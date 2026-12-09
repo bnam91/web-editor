@@ -63,11 +63,12 @@ test('A1 Asset — 정렬 줄이 Position 절 · 라벨 «Alignment»(.prop-fiel
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('A2 Asset — Stroke 머리 ＋(.prop-sec-add) · 꺼진 기본 = 몸 숨김 · 켜면 두께 2 · 줄 꼴 = 텍스트 Stroke', async ({ page }) => {
+test('A2 Asset — Stroke 머리 ＋(.prop-sec-add) · 꺼진 기본 = 몸 보임 · 굵기 0(13540 ⑨) · 켜면 두께 2 · 줄 꼴 = 텍스트 Stroke', async ({ page }) => {
   const errs = await open(page, 'asset');
   const before = await page.evaluate(() => ({ add: !!document.querySelector('#panel-right .prop-section[data-sec="stroke"] .prop-sec-head .prop-sec-add > #asset-stroke-on'),
     shown: getComputedStyle(document.getElementById('asset-stroke-controls')).display !== 'none' }));
-  expect(before).toEqual({ add: true, shown: false });
+  expect(before).toEqual({ add: true, shown: true });   // ★기대 바뀜 현빈 13540 ⑨(c8b): Stroke 절 늘 펼침 — 꺼진 기본도 몸 보임(옛 shown false)
+  expect(await page.locator('#asset-stroke-num').inputValue(), '★꺼진 기본 = 굵기 0(13540 ⑨)').toBe('0');   // ★현빈 13540 ⑨ «끔» = 굵기 0
   const after = await page.evaluate(() => {
     const c = document.getElementById('asset-stroke-on'); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true }));
     const ctl = document.getElementById('asset-stroke-controls');

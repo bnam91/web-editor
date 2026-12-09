@@ -13,11 +13,14 @@ import { wireHexText, parseHex6, formatHex6 } from './color-picker.js';   // 282
  *    (셋이 같은 답인지는 tests/unit/align-self-map-ssot.test.mjs 가 잰다). */
 export const ALIGN_SELF_OF = Object.freeze({ left: 'flex-start', center: 'center', right: 'flex-end' });
 
-/* 326 덧(지디 리뷰 1회차 ④⑤) — 흐름 안 글의 «자리 상자» = 가장 가까운 글 프레임 > 글 블럭 · 줄(.row) 안 맨 글 = 상자 없음(null · 줄은 손 0) */
+/* 326 덧(지디 리뷰 1회차 ④⑤) — 흐름 안 글의 «자리 상자» = 가장 가까운 글 프레임 > 글 블럭 · «여러 칸» 줄(.row 가 flex 열이 아님 = 가로 flex·grid) 안 맨 글 = 상자 없음(null · 줄은 손 0)
+   ★C8b ⓒ(지디 · 현빈 13540 ⑧ itb_rdm5r_lsxxhrs) — 한 칸 줄(stack = flex 열 · 계산된 꼴로 잼) 안 글(아이콘텍스트 등)은 글 블럭이 그 줄의 흐름 자식 → 자리 상자 = 글 블럭(옛: 줄이면 다 null → «여러 칸 줄» 까닭으로 정렬 3 흐림) */
 export function textFlowBoxOf(tb) {
   const tf = tb.closest('.frame-block[data-text-frame="true"]');
   if (tf) return tf;
-  return tb.closest('.row') ? null : tb;
+  const row = tb.closest('.row'); if (!row) return tb;
+  const cs = getComputedStyle(row);   // 여러 칸 = 실제 꼴로 잼(flex 가로·grid) — data-layout 만 보면 인라인으로 가로 놓인 줄을 놓침(시험 I2)
+  return /flex/.test(cs.display) && cs.flexDirection.startsWith('column') ? tb : null;
 }
 /* 326-r4 ② — 잰 폭이 부모 안쪽 폭을 다 차면 정렬해도 자리가 안 바뀐다(어림 % 문자열 비교 ⛔) */
 export function flowBoxFull(box) {
@@ -90,6 +93,8 @@ export function applyTextAlignToBlock(tb, contentEl, align) {
      상자 가로 자리는 Position 정렬 셋·⌥A/S/D(applyTextFlowAlign 한 문)만 쓴다. */
   /* ★141 ㉮ — 자유변형 보정(글 프레임 translate)은 정렬 기준을 먹는다 ⇒ 정렬이 바뀌면 그리기 문 하나로 다시 그린다 */
   if (tb.dataset?.tfCorners) window.applyFxFreeTransform?.(tb);
+  /* ★134(실앱채점2 · 라이너 Typography 정렬 ⌘Z 안 먹음) — 곡선 글 자리(startOffset · 0e1c67aaa)는 미러 MutationObserver(microtask)가 다시 그려 «부르는 쪽 pushHistory 뒤»에 바뀌었다 → 그 칸에 옛 자리가 찍혀 ⌘Z 가 돌아가도 다시 그 쪽으로 그림 · 여기서 바로 그림(이력 «전») */
+  if (tb.classList?.contains('liner-block')) window.applyLiner?.(tb);
 }
 
 if (typeof window !== 'undefined') window.applyTextAlignToBlock = applyTextAlignToBlock;   // C7 position_v1.6 사슬 «글자 정렬도 같이»(overlay-float 위임)가 이 문 하나로

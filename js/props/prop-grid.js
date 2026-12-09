@@ -24,7 +24,7 @@ import { buildTypographySectionHtml, buildFillSectionHtml } from './_typo-sectio
 import { fillSectionHTML, fillHeadToolsHTML, fillHiddenOf, setFillHiddenKey, wireFillSection } from './_fill-section.js';   // 표준 Fill F5-2 — 블럭 배경 색 줄
 /* ★right-panel-unify U1 — 패널 껍데기는 틀(renderPanel·sec)이 그린다 · 스코프칩(⑥)도 틀 부품. */
 import { renderPanel, sec, scopeChipsHTML, expandSection } from './_panel-frame.js';
-import { positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 머리 엔드슬롯(그리드 «흐름 안에 있음» 줄 걷음 · 현빈 19:22)
+import { positionHeadToolsHTML, positionSectionHTML } from './_position-section.js';   // 표준 Position 머리 엔드슬롯(그리드 «흐름 안에 있음» 줄 걷음 · 현빈 19:22)
 import { wireFontPicker } from './_font-picker.js';
 /* ★⑵ — 새 글자 줄의 글꼴을 «모달 ㉠ 과 같은 출처»에서 받는다(아래 grdNewLineFontFamily). */
 import { fontChain } from './prop-text-utils.js';
@@ -37,7 +37,7 @@ const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
 const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
 const cornersRedraw = (w, a) => globalThis.cornerRadii?.cornersRedraw(w, a) ?? true;
 import { appearanceHeadToolsHTML } from './_appearance-section.js';   // 표준 Appearance A4(머리 눈)
-import { layoutSizeRowHTML, layoutGapSlotHTML, layoutPadSlotHTML, layoutSlotNumberHTML, wireLayoutSection, LAY_AUTO_WHY, LAY_SIZING } from './_layout-section.js';   // 표준 Layout L2~L4
+import { layoutSizeRowHTML, layoutGapSlotHTML, layoutPadSlotHTML, layoutPadExcludeClipHTML, layoutAlignHTML, layoutSlotNumberHTML, wireLayoutSection, LAY_AUTO_WHY, LAY_SIZING } from './_layout-section.js';   // 표준 Layout L2~L4
 import { wireNumberScrub } from './_helpers.js';   // 너비 칸 라벨 끌기(«빈 값 = 자동» 칸이라 확정 길은 옛 그대로)
 
 /* ══ 줄(line) 선택 — 「지금 우측 패널이 보고 있는 줄」 ═══════════════════════
@@ -3250,14 +3250,12 @@ function _grdPadExcludeSectionHtml(block) {
     size: `<div data-scope="block">${_grdWidthRowHtml(block)}</div>`,
     padding: `<div data-scope="block">
       ${_grdCellPadYRowHtml(block)}
-      <div class="prop-row" style="align-items:center;gap:6px;${hideBleed ? 'display:none;' : ''}" title="섹션 좌우 패딩을 «넘어» 이 그리드만 전폭으로 폅니다 (에셋 블록의 「에셋블록 제외」와 같은 동작)">   <!-- ★t2-08 ⓐ 펼 것이 없으면 줄째 숨김(옛: 이름표·스위치 각각 display:none — check 이관 때 빠졌던 것 되살림) -->
-        ${checkHTML({ id: 'grd-use-padx', label: '패딩 제외', checked: on })}
-      </div>
+      ${hideBleed ? '' : layoutPadExcludeClipHTML({ exclude: { id: 'grd-use-padx', checked: on, attrs: 'title="섹션 좌우 패딩을 «넘어» 이 그리드만 전폭으로 폅니다 (에셋 블록의 「에셋블록 제외」와 같은 동작)"' } })}   <!-- ★C8 A(13320) — 공용 체크 줄 · ★t2-08 ⓐ 펼 것이 없으면 줄째 없음(옛 display:none · 배선 = 칸 없으면 return) · id·키 무변 -->
     </div>`,
     /* ★«흐름 안에 있음»/«섹션 위에 떠 있음» 상태 줄 걷음(현빈 261124 19:22 «없어도 될 듯» · 6-2 disabled + 툴팁과 같은 말) — IAL 단추 = 표준 Position 머리 엔드슬롯(회전 없음 → 슬라이드 막힘) · id grd-float-toggle 무변 */
     positionHead: positionHeadToolsHTML({ prefix: 'grd', ialId: 'grd-float-toggle', ialOn: floating, rotCan: false }),
     position: `<div data-scope="block">
-      ${window.floatPositionRowHTML?.({ prefix: 'grd', posEl: block }) || ''}
+      ${positionSectionHTML({ prefix: 'grd', posEl: block })}
     </div>`,
   };
 }
@@ -4189,7 +4187,15 @@ export function showGridProperties(block, addrArg) {
     ${_grdAllCellsSectionHtml(_anyHit, block)}
     ${_grdCellSectionHtml(_anyHit, block)}
     ${_grdLineSectionHtml(_anyHit || _nestD1, block)}
-    ${_grdImageSectionHtml(_anyHit || _nestD1, block, null, true)}`),
+    ${_grdImageSectionHtml(_anyHit || _nestD1, block, null, true)}
+      <div class="prop-row">   <!-- ★C8 A(탑 (가) · 12829) — 열 범위 가로 정렬(모든 열) = 그리드 전용 칸 → Component Content 끝 · id·data-scope·data-ha·배선 무변 -->
+        <span class="prop-label" data-scope="col">가로 정렬</span>   <!-- 이름도 열 범위 — 고르개 칩이 열 아니면 줄째 숨음(4056 줄 숨김 규칙) -->
+        <div class="prop-align-group" id="grd-halign-group" data-scope="col" role="group" aria-label="가로 정렬 · 모든 열" title="가로 정렬 · 모든 열" style="flex:1 1 0;flex-wrap:nowrap;min-width:0">
+          ${alignBtn('object-h', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', active: halign === 'left', attrs: { 'data-ha': 'left' } })}
+          ${alignBtn('object-h', 'center', { label: '가운데 정렬 (수평)', title: '가운데 정렬 (수평)', active: halign === 'center', attrs: { 'data-ha': 'center' } })}
+          ${alignBtn('object-h', 'right', { label: '오른쪽 정렬', title: '오른쪽 정렬', active: halign === 'right', attrs: { 'data-ha': 'right' } })}
+        </div>
+      </div>`),
       sec('position', _pad3.position, { headTools: _pad3.positionHead }),
       /* ★344(현빈 11612 · 지디 261205) — Layout 맨 위 = 그리드 피커(size 파트 첫 줄 · 그 아래 Width 한 줄) · 343 머리 = [Grid picker · 열 N, 행 M · 접기 토글] · 몸에 열/행 다시 안 나옴(옛 #grd-grid-picker-label 걷음) */
       sec('size', `
@@ -4207,19 +4213,11 @@ ${/* 342(현빈 12478 · 11612 · 12108 «패널 안 힌트 0») — 「줄이�
       ${_childGapRowHtml(block)}
       ${/* 340(현빈 12478 · 지디 판정 261205) — 두 줄 → 한 줄 · Position Alignment 꼴(_helpers.js floatAlignRowHTML) · 라벨 «Cell alignment»(같은 패널 Position «Alignment» 와 갈림)
            · data-scope 는 묶음마다(열 칩 = 세로 묶음만 숨음 · 블록 칩 = 가로 묶음만) · 긴 이름 = 묶음 title */ ''}
-      <span class="prop-field-label">Cell alignment</span>
-      <div class="prop-row" style="gap:var(--ui-space-1_5)">
-        <div class="prop-align-group" id="grd-halign-group" data-scope="col" role="group" aria-label="가로 정렬 · 모든 열" title="가로 정렬 · 모든 열" style="flex:1 1 0;flex-wrap:nowrap;min-width:0">
-          ${alignBtn('object-h', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', active: halign === 'left', attrs: { 'data-ha': 'left' } })}
-          ${alignBtn('object-h', 'center', { label: '가운데 정렬 (수평)', title: '가운데 정렬 (수평)', active: halign === 'center', attrs: { 'data-ha': 'center' } })}
-          ${alignBtn('object-h', 'right', { label: '오른쪽 정렬', title: '오른쪽 정렬', active: halign === 'right', attrs: { 'data-ha': 'right' } })}
-        </div>
-        <div class="prop-align-group" id="grd-valign-group" data-scope="block" role="group" aria-label="세로 정렬 · 블록" title="세로 정렬 · 블록" style="flex:1 1 0;flex-wrap:nowrap;min-width:0">
-          ${alignBtn('object-v', 'top', { label: '위쪽 정렬', title: '위쪽 정렬', active: valign === 'top', attrs: { 'data-va': 'top' } })}
-          ${alignBtn('object-v', 'middle', { label: '가운데 정렬 (수직)', title: '가운데 정렬 (수직)', active: valign === 'middle', attrs: { 'data-va': 'middle' } })}
-          ${alignBtn('object-v', 'bottom', { label: '아래쪽 정렬', title: '아래쪽 정렬', active: valign === 'bottom', attrs: { 'data-va': 'bottom' } })}
-        </div>
-      </div>
+      <div data-scope="block" role="group" aria-label="세로 정렬 · 블록" title="세로 정렬 · 블록">${layoutAlignHTML({ six: { id: 'grd-valign-group', html: [   /* ★C8 A(13077 «2줄 → 1줄» · 탑 (가)) — Layout = 블록 범위 세로 3 만 · 공용 정렬 줄 · «Cell alignment» 라벨 0 · id·data-va·배선 무변 */
+        alignBtn('object-v', 'top', { label: '위쪽 정렬', title: '위쪽 정렬', active: valign === 'top', attrs: { 'data-va': 'top' } }),
+        alignBtn('object-v', 'middle', { label: '가운데 정렬 (수직)', title: '가운데 정렬 (수직)', active: valign === 'middle', attrs: { 'data-va': 'middle' } }),
+        alignBtn('object-v', 'bottom', { label: '아래쪽 정렬', title: '아래쪽 정렬', active: valign === 'bottom', attrs: { 'data-va': 'bottom' } })
+      ].join('') } })}</div>
     ${_grdNestColVAlignHtml(_nestHit, block)}
     ${_anyHit ? '' : _grdKidsAddSectionHtml()}`),
       sec('padding', _pad3.padding),

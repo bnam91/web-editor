@@ -11,9 +11,15 @@ test('U1 Curve 절 슬라이더 0 · 숫자 칸 짝 없는 «-val» 글 0', () =
   assert.ok(!/type="range"/.test(panel), '슬라이더가 남았다');
   assert.ok(!/-val"/.test(panel), '숫자 칸 대신 값 글(-val)이 남았다');
 });
-test('U2 다섯 칸 = layoutSlotNumberHTML(옛 id 그대로)', () => {
-  for (const id of ['lnr-fontsize', 'lnr-curvature', 'lnr-letterspacing', 'lnr-startangle', 'lnr-outline-width'])
+test('U2 넷 칸 = layoutSlotNumberHTML(옛 id 그대로) · 외곽선 굵기 = Curve 밖(Stroke 절)', () => {
+  /* ★기대 바뀜(현빈 13540 ② «라이너 Stroke 는 Design Stroke 절로» · c8b): 'lnr-outline-width' 를 이 목록에서 뺀 까닭 = 그 칸이 Curve(Component) 절을 떠나 Stroke 절로 감 — 아래 두 줄이 대신 잰다 */
+  for (const id of ['lnr-fontsize', 'lnr-curvature', 'lnr-letterspacing', 'lnr-startangle'])
     assert.match(panel, new RegExp(`layoutSlotNumberHTML\\(\\{ id: '${id}'`), `${id} 가 슬롯 숫자가 아니다`);
+  const curve = panel.slice(panel.indexOf('const html = `'), panel.indexOf("placeTextPanelSection?.(propPanel, 'special'"));
+  assert.ok(curve.length > 0, 'Curve 절 마크업 자리를 못 찾음');
+  assert.doesNotMatch(curve, /lnr-outline-(width|color)|special:Curve" title="곡선 글자 외곽선/, '외곽선 칸이 아직 Curve(Component) 절에 있다(13540 ②)');
+  const tpl = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'js', 'props', 'prop-text-template.js'), 'utf8');
+  assert.match(panel + tpl, /lnr-outline-width/, '외곽선 굵기 칸 id(lnr-outline-width) 가 사라졌다 — 옛 id 지킴');
 });
 
 /* U3 라벨 = 짧은 낱말(한글 3자 이하 · 56px 라벨 칸 — 글꼴이 넓은 판(srv 헤드리스)에서도 안 잘리게) · 긴 뜻은 title. 프리셋 글 ≤ 5자(select 폭) */

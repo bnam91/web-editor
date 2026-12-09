@@ -45,7 +45,7 @@ function memStorage(seed = {}) {
 }
 
 /** 틀을 새 vm 에 올린다. specPatch 로 _section-spec.js 소스를 바꿔 끼울 수 있다(양성대조용). */
-function loadFrame({ storage, specPatch = (s) => s } = {}) {
+function loadFrame({ storage, specPatch = (s) => s, win } = {}) {
   const parts = [
     stripEsm(readSrc(ROOT, 'js/props/_helpers.js')),
     stripEsm(specPatch(readSrc(ROOT, 'js/props/_section-spec.js'))),
@@ -54,11 +54,12 @@ function loadFrame({ storage, specPatch = (s) => s } = {}) {
   const propPanel = { innerHTML: '', addEventListener() {}, contains: () => true };
   const ctx = { console, propPanel };
   if (storage !== undefined) ctx.localStorage = storage;
+  if (win) ctx.window = win;
   vm.createContext(ctx);
   vm.runInContext(parts.join('\n;\n') + `
 ;globalThis.__F = { sec, renderPanel, buildPanelHTML,
   fieldRowHTML, hintHTML, scopeChipsHTML, unwrapSection, expandSection, disclosureSectionHtml, disclosureChevronHtml, SECTION_ORDER, SECTION_ORDER_EXCEPT, sectionOrderFor, SECTION_TITLE, isValidSectionTitle, OWNERSHIP, OWNERSHIP_EXEMPT_SCOPES, controlIdent, ownerOf,
-  panelTabsHTML: typeof panelTabsHTML === 'function' ? panelTabsHTML : undefined, panelHasComp: typeof panelHasComp === 'function' ? panelHasComp : undefined, COMP_NONE_WHY: typeof COMP_NONE_WHY === 'string' ? COMP_NONE_WHY : undefined, compTabInScope: typeof compTabInScope === 'function' ? compTabInScope : undefined, COMP_TAB_SCOPE: typeof COMP_TAB_SCOPE !== 'undefined' ? COMP_TAB_SCOPE : undefined };`, ctx);
+  panelTabsHTML: typeof panelTabsHTML === 'function' ? panelTabsHTML : undefined, panelHasComp: typeof panelHasComp === 'function' ? panelHasComp : undefined, COMP_NONE_WHY: typeof COMP_NONE_WHY === 'string' ? COMP_NONE_WHY : undefined, compTabInScope: typeof compTabInScope === 'function' ? compTabInScope : undefined, COMP_TAB_SCOPE: typeof COMP_TAB_SCOPE !== 'undefined' ? COMP_TAB_SCOPE : undefined, blockTemplateSection, wireBlockTemplate };`, ctx);
   return { ...ctx.__F, propPanel };
 }
 
@@ -483,8 +484,8 @@ test('F19 탭 줄 범위(409② · 0.9.14 = 범위 26 상태만 · 지디 · 현
   /* 가짜 블럭 — matches 는 가장 흔한 꼴(클래스 · [data-*] · :not([data-*]))만 읽는다 */
   const el = (cls, data = {}) => ({ matches: (q) => q.split(',').some((one) => { const m = /^\.([\w-]+)((?:\[[^\]]+\]|:not\(\[[^\]]+\]\))*)$/.exec(one.trim()); if (!m || m[1] !== cls) return false;
     return [...m[2].matchAll(/(:not\()?\[([\w-]+)(?:="([^"]*)")?\]\)?/g)].every(([, not, k, v]) => { const has = k in data && (v === undefined || data[k] === v); return not ? !has : has; }); }) });
-  const IN = [el('text-block'), el('icon-text-block'), el('quote-block'), el('asset-block'), el('shape-block', { 'data-shape-type': 'polygon' }), el('frame-block'), el('joker-block'), el('vector-block'), el('section-block')];
-  const OUT = [el('shape-block', { 'data-shape-type': 'rectangle' }), el('shape-block', { 'data-shape-type': 'ellipse' }), el('frame-block', { 'data-buzz': '1' }), el('frame-block', { 'data-banner-preset': 'frame_8' }), el('label-group-block'), el('table-block'), el('grid-block'), el('sticker-block'), el('infocard-block')];
+  const IN = [el('text-block'), el('icon-text-block'), el('quote-block'), el('asset-block'), el('shape-block', { 'data-shape-type': 'polygon' }), el('frame-block'), el('joker-block'), el('vector-block'), el('section-block'), el('label-group-block')];   // ★기대 바뀜(현빈 13544 · c8b) — 09 태그 묶음 = 탭 줄 범위 안(옛: OUT)
+  const OUT = [el('shape-block', { 'data-shape-type': 'rectangle' }), el('shape-block', { 'data-shape-type': 'ellipse' }), el('frame-block', { 'data-buzz': '1' }), el('frame-block', { 'data-banner-preset': 'frame_8' }), el('table-block'), el('grid-block'), el('sticker-block'), el('infocard-block')];
   IN.forEach((b, i) => assert.equal(F.compTabInScope(b), true, '범위 안 ' + i));
   OUT.forEach((b, i) => assert.equal(F.compTabInScope(b), false, '범위 밖 ' + i));
   assert.equal(F.compTabInScope(null, true), true, '75 페이지 = page 표식');
@@ -514,4 +515,28 @@ test('T2 366 옵트인 — renderPanel: 범위 + typography 절 = +std · 범위
   const noTy = (G, lay = {}) => [G.sec('fill', 'f'), G.sec('layout', 'l', lay), G.sec('export', 'x')];
   /* ★기대 바뀜(열차 ba7c24565 merge · 366 L+P 공용 접기 — 범위 패널 Layout = 머리 끝 접기 'open'(renderPanel _withStdFolds)): 견줄 옛 바이트 = 같은 절에 L+P 접기만 얹은 꼴 · T 가 typography 없는 패널에 손 안 댐 뜻은 그대로 */
   assert.equal(F.renderPanel(IN, { panel: 'section', sections: noTy(F) }).innerHTML.replace(/<div class="prop-panel-tabs[\s\S]*$/, ''), old('section', noTy(F, { fold: 'open' })), '★typography 없는 범위 패널 바이트가 바뀌었다');
+});
+
+/* S0 옵션(대성 ① T2) — blockTemplateSection(block, sections, opts) · force 는 고르개·이미 있는 template 검사를 건너뛰고 · bodyOnly 는 sec 없이 단추+폼만 */
+test('S0 blockTemplateSection — 기본 부름 그대로 · force · bodyOnly 폼 id', () => {
+  const F = loadFrame({ win: { SECTION_BLOCK_TYPE_SEL: '.blk' } });
+  const hit = { matches: (s) => s === '.blk' }, miss = { matches: () => false };
+  const html = (x) => F.buildPanelHTML({ sections: [x] });
+  // 기본 부름 = 옛 꼴: 맞는 블럭만 절 · 안 맞으면 null · template 절이 이미 있으면 null · 빈 opts 와 같은 바이트
+  const def = html(F.blockTemplateSection(hit));
+  assert.ok(def.includes('id="blk-tpl-section"') && def.includes('data-sec="template"'));
+  assert.equal(html(F.blockTemplateSection(hit, [], {})), def);
+  assert.equal(F.blockTemplateSection(miss), null);
+  assert.equal(F.blockTemplateSection(hit, [F.sec('template', 't')]), null);
+  // force — 안 맞는 블럭 · template 절 있어도 절을 낸다(기본 맞는 판과 같은 바이트)
+  assert.equal(html(F.blockTemplateSection(miss, [F.sec('template', 't')], { force: true })), def);
+  // bodyOnly — 절 껍데기 없이 wireBlockTemplate 이 찾는 id 전부
+  const body = F.blockTemplateSection(miss, [], { force: true, bodyOnly: true });
+  assert.ok(!body.includes('blk-tpl-section') && !body.includes('data-sec='));
+  for (const id of ['blk-tpl-toggle', 'blk-tpl-form', 'blk-tpl-name', 'blk-tpl-folder', 'blk-tpl-folder-new', 'blk-tpl-tags', 'blk-tpl-save']) {
+    assert.ok(body.includes(`id="${id}"`), id);
+    assert.ok(def.includes(`id="${id}"`), id);
+  }
+  // 양성대조 — window 없는 판은 기본 부름이 null(고르개 검사가 실제로 돈다)
+  assert.equal(loadFrame().blockTemplateSection(hit), null);
 });

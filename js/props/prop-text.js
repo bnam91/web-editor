@@ -339,7 +339,7 @@ export function showTextProperties(tb) {
   wireFillSection({ prefix: 'txt-fill', adapter: { hide: (on) => { setFillHiddenKey(tb, on); window.scheduleAutoSave?.(); }, commit: () => window.pushHistory?.() } });   // 217 — 눈만(− 막힘 · ＋ 없음) · 그리기 = css 규칙 한 벌
   wireSpacingSection({ ctx, isLiner }); // M6b: 라이너는 자간 바인딩 스킵(우리 슬라이더 단일소스)
   wireShadowSection({ ctx, initial: shadow });
-  wireStrokeSection({ ctx, initial: stroke });   // ★1012t1E1 — 절이 없으면(라벨·말풍선·아이콘텍스트·liner) 아무것도 안 한다
+  wireStrokeSection({ ctx, initial: stroke });   // ★1012t1E1 — 절이 없으면(liner) 아무것도 안 한다 · 281 — 말풍선·아이콘글은 절 있음(같은 글자칸 키)
   window.wireFxSection?.(tb, 'txt', () => showTextProperties(tb));
   wireStyleCodeFold(propPanel, 'txt');   // 1020t2d1 — 형광펜·점·밑줄 «번호» 줄을 한 머리로 접기(줄이 없으면 아무것도 안 한다)   // ★E1 Effects — 절이 없으면 아무것도 안 한다
   wireLoremToggle({ tb, propPanel });   // 189(현빈 11577) — Typography 머리 # 옆 «더미» 켬/끔 · 글 자리가 없으면(줄 모드 말풍선) 아무것도 안 한다

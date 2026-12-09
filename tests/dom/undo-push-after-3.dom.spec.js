@@ -133,7 +133,7 @@ const SITES = [
   ['modal:527 color-chip',           'modal',     '#mdl-typo-color-chips .cv-chip[data-cv-name="accent"]', click('#mdl-typo-color-chips .cv-chip[data-cv-name="accent"]')],
   /* 쪽 일괄 정렬 단추는 패널이 disabled 로 낸다(prop-page «일시 비활성») — disabled 면 .click() 이 안 선다 ⇒ 풀고 누른다.
      «오른쪽»을 고른다: 글 블럭 기본이 왼쪽이라 왼쪽을 누르면 화면이 안 바뀐다(A0). */
-  ['page:620 align',                 'page',      '#page-align-right',       ev(() => { const b = document.getElementById('page-align-right'); b.disabled = false; b.click(); })],
+  /* ★기대 바뀜(PAGE-BULK-ALIGN-REMOVE-01 · 현빈 12635) — 쪽 일괄 정렬 단추·배선 걷음 → 'page:620 align' 줄 뺌 */
   ['section:1224 checker',           'sec',       '#sec-bg-chk-light',       click('#sec-bg-chk-light')],
   ['section:1238 bg-size',           'secImg',    '#sec-bg-size',            selectOther('#sec-bg-size')],
   ['section:1248 bg-img-remove',     'secImg',    '#sec-bg-img-remove',      click('#sec-bg-img-remove')],

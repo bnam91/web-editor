@@ -575,6 +575,7 @@ function _alignFreeLayoutContents(b, dir) {
    ★[T-095] 섹션 «Bulk Align» 도 이 함수를 쓴다(js/props/prop-section.js).
      그 자리엔 원래 `.text-block` 만 도는 사본이 있어서 글자만 움직이고 이미지·도형은
      제자리였다. 타입별 분기는 «여기 한 벌»만 둔다 — 사본이 둘이면 다음 블록에서 또 갈린다. */
+if (typeof window !== 'undefined') window.alignFlowBlock = (...a) => alignFlowBlock(...a);   // 132 ⑧ⓑ — 글 패널 흐름 정렬(아이콘텍스트)이 섹션 정렬과 같은 문(함수 선언은 끌어올려짐)
 export function alignFlowBlock(b, dir) {
   if (b.dataset?.gridCell === 'true') return;   // 그리드 칸 — alignSelf 는 그리드에선 세로 정렬이라 행 높이로 안 늘어난다(P2a L12)
   const selfMap = { left: 'flex-start', center: 'center', right: 'flex-end' };

@@ -8,10 +8,11 @@ import { propPanel } from '../globals.js';
 import { blockHeaderHTML, escHtml, animGifBtnHTML, wireAnimGifBtn, checkHTML, wireKindMenu } from './_helpers.js';
 import { renderPanel, sec } from './_panel-frame.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // A4 Opacity(C3)
-import { layoutSizeRowHTML, layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2·L3 · C3)
+import { layoutSizeRowHTML, layoutGapSlotHTML, layoutPadExcludeClipHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2·L3 · C3)
 import { wireFloatToggle, wireFloatPosition, posElOf, isFloat } from '../overlay-float.js';   // 234 IAL 모든 블럭(현빈 00:57 · prop-cert 꼴)
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222) — 234 IAL 머리 = positionHeadToolsHTML ialId(prop-cert 꼴)
 import { colorFieldHTML, wireColorField } from './color-picker.js';
+import { effectRowHTML } from './_effects-section.js';   // 13320 C8 표준 Effects 줄
 import { grdPickImageFile } from './prop-grid.js';
 import { syncFrameBgVars } from '../frame-bg.js';
 import { readSlideState, setSlideList, setSlideLayout, isFrameSlide, slideCells, addSlideCell, renderSlideBlock, convertSlideToFrames, setSlideScrollFix } from '../blocks/slide-block.js';
@@ -51,10 +52,10 @@ function _cellPartsHTML(c, k, st) {
       <div class="prop-row"><button class="prop-btn" id="sld-cell-back" style="width:100%">슬라이드 전체 설정</button></div>`;
 }
 /* 그림자 = Effects 절(일반 프레임과 같은 절 이름) · 저장 키 dataset.shadow 그대로(GIF deco·103 기본값이 읽는다) */
-function _cellShadowHTML(c) {
-  return `<div class="prop-row"><span class="prop-label">그림자</span><select class="prop-select" id="sld-cell-shadow">
+function _cellShadowHTML(c) {   /* 13320 C8 D(현빈 · 지디) — 표준 Effects 줄 = 공용 effectRowHTML 껍데기(이름 «그림자» · 몸 = 옛 select #sld-cell-shadow 바이트 그대로 · 키 dataset.shadow·배선 무변) */
+  return effectRowHTML({ id: 'sld-cell-fx-shadow', label: '그림자', body: `<div class="prop-row"><span class="prop-label">그림자</span><select class="prop-select" id="sld-cell-shadow">
         ${[['', '없음'], ['soft', '옅게'], ['strong', '짙게']].map(([v, t]) => `<option value="${v}"${(c.dataset.shadow || '') === v ? ' selected' : ''}>${t}</option>`).join('')}
-      </select></div>`;
+      </select></div>` });
 }
 
 /** 칸 줄 + 고른 칸 부품 배선 — 슬라이드 패널(고른 칸 없음)과 «칸의 프레임 패널» 슬라이드 칸 절(142 · 고른 칸) 둘 다 이 한 벌. */
@@ -140,10 +141,7 @@ export function showSlideProperties(block, opts = {}) {
       ${_dotsRowsHTML(st.layout)}
       <div class="prop-row">
         ${checkHTML({ id: 'sld-scroll-fix', label: '스크롤 고정', checked: block.dataset.scrollX })}
-      </div>`}${/* g3#26(지디 · layout_v1.4 2군) — «패딩 제외» = Layout 맨 아래 · 같은 줄·부품·id · 체크 하나뿐이던 Padding 절 걷음 */ canFB ? `
-      <div class="prop-row">
-        ${checkHTML({ id: 'sld-fullbleed', label: '패딩 제외', checked: block.dataset.fullBleed === 'true' })}
-      </div>` : ''}`),
+      </div>`}${/* g3#26(지디 · layout_v1.4 2군) — «패딩 제외» = Layout 맨 아래 · 같은 줄·부품·id · 체크 하나뿐이던 Padding 절 걷음 */ canFB ? layoutPadExcludeClipHTML({ exclude: { id: 'sld-fullbleed', checked: block.dataset.fullBleed === 'true' } }) : ''}`),   // C8 A(13320) — 공용 체크 줄
       sec('appearance', appearanceSectionHTML({ prefix: 'sld', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'sld' }) }),   // A4 Opacity(블럭) · B13 머리 눈 = 표준 보류 표식(다른 A4 블럭과 같게)
       sec('gif', animGifBtnHTML(), { id: 'sld-anim-section', fold: 'closed' }),   // 현빈 12765 Q2 — Export → 표준 GIF 절(첫 접힘)
       sec('position', positionSectionHTML({ prefix: 'sld', posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'sld', ialId: 'sld-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추

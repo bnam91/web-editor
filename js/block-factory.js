@@ -5923,6 +5923,9 @@ function applyIconTextAlign(block, align) {
   if (block.dataset.itbDir === 'v') {
     block.style.alignItems = _ITB_FLEX[align];
     if (t) t.style.textAlign = align;
+    /* ★132 ⑧ⓑ(실앱채점2 합본 3 · itb_rdm5r_lsxxhrs) — 섹션 Layout 정렬(collectBulkAlignTargets → alignFlowBlock)은 세로 쌓기 안 아이콘·글에 align-self 를 «직접» 남긴다 → 그 값이 align-items 를 이겨 이 정렬이 눈에 안 움직였다(아이콘 699 그대로)
+       → 인라인 align-self 가 «있는» 아이에게만 같은 쪽 값(없는 아이 = 바이트 무변 · 새 키 0) */
+    for (const c of [block.querySelector(':scope > .itb-icon'), t]) if (c?.style.alignSelf) c.style.alignSelf = _ITB_FLEX[align];
   } else {
     block.style.justifyContent = _ITB_FLEX[align];
     if (t) t.style.flex = align === 'left' ? '1' : '0 1 auto';

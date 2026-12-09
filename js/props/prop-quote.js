@@ -36,7 +36,7 @@
 */
 import { propPanel } from '../globals.js';
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
-import { fillSectionHTML } from './_fill-section.js';   // 표준 Fill(DS-FILL-STD-REST-01) — 글자색 = 겹 줄(텍스트 F4 와 같은 까닭 글) · VAR·최근 줄·부호 색 = 그대로
+import { fillSectionHTML, wireFillSection, setFillHiddenKey } from './_fill-section.js';   // 표준 Fill(DS-FILL-STD-REST-01) — 글자색 = 겹 줄(텍스트 F4 와 같은 까닭 글) · VAR·최근 줄·부호 색 = 그대로
 /* ★HTML 이스케이프는 ★정본 하나다 — ⛔제 사본을 만들지 마라
    (tests/unit/name-axes-to-markup X9 가 사본 수를 센다). */
 /* ★정렬 단추는 ★`alignBtn` ★한 곳에서 나온다 — ⛔SVG 를 ★여기 적지 마라
@@ -56,7 +56,7 @@ import { normalizeDotSpans } from './prop-text-wireup-text-edit.js';   // 372②
 import { sanitizeRichTextHtml, richTextHasFormatting } from '../util/sanitize-rich-text.js';
 import { strokeSection, typoVAlignOffHTML } from './prop-text-template.js';   /* ★1012t1H5 Stroke 절 — 텍스트 패널과 한 벌 */
 import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
-import { layoutGapSlotHTML, layoutSlotNumberHTML, layoutAlignHTML, layoutPadSlotHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L3 간격 슬롯 · C1)
+import { layoutSizeRowHTML, layoutGapSlotHTML, layoutSlotNumberHTML, layoutAlignHTML, layoutPadSlotHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L3 간격 슬롯 · C1)
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A4 Opacity)
 import { wireFontPicker } from './_font-picker.js';
 /* ★1012t1H5 — Fill VAR·최근 줄 / Stroke 절은 텍스트·모달 패널과 «같은 벌»을 부른다(⛔제 사본 0). */
@@ -204,7 +204,7 @@ export function showQuoteProperties(block) {
                 aria-label="부호 더하기">＋</button>`;
 
   /* ★U2(right-panel-unify) — 절은 틀이 그린다(_panel-frame.js). 옛 「인용구(쉼표)」 한 절을 소유대로 갈랐다:
-     부호 모양·크기·y·켜기 = special 「Marks」 · 간격·꼴·정렬 = Layout · 부호 색 = Fill(글자색 옆). id·data-* 는 그대로. */
+     부호 모양·색(현빈 13540 ⑤)·크기·y·켜기 = special 「Marks」 · 간격·꼴·정렬 = Layout. id·data-* 는 그대로. */
   /* 세로 정렬 = inline 에서만 먹는다(stack 은 1열×3행이라 밀 틈이 없다 · 실측은 quote-block.js QUOTE_DEFAULTS.vAlign 머리말).
      stack 에서는 줄을 «disabled + 까닭 title» 로 보인다(옛 prop-hint 문장 자리 · 표준 128 · 흐름 X/Y 6-2 와 같은 꼴). */
   const vOff = layout === 'stack';
@@ -221,9 +221,8 @@ export function showQuoteProperties(block) {
     sections: [
       sec('position', positionSectionHTML({ prefix: 'qt', posEl: block }), { headTools: positionHeadToolsHTML({ prefix: 'qt', ialId: 'qt-float-toggle', ialOn: isFloat(block), rotCan: false }) }),   // 234 IAL — 흐름 = X/Y disabled · 떠 있음 = 정렬·X/Y
       /* ★117 — 옛 Type 절(#qt-type-section · 「Text」 되돌림 단추 하나뿐) 걷음 → 머리 이름 메뉴 «Text» */
-      sec('layout', `   <!-- ★C7 ② layout_v1.30(현빈 13264 · 13262 · v1.29 «담는 블럭만 정렬 줄») — 인용구 Layout = Gap 만 · 세로 정렬은 블럭 자리가 아니라 부호·글 안쪽 정렬 → Marks(Component) «꼴» 밑(12829 · id·data-qv·배선 그대로 · 자리만) -->
-      ${layoutGapSlotHTML({ id: 'qt-gap-number', value: gap, min: L.gap.min, max: L.gap.max })}   <!-- ★표준 Layout L3(현빈 261124 L-4) — 옛 qt-gap-slider 걷음 · 숫자 칸 id·키·범위 무변 -->
-`),
+      /* ★C8 A(현빈 13417 · 지디) — 인용구 Layout = 다른 글 블럭과 같이 Dimensions(W·H Hug · 자연 폭 = 저장 키 없음 → 막힘 «Hug» 칸만 · 새 키 0) + Padding · Gap(부호↔글 간격) = 인용구 전용 → Marks · 13262 «Gap 하나» 해석 거둠 */
+      sec('size', layoutSizeRowHTML({ prefix: 'qt', w: { id: 'qt-width-number', auto: true }, h: { id: 'qt-height-number', auto: true }, std: true, dims: true }), { std: true }),
       sec('padding', layoutPadSlotHTML({ xId: 'qt-padx-number', yId: 'qt-pady-number', x: padX, y: padY, xMin: L.padX.min, xMax: L.padX.max, yMin: L.padY.min, yMax: L.padY.max, indivNA: '인용구는 왼·오른·위·아래 패딩을 따로 못 정해요' })),   // 366 L ㉠ — Individual padding 흐림   // 156 QUOTE-PADDING-KEYS-01 — 표준 Layout 패딩 슬롯(좌우 ↔ · 상하 ↕ · divider·comparison 꼴 · 슬라이드 모드 = 부품이 저절로)
       sec('appearance', appearanceSectionHTML({ prefix: 'qt', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: compTabInScope(block) }), { fold: compTabInScope(block) ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'qt' }) }),   // A4 Opacity 만(모서리 없음)
       sec('typography', buildTypographySectionHtml({
@@ -251,11 +250,10 @@ export function showQuoteProperties(block) {
           ${alignBtn('object-h', 'right',  { label: '오른쪽 정렬', title: '오른쪽 정렬', active: align === 'right',  style: 'min-width: 0; flex: 1 1 0', attrs: { 'data-al': 'right' } })}</div>
           ${typoVAlignOffHTML()}</div>`, { std: true, fold: 'open' }),   // ★366 T(지디 12601 덧 · R8 + Q2) — 인용구 가로 정렬 = 글 블럭처럼 Typography 맨 아래 «Text alignment» 줄(id·data-al·배선 그대로 · 자리만) · 409 ⑤ 표준 꼴(지디 · data-std-form) · 366 T 머리 끝 공용 접기(처음 열림 · typography_v1.10)
       sec('fill', `
-      ${fillSectionHTML({ prefix: 'qt-fill', std: true, removeWhy: '글자가 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'qt-textcol', hex: _swatchHex(textColor, QUOTE_DEFAULTS.textColor), alpha: parseAlphaFromColor(textColor) }),
-        /* 1012t1H5 VAR 줄 — 최근 줄(.cv-recent-row)은 wireColorVarChips 가 바로 밑에 붙인다 · 부호 색 = 부위 색 줄(표준 128 · 슬롯 아래) */
+      ${fillSectionHTML({ prefix: 'qt-fill', std: true, hiddenWhy: '', hidden: block.getAttribute('data-fill-hidden') === '1' /* ★132 ①ⓑ — 눈 = 임시 숨김(글·섹션과 같은 키 data-fill-hidden · 790532bb3 길) */, removeWhy: '글자가 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'qt-textcol', hex: _swatchHex(textColor, QUOTE_DEFAULTS.textColor), alpha: parseAlphaFromColor(textColor) }),
+        /* 1012t1H5 VAR 줄 — 최근 줄(.cv-recent-row)은 wireColorVarChips 가 바로 밑에 붙인다 · 부호 색 = Marks(현빈 13540 ⑤) */
         slotsBelow: `
-        <div class="cv-chips" id="qt-textcol-chips" hidden></div>
-        <div class="prop-color-row"><span class="prop-label">부호 색</span>${colorFieldHTML({ idPrefix: 'qt-markcol', hex: _swatchHex(markColor, QUOTE_DEFAULTS.markColor), alpha: parseAlphaFromColor(markColor) })}</div>` })}
+        <div class="cv-chips" id="qt-textcol-chips" hidden></div>` })}
 `, { fold: 'open' }),   // 366 F ① 공용 접기(48ae1cdfd · UI 만) · 줄 끝 눈·− = data-std-form
       strokeSection({
         p: 'qt', stroke, fold: compTabInScope(block),
@@ -279,15 +277,16 @@ export function showQuoteProperties(block) {
       <div class="prop-row">
         <div class="prop-align-group" id="qt-shape-group">${shapeBtns}</div>
       </div>
+      <div class="prop-color-row"><span class="prop-label">부호 색</span>${colorFieldHTML({ idPrefix: 'qt-markcol', hex: _swatchHex(markColor, QUOTE_DEFAULTS.markColor), alpha: parseAlphaFromColor(markColor) })}</div>   <!-- ★현빈 13540 ⑤ — 부호 색 = Fill 슬롯 → Component(Marks) · id qt-markcol·키 markColor·배선 무변 · 자리만 -->
 ${layoutSlotNumberHTML({ id: 'qt-marksize-number', label: '부호 크기', value: markSize, min: L.markSize.min, max: L.markSize.max })}
 ${layoutSlotNumberHTML({ id: 'qt-markdy-number', label: '부호 위치', value: markDy, min: L.markDy.min, max: L.markDy.max })}
+      ${layoutGapSlotHTML({ id: 'qt-gap-number', value: gap, min: L.gap.min, max: L.gap.max })}   <!-- ★C8 A(13417) — 부호↔글 간격 = Marks(Component) · id·키·배선 무변 · ★표준 Layout L3(현빈 261124 L-4) — 옛 qt-gap-slider 걷음 · 숫자 칸 id·키·범위 무변 -->
       <div class="prop-row">
         <span class="prop-label">부호 켜기</span>
         ${checkHTML({ id: 'qt-pre-on', label: '앞', checked: preOn, attrs: 'title="앞쪽 부호를 보일지"' })}   <!-- 현빈 261123 «온/오프 = 체크» -->
         ${checkHTML({ id: 'qt-post-on', label: '뒤', checked: postOn, attrs: 'title="뒤쪽 부호를 보일지"' })}
       </div>`, { title: 'Marks', id: 'qt-marks-section' }),
     ],
-    panel: 'quote',   // ★C7 ② layout_v1.30(현빈 13264) — Layout 묶음 = Padding → Gap(_section-spec 예외표 quote · itext 와 같은 꼴)
   });
 
   if (window.setRpIdBadge) window.setRpIdBadge(block.id || null);
@@ -491,6 +490,7 @@ ${layoutSlotNumberHTML({ id: 'qt-markdy-number', label: '부호 위치', value: 
   };
   wireColor('qt-markcol', 'markColor');
   wireColor('qt-textcol', 'textColor');
+  wireFillSection({ prefix: 'qt-fill', adapter: { hide: (on) => { setFillHiddenKey(block, on); window.scheduleAutoSave?.(); }, commit: () => window.pushHistory?.() } });   // ★132 ①ⓑ(미카사 · 현빈 13540 ①) — 눈 = 글자 칠 잠시 숨김(이력 한 칸 · − 는 막힘 그대로)
 
   /* ── ★1012t1H5 Fill VAR·최근 — 모달 패널(prop-modal.js mdl-typo-color-chips)과 같은 꼴 ──
      VAR = var(--color-<name>, #hex) «바인딩»(quote-block.js _QT_COLOR_RE 가 var() 를 받게 넓혔다) · 최근 = 고정 hex.

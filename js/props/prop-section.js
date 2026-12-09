@@ -1,9 +1,9 @@
 import { propPanel } from '../globals.js';
 import { exportFormatOptionsHTML, isAnimFormat } from '../io/export-formats.js';   /* ★t6-01 — 꼴 명부 정본 한 자리 */
 import { syncSectionCheckerTextTone } from '../canvas-contrast.js';   /* T6 — 섹션 안 글자 밝기 자동(판정은 그 파일 한 자리) */
-import { blockHeaderHTML, escHtml, checkHTML, wireNumberScrub, alignBtn } from './_helpers.js';
+import { blockHeaderHTML, escHtml, wireNumberScrub, alignBtn } from './_helpers.js';
 import { renderPanel, sec as panelSec, panelRenderGen, selectionColorsSectionHTML } from './_panel-frame.js';
-import { layoutSizeRowHTML, layoutPadSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout 패딩(탑 워커 261125)
+import { layoutSizeRowHTML, layoutPadSlotHTML, layoutSlotNumberHTML, layoutAlignHTML, layoutPadExcludeClipHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout 패딩(탑 워커 261125)
 import { forgetLabelAutoColor } from './label-auto-color.js';
 import { wireHexText, parseHex6, formatHex6, colorFieldHTML, wireColorField } from './color-picker.js';
 import { fillSectionHTML, fillHeadToolsHTML, setFillKindName, fillKindOfCss, fillHiddenOf, setFillHiddenKey, wireFillSection } from './_fill-section.js';   // 표준 Fill(DS-FILL-STD-REST-01) — 섹션 배경 = 겹 줄(그라데이션 = 이름칸) · VAR·최근·이미지·무늬 = 그대로
@@ -87,7 +87,14 @@ function _showPadBHint(sec, v) {
 /* ★프레임 패널의 「좌우 패딩」도 «같은 띠»를 쓴다(F5) — 사본 없이 이 함수를 그대로 부른다.
    (inner 자리에 프레임을 넘긴다. 그리는 쪽 규칙은 css/editor-canvas.css 에 프레임용 선택자 한 줄이 붙었다.) */
 window._showPadXHint = _showPadXHint;
-window._showPadBHint = _showPadBHint;   /* ★짝을 맞춘다 — 좌우만 노출하면 다음 사람이 「아래는 없다」로 읽는다 */
+window._showPadBHint = _showPadBHint;
+/* 13249 ③(지디 원문 판) — 프레임 «상하» 패딩 띠(새 그리드 칸 · 블럭 배경 감싼 틀) · 문·거두기·타이머 = 위 두 벌과 같은 것(그리기만 · 저장 꼴 0) · 그리는 쪽 css/editor-canvas.css --gdt-pad-t */
+window._showPadTHint = (el, v) => {
+  if (window.readPadHintOn && window.readPadHintOn() === false) return;
+  el.style.setProperty('--gdt-pad-t', v + 'px');
+  document.body.classList.add('gdt-pad-on');
+  _schedulePadHintClear();
+};   /* ★짝을 맞춘다 — 좌우만 노출하면 다음 사람이 「아래는 없다」로 읽는다 */
 
 /**
  * 섹션 배경 적용 헬퍼 — 이미지와 색을 동시에 합성한다.
@@ -608,7 +615,6 @@ async function showSectionProperties(sec) {
   const hasBgImg  = !!sec.dataset.bgImg;
   const bgSize    = sec.dataset.bgSize || 'cover';
   const secPadB   = parseInt(sec.style.paddingBottom) || 0;
-  const SEC_VALIGN_WHY = '섹션은 세로 정렬이 없어요 — 높이는 내용에 맞춰요';   // 현빈 12783 (가) — 세로 정렬 3 = 흐림(새 키 0)
   const inner     = sec.querySelector('.section-inner');
   const hasPadXOverride = inner?.dataset.paddingX !== '' && inner?.dataset.paddingX !== undefined;
   const secPadX        = hasPadXOverride
@@ -751,25 +757,18 @@ async function showSectionProperties(sec) {
       </div>
 `),
       panelSec('layout', `
-      <span class="prop-field-label">Alignment</span>
-      <div class="prop-align-group" id="sec-align-group">   <!-- 공용 alignBtn 부품 · _helpers.js:344 · std128-w6) — 그림·id 그대로 · ★현빈 12781·12783 (가) — 한 줄 6(layout_v1.12 ㉠ · 프레임 #ss-align-group 꼴) · 세로 3 = 흐림(못 누름 · 까닭 · 새 키 0) -->
-        ${alignBtn('object-h', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', attrs: { id: 'sec-align-left' } })}
-        ${alignBtn('object-h', 'center', { label: '가운데 정렬', title: '가운데 정렬', attrs: { id: 'sec-align-center' } })}
-        ${alignBtn('object-h', 'right', { label: '오른쪽 정렬', title: '오른쪽 정렬', attrs: { id: 'sec-align-right' } })}
-        ${['top', 'middle', 'bottom'].map((k, n) => alignBtn('object-v', k, { label: ['위쪽 정렬', '가운데 정렬 (수직)', '아래쪽 정렬'][n], title: SEC_VALIGN_WHY, attrs: { disabled: '' } })).join('\n        ')}
-      </div>
+      ${layoutAlignHTML({ six: { id: 'sec-align-group', html: [   /* ★C8 A(layout_v1.29·v1.30 · 13077 · 13320) — 담는 블럭 정렬 = 공용 한 줄 6 · «Alignment» 라벨 걷음 · 세로 3 흐림(까닭) 그대로 · id 무변 · 12781 (가) */
+        alignBtn('object-h', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', attrs: { id: 'sec-align-left' } }),
+        alignBtn('object-h', 'center', { label: '가운데 정렬', title: '가운데 정렬', attrs: { id: 'sec-align-center' } }),
+        alignBtn('object-h', 'right', { label: '오른쪽 정렬', title: '오른쪽 정렬', attrs: { id: 'sec-align-right' } })
+      ].join('') } })}   <!-- ★현빈 13540 ⑩ — 활성 3 만(흐린 세로 3 걷음 · 옛 12783 (가) 까닭 툴팁째) -->
 `, { std: true }),   // 409 ④ 표준 꼴(지디 · 0.9.14 · 칸 id·저장 무변)
       panelSec('padding', `
       ${layoutPadSlotHTML({ xId: 'sec-padx-number', x: secPadX, max: 100, std: true,   /* ★현빈 12781 · 시안 layout_v1.23·70 — 두 칸 [↔ 좌우 = inner 그대로][↕ 흐림] + Individual padding · 켬 = 네 칸 · 왼·오른·위 흐림 · 아래 = sec-padb(옛 Bottom 줄 옮김 · id·키·배선 무변) · 새 키 0 */
         indiv: { on: secPadB > 0, bId: 'sec-padb-number', b: { value: secPadB, min: 0, max: 200, step: 4 },   // 처음 = 아래 값 있으면 켬(옛 Bottom 줄 값이 안 숨게) · 켬/끔 = 보기만(저장 0)
           na: { y: '섹션은 위 패딩이 없어요 — 아래는 개별 패딩에서', lx: true, r: '섹션 좌우는 한 값 — ↔ 칸', t: '섹션은 위 패딩이 없어요' } } })}
       <!-- 섹션 보강(현빈 261123 · v117a) — Clip content 줄은 Layout 묶음 «맨 아래»(Padding 뒤)로 자리만 옮김 · 기본값·극성은 그대로(기본 끔은 태양 ty/0913b-clip-default 몫) -->
-      <div class="prop-row" title="켜면 섹션 경계 밖으로 나간 부분을 캔버스·미리보기에서 자릅니다. 끄면 캔버스·미리보기에서 밖까지 보입니다(작업 보조). 내보내기 PNG는 항상 섹션 크기로 잘림.">
-        <!-- 현빈 261123 D-3(Figma «Clip content») — Layout 절 맨 아래 · 체크 = 자름(새 섹션 기본 = 켬) · 저장 키는 옛 data-overflow-visible 그대로(켬 = !그 값 · 옛 프로젝트 열림 보존)
-             현빈 261123 «체크박스 → 공용 토글 스위치» — label.prop-toggle 부품(에셋 «내용 자르기» 줄과 같은 꼴 · 새 CSS 0) · 극성 그대로 -->
-        <!-- 현빈 261123 «온/오프 = 고디터 커스텀 체크박스»(태양 §2c 첫 소비자) — 토글 스위치 → checkHTML · 이름은 체크 옆 글(Figma «Clip content» 꼴) · 극성·저장 키 그대로 -->
-        ${checkHTML({ id: 'sec-clip-content', label: 'Clip content', checked: sec.dataset.overflowVisible !== 'true' })}
-      </div>
+      ${layoutPadExcludeClipHTML({ clip: { id: 'sec-clip-content', checked: sec.dataset.overflowVisible !== 'true', attrs: 'title="켜면 섹션 경계 밖으로 나간 부분을 캔버스·미리보기에서 자릅니다. 끄면 캔버스·미리보기에서 밖까지 보입니다(작업 보조). 내보내기 PNG는 항상 섹션 크기로 잘림."' } })}   <!-- ★C8 A(13320) — Clip = 공용 체크 줄 · 극성·저장 키 data-overflow-visible 그대로(현빈 261123 D-3) -->
 `, { std: true }),   // 409 ④ 표준 꼴(지디 · 0.9.14 · 칸 id·저장 무변)
       panelSec('fill', `
       <!-- ★16:42 ⑪(현빈 QA · 261126) — 배경 그림을 색 칠 «위로»: 칠 목록 = 위가 위 층(FigCraft paints · Figma 칠 목록 꼴) · 그리기도 그림이 색 위(_applySectionBg) -->

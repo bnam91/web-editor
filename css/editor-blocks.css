@@ -5112,6 +5112,7 @@ html.tgs-selecting .tgs:focus-within {
 .text-block[data-fill-hidden="1"] :is([contenteditable], .tb-h1, .tb-h2, .tb-h3, .tb-body, .tb-caption, .tb-label, .tb-bullet, .tb-liner) * { -webkit-text-fill-color: transparent !important; }
 .text-block[data-fill-hidden="1"] [style*="background-clip"] { background-image: none !important; }
 .text-block[data-fill-hidden="1"] svg.lnr-svg text { fill-opacity: 0 !important; }
+.quote-block[data-fill-hidden="1"] .tb-qt-body, .quote-block[data-fill-hidden="1"] .tb-qt-body * { -webkit-text-fill-color: transparent !important; }   /* ★132 ①ⓑ 인용구 눈 = 글자 칠만(부호 = Marks 색 · 그대로) */
 .section-block[data-fill-hidden="1"] { background-color: transparent !important; }
 /* 157 주석 Fill 눈 — 라벨 상자 배경만(labelBg 키 그대로 · 그리는 길이 셋이라 인라인을 이기는 한 줄) */
 .annotation-block[data-fill-hidden="1"] .annot-label { background: transparent !important; }

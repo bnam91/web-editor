@@ -16,10 +16,12 @@ const LAY_CHAIN_ICON = _layIcon('<path d="M5 7 7 5M4.2 5.6 3 6.8a1.7 1.7 0 0 0 2
 const LAY_PX_ICON = _layIcon('<path d="M1.5 2v8M10.5 2v8M4 6h4"/>');
 const LAY_PY_ICON = _layIcon('<path d="M2 1.5h8M2 10.5h8M6 4v4"/>');
 const LAY_GAP_ICON = _layIcon('<path d="M1.5 2h3v8h-3M10.5 2h-3v8h3"/>');
-const LAY_ALL_ICON = _layIcon('<path d="M1.5 1.5h9v9h-9z"/><path d="M4 4h4v4H4z"/>');   // 네 면 한 값
+export const LAY_ALL_ICON = _layIcon('<path d="M1.5 1.5h9v9h-9z"/><path d="M4 4h4v4H4z"/>');   // 네 면 한 값
 const LAY_GAPY_ICON = _layIcon('<path d="M2 1.5v3h8v-3M2 10.5v-3h8v3"/>');   // 줄 사이(세로) 간격
 const LAY_NUM_ICON = _layIcon('<path d="M2 4.5h8M2 7.5h8M4.5 2 3.5 10M8.5 2l-1 8"/>');   // 중립(블럭 슬롯 숫자)
 const _LAY_ONE_ICON = { w: LAY_W_ICON, h: LAY_H_ICON, px: LAY_NUM_ICON };
+/* whHead(옵트인) = W·H 두 칸 줄 칸 안 머리글 글자 W·H(layout_v1.12㉣ 현빈 12149 · v1.13④ 12163) · 한 칸(one) 줄은 아이콘 그대로 · 안 넘기면 옛 ↔·↕ */
+const LAY_W_HEAD = 'W', LAY_H_HEAD = 'H';
 const LAY_MODE_ICON = _layIcon('<path d="M1.5 6h9M1.5 3.5v5M10.5 3.5v5"/>');
 /* 표준 꼴 갈래 자리(409 ⑩ⓐ · 지디) — 부르는 쪽이 { std: true } 를 넘긴 부품만 뿌리에 data-std-form 표(참 true 만) · 새 동작 0 · ③·④ 고침이 이 표 위에 얹는다 */
 const _layStdMark = (std) => (std === true ? ' data-std-form=""' : '');
@@ -41,7 +43,7 @@ export function setRatioLock(block, on, dflt) {
 const _layCell = (label, field, icon, c) => {
   const blank = c.mixed || c.auto;
   const ph = c.mixed ? ' placeholder="Mixed" data-empty="invalid"' : c.auto ? ` placeholder="Hug" data-empty="invalid" disabled title="${LAY_AUTO_WHY}"` : '';
-  const grip = c.readonly || !c.id ? `<span class="prop-xy-label">${icon}</span>` : `<span class="prop-xy-label ui-app-scrub" id="${c.id}-scrub" title="${label || field} — 좌우로 끌면 바뀐다">${icon}</span>`;   // 읽기전용·id 없는 흐림 칸 = 끌기 없음
+  const grip = c.readonly || !c.id ? `<span class="prop-xy-label">${icon}</span>` : `<span class="prop-xy-label ui-app-scrub" id="${c.id}-scrub" title="${(c.a11yTip && c.aria) || label || field} — 좌우로 끌면 바뀐다">${icon}</span>`;   // a11yTip(옵트인) = 끌기 이름 aria 먼저(STD-VS-APP 13684 ③ — 빈 라벨 칸이 칸 id «layout-h» 를 툴팁에 흘렸다) · 읽기전용·id 없는 흐림 칸 = 끌기 없음
   return `<div class="ui-s2-cell"${c.cellId ? ` id="${c.cellId}"${c.cellHidden ? ' hidden' : ''}` : ''}${c.hide ? ' style="visibility:hidden"' : ''}${c.cellAttr || ''}><span${c.tip ? ` title="${c.tip}"` : ''}>${label}</span><div class="prop-icon-input" data-part="number" data-field="${field}">${grip}<input type="number" class="prop-number"${c.id ? ` id="${c.id}"` : ''} min="${c.min ?? 0}" max="${c.max}" step="${c.step ?? 1}" value="${blank ? '' : c.value}"${ph}${c.readonly ? ' readonly tabindex="-1" aria-readonly="true"' : ''}${c.why ? ` disabled title="${c.why}"` : ''} aria-label="${c.aria || label || field}"></div></div>`;   // why = 막힌 칸 까닭(공용 S15 · 말풍선 상하)
 };
 /* 344 mode.inline — W 칸(prop-icon-input) 끝에 sizing select 를 붙임 · select 꼴·id·aria·칸 이름표(data-field·title) = _layModeCell 그대로(배선 무변) */
@@ -66,20 +68,23 @@ const _layModeCell = (label, m) => (m ? `<div class="ui-s2-cell"><div class="pro
  * @param {{w?:{id,value,options:[string,string][]}, h?:{…}}} [o.mode]
  * @param {{id:string, on?:boolean, title:string, icon?:string}} [o.end]  블럭이 이미 가진 끝 단추(id 그대로 · 배선 블럭 쪽) — 있으면 비율 사슬 대신(FigCraft layout_panel.rs dimensions :161~ · 탑 261125)
  *   w/h 에 readonly:true = 값 보이기만(readonly · 끌기 손잡이 없음 · 예 섹션 너비 = 페이지 폭)
+ *   w/h 에 why:'까닭' = S0-3(201 · ⚑5) 그 축만 흐림(disabled + title 까닭 · 끌기도 막힘) · 사슬도 그 까닭으로 막힘 · 안 넘기면 옛 바이트
  */
-export function layoutSizeRowHTML({ prefix, w, h, one, chain, mode, end, std, dims }) {   // dims = 366 L(layout_v1.13 ④) W·H 줄 위 라벨 «Dimensions» · H 칸 빈칸(옵트인 · 안 넘기면 옛 Width/Height)
+export function layoutSizeRowHTML({ prefix, w, h, one, chain, mode, end, std, dims, whHead = false, a11yTip = false }) {   // whHead·a11yTip = S0-A ③ 옵트인(안 넘기면 옛 바이트)   // dims = 366 L(layout_v1.13 ④) W·H 줄 위 라벨 «Dimensions» · H 칸 빈칸(옵트인 · 안 넘기면 옛 Width/Height)
   if (one) {
     return `
       <div class="ui-layout" data-part="layout"${_layStdMark(std)}>
         <div class="ui-s2-main prop-row">${_layCell(one.label, 'layout-one', _LAY_ONE_ICON[one.icon] || LAY_W_ICON, one)}${_layEmpty}${_LAY_SPACER}</div>
       </div>`;
   }
+  const WI = whHead ? LAY_W_HEAD : LAY_W_ICON, HI = whHead ? LAY_H_HEAD : LAY_H_ICON;
+  if (a11yTip) { w = w && { ...w, a11yTip }; h = h && { ...h, a11yTip }; }
   const inl = !!(mode && mode.inline && mode.w && w);   // 344(현빈 11612 · 지디 261205) — opt-in: W 칸 안에 Width sizing(Figma) · W 칸 = 줄 폭(빈 H 칸 안 그림 · 344 ◑ 회송 «Fil | F.» 잘림) · 안 켜면 옛 두 줄 바이트 그대로
-  const st = _layChainState(chain?.on, h?.auto ? LAY_AUTO_WHY : chain?.blocked || null);
+  const st = _layChainState(chain?.on, h?.auto ? LAY_AUTO_WHY : w?.why || h?.why || chain?.blocked || null);   // S0-3 — 한 축 흐림(why) = 비율 묶을 짝 없음
   const on = st.pressed, dis = st.title !== LAY_CHAIN_WHY, why = st.title;
   return `
       <div class="ui-layout" data-part="layout"${_layStdMark(std)}>
-        <div class="ui-s2-main prop-row">${w ? (inl ? _layInline(_layCell(dims ? 'Dimensions' : 'Width', 'layout-w', LAY_W_ICON, dims ? { ...w, aria: 'Width' } : w), mode.w) : _layCell(dims ? 'Dimensions' : 'Width', 'layout-w', LAY_W_ICON, dims ? { ...w, aria: 'Width' } : w)) : _layEmpty}${h ? _layCell(dims ? '' : 'Height', 'layout-h', LAY_H_ICON, dims ? { ...h, aria: 'Height' } : h) : (inl ? '' : _layEmpty)}
+        <div class="ui-s2-main prop-row">${w ? (inl ? _layInline(_layCell(dims ? 'Dimensions' : 'Width', 'layout-w', WI, dims ? { ...w, aria: 'Width' } : w), mode.w) : _layCell(dims ? 'Dimensions' : 'Width', 'layout-w', WI, dims ? { ...w, aria: 'Width' } : w)) : _layEmpty}${h ? _layCell(dims ? '' : 'Height', 'layout-h', HI, dims ? { ...h, aria: 'Height' } : h) : (inl ? '' : _layEmpty)}
           ${end ? _layOwnChain(end.id, end.on, end.title, end.icon) : `<button type="button" class="prop-chain-btn${on ? ' active' : ''}" id="${prefix}-ratio" data-part="end-slot" aria-pressed="${on}"${dis ? ' aria-disabled="true"' : ''} aria-label="${why}" title="${why}">${LAY_CHAIN_ICON}</button>`}
         </div>${mode && ((mode.w && !inl) || mode.h) ? `
         <div class="ui-s2-main prop-row" data-part="layout-mode">${_layModeCell('너비', inl ? null : mode.w)}${_layModeCell('높이', mode.h)}${_LAY_SPACER}</div>` : ''}
@@ -98,8 +103,8 @@ const _layOwnChain = (id, on, title, icon = LAY_CHAIN_ICON) => (id ? `<button ty
  *   chainIcon = 블럭 옛 사슬 그림(잠금/풂 따라 · 없으면 공용 사슬) · rowId·rowHidden = 줄 id·숨김(블럭 배선이 그 id 로 켬/끔) · yWhy = 상하 칸 막힘 까닭(disabled + title)
  *   축마다 범위 = xMin/xMax · yMin/yMax(없으면 min/max) — 배선(wireLayoutSection)에도 축마다 그 수를 넘긴다.
  */
-export function layoutPadSlotHTML({ xId, yId, allId, lId, rId, x, y, all, l, r, min = 0, max, xMin, xMax, yMin, yMax, mixed = false, chainId, chainOn = false, chainWhy = '좌우 같이', chainIcon, rowId, rowHidden = false, xHide = false, yWhy, rCellId, std, indiv, indivNA, na }) {   // na = C7 ② 13320(현빈 13108 L5a) — 그 블럭이 패딩을 못 받음: 좌우·상하·Individual 통째 흐림(id 없는 칸 · 끌기 없음 · disabled + 까닭 title) · 안 넘기면 옛 바이트 그대로   // indivNA = 366 L — 좌우·상하 두 칸 줄 끝에 Individual padding 흐림(disabled · title = 까닭 한 줄 · 옵트인)
-  const X = { min: xMin ?? min, max: xMax ?? max, mixed }, Y = { min: yMin ?? min, max: yMax ?? max, mixed, why: yWhy };
+export function layoutPadSlotHTML({ xId, yId, allId, lId, rId, x, y, all, l, r, min = 0, max, xMin, xMax, yMin, yMax, mixed = false, chainId, chainOn = false, chainWhy = '좌우 같이', chainIcon, rowId, rowHidden = false, xHide = false, xWhy, yWhy, rCellId, std, indiv, indivNA, na, a11yTip = false }) {   // a11yTip = S0-A ③ 옵트인 — 끌기 title = 칸 aria(«Left/Top/Right/Bottom padding — …»)   // na = C7 ② 13320(현빈 13108 L5a) — 그 블럭이 패딩을 못 받음: 좌우·상하·Individual 통째 흐림(id 없는 칸 · 끌기 없음 · disabled + 까닭 title) · 안 넘기면 옛 바이트 그대로   // indivNA = 366 L — 좌우·상하 두 칸 줄 끝에 Individual padding 흐림(disabled · title = 까닭 한 줄 · 옵트인)
+  const X = { min: xMin ?? min, max: xMax ?? max, mixed, why: xWhy, ...(a11yTip && { a11yTip }) }, Y = { min: yMin ?? min, max: yMax ?? max, mixed, why: yWhy, ...(a11yTip && { a11yTip }) };
   if (indiv) return _layPadIndivHTML({ xId, yId, x, y, X, Y, indiv, std });
   let cells, kind;
   if (na) { kind = 'pad'; cells = _layCell('Padding', 'layout-pad-x', LAY_PX_ICON, { value: '', min: 0, max: 0, why: na, aria: 'Padding' }) + _layCell('', 'layout-pad-y', LAY_PY_ICON, { value: '', min: 0, max: 0, why: na, aria: 'Vertical padding' })
@@ -134,7 +139,8 @@ function _layPadIndivHTML({ xId, yId, x, y, X, Y, indiv, std }) {
 
 /** 간격 슬롯 — 한 칸({ id, value }) 또는 가로 ↔ / 세로 ↕ 두 칸({ xId, yId, x, y } — 열·줄 간격) · 작은 라벨 = label(기본 «Gap») */
 /* tip = 라벨 title(전문) · vertical = 한 칸 그림을 세로 간격(LAY_GAPY_ICON · 90°)으로 — 페이지 «Section gap»(335·336) · 둘 다 안 주면 옛 마크업 그대로 */
-export function layoutGapSlotHTML({ id, value, xId, yId, x, y, label = 'Gap', min = 0, max, xMin, xMax, yMin, yMax, mixed = false, tip = '', vertical = false, std }) {
+/* fit = S0-3(241 #2) — 끝 자리 맞춤 빈칸(spacer) 없이: 줄 폭 = 절 몸(끝 칼럼 안 씀 · 이웃 보통 줄과 같은 폭) · 값 끝 자리는 같음 · 안 넘기면 옛 바이트 */
+export function layoutGapSlotHTML({ id, value, xId, yId, x, y, label = 'Gap', min = 0, max, xMin, xMax, yMin, yMax, mixed = false, tip = '', vertical = false, std, fit = false }) {
   const two = !!(xId || yId);
   const cells = two
     ? (xId ? _layCell(label, 'layout-gap-x', LAY_GAP_ICON, { id: xId, value: x, min: xMin ?? min, max: xMax ?? max, mixed }) : _layEmpty)
@@ -142,7 +148,7 @@ export function layoutGapSlotHTML({ id, value, xId, yId, x, y, label = 'Gap', mi
     : _layCell(label, 'layout-gap', vertical ? LAY_GAPY_ICON : LAY_GAP_ICON, { id, value, min, max, mixed, tip }) + _layEmpty;
   return `
       <div class="ui-layout ui-lay-slot" data-part="layout" data-slot="${two ? 'gap-xy' : 'gap'}"${_layStdMark(std)}>
-        <div class="ui-s2-main prop-row">${cells}${_LAY_SPACER}</div>
+        <div class="ui-s2-main prop-row">${cells}${fit ? '' : _LAY_SPACER}</div>
       </div>`;
 }
 
@@ -264,8 +270,8 @@ const LAY_SLIDE_ICON = '<svg width="12" height="12" viewBox="0 0 12 12" fill="no
 export function laySlideOn() { try { return localStorage.getItem(LAY_SLIDE_KEY) === '1'; } catch (_) { return false; } }
 function _setLaySlide(on) { try { if (on) localStorage.setItem(LAY_SLIDE_KEY, '1'); else localStorage.removeItem(LAY_SLIDE_KEY); } catch (_) {} }
 
-/* 슬라이더를 달 숫자칸 — Layout 묶음(.prop-sec-group) 안 · 쓸 수 있고 범위가 있는 칸만 */
-const _slideTargets = (group) => [...group.querySelectorAll('input[type="number"]')].filter((n) => n.id && !n.disabled && !n.readOnly && n.style.visibility !== 'hidden'
+/* 슬라이더를 달 숫자칸 — Layout 묶음(.prop-sec-group) 안 · 쓸 수 있고 범위가 있는 칸만 · data-lay-noslide(칸 또는 조상) = 뺌(가족 ② 옛 그리드 전용 줄 · 대성) */
+const _slideTargets = (group) => [...group.querySelectorAll('input[type="number"]')].filter((n) => n.id && !n.closest('[data-lay-noslide]') && !n.disabled && !n.readOnly && n.style.visibility !== 'hidden'
   && Number.isFinite(parseFloat(n.min)) && Number.isFinite(parseFloat(n.max)) && !n.closest('.prop-row')?.querySelector('input[type="range"]:not([data-lay-for])'));
 
 function _addSlider(n) {

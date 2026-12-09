@@ -30,8 +30,10 @@ test('S2 Typography 머리 끝 공용 접기 토글 — 처음 열림', () => {
 });
 test('S3 옵트인 — std366 없으면 옛 꼴(정렬 Layout · 접기 0)', () => {
   const html = loadTextTemplate().buildTextPropsHtml(GOLDEN_STATE);
-  assert.match(secOf(html, 'layout'), /id="txt-align-group"/);
-  assert.doesNotMatch(html, /data-typo-align|data-fold-for="psec-typography"/);
+  /* ★기대 바뀜(C8 A · comp3 aa102ca03 · 현빈 13073 L1 · 12601 R8): 366 범위 밖 글도 «Text align» = Typography 끝 · 범위 밖 글 Layout 절 없어짐 — 옵트인 뜻 = 접기 토글만 범위(접기 0 그대로) */
+  assert.equal(secOf(html, 'layout'), '', '★범위 밖 글 Layout 절이 남았다');
+  assert.match(secOf(html, 'typography'), /id="txt-align-group"/, '★범위 밖 글 정렬이 Typography 에 없다');
+  assert.doesNotMatch(html, /data-fold-for="psec-typography"/);
 });
 test('S4 prop-text.js — 범위 블럭만 std366', () => {
   const src = fs.readFileSync(path.join(ROOT, 'js/props/prop-text.js'), 'utf8');
@@ -96,13 +98,15 @@ test('S12 13 라이너 끌기 되살림(현빈 12595 · 수지 id 대조 31f5376
   const src = fs.readFileSync(path.join(ROOT, 'js/liner-transform.js'), 'utf8');
   assert.match(src, /scrubId: 'lnr-letterspacing-scrub'/, '★라이너 자간 열에 끌기 id 안 넘김');
   assert.doesNotMatch(src, /class="prop-number prop-number-select" id="lnr-fontsize"/, '★글자크기 = 끌기 없는 맨 칸');
-  assert.doesNotMatch(src, /szStd\.after\(/, '★12777 R14(현빈 12829) — 글자크기가 아직 표준 Typography Font 줄에 끼어 있다(표준 = 글꼴 select 하나)');
-  assert.match(src, /#liner-controls-section \.prop-sec-body[\s\S]{0,120}_lnrStd\.slot\(\{ id: 'lnr-fontsize'/, '★12777 R14 — 글자크기(끌기 손잡이 + 칸) = Component 탭 Curve 절 맨 위 아님');
+  /* ★기대 바뀜(C8 시트 506 ㉯ · 현빈 12821·13073 T1 · 8910 typography_v1.13 «13 lnr-fontsize = 표준 크기 칸 자리» · typo bff4d4127) — 12777 R14(Component Curve 맨 위) 거둠 */
+  assert.match(src, /szStd\.after\(/, '★C8 506 — 글자크기가 표준 Typography Font 줄 크기 자리(szStd 뒤)에 없다');
+  assert.match(src, /_lnrStd\.slot\(\{ id: 'lnr-fontsize'/, '★글자크기 = 라이너 슬롯 칸(끌기 손잡이 + 칸 · id lnr-fontsize·-scrub 무변)');
+  assert.doesNotMatch(src, /#liner-controls-section \.prop-sec-body[\s\S]{0,120}_lnrStd\.slot\(\{ id: 'lnr-fontsize'/, '★C8 506 — 글자크기가 아직 Component Curve 절 맨 위(12777 R14 옛 자리)');
 });
 
-test('S13 13 라이너 글자크기 = Curve 표준 슬롯 줄 그대로(12777 R14 · 현빈 12829) — 옛 Font 줄 끼움 상자(fsBox flex 2 1 0 · 미카사 107) 0 · 숫자 보임은 t366-liner.dom L5(Component 탭)가 잼', () => {
+test('S13 13 라이너 글자크기 = 표준 Typography Font 줄 끼움 상자(fsBox flex 2 1 0 · 미카사 107 숫자 보임 꼴) — ★기대 바뀜(C8 시트 506 ㉯ · typo bff4d4127 · 옛 = 12777 R14 Curve 슬롯 줄 · fsBox 0) · 숫자 보임·글 크기 = c8-liner-size-rpqa.dom', () => {
   const src = fs.readFileSync(path.join(ROOT, 'js/liner-transform.js'), 'utf8');
-  assert.doesNotMatch(src, /fsBox/, '★글자크기가 아직 Font 줄 끼움 상자(fsBox) — 표준 Typography 13 = 굵기 select 하나');
+  assert.match(src, /fsBox[\s\S]{0,80}flex:2 1 0;min-width:0/, '★C8 506 — 글자크기 상자(fsBox) flex 2 1 0 · min-width 0(미카사 107 «숫자 안 보임» 고침 꼴) 없음');
 });
 
 test('S14 12 인용구 가로 정렬(#qt-align-group) = Typography 맨 아래 «Text alignment» 줄(지디 12601 덧 판정 · R8 + Q2 «글 정렬 = Typography») · ★기대 바뀜(C7 ② · 탑 261208): Layout 정렬 슬롯 걷힘 — 세로(#qt-valign-group)도 Layout 0(→ Component Marks «꼴» 밑 · c7-layout-rpqa.dom L1) · id·data-al 그대로', () => {

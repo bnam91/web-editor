@@ -54,7 +54,7 @@ export function strokeSectionHTML({ prefix, color, alpha, width, maxWidth = 80, 
 
 /** 머리 ＋/− 엔드슬롯(테두리 켬/끔) — 에셋 Stroke 머리(1120b A2 · .prop-chain-btn.prop-sec-add + 숨은 체크) 꼴 그대로 · id = `${prefix}-on`.
  *  «없음 = 무엇»은 어댑터가 정한다(adapter.none · 없으면 굵기 0 — 실측 표 §4c: 도형·에셋·프레임·모달 = 굵기 0 · 옛 저장본 바이트 무변). */
-export function strokeHeadToolsHTML({ prefix, on, fold = false }) {   // fold(366 A stroke_v1.10 · 옵트인) = ＋ 숨김(체크박스 id 지킴) · 켬/끔은 sec fold 토글이 맡음(syncStrokeFold)
+export function strokeHeadToolsHTML({ prefix, on, fold = false }) {   // fold(366 A stroke_v1.10 · 옵트인) = ＋ 숨김(체크박스 id 지킴) · 켬/끔 = 굵기 0/>0(syncStrokeFold · 현빈 13540 ⑨)
   return `
         <label class="prop-chain-btn prop-sec-add" title="Stroke 추가"${fold ? ' style="display: none;"' : ''}>
           <input type="checkbox" id="${prefix}-on" ${on ? 'checked' : ''} aria-label="Stroke">
@@ -179,15 +179,23 @@ export function wireStrokeSection({ prefix, adapter, alpha, maxWidth = 80, width
   a.addEventListener('change', () => { adapter.align?.(a.value); adapter.commit(); });
 }
 
-/** 366 A stroke_v1.10 — 절 머리 공용 접기 토글(48ae1cdfd) = 선 켬/끔 · 열림 = 켜짐. 그 절에 fold 토글 없으면 아무 일 0(범위 밖 무변) */
+/** 366 A stroke_v1.10 절 머리 공용 접기 토글 — 현빈 13540 ⑨: 접기/펴기만(옛 48ae1cdfd «열림 = 켜짐» 묶음 끊음) · 몸 늘 보임 · 선 없음 = 굵기 칸 0
+ *  굵기 0 = 끔 · 0 보다 큼 = 켬 — 둘 다 숨은 체크(${prefix}-on) change 길 그대로(adapter.none/width(0) · 저장 키·새 키 0). fold 토글 없는 절 = 아무 일 0(범위 밖 무변) */
 export function syncStrokeFold(chk) {
-  const id = chk?.closest('.prop-section')?.id, fb = id && document.querySelector(`[data-fold-for="${id}"]`);
+  const sec = chk?.closest('.prop-section'), fb = sec?.id && document.querySelector(`[data-fold-for="${sec.id}"]`);
   if (!fb) return;
-  const open = () => fb.getAttribute('aria-expanded') === 'true';
-  let quiet = false;
-  if (open() !== chk.checked) fb.click();   // 열림 기억(블럭 키)이 저장 상태와 갈리면 저장 쪽으로 — 아래 듣개 붙이기 전이라 켬/끔 안 일어남
-  fb.addEventListener('click', () => { if (quiet) return; chk.checked = open(); chk.dispatchEvent(new Event('change')); });
-  chk.addEventListener('change', () => { if (open() !== chk.checked) { quiet = true; fb.click(); quiet = false; } });   // 체크박스 직접(API·시험 · B1 실측) = 접기도 따라 열림/닫힘
+  const ui = sec.querySelector('.ui-stroke'), w = ui?.querySelector('[data-field="stroke-width"] input');
+  if (w) w.min = '0';   // ★132 ⑨ⓑ(실앱채점2) — 하한 0.5(글·제목·인용)이면 숫자 칸 가드(prop-number-commit-guard · 칸 min 이 SSOT)가 0 을 0.5 로 되써 «끌 길 없음» → 0 = 끔이 칸에 닿게
+  const show = () => { if (ui) ui.hidden = false; if (w && !chk.checked) w.value = '0'; };
+  show();
+  chk.addEventListener('change', show);   // 부르는 쪽 듣개(끄면 몸 숨김) 뒤에 붙음 → 다시 보임
+  w?.addEventListener('input', (e) => { if (w.value !== '' && !(parseFloat(w.value) > 0)) e.stopImmediatePropagation(); }, true);   // 0 은 change 에서 한 번(텍스트 0.5 하한 조임이 칸을 0.5 로 바꾸지 않게)
+  w?.addEventListener('change', (e) => {
+    const on = parseFloat(w.value) > 0;
+    if (on === chk.checked) return;
+    chk.checked = on; chk.dispatchEvent(new Event('change'));
+    if (!on) e.stopImmediatePropagation();   // 끔 = 하한 조임·굵기 쓰기 건너뜀(칸 0 그대로)
+  }, true);
 }
 
 /* ══ 단계 4 — edge-select 슬롯(«변 선택 테두리» · §4c ②b · 시안 strokestd2 9·12) ═══════════════════════════════

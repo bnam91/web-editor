@@ -4,9 +4,8 @@
 import { propPanel, canvasEl, state } from '../globals.js';   /* ★canvasWrap 은 뺐다 — 깔때기(applyCanvasBackground)만 쓰므로 «바인딩 자체»를 없앤다(직접 대입 재유입 방지) */
 import { exportFormatOptionsHTML } from '../io/export-formats.js';   /* ★t6-01 — 꼴 명부 정본 한 자리 */
 import { renderPanel, sec } from './_panel-frame.js';
-import { checkHTML, alignBtn, blockHeaderHTML } from './_helpers.js';
-import { layoutPadSlotHTML, layoutGapSlotHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L3 슬롯 · C3)
-import { applyBubbleSenderAlign } from './prop-text-wireup-align.js';
+import { checkHTML, blockHeaderHTML } from './_helpers.js';
+import { layoutPadSlotHTML, layoutGapSlotHTML, wireLayoutSection, LAY_ALL_ICON } from './_layout-section.js';   // 표준 Layout(L3 슬롯 · C3)
 import { NOT_HIDDEN_VARIATION } from '../variation-visibility.js';   /* 숨긴 A/B 시안은 세지 않는다 — export-image.js exportableSections 와 같은 셈 */
 import { applyCanvasBackground } from '../canvas-contrast.js';   /* 캔버스 배경은 «이 문 하나»로만 칠한다(검사 B1) */
 import { wireHexText, parseHex6, formatHex6, alphaFromText, noticeAlphaText, colorFieldHTML, wireColorField } from './color-picker.js';
@@ -325,6 +324,8 @@ function _wireExportFold() {
   });
 }
 
+/* layoutguide_v1.4 «칼럼 · 거터» 줄 여닫이 — 패널 다시 그려도 같은 판 안에선 이어짐 · 문서·localStorage 저장 0(새 키 0 · 13664) · 처음 = 닫힘(8910 v1.4 꼴) */
+let _gridOptsOpen = false;
 export function showPageProperties() {
   if (window.setRpIdBadge) window.setRpIdBadge(null);
   // T-059 4라운드: 페이지 «재선택»(빈 곳 클릭) = 도형 패널 재구성과 같은 시점 — DS 바탕색 칸을 state 로 다시 맞춘다
@@ -335,8 +336,8 @@ export function showPageProperties() {
   /* ★보기 설정의 «색» — 정본은 위 모듈 최상위 한 곳(readPadHintColor·readGridColor). */
   const padHintColorHex = readPadHintColor();
   const gridColorHex    = readGridColor();
-  /* ★U3(right-panel-unify) — 절은 틀(_panel-frame.js)에 등록. 옛 Layout 의 패딩 셋 = Padding · 섹션 간격·Bulk Align(비활성) = Layout ·
-     옛 Grid 절(그리드 가이드 + 패딩 비주얼 + 칼럼/거터 — 「편집 보조」 한 절, 현빈 ②) = special Grid 그대로 · 참고 이미지 = Export 안(§2-1).
+  /* ★U3(right-panel-unify) — 절은 틀(_panel-frame.js)에 등록. 옛 Layout 의 패딩 셋 = Padding · 섹션 간격 = Layout(Bulk Align 걷음 · 현빈 12635) ·
+     옛 Grid 절(그리드 가이드 + 패딩 비주얼 + 칼럼/거터 — 「편집 보조」 한 절, 현빈 ②) = special Grid 그대로 · 참고 이미지 = Layout Guide 끝(현빈 12662 · 옛 Export 안 §2-1).
      ⚠️Grid 절의 색 피커·패딩 비주얼 라디오는 소유 표(OWNERSHIP)로는 Fill/Padding 이라 게이트 면제가 필요하다(U0 OWNERSHIP_EXEMPT 요청). */
   renderPanel(null, { page: true,   // 0.9.14 탭 줄 범위 75 페이지(_panel-frame.js COMP_TAB_SCOPE)
     header: blockHeaderHTML({ name: 'Page', icon: `          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
@@ -346,14 +347,7 @@ export function showPageProperties() {
       sec('layout', `
       ${layoutGapSlotHTML({ id: 'section-gap-number', value: gap, max: 200, label: 'Section gap', tip: 'Gap between sections', vertical: true, std: true })}   <!-- ★표준 Layout(현빈 261124 L-4/7 · C3) — 섹션 간격 · 옛 슬라이더 걷음 · id·범위 무변 · 335 라벨 «Section gap»(블럭 «Gap» = 항목 사이와 가름 · title 전문 = FigCraft 문장 꼴) · 336 그림 = 세로 간격(섹션은 위아래로 쌓임) -->
       <!-- 「Background」 안내 절은 제거했다(현빈 2026-09-05) — 캔버스 바탕색은 왼쪽 Design System 패널. -->
-      <div style="opacity:var(--ui-disabled-opacity);pointer-events:none;" title="잘못 누르는 사고 방지로 일시 비활성 — 필요 시 prop-page.js에서 복구">
-      <span class="prop-field-label">Bulk Align</span>   <!-- 옛 «(비활성)» 괄호 걷음 — 까닭은 위 title 툴팁(std128-w6 · 검사 2·6) -->
-      <div class="prop-align-group">   <!-- 공용 alignBtn 부품 · _helpers.js:344 — 그림·id·disabled 그대로 -->
-        ${alignBtn('text', 'left', { label: '왼쪽 정렬', attrs: { id: 'page-align-left', disabled: '' } })}
-        ${alignBtn('text', 'center', { label: '가운데 정렬', attrs: { id: 'page-align-center', disabled: '' } })}
-        ${alignBtn('text', 'right', { label: '오른쪽 정렬', attrs: { id: 'page-align-right', disabled: '' } })}
-      </div>
-      </div>`, { std: true }),   // 409 ③ 표준 꼴(지디 · data-std-form)
+`, { std: true }),   // 409 ③ 표준 꼴(지디 · data-std-form)
       sec('padding', `
       ${layoutPadSlotHTML({ xId: 'page-padx-number', yId: 'page-pady-number', x: padX, y: padY, max: 200, std: true })}   <!-- ★표준 Layout 패딩 슬롯(C3) — 옛 슬라이더 둘 걷음 · id·범위 무변 -->
       <div class="prop-row">   <!-- ★지디 확정(현빈 OK live 75 · 12601 «표준 개념(Padding) = Design» · Figma 페이지 패널 Component 없음) — «에셋블록 제외» = Padding 곁 · 페이지 Content 절 0 -->
@@ -366,6 +360,7 @@ export function showPageProperties() {
       <div class="prop-row">   <!-- ★305 ⓑ 현빈 11-30 — 체크 줄 + 색 줄 → 한 줄 [체크 + 라벨] … [색 칸](오른쪽 끝 · hex 숨김 = css [data-own="special:Layout Guide"]) · id 무변 -->
         ${checkHTML({ id: 'page-grid-on', label: '그리드 가이드' })}   <!-- 현빈 261123 «온/오프 = 체크» -->
         ${colorFieldHTML({ idPrefix: 'page-grid', hex: gridColorHex, alpha: readGridAlpha() })}
+        <button type="button" class="prop-chain-btn${_gridOptsOpen ? ' active' : ''}" id="page-grid-opts-btn" data-part="end-slot" aria-pressed="${_gridOptsOpen}" aria-controls="page-grid-opts" aria-label="칼럼 · 거터" title="칼럼 · 거터">${LAY_ALL_ICON}</button>   <!-- ★layoutguide_v1.4(현빈 12702 · 8910 8de8ac0f5) — «그리드 가이드» 줄 끝 엔드슬롯 = «칼럼 · 거터» 줄 여닫이(Individual padding 단추와 같은 그림) · 체크 = 켜고 끄기만 · 여닫이 = 메모리(저장 0 · 13664) -->
       </div>
       <!-- (옛 색 줄 자리 · 305 에서 위 줄로) 307 — 표준 줄에 담아 아래 틈 6(색 칸만 따로면 0) -->   <!-- 현빈 QA 1642 ⑥ — 색 코드 + 불투명도(표준 colorField · Fill 줄 꼴) · 옛 스와치 줄 대신(체크 줄엔 hex·% 칸이 안 든다 211px) · id page-grid-color 그대로 -->
       <!-- ★칼럼·거터 «한 줄»(2026-09-08 현빈) · 거터 슬라이더 버림(숫자칸이 같은 값) · 프리셋 [6][12] 는 현빈 스케치. 307 뒤 = 절 몸 폭 안에서 라벨 내용폭 + 숫자칸 둘이 남는 폭 나눔(넘침 0 · 옛 끝 칼럼 쓰기 걷음) -->
@@ -392,10 +387,7 @@ export function showPageProperties() {
       </div>
       <!-- (옛 색 줄 자리 · 305 에서 위 줄로) 현빈 QA 1642 ⑥ — 위와 같은 꼴 · id page-pad-hint-color 그대로 -->
       </div>
-`, { title: 'Layout Guide', std: true }),   /* ★옛 «Grid» → «Layout Guide»(현빈 9510 · 0.9.13 214행 · 시안 «[Special] Layout guide» 등록 누락 · 표기 = 낱말 대문자 규칙(지디 261124 (가)) · id·키 무변) */
-      sec('export', `
-      <div id="page-export-form" hidden>   <!-- 현빈 QA 1642 ⑧ — 섹션 Export 와 같은 꼴(처음 머리만 · ＋ → 몸) -->
-      <div class="prop-row">   <!-- 현빈 QA 1642 ③④ — 라벨 · 숫자 뱃지 · [접기][펼치기] 한 줄(옛 «연결된 참고 이미지 N개» 줄 걷음) -->
+      <div class="prop-row">   <!-- ★현빈 12662 — 참고 이미지 줄 = Export 폼 → Layout Guide 절 끝(보기 보조 · id spl-*·배선 그대로 · 저장 0) · 현빈 QA 1642 ③④ — 라벨 · 숫자 뱃지 · [접기][펼치기] 한 줄(옛 «연결된 참고 이미지 N개» 줄 걷음) -->
         <span class="prop-label">참고 이미지</span>
         <span class="prop-count-badge" id="spl-link-count" title="연결된 참고 이미지 수">0</span>
         <span class="prop-row-fill" style="flex:1" aria-hidden="true"></span>
@@ -404,6 +396,9 @@ export function showPageProperties() {
           <button class="prop-type-btn" id="spl-expand-all">펼치기</button>
         </div>
       </div>
+`, { title: 'Layout Guide', std: true, fold: 'open' }),   /* ★layoutguide_v1.3(현빈 12385 «모든 절 엔드슬롯 접기») — 머리 끝 공용 접기 · 처음 펼침 · 상태 = wireFolds 메모리(저장 0) */   /* ★옛 «Grid» → «Layout Guide»(현빈 9510 · 0.9.13 214행 · 시안 «[Special] Layout guide» 등록 누락 · 표기 = 낱말 대문자 규칙(지디 261124 (가)) · id·키 무변) */
+      sec('export', `
+      <div id="page-export-form" hidden>   <!-- 현빈 QA 1642 ⑧ — 섹션 Export 와 같은 꼴(처음 머리만 · ＋ → 몸) -->
       <div class="prop-row" style="margin-bottom:4px;">   <!-- std128-w6 — 섹션 Export(prop-section.js 꼴·폭 한 줄)와 같은 꼴 · 옛 «형식»«폭» 라벨 줄 걷음(뜻 = aria-label) · id 그대로 -->
         <select class="prop-select" id="page-export-format" style="flex:1;min-width:0;" aria-label="Format">
           ${/* ★t6-01 — ★꼴 명부 정본 한 자리에서 파생. ⛔selected 를 여기서 주지 않는다 —
@@ -514,12 +509,17 @@ export function showPageProperties() {
   /* ★체크박스 게이트(display:none) 제거 — 줄은 «늘 보이고» 조작만 잠근다.
      근거: 우리 가이드는 언제나 하나뿐이라(추가·삭제 UI 없음) 「없음」 상태가 아예 없다.
      ⇒ 체크박스는 순수 「꺼짐」이고, 끈다고 설정이 사라질 이유가 없다(피그마의 눈 아이콘과 같은 층). */
+  document.getElementById('page-grid-opts-btn')?.addEventListener('click', (e) => {   // layoutguide_v1.4 엔드슬롯 — 열고 닫기만(값·이력·저장 0)
+    _gridOptsOpen = !_gridOptsOpen; const b = e.currentTarget;
+    b.setAttribute('aria-pressed', String(_gridOptsOpen)); b.classList.toggle('active', _gridOptsOpen);
+    const o = document.getElementById('page-grid-opts'); if (o) o.hidden = !_gridOptsOpen;
+  });
   function syncGridDisabled() {
     const on = !!(gridOn && gridOn.checked);
     [gridCols, gridGut].forEach(el => { if (el) el.disabled = !on; });
     if (gridColPresets) gridColPresets.querySelectorAll('button').forEach(b => { b.disabled = !on; });
     const opts = document.getElementById('page-grid-opts');
-    if (opts) opts.hidden = !on;   // 306 — 잠김만이면 까닭이 안 보였다(현빈 11388) · 값은 그대로 기억
+    if (opts) opts.hidden = !_gridOptsOpen;   // ★layoutguide_v1.4(현빈 12702) — 줄 여닫이 = 엔드슬롯(체크는 켜고 끄기만 · 꺼짐이면 칸 흐림 = 위 disabled) · 옛 306: 체크 꺼짐 = 숨김
   }
 
   function refreshGrid() {
@@ -610,35 +610,6 @@ export function showPageProperties() {
     canvasEl.style.setProperty('--page-pady', v + 'px');
   };
   wireLayoutSection({ w: { numberId: 'page-pady-number', max: 200, apply: applyPadY } });
-
-  ['left','center','right'].forEach(align => {
-    const btn = document.getElementById(`page-align-${align}`);
-    if (!btn) return;
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.text-block').forEach(tb => {
-        const parentFrame = tb.closest('.frame-block');
-        if (parentFrame && parentFrame.dataset.textFrame !== 'true') return;
-        if (tb.querySelector('.tb-label')) { tb.style.textAlign = align; }
-        else {
-          const contentEl = tb.querySelector('[contenteditable]') || tb.querySelector('div');
-          if (contentEl) contentEl.style.textAlign = align;
-          /* ★★말풍선 ★이름표 — ★★쪽 전체 ★일괄 정렬도 ★★같은 자를 ★부른다.
-             ★★실측(2026-10-10): ★이 자리도 ★`.tb-label`/`contentEl` ★규칙의 ★★둘째 사본이었다
-             ⇒ ★★한쪽만 고치면 ★★★일괄 정렬에서 ★이름표가 ★안 따라온다(★반쪽 고침) */
-          applyBubbleSenderAlign(tb, align);
-        }
-      });
-      document.querySelectorAll('.label-group-block').forEach(block => {
-        const parentFrame = block.closest('.frame-block');
-        if (parentFrame && parentFrame.dataset.textFrame !== 'true') return;
-        block.style.justifyContent = align === 'center' ? 'center' : align === 'right' ? 'flex-end' : 'flex-start';
-      });
-      window.pushHistory?.();
-      propPanel.querySelectorAll('#page-align-left,#page-align-center,#page-align-right')
-        .forEach(b => b.classList.toggle('active', b === btn));
-      window.scheduleAutoSave?.();
-    });
-  });
 
   /* ── 참고 이미지 일괄 접기/펼치기 ──────────────────────────────────────
      ★「연결 N개」를 «먼저» 보여준다 — 0개면 눌러도 아무 일이 안 나는데, 숫자가 없으면
