@@ -53,7 +53,7 @@ const secBg = (page) => page.evaluate(() => document.getElementById('secT').data
 test('B 칸 배경 견본 → 피커 스포이드 단추 → 칸 배경이 모델에 들어간다', async ({ page }) => {
   const errs = await setup(page);
   expect(await cellBg(page), '전제: 칸 배경 없음').toBeFalsy();
-  if (!(await page.locator('#grd-cell-bg').isVisible())) await page.click('#grd-cell-toggle');
+  await expect(page.locator('#grd-target')).toHaveValue('cell');   // ② U4(345 grid v1.1 · 현빈 OK 13678 · DESIGN-② D6): 접이 «칸 꾸미기»(grd-cell-toggle/body) 걷음 → 칸 칸은 표준 절에 늘 펼쳐 있다(대상 = 칸)
   await page.locator('.prop-color-swatch:has(#grd-cell-bg)').click();
   const dropper = page.locator('.goya-cp-popover:not([hidden]) [data-el="dropper"]');
   await expect(dropper).toBeVisible();
@@ -121,7 +121,7 @@ test('P 줄을 고른 채 칸 배경 견본으로 피커를 열고 i → 칸 배
   const li = await pickTextLine(page);
   expect(li).toBeGreaterThanOrEqual(0);
   const c0 = await lineColor(page, li);
-  if (!(await page.locator('#grd-cell-bg').isVisible())) await page.click('#grd-cell-toggle');
+  await expect(page.locator('#grd-target')).toHaveValue('cell');   // ② U4(345 grid v1.1 · 현빈 OK 13678 · DESIGN-② D6): 접이 «칸 꾸미기»(grd-cell-toggle/body) 걷음 → 칸 칸은 표준 절에 늘 펼쳐 있다(대상 = 칸)
   await page.locator('.prop-color-swatch:has(#grd-cell-bg)').click();
   await expect(page.locator('.goya-cp-popover:not([hidden]) [data-el="dropper"]')).toBeVisible();
   await page.keyboard.press('i');

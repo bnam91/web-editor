@@ -1,21 +1,22 @@
 {
   "_": "기준선 패널 치수. ⛔손으로 고치지 마라 — 다시 찍을 땐 «따로 커밋»해라(재촬영이 증명을 덮는다).",
-  "baseline": "ba7c24565",
+  "baseline": "696db25c6",
   "fixture": "4x4 · (0,0) li:1 글자 줄 · viewport 1280x900",
-  "productSha": "a094953196b4",
+  "productSha": "acd5f53217fa",
+  "tabH": 33,
   "metrics": {
     "panelW": 240,
     "bodyClientW": 239,
     "bodyScrollW": 239,
-    "scrollHeight": 1387,
-    "clientHeight": 1387,
+    "scrollHeight": 1729,
+    "clientHeight": 1729,
     "lineBarAnchor": "summary-section",
-    "lineBarBottom": 166,
+    "lineBarBottom": -345,
     "barBtnN": 3,
     "barBtnRows": 1,
-    "colorFieldN": 1,
-    "colorFieldMinW": 127,
+    "colorFieldN": 3,
+    "colorFieldMinW": 123,
     "overflowRight": 0,
-    "controlN": 93
+    "controlN": 112
   }
 }

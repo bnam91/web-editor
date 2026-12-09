@@ -5,6 +5,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { showAny } = require('./_grid-comp.js');   // ② f2 켬: 그 칸이 보이는 탭을 DOM 탐침으로 가려 보이게(Component·Grid 절로 옮긴 칸 · 기대만 바꿈)
 
 async function scene(page) {
   await page.setViewportSize({ width: 1700, height: 1100 });
@@ -31,6 +32,7 @@ const bodyDisplay = (page) => page.evaluate(() => {
   return b ? getComputedStyle(b).display : null;
 });
 const clickAt = async (page, sel) => {
+  await showAny(page, sel);
   const loc = page.locator(sel);
   await loc.scrollIntoViewIfNeeded();
   const r = await loc.boundingBox();
@@ -61,12 +63,14 @@ test('F1 펼침 → 열 간격 변경 → ⌘Z → 펼침 유지 → ⌘⇧Z →
 
   await page.keyboard.press('Meta+z');
   await expect.poll(() => page.evaluate((id) => document.getElementById(id)?.dataset.colGap, s.id)).toBe(gap0);
+  await showAny(page, '#grd-rowh-toggle', { want: 'component' });
   await expect(page.locator('#grd-rowh-toggle')).toBeVisible();
   expect(await bodyDisplay(page), '★⌘Z 뒤 「행 높이」 가 도로 접혔다').toBe('block');
 
   await blur(page);
   await page.keyboard.press('Meta+Shift+z');
   await expect.poll(() => page.evaluate((id) => document.getElementById(id)?.dataset.colGap, s.id)).toBe('31');
+  await showAny(page, '#grd-rowh-toggle', { want: 'component' });
   await expect(page.locator('#grd-rowh-toggle')).toBeVisible();
   expect(await bodyDisplay(page), '★⌘⇧Z 뒤 「행 높이」 가 도로 접혔다').toBe('block');
   expect(s.errs, s.errs.join(' | ')).toEqual([]);

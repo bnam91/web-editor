@@ -6,6 +6,7 @@
  *   K3 [지킴] 켠 변 없음 = 굵기·색 칸 없음(죽은 칸 0) · 변 켜면 나타남 */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { showAny } = require('./_grid-comp.js');   // ② f2 켬: 그 칸이 보이는 탭을 DOM 탐침으로 가려 보이게(Component·Grid 절로 옮긴 칸 · 기대만 바꿈)
 
 async function setup(page) {
   await page.setViewportSize({ width: 1500, height: 1000 });
@@ -30,6 +31,7 @@ async function selectGrid(page) {
 const cs = (page) => page.evaluate(() => { const g = document.getElementById('gG'), cell = g.querySelector('.grd-cell[data-r="0"][data-c="0"]');
   return { w: getComputedStyle(g).borderTopWidth, c: getComputedStyle(g).borderTopColor, cellTop: getComputedStyle(cell).borderTopWidth, key: g.dataset.blockOutlineWidth ?? null }; });
 async function typeWidth(page, v) {
+  await showAny(page, '#grd-outline-stroke-width');
   const box = await page.evaluate(() => { const e = document.getElementById('grd-outline-stroke-width'); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   expect(box, '굵기 칸(grd-outline-stroke-width)이 있다').not.toBeNull();
   await page.mouse.click(box[0], box[1], { clickCount: 3 });
@@ -73,6 +75,7 @@ test('K3 [지킴] 켠 변 없음 = 굵기·색 칸 없음 · 변 켜면 나타�
   await selectGrid(page);
   expect(await page.evaluate(() => !!document.getElementById('grd-outline-stroke-width')), '변 없음 = 굵기 칸 없음').toBe(false);
   expect(await page.evaluate(() => !!document.getElementById('grd-outline-group')), '★기대 바뀜(A6 · 판정서) 꺼짐 = 변 고르개 없음').toBe(false);
+  await showAny(page, '#grd-outline-on', { want: 'component' });
   const p = await page.evaluate(() => { const e = document.querySelector('label:has(> #grd-outline-on)'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   await page.mouse.click(p[0], p[1]);   // ★기대 바뀜(A6 · 판정서) — «변 켜기» = 하위 머리 ＋(네 변) · 없음에서 변 하나 켜는 길은 없다
   await expect.poll(() => page.evaluate(() => !!document.getElementById('grd-outline-stroke-width')), { message: '＋(변 켬) 뒤 굵기 칸' }).toBe(true);
@@ -96,6 +99,7 @@ test('K5 [M1] 패널 굵기 칸에 0 → 키 지움 = 칸 테두리 따름(블�
   await page.evaluate(() => window.updateGridBlock('gG', { blockOutline: 'all', blockOutlineWidth: 4 }));
   await selectGrid(page);
   expect(await cs(page), '[전제] 4px · 칸 잘림').toEqual({ w: '4px', c: 'rgb(179, 177, 174)', cellTop: '0px', key: '4' });
+  await showAny(page, '#grd-outline-stroke-width');
   const box = await page.evaluate(() => { const e = document.getElementById('grd-outline-stroke-width'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   await page.mouse.click(box[0], box[1], { clickCount: 3 }); await page.keyboard.type('0'); await page.keyboard.press('Tab');
   await expect.poll(() => cs(page)).toEqual({ w: '1px', c: 'rgb(179, 177, 174)', cellTop: '1px', key: null });
@@ -107,6 +111,7 @@ test('K6 [H1] 굵기 칸에 두 글자 «12» 진짜 타자 — 첫 글자 뒤�
   const errs = await setup(page);
   await page.evaluate(() => window.updateGridBlock('gG', { blockOutline: 'all' }));
   await selectGrid(page);
+  await showAny(page, '#grd-outline-stroke-width');
   const box = await page.evaluate(() => { const e = document.getElementById('grd-outline-stroke-width'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   await page.mouse.click(box[0], box[1], { clickCount: 3 });
   await page.evaluate(() => { document.getElementById('grd-outline-stroke-width').__k6 = 1; });   // 같은 노드인지 — 패널을 갈아 끼우면 새 노드(id 가 같아도 표식 없음)
@@ -133,6 +138,7 @@ test('K8 [32판 ✘2] 패널 외곽선 색 hex 칸에 E53935 진짜 타자 + Ent
   const errs = await setup(page);
   await page.evaluate(() => window.updateGridBlock('gG', { blockOutline: 'all', blockOutlineWidth: 3 }));
   await selectGrid(page);
+  await showAny(page, '#grd-outline-color-hex');
   const box = await page.evaluate(() => { const e = document.getElementById('grd-outline-color-hex'); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   expect(await page.evaluate(() => document.getElementById('grd-outline-on')?.checked ?? null), '[전제 · A6] 외곽선 하위 머리 켬 — 색 칸이 그 몸 안').toBe(true);
   expect(await page.evaluate(() => !!document.getElementById('grd-outline-color-hex')?.closest('.prop-section')?.querySelector('#grd-outline-on')), '[A6] 색 칸 = 하위 머리와 같은 절').toBe(true);

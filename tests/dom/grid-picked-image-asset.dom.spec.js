@@ -13,6 +13,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { bootApp } = require('./_root-harness.js');
+const { showAny } = require('./_grid-comp.js');   // ② f2 켬: 그 칸이 보이는 탭을 DOM 탐침으로 가려 보이게(Component·Grid 절로 옮긴 칸 · 기대만 바꿈)
 test.describe.configure({ timeout: 60000 });
 
 const URL_ASSET = 'goya-asset://proj_e91test/pick.png';
@@ -93,6 +94,7 @@ test('P1 [새 것] 패널 「이미지 교체…」 파일창 → 자산 URL · 
   expect(bytes, '[전제] 그림이 상한(200,000자)보다 크다').toBeGreaterThan(300000);
   await selectImageLineJS(page);
   const before = await serLen(page);
+  await showAny(page, '#grd-img-pick-btn');
   const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.click('#grd-img-pick-btn')]);
   await fc.setFiles(f);
   await expectAsset(page, before, 'P1');
@@ -127,8 +129,7 @@ test('P3 [새 것] 그리드 블럭 배경 이미지 → 자산 URL', async ({ p
 test('P0 [지킴] 칸 배경(G4) 파일창 = 자산 URL 그대로', async ({ page }) => {
   const errs = await setup(page); const { f } = await noisePng(page);
   await selectImageLineJS(page);
-  const open = await page.evaluate(() => { const b = document.getElementById('grd-cell-body'); return b && getComputedStyle(b).display !== 'none'; });
-  if (!open) { await page.click('#grd-cell-toggle'); await page.waitForTimeout(200); }
+  await expect(page.locator('#grd-target')).toHaveValue('cell');   // ② U4(345 grid v1.1 · 현빈 OK 13678 · DESIGN-② D6): 접이 «칸 꾸미기»(grd-cell-toggle/body) 걷음 → 칸 칸은 표준 절에 늘 펼쳐 있다(대상 = 칸)
   const before = await serLen(page);
   await page.setInputFiles('#grd-cell-img-input', f);
   await expectAsset(page, before, 'P0');
@@ -138,6 +139,7 @@ test('P0 [지킴] 칸 배경(G4) 파일창 = 자산 URL 그대로', async ({ pag
 test('P4 [지킴] 자산 IPC 가 없으면(웹·헤드리스) 패널 파일창 그림은 data URL 로 «들어간다»(거절 0)', async ({ page }) => {
   const errs = await setup(page, { ipc: false }); const { f } = await noisePng(page);
   await selectImageLineJS(page);
+  await showAny(page, '#grd-img-pick-btn');
   const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.click('#grd-img-pick-btn')]);
   await fc.setFiles(f);
   await expect(async () => { const src = await page.evaluate(() => document.querySelector('#gG .grd-cell[data-r="0"][data-c="0"] img')?.getAttribute('src') || '');

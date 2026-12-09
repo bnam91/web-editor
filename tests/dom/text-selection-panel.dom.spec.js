@@ -14,6 +14,7 @@
 const { test, expect } = require('@playwright/test');
 const { addFx } = require('./_fx-add.js');
 const { bootApp } = require('./_root-harness.js');
+const { showAny } = require('./_grid-comp.js');   // ② f2 켬: 그 칸이 보이는 탭을 DOM 탐침으로 가려 보이게(Component·Grid 절로 옮긴 칸 · 기대만 바꿈)
 const { openPos } = require('./_root-harness.js');   // ★366 P — 접기 단추 누름(사람처럼)
 
 /* 「바깥」 = 캔버스 빈 곳(패널은 x≥1360). 섹션 아래 회색 바탕. */
@@ -54,6 +55,7 @@ const insert = (page, kind) => page.evaluate((kind) => {
 }, kind);
 
 async function center(page, sel) {
+  await showAny(page, sel);
   await page.locator(sel).first().scrollIntoViewIfNeeded();
   const b = await page.locator(sel).first().boundingBox();
   if (!b) throw new Error('no box: ' + sel);

@@ -24,6 +24,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled } = require('./_root-harness.js');   // ★P13 만 — 캔버스 ＋ 는 앱 통째(진짜 선택·진짜 클릭)로만 재진다
+const { showAny } = require('./_grid-comp.js');   // ② f2 켬: 그 칸이 보이는 탭을 DOM 탐침으로 가려 보이게(Component·Grid 절로 옮긴 칸 · 기대만 바꿈)
 const fs = require('fs');
 const path = require('path');
 
@@ -181,6 +182,7 @@ test('P2 ★패널 [위 변] — 누르면 칸 위 변 4개가 사라지고 세�
   const errs = await boot(page);
   await page.evaluate(() => { window.__lines(); });
   expect(await page.evaluate(() => window.__panel().top), '★전제: [위 변] 이 켜져 있지 않다').toBe('true');
+  await showAny(page, '#grd-border-edges');
   await page.click('#grd-border-edges [data-edge="top"]');
   const r = await page.evaluate(() => {
     const b = document.querySelector('#host .grid-block');
@@ -199,12 +201,14 @@ test('P3 ★패널 [칸 사이] — 누르면 칸 사이 세로가 사라지고 
   const errs = await boot(page);
   await page.evaluate(() => { window.__lines(); });
   expect(await page.evaluate(() => window.__panel().vsep), '★전제: [칸 사이] 가 켜져 있지 않다').toBe('true');
+  await showAny(page, '#grd-border-edges');
   await page.click('#grd-border-edges [data-edge="vsep"]');
   const r = await page.evaluate(() => ({ s: window.__screen(document.querySelector('#host .grid-block')), p: window.__panel() }));
   expect(errs).toEqual([]);
   expect(r.s).toEqual(with_(P1_TABLE, { '01.L': OFF, '11.L': OFF }));
   expect(r.p.vsep).toBe('false');
   /* 다시 누르면 돌아온다(토글) */
+  await showAny(page, '#grd-border-edges');
   await page.click('#grd-border-edges [data-edge="vsep"]');
   expect(await page.evaluate(() => window.__screen(document.querySelector('#host .grid-block')))).toEqual(P1_TABLE);
 });
@@ -213,6 +217,7 @@ test('P3 ★패널 [칸 사이] — 누르면 칸 사이 세로가 사라지고 
 test('P4 ★「블럭 외곽선」과 독립 — 바깥 변은 블럭 자기 border · 1017t1i3: 위를 켜도 칸 표는 «무변»(가드가 필요 없어졌다)', async ({ page }) => {
   const errs = await boot(page);
   await page.evaluate(() => { window.__lines(); });
+  await showAny(page, '#grd-outline-on', { want: 'component' });
   await page.click('label:has(> #grd-outline-on)'); await page.click('#grd-outline-group [data-outline-side="top"]');   // ★기대 바뀜(A6 · 판정서) — ＋ = 네 변 → 위 끔 = 아래·왼·오(같은 끝 상태 · 변 고르개는 ＋ 뒤에만)
   const a = await page.evaluate(() => window.__screen(document.querySelector('#host .grid-block')));
   expect(a, '★외곽선 아래·왼·오를 켰더니 칸 표가 바뀌었거나 블럭 변이 안 생겼다')
@@ -224,6 +229,7 @@ test('P4 ★「블럭 외곽선」과 독립 — 바깥 변은 블럭 자기 bor
   const cellKeys = Object.keys(P1_TABLE).filter(k => !k.startsWith('B.'));
   for (const k of cellKeys) expect(b[k], `★외곽선 위를 켰는데 칸 쪽(${k})이 바뀌었다 — 가드가 다시 필요해졌다`).toBe(a[k]);
   expect(b, '★외곽선 위를 켜면 블럭 위 1px 가 서야 한다').toEqual(with_(a, { 'B.T': LINE }));
+  await showAny(page, '#grd-border-edges');
   await page.click('#grd-border-edges [data-edge="top"]');
   const c = await page.evaluate(() => window.__screen(document.querySelector('#host .grid-block')));
   expect(c['B.T'], '★칸 [행 사이] 를 껐는데 블럭 외곽선 위 변까지 꺼졌다 — 두 축이 엉켰다').toBe(LINE);
@@ -235,6 +241,7 @@ test('Y2(P12) ★손잡이는 「뺀」게 아니라 「옮겼다」 — 「블�
   const errs = await boot(page);
   await page.evaluate(() => { window.__lines(); });
   const before = await page.evaluate(() => window.__screen(document.querySelector('#host .grid-block')));
+  await showAny(page, '#grd-outline-on', { want: 'component' });
   await page.click('label:has(> #grd-outline-on)');   // ★기대 바뀜(A6 · 판정서) — 외곽선 ＋ = 네 변(위 포함) · 변 고르개는 ＋ 뒤에만 · 아래는 «칸 표 무변»만 잰다
   const after = await page.evaluate(() => window.__screen(document.querySelector('#host .grid-block')));
   expect(after['B.T'], '★블럭 외곽선 위 변을 켰는데 안 섰다 — 맨 위 선을 되찾을 길이 없다').toBe(LINE);
@@ -339,6 +346,7 @@ test('P8 ★기본 프리셋 — 패널 [기본] 클릭 → 칸 선 0 · 선 자
   const errs = await boot(page);
   await page.evaluate(() => { window.__lines(); });
   expect(await page.evaluate(() => window.__panel().ifgActive), '★전제: 인포그래픽 절이 구분선을 안 말한다').toEqual(['lines']);
+  await showAny(page, '#grd-ifg-preset');
   await page.selectOption('#grd-ifg-preset', 'basic');   // ★기대 바뀜(115 RP-VARIANT-DROPDOWN-01 · d31e28f77 — 변형 단추 묶음 → 라벨+드롭다운 · 키 무변)
   const r = await page.evaluate(() => {
     const b = document.querySelector('#host .grid-block');
@@ -391,6 +399,7 @@ test('N2 ★음성대조 — 패널 [위 변]/[칸 사이] 클릭 배선을 끊�
   const errs = await boot(page, mut(PG, "propPanel.querySelectorAll('[data-edge]').forEach(", "propPanel.querySelectorAll('[data-edge-x]').forEach("));
   await page.evaluate(() => { window.__lines(); });
   expect(await page.evaluate(() => window.__panel().top), '★전제: 단추는 보인다').toBe('true');
+  await showAny(page, '#grd-border-edges');
   await page.click('#grd-border-edges [data-edge="top"]');
   const s = await page.evaluate(() => window.__screen(document.querySelector('#host .grid-block')));
   expect(errs).toEqual([]);
@@ -402,6 +411,7 @@ test('N2 ★음성대조 — 패널 [위 변]/[칸 사이] 클릭 배선을 끊�
 test('N3 ★음성대조 — [칸 사이] 단추가 엉뚱한 자리(top)를 가리키면 P3 이 빨개진다', async ({ page }) => {
   const errs = await boot(page, mut(PG, "${edge('vsep', '칸 사이',", "${edge('top', '칸 사이',"));
   await page.evaluate(() => { window.__lines(); });
+  await showAny(page, '#grd-border-edges');
   await page.click('#grd-border-edges button:nth-of-type(2)');
   const s = await page.evaluate(() => window.__screen(document.querySelector('#host .grid-block')));
   expect(errs).toEqual([]);

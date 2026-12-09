@@ -130,7 +130,7 @@ test('C3 ★패널(진짜 마우스) — 자산 길: goya-asset URL 만 칸에(d
     const [lx, ly] = await page.evaluate(([r, c]) => { const l = document.querySelector(`#gG .grd-cell[data-r="${r}"][data-c="${c}"] .grd-line`); const q = l.getBoundingClientRect(); return [q.left + 3, q.top + q.height / 2]; }, [r, c]);
     await page.mouse.click(lx, ly); await page.waitForTimeout(300);
   };
-  const openCell = async () => { const open = await page.evaluate(() => getComputedStyle(document.getElementById('grd-cell-body')).display !== 'none'); if (!open) { await page.click('#grd-cell-toggle'); await page.waitForTimeout(200); } };
+  const openCell = () => expect(page.locator('#grd-target')).toHaveValue('cell');   // ② U4(345 grid v1.1 · 현빈 OK 13678 · DESIGN-② D6): 접이 «칸 꾸미기»(grd-cell-toggle/body) 걷음 → 칸 칸은 표준 절에 늘 펼쳐 있다(대상 = 칸)
   await pick(0, 0); await openCell();
   expect(await page.evaluate(() => !!document.getElementById('grd-cell-img-btn')), '「이미지」 줄이 있다').toBe(true);
   const fileP = path.join(require('os').tmpdir(), `g4-${process.pid}.png`);
@@ -152,7 +152,7 @@ test('C3 ★패널(진짜 마우스) — 자산 길: goya-asset URL 만 칸에(d
     const norm = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.firstElementChild.outerHTML; };
     return { x: [...document.querySelectorAll('#grd-cell-pos-x button svg')].map(s => s.outerHTML), y: [...document.querySelectorAll('#grd-cell-pos-y button svg')].map(s => s.outerHTML),
       ex: ['left', 'center', 'right'].map(k => norm(ALIGN_ICONS['object-h'][k])), ey: ['top', 'middle', 'bottom'].map(k => norm(ALIGN_ICONS['object-v'][k])),
-      da: document.querySelectorAll('#grd-cell-body [data-align]').length };
+      da: document.querySelectorAll('#grd-cell-fit-group [data-align], #grd-cell-pos-x [data-align], #grd-cell-pos-y [data-align]').length };
   });
   expect(icons.x).toEqual(icons.ex); expect(icons.y).toEqual(icons.ey);
   expect(icons.da, '⛔data-align 이 붙으면 텍스트 정렬 배선이 잡는다').toBe(0);

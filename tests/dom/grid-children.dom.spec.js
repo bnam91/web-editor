@@ -9,6 +9,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { showAny } = require('./_grid-comp.js');   // ② f2 켬: 그 칸이 보이는 탭을 DOM 탐침으로 가려 보이게(Component·Grid 절로 옮긴 칸 · 기대만 바꿈)
 
 const COLS = '[{&quot;width&quot;:1,&quot;lines&quot;:[{&quot;type&quot;:&quot;body&quot;,&quot;text&quot;:&quot;가&quot;},{&quot;type&quot;:&quot;body&quot;,&quot;text&quot;:&quot;나&quot;}]},{&quot;width&quot;:1,&quot;lines&quot;:[{&quot;type&quot;:&quot;body&quot;,&quot;text&quot;:&quot;다&quot;}]}]';
 const GRID = (id) => `<div class="grid-block" id="${id}" data-type="grid" data-gap="24" data-valign="top" data-cols="${COLS}"></div>`;
@@ -76,6 +77,7 @@ test('K1 ★패널 「＋ 블럭 넣기 ▾」 — 그리드 밑에 글자 블�
   expect(await page.evaluate(() => document.getElementById('gG').classList.contains('selected')), '전제 — 첫 클릭이 그리드를 골랐다').toBe(true);
   expect(await page.locator('#grd-kid-add-kind').count(), '전제 — 패널에 「＋ 블럭 넣기 ▾」가 있다').toBe(1);
   const before = await page.evaluate(() => document.getElementById('gG').outerHTML);
+  await showAny(page, '#grd-kid-add-kind', { want: 'component' });
   await page.selectOption('#grd-kid-add-kind', 'body'); await page.waitForTimeout(400);
   const r = await page.evaluate(() => {
     const g = document.getElementById('gG'), box = g.querySelector(':scope > .grd-children');
@@ -230,6 +232,7 @@ test('K10 ★「블럭 간격」 — 자식 0개면 안 보이고 ≥1 이면 La
   const g = await rect(page, '#gG');
   await page.mouse.click(g.x, g.top + 2); await page.waitForTimeout(300);
   expect(await page.locator('#grd-child-gap-number').count(), '자식 0개 — 죽은 조절칸은 숨긴다').toBe(0);
+  await showAny(page, '#grd-kid-add-kind', { want: 'component' });
   await page.selectOption('#grd-kid-add-kind', 'image'); await page.waitForTimeout(300);
   await page.evaluate(() => window.selectBlock?.('gG'));
   await page.waitForTimeout(200);
@@ -288,6 +291,7 @@ test('K13 ★「＋ 블럭 넣기 ▾」 — 블럭 선택이면 뜨고 줄 선�
   expect(a.has, '블럭 단위 선택 — 뜬다').toBe(true);
   expect(a.h).toBeLessThanOrEqual(32);
   expect(a.over).toBe(0); expect(a.scrollW).toBeLessThanOrEqual(0);
+  await showAny(page, '#grd-kid-add-kind', { want: 'component' });
   await page.selectOption('#grd-kid-add-kind', 'gap'); await page.waitForTimeout(300);
   await page.evaluate(() => window.selectBlock?.('gG')); await page.waitForTimeout(200);
   const b = await m();

@@ -86,12 +86,14 @@ test('P2~P4 풀기 → 변마다 → ⌘Z 한 칸 → 다시 묶기', async ({ p
 
 test('P5 «모든 칸» 절 — 풀고 위 변만 바꾸면 모든 칸이 따른다', async ({ page }) => {
   const errs = await scene(page);
-  await open(page, null);
+  const openAll = async () => { await open(page, null); await page.evaluate(() => { const t = document.getElementById('grd-target'); t.value = 'all'; t.dispatchEvent(new Event('change', { bubbles: true })); }); };
+  await openAll();
+  // ★② f2 켬(쟝 실측 261210) — 블럭만 고른 채면 «모든 칸» 여백 줄(data-scope=all row col)이 흐림·disabled(13678): 대상을 «모든 칸»으로 고른다.
   expect(await panel(page, 'grd-cellall'), '[전제] 블럭만 고르면 «모든 칸» 절 · 묶음').toMatchObject({ chainOn: true, one: true });
   await put(page, 'grd-cellall-padding', '10');
-  await open(page, null);
+  await openAll();
   await click(page, 'grd-cellall-pad-chain');
-  await open(page, null);
+  await openAll();
   await expect.poll(() => panel(page, 'grd-cellall').then(p => p.four)).toBe(4);
   await put(page, 'grd-cellall-pad-t', '30');
   await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('#pG .grd-cell')].map(el => getComputedStyle(el).paddingTop + '/' + getComputedStyle(el).paddingLeft)))
