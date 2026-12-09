@@ -7,7 +7,7 @@
 //   - bindBlock (drag-drop.js)
 //   - window._insertToFlowFrame (block-factory.js 노출 헬퍼)
 
-import { genId, showNoSelectionHint, insertAfterSelected, colorLuminance } from '../drag-utils.js';
+import { genId, showNoSelectionHint, insertAfterSelected, colorLuminance, keepFlowAlign } from '../drag-utils.js';
 import { bindBlock } from '../drag-drop.js';
 import { checkerBg } from '../checker-tokens.js';
 import { sanitizeIconMarkup } from '../util/sanitize-svg.js';
@@ -1107,7 +1107,12 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
   window.showToast?.(cut ? `⚠️ ${what} ${put}장 붙임 · ${cut}장은 격자 밖이라 잘림(격자는 안 키움)` : `${what} ${put}장 붙임`);
 });
 
+/* 렌더는 흐름 margin 을 '' 로 걷는다(아래 풀블리드 분기 짝) — 흐름 정렬 자리(align-self + margin 짝)는 drag-utils keepFlowAlign 이 되돌린다(return 여럿이라 감쌈) */
 function renderCanvas(block) {
+  const _keepAlign = keepFlowAlign(block);
+  try { _renderCanvasBody(block); } finally { _keepAlign(); }
+}
+function _renderCanvasBody(block) {
   const layers   = JSON.parse(block.dataset.layers || '[]');
   const designW  = parseInt(block.dataset.canvasW) || 360;
   const designH  = parseInt(block.dataset.canvasH) || 400;

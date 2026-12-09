@@ -78,7 +78,7 @@ function getActorId() {
 /* 자유 프레임 자리는 style 에만 산다(모델 칸이 없다). 렌더러가 cssText 를 통째 쓰면 저장 왕복·패널 변경에서 자리를 잃는다.
    렌더 앞에서 부르고 쓴 뒤에 돌려받은 함수를 부른다. absolute 가 아니면 아무것도 안 한다. 폭은 렌더러가 안 정했을 때만 되돌린다. */
 function keepFreePos(block) {
-  if (block.style.position !== 'absolute') return () => {};
+  if (block.style.position !== 'absolute') return keepFlowAlign(block);
   const { left, top, width } = block.style;
   return () => {
     block.style.position = 'absolute'; block.style.left = left; block.style.top = top;
@@ -86,6 +86,21 @@ function keepFreePos(block) {
        다른 블럭 IAL ⌘Z(스냅숏 복원 → 다시 렌더) 때 이미 떠 있던 이너카드가 716 → 860 으로 펴졌다(comparison-block.js:363 · grid-block.js:2924 와 같은 뜻 · 렌더러마다 말고 이 한 곳). */
     if (block.dataset.overlayBlock === 'true' && (block.dataset.overlayFrozenWidth || width)) block.style.width = block.dataset.overlayFrozenWidth || width;
     else if (!block.style.width) block.style.width = width;
+  };
+}
+
+/* 흐름 정렬 자리(editor.js alignSelectedToParent · _alignByMarginIfStuck)도 style 에만 산다 — align-self + 가로 margin 0px/auto 짝.
+   렌더러가 margin 을 걷거나 cssText 를 통째 쓰면 ⌘Z(복원 → rebindAll → 다시 렌더)·패널 변경에서 정렬 자리를 잃는다(탑 QA6 · 쿠폰·심플카드 l → c → ⌘Z).
+   ★되돌리는 것: align-self 는 렌더러가 비웠을 때만 · margin 은 정렬 짝이었고 렌더러가 기본(빈 값·auto)으로 둔 때만 — 풀블리드 음수 여백 등 렌더러가 정한 값은 안 덮는다. */
+const _ALIGN_MARGIN = /^(?:0px|auto)$/;
+function keepFlowAlign(block) {
+  const { alignSelf, marginLeft: ml, marginRight: mr } = block.style;
+  if (!alignSelf) return () => {};
+  const pair = _ALIGN_MARGIN.test(ml) && _ALIGN_MARGIN.test(mr);
+  return () => {
+    const s = block.style;
+    if (!s.alignSelf) s.alignSelf = alignSelf;
+    if (pair && /^(?:auto)?$/.test(s.marginLeft) && /^(?:auto)?$/.test(s.marginRight)) { s.marginLeft = ml; s.marginRight = mr; }
   };
 }
 
@@ -2231,6 +2246,7 @@ function mdlReadText(host) {
 
 export {
   keepFreePos,
+  keepFlowAlign,
   genId,
   getActorId,
   clearDropIndicators,
