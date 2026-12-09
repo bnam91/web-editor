@@ -2811,10 +2811,10 @@ function _grdPickerHeadHtml(nCols, nRows, open) {
         <button type="button" class="prop-chain-btn" id="grd-size-toggle" data-part="end-slot" aria-expanded="${open}" title="${open ? '접기' : '펼치기'}">${open ? _GRD_FOLD_UP : _GRD_FOLD_DN}</button>
       </div></div>`;
 }
-function _grdWireFold(block, key, btnId, bodyId) {
+function _grdWireFold(block, key, btnId, bodyId, dflt = false) {   // ★② U11 dflt = 기억 없을 때 열림 여부(size = 열림 · 그 밖 옛 접힘)
   const btn = document.getElementById(btnId), body = document.getElementById(bodyId);
   btn?.addEventListener('click', () => {
-    const open = _grdSecToggle(block, key, false);
+    const open = _grdSecToggle(block, key, dflt);
     if (body) body.style.display = open ? 'block' : 'none';
     btn.setAttribute('aria-expanded', String(open)); btn.title = open ? '접기' : '펼치기'; btn.innerHTML = open ? _GRD_FOLD_UP : _GRD_FOLD_DN;
   });
@@ -4225,7 +4225,7 @@ export function showGridProperties(block, addrArg) {
    *   ⛔이 절이 «DOM 에서 사라지는» 것이 아니다 — 몸(#grd-size-body)만 display:none 이고
    *     피커 셀 16개와 힌트 두 줄은 그대로 있다. 그 사실을 기계로 재는 그물:
    *     tests/dom/grid-panel-fold.dom.spec.js (F2 — 접힘 vs 펼침에서 DOM 수가 «같다»). */
-  const _sizeOpen = _grdSecOpen(block, 'size');
+  const _sizeOpen = _grdSecOpen(block, 'size', true);   // ★② U11(지디 판정 (가) · 343 원문 «펼침 토글 = 엔드슬롯» · 13671 부품 · 새 그리드 M1 같음) — 처음 = 펼침 · 접은 기억 있으면 그대로
 
   /* ★U1(right-panel-unify · §4-1 ⑥) — 스코프칩 «블록·열·행·글줄». v1(현빈 Q3): 열 때 선택에서 스코프를 추론해 칩만 켠다(절은 전부 펼침).
    *   칩을 누르면 그 스코프 줄·절만 남기고 나머지를 숨긴다(그리드 패널 안 임시 · 저장 안 함 · 같은 칩 다시 누르면 풀림).
@@ -4397,7 +4397,7 @@ ${/* 342(현빈 12478 · 11612 · 12108 «패널 안 힌트 0») — 「줄이�
     showGridProperties(block, _curAddr);
     showGridGutters(block);
   });
-  _grdWireFold(block, 'size', 'grd-size-toggle', 'grd-size-body');
+  _grdWireFold(block, 'size', 'grd-size-toggle', 'grd-size-body', true);   // ★② U11 처음 펼침
   /* ★② D7 — 열/행 두 칸: 범위 자름 → _pick(피커와 같은 길 · 이력 = gridResizeTo 안) · 거절·빈 값 = 지금 값으로 되돌림 */
   [['grd-cols-number', MIN_COLS, MAX_COLS, cols.length, (v) => _pick(v, rows.length)], ['grd-rows-number', MIN_ROWS, MAX_ROWS, rows.length, (v) => _pick(cols.length, v)]].forEach(([id, lo, hi, now, go]) => {
     const inp = document.getElementById(id); if (!inp) return;
