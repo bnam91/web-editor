@@ -1,6 +1,6 @@
 /* frame-inner-valign-stack-6-1.dom.spec.js — ① 빨강 6-1(미카사 c6e841b92 · f1 켬 · 대성 261209) · 시험 = 샤샤 · 고칠 손 = ①
  *   ★정정(대성 261209 · 미카사): 겹침 빨강 거둠 — 전환 이력 0 탓에 앞 ⌘Z 가 Free(absolute)로 되돌린 판을 잰 것 · 남는 결함 = Free→Stack 전환 이력 0
- *   차림(미카사 꼴): 28S = 프레임 Free(#ss-to-free-btn 진짜 클릭) → 안에 Body 글 둘 → 폭 860 · 높이 520 진짜 입력(#ss-width-num·#ss-height-num · 이력 두 칸) → Stack(#ss-to-stack-btn 진짜 클릭)
+ *   차림(미카사 꼴): 28S = 프레임 Free(#ss-to-free-btn 진짜 클릭) → 안에 Body 글 둘 → 폭 860(입력 뒤 읽은 값 · 상한 있음) · 높이 520 진짜 입력(#ss-width-num·#ss-height-num · 이력 두 칸) → Stack(#ss-to-stack-btn 진짜 클릭)
  *   V-hist 빨강 본 칸  ⌘Z 한 번 = Free 로(전환만 되돌림 · 높이 520 그대로 · 자식 둘 그대로) · ⌘Z 두 번째 = 그 앞 편집(높이 520 전 값)
  *   V-empty 빨강(① 2-1 가름 · 대성 261209)  빈 프레임 Free → «Stack» 칩(#ss-to-stack-btn · Design 에 안 보이면 Component 탭) 진짜 클릭 = 레이아웃 모드 Stack(dataset.freeLayout 없음 · 다시 그린 패널 Stack 칩 눌림) · ⌘Z 한 번 = Free
  *   V-t/V-m/V-b [지킴]  세로 위·가운데·아래 각각: 자식 둘 겹침 0(둘 다 보임) · 사이 = 누르기 전 사이(gap) 그대로 · 묶음이 프레임 안쪽 위/가운데/아래에 붙음 · ⌘Z 한 번 = 누르기 전 자리
@@ -54,7 +54,7 @@ async function scene(page, { toStack = true } = {}) {
   await page.evaluate(() => { window.clearHistory?.(); window.pushHistory?.(); });
   const pre = await page.evaluate((id) => { const f = document.getElementById(id); return { w: f.dataset.width ?? null, h: f.dataset.height ?? null }; }, id);
   await typeNum(page, '#panel-right #ss-width-num', 860); await typeNum(page, '#panel-right #ss-height-num', 520);
-  expect(await page.evaluate((id) => { const f = document.getElementById(id); return { w: f.dataset.width, h: f.dataset.height, free: f.dataset.freeLayout }; }, id), '[전제] 미카사 꼴 폭 860 · 높이 520 · Free').toEqual({ w: '860', h: '520', free: 'true' });
+  expect(await page.evaluate((id) => { const f = document.getElementById(id); return { h: f.dataset.height, free: f.dataset.freeLayout }; }, id), '[전제] 높이 520 · Free(폭 = 860 입력 뒤 앱이 준 값 · 섹션 폭 상한이면 796 등 · 대성 261209)').toEqual({ h: '520', free: 'true' });
   if (toStack) { await clickSel(page, '#panel-right #ss-to-stack-btn'); expect(await page.evaluate((id) => document.getElementById(id).dataset.freeLayout ?? null, id), '[전제] Stack').not.toBe('true'); await panelOf(page, id); await frames2(page); }
   return { errs, id, kids, pre };
 }
