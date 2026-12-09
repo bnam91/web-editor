@@ -30,6 +30,7 @@ const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
 const { clickAt } = require('./_click-at.js');
 const { expectOneUndoStep } = require('./_history-step.js');
+const { rpTabFor } = require('./_comp-tab.js');   // ⑤ f5 켬(a95404185 · 현빈 13590): 스티커·주석·줌의 Kind/Content/Special 칸 = Component 탭 — 칸 누르기 전 rpTabFor(탭만 바꿈 · 단언 0 뺌/약화 0)
 
 const SEC_A = '[id="secA"]';
 const SEC_B = '[id="secB"]';
@@ -91,12 +92,14 @@ const look = (page, secId) => page.evaluate((id) => [...document.querySelectorAl
 const pluck = (rows, k) => rows.map((r) => r[k]);
 
 async function typeNumber(page, sel, value) {
+  await rpTabFor(page, sel);
   await page.click(sel);
   await page.keyboard.press('Meta+a');
   await page.keyboard.type(String(value));
   await page.keyboard.press('Enter');
 }
 async function typeHex(page, sel, hex) {
+  await rpTabFor(page, sel);
   await page.click(sel);
   await page.keyboard.press('Meta+a');
   await page.keyboard.type(hex);
@@ -148,7 +151,7 @@ test('M1 표기 아이콘 — 섹션 3개가 전부 chevron svg · 번호 글자
   expect(pluck(await look(page, 'secA'), 'num'), '★전제: 처음엔 번호 글자 1·2·3').toEqual(['1', '2', '3']);
   expect(await page.evaluate(() => getComputedStyle(document.getElementById('stk-count-glyph-row')).display), '★전제: 아이콘 행은 숨어 있다').toBe('none');
 
-  await page.click('#stk-count-style [data-count-style="icon"]');
+  await rpTabFor(page, '#stk-count-style'); await page.click('#stk-count-style [data-count-style="icon"]');
   const a = await look(page, 'secA');
   expect(pluck(a, 'style'), '표기 = icon (셋 다)').toEqual(['icon', 'icon', 'icon']);
   expect(pluck(a, 'icon'), '기본 글리프').toEqual(['chevron-right', 'chevron-right', 'chevron-right']);
@@ -174,7 +177,7 @@ test('M1 표기 아이콘 — 섹션 3개가 전부 chevron svg · 번호 글자
   expect([pluck(a4, 'style'), pluck(a4, 'svg'), pluck(a4, 'count')], '넷째도 아이콘 · 순번은 4').toEqual([['icon', 'icon', 'icon', 'icon'], [true, true, true, true], ['1', '2', '3', '4']]);
 
   /* 번호로 돌아오면 번호가 산다 */
-  await page.click('#stk-count-style [data-count-style="num"]');
+  await rpTabFor(page, '#stk-count-style'); await page.click('#stk-count-style [data-count-style="num"]');
   const n = await look(page, 'secA');
   expect([pluck(n, 'num'), pluck(n, 'svg')], '1 로 돌아오면 1·2·3·4 — svg 는 없다').toEqual([['1', '2', '3', '4'], [false, false, false, false]]);
   expect(await page.evaluate(() => getComputedStyle(document.getElementById('stk-count-start-row')).display), '시작 번호 행이 다시 보인다').toBe('flex');
@@ -183,10 +186,10 @@ test('M1 표기 아이콘 — 섹션 3개가 전부 chevron svg · 번호 글자
 
 test('M2 글리프 바꾸기 · 폰트 크기 = 아이콘 크기 · 글자색 = 아이콘 색(섹션 일괄)', async ({ page }) => {
   await three(page);
-  await page.click('#stk-count-style [data-count-style="icon"]');
+  await rpTabFor(page, '#stk-count-style'); await page.click('#stk-count-style [data-count-style="icon"]');
   expect(pluck(await look(page, 'secA'), 'points'), '★전제: chevron').toEqual([CHEVRON, CHEVRON, CHEVRON]);
 
-  await page.click('#stk-count-glyph [data-count-glyph="check"]');
+  await rpTabFor(page, '#stk-count-glyph'); await page.click('#stk-count-glyph [data-count-glyph="check"]');
   let a = await look(page, 'secA');
   expect([pluck(a, 'icon'), pluck(a, 'points')], '글리프: 셋 다 check').toEqual([['check', 'check', 'check'], Array(3).fill('3.5 8.5 6.5 11.5 12.5 4.5')]);
   expect(await page.evaluate(() => document.querySelector('#stk-count-glyph .active')?.dataset.countGlyph), '패널의 활성 글리프').toBe('check');
@@ -198,7 +201,7 @@ test('M2 글리프 바꾸기 · 폰트 크기 = 아이콘 크기 · 글자색 = 
   await typeHex(page, '#stk-txt-hex', '00FF00');
   await expect.poll(async () => pluck(await look(page, 'secA'), 'stroke'), '글자색 → 아이콘 색 (셋 다)').toEqual(Array(3).fill('rgb(0, 255, 0)'));
   /* 투명 모양이면 아이콘 색 = 배경색 칸(번호와 같은 규칙) */
-  await page.click('#stk-count-shape [data-count-shape="none"]');
+  await rpTabFor(page, '#stk-count-shape'); await page.click('#stk-count-shape [data-count-shape="none"]');
   a = await look(page, 'secA');
   const bg = await page.evaluate(() => { const b = document.querySelector('#secA .sticker-block[data-count]'); const p = document.createElement('span'); p.style.color = b.dataset.bgColor;
     document.body.appendChild(p); const c = getComputedStyle(p).color; p.remove(); return { c, drawnBg: getComputedStyle(b).backgroundColor }; });
@@ -283,7 +286,7 @@ const labels = (page, secId) => page.evaluate((id) => [...document.querySelector
 
 /* 패널의 라벨 칸에 실제 키보드로 친다(앞의 글자는 지운다). */
 async function typeLabel(page, text) {
-  await page.click('#stk-count-label');
+  await rpTabFor(page, '#stk-count-label'); await page.click('#stk-count-label');
   expect(await page.evaluate(() => document.activeElement?.id), '★전제: 라벨 칸에 포커스').toBe('stk-count-label');
   await page.keyboard.press('Meta+a');
   await page.keyboard.press('Backspace');
@@ -348,6 +351,7 @@ test('M5 라벨 자리 4갈래 · 크기 · 색 — 꾸밈은 「섹션 전체�
     right:  (m) => near(m.left, m.w + m.gap),
   };
   for (const pos of ['left', 'top', 'bottom', 'right']) {
+    await rpTabFor(page, '#stk-count-label-pos');
     await page.click(`#stk-count-label-pos [data-label-pos="${pos}"]`);
     const all = await labels(page, 'secA');
     const m = all[2];
@@ -411,8 +415,8 @@ test('M6b 인라인 — 확정 뒤 편집 잔재가 없고(다시 그린 라벨)
 test('M7 살아남기 — ⌘Z/⌘⇧Z · ⌘D 복제 · 직렬화→다시 싣기 뒤에도 아이콘·라벨이 같다 · 손잡이·편집 잔재가 직렬화에 0', async ({ page }) => {
   test.setTimeout(90000);
   const errs = await three(page);
-  await page.click('#stk-count-style [data-count-style="icon"]');
-  await page.click('#stk-count-glyph [data-count-glyph="check"]');
+  await rpTabFor(page, '#stk-count-style'); await page.click('#stk-count-style [data-count-style="icon"]');
+  await rpTabFor(page, '#stk-count-glyph'); await page.click('#stk-count-glyph [data-count-glyph="check"]');
   await typeLabel(page, '메쉬포켓');
   await commitField(page);
   const CHECK = '3.5 8.5 6.5 11.5 12.5 4.5';
@@ -483,7 +487,7 @@ test('M8 섹션 경계 — 마커가 왼쪽 경계에 걸쳐도 오른쪽 라벨
 
 test('M10 내보내기 클론 — 에디터 CSS 가 없는 문서에서도 라벨이 마커 오른쪽·세로 가운데다(자리 스타일이 인라인)', async ({ page }) => {
   await three(page);
-  await page.click('#stk-count-style [data-count-style="icon"]');
+  await rpTabFor(page, '#stk-count-style'); await page.click('#stk-count-style [data-count-style="icon"]');
   await typeLabel(page, '방수포켓');
   await commitField(page);
   const r = await page.evaluate(async () => {
@@ -544,7 +548,7 @@ test('M9 프리셋 「포인트」 — 한 번에 주황 둥근 네모·짙은 �
   /* ★1017t1j2(현빈) — 주황·짙은 꺾쇠(2차 D2 의 그림 꼴)를 검정 배경·흰 글자로. 모서리 = 한 변의 25%(안 바뀜). */
   const point = { radius: '14px', bg: BLACK, points: CHEVRON, stroke: WHITE, num: null };   // 14px = 짧은 변 56 × 25%(3차 N3 — % 가 아니라 px 로 굽는다)
   const h = await expectOneUndoStep(page, async () => {
-    await page.selectOption('#stk-count-presets', 'point'); /* ★기대 바뀜(rpqa A3 · 지디 261128 g2#4 — 프리셋 = Type 띠 select 한 줄 · 옛 단추 click → selectOption 같은 길) */
+    await rpTabFor(page, '#stk-count-presets'); await page.selectOption('#stk-count-presets', 'point'); /* ★기대 바뀜(rpqa A3 · 지디 261128 g2#4 — 프리셋 = Type 띠 select 한 줄 · 옛 단추 click → selectOption 같은 길) */
     /* ★bg 는 이제 ★전제(검정)와 같아 변화 신호가 못 된다(1017t1j2) — 모양(radius 50%→14px)으로 「바뀌었다」를 잰다. */
     await expect.poll(async () => pluck(await shapeLook(page, 'secA'), 'radius'), '★전제: 셋 다 모양이 바뀌었다(둥근 네모)').toEqual(['14px', '14px', '14px']);
     const a = await shapeLook(page, 'secA');
@@ -575,9 +579,9 @@ test('M9 프리셋 「포인트」 — 한 번에 주황 둥근 네모·짙은 �
      「번호」와 같아져도(둘 다 검정·흰) 모양(원 50% vs 네모 14px)·표기(num vs icon)로 ★여전히 갈려야 한다.
      두 프리셋이 구분 불가가 되면 이 되돌리기(아래 a0 로의 복귀)가 먼저 빨개진다. */
   await pickMark(page, 2);
-  await page.selectOption('#stk-count-presets', 'point'); /* ★기대 바뀜(rpqa A3 · 지디 261128 g2#4 — 프리셋 = Type 띠 select 한 줄 · 옛 단추 click → selectOption 같은 길) */
+  await rpTabFor(page, '#stk-count-presets'); await page.selectOption('#stk-count-presets', 'point'); /* ★기대 바뀜(rpqa A3 · 지디 261128 g2#4 — 프리셋 = Type 띠 select 한 줄 · 옛 단추 click → selectOption 같은 길) */
   await expect.poll(async () => pluck(await shapeLook(page, 'secA'), 'radius'), '★전제: 다시 둥근 네모').toEqual(['14px', '14px', '14px']);
-  await page.selectOption('#stk-count-presets', 'number'); /* ★기대 바뀜(rpqa A3 · 지디 261128 g2#4 — 프리셋 = Type 띠 select 한 줄 · 옛 단추 click → selectOption 같은 길) */
+  await rpTabFor(page, '#stk-count-presets'); await page.selectOption('#stk-count-presets', 'number'); /* ★기대 바뀜(rpqa A3 · 지디 261128 g2#4 — 프리셋 = Type 띠 select 한 줄 · 옛 단추 click → selectOption 같은 길) */
   await expect.poll(() => shapeLook(page, 'secA'), '번호: 원 · 검정 · 번호 글자 · 라벨은 마커 색(검정)으로').toEqual(a0);
   expect(errs).toEqual([]);
 });
@@ -600,7 +604,7 @@ test('M9d 프리셋은 앞만 바꾸고 라벨은 유지(D2 굳힘 · D3 라벨 
   expect([a0[2].labelColor, a0[2].labelFs, a0[2].labelFw, a0[2].radius], '★전제: 셋째 라벨은 폴백(마커 배경 빨강 · 마커 폰트 26) · 원').toEqual(['rgb(255, 0, 0)', '26px', '700', '50%']);
   expect(d0[2].slice(1), '★전제: 셋째 라벨 꾸밈 키 0(폴백 갈래가 돈다)').toEqual([null, null, null, null]);
   const h = await expectOneUndoStep(page, async () => {
-    await page.selectOption('#stk-count-presets', 'point'); /* ★기대 바뀜(rpqa A3 · 지디 261128 g2#4 — 프리셋 = Type 띠 select 한 줄 · 옛 단추 click → selectOption 같은 길) */
+    await rpTabFor(page, '#stk-count-presets'); await page.selectOption('#stk-count-presets', 'point'); /* ★기대 바뀜(rpqa A3 · 지디 261128 g2#4 — 프리셋 = Type 띠 select 한 줄 · 옛 단추 click → selectOption 같은 길) */
     await expect.poll(async () => pluck(await shapeLook(page, 'secA'), 'radius'), '마커는 바뀌었다(둥근 네모)').toEqual(['14px', '14px', '14px']);
     const a = await shapeLook(page, 'secA');
     expect([a[2].bg, a[2].points, a[2].num], '마커는 바뀌었다(배경 검정 · 꺾쇠 · 번호 글자 없음)').toEqual([BLACK, CHEVRON, null]);
@@ -629,7 +633,7 @@ test('M9b 아이콘 고르기 — 고르개가 준 svg 를 걸러 섹션 전부�
     window.openIconifyModal = (cb, opts) => { window.__pickCalls.push(opts || null); cb(window.__pickReply); };
   });
   expect(await page.evaluate(() => getComputedStyle(document.getElementById('stk-count-icon-pick-row')).display), '★전제: 번호 표기일 때 「아이콘 고르기」 행은 숨어 있다').toBe('none');
-  await page.click('#stk-count-style [data-count-style="icon"]');
+  await rpTabFor(page, '#stk-count-style'); await page.click('#stk-count-style [data-count-style="icon"]');
   expect(await page.evaluate(() => getComputedStyle(document.getElementById('stk-count-icon-pick-row')).display), '아이콘 표기면 행이 보인다').toBe('flex');
 
   const state = () => page.evaluate(() => [...document.querySelectorAll('#secA .sticker-block[data-count]')].map((b) => {
@@ -639,7 +643,7 @@ test('M9b 아이콘 고르기 — 고르개가 준 svg 를 걸러 섹션 전부�
   }));
   const CLEAN = '<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M4 11h12v2H4z"/></svg>';
   const h = await expectOneUndoStep(page, async () => {
-    await page.click('#stk-count-icon-pick');
+    await rpTabFor(page, '#stk-count-icon-pick'); await page.click('#stk-count-icon-pick');
     await expect.poll(async () => pluck(await state(), 'icon'), '★전제: 셋 다 custom 이 됐다').toEqual(['custom', 'custom', 'custom']);
   }, '마킹 아이콘 고르기', { soft: true });
   expect(await page.evaluate(() => window.__pickCalls.length), '★전제: 고르개 입구를 한 번 불렀다').toBe(1);
@@ -649,7 +653,7 @@ test('M9b 아이콘 고르기 — 고르개가 준 svg 를 걸러 섹션 전부�
 
   /* 다시 골라 «걸러진» 모습을 본다 */
   await pickMark(page, 2);
-  await page.click('#stk-count-icon-pick');
+  await rpTabFor(page, '#stk-count-icon-pick'); await page.click('#stk-count-icon-pick');
   const s = await state();
   expect(pluck(s, 'stored'), 'dataset 에는 거른 svg 만(onload·script 없음)').toEqual([CLEAN, CLEAN, CLEAN]);
   expect(s.map((x) => [x.d, x.w, x.on, x.scripts]), '그려진 것: 그 path · 폭 = 폰트 크기(26) · on* 0 · script 0').toEqual(Array(3).fill(['M4 11h12v2H4z', '26', 0, 0]));
@@ -658,7 +662,7 @@ test('M9b 아이콘 고르기 — 고르개가 준 svg 를 걸러 섹션 전부�
 
   /* img 폴백(고르개가 아이콘을 못 받았을 때 주는 꼴)은 안 쓴다 */
   await page.evaluate(() => { window.__pickReply = { name: 'x', svg: '<img src="https://api.iconify.design/x.svg" onerror="window.__pwned=3">' }; });
-  await page.click('#stk-count-icon-pick');
+  await rpTabFor(page, '#stk-count-icon-pick'); await page.click('#stk-count-icon-pick');
   expect(pluck(await state(), 'stored'), 'img 문자열: 앞의 아이콘 그대로').toEqual([CLEAN, CLEAN, CLEAN]);
   expect(await page.evaluate(() => [window.__pickCalls.length, window.__pwned ?? null, document.querySelectorAll('#secA .sticker-block img').length]), '고르개는 불렀지만 쓰지 않았다 · img 0').toEqual([3, null, 0]);
 
@@ -674,7 +678,7 @@ test('M9b 아이콘 고르기 — 고르개가 준 svg 를 걸러 섹션 전부�
   const tip0 = await page.evaluate(() => { const t = window.getHistoryTip(); return [t.pos, t.len, t.seq]; });
   for (const bad of ['<svg viewBox="0 0 24 24"><script>window.__pwned=4</script><g><title>빈 껍데기</title></g></svg>', '<svg viewBox="0 0 24 24"><path d="M0 0" onclick="x']) {
     await page.evaluate((svg) => { window.__pickReply = { name: 'x', svg }; }, bad);
-    await page.click('#stk-count-icon-pick');
+    await rpTabFor(page, '#stk-count-icon-pick'); await page.click('#stk-count-icon-pick');
   }
   expect(await page.evaluate(() => window.__pickCalls.length), '★전제: 고르개 입구를 두 번 더 불렀다').toBe(5);
   expect(pluck(await state(), 'stored'), '거절: 앞의 아이콘 그대로').toEqual([CLEAN, CLEAN, CLEAN]);
@@ -684,7 +688,7 @@ test('M9b 아이콘 고르기 — 고르개가 준 svg 를 걸러 섹션 전부�
   expect(await page.evaluate(() => window.__pwned ?? null)).toBeNull();
   /* 대조 — 스파이가 살아 있다: 쓸 수 있는 아이콘을 고르면 pushHistory('마킹 아이콘') 이 한 번 불리고 toast 는 안 는다 */
   await page.evaluate(() => { window.__pickReply = { name: 'ok', svg: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/></svg>' }; });
-  await page.click('#stk-count-icon-pick');
+  await rpTabFor(page, '#stk-count-icon-pick'); await page.click('#stk-count-icon-pick');
   expect(await page.evaluate(() => [window.__spy.push, window.__spy.toast.length]), '★대조: 받아들인 아이콘은 히스토리를 찍는다(스파이가 실제로 센다)').toEqual([['마킹 아이콘'], 2]);
   expect(errs).toEqual([]);
 });
@@ -741,8 +745,8 @@ test('M6c 인라인 붙여넣기 — html 을 붙여도 라벨에 태그가 안 
 test('M7b 살아남기(빈 길) — ⌘C⌘V · A/B 변형 · 섹션 템플릿 넣기 뒤에도 아이콘·라벨이 같고 사본이 묶여 있다', async ({ page }) => {
   test.setTimeout(90000);
   const errs = await three(page);
-  await page.click('#stk-count-style [data-count-style="icon"]');
-  await page.click('#stk-count-glyph [data-count-glyph="star"]');
+  await rpTabFor(page, '#stk-count-style'); await page.click('#stk-count-style [data-count-style="icon"]');
+  await rpTabFor(page, '#stk-count-glyph'); await page.click('#stk-count-glyph [data-count-glyph="star"]');
   await typeLabel(page, '방수포켓');
   await commitField(page);
   /* 라벨을 든 마킹들 — 자리(레이아웃)는 안 본다(변형 사본은 숨은 섹션일 수 있다). dataset · 그려진 svg · 라벨의 인라인 자리 · 묶임 표시. */
@@ -816,7 +820,7 @@ test('M9c 모서리·라벨 굵기 — 패널에서 바꿀 수 있다(모서리 
   expect(await rowShown(), '★전제: 원 모양일 때 「모서리」 행은 없다').toBe('absent');
   /* ★기대 바뀜(표준 Appearance A4 · C2) — Opacity 는 모든 블럭 몫이라 원에도 Appearance 절이 선다(빈 머리 아님 · Opacity 칸 하나) · 모서리 줄은 여전히 없다 */
   expect(await page.evaluate(() => { const s = document.querySelector('#panel-right .prop-section[data-sec="appearance"]'); return s ? [!!s.querySelector('#stk-opacity'), !!s.querySelector('[data-field="appearance-radius"], #stk-count-radius-row')] : null; }), '원: Appearance = Opacity 만(모서리 없음)').toEqual([true, false]);
-  await page.click('#stk-count-shape [data-count-shape="square"]');
+  await rpTabFor(page, '#stk-count-shape'); await page.click('#stk-count-shape [data-count-shape="square"]');
   expect(await rowShown(), '사각이면 「모서리」 행이 보인다').toBe('flex');
   const radii = () => page.evaluate(() => [...document.querySelectorAll('#secA .sticker-block[data-count]')].map((b) => [getComputedStyle(b).borderRadius, b.dataset.countRadius ?? null]));
   expect(await radii(), '★전제: 키가 없으면 옛 고정값 8px(옛 저장본과 같은 그림)').toEqual([['8px', null], ['8px', null], ['8px', null]]);
@@ -838,9 +842,9 @@ test('M9c 모서리·라벨 굵기 — 패널에서 바꿀 수 있다(모서리 
   const weights = () => page.evaluate(() => { const b = document.querySelector('#secA .sticker-block.selected'), lab = b.querySelector(':scope > .sticker-count-label');
     return { label: getComputedStyle(lab).fontWeight, marker: getComputedStyle(b).fontWeight, key: b.dataset.countLabelWeight ?? null, markerKey: b.dataset.fontWeight }; });
   expect(await weights(), '★전제: 굵기 키가 없으면 라벨은 마커 굵기를 따른다').toEqual({ label: '700', marker: '700', key: null, markerKey: '700' });
-  await page.selectOption('#stk-count-label-weight', '400');
+  await rpTabFor(page, '#stk-count-label-weight'); await page.selectOption('#stk-count-label-weight', '400');
   expect(await weights(), '라벨 굵기만 바뀐다').toEqual({ label: '400', marker: '700', key: '400', markerKey: '700' });
-  await page.selectOption('#stk-typo-font-weight', '900');   // ★기대 바뀜(표준 Typography · 탑 워커 261125)
+  await rpTabFor(page, '#stk-typo-font-weight'); await page.selectOption('#stk-typo-font-weight', '900');   // ★기대 바뀜(표준 Typography · 탑 워커 261125)
   expect(await weights(), '마커 굵기를 바꿔도 라벨은 제 굵기 그대로').toEqual({ label: '400', marker: '900', key: '400', markerKey: '900' });
   /* 목록에 없는 저장값(손댄 저장본의 200) — 칸이 «있는 그대로» 보인다(3차 · N10 · 예전: 그림은 200 인데 칸은 Light 300) */
   const odd = await page.evaluate(() => { const b = document.querySelector('#secA .sticker-block.selected'); b.dataset.countLabelWeight = '200';
