@@ -530,7 +530,7 @@ function _renderAutoPanel(ss) {
   const _canFloat = !isBuzzFrame(ss) && !isShapeFrame && ss.dataset.sldCell !== '1' && !isBannerInner
     && (ss.dataset.overlayBlock === 'true' || (!!ss.closest('.section-inner') && !ss.parentElement?.closest('.frame-block')));
   const _groupFloat = _canFloat && ss.dataset.overlayBlock === 'true';
-  const _flow6 = !_groupFloat && ss.dataset.overlayBlock !== 'true' && !isInlineAbsolute(ss) && ss.dataset.sldCell !== '1';   // ① S0-5 지디 판정 — 흐름 프레임·버즈 «제 자리 정렬 6»(inner 6+사슬과 둘 다) · ⚠ S0 9776a7846 은 liveXY·xy:false 면 six 끔 → 탑 덧 전엔 바이트 0
+  const _flow6 = !_groupFloat && ss.dataset.overlayBlock !== 'true' && !isInlineAbsolute(ss) && ss.dataset.sldCell !== '1';   // ① S0-5 지디 판정 — 흐름 프레임·버즈 «제 자리 정렬 6»(inner 6+사슬과 둘 다) · S0 d7f1ce50b(liveXY 도 six) 로 켜짐 · 떠 있음·자유 자식·슬라이드 칸 = 옛 길
   /* 12777 R9 — 옛 Fill 칸 마크업 그대로(바이트 무변) · 28 은 special «Background» 절로 · 그 밖 프레임은 옛 자리 */
   const _bgOpaHTML = `<div style="margin-top:var(--ui-space-1_5);" title="배경 전체(색·이미지)의 투명도 — 위 색 칸 % 는 색만">${/* g3#12 — Fill 부품 끝 줄 margin 0(공용) 뒤라 틈 0 → 줄 틈 · A2(지디 261128) 늘 보이는 슬라이더 걷고 표준 숫자 슬롯 · id·dataset.bgOpacity 무변 */ ''}${layoutSlotNumberHTML({ id: 'ss-bgopa-num', label: '배경 투명도', value: bgOpacity, max: 100 })}</div>`;
   const _bgImgRowsHTML = hasBgImg ? `
