@@ -17,7 +17,6 @@ const PAIRS = [
   ['mockup', "window.addMockupBlock(); return sec.querySelector('.mockup-block');", 'showMockupProperties', '', ['#mkp-sec-id-input']],
   ['iconify', `const r = document.createElement('div'); r.className = 'row'; r.dataset.layout = 'stack'; sec.querySelector('.section-inner').appendChild(r); const { block } = window.makeIconifyBlock('mdi:star', ${JSON.stringify(ICON)}, 80); r.appendChild(block); window.rebindAll?.(); return block;`, 'showIconifyProperties', '', ['#icn-preset-cat']],
   ['shape star', "window.addShapeBlock('star'); return [...sec.querySelectorAll('.shape-block')].pop();", 'showShapeProperties', '', ['#shape-star-num', '#shape-star-inner-num', '#shape-star-round-num', '#shape-star-count-num', '#shape-star-rating-toggle', '#shape-star-rating-num']],
-  ['shape star(별점)', "window.addShapeBlock('star'); return [...sec.querySelectorAll('.shape-block')].pop();", 'showShapeProperties', "b.dataset.starRating = '3';", ['#shape-star-fill-on-hex', '#shape-star-fill-off-hex']],
   ['shape ellipse', "window.addShapeBlock('ellipse'); return [...sec.querySelectorAll('.shape-block')].pop();", 'showShapeProperties', '', ['#shape-ellipse-count-num', '#shape-offset-d', '#shape-offset-apply']],
   ['shape rectangle', "window.addShapeBlock('rectangle'); return [...sec.querySelectorAll('.shape-block')].pop();", 'showShapeProperties', '', ['#shape-offset-d', '#shape-offset-join', '#shape-offset-apply']],
   ['divider', "window.addDividerBlock(); return [...sec.querySelectorAll('.divider-block')].pop();", 'showDividerProperties', '', ['#dvd-alpha', '#dvd-weight-number', '.prop-color-swatch:has(#dvd-color)']],
@@ -25,6 +24,8 @@ const PAIRS = [
 /* Design 탭 칸(옛 시험이 Design 에서 누르는 것 — 표준 Stroke 접기 꼴 · f3 켬): «Component 로 간 줄 알고» 잘못 옮기지 않았음을 같이 잰다 */
 const DESIGN_PAIRS = [
   ['icon-circle', "window.addIconCircleBlock(); return [...sec.querySelectorAll('.icon-circle-block')].pop();", 'showIconCircleProperties', '', ['#icb-stroke-width', '#icb-size-number', '#icb-fill-add']],
+  /* 별점 두 색 = sec('fill') = Design 탭(prop-shape.js:259~296 · 별점 켠 뒤에만 그려짐 → prep 으로 starRating 먼저) — 수지 32f897ce5 */
+  ['shape star(별점)', "window.addShapeBlock('star'); return [...sec.querySelectorAll('.shape-block')].pop();", 'showShapeProperties', "b.dataset.starRating = '3';", ['#shape-star-fill-on-hex', '#shape-star-fill-off-hex']],
 ];
 
 for (const [kind, make, show, prep, sels, tabK = 'component'] of [...PAIRS, ...DESIGN_PAIRS.map((p) => [...p, 'design'])]) {
