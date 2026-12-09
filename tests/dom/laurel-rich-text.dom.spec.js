@@ -578,7 +578,7 @@ async function panelColor(page, hex, want = 'CCC') {
   expect(sw.on, '전제 — 누르는 점이 스와치 위').toBe(true);
   await page.mouse.click(sw.x, sw.y);
   const saved = await page.evaluate(() => window.__textSelection?.getSavedTextSelection?.()?.range?.toString() ?? null);
-  expect(saved, '전제 — 패널을 눌러도 고른 글자(저장 선택)가 산다').toBe(want);
+  expect(saved && saved.replace(/\n/g, ''), '전제 — 패널을 눌러도 고른 글자(저장 선택)가 산다').toBe(want);   /* ★기대 바뀜(pos DOM 확인 261210 · 13590) — Component 탭 누름이 줄 편집을 닫아 저장 선택이 «AAA\nBBB» 로 문자열화(칠 결과는 AAA·BBB 그대로) → 줄바꿈만 빼고 견줌 */
   await page.evaluate((h) => {
     const p = document.getElementById('grd-typo-color');
     p.value = h;

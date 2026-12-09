@@ -166,6 +166,8 @@ test('B1 11 말풍선 «+ 줄 추가» 줄 패널 — Design 안 보임 · Compo
 
 test('B2 챗 줄 패널 = 첫 Component 절 몸 맨 앞 · Component 탭에서 보임(⑥ · 지디 261210)', async ({ page }) => {
   const errs = await bubbleScene(page, 'window.addChatBlock()', '.chat-block', 'showChatProperties');
+  /* ★기대 바뀜(pos DOM 확인 261210 · 13590) — «+ 줄 추가»(#grd-line-add-kind)는 메시지를 «고른 뒤»에만 선다(bt2-lines T2-c 와 같은 길) · 장면이 코드로 줄만 켠 것 → 진짜 클릭으로 첫 메시지 고름 */
+  const msg = await waitStableRect(page, '#bS .chb-btext[data-msg-idx="0"]'); await page.mouse.click(msg.cx, msg.cy); await raf(page);
   await tab(page, 'component'); await raf(page);
   const r = await lnVis(page);
   const compFirst = await page.evaluate(() => { const p = document.getElementById('ln-line-panel'), b = p?.parentElement;
