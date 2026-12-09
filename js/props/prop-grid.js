@@ -2804,13 +2804,13 @@ function _grdFoldHeadHtml(id, name, value, open) {
 /* ★② D7(대성 0914 · 현빈 13671 «그리드 피커의 부품» · PART-grid-picker-13671.md) — 칸 수 고르기 머리 = 8910 grid-v1 «Grid picker» 부품 꼴
  *  [Grid picker 열 □ | ​ 행 □ | 접기 end-slot] · 접기 단추 = 옛 #grd-size-toggle(같은 바이트 쉐브론 · _grdWireFold 그대로) · 몸 = 옛 #grd-size-body · 피커 = 옛 #grd-grid-picker
  *  열/행 두 칸(#grd-cols-number · #grd-rows-number 새) = 피커와 같은 _pick 콜백 · 옛 «열 N, 행 M» 값 글·hover «c × r» 걷음(두 칸이 지금 값) */
-function _grdPickerHeadHtml(nCols, nRows, open) {
+function _grdPickerHeadHtml(nCols, nRows, open) {   // data-own="layout"(접기 단추) — D7 로 피커 머리가 Layout 파트 맨 위(layout_v1.31 L4) · 게이트 규칙은 *-toggle 을 size 로 봄(panel-section-gate G1)
   const num = (id, lbl, v, min, max) => `<div class="prop-icon-input" data-part="number"><span class="prop-xy-label">${lbl}</span><input type="number" class="prop-number" id="${id}" min="${min}" max="${max}" step="1" value="${v}" aria-label="${lbl}"></div>`;
   return `
       <div class="ui-layout" data-part="layout" data-lay-noslide><div class="ui-s2-main prop-row">
         <div class="ui-s2-cell"><span>Grid picker</span>${num('grd-cols-number', '열', nCols, MIN_COLS, MAX_COLS)}</div>
         <div class="ui-s2-cell"><span>&#8203;</span>${num('grd-rows-number', '행', nRows, MIN_ROWS, MAX_ROWS)}</div>
-        <button type="button" class="prop-chain-btn" id="grd-size-toggle" data-part="end-slot" aria-expanded="${open}" title="${open ? '접기' : '펼치기'}">${open ? _GRD_FOLD_UP : _GRD_FOLD_DN}</button>
+        <button type="button" class="prop-chain-btn" id="grd-size-toggle" data-own="layout" data-part="end-slot" aria-expanded="${open}" title="${open ? '접기' : '펼치기'}">${open ? _GRD_FOLD_UP : _GRD_FOLD_DN}</button>
       </div></div>`;
 }
 function _grdWireFold(block, key, btnId, bodyId, dflt = false) {   // ★② U11 dflt = 기억 없을 때 열림 여부(size = 열림 · 그 밖 옛 접힘)
@@ -3192,7 +3192,7 @@ function _grdRuleAxisHtml(ax, ru) {
         </div>`;
 }
 
-function _grdRuleSectionHtml(block) {
+function _grdRuleSectionHtml(block) {   // 머리 켬(#grd-rule-on) data-own="special:Grid" — U12(지디 판정)로 Component Grid 절 · 게이트 규칙은 *rule 을 stroke 로 봄(panel-section-gate G1)
   const ru = gridRules(block);
   const parts = GRID_RULE_AXES.map(ax => _grdRuleAxisHtml(ax, ru[ax])).filter(Boolean);
   if (parts.length === 0) return '';        // 1×1 — 경계가 하나도 없다
@@ -3206,7 +3206,7 @@ function _grdRuleSectionHtml(block) {
   const on = GRID_RULE_AXES.some((ax) => ru[ax].on.some(Boolean));
   return `
     <div class="prop-section" data-scope="block">
-      ${_grdSubHeadHtml('grd-rule-on', '칸 사이 줄', on, '칸 «간격» 가운데 괘선 — ＋ = 경계 모두 켬 · − = 모두 끔')}${on ? `
+      ${_grdSubHeadHtml('grd-rule-on', '칸 사이 줄', on, '칸 «간격» 가운데 괘선 — ＋ = 경계 모두 켬 · − = 모두 끔').replace('<input ', '<input data-own="special:Grid" ')}${on ? `
       <div id="grd-rule-body">
 ${parts.join('\n        <div class="prop-row" style="margin:4px 0 6px;height:1px;background:var(--ui-border,#333);"></div>')}
       </div>` : ''}
