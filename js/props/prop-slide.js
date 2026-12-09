@@ -146,7 +146,7 @@ export function showSlideProperties(block, opts = {}) {
       sec('padding', compTabInScope(block) ? layoutPadSlotHTML({ na: SLD_PAD_NA_WHY }) : ''),   // 242 RPQA-G3-PADDING-01 ⑥ — 슬라이드는 패딩 값이 없다 = 흐림 + 까닭(id 없는 칸 · 새 키 0 · 깃발 f6 뒤 · 끄면 절 0 = 옛 바이트)
       sec('appearance', appearanceSectionHTML({ prefix: 'sld', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: compTabInScope(block) }), { fold: compTabInScope(block) ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'sld' }) }),   // 0.9.14 F6-e — 깃발 f6 켜면 Design 표준 한 줄·접기   // A4 Opacity(블럭) · B13 머리 눈 = 표준 보류 표식(다른 A4 블럭과 같게)
       sec('gif', animGifBtnHTML(), { id: 'sld-anim-section', fold: 'closed' }),   // 현빈 12765 Q2 — Export → 표준 GIF 절(첫 접힘)
-      sec('position', positionSectionHTML({ prefix: 'sld', posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'sld', ialId: 'sld-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추
+      sec('position', positionSectionHTML({ prefix: 'sld', flowAlign6: compTabInScope(block), posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'sld', ialId: 'sld-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추
     ],
   });
 

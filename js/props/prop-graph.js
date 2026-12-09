@@ -491,7 +491,7 @@ export function showGraphProperties(block) {
       id: block.id,
     }),
     sections: [
-      sec('position', positionSectionHTML({ prefix: 'grb', posEl: block }), { headTools: positionHeadToolsHTML({ ialId: 'grb-float-toggle', ialOn: isFloat(block) }) }),   // 234 IAL — 흐름 = X/Y disabled · 떠 있음 = 정렬·X/Y
+      sec('position', positionSectionHTML({ prefix: 'grb', flowAlign6: compTabInScope(block), posEl: block }), { headTools: positionHeadToolsHTML({ ialId: 'grb-float-toggle', ialOn: isFloat(block) }) }),   // 234 IAL — 흐름 = X/Y disabled · 떠 있음 = 정렬·X/Y
       sec('kind', `
       <div class="prop-type-group">
         ${GRAPH_TYPES.map(t => `<button class="prop-preset-btn prop-type-btn ${(chartType === t.type || (t.type === 'pie' && chartType === 'donut')) ? 'active' : ''}" id="${t.id}">${t.label}</button>`).join('\n        ')}

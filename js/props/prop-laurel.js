@@ -127,7 +127,7 @@ export function showLaurelProperties(block) {
       id: block.id,
     }),
     sections: [
-      sec('position', positionSectionHTML({ prefix: 'lrl', posEl: block }), { headTools: positionHeadToolsHTML({ ialId: 'lrl-float-toggle', ialOn: isFloat(block) }) }),   // 234 IAL — 흐름 = X/Y disabled · 떠 있음 = 정렬·X/Y
+      sec('position', positionSectionHTML({ prefix: 'lrl', flowAlign6: compTabInScope(block), posEl: block }), { headTools: positionHeadToolsHTML({ ialId: 'lrl-float-toggle', ialOn: isFloat(block) }) }),   // 234 IAL — 흐름 = X/Y disabled · 떠 있음 = 정렬·X/Y
       sec('content', `
       <div id="lrl-cells-container">${cellsHtml}</div>
 `),

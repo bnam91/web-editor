@@ -209,7 +209,7 @@ export function showComparisonProperties(block) {
       ${colParts.map(x => x.content).join('')}${cellTypo ? '' : _typoSize('cmp-rfont', '내용', parseInt(d.rowFont) || 18, 10, 40)}`),   // ★C7 13320·13073 T1 — 둘째 글 크기(내용) = Component Content 끝 · 공용 크기 칸 그대로(id cmp-rfont-size-number · 키 rowFont 무변) · 칸 고른 때(cellTypo)는 옛 그대로
       // 띄우기 토글 = Position 절 머리 손잡이(안 띄웠으면 머리만 남는다) · 공용 X/Y 줄 라벨은 U0b 가 「X / Y」로 고쳤다(걷기 불필요)
       // std128 W5 — 표준 Position(몸 = positionSectionHTML · 머리 = [슬라이드 막힘][IAL] positionHeadToolsHTML · IAL id cmp-float-toggle 그대로 · 회전 없음)
-      sec('position', positionSectionHTML({ prefix: 'cmp', posEl: block }), {
+      sec('position', positionSectionHTML({ prefix: 'cmp', flowAlign6: compTabInScope(block), posEl: block }), {
         headTools: positionHeadToolsHTML({ prefix: 'cmp', ialId: 'cmp-float-toggle', ialOn: floating, rotCan: false }),
       }),
       /* ★표준 Layout L3·L4(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 옛 cmp-ovl/rowh/rowgap/padx/pady 슬라이더 걷음 · 숫자 칸 id·키·범위 무변

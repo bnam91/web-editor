@@ -229,7 +229,7 @@ export function showModalProperties(block) {
       <button class="prop-action-btn danger" id="mdl-pf-clear" style="margin-top:4px;">프로필 제거</button>` : ''}
 ` : '')),
       /* ★표준 Position 절(0.9.14 73행 · 현빈 261124) — 머리 [슬라이드 모드][IAL] · 흐름이면 정렬 6·X/Y disabled(6-2) · 떠 있으면 S1-4 그대로 · 회전 = 옛 rotRowHTML(+ 슬라이드 모드 슬라이더) · id·키 무변 */
-      sec('position', positionSectionHTML({ prefix: 'mdl', posEl: _mdlPosEl, rot: { p: 'mdl', numberId: 'mdl-rot-number', value: parseInt(block.dataset.rotation || '0'), flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } }),
+      sec('position', positionSectionHTML({ prefix: 'mdl', flowAlign6: compTabInScope(block), posEl: _mdlPosEl, rot: { p: 'mdl', numberId: 'mdl-rot-number', value: parseInt(block.dataset.rotation || '0'), flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } }),
         { headTools: positionHeadToolsHTML({ prefix: 'mdl', ialId: 'mdl-float-toggle', ialOn: _mdlIsFloat }) }),
       /* ★표준 Layout L2·L4(현빈 261124 L-2 19:22 · 시안 #mkp-layoutstd ①-b) — W/H 줄 + 모드 드롭다운(옛 세그먼트 data-wm/data-hm 의 «이미 있는 모드»만: 너비 풀폭/고정 · 높이 자동/최소)
          · 숫자 칸 id·범위·dataset.width/height/wMode/hMode 무변 · 풀폭 = 사슬 막힘(LAY_FULLW_WHY) · 높이 자동 = H 칸 막힘 «자동» · 비율 사슬 기본 끔 */

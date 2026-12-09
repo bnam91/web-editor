@@ -39,7 +39,7 @@ export function showInnerCardProperties(block) {
     // 옛 「Card」 절 하나 → 소유 절로 나눔(배경=Fill · 모서리=Appearance · 패딩=Padding · 그림자=Effects)
     sections: [
       /* 0.9.13 234(현빈 00:57 «IAL 은 모든 블럭») — Position 절 머리 = 공용 IAL 단추(툴팁 = 공용 IAL_TITLE · 제 글 0) · 떠 있으면 공용 X/Y(floatPositionRowHTML) · 공용 부품은 부르기만 */
-      sec('position', positionSectionHTML({ prefix: 'icd', posEl: block }), { headTools: positionHeadToolsHTML({ prefix: 'icd', ialId: 'icd-float-toggle', ialOn: block.dataset.overlayBlock === 'true', rotCan: false }) }),
+      sec('position', positionSectionHTML({ prefix: 'icd', flowAlign6: compTabInScope(block), posEl: block }), { headTools: positionHeadToolsHTML({ prefix: 'icd', ialId: 'icd-float-toggle', ialOn: block.dataset.overlayBlock === 'true', rotCan: false }) }),
       sec('content', `${lines.map((l, li) => (l.type === 'image' || l.type === 'gap') ? '' : `
       <div class="prop-row">
         <span class="prop-label">${_esc(({ h1: 'H1', h2: 'H2', h3: 'H3', body: 'Body', caption: 'Cap', label: 'Label', bullet: 'Bullet' })[l.type || 'body'] || l.type)}</span>
