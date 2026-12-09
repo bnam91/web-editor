@@ -11,7 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('@playwright/test');
 const { bootApp, ROOT, openPos } = require('./_root-harness.js');
-const { showComp, rpTab } = require('./_comp-tab.js');
+const { showComp, rpTab, rpTabFor } = require('./_comp-tab.js');
 
 const famOn = /COMP_TAB_FAMILY = \{[^}]*\bf1: true/.test(fs.readFileSync(path.join(ROOT, 'js/props/_panel-frame.js'), 'utf8'));
 const F1_WHY = 'F1 줄 — COMP_TAB_FAMILY.f1 끔 판(탑 가족 머지에서 f1:true 켠 판에서만 돎 · TEST-PLAN-① §0)';
@@ -40,8 +40,9 @@ async function scene(page, kind) {
     const fresh = async (fn, sel) => { const b = new Set(c.querySelectorAll(sel)); await fn(); return [...c.querySelectorAll(sel)].find((e) => !b.has(e)); };
     const newFrame = (into = null) => { reset(into); return fresh(() => window.addFrameBlock(), '.frame-block'); };
     let f;
-    if (kind === 'stack') f = await newFrame();
-    else if (kind === 'flow') f = await newFrame(await newFrame());
+    const toStack = (f) => { if (f.dataset.freeLayout !== 'true') return; window.deselectAll(); f.classList.add('selected'); window._activeFrame = f; window.showFrameProperties(f); document.getElementById('ss-to-stack-btn')?.click(); };   /* 통합 줄: 새 프레임 기본 = Free(탐침 zz-f1probe3 · f1 켬/끔 같음) → «stack» 차림 = Stack 칩(빈 프레임도 바뀜 · ① f686ebba0 2-1 ⓑ) */
+    if (kind === 'stack') { f = await newFrame(); toStack(f); }
+    else if (kind === 'flow') { const o = await newFrame(); toStack(o); f = await newFrame(o); }
     else if (kind === 'free') { f = await newFrame(); if (f.dataset.freeLayout !== 'true') { window.deselectAll(); f.classList.add('selected'); window._activeFrame = f; window.showFrameProperties(f); document.getElementById('ss-to-free-btn')?.click(); } }
     else if (kind === 'buzz') { reset(); f = await fresh(() => window.addBuzzBlock(), '.frame-block[data-buzz]'); }
     else if (kind === 'banner' || kind === 'bannerInner') { reset(); const o = await fresh(() => window.addBannerBlock(), '.frame-block[data-banner-preset]'); f = kind === 'banner' ? o : [...o.children].find((k) => k.classList.contains('frame-block') && k.style.position !== 'absolute'); }
@@ -55,6 +56,12 @@ async function scene(page, kind) {
   }, kind);
   expect(id, `[전제] ${kind} 프레임 차림`).toBeTruthy();
   await frames2(page);
+  /* ① f1 켬(통합 줄 27fbc486b · 대성 261210): 새 버즈 = 칠 없음(배경 투명 · BZ-26) → 칠 칸(#ss-bg-color)·VAR 칩 없음 → 머리 ＋(#ss-fill-add) 진짜 클릭으로 칠 켬 뒤 이력 기준점 다시(차림) */
+  if (kind === 'buzz' && !(await page.locator('#panel-right #ss-bg-color').count()) && await page.locator('#panel-right #ss-fill-add').count()) {
+    await rpTabFor(page, '#ss-fill-add'); await clickSel(page, '#panel-right #ss-fill-add');
+    expect(await page.locator('#panel-right #ss-bg-color').count(), '[전제] buzz ＋ 뒤 칠 칸').toBe(1);
+    await page.evaluate(() => { window.clearHistory?.(); window.pushHistory?.(); });
+  }
   return { errs, id };
 }
 const ds = (page, id) => page.evaluate((id) => { const e = document.getElementById(id); return { ...e.dataset }; }, id);
@@ -289,7 +296,7 @@ test('T-10n 슬라이드 칸 = #blk-tpl-toggle 없음', async ({ page }) => {
 test('K-01 [지킴] stack Position 안의 블럭 정렬 6 + 사슬 그대로 · inner c = align-items center', async ({ page }) => {
   const s = await scene(page, 'stack');
   await openPos(page); await frames2(page);   // 366 P — Position 절 처음 접힘(_root-harness openPos)
-  expect(await page.evaluate(() => { const p = document.querySelector('#panel-right .prop-section[data-sec="position"]'); return { inner: p?.querySelectorAll('[data-float-align-row="inner"] [data-float-align]').length, chain: p?.querySelectorAll('[data-align-text-chain]').length }; }), 'K-01 Position 안 inner 6 + 사슬 1').toEqual({ inner: 6, chain: 1 });
+  expect(await page.evaluate(() => { const p = document.querySelector('#panel-right .prop-section[data-sec="position"]'); return { inner: p?.querySelectorAll('[data-float-align-row="inner"] [data-float-align]').length, chain: p?.querySelectorAll('[data-float-align-row="inner"] [data-align-text-chain]').length }; }), 'K-01 Position 안 inner 6 + 사슬 1').toEqual({ inner: 6, chain: 1 });
   await clickSel(page, '#panel-right .prop-section[data-sec="position"] [data-float-align-row="inner"] [data-float-align="c"]');
   expect(await st(page, s.id, 'alignItems'), 'K-01 inner c').toBe('center');
   expect(s.errs).toEqual([]);

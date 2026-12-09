@@ -39,14 +39,16 @@ async function scene(page) {
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
     await window.addSection(); const sec = c.querySelector('.section-block');
     const newFrame = (into = null) => { window.deselectAll(); window.selectSection(sec); window._activeFrame = into; const b = new Set(c.querySelectorAll('.frame-block')); window.addFrameBlock(); return [...c.querySelectorAll('.frame-block')].find((e) => !b.has(e)); };
-    const st = newFrame(); st.id = st.id || 'faSec';
-    const fl = newFrame(st); fl.id = fl.id || 'faFlow';
+    const toStack = (f) => { if (f.dataset.freeLayout !== 'true') return; window.deselectAll(); f.classList.add('selected'); window._activeFrame = f; window.showFrameProperties(f); document.getElementById('ss-to-stack-btn')?.click(); };   /* 통합 줄: 새 프레임 기본 = Free(탐침 zz-f1probe3 · f1 켬/끔 같음) → «stack» 차림 = Stack 칩(빈 프레임도 바뀜 · ① f686ebba0 2-1 ⓑ) */
+    const st = newFrame(); st.id = st.id || 'faSec'; toStack(st);
+    const fl = newFrame(st); fl.id = fl.id || 'faFlow'; toStack(fl);   // FA4 flow «담는 블럭» = 안 프레임도 Stack(기본 Free 면 inner c = childAlignX 길 · 탐침 zz-f1probe3)
     window.rebindAll?.({ preserveHistory: true });
     window.deselectAll(); window._activeFrame = null; window.clearHistory?.(); window.pushHistory?.();
     st.scrollIntoView({ block: 'center', behavior: 'instant' });
-    return { sec: st.id, flow: fl.id };
+    return { sec: st.id, flow: fl.id, stackOk: st.dataset.freeLayout !== 'true' && fl.dataset.freeLayout !== 'true' && fl.style.position !== 'absolute' };
   });
   await settle(page);
+  expect(ids.stackOk, '[전제] 섹션 프레임 = Stack · 안 프레임 = 흐름(절대 자리 아님)').toBe(true);
   return { errs, ...ids };
 }
 /* 진짜 손 — 첫 클릭(맨 바깥 프레임) → 아직이면 같은 점 진짜 더블클릭(drag-utils.js:509~537 B안 «한 겹 내려가기 = 진입 + 자식 고름» · 프레임 고름은 덮개를 안 풂)
