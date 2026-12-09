@@ -84,3 +84,42 @@ test('3 그림 든 에셋 Image 줄 눈 = aria-disabled + «이미지 숨기기�
   expect(await tip(page), '이력 칸').toEqual(h0);
   expect(errs).toEqual([]);
 });
+
+test('4 그림 든 에셋 Image 줄 hex 칸 = readonly + aria-disabled + title(칸·감싸개) · 진짜 클릭·블러 뒤에도 «Image» 그대로 · 이력 0 (d017fef6e)', async ({ page }) => {
+  const errs = await scene(page, "addAssetBlock('standard')", 'asset-block');
+  await page.evaluate((png) => { window.pushHistory('자리'); window.setAssetImageFromSrc(document.getElementById('qa34aB'), png); window.pushHistory('그림'); }, PNG);
+  await realClickBlock(page, 'asset-block'); await panelStill(page);
+  await rpTabFor(page, '#asset-img-hex'); await panelStill(page);
+  const WHY = '그림 칠은 색 값이 없어요';
+  const r = await page.evaluate(() => { const h = document.getElementById('asset-img-hex'); return h && { v: h.value, ro: h.readOnly, aria: h.getAttribute('aria-disabled'), t: h.title, wT: h.closest('.prop-color-field')?.title }; });
+  expect(r, '#asset-img-hex 없음').toBeTruthy();
+  expect([r.v, r.ro, r.aria, r.t, r.wT], '칸 값 · readonly · aria-disabled · 칸 title · 감싸개 title').toEqual(['Image', true, 'true', WHY, WHY]);
+  const before = await page.evaluate(() => document.getElementById('qa34aB').outerHTML), h0 = await tip(page);
+  const c = await center(page, '#asset-img-hex'); await page.mouse.click(c.x, c.y);
+  expect(await page.evaluate(() => document.activeElement?.id), '진짜 누름이 칸에 닿음').toBe('asset-img-hex');
+  expect(await page.evaluate(() => document.getElementById('asset-img-hex').value), '누른 채: A0A0A0 로 안 바뀜').toBe('Image');
+  await page.keyboard.press('Tab');
+  expect(await page.evaluate(() => document.activeElement?.id), '칸을 떠남').not.toBe('asset-img-hex');
+  expect(await page.evaluate(() => document.getElementById('asset-img-hex').value), '블러 뒤').toBe('Image');
+  expect(await page.evaluate(() => document.getElementById('qa34aB').outerHTML)).toBe(before);
+  expect(await tip(page), '이력 칸').toEqual(h0);
+  expect(errs).toEqual([]);
+});
+
+test('5 짝 가드: 그라데이션 글자 칠 hex 칸(aria-disabled 아님) = 옛 그대로 — 누르면 첫 정지점 HEX · 나가면 이름(Linear) (fill-std D15 꼴)', async ({ page }) => {
+  await page.setViewportSize({ width: 1500, height: 1200 });
+  const errs = await bootApp(page);
+  await page.evaluate(async () => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec); window.addTextBlock('body'); const b = [...sec.querySelectorAll('.text-block')].pop(); window.selectBlock?.(b.id); window.showTextProperties?.(b); });
+  await page.waitForSelector('#txt-color', { state: 'attached' }); await panelStill(page);
+  await page.evaluate(() => { const i = document.getElementById('txt-color'); const detail = { css: 'linear-gradient(90deg, #ff0000 0%, #0000ff 100%)', type: 'linear', angle: 90, stops: [{ color: '#ff0000', offset: 0, opacity: 1 }, { color: '#0000ff', offset: 1, opacity: 1 }], commit: true };
+    i.dispatchEvent(new CustomEvent('goya-cp:gradient', { bubbles: true, detail })); i.dispatchEvent(new CustomEvent('goya-cp:gradient-commit', { bubbles: true, detail })); });
+  await panelStill(page);
+  const r = await page.evaluate(() => { const h = document.getElementById('txt-color-hex'); return { v: h.value, aria: h.getAttribute('aria-disabled'), kind: h.dataset.fillKind }; });
+  expect([r.v, r.aria, r.kind], '이름 Linear · aria-disabled 아님').toEqual(['Linear', null, 'linear']);
+  const c = await center(page, '#txt-color-hex'); await page.mouse.click(c.x, c.y);
+  expect(await page.evaluate(() => document.activeElement?.id), '진짜 누름이 칸에 닿음').toBe('txt-color-hex');
+  expect(await page.evaluate(() => document.getElementById('txt-color-hex').value), '누르면 첫 정지점 HEX(옛 그대로)').toBe('FF0000');
+  await page.keyboard.press('Tab');
+  expect(await page.evaluate(() => document.getElementById('txt-color-hex').value), '나가면 이름 복귀').toBe('Linear');
+  expect(errs).toEqual([]);
+});
