@@ -5,7 +5,7 @@ import { propPanel, canvasEl, state } from '../globals.js';   /* ★canvasWrap �
 import { exportFormatOptionsHTML } from '../io/export-formats.js';   /* ★t6-01 — 꼴 명부 정본 한 자리 */
 import { renderPanel, sec } from './_panel-frame.js';
 import { checkHTML, blockHeaderHTML } from './_helpers.js';
-import { layoutPadSlotHTML, layoutGapSlotHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L3 슬롯 · C3)
+import { layoutPadSlotHTML, layoutGapSlotHTML, wireLayoutSection, LAY_ALL_ICON } from './_layout-section.js';   // 표준 Layout(L3 슬롯 · C3)
 import { NOT_HIDDEN_VARIATION } from '../variation-visibility.js';   /* 숨긴 A/B 시안은 세지 않는다 — export-image.js exportableSections 와 같은 셈 */
 import { applyCanvasBackground } from '../canvas-contrast.js';   /* 캔버스 배경은 «이 문 하나»로만 칠한다(검사 B1) */
 import { wireHexText, parseHex6, formatHex6, alphaFromText, noticeAlphaText, colorFieldHTML, wireColorField } from './color-picker.js';
@@ -324,6 +324,8 @@ function _wireExportFold() {
   });
 }
 
+/* layoutguide_v1.4 «칼럼 · 거터» 줄 여닫이 — 패널 다시 그려도 같은 판 안에선 이어짐 · 문서·localStorage 저장 0(새 키 0 · 13664) · 처음 = 닫힘(8910 v1.4 꼴) */
+let _gridOptsOpen = false;
 export function showPageProperties() {
   if (window.setRpIdBadge) window.setRpIdBadge(null);
   // T-059 4라운드: 페이지 «재선택»(빈 곳 클릭) = 도형 패널 재구성과 같은 시점 — DS 바탕색 칸을 state 로 다시 맞춘다
@@ -358,6 +360,7 @@ export function showPageProperties() {
       <div class="prop-row">   <!-- ★305 ⓑ 현빈 11-30 — 체크 줄 + 색 줄 → 한 줄 [체크 + 라벨] … [색 칸](오른쪽 끝 · hex 숨김 = css [data-own="special:Layout Guide"]) · id 무변 -->
         ${checkHTML({ id: 'page-grid-on', label: '그리드 가이드' })}   <!-- 현빈 261123 «온/오프 = 체크» -->
         ${colorFieldHTML({ idPrefix: 'page-grid', hex: gridColorHex, alpha: readGridAlpha() })}
+        <button type="button" class="prop-chain-btn${_gridOptsOpen ? ' active' : ''}" id="page-grid-opts-btn" data-part="end-slot" aria-pressed="${_gridOptsOpen}" aria-controls="page-grid-opts" aria-label="칼럼 · 거터" title="칼럼 · 거터">${LAY_ALL_ICON}</button>   <!-- ★layoutguide_v1.4(현빈 12702 · 8910 8de8ac0f5) — «그리드 가이드» 줄 끝 엔드슬롯 = «칼럼 · 거터» 줄 여닫이(Individual padding 단추와 같은 그림) · 체크 = 켜고 끄기만 · 여닫이 = 메모리(저장 0 · 13664) -->
       </div>
       <!-- (옛 색 줄 자리 · 305 에서 위 줄로) 307 — 표준 줄에 담아 아래 틈 6(색 칸만 따로면 0) -->   <!-- 현빈 QA 1642 ⑥ — 색 코드 + 불투명도(표준 colorField · Fill 줄 꼴) · 옛 스와치 줄 대신(체크 줄엔 hex·% 칸이 안 든다 211px) · id page-grid-color 그대로 -->
       <!-- ★칼럼·거터 «한 줄»(2026-09-08 현빈) · 거터 슬라이더 버림(숫자칸이 같은 값) · 프리셋 [6][12] 는 현빈 스케치. 307 뒤 = 절 몸 폭 안에서 라벨 내용폭 + 숫자칸 둘이 남는 폭 나눔(넘침 0 · 옛 끝 칼럼 쓰기 걷음) -->
@@ -393,7 +396,7 @@ export function showPageProperties() {
           <button class="prop-type-btn" id="spl-expand-all">펼치기</button>
         </div>
       </div>
-`, { title: 'Layout Guide', std: true }),   /* ★옛 «Grid» → «Layout Guide»(현빈 9510 · 0.9.13 214행 · 시안 «[Special] Layout guide» 등록 누락 · 표기 = 낱말 대문자 규칙(지디 261124 (가)) · id·키 무변) */
+`, { title: 'Layout Guide', std: true, fold: 'open' }),   /* ★layoutguide_v1.3(현빈 12385 «모든 절 엔드슬롯 접기») — 머리 끝 공용 접기 · 처음 펼침 · 상태 = wireFolds 메모리(저장 0) */   /* ★옛 «Grid» → «Layout Guide»(현빈 9510 · 0.9.13 214행 · 시안 «[Special] Layout guide» 등록 누락 · 표기 = 낱말 대문자 규칙(지디 261124 (가)) · id·키 무변) */
       sec('export', `
       <div id="page-export-form" hidden>   <!-- 현빈 QA 1642 ⑧ — 섹션 Export 와 같은 꼴(처음 머리만 · ＋ → 몸) -->
       <div class="prop-row" style="margin-bottom:4px;">   <!-- std128-w6 — 섹션 Export(prop-section.js 꼴·폭 한 줄)와 같은 꼴 · 옛 «형식»«폭» 라벨 줄 걷음(뜻 = aria-label) · id 그대로 -->
@@ -506,12 +509,17 @@ export function showPageProperties() {
   /* ★체크박스 게이트(display:none) 제거 — 줄은 «늘 보이고» 조작만 잠근다.
      근거: 우리 가이드는 언제나 하나뿐이라(추가·삭제 UI 없음) 「없음」 상태가 아예 없다.
      ⇒ 체크박스는 순수 「꺼짐」이고, 끈다고 설정이 사라질 이유가 없다(피그마의 눈 아이콘과 같은 층). */
+  document.getElementById('page-grid-opts-btn')?.addEventListener('click', (e) => {   // layoutguide_v1.4 엔드슬롯 — 열고 닫기만(값·이력·저장 0)
+    _gridOptsOpen = !_gridOptsOpen; const b = e.currentTarget;
+    b.setAttribute('aria-pressed', String(_gridOptsOpen)); b.classList.toggle('active', _gridOptsOpen);
+    const o = document.getElementById('page-grid-opts'); if (o) o.hidden = !_gridOptsOpen;
+  });
   function syncGridDisabled() {
     const on = !!(gridOn && gridOn.checked);
     [gridCols, gridGut].forEach(el => { if (el) el.disabled = !on; });
     if (gridColPresets) gridColPresets.querySelectorAll('button').forEach(b => { b.disabled = !on; });
     const opts = document.getElementById('page-grid-opts');
-    if (opts) opts.hidden = !on;   // 306 — 잠김만이면 까닭이 안 보였다(현빈 11388) · 값은 그대로 기억
+    if (opts) opts.hidden = !_gridOptsOpen;   // ★layoutguide_v1.4(현빈 12702) — 줄 여닫이 = 엔드슬롯(체크는 켜고 끄기만 · 꺼짐이면 칸 흐림 = 위 disabled) · 옛 306: 체크 꺼짐 = 숨김
   }
 
   function refreshGrid() {
