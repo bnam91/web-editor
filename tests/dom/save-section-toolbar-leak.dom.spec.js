@@ -38,7 +38,8 @@ async function run(page, withGrid) {
 for (const [name, withGrid] of [['SV1 그리드 없는 섹션', false], ['SV2 그리드 섹션', true]]) {
   test(`${name} — 저장 → 실앱 apply 문으로 다시 열기 → 저장 = section-toolbar 0 · 바이트 같음`, async ({ page }) => {
     const s = await run(page, withGrid);
-    const diag = s.a === s.b ? '' : ` · 첫 다름 @${s.i}/${s.a.length}·${s.b.length} 전 «${s.a.slice(Math.max(0, s.i - 80), s.i + 80)}» 뒤 «${s.b.slice(Math.max(0, s.i - 80), s.i + 80)}»`;
+    const T = (v) => v.split(/(?<=[>,{}\[\]])/), A = T(s.a), B = T(s.b); let k = 0; while (k < A.length && k < B.length && A[k] === B[k]) k++;   /* UNIT9 #5(W1) — 고정 창(±80) 대신 구조 조각 첫 다름 · 진단 글만 */
+    const diag = s.a === s.b ? '' : ` · 첫 다른 조각 #${k}/${A.length}·${B.length} 전 «${A[k] ?? '(끝)'}» 뒤 «${B[k] ?? '(끝)'}» · 글자 @${s.i}`;
     expect({ before: count(s.a, 'section-toolbar'), after: count(s.b, 'section-toolbar'), same: s.a === s.b }, `${name}${diag}`).toEqual({ before: 0, after: 0, same: true });
     expect(s.errs).toEqual([]);
   });

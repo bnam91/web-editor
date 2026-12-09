@@ -148,7 +148,7 @@ test('AG5 [지킴] admin 저장본을 비admin 으로 열기 = 저장 바이트 
   await setAdmin(page, false);
   const b = await reopen(saved);
   await settle(page);
-  const diff = (x, y) => { if (x === y) return null; let i = 0; while (x[i] === y[i]) i++; return { at: i, lenX: x.length, lenY: y.length, x: x.slice(Math.max(0, i - 200), i + 200), y: y.slice(Math.max(0, i - 200), i + 200) }; };
+  const diff = (x, y) => { if (x === y) return null; const T = (v) => v.split(/(?<=[>,{}\[\]])/); const X = T(x), Y = T(y); let k = 0; while (k < X.length && k < Y.length && X[k] === Y[k]) k++; return { tok: k, lenX: X.length, lenY: Y.length, x: X[k] ?? '(끝)', y: Y[k] ?? '(끝)' }; };   /* UNIT9 #5(W1) — 고정 창(±200) 대신 구조 조각 첫 다름 · 단언은 null 비교 그대로 */
   /* 판정(대성 · 지혜맥 db415edbc AG5DIAG): 두 열기 차이 = 맨 끝 assetsTree 기본 폴더 id 만(열 때마다 기본 에셋 폴더 «제품사진·favorite…» 를 새 무작위 id 로 만듦 = 관리자 무관 · 옛 앱 동작) · 캔버스 HTML 같음
      → 견줌 = assetsTree 뺀 저장본(pages·캔버스 HTML = 그리드 호스트·칸 바이트 포함) · assetsTree 차이는 기록만 */
   const noTree = (o) => { const d = JSON.parse(o); delete d.assetsTree; return JSON.stringify(d); };
