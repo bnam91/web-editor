@@ -39,7 +39,7 @@ export function showBridgeProperties(block) {
     }),
     sections: [
       sec('fill', fillSectionHTML({ prefix: 'brg-fill', hiddenWhy: '', hidden: fillHiddenOf(block), on: color !== 'transparent', colorHtml: colorFieldHTML({ idPrefix: 'brg', hex: color, alpha }), std: compTabInScope(block) }),   // F6-e — 깃발 f6 켜면 data-std-form(그라디언트 꼴)
-        { headTools: fillHeadToolsHTML({ prefix: 'brg-fill', on: color !== 'transparent' }) }),   // 표준 Fill F2 — 없음 = bridgeColor 'transparent'(svg path fill 그대로 받음)
+        { headTools: fillHeadToolsHTML({ prefix: 'brg-fill', on: color !== 'transparent', std: compTabInScope(block) }) }),   // 표준 Fill F2 — 없음 = bridgeColor 'transparent'(svg path fill 그대로 받음)
       /* ★표준 Layout L2(현빈 261124 L-4) — 옛 brg-h-slider 걷음 · 숫자 칸 id·범위 무변 · H 만 = 한 칸(one) · 아이콘 ↕(one.icon h) */
       sec('size', layoutSizeRowHTML({ prefix: 'brg', one: { id: 'brg-h-number', label: 'Height', icon: 'h', min: 20, max: 300, value: height } })),
       sec('appearance', appearanceSectionHTML({ prefix: 'brg', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: compTabInScope(block) }), { fold: compTabInScope(block) ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'brg' }) }),   // 0.9.14 F6-e — 깃발 f6 켜면 Design 표준 한 줄·접기 · 끄면 옛 바이트   // A4 Opacity 만(모서리 없음)

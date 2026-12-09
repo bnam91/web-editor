@@ -1078,10 +1078,8 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
   };
 
   /* 표준 Fill F5-2c — 옛 «투명» 단추 몸을 한 벌로(on = 칠 없음) · −/＋ 와 (남아 있으면) 옛 단추가 같이 부른다 */
-  const setTextBgNone = (on) => {
-    if (on) {
-      block.dataset.textBgLast = block.dataset.textBg || '#f5f5f5';
-      block.dataset.textBg = 'transparent';
+  /* 글 영역 배경이 사라질 때(− 지움 · ⑥ 표준 눈 숨김) 밝은 제목·설명 = 자동 어둡게 / 돌아올 때 = 앞 색 — 키 = 옛 titleColorLast·descColorLast 그대로(새 키 0) */
+  const darkenLightText = () => {
       // 투명 활성화 — 카드 배경이 사라지므로 밝은 텍스트는 안 보임. 밝은 색이면 자동으로 어둡게 전환
       // (FIX-6) dataset 미존재 시 패널 렌더와 동일하게 effective 기본값 '#ffffff' 적용
       //          → 신규 카드(기본 흰 글자)도 투명 전환 시 어두운색으로 바뀜.
@@ -1095,11 +1093,20 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
         block.dataset.descColorLast = _effDesc;
         block.dataset.descColor = '#222222';
       }
-    } else {
-      block.dataset.textBg = block.dataset.textBgLast || '#f5f5f5';
+  };
+  const restoreText = () => {
       // 투명 해제 — 자동 전환했던 텍스트 색을 원래 흰색으로 복원
       if (block.dataset.titleColorLast) { block.dataset.titleColor = block.dataset.titleColorLast; delete block.dataset.titleColorLast; }
       if (block.dataset.descColorLast)  { block.dataset.descColor  = block.dataset.descColorLast;  delete block.dataset.descColorLast; }
+  };
+  const setTextBgNone = (on) => {
+    if (on) {
+      block.dataset.textBgLast = block.dataset.textBg || '#f5f5f5';
+      block.dataset.textBg = 'transparent';
+      darkenLightText();
+    } else {
+      block.dataset.textBg = block.dataset.textBgLast || '#f5f5f5';
+      restoreText();
     }
     window.renderCanvas(block);
     window.pushHistory?.();
@@ -1109,7 +1116,7 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
   };
   textBgTransBtn?.addEventListener('click', () => setTextBgNone(!textBgTransBtn.classList.contains('active')));
   wireFillSection({ prefix: 'cvb-textbg-fill', adapter: { none: () => setTextBgNone(true), add: () => setTextBgNone(false),
-    hide: (on) => { setFillHiddenKey(block, on); window.renderCanvas(block); window.scheduleAutoSave?.(); window.pushHistory?.(); },   // F6-2b 숨김 — 키 + 다시 그림(렌더러 textBg 한 줄) · commit 이 빈 함수라 이력은 여기서 한 칸 · ⛔setTextBgNone 의 글자 자동 어둡게는 안 탐(숨김은 지우기가 아님)
+    hide: (on) => { setFillHiddenKey(block, on); if (_f6) { if (on) darkenLightText(); else restoreText(); } window.renderCanvas(block);   /* ⑥ 지디 D20 ⓑ — 표준 꼴은 − 가 숨어 눈이 «잠시 빼기» 길 → 숨김 = 글 영역 투명이라 밝은 글자 자동 어둡게 · 되살림 = 앞 색(같은 이력 한 칸) · 끔 = 옛 길(숨김은 글자 손 0) */ window.scheduleAutoSave?.(); window.pushHistory?.(); },   // F6-2b 숨김 — 키 + 다시 그림(렌더러 textBg 한 줄) · commit 이 빈 함수라 이력은 여기서 한 칸 · ⛔setTextBgNone 의 글자 자동 어둡게는 안 탐(숨김은 지우기가 아님)
     commit: () => {} } });   // 이력 = 몸 안 pushHistory 한 칸
 
   textBgPick?.addEventListener('input',  () => applyTextBg(textBgPick.value));
