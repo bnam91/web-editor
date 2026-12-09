@@ -5,6 +5,7 @@
  *   양성대조: 접기 상태를 옛 요소 키 WeakMap(_cvbExpandedCards)으로 되돌리면 U1 빨강(⌘Z 뒤 카드 1 이 도로 접힌다).
  */
 const { test, expect } = require('@playwright/test');
+const { rpTabFor } = require('./_comp-tab.js');
 const { bootApp } = require('./_root-harness.js');
 
 const SEC = `<div class="section-block" id="sK" data-section="1" data-name="sK"><div class="section-hitzone"></div><div class="section-inner"><div id="slotK"></div></div></div>`;
@@ -32,6 +33,7 @@ const open = (page) => page.evaluate(() => [0, 1].map((i) => !!document.querySel
 test('K1 키보드 — Enter 로 펼치고 Space 로 접는다 · 포커스는 머리에 남는다', async ({ page }) => {
   const s = await scene(page);
   expect(await open(page), '전제: 글 있는 카드는 기본 접힘').toEqual([false, false]);
+  await rpTabFor(page, '#cvb-card-text-head-1');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 카드 글 접기 머리 = Content(Component 탭) · 포커스 전에
   await page.focus('#cvb-card-text-head-1');
   await page.keyboard.press('Enter');
   expect(await open(page), 'Enter → 카드 1 만 펼침').toEqual([false, true]);
@@ -43,6 +45,7 @@ test('K1 키보드 — Enter 로 펼치고 Space 로 접는다 · 포커스는 �
 
 test('U1 카드 1 펼침 → 간격 편집 → ⌘Z — 카드 1 펼침 · 카드 0 접힘 그대로', async ({ page }) => {
   const s = await scene(page);
+  await rpTabFor(page, '#cvb-card-text-head-1');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 카드 글 접기 머리 = Content(Component 탭)
   await page.locator('#cvb-card-text-head-1').click();
   expect(await open(page), '전제: 카드 1 펼침').toEqual([false, true]);
   const gap0 = await page.evaluate((id) => document.getElementById(id).dataset.cardGap ?? '', s.id);

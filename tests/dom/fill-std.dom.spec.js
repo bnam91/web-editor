@@ -383,15 +383,15 @@ test('D15 그라데이션 이름칸 포커스 = HEX · 나가면 이름 · HEX �
  * D16 쿠폰·스텝 − = 키 transparent · ⌘Z 한 칸 · ＋ = 지난 색 · 월계수 − 막힘(까닭) · 프리셋 select = 슬롯(leaf-fill-preset) 안
  * 양성대조: _patches/fill-f5-1-CTL.patch(쿠폰 어댑터 none 이 bodyCol 을 안 씀) ⇒ D16 coupon 빨강 */
 const F51 = {
-  coupon: { make: 'window.addCouponBlock()', sel: '.coupon-block', show: 'showCouponProperties', p: 'cpn-fill', hex: 'cpn-body-hex', key: 'bodyCol', none: 'transparent', pre: {} , std: true },
-  step:   { make: 'window.addStepBlock()', sel: '.step-block', show: 'showStepProperties', p: 'stb-fill', hex: 'stb-card-bg-hex', key: 'stepCardBg', none: 'transparent', pre: { stepStyle: 'card' }, std: true },
+  coupon: { make: 'window.addCouponBlock()', sel: '.coupon-block', show: 'showCouponProperties', p: 'cpn-fill', hex: 'cpn-body-hex', key: 'bodyCol', none: 'transparent', pre: {}, std: true, render: 'renderCouponBlock' },
+  step:   { make: 'window.addStepBlock()', sel: '.step-block', show: 'showStepProperties', p: 'stb-fill', hex: 'stb-card-bg-hex', key: 'stepCardBg', none: 'transparent', pre: { stepStyle: 'card' }, std: true, render: 'renderStepBlock' },
 };
 for (const [kind, K] of Object.entries(F51)) {
   test(K.std ? `D16 ${kind} — 눈(13540 ①) = 칠 안 보임 · 값 그대로 · ⌘Z 한 칸 · 켬 = 같은 값 · 끔 저장 → 다시 열기 → PNG 칠 0` : `D16 ${kind} — − = ${K.key} transparent · ⌘Z 한 칸 · ＋ = 지난 색 · 옛 id`, async ({ page, context }) => {
     if (K.std) test.setTimeout(180000);   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — ⑥ coupon = 표준 Fill
     await page.setViewportSize({ width: 1500, height: 1100 });
     const errs = await bootApp(page);
-    const id = await page.evaluate(async ([make, sel, show, key, pre]) => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec); await eval(make); const b = [...sec.querySelectorAll(sel)].pop(); b.id = b.id || 'f51B'; Object.assign(b.dataset, pre); b.dataset[key] = '#ff0000'; window.selectBlock?.(b.id); window[show](b); window.clearHistory?.(); return b.id; }, [K.make, K.sel, K.show, K.key, K.pre]);
+    const id = await page.evaluate(async ([make, sel, show, key, pre, render]) => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec); await eval(make); const b = [...sec.querySelectorAll(sel)].pop(); b.id = b.id || 'f51B'; Object.assign(b.dataset, pre); b.dataset[key] = '#ff0000'; window[render]?.(b); window.selectBlock?.(b.id); window[show](b); window.clearHistory?.(); return b.id; }, [K.make, K.sel, K.show, K.key, K.pre, K.render]);   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 씨앗 뒤 다시 그리기(coupon·step · 칠이 svg/CSS 로 «그려져야» stdOff 보임 판정이 섬 · D5 bridge 와 같은 꼴 · 단언 그대로)
     await page.waitForSelector('#panel-right .prop-section[data-sec="fill"] [data-part="fill"]', { state: 'attached' });
     const s0 = await st2(page, id, K);
     expect([s0.layers, s0.add, s0.hex], '[전제] 칠 있음 · 옛 색 칸 id(HEX) 그대로').toEqual([1, false, 'FF0000']);

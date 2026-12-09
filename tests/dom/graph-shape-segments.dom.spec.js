@@ -203,6 +203,7 @@ test('G4-4 패널 — 「+ 마디 추가」로 늘고 · 항목 라벨을 고쳐
   /* 마지막 마디까지 지우면 보통 막대로 — 다른 덧키가 없으니 옛 세로 막대 꼴 */
   const live = await page.evaluate(() => document.querySelector('#sG .graph-block').id);
   await openPanel(page, live);
+  await rpTabFor(page, '#grb-data-list .grb-seg-item[data-seg="1"] .grb-data-del-btn');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — ⌘Z 로 블럭이 갈리면 탭이 Design 으로 돌아옴 · 마디 − = Content
   await page.locator('#grb-data-list .grb-seg-item[data-seg="1"] .grb-data-del-btn').first().click();
   await expect.poll(async () => ((await itemsOf(page, live))[0].segments || []).length).toBe(1);
   await page.locator('#grb-data-list .grb-seg-item[data-seg="0"] .grb-data-del-btn').first().click();

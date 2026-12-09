@@ -58,7 +58,7 @@ const readPanel = (page) => page.evaluate((COMP_SEL) => {
 const compLeak = (page) => page.evaluate((COMP_SEL) => [...document.querySelectorAll(`#panel-right :is(${COMP_SEL}) :is(input, select, button, textarea)[id]`)].filter((e) => e.getClientRects().length > 0).map((e) => e.id), COMP_SEL);
 const liveCompIds = (page) => page.evaluate((COMP_SEL) => [...document.querySelectorAll(`#panel-right :is(${COMP_SEL}) :is(input, select, button, textarea)[id]`)]
   .filter((e) => e.getClientRects().length > 0 && !e.disabled && e.getAttribute('aria-disabled') !== 'true').map((e) => e.id), COMP_SEL);
-const stdOrder = (page, std) => page.evaluate(async (std) => [...(await import('/js/props/_section-spec.js')).sectionOrderFor(std ? 'std' : '')], std);
+const stdOrder = (page, std, panel) => page.evaluate(async ([std, panel]) => [...(await import('/js/props/_section-spec.js')).sectionOrderFor(panel ? panel + (std ? '+std' : '') : (std ? 'std' : ''))], [std, panel]);
 
 /* 칸 하나 값 바꾸기 → 그 블럭 섹션 바이트가 바뀌었나(눌리는데 안 먹는 칸 0) · 버튼은 안 누름(만들기·즐겨찾기 등 = 다른 일) */
 const changeOne = (page, id) => page.evaluate(async (id) => {
@@ -81,7 +81,9 @@ const changeOne = (page, id) => page.evaluate(async (id) => {
 
 /* 판정판·바탕 둘 다 빨강 = F6 회귀 아님 · C8b 범위(F6-d 고친 손 «손 0») — 고쳐지면 test.fail 이 빨강으로 뒤집혀 알린다
  *  label-group = D Design 절 차례 어긋남 · quote = W 흐린 정렬 단추(prop-align-btn ×3) 까닭 title 없음 */
-const KNOWN = { 'label-group': 'C8b — Design 절 차례 어긋남', quote: 'C8b — 흐린 정렬 단추 까닭 없음' };
+/* ★기대 바뀜(0d3262457 f6 켬 · 13590) — quote(흐린 정렬 단추 까닭)는 pos 5b8469271 로 고쳐져 test.fail 이 «예상 밖 통과»로 뒤집힘 → 표에서 뺌 · label-group 은 시험 자 쪽 낡음(아래 PANEL_OF): 앱이 8910 itext 꼴(Padding → Layout)을 일부러 따름 */
+const KNOWN = {};
+const PANEL_OF = { 'label-group': 'itext' };   // prop-label-group.js panel:'itext'(C8b 09) · _section-spec SECTION_ORDER_EXCEPT.itext(366 T · 8910 표준 덤프: Dimensions → Padding → 고유 줄)
 for (const [nn, name, mk] of STATES) {
   test(`F6 ${nn} ${name} — 탭 줄 · Design 표준 절 · 옮긴 칸 Component(보임·누름·먹음) · 흐림 까닭`, async ({ page }) => {
     test.setTimeout(120000);
@@ -96,7 +98,7 @@ for (const [nn, name, mk] of STATES) {
     if (!comps.length) expect([p0.compDisabled, p0.compTitle], `${nn} T Component 절 0 = 흐림 + 까닭`).toEqual([true, COMP_NONE_WHY]);
     else expect(p0.compDisabled, `${nn} T Component 절 있음 = 탭 산다`).toBe(false);
     /* D */
-    const order = await stdOrder(page, p0.hasTypo);
+    const order = await stdOrder(page, p0.hasTypo, PANEL_OF[name]);
     const shown = p0.secs.filter((s) => s.vis).map((s) => s.key);
     expect(shown.filter((k) => !order.includes(k)), `${nn} D Design 절 = 표준 키만`).toEqual([]);
     const rank = shown.map((k) => order.indexOf(k));
