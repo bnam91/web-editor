@@ -43,7 +43,7 @@ export function showMockupProperties(block) {
       // 너비
       /* ★표준 Layout(현빈 261124 L-4/7 · C3) — 옛 슬라이더 걷음 · 높이 = 기기 비율이 정함 → 너비 한 칸(사슬 없음) · id·범위 무변 */
       sec('size', layoutSizeRowHTML({ prefix: 'mkp', one: { id: 'mkp-width-number', label: 'Width', min: 100, max: 860, value: parseInt(block.style.width) || parseInt(block.dataset.width) || 360 } })),
-      sec('position', positionSectionHTML({ prefix: 'mkp', posEl: block, rot: { p: 'mkp', numberId: 'mkp-rot-number', value: parseInt(block.dataset.rotation || '0'), flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } }),
+      sec('position', positionSectionHTML({ prefix: 'mkp', flowAlign6: compTabInScope(block), posEl: block, rot: { p: 'mkp', numberId: 'mkp-rot-number', value: parseInt(block.dataset.rotation || '0'), flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } }),
         { headTools: positionHeadToolsHTML({ prefix: 'mkp', ialId: 'mkp-float-toggle', ialOn: block.dataset.overlayBlock === 'true' }) })   /* 표준 Position P3(0.9.14 73행) — 머리 [슬라이드 모드][IAL](234 · posElOf = 블럭 자신 · 떠 있으면 X/Y 줄 = 공용 floatPositionRowHTML) · 회전 = 옛 줄 + 슬라이드 모드 슬라이더 · id·키 무변 */,
       // 화면 이미지(옛 「Screen Image」)
       sec('content', `

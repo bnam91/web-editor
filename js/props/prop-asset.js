@@ -227,7 +227,7 @@ export function showAssetProperties(ab) {
       sec('content', imageSection + (hasImage && isVideo && !trimReady ? videoTrimSectionHTML(ab) : '')),   // ★C7 ② layout_v1.31 L5a(현빈 13108 · 탑) — «패딩 제외» = Content 끝 → Layout(Padding) 으로 되돌림(아래 · id·배선·저장 그대로)
       // 플로팅 토글 = Position 절 머리 손잡이(§2-1) · X/Y(플로팅일 때만 — 몸통이 비어도 머리 손잡이가 있으면 절은 남는다)
       /* 1120b A1(현빈 261120) — 정렬 줄 = Position 절 · 라벨은 텍스트 블럭 Layout 과 같은 꼴(.prop-field-label «Alignment» + .prop-align-group) */
-      sec('position', `      ${positionSectionHTML({ prefix: 'asset', posEl: floatPosEl, flowAlign: { key: currentAlign, id: 'asset-align-group' } /* 13320 — 옛 제 흐름 정렬 3 사본 → 공용 flow-live(키 dataset.align · id 무변) */, rot: { p: 'asset', numberId: 'asset-rot-number', value: parseFloat(ab.dataset.rotation) || 0, flipWhy: '반전은 다음 판(새 저장 키 검토 뒤)' } })}`   /* C7 position_v1.5(현빈 13073 P1 · 탑 ①) — Rotation 줄 = 회전만(dataset.rotation 있는 키) · 반전 막힘 */, { headTools: positionHeadToolsHTML({ prefix: 'asset', ialId: 'asset-float-toggle', ialOn: isFloatOverlay, rotCan: false }) }),
+      sec('position', `      ${positionSectionHTML({ prefix: 'asset', posEl: floatPosEl, flowAlign6: compTabInScope(ab), flowAlign: { key: currentAlign, id: 'asset-align-group' } /* 13320 — 옛 제 흐름 정렬 3 사본 → 공용 flow-live(키 dataset.align · id 무변) */, rot: { p: 'asset', numberId: 'asset-rot-number', value: parseFloat(ab.dataset.rotation) || 0, flipWhy: '반전은 다음 판(새 저장 키 검토 뒤)' } })}`   /* C7 position_v1.5(현빈 13073 P1 · 탑 ①) — Rotation 줄 = 회전만(dataset.rotation 있는 키) · 반전 막힘 */, { headTools: positionHeadToolsHTML({ prefix: 'asset', ialId: 'asset-float-toggle', ialOn: isFloatOverlay, rotCan: false }) }),
       /* ★표준 Layout L1(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 옛 슬라이더 걷음 · 숫자 칸 id·범위 무변 · 비율 사슬 기본 켬(에셋 · 키 = dataset.ratioLock 다를 때만) */
       sec('size', layoutSizeRowHTML({ prefix: 'asset', chain: { on: ratioLockOn(ab, ASSET_RATIO_DEFAULT), blocked: currentW >= 860 ? LAY_FULLW_WHY : null },   // 꽉참(줄 폭) = 사슬 막힘(지디 261125 ⒜ · 저장 키 무변)
         w: { id: 'asset-w-number', min: ASSET_W_MIN, max: 860, value: currentW },
@@ -543,6 +543,15 @@ export function showAssetProperties(ab) {
        ⌘Z 한 번에 둘 다 사라졌다(실측 A). 단추가 «한 클릭 = 한 걸음»인 성질(실측 C)은
        순서를 뒤집어도 안 깨진다 — 클릭 하나가 값을 확정하는 건 그대로다. */
     btn.addEventListener('click', () => { applyAlign(FLOW_ALIGN_KEY[btn.dataset.floatAlign]); window.pushHistory?.(); });   // 13320 — 공용 단추 data-float-align l·c·r → 옛 키 left·center·right
+  });
+  /* S0-5 흐름 정렬 6(flowAlign6) — 가로 줄 부모일 때 산 세로 셋 t·m·b = 공용 flow 줄과 같은 문(alignSelectedToParent · align-self) · 가로 셋은 위 제 키 그대로 · 흐린 단추는 click 0 */
+  propPanel.querySelectorAll('[data-float-align-row="flow-live"] [data-float-align]').forEach(btn => {
+    const dir = { t: 'top', m: 'middle', b: 'bottom' }[btn.dataset.floatAlign];
+    if (!dir) return;
+    btn.addEventListener('click', () => {
+      window.alignSelectedToParent?.(dir, [floatPosEl || ab]);
+      btn.parentElement.querySelectorAll('[data-float-align]').forEach(b => b.classList.toggle('active', b === btn));   // 이력·자동저장 = alignSelectedToParent 안(editor.js)
+    });
   });
 
   wireAppearanceSection({ radius: { numberId: 'asset-r-number', max: () => assetRadiusMax(ab.offsetWidth, ab.offsetHeight),   /* 179 — 칠 때마다 다시 잼(패널 뒤 크기 바뀌어도 맞는 상한 · dev 69c061e2c 뜻) */ apply: (v) => { ab.style.borderRadius = v + 'px'; }, commit: () => window.pushHistory?.(),
