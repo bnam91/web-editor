@@ -4,11 +4,35 @@
  *   M1 보통 프레임 회전 끌기(#ss-rotate-deg-scrub) 한 번 = pushHistory 한 번 · ⌘Z 한 번 = 앞 각도(지디 ⑦ 관리자 문 리뷰 r1 M1 · prop-frame.js wireRotRow 두 번 = merge 찌꺼기)
  *   M2 칸 선(.fg-lines) 든 새 그리드 저장본 열기만(+ 배율·창 크기 = 편집 아님) = 저장 예약 0(hasUnsavedChanges false · 'saving' 0) · 행동만(명부 단언 0 — 네갭 고침 = 감시 판정에만 층 술어 · 명부 넣으면 PNG·HTML 캡처에서 칸 선 사라짐 · 지디 수렴 · 대성 261210)
  *   M2b [양성대조 · 지킴] 칸 선 든 그리드 HTML 내보내기 = 칸 선 층(.fg-lines) 그대로 실림
- *   BL 패딩 제외 에셋(data-full-bleed="true" · 음수 margin) 이웃 폭 자석에 붙게 코너 손잡이 끌기 → 붙은 뒤 data-full-bleed·음수 margin 그대로 · 폭만 바뀜(지디 #2 · overlay-handles.js cellMagnetResize 콜백)
+ *   BL 패딩 제외 에셋(패딩 제외 토글 · 음수 margin) 프레임 안쪽 가운데 선 자석에 붙게 코너 손잡이 끌기 → 붙은 뒤 data-full-bleed·음수 margin 그대로 · 폭만 바뀜(지디 #2 · overlay-handles.js cellMagnetResize 콜백)
  *   값 넣기·고름·끌기 = 진짜 마우스·키 · 관리자 켬 = __admin._forceState(새 그리드 차림)
  * ⛔고정 대기 0 · 공유 하네스 손 0 · 인텔 = 문법만(판 = 인텔 줄) */
 const { test, expect } = require('@playwright/test');
-const { bootApp, openPos } = require('./_root-harness.js');
+const { bootApp, openPos, ROOT, ORIGIN } = require('./_root-harness.js');
+const fs = require('fs'), path = require('path');
+/* M2 자 고침(M2d 양성대조 빨강 = 하네스 bootApp 판은 자동저장 감시가 안 섬 · 대성 261210): 프로젝트 id 로 열고 가짜 electronAPI 가 save* 부름을 적는 판(frame-grid-webflow-autosave boot 꼴 그대로) */
+const PID = 'proj_1700000013000';
+const MIME = { '.js': 'application/javascript', '.mjs': 'application/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml', '.png': 'image/png' };
+async function bootSave(page) {
+  const errs = []; page.on('pageerror', (e) => errs.push(String(e)));
+  await page.setViewportSize({ width: 1500, height: 1100 });
+  await page.addInitScript(() => { window.__saves = []; window.electronAPI = new Proxy({}, { get: (_, k) => ((...a) => {
+    if (/^save/i.test(String(k))) window.__saves.push({ k: String(k), at: Date.now() }); return Promise.resolve(null); }) }); });
+  await page.route(`${ORIGIN}/**`, async (r) => { const u = new URL(r.request().url()); const f = path.join(ROOT, decodeURIComponent(u.pathname));
+    if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return r.fulfill({ status: 404, body: '' });
+    return r.fulfill({ contentType: MIME[path.extname(f)] || 'application/octet-stream', body: fs.readFileSync(f) }); });
+  await page.goto(`${ORIGIN}/index.html?project=${PID}`);
+  await page.waitForFunction(() => typeof window.rebindAll === 'function' && typeof window.addFrameGrid === 'function', null, { timeout: 20000 });
+  await page.evaluate(async () => { window.__admin?._forceState?.({ ok: true, isAdmin: true }); window.confirm = () => true; window.applyZoom?.(100);
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((x) => x.remove()); await window.addSection(); window.deselectAll(); window._activeFrame = null; });
+  return errs;
+}
+/* 조용 = 더러움·예약 0 + save* 수 2초(4×500ms) 그대로 — webflow-autosave «2초 조용» 꼴 */
+async function quiet(page, msg) {
+  await expect.poll(() => page.evaluate(() => window.hasUnsavedChanges()), { message: `[차림:${msg} 더러움 0]`, timeout: 20000 }).toBe(false);
+  let prev = -1, still = 0;
+  await expect.poll(async () => { const n = await page.evaluate(() => window.__saves.length); still = n === prev ? still + 1 : 0; prev = n; return still; }, { message: `[차림:${msg} save 2초 조용]`, timeout: 20000, intervals: [500] }).toBeGreaterThanOrEqual(4);
+}
 
 const frames2 = (page) => page.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
 const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))).then(() =>
@@ -115,12 +139,13 @@ test('M1 보통 프레임 회전 아이콘 끌기 한 번 = pushHistory 한 번 
 });
 
 test('M2 칸 선 든 새 그리드 저장본 열기만 · 배율·창 크기 바꿈(편집 아님) = 저장 예약 0', async ({ page }) => {
-  const errs = await boot(page); const s = await grid(page, { lines: true });
+  const errs = await bootSave(page); const s = await grid(page, { lines: true });
   expect(await page.evaluate((h) => !!document.getElementById(h).querySelector('.fg-lines'), s.host), '[차림:칸 선 층 있음]').toBe(true);
   const saved = await page.evaluate(() => window.serializeProject());
   await page.evaluate(async (o) => { window.deselectAll(); window._activeFrame = null; document.getElementById('canvas').innerHTML = ''; await window.applyProjectData(JSON.parse(o)); }, saved);
   await settle(page);
-  await expect.poll(() => page.evaluate(() => window.hasUnsavedChanges()), { message: '[차림:열기 뒤 조용(로드 몫 저장 끝)]', timeout: 15000 }).toBe(false);
+  expect(await page.evaluate(() => document.querySelectorAll('#canvas .fg-lines').length), '[전제] 열기 뒤 칸 선 층(.fg-lines) 그려짐(저장본엔 없음 · 열 때 관찰자가 붙임)').toBeGreaterThan(0);
+  await quiet(page, '열기 뒤');
   await page.evaluate(() => { const ind = document.getElementById('autosave-indicator'); window.__m2saving = 0; if (!ind) return; const d = Object.getOwnPropertyDescriptor(Element.prototype, 'className');
     Object.defineProperty(ind, 'className', { configurable: true, get() { return d.get.call(this); }, set(v) { if (v === 'saving') window.__m2saving++; d.set.call(this, v); } }); });
   await page.evaluate(() => window.applyZoom?.(80)); await settle(page);
@@ -141,27 +166,36 @@ test('BL 패딩 제외 에셋(data-full-bleed · 음수 margin) 이웃 폭 자�
     const nb = add(), ab = add(); if (!nb || !ab) return null;
     nb.id = nb.id || 'bln'; ab.id = ab.id || 'bla';
     nb.style.width = '400px'; nb.style.height = '120px'; ab.style.height = '160px';
-    ab.dataset.fullBleed = 'true'; window.applyAssetFullBleed?.(ab);
     window.rebindAll?.({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; window.clearHistory?.(); window.pushHistory?.();
     ab.scrollIntoView({ block: 'center', behavior: 'instant' });
     return { f: f.id, nb: nb.id, ab: ab.id };
   });
   expect(s, '[차림:stack 프레임 안 에셋 둘(이웃 400 · 패딩 제외 에셋)]').toBeTruthy();
   await settle(page);
-  const look = () => page.evaluate((id) => { const e = document.getElementById(id); return { fb: e.dataset.fullBleed ?? null, ml: e.style.marginLeft, mr: e.style.marginRight, w: Math.round(e.getBoundingClientRect().width) }; }, s.ab);
-  const b0 = await look();
-  expect({ fb: b0.fb, neg: parseFloat(b0.ml) < 0 && parseFloat(b0.mr) < 0 }, `[차림:패딩 제외 = data-full-bleed + 음수 margin(받음 ${b0.ml}/${b0.mr})]`).toEqual({ fb: 'true', neg: true });
-  const nbW = await page.evaluate((id) => Math.round(document.getElementById(id).getBoundingClientRect().width), s.nb);
-  /* 진짜 클릭으로 에셋 고름(프레임 → 안 블럭 = 97 한 겹씩) → 코너 손잡이(se) 끌어 이웃 폭 근처(+3px)까지 */
+  const look = () => page.evaluate((id) => { const e = document.getElementById(id); return { fb: e.dataset.fullBleed ?? null, padx: e.dataset.usePadx ?? null, ml: e.style.marginLeft, mr: e.style.marginRight, w: Math.round(e.getBoundingClientRect().width), on: document.querySelector('#panel-right #asset-padx-toggle')?.checked ?? null }; }, s.ab);
+  const neg = (b) => parseFloat(b.ml) < 0 && parseFloat(b.mr) < 0;
+  /* 진짜 클릭으로 에셋 고름(프레임 → 안 블럭 = 97 한 겹씩) → 에셋 패널 «패딩 제외»(#asset-padx-toggle) 진짜 클릭 */
   for (let i = 0; i < 3 && !(await page.evaluate((id) => document.getElementById(id).classList.contains('selected'), s.ab)); i++) { const p = await ctr(page, s.ab); await page.mouse.click(p.x, p.y); await frames2(page); }
   expect(await page.evaluate((id) => document.getElementById(id).classList.contains('selected'), s.ab), '[차림:에셋 고름]').toBe(true);
+  const tried = [await look()];
+  for (let i = 0; i < 2 && !neg(tried[tried.length - 1]); i++) {   // 에셋 «패딩 제외» 토글 진짜 클릭(켬/끔 뜻 = 앱 · 음수 margin 서면 멈춤)
+    const sw = page.locator('#panel-right label:has(#asset-padx-toggle)').first(); await sw.scrollIntoViewIfNeeded(); const r = await sw.boundingBox();
+    await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await frames2(page); tried.push(await look());
+  }
+  const b0 = tried[tried.length - 1];
+  expect(neg(b0), `[차림:패딩 제외 = 음수 margin · 토글 자취 ${JSON.stringify(tried)}]`).toBe(true);
+  /* 자석 과녁 = 프레임 안쪽 가운데 선(overlay-handles.js cellMagnetResize · 94 칸 자석 + 96 칸·프레임 턱 — 이웃 «폭»은 과녁 아님 · BL 2판 403 = 안 붙음) */
+  const mid = await page.evaluate((id) => { const f = document.getElementById(id), r = f.getBoundingClientRect(), cs = getComputedStyle(f); const l = r.left + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft), rr = r.right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight); return (l + rr) / 2; }, s.f);
   const h = await page.evaluate(() => { const e = document.querySelector('#ss-handles-overlay .asset-overlay-handle.se'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
   expect(h, '[차림:에셋 코너 손잡이 se]').toBeTruthy();
-  const dx = (nbW + 3) - b0.w;
+  const right0 = await page.evaluate((id) => document.getElementById(id).getBoundingClientRect().right, s.ab);
+  await page.evaluate(() => { window.__blSnap = []; const o = window.cellMagnetResize; window.cellMagnetResize = (...a) => { const r = o?.(...a); window.__blSnap.push(r ? { w: r.w } : null); return r; }; });   // 붙음 = 자석 함수가 값 돌려줌(재기만 · 동작 무변)
+  const dx = (mid + 3) - right0;
   await page.mouse.move(h.x, h.y); await page.mouse.down(); await page.mouse.move(h.x + dx / 2, h.y, { steps: 4 }); await page.mouse.move(h.x + dx, h.y, { steps: 4 }); await page.mouse.up(); await frames2(page);
   const b1 = await look();
-  expect(b1.w, `[차림:자석 붙음 = 이웃 폭 ${nbW}(받음 ${b1.w})]`).toBe(nbW);
-  expect({ fb: b1.fb, ml: b1.ml, mr: b1.mr }, 'BL 붙은 뒤 data-full-bleed·음수 margin 그대로(폭만 바뀜)').toEqual({ fb: b0.fb, ml: b0.ml, mr: b0.mr });
+  const snaps = await page.evaluate(() => window.__blSnap || []);
+  expect(snaps.some(Boolean), `[차림:자석 붙음(cellMagnetResize 값 돌려줌) · 부름 ${snaps.length} · 붙은 수 ${snaps.filter(Boolean).length} · 폭 ${b0.w}→${b1.w}]`).toBe(true);
+  expect({ fb: b1.fb, padx: b1.padx, ml: b1.ml, mr: b1.mr }, 'BL 붙은 뒤 패딩 제외 키(data-full-bleed·data-use-padx)·음수 margin 그대로(폭만 바뀜)').toEqual({ fb: b0.fb, padx: b0.padx, ml: b0.ml, mr: b0.mr });
   expect(errs).toEqual([]);
 });
 
@@ -171,5 +205,38 @@ test('M2b [양성대조 · 지킴] 칸 선 든 그리드 HTML 내보내기 = 칸
     HTMLAnchorElement.prototype.click = function () {}; window.Blob = function (p, o) { b = (p || []).join(''); return new OB(p, o); };
     try { await window.exportHTMLFile(); } finally { window.Blob = OB; HTMLAnchorElement.prototype.click = oc; } return b; });
   expect({ big: html.length > 1000, lines: (html.match(/class="[^"]*\bfg-lines\b/g) || []).length }, 'M2b HTML 에 칸 선 층 그대로(그리드 하나 = 층 하나)').toEqual({ big: true, lines: 1 });
+  expect(errs).toEqual([]);
+});
+
+/* M2c(대성 261210 · M2 양성대조 · be9 = 빨강 기대): 로드 창 «밖»에서 칸 선 층만 바뀜(층 걷힘 → 앱 그리기 frameGridLinesSync 가 다시 붙임 · 내용 손 0) = 저장 예약 0
+   — be9 = 층 술어 없음 → 감시자가 «편집»으로 잡아 hasUnsavedChanges true 면 M2 결함 길이 산 것 · 고침 뒤 = 0 */
+test('M2c 로드 뒤 칸 선 층만 다시 붙음(내용 손 0) = 저장 예약 0', async ({ page }) => {
+  const errs = await bootSave(page); const s = await grid(page, { lines: true });
+  const saved = await page.evaluate(() => window.serializeProject());
+  await page.evaluate(async (o) => { window.deselectAll(); window._activeFrame = null; document.getElementById('canvas').innerHTML = ''; await window.applyProjectData(JSON.parse(o)); }, saved);
+  await settle(page);
+  expect(await page.evaluate(() => document.querySelectorAll('#canvas .fg-lines').length), '[전제] 열기 뒤 칸 선 층 있음').toBeGreaterThan(0);
+  await quiet(page, '열기 뒤');
+  await page.evaluate(() => { const ind = document.getElementById('autosave-indicator'); window.__m2saving = 0; if (!ind) return; const d = Object.getOwnPropertyDescriptor(Element.prototype, 'className');
+    Object.defineProperty(ind, 'className', { configurable: true, get() { return d.get.call(this); }, set(v) { if (v === 'saving') window.__m2saving++; d.set.call(this, v); } }); });
+  const re = await page.evaluate((h) => { const H = document.getElementById(h); H.querySelector(':scope > .fg-lines')?.remove(); window.frameGridLinesSync(H, true); return !!H.querySelector(':scope > .fg-lines'); }, s.host);
+  expect(re, '[차림:앱 그리기가 층 다시 붙임]').toBe(true);
+  await settle(page);
+  expect({ dirty: await page.evaluate(() => window.hasUnsavedChanges()), saving: await page.evaluate(() => window.__m2saving) }, 'M2c 층만 바뀜 = 저장 0').toEqual({ dirty: false, saving: 0 });
+  expect(errs).toEqual([]);
+});
+
+/* M2d [양성대조 · 자 확인] M2c 와 같은 차림·같은 감시 훅 · 층 대신 «진짜 내용» 한 점(칸에 gap 블럭) 붙임 = 저장 예약이 서야 함 — 훅이 헛돌면 M2/M2c 초록은 증명 아님 */
+test('M2d [양성대조] 로드 뒤 내용 한 점 붙임 = 저장 예약 섬(감시 훅 산 것 확인)', async ({ page }) => {
+  const errs = await bootSave(page); const s = await grid(page, { lines: true });
+  const saved = await page.evaluate(() => window.serializeProject());
+  await page.evaluate(async (o) => { window.deselectAll(); window._activeFrame = null; document.getElementById('canvas').innerHTML = ''; await window.applyProjectData(JSON.parse(o)); }, saved);
+  await settle(page);
+  await quiet(page, '열기 뒤');
+  await page.evaluate(() => { const ind = document.getElementById('autosave-indicator'); window.__m2saving = 0; if (!ind) return; const d = Object.getOwnPropertyDescriptor(Element.prototype, 'className');
+    Object.defineProperty(ind, 'className', { configurable: true, get() { return d.get.call(this); }, set(v) { if (v === 'saving') window.__m2saving++; d.set.call(this, v); } }); });
+  await page.evaluate((c) => { const g = document.createElement('div'); g.className = 'gap-block'; g.dataset.type = 'gap'; g.style.height = '40px'; document.getElementById(c).appendChild(g); }, s.cells[0]);
+  await settle(page);
+  await expect.poll(() => page.evaluate(() => window.hasUnsavedChanges() || window.__m2saving > 0), { message: 'M2d 내용 한 점 = 저장 예약 섬(훅 산 것)', timeout: 5000 }).toBe(true);
   expect(errs).toEqual([]);
 });
