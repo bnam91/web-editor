@@ -26,7 +26,7 @@ export function showJokerProperties(jb) {
       id: jb.id,
     }),
     /* 표준 Position — 조커는 흐름 안에서도 X/Y «씀»(옛 그대로 translate · 떠 있으면 left/top) = 부품 liveXY · 옛 X/Y 슬라이더 걷음(숫자 칸 id·범위 clamp·키 offsetX/Y 무변) · 회전 없음 */
-    sections: [sec('position', positionSectionHTML({ prefix: 'joker', posEl: posElOf(jb), flowAlign6: compTabInScope(jb), xy: false, liveXY: { xId: 'joker-x-number', yId: 'joker-y-number', x: currentX, y: currentY } }), { headTools: positionHeadToolsHTML({ prefix: 'joker', ialId: 'joker-float-toggle', ialOn: isFloat(posElOf(jb)), rotCan: false }) })],
+    sections: [sec('position', positionSectionHTML({ prefix: 'joker', posEl: posElOf(jb), flowAlign6: compTabInScope(jb), xy: false, liveXY: { xId: 'joker-x-number', yId: 'joker-y-number', x: currentX, y: currentY }, ...(compTabInScope(jb) ? { rot: { p: 'joker', numberId: 'joker-rot-number', why: '이 블럭은 회전이 없어요' } } : {}) /* QA34 3-10 — Rotation 흐림+까닭(S0-2 rot.why · 8910 조커 까닭 글 · 새 키 0 · 배선 0) */ }), { headTools: positionHeadToolsHTML({ prefix: 'joker', ialId: 'joker-float-toggle', ialOn: isFloat(posElOf(jb)), rotCan: false }) })],
   });
 
   if (window.setRpIdBadge) window.setRpIdBadge(jb.id || null);
