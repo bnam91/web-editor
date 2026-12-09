@@ -366,7 +366,8 @@ test('E0-b ★탐침이 «있는 손잡이»를 실제로 찾아낸다 (양성�
   expect(movers(probe, ['css.lineTextAlign']).length,
     '★탐침이 가로정렬 단추조차 못 찾았다 — 이 파일의 모든 빨강은 «안 봤다»는 뜻이다').toBeGreaterThan(0);
   // 양성대조 ⑵ — 세로정렬 단추는 block.dataset.valign 을 바꾼다.
-  expect(movers(probe, ['ds.valign']).length, '★탐침이 세로정렬 단추를 못 찾았다').toBeGreaterThan(0);
+  // ★② f2 켬(쟝 가름 261210) — 칸을 고른 채면 블럭 세로정렬 묶음(data-scope=block)이 흐려 ds.valign 이 안 움직인다: 칸 세로정렬(#grd-cell-valign → css.justifyContent)도 «세로정렬 손잡이»로 센다.
+  expect(movers(probe, ['ds.valign', 'css.justifyContent']).length, '★탐침이 세로정렬 단추를 못 찾았다').toBeGreaterThan(0);
   // 양성대조 ⑶ — 그리드 피커는 열 수를 바꾼다.
   expect(movers(probe, ['ds.colsN']).length, '★탐침이 그리드 피커를 못 찾았다').toBeGreaterThan(0);
   // 양성대조 ⑷ — 글자 줄엔 Typography 가 «있다». 그 손잡이는 찾아져야 한다.
@@ -535,7 +536,8 @@ test('E0-f ★★양성대조 — 패딩 «손잡이를 없앤» 변형본에서
   const ANCHOR = "    _grdWirePadSides('grd-cell', cur.padding, _grdPadSidesOf(cur.padSides), _grdUnset(), (f) => _grdPatchCell(block, r, c, f));\n";
   const errs = await boot(page, (src, pathname) => {
     if (!pathname.endsWith('/js/props/prop-grid.js')) return src;
-    const out = src.replace(ANCHOR, '');
+    // ★② U4 — 같은 배선이 «모든 칸»(grd-cellall · _grdWirePadSides) 줄에도 산다: 둘 다 무력화한다(호출 머리만 `void (` 로 바꿔 인자는 평가되되 배선은 안 한다)
+    const out = src.replace(ANCHOR, '').replace("\n  _grdWirePadSides('grd-cellall'", "\n  void ('grd-cellall'");
     if (out === src) throw new Error('★변이 닻이 빗나갔다 — numWire 패딩 배선을 못 찾았다');
     return out;
   });
@@ -556,12 +558,14 @@ test('E0-f ★★양성대조 — 패딩 «손잡이를 없앤» 변형본에서
   const padY = new Set(movers(probe, ['ds.cellPadY']));
   const leak = probe.results.filter(r => !r.gone && r.changed.includes('css.paddingTop'))
     .map(r => ({ who: `${r.id || r.cls || r.tag}(${r.label})`, delta: r.delta }))
-    .filter(x => !padY.has(x.who));
+    // ★② f2 켬(U4) — 위아래 여백 칸(grd-cellpady-number)은 이제 «칸의 padSides(위·아래 같은 값)»에 쓴다 = 같은 위아래 여백 손잡이: ds.cellPadY 대신 cell.padSides 로 움직여도 cellPadY 축으로 센다.
+    .filter(x => !padY.has(x.who) && !(/^grd-cellpady/.test(x.who) && x.delta && x.delta['cell.padSides']));
   expect(leak.map(x => x.who),
     '★칸 위 여백을 움직인 손잡이 중 cellPadY 축이 «아닌» 것이 있다 — 칸 패딩이 다른 길로 새고 있다:\n' +
     leak.map(x => `  ${x.who} ${JSON.stringify(x.delta)}`).join('\n'))
     .toEqual([]);
-  expect(padY.size, '★위아래 여백(cellPadY) 축이 죽었다 — 위 ⑵ 의 빼기가 아무것도 안 가른다').toBeGreaterThan(0);
+  const padYAlive = padY.size + movers(probe, ['cell.padSides']).filter(w => /^grd-cellpady/.test(w)).length;
+  expect(padYAlive, '★위아래 여백(cellPadY) 축이 죽었다 — 위 ⑵ 의 빼기가 아무것도 안 가른다').toBeGreaterThan(0);
 });
 
 /* ══════════════════════════════════════════════════════════════════════════

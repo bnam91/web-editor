@@ -119,7 +119,8 @@ test('t2-02 블럭 넣기 드롭다운 — Layout 절 안 · 절 안이라 자�
   }, FIX);
   expect(errs).toEqual([]);
   expect(got.ok, '전제 — 블럭 넣기 절·드롭다운이 떴다').toBe(true);
-  expect([got.owner, got.border], '블럭 넣기 = Layout 절 안 · 자기 구분선 0').toEqual(['layout', '0px']);
+  // ★② U12(f2 켬 · 지디 261210 «그대로») — 블럭 넣기가 special «Grid» 절로 이사 → 표준 하위 절(.prop-section + .prop-section)의 위 구분선 1px 이 «뜻대로».
+  expect([got.owner, got.border], '블럭 넣기 = special(Grid) 절 안 · 표준 하위 절 구분선 1px').toEqual(['special', '1px']);
 });
 
 /* ── t2-05 ── 그리드 패널의 안내 3개가 어느 상태에서도 안 뜨고, 그 자리에 «빈 절»(여백만 남은 .prop-section)도 안 남는다.
