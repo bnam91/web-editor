@@ -221,7 +221,7 @@ function _captureSelection() {
     if (!canvas || !sel) return null;
     if (canvas.querySelector('.editing')) return null;       // 편집 중 캐럿 상태는 복원 대상 아님
     const els = canvas.querySelectorAll(sel);
-    if (els.length !== 1) return null;                        // 1차 범위 = 단일 블럭
+    if (els.length !== 1) return els.length ? null : (window.captureSelectionExtra?.() || null);   // 1차 범위 = 단일 블럭 · 블럭 고름 0 이면 확장 문(새 그리드 칸·호스트 = frame-grid.js · 79 · 꼴 = { blockIds:[id], … } 그대로라 아래 live·stampTopSelection 무변)
     const id = els[0].id;
     if (!id) return null;
     if (canvas.querySelector('.multi-selected')) return null; // 다중선택은 2차
@@ -283,6 +283,7 @@ function _restoreSelection(snapSel) {
     if (!ids || ids.length !== 1) return;
     const el = document.getElementById(ids[0]);
     if (!el || !canvas || !canvas.contains(el)) return;       // 복원된 캔버스에 실제로 있을 때만
+    if (window.restoreSelectionExtra?.(el, src)) return;   // 79 — 확장 문이 맡은 고름(새 그리드 칸·호스트 · 칸 여럿)은 그쪽이 한 벌로
     /* «선택+핸들+패널»을 자기가 한 벌로 처리하는 타입은 그 진입점에 통째로 맡긴다.
        (그라데이션 4모서리 핸들·스티커 핸들은 showHandlesFor 가 모르는 자기 것이다) */
     if (el.classList.contains('gradient-block') && window._selectGradient) { window._selectGradient(el); return; }
