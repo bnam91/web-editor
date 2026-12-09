@@ -39,7 +39,11 @@ for (const [name, src] of OLD) {
     const errs = await bootApp(page);
     const r = await page.evaluate(async (data) => {
       const tick = () => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
-      await document.fonts.ready; await window.applyProjectData(data); await tick(); await document.fonts.ready; await tick(); await tick();   // 글꼴 다 온 뒤 잼 — 라이너 min-height 가 글꼴 늦으면 86↔87(08db7ab63 1/7 흔들 · 281 몫 아님)
+      /* 안착(281 몫 아님 · 08db7ab63 1/7 · 수지 f48367270 workers 4 흔들 · 단발 5/5) — 라이너 min-height 86→87 = 열 때 글 프레임 올림(overlay-handles.js liftCroppedTextFramesOnOpen)이
+         그 문서 글꼴이 덜 그려진 때 한 번 재고 박는 것 → ⑴ 한 번 열어 글꼴을 부름 · fonts.ready · ⑵ 같은 저장 두 번(한 틱 사이)까지 · ⑶ 새 사본으로 다시 엶(글꼴 다 온 판) · ⑷ 다시 같은 저장 두 번 · 고정 대기 0 · 300 틱 넘으면 그대로(K1 이 잡음) */
+      const settle = async () => { await document.fonts.ready; let prev = window.serializeProject(); for (let i = 0; i < 300; i++) { await tick(); const cur = window.serializeProject(); if (cur === prev) return; prev = cur; } };
+      await window.applyProjectData(JSON.parse(JSON.stringify(data))); await settle();
+      await window.applyProjectData(JSON.parse(JSON.stringify(data))); await settle();
       const cells = () => [...document.querySelectorAll('#canvas .itb-text, #canvas .tb-bubble')];
       const keyed = (e) => [...e.attributes].some((a) => a.name.startsWith('data-stroke-'));
       const n = cells().length, keyed0 = cells().filter(keyed).length;

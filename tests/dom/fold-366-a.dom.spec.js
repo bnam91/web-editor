@@ -118,7 +118,7 @@ const probe = (page) => page.evaluate(() => {
   out.oldTpl = !!document.getElementById('blk-tpl-toggle');
   return out;
 });
-const IN = ['04', '12', '14', '26', '28', '69'], OUT = ['22', '29', '39'];
+const IN = ['04', '12', '14', '22', '26', '28', '69'], OUT = ['29', '39'];   // ★기대 바뀜(④ F4 깃발 켬 · MERGE-PLAN · 통합 줄 2f8f3f3cc): 22 사각형 = 탭 줄 범위 안 → 표준 접기 토글 생김 = A1·A2 쪽으로(옛 OUT)
 const pickStates = (ids) => STATES.filter(([nn]) => ids.includes(nn));
 test('A1·A2 범위 안 — appearance·effects 머리 접기 토글(처음 펼침) · Template 토글(처음 접힘) · 옛 ＋ 0', async ({ page }) => {
   test.setTimeout(180000); await page.setViewportSize({ width: 1500, height: 1100 }); await bootApp(page);

@@ -1250,7 +1250,9 @@ export function floatPositionRowHTML({ prefix, posEl, flowAlign = true }) {
      표식 data-pos-xy 가 있는 라벨만 빠진다(panel-section-gate _panel-sections · panel-label-dup L1 — 다른 라벨의 «제목 되풀이»는 그대로 빨강).
      라벨 «자리»는 남긴다 — 패널마다 X/Y 줄 앞 형제가 같아야 grid-xy-position P1(에셋 꼴 == 그리드 꼴)이 선다. */
   /* ★현빈 261123 S1-4 — 떠 있으면 «Alignment» 6칸(부모 기준)을 X/Y 위에(시안 8910 floatalign) · 그림 조립은 _helpers.js floatAlignRowHTML(이 파일은 순수 모듈만 import → window) */
-  const _align = (typeof window !== 'undefined' && window.floatAlignRowHTML?.(inner ? { inner: true } : undefined)) || '';
+  /* ★대성 ② 5-6·5-1(지디 판정) — 떠 있는 담는 블럭 = 제 자리 6(부모 기준 · 사슬 없음 · 배선 wireFloatAlign) + 안의 블럭 6(사슬 한 벌) 두 줄 */
+  const _fa = (o) => (typeof window !== 'undefined' && window.floatAlignRowHTML?.(o)) || '';
+  const _align = inner ? _fa({ chain: false }) + _fa({ inner: true }) : _fa(undefined);
   return `${_align}
       <span class="prop-field-label" data-pos-xy="1">Position</span>
       <div class="prop-lhls-row">

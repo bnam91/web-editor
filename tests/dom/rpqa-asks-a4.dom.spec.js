@@ -27,13 +27,13 @@ for (const [mk, id] of [["window.addRadialBlock()", 'rdl-typo-size-number'], ["w
   });
 }
 
-test('A4 L1 라이너 자간 = Typography · 크기 = Curve(12777 R14 현빈 12829: 표준 Typography 에 없는 칸 = Component 탭)', async ({ page }) => {
+test('A4 L1 라이너 자간 = Typography · 크기 = Typography(506 · 옛 12777 R14 현빈 12829: 표준 Typography 에 없는 칸 = Component 탭)', async ({ page }) => {
   const errs = await boot(page);
   await page.evaluate(() => { const sec = document.querySelector('#canvas .section-block'); window.addLinerBlock('arc-up'); const b = sec.querySelector('.liner-block'); window.selectBlock?.(b.id); window.showTextProperties?.(b); });
   await page.waitForSelector('#lnr-preset', { state: 'attached', timeout: 5000 });
   await showComp(page, '#lnr-preset', { what: 'Curve 프리셋(special · f41843736 · 12829)' });
   const sec = (id) => page.evaluate((id) => document.getElementById(id)?.closest('.prop-section[data-sec]')?.dataset.sec || null, id);
-  expect([await sec('lnr-fontsize'), await sec('lnr-letterspacing'), await sec('lnr-preset')]).toEqual(['special', 'typography', 'special']);
+  expect([await sec('lnr-fontsize'), await sec('lnr-letterspacing'), await sec('lnr-preset')]).toEqual(['typography', 'typography', 'special']);   // ★기대 바뀜(bff4d4127 · 시트 506 · 8910 typography_v1.13) — lnr-fontsize = 표준 Typography 크기 자리(12777 R14 «Curve» 거둠)
   expect(await page.evaluate(() => document.querySelectorAll('#lnr-fontsize').length), '두 벌 0').toBe(1);
   expect(errs, errs.join(' | ')).toEqual([]);
 });

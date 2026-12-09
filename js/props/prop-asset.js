@@ -118,6 +118,17 @@ export function showAssetProperties(ab) {
      통째로 사라져, 이미 걸어 둔 그라데이션을 고칠 길도 지울 길도 없었다(값은 dataset.bgColor 에
      살아서 계속 칠해지는데 «닿는 문»만 없는 막다른 골목). ⇒ hasImage 분기 «밖»에 둔다.
      선례: prop-icon-circle.js 의 Color/배경 절도 hasImage 삼항 밖에 있다. */
+  /* ★118 RP-ASSET-IMAGE-AS-FILL-01(현빈 11101) — 그림 있는 에셋 Fill 맨 위 = [그림 칩] Image 칠 줄(Figma 꼴 · 빈 에셋 imgRow 짝 · 키 무변 · 새 저장 0)
+   *  칩 = 그림 교체(triggerAssetUpload · Content «이미지 교체»와 같은 길) · − = 그림 제거(clearAssetImage) · 눈·% = 키 없음 → 흐림 + 까닭 · 이름칸 = 읽기만
+   *  shortcut: 영상(video-pending)은 줄 없음(칩에 그릴 그림 없음) — 영상 칠 이름이 정해지면 같은 줄로 */
+  const _imgSrc = hasImage && !isVideo ? (ab.dataset.imgSrc || ab.querySelector('.asset-img')?.getAttribute('src') || '') : '';
+  const imgFillRow = !_imgSrc ? '' : fillSectionHTML({ prefix: 'asset-img-fill', kind: 'image', hiddenWhy: '이미지 숨기기 — 곧 지원', std: true, varChips: '그림 칠엔 색 변수가 없어요',   /* QA34 3-3 — 8910 Fill VAR 줄 = 막힌 줄 + 까닭(S0-4 옵트인 · 새 키 0) */
+    colorHtml: colorFieldHTML({ idPrefix: 'asset-img', hex: '#a0a0a0', alpha: 100, gradientCss: `url("${_imgSrc.replace(/["\\]/g, encodeURIComponent)}") center / cover` })
+      .replace(/<input type="color"[^>]*>/, '')   // 칩 누름 = 색 고르개가 아니라 그림 교체(델리게이션은 input[type=color] 있을 때만 엶)
+      .replace('class="prop-color-swatch"', 'class="prop-color-swatch" id="asset-img-swatch" role="button" tabindex="0" title="이미지 교체"')
+      .replace('class="prop-color-hex"', 'class="prop-color-hex" readonly')
+      .replace('id="asset-img-alpha"', 'id="asset-img-alpha" disabled aria-disabled="true" title="그림 투명도는 Appearance Opacity 로 고쳐요"') })
+    .replace('aria-label="칠 지우기" title="칠 지우기"', 'aria-label="이미지 제거" title="이미지 제거"');
   const bgSection = `
       <!-- ★207행 BLOCK-CONVERT ⓐ(지디 Q1 = 가) — 칠 종류: 이미지(지금 = 에셋) · 단색 = 사각형으로 바꿈(그림은 사각형 이미지 칠로 · 확인창 없이 · ⌘Z 한 칸) -->
       ${fillOn || hasImage ? `<!-- A7(지디 261129 · g1#25) — 칠 있을 때만(«칠 없음»과 같이 서지 않게 · 화면만) · 그림이 있으면 그림이 곧 칠(이미지 → 단색 바꿈 207 길 유지) -->
@@ -127,7 +138,7 @@ export function showAssetProperties(ab) {
           <option value="image" selected>이미지</option>
           <option value="solid">단색 — 사각형으로</option>
         </select>
-      </div>` : ''}
+      </div>` : ''}${imgFillRow}
       ${fillSectionHTML({ prefix: 'asset-fill', hiddenWhy: '', hidden: fillHiddenOf(ab), on: fillOn || imgRow, kind: imgRow ? 'image' : fillKindOfCss(assetBgGrad), colorHtml: colorFieldHTML({ idPrefix: 'asset-bg', hex: assetBgGrad || imgRow ? '#a0a0a0' : currentBgColor, alpha: imgRow ? 100 : currentBgAlpha, gradientCss: imgRow ? 'repeating-conic-gradient(var(--goya-checker-asset-a) 0% 25%, var(--goya-checker-asset-b) 0% 50%) 0 0 / var(--goya-checker-small-size) var(--goya-checker-small-size)' : assetBgGrad }), std: true })}
       <!-- 1120b A6(현빈 261120) — 「초기화」(#asset-bg-clear) 단추 걷음 -->
       ${hasImage ? '' : `<!-- ★t4-15 체커 톤(현빈 ④) — 꼴·어휘는 섹션 라디오 그대로(새 클래스 0).
@@ -218,7 +229,7 @@ export function showAssetProperties(ab) {
       sec('content', imageSection + (hasImage && isVideo && !trimReady ? videoTrimSectionHTML(ab) : '')),   // ★C7 ② layout_v1.31 L5a(현빈 13108 · 탑) — «패딩 제외» = Content 끝 → Layout(Padding) 으로 되돌림(아래 · id·배선·저장 그대로)
       // 플로팅 토글 = Position 절 머리 손잡이(§2-1) · X/Y(플로팅일 때만 — 몸통이 비어도 머리 손잡이가 있으면 절은 남는다)
       /* 1120b A1(현빈 261120) — 정렬 줄 = Position 절 · 라벨은 텍스트 블럭 Layout 과 같은 꼴(.prop-field-label «Alignment» + .prop-align-group) */
-      sec('position', `      ${positionSectionHTML({ prefix: 'asset', posEl: floatPosEl, flowAlign: { key: currentAlign, id: 'asset-align-group' } /* 13320 — 옛 제 흐름 정렬 3 사본 → 공용 flow-live(키 dataset.align · id 무변) */, rot: { p: 'asset', numberId: 'asset-rot-number', value: parseFloat(ab.dataset.rotation) || 0, flipWhy: '반전은 다음 판(새 저장 키 검토 뒤)' } })}`   /* C7 position_v1.5(현빈 13073 P1 · 탑 ①) — Rotation 줄 = 회전만(dataset.rotation 있는 키) · 반전 막힘 */, { headTools: positionHeadToolsHTML({ prefix: 'asset', ialId: 'asset-float-toggle', ialOn: isFloatOverlay, rotCan: false }) }),
+      sec('position', `      ${positionSectionHTML({ prefix: 'asset', posEl: floatPosEl, flowAlign6: compTabInScope(ab), flowAlign: { key: currentAlign, id: 'asset-align-group' } /* 13320 — 옛 제 흐름 정렬 3 사본 → 공용 flow-live(키 dataset.align · id 무변) */, rot: { p: 'asset', numberId: 'asset-rot-number', value: parseFloat(ab.dataset.rotation) || 0, flipWhy: '반전은 다음 판(새 저장 키 검토 뒤)' } })}`   /* C7 position_v1.5(현빈 13073 P1 · 탑 ①) — Rotation 줄 = 회전만(dataset.rotation 있는 키) · 반전 막힘 */, { headTools: positionHeadToolsHTML({ prefix: 'asset', ialId: 'asset-float-toggle', ialOn: isFloatOverlay, rotCan: false }) }),
       /* ★표준 Layout L1(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 옛 슬라이더 걷음 · 숫자 칸 id·범위 무변 · 비율 사슬 기본 켬(에셋 · 키 = dataset.ratioLock 다를 때만) */
       sec('size', layoutSizeRowHTML({ prefix: 'asset', chain: { on: ratioLockOn(ab, ASSET_RATIO_DEFAULT), blocked: currentW >= 860 ? LAY_FULLW_WHY : null },   // 꽉참(줄 폭) = 사슬 막힘(지디 261125 ⒜ · 저장 키 무변)
         w: { id: 'asset-w-number', min: ASSET_W_MIN, max: 860, value: currentW },
@@ -544,6 +555,15 @@ export function showAssetProperties(ab) {
        순서를 뒤집어도 안 깨진다 — 클릭 하나가 값을 확정하는 건 그대로다. */
     btn.addEventListener('click', () => { applyAlign(FLOW_ALIGN_KEY[btn.dataset.floatAlign]); window.pushHistory?.(); });   // 13320 — 공용 단추 data-float-align l·c·r → 옛 키 left·center·right
   });
+  /* S0-5 흐름 정렬 6(flowAlign6) — 가로 줄 부모일 때 산 세로 셋 t·m·b = 공용 flow 줄과 같은 문(alignSelectedToParent · align-self) · 가로 셋은 위 제 키 그대로 · 흐린 단추는 click 0 */
+  propPanel.querySelectorAll('[data-float-align-row="flow-live"] [data-float-align]').forEach(btn => {
+    const dir = { t: 'top', m: 'middle', b: 'bottom' }[btn.dataset.floatAlign];
+    if (!dir) return;
+    btn.addEventListener('click', () => {
+      window.alignSelectedToParent?.(dir, [floatPosEl || ab]);
+      btn.parentElement.querySelectorAll('[data-float-align]').forEach(b => b.classList.toggle('active', b === btn));   // 이력·자동저장 = alignSelectedToParent 안(editor.js)
+    });
+  });
 
   wireAppearanceSection({ radius: { numberId: 'asset-r-number', max: () => assetRadiusMax(ab.offsetWidth, ab.offsetHeight),   /* 179 — 칠 때마다 다시 잼(패널 뒤 크기 바뀌어도 맞는 상한 · dev 69c061e2c 뜻) */ apply: (v) => { ab.style.borderRadius = v + 'px'; }, commit: () => window.pushHistory?.(),
     corners: { read: () => readStyleCorners(ab), apply: (a) => writeStyleCorners(ab, a, parseInt(ab.style.borderRadius) || 0) } },   // 모서리 따로(7-3) — 인라인 style 네 값(새 dataset 키 0)
@@ -584,6 +604,11 @@ export function showAssetProperties(ab) {
     document.getElementById('asset-pos-btn')?.addEventListener('click', () => window.enterPosDragMode(ab));
     document.getElementById('asset-replace-btn').addEventListener('click', () => window.triggerAssetUpload(ab));
     document.getElementById('asset-remove-btn').addEventListener('click', () => window.clearAssetImage(ab));
+    /* 118 — Fill Image 줄: 칩 = 교체 · − = 제거(위 두 단추와 같은 함수) */
+    const imgSw = document.getElementById('asset-img-swatch');
+    imgSw?.addEventListener('click', () => window.triggerAssetUpload(ab));
+    imgSw?.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); window.triggerAssetUpload(ab); } });
+    document.getElementById('asset-img-fill-remove')?.addEventListener('click', () => window.clearAssetImage(ab));
     if (isVideo) wireVideoTrim(ab);
   }
 

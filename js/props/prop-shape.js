@@ -28,7 +28,7 @@ import { clampEllipseCount, ELLIPSE_COUNT_MIN, ELLIPSE_COUNT_MAX,
          } from '../shape-ellipse.js';
 import { posElOf, wireFloatToggle, wireFloatPosition, floatPositionRowHTML } from '../overlay-float.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance A4(Opacity 만)
-import { layoutSizeRowHTML, layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection, ratioLockOn, setRatioLock } from './_layout-section.js';   // 표준 Layout L2·L3·L4
+import { layoutSizeRowHTML, layoutGapSlotHTML, layoutSlotNumberHTML, layoutPadSlotHTML, wireLayoutSection, ratioLockOn, setRatioLock } from './_layout-section.js';   // 표준 Layout L2·L3·L4
 import { wireNumberScrub } from './_helpers.js';   // 갯수·간격 칸 라벨 끌기(옛 숫자 칸 배선 그대로)
 import { effectRowHTML } from './_effects-section.js';   // 표준 Effects 줄(0.9.14 224)
 /* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 쿠폰과 같은 늦은 부름 */
@@ -138,7 +138,7 @@ export function showShapeProperties(block) {
   // polygon/star/line/arrow처럼 실제 윤곽이 사각형이 아닌 도형엔 시각적으로 안 맞는다.
   /* ★1013t2A1 원 «갯수·간격·원마다 색·이너 그림자» — 상태는 dataset, 그리개는 refreshShapeInnerSVG 하나. */
   const isEllipse   = shapeType === 'ellipse';
-  const isPolyStd   = compTabInScope(block);   // 366 F 26(지디) — 범위 표지 = COMP_TAB_SCOPE(다각형만 · _panel-frame.js:143) — 다각형만 409④ 꼴(− 숨김 · 끄기 = 머리 토글 data-fill-hidden) · 22·25·27 바이트 그대로
+  const isPolyStd   = compTabInScope(block);   // 366 F 26(지디) — 범위 표지 = compTabInScope — 409④ 꼴(− 숨김 · 끄기 = 머리 토글 data-fill-hidden) · 0.9.14 F4-a: 깃발 COMP_TAB_FAMILY.f4 켜면 22~27 도형 전부(Design 표준 Fill) · 끄면 다각형만 = 옛 바이트
   const isLineish   = shapeType === 'line' || shapeType === 'arrow';   // A7(지디 261129) — 면이 없다 ⇒ Fill 절 없음 · 선 색이 촉 색(shapeColor = currentColor)도 쓴다
   const ellCount    = isEllipse ? clampEllipseCount(block.dataset.ellipseCount) : 1;   // 키 없음 = 1 = 옛 원
   const ellGap      = clampEllipseGap(block.dataset.ellipseGap);                        // 키 없음 = 기본 20
@@ -168,6 +168,8 @@ export function showShapeProperties(block) {
      (2026-09-20 현빈 원문 3번 「도형 블럭과 에셋 블럭에도 오버레이 버튼·기능」 / T-052) */
   const floatPosEl     = posElOf(block);
   const isFloatOverlay = floatPosEl?.dataset.overlayBlock === 'true';
+  /* QA ④ c11 — Offset «새 도형 만들기» = 떠 있는 도형만(js/offset-path.js _isPositioned 와 같은 판정 · 같은 까닭 글) · 흐름 안 = 흐림+까닭(누른 뒤 알림만 → 누르기 전 title) */
+  const _offsetWhy = (isFloatOverlay || (floatPosEl?.parentElement?.matches?.('.frame-block[data-free-layout="true"]') && getComputedStyle(floatPosEl).position === 'absolute')) ? '' : '흐름 안 도형이에요 — 먼저 Ignore Auto Layout 으로 띄운 뒤 다시 해 주세요';
 
   /* ★Effects 절 — 효과 목록 그리개(js/effects-registry.js)는 한 벌. 틀 절의 몸통(카드 목록)·머리 손잡이(추가 목록)로 받는다. */
   /* ★A5(현빈 261124 7-4) — 옛 Appearance 절의 «가림막»(블러로 가리기·방식·강도) 마크업을 Effects 절 맨 앞으로 그대로 옮긴다(id·키·배선 무변) */
@@ -241,12 +243,13 @@ export function showShapeProperties(block) {
       </div>` : ''),
       // 플로팅 토글 = Position 절 머리 손잡이(§2-1) · X/Y · 회전
       sec('position', `
-      ${positionSectionHTML({ prefix: 'shape', posEl: floatPosEl, rot: { p: 'shape', numberId: 'shape-rot-num', value: parseInt(block.dataset.shapeRotation || '0'), flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } })}`, { headTools: positionHeadToolsHTML({ prefix: 'shape', ialId: 'shape-overlay-toggle', ialOn: isFloatOverlay }) }),
+      ${positionSectionHTML({ prefix: 'shape', posEl: floatPosEl, flowAlign6: compTabInScope(block), rot: { p: 'shape', numberId: 'shape-rot-num', value: parseInt(block.dataset.shapeRotation || '0'), flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } })}`, { headTools: positionHeadToolsHTML({ prefix: 'shape', ialId: 'shape-overlay-toggle', ialOn: isFloatOverlay }) }),
       /* ★표준 Layout L2(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 슬라이더 걷음 · 숫자 칸 id·범위(10~860)·래퍼 프레임 크기 무변 · 비율 사슬 기본 끔 */
       sec('size', layoutSizeRowHTML({ prefix: 'shape', chain: { on: ratioLockOn(block, false) },
         w: { id: 'shape-w-num', value: w, min: 10, max: 860 }, h: { id: 'shape-h-num', value: h, min: 10, max: 860 }, std: true, dims: true }), { std: true }),   // ★C7 ② layout_v1.31 L5(현빈 13108) — 22~27 도형 전부 W·H 위 «Dimensions»(절 몸 = 표준 frame 판)   // 366 갈래 끝 — 23 선·24 화살표 W·H 라벨 «Dimensions»(표준 덤프 · 26 다각형 등 = Width/Height 그대로)   // 409 ⑥ 표준 꼴(지디 · data-std-form · ③ 꼴)
       // 원·별 «간격» = Layout(Gap) · «개수» = Component(kind · C7 ② layout_v1.31 L5 · 현빈 13108)
       /* 원 «간격»(1013t2A1)·별 «간격»(현빈 2026-10-07) = 개수 2 이상일 때만 · 개수 1 이면 Layout 몸 = '' (C7 ② · rp-u4 H2 «빈 머리 0» — 주석만 남은 빈 몸이 머리만 그리던 것) */
+      sec('padding', compTabInScope(block) ? layoutPadSlotHTML({ na: '도형은 패딩 칸이 없어요 — 크기는 W·H 로 정해요' }) : '', { std: true }),   // QA34 4-2 — 8910 Layout Padding = 흐림+까닭(에셋 L5a 꼴 · 끔 = 옛 바이트)
       sec('layout', isEllipse ? `${ellCount > 1 ? layoutGapSlotHTML({ id: 'shape-ellipse-gap-num', value: ellGap, min: ELLIPSE_GAP_MIN, max: ELLIPSE_GAP_MAX }) : ''}`
         : shapeType === 'star' ? `${starCount > 1 ? layoutGapSlotHTML({ id: 'shape-star-gap-num', value: starGap, min: STAR_GAP_MIN, max: STAR_GAP_MAX }) : ''}` : ''),   // ★표준 Layout L3·L4 — 갯수 = 블럭 슬롯 숫자 · 간격 = 간격 슬롯(슬라이더 걷음 · id·키·범위 무변 · 막힘(가림막·별점)은 배선에서 disabled)
       /* ★표준 Appearance A4 — Opacity · 옛 «가림막» 줄은 Effects 로(A5 · 현빈 261124 7-4 · id·키·배선 무변) · ★327⑤(지디 261201) 사각형 = + Corner radius(새 키 data-shape-radius · 모서리 따로 data-shape-radius-tl… · ⛔옛 data-radius = Offset Path 것 · 리뷰 ①) */
@@ -254,7 +257,7 @@ export function showShapeProperties(block) {
         radius: shapeType === 'rectangle' ? { numberId: 'shape-radius-number', value: parseFloat(block.dataset.shapeRadius) || 0, max: SHAPE_R_MAX, corners: readCorners(block.dataset, 'shapeRadius', block.dataset.shapeRadius) } : null, std366: std366InScope(block) }), { fold: std366InScope(block) ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'shape' }) }),
       // 가림막이 켜지면 채우기 색은 무시된다 ⇒ 절을 «안 그린다»(숨긴 줄만 든 빈 머리 금지 · 토글은 패널을 다시 그린다)
       sec('fill', isRedact || isLineish ? '' : `
-      <div id="shape-fill-row">${fillSectionHTML({ prefix: 'shape-fill', on: fillOn, kind: fillKind, hiddenWhy: '', hidden: fillHiddenOf(block), ...(isPolyStd ? { std: true } : {}), colorHtml: colorFieldHTML({ idPrefix: 'shape-color', hex: color, alpha: colorAlpha, gradientCss }) })}</div>
+      <div id="shape-fill-row">${fillSectionHTML({ prefix: 'shape-fill', on: fillOn, kind: fillKind, hiddenWhy: '', hidden: fillHiddenOf(block), ...(compTabInScope(block) ? { varChips: '도형 칠은 색 변수 묶기가 아직 없어요' } : {}) /* QA34 4-4 — 8910 VAR 줄 = 막힌 줄 + 까닭(S0-4 · 새 키 0 · 산 묶기 = 칠 키에 var() 를 쓰는 새 꼴이라 따로 카드) */, ...(isPolyStd ? { std: true } : {}), colorHtml: colorFieldHTML({ idPrefix: 'shape-color', hex: color, alpha: colorAlpha, gradientCss }) })}</div>
       ${isEllipse ? `<div id="shape-ellipse-fx">
         ${ellCount > 1 ? `<!-- 1013t2A1 원마다 색 — 꼴은 바로 위 「색상」 줄(prop-color-row + colorFieldHTML)과 같다. 빈 칸 = 블록 색을 따른다. -->
         ${Array.from({ length: ellCount }, (_, i) => `<div class="prop-color-row" id="shape-ellipse-c${i}-row" style="margin-top:8px;">
@@ -306,7 +309,7 @@ export function showShapeProperties(block) {
           <input type="number" class="prop-number" id="shape-offset-d" value="10" step="1" min="-500" max="500" aria-label="Offset 거리(px · 음수 = 안쪽)" title="px · 음수 = 안쪽">
           <select class="prop-select" id="shape-offset-join" aria-label="모서리"${shapeType === 'ellipse' ? ' disabled title="원은 모서리 종류가 없어요"' : ''}><option value="round">Round</option><option value="miter">Miter</option></select>
         </div>
-        <div class="prop-row"><button type="button" class="prop-btn" id="shape-offset-apply" style="width:100%" title="원본은 그대로 두고 그 둘레(또는 안쪽)에 새 도형을 만들어요">새 도형 만들기</button></div>` : '', { title: 'Offset Path' }),
+        <div class="prop-row"><button type="button" class="prop-btn" id="shape-offset-apply" style="width:100%"${_offsetWhy ? ` disabled aria-disabled="true" title="${_offsetWhy}"` : ' title="원본은 그대로 두고 그 둘레(또는 안쪽)에 새 도형을 만들어요"'}>새 도형 만들기</button></div>` : '', { title: 'Offset Path' }),
     ],
   });
   /* 막 생긴 «추가 줄»이 Fill 절에 떨어지면(별 하나 고름 → 「N번 별」 색 · 별점 켬 → 두 색 · 원 2개 이상 → 원마다 색) 접혀 있던 Fill 을 연다.

@@ -3,7 +3,7 @@
 import { propPanel } from '../globals.js';
 import { blockHeaderHTML, rotRowHTML, wireRotRow } from './_helpers.js';
 import { positionSectionHTML, positionHeadToolsHTML, wirePositionSection } from './_position-section.js';   // 표준 Position P3
-import { renderPanel, sec } from './_panel-frame.js';
+import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
 import { layoutSizeRowHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2 · C3)
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // A4 Opacity
 import { checkerBg } from '../checker-tokens.js';
@@ -18,6 +18,7 @@ export function showMockupProperties(block) {
   const sourceSec = block.dataset.sourceSec || '';
 
   const devices = window.MOCKUP_DEVICES || {};
+  const std = compTabInScope(block);   // ★③ F3-c — COMP_TAB_FAMILY.f3 켜면 범위 안 = 표준 접기(에셋 꼴) · 끔 = 옛 바이트
 
   renderPanel(block, {
     header: blockHeaderHTML({
@@ -42,7 +43,7 @@ export function showMockupProperties(block) {
       // 너비
       /* ★표준 Layout(현빈 261124 L-4/7 · C3) — 옛 슬라이더 걷음 · 높이 = 기기 비율이 정함 → 너비 한 칸(사슬 없음) · id·범위 무변 */
       sec('size', layoutSizeRowHTML({ prefix: 'mkp', one: { id: 'mkp-width-number', label: 'Width', min: 100, max: 860, value: parseInt(block.style.width) || parseInt(block.dataset.width) || 360 } })),
-      sec('position', positionSectionHTML({ prefix: 'mkp', posEl: block, rot: { p: 'mkp', numberId: 'mkp-rot-number', value: parseInt(block.dataset.rotation || '0'), flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } }),
+      sec('position', positionSectionHTML({ prefix: 'mkp', flowAlign6: compTabInScope(block), posEl: block, rot: { p: 'mkp', numberId: 'mkp-rot-number', value: parseInt(block.dataset.rotation || '0'), flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } }),
         { headTools: positionHeadToolsHTML({ prefix: 'mkp', ialId: 'mkp-float-toggle', ialOn: block.dataset.overlayBlock === 'true' }) })   /* 표준 Position P3(0.9.14 73행) — 머리 [슬라이드 모드][IAL](234 · posElOf = 블럭 자신 · 떠 있으면 X/Y 줄 = 공용 floatPositionRowHTML) · 회전 = 옛 줄 + 슬라이드 모드 슬라이더 · id·키 무변 */,
       // 화면 이미지(옛 「Screen Image」)
       sec('content', `
@@ -60,14 +61,14 @@ export function showMockupProperties(block) {
         ` : ''}
         <!-- 직접 이미지 업로드 -->
         <button class="prop-btn-full" id="mkp-upload-btn">${imgSrc ? '이미지 바꾸기' : '이미지 파일 업로드'}</button>   <!-- 옛 «이미지 등록됨 ✓» 날 글자 = 단추 낱말(에셋 «이미지 바꾸기» 꼴) -->`),
-      sec('appearance', appearanceSectionHTML({ prefix: 'mkp', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'mkp' }) }),   // std128 W1(MATRIX ③ Mockup 70) — 머리 눈 = 표준 보류 표식(다른 A4 블럭과 같게)   // A4 Opacity
+      sec('appearance', appearanceSectionHTML({ prefix: 'mkp', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: std }), { fold: std ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'mkp' }) }),   // std128 W1(MATRIX ③ Mockup 70) — 머리 눈 = 표준 보류 표식(다른 A4 블럭과 같게)   // A4 Opacity
       // 그림자
       sec('effects', effectRowHTML({ id: 'mkp-fx-shadow', label: '그림자', body: `
       <div class="prop-align-group" id="mkp-shadow-group">
         <button class="prop-align-btn${shadow === 'none'  ? ' active' : ''}" data-val="none">없음</button>
         <button class="prop-align-btn${shadow === 'soft'  ? ' active' : ''}" data-val="soft">부드럽게</button>
         <button class="prop-align-btn${shadow === 'strong'? ' active' : ''}" data-val="strong">강하게</button>
-      </div>` }), { headTools: fxAddOffHTML('mkp', '효과(그림자)는 늘 있다 — 단계는 줄에서') }),
+      </div>` }), { fold: std ? 'open' : undefined, headTools: fxAddOffHTML('mkp', '효과(그림자)는 늘 있다 — 단계는 줄에서') }),
     ],
   });
 

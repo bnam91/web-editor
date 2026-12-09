@@ -6,6 +6,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { rpTab } = require('./_comp-tab.js');   // ★④ F4 깃발 켬(통합 줄 2f8f3f3cc): 옮긴 칸(#grad-style · #dvd-hex) = Component 탭 — 누르기 전 탭(offset-path-shape f4 꼴)
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
 async function scene(page, color) {
@@ -35,7 +36,9 @@ test('D1 도형 Fill = 표준 부품 · 겹 줄 하나 · 옛 id · 눈 산다(F
 test('D2·D3 − = 칠 없음(transparent · 선 색 박음) · ⌘Z 한 칸 · ＋ = 지난 색', async ({ page }) => {
   const { errs, id } = await scene(page, '#ff0000');
   const s0 = await st(page, id);
-  await page.click('#shape-fill-remove'); await raf(page);
+  /* ★기대 바뀜(현빈 13540 ① · css editor-props.css:1528 · 통합 줄 2f8f3f3cc): 표준 Fill 꼴(data-std-form)에선 «−» 숨김(잠시 빼기 = 눈) · id·동작 남김 → 숨음 단언 + 배선은 사건 직접(아래 단언 그대로) */
+  await expect(page.locator('#shape-fill-remove'), '★표준 꼴 = − 안 보임(13540 ①)').toBeHidden();
+  await page.locator('#shape-fill-remove').dispatchEvent('click'); await raf(page);   // ★13540 ① − 숨김 · 배선(id·동작 남김) 잼
   const s1 = await st(page, id);
   console.log('[D2 실측]', JSON.stringify({ s0, s1 }));
   expect([s1.color, s1.svg, s1.layers, s1.empty, s1.add], '★− = shapeColor transparent · svg 색 투명 · 패널 «칠 없음» + 머리 ＋').toEqual(['transparent', 'transparent', 0, true, true]);
@@ -284,11 +287,14 @@ test('D11 그라데이션 블럭 — 탭 방출 → 정지점·종류·방향(�
 });
 test('D12 옛 종류 select → 이름칸·시드 따라옴 · − 막힘(까닭)', async ({ page }) => {
   const { errs, id } = await gradScene(page);
+  await rpTab(page, 'component');   // ★기대 바뀜(④ F4 깃발 켬 · 통합 줄 2f8f3f3cc): #grad-style = Component 탭(kind)
   await page.selectOption('#grad-style', 'radial');
+  await rpTab(page, 'design');   // ★④ — 아래 Fill 칸(이름칸·−)은 Design
   const r = await page.evaluate(() => ({ name: document.getElementById('grad-fill-hex')?.value, seed: JSON.parse(document.getElementById('grad-fill-color')?.dataset.cpGradient || '{}').type, rm: document.getElementById('grad-fill-remove')?.getAttribute('aria-disabled'), why: document.getElementById('grad-fill-remove')?.title || '' }));
   expect([r.name, r.seed], '★종류 select = Radial → 이름칸·탭 시드 Radial').toEqual(['Radial', 'radial']);
   expect([r.rm, /지울 수 없/.test(r.why)], '★− 막힘 + 까닭').toEqual(['true', true]);
-  await page.click('#grad-fill-remove', { force: true });
+  await expect(page.locator('#grad-fill-remove'), '★표준 꼴 = − 안 보임(13540 ① · css:1528)').toBeHidden();   // ★기대 바뀜 현빈 13540 ①(통합 줄 · 수지 5c2860436): 옛 force 누름 = «not visible»
+  await page.locator('#grad-fill-remove').dispatchEvent('click');   // ★13540 ① − 숨김 · 배선(막힘 그대로) 잼 — 옛 page.click({ force })
   expect(await page.evaluate((id) => !!document.getElementById(id)?.dataset.gradStops || !!document.getElementById(id)?.dataset.gradStart, id), '★막힌 − = 칠 그대로').toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
@@ -502,6 +508,7 @@ test('D21 구분선 — 색 = Special «Line» 첫 줄 · Fill 절 없음 · 색
     return { fill: !!document.querySelector('#panel-right .prop-section[data-sec="fill"]'), title: sp?.querySelector('.prop-section-title, .prop-section-header')?.textContent.trim().slice(0, 8) ?? null,
       inLine: ['dvd-color', 'dvd-hex', 'dvd-alpha'].every((i) => sp?.contains(document.getElementById(i))), firstIsColor: !!first?.querySelector('#dvd-hex') }; });
   expect(ui, '★Fill 절 0 · 색 칸 = Line 절 안 첫 줄 · 옛 id').toEqual({ fill: false, title: expect.stringContaining('Line'), inLine: true, firstIsColor: true });
+  await rpTab(page, 'component');   // ★기대 바뀜(④ F4 깃발 켬 · 통합 줄 2f8f3f3cc): Line 절(special) = Component 탭
   await page.fill('#dvd-hex', '#ff0000'); await page.press('#dvd-hex', 'Enter');
   await expect.poll(() => page.evaluate(() => window.__b.dataset.lineColor), { message: '★색 쓰기 = 옛 배선 그대로' }).toBe('#ff0000');
   expect(errs, errs.join(' | ')).toEqual([]);
@@ -580,7 +587,9 @@ test('D23 도형 눈 = 숨김 키 · 면만 투명 · 색 지킴 · ⌘Z · 다�
   expect(await hs(), '★⇧⌘Z = 다시 숨김(DOM 복원 · 패널도 눌림)').toEqual({ key: '1', fo: '0', color: '#ff0000', dis: null, pressed: 'true', dim: '1' });
   await page.click('#shape-fill-eye'); await raf(page);
   expect(await hs(), '★다시 누름 = 키 «없음»(빈 값 아님) · 면 돌아옴').toEqual({ key: null, fo: '', color: '#ff0000', dis: null, pressed: 'false', dim: null });
-  await page.click('#shape-fill-eye'); await raf(page); await page.click('#shape-fill-remove'); await raf(page);
+  await page.click('#shape-fill-eye'); await raf(page);
+  await expect(page.locator('#shape-fill-remove'), '★표준 꼴 = − 안 보임(13540 ① · css:1528)').toBeHidden();   // ★기대 바뀜 현빈 13540 ①
+  await page.locator('#shape-fill-remove').dispatchEvent('click'); await raf(page);   // ★13540 ① − 숨김 · 배선(id·동작 남김) 잼 — 옛 page.click(보이는 −)
   await page.click('#shape-fill-add'); await raf(page);
   const s = await hs();
   expect([s.key, s.fo, s.color], '★숨긴 채 − → ＋ = 숨김 안 남음 · 지난 색').toEqual([null, '', '#ff0000']);

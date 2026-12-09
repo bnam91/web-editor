@@ -162,6 +162,9 @@ test('R1 ★패널(진짜 마우스) — 텍스트·도형·에셋 셋 다 「Ef
 });
 
 test('R2 ★옛 문서 바이트 동일 — 같은 장면을 «핀 6119145c 파일»과 지금 파일로 각각 띄워 패널 셋을 열고 직렬화 → 같다', async ({ page }) => {
+  /* ★시간 예산(S0 얼림 105cc2f18 · Intel): 이 시험은 앱을 «두 번» 띄움(지금 판 + 핀 판) — workers 1 = 21~22s(30s 예산의 70%) · workers 4 = 20/20 30s 시간 넘김
+     (15× 둘째 앱 page.goto load · 4× waitZoomSettled · 1× setup evaluate · 단언 빨강 0) → 앱 둘 몫으로 90s(30s × 3 · 기다림 더함 0 · 단언 그대로) */
+  test.setTimeout(90000);
   const pinned = pinnedBoot(PIN);   // 핀 «내용»을 원 레포 git 에서 꺼내 «내용이 다른» 파일만 덮는다(_root-harness.js)
   const shot = async (pg, sel) => pg.evaluate((sel) => {
     for (const [id, fn] of [['eT', 'showTextProperties'], ['eSh', 'showShapeProperties'], ['eA', 'showAssetProperties']]) { try { window[fn]?.(document.getElementById(id)); } catch (_) {} }
