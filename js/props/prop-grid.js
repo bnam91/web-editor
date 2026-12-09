@@ -3384,7 +3384,6 @@ const _grdVPadOf = (o) => { const sd = _grdPadSidesOf(o && o.padSides); if (sd) 
 const _grdWithVPad = (o, v) => { const sd = _grdPadSidesOf(o && o.padSides), p = Math.max(0, Number(o && o.padding) || 0); return { padSides: [v, sd ? sd[1] : p, v, sd ? sd[3] : p] }; };
 function _grdTgtVPad(block, t, at) {
   let m; try { m = getGridModel(block); } catch (_) { return null; }
-  if (t === 'col') return _grdVPadOf({ ...((m.cols || [])[at.c] || {}) });
   const pick = _grdTgtPick(t, at); let first, seen = false;
   (m.cells || []).forEach((row, r) => (row || []).forEach((cell, c) => { if (!pick(r, c)) return; const v = _grdVPadOf(cell); if (!seen) { first = v; seen = true; } else if (!(v === first)) first = NaN; }));
   return seen && Number.isFinite(first) ? first : null;
@@ -3401,9 +3400,8 @@ function _grdWireCellPadY(block) {
     const n = raw === '' ? 0 : Number(raw);
     if (!Number.isFinite(n)) { number.value = window.getGridCellPadY?.(block) ?? 0; return; }
     const v = Math.min(max, Math.max(0, Math.round(n)));
-    if (cellT) {   // ★② U5 ② — R C K = 칸 padSides 위·아래(C = 열 기본값) · 적용 먼저 → pushHistory(push-after 규약)
-      if (tNow === 'col') { let col = {}; try { col = (getGridModel(block).cols || [])[aNow.c] || {}; } catch (_) {} _grdTgtWrite(block, 'col', aNow, _grdWithVPad(col, v)); }
-      else _grdPatchAllCells(block, (cell) => _grdWithVPad(cell, v), _grdTgtPick(tNow, aNow));
+    if (cellT) {   // ★② U5 ② — R C K = 칸 padSides 위·아래(C 도 그 열 칸마다 · 2-6) · 적용 먼저 → pushHistory(push-after 규약)
+      _grdPatchAllCells(block, (cell) => _grdWithVPad(cell, v), _grdTgtPick(tNow, aNow));   // ★② 2-6 — C 도 그 열 칸마다(옛: 열 기본값 padSides [v,0,v,0] 이 칸 좌우를 덮음)
       window.pushHistory?.(); return;
     }
     if (_grdToastCellFail(window.updateGridBlock?.(block.id, { cellPadY: v }))) number.value = window.getGridCellPadY?.(block) ?? 0;
