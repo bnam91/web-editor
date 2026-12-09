@@ -85,7 +85,8 @@ export function showGradientProperties(block) {
       </div>`),
       sec('fill', fillSectionHTML({ prefix: 'grad-fill', kind: style === 'radial' ? 'radial' : 'linear', removeWhy: '그라데이션 블럭은 칠을 지울 수 없어요 — 블럭째 지우세요',
         colorHtml: colorFieldHTML({ idPrefix: 'grad-fill', hex: _stops0[0]?.color || startColor, alpha: 100, gradientCss: _gradCss(style, direction, _stops0) })
-          .replace('class="prop-color-alpha-input"', 'class="prop-color-alpha-input" readonly title="정지점마다 투명도 — 아래 목록"'),
+          .replace('class="prop-color-alpha-input"', 'class="prop-color-alpha-input" readonly title="정지점마다 투명도 — 아래 목록"')
+          .replace('class="prop-color-hex"', 'class="prop-color-hex" readonly title="그라디언트 색은 견본(칩)이나 아래 정지점에서 고쳐요"'),   // QA ④ c16 — 머리줄 hex 쓰는 길 없음(onApply 0) → 받는 척 0
         slotsBelow: `<div class="ui-fill-slot" data-slot="below" data-slot-kind="gradient-stops">
       <div class="grad-stops-bar" id="grad-stops-bar" title="바를 클릭해 중간색 추가 · 핸들 드래그로 위치 · − 로 삭제(최소 2개)"></div>   ${/* std128 W1 Gradient fill(MATRIX ③ :89) — hint 문장 = 바 title */ ''}
       <div id="grad-stops-list"></div>
