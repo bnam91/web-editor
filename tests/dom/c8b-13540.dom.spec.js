@@ -337,7 +337,7 @@ test('R5 ⑤ 인용구 부호 색 = Component(Marks) · Fill 엔 없음 · 바�
 
 /* ══ C8b ⑦(현빈 13540 «라이너 너비 핸들 줄이면 글자가 작아짐» · 694→430) · 지디 판정 ⓐ ══
  *   사람이 폭 «손잡이»를 좁히면(반지름 모드) = 반지름을 맞춰 줄이고 글자 크기는 그대로
- *   R7  손잡이 끌기 694→430: 글자 크기 값 그대로 · 보이는 글 높이 ±1px · 반지름 < 300 · 이력 한 칸 · ⌘Z 한 번 = 폭·반지름 둘 다
+ *   R7  손잡이 끌기 694→430: 글자 크기 값 그대로 · 그려진 글자 크기(svg font-size) 그대로 · 반지름 < 300 · 이력 한 칸 · ⌘Z 한 번 = 폭·반지름 둘 다
  *   R7b 패널 폭 칸 = 같은 길(pos 회신 · 사람 손) · 떠 있는(IAL) 라이너 = 범위 밖(손잡이 배선 아직)
  *   R7c 다시 넓혀도 반지름 저절로 안 커짐 · R7d 열기·그리기·저장·패널 열기 = 쓰기 0(옛 프로젝트 꼴 = 다시 저장 바이트 같음) · R7e 곡률 모드 = 손 0 */
 const lnr = () => ({
@@ -349,18 +349,20 @@ const L = lnr();
 /* 반지름 모드 장면 — 폭 694 · 반지름 300(현빈 블럭 꼴) · 이력 비움 · 다시 골라 손잡이 */
 /* ★자 고침(pos linerFitOnResize · 지디 ⓐ ①③ «글이 줄어들 때만 반지름 내림»): 기본 글(«곡선 텍스트»)은 430 에서도 안 줄어 고침이 아무 일 안 함 = 헛빨강
  *   → 현빈 13540 블럭 글 «곡선텍스트 반갑습니다.» · 28px(미러 .tb-liner = 글·크기 정본) · 아래 [전제] mustShrink 가 «옛 동작이면 430 에서 줄어듦»을 잼 */
-const LNR_TEXT = '곡선텍스트 반갑습니다.', LNR_FS = 28;
-async function radiusScene(page, { radius = 300, width = 694, text = LNR_TEXT, fs = LNR_FS } = {}) {
+/* ★나눔(Intel · 탑 261209): 현빈 블럭 글 하나(11자 · 28px · 반지름 300) = 곡선 가로 폭 ≈270 < 430 에 들어갈 폭 382 → 430 에서도 안 줄어 «아무것도 안 바뀜» 이 맞음 = R7h
+ *   맞춤(반지름 내림)을 재는 R7·R7b·R7c = 같은 글 두 번(≈23자 · 호 길이 ≈560 → 반지름 300 호 가로 2R·sin(θ/2) ≈ 480 > 382 · 694 에선 646 안이라 제 크기) — mustShrink 전제 그대로 */
+const HB_TEXT = '곡선텍스트 반갑습니다.', LNR_TEXT = `${HB_TEXT} ${HB_TEXT}`, LNR_FS = 28;
+async function radiusScene(page, { radius = 300, width = 694, text = LNR_TEXT, fs = LNR_FS, cfgExtra = {} } = {}) {
   const errs = await scene(page, "addLinerBlock('arc-up')", 'liner-block', '#liner-controls-section');
-  await page.evaluate(({ radius, width, text, fs }) => { const b = document.getElementById('c8b'), box = b.closest('.frame-block[data-text-frame="true"]') || b;
+  await page.evaluate(({ radius, width, text, fs, cfgExtra }) => { const b = document.getElementById('c8b'), box = b.closest('.frame-block[data-text-frame="true"]') || b;
     const mr = b.querySelector('.tb-liner'); if (mr && text) { mr.textContent = text; mr.removeAttribute('data-is-placeholder'); mr.style.fontSize = fs + 'px'; }
     box.style.width = width + 'px'; box.dataset.width = String(width);
-    const cfg = JSON.parse(b.dataset.liner || '{}'); if (radius) cfg.radius = radius; window.applyLiner(b, cfg);
+    const cfg = { ...JSON.parse(b.dataset.liner || '{}'), ...cfgExtra }; if (radius) cfg.radius = radius; window.applyLiner(b, cfg);
     /* ★자 고침(pos run 3): 흐름 글 파란 상자 손잡이 = 관리자만(overlay-handles.js boxOk = animGifVisible · t13E-10 현빈) → c8b-13550-check B2 와 같이 관리자 켬 뒤 다시 고름 */
     window.__admin?._forceState?.({ ok: true, isAdmin: true });   // boxOk = animGifVisible(true, __admin.state()) → isAdmin === true
     window.deselectAll(); window.selectBlock('c8b');
     window.showHandlesFor?.(b);   // ★자 고침(pos run 4): 손잡이는 showHandlesFor(overlay-handles.js:5320) 가 세운다 — selectBlock 길엔 안 불림(history _restoreSelection 도 따로 부름)
-    window.clearHistory?.(); }, { radius, width, text, fs });
+    window.clearHistory?.(); }, { radius, width, text, fs, cfgExtra });
   await page.locator(LNR_W_HANDLE).first().waitFor({ state: 'visible' });
   return errs;
 }
@@ -383,16 +385,16 @@ async function dragWidth(page, toW) {
 }
 const tipPos = (page) => page.evaluate(() => window.getHistoryTip().pos);
 
-test('R7 ⑦ 라이너(반지름 모드) 폭 손잡이 694→430 = 글자 크기·보이는 글 높이 그대로 · 반지름 줄어듦 · 이력 한 칸 · ⌘Z 한 번 = 폭·반지름', async ({ page }) => {
+test('R7 ⑦ 라이너(반지름 모드) 폭 손잡이 694→430 = 글자 크기·그려진 글자 크기 그대로 · 반지름 줄어듦 · 이력 한 칸 · ⌘Z 한 번 = 폭·반지름', async ({ page }) => {
   const errs = await radiusScene(page);
-  await mustShrink(page, 430);   // ★자 고침: 이 장면이 «줄어듦»을 재는지(현빈 글 · 28px)
-  const m0 = await L.m(page), p0 = await tipPos(page);
+  await mustShrink(page, 430);   // ★자 고침: 이 장면이 «줄어듦»을 재는지(현빈 글 두 번 · 28px)
+  const m0 = await L.m(page), p0 = await tipPos(page), f0 = await svgFs(page);   // f0 = 그려진 글자 크기(svg text font-size = effFont)
   expect([m0.w, m0.r], '[전제] 폭 694 · 반지름 300').toEqual([694, 300]);
   await dragWidth(page, 430);
   await expect.poll(() => L.m(page).then((v) => Math.abs(v.w - 430) <= 3), { message: '[전제] 손잡이로 폭 ≈430' }).toBe(true);
   const m1 = await L.m(page);
   expect(m1.fs, '★글자 크기 값 그대로').toBe(m0.fs);
-  expect(Math.abs(m1.h - m0.h), `★보이는 글 높이 ±1px(${m0.h} → ${m1.h} · 지금 = 줄어듦)`).toBeLessThanOrEqual(1);
+  expect([f0, await svgFs(page)], `★그려진 글자 크기 그대로(svg text font-size = effFont · ${LNR_FS})`).toEqual([LNR_FS, LNR_FS]);   // ★자 고침(pos dac275f25 뒤 · 탑): 옛 «보이는 높이 ±1px» = 반지름이 줄면 호가 더 휘어 상자 높이가 커짐(138→178 · 글자는 그대로) → 줄임 여부를 그려진 크기로 바로 잼
   expect(m1.r, '★반지름 맞춰 줄어듦(지디 ⓐ)').toBeLessThan(300);
   expect((await tipPos(page)) - p0, '★끌기 한 번 = 이력 한 칸(폭·반지름 같이)').toBe(1);
   await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z');
@@ -402,7 +404,7 @@ test('R7 ⑦ 라이너(반지름 모드) 폭 손잡이 694→430 = 글자 크기
 
 test('R7c ⑦ 좁힌 뒤 다시 넓혀도 반지름 저절로 안 커짐', async ({ page }) => {
   const errs = await radiusScene(page);
-  await mustShrink(page, 430);   // ★자 고침: 이 장면이 «줄어듦»을 재는지(현빈 글 · 28px)
+  await mustShrink(page, 430);   // ★자 고침: 이 장면이 «줄어듦»을 재는지(현빈 글 두 번 · 28px)
   await dragWidth(page, 430);
   await expect.poll(() => L.m(page).then((v) => Math.abs(v.w - 430) <= 3)).toBe(true);
   const r1 = (await L.m(page)).r;
@@ -438,22 +440,54 @@ test('R7e ⑦ 곡률 모드(반지름 0) 폭 손잡이 좁힘 = 라이너 값 �
 });
 
 /* R7b 패널 폭 칸 = 사람 손 · 손잡이와 같은 길(pos 회신 · 탑): 반지름 맞춤 · 글자 그대로 · 이력 한 칸 · ⌘Z 한 번 = 폭·반지름 · 떠 있는(IAL) 라이너 = 범위 밖(pos 손잡이 배선 아직) */
-test('R7b ⑦ 라이너(반지름 모드) 패널 폭 칸 694→430 = 손잡이와 같음(글자·보이는 높이 그대로 · 반지름 줄어듦 · 이력 한 칸 · ⌘Z 한 번 = 폭·반지름)', async ({ page }) => {
+test('R7b ⑦ 라이너(반지름 모드) 패널 폭 칸 694→430 = 손잡이와 같음(글자·그려진 글자 크기 그대로 · 반지름 줄어듦 · 이력 한 칸 · ⌘Z 한 번 = 폭·반지름)', async ({ page }) => {
   const errs = await radiusScene(page);
-  await mustShrink(page, 430);   // ★자 고침: 이 장면이 «줄어듦»을 재는지(현빈 글 · 28px)
+  await mustShrink(page, 430);   // ★자 고침: 이 장면이 «줄어듦»을 재는지(현빈 글 두 번 · 28px)
   await rpTab(page, 'design');
   const W = page.locator('#txt-width-number');
   await expect(W, '[전제] 폭 칸').toBeVisible();
-  const m0 = await L.m(page), p0 = await tipPos(page);
+  const m0 = await L.m(page), p0 = await tipPos(page), f0 = await svgFs(page);   // f0 = 그려진 글자 크기(svg text font-size = effFont)
   expect([m0.w, m0.r], '[전제] 폭 694 · 반지름 300').toEqual([694, 300]);
   await W.fill('430'); await W.press('Enter');
   await expect.poll(() => L.m(page).then((v) => Math.abs(v.w - 430) <= 3), { message: '[전제] 패널로 폭 ≈430' }).toBe(true);
   const m1 = await L.m(page);
   expect(m1.fs, '★글자 크기 값 그대로').toBe(m0.fs);
-  expect(Math.abs(m1.h - m0.h), `★보이는 글 높이 ±1px(${m0.h} → ${m1.h})`).toBeLessThanOrEqual(1);
+  expect([f0, await svgFs(page)], `★그려진 글자 크기 그대로(svg text font-size = effFont · ${LNR_FS})`).toEqual([LNR_FS, LNR_FS]);   // ★자 고침(pos dac275f25 뒤 · 탑): 옛 «보이는 높이 ±1px» = 반지름 줄면 호가 더 휘어 상자 높이 커짐 → 그려진 크기로 잼
   expect(m1.r, '★반지름 맞춰 줄어듦(지디 ⓐ · 패널 = 사람 손)').toBeLessThan(300);
   expect((await tipPos(page)) - p0, '★폭 확정 한 번 = 이력 한 칸(폭·반지름 같이)').toBe(1);
   await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z');
   await expect.poll(() => L.m(page).then((v) => ({ w: Math.abs(v.w - 694) <= 2, r: v.r })), { message: '★⌘Z 한 번 = 폭 694 · 반지름 300 둘 다' }).toEqual({ w: true, r: 300 });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* ══ R7h ⑦ 현빈 블럭 그대로(사본의 사본 실측 · 탑): arc-up · 곡률 100 · 반지름 300 · 자간 0 · 28px · «곡선텍스트 반갑습니다.» · 폭 694
+ *   430 에서도 글이 들어감 → 맞는 동작 = 아무것도 안 바뀜(글자 28 · 보이는 높이 ±1 · 반지름 300 그대로) · 폭 바꿈 = 이력 한 칸 · ⌘Z 한 번 = 폭 · 손잡이 · 패널 칸 둘 다 */
+const hbScene = (page) => radiusScene(page, { text: HB_TEXT, cfgExtra: { preset: 'arc-up', curvature: 100, letterSpacing: 0 } });
+async function mustFit(page, toW) {   // [전제] 현빈 블럭은 toW 에 들어감(못 들어가면 이 시험은 R7 쪽)
+  const v = await page.evaluate(({ toW, fs }) => { const b = document.getElementById('c8b'), sec = b.closest('.section-block'), z = sec.getBoundingClientRect().width / sec.offsetWidth, t = b.querySelector('svg.lnr-svg text');
+    const cfg = JSON.parse(b.dataset.liner || '{}'), a = fs * 0.85 + (cfg.strokeWidth || 0) / 2;
+    return { eff: parseFloat(t.getAttribute('font-size')), ext: Math.round(t.getBoundingClientRect().width / z), fit: Math.round(toW - 2 * a), cfg: { p: cfg.preset, cv: cfg.curvature, r: cfg.radius, ls: cfg.letterSpacing ?? 0 } }; }, { toW, fs: LNR_FS });
+  expect(v.cfg, '[전제] 현빈 블럭 값').toEqual({ p: 'arc-up', cv: 100, r: 300, ls: 0 });
+  expect(v.eff, '[전제] 글자 28').toBeGreaterThanOrEqual(LNR_FS - 0.5);
+  expect(v.ext, `[전제] 곡선 글 가로 폭 ${v.ext} ≤ ${toW} 에 들어갈 폭 ${v.fit}(현빈 블럭 = 안 줄어듦)`).toBeLessThanOrEqual(v.fit);
+}
+const svgFs = (page) => page.evaluate(() => parseFloat(document.querySelector('#c8b svg.lnr-svg text').getAttribute('font-size')));
+for (const [how, resize] of [['손잡이', (page) => dragWidth(page, 430)], ['패널 폭 칸', async (page) => { await rpTab(page, 'design'); const W = page.locator('#txt-width-number'); await W.fill('430'); await W.press('Enter'); }]]) {
+  test(`R7h ⑦ 현빈 블럭 그대로 — ${how} 694→430 = 글자 28·보이는 높이·반지름 300 그대로 · 이력 한 칸 · ⌘Z 한 번 = 폭`, async ({ page }) => {
+    const errs = await hbScene(page);
+    await mustFit(page, 430);
+    const m0 = await L.m(page), f0 = await svgFs(page), p0 = await tipPos(page);
+    expect([m0.w, m0.r], '[전제] 폭 694 · 반지름 300').toEqual([694, 300]);
+    await resize(page);
+    await expect.poll(() => L.m(page).then((v) => Math.abs(v.w - 430) <= 3), { message: `[전제] ${how}로 폭 ≈430` }).toBe(true);
+    const m1 = await L.m(page);
+    expect(m1.fs, '★글자 크기 값 그대로(28)').toBe(m0.fs);
+    expect(await svgFs(page), '★그려진 글자 크기 그대로(줄임 0)').toBe(f0);
+    expect(Math.abs(m1.h - m0.h), `★보이는 글 높이 ±1px(${m0.h} → ${m1.h})`).toBeLessThanOrEqual(1);
+    expect(m1.r, '★반지름 그대로 300(들어가니 맞춤 0)').toBe(300);
+    expect((await tipPos(page)) - p0, '★폭 바꿈 = 이력 한 칸').toBe(1);
+    await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z');
+    await expect.poll(() => L.m(page).then((v) => ({ w: Math.abs(v.w - 694) <= 2, r: v.r })), { message: '★⌘Z 한 번 = 폭 694 · 반지름 300' }).toEqual({ w: true, r: 300 });
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}

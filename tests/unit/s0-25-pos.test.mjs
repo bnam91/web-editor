@@ -55,6 +55,20 @@ test('S5-3 positionSectionHTML flowAlign6 — 흐름·그리드(U10) 6 · 떠 �
   assert.match(P.positionSectionHTML({ prefix: 'a', posEl: flow, rot: { ...R, why: 'W' } }), /data-rot-off title="W"/);
 });
 
+test('S5-7 liveXY + flowAlign6(대성 ① 프레임) — 안 넘김 = 옛 바이트(리터럴) · 넘김 = 6 + liveXY · 부모 축 규칙 그대로', () => {
+  const LXY = '\n      <div class="prop-lhls-row">\n        <div class="prop-lhls-col">\n          <div class="prop-icon-input">\n            <span class="prop-xy-label">X</span>\n            <input type="number" class="prop-number" id="ss-pos-x" value="3" aria-label="X position">\n          </div>\n        </div>\n        <div class="prop-lhls-col">\n          <div class="prop-icon-input">\n            <span class="prop-xy-label">Y</span>\n            <input type="number" class="prop-number" id="ss-pos-y" value="-4" aria-label="Y position">\n          </div>\n        </div>\n      </div>';
+  const o = (x) => ({ prefix: 'ss', xy: false, liveXY: { xId: 'ss-pos-x', yId: 'ss-pos-y', x: 3, y: -4 }, ...x });
+  const col = el(), row = el({}, '', { display: 'flex', flexDirection: 'row' }), IN = H.floatAlignRowHTML({ inner: true });
+  for (const posEl of [null, col, row, el({ overlayBlock: 'true' })]) {
+    assert.equal(P.positionSectionHTML(o({ posEl })), LXY);
+    assert.equal(P.positionSectionHTML(o({ posEl, innerAlign: true })), IN + LXY);
+  }
+  assert.equal(P.positionSectionHTML(o({ posEl: col, flowAlign6: true })), H.flowAlignDisabledHTML('', { six: true }) + LXY);
+  assert.equal(P.positionSectionHTML(o({ posEl: row, flowAlign6: true, innerAlign: true })), IN + H.flowAlignDisabledHTML('', { six: true, axis: 'v' }) + LXY);
+  assert.ok(P.positionSectionHTML(o({ posEl: col, flowAlign6: true, flowAlign: { key: 'right', id: 'g' } })).startsWith(H.flowAlignLiveHTML('right', 'g', { six: true })));
+  for (const x of [{ posEl: null }, { posEl: el({ overlayBlock: 'true' }) }, { posEl: col, flowAlign: false }])
+    assert.equal(P.positionSectionHTML(o({ ...x, flowAlign6: true })), LXY, '떠 있음·posEl 없음·flowAlign false = liveXY 만');
+});
 test('S5-4 flowCrossAxis — 부모 flex row = v · column·block·grid·부모 없음 = h', () => {
   assert.equal(H.flowCrossAxis(el({}, '', { display: 'flex', flexDirection: 'row' })), 'v');
   assert.equal(H.flowCrossAxis(el({}, '', { display: 'inline-flex', flexDirection: 'row-reverse' })), 'v');
