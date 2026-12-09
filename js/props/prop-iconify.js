@@ -1,14 +1,15 @@
 import { propPanel } from '../globals.js';
-import { blockHeaderHTML, wireRotRow } from './_helpers.js';
-import { renderPanel, sec } from './_panel-frame.js';
-import { fillSectionHTML } from './_fill-section.js';   // 표준 Fill F5-1b(탑 import 6행과 떨어진 자리)
+import { blockHeaderHTML, wireRotRow, FLOW_ALIGN_KEY } from './_helpers.js';
+import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
+import { fxAddOffHTML } from '../effects-registry.js';   // QA34 3-7 — Effects 절 흐림(태그 묶음 꼴)
+import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';   // 표준 Fill F5-1b(탑 import 6행과 떨어진 자리)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 import { strokeSectionHTML, wireStrokeSection } from './_stroke-section.js';
 import { positionSectionHTML, positionHeadToolsHTML, wirePositionSection } from './_position-section.js';   // 표준 Position 절(0.9.14 73행 P3)
 import { sanitizeSvgString, svgDroppedNote } from '../util/sanitize-svg.js';
 import { normIconStroke, isStrokeIcon, iconStrokeOf, applyIconStroke, msFillState, msNameFor, ICON_STROKE_MIN, ICON_STROKE_MAX, ICON_STROKE_STEP } from '../blocks/icon-variant.js';   /* ICON-FEATHER-MATERIAL(261121) 선 두께·채움 */
 
-import { layoutSizeRowHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(C2)
+import { layoutSizeRowHTML, layoutPadSlotHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(C2)
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance A4(C2)
 
 /* ICON-FEATHER-MATERIAL — Iconify 에서 SVG 한 장(iconify-panel _doInsert 와 같은 검사: HTTP 오류·SVG 아님 = 실패) · 세척본만 돌려준다. */
@@ -21,6 +22,13 @@ async function _fetchIconSvg(name) {
     if (!/^\s*<svg[\s>]/i.test(body)) return null;
     return sanitizeSvgString(body) || null;
   } catch (_) { return null; }
+}
+
+/* 아이콘 색 칠하기 한 곳 — 숨김 키(data-fill-hidden)면 투명 · 아니면 iconColor(없으면 손 0 = 옛 바이트) */
+function _paintIcnColor(block) {
+  if (fillHiddenOf(block)) block.style.color = 'transparent';
+  else if (block.dataset.iconColor) block.style.color = block.dataset.iconColor;
+  else if (block.style.color === 'transparent') block.style.color = '';
 }
 
 /** @param {object} [o] 모달 아이콘 슬롯(prop-modal showModalIconProperties)이 쓴다 — noAlign = 정렬 절 안 그림(슬롯의 .row = 모달 row) · headTop = 이름표 상자 맨 앞 HTML(돌아가는 단추) · RP-STD2-MATRIX-B15 그린 뒤 깎기 0 */
@@ -40,6 +48,12 @@ export function showIconifyProperties(block, { noAlign = false, headTop = '' } =
   const strokeable = isStrokeIcon(_rootSvg);
   const strokeW = strokeable ? (normIconStroke(block.dataset.iconStroke) ?? normIconStroke(iconStrokeOf(_rootSvg)) ?? 2) : null;
   const fillState = isRaster ? null : msFillState(iconName);
+  const std = compTabInScope(block);   // ★③ F3-b — COMP_TAB_FAMILY.f3 켜면 범위 안 = 표준 접기(13540 ⑨ · 에셋 꼴) · 끔 = 옛 바이트
+  /* QA34 3-7·3-8(8910 표준 절 · f3 깃발 문 · 끔 = 옛 바이트) — 정렬 3 = Layout → Position 흐름 정렬 줄(에셋 13320 꼴 · id icn-align-group·키 dataset.align·배선 그대로) · Padding·Effects = 흐림+까닭 */
+  const _alignPos = std && !noAlign && !floating;
+  /* ★283·210 #37 Fill 눈 살림 — 키 = 표준 data-fill-hidden(숨길 때만 · 새 키 0) · 그리기 = 아이콘 색(currentColor)을 투명으로(_paintIcnColor 한 곳)
+   *  모달 아이콘 슬롯 = 모달이 제 색으로 다시 그려(prop-modal slot.style.color) 숨김이 안 먹음 → 흐림 그대로 */
+  const eyeWhy = block.closest?.('.modal-block') ? '모달 아이콘은 숨기기를 못 해요 — 곧 지원' : '';
 
   renderPanel(block, {
     header: headTop + blockHeaderHTML({
@@ -65,11 +79,13 @@ export function showIconifyProperties(block, { noAlign = false, headTop = '' } =
       </div>`),
       // 플로팅 토글 = Position 절 머리 손잡이(§2-1 — 플로팅·X/Y·회전은 Position)
       sec('position', `
-      ${/* 0/90/180/270 단추 4 걷음(현빈 GO 261124 14:25 · 키 rotation 무변 · 90° 돌리기 = 회전 줄 ↻) · C8 13073 P1 — 자리 줄 + 회전 = 공용 한 번(옛 floatPositionRowHTML 직접 + xy:false 두 번) */ ''}${positionSectionHTML({ prefix: 'icn', posEl: block, rot: { p: 'icn', numberId: 'icn-rot-number', value: (rotation > 180 ? rotation - 360 : rotation), flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } })}`, { headTools: positionHeadToolsHTML({ prefix: 'icn', ialId: 'icn-float-toggle', ialOn: floating }) }),   // 표준 Position P3(슬라이드 모드 씀 · 90° 단추 4 걷음 = 현빈 GO 261124 14:25)
+      ${/* 0/90/180/270 단추 4 걷음(현빈 GO 261124 14:25 · 키 rotation 무변 · 90° 돌리기 = 회전 줄 ↻) · C8 13073 P1 — 자리 줄 + 회전 = 공용 한 번(옛 floatPositionRowHTML 직접 + xy:false 두 번) */ ''}${positionSectionHTML({ prefix: 'icn', flowAlign6: compTabInScope(block), ...(_alignPos ? { flowAlign: { key: block.dataset.align || 'center', id: 'icn-align-group' } } : {}), posEl: block, rot: { p: 'icn', numberId: 'icn-rot-number', value: (rotation > 180 ? rotation - 360 : rotation), flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } })}`, { headTools: positionHeadToolsHTML({ prefix: 'icn', ialId: 'icn-float-toggle', ialOn: floating }) }),   // 표준 Position P3(슬라이드 모드 씀 · 90° 단추 4 걷음 = 현빈 GO 261124 14:25)
       sec('size', layoutSizeRowHTML({ prefix: 'icn', one: { id: 'icn-size-number', label: 'Size', icon: 'px', min: 16, max: 512, value: size } })),   // ★표준 Layout(C2) — 옛 슬라이더 icn-size-slider 걷음 · 숫자 칸 id·범위 무변
-      sec('appearance', appearanceSectionHTML({ prefix: 'icn', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'icn' }) }),   // ★표준 Appearance A4(C2) — Opacity 만(모서리 없음)
+      ...(_alignPos ? [sec('padding', layoutPadSlotHTML({ na: '아이콘은 패딩 칸이 없어요 — 크기는 Size 로 정해요' }), { std: true }),   // QA34 3-8 — 8910 Layout Padding = 흐림+까닭(에셋 L5a 꼴)
+        sec('effects', '', { headTools: fxAddOffHTML('icn', '아이콘은 붙일 효과가 없어요') })] : []),   // QA34 3-7 — 8910 Effects 절 = 막힌 ＋ + 까닭(태그 묶음 꼴 · 새 키 0)
+      sec('appearance', appearanceSectionHTML({ prefix: 'icn', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: std }), { fold: std ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'icn' }) }),   // ★표준 Appearance A4(C2) — Opacity 만(모서리 없음)
       // 플로팅이면 정렬이 뜻이 없다 ⇒ 절째 안 그린다(숨긴 줄만 든 빈 머리 금지)
-      sec('layout', floating || noAlign ? '' : `
+      sec('layout', floating || noAlign || _alignPos ? '' : `
       <span class="prop-field-label">Alignment</span>${/* rpqa g1#36 — 글·에셋 Layout 과 같은 꼴(라벨 위 · 영어) */ ''}
       <div class="prop-row">
         <div class="prop-align-group" id="icn-align-group">
@@ -85,11 +101,11 @@ export function showIconifyProperties(block, { noAlign = false, headTop = '' } =
         </div>
       </div>`),
       /* ★표준 Stroke 2-5(현빈 261124 ⓑ · 8910 #mkp-linestroke) — 선 아이콘: 굵기만(색 = Fill 의 아이콘 한 색) · ＋/− · 위치 · ⫶ 없음 · 옛 id icn-stroke-w-number · 걸음·한도 = icon-variant 상수 그대로 */
-      sec('stroke', strokeable ? strokeSectionHTML({ prefix: 'icn-stroke', noColor: true, noAlign: true, width: strokeW, minWidth: ICON_STROKE_MIN, maxWidth: ICON_STROKE_MAX, step: ICON_STROKE_STEP, widthId: 'icn-stroke-w-number' }) : ''),
+      sec('stroke', strokeable ? strokeSectionHTML({ prefix: 'icn-stroke', noColor: true, noAlign: true, width: strokeW, minWidth: ICON_STROKE_MIN, maxWidth: ICON_STROKE_MAX, step: ICON_STROKE_STEP, widthId: 'icn-stroke-w-number' }) : '', { fold: std && strokeable ? 'open' : undefined }),   // 196(C8b ⑨) — 범위 안 = 머리 공용 접기(굵기만 · ＋/− 없음 = 선 아이콘은 늘 선)
       sec('fill', `${isRaster ? `
       <div class="prop-row">
         <span class="prop-label" style="font-size:10px;color:#888;line-height:1.4;">이미지(PNG/JPG)는 색을 바꿀 수 없어요</span>
-      </div>` : fillSectionHTML({ prefix: 'icn-fill', removeWhy: '아이콘이 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'icn-color', hex: color, alpha: colorAlpha }),
+      </div>` : fillSectionHTML({ prefix: 'icn-fill', hiddenWhy: eyeWhy, hidden: fillHiddenOf(block), removeWhy: '아이콘이 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'icn-color', hex: color, alpha: colorAlpha }),
         slotsBelow: fillState ? `<div class="ui-fill-slot" data-slot="below" data-slot-kind="ms-fill">
       <div class="prop-row">
         <span class="prop-label">채움</span>
@@ -97,7 +113,7 @@ export function showIconifyProperties(block, { noAlign = false, headTop = '' } =
           <button class="prop-align-btn${fillState === 'fill' ? ' active' : ''}" data-ms-fill="fill" title="채운 모양(Material Symbols)">채움</button>
           <button class="prop-align-btn${fillState === 'outline' ? ' active' : ''}" data-ms-fill="outline" title="선 모양(Material Symbols)">선</button>
         </div>
-      </div></div>` : '' })}`),   // 표준 Fill F5-1b — 아이콘 색 = 표준 줄(− 막힘 = 아이콘이 안 보임 · 사실) · «채움/선»(Material Symbols) = 슬롯(ms-fill) · 이미지 아이콘 = 옛 까닭 줄 그대로(막힘)
+      </div></div>` : '' })}`, std && !isRaster ? { headTools: fillHeadToolsHTML({ prefix: 'icn-fill', on: true, std: true }), std: true } : undefined),   // F3-b — 범위 안 = 409④ 머리 접기 토글   // 표준 Fill F5-1b — 아이콘 색 = 표준 줄(− 막힘 = 아이콘이 안 보임 · 사실) · «채움/선»(Material Symbols) = 슬롯(ms-fill) · 이미지 아이콘 = 옛 까닭 줄 그대로(막힘)
       // 옛 「내 SVG 프리셋」 — 내 라이브러리(저장·불러오기). 블록 고유 절
       sec('special', `
       <div class="prop-row" style="gap:4px;">
@@ -183,7 +199,7 @@ export function showIconifyProperties(block, { noAlign = false, headTop = '' } =
         delete block.dataset.iconSrc;
         block.dataset.iconName = `preset:${catName}/${it.name}`;
         block.dataset.iconSvg = svg;
-        if (block.dataset.iconColor) block.style.color = block.dataset.iconColor;
+        _paintIcnColor(block);
         window.pushHistory?.('SVG 프리셋 적용');
         window.scheduleAutoSave?.();
       });
@@ -372,10 +388,14 @@ export function showIconifyProperties(block, { noAlign = false, headTop = '' } =
       initialAlpha: colorAlpha,
       onApply: (c) => {
         block.dataset.iconColor = c;
-        block.style.color = c;
+        _paintIcnColor(block);
       },
       onCommit: () => window.pushHistory?.(),
     });
+    /* 283 — 눈 = 숨김 키 + 다시 칠함 · − 은 막힘(removeWhy) · ＋ 없음(늘 칠 있음) */
+    wireFillSection({ prefix: 'icn-fill', adapter: {
+      hide: (on) => { setFillHiddenKey(block, on); _paintIcnColor(block); window.scheduleAutoSave?.(); },
+      none: () => {}, add: () => {}, commit: () => window.pushHistory?.() } });
   }
 
   // 회전 — 공유 헬퍼(applyRotationDeg, dataset.rotation)로 통일. (0/90/180/270 단추 4 = 걷음 · 현빈 GO 261124 14:25 · 90° = 회전 줄 ↻ 단추)·
@@ -471,7 +491,7 @@ export function showIconifyProperties(block, { noAlign = false, headTop = '' } =
   });
 
   // 초기 색상 적용
-  if (block.dataset.iconColor) block.style.color = block.dataset.iconColor;
+  _paintIcnColor(block);
 
   // 정렬 — 부모 row의 justifyContent + block 자체 margin 둘 다 사용 (어느 컨테이너든 작동)
   const applyAlign = (align) => {
@@ -484,15 +504,20 @@ export function showIconifyProperties(block, { noAlign = false, headTop = '' } =
     const row = block.closest('.row');
     if (row) row.style.justifyContent = align === 'left' ? 'flex-start' : align === 'right' ? 'flex-end' : 'center';
     propPanel.querySelectorAll('#icn-align-group .prop-align-btn').forEach(b => {
-      b.classList.toggle('active', b.dataset.align === align);
+      b.classList.toggle('active', (b.dataset.align || FLOW_ALIGN_KEY[b.dataset.floatAlign]) === align);
     });
   };
   propPanel.querySelectorAll('#icn-align-group .prop-align-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      applyAlign(btn.dataset.align);
+      applyAlign(btn.dataset.align || FLOW_ALIGN_KEY[btn.dataset.floatAlign]);   // QA34 3-8 — Position 흐름 줄 = data-float-align l·c·r(에셋 13320 꼴)
       window.pushHistory?.('아이콘 정렬');
       window.scheduleAutoSave?.();
     });
+  });
+  /* flowAlign6 가로 줄 부모 = 산 세로 셋 t·m·b → 공용 문 alignSelectedToParent(align-self · 이력 = 그 안 · 에셋과 같은 길) */
+  propPanel.querySelectorAll('[data-float-align-row="flow-live"] [data-float-align]').forEach(btn => {
+    const dir = { t: 'top', m: 'middle', b: 'bottom' }[btn.dataset.floatAlign];
+    if (dir) btn.addEventListener('click', () => { window.alignSelectedToParent?.(dir, [block]); btn.parentElement.querySelectorAll('[data-float-align]').forEach(b => b.classList.toggle('active', b === btn)); });
   });
   // 초기 정렬 복원 — ⛔떠 있으면 건너뛴다: applyAlign 이 margin 을 auto 로 덮어 오버레이 자리(left/top)와 싸운다
   if (block.dataset.align && block.dataset.overlayBlock !== 'true') applyAlign(block.dataset.align);
