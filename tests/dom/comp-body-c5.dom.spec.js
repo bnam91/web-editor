@@ -11,7 +11,7 @@
  *   «보임» = checkVisibility()(display:none 조상 · hidden 이면 false) — 장면 = liner-comp-tab.dom.spec.js 와 같은 실마우스 고름
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const COMP_NONE_WHY = '이 블럭은 Component 칸이 없어요';   // _panel-frame.js COMP_NONE_WHY 를 손으로 옮겨 박음(계측 대상과 다른 경로)
