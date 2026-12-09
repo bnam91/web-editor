@@ -1370,7 +1370,11 @@ test('E14 ★image → body 로 바꾸면 imgSrc 가 «안» 남는다 (전환 �
 /* ★261206 «재촬영» — d402eaa33 → ba7c24565(train f5df57620 바탕 · 지문 7파일 마지막 커밋 · 지디 GO · 샤샤 · GRID-CELL-G2-CONTROL-DROP-BISECT-01).
  *   까닭: 컨트롤 110 → 93 = 뜻한 바뀜 셋(bisect --first-parent · skip 0): b1d8bd495 A6 grid Stroke 미리셋 한 줄(−16) · c0f50032e 326 정렬 3→6(−3) · bf83b3fac 409② 탭 틀 접기(+2).
  *   ⛔합격선 60 무접촉 · 누름 점 손 0 · 기준점만. 이 커밋은 제품코드 0줄(시험 기준선 한 줄 + 골든). */
-const GOLDEN_BASELINE = 'ba7c24565';   /* ★재촬영 이력(지디 261123 · 261124 · 261125 · 탑 261127 · 탑-shared 261129 · 샤샤 261206): … → 316feb69e → c1a504e02 → 2f1e82d35 → ade879696 → 30aea5636 → 41d976b4c → f28755306 → 670424ff3 → ★d402eaa33(공용 S2·S16 · 앞 670424ff3 = train-k17 db7fef338 merge 뒤 판 · 지문 7파일 중 prop-grid.js·editor-props.css 가 k12 뒤 바뀜 → 다시 찍음 · 치수 무변(scrollHeight·컨트롤 110 그대로 · productSha 만 바뀜) · 합격선 60 무변 · 이 커밋 제품코드 0줄) ← f28755306(⑲ Appearance 칸마다 제 줄 b88194666 · 패널 -14px · 컨트롤 110 무변 · 합격선 60 무변 · 제품 지문 = train-k12 feec46d02 와 같음 · 이 커밋 제품코드 0줄) ← 41d976b4c(S6 부품 끝 줄 margin 고침 · 1435→1429 · grid 한 절 98→92 · 컨트롤 110 무변) ← 30aea5636(C4 그리드 표준 · 1326→1435 · ★합격선 +60 넘음 = 지디 판정 261125 · 표준 절 몫 · 되돌리지 마라 · Appearance 새 절 +98(컨트롤 +2) · Layout +11(−2) · 컨트롤 110 무변 · 줄바·색칸 무변) ← ade879696(지디 재촬영 GO 261125 · 1332→1326 · 컨트롤 107→110 · 줄 단위 내역 = typography +6 B/I/S 줄 아래 6 · stroke +12 하위 절 사이 6×2 = dev 103529c85 QA dev37 묶음 2 의도 / fill +6 +2(eye·remove) = 태양 fill-std F4 da972eb2c·cfbbb82f6 의도(태양 확인) / position −30 +1(grd-rot-slide) = 탑 applayout 8d0272d4d · 빠진 컨트롤 0 · 줄바 166 무변 · 합격선 60 무접촉 · 이 커밋 제품코드 0줄) · 앞 판 2f1e82d35(표준 Position P2 · 지디 재촬영 GO 261124: 현빈 6-2 확정 = 흐름 안 그리드 정렬 6·X/Y 를 숨기지 않고 disabled 두 줄로 보임 → +94px «의도된 증가» · 합격선 60 무접촉) · 앞 판 c1a504e02(표준 Stroke 부품 단계 2-4 · 지디 판정 261124: 4×4 픽스처 칸 테두리 굵기 0 → 옛 «굵기» 슬라이더 줄이 머리 ＋ 뒤로 숨음 = 설계대로 · scrollHeight 1268 → 1238 · 컨트롤 86 → 89 · 줄바 166 무변 · 절 다 뜸 · 합격선 60 무변 · 이 커밋 제품코드 0줄 · 잃는 것 = 316feb69e → c1a504e02 사이 빚 리셋) · 옛: dcd0962fd → 058e3e7d0(통일판 · +158px 절별 내역 30b31ef4e 본문) → 316feb69e(⑴ 그리드 단추 줄 한 줄 · barBtnRows 2→1) */
+/* ★261210 «재촬영» — ba7c24565 → 696db25c6(② jj/0914-grid-dc · 쟝 G1 data-own 머리 · 지문 7파일 마지막 커밋 · 지디 261210 «조건부 OK»).
+ *   까닭: ② 머리는 f2(Design/Component 탭)가 켜져 패널 몸이 둘로 갈린다 → 4×4 패널 컨트롤·세로 높이가 «뜻해서» 바뀐다(Component 쪽 절은 Design 보기에서 display:none).
+ *   쟝 샘 표(4×4 그리드 패널 · 10 번 다시 열기 ±0 · 중복 id 0): f2 끔 = 108 컨트롤 / scrollHeight 2032 · 77 / 1512(줄 고름) · 켬 = 112 / 1729 · 81 / 1245.
+ *   ⛔합격선 60 무접촉 · 누름 점 손 0 · 기준점만. 이 커밋은 제품코드 0줄(시험 기준선 한 줄 + 골든). */
+const GOLDEN_BASELINE = '696db25c6';   /* ★재촬영 이력(지디 261123 · 261124 · 261125 · 탑 261127 · 탑-shared 261129 · 샤샤 261206): … → 316feb69e → c1a504e02 → 2f1e82d35 → ade879696 → 30aea5636 → 41d976b4c → f28755306 → 670424ff3 → ★d402eaa33(공용 S2·S16 · 앞 670424ff3 = train-k17 db7fef338 merge 뒤 판 · 지문 7파일 중 prop-grid.js·editor-props.css 가 k12 뒤 바뀜 → 다시 찍음 · 치수 무변(scrollHeight·컨트롤 110 그대로 · productSha 만 바뀜) · 합격선 60 무변 · 이 커밋 제품코드 0줄) ← f28755306(⑲ Appearance 칸마다 제 줄 b88194666 · 패널 -14px · 컨트롤 110 무변 · 합격선 60 무변 · 제품 지문 = train-k12 feec46d02 와 같음 · 이 커밋 제품코드 0줄) ← 41d976b4c(S6 부품 끝 줄 margin 고침 · 1435→1429 · grid 한 절 98→92 · 컨트롤 110 무변) ← 30aea5636(C4 그리드 표준 · 1326→1435 · ★합격선 +60 넘음 = 지디 판정 261125 · 표준 절 몫 · 되돌리지 마라 · Appearance 새 절 +98(컨트롤 +2) · Layout +11(−2) · 컨트롤 110 무변 · 줄바·색칸 무변) ← ade879696(지디 재촬영 GO 261125 · 1332→1326 · 컨트롤 107→110 · 줄 단위 내역 = typography +6 B/I/S 줄 아래 6 · stroke +12 하위 절 사이 6×2 = dev 103529c85 QA dev37 묶음 2 의도 / fill +6 +2(eye·remove) = 태양 fill-std F4 da972eb2c·cfbbb82f6 의도(태양 확인) / position −30 +1(grd-rot-slide) = 탑 applayout 8d0272d4d · 빠진 컨트롤 0 · 줄바 166 무변 · 합격선 60 무접촉 · 이 커밋 제품코드 0줄) · 앞 판 2f1e82d35(표준 Position P2 · 지디 재촬영 GO 261124: 현빈 6-2 확정 = 흐름 안 그리드 정렬 6·X/Y 를 숨기지 않고 disabled 두 줄로 보임 → +94px «의도된 증가» · 합격선 60 무접촉) · 앞 판 c1a504e02(표준 Stroke 부품 단계 2-4 · 지디 판정 261124: 4×4 픽스처 칸 테두리 굵기 0 → 옛 «굵기» 슬라이더 줄이 머리 ＋ 뒤로 숨음 = 설계대로 · scrollHeight 1268 → 1238 · 컨트롤 86 → 89 · 줄바 166 무변 · 절 다 뜸 · 합격선 60 무변 · 이 커밋 제품코드 0줄 · 잃는 것 = 316feb69e → c1a504e02 사이 빚 리셋) · 옛: dcd0962fd → 058e3e7d0(통일판 · +158px 절별 내역 30b31ef4e 본문) → 316feb69e(⑴ 그리드 단추 줄 한 줄 · barBtnRows 2→1) */
 const GOLDEN_PATH = path.join(__dirname, 'fixtures', 'grid-panel-golden.json');
 
 /* ★「골든에 86dce84 라고 «적혀 있다»」와 「그 판에서 «찍혔다»」는 다른 말이다.
@@ -1525,6 +1529,8 @@ test('G1 ★기준선 골든이 있고, 그 골든이 «이 나무의 기준선�
       baseline: GOLDEN_BASELINE, fixture: '4x4 · (0,0) li:1 글자 줄 · viewport 1280x900',
       /* ★«찍힌 판»의 제품코드 지문. 적힌 문자열이 아니라 이것이 증거다. */
       productSha: shot,
+      /* ★696db25c6 재촬영부터 — 찍은 나무의 탭 줄 높이(f2 켬 = 탭 줄이 패널 맨 위에 선다 · 끔 = 0). G2 는 «지금 − 골든» 탭 줄 차만 뺀다. */
+      tabH: Math.round(await page.evaluate(() => { const t = document.querySelector('#panel-right .prop-panel-tabs'); return t ? t.getBoundingClientRect().height : 0; })),
       metrics: now,
     }, null, 2) + '\n', 'utf8');
     throw new Error(`★골든을 «방금» 찍었다 (제품코드 지문 ${shot}). ` +
@@ -1569,13 +1575,13 @@ test('G2 ★델타 — 순증·줄바 밀림·가로 잘림·색칸 폭이 기�
   test.skip(!fs.existsSync(GOLDEN_PATH), '골든이 아직 없다 — G1 을 먼저 돌려라');
   const errs = await boot(page);
   const now = await measurePanel(page);
-  const g = JSON.parse(fs.readFileSync(GOLDEN_PATH, 'utf8')).metrics;
+  const gold = JSON.parse(fs.readFileSync(GOLDEN_PATH, 'utf8')), g = gold.metrics, goldTabH = gold.tabH ?? 0;   // 골든에 tabH 가 없으면(옛 골든 = 탭 없는 기준선) 0
   expect(errs).toEqual([]);
 
   /* ★기대 바뀜(409② · 지디 (가)) — 우측 패널 Design/Component 탭 줄이 패널 맨 위에 선다 → 순증·줄바 밀림에서 «그 판 실측» 탭 줄 높이만 뺀다(상수 0 · 합격선 60 그대로) */
   const tabH = await page.evaluate(() => { const t = document.querySelector('#panel-right .prop-panel-tabs'); return t ? t.getBoundingClientRect().height : 0; });
   console.log(`[G2] 탭 줄 실측 높이 ${tabH}px`);
-  const d = (k) => now[k] - g[k] - ((k === 'scrollHeight' || k === 'lineBarBottom') ? Math.round(tabH) : 0);
+  const d = (k) => now[k] - g[k] - ((k === 'scrollHeight' || k === 'lineBarBottom') ? Math.round(tabH) - goldTabH : 0);   // ★골든이 이미 탭 줄을 안았으면(f2 켬 기준선) 그 만큼은 뺄 것이 없다
   const report = ['   [절대값 — 보고만, 합격선 없음]',
     `     scrollHeight ${g.scrollHeight} → ${now.scrollHeight} (clientHeight ${now.clientHeight})`,
     `     줄바 아랫변 ${g.lineBarBottom} → ${now.lineBarBottom} · 색칸 ${g.colorFieldN}개 최소폭 ${now.colorFieldMinW}`,
