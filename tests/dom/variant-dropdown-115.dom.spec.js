@@ -46,7 +46,8 @@ for (const [name, make, sel, picks] of PANELS) {
     const errs = await scene(page, make, sel);
     const kind = page.locator('#panel-right .prop-section[data-sec="kind"]');
     await expect(kind, '★Kind 절 있음').toHaveCount(1);
-    await expect(kind.locator('.prop-type-group, .prop-align-group'), '★Kind 절 세그먼트 단추 묶음 0').toHaveCount(0);
+    // 115 좁힘(지디 ⓐ) — 변형 고르기만 드롭다운 · 스텝 정렬 단추(#stb-align-group)는 변형 아님 = 배치(C8 A e23037407 이 Kind 끝에 둠)
+    await expect(kind.locator('.prop-type-group, .prop-align-group:not(#stb-align-group)'), '★Kind 절 변형 세그먼트 단추 묶음 0').toHaveCount(0);
     for (const [id, label] of picks) {
       const s = kind.locator(`select.prop-select#${id}`);
       await expect(s, `★${id} = Kind 절 안 select`).toHaveCount(1);
