@@ -15,6 +15,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');   // ★③ f3 켬(COMP_TAB_FAMILY.f3 · 현빈 13590): 서클 «내용 자르기»(#icb-clip-toggle)는 Content 절 = Component 탭 — 안 바꾸면 라벨이 안 보여 (0,0)을 눌러 토글이 안 서던 것(Q1~Q5)
 
 const BLUE = [51, 102, 204];
 /* 대기는 «조건»으로만(tests/unit/dom-fixed-wait-census W3) — f2 = 두 프레임 · until = 기대 상태를 최대 2초 기다린 뒤 «그래도» 단언한다(안 서면 단언이 제 말로 빨개진다). */
@@ -78,6 +79,7 @@ const RADIAL_LEAF = [63, 166, 106];   // radial-samples leaf #3fa66a
 
 async function clickToggle(page, sel, open) {
   await page.evaluate(open); await until(page, (s) => !!document.querySelector(s), sel);
+  await rpTabFor(page, sel);   // ★f3 켬 13590 — 칸의 절에 맞는 탭(서클 = Component · 그리드·래디얼 = 그 칸 절 그대로)
   const p = await page.evaluate((s) => { const i = document.querySelector(s); if (!i) return null; const l = i.closest('label'); l.scrollIntoView({ block: 'center' }); const r = l.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, sel);
   expect(p, `[전제] ${sel} 토글이 패널에 있다`).not.toBeNull();
   await page.mouse.click(p.x, p.y); await until(page, (s) => document.querySelector(s)?.checked === false, sel);
@@ -224,7 +226,8 @@ test('Q7 테두리 준 서클 끔 — 테두리 자리 = 테두리색 · 원 밖
   const errs = await scene(page);
   await installCdpCapture(page);
   await page.evaluate(OPEN.icb); await until(page, () => !!document.querySelector('#icb-border-select'));
-  await page.click('#panel-right label:has(#icb-stroke-on)');   // ★전제 바뀜(현빈 261123 표준 Stroke 부품 · 8910 strokestd2 4): 새 서클 = 테두리 없음 → 몸(스타일 select 포함) 숨김 · 사람은 머리 ＋ 로 켬 = 실선(옛 select «실선» 고르기와 같은 값 · 아래 전제 줄이 잰다)
+  await rpTabFor(page, '#icb-stroke-width');
+  await page.locator('#icb-stroke-width').fill('3'); await page.locator('#icb-stroke-width').press('Enter');   // ★전제 바뀜(f3 켬 · 현빈 13540 ⑨ · stroke-std S15 꼴): 표준 접기 꼴 = 머리 ＋ 숨김 — 켬/끔 = 굵기 칸 > 0 / 0 → 사람은 굵기를 쳐서 켠다(실선 3px · 아래 전제 줄이 잰다) // 옛: 머리 ＋ 눌러 켬 → (현빈 261123 표준 Stroke 부품 · 8910 strokestd2 4): 새 서클 = 테두리 없음 → 몸(스타일 select 포함) 숨김 · 사람은 머리 ＋ 로 켬 = 실선(옛 select «실선» 고르기와 같은 값 · 아래 전제 줄이 잰다)
   await until(page, () => document.querySelector('#iQ .icb-circle')?.dataset.border === 'solid');
   expect(await page.evaluate(() => getComputedStyle(document.querySelector('#iQ .icb-circle')).borderLeftWidth), '[전제] 테두리 3px').toBe('3px');
   const onLive = await ringLive(page), onPng = await ringPng(page);

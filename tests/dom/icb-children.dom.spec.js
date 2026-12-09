@@ -12,6 +12,7 @@ const { test, expect } = require('@playwright/test');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { bootApp, waitStableRect, ORIGIN } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');   // ★③ f3 켬(0d3262457 류 · COMP_TAB_FAMILY.f3 · 현빈 13590): 서클 Content 절(#icb-kid-add-kind · #icb-upload-btn · #icb-pos-btn · #icb-remove-btn) = Component 탭 — 칸마다 탭을 알아서
 
 test.setTimeout(90000);
 
@@ -75,6 +76,7 @@ async function waitCirclePaint(page, id, bgc, { checker = false } = {}) {
  *  따로 ×40 은 40/40(포커스·값 정상) — 부하 판에서만 난다. 고정 대기·재시도 대신 «상태»를 단언한다:
  *  칸 자리가 멈춘 뒤 누르고 → 포커스가 그 칸인지 → 친 값이 그 칸에 있는지 → 그 다음에 확정 키. 빗나가면 «어디로 갔나»가 메시지에 남는다. */
 async function focusAndType(page, sel, text, commit = 'Enter') {
+  await rpTabFor(page, sel);   // ★f3 켬 13590 — Design/Component 칸을 섞어 누른다(탭은 블럭마다 붙어 있음)
   await page.evaluate((sel) => document.querySelector(sel)?.scrollIntoView({ block: 'center' }), sel);
   const r = await waitStableRect(page, sel);
   await page.mouse.click(r.cx, r.cy);
@@ -94,11 +96,13 @@ async function selectCircle(page, id) {
   return page.evaluate(() => !!document.getElementById('icb-size-number'));
 }
 async function centreOf(page, sel) {
+  await rpTabFor(page, sel);   // ★f3 켬 13590 — Content 칸(#icb-upload-btn · #icb-pos-btn · #icb-remove-btn)은 Component 탭
   return page.evaluate((sel) => { const e = document.querySelector(sel); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return r.width ? [r.left + r.width / 2, r.top + r.height / 2] : null; }, sel);
 }
 /** 패널 「＋ 블럭 넣기 ▾」로 하나 넣는다(서클 선택 → select 고르기). 넣은 블럭 id. */
 async function addViaPanel(page, id, kind) {
   expect(await selectCircle(page, id), '전제 — 서클 패널').toBe(true);
+  await rpTabFor(page, '#icb-kid-add-kind');   // ★f3 켬 13590 — 「＋ 블럭 넣기」= Content 절 = Component 탭
   const has = await page.evaluate(() => !!document.getElementById('icb-kid-add-kind'));
   expect(has, '패널에 「＋ 블럭 넣기 ▾」(#icb-kid-add-kind)가 있다').toBe(true);
   await page.selectOption('#icb-kid-add-kind', kind);
@@ -381,7 +385,8 @@ test('K11 ★빈 원 패널 = 「채움 끔」(E48 — 지금은 E8E8E8 100% 로
   const tg = await page.evaluate(() => { const l = document.getElementById('icb-fill-add'); l.scrollIntoView({ block: 'center' }); const r = l.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });   // ★전제: 켜기 = 머리 ＋
   await page.mouse.click(tg[0], tg[1]);
   await waitCirclePaint(page, id, 'rgb(232, 232, 232)');   // 켜면 색이 칠해진다(상태 조건 — 고정 대기 아님)
-  await page.click('#icb-fill-remove');   // ★전제: 끄기 = 줄 −(옛 같은 토글 두 번째 누름)
+  await expect(page.locator('#icb-fill-remove'), '★표준 꼴 = − 안 보임(f3 켬 · 13540 ① · css:1528 · f34b-divider-iconcircle :89 와 같은 판정)').toBeHidden();
+  await page.locator('#icb-fill-remove').dispatchEvent('click');   // ★기대 바뀜(f3 표준 Fill · fill-std.dom.spec :40~41 꼴): − 는 숨김 · 배선(none = transparent)만 잼 — 옛 page.click 은 «안 보임» 으로 90s 멈춤
   await waitCirclePaint(page, id, 'rgba(0, 0, 0, 0)', { checker: true });
   const off = await page.evaluate((id) => document.getElementById(id).dataset.bgColor, id);
   expect(off, '끔 = 기존 값 transparent').toBe('transparent');
@@ -396,13 +401,16 @@ test('K11 ★빈 원 패널 = 「채움 끔」(E48 — 지금은 E8E8E8 100% 로
 test('K11b 색을 고른 원은 «채움 켬»으로 보이고, 끈 뒤 다시 켜면 그 색으로 돌아온다(데이터 키 추가 없음)', async ({ page }) => {
   const { errs, id } = await setup(page);
   expect(await selectCircle(page, id)).toBe(true);
+  await rpTabFor(page, '#icb-fill-add');
   await page.click('#icb-fill-add'); await focusAndType(page, '#icb-bg-hex', '3366FF');   // ★전제: 빈 원 = 칠 없음 → ＋ 로 켠 뒤 색(옛 = 흐린 색 칸에 바로)
   await waitCirclePaint(page, id, 'rgb(51, 102, 255)');
   await page.evaluate(() => window.deselectAll());
   expect(await selectCircle(page, id)).toBe(true);
   expect(await page.evaluate(() => !document.getElementById('icb-fill-add') && !!document.getElementById('icb-fill-remove')), '색 있는 원 = 켬').toBe(true);   // ★전제: 켬 = ＋ 없음 · − 있음
   /* ★전제(표준 Fill F2-3): 옛 토글 좌표 두 번 누름 → 끄기 − · 켜기 ＋ 를 id 로(아래 두 줄) */
-  await page.click('#icb-fill-remove'); await page.waitForTimeout(200);
+  await expect(page.locator('#icb-fill-remove'), '★표준 꼴 = − 안 보임(f3 켬 · 13540 ①)').toBeHidden();
+  await page.locator('#icb-fill-remove').dispatchEvent('click'); await page.waitForTimeout(200);   // ★기대 바뀜(f3 · 13540 ①): − 숨김 · 배선만 잼
+  await rpTabFor(page, '#icb-fill-add');
   await page.click('#icb-fill-add'); await page.waitForTimeout(200);
   const ds = await page.evaluate((id) => ({ ...document.getElementById(id).dataset }), id);
   expect(ds.bgColor).toBe('#3366ff');
@@ -490,6 +498,7 @@ test('K15 ★자식이 있어도 패널 손잡이가 먹는다 — 지름(그릇
   expect(rot).toEqual({ blockRot: 30, kidInside: true });
   await typeInto('#icb-rot-number', '0');
   const colBefore = await page.evaluate((id) => getComputedStyle(document.querySelector(`#${id} .icb-children .text-block [class^="tb-"]`) || document.querySelector(`#${id} .icb-children .text-block`)).color, id);
+  await rpTabFor(page, '#icb-fill-add');   // ★f3 켬 — 앞에서 Content 칸(Component 탭)을 눌렀다면 Design 으로
   await page.click('#icb-fill-add'); await typeInto('#icb-bg-hex', 'FF0000', 'Enter');   // ★전제(표준 Fill F2-3): 빈 원 = 칠 없음 → ＋ 로 켠 뒤 색
   await typeInto('#icb-bg-alpha', '50', 'Enter');
   await page.evaluate(() => window.deselectAll()); await park(page);
@@ -507,6 +516,7 @@ test('K15 ★자식이 있어도 패널 손잡이가 먹는다 — 지름(그릇
 test('K15b 지키기 — 자식 없는 원: 배경 hex 가 칠해진다(측정표 13가지 중 대표 · A1 수정 유지)', async ({ page }) => {
   const { errs, id } = await setup(page);
   expect(await selectCircle(page, id)).toBe(true);
+  await rpTabFor(page, '#icb-fill-add');
   await page.click('#icb-fill-add'); await focusAndType(page, '#icb-bg-hex', '00AA00');   // ★전제(표준 Fill F2-3): 빈 원 = 칠 없음 → ＋ 로 켠 뒤 색
   await page.evaluate(() => window.deselectAll()); await park(page);
   const s = await kidState(page, id);

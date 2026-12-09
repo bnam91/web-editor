@@ -7,6 +7,7 @@
  *   D19 g2#19 아이콘 스티커 Fill 늘 보이는 prop-hint 문장 0 → 색 칸 title
  * 실행(인텔 자물쇠): npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 --reporter=line tests/dom/rpqa-w8-sticker.dom.spec.js */
 const { test, expect } = require('@playwright/test');
+const { rpTabFor } = require('./_comp-tab.js');   // ★⑤ f5 켬(COMP_TAB_FAMILY.f5 · 현빈 13590): 스티커 둘레 글자 칸(#stk-ring-text · Special 절) = Component 탭 — Design 보기에선 숨음(폭 0) → 폭을 «재는» 시험은 탭을 연 뒤에 잰다(안 열면 «글자 49px > 칸 −28px» 처럼 숨은 칸을 재다 빨강)
 const { bootApp } = require('./_root-harness.js');
 
 const SVG = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/></svg>';
@@ -49,6 +50,7 @@ for (const shape of ['coin', 'arrow']) {
 
 test('D9 둘레 글자 placeholder 잘림 0', async ({ page }) => {
   const errs = await sticker(page, { shape: 'circle' });
+  await rpTabFor(page, '#stk-ring-text');   // ★f5 켬 13590
   const r = await page.evaluate(() => { const i = document.getElementById('stk-ring-text'), cs = getComputedStyle(i);
     const ctx = document.createElement('canvas').getContext('2d'); ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
     const avail = i.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);

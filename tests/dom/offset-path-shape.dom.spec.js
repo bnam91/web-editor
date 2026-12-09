@@ -6,6 +6,7 @@
  * O5 흐름 안 도형 = 새 도형 0 · «먼저 Ignore Auto Layout» 알림 */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');   // ★④ f4 켬(COMP_TAB_FAMILY.f4 · 현빈 13590): 도형 Offset Path 절(Special) = Component 탭
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
 async function scene(page, { type = 'rectangle', float = true } = {}) {
@@ -32,6 +33,7 @@ const st = (page) => page.evaluate(() => {
 });
 async function apply(page, d, join) {
   await page.waitForSelector('#shape-offset-apply', { state: 'attached' });
+  await rpTabFor(page, '#shape-offset-d');   // ★f4 켬 13590
   await page.fill('#shape-offset-d', String(d));
   if (join) await page.selectOption('#shape-offset-join', join);
   await page.locator('#shape-offset-apply').scrollIntoViewIfNeeded(); await page.click('#shape-offset-apply'); await raf(page);
@@ -88,6 +90,7 @@ test('O5 흐름 안 도형 = 새 도형 0 · «먼저 Ignore Auto Layout» 알�
 test('O6 «새 도형 만들기» 단추 = 한 줄(줄 높이 하나 · 글 안 넘침 · 줄 폭 그대로)', async ({ page }) => {
   const errs = await scene(page);
   await page.waitForSelector('#shape-offset-apply', { state: 'attached' });
+  await rpTabFor(page, '#shape-offset-apply');   // ★f4 켬 13590
   await page.locator('#shape-offset-apply').scrollIntoViewIfNeeded();
   const m = await page.evaluate(() => {
     const b = document.getElementById('shape-offset-apply'), r = b.getBoundingClientRect(), row = b.parentElement.getBoundingClientRect();

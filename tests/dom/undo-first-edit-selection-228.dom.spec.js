@@ -9,6 +9,7 @@
  * 고르기 = 갭 실클릭 · 칸 = 실제 입력 + change · ⌘Z = 실제 키. ⛔고정 대기 0. */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');   // ★④ f4 켬(COMP_TAB_FAMILY.f4 · 현빈 13590): 구분선 굵기(#dvd-weight-number) = Special «Line» 절 = Component 탭(서클 지름 = Design)
 
 async function setup(page) {
   await page.setViewportSize({ width: 1600, height: 1100 });
@@ -141,6 +142,7 @@ for (const K of [
     const r = await waitStableRect(page, '#' + id);
     await page.mouse.click(r.cx, r.cy);
     await expect.poll(() => page.evaluate(([id, f]) => document.getElementById(id)?.classList.contains('selected') && !!document.querySelector(f), [id, K.field]), '[전제] 골랐고 칸이 섰다').toBe(true);
+    await rpTabFor(page, K.field);   // ★f4 켬 13590 — 칸의 절에 맞는 탭
     const v0 = await page.inputValue(K.field);
     await page.fill(K.field, String(K.v));
     await page.dispatchEvent(K.field, 'change');
