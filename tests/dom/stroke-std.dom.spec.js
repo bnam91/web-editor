@@ -861,3 +861,32 @@ test('S14d 주석 선 ⫶ — 선 꼴(실선·대시·점) · 키 lineStyle(실�
   expect(lb, '★Label Border 머리 = 켬 · 단추 보임 · − 보임 · ＋ 숨음(켜져 있으니)').toEqual({ on: true, box: true, minus: true, plus: false });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* S15 ⌘Z 가 지난 굵기를 되살린다 — 지디 261209 판정: «Stroke 를 다시 켜도 지난 굵기를 기억하지 않는다»는 의도(현빈 13540 ⑨: 끔 = 굵기 0 · 켬 = 굵기를 친다) · 단 ⌘Z 한 번은 끄기 전(굵기 4 · 선 그려짐)으로 돌아와야 한다
+ *   범위 안 두 블럭(icon-circle · zoom): 굵기 4(Enter) → 0(Enter · 끔 · 몸 늘 펼침) → ⌘Z 한 번 → 칸 4 · 선 다시 그려짐 · 이력 꼭대기 pos −1(getHistoryTip) */
+for (const [kind, make, sel, show, w] of [['icon-circle', 'window.addIconCircleBlock()', '.icon-circle-block', 'showIconCircleProperties', '#icb-stroke-width'], ['zoom', 'window.addZoomBlock()', '.zoom-block', 'showZoomProperties', '#zm-bdw-num']]) {
+  test(`S15 ${kind} — 굵기 4 → 0(끔) → ⌘Z 한 번 = 칸 4 · 선 다시 그려짐 · 이력 한 칸`, async ({ page }) => {
+    await page.setViewportSize({ width: 1500, height: 1100 });
+    const errs = await bootApp(page);
+    const id = await openNew(page, make, sel, show);
+    await page.waitForSelector(w, { state: 'visible' });
+    const drawn = () => page.evaluate(([id, kind]) => { const b = document.getElementById(id); if (kind === 'zoom') return [b.dataset.bd, b.dataset.bdw]; const cs = getComputedStyle(b.querySelector('.icb-circle')); return [b.dataset.border, cs.borderTopStyle, cs.borderTopWidth]; }, [id, kind]);
+    const commit = async (v) => { await page.locator(w).fill(v); await page.locator(w).press('Enter'); };
+    const pos = () => page.evaluate(() => window.getHistoryTip().pos);
+    await commit('4');
+    const on4 = await drawn();
+    await commit('0');
+    const off = await drawn();
+    const bodyOpen = await page.evaluate(() => !document.querySelector('#panel-right [data-part="stroke"]').hidden);
+    const pOff = await pos();
+    await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z');
+    await expect.poll(pos, { message: '★⌘Z 한 번 = 이력 꼭대기 한 칸 아래' }).toBe(pOff - 1);
+    await expect.poll(() => page.locator(w).inputValue(), { message: '★⌘Z = 칸이 지난 굵기 4 로' }).toBe('4');
+    const back = await drawn();
+    console.log('[S15 실측]', JSON.stringify({ kind, on4, off, bodyOpen, pOff, back }));
+    if (kind === 'zoom') { expect([on4, off, back], '★zoom = 4 on → 0 off(굵기 값 4 보존) → ⌘Z on 4').toEqual([['on', '4'], ['off', '4'], ['on', '4']]); }
+    else { expect([on4, off, back], '★icon-circle = 실선 4px → none → ⌘Z 실선 4px').toEqual([['solid', 'solid', '4px'], ['none', 'none', '0px'], ['solid', 'solid', '4px']]); }
+    expect(bodyOpen, '★끔 = 몸 늘 펼침(13540 ⑨)').toBe(true);
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}
