@@ -1,7 +1,7 @@
 import { propPanel, state } from '../globals.js';
 import { blockHeaderHTML, rotRowHTML, wireRotRow, checkHTML } from './_helpers.js';
 import { positionSectionHTML, positionHeadToolsHTML, wirePositionSection } from './_position-section.js';   // 표준 Position P3
-import { renderPanel, sec } from './_panel-frame.js';
+import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
 import { gridCircleIconSvg } from '../blocks/grid-circle-icon.js';
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 import { strokeSectionHTML, strokeHeadToolsHTML, wireStrokeSection, STROKE_STYLES_SVG, STROKE_POP_WHY } from './_stroke-section.js';
@@ -44,6 +44,7 @@ export function showIconCircleProperties(block) {
   const _padXWhy   = _padXLive ? undefined : '이 행이 «가로 배치(cols)»일 때만 적용됩니다 — 세로 배치에서는 원이 가운데 정렬이라 좌우 패딩이 상쇄됩니다';
 
   const hasImage = block.classList.contains('has-image');
+  const std = compTabInScope(block);   // ★③ F3-b — COMP_TAB_FAMILY.f3 켜면 범위 안 = 에셋과 같은 표준 접기(13540 ⑨) · 끔 = 옛 바이트
 
   renderPanel(block, {
     header: blockHeaderHTML({
@@ -58,8 +59,8 @@ export function showIconCircleProperties(block) {
       sec('size', layoutSizeRowHTML({ prefix: 'icb', one: { id: 'icb-size-number', label: 'Size', icon: 'px', value: size, min: 40, max: 860 } })),
       sec('padding', `
       ${layoutPadSlotHTML({ xId: 'icb-padx-number', x: padX, min: 0, max: 200, xWhy: _padXWhy })}`),   /* C8 A(13320) — 막힘 = 공용 xWhy(숫자 칸 disabled + 까닭 title · 흐림 = 공용 css · 라벨 «Padding» 또렷 · 끌기도 막힘) · 옛 바이트 replace 덧 걷음 · id·키 무변 */   /* rpqa g1#34 — 흐림·막힘은 숫자 칸만(라벨 «Padding» 은 또렷) · title 은 손 닿는 감싼 div 에(옛: 감싼 div 째 pointer-events:none 이라 title 이 안 떴다) */
-      sec('appearance', appearanceSectionHTML({ prefix: 'icb', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'icb' }) }),   // 표준 Appearance A4 — Opacity 만(새 절 · 원 전체 = 옛 주석의 ㉡ «원 전체 투명도» 자리)
-      sec('position', positionSectionHTML({ prefix: 'icb', posEl: null, xy: false, rot: { p: 'icb', numberId: 'icb-rot-number', value: parseInt(block.dataset.rotation || '0'), flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } }),
+      sec('appearance', appearanceSectionHTML({ prefix: 'icb', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: std }), { fold: std ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'icb' }) }),   // 표준 Appearance A4 — Opacity 만(새 절 · 원 전체 = 옛 주석의 ㉡ «원 전체 투명도» 자리)
+      sec('position', positionSectionHTML({ prefix: 'icb', ...(std ? { posEl: block, flowAlign6: true } : { posEl: null, xy: false }), rot: { p: 'icb', numberId: 'icb-rot-number', value: parseInt(block.dataset.rotation || '0'), flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } }),
         { headTools: positionHeadToolsHTML({ prefix: 'icb', ialId: 'icb-float-toggle', ialOn: block.dataset.overlayBlock === 'true' }) })   /* 표준 Position P3(0.9.14 73행) — 머리 [슬라이드 모드][IAL] · 회전 = 옛 줄 + 슬라이드 모드 슬라이더 · id·키 무변 */,   // 플로팅 = Position(§2-1)
       // 옛 「Image」 절 + 원 안 블럭 넣기 = Content
       sec('content', `${hasImage ? `
@@ -84,15 +85,15 @@ export function showIconCircleProperties(block) {
         </select>
       </div>
       </div>`),
-      sec('fill', fillSectionHTML({ prefix: 'icb-fill', hiddenWhy: '', hidden: fillHiddenOf(block), on: _fillOn, colorHtml: colorFieldHTML({ idPrefix: 'icb-bg', hex: _lastFill, alpha: bgAlpha }) }),
-        { headTools: fillHeadToolsHTML({ prefix: 'icb-fill', on: _fillOn }) }),   // 표준 Fill F2-3 — 옛 «채움» 토글(icb-fill-toggle) → 머리 ＋ / 줄 −(없음 = 'transparent' = 옛 끔 값 · 편집 = 체커 · Figma 투명)
+      sec('fill', fillSectionHTML({ prefix: 'icb-fill', hiddenWhy: '', hidden: fillHiddenOf(block), on: _fillOn, ...(std ? { std: true } : {}) /* 미카사 34b ◑ · 지디 — 13540 ① 표준 꼴 = 눈 보임 · − 숨김(css:1528 data-std-form) · 빈 원 = ＋만(시안 ①) 그대로 */, colorHtml: colorFieldHTML({ idPrefix: 'icb-bg', hex: _lastFill, alpha: bgAlpha }) }),
+        { headTools: fillHeadToolsHTML({ prefix: 'icb-fill', on: _fillOn, std: std || undefined }), std: std || undefined }),   // F3-b — 범위 안 = 409④ 머리 접기 토글(에셋 꼴)   // 표준 Fill F2-3 — 옛 «채움» 토글(icb-fill-toggle) → 머리 ＋ / 줄 −(없음 = 'transparent' = 옛 끔 값 · 편집 = 체커 · Figma 투명)
       /* ★표준 Stroke 부품(현빈 261123 · 8910 strokestd2 4) — 없음 = data-border none(옛 키 · 옛 «없음» 고르기 그대로) · 머리 ＋ = 실선
          ★새 키 2(지디 261123 (가)): borderW·borderColor — 기본(3px · 편집기 토큰 --ui-border 가 지금 그리는 색)과 다를 때만 저장 → 옛 저장본 바이트 무변
          위치 = 안쪽 막힘(CSS border + 전역 box-sizing:border-box) · 옛 «스타일» select = line-style 슬롯(실선·점선 · 단계 3 팝오버로) */
       sec('stroke', strokeSectionHTML({ prefix: 'icb-stroke', color: _icbBc, alpha: parseAlphaFromColor(_icbBc), width: _icbBw, maxWidth: 20, align: 'inside', canAlign: false,
         alignWhy: '위치(안쪽·가운데·바깥) — 곧 지원 · 지금은 안쪽', on: borderV !== 'none',
         pop: { styles: STROKE_STYLES_SVG, style: borderV === 'none' ? 'solid' : borderV, styleId: 'icb-border-select', why: STROKE_POP_WHY.css } }),   // 단계 3-1: «스타일» = ⫶ 팝오버(옛 id icb-border-select · 실선·점선 — 이 블럭엔 «점» 없었음 · 옛 change 배선 그대로)
-        { headTools: strokeHeadToolsHTML({ prefix: 'icb-stroke', on: borderV !== 'none' }) }),
+        { fold: std ? 'open' : undefined   /* 현빈 13540 ⑨ 절 늘 펼침 */, headTools: strokeHeadToolsHTML({ prefix: 'icb-stroke', on: borderV !== 'none', fold: std }) }),
     ],
   });
 
@@ -100,6 +101,7 @@ export function showIconCircleProperties(block) {
   /* B1 — 오버레이(플로팅) 토글: prop-iconify.js 와 «같은» 공용 길(js/overlay-float.js · posElOf = 서클 «자기 자신»).
      ⛔정적 import 안 한다(같은 까닭 — unit 하네스 축소 복사). 원 안 자식(G14)은 블럭 안이라 통째로 뜬다. */
   window.wireFloatToggle?.({ block, buttonId: 'icb-float-toggle', rerender: () => showIconCircleProperties(block) });
+  if (std) window.wireFloatPosition?.({ block, xId: 'icb-x-number', yId: 'icb-y-number' });   // QA34 3-5 — f3 범위 = Position Alignment·X/Y(아이코니파이·목업과 같은 공용 길 · posElOf = 서클 자기 자신) · 끔 = 옛 회전 줄만
   /* 프로토 Z6-C — 샘플 그림 줄(js/radial-arrange.js · 배치 프레임의 칸에서만 나온다). */
   window.wireCircleSampleRow?.(block, () => showIconCircleProperties(block));
 

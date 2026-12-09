@@ -21,6 +21,8 @@ async function insert(page, entry, arg) {
   await page.waitForFunction(() => !!document.querySelector('#panel-right .prop-block-name'), null, { timeout: 5000 });
   return errs;
 }
+// ★기대 바뀜(e23037407·8b7f4cbbf C8 A · 13077/12829) — 정렬 단추 줄 = Component Kind 절 끝 · 라벨 span.prop-label «정렬» (Layout «Alignment» 걷음)
+const kindAlign = (page, sel) => page.evaluate((sel) => { const g = document.querySelector('#panel-right .prop-section[data-sec="kind"] ' + sel); const p = g?.previousElementSibling; return p?.classList.contains('prop-label') ? p.textContent.trim() : null; }, sel);
 const prevLabel = (page, sel) => page.evaluate((sel) => { const g = document.querySelector('#panel-right ' + sel); const p = g?.previousElementSibling; return p?.classList.contains('prop-field-label') ? p.textContent.trim() : null; }, sel);
 
 test('G#6·#26 chat — Typography 크기 칸 라벨 · 별점 막힘 칸 title', async ({ page }) => {
@@ -39,13 +41,13 @@ test('G#6·#26 chat — Typography 크기 칸 라벨 · 별점 막힘 칸 title'
 
 test('G#18 step 정렬 줄 «Alignment»', async ({ page }) => {
   const errs = await insert(page, 'addStepBlock');
-  expect(await prevLabel(page, '#stb-align-group')).toBe('Alignment');
+  expect(await kindAlign(page, '#stb-align-group')).toBe('정렬');
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
 test('G#20 label-group 정렬 줄 «Alignment»', async ({ page }) => {
   const errs = await insert(page, 'addLabelGroupBlock');
-  expect(await prevLabel(page, '.prop-section[data-sec="layout"] .prop-align-group')).toBe('Alignment');
+  expect(await kindAlign(page, '.prop-align-group')).toBe('정렬');
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 

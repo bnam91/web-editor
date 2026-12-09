@@ -13,7 +13,7 @@ const src = (p) => fs.readFileSync(path.join(ROOT, 'js', 'props', `prop-${p}.js`
 const ANN = src('annotation'), CRT = src('cert');
 
 test('R1a Annotation Position 몸 = 표준 positionSectionHTML(손짠 dx/dy 줄 걷힘)', () => {
-  assert.match(ANN, /sec\('position', positionSectionHTML\(\{ prefix: 'annot', posEl: block \}\)/);
+  assert.match(ANN, /sec\('position', positionSectionHTML\(\{ prefix: 'annot', (flowAlign6: compTabInScope\(block\), )?posEl: block \}\)/);   // ★기대 바뀜(S0-5 흐름 정렬 6 · ⑤) — flowAlign6 인자 하나 덧(f5 깃발 문)
   assert.doesNotMatch(ANN, /<input type="number" class="prop-number" id="annot-label-(dx|dy)"/);
 });
 test('R1b dx/dy = special «Label Offset» 표준 숫자 슬롯 · 같은 id · 라벨 끌기 · 되돌리기 단추 같이', () => {

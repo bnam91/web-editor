@@ -162,7 +162,7 @@ export const COMP_TAB_SCOPE = [
 ];   // + 75 페이지 = renderPanel(null, { page: true })(prop-page.js)
 /* ★0.9.14 S0-6(ULTRAPLAN-0914-PARALLEL §2) — 묶음 ①~⑦ 범위 = 묶음 깃발 뒤(묶음 머지 때 그 깃발만 켬) · 다 끔 = 위 목록만 = 옛 바이트 · 위 목록은 깃발과 무관하게 늘 범위
  *  Component 칸 0 블럭(23 선 · 24 화살표 · 34 간격 등)도 깃발 켜면 탭 줄 + Component 흐림(COMP_NONE_WHY · mountPanelTabs panelHasComp) */
-export const COMP_TAB_FAMILY = { f1: false, f2: false, f3: false, f4: false, f5: false, f6: false, f7: false };
+export const COMP_TAB_FAMILY = { f1: false, f2: false, f3: true, f4: true, f5: true, f6: false, f7: false };   // ⑤ f5 켬(F5-a·b · tp/0914-F5-sticker) · ③ f3 켬(F3 · 아이콘원·아이콘·목업) · ④ f4 켬(F4 · 도형·그라디언트·구분선·간격)
 export const COMP_TAB_FAMILY_SEL = Object.freeze({
   f1: ['.frame-block[data-buzz]', '.frame-block[data-banner-preset]'],   // ① 프레임(prop-frame · prop-frame-buzz) — 그 밖 프레임은 위 28 줄
   f2: ['.grid-block'],   // ② 옛 그리드(prop-grid)

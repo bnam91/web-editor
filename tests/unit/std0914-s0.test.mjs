@@ -179,33 +179,36 @@ const BLOCKS = [
   ['no-such-block', {}],
 ].map(([c, a]) => ({ name: `${c}${JSON.stringify(a)}`, b: blk(c, a) }));
 
-test('O5 COMP_TAB_FAMILY — 구조(f1~f7 · 전부 false · 선택자 표)', () => {
+/* ★기대 바뀜(0.9.14 묶음 머지 ⑤③④⑥ · 탑 261209 MERGE-PLAN-3456 §4 · 통합 줄 첫 머지 = ⑤) — 출고 = 머지한 묶음 깃발만 켬(머지마다 한 이름 보탬) · 판정(선택자·범위)은 그대로 */
+const SHIP_ON = ['f3', 'f4', 'f5'];   // 통합 줄 ⑤ → ③ → ④
+test('O5 COMP_TAB_FAMILY — 구조(f1~f7 · 출고 = 머지한 묶음만 켬 · 선택자 표)', () => {
   assert.deepEqual(Object.keys(nPF.COMP_TAB_FAMILY), ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7']);
-  assert.ok(Object.values(nPF.COMP_TAB_FAMILY).every((v) => v === false), '출고 = 전부 끔');
+  assert.deepEqual(Object.entries(nPF.COMP_TAB_FAMILY).filter(([, v]) => v).map(([k]) => k), SHIP_ON, '출고 = 머지한 묶음 깃발만 켬');
   assert.deepEqual(Object.keys(nPF.COMP_TAB_FAMILY_SEL), Object.keys(nPF.COMP_TAB_FAMILY));
   assert.equal(oPF.COMP_TAB_FAMILY, undefined, '옛엔 없다');
 });
 /* ★C8b(현빈 13544)가 옛(9cb66a7b9)과 S0 통합 사이에 «09 태그 묶음» 한 줄을 범위 목록에 더했다 — S0 깃발과 무관한 의도된 차이 · 그 한 줄만 예외 */
 const C8B_ADDED = ['.label-group-block'];
 const oldIn = (b) => oPF.compTabInScope(b) || C8B_ADDED.some((q) => b.matches(q));
-test('O5 compTabInScope — 다 끔 = 옛 판정(+C8b 태그 묶음 한 줄)과 블럭마다 같다 · page 인자도', () => {
-  assert.deepEqual(nPF.COMP_TAB_SCOPE.map((r) => r[0]).filter((q) => !oPF.COMP_TAB_SCOPE.some((r) => r[0] === q)), C8B_ADDED, '옛 목록에 없던 줄 = 태그 묶음 한 줄뿐');
-  assert.equal(oPF.COMP_TAB_SCOPE.filter((r) => !nPF.COMP_TAB_SCOPE.some((n) => n[0] === r[0])).length, 0, '옛 줄은 하나도 안 빠졌다');
-  for (const { name, b } of BLOCKS) assert.equal(nPF.compTabInScope(b), oldIn(b), name);
-  for (const pg of [true, false]) assert.equal(nPF.compTabInScope(null, pg), oPF.compTabInScope(null, pg));
-});
 /* 깃발 켠 사본 — 새 _panel-frame.js 의 COMP_TAB_FAMILY 한 줄만 바꿔 같은 폴더에 둔다(상대 import 그대로 쓰려고) */
 const PFSRC = fs.readFileSync(path.join(NEW_DIR, 'js/props/_panel-frame.js'), 'utf8');
 const FLAGLINE = /export const COMP_TAB_FAMILY = \{[^}]*\};/.exec(PFSRC)?.[0];
 assert.ok(FLAGLINE, 'COMP_TAB_FAMILY 선언을 못 찾음');
 const FAMS = ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7'];
 const ON = {};
-for (const f of [...FAMS, 'all']) {
+for (const f of [...FAMS, 'all', 'none']) {   // none = 다 끈 사본(§4 ② · 출고가 깃발을 켜도 «다 끔» 판정을 잰다)
   const flags = FAMS.map((k) => `${k}: ${f === 'all' || f === k}`).join(', ');
   const file = `_panel-frame-on-${f}.js`;
   fs.writeFileSync(path.join(NEW_DIR, 'js/props', file), PFSRC.replace(FLAGLINE, `export const COMP_TAB_FAMILY = { ${flags} };`));
   ON[f] = await imp(NEW_DIR, file);
 }
+/* ★«다 끔» 시험 = 아래 ON 사본(none)을 쓰므로 사본 만든 «뒤»로 옮김(자리만 · 3456 머지) */
+test('O5 compTabInScope — 다 끔 = 옛 판정(+C8b 태그 묶음 한 줄)과 블럭마다 같다 · page 인자도', () => {
+  assert.deepEqual(nPF.COMP_TAB_SCOPE.map((r) => r[0]).filter((q) => !oPF.COMP_TAB_SCOPE.some((r) => r[0] === q)), C8B_ADDED, '옛 목록에 없던 줄 = 태그 묶음 한 줄뿐');
+  assert.equal(oPF.COMP_TAB_SCOPE.filter((r) => !nPF.COMP_TAB_SCOPE.some((n) => n[0] === r[0])).length, 0, '옛 줄은 하나도 안 빠졌다');
+  for (const { name, b } of BLOCKS) assert.equal(ON.none.compTabInScope(b), oldIn(b), name);   // ★기대 바뀜(§4 ②) — «다 끔» = 다 끈 사본(출고는 깃발 켬)
+  for (const pg of [true, false]) assert.equal(ON.none.compTabInScope(null, pg), oPF.compTabInScope(null, pg));
+});
 for (const f of FAMS) {
   test(`O5 compTabInScope — ${f} 켬 = 그 가족 선택자만 새로 범위 안 · 나머지는 옛 그대로`, () => {
     const famSel = nPF.COMP_TAB_FAMILY_SEL[f];
@@ -225,7 +228,7 @@ test('O5 compTabInScope — 다 켬 = 옛 ∪ 가족 · 선(line)은 f4 켜야 �
   for (const { name, b } of BLOCKS) assert.equal(ON.all.compTabInScope(b), oldIn(b) || sels.some((q) => b.matches(q)), name);
   const line = blk('shape-block', { 'data-shape-type': 'line' });
   assert.equal(ON.all.compTabInScope(line), true);
-  assert.equal(nPF.compTabInScope(line), false, '출고(끔) 선 = 탭 줄 0');
+  assert.equal(ON.none.compTabInScope(line), false, '다 끔 선 = 탭 줄 0');   // ★기대 바뀜(§4 ③) — 출고 사본 대신 다 끈 사본
 });
 
 /* ───────── O6 section order grid ───────── */

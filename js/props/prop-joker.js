@@ -1,6 +1,6 @@
 import { propPanel } from '../globals.js';
 import { blockHeaderHTML } from './_helpers.js';
-import { renderPanel, sec } from './_panel-frame.js';
+import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222 DS-POSITION-STD-REST-01)
 import { wireFloatToggle, posElOf, isFloat } from '../overlay-float.js';   // 234 IAL 모든 블럭(현빈 00:57)
 
@@ -26,7 +26,7 @@ export function showJokerProperties(jb) {
       id: jb.id,
     }),
     /* 표준 Position — 조커는 흐름 안에서도 X/Y «씀»(옛 그대로 translate · 떠 있으면 left/top) = 부품 liveXY · 옛 X/Y 슬라이더 걷음(숫자 칸 id·범위 clamp·키 offsetX/Y 무변) · 회전 없음 */
-    sections: [sec('position', positionSectionHTML({ prefix: 'joker', posEl: null, xy: false, liveXY: { xId: 'joker-x-number', yId: 'joker-y-number', x: currentX, y: currentY } }), { headTools: positionHeadToolsHTML({ prefix: 'joker', ialId: 'joker-float-toggle', ialOn: isFloat(posElOf(jb)), rotCan: false }) })],
+    sections: [sec('position', positionSectionHTML({ prefix: 'joker', posEl: posElOf(jb), flowAlign6: compTabInScope(jb), xy: false, liveXY: { xId: 'joker-x-number', yId: 'joker-y-number', x: currentX, y: currentY } }), { headTools: positionHeadToolsHTML({ prefix: 'joker', ialId: 'joker-float-toggle', ialOn: isFloat(posElOf(jb)), rotCan: false }) })],
   });
 
   if (window.setRpIdBadge) window.setRpIdBadge(jb.id || null);
