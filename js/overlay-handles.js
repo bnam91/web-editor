@@ -1167,7 +1167,7 @@ function _onAssetResizeHandleMouseDown(e, ab, dir) {
     // 최대폭 복귀 시 ''로 지우면 패딩제외(full-bleed)의 calc()가 사라진다 → 공유 헬퍼로 복원 (08-27)
     /* 폭+음수마진 «세트»로 — 양방향 다(prop-page.js applyAssetWidth). width 단독이면
        최대폭 쪽은 우측이 잘리고, 줄이는 쪽은 풀블리드 음수마진이 남는다(2026-09-20 QA). */
-    if (_snapped && _bleed0) { ab.style.width = newW + 'px'; ab.style.marginLeft = _bleed0.ml; ab.style.marginRight = _bleed0.mr; }   // 지디 #2 — 자석이 맞춘 틱 = 폭만(패딩 제외 margin = 쥔 때 짝)
+    if (_snapped && _bleed0 && newW < 860) { ab.style.width = newW + 'px'; ab.style.marginLeft = _bleed0.ml; ab.style.marginRight = _bleed0.mr; }   // 지디 #2 — 자석이 맞춘 틱 = 폭만(패딩 제외 margin = 쥔 때 짝) · 꽉 참(≥860) = 아래 옛 applyAssetFullBleed(calc + 음수 margin) 길(탑 잔손)
     else if (window.applyAssetWidth) window.applyAssetWidth(ab, newW);
     else if (newW >= 860) window.applyAssetFullBleed?.(ab);
     else { ab.style.width = newW + 'px'; ab.style.marginLeft = ''; ab.style.marginRight = ''; }
