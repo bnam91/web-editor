@@ -42,6 +42,7 @@ test('W1 흐린 칸 = 감싸개·라벨·손잡이 모두 까닭 · «끌면 바
       const grip = c.match(/<span class="prop-xy-label[^"]*"[^>]*>/)[0];
       assert.ok(grip.includes(WHY), `${name}: 손잡이 title 에 까닭 — ${grip}`);
       assert.ok(!grip.includes('끌면 바뀐다'), `${name}: 손잡이에 «끌면 바뀐다» 없음`);
+      for (const tag of `<div${c}`.match(/<[a-z][^>]*>/g)) assert.ok((tag.match(/ title="/g) || []).length <= 1, `${name}: title 두 벌 — ${tag}`);   // C34 — 말풍선 위 칸 tbTitle 과 겹침
       for (const m of c.matchAll(/(?:title|aria-label)="([^"]*)"/g)) assert.ok(!m[1].includes('layout-pad-'), `${name}: 칸 키 흘림 — ${m[0]}`);
     }
   }
