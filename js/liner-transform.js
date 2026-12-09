@@ -798,7 +798,8 @@ function linerFitOnResize(host) {
     const r = normRadius(cfg.radius);
     if (!((cfg.preset === 'arc-up' || cfg.preset === 'arc-down') && r > 0)) continue;
     const shrunk = () => { const m = findLinerMirror(block), t = block.querySelector('svg.lnr-svg text'); if (!m || !t) return false;
-      const u = safeFontPx(m.style.fontSize, safeFontPx(getComputedStyle(m).fontSize, 28)); return (parseFloat(t.getAttribute('font-size')) || u) < u - 0.5; };
+      const px = (x, fb) => { const n = parseInt(x); return Number.isFinite(n) && n > 0 ? n : fb; };   // applyLiner safeFontPx 와 같은 식(상한 800 = 그 함수 지역 · 여기선 «줄었나» 견줌만이라 뺌)   // ★R7 긴 글(탑 c8b-4 14c145597) — 옛: applyLiner 안 지역 safeFontPx 를 불러 ReferenceError → 손잡이 onUp 이 여기서 던져 반지름·이력 push 둘 다 빠짐
+      const u = px(m.style.fontSize, px(getComputedStyle(m).fontSize, 28)); return (parseFloat(t.getAttribute('font-size')) || u) < u - 0.5; };
     if (!shrunk()) continue;
     let lo = Math.max(8, Math.ceil((block.__lnrUserLen || 0) / (2 * Math.PI)) + 1), hi = r;
     if (lo >= hi) continue;
