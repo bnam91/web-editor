@@ -6,6 +6,7 @@ import { strokeDefsMarkup } from '../props/text-stroke-filter.js';   /* ★1012t
 import { neutralizeRedactForH2C, stripEditorOnlyForCapture, neutralizeEmptyImageCheckerForCapture, restRuntimeForArtifact } from './capture-safety.js';
 import { collectCanvasCss } from './export-css-collect.js';
 import { adoptedUrlFor } from './asset-externalize.js';
+import { sweepPadHintVars } from '../props/prop-page.js';   /* 패딩 띠 인라인 변수 쓸기 한 벌(접두사 --gdt-pad-) */
 
 const CANVAS_W = 860;
 
@@ -122,6 +123,9 @@ async function exportHTMLFile() {
        .sec-bg-proxy·.img-edit-hint·.img-boundary/미입력 placeholder 가림/상태 클래스 일괄 제거는
        전부 그 한 벌이 한다. 아래에 남는 것은 «단독 HTML 에만» 필요한 것들이다. */
   stripEditorOnlyForCapture(clone);
+  /* 패딩 띠(편집 보조) 인라인 변수 — 저장 길(section-serialize.js 접두사 쓸기)과 같은 문 · 이 클론은 serializeCleanRoot 를 안 거친다(pad-band B3).
+     gdt-pad-on 은 document.body 에만 붙고 body 는 클론에 없다(아래 <body> 는 맨 글) · 그 규칙은 export-css-collect EDITOR_ONLY_SEL 이 거른다. */
+  sweepPadHintVars(clone);
   /* ★★움직이는 파티클을 ★«쉬는 꼴»로 — ★★HTML 은 ★★«문서»다 ⇒ ★같은 입력에 ★같은 출력이어야 한다.
      ★실측(2026-10-09): ★같은 문서를 ★두 번 내보내니 ★31,979자 vs ★34,197자 — ★★다른 글자가 나왔다.
        ★2차에 ★`translate(0,…) rotate(…)` 가 ★박혀 있었다 = ★★움직이던 ★한 프레임.
