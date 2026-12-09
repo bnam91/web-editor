@@ -525,20 +525,17 @@ test('D20 심플카드 표준 눈 = 글 영역 투명 + 제목 자동 어둡게 
   await expect.poll(async () => (await k()).title, { message: '다시 하기 = 숨김 상태' }).toBe('rgb(34, 34, 34)');
   await page.evaluate(() => { const d = JSON.parse(window.serializeProject()); document.getElementById('canvas').innerHTML = ''; window.applyProjectData(d); window.clearHistory?.(); });
   await expect.poll(async () => { const s = await k(); return [s.red, s.hid, s.title]; }, { message: '★저장 → 다시 열기 = 투명 · 어두운 제목 유지' }).toEqual([false, '1', 'rgb(34, 34, 34)']);
-  expect(errs, errs.join(' | ')).toEqual([]);
-});
-
-/* D20-guard — ⑥ 다른 블럭(인포카드): 표준 눈 = 칠 숨김만 · 제목·글자 색 키 손 0 */
-test('D20-guard 인포카드 표준 눈 = 칠만 숨김 · 글자 색 키 안 건드림', async ({ page }) => {
-  const errs = await bootBlk(page, 'addInfoCardBlock', 'infocard-block');
-  await page.evaluate(() => { const b = window.__b; b.dataset.bg = '#ff0000'; window.showInfoCardProperties(b); });
+  /* D20-guard(같은 부트) — ⑥ 다른 블럭(인포카드): 표준 눈 = 칠 숨김만 · 제목·글자 색 키 손 0 */
+  await page.evaluate(async () => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((x) => x.remove());
+    await window.addSection(); const sec = [...c.querySelectorAll('.section-block')].pop(); window.selectSection(sec); await window.addInfoCardBlock(); window.__b = sec.querySelector('.infocard-block'); window.selectBlock(window.__b.id); document.activeElement?.blur?.();
+    window.__b.dataset.bg = '#ff0000'; window.showInfoCardProperties(window.__b); });
   await page.waitForSelector('#ifc-fill-eye', { state: 'attached' });
   const colors = () => page.evaluate(() => JSON.stringify(Object.entries(window.__b.dataset).filter(([n]) => /color|bg$/i.test(n) && n !== 'bg').sort()));
   const before = await colors();
   await page.click('#ifc-fill-eye');
-  await expect.poll(() => page.evaluate(() => window.__b.getAttribute('data-fill-hidden')), { message: '★눈 = 숨김 키 1' }).toBe('1');
-  expect(await colors(), '★글자·부위 색 키 그대로').toBe(before);
-  expect(await page.evaluate(() => window.__b.dataset.bg), '★칠 값 그대로').toBe('#ff0000');
+  await expect.poll(() => page.evaluate(() => window.__b.getAttribute('data-fill-hidden')), { message: '★D20-guard 눈 = 숨김 키 1' }).toBe('1');
+  expect(await colors(), '★D20-guard 글자·부위 색 키 그대로').toBe(before);
+  expect(await page.evaluate(() => window.__b.dataset.bg), '★D20-guard 칠 값 그대로').toBe('#ff0000');
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
