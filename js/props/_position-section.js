@@ -31,7 +31,7 @@ export function positionHeadToolsHTML({ ialId = '', ialOn = false } = {}) {   //
  * @param {object} [o.liveXY]  ★예외 = 흐름 안에서도 X/Y «씀» { xId, yId, x, y, xMixed?, yMixed? } — Mixed = 빈 값 + placeholder «Mixed» + data-empty=invalid(_appearance-section _appCell 꼴 · FigCraft number_field_mixed · 멀티셀렉) — 프레임만(현빈 261121 «흐름 프레임 X/Y = translate 덧 이동» · 261124 14:13 (나) 예외 유지 · 6-2 disabled 는 다른 블럭만). 값·배선은 블럭 쪽(떠 있으면 offset · 아니면 translate)
  */
 export function positionSectionHTML({ prefix, posEl, xy = true, rot = null, liveXY = null, flowAlign, innerAlign = false, flowAlign6 = false }) {   // innerAlign = C7 담는 블럭(프레임 28) — 정렬 6 = 안의 블럭 정렬
-  const six = flowAlign6 && flowAlign !== false && xy && !liveXY && posEl && posEl.dataset?.overlayBlock !== 'true' && !posEl.classList?.contains('grid-block');
+  const six = flowAlign6 && flowAlign !== false && xy && !liveXY && posEl && posEl.dataset?.overlayBlock !== 'true';   // U10(지디) 그리드 담는 블럭도 옵트인이면 6 + X/Y · 안 넘기면 옛 바이트
   const place = (innerAlign ? floatAlignRowHTML({ inner: true }) : '') + (liveXY ? _liveXYHTML(liveXY) : six ? _flowAlign6HTML(flowAlign, flowCrossAxis(posEl)) + floatPositionRowHTML({ prefix, posEl, flowAlign: false }) : xy ? floatPositionRowHTML(flowAlign === undefined ? { prefix, posEl } : { prefix, posEl, flowAlign }) : '');   // 떠 있음 = S1-4 · 흐름 = disabled(6-2) — 둘 다 공용 한 곳(overlay-float)
   if (!rot) return place;
 
