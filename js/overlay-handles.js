@@ -1167,7 +1167,11 @@ function _onAssetResizeHandleMouseDown(e, ab, dir) {
     // 최대폭 복귀 시 ''로 지우면 패딩제외(full-bleed)의 calc()가 사라진다 → 공유 헬퍼로 복원 (08-27)
     /* 폭+음수마진 «세트»로 — 양방향 다(prop-page.js applyAssetWidth). width 단독이면
        최대폭 쪽은 우측이 잘리고, 줄이는 쪽은 풀블리드 음수마진이 남는다(2026-09-20 QA). */
-    if (_snapped && _bleed0 && newW < 860) { ab.style.width = newW + 'px'; ab.style.marginLeft = _bleed0.ml; ab.style.marginRight = _bleed0.mr; }   // 지디 #2 — 자석이 맞춘 틱 = 폭만(패딩 제외 margin = 쥔 때 짝) · 꽉 참(≥860) = 아래 옛 applyAssetFullBleed(calc + 음수 margin) 길(탑 잔손)
+    const _bl = _bleed0 ? (-parseFloat(_bleed0.ml) || 0) + (-parseFloat(_bleed0.mr) || 0) : 0;   // 쥔 때 음수 margin 짝 합(패딩 제외 폭 덧)
+    if (_snapped && _bleed0 && newW < 860) { ab.style.width = newW + 'px'; ab.style.marginLeft = _bleed0.ml; ab.style.marginRight = _bleed0.mr; }   // 지디 #2 — 자석이 맞춘 틱 = 폭만(패딩 제외 margin = 쥔 때 짝)
+    /* BL2(탑 잔손 · 대성 261210) — 꽉 참(≥860)이면 패딩 제외 폭 calc(100% + 짝 합) + 쥔 때 margin 짝(px 로 안 굳음).
+       ⛔옛 applyAssetFullBleed 로 넘기지 않는다 — 그 길의 padX(effectiveSectionPadX)는 프레임 안 에셋에서 0 이라 폭만 지우고 margin 은 남긴다(패널 토글 = 섹션 padX · 두 출처 어긋남 = 별건 · 지디 판) */
+    else if (_bleed0 && newW >= 860 && _bl > 0) { ab.style.width = `calc(100% + ${_bl}px)`; ab.style.marginLeft = _bleed0.ml; ab.style.marginRight = _bleed0.mr; }   // 꽉 참 = 옛 길(applyAssetWidth → applyAssetFullBleed «최대폭 = 풀블리드 세트 복원»)과 같은 뜻 · 손 값이 860 으로 잘려 자석 값과 같으면 _snapped 거짓이라 자석 여부 안 봄
     else if (window.applyAssetWidth) window.applyAssetWidth(ab, newW);
     else if (newW >= 860) window.applyAssetFullBleed?.(ab);
     else { ab.style.width = newW + 'px'; ab.style.marginLeft = ''; ab.style.marginRight = ''; }
