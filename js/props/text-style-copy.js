@@ -46,7 +46,7 @@ const _isLabel = (ce) => ce.classList.contains('tb-label');
 const _isBubble = (tb) => tb.classList.contains('speech-bubble-block');
 /* 정렬이 «글자 정렬»인 블럭 — 라벨은 알약 상자 위치(tb.textAlign)라 글자 모양이 아니다. */
 const _alignApplies = (tb, ce) => !_isLabel(ce);
-/* Stroke 절이 있는 블럭 — prop-text-template.js _strokeSec 의 조건과 같다(liner 는 대상 밖 · 아이콘텍스트는 .text-block 이 아니라 대상 밖). */
+/* Stroke 복사 대상 — 패널 절 조건(prop-text-template.js · 281 뒤 말풍선·아이콘글도 절 있음)과 «다르다»: 말풍선은 복사 밖(글 블럭 inside 가 말풍선으로 옮지 않게 · r1 F4 = 0.9.15) · 라벨 밖 · 아이콘텍스트는 .text-block 이 아니라 이 길 밖. */
 const _strokeApplies = (tb, ce) => !(_isBubble(tb) || _isLabel(ce));
 
 const ALIGN_OF = { left: 'left', start: 'left', center: 'center', right: 'right', end: 'right' };

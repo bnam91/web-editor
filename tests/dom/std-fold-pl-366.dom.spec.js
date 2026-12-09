@@ -4,6 +4,7 @@
  *   L1 글 블럭 Layout 묶음 머리 = [슬라이드 모드][접기] 순 · 처음 펼침 · 누르면 몸(Size·Layout·Padding) 접힘
  *   K1 [지킴] 범위 밖 블럭(모달 38) = 접기 토글 0(옛 바이트)
  *   K2 [지킴] 저장 바이트 = 접고 펴도 그대로
+ *   K3 ★기대 바뀜(S0-6) 다각형·벡터·에셋 = Layout 접기 있음 · 조커만 0
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --retries=0 tests/dom/std-fold-pl-366.dom.spec.js
  */
 const { test, expect } = require('@playwright/test');
@@ -73,9 +74,9 @@ test('K1 [지킴] 범위 밖 블럭(모달) = 접기 토글 0', async ({ page })
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-/* K3(표준 덤프 8910 58224a7 · 탑 판정 «에셋 14~19 Layout = 표준 보기에 없음 → 판정 거리»): Layout 묶음 접기 = 표준에 있는 블럭만
- *   26 다각형 · 69 벡터 = 표준 Layout 머리 [슬라이드]만(접기 0 · layout_v1.23 lay-123) · 14~19 에셋 · 56 조커 = 표준 Layout 없음 → 접기 0 · Position 접기는 그대로 */
-test('K3 [지킴] 다각형 · 벡터 · 에셋 · 조커 = Layout 접기 0 · Position 접기 있음', async ({ page }) => {
+/* K3(★기대 바뀜 · S0-6 079809ec6 · LAYOUT_FOLD_SKIP = 56 조커뿐 — 8910 layout_v1.27~ · 현빈 12383·12385 «모든 절에 엔드슬롯 토글» · 옛 58224a7 덤프 근거 걷음):
+ *   옛 = 26 다각형 · 69 벡터 · 14~19 에셋 · 56 조커 전부 Layout 접기 0 → 지금 = 다각형 · 벡터 · 에셋은 Layout 접기 «있음» · 조커만 0(Layout 절 = ③ 몫) · Position 접기는 그대로 */
+test('K3 다각형 · 벡터 · 에셋 = Layout 접기 있음 · 조커 = 0 · Position 접기 있음', async ({ page }) => {
   const errs = await scene(page, "window.addShapeBlock('polygon')");
   const r = await page.evaluate(async () => {
     const out = {};
@@ -87,7 +88,9 @@ test('K3 [지킴] 다각형 · 벡터 · 에셋 · 조커 = Layout 접기 0 · P
     window.selectSection(s); window.addJokerBlock?.(); out.joker = one('.joker-block', 'showJokerProperties');
     return out; });
   console.log('[K3 실측]', JSON.stringify(r));
-  for (const [k, v] of Object.entries(r)) if (v) expect([k, v.lay], `[지킴] ${k} Layout 접기 0`).toEqual([k, false]);
+  for (const k of ['polygon', 'vector', 'asset']) expect(r[k], `[전제] ${k} 블럭이 만들어짐`).not.toBeNull();   // 양성대조 — 못 만들었으면 아래 «있음» 판정이 빈 칸을 통과시킨다
+  for (const k of ['polygon', 'vector', 'asset']) expect([k, r[k]?.lay], `★${k} Layout 접기 있음(옛 = 0)`).toEqual([k, true]);   // ★기대 바뀜
+  if (r.joker) expect(['joker', r.joker.lay], '[지킴] 조커 Layout 접기 0').toEqual(['joker', false]);   // 그대로(LAYOUT_FOLD_SKIP 에 남은 하나)
   expect(r.polygon?.pos, 'Position 접기는 있음(다각형)').toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });

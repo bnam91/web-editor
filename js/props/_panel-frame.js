@@ -128,8 +128,8 @@ export const panelRenderGen = () => _renderGen;
 /* ★366 P·L(현빈 12581 · 지디 · 탑 판정 ⑯) — 범위 패널만(옵트인 · 범위 밖 = 옛 바이트): Position 절 = 처음 접힘(position_v1.3) · Layout 묶음 = 머리 끝 접기 · 처음 펼침(layout_v1.20)
  *  범위 = COMP_TAB_SCOPE 26(compTabInScope) — 갈래 끝 넷(23 선 · 24 화살표 · 34 간격 · 72 다중 선택)은 다음 커밋 · 이미 fold 를 넘긴 절은 그대로 */
 const STD_FOLD_366 = { position: 'open',   /* C7 v1.6(13259) 처음 펼침 */ size: 'open', layout: 'open', padding: 'open' };
-/* 표준 덤프(8910 58224a7) — Layout 묶음 접기가 «없는» 블럭: 26 다각형·69 벡터(머리 [슬라이드]만 · v1.23 lay-123) · 14~19 에셋·56 조커(표준 Layout 없음 = 판정 거리) */
-const LAYOUT_FOLD_SKIP = '.shape-block[data-shape-type="polygon"], .vector-block, .asset-block, .joker-block';
+/* Layout 묶음 접기가 «없는» 블럭 = 56 조커뿐(Layout 절 = ③ 몫) — 14~19 에셋·26 다각형·69 벡터는 접기 켬(8910 layout_v1.27~ · 현빈 12383·12385 «모든 절에 엔드슬롯 토글» · STD-VS-APP-13684 12행 · 옛 58224a7 덤프 근거 걷음) */
+const LAYOUT_FOLD_SKIP = '.joker-block';
 const _withStdFolds = (sections, block) => {
   const noLay = !!block?.matches?.(LAYOUT_FOLD_SKIP);
   return sections.map((s) => (s && typeof s === 'object' && !s.fold && STD_FOLD_366[s.key] && !(noLay && s.key !== 'position') ? { ...s, fold: STD_FOLD_366[s.key] } : s));
@@ -227,20 +227,23 @@ function _setPanelTab(k) {
  *  ★한 패널에 Template 절 하나: 패널이 이미 template 절을 내면(프레임 «컴포넌트로 저장» · QA 티켓) 안 붙인다. 섹션은 블럭 아님. */
 const _P8 = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 4.5 6 7.5l3-3"/></svg>';   // ★현빈 12777(탑 ③) — 머리 여닫이 그림 = 셰브론(접힘 아래 · 펼침 위 · prop-grid _GRD_FOLD_DN/UP · _helpers _FOLD_P/M 와 같은 바이트)
 const _M8 = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 7.5 6 4.5l3 3"/></svg>';
-export function blockTemplateSection(block, sections = []) {
+/* S0 옵션(대성 ① T2) — opts.force = 고르개·«template 절 이미 있음» 검사 건너뜀(프레임 자기 Template 절) · opts.bodyOnly = sec 없이 여닫이 단추 + 폼 마크업만(→ 그 뒤 wireBlockTemplate(block)) */
+export function blockTemplateSection(block, sections = [], opts = {}) {
   const sel = typeof window !== 'undefined' ? window.SECTION_BLOCK_TYPE_SEL : '';
-  if (!sel || !block?.matches?.(sel) || sections.some((x) => x.key === 'template')) return null;
-  return sec('template', `
+  if (!opts.force && (!sel || !block?.matches?.(sel) || sections.some((x) => x.key === 'template'))) return null;
+  const form = `
       <div class="prop-tpl-form" id="blk-tpl-form" hidden>
         <input type="text" class="tpl-name-input" id="blk-tpl-name" placeholder="템플릿 이름" aria-label="템플릿 이름">
         <select class="prop-select prop-tpl-folder" id="blk-tpl-folder" aria-label="폴더"></select>
         <input type="text" class="tpl-name-input" id="blk-tpl-folder-new" placeholder="새 폴더 이름..." aria-label="새 폴더 이름" hidden>
         <input type="text" class="tpl-name-input" id="blk-tpl-tags" placeholder="태그 (쉼표 구분)" aria-label="태그">
         <button type="button" class="prop-action-btn primary" id="blk-tpl-save">블록 템플릿으로 저장</button>
-      </div>`, { id: 'blk-tpl-section', headTools: `
-        <button type="button" class="prop-chain-btn" id="blk-tpl-toggle" title="블록 템플릿으로 저장 — 펼치기" aria-expanded="false">${_P8}</button>` });
+      </div>`, tog = `
+        <button type="button" class="prop-chain-btn" id="blk-tpl-toggle" title="블록 템플릿으로 저장 — 펼치기" aria-expanded="false">${_P8}</button>`;
+  if (opts.bodyOnly) return tog + form;
+  return sec('template', form, { id: 'blk-tpl-section', headTools: tog });
 }
-function wireBlockTemplate(block) {
+export function wireBlockTemplate(block) {   // S0-6 T2 — 프레임 Template 절이 표준 «블록 템플릿으로 저장» 폼을 끼울 때 부름(대성 DESIGN-①-frame §5)
   const $ = (id) => document.getElementById(id);
   const tog = $('blk-tpl-toggle'), form = $('blk-tpl-form'), folder = $('blk-tpl-folder'), fnew = $('blk-tpl-folder-new');
   if (!tog || !form) return;

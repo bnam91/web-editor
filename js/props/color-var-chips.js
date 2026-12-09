@@ -90,9 +90,11 @@ export function renderColorVarChips(container, { activeName = null } = {}) {
     return;
   }
   container.hidden = false;
+  const off = container.getAttribute?.('aria-disabled') === 'true';   // S0-4 못 받는 블럭(fillVarChipsHTML 막힌 줄) — 칩은 보이되 disabled · 까닭 = 줄 title
   container.innerHTML =
-    `<span class="cv-chips-label" title="정의된 컬러 변수 — 클릭하면 동적 바인딩">VAR</span>` +
+    (off ? `<span class="cv-chips-label">VAR</span>` : `<span class="cv-chips-label" title="정의된 컬러 변수 — 클릭하면 동적 바인딩">VAR</span>`) +
     names.map(n => _chipHtml(n, vars[n], n === activeName)).join('');
+  if (off) container.querySelectorAll('.cv-chip').forEach(b => { b.disabled = true; b.removeAttribute('title'); });
 }
 
 /**
@@ -116,7 +118,7 @@ export function wireColorVarChips({ container, getActiveName, onPick, getFallbac
   // 칩 클릭 → var() 바인딩 요청
   container.addEventListener('click', (e) => {
     const chip = e.target.closest('.cv-chip');
-    if (!chip) return;
+    if (!chip || container.getAttribute('aria-disabled') === 'true') return;
     e.preventDefault();
     const name = chip.dataset.cvName;
     const hex  = chip.dataset.cvHex;
