@@ -4,7 +4,7 @@
  *   M1 보통 프레임 회전 끌기(#ss-rotate-deg-scrub) 한 번 = pushHistory 한 번 · ⌘Z 한 번 = 앞 각도(지디 ⑦ 관리자 문 리뷰 r1 M1 · prop-frame.js wireRotRow 두 번 = merge 찌꺼기)
  *   M2 칸 선(.fg-lines) 든 새 그리드 저장본 열기만(+ 배율·창 크기 = 편집 아님) = 저장 예약 0(hasUnsavedChanges false · 'saving' 0) · 행동만(명부 단언 0 — 네갭 고침 = 감시 판정에만 층 술어 · 명부 넣으면 PNG·HTML 캡처에서 칸 선 사라짐 · 지디 수렴 · 대성 261210)
  *   M2b [양성대조 · 지킴] 칸 선 든 그리드 HTML 내보내기 = 칸 선 층(.fg-lines) 그대로 실림
- *   BL 패딩 제외 에셋(패딩 제외 토글 · 음수 margin) 프레임 안쪽 가운데 선 자석에 붙게 코너 손잡이 끌기 → 붙은 뒤 data-full-bleed·음수 margin 그대로 · 폭만 바뀜(지디 #2 · overlay-handles.js cellMagnetResize 콜백)
+ *   BL 패딩 제외 에셋(패딩 제외 토글 · 음수 margin) 프레임 안쪽 오른 변 자석에 붙게 코너 손잡이 끌기(가운데 선 = 칸만) → 붙은 뒤 data-full-bleed·음수 margin 그대로 · 폭만 바뀜(지디 #2 · overlay-handles.js cellMagnetResize 콜백)
  *   값 넣기·고름·끌기 = 진짜 마우스·키 · 관리자 켬 = __admin._forceState(새 그리드 차림)
  * ⛔고정 대기 0 · 공유 하네스 손 0 · 인텔 = 문법만(판 = 인텔 줄) */
 const { test, expect } = require('@playwright/test');
@@ -184,17 +184,18 @@ test('BL 패딩 제외 에셋(data-full-bleed · 음수 margin) 이웃 폭 자�
   }
   const b0 = tried[tried.length - 1];
   expect(neg(b0), `[차림:패딩 제외 = 음수 margin · 토글 자취 ${JSON.stringify(tried)}]`).toBe(true);
-  /* 자석 과녁 = 프레임 안쪽 가운데 선(overlay-handles.js cellMagnetResize · 94 칸 자석 + 96 칸·프레임 턱 — 이웃 «폭»은 과녁 아님 · BL 2판 403 = 안 붙음) */
-  const mid = await page.evaluate((id) => { const f = document.getElementById(id), r = f.getBoundingClientRect(), cs = getComputedStyle(f); const l = r.left + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft), rr = r.right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight); return (l + rr) / 2; }, s.f);
+  /* 자석 과녁 = 보통 프레임 «안쪽 오른 변»(smart-guides.js:465-469 resizeSnap · 가운데 선 = 칸만 13131 · 이웃 폭 과녁 아님 · 네갭 가름 대성 261210) */
+  const inR = await page.evaluate((id) => { const f = document.getElementById(id), r = f.getBoundingClientRect(), cs = getComputedStyle(f); return r.right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight); }, s.f);
   const h = await page.evaluate(() => { const e = document.querySelector('#ss-handles-overlay .asset-overlay-handle.se'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
   expect(h, '[차림:에셋 코너 손잡이 se]').toBeTruthy();
   const right0 = await page.evaluate((id) => document.getElementById(id).getBoundingClientRect().right, s.ab);
-  await page.evaluate(() => { window.__blSnap = []; const o = window.cellMagnetResize; window.cellMagnetResize = (...a) => { const r = o?.(...a); window.__blSnap.push(r ? { w: r.w } : null); return r; }; });   // 붙음 = 자석 함수가 값 돌려줌(재기만 · 동작 무변)
-  const dx = (mid + 3) - right0;
+  await page.evaluate(() => { window.__blSnap = []; const o = window.cellMagnetResize; window.cellMagnetResize = (...a) => { const r = o?.(...a); window.__blSnap.push({ hand: a[2], w: r ? r.w : null }); return r; }; });   // 붙음 = 자석 값 ≠ 손 값(실제로 끌어당김 · resizeSnap 은 늘 {w,h} 돌려줌 → «값 있음»은 헛초록)
+  const dx = (inR - 3) - right0;
   await page.mouse.move(h.x, h.y); await page.mouse.down(); await page.mouse.move(h.x + dx / 2, h.y, { steps: 4 }); await page.mouse.move(h.x + dx, h.y, { steps: 4 }); await page.mouse.up(); await frames2(page);
   const b1 = await look();
   const snaps = await page.evaluate(() => window.__blSnap || []);
-  expect(snaps.some(Boolean), `[차림:자석 붙음(cellMagnetResize 값 돌려줌) · 부름 ${snaps.length} · 붙은 수 ${snaps.filter(Boolean).length} · 폭 ${b0.w}→${b1.w}]`).toBe(true);
+  const pulled = snaps.filter((x) => x.w !== null && x.w !== x.hand);
+  expect(pulled.length > 0, `[차림:자석 붙음 = 자석 값 ≠ 손 값 · 부름 ${snaps.length} · 끌어당김 ${pulled.length} · 끝 ${JSON.stringify(snaps.slice(-2))} · 폭 ${b0.w}→${b1.w}]`).toBe(true);
   expect({ fb: b1.fb, padx: b1.padx, ml: b1.ml, mr: b1.mr }, 'BL 붙은 뒤 패딩 제외 키(data-full-bleed·data-use-padx)·음수 margin 그대로(폭만 바뀜)').toEqual({ fb: b0.fb, padx: b0.padx, ml: b0.ml, mr: b0.mr });
   expect(errs).toEqual([]);
 });
@@ -238,5 +239,46 @@ test('M2d [양성대조] 로드 뒤 내용 한 점 붙임 = 저장 예약 섬(�
   await page.evaluate((c) => { const g = document.createElement('div'); g.className = 'gap-block'; g.dataset.type = 'gap'; g.style.height = '40px'; document.getElementById(c).appendChild(g); }, s.cells[0]);
   await settle(page);
   await expect.poll(() => page.evaluate(() => window.hasUnsavedChanges() || window.__m2saving > 0), { message: 'M2d 내용 한 점 = 저장 예약 섬(훅 산 것)', timeout: 5000 }).toBe(true);
+  expect(errs).toEqual([]);
+});
+
+/* TP1~TP3(지디 판정 · 대성 261210 · be9 빨강 기대): 칸·범위 고름 = Template 몸 «블록 템플릿으로 저장» 다섯(blk-tpl-toggle·name·folder·tags·save) aria-disabled + 까닭 «칸 하나는 템플릿이 되지 않아요» · 눌러도 템플릿 0
+   · [지킴] 호스트 고름 = 펼침 → 이름 → 저장 = 템플릿 +1 · 템플릿 수 = saveBlockAsTemplate 부름 수(frame-std-f1 T-10 꼴 · 하네스는 파일 저장 못 잼) */
+const TPL_IDS = ['blk-tpl-toggle', 'blk-tpl-name', 'blk-tpl-folder', 'blk-tpl-tags', 'blk-tpl-save'];
+const TPL_WHY = '칸 하나는 템플릿이 되지 않아요';
+const tplSpy = (page) => page.evaluate(() => { const o = window.saveBlockAsTemplate; window.__tplCalls = []; window.saveBlockAsTemplate = (...a) => { window.__tplCalls.push([a[0]?.id, a[1]]); return o?.(...a); }; });
+const tplLook = (page) => page.evaluate(({ ids, why }) => Object.fromEntries(ids.map((id) => { const e = document.querySelector('#panel-right #' + id); if (!e) return [id, '없음'];
+  const ts = []; for (let a = e; a && a.id !== 'panel-right'; a = a.parentElement) if (a.title) ts.push(a.title);
+  return [id, { off: e.disabled === true || e.getAttribute('aria-disabled') === 'true', why: ts.join(' | ').includes(why) }]; })), { ids: TPL_IDS, why: TPL_WHY });
+async function clickIfShown(page, sel) { const l = page.locator(sel).first(); if (!(await l.count()) || !(await l.isVisible())) return false; await l.scrollIntoViewIfNeeded(); const r = await l.boundingBox(); await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await frames2(page); return true; }
+async function tplTry(page) {   // 진짜 손 — 펼침 누름 · 폼 보이면 이름 치고 저장 누름
+  await clickIfShown(page, '#panel-right #blk-tpl-toggle');
+  if (await clickIfShown(page, '#panel-right #blk-tpl-name')) await page.keyboard.type('ng-tpl');
+  await clickIfShown(page, '#panel-right #blk-tpl-save');
+  return page.evaluate(() => (window.__tplCalls || []).length);
+}
+const TPL_OFF = Object.fromEntries(TPL_IDS.map((id) => [id, { off: true, why: true }]));
+for (const range of [false, true]) {
+  test(`TP${range ? 2 : 1} ${range ? '칸 범위(⇧)' : '칸'} 고름 = 블록 템플릿 저장 다섯 막힘 + 까닭 · 눌러도 템플릿 0`, async ({ page }) => {
+    const errs = await boot(page); const s = await grid(page);
+    await pickHost(page, s);
+    const p = await ctr(page, s.cells[0]); await page.mouse.click(p.x, p.y); await frames2(page);
+    if (range) { const q = await ctr(page, s.cells[1]); await page.keyboard.down('Shift'); await page.mouse.click(q.x, q.y); await page.keyboard.up('Shift'); await frames2(page);
+      expect(await page.evaluate((h) => document.getElementById(h).querySelectorAll(':scope > .fg-cell-selected').length, s.host), '[차림:범위 둘]').toBe(2); }
+    else expect(await page.evaluate((c) => window._activeFrame?.id === c, s.cells[0]), '[차림:칸 고름]').toBe(true);
+    await tplSpy(page);
+    const look = await tplLook(page);
+    const n = await tplTry(page);
+    expect({ look, n }, `TP${range ? 2 : 1} 다섯 막힘+까닭 · 템플릿 0`).toEqual({ look: TPL_OFF, n: 0 });
+    expect(errs).toEqual([]);
+  });
+}
+test('TP3 [지킴] 호스트 고름 = 블록 템플릿 펼침 → 이름 → 저장 = 템플릿 +1', async ({ page }) => {
+  const errs = await boot(page); const s = await grid(page);
+  await pickHost(page, s);
+  await tplSpy(page);
+  const n = await tplTry(page);
+  expect(await page.evaluate(() => window.__tplCalls), 'TP3 호스트 = 그 호스트·그 이름으로 저장 한 번').toEqual([[s.host, 'ng-tpl']]);
+  expect(n).toBe(1);
   expect(errs).toEqual([]);
 });
