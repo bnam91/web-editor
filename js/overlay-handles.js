@@ -400,6 +400,7 @@ function _onHandleMouseDown(e, ss, dir) {
           top: parseInt(c.style.top) || 0,
           w: _pxOr(c.style.width, c.offsetWidth, parseInt),     // t2-02c(미카사 int-3) — 흐름 제목 글자 프레임은 width:100% → parseInt 100 이 «쓰기»(×sx px)로 나가 716→100 으로 무너졌다
           h: _pxOr(c.style.height, c.offsetHeight, parseInt),
+          sw: c.style.width, dw: c.dataset.width,   // S0 — 묶음 폭이 안 바뀐 틱은 쥔 때 값으로(Fill 자식 '100%' 유지)
           isTextFrame,
           contentEl,
           fs: contentEl ? (parseFloat(getComputedStyle(contentEl).fontSize) || 0) : 0,
@@ -415,6 +416,7 @@ function _onHandleMouseDown(e, ss, dir) {
      재개 길 셋: 아래 onUp · 창 blur · 30s 안전망(save-load.js). */
   window.deferAutoSave?.();
   const _hist = window.beginDragHistory?.('프레임 크기');
+  const _w0 = { s: ss.style.width, d: ss.dataset.width, n: document.getElementById('ss-width-num')?.value };   // S0 — 폭이 안 바뀐 틱은 쥔 때 값으로(Fill '100%' 유지)
 
   function onMove(ev) {
     const scaler = document.getElementById('canvas-scaler');
@@ -444,7 +446,10 @@ function _onHandleMouseDown(e, ss, dir) {
     /* 손잡이는 자식을 안 줄인다. 패널 폭(prop-frame applyWidth)은 자식을 비례로 옮기므로, 자식이 맞던 폭을 남겨 그 비율의 기준으로 쓰게 한다.
        없으면 400→(손잡이)60→(입력)400 에서 자식이 ×6.67 로 부푼다(S3 D-B: G 폭 300→2000 · 왼쪽 40→267). 그룹·도형은 자식이 같이 변하므로 비켜 간다. */
     if (_keepChildScale && newW !== startW && !ss.dataset.childScaleW) ss.dataset.childScaleW = String(startW);
-    ss.style.width  = `${newW}px`; ss.dataset.width  = String(newW);
+    /* S0 — 폭이 실제로 바뀐 틱만 px 로 쓴다(모서리 손잡이 세로 끌기 dx 0 도). 아니면 쥔 때 값 그대로 — Fill(width:100%) 이 px 로 굳던 것(C8 부터). */
+    const _wDir = newW !== startW;
+    if (_wDir) { ss.style.width  = `${newW}px`; ss.dataset.width  = String(newW); }
+    else { ss.style.width = _w0.s; if (_w0.d === undefined) delete ss.dataset.width; else ss.dataset.width = _w0.d; }
     if (_nestParent && newW !== startW) ss.style.maxWidth = 'none';   // ⒜ 중첩 — CSS·인라인 max-width:100%(=부모 폭 캡)를 이 프레임에서 푼다(바꿀 때만 · 옛 프로젝트는 열어도 그대로)
     /* ★★★「패딩 제외(full-bleed)」 규약의 ★★둘째 입구 (현빈 2026-10-11 「★리사이즈하면 ★패딩제외가 ★풀린다」)
        ★★규약 = ★★«제 폭을 ★먼저 정하고», ★마지막에 ★패딩제외를 ★덮는다. ★꺼져 있으면 ★no-op 이다.
@@ -473,7 +478,8 @@ function _onHandleMouseDown(e, ss, dir) {
        포커스가 남은 칸의 늦은 change(패널을 다시 그릴 때 등)가 그 옛 값을 다시 먹여 손잡이 결과를 되돌린다(resize-handle-*-1020w2b 실측). */
     if (ss.classList.contains('selected')) {
       const _wN = document.getElementById('ss-width-num'), _hN = document.getElementById('ss-height-num');
-      if (_wN) _wN.value = String(Math.round(newW));
+      if (_wN && (_wDir || _w0.n === undefined)) _wN.value = String(Math.round(newW));
+      else if (_wN) _wN.value = _w0.n;
       if (_hN && !isFullWidth) _hN.value = String(Math.round(newH));
     }
     if (_anchor0) {
@@ -497,8 +503,10 @@ function _onHandleMouseDown(e, ss, dir) {
         s.el.style.left = L + 'px'; s.el.dataset.offsetX = String(L);
         s.el.style.top  = T + 'px'; s.el.dataset.offsetY = String(T);
         const W = Math.round(s.w * sx);
-        s.el.style.width = W + 'px';
-        if (s.el.dataset.width !== undefined && s.el.dataset.width !== '100%') s.el.dataset.width = String(W);
+        if (_wDir) {
+          s.el.style.width = W + 'px';
+          if (s.el.dataset.width !== undefined && s.el.dataset.width !== '100%') s.el.dataset.width = String(W);
+        } else { s.el.style.width = s.sw; if (s.dw === undefined) delete s.el.dataset.width; else s.el.dataset.width = s.dw; }
         if (s.isTextFrame) {
           // 텍스트: 높이는 폰트로 결정 → fontSize만 스케일
           if (s.contentEl && s.fs) s.contentEl.style.fontSize = (s.fs * fsScale).toFixed(1) + 'px';
@@ -524,6 +532,7 @@ function _onHandleMouseDown(e, ss, dir) {
     /* 버즈(1012t1Z5 D-1) — 손잡이를 놓았을 때 말풍선이 프레임 밖이면 같은 무늬번호로 안에 다시 맞춘다(안 나갔으면 무동작).
        ⛔끝 표본 «앞»이어야 한다 — 크기 변경과 다시 놓기가 히스토리 한 칸이 된다. */
     window.refitBuzzOnResize?.(ss);
+    window.linerFitOnResize?.(ss);   // ★현빈 13540 ⑦ — 글 프레임 안 라이너 = 새 폭으로 다시 그림 + 반지름 모드는 글 크기 지키게 반지름 낮춤(끝 표본 «앞» = 폭·반지름 한 칸)
     _rekeepCoins(groupSnap);   // t2-02 — 코인 마킹은 줄어든 뒤 다시 가둔다(단일 모서리 끌기와 같게)
     window.pushHistory?.();
     window.resumeAutoSave?.();   // ★250B ① — 미룬 동안 들어온 예약을 «한 번» 다시 건다(끝 표본 뒤)
@@ -4954,6 +4963,7 @@ function _onTextBoxResizeMouseDown(e, el, dir) {
     document.removeEventListener('mousemove', onMove);
     document.removeEventListener('mouseup', onUp);
     if (!moved) return;
+    window.linerFitOnResize?.(el);   // ★현빈 13540 ⑦ — 흐름 글 손잡이(라이너 글 프레임) = 프레임 손잡이와 같은 길(끝 표본 «앞» = 폭·반지름 한 칸)
     window.pushHistory?.(label);   // 끝 표본(drag-history 규약 · 시작 = hist.arm)
     if (!isGap) { const tb = el.matches('.text-block, .speech-bubble-block, .icon-text-block') ? el : el.querySelector('.text-block, .speech-bubble-block, .icon-text-block'); if (tb) window.showTextProperties?.(tb); }
     window.triggerAutoSave?.();

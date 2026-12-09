@@ -27,6 +27,8 @@ export const SECTION_ORDER_EXCEPT = Object.freeze({
   text: Object.freeze({ before: Object.freeze([Object.freeze(['layout', 'size'])]), why: '현빈 261120(재설계 v5 · Q21 텍스트만) — 가로 정렬(Layout)이 Size 위' }),
   frame: Object.freeze({ before: Object.freeze([Object.freeze(['layout', 'size'])]), why: '366 L(탑 판정 ㉡ · ④ · 표준절 live 58224a7 상태 28) — 프레임 Layout 묶음 = Alignment(layout) → Dimensions(size) · prop-frame panel(옛 lead 와 같은 차례)' }),
   itext: Object.freeze({ before: Object.freeze([Object.freeze(['padding', 'layout'])]), why: '366 T(탑 정함 · 8910 표준 덤프) — 아이콘텍스트 Layout 묶음 = Dimensions → Padding → 고유 줄(방향·아이콘 Y·간격) · 범위 옵트인(itext+std)에서만 부름' }),
+  grid: Object.freeze({ before: Object.freeze([Object.freeze(['padding', 'layout'])]), why: 'layout_v1.31 L4(대성 DESIGN-②-grid §5 · D8) — 옛 그리드 Layout 묶음 = Dimensions → Padding → 피커 → Gap · prop-grid 가 panel: \'grid\' 넘길 때만(그 전 손 0)' }),
+  liner: Object.freeze({ before: Object.freeze([Object.freeze(['layout', 'size'])]), why: '★정정(지디 261209 · 현빈 11972/11977 «Typography 만 Fill 위로» · 8910 live 13) — 라이너 = Position › Layout › Typography › Fill › Stroke › Appearance › Effects = 텍스트와 같은 표 + 표준 +std(typography→fill 앞) · 옛 132 stdKeep(정본 v1.2 그대로) 걷음 · 덧붙는 Curve·Stroke 절 = placeTextPanelSection 이 그려진 판 data-order 로 끼움' }),
   page: Object.freeze({ before: Object.freeze([Object.freeze(['special', 'export'])]), why: '현빈 16:42 ⑧ 섹션 Export 와 같은 자리 = 레이아웃 가이드 아래' }),   // 탑 261126 공용 물음 ⑧ 답 OK(이 한 줄만 · W4 손)
 });
 /** 그 패널의 절 순서 — 예외가 없으면 SECTION_ORDER 그대로. */
@@ -125,6 +127,8 @@ export const OWNERSHIP_ID_STEM = Object.freeze({
   'cvb-text-bg': ['special:Label', '카드 «라벨 배경»·«상단 라벨 배경»(cvb-text-bg-* · -top-*) = Component(C7 13320 · ac7fb0178)'],
   /* 비교표 칼럼 색 넷 × 칼럼 c0~c7 — shortcut: 8 = comparison-block.js CMP_COLS_MAX 를 손으로 맞춤, 그 상한이 바뀌면 여기도 */
   ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].flatMap((i) => ['HdBg', 'HdText', 'Bg', 'Text'].map((f) => [`cmp-c${i}${f}`, ['special:Column Colors', '비교표 칼럼 색(헤더 배경·헤더 글자·배경·텍스트) = Component(C7 13320 · ac7fb0178)']]))),
+  'lg-size': ['typography', '09 태그 묶음 글자 크기(공용 Typography 빌더 p:\'lg\' → lg-size-number · C8b 13544 49f6a07bc) — txt-size 와 같은 꼴'],
+  'qt-markcol': ['special:Marks', '인용구 부호 색(qt-markcol-*) = Component Marks(C8b 13540 ⑤ · prop-quote.js) — 색 칸이라 꼴로는 fill 로 읽힌다'],
   'txt-size': ['typography', '텍스트 글자 크기(공용 Typography 빌더 p:\'txt\' → txt-size-number) — 접두 txt 에 글 부위 단어가 없어 «블록 크기»와 꼴이 같다'],
 });
 /** ★0.9.14 S0-6 — 묶음 ①~⑦ 패널 id 접두 → [묶음, 패널 파일]. 판정(ownerOf)은 안 읽는다(표지만 · 접두로 절을 정하면 그 블럭 칸이 한 절로 몰림) —

@@ -134,15 +134,15 @@ function showLabelGroupProperties(block, selectedItem) {
         <button class="prop-action-btn primary" id="lg-preset-name-ok" style="flex:0 0 52px;margin-top:0">확인</button>
         <button class="prop-action-btn secondary" id="lg-preset-name-cancel" style="flex:0 0 52px;margin-top:0">취소</button>
       </div>
+      <div data-own="kind">${layoutSizeRowHTML({ prefix: 'lg-all-h', one: { id: 'lg-all-height-number', label: '전체 높이', icon: 'h', min: 0, max: 120, value: allItemH } })}${!selectedItem ? '' : layoutSizeRowHTML({ prefix: 'lg-item-h', one: { id: 'lg-item-height-number', label: '태그 높이', icon: 'h', min: 0, max: 120, value: itemH } })}</div>
       <div class="prop-row">   <!-- ★C8 A(layout_v1.29 · 13077 · 12829) — 태그 줄 정렬 = 블럭 전용 칸 → Component Type 끝 · Layout «Alignment» 걷음 · data-align·배선 무변 -->
         <span class="prop-label">정렬</span>
         <div class="prop-align-group">${alignBtn('text', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', active: align === 'left', attrs: { 'data-align': 'left' } })}${alignBtn('text', 'center', { label: '가운데 정렬', title: '가운데 정렬', active: align === 'center', attrs: { 'data-align': 'center' } })}${alignBtn('text', 'right', { label: '오른쪽 정렬', title: '오른쪽 정렬', active: align === 'right', attrs: { 'data-align': 'right' } })}</div>   <!-- 표준 128 — 손짠 정렬 단추 셋 → 공용 alignBtn · 그림·data-align 그대로 -->
-      </div>
-      <div data-own="kind">${layoutSizeRowHTML({ prefix: 'lg-all-h', one: { id: 'lg-all-height-number', label: '전체 높이', icon: 'h', min: 0, max: 120, value: allItemH } })}${!selectedItem ? '' : layoutSizeRowHTML({ prefix: 'lg-item-h', one: { id: 'lg-item-height-number', label: '태그 높이', icon: 'h', min: 0, max: 120, value: itemH } })}</div>`),   /* ★C8b 09 — 태그 높이 둘 = 블럭에만 있는 칸 → Component(Kind · 06 태그 높이와 같은 길) · id·범위·배선 무변 */
+      </div>`),   /* ★C8b 09 — 태그 높이 둘 = 블럭에만 있는 칸 → Component(Kind · 06 태그 높이와 같은 길) · id·범위·배선 무변 */
       /* 표준 Position — 옛 absolute(서브섹션 안 · IAL 아님)일 때만 X/Y = style.left/top(부품 liveXY · id·배선 무변) · 회전 = 키 없음 → 흐림(C8b 09 · 8910 Rotation 줄) */
       sec('position', positionSectionHTML({ prefix: 'lg', rot: { p: 'lg', numberId: 'lg-rot-number' }, ...((isAbsolute && !floating) ? { posEl: null, xy: false, liveXY: { xId: 'lg-x-number', yId: 'lg-y-number', x: currentX, y: currentY } } : { posEl: block }) }), { headTools: positionHeadToolsHTML({ prefix: 'lg', ialId: 'lg-float-toggle', ialOn: floating, rotCan: false }) }),   // 234 IAL — 흐름에서도 절 + 머리 IAL 단추
-      /* ★C8b 09 — Layout 묶음 = 04 꼴 Dimensions(W · H Hug · 사슬 막힘) → Padding → Gap(지디 — 자동배치 간격 = Layout) · W = 옛 absolute 만 산 칸(lg-width-number) */
-      sec('size', layoutSizeRowHTML({ prefix: 'lg', w: isAbsolute ? { id: 'lg-width-number', min: 40, max: 860, value: currentW } : { value: currentW, max: 860, why: LG_NA.width }, h: { id: 'lg-height-number', auto: true }, std: true, dims: true }), { std: true }),
+      /* ★C8b 09 — Layout 묶음 = 04 꼴 Dimensions(W · H Hug · 사슬 막힘) → Padding → Gap(지디 — 자동배치 간격 = Layout) · W = 늘 보임(lg-width-number) · 옛 absolute 만 산 칸 · 흐름 = 흐림 + 까닭(13544 «숨기지 말 것») */
+      sec('size', layoutSizeRowHTML({ prefix: 'lg', w: isAbsolute ? { id: 'lg-width-number', min: 40, max: 860, value: currentW } : { id: 'lg-width-number', value: currentW, max: 860, why: LG_NA.width }, h: { id: 'lg-height-number', auto: true }, std: true, dims: true }), { std: true }),
       sec('padding', layoutPadSlotHTML({ xId: 'lg-padx-number', yId: 'lg-pady-number', x: '', y: padMixed ? '' : padY, max: 60, xWhy: LG_NA.padX, mixed: padMixed, indivNA: LG_NA.padX })),   // ★C8b 09 — 상하 = 안의 태그 위·아래 패딩(전체 높이와 같은 키 · 다르면 Mixed) · 좌우 = 키 없음 흐림
       sec('layout', `
       ${layoutGapSlotHTML({ id: 'lg-gap-number', value: gap, max: 60 })}`),
@@ -169,7 +169,7 @@ function showLabelGroupProperties(block, selectedItem) {
       sec('selection', (!selectedItem || boundName) ? '' : selectionColorsSectionHTML([
         { label: '태그 글자', html: colorFieldHTML({ idPrefix: 'lg-item-color', hex: itemColor, alpha: itemColorAlpha }) },
       ])),
-      sec('stroke', strokeSectionHTML({ prefix: 'lg-stroke', color: swatchHex(strokeColor), alpha: parseAlphaFromColor(strokeColor), width: strokeW, mixed: strokeMixed, maxWidth: 20, align: 'inside', canAlign: false, alignWhy: LG_NA.strokeAlign, on: strokeOn }), { fold: strokeOn ? 'open' : 'closed', headTools: strokeHeadToolsHTML({ prefix: 'lg-stroke', on: strokeOn, fold: true }) }),   // ★C8b 09 — 안의 태그 style.border(프리셋·모양 변수와 같은 키)에 퍼뜨림 · 굵기 다르면 Mixed
+      sec('stroke', strokeSectionHTML({ prefix: 'lg-stroke', color: swatchHex(strokeColor), alpha: parseAlphaFromColor(strokeColor), width: strokeW, mixed: strokeMixed, maxWidth: 20, align: 'inside', canAlign: false, alignWhy: LG_NA.strokeAlign, on: strokeOn }), { fold: 'open'   /* 현빈 13540 ⑨ 절 늘 펼침(cea896474 꼴 · 새 태그 묶음도) */, headTools: strokeHeadToolsHTML({ prefix: 'lg-stroke', on: strokeOn, fold: true }) }),   // ★C8b 09 — 안의 태그 style.border(프리셋·모양 변수와 같은 키)에 퍼뜨림 · 굵기 다르면 Mixed
       sec('effects', '', { headTools: fxAddOffHTML('lg', '태그 묶음은 붙일 효과가 없어요') }),
       sec('gif', animGifBtnHTML(), { id: 'lg-anim-section', fold: 'closed' }),   // ★C8b 09 — 04 GIF 절 꼴 · 태그 묶음 = 흐림(LG_NA.gif)
     ],

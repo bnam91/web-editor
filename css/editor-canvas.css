@@ -612,6 +612,12 @@ body.gdt-pad-on .frame-block:not(.has-bg-opacity)[style*="--gdt-pad-l"]::before 
    ⛔내보내기 전에는 반드시 꺼야 한다 — body 클래스 한 곳(gdt-pad-on)에 매달려 있으므로
      js/io/capture-safety.js withGuideOff 가 이미 «같이» 끈다(새 가드를 만들지 마라).
    ═══════════════════════════════════════════════════════════ */
+/* 13249 ③ — 프레임(새 그리드 칸·블럭 배경 감싼 틀) 상하 패딩 띠 · 좌우 규칙과 같은 ::before 에 위·아래 테두리만 더함(둘 다 만지면 네 변 한 상자) */
+body.gdt-pad-on .frame-block:not(.has-bg-opacity)[style*="--gdt-pad-t"]::before {
+  content: ''; position: absolute; inset: 0; box-sizing: border-box; pointer-events: none; z-index: 1;
+  border-top: var(--gdt-pad-t) solid var(--gdt-padhint-color);
+  border-bottom: var(--gdt-pad-t) solid var(--gdt-padhint-color);
+}
 body.gdt-pad-on .section-block[style*="--gdt-pad-b"]::before {
   content: '';
   position: absolute;
