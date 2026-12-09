@@ -6,11 +6,15 @@
  *               부모 가로 줄 = 거꾸로(세로 셋 산 · 가로 셋 흐림 + «가로 자리는 흐름 차례가 정해요») — 부모 판정 = window.flowCrossAxis(같은 자)
  *   ③ 값→캔버스 — 가로 = 자리(좁은 블럭만 · 꽉 폭은 자리 못 옮김 = 재지 않음) · 세로 = align-self(flex-end) + 자리 · IAL 0(data-overlay-block 안 생김) · ⌘Z 한 번 = 바이트 복귀
  *   글 — 흐름 줄 = 가로 셋 + 사슬만(세로 0) · 담는 블럭 frame = skip(① 프레임 몫 · prop-frame · 대성) · ⑥ 카드 ③ = «merge 뒤 판»(de403ba96 든 판에서 초록)
+ *   ④ divider ①② = 꽉 폭 여섯 흐림+까닭 확인 → 선 폭 300 뒤 잼(5f5b090be) · ⑥ = 깃발 f6 꺼진 판(⑥ 미merge)에서 조건 skip
  *   콘솔 오류 0.
  *   양성대조(밖) = flowAlign6 끈 판(바탕 9776a7846 · f3 커밋 전)에서 ① 빨강 · 고침 판(GD1001_ROOT = 묶음 가지)에서 초록.
  *   ⛔앱 손 0 · 장면 = c7b-ial-undo 꼴(addSection → 넣는식 → selectBlock) */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, ROOT } = require('./_root-harness.js');
+/* ⑥ 깃발 — 잴 판(ROOT)의 COMP_TAB_FAMILY.f6 · 꺼진 판(⑥ 미merge · 통합 줄 2f8f3f3cc) = ⑥ 줄 조건 skip(하드 skip 아님 · 켜진 판·앞 머리 28ec10b00 은 그대로 잼) */
+const F6 = /export const COMP_TAB_FAMILY = \{[^}]*\bf6: true/.test(require('fs').readFileSync(require('path').join(ROOT, 'js/props/_panel-frame.js'), 'utf8'));
+const DVD_FULL_WHY = '선이 꽉 차서 정렬할 자리가 없어요 — 선 폭을 줄이세요';   // ④ 5f5b090be 구분선 꽉 폭 까닭(지디 261209 · f34b D2 와 같은 글)
 /* 흐름 항목 = 블럭이 흐름(.row·.section-inner) 바로 아래 아니면 그 감싸개(도형 = 도형 프레임 안 절대) · ⌘Z 가 DOM 을 다시 세우니 읽을 때마다 새로 찾음 */
 const ITEM = "window.__fa6item = (b) => { let it = b; while (it.parentElement && !it.parentElement.matches('.row, .section-inner, .section-block')) it = it.parentElement; return it; };";
 
@@ -80,10 +84,17 @@ const dead = (keys, why) => Object.fromEntries(keys.split('').map((k) => [k, { o
 
 for (const [nb, name, make, cls, rowOk, tag = ''] of B) {
   test.describe(`${nb} ${name}`, () => {
+    // ⑥ = 깃발 f6 꺼진 판 조건 skip(통합 줄 2f8f3f3cc ⑥ 미merge 9 빨강 · 탑) — 켜진 판은 그대로 잼
+    test.skip(nb === '⑥' && !F6, '⑥ 깃발(COMP_TAB_FAMILY.f6) 꺼진 판 = ⑥ 미merge — «⑥ merge 뒤 판»에서 잼');
     test(`①② ${nb} ${name} 부모 세로 쌓기 — 여섯 칸 · 가로 셋 산 · 세로 셋 흐림+까닭`, async ({ page }) => {
       const errs = await scene(page, make, cls);
       expect(await axisOf(page), '[전제] 부모 = 세로 쌓기(flowCrossAxis h)').toBe('h');
       expect(await state(page).then((s) => s.ial), '[전제] 흐름 안').toBe(false);
+      if (name === 'divider') {   // ④ 5f5b090be 꽉 폭 흐림(지디 261209) — 꽉 폭 = 여섯 흐림+까닭 → 선 폭 300 으로 좁힌 뒤 가로 셋 산 · 5f5b090be 앞 ④ 판(84d145e0d)은 이 첫 줄 빨강
+        expect((await readRow(page, FLOW))?.btn, '② 꽉 폭 = 가로 셋 흐림(선 꽉 참) · 세로 셋 흐림').toEqual({ ...dead('lcr', DVD_FULL_WHY), ...dead('tmb', V_WHY) });
+        const w = page.locator('#dvd-width-number'); await w.fill('300'); await w.press('Enter');
+        await expect.poll(() => readRow(page, FLOW).then((r) => r?.btn.l.on), { message: '[전제] 선 폭 300 → 가로 셋 산' }).toBe(true);
+      }
       const r = await readRow(page, FLOW);
       expect(r?.keys, '① 흐름 줄 여섯 칸').toBe('lcrtmb');
       expect(r.chain, '① 사슬').toBe(true);
