@@ -6,7 +6,7 @@
  * 빨강 기대: 바닥 1a85e808b = M1(셋)·M3·M4 빨강(옛 자리 Appearance). */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
-const { rpTab, showComp } = require('./_comp-tab.js');   // 차례 5 Component 틀 공용 도우미(Design 숨음 + Component 보이고 눌림 · 지디 C7 조건)
+const { rpTab, rpTabFor, showComp } = require('./_comp-tab.js');   // 차례 5 Component 틀 공용 도우미(Design 숨음 + Component 보이고 눌림 · 지디 C7 조건)
 /* ★기대 바뀜(차례 5 · pos ad894f04b — Type 띠(kind) = Design 숨김 · Component 에서만): 타입 단추 = «Design 숨음 + Component 보이고 눌림» 단언 뒤 누름 → Design 으로 돌아옴(뒤 칸은 옛 길 그대로) */
 const typeClick = async (page, sel) => { await (await showComp(page, sel, { what: `타입 단추 ${sel}` })).click(); await rpTab(page, 'design'); };
 
@@ -85,6 +85,7 @@ test('327 M4 카드 cvb — 이미지 모양 = Content 절 · 키 data-img-shape
   const errs = await scene(page, 'addCanvasBlock()', 'canvas-block');
   expect(await secOf(page, '#cvb-img-shape-group'), '★Content 절').toBe('content');
   expect(await page.locator('#panel-right .prop-section[data-sec="appearance"] #cvb-img-shape-group').count()).toBe(0);
+  await rpTabFor(page, '#cvb-img-shape-group');   // ★전제 바뀜(⑥ f6 켬 13590): 카드 Content 절 = Component 탭 · Design 보기 숨김 → click 이 보임 기다리다 시간 넘김
   await page.locator('#cvb-img-shape-group [data-shape="circle"]').click();
   expect(await page.evaluate(() => document.getElementById('m327B').dataset.imgShape), '★같은 키').toBe('circle');
   expect(errs, errs.join(' | ')).toEqual([]);

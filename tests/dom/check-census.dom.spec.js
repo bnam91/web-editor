@@ -4,7 +4,7 @@
  *   결과 = test-results/check-census.json(상태별 시안·앱·머리＋) + 콘솔 표 · 단언 = 앱 + 머리＋ === 시안 합 · 상태별 어긋남은 표로(판정은 사람).
  *   시안 수 = 탑 261123 시안 75상태 chku 열 data-chku 실측(합 91)을 박음 — 시안이 바뀌면 다시 재서 바꿀 것.
  *   ★14~19 각 −1(366 F 라 · 현빈 12354 MOCK-STD-FILL-CHECKER-UNIFY-01 · 대성 261206) — 에셋 «체커 어둡게» 체크박스 → [체커 | 단추] 줄(체크 아님 · 합 −6) · 시안 v1.9 그대로
- *   ★25 = 1(t13B-05 W4 · 현빈 D1 흡수 · 대성 OK — 원 «Inner shadow» 체크(shape-ellipse-shadow-toggle) → 그림자 카드 Inner 줄(종류 고르개) · 체크 아님 · 합 −1) · ★60 = 1(8910 동기 gdragon 9afd223 · 탑 261125 — sticker-text 박스너비 체크 stk-t-boxw-on → 표준 너비 모드 드롭다운(C2 37f634fde) · 체크 아님 · 합 −1) · ★59 = 1(시안 gdragon 동기화 — 바로잡음 59 원형 스티커에 앱의 Content «이미지 모드» 줄을 더함 · 합 92) · ★20 = 1(지디 261124 (가) · 시안 chku 다시 잼 — icon-circle «채움» = 표준 Fill ＋/−(태양 F2-3 · 현빈 Fill 확정) · 체크 아님) · ★30 = 1(같은 까닭 · table 선 토글 넷 = 표준 Stroke edge-select 단추 · 합 87) · ★29 = 1 · ★37 = 1 · ★55 = 1(★기대 바뀜 rpqa asks A5 b168e6ba9 · 지디 261128 g3#4 — grid·infographic·duo(셋 다 grid-block 패널) «블럭 배경 □ 켜기» 체크 grd-bbg-toggle → 표준 Fill 머리 ＋/−(grd-bbg-fill-add) · 체크 아님 · 합 −3) */
+ *   ★25 = 1(t13B-05 W4 · 현빈 D1 흡수 · 대성 OK — 원 «Inner shadow» 체크(shape-ellipse-shadow-toggle) → 그림자 카드 Inner 줄(종류 고르개) · 체크 아님 · 합 −1) · ★60 = 1(8910 동기 gdragon 9afd223 · 탑 261125 — sticker-text 박스너비 체크 stk-t-boxw-on → 표준 너비 모드 드롭다운(C2 37f634fde) · 체크 아님 · 합 −1) · ★59 = 1(시안 gdragon 동기화 — 바로잡음 59 원형 스티커에 앱의 Content «이미지 모드» 줄을 더함 · 합 92) · ★20 = 1(지디 261124 (가) · 시안 chku 다시 잼 — icon-circle «채움» = 표준 Fill ＋/−(태양 F2-3 · 현빈 Fill 확정) · 체크 아님) · ★30 = 1(같은 까닭 · table 선 토글 넷 = 표준 Stroke edge-select 단추 · 합 87) · ★29 = 1 · ★37 = 1 · ★55 = 1(★기대 바뀜 rpqa asks A5 b168e6ba9 · 지디 261128 g3#4 — grid·infographic·duo(셋 다 grid-block 패널) «블럭 배경 □ 켜기» 체크 grd-bbg-toggle → 표준 Fill 머리 ＋/−(grd-bbg-fill-add) · 체크 아님 · 합 −3) · ★68 = 2(★기대 바뀜 ⑤ F5-b bb354c521 · 깃발 f5 켬 13590 · 현빈 13540 ⑨ — zoom «테두리» 체크 zm-bd-on → Stroke 절 머리 숨은 체크(굵기 0/>0 · 체크 줄 아님 · 아래 HEAD_PLUS 머리＋ 칸으로) · 합 −1) */
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
@@ -14,7 +14,7 @@ const { bootApp } = require('./_root-harness.js');
    ⛔시한 늘리기·retries 로 덮지 않는다 — 묶음 하나하나가 w2 에서 초록이어야 «제품 지연 아님»이다. serial = 묶음 순서·합 모으기만 묶는다. */
 test.describe.configure({ mode: 'serial' });
 
-const MOCK = {"01": 0, "02": 0, "03": 0, "04": 0, "05": 0, "06": 1, "07": 0, "08": 0, "09": 0, "10": 0, "11": 1, "12": 2, "13": 0, "14": 2, "15": 2, "16": 2, "17": 2, "18": 2, "19": 3, "20": 1, "21": 0, "22": 1, "23": 0, "24": 0, "25": 1, "26": 0, "27": 1, "28": 2, "29": 1, "30": 1, "31": 2, "32": 6, "33": 0, "34": 0, "35": 1, "36": 6, "37": 1, "38": 0, "39": 4, "40": 5, "41": 3, "42": 2, "43": 0, "44": 1, "45": 0, "46": 2, "47": 1, "48": 2, "49": 0, "50": 0, "51": 0, "52": 0, "53": 0, "54": 0, "55": 1, "56": 0, "57": 0, "58": 0, "59": 1, "60": 1, "61": 0, "62": 1, "63": 0, "64": 0, "65": 0, "66": 1, "67": 0, "68": 3, "69": 0, "70": 1, "71": 1, "72": 0, "73": 1, "74": 1, "75": 3};
+const MOCK = {"01": 0, "02": 0, "03": 0, "04": 0, "05": 0, "06": 1, "07": 0, "08": 0, "09": 0, "10": 0, "11": 1, "12": 2, "13": 0, "14": 2, "15": 2, "16": 2, "17": 2, "18": 2, "19": 3, "20": 1, "21": 0, "22": 1, "23": 0, "24": 0, "25": 1, "26": 0, "27": 1, "28": 2, "29": 1, "30": 1, "31": 2, "32": 6, "33": 0, "34": 0, "35": 1, "36": 6, "37": 1, "38": 0, "39": 4, "40": 5, "41": 3, "42": 2, "43": 0, "44": 1, "45": 0, "46": 2, "47": 1, "48": 2, "49": 0, "50": 0, "51": 0, "52": 0, "53": 0, "54": 0, "55": 1, "56": 0, "57": 0, "58": 0, "59": 1, "60": 1, "61": 0, "62": 1, "63": 0, "64": 0, "65": 0, "66": 1, "67": 0, "68": 2, "69": 0, "70": 1, "71": 1, "72": 0, "73": 1, "74": 1, "75": 3};
 const ICON_SVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='10' fill='currentColor'/></svg>";
 const STATES = [
 ['01','text-h1',"addTextBlock('h1')",'text-block'],['02','text-h2-heading',"addTextBlock('h2')",'text-block'],
@@ -55,7 +55,7 @@ const STATES = [
 ['70','section','SPECIAL'],['71','section-bodyclick','SPECIAL'],['72','multi-select','SPECIAL'],
 ['73','sticker-count-marking','SPECIAL'],['74','youtube-thumb-section','SPECIAL'],['75','no-selection','SPECIAL'],['G1','grid-cell-after-block','SPECIAL'],['G2','grid-line-after-block','SPECIAL'],['G3','grid-line-after-line-dblclick','SPECIAL'],['G4','grid-col-scope-chip','SPECIAL'],['G5','infographic-row-scope-chip','SPECIAL'],
 ];
-const HEAD_PLUS = ['asset-stroke-on', 'txt-shadow-on'];   // + «…-stroke-on»(텍스트 계열 절 머리 ＋) — 숨은 체크
+const HEAD_PLUS = ['asset-stroke-on', 'txt-shadow-on', 'zm-bd-on'];   // + «…-stroke-on»(텍스트 계열 절 머리 ＋) — 숨은 체크
 
 async function clickEl(page, expr) {
   /* ★그 요소에 «직접» 누름 사건을 쏜다(mousedown → mouseup → click · 그 요소 가운데 좌표) — 화면 겹침(떠 있는 스티커 등)에 안 흔들린다.
