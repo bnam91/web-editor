@@ -337,7 +337,7 @@ test('R5 ⑤ 인용구 부호 색 = Component(Marks) · Fill 엔 없음 · 바�
 
 /* ══ C8b ⑦(현빈 13540 «라이너 너비 핸들 줄이면 글자가 작아짐» · 694→430) · 지디 판정 ⓐ ══
  *   사람이 폭 «손잡이»를 좁히면(반지름 모드) = 반지름을 맞춰 줄이고 글자 크기는 그대로
- *   R7  손잡이 끌기 694→430: 글자 크기 값 그대로 · 보이는 글 높이 ±1px · 반지름 < 300 · 이력 한 칸 · ⌘Z 한 번 = 폭·반지름 둘 다
+ *   R7  손잡이 끌기 694→430: 글자 크기 값 그대로 · 그려진 글자 크기(svg font-size) 그대로 · 반지름 < 300 · 이력 한 칸 · ⌘Z 한 번 = 폭·반지름 둘 다
  *   R7b 패널 폭 칸 = 같은 길(pos 회신 · 사람 손) · 떠 있는(IAL) 라이너 = 범위 밖(손잡이 배선 아직)
  *   R7c 다시 넓혀도 반지름 저절로 안 커짐 · R7d 열기·그리기·저장·패널 열기 = 쓰기 0(옛 프로젝트 꼴 = 다시 저장 바이트 같음) · R7e 곡률 모드 = 손 0 */
 const lnr = () => ({
@@ -385,16 +385,16 @@ async function dragWidth(page, toW) {
 }
 const tipPos = (page) => page.evaluate(() => window.getHistoryTip().pos);
 
-test('R7 ⑦ 라이너(반지름 모드) 폭 손잡이 694→430 = 글자 크기·보이는 글 높이 그대로 · 반지름 줄어듦 · 이력 한 칸 · ⌘Z 한 번 = 폭·반지름', async ({ page }) => {
+test('R7 ⑦ 라이너(반지름 모드) 폭 손잡이 694→430 = 글자 크기·그려진 글자 크기 그대로 · 반지름 줄어듦 · 이력 한 칸 · ⌘Z 한 번 = 폭·반지름', async ({ page }) => {
   const errs = await radiusScene(page);
   await mustShrink(page, 430);   // ★자 고침: 이 장면이 «줄어듦»을 재는지(현빈 글 두 번 · 28px)
-  const m0 = await L.m(page), p0 = await tipPos(page);
+  const m0 = await L.m(page), p0 = await tipPos(page), f0 = await svgFs(page);   // f0 = 그려진 글자 크기(svg text font-size = effFont)
   expect([m0.w, m0.r], '[전제] 폭 694 · 반지름 300').toEqual([694, 300]);
   await dragWidth(page, 430);
   await expect.poll(() => L.m(page).then((v) => Math.abs(v.w - 430) <= 3), { message: '[전제] 손잡이로 폭 ≈430' }).toBe(true);
   const m1 = await L.m(page);
   expect(m1.fs, '★글자 크기 값 그대로').toBe(m0.fs);
-  expect(Math.abs(m1.h - m0.h), `★보이는 글 높이 ±1px(${m0.h} → ${m1.h} · 지금 = 줄어듦)`).toBeLessThanOrEqual(1);
+  expect([f0, await svgFs(page)], `★그려진 글자 크기 그대로(svg text font-size = effFont · ${LNR_FS})`).toEqual([LNR_FS, LNR_FS]);   // ★자 고침(pos dac275f25 뒤 · 탑): 옛 «보이는 높이 ±1px» = 반지름이 줄면 호가 더 휘어 상자 높이가 커짐(138→178 · 글자는 그대로) → 줄임 여부를 그려진 크기로 바로 잼
   expect(m1.r, '★반지름 맞춰 줄어듦(지디 ⓐ)').toBeLessThan(300);
   expect((await tipPos(page)) - p0, '★끌기 한 번 = 이력 한 칸(폭·반지름 같이)').toBe(1);
   await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z');
@@ -440,19 +440,19 @@ test('R7e ⑦ 곡률 모드(반지름 0) 폭 손잡이 좁힘 = 라이너 값 �
 });
 
 /* R7b 패널 폭 칸 = 사람 손 · 손잡이와 같은 길(pos 회신 · 탑): 반지름 맞춤 · 글자 그대로 · 이력 한 칸 · ⌘Z 한 번 = 폭·반지름 · 떠 있는(IAL) 라이너 = 범위 밖(pos 손잡이 배선 아직) */
-test('R7b ⑦ 라이너(반지름 모드) 패널 폭 칸 694→430 = 손잡이와 같음(글자·보이는 높이 그대로 · 반지름 줄어듦 · 이력 한 칸 · ⌘Z 한 번 = 폭·반지름)', async ({ page }) => {
+test('R7b ⑦ 라이너(반지름 모드) 패널 폭 칸 694→430 = 손잡이와 같음(글자·그려진 글자 크기 그대로 · 반지름 줄어듦 · 이력 한 칸 · ⌘Z 한 번 = 폭·반지름)', async ({ page }) => {
   const errs = await radiusScene(page);
   await mustShrink(page, 430);   // ★자 고침: 이 장면이 «줄어듦»을 재는지(현빈 글 두 번 · 28px)
   await rpTab(page, 'design');
   const W = page.locator('#txt-width-number');
   await expect(W, '[전제] 폭 칸').toBeVisible();
-  const m0 = await L.m(page), p0 = await tipPos(page);
+  const m0 = await L.m(page), p0 = await tipPos(page), f0 = await svgFs(page);   // f0 = 그려진 글자 크기(svg text font-size = effFont)
   expect([m0.w, m0.r], '[전제] 폭 694 · 반지름 300').toEqual([694, 300]);
   await W.fill('430'); await W.press('Enter');
   await expect.poll(() => L.m(page).then((v) => Math.abs(v.w - 430) <= 3), { message: '[전제] 패널로 폭 ≈430' }).toBe(true);
   const m1 = await L.m(page);
   expect(m1.fs, '★글자 크기 값 그대로').toBe(m0.fs);
-  expect(Math.abs(m1.h - m0.h), `★보이는 글 높이 ±1px(${m0.h} → ${m1.h})`).toBeLessThanOrEqual(1);
+  expect([f0, await svgFs(page)], `★그려진 글자 크기 그대로(svg text font-size = effFont · ${LNR_FS})`).toEqual([LNR_FS, LNR_FS]);   // ★자 고침(pos dac275f25 뒤 · 탑): 옛 «보이는 높이 ±1px» = 반지름 줄면 호가 더 휘어 상자 높이 커짐 → 그려진 크기로 잼
   expect(m1.r, '★반지름 맞춰 줄어듦(지디 ⓐ · 패널 = 사람 손)').toBeLessThan(300);
   expect((await tipPos(page)) - p0, '★폭 확정 한 번 = 이력 한 칸(폭·반지름 같이)').toBe(1);
   await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z');
