@@ -25,7 +25,8 @@ const where = (page, id) => page.evaluate((id) => { const e = document.getElemen
 test('M1 인용구 한 줄/스택 = Marks(special) 절 · Layout 밖 · Gap 은 Layout', async ({ page }) => {
   const errs = await scene(page);
   expect(await where(page, 'qt-layout-group'), '★한 줄/스택 = special 절 · Layout 묶음 밖').toEqual({ sec: 'special', inLayGroup: false });
-  expect(await where(page, 'qt-gap-number'), '[지킴] Gap = Layout 묶음 그대로').toEqual({ sec: 'layout', inLayGroup: true });
+  // ★기대 바뀜(현빈 13417 · a0c34359f C8 A comp3 — «부호↔글 간격 = 인용구 전용 → Marks»가 12601 «Gap = Layout» 을 갈음) · id·키 무변
+  expect(await where(page, 'qt-gap-number'), '★Gap = Marks(special) · Layout 묶음 밖(13417)').toEqual({ sec: 'special', inLayGroup: false });
   expect(await page.evaluate(() => document.querySelectorAll('#qt-layout-group').length), 'id 하나').toBe(1);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
