@@ -130,9 +130,9 @@ const STATES = [
   ['plain', GOLDEN_STATE],
   S('label', { isLabel: true, currentClass: 'tb-label', labelShape: 'pill', currentBgColor: '#111111', labelPadX: 12, stroke: { ...STROKE_ON, on: false }, strokeColorHtml: '' }),   /* ★C7 ⑤ J8 전제(grad · 탑 T1): 앱 prop-text.js 는 태그에도 stroke 를 넘긴다(da2e91132 = 태그 Stroke 절) — 하네스 태그 상태에 stroke 없으면 J8 이 «절 없음»으로 헛빨강 */
   S('label+circle', { isLabel: true, currentClass: 'tb-label', labelShape: 'circle', labelIsCircle: true, currentBgColor: 'transparent', stroke: { ...STROKE_ON, on: false }, strokeColorHtml: '' }),
-  S('bubble', { isSpeechBubble: true, currentBubbleStyle: 'imessage', bubbleSizeFixed: true, bubbleW: 240, bubbleH: 80, showSender: true }),
-  S('iconText-h', { isIconText: true, itbVertical: false }),
-  S('iconText-v', { isIconText: true, itbVertical: true }),
+  S('bubble', { isSpeechBubble: true, currentBubbleStyle: 'imessage', bubbleSizeFixed: true, bubbleW: 240, bubbleH: 80, showSender: true, stroke: { ...STROKE_ON, on: false }, strokeColorHtml: '' }),   /* ★281 F1(REVIEW-281-r1 · 라벨 :131 꼴) — 앱 prop-text.js 는 말풍선·아이콘글에도 stroke 를 넘긴다(S0-B 281 = 새 Stroke 절) — 없으면 판정기가 그 절을 0 으로 봄 */
+  S('iconText-h', { isIconText: true, itbVertical: false, stroke: { ...STROKE_ON, on: false }, strokeColorHtml: '' }),
+  S('iconText-v', { isIconText: true, itbVertical: true, stroke: { ...STROKE_ON, on: false }, strokeColorHtml: '' }),
   S('overlay', { isOverlayTb: true }),
   S('bullet', { currentClass: 'tb-bullet' }),
   ['liner+mix', GOLDEN_STATE_MIX],
@@ -193,6 +193,7 @@ const ID_REMOVED = ['icon-text-style-section', 'txt-width-slider', 'txt-rot-slid
   'bubble-bg-color', 'bubble-bg-hex'];   /* 1120b B2 1d13c6842 — 배경색 줄 = colorFieldHTML(prop-text.js 배선 때 그림) · 템플릿 밖 */   /* txt-fx-add = ＋ 메뉴로(시안 v10) */   /* txt-rot-slider = Q20 */   /* txt-width-slider = 재설계 1차 ⑥(너비 = 숫자 칸만) */
 /* ★바닥 판부터 빨강(이번 일과 무관) — 태그 Oval 모양(label-shape-oval)이 BASE(2040a3339) 뒤 별건으로 생겼는데 이 판정기가 못 따라왔다:
  *   패널 재설계 1차 바닥(17b20888b)에서 이미 label · label+circle 상태 J1/J4 빨강. 그 한 단추·한 id 만, 태그 상태에서만 허용한다. */
+const STROKE_281 = ['bubble', 'iconText-h', 'iconText-v'];   // S0-B 281 — 이 상태들 Stroke 절 = 새로 생김(옛 판 = 절 0)
 const DRIFT_PRE = { states: ['label', 'label+circle'], ctl: /^<button class="prop-btn-full(?: active)?" id="label-shape-oval">$/, id: /^label-shape-oval$/ };
 /* 기준판(BASE) 뒤에 «의도해서» 더한 컨트롤·id — 판정이 «생김»으로 안 세게. (패널 재설계 1차 261120 — 항목마다 까닭) */
 const PH_ATTRS = ' min="0" max="120"(?: step="4")? value="\\d+"(?: style="visibility:hidden")?';   /* ⑤ 실제로 생기는 속성만 */
@@ -391,8 +392,9 @@ function judge(name, st, oldHtml, newHtml) {
   const sx = withLayAppStd(withCheckStd(strokeStdAllow(o, n), checkStdAllow(o, n)), layAppStdAllow(o, n));   // ★+ 온/오프 → 체크 부품(CHECK_STD · 탑 261124) · ★+ 표준 Layout/Appearance(LAYAPP_STD)
   /* ★기대 바뀜(C7 ⑤ · 쟝 고침 · fill 빨강 · 탑 261208): 태그(label · label+circle) Stroke 절 생김 = 04 꼴(prop-text-template.js:324 strokeSection) —
    *   새 판 Stroke 절(data-sec=stroke · 컨트롤 있음) «안» 컨트롤·라벨·id 만 생김 허용(옛 판에 그 절이 없을 때만) · 새 판에 없으면 빨강 J8 */
-  if (drift) { const sn = all(n).find((k) => k.attrs['data-sec'] === 'stroke' && ctl(k).length), so = all(o).find((k) => k.attrs['data-sec'] === 'stroke' && ctl(k).length);
-    if (!sn) bad.push('J8 C7⑤: 태그 Stroke 절(data-sec=stroke · 컨트롤 있음) 없음');
+  const s281 = STROKE_281.includes(name);   // ★기대 바뀜(S0-B 281 c35b481dd · REVIEW-281-r1 F1): 10 아이콘글·11 말풍선 Stroke 절 생김 = 태그(C7 ⑤) 와 같은 허용 — 절 «안»만 · 새 판에 없으면 빨강 J9
+  if (drift || s281) { const sn = all(n).find((k) => k.attrs['data-sec'] === 'stroke' && ctl(k).length), so = all(o).find((k) => k.attrs['data-sec'] === 'stroke' && ctl(k).length);
+    if (!sn) bad.push(drift ? 'J8 C7⑤: 태그 Stroke 절(data-sec=stroke · 컨트롤 있음) 없음' : 'J9 281: 말풍선·아이콘글 Stroke 절(data-sec=stroke · 컨트롤 있음) 없음');
     else if (!so) { sx.cAdd = sx.cAdd.concat(ctl(sn)); sx.lAdd = sx.lAdd.concat(labels(sn)); sx.iAdd = sx.iAdd.concat(ids(sn), sn.attrs.id ? [sn.attrs.id] : []); } }   // ★절 제 id(txt-stroke-section)도 생김 허용(절 «안» id 만 받던 구멍 · grad T1)
   nc = minus(nc, sx.cAdd);
   const ocS = s12 ? oc.filter((t) => !/ id="txt-(?:shadow|fx-shadow)-/.test(t)) : oc;   // S12 위
