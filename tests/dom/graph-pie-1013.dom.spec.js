@@ -175,6 +175,7 @@ test('D3 옛 donut → 세로 막대 → 원형 — 도넛으로 돌아온다 ·
   const id2 = await page.evaluate(() => { window.selectSection(document.getElementById('sG')); window.addGraphBlock({ chartType: 'pie' }); return [...document.querySelectorAll('#sG .graph-block')].pop().id; });
   expect(id2, '전제: 둘째 블럭').not.toBe(id);
   await openPanel(page, id2);
+  await rpTabFor(page, '#grb-type-v');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 유형 버튼 = Kind(Component 탭) · 블럭이 바뀌면 탭이 Design 으로 돌아옴
   await page.locator('#grb-type-v').click();
   await expect.poll(() => ds(page, id2, 'chartType')).toBe('bar-v');
   await page.locator('#grb-type-pie').click();
@@ -284,6 +285,7 @@ test('E2 조각 간격 칸 — 한계·기본 = GRAPH_LIMITS · 끌면 그려지
   expect(await page.evaluate(() => [...document.querySelectorAll('#sG .graph-block .grb-pie-slice')].map(p => p.getAttribute('d'))), '되돌린 그림 = 25 때 그림').toEqual(d25);
   /* 막대 유형에선 줄이 없다 */
   await openPanel(page, await page.evaluate(() => document.querySelector('#sG .graph-block').id));
+  await rpTabFor(page, '#grb-type-v');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 유형 버튼 = Kind(Component 탭) · 블럭이 바뀌면 탭이 Design 으로 돌아옴
   await page.locator('#grb-type-v').click();
   await expect.poll(() => page.evaluate(() => document.querySelector('#sG .graph-block').dataset.chartType)).toBe('bar-v');
   expect(await page.locator('#grb-pie-gap-number').count()).toBe(0);   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
@@ -508,6 +510,7 @@ test('S5 패널 항목 줄의 조각 버튼 — 누르면 그 조각 · 다시 �
   expect((await markOf(page, id)).marks).toEqual([]);
   expect(await sliceSection(page)).toBeNull();
   /* 막대 유형에선 조각 버튼이 없다 */
+  await rpTabFor(page, '#grb-type-v');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 유형 버튼 = Kind(Component 탭) · 블럭이 바뀌면 탭이 Design 으로 돌아옴
   await page.locator('#grb-type-v').click();
   await expect.poll(() => ds(page, id, 'chartType')).toBe('bar-v');
   expect(await page.locator('#grb-data-list .grb-data-icon-btn[data-slice-index]').count()).toBe(0);
@@ -838,6 +841,7 @@ test('J1 순위·이름 토글 — 기본은 꺼짐(덧층 없음) · 켜면 조
   t = await tagsOf(page, id2);
   expect([t.n, t.rank, t.shown]).toEqual([3, ['', '1위', '1위'], [false, true, true]]);
   await openPanel(page, id2);
+  await rpTabFor(page, '#grb-type-v');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 유형 버튼 = Kind(Component 탭) · 블럭이 바뀌면 탭이 Design 으로 돌아옴
   await page.locator('#grb-type-v').click();
   await expect.poll(() => ds(page, id2, 'chartType')).toBe('bar-v');
   expect(await page.locator('#grb-pie-rank-toggle').count()).toBe(0);

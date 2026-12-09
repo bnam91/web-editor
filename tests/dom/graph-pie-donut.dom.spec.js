@@ -109,10 +109,10 @@ test('P3 패널 배치 — 유형 버튼 ★6개가 안 넘치고 · 구멍 줄�
   const grp = () => page.evaluate(() => { const g = document.getElementById('grb-type-v').closest('.prop-type-group'); const bs = [...g.querySelectorAll('button')];
     return { ids: bs.map(b => b.id), active: bs.filter(b => b.classList.contains('active')).map(b => b.id), fits: g.scrollWidth <= g.clientWidth, widths: bs.every(b => b.offsetWidth > 0 && b.scrollWidth <= b.clientWidth),
       labels: bs.map(b => b.textContent.trim()) }; });
+  await rpTab(page, 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 유형 버튼 = Kind(Component 탭) · 재기 전에(재는 g0 앞)
   const g0 = await grp();
   expect(g0.ids).toEqual(['grb-type-v', 'grb-type-h', 'grb-type-line', 'grb-type-pair', 'grb-type-pie', 'grb-type-radial']);
   expect(g0.labels.slice(4)).toEqual(['원형', '방사형']);   /* ★261020 b8055ada 방사형 이식으로 ＋1 — ⛔slice(4) 는 «마지막부터»가 아니라 «5번째부터»다 */
-  await rpTab(page, 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 유형 버튼 = Kind(Component 탭) · 재기 전에
   expect(g0).toMatchObject({ active: ['grb-type-v'], fits: true, widths: true });
   expect(await page.locator('#grb-bar-thickness-number').count(), '전제: 막대에선 두께 줄이 있다').toBe(1);
   await page.locator('#grb-type-pie').click();

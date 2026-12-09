@@ -12,7 +12,7 @@ const GRAPH_PREP = (extra) => `b.dataset.pieName='1'; b.dataset.pieRank='1'; ${e
 /* [종류, 넣는 함수, 넣을 때 옵션, 블럭 클래스, 고른 뒤 준비(글자 · b = 그 블럭), [칸 셀렉터…]] */
 const PAIRS = [
   ['chat', 'addChatBlock', undefined, '.chat-block', '', ['#chb-add-msg']],
-  ['comparison', 'addComparisonBlock', undefined, '.comparison-block', '', ['.cmp-row-h', '.cmp-row-del', '.cmp-row-img']],
+  ['comparison', 'addComparisonBlock', { cols: [{ title: 'A', rows: [{ type: 'image', text: '', imgSrc: '', imgFit: 'cover' }, { type: 'text', text: 'a1' }] }, { title: 'B', rows: [{ type: 'text', text: 'b0' }, { type: 'text', text: 'b1' }] }] }, '.comparison-block', '', ['.cmp-row-h', '.cmp-row-del', '.cmp-row-img']],
   ['table', 'addTableBlock', undefined, '.table-block', '', ['#tbl-col-ratio', '#tbl-merge-headers', '#tbl-valign-group', '#tbl-rowh-toggle']],
   ['laurel', 'addLaurelBlock', { gridCols: 2 }, '.laurel-block', '', ['.lrl-cell-toggle']],
   ['banner02', 'addBanner02Block', undefined, '.banner02-block', '', ['#bn2-variant', '#bn2-line-head-0']],
@@ -23,8 +23,9 @@ const PAIRS = [
   ['simple-card', 'addCanvasBlock', undefined, '.canvas-block', "b.dataset.cardMode='simple'; b.dataset.iconMode='true'; window.showSimpleCardProperties(b);", ['#cvb-text-bg-raw', '#cvb-icon-color-hex', '#cvb-iconbg-hex']],
   ['graph bar-v', 'addGraphBlock', { chartType: 'bar-v' }, '.graph-block', '', ['#grb-type-v', '#grb-type-line', '#grb-data-list', '#grb-shape-select']],
   ['graph line', 'addGraphBlock', { chartType: 'line' }, '.graph-block', '', ['#grb-pointstyle-select', '#grb-point-number']],
-  ['graph pie', 'addGraphBlock', { chartType: 'pie' }, '.graph-block', GRAPH_PREP(), ['#grb-pie-donut-toggle', '#grb-pie-gap-number', '#grb-pie-start-number', '#grb-pie-hole-number', '#grb-pie-tag-select', '#grb-pie-name-fs', '#grb-pie-rank-fs']],
-  ['graph pie slice', 'addGraphBlock', { chartType: 'pie' }, '.graph-block', GRAPH_PREP('window.grbPieSelect(b, 1);'), ['#grb-pie-slice-section', '#grb-pie-grow-number', '#grb-pie-pull-number']],
+  ['graph pie', 'addGraphBlock', { chartType: 'pie' }, '.graph-block', GRAPH_PREP(), ['#grb-pie-donut-toggle', '#grb-pie-gap-number', '#grb-pie-start-number', '#grb-pie-name-fs', '#grb-pie-rank-fs']],
+  ['graph pie donut', 'addGraphBlock', { chartType: 'pie' }, '.graph-block', GRAPH_PREP("b.dataset.pieDonut='1';"), ['#grb-pie-hole-number']],   // 구멍 칸 = 도너츠 토글 켠 때만 그려짐(prop-graph _donut)
+  ['graph pie slice', 'addGraphBlock', { chartType: 'pie' }, '.graph-block', GRAPH_PREP('window.grbPieSelect(b, 1);'), ['#grb-pie-slice-section', '#grb-pie-grow-number', '#grb-pie-pull-number', '#grb-pie-tag-select']],   // 조각 라벨 select = 조각을 골라야 그려짐(pieSliceRowsHTML)
   ['graph radial', 'addGraphBlock', { chartType: 'radial' }, '.graph-block', '', ['#grb-radial-radius-number']],
 ];
 

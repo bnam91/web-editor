@@ -101,7 +101,7 @@ async function secPngRed(page, context, secId, native) {
 async function stdOff(page, context, id, K, seed) {
   const T = `#${K.p}-toggle`, E = `#${K.p}-eye`;   // ★기대 바뀜(현빈 13540 ① · c8b): 머리 토글 = 접기/펴기만 · 잠시 숨김 = 눈(엔드슬롯 · pos 790532bb3 보임) → 아래 숨김/보임 누름 = E · T 는 «접어도 칠 그대로» 한 칸만
   const vis = () => page.evaluate(async (id) => { await Promise.all(document.getAnimations().map((an) => an.finished.catch(() => {}))); const b = document.getElementById(id);
-    return [b, ...b.querySelectorAll('*')].some((e) => { const cs = getComputedStyle(e); return /rgb\(255, 0, 0\)/.test(cs.backgroundColor) || /rgb\(255, 0, 0\)/.test(cs.backgroundImage); }); }, id);
+    return [b, ...b.querySelectorAll('*')].some((e) => { const cs = getComputedStyle(e); return /rgb\(255, 0, 0\)/.test(cs.backgroundColor) || /rgb\(255, 0, 0\)/.test(cs.backgroundImage) || (e instanceof SVGElement && /rgb\(255, 0, 0\)/.test(cs.fill)); }); }, id);   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 쿠폰 몸 색 = svg path fill(CSS 배경 아님) · 칠 «보임» 판정에 svg fill 도 셈(숨김 판정은 더 엄하지 않고 같다: 숨기면 fill 이 빠짐)
   const k = async () => [await vis(), ...(await page.evaluate(([id, key, E]) => { const b = document.getElementById(id); return [b?.getAttribute('data-fill-hidden') ?? null, b?.dataset[key] ?? null, document.querySelector(E)?.getAttribute('aria-pressed') ?? null]; }, [id, K.key, E]))];
   const reopenPanel = () => page.evaluate(([id, show]) => { window.deselectAll(); const b = document.getElementById(id); window.selectBlock(id); window[show](b); }, [id, K.show]);
   const secId = await page.evaluate((id) => document.getElementById(id).closest('.section-block').id, id);
@@ -384,7 +384,7 @@ test('D15 그라데이션 이름칸 포커스 = HEX · 나가면 이름 · HEX �
  * 양성대조: _patches/fill-f5-1-CTL.patch(쿠폰 어댑터 none 이 bodyCol 을 안 씀) ⇒ D16 coupon 빨강 */
 const F51 = {
   coupon: { make: 'window.addCouponBlock()', sel: '.coupon-block', show: 'showCouponProperties', p: 'cpn-fill', hex: 'cpn-body-hex', key: 'bodyCol', none: 'transparent', pre: {} , std: true },
-  step:   { make: 'window.addStepBlock()', sel: '.step-block', show: 'showStepProperties', p: 'stb-fill', hex: 'stb-card-bg-hex', key: 'stepCardBg', none: 'transparent', pre: { stepStyle: 'card' } },
+  step:   { make: 'window.addStepBlock()', sel: '.step-block', show: 'showStepProperties', p: 'stb-fill', hex: 'stb-card-bg-hex', key: 'stepCardBg', none: 'transparent', pre: { stepStyle: 'card' }, std: true },
 };
 for (const [kind, K] of Object.entries(F51)) {
   test(K.std ? `D16 ${kind} — 눈(13540 ①) = 칠 안 보임 · 값 그대로 · ⌘Z 한 칸 · 켬 = 같은 값 · 끔 저장 → 다시 열기 → PNG 칠 0` : `D16 ${kind} — − = ${K.key} transparent · ⌘Z 한 칸 · ＋ = 지난 색 · 옛 id`, async ({ page, context }) => {

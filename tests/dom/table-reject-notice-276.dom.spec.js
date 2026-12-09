@@ -26,7 +26,7 @@ async function setup(page) {
 }
 const toast = (page) => page.evaluate(() => { const t = document.getElementById('editor-toast'); return t && t.classList.contains('show') ? t.textContent : null; });
 /* 사람처럼 친다 — ⛔fill() 은 keydown 이 없어 prop-number-commit-guard 의 타이핑 세션이 안 선다(그러면 죔·말이 안 돈다 · 첫 런 C1 빨강 ×3 의 까닭) */
-const put = async (page, sel, v) => { const i = page.locator(sel); await i.click(); await i.press('ControlOrMeta+a'); await page.keyboard.type(v); await page.keyboard.press('Tab'); };
+const put = async (page, sel, v) => { await rpTabFor(page, sel); const i = page.locator(sel); await i.click(); await i.press('ControlOrMeta+a'); await page.keyboard.type(v); await page.keyboard.press('Tab'); };
 const merged = (page) => page.evaluate(() => window.__t.dataset.mergedHeaderCols ?? null);
 
 test('R0 [전제] 거절이 정말 일어난다 — 꼴 틀림 · 범위 밖 둘 다 값 안 바뀜 · 칸 원복', async ({ page }) => {

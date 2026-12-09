@@ -89,6 +89,7 @@ test('W4 Slice — 크기·밀어내기 = 표준 숫자 슬롯 · 슬라이더 0
   /* 온 원 */
   const solo = await setup(page, 'pie', {}, [{ label: '하나', value: 5 }]);
   await pick(page, solo.id, 0);
+  await rpTab(page, 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 새 블럭이라 탭이 Design 으로 돌아옴 · Slice 절 = Special(Component 탭)
   await page.waitForSelector('#grb-pie-slice-section');
   expect(await page.evaluate(() => ['grb-pie-grow-number', 'grb-pie-pull-number'].map(i => { const n = document.getElementById(i); return [n.disabled, n.title]; }).concat([document.querySelectorAll('#panel-right .prop-hint').length])))
     .toEqual([[true, '조각이 하나라 적용되지 않음'], [true, '조각이 하나라 적용되지 않음'], 0]);
