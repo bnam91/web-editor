@@ -134,16 +134,19 @@ test('W8 [거절] wrap 레이어 이름만 바꿈 — 되돌리기 거절 · DOM
   expect(s.errs).toEqual([]);
 });
 
+/* 관리자 문(export-html.js:101 · C7c 7233679ed HTML-EXPORT-ADMIN-ONLY-01) — 관리자 켜기 = gf-convert-out.dom.spec.js:46 꼴 · GF_NOADMIN=1 = 양성대조(안 켬 → Blob 0 바이트 = 빨강이어야 함 · 대성 261209) */
+const GF_ADMIN = process.env.GF_NOADMIN !== '1';
 test('W9 HTML 내보내기 — data-gf-* 0(감싼 프레임 표식 포함)', async ({ page }) => {
   const s = await scene(page, 40);
-  const html = await page.evaluate(async ({ id }) => {
+  const html = await page.evaluate(async ({ id, admin }) => {
     window.gfConvertGridToFrame(document.getElementById(id));
+    if (admin) window.__admin._forceState({ ok: true, isAdmin: true });
     const OB = window.Blob, oc = HTMLAnchorElement.prototype.click; let b = '';
     HTMLAnchorElement.prototype.click = function () {};
     window.Blob = function (p, o) { b = (p || []).join(''); return new OB(p, o); };
     try { await window.exportHTMLFile(); } finally { window.Blob = OB; HTMLAnchorElement.prototype.click = oc; }
     return b;
-  }, { id: s.id });
+  }, { id: s.id, admin: GF_ADMIN });
   expect(html.length).toBeGreaterThan(1000);
   expect(html.match(/data-gf-[a-z-]+/g) || []).toEqual([]);
   expect(s.errs).toEqual([]);
