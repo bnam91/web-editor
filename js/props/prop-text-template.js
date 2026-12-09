@@ -372,6 +372,7 @@ if (typeof window !== 'undefined') window.placeTextPanelSection = placeTextPanel
  * @returns 틀 절(sec) — renderPanel/buildPanelHTML 의 sections 에 넣는다
  */
 export const STROKE_NO_INSIDE_WHY = '말풍선은 안쪽 외곽선을 못 그려요 — 가운데·바깥만';   // S0-B 281 — inside 필터(SourceAlpha)가 글자 아닌 말풍선 상자 가장자리를 긋는다
+export const STROKE_NO_INSIDE_LABEL = '안쪽 — 말풍선은 못 써요';   // 281 ◑(미카사 · 지디) — 네이티브 목록은 aria-disabled 를 흐리지 못해 글에 까닭을 붙인다
 export function strokeSection({ p, stroke, colorHtml, fold = false, noInside = false } = {}) {   // noInside = 281 말풍선(안쪽 칸만 막힘 · 안 넘기면 옛 바이트)   // fold = 범위 30(366 A stroke_v1.10 · 부르는 쪽이 compTabInScope)
   /* ★표준 Stroke 부품(현빈 261123 · 8910 strokestd2 1·2) — 꼴만 부품 · 배선은 그대로 prop-text-wireup-stroke.js(= 이 블럭의 어댑터: data-stroke-on/w/color/align · 레거시 해석)
      없음 = data-stroke-on 지움(굵기·색·위치 값은 남김 — 다시 켜면 그대로 · §4c 없음 열) · 굵기 0.5 걸음·하한 0.5 · 위치 = «살아 있음»(안쪽·가운데·바깥 다 그린다 · 실측 T1/T2/T4)
@@ -379,7 +380,7 @@ export function strokeSection({ p, stroke, colorHtml, fold = false, noInside = f
   const body = strokeSectionHTML({ prefix: `${p}-stroke`, pop: { why: STROKE_POP_WHY.soon, styleWhy: STROKE_POP_WHY.soon }, colorHtml, width: stroke.width, maxWidth: 20, minWidth: 0.5, step: 0.5,
     align: stroke.align || 'outside', on: !!stroke.on, bodyId: `${p}-stroke-controls`, widthId: `${p}-stroke-w-number`, colorId: `${p}-stroke-color` });
   /* 281 r1 F2 — 집안 규약 = aria-disabled + 까닭 title(disabled 아님) · 네이티브 팝업엔 옵션 title 이 안 떠서 고르개에도 같은 까닭 · 골라도 안 먹음 = prop-text-wireup-stroke.js 위치 듣개 가드 */
-  return sec('stroke', noInside ? body.replace('<option value="inside"', `<option value="inside" aria-disabled="true" title="${STROKE_NO_INSIDE_WHY}"`).replace('data-field="stroke-align" aria-label="위치"', `data-field="stroke-align" aria-label="위치" title="${STROKE_NO_INSIDE_WHY}"`) : body, {
+  return sec('stroke', noInside ? body.replace('<option value="inside"', `<option value="inside" aria-disabled="true" title="${STROKE_NO_INSIDE_WHY}"`).replace('data-field="stroke-align" aria-label="위치"', `data-field="stroke-align" aria-label="위치" title="${STROKE_NO_INSIDE_WHY}"`).replace(/(<option value="inside"[^>]*>)안쪽</, `$1${STROKE_NO_INSIDE_LABEL}<`) : body, {
     id: `${p}-stroke-section`, ...(fold ? { fold: 'open' } : {}),
     headTools: strokeHeadToolsHTML({ prefix: `${p}-stroke`, on: !!stroke.on, fold }),   // 재설계 1차 ⑨ 머리 ＋/− 그대로(같은 체크박스 id)
   });
