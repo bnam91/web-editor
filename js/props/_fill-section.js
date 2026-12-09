@@ -50,8 +50,19 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
  * @param {string} [o.slotsBelow] 블럭 슬롯(.ui-stroke-slot 꼴)
  * @param {string} [o.removeWhy]  − 막힘 까닭(칠을 못 지우는 블럭 · 예: 그라데이션 블럭) · '' 면 산다
  * @param {true|string} [o.varChips] S0-4(195·492 · 8910 fill_v1.16~1.18 «색 줄 바로 아래 VAR 줄») 옵트인 — true = 빈 줄 `${prefix}-color-chips`(부르는 쪽이 wireColorVarChips) · 글자 = 못 받는 블럭 흐림 줄(title = 까닭 · 칩 막힘) · 안 넘기면 옛 바이트
+ * @param {string} [o.dimAllWhy]  ⑥(comparison #43 · 지디) 블럭 칠 키가 없는 블럭 — Fill 절 통째 흐림 + 까닭(같은 꼴 겹 줄 하나 · 칸·눈·− 전부 disabled+aria-disabled+title · id 0 = 배선·저장 키 0) · 안 넘기면 옛 바이트
  */
-export function fillSectionHTML({ prefix, colorHtml, on = true, kind = 'solid', hiddenWhy = '숨기기 — 곧 지원', hidden = false, slotsBelow = '', removeWhy = '', std, varChips }) {
+export function fillSectionHTML({ prefix, colorHtml, on = true, kind = 'solid', hiddenWhy = '숨기기 — 곧 지원', hidden = false, slotsBelow = '', removeWhy = '', std, varChips, dimAllWhy }) {
+  if (dimAllWhy) {
+    const w = String(dimAllWhy).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    const dis = ` disabled aria-disabled="true" title="${w}"`;
+    return `
+      <div class="ui-fill" data-part="fill" data-dim-all=""${_fillStdMark(std)} aria-disabled="true" title="${w}" style="opacity:var(--ui-disabled-opacity)">
+        <div class="ui-fill-layer" data-fill-index="0">
+          <div class="prop-color-row ui-f-row"><div class="prop-color-field" data-part="color"><div class="prop-color-swatch swatch-none"></div><input type="text" class="prop-color-hex" value="" placeholder="—" aria-label="Color"${dis}></div><button type="button" class="prop-icon-btn ui-fill-btn" aria-label="숨기기"${dis}>${EYE}</button><button type="button" class="prop-icon-btn ui-fill-btn" aria-label="칠 지우기"${dis}>${MINUS}</button></div>
+        </div>
+      </div>`;
+  }
   let field = String(colorHtml || '').replace('class="prop-color-field"', 'class="prop-color-field" data-part="color" data-field="fill-color"');
   if (FILL_KIND_NAME[kind]) field = field.replace(/(<input type="text" class="prop-color-hex"[^>]*?) value="([^"]*)"/, `$1 value="${FILL_KIND_NAME[kind]}" data-fill-kind="${kind}" data-fill-hex="$2"`);
   const eyeDis = hiddenWhy ? ` aria-disabled="true" tabindex="0" title="${hiddenWhy}"` : '';
