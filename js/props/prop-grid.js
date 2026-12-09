@@ -2502,9 +2502,11 @@ function _grdWireAllCellsSection(block, target, at) {   // ★② U4 — 대상(
       const v = _grdTgtSame(block, 'bg', t, at);
       return (typeof v === 'string' && GRID_COLOR_RE.test(String(v).trim())) ? swatchHex(String(v).trim(), '') : '';
     },
-    apply: (v) => {
+    /* ★U13 — 옛 «apply:» 는 wireHexText 가 안 읽는 키라 버려졌다(C8 부터 · Enter/Tab 무반응 · 미카사 2-1) → 계약대로 onApply(그림) + onCommit(적용 → 찍기) */
+    onApply: (v) => { paint(v || ''); if (v && bgPick) bgPick.value = v; },
+    onCommit: (v) => {
       _grdTgtWrite(block, t, at, { bg: v || undefined });   // ★적용 먼저 (push-after 규약)
-      paint(v || '');                                    // 화면 갱신도 «찍기 전»에 — 찍기는 맨 뒤 한 번
+      paint(v || '');
       window.pushHistory?.();
     },
   });
