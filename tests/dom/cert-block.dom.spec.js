@@ -291,6 +291,7 @@ test('E1 모든 용지 — 끝말림·그림자', async ({ page }) => {
   await page.evaluate((id) => { const b = document.getElementById(id); const c = JSON.parse(b.dataset.certs); c.forEach((x) => { x.fx = { ...(x.fx || {}), curl: 'on' }; }); b.dataset.certs = JSON.stringify(c); window.renderCertBlock(b); }, id);
   await expect(page.locator(`#${id} .cert-curl`)).toHaveCount(0);
   await expect(page.locator('#crt-fx-curl')).toHaveCount(0);
+  await rpTabFor(page, '#crt-fx-shadow');   // ★기대 바뀜(⑥ f6 켬 · 13590 · p6x 새 빨강) — 칸 = 다른 탭 · 누르기 전 그 탭
   await page.selectOption('#crt-fx-shadow', 'strong');
   const sh = await page.evaluate((id) => [...document.querySelectorAll(`#${id} .cert-sheet`)].map((s) => /0\.32/.test(getComputedStyle(s).boxShadow)), id);
   expect(sh).toEqual([true, true, true, true]);
@@ -302,6 +303,7 @@ test('E2 용지 2 만 회전 +20', async ({ page }) => {
   const id = await addViaMenu(page);
   const before = await angles(page, id);
   await openPanel(page, id);
+  await rpTabFor(page, '#crt-fx-target');   // ★기대 바뀜(⑥ f6 켬 · 13590 · p6x 새 빨강) — 칸 = 다른 탭 · 누르기 전 그 탭
   await page.selectOption('#crt-fx-target', '1');
   await page.fill('#crt-fx-rot-number', '20');
   await page.dispatchEvent('#crt-fx-rot-number', 'change');
@@ -318,6 +320,7 @@ test('E3 기울기 25 → 3D 원근', async ({ page }) => {
   const t0 = await page.evaluate((id) => getComputedStyle(document.querySelector(`#${id} .cert-sheet`)).transform, id);
   expect(t0.startsWith('matrix('), '[전제] 기울기 0 = 2D').toBe(true);
   await openPanel(page, id);
+  await rpTabFor(page, '#crt-fx-tilt-number');   // ★기대 바뀜(⑥ f6 켬 · 13590 · p6x 새 빨강) — 칸 = 다른 탭 · 누르기 전 그 탭
   await page.fill('#crt-fx-tilt-number', '25');
   await page.dispatchEvent('#crt-fx-tilt-number', 'change');
   const t = await page.evaluate((id) => [...document.querySelectorAll(`#${id} .cert-sheet`)].map((s) => getComputedStyle(s).transform.startsWith('matrix3d(')), id);
@@ -331,6 +334,7 @@ test('E4 격자에서도 회전', async ({ page }) => {
   await openPanel(page, id);
   await page.selectOption('#crt-mode', 'grid');
   await page.waitForSelector(`#${id} .cert-grid`);
+  await rpTabFor(page, '#crt-fx-rot-number');   // ★기대 바뀜(⑥ f6 켬 · 13590 · p6x 새 빨강) — 칸 = 다른 탭 · 누르기 전 그 탭
   await page.fill('#crt-fx-rot-number', '-8');
   await page.dispatchEvent('#crt-fx-rot-number', 'change');
   expect(await angles(page, id)).toEqual([-8, -8, -8, -8]);
@@ -513,6 +517,7 @@ test('G6 격자 음수 간격 — 이웃 칸이 겹친다(편집·출력)', asyn
   await page.selectOption('#crt-mode', 'grid');
   await page.waitForSelector('#crt-grid-picker .grid-picker-cell');
   await page.click('#crt-grid-picker .grid-picker-cell[data-c="2"][data-r="2"]');
+  await rpTabFor(page, '#crt-gapx-number');   // ★기대 바뀜(⑥ f6 켬 · 13590 · p6x 새 빨강) — 칸 = 다른 탭 · 누르기 전 그 탭
   for (const ax of ['x', 'y']) { await page.fill(`#crt-gap${ax}-number`, '-40'); await page.dispatchEvent(`#crt-gap${ax}-number`, 'change'); }   // ⑱ 가로·세로 둘 다
   await page.selectOption('#crt-overlap', 'right');   // ⑮ 기본이 «왼쪽이 위»가 됐다 — 이 칸의 «뒤 칸이 위» 단언은 «오른쪽이 위»를 명시해 잰다(기본 쪽은 OV1)
   const live = await page.evaluate((id) => { const b = document.getElementById(id); b.scrollIntoView({ block: 'center' });
@@ -579,6 +584,7 @@ test('SH1 용지 높이 — 스택·격자·출력', async ({ page }) => {
   await stackMode(page, id);
   expect(await page.inputValue('#crt-sheeth-number'), '저장본에 값 없음 = 141(A4)').toBe('141');
   expect(await page.evaluate(() => document.getElementById('crt-sheetw-number').closest('.prop-row').nextElementSibling?.querySelector('#crt-sheeth-number') != null), '«용지 크기» 바로 아래').toBe(true);
+  await rpTabFor(page, '#crt-sheeth-number');   // ★기대 바뀜(⑥ f6 켬 · 13590 · p6x 새 빨강) — 칸 = 다른 탭 · 누르기 전 그 탭
   await page.fill('#crt-sheeth-number', '200');
   await page.dispatchEvent('#crt-sheeth-number', 'change');
   for (const r of await ratio()) expect(Math.abs(r - 2), `스택 h/w ${r}`).toBeLessThan(0.03);
@@ -605,6 +611,7 @@ test('OV1 겹침 순서 — 기본 왼쪽이 위(⑮) · 오른쪽 명시', asyn
   await page.selectOption('#crt-mode', 'grid');
   await page.waitForSelector('#crt-grid-picker .grid-picker-cell');
   await page.click('#crt-grid-picker .grid-picker-cell[data-c="2"][data-r="2"]');
+  await rpTabFor(page, '#crt-gapx-number');   // ★기대 바뀜(⑥ f6 켬 · 13590 · p6x 새 빨강) — 칸 = 다른 탭 · 누르기 전 그 탭
   for (const ax of ['x', 'y']) { await page.fill(`#crt-gap${ax}-number`, '-40'); await page.dispatchEvent(`#crt-gap${ax}-number`, 'change'); }   // ⑱ 가로·세로 둘 다
   expect(await page.inputValue('#crt-overlap'), '⑮ 기본 = 왼쪽이 위').toBe('left');
   /* ★기대 바뀜(표준 Layout C2 · 현빈 L-4) — 가로/세로 간격 = 간격 슬롯 한 줄 두 칸(부품 .ui-layout) ⇒ 그 줄 바로 아래가 겹침 순서 */
@@ -637,6 +644,7 @@ test('SN1 용지 높이 — 슬라이더·자석 턱 걷힘(⑭ · 기대 바뀜
   const id = await addViaMenu(page);
   await stackMode(page, id);
   expect(await page.evaluate(() => !!document.getElementById('crt-sheeth-slider')), '슬라이더 걷힘').toBe(false);
+  await rpTabFor(page, '#crt-sheeth-number');   // ★기대 바뀜(⑥ f6 켬 · 13590 · p6x 새 빨강) — 칸 = 다른 탭 · 누르기 전 그 탭
   await page.fill('#crt-sheeth-number', '139');
   await page.dispatchEvent('#crt-sheeth-number', 'change');
   expect(await page.evaluate((id) => document.getElementById(id).dataset.sheetH, id), '숫자 칸 직접 입력엔 턱 없음').toBe('139');
@@ -729,7 +737,7 @@ test('G7 가로·세로 간격 따로(⑱) · 옛 gap 호환', async ({ page }) 
   await page.click('#crt-grid-picker .grid-picker-cell[data-c="2"][data-r="2"]');
   const ov = () => page.evaluate((id) => { const R = [...document.querySelectorAll(`#${id} .cert-cell`)].map((c) => c.getBoundingClientRect());
     return { h: R[0].right > R[1].left + 1, v: R[0].bottom > R[2].top + 1 }; }, id);
-  const set = async (ax, v) => { await page.fill(`#crt-gap${ax}-number`, String(v)); await page.dispatchEvent(`#crt-gap${ax}-number`, 'change'); };
+  const set = async (ax, v) => { await rpTabFor(page, `#crt-gap${ax}-number`); await page.fill(`#crt-gap${ax}-number`, String(v)); await page.dispatchEvent(`#crt-gap${ax}-number`, 'change'); };
   await set('x', -40); await set('y', 16);
   expect(await ov(), '가로만 음수').toEqual({ h: true, v: false });
   await set('x', 16); await set('y', -40);
@@ -747,6 +755,7 @@ test('OL1 오버레이 단추(⑰ⓑ) — 켬·자리·손잡이·출력·끔', 
   const id = await addViaMenu(page);
   await page.click(`#${id}`, { position: { x: 4, y: 4 } });
   await openPanel(page, id);
+  await rpTabFor(page, '#crt-float-toggle');   // ★기대 바뀜(⑥ f6 켬 · 13590 · p6x 새 빨강) — 칸 = 다른 탭 · 누르기 전 그 탭
   await page.click('#crt-float-toggle');
   await page.waitForFunction((id) => document.getElementById(id).dataset.overlayBlock === 'true', id, { timeout: 5000 });
   expect(await page.evaluate((id) => getComputedStyle(document.getElementById(id)).position, id)).toBe('absolute');

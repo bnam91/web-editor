@@ -34,7 +34,7 @@ test('S14 줄 모드 말풍선 — Fill 절에 배경 칸이 보이고 글자색
     slot: document.getElementById('bubble-bg-hex').closest('.ui-fill-slot')?.dataset.slotKind || '' }));
   console.log('S14', JSON.stringify(r));
   expect(r.sec, '배경 칸 = Component Bubble 절').toBe('special');   // ★기대 바뀜(⑥-d ① 7dc0e6379 · 13590)
-  expect(r.slot, 'Fill 슬롯(bubble-bg)').toBe('bubble-bg');
+  expect(r.slot, 'Fill 슬롯 밖(bubble-bg 칸 = Component Bubble 절 · Fill 부품 슬롯 아님)').toBe('');   // ★기대 바뀜(a7dfa34db «태그·말풍선 배경색 = Component» · 지디 261209 · 13590) — 옛 «Fill 슬롯 bubble-bg»
   expect(await shown(page, '#bubble-bg-hex'), '★줄 모드에도 배경 칸 보임').toBe(true);
   await rpTabIf(page, 'design');   // ★기대 바뀜(⑥-d ① 7dc0e6379 · 13590) — 글자색·글꼴 칸은 Design 절
   expect(await shown(page, '#txt-color-hex'), '글자색 칸 숨김(줄마다 인라인 값)').toBe(false);

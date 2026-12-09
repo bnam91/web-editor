@@ -101,6 +101,7 @@ test('A2 ★★누르면 ★`HALF` 값으로 ★돌아간다 (★행위로)', as
        ★남아 ★클릭이 ★타임아웃했다(★`rdl-reset-all` 과 ★같은 꼴로 ★disabled 를 쓴다).
      ⇒ ★★`page.fill`(실마우스·실타이핑)로 바꾸고 ★★버튼이 ★★풀리기를 ★기다린다
        (★L2 교훈 : ★패널은 ★`selectBlock` 말고 ★실조작으로 움직인다). */
+  await rpTabFor(page, '#rdl-end-number');   // ★기대 바뀜(⑥ f6 켬 · 13590 · p6x 새 빨강) — 칸 = 다른 탭 · 누르기 전 그 탭
   await page.fill('#rdl-end-number', '30');
   await page.press('#rdl-end-number', 'Enter');
   await expect.poll(

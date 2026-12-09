@@ -5,7 +5,7 @@
  *   앱 손 0 · 새 칸 0 — 보기만. */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
-const { rpTab } = require('./_comp-tab.js');
+const { rpTab, rpTabFor } = require('./_comp-tab.js');
 
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const GRAPH_PREP = (extra) => `b.dataset.pieName='1'; b.dataset.pieRank='1'; ${extra || ''} window.renderGraph(b); window.showGraphProperties(b);`;
@@ -58,6 +58,43 @@ for (const [kind, entry, opts, cls, prep, sels] of PAIRS) {
       await expect(f, `★${kind} ${sel} — Component 탭에서 보인다(visible)`).toBeVisible();
       expect(errs, errs.join(' | ')).toEqual([]);
       expect(id).toBeTruthy();
+    });
+  }
+}
+
+/* ★p6x 덧(a7dfa34db 새 빨강 19 고침 · imac-탑-f5): 고친 시험이 rpTabFor 로 누르는 칸 (블럭, 칸) — 탭은 칸이 든 절이 정함(rpTabFor · Component 절 = Component 탭 · 그 밖 = Design 탭)
+   그 탭에서 붙고(attached) 보인다(visible) · 진짜 안 그려지면 빨강(탭만 고쳐 초록 길 막음) */
+const PAIRS_ANY = [
+  ['cert', 'addCertBlock', undefined, '.cert-block', '', ['#crt-fx-shadow', '#crt-fx-target', '#crt-fx-tilt-number', '#crt-fx-rot-number', '#crt-sheeth-number', '#crt-float-toggle', '#crt-gapx-number', '#crt-gapy-number']],   // 새 블럭 기본 = 격자(cert-block ⑩),
+  ['graph grid', 'addGraphBlock', { chartType: 'bar-v' }, '.graph-block', "b.dataset.showGrid = '1'; window.renderGraph(b); window.showGraphProperties(b);", ['#grb-grid-hex']],
+  ['radial', 'addRadialBlock', undefined, '.radial-block', '', ['#rdl-item-label', '#rdl-end-number']],
+  ['modal', 'addModalBlock', undefined, '.modal-block', '', ['#mdl-stroke-on']],
+  ['step', 'addStepBlock', undefined, '.step-block', '', ['#stb-title-color-hex']],
+  ['chat', 'addChatBlock', undefined, '.chat-block', '', ['#chb-color-left-hex']],
+  ['simple-card', 'addCanvasBlock', undefined, '.canvas-block', "b.dataset.cardMode='simple'; window.showSimpleCardProperties(b);", ['#cvb-title-color-hex']],
+];
+for (const [kind, entry, opts, cls, prep, sels] of PAIRS_ANY) {
+  for (const sel of sels) {
+    test(`PA ${kind} — ${sel} 이 제 절 탭에 붙고 보인다`, async ({ page }) => {
+      await page.setViewportSize({ width: 1500, height: 1100 });
+      const errs = await bootApp(page);
+      await page.evaluate(async ({ entry, opts, cls, prep }) => {
+        const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+        await window.addSection(); const sec = [...c.querySelectorAll('.section-block')].pop(); window.selectSection(sec); window._activeFrame = null;
+        const before = new Set(document.querySelectorAll(cls));
+        await window[entry](opts);
+        const b = [...document.querySelectorAll(cls)].find((x) => !before.has(x));
+        window.selectBlock(b.id);
+        if (prep) new Function('b', prep)(b);
+      }, { entry, opts, cls, prep });
+      await raf(page);
+      const f = page.locator(`#panel-right ${sel}`).first();
+      await expect(f, `★${kind} ${sel} — 패널에 그려졌다(attached)`).toBeAttached();
+      await rpTabFor(page, sel);
+      const sel2 = await f.evaluate((e) => (e.matches('input[type=checkbox]') ? e.closest('label') || e : e).tagName);   // 체크 = 칸(0 크기) 대신 감싼 label 로 봄
+      const vis = sel2 === 'LABEL' ? page.locator(`#panel-right label:has(${sel})`).first() : f;
+      await expect(vis, `★${kind} ${sel} — 제 절 탭에서 보인다(visible)`).toBeVisible();
+      expect(errs, errs.join(' | ')).toEqual([]);
     });
   }
 }

@@ -365,6 +365,7 @@ test.describe('S6 t4 ⒝ radial 캔버스 편집 · 가운데 지우기 · 체�
   test('B4b 라벨 더블클릭 → 바로 입력 (호 · 옆 라벨 · 넘침 0)', async ({ page }) => {
     const { errs, id } = await makeRadial(page);
     await scene('패널 「호」 → .rdl-stage--arc · 옆 라벨', async () => {
+      await rpTabFor(page, '#rdl-shape');   // ★기대 바뀜(⑥ f6 켬 · 13590 · p6x 새 빨강) — 칸 = 다른 탭 · 누르기 전 그 탭
       await page.selectOption('#rdl-shape', 'arc');   // ★기대 바뀜(115 RP-VARIANT-DROPDOWN-01 · d31e28f77 — 원·호·3~8각 단추 묶음 #rdl-shape-group → 드롭다운 #rdl-shape · 키 shape·count 무변)
       await page.waitForFunction((bid) => !!document.querySelector(`[id="${bid}"] > .rdl-stage--arc .rdl-label--side`), id, { timeout: 15000 });
       expect((await stateOf(page, id)).labelPos, '옆 라벨').toBe('outside');
@@ -429,6 +430,7 @@ test.describe('S6 t4 ⒝ radial 캔버스 편집 · 가운데 지우기 · 체�
       const q = await labelPoint(page, id, 3);
       await clickAt(page, q.x, q.y, { sel: `[id="${id}"] .rdl-item[data-rdl-idx="3"]` }, { label: '항목 3 고르기' });
       await expect(page.locator('#rdl-item-label')).toHaveCount(1);
+      await rpTabFor(page, '#rdl-item-label');   // ★기대 바뀜(⑥ f6 켬 · 13590 · p6x 새 빨강) — 칸 = 다른 탭 · 누르기 전 그 탭
       await page.locator('#rdl-item-label').fill(RAW);
       await page.locator('#rdl-item-label').dispatchEvent('change');
       await expect.poll(() => page.evaluate((bid) => document.querySelectorAll(`[id="${bid}"] .rdl-item[data-rdl-idx="3"] .rdl-label-text b`).length, id), { message: '<b> 1' }).toBe(1);

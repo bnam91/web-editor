@@ -96,6 +96,7 @@ test('C2 ★H7 — 패널 hex 에 FF0000 → 격자선 #ff0000 · 불투명 · �
   await pick(page, id);
   await gridOn(page);
   await page.waitForFunction(() => !!document.getElementById('grb-grid-hex'), null, { timeout: 3000 });
+  await rpTabFor(page, '#grb-grid-hex');   // ★기대 바뀜(⑥ f6 켬 · 13590 · p6x 새 빨강) — 칸 = 다른 탭 · 누르기 전 그 탭
   await page.fill('#grb-grid-hex', 'FF0000');
   await page.press('#grb-grid-hex', 'Enter');
   await expect.poll(() => gridLine(page, id)).toMatchObject({ op: '1' });

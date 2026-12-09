@@ -5,6 +5,7 @@
  * 실행(인텔 자물쇠): npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 --reporter=line tests/dom/rpqa-shared2-s14.dom.spec.js */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');   // ⑥ f6 켬(13590) — 칸마다 탭
 
 async function boot(page) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -15,7 +16,7 @@ async function boot(page) {
 }
 const where = (page, ids) => page.evaluate((ids) => Object.fromEntries(ids.map((id) => { const s = document.getElementById(id)?.closest('#panel-right .panel-body > .prop-section[data-sec]');
   return [id, s ? s.dataset.sec + ':' + (s.querySelector('.prop-sec-title-text, .prop-section-title')?.textContent.trim() || '') : null]; })), ids);
-const enter = async (page, id, v) => { await page.fill('#' + id, v); await page.press('#' + id, 'Enter'); };
+const enter = async (page, id, v) => { await rpTabFor(page, '#' + id); /* ★기대 바뀜(⑥ f6 · 13590 · p6x) — 칸 = Component special */ await page.fill('#' + id, v); await page.press('#' + id, 'Enter'); };
 
 test('S14 채팅 — 좌측/우측 글자 = Selection Colors · 배경 = Fill', async ({ page }) => {
   const errs = await boot(page);
