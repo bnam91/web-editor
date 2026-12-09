@@ -484,7 +484,7 @@ test('D19 글 스티커 배경 − / ⌘Z / ＋ · 아이콘·형광펜·원 = �
 /* F5-2c — 심플카드: 글 영역 배경(일괄) = 표준 줄(옛 «투명» 단추 = −/＋ · 같은 몸 setTextBgNone = 밝은 글자 자동 어둡게 그대로) · 어둠 그라데이션 = 슬롯(card-overlay) · 라벨 배경·제목·설명·아이콘 = 부위 색
  * D20 − = textBg transparent + 흰 제목 자동 어둡게(옛 몸) · ⌘Z 한 칸 · ＋ = 지난 색 · 슬롯 card-overlay 안 cvb-grad-op-row
  * 양성대조: _patches/fill-f5-2c-CTL.patch(− 어댑터가 몸을 안 부름) ⇒ D20 빨강 */
-test('D20a 심플카드 글 영역 배경 눈(13540 ①) · ⌘Z · 옛 id · 어둠 그라데이션 슬롯', async ({ page, context }) => {
+test('D20a 심플카드 글 영역 배경 눈(13540 ①) + D20·D20-guard 지디 ⓐ · ⌘Z · 옛 id · 어둠 그라데이션 슬롯', async ({ page, context }) => {
   test.setTimeout(180000);   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — ⑥ 심플카드 글 영역 배경 = 표준 Fill(− 안 보임 · 눈 길 = stdOff)
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
@@ -493,15 +493,14 @@ test('D20a 심플카드 글 영역 배경 눈(13540 ①) · ⌘Z · 옛 id · �
   const pre = await page.evaluate(() => ({ slot: !!document.querySelector('.ui-fill-slot[data-slot-kind="card-overlay"] #cvb-grad-op-row'), layer: !!document.querySelector('.ui-fill-layer #cvb-textbg-hex'), hex: document.getElementById('cvb-textbg-hex')?.value }));
   expect(pre, '[전제] 겹 줄 · 옛 id · 어둠 그라데이션 = 슬롯').toEqual({ slot: true, layer: true, hex: 'FF0000' });
   await stdOff(page, context, id, { p: 'cvb-textbg-fill', key: 'textBg', show: 'showSimpleCardProperties' }, '#ff0000');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 옛 «− → transparent · 제목 자동 어둡게 · ＋ → 지난 색» 몸은 옛 기대(비 ⑥ 없음) — 표준 꼴은 눈(값 그대로 · ⌘Z 한 칸 · 저장 왕복 · PNG 칠 0)
+  await d20Steps(page, errs);   // D20 · D20-guard(지디 ⓐ) — 같은 앱 부트
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
 /* D20 지디 ⓐ(원 뜻) — 심플카드: 표준 Fill 눈(− 는 숨음) = 글 영역 투명 + 밝은 제목 자동 어둡게 · 눈 다시 = 앞 색 · 제목 색 되돌림 · ⌘Z 한 칸씩 · 저장 → 다시 열기 유지
  * 앱 = 808095933(prop-simple-card hide 어댑터 darkenLightText·restoreText) · 양성대조 = a988fe110(그 길 없음) ⇒ 이 시험 빨강 */
 const d20Card = (page) => page.evaluate(async () => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec); window.addCanvasBlock({ cardMode: 'simple' }); const b = [...sec.querySelectorAll('.canvas-block')].pop(); b.dataset.textBg = '#ff0000'; b.dataset.titleColor = '#ffffff'; window.renderCanvas?.(b); window.selectBlock?.(b.id); window.showSimpleCardProperties(b); window.clearHistory?.(); return b.id; });
-test('D20 심플카드 표준 눈 = 글 영역 투명 + 제목 자동 어둡게 · 눈 다시 = 앞 색 · ⌘Z 한 칸 · 저장 왕복 (지디 ⓐ)', async ({ page }) => {
-  await page.setViewportSize({ width: 1500, height: 1100 });
-  const errs = await bootApp(page);
+async function d20Steps(page, errs) {   // 같은 부트에서 D20a 뒤에 돈다(bootApp 걸쇠 ≤33) — D20 · D20-guard 단언 그대로
   const id = await d20Card(page);
   await page.waitForSelector('#cvb-textbg-fill-eye', { state: 'attached' });
   const k = () => page.evaluate(async (id) => { await Promise.all(document.getAnimations().map((an) => an.finished.catch(() => {}))); const b = document.getElementById(id);
@@ -536,8 +535,7 @@ test('D20 심플카드 표준 눈 = 글 영역 투명 + 제목 자동 어둡게 
   await expect.poll(() => page.evaluate(() => window.__b.getAttribute('data-fill-hidden')), { message: '★D20-guard 눈 = 숨김 키 1' }).toBe('1');
   expect(await colors(), '★D20-guard 글자·부위 색 키 그대로').toBe(before);
   expect(await page.evaluate(() => window.__b.dataset.bg), '★D20-guard 칠 값 그대로').toBe('#ff0000');
-  expect(errs, errs.join(' | ')).toEqual([]);
-});
+}
 
 /* F5-3(현빈 «표준 줄 없이 부위 색만» · 구분선 = Special «Line» · Stroke 2-2 이사와 같게)
  * D21 구분선 — Fill 절 없음 · 색 칸(dvd-* 옛 id) = Special «Line» 첫 줄 · 색 바꾸면 lineColor 그대로 씀
