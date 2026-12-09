@@ -180,16 +180,19 @@ for (const dir of ['right', 'left']) {
   });
 }
 
-test('E1 산 Fill 눈 title = aria-label(숨기기 ↔ 보이기 · pos 5b8469271 ③)', async ({ page }) => {
-  const errs = await scene(page, "addTextBlock('body')", 'text-block', '#txt-fill-eye');
-  const eye = () => page.evaluate(() => { const e = document.getElementById('txt-fill-eye'); return { t: e.title, a: e.getAttribute('aria-label') }; });
-  const e0 = await eye();
-  expect(e0.t, '★눈 title 있음').not.toBe('');
-  expect(e0.t, '★title = aria-label').toBe(e0.a);
-  await page.locator('#txt-fill-eye').click();
-  await expect.poll(eye, { message: '★누름 = aria-label·title 같이 바뀜' }).toEqual(expect.objectContaining({ a: expect.not.stringMatching(`^${e0.a}$`) }));
-  const e1 = await eye();
-  expect(e1.t, '★누른 뒤도 title = aria-label').toBe(e1.a);
-  expect([e0.a, e1.a].sort(), '★숨기기 ↔ 보이기').toEqual(['보이기', '숨기기']);
-  expect(errs, errs.join(' | ')).toEqual([]);
-});
+/* ★갈음(지디 261209 · 눈 title 규약 · 접근성): 산 눈 = title 없음(title = 막힌 까닭만 · fill-std D1 꼴) · aria-label = 상태 «숨기기»(보일 때) / «보이기»(숨겼을 때) · 누르면 뒤집힘 — 옛 E1 «title = aria-label» 걷음 */
+for (const [name, make, cls, eyeId, ready] of [['글 body', "addTextBlock('body')", 'text-block', 'txt-fill-eye', '#txt-fill-eye'], ['인용구', 'addQuoteBlock()', 'quote-block', 'qt-fill-eye', '#qt-fill-eye'], ['도형 사각형', "addShapeBlock('rectangle')", 'shape-block', 'shape-fill-eye', '#shape-fill-eye']]) {
+  test(`E1 ${name} 산 Fill 눈 — title 없음 · aria-label 숨기기 ↔ 보이기(지디 261209 · 눈 title 규약 · 접근성)`, async ({ page }) => {
+    const errs = await scene(page, make, cls, ready);
+    const eye = () => page.evaluate((id) => { const e = document.getElementById(id); const b = document.getElementById('c8b');
+      return { title: e.getAttribute('title') ?? '', aria: e.getAttribute('aria-label'), dis: e.getAttribute('aria-disabled'), hidden: b.getAttribute('data-fill-hidden') }; }, eyeId);
+    const e0 = await eye();
+    expect(e0.dis, `[전제] ${name} 눈 = 산 단추(막힘 아님)`).not.toBe('true');
+    expect([e0.hidden, e0.aria, e0.title], `★처음(보임) = aria-label «숨기기» · title 없음(지디 261209)`).toEqual([null, '숨기기', '']);
+    await page.locator(`#${eyeId}`).click();
+    await expect.poll(eye, { message: `★누름(숨김) = aria-label «보이기» · title 없음` }).toEqual(expect.objectContaining({ hidden: '1', aria: '보이기', title: '' }));
+    await page.locator(`#${eyeId}`).click();
+    await expect.poll(eye, { message: `★다시(보임) = aria-label «숨기기» · title 없음` }).toEqual(expect.objectContaining({ hidden: null, aria: '숨기기', title: '' }));
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}
