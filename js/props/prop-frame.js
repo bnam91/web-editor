@@ -970,7 +970,7 @@ ${_blkTpl}`, { headTools: `
   if (_std28) wireColorVarChips({   // ① 195 — VAR = var() 바인딩(frame-bg 가 --frame-bg 로 그대로 먹임 · 투명도 ::before 도 같은 값)
     container: document.getElementById('ss-fill-color-chips'),
     getActiveName: () => parseColorVarName(ss.dataset.bg || ''),
-    onPick: (cssRef) => { applyBgSolid(cssRef); window.pushHistory?.(); showFrameProperties(ss); },
+    onPick: (cssRef) => { applyBgSolid(cssRef); showFrameProperties(ss); window.pushHistory?.(); },   // 패널 다시 그림(캔버스 무변) 먼저 · push-after 끝(PA-1)
   });
 
   /* 표준 Fill F2 — − = 'transparent'(옛 단색 쓰기 길 그대로 = 그라데이션도 걷힘 · 이미지 = 슬롯이라 그대로) · ＋ = 지난 색 · 없으면 #FFFFFF(Figma 프레임 기본) */
