@@ -1,0 +1,166 @@
+/* frame-grid-9470-r1-reds.dom.spec.js — ⑦ 빨강 덧(대성 261210 · 바탕 be9fa3a20 = 빨강 기대 · 네갭 고침 뒤 초록) · 시험 = 샤샤
+ *   G1~G4 GIF 절(탑 14052 교차): 새 그리드 호스트·머리띠 고름 = GIF 만들기(#open-anim-btn)가 표준 GIF 절(data-sec="gif" · 첫 접힘 · Template 앞) · Export 절 안 GIF 0
+ *            · [지킴] 칸·칸 범위 고름 = GIF 단추·GIF 절 0
+ *   M1 보통 프레임 회전 끌기(#ss-rotate-deg-scrub) 한 번 = pushHistory 한 번 · ⌘Z 한 번 = 앞 각도(지디 ⑦ 관리자 문 리뷰 r1 M1 · prop-frame.js wireRotRow 두 번 = merge 찌꺼기)
+ *   M2 칸 선(.fg-lines) 든 새 그리드 저장본 열기만(+ 배율·창 크기 = 편집 아님) = 저장 예약 0(hasUnsavedChanges false · 'saving' 0) · .fg-lines ⊂ NON_CONTENT_UI_SELECTOR(리뷰 r1 M2)
+ *   BL 패딩 제외 에셋(data-full-bleed="true" · 음수 margin) 이웃 폭 자석에 붙게 코너 손잡이 끌기 → 붙은 뒤 data-full-bleed·음수 margin 그대로 · 폭만 바뀜(지디 #2 · overlay-handles.js cellMagnetResize 콜백)
+ *   값 넣기·고름·끌기 = 진짜 마우스·키 · 관리자 켬 = __admin._forceState(새 그리드 차림)
+ * ⛔고정 대기 0 · 공유 하네스 손 0 · 인텔 = 문법만(판 = 인텔 줄) */
+const { test, expect } = require('@playwright/test');
+const { bootApp, openPos } = require('./_root-harness.js');
+
+const frames2 = (page) => page.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
+const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))).then(() =>
+  Promise.all(document.getElementById('canvas-scaler').getAnimations().map((a) => a.finished.catch(() => null)))));
+async function boot(page) {
+  await page.setViewportSize({ width: 1500, height: 1100 });
+  const errs = await bootApp(page);
+  await page.evaluate(async () => {
+    window.__admin?._forceState?.({ ok: true, isAdmin: true }); window.confirm = () => true; window.applyZoom?.(100);
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((x) => x.remove());
+    await window.addSection(); window.deselectAll(); window._activeFrame = null;
+  });
+  return errs;
+}
+const ctr = (page, id) => page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, id);
+async function grid(page, { lines = false } = {}) {
+  const s = await page.evaluate((lines) => {
+    const sec = document.querySelector('#canvas .section-block'); window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
+    const host = window.addFrameGrid({ cols: 2, rows: 2, colGap: 24, rowGap: 16, cellPad: 8 }); const h = document.getElementById(host);
+    if (lines) { const m = { col: { on: true, w: 2, color: '#111827' }, row: { on: true, w: 2, color: '#111827' }, box: { w: 1, color: '#111827' } };
+      if (window.frameGridSetLines) window.frameGridSetLines(h, m); else { h.dataset.gridLines = JSON.stringify(m); window.frameGridLinesSyncAll?.(sec); } }
+    const cells = [...h.children].filter((k) => window.isFrameGridCell(k)).sort((a, b) => (+a.dataset.gr - +b.dataset.gr) || (+a.dataset.gc - +b.dataset.gc)).map((k) => k.id);
+    window.rebindAll?.({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; window.clearHistory?.(); window.pushHistory?.();
+    h.scrollIntoView({ block: 'center', behavior: 'instant' });
+    return { host, cells };
+  }, lines);
+  await settle(page);
+  return s;
+}
+const hostPicked = (page, host) => page.evaluate((host) => { const h = document.getElementById(host); return h.classList.contains('selected') && window._activeFrame === h; }, host);
+async function pickHost(page, s) { const p = await ctr(page, s.cells[3]); await page.mouse.click(p.x, p.y); await frames2(page); expect(await hostPicked(page, s.host), '[차림:호스트 고름]').toBe(true); }
+
+/* GIF 단추·절 자리 — 단추 있나 · 든 절 키 · 접힘 · Template 절 앞인가 · Export 절 안 GIF 수 */
+const gifLook = (page) => page.evaluate(() => {
+  const b = document.querySelector('#panel-right #open-anim-btn'); const sec = b?.closest('.prop-section[data-sec]');
+  const fold = sec?.querySelector(':scope > .prop-sec-head [data-fold-for]');
+  const tpl = document.querySelector('#panel-right .prop-section[data-sec="template"]');
+  const exp = [...document.querySelectorAll('#panel-right .prop-section[data-sec="export"]')];
+  return { btn: !!b, sec: sec?.dataset.sec ?? null, folded: fold ? fold.getAttribute('aria-expanded') === 'false' : null,
+    beforeTpl: !!(sec && tpl && (sec.compareDocumentPosition(tpl) & Node.DOCUMENT_POSITION_FOLLOWING)),
+    gifSecs: document.querySelectorAll('#panel-right .prop-section[data-sec="gif"]').length,
+    gifInExport: exp.reduce((n, e) => n + e.querySelectorAll('#open-anim-btn').length, 0) };
+});
+const GIF_WANT = { btn: true, sec: 'gif', folded: true, beforeTpl: true, gifSecs: 1, gifInExport: 0 };
+const GIF_NONE = { btn: false, sec: null, folded: null, beforeTpl: false, gifSecs: 0, gifInExport: 0 };
+
+test('G1 새 그리드 호스트 고름 = GIF 만들기 = 표준 GIF 절(gif · 첫 접힘 · Template 앞) · Export 안 GIF 0', async ({ page }) => {
+  const errs = await boot(page); const s = await grid(page);
+  await pickHost(page, s);
+  expect(await gifLook(page), 'G1 호스트 GIF 절').toEqual(GIF_WANT);
+  expect(errs).toEqual([]);
+});
+test('G2 머리띠(행 band) 고름 = GIF 만들기 = 표준 GIF 절 · Export 안 GIF 0', async ({ page }) => {
+  const errs = await boot(page); const s = await grid(page);
+  await pickHost(page, s);
+  const sel = '#ss-handles-overlay .fg-band[data-axis="row"][data-i="0"]';
+  const r = await page.evaluate((sel) => { const e = document.querySelector(sel); if (!e) return null; const b = e.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, own: document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2) === e }; }, sel);
+  expect(r && r.own, '[차림:행 머리띠 누를 점 임자]').toBe(true);
+  await page.mouse.click(r.x, r.y); await frames2(page);
+  expect(await page.evaluate((h) => window.frameGridBandSel?.()?.host?.id === h, s.host), '[차림:머리띠 고름]').toBe(true);
+  expect(await gifLook(page), 'G2 머리띠 GIF 절').toEqual(GIF_WANT);
+  expect(errs).toEqual([]);
+});
+test('G3 [지킴] 칸 고름 = GIF 단추·GIF 절 0', async ({ page }) => {
+  const errs = await boot(page); const s = await grid(page);
+  await pickHost(page, s);
+  const p = await ctr(page, s.cells[0]); await page.mouse.click(p.x, p.y); await frames2(page);
+  expect(await page.evaluate((c) => window._activeFrame?.id === c, s.cells[0]), '[차림:칸 고름]').toBe(true);
+  expect(await gifLook(page), 'G3 칸 = GIF 0').toEqual(GIF_NONE);
+  expect(errs).toEqual([]);
+});
+test('G4 [지킴] 칸 범위(⇧) 고름 = GIF 단추·GIF 절 0', async ({ page }) => {
+  const errs = await boot(page); const s = await grid(page);
+  await pickHost(page, s);
+  const p = await ctr(page, s.cells[0]); await page.mouse.click(p.x, p.y); await frames2(page);
+  const q = await ctr(page, s.cells[1]); await page.keyboard.down('Shift'); await page.mouse.click(q.x, q.y); await page.keyboard.up('Shift'); await frames2(page);
+  expect(await page.evaluate((h) => document.getElementById(h).querySelectorAll(':scope > .fg-cell-selected').length, s.host), '[차림:범위 둘]').toBe(2);
+  expect(await gifLook(page), 'G4 범위 = GIF 0').toEqual(GIF_NONE);
+  expect(errs).toEqual([]);
+});
+
+test('M1 보통 프레임 회전 아이콘 끌기 한 번 = pushHistory 한 번 · ⌘Z 한 번 = 앞 각도', async ({ page }) => {
+  const errs = await boot(page);
+  const id = await page.evaluate(async () => {
+    const c = document.getElementById('canvas'), sec = c.querySelector('.section-block'); window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
+    const b = new Set(c.querySelectorAll('.frame-block')); await window.addFrameBlock(); const f = [...c.querySelectorAll('.frame-block')].find((e) => !b.has(e)); f.id = f.id || 'm1f';
+    window.deselectAll(); f.classList.add('selected'); window._activeFrame = f; window.showFrameProperties(f); window.clearHistory?.(); window.pushHistory?.();
+    f.scrollIntoView({ block: 'center', behavior: 'instant' }); return f.id;
+  });
+  await openPos(page); await frames2(page);
+  const deg0 = await page.evaluate((id) => document.getElementById(id).dataset.rotateDeg ?? '0', id);
+  await page.evaluate(() => { window.__m1push = 0; const o = window.pushHistory; window.pushHistory = (...a) => { window.__m1push++; return o?.(...a); }; });
+  const l = page.locator('#panel-right #ss-rotate-deg-scrub'); await l.scrollIntoViewIfNeeded(); const r = await l.boundingBox();
+  expect(r, '[차림:회전 끌기 아이콘 보임]').toBeTruthy();
+  const x = r.x + r.width / 2, y = r.y + r.height / 2;
+  await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 15, y, { steps: 3 }); await page.mouse.move(x + 30, y, { steps: 3 }); await page.mouse.up(); await frames2(page);
+  const deg1 = await page.evaluate((id) => document.getElementById(id).dataset.rotateDeg ?? '0', id);
+  expect(deg1, '[차림:끌기로 각도 바뀜]').not.toBe(deg0);
+  const push = await page.evaluate(() => window.__m1push);
+  await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z'); await settle(page);
+  const degU = await page.evaluate((id) => document.getElementById(id)?.dataset.rotateDeg ?? '0', id);
+  expect({ push, undoBack: degU === deg0 }, `M1 끌기 한 번 = 이력 한 칸(받음 ${push}) · ⌘Z 한 번 = 앞 각도 ${deg0}(받음 ${degU})`).toEqual({ push: 1, undoBack: true });
+  expect(errs).toEqual([]);
+});
+
+test('M2 칸 선 든 새 그리드 저장본 열기만 · 배율·창 크기 바꿈(편집 아님) = 저장 예약 0 · .fg-lines ⊂ NON_CONTENT_UI_SELECTOR', async ({ page }) => {
+  const errs = await boot(page); const s = await grid(page, { lines: true });
+  expect(await page.evaluate((h) => !!document.getElementById(h).querySelector('.fg-lines'), s.host), '[차림:칸 선 층 있음]').toBe(true);
+  const saved = await page.evaluate(() => window.serializeProject());
+  await page.evaluate(async (o) => { window.deselectAll(); window._activeFrame = null; document.getElementById('canvas').innerHTML = ''; await window.applyProjectData(JSON.parse(o)); }, saved);
+  await settle(page);
+  await expect.poll(() => page.evaluate(() => window.hasUnsavedChanges()), { message: '[차림:열기 뒤 조용(로드 몫 저장 끝)]', timeout: 15000 }).toBe(false);
+  await page.evaluate(() => { const ind = document.getElementById('autosave-indicator'); window.__m2saving = 0; if (!ind) return; const d = Object.getOwnPropertyDescriptor(Element.prototype, 'className');
+    Object.defineProperty(ind, 'className', { configurable: true, get() { return d.get.call(this); }, set(v) { if (v === 'saving') window.__m2saving++; d.set.call(this, v); } }); });
+  await page.evaluate(() => window.applyZoom?.(80)); await settle(page);
+  await page.setViewportSize({ width: 1300, height: 1000 }); await settle(page);
+  await page.evaluate(() => window.applyZoom?.(100)); await settle(page);
+  const st = await page.evaluate((h) => ({ lines: !!document.getElementById(h).querySelector('.fg-lines'), roster: !!document.getElementById(h).querySelector('.fg-lines')?.matches(window.NON_CONTENT_UI_SELECTOR || ':not(*)'),
+    dirty: window.hasUnsavedChanges(), saving: window.__m2saving }), s.host);
+  expect(st, 'M2 열기만 = 저장 0').toEqual({ lines: true, roster: true, dirty: false, saving: 0 });
+  expect(errs).toEqual([]);
+});
+
+test('BL 패딩 제외 에셋(data-full-bleed · 음수 margin) 이웃 폭 자석 코너 끌기 = data-full-bleed·음수 margin 그대로 · 폭만 바뀜', async ({ page }) => {
+  const errs = await boot(page);
+  const s = await page.evaluate(async () => {
+    const c = document.getElementById('canvas'), sec = c.querySelector('.section-block'); window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
+    const b = new Set(c.querySelectorAll('.frame-block')); await window.addFrameBlock(); const f = [...c.querySelectorAll('.frame-block')].find((e) => !b.has(e)); f.id = f.id || 'blf';
+    f.style.paddingLeft = '24px'; f.style.paddingRight = '24px'; f.dataset.padX = '24';
+    const add = () => { const before = new Set(f.querySelectorAll('.asset-block')); window.deselectAll(); window.selectSection(sec); window._activeFrame = f; window.addAssetBlock?.(); return [...f.querySelectorAll('.asset-block')].find((e) => !before.has(e)); };
+    const nb = add(), ab = add(); if (!nb || !ab) return null;
+    nb.id = nb.id || 'bln'; ab.id = ab.id || 'bla';
+    nb.style.width = '400px'; nb.style.height = '120px'; ab.style.height = '160px';
+    ab.dataset.fullBleed = 'true'; window.applyAssetFullBleed?.(ab);
+    window.rebindAll?.({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; window.clearHistory?.(); window.pushHistory?.();
+    ab.scrollIntoView({ block: 'center', behavior: 'instant' });
+    return { f: f.id, nb: nb.id, ab: ab.id };
+  });
+  expect(s, '[차림:stack 프레임 안 에셋 둘(이웃 400 · 패딩 제외 에셋)]').toBeTruthy();
+  await settle(page);
+  const look = () => page.evaluate((id) => { const e = document.getElementById(id); return { fb: e.dataset.fullBleed ?? null, ml: e.style.marginLeft, mr: e.style.marginRight, w: Math.round(e.getBoundingClientRect().width) }; }, s.ab);
+  const b0 = await look();
+  expect({ fb: b0.fb, neg: parseFloat(b0.ml) < 0 && parseFloat(b0.mr) < 0 }, `[차림:패딩 제외 = data-full-bleed + 음수 margin(받음 ${b0.ml}/${b0.mr})]`).toEqual({ fb: 'true', neg: true });
+  const nbW = await page.evaluate((id) => Math.round(document.getElementById(id).getBoundingClientRect().width), s.nb);
+  /* 진짜 클릭으로 에셋 고름(프레임 → 안 블럭 = 97 한 겹씩) → 코너 손잡이(se) 끌어 이웃 폭 근처(+3px)까지 */
+  for (let i = 0; i < 3 && !(await page.evaluate((id) => document.getElementById(id).classList.contains('selected'), s.ab)); i++) { const p = await ctr(page, s.ab); await page.mouse.click(p.x, p.y); await frames2(page); }
+  expect(await page.evaluate((id) => document.getElementById(id).classList.contains('selected'), s.ab), '[차림:에셋 고름]').toBe(true);
+  const h = await page.evaluate(() => { const e = document.querySelector('#ss-handles-overlay .asset-overlay-handle.se'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  expect(h, '[차림:에셋 코너 손잡이 se]').toBeTruthy();
+  const dx = (nbW + 3) - b0.w;
+  await page.mouse.move(h.x, h.y); await page.mouse.down(); await page.mouse.move(h.x + dx / 2, h.y, { steps: 4 }); await page.mouse.move(h.x + dx, h.y, { steps: 4 }); await page.mouse.up(); await frames2(page);
+  const b1 = await look();
+  expect(b1.w, `[차림:자석 붙음 = 이웃 폭 ${nbW}(받음 ${b1.w})]`).toBe(nbW);
+  expect({ fb: b1.fb, ml: b1.ml, mr: b1.mr }, 'BL 붙은 뒤 data-full-bleed·음수 margin 그대로(폭만 바뀜)').toEqual({ fb: b0.fb, ml: b0.ml, mr: b0.mr });
+  expect(errs).toEqual([]);
+});
