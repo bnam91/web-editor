@@ -9,6 +9,7 @@
  * 실행(인텔 자물쇠): npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 --reporter=line tests/dom/rpqa-172-shape-zoom.dom.spec.js */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { rpTab, rpTabFor } = require('./_comp-tab.js');   // ★④ f4 켬(COMP_TAB_FAMILY.f4 · 현빈 13590): 도형 Kind·Content 칸(개수 · 꼭짓점 …)은 Component 탭 — 라벨 읽기는 두 탭을 다 훑는다
 
 async function open(page, add, cls, openFn, prep = '') {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -23,10 +24,14 @@ async function open(page, add, cls, openFn, prep = '') {
   return errs;
 }
 const shape = (page, kind) => open(page, `window.addShapeBlock('${kind}')`, 'shape-block', 'showShapeProperties');
-const labels = (page) => page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-label')].filter((l) => l.offsetParent).map((l) => l.textContent.trim()));
+const labels1 = (page) => page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-label')].filter((l) => l.offsetParent).map((l) => l.textContent.trim()));
+/* ★기대 바뀜(f4 켬 13590 · C7 ② 별·원 «개수» = Kind 절 = Component): 보이는 라벨 = Design 보기 + Component 보기 합집합 — 옛 «Design 한 보기에 다 보임» 이 «탭 둘»로 갈렸을 뿐 · 단언 그대로 */
+const labels = async (page) => { await rpTab(page, 'design'); const d = await labels1(page); await rpTab(page, 'component'); const c = await labels1(page); await rpTab(page, 'design'); return [...d, ...c]; };
 
 test('A20 별 꼭짓점 둥글기 라벨 잘림 0 · title', async ({ page }) => {
   const errs = await shape(page, 'star');
+  await rpTabFor(page, '#shape-star-round-num');   // ★f4 켬 13590: 별 둥글기 = Kind 절 = Component — Design 에선 숨어 scrollWidth 0 ≤ clientWidth 0 으로 헛초록이던 것 · 보이는 라벨을 잰다(빨강이면 B)
+  expect(await page.evaluate(() => !!document.getElementById('shape-star-round-num').closest('.prop-row').querySelector('.prop-label').offsetParent), '[전제] 라벨이 보인다(헛초록 막음)').toBe(true);
   const r = await page.evaluate(() => { const n = document.getElementById('shape-star-round-num'); const l = n.closest('.prop-row').querySelector('.prop-label');
     return { text: l.textContent.trim(), title: l.getAttribute('title') || '', sw: l.scrollWidth, cw: l.clientWidth, aria: n.getAttribute('aria-label') }; });
   console.log('A20', JSON.stringify(r));
@@ -79,7 +84,13 @@ test('A26 줌 꺼진 칸 — 손 닿는 첫 조상에 까닭 title', async ({ pa
   });
   console.log('A26', JSON.stringify(r));
   for (const [s, t] of r) expect(t, `${s} 까닭`).not.toBe('');
-  for (const [s, t] of r) expect(t, `${s} 칸 자체가 손 닿으면 안 됨(꺼짐)`).not.toBe('(손 닿음)');
+  /* ★기대 바뀜(⑤ f5 켬 · 현빈 13540 ⑨ · prop-zoom.js:195 std 길 · stroke-std.dom.spec S15 zoom 과 같은 근거): 표준 Stroke = 끔 = 굵기 칸 0 · 몸 늘 펼침(흐림 dim 없음) → 굵기 칸은 «켜는 길»이라 손이 닿아야 하고
+     색 칸도 «테두리 꺼짐» 흐림 까닭 title 이 없다 · 나머지 여섯(글자·줌 이펙트 칸)은 옛 흐림 그대로 = 아래 옛 단언 그대로 */
+  for (const [s, t] of r) {
+    if (s === '#zm-bdw-num') expect(t, `${s} 표준 Stroke — 끔(굵기 0)에서도 칸이 손 닿아 켠다`).toBe('(손 닿음)');
+    else if (s === '[id^="zm-bdc"]') expect(t, `${s} 표준 Stroke — «테두리 꺼짐» 흐림 까닭이 없다`).not.toMatch(/꺼짐/);
+    else expect(t, `${s} 칸 자체가 손 닿으면 안 됨(꺼짐)`).not.toBe('(손 닿음)');
+  }
   expect(errs, errs.join('\n')).toEqual([]);
 });
 

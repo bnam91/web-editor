@@ -7,6 +7,7 @@
  * ★양성대조: 고치기 전 판(origin/dev 772ccadc)에서 P1(칸 글자가 칸 폭 안)·P2(안내가 다 보임)가 빨강, P0(전제)은 초록이어야 한다.
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/icon-preset-empty-hint.dom.spec.js */
 const { test, expect } = require('@playwright/test');
+const { rpTabFor } = require('./_comp-tab.js');   // ★③ f3 켬(COMP_TAB_FAMILY.f3 · 현빈 13590): 아이콘 프리셋 카테고리 칸(#icn-preset-cat · Content 절) = Component 탭 — Design 보기에선 숨음(폭 0) → 폭을 «재는» 시험은 탭을 연 뒤에 잰다(안 열면 «글자 49px > 칸 −28px» 처럼 숨은 칸을 재다 빨강)
 const { bootApp } = require('./_root-harness.js');
 
 const SVG = '<svg viewBox="0 0 24 24"><rect x="0" y="0" width="24" height="24" fill="currentColor"/></svg>';
@@ -40,6 +41,7 @@ test('P1 ★칸 글자가 칸 폭 안에 든다(잘리지 않는다)', async ({ 
   await openIconPanel(page, { ok: true, categories: [] });
   const sel = page.locator('#icn-preset-cat');
   await expect.poll(() => sel.evaluate(e => e.options[0].textContent)).not.toBe('로딩중...');
+  await rpTabFor(page, '#icn-preset-cat');   // ★f3 켬 13590
   /* 칸의 글자 폭을 같은 글꼴로 재서 칸 안쪽 폭과 견준다(<select> 는 scrollWidth 가 글자를 안 따라간다). */
   const m = await sel.evaluate(e => {
     const cs = getComputedStyle(e);

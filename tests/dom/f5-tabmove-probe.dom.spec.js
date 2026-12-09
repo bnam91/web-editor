@@ -11,9 +11,9 @@ const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() 
 const SEC = '[id="secF5"]';
 /* [종류, 만드는 쪽('sticker'|'annot'), makeStickerBlock/makeAnnotationBlock 옵션, 고른 뒤 준비(b = 그 블럭 · 만들기 뒤 · 고르기 전), [칸 셀렉터…]] */
 const PAIRS = [
-  ['sticker circle(mark)', 'sticker', { shape: 'circle', text: '99.9%' }, '', ['#stk-mark-section']],
+  ['sticker circle(mark)', 'sticker', { shape: 'circle', text: '99.9%' }, '', ['#stk-mark-section', '#stk-ring-text']],   // #stk-ring-text = rpqa-w8-sticker D9 · sticker-ring-label-clip(idg345fix)
   ['sticker circle(shape)', 'sticker', { shape: 'circle' }, '', ['#stk-shape-group']],
-  ['sticker burst', 'sticker', { shape: 'burst' }, '', ['#stk-burst-section', '#stk-burst-teeth-num', '#stk-burst-depth-num', '#stk-burst-round-num', 'label.ui-check:has(#stk-burst-ring)']],
+  ['sticker burst', 'sticker', { shape: 'burst' }, '', ['#stk-mark-section', '#stk-burst-section', '#stk-burst-teeth-num', '#stk-burst-depth-num', '#stk-burst-round-num', 'label.ui-check:has(#stk-burst-ring)']],
   ['sticker highlightB', 'sticker', { shape: 'highlightB', x1: 100, y1: 200, x2: 300, y2: 200 }, '', ['#stk-hlb-thick-num', '#stk-shape-group']],
   ['count(marking)', 'sticker', { shape: 'circle' }, "b.dataset.count = '1';", ['#stk-count-presets', '#stk-count-style', '#stk-count-shape', '#stk-count-label', '#stk-count-label-pos', '#stk-count-start', '#stk-count-renumber', 'label.ui-check:has(#stk-count-group)']],
   ['count(marking icon)', 'sticker', { shape: 'circle' }, "b.dataset.count = '1'; b.dataset.countStyle = 'icon';", ['#stk-count-glyph', '#stk-count-icon-pick']],
