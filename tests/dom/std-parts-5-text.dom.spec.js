@@ -20,21 +20,21 @@ const STATES = [
   ['03', 'text-h3', "addTextBlock('h3')", 'text-block', [HUG], [GIF]],
   ['04', 'text-body', "addTextBlock('body')", 'text-block', [HUG], [GIF]],
   ['05', 'text-caption', "addTextBlock('caption')", 'text-block', [HUG], [GIF]],
-  ['06', 'text-label-tag', "addTextBlock('label')", 'text-block', [HUG, ['label:배경색', { css: '.prop-label', text: '배경색' }, 'fill'], ['Color(태그 배경)', '#label-bg-hex', 'fill']],
-    [GIF, '태그 높이', '태그 좌우', 'bg-none', 'shape-pill', 'shape-box', 'shape-outline', 'shape-circle', 'shape-oval', 'shape-text']],
+  ['06', 'text-label-tag', "addTextBlock('label')", 'text-block', [HUG],   /* ★기대 바뀜(지디 261209 판정 · 8910 표준 Tag/Bubble 절 · 현빈 13590 · STD-VS-APP-13684-JUDGED 19·20·74행 · 앱 7dc0e6379) — 태그 배경색 줄 = Component(Type 끝 · Fill 아님) → 따질 칸에서 빼고 «안 따짐(Component)» 으로 */
+    [GIF, 'label:배경색(Component)', 'Color(태그 배경 · Component)', '태그 높이', '태그 좌우', 'bg-none', 'shape-pill', 'shape-box', 'shape-outline', 'shape-circle', 'shape-oval', 'shape-text']],
   ['07', 'text-bullet-list', "addTextBlock('bullet')", 'text-block', [HUG], [GIF]],
   ['08', 'text-blank', 'addBlankTextBlock()', 'text-block', [HUG], [GIF]],
   ['10', 'icon-text', 'addIconTextBlock()', 'icon-text-block', [HUG], [GIF, '아이콘 크기']],
-  ['11', 'speech-bubble', "addSpeechBubbleBlock('left')", 'text-block', [HUG, ['label:배경색', { css: '.prop-label', text: '배경색' }, 'fill'],
-    ['Color(말풍선 배경)', '#bubble-bg-hex', 'fill'], ['Opacity(말풍선 배경)', '#bubble-bg-alpha', 'fill']], [GIF]],
+  ['11', 'speech-bubble', "addSpeechBubbleBlock('left')", 'text-block', [HUG],   /* ★기대 바뀜(지디 261209 판정 · 8910 표준 Tag/Bubble 절 · 현빈 13590 · STD-VS-APP-13684-JUDGED 19·20·74행 · 앱 7dc0e6379) — 말풍선 배경색 줄 = Component Bubble 절(Fill 아님) → 따질 칸에서 빼고 «안 따짐(Component)» 으로 */
+    [GIF, 'label:배경색(Component)', 'Color(말풍선 배경 · Component)', 'Opacity(말풍선 배경 · Component)']],
   ['12', 'quote', 'addQuoteBlock()', 'quote-block', [['typo-font-trigger', '#qt-typo-font-trigger', 'typography'], ['typo-font-weight', '#qt-typo-font-weight', 'typography'],
     ['typo-size-number', '#qt-typo-size-number', 'typography'], ['형광펜', '#qt-typo-highlight-btn', 'typography']], ['부호 색']],
   ['13', 'liner', "addLinerBlock('arc-up')", 'text-block', [HUG, ['Spacing', '#lnr-letterspacing', 'typography']], [GIF, '글자 크기(lnr-fontsize · 12777 R14 현빈 12829 = Component 탭 Curve)']],
 ];
 
-test('[전제] 칸 44 = ⑤ 39 + 12 인용구 5 · 따짐 21(12777 R14 라이너 Size → Component)', () => {
+test('[전제] 칸 44 = ⑤ 39 + 12 인용구 5 · 따짐 16(12777 R14 라이너 Size → Component · ★기대 바뀜(지디 261209 판정 · 8910 표준 Tag/Bubble 절 · 현빈 13590 · STD-VS-APP-13684-JUDGED 19·20·74행 · 앱 7dc0e6379) 06 태그·11 말풍선 배경 5 → Component)', () => {
   expect(STATES.reduce((a, s) => a + s[4].length + s[5].length, 0)).toBe(44);
-  expect(STATES.reduce((a, s) => a + s[4].length, 0)).toBe(21);
+  expect(STATES.reduce((a, s) => a + s[4].length, 0)).toBe(16);   // ★기대 바뀜(지디 261209 판정 · 8910 표준 Tag/Bubble 절 · 현빈 13590 · STD-VS-APP-13684-JUDGED 19·20·74행 · 앱 7dc0e6379) — 21 → 16(배경색 5 가 안 따짐으로 · 합 44 그대로)
 });
 
 async function open(page, add, cls) {
