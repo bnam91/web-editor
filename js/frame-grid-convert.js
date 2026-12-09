@@ -581,7 +581,7 @@ const _cn = (r, c) => (typeof globalThis.frameGridCellName === 'function' ? glob
     const orig = root._openBlockContextMenu;
     root._openBlockContextMenu = function (e, block) {
       const r = orig.apply(this, arguments);
-      const admin = !!root.animGifVisible?.(root.ANIM_GIF_ENABLED, root.__admin && typeof root.__admin.state === 'function' ? root.__admin.state() : null);
+      const admin = !!root.frameGridCreateOk?.();   // ⑦ r1 L3(지디) — 새 그리드 문 술어 한 벌(frame-grid.js frameGridCreateOk = 툴바·addFrameGrid 와 같음 · 옛: GIF 깃발 ANIM_GIF_ENABLED 를 인자로 받아 깃발 끈 판에서 관리자도 메뉴 잃음) · 술어 없으면(모듈 전) 숨김
       target = block;
       toFrame.style.display = admin && block && block.classList.contains('grid-block') ? 'flex' : 'none';
       toGrid.style.display = admin && isHost(block) ? 'flex' : 'none';
