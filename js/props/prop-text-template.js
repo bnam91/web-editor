@@ -16,6 +16,7 @@ import { layoutSizeRowHTML, layoutGapSlotHTML, layoutPadSlotHTML, layoutSlotNumb
 /* 366 T — Typography «Text alignment» 줄 세로 3 = 앱 기능 0 → 흐림(typography_v1.4 · title 0 = v1.5) · 그림 = 시안 8910 그 판 그대로
  *   12777 R13·R15 — 인용(prop-quote)·다중(prop-multisel)도 이 한 벌 · why = 까닭 title(다중 = 줄 전체가 흐림이라 붙임) */
 const _vIcon = (d) => `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="${d}"/></svg>`;
+export const TYPO_V_WHY = '글 블럭 정렬은 가로만 — 세로 자리는 글 높이가 정해요';   // 13259 글 계열 = 가로 3 + 사슬 · 세로 셋 = 흐림+까닭(QA-REQ-⑥ 12 칸)
 export function typoVAlignOffHTML(why = '') {
   return `<div class="prop-align-group" role="group" aria-label="Vertical align" style="flex-wrap: nowrap">${[['top', 'M2 2h8M6 10V4M4 6l2-2 2 2'], ['middle', 'M2 6h8M6 1v3M6 11V8M4.5 2.5 6 4l1.5-1.5M4.5 9.5 6 8l1.5 1.5'], ['bottom', 'M2 10h8M6 2v6M4 6l2 2 2-2']].map(([k, d]) => `<button type="button" class="prop-align-btn" disabled aria-disabled="true" aria-label="Align ${k}"${why ? ` title="${why}"` : ''} style="min-width: 0; flex: 1 1 0">${_vIcon(d)}</button>`).join('')}</div>`;
 }
@@ -160,7 +161,7 @@ export function buildTextPanelSpec(state) {
   const _alignStd = !std366 ? '' : `
       <span class="prop-field-label" style="margin-top: var(--ui-space-1_5)">Text alignment</span>
       <div class="prop-row" data-typo-align="" style="gap: var(--ui-space-1_5)">${_alignGrp}
-      ${typoVAlignOffHTML()}
+      ${typoVAlignOffHTML(TYPO_V_WHY)}
       </div>`;
 
   /* ★Icon Text — 방향·아이콘 세로·간격 = Layout · 아이콘 크기 = Size (OWNERSHIP: size). 아이콘텍스트일 때만. */
