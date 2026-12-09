@@ -61,8 +61,15 @@ test('B3 [지킴] 띠 켠 채 내보내기 — PNG 띠 화소 0 · HTML·Figma J
     const count = async (url) => { const img = new Image(); img.src = url; await img.decode(); const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
       const x = c.getContext('2d'); x.drawImage(img, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data; let n = 0;
       for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - HINT_ON_WHITE[0]) <= 8 && Math.abs(d[i + 1] - HINT_ON_WHITE[1]) <= 10 && Math.abs(d[i + 2] - HINT_ON_WHITE[2]) <= 10) n++; return n; };
-    let unguarded = -1; try { const cv = await window.html2canvas(sec, { backgroundColor: '#ffffff', scale: 1, logging: false }); unguarded = await count(cv.toDataURL('image/png')); } catch (e) { unguarded = -2; }
-    let png = -1; try { png = await count(await window.exportSection(sec, 'png', 860, { returnDataUrl: true })); } catch (e) { png = -2; }
+    let unguarded = null, ungErr = null; try { const cv = await window.html2canvas(sec, { backgroundColor: '#ffffff', scale: 1, logging: false }); unguarded = await count(cv.toDataURL('image/png')); } catch (e) { ungErr = String(e && e.message || e).slice(0, 200); }   // 표지 수(-1·-2) 대신 오류 글
+    /* ★자 고침(Intel 3de48d8c6 «png -2»): -2 = 내 표지(exportSection 이 던짐)였지 화소 수가 아님 — 하네스 electronAPI 가 native 캡처 길로 보내 던졌음
+       → fill-std secPngRed(native=false) 꼴로 captureSection 없음 = html2canvas 길 · 던지면 표지 대신 오류 글을 돌려받아 단언이 그 글을 보임 */
+    const realApi = window.electronAPI;
+    window.electronAPI = new Proxy({}, { get: (t, k) => (k === 'captureSection' ? undefined : (realApi && typeof realApi[k] === 'function' ? realApi[k].bind(realApi) : (() => Promise.resolve(null)))) });
+    let png = null, pngErr = null;
+    try { const url = await window.exportSection(sec, 'png', 860, { returnDataUrl: true }); if (typeof url !== 'string' || !url.startsWith('data:image/png')) pngErr = `데이터 URL 아님: ${String(url).slice(0, 60)}`; else png = await count(url); }
+    catch (e) { pngErr = String(e && e.message || e).slice(0, 200); }
+    finally { window.electronAPI = realApi; }
     const oc = URL.createObjectURL, ok = HTMLAnchorElement.prototype.click; let cap = null;
     URL.createObjectURL = (b) => { cap = b; return 'blob:pad'; }; HTMLAnchorElement.prototype.click = function () {};
     try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ok; }
@@ -70,12 +77,14 @@ test('B3 [지킴] 띠 켠 채 내보내기 — PNG 띠 화소 0 · HTML·Figma J
     window.flushCurrentPage?.();
     const fig = JSON.stringify(await window.buildFigmaExportJSON(['sec1']) ?? null);
     const live = getComputedStyle(ss, '::before').borderLeftWidth;
-    return { unguarded, png, live, htmlLen: html.length, htmlBand: (() => { const d = new DOMParser().parseFromString(html, 'text/html'); return d.body.classList.contains('gdt-pad-on') || [...d.querySelectorAll('[style]')].some((e) => /--gdt-pad-/.test(e.getAttribute('style'))) || !!d.querySelector('.gdt-pad-on'); })(),   /* 마크업만 잼 — 함께 실린 css 글에 규칙 이름이 있어도 «켜진 띠» 는 아님 */ figLen: fig.length, figBand: /gdt-pad|padhint|pad-band/i.test(fig) };
+    return { unguarded, ungErr, png, pngErr, live, htmlLen: html.length, htmlBand: (() => { const d = new DOMParser().parseFromString(html, 'text/html'); return d.body.classList.contains('gdt-pad-on') || [...d.querySelectorAll('[style]')].some((e) => /--gdt-pad-/.test(e.getAttribute('style'))) || !!d.querySelector('.gdt-pad-on'); })(),   /* 마크업만 잼 — 함께 실린 css 글에 규칙 이름이 있어도 «켜진 띠» 는 아님 */ figLen: fig.length, figBand: /gdt-pad|padhint|pad-band/i.test(fig) };
   });
   console.log('[B3]', JSON.stringify(r));
   expect(r.live, '[전제] 띠 켜짐(라이브 ::before 좌우 20)').toBe('20px');
+  expect(r.ungErr, '[전제] 직행 캡처 돎').toBe(null);
   expect(r.unguarded, '[양성대조] 가드 안 지나는 직행 캡처엔 띠 색 화소 있음(잣대 삶)').toBeGreaterThan(0);
-  expect(r.png, '★PNG 내보내기 = 띠 색 화소 0').toBe(0);
+  expect(r.pngErr, '[전제] PNG 내보내기 돎(던지지 않음)').toBe(null);
+  expect(r.png, '★PNG 내보내기 = 띠 색 화소 0(절대 수 ≥ 0)').toBe(0);
   expect(r.htmlLen, '[전제] HTML 내보냄').toBeGreaterThan(100);
   expect(r.htmlBand, '★HTML 내보내기 = 켜진 띠 흔적(body.gdt-pad-on · 인라인 --gdt-pad-*) 0').toBe(false);
   expect(r.figLen, '[전제] Figma JSON 만듦').toBeGreaterThan(10);
