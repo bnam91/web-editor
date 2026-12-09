@@ -7,6 +7,7 @@
  *   바탕 a27c368f5 = D1 · D2 · D3 빨강 기대 · 기다림 = 값 조건(고정 sleep 0) */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { rpTab } = require('./_comp-tab.js');
 
 const FLOW = '#panel-right .prop-section[data-sec="position"] [data-float-align-row^="flow"]';
 async function scene(page, narrow = true) {
@@ -40,6 +41,7 @@ const btn = (page, k) => page.locator(`${FLOW} [data-float-align="${k}"]`).first
 const press = async (page, k) => { await expect(btn(page, k), `[전제] 흐름 정렬 ${k} 산 단추`).toBeEnabled(); await btn(page, k).click(); };
 const cmdZ = async (page) => { await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z'); };
 const save = (page) => page.evaluate(() => window.serializeProject());
+const savePages = (page) => page.evaluate(() => JSON.stringify(JSON.parse(window.serializeProject()).pages));   // 캔버스 바이트만 — 첫 열기에 빈 assetsTree 가 기본 폴더(무작위 id)로 차는 것 = 구분선과 무관(지혜맥 판 실측 · 거짓 빨강)
 const reopen = (page) => page.evaluate(() => { const d = JSON.parse(window.serializeProject()); document.getElementById('canvas').innerHTML = ''; window.applyProjectData(d); window.clearHistory?.(); });
 const ready = (page) => expect.poll(() => page.evaluate(() => !!document.querySelector('#' + window.__dfId + ' .dvd-line')), { message: '[전제] 다시 연 뒤 구분선 그려짐' }).toBe(true);
 
@@ -58,6 +60,7 @@ test('D2 흐름 l → 두께 바꿈 → ⌘Z 한 번 → l 그대로(복원 길)
   const errs = await scene(page);
   await press(page, 'l');
   await expect.poll(() => side(page).then((s) => s.at), { message: '[전제] l 자리' }).toBe('l');
+  await rpTab(page, 'component');   // 굵기 = Special «Line» 절 = Component 탭 칸(④ f4 켬 · Design 보기에선 숨음 · 51b7a322d 꼴) — 지혜맥 판 a27c→962c 실측 «element is not visible»
   const n = page.locator('#dvd-weight-number').first();
   await n.fill('6'); await n.press('Enter');
   await expect.poll(() => page.evaluate(() => document.getElementById(window.__dfId).dataset.lineWeight), { message: '[전제] 두께 6' }).toBe('6');
@@ -86,9 +89,9 @@ test('D4 [지킴] 정렬 안 건 구분선 = 열기 → 저장 바이트 그대�
     await expect(btn(page, k), `[지킴] 꽉 폭 ${k} 흐림`).toBeDisabled();
     expect(await btn(page, k).getAttribute('title'), `[지킴] ${k} 까닭`).toBeTruthy();
   }
-  const a = await save(page);
+  const a = await savePages(page);   // 첫 왕복 그대로 잼(구분선 바이트 쏠림 봄) · 견주는 것 = pages(캔버스)만
   await reopen(page); await ready(page);
-  expect(await save(page), '[지킴] 정렬 없음 = 옛 바이트').toBe(a);
+  expect(await savePages(page), '[지킴] 정렬 없음 = 옛 바이트(pages)').toBe(a);
   expect(await page.evaluate(() => document.getElementById(window.__dfId).style.alignSelf), '[지킴] align-self 없음').toBe('');
   expect(errs, errs.join(' | ')).toEqual([]);
 });
