@@ -2075,6 +2075,17 @@ function applyDividerStyle(block) {
     block.style.padding = `${padV}px ${padH}px`;
     block.style.display = '';
   }
+  _dvdFlowAlign(block, hr, dir);
+}
+/* ④ 흐름 정렬(5f5b090be · 키 없이 블럭 align-self) 정본 — 위 cssText·justify-content 가 가운데로 되쓴 «뒤» 그 쪽으로(⑦ REVIEW D · 탑 261209).
+   열기·⌘Z 복원(bindBlock)·패널 다시 그림이 다 이 함수를 지나므로 여기 한 곳 · lineAlign 키(10 DIVIDER)가 있으면 그 키가 이김 ·
+   align-self 없음 = 손 0(옛 바이트) · 가로 = 줄인 선만(꽉 폭 = 정렬 자리 없음 · prop-divider lineFull 과 같은 뜻) */
+function _dvdFlowAlign(block, hr, dir) {
+  const d = { 'flex-start': 'l', 'flex-end': 'r' }[block.style.alignSelf];
+  if (!d || block.dataset.lineAlign) return;
+  if (dir === 'vertical') { block.style.justifyContent = d === 'l' ? 'flex-start' : 'flex-end'; return; }
+  if (!hr.style.width) return;
+  hr.style.marginLeft = d === 'l' ? '0px' : 'auto'; hr.style.marginRight = d === 'r' ? '0px' : 'auto';
 }
 
 const ASSET_PRESETS = {
