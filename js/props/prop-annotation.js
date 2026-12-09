@@ -2,7 +2,7 @@
 // 프리셋 / 선 / 시작점 / 라벨 (디자인 시스템 공용 컴포넌트 사용)
 import { propPanel } from '../globals.js';
 import { blockHeaderHTML, escHtml, checkHTML, wireNumberScrub } from './_helpers.js';
-import { renderPanel, sec } from './_panel-frame.js';
+import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
 import { positionHeadToolsHTML, positionSectionHTML } from './_position-section.js';   // 표준 Position 절(시트 222) — 몸 = 표준(std128 W8b R1)
 import { buildTypographySectionHtml } from './_typo-section.js';   // 표준 Typography 절(시트 221) — 크기칸만(챗 선례 prop-chat.js)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
@@ -405,7 +405,7 @@ export function showAnnotationProperties(block) {
       ` : ''}`}`),
       /* std128 W8b R1(현빈 261127 02:01 GO) — Position = 표준 몸(블럭 자리 · 주석은 흐름 밖 떠 있기 없음 ⇒ 정렬·X/Y disabled + 까닭 툴팁 · 회전 없음)
          옛 dx/dy(라벨만 덧 이동 · 키 labelDx/Dy)는 뜻이 달라 아래 special «Label Offset» 으로 옮김 — 키·id 무변 */
-      sec('position', positionSectionHTML({ prefix: 'annot', posEl: block }), { headTools: positionHeadToolsHTML({ prefix: 'annot', rotCan: false }) }),
+      sec('position', positionSectionHTML({ prefix: 'annot', flowAlign6: compTabInScope(block), posEl: block }), { headTools: positionHeadToolsHTML({ prefix: 'annot', rotCan: false }) }),
       // 옛 「치수선」(치수선만) + 라벨 이미지 크기 / 라벨 너비
       sec('size', `${st.annotKind === 'dim' ? `
     <!-- ★★t3-01 사이즈 스티커(치수선) — ★이 절은 ★annotKind==='dim' 일 때만 그린다.
