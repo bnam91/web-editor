@@ -220,7 +220,7 @@ export function showComparisonProperties(block) {
       ${appearanceSectionHTML({ prefix: 'cmp', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'cmp-rad-num', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: _num(d.radius, 20), max: 40 }, std366: _f6 })}${redactSection}`, { ..._fd, headTools: appearanceHeadToolsHTML({ prefix: 'cmp' }) }),   /* ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 */
       /* std128 W5 — 표준 Typography 크기칸 둘(그래프 _typoSize 선례 · 부위 이름 = 칸 위 field-label · 옛 슬라이더 쌍 걷음 · 숫자 칸 id = <p>-size-number 부품 계약 · 키 titleFont/rowFont 그대로) */
       cellTypo ? sec('typography', cellTypo, _fd) : sec('typography', `${_typoSize('cmp-tfont', '제목', parseInt(d.titleFont) || 26, 12, 56)}`, _fd),
-      sec('fill', cellFill, _fd),   // 블럭 Fill(칸 안 고름) = 블럭 칠 키 없음(칼럼마다 색 = Component «Column Colors») → 흐림 Fill 은 공용 옵션 대기(F6-NEEDS ①)
+      sec('fill', cellFill || (_f6 ? fillSectionHTML({ prefix: 'cmp-fill', std: true, dimAllWhy: '비교표는 칸마다 색을 Component «Column Colors» 에서 정해요' }) : ''), _fd),   // 블럭 Fill(칸 안 고름) = 블럭 칠 키 없음(칼럼마다 색 = Component «Column Colors») → f6 = 통째 흐림+까닭(공용 dimAllWhy · id 0·키 0) · 머리 = _fd 공용 접기(⑥ 다른 절과 같음) · 끔 = 옛 바이트(절 안 그림)
       /* C7 13320 — 칼럼마다 색 넷(헤더 배경·헤더 글자·배경·텍스트) = 비교표 칼럼에만 있는 손짠 칸 → Component(special 「Column Colors」 · 마크업·id cmp-cN*·배선 무변 · 자리만 · 칸 고름 땐 옛처럼 안 보임) */
       sec('special', cellFill ? '' : colParts.map(x => x.fill).join(''), { title: 'Column Colors' }),
       // 옛 「강조 칼럼 (떠보이는 쪽)」 — 어느 칼럼을 띄울지 ＋ 얼마나
