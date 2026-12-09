@@ -323,7 +323,7 @@ test('D13 텍스트 Fill = 표준 겹 줄 · 옛 id · 눈·− 막힘 · 글자
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-/* F4 나머지 — 글자 그라데이션 이름칸(Linear/Radial · 읽기 전용 · 단색 복귀 = HEX) · 태그 배경 = Fill 슬롯(tag-bg · id 무변) · − 막힘 까닭 = 사실(지디 (가))
+/* F4 나머지 — 글자 그라데이션 이름칸(Linear/Radial · 읽기 전용 · 단색 복귀 = HEX) · 태그·말풍선 배경 = Component(13590 · 8910 Tag/Bubble · 지디 261209 · 옛: Fill 슬롯 tag-bg) · − 막힘 까닭 = 사실(지디 (가))
  * D14 텍스트 그라데이션(goya-cp:gradient) → 이름칸 «Linear»(패널 다시 열어도) · 라벨 = tag-bg 슬롯 안 label-bg-* · − 까닭 «지금은 못 지워요»
  * 양성대조: _patches/fill-f4b-CTL.patch(_syncGradUi 이름칸 줄 뺌) ⇒ D14 빨강 */
 test('D14 글자 그라데이션 이름칸 · 태그 배경 슬롯 · − 까닭', async ({ page }) => {
@@ -341,8 +341,18 @@ test('D14 글자 그라데이션 이름칸 · 태그 배경 슬롯 · − 까닭
   expect(g2, '★패널 다시 열어도 «Linear»').toEqual(['Linear', 'linear']);
   const lid = await page.evaluate(async () => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec); window.addTextBlock('label'); const b = [...sec.querySelectorAll('.text-block')].pop(); window.selectBlock?.(b.id); window.showTextProperties?.(b); return b.id; });
   await page.waitForSelector('#label-bg-color', { state: 'attached' });
-  const slot = await page.evaluate(() => ['label-bg-color', 'label-bg-hex', 'label-bg-none'].every((i) => !!document.querySelector('#panel-right .prop-section[data-sec="fill"] .ui-fill-slot[data-slot="below"][data-slot-kind="tag-bg"] #' + i)));
-  expect(slot, '★태그 배경 = Fill 슬롯(tag-bg) 안 · 옛 id 셋 그대로').toBe(true);
+  /* ★기대 바뀜 — 태그·말풍선 배경 = Component(13590 · 8910 Tag/Bubble · 지디 261209) · ⑥-d 7dc0e6379: 06 = Type 끝 data-own=kind · 11 = Bubble 절 끝 data-own=special:Bubble · Fill 엔 없음 · id 그대로 · 값 바꾸면 캔버스 배경 바뀜 */
+  const where = (ids, box) => page.evaluate(([ids, box]) => ids.map((i) => { const e = document.getElementById(i); return [e?.closest('.prop-section[data-sec]')?.dataset.sec ?? null, !!e?.closest(box), !!e?.closest('#panel-right .prop-section[data-sec="fill"]')]; }), [ids, box]);
+  const setHex = (sel, v) => page.evaluate(([s, v]) => { const e = document.querySelector(s); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, [sel, v]);
+  const painted = (bid, rgb) => page.evaluate(([bid, rgb]) => { const b = document.getElementById(bid); return [b, ...b.querySelectorAll('*')].some((e) => e.style.backgroundColor === rgb); }, [bid, rgb]);
+  expect(await where(['label-bg-color', 'label-bg-hex', 'label-bg-none'], '#type-section [data-own="kind"]'), '★06 태그 배경 = Component Type 끝 · Fill 엔 없음 · id 셋 그대로').toEqual([['kind', true, false], ['kind', true, false], ['kind', true, false]]);
+  await setHex('#label-bg-hex', 'ff0000');
+  expect(await painted(lid, 'rgb(255, 0, 0)'), '★06 태그 배경 hex 바꾸면 캔버스 배경 바뀜').toBe(true);
+  const bid = await page.evaluate(async () => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec); window.addSpeechBubbleBlock('left'); const b = [...sec.querySelectorAll('.text-block')].pop(); window.selectBlock?.(b.id); window.showTextProperties?.(b); return b.id; });
+  await page.waitForSelector('#bubble-bg-color', { state: 'attached' });
+  expect(await where(['bubble-bg-color', 'bubble-bg-hex', 'bubble-bg-alpha'], '#txt-bubble-section [data-own="special:Bubble"]'), '★11 말풍선 배경 = Component Bubble 절 끝 · Fill 엔 없음 · id 셋 그대로').toEqual([['special', true, false], ['special', true, false], ['special', true, false]]);
+  await setHex('#bubble-bg-hex', '00ff00');
+  expect(await painted(bid, 'rgb(0, 255, 0)'), '★11 말풍선 배경 hex 바꾸면 캔버스 배경 바뀜').toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
