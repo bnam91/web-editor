@@ -347,7 +347,7 @@
    ⛔[data-layout="grid"] 한정 — 일반 프레임 data-height 손 0 · typed attr() = 아래 칸 도형 aspect-ratio 와 같은 꼴(Electron 확인 C27) */
 .frame-block[data-layout="grid"][data-height] {
   height: auto !important;
-  min-height: calc(attr(data-height type(<number>)) * 1px) !important;
+  min-height: attr(data-height px) !important;   /* ⑦ UNIT9 #1(지디 261210) — attr() 단위형 = 곱셈 단위 리터럴 0(design-tokens 래칫 손 0) · 같은 typed attr() 꼴 */
 }
 .frame-block[data-grid-cell] { min-height: 0; }   /* .frame-block 기본 최소(위 60)를 칸에선 푼다 — 글 든 칸 = 내용 높이 */
 .frame-block[data-grid-cell]:not(:has(> :not(.drop-indicator))) { min-height: var(--fg-cell-min); }
