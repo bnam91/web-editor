@@ -87,7 +87,14 @@ function _showPadBHint(sec, v) {
 /* ★프레임 패널의 「좌우 패딩」도 «같은 띠»를 쓴다(F5) — 사본 없이 이 함수를 그대로 부른다.
    (inner 자리에 프레임을 넘긴다. 그리는 쪽 규칙은 css/editor-canvas.css 에 프레임용 선택자 한 줄이 붙었다.) */
 window._showPadXHint = _showPadXHint;
-window._showPadBHint = _showPadBHint;   /* ★짝을 맞춘다 — 좌우만 노출하면 다음 사람이 「아래는 없다」로 읽는다 */
+window._showPadBHint = _showPadBHint;
+/* 13249 ③(지디 원문 판) — 프레임 «상하» 패딩 띠(새 그리드 칸 · 블럭 배경 감싼 틀) · 문·거두기·타이머 = 위 두 벌과 같은 것(그리기만 · 저장 꼴 0) · 그리는 쪽 css/editor-canvas.css --gdt-pad-t */
+window._showPadTHint = (el, v) => {
+  if (window.readPadHintOn && window.readPadHintOn() === false) return;
+  el.style.setProperty('--gdt-pad-t', v + 'px');
+  document.body.classList.add('gdt-pad-on');
+  _schedulePadHintClear();
+};   /* ★짝을 맞춘다 — 좌우만 노출하면 다음 사람이 「아래는 없다」로 읽는다 */
 
 /**
  * 섹션 배경 적용 헬퍼 — 이미지와 색을 동시에 합성한다.

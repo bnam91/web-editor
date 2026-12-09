@@ -663,8 +663,9 @@ test('T16 ★패딩 띠 기본색 = 00D6FF · 정본은 :root ★한 자리 · �
   /* ★⑤ ★소비자 ★셋이 ★그 변수를 쓴다 — ★그리고 ★폴백 리터럴은 ★0건이다
      (★이게 「공용 본문 무력화 → 소비자 수만큼 빨강」의 ★수 쪽이다) */
   const users = (canvas.match(/var\(--gdt-padhint-color\)/g) || []).length;
-  assert.strictEqual(users, 3,
-    `★editor-canvas.css 에서 그 변수를 쓰는 곳이 ${users} — 좌·우·아래 ★3 이어야 한다`);
+  /* ★기대 바뀜(13249 ③ 지디 OK) — 프레임 상하 띠(위·아래 테두리 2) 더해 3 → 5 */
+  assert.strictEqual(users, 5,
+    `★editor-canvas.css 에서 그 변수를 쓰는 곳이 ${users} — 좌·우·아래 3 ＋ 프레임 위·아래 2 = ★5 이어야 한다`);
   assert.doesNotMatch(canvas, /--gdt-padhint-color\s*,/,
     '★폴백 리터럴이 돌아왔다 — 명부가 다시 갈라진다');
   assert.doesNotMatch(canvas, /rgba\(\s*255\s*,\s*0\s*,\s*128/,
@@ -678,4 +679,23 @@ test('T16 ★패딩 띠 기본색 = 00D6FF · 정본은 :root ★한 자리 · �
     '★텍스트효과 글로우의 핑크가 사라졌다 — ★일괄치환으로 ★무관한 기능을 건드렸다');
   assert.match(glow, /fill="#ff0080"/,
     '★글로우 렌더의 핑크가 사라졌다 — ★일괄치환으로 ★무관한 기능을 건드렸다');
+});
+
+/* 13249 ③ — 프레임 상하 띠(_showPadTHint) · 문·거두기·쓸기 = 좌우·아래와 같은 한 벌인가
+   ⇐ 되돌리면 빨강: 공용 거두기 호출을 빼거나, 변수 이름을 접두사 밖으로 바꾸거나, body 클래스 문을 떼면 터진다. */
+test('T17 ★프레임 상하 띠는 같은 문·같은 타이머·같은 접두사를 쓴다', () => {
+  const sec = codeOnly(SEC);
+  const body = arrowBodyOf(sec, 'window._showPadTHint =', 'T17');
+  assert.match(body, /if\s*\(\s*window\.readPadHintOn\s*&&\s*window\.readPadHintOn\(\)\s*===\s*false\s*\)\s*return;/,
+    '★상하 띠에 on/off 게이트가 없다');
+  assert.match(body, /\.style\.setProperty\('--gdt-pad-t'/, '★--gdt-pad-t 를 안 박는다');
+  assert.ok('--gdt-pad-t'.startsWith('--gdt-pad-'), '★변수가 쓸기 접두사 밖이다 — 저장본에 실린다');
+  assert.match(body, /document\.body\.classList\.add\('gdt-pad-on'\)/, '★gdt-pad-on 문을 안 쓴다 — 내보내기 가드(withGuideOff)가 못 끈다');
+  assert.match(body, /_schedulePadHintClear\(\)/, '★공용 거두기를 안 부른다 — 띠가 영영 남는다');
+  assert.doesNotMatch(body, /setTimeout/, '★자기 타이머를 건다 — 타이머는 한 벌이어야 한다');
+
+  const rule = ruleOf(codeOnly(CSS), 'body.gdt-pad-on .frame-block:not(.has-bg-opacity)[style*="--gdt-pad-t"]::before', 'T17');
+  assert.match(rule, /border-top:\s*var\(--gdt-pad-t\)\s*solid\s*var\(--gdt-padhint-color\)/, '★위 띠가 없다');
+  assert.match(rule, /border-bottom:\s*var\(--gdt-pad-t\)\s*solid\s*var\(--gdt-padhint-color\)/, '★아래 띠가 없다');
+  assert.doesNotMatch(rule, /border-(left|right)/, '★상하 규칙이 좌우 테두리를 건드린다');
 });
