@@ -5495,6 +5495,7 @@ if (typeof window !== 'undefined') {
   const _ngGate = () => _applyAdminEntryGate('fp-newgrid-btn', true);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _ngGate); else _ngGate();
   window.addEventListener('settings:ready', _ngGate); setTimeout(_ngGate, 1500);
+  window.addEventListener('admin:state', () => _applyAdminEntryGate('fp-newgrid-btn', false));   // ⑦ r1 L2 — 로그인·로그아웃·계정 바뀜 = 관리자 여부 바뀜 사건(settings-admin.js)
 }
 function _applyAdminEntryGate(id, pull) {
   const it = document.getElementById(id);
