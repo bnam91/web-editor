@@ -23,6 +23,7 @@ const { bootApp, waitStableRect } = require('./_root-harness.js');
 const { secFxPart } = require('./_sec-std-paths.js');   // ★409 ④(0b45e11bf · 지디 판정 ① (가) · 현빈 12381 · fill_v1.10 · ④ F5) 옛 길 «#sec-fxpart-toggle 단추» → 새 길 «Effects 드롭다운 #sec-fx-select»
 const { clickAt } = require('./_click-at.js');
 const { expectOneUndoStep } = require('./_history-step.js');
+const { rpTabFor } = require('./_comp-tab.js');   // ⑤ f5 켬(a95404185 · 현빈 13590): 스티커·주석·줌의 Kind/Content/Special 칸 = Component 탭 — 칸 누르기 전 rpTabFor(탭만 바꿈 · 단언 0 뺌/약화 0)
 
 const SEC = '[id="secC"]';
 const SEC_HTML = '<div class="section-block" id="secC" style="position:relative;height:420px;background:#f4f4f6"><div class="section-inner"></div></div>';
@@ -64,6 +65,7 @@ async function pick(page, id) {
     '★전제: 코인이 골라지고 Position 칸이 떴다').toBe(true);
 }
 async function typeInto(page, sel, value) {
+  await rpTabFor(page, sel);
   await page.click(sel);
   await page.keyboard.press('Meta+a');
   await page.keyboard.type(String(value));
@@ -233,7 +235,7 @@ test('C2-d ⌘ 끌기 — 코인은 10% 를 남기고 · X·Y 칸이 따라온�
   test.info().annotations.push({ type: 'note', description: `⌘ 끌기 뒤 코인 패널이 남아 있나: ${kept}` });
   if (!kept) {                                                          // 코인 가운데가 섹션 밖이라 마우스로는 못 누른다 — 코드로 고른다
     await page.evaluate((id) => window._selectSticker(document.getElementById(id)), id);
-    await page.waitForSelector('#stk-coin-x');
+    await rpTabFor(page, '#stk-coin-x'); await page.waitForSelector('#stk-coin-x');
   }
   expect([await page.inputValue('#stk-coin-x'), await page.inputValue('#stk-coin-y')], '놓은 뒤 X·Y 칸 = 저장값').toEqual([d.x, d.y]);
   /* 코인이 아닌 스티커는 이 한도를 안 받는다(다른 스티커의 ⌘ 자유 이동은 그대로) */
@@ -485,7 +487,7 @@ test('C2-h 옛 저장본의 «처음부터 밖에 있던» 코인은 생김새�
   await expect.poll(async () => (await ds(page, old)).coinGloss).toBe('80');
   await typeInto(page, '#stk-coin-blur-num', 5);
   await expect.poll(async () => (await ds(page, old)).coinBlur).toBe('5');
-  await page.click('#stk-coin-metal [data-coin-metal="silver"]');
+  await rpTabFor(page, '#stk-coin-metal'); await page.click('#stk-coin-metal [data-coin-metal="silver"]');
   await expect.poll(async () => (await ds(page, old)).coinMetal).toBe('silver');
   expect((await ds(page, old)).x, '광택·번짐·재질을 바꿨는데 자리가 움직였다').toBe(x1);
 });

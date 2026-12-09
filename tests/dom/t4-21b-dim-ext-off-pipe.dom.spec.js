@@ -11,6 +11,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { execFileSync } = require('child_process');
 const { ROOT, waitStableRect } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');   // ⑤ f5 켬(a95404185 · 현빈 13590): 스티커·주석·줌의 Kind/Content/Special 칸 = Component 탭 — 칸 누르기 전 rpTabFor(탭만 바꿈 · 단언 0 뺌/약화 0)
 
 test.describe.configure({ timeout: 90000 });
 
@@ -163,11 +164,13 @@ test('Q0~Q3 보조선 끄고 양끝 pipe — 앱 패널 두 동작으로 닿는�
   // 패널 «자세히» 열기 → «보조선» 체크 끄기 (앱 문)
   expect(await poll(page, () => !!document.querySelector('#annot-dim-more'), null, 4000), '전제: 치수선 패널 «자세히»').toBe(true);
   const openMore = await page.evaluate(() => document.querySelector('#annot-dim-more').open);
+  await rpTabFor(page, '#annot-dim-more');
   if (!openMore) await page.click('#annot-dim-more > summary');
   expect(await poll(page, () => document.querySelector('#annot-dim-more').open === true, null, 3000), '전제: «자세히» 열림').toBe(true);
+  await rpTabFor(page, '#annot-dim-ext');
   await page.locator('#annot-dim-ext').scrollIntoViewIfNeeded();
   expect(await page.isChecked('#annot-dim-ext'), '전제: «보조선» 켜져 있음').toBe(true);
-  await page.click('#annot-dim-ext');
+  await rpTabFor(page, '#annot-dim-ext'); await page.click('#annot-dim-ext');
   expect(await poll(page, (i) => document.querySelectorAll(`#${i} .annot-svg .annot-dim-ext`).length === 0, id, 3000), 'Q1 보조선 0').toBe(true);
   const q1 = await dimPic(page, id);
   log('Q1', q1);
@@ -175,8 +178,9 @@ test('Q0~Q3 보조선 끄고 양끝 pipe — 앱 패널 두 동작으로 닿는�
   expect(q1.lines, 'Q1 치수선 1').toBe(1);
   expect(q1.ds.ext, 'Q1 dataset dimShowExt').toBe('0');
   // «pipe» 단추
+  await rpTabFor(page, '#annot-shape-group');
   await page.locator('#annot-shape-group .prop-align-btn[data-shape="pipe"]').scrollIntoViewIfNeeded();
-  await page.click('#annot-shape-group .prop-align-btn[data-shape="pipe"]');
+  await rpTabFor(page, '#annot-shape-group'); await page.click('#annot-shape-group .prop-align-btn[data-shape="pipe"]');
   expect(await poll(page, (i) => document.getElementById(i).dataset.anchorShape === 'pipe', id, 3000), '전제: pipe 먹힘').toBe(true);
   const q2 = await dimPic(page, id);
   log('Q2', q2);
