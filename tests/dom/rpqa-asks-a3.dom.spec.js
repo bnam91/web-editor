@@ -8,7 +8,6 @@
 const { test, expect } = require('@playwright/test');
 const { rpTabFor } = require('./_comp-tab.js');
 const { bootApp } = require('./_root-harness.js');
-const { rpTabFor } = require('./_comp-tab.js');
 
 async function scene(page, mk, sel) {
   await page.setViewportSize({ width: 1500, height: 1100 });
