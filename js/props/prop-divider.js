@@ -1,5 +1,5 @@
 import { propPanel, state } from '../globals.js';
-import { blockHeaderHTML, flowCrossAxis } from './_helpers.js';
+import { blockHeaderHTML, flowCrossAxis, flowAlignDisabledHTML } from './_helpers.js';
 import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
 import { wireFloatToggle, wireFloatPosition, posElOf, isFloat } from '../overlay-float.js';   // 234 IAL 모든 블럭(현빈 00:57 · prop-cert 꼴)
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222) — 234 IAL 머리 = positionHeadToolsHTML ialId(prop-cert 꼴)
@@ -120,9 +120,12 @@ export function showDividerProperties(block) {
   wireLayoutSection({ w: { numberId: 'dvd-width-number', min: 20, max: fullW, apply: (v) => {
     if (v >= fullW) delete block.dataset.lineWidth; else block.dataset.lineWidth = v;
     restyle();
-    if (flowLine) propPanel.querySelectorAll('[data-float-align-row="flow"] [data-float-align="l"], [data-float-align-row="flow"] [data-float-align="c"], [data-float-align-row="flow"] [data-float-align="r"]').forEach((b) => {   // 꽉 폭 ↔ 줄임 = 흐림 바로 바뀜
-      b.disabled = lineFull(); if (b.disabled) { b.setAttribute('aria-disabled', 'true'); b.title = LINE_FULL_WHY; } else { b.removeAttribute('aria-disabled'); b.removeAttribute('title'); }
-    });
+    if (flowLine) {   // 꽉 폭 ↔ 줄임 = 여섯 단추·줄 까닭을 첫 그림과 같은 공용 HTML(정렬 6 · 가로 쌓기)에서 그대로 옮김 — t·m·b 도(수지 f48367270)
+      const t = document.createElement('div'); t.innerHTML = flowAlignDisabledHTML(lineFull() ? LINE_FULL_WHY : '', { six: true, axis: 'h' });
+      const row = propPanel.querySelector('[data-float-align-row="flow"]'), src = t.querySelector('[data-float-align-row="flow"]');
+      const copy = (to, from, a) => { if (from.hasAttribute(a)) to.setAttribute(a, from.getAttribute(a)); else to.removeAttribute(a); };
+      if (row && src) { copy(row, src, 'title'); row.querySelectorAll('[data-float-align]').forEach((b) => { const f = src.querySelector(`[data-float-align="${b.dataset.floatAlign}"]`); if (f) ['disabled', 'aria-disabled', 'title'].forEach((a) => copy(b, f, a)); }); }
+    }
   } } });
 
   const applyAll = restyle;
