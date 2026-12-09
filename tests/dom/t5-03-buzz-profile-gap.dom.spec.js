@@ -9,6 +9,7 @@
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
 const { clickAt } = require('./_click-at.js');
+const { rpTabFor } = require('./_comp-tab.js');   // ★전제 바뀜(① buzz 프레임 · 깃발 f1 켬 13590): Buzz 절 = special → Component 탭 · Design 보기 숨김 → 칸 누르기 전에 탭
 
 async function setup(page) {
   await page.setViewportSize({ width: 1600, height: 1100 });
@@ -37,6 +38,7 @@ async function setup(page) {
 async function clickToggle(page) {
   const lab = page.locator('#bzf-section label.ui-check:has(#bzf-pf-on)');
   await expect(lab, '토글이 있다').toHaveCount(1);
+  await rpTabFor(page, '#bzf-pf-on');
   await lab.scrollIntoViewIfNeeded();
   const r = await lab.boundingBox();
   await clickAt(page, r.x + r.width / 2, r.y + r.height / 2, { sel: '#bzf-section label.ui-check:has(#bzf-pf-on)' }, { label: '프로필 토글' });
@@ -58,6 +60,7 @@ async function onWithProfile(page) {
 async function typeGap(page, v) {
   const n = page.locator('#bzf-pfgap-number');
   await expect(n, '★간격 숫자칸').toHaveCount(1);
+  await rpTabFor(page, '#bzf-pfgap-number');
   await n.scrollIntoViewIfNeeded(); await n.click({ clickCount: 3 }); await page.keyboard.type(String(v)); await page.keyboard.press('Enter');
 }
 

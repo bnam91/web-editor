@@ -41,6 +41,8 @@ test('S17 [지킴] 쿠폰 프리셋 칩 = 한 줄에 하나씩 · 줄 안 넘침
     const sec = c.querySelector('.section-block'); window.deselectAll?.(); window.selectSection(sec); window.addCouponBlock();
     const b = sec.querySelector('.coupon-block'); window.deselectAll?.(); window.selectBlock?.(b.id);
   });
+  await page.waitForSelector('#cpn-presets [data-cpn-preset]', { state: 'attached' });
+  await rpTabFor(page, '#cpn-presets');   // ★전제 바뀜(⑥ f6 켬 13590): 쿠폰 프리셋 칩 = Kind 띠 = Component 탭 · Design 보기 숨김(보임 기다리다 시간 넘김) → 탭 열고 잼
   await page.waitForSelector('#cpn-presets [data-cpn-preset]');
   const r = await page.evaluate(() => { const g = document.getElementById('cpn-presets'); const chips = [...g.querySelectorAll('[data-cpn-preset]')]; const row = g.closest('.prop-row');
     const hit = chips.filter((b) => { const q = b.getBoundingClientRect(); const e = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return e === b || b.contains(e); }).length;

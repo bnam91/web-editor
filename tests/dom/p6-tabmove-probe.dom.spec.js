@@ -23,7 +23,7 @@ const PAIRS = [
   ['radial', 'addRadialBlock', undefined, '.radial-block', '', ['#rdl-shape', '#rdl-marker']],
   ['step', 'addStepBlock', undefined, '.step-block', '', ['#stb-orient', '.stb-del-btn']],
   ['infocard', 'addInfoCardBlock', undefined, '.infocard-block', '', ['#ifc-variant']],
-  ['coupon', 'addCouponBlock', undefined, '.coupon-block', '', ['[data-cpn-preset]']],
+  ['coupon', 'addCouponBlock', undefined, '.coupon-block', '', ['[data-cpn-preset]', '#cpn-presets']],   // ★#cpn-presets = rpqa-shared-s17 쿠폰 칩 줄 시험이 rpTabFor 로 누르는 칸(통합 줄 ea9 새 빨강 · EA9-TRIAGE)
   ['simple-card', 'addCanvasBlock', undefined, '.canvas-block', "b.dataset.cardMode='simple'; b.dataset.iconMode='true'; window.showSimpleCardProperties(b);", ['#cvb-text-bg-raw', '#cvb-icon-color-hex', '#cvb-iconbg-hex']],
   ['graph bar-v', 'addGraphBlock', { chartType: 'bar-v' }, '.graph-block', '', ['#grb-type-v', '#grb-type-line', '#grb-data-list', '#grb-shape-select', '#grb-show-grid', '#grb-show-axis', '#grb-xlabel-hex']],
   ['graph line', 'addGraphBlock', { chartType: 'line' }, '.graph-block', '', ['#grb-pointstyle-select', '#grb-point-number']],
@@ -71,6 +71,8 @@ const PAIRS_ANY = [
   ['radial arc', 'addRadialBlock', undefined, '.radial-block', "b.dataset.shape = 'arc'; window.renderRadialBlock(b); window.showRadialProperties(b, -1);", ['#rdl-end-number']],   // 끝 각도 = 호일 때만(prop-radial isArc)
   ['modal', 'addModalBlock', undefined, '.modal-block', '', ['#mdl-bw-number']],   // F6-d: ＋(#mdl-stroke-on) 숨김 = 굵기 칸이 켬
   ['step', 'addStepBlock', undefined, '.step-block', '', ['#stb-title-color-hex']],
+  ['modal icon', 'addModalBlock', { variant: 'icon' }, '.modal-block', 'window.showModalProperties(b);', ['#mdl-isize-number']],   // ★통합 줄 ea9 새 빨강: std128-w1 C5 가 rpTabFor 로 누르는 칸(Content 절 = Component 탭)
+  ['card cvb', 'addCanvasBlock', undefined, '.canvas-block', '', ['#cvb-img-shape-group']],   // ★통합 줄 ea9 새 빨강: appearance-move-327 M4 가 rpTabFor 로 누르는 칸(Content 절 = Component 탭)
   ['chat', 'addChatBlock', undefined, '.chat-block', '', ['#chb-color-left-hex']],
   ['simple-card', 'addCanvasBlock', undefined, '.canvas-block', "b.dataset.cardMode='simple'; window.showSimpleCardProperties(b);", ['#cvb-title-color-hex']],
 ];

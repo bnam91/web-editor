@@ -5,7 +5,7 @@
  * ⛔저장 키·숫자 칸 id·범위 무변 — 칸에 값 → 같은 dataset 키로 간다(C1·C2·C4·C5 에서 잰다).
  * 양성대조: 각 패널 파일을 옛 꼴(input[type=range] 줄 · prop-hint)로 되돌리면 그 칸 빨강. */
 const { test, expect } = require('@playwright/test');
-const { showComp } = require('./_comp-tab.js');   // ★기대 바뀜(C6b 넓은 판 가름 · 366 C 차례 5 — 그 칸 = Component 절 · Design 보기 숨김 → 탭 열고 누름 · 탑 261208)
+const { showComp, rpTabFor } = require('./_comp-tab.js');   // ★기대 바뀜(C6b 넓은 판 가름 · 366 C 차례 5 — 그 칸 = Component 절 · Design 보기 숨김 → 탭 열고 누름 · 탑 261208)
 const { bootApp } = require('./_root-harness.js');
 
 async function scene(page, add) {
@@ -74,6 +74,7 @@ test('C5 Modal content — 아이콘 크기 = 표준 슬롯 숫자(슬라이더 
   const errs = await scene(page, "window.addModalBlock({ variant: 'icon' }); window.showModalProperties([...document.querySelectorAll('#canvas .modal-block')].pop())");
   await expect(page.locator('#mdl-isize-number')).toHaveCount(1);
   expect(await secLook(page, '.prop-section[data-sec="content"]', ['mdl-isize-number'])).toMatchObject({ range: 0, slot: ['mdl-isize-number'] });
+  await rpTabFor(page, '#mdl-isize-number');   // ★전제 바뀜(⑥ 깃발 f6 켬 13590 — 모달 content 절 = Component 탭 · Design 보기 숨김 → fill 이 보임 기다리다 시간 넘김)
   await setNum(page, 'mdl-isize-number', 40);
   await expect.poll(() => ds(page, "[...document.querySelectorAll('#canvas .modal-block')].pop()", 'iconSize')).toBe('40');
   expect(errs, errs.join(' | ')).toEqual([]);

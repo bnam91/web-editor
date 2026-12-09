@@ -13,13 +13,14 @@ const { rpTab } = require('./_comp-tab.js');
 const F1ON = /COMP_TAB_FAMILY = \{[^}]*\bf1: true/.test(fs.readFileSync(path.join(ROOT, 'js/props/_panel-frame.js'), 'utf8'));
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const BUZZ_SCATTER = ['#bzf-section', '#bzf-style', '#bzf-n-row', '#bzf-n-minus', '#bzf-n-count', '#bzf-n-plus', '#bzf-layout', '#bzf-reroll', '#bzf-seed', '#bzf-redraw',
-  '#bzf-spread-number', '#bzf-angle-number', 'label:has(#bzf-overlap)', '#bzf-width-number', '#bzf-dir', '#bzf-depth'];
+  '#bzf-spread-number', '#bzf-angle-number', '#bzf-pf-on', '#bzf-pf-emoji', 'label:has(#bzf-overlap)', '#bzf-width-number', '#bzf-dir', '#bzf-depth'];
 const BUZZ_STACK = ['#bzf-offset-number', '#bzf-gap-number'];
 const BG = ['#ss-bg-size', '#ss-bg-pos-btn', '#ss-bgopa-num'];   // special «Background»(frame-std-f1 T-03·T-04·T-05)
 /* [꼴, 만들기(add 함수 이름), 고르기 전 준비(f = 그 프레임), [칸…]] */
 const PAIRS = [
   ['buzz 흩어짐', 'addBuzzBlock', '', [...BUZZ_SCATTER, ...BG]],
   ['buzz 스택', 'addBuzzBlock', "f.dataset.buzzLayout = 'stack';", BUZZ_STACK],
+  ['buzz 프로필 켬', 'addBuzzBlock', "f.querySelectorAll('.modal-block').forEach((m) => { m.dataset.profileOn = '1'; });", ['#bzf-pfgap-number']],   // ★통합 줄 ea9 새 빨강: t5-03 이 rpTabFor 로 누르는 칸 — 간격 칸 = 프로필 켠 때만 그려짐(prop-frame-buzz kind) · 켬 표식 = 카드 모달 dataset.profileOn(setBuzzProfile)
   ['buzz 알약', 'addBuzzBlock', "f.dataset.buzzStyle = 'pill';", ['#bzf-bg']],   // 「배경」 묶음 = frameBgPresets 있는 스타일(알약)만(prop-frame-buzz.js _bgGroup · BZ-25 카드 = 없음)
   ['banner', 'addBannerBlock', '', BG],
 ];

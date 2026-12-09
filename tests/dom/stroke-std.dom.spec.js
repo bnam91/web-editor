@@ -52,7 +52,7 @@ test('S3 위치 = 막힘(칸만) · 까닭 툴팁 · 값 = 지금 그려지는 �
 const KINDS = {
   asset: { make: "window.addAssetBlock()", sel: '.asset-block', show: 'showAssetProperties', on: '#asset-stroke-on', key: 'strokeWidth', onW: '2', width: '#asset-stroke-num', fold: true },
   frame: { make: "window.addFrameBlock()", sel: '.frame-block:not([data-text-frame])', show: 'showFrameProperties', on: '#ss-stroke-on', key: 'borderWidth', onW: '1', width: '#ss-border-w-num', fold: true },   // fold = 범위 안 블럭(현빈 13540 ⑨): 절 늘 펼침 · ＋ 숨김 · 켬/끔 = 굵기 칸 > 0 / 0
-  modal: { make: "window.addModalBlock()", sel: '.modal-block', show: 'showModalProperties', on: '#mdl-stroke-on', key: 'borderW', onW: null, width: '#mdl-bw-number' },
+  modal: { make: "window.addModalBlock()", sel: '.modal-block', show: 'showModalProperties', on: '#mdl-stroke-on', key: 'borderW', onW: null, width: '#mdl-bw-number', fold: true },   // ★기대 바뀜(⑥ cb3cdca50 · f6 켬: 모달 Stroke ＋ 숨김 = 굵기 0 끔 · 현빈 13540 ⑨ — 에셋·프레임과 같은 fold 꼴)
 };
 for (const [kind, K] of Object.entries(KINDS)) {
   test(`S4 ${kind} — 머리 ＋/− · 켬 = 기본 · 끔 = 없음(굵기 0 · 옛 키 ${K.key}) · 몸 숨김 · ⌘Z 한 칸씩`, async ({ page }) => {
@@ -277,7 +277,7 @@ test('S7b modal — 옛 «스타일» 단추 셋 → ⫶ 팝오버 select(값 �
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
   const id = await openNew(page, 'window.addModalBlock()', '.modal-block', 'showModalProperties');
-  await page.click('#panel-right .prop-section:has(#mdl-stroke-on) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible');
+  await fillChange(page, '#mdl-bw-number', '2');   // ★기대 바뀜(⑥ cb3cdca50 · 현빈 13540 ⑨): 모달 ＋ 숨김 — 켬 = 굵기 칸 > 0(S7c·S7d 와 같은 꼴 · 옛 ＋ 의 기본 2)
   const r = await page.evaluate(() => ({ oldBtns: document.querySelectorAll('#panel-right [data-bs]').length, opts: [...document.getElementById('mdl-border-style').options].map((o) => o.value) }));
   await page.click('#mdl-stroke-more'); await page.selectOption('#mdl-border-style', 'dashed');
   const k = await page.evaluate((id) => document.getElementById(id).dataset.borderStyle, id);
