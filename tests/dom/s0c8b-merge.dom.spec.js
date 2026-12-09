@@ -72,7 +72,8 @@ const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimation
 
 test('M2 S0+C8b 정렬 누름 지킴 — 패널 블럭 없음 · 모르는 값 = 아무 일 0(줄 active 꼴 · 이력 · 예외 · 캔버스)', async ({ page }) => {
   const errs = await boot(page);
-  const open = () => page.evaluate(async () => { const sec = document.getElementById('c8s'); document.getElementById('c8b')?.remove(); await window.addStepBlock(); const b = [...sec.querySelectorAll('.step-block')].pop(); b.id = 'c8b'; window.deselectAll(); window.selectBlock('c8b'); window.clearHistory?.(); });
+  /* ★자 고침(Intel «setting 'id'»): ① 뒤 섹션 고름이 풀려 addStepBlock 이 안 넣음 → 넣기 전 섹션 다시 고름 */
+  const open = () => page.evaluate(async () => { const sec = document.getElementById('c8s'); document.getElementById('c8b')?.remove(); window.deselectAll(); window.selectSection(sec); await window.addStepBlock(); const b = [...sec.querySelectorAll('.step-block')].pop(); b.id = 'c8b'; window.deselectAll(); window.selectBlock('c8b'); window.clearHistory?.(); });
   const row = '#panel-right .prop-section[data-sec="position"] [data-float-align-row="flow"]';
   const act = () => page.evaluate((row) => [...document.querySelectorAll(`${row} [data-float-align]`)].map((b) => `${b.dataset.floatAlign}:${b.classList.contains('active') ? 1 : 0}`).join(' '), row);
   /* ① 패널은 열린 채 블럭을 뗌 → _panelBlock() = null */
