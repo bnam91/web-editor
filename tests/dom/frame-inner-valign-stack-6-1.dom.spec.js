@@ -2,6 +2,7 @@
  *   ★정정(대성 261209 · 미카사): 겹침 빨강 거둠 — 전환 이력 0 탓에 앞 ⌘Z 가 Free(absolute)로 되돌린 판을 잰 것 · 남는 결함 = Free→Stack 전환 이력 0
  *   차림(미카사 꼴): 28S = 프레임 Free(#ss-to-free-btn 진짜 클릭) → 안에 Body 글 둘 → 폭 860 · 높이 520 진짜 입력(#ss-width-num·#ss-height-num · 이력 두 칸) → Stack(#ss-to-stack-btn 진짜 클릭)
  *   V-hist 빨강 본 칸  ⌘Z 한 번 = Free 로(전환만 되돌림 · 높이 520 그대로 · 자식 둘 그대로) · ⌘Z 두 번째 = 그 앞 편집(높이 520 전 값)
+ *   V-empty 빨강(① 2-1 가름 · 대성 261209)  빈 프레임 Free → «Stack» 칩(#ss-to-stack-btn · Design 에 안 보이면 Component 탭) 진짜 클릭 = 레이아웃 모드 Stack(dataset.freeLayout 없음 · 다시 그린 패널 Stack 칩 눌림) · ⌘Z 한 번 = Free
  *   V-t/V-m/V-b [지킴]  세로 위·가운데·아래 각각: 자식 둘 겹침 0(둘 다 보임) · 사이 = 누르기 전 사이(gap) 그대로 · 묶음이 프레임 안쪽 위/가운데/아래에 붙음 · ⌘Z 한 번 = 누르기 전 자리
  *   «안쪽» = 프레임 rect − 테두리 − 패딩(computed) · 묶음 = 첫 자식 top ~ 끝 자식 bottom · 허용 1px
  * ⛔고정 대기 0 · 공유 하네스 손 0 · 인텔 = 문법만(판 = 인텔 줄 · 넓은 판 뒤) */
@@ -95,4 +96,34 @@ test('V-hist 28S(미카사 꼴) Free→Stack 진짜 전환 = 이력 한 칸 · �
   const u2 = await look();
   expect({ u1, u2 }, 'V-hist ⌘Z 한 번 = 전환만 · 두 번째 = 높이 520 전').toEqual({ u1: { free: 'true', h: '520', kids: 2 }, u2: { free: 'true', h: s.pre.h, kids: 2 } });
   expect(s.errs).toEqual([]);
+});
+
+test('V-empty 빈 프레임 Free → «Stack» 진짜 클릭 = Stack(dataset·칩) · ⌘Z 한 번 = Free', async ({ page }) => {
+  await page.setViewportSize({ width: 1500, height: 1200 });
+  const errs = await bootApp(page);
+  const id = await page.evaluate(async () => {
+    window.confirm = () => true; window.applyZoom?.(100);
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+    await window.addSection(); const sec = c.querySelector('.section-block');
+    window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
+    const b = new Set(c.querySelectorAll('.frame-block')); await window.addFrameBlock();
+    const f = [...c.querySelectorAll('.frame-block')].find((e) => !b.has(e)); f.id = f.id || 'v61e';
+    window.deselectAll(); f.classList.add('selected'); window._activeFrame = f; window.showFrameProperties(f);
+    f.scrollIntoView({ block: 'center', behavior: 'instant' });
+    return f.id;
+  });
+  if (!(await page.evaluate((id) => document.getElementById(id).dataset.freeLayout === 'true', id))) await clickSel(page, '#panel-right #ss-to-free-btn');
+  await panelOf(page, id); await frames2(page);
+  expect(await page.evaluate((id) => ({ free: document.getElementById(id).dataset.freeLayout ?? null, kids: document.getElementById(id).querySelectorAll('.text-block, .frame-block, .asset-block').length }), id), '[전제] 빈 Free 프레임').toEqual({ free: 'true', kids: 0 });
+  await page.evaluate(() => { window.clearHistory?.(); window.pushHistory?.(); });
+  if (!(await page.evaluate(() => !!document.querySelector('#panel-right #ss-to-stack-btn')?.getClientRects().length))) {
+    const t = page.locator('#panel-right .prop-panel-tabs [data-rp-tab="component"]'); if (await t.count()) { await t.click(); await frames2(page); }
+  }
+  await clickSel(page, '#panel-right #ss-to-stack-btn');
+  await panelOf(page, id); await frames2(page);
+  const mode = await page.evaluate((id) => ({ free: document.getElementById(id).dataset.freeLayout ?? null, stackChip: [...document.querySelectorAll('#panel-right #ss-layout-mode .prop-type-btn')].find((b) => /Stack/.test(b.textContent))?.getAttribute('aria-pressed') ?? null }), id);
+  await undo(page);
+  const u1 = await page.evaluate((id) => document.getElementById(id)?.dataset.freeLayout ?? null, id);
+  expect({ mode, u1 }, 'V-empty Stack 클릭 = Stack(dataset 없음 · 칩 눌림) · ⌘Z 한 번 = Free').toEqual({ mode: { free: null, stackChip: 'true' }, u1: 'true' });
+  expect(errs).toEqual([]);
 });
