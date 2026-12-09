@@ -10,7 +10,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('@playwright/test');
-const { bootApp, ROOT } = require('./_root-harness.js');
+const { bootApp, ROOT, openPos } = require('./_root-harness.js');
 const { showComp, rpTab } = require('./_comp-tab.js');
 
 const famOn = /COMP_TAB_FAMILY = \{[^}]*\bf1: true/.test(fs.readFileSync(path.join(ROOT, 'js/props/_panel-frame.js'), 'utf8'));
@@ -59,9 +59,12 @@ async function scene(page, kind) {
 }
 const ds = (page, id) => page.evaluate((id) => { const e = document.getElementById(id); return { ...e.dataset }; }, id);
 const st = (page, id, k) => page.evaluate(({ id, k }) => document.getElementById(id).style[k], { id, k });
-async function clickSel(page, sel) {   // 진짜 마우스(가운데 점) — 보이는 칸만
+async function clickSel(page, sel) {   // 진짜 마우스(가운데 점) — 보이는 칸만 · 누를 점 임자 = 그 칸(접힌 절·덮인 칸이면 [전제] 빨강 · 지혜맥 453453eaa K-01 접힌 Position 에서 헛누름)
   const l = page.locator(sel).first(); await l.scrollIntoViewIfNeeded(); const r = await l.boundingBox();
-  expect(r, `[전제] ${sel} 보임`).toBeTruthy(); await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await frames2(page);
+  expect(r, `[전제] ${sel} 보임`).toBeTruthy();
+  const x = r.x + r.width / 2, y = r.y + r.height / 2;
+  expect(await page.evaluate(({ sel, x, y }) => { const e = document.querySelector(sel), h = document.elementFromPoint(x, y); return !!h && (h === e || e.contains(h) || [...(e.labels || [])].some((l) => l === h || l.contains(h))); }, { sel, x, y }), `[전제] ${sel} 누를 점 임자 = 그 칸`).toBe(true);
+  await page.mouse.click(x, y); await frames2(page);
 }
 async function typeNum(page, sel, v) {
   await clickSel(page, sel); await page.keyboard.press('Meta+a'); await page.keyboard.type(String(v)); await page.keyboard.press('Enter'); await frames2(page);
@@ -93,8 +96,9 @@ for (const k of [...S28, ...F1S]) {
     await clickSel(page, '#panel-right #ss-fill-color-chips .cv-chip[data-cv-name="faX"]');
     const r = await page.evaluate((id) => { const e = document.getElementById(id); return { bg: e.dataset.bg, inline: e.style.backgroundColor, v: getComputedStyle(e).getPropertyValue('--frame-bg').trim(),
       active: !!document.querySelector('#panel-right #ss-fill-color-chips .cv-chip[data-cv-name="faX"].active, #panel-right #ss-fill-color-chips .cv-chip[data-cv-name="faX"].is-active') }; }, s.id);
-    expect({ bg: /^var\(--color-faX\b/.test(r.bg || ''), inline: /var\(--color-faX/.test(r.inline), v: /var\(--color-faX|#336699|rgb\(51, 102, 153\)/i.test(r.v), active: r.active },
-      `T-01 ${k} dataset.bg·style·--frame-bg = var(--color-faX) · 칩 눌림(${JSON.stringify(r)})`).toEqual({ bg: true, inline: true, v: true, active: true });
+    /* 기대 바꿈(지혜맥 453453eaa · 표 T-01 «--frame-bg 같은 var»): --frame-bg 는 has-bg-opacity 프레임만 씀(frame-bg.js:56 syncFrameBgVars 첫 줄 · 불투명 = 본체 인라인 배경) → 그 칸은 T-01c(투명도 길)에서만 */
+    expect({ bg: /^var\(--color-faX\b/.test(r.bg || ''), inline: /var\(--color-faX/.test(r.inline), active: r.active },
+      `T-01 ${k} dataset.bg·style = var(--color-faX) · 칩 눌림(${JSON.stringify(r)})`).toEqual({ bg: true, inline: true, active: true });
     await undo(page);
     expect((await ds(page, s.id)).bg ?? null, 'T-01 ⌘Z 한 번 = 앞 값').toBe(bg0);
     expect(s.errs).toEqual([]);
@@ -114,8 +118,8 @@ test('T-01c stack 배경 투명도 50 + VAR = ::before 도 같은 토큰 색', a
   await rpTab(page, 'design');
   await clickSel(page, '#panel-right #ss-fill-color-chips .cv-chip[data-cv-name="faX"]');
   await page.evaluate(() => document.documentElement.style.setProperty('--color-faX', '#123456')); await frames2(page);
-  const r = await page.evaluate((id) => { const e = document.getElementById(id); return { cls: e.classList.contains('has-bg-opacity'), before: getComputedStyle(e, '::before').backgroundColor }; }, s.id);
-  expect(r, 'T-01c has-bg-opacity · ::before = 토큰 색(투명도 길도 var 받음)').toEqual({ cls: true, before: 'rgb(18, 52, 86)' });
+  const r = await page.evaluate((id) => { const e = document.getElementById(id); return { cls: e.classList.contains('has-bg-opacity'), v: /var\(--color-faX/.test(e.style.getPropertyValue('--frame-bg')), before: getComputedStyle(e, '::before').backgroundColor }; }, s.id);
+  expect(r, 'T-01c has-bg-opacity · --frame-bg = var() · ::before = 토큰 색(투명도 길도 var 받음)').toEqual({ cls: true, v: true, before: 'rgb(18, 52, 86)' });
   expect(s.errs).toEqual([]);
 });
 
@@ -284,6 +288,7 @@ test('T-10n 슬라이드 칸 = #blk-tpl-toggle 없음', async ({ page }) => {
 /* ── K 안 옮겼음 지킴 ── */
 test('K-01 [지킴] stack Position 안의 블럭 정렬 6 + 사슬 그대로 · inner c = align-items center', async ({ page }) => {
   const s = await scene(page, 'stack');
+  await openPos(page); await frames2(page);   // 366 P — Position 절 처음 접힘(_root-harness openPos)
   expect(await page.evaluate(() => { const p = document.querySelector('#panel-right .prop-section[data-sec="position"]'); return { inner: p?.querySelectorAll('[data-float-align-row="inner"] [data-float-align]').length, chain: p?.querySelectorAll('[data-align-text-chain]').length }; }), 'K-01 Position 안 inner 6 + 사슬 1').toEqual({ inner: 6, chain: 1 });
   await clickSel(page, '#panel-right .prop-section[data-sec="position"] [data-float-align-row="inner"] [data-float-align="c"]');
   expect(await st(page, s.id, 'alignItems'), 'K-01 inner c').toBe('center');
