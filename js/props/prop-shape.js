@@ -595,7 +595,7 @@ export function showShapeProperties(block) {
       window.scheduleAutoSave?.(); showShapeProperties(block); },
     add: () => { _applyShapeSolidFill(block, fillLast.get(block.id, '#d9d9d9')); showShapeProperties(block); },
     /* F6-1b 숨김 — 면만 끔: svg 뿌리 fill-opacity 0(단색·그라데이션 url·이미지 무늬 다 · 선은 stroke 라 그대로) · 인라인이라 PNG 의 SVG 직렬화에도 실린다 · 색 키 무변 */
-    hide: (on) => { setFillHiddenKey(block, on); if (svg) svg.style.fillOpacity = on ? '0' : ''; window.scheduleAutoSave?.(); },
+    hide: (on) => { setFillHiddenKey(block, on); if (svg) svg.style.fillOpacity = on ? '0' : ''; if (on) window.hideGradientLine?.(block); else window.showGradientLine?.(block); window.scheduleAutoSave?.(); },   // ④ BEHAVIOR-LOSS 2 — 숨김 = 캔버스 그라데이션 손잡이 걷음(옛 − 처리기 :593 과 같은 걷기) · 다시 보임 = 패널 열 때(:687)와 같은 그리기
     commit: () => window.pushHistory?.() } });
 
   /* 단계 5 — 선·화살표 끝점(키 strokeStart/strokeEnd = 그 종류 기본과 다를 때만 · 그림 = block-factory refreshShapeInnerSVG) */
@@ -684,7 +684,7 @@ export function showShapeProperties(block) {
   }
 
   // 선택 시 채우기가 그라데이션이면 캔버스 위 그라데이션 라인 표시 (아니면 overlay가 no-op)
-  window.showGradientLine?.(block);
+  if (!fillHiddenOf(block)) window.showGradientLine?.(block);   // ④ BEHAVIOR-LOSS 2 — 칠 숨김 중엔 패널을 다시 그려도 손잡이 안 그림(숨은 칠을 끌어 고치지 않게)
   // 0918 canvasgrad: 캔버스 바 ↔ 피커 스탑 양방향 배선 + 재오픈 시드(dataset.cpGradient)
   window.bindGradientLinePicker?.(block, shapeColorInput);
 
