@@ -10,6 +10,7 @@ const fs = require('fs');
 const zlib = require('zlib');
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { showAny } = require('./_grid-comp.js');   // ② f2 켬: 그 칸이 보이는 탭을 DOM 탐침으로 가려 보이게(Component·Grid 절로 옮긴 칸 · 기대만 바꿈)
 
 const COND_MS = 15000;
 const frames2 = (page) => page.waitForFunction(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
@@ -102,7 +103,7 @@ test('N2 열 1 안 줄 우클릭 「원형 이미지 추가」 → 그 열에 �
 test('N3 안 줄 고르기 → 패널 「+ 줄 추가」 select 로 사진·원이 그 열에 · 중첩 종류는 없다', async ({ page }) => {
   const { errs, id } = await setup(page);
   await clickAt(page, INNER1(id)); await clickAt(page, INNER1(id));
-  await page.waitForSelector('#grd-nest-hint #grd-line-add-kind', { timeout: COND_MS });
+  await showAny(page, '#grd-nest-hint #grd-line-add-kind', { want: 'component' });
   const opts = await page.$$eval('#grd-line-add-kind option', os => os.map(o => o.value));
   expect(opts).toContain('photo'); expect(opts).toContain('circle');
   expect(opts, '★중첩 종류를 select 에 넣지 않는다(E12/E13)').not.toContain('duo');
@@ -113,7 +114,7 @@ test('N3 안 줄 고르기 → 패널 「+ 줄 추가」 select 로 사진·원�
   expect(m[1].cols[1].lines[1]).toEqual({ type: 'image', imgSrc: '' });
   expect(m.length).toBe(before.length);
   // 다시 그려진 패널(활성 줄 = 새 사진 1.1)에서 원 추가 → 그 다음
-  await page.waitForSelector('#grd-nest-hint #grd-line-add-kind', { timeout: COND_MS });
+  await showAny(page, '#grd-nest-hint #grd-line-add-kind', { want: 'component' });
   await page.selectOption('#grd-line-add-kind', 'circle');
   await expect.poll(async () => (await model(page, id))[1].cols[1].lines.length).toBe(before[1].cols[1].lines.length + 2);
   m = await model(page, id);
@@ -200,14 +201,14 @@ const OUTER0 = (id) => `#${id} .grd-cell[data-r="0"][data-c="0"] [data-line="0"]
 const addOpts = (page) => page.$$eval('#grd-line-add-kind option', os => os.map(o => [o.value, o.textContent.trim()]));
 async function pickOuter0(page, id) {
   await clickAt(page, OUTER0(id)); await clickAt(page, OUTER0(id));
-  await page.waitForSelector('#grd-line-add-kind', { timeout: COND_MS });
+  await showAny(page, '#grd-line-add-kind', { want: 'component' });
   expect(await page.locator('#grd-nest-hint').count(), '일반 칸 줄 패널(중첩 패널 아님)').toBe(0);
 }
 
 test('N7 일반 칸 「+ 줄 추가」 = 두칸 줄 목록(이름·순서) · 이미지 고르면 그 칸에 빈 사진 · ⌘Z 한 번', async ({ page }) => {
   const { errs, id } = await setup(page);
   await clickAt(page, INNER1(id)); await clickAt(page, INNER1(id));
-  await page.waitForSelector('#grd-nest-hint #grd-line-add-kind', { timeout: COND_MS });
+  await showAny(page, '#grd-nest-hint #grd-line-add-kind', { want: 'component' });
   const nested = await addOpts(page);
   await pickOuter0(page, id);
   const plain = await addOpts(page);

@@ -94,12 +94,11 @@ const mountRead = (page) => page.evaluate((fx) => {
   const rowhOld = document.getElementById('grd-rowh-toggle');
   const rowhBody = document.getElementById('grd-rowh-body');
   const w = document.getElementById('grd-width-number'), wm = document.getElementById('grd-width-mode');
-  const lay = body.querySelector('[data-sec="size"]') || body.querySelector('[data-sec="layout"]');
   const order = (a, z) => !!(a && z && (a.compareDocumentPosition(z) & Node.DOCUMENT_POSITION_FOLLOWING));
-  const firstRow = lay && [...lay.querySelectorAll('.prop-row, .ui-s2-main, .prop-sec-head, .prop-section-title-row, .prop-section-title')].find(vis);
   return {
     oldHead: !!document.getElementById('grd-size-toggle') && /칸 수 바꾸기/.test(document.getElementById('grd-size-toggle').textContent),
     pickHeadText: pickHead ? pickHead.textContent.replace(/\s+/g, ' ').trim() : null,
+    pickValues: ['grd-cols-number', 'grd-rows-number'].map((id) => pickHead?.querySelector('#' + id)?.value ?? null),
     slot: slot ? slot.getAttribute('aria-expanded') : null,
     bodyCells: picker ? picker.querySelectorAll('.grid-picker-cell').length : 0,
     labelInBody: !!(label && sbody && sbody.contains(label)),
@@ -107,8 +106,8 @@ const mountRead = (page) => page.evaluate((fx) => {
     rowhOldChevron: !!(rowhOld && /행 높이/.test(rowhOld.textContent) && rowhOld.querySelector('.prop-sec-chevron, svg')),
     rowhSlot: !!rowhSlot,
     rowhBodyRepeatsN: !!(rowhBody && /2\s*행/.test(rowhBody.textContent.replace(/행\s*[12]\b/g, ''))),
-    pickBeforeWidth: order(pickHead, w),
-    firstRowIsPicker: !!(firstRow && pickHead && (firstRow === pickHead || pickHead.contains(firstRow) || firstRow.contains(pickHead))),
+    pickAfterWidth: order(w, pickHead),
+    pickBeforeRatio: order(pickHead, document.getElementById('grd-col-ratio')),
     widthSameRow: !!(w && wm && row(w) === row(wm)),
     dsSame: JSON.stringify({ ...b.dataset }) === ds0,
   };
@@ -122,7 +121,7 @@ test('P1 343 머리 한 줄 = Grid picker · 열 3, 행 2 · 엔드슬롯 접기
   const errs = await boot(page); const r = await mountRead(page);
   expect.soft(r.oldHead, '옛 «Grid (N×M) — 칸 수 바꾸기» 머리가 남았다').toBe(false);
   expect.soft(r.pickHeadText, '«Grid picker» 머리 줄이 없다').toMatch(/Grid picker/);
-  expect.soft(r.pickHeadText, '머리 줄에 지금 칸 수(열 3 · 행 2)가 없다').toMatch(/열\s*3.*행\s*2/);
+  expect.soft(r.pickValues, '② D7(현빈 13671) — 머리 줄의 열·행 두 칸 = 지금 칸 수').toEqual(['3', '2']);
   expect.soft(r.slot, '머리 줄 끝에 엔드슬롯 접기 토글(prop-chain-btn[data-part=end-slot])이 없다').not.toBe(null);
   expect(errs).toEqual([]);
 });
@@ -144,7 +143,7 @@ test('P3 343 엔드슬롯 토글 = 몸 접힘/펼침', async ({ page }) => {
     return { a, z, back: [btn.getAttribute('aria-expanded'), vis()] };
   });
   expect(r, '엔드슬롯 토글이 없다').not.toBe(null);
-  expect(r.a[0] === 'true' ? r.a[1] : !r.a[1], '처음 상태 aria 와 보임이 어긋남').toBe(true);
+  expect(r.a, '기대 바뀜(② U11 · 지디 판정 · 13671 부품 꼴 · 343 원문에 «처음 접힘» 없음) — 처음 = 펼침').toEqual(['true', true]);
   expect(r.z[1], '눌러도 몸 보임이 안 바뀐다').toBe(!r.a[1]);
   expect(r.back, '두 번 누르면 처음으로').toEqual(r.a);
   expect(errs).toEqual([]);
@@ -158,10 +157,11 @@ test('P4 343 행 높이 = 같은 세 칸 꼴 [Row height · 2행 · 엔드슬롯
   expect.soft(r.rowhBodyRepeatsN, '펼친 몸에 «2행»이 또 나온다').toBe(false);
   expect(errs).toEqual([]);
 });
-test('P5 344 Layout 맨 위 = 그리드 피커 머리(Width 줄보다 앞)', async ({ page }) => {
+/* 기대 바뀜(② D8 · 345 · layout_v1.31 L4) — 옛 «Layout 맨 위» → Dimensions(Width) → Padding → 피커 → 비율 */
+test('P5 344 그리드 피커 머리 = Width 뒤 · 열 비율 앞', async ({ page }) => {
   const errs = await boot(page); const r = await mountRead(page);
-  expect.soft(r.pickBeforeWidth, '피커 머리가 Width 줄보다 뒤').toBe(true);
-  expect.soft(r.firstRowIsPicker, 'Layout 묶음 첫 줄이 피커 머리가 아니다').toBe(true);
+  expect.soft(r.pickAfterWidth, '피커 머리가 Width 줄보다 앞').toBe(true);
+  expect.soft(r.pickBeforeRatio, '피커 머리가 열 비율보다 뒤').toBe(true);
   expect(errs).toEqual([]);
 });
 test('P6 344 Width 줄 하나 — W 칸과 Width sizing 이 같은 줄', async ({ page }) => {

@@ -9,6 +9,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { showAny } = require('./_grid-comp.js');   // ② f2 켬: 그 칸이 보이는 탭을 DOM 탐침으로 가려 보이게(Component·Grid 절로 옮긴 칸 · 기대만 바꿈)
 
 const FAV_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2 L22 22 L2 22 Z" fill="currentColor"/></svg>';
 
@@ -58,6 +59,7 @@ test('C1 원 줄 고른 채 Iconify «삽입» → 그 원 안 · 아이콘 블�
 test('C2 원 줄 패널 «아이콘 교체…» → Iconify 모달(파일 창 아님) · 라벨 잘림 0', async ({ page }) => {
   const { errs, id } = await scene(page);
   await pickCircleLine(page, id);
+  await showAny(page, '#grd-img-pick-btn');
   const btn = page.locator('#grd-img-pick-btn');
   await expect(btn, '★원 줄 단추 낱말').toHaveText('아이콘 교체…');
   let chooser = false;

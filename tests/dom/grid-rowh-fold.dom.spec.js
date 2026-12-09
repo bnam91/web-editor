@@ -4,6 +4,7 @@
  *   하네스는 tests/dom/grid-panel-fold.dom.spec.js 를 그대로 베꼈다. 클릭·입력은 page.mouse/keyboard(사람 손 길).
  */
 const { test, expect } = require('@playwright/test');
+const { showAny } = require('./_grid-comp.js');   // ② f2 켬: 그 칸이 보이는 탭을 DOM 탐침으로 가려 보이게(Component·Grid 절로 옮긴 칸 · 기대만 바꿈)
 const fs = require('fs');
 const path = require('path');
 
@@ -79,6 +80,7 @@ const probe = (page) => page.evaluate(() => {
   };
 });
 const clickHead = async (page) => {
+  await showAny(page, '#grd-rowh-toggle', { want: 'component' });
   const loc = page.locator('#grd-rowh-toggle');
   await loc.scrollIntoViewIfNeeded();
   const r = await loc.boundingBox();
@@ -88,6 +90,7 @@ const clickHead = async (page) => {
 test('R1 4×4 — 기본 접힘: 머리는 보이고 몸은 숨고, 행 높이 칸 4개는 DOM 에 있다', async ({ page }) => {
   const errs = await boot(page);
   await page.evaluate((f) => window.__mount(f, null), fx(4));
+  await showAny(page, '#grd-rowh-toggle', { want: 'component' });
   const p = await probe(page);
   expect(errs).toEqual([]);
   expect(p.headText, '★「행 높이」 접이식 머리가 없다').toMatch(/Row height 4행/);   // 기대 바뀜(343 · 지디 판정 ①) — 옛 «행 높이 (4행)»

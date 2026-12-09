@@ -27,6 +27,7 @@
  * ⛔앱을 «안» 띄운다. 실행: npx playwright test --config=tests/dom/playwright.dom.config.js grid-line-delete
  */
 const { test, expect } = require('@playwright/test');
+const { showAny } = require('./_grid-comp.js');   // ② f2 켬: 그 칸이 보이는 탭을 DOM 탐침으로 가려 보이게(Component·Grid 절로 옮긴 칸 · 기대만 바꿈)
 const fs = require('fs');
 const path = require('path');
 
@@ -151,6 +152,7 @@ test('버그A ★이미지 줄을 「줄 삭제」로 지우면 그 줄이 통�
   expect(btnState.revived, '★없앤 「이미지 제거」가 되살아났다 — 지우는 손잡이가 두 벌이면 둘이 따로 늙는다').toBe(false);
   expect(btnState.disabled, '줄이 2개인데 버튼이 비활성 상태다').toBe(false);
 
+  await showAny(page, '#grd-line-del-btn');
   await page.click('#grd-line-del-btn');
 
   const model = await page.evaluate(() => window.__model(window.__block));
@@ -186,6 +188,7 @@ test('버그A-해제 ★칸에 남은 마지막 줄도 「줄 삭제」로 지�
   /* 문 ① — 버튼이 열렸나. ⛔이것만 초록이어도 아래가 빨갈 수 있다(문이 셋이다). */
   expect(btn.disabled, '★마지막 한 줄이라고 「줄 삭제」가 아직 잠겨 있다 — 옛 보호가 남았다(문 ①)').toBe(false);
 
+  await showAny(page, '#grd-line-del-btn');
   await page.click('#grd-line-del-btn');
 
   /* 문 ②③ — 핸들러 안 가드와 모델 입구. 눌렸는데 수가 안 줄면 그 둘 중 하나가 남은 것이다. */

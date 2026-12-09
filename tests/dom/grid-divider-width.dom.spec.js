@@ -5,6 +5,7 @@
  * 실행: tests/dom/playwright.dom.config.js grid-divider-width */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { showAny } = require('./_grid-comp.js');   // ② f2 켬: 그 칸이 보이는 탭을 DOM 탐침으로 가려 보이게(Component·Grid 절로 옮긴 칸 · 기대만 바꿈)
 
 const COND_MS = 15000;
 const DARK = '#000000';
@@ -42,6 +43,7 @@ async function selectDivider(page) {
   await page.waitForFunction(() => !!document.getElementById('grd-divider-h'), null, { timeout: COND_MS });
 }
 async function typeInto(page, id, v) {
+  await showAny(page, '#' + id);
   const r = await waitStableRect(page, '#' + id);
   await page.mouse.click(r.cx, r.cy);
   await page.keyboard.press('Meta+a'); await page.keyboard.type(String(v)); await page.keyboard.press('Enter');
@@ -145,6 +147,7 @@ test('W6 ★줄 정렬 가운데 → 줄어든 구분선이 칸 가운데(좌우
   await selectDivider(page);
   const g0 = await geo(page);
   expect(g0.gapL, '기본은 왼쪽 붙음(전제)').toBeLessThanOrEqual(1);
+  await showAny(page, '#grd-line-align');
   await page.selectOption('#grd-line-align', 'center');
   await page.waitForFunction(() => /margin-left:auto;margin-right:auto;/.test(document.querySelector('#gG .grd-divider')?.getAttribute('style') || ''), null, { timeout: COND_MS });
   await frames2(page);

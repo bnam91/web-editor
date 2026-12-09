@@ -10,6 +10,7 @@
  *   R4   ← rebindAll 경로에만 무언가를 더하는 로드 보정(옛 gridMigrateRowHeightsV7a)을 되살리면 → 붙여넣기 경로와 rebindAll 경로 높이가 갈려 빨강. */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { showAny } = require('./_grid-comp.js');   // ② f2 켬: 그 칸이 보이는 탭을 DOM 탐침으로 가려 보이게(Component·Grid 절로 옮긴 칸 · 기대만 바꿈)
 const path = require('path');
 const { execFileSync } = require('child_process');
 /* ★R3 의 자 — 판 2852c9f44(U1 이전 · 플랜 기준판)의 «그» 렌더 식 원문을 git 에서 꺼내 페이지에서 그대로 돌린다(손으로 셈한 상수가 아니다). */
@@ -51,6 +52,7 @@ test('R1b [새 것] 패널에 200 을 적으면 화면 200 · 저장 140(= 200 �
   await showPanel(page);
   /* U6: 「행 높이」 하위 접기는 기본 접힘(t2-06 · prop-grid.js _rowHeightHtml _grdSecOpen) — 새 spec 이 그 전제를 빠뜨려 fill 이 «not visible»(r0913rp).
      사람처럼 머리를 눌러 편다(접힘 상태는 블록별 WeakMap 이라 Enter 뒤 다시 그려도 열린 채). 되돌리면 빨강: 이 클릭을 빼면 같은 not visible. */
+  await showAny(page, '#grd-rowh-toggle', { want: 'component' });
   await page.locator('#grd-rowh-toggle').click();
   await page.fill('.grd-row-h-item[data-ri="0"]', '200'); await page.press('.grd-row-h-item[data-ri="0"]', 'Enter');
   await expect.poll(() => rowPx(page).then(r => r[0]), { message: '★적은 값 = 화면 높이' }).toBe(200);

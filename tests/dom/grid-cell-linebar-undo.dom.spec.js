@@ -6,6 +6,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 --reporter=line tests/dom/grid-cell-linebar-undo.dom.spec.js */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { showAny } = require('./_grid-comp.js');   // ② f2 켬: 그 칸이 보이는 탭을 DOM 탐침으로 가려 보이게(Component·Grid 절로 옮긴 칸 · 기대만 바꿈)
 const f2 = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
 
 test('U1 칸 줄 지움 → ⌘Z = 줄 2 · 활성 줄 li1 · 줄바 보임 · 블럭 고름 유지', async ({ page }) => {
@@ -20,7 +21,7 @@ test('U1 칸 줄 지움 → ⌘Z = 줄 2 · 활성 줄 li1 · 줄바 보임 · �
   const G = await page.evaluate(() => '#' + document.querySelector('#canvas .grid-block').id);
   const line = `${G} .grd-cell[data-r="0"][data-c="0"] [data-npath], ${G} .grd-cell[data-r="0"][data-c="0"] .grd-line`;
   const r = await waitStableRect(page, line); await page.mouse.click(r.cx, r.cy); await f2(page); await page.mouse.click(r.cx, r.cy); await f2(page);   // 사람 길 = 블럭 → 줄
-  await page.waitForSelector('#panel-right #grd-line-del-btn', { timeout: 10000 });
+  await showAny(page, '#grd-line-del-btn');
   await page.click('#panel-right #grd-line-dup-btn'); await f2(page);
   const st = () => page.evaluate((G) => { const b = document.querySelector(G), m = window.getGridModel(b), a = window.grdGetActiveLine(b);
     return { bar: !!document.querySelector('#panel-right #grd-line-del-btn'), active: a ? { r: a.r, c: a.c, li: a.li } : null, lines: (m.cells?.[0]?.[0]?.lines || m.cols[0].lines).length, sel: b.classList.contains('selected') }; }, G);
@@ -55,7 +56,7 @@ async function lbScene(page) {
 test('L1 줄 고름 → «첫» 글 편집 → ⌘Z = 글 돌아옴 · 줄바·활성 li0 그대로', async ({ page }) => {
   const { errs, G, line, st } = await lbScene(page);
   const r = await waitStableRect(page, line); await page.mouse.click(r.cx, r.cy); await f2(page); await page.mouse.click(r.cx, r.cy); await f2(page);   // 블럭 → 줄
-  await page.waitForSelector('#panel-right #grd-line-del-btn', { timeout: 10000 });
+  await showAny(page, '#grd-line-del-btn');
   expect(await st(), '[전제] 줄 고름 = 줄바 · 활성 li0').toEqual({ bar: true, active: { r: 0, c: 0, li: 0 }, sel: true });
   const txt = () => page.evaluate((G) => document.querySelector(`${G} .grd-cell[data-r="0"][data-c="0"]`).textContent.trim(), G);
   const t0 = await txt();
@@ -72,7 +73,7 @@ test('L1 줄 고름 → «첫» 글 편집 → ⌘Z = 글 돌아옴 · 줄바·�
 test('L4 줄 고름·글 편집 뒤 블럭 고름 → «첫» 편집(열 간격) → ⌘Z = 간격 돌아옴 · 블럭 고름(줄바 안 뜸)', async ({ page }) => {
   const { errs, G, line, st } = await lbScene(page);
   const r = await waitStableRect(page, line); await page.mouse.click(r.cx, r.cy); await f2(page); await page.mouse.click(r.cx, r.cy); await f2(page);   // 블럭 → 줄
-  await page.waitForSelector('#panel-right #grd-line-del-btn', { timeout: 10000 });
+  await showAny(page, '#grd-line-del-btn');
   const r2 = await waitStableRect(page, line); await page.mouse.dblclick(r2.cx, r2.cy); await f2(page);   // 줄 고름에서 글 편집 한 번 = 꼭대기 칸이 «줄 고름»으로 찍힘(미카사 GRADE L4 는 L1~L3 뒤라 그 꼴)
   await page.keyboard.press('End'); await page.keyboard.type('L4'); await page.keyboard.press('Escape'); await f2(page);
   await page.keyboard.press('Escape'); await f2(page); await page.keyboard.press('Escape'); await f2(page);   // 사람 길 = Esc 둘 → 고름 풀림

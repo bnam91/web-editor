@@ -366,7 +366,8 @@ test('E0-b ★탐침이 «있는 손잡이»를 실제로 찾아낸다 (양성�
   expect(movers(probe, ['css.lineTextAlign']).length,
     '★탐침이 가로정렬 단추조차 못 찾았다 — 이 파일의 모든 빨강은 «안 봤다»는 뜻이다').toBeGreaterThan(0);
   // 양성대조 ⑵ — 세로정렬 단추는 block.dataset.valign 을 바꾼다.
-  expect(movers(probe, ['ds.valign']).length, '★탐침이 세로정렬 단추를 못 찾았다').toBeGreaterThan(0);
+  // ★② f2 켬(쟝 가름 261210) — 칸을 고른 채면 블럭 세로정렬 묶음(data-scope=block)이 흐려 ds.valign 이 안 움직인다: 칸 세로정렬(#grd-cell-valign → css.justifyContent)도 «세로정렬 손잡이»로 센다.
+  expect(movers(probe, ['ds.valign', 'css.justifyContent']).length, '★탐침이 세로정렬 단추를 못 찾았다').toBeGreaterThan(0);
   // 양성대조 ⑶ — 그리드 피커는 열 수를 바꾼다.
   expect(movers(probe, ['ds.colsN']).length, '★탐침이 그리드 피커를 못 찾았다').toBeGreaterThan(0);
   // 양성대조 ⑷ — 글자 줄엔 Typography 가 «있다». 그 손잡이는 찾아져야 한다.
@@ -535,7 +536,8 @@ test('E0-f ★★양성대조 — 패딩 «손잡이를 없앤» 변형본에서
   const ANCHOR = "    _grdWirePadSides('grd-cell', cur.padding, _grdPadSidesOf(cur.padSides), _grdUnset(), (f) => _grdPatchCell(block, r, c, f));\n";
   const errs = await boot(page, (src, pathname) => {
     if (!pathname.endsWith('/js/props/prop-grid.js')) return src;
-    const out = src.replace(ANCHOR, '');
+    // ★② U4 — 같은 배선이 «모든 칸»(grd-cellall · _grdWirePadSides) 줄에도 산다: 둘 다 무력화한다(호출 머리만 `void (` 로 바꿔 인자는 평가되되 배선은 안 한다)
+    const out = src.replace(ANCHOR, '').replace("\n  _grdWirePadSides('grd-cellall'", "\n  void ('grd-cellall'");
     if (out === src) throw new Error('★변이 닻이 빗나갔다 — numWire 패딩 배선을 못 찾았다');
     return out;
   });
@@ -556,12 +558,14 @@ test('E0-f ★★양성대조 — 패딩 «손잡이를 없앤» 변형본에서
   const padY = new Set(movers(probe, ['ds.cellPadY']));
   const leak = probe.results.filter(r => !r.gone && r.changed.includes('css.paddingTop'))
     .map(r => ({ who: `${r.id || r.cls || r.tag}(${r.label})`, delta: r.delta }))
-    .filter(x => !padY.has(x.who));
+    // ★② f2 켬(U4) — 위아래 여백 칸(grd-cellpady-number)은 이제 «칸의 padSides(위·아래 같은 값)»에 쓴다 = 같은 위아래 여백 손잡이: ds.cellPadY 대신 cell.padSides 로 움직여도 cellPadY 축으로 센다.
+    .filter(x => !padY.has(x.who) && !(/^grd-cellpady/.test(x.who) && x.delta && x.delta['cell.padSides']));
   expect(leak.map(x => x.who),
     '★칸 위 여백을 움직인 손잡이 중 cellPadY 축이 «아닌» 것이 있다 — 칸 패딩이 다른 길로 새고 있다:\n' +
     leak.map(x => `  ${x.who} ${JSON.stringify(x.delta)}`).join('\n'))
     .toEqual([]);
-  expect(padY.size, '★위아래 여백(cellPadY) 축이 죽었다 — 위 ⑵ 의 빼기가 아무것도 안 가른다').toBeGreaterThan(0);
+  const padYAlive = padY.size + movers(probe, ['cell.padSides']).filter(w => /^grd-cellpady/.test(w)).length;
+  expect(padYAlive, '★위아래 여백(cellPadY) 축이 죽었다 — 위 ⑵ 의 빼기가 아무것도 안 가른다').toBeGreaterThan(0);
 });
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -1219,6 +1223,8 @@ test('E16 ★「칸 사이 줄」을 «펼쳐도» 패널이 가로로 안 넘�
     const { row, block } = window.__mk(JSON.parse(JSON.stringify(fx)));
     HOST.appendChild(row); block.classList.add('selected');
     window.__open(block, addr);
+    /* ② U2(345 · 현빈 11848) — 칸을 고른 채면 «대상»=칸이라 블럭 절(칸 사이 줄)은 흐림 → 대상을 블럭으로 바꾼 뒤 ＋ */
+    const t = document.getElementById('grd-target'); t.value = 'block'; t.dispatchEvent(new Event('change', { bubbles: true }));
     const head = document.querySelector('label:has(> #grd-rule-on)');   // ★기대 바뀜(A6 · 판정서) — 접이 머리(grd-rule-toggle) → 하위 머리 ＋/−: ＋ = 경계 모두 켬 = 몸이 선다
     if (head) head.click();                       // 펼친다(＋ · 켜진 동안 몸이 선다)
     window.__open(block, addr);                   // 다시 그려도 «펼친 채»여야 한다
@@ -1368,7 +1374,11 @@ test('E14 ★image → body 로 바꾸면 imgSrc 가 «안» 남는다 (전환 �
 /* ★261206 «재촬영» — d402eaa33 → ba7c24565(train f5df57620 바탕 · 지문 7파일 마지막 커밋 · 지디 GO · 샤샤 · GRID-CELL-G2-CONTROL-DROP-BISECT-01).
  *   까닭: 컨트롤 110 → 93 = 뜻한 바뀜 셋(bisect --first-parent · skip 0): b1d8bd495 A6 grid Stroke 미리셋 한 줄(−16) · c0f50032e 326 정렬 3→6(−3) · bf83b3fac 409② 탭 틀 접기(+2).
  *   ⛔합격선 60 무접촉 · 누름 점 손 0 · 기준점만. 이 커밋은 제품코드 0줄(시험 기준선 한 줄 + 골든). */
-const GOLDEN_BASELINE = 'ba7c24565';   /* ★재촬영 이력(지디 261123 · 261124 · 261125 · 탑 261127 · 탑-shared 261129 · 샤샤 261206): … → 316feb69e → c1a504e02 → 2f1e82d35 → ade879696 → 30aea5636 → 41d976b4c → f28755306 → 670424ff3 → ★d402eaa33(공용 S2·S16 · 앞 670424ff3 = train-k17 db7fef338 merge 뒤 판 · 지문 7파일 중 prop-grid.js·editor-props.css 가 k12 뒤 바뀜 → 다시 찍음 · 치수 무변(scrollHeight·컨트롤 110 그대로 · productSha 만 바뀜) · 합격선 60 무변 · 이 커밋 제품코드 0줄) ← f28755306(⑲ Appearance 칸마다 제 줄 b88194666 · 패널 -14px · 컨트롤 110 무변 · 합격선 60 무변 · 제품 지문 = train-k12 feec46d02 와 같음 · 이 커밋 제품코드 0줄) ← 41d976b4c(S6 부품 끝 줄 margin 고침 · 1435→1429 · grid 한 절 98→92 · 컨트롤 110 무변) ← 30aea5636(C4 그리드 표준 · 1326→1435 · ★합격선 +60 넘음 = 지디 판정 261125 · 표준 절 몫 · 되돌리지 마라 · Appearance 새 절 +98(컨트롤 +2) · Layout +11(−2) · 컨트롤 110 무변 · 줄바·색칸 무변) ← ade879696(지디 재촬영 GO 261125 · 1332→1326 · 컨트롤 107→110 · 줄 단위 내역 = typography +6 B/I/S 줄 아래 6 · stroke +12 하위 절 사이 6×2 = dev 103529c85 QA dev37 묶음 2 의도 / fill +6 +2(eye·remove) = 태양 fill-std F4 da972eb2c·cfbbb82f6 의도(태양 확인) / position −30 +1(grd-rot-slide) = 탑 applayout 8d0272d4d · 빠진 컨트롤 0 · 줄바 166 무변 · 합격선 60 무접촉 · 이 커밋 제품코드 0줄) · 앞 판 2f1e82d35(표준 Position P2 · 지디 재촬영 GO 261124: 현빈 6-2 확정 = 흐름 안 그리드 정렬 6·X/Y 를 숨기지 않고 disabled 두 줄로 보임 → +94px «의도된 증가» · 합격선 60 무접촉) · 앞 판 c1a504e02(표준 Stroke 부품 단계 2-4 · 지디 판정 261124: 4×4 픽스처 칸 테두리 굵기 0 → 옛 «굵기» 슬라이더 줄이 머리 ＋ 뒤로 숨음 = 설계대로 · scrollHeight 1268 → 1238 · 컨트롤 86 → 89 · 줄바 166 무변 · 절 다 뜸 · 합격선 60 무변 · 이 커밋 제품코드 0줄 · 잃는 것 = 316feb69e → c1a504e02 사이 빚 리셋) · 옛: dcd0962fd → 058e3e7d0(통일판 · +158px 절별 내역 30b31ef4e 본문) → 316feb69e(⑴ 그리드 단추 줄 한 줄 · barBtnRows 2→1) */
+/* ★261210 «재촬영» — ba7c24565 → 696db25c6(② jj/0914-grid-dc · 쟝 G1 data-own 머리 · 지문 7파일 마지막 커밋 · 지디 261210 «조건부 OK»).
+ *   까닭: ② 머리는 f2(Design/Component 탭)가 켜져 패널 몸이 둘로 갈린다 → 4×4 패널 컨트롤·세로 높이가 «뜻해서» 바뀐다(Component 쪽 절은 Design 보기에서 display:none).
+ *   쟝 샘 표(4×4 그리드 패널 · 10 번 다시 열기 ±0 · 중복 id 0): f2 끔 = 108 컨트롤 / scrollHeight 2032 · 77 / 1512(줄 고름) · 켬 = 112 / 1729 · 81 / 1245.
+ *   ⛔합격선 60 무접촉 · 누름 점 손 0 · 기준점만. 이 커밋은 제품코드 0줄(시험 기준선 한 줄 + 골든). */
+const GOLDEN_BASELINE = '696db25c6';   /* ★재촬영 이력(지디 261123 · 261124 · 261125 · 탑 261127 · 탑-shared 261129 · 샤샤 261206): … → 316feb69e → c1a504e02 → 2f1e82d35 → ade879696 → 30aea5636 → 41d976b4c → f28755306 → 670424ff3 → ★d402eaa33(공용 S2·S16 · 앞 670424ff3 = train-k17 db7fef338 merge 뒤 판 · 지문 7파일 중 prop-grid.js·editor-props.css 가 k12 뒤 바뀜 → 다시 찍음 · 치수 무변(scrollHeight·컨트롤 110 그대로 · productSha 만 바뀜) · 합격선 60 무변 · 이 커밋 제품코드 0줄) ← f28755306(⑲ Appearance 칸마다 제 줄 b88194666 · 패널 -14px · 컨트롤 110 무변 · 합격선 60 무변 · 제품 지문 = train-k12 feec46d02 와 같음 · 이 커밋 제품코드 0줄) ← 41d976b4c(S6 부품 끝 줄 margin 고침 · 1435→1429 · grid 한 절 98→92 · 컨트롤 110 무변) ← 30aea5636(C4 그리드 표준 · 1326→1435 · ★합격선 +60 넘음 = 지디 판정 261125 · 표준 절 몫 · 되돌리지 마라 · Appearance 새 절 +98(컨트롤 +2) · Layout +11(−2) · 컨트롤 110 무변 · 줄바·색칸 무변) ← ade879696(지디 재촬영 GO 261125 · 1332→1326 · 컨트롤 107→110 · 줄 단위 내역 = typography +6 B/I/S 줄 아래 6 · stroke +12 하위 절 사이 6×2 = dev 103529c85 QA dev37 묶음 2 의도 / fill +6 +2(eye·remove) = 태양 fill-std F4 da972eb2c·cfbbb82f6 의도(태양 확인) / position −30 +1(grd-rot-slide) = 탑 applayout 8d0272d4d · 빠진 컨트롤 0 · 줄바 166 무변 · 합격선 60 무접촉 · 이 커밋 제품코드 0줄) · 앞 판 2f1e82d35(표준 Position P2 · 지디 재촬영 GO 261124: 현빈 6-2 확정 = 흐름 안 그리드 정렬 6·X/Y 를 숨기지 않고 disabled 두 줄로 보임 → +94px «의도된 증가» · 합격선 60 무접촉) · 앞 판 c1a504e02(표준 Stroke 부품 단계 2-4 · 지디 판정 261124: 4×4 픽스처 칸 테두리 굵기 0 → 옛 «굵기» 슬라이더 줄이 머리 ＋ 뒤로 숨음 = 설계대로 · scrollHeight 1268 → 1238 · 컨트롤 86 → 89 · 줄바 166 무변 · 절 다 뜸 · 합격선 60 무변 · 이 커밋 제품코드 0줄 · 잃는 것 = 316feb69e → c1a504e02 사이 빚 리셋) · 옛: dcd0962fd → 058e3e7d0(통일판 · +158px 절별 내역 30b31ef4e 본문) → 316feb69e(⑴ 그리드 단추 줄 한 줄 · barBtnRows 2→1) */
 const GOLDEN_PATH = path.join(__dirname, 'fixtures', 'grid-panel-golden.json');
 
 /* ★「골든에 86dce84 라고 «적혀 있다»」와 「그 판에서 «찍혔다»」는 다른 말이다.
@@ -1523,6 +1533,8 @@ test('G1 ★기준선 골든이 있고, 그 골든이 «이 나무의 기준선�
       baseline: GOLDEN_BASELINE, fixture: '4x4 · (0,0) li:1 글자 줄 · viewport 1280x900',
       /* ★«찍힌 판»의 제품코드 지문. 적힌 문자열이 아니라 이것이 증거다. */
       productSha: shot,
+      /* ★696db25c6 재촬영부터 — 찍은 나무의 탭 줄 높이(f2 켬 = 탭 줄이 패널 맨 위에 선다 · 끔 = 0). G2 는 «지금 − 골든» 탭 줄 차만 뺀다. */
+      tabH: Math.round(await page.evaluate(() => { const t = document.querySelector('#panel-right .prop-panel-tabs'); return t ? t.getBoundingClientRect().height : 0; })),
       metrics: now,
     }, null, 2) + '\n', 'utf8');
     throw new Error(`★골든을 «방금» 찍었다 (제품코드 지문 ${shot}). ` +
@@ -1567,13 +1579,13 @@ test('G2 ★델타 — 순증·줄바 밀림·가로 잘림·색칸 폭이 기�
   test.skip(!fs.existsSync(GOLDEN_PATH), '골든이 아직 없다 — G1 을 먼저 돌려라');
   const errs = await boot(page);
   const now = await measurePanel(page);
-  const g = JSON.parse(fs.readFileSync(GOLDEN_PATH, 'utf8')).metrics;
+  const gold = JSON.parse(fs.readFileSync(GOLDEN_PATH, 'utf8')), g = gold.metrics, goldTabH = gold.tabH ?? 0;   // 골든에 tabH 가 없으면(옛 골든 = 탭 없는 기준선) 0
   expect(errs).toEqual([]);
 
   /* ★기대 바뀜(409② · 지디 (가)) — 우측 패널 Design/Component 탭 줄이 패널 맨 위에 선다 → 순증·줄바 밀림에서 «그 판 실측» 탭 줄 높이만 뺀다(상수 0 · 합격선 60 그대로) */
   const tabH = await page.evaluate(() => { const t = document.querySelector('#panel-right .prop-panel-tabs'); return t ? t.getBoundingClientRect().height : 0; });
   console.log(`[G2] 탭 줄 실측 높이 ${tabH}px`);
-  const d = (k) => now[k] - g[k] - ((k === 'scrollHeight' || k === 'lineBarBottom') ? Math.round(tabH) : 0);
+  const d = (k) => now[k] - g[k] - ((k === 'scrollHeight' || k === 'lineBarBottom') ? Math.round(tabH) - goldTabH : 0);   // ★골든이 이미 탭 줄을 안았으면(f2 켬 기준선) 그 만큼은 뺄 것이 없다
   const report = ['   [절대값 — 보고만, 합격선 없음]',
     `     scrollHeight ${g.scrollHeight} → ${now.scrollHeight} (clientHeight ${now.clientHeight})`,
     `     줄바 아랫변 ${g.lineBarBottom} → ${now.lineBarBottom} · 색칸 ${g.colorFieldN}개 최소폭 ${now.colorFieldMinW}`,

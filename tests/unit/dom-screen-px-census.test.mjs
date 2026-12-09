@@ -96,7 +96,7 @@ const ROSTER_HOW = [
 const ROSTER = {
   /* ★표준 Stroke 4-2b S12(태양 triage 261124 · 지디 재판정 가능): ★safe — 화면 px 를 «숫자»와 견주지 않는다: PNG 의 칸 = (화면 좌표 − 섹션 왼위) × k(= PNG 폭 / 섹션 화면 폭 · 두 측정의 비) 이고,
      재는 자리 = 도형 상자의 «비율»(가운데 · 변에서 1.5/100) · 판정 = 그 PNG 픽셀의 어둡/밝음(색 < 80) — 배율이 바뀌어도 같은 자리를 잰다(S8c 와 같은 손). */
-  'stroke-std.dom.spec.js:639': 'safe',   // ★줄만 옮김(A6 99b0c5919 — S10b 에 하위 머리 ＋ 한 줄 더해 아래가 한 줄 밀림 · ⑤ 빚 고침 b61c4fda8 이 위에 18 줄 덧 :621→:639 · 같은 PNG 픽셀 표본 줄 · 판정 그대로)
+  'stroke-std.dom.spec.js:641': 'safe',   // ★줄만 옮김(A6 99b0c5919 — S10b 에 하위 머리 ＋ 한 줄 더해 아래가 한 줄 밀림 · ⑤ 빚 고침 b61c4fda8 이 위에 18 줄 덧 :621→:639 · ② 시험 merge require 한 줄 +2 :639→:641 · 같은 PNG 픽셀 표본 줄 · 판정 그대로)
   'divider-flow-align-keep.dom.spec.js:36': 'safe',   // ★새 자리 triage(탑 261210 · ④ 구분선 지킴 시험 962c4729d) — br·hr 둘 다 화면 px 이고 z = br.width / offsetWidth 로 나눠 배율을 걷은 뒤 견줌(두 측정 서로 견주기 = 처방 그대로)
   /* ★C4 422ebb2b1(표준 Layout 끝 단추 = 옵션 칼럼 · 탑 triage 261125 · 지디 재판정 가능): ★safe — «32» 는 scrollWidth − clientWidth(레이아웃 px)와의 비교 ·
      화면 px(getBoundingClientRect)는 끝 단추 right ↔ 패널 몸 right «두 측정끼리»만(+0.5) — 배율이 바뀌어도 둘이 같이 바뀐다(처방 «두 측정을 서로 견주어라» 그대로) */
@@ -128,8 +128,8 @@ const ROSTER = {
   'k5-grid-8x8.dom.spec.js:41': 'risky',
   /* ★261126 — ★줄이 ★움직였다(:360 → :421 · :394 → :455). rp119(RP-MODAL-HIGHLIGHT-SELECTION-01) 가 T7 을 고치고 T7h·T7w·T7m·T7x 를 ★그 앞에 더했다 ⇒ ★순 ＋61.
      ★★두 줄(E1 슬라이더 폭 · 대조 숫자칸 폭)의 ★글자는 ★바이트 그대로 ⇒ ★태그를 ★그대로 ★옮긴다(판정 다시 안 지음). */
-  'text-selection-panel.dom.spec.js:429': 'risky',   // E1 — 4292f8006 가 위에 3줄(rotSlideMode) 넣어 421→424 · 3b2e3e89b 가 import·openPos 2줄 넣어 424→426 · fill 1e1f6f49d(C7 넓은 판 E1 range 전제 = 글로우 카드 · import 1 + 주석 2 + addFx·expect 2 − rotSlideMode·openPos 2) 3줄 밀림 426→429 · 판정 그대로(같은 «width > 40» 줄)
-  'text-selection-panel.dom.spec.js:463': 'risky',   // E2 — 같은 3줄 밀림 455→458 · 3b2e3e89b 2줄 밀림 458→460 · fill 1e1f6f49d 3줄 밀림 460→463 · 판정 그대로
+  'text-selection-panel.dom.spec.js:431': 'risky',   // E1 — ② 시험 ecb63a882 2줄 밀림 429→431 · 4292f8006 가 위에 3줄(rotSlideMode) 넣어 421→424 · 3b2e3e89b 가 import·openPos 2줄 넣어 424→426 · fill 1e1f6f49d(C7 넓은 판 E1 range 전제 = 글로우 카드 · import 1 + 주석 2 + addFx·expect 2 − rotSlideMode·openPos 2) 3줄 밀림 426→429 · 판정 그대로(같은 «width > 40» 줄)
+  'text-selection-panel.dom.spec.js:465': 'risky',   // E2 — ② 시험 ecb63a882 2줄 밀림 463→465 · 같은 3줄 밀림 455→458 · 3b2e3e89b 2줄 밀림 458→460 · fill 1e1f6f49d 3줄 밀림 460→463 · 판정 그대로
   'sec-layout-12781.dom.spec.js:116': 'risky',   // E8 12777 R4(탑 (가)) — 글 블럭 Layout 줄 높이 = 40(표준 · 옛 38) 화면 px 를 숫자와 견줌 · 단언 세기 지킴(탑 261207 «약해졌으면 되돌리고 명부 열쇠로»)
   'graph-colorfield.dom.spec.js:30': 'loop',
   'graph-e152-escape.dom.spec.js:47': 'loop',

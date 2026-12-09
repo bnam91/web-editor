@@ -4,6 +4,7 @@ const fs = require('fs');
 const zlib = require('zlib');
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { showAny } = require('./_grid-comp.js');   // ② f2 켬: 그 칸이 보이는 탭을 DOM 탐침으로 가려 보이게(Component·Grid 절로 옮긴 칸 · 기대만 바꿈)
 
 const COND_MS = 15000;
 const frames2 = (page) => page.waitForFunction(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
@@ -268,7 +269,7 @@ test('A4 패널 「+ 이미지/+ 원형 이미지」(중첩 줄) = 빈 그림 �
   for (const [kind, line] of [['photo', IMG], ['circle', CIRCLE]]) {
     const m0 = await model(page, id);
     await pick(page, INNER1(id));
-    await page.waitForSelector('#grd-nest-hint #grd-line-add-kind', { timeout: COND_MS });
+    await showAny(page, '#grd-nest-hint #grd-line-add-kind', { want: 'component' });
     const opened = await choosersDuring(page, async () => {
       await page.selectOption('#grd-line-add-kind', kind);
       await expect.poll(async () => (await col1(page, id)).length).toBe(2);

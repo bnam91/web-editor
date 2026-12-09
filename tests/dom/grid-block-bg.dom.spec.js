@@ -293,7 +293,7 @@ test('B1 ★토글(진짜 마우스) — 끄면 제목 한 줄뿐 · 켜면 줄�
   expect(t0.n, '끄면 아래 줄 0').toBe(0);
   /* U6 · 계획 §2-1(Background → Fill · 외곽선 → Stroke): 옛 = 「블럭 외곽선」 바로 아래 형제 → 새 = 블럭 배경은 Fill 절(prop-grid.js sec('fill' … _grdBlockBgSectionHtml) · 외곽선은 Stroke 절.
      되돌리면 빨강: _grdBlockBgSectionHtml 을 sec('stroke' 로 되돌리면 sec 'stroke' · 외곽선을 Fill 로 옮기면 outlineSec 'fill'. */
-  expect([t0.sec, t0.outlineSec], '자리 = 블럭 배경 Fill 절 · 블럭 외곽선 Stroke 절').toEqual(['fill', 'stroke']);   // ★기대 바뀜(A6 · 판정서) — 외곽선 변 고르개는 꺼지면 없다(g3#5) → 늘 서는 하위 머리 ＋/−(grd-outline-on)로 자리를 잰다
+  expect([t0.sec, t0.outlineSec], '자리 = 블럭 배경 Fill 절 · 블럭 외곽선 Component «Grid» 절').toEqual(['fill', 'special']);   // ★기대 바뀜(U12 · 지디 판정 13590 블럭 전용 = Component) 외곽선 Stroke → special(#grd-grid-section);   // ★기대 바뀜(A6 · 판정서) — 외곽선 변 고르개는 꺼지면 없다(g3#5) → 늘 서는 하위 머리 ＋/−(grd-outline-on)로 자리를 잰다
   expect(await rowsShown(page)).toEqual([]);
   await clickEl(page, '#grd-bbg-fill-add');   // ★기대 바뀜(rpqa A5 · 지디 261128 g3#4 — 켬/끔 = Fill 머리 ＋/− · 옛 «켜기» 체크 걷음 · 키 blockBgOn 그대로)
   expect(await page.evaluate(() => document.getElementById('gG').dataset.blockBgOn)).toBe('1');

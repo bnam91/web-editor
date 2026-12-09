@@ -7,6 +7,7 @@
  * ★양성대조: prop-grid.js 를 8bb9ca390 판으로 되돌리면 R1~R4 빨강(슬라이더가 없다). */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { showAny } = require('./_grid-comp.js');   // ② f2 켬: 그 칸이 보이는 탭을 DOM 탐침으로 가려 보이게(Component·Grid 절로 옮긴 칸 · 기대만 바꿈)
 
 const COND_MS = 15000;
 const BG = '#2f3d57';
@@ -28,6 +29,7 @@ async function setup(page, { bg = BG, radius } = {}) {
 // body 줄의 「줄 꾸미기」 절은 접혀서 열린다 — 사람처럼 머리를 눌러 편다
 async function openLineSec(page) {
   await page.waitForFunction(() => !!document.getElementById('grd-line-body'), null, { timeout: COND_MS });
+  await showAny(page, '#grd-line-toggle');
   if (await page.locator('#grd-line-body').isHidden()) await page.locator('#grd-line-toggle').click();
   await expect(page.locator('#grd-line-body')).toBeVisible();
 }

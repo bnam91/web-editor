@@ -17,6 +17,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { showAny } = require('./_grid-comp.js');   // ② f2 켬: 그 칸이 보이는 탭을 DOM 탐침으로 가려 보이게(Component·Grid 절로 옮긴 칸 · 기대만 바꿈)
 
 async function setup(page, rows = 1) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -61,6 +62,7 @@ const selLine = async (page) => {
 const addKid = async (page, kind) => {
   await selLine(page);
   const before = (await S(page)).boxes.reduce((a, b) => a + b.n, 0);
+  await showAny(page, '#grd-circle-kid-add');
   await page.selectOption('#grd-circle-kid-add', kind);
   await page.waitForFunction((n) => [...document.querySelectorAll('#gG .grd-circle-kids')].reduce((a, b) => a + b.childElementCount, 0) > n, before, { timeout: 3000 });
 };
@@ -116,7 +118,7 @@ test('K4 ⑶ 행 옮기기 ⇒ 따라감 · 행 줄이기 ⇒ 같이 사라짐',
   const gr = await waitStableRect(page, '#gG .grd-cell[data-r="0"][data-c="1"]');
   await page.mouse.click(gr.cx, gr.cy);
   await page.waitForFunction(() => !!document.querySelector('#grd-grid-picker .grid-picker-cell'), null, { timeout: 3000 });
-  /* 칸 수 절은 기본 접힘 — 펼친다(사람 길) */
+  /* 칸 수 절은 처음 펼침(② U11 · 13671) — 접혀 있으면(기억) 편다 */
   if (await page.evaluate(() => (document.querySelector('#grd-grid-picker .grid-picker-cell')?.getBoundingClientRect().width || 0) === 0)) {
     await page.click('#grd-size-toggle');
     await page.waitForFunction(() => (document.querySelector('#grd-grid-picker .grid-picker-cell')?.getBoundingClientRect().width || 0) > 0, null, { timeout: 3000 });

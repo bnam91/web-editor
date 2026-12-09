@@ -8,6 +8,7 @@
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 const { rpTabFor } = require('./_comp-tab.js');   // ⑤ f5 켬(a95404185 · 현빈 13590): 스티커·주석·줌의 Kind/Content/Special 칸 = Component 탭 — 칸 누르기 전 rpTabFor(탭만 바꿈 · 단언 0 뺌/약화 0)
+const { showAny } = require('./_grid-comp.js');   // ② f2 켬: 그 칸이 보이는 탭을 DOM 탐침으로 가려 보이게(Component·Grid 절로 옮긴 칸 · 기대만 바꿈)
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
 async function scene(page) {
@@ -541,6 +542,7 @@ test('S10b 그리드 블럭 외곽선 — edge-select(바깥 넷 + 모두/없음
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
   const id = await openNew(page, 'window.addGridBlock()', '.grid-block', 'showGridProperties');
+  await showAny(page, '#grd-outline-on', { want: 'component' });
   await page.click('#panel-right label:has(#grd-outline-on)');   // ★기대 바뀜(A6 · 판정서) — 변 고르개 = 하위 머리 ＋ 뒤에만(꺼짐 = 몸 없음 g3#5) · ＋ = 네 변
   await page.waitForSelector('#grd-outline-group');
   const r0 = await page.evaluate(() => { const g = document.getElementById('grd-outline-group'); return { n: g.querySelectorAll('.ui-edge-btn').length, sides: [...g.querySelectorAll('[data-outline-side]')].map((b) => b.dataset.outlineSide), all: [...g.querySelectorAll('[data-outline-all]')].map((b) => b.dataset.outlineAll), field: g.dataset.field }; });

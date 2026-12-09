@@ -278,7 +278,11 @@ function _restoreSelection(snapSel) {
     const canvas = document.getElementById('canvas');
     const one = (x) => (x && Array.isArray(x.blockIds) && x.blockIds.length === 1 ? x : null);
     const live = (x) => { const e = one(x) && document.getElementById(x.blockIds[0]); return !!(e && canvas && canvas.contains(e)); };
-    const src = [act, snapSel, fallback].find(live) || one(snapSel) || one(fallback);   // ids 를 준 쪽(그리드 활성 줄 주소도 그쪽 것)
+    /* 통합 줄 회귀(② U1 grid-cell-linebar-undo · C8 초록 → 83943fe40 C8b-3 빨강 · 탑 261210) — C8b ⓑ «동작 때 고름 먼저»는 돌아가는 칸이 «다른 블럭»을 고른 채
+       찍혔을 때 튀는 것을 막으려던 것. 같은 블럭이고 돌아가는 칸에 블럭 안 고름(그리드 활성 줄 · 새 그리드 칸 고름 등)이 있으면 그 칸 고름(= 그 동작 «직전» 줄 · 옛 판정)이 맞다 —
+       줄 지움은 지운 «뒤» 활성 줄(li0)로 찍혀서 동작 때 고름이 지운 줄(li1)을 잃는다. 다른 블럭·돌아가는 칸에 줄 없음 = C8b ⓑ 차례 그대로 */
+    const _sameLine = one(act) && one(snapSel) && act.blockIds[0] === snapSel.blockIds[0] && Object.keys(snapSel).some((k) => k !== 'blockIds');   // 블럭 안 고름 열쇠(그리드 gridLine · ⑦ 새 그리드 fgPicks 등) 하나라도
+    const src = (_sameLine ? [snapSel, act, fallback] : [act, snapSel, fallback]).find(live) || one(snapSel) || one(fallback);   // ids 를 준 쪽(그리드 활성 줄 주소도 그쪽 것)
     const ids = src ? src.blockIds : null;
     if (!ids || ids.length !== 1) return;
     const el = document.getElementById(ids[0]);

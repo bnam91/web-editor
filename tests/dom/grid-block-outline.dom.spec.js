@@ -16,6 +16,7 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { bootApp, ROOT, ORIGIN, waitStableRect } = require('./_root-harness.js');
+const { showAny } = require('./_grid-comp.js');   // ② f2 켬: 그 칸이 보이는 탭을 DOM 탐침으로 가려 보이게(Component·Grid 절로 옮긴 칸 · 기대만 바꿈)
 
 const SIDES = ['Top', 'Right', 'Bottom', 'Left'];
 
@@ -44,6 +45,7 @@ const sig = (page) => page.evaluate(() => { const g = document.getElementById('g
   return JSON.stringify([Object.entries(g.dataset), g.getAttribute('style'), ['grd-outline-group', 'grd-halign-group', 'grd-valign-group'].map(i => document.getElementById(i)?.outerHTML ?? null)]); });
 const changedFrom = (page, before, what) => expect.poll(async () => (await sig(page)) !== before, { message: `${what} 뒤 블럭·패널 상태가 바뀌었다`, timeout: 10000 }).toBe(true);
 async function clickBtn(page, sel) {
+  await showAny(page, sel);
   const p = await page.evaluate((s) => { const e = document.querySelector(s); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, sel);
   expect(p, `패널에 ${sel} 가 있다`).not.toBeNull();
   const before = await sig(page);
@@ -286,8 +288,14 @@ test('G18-0 전제 — 핀 판 덮개가 «실제로 다른 판»을 싣는다(�
    단추 폭(.prop-align-btn flex 1 0 28px)·묶음 마크업(data-scope·role·title)이 «뜻대로» 바뀐다 ⇒ 줄(묶음) 픽셀 비교는 걷는다.
    이 자가 지키던 것 = 정렬 단추 «그 자체» ⇒ 단추 하나하나 outerHTML = 핀 · 그림(svg) 크기 같음 · 양성대조(svg scale)로 자가 산다. */
 const alignBtns = async (page) => { await selectGrid(page);
-  return page.evaluate((S) => { const bs = S.flatMap(s => [...document.querySelectorAll(s)]);
-    return { html: bs.map(b => b.outerHTML), svg: bs.map(b => { const v = b.querySelector('svg')?.getBoundingClientRect(); return v ? [+v.width.toFixed(2), +v.height.toFixed(2)] : null; }) }; }, ALIGN_SEL); };
+  const html = [], svg = [];
+  for (const sel of ALIGN_SEL) {   // ② f2 켬 — 가로·세로 정렬 묶음이 다른 탭일 수 있다: 묶음마다 그 탭을 가려 보이게 한 뒤 그 묶음만 잰다(핀 판은 탭 없음 = 지금 보기)
+    await showAny(page, sel);
+    const r = await page.evaluate((S) => { const bs = [...document.querySelectorAll(S)];
+      return { html: bs.map(b => b.outerHTML), svg: bs.map(b => { const v = b.querySelector('svg')?.getBoundingClientRect(); return v ? [+v.width.toFixed(2), +v.height.toFixed(2)] : null; }) }; }, sel);
+    html.push(...r.html); svg.push(...r.svg);
+  }
+  return { html, svg }; };
 test('G18-1 ★정렬 단추 여섯 — 단추 하나하나 outerHTML = 핀 · 그림(svg) 크기 같음 (+양성대조)', async ({ browser }) => {
   const ctxA = await browser.newContext(); const ctxB = await browser.newContext();
   const a = await ctxA.newPage(); const b = await ctxB.newPage();
