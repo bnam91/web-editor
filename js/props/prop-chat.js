@@ -194,14 +194,14 @@ export function showChatProperties(block) {
             그래서 Font 피커·굵기·B/I/S/H·줄간격·자간을 «끈다» — 펴 두면 「눌리는데 아무 일도 안 난다」가 된다
             (그리드의 showHighlight:false 가 같은 까닭으로 같은 일을 한다 — prop-grid.js).
             ⇒ 그 넷을 켜려면 렌더러가 새 dataset 키를 «읽기 시작»해야 한다. 그건 별건 발주다. */
-      sec('typography', _bodyOnly(`<span class="prop-field-label" title="메시지 글자 크기">Font size</span>${/* rpqa g4 #6 — 크기 칸 하나뿐이라 무엇의 크기인지 라벨 */ ''}${buildTypographySectionHtml({
+      sec('typography', (_f6 ? (h) => h : _bodyOnly)(`<span class="prop-field-label" title="메시지 글자 크기">Font size</span>${/* rpqa g4 #6 — 크기 칸 하나뿐이라 무엇의 크기인지 라벨 */ ''}${(_f6 ? _bodyOnly : (h) => h)(buildTypographySectionHtml({
       p: 'chb-typo',
       size: fontSize,
       sizeMin: CHB_FONT_MIN, sizeMax: CHB_FONT_MAX,
       showFont: false, showWeight: false, showStyleGroup: false,
       showLetterSpacing: false, showLineHeight: false, showHighlight: false,
       omitHidden: true,   // R15(현빈 261123) — 끈 칸을 숨겨 두지 않고 안 그림 · 챗 배선은 크기칸(#chb-typo-size-number) 하나만 찾는다(아래 :411)
-    })}`), _fd),
+    }))}`), _fd),   /* 미카사 F6-ⓐ(실앱채점2) — Typography 두 번 = 위 라벨(g4 #6)이 앞에 붙어 _bodyOnly 의 ^ 닻이 빗나가 공용 절 껍데기(제목 Typography)가 절 안에 한 번 더 · f6 = 공용 출력만 벗김 · 끔 = 옛 바이트 */
       /* 미카사 18판 220 — 몸 색(좌측 배경) = 표준 칠 줄(눈·−) · 눈 = 숨김 키 data-fill-hidden(157 · 숨길 때만) · 나머지 셋 = 부위 색 줄 그대로 */
       sec('fill', `
       <span class="prop-field-label">좌측 배경</span>
@@ -220,15 +220,15 @@ export function showChatProperties(block) {
   // ─── 프로필 토글 ───────────────────────────────────────────
   propPanel.querySelector('#chb-show-profile')?.addEventListener('change', e => {
     block.dataset.showProfile = e.target.checked ? '1' : '0';
-    window.pushHistory?.('프로필 토글');
     rerender();
+    window.pushHistory?.('프로필 토글');   // 미카사 F6-2 — push-after = 다시 그린 «뒤»(앞이면 칸 = 새 키 + 옛 그림 → ⌘Z 가 다시 그려 그대로)
     rebindMsgList();
   });
   { const nm = propPanel.querySelector('#chb-show-name'); if (nm) nm.checked = showName; }
   propPanel.querySelector('#chb-show-name')?.addEventListener('change', e => {
     block.dataset.showName = e.target.checked ? '1' : '0';
-    window.pushHistory?.('이름 토글');
     rerender();
+    window.pushHistory?.('이름 토글');   // 미카사 F6-2 — push-after = 다시 그린 «뒤»(앞이면 칸 = 새 키 + 옛 그림 → ⌘Z 가 다시 그려 그대로)
   });
   /* 표준 Layout 배선(부품) — input = 범위 안이면 바로 · change = 잘라 + 이력 한 번(옛 이력 이름 그대로) · 빈 칸 = 옛 값 되돌림 · 라벨 끌기 */
   const lay = (id, k, apply, label) => wireLayoutSection({ commit: () => window.pushHistory?.(label), w: { numberId: id, min: B[k].min, max: B[k].max, apply } });
@@ -355,8 +355,8 @@ export function showChatProperties(block) {
         const i = parseInt(cb.dataset.idx);
         messages[i].hideProfile = e.target.checked;
         block.dataset.messages = JSON.stringify(messages);
-        window.pushHistory?.('프로필 숨김 토글');
         rerender();
+        window.pushHistory?.('프로필 숨김 토글');   // 미카사 F6-2 — push-after = 다시 그린 «뒤»(앞이면 칸 = 새 키 + 옛 그림 → ⌘Z 가 다시 그려 그대로)
       });
     });
     // 별점 토글 — on이면 stars 부여(현재 num값 또는 5), off면 stars 제거
@@ -370,8 +370,8 @@ export function showChatProperties(block) {
           delete messages[i].stars;
         }
         block.dataset.messages = JSON.stringify(messages);
-        window.pushHistory?.('별점 토글');
         rerender();
+        window.pushHistory?.('별점 토글');   // 미카사 F6-2 — push-after = 다시 그린 «뒤»(앞이면 칸 = 새 키 + 옛 그림 → ⌘Z 가 다시 그려 그대로)
         rebindMsgList();
       });
     });
@@ -426,8 +426,8 @@ export function showChatProperties(block) {
           if (!cur[k]) { window.showToast?.('⚠️ 말풍선이 지워져 프로필 이미지를 넣지 못했습니다'); return; }
           cur[k].profileImg = src;
           block.dataset.messages = JSON.stringify(cur);
-          window.pushHistory?.('프로필 이미지');
           rerender();
+          window.pushHistory?.('프로필 이미지');   // 미카사 F6-2 — push-after = 다시 그린 «뒤»(앞이면 칸 = 새 키 + 옛 그림 → ⌘Z 가 다시 그려 그대로)
           if (samePanel) { cur.forEach((m, j) => { messages[j] = Object.assign(messages[j] || {}, m); }); messages.length = cur.length; rebindMsgList(); }   // 객체를 바꾸지 않는다 — 함께 기다리는 다른 말풍선의 indexOf 가 -1 이 된다
           else if (block.classList.contains('selected')) window.showChatProperties(block);   // 새 패널의 배열은 이 그림을 모른다
         };
