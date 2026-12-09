@@ -1358,8 +1358,9 @@ export function noticeAlphaText(raw, value) {
 }
 
 /* SHARED-PARTS ①(0.9.14 142 · 탑 261127) — 더하기만 · 옵션 안 주면 산출 바이트 같음(tests/unit/colorfield-opts G0 골든)
- *   alpha:false = 투명도 칸 안 냄 · empty:true = HEX 빈 값 + 스와치 swatch-none(배경 없음) · ids:{color,hex} = 옛 id 지킴 · label = HEX aria-label */
-export function colorFieldHTML({ idPrefix, hex, alpha = 100, placeholder = '', gradientCss = '', empty = false, ids = null, label = 'Color' }) {
+ *   alpha:false = 투명도 칸 안 냄 · empty:true = HEX 빈 값 + 스와치 swatch-none(배경 없음) · ids:{color,hex} = 옛 id 지킴 · label = HEX aria-label
+ *   mixed:true = 여럿 고름 값 다름(대성 ⑧ · 지디 13249) — 칸 data-mixed="1" · 스와치 빗금(css/color-picker.css) · HEX 빈 값 + placeholder Mixed · 친 값 적용은 호출측 */
+export function colorFieldHTML({ idPrefix, hex, alpha = 100, placeholder = '', gradientCss = '', empty = false, ids = null, label = 'Color', mixed = false }) {
   // gradientCss가 있으면 swatch 배경을 그라데이션으로, picker/hex는 첫 stop 색
   const h = _hex6(hex);
   const hexUp = h.replace('#','').toUpperCase();
@@ -1369,18 +1370,18 @@ export function colorFieldHTML({ idPrefix, hex, alpha = 100, placeholder = '', g
      표시가 한 글자도 안 바뀐다(속성 값은 파서가 엔티티를 되돌린다). ⛔이스케이프를 빼지 마라 — tests/dom/section-bg-gradient X2.
      h 는 _hex6 를 거친 #rrggbb 라 안전하다. placeholder 는 호출측 상수지만 같은 자리라 같이 감싼다. */
   const swatchBg = escHtml(gradientCss || h);
-  const swatch = empty ? '<div class="prop-color-swatch swatch-none">' : `<div class="prop-color-swatch" style="background:${swatchBg}">`;
+  const swatch = mixed ? '<div class="prop-color-swatch">' : empty ? '<div class="prop-color-swatch swatch-none">' : `<div class="prop-color-swatch" style="background:${swatchBg}">`;
   const alphaHtml = alpha === false ? '' : `
       <label class="prop-color-alpha" title="Opacity">
         <input type="text" class="prop-color-alpha-input" id="${idPrefix}-alpha" value="${alpha}" aria-label="Opacity">
         <span class="prop-color-alpha-suffix">%</span>
       </label>`;
   return `
-    <div class="prop-color-field">
+    <div class="prop-color-field"${mixed ? ' data-mixed="1"' : ''}>
       ${swatch}
         <input type="color" id="${ids?.color || `${idPrefix}-color`}" value="${h}">
       </div>
-      <input type="text" class="prop-color-hex" id="${ids?.hex || `${idPrefix}-hex`}" value="${empty ? '' : hexUp}" maxlength="7" aria-label="${escHtml(label)}"${placeholder ? ` placeholder="${escHtml(placeholder)}"` : ''}>${alphaHtml}
+      <input type="text" class="prop-color-hex" id="${ids?.hex || `${idPrefix}-hex`}" value="${empty || mixed ? '' : hexUp}" maxlength="7" aria-label="${escHtml(label)}"${mixed ? ' placeholder="Mixed"' : placeholder ? ` placeholder="${escHtml(placeholder)}"` : ''}>${alphaHtml}
     </div>
   `;
 }
@@ -1482,6 +1483,7 @@ export function wireColorField(idPrefix, { initialAlpha = 100, onApply, onCommit
     const c = build();
     // 단색이 칠해지는 순간 그라데이션 시드는 낡은 것 — hex/alpha 칸 입력도 여기로 온다(picker input 만 지우던 빈틈)
     delete picker.dataset.cpGradient;
+    swatch.parentElement?.removeAttribute('data-mixed');   // 한 값을 칠한 순간 섞임 끝(빗금·Mixed 걷힘)
     swatch.style.background = c;
     onApply?.(c);
   };
@@ -1510,7 +1512,7 @@ export function wireColorField(idPrefix, { initialAlpha = 100, onApply, onCommit
   wireHexText(hex, {
     parse: parseHex6,
     format: formatHex6,
-    getCurrent: () => picker.value || '#000000',
+    getCurrent: () => (swatch.parentElement?.dataset.mixed === '1' ? null : (picker.value || '#000000')),   // 섞임 중 blur = 빈 칸 그대로(Mixed 지킴)
     onApply: (v) => { picker.value = v; _bumpAlphaIfHidden(); apply(); },
     /* ❓컬러 히스토리 — hex 칸에 «쳐서» 확정한 색은 지금 «꺼 둠»(안 쌓는다) · 2026-10-02.
        까닭: 현빈 결정 ③의 글자는 «색 팝업에서 확정»이다. hex 직접 입력은 지디가 「쌓는 게 맞다」(사용자에겐 둘 다 «색을 정한 것»)고
