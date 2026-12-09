@@ -180,7 +180,7 @@ const BLOCKS = [
 ].map(([c, a]) => ({ name: `${c}${JSON.stringify(a)}`, b: blk(c, a) }));
 
 /* ★기대 바뀜(0.9.14 묶음 머지 ⑤③④⑥ · 탑 261209 MERGE-PLAN-3456 §4 · 통합 줄 첫 머지 = ⑤) — 출고 = 머지한 묶음 깃발만 켬(머지마다 한 이름 보탬) · 판정(선택자·범위)은 그대로 */
-const SHIP_ON = ['f1', 'f3', 'f4', 'f5'];   // 통합 줄 ⑤ → ③ → ④ → ① (★기대 바뀜 · f1 켬 = ① QA·누락 0·8910 켬 꼴 · 지디 261209)
+const SHIP_ON = ['f1', 'f3', 'f4', 'f5', 'f7'];   // 통합 줄 ⑤ → ③ → ④ → ① → ⑦(★기대 바뀜 · f7 켬 = ⑦ QA·자·census 켬 꼴 · 지디 261210) (★기대 바뀜 · f1 켬 = ① QA·누락 0·8910 켬 꼴 · 지디 261209)
 test('O5 COMP_TAB_FAMILY — 구조(f1~f7 · 출고 = 머지한 묶음만 켬 · 선택자 표)', () => {
   assert.deepEqual(Object.keys(nPF.COMP_TAB_FAMILY), ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7']);
   assert.deepEqual(Object.entries(nPF.COMP_TAB_FAMILY).filter(([, v]) => v).map(([k]) => k), SHIP_ON, '출고 = 머지한 묶음 깃발만 켬');
