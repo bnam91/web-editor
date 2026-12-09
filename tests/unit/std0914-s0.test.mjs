@@ -229,14 +229,13 @@ test('O5 compTabInScope — 다 켬 = 옛 ∪ 가족 · 선(line)은 f4 켜야 �
 });
 
 /* ───────── O6 section order grid ───────── */
-test('O6 SECTION_ORDER_EXCEPT.grid — padding 이 layout 앞 · 새 키 = grid + liner(132 ②) · 다른 패널 순서 무변', () => {
+test('O6 SECTION_ORDER_EXCEPT.grid — padding 이 layout 앞 · 새 키 = grid(+liner) · liner+std = text+std(11972/11977) · 다른 패널 순서 무변', () => {
   const added = Object.keys(nSpec.SECTION_ORDER_EXCEPT).filter((k) => !(k in oSpec.SECTION_ORDER_EXCEPT));
-  assert.deepEqual(added.sort(), ['grid', 'liner']);   // ★기대 바뀜(미카사 132 ② 라이너 절 차례 = 정본 v1.2 · 지디 261209 · pos ce10e96e3): 새 키 = grid(S0) + liner(C8b 132) · 옛 ['grid'] 하나
-  /* ★132 ② liner — layout 이 size 앞(정본 v1.2) · stdKeep = liner+std 도 같은 차례 · 절 집합 = 기본과 같음(순서만) */
-  const ln = nSpec.sectionOrderFor('liner');
-  assert.ok(ln.indexOf('layout') < ln.indexOf('size'), `liner 순서 layout 이 size 앞 ${ln}`);   // ★미카사 132 ②
-  assert.deepEqual([...nSpec.sectionOrderFor('liner+std')], [...ln], 'liner+std = liner(stdKeep · 132 ②)');   // ★미카사 132 ②
-  assert.deepEqual([...ln].sort(), [...nSpec.SECTION_ORDER].sort(), 'liner 절 집합 = 기본(순서만 · 132 ②)');   // ★미카사 132 ②
+  assert.ok(added.includes('grid') && added.every((k) => ['grid', 'liner'].includes(k)), `새 키 = grid(S0) (+ liner 남았으면 그것만) ${added}`);   // ★기대 바뀜(현빈 11972/11977 · 8910 live 13 · 지디 정정 261209 · pos 5b8469271): stdKeep 걷음 — liner 항목이 걷혔든 남았든 «liner+std = text+std» 로 잼(옛 ['grid','liner'] 정확)
+  /* ★현빈 11972/11977 · 8910 live 13 · 지디 정정 261209 — 라이너 표준 차례 = 글 표준 차례(… position › layout › size › padding › typography › fill › stroke › appearance …) · 옛 132 ② «stdKeep · layout 이 size 앞» 갈음 */
+  const lnStd = [...nSpec.sectionOrderFor('liner+std')], txStd = [...nSpec.sectionOrderFor('text+std')];
+  assert.deepEqual(lnStd, txStd, 'liner+std = text+std(현빈 11972/11977 · 지디 정정 261209)');   // ★현빈 11972/11977 · 8910 live 13
+  assert.ok(lnStd.indexOf('typography') < lnStd.indexOf('fill'), `liner+std 에서 typography 가 fill 앞 ${lnStd}`);   // ★현빈 11972/11977 · 8910 live 13
   const g = nSpec.sectionOrderFor('grid');
   assert.equal(g.indexOf('padding'), g.indexOf('layout') - 1, `grid 순서 ${g}`);
   assert.deepEqual([...g].sort(), [...nSpec.SECTION_ORDER].sort(), '절 집합은 같다(순서만)');

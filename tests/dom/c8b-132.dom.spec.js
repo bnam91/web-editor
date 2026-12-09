@@ -160,3 +160,36 @@ test('T1v 132 ⑧ⓑ 아이콘텍스트 세로 쌓기 + 아이콘 align-self:cen
   }
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* ── pos 5b8469271 ① 라이너 Typography 정렬 ⌘Z(applyLiner 가 이력 앞) · ③ 산 Fill 눈 title = aria-label ── */
+const lnrX = (page) => page.evaluate(() => { const b = document.getElementById('c8b'), sec = b.closest('.section-block'), z = sec.getBoundingClientRect().width / sec.offsetWidth, t = b.querySelector('svg.lnr-svg text'), br = b.getBoundingClientRect(), tr = t.getBoundingClientRect();
+  return Math.round(((tr.left + tr.right) / 2 - br.left) / z * 10) / 10; });
+for (const dir of ['right', 'left']) {
+  test(`L1 라이너 Typography 정렬 ${dir} → ⌘Z 한 번 = 곡선 글 제자리(±1) · 이력 칸 되돌림(pos 5b8469271 ①)`, async ({ page }) => {
+    const errs = await scene(page, "addLinerBlock('arc-up')", 'liner-block', '#txt-align-group');
+    await page.evaluate(() => window.clearHistory?.());
+    const btn = page.locator(`#txt-align-group [data-align="${dir}"]`).first();
+    await expect(btn, `[전제] Typography 정렬 ${dir} 단추`).toBeVisible();
+    const x0 = await lnrX(page), p0 = await page.evaluate(() => window.getHistoryTip().pos);
+    await btn.click();
+    await expect.poll(async () => Math.abs((await lnrX(page)) - x0), { message: `[전제] ${dir} = 곡선 글 옮김(> 5px)` }).toBeGreaterThan(5);
+    await cmdZ(page);
+    await expect.poll(async () => Math.abs((await lnrX(page)) - x0), { message: `★⌘Z 한 번 = 곡선 글 제자리(±1 · 앞 ${x0})` }).toBeLessThanOrEqual(1);
+    expect(await page.evaluate(() => window.getHistoryTip().pos), '★이력 칸 되돌림(누르기 전 자리)').toBe(p0);
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}
+
+test('E1 산 Fill 눈 title = aria-label(숨기기 ↔ 보이기 · pos 5b8469271 ③)', async ({ page }) => {
+  const errs = await scene(page, "addTextBlock('body')", 'text-block', '#txt-fill-eye');
+  const eye = () => page.evaluate(() => { const e = document.getElementById('txt-fill-eye'); return { t: e.title, a: e.getAttribute('aria-label') }; });
+  const e0 = await eye();
+  expect(e0.t, '★눈 title 있음').not.toBe('');
+  expect(e0.t, '★title = aria-label').toBe(e0.a);
+  await page.locator('#txt-fill-eye').click();
+  await expect.poll(eye, { message: '★누름 = aria-label·title 같이 바뀜' }).toEqual(expect.objectContaining({ a: expect.not.stringMatching(`^${e0.a}$`) }));
+  const e1 = await eye();
+  expect(e1.t, '★누른 뒤도 title = aria-label').toBe(e1.a);
+  expect([e0.a, e1.a].sort(), '★숨기기 ↔ 보이기').toEqual(['보이기', '숨기기']);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});

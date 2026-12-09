@@ -551,3 +551,5 @@
 .goya-cp-swatch-row { display: flex; gap: var(--ui-space-2); min-height: var(--ui-icon-md); overflow: hidden; }
 .goya-cp-swatch { flex: 0 0 var(--ui-icon-md); height: var(--ui-icon-md); padding: 0; border: thin solid var(--ui-text-dim); border-radius: var(--ui-radius-sm); cursor: pointer; }   /* 어두운 색도 보이게 밝은 테두리(옛 최근 칩 H9 와 같은 뜻) */
 .goya-cp-swatch:hover { border-color: var(--ui-text); }
+/* colorFieldHTML mixed:true(대성 ⑧ · 지디 13249) — 여럿 고름 값 다름 = 빗금 견본(.ui-fill-mixed 와 같은 꼴) · data-mixed 칸에만 */
+.prop-color-field[data-mixed="1"] > .prop-color-swatch { background: repeating-linear-gradient(45deg, var(--ui-border-mid) 0 var(--ui-space-0_5), transparent var(--ui-space-0_5) var(--ui-space-1_5)); }

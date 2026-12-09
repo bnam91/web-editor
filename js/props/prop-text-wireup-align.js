@@ -93,6 +93,8 @@ export function applyTextAlignToBlock(tb, contentEl, align) {
      상자 가로 자리는 Position 정렬 셋·⌥A/S/D(applyTextFlowAlign 한 문)만 쓴다. */
   /* ★141 ㉮ — 자유변형 보정(글 프레임 translate)은 정렬 기준을 먹는다 ⇒ 정렬이 바뀌면 그리기 문 하나로 다시 그린다 */
   if (tb.dataset?.tfCorners) window.applyFxFreeTransform?.(tb);
+  /* ★134(실앱채점2 · 라이너 Typography 정렬 ⌘Z 안 먹음) — 곡선 글 자리(startOffset · 0e1c67aaa)는 미러 MutationObserver(microtask)가 다시 그려 «부르는 쪽 pushHistory 뒤»에 바뀌었다 → 그 칸에 옛 자리가 찍혀 ⌘Z 가 돌아가도 다시 그 쪽으로 그림 · 여기서 바로 그림(이력 «전») */
+  if (tb.classList?.contains('liner-block')) window.applyLiner?.(tb);
 }
 
 if (typeof window !== 'undefined') window.applyTextAlignToBlock = applyTextAlignToBlock;   // C7 position_v1.6 사슬 «글자 정렬도 같이»(overlay-float 위임)가 이 문 하나로
