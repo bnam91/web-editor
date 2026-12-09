@@ -49,13 +49,15 @@ async function scene(page) {
   await settle(page);
   return { errs, ...ids };
 }
-/* 진짜 클릭 한 겹씩(97 꼴 · 최대 3) — 패널 블럭 id(.prop-block-id[data-copy-id]) = 그 프레임이 될 때까지 · 누를 점 = 그 프레임 안 자식 프레임 아닌 곳 */
+/* 진짜 손 — 첫 클릭(맨 바깥 프레임) → 아직이면 같은 점 진짜 더블클릭(drag-utils.js:509~537 B안 «한 겹 내려가기 = 진입 + 자식 고름» · 프레임 고름은 덮개를 안 풂)
+   · 지혜맥 453453eaa: 클릭만 셋 = stack 안 자식 못 고름([전제] 빨강 = 시험 탓) · 누를 점 = 그 프레임 안 자식 프레임 아닌 곳 */
 async function pick(page, id) {
   const pt = await page.evaluate((id) => { const e = document.getElementById(id), r = e.getBoundingClientRect(); const kid = [...e.children].find((k) => k.classList.contains('frame-block'));
     const y = kid ? Math.min(r.bottom - 4, kid.getBoundingClientRect().bottom + Math.max(4, (r.bottom - kid.getBoundingClientRect().bottom) / 2)) : r.top + r.height / 2; return { x: r.left + 12, y }; }, id);
   const on = () => page.evaluate((id) => document.querySelector('#panel-right .prop-block-id[data-copy-id]')?.getAttribute('data-copy-id') === id, id);
-  for (let i = 0; i < 3 && !(await on()); i++) { await page.mouse.click(pt.x, pt.y); await frames2(page); }
-  expect(await on(), `[전제] 진짜 클릭 한 겹씩 = 패널 블럭 ${id}`).toBe(true);
+  await page.mouse.click(pt.x, pt.y); await frames2(page);
+  for (let i = 0; i < 2 && !(await on()); i++) { await page.mouse.dblclick(pt.x, pt.y); await frames2(page); }
+  expect(await on(), `[전제] 진짜 클릭 → 더블클릭 한 겹씩 = 패널 블럭 ${id}`).toBe(true);
   await openPos(page); await frames2(page);
 }
 const look = (page) => page.evaluate(() => {
@@ -64,10 +66,11 @@ const look = (page) => page.evaluate(() => {
   const btn = (b) => ({ k: b.dataset.floatAlign, dis: b.disabled, aria: b.getAttribute('aria-disabled'), title: b.getAttribute('title') || '' });
   return { flowRows: row('flow').length, flow: row('flow').flatMap((r) => [...r.querySelectorAll('[data-float-align]')].map(btn)),
     innerRows: row('inner').length, inner: row('inner').flatMap((r) => [...r.querySelectorAll('[data-float-align]')].map(btn)),
-    chain: s ? s.querySelectorAll('[data-align-text-chain]').length : -1, V: window.POS_FLOW_V_WHY, H: window.POS_FLOW_H_WHY };
+    chain: s ? s.querySelectorAll('[data-float-align-row="inner"] [data-align-text-chain]').length : -1,   /* 사슬 = 줄마다 하나(floatAlignRowHTML 끝) → inner 줄 것만 셈 */ V: window.POS_FLOW_V_WHY, H: window.POS_FLOW_H_WHY };
 });
 const flowBtn = (k) => `#panel-right .prop-section[data-sec="position"] [data-float-align-row="flow"] [data-float-align="${k}"]`;
 async function clickFlow(page, k) {   // 흐린 칸도 진짜 클릭(force 아님 · 마우스 좌표) — disabled 는 앱이 거름
+  await expect(page.locator(flowBtn(k)), `FA3 흐름 줄 ${k} 칸 있음`).toHaveCount(1, { timeout: 3000 });   // 없으면 30s 시간 넘김 대신 이름 있는 빨강(지혜맥 453453eaa FA3)
   const r = await page.locator(flowBtn(k)).first().boundingBox(); await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await frames2(page);
 }
 const selfOf = (page, id) => page.evaluate((id) => document.getElementById(id).style.alignSelf, id);
@@ -103,7 +106,7 @@ for (const st of ['sec', 'flow']) {
       const s = await scene(page); await pick(page, s[st]);
       const L = await look(page);
       expect({ flow: L.flowRows, inner: L.innerRows, keys: L.inner.map((b) => b.k).sort().join(''), innerDis: L.inner.filter((b) => b.dis).length, chain: L.chain },
-        'FA4 흐름 줄 + inner 여섯(모두 삶) + 사슬 하나 — 둘 다').toEqual({ flow: 1, inner: 1, keys: 'bclmrt', innerDis: 0, chain: 1 });
+        'FA4 흐름 줄 + inner 여섯(모두 삶) + inner 줄 사슬 하나 — 둘 다').toEqual({ flow: 1, inner: 1, keys: 'bclmrt', innerDis: 0, chain: 1 });
       const r = await page.locator('#panel-right .prop-section[data-sec="position"] [data-float-align-row="inner"] [data-float-align="c"]').first().boundingBox();
       await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await frames2(page);
       expect(await page.evaluate((id) => document.getElementById(id).style.alignItems, s[st]), 'FA4 inner c = 안의 블럭 가로 가운데(#ss-align-hcenter 길)').toBe('center');
