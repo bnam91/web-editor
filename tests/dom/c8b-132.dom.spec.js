@@ -120,3 +120,41 @@ test('T5 132 ⑨ⓐ 글 메뉴 Tags(addLabelGroupBlock()) 새 태그 묶음 — 
   expect(st, '★새 태그 묶음 첫 패널 = Stroke 절 펼침(접기 단추 있으면 열림 · 몸 보임)').toEqual({ fold: expect.stringMatching(/^(true|none)$/), body: true });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* ── T1v ⑧ⓑ 현빈 itb = 세로 쌓기(data-itb-dir="v" · flex column) + .itb-icon 인라인 align-self:center(섹션 Layout 정렬이 남긴 꼴) — pos 93f24ce37 applyIconTextAlign ──
+ *   Position r·c·l → 아이콘·글 상자 둘 다 블럭 안쪽 오른·가운데·왼(±1px) · 글자 정렬 따라감 · IAL 끔 · ⌘Z 한 번 = 앞 꼴(아이콘 align-self center 도)
+ *   [지킴] 인라인 align-self 없던 자식(.itb-text)은 끝까지 없음(새 바이트 0) */
+test('T1v 132 ⑧ⓑ 아이콘텍스트 세로 쌓기 + 아이콘 align-self:center — 정렬 r·c·l = 아이콘·글 같이 · 글자 정렬 · ⌘Z 한 번(align-self 도)', async ({ page }) => {
+  const errs = await scene(page, 'addIconTextBlock()', 'icon-text-block', '#txt-width-number');
+  await page.evaluate(() => { const b = document.getElementById('c8b');
+    window.setIconTextDirection(b, 'vertical');   // 패널 «방향» 단추와 같은 한 곳(block-factory.js)
+    b.querySelector(':scope > .itb-icon').style.alignSelf = 'center';   // 현빈 블럭 꼴
+    window.deselectAll(); window.selectBlock('c8b'); window.clearHistory?.(); });
+  await page.locator('#panel-right .prop-section[data-sec="position"] [data-float-align-row^="flow"]').first().waitFor({ state: 'attached' });
+  const g = () => page.evaluate(() => {
+    const b = document.getElementById('c8b'), sec = b.closest('.section-block'), z = sec.getBoundingClientRect().width / sec.offsetWidth;
+    const r = b.getBoundingClientRect(), c = getComputedStyle(b), L = r.left + (parseFloat(c.paddingLeft) + parseFloat(c.borderLeftWidth)) * z, R = r.right - (parseFloat(c.paddingRight) + parseFloat(c.borderRightWidth)) * z;
+    const side = (e) => { const q = e.getBoundingClientRect(); return { fl: Math.round((q.left - L) / z * 10) / 10, fr: Math.round((R - q.right) / z * 10) / 10 }; };
+    const ic = b.querySelector(':scope > .itb-icon'), tx = b.querySelector(':scope > .itb-text');
+    return { dir: b.dataset.itbDir ?? null, icon: side(ic), text: side(tx), ta: getComputedStyle(tx).textAlign, iconAS: ic.style.alignSelf, textAS: tx.style.alignSelf,
+      ov: !!b.closest('[data-overlay-block="true"]') || b.dataset.overlayBlock === 'true' };
+  });
+  const g0 = await g();
+  expect([g0.dir, g0.iconAS, g0.textAS], '[전제] 세로 쌓기 · 아이콘 인라인 align-self center · 글 인라인 align-self 없음').toEqual(['v', 'center', '']);
+  const on = (s, k) => (k === 'l' ? Math.abs(s.fl) <= 1 : k === 'r' ? Math.abs(s.fr) <= 1 : Math.abs(s.fl - s.fr) <= 2);
+  let first = true;
+  for (const k of ['r', 'c', 'l']) {
+    const a = await g();
+    await expect(flowBtn(page, k), `[전제] 정렬 ${k} 산 단추`).toBeEnabled();
+    await flowBtn(page, k).click();
+    await expect.poll(async () => { const s = await g(); return { ov: s.ov, icon: on(s.icon, k), text: on(s.text, k), ta: TA[k].includes(s.ta), textAS: s.textAS, icon_: s.icon, text_: s.text }; },
+      { message: `★${k} = 아이콘·글 상자 블럭 안쪽 ${k}(±1) · 글자 정렬 ${k} · IAL 끔 · 글 align-self 새 바이트 0` }).toEqual(expect.objectContaining({ ov: false, icon: true, text: true, ta: true, textAS: '' }));
+    const b1 = await g();
+    if (first) { expect(Math.min(b1.icon.fl + b1.icon.fr, b1.text.fl + b1.text.fr), '[전제] 첫 누름 뒤 아이콘·글 옮길 틈 > 20(없으면 헛초록)').toBeGreaterThan(20); first = false; }
+    if (JSON.stringify(b1) === JSON.stringify(a)) continue;   // 이미 그 꼴 = 이력 없음
+    await cmdZ(page);
+    await expect.poll(async () => { const s = await g(); return { icon: s.icon.fl, text: s.text.fl, ta: s.ta, iconAS: s.iconAS, textAS: s.textAS, ov: s.ov }; },
+      { message: `★${k} ⌘Z 한 번 = 앞 꼴(아이콘 align-self ${a.iconAS} 포함)` }).toEqual({ icon: a.icon.fl, text: a.text.fl, ta: a.ta, iconAS: a.iconAS, textAS: a.textAS, ov: false });
+  }
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
