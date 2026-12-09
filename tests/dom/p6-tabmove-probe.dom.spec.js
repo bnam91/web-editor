@@ -67,8 +67,9 @@ for (const [kind, entry, opts, cls, prep, sels] of PAIRS) {
 const PAIRS_ANY = [
   ['cert', 'addCertBlock', undefined, '.cert-block', '', ['#crt-fx-shadow', '#crt-fx-target', '#crt-fx-tilt-number', '#crt-fx-rot-number', '#crt-sheeth-number', '#crt-float-toggle', '#crt-gapx-number', '#crt-gapy-number']],   // 새 블럭 기본 = 격자(cert-block ⑩),
   ['graph grid', 'addGraphBlock', { chartType: 'bar-v' }, '.graph-block', "b.dataset.showGrid = '1'; window.renderGraph(b); window.showGraphProperties(b);", ['#grb-grid-hex']],
-  ['radial', 'addRadialBlock', undefined, '.radial-block', '', ['#rdl-item-label', '#rdl-end-number']],
-  ['modal', 'addModalBlock', undefined, '.modal-block', '', ['#mdl-stroke-on']],
+  ['radial item', 'addRadialBlock', undefined, '.radial-block', 'window.showRadialProperties(b, 2);', ['#rdl-item-label']],   // 항목 라벨 = 항목을 골라야 그려짐(prop-radial _rdlSel)
+  ['radial arc', 'addRadialBlock', undefined, '.radial-block', "b.dataset.shape = 'arc'; window.renderRadialBlock(b); window.showRadialProperties(b, -1);", ['#rdl-end-number']],   // 끝 각도 = 호일 때만(prop-radial isArc)
+  ['modal', 'addModalBlock', undefined, '.modal-block', '', ['#mdl-bw-number']],   // F6-d: ＋(#mdl-stroke-on) 숨김 = 굵기 칸이 켬
   ['step', 'addStepBlock', undefined, '.step-block', '', ['#stb-title-color-hex']],
   ['chat', 'addChatBlock', undefined, '.chat-block', '', ['#chb-color-left-hex']],
   ['simple-card', 'addCanvasBlock', undefined, '.canvas-block', "b.dataset.cardMode='simple'; window.showSimpleCardProperties(b);", ['#cvb-title-color-hex']],

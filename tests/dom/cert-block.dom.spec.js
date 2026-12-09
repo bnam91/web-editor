@@ -588,8 +588,10 @@ test('SH1 용지 높이 — 스택·격자·출력', async ({ page }) => {
   await page.fill('#crt-sheeth-number', '200');
   await page.dispatchEvent('#crt-sheeth-number', 'change');
   for (const r of await ratio()) expect(Math.abs(r - 2), `스택 h/w ${r}`).toBeLessThan(0.03);
+  await rpTabFor(page, '#crt-mode');  // ★기대 바뀜(⑥ f6 켬 · 13590 · p6x 2차) — 칸 = 다른 탭 · 누르기 전 그 탭
   await page.selectOption('#crt-mode', 'grid');
   await page.waitForSelector('#crt-sheeth-number');
+  await rpTabFor(page, '#crt-sheeth-number');  // ★기대 바뀜(⑥ f6 켬 · 13590 · p6x 2차) — 칸 = 다른 탭 · 누르기 전 그 탭
   await page.fill('#crt-sheeth-number', '60');
   await page.dispatchEvent('#crt-sheeth-number', 'change');
   for (const r of await ratio()) expect(Math.abs(r - 0.6), `격자 h/w ${r}`).toBeLessThan(0.03);
@@ -772,6 +774,7 @@ test('OL1 오버레이 단추(⑰ⓑ) — 켬·자리·손잡이·출력·끔', 
   }, id);
   expect(out.slice(0, 2), '출력 클론도 떠 있는 자리 그대로').toEqual(['absolute', '30px']);
   await openPanel(page, id);
+  await rpTabFor(page, '#crt-float-toggle');  // ★기대 바뀜(⑥ f6 켬 · 13590 · p6x 2차) — 칸 = 다른 탭 · 누르기 전 그 탭
   await page.click('#crt-float-toggle');
   await page.waitForFunction((id) => document.getElementById(id).dataset.overlayBlock !== 'true', id, { timeout: 5000 });
   expect(await page.evaluate((id) => getComputedStyle(document.getElementById(id)).position, id), '끄면 흐름으로').not.toBe('absolute');
