@@ -11,7 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const { bootApp } = require('./_root-harness.js');
 test.describe.configure({ mode: 'serial' });
-const SCOPE = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '26', '28', '56', '69', '70', '71', '74', '75'];   // ★기대 바뀜 현빈 13544(c8b): '09' 태그 묶음 = 탭 줄 범위 안(COMP_TAB_SCOPE)
+const SCOPE = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '26', '28', '56', '69', '70', '71', '74', '75'];   // ★기대 바뀜 현빈 13544(c8b): '09' 태그 묶음 = 탭 줄 범위 안(COMP_TAB_SCOPE) · ★20 icon-circle · 21 iconify · 22 shape-rectangle = ③ F3 · ④ F4 깃발 켬(MERGE-PLAN · 통합 줄 2f8f3f3cc) 범위 안
 /* 366 범위 30(지디 ① · 현빈 12581) 중 409② 범위 밖 넷 — 72 = 탑 정함 (가): 표준 몫(순서 · 절 끝 16 · Typography 공용 접기)을 받아 핀(64715cd95 _panel-frame · 접기 없음) 바이트와 뜻해서 다름 · 그 바이트 지킴 = t366-typo D6 + 유닛 S8 · 탭 줄 0(S2)은 그대로 잼 */
 const STD366 = ['72', '23', '24', '34'];   // ★기대 바뀜(366 갈래 끝 · 탑 ⑤ = grad 71f871da5 목록과 하나) — 23 선 · 24 화살표(pos 7086b3fe8 Position 처음 접힘 · Layout 접기 · Dimensions) · 34 간격(grad) = 표준 몫 · 뜻해서 다름 · 탭 줄 0 은 S2 가 그대로 잼 · (A 쪽 주석: ★22 사각형은 범위 밖 = 바이트 견줌 그대로)
 const CALL = 'if (propPanel.querySelector) mountPanelTabs(block, sections);';

@@ -53,7 +53,7 @@ const B1 = [
   ['40 coupon', 'addCouponBlock()', 'cpn', 'showCouponProperties', 'flow', 0],
   ['32 graph', 'addGraphBlock()', 'grb', 'showGraphProperties', 'flow', 0],
   ['50 innercard', 'addInnerCardBlock()', 'icd', 'showInnerCardProperties', 'flow', 0],
-  ['21 iconify', 'addIconifyBlock()', 'icn', 'showIconifyProperties', 'flow', 1],
+  ['21 iconify', 'addIconifyBlock()', 'icn', 'showIconifyProperties', 'flow6', 1],   // ★기대 바뀜(지디 S0-5 판정 · ③ b8d87dd3c flowAlign6 · f3 깃발 켬): 흐름 정렬 6 칸 · 부모 세로 쌓기 = 가로 셋 산 · 세로 셋 흐림(옛 'flow' 가로 3)
 ];
 const B2 = [
   ['chat', 'addChatBlock()', 'chb', 'showChatProperties', 'flow', 0],
@@ -67,12 +67,13 @@ const B2 = [
 for (const [grp, LIST] of [['B1', B1], ['B2', B2]]) {
   test.describe(`C8 ${grp}`, () => {
     for (const [name, make, p, show, al, rot] of LIST) {
-      test(`${grp} P1 ${name} — Position = 공용 꼴(절 하나 · 머리 IAL 하나 · 슬라이드 0 · 정렬 ${al === 'inner' ? '6 inner' : '가로 3'} 씀 · X/Y 씀 · 사슬${rot ? ' · 회전 줄' : ''})`, async ({ page }) => {
+      test(`${grp} P1 ${name} — Position = 공용 꼴(절 하나 · 머리 IAL 하나 · 슬라이드 0 · 정렬 ${al === 'inner' ? '6 inner' : al === 'flow6' ? '6(가로 셋 산)' : '가로 3'} 씀 · X/Y 씀 · 사슬${rot ? ' · 회전 줄' : ''})`, async ({ page }) => {
         const { errs } = await scene(page, make, show);
         const r = await posLook(page, p);
         expect(r.n, `★${name} Position 절 하나`).toBe(1);
         expect([r.ial, r.slide], `★${name} 머리 IAL 하나 · 슬라이드 0`).toEqual([1, 0]);
         if (al === 'inner') expect(r.inner, `★${name} 정렬 6(inner · «안의 블럭 기준») 씀`).toEqual([6, 0]);
+        else if (al === 'flow6') expect(r.flow, `★${name} 흐름 정렬 6(가로 셋 산 · 세로 셋 흐림 · S0-5 ③ b8d87dd3c)`).toEqual([6, 3]);   // ★지디 S0-5 판정 · ③ b8d87dd3c
         else expect(r.flow, `★${name} 흐름 정렬 가로 3 씀`).toEqual([3, 0]);
         expect([r.xy, r.xyDis], `★${name} X/Y = Position 안 · 씀`).toEqual([[true, true], [false, false]]);
         expect(r.chain, `★${name} 사슬 «글자 정렬도 같이» 하나`).toBe(1);
