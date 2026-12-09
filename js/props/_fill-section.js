@@ -49,8 +49,9 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
  * @param {boolean|'mixed'} [o.hidden] 숨김 중(눈 눌림 · 줄 흐림 · fillHiddenOf(block)) · 'mixed' = 여러 고름에서 일부만(눈 aria-pressed=mixed · 누르면 전부 숨김)
  * @param {string} [o.slotsBelow] 블럭 슬롯(.ui-stroke-slot 꼴)
  * @param {string} [o.removeWhy]  − 막힘 까닭(칠을 못 지우는 블럭 · 예: 그라데이션 블럭) · '' 면 산다
+ * @param {true|string} [o.varChips] S0-4(195·492 · 8910 fill_v1.16~1.18 «색 줄 바로 아래 VAR 줄») 옵트인 — true = 빈 줄 `${prefix}-color-chips`(부르는 쪽이 wireColorVarChips) · 글자 = 못 받는 블럭 흐림 줄(title = 까닭 · 칩 막힘) · 안 넘기면 옛 바이트
  */
-export function fillSectionHTML({ prefix, colorHtml, on = true, kind = 'solid', hiddenWhy = '숨기기 — 곧 지원', hidden = false, slotsBelow = '', removeWhy = '', std }) {
+export function fillSectionHTML({ prefix, colorHtml, on = true, kind = 'solid', hiddenWhy = '숨기기 — 곧 지원', hidden = false, slotsBelow = '', removeWhy = '', std, varChips }) {
   let field = String(colorHtml || '').replace('class="prop-color-field"', 'class="prop-color-field" data-part="color" data-field="fill-color"');
   if (FILL_KIND_NAME[kind]) field = field.replace(/(<input type="text" class="prop-color-hex"[^>]*?) value="([^"]*)"/, `$1 value="${FILL_KIND_NAME[kind]}" data-fill-kind="${kind}" data-fill-hex="$2"`);
   const eyeDis = hiddenWhy ? ` aria-disabled="true" tabindex="0" title="${hiddenWhy}"` : '';
@@ -62,8 +63,12 @@ export function fillSectionHTML({ prefix, colorHtml, on = true, kind = 'solid', 
   return `
       <div class="ui-fill" data-part="fill"${on ? '' : ' data-empty="1"'}${_fillStdMark(std)}>
         ${on ? layer : ''}${slotsBelow}
-      </div>`;
+      </div>${on && varChips ? fillVarChipsHTML(prefix, varChips) : ''}`;
 }
+/** VAR 줄(색 줄 바로 아래 · .ui-fill 다음 칸 = 시안 live 자리) — 산 줄 = 옛 `${p}-color-chips` 꼴(_typo-section.js) · 막힌 줄 = aria-disabled + 까닭 title + «VAR» 라벨만 보임(흐림 = 기존 토큰) · 까닭 글 = 손 이스케이프(이 파일은 import 0 — 하네스가 글자로 올림) */
+export const fillVarChipsHTML = (prefix, why) => (why === true
+  ? `<div class="cv-chips" id="${prefix}-color-chips" hidden></div>`
+  : `<div class="cv-chips" id="${prefix}-color-chips" aria-disabled="true" title="${String(why).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}" style="opacity:var(--ui-disabled-opacity)"><span class="cv-chips-label">VAR</span></div>`);
 
 /** 머리 ＋ — 칠이 없을 때만(시안 ① «빈 Fill(＋만)») · 있을 땐 빈 문자열
  *  std:true(409 ④ · 지디 (ㄱ) · 현빈 12384② · fill_v1.11 ②) = 머리 끝 접기 토글: 칠 없음 = 옛 ＋ 그대로 + aria-expanded=false(켬 = 더하기) · 칠 있음 = ${prefix}-toggle(접기/펴기만 · 현빈 13540 ①) */

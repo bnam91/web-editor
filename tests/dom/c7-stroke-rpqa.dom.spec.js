@@ -26,6 +26,8 @@ test('[판정] 바탕 대조 — 단계마다 expect.soft(빨강 하나가 뒤 �
   expect.soft(shape(a), '★06 Stroke 꼴 = 04').toEqual(shape(b));
   });
   await test.step('S2 다른 글 블럭 Stroke 바이트 = 바탕 · S3 칸 id ⊇ 바탕', async () => {
+  /* ★바탕 다시 뜸(C7_BASE_WRITE=1 · 돌리는 손 한 번 · 고친 판): 다른 글 블럭 Stroke 바이트 = 현빈 13540 ⑨(Stroke 절 늘 펼침 · 굵기 칸 하한 0)로 바뀜
+     · 10·11 = 281(S0-B 새 Stroke 키 · 지디 r1 수렴) · 13 라이너 = 13540 ② — 자(fixtures/c7-base.json)만 다시 뜨고 단언 그대로 */
   const B = base();
   const no = (h) => (h || '').replace(/ data-order="[^"]*"/g, '');   // ★기대 바뀜(탑·comp3 261208 · 13264 L4 · comp3 084f3e101): panel 'quote' 예외표 → _panel-frame.js:101 이 그 패널 모든 절에 data-order 붙임(Stroke 몸·머리 손 0) — 그 속성만 빼고 대조
   const d = NN.filter((n) => +n <= 13 && n !== '06' && no(R[n].sec.stroke) !== no(B[n].sec.stroke));
