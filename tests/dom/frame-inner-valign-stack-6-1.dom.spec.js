@@ -1,0 +1,96 @@
+/* frame-inner-valign-stack-6-1.dom.spec.js — ① 빨강 6-1(미카사 c6e841b92 · f1 켬 · 대성 261209) · 시험 = 샤샤 · 고칠 손 = ①
+ *   재현: 28S = 프레임 Free(#ss-to-free-btn 진짜 클릭) → 안에 Body 글 둘 → Stack(#ss-to-stack-btn 진짜 클릭) → Position «안의 블럭 기준» 세로 «아래» 진짜 클릭
+ *        = 안 블럭 둘이 같은 y 로 겹침(하나만 보임) · ⌘Z = 되돌아감 · 가로 가운데 ✅ (스샷 아이맥 ~/goditor-mikasa-1119/shots-1f/6-1-inner-b.png)
+ *   V-t/V-m/V-b  세로 위·가운데·아래 각각: 자식 둘 겹침 0(둘 다 보임) · 사이 = 누르기 전 사이(gap) 그대로 · 묶음이 프레임 안쪽 위/가운데/아래에 붙음 · ⌘Z 한 번 = 누르기 전 자리
+ *   V-hist ◑  Free→Stack 전환 = 이력 한 칸(⌘Z 한 번 = Free 로 돌아감)
+ *   «안쪽» = 프레임 rect − 테두리 − 패딩(computed) · 묶음 = 첫 자식 top ~ 끝 자식 bottom · 허용 1px
+ *   ⚠ 프레임 높이가 묶음보다 넉넉하지 않으면(여유 < 40px) 높이 칸(#ss-height-num)에 진짜 입력 500 — 정렬이 눈에 보일 자리 만들기(차림)
+ * ⛔고정 대기 0 · 공유 하네스 손 0 · 인텔 = 문법만(판 = 인텔 줄 · 넓은 판 뒤) */
+const { test, expect } = require('@playwright/test');
+const { bootApp, openPos } = require('./_root-harness.js');
+
+const frames2 = (page) => page.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
+async function clickSel(page, sel) {   // 진짜 마우스 · 누를 점 임자 = 그 칸
+  const l = page.locator(sel).first(); await l.scrollIntoViewIfNeeded(); const r = await l.boundingBox();
+  expect(r, `[전제] ${sel} 보임`).toBeTruthy();
+  const x = r.x + r.width / 2, y = r.y + r.height / 2;
+  expect(await page.evaluate(({ sel, x, y }) => { const e = document.querySelector(sel), h = document.elementFromPoint(x, y); return !!h && (h === e || e.contains(h)); }, { sel, x, y }), `[전제] ${sel} 누를 점 임자`).toBe(true);
+  await page.mouse.click(x, y); await frames2(page);
+}
+async function undo(page) { await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z'); await frames2(page); }
+const panelOf = (page, id) => page.evaluate((id) => { const f = document.getElementById(id); window.deselectAll(); f.classList.add('selected'); window._activeFrame = f; window.showFrameProperties(f); }, id);
+
+/* 28S 차림 — Free 프레임 + 안 Body 둘(앱 함수) · 전환은 진짜 클릭(재는 축) */
+async function scene(page, { toStack = true } = {}) {
+  await page.setViewportSize({ width: 1500, height: 1200 });
+  const errs = await bootApp(page);
+  const id = await page.evaluate(async () => {
+    window.confirm = () => true; window.applyZoom?.(100);
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+    await window.addSection(); const sec = c.querySelector('.section-block');
+    window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
+    const b = new Set(c.querySelectorAll('.frame-block')); await window.addFrameBlock();
+    const f = [...c.querySelectorAll('.frame-block')].find((e) => !b.has(e)); f.id = f.id || 'v61f';
+    window.deselectAll(); f.classList.add('selected'); window._activeFrame = f; window.showFrameProperties(f);
+    f.scrollIntoView({ block: 'center', behavior: 'instant' });
+    return f.id;
+  });
+  if (!(await page.evaluate((id) => document.getElementById(id).dataset.freeLayout === 'true', id))) await clickSel(page, '#panel-right #ss-to-free-btn');
+  expect(await page.evaluate((id) => document.getElementById(id).dataset.freeLayout, id), '[전제] Free').toBe('true');
+  const kids = await page.evaluate((id) => {
+    const f = document.getElementById(id); const out = [];
+    for (const t of ['위 글', '아래 글']) {
+      window.deselectAll(); window.selectSection(f.closest('.section-block')); window._activeFrame = f;
+      const before = new Set(f.querySelectorAll('.text-block')); window.addTextBlock('body', { content: t });
+      const tb = [...f.querySelectorAll('.text-block')].find((e) => !before.has(e)); let k = tb; while (k.parentElement !== f) k = k.parentElement;
+      k.id = k.id || 'v61k' + out.length; out.push(k.id);
+    }
+    window.rebindAll?.({ preserveHistory: true });
+    return out;
+  }, id);
+  expect(kids.length, '[전제] 안 Body 둘').toBe(2);
+  await panelOf(page, id); await frames2(page);
+  await page.evaluate(() => { window.clearHistory?.(); window.pushHistory?.(); });
+  if (toStack) { await clickSel(page, '#panel-right #ss-to-stack-btn'); expect(await page.evaluate((id) => document.getElementById(id).dataset.freeLayout ?? null, id), '[전제] Stack').not.toBe('true'); await panelOf(page, id); await frames2(page); }
+  return { errs, id, kids };
+}
+/* 프레임 안쪽 + 자식 rect(뷰포트 px · 줌 100) */
+const geo = (page, id, kids) => page.evaluate(({ id, kids }) => {
+  const f = document.getElementById(id), cs = getComputedStyle(f), r = f.getBoundingClientRect();
+  const n = (k) => parseFloat(cs[k]) || 0;
+  const inner = { top: r.top + n('borderTopWidth') + n('paddingTop'), bottom: r.bottom - n('borderBottomWidth') - n('paddingBottom') };
+  const ks = kids.map((k) => { const e = document.getElementById(k).getBoundingClientRect(); return { top: e.top, bottom: e.bottom, left: e.left, h: e.height }; }).sort((a, b) => a.top - b.top);
+  return { inner, ks, jc: f.style.justifyContent || '' };
+}, { id, kids });
+const r1 = (v) => Math.round(v);
+
+for (const [k, name] of [['t', '위'], ['m', '세로 가운데'], ['b', '아래']]) {
+  test(`V-${k} 28S(Free→Stack · 안 Body 둘) Position 안의 블럭 기준 세로 «${name}» = 겹침 0 · 사이 그대로 · 묶음 ${name} 붙음 · ⌘Z 한 번 = 전 자리`, async ({ page }) => {
+    const s = await scene(page);
+    await openPos(page); await frames2(page);
+    let g0 = await geo(page, s.id, s.kids);
+    if (g0.inner.bottom - g0.inner.top - (g0.ks[1].bottom - g0.ks[0].top) < 40) {   // 정렬 보일 자리(차림)
+      await clickSel(page, '#panel-right #ss-height-num'); await page.keyboard.press('Meta+a'); await page.keyboard.type('500'); await page.keyboard.press('Enter'); await frames2(page);
+      await page.evaluate(() => document.activeElement?.blur?.()); await openPos(page); await frames2(page);
+      g0 = await geo(page, s.id, s.kids);
+    }
+    const gap0 = g0.ks[1].top - g0.ks[0].bottom;
+    expect({ apart: gap0 >= -0.5, room: g0.inner.bottom - g0.inner.top - (g0.ks[1].bottom - g0.ks[0].top) >= 40 }, '[전제] 누르기 전 = 겹침 0 · 여유 40+').toEqual({ apart: true, room: true });
+    await clickSel(page, `#panel-right .prop-section[data-sec="position"] [data-float-align-row="inner"] [data-float-align="${k}"]`);
+    const g = await geo(page, s.id, s.kids);
+    const top = g.ks[0].top - g.inner.top, bot = g.inner.bottom - g.ks[1].bottom;
+    const place = k === 't' ? r1(top) === 0 : k === 'b' ? r1(bot) === 0 : Math.abs(top - bot) <= 1;
+    expect({ apart: g.ks[1].top - g.ks[0].bottom >= -0.5, gap: r1(g.ks[1].top - g.ks[0].bottom), place }, `V-${k} 겹침 0 · 사이 = ${r1(gap0)} · 묶음 ${name} 붙음(위 여백 ${r1(top)} · 아래 여백 ${r1(bot)})`).toEqual({ apart: true, gap: r1(gap0), place: true });
+    await undo(page);
+    const gu = await geo(page, s.id, s.kids);
+    expect(gu.ks.map((x) => [r1(x.top), r1(x.bottom)]), `V-${k} ⌘Z 한 번 = 누르기 전 자리`).toEqual(g0.ks.map((x) => [r1(x.top), r1(x.bottom)]));
+    expect(s.errs).toEqual([]);
+  });
+}
+
+test('V-hist ◑ Free→Stack 진짜 전환 = 이력 한 칸 · ⌘Z 한 번 = Free', async ({ page }) => {
+  const s = await scene(page);
+  await undo(page);
+  expect(await page.evaluate((id) => document.getElementById(id)?.dataset.freeLayout ?? null, s.id), 'V-hist ⌘Z = Free 로 돌아감').toBe('true');
+  expect(s.errs).toEqual([]);
+});
