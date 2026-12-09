@@ -185,6 +185,15 @@ const cmdZ = async (page) => { await unfocus(page); await page.keyboard.press('M
 for (const [name, make, cls] of FLOW_ALIGN_TYPES) {
   test(`A1 13547 ${name} 흐름 — Position 정렬 l·c·r = 부모 기준 자리만 · IAL 그대로 끔 · ⌘Z 한 번`, async ({ page }) => {
     const errs = await scene(page, make, cls, '#panel-right .prop-section[data-sec="position"] [data-float-align-row^="flow"]');
+    if (name === 'divider') {
+      /* ★기대 바뀜(④ 5f5b090be · 지디 261209 · 통합 줄 2f8f3f3cc): 꽉 폭 구분선 = 흐름 정렬 여섯 칸 모두 흐림 + 까닭 «선이 꽉 차서 정렬할 자리가 없어요 — 선 폭을 줄이세요» → 그 꼴 한 번 잰 뒤 폭 300 으로 좁혀 l·c·r 를 잼 */
+      const full = await page.evaluate(() => { const bs = [...document.querySelectorAll('#panel-right .prop-section[data-sec="position"] [data-float-align-row^="flow"] [data-float-align]')];
+        return { n: bs.length, live: bs.filter((b) => !b.disabled && b.getAttribute('aria-disabled') !== 'true').length, why: bs.every((b) => /선이 꽉 차서 정렬할 자리가 없어요/.test(b.title || b.closest('[title]')?.title || '')) }; });
+      expect(full, '★꽉 폭 구분선 = 정렬 칸 모두 흐림 + 까닭(④ 5f5b090be · 지디 261209)').toEqual(expect.objectContaining({ live: 0, why: true }));   // ★④ 5f5b090be
+      await page.locator('#dvd-width-number').fill('300'); await page.locator('#dvd-width-number').press('Enter');   // ★④ — 좁혀 정렬할 자리를 만듦(사람 길 · 패널 폭 칸)
+      await page.evaluate(() => { window.deselectAll(); window.selectBlock('c8b'); window.clearHistory?.(); });   // 패널 다시 그림(흐림 판정 = 그릴 때) · 이력 비움(아래 ⌘Z 셈)
+      await expect(alignBtnOf(page, '^="flow"', 'r'), '[전제] 폭 300 = 정렬 산 단추(④)').toBeEnabled();
+    }
     for (const k of ['r', 'c', 'l']) {
       const g0 = await geo(page), l0 = await look(page);
       expect([g0.ov, g0.ialOn], `[전제] ${k} 앞 흐름(IAL 끔)`).toEqual([false, false]);
