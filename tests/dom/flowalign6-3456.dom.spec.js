@@ -77,6 +77,8 @@ const state = (page) => page.evaluate(() => {
     ial: !!b.closest('[data-overlay-block="true"]'), narrow: it.getBoundingClientRect().width < p.getBoundingClientRect().width - 40,
     bytes: canon(it) + '|' + (p.getAttribute('style') || '') };
 });
+/* 안착 자리 — 같은 상태 두 번(rAF 사이) 뒤 읽음 · 장면 직후 레이아웃 덜 앉은 v0(통합 5c2860436 top 73 ↔ v0 81/91 판마다 다름) 막음 */
+const settled = async (page) => { let a = await state(page); for (let i = 0; i < 60; i++) { await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); const b = await state(page); if (JSON.stringify(a) === JSON.stringify(b)) return b; a = b; } throw new Error('[전제] 자리 안착 안 됨(60 번)'); };
 const undo = (page) => page.evaluate(() => { document.activeElement?.blur?.(); window.undo(); });
 const btn = (page, k) => page.locator(`#panel-right .prop-section[data-sec="position"] ${FLOW} [data-float-align="${k}"]`).first();
 const live = (keys) => Object.fromEntries(keys.split('').map((k) => [k, { on: true, why: '' }]));
@@ -91,7 +93,7 @@ for (const [nb, name, make, cls, rowOk, tag = ''] of B) {
       expect(await axisOf(page), '[전제] 부모 = 세로 쌓기(flowCrossAxis h)').toBe('h');
       expect(await state(page).then((s) => s.ial), '[전제] 흐름 안').toBe(false);
       if (name === 'divider') {   // ④ 5f5b090be 꽉 폭 흐림(지디 261209) — 꽉 폭 = 여섯 흐림+까닭 → 선 폭 300 으로 좁힌 뒤 가로 셋 산 · 5f5b090be 앞 ④ 판(84d145e0d)은 이 첫 줄 빨강
-        expect((await readRow(page, FLOW))?.btn, '② 꽉 폭 = 가로 셋 흐림(선 꽉 참) · 세로 셋 흐림').toEqual({ ...dead('lcr', DVD_FULL_WHY), ...dead('tmb', V_WHY) });
+        expect((await readRow(page, FLOW))?.btn, '② 꽉 폭 = 여섯 흐림 · 까닭 = 선 꽉 참').toEqual({ ...dead('lcrtmb', DVD_FULL_WHY) });   // 세로 셋 까닭도 앱 글 «선이 꽉 차서…»(지디 261209 «같은 뜻 OK · 그대로» · 통합 5c2860436 실측)
         const w = page.locator('#dvd-width-number'); await w.fill('300'); await w.press('Enter');
         await expect.poll(() => readRow(page, FLOW).then((r) => r?.btn.l.on), { message: '[전제] 선 폭 300 → 가로 셋 산' }).toBe(true);
       }
@@ -115,7 +117,7 @@ for (const [nb, name, make, cls, rowOk, tag = ''] of B) {
     test(`${tag}③ ${nb} ${name} 값→캔버스 — 가로 = 자리 · 세로 = align-self · IAL 0 · ⌘Z 한 번`, async ({ page }) => {
       /* 가로(부모 세로 쌓기) — 좁은 블럭만 자리 잼(꽉 폭 = 자리 못 옮김) */
       let errs = await scene(page, make, cls);
-      const h0 = await state(page);
+      const h0 = await settled(page);   // 안착 뒤 읽음(5c2860436)
       if (h0.narrow) {
         const k = h0.left > 200 ? 'l' : 'r';
         await expect(btn(page, k), '[전제] 가로 단추 산').toBeEnabled();
@@ -129,7 +131,7 @@ for (const [nb, name, make, cls, rowOk, tag = ''] of B) {
       if (!rowOk) return;
       /* 세로(부모 가로 줄) — 아래 = align-self flex-end + 자리 내려감 */
       errs = await scene(page, make, cls, { row: true });
-      const v0 = await state(page);
+      const v0 = await settled(page);   // 안착 뒤 읽음(5c2860436 top 73 ↔ v0 81/91)
       expect(await page.evaluate(() => { const it = window.__fa6item(document.getElementById('fa6')); return it.parentElement.offsetHeight >= window.__fa6h + 100; }), '[전제] 키 큰 형제가 줄을 늘렸다(세로 틈 · 항목은 늘어남 기본이라 키 비교 안 함 · 레이아웃 px)').toBe(true);
       await expect(btn(page, 'b'), '[전제] 세로 아래 단추 산').toBeEnabled();
       await btn(page, 'b').click();
