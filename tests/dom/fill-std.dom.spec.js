@@ -484,7 +484,7 @@ test('D19 글 스티커 배경 − / ⌘Z / ＋ · 아이콘·형광펜·원 = �
 /* F5-2c — 심플카드: 글 영역 배경(일괄) = 표준 줄(옛 «투명» 단추 = −/＋ · 같은 몸 setTextBgNone = 밝은 글자 자동 어둡게 그대로) · 어둠 그라데이션 = 슬롯(card-overlay) · 라벨 배경·제목·설명·아이콘 = 부위 색
  * D20 − = textBg transparent + 흰 제목 자동 어둡게(옛 몸) · ⌘Z 한 칸 · ＋ = 지난 색 · 슬롯 card-overlay 안 cvb-grad-op-row
  * 양성대조: _patches/fill-f5-2c-CTL.patch(− 어댑터가 몸을 안 부름) ⇒ D20 빨강 */
-test('D20 심플카드 글 영역 배경 눈(13540 ①) · ⌘Z · 옛 id · 어둠 그라데이션 슬롯', async ({ page, context }) => {
+test('D20a 심플카드 글 영역 배경 눈(13540 ①) · ⌘Z · 옛 id · 어둠 그라데이션 슬롯', async ({ page, context }) => {
   test.setTimeout(180000);   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — ⑥ 심플카드 글 영역 배경 = 표준 Fill(− 안 보임 · 눈 길 = stdOff)
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
@@ -493,6 +493,52 @@ test('D20 심플카드 글 영역 배경 눈(13540 ①) · ⌘Z · 옛 id · 어
   const pre = await page.evaluate(() => ({ slot: !!document.querySelector('.ui-fill-slot[data-slot-kind="card-overlay"] #cvb-grad-op-row'), layer: !!document.querySelector('.ui-fill-layer #cvb-textbg-hex'), hex: document.getElementById('cvb-textbg-hex')?.value }));
   expect(pre, '[전제] 겹 줄 · 옛 id · 어둠 그라데이션 = 슬롯').toEqual({ slot: true, layer: true, hex: 'FF0000' });
   await stdOff(page, context, id, { p: 'cvb-textbg-fill', key: 'textBg', show: 'showSimpleCardProperties' }, '#ff0000');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 옛 «− → transparent · 제목 자동 어둡게 · ＋ → 지난 색» 몸은 옛 기대(비 ⑥ 없음) — 표준 꼴은 눈(값 그대로 · ⌘Z 한 칸 · 저장 왕복 · PNG 칠 0)
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+/* D20 지디 ⓐ(원 뜻) — 심플카드: 표준 Fill 눈(− 는 숨음) = 글 영역 투명 + 밝은 제목 자동 어둡게 · 눈 다시 = 앞 색 · 제목 색 되돌림 · ⌘Z 한 칸씩 · 저장 → 다시 열기 유지
+ * 앱 = 808095933(prop-simple-card hide 어댑터 darkenLightText·restoreText) · 양성대조 = a988fe110(그 길 없음) ⇒ 이 시험 빨강 */
+const d20Card = (page) => page.evaluate(async () => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec); window.addCanvasBlock({ cardMode: 'simple' }); const b = [...sec.querySelectorAll('.canvas-block')].pop(); b.dataset.textBg = '#ff0000'; b.dataset.titleColor = '#ffffff'; window.renderCanvas?.(b); window.selectBlock?.(b.id); window.showSimpleCardProperties(b); window.clearHistory?.(); return b.id; });
+test('D20 심플카드 표준 눈 = 글 영역 투명 + 제목 자동 어둡게 · 눈 다시 = 앞 색 · ⌘Z 한 칸 · 저장 왕복 (지디 ⓐ)', async ({ page }) => {
+  await page.setViewportSize({ width: 1500, height: 1100 });
+  const errs = await bootApp(page);
+  const id = await d20Card(page);
+  await page.waitForSelector('#cvb-textbg-fill-eye', { state: 'attached' });
+  const k = () => page.evaluate(async (id) => { await Promise.all(document.getAnimations().map((an) => an.finished.catch(() => {}))); const b = document.getElementById(id);
+    const t = b.querySelector('.cvb-card-title'); return { red: [b, ...b.querySelectorAll('*')].some((e) => /rgb\(255, 0, 0\)/.test(getComputedStyle(e).backgroundColor) || /rgb\(255, 0, 0\)/.test(getComputedStyle(e).backgroundImage)),
+      title: t ? getComputedStyle(t).color : null, key: b.dataset.titleColor ?? null, hid: b.getAttribute('data-fill-hidden'), len: window.getHistoryTip().len, pos: window.getHistoryTip().pos }; }, id);
+  const reopenPanel = () => page.evaluate((id) => { window.deselectAll(); const b = document.getElementById(id); window.selectBlock(id); window.showSimpleCardProperties(b); }, id);
+  const s0 = await k();
+  expect([s0.red, s0.title, s0.hid], '[전제] 켬 = 빨강 칠 보임 · 흰 제목').toEqual([true, 'rgb(255, 255, 255)', null]);
+  await page.click('#cvb-textbg-fill-eye');
+  await expect.poll(async () => { const s = await k(); return [s.red, s.hid, s.title, s.key]; }, { message: '★눈 = 칠 투명(computed) · 제목 자동 어두움 #222' }).toEqual([false, '1', 'rgb(34, 34, 34)', '#222222']);
+  const s1 = await k();
+  expect(s1.pos, '★눈 한 번 = 이력 +1').toBe(s0.pos + 1);
+  await reopenPanel(); await page.click('#cvb-textbg-fill-eye');
+  await expect.poll(async () => { const s = await k(); return [s.red, s.hid, s.title, s.key]; }, { message: '★눈 다시 = 앞 색(빨강 그대로) · 제목 흰색 되돌림' }).toEqual([true, null, 'rgb(255, 255, 255)', '#ffffff']);
+  expect((await k()).pos, '★눈 두 번째 = 이력 +1 더').toBe(s0.pos + 2);
+  await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z');
+  await expect.poll(async () => { const s = await k(); return [s.red, s.title, s.pos]; }, { message: '★⌘Z 한 칸 = 숨김 + 어두운 제목 상태' }).toEqual([false, 'rgb(34, 34, 34)', s0.pos + 1]);
+  await page.keyboard.press('Meta+z');
+  await expect.poll(async () => { const s = await k(); return [s.red, s.title, s.pos]; }, { message: '★⌘Z 또 한 칸 = 처음(빨강 · 흰 제목)' }).toEqual([true, 'rgb(255, 255, 255)', s0.pos]);
+  await page.keyboard.press('Meta+Shift+z'); await reopenPanel(); await page.waitForSelector('#cvb-textbg-fill-eye', { state: 'attached' });
+  await expect.poll(async () => (await k()).title, { message: '다시 하기 = 숨김 상태' }).toBe('rgb(34, 34, 34)');
+  await page.evaluate(() => { const d = JSON.parse(window.serializeProject()); document.getElementById('canvas').innerHTML = ''; window.applyProjectData(d); window.clearHistory?.(); });
+  await expect.poll(async () => { const s = await k(); return [s.red, s.hid, s.title]; }, { message: '★저장 → 다시 열기 = 투명 · 어두운 제목 유지' }).toEqual([false, '1', 'rgb(34, 34, 34)']);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+/* D20-guard — ⑥ 다른 블럭(인포카드): 표준 눈 = 칠 숨김만 · 제목·글자 색 키 손 0 */
+test('D20-guard 인포카드 표준 눈 = 칠만 숨김 · 글자 색 키 안 건드림', async ({ page }) => {
+  const errs = await bootBlk(page, 'addInfoCardBlock', 'infocard-block');
+  await page.evaluate(() => { const b = window.__b; b.dataset.bg = '#ff0000'; window.showInfoCardProperties(b); });
+  await page.waitForSelector('#ifc-fill-eye', { state: 'attached' });
+  const colors = () => page.evaluate(() => JSON.stringify(Object.entries(window.__b.dataset).filter(([n]) => /color|bg$/i.test(n) && n !== 'bg').sort()));
+  const before = await colors();
+  await page.click('#ifc-fill-eye');
+  await expect.poll(() => page.evaluate(() => window.__b.getAttribute('data-fill-hidden')), { message: '★눈 = 숨김 키 1' }).toBe('1');
+  expect(await colors(), '★글자·부위 색 키 그대로').toBe(before);
+  expect(await page.evaluate(() => window.__b.dataset.bg), '★칠 값 그대로').toBe('#ff0000');
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
