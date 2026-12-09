@@ -39,7 +39,7 @@ for (const [name, src] of OLD) {
     const errs = await bootApp(page);
     const r = await page.evaluate(async (data) => {
       const tick = () => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
-      await window.applyProjectData(data); await tick(); await tick();
+      await document.fonts.ready; await window.applyProjectData(data); await tick(); await document.fonts.ready; await tick(); await tick();   // 글꼴 다 온 뒤 잼 — 라이너 min-height 가 글꼴 늦으면 86↔87(08db7ab63 1/7 흔들 · 281 몫 아님)
       const cells = () => [...document.querySelectorAll('#canvas .itb-text, #canvas .tb-bubble')];
       const keyed = (e) => [...e.attributes].some((a) => a.name.startsWith('data-stroke-'));
       const n = cells().length, keyed0 = cells().filter(keyed).length;
