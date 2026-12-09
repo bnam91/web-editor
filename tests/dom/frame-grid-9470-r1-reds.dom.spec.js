@@ -2,7 +2,8 @@
  *   G1~G4 GIF 절(탑 14052 교차): 새 그리드 호스트·머리띠 고름 = GIF 만들기(#open-anim-btn)가 표준 GIF 절(data-sec="gif" · 첫 접힘 · Template 앞) · Export 절 안 GIF 0
  *            · [지킴] 칸·칸 범위 고름 = GIF 단추·GIF 절 0
  *   M1 보통 프레임 회전 끌기(#ss-rotate-deg-scrub) 한 번 = pushHistory 한 번 · ⌘Z 한 번 = 앞 각도(지디 ⑦ 관리자 문 리뷰 r1 M1 · prop-frame.js wireRotRow 두 번 = merge 찌꺼기)
- *   M2 칸 선(.fg-lines) 든 새 그리드 저장본 열기만(+ 배율·창 크기 = 편집 아님) = 저장 예약 0(hasUnsavedChanges false · 'saving' 0) · .fg-lines ⊂ NON_CONTENT_UI_SELECTOR(리뷰 r1 M2)
+ *   M2 칸 선(.fg-lines) 든 새 그리드 저장본 열기만(+ 배율·창 크기 = 편집 아님) = 저장 예약 0(hasUnsavedChanges false · 'saving' 0) · 행동만(명부 단언 0 — 네갭 고침 = 감시 판정에만 층 술어 · 명부 넣으면 PNG·HTML 캡처에서 칸 선 사라짐 · 지디 수렴 · 대성 261210)
+ *   M2b [양성대조 · 지킴] 칸 선 든 그리드 HTML 내보내기 = 칸 선 층(.fg-lines) 그대로 실림
  *   BL 패딩 제외 에셋(data-full-bleed="true" · 음수 margin) 이웃 폭 자석에 붙게 코너 손잡이 끌기 → 붙은 뒤 data-full-bleed·음수 margin 그대로 · 폭만 바뀜(지디 #2 · overlay-handles.js cellMagnetResize 콜백)
  *   값 넣기·고름·끌기 = 진짜 마우스·키 · 관리자 켬 = __admin._forceState(새 그리드 차림)
  * ⛔고정 대기 0 · 공유 하네스 손 0 · 인텔 = 문법만(판 = 인텔 줄) */
@@ -113,7 +114,7 @@ test('M1 보통 프레임 회전 아이콘 끌기 한 번 = pushHistory 한 번 
   expect(errs).toEqual([]);
 });
 
-test('M2 칸 선 든 새 그리드 저장본 열기만 · 배율·창 크기 바꿈(편집 아님) = 저장 예약 0 · .fg-lines ⊂ NON_CONTENT_UI_SELECTOR', async ({ page }) => {
+test('M2 칸 선 든 새 그리드 저장본 열기만 · 배율·창 크기 바꿈(편집 아님) = 저장 예약 0', async ({ page }) => {
   const errs = await boot(page); const s = await grid(page, { lines: true });
   expect(await page.evaluate((h) => !!document.getElementById(h).querySelector('.fg-lines'), s.host), '[차림:칸 선 층 있음]').toBe(true);
   const saved = await page.evaluate(() => window.serializeProject());
@@ -125,9 +126,8 @@ test('M2 칸 선 든 새 그리드 저장본 열기만 · 배율·창 크기 바
   await page.evaluate(() => window.applyZoom?.(80)); await settle(page);
   await page.setViewportSize({ width: 1300, height: 1000 }); await settle(page);
   await page.evaluate(() => window.applyZoom?.(100)); await settle(page);
-  const st = await page.evaluate((h) => ({ lines: !!document.getElementById(h).querySelector('.fg-lines'), roster: !!document.getElementById(h).querySelector('.fg-lines')?.matches(window.NON_CONTENT_UI_SELECTOR || ':not(*)'),
-    dirty: window.hasUnsavedChanges(), saving: window.__m2saving }), s.host);
-  expect(st, 'M2 열기만 = 저장 0').toEqual({ lines: true, roster: true, dirty: false, saving: 0 });
+  const st = await page.evaluate((h) => ({ lines: !!document.getElementById(h).querySelector('.fg-lines'), dirty: window.hasUnsavedChanges(), saving: window.__m2saving }), s.host);
+  expect(st, 'M2 열기만 = 저장 0').toEqual({ lines: true, dirty: false, saving: 0 });
   expect(errs).toEqual([]);
 });
 
@@ -162,5 +162,14 @@ test('BL 패딩 제외 에셋(data-full-bleed · 음수 margin) 이웃 폭 자�
   const b1 = await look();
   expect(b1.w, `[차림:자석 붙음 = 이웃 폭 ${nbW}(받음 ${b1.w})]`).toBe(nbW);
   expect({ fb: b1.fb, ml: b1.ml, mr: b1.mr }, 'BL 붙은 뒤 data-full-bleed·음수 margin 그대로(폭만 바뀜)').toEqual({ fb: b0.fb, ml: b0.ml, mr: b0.mr });
+  expect(errs).toEqual([]);
+});
+
+test('M2b [양성대조 · 지킴] 칸 선 든 그리드 HTML 내보내기 = 칸 선 층(.fg-lines) 실림', async ({ page }) => {
+  const errs = await boot(page); const s = await grid(page, { lines: true });
+  const html = await page.evaluate(async () => { const OB = window.Blob, oc = HTMLAnchorElement.prototype.click; let b = '';
+    HTMLAnchorElement.prototype.click = function () {}; window.Blob = function (p, o) { b = (p || []).join(''); return new OB(p, o); };
+    try { await window.exportHTMLFile(); } finally { window.Blob = OB; HTMLAnchorElement.prototype.click = oc; } return b; });
+  expect({ big: html.length > 1000, lines: (html.match(/class="[^"]*\bfg-lines\b/g) || []).length }, 'M2b HTML 에 칸 선 층 그대로(그리드 하나 = 층 하나)').toEqual({ big: true, lines: 1 });
   expect(errs).toEqual([]);
 });
