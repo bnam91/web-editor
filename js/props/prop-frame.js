@@ -1026,9 +1026,8 @@ ${_blkTpl}`, { headTools: `
     _applyTransform();
     window.pushHistory?.();
   });
-  wireRotRow({ numberId: 'ss-rotate-deg', host: () => ss, scrubOnly: true });
-  if (_gm) wireAnimGifBtn(document.getElementById('open-anim-btn'), ss);   // 15 GRIDSTEP   // 아이콘 끌기만(90°·반전은 위 옛 배선)
-  wireRotRow({ numberId: 'ss-rotate-deg', host: () => ss, scrubOnly: true });   // 아이콘 끌기만(90°·반전은 위 옛 배선)
+  if (_gm) wireAnimGifBtn(document.getElementById('open-anim-btn'), ss);   // 15 GRIDSTEP
+  wireRotRow({ numberId: 'ss-rotate-deg', host: () => ss, scrubOnly: true });   // 아이콘 끌기만(90°·반전은 위 옛 배선) · 한 번만(지디 r1 M1 — merge 찌꺼기 둘째 줄이 change·이력·자동저장을 두 번 냈다)
   wirePositionSection({ prefix: 'ss', numberId: 'ss-rotate-deg', rerender: () => _renderAutoPanel(ss) });
   // 초기 flip 상태 반영
   if (ss.dataset.flipH === '1') document.getElementById('ss-flip-h')?.classList.add('active');
