@@ -590,8 +590,8 @@ test('SH1 용지 높이 — 스택·격자·출력', async ({ page }) => {
   for (const r of await ratio()) expect(Math.abs(r - 2), `스택 h/w ${r}`).toBeLessThan(0.03);
   await rpTabFor(page, '#crt-mode');  // ★기대 바뀜(⑥ f6 켬 · 13590 · p6x 2차) — 칸 = 다른 탭 · 누르기 전 그 탭
   await page.selectOption('#crt-mode', 'grid');
+  await page.waitForSelector('#crt-sheeth-number', { state: 'attached' }); await rpTabFor(page, '#crt-sheeth-number');   // ★기대 바뀜(⑥ f6 켬 · 13590 · p6x 3차) — 칸 = Design 탭 · 보임 기다림 전에 그 탭(보임 기다림은 그대로)
   await page.waitForSelector('#crt-sheeth-number');
-  await rpTabFor(page, '#crt-sheeth-number');  // ★기대 바뀜(⑥ f6 켬 · 13590 · p6x 2차) — 칸 = 다른 탭 · 누르기 전 그 탭
   await page.fill('#crt-sheeth-number', '60');
   await page.dispatchEvent('#crt-sheeth-number', 'change');
   for (const r of await ratio()) expect(Math.abs(r - 0.6), `격자 h/w ${r}`).toBeLessThan(0.03);
