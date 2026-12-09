@@ -12,7 +12,7 @@ import { strokeSectionHTML, wireStrokeSection, STROKE_STYLES_SVG, STROKE_POP_WHY
 import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillLast, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';
 import { readLook, writeLook } from '../stroke-look.js';
 import { blockHeaderHTML, escHtml as _esc } from './_helpers.js';
-import { renderPanel, sec } from './_panel-frame.js';
+import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
 import { buildTypographySectionHtml } from './_typo-section.js';   // 표준 Typography 절(시트 221) — 크기칸 + 굵기 select(400·700 · 저장 bold/normal)
 import { wireFloatToggle, wireFloatPosition, posElOf, isFloat } from '../overlay-float.js';   // 234 IAL 모든 블럭(현빈 00:57 · prop-cert 꼴)
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222) — 234 IAL 머리 = positionHeadToolsHTML ialId(prop-cert 꼴)
@@ -168,6 +168,7 @@ export function showRadialProperties(block, idx) {
      반지름·각도·원 중심 = Layout · 좌우 패딩·패딩 제외 = Padding · 칸 모서리·자르기 = Appearance · 라벨 크기·굵기 = Typography ·
      색 전부 = Fill · 연결선 = Stroke · 가운데·라벨 자리 = special(Center · Label).
      힌트는 패널당 ≤2(게이트) — 설명 글은 그 컨트롤의 title 로 옮겼다. 남는 힌트 = 배경 투명 안내 · SVG 거부 사유(그때만). */
+  const _f6 = compTabInScope(block), _fd = _f6 ? { fold: 'open' } : {};   // ⑥ F6-c — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 부위 색 = Component) · 끔 = 옛 바이트
   renderPanel(block, {
     header: blockHeaderHTML({
       icon: _ICON,
@@ -237,8 +238,8 @@ export function showRadialProperties(block, idx) {
         exclude: _rdlCanFB ? { id: 'rdl-fullbleed-toggle', checked: block.dataset.fullBleed === 'true' } : null,
         clip: isDot ? null : { id: 'rdl-clip-toggle', checked: window.clipsContent?.(block) !== false } })}`),   // ★327(지디·탑 261201) — 내용 자르기 = Padding 절 맨 아래 «Clip content» · 키 clipContent 그대로 · 칸 마커만(옛 그대로)   // 표준 Layout L3 패딩 슬롯(좌우만 · 슬라이더 걷음 · id·키·범위 무변 · step = 배선 snap)
       sec('appearance', `
-      ${appearanceSectionHTML({ prefix: 'rdl', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: !isDot && st.cellShape === 'round' ? { numberId: 'rdl-cellradius-number', value: st.cellRadius, min: L.cellRadius.min, max: L.cellRadius.max, corners: readCorners(block.dataset, 'cellRadius', st.cellRadius) } : null })}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 -->
-`, { headTools: appearanceHeadToolsHTML({ prefix: 'rdl' }) }),   // A4 — 점 마커도 Opacity(절이 늘 선다 · 모서리·자르기는 칸 마커만 · 옛 그대로)
+      ${appearanceSectionHTML({ prefix: 'rdl', std366: _f6, op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: !isDot && st.cellShape === 'round' ? { numberId: 'rdl-cellradius-number', value: st.cellRadius, min: L.cellRadius.min, max: L.cellRadius.max, corners: readCorners(block.dataset, 'cellRadius', st.cellRadius) } : null })}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 -->
+`, { ..._fd, headTools: appearanceHeadToolsHTML({ prefix: 'rdl' }) }),   // A4 — 점 마커도 Opacity(절이 늘 선다 · 모서리·자르기는 칸 마커만 · 옛 그대로)
       sec('typography', st.labelPos === 'none' ? '' : `
       <span class="prop-field-label">라벨</span>${/* A4(지디 261128 · g4#8) — 부위 라벨(graph «라벨/숫자» · step «제목/설명» 꼴) · 부품·id·키 무변 */ ''}${buildTypographySectionHtml({
         p: 'rdl-typo', bare: true, size: st.labelSize, sizeMin: L.labelSize.min, sizeMax: L.labelSize.max,
@@ -246,14 +247,14 @@ export function showRadialProperties(block, idx) {
         showFont: false, showWeight: true, showStyleGroup: false,
         showLetterSpacing: false, showLineHeight: false, showHighlight: false,
         omitHidden: true,   // 크기칸 #rdl-typo-size-number(옛 rdl-labelsize 쌍 · 부품 계약) · 저장 키 labelSize 그대로
-      })}`),
+      })}`, _fd),
       sec('fill', `
-      ${fillSectionHTML({ prefix: 'rdl-fill', hiddenWhy: '', hidden: fillHiddenOf(block), on: !!st.bg && st.bg !== 'transparent', colorHtml: colorFieldHTML({ idPrefix: 'rdl-bg', hex: _swatchHex(st.bg || '#ffffff', '#ffffff'), alpha: parseAlphaFromColor(st.bg || '#ffffff') }) })}
+      ${fillSectionHTML({ prefix: 'rdl-fill', std: _f6, hiddenWhy: '', hidden: fillHiddenOf(block), on: !!st.bg && st.bg !== 'transparent', colorHtml: colorFieldHTML({ idPrefix: 'rdl-bg', hex: _swatchHex(st.bg || '#ffffff', '#ffffff'), alpha: parseAlphaFromColor(st.bg || '#ffffff') }) })}
       ${isDot ? _colorRow('rdl-dotcolor', '점 색', st.dotColor, RADIAL_DEFAULTS.dotColor) : _colorRow('rdl-cellfill', '칸 채움', st.cellFill, RADIAL_DEFAULTS.cellFill)}
       ${st.centerMode === 'text' ? `
       ${/* 블럭 배경 꼴 — 가운데 기본값만 'transparent' 라 먼저 '' 로 바꿔 같은 빈 값 표시(#ffffff)에 닿게 한다 */ _colorRow('rdl-center-bg', '가운데 배경', (st.centerBg === 'transparent' ? '' : st.centerBg) || '#ffffff', '#ffffff')}
       ${_colorRow('rdl-center-color', '가운데 글자', st.centerColor, RADIAL_DEFAULTS.centerColor)}` : ''}
-      ${st.labelPos === 'none' ? '' : _colorRow('rdl-labelcolor', '라벨 색', st.labelColor, RADIAL_DEFAULTS.labelColor)}`, { headTools: fillHeadToolsHTML({ prefix: 'rdl-fill', on: !!st.bg && st.bg !== 'transparent' }) }),   // 표준 Fill F2-3 — 블럭 배경 = 표준 줄(없음 = bg '' = 옛 «배경 지우기 (투명)» 단추 값 · 옛 기본) · 점 색·칸 채움·가운데·라벨 = 부위 색 그대로
+      ${st.labelPos === 'none' ? '' : _colorRow('rdl-labelcolor', '라벨 색', st.labelColor, RADIAL_DEFAULTS.labelColor)}`, { headTools: fillHeadToolsHTML({ prefix: 'rdl-fill', std: _f6, on: !!st.bg && st.bg !== 'transparent' }) }),   // 표준 Fill F2-3 — 블럭 배경 = 표준 줄(없음 = bg '' = 옛 «배경 지우기 (투명)» 단추 값 · 옛 기본) · 점 색·칸 채움·가운데·라벨 = 부위 색 그대로
       /* ★표준 Stroke 부품(현빈 261123 · 8910 strokestd2 15) — 연결선 select = 표준 «위» 슬롯 · ★켬/끔 정본(지디 261123: none = 표준 몸 숨김 · 머리 ＋/− 안 그림 = 두 손잡이 금지)
          굵기 = 0.5 걸음 · 하한 0.5 유지(radial-block.js:79) · 위치 = 가운데 막힘(SVG path stroke = 경계 가운데 · radial-block.js:883 실측) · 옛 «선 모양»·«선 연장°» = 아래 슬롯 · 옛 id 지킴 */
       sec('stroke', `
@@ -268,7 +269,7 @@ export function showRadialProperties(block, idx) {
         maxWidth: L.lineWidth.max, minWidth: L.lineWidth.min, step: L.lineWidth.step, align: 'center', canAlign: false, alignWhy: '위치(안쪽·가운데·바깥) — 곧 지원 · 지금은 가운데',
         on: st.line !== 'none', widthId: 'rdl-line-width', colorId: 'rdl-line',
         pop: _rdlPop(block, isArc, st.line),   // 단계 3-2: 팝오버 산다(옛 id rdl-line-style · 쓰기 = adapter.look 한 길)
-        slotsBelow: isArc && lineCur === 'orbit' ? `<div class="ui-stroke-slot" data-slot="below" data-slot-kind="radial-line-extend">${_numRow('rdl-lineext-number', '선 연장°', st.lineExtend, L.lineExtend)}</div>` : '' })}`),
+        slotsBelow: isArc && lineCur === 'orbit' ? `<div class="ui-stroke-slot" data-slot="below" data-slot-kind="radial-line-extend">${_numRow('rdl-lineext-number', '선 연장°', st.lineExtend, L.lineExtend)}</div>` : '' })}`, _fd),   // F6-c 196 — 머리 = 접기만(＋/− 없음 · 켬/끔 = 연결선 select 그대로)
       sec('special', `
       ${_typeRow('가운데', 'rdl-center', _CENTER_OPTS, st.centerMode)}
       ${st.centerMode === 'none' ? '' : _slotNum('rdl-center', '크기', st.centerSize, L.centerSize)}
@@ -284,7 +285,7 @@ export function showRadialProperties(block, idx) {
       ${_typeRow('위치', 'rdl-label', _LABEL_OPTS, st.labelPos)}
       ${st.labelPos === 'none' || st.labelPos === 'inside' ? '' : _numRow('rdl-labelgap-number', '간격', st.labelGap, L.labelGap)}
       ${st.labelPos === 'outside' ? _numRow('rdl-labelwidth-number', '최대 폭', st.labelWidth, L.labelWidth) : ''}`, { title: 'Label' }),
-      sec('position', positionSectionHTML({ prefix: 'rdl', posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'rdl', ialId: 'rdl-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추
+      sec('position', positionSectionHTML({ prefix: 'rdl', flowAlign6: compTabInScope(block), posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'rdl', ialId: 'rdl-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추
     ],
   });
 

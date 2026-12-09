@@ -4,7 +4,7 @@ import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.
 import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillLast, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';
 import { alignBtn, blockHeaderHTML, checkHTML } from './_helpers.js';
 import { wireFloatToggle, wireFloatPosition, isFloat } from '../overlay-float.js';   // 234 IAL — 공용 꼴(prop-cert 와 같은 길)
-import { renderPanel, sec, expandSection, selectionColorsSectionHTML } from './_panel-frame.js';
+import { renderPanel, sec, expandSection, selectionColorsSectionHTML, compTabInScope } from './_panel-frame.js';
 import { buildTypographySectionHtml } from './_typo-section.js';   // 표준 Typography 절(시트 221) — 크기칸 둘(제목·설명)
 
 import { layoutSizeRowHTML, layoutPadSlotHTML, layoutGapSlotHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(C2)
@@ -93,6 +93,7 @@ export function showStepProperties(block, activeIdxArg) {
   const stepPadR    = parseInt(block.dataset.stepPadR ?? block.dataset.stepPadX) || 0;
   const badgeFormat = block.dataset.badgeFormat || 'number';
 
+  const _f6 = compTabInScope(block), _fd = _f6 ? { fold: 'open' } : {};   // ⑥ F6-c — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 부위 색 = Component) · 끔 = 옛 바이트
   renderPanel(block, {
     header: blockHeaderHTML({
       icon: `          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#888" stroke-width="1.3">
@@ -111,7 +112,7 @@ export function showStepProperties(block, activeIdxArg) {
     /* 옛 절 → 틀 절: Direction·Style → Type · Steps → Content · Badge 크기 → Size · Align·간격·연결선 → Layout ·
        L/R Padding → Padding · 글자 크기 → Typography · 색 전부(카드 배경·배지·제목·설명) → Fill · 배지 시작·형식 → Badge */
     sections: [
-      sec('position', positionSectionHTML({ prefix: 'stb', posEl: block }), { headTools: positionHeadToolsHTML({ ialId: 'stb-float-toggle', ialOn: isFloat(block) }) }),   // 234 IAL — 흐름 = X/Y disabled · 떠 있음 = 정렬·X/Y
+      sec('position', positionSectionHTML({ prefix: 'stb', flowAlign6: compTabInScope(block), posEl: block }), { headTools: positionHeadToolsHTML({ ialId: 'stb-float-toggle', ialOn: isFloat(block) }) }),   // 234 IAL — 흐름 = X/Y disabled · 떠 있음 = 정렬·X/Y
       sec('kind', `
       <div class="prop-row">
         <span class="prop-label">방향</span>
@@ -143,7 +144,7 @@ export function showStepProperties(block, activeIdxArg) {
       }),
       /* ★표준 Layout(C2) — 옛 슬라이더 stb-num-size/gap/badge-gap/padl/padr 걷음 · 숫자 칸 id·범위·저장 키 무변 */
       sec('size', layoutSizeRowHTML({ prefix: 'stb', one: { id: 'stb-num-size-number', label: 'Badge', icon: 'px', min: 20, max: 80, value: numSize } })),
-      sec('appearance', appearanceSectionHTML({ prefix: 'stb', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'stb' }) }),   // ★표준 Appearance A4(C2) — Opacity 만
+      sec('appearance', appearanceSectionHTML({ prefix: 'stb', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: _f6 }), { ..._fd, headTools: appearanceHeadToolsHTML({ prefix: 'stb' }) }),   // ★표준 Appearance A4(C2) — Opacity 만
       sec('layout', `
       ${layoutGapSlotHTML({ id: 'stb-gap-number', value: gap, min: 8, max: 200 })}
       ${layoutGapSlotHTML({ id: 'stb-badge-gap-number', label: 'Badge gap', value: badgeGap, min: 4, max: 200 })}
@@ -167,20 +168,20 @@ export function showStepProperties(block, activeIdxArg) {
         showFont: false, showWeight: false, showStyleGroup: false,
         showLetterSpacing: false, showLineHeight: false, showHighlight: false,
         omitHidden: true,
-      })}`).join('')),
+      })}`).join(''), _fd),
       sec('fill', `
-      <div id="stb-card-bg-row" style="display:${stepStyle === 'card' ? 'block' : 'none'}">${fillSectionHTML({ prefix: 'stb-fill', hiddenWhy: '', hidden: fillHiddenOf(block), on: stepCardBg !== 'transparent', colorHtml: colorFieldHTML({ idPrefix: 'stb-card-bg', hex: stepCardBg, alpha: parseAlphaFromColor(stepCardBg) }) })}</div>
+      <div id="stb-card-bg-row" style="display:${stepStyle === 'card' ? 'block' : 'none'}">${fillSectionHTML({ prefix: 'stb-fill', std: _f6, hiddenWhy: '', hidden: fillHiddenOf(block), on: stepCardBg !== 'transparent', colorHtml: colorFieldHTML({ idPrefix: 'stb-card-bg', hex: stepCardBg, alpha: parseAlphaFromColor(stepCardBg) }) })}</div>
       <div class="prop-row">
         <span class="prop-label">배지 배경</span>
         ${colorFieldHTML({ idPrefix: 'stb-num-bg', hex: numBg, alpha: parseAlphaFromColor(numBg) })}
       </div>
-      `, { headTools: stepStyle === 'card' ? fillHeadToolsHTML({ prefix: 'stb-fill', on: stepCardBg !== 'transparent' }) : '' }),   // 표준 Fill F5-1 — 카드 배경 = 표준 줄(카드 꼴일 때만 · 없음 = 'transparent') · 배지 배경 = 부위 색 줄 그대로
+      `, { headTools: stepStyle === 'card' ? fillHeadToolsHTML({ prefix: 'stb-fill', std: _f6, on: stepCardBg !== 'transparent' }) : '' }),   // 표준 Fill F5-1 — 카드 배경 = 표준 줄(카드 꼴일 때만 · 없음 = 'transparent') · 배지 배경 = 부위 색 줄 그대로
       /* 309(지디 판정 · S14 규칙) — 글 부위 색 여럿(배지 글자·제목·설명) = Fill 밖 Selection Colors · 칸·id·배선 그대로 */
-      sec('selection', selectionColorsSectionHTML([
+      sec(_f6 ? 'special' : 'selection', selectionColorsSectionHTML([
         { label: '배지 글자', html: colorFieldHTML({ idPrefix: 'stb-num-color', hex: numColor, alpha: parseAlphaFromColor(numColor) }) },
         { label: '제목 색', html: colorFieldHTML({ idPrefix: 'stb-title-color', hex: titleColor, alpha: parseAlphaFromColor(titleColor) }) },
         { label: '설명 색', html: colorFieldHTML({ idPrefix: 'stb-desc-color', hex: descColor, alpha: parseAlphaFromColor(descColor) }) },
-      ])),
+      ]), _f6 ? { title: 'Step' } : {}),   // F6-c — 글 부위 색 셋 → 깃발 켬 = Component «Step»(13590 · id·배선 무변)
       sec('special', `
       <div class="prop-row" title="시작: 이 step-block의 첫 번호 (다른 step-block과 01/02/03 순차 표시) · 형식: 배지 표기 방식">
         <span class="prop-label" style="width:auto;flex:0 0 auto">시작</span>

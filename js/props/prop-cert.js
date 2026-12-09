@@ -6,11 +6,11 @@
  */
 import { blockHeaderHTML, escHtml, checkHTML, buildGridPicker } from './_helpers.js';
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222 DS-POSITION-STD-REST-01)
-import { renderPanel, sec } from './_panel-frame.js';
+import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
 import { wireFloatToggle, wireFloatPosition, posElOf, isFloat } from '../overlay-float.js';
 import { colorFieldHTML, wireColorField } from './color-picker.js';
 import { readCertState, setCertList, CERT_SHADOWS } from '../blocks/cert-block.js';
-const SHADOW_LABEL = { none: '없음', soft: '부드럽게', strong: '진하게' };
+const SHADOW_LABEL = { none: '없음', soft: '부드럽게', strong: '강하게' };   // 197 RPQA-CROSS-EFFECTS-01 — 그림자 세기 낱말 = 모달·목업·그래프·이너카드와 한 이름(보이는 글만 · 키 soft/strong 그대로)
 const MODE_LABEL = { stack: '스택(겹침)', grid: '격자(A4 칸)' };
 import { CERT_PRESET_NAMES, CERT_MAX_SHEETS, CERT_MAX_GRID, CERT_SHEET_H } from '../blocks/cert-layout.js';
 import { layoutGapSlotHTML, layoutSlotNumberHTML, layoutPadExcludeClipHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(C2)
@@ -64,7 +64,7 @@ export function showCertProperties(block) {
       sec('content', (isGrid ? '' : `
       ${layoutSlotNumberHTML({ id: 'crt-count-number', label: '장 수', value: st.certs.length, min: 1, max: CERT_MAX_SHEETS })}`) + `
       ${_checkRow('crt-samples', '샘플넣기', block.dataset.samples === 'on', '빈 칸에 샘플 문서를 보여 줌(넣은 그림은 안 덮음 · 저장·내보내기엔 안 들어감)')}`),
-      sec('position', positionSectionHTML({ prefix: 'crt', posEl: _crtPosEl }), { headTools: positionHeadToolsHTML({ prefix: 'crt', ialId: 'crt-float-toggle', ialOn: _crtIsFloat, rotCan: false }) }),   // 표준 Position — 회전 없음(슬라이드 disabled) · id·배선 무변
+      sec('position', positionSectionHTML({ prefix: 'crt', flowAlign6: compTabInScope(block), posEl: _crtPosEl }), { headTools: positionHeadToolsHTML({ prefix: 'crt', ialId: 'crt-float-toggle', ialOn: _crtIsFloat, rotCan: false }) }),   // 표준 Position — 회전 없음(슬라이드 disabled) · id·배선 무변
       sec('size', isGrid ? '' : `
       ${layoutSlotNumberHTML({ id: 'crt-sheetw-number', label: '용지 크기', value: Math.round(st.sheetW * 100), min: 20, max: 45 })}
       ${sheetHRow}`),
@@ -75,7 +75,7 @@ export function showCertProperties(block) {
         <option value="right"${st.overlap === 'left' ? '' : ' selected'}>오른쪽이 위</option><option value="left"${st.overlap === 'left' ? ' selected' : ''}>왼쪽이 위</option></select></div>` : `
       ${layoutSlotNumberHTML({ id: 'crt-jitter-number', label: '흩뿌림', value: Math.round(st.jitter * 100), min: 0, max: 100, step: 5 })}
       <div class="prop-row"><button class="prop-btn" id="crt-reshuffle" style="width:100%" title="흩뿌림이 0 보다 클 때 다른 배치로">다시 섞기</button></div>`),
-      sec('appearance', appearanceSectionHTML({ prefix: 'crt', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'crt' }) }),   // ★표준 Appearance A4(C2) — Opacity 만
+      sec('appearance', appearanceSectionHTML({ prefix: 'crt', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: compTabInScope(block) }), { fold: compTabInScope(block) ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'crt' }) }),   // 0.9.14 F6-e — 깃발 f6 켜면 Design 표준 한 줄(Corner radius 흐림)·접기 · 끄면 옛 바이트   // ★표준 Appearance A4(C2) — Opacity 만
       sec('padding', canFB ? `
       ${layoutPadExcludeClipHTML({ exclude: { id: 'crt-fullbleed', checked: block.dataset.fullBleed === 'true', attrs: 'title="섹션 좌우 패딩을 무시하고 끝까지"' } })}` : ''),   // C8 A(13320) — 공용 체크 줄 · id·키 무변
       sec('effects', `

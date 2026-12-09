@@ -5,7 +5,7 @@
  * 여럿 고르면 값이 다른 칸은 Mixed. 칸을 안 고르면 이 패널은 안 뜬다(prop-table.js 옛 패널 그대로). */
 import { propPanel } from '../globals.js';
 import { blockHeaderHTML, alignBtn, checkHTML } from './_helpers.js';
-import { renderPanel, sec } from './_panel-frame.js';
+import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
 import { buildTypographySectionHtml, buildFillSectionHtml } from './_typo-section.js';
 import { wireFontPicker } from './_font-picker.js';
 import { colorFieldHTML } from './color-picker.js';
@@ -52,6 +52,7 @@ export function showTableCellProperties(block, tds) {
   const merged = one && (tds[0].rowSpan > 1 || tds[0].colSpan > 1);
   const hasImg = tds.some((t) => t.querySelector(':scope > .tbl-img-cell'));
 
+  const _fd = compTabInScope(block) ? { fold: 'open' } : {};   // ⑥ F6-a — 묶음 깃발 켬 = Fill·Stroke·Typography 머리 공용 접기(처음 열림) · 끔 = 옛 바이트
   renderPanel(block, {
     header: blockHeaderHTML({
       icon: `          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#888" stroke-width="1.3"><rect x="1" y="1" width="10" height="10" rx="1"/><rect x="4" y="4" width="4" height="4"/></svg>`,
@@ -68,13 +69,13 @@ export function showTableCellProperties(block, tds) {
       sec('fill', `${buildFillSectionHtml({ p: P, colorHex: fg || '#000000', alpha: 100, colorHexVal: fg ? fg.slice(1).toUpperCase() : '', mix, bare: true })}
       <div class="prop-color-row" title="칸 배경"><span class="prop-label">칸 배경</span>
         ${colorFieldHTML({ idPrefix: 'tblc-bg', hex: bgSet || '#ffffff', placeholder: bgSet === null ? 'Mix' : (bgSet ? '' : '없음') })}
-        <button type="button" class="prop-icon-btn" id="tblc-bg-clear" title="칸 배경 지우기" aria-label="칸 배경 지우기">−</button></div>`),
+        <button type="button" class="prop-icon-btn" id="tblc-bg-clear" title="칸 배경 지우기" aria-label="칸 배경 지우기">−</button></div>`, _fd),
       /* 13320 C7(현빈 · 지디) — 표준 Stroke = 공용 strokeSectionHTML(쓰는 칸 = 굵기만 · 색·위치 없음) · id tblc-bd-number·키 --tc-bd·배선 무변 · 옛 슬라이더 = 표준 꼴 숫자칸만(std128 «슬라이더 0» · 탑 판정) → 걷음 */
-      sec('stroke', strokeSectionHTML({ prefix: 'tblc-bd', noColor: true, noAlign: true, width: bdSet ?? 0, maxWidth: 12, widthId: 'tblc-bd-number', mixed: bdSet === null })),
+      sec('stroke', strokeSectionHTML({ prefix: 'tblc-bd', noColor: true, noAlign: true, width: bdSet ?? 0, maxWidth: 12, widthId: 'tblc-bd-number', mixed: bdSet === null }), _fd),
       sec('typography', buildTypographySectionHtml({
         p: P, font: ff || '', weight: fw || '400', size: fs || '', isBold: fw !== null && +fw >= 700, isItalic, isStrike,
         lh: lhRaw ? parseFloat(lhRaw) : '', ls: lsRaw ? parseFloat(lsRaw) : '', sizeMin: 8, sizeMax: 200, showHighlight: false, mix, bare: true,
-      })),
+      }), _fd),
       sec('special', `
       <button type="button" class="prop-btn-full" id="tblc-img-add">${hasImg ? '그림 바꾸기…' : '그림 넣기…'}</button>
       <div class="prop-row">${checkHTML({ id: 'tblc-img-round', label: '원형 그림', checked: hasImg && tds.every((t) => t.querySelector(':scope > .tbl-img-cell.tbl-img-round')), blockedWhy: hasImg ? '' : '그림이 있는 칸에서만' })}</div>

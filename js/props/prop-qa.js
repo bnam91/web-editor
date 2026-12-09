@@ -3,7 +3,7 @@
    항목 텍스트도 카드 폭에 눌려 읽기 힘들 수 있어(현빈 2026-09-16 지적, qa_ts0he_3hihtxr),
    패널에서는 줄바꿈 제한 없이 전체 텍스트를 보여준다. gap-block(prop-gap.js) 과 같은 얼개. */
 import { blockHeaderHTML } from './_helpers.js';
-import { renderPanel, sec } from './_panel-frame.js';
+import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
 import { wireFloatToggle, wireFloatPosition, posElOf, isFloat } from '../overlay-float.js';   // 234 IAL 모든 블럭(현빈 00:57 · prop-cert 꼴)
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222) — 234 IAL 머리 = positionHeadToolsHTML ialId(prop-cert 꼴)
 
@@ -65,7 +65,7 @@ export function showQAProperties(block) {
       sec('special', itemsHtml, { title: 'Checklist' }),
       sec('special', feedback.trim() ? `
       <p class="prop-value-text" style="white-space:normal; word-break:break-word;">${_esc(feedback)}</p>` : '', { title: 'Feedback' }),
-      sec('position', positionSectionHTML({ prefix: 'qa', posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'qa', ialId: 'qa-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추
+      sec('position', positionSectionHTML({ prefix: 'qa', flowAlign6: compTabInScope(block), posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'qa', ialId: 'qa-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추
     ],
   });
 

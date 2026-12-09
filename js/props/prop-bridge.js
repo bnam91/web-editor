@@ -1,6 +1,6 @@
 import { propPanel, state } from '../globals.js';
 import { blockHeaderHTML } from './_helpers.js';
-import { renderPanel, sec } from './_panel-frame.js';
+import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
 import { wireFloatToggle, wireFloatPosition, posElOf, isFloat } from '../overlay-float.js';   // 234 IAL 모든 블럭(현빈 00:57 · prop-cert 꼴)
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222) — 234 IAL 머리 = positionHeadToolsHTML ialId(prop-cert 꼴)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
@@ -38,11 +38,11 @@ export function showBridgeProperties(block) {
       id: block.id,
     }),
     sections: [
-      sec('fill', fillSectionHTML({ prefix: 'brg-fill', hiddenWhy: '', hidden: fillHiddenOf(block), on: color !== 'transparent', colorHtml: colorFieldHTML({ idPrefix: 'brg', hex: color, alpha }) }),
+      sec('fill', fillSectionHTML({ prefix: 'brg-fill', hiddenWhy: '', hidden: fillHiddenOf(block), on: color !== 'transparent', colorHtml: colorFieldHTML({ idPrefix: 'brg', hex: color, alpha }), std: compTabInScope(block) }),   // F6-e — 깃발 f6 켜면 data-std-form(그라디언트 꼴)
         { headTools: fillHeadToolsHTML({ prefix: 'brg-fill', on: color !== 'transparent' }) }),   // 표준 Fill F2 — 없음 = bridgeColor 'transparent'(svg path fill 그대로 받음)
       /* ★표준 Layout L2(현빈 261124 L-4) — 옛 brg-h-slider 걷음 · 숫자 칸 id·범위 무변 · H 만 = 한 칸(one) · 아이콘 ↕(one.icon h) */
       sec('size', layoutSizeRowHTML({ prefix: 'brg', one: { id: 'brg-h-number', label: 'Height', icon: 'h', min: 20, max: 300, value: height } })),
-      sec('appearance', appearanceSectionHTML({ prefix: 'brg', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'brg' }) }),   // A4 Opacity 만(모서리 없음)
+      sec('appearance', appearanceSectionHTML({ prefix: 'brg', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: compTabInScope(block) }), { fold: compTabInScope(block) ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'brg' }) }),   // 0.9.14 F6-e — 깃발 f6 켜면 Design 표준 한 줄·접기 · 끄면 옛 바이트   // A4 Opacity 만(모서리 없음)
       // 옛 제목 「꼬리 (V홈)」 — 절 제목 규칙(영어 Title Case · 괄호 금지)으로 «Tail». V홈 모양 세 손잡이(너비·깊이·곡률)
       sec('special', `
       <div class="prop-row">
@@ -65,7 +65,7 @@ export function showBridgeProperties(block) {
       ${layoutSlotNumberHTML({ id: 'brg-w-number', label: '너비', value: width, min: 30, max: 860, step: 2 })}
       ${layoutSlotNumberHTML({ id: 'brg-d-number', label: '깊이', value: depth, min: 8, max: 90, step: 1 })}
       ${layoutSlotNumberHTML({ id: 'brg-a-number', label: '곡률', value: arc, min: -200, max: 100, step: 1 })}`), { title: 'Tail' }),
-      sec('position', positionSectionHTML({ prefix: 'brg', posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'brg', ialId: 'brg-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추
+      sec('position', positionSectionHTML({ prefix: 'brg', flowAlign6: compTabInScope(block), posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'brg', ialId: 'brg-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추
     ],
   });
 

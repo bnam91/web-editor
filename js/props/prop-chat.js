@@ -1,7 +1,7 @@
 import { propPanel } from '../globals.js';
 import { blockHeaderHTML, checkHTML } from './_helpers.js';
 import { wireFloatToggle, wireFloatPosition, isFloat } from '../overlay-float.js';   // 234 IAL — 공용 꼴(prop-cert 와 같은 길)
-import { renderPanel, sec, expandSection, selectionColorsSectionHTML } from './_panel-frame.js';
+import { renderPanel, sec, expandSection, selectionColorsSectionHTML, compTabInScope } from './_panel-frame.js';
 import { positionHeadToolsHTML, positionSectionHTML } from './_position-section.js';   // 표준 Position 머리(시트 222) — 몸 = 부품에 칸 없음(옛 그대로 · 탑 보고)
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A2 · A4 Opacity)
 /* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
@@ -150,6 +150,7 @@ export function showChatProperties(block) {
   /* U5 — 공용 Typography 절은 아직 자기 껍데기(prop-section·제목)를 들고 온다(_typo-section.js · U2 몫) — 틀 절 안에선 몸통만.
      shortcut: 문자열 벗기기 · U2 가 몸통만 내게 바꾸면 이 replace 는 아무 일도 안 한다(그때 지운다). */
   const _bodyOnly = (h) => h.replace(/^\s*<div class="prop-section">\s*<div class="prop-section-title">[^<]*<\/div>/, '<div>');
+  const _f6 = compTabInScope(block), _fd = _f6 ? { fold: 'open' } : {};   // ⑥ F6-d — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 부위 색 = Component) · 끔 = 옛 바이트
   renderPanel(block, {
     header: blockHeaderHTML({
       icon: `          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#888" stroke-width="1.3">
@@ -170,7 +171,7 @@ export function showChatProperties(block) {
       </div>
       <div id="chb-msg-list">${msgListHtml()}</div>
       <button class="prop-btn-full" id="chb-add-msg" style="margin-top:6px">+ 대화 추가하기</button>`),
-      sec('position', `${positionSectionHTML({ prefix: 'chb', posEl: block })}
+      sec('position', `${positionSectionHTML({ prefix: 'chb', flowAlign6: compTabInScope(block), posEl: block })}
 `, { headTools: positionHeadToolsHTML({ prefix: 'chb', ialId: 'chb-float-toggle', ialOn: isFloat(block), rotCan: false }) }),
       /* ★표준 Layout L2~L4(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 옛 *-range 슬라이더 여섯 걷음 · 숫자 칸 id·키·범위(CHAT_NUM_BOUNDS) 무변
          최대폭·꼬리·프로필·프로필 간격·말풍선 패딩 = 블럭 슬롯 숫자(layoutSlotNumberHTML) · 패딩 = 네 면 한 값(allId) · 간격(chb-gap) = 표준 Gap 슬롯 */
@@ -180,8 +181,8 @@ export function showChatProperties(block) {
       sec('padding', `${layoutPadSlotHTML({ allId: 'chb-padding-val', all: padding, min: B.padding.min, max: B.padding.max })}${layoutSlotNumberHTML({ id: 'chb-bubble-padding-val', label: '말풍선 패딩', min: B.bubblePadding.min, max: B.bubblePadding.max, value: bubblePadding })}${/* C8 A(13320) — 패딩 제외 = 공용 체크 줄(id·키·배선 무변) */ layoutPadExcludeClipHTML({ exclude: { id: 'chb-fullbleed-toggle', checked: fullBleed } })}
 `),
       sec('appearance', `
-      ${appearanceSectionHTML({ prefix: 'chb', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'chb-radius', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: radius, min: B.radius.min, max: B.radius.max } })}   <!-- ★표준 Appearance A2 — 말풍선 곡률 = 표준 R(시안 #mkp-appstd ②) · id chb-radius·dataset.radius·B.radius 무변 -->
-`, { headTools: appearanceHeadToolsHTML({ prefix: 'chb' }) }),
+      ${appearanceSectionHTML({ prefix: 'chb', std366: _f6, op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'chb-radius', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: radius, min: B.radius.min, max: B.radius.max } })}   <!-- ★표준 Appearance A2 — 말풍선 곡률 = 표준 R(시안 #mkp-appstd ②) · id chb-radius·dataset.radius·B.radius 무변 -->
+`, { ..._fd, headTools: appearanceHeadToolsHTML({ prefix: 'chb' }) }),
       /* ★⒝(2026-10-06 · 지디 GO) — 「폰트 크기」가 여기 «손으로 만든 숫자칸»이었다(min 10 · max 60).
           ⛔그게 ㉡ 복사본이었다: 절의 정본은 _typo-section.js 하나이고 텍스트·모달·그리드가 그걸 쓴다.
             챗만 날 <input> 을 들고 있어서 ⑴슬라이더도 폰트도 굵기도 없고 ⑵모델이 받는 4~400 중 «10~60 만» 열려 있었다
@@ -193,25 +194,25 @@ export function showChatProperties(block) {
             그래서 Font 피커·굵기·B/I/S/H·줄간격·자간을 «끈다» — 펴 두면 「눌리는데 아무 일도 안 난다」가 된다
             (그리드의 showHighlight:false 가 같은 까닭으로 같은 일을 한다 — prop-grid.js).
             ⇒ 그 넷을 켜려면 렌더러가 새 dataset 키를 «읽기 시작»해야 한다. 그건 별건 발주다. */
-      sec('typography', _bodyOnly(`<span class="prop-field-label" title="메시지 글자 크기">Font size</span>${/* rpqa g4 #6 — 크기 칸 하나뿐이라 무엇의 크기인지 라벨 */ ''}${buildTypographySectionHtml({
+      sec('typography', (_f6 ? (h) => h : _bodyOnly)(`<span class="prop-field-label" title="메시지 글자 크기">Font size</span>${/* rpqa g4 #6 — 크기 칸 하나뿐이라 무엇의 크기인지 라벨 */ ''}${(_f6 ? _bodyOnly : (h) => h)(buildTypographySectionHtml({
       p: 'chb-typo',
       size: fontSize,
       sizeMin: CHB_FONT_MIN, sizeMax: CHB_FONT_MAX,
       showFont: false, showWeight: false, showStyleGroup: false,
       showLetterSpacing: false, showLineHeight: false, showHighlight: false,
       omitHidden: true,   // R15(현빈 261123) — 끈 칸을 숨겨 두지 않고 안 그림 · 챗 배선은 크기칸(#chb-typo-size-number) 하나만 찾는다(아래 :411)
-    })}`)),
+    }))}`), _fd),   /* 미카사 F6-ⓐ(실앱채점2) — Typography 두 번 = 위 라벨(g4 #6)이 앞에 붙어 _bodyOnly 의 ^ 닻이 빗나가 공용 절 껍데기(제목 Typography)가 절 안에 한 번 더 · f6 = 공용 출력만 벗김 · 끔 = 옛 바이트 */
       /* 미카사 18판 220 — 몸 색(좌측 배경) = 표준 칠 줄(눈·−) · 눈 = 숨김 키 data-fill-hidden(157 · 숨길 때만) · 나머지 셋 = 부위 색 줄 그대로 */
       sec('fill', `
       <span class="prop-field-label">좌측 배경</span>
       ${fillSectionHTML({ prefix: 'chb-fill', hiddenWhy: '', hidden: fillHiddenOf(block), kind: fillKindOfCss(_gradOf(bgLeft)), colorHtml: colorFieldHTML({ idPrefix: 'chb-bg-left', hex: _gradOf(bgLeft) ? '#e5e5ea' : bgLeft, alpha: bgLeftAlpha, gradientCss: _gradOf(bgLeft) }) })}
       <span class="prop-field-label">우측 배경</span>${/* rpqa g4 #10 — 부위 색 줄(키·id·자리 그대로 · 지디 판정) · 라벨 자리만 첫 겹과 같은 «위» 꼴 · 눈·− 없음(숨김 키 없음) */ ''}
-      <div class="prop-color-row">${colorFieldHTML({ idPrefix: 'chb-bg-right', hex: _gradOf(bgRight) ? '#1888fe' : bgRight, alpha: bgRightAlpha, gradientCss: _gradOf(bgRight) })}</div>`),
+      <div class="prop-color-row">${colorFieldHTML({ idPrefix: 'chb-bg-right', hex: _gradOf(bgRight) ? '#1888fe' : bgRight, alpha: bgRightAlpha, gradientCss: _gradOf(bgRight) })}</div>`, _fd),
       /* 공용 S14(RPQA-G1-BUBBLE-01) — 좌측/우측 글자 = 글 부위 색 둘 → Fill 밖 «Selection Colors»(칸·id·배선 그대로) */
-      sec('selection', selectionColorsSectionHTML([
+      sec(_f6 ? 'special' : 'selection', selectionColorsSectionHTML([
         { label: '좌측 글자', html: colorFieldHTML({ idPrefix: 'chb-color-left', hex: colorLeft, alpha: parseAlphaFromColor(colorLeft) }) },
         { label: '우측 글자', html: colorFieldHTML({ idPrefix: 'chb-color-right', hex: colorRight, alpha: parseAlphaFromColor(colorRight) }) },
-      ])),
+      ]), _f6 ? { title: 'Chat' } : {}),   // F6-d — 글 부위 색 둘 → 깃발 켬 = Component «Chat»(13590 · id·배선 무변)
     ],
   });
   fillProfileNames(propPanel);
@@ -219,15 +220,15 @@ export function showChatProperties(block) {
   // ─── 프로필 토글 ───────────────────────────────────────────
   propPanel.querySelector('#chb-show-profile')?.addEventListener('change', e => {
     block.dataset.showProfile = e.target.checked ? '1' : '0';
-    window.pushHistory?.('프로필 토글');
     rerender();
+    window.pushHistory?.('프로필 토글');   // 미카사 F6-2 — push-after = 다시 그린 «뒤»(앞이면 칸 = 새 키 + 옛 그림 → ⌘Z 가 다시 그려 그대로)
     rebindMsgList();
   });
   { const nm = propPanel.querySelector('#chb-show-name'); if (nm) nm.checked = showName; }
   propPanel.querySelector('#chb-show-name')?.addEventListener('change', e => {
     block.dataset.showName = e.target.checked ? '1' : '0';
-    window.pushHistory?.('이름 토글');
     rerender();
+    window.pushHistory?.('이름 토글');   // 미카사 F6-2 — push-after = 다시 그린 «뒤»(앞이면 칸 = 새 키 + 옛 그림 → ⌘Z 가 다시 그려 그대로)
   });
   /* 표준 Layout 배선(부품) — input = 범위 안이면 바로 · change = 잘라 + 이력 한 번(옛 이력 이름 그대로) · 빈 칸 = 옛 값 되돌림 · 라벨 끌기 */
   const lay = (id, k, apply, label) => wireLayoutSection({ commit: () => window.pushHistory?.(label), w: { numberId: id, min: B[k].min, max: B[k].max, apply } });
@@ -354,8 +355,8 @@ export function showChatProperties(block) {
         const i = parseInt(cb.dataset.idx);
         messages[i].hideProfile = e.target.checked;
         block.dataset.messages = JSON.stringify(messages);
-        window.pushHistory?.('프로필 숨김 토글');
         rerender();
+        window.pushHistory?.('프로필 숨김 토글');   // 미카사 F6-2 — push-after = 다시 그린 «뒤»(앞이면 칸 = 새 키 + 옛 그림 → ⌘Z 가 다시 그려 그대로)
       });
     });
     // 별점 토글 — on이면 stars 부여(현재 num값 또는 5), off면 stars 제거
@@ -369,8 +370,8 @@ export function showChatProperties(block) {
           delete messages[i].stars;
         }
         block.dataset.messages = JSON.stringify(messages);
-        window.pushHistory?.('별점 토글');
         rerender();
+        window.pushHistory?.('별점 토글');   // 미카사 F6-2 — push-after = 다시 그린 «뒤»(앞이면 칸 = 새 키 + 옛 그림 → ⌘Z 가 다시 그려 그대로)
         rebindMsgList();
       });
     });
@@ -425,8 +426,8 @@ export function showChatProperties(block) {
           if (!cur[k]) { window.showToast?.('⚠️ 말풍선이 지워져 프로필 이미지를 넣지 못했습니다'); return; }
           cur[k].profileImg = src;
           block.dataset.messages = JSON.stringify(cur);
-          window.pushHistory?.('프로필 이미지');
           rerender();
+          window.pushHistory?.('프로필 이미지');   // 미카사 F6-2 — push-after = 다시 그린 «뒤»(앞이면 칸 = 새 키 + 옛 그림 → ⌘Z 가 다시 그려 그대로)
           if (samePanel) { cur.forEach((m, j) => { messages[j] = Object.assign(messages[j] || {}, m); }); messages.length = cur.length; rebindMsgList(); }   // 객체를 바꾸지 않는다 — 함께 기다리는 다른 말풍선의 indexOf 가 -1 이 된다
           else if (block.classList.contains('selected')) window.showChatProperties(block);   // 새 패널의 배열은 이 그림을 모른다
         };
