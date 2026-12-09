@@ -1317,7 +1317,7 @@ ${_blkTpl}`, { headTools: `
       if (e.type !== 'change' || ss.dataset.width === undefined) return;
       window.ensureHistoryCheckpoint?.('그리드 폭 전'); delete ss.dataset.width; ss.style.width = '100%'; ss.style.margin = ''; ss.style.alignSelf = '';
       if (ss.dataset.fullBleed === 'true') applyBlockFullBleed(ss);
-      window.applyFrameGrid?.(ss); window.pushHistory?.('그리드 폭'); showFrameProperties(ss); };
+      window.applyFrameGrid?.(ss); showFrameProperties(ss); window.pushHistory?.('그리드 폭'); };   // ⑦ UNIT9 #2(PA-1 · 지디) — 패널 다시 그림 먼저 · push-after 끝(:1161 꼴 · 이력 칸이 다시 그린 뒤 상태)
     _gWNum.addEventListener('change', _clearW, true); _gWNum.addEventListener('input', _clearW, true);
   }
 
