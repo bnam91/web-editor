@@ -19,6 +19,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/fix5-t417-x-badinput.dom.spec.js --workers=1 --retries=0
  */
 const { test, expect } = require('@playwright/test');
+const { rpTab, rpTabFor } = require('./_comp-tab.js');
 const fs = require('fs');
 const path = require('path');
 const { bootApp } = require('./_root-harness.js');
@@ -142,6 +143,7 @@ const state = (page, f) => page.evaluate(([readSrc, sel]) => {
 }, [f.read, f.sel]);
 /** 진짜 키보드 — 칸을 누르고 전부 고른 뒤(Backspace) 글자를 치고 Enter. */
 async function typeEnter(page, sel, text) {
+  await rpTabFor(page, sel);   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await page.click(sel);
   await page.keyboard.press('Meta+a');
   await page.keyboard.press('Backspace');
@@ -190,6 +192,7 @@ const N2 = [
 for (const [typed, want] of N2) {
   test(`N2 음성대조 「${typed}」 → badInput ${want.bad} · 먹힌다(키 ${want.model})`, async ({ page }) => {
     const errs = await bootPie(page, { pieNameFs: '30' });
+    await rpTab(page, 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 원형 이름/순위 글자 칸 = Special Pie(Component 탭)
     await page.click('#grb-pie-name-fs'); await page.keyboard.press('Meta+a'); await page.keyboard.press('Backspace');
     await page.keyboard.type(typed);
     const pre = await page.evaluate(() => { const e = document.getElementById('grb-pie-name-fs'); return { bad: e.validity.badInput, value: e.value }; });
@@ -203,6 +206,7 @@ for (const [typed, want] of N2) {
 /* 「+5」 — 유한수처럼 보이지만 HTML 의 «유효한 부동소수 문자열»은 앞 + 를 안 받는다 ⇒ 판정을 값으로 남기고, 결과를 «그 판정에 맞게» 단언한다. */
 test('N2+ 「+5」 — Chromium 판정을 적고 그 판정대로 처리된다(badInput 이면 거절 · 아니면 5 → 8 클램프)', async ({ page }) => {
   const errs = await bootPie(page, { pieNameFs: '30' });
+  await rpTab(page, 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await page.click('#grb-pie-name-fs'); await page.keyboard.press('Meta+a'); await page.keyboard.press('Backspace');
   await page.keyboard.type('+5');
   const pre = await page.evaluate(() => { const e = document.getElementById('grb-pie-name-fs'); return { bad: e.validity.badInput, value: e.value }; });
@@ -217,6 +221,7 @@ test('N2+ 「+5」 — Chromium 판정을 적고 그 판정대로 처리된다(b
 for (const how of ['insertText', 'composition', 'insertText-noEditKey']) {
   test(`I1 IME 근사(${how}) 「1e」 → 판정·결과를 값으로 남긴다`, async ({ page }) => {
     const errs = await bootPie(page, { pieNameFs: '30' });
+    await rpTab(page, 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
     await page.click('#grb-pie-name-fs'); await page.keyboard.press('Meta+a');
     if (how !== 'insertText-noEditKey') await page.keyboard.press('Backspace');   // noEditKey = 편집 키 «없이» 글자만(진짜 IME 처럼 keydown 이 Process 뿐인 판)
     if (how.startsWith('insertText')) await page.keyboard.insertText('1e');

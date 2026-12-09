@@ -6,6 +6,7 @@
  *   음성대조: 맨 ⌫·Delete = 그 행 지움 그대로 · Esc = 띠 풀림 그대로 · 칸 글 편집 중 ⌫ = 글자만.
  * ⛔고정 대기 0 · ⛔아이맥에서 돌리지 않음(대성 srv·인텔). 실행: npx playwright test --config=tests/dom/playwright.dom.config.js table-bs-scope --workers=1 */
 const { test, expect } = require('@playwright/test');
+const { rpTab } = require('./_comp-tab.js');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const DATA = { headers: ['항목', '내용', '비고'], rows: [['A', '1', 'x'], ['B', '2', 'y'], ['C', '3', 'z']] };
@@ -147,6 +148,7 @@ test('[음성] 칸 글 편집 중 ⌫ = 글자만(행 그대로)', async ({ page
    기대(지디): 띠가 골라져 있으면 어떤 포커스든 ⌫ = 표 통째 지움 0(행·열도 0 · 키 멈춤) · 띠 없이 표만 = 표 통째 지움 그대로. */
 const VA_MID = '#tbl-valign-group [data-va="middle"]';   // 패널 Layout «세로 정렬 가운데» — 처음부터 눌린(active) 단추
 async function clickPanelBtn(page) {
+  await rpTab(page, 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 세로 정렬 = Content(Component 탭)
   await page.locator(VA_MID).scrollIntoViewIfNeeded();
   const rc = await waitStableRect(page, VA_MID);
   await page.mouse.click(rc.cx, rc.cy);

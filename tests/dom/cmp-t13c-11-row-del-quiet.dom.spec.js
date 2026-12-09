@@ -9,6 +9,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js cmp-t13c-11-row-del-quiet
  */
 const { test, expect } = require('@playwright/test');
+const { rpTab } = require('./_comp-tab.js');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const SEC = '<div class="section-block" data-section="1" id="sB"><div class="section-hitzone"></div><div class="section-inner"><div class="gap-block" data-type="gap" style="height:40px"></div></div></div>';
@@ -58,6 +59,7 @@ test('C1 행 삭제 − = Effects 줄 끝 − 꼴(prop-icon-btn · danger 아님
 
   const before = await page.evaluate(() => window.getComparisonCols(document.getElementById(window.__bid).dataset)[1].rows.map(r => r.text));
   expect(before, '전제').toEqual(['b0', 'b1']);
+  await rpTab(page, 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 행 삭제 − = Content(Component 탭) · 진짜 마우스 전에 탭
   await page.locator('#panel-right .cmp-row-del[data-col="1"][data-idx="0"]').click();
   await expect.poll(() => page.evaluate(() => window.getComparisonCols(document.getElementById(window.__bid).dataset)[1].rows.map(r => r.text)),
     { timeout: 3000, message: '× = 그 행 하나만 빠진다' }).toEqual(['b1']);

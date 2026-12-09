@@ -5,6 +5,7 @@
  * 기하는 offsetHeight/offsetTop(레이아웃 px — 배율과 무관). 기다림은 전부 조건 — 고정 대기 0.
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/graph-shape-segments.dom.spec.js */
 const { test, expect } = require('@playwright/test');
+const { rpTabFor } = require('./_comp-tab.js');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const raf2 = (page) => page.waitForFunction(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
@@ -160,6 +161,7 @@ test('G4-4 패널 — 「+ 마디 추가」로 늘고 · 항목 라벨을 고쳐
   const html0 = await page.evaluate((id) => document.getElementById(id).innerHTML, id);
   const seg0 = async () => (await itemsOf(page, id))[0].segments ?? null;
   /* 첫 마디는 항목 값을 통째로 받는다(막대 높이 무변) */
+  await rpTabFor(page, '#grb-data-list');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await page.locator('#grb-data-list .grb-seg-add').first().click();
   await expect.poll(async () => (await seg0())?.length ?? 0).toBe(1);
   expect((await seg0())[0].value).toBe(it0.value);
@@ -320,7 +322,7 @@ test('G4-8 다른 유형 — 마디 있는 항목을 꺾은선·원형·가로�
   const it0 = async () => (await itemsOf(page, id))[0];
   const segVals = async () => ((await it0()).segments || []).map(s => s.value);
   const sum = (a) => a.reduce((x, y) => x + y, 0);
-  const goType = async (btn, type) => { await page.locator(btn).click(); await expect.poll(() => ds(page, id, 'chartType')).toBe(type); };
+  const goType = async (btn, type) => { await rpTabFor(page, btn); await page.locator(btn).click(); await expect.poll(() => ds(page, id, 'chartType')).toBe(type); };
   /* 전제: 세로 막대에선 읽기 전용 합 칸 + 마디 줄 4 */
   expect(await panel(), '전제: 세로 막대 = 읽기 전용 합').toEqual({ ro: true, val: '100', segRows: 4, add: 2 });
   expect(await segVals(), '전제: 마디 4').toEqual([40, 30, 20, 10]);

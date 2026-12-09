@@ -11,6 +11,7 @@
  *   ③ prop-laurel.js `document.getElementById('lrl-fullbleed-toggle')?.addEventListener` 의 `?.` 를 떼면 L1(패딩 줄 없음) 빨강.
  *   ⛔안 재는 것: 접기·⌘Z(u5-subfold-undo 몫) · 그래프 bar-h/pair 의 색 칸 · 표 칼럼별 색(colored 테마). */
 const { test, expect } = require('@playwright/test');
+const { rpTab } = require('./_comp-tab.js');
 const { bootApp } = require('./_root-harness.js');
 
 async function scene(page) {
@@ -103,6 +104,7 @@ test('B 배너02 — 변형마다 · 줄 전체/추가에서 패널이 열리고
   const variants = await page.evaluate(() => Object.keys(window.BANNER02_VARIANTS || {}));
   expect(variants.length, '[전제] 변형 ≥ 2').toBeGreaterThanOrEqual(2);
   for (const v of variants) {
+    await rpTab(page, 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 변형 드롭다운 = Kind(Component 탭)
     expect((await page.selectOption('#bn2-variant', v)).length, `[전제] 변형 드롭다운 ${v}`).toBe(1);   // ★기대 바뀜(115 RP-VARIANT-DROPDOWN-01 · d31e28f77 — 변형 단추 묶음 → 라벨+드롭다운 · 키 무변)
     await expect.poll(() => ds(page, id, 'variant'), { message: v }).toBe(v);
     await page.evaluate((id) => window.selectBlock(id), id);

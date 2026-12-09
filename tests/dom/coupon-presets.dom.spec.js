@@ -25,6 +25,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js coupon-presets
  */
 const { test, expect } = require('@playwright/test');
+const { rpTab } = require('./_comp-tab.js');
 const fs = require('fs');
 const path = require('path');
 
@@ -116,6 +117,7 @@ async function openPanel(page) {
 
 /** ★좌표는 ★매번 다시 잰다 — ⑴0×0 아님 ⑵elementFromPoint 가 그 요소 ⑶창 안, ★셋을 ★같이. */
 async function clickChip(page, key) {
+  await rpTab(page, 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 프리셋 칩 = Kind(Component 탭)
   const pre = await page.evaluate((k) => {
     const btn = document.querySelector(`[data-cpn-preset="${k}"]`);
     if (!btn) return { ok: false, why: 'no-chip' };

@@ -8,6 +8,7 @@
  * 양성대조: d1f642ff 나무 안 → H1~H5 빨강 · F1 초록 (predict: $S/fg/predict.md).
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/graph-point-style.dom.spec.js */
 const { test, expect } = require('@playwright/test');
+const { rpTab } = require('./_comp-tab.js');
 const { bootApp } = require('./_root-harness.js');
 const { clickAt } = require('./_click-at.js');
 
@@ -33,6 +34,7 @@ async function setup(page, secBg = '#ffffff') {
 async function selectBlock(page, id) {
   const p = await page.evaluate((id) => { const g = document.getElementById(id); g.scrollIntoView({ block: 'center' }); const r = g.querySelector('.grb-line-svg, svg').getBoundingClientRect(); return { x: r.left + r.width * 0.5, y: r.top + r.height * 0.15 }; }, id);
   await clickAt(page, p.x, p.y, { sel: '.graph-block' }, { label: '그래프 선택' });
+  await rpTab(page, 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 점 모양 = Special Line(Component 탭)
   await page.waitForSelector('#grb-pointstyle-select', { timeout: 3000 });
 }
 async function pickStyle(page, v) {

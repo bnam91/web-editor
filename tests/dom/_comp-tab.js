@@ -16,6 +16,16 @@ async function rpTab(page, k) {
   const t = page.locator(`#panel-right .prop-panel-tabs [data-rp-tab="${k}"]`);
   if (await t.count() && !(await t.isDisabled()) && (await t.getAttribute('aria-selected')) !== 'true') { await t.click(); await raf2(page); }
 }
+/* rpTabFor(page, sel) — sel 칸이 Component 절(content · kind · special · GIF/Layout Guide 빼고)에 있으면 Component 탭 · 그 밖이면 Design 탭 · 칸이 없으면 아무 일 0
+ *   ★0d3262457 f6 켬(13590) 뒤 공용 도우미(typeInto 류)가 Design/Component 칸을 섞어 누를 때 — 칸마다 탭을 알아서 */
+async function rpTabFor(page, sel) {
+  const k = await page.evaluate((s) => {
+    const e = document.querySelector(s), c = e && e.closest('#panel-right .prop-section[data-sec]'); if (!c) return null;
+    const key = c.dataset.sec, t = c.querySelector(':scope > .prop-sec-head .prop-sec-title-text')?.textContent.trim();
+    return key === 'content' || key === 'kind' || (key === 'special' && t !== 'GIF' && t !== 'Layout Guide') ? 'component' : 'design';
+  }, sel);
+  if (k) await rpTab(page, k);
+}
 async function showComp(page, sel, { ifExists = false, what = sel } = {}) {
   const st = () => page.evaluate((s) => { const e = document.querySelector(s); return !e ? 'none' : e.getClientRects().length ? 'vis' : 'hid'; }, sel);
   const s0 = await st();
@@ -35,4 +45,4 @@ async function showComp(page, sel, { ifExists = false, what = sel } = {}) {
   expect(hit, `★${what} — ④ Component 보기에서 눌림(가운데 점 = 그 칸)`).toBe(true);
   return page.locator(sel).first();
 }
-module.exports = { showComp, rpTab };
+module.exports = { showComp, rpTab, rpTabFor };

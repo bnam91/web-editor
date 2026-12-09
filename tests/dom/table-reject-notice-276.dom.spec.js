@@ -7,6 +7,7 @@
  *   updateTableBlock 을 MCP 로 부른 거절(패널 길만) · 실앱(하네스).
  */
 const { test, expect } = require('@playwright/test');
+const { rpTab, rpTabFor } = require('./_comp-tab.js');
 const { bootApp } = require('./_root-harness.js');
 
 async function setup(page) {
@@ -19,6 +20,7 @@ async function setup(page) {
   });
   // 0.9.14 표 3단계부터 «골라진 표의 칸 클릭 = 그 칸 고르기(칸 패널)» → 표 고르기 클릭은 칸 밖 위 여백(표 블럭 padding 8px) · 옛 자리 = 표 한가운데(칸)
   await page.locator(`#${await page.evaluate(() => window.__t.id)}`).click({ position: { x: 40, y: 3 } });   // 위 여백(칸 밖) · 클릭 때 다시 잼(안정 대기 = Playwright actionability)
+  await rpTab(page, 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 표 패널 칸 = Content(Component 탭)
   await expect(page.locator('#tbl-merge-headers'), '[전제] 표 패널이 열렸다').toBeVisible();
   return errs;
 }
@@ -88,6 +90,7 @@ async function setupEmpty(page, add, sel) {
     await window.addSection(); const sec = [...c.querySelectorAll('.section-block')].pop(); window.selectSection(sec); window._activeFrame = null; await window[add]();
   }, add);
   const i = page.locator(sel).first();
+  await rpTabFor(page, sel);   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 칸이 있는 탭으로
   await expect(i, '[전제] 칸이 보인다').toBeVisible();
   expect(await i.inputValue(), '[전제] 칸이 비어 있다').toBe('');
   return { errs, i };
