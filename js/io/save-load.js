@@ -989,11 +989,18 @@ function _isNonContentUiMutation(m) {
      (characterData 쪽도 같은 한 줄이 덮는다 — 장식 «안»이면 무엇이 바뀌든 편집이 아니다.)
      ⇒ 옛 꼴(childList 전용)도 그대로 참이다 — 이 줄은 그 위에 «안쪽»을 더한 것이다. */
   const tgt = m.target?.nodeType === 1 ? m.target : m.target?.parentElement;
-  if (tgt?.closest?.(NON_CONTENT_UI_SELECTOR)) return true;
+  if (tgt?.closest?.(NON_CONTENT_UI_SELECTOR) || _inGridLinesLayer(tgt)) return true;
   if (m.type !== 'childList') return false;
   const nodes = [...m.addedNodes, ...m.removedNodes];
   if (!nodes.length) return false;
-  return nodes.every(n => n.nodeType === 1 && n.matches?.(NON_CONTENT_UI_SELECTOR));
+  return nodes.every(n => n.nodeType === 1 && (n.matches?.(NON_CONTENT_UI_SELECTOR) || _inGridLinesLayer(n)));
+}
+/* ⑦ r1 M2(지디) — 새 그리드 칸 선 층(.fg-lines · frame-grid.js 파생 · 로드·⌘Z·관찰자·ResizeObserver 가 붙이고 다시 씀)은 저장에서 걷힌다(section-serialize.js:406)
+   ⇒ «편집 아님». ⛔NON_CONTENT_UI_SELECTOR(명부)에 넣지 마라 — 그 명부는 캡처(PNG·HTML·썸네일 · capture-safety.js:559)도 걷어 내보낸 칸 선이 사라진다.
+   층 판정 = frame-grid 술어(isGridLinesLayer · 호스트 직속 층만) · 술어 없으면(모듈 전) 이름만. */
+function _inGridLinesLayer(el) {
+  const L = el?.closest?.('.fg-lines');
+  return !!L && (typeof window.isGridLinesLayer === 'function' ? window.isGridLinesLayer(L) : true);
 }
 
 function serializeProject() {
