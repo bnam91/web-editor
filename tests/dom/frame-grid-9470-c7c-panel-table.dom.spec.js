@@ -1,6 +1,6 @@
 /* frame-grid-9470-c7c-panel-table.dom.spec.js — C7c 합친 머리 e6fd32380 실측 표(지디 13427 ② · 대성 261208) + 13249 ⑦ 새 길(C7c 레이어 → 프레임 넣기) · 시험 = 샤샤(13086)
  *   P1 진짜 클릭 고름 셋(보통 프레임 · 새 그리드 호스트 · 칸) → Design 보기 절 표(제목·차례·칸 id) + Component 보기 표 — 콘솔 C7CTAB 줄 + annotation 에 기록
- *      단언(expect.soft · 다 잼): 호스트 Design 절 제목 차례 = 보통 프레임 · 칸 = 보통 프레임에서 Position·Template 뺀 것(prop-frame.js _forCell · P2a M8)
+ *      단언(expect.soft · 다 잼): 호스트 Design 절 = 보통 프레임 + GIF 절 하나(Export 0) · 칸 = 보통 프레임과 같은 절(Position·Template 흐림+까닭 · ⑦ 615c0cb0f · 9b1093d3f · 대성 261210)
  *        · 공용 절(appearance·fill·stroke·effects) 칸 id = 보통 프레임과 같음 · 호스트 Layout 묶음 안 = 칸 수 피커(#ss-grid-picker)·열/행(#ss-grid-cols/rows)·간격(#ss-grid-colgap/rowgap) 보임(탑 13108 G1 L4)
  *   P2 Component 에 남은 것(탑 13427 ③) — _comp-tab showComp 넷 단언(Design 숨음 · 탭 진짜 누름 · Component 보임 · 눌림): 호스트 블럭 배경 · 열 비율 균등 · 행 높이 · 칸 선 / 칸 = 칸 합치기(오른쪽)
  *      칸 합치기(범위 #ss-grid-merge-range)는 범위 고름 때만 나와 여기선 안 잼
@@ -92,10 +92,11 @@ test('P1 Design 절 표 — 호스트·칸 = 공용 절 그대로(제목·차례
     return { id, vis: !!e && e.getClientRects().length > 0, inLayout: !!box && /\b(layout|padding|size)\b/.test(box.dataset.secGroup || box.closest('[data-sec-group]')?.dataset.secGroup || box.dataset.sec || '') }; }));
   await pickCell(page, s); await fillOn(page); const ce = await table(page, 'cell');
   const titles = (r) => r.design.secs.map((x) => x.title);
-  const dropKeys = ['position', 'template'];
-  /* ⑸ P1 기대 바뀜: 호스트만 Export 절(prop-frame.js:702 sec('export', _gm ? animGifBtnHTML()) · 9470 15 GRIDSTEP 호스트 GIF 입구 · goal ⑦ «Export = Design») → 호스트 = 보통 프레임 + Export 하나 */
-  expect.soft({ rest: titles(ho).filter((t) => t !== 'Export'), exports: titles(ho).filter((t) => t === 'Export').length }, 'P1 호스트 Design 절 = 보통 프레임 + Export 하나').toEqual({ rest: titles(fr), exports: 1 });
-  expect.soft(titles(ce), 'P1 칸 Design 절 = 보통 프레임 − Position·Template(_forCell)').toEqual(fr.design.secs.filter((x) => !x.key.split(' ').some((k) => dropKeys.includes(k))).map((x) => x.title));
+  /* ⑦ 기대 바뀜 둘(대성 261210 · 네갭 인텔 판): ① 호스트 GIF = 표준 GIF 절 하나(9b1093d3f GIF 절 고침 · 탑 14052) · Export 안 GIF 0 → 호스트 = 보통 프레임 절 + GIF 절 하나 · Export 절 0
+     ② 칸 = 보통 프레임과 같은 절 — Position·Template 은 «흐림+까닭»으로 보임(615c0cb0f ⑦ 칸 패널 · 지디 칸 흐림 · 12765 Q2 숨김 0) · 옛 _forCell 걸러냄 걷힘 */
+  const keyN = (r, k) => r.design.secs.filter((x) => x.key.split(' ').includes(k)).length;
+  expect.soft({ rest: ho.design.secs.filter((x) => !x.key.split(' ').includes('gif')).map((x) => x.title), gif: keyN(ho, 'gif'), exp: keyN(ho, 'export') }, 'P1 호스트 Design 절 = 보통 프레임 + GIF 절 하나 · Export 0').toEqual({ rest: titles(fr), gif: 1, exp: 0 });
+  expect.soft(titles(ce), 'P1 칸 Design 절 = 보통 프레임과 같음(Position·Template 흐림+까닭으로 보임)').toEqual(titles(fr));
   for (const k of SHARED) {
     expect.soft(byKey(ho, k)?.ids, `P1 호스트 ${k} 칸 id = 보통 프레임`).toEqual(byKey(fr, k)?.ids);
     expect.soft(byKey(ce, k)?.ids, `P1 칸 ${k} 칸 id = 보통 프레임`).toEqual(byKey(fr, k)?.ids);

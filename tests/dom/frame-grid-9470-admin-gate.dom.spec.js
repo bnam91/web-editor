@@ -8,7 +8,9 @@
  *   AG2 비admin = addFrameGrid()·addFrameGrid(opts) 둘 다 null · 새 그리드 0 · 이력 길이 그대로 · 거절 토스트 0(빨강 기대)
  *   AG3 [지킴] admin = 단추 보임 · 진짜 클릭 = 새 그리드 1(9470 그대로)
  *   AG4 [지킴] 비admin 이 있는 새 그리드 베낌 = ⌘D(duplicateSelected) · ⌘C/V(copySelected/pasteClipboard) · A/B 시안(createVariation) · 템플릿 넣기(insertTemplate) → 새 그리드 그대로 늘어남 · 거절 토스트 0
- *   AG5 [지킴] admin 이 만든 저장본을 비admin 으로 열기 = 저장 바이트 같음 · ⌘M(범위 합치기) 됨 · 칸 안 글 편집 됨
+ *   AG5 [지킴] admin 이 만든 저장본을 비admin 으로 열기 = 저장 바이트 같음 · ⌘M(범위 합치기) 됨 · 칸 안 글 편집 됨 · ★M3(⑦ 관리자 문 리뷰 r1 · 대성 261210) 원본 파일 ↔ 열고 저장(관리자/비관리자) · 두 번 열어 고정점
+ *   AG6 (리뷰 r1 M4 · 빨강 기대) 2×2 통째 합친 칸 가운데 글 = 클릭 한 겹씩 고름 · 더블클릭 편집(열·행 띠 .fg-gutter 가 클릭 안 먹음) · 비admin
+ *   AG7 (리뷰 r1 L2 · 빨강 기대) 계정 바뀜(관리자 → 비관리자) 뒤 __admin.refresh() 답 = 툴바 «그리드(새)» 다시 잼(숨음) · 반대도(보임) · settings:ready 없이
  * ⛔고정 대기 0 · 인텔 = 문법만 · 판은 자물쇠(대성) */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
@@ -154,8 +156,43 @@ test('AG5 [지킴] admin 저장본을 비admin 으로 열기 = 저장 바이트 
   console.log('AG5DIAG first-save vs 비admin 열기 ' + JSON.stringify(d0)); console.log('AG5DIAG admin 열기 vs 비admin 열기 ' + JSON.stringify(dAB));
   test.info().annotations.push({ type: 'AG5DIAG 첫 저장 vs 비admin 열기', description: JSON.stringify(d0) }, { type: 'AG5DIAG admin 열기 vs 비admin 열기', description: JSON.stringify(dAB) });
   expect(dAB, 'AG5 같은 저장본: admin 으로 연 저장 = 비admin 으로 연 저장(assetsTree 뺀 바이트 · 관리자 상태가 바이트에 안 남음 · D1)').toBeNull();
+  /* M3(지디 ⑦ 관리자 문 리뷰 r1 · 대성 261210) — «열기→저장이 바이트를 안 바꾼다» 되살림: 원본 파일 ↔ 열고 저장(관리자/비관리자) · 두 번 열어 고정점 · assetsTree(열 때마다 새 무작위 기본 폴더 id) 만 뺌 */
+  const b2 = await reopen(b); await settle(page);
+  expect({ fix: diff(noTree(b), noTree(b2)), adm: diff(noTree(saved), noTree(a)), non: diff(noTree(saved), noTree(b)) }, 'AG5 M3 두 번 열어 고정점 · 원본 파일 = admin 열고 저장 = 비admin 열고 저장(assetsTree 뺀 바이트)').toEqual({ fix: null, adm: null, non: null });
   /* ⌘M → 칸 글 편집 — admin 과 같은 순서·같은 길 */
   await mergeAll('비admin');
   expect(await editText(page, 'agC', '비관리자 고침', '비admin'), 'AG5 비admin 칸 글 편집 됨(안 합친 칸)').toBe('비관리자 고침');
+  expect(s.errs).toEqual([]);
+});
+
+test('AG6 2×2 통째 합친 칸 가운데 글 = 고름·편집 됨(열·행 띠가 클릭 안 먹음) · 비admin', async ({ page }) => {
+  const s = await boot(page, true);
+  const host = await makeGridAsAdmin(page, s.sec);
+  expect(host, '[전제] admin 이 새 그리드 만듦').toBeTruthy();
+  const cell = (r, c) => page.evaluate(({ host, r, c }) => { const k = [...document.getElementById(host).children].find((x) => window.isFrameGridCell(x) && +x.dataset.gr === r && +x.dataset.gc === c); const b = k.getBoundingClientRect(); return { l: b.left, t: b.top }; }, { host, r, c });
+  await page.evaluate((h) => { window.deselectAll(); window._activeFrame = null; window._enteredFrame = null; document.getElementById(h).scrollIntoView({ block: 'center', behavior: 'instant' }); }, host); await settle(page);
+  const B = await cell(0, 1); await page.mouse.click(B.l + 4, B.t + 4); await frames2(page);
+  const A = await cell(0, 0), D = await cell(1, 1);
+  await page.mouse.move(A.l + 4, A.t + 4); await page.mouse.down(); await page.mouse.move(A.l + 12, A.t + 12, { steps: 3 }); await page.mouse.move(D.l + 4, D.t + 4, { steps: 12 }); await frames2(page); await page.mouse.up(); await frames2(page);
+  expect(await page.evaluate((h) => document.getElementById(h).querySelectorAll(':scope > .fg-cell-selected').length, host), '[전제] 범위 넷(A~D)').toBe(4);
+  await page.keyboard.press('Meta+m'); await frames2(page);
+  expect(await page.evaluate((h) => window.readFrameGrid(document.getElementById(h)).cells.length, host), '[전제] ⌘M = 통째 합침(칸 1)').toBe(1);
+  await page.keyboard.press('Escape'); await frames2(page);
+  await setAdmin(page, false);
+  const id = await page.evaluate((h) => { const t = [...document.getElementById(h).querySelectorAll('.text-block')]; const k = t.find((x) => x.id === 'agA') || t[0]; return k?.id || null; }, host);
+  expect(id, '[전제] 합친 칸 안 글').toBeTruthy();
+  expect(await editText(page, id, '합친 칸 고침', '비admin 합친 칸'), 'AG6 합친 칸 가운데 글 편집 됨').toBe('합친 칸 고침');
+  expect(s.errs).toEqual([]);
+});
+test('AG7 계정 바뀜 뒤 __admin.refresh() 답 = 툴바 «그리드(새)» 다시 잼(관리자→비관리자 숨음 · 비관리자→관리자 보임)', async ({ page }) => {
+  const s = await boot(page, true);
+  const vis = () => page.evaluate(() => { const b = document.getElementById('fp-newgrid-btn'); return !!b && b.getClientRects().length > 0 && getComputedStyle(b).visibility !== 'hidden'; });
+  expect(await vis(), '[전제] 관리자 = 단추 보임').toBe(true);
+  /* 계정 바뀜 = 앱 관리자 상태가 바뀌고 renderer 가 __admin.refresh() 로 다시 받음(settings:ready·다시 띄우기 없이) — _forceState 는 «받을 값»만 바꿈(사건 0) */
+  await page.evaluate(async () => { window.__admin._forceState({ ok: true, isAdmin: false }); await window.__admin.refresh(); }); await frames2(page);
+  const off = await vis();
+  await page.evaluate(async () => { window.__admin._forceState({ ok: true, isAdmin: true }); await window.__admin.refresh(); }); await frames2(page);
+  const on = await vis();
+  expect({ off, on }, 'AG7 refresh 답 뒤 문 다시 잼').toEqual({ off: false, on: true });
   expect(s.errs).toEqual([]);
 });
