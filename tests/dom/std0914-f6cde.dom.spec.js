@@ -119,14 +119,20 @@ for (const [nn, name, mk] of STATES) {
     for (const id of ids) {
       await rpTab(page, 'design');
       if (!(await page.evaluate((id) => !!document.getElementById(id), id))) continue;   // 앞 칸 바꿈으로 패널이 다시 그려져 사라진 칸(조건 줄) = 그 판에 없음
+      if (PRECOND[id]) { await PRECOND[id](page); await rpTab(page, 'design'); }   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 값 → 캔버스 판정의 «앞 조건»(앱이 그 조건에서만 캔버스를 바꾸는 칸)
       await showComp(page, '#' + CSS_ESC(id), { what: `${nn} #${id}` });
       const r = await changeOne(page, id);
+      if (PRECOND[id]) await page.evaluate(() => { const b = window.__f6B; b.querySelectorAll('.label-item.selected').forEach((e) => e.classList.remove('selected')); window.deselectAll?.(); window.selectBlock?.(b.id); });   // 앞 조건 걷음 — 뒤 칸들은 «고른 태그 없음» 패널에서 그대로 잰다
       if (r === 'same') bad.push(id);
     }
     expect(bad, `${nn} V 값 바꿔도 캔버스 그대로인 칸`).toEqual([]);
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }
+/* ★기대 바뀜(0d3262457 f6 켬 · 13590) — 값 바꿈이 «고른 태그»에만 입혀지는 칸: lg-style-select 변경 핸들러 = `if (!selectedItem) return`(prop-label-group.js · 칸 title «태그를 눌러 고르면 그 태그에 바로 입힙니다») → 고른 태그가 없으면 캔버스가 안 바뀌는 게 뜻이다. 건너뛰지 않고 앞 조건(태그 하나 고름 · 패널을 그 태그로 다시 엶)을 세운 뒤 같은 판정을 한다 */
+const PRECOND = {
+  'lg-style-select': (page) => page.evaluate(() => { const b = window.__f6B, it = b?.querySelector('.label-item'); if (!it) return; b.querySelectorAll('.label-item.selected').forEach((e) => e.classList.remove('selected')); it.classList.add('selected'); window.showLabelGroupProperties(b, it); }),
+};
 function CSS_ESC(id) { return id.replace(/([^\w-])/g, '\\$1'); }
 
 

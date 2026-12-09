@@ -50,6 +50,7 @@ test('U1 카드 1 펼침 → 간격 편집 → ⌘Z — 카드 1 펼침 · 카�
   expect(await open(page), '전제: 카드 1 펼침').toEqual([false, true]);
   const gap0 = await page.evaluate((id) => document.getElementById(id).dataset.cardGap ?? '', s.id);
   const el0 = await page.evaluateHandle((id) => document.getElementById(id), s.id);
+  await rpTabFor(page, '#cvb-gap-number');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 카드 간격 = Layout(Design) · 앞 단계(카드 글 머리 = Content)에서 Component 탭이라 칸이 있는 탭으로
   await page.locator('#cvb-gap-number').fill('30');
   await page.locator('#cvb-gap-number').press('Enter');
   await page.evaluate(() => document.activeElement?.blur?.());
