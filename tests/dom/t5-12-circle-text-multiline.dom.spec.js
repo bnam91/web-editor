@@ -9,6 +9,7 @@
  * ⛔고정 대기 없음 — waitForFunction 만. ⛔앱 무접촉(_root-harness.bootApp). */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { showAny } = require('./_grid-comp.js');   // ② f2 켬: 그 칸이 보이는 탭을 DOM 탐침으로 가려 보이게(Component·Grid 절로 옮긴 칸 · 기대만 바꿈)
 const PX = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 const log = (tag, o) => console.log(`T514 ${tag} ${JSON.stringify(o)}`);
 const poll = async (page, fn, arg, timeout = 4000) => { try { await page.waitForFunction(fn, arg, { timeout, polling: 100 }); return true; } catch { return false; } };
@@ -91,6 +92,7 @@ test('P 패널 「글자」 칸 = 여러 줄 · 두 줄 값 · 패널 줄바꿈�
   await page.waitForFunction(() => !!document.getElementById('grd-img-ctext'));
   const f = await page.evaluate(() => { const e = document.getElementById('grd-img-ctext'); return { tag: e.tagName, value: e.value }; });
   expect(f).toEqual({ tag: 'TEXTAREA', value: '하나\n둘' });
+  await showAny(page, '#grd-img-ctext');
   await page.locator('#grd-img-ctext').fill('가\n나\n다');
   await page.evaluate(() => document.getElementById('grd-img-ctext').dispatchEvent(new Event('change', { bubbles: true })));
   await page.waitForFunction(() => (document.querySelector('#gG .grd-img-circle-text')?.textContent || '') === '가\n나\n다');

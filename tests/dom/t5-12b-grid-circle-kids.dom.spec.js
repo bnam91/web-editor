@@ -17,6 +17,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { showAny } = require('./_grid-comp.js');   // ② f2 켬: 그 칸이 보이는 탭을 DOM 탐침으로 가려 보이게(Component·Grid 절로 옮긴 칸 · 기대만 바꿈)
 
 async function setup(page, rows = 1) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -61,6 +62,7 @@ const selLine = async (page) => {
 const addKid = async (page, kind) => {
   await selLine(page);
   const before = (await S(page)).boxes.reduce((a, b) => a + b.n, 0);
+  await showAny(page, '#grd-circle-kid-add');
   await page.selectOption('#grd-circle-kid-add', kind);
   await page.waitForFunction((n) => [...document.querySelectorAll('#gG .grd-circle-kids')].reduce((a, b) => a + b.childElementCount, 0) > n, before, { timeout: 3000 });
 };

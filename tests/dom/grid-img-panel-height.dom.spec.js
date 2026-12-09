@@ -7,6 +7,7 @@
  * 머리표: [새 것] 80f98bd7 에서 빨강 · [음성대조]/[회귀 지킴] 80f98bd7 에서도 초록 · [전제]. 예측 = reports/I15/FIX25/predict-panel-height.md. */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { showAny } = require('./_grid-comp.js');   // ② f2 켬: 그 칸이 보이는 탭을 DOM 탐침으로 가려 보이게(Component·Grid 절로 옮긴 칸 · 기대만 바꿈)
 
 const REASON = '자르기 전에는 높이를 정할 수 없습니다 — 그림 비율로 그려집니다';
 async function scene(page, line) {
@@ -40,6 +41,7 @@ test('P0 [전제] 크롭 없는 그림 줄의 패널에 「높이(px)」 칸이 
 
 test('P1 [새 것] 크롭 없는 줄 — 칸이 막히고 까닭이 보인다', async ({ page }) => {
   const errs = await scene(page, { type: 'image', height: 200 });
+  await showAny(page, '#grd-img-height');
   const f = await field(page);
   expect(f.disabled, '★크롭 없는 줄인데 「높이(px)」 칸이 열려 있다 — 넣어도 화면이 안 바뀌는(저장만 되는) 칸').toBe(true);
   expect(f.hint, '★막은 까닭이 안 보인다').toEqual({ text: REASON, shown: true });

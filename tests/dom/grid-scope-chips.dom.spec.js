@@ -7,6 +7,7 @@
  *   S6 ← 지운 힌트 하나(예: 「행/열 사이 간격(px)」)를 되살리면 줄 선택 상태 prop-hint 3 → 빨강. */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { showAny } = require('./_grid-comp.js');   // ② f2 켬: 그 칸이 보이는 탭을 DOM 탐침으로 가려 보이게(Component·Grid 절로 옮긴 칸 · 기대만 바꿈)
 
 async function scene(page, { rows = 2, cols = 2 } = {}) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -178,6 +179,7 @@ test('S9 «대상» 은 «고른 때의 추론»에 묶인다 — 모든 칸을 
   await expect(target(page), '같은 추론 = 유지').toHaveValue('all');
   await open(page, { r: 0, c: 0, li: 0 });
   await expect(target(page), '★추론이 칸으로 바뀌면 풀림').toHaveValue('cell');
+  await showAny(page, '#grd-line-summary');
   expect(await shown(page, '#grd-line-summary'), '글줄 요약이 보인다').toBe(true);
   expect(errs).toEqual([]);
 });

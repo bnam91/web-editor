@@ -5,6 +5,7 @@
  * 실행: … playwright.dom.config.js grid-panel-0912
  */
 const { test, expect } = require('@playwright/test');
+const { showAny } = require('./_grid-comp.js');   // ② f2 켬: 그 칸이 보이는 탭을 DOM 탐침으로 가려 보이게(Component·Grid 절로 옮긴 칸 · 기대만 바꿈)
 const fs = require('fs');
 const path = require('path');
 
@@ -84,10 +85,13 @@ function installMount(page) {
  * 되돌리면 빨개지는 것: prop-grid.js 「선 색」 prop-row 에 style="margin-bottom:0;" 을 다시 붙이면(간격 0 ≠ 6). */
 test('t2-01 구분선 줄 — 선 색·줄 정렬 간격 = 굵기·너비 간격(표준 .prop-row)', async ({ page }) => {
   const errs = await boot(page);
-  const got = await page.evaluate(() => {
+  await page.evaluate(() => {
     const fx = { cols: [{ width: 1, lines: [] }], rows: [{ height: 'auto' }],
       cells: [[{ lines: [{ type: 'h2', text: '제목' }, { type: 'divider' }, { type: 'body', text: '본문' }] }]] };
     window.__mount(fx, { r: 0, c: 0, li: 1 });
+  });
+  await showAny(page, '#grd-divider-w');   // ② f2 켬 — 구분선 줄 칸은 Component 탭 · 재려면 보여야 한다
+  const got = await page.evaluate(() => {
     const row = (id) => document.getElementById(id)?.closest('.prop-row')?.getBoundingClientRect() || null;
     const h = row('grd-divider-h'), w = row('grd-divider-w'), color = row('grd-divider-color'), align = row('grd-line-align');
     return { ok: !!(h && w && color && align), std: w && h ? Math.round(w.top - h.bottom) : null,

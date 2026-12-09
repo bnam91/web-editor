@@ -16,6 +16,7 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { bootApp, ROOT, ORIGIN, waitStableRect } = require('./_root-harness.js');
+const { showAny } = require('./_grid-comp.js');   // ② f2 켬: 그 칸이 보이는 탭을 DOM 탐침으로 가려 보이게(Component·Grid 절로 옮긴 칸 · 기대만 바꿈)
 
 const SIDES = ['Top', 'Right', 'Bottom', 'Left'];
 
@@ -44,6 +45,7 @@ const sig = (page) => page.evaluate(() => { const g = document.getElementById('g
   return JSON.stringify([Object.entries(g.dataset), g.getAttribute('style'), ['grd-outline-group', 'grd-halign-group', 'grd-valign-group'].map(i => document.getElementById(i)?.outerHTML ?? null)]); });
 const changedFrom = (page, before, what) => expect.poll(async () => (await sig(page)) !== before, { message: `${what} 뒤 블럭·패널 상태가 바뀌었다`, timeout: 10000 }).toBe(true);
 async function clickBtn(page, sel) {
+  await showAny(page, sel);
   const p = await page.evaluate((s) => { const e = document.querySelector(s); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, sel);
   expect(p, `패널에 ${sel} 가 있다`).not.toBeNull();
   const before = await sig(page);

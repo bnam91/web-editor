@@ -9,6 +9,7 @@ const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
 const { bootApp } = require('./_root-harness.js');
+const { showAny } = require('./_grid-comp.js');   // ② f2 켬: 그 칸이 보이는 탭을 DOM 탐침으로 가려 보이게(Component·Grid 절로 옮긴 칸 · 기대만 바꿈)
 const { clickAt } = require('./_click-at.js');
 const { _goldDir, _mutForWrite, _normAll, _expectNoDeletes } = require('./_golden-guard.js');   // ★212 ⑵ — 갱신 길의 지움 가드(공용)
 const GOLD = path.join(_goldDir(__dirname), 'grid-cellpady-y0-golden.json');
@@ -121,6 +122,7 @@ test('Y7 [새 것] 패널 「위아래 여백」 숫자칸 — 키 값 표시 ·
   await clickAt(page, p[0], p[1], { sel: '[id="cG"]' }, { label: '그리드 고르기' });
   await expect.poll(() => page.evaluate(() => !!document.getElementById('grd-cellpady-number')), { message: '[전제] 위아래 여백 칸' }).toBe(true);
   expect(await page.inputValue('#grd-cellpady-number')).toBe('0');
+  await page.selectOption('#grd-target', 'all');   // ② U9 — 위아래 여백 = 대상 «모든 칸»·행·열·칸 에서만(블럭 대상이면 흐림)
   await page.fill('#grd-cellpady-number', '25'); await page.press('#grd-cellpady-number', 'Enter'); await page.waitForTimeout(250);
   expect((await meas(page)).key).toBe('25');
   expect(errs).toEqual([]);

@@ -3,6 +3,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { showAny } = require('./_grid-comp.js');   // ② f2 켬: 그 칸이 보이는 탭을 DOM 탐침으로 가려 보이게(Component·Grid 절로 옮긴 칸 · 기대만 바꿈)
 
 async function setup(page) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -13,6 +14,7 @@ async function setup(page) {
     window.__id = sec.querySelector('.grid-block').id;
   });
   await page.evaluate(() => window.selectBlock(window.__id));
+  await showAny(page, '#grd-col-ratio', { want: 'component' });
   await expect(page.locator('#grd-col-ratio'), '[전제] 비율 칸이 보인다').toBeVisible();
   await put(page, '3:1');
   await expect.poll(() => ratio(page), { message: '[전제] 있던 비율' }).toBe('3:1');

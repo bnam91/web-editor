@@ -41,6 +41,7 @@
  * ⛔앱을 «안» 띄운다. 실행: npx playwright test --config=tests/dom/playwright.dom.config.js grid-cell-emptied
  */
 const { test, expect } = require('@playwright/test');
+const { showAny } = require('./_grid-comp.js');   // ② f2 켬: 그 칸이 보이는 탭을 DOM 탐침으로 가려 보이게(Component·Grid 절로 옮긴 칸 · 기대만 바꿈)
 const fs = require('fs');
 const path = require('path');
 
@@ -152,6 +153,7 @@ test('A ★패널 [줄 삭제]로 «마지막 줄»까지 지운다 — 칸이 �
   expect(btn.title, '★title 이 아직 「지울 수 없습니다」라고 말한다 — 화면이 거짓을 말한다')
     .not.toMatch(/지울 수 없/);
 
+  await showAny(page, '#grd-line-del-btn');
   await page.click('#grd-line-del-btn');
 
   /* 문 ⑷⑴ — 눌렸는데 수가 안 줄면 핸들러 안 가드나 모델 입구가 남은 것이다. */

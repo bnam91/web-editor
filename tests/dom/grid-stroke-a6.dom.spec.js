@@ -7,6 +7,7 @@
  * 빨강 기대: 8b8307df7 = S1·S2·S3 빨강(미리셋 없음 · 하위 머리 없음 — 몸 컨트롤이 늘 보임 g3#5) · S4·S5 초록. */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { showAny } = require('./_grid-comp.js');   // ② f2 켬: 그 칸이 보이는 탭을 DOM 탐침으로 가려 보이게(Component·Grid 절로 옮긴 칸 · 기대만 바꿈)
 
 async function scene(page, ds = {}) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -57,7 +58,8 @@ test('A6 S1 미리셋 한 줄 — 몸 맨 위 · 여섯 · 각 키 · ⌘Z 한 �
 
 test('A6 S2 블럭 외곽선 하위 머리 ＋/− — 꺼짐 = 몸 없음 · ＋ = 네 변 · − = 끔', async ({ page }) => {
   const errs = await scene(page, { cellBorderWidth: '1' });
-  const on = stroke(page).locator('#grd-outline-on');
+  await showAny(page, '#grd-outline-on', { want: 'component' });
+  const on = page.locator('#panel-right #grd-grid-section #grd-outline-on');   // ② U12 — 외곽선·칸 사이 줄 하위 머리 = Component «Grid» 절(stroke 절엔 없다)
   await expect(on, '★외곽선 하위 머리 ＋/−').toHaveCount(1);
   expect(await on.isChecked()).toBe(false);
   await expect(page.locator('#grd-outline-group'), '★꺼짐 = 변 고르개 없음(g3#5)').toHaveCount(0);
@@ -72,7 +74,8 @@ test('A6 S2 블럭 외곽선 하위 머리 ＋/− — 꺼짐 = 몸 없음 · �
 
 test('A6 S3 칸 사이 줄 하위 머리 ＋/− — 꺼짐 = 몸 없음 · ＋ = 경계 모두 · − = 모두 끔', async ({ page }) => {
   const errs = await scene(page, {});
-  const on = stroke(page).locator('#grd-rule-on');
+  await showAny(page, '#grd-rule-on', { want: 'component' });
+  const on = page.locator('#panel-right #grd-grid-section #grd-rule-on');
   await expect(on, '★칸 사이 줄 하위 머리 ＋/−').toHaveCount(1);
   await expect(page.locator('#grd-rule-body'), '★꺼짐 = 몸 없음').toHaveCount(0);
   await click(page, '#grd-rule-on');

@@ -22,6 +22,7 @@
  * 실행: bash run-test.sh dom tests/dom/laurel-rich-text.dom.spec.js
  */
 const { test, expect } = require('@playwright/test');
+const { showAny } = require('./_grid-comp.js');   // ② f2 켬: 그 칸이 보이는 탭을 DOM 탐침으로 가려 보이게(기대만 바꿈)
 const { bootApp, waitStableRect } = require('./_root-harness.js');
 /* ★기대 바뀜(현빈 13113 · comp2 580e244ba 말풍선 줄 패널 = Bubble 절 = Component · pos f41843736 · e186c9fc7 탭 규칙) — 줄 패널 칸(Typography 크기·Fill 글자색 스와치·hex)은 Component 탭 · 탭 줄 없는 패널(laurel·챗·비교·그리드)엔 아무 일 0 */
 const rpTabIf = async (page, k) => { const t = page.locator(`#panel-right .prop-panel-tabs [data-rp-tab="${k}"]`); if (await t.count() && !(await t.isDisabled()) && (await t.getAttribute('aria-selected')) !== 'true') { await t.click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); } };
@@ -564,6 +565,7 @@ async function editSelectTail3(page, sel, id) {
 async function panelColor(page, hex, want = 'CCC') {
   await rpTabIf(page, 'component');   // ★기대 바뀜(13113) — 버블 줄 패널 = Component(편집 뒤 다시 그림 대비)
   /* ★기대 바뀜(P-2 SECTION_ORDER v1 · 탑 통합 261125) — Typography 가 패널 아래로 내려가 1000px 창에서 화면 밖(실측 y 1018) → 누르기 전 스크롤 */
+  await showAny(page, '#grd-typo-color');   // ② f2 켬 — 그 칸이 보이는 탭을 가려 보임
   const sw = await page.evaluate(() => {
     const e = document.getElementById('grd-typo-color')?.closest('.prop-color-swatch');
     if (!e) return null;
@@ -895,6 +897,7 @@ const shiftLeft = (n) => Array(n).fill('Shift+ArrowLeft');
 /* hex 칸을 «마우스로» 누르고(편집 blur → 세움) ⌘A → 타이핑(input 마다 적용) → Enter */
 async function hexColor(page, HEX6, want) {
   await rpTabIf(page, 'component');   // ★기대 바뀜(13113) — 버블 줄 패널 = Component(편집 뒤 다시 그림 대비)
+  await showAny(page, '#grd-typo-color-hex');   // ② f2 켬 — 그 칸이 보이는 탭을 가려 보임
   const hx = await page.evaluate(() => { const e = document.getElementById('grd-typo-color-hex'); if (!e) return null; e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; });
   expect(hx, '전제 — Fill hex 칸').not.toBeNull();
   await page.mouse.click(hx.x, hx.y);

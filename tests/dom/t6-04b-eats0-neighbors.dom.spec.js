@@ -13,6 +13,7 @@
  * 줄 고르기·입력은 진짜 마우스·키(grid-gap-line-height.dom.spec.js 와 같은 손). */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { showAny } = require('./_grid-comp.js');   // ② f2 켬: 그 칸이 보이는 탭을 DOM 탐침으로 가려 보이게(Component·Grid 절로 옮긴 칸 · 기대만 바꿈)
 const PX = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
 const frames = (page, n = 2) => page.evaluate((n) => new Promise((r) => { let i = 0; const f = () => (++i >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); }), n);
@@ -37,6 +38,7 @@ async function selectLine(page, sel) {
   await page.mouse.click(x, y); await frames(page, 3);
 }
 async function typeInto(page, id, v) {
+  await showAny(page, '#' + id);
   await page.waitForFunction((id) => { const e = document.getElementById(id); return !!e && !e.disabled && e.getBoundingClientRect().width > 0; }, id, { timeout: 4000 });
   const box = await page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id);
   await page.mouse.click(box[0], box[1]);

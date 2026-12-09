@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { showAny } = require('./_grid-comp.js');   // ② f2 켬: 그 칸이 보이는 탭을 DOM 탐침으로 가려 보이게(Component·Grid 절로 옮긴 칸 · 기대만 바꿈)
 const { expectOneUndoStep } = require('./_history-step.js');
 
 const SEC_HB = fs.readFileSync(path.join(__dirname, 'fixtures/twocell-zvyrt-section.html'), 'utf8');
@@ -62,6 +63,7 @@ test('P1 두 칸 안 줄 — 패널 [줄 삭제] 좌·우 · ⌘Z 한 걸음', a
   const a = await cols(page);
   expect(kinds(a), '[전제] 좌[글, 원] 우[글]').toEqual([['body', 'image:circle'], ['body']]);
   await pick(page, NP('0.0'));
+  await showAny(page, '#grd-line-del-btn');
   await expect(page.locator('#grd-line-del-btn'), '두 칸 안 줄에도 [줄 삭제]').toBeVisible();
   await expectOneUndoStep(page, async () => {
     await page.click('#grd-line-del-btn'); await f2(page);
@@ -80,6 +82,7 @@ test('P2 두 칸 안 줄 — 패널 [줄 복사] 는 그 열 안 바로 아래 �
   const errs = await boot(page, SEC_HB);
   await pick(page, NP('0.1'));
   await expectOneUndoStep(page, async () => {
+    await showAny(page, '#grd-line-dup-btn');
     await page.click('#grd-line-dup-btn'); await f2(page);
     expect(kinds(await cols(page)), '원이 그 열 안에 한 벌 더').toEqual([['body', 'image:circle', 'image:circle'], ['body']]);
   }, '두 칸 안 줄 복사(패널)');
@@ -95,6 +98,7 @@ test('P2 두 칸 안 줄 — 패널 [줄 복사] 는 그 열 안 바로 아래 �
 test('A1 두 칸 안 원 — 줄 정렬(수평) · 지름 · ⌘Z 한 걸음씩 · 저장→다시 열기', async ({ page }) => {
   const errs = await boot(page, SEC_HB);
   await pick(page, NP('0.1'));
+  await showAny(page, '#grd-img-height');
   await expect(page.locator('#grd-img-height'), '두 칸 안 원에도 지름 칸').toBeVisible();
   const before = await cols(page);
   /* 숫자 칸·줄 정렬 select 는 «앞 표본만»(pushHistory → gridPreviewLine · 바깥 줄과 같은 배선 numWire) — 끝 표본 규약은 HISTORY-BOTH-ENDS-01 몫이라
