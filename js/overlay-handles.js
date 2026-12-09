@@ -1121,6 +1121,9 @@ function _onAssetResizeHandleMouseDown(e, ab, dir) {
   const aspectRatio = startW / startH;
   // t3-08 — 자유배치(absolute)면 맞은편 꼭지 고정. 흐름 배치는 무변화.
   const _anchor0 = ab.style.position === 'absolute' ? { L: parseFloat(ab.style.left) || 0, T: parseFloat(ab.style.top) || 0 } : null;
+  /* 지디 #2 · 대성 261210(13469) — 쥔 때 «패딩 제외» 에셋(패널 usePadx · dataset.fullBleed · 음수 margin)의 margin 짝. 자석이 맞춘 틱은 이 짝으로 되돌림(폭만 자석 값)
+     — 끄는 동안 자석 안 붙은 틱은 옛 손잡이 길(applyAssetWidth = 줄이면 margin 걷음)이 이미 지웠을 수 있어 틱마다 다시 재면 못 지킴 → 쥔 때 한 번 잰다 */
+  const _bleed0 = (ab.dataset.usePadx === 'true' || ab.dataset.fullBleed === 'true' || parseFloat(ab.style.marginLeft) < 0 || parseFloat(ab.style.marginRight) < 0) ? { ml: ab.style.marginLeft, mr: ab.style.marginRight } : null;
 
   const _hist = window.beginDragHistory?.('에셋 크기');
   function onMove(ev) {
@@ -1155,14 +1158,17 @@ function _onAssetResizeHandleMouseDown(e, ab, dir) {
     newW = Math.round(newW); newH = Math.round(newH);
     /* 현빈 13131 94 — 칸 안 에셋 크기 늘리기 = 칸 자석(끄는 변 → 칸 안쪽 변·가운데 선 · 화면 8px · ⌥ 끔 · px 만 · 정렬 손 0) */
     const _snDir = _anchor0 ? dir.replace(/[wn]/g, '') : dir;   // srv D4 — 자유 배치(절대 자리) 에셋은 맞은편 꼭지 고정이라 e/s 변만 손 따라 1:1 · w/n 은 자리도 같이 밀려 잴 수 없음 → 뺌
+    /* 지디 #2 — 패딩 제외 에셋(_bleed0)은 자석이 margin 손 0 · 폭만(자석 콜백 + 자석이 맞춘 틱의 폭 쓰기 둘 다) · 자석 안 붙은 틱 = 아래 옛 손잡이 길 그대로 */
+    let _snapped = false;
     if (_snDir && ab.parentElement?.closest('[data-grid-cell="true"], .frame-block:not([data-text-frame])')) {   // 94 칸 자석 + 96 칸·프레임 턱
-      const _sn = window.cellMagnetResize?.(ab, _snDir, newW, newH, ev.altKey, (w, h) => { ab.style.width = w + 'px'; ab.style.marginLeft = ''; ab.style.marginRight = ''; ab.style.height = h + 'px'; });
-      if (_sn) { newW = _sn.w; newH = _sn.h; }
+      const _sn = window.cellMagnetResize?.(ab, _snDir, newW, newH, ev.altKey, (w, h) => { ab.style.width = w + 'px'; ab.style.marginLeft = _bleed0 ? _bleed0.ml : ''; ab.style.marginRight = _bleed0 ? _bleed0.mr : ''; ab.style.height = h + 'px'; });
+      if (_sn) { _snapped = _sn.w !== newW || _sn.h !== newH; newW = _sn.w; newH = _sn.h; }
     }
     // 최대폭 복귀 시 ''로 지우면 패딩제외(full-bleed)의 calc()가 사라진다 → 공유 헬퍼로 복원 (08-27)
     /* 폭+음수마진 «세트»로 — 양방향 다(prop-page.js applyAssetWidth). width 단독이면
        최대폭 쪽은 우측이 잘리고, 줄이는 쪽은 풀블리드 음수마진이 남는다(2026-09-20 QA). */
-    if (window.applyAssetWidth) window.applyAssetWidth(ab, newW);
+    if (_snapped && _bleed0) { ab.style.width = newW + 'px'; ab.style.marginLeft = _bleed0.ml; ab.style.marginRight = _bleed0.mr; }   // 지디 #2 — 자석이 맞춘 틱 = 폭만(패딩 제외 margin = 쥔 때 짝)
+    else if (window.applyAssetWidth) window.applyAssetWidth(ab, newW);
     else if (newW >= 860) window.applyAssetFullBleed?.(ab);
     else { ab.style.width = newW + 'px'; ab.style.marginLeft = ''; ab.style.marginRight = ''; }
     ab.style.height = newH + 'px';
