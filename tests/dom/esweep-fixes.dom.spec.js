@@ -8,7 +8,7 @@
  * ⛔못 보는 꼴: 실앱 창·배율 40% 그대로는 실앱 표가 잰다. E133 의 vector·mockup(같은 margin:auto)은 여기서 안 잰다.
  */
 const { test, expect } = require('@playwright/test');
-const { showComp } = require('./_comp-tab.js');   // ★기대 바뀜(C6b 넓은 판 가름 · 366 C 차례 5 — 그 칸 = Component 절 · Design 보기 숨김 → 탭 열고 누름 · 탑 261208)
+const { showComp, rpTabFor } = require('./_comp-tab.js');   // ★기대 바뀜(C6b 넓은 판 가름 · 366 C 차례 5 — 그 칸 = Component 절 · Design 보기 숨김 → 탭 열고 누름 · 탑 261208)
 const fs = require('fs');
 const path = require('path');
 const { ROOT, ORIGIN, bootApp } = require('./_root-harness.js');
@@ -167,6 +167,7 @@ test('E134-K1 [새 것] 심플카드 아이콘 고르기 창 = 크기 칸(라벨
   const id = await addInSection(page, 'window.addCanvasBlock()', '#canvas .canvas-block');
   await page.evaluate((id) => { document.getElementById(id).dataset.iconMode = 'true'; }, id);   // [전제·JS] 아이콘 모드 = 레이어 이름 **icon_ 이스터에그
   await page.evaluate(() => window.deselectAll?.()); await page.mouse.move(5, 300); await clickCenter(page, `#${id}`);
+  await rpTabFor(page, '.cvb-card-icon-btn[data-card-index="0"]');   // ★기대 바뀜(⑥ ea9db622a · MISSING-⑥:138 · 13590 — prop-simple-card special → Component 탭)
   const ib = await page.evaluate(() => { const b = document.querySelector('.cvb-card-icon-btn[data-card-index="0"]'); if (!b) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
   expect(ib, '[전제] 패널 «아이콘 추가» 단추').toBeTruthy();
   await page.mouse.click(ib.x, ib.y); await page.waitForTimeout(400);

@@ -17,6 +17,7 @@
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 const { clickAt } = require('./_click-at.js');
+const { rpTabFor } = require('./_comp-tab.js');
 
 const LABEL_SEL = { 'bar-v': '.grb-bar-label', 'bar-pair': '.grb-bar-label', 'bar-h': '.grb-bar-h-desc', 'line': '.grb-line-xlabel' };
 
@@ -221,6 +222,7 @@ async function pieSetup(page) {
   return { errs, id };
 }
 async function pieToggle(page, tid) {
+  await rpTabFor(page, `#${tid}`);   // ★기대 바뀜(⑥ ea9db622a · MISSING-⑥:138 · 13590 — #grb-pie-name-toggle = special → Component 탭)
   await page.locator(`label.ui-check:has(#${tid})`).click();
 }
 /* 전제 칸 — 이름이 «항목마다 하나» 있고 보인다. 좁아서 grbPieFitTags 가 숨겼으면 결함 판정이 아니라 장면 미성립이다. */
