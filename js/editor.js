@@ -3632,7 +3632,7 @@ document.addEventListener('keydown', e => {
     //   ★add-asset(plain A)·add-section(plain S)보다 «먼저» 선점 — alt 요구라 plain A/S/D는 이 분기를 스킵해 기존 동작 유지.
     //   ★preventDefault로 맥 Option+letter 특수문자(å/ß/∂) 삽입 억제. 편집 중은 상단(1183 contentEditable 가드)에서 이미 차단.
     /* 13249 ④ ⌥L = 고른 것 아래 전부 접기 · 고른 것 없으면 패널 전부(Figma «Collapse layers») · 키 겹침 0(settings-store·editor 전수) */
-    if (e.altKey && e.code === 'KeyL' && !document.querySelector('.text-block.editing')) {
+    if (e.altKey && e.code === 'KeyL' && !document.activeElement?.isContentEditable) {   // 편집 중 = 글자 입력(editing-guard-roster 명부 자리 늘리지 않는 꼴)
       e.preventDefault();
       const body = document.getElementById('layer-panel-body'); if (!body) return;
       const groups = [...body.querySelectorAll('.layer-row-group')];
