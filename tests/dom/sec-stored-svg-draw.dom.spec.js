@@ -23,6 +23,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');   // FIXQ-0914 ⓐ·S P2·P11~P14 — ③ 켬: #icn-preset-grid = prop-iconify sec(special)(같은 절 tabmove-③ #icn-preset-cat notab→component special · 13590) → Component 탭에서 누름
 
 const OK_D = 'M1 1h22v22H1z';
 const EVIL = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" onload="window.__pwnA=1">`
@@ -87,6 +88,7 @@ async function iconifyPanel(page, svg) {
     b.id = 'qaI'; window.showIconifyProperties(b);
   });
   await page.waitForFunction(() => !!document.querySelector('#icn-preset-grid button[data-file="evil.svg"] svg'), null, { timeout: 5000 });
+  await rpTabFor(page, '#icn-preset-grid');
 }
 
 test('P1 라이브러리 미리보기(prop-iconify) — 세척본만 그린다', async ({ page }) => {
@@ -347,6 +349,7 @@ test('P14 모달 아이콘에 글자 SVG 적용 — 모달은 기본 세척으�
   await fakeLibrary(page, TEXT_OK);
   await page.evaluate(() => { const m = window.addModalBlock({ variant: 'icon' }); const blk = m?.block || m; blk.id = 'qaM'; window.showModalIconProperties(blk); });
   await page.waitForFunction(() => !!document.querySelector('#icn-preset-grid button[data-file="evil.svg"] svg'), null, { timeout: 5000 });
+  await rpTabFor(page, '#icn-preset-grid');
   await clearToast(page);
   await page.click('#icn-preset-grid button[data-file="evil.svg"]');
   await page.waitForFunction(() => document.getElementById('qaM')?.dataset.iconName === 'preset:qa/evil', null, { timeout: 5000 });

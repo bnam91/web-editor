@@ -12,6 +12,7 @@ const { test, expect } = require('@playwright/test');
 const { addFx, fxAddKeys, openFxBody } = require('./_fx-add.js');
 /* ★기대 바뀜(시안 v10 · 현빈 GO 261120): 텍스트 Effects ＋ = 단추(#txt-fx-add-btn) → 종류 메뉴(#txt-fx-menu [data-fx]) — 옛 고르개 #txt-fx-add 없음 */
 const { bootApp } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');   // FIXQ-0914 ⓐ·S B2 — ⑥ f6 켬: 로렐 셀 카드 = content(tabmove-⑥ #lrl-cell-* notab→component · 13590) → Component 탭에서 잼
 
 /** 절 끝 여백 — 그 절의 «마지막 보이는 내용» 아래 → 다음 보이는 형제 절의 위(구분선 border-top). */
 const tailGap = (page, secId, lastSel) => page.evaluate(([secId, lastSel]) => {
@@ -56,7 +57,7 @@ test('B1 ★펼친 Effects 절 끝 = 펼친 Stroke 절 끝 = --ui-sec-body-pb', 
 test('B2 [지킴] 로렐 셀 카드 사이 = 10px', async ({ page }) => {
   await page.setViewportSize({ width: 1500, height: 1000 });
   const errs = await bootApp(page);
-  const r = await page.evaluate(() => {
+  await page.evaluate(() => {
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
     c.insertAdjacentHTML('beforeend', '<div class="section-block" data-section="1" id="sL"><div class="section-hitzone"></div><div class="section-inner"><div class="gap-block" data-type="gap" style="height:40px"></div></div></div>');
     window.rebindAll?.(); window.applyZoom?.(100);
@@ -64,6 +65,9 @@ test('B2 [지킴] 로렐 셀 카드 사이 = 10px', async ({ page }) => {
     window.addLaurelBlock({ gridCols: 2, gridRows: 2 });
     const b = [...document.querySelectorAll('#sL .laurel-block')].pop();
     window.showLaurelProperties(b);
+  });
+  await rpTabFor(page, '.prop-cell-card[data-cell-idx]');
+  const r = await page.evaluate(() => {
     const cards = [...document.querySelectorAll('.prop-cell-card[data-cell-idx]')];
     if (cards.length < 2) return { n: cards.length };
     return { n: cards.length, gap: Math.round(cards[1].getBoundingClientRect().top - cards[0].getBoundingClientRect().bottom), mb: getComputedStyle(cards[0]).marginBottom };

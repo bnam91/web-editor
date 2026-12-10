@@ -13,6 +13,7 @@ const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 const { addFx } = require('./_fx-add.js');   // ★기대 바뀜(332 · 탑 261201): Effects 더하기 = 머리 ＋ → 종류 메뉴(옛 «효과 추가…» select 걷음)
 const { addKind } = require('./_block-roster-294.js');
+const { rpTab, rpTabFor } = require('./_comp-tab.js');   // FIXQ-0914 ⓐ·S S3·S4 — ⑥ f6 켬(0d3262457 · bridge 범위 안 · 13590): special 절 = Component 절 → Design 보기에서 숨음 → 그 절이 보이는 탭에서 잼
 
 const GAP = { cls: 'gap-block', entry: 'addGapBlock' };
 const BRIDGE = { cls: 'bridge-block', entry: 'addBridgeBlock' };
@@ -70,13 +71,16 @@ test('S2 접기 없음 — Tab 에 안 걸림 · 클릭·Enter·Space 해도 몸
 
 test('S3 넘침 — 좁은 패널 · 긴 이름 · 긴 special 제목에도 가로 넘침 0 · 제목 ellipsis', async ({ page }) => {
   const { errs, id } = await open(page, BRIDGE);
-  const out = await page.evaluate(async (id) => {
+  await page.evaluate(async (id) => {
     const { renderPanel, sec } = await import('/js/props/_panel-frame.js');
     const { blockHeaderHTML } = await import('/js/props/_helpers.js');
     document.getElementById('panel-right').style.width = '240px';
     const b = document.getElementById(id);
     const longTitle = 'Supercalifragilisticexpialidocious Antidisestablishmentarianism';   // 규칙(Title Case 2단어) 안에서 가장 긴 꼴
     renderPanel(b, { header: blockHeaderHTML({ name: '가'.repeat(60), id: b.id }), sections: [sec('size', '<div class="prop-row"><span class="prop-label">높이</span></div>'), sec('special', '<div class="prop-row">x</div>', { title: longTitle })] });
+  }, id);
+  await rpTabFor(page, '#psec-special-0-head');
+  const out = await page.evaluate(() => {
     const body = document.querySelector('#panel-right .panel-body');
     const over = [body, ...body.querySelectorAll(':scope > .prop-section')].filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.id || e.className);
     const span = document.querySelector('#psec-special-0-head > span');
@@ -90,17 +94,22 @@ test('S3 넘침 — 좁은 패널 · 긴 이름 · 긴 special 제목에도 가�
 
 test('S4 겹침 0 — 절 머리끼리 안 겹치고 패널 안 · 제목 글자 ≥ --ui-fs-10', async ({ page }) => {
   const { errs } = await open(page, BRIDGE);
-  const r = await page.evaluate(() => {
+  const one = () => page.evaluate(() => {
     const body = document.querySelector('#panel-right .panel-body');
     const P = body.getBoundingClientRect();
-    const heads = [...body.querySelectorAll('.prop-section[data-sec] > .prop-sec-head')].map((h) => h.getBoundingClientRect());
+    const all = [...body.querySelectorAll('.prop-section[data-sec] > .prop-sec-head')], vis = all.map((h) => h.getClientRects().length > 0);
+    const heads = all.filter((h, i) => vis[i]).map((h) => h.getBoundingClientRect());   // 이 보기에 보이는 머리(다른 탭 절 = display:none · rect 0)
     const probe = document.createElement('span'); probe.style.fontSize = 'var(--ui-fs-10)'; document.body.appendChild(probe);
     const minFs = parseFloat(getComputedStyle(probe).fontSize); probe.remove();
-    const fs = [...body.querySelectorAll('.prop-section[data-sec] > .prop-sec-head > .prop-section-title')].map((t) => parseFloat(getComputedStyle(t).fontSize));
+    const fs = [...body.querySelectorAll('.prop-section[data-sec] > .prop-sec-head > .prop-section-title')].filter((t) => t.getClientRects().length > 0).map((t) => parseFloat(getComputedStyle(t).fontSize));
     const overlap = []; for (let i = 1; i < heads.length; i++) if (heads[i].top < heads[i - 1].bottom - 0.5) overlap.push(i);
     const outside = heads.filter((h) => h.left < P.left - 0.5 || h.right > P.right + 0.5).length;
-    return { n: heads.length, overlap, outside, small: fs.filter((v) => v < minFs).length };
+    return { n: all.length, vis, overlap, outside, small: fs.filter((v) => v < minFs).length };
   });
+  await rpTab(page, 'design'); const d = await one();
+  await rpTab(page, 'component'); const c = await one();
+  expect(d.vis.map((v, i) => +v + +c.vis[i]), '[전제] 절 머리마다 Design·Component 둘 중 한 보기에서만 보임(다 잼)').toEqual(d.vis.map(() => 1));
+  const r = { n: d.n, overlap: [...d.overlap, ...c.overlap], outside: d.outside + c.outside, small: d.small + c.small };
   expect(r.n, '[전제] 브릿지 절 다섯').toBe(5);   /* ★기대 바뀜(dev 표준 A4 Appearance + 234 IAL Position · dev-af merge) — 재는 것(겹침·패널 밖·글자 크기) 무변 */
   expect(r.overlap, '★절 머리 겹침').toEqual([]);
   expect(r.outside, '★패널 밖 절 머리').toBe(0);
