@@ -43,7 +43,7 @@ test('A2 [지킴] 에셋 — 흐름 = 제 3칸(살아 있음 · 공통 셋 없�
     window.selectBlock('aQ'); document.activeElement?.blur?.();
   });
   await page.waitForSelector('#asset-float-toggle');
-  expect(await align(page), '★에셋 흐름 = 공용 가로 셋(씀) · 제 단추 0').toEqual({ n: 3, dis: 0, own: 0 });   /* ★기대 바뀜(C7 ③ · 13320 · pos): 에셋 제 3칸 → 공용 flow-live(#asset-align-group) */
+  expect(await align(page), '★에셋 흐름 = 공용 여섯(가로 셋 씀 · 세로 셋 흐림) · 제 단추 0').toEqual({ n: 6, dis: 3, own: 0 });   /* ★기대 바뀜(FIX-QUEUE ⓐ·V · ③ b8d87dd3c S0-5 에셋) — 현빈 13121 P2 «정렬 6 기본 활성»(STD-VS-APP-13684.md:44 · 상태 14~62) · QA-REQ-34b §A(13547·13121 P2·S0-5) «세로 쌓기 부모 = 가로 셋 산 · 세로 셋 흐림+까닭» */   /* ★기대 바뀜(C7 ③ · 13320 · pos): 에셋 제 3칸 → 공용 flow-live(#asset-align-group) */
   await page.locator('#asset-float-toggle').click();
   await expect.poll(() => align(page)).toEqual({ n: 6, dis: 0, own: 0 });
   expect(errs).toEqual([]);
