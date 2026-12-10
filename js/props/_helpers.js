@@ -1,6 +1,15 @@
 // 우측 프로퍼티 패널 공통 helper.
 // 2026-05-21 신규. RIGHT_PANEL_PROPS.md §4-4 변경 이력 hook 표준 일괄 적용.
 
+/* 흐린데 먹는 칸 0(지디 · typo DIMMED-INPUT-PATHS · DIM-INPUT-GREP) — 집안 흐림 = aria-disabled + title(disabled 0 = 맥 호버 까닭 살림)이라
+   글 칸은 Tab·치기로 «보이는 값»이 바뀌었다 → 패널 안 글 칸에 초점이 오면 흐림 안(자기·조상 aria-disabled)이면 readonly · 다시 살면 걷음(우리가 건 것만) · 칸마다 손 0 */
+if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') document.addEventListener('focusin', (e) => {
+  const t = e.target;
+  if (!(t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement) || !t.closest?.('#panel-right')) return;
+  const dim = !!t.closest('[aria-disabled="true"]');
+  if (dim && !t.readOnly) { t.readOnly = true; t.dataset.dimRo = '1'; } else if (!dim && t.dataset.dimRo) { t.readOnly = false; delete t.dataset.dimRo; }
+}, true);
+
 /**
  * 「N:M:...」 비율 문자열 → 정규화된 양수 정수 배열(개수=count).
  *   - 구분자: ':' ',' 공백(연속 허용) — `1:1:2` / `1,1,2` / `1 1 2` 모두 동일 결과.
