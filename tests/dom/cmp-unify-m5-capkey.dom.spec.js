@@ -13,6 +13,8 @@
 const { test, expect } = require('@playwright/test');
 const { PX, COLS, setup, cellSel, pickCell, cols } = require('./_cmpu-harness.js');
 const { bootApp } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');   // ★⑥ ea9db622a f6 켬(0d3262457 · 현빈 13590) — #cmp-cell-cap = prop-comparison.js Cell special 절 = Component 탭 · FIX-QUEUE ⓐ·S
+const capTab = async (page) => { await page.waitForSelector('#cmp-cell-cap', { state: 'attached', timeout: 3000 }); await rpTabFor(page, '#cmp-cell-cap'); };
 
 const FIX = JSON.parse(JSON.stringify(COLS));
 FIX[2].rows[0] = { type: 'image', text: 'NEW', imgSrc: PX, imgFit: 'cover', cap: 1 };
@@ -44,7 +46,7 @@ test('K3 패널 «그림 아래 글 쓰기» 단추(진짜 클릭) — 옛 글 �
   const errs = await setup(page, { cols: FIX });
   const row = async () => { const r = (await cols(page))[1].rows[0]; return [r.text, r.cap ?? null]; };
   await pickCell(page, 1, 0);
-  await page.waitForSelector('#cmp-cell-cap', { timeout: 3000 });   // ① 옛 글 남은 그림 칸에서도 단추가 선다
+  await capTab(page); await page.waitForSelector('#cmp-cell-cap', { timeout: 3000 });   // ① 옛 글 남은 그림 칸에서도 단추가 선다
   await page.click('#cmp-cell-cap');
   await page.waitForFunction(() => document.activeElement?.classList?.contains('cmp-img-txt'), null, { timeout: 3000 });
   expect(await page.evaluate(() => document.activeElement.textContent), '② 띠는 빈 채로(옛 글 미리 채움 0)').toBe('');
@@ -52,7 +54,7 @@ test('K3 패널 «그림 아래 글 쓰기» 단추(진짜 클릭) — 옛 글 �
   await expect.poll(row, '손 안 대고 나가면 옛 글·cap 그대로(되살림 0 · 지우기 0)').toEqual(['b0', null]);
   expect(await capOf(page, 1, 0)).toEqual({ band: null, pad: false });
   await pickCell(page, 1, 0);
-  await page.waitForSelector('#cmp-cell-cap', { timeout: 3000 });
+  await capTab(page); await page.waitForSelector('#cmp-cell-cap', { timeout: 3000 });
   await page.click('#cmp-cell-cap');
   await page.waitForFunction(() => document.activeElement?.classList?.contains('cmp-img-txt'), null, { timeout: 3000 });
   await page.keyboard.type('쓴 글');
@@ -146,7 +148,7 @@ test('K9 cap 값이 true·"1" 이어도 같은 규칙 — 캔버스 = Figma JSON
 
 /* ── 3회차(지디 2회차 리뷰 261125) ── */
 const r10 = async (page, c, r) => { const x = (await cols(page))[c].rows[r]; return { type: x.type, text: x.text, cap: x.cap ?? null, lines: x.lines ? x.lines.length : 0, imgSrc: !!x.imgSrc }; };
-const openCap = async (page, c, r) => { await pickCell(page, c, r); await page.waitForSelector('#cmp-cell-cap', { timeout: 3000 }); await page.click('#cmp-cell-cap'); await page.waitForFunction(() => document.activeElement?.classList?.contains('cmp-img-txt'), null, { timeout: 3000 }); };
+const openCap = async (page, c, r) => { await pickCell(page, c, r); await capTab(page); await page.waitForSelector('#cmp-cell-cap', { timeout: 3000 }); await page.click('#cmp-cell-cap'); await page.waitForFunction(() => document.activeElement?.classList?.contains('cmp-img-txt'), null, { timeout: 3000 }); };
 
 test('K0 cmpCapOn·cmpCapShown 진리표(양성·음성)', async ({ page }) => {
   await setup(page, { cols: FIX });

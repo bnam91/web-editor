@@ -9,6 +9,7 @@
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 const { clickAt } = require('./_click-at.js');
+const { rpTabFor } = require('./_comp-tab.js');   // ★⑥ ea9db622a f6 켬(0d3262457 · 현빈 13590) — #grb-series-a = prop-graph.js content 절 = Component 탭 · FIX-QUEUE ⓐ·S
 
 const TXT = '<b>x</b>';
 const EVIL = ['red" data-x="1', 'red;background-image:url(x)'];
@@ -46,6 +47,8 @@ test('T2b ★비교 범례 A — 패널 «시리즈 A» 칸 실타이핑 <b>x</b
   let prev = null, p = null;
   for (let k = 0; k < 40; k++) { p = await page.evaluate((id) => { const g = document.getElementById(id); g.scrollIntoView({ block: 'center' }); const r = g.querySelector('.grb-bar-fill-wrap').getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; }, id); if (prev && prev.join() === p.join()) break; prev = p; await page.waitForTimeout(150); }
   await clickAt(page, p[0], p[1], { sel: '.graph-block' }, { label: '비교 그래프 고르기' });
+  await page.waitForSelector('#grb-series-a', { state: 'attached', timeout: 3000 });   // 패널이 그려진 뒤 탭을 고른다
+  await rpTabFor(page, '#grb-series-a');
   const inp = page.locator('#grb-series-a'); await inp.scrollIntoViewIfNeeded(); await inp.click(); await page.keyboard.press('Meta+a'); await page.keyboard.type(TXT); await page.keyboard.press('Enter');
   await expect.poll(() => page.evaluate((id) => { const e = document.getElementById(id).querySelector('.grb-pair-legend-item'); return e ? { text: e.textContent.trim(), b: e.querySelectorAll('b').length } : null; }, id)).toEqual({ text: TXT, b: 0 });
   expect(errs).toEqual([]);

@@ -7,6 +7,7 @@
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 const { clickAt } = require('./_click-at.js');
+const { rpTabFor } = require('./_comp-tab.js');   // ★⑥ ea9db622a f6 켬(0d3262457 · 현빈 13590) — 데이터 줄 라벨 칸 = content 절 = Component 탭 · FIX-QUEUE ⓐ·S
 const EVIL = '<b>x</b>';
 
 async function setup(page, chartType) {
@@ -33,6 +34,8 @@ async function stable(page, id, sel, i = 0) {
 async function select(page, id, sel) {
   const p = await stable(page, id, sel, 0);
   await clickAt(page, p.x, p.y, { sel: '.graph-block' }, { label: '그래프 선택' });
+  await page.waitForSelector('.grb-data-label-input', { state: 'attached', timeout: 3000 });
+  await rpTabFor(page, '.grb-data-label-input');
   await page.waitForSelector('.grb-data-label-input', { timeout: 3000 });
 }
 const look = (page, id, sel) => page.evaluate(([id, sel]) => { const e = document.getElementById(id).querySelectorAll(sel)[0]; return { text: e.textContent, kids: e.children.length }; }, [id, sel]);
