@@ -42,6 +42,13 @@ for (const [nn, add, cls, p, hexId] of [['28', 'addFrameBlock()', 'frame-block',
     await clickEl(page, `document.getElementById('${p}-add')`); await settle(page, nn);
     const s1 = await head(page, hexId); console.log(`DBG T1 ${nn} s1 ` + JSON.stringify(s1));
     expect([s1.hex !== null, s1.hid, s1.bs && s1.bs.map((b) => [b.id, b.exp])], '★켬 = 칠 생김 · 토글 열림').toEqual([true, null, [[`${p}-toggle`, 'true']]]);
+    /* ★새 동작(현빈 13540 ① · 지디 리뷰 ④) — 머리 토글 = 접었다 폈다만: 접어도 칠 지움 0 · 숨김 키 0 · 값 같음(양성대조 = 옛 판 C8 9cb66a7b9 = 토글 끔 → 숨김 키 1 → 빨강) */
+    await clickEl(page, `document.getElementById('${p}-toggle')`); await settle(page, nn);
+    const sf = await head(page, hexId); console.log(`DBG T1 ${nn} sf ` + JSON.stringify(sf));
+    expect([sf.bs && sf.bs.map((b) => [b.id, b.exp]), sf.hid, sf.hex], '★머리 토글 = 접기만(칠 지움 0 · 숨김 0 · 값 같음)').toEqual([[[`${p}-toggle`, 'false']], null, s1.hex]);
+    await clickEl(page, `document.getElementById('${p}-toggle')`); await settle(page, nn);
+    const su = await head(page, hexId);
+    expect([su.bs && su.bs.map((b) => [b.id, b.exp]), su.hid], '★다시 펼침 = 토글 열림 · 숨김 0').toEqual([[[`${p}-toggle`, 'true']], null]);
     /* ★기대 바뀜(현빈 13540 ① «Fill 머리 토글 = 접었다 폈다만 · 잠시 빼기 = 눈 엔드슬롯» · _fill-section.js:118) — 끔/다시 켬 = ${p}-eye 길 · 단언 그대로 */
     await clickEl(page, `document.getElementById('${p}-eye')`); await settle(page, nn);
     const s2 = await head(page, hexId); console.log(`DBG T1 ${nn} s2 ` + JSON.stringify(s2));
