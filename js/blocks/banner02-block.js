@@ -146,7 +146,8 @@ function renderBanner02(block) {
   block.style.overflow = 'hidden';
   block.style.borderRadius = cornersCss(readCorners(d, 'radius', radius), radius);   // 모서리 따로(7-3) — 꺼짐 = 옛 한 값 그대로
   block.style.background = bg;
-  block.style.width = '100%';
+  /* P7 ⓑ — 자유 프레임 직속 absolute 에 굳힌 px 폭(block-factory.js ⓑ 지디 261125 · 새로 넣을 때 Fill → Fixed)은 다시 그리기·rebind 가 100% 로 되돌리지 않는다 */
+  if (!(window.gridFreeFrameChild?.(block) && /px$/.test(block.style.width))) block.style.width = '100%';
   block.style.maxWidth = designW + 'px';
   block.style.margin = '0 auto';
   /* ★「패딩 제외(full-bleed)」 — 에셋블럭 패턴 미러의 «세 번째» 답습 (2026-09-10 현빈 지시).
