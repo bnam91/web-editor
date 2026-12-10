@@ -292,7 +292,7 @@ function showSimpleCardProperties(block, expandCardArg) {
 
   const isBoth = labelPos === 'both';
   const _descOn = !!block.querySelector('.cvb-card-desc');   // 지디 조건부 칸 ③ — 설명 요소(렌더러가 글 있을 때만 그림 · 옛 저장본 desc)가 없으면 설명 색 = 흐림+까닭(C34 꼴)
-  const _topDis = isBoth ? '' : ' disabled aria-disabled="true"';   // 지디 조건부 칸 — 상단 라벨 배경 = «위+아래» 꼴의 위 슬롯만 그림 → 밖이면 흐림+까닭(C34 꼴)
+  const _topDis = isBoth ? '' : ' aria-disabled="true"';   // disabled 0(맥 호버 title 살림 · C34·281 F2 · imghex 꼴) — 막기 = 처리기 첫 줄 가드   // 지디 조건부 칸 — 상단 라벨 배경 = «위+아래» 꼴의 위 슬롯만 그림 → 밖이면 흐림+까닭(C34 꼴)
   const cardItemsHtml = cards.map((card, i) => {
     const imgScale = Math.min(400, Math.max(100, parseInt(card.imgScale) || 100));
     const fold = cvbCardFold(card, i, isBoth, _cvbExpanded(block));
@@ -594,7 +594,7 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
       /* 공용 S14(RPQA-G1-BUBBLE-01) — 제목/설명 색 = 글 부위 색 둘 → Fill 밖 «Selection Colors»(칸 꼴·id·배선 그대로 · 숨김 모드 흐림 = 옛 글 영역 묶음과 같은 _taDim) */
       sec(_f6 ? 'special' : 'selection', selectionColorsSectionHTML([
         { label: '제목 색', html: window.colorFieldHTML({ idPrefix: 'cvb-title-color', hex: titleColor, alpha: false, ids: { color: 'cvb-title-color-pick', hex: 'cvb-title-color-hex' }, gradientCss: /^#[0-9a-f]{6}$/i.test(titleColor) ? '' : titleColor }) },
-        { label: '설명 색', html: _descOn ? window.colorFieldHTML({ idPrefix: 'cvb-desc-color', hex: descColor, alpha: false, ids: { color: 'cvb-desc-color-pick', hex: 'cvb-desc-color-hex' }, gradientCss: /^#[0-9a-f]{6}$/i.test(descColor) ? '' : descColor }) : window.colorFieldHTML({ idPrefix: 'cvb-desc-color', hex: descColor, alpha: false, ids: { color: 'cvb-desc-color-pick', hex: 'cvb-desc-color-hex' }, gradientCss: /^#[0-9a-f]{6}$/i.test(descColor) ? '' : descColor }).replace(/<(input|button)\b/g, '<$1 disabled aria-disabled="true"').replace('class="prop-color-field"', `class="prop-color-field" title="${DESC_WHY}" style="opacity:var(--ui-disabled-opacity)"`), ...(_descOn ? {} : { title: DESC_WHY }) },
+        { label: '설명 색', html: _descOn ? window.colorFieldHTML({ idPrefix: 'cvb-desc-color', hex: descColor, alpha: false, ids: { color: 'cvb-desc-color-pick', hex: 'cvb-desc-color-hex' }, gradientCss: /^#[0-9a-f]{6}$/i.test(descColor) ? '' : descColor }) : window.colorFieldHTML({ idPrefix: 'cvb-desc-color', hex: descColor, alpha: false, ids: { color: 'cvb-desc-color-pick', hex: 'cvb-desc-color-hex' }, gradientCss: /^#[0-9a-f]{6}$/i.test(descColor) ? '' : descColor }).replace(/<(input|button)\b/g, '<$1 aria-disabled="true"').replace('class="prop-color-field"', `class="prop-color-field" aria-disabled="true" title="${DESC_WHY}" style="opacity:var(--ui-disabled-opacity)"`), ...(_descOn ? {} : { title: DESC_WHY }) },
       ], { wrapStyle: _taDim }), _f6 ? { title: 'Card' } : {}),   // F6-b — 제목/설명 색 = 카드 부위 색 → 깃발 켬 = Component «Card»(13590 · id·배선 무변)
     ],
   });
@@ -848,7 +848,7 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
       parse: parseRawBg,
       format: (v) => _hexBox(v),
       getCurrent: () => block.dataset.textBgTop || '',
-      onApply: (v) => { if (topSwatch) topSwatch.style.background = v || 'transparent'; },
+      onApply: (v) => { if (block.dataset.labelPos !== 'both') return; if (topSwatch) topSwatch.style.background = v || 'transparent'; },   // 조건부 칸 가드
       onCommit: (v) => setTopBg(v, true),
     });
   }
@@ -856,7 +856,7 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
     topPick.addEventListener('input',  () => setTopBg(topPick.value, false));
     topPick.addEventListener('change', () => window.pushHistory?.('상단 라벨 배경'));
   }
-  if (topClear) topClear.addEventListener('click', () => setTopBg('', true));
+  if (topClear) topClear.addEventListener('click', () => { if (topClear.getAttribute('aria-disabled') === 'true') return; setTopBg('', true); });
   // ── 그라데이션 미세조정 (방향 프리셋 + 강도/시작위치 슬라이더) ─────────────────
   // dataset.textBg(렌더 소스) = _cvbBuildGrad(gradDir, gradStopPos, gradOpacity) 재조립.
   // gradDir==='' (半, 방향 없음) → 단색 rgba(0,0,0,op). 그 외 → linear-gradient.
