@@ -25,9 +25,9 @@ const setNum = (page, id, v) => page.evaluate(([id, v]) => { const n = document.
 /* [이름, 만들기, class, 패널 함수, 접두, 모서리 칸 있나, 흐린 모서리 단추(★기대 바뀜 12777 R3 · 10626399e 빨강 → 범위 30 안 반지름 못 받는 블럭 = Corner radius 칸·모서리 단추 흐림 · 시안 appearance_v1 현빈 11848)] */
 for (const [name, add, cls, show, pfx, radius, dim = false] of [
   ['gap', 'window.addGapBlock()', 'gap-block', 'showGapProperties', 'gap', false, true],
-  ['bridge', 'window.addBridgeBlock()', 'bridge-block', 'showBridgeProperties', 'brg', false, true],   // ★기대 바뀜(FIX-QUEUE ⓐ·V · ⑥ F6 5b693c6dc std366) — 현빈 11848 «못 받는 칸 숨기지 말고 흐림»(0914-OPEN-HB-ROWS:85 RP-UNSUPPORTED-FIELDS-DIM-NOT-HIDE-01) · gap·quote 와 같은 꼴
+  ['bridge', 'window.addBridgeBlock()', 'bridge-block', 'showBridgeProperties', 'brg', false, true],   // ★기대 바뀜(FIX-QUEUE ⓐ·V · ⑥ F6 5b693c6dc std366) — 판정표 STD-VS-APP-13684-JUDGED:14·109 «261210 정정 32 graph·45 bridge = A → D 흐림»(11848 «못 받는 칸 숨기지 말고 흐림») · 코드 block-factory.js:1410·1438~1440(브리지 = 가로 늘림 그리기 · 반지름 그리기 없음)
   ['divider', 'window.addDividerBlock()', 'divider-block', 'showDividerProperties', 'dvd', false],
-  ['graph', 'window.addGraphBlock()', 'graph-block', 'showGraphProperties', 'grb', false, true],   // ★기대 바뀜(FIX-QUEUE ⓐ·V · ⑥ F6 f1a8fa4be std366) — 현빈 11848 «못 받는 칸 숨기지 말고 흐림» · 같음
+  ['graph', 'window.addGraphBlock()', 'graph-block', 'showGraphProperties', 'grb', false, true],   // ★기대 바뀜(FIX-QUEUE ⓐ·V · ⑥ F6 f1a8fa4be std366) — 판정표 261210 정정 32·45 D · 코드 editor-graph.css:19(border-radius 0) · prop-graph.js:573(appearanceSectionHTML std366 · radius 없음 = 흐린 모서리)
   ['quote', 'window.addQuoteBlock()', 'quote-block', 'showQuoteProperties', 'qt', false, true],
   ['chat', 'window.addChatBlock()', 'chat-block', 'showChatProperties', 'chb', true],
 ]) {

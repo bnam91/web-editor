@@ -15,6 +15,9 @@ async function scene(page) {
   });
   return errs;
 }
+/* ★지디 V 리뷰 덧(REVIEW-FIXQ-V-f4 · 셈만으로는 축 뒤집힘이 초록) — 어느 셋: 가로(l·c·r) = 씀 · 세로(t·m·b) = 흐림(QA-REQ-34b:36 세로 쌓기 부모) */
+const axisOf = (page) => page.evaluate(() => { const b = [...document.querySelectorAll('#panel-right [data-float-align]')]; const k = (f) => b.filter(f).map((x) => x.dataset.floatAlign).sort(); return { live: k((x) => !x.disabled), dim: k((x) => x.disabled) }; });
+const AX_H = { live: ['c', 'l', 'r'], dim: ['b', 'm', 't'] };
 const align = (page) => page.evaluate(() => {
   const sec = document.querySelector('#panel-right .prop-section[data-sec="position"]');
   const fl = [...(sec?.querySelectorAll('[data-float-align]') || [])];
@@ -44,6 +47,7 @@ test('A2 [지킴] 에셋 — 흐름 = 제 3칸(살아 있음 · 공통 셋 없�
   });
   await page.waitForSelector('#asset-float-toggle');
   expect(await align(page), '★에셋 흐름 = 공용 여섯(가로 셋 씀 · 세로 셋 흐림) · 제 단추 0').toEqual({ n: 6, dis: 3, own: 0 });   /* ★기대 바뀜(FIX-QUEUE ⓐ·V · ③ b8d87dd3c S0-5 에셋) — 현빈 13121 P2 «정렬 6 기본 활성»(STD-VS-APP-13684.md:44 · 상태 14~62) · QA-REQ-34b §A(13547·13121 P2·S0-5) «세로 쌓기 부모 = 가로 셋 산 · 세로 셋 흐림+까닭» */   /* ★기대 바뀜(C7 ③ · 13320 · pos): 에셋 제 3칸 → 공용 flow-live(#asset-align-group) */
+  expect(await axisOf(page), '★에셋 어느 셋 — 가로 씀 · 세로 흐림').toEqual(AX_H);
   await page.locator('#asset-float-toggle').click();
   await expect.poll(() => align(page)).toEqual({ n: 6, dis: 0, own: 0 });
   expect(errs).toEqual([]);
