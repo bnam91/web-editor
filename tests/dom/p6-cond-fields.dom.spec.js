@@ -25,7 +25,7 @@ async function infoScene(page) {
     const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec);
     window.addInfoCardBlock();
     const b = [...document.querySelectorAll('#canvas .infocard-block')].pop(); b.id = 'cfB';
-    window.deselectAll(); window.showInfoCardProperties(b); window.clearHistory?.();
+    window.deselectAll(); window.selectBlock('cfB'); window.showInfoCardProperties(b); window.clearHistory?.();   // 고름 = 사람 클릭 꼴 — 안 고르면 ⌘Z 복원(history.js restoreSnapshot → deselectAll · _restoreSelection 고름 없음)이 패널을 페이지로 바꿔 #ifc-variant 가 사라진다(F1b 둘째 꼴 30s · f4)
   });
   return errs;
 }
@@ -101,8 +101,11 @@ test('F1a 인포카드 강조 — 스탯 꼴(조건 밖) = 흐림+까닭 · 눌�
 test('F1b 인포카드 강조 — 가격·리뷰 꼴(조건 안) = 산 칸 · 칠함 · ⌘Z 한 걸음', async ({ page }) => {
   const errs = await infoScene(page);
   for (const v of ['price', 'review']) {
+    /* 꼴마다 «지금 블럭의» 패널이 그려졌는지(#ifc-variant 값 = 블럭 꼴) 기다린 뒤 탭 — 앞 꼴 ⌘Z 뒤 패널 다시 그림 · 고정 sleep 0 */
+    await page.waitForFunction(() => { const s = document.getElementById('ifc-variant'), b = document.getElementById('cfB'); return !!s && !!b && s.value === (b.dataset.variant || s.value); });
     await rpTabFor(page, '#ifc-variant');
     await page.selectOption('#ifc-variant', v);
+    await page.waitForFunction((v) => document.getElementById('ifc-variant')?.value === v, v);   // change → updateInfoCardBlock → 패널 다시 그림(prop-infocard.js:88) 뒤 새 select
     await expect(page.locator(ACC), `${v} 꼴 = 강조 칸 산다`).toBeEnabled();
     await expect.poll(() => ds(page, 'variant')).toBe(v);
     await rpTabFor(page, ACC);
