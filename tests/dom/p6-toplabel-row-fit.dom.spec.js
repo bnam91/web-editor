@@ -50,7 +50,8 @@ test('T2 라벨 위치 위+아래(줄 살아 있음) · 그 밖(줄 흐림) 둘 
   const errs = await cardScene(page, 'both');
   expectFit(await fit(page), '위+아래');
   await page.evaluate(() => { const b = document.getElementById('cvb_p6b'); b.dataset.labelPos = 'bottom'; window.showSimpleCardProperties(b); });
-  await page.waitForFunction(() => document.getElementById('cvb-text-bg-top-clear')?.closest('#panel-right'));
+  /* 다시 그린 «새» 패널을 기다림 — 옛 ✕ 도 #panel-right 안이라 옛 줄로는 바로 참(f4 검토) · 아래 위치 = 흐림(aria-disabled · c6296e50d)이 실제로 그려졌는지까지 */
+  await page.waitForFunction(() => document.getElementById('cvb-text-bg-top-clear')?.getAttribute('aria-disabled') === 'true');
   await rpTabFor(page, ROW);
   await expect(page.locator(ROW), '[전제] 아래 위치에서도 ✕ 보임').toBeVisible();
   expectFit(await fit(page), '아래(흐림)');
@@ -79,5 +80,28 @@ test('T3 회귀 — 알파 든 색 칸은 새 선택자에 안 걸림(옛 min-wi
     expect(f.minW, `★옛 바닥값 그대로(0 아님) ${JSON.stringify(f)}`).not.toBe('0px');
     expect(f.cols, `★알파 칼럼 포함 3칸 이상 ${JSON.stringify(f)}`).toBeGreaterThanOrEqual(3);
   }
+  /* ★위 고리는 늘 참(프레임 패널엔 ✕ 형제가 없어 + 조건에서 이미 빠짐 — f4 검토) → «알파 든 칸 + 같은 줄 ✕» 를 보이는 절 안에 잠깐 지어 :not(알파) 절을 진짜로 잰다
+     양성 짝 = 같은 칸에서 알파만 뺀 것(걸려야 함 · 선택자가 아예 안 먹으면 여기서 빨강) */
+  const syn = await page.evaluate((sel) => {
+    const f = [...document.querySelectorAll('#panel-right .prop-section[data-sec] .prop-color-field')].find((x) => x.querySelector(':scope > .prop-color-alpha') && x.getClientRects().length);
+    if (!f) return null;
+    const mk = (keepAlpha) => {
+      const row = document.createElement('div'); row.className = 'prop-color-row'; row.innerHTML = '<span class="prop-label">p6</span>';
+      const c = f.cloneNode(true); c.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id')); c.removeAttribute('id');
+      if (!keepAlpha) c.querySelector(':scope > .prop-color-alpha')?.remove();
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'prop-align-btn prop-align-btn--aux'; x.textContent = '✕';
+      row.append(c, x); f.parentElement.after(row);
+      const cs = getComputedStyle(c), o = { hit: c.matches(sel), minW: cs.minWidth, cols: cs.gridTemplateColumns.split(' ').length };
+      row.remove(); return o;
+    };
+    return { alpha: mk(true), plain: mk(false) };
+  }, sel);
+  expect(syn, '[전제] 보이는 절 안 알파 든 색 칸').not.toBeNull();
+  expect(syn.plain.hit, `★양성 짝 — 알파 없는 칸 + ✕ = 새 선택자에 걸림 ${JSON.stringify(syn)}`).toBe(true);
+  expect(syn.plain.minW, `★양성 짝 — 바닥값 0 ${JSON.stringify(syn)}`).toBe('0px');
+  expect(syn.plain.cols, `★양성 짝 — 알파 칼럼 걷힘(2칸) ${JSON.stringify(syn)}`).toBe(2);
+  expect(syn.alpha.hit, `★알파 든 칸 + ✕ = 안 걸림(:not 절) ${JSON.stringify(syn)}`).toBe(false);
+  expect(syn.alpha.minW, `★알파 든 칸 + ✕ = 옛 바닥값(0 아님) ${JSON.stringify(syn)}`).not.toBe('0px');
+  expect(syn.alpha.cols, `★알파 든 칸 + ✕ = 3칸 그대로 ${JSON.stringify(syn)}`).toBe(3);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
