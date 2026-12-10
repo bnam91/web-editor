@@ -520,6 +520,8 @@ export function frameGridBlockBg(host) {
   w.dataset.gridBbg = '1';
   w.dataset.clipContent = 'false';   // 호스트(clipContent false)의 넘친 글을 감싼 틀이 자르지 않게(지디 105 리뷰)
   host.parentElement.insertBefore(w, host); w.appendChild(host);
+  /* 13249 ⑩(지디 판) — 사람이 켤 때만 감싼 틀 패딩 30(옛 문서·로드·끄기 손 0 · 이력 = 부르는 쪽 _commit 한 칸) · 좌우 = 프레임 패널 applyPadX 와 같은 풀블리드 꼴(DOM 안에 든 뒤 재야 섹션 패딩이 읽힘) */
+  w.dataset.padY = w.dataset.padX = '30'; w.style.padding = '30px'; frameGridBbgBleed(w);
   w._subSecBound = false; window.bindFrameDropZone?.(w);
   window.buildLayerPanel?.(); window.scheduleAutoSave?.();
   return w;
