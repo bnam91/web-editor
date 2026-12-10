@@ -10,6 +10,7 @@ import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillLast, fillHidd
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A4 Opacity · std128-W4 모 칸)
 import { layoutPadSlotHTML, wireLayoutSection } from './_layout-section.js';   // rpqa g4#40 — Padding 절(prop-innercard 꼴)
 
+const ACCENT_WHY = '가격·리뷰 꼴에서만 써요';
 const _VARIANTS = [
   { id: 'countup', label: '스탯' },
   { id: 'price',   label: '가격' },
@@ -24,6 +25,7 @@ const _FIELDS = {
 
 export function showInfoCardProperties(block) {
   const variant = block.dataset.variant || 'countup';
+  const _accOff = variant !== 'price' && variant !== 'review';   // 지디 조건부 칸 — 강조 색은 가격(할인율)·리뷰(별)만 그림 → 밖이면 흐림+까닭(C34 꼴) · 꼴 바꾸면 패널 다시 그림(#ifc-variant)
   let data = {};
   try { data = JSON.parse(block.dataset.data || '{}'); } catch (_) {}
   const _esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -71,7 +73,7 @@ export function showInfoCardProperties(block) {
       /* A11(지디 261129) — 카드 배경 = 표준 Fill 겹 on 기존 bg 키(빈 = 칠 없음 = 옛 모습) · 부위 색 셋 = Selection Colors(R-2 «Fill 아래» 자리 바꿈 · 되돌리기 = 아래 sec('selection' → sec('fill' 한 줄) */
       sec('fill', fillSectionHTML({ prefix: 'ifc-fill', std: _f6, ...(_f6 ? { hiddenWhy: '', hidden: fillHiddenOf(block) } : {}), on: !!bgc, colorHtml: colorFieldHTML({ idPrefix: 'ifc-bg', hex: bgc || '#ffffff', alpha: parseAlphaFromColor(bgc) }) }), { headTools: fillHeadToolsHTML({ prefix: 'ifc-fill', std: _f6, on: !!bgc }) }),   // F6-b — 깃발 켬 = 머리 접기 토글(fill_v1.11)
       sec(_f6 ? 'special' : 'selection', `
-      <div class="prop-row"><span class="prop-label" title="Accent">강조</span>${colorFieldHTML({ idPrefix: 'ifc-accent', hex: accent, alpha: parseAlphaFromColor(accent) })}</div>
+      <div class="prop-row"${_accOff ? ` aria-disabled="true" title="${ACCENT_WHY}"` : ''}><span class="prop-label" title="${_accOff ? ACCENT_WHY : 'Accent'}">강조</span>${_accOff ? colorFieldHTML({ idPrefix: 'ifc-accent', hex: accent, alpha: parseAlphaFromColor(accent) }).replace(/<(input|button)\b/g, '<$1 aria-disabled="true"').replace('class="prop-color-field"', `class="prop-color-field" title="${ACCENT_WHY}" style="opacity:var(--ui-disabled-opacity)"`) : colorFieldHTML({ idPrefix: 'ifc-accent', hex: accent, alpha: parseAlphaFromColor(accent) })}</div>
       <div class="prop-row"><span class="prop-label" title="Text">글자</span>${colorFieldHTML({ idPrefix: 'ifc-text', hex: text, alpha: parseAlphaFromColor(text) })}</div>
       <div class="prop-row"><span class="prop-label" title="Sub">보조</span>${colorFieldHTML({ idPrefix: 'ifc-sub', hex: sub, alpha: parseAlphaFromColor(sub) })}</div>`, _f6 ? { title: 'Card' } : {}),   // F6-b — 부위 색 셋 = 블럭 전용 칸 → Component «Card»(13590 · id·배선 무변 · 자리만)
       sec('appearance', appearanceSectionHTML({ prefix: 'ifc', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: _f6 }), { ..._fd, headTools: appearanceHeadToolsHTML({ prefix: 'ifc' }) }),   // std128-W4 모 칸 — 다른 블럭 A4 와 같은 Opacity 만(모서리 없음 · 공용 readBlockOpacity/setBlockOpacity · 새 키 0)
@@ -117,7 +119,7 @@ export function showInfoCardProperties(block) {
     if (!document.getElementById(prefix + '-color')) return;
     wireColorField(prefix, {
       initialAlpha: parseAlphaFromColor(block.dataset[key] || ''),
-      onApply: (c) => { block.dataset[key] = c; window.renderInfoCardBlock?.(block); },
+      onApply: (c) => { if (key === 'accentColor' && !['price', 'review'].includes(block.dataset.variant)) return; block.dataset[key] = c; window.renderInfoCardBlock?.(block); },   // 조건부 칸 가드 — 흐린 강조 칸은 값 안 받음
       onCommit: () => { window.pushHistory?.(); window.scheduleAutoSave?.(); },
     });
   };
