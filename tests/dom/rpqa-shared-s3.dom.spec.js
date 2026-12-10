@@ -26,12 +26,14 @@ for (const [name, add, cls, fn] of [
     const errs = await open(page, add, cls, fn);
     const r = await page.evaluate(() => {
       const fs = (el) => el && getComputedStyle(el).fontSize;
-      const lab = [...document.querySelectorAll('#panel-right .prop-label')].find((l) => l.offsetParent);
-      return { fx: [...document.querySelectorAll('#panel-right .ui-fx-row-label')].map(fs), label: fs(lab) };
+      /* FIXQ-0914 ⓐ(지디 OK) — a8df679ca(③ f3 켬): mockup .prop-label 이 Component 로 이사 → Design 보기 보이는 라벨 0 ⇒ 기준 = 라벨 크기 토큰 var(--ui-fs-base) 의 패널 안 계산값(.prop-label 규칙 = 같은 토큰 · editor-props.css:154 · 다음 이사에도 안 깨짐) */
+      const pr = document.createElement('span'); pr.style.fontSize = 'var(--ui-fs-base)'; document.getElementById('panel-right').appendChild(pr);
+      const base = fs(pr); pr.remove();
+      return { fx: [...document.querySelectorAll('#panel-right .ui-fx-row-label')].map(fs), label: base };
     });
     console.log('S3', name, JSON.stringify(r));
     expect(r.fx.length, '효과 줄 이름 있음').toBeGreaterThan(0);
-    for (const f of r.fx) expect(f, '효과 줄 이름 크기').toBe(r.label);
+    for (const f of r.fx) expect(f, '효과 줄 이름 크기 = 라벨 크기(--ui-fs-base)').toBe(r.label);
     expect(errs, errs.join('\n')).toEqual([]);
   });
 }
