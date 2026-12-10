@@ -48,7 +48,7 @@ async function cardScene(page, opts = {}) {
 
 const tip = (page) => page.evaluate(() => window.getHistoryTip());
 /* 칸 상태 — 입력 · 칸(.prop-color-field) · 감싸개(줄) 세 곳 */
-const state = (page, hexSel) => page.evaluate((s) => {
+const state = (page, hexSel) => page.evaluate((s) => {   // dis(disabled 속성)는 안 잼 — 집 규칙 = aria-disabled
   const h = document.querySelector(s), f = h.closest('.prop-color-field'), w = f.parentElement.closest('.prop-row, .prop-color-row');
   return { dis: h.disabled, aria: h.getAttribute('aria-disabled'), fTitle: f.title, wTitle: w.title };
 }, hexSel);
@@ -76,10 +76,10 @@ async function liveEdit(page, hexSel, val, read) {
   const t2 = await tip(page);
   expect([t2.pos - t1.pos, t2.len - t1.len], '⌘Z = 한 칸 아래 · 칸 수 그대로').toEqual([-1, 0]);
 }
-const expectLive = async (page, hexSel) => expect(await state(page, hexSel), '조건 안 = 산 칸').toMatchObject({ dis: false, aria: null, fTitle: '' });
+const expectLive = async (page, hexSel) => expect(await state(page, hexSel), '조건 안 = 산 칸').toMatchObject({ aria: null, fTitle: '' });
 async function expectDim(page, hexSel, why) {
   await rpTabFor(page, hexSel);
-  expect(await state(page, hexSel), '조건 밖 = 흐림+까닭').toEqual({ dis: true, aria: 'true', fTitle: why, wTitle: why });
+  expect(await state(page, hexSel), '조건 밖 = 흐림+까닭').toMatchObject({ aria: 'true', fTitle: why, wTitle: why });
 }
 
 const accRead = (page) => page.evaluate(() => { const b = document.getElementById('cfB'); const e = b.querySelector('.ifc-discount') || b.querySelector('.ifc-stars span'); return e ? getComputedStyle(e).color : 'none'; });
@@ -117,7 +117,15 @@ test('F2a 카드 상단 라벨 배경 — 라벨 아래(조건 밖) = 흐림+까
   expect(await ds(page, 'labelPos'), '[전제] 라벨 위+아래 아님').not.toBe('both');
   await expectDim(page, TOP, TOP_WHY);
   await rpTabFor(page, '#cvb-text-bg-top-clear');
-  await expect(page.locator('#cvb-text-bg-top-clear'), '✕ 도 흐림').toBeDisabled();
+  await expect(page.locator('#cvb-text-bg-top-clear'), '✕ 도 흐림(aria-disabled · 까닭)').toHaveAttribute('aria-disabled', 'true');
+  await expect(page.locator('#cvb-text-bg-top-clear')).toHaveAttribute('title', TOP_WHY);
+  await page.evaluate(() => { const b = document.getElementById('cfB'); b.dataset.textBgTop = '#00ff00'; window.renderCanvas(b); window.showSimpleCardProperties(b); window.clearHistory?.(); });
+  await rpTabFor(page, '#cvb-text-bg-top-clear');
+  const [k0, kt0] = [await topRead(page), await tip(page)];
+  await page.locator('#cvb-text-bg-top-clear').click({ force: true });
+  expect([await ds(page, 'textBgTop'), await topRead(page), await tip(page)], '✕ 눌러도 무변').toEqual(['#00ff00', k0, kt0]);
+  await page.evaluate(() => { const b = document.getElementById('cfB'); delete b.dataset.textBgTop; window.renderCanvas(b); window.showSimpleCardProperties(b); window.clearHistory?.(); });
+  await expectDim(page, TOP, TOP_WHY);
   const [c0, t0] = [await topRead(page), await tip(page)];
   await poke(page, TOP, '#ff0000');
   expect([await ds(page, 'textBgTop'), await topRead(page), await tip(page)], '값·칠·이력 무변').toEqual([null, c0, t0]);
