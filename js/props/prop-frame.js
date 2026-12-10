@@ -74,7 +74,7 @@ function _headerHTML(el, mode) {
   const defaultName = isBanner ? 'Banner' : (isBuzz ? 'Buzz' : 'Frame');
   return blockHeaderHTML({
       icon: `          ${icon}`,
-      name: el.dataset.layerName,
+      name: el.dataset.gridCell === 'true' && window.frameGridCellDisplayName ? window.frameGridCellDisplayName(el) : el.dataset.layerName,   // 13249 ⑪ — 새 그리드 칸 = 레이어 줄과 같은 이름(A•2 · 바꾼 이름은 그대로 · layer-panel-items.js:903)
       defaultName: defaultName,
       id: id,
     });
