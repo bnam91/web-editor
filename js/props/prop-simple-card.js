@@ -206,6 +206,8 @@ function _showCvbCardSel(block, ix) {
   window.showCvbGutters?.(block);
 }
 
+const TOP_BG_WHY = '라벨이 위·아래일 때만 써요';
+const DESC_WHY = '설명이 있는 카드에서만 써요';
 function showSimpleCardProperties(block, expandCardArg) {
   if (expandCardArg === null) JSON.parse(block.dataset.cards || '[]').forEach((_, i) => _cvbSetExpanded(block, i, false));
   else if (Number.isInteger(expandCardArg)) _cvbSetExpanded(block, expandCardArg, true);
@@ -289,6 +291,8 @@ function showSimpleCardProperties(block, expandCardArg) {
   const iconBg    = isIconBgTransparent ? (block.dataset.iconBgLast || '#eeeeee') : iconBgRaw;
 
   const isBoth = labelPos === 'both';
+  const _descOn = !!block.querySelector('.cvb-card-desc');   // 지디 조건부 칸 ③ — 설명 요소(렌더러가 글 있을 때만 그림 · 옛 저장본 desc)가 없으면 설명 색 = 흐림+까닭(C34 꼴)
+  const _topDis = isBoth ? '' : ' disabled aria-disabled="true"';   // 지디 조건부 칸 — 상단 라벨 배경 = «위+아래» 꼴의 위 슬롯만 그림 → 밖이면 흐림+까닭(C34 꼴)
   const cardItemsHtml = cards.map((card, i) => {
     const imgScale = Math.min(400, Math.max(100, parseInt(card.imgScale) || 100));
     const fold = cvbCardFold(card, i, isBoth, _cvbExpanded(block));
@@ -576,21 +580,21 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
         <input type="text" class="prop-color-hex" id="cvb-text-bg-raw" value="${_hexBox(block.dataset.textBg || '').replace(/"/g, '&quot;')}" placeholder="hex / rgba / linear-gradient(...)" title="${(block.dataset.textBg || '').replace(/"/g, '&quot;')}">
         </div>
       </div>
-      <div class="prop-color-row" title="상단 라벨(위쪽 라벨)만 별도 배경색. 비우면 '라벨 배경'을 그대로 사용.">
+      <div class="prop-color-row" title="${isBoth ? "상단 라벨(위쪽 라벨)만 별도 배경색. 비우면 '라벨 배경'을 그대로 사용." : TOP_BG_WHY}"${isBoth ? '' : ' aria-disabled="true"'}>
         <span class="prop-label">상단 라벨 배경</span>
-        <div class="prop-color-field">
+        <div class="prop-color-field"${isBoth ? '' : ` title="${TOP_BG_WHY}" style="opacity:var(--ui-disabled-opacity)"`}>
         <div class="prop-color-swatch" id="cvb-text-bg-top-swatch" style="background:${(block.dataset.textBgTop || 'transparent').replace(/"/g, '&quot;')}">
-          <input type="color" id="cvb-text-bg-top-pick" value="${/^#[0-9a-fA-F]{6}$/.test(block.dataset.textBgTop || '') ? block.dataset.textBgTop : '#ffffff'}">
+          <input type="color" id="cvb-text-bg-top-pick"${_topDis} value="${/^#[0-9a-fA-F]{6}$/.test(block.dataset.textBgTop || '') ? block.dataset.textBgTop : '#ffffff'}">
         </div>
-        <input type="text" class="prop-color-hex" id="cvb-text-bg-top-raw" value="${_hexBox(block.dataset.textBgTop || '').replace(/"/g, '&quot;')}" placeholder="상속" title="${(block.dataset.textBgTop || '').replace(/"/g, '&quot;')}">
+        <input type="text" class="prop-color-hex" id="cvb-text-bg-top-raw"${_topDis} value="${_hexBox(block.dataset.textBgTop || '').replace(/"/g, '&quot;')}" placeholder="상속" title="${(block.dataset.textBgTop || '').replace(/"/g, '&quot;')}">
         </div>
-        <button class="prop-align-btn prop-align-btn--aux" id="cvb-text-bg-top-clear" title="해제(상속)">✕</button>
+        <button class="prop-align-btn prop-align-btn--aux" id="cvb-text-bg-top-clear" title="${isBoth ? '해제(상속)' : TOP_BG_WHY}"${_topDis}${isBoth ? '' : ' style="opacity:var(--ui-disabled-opacity)"'}>✕</button>
       </div>
 `, { title: 'Label' }),
       /* 공용 S14(RPQA-G1-BUBBLE-01) — 제목/설명 색 = 글 부위 색 둘 → Fill 밖 «Selection Colors»(칸 꼴·id·배선 그대로 · 숨김 모드 흐림 = 옛 글 영역 묶음과 같은 _taDim) */
       sec(_f6 ? 'special' : 'selection', selectionColorsSectionHTML([
         { label: '제목 색', html: window.colorFieldHTML({ idPrefix: 'cvb-title-color', hex: titleColor, alpha: false, ids: { color: 'cvb-title-color-pick', hex: 'cvb-title-color-hex' }, gradientCss: /^#[0-9a-f]{6}$/i.test(titleColor) ? '' : titleColor }) },
-        { label: '설명 색', html: window.colorFieldHTML({ idPrefix: 'cvb-desc-color', hex: descColor, alpha: false, ids: { color: 'cvb-desc-color-pick', hex: 'cvb-desc-color-hex' }, gradientCss: /^#[0-9a-f]{6}$/i.test(descColor) ? '' : descColor }) },
+        { label: '설명 색', html: _descOn ? window.colorFieldHTML({ idPrefix: 'cvb-desc-color', hex: descColor, alpha: false, ids: { color: 'cvb-desc-color-pick', hex: 'cvb-desc-color-hex' }, gradientCss: /^#[0-9a-f]{6}$/i.test(descColor) ? '' : descColor }) : window.colorFieldHTML({ idPrefix: 'cvb-desc-color', hex: descColor, alpha: false, ids: { color: 'cvb-desc-color-pick', hex: 'cvb-desc-color-hex' }, gradientCss: /^#[0-9a-f]{6}$/i.test(descColor) ? '' : descColor }).replace(/<(input|button)\b/g, '<$1 disabled aria-disabled="true"').replace('class="prop-color-field"', `class="prop-color-field" title="${DESC_WHY}" style="opacity:var(--ui-disabled-opacity)"`), ...(_descOn ? {} : { title: DESC_WHY }) },
       ], { wrapStyle: _taDim }), _f6 ? { title: 'Card' } : {}),   // F6-b — 제목/설명 색 = 카드 부위 색 → 깃발 켬 = Component «Card»(13590 · id·배선 무변)
     ],
   });
@@ -707,6 +711,7 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
       window.renderCanvas(block);
       window.pushHistory?.('라벨 위치');
       window.scheduleAutoSave?.();
+      if ((pos === 'both') !== isBoth) window.showSimpleCardProperties(block);   // 조건부 칸 — 위+아래 들고 남 = 상단 라벨 배경 흐림/산 다시 그림
     });
   });
 
@@ -831,6 +836,7 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
   const topSwatch= document.getElementById('cvb-text-bg-top-swatch');
   const topClear = document.getElementById('cvb-text-bg-top-clear');
   const setTopBg = (v, push) => {
+    if (block.dataset.labelPos !== 'both') return;   // 조건부 칸 가드 — 흐린 칸은 값 안 받음
     if (v) block.dataset.textBgTop = v; else delete block.dataset.textBgTop;
     if (topSwatch) topSwatch.style.background = v || 'transparent';
     if (topRaw) { topRaw.value = _hexBox(v || ''); topRaw.title = v || ''; }
@@ -1140,6 +1146,7 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
     const hex   = document.getElementById(hexId);
     const swatch = pick.closest('.prop-color-swatch');
     const apply = v => {
+      if (datasetKey === 'descColor' && !block.querySelector('.cvb-card-desc')) return;   // 조건부 칸 가드 — 흐린 설명 색은 값 안 받음
       block.dataset[datasetKey] = v;
       // 사용자가 텍스트 색을 수동 변경하면 투명-토글-자동백업 무효화 — OFF 시 사용자 선택을 덮어쓰지 않게
       if (datasetKey === 'titleColor') delete block.dataset.titleColorLast;
