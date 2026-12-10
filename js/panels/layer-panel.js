@@ -21,6 +21,12 @@ window._layerFoldReset = () => { _expandedRowGroupIds.clear(); _seenRowGroupIds.
 /* 레드팀 F6 — 꺾쇠로 펼친 그리드·칸도 «기억» (위임 동기화가 다시 그리기 뒤 패널 몸통이 바뀌면 놓쳐, 놓기 뒤 다시 그리면 펼쳐 둔 그리드가 접혔다) · 꺾쇠 처리기가 바로 부름 */
 window._layerGroupRemember = (id, open) => { if (!id) return; _seenRowGroupIds.add(id); if (open) _expandedRowGroupIds.add(id); else _expandedRowGroupIds.delete(id); };
 /* 캔버스에서 그리드 칸 안 블럭을 고르면 그 칸까지 펼친다(Figma 꼴) — 안 그린 칸이면 그때 그린다. 그 블럭의 레이어 줄을 돌려준다. */
+/* 13249 ④(Figma 실측 · 미카사) — ⌥클릭 꺾쇠 = 그 줄 아래 전부 같은 꼴(펼침이면 안 그린 칸도 그림) · 펼침 기억도 같이 */
+window._layerFoldDeep = (root, open) => {
+  const all = () => [root, ...root.querySelectorAll('.layer-row-group')];
+  for (let g; open && (g = all().find((x) => x._lazyFill)); ) { const f = g._lazyFill; g._lazyFill = null; f(); }
+  all().forEach((g) => { g.classList.toggle('collapsed', !open); window._layerGroupRemember(g._dragTarget?.id, open); });
+};
 function _revealGridAncestors(block) {
   // 12248 ⓔ — 그리드 호스트 자신을 고르면 자기 칸 목록도 펼친다(옛: 조상만)
   const chain = []; let f = block && (block.dataset?.layout === 'grid' ? block : block.parentElement && block.parentElement.closest('.frame-block'));
@@ -192,6 +198,7 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
     chevron.addEventListener('click', e => {
       e.stopPropagation();
       sectionEl.classList.toggle('collapsed');
+      if (e.altKey) window._layerFoldDeep?.(sectionEl, !sectionEl.classList.contains('collapsed'));   // 13249 ④
     });
     nameEl.addEventListener('click', e => {
       e.stopPropagation();

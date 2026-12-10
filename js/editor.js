@@ -3629,6 +3629,15 @@ document.addEventListener('keydown', e => {
     //   숫자 네임스페이스(갭 프리셋 1~8·텍스트타입 1~5) 충돌 회피 위해 ⌥+숫자에서 ⌥+글자로 이전(현빈 지시).
     //   ★add-asset(plain A)·add-section(plain S)보다 «먼저» 선점 — alt 요구라 plain A/S/D는 이 분기를 스킵해 기존 동작 유지.
     //   ★preventDefault로 맥 Option+letter 특수문자(å/ß/∂) 삽입 억제. 편집 중은 상단(1183 contentEditable 가드)에서 이미 차단.
+    /* 13249 ④ ⌥L = 고른 것 아래 전부 접기 · 고른 것 없으면 패널 전부(Figma «Collapse layers») · 키 겹침 0(settings-store·editor 전수) */
+    if (e.altKey && e.code === 'KeyL' && !document.querySelector('.text-block.editing')) {
+      e.preventDefault();
+      const body = document.getElementById('layer-panel-body'); if (!body) return;
+      const groups = [...body.querySelectorAll('.layer-row-group')];
+      const sel = [...document.querySelectorAll('#canvas .selected')].map((b) => b._layerSectionEl || groups.find((g) => g._dragTarget === b)).filter(Boolean);
+      (sel.length ? sel : [...body.querySelectorAll('.layer-section')]).forEach((g) => { g.classList.add('collapsed'); window._layerFoldDeep?.(g, false); });
+      return;
+    }
     if (e.altKey && ['KeyA', 'KeyS', 'KeyD'].includes(e.code) && !document.querySelector('.text-block.editing')) {
       e.preventDefault();
       alignSelectedToParent({ KeyA: 'left', KeyS: 'center', KeyD: 'right' }[e.code]);
