@@ -20,7 +20,8 @@ const secName = (s) => s.key === 'special' ? s.title : s.key;
 
 /* goldenBlock(name, { add, cls, blockTitle, rows, pre }) — pre(page) = 블럭 고른 뒤 더 할 손(표 칸 고름 등) */
 function goldenBlock(name, { add, cls, blockTitle, rows, pre }) {
-  const open = async (page) => { const errs = await openBlock(page, add, cls); if (pre) await pre(page); await rpTab(page, 'component'); return errs; };
+  /* pre 가 누르는 Type 띠·Content 칸 = Component 탭(Design 보기에선 숨음) → pre 앞에도 rpTab(마른 판 e00407de 전제 빨 12) */
+  const open = async (page) => { const errs = await openBlock(page, add, cls); await rpTab(page, 'component'); if (pre) await pre(page); await rpTab(page, 'component'); return errs; };
   test(`G0 ${name} — Component 절 차례 = STD §2(kind → content → ${blockTitle || '블럭 절'} → 부품) · 절 제목 한글 0`, async ({ page }) => {
     const errs = await open(page);
     const want = []; const key = (s) => s.key + ':' + (s.title || '');
