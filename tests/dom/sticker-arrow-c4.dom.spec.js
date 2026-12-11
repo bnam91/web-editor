@@ -29,6 +29,7 @@ const { bootApp, waitStableRect } = require('./_root-harness.js');
 const { clickAt } = require('./_click-at.js');
 const { expectOneUndoStep } = require('./_history-step.js');
 const { rpTabFor } = require('./_comp-tab.js');   // ⑤ f5 켬(a95404185 · 현빈 13590): 스티커·주석·줌의 Kind/Content/Special 칸 = Component 탭 — 칸 누르기 전 rpTabFor(탭만 바꿈 · 단언 0 뺌/약화 0)
+const RPTF_TAB = { "#stk-arrow-bend-num": 'component', "#stk-arrow-color-hex": 'design', "#stk-arrow-thick-num": 'design' };   // ② 변수 셀렉터 기대 탭(규칙 = 절 이름 · 녹음 612edbddf) · 없는 셀렉터 = undefined → 빨강
 
 const SEC_HTML = (id = 'secA', bg = '#ffffff', h = 480) =>
   `<div class="section-block" id="${id}" style="position:relative;height:${h}px;background:${bg}"><div class="section-inner"></div></div>`;
@@ -125,7 +126,7 @@ async function pick(page, id) {
 }
 
 async function typeInto(page, sel, value) {
-  await rpTabFor(page, sel);
+  await rpTabFor(page, sel, RPTF_TAB[sel]);
   await page.click(sel);
   await page.keyboard.press('Meta+a');
   await page.keyboard.type(String(value));
@@ -214,7 +215,7 @@ test('A2 패널 — Arrow Line 절만 · 칩/칸이 dataset 과 그림에 닿는
   expect(await shown(page, '#stk-arrow-bend-row'), '직선에선 휨 행이 없다').toBe(false);
   expect(await shown(page, '#stk-arrow-reroll-row'), '직선에선 다시 섞기가 없다').toBe(false);
 
-  await rpTabFor(page, '#stk-arrow-kind'); await page.click('#stk-arrow-kind [data-arrow-kind="curve"]');
+  await rpTabFor(page, '#stk-arrow-kind', 'component'); await page.click('#stk-arrow-kind [data-arrow-kind="curve"]');
   let r = await read(page, id);
   expect([r.d.arrowKind, /Q/.test(r.body), await shown(page, '#stk-arrow-bend-row')], '곡선: dataset · 몸통 Q · 휨 행').toEqual(['curve', true, true]);
   const bodyBend40 = r.body;
@@ -222,20 +223,20 @@ test('A2 패널 — Arrow Line 절만 · 칩/칸이 dataset 과 그림에 닿는
   r = await read(page, id);
   expect([r.d.arrowBend, r.body !== bodyBend40], '휨 칸이 그림에 닿는다').toEqual(['-60', true]);
 
-  await rpTabFor(page, '#stk-arrow-kind'); await page.click('#stk-arrow-kind [data-arrow-kind="elbow"]');
+  await rpTabFor(page, '#stk-arrow-kind', 'component'); await page.click('#stk-arrow-kind [data-arrow-kind="elbow"]');
   r = await read(page, id);
   expect([r.d.arrowKind, /H/.test(r.body) && /V/.test(r.body), await shown(page, '#stk-arrow-bend-row')], '꺾은: H·V · 휨 행 숨음').toEqual(['elbow', true, false]);
 
-  await rpTabFor(page, '#stk-arrow-head'); await page.click('#stk-arrow-head [data-arrow-head="both"]');
+  await rpTabFor(page, '#stk-arrow-head', 'component'); await page.click('#stk-arrow-head [data-arrow-head="both"]');
   expect((await read(page, id)).heads.map(h => h.end), '양쪽 머리').toEqual(['start', 'end']);
-  await rpTabFor(page, '#stk-arrow-head'); await page.click('#stk-arrow-head [data-arrow-head="none"]');
+  await rpTabFor(page, '#stk-arrow-head', 'component'); await page.click('#stk-arrow-head [data-arrow-head="none"]');
   expect((await read(page, id)).heads.length, '머리 없음').toBe(0);
-  await rpTabFor(page, '#stk-arrow-head'); await page.click('#stk-arrow-head [data-arrow-head="end"]');
-  await rpTabFor(page, '#stk-arrow-tip'); await page.click('#stk-arrow-tip [data-arrow-tip="open"]');
+  await rpTabFor(page, '#stk-arrow-head', 'component'); await page.click('#stk-arrow-head [data-arrow-head="end"]');
+  await rpTabFor(page, '#stk-arrow-tip', 'component'); await page.click('#stk-arrow-tip [data-arrow-tip="open"]');
   r = await read(page, id);
   expect([r.d.arrowTip, r.heads[0].fill], '열린 V = 채움 없음').toEqual(['open', 'none']);
 
-  await rpTabFor(page, '#stk-arrow-dash'); await page.click('#stk-arrow-dash [data-arrow-dash="dashed"]');
+  await rpTabFor(page, '#stk-arrow-dash', 'design'); await page.click('#stk-arrow-dash [data-arrow-dash="dashed"]');
   r = await read(page, id);
   expect([r.d.arrowDash, !!r.dash, r.heads.every(h => h.dash === null)], '파선은 몸통에만').toEqual(['dashed', true, true]);
   /* ★⒠ 반례 쌍 — 머리 dash===null 은 read 가 머리에서 dasharray 를 «못 읽어도» 참이다. 같은 read 에
@@ -257,10 +258,10 @@ test('A2 패널 — Arrow Line 절만 · 칩/칸이 dataset 과 그림에 닿는
   await expect.poll(async () => (await read(page, id)).d.arrowColor?.toLowerCase(), '색 칸 → dataset').toBe('#3366ff');
   expect((await read(page, id)).stroke?.toLowerCase(), '색 칸 → 그림 stroke').toBe('#3366ff');
 
-  await rpTabFor(page, '#stk-arrow-kind'); await page.click('#stk-arrow-kind [data-arrow-kind="hand"]');
+  await rpTabFor(page, '#stk-arrow-kind', 'component'); await page.click('#stk-arrow-kind [data-arrow-kind="hand"]');
   expect(await shown(page, '#stk-arrow-reroll-row'), '손그림에서만 다시 섞기').toBe(true);
   const before = await read(page, id);
-  await rpTabFor(page, '#stk-arrow-reroll'); await page.click('#stk-arrow-reroll');
+  await rpTabFor(page, '#stk-arrow-reroll', 'component'); await page.click('#stk-arrow-reroll');
   const after = await read(page, id);
   expect([after.d.seed !== before.d.seed, after.body !== before.body, after.d.x1 === before.d.x1 && after.d.x2 === before.d.x2], '다시 섞기 = seed·흔들림만').toEqual([true, true, true]);
   expect((await read(page, id)).hlb, '패널 조작 뒤에도 끝점 손잡이 2').toBe(2);
@@ -369,7 +370,7 @@ test('A6 저장 → 새 페이지에서 다시 열기 = 같은 값·같은 그�
   await pick(page, id);
   const b1 = await read(page, id);
   await expectOneUndoStep(page, async () => {
-    await rpTabFor(page, '#stk-arrow-head'); await page.click('#stk-arrow-head [data-arrow-head="none"]');
+    await rpTabFor(page, '#stk-arrow-head', 'component'); await page.click('#stk-arrow-head [data-arrow-head="none"]');
     await expect.poll(async () => (await read(page, id)).heads.length).toBe(0);
   }, '화살표 머리');
   const un = await read(page, id);
@@ -461,8 +462,8 @@ test('A9 기억 — 다음 「Arrow Line」이 스타일을 잇고 · 일반 「
   await clickPenMenu(page, 'Arrow Line');
   await expect.poll(async () => (await arrowIds(page)).length).toBe(1);
   const [first] = await arrowIds(page);
-  await rpTabFor(page, '#stk-arrow-head'); await page.click('#stk-arrow-head [data-arrow-head="both"]');
-  await rpTabFor(page, '#stk-arrow-kind'); await page.click('#stk-arrow-kind [data-arrow-kind="elbow"]');
+  await rpTabFor(page, '#stk-arrow-head', 'component'); await page.click('#stk-arrow-head [data-arrow-head="both"]');
+  await rpTabFor(page, '#stk-arrow-kind', 'component'); await page.click('#stk-arrow-kind [data-arrow-kind="elbow"]');
   await typeInto(page, '#stk-arrow-thick-num', 9);
   const fav = await page.evaluate((id) => { const ok = window.addStickerFavorite(document.getElementById(id)); return { ok, toast: document.getElementById('editor-toast')?.textContent || null }; }, first);
   expect(fav, '즐겨찾기는 «말하고» 거절').toEqual({ ok: false, toast: '⚠️ 이 모양은 즐겨찾기에 추가할 수 없습니다' });
@@ -526,7 +527,7 @@ test('A11 B14 — 화살표 두께·선 꼴은 Stroke 절 안 · Arrow Line 절�
   expect([r.d.thickness, r.sw, s1.pos - s0.pos, s1.action], '두께 칸 → dataset · stroke-width · 이력 한 칸').toEqual(['12', '12', 1, '화살표 두께']);
   await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z');
   await expect.poll(async () => { const s2 = await st(); return [s2.th, s2.st, s2.pos, s2.len]; }, '⌘Z 한 번 = 조작 전 그 블럭').toEqual([s0.th, s0.st, s0.pos, s1.len]);
-  await rpTabFor(page, '#stk-arrow-dash'); await page.click('#stk-arrow-dash [data-arrow-dash="dotted"]');
+  await rpTabFor(page, '#stk-arrow-dash', 'design'); await page.click('#stk-arrow-dash [data-arrow-dash="dotted"]');
   expect((await read(page, id)).d.arrowDash).toBe('dotted');
   expect(errs).toEqual([]);
 });

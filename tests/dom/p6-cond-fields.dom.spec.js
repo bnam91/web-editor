@@ -8,6 +8,7 @@
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 const { rpTabFor } = require('./_comp-tab.js');
+const RPTF_TAB = { "#cvb-desc-color-hex": 'component', "#cvb-text-bg-top-raw": 'component', "#ifc-accent-hex": 'component' };   // ② 변수 셀렉터 기대 탭(규칙 = 절 이름 · 녹음 612edbddf) · 없는 셀렉터 = undefined → 빨강
 
 const ACC_WHY = '가격·리뷰 꼴에서만 써요';
 const TOP_WHY = '라벨이 위·아래일 때만 써요';
@@ -54,7 +55,7 @@ const state = (page, hexSel) => page.evaluate((s) => {   // dis(disabled 속성)
 }, hexSel);
 /* 값 넣기 시도 — 진짜 누름(흐린 칸에 force) + 입력·바뀜 사건 직접(가드 길까지) */
 async function poke(page, hexSel, val) {
-  await rpTabFor(page, hexSel);
+  await rpTabFor(page, hexSel, RPTF_TAB[hexSel]);
   const hex = page.locator(hexSel);
   await hex.click({ force: true });
   await page.locator(hexSel).locator('xpath=ancestor::div[contains(@class,"prop-color-field")]//div[contains(@class,"prop-color-swatch")]').click({ force: true });
@@ -62,7 +63,7 @@ async function poke(page, hexSel, val) {
 }
 /* 산 칸에 값 쓰고 Enter(= 확정) → 칠함 → ⌘Z 한 번 = 한 칸 아래 · 처음 모습 */
 async function liveEdit(page, hexSel, val, read) {
-  await rpTabFor(page, hexSel);
+  await rpTabFor(page, hexSel, RPTF_TAB[hexSel]);
   const hex = page.locator(hexSel);
   await expect(hex).toBeEnabled();
   const before = await read(page), t0 = await tip(page);
@@ -78,7 +79,7 @@ async function liveEdit(page, hexSel, val, read) {
 }
 const expectLive = async (page, hexSel) => expect(await state(page, hexSel), '조건 안 = 산 칸').toMatchObject({ aria: null, fTitle: '' });
 async function expectDim(page, hexSel, why) {
-  await rpTabFor(page, hexSel);
+  await rpTabFor(page, hexSel, RPTF_TAB[hexSel]);
   expect(await state(page, hexSel), '조건 밖 = 흐림+까닭').toMatchObject({ aria: 'true', fTitle: why, wTitle: why });
 }
 
@@ -103,12 +104,12 @@ test('F1b 인포카드 강조 — 가격·리뷰 꼴(조건 안) = 산 칸 · �
   for (const v of ['price', 'review']) {
     /* 꼴마다 «지금 블럭의» 패널이 그려졌는지(#ifc-variant 값 = 블럭 꼴) 기다린 뒤 탭 — 앞 꼴 ⌘Z 뒤 패널 다시 그림 · 고정 sleep 0 */
     await page.waitForFunction(() => { const s = document.getElementById('ifc-variant'), b = document.getElementById('cfB'); return !!s && !!b && s.value === (b.dataset.variant || s.value); });
-    await rpTabFor(page, '#ifc-variant');
+    await rpTabFor(page, '#ifc-variant', 'component');
     await page.selectOption('#ifc-variant', v);
     await page.waitForFunction((v) => document.getElementById('ifc-variant')?.value === v, v);   // change → updateInfoCardBlock → 패널 다시 그림(prop-infocard.js:88) 뒤 새 select
     await expect(page.locator(ACC), `${v} 꼴 = 강조 칸 산다`).toBeEnabled();
     await expect.poll(() => ds(page, 'variant')).toBe(v);
-    await rpTabFor(page, ACC);
+    await rpTabFor(page, ACC, RPTF_TAB[ACC]);
     await expectLive(page, ACC);
     await liveEdit(page, ACC, 'FF0000', accRead);
   }
@@ -119,11 +120,11 @@ test('F2a 카드 상단 라벨 배경 — 라벨 아래(조건 밖) = 흐림+까
   const errs = await cardScene(page);
   expect(await ds(page, 'labelPos'), '[전제] 라벨 위+아래 아님').not.toBe('both');
   await expectDim(page, TOP, TOP_WHY);
-  await rpTabFor(page, '#cvb-text-bg-top-clear');
+  await rpTabFor(page, '#cvb-text-bg-top-clear', 'component');
   await expect(page.locator('#cvb-text-bg-top-clear'), '✕ 도 흐림(aria-disabled · 까닭)').toHaveAttribute('aria-disabled', 'true');
   await expect(page.locator('#cvb-text-bg-top-clear')).toHaveAttribute('title', TOP_WHY);
   await page.evaluate(() => { const b = document.getElementById('cfB'); b.dataset.textBgTop = '#00ff00'; window.renderCanvas(b); window.showSimpleCardProperties(b); window.clearHistory?.(); });
-  await rpTabFor(page, '#cvb-text-bg-top-clear');
+  await rpTabFor(page, '#cvb-text-bg-top-clear', 'component');
   const [k0, kt0] = [await topRead(page), await tip(page)];
   await page.locator('#cvb-text-bg-top-clear').click({ force: true });
   expect([await ds(page, 'textBgTop'), await topRead(page), await tip(page)], '✕ 눌러도 무변').toEqual(['#00ff00', k0, kt0]);
@@ -137,10 +138,10 @@ test('F2a 카드 상단 라벨 배경 — 라벨 아래(조건 밖) = 흐림+까
 
 test('F2b 카드 상단 라벨 배경 — 라벨 위+아래(조건 안) = 산 칸 · 칠함 · ⌘Z 한 걸음', async ({ page }) => {
   const errs = await cardScene(page);
-  await rpTabFor(page, '#cvb-label-pos-group [data-pos="both"]');
+  await rpTabFor(page, '#cvb-label-pos-group [data-pos="both"]', 'design');
   await page.locator('#cvb-label-pos-group [data-pos="both"]').click();
   await expect.poll(() => ds(page, 'labelPos')).toBe('both');
-  await rpTabFor(page, TOP);
+  await rpTabFor(page, TOP, RPTF_TAB[TOP]);
   await expect(page.locator(TOP), '위+아래 = 상단 라벨 배경 산다').toBeEnabled();
   await expectLive(page, TOP);
   await liveEdit(page, TOP, '#ff0000', async (p) => (await topRead(p)).includes(RED) ? RED : await topRead(p));
@@ -160,7 +161,7 @@ test('F3a 카드 설명 색 — 설명 없는 카드(조건 밖) = 흐림+까닭
 test('F3b 카드 설명 색 — 설명 있는 옛 저장 카드(조건 안) = 산 칸 · 칠함 · ⌘Z 한 걸음', async ({ page }) => {
   const errs = await cardScene(page, { cards: [{ title: '제목', desc: '옛 설명', imgSrc: '', cellBg: '' }] });
   expect(await descRead(page), '[전제] 설명 요소 있음').not.toBe('none');
-  await rpTabFor(page, DESC);
+  await rpTabFor(page, DESC, RPTF_TAB[DESC]);
   await expectLive(page, DESC);
   await liveEdit(page, DESC, 'FF0000', descRead);
   expect(errs, errs.join(' | ')).toEqual([]);

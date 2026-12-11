@@ -10,6 +10,7 @@
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
 const { rpTabFor } = require('./_comp-tab.js');   // ★④ f4 켬(COMP_TAB_FAMILY.f4 · 현빈 13590): 구분선 굵기(#dvd-weight-number) = Special «Line» 절 = Component 탭(서클 지름 = Design)
+const RPTF_TAB = { "#dvd-weight-number": 'component', "#icb-size-number": 'design' };   // ② 변수 셀렉터 기대 탭(규칙 = 절 이름 · 녹음 612edbddf) · 없는 셀렉터 = undefined → 빨강
 
 async function setup(page) {
   await page.setViewportSize({ width: 1600, height: 1100 });
@@ -142,7 +143,7 @@ for (const K of [
     const r = await waitStableRect(page, '#' + id);
     await page.mouse.click(r.cx, r.cy);
     await expect.poll(() => page.evaluate(([id, f]) => document.getElementById(id)?.classList.contains('selected') && !!document.querySelector(f), [id, K.field]), '[전제] 골랐고 칸이 섰다').toBe(true);
-    await rpTabFor(page, K.field);   // ★f4 켬 13590 — 칸의 절에 맞는 탭
+    await rpTabFor(page, K.field, RPTF_TAB[K.field]);   // ★f4 켬 13590 — 칸의 절에 맞는 탭
     const v0 = await page.inputValue(K.field);
     await page.fill(K.field, String(K.v));
     await page.dispatchEvent(K.field, 'change');

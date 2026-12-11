@@ -24,7 +24,7 @@ test('B1 Content 그리드 피커 → 4×5 · ± 줄 없음 · ⌘Z 한 번 = 3�
   await expect(page.locator('#tbl-row-plus')).toHaveCount(0);
   await expect(page.locator('#psec-content-body #tbl-grid-picker, [data-sec="content"] #tbl-grid-picker')).toHaveCount(1);
   expect(await page.locator('#tbl-grid-picker .grid-picker-cell').count()).toBe(64);
-  await rpTabFor(page, '#tbl-grid-picker');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
+  await rpTabFor(page, '#tbl-grid-picker', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await page.locator('#tbl-grid-picker .grid-picker-cell[data-r="5"][data-c="4"]').click();
   expect(await size(page)).toEqual([4, 5, 4]);
   await expect(page.locator('#tbl-grid-picker-title')).toHaveText('Table (4×5)');
@@ -36,7 +36,7 @@ test('B1 Content 그리드 피커 → 4×5 · ± 줄 없음 · ⌘Z 한 번 = 3�
 
 test('B2 세로 정렬 위 → cellVAlign=top · 칸 vertical-align top · 가운데 = 키 없음', async ({ page }) => {
   const errs = await setup(page);
-  await rpTabFor(page, '#tbl-valign-group');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
+  await rpTabFor(page, '#tbl-valign-group', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await page.locator('#tbl-valign-group [data-va="top"]').click();
   const va = () => page.evaluate(() => [document.querySelector('.table-block').dataset.cellVAlign ?? null, getComputedStyle(document.querySelector('.table-block tbody td')).verticalAlign]);
   expect(await va()).toEqual(['top', 'top']);
@@ -47,7 +47,7 @@ test('B2 세로 정렬 위 → cellVAlign=top · 칸 vertical-align top · 가�
 
 test('B3 열 간격 6 → separate · 6px 0px · 0 으로 = 인라인 0 · 키 0', async ({ page }) => {
   const errs = await setup(page);
-  await rpTabFor(page, '#tbl-col-gap');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
+  await rpTabFor(page, '#tbl-col-gap', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await page.fill('#tbl-col-gap', '6'); await page.press('#tbl-col-gap', 'Enter');
   const st = () => page.evaluate(() => { const b = document.querySelector('.table-block'), t = b.querySelector('.tb-table'); const s = getComputedStyle(t); return [s.borderCollapse, s.borderSpacing, b.dataset.colGap ?? null, t.getAttribute('style') || '']; });
   const a = await st();

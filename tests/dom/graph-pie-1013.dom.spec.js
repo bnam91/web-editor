@@ -27,6 +27,7 @@
  * 실행: bash ~/taeyang-098/run-test.sh dom tests/dom/graph-pie-1013.dom.spec.js */
 const { test, expect } = require('@playwright/test');
 const { rpTabFor } = require('./_comp-tab.js');
+const RPTF_TAB = { "#grb-pie-donut-toggle": 'component', "#grb-pie-name-toggle": 'component', "#grb-pie-rank-toggle": 'component' };   // ② 변수 셀렉터 기대 탭(규칙 = 절 이름 · 녹음 612edbddf) · 없는 셀렉터 = undefined → 빨강
 const crypto = require('crypto');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
 
@@ -110,7 +111,7 @@ test('G0 골든 핀 — 새 키가 없는 원형·도넛 일곱 표본의 그림
 /* ── C1 원형 하나 + 「도너츠」 토글 ── 옛 유형 'donut' 은 «읽을 때» 영구 별칭 · 쓰는 자리는 유형 버튼과 토글 둘뿐. */
 const typeGroup = (page) => page.evaluate(() => { const bs = [...document.getElementById('grb-type-v').closest('.prop-type-group').querySelectorAll('button')];
   return { ids: bs.map(b => b.id), active: bs.filter(b => b.classList.contains('active')).map(b => b.id), labels: bs.map(b => b.textContent.trim()) }; });
-const clickToggle = async (page, id) => { await rpTabFor(page, `#${id}`); await page.locator(`#${id}`).locator('xpath=..').click(); };   // 보이는 것은 label(트랙) — 사용자가 누르는 자리   /* ★기대 바뀜(0d3262457 f6 켬 · 13590) — 토글은 Special Pie(Component 탭) · 칸이 있는 탭으로 */
+const clickToggle = async (page, id) => { await rpTabFor(page, `#${id}`, RPTF_TAB[`#${id}`]); await page.locator(`#${id}`).locator('xpath=..').click(); };   // 보이는 것은 label(트랙) — 사용자가 누르는 자리   /* ★기대 바뀜(0d3262457 f6 켬 · 13590) — 토글은 Special Pie(Component 탭) · 칸이 있는 탭으로 */
 const outerOf = (page, id) => page.evaluate((id) => document.getElementById(id).outerHTML, id);
 
 test('D1 옛 donut 블럭의 패널 — 「원형」이 켜져 있고 · 도너츠 토글 checked · 구멍 줄 1 · 블럭은 한 글자도 안 변한다', async ({ page }) => {
@@ -160,7 +161,7 @@ test('D3 옛 donut → 세로 막대 → 원형 — 도넛으로 돌아온다 ·
   const { errs, id } = await setup(page, { type: 'donut', items: V3 });
   const html0 = await htmlOf(page, id);
   await openPanel(page, id);
-  await rpTabFor(page, '#grb-type-v');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
+  await rpTabFor(page, '#grb-type-v', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await page.locator('#grb-type-v').click();
   await expect.poll(() => ds(page, id, 'chartType')).toBe('bar-v');
   expect(await page.evaluate((id) => document.getElementById(id).querySelectorAll('.grb-pie-slice').length, id), '전제: 막대로 그려졌다(조각 0)').toBe(0);
@@ -175,7 +176,7 @@ test('D3 옛 donut → 세로 막대 → 원형 — 도넛으로 돌아온다 ·
   const id2 = await page.evaluate(() => { window.selectSection(document.getElementById('sG')); window.addGraphBlock({ chartType: 'pie' }); return [...document.querySelectorAll('#sG .graph-block')].pop().id; });
   expect(id2, '전제: 둘째 블럭').not.toBe(id);
   await openPanel(page, id2);
-  await rpTabFor(page, '#grb-type-v');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 유형 버튼 = Kind(Component 탭) · 블럭이 바뀌면 탭이 Design 으로 돌아옴
+  await rpTabFor(page, '#grb-type-v', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 유형 버튼 = Kind(Component 탭) · 블럭이 바뀌면 탭이 Design 으로 돌아옴
   await page.locator('#grb-type-v').click();
   await expect.poll(() => ds(page, id2, 'chartType')).toBe('bar-v');
   await page.locator('#grb-type-pie').click();
@@ -273,7 +274,7 @@ test('E2 조각 간격 칸 — 한계·기본 = GRAPH_LIMITS · 끌면 그려지
   expect(d25, '간격이 바뀌면 조각 길이 바뀐다').not.toEqual(d0);
   expect(await page.inputValue('#grb-pie-gap-number')).toBe('25');
   await page.evaluate(() => document.getElementById('grb-pie-gap-number').dispatchEvent(new Event('change', { bubbles: true })));   // 놓기 = 히스토리 한 칸   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
-  await rpTabFor(page, '#grb-pie-gap-number');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
+  await rpTabFor(page, '#grb-pie-gap-number', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await page.locator('#grb-pie-gap-number').fill('999');
   await page.locator('#grb-pie-gap-number').press('Enter');
   await expect.poll(() => ds(page, id, 'pieGap')).toBe('40');
@@ -285,7 +286,7 @@ test('E2 조각 간격 칸 — 한계·기본 = GRAPH_LIMITS · 끌면 그려지
   expect(await page.evaluate(() => [...document.querySelectorAll('#sG .graph-block .grb-pie-slice')].map(p => p.getAttribute('d'))), '되돌린 그림 = 25 때 그림').toEqual(d25);
   /* 막대 유형에선 줄이 없다 */
   await openPanel(page, await page.evaluate(() => document.querySelector('#sG .graph-block').id));
-  await rpTabFor(page, '#grb-type-v');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 유형 버튼 = Kind(Component 탭) · 블럭이 바뀌면 탭이 Design 으로 돌아옴
+  await rpTabFor(page, '#grb-type-v', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 유형 버튼 = Kind(Component 탭) · 블럭이 바뀌면 탭이 Design 으로 돌아옴
   await page.locator('#grb-type-v').click();
   await expect.poll(() => page.evaluate(() => document.querySelector('#sG .graph-block').dataset.chartType)).toBe('bar-v');
   expect(await page.locator('#grb-pie-gap-number').count()).toBe(0);   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
@@ -324,7 +325,7 @@ test('F1 시작 각도 — pieStart 90 이면 첫 조각이 3시에서 시작한
   expect(await dOf(page, id), '칸으로 준 90 = dataset 으로 준 90').toEqual(d90);
   expect(await page.inputValue('#grb-pie-start-number')).toBe('90');
   await page.evaluate(() => document.getElementById('grb-pie-start-number').dispatchEvent(new Event('change', { bubbles: true })));   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
-  await rpTabFor(page, '#grb-pie-start-number');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
+  await rpTabFor(page, '#grb-pie-start-number', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await page.locator('#grb-pie-start-number').fill('999');
   await page.locator('#grb-pie-start-number').press('Enter');
   await expect.poll(() => ds(page, id, 'pieStart')).toBe('359');
@@ -495,7 +496,7 @@ test('S5 패널 항목 줄의 조각 버튼 — 누르면 그 조각 · 다시 �
   await clickSlice(page, id, 0);   // 블럭 선택(사용자 길)
   await expect.poll(async () => (await markOf(page, id)).sel).toBe(true);
   expect((await markOf(page, id)).marks, '전제: 조각은 아직 안 골랐다').toEqual([]);
-  await rpTabFor(page, '#grb-data-list');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
+  await rpTabFor(page, '#grb-data-list', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await page.locator('#grb-data-list .grb-data-icon-btn[data-slice-index="1"]').click();
   await expect.poll(async () => (await markOf(page, id)).marks).toEqual([1]);
   expect(await sliceSection(page)).toEqual({ title: 'Slice', name: '2번 · 나', idx: '1', activeBtns: ['1'] });
@@ -510,7 +511,7 @@ test('S5 패널 항목 줄의 조각 버튼 — 누르면 그 조각 · 다시 �
   expect((await markOf(page, id)).marks).toEqual([]);
   expect(await sliceSection(page)).toBeNull();
   /* 막대 유형에선 조각 버튼이 없다 */
-  await rpTabFor(page, '#grb-type-v');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 유형 버튼 = Kind(Component 탭) · 블럭이 바뀌면 탭이 Design 으로 돌아옴
+  await rpTabFor(page, '#grb-type-v', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 유형 버튼 = Kind(Component 탭) · 블럭이 바뀌면 탭이 Design 으로 돌아옴
   await page.locator('#grb-type-v').click();
   await expect.poll(() => ds(page, id, 'chartType')).toBe('bar-v');
   expect(await page.locator('#grb-data-list .grb-data-icon-btn[data-slice-index]').count()).toBe(0);
@@ -524,7 +525,7 @@ test('S6 다시 그려도 조각 선택이 남는다 — dataset 변경 · 패�
   await setDs(page, id, { labelSize: '24' });
   expect(await htmlOf(page, id), '전제: 다시 그려졌다(다른 그림)').not.toBe(h0);
   expect(await markOf(page, id)).toEqual({ sel: true, marks: [1], api: 1 });
-  await rpTabFor(page, '#grb-data-list');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
+  await rpTabFor(page, '#grb-data-list', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await page.locator('#grb-data-list .grb-data-item:not(.grb-seg-item) .grb-data-label-input').nth(1).fill('새이름');
   await expect.poll(async () => (await itemsOf(page, id))[1].label).toBe('새이름');
   expect((await markOf(page, id)).marks, '라벨을 쳐도 표식 유지').toEqual([1]);
@@ -595,7 +596,7 @@ test('H2 조각 크기 보존 — 패널에서 라벨·값을 쳐도 · updateGr
   await openPanel(page, id);
   const rows = page.locator('#grb-data-list .grb-data-item:not(.grb-seg-item)');
   await expect(rows, '전제: 항목 줄 3').toHaveCount(3);
-  await rpTabFor(page, '#grb-data-list');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
+  await rpTabFor(page, '#grb-data-list', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await rows.nth(1).locator('.grb-data-label-input').fill('나!');
   await expect.poll(async () => (await itemsOf(page, id))[1].label).toBe('나!');
   expect((await itemsOf(page, id)).map(i => i.pieGrow ?? null), '라벨 한 글자에 떨어지지 않는다').toEqual([null, 20, null]);
@@ -627,7 +628,7 @@ test('H3 Slice 절 「크기」 칸 — 고른 조각에만 쓰고 · 0 이면 �
   expect(await page.inputValue('#grb-pie-grow-number')).toBe('15');
   expect((await markOf(page, id)).marks, '칸을 움직여도 조각 선택 유지').toEqual([1]);
   await page.evaluate(() => document.getElementById('grb-pie-grow-number').dispatchEvent(new Event('change', { bubbles: true })));   // 놓기 = 히스토리 한 칸   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
-  await rpTabFor(page, '#grb-pie-grow-number');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
+  await rpTabFor(page, '#grb-pie-grow-number', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await page.locator('#grb-pie-grow-number').fill('999');
   await page.locator('#grb-pie-grow-number').press('Enter');
   await expect.poll(grows).toEqual([null, 30, null, null, null]);
@@ -671,7 +672,7 @@ test('H4 조각이 하나(온 원)면 Slice 절 「크기」·「밀어내기」
   /* 패널을 다시 안 그리는 길(데이터 줄에 값을 친다) — 다른 조각을 0 으로 내리면 따라 잠기고, 되돌리면 풀린다 */
   const rows = page.locator('#grb-data-list .grb-data-val-input');
   expect(await rows.count(), '전제: 값 칸 셋').toBe(3);
-  await rpTabFor(page, '#grb-data-list');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
+  await rpTabFor(page, '#grb-data-list', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await rows.nth(1).fill('0'); await rows.nth(2).fill('0');
   await expect.poll(async () => (await itemsOf(page, id)).map(i => Number(i.value)), { message: '전제: 값이 모델에 들어갔다(가 1 · 나 0 · 다 0)' }).toEqual([1, 0, 0]);
   const typed = await soloOf(page);
@@ -772,7 +773,7 @@ test('I2 Slice 절 「밀어내기」 칸 — 고른 조각에만 쓰고 · 999 
   expect(await page.inputValue('#grb-pie-pull-number')).toBe('12');
   expect((await markOf(page, id)).marks, '칸을 움직여도 조각 선택 유지').toEqual([2]);
   await page.evaluate(() => document.getElementById('grb-pie-pull-number').dispatchEvent(new Event('change', { bubbles: true })));   // 놓기 = 히스토리 한 칸   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
-  await rpTabFor(page, '#grb-pie-pull-number');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
+  await rpTabFor(page, '#grb-pie-pull-number', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await page.locator('#grb-pie-pull-number').fill('999');
   await page.locator('#grb-pie-pull-number').press('Enter');
   await expect.poll(pulls).toEqual([null, null, 30, null, null]);
@@ -841,7 +842,7 @@ test('J1 순위·이름 토글 — 기본은 꺼짐(덧층 없음) · 켜면 조
   t = await tagsOf(page, id2);
   expect([t.n, t.rank, t.shown]).toEqual([3, ['', '1위', '1위'], [false, true, true]]);
   await openPanel(page, id2);
-  await rpTabFor(page, '#grb-type-v');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 유형 버튼 = Kind(Component 탭) · 블럭이 바뀌면 탭이 Design 으로 돌아옴
+  await rpTabFor(page, '#grb-type-v', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 유형 버튼 = Kind(Component 탭) · 블럭이 바뀌면 탭이 Design 으로 돌아옴
   await page.locator('#grb-type-v').click();
   await expect.poll(() => ds(page, id2, 'chartType')).toBe('bar-v');
   expect(await page.locator('#grb-pie-rank-toggle').count()).toBe(0);
@@ -865,7 +866,7 @@ test('J2 좁은 조각은 자동으로 숨는다 · 조각별 「라벨」 자�
   await pickSlice(page, id, 1);
   expect(await page.evaluate(() => { const s = document.getElementById('grb-pie-tag-select'); return [s.closest('.prop-section').id, s.closest('.prop-row').querySelector('.prop-label').textContent.trim(), s.value, [...s.options].map(o => [o.value, o.textContent.trim()])]; }))
     .toEqual(['grb-pie-slice-section', '라벨', '', [['', '자동'], ['on', '항상'], ['off', '숨김']]]);
-  await rpTabFor(page, '#grb-pie-tag-select');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
+  await rpTabFor(page, '#grb-pie-tag-select', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await page.locator('#grb-pie-tag-select').selectOption('off');
   await expect.poll(async () => (await itemsOf(page, id)).map(i => i.pieTag ?? null)).toEqual([null, 'off', null, null, null]);
   expect((await tagsOf(page, id)).shown).toEqual([true, false, true, false, false]);
@@ -909,7 +910,7 @@ test('J3 이름은 사용자 글자 — 태그·속성이 «글자 그대로» �
   /* 패널에서 «치는» 길도 같다 */
   await openPanel(page, id);
   const evil2 = '<img src=x onerror="window.__pwn=9"><i>기울임</i>';
-  await rpTabFor(page, '#grb-data-list');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
+  await rpTabFor(page, '#grb-data-list', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await page.locator('#grb-data-list .grb-data-item:not(.grb-seg-item) .grb-data-label-input').nth(0).fill(evil2);
   await expect.poll(async () => (await itemsOf(page, id))[0].label).toBe(evil2);
   await raf2(page);
@@ -1441,7 +1442,7 @@ test('K2 그림자 값은 확대블럭 선례와 같다(넷째 벌 없음) · �
   /* 막대로 바꾸면 — 키는 남아도 걸리는 요소가 없다 · 패널에 절이 없다 */
   await openPanel(page, id);
   expect(await page.locator('#grb-drop-group').count(), '전제: 원형이면 절이 있다').toBe(1);
-  await rpTabFor(page, '#grb-type-v');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
+  await rpTabFor(page, '#grb-type-v', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await page.locator('#grb-type-v').click();
   await expect.poll(() => ds(page, id, 'chartType')).toBe('bar-v');
   expect(await page.locator('#grb-drop-group').count(), '막대: Shadow 절 없음').toBe(0);

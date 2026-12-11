@@ -31,7 +31,7 @@ const nPairs = async (page) => (await pts(page)).trim().split(/\s+/).length;
 const ds = (page) => page.evaluate((id) => document.getElementById(id).dataset.starPoints ?? null, ID);
 async function setStar(page, v) {
   await page.evaluate((id) => window.selectBlock(id), ID);
-  await rpTabFor(page, '#shape-star-num');   // ★f4 켬 13590
+  await rpTabFor(page, '#shape-star-num', 'component');   // ★f4 켬 13590
   const inp = page.locator('#shape-star-num');
   await inp.fill(String(v));
   await inp.press('Enter');

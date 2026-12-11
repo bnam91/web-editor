@@ -16,6 +16,7 @@
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 const { rpTab, rpTabFor } = require('./_comp-tab.js');
+const RPTF_TAB = { "#asset-img-hex": 'design', "#cvb-desc-color-hex": 'component', "#cvb-text-bg-top-raw": 'component', "#ifc-accent-alpha": 'component', "#ifc-accent-hex": 'component', "#msp-fill-hex": 'design' };   // ② 변수 셀렉터 기대 탭(규칙 = 절 이름 · 녹음 5251bb9d3 위) · 없는 셀렉터 = undefined → 빨강
 
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 const SEC = `<div class="section-block" id="sDR" data-section="1" data-name="sDR"><div class="section-hitzone"></div><div class="section-inner" id="innerDR">
@@ -87,7 +88,7 @@ async function hammer(page, { sel, view }, ids) {
 
 /* 살아난 뒤 — 이 칸에 치면 값이 바뀐다(readonly 걷힘) */
 async function typable(page, sel, what) {
-  await rpTabFor(page, sel); await raf2(page);
+  await rpTabFor(page, sel, RPTF_TAB[sel]); await raf2(page);
   const v0 = await val(page, sel);
   await page.locator(sel).first().click({ force: true });
   await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.type('12');
@@ -122,14 +123,14 @@ const SCENES = [   // revive = (나) 진짜 길 · inPlace = (가) 제자리 살
       expect(await page.evaluate(() => document.getElementById('drB').dataset.variant || 'countup'), '[전제] 스탯 꼴').toBe('countup');
     },
     async revive(page) {   // (나) 꼴 = 가격 → 패널 다시 그림 → 강조 칸 산다
-      await rpTabFor(page, '#ifc-variant'); await page.selectOption('#ifc-variant', 'price');
+      await rpTabFor(page, '#ifc-variant', 'component'); await page.selectOption('#ifc-variant', 'price');
       await page.waitForFunction(() => document.getElementById('ifc-variant')?.value === 'price' && !document.getElementById('ifc-accent-hex')?.closest('[aria-disabled="true"]'));
       return ['#ifc-accent-hex', '#ifc-accent-alpha'];
     } },
   { name: 'S2 카드 라벨 아래 — 상단 라벨 배경', ids: ['drB'], want: ['#cvb-text-bg-top-raw'], inPlace: ['#cvb-text-bg-top-raw'],
     async make(page) { await cardScene(page, {}); expect(await page.evaluate(() => document.getElementById('drB').dataset.labelPos), '[전제] 위+아래 아님').not.toBe('both'); },
     async revive(page) {   // (나) 라벨 위+아래 → 상단 라벨 배경 산다
-      await rpTabFor(page, '#cvb-label-pos-group [data-pos="both"]'); await page.locator('#cvb-label-pos-group [data-pos="both"]').click();
+      await rpTabFor(page, '#cvb-label-pos-group [data-pos="both"]', 'design'); await page.locator('#cvb-label-pos-group [data-pos="both"]').click();
       await page.waitForFunction(() => document.getElementById('drB').dataset.labelPos === 'both' && !document.getElementById('cvb-text-bg-top-raw')?.closest('[aria-disabled="true"]'));
       return ['#cvb-text-bg-top-raw'];
     } },
@@ -188,19 +189,19 @@ for (const sc of SCENES) {
     expect(sels, `★기대 칸 ⊆ 주운 흐린 칸 (주움: ${sels.join(' , ')})`).toEqual(expect.arrayContaining(sc.want));
     for (const f of found) await hammer(page, f, sc.ids);
     for (const s of sc.keepRo || []) {   // (다) 앱이 건 readonly 는 흐림을 걷어도 그대로
-      await rpTabFor(page, s); await undimInPlace(page, s);
+      await rpTabFor(page, s, RPTF_TAB[s]); await undimInPlace(page, s);
       await page.locator(s).first().click({ force: true });
       expect(await page.evaluate((s) => document.querySelector(s).readOnly, s), `★${s} 앱 readonly 그대로(우리가 건 것만 걷음)`).toBe(true);
     }
     for (const s of sc.inPlace || []) {   // (가) 제자리 — 치기 전 초점으로 우리 표식이 걸렸던 칸
-      await rpTabFor(page, s);
+      await rpTabFor(page, s, RPTF_TAB[s]);
       const r = await undimInPlace(page, s);
       expect.soft(r, `[전제] ${s} 흐릴 때 우리 표식(readonly + data-dim-ro) 걸렸음`).toEqual({ ro: true, dimRo: '1' });
       await typable(page, s, '(가) 제자리 살림');
     }
     if (sc.revive) {   // (나) 진짜 길 — 장면 다시 만들고(흐린 칸에 초점 한 번) 조건 안으로
       await sc.make(page, sc);
-      for (const s of sc.want) { await rpTabFor(page, s); await page.locator(s).first().click({ force: true }); }
+      for (const s of sc.want) { await rpTabFor(page, s, RPTF_TAB[s]); await page.locator(s).first().click({ force: true }); }
       for (const s of await sc.revive(page)) await typable(page, s, '(나) 조건 안');
     }
     expect(errs, errs.join(' | ')).toEqual([]);

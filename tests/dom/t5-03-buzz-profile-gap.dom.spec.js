@@ -38,7 +38,7 @@ async function setup(page) {
 async function clickToggle(page) {
   const lab = page.locator('#bzf-section label.ui-check:has(#bzf-pf-on)');
   await expect(lab, '토글이 있다').toHaveCount(1);
-  await rpTabFor(page, '#bzf-pf-on');
+  await rpTabFor(page, '#bzf-pf-on', 'component');
   await lab.scrollIntoViewIfNeeded();
   const r = await lab.boundingBox();
   await clickAt(page, r.x + r.width / 2, r.y + r.height / 2, { sel: '#bzf-section label.ui-check:has(#bzf-pf-on)' }, { label: '프로필 토글' });
@@ -60,7 +60,7 @@ async function onWithProfile(page) {
 async function typeGap(page, v) {
   const n = page.locator('#bzf-pfgap-number');
   await expect(n, '★간격 숫자칸').toHaveCount(1);
-  await rpTabFor(page, '#bzf-pfgap-number');
+  await rpTabFor(page, '#bzf-pfgap-number', 'component');
   await n.scrollIntoViewIfNeeded(); await n.click({ clickCount: 3 }); await page.keyboard.type(String(v)); await page.keyboard.press('Enter');
 }
 

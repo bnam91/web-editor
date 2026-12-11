@@ -6,6 +6,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/graph-shape-segments.dom.spec.js */
 const { test, expect } = require('@playwright/test');
 const { rpTabFor } = require('./_comp-tab.js');
+const RPTF_TAB = { "#grb-type-h": 'component', "#grb-type-line": 'component', "#grb-type-pie": 'component', "#grb-type-v": 'component' };   // ② 변수 셀렉터 기대 탭(규칙 = 절 이름 · 녹음 612edbddf) · 없는 셀렉터 = undefined → 빨강
 const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const raf2 = (page) => page.waitForFunction(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
@@ -161,7 +162,7 @@ test('G4-4 패널 — 「+ 마디 추가」로 늘고 · 항목 라벨을 고쳐
   const html0 = await page.evaluate((id) => document.getElementById(id).innerHTML, id);
   const seg0 = async () => (await itemsOf(page, id))[0].segments ?? null;
   /* 첫 마디는 항목 값을 통째로 받는다(막대 높이 무변) */
-  await rpTabFor(page, '#grb-data-list');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
+  await rpTabFor(page, '#grb-data-list', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await page.locator('#grb-data-list .grb-seg-add').first().click();
   await expect.poll(async () => (await seg0())?.length ?? 0).toBe(1);
   expect((await seg0())[0].value).toBe(it0.value);
@@ -203,7 +204,7 @@ test('G4-4 패널 — 「+ 마디 추가」로 늘고 · 항목 라벨을 고쳐
   /* 마지막 마디까지 지우면 보통 막대로 — 다른 덧키가 없으니 옛 세로 막대 꼴 */
   const live = await page.evaluate(() => document.querySelector('#sG .graph-block').id);
   await openPanel(page, live);
-  await rpTabFor(page, '#grb-data-list .grb-seg-item[data-seg="1"] .grb-data-del-btn');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — ⌘Z 로 블럭이 갈리면 탭이 Design 으로 돌아옴 · 마디 − = Content
+  await rpTabFor(page, '#grb-data-list .grb-seg-item[data-seg="1"] .grb-data-del-btn', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — ⌘Z 로 블럭이 갈리면 탭이 Design 으로 돌아옴 · 마디 − = Content
   await page.locator('#grb-data-list .grb-seg-item[data-seg="1"] .grb-data-del-btn').first().click();
   await expect.poll(async () => ((await itemsOf(page, live))[0].segments || []).length).toBe(1);
   await page.locator('#grb-data-list .grb-seg-item[data-seg="0"] .grb-data-del-btn').first().click();
@@ -323,7 +324,7 @@ test('G4-8 다른 유형 — 마디 있는 항목을 꺾은선·원형·가로�
   const it0 = async () => (await itemsOf(page, id))[0];
   const segVals = async () => ((await it0()).segments || []).map(s => s.value);
   const sum = (a) => a.reduce((x, y) => x + y, 0);
-  const goType = async (btn, type) => { await rpTabFor(page, btn); await page.locator(btn).click(); await expect.poll(() => ds(page, id, 'chartType')).toBe(type); };
+  const goType = async (btn, type) => { await rpTabFor(page, btn, RPTF_TAB[btn]); await page.locator(btn).click(); await expect.poll(() => ds(page, id, 'chartType')).toBe(type); };
   /* 전제: 세로 막대에선 읽기 전용 합 칸 + 마디 줄 4 */
   expect(await panel(), '전제: 세로 막대 = 읽기 전용 합').toEqual({ ro: true, val: '100', segRows: 4, add: 2 });
   expect(await segVals(), '전제: 마디 4').toEqual([40, 30, 20, 10]);

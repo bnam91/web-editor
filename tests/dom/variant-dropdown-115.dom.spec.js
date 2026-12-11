@@ -7,6 +7,7 @@
  * 빨강 기대: 바닥 463b8b3f2 = V1·V2 6 패널 빨강(select 없음) · V3 초록(이미 머리 밖). */
 const { test, expect } = require('@playwright/test');
 const { rpTabFor } = require('./_comp-tab.js');
+const RPTF_TAB = { "#panel-right select#bn2-variant": 'component', "#panel-right select#grd-ifg-preset": 'component', "#panel-right select#ifc-variant": 'component', "#panel-right select#rdl-marker": 'component', "#panel-right select#rdl-shape": 'component', "#panel-right select#stb-orient": 'component', "#panel-right select#stb-style": 'component', "#panel-right select#zm-shape": 'component' };   // ② 변수 셀렉터 기대 탭(규칙 = 절 이름 · 녹음 612edbddf) · 없는 셀렉터 = undefined → 빨강
 const { bootApp } = require('./_root-harness.js');
 const { rpTab } = require('./_comp-tab.js');
 
@@ -67,7 +68,7 @@ for (const [name, make, sel, picks] of PANELS) {
       const s = page.locator(`#panel-right select#${id}`);
       await expect(s, `★${id} 있음`).toHaveCount(1);
       const to = to0 !== '@other' ? to0 : await s.evaluate((el) => [...el.options].find((o) => !o.selected).value);
-      await rpTabFor(page, `#panel-right select#${id}`);   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
+      await rpTabFor(page, `#panel-right select#${id}`, RPTF_TAB[`#panel-right select#${id}`]);   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
       await s.selectOption(to);
       expect(read(await ds(page)), `★${id} → 저장 키`).toBe(to);
       await expect(page.locator(`#panel-right select#${id}`), `★${id} 다시 그린 패널도 그 값`).toHaveValue(to);
@@ -87,7 +88,7 @@ for (const [name, make, sel, picks] of PANELS) {
 
 test('115 V2b radial — 모양 드롭다운 «5각» = 다각형 · 꼭짓점 5(옛 단추 data-shape="5" 와 같은 키)', async ({ page }) => {
   const errs = await scene(page, 'window.addRadialBlock()', '.radial-block');
-  await rpTabFor(page, '#panel-right select#rdl-shape');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
+  await rpTabFor(page, '#panel-right select#rdl-shape', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await page.locator('#panel-right select#rdl-shape').selectOption('5');
   const d = await ds(page);
   expect([d.shape, d.count]).toEqual(['poly', '5']);

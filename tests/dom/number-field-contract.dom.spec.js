@@ -34,6 +34,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { rpTabFor } = require('./_comp-tab.js');
+const RPTF_TAB = { "#cmp-row-h-first": 'component', "#grd-typo-size-number": 'design', "#row-padx-number": 'design' };   // ② 변수 셀렉터 기대 탭(규칙 = 절 이름 · 녹음 612edbddf) · 없는 셀렉터 = undefined → 빨강
 const fs = require('fs');
 const path = require('path');
 
@@ -230,7 +231,7 @@ async function readState(page, f) {
 /** 숫자칸에 «타이핑»해서 Enter 로 커밋 — prop-number-commit-guard 경로를 그대로 탄다. */
 async function typeAndCommit(page, id, value) {
   const el = page.locator('#' + id);
-  await rpTabFor(page, '#' + id);   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
+  await rpTabFor(page, '#' + id, RPTF_TAB['#' + id]);   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await el.click({ clickCount: 3 });
   if (String(value) !== '') await el.pressSequentially(String(value));
   else await el.press('Backspace');

@@ -253,7 +253,7 @@ test('BT3-4 스타일을 고른 뒤 배경색을 손으로 바꾸면 그 색이 
   const id = await addBubble(page);
   await selectBubble(page, id);
   await page.locator('#bubble-style-select').selectOption('imessage');
-  await rpTabFor(page, '#bubble-bg-hex');   // ★기대 바뀜(⑥-d 7dc0e6379 D14 · 13590) — 말풍선 배경색 = Component 칸(prop-text-template.js:329) · 옛 «Design 탭 누름»(366 C 차례 5 때 Fill 슬롯이던 자리) → 칸이 있는 탭으로(rpTabFor) · 단언 그대로
+  await rpTabFor(page, '#bubble-bg-hex', 'component');   // ★기대 바뀜(⑥-d 7dc0e6379 D14 · 13590) — 말풍선 배경색 = Component 칸(prop-text-template.js:329) · 옛 «Design 탭 누름»(366 C 차례 5 때 Fill 슬롯이던 자리) → 칸이 있는 탭으로(rpTabFor) · 단언 그대로
   const hex = page.locator('#bubble-bg-hex');
   await hex.fill('FF0000');
   await hex.press('Enter');

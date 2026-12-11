@@ -7,6 +7,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/std128-w2-c.dom.spec.js --workers=1 */
 const { test, expect } = require('@playwright/test');
 const { rpTab, rpTabFor } = require('./_comp-tab.js');
+const RPTF_TAB = { "#grb-fillalpha-number": 'design', "#grb-pie-gap-number": 'component', "#grb-pie-grow-number": 'component', "#grb-pie-sh-blur-number": 'design', "#grb-point-number": 'component', "#grb-radial-radius-number": 'component' };   // ② 변수 셀렉터 기대 탭(규칙 = 절 이름 · 녹음 612edbddf) · 없는 셀렉터 = undefined → 빨강
 const { bootApp } = require('./_root-harness.js');
 
 async function setup(page, type, extra = {}, items = null) {
@@ -34,7 +35,7 @@ const std = (page, sec, ids) => page.evaluate(([sec, ids]) => {
     hints: document.querySelectorAll('#panel-right .prop-hint').length };
 }, [sec, ids]);
 const ds = (page, id, k) => page.evaluate(([id, k]) => document.getElementById(id).dataset[k] ?? null, [id, k]);
-const typeEnter = async (page, sel, v) => { await rpTabFor(page, sel); await page.locator(sel).fill(String(v)); await page.locator(sel).press('Enter'); };
+const typeEnter = async (page, sel, v) => { await rpTabFor(page, sel, RPTF_TAB[sel]); await page.locator(sel).fill(String(v)); await page.locator(sel).press('Enter'); };
 const undo = async (page) => { await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z'); };
 
 test('W1 꺾은선 — Fill 면 투명도 · Special 점 크기 = 표준 숫자 슬롯 · 슬라이더 0 · 「부드러운 곡선」 · 값 왕복 + ⌘Z', async ({ page }) => {

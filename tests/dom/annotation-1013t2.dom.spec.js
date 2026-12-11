@@ -19,6 +19,7 @@ const { bootApp, waitStableRect } = require('./_root-harness.js');
 const { clickAt } = require('./_click-at.js');
 const { expectOneUndoStep } = require('./_history-step.js');
 const { rpTabFor } = require('./_comp-tab.js');   // ⑤ f5 켬(a95404185 · 현빈 13590): 스티커·주석·줌의 Kind/Content/Special 칸 = Component 탭 — 칸 누르기 전 rpTabFor(탭만 바꿈 · 단언 0 뺌/약화 0)
+const RPTF_TAB = { "#annot-anchor-rot-num": 'component' };   // ② 변수 셀렉터 기대 탭(규칙 = 절 이름 · 녹음 612edbddf) · 없는 셀렉터 = undefined → 빨강
 
 const SEC = '[id="secA"]';
 
@@ -241,7 +242,7 @@ const anchorState = (page, id) => page.evaluate((id) => {
 }, id);
 
 async function setShape(page, id, shape) {
-  await rpTabFor(page, '#annot-shape-group');
+  await rpTabFor(page, '#annot-shape-group', 'component');
   await page.click(`#annot-shape-group .prop-align-btn[data-shape="${shape}"]`);
   await expect.poll(() => page.evaluate((id) => document.getElementById(id).dataset.anchorShape, id), `★전제: 시작점 모양 = ${shape}`).toBe(shape);
 }
@@ -304,7 +305,7 @@ const rotRow = (page) => page.evaluate(() => ({ slider: !!document.getElementByI
   reset: document.getElementById('annot-anchor-rot-reset') ? document.getElementById('annot-anchor-rot-reset').disabled : null }));
 
 async function typeRot(page, v) {
-  await rpTabFor(page, ROT_NUM);
+  await rpTabFor(page, ROT_NUM, RPTF_TAB[ROT_NUM]);
   await page.click(ROT_NUM);
   await page.keyboard.press('Meta+a');
   await page.keyboard.type(String(v));
@@ -428,7 +429,7 @@ test('AR5 「자동 방향으로 되돌리기」 — 0 이면 꺼짐 · 누르�
   await typeRot(page, 30);
   await expect.poll(async () => (await rotRow(page)).reset, '회전이 생기면 단추가 켜진다').toBe(false);
   const tip0 = await page.evaluate(() => window.getHistoryTip().pos);
-  await rpTabFor(page, '#annot-anchor-rot-reset'); await page.click('#annot-anchor-rot-reset');
+  await rpTabFor(page, '#annot-anchor-rot-reset', 'component'); await page.click('#annot-anchor-rot-reset');
   await expect.poll(async () => (await anchorState(page, id)).rotKey, '되돌리기 → 키 없음').toBeNull();
   const s = await anchorState(page, id);
   expect(s.tf, '자동 방향(rot 0)으로 그려졌다').toBe(s.want);

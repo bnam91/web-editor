@@ -34,6 +34,7 @@
  * 좌표는 waitStableRect 로 멈춘 뒤 «두 번» 재서 같을 때만 누른다(고정 대기 없음). */
 const { test, expect } = require('@playwright/test');
 const { rpTabFor } = require('./_comp-tab.js');
+const RPTF_TAB = { "#rdl-shape": 'component' };   // ② 변수 셀렉터 기대 탭(규칙 = 절 이름 · 녹음 612edbddf) · 없는 셀렉터 = undefined → 빨강
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -53,7 +54,7 @@ const sha1 = (buf) => crypto.createHash('sha1').update(buf).digest('hex');
 
 /** 멈춘 사각형을 두 번 재서 같은지 본다 — 다르면 빨강(옛 좌표로 누르지 않는다). */
 async function stableTwice(page, sel, opts = {}) {
-  await rpTabFor(page, sel);   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
+  await rpTabFor(page, sel, RPTF_TAB[sel]);   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   const a = await waitStableRect(page, sel, opts);
   const b = await waitStableRect(page, sel, opts);
   expect([b.left, b.top, b.width, b.height], `${sel}[${opts.index || 0}] 두 번 잰 사각형이 같다`).toEqual([a.left, a.top, a.width, a.height]);

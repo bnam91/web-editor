@@ -740,7 +740,7 @@ test.describe('LR10h·LR10n 부분 색 결함 둘', () => {
     const id = await addBlock(page, 'laurel');
     const sel = KIND.laurel.sel(id);
     await editSelectTail3(page, sel, id);
-    await rpTabFor(page, '#grd-typo-color-hex');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 줄 Fill hex = 줄 패널(첫 Component 절 · pos 51f500206) = Component 탭
+    await rpTabFor(page, '#grd-typo-color-hex', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 줄 Fill hex = 줄 패널(첫 Component 절 · pos 51f500206) = Component 탭
     const hx = await page.evaluate(() => { const e = document.getElementById('grd-typo-color-hex'); if (!e) return null; e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; });
     expect(hx, '전제 — 그 줄 Fill hex 칸').not.toBeNull();
     await page.mouse.click(hx.x, hx.y);
@@ -912,7 +912,7 @@ async function hexColor(page, HEX6, want) {
 }
 /* 스와치를 누르고 피커 input 을 여러 번(스펙트럼 끌기 대용) → change 한 번 */
 async function swatchMulti(page, hexes, want) {
-  await rpTabFor(page, '#grd-typo-color');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 줄 Fill 스와치 = 줄 패널(첫 Component 절) = Component 탭
+  await rpTabFor(page, '#grd-typo-color', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 줄 Fill 스와치 = 줄 패널(첫 Component 절) = Component 탭
   const sw = await page.evaluate(() => { const e = document.getElementById('grd-typo-color')?.closest('.prop-color-swatch'); if (!e) return null; e.scrollIntoView({ block: 'center' });
     const b = e.getBoundingClientRect(); const x = b.x + b.width / 2, y = b.y + b.height / 2; const at = document.elementFromPoint(x, y); return { x, y, on: !!(at && (at === e || e.contains(at))) }; });
   expect(sw, '전제 — 스와치').not.toBeNull(); expect(sw.on, '전제 — 누르는 점이 스와치 위').toBe(true);
@@ -1201,7 +1201,7 @@ test.describe('D1 주인별 — hex 칸 · 두 줄 BBB = 고른 글자만', () =
     const id = await addBlock(page, 'laurel');
     const color0 = (await lineK(page, KL, id))?.color ?? null;
     await build(page, id, ['AAABBB', 'CCCDDD']); await keys(page, ['ArrowUp', 'End', ...shiftLeft(3)]); await waitSel(page, 'BBB');
-    await rpTabFor(page, '#grd-typo-color-chips');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 컬러 변수 칩 = 줄 패널(Component 탭)
+    await rpTabFor(page, '#grd-typo-color-chips', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 컬러 변수 칩 = 줄 패널(Component 탭)
     const chip = await page.evaluate(() => { const e = document.querySelector('#grd-typo-color-chips .cv-chip[data-cv-name="lr14"]'); if (!e) return null;
       const b = e.getBoundingClientRect(); const x = b.x + b.width / 2, y = b.y + b.height / 2; const at = document.elementFromPoint(x, y); return { x, y, on: !!(at && (at === e || e.contains(at))) }; });
     expect(chip, '전제 — 패널에 컬러 변수 칩 lr14').not.toBeNull();
