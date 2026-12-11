@@ -718,7 +718,7 @@ export function frameGridHandlesCreate(overlay, host) {
   if (isFrameGridCell(host)) host = host.parentElement;   // 12690 — 칸을 골라도 그 그리드 거터(칸 고름 = ss 가 칸 · 옛: 호스트만 → 거터 0)
   if (!overlay || !isFrameGridHost(host)) return;
   const g = readFrameGrid(host);
-  const mk = (cls, axis, i, title) => { const e = document.createElement('div'); e.className = cls; e.dataset.axis = axis; if (i != null) e.dataset.i = String(i); e.title = title; overlay.appendChild(e); return e; };
+  const mk = (cls, axis, i, title) => { const e = document.createElement('div'); e.className = cls; e.dataset.axis = axis; if (i != null) e.dataset.i = String(i); e.title = title; if (cls === 'fg-gutter') e._fgHost = host; overlay.appendChild(e); return e; };   // _fgHost = 칸 사이 거터 → 그 그리드(끌기 표시 _onGridDragOver · 12248 ⓓ D4)
   for (let i = 0; i < g.cols.length - 1; i++) mk('fg-gutter', 'col', i, '끌어서 열 너비').addEventListener('mousedown', (e) => _onGutterDown(e, host, 'col', i));
   for (let i = 0; i < g.rows.length - 1; i++) mk('fg-gutter', 'row', i, '끌어서 행 높이').addEventListener('mousedown', (e) => _onGutterDown(e, host, 'row', i));
   /* 끝 행은 아래 경계가 없다 — 그 행 높이는 «아래 끝» 손잡이로(옛 그리드 마지막 행 끌기와 같은 일) */
@@ -1247,7 +1247,8 @@ function _dropClear() { _dropMark(null); if (_dropLab) _dropLab.hidden = true; }
 function _onGridDragOver(e) {
   if (!document.querySelector('#canvas .dragging')) return;
   const t = e.target instanceof Element ? e.target : null;
-  const host = t?.closest('#canvas .frame-block[data-layout="grid"]');
+  /* D4(12248 ⓓ) — 칸 안 블럭 고름 중엔 칸 사이 틈 위에 거터 손잡이(#ss-handles-overlay · ⑦ frameGridHandlesForInner)가 덮여 e.target 이 그리드 밖으로 잡혔다 → 거터 = 그 그리드의 틈(칸 0 = «놓을 수 없음») */
+  const host = t?.closest('#canvas .frame-block[data-layout="grid"]') || t?._fgHost;
   if (!host) { _dropClear(); return; }
   const cell = _cellOf(host, t);
   _dropMark(cell);
