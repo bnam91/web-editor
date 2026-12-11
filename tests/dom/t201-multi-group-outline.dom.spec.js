@@ -40,14 +40,15 @@ async function click(page, id, mod) { const [x, y] = await ctr(page, id); if (mo
 async function dbl(page, id) { const [x, y] = await ctr(page, id); await page.mouse.dblclick(x, y); await raf(page); }
 async function group(page, a, b) { await click(page, a); await click(page, b, 'Shift'); await page.keyboard.press('Meta+g'); await raf(page);
   const g = await page.evaluate(() => { const s = [...document.querySelectorAll('#canvas .frame-block[data-group="true"].selected')].pop(); return s && s.id; }); await page.evaluate(() => window.deselectAll()); await raf(page); return g; }
-/* 그룹 셋을 진짜 ⌘G 로 — G1 G2(흐름) · GA→GB(중첩) · GC. 자유 프레임 안은 «클릭=바깥 F · 더블클릭=한 단계 안» 이라 dbl 로 들어간다. */
+/* 그룹 셋을 진짜 ⌘G 로 — G1 G2(흐름) · GA→GB(중첩) · GC.
+ * ★차림 바뀜(S · 현빈 13133 97 fbf15d19f): 자유 프레임 안 «한 단계 안» = 고른 것 위 둘째 홑클릭(옛 = 더블클릭) — 더블클릭은 이제 두 단계라 장면이 안 섬(43f25e044: GB 묶을 때 GA 대신 K0 → 중첩 false · 7 칸 [전제] 빨) · 짓기 차림만 바꿈 · 더블클릭을 재는 단언은 아래 칸에 그대로 */
 async function groups(page) {
   const G1 = await group(page, 'T0', 'T1'); const G2 = await group(page, 'T2', 'T3');
-  await click(page, 'K0'); await dbl(page, 'K0'); await click(page, 'K1', 'Shift'); await page.keyboard.press('Meta+g'); await raf(page);
+  await click(page, 'K0'); await click(page, 'K0'); await click(page, 'K1', 'Shift'); await page.keyboard.press('Meta+g'); await raf(page);
   const GA = await page.evaluate(() => document.getElementById('K0').closest('.frame-block[data-group="true"]')?.id); await page.evaluate(() => window.deselectAll()); await raf(page);
-  await click(page, 'K0'); await dbl(page, 'K0'); await click(page, 'K2', 'Shift'); await page.keyboard.press('Meta+g'); await raf(page);
+  await click(page, 'K0'); await click(page, 'K0'); await click(page, 'K2', 'Shift'); await page.keyboard.press('Meta+g'); await raf(page);
   const GB = await page.evaluate(() => document.getElementById('K2').closest('.frame-block[data-group="true"]')?.id); await page.evaluate(() => window.deselectAll()); await raf(page);
-  await click(page, 'K3'); await dbl(page, 'K3'); await click(page, 'K4', 'Shift'); await page.keyboard.press('Meta+g'); await raf(page);
+  await click(page, 'K3'); await click(page, 'K3'); await click(page, 'K4', 'Shift'); await page.keyboard.press('Meta+g'); await raf(page);
   const GC = await page.evaluate(() => document.getElementById('K3').closest('.frame-block[data-group="true"]')?.id); await page.evaluate(() => window.deselectAll()); await raf(page);
   const nest = await page.evaluate(([GA, GB]) => !!GA && document.getElementById(GA).parentElement.id === GB, [GA, GB]);
   expect([G1, G2, GA, GB, GC].every(Boolean) && nest, `[전제] 그룹 ${[G1, G2, GA, GB, GC]} 중첩 ${nest}`).toBe(true);
@@ -109,7 +110,7 @@ test('A4·A5 그룹 안 글자(더블클릭)는 부모 그룹을 안 그린다 �
 
 test('B1·B2 프레임 안 그룹 하나 = 오늘 · +⇧낱개 = 각자+전체, 부모 프레임 F 는 안 그린다', async ({ page }) => {
   test.setTimeout(90000); await build(page); const { GB } = await groups(page);
-  await click(page, 'K0'); await dbl(page, 'K0'); expectSingle(await look(page), GB, 12);
+  await click(page, 'K0'); await click(page, 'K0'); expectSingle(await look(page), GB, 12);   // ★차림 바뀜(S · 13133 97 fbf15d19f): GB 까지 = 고른 F 위 둘째 홑클릭 한 단계(옛 dbl = 이제 두 단계 GA · 샤샤 잼 261212)
   await click(page, 'K5', 'Shift');
   const fSel = await page.evaluate(() => document.getElementById('F').classList.contains('selected'));
   expectMulti(await look(page), [GB, 'WK5'], ['F']);
@@ -118,15 +119,24 @@ test('B1·B2 프레임 안 그룹 하나 = 오늘 · +⇧낱개 = 각자+전체,
 
 test('B5·B6·B7 중첩 더블클릭은 한 단계씩 · 맨 안 자식 + ⇧밖 블럭 = 각자+전체, 조상 F·GB·GA 안 그림', async ({ page }) => {
   test.setTimeout(90000); await build(page); const { GA, GB } = await groups(page);
-  await click(page, 'K0'); await dbl(page, 'K0'); expectSingle(await look(page), GB, 12);
-  await dbl(page, 'K0'); expectSingle(await look(page), GA, 12);
-  await dbl(page, 'K0'); expectSingle(await look(page), 'WK0', 12);   // ★기대 바뀜(t13D-10) — 위 WT0 와 같은 까닭
+  /* ★기대 바뀜(V · 현빈 13133 97 fbf15d19f «프레임 첫 클릭 = 프레임 · 둘째 단일 클릭 = 안 블럭(중첩은 한 겹씩)»): 더블클릭 = 홑클릭 둘 = 두 단계 · 맨 안에서 더블클릭 = 글 상자 고름 손잡이 0(글 편집 들머리)
+     43f25e044 잼(샤샤 TDIAG): F → dbl GA → dbl WK0(12) → dbl WK0(0) · 홑클릭 F → GB → GA → WK0 · 옛 기대(dbl 한 단계씩 GB·GA·WK0)는 그 앞 B안 동작 */
+  await click(page, 'K0'); await dbl(page, 'K0'); expectSingle(await look(page), GA, 12);
+  await dbl(page, 'K0'); expectSingle(await look(page), 'WK0', 12);
+  await dbl(page, 'K0'); expectSingle(await look(page), 'WK0', 0);
+  expect(await page.evaluate(() => { const w = document.getElementById('WK0'), a = document.activeElement; return !!w && !!a && w.contains(a) && a.isContentEditable === true; }), '★맨 안 셋째 더블클릭 = 글 편집 들어감(초점 = WK0 안 글 · contentEditable) — «핸들 0» 이 고름 풀림이 아님(지디 덧 · 13133 97 · Figma 같음)').toBe(true);
+  /* ★덧 단언(지디 ⑶) — «한 단계씩 들어가기» 사람 길 = 홑클릭: F → GB → GA → WK0 */
+  await page.evaluate(() => window.deselectAll()); await raf(page);
+  await click(page, 'K0'); expectSingle(await look(page), 'F', 12);   // 핸들 12 = 잼 값 그대로(S 칸 «프레임» 과 같은 수인지는 아래 S 시험이 지킴)
+  await click(page, 'K0'); expectSingle(await look(page), GB, 12);
+  await click(page, 'K0'); expectSingle(await look(page), GA, 12);
+  await click(page, 'K0'); expectSingle(await look(page), 'WK0', 12);   // ★기대 바뀜(t13D-10) — 위 WT0 와 같은 까닭
   await click(page, 'T4', 'Shift'); expectMulti(await look(page), ['WK0', 'WT4'], ['F', GB, GA]);
 });
 
 test('C1 그룹 둘을 끄는 동안 = 각자+전체, 핸들 0 · 놓은 뒤에도 둘 다(T2-01-DROP 현빈 2026-11-10 «피그마처럼 유지»)', async ({ page }) => {
   test.setTimeout(90000); await build(page); const { GB, GC } = await groups(page);
-  await click(page, 'K0'); await dbl(page, 'K0'); await click(page, 'K3', 'Shift');
+  await click(page, 'K0'); await click(page, 'K0'); await click(page, 'K3', 'Shift');   // ★차림 바뀜(S · 13133 97): GB = 고른 F 위 둘째 홑클릭(옛 dbl = 두 단계 GA)
   expectMulti(await look(page), [GB, GC]);
   /* 그룹의 «빈 자리»(K1 아래 · K2 오른쪽)를 잡는다 — 자식 K0 위에서 누르면 기존 적중 규칙이 GB 하나로 좁힌다(이 티켓 밖). */
   const [x, y] = await page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width * 0.75, r.bottom - 6]; }, GB);
