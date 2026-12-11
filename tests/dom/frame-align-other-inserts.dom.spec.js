@@ -48,7 +48,7 @@ async function drillIn(page) {
   await pickFrame(page);
   const k = await page.evaluate(() => { const t = document.querySelector('#FR .text-block [class^="tb-"]'); const r = t.getBoundingClientRect(); return [Math.round(r.left + 12), Math.round(r.top + r.height / 2)]; });
   await page.waitForTimeout(400);   // 프레임 클릭과 묶이지 않게
-  await clickAt(page, k[0], k[1], { sel: '#FR' }, { label: '자식 더블클릭(들어가기)', dbl: true });   // B안(현빈 261107): 들어가기 = 자식 더블클릭(옛: 자식 한 번 클릭 드릴인) · 안 들어간 프레임 위는 덮개(#FR)가 맞는다
+  await clickAt(page, k[0], k[1], { sel: '#FR .text-block' }, { label: '자식 홑클릭(들어가기)' });   // 현빈 13133 97(2637c2eb5 · B안 261107 뒤집음): 고른 프레임은 덮개가 풀려(gd-has-sel · css/editor-blocks.css:339) 둘째 홑클릭 = 안 블럭 — 맞힘 기대도 덮개(#FR) → 안 글
   await expect.poll(() => page.evaluate(() => !!document.querySelector('#FR .text-block.selected')), { message: '[전제] 들어간 상태(자식 골라짐)' }).toBe(true);
   await page.waitForTimeout(300);
 }

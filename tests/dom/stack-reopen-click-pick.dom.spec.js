@@ -31,13 +31,18 @@ async function drag(page, x, y, tx, ty) { await page.mouse.move(x, y); await pag
 const KINDS = [['에셋', '.asset-block', 'addAssetBlock'], ['표', '.table-block', 'addTableBlock'], ['글자', '.text-block', 'addTextBlock', 'body'], ['챗', '.chat-block', 'addChatBlock']];
 
 for (const [name, sel, fn, arg] of KINDS) {
-  /* B안(현빈 261107): 옛 «클릭할 때마다 R→G1→A→블럭» 드릴인은 일부러 뺐다 — 한 번 클릭은 바깥(R)에 머물고, 더블클릭이 한 겹씩 내려간다. */
-  test(`${name} — 한 번 클릭은 R 에 머물고 더블클릭할 때마다 G1→A→블럭으로 내려간다`, async ({ page }) => {
+  /* 현빈 13133 97(2637c2eb5 · B안 261107 뒤집음): 고른 프레임 위 둘째 홑클릭 = 한 겹 안 — 홑클릭할 때마다 R→G1→A→블럭으로 내려간다(옛 B안 = 홑클릭은 R 에 머묾 · 더블클릭이 한 겹씩). */
+  test(`${name} — 홑클릭할 때마다 R→G1→A→블럭으로 한 겹씩 · 더블클릭도 G1→A→블럭(13133 97)`, async ({ page }) => {
     const s = await scene(page, sel, fn, arg);
     const clicks = [];
     for (let i = 0; i < 3; i++) { const w = await mk(page); await page.mouse.click(w.x, w.y); await raf(page); clicks.push((await selected(page)).pop()); }
-    expect(clicks, '한 번 클릭은 거듭해도 R').toEqual([s.R, s.R, s.R]);
-    expect((await mk(page)).sel, '한 번 클릭으로는 블럭이 안 잡힌다').toBe(false);
+    expect(clicks[0], '첫 홑클릭 = 맨 바깥 R').toBe(s.R);
+    expect((await mk(page)).sel, '홑클릭 셋으로는 블럭이 아직 안 잡힌다(A 까지)').toBe(false);
+    expect(clicks.slice(1), '둘째·셋째 홑클릭 = G1 → A 한 겹씩').toEqual([s.G1, s.A]);
+    { const w = await mk(page); await page.mouse.click(w.x, w.y); await raf(page); }
+    expect((await mk(page)).sel, '넷째 홑클릭에 블럭').toBe(true);
+    /* 더블클릭 길(옛 단언 그대로 · 기대 = 1beb32529 잰 97 꼴 · 13133 97 fbf15d19f): 고름 풂 뒤 더블클릭마다 G1 → A(+블럭) → 블럭 */
+    await page.evaluate(() => window.deselectAll()); await raf(page);
     const seen = [];
     for (let i = 0; i < 3; i++) { const w = await mk(page); await page.mouse.dblclick(w.x, w.y); await raf(page); seen.push((await selected(page)).pop()); }
     expect(seen.slice(0, 2)).toEqual([s.G1, s.A]);

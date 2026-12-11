@@ -7,7 +7,7 @@
  *   B3 ⑶ 이력 — 흐름 정렬 누름(패널 단추 · ⌥D = alignSelectedToParent) = 이력 한 칸 · ⌘Z 한 번 되돌림 / X 칸 여러 글자 치고 확정(Enter) = 정확히 한 칸
  * 기다림 = 값·요소 조건 · srv 안 돎(DOM 문 밖) */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 /* ⑴ computed static 흐름 블럭 종 — [이름, add 식, 클래스, X 칸 접두] · ★pos 실측 목록 오면 여기 늘림 · 스티커 = 흐름 X/Y 칸 없음(prop-sticker xy:false · 탐색) → 범위 밖 */
 const STATIC_TYPES = [
@@ -42,6 +42,7 @@ const cmdZ = async (page) => { await page.evaluate(() => document.activeElement?
 for (const [name, make, cls, p] of STATIC_TYPES) {
   test(`B1 13550 ${name} — X 40 넣어도 absolute 자손이 튀지 않음(밀린 요소 안 = 블럭과 같은 만큼 · 밖 = 무변)`, async ({ page }) => {
     const errs = await scene(page, make, cls, `#${p}-x-number`);
+    await waitStableRect(page, '#c8b');   // 찍기 전 상자 멎음(f4 RR1 탐침 depart/rr-*/f4-probe-c8b*: 앱은 손잡이·자손이 모서리 따라감 · 빨강 = 상자 자리 잡기 전 찍음)
     /* 탐침 — 블럭 안 absolute 하나(블럭이 새로 relative 가 되면 담는 상자가 바뀌어 튀는지 보이게 · 저장 안 함) */
     const tagged = await page.evaluate(() => {
       const b = document.getElementById('c8b'), sec = b.closest('.section-block');
@@ -57,6 +58,7 @@ for (const [name, make, cls, p] of STATIC_TYPES) {
     expect(await ov(page), '[전제] 흐름').toBe(false);
     await setXY(page, p, 40, null);
     await expect.poll(async () => (await ov(page)) === false && (await page.evaluate(() => { const r = document.getElementById('c8b').getBoundingClientRect(); return Math.round(r.left - window.__c8bB0[0]) !== 0; })), { message: '[전제] X 40 = 흐름 그대로 블럭 밀림(13550)' }).toBe(true);
+    await waitStableRect(page, '#c8b');   // 민 뒤 상자 멎음까지(같은 까닭)
     const bad = await page.evaluate(() => {
       const b = document.getElementById('c8b'), sec = b.closest('.section-block'), r = b.getBoundingClientRect(), dx = r.left - window.__c8bB0[0], dy = r.top - window.__c8bB0[1];
       const anc = []; for (let e = b; e && e !== sec; e = e.parentElement) anc.push(e);
