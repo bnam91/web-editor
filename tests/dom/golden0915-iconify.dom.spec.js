@@ -31,6 +31,9 @@ test('G21-a Content Icon 줄 끝 슬롯 둘 · Library 절(Category ＋ · 갤�
   S(f['icn-preset-cat'].label, '★21:5 줄 라벨 «Category»').toBe('Category');
   S(f['icn-preset-cat'].cls, '★21:5 class prop-select(드롭다운 부품)').toMatch(/\bprop-select\b/);
   S(inlineLit(f['icn-preset-cat'].style), '★21:5 인라인 px 0').toBe(false);
+  const catOpts = f['icn-preset-cat'].options || [];   // 웹 판 = 앱 상태 글 하나(옛 «(앱에서만)» · «로딩중...» · «(불러오기 실패)»)
+  S(catOpts.filter((o) => /[가-힣]/.test(o)), '★21:5 값 한글 0(네갭 P13-REMAIN)').toEqual([]);
+  if (catOpts.length === 1) S(['(Desktop app only)', 'Loading…', '(Load failed)'], '★21:5 상태 글 영어(ctgt 21 «값 낱말» · 짐작)').toContain(catOpts[0]);
   const nc = f['icn-preset-new-cat-btn'];
   S(nc.inHead, '★21:6 Library 머리 ＋(secAdd)').toBe(true);
   S(nc.cls, '★21:6 secAdd 꼴(.prop-sec-add)').toMatch(/\bprop-sec-add\b/);

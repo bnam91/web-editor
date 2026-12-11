@@ -20,4 +20,5 @@ test('G67-a Type 띠 Style(Linear · Radial) · 새 절 Gradient 에 Direction(�
   const vals = d.options || d.btns.map((b) => b.name || b.text);
   S(vals.length, '★67:3 방향 8(DIRS 그대로)').toBe(8);
   S(vals.filter((v) => /[가-힣]|[←↑→↓↖↗↘↙]/.test(v)), '★67:3 값 한글 0 · 글자 화살표 걷음').toEqual([]);
+  S(vals, '★67:3 값 낱말 8(ctgt 67 «값 낱말» · DIRS 차례 · 짐작 · 네갭 P13-REMAIN)').toEqual(['Top to bottom', 'Bottom to top', 'Left to right', 'Right to left', 'Top left to bottom right', 'Top right to bottom left', 'Bottom left to top right', 'Bottom right to top left']);
 });

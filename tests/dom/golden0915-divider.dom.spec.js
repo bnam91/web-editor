@@ -29,6 +29,7 @@ test('G33-a Type 띠 Direction · Line 절(style → color → weight → length
   S(idx.every((v, i) => i === 0 || v > idx[i - 1]), `★33 줄 차례 2 꾸밈 → 3 색 → 4 크기 → 4 크기 → 5 정렬 (${idx})`).toBe(true);
   S(f['dvd-style'].options?.[0], '★33:4 첫 값 «Solid»(§6 Stroke 값)').toBe('Solid');
   S((f['dvd-style'].options || []).filter((o) => /[가-힣()]/.test(o)), '★33:4 값 한글·괄호 0(«(레일)» 걷음)').toEqual([]);
+  S(f['dvd-style'].options, '★33:4 값 낱말 넷(ctgt 33 «값 낱말» · Solid·Dashed·Dotted = §6 · Tick = 짐작 · 네갭 P13-REMAIN)').toEqual(['Solid', 'Dashed', 'Dotted', 'Tick']);
   S([f['dvd-weight-slider'].has, f['dvd-wpct-slider'].has], '★33:5·6 옛 슬라이더 걷음(slotNumber)').toEqual([false, false]);
   S(f['dvd-weight-number'].cls + ' ' + (await page.evaluate(() => document.getElementById('dvd-weight-number')?.closest('.prop-row')?.className || '')), '★33:5 slotNumber(ui-lay-slot-num)').toMatch(/ui-lay-slot-num/);
   const rs = f['dvd-wpct-reset'];
