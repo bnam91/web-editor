@@ -19,6 +19,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');
 
 const TEXT = '가로로 아주 긴 타원 라벨 텍스트';
 const raf2 = (page) => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -41,6 +42,7 @@ async function setup(page) {
 async function openPanel(page, id) {
   await page.evaluate((i) => window.selectBlock(i), id);
   await expect(page.locator('#label-shape-select option[value="oval"]'), '[전제] Oval 꼴이 떴다').toHaveCount(1);   // ★기대 바뀜(327 · 지디·탑 261201): Tag Style 단추 6 → Kind 절 «Style» 드롭다운(#label-shape-select · 몸 그대로)
+  await rpTabFor(page, '#label-shape-select', 'component');   // ★기대 바뀜(옛것43 f4 가름 ⓐ·S) — Tag Style = Kind 절(327 · 현빈 12768 Q4) = Component 탭(_panel-frame.js COMP_TAB_SCOPE · 13590 «블럭 전용 칸 = Component») · Design 탭에선 «element is not visible»
 }
 async function press(page, k) {
   await page.selectOption('#label-shape-select', k);

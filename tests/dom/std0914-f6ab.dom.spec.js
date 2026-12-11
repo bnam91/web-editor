@@ -20,7 +20,8 @@ const B = [
   ['30', 'addTableBlock()', 'table-block', ['appearance', 'typography', 'fill', 'stroke'], '#tbl-style-select', { sel: '#tbl-style-select', kind: 'select' }],
   ['43', 'addComparisonBlock()', 'comparison-block', ['appearance', 'typography'], '#cmp-scale-num', { sel: '#cmp-col-add', kind: 'click' }],
   ['31', 'addCanvasBlock()', 'canvas-block', ['appearance', 'typography'], '#cvb-title-color-hex', { sel: '#cvb-title-color-hex', kind: 'hex', v: 'FF0000' }],
-  ['49', 'addInfoCardBlock()', 'infocard-block', ['appearance', 'typography'], '#ifc-accent-hex', { sel: '#ifc-accent-hex', kind: 'hex', v: 'FF0000' }],
+  /* ★49 D 기대 바뀜(f4 · 출발 판 1차 43f25e044 · ⓐ·V): 강조 = 가격·리뷰 꼴에서만 산 칸(⑥ 조건부 칸 «받는 척» 고침 b5e41a6f8 · 지디 · prop-infocard.js:28) → 기본 꼴(countup)은 흐림 · D 만 꼴 price 로 만듦(D.add) — A·B·C 는 기본 꼴 그대로(Typography 절 = countup 만 · prop-infocard.js:67) */
+  ['49', 'addInfoCardBlock()', 'infocard-block', ['appearance', 'typography'], '#ifc-accent-hex', { sel: '#ifc-accent-hex', kind: 'hex', v: 'FF0000', add: "addInfoCardBlock({ variant: 'price' })" }],
   ['50', 'addInnerCardBlock()', 'innercard-block', ['appearance', 'effects'], null, { sel: '#icd-radius-number', kind: 'num', v: '37', design: true }],
   ['40', 'addCouponBlock()', 'coupon-block', ['appearance'], '#cpn-stub-hex', { sel: '#cpn-stub-hex', kind: 'hex', v: 'FF0000' }],
 ];
@@ -89,7 +90,7 @@ for (const [nn, add, cls, folds, compSel, D] of B) {
     });
 
     test(`D ${nn} 값 바꾸면 캔버스 바뀜 (${D.sel}${D.design ? ' · Design' : ' · Component'})`, async ({ page }) => {
-      const errs = await scene(page, add, cls);
+      const errs = await scene(page, D.add || add, cls);
       await rpTab(page, D.design ? 'design' : 'component');
       const before = await blkBytes(page);
       const el = page.locator(`#panel-right ${D.sel}`).first();
