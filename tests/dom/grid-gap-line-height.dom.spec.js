@@ -3,6 +3,7 @@
  * 앱 통째(bootApp) · 줄 고르기·입력은 진짜 마우스·키. */
 const { test, expect } = require('@playwright/test');
 const { bootApp, ROOT } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');   // 0.9.14 ② 탭 이사(e02ef0d47) — 줄 꾸미기·중첩 칸 = Component Content · 칸 보이기·잼 전에 그 탭
 
 async function setup(page, lines) {
   await page.setViewportSize({ width: 1500, height: 1000 });
@@ -22,6 +23,7 @@ async function selectGap(page) {
   const [x, y] = await page.evaluate(() => { const r = document.querySelector('#gG .grd-gap').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   await page.mouse.click(x, y); await page.waitForTimeout(200);
   await page.mouse.click(x, y); await page.waitForTimeout(300);
+  await rpTabFor(page, '#grd-line-toggle', 'component');
 }
 async function typeHeight(page, v) {
   const box = await page.evaluate(() => { const e = document.getElementById('grd-line-gap-h'); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
@@ -129,6 +131,7 @@ test('G3-7 ★글자 줄에서 「줄 꾸미기」를 열었다 닫아도 같은
   const [x, y] = await page.evaluate(() => { const r = document.querySelector('#gG .grd-cell[data-r="0"][data-c="0"] .grd-line').getBoundingClientRect(); return [r.left + 10, r.top + r.height / 2]; });
   await page.mouse.click(x, y); await page.waitForTimeout(200);
   await page.mouse.click(x, y); await page.waitForTimeout(300);
+  await rpTabFor(page, '#grd-line-toggle', 'component');
   const tg = () => page.evaluate(() => { const e = document.getElementById('grd-line-toggle').getBoundingClientRect(); return [e.left + e.width / 2, e.top + e.height / 2]; });
   let t = await tg(); await page.mouse.click(t[0], t[1]); await page.waitForTimeout(200);   // 글자 줄: 열기
   t = await tg(); await page.mouse.click(t[0], t[1]); await page.waitForTimeout(200);       // 글자 줄: 닫기

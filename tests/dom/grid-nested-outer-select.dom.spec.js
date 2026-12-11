@@ -9,6 +9,7 @@
  * 실행: tests/dom/playwright.dom.config.js grid-nested-outer-select */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');   // 0.9.14 ② 탭 이사(e02ef0d47) — 줄 꾸미기·중첩 칸 = Component Content · 칸 보이기·잼 전에 그 탭
 
 const COND_MS = 15000;
 const frames2 = (page) => page.waitForFunction(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
@@ -116,6 +117,7 @@ test('O3 바깥 줄 ⌫ 삭제(블럭은 남음) · ⌘Z 한 번 복원', async 
 test('O4 패널 「바깥 줄 고르기」 = O1 상태 → ⌫', async ({ page }) => {
   const { errs, id } = await setup(page);
   await pickInner(page, id);
+  await rpTabFor(page, '#grd-nest-outer-btn', 'component');
   await clickAt(page, '#grd-nest-outer-btn');
   const s = await state(page, id);
   expect(s.act, `단추 = 바깥 줄 ${JSON.stringify(s)}`).toEqual(OUTER);

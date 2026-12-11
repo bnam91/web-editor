@@ -6,6 +6,7 @@
  * ★양성대조: prop-grid.js 를 6c56d4620 판으로 되돌리면 D1·D2 빨강(슬라이더가 없다). */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');   // 0.9.14 ② 탭 이사(e02ef0d47) — 줄 꾸미기·중첩 칸 = Component Content · 칸 보이기·잼 전에 그 탭
 
 const COND_MS = 15000;
 async function setup(page) {
@@ -21,6 +22,7 @@ async function setup(page) {
     window.selectBlock(g); window.showGridProperties(g, { r: 0, c: 0, li: 1 }); window.clearHistory?.();
   });
   await page.waitForFunction(() => !!document.getElementById('grd-divider-w-slider'), null, { timeout: COND_MS });
+  await rpTabFor(page, '#grd-divider-w', 'component');
 }
 const st = (page) => page.evaluate(() => ({
   slider: document.getElementById('grd-divider-w-slider')?.value, number: document.getElementById('grd-divider-w')?.value,
