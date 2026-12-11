@@ -13,6 +13,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');
 
 const NS = 'xmlns="http://www.w3.org/2000/svg"';
 const FILLED = `<svg ${NS} viewBox="10 10 20 20" width="40" height="40"><path d="M10 10H30V30H10Z" fill="#ff0000"/></svg>`;
@@ -61,6 +62,8 @@ test('T1 채운 닫힌 패스(원점 10,10) → 펜 · 같은 상자 · 빨강 �
   await page.evaluate(() => document.getElementById('vbT').scrollIntoView({ block: 'center', inline: 'center' }));
   const r = await waitStableRect(page, '#vbT');
   await page.mouse.click(r.cx, r.cy);
+  /* ★기대 바뀜(f4 · 출발 판 1차 지혜 43f25e044 · ⓐ·S): «패스 편집» = content 절 → Component 탭(366 C 차례 5 · f41843736 content 절 Design 숨김 · 현빈 13590) — 같은 단추 · vector-outline-import-455 I5 와 같은 꼴 */
+  await rpTabFor(page, '#vb-pen-edit', 'component');
   await expect(page.locator('#vb-pen-edit'), '★패널에 «패스 편집»').toBeVisible();
   /* 편집 진입 두 길 — 더블클릭(t13A-03 · block-drag.js 벡터 dblclick = penNodes 있으면 enterPenEditMode) · 패널 «패스 편집» */
   const editing = () => page.evaluate(() => document.body.classList.contains('vpen-edit-mode') && document.getElementById('vbT').classList.contains('pen-editing'));

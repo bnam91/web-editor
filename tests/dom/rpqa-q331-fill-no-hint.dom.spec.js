@@ -18,12 +18,13 @@ async function insert(page, entry, arg) {
 
 const st = (page) => page.evaluate(() => {
   const s = document.querySelector('#panel-right .prop-section[data-sec="fill"]');
-  return { none: s?.querySelectorAll('.ui-fill-none').length ?? -1, text: /칠 없음/.test(s?.textContent || ''), add: !!s?.querySelector(':scope > .prop-sec-head .ui-fill-add'), layers: s?.querySelectorAll('.ui-fill-layer').length ?? -1 };
+  return { none: s?.querySelectorAll('.ui-fill-none').length ?? -1, text: /칠 없음/.test(s?.textContent || ''), add: !!s?.querySelector(':scope > .prop-sec-head .ui-fill-add, :scope > .prop-sec-head [id$="-fill-add"]'),   /* ★기대 바뀜(옛것43 f4 가름 ⓐ·S) — 표준 Fill(std) 칠 없음 머리 = ＋ 대신 접힌 토글 꼴 · id «…-fill-add» 남김(9528d8337 409④ fillHeadToolsHTML std · 현빈 12821 · fill-12777 R6 머리와 같은 꼴) · 옛 .ui-fill-add 는 std 아닌 머리(radial N1)에 그대로 */ layers: s?.querySelectorAll('.ui-fill-layer').length ?? -1 };
 });
 
 test('N1 도형 − = 칠 없음 → 문장 0 · 머리 ＋ 만', async ({ page }) => {
   const errs = await insert(page, 'addShapeBlock', 'rect');
-  await page.click('#shape-fill-remove');
+  /* ★기대 바뀜(옛것43 f4 가름 ⓐ·S) — 표준 Fill 칠 줄 «−» = 숨김(현빈 12383②·12384②·409④ · MISSING-④:29 · id·배선 남김) · rpqa-shared-s8 5c4857022 와 같은 꼴 ⇒ 칠 없음으로 가는 손 = 숨은 − 의 배선 */
+  await page.$eval('#shape-fill-remove', (b) => b.click());
   await expect.poll(() => st(page)).toEqual({ none: 0, text: false, add: true, layers: 0 });
   expect(errs, errs.join('\n')).toEqual([]);
 });

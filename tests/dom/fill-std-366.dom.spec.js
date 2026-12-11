@@ -21,7 +21,8 @@ const { bootApp, pinnedBoot } = require('./_root-harness.js');
    옛 핀 ba7c24565 는 L+P·열차 뒤 바뀜(Position 접힘 end-slot · 절 순서 · Layout 슬라이드 단추 · kind data-order 등)을 F 차로 셈 → G2 빨강 26(261207 합본 C 2dad989e1 · F q3).
    ⚠ 핀은 «F 뺀 같은 판»이어야 함 — 열차가 또 패널을 바꾸면 그 F 없는 머리로 옮김.
    옛 핀 둘(4d5fa12d2 + T 상태만 ff1b14a29 · 667e37f6c)은 핀 판마다 상태 일부만 돌아 섹션 번호가 어긋남(G2 «Section 13 · 핀 Section 1») → 판 하나에 모든 상태. */
-const PIN = '883682df6';   // ★다시 핀(C7c 머리 · 지디 판정 · 탑 261208) — 옛 e50baa5b2(C3 − F 기준판) ·   // 탑 G2 핀 기준판(지디 ⓑ) = C3 abab2480a − F merge 셋(b5334ab89 1df873854 86bed4187 revert -m 1) · 가지 top/0914-C3-minusF-pin-only-NOT-FOR-TRAIN · ⛔merge 0 · sha 글자만 · 옛 50641d899 = 아래 주석 역사
+const PIN = '43f25e044';   // ★다시 핀(옛것43 f4 가름 ⓐ·V · 지디 리뷰 대기 · 통합 머리 43f25e044 = 출발 판 1차) — G2 37 패널 전수(OLD-CLOSED-43-G2-CENSUS-f4.md) — 사라진 칸 id 0(절 껍데기 넷만: quote·iconify psec-layout = a0c34359f 13417·b6f696fd0 ③ · card-cvb psec-selection = dd036621f ⑥ f6 special · page-align = 0630088939 12635) · 바뀐 줄 = 13540 ①⑨ cea896474·e69da8188 · 13259 3fb5711f7 · QA34 (가) a824e4382 · 362 87f41a5c3 · 13550 9f68bda8d · 깃발 f1~f7 탭 줄 · 옛 핀 883682df6(C7c 머리)
+// const PIN = '883682df6';   // ★다시 핀(C7c 머리 · 지디 판정 · 탑 261208) — 옛 e50baa5b2(C3 − F 기준판) ·   // 탑 G2 핀 기준판(지디 ⓑ) = C3 abab2480a − F merge 셋(b5334ab89 1df873854 86bed4187 revert -m 1) · 가지 top/0914-C3-minusF-pin-only-NOT-FOR-TRAIN · ⛔merge 0 · sha 글자만 · 옛 50641d899 = 아래 주석 역사
 const STATES = [
 ['01','text-h1',"addTextBlock('h1')",'text-block'],['02','text-h2-heading',"addTextBlock('h2')",'text-block'],
 ['03','text-h3',"addTextBlock('h3')",'text-block'],['04','text-body',"addTextBlock('body')",'text-block'],

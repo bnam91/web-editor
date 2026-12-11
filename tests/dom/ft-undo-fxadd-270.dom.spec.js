@@ -27,7 +27,8 @@ async function setup(page) {
     window.selectBlock(window.__tb.id);
   });
   await waitZoomSettled(page, 100);
-  await page.waitForFunction(() => !!document.getElementById('txt-fx-add-btn'));
+  /* ★기대 바뀜(옛것43 f4 가름 ⓐ·S · 탑 공유 실마리) — 63889aeca(현빈 13108 E1 · 8910 effects_v1.5) 머리 ＋(#txt-fx-add-btn)·메뉴(#txt-fx-menu) 걷음 → 몸 고르개 #txt-fx-add(effects-registry.js:97 · option value = 효과 열쇠) */
+  await page.waitForFunction(() => !!document.getElementById('txt-fx-add'));
   return errs;
 }
 const read = (page) => page.evaluate(() => {
@@ -35,7 +36,7 @@ const read = (page) => page.evaluate(() => {
   return { corners: tb.dataset.tfCorners ?? null, ceW: ce.style.width || '', ceRectW: ce.getBoundingClientRect().width };
 });
 async function addFt(page) {
-  await page.click('#txt-fx-add-btn').then(() => page.click('#txt-fx-menu [data-fx="freetransform"]'));
+  await page.selectOption('#txt-fx-add', 'freetransform');
   await page.waitForFunction(() => !!window.__tb.dataset.tfCorners);
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 }
@@ -98,7 +99,7 @@ for (const fx of ['freetransform', 'glow', 'reflect']) {   /* reflect = 높이�
     const errs = await setup(page);
     const key = () => page.evaluate(() => { const tb = document.getElementById(window.__tbId); return { fs: parseFloat(getComputedStyle(tb.querySelector('.tb-body') || tb.querySelector('[contenteditable]')).fontSize), keys: Object.keys(tb.dataset).sort().join() }; });
     const k0 = await key();
-    await page.click('#txt-fx-add-btn').then(() => page.click(`#txt-fx-menu [data-fx="${fx}"]`));
+    await page.selectOption('#txt-fx-add', fx);
     await page.waitForFunction((k) => Object.keys(document.getElementById(window.__tbId).dataset).sort().join() !== k, k0.keys);
     const k1 = await key();
     await page.click('#txt-size-number', { clickCount: 3 });

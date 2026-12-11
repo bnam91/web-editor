@@ -78,11 +78,15 @@ test('P3 모달 흐름 — X 확정 = IAL 켬 · 떠 있는 칸 같은 값 · �
   const errs = await scene(page, 'addModalBlock({})', 'modal-block');
   await expect(page.locator('#mdl-x-number'), '[전제] X 칸 씀').toBeEnabled();
   await page.locator('#mdl-x-number').fill('40'); await page.locator('#mdl-x-number').press('Enter');
-  await expect.poll(() => isFloat(page), { message: '★X 확정 = IAL 켬 · offsetX 40' }).toEqual(expect.objectContaining({ on: true, x: '40' }));
-  await expect.poll(() => page.locator('#mdl-x-number').inputValue(), { message: '★떠 있는 칸 = 같은 값' }).toBe('40');
+  /* ★기대 바뀜(f4 · 출발 판 1차 43f25e044 · ⓐ·V): 현빈 13550 «흐름 블럭 X·Y = 흐름 유지한 채 그만큼 이동 · 0.9.11 처럼» · 13547(IAL 안 켬) = 9f68bda8d(C8b) · overlay-float.js:1283
+     옛 «X 확정 = IAL 켬»(db2e0a850 _flowToFloat = 회귀로 걷음) → IAL 꺼진 채 흐름 자리 offsetX 40 · 칸 같은 값 · ⌘Z 한 번 = 자리 되돌림 */
+  const flowX = () => page.evaluate(() => { const b = document.getElementById('c7b'), p = window.OverlayFloat?.posElOf?.(b) || b; return p.dataset.offsetX || '0'; });
+  await expect.poll(() => isFloat(page), { message: '★X 확정 = IAL 안 켬(13547·13550)' }).toEqual({ on: false });
+  await expect.poll(flowX, { message: '★흐름 자리 offsetX 40' }).toBe('40');
+  await expect.poll(() => page.locator('#mdl-x-number').inputValue(), { message: '★칸 = 같은 값' }).toBe('40');
   /* ★기대 바뀜(미카사 125 ⓐ · 지디 판정 · 탑 C7b): 옛 «⌘Z 2칸(값 → 켬)» 걷음 → ⌘Z 한 번 = IAL 꺼짐 + 값 복귀(자세한 짝 빨강 = c7b-ial-undo U1~U2) */
   await page.evaluate(() => window.undo());
-  await expect.poll(() => isFloat(page).then((f) => f.on), { message: '★⌘Z 한 번 = IAL 꺼짐(값 복귀 같이)' }).toBe(false);
+  await expect.poll(flowX, { message: '★⌘Z 한 번 = 흐름 자리 되돌림(13550 · change = 이력 한 칸)' }).toBe('0');
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -91,7 +95,8 @@ test('P4 모달 흐름 — 정렬 누름 = IAL 켬', async ({ page }) => {
   const btn = pos(page).locator('[data-float-align-row^="flow"] [data-float-align="r"]');
   await expect(btn, '★흐름 정렬 r 씀').toBeEnabled();
   await btn.click();
-  await expect.poll(() => isFloat(page).then((f) => f.on), { message: '★정렬 누름 = IAL 켬' }).toBe(true);
+  /* ★기대 바뀜(f4 · ⓐ·V): 현빈 13547 «Position 정렬 누르면 IAL 켜지는 건 내 의도 아님» = 9f68bda8d · 흐름 정렬 = alignSelectedToParent(align-self · editor.js:2705) · IAL 손 0 */
+  await expect.poll(() => page.evaluate(() => { const b = document.getElementById('c7b'), p = window.OverlayFloat?.posElOf?.(b) || b; return { on: p.dataset.overlayBlock === 'true', self: p.style.alignSelf }; }), { message: '★정렬 누름 = IAL 안 켬 · 흐름 안 오른쪽(align-self)' }).toEqual({ on: false, self: 'flex-end' });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 

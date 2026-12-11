@@ -10,7 +10,8 @@ const { test, expect } = require('@playwright/test');
 const { bootApp, pinnedBoot } = require('./_root-harness.js');
 /* ★기대 바뀜(366 C 차례 5 · Component 몸 ③~⑥ · 현빈 13086 짝 빨강 · 근거 _panel-frame.js:150 · 지디 12455 · 현빈 12829) — comp 절(content·kind·special) 칸은 Component 탭에서만 보임 ⇒ 누르기 전 탭을 연다 */
 const compTab = async (page) => { await page.locator('#panel-right .prop-panel-tabs [data-rp-tab="component"]').click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); };
-const PIN = '883682df6';   // ★다시 핀(C7c 머리 · 지디 판정 · 탑 261208) — 옛 e50baa5b2(C3 − F 기준판) ·   // 탑 덧(C3 abab2480a 빨강 = 핀이 F 단독 판이라 A·L+P 차가 남음) → G2 와 같은 «C3 − F» 기준판 · ⛔merge 0 · sha 글자만 · 옛 5ae6b2a4a = 위 주석
+const PIN = '43f25e044';   // ★다시 핀(옛것43 f4 가름 ⓐ·V · 지디 리뷰 대기 · 통합 머리 43f25e044 = 출발 판 1차) — R9 39·48 = ef35df7d2(① _std28 = 탭 줄 범위 · 39 Buzz·48 Banner 깃발 f1 뒤 Fill 머리 토글·칩 이미지 탭·Background 절 같이) + 27fbc486b(f1 켬 · 지디 261209 «예») → 옛 핀 대비 ss-bg-img-btn/-input 사라짐·탭 줄 = 뜻한 바 · 옛 핀 883682df6(C7c 머리)
+// const PIN = '883682df6';   // ★다시 핀(C7c 머리 · 지디 판정 · 탑 261208) — 옛 e50baa5b2(C3 − F 기준판) ·   // 탑 덧(C3 abab2480a 빨강 = 핀이 F 단독 판이라 A·L+P 차가 남음) → G2 와 같은 «C3 − F» 기준판 · ⛔merge 0 · sha 글자만 · 옛 5ae6b2a4a = 위 주석
 const R9_CHEV_UP = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 7.5 6 4.5l3 3"></path></svg>';   // 8910 fill_v1.15 MKPART.fold 켬(innerHTML 꼴 = <path></path>)
 const R9_OLD_MINUS = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 6h8"></path></svg>';   // 핀(C3−F) 옛 켬 그림
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
@@ -57,10 +58,16 @@ test('R6 에셋 14 — 칠 없음 머리 = 접힌 토글 꼴 · 켬 = 칠 생김
   await clickEl(page, "document.getElementById('asset-fill-add')"); await settle(page, '14');
   const s1 = await head(); console.log('DBG R6 s1 ' + JSON.stringify(s1));
   expect([s1.key, s1.hid, s1.bs && s1.bs.map((b) => [b.id, b.exp])], '★켬 = 칠 생김(#a0a0a0) · 토글 열림').toEqual(['#a0a0a0', null, [['asset-overlay-toggle', null], ['asset-fill-toggle', 'true']]]);   // ★기대 바뀜(C7 ④ · 13123): 어두운 막 엔드슬롯이 머리에 함께
+  /* ★기대 바뀜(지디 V 판정 261211 · 9528d8337 409④ 공용 Fill 부품 «머리 토글 = 접기만 · 숨김 = 눈» · 005f576ef 12777 · C8b 13540 ① 같은 뜻) — 끔·다시 켬 = 줄 눈 #asset-fill-eye(prop-asset.js:144 hiddenWhy '' · :646 hide) · 머리 토글 = 절 접기(키·숨김 무변) */
   await clickEl(page, "document.getElementById('asset-fill-toggle')"); await settle(page, '14');
+  const sF = await head();
+  expect([sF.key, sF.hid, sF.bs && sF.bs.map((b) => [b.id, b.exp])], '★머리 토글 = 접기만(값·숨김 키 무변)').toEqual(['#a0a0a0', null, [['asset-overlay-toggle', null], ['asset-fill-toggle', 'false']]]);
+  await clickEl(page, "document.getElementById('asset-fill-toggle')"); await settle(page, '14');
+  expect((await head()).bs.map((b) => [b.id, b.exp]), '★다시 펼침').toEqual([['asset-overlay-toggle', null], ['asset-fill-toggle', 'true']]);
+  await clickEl(page, "document.getElementById('asset-fill-eye')"); await settle(page, '14');
   const s2 = await head(); console.log('DBG R6 s2 ' + JSON.stringify(s2));
   expect([s2.key, s2.hid], '★끔 = 숨김 키 · 색 값 기억').toEqual(['#a0a0a0', '1']);
-  await clickEl(page, "document.getElementById('asset-fill-toggle')"); await settle(page, '14');
+  await clickEl(page, "document.getElementById('asset-fill-eye')"); await settle(page, '14');
   const s3 = await head();
   expect([s3.key, s3.hid], '★다시 켬 = 같은 값 · 숨김 키 걷힘').toEqual(['#a0a0a0', null]);
   expect(errs).toEqual([]);

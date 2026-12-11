@@ -26,7 +26,7 @@ const setNum = (page, id, v) => page.evaluate(([id, v]) => { const n = document.
 for (const [name, add, cls, show, pfx, radius, dim = false] of [
   ['gap', 'window.addGapBlock()', 'gap-block', 'showGapProperties', 'gap', false, true],
   ['bridge', 'window.addBridgeBlock()', 'bridge-block', 'showBridgeProperties', 'brg', false, true],   // ★기대 바뀜(FIX-QUEUE ⓐ·V · ⑥ F6 5b693c6dc std366) — 판정표 STD-VS-APP-13684-JUDGED:14·109 «261210 정정 32 graph·45 bridge = A → D 흐림»(11848 «못 받는 칸 숨기지 말고 흐림») · 코드 block-factory.js:1410·1438~1440(브리지 = 가로 늘림 그리기 · 반지름 그리기 없음)
-  ['divider', 'window.addDividerBlock()', 'divider-block', 'showDividerProperties', 'dvd', false],
+  ['divider', 'window.addDividerBlock()', 'divider-block', 'showDividerProperties', 'dvd', false, true],   // ★기대 바뀜(옛것43 f4 가름 ⓐ·V · 지디 261211 «못 받으면 D») — 구분선 = 모서리 못 받음(그리기 <hr class=dvd-line> border-top 뿐 block-factory.js:1309 · 저장 키 radius 0 · 내보내기 divider radius 칸 0 export-figma-json.js:864~884) ⇒ ④ F4-c ed665e2a6 «Corner radius 흐림» = 11848 못 받는 칸 흐림 · 판정표 33 D 정정 몫(지디)
   ['graph', 'window.addGraphBlock()', 'graph-block', 'showGraphProperties', 'grb', false, true],   // ★기대 바뀜(FIX-QUEUE ⓐ·V · ⑥ F6 f1a8fa4be std366) — 판정표 261210 정정 32·45 D · 코드 editor-graph.css:19(border-radius 0) · prop-graph.js:573(appearanceSectionHTML std366 · radius 없음 = 흐린 모서리)
   ['quote', 'window.addQuoteBlock()', 'quote-block', 'showQuoteProperties', 'qt', false, true],
   ['chat', 'window.addChatBlock()', 'chat-block', 'showChatProperties', 'chb', true],
