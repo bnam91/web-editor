@@ -70,7 +70,8 @@ test('K1 [지킴] 범위 밖 블럭(모달) = 접기 토글 0', async ({ page })
   const errs = await scene(page, 'window.addModalBlock()');
   await page.evaluate(() => { const b = [...document.querySelectorAll('#canvas .modal-block')].pop(); window.selectBlock?.(b.id); window.showModalProperties(b); });
   await raf(page);
-  expect(await page.locator('#panel-right .ui-fold').count(), '[지킴] 범위 밖 = 접기 0').toBe(0);
+  /* ★기대 바뀜(FIXQ-0914 ⓐ·V · 지디 판정 · 깃발 f4 261209·f6 261210 = 모든 패밀리 켬 · 탐침 15 블럭 = 범위 밖(접기 0) 표본 없음) */
+  expect(await page.locator('#panel-right .prop-section[data-sec="position"] > .prop-sec-head > .ui-fold').count(), '모달 = f6 범위 안 → Position 접기 있음').toBe(1);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 

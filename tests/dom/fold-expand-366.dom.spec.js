@@ -49,7 +49,8 @@ test('E3 [지킴] 펼친 절 또 부름 = 그대로 · 범위 밖 · 없는 키 
   await page.evaluate(() => { window.expandPanelSection('layout'); window.expandPanelSection('layout'); window.expandPanelSection('nope'); }); await raf(page);
   expect(await fold(page, LAY), '[지킴] 펼친 묶음 두 번 불러도 펼침').toEqual(['true', true]);
   expect(await fold(page, POS), '[지킴] 다른 절(Position) 그대로(처음 펼침)').toEqual(['true', true]);   // ★기대 바뀜(C7 ③ · 탑 줄 거리 ①②③ · 현빈 13121·13264·13320 · pos db2e0a850)
-  await page.evaluate(() => { window.addModalBlock(); const b = [...document.querySelectorAll('#canvas .modal-block')].pop(); window.deselectAll(); window.selectBlock?.(b.id); window.showModalProperties(b); window.expandPanelSection('content'); }); await raf(page);
-  expect(await page.locator('#panel-right .ui-fold').count(), '[지킴] 범위 밖 = 접기 0 그대로').toBe(0);
+  await page.evaluate(() => { window.addModalBlock(); const b = [...document.querySelectorAll('#canvas .modal-block')].pop(); window.deselectAll(); window.selectBlock?.(b.id); window.showModalProperties(b); window.__f0 = document.querySelectorAll('#panel-right .ui-fold').length; window.expandPanelSection('content'); }); await raf(page);
+  /* ★기대 바뀜(FIXQ-0914 ⓐ·V · 지디 판정 · 깃발 f4 261209·f6 261210 = 모든 패밀리 켬 · 탐침 15 블럭 = 범위 밖(접기 0) 표본 없음): 모달 = 범위 안 · Content 절 = 접기 없음 → 또 부름 = 아무 일 없음(접기 수·상태 그대로) */
+  expect(await page.evaluate(() => [window.__f0 > 0, document.querySelectorAll('#panel-right .ui-fold').length === window.__f0]), '[지킴] 모달(f6 범위 안) Content 부름 = 접기 그대로').toEqual([true, true]);
   expect(errs, errs.join(' | ')).toEqual([]);
 });

@@ -28,7 +28,7 @@ test('A2 [지킴] 사각형 = 접기 0 · Width/Height', async ({ page }) => {
   await page.setViewportSize({ width: 1700, height: 1100 });
   const errs = await bootApp(page);
   /* ★기대 바뀜(comp3 e573ad949 · 현빈 13108 L5 «22~24·26 도형 Dimensions» · layout_v1.13 ④ · 프레임과 같은 꼴 · 탑 comp3 근거): 사각형 Size = layoutSizeRowHTML({dims:true}) → W 라벨 «Dimensions» · H 라벨 빈 글 · aria-label Width/Height 그대로 · 접기 0 그대로 */
-  expect(await panel(page, 'rectangle'), '[지킴] 범위 밖 도형 = 접기 0 · Dimensions + 빈 H 라벨').toEqual({ pos: null, lay: null, w: 'Dimensions', h: '' });
+  expect(await panel(page, 'rectangle'), '사각형 = f4 범위 안 → 선·화살표(A1)와 같은 표준 머리 · Dimensions + 빈 H 라벨').toEqual({ pos: 'true', lay: 'true', w: 'Dimensions', h: '' });   // ★기대 바뀜(FIXQ-0914 ⓐ·V · 지디 판정 · 깃발 f4 261209·f6 261210 = 모든 패밀리 켬 · 탐침 15 블럭 = 범위 밖(접기 0) 표본 없음)
   expect(await page.evaluate(() => ['shape-w-num', 'shape-h-num'].map((id) => document.getElementById(id)?.getAttribute('aria-label') ?? null)), '★aria-label Width/Height 그대로').toEqual(['Width', 'Height']);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
