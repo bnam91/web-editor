@@ -512,3 +512,6 @@ ft-restore-remeasures-at-other-width.dom.spec.js:112 X0   빨강 1/1 (u6m 전수
 
 ## 2026-11-28 · 유닛 tests/unit/minify-dist.test.mjs M6(ty/bgremove-free 판 · 인텔 esbuild) — 이름 ＋ 수 (⛔원인 라벨 없이)
 - `minify-dist.test.mjs` M6 «asar 검증 — 스테이징 asar 통과…» — 인텔 유닛 전수(판 dd593a376 + 29행 패치) 1/1 빨강(«스테이징 사본과 다름: js/io/c.js · main.js · 고지 사라짐 main.js») · 같은 패치 앞 전수 0/1 · 그 파일 단독 ×5 0/5 · 다시 전수 0/1. ★DOM 이 아니라 유닛 칸 — 이 명부(DOM)에 «유닛 흔들림»도 같이 적음(유닛 명부 없음).
+
+## 2026-12-12 · 유닛 tests/unit/figma-fill-hidden-f7.test.mjs R2·R5(srv 부하 판) — 이름 ＋ 수 ＋ 근거(부하 · 지디 판정)
+- `figma-fill-hidden-f7.test.mjs:118` R2 · `:393` R5 — srv 유닛 판(load 5~6)에서 한 칸 45~100 s(시간 한도 가까이) · 같은 파일 홀로 44/44 초 · 19 s ⇒ 부하 의존 · 내용 결함 아님. 시험 손 0(단언·시간 한도 그대로 · 이 줄만). 근거 출처 = 탑 261212(지디 판정) · 판 시각은 그 보고.
