@@ -68,7 +68,7 @@ test.describe('golden0915 43 comparison — 블럭 고름(칸 고름 0)', () => 
     await G.scene(page, ADD, CLS);
     await G.rpTab(page, 'design');
     const s = await page.evaluate(() => { const f = document.querySelector('#panel-right .prop-section[data-sec="fill"]'), d = f?.querySelector('[data-dim-all]');
-      return { fill: !!f, cmpIn: f ? f.querySelectorAll('[id^="cmp-c"][id*="HdBg"], [id^="cmp-c"][id*="HdText"], [id^="cmp-c"][id"Bg-hex"], [id^="cmp-c"][id"Text-hex"]').length : -1,
+      return { fill: !!f, cmpIn: f ? [...f.querySelectorAll('[id]')].filter((e) => /^cmp-c\d+(HdBg|HdText|Bg|Text)-/.test(e.id)).length : -1,
         dim: d?.getAttribute('aria-disabled') ?? null, why: /Column Colors/.test(d?.getAttribute('title') || '') }; });
     expect(s, 'Design Fill 절 = 칼럼 색 칸 0 · [data-dim-all] aria-disabled + 까닭(→ Column Colors)').toEqual({ fill: true, cmpIn: 0, dim: 'true', why: true });
   });
