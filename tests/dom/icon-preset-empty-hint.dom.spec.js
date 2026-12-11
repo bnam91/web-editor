@@ -41,7 +41,7 @@ test('P1 ★칸 글자가 칸 폭 안에 든다(잘리지 않는다)', async ({ 
   await openIconPanel(page, { ok: true, categories: [] });
   const sel = page.locator('#icn-preset-cat');
   await expect.poll(() => sel.evaluate(e => e.options[0].textContent)).not.toBe('로딩중...');
-  await rpTabFor(page, '#icn-preset-cat');   // ★f3 켬 13590
+  await rpTabFor(page, '#icn-preset-cat', 'component');   // ★f3 켬 13590
   /* 칸의 글자 폭을 같은 글꼴로 재서 칸 안쪽 폭과 견준다(<select> 는 scrollWidth 가 글자를 안 따라간다). */
   const m = await sel.evaluate(e => {
     const cs = getComputedStyle(e);

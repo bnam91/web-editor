@@ -154,7 +154,7 @@ test('P4 구멍 슬라이더 — 끌면 그려지고 · 숫자칸은 한계에�
   expect(await page.inputValue('#grb-pie-hole-number')).toBe('70');
   await page.evaluate(() => document.getElementById('grb-pie-hole-number').dispatchEvent(new Event('change', { bubbles: true })));   // 놓기 = 히스토리 한 칸   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
   /* 숫자칸 실타이핑 999 → 위 끝으로 되써진다 */
-  await rpTabFor(page, '#grb-pie-hole-number');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
+  await rpTabFor(page, '#grb-pie-hole-number', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await page.locator('#grb-pie-hole-number').fill('999');
   await page.locator('#grb-pie-hole-number').press('Enter');
   await expect.poll(() => ds(page, id, 'pieHole')).toBe('80');
@@ -188,7 +188,7 @@ test('P5 색 — 미지정은 조각·범례 점이 같은 색 사다리 · 항�
   /* 패널 경로 — 둘째 항목 색 칸에 실타이핑 */
   await openPanel(page, id);
   expect(await page.evaluate(() => document.getElementById('grb-data-color-1-color').dataset.cpModes), '조각 색은 단색 전용').toBe('solid');
-  await rpTabFor(page, '#grb-data-list');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
+  await rpTabFor(page, '#grb-data-list', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await page.locator('#grb-data-color-1-hex').fill('ff0000');
   await page.locator('#grb-data-color-1-hex').press('Enter');
   await expect.poll(async () => (await itemsOf(page, id))[1].color || null).not.toBeNull();
@@ -385,7 +385,7 @@ for (const type of ['bar-v', 'pie']) {
     expect(r.stray, '속성 밖으로 샌 글자 0').toBe(0);
     expect(await page.evaluate(() => window.__pwn), 'onerror 가 안 돌았다').toBeUndefined();
     /* 그 칸에서 고쳐 써도 원문이 그대로 모델로 간다(이스케이프가 값에 섞이지 않는다) */
-    await rpTabFor(page, '#grb-data-list');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
+    await rpTabFor(page, '#grb-data-list', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
     await page.locator('#grb-data-list .grb-data-label-input').first().fill(EVIL + '!');
     await expect.poll(async () => (await itemsOf(page, id))[0].label).toBe(EVIL + '!');
     expect(errs).toEqual([]);

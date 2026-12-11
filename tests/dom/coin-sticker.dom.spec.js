@@ -26,6 +26,7 @@ const { bootApp, waitStableRect } = require('./_root-harness.js');
 const { clickAt } = require('./_click-at.js');
 const { expectOneUndoStep } = require('./_history-step.js');
 const { rpTabFor } = require('./_comp-tab.js');   // ⑤ f5 켬(a95404185 · 현빈 13590): 스티커·주석·줌의 Kind/Content/Special 칸 = Component 탭 — 칸 누르기 전 rpTabFor(탭만 바꿈 · 단언 0 뺌/약화 0)
+const RPTF_TAB = { "#stk-coin-face-hex": 'component', "#stk-coin-gloss-num": 'component', "#stk-coin-glyph": 'component', "#stk-coin-k-num": 'component', "#stk-coin-seed": 'component', "#stk-coin-side-hex": 'component' };   // ② 변수 셀렉터 기대 탭(규칙 = 절 이름 · 녹음 612edbddf) · 없는 셀렉터 = undefined → 빨강
 
 const SEC = '[id="secK"]';
 const SEC_HTML = (id, bg = '#f4f4f6') => `<div class="section-block" id="${id}" style="position:relative;height:420px;background:${bg}"><div class="section-inner"></div></div>`;
@@ -127,7 +128,7 @@ const dupCoinIds = (page) => page.evaluate(() => {
 
 /* 우측 패널 칸에 «실제 키보드»로 값을 넣고 Enter. */
 async function typeInto(page, sel, value) {
-  await rpTabFor(page, sel);
+  await rpTabFor(page, sel, RPTF_TAB[sel]);
   await page.click(sel);
   await page.keyboard.press('Meta+a');
   if (value === '') await page.keyboard.press('Backspace'); else await page.keyboard.type(String(value));
@@ -252,7 +253,7 @@ test('K3 다시뽑기 · 무늬번호 — 각도만 바뀐다 · 같은 번호 =
   await pick(page, id);
   const a = await read(page, id);
   expect([a.d.seed, a.d.coinTilt, a.d.coinDir], '★전제: 무늬번호 7 → 1 · -158').toEqual(['7', '1', '-158']);
-  await rpTabFor(page, '#stk-coin-reroll'); await page.click('#stk-coin-reroll');
+  await rpTabFor(page, '#stk-coin-reroll', 'component'); await page.click('#stk-coin-reroll');
   await expect.poll(async () => (await read(page, id)).d.seed, '다시뽑기를 눌렀는데 무늬번호가 그대로다').not.toBe('7');
   const b = await read(page, id);
   const want = await page.evaluate((s) => [...window.CoinFx.angleFromSeed(+s)].map(String), b.d.seed);
@@ -288,13 +289,13 @@ test('K4 재질 — 금/은/커스텀 · 커스텀일 때만 색 행 · 색이 �
   expect(gold.svg.includes('#F5C542') && !gold.svg.includes('#D3D9E2'), '★전제: 금 코인').toBe(true);
   expect(await rowsShown(), '금일 때 색 행은 숨는다').toEqual([false, false]);
 
-  await rpTabFor(page, '#stk-coin-metal'); await page.click('#stk-coin-metal [data-coin-metal="silver"]');
+  await rpTabFor(page, '#stk-coin-metal', 'component'); await page.click('#stk-coin-metal [data-coin-metal="silver"]');
   const silver = await read(page, id);
   expect(silver.d.coinMetal).toBe('silver');
   expect(silver.svg.includes('#D3D9E2') && !silver.svg.includes('#F5C542'), '은을 눌렀는데 그림이 금이다').toBe(true);
   expect(await rowsShown()).toEqual([false, false]);
 
-  await rpTabFor(page, '#stk-coin-metal'); await page.click('#stk-coin-metal [data-coin-metal="custom"]');
+  await rpTabFor(page, '#stk-coin-metal', 'component'); await page.click('#stk-coin-metal [data-coin-metal="custom"]');
   const custom = await read(page, id);
   expect(custom.d.coinMetal).toBe('custom');
   expect(await rowsShown(), '커스텀이면 앞면·옆면 색 행이 뜬다').toEqual([true, true]);
@@ -314,7 +315,7 @@ test('K4 재질 — 금/은/커스텀 · 커스텀일 때만 색 행 · 색이 �
   await expect.poll(async () => (await read(page, id)).d.coinSide).toBe('#112244');
   expect((await read(page, id)).svg, '옆면 색이 그림에 안 닿는다').not.toBe(blue.svg);
 
-  await rpTabFor(page, '#stk-coin-metal'); await page.click('#stk-coin-metal [data-coin-metal="gold"]');
+  await rpTabFor(page, '#stk-coin-metal', 'component'); await page.click('#stk-coin-metal [data-coin-metal="gold"]');
   const back = await read(page, id);
   expect(back.svg, '금으로 돌아오면 처음 그림과 같다(커스텀 색은 안 읽는다)').toBe(gold.svg);
   expect(await rowsShown()).toEqual([false, false]);
@@ -329,11 +330,11 @@ test('K5 각인 — 칩 · 직접 입력은 2자에서 잘리고, 꺾쇠는 글�
   expect((await read(page, id)).texts, '★전제: 기본 각인 $').toEqual(['$']);
   const active = () => page.evaluate(() => [...document.querySelectorAll('#stk-coin-glyphs .active')].map((b) => b.dataset.coinGlyph));
 
-  await rpTabFor(page, '#stk-coin-glyphs'); await page.click('#stk-coin-glyphs [data-coin-glyph="₩"]');
+  await rpTabFor(page, '#stk-coin-glyphs', 'component'); await page.click('#stk-coin-glyphs [data-coin-glyph="₩"]');
   let c = await read(page, id);
   expect([c.d.coinGlyph, c.texts, await active(), await page.inputValue('#stk-coin-glyph')]).toEqual(['₩', ['₩'], ['₩'], '₩']);
 
-  await rpTabFor(page, '#stk-coin-glyphs'); await page.click('#stk-coin-glyphs [data-coin-glyph=""]');
+  await rpTabFor(page, '#stk-coin-glyphs', 'component'); await page.click('#stk-coin-glyphs [data-coin-glyph=""]');
   c = await read(page, id);
   expect([c.d.coinGlyph, c.texts, await active()], '「없음」 = 각인이 안 그려진다').toEqual(['', [], ['']]);
 
@@ -399,7 +400,7 @@ test('K7 각도 잠금 — 켜면 다시뽑기·무늬번호가 이 코인을 �
   const ctl = () => page.evaluate(() => ({ reroll: document.getElementById('stk-coin-reroll').disabled, seed: document.getElementById('stk-coin-seed').disabled, lock: document.getElementById('stk-coin-lock').checked }));
   expect(await ctl(), '★전제: 안 잠겼다').toEqual({ reroll: false, seed: false, lock: false });
 
-  await rpTabFor(page, '#stk-coin-section'); await page.click('#stk-coin-section label.ui-check:has(#stk-coin-lock)');
+  await rpTabFor(page, '#stk-coin-section', 'component'); await page.click('#stk-coin-section label.ui-check:has(#stk-coin-lock)');
   await expect.poll(async () => (await read(page, id)).d.coinLock, '토글을 켰는데 data-coin-lock 이 안 붙었다').toBe('1');
   expect(await ctl(), '잠그면 단추·칸이 둘 다 disabled').toEqual({ reroll: true, seed: true, lock: true });
   /* 꺼진 단추는 흐리게 보인다 — 값은 토큰(--ui-disabled-opacity) */
@@ -411,7 +412,7 @@ test('K7 각도 잠금 — 켜면 다시뽑기·무늬번호가 이 코인을 �
   expect(/data-coin-lock="1"/.test(await page.evaluate(() => window.getSerializedCanvas())), '저장본에 data-coin-lock="1" 이 실린다').toBe(true);
 
   /* 잠긴 단추를 진짜로 누른다 — 누르는 점이 그 단추 위다 */
-  await rpTabFor(page, '#stk-coin-reroll');
+  await rpTabFor(page, '#stk-coin-reroll', 'component');
   await page.locator('#stk-coin-reroll').scrollIntoViewIfNeeded();
   const rr = await waitStableRect(page, '#stk-coin-reroll');
   await clickAt(page, rr.cx, rr.cy, { sel: '#stk-coin-reroll' }, { label: '잠긴 다시뽑기' });
@@ -425,7 +426,7 @@ test('K7 각도 잠금 — 켜면 다시뽑기·무늬번호가 이 코인을 �
   expect([b.d.seed, b.d.coinTilt, b.d.coinDir, b.svg === a.svg], '잠긴 코인의 각도가 바뀌었다').toEqual(['201', '35', '-24', true]);
   expect(await page.inputValue('#stk-coin-seed'), '칸은 저장값으로 되돌아온다').toBe('201');
 
-  await rpTabFor(page, '#stk-coin-metal'); await page.click('#stk-coin-metal [data-coin-metal="silver"]');
+  await rpTabFor(page, '#stk-coin-metal', 'component'); await page.click('#stk-coin-metal [data-coin-metal="silver"]');
   const s = await read(page, id);
   expect([s.d.coinMetal, s.d.coinTilt, s.d.coinDir, s.d.coinLock], '잠가도 재질은 바뀌고 각도는 그대로').toEqual(['silver', '35', '-24', '1']);
 
@@ -434,11 +435,11 @@ test('K7 각도 잠금 — 켜면 다시뽑기·무늬번호가 이 코인을 �
   await pick(page, id);
   expect(await ctl(), '다시 골랐을 때 잠금 표시').toEqual({ reroll: true, seed: true, lock: true });
 
-  await rpTabFor(page, '#stk-coin-section'); await page.click('#stk-coin-section label.ui-check:has(#stk-coin-lock)');
+  await rpTabFor(page, '#stk-coin-section', 'component'); await page.click('#stk-coin-section label.ui-check:has(#stk-coin-lock)');
   await expect.poll(async () => (await read(page, id)).d.coinLock, '끄면 속성을 지운다').toBeUndefined();
   expect(await ctl()).toEqual({ reroll: false, seed: false, lock: false });
   expect((await look()).opacity, '풀면 단추가 원래대로 보인다').toBe(1);
-  await rpTabFor(page, '#stk-coin-reroll'); await page.click('#stk-coin-reroll');
+  await rpTabFor(page, '#stk-coin-reroll', 'component'); await page.click('#stk-coin-reroll');
   await expect.poll(async () => (await read(page, id)).d.seed, '풀었는데 다시뽑기가 안 돈다').not.toBe('201');
 });
 
@@ -447,7 +448,7 @@ test('K8 ★저장 → 새 페이지에서 다시 열기 — 같은 그림 · �
   await setup(page);
   const id = await make(page, { seed: 199, coinMetal: 'custom', coinFace: '#3366ff', coinSide: '#112244', coinGlyph: '₩', coinK: 30, coinGloss: 60, rotation: 25, sizeW: 160, sizeH: 160, x: 200, y: 90 });
   await pick(page, id);
-  await rpTabFor(page, '#stk-coin-section'); await page.click('#stk-coin-section label.ui-check:has(#stk-coin-lock)');
+  await rpTabFor(page, '#stk-coin-section', 'component'); await page.click('#stk-coin-section label.ui-check:has(#stk-coin-lock)');
   await expect.poll(async () => (await read(page, id)).d.coinLock).toBe('1');
   const before = await read(page, id);
   expect([before.d.coinTilt, before.d.coinDir, before.ids.length], '★전제: 무늬번호 199 → 74 · 5, 그림이 있다').toEqual(['74', '5', 8]);
@@ -485,7 +486,7 @@ test('K9 ★⌘Z / ⇧⌘Z — 패널 조작 한 번 = 한 칸, 되돌리면 그
   const a = await read(page, id);
   const one = async (label, action, changed) => {
     await pick(page, id);
-    await rpTabFor(page, '#stk-coin-section');   // pick 이 블럭을 새로 골라 탭이 Design 으로 돌아옴 → 아래 page.click 동작들은 Component 칸
+    await rpTabFor(page, '#stk-coin-section', 'component');   // pick 이 블럭을 새로 골라 탭이 Design 으로 돌아옴 → 아래 page.click 동작들은 Component 칸
     const before = await read(page, id);
     const h = await expectOneUndoStep(page, action, label, { soft: true });
     expect(h.changed, `${label}: A0 조작이 화면을 바꿨다`).toBe(true);
@@ -800,9 +801,9 @@ test('K15 일반 「Sticker」 단추는 코인을 안 낳는다 · 다음 Coin 
   await setup(page);
   await selectSection(page);
   const first = await addByMenu(page);
-  await rpTabFor(page, '#stk-coin-metal'); await page.click('#stk-coin-metal [data-coin-metal="silver"]');
-  await rpTabFor(page, '#stk-coin-glyphs'); await page.click('#stk-coin-glyphs [data-coin-glyph=""]');
-  await rpTabFor(page, '#stk-coin-section'); await page.click('#stk-coin-section label.ui-check:has(#stk-coin-lock)');
+  await rpTabFor(page, '#stk-coin-metal', 'component'); await page.click('#stk-coin-metal [data-coin-metal="silver"]');
+  await rpTabFor(page, '#stk-coin-glyphs', 'component'); await page.click('#stk-coin-glyphs [data-coin-glyph=""]');
+  await rpTabFor(page, '#stk-coin-section', 'component'); await page.click('#stk-coin-section label.ui-check:has(#stk-coin-lock)');
   await expect.poll(async () => (await read(page, first)).d.coinLock, '★전제: 첫 코인을 은 · 각인 없음 · 잠금으로').toBe('1');
 
   /* 펜 메뉴 「Sticker」(shape 미지정) — 마지막에 쓴 모양을 다시 만든다. 코인이면 안 된다. */

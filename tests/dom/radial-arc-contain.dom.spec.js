@@ -585,7 +585,7 @@ test.describe('방사형 에셋 블럭 — 호 모드: 기본 꼴 = 반원 · �
     /* ★기대 바뀜(115 RP-VARIANT-DROPDOWN-01 · d31e28f77 — 원·호·3~8각 단추 묶음 #rdl-shape-group → 드롭다운 #rdl-shape · 키 shape·count 무변) */
     const press = async (val) => { await page.evaluate((blockId) => window.showRadialProperties(document.getElementById(blockId)), madeId);
       if (await page.locator('#rdl-shape').count() !== 1) return false;
-      await rpTabFor(page, '#rdl-shape');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
+      await rpTabFor(page, '#rdl-shape', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
       await page.selectOption('#rdl-shape', val); return true; };
     const made = await page.evaluate((sid) => {
       if (window.deselectAll) window.deselectAll();

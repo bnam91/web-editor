@@ -70,7 +70,7 @@ async function pickCell(page, c, r) {
 }
 /* 「+ 줄 추가▾」 — 그리드·버블·챗과 같은 id */
 async function addLine(page, kind) {
-  await rpTabFor(page, '#grd-line-add-kind');   // ★기대 바뀜(⑥ 줄 절 Component 이사 · pos 068ed28f8+ · 지디 261210 · 13590) — 비교 줄 절 = 첫 Component 절 몸 · 옛 자리(절 밖)면 아무 일 0
+  await rpTabFor(page, '#grd-line-add-kind', 'component');   // ★기대 바뀜(⑥ 줄 절 Component 이사 · pos 068ed28f8+ · 지디 261210 · 13590) — 비교 줄 절 = 첫 Component 절 몸 · 옛 자리(절 밖)면 아무 일 0
   await expect(page.locator('#grd-line-add-kind'), '전제: 「+ 줄 추가」가 패널에 있다').toBeVisible();
   await page.locator('#grd-line-add-kind').selectOption(kind);
 }

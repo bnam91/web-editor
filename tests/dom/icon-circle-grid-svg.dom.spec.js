@@ -56,7 +56,7 @@ test('S2-2 서클블럭: 행을 눌러 고르면 우측 헤더 아이콘이 같�
   await setup(page);
   await rowByName(page, 'Asset-Circle').click();
   await page.waitForSelector('#icb-pos-btn, #icb-upload-btn', { state: 'attached', timeout: 5000 });
-  await rpTabFor(page, '#icb-upload-btn');   // ★③ f3 켬(COMP_TAB_FAMILY.f3 · 현빈 13590): 서클 Content 절 단추 = Component 탭
+  await rpTabFor(page, '#icb-upload-btn', 'component');   // ★③ f3 켬(COMP_TAB_FAMILY.f3 · 현빈 13590): 서클 Content 절 단추 = Component 탭
   await page.waitForSelector('#icb-pos-btn, #icb-upload-btn', { state: 'visible', timeout: 5000 });   // 전제: 서클블럭 패널이 떴다
   await shot(page, 'prop-header.png');
   const k = await constants(page);

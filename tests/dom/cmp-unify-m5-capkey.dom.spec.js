@@ -14,7 +14,7 @@ const { test, expect } = require('@playwright/test');
 const { PX, COLS, setup, cellSel, pickCell, cols } = require('./_cmpu-harness.js');
 const { bootApp } = require('./_root-harness.js');
 const { rpTabFor } = require('./_comp-tab.js');   // ★⑥ ea9db622a f6 켬(0d3262457 · 현빈 13590) — #cmp-cell-cap = prop-comparison.js Cell special 절 = Component 탭 · FIX-QUEUE ⓐ·S
-const capTab = async (page) => { await page.waitForSelector('#cmp-cell-cap', { state: 'attached', timeout: 3000 }); await rpTabFor(page, '#cmp-cell-cap'); };
+const capTab = async (page) => { await page.waitForSelector('#cmp-cell-cap', { state: 'attached', timeout: 3000 }); await rpTabFor(page, '#cmp-cell-cap', 'component'); };
 
 const FIX = JSON.parse(JSON.stringify(COLS));
 FIX[2].rows[0] = { type: 'image', text: 'NEW', imgSrc: PX, imgFit: 'cover', cap: 1 };

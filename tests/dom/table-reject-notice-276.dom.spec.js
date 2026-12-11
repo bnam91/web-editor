@@ -8,6 +8,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { rpTab, rpTabFor } = require('./_comp-tab.js');
+const RPTF_TAB = { "#bn2-h": 'design', "#tbl-merge-headers": 'component', "#tbl-pad-number": 'design', "#tbl-size-number": 'design', ".cmp-row-h": 'component' };   // ② 변수 셀렉터 기대 탭(규칙 = 절 이름 · 녹음 612edbddf) · 없는 셀렉터 = undefined → 빨강
 const { bootApp } = require('./_root-harness.js');
 
 async function setup(page) {
@@ -26,7 +27,7 @@ async function setup(page) {
 }
 const toast = (page) => page.evaluate(() => { const t = document.getElementById('editor-toast'); return t && t.classList.contains('show') ? t.textContent : null; });
 /* 사람처럼 친다 — ⛔fill() 은 keydown 이 없어 prop-number-commit-guard 의 타이핑 세션이 안 선다(그러면 죔·말이 안 돈다 · 첫 런 C1 빨강 ×3 의 까닭) */
-const put = async (page, sel, v) => { await rpTabFor(page, sel); const i = page.locator(sel); await i.click(); await i.press('ControlOrMeta+a'); await page.keyboard.type(v); await page.keyboard.press('Tab'); };
+const put = async (page, sel, v) => { await rpTabFor(page, sel, RPTF_TAB[sel]); const i = page.locator(sel); await i.click(); await i.press('ControlOrMeta+a'); await page.keyboard.type(v); await page.keyboard.press('Tab'); };
 const merged = (page) => page.evaluate(() => window.__t.dataset.mergedHeaderCols ?? null);
 
 test('R0 [전제] 거절이 정말 일어난다 — 꼴 틀림 · 범위 밖 둘 다 값 안 바뀜 · 칸 원복', async ({ page }) => {
@@ -90,7 +91,7 @@ async function setupEmpty(page, add, sel) {
     await window.addSection(); const sec = [...c.querySelectorAll('.section-block')].pop(); window.selectSection(sec); window._activeFrame = null; await window[add]();
   }, add);
   const i = page.locator(sel).first();
-  await rpTabFor(page, sel);   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 칸이 있는 탭으로
+  await rpTabFor(page, sel, RPTF_TAB[sel]);   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 칸이 있는 탭으로
   await expect(i, '[전제] 칸이 보인다').toBeVisible();
   expect(await i.inputValue(), '[전제] 칸이 비어 있다').toBe('');
   return { errs, i };
