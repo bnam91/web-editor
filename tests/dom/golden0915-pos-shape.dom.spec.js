@@ -1,5 +1,5 @@
 /* golden0915-pos-shape.dom.spec.js — 0.9.15 Component 목표 패널 정답지(pos · 지디 B 261212 · 탑 GO) · ★지금 앱엔 빨이 맞음(시험 먼저 · 앱 손 0 · 판 0)
- *   정본 = ~/Downloads/goditor-0915-comp/ctgt/22.tsv(c5054053) · 25.tsv(27199522) · 27.tsv(3ba5ebb3) Component 줄
+ *   정본 = ~/Downloads/goditor-0915-comp/ctgt/22.tsv(c5054053) · 25.tsv(27199522) · 27.tsv(4e1f4a0c · v2.6 눈검사 줄 나눔) Component 줄
  *   영어 라벨 = ctgt 11 열 «라벨 «…»»(LABEL-DISAMBIG-0915-EN §3 shape · E3 짐작 «Join» = 지디 확인 거리) · 절 = 6 열 · 줄 차례 = 8 열 · 흐림 = aria-disabled + 까닭
  *   공용 = _golden0915.js(f4 20b14e289 바이트 그대로 · 합칠 때 한 벌) — 도우미 새로 0 */
 const { goldenBlock } = require('./_golden0915.js');
@@ -26,7 +26,10 @@ goldenBlock('shape-ellipse 25', { add: "addShapeBlock('ellipse')", cls: 'shape-b
 /* ctgt 27 shape-star — Shape 숫자 넷(Points · Star count · Ratio · Point radius) + content «Rating»(켬+아래 · 꺼짐 = 숫자 막힘 + 까닭 STAR_OFF_WHY) */
 goldenBlock('shape-star 27', { add: "addShapeBlock('star')", cls: 'shape-block', blockTitle: 'Shape',
   rows: [
-    { line: 22, f: 'shape-star-num · shape-star-count-num', sec: SHAPE, ord: 1, ids: ['shape-star-num', 'shape-star-count-num'], labels: ['Points', 'Star count'], endSlot: false, dim: false, parity: false },
-    { line: 23, f: 'shape-star-inner-num · shape-star-round-num', sec: SHAPE, ord: 2, ids: ['shape-star-inner-num', 'shape-star-round-num'], labels: ['Ratio', 'Point radius'], endSlot: false, dim: false, parity: false },
-    { line: 24, f: 'shape-star-rating-toggle · shape-star-rating-num', sec: { key: 'content' }, ord: 2, ids: ['shape-star-rating-toggle', 'shape-star-rating-num'], labels: ['Rating'], endSlot: false, dim: true, parity: false },
+    /* v2.6 눈검사(261212 · 탑): 한 라벨에 칸 둘 → ctgt 27 줄 나눔(4e1f4a0c) = 줄마다 라벨 하나 */
+    { line: 22, f: 'shape-star-num', sec: SHAPE, ord: 1, ids: ['shape-star-num'], labels: ['Points'], endSlot: false, dim: false, parity: false },
+    { line: 23, f: 'shape-star-count-num', sec: SHAPE, ord: 1, ids: ['shape-star-count-num'], labels: ['Star count'], endSlot: false, dim: false, parity: false },
+    { line: 24, f: 'shape-star-inner-num', sec: SHAPE, ord: 2, ids: ['shape-star-inner-num'], labels: ['Ratio'], endSlot: false, dim: false, parity: false },
+    { line: 25, f: 'shape-star-round-num', sec: SHAPE, ord: 2, ids: ['shape-star-round-num'], labels: ['Point radius'], endSlot: false, dim: false, parity: false },
+    { line: 26, f: 'shape-star-rating-toggle · shape-star-rating-num', sec: { key: 'content' }, ord: 2, ids: ['shape-star-rating-toggle', 'shape-star-rating-num'], labels: ['Rating'], endSlot: false, dim: true, parity: false },
   ] });
