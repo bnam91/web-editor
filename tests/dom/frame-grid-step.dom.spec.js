@@ -47,7 +47,16 @@ const green = (page, sel) => page.evaluate((sel) => {
   for (let i = 0; i < d.length; i += 4) if (d[i] < 80 && d[i + 1] > 200 && d[i + 2] < 80) { n++; sx += (i / 4) % W; }
   return { n, cx: n ? Math.round(sx / n / (W / 3)) : -1 };
 }, sel);
+/* ★차림 바뀜(S · 9b1093d3f 탑 14052 교차 2/4 · 현빈 12765 Q2): 새 그리드 호스트·머리띠 GIF 단추 = Export 절 → 표준 GIF 절(#ss-anim-section · 첫 접힘)
+   → 사람 길 = GIF 절 머리 접기 단추로 편 뒤 누름 · 단추 id·모달·효과 단언 무변 */
+async function openGifSection(page) {
+  const fold = page.locator('#panel-right .prop-section[data-sec="gif"] > .prop-sec-head [data-fold-for]');
+  await expect(fold, '[전제] GIF 절 머리 접기 단추').toHaveCount(1);
+  if ((await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
+  await expect(fold, '[전제] GIF 절 펴짐').toHaveAttribute('aria-expanded', 'true');
+}
 async function openOutline(page) {
+  await openGifSection(page);
   await expect(page.locator('#open-anim-btn'), '[전제] 그리드 호스트 패널 GIF 단추').toBeVisible();
   await page.click('#open-anim-btn');
   await expect(page.locator('#anim-gif-modal')).toBeVisible();
@@ -56,6 +65,7 @@ async function openOutline(page) {
 
 test('F1 호스트 패널 GIF 단추 → 신호등 셋 · 미리보기 강조가 칸을 옮겨 감', async ({ page }) => {
   const { errs } = await scene(page);
+  await openGifSection(page);   // ★차림(9b1093d3f · 표준 GIF 절 첫 접힘)
   await expect(page.locator('#open-anim-btn'), '그리드 호스트 패널 GIF 단추').toBeVisible();
   await page.click('#open-anim-btn');
   expect(await page.evaluate(() => [...document.querySelectorAll('#anim-list .anim-item')].map((e) => e.dataset.id)), '효과 목록 = 신호등').toEqual(['step-fill', 'step-outline', 'step-pop']);
@@ -98,6 +108,7 @@ test('F2 GIF 저장 — 오염 0 · ≤60 · 강조 색 · 바탕 그림 · 칸 
 
 test('F3 저장 — 호스트 dataset · 저장 왕복', async ({ page }) => {
   const { errs, id } = await scene(page);
+  await openGifSection(page);   // ★차림(9b1093d3f · 표준 GIF 절 첫 접힘)
   await page.click('#open-anim-btn');
   await page.click('#anim-list .anim-item[data-id="step-pop"]');
   await page.selectOption('#anim-step-past', 'stack');
