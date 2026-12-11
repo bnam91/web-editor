@@ -33,6 +33,26 @@ test.describe('golden0915 31 simple-card(블럭 고름 · 카드 0번 펼침)', 
   });
 });
 
+test.describe('golden0915 31 simple-card 카드 항목 머리(v2.6 눈검사 · typo v26-31.png · 261212)', () => {
+  const O = { then: 'window.showSimpleCardProperties(b, 0);', wait: '#cvb-card-items' };
+  test('G31-9 항목 머리 «Card 1» 영어 한 줄(세로 꺾임 0) · 항목 안 한글 0(«카드 N»·«테두리»·«카드 제목» 0)', async ({ page }) => {
+    await G.scene(page, 'addCanvasBlock()', CLS, O);
+    const s = await page.evaluate(() => {
+      const box = document.getElementById('cvb-card-items'); if (!box) return { pre: false };
+      const vis = (e) => e.getClientRects().length > 0;
+      const head = [...box.querySelectorAll('*')].find((e) => vis(e) && e.children.length === 0 && e.textContent.trim() === 'Card 1');
+      let lines = 0; if (head) { const r = document.createRange(); r.selectNodeContents(head); lines = new Set([...r.getClientRects()].map((q) => Math.round(q.top))).size; }
+      const tw = document.createTreeWalker(box, NodeFilter.SHOW_TEXT); const han = []; let n;
+      while ((n = tw.nextNode())) { const t = n.nodeValue.trim(); if (t && /[ㄱ-ㆎ가-힣]/.test(t) && n.parentElement && vis(n.parentElement)) han.push(t); }
+      return { pre: true, head: !!head, lines, han };
+    });
+    expect(s.pre, '[전제] #cvb-card-items 있음').toBe(true);
+    expect(s.head, '항목 머리 글 «Card 1»(영어 · 옛 «카드 1» 0)').toBe(true);
+    expect(s.lines, '«Card 1» 한 줄(세로 꺾임 0)').toBe(1);
+    expect(s.han, '카드 항목 안 보이는 한글 0').toEqual([]);
+  });
+});
+
 test.describe('golden0915 31 card-select(카드 0번 고름)', () => {
   const O = { then: "const need = (n) => { if (typeof window[n] !== 'function') throw new Error(`[전제] window.${n} 없음 — 고르는 길 바뀜(까닭 틀린 빨 막음)`); }; need('cvbCardPick'); need('showSimpleCardProperties'); window.cvbCardPick(b, 0, { metaKey: false, shiftKey: false, ctrlKey: false }); window.showSimpleCardProperties(b);", wait: '#cvbsel-bg-hex' };   // XREVIEW s0fill ③ — ?. 걷음(없으면 throw)
   test('G31-4 절 차례 = content → Card · scope 칩 Title/Description', async ({ page }) => {
