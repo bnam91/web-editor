@@ -67,7 +67,16 @@ const ROWS = [
   "labels": [],
   "endSlot": false,
   "dimIds": [],
-  "part": "imgPickRow + segRow"
+  "part": "imgPickRow + segRow",
+  "values": [
+   {
+    "id": "bn2-fit-group",
+    "words": [
+     "Fill",
+     "Fit"
+    ]
+   }
+  ]
  },
  {
   "sec": "special:Banner",
