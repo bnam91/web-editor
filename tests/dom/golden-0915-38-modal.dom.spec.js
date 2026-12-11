@@ -67,8 +67,16 @@ const ROWS = [
   "part": "segRow + slotNumber + check"
  }
 ];
-test('G0915 38 modal — 목표 패널(ctgt 38)', async ({ page }) => {
+const ICON_ROWS = ROWS.filter((r) => !r.sec.startsWith('special:Profile'));   // 아이콘 꼴(isIcon) 에서만 그리는 줄
+const PROFILE_ROWS = ROWS.filter((r) => r.sec.startsWith('kind') || r.sec.startsWith('special:Profile'));   // plain + 프로필 있음(isPlainish · pfKind) 에서만
+/* 장면 차림(마른 판 261212): 기본 변형(plain)은 아이콘 줄을 안 그리고 · 프로필 줄은 프로필(이모지·그림)이 있어야 그림 → 두 장면으로 나눔 · 단언 지움 0 */
+test('G0915 38 modal — 목표 패널(ctgt 38) · 아이콘 꼴(variant icon)', async ({ page }) => {
   test.setTimeout(90000);
-  await openBlock(page, "addModalBlock()", "modal-block");
-  await judge(page, ROWS, "modal");
+  await openBlock(page, "addModalBlock({ variant: 'icon' })", "modal-block");
+  await judge(page, ICON_ROWS, "modal(icon)");
+});
+test('G0915 38 modal — 목표 패널(ctgt 38) · 프로필 있음(variant plain)', async ({ page }) => {
+  test.setTimeout(90000);
+  await openBlock(page, "addModalBlock({ variant: 'plain' })", "modal-block", "window.__gT.dataset.profileEmoji = '🙂'; window.renderModalBlock?.(window.__gT); window.showModalProperties(window.__gT);");
+  await judge(page, PROFILE_ROWS, "modal(profile)");
 });

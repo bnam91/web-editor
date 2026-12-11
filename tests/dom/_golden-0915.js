@@ -6,7 +6,7 @@ const { expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 const { rpTab } = require('./_comp-tab.js');
 
-async function openBlock(page, add, cls) {
+async function openBlock(page, add, cls, prep) {   // prep = 장면 차림(window.__gT = 새 블럭 · 그린 뒤 패널 다시 열기 포함) — 줄이 보이는 꼴로
   await page.setViewportSize({ width: 1600, height: 1100 });
   const errs = await bootApp(page);
   await page.evaluate(() => { window.deselectAll?.(); window.addSection(); window.__gBefore = new Set(document.querySelectorAll('*')); });
@@ -16,6 +16,7 @@ async function openBlock(page, add, cls) {
   await page.evaluate((e) => { const el = (0, eval)(e)[0]; window.__gT = el; window.deselectAll?.(); el.scrollIntoView({ block: 'center' }); const b = el.getBoundingClientRect();
     const o = { bubbles: true, cancelable: true, view: window, button: 0, clientX: b.left + b.width / 2, clientY: b.top + b.height / 2 };
     el.dispatchEvent(new MouseEvent('mousedown', o)); el.dispatchEvent(new MouseEvent('mouseup', o)); el.dispatchEvent(new MouseEvent('click', o)); }, sel);
+  if (prep) { await page.evaluate((p) => { (0, eval)(p); }, prep); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); }
   await rpTab(page, 'component');
   return errs;
 }

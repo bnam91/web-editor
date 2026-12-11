@@ -7,11 +7,28 @@ const ROWS = [
  {
   "sec": "kind(Type 띠)",
   "f": "kind|button H1 · H2 · H3 · Body · Cap · Bullet · Label(글 꼴 칩",
-  "ids": [],
+  "ids": [
+   "txt-kind"
+  ],
   "labels": [],
   "endSlot": false,
   "dimIds": [],
-  "part": "kindRow"
+  "part": "kindRow",
+  "values": [
+   {
+    "id": "txt-kind",
+    "words": [
+     "H1",
+     "H2",
+     "H3",
+     "Body",
+     "Cap",
+     "Bullet",
+     "Label"
+    ]
+   }
+  ],
+  "note": "ctgt 06:2 11 열 «★칩 7 → select option 7(C2 >5) · 바깥 id txt-kind(P14)» 그대로 · 마른 판 261212 단언 채움"
  }
 ];
 test('G0915 06 text-06-11 — 목표 패널(ctgt 06)', async ({ page }) => {

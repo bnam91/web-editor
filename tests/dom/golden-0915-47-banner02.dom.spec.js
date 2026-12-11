@@ -83,6 +83,6 @@ const ROWS = [
 ];
 test('G0915 47 banner02 — 목표 패널(ctgt 47)', async ({ page }) => {
   test.setTimeout(90000);
-  await openBlock(page, "addBanner02Block()", "banner02-block");
+  await openBlock(page, "addBanner02Block()", "banner02-block", "window.updateBanner02Block(window.__gT.id, { imgSrc: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==' }); window.showBanner02Properties(window.__gT);");   // 장면 차림: 그림 넣은 배너(#bn2-img-clear 는 그림 있을 때만 · prop-banner02.js:217 · 마른 판 261212)
   await judge(page, ROWS, "banner02");
 });
