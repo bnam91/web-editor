@@ -18,8 +18,12 @@ async function scene(page, lines) {
     const id = window.addFrameGrid({ cols: 2, rows: 3 }); const h = document.getElementById(id);
     if (lines) window.frameGridSetLines(h, lines);
     window.rebindAll(); window.deselectAll(); window._activeFrame = null; window._enteredFrame = null; window.clearHistory?.();
+    /* N1 흔들림 고침(샤샤 261211 · N1-FLAKE-SORT): addSection 의 부드러운 스크롤(block-factory.js sec.scrollIntoView smooth)이 아직 도는 중에 재고 누르면
+       #canvas-wrap 이 40px 더 가 칸이 손 밑에서 올라감 → 둘째 클릭이 행 거터(.fg-gutter)에 떨어짐 = 칸 안 골림 · 즉시 스크롤 = 부드러운 스크롤을 끊고 자리를 정함 */
+    h.scrollIntoView({ block: 'center', behavior: 'instant' });
     return { host: id, cells: [...h.children].filter(window.isFrameGridCell).map(k => k.id) };
   }, lines);
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   return { errs, ...ids };
 }
 const picked = (page) => page.evaluate(() => [...document.querySelectorAll('#canvas .selected')].filter(e => !e.classList.contains('section-block')).map(e => e.id));
@@ -29,6 +33,7 @@ const deselect = (page) => page.evaluate(() => { window.deselectAll(); window._a
 async function pressCell(page, id) {
   const r = await waitStableRect(page, `#${id}`); const x = r.left + r.width / 2, y = r.top + r.height / 2;
   await deselect(page);
+  expect(await page.evaluate(({ id, x, y }) => { const k = document.getElementById(id), h = document.elementFromPoint(x, y); return !!h && (h === k || k.contains(h) || h.contains(k)); }, { id, x, y }), '[전제] 누를 점 = 그 칸 줄기(거터·스크롤 밀림 아님)').toBe(true);
   await page.mouse.click(x, y); const c1 = await picked(page);
   await page.mouse.click(x, y); const c2 = await picked(page);
   await deselect(page);
