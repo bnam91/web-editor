@@ -124,6 +124,7 @@ test('B5·B6·B7 중첩 더블클릭은 한 단계씩 · 맨 안 자식 + ⇧밖
   await click(page, 'K0'); await dbl(page, 'K0'); expectSingle(await look(page), GA, 12);
   await dbl(page, 'K0'); expectSingle(await look(page), 'WK0', 12);
   await dbl(page, 'K0'); expectSingle(await look(page), 'WK0', 0);
+  expect(await page.evaluate(() => { const w = document.getElementById('WK0'), a = document.activeElement; return !!w && !!a && w.contains(a) && a.isContentEditable === true; }), '★맨 안 셋째 더블클릭 = 글 편집 들어감(초점 = WK0 안 글 · contentEditable) — «핸들 0» 이 고름 풀림이 아님(지디 덧 · 13133 97 · Figma 같음)').toBe(true);
   /* ★덧 단언(지디 ⑶) — «한 단계씩 들어가기» 사람 길 = 홑클릭: F → GB → GA → WK0 */
   await page.evaluate(() => window.deselectAll()); await raf(page);
   await click(page, 'K0'); expectSingle(await look(page), 'F', 12);   // 핸들 12 = 잼 값 그대로(S 칸 «프레임» 과 같은 수인지는 아래 S 시험이 지킴)
