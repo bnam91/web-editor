@@ -8,6 +8,7 @@ const PRESETS = ['Perforated', 'Split', 'Layered shadow', 'Compact', 'Dark heade
 const SLOTS = ['Top line', 'Number', 'Unit', 'Bottom line', 'Stub text'];
 
 test.describe('golden0915 40 coupon', () => {
+  // ★지금도 맞음(짐작 · 정적 · 판 0) — 절 차례 kind → content → Coupon = 지금 꼴과 같음 · 빨 거리 = G40-2~5
   test('G40-1 절 차례 = kind → content → Coupon', async ({ page }) => {
     const errs = await G.scene(page, ADD, CLS);
     await G.expectSecOrder(page, ['kind', 'content', 'special:Coupon']);

@@ -34,7 +34,7 @@ test.describe('golden0915 31 simple-card(블럭 고름 · 카드 0번 펼침)', 
 });
 
 test.describe('golden0915 31 card-select(카드 0번 고름)', () => {
-  const O = { then: 'window.cvbCardPick?.(b, 0, { metaKey: false, shiftKey: false, ctrlKey: false }); window.showSimpleCardProperties(b);', wait: '#cvbsel-bg-hex' };
+  const O = { then: "const need = (n) => { if (typeof window[n] !== 'function') throw new Error(`window.${n} 없음 — 고르는 길 바뀜(까닭 틀린 빨 막음)`); }; need('cvbCardPick'); need('showSimpleCardProperties'); window.cvbCardPick(b, 0, { metaKey: false, shiftKey: false, ctrlKey: false }); window.showSimpleCardProperties(b);", wait: '#cvbsel-bg-hex' };   // XREVIEW s0fill ③ — ?. 걷음(없으면 throw)
   test('G31-4 절 차례 = content → Card · scope 칩 Title/Description', async ({ page }) => {
     const errs = await G.scene(page, 'addCanvasBlock()', CLS, O);
     await G.expectSecOrder(page, ['content', 'special:Card']);
@@ -46,9 +46,36 @@ test.describe('golden0915 31 card-select(카드 0번 고름)', () => {
     await G.expectRowLabel(page, '#cvbsel-bg-hex', 'Card fill');
     await G.expectSelect(page, '#cvbsel-fit', ['Fill', 'Fit']);
     await G.expectRowLabel(page, '#cvbsel-fit', 'Fit');
+    await G.expectRowLabel(page, '#cvbsel-size', 'Title size');   // 31:9 · XREVIEW ② 라벨 덧(scope 제목)
+    await page.locator('#cvbsel-scope [data-scope="desc"]').click(); await G.raf(page);
+    await G.expectRowLabel(page, '#cvbsel-size', 'Description size');   // 31:9 · scope 설명
     await G.expectEndSlot(page, '#cvbsel-img-add', null);
     await G.expectEndSlot(page, '#cvbsel-img-del', null);
     await G.expectNoHangul(page);
+  });
+});
+
+test.describe('golden0915 31 simple-card Icon·Label 켬(아이콘 카드 · 라벨 위+아래 · XREVIEW ① 31:5·31:6)', () => {
+  const O = { then: "const need = (n) => { if (typeof window[n] !== 'function') throw new Error(`window.${n} 없음 — 고르는 길 바뀜(까닭 틀린 빨 막음)`); }; need('showSimpleCardProperties'); b.dataset.iconMode = 'true'; b.dataset.labelPos = 'both'; window.showSimpleCardProperties(b, 0);", wait: '#cvb-icon-color-hex' };
+  test('G31-7 Icon — Icon color · Icon fill · 투명 = 같은 줄(칸 없앰 0)', async ({ page }) => {
+    const errs = await G.scene(page, 'addCanvasBlock()', CLS, O);
+    await G.expectSecOrder(page, ['content', 'special:Icon', 'special:Label', 'special:Card'], ['content', 'special:Icon', 'special:Label', 'special:Card']);
+    await G.expectIds(page, ['#cvb-icon-color-hex', '#cvb-iconbg-hex', '#cvb-iconbg-transparent-btn']);
+    await G.expectLabels(page, 'special:Icon', ['Icon color', 'Icon fill']);
+    await G.expectRowLabel(page, '#cvb-icon-color-hex', 'Icon color');
+    await G.expectRowLabel(page, '#cvb-iconbg-hex', 'Icon fill');
+    expect(await page.evaluate(() => { const t = document.getElementById('cvb-iconbg-transparent-btn'), h = document.getElementById('cvb-iconbg-hex');
+      return !!t && !!h && t.closest('.prop-row, .prop-color-row') === h.closest('.prop-row, .prop-color-row'); }), '투명(«없음») = Icon fill 줄 안(31:5 colorRow empty)').toBe(true);
+    await G.expectNoHangul(page);
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+  test('G31-8 Label — Label fill · Top label fill · 위 라벨 지움 = ✕ 끝 슬롯', async ({ page }) => {
+    await G.scene(page, 'addCanvasBlock()', CLS, O);
+    await G.expectIds(page, ['#cvb-text-bg-raw', '#cvb-text-bg-top-raw', '#cvb-text-bg-top-clear']);
+    await G.expectLabels(page, 'special:Label', ['Label fill', 'Top label fill']);
+    await G.expectRowLabel(page, '#cvb-text-bg-raw', 'Label fill');
+    await G.expectRowLabel(page, '#cvb-text-bg-top-raw', 'Top label fill');
+    await G.expectEndSlot(page, '#cvb-text-bg-top-clear', null);
   });
 });
 

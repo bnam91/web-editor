@@ -6,6 +6,10 @@
 const { test, expect } = require('@playwright/test');
 const G = require('./_golden0915-f5.js');
 const ADD = 'addComparisonBlock()', CLS = 'comparison-block';
+const NEED = "const need = (n) => { if (typeof window[n] !== 'function') throw new Error(`window.${n} 없음 — 고르는 길 바뀜(까닭 틀린 빨 막음)`); }; need('getComparisonCols'); need('setComparisonCols'); need('renderComparison'); need('showComparisonProperties'); ";
+/* 그림 행 = 칼럼 0 행 0 을 image(+ 그림 한 장) 로 · 칸 고름 = cmpSetActiveCell(앱 문 · block-drag 둘째 누름과 같은 모델) */
+const IMG = NEED + "const cols = window.getComparisonCols(b.dataset); cols[0].rows[0] = { ...(cols[0].rows[0] || {}), type: 'image', imgSrc: 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACw=' }; window.setComparisonCols(b, cols); window.renderComparison(b); ";
+const CELL = IMG + "need('cmpSetActiveCell'); window.cmpSetActiveCell(b, { colIdx: 0, rowIdx: 0 }); ";
 
 test.describe('golden0915 43 comparison — 블럭 고름(칸 고름 0)', () => {
   test('G43-1 절 차례 = content → Column Colors → Featured (Cell = 칸 고를 때만)', async ({ page }) => {
@@ -57,6 +61,36 @@ test.describe('golden0915 43 comparison — 블럭 고름(칸 고름 0)', () => 
       const same = await page.evaluate(([s, c]) => { const r = document.querySelector(s)?.closest('.prop-row, .prop-color-row'); return !!r && !!r.querySelector(`#cmp-c${c}HdBg-hex`); }, [sel, c]);
       expect(same, `${sel} = 칼럼 ${c} Header fill 줄(#cmp-c${c}HdBg-hex) 안`).toBe(true);
     }
+  });
+  test('G43-8 그림 행(43:7) — Image = 끝 슬롯 그림 · 지움 ✕ · Fit = select Fill/Fit', async ({ page }) => {
+    await G.scene(page, ADD, CLS, { then: IMG + 'window.showComparisonProperties(b);', wait: '#panel-right .cmp-row-img' });
+    await G.expectIds(page, ['.cmp-row-img', '.cmp-row-img-clear', '.cmp-row-fit']);
+    await G.expectEndSlot(page, '.cmp-row-img', null);
+    await G.expectEndSlot(page, '.cmp-row-img-clear', null);
+    await G.expectSelect(page, '.cmp-row-fit', ['Fill', 'Fit']);
+    await G.expectRowLabel(page, '.cmp-row-img', 'Image');
+    await G.expectRowLabel(page, '.cmp-row-fit', 'Fit');
+    await G.expectNoHangul(page);
+  });
+  test('G43-9 칸 고름 · 그림 칸(43:9) — 그림 고르기 끝 슬롯 · Fit select · Image scale · ↺ 위치·확대', async ({ page }) => {
+    await G.scene(page, ADD, CLS, { then: CELL + 'window.showComparisonProperties(b);', wait: '#cmp-img-pick-btn' });
+    await G.expectIds(page, ['#cmp-img-pick-btn', '#cmp-img-fit-group', '#cmp-img-scale-num', '#cmp-img-pos-reset']);
+    await G.expectEndSlot(page, '#cmp-img-pick-btn', null);
+    await G.expectSelect(page, '#cmp-img-fit-group', ['Fill', 'Fit']);
+    await G.expectRowLabel(page, '#cmp-img-pick-btn', 'Image');
+    await G.expectRowLabel(page, '#cmp-img-fit-group', 'Fit');
+    await G.expectRowLabel(page, '#cmp-img-scale-num', 'Image scale');
+    await G.expectEndSlot(page, '#cmp-img-pos-reset', null);
+  });
+  test('G43-10 칸 고름 · Cell 절(43:12) — 절 머리 끝 슬롯 그림·− · Write caption · 라벨 Image', async ({ page }) => {
+    await G.scene(page, ADD, CLS, { then: CELL + 'window.showComparisonProperties(b);', wait: '#cmp-cell-section' });
+    await G.expectSecOrder(page, ['content', 'special:Column Colors', 'special:Cell', 'special:Featured'], ['special:Cell']);
+    await G.expectIds(page, ['#cmp-cell-img-add', '#cmp-cell-img-del', '#cmp-cell-cap']);
+    await G.expectEndSlot(page, '#cmp-cell-img-add', null);
+    await G.expectEndSlot(page, '#cmp-cell-img-del', null);
+    await G.expectLabels(page, 'special:Cell', ['Image']);   // XREVIEW ② 라벨 덧
+    expect(await page.evaluate(() => document.getElementById('cmp-cell-cap')?.textContent.trim()), '43:12 action «Write caption»(글 단추 그대로 · 영어)').toBe('Write caption');
+    await G.expectNoHangul(page);
   });
   test('G43-5 보이는 Component 라벨·값 한글 0(P13)', async ({ page }) => {
     await G.scene(page, ADD, CLS);

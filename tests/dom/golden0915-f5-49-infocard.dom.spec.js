@@ -14,6 +14,7 @@ const V = {
 for (const [v, X] of Object.entries(V)) {
   test.describe(`golden0915 49 infocard · ${v}`, () => {
     const ADD = `addInfoCardBlock({ variant: '${v}' })`;
+    // ★지금도 맞음(짐작 · 정적 · 판 0) — 절 차례 kind → content → Card = 지금 꼴과 같음 · 빨 거리 = -2·-3·-4
     test(`G49-${v}-1 절 차례 = kind → content → Card`, async ({ page }) => {
       const errs = await G.scene(page, ADD, CLS);
       await G.expectSecOrder(page, ['kind', 'content', 'special:Card']);

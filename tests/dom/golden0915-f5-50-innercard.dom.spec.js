@@ -4,6 +4,7 @@ const { test, expect } = require('@playwright/test');
 const G = require('./_golden0915-f5.js');
 const ADD = 'addInnerCardBlock()', CLS = 'innercard-block';
 
+// ★지금도 맞음(짐작 · 정적 · 판 0) — 목표 = 지금 꼴(content 하나 · 줄 글 칸 · 50:2 «꼴 그대로») · 빨 거리 = 한글 라벨 있으면 그 줄만
 test('G50-1 Component 절 = content 하나 · 줄 글 칸 · 한글 0', async ({ page }) => {
   const errs = await G.scene(page, ADD, CLS);
   await G.expectSecOrder(page, ['content']);
