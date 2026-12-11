@@ -1197,7 +1197,7 @@ function _updateMultiSelPanel(block) {
   }
   const n = _flowN;
   /* 13249 ⑧ — 고른 것이 «같은 그리드 칸만» 둘 이상이면 정렬/분배 패널 대신 칸 패널(공통 절 다 + Mixed · 값 = 고른 칸 전부) · 판정·패널 = frame-grid.js frameGridPickCells */
-  if (n > 1 && window.frameGridPickCells) { const ks = [...document.querySelectorAll('#canvas .frame-block.selected[data-grid-cell="true"]')].filter(_isFlowMultiSelUnit); if (ks.length === n && window.frameGridPickCells(ks, block)) return; }
+  if (n > 1 && window.frameGridPickCells) { const ks = [...document.querySelectorAll('#canvas .frame-block.selected[data-grid-cell="true"]')].filter(window.isFlowMultiSelUnit); if (ks.length === n && window.frameGridPickCells(ks, block)) return; }
   if (n > 1 && propPanel) {
     // B15: 카운트-온리 → 정렬/분배 패널 (prop-multisel.js)
     if (window.showFlowMultiSelPanel) window.showFlowMultiSelPanel();
