@@ -20,7 +20,8 @@ test('G21-a Content Icon 줄 끝 슬롯 둘 · Library 절(Category ＋ · 갤�
     S(f[id].label, `★21 ${id} 줄 라벨 «Icon»`).toBe('Icon');
     S(f[id].endSlot, `★21 ${id} 끝 슬롯`).toBe(true);
     S(f[id].name, `★21 ${id} 끝 슬롯 이름`).toBe(name);
-    S([f[id].text, f[id].svg], `★21 ${id} 글 0 · 아이콘`).toEqual(['', true]);
+    if (id !== 'icn-svg-file-btn') S([f[id].text, f[id].svg], `★21 ${id} 글 0 · 아이콘`).toEqual(['', true]);
+    else S(f[id].text, '★21:3 icn-svg-file-btn 아이콘 단추 = 글 0(지디 ①)').toBe('');   // 그림(svg) = 아래 fixme
   }
   S(f['icn-replace-btn'].rowKey === f['icn-svg-file-btn'].rowKey && f['icn-name-label'].rowKey === f['icn-replace-btn'].rowKey, '★21:2~4 셋이 한 줄(Icon)').toBe(true);
   S(inlineLit(f['icn-name-label'].style), '★21:4 보기 글 인라인 px·hex 0(P10 · 토큰)').toBe(false);
@@ -40,6 +41,7 @@ test('G21-a Content Icon 줄 끝 슬롯 둘 · Library 절(Category ＋ · 갤�
     S([f[id].endSlot, f[id].name, f[id].text, f[id].svg], `★21 ${id} 끝 슬롯 ✕ · 이름 «Cancel» · 글 0`).toEqual([true, 'Cancel', '', true]);
   }
   S(inlineLit(f['icn-preset-grid'].style), '★21:8 갤러리 인라인 px 0(토큰)').toBe(false);
+  S(f['icn-preset-grid'].label, '★21:8 줄 라벨 «Library»(ctgt 11 열 · 낱말 = 지디 판정 거리 · 바뀌면 같이 · f4 검토 ①)').toBe('Library');
   const sv = f['icn-preset-save-btn'];
   S([sv.label, sv.endSlot, sv.name, sv.text], '★21:9 Library 줄 끝 슬롯 «Save to library» · 글 0').toEqual(['Library', true, 'Save to library', '']);
   S(f['icn-preset-save-input'].placeholder, '★21:10 자리 글 «Name»').toBe('Name');
@@ -47,4 +49,11 @@ test('G21-a Content Icon 줄 끝 슬롯 둘 · Library 절(Category ＋ · 갤�
   const order = ['icn-preset-cat', 'icn-preset-newcat-input', 'icn-preset-grid', 'icn-preset-save-btn'].map((id) => f[id].rowIdx);
   S(order.every((v, i) => i === 0 || v > order[i - 1]), `★21 Library 줄 차례 1 구조 → 2 → 3 → 7 동작 (${order})`).toBe(true);
   for (const id of ids) S(inlineLit(f[id].style), `★21 ${id} 인라인 px·hex 0`).toBe(false);
+});
+
+/* ★판정 대기(지디 ① 07:0x) — 21:3 icn-svg-file-btn 그림: 정본 아이콘 없음 → 새 svg 0 · NEW-ICON-ASK-0915 #12(파일 불러오기) 현빈 답 대기 → 답 나면 fixme 걷음 */
+test.fixme('G21-b [NEW-ICON-ASK-0915 #12 · 현빈 답 대기] icn-svg-file-btn 끝 슬롯 그림', async ({ page }) => {
+  await openPanel(page, { make: "window.addIconifyBlock('', '', 64)", pick: '.icon-block', show: 'showIconifyProperties' });
+  const x = (await facts(page, ['icn-svg-file-btn']))['icn-svg-file-btn'];
+  S(x.svg, '★21:3 icn-svg-file-btn 그림(NEW-ICON-ASK #12)').toBe(true);
 });

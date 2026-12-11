@@ -47,7 +47,7 @@ const facts = (page, ids) => page.evaluate((ids) => {
     out[id] = {
       has: true, tag: e.tagName.toLowerCase(), cls: e.className && typeof e.className === 'string' ? e.className : '',
       sec: sk, inHead: !!e.closest('.prop-sec-head'),
-      label: row?.querySelector('.prop-label:not([id])')?.textContent.trim() ?? null,
+      label: row?.querySelector('.prop-label:not(#icn-name-label)')?.textContent.trim() ?? null,   // ★f4 검토 ③: :not([id]) 은 id 단 진짜 줄 라벨을 놓침 → 보기 글 하나만 뺌
       checkLabel: e.closest('.ui-check')?.querySelector('.ui-check-label')?.textContent.trim() ?? null,
       rowIdx: row ? rows.indexOf(row) : -1, rowKey: row ? (row.id || rows.indexOf(row)) : null,
       endSlot: e.dataset.part === 'end-slot',
@@ -73,7 +73,7 @@ const hangul = (page) => page.evaluate(() => {
     return k === 'content' || k === 'kind' || (k === 'special' && t !== 'GIF' && t !== 'Layout Guide');
   });
   for (const s of comp) {
-    for (const e of s.querySelectorAll('.prop-label:not([id]), .prop-sec-title-text, button, input[placeholder]')) {
+    for (const e of s.querySelectorAll('.prop-label, .prop-sec-title-text, button, input[placeholder]')) {   // ★f4 검토 ③: 보기 글(icn-name-label = 아이콘 이름 값)도 보이는 글이라 같이 셈
       const t = e.matches('input') ? e.placeholder : e.textContent.replace(/\s+/g, ' ').trim();
       if (H.test(t)) out.push(`${s.dataset.sec}: ${e.id ? '#' + e.id : e.className || e.tagName} «${t}»`);
     }
