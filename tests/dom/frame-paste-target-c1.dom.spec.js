@@ -49,8 +49,9 @@ async function pickTarget(page, tgt, src, s) {
     expect(await page.evaluate((n) => { const f = document.querySelector(`[data-c1="${n}"]`); return f.classList.contains('selected') && !f.querySelector('.selected') && window._enteredFrame !== f; }, H), '[전제] ㉡ 프레임을 오브젝트로').toBe(true); }
   if (tgt.k === 'enter') { await show(page, H); await clickAt(page, await at(page, H, 0.6, 0.93)); await clickAt(page, await at(page, H, 0.6, 0.93), null, true);
     expect(await page.evaluate((n) => window._enteredFrame === document.querySelector(`[data-c1="${n}"]`) && !document.querySelector(`[data-c1="${n}"] .selected`), H), '[전제] ㉢ 들어감 · 안 고름').toBe(true); }
-  if (tgt.k === 'child') { await show(page, H); await clickAt(page, await at(page, H, 0.6, 0.93)); await clickAt(page, await at(page, src + '3', 0.5, 0.5), null, true);
-    expect(await isSel(page, src + '3'), '[전제] ㉠ 자식 골라짐').toBe(true); }
+  if (tgt.k === 'child') { const fr = src === 'g'; await show(page, H); await clickAt(page, await at(page, H, 0.6, 0.93)); await clickAt(page, await at(page, src + '3', 0.5, 0.5), null, !fr);   // ★차림 바뀜(13133 97 · B안 261107 뒤집음): 고른 프레임 위 둘째 홑클릭 = 한 겹 내려감 · 프레임 자식을 더블클릭하면 두 겹(고르고 들어감 → ⌘V 가 그 안 · 43f25e044 par g3) — 글자 자식은 옛 길 그대로(초록)
+    expect(await isSel(page, src + '3'), '[전제] ㉠ 자식 골라짐').toBe(true);
+    if (fr) expect(await page.evaluate(() => window._enteredFrame === document.querySelector('[data-c1="g3"]')), '[전제] ㉠ 자식 프레임 g3 = 오브젝트(안 들어감)').toBe(false); }
   if (tgt.k === 'sec') { await page.evaluate((S1) => window.selectSection(document.getElementById(S1)), s.S1); await raf(page);
     expect(await page.evaluate(() => [...document.querySelectorAll('#canvas .selected')].every((e) => e.classList.contains('section-block'))), '[전제] ㉣ 섹션만').toBe(true); }
 }
@@ -182,8 +183,8 @@ test('㉠ 안쪽(깊이 2) 프레임을 오브젝트로 고름 — ⌘V 는 그 
     await scene(page); await raf(page);
     await pickSrc(page, src, n); await page.keyboard.press('Meta+c'); await raf(page);
     await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; }); await raf(page);
-    await show(page, 'G'); await clickAt(page, await at(page, 'G', 0.6, 0.93)); await clickAt(page, await at(page, 'g3', 0.5, 0.85), null, true);
-    expect(await page.evaluate(() => { const g = document.querySelector('[data-c1="g3"]'); return g.classList.contains('selected') && !g.querySelector('.selected'); }), '[전제] g3 오브젝트').toBe(true);
+    await show(page, 'G'); await clickAt(page, await at(page, 'G', 0.6, 0.93)); await clickAt(page, await at(page, 'g3', 0.5, 0.85));   // ★차림 바뀜(13133 97): 홑클릭 = 한 겹(옛 더블클릭 = 고르고 들어감 → ⌘V 가 g3 안)
+    expect(await page.evaluate(() => { const g = document.querySelector('[data-c1="g3"]'); return g.classList.contains('selected') && !g.querySelector('.selected') && window._enteredFrame !== g; }), '[전제] g3 오브젝트(골라짐 · 안 고른 자식 0 · 안 들어감)').toBe(true);
     const g3kids = await page.evaluate(() => document.querySelector('[data-c1="g3"]').children.length);
     await mark(page); await paste(page); const f = await fresh(page);
     const tag = `${src}×${n} → g3`;
