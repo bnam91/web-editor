@@ -3691,7 +3691,7 @@ function _hmApply() {
   if (!area) return;
   const next = new Set();
   /* 현빈 13133 97 — 고른 일반 프레임 «자신»도 표식(덮개 풂 = 둘째 단일 클릭이 안 블럭 · 중첩은 안쪽 프레임 덮개가 한 겹씩) · 그리드 호스트·글 감싸개는 손 0 */
-  area.querySelectorAll('.frame-block.selected:not([data-layout="grid"]):not([data-text-frame])').forEach((f) => next.add(f));
+  area.querySelectorAll('.frame-block.selected:not([data-layout="grid"]):not([data-text-frame]):not([data-group="true"])').forEach((f) => next.add(f));   /* G2(미카사 실클릭 ① · 지디 GO) — 그룹 자신은 표식 0: 고르기만 한 그룹은 덮개 유지(t13B-03 피그마식 · css :359 는 도형만 막아 감싸개가 눌려 도형만 빠졌다) */
   area.querySelectorAll('.selected').forEach((s) => { for (let p = s.parentElement?.closest('.frame-block'); p; p = p.parentElement?.closest('.frame-block')) { if (next.has(p)) break; next.add(p); } });
   _hmOn.forEach((el) => { if (!next.has(el)) el.classList.remove('gd-has-sel'); });
   next.forEach((el) => { if (!el.classList.contains('gd-has-sel')) el.classList.add('gd-has-sel'); });
