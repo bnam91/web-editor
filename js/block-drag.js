@@ -697,7 +697,8 @@ function bindPlacementDrag(unitEl, block) {
     e.dataTransfer.setDragImage(ghost, 0, 0);
     setTimeout(() => ghost.remove(), 0);
     { const _mc = block.parentElement?.closest('[data-grid-cell="true"]') || null;   // 13125 칸 안 글 → 13131 94 칸 안 모든 블럭
-      if (_mc) { cellMagnet.start(block, _mc, e); document.addEventListener('dragover', _cellMagnetOver, true); } }
+      if (_mc) { cellMagnet.start(block, _mc, e); document.addEventListener('dragover', _cellMagnetOver, true);
+        document.addEventListener('drop', () => { document.removeEventListener('dragover', _cellMagnetOver, true); hideGuides(); }, { capture: true, once: true }); } }   // 경9b — 끌던 노드가 놓기 전 바뀌어 dragend 가 안 와도 놓는 순간 고스트·안내선 걷음(값 붙임은 dragend cellMagnet.end 그대로)
     requestAnimationFrame(() => unitEl.classList.add('dragging'));
   });
   unitEl.addEventListener('dragend', () => {
