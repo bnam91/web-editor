@@ -27,7 +27,12 @@ const measure = (page) => page.evaluate(() => {
     const kids = [...r.children].filter((k) => k.getBoundingClientRect().width > 0 && !k.matches('.prop-chain-btn:last-child, .ui-lay-spacer'));
     if (!boxes.includes(kids[kids.length - 1])) return null;   // 값 칸 뒤에 다른 손(단추·토글)이 서는 줄(회전 줄 등)은 값 끝 비교 밖
     return { id: n[n.length - 1].id, sec: r.closest('[data-sec]').dataset.sec, right: Math.round(Math.max(...boxes.map((e) => e.getBoundingClientRect().right))), rowW: Math.round(r.getBoundingClientRect().width) }; }).filter(Boolean);
-  const checks = rows.filter((r) => r.querySelector(':scope > label.ui-check, :scope > .ui-check')).map((r) => ({ id: r.querySelector('input')?.id || '', right: Math.round(r.getBoundingClientRect().right), rowW: Math.round(r.getBoundingClientRect().width) }));
+  /* ★기대 바뀜(S1 frame · 지디 판정 · 249 rpqa g3#14 · 87f41a5c3 · css/editor-props.css:1504) — Layout 뒤 체크 한 줄은 «줄 상자»만 엔드슬롯 줄 폭으로 일부러 넓힘(보이는 체크·글 자리 무변) → 줄 상자 오른끝(1486)이 아니라 사람 눈에 보이는 것 = 체크 칸(.ui-check-box)·글(.ui-check-label 의 글 자리)의 오른끝을 잰다 · 단언 뜻 «값 끝 안에 듦» 그대로 */
+  const visEnd = (r) => { const ck = r.querySelector(':scope > label.ui-check, :scope > .ui-check'); const ends = [];
+    ck.querySelectorAll('.ui-check-box').forEach((b) => { const q = b.getBoundingClientRect(); if (q.width) ends.push(q.right); });
+    ck.querySelectorAll('.ui-check-label').forEach((l) => { const g = document.createRange(); g.selectNodeContents(l); const q = g.getBoundingClientRect(); if (q.width) ends.push(q.right); });
+    return Math.round(Math.max(...ends)); };
+  const checks = rows.filter((r) => r.querySelector(':scope > label.ui-check, :scope > .ui-check')).map((r) => ({ id: r.querySelector('input')?.id || '', right: visEnd(r), rowW: Math.round(r.getBoundingClientRect().width) }));
   return { nums, checks };
 });
 
@@ -39,7 +44,8 @@ for (const [name, entry, arg] of [['grid', 'addGridBlock'], ['frame', 'addFrameB
     expect(r.nums.length, '[전제] 숫자 칸 줄 둘 이상').toBeGreaterThan(1);
     const ends = r.nums.map((n) => n.right), mx = Math.max(...ends);
     expect(r.nums.filter((n) => mx - n.right > 1).map((n) => `${n.sec}:${n.id} ${n.right}/${mx}`), '숫자 칸 끝이 한 자리가 아님').toEqual([]);
-    for (const c of r.checks) expect(c.right, `체크 줄 끝이 값 끝 밖 ${c.id}`).toBeLessThanOrEqual(mx + 1);
+    for (const c of r.checks) expect(Number.isFinite(c.right), `[전제] 체크 보이는 칸·글을 쟀다(−∞ 이면 빈 통과) ${c.id}`).toBe(true);
+    for (const c of r.checks) expect(c.right, `체크(보이는 칸·글) 끝이 값 끝 밖 ${c.id}`).toBeLessThanOrEqual(mx + 1);
     expect(errs, errs.join('\n')).toEqual([]);
   });
 }
