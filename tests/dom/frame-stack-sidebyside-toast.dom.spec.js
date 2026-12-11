@@ -66,14 +66,15 @@ test('SB2 [지킴] 위아래로 놓인 자식 — 대화창·토스트 없이 st
   expect(await page.evaluate(() => document.getElementById('editor-toast')?.textContent || '')).not.toContain('나란히');
 });
 
-test('SB3 «빈» 자유 프레임 — 네이티브 대화창 없이 앱 안 토스트 · 프레임은 자유배치 그대로', async ({ page }) => {
+/* ★기대 바뀜(FIXQ OLD-CLOSED-43 ⓐ·V · f686ebba03 «빈 프레임도 모드 값 바뀜(지디 2-1 ⓑ · 옛: 토스트로 막음)» · prop-frame.js _convertFreeLayoutToStack rows 0 갈래):
+ *   옛 = 빈 자유 프레임 Stack 누름 → 토스트 «빈 프레임» · 자유배치 그대로 → 새 = 네이티브 대화창 0 그대로 · 막는 토스트 없음 · stack 으로 바뀜 */
+test('SB3 «빈» 자유 프레임 — 네이티브 대화창 없이 stack 으로 바뀐다(막는 토스트 없음 · 지디 2-1 ⓑ)', async ({ page }) => {
   const fr = await scene(page, false, 0);
   expect(await page.evaluate((id) => document.getElementById(id).querySelectorAll(':scope > [style*="absolute"]').length, fr), '전제: 자식 0').toBe(0);
   expect(await page.evaluate((id) => document.getElementById(id).dataset.freeLayout, fr), '전제: 자유배치 프레임').toBe('true');
   const dialogs = await pressStack(page, fr);
   expect(dialogs, '네이티브 alert/confirm 이 떴다').toEqual([]);
-  const t = await page.evaluate(() => { const e = document.getElementById('editor-toast'); return e ? { txt: e.textContent, show: e.classList.contains('show') } : null; });
-  expect(t && t.show, '토스트가 안 떴다').toBe(true);
-  expect(t.txt).toContain('빈 프레임');
-  expect(await page.evaluate((id) => document.getElementById(id).dataset.freeLayout, fr), '바뀌지 않았다').toBe('true');
+  await page.waitForFunction((id) => document.getElementById(id).dataset.freeLayout !== 'true', fr, { timeout: 5000 });
+  expect(await page.evaluate((id) => document.getElementById(id).dataset.freeLayout ?? null, fr), '빈 프레임도 stack 으로 바뀜(자유배치 표지 지움)').toBe(null);
+  expect(await page.evaluate(() => document.getElementById('editor-toast')?.textContent || ''), '막는 토스트 없음').not.toContain('빈 프레임');
 });
