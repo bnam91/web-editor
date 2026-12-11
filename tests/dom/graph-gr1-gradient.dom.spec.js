@@ -11,11 +11,13 @@
  * ⛔못 재는 축: 실앱(Electron) · 피그마 렌더러(sangpe_to_figma, E11) · captureCloneToCanvas(CDP) · 회전한 띄운 그래프. */
 const { test, expect } = require('@playwright/test');
 const { BASE, bootBase, G_RB, ITEMS, setup, setZoom, openPanel, itemsOf, setDs, MEASURE, meas, ALL_ON } = require('./_graph-gr-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');
 /* ────────────────────────── GR1 ────────────────────────── */
 test('GR1-sync ★라벨만 고치면 색이 안 바뀐다 — 그라데이션·단색·미지정 항목 색이 모델 그대로(실제 키 입력)', async ({ page }) => {
   const errs = await setup(page, { items: [{ label: 'a', value: 30, color: G_RB }, { label: 'b', value: 50, color: '#00aa00' }, { label: 'c', value: 40 }] });
   await openPanel(page);
   expect((await itemsOf(page))[0].color, '전제: 0번 항목은 그라데이션이다').toBe(G_RB);
+  await rpTabFor(page, '.grb-data-item[data-index="1"] .grb-data-label-input', 'component');   // ★기대 바뀜(⑥ ea9db622a · tabmove-⑥ `graph #grb-data-color-N-* notab→component content` · MISSING-⑥:138 · 13590 — 데이터 줄 = content → Component 탭)
   await page.locator('.grb-data-item[data-index="1"] .grb-data-label-input').fill('바뀐라벨');
   await page.locator('.grb-data-item[data-index="2"] .grb-data-val-input').first().fill('45');
   const it = await itemsOf(page);
@@ -41,6 +43,7 @@ test('GR1-unset 미지정 항목 = 체커 스와치 + hex 칸 비움, 모델엔 
 });
 
 async function pickGradientOnItem(page, i) {
+  await rpTabFor(page, `#grb-data-color-${i}-color`, 'component');   // ★기대 바뀜(⑥ ea9db622a · tabmove-⑥ `graph #grb-data-color-N-* notab→component content` · MISSING-⑥:138 · 13590 — 데이터 줄 = content → Component 탭)
   const pos = await page.evaluate((i) => {
     const sw = document.getElementById(`grb-data-color-${i}-color`)?.closest('.prop-color-swatch');
     if (!sw) return null; const r = sw.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width };

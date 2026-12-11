@@ -46,7 +46,7 @@ test('M0 측정 — 공용 모듈 enterFloat 은 아이콘에 «그대로 맞는
 test('I0 대조 — 안 띄운 아이콘은 정렬 «가운데» 를 누르면 margin auto', async ({ page }) => {
   await setup(page);
   await openPanel(page);
-  await page.click('#icn-align-group [data-align="center"]');
+  await page.click('#icn-align-group [data-float-align="c"]');   // FIXQ-0914 ⓐ·S — ③ b6f696fd0 «정렬 3 = Layout → Position 흐름 정렬 줄»(QA34 (가) 8910 · MISSING-③:44) · 단추 = data-float-align c(FLOW_ALIGN_KEY → applyAlign 'center' · 배선 그대로)
   const g = await geo(page);
   expect({ ml: g.ml, mr: g.mr }).toEqual({ ml: 'auto', mr: 'auto' });
 });
@@ -85,7 +85,7 @@ test('I2 ★45° 회전한 아이콘도 띄울 때 점프 없음', async ({ page
 test('I3 ★떠 있는 채 패널을 다시 열어도 margin 이 auto 로 덮이지 않는다 · 정렬 줄은 숨는다', async ({ page }) => {
   await setup(page);
   await openPanel(page);
-  await page.click('#icn-align-group [data-align="center"]');   // dataset.align 을 심는다(→ 패널 열 때 applyAlign 이 불린다)
+  await page.click('#icn-align-group [data-float-align="c"]');   // FIXQ-0914 ⓐ·S — ③ b6f696fd0 «정렬 3 = Layout → Position 흐름 정렬 줄»(QA34 (가) 8910 · MISSING-③:44) · 단추 = data-float-align c(FLOW_ALIGN_KEY → applyAlign 'center' · 배선 그대로)   // dataset.align 을 심는다(→ 패널 열 때 applyAlign 이 불린다)
   await toggle(page);
   const g0 = await geo(page);
   expect(g0.float).toBe(true);

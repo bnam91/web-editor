@@ -34,7 +34,8 @@ test('S8 radial 칠 없음 = 문장 0(부위 색 줄 그대로)', async ({ page 
 
 test('S8 도형 칠 없음 = 문장 0 · 머리 ＋', async ({ page }) => {   // ★기대 바뀜(331 — 위와 같음)
   const errs = await insert(page, 'addShapeBlock', 'rect');
-  await page.click('#shape-fill-remove');
+  /* FIXQ-0914 ⓐ·S — 표준 Fill(409 ④) 칠 줄 «−» = 숨김(css .ui-fill[data-std-form] · 현빈 12383②·12384② · id·동작 남김) · 머리 토글 = 접기만(현빈 13540 ①) ⇒ 칠 없음으로 가는 손 = 숨은 − 의 배선(wireFillSection rm → adapter.none) 그대로 누름 */
+  await page.$eval('#shape-fill-remove', (b) => b.click());
   await page.waitForSelector('#shape-fill-add');
   const r = await noneText(page);
   expect(r.colors).toBe(0);

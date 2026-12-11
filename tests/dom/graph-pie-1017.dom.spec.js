@@ -9,6 +9,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/graph-pie-1017.dom.spec.js */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');
 
 const raf2 = (page) => page.waitForFunction(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
 
@@ -65,6 +66,7 @@ test.describe('1017t1f1 — 원형↔범례 간격', () => {
     await setDs(page, id, { pieLegendGap: '40' });
     expect(await ds(page, id, 'pieLegendGap'), '전제: 키가 섰다').toBe('40');
     await openPanel(page, id);
+    await rpTabFor(page, '#grb-pie-leggap-number', 'component');   // ★기대 바뀜(⑥ ea9db622a · 원형 범례 간격 = prop-graph.js:592 special 절 · 이웃 tabmove-⑥ `graph #grb-vlabel-* → component special` · 13590)
     await page.locator('#grb-pie-leggap-number').fill(String(dflt));
     await page.locator('#grb-pie-leggap-number').dispatchEvent('change');
     expect(await ds(page, id, 'pieLegendGap'), '기본값 = 키 삭제').toBeNull();

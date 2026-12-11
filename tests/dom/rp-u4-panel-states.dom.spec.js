@@ -59,10 +59,11 @@ test('N1p ★양성대조 — 폭 600px 줄을 심으면 같은 자가 넘침을
 
 /** 패널 맨 앞에 임시 단추를 두고 Tab — 블록 머리에는 포커스 받을 것이 없으니 다음 칸이 첫 절 머리다(panel-frame-states S2 와 같은 꼴). */
 async function tabFromStart(page) {
+  /* FIXQ-0914 ⓐ(f3 확인 · 지디) — 탭 나눔(COMP_TAB · content = Component): DOM 첫 절 머리(content)는 Design 에서 숨음 ⇒ 기준 = «보이는 첫 절 머리»(숨은 머리 거름) · 단언 무변 */
   /* ★기대 그대로 · 출발점만(261123): Type 띠(f3c48611a · Q1/Q2)가 패널 맨 앞에 와 그 단추들이 출발점과 첫 절 머리 사이에 낀다 — 출발점을 «첫 절 바로 앞»에 둔다 */
-  await page.evaluate((sel) => { const b = document.createElement('button'); b.id = '__tabstart'; const sec = document.querySelector(sel)?.closest('.prop-section'); if (sec) sec.before(b); else document.querySelector('#panel-right .panel-body').prepend(b); b.focus(); }, HEAD);
+  await page.evaluate((sel) => { const b = document.createElement('button'); b.id = '__tabstart'; const sec = [...document.querySelectorAll(sel)].find((e) => e.getClientRects().length)?.closest('.prop-section'); if (sec) sec.before(b); else document.querySelector('#panel-right .panel-body').prepend(b); b.focus(); }, HEAD);
   await page.keyboard.press('Tab');
-  const r = await page.evaluate((sel) => { const a = document.activeElement; const first = document.querySelector(sel);
+  const r = await page.evaluate((sel) => { const a = document.activeElement; const first = [...document.querySelectorAll(sel)].find((e) => e.getClientRects().length);
     return { isFirstHead: !!first && a === first, id: a?.id || null, fv: a?.matches(':focus-visible') || false, outline: a ? getComputedStyle(a).outlineStyle : null }; }, HEAD);
   await page.evaluate(() => document.getElementById('__tabstart')?.remove());
   return r;
@@ -91,6 +92,6 @@ test('F1p ★양성대조 — 첫 절 머리에 tabindex=0 을 붙이면 Tab 이
   const { roster } = await scene(page);
   await openLong(page, roster, 'zoom-block');
   expect((await tabFromStart(page)).isFirstHead, '[전제] 붙이기 전엔 안 닿는다').toBe(false);
-  await page.evaluate((sel) => document.querySelector(sel).setAttribute('tabindex', '0'), HEAD);
+  await page.evaluate((sel) => [...document.querySelectorAll(sel)].find((e) => e.getClientRects().length).setAttribute('tabindex', '0'), HEAD);
   expect((await tabFromStart(page)).isFirstHead, '★자가 tabindex 를 안 본다').toBe(true);
 });
