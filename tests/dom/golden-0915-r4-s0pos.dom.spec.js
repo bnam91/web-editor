@@ -134,7 +134,6 @@ test('41 cert — 목표 패널(Mode 띠 · Content · Documents 절 · Callouts
   const BASE = {
     '#crt-mode': { sec: 'kind', label: 'Mode', tag: 'SELECT', opts: ['Stack', 'Grid'] },   // §3 Mode · 값 = 옛 스택(겹침)·격자(A4 칸)
     '#crt-samples': { sec: 'content', label: 'Presets' },   // Y4 판정 Samples → Presets(지디 그대로)
-    '#crt-count-number': { sec: 'content', label: 'Sheet count' },
     '#crt-callouts': { sec: 'special:Callouts', head: true, end: true },   // B1 · ctgt 41:6 «secAdd(toggle) · 머리 켬 = 절 머리 ＋/−» (19 Collab 의 effectRowHTML 과 다름)
   };
   await judge(page, '41 격자', ['kind', 'content', 'special:Documents', 'special:Callouts'], {
@@ -147,6 +146,7 @@ test('41 cert — 목표 패널(Mode 띠 · Content · Documents 절 · Callouts
   await page.locator('#crt-mode').selectOption('stack'); await raf2(page); await comp(page);
   await judge(page, '41 스택', ['kind', 'content', 'special:Documents', 'special:Callouts'], {
     ...BASE,
+    '#crt-count-number': { sec: 'content', label: 'Sheet count' },   // 장 수 = 스택 모드만(격자 = 칸 수 · prop-cert.js:64 isGrid)
     '#crt-preset': { sec: 'special:Documents', label: 'Arrangement', tag: 'SELECT', opts: ['Fan', 'Scatter', 'Steps', 'Stack', 'Auto'] },   // §3 Arrangement · 값 = E 짐작
   });
   /* B1 켜기 = 머리 ＋ 단추 누름(체크박스 전제 0 · 못 누르면 soft [전제] 실패 뒤 단언 그대로 보임) · 켬 상태 = 절 몸 칸 보임 */
@@ -170,11 +170,11 @@ test('41 cert — 목표 패널(Mode 띠 · Content · Documents 절 · Callouts
 test('42 slides — 목표 패널(Cell n 줄 ↑↓− 아이콘 · 머리 ＋ Add cell · 칸 고름 Cell width/height · Fill · Slide settings 끝 슬롯)', async ({ page }) => {
   await openBlock(page, 'addSlideBlock()', 'slide-block'); await comp(page);
   await judge(page, '42', ['content'], {
-    '.sld-cell-row .sld-cw': { sec: 'content', label: 'Cell 1' },   // L22 «Cell n» · 견본 글 n
-    '.sld-cell-row .sld-cell-up': { sec: 'content', tip: 'Move up' },   // P11 글자 ↑ → 아이콘(새 아이콘 자리 · title = E 짐작)
-    '.sld-cell-row .sld-cell-down': { sec: 'content', tip: 'Move down' },   // M4 · ↑ 과 짝(E 짐작)
-    '.sld-cell-row .sld-ch': { sec: 'content' },   // M4 칸 n 높이
-    '.sld-cell-row .sld-cell-del': { sec: 'content', tip: 'Delete' },
+    '.sld-cell-row[data-idx="0"] .sld-cw': { sec: 'content', label: 'Cell 1' },   // L22 «Cell n» · 견본 글 n
+    '.sld-cell-row[data-idx="0"] .sld-cell-up': { sec: 'content', tip: 'Move up' },   // P11 글자 ↑ → 아이콘(새 아이콘 자리 · title = E 짐작)
+    '.sld-cell-row[data-idx="0"] .sld-cell-down': { sec: 'content', tip: 'Move down' },   // M4 · ↑ 과 짝(E 짐작)
+    '.sld-cell-row[data-idx="0"] .sld-ch': { sec: 'content' },   // M4 칸 n 높이
+    '.sld-cell-row[data-idx="0"] .sld-cell-del': { sec: 'content', tip: 'Delete' },
     '#sld-add-cell': { sec: 'content', end: true, tip: 'Add cell' },   // P2 꽉 찬 단추 → 머리 ＋ 끝 슬롯(Y8 꼴)
   });
   const glyph = await page.evaluate(() => [...document.querySelectorAll('#panel-right .sld-cell-row button')].map((b) => b.textContent.trim()).filter((t) => /^[↑↓−+＋]$/.test(t)));
@@ -182,9 +182,11 @@ test('42 slides — 목표 패널(Cell n 줄 ↑↓− 아이콘 · 머리 ＋ A
   const addTxt = await page.locator('#sld-add-cell').textContent();
   expect.soft(/[가-힣]/.test(addTxt || ''), '★42 P2·P13 — 추가 단추 한글 글 0(＋ 아이콘 + title)').toBe(false);
   /* 칸 고름(⑥e 슬라이드 칸 판 겹침 · 지디 갈림) */
-  await page.evaluate(() => { const c = window.__ccT.querySelectorAll('.sld-cell')[0]; window._activeFrame = c; window.showSlideProperties(window.__ccT); });
+  await page.evaluate(() => { const c = window.__ccT.querySelectorAll('.sld-cell')[0]; window._activeFrame = c; window.showSlideProperties(window.__ccT, { cell: c }); });   // 칸 패널 = opts.cell(prop-slide.js:110)
   await raf2(page); await comp(page);
-  await judge(page, '42 칸 고름', ['content'], {
+  /* 칸 고름 판 = 지금 앱에 kind 띠가 붙음(마른 판 수지) · ctgt 42 에 그 띠 줄 없음 → 차례 «같음» 대신 content 있음만(띠 = ⑥e 갈림 · 지디) */
+  expect.soft((await read(page, [])).order, '★42 칸 고름 ① Component 절에 content').toContain('content');
+  await judge(page, '42 칸 고름', null, {
     '#sld-cell-w-number': { sec: 'content', label: 'Cell width' },
     '#sld-cell-h-number': { sec: 'content', label: 'Cell height' },
     '#sld-cell-bg-on': { sec: 'content', label: 'Fill' },   // X38 Background → Fill
@@ -215,7 +217,9 @@ test('45 bridge — 목표 패널(Tail 절 · Shape 드롭다운 값 영어 · T
 
 /* ── 54 qa ── ctgt 54.tsv Component 줄 2 · 바꿈 0(회귀 그물 · 지금도 초록) */
 test('54 qa — 목표 패널(Ticket · Checklist · Feedback 보기 글 · 입력 칸 0)', async ({ page }) => {
-  await openBlock(page, 'addQABlock()', 'qa-block'); await comp(page);
+  /* 빈 체크리스트·빈 피드백 절은 안 그림(sec 빈 몸) → 항목 둘 + 피드백 한 줄 장면(마른 판 1dfbb6cc5 수지: 기본 qa = Ticket 하나뿐) */
+  await openBlock(page, "addQABlock({ items: [{ text: 'a' }, { text: 'b' }] })", 'qa-block');
+  await reopen(page, "(b) => { b.dataset.feedback = 'f'; window.showQAProperties(b); }"); await raf2(page); await comp(page);
   const got = await read(page, []);
   expect(got.order, '★54 절 차례').toEqual(['special:Ticket', 'special:Checklist', 'special:Feedback']);
   const inputs = await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-section[data-sec="special"]')].flatMap((s) => [...s.querySelectorAll('input:not([type=hidden]), select, textarea')]).length);
