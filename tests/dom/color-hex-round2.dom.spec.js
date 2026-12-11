@@ -18,7 +18,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { rpTabFor } = require('./_comp-tab.js');
-const RPTF_TAB = { "#cvb-icon-color-hex": 'component', "#cvb-text-bg-raw": 'component', "#grd-typo-color-hex": 'design', "#mdl-typo-color-hex": 'design' };   // ② 변수 셀렉터 기대 탭(규칙 = 절 이름 · 녹음 612edbddf) · 없는 셀렉터 = undefined → 빨강
+const RPTF_TAB = { "#cvb-icon-color-hex": 'component', "#cvb-text-bg-raw": 'component', "#grd-typo-color-hex": 'design', "#mdl-typo-color-hex": 'design', "#page-bg-hex": null };   // ② 변수 셀렉터 기대 탭(규칙 = 절 이름 · 녹음 612edbddf) · null = 절 밖 칸(리뷰 덧 ② · 녹음 ab98796aa 위) · 없는 셀렉터 = undefined → 빨강
 const fs = require('fs');
 const path = require('path');
 

@@ -32,7 +32,7 @@
  *     그 칸들은 장면에 «㉠ 캔버스 첫 클릭(latchByCanvas)» 한 번을 앞에 더했다. 단언은 안 바꿨다. */
 const { test, expect } = require('@playwright/test');
 const { rpTabFor } = require('./_comp-tab.js');
-const RPTF_TAB = { "#rdl-center-image": 'component', "#rdl-center-none": 'component', "#rdl-center-samples [data-sample=\"leaf\"]": 'component', "#rdl-center-text": 'component', "#rdl-count-plus": 'component' };   // ② 변수 셀렉터 기대 탭(규칙 = 절 이름 · 녹음 612edbddf) · 없는 셀렉터 = undefined → 빨강
+const RPTF_TAB = { "#fp-component-dropdown .fp-dropdown-trigger": null, "#fp-component-menu .fp-menu-item": null, "#fp-grid-btn": null, "#layer-panel-body .layer-item": null, "#rdl-center-image": 'component', "#rdl-center-none": 'component', "#rdl-center-samples [data-sample=\"leaf\"]": 'component', "#rdl-center-text": 'component', "#rdl-count-plus": 'component' };   // ② 변수 셀렉터 기대 탭(규칙 = 절 이름 · 녹음 612edbddf) · null = 절 밖 칸(리뷰 덧 ② · 녹음 ab98796aa 위) · 없는 셀렉터 = undefined → 빨강
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -73,7 +73,7 @@ async function assertStep(name, fn) { return test.step('단언 — ' + name, fn)
 
 /** 멈춘 사각형을 두 번 재서 같은지 본다 — 다르면 빨강(옛 좌표로 누르지 않는다). */
 async function stableTwice(page, sel, opts = {}) {
-  await rpTabFor(page, sel, RPTF_TAB[sel]);   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
+  await rpTabFor(page, sel, /^\[id="(rdl|grd)_/.test(sel) ? null : RPTF_TAB[sel]);   // ★기대 바뀜(0d3262457 f6 켬 · 13590)   // 캔버스 블록(판마다 다른 id) = 절 밖 null(리뷰 덧 ②)
   const a = await waitStableRect(page, sel, opts);
   const b = await waitStableRect(page, sel, opts);
   expect([b.left, b.top, b.width, b.height], `${sel}[${opts.index || 0}] 두 번 잰 사각형이 같다`).toEqual([a.left, a.top, a.width, a.height]);
