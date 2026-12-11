@@ -1,9 +1,9 @@
 /* golden-0915-29-grid.dom.spec.js — 0.9.15 목표 패널 정답지(old-grid 29 grid · ctgt 29.tsv md5 293daee3 Component 줄 · 라벨 = LABEL-DISAMBIG-0915-EN a5fde7ea + X 판정 두 묶음 + 지디 261212(Selected Line · Sides · Flatten columns)) · 쟝 · 지디 배치 B 261212
- *   ★지금 앱(c249b77b9) = 빨이 맞음(시험 먼저 · 0.9.15 앱 고침 뒤 초) · 판정 = _golden-0915.js(샤샤 · 복사 0) · 앱 손 0
+ *   ★지금 앱(c249b77b9) = 빨이 맞음(시험 먼저 · 0.9.15 앱 고침 뒤 초) · 판정 = _golden0915.js(샤샤 · 복사 0) · 앱 손 0
  *   ROWS = ctgt 줄 그대로(sec = 6 열 · Content › 하위 절은 sub 로 적고 판정은 content 절 · ids = 3 열 «{a,b}» 펼침 · labels = 11 열 «라벨 «…»» · endSlot = 절 머리 ＋(secAdd))
  *   뺀 줄(PARITY 대기 · ctgt «손 0»): ctgt:28 grd-kid-add-kind(+ 자식 더하기 sele · 머리(탭 밖) grd-target = 아래 G-head 따로(절 밖이라 judge 밖) */
 const { test, expect } = require('@playwright/test');
-const { openBlock, judge } = require('./_golden-0915.js');
+const { openBlock, judge } = require('./_golden0915.js');
 const ROWS = [
  {
   "sec": "content",

@@ -2,7 +2,7 @@
  *   ★정답 = ctgt/67.tsv(58222312) Component 줄 2 그대로 · 라벨 = LABEL-DISAMBIG-0915-EN L61 · §3 · ★지금 앱엔 빨강이 맞다(시험 먼저 · 앱 손 0)
  *   판정 대기(단언 안 함): grad-direction 꼴 segRow ↔ dropdown · 방향 값 영어 낱말(E 짐작) — 값은 «한글 0 · 글자 화살표 0 · 8 개» 만 잰다. */
 const { test, expect } = require('@playwright/test');
-const { openPanel, compOrder, facts, hangul, inlineLit } = require('./_golden0915-s0fill.js');
+const { openPanel, compOrder, facts, hangul, inlineLit } = require('./_golden0915.js');
 
 const S = expect.soft;
 

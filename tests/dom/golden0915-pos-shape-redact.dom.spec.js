@@ -2,12 +2,12 @@
  *   ctgt/22.tsv(c5054053) · 25.tsv(27199522) 덧 줄 = 표준 절(Effects) · effectRowHTML · 칸 shape-fx-redact-open · shape-redact-toggle · shape-redact-blur-num
  *   v1.17 에 보이던 칸이 0.9.15 목표에도 «Design 탭 Effects 절»에 그대로 보여야 한다(칸 없앰 0 · 현빈 261124 7-4 A5 · 5d13ee96c 0.9.14 224 effects-std).
  *   ★이 줄은 «그대로» 줄이라 지금 앱(0.9.14)에서도 초록이 맞다(옮김·라벨 바뀜 0) · 라벨 = Design Effects 부품 글 그대로(체크 «블러로 가리기» · 부품 손 0)
- *   칸 읽개 = _golden0915-s0fill.js facts(s0fill 02ad2dcf10 바이트 그대로 · 합칠 때 한 벌) · 보임 = getClientRects(facts 에 없는 한 가지만 덧) · 켬 = 실제 누름 */
+ *   칸 읽개 = _golden0915.js facts(s0fill 02ad2dcf10 바이트 그대로 · 합칠 때 한 벌) · 보임 = getClientRects(facts 에 없는 한 가지만 덧) · 켬 = 실제 누름 */
 'use strict';
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 const { rpTab } = require('./_comp-tab.js');
-const { facts } = require('./_golden0915-s0fill.js');
+const { facts } = require('./_golden0915.js');
 
 const IDS = ['shape-fx-redact-open', 'shape-redact-toggle', 'shape-redact-blur-num'];
 const vis = (page, id) => page.evaluate((id) => { const e = document.getElementById(id); return !!e && e.getClientRects().length > 0; }, id);

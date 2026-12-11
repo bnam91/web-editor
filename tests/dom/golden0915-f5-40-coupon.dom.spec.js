@@ -2,7 +2,7 @@
  *   ★지금 앱(c249b77b9) = 빨강이 맞음(시험 먼저) · 고칠 곳 = LANE-IMPL-f5-0915.md §1 coupon 줄
  *   근거 줄: 40:2 kind «Preset» = select 다섯(지디 261212 OK · 번호 0) · 40:3 칸 다섯 항목(check + 쉐브론) · 40:4 열린 칸 Text·Text size·Text weight·Text color(칸 닫기 글 단추 = 쉐브론 하나) · 40:5 Stub color */
 const { test, expect } = require('@playwright/test');
-const G = require('./_golden0915-f5.js');
+const G = require('./_golden0915.js');
 const ADD = 'addCouponBlock()', CLS = 'coupon-block';
 const PRESETS = ['Perforated', 'Split', 'Layered shadow', 'Compact', 'Dark header'];
 const SLOTS = ['Top line', 'Number', 'Unit', 'Bottom line', 'Stub text'];

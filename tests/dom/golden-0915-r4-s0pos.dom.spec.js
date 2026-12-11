@@ -9,65 +9,12 @@
  *   덧(네갭 교차 검토 GOLDEN-XREVIEW-네갭-on-s0pos d63297d2): B1 41 Callouts = 절 머리 ＋/− · M1 Trim Speed · M2 빈 에셋 · M3 sld-add · M4 .sld-ch·↓ · M5 grid-picker-label · M6 upload tip
  *   ⚠️soft 단언 — 블럭마다 빨간 줄이 다 보이게(한 줄 빨강에 멈추지 않음). */
 const { test, expect } = require('@playwright/test');
-const { openBlock } = require('./_c7-scene.js');
+const { openC7: openBlock, readCells: read, judgeCells: judge } = require('./_golden0915.js');
 const { rpTab } = require('./_comp-tab.js');
 
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 const raf2 = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
-/* 패널 잼 — Component 절 차례 + 칸마다 { 있음 · 절 · 라벨 · 값 · 끝 슬롯 · 켬+아래 · 흐림 · 까닭 } */
-const read = (page, sels) => page.evaluate((sels) => {
-  const P = document.getElementById('panel-right');
-  const isComp = (k) => (k === 'content' || k === 'kind' || k.startsWith('special:')) && k !== 'special:GIF' && k !== 'special:Layout Guide';
-  const order = [...P.querySelectorAll('.prop-section[data-sec]')].map((s) => s.getAttribute('data-sec-state') || '').filter(isComp);
-  const own = (e) => (e ? [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim() || e.textContent.trim() : '');
-  const cell = {};
-  for (const s of sels) {
-    const e = P.querySelector(s);
-    if (!e) { cell[s] = { n: 0 }; continue; }
-    const row = e.closest('.prop-row, .prop-color-row, .ui-lay-slot-num, .ui-s2-cell, .prop-lhls-col');
-    const chk = e.type === 'checkbox' ? e.closest('label') : null;
-    const fx = e.closest('[data-part="effect-row"]');
-    cell[s] = {
-      n: P.querySelectorAll(s).length,
-      sec: e.closest('.prop-section[data-sec]')?.getAttribute('data-sec-state') || '',
-      label: (chk ? chk.textContent.trim() : own(row?.querySelector('.prop-label, .prop-field-label'))) || e.getAttribute('aria-label') || e.getAttribute('title') || '',
-      opts: e.tagName === 'SELECT' ? [...e.options].map((o) => o.textContent.trim()) : null,
-      tag: e.tagName,
-      end: e.getAttribute('data-part') === 'end-slot',
-      fx: fx ? fx.id : '', fxBody: !!e.closest('.ui-fx-row-body'),
-      dim: e.getAttribute('aria-disabled') === 'true' || !!e.closest('[aria-disabled="true"]'),
-      why: e.getAttribute('title') || e.closest('[title]')?.getAttribute('title') || '',
-      tip: e.getAttribute('title') || e.getAttribute('aria-label') || '',
-      head: !!e.closest('.prop-sec-head'),
-      vis: e.getClientRects().length > 0,
-    };
-  }
-  return { order, cell };
-}, sels);
-
-/* 기대 한 벌 단언 — W = { 셀렉터: { sec, label, opts, tag, end, fx(같은 effect-row 임자 셀렉터), dim, tip } } */
-async function judge(page, name, ORDER, W) {
-  const got = await read(page, Object.keys(W));
-  if (ORDER) expect.soft(got.order, `★${name} ① Component 절 차례`).toEqual(ORDER);
-  for (const [s, w] of Object.entries(W)) {
-    const c = got.cell[s];
-    expect.soft(c.n, `★${name} ${s} — 칸 하나 있음`).toBe(1);
-    if (!c.n) continue;
-    if (w.sec) expect.soft(c.sec, `★${name} ${s} ② 절`).toBe(w.sec);
-    if (w.label) expect.soft(c.label, `★${name} ${s} ③ 줄 라벨(영어)`).toBe(w.label);
-    if (w.opts) expect.soft(c.opts, `★${name} ${s} ④ 값(영어)`).toEqual(w.opts);
-    if (w.tag) expect.soft(c.tag, `★${name} ${s} — 부품 꼴(${w.tag})`).toBe(w.tag);
-    if (w.end) expect.soft(c.end, `★${name} ${s} ⑤ 끝 슬롯`).toBe(true);
-    if (w.tip) expect.soft(c.tip, `★${name} ${s} ⑤ 끝 슬롯 이름(title/aria)`).toBe(w.tip);
-    if (w.fx) { const h = got.cell[w.fx] || (await read(page, [w.fx])).cell[w.fx];
-      expect.soft([c.fx !== '' && c.fx === h.fx, c.fxBody], `★${name} ${s} ⑥ ${w.fx} 켬+아래 한 벌(같은 effect-row · 몸 안)`).toEqual([true, true]); }
-    if (w.fxHead) expect.soft([c.fx !== '', c.fxBody], `★${name} ${s} ⑥ 켬+아래 머리(effect-row 머리)`).toEqual([true, false]);
-    if (w.head) expect.soft(c.head, `★${name} ${s} — 절 머리 안(머리 ＋/− 단추)`).toBe(true);
-    if (w.vis) expect.soft(c.vis, `★${name} ${s} — 보임`).toBe(true);
-    if (w.dim) expect.soft([c.dim, c.why !== ''], `★${name} ${s} ⑦ 흐림 + 까닭`).toEqual([true, true]);
-  }
-}
 async function comp(page) { await rpTab(page, 'component'); await raf2(page); }
 const reopen = (page, fn) => page.evaluate((f) => { (0, eval)(f)(window.__ccT); }, fn);
 

@@ -1,10 +1,10 @@
 /* golden-0915-39-buzz.dom.spec.js — 0.9.15 목표 패널 정답지(구운 buzz · ctgt 39.tsv 9adb4756 Component 줄 19 · typo 것 읽기만) · 네갭 · 지디 배치 B 261212
- *   ★지금 앱(c249b77b9) = 빨이 맞음(시험 먼저 · 0.9.15 앱 고침 뒤 초) · 판정 = _golden-0915.js(샤샤 · ① 절 차례 ② 칸 id ③ 영어 라벨 ④ 끝 슬롯 ⑤ 흐림+까닭 ⑥ 값 낱말) · 앱 손 0
+ *   ★지금 앱(c249b77b9) = 빨이 맞음(시험 먼저 · 0.9.15 앱 고침 뒤 초) · 판정 = _golden0915.js(샤샤 · ① 절 차례 ② 칸 id ③ 영어 라벨 ④ 끝 슬롯 ⑤ 흐림+까닭 ⑥ 값 낱말) · 앱 손 0
  *   ROWS = ctgt 줄 그대로(sec = 6 열 · ids = 3 열 «{a,b}» 펼침) · labels = LABEL-DISAMBIG-0915-EN c81bfffb · 구운 판 bee0790b9 ctgtb3 lab(영어일 때) · values = 같은 표 §6 «Custom»(목록 밖 값일 때만) 뺌
  *   뺀 단언(까닭): ['bzf-bg'] 라벨 = EN 판 없음(f6 셋째 묶음) · ['bzf-scale-number'] 라벨 = EN 판 없음(f6 셋째 묶음) · ['bzf-layout'] 라벨 = EN 판 없음(f6 셋째 묶음) · ['bzf-reroll'] 라벨 = EN 판 없음(f6 셋째 묶음) · ['bzf-angle-number', 'bzf-range-number'] 라벨 = EN 판 없음(f6 셋째 묶음) · ['bzf-dir', 'bzf-depth'] 라벨 = EN 판 없음(f6 셋째 묶음) · #bzf-pf-clear = 프로필 그림 있을 때만 · ['bzf-pf-img', 'bzf-pf-file'] 라벨 = EN 판 없음(f6 셋째 묶음) · ['bzf-pf-side'] 라벨 = EN 판 없음(f6 셋째 묶음) · #bzf-pf-side 값 낱말 = 프로필 켰을 때만 보임
  */
 const { test } = require('@playwright/test');
-const { openBlock, judge } = require('./_golden-0915.js');
+const { openBlock, judge } = require('./_golden0915.js');
 const ROWS = [
  {
   "sec": "special:Buzz",

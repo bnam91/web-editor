@@ -3,7 +3,7 @@
  *   근거 줄: :2 kind «Variant» = select Stat/Price/Review · :3 칸 이름 영어(prop-infocard.js _FIELDS 짝) · :4 Card = Accent color · Text color · Secondary text color(X44 정정)
  *            강조 = 가격·리뷰만 산 칸 → countup 흐림+까닭(지디 조건부 칸 · aria-disabled + title · disabled 0) */
 const { test, expect } = require('@playwright/test');
-const G = require('./_golden0915-f5.js');
+const G = require('./_golden0915.js');
 const CLS = 'infocard-block';
 const V = {
   countup: { fields: ['Label', 'Value', 'Unit', 'Caption'], accentOff: true },

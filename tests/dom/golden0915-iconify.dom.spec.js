@@ -2,7 +2,7 @@
  *   ★정답 = ctgt/21.tsv(161f4df5) Component 줄 9 그대로 · 라벨 = LABEL-DISAMBIG-0915-EN · X-RULING · ★지금 앱엔 빨강이 맞다(시험 먼저 · 앱 손 0)
  *   판정 대기(단언 안 함): icn-open-modal-btn(Library 둘째 교체) 걷기 · 상태 option 영어 낱말(E 짐작 — 한글 0 만 잰다). */
 const { test, expect } = require('@playwright/test');
-const { openPanel, compOrder, facts, hangul, inlineLit } = require('./_golden0915-s0fill.js');
+const { openPanel, compOrder, facts, hangul, inlineLit } = require('./_golden0915.js');
 
 const S = expect.soft;
 

@@ -1,6 +1,6 @@
 /* golden0915-32-graph.dom.spec.js — 0.9.15 Component 목표 패널 정답지(f4 · 지디 B 261212) · ★지금 앱엔 빨이 맞음(시험 먼저 · 앱 손 0 · 판 0)
- *   정본 = ~/Downloads/goditor-0915-comp/ctgt/32.tsv Component 줄(md5 6705303c) · 영어 라벨 = ctgt 11 열 «라벨 «…»» · 공용 = _golden0915-f4.js */
-const { goldenBlock } = require('./_golden0915-f4.js');
+ *   정본 = ~/Downloads/goditor-0915-comp/ctgt/32.tsv Component 줄(md5 6705303c) · 영어 라벨 = ctgt 11 열 «라벨 «…»» · 공용 = _golden0915.js */
+const { goldenBlock } = require('./_golden0915.js');
 
 goldenBlock('graph(bar)', { add: "addGraphBlock()", cls: 'graph-block', blockTitle: 'Graph',
   rows: [

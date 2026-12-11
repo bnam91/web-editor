@@ -3,7 +3,7 @@
  *   ★지디 판정 ③(07:0x): 꽉 찬 단추 = 끝 슬롯(아이콘 있으면) · 없으면 절 머리 «…» 더보기 메뉴 항목(headMenu · Flatten columns 법) · 넓은 단추 0 → 단언 박음.
  *     패스 편집 아이콘 = NEW-ICON-ASK 덧 거리(LANE-IMPL-s0fill §6) → 둘 중 어느 꼴이든 받고 «넓은 단추 0 · 이름 Edit path» 는 늘 잰다. */
 const { test, expect } = require('@playwright/test');
-const { openPanel, compOrder, facts, hangul } = require('./_golden0915-s0fill.js');
+const { openPanel, compOrder, facts, hangul } = require('./_golden0915.js');
 
 const S = expect.soft;
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 10 20 20" width="40" height="40"><path d="M10 10H30V30H10Z" fill="#ff0000"/></svg>';

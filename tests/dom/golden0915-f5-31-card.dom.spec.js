@@ -4,7 +4,7 @@
  *            31:5 Icon · 31:6 Label(예외 꼴) · 31:7 Card = Title color · Description color · 31:8 scope 칩 Title/Description · 31:9 Card fill · Fit = select Fill/Fit · 그림 넣기/빼기 = Card 머리 끝 슬롯
  *            31:10 canvas 층 줄 = 아이콘 SVG(▬·🖼·T 글자 0) + 그림 끝 슬롯 */
 const { test, expect } = require('@playwright/test');
-const G = require('./_golden0915-f5.js');
+const G = require('./_golden0915.js');
 const CLS = 'canvas-block';
 
 test.describe('golden0915 31 simple-card(블럭 고름 · 카드 0번 펼침)', () => {

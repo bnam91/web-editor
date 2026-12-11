@@ -4,7 +4,7 @@
  *            43:6 .cmp-row-del 끝 슬롯 − · 43:8 .cmp-row-add 끝 슬롯 «Add row» · 43:10 Content text size · 43:11 Column Colors 넷 · 43:13·14 Featured
  *            ★⊇ v1.17(탑 261212 · SUP-v26-missing 574cd4df): 43:12 칸 24 다 보임 · 43:13 헤더 색 초기화 둘 = ↺ 끝 슬롯 */
 const { test, expect } = require('@playwright/test');
-const G = require('./_golden0915-f5.js');
+const G = require('./_golden0915.js');
 const ADD = 'addComparisonBlock()', CLS = 'comparison-block';
 const NEED = "const need = (n) => { if (typeof window[n] !== 'function') throw new Error(`[전제] window.${n} 없음 — 고르는 길 바뀜(까닭 틀린 빨 막음)`); }; need('getComparisonCols'); need('setComparisonCols'); need('renderComparison'); need('showComparisonProperties'); ";
 /* 그림 행 = 칼럼 0 행 0 을 image(+ 그림 한 장) 로 · 칸 고름 = cmpSetActiveCell(앱 문 · block-drag 둘째 누름과 같은 모델) */

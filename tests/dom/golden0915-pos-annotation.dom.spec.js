@@ -2,8 +2,8 @@
  *   정본 = ~/Downloads/goditor-0915-comp/ctgt/annotation.tsv Component 줄 9(md5 2b3811ba · 값 낱말 3·6 · 줄 라벨 3 Image(Z19) · 6 Dash length(지디 정정))
  *   라벨 = ctgt 11 열(Preset Z18 · Image · End size L38 · End rotation L39 · Label X·Label Y L37) · 되돌리기 둘 = 숫자 슬롯 끝 슬롯 ↺ title «Reset to auto»(NEW-ICON reset · 지디 OK 261212)
  *   annotation = 로스터 밖 블럭(SECTION_BLOCK_TYPE_SEL 밖) → panel-section-gate MANUAL 과 같은 공용 생성기(makeAnnotationBlock) + showAnnotationProperties 로 패널 엶
- *   공용 = _golden0915-f4.js(f4 20b14e289 바이트 그대로) — 도우미 새로 0 */
-const { goldenBlock } = require('./_golden0915-f4.js');
+ *   공용 = _golden0915.js(f4 20b14e289 바이트 그대로) — 도우미 새로 0 */
+const { goldenBlock } = require('./_golden0915.js');
 const { rpTab } = require('./_comp-tab.js');
 const ADD = "(() => { const a = window.makeAnnotationBlock({ points: [[20, 20], [160, 90]], text: 'GATE' }); [...document.querySelectorAll('#canvas .section-block')].pop().appendChild(a); })()";
 const open = (mode) => async (page) => {

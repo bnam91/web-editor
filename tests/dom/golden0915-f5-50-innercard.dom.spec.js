@@ -1,7 +1,7 @@
 /* golden0915-f5-50-innercard.dom.spec.js — 0.9.15 목표 패널 정답지 · innercard(ctgt 50.tsv · f5 · 지디 261212 06:0x B)
  *   근거 줄: 50:2 content = 줄마다 글 칸(.icd-line-input · 꼴 그대로) · Component 절 = content 하나 · 그림자 = Effects(Design 탭 · 이 정답지 밖) */
 const { test, expect } = require('@playwright/test');
-const G = require('./_golden0915-f5.js');
+const G = require('./_golden0915.js');
 const ADD = 'addInnerCardBlock()', CLS = 'innercard-block';
 
 // ★지금도 맞음(짐작 · 정적 · 판 0) — 목표 = 지금 꼴(content 하나 · 줄 글 칸 · 50:2 «꼴 그대로») · 빨 거리 = 한글 라벨 있으면 그 줄만

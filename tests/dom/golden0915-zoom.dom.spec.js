@@ -2,7 +2,7 @@
  *   ★정답 = ctgt/68.tsv(3216c89c) Component 줄 4 그대로 · 라벨 = LABEL-DISAMBIG-0915-EN §3 · §4 · ★지금 앱엔 빨강이 맞다(시험 먼저 · 앱 손 0)
  *   판정 대기(단언 안 함): 드롭존 글 영어 낱말(E 짐작) · ★지디 판정 ②(07:0x): Handles 줄 = 블럭 이름 절 «Zoom» 하나(블럭 고유 절 = 블럭 이름 · 7 줄 넘지 않으면 하위 절 0 · P8 법) → 단언 박음. */
 const { test, expect } = require('@playwright/test');
-const { openPanel, compOrder, facts, hangul, inlineLit } = require('./_golden0915-s0fill.js');
+const { openPanel, compOrder, facts, hangul, inlineLit } = require('./_golden0915.js');
 
 const OPEN = { make: 'window.addZoomBlock()', pick: '.zoom-block', show: 'showZoomProperties' };
 const S = expect.soft;

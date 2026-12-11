@@ -2,7 +2,7 @@
  *   ★정답 = ctgt/33.tsv(e1f487ce) Component 줄 6 그대로 · 라벨 = LABEL-DISAMBIG-0915-EN L1~L3 · §3 · ★지금 앱엔 빨강이 맞다(시험 먼저 · 앱 손 0)
  *   판정 대기(단언 안 함): dvd-dir 꼴(kindRow ↔ 아이콘 세그) · dvd-style dashed 낱말·Tick(값은 한글 0 만 잰다). */
 const { test, expect } = require('@playwright/test');
-const { openPanel, compOrder, facts, hangul } = require('./_golden0915-s0fill.js');
+const { openPanel, compOrder, facts, hangul } = require('./_golden0915.js');
 
 const S = expect.soft;
 

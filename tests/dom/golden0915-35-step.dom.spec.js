@@ -1,6 +1,6 @@
 /* golden0915-35-step.dom.spec.js — 0.9.15 Component 목표 패널 정답지(f4 · 지디 B 261212) · ★지금 앱엔 빨이 맞음(시험 먼저 · 앱 손 0 · 판 0)
- *   정본 = ~/Downloads/goditor-0915-comp/ctgt/35.tsv Component 줄(md5 9ef26580) · 영어 라벨 = ctgt 11 열 «라벨 «…»» · 구운 셋 라벨 = LANE-IMPL-f4-0915 §B(EN/XR 줄) · 공용 = _golden0915-f4.js */
-const { goldenBlock } = require('./_golden0915-f4.js');
+ *   정본 = ~/Downloads/goditor-0915-comp/ctgt/35.tsv Component 줄(md5 9ef26580) · 영어 라벨 = ctgt 11 열 «라벨 «…»» · 구운 셋 라벨 = LANE-IMPL-f4-0915 §B(EN/XR 줄) · 공용 = _golden0915.js */
+const { goldenBlock } = require('./_golden0915.js');
 
 goldenBlock('step', { add: "addStepBlock()", cls: 'step-block', blockTitle: 'Step',
   rows: [

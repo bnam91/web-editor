@@ -1,8 +1,8 @@
 /* golden0915-pos-shape.dom.spec.js — 0.9.15 Component 목표 패널 정답지(pos · 지디 B 261212 · 탑 GO) · ★지금 앱엔 빨이 맞음(시험 먼저 · 앱 손 0 · 판 0)
  *   정본 = ~/Downloads/goditor-0915-comp/ctgt/22.tsv(c5054053) · 25.tsv(27199522) · 27.tsv(3ba5ebb3) Component 줄
  *   영어 라벨 = ctgt 11 열 «라벨 «…»»(LABEL-DISAMBIG-0915-EN §3 shape · E3 짐작 «Join» = 지디 확인 거리) · 절 = 6 열 · 줄 차례 = 8 열 · 흐림 = aria-disabled + 까닭
- *   공용 = _golden0915-f4.js(f4 20b14e289 바이트 그대로 · 합칠 때 한 벌) — 도우미 새로 0 */
-const { goldenBlock } = require('./_golden0915-f4.js');
+ *   공용 = _golden0915.js(f4 20b14e289 바이트 그대로 · 합칠 때 한 벌) — 도우미 새로 0 */
+const { goldenBlock } = require('./_golden0915.js');
 const OFFSET = { key: 'special', title: 'Offset Path' };
 const SHAPE = { key: 'special', title: 'Shape' };
 

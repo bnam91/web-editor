@@ -3,7 +3,7 @@
  *   ★지금 앱(0.9.14 · 바탕 c249b77b9)엔 빨강이 맞다 — 시험 먼저 · 앱 손 0 · 0.9.15 앱 손(LANE-IMPL-s0fill-0915 §2)이 초록으로 만든다.
  *   판정 대기 줄(ctgt 13 열)은 단언 안 함 · ★f4 교차 검토(GOLDEN-XREVIEW-f4-on-s0fill 06b6a750) + 지디 판정 ①(07:0x): icb-pos-btn = 끝 슬롯 아이콘 단추 · 이름 영어까지 단언 · 그림 모양만 test.fixme(NEW-ICON-ASK-0915 #1 · 현빈 답 대기 · 새 svg 0). */
 const { test, expect } = require('@playwright/test');
-const { openPanel, compOrder, facts, hangul } = require('./_golden0915-s0fill.js');
+const { openPanel, compOrder, facts, hangul } = require('./_golden0915.js');
 
 const OPEN = { make: 'window.addIconCircleBlock()', pick: '.icon-circle-block', show: 'showIconCircleProperties' };
 const S = expect.soft;
