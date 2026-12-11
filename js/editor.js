@@ -3636,7 +3636,7 @@ document.addEventListener('keydown', e => {
       e.preventDefault();
       const body = document.getElementById('layer-panel-body'); if (!body) return;
       const groups = [...body.querySelectorAll('.layer-row-group')];
-      const sel = [...document.querySelectorAll('#canvas .selected')].map((b) => b._layerSectionEl || groups.find((g) => g._dragTarget === b)).filter(Boolean);
+      const sel = [...document.querySelectorAll('#canvas .selected:not(.section-block)')].map((b) => b._layerSectionEl || groups.find((g) => g._dragTarget === b)).filter(Boolean);
       (sel.length ? sel : [...body.querySelectorAll('.layer-section')]).forEach((g) => { g.classList.add('collapsed'); window._layerFoldDeep?.(g, false); });
       return;
     }
