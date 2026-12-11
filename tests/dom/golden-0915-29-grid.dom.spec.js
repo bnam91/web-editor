@@ -13,7 +13,9 @@ const ROWS = [
    "grd-nest-hint",
    "grd-nest-outer-btn"
   ],
-  "labels": [],
+  "labels": [
+   "Select parent row"
+  ],
   "endSlot": false,
   "dimIds": [],
   "part": "보기 글 + action"
@@ -66,7 +68,9 @@ const ROWS = [
    "grd-line-dup-btn",
    "grd-line-del-btn"
   ],
-  "labels": [],
+  "labels": [
+   "Duplicate row"
+  ],
   "endSlot": false,
   "dimIds": [],
   "part": "itemRow(⧉ · −)"
@@ -78,7 +82,9 @@ const ROWS = [
   "ids": [
    "grd-cell-add-icon-btn"
   ],
-  "labels": [],
+  "labels": [
+   "Add icon (K)"
+  ],
   "endSlot": false,
   "dimIds": [],
   "part": "secAdd"
@@ -204,7 +210,9 @@ const ROWS = [
   "ids": [
    "grd-line-reset"
   ],
-  "labels": [],
+  "labels": [
+   "↺ Reset"
+  ],
   "endSlot": false,
   "dimIds": [],
   "part": "action"
