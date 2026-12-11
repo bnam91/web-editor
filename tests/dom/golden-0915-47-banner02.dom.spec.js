@@ -1,6 +1,6 @@
 /* golden-0915-47-banner02.dom.spec.js — 0.9.15 목표 패널 정답지(banner02 · ctgt 47.tsv Component 줄 6 · 라벨 = LABEL-DISAMBIG-0915-EN a5fde7ea) · 샤샤 · 지디 배치 B 261212
  *   ★지금 앱(c249b77b9) = 빨이 맞음(시험 먼저 · 0.9.15 앱 고침 뒤 초) · 판정 = _golden-0915.js(절 차례 · 칸 id · 영어 라벨 · 끝 슬롯 · 흐림+까닭) · 앱 손 0
- *   ROWS = ctgt 줄 그대로 굳힘(sec = 6 열 목표 절 · ids = 3 열 칸 id(«{a,b}» 펼침 · <i> 꼴 뺌) · labels = 11 열 «라벨 «…»» · endSlot = 9 열 secAdd · dimIds = 3 열 «막힘» 칸) · «그대로»(공용 줄 절 예외) 줄 뺌 */
+ *   ROWS = ctgt 줄 그대로 굳힘(sec = 6 열 목표 절 · ids = 3 열 칸 id(«{a,b}» 펼침 · <i> 꼴 뺌) · labels = 11 열 «라벨 «…»» · endSlot = 9 열 secAdd · dimIds = 3 열 «막힘» 칸) · «그대로»(공용 줄 절 예외) 줄 뺌 · values = 11 열 «값 낱말»(지디 261212 칩 «전체» → «All») */
 const { test } = require('@playwright/test');
 const { openBlock, judge } = require('./_golden-0915.js');
 const ROWS = [
@@ -26,7 +26,15 @@ const ROWS = [
   "labels": [],
   "endSlot": false,
   "dimIds": [],
-  "part": "segRow(wrap)"
+  "part": "segRow(wrap)",
+  "values": [
+   {
+    "id": "bn2-line-chips",
+    "words": [
+     "All"
+    ]
+   }
+  ]
  },
  {
   "sec": "content",

@@ -1,6 +1,6 @@
 /* _golden-0915.js — 0.9.15 목표 패널 정답지 공용 판정(지디 배치 B · 샤샤 261212 · 앱 손 0)
  *   자료 = design ctgt/<번호>.tsv Component 줄(블럭마다 spec 안 ROWS 로 굳힘) · 지금 앱 = 빨이 맞음(시험 먼저 · 0.9.15 고침 뒤 초)
- *   판정(줄마다 expect.soft · 한 판에 다 보임): ① 목표 절 차례 ② 칸 id = 그 목표 절 안 ③ 영어 라벨 = 그 절 안 보이는 글 ④ 끝 슬롯(secAdd·끝 슬롯 꼴) ⑤ 흐림+까닭(막힘 줄)
+ *   판정(줄마다 expect.soft · 한 판에 다 보임): ① 목표 절 차례 ② 칸 id = 그 목표 절 안 ③ 영어 라벨 = 그 절 안 보이는 글 ④ 끝 슬롯(secAdd·끝 슬롯 꼴) ⑤ 흐림+까닭(막힘 줄) ⑥ 값 낱말(row.values · 고르개·칩 단추 글)
  *   블럭 열기 = check-census.dom.spec.js runState 꼴(새 블럭 · 그 요소에 누름 사건 직접) · Component 탭 = _comp-tab.js rpTab */
 const { expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
@@ -50,6 +50,11 @@ async function judge(page, ROWS, blockName) {
     for (const l of row.labels) expect.soft(s.labs.includes(l), `★③ ${blockName} 라벨 «${l}» = ${row.sec} 안 보임 (${row.f})`).toBe(true);
     if (row.endSlot) for (const id of row.ids) expect.soft(s.endSlot.includes(id), `★④ ${blockName} #${id} = 절 머리 끝 슬롯`).toBe(true);
     for (const id of row.dimIds) expect.soft(r.dis[id] || null, `★⑤ ${blockName} #${id} 흐림 + 까닭(aria-disabled · title)`).toEqual({ aria: true, why: true });
+    /* ⑥ 값 낱말(고르개·칩 단추 글) — row.values = [{ id, words }] · 그 칸 안 보이는 단추 글에 낱말 있음(지디 261212 «낱말이 정답지 핵심») */
+    for (const v of row.values || []) {
+      const txt = await page.evaluate((id) => [...(document.getElementById(id)?.querySelectorAll('button, option') || [])].filter((e) => e.tagName === 'OPTION' || e.getClientRects().length).map((e) => e.textContent.trim()), v.id);
+      for (const w of v.words) expect.soft(txt.includes(w), `★⑥ ${blockName} #${v.id} 값 낱말 «${w}» (지금 ${JSON.stringify(txt)})`).toBe(true);
+    }
   }
 }
 module.exports = { openBlock, judge, read, secOf };
