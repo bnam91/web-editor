@@ -97,4 +97,4 @@ async function expectNoHangul(page) {
   });
   expect(hits, '보이는 Component 라벨·값 한글 0(P13)').toEqual([]);
 }
-module.exports = { scene, compSecs, expectSecOrder, expectLabels, expectRowLabel, expectEndSlot, expectSelect, expectDisabledWhy, expectIds, expectNoHangul, raf, HANGUL };
+module.exports = { rpTab, scene, compSecs, expectSecOrder, expectLabels, expectRowLabel, expectEndSlot, expectSelect, expectDisabledWhy, expectIds, expectNoHangul, raf, HANGUL };

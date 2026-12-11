@@ -63,6 +63,15 @@ test.describe('golden0915 43 comparison — 블럭 고름(칸 고름 0)', () => 
       expect(same, `${sel} = 칼럼 ${c} Header fill 줄(#cmp-c${c}HdBg-hex) 안`).toBe(true);
     }
   });
+  // ★지금도 맞음(짐작 · c249b77b9 = 13320 꼴 그대로) — 목표 = 지금 꼴 · 지킴 단언(Design Fill 로 되돌아가면 빨)
+  test('G43-11 칼럼 색 24 = Component «Column Colors» 한 곳 · Design Fill = 통째 흐림+까닭(43:21 · f5 판정 (나) · 현빈 C7 13320 · 06091ba070)', async ({ page }) => {
+    await G.scene(page, ADD, CLS);
+    await G.rpTab(page, 'design');
+    const s = await page.evaluate(() => { const f = document.querySelector('#panel-right .prop-section[data-sec="fill"]'), d = f?.querySelector('[data-dim-all]');
+      return { fill: !!f, cmpIn: f ? f.querySelectorAll('[id^="cmp-c"][id*="HdBg"], [id^="cmp-c"][id*="HdText"], [id^="cmp-c"][id"Bg-hex"], [id^="cmp-c"][id"Text-hex"]').length : -1,
+        dim: d?.getAttribute('aria-disabled') ?? null, why: /Column Colors/.test(d?.getAttribute('title') || '') }; });
+    expect(s, 'Design Fill 절 = 칼럼 색 칸 0 · [data-dim-all] aria-disabled + 까닭(→ Column Colors)').toEqual({ fill: true, cmpIn: 0, dim: 'true', why: true });
+  });
   test('G43-8 그림 행(43:7) — Image = 끝 슬롯 그림 · 지움 ✕ · Fit = select Fill/Fit', async ({ page }) => {
     await G.scene(page, ADD, CLS, { then: IMG + 'window.showComparisonProperties(b);', wait: '#panel-right .cmp-row-img' });
     await G.expectIds(page, ['.cmp-row-img', '.cmp-row-img-clear', '.cmp-row-fit']);
