@@ -7,6 +7,10 @@
 const { test, expect } = require('@playwright/test');
 const { addFx, fxAddKeys } = require('./_fx-add.js');
 const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+/* ★기대 바뀜(FIXQ-0914 ⓐ·V · 지디 판정 · 현빈 13540 ⑨ «Stroke 머리 = 접기만 · 굵기 0 = 끔 · 0 보다 큼 = 켬» · 13541 정리 9 · cea896474): 켬/끔 길 = 머리 [data-fold-for] 누름 → 굵기 칸 change
+ *   (_stroke-section.js syncStrokeFold — 숨은 #vb-stroke-on change 길 그대로 · 켬 굵기 2 = 옛 머리 켬 onWidth min(2, 상한) 과 같은 값) · 단언 손 0 */
+const olOn = async (page, w = '2') => { await page.locator('#vb-stroke-width').fill(w); await page.locator('#vb-stroke-width').press('Enter'); };
+const olOff = (page) => olOn(page, '0');
 
 const FILL_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 2h20v20H2z" fill="#000000"/></svg>';   // 칠만(선 없음)
 const EDGE_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect x="0" y="0" width="24" height="24" fill="#000000"/></svg>';   // r1 ① 네 변에 닿음
@@ -67,7 +71,7 @@ test('S2 ★＋ 외곽선 → 키 둘 · 렌더 stroke · 저장 · 다시 열�
   const before = await vstate(page), savedBefore = await savedV(page);
   expect(before.key, '[전제] 키 없음').toBe(null);
   await hasPlus(page, '#vb-stroke-on', 'Stroke');
-  await page.locator('#panel-right .prop-section[data-sec="stroke"] > .prop-sec-head [data-fold-for]').click();
+  await olOn(page);
   const on = await vstate(page);
   expect({ key: !!on.key, w: Number(on.w) > 0, stroked: on.stroked }, '★＋ = data-vb-outline · data-vb-outline-w · 렌더 모양에 stroke')
     .toEqual({ key: true, w: true, stroked: true });
@@ -86,7 +90,7 @@ test('S2 ★＋ 외곽선 → 키 둘 · 렌더 stroke · 저장 · 다시 열�
   await reopen(page);
   const re = await vstate(page);
   expect({ key: re.key, w: re.w, stroked: re.stroked }, '★다시 열기 = 키·stroke 그대로').toEqual({ key: on.key, w: on.w, stroked: true });
-  await pick(page); await page.locator('#panel-right .prop-section[data-sec="stroke"] > .prop-sec-head [data-fold-for]').click();   // −
+  await pick(page); await olOff(page);   // − (FIXQ-0914 ⓐ·V · 13540 ⑨ 굵기 0 = 끔)
   const off = await vstate(page);
   expect({ key: off.key, w: off.w, inner: off.inner === before.inner, saved: (await savedV(page)) === savedBefore }, '★− = 키 둘 걷힘 · 그림·저장본 바이트 ＋ 전과 같음')
     .toEqual({ key: null, w: null, inner: true, saved: true });
@@ -111,7 +115,7 @@ test('S5 ★내보내기 — HTML·Figma 의 «그 블럭(id V)» svg 에 외곽
     walk(window.buildFigmaExportJSON(null)); if (hit == null) return null; const t = document.createElement('template'); t.innerHTML = hit; const s = t.content.querySelector('svg');
     return s ? [...s.querySelectorAll('path,rect,circle,ellipse,polygon,polyline')].some((e) => (e.getAttribute('stroke') || 'none') !== 'none') : null; });
   expect(await figV(), '★키 없음 = Figma 의 V svg 에 stroke 없음([전제] V 노드·svg 있음)').toBe(false);
-  await pick(page); await hasPlus(page, '#vb-stroke-on', 'Stroke'); await page.locator('#panel-right .prop-section[data-sec="stroke"] > .prop-sec-head [data-fold-for]').click();
+  await pick(page); await hasPlus(page, '#vb-stroke-on', 'Stroke'); await olOn(page);
   expect(await figV(), '★Figma 의 V svg = 외곽선').toBe(true);
   const htmlV = await page.evaluate(async () => {
     let blob = null; const oC = URL.createObjectURL, oR = URL.revokeObjectURL, oClick = HTMLAnchorElement.prototype.click;
@@ -126,7 +130,7 @@ test('S5 ★내보내기 — HTML·Figma 의 «그 블럭(id V)» svg 에 외곽
 test('S6 ★r1 ① · r2 ①③ 네 변 닿는 svg — 그려진 경계(getBBox ± 굵기 반)가 viewBox 안(잘림 0 · 편집기·PNG 폴백 같은 그림) · 편집기 = HTML = Figma svg(viewBox · 굵기) 같음', async ({ page }) => {
   await scene(page, EDGE_SVG); await pick(page);
   await hasPlus(page, '#vb-stroke-on', 'Stroke');
-  await page.locator('#panel-right .prop-section[data-sec="stroke"] > .prop-sec-head [data-fold-for]').click();
+  await olOn(page);
   await page.locator('#vb-stroke-width').fill('8'); await page.locator('#vb-stroke-width').press('Enter');
   await expect.poll(() => page.evaluate(() => document.getElementById('V').dataset.vbOutlineW), '[전제] 굵기 8').toBe('8');
   const g = await page.evaluate(() => { const svg = document.querySelector('#V .vb-inner svg'), vb = svg.viewBox.baseVal;
@@ -147,7 +151,7 @@ test('S7 ★r1 ② 투명 여백 모양 = 외곽선 안 받음(아이콘 둘레 
   expect(await page.evaluate(() => { const s = document.querySelector('#V .vb-inner svg'); return !!s && !!s.querySelector('[d="M0 0h24v24H0z"]') && !!s.querySelector('[d="M6 6h12v12H6z"]'); }),
     '[전제] 여백 path · 보이는 path 가 그려짐').toBe(true);
   await hasPlus(page, '#vb-stroke-on', 'Stroke');
-  await page.locator('#panel-right .prop-section[data-sec="stroke"] > .prop-sec-head [data-fold-for]').click();
+  await olOn(page);
   const st = await page.evaluate(() => { const s = document.querySelector('#V .vb-inner svg'), c = (sel) => getComputedStyle(s.querySelector(sel)).stroke;
     return { hollow: c('[d="M0 0h24v24H0z"]'), visible: c('[d="M6 6h12v12H6z"]') !== 'none' }; });
   expect(st, '★여백 path = stroke none · 보이는 path = stroke').toEqual({ hollow: 'none', visible: true });
@@ -156,7 +160,7 @@ test('S7 ★r1 ② 투명 여백 모양 = 외곽선 안 받음(아이콘 둘레 
 test('S8 ★r1 ⓐ 펜으로 바뀌면(updateVectorBlock penNodes) 외곽선 키 지움 · 두 겹 선 0', async ({ page }) => {
   await scene(page, FILL_SVG); await pick(page);
   await hasPlus(page, '#vb-stroke-on', 'Stroke');
-  await page.locator('#panel-right .prop-section[data-sec="stroke"] > .prop-sec-head [data-fold-for]').click();
+  await olOn(page);
   expect(await page.evaluate(() => !!document.getElementById('V').dataset.vbOutline), '[전제] 외곽선 켬').toBe(true);
   const r = await page.evaluate(() => { window._lastUserKeydown = 0; document.activeElement?.blur();
     const res = window.updateVectorBlock('V', { penNodes: JSON.stringify([{ x: 2, y: 2 }, { x: 22, y: 2 }, { x: 22, y: 22 }]), penClosed: '1', strokeWidth: 2 });
@@ -182,7 +186,7 @@ test('S9 ★r1 ⓑ 믿을 경계 — Infinity·NaN 굵기 무시 · 큰 굵기 =
 test('S10 ★r2 ② 모양 제 stroke=none(속성·style) 이어도 외곽선 켜면 그림 — none = 제 선 없음', async ({ page }) => {
   await scene(page, NONE_SVG); await pick(page);
   await hasPlus(page, '#vb-stroke-on', 'Stroke');
-  await page.locator('#panel-right .prop-section[data-sec="stroke"] > .prop-sec-head [data-fold-for]').click();
+  await olOn(page);
   expect(await page.evaluate(() => { const s = document.querySelector('#V .vb-inner svg'), c = (q) => getComputedStyle(s.querySelector(q)).stroke !== 'none'; return { attr: c('[d="M3 3h8v8H3z"]'), style: c('[d="M13 13h8v8h-8z"]') }; }),
     '★stroke=none 모양 둘 다 외곽선').toEqual({ attr: true, style: true });
 });
@@ -190,7 +194,7 @@ test('S10 ★r2 ② 모양 제 stroke=none(속성·style) 이어도 외곽선 �
 test('S11 ★r2 ④ 칠 판정 = 계산값 — 부모 g fill-opacity 0 · #0000 · rgba 0 = 칠 없음 · <line> = 외곽선 대상 아님 · 보이는 모양만', async ({ page }) => {
   await scene(page, INVIS_SVG); await pick(page);
   await hasPlus(page, '#vb-stroke-on', 'Stroke');
-  await page.locator('#panel-right .prop-section[data-sec="stroke"] > .prop-sec-head [data-fold-for]').click();
+  await olOn(page);
   expect(await page.evaluate(() => { const s = document.querySelector('#V .vb-inner svg'), c = (q) => getComputedStyle(s.querySelector(q)).stroke;
     return { gOp0: c('[d="M1 1h4v4H1z"]'), hex0: c('[d="M7 1h4v4H7z"]'), rgba0: c('[d="M13 1h4v4h-4z"]'), line: c('line'), visible: c('[d="M13 13h8v8h-8z"]') !== 'none' }; }),
     '★안 보이는 칠·선 = stroke none · 보이는 모양 = stroke').toEqual({ gOp0: 'none', hex0: 'none', rgba0: 'none', line: 'none', visible: true });
@@ -202,7 +206,7 @@ test('S12 ★r3 A 외곽선 켜도 내용(보이는 모양) 화면 자리·크�
     return [r.left, r.top, r.width, r.height].map((v) => v / k); });   // 배율 나눈 레이아웃 px
   const b0 = await box();
   await hasPlus(page, '#vb-stroke-on', 'Stroke');
-  await page.locator('#panel-right .prop-section[data-sec="stroke"] > .prop-sec-head [data-fold-for]').click();
+  await olOn(page);
   await page.locator('#vb-stroke-width').fill('8'); await page.locator('#vb-stroke-width').press('Enter');
   await expect.poll(() => page.evaluate(() => document.getElementById('V').dataset.vbOutlineW), '[전제] 굵기 8').toBe('8');
   const b1 = await box();
@@ -224,7 +228,7 @@ test('S13 ★r3 B 대상 밖 벡터(mask · clip-path · transform 배율 · pre
 test('S14 ★r3 C ③ 칠 판정 currentColor(알파 0 색) · inherit(부모 none) = 칠 없음 · 보이는 모양만', async ({ page }) => {
   await scene(page, CUR_SVG); await pick(page);
   await hasPlus(page, '#vb-stroke-on', 'Stroke');
-  await page.locator('#panel-right .prop-section[data-sec="stroke"] > .prop-sec-head [data-fold-for]').click();
+  await olOn(page);
   expect(await page.evaluate(() => { const s = document.querySelector('#V .vb-inner svg'), c = (q) => getComputedStyle(s.querySelector(q)).stroke;
     return { cur: c('[d="M1 1h6v6H1z"]'), inh: c('[d="M9 1h6v6H9z"]'), visible: c('[d="M13 13h8v8h-8z"]') !== 'none' }; }), '★currentColor 알파 0 · inherit none = stroke none')
     .toEqual({ cur: 'none', inh: 'none', visible: true });
@@ -235,7 +239,7 @@ test('S15 ★r3 C ⑤ 작은 상자 상한 = 패널 값 = 그린 값(조용한 �
   await page.evaluate(() => { const b = document.getElementById('V'); b.dataset.w = '20'; b.dataset.h = '20'; window.renderVector(b); window.clearHistory?.(); });   // 장면: 20px 상자(상한 = 짧은 변 반 10)
   await pick(page);
   await hasPlus(page, '#vb-stroke-on', 'Stroke');
-  await page.locator('#panel-right .prop-section[data-sec="stroke"] > .prop-sec-head [data-fold-for]').click();
+  await olOn(page);
   await page.locator('#vb-stroke-width').fill('30'); await page.locator('#vb-stroke-width').press('Enter');
   const r = await page.evaluate(() => { const b = document.getElementById('V'), s = b.querySelector('.vb-inner svg'), vb = s.viewBox.baseVal, k = Math.min(s.clientWidth / vb.width, s.clientHeight / vb.height);
     const e = [...s.querySelectorAll('path')].find((p) => p.getAttribute('stroke-width'));
@@ -258,7 +262,7 @@ const olLook = (page) => page.evaluate(() => {
 });
 async function outlineOn(page, w) {
   await hasPlus(page, '#vb-stroke-on', 'Stroke');
-  await page.locator('#panel-right .prop-section[data-sec="stroke"] > .prop-sec-head [data-fold-for]').click();
+  await olOn(page);
   if (w != null) { await page.locator('#vb-stroke-width').fill(String(w)); await page.locator('#vb-stroke-width').press('Enter');
     await expect.poll(() => page.evaluate(() => document.getElementById('V').dataset.vbOutlineW), `[전제] 굵기 ${w}`).toBe(String(w)); }
 }
@@ -296,7 +300,7 @@ test('T2 ★Figma JSON — 외곽선 벡터 = svgPad(굵기 반) · 노드 폭·
 test('T3 ★꺼진 채 색 바꿈(열어 둔 고르개가 끈 뒤 확정) = 이력 0 · 키 0', async ({ page }) => {
   await scene(page, FILL_SVG); await pick(page);
   await outlineOn(page);
-  await page.locator('#panel-right .prop-section[data-sec="stroke"] > .prop-sec-head [data-fold-for]').click();   // − 끔
+  await olOff(page);   // − 끔 (FIXQ-0914 ⓐ·V · 13540 ⑨ 굵기 0 = 끔)
   await expect.poll(() => page.evaluate(() => document.getElementById('V').dataset.vbOutline ?? null), '[전제] 끔').toBe(null);
   const t0 = await page.evaluate(() => { const t = window.getHistoryTip(); return { pos: t.pos, len: t.len }; });
   /* 장면: 켜 둔 채 열어 둔 색 고르개가 «끈 뒤» 확정을 낸다 — 몸이 hidden 이라 사람 손 칸이 없어 change 를 그 칸에 낸다 */
