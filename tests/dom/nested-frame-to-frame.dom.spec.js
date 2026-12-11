@@ -4,6 +4,7 @@
  * 양성대조: 고른 자식 프레임 비킴 또는 _frameOutsideParentAt 을 빼면 해당 칸 빨강. 장면 준비만 evaluate, 끌기는 진짜 마우스. */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const STEPS = 12;
 const reopen = async (page) => { await page.evaluate(() => { const d = JSON.parse(window.serializeProject()); document.getElementById('canvas').innerHTML = ''; window.applyProjectData(d); window.clearHistory?.(); }); await raf(page); };
@@ -22,9 +23,9 @@ async function scene(page, depth) {
 }
 const conv = async (page, id) => { await page.evaluate((id) => window.__convertFreeLayoutToStack(document.getElementById(id)), id); await raf(page); };
 const box = (page, id) => page.evaluate((id) => { const e = document.getElementById(id); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, b: r.bottom, sel: e.classList.contains('selected'), par: e.parentElement.closest('.frame-block')?.id, pos: e.style.position, l: e.style.left, t: e.style.top, dg: e.getAttribute('draggable'), n: document.querySelectorAll(`#canvas [id="${id}"]`).length }; }, id);
-const pick = async (page, id) => { await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; window._enteredFrame = null; }); for (let i = 0; i < 6; i++) { const q = await box(page, id); if (q.sel) return true; await page.mouse.dblclick(q.x, q.y);  /* B안(현빈 261107): 자식은 더블클릭으로 진입해야 잡힌다 — 한 번 클릭은 바깥 프레임 */ await raf(page); } return (await box(page, id)).sel; };
+const pick = async (page, id) => { await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; window._enteredFrame = null; }); const only = () => page.evaluate((id) => { const e = document.getElementById(id); return e.classList.contains('selected') && !e.querySelector('.selected'); }, id); for (let i = 0; i < 6; i++) { const q = await box(page, id); if (q.sel) return only(); await page.mouse.click(q.x, q.y);  /* ★차림 바뀜(13133 97 · B안 261107 뒤집음): 고른 프레임 위 둘째 홑클릭 = 한 겹 내려감 → 홑클릭으로 한 겹씩 · 옛 더블클릭 = 두 겹(깊이 3 에서 A 안 간격 블럭까지 · 43f25e044 진단 sel=[A, gb]) */ await raf(page); } return only(); };   // [전제] A «만» 골라짐(안쪽 .selected 0)
 async function drag(page, x, y, tx, ty) { await page.mouse.move(x, y); await page.mouse.down(); for (let i = 1; i <= STEPS; i++) { await page.mouse.move(x + (tx - x) * i / STEPS, y + (ty - y) * i / STEPS); await raf(page); } await page.mouse.up(); await raf(page); }
-const trip = async (page, id) => { expect(await pick(page, id)).toBe(true); await page.locator('#ss-to-free-btn').click(); await page.locator('#ss-to-stack-btn').click(); await page.locator('#ss-to-free-btn').waitFor(); await raf(page); };
+const trip = async (page, id) => { expect(await pick(page, id)).toBe(true); await rpTabFor(page, '#ss-to-free-btn', 'component'); await page.locator('#ss-to-free-btn').click(); await rpTabFor(page, '#ss-to-stack-btn', 'component'); await page.locator('#ss-to-stack-btn').click(); await rpTabFor(page, '#ss-to-free-btn', 'component'); await page.locator('#ss-to-free-btn').waitFor(); await raf(page); };   // ★차림 바뀜(S · 탭 옮김): Free/Stack 고르는 줄 = kind 절 = Component 탭(rpTabFor 규칙 273d47d0d · 칸마다 탭 단언 뒤 누름) · 누름·뜻 무변
 const PREP = {
   '스택 A 변환 직후': async (page, s) => { await conv(page, s.A); },
   '스택 A 왕복 뒤': async (page, s) => { await conv(page, s.A); await trip(page, s.A); },

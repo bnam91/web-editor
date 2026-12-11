@@ -309,12 +309,23 @@ test('K5 ★직렬화 → 다시 심기 → rebindAll 뒤 자식이 살아 있�
 test('K6 ★넣기 ⌘Z 한 번 = 넣기 전 바이트 · ⇧⌘Z = 다시', async ({ page }) => {
   const { errs, id } = await setup(page);
   const before = await page.evaluate((id) => document.getElementById(id).outerHTML, id);
+  /* ★기대 바뀜(V · 지디 261212 · 근거 5c89fa0df «⌘Z 뒤 고름 = 되돌리는 그 동작 때의 고름 먼저»(C8b ⓑ · 미카사 130·131) + GRADE-K6-mikasa):
+     ⌘Z 뒤 서클이 다시 골라짐 → 고름 UI(회전 핫존)가 붙은 채 = 그냥 고른 서클과 같은 꼴 · 바이트 대조는 고름 UI 걷은 뒤(deselectAll) */
+  const zones = () => page.evaluate((id) => document.querySelectorAll(`#${id} .icb-rotate-zone`).length, id);
+  expect(await selectCircle(page, id), '[전제] 그냥 고름(진짜 클릭) = 서클 골라짐').toBe(true);
+  const plainZones = await zones();
+  expect(plainZones, '[전제] 그냥 고른 서클 = 회전 핫존 있음').toBeGreaterThan(0);
+  await page.evaluate(() => { window.deselectAll(); document.activeElement?.blur?.(); });
+  expect(await page.evaluate((id) => document.getElementById(id).outerHTML, id), '[전제] 고름 풀면 넣기 전 바이트(재기가 장면을 안 바꿈)').toBe(before);
   await addViaPanel(page, id, 'body');
   await page.evaluate(() => { window.deselectAll(); document.activeElement?.blur?.(); });
   await page.mouse.click(5, 500);
   await page.keyboard.press('Meta+z'); await page.waitForTimeout(400);
+  expect([await page.evaluate((id) => document.getElementById(id)?.classList.contains('selected'), id), await zones()], '★⌘Z 뒤 서클 다시 골라짐 · 핫존 수 = 그냥 고른 판 수').toEqual([true, plainZones]);
+  expect((await page.evaluate(() => window.serializeProject())).match(/icb-rotate-zone/g)?.length ?? 0, '★[지킴] 저장(serializeProject)에 icb-rotate-zone 0 — 고름 UI 가 파일로 새지 않음').toBe(0);
+  await page.evaluate(() => window.deselectAll());
   const undone = await page.evaluate((id) => document.getElementById(id)?.outerHTML.replace(/ class="icon-circle-block selected"/, ' class="icon-circle-block"'), id);
-  expect(undone, '⌘Z = 넣기 전 그대로').toBe(before);
+  expect(undone, '⌘Z = 넣기 전 그대로(고름 UI 걷은 뒤)').toBe(before);
   await page.keyboard.press('Meta+Shift+z'); await page.waitForTimeout(400);
   expect((await kidState(page, id)).n, '⇧⌘Z = 자식 돌아옴').toBe(1);
   expect(errs).toEqual([]);
