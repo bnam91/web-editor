@@ -88,7 +88,7 @@ async function iconifyPanel(page, svg) {
     b.id = 'qaI'; window.showIconifyProperties(b);
   });
   await page.waitForFunction(() => !!document.querySelector('#icn-preset-grid button[data-file="evil.svg"] svg'), null, { timeout: 5000 });
-  await rpTabFor(page, '#icn-preset-grid');
+  await rpTabFor(page, '#icn-preset-grid', 'component');
 }
 
 test('P1 라이브러리 미리보기(prop-iconify) — 세척본만 그린다', async ({ page }) => {
@@ -349,7 +349,7 @@ test('P14 모달 아이콘에 글자 SVG 적용 — 모달은 기본 세척으�
   await fakeLibrary(page, TEXT_OK);
   await page.evaluate(() => { const m = window.addModalBlock({ variant: 'icon' }); const blk = m?.block || m; blk.id = 'qaM'; window.showModalIconProperties(blk); });
   await page.waitForFunction(() => !!document.querySelector('#icn-preset-grid button[data-file="evil.svg"] svg'), null, { timeout: 5000 });
-  await rpTabFor(page, '#icn-preset-grid');
+  await rpTabFor(page, '#icn-preset-grid', 'component');
   await clearToast(page);
   await page.click('#icn-preset-grid button[data-file="evil.svg"]');
   await page.waitForFunction(() => document.getElementById('qaM')?.dataset.iconName === 'preset:qa/evil', null, { timeout: 5000 });

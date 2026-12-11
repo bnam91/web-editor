@@ -19,7 +19,7 @@ async function insert(page, entry, arg) {
 
 test('S9 laurel 칸 카드 잎 색상 칸 잘림 0', async ({ page }) => {
   const errs = await insert(page, 'addLaurelBlock');
-  await rpTabFor(page, '#panel-right .prop-cell-card .prop-color-field');
+  await rpTabFor(page, '#panel-right .prop-cell-card .prop-color-field', 'component');
   const r = await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-cell-card .prop-color-field')].filter((f) => f.offsetParent).map((f) => {
     const row = f.closest('.prop-color-row, .prop-row'), fr = f.getBoundingClientRect(), rr = row.getBoundingClientRect();
     const a = f.querySelector('.prop-color-alpha, input[type="number"], .prop-color-alpha-input'); const ar = a?.getBoundingClientRect();

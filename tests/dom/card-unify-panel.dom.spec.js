@@ -45,7 +45,7 @@ test('P1 두 장 고르고 카드 배경 바꿈 → 그 두 장만 · ⌘Z 한 �
   const { id, errs } = await setup(page);
   await pickCards(page, id, [0, 2]);
   expect(await page.evaluate(() => document.querySelector('#panel-right .prop-block-name')?.textContent), '머리 = 고른 카드 수').toContain('2');
-  await rpTabFor(page, '#cvbsel-bg-hex');
+  await rpTabFor(page, '#cvbsel-bg-hex', 'component');
   await setHex(page, '#cvbsel-bg-hex', 'FF0000');
   const c = await cardsOf(page, id);
   expect(c.map((x) => x.cellBg), '0·2 만 바뀜').toEqual(['#ff0000', '', '#ff0000', '#112233']);
@@ -75,11 +75,11 @@ test('P2 다른 값 = Mixed · 테두리 일괄 · 맞춤 일괄 · 새 장 키 
 test('P3 글자색 = 장 키(labelPos top → titleColorTop · 설명 칩 → descColorTop)', async ({ page }) => {
   const { id, errs } = await setup(page, { labelPos: 'top' });
   await pickCards(page, id, [1]);
-  await rpTabFor(page, '#cvbsel-text-hex');
+  await rpTabFor(page, '#cvbsel-text-hex', 'design');
   await setHex(page, '#cvbsel-text-hex', '0000FF');
-  await rpTabFor(page, '#cvbsel-scope');
+  await rpTabFor(page, '#cvbsel-scope', 'component');
   await page.click('#cvbsel-scope [data-scope="desc"]');
-  await rpTabFor(page, '#cvbsel-text-hex');
+  await rpTabFor(page, '#cvbsel-text-hex', 'design');
   await setHex(page, '#cvbsel-text-hex', '00FFFF');
   const c = await cardsOf(page, id);
   expect([c[1].titleColorTop, c[1].descColorTop], '카드 2 만').toEqual(['#0000ff', '#00ffff']);

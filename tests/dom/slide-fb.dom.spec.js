@@ -112,7 +112,7 @@ const cards = (page, id) => page.evaluate((id) => {
 test('F3 칸별 폭 — 첫 장면 · GIF 같은 자리 · 저장 왕복 · ⌘Z', async ({ page }) => {
   const { errs, id, R, B } = await scene(page, 0);
   await page.evaluate(({ id, R, B }) => { window.setSlideList(document.getElementById(id), [{ src: R }, { src: B }]); window.selectBlock(id); }, { id, R, B });
-  await rpTabFor(page, '.sld-photo-row[data-idx="0"] .sld-w');
+  await rpTabFor(page, '.sld-photo-row[data-idx="0"] .sld-w', 'component');
   await page.locator('.sld-photo-row[data-idx="0"] .sld-w').fill('30'); await page.locator('.sld-photo-row[data-idx="0"] .sld-w').dispatchEvent('change');
   await page.locator('.sld-photo-row[data-idx="1"] .sld-w').fill('50'); await page.locator('.sld-photo-row[data-idx="1"] .sld-w').dispatchEvent('change');
   const g = await cards(page, id);
@@ -140,7 +140,7 @@ test('F3 칸별 폭 — 첫 장면 · GIF 같은 자리 · 저장 왕복 · ⌘Z
   expect({ w: g2.w, c: g2.cards }).toEqual({ w: g.w, c: g.cards });
   /* ⌘Z 한 번 = 사진2 50 바꾸기 전 */
   await page.evaluate((id) => window.selectBlock(id), id);
-  await rpTabFor(page, '.sld-photo-row[data-idx="1"] .sld-w');
+  await rpTabFor(page, '.sld-photo-row[data-idx="1"] .sld-w', 'component');
   await page.locator('.sld-photo-row[data-idx="1"] .sld-w').fill('70'); await page.locator('.sld-photo-row[data-idx="1"] .sld-w').dispatchEvent('change');
   expect((await cards(page, id)).w).toEqual([30, 70]);
   await page.evaluate(() => document.activeElement?.blur?.());

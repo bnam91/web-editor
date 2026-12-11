@@ -66,7 +66,7 @@ test('B2 [지킴] 로렐 셀 카드 사이 = 10px', async ({ page }) => {
     const b = [...document.querySelectorAll('#sL .laurel-block')].pop();
     window.showLaurelProperties(b);
   });
-  await rpTabFor(page, '.prop-cell-card[data-cell-idx]');
+  await rpTabFor(page, '.prop-cell-card[data-cell-idx]', 'component');
   const r = await page.evaluate(() => {
     const cards = [...document.querySelectorAll('.prop-cell-card[data-cell-idx]')];
     if (cards.length < 2) return { n: cards.length };

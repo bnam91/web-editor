@@ -40,12 +40,12 @@ test('E3 패널 Special «Cell» — 고른 글 칸 3개 그림 넣기(글 남�
   await pickCell(page, 0, 1);
   await clickCell(page, 2, 1, ['Shift']);
   await page.waitForFunction(() => (window.cmpGetSelCells?.(document.getElementById(window.__bid)) || []).length === 3, null, { timeout: 3000 });
-  await rpTabFor(page, '#cmp-cell-img-add');   // ★기대 바뀜(⑥ ea9db622a · «Cell» = Special 절 머리(prop-comparison.js:158) · tabmove-⑥ `comparison … special → component` · 13590)
+  await rpTabFor(page, '#cmp-cell-img-add', 'component');   // ★기대 바뀜(⑥ ea9db622a · «Cell» = Special 절 머리(prop-comparison.js:158) · tabmove-⑥ `comparison … special → component` · 13590)
   await page.waitForSelector('#cmp-cell-img-add', { timeout: 3000 });
   await page.click('#cmp-cell-img-add');
   await expect.poll(async () => (await cols(page)).map(c => c.rows[1].type)).toEqual(['image', 'image', 'image']);
   expect((await cols(page)).map(c => c.rows[1].text), '글은 남는다').toEqual(['a1', 'b1', 'c1']);
-  await rpTabFor(page, '#cmp-cell-img-del');
+  await rpTabFor(page, '#cmp-cell-img-del', 'component');
   await page.waitForSelector('#cmp-cell-img-del:not([disabled])', { timeout: 3000 });
   await page.click('#cmp-cell-img-del');
   await expect.poll(async () => (await cols(page)).map(c => c.rows[1].type)).toEqual(['text', 'text', 'text']);
