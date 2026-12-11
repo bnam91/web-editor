@@ -33,11 +33,12 @@ for (const mk of ["addShapeBlock('rectangle')", 'addModalBlock()']) {
     const cb = await page.evaluate(() => { const b = document.querySelector('#panel-right .ui-appearance [data-part="end-slot"][id$="-corners"]'); if (!b || b.getAttribute('aria-disabled') === 'true') return false; b.click(); return true; });
     if (cb) { const g2 = await measure(); expect(g2.filter((c) => /^(Top|Bottom) (left|right)$/.test(c.label)).length, '[전제] 모서리 따로 켜면 넷 칸 보임').toBe(4); g = g2; }
     expect(g.length, '[전제] Appearance 칸 있음').toBeGreaterThan(0);
-    expect(g.filter((c) => c.lab).map((c) => c.label), '[전제] 라벨 칸 = Opacity · Corner radius').toEqual(expect.arrayContaining(['Opacity']));
+    expect(g.filter((c) => c.lab).map((c) => c.label), '[전제] 라벨 칸 = Opacity · Corner radius').toEqual(expect.arrayContaining(['Opacity', 'Corner radius']));   // 지디 리뷰 s0fill-2 ① — Corner radius 도 라벨 칸(_appearance-section.js:64 _appCell) · 그 span 이 빠지면 손잡이 갈래로 헛초
     for (const c of g) {
       if (c.lab) {
         expect(c.above, `★${c.label} 라벨이 칸 위(표준 v1.6 · 라벨 아래끝 ≤ 칸 위끝) ${JSON.stringify(g)}`).toBe(true);
         expect(c.ovx, `★${c.label} 라벨·칸 가로 겹침(라벨 바로 아래 칸) ${JSON.stringify(g)}`).toBeGreaterThan(0);
+        expect(Math.abs(c.dy - 22), `★${c.label} 라벨→칸 세로 가운데 차 ≈22(appearance_v1.6 그림 · ±4 · 지디 리뷰 s0fill-2 ①) ${JSON.stringify(g)}`).toBeLessThanOrEqual(4);
       } else expect(c.dy, `★${c.label} 손잡이 칸 = 한 줄(세로 가운데 차) ${JSON.stringify(g)}`).toBeLessThanOrEqual(4);
       expect(c.fw, `${c.label} 칸 폭 안 잘림`).toBeGreaterThanOrEqual(40);
       expect(c.over, `${c.label} 패널 밖 넘침 0`).toBe(false);
