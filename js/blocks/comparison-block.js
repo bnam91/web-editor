@@ -468,7 +468,7 @@ function renderComparison(block, _lnNeed = null) {
      은 거의 모든 조작마다 다시 불린다)가 그 폭을 섹션 전폭으로 펴 버린다. ⛔scale 식(applyScale)은 안 건드린다
      — block.offsetWidth 를 읽으므로 굳힌 px 를 자동으로 따른다. */
   const floating = block.dataset.overlayBlock === 'true';
-  if (!floating) block.style.width = '100%';
+  if (!floating && !(window.gridFreeFrameChild?.(block) && /px$/.test(block.style.width))) block.style.width = '100%';   // P7 ⓑ — 자유 프레임 직속 굳힌 px 폭(block-factory.js ⓑ)은 그대로
   else if (block.dataset.overlayFrozenWidth) block.style.width = block.dataset.overlayFrozenWidth;
   block.style.maxWidth = 'none';   // 테이블 등 일반 블록과 동일하게 컨테이너 폭을 꽉 채움 (designW는 내부 좌표 기준일 뿐)
   block.style.margin = '0';
