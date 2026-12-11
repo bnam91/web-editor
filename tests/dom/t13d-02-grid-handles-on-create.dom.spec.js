@@ -8,7 +8,7 @@
  *   rAF 는 칠하기 «앞»이라 사람 눈엔 첫 장면부터 4개(실앱 채점 4) — 제품은 그대로 두고, 읽기를 «첫 칠해진 장면»(rAF 두 번 뒤)으로 옮긴다. 단언은 그대로.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled } = require('./_root-harness.js');
 
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const handles = (page) => page.evaluate(() => [...document.querySelectorAll('#ss-handles-overlay [data-grd-resize-dir]')]
@@ -17,6 +17,7 @@ const handles = (page) => page.evaluate(() => [...document.querySelectorAll('#ss
 test('A1 Grid 추가 직후 모서리·변 손잡이 8개가 선다(클릭 전)', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 1000 });
   const errs = await bootApp(page);
+  await waitZoomSettled(page, await page.evaluate(() => window.currentZoom));   // ★차림(S · 쟝 FLAKE-A1-0914 69fc9a19): 앞 판이 큰 줌 → 새 판 줌 전환 애니 도중 그리드를 지으면 폭 332~333 → s 손잡이가 보임 · 멎은 뒤 짓는다(단언 손 0)
   const made = await page.evaluate(async () => {
     document.querySelectorAll('#canvas .section-block').forEach((s) => s.remove());
     await window.addSection();
