@@ -1,0 +1,32 @@
+/* golden0915-pos-shape.dom.spec.js — 0.9.15 Component 목표 패널 정답지(pos · 지디 B 261212 · 탑 GO) · ★지금 앱엔 빨이 맞음(시험 먼저 · 앱 손 0 · 판 0)
+ *   정본 = ~/Downloads/goditor-0915-comp/ctgt/22.tsv(c5054053) · 25.tsv(27199522) · 27.tsv(3ba5ebb3) Component 줄
+ *   영어 라벨 = ctgt 11 열 «라벨 «…»»(LABEL-DISAMBIG-0915-EN §3 shape · E3 짐작 «Join» = 지디 확인 거리) · 절 = 6 열 · 줄 차례 = 8 열 · 흐림 = aria-disabled + 까닭
+ *   공용 = _golden0915-f4.js(f4 20b14e289 바이트 그대로 · 합칠 때 한 벌) — 도우미 새로 0 */
+const { goldenBlock } = require('./_golden0915-f4.js');
+const OFFSET = { key: 'special', title: 'Offset Path' };
+const SHAPE = { key: 'special', title: 'Shape' };
+
+/* ctgt 22 shape-rectangle — Offset Path 셋(흐름 안 새 도형 = 만들기 막힘 + 까닭 · 사각 = 모서리 고르개 살아 있음) */
+goldenBlock('shape-rectangle 22', { add: "addShapeBlock('rectangle')", cls: 'shape-block', blockTitle: 'Shape',
+  rows: [
+    { line: 23, f: 'shape-offset-d', sec: OFFSET, ord: 4, ids: ['shape-offset-d'], labels: ['Distance'], endSlot: false, dim: false, parity: false },
+    { line: 24, f: 'shape-offset-join', sec: OFFSET, ord: 2, ids: ['shape-offset-join'], labels: ['Join'], endSlot: false, dim: false, parity: false },
+    { line: 25, f: 'shape-offset-apply', sec: OFFSET, ord: 7, ids: ['shape-offset-apply'], labels: [], endSlot: false, dim: true, parity: false },
+  ] });
+
+/* ctgt 25 shape-ellipse — Shape «Count» + Offset Path 셋(타원 = 모서리 고르개 막힘 + 까닭) */
+goldenBlock('shape-ellipse 25', { add: "addShapeBlock('ellipse')", cls: 'shape-block', blockTitle: 'Shape',
+  rows: [
+    { line: 23, f: 'shape-ellipse-count-num', sec: SHAPE, ord: 1, ids: ['shape-ellipse-count-num'], labels: ['Count'], endSlot: false, dim: false, parity: false },
+    { line: 24, f: 'shape-offset-d', sec: OFFSET, ord: 4, ids: ['shape-offset-d'], labels: ['Distance'], endSlot: false, dim: false, parity: false },
+    { line: 25, f: 'shape-offset-join', sec: OFFSET, ord: 2, ids: ['shape-offset-join'], labels: ['Join'], endSlot: false, dim: true, parity: false },
+    { line: 26, f: 'shape-offset-apply', sec: OFFSET, ord: 7, ids: ['shape-offset-apply'], labels: [], endSlot: false, dim: true, parity: false },
+  ] });
+
+/* ctgt 27 shape-star — Shape 숫자 넷(Points · Star count · Ratio · Point radius) + content «Rating»(켬+아래 · 꺼짐 = 숫자 막힘 + 까닭 STAR_OFF_WHY) */
+goldenBlock('shape-star 27', { add: "addShapeBlock('star')", cls: 'shape-block', blockTitle: 'Shape',
+  rows: [
+    { line: 22, f: 'shape-star-num · shape-star-count-num', sec: SHAPE, ord: 1, ids: ['shape-star-num', 'shape-star-count-num'], labels: ['Points', 'Star count'], endSlot: false, dim: false, parity: false },
+    { line: 23, f: 'shape-star-inner-num · shape-star-round-num', sec: SHAPE, ord: 2, ids: ['shape-star-inner-num', 'shape-star-round-num'], labels: ['Ratio', 'Point radius'], endSlot: false, dim: false, parity: false },
+    { line: 24, f: 'shape-star-rating-toggle · shape-star-rating-num', sec: { key: 'content' }, ord: 2, ids: ['shape-star-rating-toggle', 'shape-star-rating-num'], labels: ['Rating'], endSlot: false, dim: true, parity: false },
+  ] });
