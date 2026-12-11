@@ -1196,6 +1196,8 @@ function _updateMultiSelPanel(block) {
     return;
   }
   const n = _flowN;
+  /* 13249 ⑧ — 고른 것이 «같은 그리드 칸만» 둘 이상이면 정렬/분배 패널 대신 칸 패널(공통 절 다 + Mixed · 값 = 고른 칸 전부) · 판정·패널 = frame-grid.js frameGridPickCells */
+  if (n > 1 && window.frameGridPickCells) { const ks = [...document.querySelectorAll('#canvas .frame-block.selected[data-grid-cell="true"]')].filter(window.isFlowMultiSelUnit); if (ks.length === n && window.frameGridPickCells(ks, block)) return; }
   if (n > 1 && propPanel) {
     // B15: 카운트-온리 → 정렬/분배 패널 (prop-multisel.js)
     if (window.showFlowMultiSelPanel) window.showFlowMultiSelPanel();
@@ -3629,6 +3631,16 @@ document.addEventListener('keydown', e => {
     //   숫자 네임스페이스(갭 프리셋 1~8·텍스트타입 1~5) 충돌 회피 위해 ⌥+숫자에서 ⌥+글자로 이전(현빈 지시).
     //   ★add-asset(plain A)·add-section(plain S)보다 «먼저» 선점 — alt 요구라 plain A/S/D는 이 분기를 스킵해 기존 동작 유지.
     //   ★preventDefault로 맥 Option+letter 특수문자(å/ß/∂) 삽입 억제. 편집 중은 상단(1183 contentEditable 가드)에서 이미 차단.
+    /* 13249 ④ ⌥L = 고른 것 아래 전부 접기 · 고른 것 없으면 패널 전부(Figma «Collapse layers») · 키 겹침 0(settings-store·editor 전수) */
+    if (e.altKey && e.code === 'KeyL' && !document.activeElement?.isContentEditable && window.frameGridCreateOk?.()) {   // 경6 — 0.9.14 = 관리자만(비관리자 ⌥L = 옛대로 무동작)
+      // 편집 중 = 글자 입력(editing-guard-roster 명부 자리 늘리지 않는 꼴)
+      e.preventDefault();
+      const body = document.getElementById('layer-panel-body'); if (!body) return;
+      const groups = [...body.querySelectorAll('.layer-row-group')];
+      const sel = [...document.querySelectorAll('#canvas .selected:not(.section-block)')].map((b) => b._layerSectionEl || groups.find((g) => g._dragTarget === b)).filter(Boolean);
+      (sel.length ? sel : [...body.querySelectorAll('.layer-section')]).forEach((g) => { g.classList.add('collapsed'); window._layerFoldDeep?.(g, false); });
+      return;
+    }
     if (e.altKey && ['KeyA', 'KeyS', 'KeyD'].includes(e.code) && !document.querySelector('.text-block.editing')) {
       e.preventDefault();
       alignSelectedToParent({ KeyA: 'left', KeyS: 'center', KeyD: 'right' }[e.code]);
@@ -4831,6 +4843,7 @@ window.clearSelectionMarks = clearSelectionMarks;
 
 function deselectAll() {
   clearMultiSel();
+  window.frameGridClearPicks?.();   // 13249 중1 — 고름을 새로 시작하는 길(레이어 맨클릭 등)이면 여러 칸 PICK 도 풂(남으면 다음 패널 입력이 옛 칸들로 퍼짐) · ⌘Z 되살림은 이 뒤 fgPicks 로 다시 붙임
   window._enteredFrame?.classList?.remove('frame-entered');
   window._enteredFrame = null;   // ★프레임 더블클릭 «들어간 프레임» 표시도 같이 푼다(R4 나가기 = 지금 동작 그대로 · drag-utils.js R1 머리말)
   _lastClickedBlock = null;

@@ -418,7 +418,23 @@ if (typeof window !== 'undefined') window.SmartGuides = { snapPosition, showGuid
 /* ── 새 그리드 칸 자석(현빈 13125 · 시트 0.9.15 NEWGRID-CELL-TEXT-MAGNET-SNAP-01 · 지디 안 OK 261208) ──
    칸 안 글 블럭을 끌 때(HTML5 끌기) 블럭 상자의 변·가운데가 칸 안쪽(패딩 뺀) 왼·가운데·오른 / 위·가운데·아래 선에서 화면 8px 안이면 붙음.
    칸은 흐름 배치라 좌표가 아니라 «정렬 값»으로 붙음 — 가로 = 블럭 align-self · 세로 = 칸 justify-content(블럭 하나일 때만). ⌥ = 끔. 선 = 위 smart-guide 꼴. */
-export const CELL_SNAP_SCREEN_PX = 8;   // 화면 px(= 8 ÷ scale 캔버스 px) — 줌 40% 에서도 손에 붙는 거리(지디 ⓑ)
+export const CELL_SNAP_SCREEN_PX = 8;   // 화면 px(= 8 ÷ scale 캔버스 px) — 줌 40% 에서도 손에 붙는 거리(지디 ⓑ) · 지금은 거터 균등(frame-grid.js)·프레임 턱(96)만
+const CELL_MAGNET_PX = 12;   // 13249 ⑥ⓑ(지디 원문 판) — 칸 자석(끌기·칸 안 늘리기)만 12 · 다른 자석은 위 8 그대로
+/* 13249 ⑥ⓐ — 칸 안 블럭 끌기·늘리기 «동안만» 그 칸 + 변 맞댄 이웃 칸 경계 = 옅은 선 · 오버레이에 그려 매 움직임 hideGuides 가 걷음(캔버스 DOM·저장·이력 손 0) */
+function _ghostCells(cell) {
+  const ov = _getOverlay(), host = cell?.parentElement; if (!ov || !host) return;
+  const box = (k) => { const r = +k.dataset.gr || 0, c = +k.dataset.gc || 0; return [r, c, r + (+k.dataset.grs || 1), c + (+k.dataset.gcs || 1)]; };
+  const [r0, c0, r1, c1] = box(cell), or = ov.getBoundingClientRect(), os = ov.offsetWidth ? or.width / ov.offsetWidth : 1;
+  for (const k of host.children) {
+    if (k.dataset.gridCell !== 'true') continue;
+    const [a0, b0, a1, b1] = box(k), rows = a0 < r1 && r0 < a1, cols = b0 < c1 && c0 < b1;
+    if (k !== cell && !(rows && (b1 === c0 || b0 === c1)) && !(cols && (a1 === r0 || a0 === r1))) continue;
+    const r = k.getBoundingClientRect(), g = document.createElement('div');
+    g.className = 'fg-ghost-line';
+    g.style.cssText = `position:absolute;pointer-events:none;box-sizing:border-box;left:${(r.left - or.left) / os}px;top:${(r.top - or.top) / os}px;width:${r.width / os}px;height:${r.height / os}px;border:1px solid var(--sel-color);opacity:.35;`;
+    ov.appendChild(g); _activeGuides.push(g);
+  }
+}
 const _CELL_DECO = '.fg-lines, .sec-bg-clip, .drop-indicator';
 export const cellMagnet = {
   _s: null,
@@ -431,14 +447,16 @@ export const cellMagnet = {
   over(ev) {
     const s = this._s; if (!s) return;
     hideGuides(); s.h1 = s.v1 = null;
-    if (ev.altKey || !s.cell.isConnected) return;
+    if (!s.cell.isConnected) return;
+    _ghostCells(s.cell);   // 13249 ⑥ⓐ — ⌥(자석 끔)여도 경계는 보임
+    if (ev.altKey) return;
     const cr = s.cell.getBoundingClientRect(); if (!(cr.width > 0)) return;
     const cs = getComputedStyle(s.cell), sc = cr.width / (s.cell.offsetWidth || cr.width);
     const L = cr.left + parseFloat(cs.paddingLeft) * sc, R = cr.right - parseFloat(cs.paddingRight) * sc;
     const T = cr.top + parseFloat(cs.paddingTop) * sc, B = cr.bottom - parseFloat(cs.paddingBottom) * sc;
     const l = ev.clientX - s.ox, t = ev.clientY - s.oy;
     if (ev.clientX < cr.left || ev.clientX > cr.right || ev.clientY < cr.top || ev.clientY > cr.bottom) return;   // 칸 밖 = 자석 0(빼기·다른 칸 넣기는 옛 길)
-    const pick = (cands) => cands.reduce((b, c) => (c.d < b.d ? c : b), { d: CELL_SNAP_SCREEN_PX + 0.001 });
+    const pick = (cands) => cands.reduce((b, c) => (c.d < b.d ? c : b), { d: CELL_MAGNET_PX + 0.001 });
     const hx = pick([{ v: 'flex-start', d: Math.abs(l - L), x: L }, { v: 'center', d: Math.abs(l + s.w / 2 - (L + R) / 2), x: (L + R) / 2 }, { v: 'flex-end', d: Math.abs(R - (l + s.w)), x: R }]);
     const vy = s.single ? pick([{ v: 'flex-start', d: Math.abs(t - T), y: T }, { v: 'center', d: Math.abs(t + s.h / 2 - (T + B) / 2), y: (T + B) / 2 }, { v: 'flex-end', d: Math.abs(B - (t + s.h)), y: B }]) : { d: Infinity };
     const ov = _getOverlay(); const or = ov?.getBoundingClientRect(); const os = ov && ov.offsetWidth ? or.width / ov.offsetWidth : 1;
@@ -456,6 +474,7 @@ export const cellMagnet = {
     if (!cell) return { w, h };
     const _isCell = cell.dataset.gridCell === 'true';   // 현빈 13194 — 칸 = 끝에서 멈춤(넘어가지 않음 · ⌥ 여도) · 일반 프레임 = 턱(붙음)만
     const cr = cell.getBoundingClientRect(); if (!(cr.width > 0)) return { w, h };
+    if (_isCell) _ghostCells(cell);   // 13249 ⑥ⓐ
     const cs = getComputedStyle(cell), sc = cr.width / (cell.offsetWidth || cr.width);
     const L = cr.left + parseFloat(cs.paddingLeft) * sc, R = cr.right - parseFloat(cs.paddingRight) * sc;
     const T = cr.top + parseFloat(cs.paddingTop) * sc, B = cr.bottom - parseFloat(cs.paddingBottom) * sc;
@@ -475,7 +494,7 @@ export const cellMagnet = {
       /* 13194 칸 끝 막힘 — 칸 안쪽 테두리를 넘었으면(⌥ 여부 무관) 그 테두리로 · ⌥ = 붙는 힘만 끔(지디 D3 · Figma ⌥ 스냅 끔 꼴) */
       const edge = ax.lines[0], past = ax.side === 'right' || ax.side === 'bottom' ? e1 > edge + 0.5 : e1 < edge - 0.5;
       if (_isCell && past) best = { v: edge, d: edge - e1, wall: true };
-      else if (alt || Math.abs(best.d) > CELL_SNAP_SCREEN_PX) continue;
+      else if (alt || Math.abs(best.d) > (_isCell ? CELL_MAGNET_PX : CELL_SNAP_SCREEN_PX)) continue;
       const step = 8, probe = { ...out, [ax.k]: out[ax.k] + step };
       apply(probe.w, probe.h);
       const m = (block.getBoundingClientRect()[ax.side] - e1) / step;   // 크기 1(캔버스 px)당 이 변의 화면 이동

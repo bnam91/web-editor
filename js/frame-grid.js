@@ -520,6 +520,8 @@ export function frameGridBlockBg(host) {
   w.dataset.gridBbg = '1';
   w.dataset.clipContent = 'false';   // 호스트(clipContent false)의 넘친 글을 감싼 틀이 자르지 않게(지디 105 리뷰)
   host.parentElement.insertBefore(w, host); w.appendChild(host);
+  /* 13249 ⑩(지디 판) — 사람이 켤 때만 감싼 틀 패딩 30(옛 문서·로드·끄기 손 0 · 이력 = 부르는 쪽 _commit 한 칸) · 좌우 = 프레임 패널 applyPadX 와 같은 풀블리드 꼴(DOM 안에 든 뒤 재야 섹션 패딩이 읽힘) */
+  w.dataset.padY = w.dataset.padX = '30'; w.style.padding = '30px'; frameGridBbgBleed(w);
   w._subSecBound = false; window.bindFrameDropZone?.(w);
   window.buildLayerPanel?.(); window.scheduleAutoSave?.();
   return w;
@@ -991,10 +993,41 @@ function _onCellPickPress(e) {
   if (!k || k === cur) return;
   e.preventDefault(); e.stopImmediatePropagation(); _pickSwallow = true;
   [..._picks()].filter(x => x.parentElement !== cur.parentElement).forEach(x => x.classList.remove(PICK));
-  if (e.shiftKey) { _rangeMark(cur.parentElement, cur, k); return; }
+  if (e.shiftKey) { _rangeMark(cur.parentElement, cur, k); _pickPanel(cur); return; }   // 13249 ⑧ — ⇧ 범위(PARITY 22)도 공통 절 + Mixed
   cur.classList.add(PICK); k.classList.toggle(PICK);
   if (cur.parentElement.querySelectorAll(':scope > .' + PICK).length < 2) cur.classList.remove(PICK);
-  _rangeRectSync();
+  _rangeRectSync(); _pickPanel(cur);
+}
+/* 13249 ⑧(지디 원문 판 · «⌘ 로 칸 n 개 고르면 우측 절이 많이 사라짐 · 같은 형제면 mix») — 여러 칸 고름 = 처음 칸의 «온» 칸 패널(절 다) · 값이 칸마다 다르면 표준 Mixed 꼴
+   숫자 칸 = _layout-section.js:43 mixed 와 같은 바이트(값 '' · placeholder Mixed · data-empty invalid) · 색 칸 = 탑 ce482ed7e colorFieldHTML mixed 와 같은 꼴(칸 data-mixed="1" · 스와치 인라인 색 없음 · HEX '' + Mixed — wireColorField 가 섞임 중 blur/Enter 를 지킴 · 색 넣으면 걷힘)
+   ⚠ 섞임 색 칸의 투명도 칸 = 끔(친 값이 고르개 씨앗 색과 함께 고른 칸 전부에 들어감 · 대성 261209) — 색을 먼저 고른 뒤 다시 고르면 켜짐
+   값 넣기 = 고른 칸 전부(아래 _bulkApply · 이미 있음)
+   shortcut: 다른 칸 값을 «그 칸 패널을 그려서» 읽음(칸 수만큼 다시 그림) — prop-frame ⑦ 넘겨받은 뒤 부르는 쪽 mixed 인자(숫자 mixed · colorFieldHTML mixed)로 옮김 */
+const _panelVals = () => {
+  const o = {};
+  document.querySelectorAll('#panel-right input[type="number"][id]:not([disabled])').forEach((i) => { o[i.id] = i.value; });   // ⑦ 칸 패널 흐림 칸(X/Y·W/H = 그려진 칸 크기)은 Mixed 판정 밖
+  document.querySelectorAll('#panel-right .prop-color-field').forEach((f) => { const h = f.querySelector('.prop-color-hex[id]'); if (h) o['color:' + h.id] = h.value + '/' + (f.querySelector('.prop-color-alpha-input')?.value ?? ''); });
+  return o;
+};
+function _pickPanel(cur) {
+  const ks = [...cur.parentElement.querySelectorAll(':scope > .' + PICK)].filter((k) => k !== cur);
+  const others = ks.map((k) => { window.showFrameProperties?.(k); return _panelVals(); });
+  window._activeFrame = cur; window.showFrameProperties?.(cur);
+  for (const [id, v] of Object.entries(_panelVals())) {
+    if (!others.some((o) => id in o && o[id] !== v)) continue;
+    if (!id.startsWith('color:')) { const i = document.getElementById(id); i.value = ''; i.placeholder = 'Mixed'; i.dataset.empty = 'invalid'; continue; }
+    const h = document.getElementById(id.slice(6)), f = h.closest('.prop-color-field'), a = f.querySelector('.prop-color-alpha-input');
+    f.dataset.mixed = '1'; f.querySelector('.prop-color-swatch')?.style.removeProperty('background'); h.value = ''; h.placeholder = 'Mixed';
+    if (a) { a.value = ''; a.disabled = true; a.title = '칸마다 색이 달라요 — 색을 먼저 고르세요'; }
+  }
+}
+/** ⑧ — 다른 길(레이어 ⌘·호스트 고른 채 ⌘ 등 블럭 다중 고름)으로 같은 그리드 칸만 둘 이상 골라졌으면 칸 고름(PICK)으로 받아 칸 패널 · 받았으면 true */
+export function frameGridPickCells(ks, anchor) {
+  if (ks.length < 2 || !ks.every((k) => isFrameGridCell(k) && k.parentElement === ks[0].parentElement)) return false;
+  const cur = ks.includes(anchor) ? anchor : ks[0];
+  _picks().forEach((x) => x.classList.remove(PICK)); ks.forEach((k) => k.classList.add(PICK));
+  _rangeRectSync(); _pickPanel(cur);
+  return true;
 }
 /* 현빈 13168 106 ① · 지디 (ㄱ) — «고른» 그리드 안 칸 빈 곳에서 시작한 끌기 = 칸 범위(.fg-cell-selected + 범위 상자 .grd-range-rect 바로 보임) · 그리드째 옮김 아님
    · 칸 안 블럭 위에서 시작 = 그 블럭 끌기 우선(이 누름 동안만 덮개를 풀어 블럭이 맞게) · 안 고른 그리드 = 지금처럼 그리드째(9470 ① · webflow-select W10) · 놓은 뒤 click 은 먹음(②A 내려가기 막음) */
@@ -1072,15 +1105,32 @@ export function _bulkApply(primary, before, others) {
     for (const c of before.cls) if (!now.cls.has(c)) k.classList.remove(c);
   }
 }
-let _bulk = null;
+let _bulk = null, _mx = null, _replaying = false;
+const _snapKey = (s) => JSON.stringify([s.st, s.at, [...s.cls]]);
 function _onPanelCapture(e) {
   _bulk = null;
+  if (_replaying) return;
   const cur = window._activeFrame;
   if (!isFrameGridCell(cur) || !cur.classList.contains(PICK) || !e.target?.closest?.('#panel-right')) return;
   const others = [...cur.parentElement.querySelectorAll(':scope > .' + PICK)].filter(k => k !== cur);
-  if (others.length) _bulk = { ev: e, cur, others, before: _snapCell(cur), seq: window.getHistoryTip?.()?.seq };
+  if (!others.length) return;
+  _bulk = { ev: e, cur, others, before: _snapCell(cur), seq: window.getHistoryTip?.()?.seq };
+  if (e.type === 'change' && e.target.placeholder === 'Mixed' && e.target.id) _mx = { ev: e, cur, others, id: e.target.id, key: _snapKey(_bulk.before) };   // 따로 둠 — 숫자 칸 가드가 change 안에서 합성 input 을 쏴 _bulk 를 덮을 수 있음
+}
+/* 13249 중2 — Mixed 칸에 «처음 칸과 같은 값»을 넣으면 처음 칸은 안 바뀌어 위 diff 가 빈손 ⇒ 다른 칸마다 그 칸 패널을 그려 같은 칸에 같은 값으로 change 를 다시 쏨(칸 제 배선이 씀) → 처음 칸 패널(Mixed 표식) 다시 그림
+   shortcut: 칸마다 제 이력 칸이 쌓이고 꼭대기만 다시 찍음(칸 셋 이상이면 ⌘Z 가 칸 수 − 1 번) — history.js 이력 멈춤 문이 생기면 그걸로 한 칸 */
+function _replayMixed(b, v) {   // b = _mx
+  _replaying = true;
+  try {
+    for (const k of b.others) {
+      window._activeFrame = k; window.showFrameProperties?.(k);
+      const i = document.getElementById(b.id); if (!i) continue;
+      i.value = v; i.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  } finally { _replaying = false; window._activeFrame = b.cur; _pickPanel(b.cur); }
 }
 function _onPanelBubble(e) {
+  if (_mx?.ev === e) { const m = _mx; _mx = null; if (m.key === _snapKey(_snapCell(m.cur))) _replayMixed(m, e.target.value); }
   const b = _bulk; if (!b || b.ev !== e) return; _bulk = null;
   _bulkApply(b.cur, b.before, b.others);
   const seq = window.getHistoryTip?.()?.seq;
@@ -1344,5 +1394,5 @@ if (typeof window !== 'undefined') {
   window.frameGridPickedRange = (host) => { const ks = [...host.querySelectorAll(':scope > .' + PICK)]; if (ks.length < 2) return null; const g = readFrameGrid(host), cs = g.cells.filter((k) => ks.includes(k.el));
     return { r0: Math.min(...cs.map((k) => k.r)), c0: Math.min(...cs.map((k) => k.c)), r1: Math.max(...cs.map((k) => k.r + k.rs - 1)), c1: Math.max(...cs.map((k) => k.c + k.cs - 1)), n: ks.length }; };
   window.frameGridClearPicks = () => { _picks().forEach((k) => k.classList.remove(PICK)); _rangeRectSync(); };
-  Object.assign(window, { frameGridBlockBg, frameGridBlockBgOff, frameGridBlockBgBlocked, frameGridBbgBleed, isGridBbgWrap, frameGridStripNegGap, frameGridHasMerges, frameGridReflowCells, frameGridHandlesForInner, frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridScaleRows, frameGridEscUp, frameGridBandSel, frameGridCellName, frameGridCellLabel, frameGridCellDisplayName, frameGridCellTextSize, frameGridCreateOk, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge, frameGridHandlesCreate, frameGridHandlesPosition, frameGridHandlesRemove, frameGridMoveTrack, frameGridRemoveTrack, frameGridCopyCells, frameGridPasteCells, frameGridClipInfo, isGridLinesLayer, readFrameGridLines, frameGridSetLines, frameGridLineRects, frameGridLinesSync, frameGridLinesSyncAll, frameGridHtmlSansLines });
+  Object.assign(window, { frameGridBlockBg, frameGridBlockBgOff, frameGridBlockBgBlocked, frameGridBbgBleed, isGridBbgWrap, frameGridStripNegGap, frameGridHasMerges, frameGridReflowCells, frameGridHandlesForInner, frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridScaleRows, frameGridEscUp, frameGridBandSel, frameGridCellName, frameGridCellLabel, frameGridCellDisplayName, frameGridCellTextSize, frameGridPickCells, frameGridCreateOk, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge, frameGridHandlesCreate, frameGridHandlesPosition, frameGridHandlesRemove, frameGridMoveTrack, frameGridRemoveTrack, frameGridCopyCells, frameGridPasteCells, frameGridClipInfo, isGridLinesLayer, readFrameGridLines, frameGridSetLines, frameGridLineRects, frameGridLinesSync, frameGridLinesSyncAll, frameGridHtmlSansLines });
 }
