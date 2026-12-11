@@ -21,6 +21,7 @@ const { bootApp, waitStableRect } = require('./_root-harness.js');
 const { clickAt } = require('./_click-at.js');
 const { expectOneUndoStep } = require('./_history-step.js');
 const { rpTabFor } = require('./_comp-tab.js');   // ⑤ f5 켬(a95404185 · 현빈 13590): 스티커·주석·줌의 Kind/Content/Special 칸 = Component 탭 — 칸 누르기 전 rpTabFor(탭만 바꿈 · 단언 0 뺌/약화 0)
+const RPTF_TAB = { "#stk-bg-hex": 'design', "#stk-count-label-size-num": 'design', "#stk-count-size-num": 'design', "#stk-count-start": 'component', "#stk-txt-hex": 'design', "#stk-typo-size-number": 'design' };   // ② 변수 셀렉터 기대 탭(규칙 = 절 이름 · 녹음 612edbddf) · 없는 셀렉터 = undefined → 빨강
 
 const SEC_A = '[id="secA"]';
 const SEC_B = '[id="secB"]';
@@ -46,7 +47,7 @@ async function groupSwitch(page, want) {
   const read = () => page.evaluate(() => document.getElementById('stk-count-group')?.checked ?? null);
   const now = await read();
   expect(now, '★전제: 「섹션 전체」 스위치가 패널에 있다').not.toBeNull();
-  if (now !== want) { await rpTabFor(page, '#stk-count-group'); await page.click('label.ui-check:has(#stk-count-group)'); }   /* ★⑤ f5 — 스위치 = Component(Special) 칸 · 누르기 전 그 탭(870dc10de C6·C30 빨강 = 탭 안 바꿈 · 차림 탓) */   /* ★기대 바뀜(현빈 261123 ①②③ · check 부품) — 누르는 자리 = label.ui-check */
+  if (now !== want) { await rpTabFor(page, '#stk-count-group', 'component'); await page.click('label.ui-check:has(#stk-count-group)'); }   /* ★⑤ f5 — 스위치 = Component(Special) 칸 · 누르기 전 그 탭(870dc10de C6·C30 빨강 = 탭 안 바꿈 · 차림 탓) */   /* ★기대 바뀜(현빈 261123 ①②③ · check 부품) — 누르는 자리 = label.ui-check */
   expect(await read(), `「섹션 전체」 스위치 = ${want}`).toBe(want);
 }
 
@@ -78,7 +79,7 @@ async function stamp3(page, secSel = SEC_A) {
 
 /* 우측 패널 숫자칸에 «실제 키보드»로 값을 넣고 Enter. */
 async function typeNumber(page, sel, value) {
-  await rpTabFor(page, sel);
+  await rpTabFor(page, sel, RPTF_TAB[sel]);
   await page.click(sel);
   await page.keyboard.press('Meta+a');
   await page.keyboard.type(String(value));
@@ -164,7 +165,7 @@ test('C4 표기 — 패널에서 A 를 누르면 같은 섹션이 전부 A·B·C
   await stamp(page, SEC_B, 0.6, 0.5);
   await stamp3(page, SEC_A);
   expect(await texts(page, 'secA'), '★전제').toEqual(['1', '2', '3']);
-  await rpTabFor(page, '#stk-count-style'); await page.click('#stk-count-style [data-count-style="alpha"]');
+  await rpTabFor(page, '#stk-count-style', 'component'); await page.click('#stk-count-style [data-count-style="alpha"]');
   expect(await texts(page, 'secA')).toEqual(['A', 'B', 'C']);
   expect(await texts(page, 'secB'), '다른 섹션은 안 바뀐다').toEqual(['1', '2']);
   expect(await page.evaluate(() => document.querySelector('#stk-count-style .active')?.dataset.countStyle)).toBe('alpha');
@@ -172,7 +173,7 @@ test('C4 표기 — 패널에서 A 를 누르면 같은 섹션이 전부 A·B·C
   // 다음 찍기는 표기를 물려받는다
   await stamp(page, SEC_A, 0.5, 0.2);
   expect(await texts(page, 'secA')).toEqual(['A', 'B', 'C', 'D']);
-  await rpTabFor(page, '#stk-count-style'); await page.click('#stk-count-style [data-count-style="num"]');
+  await rpTabFor(page, '#stk-count-style', 'component'); await page.click('#stk-count-style [data-count-style="num"]');
   expect(await texts(page, 'secA')).toEqual(['1', '2', '3', '4']);
 });
 
@@ -184,7 +185,7 @@ test('C5 시작 번호 — 5 로 바꾸면 5·6·7, 알파벳에서 26 이면 Z�
   await typeNumber(page, '#stk-count-start', 5);
   await expect.poll(() => texts(page, 'secA')).toEqual(['5', '6', '7']);
   expect(await page.evaluate(() => [...document.querySelectorAll('#secA [data-count]')].map(b => b.dataset.countStart))).toEqual(['5', '5', '5']);
-  await rpTabFor(page, '#stk-count-style'); await page.click('#stk-count-style [data-count-style="alpha"]');
+  await rpTabFor(page, '#stk-count-style', 'component'); await page.click('#stk-count-style [data-count-style="alpha"]');
   expect(await texts(page, 'secA')).toEqual(['E', 'F', 'G']);
   await typeNumber(page, '#stk-count-start', 26);
   await expect.poll(() => texts(page, 'secA')).toEqual(['Z', 'AA', 'AB']);
@@ -218,13 +219,13 @@ test('C6 모양(스위치 끔) — 사각은 모서리 반경이 바뀌고, 투�
   expect(r0.bg[1], '★전제: 배경이 칠해져 있다').toBe(r0.bgAsColor);
   expect(r0.label).toBe('배경색');
 
-  await rpTabFor(page, '#stk-count-shape'); await page.click('#stk-count-shape [data-count-shape="square"]');
+  await rpTabFor(page, '#stk-count-shape', 'component'); await page.click('#stk-count-shape [data-count-shape="square"]');
   const r1 = await read();
   expect(r1.radius, '고른 것만 사각(개별 속성)').toEqual(['50%', '8px']);
   expect(r1.shape).toEqual(['circle', 'square']);
   expect(r1.active).toBe('square');
 
-  await rpTabFor(page, '#stk-count-shape'); await page.click('#stk-count-shape [data-count-shape="none"]');
+  await rpTabFor(page, '#stk-count-shape', 'component'); await page.click('#stk-count-shape [data-count-shape="none"]');
   const r2 = await read();
   expect(r2.countShape).toEqual(['circle', 'none']);
   expect(r2.bg[1], '투명: 배경이 빈다').toBe('rgba(0, 0, 0, 0)');
@@ -239,7 +240,7 @@ test('C6 모양(스위치 끔) — 사각은 모서리 반경이 바뀌고, 투�
   const r3 = await read();
   expect(r3.countShape).toEqual(['circle', 'none', 'none']);
 
-  await rpTabFor(page, '#stk-count-shape'); await page.click('#stk-count-shape [data-count-shape="circle"]');
+  await rpTabFor(page, '#stk-count-shape', 'component'); await page.click('#stk-count-shape [data-count-shape="circle"]');
   const r4 = await page.evaluate(() => { const b = document.querySelector('#secA .sticker-block.selected'); const c = getComputedStyle(b);
     return { radius: c.borderRadius, bgSet: c.backgroundColor !== 'rgba(0, 0, 0, 0)', countShape: b.dataset.countShape, handles: b.querySelectorAll('.sticker-corner-handle').length }; });
   expect(r4).toEqual({ radius: '50%', bgSet: true, countShape: 'circle', handles: 4 });
@@ -293,7 +294,7 @@ test('C8 되돌리기 — ⌘Z 한 번에 스티커 하나 · 패널 표기 변�
   await toolOn(page);
   await stamp(page, SEC_A, 0.5, 0.5);
   expect(await texts(page, 'secA'), '★전제').toEqual(['1', '2']);
-  await rpTabFor(page, '#stk-count-style'); await page.click('#stk-count-style [data-count-style="alpha"]');
+  await rpTabFor(page, '#stk-count-style', 'component'); await page.click('#stk-count-style [data-count-style="alpha"]');
   expect(await texts(page, 'secA'), '★전제: 표기가 바뀌었다').toEqual(['A', 'B']);
   await page.evaluate(() => document.activeElement?.blur?.());
   await page.keyboard.press('Meta+z');
@@ -329,8 +330,8 @@ test('C10 다시 그려도 같은 글자·모양 — 리로드·undo 와 같은 
   await setup(page);
   await toolOn(page);
   await stamp3(page);
-  await rpTabFor(page, '#stk-count-style'); await page.click('#stk-count-style [data-count-style="alpha"]');
-  await rpTabFor(page, '#stk-count-shape'); await page.click('#stk-count-shape [data-count-shape="none"]');
+  await rpTabFor(page, '#stk-count-style', 'component'); await page.click('#stk-count-style [data-count-style="alpha"]');
+  await rpTabFor(page, '#stk-count-shape', 'component'); await page.click('#stk-count-shape [data-count-shape="none"]');
   const r = await page.evaluate(() => [...document.querySelectorAll('#secA .sticker-block[data-count]')].map((b) => {
     const first = { text: b.querySelector('.sticker-text').textContent, bg: b.style.background, color: b.style.color, radius: b.style.borderRadius };
     b.innerHTML = ''; b.removeAttribute('style');          // 저장본엔 dataset 만 산다고 치고
@@ -361,7 +362,7 @@ test('C11 번호 다시 매기기(수동 단추) — 2 를 지운 뒤 1·3 이 1
   expect(await texts(page, 'secA'), '★전제: 날 DOM remove 는 당기기를 안 탄다(사람의 경로가 아니다)').toEqual(['1', '3']);
   // 지운 뒤의 다음 번호는 max+1 이다(빈 번호를 메우지 않는다)
   expect(await page.evaluate(() => window.CountSticker.nextOrdinal(document.getElementById('secA')))).toBe(4);
-  await rpTabFor(page, '#stk-count-renumber'); await page.click('#stk-count-renumber');
+  await rpTabFor(page, '#stk-count-renumber', 'component'); await page.click('#stk-count-renumber');
   expect(await texts(page, 'secA')).toEqual(['1', '2']);
   expect(await page.evaluate(() => [...document.querySelectorAll('#secA [data-count]')].map(b => b.dataset.count))).toEqual(['1', '2']);
   expect(await page.evaluate(() => window.CountSticker.nextOrdinal(document.getElementById('secA')))).toBe(3);
@@ -451,7 +452,7 @@ async function oneSelected(page) {
 }
 
 async function pressN(page, sel, key, n) {
-  await rpTabFor(page, sel);
+  await rpTabFor(page, sel, RPTF_TAB[sel]);
   await page.focus(sel);
   expect(await page.evaluate((s) => document.activeElement === document.querySelector(s), sel), `★전제: ${sel} 에 포커스`).toBe(true);
   for (let i = 0; i < n; i++) await page.keyboard.press(key);
@@ -749,7 +750,7 @@ test('C23 Esc — 패널 칸에 포커스가 있어도 한 번에 꺼진다(슬�
     await page.evaluate(() => { document.querySelectorAll('#secA .sticker-block').forEach((b) => b.remove()); });
     await toolOn(page);
     await stamp(page, SEC_A, 0.3, 0.5);
-    await rpTabFor(page, '#' + id);
+    await rpTabFor(page, '#' + id, RPTF_TAB['#' + id]);
     await page.click('#' + id);
     const pre = await page.evaluate((id) => ({ active: document.activeElement?.id, inPanel: !!document.activeElement?.closest('#panel-right'), mode: window._countStkState().mode }), id);
     expect(pre, `★전제(${id}): 그 칸에 포커스가 있고 도구는 켜져 있다`).toEqual({ active: id, inPanel: true, mode: true });
@@ -768,7 +769,7 @@ test('C23b Esc(숫자칸) — 치던 값은 모델에 안 남고(되돌림) 도�
   await setup(page);
   await toolOn(page);
   await stamp(page, SEC_A, 0.3, 0.5);
-  await rpTabFor(page, '#stk-count-size-num'); await page.click('#stk-count-size-num');
+  await rpTabFor(page, '#stk-count-size-num', 'design'); await page.click('#stk-count-size-num');
   await page.keyboard.press('Meta+a');
   await page.keyboard.type('200');
   const typed = await page.evaluate(() => ({ active: document.activeElement?.id, field: document.getElementById('stk-count-size-num').value }));
@@ -802,7 +803,7 @@ test('C24 Esc 충돌 없음 — 패널 밖 입력 칸·인라인 편집의 Esc �
 
   /* ③ 색 팝오버 — 첫 Esc 는 팝오버만, 둘째 Esc 가 도구 */
   const popOpen = () => page.evaluate(() => { const p = document.querySelector('.goya-cp-popover'); return !!p && !p.hidden; });
-  await rpTabFor(page, '#stk-colors-section'); await page.click('#stk-colors-section .prop-color-swatch');
+  await rpTabFor(page, '#stk-colors-section', 'design'); await page.click('#stk-colors-section .prop-color-swatch');
   await expect.poll(popOpen, '★전제③: 색 팝오버가 열렸다').toBe(true);
   expect((await escState(page)).mode, '★전제③: 도구는 켜진 채다').toBe(true);
   await page.keyboard.press('Escape');
@@ -823,7 +824,7 @@ test('C25 Esc 뒤 — 방금 찍은 것은 골라진 채, 두 번째 Esc 가 선
   await setup(page);
   await toolOn(page);
   await stamp(page, SEC_A, 0.3, 0.5);
-  await rpTabFor(page, '#stk-count-size-num'); await page.click('#stk-count-size-num');   // std128 W5 — 슬라이더 걷음 → 숫자 칸
+  await rpTabFor(page, '#stk-count-size-num', 'design'); await page.click('#stk-count-size-num');   // std128 W5 — 슬라이더 걷음 → 숫자 칸
   expect(await page.evaluate(() => document.activeElement?.id), '★전제: 크기 칸에 포커스').toBe('stk-count-size-num');
   const sel = () => page.evaluate(() => document.querySelectorAll('#secA .sticker-block.selected').length);
   expect(await sel(), '★전제: 방금 찍은 것이 골라져 있다').toBe(1);
@@ -912,7 +913,7 @@ async function groupSetup(page) {
 }
 
 async function typeHex(page, sel, hex) {
-  await rpTabFor(page, sel);
+  await rpTabFor(page, sel, RPTF_TAB[sel]);
   await page.click(sel);
   await page.keyboard.press('Meta+a');
   await page.keyboard.type(hex);
@@ -925,7 +926,7 @@ test('C28 일괄(켬 · 기본) — 모양 · 크기 · 폰트 크기 · 굵기 
   const a0 = await groupLook(page, 'secA');
   expect(pluck(a0, 'radius'), '★전제: 셋 다 원').toEqual(['50%', '50%', '50%']);
 
-  await rpTabFor(page, '#stk-count-shape'); await page.click('#stk-count-shape [data-count-shape="square"]');
+  await rpTabFor(page, '#stk-count-shape', 'component'); await page.click('#stk-count-shape [data-count-shape="square"]');
   let a = await groupLook(page, 'secA');
   expect([pluck(a, 'countShape'), pluck(a, 'radius')], '모양: 셋 다 사각').toEqual([['square', 'square', 'square'], ['8px', '8px', '8px']]);
 
@@ -938,16 +939,16 @@ test('C28 일괄(켬 · 기본) — 모양 · 크기 · 폰트 크기 · 굵기 
   await expect.poll(async () => pluck(await groupLook(page, 'secA'), 'fontSize'), '폰트 크기: 셋 다 30').toEqual(['30', '30', '30']);
   expect(pluck(await groupLook(page, 'secA'), 'drawnFs'), '폰트 크기: 그려진 값').toEqual(['30px', '30px', '30px']);
 
-  await rpTabFor(page, '#stk-typo-font-weight'); await page.selectOption('#stk-typo-font-weight', '900');   // ★기대 바뀜(표준 Typography · 탑 워커 261125)
+  await rpTabFor(page, '#stk-typo-font-weight', 'design'); await page.selectOption('#stk-typo-font-weight', '900');   // ★기대 바뀜(표준 Typography · 탑 워커 261125)
   a = await groupLook(page, 'secA');
   expect([pluck(a, 'fontWeight'), pluck(a, 'drawnFw')], '굵기: 셋 다 900').toEqual([['900', '900', '900'], ['900', '900', '900']]);
 
   /* 스타일(이탤릭 · 밑줄) — 2차(이벨류에이터 D9): 이 줄이 없으면 prop-sticker.js 의 스타일 일괄 한 줄을 지워도 전부 초록이었다 */
   expect([pluck(a, 'drawnStyle'), pluck(a, 'drawnDeco')], '★전제: 처음엔 셋 다 바로 선 글자 · 장식 없음').toEqual([['normal', 'normal', 'normal'], ['none', 'none', 'none']]);
-  await rpTabFor(page, '#stk-typo-italic-btn'); await page.click('#stk-typo-italic-btn');   // ★기대 바뀜(표준 Typography · 탑 워커 261125)
+  await rpTabFor(page, '#stk-typo-italic-btn', 'design'); await page.click('#stk-typo-italic-btn');   // ★기대 바뀜(표준 Typography · 탑 워커 261125)
   a = await groupLook(page, 'secA');
   expect([pluck(a, 'fontStyle'), pluck(a, 'drawnStyle')], '이탤릭: 셋 다').toEqual([['italic', 'italic', 'italic'], ['italic', 'italic', 'italic']]);
-  await rpTabFor(page, '#stk-typo-underline-btn'); await page.click('#stk-typo-underline-btn');   // ★기대 바뀜(표준 Typography · 탑 워커 261125)
+  await rpTabFor(page, '#stk-typo-underline-btn', 'design'); await page.click('#stk-typo-underline-btn');   // ★기대 바뀜(표준 Typography · 탑 워커 261125)
   a = await groupLook(page, 'secA');
   expect([pluck(a, 'deco'), pluck(a, 'drawnDeco')], '밑줄: 셋 다').toEqual([['underline', 'underline', 'underline'], ['underline', 'underline', 'underline']]);
   expect(pluck(a, 'drawnStyle'), '밑줄을 켜도 이탤릭은 그대로').toEqual(['italic', 'italic', 'italic']);
@@ -968,7 +969,7 @@ test('C29 일괄 undo — 묶음 변경 한 번 = ⌘Z 한 번에 3개가 다 �
   await groupSetup(page);
   const reselect = () => page.evaluate(() => { const all = document.querySelectorAll('#secA .sticker-block[data-count]'); window._selectSticker(all[all.length - 1]); return !!document.getElementById('stk-count-section'); });
   const CASES = [
-    { name: '모양', key: 'countShape', act: async () => { await rpTabFor(page, '#stk-count-shape'); await page.click('#stk-count-shape [data-count-shape="square"]'); }, want: 'square' },
+    { name: '모양', key: 'countShape', act: async () => { await rpTabFor(page, '#stk-count-shape', 'component'); await page.click('#stk-count-shape [data-count-shape="square"]'); }, want: 'square' },
     { name: '크기', key: 'sizeW', act: () => typeNumber(page, '#stk-count-size-num', 84), want: '84' },
     { name: '배경색', key: 'bgColor', act: () => typeHex(page, '#stk-bg-hex', 'F26B1F'), want: '#f26b1f' },
   ];
@@ -990,7 +991,7 @@ test('C29 일괄 undo — 묶음 변경 한 번 = ⌘Z 한 번에 3개가 다 �
 test('C30 개별(끔) — 스위치를 끄면 고른 것만 바뀐다 · 패널을 다시 그려도 스위치가 꺼진 채다', async ({ page }) => {
   await groupSetup(page);
   await groupSwitch(page, false);
-  await rpTabFor(page, '#stk-count-shape'); await page.click('#stk-count-shape [data-count-shape="square"]');      // 이 클릭이 패널을 통째로 다시 그린다
+  await rpTabFor(page, '#stk-count-shape', 'component'); await page.click('#stk-count-shape [data-count-shape="square"]');      // 이 클릭이 패널을 통째로 다시 그린다
   expect(await page.evaluate(() => document.getElementById('stk-count-group').checked), '패널을 다시 그려도 꺼진 채다').toBe(false);
   let a = await groupLook(page, 'secA');
   expect(pluck(a, 'countShape'), '모양: 고른 것(셋째)만').toEqual(['circle', 'circle', 'square']);
@@ -999,11 +1000,11 @@ test('C30 개별(끔) — 스위치를 끄면 고른 것만 바뀐다 · 패널�
   await typeHex(page, '#stk-bg-hex', 'F26B1F');
   await expect.poll(async () => pluck(await groupLook(page, 'secA'), 'bg'), '배경색: 고른 것만').toEqual(['rgb(0, 0, 0)', 'rgb(0, 0, 0)', 'rgb(242, 107, 31)']);
   /* 표기는 스위치와 무관하게 항상 묶음이다 */
-  await rpTabFor(page, '#stk-count-style'); await page.click('#stk-count-style [data-count-style="alpha"]');
+  await rpTabFor(page, '#stk-count-style', 'component'); await page.click('#stk-count-style [data-count-style="alpha"]');
   expect(await texts(page, 'secA'), '표기는 스위치가 꺼져 있어도 섹션 전부').toEqual(['A', 'B', 'C']);
   /* 다시 켜면 다음 변경부터 전부 */
   await groupSwitch(page, true);
-  await rpTabFor(page, '#stk-count-shape'); await page.click('#stk-count-shape [data-count-shape="circle"]');
+  await rpTabFor(page, '#stk-count-shape', 'component'); await page.click('#stk-count-shape [data-count-shape="circle"]');
   expect(pluck(await groupLook(page, 'secA'), 'countShape'), '다시 켠 뒤: 셋 다').toEqual(['circle', 'circle', 'circle']);
 });
 
@@ -1043,11 +1044,11 @@ test('C32 일괄 크기 조절 — 라벨 글자도 같이 커진다(56→112) �
      옛 순서: 라벨 치기 → 「포인트」(라벨 있는 셋째에도 countLabelSize 50 을 깔았다 = 덮기).
      새 순서: 「포인트」 먼저(라벨 없는 마킹에만 50 을 깐다 — D3 · 1013t2B5) → 그 뒤 라벨 치기. 아래 전제·단언 값(50 · 56 · 100 · 22)은 그대로. */
   // 「포인트」 프리셋 — 라벨이 아직 없으니 countLabelSize = 56 × 0.9 = 50 을 섹션 전부에 깐다
-  await rpTabFor(page, '#stk-count-presets'); await page.selectOption('#stk-count-presets', 'point'); /* ★기대 바뀜(rpqa A3 · 지디 261128 g2#4 — 프리셋 = Type 띠 select 한 줄 · 옛 단추 click → selectOption 같은 길) */
+  await rpTabFor(page, '#stk-count-presets', 'component'); await page.selectOption('#stk-count-presets', 'point'); /* ★기대 바뀜(rpqa A3 · 지디 261128 g2#4 — 프리셋 = Type 띠 select 한 줄 · 옛 단추 click → selectOption 같은 길) */
   await expect.poll(async () => pluck(await groupLook(page, 'secA'), 'countShape'), '★전제: 포인트 꼴이 깔렸다').toEqual(['square', 'square', 'square']);
   // 셋째에 라벨을 친다(패널 Label 칸)
-  await rpTabFor(page, '#stk-count-label'); await page.click('#stk-count-label');
-  await rpTabFor(page, '#stk-count-label'); await page.fill('#stk-count-label', '포인트라벨');
+  await rpTabFor(page, '#stk-count-label', 'component'); await page.click('#stk-count-label');
+  await rpTabFor(page, '#stk-count-label', 'component'); await page.fill('#stk-count-label', '포인트라벨');
   await page.evaluate(() => document.activeElement?.blur?.());
   const pre = await labelOf(page, 2);
   expect([pre.lsize, pre.w], '★전제: 라벨 크기 50 · 마커 폭 56(재기 전 전제 — 지디 규칙)').toEqual(['50', 56]);
@@ -1069,8 +1070,8 @@ test('C32 일괄 크기 조절 — 라벨 글자도 같이 커진다(56→112) �
 
 test('C32b 코너 드래그로 키워도 라벨이 따라오고 ★안 잡은 둘은 그대로(1017t1j1 · C31 과 짝)', async ({ page }) => {
   await groupSetup(page);
-  await rpTabFor(page, '#stk-count-label'); await page.click('#stk-count-label');
-  await rpTabFor(page, '#stk-count-label'); await page.fill('#stk-count-label', '라벨');
+  await rpTabFor(page, '#stk-count-label', 'component'); await page.click('#stk-count-label');
+  await rpTabFor(page, '#stk-count-label', 'component'); await page.fill('#stk-count-label', '라벨');
   await page.evaluate(() => document.activeElement?.blur?.());
   await typeNumber(page, '#stk-count-label-size-num', 50);
   const lsOf = (idx) => page.evaluate((i) => document.querySelectorAll('#secA .sticker-block[data-count]')[i].dataset.countLabelSize ?? null, idx);

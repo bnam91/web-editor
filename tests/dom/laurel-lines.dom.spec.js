@@ -590,7 +590,7 @@ test.describe('laurel 줄 — C4 그림(에셋) 줄', () => {
         this.dispatchEvent(new Event('change'));
       };
     });
-    await rpTabFor(page, '#grd-img-pick-btn');   // ★기대 바뀜(⑥ 줄 절 Component 이사 · pos 068ed28f8+ · 지디 261210 · 13590)
+    await rpTabFor(page, '#grd-img-pick-btn', 'component');   // ★기대 바뀜(⑥ 줄 절 Component 이사 · pos 068ed28f8+ · 지디 261210 · 13590)
     await page.click('#grd-img-pick-btn');
     await expect.poll(async () => String((await cellsOf(page))[1].lines[1].imgSrc).slice(0, 22), '그 줄 imgSrc = 고른 파일의 data URL').toBe('data:image/png;base64,');
     expect(await page.evaluate(() => window.__fileClicks), '파일창 부르기 1번(열지 않음)').toBe(1);
@@ -720,7 +720,7 @@ test.describe('laurel 줄 — 이벨류 고침', () => {
     expect(r.shown, '패널 글꼴 칸 = 그려진 글꼴').toBe('Pretendard');
     expect((await cellsOf(page))[0].lines[1].type, '모델 무변 — 패널을 열기만 해서 새 꼴로 쓰지 않는다').toBe(undefined);
     // 「기본 (시스템)」 고르기 = fontFamily 를 «안 정함»으로 — 이미 안 정한 줄에선 화면이 그대로다(OS 시스템 글꼴로 바뀌지 않는다)
-    await rpTabFor(page, '#grd-typo-font-trigger');   // ★기대 바뀜(⑥ 줄 절 Component 이사 · pos 068ed28f8+ · 지디 261210 · 13590)
+    await rpTabFor(page, '#grd-typo-font-trigger', 'component');   // ★기대 바뀜(⑥ 줄 절 Component 이사 · pos 068ed28f8+ · 지디 261210 · 13590)
     await page.click('#grd-typo-font-trigger');
     await page.locator('#grd-typo-font-list .font-item[data-value=""]').first().click();
     await expect.poll(async () => (await cellsOf(page))[0].lines[1].type, '고르기 = 쓰기 한 번(새 꼴로)').toBe('body');

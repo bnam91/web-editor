@@ -32,7 +32,7 @@ test('S13 P2 코인 슬롯 숫자 · 파티클 번짐 = 슬롯', async ({ page }
   const errs = await boot(page);
   await sticker(page, 'coin');
   await page.waitForSelector('#stk-coin-blur-num', { state: 'attached' });
-  await rpTabFor(page, '#stk-coin-blur-num');   // ★⑤ f5 켬(COMP_TAB_FAMILY.f5 · 현빈 13590): 코인 슬롯 숫자 = Special 절 = Component 탭
+  await rpTabFor(page, '#stk-coin-blur-num', 'component');   // ★⑤ f5 켬(COMP_TAB_FAMILY.f5 · 현빈 13590): 코인 슬롯 숫자 = Special 절 = Component 탭
   await page.waitForSelector('#stk-coin-blur-num');
   const r = await page.evaluate(() => ({
     range: document.querySelectorAll('#stk-coin-section input[type="range"]').length,

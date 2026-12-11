@@ -58,7 +58,7 @@ async function scene(page, kind) {
   await frames2(page);
   /* ① f1 켬(통합 줄 27fbc486b · 대성 261210): 새 버즈 = 칠 없음(배경 투명 · BZ-26) → 칠 칸(#ss-bg-color)·VAR 칩 없음 → 머리 ＋(#ss-fill-add) 진짜 클릭으로 칠 켬 뒤 이력 기준점 다시(차림) */
   if (kind === 'buzz' && !(await page.locator('#panel-right #ss-bg-color').count()) && await page.locator('#panel-right #ss-fill-add').count()) {
-    await rpTabFor(page, '#ss-fill-add'); await clickSel(page, '#panel-right #ss-fill-add');
+    await rpTabFor(page, '#ss-fill-add', 'design'); await clickSel(page, '#panel-right #ss-fill-add');
     expect(await page.locator('#panel-right #ss-bg-color').count(), '[전제] buzz ＋ 뒤 칠 칸').toBe(1);
     await page.evaluate(() => { window.clearHistory?.(); window.pushHistory?.(); });
   }

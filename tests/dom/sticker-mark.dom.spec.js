@@ -18,6 +18,7 @@
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 const { rpTabFor } = require('./_comp-tab.js');   // ⑤ f5 켬(a95404185 · 현빈 13590): 스티커·주석·줌의 Kind/Content/Special 칸 = Component 탭 — 칸 누르기 전 rpTabFor(탭만 바꿈 · 단언 0 뺌/약화 0)
+const RPTF_TAB = { "#stk-ring-bw-num": 'design', "#stk-ring-size-num": 'component', "#stk-ring-text": 'component', "#stk-sub-text": 'component' };   // ② 변수 셀렉터 기대 탭(규칙 = 절 이름 · 녹음 612edbddf) · 없는 셀렉터 = undefined → 빨강
 
 async function boot(page) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -32,8 +33,8 @@ async function add(page, opts) {
   return page.evaluate((opts) => { const sec = document.querySelector('#canvas .section-block'); const before = new Set(sec.querySelectorAll('.sticker-block'));
     window.addStickerBlock(opts); const b = [...sec.querySelectorAll('.sticker-block')].find((x) => !before.has(x)); return b.id; }, opts);
 }
-async function panel(page, id) { await page.evaluate((id) => window.showStickerProperties(document.getElementById(id)), id); await rpTabFor(page, '#stk-mark-section'); await page.waitForSelector('#stk-mark-section'); }
-async function setField(page, sel, v) { await rpTabFor(page, sel); await page.fill(sel, v); await page.dispatchEvent(sel, 'change'); }
+async function panel(page, id) { await page.evaluate((id) => window.showStickerProperties(document.getElementById(id)), id); await rpTabFor(page, '#stk-mark-section', 'component'); await page.waitForSelector('#stk-mark-section'); }
+async function setField(page, sel, v) { await rpTabFor(page, sel, RPTF_TAB[sel]); await page.fill(sel, v); await page.dispatchEvent(sel, 'change'); }
 
 test('M1 [증인] 원형 «99.9%» — 새 칸 없이', async ({ page }) => {
   const errs = await boot(page);
@@ -60,7 +61,7 @@ test('M3 테두리 4', async ({ page }) => {
   const errs = await boot(page);
   const id = await add(page, { shape: 'circle' });
   await panel(page, id);
-  await rpTabFor(page, '#stk-ring-on'); await page.click('#panel-right label:has(#stk-ring-on)');   // std128 W5 — 테두리 = 표준 Stroke(머리 ＋ 로 켬)
+  await rpTabFor(page, '#stk-ring-on', 'design'); await page.click('#panel-right label:has(#stk-ring-on)');   // std128 W5 — 테두리 = 표준 Stroke(머리 ＋ 로 켬)
   await setField(page, '#stk-ring-bw-num', '4');
   const w = await page.evaluate((id) => document.getElementById(id).querySelector('svg.stk-mark circle')?.getAttribute('stroke-width'), id);
   expect(w).toBe('4');

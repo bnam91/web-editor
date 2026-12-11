@@ -18,7 +18,7 @@ async function open(page, shape) {
     const b = [...sec.querySelectorAll('.sticker-block')].find((x) => !before.has(x)); window.showStickerProperties(b);
   }, shape);
   await page.waitForSelector('#stk-mark-section', { state: 'attached' });
-  await rpTabFor(page, '#stk-mark-section');   // ★f5 켬 13590
+  await rpTabFor(page, '#stk-mark-section', 'component');   // ★f5 켬 13590
   await page.waitForSelector('#stk-mark-section');
   return errs;
 }

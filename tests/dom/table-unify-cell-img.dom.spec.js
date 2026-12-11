@@ -26,7 +26,7 @@ const img = (page) => page.locator('.table-block tbody td[data-cell-img="true"] 
 async function addImg(page) {
   await td(page, 2, 2).click();
   await page.waitForSelector('#tblc-img-add', { state: 'attached', timeout: 3000 });   // 칸 패널이 그려진 뒤 탭을 고른다
-  await rpTabFor(page, '#tblc-img-add');
+  await rpTabFor(page, '#tblc-img-add', 'component');
   const fc = page.waitForEvent('filechooser');
   await page.locator('#tblc-img-add').click();
   await (await fc).setFiles({ name: 'a.png', mimeType: 'image/png', buffer: PNG });
@@ -72,9 +72,9 @@ test('I3 휠 = 확대 · 아래 변 끌기 = 높이 · 원형 · 빼기 = 글만
   await page.mouse.up();
   const h = await img(page).evaluate((d) => parseInt(d.style.height));
   expect(h).toBeGreaterThan(Math.round(b.height) + 20);
-  await rpTabFor(page, '#tblc-img-round'); await page.locator('#tblc-img-round').check();
+  await rpTabFor(page, '#tblc-img-round', 'component'); await page.locator('#tblc-img-round').check();
   await expect(img(page)).toHaveClass(/tbl-img-round/);
-  await rpTabFor(page, '#tblc-img-del'); await page.locator('#tblc-img-del').click();
+  await rpTabFor(page, '#tblc-img-del', 'component'); await page.locator('#tblc-img-del').click();
   await expect(img(page)).toHaveCount(0);
   await expect(td(page, 2, 2)).toHaveText('2');
   expect(await td(page, 2, 2).getAttribute('data-cell-img')).toBeNull();

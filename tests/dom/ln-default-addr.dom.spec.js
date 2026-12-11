@@ -144,7 +144,7 @@ test('P4 ★첫 클릭에서 바로 줄을 더할 수 있다 — 챗도 버블�
   const ch = await addChat(page, 1);
   await page.evaluate(() => window.deselectAll?.());
   await clickOnce(page, `#${ch} .chb-btext[data-msg-idx="0"]`);
-  await rpTabFor(page, '#grd-line-add-kind');   // ★기대 바뀜(⑥ 줄 절 Component 이사 · pos 068ed28f8+ · 지디 261210 · 13590) — 챗 줄 절 = Component 탭
+  await rpTabFor(page, '#grd-line-add-kind', 'component');   // ★기대 바뀜(⑥ 줄 절 Component 이사 · pos 068ed28f8+ · 지디 261210 · 13590) — 챗 줄 절 = Component 탭
   await page.locator('#grd-line-add-kind').selectOption('h2');
   await page.waitForTimeout(220);
   const lines = await page.evaluate((id) => JSON.parse(document.getElementById(id).dataset.messages)[0].lines, ch);

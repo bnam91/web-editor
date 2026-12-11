@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const { bootApp } = require('./_root-harness.js');
 const { rpTabFor } = require('./_comp-tab.js');
+const RPTF_TAB = { "#cvb-text-bg-top-clear": 'component' };   // ② 변수 셀렉터 기대 탭(규칙 = 절 이름 · 녹음 612edbddf) · 없는 셀렉터 = undefined → 빨강
 
 const ROW = '#cvb-text-bg-top-clear';
 async function cardScene(page, labelPos) {
@@ -22,7 +23,7 @@ async function cardScene(page, labelPos) {
     window.selectBlock('cvb_p6b'); window.showSimpleCardProperties?.(made.block);
   }, labelPos);
   await page.waitForFunction(() => !!document.querySelector('#cvb-text-bg-top-clear'));
-  await rpTabFor(page, ROW);
+  await rpTabFor(page, ROW, RPTF_TAB[ROW]);
   await expect(page.locator(ROW), '[전제] ✕ 보임(Component 탭)').toBeVisible();
   return errs;
 }
@@ -52,7 +53,7 @@ test('T2 라벨 위치 위+아래(줄 살아 있음) · 그 밖(줄 흐림) 둘 
   await page.evaluate(() => { const b = document.getElementById('cvb_p6b'); b.dataset.labelPos = 'bottom'; window.showSimpleCardProperties(b); });
   /* 다시 그린 «새» 패널을 기다림 — 옛 ✕ 도 #panel-right 안이라 옛 줄로는 바로 참(f4 검토) · 아래 위치 = 흐림(aria-disabled · c6296e50d)이 실제로 그려졌는지까지 */
   await page.waitForFunction(() => document.getElementById('cvb-text-bg-top-clear')?.getAttribute('aria-disabled') === 'true');
-  await rpTabFor(page, ROW);
+  await rpTabFor(page, ROW, RPTF_TAB[ROW]);
   await expect(page.locator(ROW), '[전제] 아래 위치에서도 ✕ 보임').toBeVisible();
   expectFit(await fit(page), '아래(흐림)');
   expect(errs, errs.join(' | ')).toEqual([]);
