@@ -212,7 +212,7 @@ export function showChatProperties(block) {
       sec(_f6 ? 'special' : 'selection', selectionColorsSectionHTML([
         { label: '좌측 글자', html: colorFieldHTML({ idPrefix: 'chb-color-left', hex: colorLeft, alpha: parseAlphaFromColor(colorLeft) }) },
         { label: '우측 글자', html: colorFieldHTML({ idPrefix: 'chb-color-right', hex: colorRight, alpha: parseAlphaFromColor(colorRight) }) },
-      ]), _f6 ? { title: 'Chat' } : {}),   // F6-d — 글 부위 색 둘 → 깃발 켬 = Component «Chat»(13590 · id·배선 무변)
+      ], { own: _f6 ? 'special:Chat' : 'selection' }), _f6 ? { title: 'Chat' } : {}),   // F6-d — 글 부위 색 둘 → 깃발 켬 = Component «Chat»(13590 · id·배선 무변)
     ],
   });
   fillProfileNames(propPanel);
