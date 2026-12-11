@@ -102,6 +102,43 @@ test.describe('golden0915 43 comparison — 블럭 고름(칸 고름 0)', () => 
     expect(await page.evaluate(() => document.getElementById('cmp-cell-cap')?.textContent.trim()), '43:12 action «Write caption»(글 단추 그대로 · 영어)').toBe('Write caption');
     await G.expectNoHangul(page);
   });
+  // v2.6 눈검사(typo v26-43.png · 261212) — 행 줄이 칼럼 항목 안에도 있고 절 아래 또 붙음(8 줄) · Reset 둘 겹침
+  test('G43-12 행 줄 = 제 칼럼 항목 안만 · 복제 0(43:4~7 · 눈검사 «Type Text Image ×» 8 줄)', async ({ page }) => {
+    await G.scene(page, ADD, CLS);
+    const s = await page.evaluate(() => {
+      const b = document.getElementById('oS');
+      if (typeof window.getComparisonCols !== 'function' || !b) return { pre: false };
+      const want = window.getComparisonCols(b.dataset).reduce((n, c) => n + (c.rows || []).length, 0);
+      const dels = [...document.querySelectorAll('#panel-right .cmp-row-del')];
+      const stray = dels.filter((e) => { const c = e.dataset.col; let a = e.parentElement;
+        while (a && a.id !== 'panel-right' && !a.querySelector(`.cmp-row-add[data-col="${c}"]`)) a = a.parentElement;
+        return !a || a.id === 'panel-right' || !!a.querySelector(`.cmp-row-del:not([data-col="${c}"])`); }).length;
+      return { pre: want > 0, want, got: dels.length, edits: document.querySelectorAll('#panel-right .cmp-row-edit').length, stray };
+    });
+    expect(s.pre, '[전제] 비교표 행 있음(getComparisonCols)').toBe(true);
+    expect(s.got, `행 빼기 − 수 = 행 수 ${s.want}(복제 0)`).toBe(s.want);
+    expect(s.edits, `행 줄(.cmp-row-edit) 수 = 행 수 ${s.want}(복제 0)`).toBe(s.want);
+    expect(s.stray, '행 줄 = 제 칼럼 항목(그 칼럼 ＋ 행 더하기 끝 슬롯이 든 항목) 안 · 남의 칼럼 줄 섞임 0').toBe(0);
+  });
+  test('G43-13 Column Colors ↺ = 칼럼 수만 · 글 «Reset»·«초기화» 0 · 한 항목 안 같은 라벨 두 번 0(43:11·13)', async ({ page }) => {
+    await G.scene(page, ADD, CLS);
+    const s = await page.evaluate(() => {
+      const b = document.getElementById('oS');
+      const N = typeof window.getComparisonCols === 'function' && b ? window.getComparisonCols(b.dataset).length : 0;
+      const resets = document.querySelectorAll('#panel-right .cmp-hd-color-clear').length;
+      const words = [...document.querySelectorAll('#panel-right button, #panel-right .prop-label')].filter((e) => e.getClientRects().length && /^(Reset|초기화)$/.test(e.textContent.trim())).length;
+      const dup = [];
+      for (let c = 0; c < N; c++) { const h = document.getElementById(`cmp-c${c}HdBg-hex`); let a = h?.parentElement;
+        while (a && a.id !== 'panel-right' && a.querySelector(`[id^="cmp-c"][id$="HdBg-hex"]:not(#cmp-c${c}HdBg-hex)`) == null && !a.matches('[data-sec-item], [data-part="item"], .prop-section')) a = a.parentElement;
+        const labs = a ? [...a.querySelectorAll('.prop-label')].filter((e) => e.getClientRects().length).map((e) => e.textContent.trim()).filter(Boolean) : [];
+        labs.forEach((t, i) => { if (labs.indexOf(t) !== i) dup.push(`${c}:${t}`); }); }
+      return { N, resets, words, dup };
+    });
+    expect(s.N, '[전제] 칼럼 수(getComparisonCols)').toBeGreaterThan(0);
+    expect(s.resets, `↺ 수 = 칼럼 수 ${s.N}(겹침 0)`).toBe(s.N);
+    expect(s.words, '보이는 글 «Reset»·«초기화» 단추·라벨 0(↺ 아이콘)').toBe(0);
+    expect(s.dup, '칼럼 항목 안 같은 라벨 두 번 0').toEqual([]);
+  });
   test('G43-5 보이는 Component 라벨·값 한글 0(P13)', async ({ page }) => {
     await G.scene(page, ADD, CLS);
     await G.expectNoHangul(page);
