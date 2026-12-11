@@ -6,10 +6,12 @@
  *        꼴 = Position 절 Alignment(js/props/_helpers.js:363 floatAlignRowHTML — .prop-field-label 위 + .prop-row 하나 안 .prop-align-group 둘)
  *        라벨 = «Cell alignment»(지디 ⓐ — Position «Alignment» 와 한 패널에 같은 이름 둘 금지) · 두 묶음 title «가로 · 모든 열» / «세로 · 블록» 뜻 그대로
  *        범위 = data-scope 를 각 묶음으로(지디 ⓑ) — 열 칩이면 세로 묶음만 숨고 줄은 남는다 · 블록 칩이면 가로 묶음만 숨는다
+ *   ★기대 바뀜(C8 A · 37b2a8c65 · 현빈 13077 · 탑 (가) · 12829 · HINTS-ALIGN-ROW-SORT ⓐ · 지디 OK): 340 «한 줄 + Cell alignment» → 가로 = Component Content 끝(라벨 «가로 정렬») · Layout = 세로 3 만(라벨 0). A1·A2 = 새 자리·라벨·범위로(단언 수·뜻 지킴 · 대상 고르개 13678 = A2)
  *   블럭 셋(지디 ⓒ) — grid · duo · infographic 은 같은 showGridProperties 패널.
  * ⛔고정 대기 0(tests/unit/dom-fixed-wait-census). */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { rpTab } = require('./_comp-tab.js');   // 가로 정렬 = Component Content 끝(data-sec=content) · 세로 3 = Layout(Design) — 칸 보이기·잼 전에 그 탭
 
 /* 그리드 2×2(행 둘 = 둘째 힌트가 뜨는 꼴) — grid-scope-chips 와 같은 장면 */
 async function gridScene(page) {
@@ -44,13 +46,14 @@ const hints = (page) => page.evaluate(() => [...document.querySelectorAll('#pane
   .filter((t) => /잘린 칸 내용|내용이 크면 늘어난다/.test(t)));
 const alignRow = (page) => page.evaluate(() => {
   const h = document.getElementById('grd-halign-group'), v = document.getElementById('grd-valign-group');
-  const rh = h?.closest('.prop-row'), rv = v?.closest('.prop-row'), lab = rh?.previousElementSibling;
+  const rh = h?.closest('.prop-row'), sec = (e) => e?.closest('#panel-right .prop-section[data-sec]')?.dataset.sec ?? null;
   return {
-    has: [!!h, !!v], oneRow: !!rh && rh === rv,
-    label: lab?.classList.contains('prop-field-label') ? lab.textContent.trim() : null,
-    rowLabels: rh ? rh.querySelectorAll('.prop-label').length : null,
-    title: [h?.getAttribute('title') || '', v?.getAttribute('title') || ''],
-    scope: [h?.dataset.scope || null, v?.dataset.scope || null],
+    has: [!!h, !!v],
+    sec: [sec(h), sec(v)],   // 새 설계(C8 A · 13077) — 가로 = Component Content · 세로 = Layout
+    hLabel: rh?.querySelector(':scope > .prop-label')?.textContent.trim() ?? null,   // 가로 줄 라벨
+    cellAlignLabels: [...document.querySelectorAll('#panel-right .prop-field-label, #panel-right .prop-label')].filter((e) => /Cell alignment/i.test(e.textContent)).length,
+    title: [h?.getAttribute('title') || '', v?.closest('[title]')?.getAttribute('title') || ''],   // 세로 title = 묶음 감싸개(div[role=group])
+    scope: [h?.closest('[data-scope]')?.dataset.scope || null, v?.closest('[data-scope]')?.dataset.scope || null],
   };
 });
 const shown = (page, sel) => page.evaluate((sel) => { const el = document.querySelector(sel); return !!el && !!el.offsetParent; }, sel);
@@ -63,11 +66,13 @@ for (const [name, scene] of KINDS) {
     expect(errs).toEqual([]);
   });
 
-  test(`A1 ${name} ⑵ 가로·세로 정렬 = 한 줄 · 라벨 «Cell alignment» · 묶음 title 뜻 그대로`, async ({ page }) => {
+  test(`A1 ${name} ⑵ 가로·세로 정렬 = 새 설계 자리(가로 Content · 세로 Layout) · 라벨 «Cell alignment» 0 · 묶음 title 뜻 그대로`, async ({ page }) => {
     const errs = await scene(page);
     const r = await alignRow(page);
     expect(r.has, '[전제] 가로·세로 묶음 둘 다 있음').toEqual([true, true]);
-    expect({ oneRow: r.oneRow, label: r.label, rowLabels: r.rowLabels }, JSON.stringify(r)).toEqual({ oneRow: true, label: 'Cell alignment', rowLabels: 0 });
+    /* ★기대 바뀜(C8 A · 37b2a8c65 · 현빈 13077 «2줄 → 1줄» · 탑 (가) · 12829 · HINTS-ALIGN-ROW-SORT ⓐ) — 옛 340(12-05) = Layout 한 줄 + 라벨 «Cell alignment» → 가로 = Component Content 끝(라벨 «가로 정렬» · 열 범위) · Layout = 블록 범위 세로 3 만(라벨 0) */
+    expect({ sec: r.sec, hLabel: r.hLabel, cellAlignLabels: r.cellAlignLabels }, JSON.stringify(r)).toEqual({ sec: ['content', 'layout'], hLabel: '가로 정렬', cellAlignLabels: 0 });
+    expect(r.scope, '묶음 범위 — 가로 col · 세로 block').toEqual(['col', 'block']);
     expect(r.title[0], '가로 묶음 title').toMatch(/가로.*모든 열/);
     expect(r.title[1], '세로 묶음 title').toMatch(/세로.*블록/);
     expect(errs).toEqual([]);
@@ -79,10 +84,16 @@ for (const [name, scene] of KINDS) {
 const cellAlignState = (page) => page.evaluate(() => {
   const vis = (el) => !!el && el.getClientRects().length > 0;
   const h = document.getElementById('grd-halign-group'), v = document.getElementById('grd-valign-group');
-  const row = h?.closest('.prop-row'), lab = row?.previousElementSibling;
+  const row = h?.closest('.prop-row');
   const st = (g) => { if (!vis(g)) return '숨음'; const b = [...g.querySelectorAll('button')]; return b.every((x) => !x.disabled) ? '산' : b.every((x) => x.disabled && x.getAttribute('aria-disabled') === 'true' && x.title) ? '흐림' : '섞임'; };
-  return { row: vis(row), h: st(h), v: st(v) };   // 라벨(«Cell alignment»)은 A1 이 맡는다 — C8 부터 A1 이 빨강(앞 형제 구조 어긋남)이라 여기선 안 잰다
+  return { row: vis(row), h: st(h), v: st(v) };   // 라벨은 A1 이 맡는다
 });
+/* 가로(Content) · 세로(Layout) 가 다른 탭이라 둘을 탭마다 잰다 — row = 가로 줄이 늘 보임 · v = 세로 묶음 상태 */
+const cellAlignBoth = async (page) => {
+  await rpTab(page, 'component'); const a = await cellAlignState(page);
+  await rpTab(page, 'design'); const b = await cellAlignState(page);
+  return { row: a.row, h: a.h, v: b.v };
+};
 for (const [name, scene] of KINDS) {
   test(`A2 ${name} ⑵ 대상 범위 — 줄은 늘 보이고 못 받는 묶음만 흐림`, async ({ page }) => {
     const errs = await scene(page);
@@ -101,7 +112,7 @@ for (const [name, scene] of KINDS) {
     for (const [t, [h, v]] of Object.entries(want)) {
       await page.selectOption('#grd-target', t);
       await expect(page.locator('#grd-target')).toHaveValue(t);
-      expect(await cellAlignState(page), `★대상 ${t}`).toEqual({ row: true, h, v });
+      expect(await cellAlignBoth(page), `★대상 ${t}`).toEqual({ row: true, h, v });
     }
     expect(errs).toEqual([]);
   });
