@@ -7,6 +7,7 @@ const { setup, COLS, pickCell, clickCell, cols, cellSel } = require('./_cmpu-har
 // QA 261125 M⑴ — 아래 글은 row.cap 1 인 칸만 그린다(키 없는 글 = 옛 문서 남은 글 · cmp-unify-m5-capkey) ⇒ E1·E2 는 «아래 글을 쓴» 칸 픽스처
 const CAPPED = JSON.parse(JSON.stringify(COLS)); CAPPED[1].rows[0].cap = 1;
 const { waitStableRect } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');
 
 test('E1 글 있는 그림 칸 = 그림 위 + 글 아래 띠 · 글 없는 그림 칸 = 옛 그림(띠·clip 0)', async ({ page }) => {
   const errs = await setup(page, { cols: CAPPED });
@@ -39,10 +40,12 @@ test('E3 패널 Special «Cell» — 고른 글 칸 3개 그림 넣기(글 남�
   await pickCell(page, 0, 1);
   await clickCell(page, 2, 1, ['Shift']);
   await page.waitForFunction(() => (window.cmpGetSelCells?.(document.getElementById(window.__bid)) || []).length === 3, null, { timeout: 3000 });
+  await rpTabFor(page, '#cmp-cell-img-add', 'component');   // ★기대 바뀜(⑥ ea9db622a · «Cell» = Special 절 머리(prop-comparison.js:158) · tabmove-⑥ `comparison … special → component` · 13590)
   await page.waitForSelector('#cmp-cell-img-add', { timeout: 3000 });
   await page.click('#cmp-cell-img-add');
   await expect.poll(async () => (await cols(page)).map(c => c.rows[1].type)).toEqual(['image', 'image', 'image']);
   expect((await cols(page)).map(c => c.rows[1].text), '글은 남는다').toEqual(['a1', 'b1', 'c1']);
+  await rpTabFor(page, '#cmp-cell-img-del', 'component');
   await page.waitForSelector('#cmp-cell-img-del:not([disabled])', { timeout: 3000 });
   await page.click('#cmp-cell-img-del');
   await expect.poll(async () => (await cols(page)).map(c => c.rows[1].type)).toEqual(['text', 'text', 'text']);

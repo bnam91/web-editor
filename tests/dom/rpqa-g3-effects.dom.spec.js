@@ -36,7 +36,8 @@ for (const [name, add, pick, show, p] of CASES) {
     const r = await page.evaluate((p) => {
       const s = document.querySelector('#panel-right .prop-section[data-sec="effects"]');
       const add = document.getElementById(`${p}-fx-add-btn`);
-      const btns = [...s.querySelectorAll('button')].filter((b) => !b.closest('.prop-section-head, .prop-section-header, [data-part="section-head"]') && b !== add && b.dataset.part !== 'fx-open');
+      /* FIXQ-0914 ⓐ·S(지디 OK) — 표준 절 머리 class = .prop-sec-head(_panel-frame 틀 · 접기 «Effects 접기» 단추가 머리에 섬) → 머리 거름에 덧(옛 .prop-section-head 그대로) · 단언 값 무변 */
+      const btns = [...s.querySelectorAll('button')].filter((b) => !b.closest('.prop-section-head, .prop-sec-head, .prop-section-header, [data-part="section-head"]') && b !== add && b.dataset.part !== 'fx-open');
       return { addInSec: !!add && s.contains(add), disabled: !!add?.disabled, why: (add?.title || '').length > 0,
         loose: btns.filter((b) => !b.closest('[data-part="effect-row"]')).map((b) => b.textContent.trim()) };
     }, p);

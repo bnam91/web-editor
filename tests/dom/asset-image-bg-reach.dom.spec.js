@@ -183,7 +183,7 @@ const bgReach = (page) => page.evaluate(() => {
   const sec = secs.find(s => s.dataset.sec === 'fill' || /배경|그라데이션|gradient/i.test(s.innerText));   // ★전제(표준 Fill F2-2): «배경색» 라벨 걷힘 → 절 이름으로도
   if (!sec) return { section: false, panelText: body.innerText.replace(/\s*\n+\s*/g, ' | ') };
   const box = (el) => { const r = el.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; };
-  const swatch = sec.querySelector('.prop-color-swatch');
+  const swatch = sec.querySelector('#asset-bg-color')?.closest('.prop-color-swatch') || null;   // FIXQ-0914 ⓐ·S — 118 RP-ASSET-IMAGE-AS-FILL-01 · 6a7fd29ee: 그림 있는 에셋 Fill 맨 위 = Image 칩(#asset-img-swatch) → 배경 스와치 = #asset-bg-color 의 칩
   /* 「배경을 되돌리는」 버튼 — 배경 절 «안»에서만 찾는다.
      ⛔★«이미지 제거»를 집으면 안 된다. 음성대조(패치본)에서 실제로 그랬다:
        /제거/ 하나로 훑었더니 같은 절의 「이미지 제거」(#asset-remove-btn)를 먼저 집어
@@ -229,8 +229,9 @@ async function openBgPicker(page) {
     await new Promise((r) => requestAnimationFrame(() => r()));   // ★전제(74행 cf680cce1 · 키 없는 새 에셋 = 표준 Fill «칠 없음 + ＋» · 색 칸 안 섬) → ＋ 로 켠 뒤 색 칸(IC 꼴 39353d07d · 사용자가 닿는 길 그대로)
     const body = document.querySelector('#panel-right .panel-body');
     const sec = [...body.querySelectorAll('.prop-section')].find(s => s.dataset.sec === 'fill' || /배경/.test(s.innerText));   // ★전제(표준 Fill F2-2 · 지디 261124): 배경 줄 «배경색» 라벨 걷힘(시안 #mkp-fillstd 겹 줄 = 라벨 없음) → 절 이름(data-sec=fill)으로도
-    const sw = sec && sec.querySelector('.prop-color-swatch');
+    const sw = sec && sec.querySelector('#asset-bg-color')?.closest('.prop-color-swatch');   // FIXQ-0914 ⓐ·S — 118 · 6a7fd29ee(Image 칩이 앞) → 배경 칩
     if (!sw) return null;
+    sw.scrollIntoView({ block: 'center' });   // FIXQ-0914 ⓐ·S — 118 Image 줄이 위에 서며 배경 칩이 창 아래(y 931 > 900)로 밀림 → 사용자처럼 굴려서 누름
     const r = sw.getBoundingClientRect();
     if (r.width < 4 || r.height < 4) return null;   // ⛔0×0 유령은 「있다」로 안 센다
     return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
@@ -403,7 +404,7 @@ test.describe('T-011 이미지 넣은 에셋 블럭 ↔ 배경 그라데이션�
     const swatchBg = await page.evaluate(() => {
       const body = document.querySelector('#panel-right .panel-body');
       const sec = [...body.querySelectorAll('.prop-section')].find(s => s.dataset.sec === 'fill' || /배경/.test(s.innerText));   // ★전제(표준 Fill F2-2 · 지디 261124): 배경 줄 «배경색» 라벨 걷힘(시안 #mkp-fillstd 겹 줄 = 라벨 없음) → 절 이름(data-sec=fill)으로도
-      const sw = sec && sec.querySelector('.prop-color-swatch');
+      const sw = sec && sec.querySelector('#asset-bg-color')?.closest('.prop-color-swatch');   // FIXQ-0914 ⓐ·S — 118 · 6a7fd29ee(Image 칩이 앞) → 배경 칩
       return sw ? getComputedStyle(sw).backgroundImage : '';
     });
     expect(swatchBg, '패널 스와치가 블럭에 칠해진 그라데이션을 안 비춘다').toMatch(/gradient/i);

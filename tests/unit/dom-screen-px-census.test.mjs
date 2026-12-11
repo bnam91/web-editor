@@ -116,7 +116,7 @@ const ROSTER = {
       ⇒ 지디 판정으로 바꿨다 — «제품이 화면 px 로 정의했다»가 «자를 배율 무관하게 만든다»는 아니다.)
      ⚠️명부 열쇠가 «파일:줄» 이라 spec 이 위에서 밀리면 또 빨개진다(138 과 같은 병 · 다음 릴리스 몫 · 지금 안 고침). */
   'fix5-section-memo-t306.dom.spec.js:328': 'risky',
-  'graph-gr1-gradient.dom.spec.js:93': 'risky',
+  'graph-gr1-gradient.dom.spec.js:96': 'risky',   // 줄 번호만(fixq s0fill 둘째 merge 로 :93→:96 · 같은 클론 막대 box 자리)
   'graph-u26-u27.dom.spec.js:82': 'risky',   // ⑥ 탭 고침 rpTab 두 줄로 :80 → :82 (같은 자리)
   'graph-u26-u27.dom.spec.js:87': 'risky',   // ⑥ 탭 고침 rpTab 두 줄로 :85 → :87 (같은 자리)
   /* ★261026 — ★줄이 ★움직였다(:301 → :304 · :300 → :303). ★미카사 0c929f2f(t5-15 가 ★남의 검사 기대값을 고침)이

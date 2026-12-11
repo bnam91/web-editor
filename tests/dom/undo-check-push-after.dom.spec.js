@@ -30,6 +30,9 @@ async function scene(page) {
   return { errs, id };
 }
 const ds = (page, id, keys) => page.evaluate(([id, keys]) => { const b = document.getElementById(id); return keys.map((k) => b.dataset[k] ?? null); }, [id, keys]);
+/* FIXQ-0914 ⓐ·S — ⑤ bb354c521(F5-b · 현빈 13540 ⑨): 범위 안 줌 «테두리» 체크 = 숨은 체크 zm-bd-on(bindCheck · 키 bd 그대로) · 켬/끔 = Stroke 굵기 칸(syncStrokeFold 가 그 체크에 change 를 쏨)
+ *   ⇒ 숨은 체크는 page.check 로 못 누른다 · 재는 것(bindCheck push-after)은 그대로 — 굵기 칸 길과 같은 쏨(checked + change)으로 켬 · 보이는 체크(zm-shadow-on·zm-tx-on)는 옛 page.check */
+const check = async (page, chk) => { if (await page.isVisible('#' + chk)) await page.check('#' + chk); else await page.$eval('#' + chk, (c) => { c.checked = true; c.dispatchEvent(new Event('change')); }); };
 const undo = async (page) => { await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z'); await raf(page); };
 
 /* [체크 id, 저장 키, 뒤따르는 칸(push-after 숫자 칸), 그 칸 저장 키, 넣을 값] */
@@ -43,7 +46,7 @@ for (const [chk, key, field, fkey, val] of CASES) {
   test(`U1 ${chk} — 켬 → ${fkey} ${val} → ⌘Z = ${fkey} 만 되돌림(켬 남음) → ⌘Z = 끔`, async ({ page }) => {
     const { errs, id } = await scene(page);
     const s0 = await ds(page, id, [key, fkey]);
-    await page.check('#' + chk); await raf(page);
+    await check(page, chk); await raf(page);
     const s1 = await ds(page, id, [key, fkey]);
     await page.waitForSelector(field, { state: 'attached' });
     await fillChange(page, field, val); await raf(page);
@@ -63,7 +66,7 @@ for (const [chk, key, field, fkey, val] of CASES) {
   test(`U2 ${chk} — 켬이 마지막 동작 · ⌘Z 한 걸음(끝 표본)`, async ({ page }) => {
     const { errs } = await scene(page);
     await fillChange(page, '#zm-curve-num', '120'); await raf(page);   // 앞 칸 = push-after 편집(병이 서는 조건)
-    await expectOneUndoStep(page, async () => { await page.check('#' + chk); }, `${chk} 켬`);
+    await expectOneUndoStep(page, async () => { await check(page, chk); }, `${chk} 켬`);
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }

@@ -3,6 +3,7 @@
  * 실행(인텔 자물쇠): npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 --reporter=line tests/dom/rpqa-shared-s9.dom.spec.js */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');   // FIXQ-0914 ⓐ·S S9 — ⑥ f6 켬: 로렐 카드 잎 색 = content(tabmove-⑥ #lrl-cell-leaf-0-color notab→component · 13590) → Component 탭에서 잼
 
 async function insert(page, entry, arg) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -18,6 +19,7 @@ async function insert(page, entry, arg) {
 
 test('S9 laurel 칸 카드 잎 색상 칸 잘림 0', async ({ page }) => {
   const errs = await insert(page, 'addLaurelBlock');
+  await rpTabFor(page, '#panel-right .prop-cell-card .prop-color-field', 'component');
   const r = await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-cell-card .prop-color-field')].filter((f) => f.offsetParent).map((f) => {
     const row = f.closest('.prop-color-row, .prop-row'), fr = f.getBoundingClientRect(), rr = row.getBoundingClientRect();
     const a = f.querySelector('.prop-color-alpha, input[type="number"], .prop-color-alpha-input'); const ar = a?.getBoundingClientRect();

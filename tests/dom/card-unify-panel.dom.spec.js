@@ -5,7 +5,8 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js card-unify-panel --workers=1 */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
-const { clickCard } = require('./_card-click.js');   // 79 덧 — 카드 누르기 한 곳(창 가운데 → 멈춤 → 점 → 그 카드 단언 → 누름)
+const { clickCard } = require('./_card-click.js');
+const { rpTabFor } = require('./_comp-tab.js');   // FIXQ-0914 ⓐ·S — ⑥ f6 켬(13590 · MISSING-⑥:138): #cvbsel-bg-hex = special «Card» · #cvbsel-scope = content → Component 탭   // 79 덧 — 카드 누르기 한 곳(창 가운데 → 멈춤 → 점 → 그 카드 단언 → 누름)
 
 const SEC = `<div class="section-block" id="sP" data-section="1" data-name="sP"><div class="section-hitzone"></div><div class="section-inner" id="innerP">
   <div id="slotP"></div></div></div>`;
@@ -44,6 +45,7 @@ test('P1 두 장 고르고 카드 배경 바꿈 → 그 두 장만 · ⌘Z 한 �
   const { id, errs } = await setup(page);
   await pickCards(page, id, [0, 2]);
   expect(await page.evaluate(() => document.querySelector('#panel-right .prop-block-name')?.textContent), '머리 = 고른 카드 수').toContain('2');
+  await rpTabFor(page, '#cvbsel-bg-hex', 'component');
   await setHex(page, '#cvbsel-bg-hex', 'FF0000');
   const c = await cardsOf(page, id);
   expect(c.map((x) => x.cellBg), '0·2 만 바뀜').toEqual(['#ff0000', '', '#ff0000', '#112233']);
@@ -73,8 +75,11 @@ test('P2 다른 값 = Mixed · 테두리 일괄 · 맞춤 일괄 · 새 장 키 
 test('P3 글자색 = 장 키(labelPos top → titleColorTop · 설명 칩 → descColorTop)', async ({ page }) => {
   const { id, errs } = await setup(page, { labelPos: 'top' });
   await pickCards(page, id, [1]);
+  await rpTabFor(page, '#cvbsel-text-hex', 'design');
   await setHex(page, '#cvbsel-text-hex', '0000FF');
+  await rpTabFor(page, '#cvbsel-scope', 'component');
   await page.click('#cvbsel-scope [data-scope="desc"]');
+  await rpTabFor(page, '#cvbsel-text-hex', 'design');
   await setHex(page, '#cvbsel-text-hex', '00FFFF');
   const c = await cardsOf(page, id);
   expect([c[1].titleColorTop, c[1].descColorTop], '카드 2 만').toEqual(['#0000ff', '#00ffff']);
