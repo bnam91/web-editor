@@ -40,6 +40,9 @@ const frames2 = (page) => page.waitForFunction(() => new Promise(r => requestAni
 test('D1·D2·D3 칸 → 칸 끌어 놓기 한 번 = dragend 중 buildLayerPanel ≤1 · pushHistory ≤1 · 결과 그대로', async ({ page }) => {
   const { errs, host } = await scene(page);
   await waitStableRect(page, `#${host}`); await waitStableRect(page, '#tDrag');
+  /* FIXQ-0914 ⓐ·V(지디 판정) — D2 이력 = 사용자 뜻: 끌기 «앞» 동작 하나(섹션에 글 넣기 = 실 삽입 길 · 이력 한 칸)를 먼저 둔다 → ⌘Z 두 번째가 되돌릴 것이 있게 */
+  await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; window.selectSection(document.querySelector('.section-block')); window.addTextBlock('body', { content: '앞 동작' }); window.selectBlock('tDrag'); });
+  await frames2(page); await waitStableRect(page, '#tDrag');
   const s = await box(page, '#tDrag'), to = await box(page, `#${host} > :nth-child(2)`);
   await page.evaluate(() => { const n = window.__p15; n.build = 0; n.push = 0; n.buildInDragend = 0; n.dragends = 0; });
   await page.mouse.move(s.x, s.y); await page.mouse.down(); await page.mouse.move(s.x + 10, s.y + 10, { steps: 3 });
@@ -54,7 +57,18 @@ test('D1·D2·D3 칸 → 칸 끌어 놓기 한 번 = dragend 중 buildLayerPanel
   expect(n.dragends, '전제 — dragend 사건 1번').toBe(1);
   expect(await page.evaluate((id) => document.getElementById('tDrag').closest('[data-grid-cell]') === document.getElementById(id).children[1], host), 'D3 결과 — 글자 블럭은 칸 2').toBe(true);
   expect(n.buildInDragend, 'D1 dragend 사건 하나 동안 buildLayerPanel ≤ 1').toBeLessThanOrEqual(1);
-  expect(n.push, 'D2 놓기 한 번 동안 pushHistory ≤ 1').toBeLessThanOrEqual(1);
+  /* ★기대 바뀜(FIXQ-0914 ⓐ·V · 지디 판정): D2 = pushHistory 셈(드래그는 «양쪽 끝» 표본 · js/CLAUDE.md 히스토리 규약 = 2 가 정본) 대신 사용자 뜻 셋 —
+   *   ⌘Z 한 번 = 끌기 전 · ⌘⇧Z 한 번 = 끌기 뒤 · ⌘Z 두 번째 = 끌기 앞 동작(글 넣기)이 되돌려짐(빈 칸 없음). 셋째 빨강 = 이력 한 칸 남는 앱 고장(ⓑ) */
+  const where = () => page.evaluate((id) => { const t = document.getElementById('tDrag'), h = document.getElementById(id);
+    return { cell: t ? [...h.children].indexOf(t.closest('[data-grid-cell]')) : null, prev: [...document.querySelectorAll('.text-block')].some((e) => e.textContent.includes('앞 동작')) }; }, host);
+  expect(await where(), '[전제] 끌기 뒤 = 칸 2 · 앞 동작 있음').toEqual({ cell: 1, prev: true });
+  await page.keyboard.press('Meta+z'); await frames2(page);
+  expect(await where(), 'D2 ⌘Z 한 번 = 끌기 전(칸 1 · 앞 동작 그대로)').toEqual({ cell: 0, prev: true });
+  await page.keyboard.press('Meta+Shift+z'); await frames2(page);
+  expect(await where(), 'D2 ⌘⇧Z 한 번 = 끌기 뒤(칸 2)').toEqual({ cell: 1, prev: true });
+  await page.keyboard.press('Meta+z'); await frames2(page);
+  await page.keyboard.press('Meta+z'); await frames2(page);
+  expect(await where(), 'D2 ⌘Z 두 번째 = 끌기 앞 동작이 되돌려짐(빈 칸 없음 · 끌기도 되돌려진 채)').toEqual({ cell: 0, prev: false });
   expect(n.build, 'D2 놓기 한 번 동안 buildLayerPanel 합 ≤ 2').toBeLessThanOrEqual(2);
   expect(errs).toEqual([]);
 });

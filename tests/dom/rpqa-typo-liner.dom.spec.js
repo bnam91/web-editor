@@ -54,7 +54,7 @@ test('C2 외곽선 색 = 표준 색 칸(스와치 + HEX) · id 그대로', async
 
 test('C3 HEX 칸 → strokeColor · 스와치 값 · change = ⌘Z 한 칸', async ({ page }) => {
   const errs = await scene(page);
-  const hexSel = '#liner-controls-section .prop-color-field:has(#lnr-outline-color) input.prop-color-hex';
+  const hexSel = '#lnr-stroke-section .prop-color-field:has(#lnr-outline-color) input.prop-color-hex';   // FIXQ-0914 ⓐ·S(지디) — 라이너 외곽선 = Curve(#liner-controls-section) → Design 표준 Stroke 절(#lnr-stroke-section) · 현빈 13540 ② · d141b92f8 · id·키 무변
   expect(await page.locator(hexSel).count(), 'HEX 칸').toBe(1);
   /* strokeColor 는 두께 > 0 일 때만 저장된다(liner-transform serialize · liner-arc R5 와 같은 순서) */
   await page.locator('#lnr-outline-width').evaluate((e) => { e.value = '3'; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); });
