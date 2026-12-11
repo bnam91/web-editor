@@ -36,7 +36,7 @@ test('A3 K1 frame — Free|Stack 칩 = Type 띠 첫 줄 · Layout 엔 없음', a
 test('A3 K2 mockup 기기 select — 이 블럭 바뀜 · ⌘Z 한 칸', async ({ page }) => {
   const errs = await scene(page, "await window.addDeviceMockupBlock('iphone', 360); const b = document.querySelector('#canvas .mockup-block'); window.selectBlock?.(b.id); window.showMockupProperties(b); window.clearHistory?.();", '#mkp-device-select, #mkp-change-device-btn');
   expect(await firstPick(page)).toBe('mkp-device-select');
-  await rpTabFor(page, '#mkp-device-select');   // ★③ f3 켬(COMP_TAB_FAMILY.f3 · 현빈 13590): 목업 기기 select = Kind 띠 = Component 탭
+  await rpTabFor(page, '#mkp-device-select', 'component');   // ★③ f3 켬(COMP_TAB_FAMILY.f3 · 현빈 13590): 목업 기기 select = Kind 띠 = Component 탭
   await page.selectOption('#mkp-device-select', 'browser');
   const dev = () => page.evaluate(() => document.querySelector('#canvas .mockup-block').dataset.device);
   expect(await dev()).toBe('browser');
@@ -49,7 +49,7 @@ test('A3 K2 mockup 기기 select — 이 블럭 바뀜 · ⌘Z 한 칸', async (
 test('A3 K3 cert 격자 고르기 = Type 띠', async ({ page }) => {
   const errs = await scene(page, "window.addCertBlock();", '#crt-mode');
   if (await page.evaluate(() => document.getElementById('crt-mode').value) !== 'grid') await page.selectOption('#crt-mode', 'grid');
-  await rpTabFor(page, '#crt-grid-picker');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
+  await rpTabFor(page, '#crt-grid-picker', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await page.waitForSelector('#crt-grid-picker');
   expect(await secOf(page, 'crt-grid-picker')).toBe('kind');
   expect(errs, errs.join(' | ')).toEqual([]);

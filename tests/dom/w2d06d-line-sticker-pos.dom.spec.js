@@ -25,6 +25,7 @@ const crypto = require('crypto');
 const { execFileSync } = require('child_process');
 const { ROOT, waitStableRect } = require('./_root-harness.js');
 const { rpTabFor } = require('./_comp-tab.js');   // ⑤ f5 켬(a95404185 · 현빈 13590): 스티커·주석·줌의 Kind/Content/Special 칸 = Component 탭 — 칸 누르기 전 rpTabFor(탭만 바꿈 · 단언 0 뺌/약화 0)
+const RPTF_TAB = { "#stk-arrow-thick-num": 'design', "#stk-hlb-thick-num": 'component' };   // ② 변수 셀렉터 기대 탭(규칙 = 절 이름 · 녹음 612edbddf) · 없는 셀렉터 = undefined → 빨강
 
 const ORIGIN = 'http://goditor.dom.test';
 const VIEW = { width: 1440, height: 900 };
@@ -283,7 +284,7 @@ for (const c of [{ cell: 'O7', label: 'Highlight', num: '#stk-hlb-thick-num', v:
     const L = await insSticker(page, c.label);
     expect(await pollTrue(page, (sel) => !!document.querySelector(sel), c.num), `전제: 우측 패널 두께 칸 ${c.num}`).toBe(true);
     const p0 = await pos(page, L);
-    await rpTabFor(page, c.num); await page.fill(c.num, String(c.v), { timeout: 10000 });
+    await rpTabFor(page, c.num, RPTF_TAB[c.num]); await page.fill(c.num, String(c.v), { timeout: 10000 });
     await page.press(c.num, 'Enter');
     expect(await pollTrue(page, ([i, v]) => Number(document.getElementById(i).dataset.thickness) === v, [L, c.v]), `전제: 두께가 ${c.v} 가 됐다`).toBe(true);
     await stableTwice(page, `[id="${L}"]`);
@@ -300,7 +301,7 @@ test('W06D O6 Sticker → 패널 «선 형광펜» 으로 바꿈', async ({ page
   const S = await insSticker(page, 'Sticker');
   expect(await pollTrue(page, () => !!document.querySelector('#stk-shape-group [data-shape="highlightB"]')), '전제: 우측 패널 모양 단추(선 형광펜)').toBe(true);
   const before = await page.evaluate((i) => { const d = document.getElementById(i).dataset; return { x: d.x, y: d.y, shape: d.shape }; }, S);
-  await rpTabFor(page, '#stk-shape-group'); await page.click('#stk-shape-group [data-shape="highlightB"]', { timeout: 10000 });
+  await rpTabFor(page, '#stk-shape-group', 'component'); await page.click('#stk-shape-group [data-shape="highlightB"]', { timeout: 10000 });
   expect(await pollTrue(page, (i) => document.getElementById(i).dataset.shape === 'highlightB', S), '전제: 모양이 선 형광펜이 됐다').toBe(true);
   await stableTwice(page, `[id="${S}"]`);
   const p1 = await pos(page, S);

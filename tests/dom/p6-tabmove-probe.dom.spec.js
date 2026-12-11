@@ -6,6 +6,7 @@
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 const { rpTab, rpTabFor } = require('./_comp-tab.js');
+const RPTF_TAB = { "#chb-color-left-hex": 'component', "#crt-float-toggle": 'design', "#crt-fx-rot-number": 'design', "#crt-fx-shadow": 'design', "#crt-fx-target": 'design', "#crt-fx-tilt-number": 'design', "#crt-gapx-number": 'design', "#crt-gapy-number": 'design', "#crt-sheeth-number": 'design', "#cvb-img-shape-group": 'component', "#cvb-title-color-hex": 'component', "#grb-grid-hex": 'design', "#mdl-bw-number": 'design', "#mdl-isize-number": 'component', "#rdl-end-number": 'design', "#rdl-item-label": 'component', "#stb-title-color-hex": 'component' };   // ② 변수 셀렉터 기대 탭(규칙 = 절 이름 · 녹음 612edbddf) · 없는 셀렉터 = undefined → 빨강
 
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const GRAPH_PREP = (extra) => `b.dataset.pieName='1'; b.dataset.pieRank='1'; ${extra || ''} window.renderGraph(b); window.showGraphProperties(b);`;
@@ -93,7 +94,7 @@ for (const [kind, entry, opts, cls, prep, sels] of PAIRS_ANY) {
       await raf(page);
       const f = page.locator(`#panel-right ${sel}`).first();
       await expect(f, `★${kind} ${sel} — 패널에 그려졌다(attached)`).toBeAttached();
-      await rpTabFor(page, sel);
+      await rpTabFor(page, sel, RPTF_TAB[sel]);
       const sel2 = await f.evaluate((e) => (e.matches('input[type=checkbox]') ? e.closest('label') || e : e).tagName);   // 체크 = 칸(0 크기) 대신 감싼 label 로 봄
       const vis = sel2 === 'LABEL' ? page.locator(`#panel-right label:has(${sel})`).first() : f;
       await expect(vis, `★${kind} ${sel} — 제 절 탭에서 보인다(visible)`).toBeVisible();

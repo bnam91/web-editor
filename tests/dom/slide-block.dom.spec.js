@@ -27,8 +27,9 @@ const { test, expect } = require('@playwright/test');
 const { rpTabFor } = require('./_comp-tab.js');
 const { bootApp } = require('./_root-harness.js');
 /* 현빈 12765 Q2 — GIF 단추 = 표준 GIF 절 몸(첫 접힘) · 누르기 전 사람 길대로 절 머리 접기 단추(＋)를 누름(펼쳐 있으면 그대로) */
-const openGif = async (page) => { await page.waitForSelector('#open-anim-btn', { state: 'attached' }); await rpTabFor(page, '#open-anim-btn');   /* ★기대 바뀜(⑥ · 지디 261210 · 13590) — GIF 절 = Design 탭(rpTabFor: special:GIF 뺌) · 패널이 Component 보기로 열리면 접기 단추 숨음 */
-  const t = page.locator('#panel-right .prop-section[data-sec="gif"] > .prop-sec-head [data-fold-for]'); if ((await t.count()) && (await t.getAttribute('aria-expanded')) !== 'true') await t.click(); };
+const openGif = async (page) => { await page.waitForSelector('#open-anim-btn', { state: 'attached' }); await rpTabFor(page, '#open-anim-btn', 'design');   /* ★기대 바뀜(⑥ · 지디 261210 · 13590) — GIF 절 = Design 탭(rpTabFor: special:GIF 뺌) · 패널이 Component 보기로 열리면 접기 단추 숨음 */
+  const t = page.locator('#panel-right .prop-section[data-sec="gif"] > .prop-sec-head [data-fold-for]'); if ((await t.count()) && (await t.getAttribute('aria-expanded')) !== 'true') await t.click();
+  await expect(page.locator('#open-anim-btn'), '★GIF 단추 = Design 보기 · 펼친 GIF 절에서 보임(펼치기 전 숨음 = 접힘 상태 · C8 9cb66a7b9 도 같음 — 지디 ① 재현 12-11)').toBeVisible(); };
 
 /** 빨강·파랑 PNG 를 페이지 캔버스로 만들어 받는다(파일창에 넣을 바이트 · 가짜 읽기 IPC 값). */
 async function pngs(page) {
@@ -69,7 +70,7 @@ async function addPhotoSlide(page) {
   await expect(page.locator('#sld-add'), '[전제] 오른쪽 패널 = 사진 줄').toHaveCount(1);
 }
 async function addPhoto(page, buf, name) {
-  await rpTabFor(page, '#sld-add');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
+  await rpTabFor(page, '#sld-add', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.click('#sld-add')]);
   await fc.setFiles([{ name, mimeType: 'image/png', buffer: buf }]);
 }

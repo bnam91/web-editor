@@ -50,7 +50,7 @@ for (const shape of ['coin', 'arrow']) {
 
 test('D9 둘레 글자 placeholder 잘림 0', async ({ page }) => {
   const errs = await sticker(page, { shape: 'circle' });
-  await rpTabFor(page, '#stk-ring-text');   // ★f5 켬 13590
+  await rpTabFor(page, '#stk-ring-text', 'component');   // ★f5 켬 13590
   const r = await page.evaluate(() => { const i = document.getElementById('stk-ring-text'), cs = getComputedStyle(i);
     const ctx = document.createElement('canvas').getContext('2d'); ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
     const avail = i.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);

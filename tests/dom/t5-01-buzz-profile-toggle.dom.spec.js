@@ -53,7 +53,7 @@ const faces = (page, fid) => page.evaluate((fid) => {
 async function clickToggle(page) {
   const lab = page.locator('#bzf-section label.ui-check:has(#bzf-pf-on)');
   await expect(lab, '토글이 있다').toHaveCount(1);
-  await rpTabFor(page, '#bzf-pf-on');
+  await rpTabFor(page, '#bzf-pf-on', 'component');
   await lab.scrollIntoViewIfNeeded();
   const r = await lab.boundingBox();
   await clickAt(page, r.x + r.width / 2, r.y + r.height / 2, { sel: '#bzf-section label.ui-check:has(#bzf-pf-on)' }, { label: '프로필 토글' });
@@ -94,7 +94,7 @@ test('E ★켠 뒤 이모지 일괄 → 체크 원 6 이 이모지 6 으로 채�
   const { errs, fid } = await setup(page);
   await clickToggle(page);
   await expect.poll(async () => (await faces(page, fid)).filter((x) => x.kind === 'empty').length).toBe(6);
-  await rpTabFor(page, '#bzf-pf-emoji');
+  await rpTabFor(page, '#bzf-pf-emoji', 'component');
   const em = page.locator('#bzf-pf-emoji');
   await em.scrollIntoViewIfNeeded(); await em.click(); await page.keyboard.type('😊'); await page.keyboard.press('Enter');
   await expect.poll(async () => (await faces(page, fid)).filter((x) => x.kind === 'emoji').length, { message: '★이모지 6' }).toBe(6);

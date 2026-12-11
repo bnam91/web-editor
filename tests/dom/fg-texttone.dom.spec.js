@@ -80,7 +80,7 @@ test('X5 Figma JSON 칸 글 색 = 자동 색', async ({ page }) => {
   expect(errs, errs.join('\n')).toEqual([]);
 });
 
-test('G1 [지킴] 그리드 아닌 보통 프레임 어두운 바탕 위 글 = 무변', async ({ page }) => {
+test('G1 [지킴→294 꼴] 그리드 아닌 보통 프레임 어두운 바탕 위 글 = 자동 대비(294 정본)', async ({ page }) => {
   const { errs } = await scene(page);
   const r = await page.evaluate(async () => {
     window.deselectAll(); window.selectSection(document.querySelector('.section-block')); window._activeFrame = null;
@@ -94,7 +94,9 @@ test('G1 [지킴] 그리드 아닌 보통 프레임 어두운 바탕 위 글 = �
     return { grid: !!tb.closest('[data-layout="grid"]'), fbg: getComputedStyle(f).backgroundColor, before, after: [e.style.color, getComputedStyle(e).color], mark: e.dataset.toneAuto ?? null };
   });
   expect([r.grid, r.fbg]).toEqual([false, 'rgb(17, 17, 17)']);   // [전제] 그리드 밖 · 그 프레임이 정말 어두워졌다
-  expect([r.after, r.mark]).toEqual([r.before, null]);
+  /* 294 FRAME-TEXT-AUTO-TONE-01(0.9.13 · 208877ceb ⓐ «MCP updateFrameBlock 배경 키(bg·bgImage·bgOpacity)») — 보통 프레임 칠이 어두워지면 그 안 글도 자동 대비(인라인 #fff + 표식).
+   * 옛 기대(«보통 프레임 글 무변»)는 294 앞(11-26) 기준이라 낡음 → 294 꼴로: 밝아진다. 그리드 아님(위 전제) = 이 spec 의 «그리드 칸만 자동 대비» 가 아니라 «프레임 일반 정본» 몫. */
+  expect([r.after, r.mark]).toEqual([['rgb(255, 255, 255)', 'rgb(255, 255, 255)'], 'rgb(255, 255, 255)']);
   expect(errs, errs.join('\n')).toEqual([]);
 });
 

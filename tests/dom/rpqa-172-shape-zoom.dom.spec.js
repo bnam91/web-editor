@@ -30,7 +30,7 @@ const labels = async (page) => { await rpTab(page, 'design'); const d = await la
 
 test('A20 별 꼭짓점 둥글기 라벨 잘림 0 · title', async ({ page }) => {
   const errs = await shape(page, 'star');
-  await rpTabFor(page, '#shape-star-round-num');   // ★f4 켬 13590: 별 둥글기 = Kind 절 = Component — Design 에선 숨어 scrollWidth 0 ≤ clientWidth 0 으로 헛초록이던 것 · 보이는 라벨을 잰다(빨강이면 B)
+  await rpTabFor(page, '#shape-star-round-num', 'component');   // ★f4 켬 13590: 별 둥글기 = Kind 절 = Component — Design 에선 숨어 scrollWidth 0 ≤ clientWidth 0 으로 헛초록이던 것 · 보이는 라벨을 잰다(빨강이면 B)
   expect(await page.evaluate(() => !!document.getElementById('shape-star-round-num').closest('.prop-row').querySelector('.prop-label').offsetParent), '[전제] 라벨이 보인다(헛초록 막음)').toBe(true);
   const r = await page.evaluate(() => { const n = document.getElementById('shape-star-round-num'); const l = n.closest('.prop-row').querySelector('.prop-label');
     return { text: l.textContent.trim(), title: l.getAttribute('title') || '', sw: l.scrollWidth, cw: l.clientWidth, aria: n.getAttribute('aria-label') }; });

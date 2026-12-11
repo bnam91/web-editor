@@ -13,6 +13,7 @@
  *   ⑥ prop-step.js 패딩 배선(setL)을 지우면 V-S2 빨강. */
 const { test, expect } = require('@playwright/test');
 const { rpTab, rpTabFor } = require('./_comp-tab.js');
+const RPTF_TAB = { "#rdl-marker": 'component', "#rdl-shape": 'component' };   // ② 변수 셀렉터 기대 탭(규칙 = 절 이름 · 녹음 612edbddf) · 없는 셀렉터 = undefined → 빨강
 const { bootApp } = require('./_root-harness.js');
 const { loadSectionSpec, readPanel, judgePanel } = require('./_panel-sections.js');
 const SPEC = loadSectionSpec();
@@ -87,7 +88,7 @@ test.describe('radial', () => {
       const errs = await scene(page);
       const id = await add(page, 'radial-block', 'addRadialBlock');
       await open(page, 'showRadialProperties', id);
-      if (typeof btn !== 'string') await rpTabFor(page, btn[0]);   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 변형 드롭다운 = Kind(Component 탭)
+      if (typeof btn !== 'string') await rpTabFor(page, btn[0], RPTF_TAB[btn[0]]);   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 변형 드롭다운 = Kind(Component 탭)
       expect(typeof btn === 'string' ? await click(page, btn) : (await page.selectOption(btn[0], btn[1])).length === 1, `[전제] ${btn}`).toBe(true);
       expect((await ds(page, id))[want[0]]).toBe(want[1]);
       for (const idx of [undefined, 0]) {

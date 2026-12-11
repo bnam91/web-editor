@@ -163,13 +163,13 @@ const tailBelow = (page, id) => page.evaluate((id) => {
 }, id);
 /** 프레임 패널 Size › 높이 숫자 칸에 값을 친다(사용자가 높이를 바꾸는 길). */
 async function setFrameHeight(page, fid, h) {
-  await rpTabFor(page, '#ss-height-num');   // ① f1 켬 — Size = Design 탭
+  await rpTabFor(page, '#ss-height-num', 'design');   // ① f1 켬 — Size = Design 탭
   const num = page.locator('#ss-height-num');
   await num.scrollIntoViewIfNeeded();
   await num.fill(String(h));
   await num.press('Enter');
   await expect.poll(() => page.evaluate((fid) => document.getElementById(fid).dataset.height, fid), { message: `전제: 프레임 높이가 ${h} 이 됐다` }).toBe(String(h));
-  await rpTabFor(page, '#bzf-section');   // 버즈면 Buzz 절 탭으로 되돌림(다음 단계가 Buzz 칸을 누름)
+  await rpTabFor(page, '#bzf-section', 'component');   // 버즈면 Buzz 절 탭으로 되돌림(다음 단계가 Buzz 칸을 누름)
 }
 const pickStyle = async (page, fid, key) => {
   await page.locator('#bzf-style').selectOption(key);
@@ -1141,7 +1141,7 @@ test('BZ-23 1013t2D2⒜ 알약 스타일의 프레임 기본 배경 = 솔리드 
   expect((await stateOf(page, fid)).attrs['data-buzz-style'], '전제: 삽입 기본은 카드다(알약으로 바로 들어오지 않는다)').toBe('card');
   await pickStyle(page, fid, 'pill');
   expect(await bgOf(page, fid), '알약: 프레임 배경이 솔리드 #5f564e 이고 배경 그림(그라데이션)이 없다').toEqual({ data: '#5f564e', color: PILL_SOLID, image: 'none' });
-  await rpTabFor(page, '#ss-bg-hex');
+  await rpTabFor(page, '#ss-bg-hex', 'design');
   await expect(page.locator('#ss-bg-hex'), '패널 Background 배경색 글자 칸이 실제 색이다(그라데이션 자리 채움 FFFFFF 가 아니다)').toHaveValue(/^#?5f564e$/i);
   /* 낱개는 그대로 — 흰 26% · 테두리 흰 55% 2px · 뒤 흐림 10px · 깊이 3단 */
   const pills = await page.evaluate((fid) => [...document.getElementById(fid).querySelectorAll(':scope > .row > .modal-block')].map((m) => {
@@ -1259,7 +1259,7 @@ test('BZ-25 1013t2D2⒞ Buzz 절 「배경」 묶음 — 그라데이션 프리�
   await page.locator('#bzf-bg [data-val="solid"]').click();
   await expect.poll(() => bgOf(page, fid), { message: '솔리드 단추 → #5f564e 로 돌아오고 그림이 없다' }).toEqual({ data: '#5f564e', color: PILL_SOLID, image: 'none' });
   expect(await bgGroupOf(page)).toEqual({ vals: ['solid', 'gradient'], active: ['solid'] });
-  await rpTabFor(page, '#ss-bg-hex');
+  await rpTabFor(page, '#ss-bg-hex', 'design');
   await expect(page.locator('#ss-bg-hex'), 'Background 배경색 칸도 되읽혔다').toHaveValue(/^#?5f564e$/i);
   expect(await bgOf(page, copyId), '사본은 그대로 그라데이션(원본만 바뀐다)').toEqual(GRAD);
   expect([errs, errs2]).toEqual([[], []]);
@@ -1322,7 +1322,7 @@ test('BZ-27 1013t2D1⒝ 새 버즈는 「패딩 제외」가 켜져 있다 — �
   await wnum.press('Tab');
   const wide = await stateOf(page, fid);
   expect(wide.rows.every((r) => r.ow > a.innerW - a.padL - a.padR) && outsideOf(wide).length === 0, `전제: 말풍선 폭(${wide.rows[0].ow})이 끈 뒤의 프레임 폭(${a.innerW - a.padL - a.padR})보다 넓고, 지금은 다 안에 있다`).toBe(true);
-  await rpTabFor(page, '#ss-fullbleed-toggle');
+  await rpTabFor(page, '#ss-fullbleed-toggle', 'design');
   const sw = page.locator('label.ui-check:has(#ss-fullbleed-toggle)');
   await sw.scrollIntoViewIfNeeded();
   await sw.click();
@@ -1393,7 +1393,7 @@ test('BZ-29 1013t2D 게이트 — 버즈 «아닌» 보통 자유배치 프레�
   expect([off0.flag, off0.cw, off0.toggle], '전제: 패딩 제외 꺼짐 · 프레임이 패딩 안쪽 폭 · 스위치를 누를 수 있다').toEqual([null, off0.innerW - off0.padL - off0.padR, [false, false]]);
   const right = kids0[1][5] + kids0[1][7];
   expect(right > off0.cw && right <= off0.innerW, `전제: 둘째 모달의 오른쪽 끝(${right})이 끈 폭(${off0.cw}) 밖으로 걸치고 켠 폭(${off0.innerW}) 안에는 든다`).toBe(true);
-  await rpTabFor(page, '#ss-fullbleed-toggle');
+  await rpTabFor(page, '#ss-fullbleed-toggle', 'design');
   const sw = page.locator('label.ui-check:has(#ss-fullbleed-toggle)');
   await sw.scrollIntoViewIfNeeded();
   /* 켬 */
