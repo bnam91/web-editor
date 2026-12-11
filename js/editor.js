@@ -4842,6 +4842,7 @@ window.clearSelectionMarks = clearSelectionMarks;
 
 function deselectAll() {
   clearMultiSel();
+  window.frameGridClearPicks?.();   // 13249 중1 — 고름을 새로 시작하는 길(레이어 맨클릭 등)이면 여러 칸 PICK 도 풂(남으면 다음 패널 입력이 옛 칸들로 퍼짐) · ⌘Z 되살림은 이 뒤 fgPicks 로 다시 붙임
   window._enteredFrame?.classList?.remove('frame-entered');
   window._enteredFrame = null;   // ★프레임 더블클릭 «들어간 프레임» 표시도 같이 푼다(R4 나가기 = 지금 동작 그대로 · drag-utils.js R1 머리말)
   _lastClickedBlock = null;
