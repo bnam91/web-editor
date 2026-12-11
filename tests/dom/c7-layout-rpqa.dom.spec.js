@@ -9,6 +9,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 --reporter=line tests/dom/c7-layout-rpqa.dom.spec.js */
 const { test, expect } = require('@playwright/test');
 const { NN, scenes, base, lostIds, openBlock } = require('./_c7-scene.js');
+const { judgeAll, lostBad } = require('./_c7-allow.js');
 
 const ASSET = ['14', '15', '16', '17', '18', '19'], SHAPE = ['25', '27'];
 const R = {};
@@ -59,12 +60,30 @@ test('[판정] 바탕 대조 — 단계마다 expect.soft(빨강 하나가 뒤 �
   });
   await test.step('L6 그 밖 블럭 Layout 바이트 = 바탕 · L7 칸 id ⊇ 바탕', async () => {
   const B = base(), skip = ['12', ...ASSET, ...SHAPE, '69'];
-  const d = NN.filter((n) => !skip.includes(n) && (R[n].sec.layout || '') !== (B[n].sec.layout || ''));
-  console.log('L6', d.join(',') || '0');
-  expect.soft(d, '★그 밖 블럭 Layout 바이트 = 바탕').toEqual([]);
+  /* ★기대 바뀜(②시험 · 지디 판정 12-12 · C7-BASE-DIFF-0914) — 「바탕과 바이트 같음」 → 「허용 변화 목록(_c7-allow.js: 블럭 × 칸 id × 커밋 sha·현빈 번호) 밖 바뀜 0」
+   *  (C8 A 정렬 이사 13077 · f6 켬 13590 · Grid picker 13671 …로 18 블럭 Layout 이 일부러 바뀜 · 스냅샷 c7-base.json 손 0 · 블럭·절 통째 허용 0) */
+  const d = judgeAll(R, B, NN, skip);
+  console.log('L6', d.length ? d.join(' | ') : '0');
+  expect.soft(d, '★그 밖 블럭 Layout = 바탕 + 허용 변화 목록(블럭×칸 id×갈래)뿐').toEqual([]);
   const lost = lostIds(R, B, NN);
-  expect.soft(lost.map(([n, l]) => `${n}(${l.slice(0, 5).join('/')})`), '★칸 id 사라짐 0').toEqual([]);
+  /* ★기대 바뀜(②시험 · 지디 12-12) — 사라진 칸 id = 허용 목록(_c7-allow.js LOST_ALLOW: 블럭 × id × 갈래 sha) 밖 0 — ② U2·U4 · R9 칩 고르개 · F5-a */
+  expect.soft(lostBad(lost), '★칸 id 사라짐 = 허용 목록 밖 0').toEqual([]);
   });
+});
+/* 양성 대조 — 허용 목록이 «진짜 밖 바뀜»을 잡는지(목록 밖 한 칸 심은 사본 빨 · 안 심은 R 은 허용 안에서 0) */
+test('[양성] 허용 목록 밖 바뀜 하나 심으면 잡힌다 · 목록 밖 블럭의 공백 한 칸도 잡힌다', async () => {
+  const B = base(), skip = ['12', ...ASSET, ...SHAPE, '69'];
+  expect(judgeAll(R, B, NN, skip), '대조: 심기 전 = 허용 안').toEqual([]);
+  const R2 = JSON.parse(JSON.stringify(R)); R2['31'].sec.layout = R2['31'].sec.layout.replace('</div>', '<i id="zz-plant"></i></div>');
+  expect(judgeAll(R2, B, NN, skip).join('|'), '심은 칸 id 가 잡힘').toContain('zz-plant');
+  const R3 = JSON.parse(JSON.stringify(R)); R3['33'].sec.layout = (R3['33'].sec.layout || '') + ' ';
+  expect(judgeAll(R3, B, NN, skip).join('|'), '목록 밖 블럭 33 의 바이트 바뀜이 잡힘').toContain('33:');
+  const lostNow = lostIds(R, B, NN);
+  expect(lostBad(lostNow), '대조: 심기 전 사라진 id = 허용 안').toEqual([]);
+  const R5 = JSON.parse(JSON.stringify(R)); R5['31'].ids = R5['31'].ids.slice(1);
+  expect(lostBad(lostIds(R5, B, NN)).join('|'), '허용 밖 사라진 id 는 잡힘').toContain('31:');
+  const R4 = JSON.parse(JSON.stringify(R)); R4['09'].sec.layout = R4['09'].sec.layout.replace(/data-order="[^"]*"/, 'data-order="itext"');
+  expect(judgeAll(R4, B, NN, skip).join('|'), '허용된 블럭이라도 허용 값 밖(09 data-order)은 잡힘').toContain('09:');
 });
 });
 
