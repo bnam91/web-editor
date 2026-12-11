@@ -34,7 +34,7 @@ test.describe('golden0915 31 simple-card(블럭 고름 · 카드 0번 펼침)', 
 });
 
 test.describe('golden0915 31 card-select(카드 0번 고름)', () => {
-  const O = { then: "const need = (n) => { if (typeof window[n] !== 'function') throw new Error(`window.${n} 없음 — 고르는 길 바뀜(까닭 틀린 빨 막음)`); }; need('cvbCardPick'); need('showSimpleCardProperties'); window.cvbCardPick(b, 0, { metaKey: false, shiftKey: false, ctrlKey: false }); window.showSimpleCardProperties(b);", wait: '#cvbsel-bg-hex' };   // XREVIEW s0fill ③ — ?. 걷음(없으면 throw)
+  const O = { then: "const need = (n) => { if (typeof window[n] !== 'function') throw new Error(`[전제] window.${n} 없음 — 고르는 길 바뀜(까닭 틀린 빨 막음)`); }; need('cvbCardPick'); need('showSimpleCardProperties'); window.cvbCardPick(b, 0, { metaKey: false, shiftKey: false, ctrlKey: false }); window.showSimpleCardProperties(b);", wait: '#cvbsel-bg-hex' };   // XREVIEW s0fill ③ — ?. 걷음(없으면 throw)
   test('G31-4 절 차례 = content → Card · scope 칩 Title/Description', async ({ page }) => {
     const errs = await G.scene(page, 'addCanvasBlock()', CLS, O);
     await G.expectSecOrder(page, ['content', 'special:Card']);
@@ -56,7 +56,7 @@ test.describe('golden0915 31 card-select(카드 0번 고름)', () => {
 });
 
 test.describe('golden0915 31 simple-card Icon·Label 켬(아이콘 카드 · 라벨 위+아래 · XREVIEW ① 31:5·31:6)', () => {
-  const O = { then: "const need = (n) => { if (typeof window[n] !== 'function') throw new Error(`window.${n} 없음 — 고르는 길 바뀜(까닭 틀린 빨 막음)`); }; need('showSimpleCardProperties'); b.dataset.iconMode = 'true'; b.dataset.labelPos = 'both'; window.showSimpleCardProperties(b, 0);", wait: '#cvb-icon-color-hex' };
+  const O = { then: "const need = (n) => { if (typeof window[n] !== 'function') throw new Error(`[전제] window.${n} 없음 — 고르는 길 바뀜(까닭 틀린 빨 막음)`); }; need('showSimpleCardProperties'); b.dataset.iconMode = 'true'; b.dataset.labelPos = 'both'; window.showSimpleCardProperties(b, 0);", wait: '#cvb-icon-color-hex' };
   test('G31-7 Icon — Icon color · Icon fill · 투명 = 같은 줄(칸 없앰 0)', async ({ page }) => {
     const errs = await G.scene(page, 'addCanvasBlock()', CLS, O);
     await G.expectSecOrder(page, ['content', 'special:Icon', 'special:Label', 'special:Card'], ['content', 'special:Icon', 'special:Label', 'special:Card']);

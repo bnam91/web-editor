@@ -21,7 +21,8 @@ async function scene(page, add, cls, { then = '', wait = '#panel-right .prop-blo
     b.dispatchEvent(new MouseEvent('mousedown', o)); b.dispatchEvent(new MouseEvent('mouseup', o)); b.dispatchEvent(new MouseEvent('click', o));
     if (then) await (0, eval)(`(async (b) => { ${then} })`)(b);
   }, [add, cls, then]);
-  await page.waitForFunction((w) => !!document.querySelector(w), wait, { timeout: 10000 });
+  try { await page.waitForFunction((w) => !!document.querySelector(w), wait, { timeout: 10000 }); }
+  catch (e) { throw new Error(`[전제] 장면 칸 ${wait} 안 옴(10s · then 뒤) — ${e.message.split('\n')[0]}`); }   // 탑 261212 — 전제 빨 = «[전제]» 글
   await raf(page);
   await rpTab(page, 'component');
   await expect(page.locator('#panel-right .prop-panel-tabs [data-rp-tab="component"]'), 'Component 탭 눌림').toHaveAttribute('aria-selected', 'true');

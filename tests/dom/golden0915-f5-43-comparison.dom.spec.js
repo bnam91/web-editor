@@ -6,10 +6,11 @@
 const { test, expect } = require('@playwright/test');
 const G = require('./_golden0915-f5.js');
 const ADD = 'addComparisonBlock()', CLS = 'comparison-block';
-const NEED = "const need = (n) => { if (typeof window[n] !== 'function') throw new Error(`window.${n} 없음 — 고르는 길 바뀜(까닭 틀린 빨 막음)`); }; need('getComparisonCols'); need('setComparisonCols'); need('renderComparison'); need('showComparisonProperties'); ";
+const NEED = "const need = (n) => { if (typeof window[n] !== 'function') throw new Error(`[전제] window.${n} 없음 — 고르는 길 바뀜(까닭 틀린 빨 막음)`); }; need('getComparisonCols'); need('setComparisonCols'); need('renderComparison'); need('showComparisonProperties'); ";
 /* 그림 행 = 칼럼 0 행 0 을 image(+ 그림 한 장) 로 · 칸 고름 = cmpSetActiveCell(앱 문 · block-drag 둘째 누름과 같은 모델) */
 const IMG = NEED + "const cols = window.getComparisonCols(b.dataset); cols[0].rows[0] = { ...(cols[0].rows[0] || {}), type: 'image', imgSrc: 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACw=' }; window.setComparisonCols(b, cols); window.renderComparison(b); ";
-const CELL = IMG + "need('cmpSetActiveCell'); window.cmpSetActiveCell(b, { colIdx: 0, rowIdx: 0 }); ";
+/* 마른 판(pos GOLDEN-DRYRUN e00407de) [전제] 빨 고침 — Cell 절 = cmpGetSelCells(고른 칸 모둠 · prop-comparison.js:159-163) 로 뜸 · 활성 칸만으론 안 뜸 → 모둠도 한 칸 */
+const CELL = IMG + "need('cmpSetActiveCell'); need('cmpSetSelCells'); window.cmpSetActiveCell(b, { colIdx: 0, rowIdx: 0 }); window.cmpSetSelCells(b, [{ colIdx: 0, rowIdx: 0 }]); ";
 
 test.describe('golden0915 43 comparison — 블럭 고름(칸 고름 0)', () => {
   test('G43-1 절 차례 = content → Column Colors → Featured (Cell = 칸 고를 때만)', async ({ page }) => {
