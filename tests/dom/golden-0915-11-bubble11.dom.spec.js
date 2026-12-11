@@ -15,7 +15,15 @@ const ROWS = [
   ],
   "endSlot": false,
   "dimIds": [],
-  "part": "segRow"
+  "part": "segRow",
+  "values": [
+   {
+    "id": "bubble-style-select",
+    "words": [
+     "Default"
+    ]
+   }
+  ]
  },
  {
   "sec": "special:Bubble",

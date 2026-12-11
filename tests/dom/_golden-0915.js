@@ -53,8 +53,10 @@ async function judge(page, ROWS, blockName) {
     for (const id of row.dimIds) expect.soft(r.dis[id] || null, `★⑤ ${blockName} #${id} 흐림 + 까닭(aria-disabled · title)`).toEqual({ aria: true, why: true });
     /* ⑥ 값 낱말(고르개·칩 단추 글) — row.values = [{ id, words }] · 그 칸 안 보이는 단추 글에 낱말 있음(지디 261212 «낱말이 정답지 핵심») */
     for (const v of row.values || []) {
-      const txt = await page.evaluate((id) => [...(document.getElementById(id)?.querySelectorAll('button, option') || [])].filter((e) => e.tagName === 'OPTION' || e.getClientRects().length).map((e) => e.textContent.trim()), v.id);
-      for (const w of v.words) expect.soft(txt.includes(w), `★⑥ ${blockName} #${v.id} 값 낱말 «${w}» (지금 ${JSON.stringify(txt)})`).toBe(true);
+      /* v.id = 그 칸 안 단추·option · v.sel = 선택자(칸 id 없는 단추 · 예 .chb-align-btn) · 낱말 = 글 · aria-label · title 중 하나(아이콘 단추) */
+      const txt = await page.evaluate(({ id, sel }) => { const els = id ? [...(document.getElementById(id)?.querySelectorAll('button, option') || [])] : [...document.querySelectorAll('#panel-right ' + sel)];
+        return [...new Set(els.filter((e) => e.tagName === 'OPTION' || e.getClientRects().length).flatMap((e) => [e.textContent.trim(), e.getAttribute('aria-label'), e.getAttribute('title')]).filter(Boolean))]; }, { id: v.id || null, sel: v.sel || null });
+      for (const w of v.words) expect.soft(txt.includes(w), `★⑥ ${blockName} ${v.id ? '#' + v.id : v.sel} 값 낱말 «${w}» (지금 ${JSON.stringify(txt)})`).toBe(true);
     }
   }
 }

@@ -15,7 +15,15 @@ const ROWS = [
   ],
   "endSlot": false,
   "dimIds": [],
-  "part": "dropdown(«직접» 줄 + ↺ 다시 적용 · 쿠폰 꼴)"
+  "part": "dropdown(«직접» 줄 + ↺ 다시 적용 · 쿠폰 꼴)",
+  "values": [
+   {
+    "id": "lnr-preset",
+    "words": [
+     "Rounded"
+    ]
+   }
+  ]
  },
  {
   "sec": "special:Curve",

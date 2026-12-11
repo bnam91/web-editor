@@ -15,7 +15,16 @@ const ROWS = [
   ],
   "endSlot": false,
   "dimIds": [],
-  "part": "segRow(2)"
+  "part": "segRow(2)",
+  "values": [
+   {
+    "id": "qt-layout-group",
+    "words": [
+     "Inline",
+     "Stacked"
+    ]
+   }
+  ]
  },
  {
   "sec": "special:Marks",

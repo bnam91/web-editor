@@ -35,7 +35,16 @@ const ROWS = [
   "labels": [],
   "endSlot": false,
   "dimIds": [],
-  "part": "segRow(2)"
+  "part": "segRow(2)",
+  "values": [
+   {
+    "sel": ".chb-align-btn",
+    "words": [
+     "Left",
+     "Right"
+    ]
+   }
+  ]
  },
  {
   "sec": "content(카드 몸)",
