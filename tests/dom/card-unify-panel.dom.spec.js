@@ -63,6 +63,7 @@ test('P2 다른 값 = Mixed · 테두리 일괄 · 맞춤 일괄 · 새 장 키 
   expect(await page.evaluate(() => { const e = document.getElementById('cvbsel-bg-hex'); return [e.value, e.placeholder]; }), '배경 다름 = Mixed').toEqual(['', 'Mixed']);
   await page.fill('#cvbsel-border-w', '4'); await page.press('#cvbsel-border-w', 'Enter');
   await setHex(page, '#cvbsel-border-hex', '00FF00');
+  await rpTabFor(page, '#cvbsel-fit', 'component');   // FIXQ-0914 ⓐ·S(지디) — 맞춤 = special «Card»(prop-simple-card.js:168) = Component · 13590 · P1 꼴
   await page.click('#cvbsel-fit [data-fit="contain"]');
   const c = await cardsOf(page, id);
   expect(c.map((x) => [x.borderWidth ?? 0, x.borderColor || '', x.imgFit || '']), '2·3 만').toEqual([[0, '', ''], [0, '', ''], [4, '#00ff00', 'contain'], [4, '#00ff00', 'contain']]);
