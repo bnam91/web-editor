@@ -113,12 +113,19 @@ test.describe('golden0915 43 comparison — 블럭 고름(칸 고름 0)', () => 
       const stray = dels.filter((e) => { const c = e.dataset.col; let a = e.parentElement;
         while (a && a.id !== 'panel-right' && !a.querySelector(`.cmp-row-add[data-col="${c}"]`)) a = a.parentElement;
         return !a || a.id === 'panel-right' || !!a.querySelector(`.cmp-row-del:not([data-col="${c}"])`); }).length;
-      return { pre: want > 0, want, got: dels.length, edits: document.querySelectorAll('#panel-right .cmp-row-edit').length, stray };
+      const types = [...document.querySelectorAll('#panel-right .cmp-row-type')];
+      const typeLines = new Set(types.map((e) => e.closest('.prop-row, .cmp-row-edit') || e.parentElement)).size;
+      const typeStray = types.filter((e) => { const c = e.dataset.col; let a = e.parentElement;
+        while (a && a.id !== 'panel-right' && !a.querySelector(`.cmp-row-add[data-col="${c}"]`)) a = a.parentElement;
+        return !a || a.id === 'panel-right' || !!a.querySelector(`.cmp-row-type:not([data-col="${c}"])`); }).length;
+      return { pre: want > 0, want, got: dels.length, edits: document.querySelectorAll('#panel-right .cmp-row-edit').length, stray, typeLines, typeStray };
     });
     expect(s.pre, '[전제] 비교표 행 있음(getComparisonCols)').toBe(true);
     expect(s.got, `행 빼기 − 수 = 행 수 ${s.want}(복제 0)`).toBe(s.want);
     expect(s.edits, `행 줄(.cmp-row-edit) 수 = 행 수 ${s.want}(복제 0)`).toBe(s.want);
     expect(s.stray, '행 줄 = 제 칼럼 항목(그 칼럼 ＋ 행 더하기 끝 슬롯이 든 항목) 안 · 남의 칼럼 줄 섞임 0').toBe(0);
+    expect(s.typeLines, `행 종류(Type) 줄 수 = 행 수 ${s.want}(복제 0)`).toBe(s.want);
+    expect(s.typeStray, '행 종류(Type) 칸 = 제 칼럼 항목 안').toBe(0);
   });
   test('G43-13 Column Colors ↺ = 칼럼 수만 · 글 «Reset»·«초기화» 0 · 한 항목 안 같은 라벨 두 번 0(43:11·13)', async ({ page }) => {
     await G.scene(page, ADD, CLS);
