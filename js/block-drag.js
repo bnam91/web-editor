@@ -4022,6 +4022,7 @@ function bindFrameDropZone(ss) {
       };
 
       const onUp = (upEv) => {
+        if (moved) ss._selAtPress = false;   // G2(a · 지디 GO) — 끈 누름의 뒤따르는 click 은 97 내려가기(:3760) 안 함 = 끈 것 = 고른 것 · 끌기 없는 클릭 무변(_selAtPress 는 누름마다 frame-grid.js:983 이 새로 씀)
         document.removeEventListener('mousemove', onMove);
         document.removeEventListener('mouseup', onUp);
         hideGuides();
