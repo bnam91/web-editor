@@ -1,7 +1,8 @@
 /* frame-grid-add-row-inherit.dom.spec.js — 새 그리드 [+] 새 행(현빈 12690 · 지디 · 탑 → 탑-fill)
  *   옛 그리드 ＋(js/blocks/grid-block.js gridResizeTo · t5-15 «새 행 = 직전 행 통째(높이 + 칸마다 꾸밈)»)와 같은 일 · 내용(칸 안 블럭)은 안 베낌
  *   R1 직전 행 px 높이 → 새 행 같은 px
- *   R2 새 행 칸 꾸밈 = 바로 위 칸(같은 열)의 바탕·안쪽 여백·둥글기(dataset·인라인) · 새 칸 안 블럭 0 · 자리 dataset(gr·gc·span) 은 제 자리 · ⌘Z 한 번 = 행 하나
+ *   R2 새 행 칸 꾸밈 = 바로 위 칸(같은 열)의 바탕·안쪽 여백·둥글기(dataset·인라인) · 새 칸 안 블럭 = 위 칸 사본(수·종류 같음 · id 는 위와 다름) · 자리 dataset(gr·gc·span) 은 제 자리 · ⌘Z 한 번 = 행 하나
+ *      ★기대 바뀜(d2aa46383 · 12-08 지디 13168 106 ③ 덧): 옛 기대는 «새 칸 안 블럭 0 · 내용 안 베낌»(12-06). 지디 결정 = 옛 그리드 [+] 가 꾸밈 + 글(lines)까지 베낀 것과 같게(grid-block.js copyCell(sr,sc,false) · 새 행 = 직전 행 칸) → frame-grid.js _copyPrevTrack 이 새 칸이 비면 앞 칸 자식 블럭을 cloneNode(id 새로)
  *   R3 직전 행 auto(내용 높이) → 새 빈 행도 그 그려진 높이(옛은 줄을 베껴서 같은 높이였다)
  *   R4 최소 행 높이 한 값(현빈 12688 · 지디) — FRAME_GRID_CELL_MIN_H 14 → 40 → 72(9470 ③ 지디 261207 · 8 배수 · 옛 기본 칸 본문 두 줄) 하나를 셋이 씀:
  *      새 그리드 넣자마자 빈 행 높이 = 72 · [+] 새 빈 행 = 72 · 빈 칸 최소 = 72
@@ -39,12 +40,12 @@ async function plusRow(page, host) {
 const look = (page, host) => page.evaluate((host) => {
   const h = document.getElementById(host);
   const cells = [...h.children].filter(k => k.dataset.gridCell === 'true').map(k => ({
-    gr: +k.dataset.gr, gc: +k.dataset.gc, grs: +k.dataset.grs, gcs: +k.dataset.gcs, kids: k.children.length, sel: k.classList.contains('selected'),
+    gr: +k.dataset.gr, gc: +k.dataset.gc, grs: +k.dataset.grs, gcs: +k.dataset.gcs, kids: k.children.length, kidIds: [...k.children].map(c => c.id), kidCls: [...k.children].map(c => c.className.split(' ')[0]), sel: k.classList.contains('selected'),
     bg: k.dataset.bg, sbg: k.style.backgroundColor, pad: k.style.padding, padY: k.dataset.padY, padX: k.dataset.padX, rad: k.dataset.radius, srad: k.style.borderRadius, h: k.offsetHeight, id: k.id,
   }));
   return { rows: window.readFrameGrid(h).rows, cells };
 }, host);
-const strip = ({ gr, grs, kids, h, id, sel, ...deco }) => deco;   // 꾸밈만(자리·내용·높이·id 뺌)
+const strip = ({ gr, grs, kids, kidIds, kidCls, h, id, sel, ...deco }) => deco;   // 꾸밈만(자리·내용·높이·id 뺌)
 
 test('R1 직전 행 px 높이 물려받기 · ⌘Z 한 번', async ({ page }) => {
   const s = await scene(page);
@@ -57,7 +58,7 @@ test('R1 직전 행 px 높이 물려받기 · ⌘Z 한 번', async ({ page }) =>
 });
 
 /* R2 따로(지혜맥 짧은 판 · 탑 — 한 test 에 R1 뒤로 묶여 R1 이 먼저 지면 R2 는 바탕에서 안 잼 = 양성대조 없음) */
-test('R2 새 행 칸 꾸밈 = 바로 위 칸 · 새 칸 내용 0 · id 새로', async ({ page }) => {
+test('R2 새 행 칸 꾸밈 = 바로 위 칸 · 새 칸 안 블럭 = 위 칸 사본(수·종류 같음 · id 새로) · 칸 id 새로', async ({ page }) => {
   const s = await scene(page);
   await plusRow(page, s.host);
   const L = await look(page, s.host);
@@ -66,7 +67,11 @@ test('R2 새 행 칸 꾸밈 = 바로 위 칸 · 새 칸 내용 0 · id 새로', 
   for (const n of neu) {
     const up = top.find(k => k.gc === n.gc);
     expect(strip(n), `R2 ${n.gc}열 꾸밈 = 위 칸`).toEqual(strip(up));
-    expect([n.grs, n.gcs, n.kids, n.sel], `R2 ${n.gc}열 자리 span 1 · 내용 0 · 고름 0`).toEqual([1, 1, 0, false]);
+    expect([n.grs, n.gcs, n.sel], `R2 ${n.gc}열 자리 span 1 · 고름 0`).toEqual([1, 1, false]);
+    expect(up.kids, '[전제] 위 칸에 블럭이 있다(scene 이 넣은 gap-block) — 아니면 «베낌» 을 못 잼').toBeGreaterThan(0);
+    expect([n.kids, n.kidCls], `R2 ${n.gc}열 새 칸 안 블럭 = 위 칸 사본(수·종류) · d2aa46383`).toEqual([up.kids, up.kidCls]);
+    expect(n.kidIds.filter(i => up.kidIds.includes(i)), `R2 ${n.gc}열 베낀 블럭 id 는 위와 다름(새로)`).toEqual([]);
+    expect(n.kidIds.every(Boolean), `R2 ${n.gc}열 베낀 블럭 id 있음`).toBe(true);
     expect(n.id === up.id, 'R2 id 새로').toBe(false);
   }
   expect(s.errs).toEqual([]);
