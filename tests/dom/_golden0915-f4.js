@@ -58,6 +58,9 @@ function goldenBlock(name, { add, cls, blockTitle, rows, pre }) {
         const labs = await sec.locator('.prop-label').evaluateAll((ls) => ls.map((l) => l.textContent.trim()));
         for (const l of r.labels) expect(labs.some((x) => labRe(l).test(x)), `★ctgt:${r.line} 라벨 «${l}» (절 라벨들: ${labs.join(' / ')})`).toBe(true);
       }
+      /* values = ctgt 11 열 «값 «A · B»»(census-gate val_swap 과 같은 읽기) — 첫 칸이 select 면 option 글 · 아니면 안 단추 글(없으면 aria/title) 차례 그대로 */
+      if (r.values) expect(await page.locator(`[id="${r.ids[0]}"]`).evaluate((e) => e.tagName === 'SELECT' ? [...e.options].map((o) => o.textContent.trim())
+        : [...e.querySelectorAll('button')].map((b) => b.textContent.trim() || b.getAttribute('aria-label') || b.getAttribute('title') || '')), `★ctgt:${r.line} 값 낱말 «${r.values.join(' · ')}»`).toEqual(r.values);
       if (r.title) expect(await sec.locator(`[title="${r.title}"]`).count(), `★ctgt:${r.line} title «${r.title}»(아이콘 단추)`).toBeGreaterThan(0);
       if (r.endSlot && !r.vis) {
         const host = r.ids.length ? page.locator(`[id="${r.ids[0]}"]`).first() : null;
