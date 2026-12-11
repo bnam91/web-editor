@@ -157,10 +157,10 @@ async function judgeRows(page, ROWS, blockName) {
     for (const l of row.labels) expect.soft(s.labs.includes(l), `★③ ${blockName} 라벨 «${l}» = ${row.sec} 안 보임 (${row.f})`).toBe(true);
     if (row.endSlot) for (const id of row.ids) expect.soft(s.endSlot.includes(id), `★④ ${blockName} #${id} = 절 머리 끝 슬롯`).toBe(true);
     for (const id of row.dimIds) expect.soft(r.dis[id] || null, `★⑤ ${blockName} #${id} 흐림 + 까닭(aria-disabled · title)`).toEqual({ aria: true, why: true });
-    /* ⑥ 값 낱말(고르개·칩 단추 글) — row.values = [{ id, words }] · v.sel = 선택자(칸 id 없는 단추 · 예 .chb-align-btn) · 낱말 = 단추 자기 글 → aria-label → title(아이콘 단추) */
+    /* ⑥ 값 낱말(고르개·칩 단추 글) — row.values = [{ id, words }] · v.sel = 선택자(칸 id 없는 단추 · 예 .chb-align-btn) · 낱말 = 단추 글 · aria-label · title 셋 다 모음(샤샤 원판 그대로 · 하나만 고르면 글 있는 단추의 aria 낱말을 놓쳐 헛빨) */
     for (const v of row.values || []) {
       const txt = await page.evaluate(({ id, sel }) => { const els = id ? [...(document.getElementById(id)?.querySelectorAll('button, option') || [])] : [...document.querySelectorAll('#panel-right ' + sel)];
-        return [...new Set(els.filter((e) => e.tagName === 'OPTION' || e.getClientRects().length).map((e) => e.textContent.trim() || e.getAttribute('aria-label') || e.getAttribute('title')).filter(Boolean))]; }, { id: v.id || null, sel: v.sel || null });
+        return [...new Set(els.filter((e) => e.tagName === 'OPTION' || e.getClientRects().length).flatMap((e) => [e.textContent.trim(), e.getAttribute('aria-label'), e.getAttribute('title')]).filter(Boolean))]; }, { id: v.id || null, sel: v.sel || null });
       for (const w of v.words) expect.soft(txt.includes(w), `★⑥ ${blockName} ${v.id ? '#' + v.id : v.sel} 값 낱말 «${w}» (지금 ${JSON.stringify(txt)})`).toBe(true);
     }
   }
