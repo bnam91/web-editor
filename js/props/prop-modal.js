@@ -237,9 +237,10 @@ export function showModalProperties(block) {
         w: { id: 'mdl-w-number', value: width, min: L.width.min, max: L.width.max },
         h: { id: 'mdl-h-number', value: height, min: L.height.min, max: L.height.max, auto: hMode !== 'fixed' },
         mode: { w: { id: 'mdl-wm', value: wMode, options: [['full', ...LAY_SIZING.fill], ['fixed', ...LAY_SIZING.fixed]] }, h: { id: 'mdl-hm', value: hMode, options: [['auto', ...LAY_SIZING.hug], ['fixed', ...LAY_SIZING.minH]] } } })),
-      sec('layout', `
-      ${isGrid ? layoutGapSlotHTML({ id: 'mdl-gap-number', value: gap, max: 40 }) : ''}   <!-- 표준 Layout L3 간격 슬롯(«칸 간격» · 슬라이더 걷음 · id·키·범위 무변) -->
-`),
+      /* G1 «빈 머리 절: layout»(지디 (가) · 헤드리스 눈 = 높이 0 · 머리 없음) — C8 A 7b941e264(13077 · layout_v1.29)가 글 정렬을 Typography 로 옮긴 뒤 비 grid 모달 Layout 몸 = 주석뿐 → grid-2 만 절을 낸다(빈 몸 = 틀이 절 안 그림 _panel-frame.js:68 · grid 바이트 그대로) */
+      sec('layout', isGrid ? `
+      ${layoutGapSlotHTML({ id: 'mdl-gap-number', value: gap, max: 40 })}   <!-- 표준 Layout L3 간격 슬롯(«칸 간격» · 슬라이더 걷음 · id·키·범위 무변) -->
+` : ''),
       sec('padding', layoutPadSlotHTML({ xId: 'mdl-padx-number', yId: 'mdl-pady-number', x: padX, y: padY, max: 80 })),   // 표준 Layout L3 패딩 슬롯(슬라이더 걷음 · id·dataset.padX/padY·범위 무변)
       sec('appearance', `
       ${appearanceSectionHTML({ prefix: 'mdl', std366: _f6, op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'mdl-radius-number', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: radius, min: L.radius.min, max: L.radius.max } })}   <!-- ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 -->

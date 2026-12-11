@@ -181,7 +181,7 @@ export function showStepProperties(block, activeIdxArg) {
         { label: '배지 글자', html: colorFieldHTML({ idPrefix: 'stb-num-color', hex: numColor, alpha: parseAlphaFromColor(numColor) }) },
         { label: '제목 색', html: colorFieldHTML({ idPrefix: 'stb-title-color', hex: titleColor, alpha: parseAlphaFromColor(titleColor) }) },
         { label: '설명 색', html: colorFieldHTML({ idPrefix: 'stb-desc-color', hex: descColor, alpha: parseAlphaFromColor(descColor) }) },
-      ]), _f6 ? { title: 'Step' } : {}),   // F6-c — 글 부위 색 셋 → 깃발 켬 = Component «Step»(13590 · id·배선 무변)
+      ], { own: _f6 ? 'special:Step' : 'selection' }), _f6 ? { title: 'Step' } : {}),   // F6-c — 글 부위 색 셋 → 깃발 켬 = Component «Step»(13590 · id·배선 무변)
       sec('special', `
       <div class="prop-row" title="시작: 이 step-block의 첫 번호 (다른 step-block과 01/02/03 순차 표시) · 형식: 배지 표기 방식">
         <span class="prop-label" style="width:auto;flex:0 0 auto">시작</span>

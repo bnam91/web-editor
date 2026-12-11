@@ -21,9 +21,10 @@ import { SECTION_ORDER, SECTION_TITLE, isValidSectionTitle, sectionOrderFor, sec
 /** rows = [{ label, html, title? }] → 절 몸 HTML. 부르는 쪽이 sec('selection', …) 로 감싼다 · 빈 rows = '' (절 안 그림). */
 /* 표준 꼴 갈래 자리(409 ⑩ⓐ · 지디) — 부르는 쪽이 { std: true } 를 넘긴 부품만 뿌리에 data-std-form 표(참 true 만) · 새 동작 0 · ③·④ 고침이 이 표 위에 얹는다 */
 const _frameStdMark = (std) => (std === true ? ' data-std-form=""' : '');
-export function selectionColorsSectionHTML(rows, { wrapStyle = '', std } = {}) {
+/* own = 판정기 명시 절(기본 'selection' = 옛 바이트) — f6 가 절을 블럭 전용 special 로 옮긴 부름 자리만 'special:<제목>'(F6-b dd036621f · F6-c f1a8fa4be · F6-d cb3cdca50 · 13590 · 지디 G1 (가)) · 앱 실행 길에서 data-own 읽는 곳 = Layout Guide css 하나뿐(화면 0) */
+export function selectionColorsSectionHTML(rows, { wrapStyle = '', std, own = 'selection' } = {}) {
   if (!rows.length) return '';
-  return `<div data-own="selection"${_frameStdMark(std)}${wrapStyle ? ` style="${wrapStyle}"` : ''}>${rows.map(({ label, html, title }) => `
+  return `<div data-own="${own}"${_frameStdMark(std)}${wrapStyle ? ` style="${wrapStyle}"` : ''}>${rows.map(({ label, html, title }) => `
       <div class="prop-color-row"${title ? ` title="${escHtml(title)}"` : ''}>
         <span class="prop-label">${escHtml(label)}</span>
         ${html}

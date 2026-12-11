@@ -540,7 +540,7 @@ ${_bar.size || ''}`),
       sec(_f6 ? 'special' : 'selection', selectionColorsSectionHTML([
         ...(_rd ? [] : [{ label: '값 색상', title: '값 라벨(숫자)만 별도 색상', html: colorFieldHTML({ idPrefix: 'grb-vlabel', hex: _vlabelShown, alpha: parseAlphaFromColor(_vlabelShown) }) }]),
         { label: '카테고리 색상', title: '카테고리 라벨(7차 입고 등)만 별도 색상', html: colorFieldHTML({ idPrefix: 'grb-xlabel', hex: _xlabelShown, alpha: parseAlphaFromColor(_xlabelShown) }) },
-      ]).replace('<span class="prop-label">카테고리 색상', '<span class="prop-label prop-label--auto">카테고리 색상'), _f6 ? { title: 'Graph' } : {}),   // F6-c — 글 부위 색 = 블럭 전용 칸 → 깃발 켬 = Component «Graph»(13590 · id·배선 무변)
+      ], { own: _f6 ? 'special:Graph' : 'selection' }).replace('<span class="prop-label">카테고리 색상', '<span class="prop-label prop-label--auto">카테고리 색상'), _f6 ? { title: 'Graph' } : {}),   // F6-c — 글 부위 색 = 블럭 전용 칸 → 깃발 켬 = Component «Graph»(13590 · id·배선 무변)
       /* 미카사 18판 220 — 라벨 색상 = 표준 칠 줄(눈·−) · 눈 = 숨김 키 data-fill-hidden(157 · 숨길 때만) · 아래 부위 색 줄 그대로 */
       sec('fill', `
       <span class="prop-field-label" title="값 라벨(숫자) + 카테고리 라벨 둘 다 일괄 적용. 아래 항목별로 따로 설정 가능">라벨 색상</span>
