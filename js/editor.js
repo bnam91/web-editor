@@ -2972,12 +2972,15 @@ document.addEventListener('mousedown', e => { const ae = document.activeElement;
 
 /* ⓑ 0914-dis-key(지디 · 실앱채점2 GRADE-COLHINT 판 사고) — 흐린 칸(disabled · aria-disabled · 그 안)을 누르면 초점이 body 로 떨어져
    이어 친 글자(«FF0000»)가 맨 글자 단축키(F 프레임 · D 그리드 · A 에셋 …)로 샜다 → 마지막 누름이 흐린 칸이면 아래 맨 글자 블록 안 탐(⌘ 단축키·글 칸 타자·산 단추 뒤 = 무변).
-   pointer-events:none 흐림(Fill 색 칸 F6-3)은 target 이 부모라 «누른 점이 패널 안 흐린 칸 상자 안»으로도 봄. 다음 누름에서 다시 잼. */
+   pointer-events:none 흐림(Fill 색 칸 F6-3 · 옛 인라인 «opacity:0.4;pointer-events:none» 꼴 = 월계수 잎 색·배너02 −·쿠폰·줌·심플카드)은 target 이 부모라
+   «누른 점이 패널 안 흐린 상자(칸을 품은 것만 — 산 단추 속 아이콘 svg 제외) 안»으로도 봄. 다음 누름에서 다시 잼. */
 const _DIM_SEL = ':disabled, [aria-disabled="true"]';
+const _DIM_BOX = ':disabled, [aria-disabled="true"], [style*="pointer-events:none"], [style*="pointer-events: none"]';
+const _DIM_CTL = 'input, select, textarea, button';
 let _dimPressed = false;
 document.addEventListener('pointerdown', (e) => {
   const t = e.target, panel = t?.closest?.('#panel-right');
-  _dimPressed = !!t?.closest?.(_DIM_SEL) || (!!panel && [...panel.querySelectorAll(_DIM_SEL)].some((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; }));
+  _dimPressed = !!t?.closest?.(_DIM_SEL) || (!!panel && [...panel.querySelectorAll(_DIM_BOX)].some((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && (el.matches(_DIM_CTL) || !!el.querySelector(_DIM_CTL)) && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; }));
 }, true);
 
 document.addEventListener('keydown', e => {
