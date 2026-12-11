@@ -225,8 +225,12 @@ test('⌘D = 복제만 · ⌥D = 우정렬만 · ⇧D·⇧F·⌘F·⌘T = 블록
   await page.keyboard.press('Meta+d');
   await expect.poll(async () => (await ids(page, '.text-block')).length, '⌘D 복제').toBe(t0 + 1);
   expect(await counts(page), '⌘D: 그리드·프레임 0').toEqual(c0);
+  /* ★oc43 V 기대 바뀜 — 글 ⌥D = 흐름 상자(글 프레임)에 정렬(ff91180c8 326 덧 applyTextFlowAlign · 지디 리뷰 1회차) · 폭 꽉 찬 상자 = 씀 0(4b8015d6c 326 회송4 «폭 꽉 찬 글 정렬 막힘»)
+     → 차림: 고른 글의 글 프레임 폭 300 (꽉 참 아님 — 꽉 차면 정렬이 자리를 못 바꿈) · 단언 = 그 상자 alignSelf flex-end(옛: .selected 자신) */
+  const tfId = await page.evaluate(() => { const tf = document.querySelector('#canvas .text-block.selected')?.closest('.frame-block[data-text-frame="true"]'); if (tf) tf.style.width = '300px'; return tf?.id || null; });
+  expect(tfId, '[전제] 고른 글의 글 프레임').toBeTruthy();
   await page.keyboard.press('Alt+d'); await raf(page);
-  await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('#canvas .selected')].some((e) => e.style.alignSelf === 'flex-end')), '⌥D 우정렬').toBe(true);
+  await expect.poll(() => page.evaluate((id) => document.getElementById(id).style.alignSelf, tfId), '⌥D 우정렬(글 = 흐름 상자)').toBe('flex-end');
   expect(await counts(page), '⌥D: 블록 0').toEqual(c0);
   for (const k of ['Shift+d', 'Shift+f', 'Meta+f', 'Meta+t']) { await page.keyboard.press(k); await raf(page); await page.keyboard.press('Escape'); await raf(page); }
   expect(await counts(page), '⇧D·⇧F·⌘F·⌘T: 블록 0').toEqual(c0);

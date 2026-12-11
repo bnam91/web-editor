@@ -16,6 +16,7 @@
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
 const { openPos } = require('./_root-harness.js');   // ★366 P — 접기 단추 누름(사람처럼)
+const { rpTab, rpTabFor } = require('./_comp-tab.js');   // oc43 S — #ss-to-stack-btn = prop-frame kind 절(Component 탭)
 
 const ZOOM = 40;
 /* ★꼴마다 ★손으로 적은 기대값(⛔피검 코드에서 뽑지 않는다):
@@ -71,7 +72,9 @@ async function scene(page, form) {
   expect(aId, '★전제: 목업 A 가 생겼다').toBeTruthy();
   const fr = await rect2(page, '#' + fid);
   await page.mouse.click(fr.left + 5, fr.top + 5);                   // 프레임(빈 자리) 선택
+  await rpTabFor(page, '#ss-to-stack-btn', 'component');   // oc43 S(tabmove) — 누르기 전 그 칸의 탭으로
   await page.click('#ss-to-stack-btn');
+  await rpTab(page, 'design');   // 뒤 Position(openPos·#ss-flip-h) = Design 탭
   await page.waitForFunction((id) => document.getElementById(id).dataset.freeLayout !== 'true', fid);
   const ar = await rect2(page, '#' + aId);
   await page.mouse.dblclick(ar.cx, ar.cy);                           // A 더블클릭(B안 진입 · 옛: 클릭 두 번 드릴인)

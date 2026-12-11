@@ -5,6 +5,7 @@
  * 진짜 마우스로 블럭을 눌러 패널을 열고, 숫자칸에 쳐서 바꾼다(슬라이더 끌기와 같은 applyWidth 를 탄다). */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');   // oc43 S — #dvd-dir-group = prop-divider kind 절(Component 탭) · 너비/길이 줄 = size 절(Design 탭)
 const DVD = `<div class="divider-block" data-type="divider" id="dvd_qwvhfa8" data-line-color="#cccccc" data-line-style="solid" data-line-weight="1"
   data-pad-v="40" data-pad-h="0" data-line-dir="horizontal" data-line-length="80" style="padding: 40px 0px;"><hr class="dvd-line" style="border-top:1px solid #cccccc;"></div>`;
 async function setup(page) {
@@ -59,7 +60,9 @@ test('W3 ★끝(전폭)까지 올리면 값이 «지워진다» — 숫자가 �
 test('W4 ★세로로 바꾸면 너비 줄은 숨고 길이 줄이 뜬다(세로는 길이가 너비 역할)', async ({ page }) => {
   await setup(page); await openPanel(page);
   expect(await page.isVisible('#dvd-width-row'), '전제 — 가로일 땐 너비 줄이 보인다(없으면 «숨었다»가 공짜로 참)').toBe(true);
+  await rpTabFor(page, '#dvd-dir-group [data-dir="vertical"]', 'component');   // oc43 S(tabmove)
   await page.click('#dvd-dir-group [data-dir="vertical"]'); await page.waitForTimeout(150);
+  await rpTabFor(page, '#dvd-length-row', 'design');   // 잴 줄 = Design 탭(돌아와야 «숨음»이 탭 탓이 아님)
   expect(await page.isVisible('#dvd-width-row')).toBe(false);
   expect(await page.isVisible('#dvd-length-row')).toBe(true);
 });

@@ -75,7 +75,7 @@ test('전제 — #cmp-float-toggle 이 패널에 있다 · 켜기 전 dataset.ov
 test('N9 켜기 전 — #cmp-x-number 0(floatPositionRowHTML 이 안 떠 있을 때 아무것도 안 낸다)', async ({ page }) => {
   const errs = await setup(page);
   await selectBlock(page);
-  expect(await page.evaluate(() => { const x = document.getElementById('cmp-x-number'); return x ? x.disabled : null; }), '토글 전 X칸 = disabled(옛: 0)').toBe(true);   /* ★2026-11-24 기대 바뀜 — 표준 Position 6-2: 흐름 X/Y = 있음 + disabled · 줄 수 무변(census 명부 줄 번호) */
+  expect(await page.evaluate(() => { const x = document.getElementById('cmp-x-number'); return x ? x.disabled : null; }), '토글 전 X칸 = 산 칸(disabled 아님 · 옛: 0 → 11-24: disabled)').toBe(false);   /* ★oc43 V 기대 바뀜 — 현빈 13121·13547·13550(db2e0a850 흐름 정렬·X·Y 기본 활성 → 9f68bda8d 흐름 X/Y = IAL 안 켬 · 흐름 자리에서 밂): 11-24 «6-2 흐름 X/Y = disabled» 걷힘 · 줄 수 무변(census 명부 줄 번호) */
   expect(errs, errs.join('\n')).toEqual([]);
 });
 
