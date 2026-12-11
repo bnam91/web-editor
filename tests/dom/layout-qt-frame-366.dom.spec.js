@@ -27,11 +27,11 @@ test('Q1 인용구 = 맨 위 Alignment + 정렬 줄 · 패딩 씀 + Individual �
   const errs = await scene(page, 'window.addQuoteBlock()', 'showQuoteProperties', '.quote-block');
   const t = await groupTop(page);
   console.log('[Q1 실측]', JSON.stringify(t));
-  expect([t && t.part, t && t.first], '★Layout 묶음 맨 위 = Padding(13262 Padding → Gap)').toEqual(['padding', 'Padding']);   // ★기대 바뀜(C7 ② 13262·13108 · comp3 084f3e101): 인용구 Layout = Gap 만 · 세로 정렬 = Component Marks · 옛 = layout «Alignment»
+  expect([t && t.part, t && t.first], '★Layout 묶음 맨 위 = Dimensions(현빈 13417 · 지디 · a0c34359f · 다른 글 블럭과 같이 W·H Hug)').toEqual(['size', 'Dimensions']);   // ★기대 바뀜(V · C8 A comp3 a0c34359f): 옛 = padding «Padding»(C7 13262)   // ★기대 바뀜(C7 ② 13262·13108 · comp3 084f3e101): 인용구 Layout = Gap 만 · 세로 정렬 = Component Marks · 옛 = layout «Alignment»
   expect(await page.evaluate(() => [!!document.getElementById('qt-align-group'), !!document.getElementById('qt-valign-group')]), '정렬 줄 id 그대로').toEqual([true, true]);
   expect(await page.evaluate(() => [document.getElementById('qt-padx-number')?.disabled, document.getElementById('qt-pady-number')?.disabled]), '[지킴] 패딩 칸 씀').toEqual([false, false]);
   expect(await indivBtn(page, 'qt-padx-number'), '★Individual padding 엔드슬롯 흐림 · title 한 줄').toEqual({ label: 'Individual padding', dis: true, title: true });
-  expect(await page.evaluate(() => document.querySelectorAll('#panel-right .prop-sec-group [data-field="layout-w"], #panel-right .prop-sec-group [data-field="layout-h"]').length), '★W·H 칸 없음(지디 확정)').toBe(0);
+  expect(await page.evaluate(() => ['qt-width-number', 'qt-height-number'].map((id) => { const e = document.getElementById(id); return e ? { dis: e.disabled, shown: e.getClientRects().length > 0 } : null; })), '★W·H 칸 = 있음 · 막힘(Hug · 자연 폭 = 저장 키 없음)').toEqual([{ dis: true, shown: true }, { dis: true, shown: true }]);   // ★기대 바뀜(V · 현빈 13417 · 지디 · a0c34359f): 옛 «W·H 칸 없음(지디 확정 · 표준과 다름)» 을 같은 손이 뒤집음
   expect(await page.evaluate(() => [!!document.getElementById('qt-gap-number'), !!document.getElementById('qt-layout-group')]), '[Q4] Gap·꼴 남김').toEqual([true, true]);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
@@ -40,7 +40,9 @@ test('F1 프레임 = 맨 위 Alignment + 정렬 6 한 줄 · 그 다음 Dimensio
   const errs = await scene(page, 'window.addFrameBlock()', 'showFrameProperties', '.frame-block:not([data-text-frame])');
   const t = await groupTop(page);
   console.log('[F1 실측]', JSON.stringify(t));
-  expect([t && t.part, t && t.first], '★Layout 묶음 맨 위 = layout 몸 «Alignment»').toEqual(['layout', 'Alignment']);
+  expect([t && t.part, t && t.first], '★Layout 묶음 맨 위 = layout 몸 정렬 줄(라벨 없음)').toEqual(['layout', '']);   // ★기대 바뀜(V · 현빈 13077·13320 layout_v1.29·v1.30 · 1b06973e5): 정렬 6 = 공용 layoutAlignHTML six · «Alignment» 라벨 걷음
+  expect(await page.evaluate(() => { const b = document.querySelector('#panel-right .prop-sec-group > .prop-sec-part[data-sec="layout"] > .prop-sec-body'); const f = b && [...b.children].find((e) => e.getClientRects().length);
+    return { align: !!f?.querySelector('#ss-align-left'), label: !![...(b?.querySelectorAll('.prop-field-label') || [])].find((l) => l.textContent.trim() === 'Alignment') }; }), '★맨 위 보이는 줄 = 정렬 6 줄 · «Alignment» 라벨 0').toEqual({ align: true, label: false });
   const row = await page.evaluate(() => { const ids = ['ss-align-left', 'ss-align-hcenter', 'ss-align-right', 'ss-align-top', 'ss-align-vcenter', 'ss-align-bottom'].map((id) => document.getElementById(id));
     const tops = ids.map((b) => (b ? Math.round(b.getBoundingClientRect().top) : null)); return { all: ids.every(Boolean), oneRow: new Set(tops).size === 1, sameGroup: new Set(ids.map((b) => b?.parentElement)).size === 1 }; });
   expect(row, '★정렬 6 = id 그대로 · 한 무리 · 한 줄').toEqual({ all: true, oneRow: true, sameGroup: true });

@@ -88,8 +88,10 @@ test('F4 둥근 자유 프레임 안 절대 row 안 그리드(737) — 펼 것�
   await setup(page);
   expect((await box(page, 'gRow')).w, '[전제] 737').toBe(737);
   await pick(page, 'gRow');
+  await expect(page.locator('#grd-float-toggle'), '[전제] 그리드 패널 그려짐').toHaveCount(1);
   expect(await shown(page), '★프레임 직속도 아니고 뚫을 패딩 0 인데 스위치가 보인다(눌러도 아무 일 없음)').toBe(false);
-  await toggleOn(page);
+  await expect(page.locator('#grd-use-padx'), '★기대 바뀜(V · C8 A 13320 0e74265ab): 펼 것 없으면 줄째 안 냄(옛 display:none)').toHaveCount(0);
+  await page.evaluate(() => { document.getElementById('gRow').dataset.fullBleed = 'true'; });   // ★억지로 켬 = 체크 칸이 없으니 키로(옛 저장본에 켬이 남은 꼴) — 뜻(켜도 안 줄어든다 · ⓒ 바닥) 무변
   await page.evaluate(() => window.renderGridBlock(document.getElementById('gRow')));
   const after = await box(page, 'gRow');
   expect(after.key, '★정한 폭을 뗐다').toBe('737');
@@ -100,9 +102,10 @@ test('H1 패딩 0 섹션 흐름 그리드 — 뺄 패딩이 없다: 스위치 �
   await setup(page);
   expect(await page.evaluate(() => window.effectiveSectionPadX(document.getElementById('gZero'))), '[전제] 뚫을 패딩 0').toBe(0);
   await pick(page, 'gZero');
-  await expect(page.locator('#grd-use-padx')).toHaveCount(1);
+  await expect(page.locator('#grd-use-padx'), '★기대 바뀜(V · C8 A 13320 0e74265ab): 뺄 패딩 0 = 줄째 안 냄(옛 1 + display:none)').toHaveCount(0);
+  await expect(page.locator('#grd-float-toggle'), '[전제] 그리드 패널 그려짐(같은 Padding·Position 묶음의 다른 칸 있음 = 0 개가 «패널 없음» 아님)').toHaveCount(1);
   expect(await shown(page), '★뺄 패딩 0 인데 스위치가 보인다').toBe(false);
-  expect(await page.evaluate(() => { const l = document.getElementById('grd-use-padx').closest('.prop-row').querySelector('.ui-check-label'); return l.getClientRects().length; }), '이름표(체크 옆 글)도 같이 숨는다').toBe(0);
+  expect(await page.evaluate(() => [...document.querySelectorAll('#panel-right .ui-check-label')].filter((l) => l.textContent.trim() === '패딩 제외' && l.getClientRects().length).length), '이름표(체크 옆 글 «패딩 제외»)도 같이 숨는다').toBe(0);
 });
 
 test('P1 ⓐ PNG 내보내기 클론도 프레임 폭 — 화면과 같다', async ({ page }) => {
