@@ -2429,6 +2429,46 @@ function _grdTgtWrite(block, t, at, fields) {
   return _grdPatchAllCells(block, fields, _grdTgtPick(t, at));
 }
 
+/* ★2-3 덮임 표시(지디 최종 · 0.9.14 빚 · 13678 «칸 값이 이기는 칸 = 여러 값/덮임 표시로 드러냄» · DESIGN-② §2) — 대상 = 열일 때 Fill·패딩
+ *   그 열 칸 중 칸 값(bg · padding/padSides)이 있는 칸 = 열 기본값(patchCol)이 «덮인» 칸 → 전부 덮임 = 흐림+까닭(11848) · 일부 = 산 칸 + «여러 값» + 까닭 · 0 = 그대로
+ *   읽기만(새 키 0 · 쓰기 길 _grdTgtWrite/patchCol 무변) · 모서리(radius)는 대상 «all» 만이라 열이면 _grdApplyTarget 이 이미 흐림 */
+const _GRD_COL_COVER_WHY = '이 열은 칸마다 값이 있어요 — 칸·행 대상으로 바꾸세요';
+const _GRD_COL_COVER = [   // anchor = 그 줄 묶음(data-scope 상자)을 찾는 칸 — 묶음 안 컨트롤 전부에 같은 표시
+  { keys: ['bg'], anchor: 'grd-cellall-bg' },
+  { keys: ['padding', 'padSides'], anchor: 'grd-cellall-padding' },
+];
+function _grdColCover(block, keys, c) {   // → { n: 그 열 칸 수, hit: 칸 값이 있는(덮은) 칸 수 }
+  let cells = [];
+  try { cells = getGridModel(block).cells || []; } catch (_) {}
+  let n = 0, hit = 0;
+  for (const row of cells) {
+    const cell = (row || [])[c];
+    if (!cell) continue;
+    n++;
+    if (keys.some((k) => cell[k] !== undefined)) hit++;
+  }
+  return { n, hit };
+}
+function _grdApplyColCover(block, target, at) {
+  if (_grdTgtOf(target) !== 'col' || !at || !propPanel || typeof propPanel.querySelectorAll !== 'function') return;
+  _GRD_COL_COVER.forEach(({ keys, anchor }) => {
+    const { n, hit } = _grdColCover(block, keys, at.c);
+    if (!n || !hit) return;   // ⑶ 안 덮임 = 지금 그대로
+    const a = propPanel.querySelector('#' + anchor), box = a?.closest('[data-scope]');
+    if (!box) return;
+    const all = hit === n;
+    const why = all ? _GRD_COL_COVER_WHY : `이 열 ${n}칸 중 ${hit}칸은 칸마다 값이 있어요 — 열 기본값은 나머지 ${n - hit}칸에만 먹어요`;
+    box.querySelectorAll('input, select, button, textarea').forEach((el) => {
+      if (el.type === 'hidden' || el.disabled) return;   // 이미 막힌 칸(대상 흐림)은 그 까닭 그대로
+      el.title = why;
+      const wrap = el.closest('.prop-icon-input, .prop-color-field');
+      if (wrap) wrap.title = why;
+      if (all) { el.disabled = true; el.setAttribute('aria-disabled', 'true'); el.dataset.grdDim = ''; return; }   // ⑴ 전부 덮임 = 흐림 + 까닭(11848)
+      if (el.type === 'number' || (el.type === 'text' && el.id.endsWith('-hex'))) { el.value = ''; el.placeholder = '여러 값'; }   // ⑵ 일부 = 산 칸 + «여러 값»
+    });
+  });
+}
+
 /* ★② U4 D3(345 시안 v1.1 · 현빈 OK 13678 «Content = 칸 내용만 · 칸 꾸미기 걷고 표준 절로») — 옛 «칸 꾸미기 · 모든 칸» 접이 걷음 → 절마다 조각
  *   { fill: 배경색 · padding: 안쪽 여백 · appearance: 모서리 · layout: 열 가로 정렬(C) · 행 세로 정렬(R) } · id·마크업 줄 무변(새 = grd-cellall-align·-valign)
  *   표식 = data-scope(대상 목록) → 못 받는 대상이면 _grdApplyTarget 이 흐림+까닭 */
@@ -4312,6 +4352,7 @@ ${/* 342(현빈 12478 · 11612 · 12108 «패널 안 힌트 0») — 「줄이�
   });
   _grdWireTarget(block, _inferred);
   _grdApplyTarget(_target);
+  _grdApplyColCover(block, _target, _tAt);   // ★2-3 — 대상 = 열: 칸 값이 덮은 셈 → 흐림/«여러 값»(대상 흐림 뒤 · 막힌 칸은 그 까닭 그대로)
   /* ★2026-09-25 R1＋R5 — 여기 있던 마지막 절
        「글자는 «캔버스에서 줄을 더블클릭»해 고친다」
      을 «지웠다». 두 가지가 한꺼번에 걸려 있었다:
