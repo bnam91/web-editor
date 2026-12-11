@@ -11,11 +11,12 @@ const ROWS = [
    "lg-style-select"
   ],
   "labels": [
-   "Preset"
+   "Presets"
   ],
   "endSlot": false,
   "dimIds": [],
-  "part": "kindRow"
+  "part": "kindRow",
+  "note": "라벨 Presets = Y4(지디 261212 · 영어판 a5fde7ea Preset 갈음)"
  },
  {
   "sec": "special:Tag Group",
