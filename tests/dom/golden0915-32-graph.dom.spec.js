@@ -6,7 +6,7 @@ goldenBlock('graph(bar)', { add: "addGraphBlock()", cls: 'graph-block', blockTit
   rows: [
     {"line": 2, "f": "grb-type-v · grb-type-h · grb-type-line · grb-type-pair · gr", "sec": {"key": "kind"}, "ord": 1, "ids": ["grb-type"], "labels": ["Chart type"], "endSlot": false, "dim": false, "parity": false},
     {"line": 3, "f": "grb-show-vlabel · grb-show-xlabel · grb-show-axis · grb-show", "sec": {"key": "content"}, "ord": 1, "ids": ["grb-show-vlabel", "grb-show-xlabel", "grb-show-axis", "grb-show-grid", "grb-show-line"], "labels": ["Show values", "Show categories", "Show axis", "Show grid", "Line overlay"], "endSlot": false, "dim": false, "parity": false},
-    {"line": 4, "f": "grb-series-a · grb-series-b(계열 이름)", "sec": {"key": "content"}, "ord": 2, "ids": ["grb-series-a", "grb-series-b"], "labels": ["Series A"], "endSlot": false, "dim": false, "parity": false},
+    {"line": 4, "f": "grb-series-a · grb-series-b(계열 이름)", "sec": {"key": "content"}, "ord": 2, "ids": ["grb-series-a", "grb-series-b"], "labels": ["Series A", "Series B"], "endSlot": false, "dim": false, "parity": true, "why": "ctgt 32:4 PARITY 대기"},
     {"line": 5, "f": ".grb-data-item: .grb-data-label-input · .grb-data-val-input ", "sec": {"key": "content"}, "ord": 2, "ids": [], "labels": ["Value"], "endSlot": false, "dim": false, "parity": true},
     {"line": 6, "f": "grb-data-color-{0,1,2,3,4}-{color,hex,alpha}(항목마다)", "sec": {"key": "content"}, "ord": 3, "ids": [], "labels": ["Item N fill"], "endSlot": false, "dim": false, "parity": true},
     {"line": 7, "f": ".grb-seg-add(+ 마디 추가 · 항목마다) · 마디 줄 .grb-seg-item(.grb-data-", "sec": {"key": "content"}, "ord": 2, "ids": [], "labels": ["Segment"], "endSlot": true, "dim": false, "parity": true},

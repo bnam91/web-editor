@@ -41,7 +41,7 @@ function goldenBlock(name, { add, cls, blockTitle, rows, pre }) {
   });
   for (const r of rows) {
     const t = r.parity ? test.fixme : test;   // PARITY 대기(ctgt «손 0») = 목표 꼴 정해지면 켬
-    t(`G2 ${name} ctgt:${r.line} ${r.f} — 절 ${secName(r.sec)}${r.labels.length ? ' · 라벨 ' + r.labels.join('·') : ''}${r.endSlot ? ' · 끝 슬롯' : ''}${r.dim ? ' · 흐림+까닭' : ''}`, async ({ page }) => {
+    t(`G2 ${name} ctgt:${r.line} ${r.f} — 절 ${secName(r.sec)}${r.labels.length ? ' · 라벨 ' + r.labels.join('·') : ''}${r.endSlot ? ' · 끝 슬롯' : ''}${r.dim ? ' · 흐림+까닭' : ''}${r.why ? ` · fixme 까닭 «${r.why}»` : ''}`, async ({ page }) => {
       await open(page);
       expect(await markSec(page, r.sec), `★ctgt:${r.line} 절 ${secName(r.sec)} 있음`).toBe(true);
       const sec = page.locator('[data-gold="1"]');

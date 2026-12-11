@@ -6,7 +6,7 @@ goldenBlock('table', { add: "addTableBlock({ headers: ['A', 'B', 'C'], rows: [['
   rows: [
     {"line": 2, "f": "tbl-style-select(테마 5)", "sec": {"key": "kind"}, "ord": 1, "ids": ["tbl-style-select"], "labels": ["Theme"], "endSlot": false, "dim": false, "parity": false},
     {"line": 3, "f": "tbl-show-header", "sec": {"key": "content"}, "ord": 1, "ids": ["tbl-show-header"], "labels": ["Header"], "endSlot": false, "dim": false, "parity": false},
-    {"line": 4, "f": "tbl-grid-picker · tbl-grid-picker-title · tbl-grid-picker-la", "sec": {"key": "content"}, "ord": 1, "ids": ["tbl-grid-picker", "tbl-grid-picker-title", "tbl-grid-picker-label"], "labels": [], "endSlot": false, "dim": false, "parity": false},
+    {"line": 4, "f": "tbl-grid-picker · tbl-grid-picker-title · tbl-grid-picker-la", "sec": {"key": "content"}, "ord": 1, "ids": ["tbl-grid-picker", "tbl-grid-picker-title", "tbl-grid-picker-label"], "labels": ["Table"], "endSlot": false, "dim": false, "parity": false},
     {"line": 5, "f": "tbl-col-ratio · tbl-col-ratio-reset", "sec": {"key": "content"}, "ord": 1, "ids": ["tbl-col-ratio", "tbl-col-ratio-reset"], "labels": ["Column ratio"], "endSlot": true, "dim": false, "parity": false},
     {"line": 6, "f": "tbl-merge-headers · tbl-merge-headers-clear", "sec": {"key": "content"}, "ord": 1, "ids": ["tbl-merge-headers", "tbl-merge-headers-clear"], "labels": ["Merge header"], "endSlot": true, "dim": false, "parity": false},
     {"line": 7, "f": "tbl-align-group: 왼쪽·가운데·오른쪽 정렬(data-align) · tbl-valign-grou", "sec": {"key": "content"}, "ord": 5, "ids": ["tbl-align-group", "tbl-valign-group"], "labels": ["Text align"], "endSlot": false, "dim": false, "parity": false},
