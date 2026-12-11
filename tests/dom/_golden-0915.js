@@ -20,7 +20,7 @@ async function openBlock(page, add, cls) {
   return errs;
 }
 /* 목표 절 글(ctgt 6 열) → { key, title } — kind(Type 띠) · content(…) · special:<제목> */
-const secOf = (t) => { const m = /^special:([^ (]+)/.exec(t); if (m) return { key: 'special', title: m[1] }; return { key: (/^[a-z]+/.exec(t) || [''])[0], title: null }; };
+const secOf = (t) => { const m = /^special:([^(]+?)\s*(?:\(|$)/.exec(t); if (m) return { key: 'special', title: m[1] }; return { key: (/^[a-z]+/.exec(t) || [''])[0], title: null }; };   // 두 낱말 절 제목(«Tag Group») 통째 · 쟝 짚음 261212
 const read = (page) => page.evaluate(() => {
   const view = document.querySelector('#panel-right .panel-body')?.getAttribute('data-rp-view');
   const secs = [...document.querySelectorAll('#panel-right .prop-section[data-sec]')].filter((s) => s.getClientRects().length).map((s) => {
