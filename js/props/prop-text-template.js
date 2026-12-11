@@ -380,8 +380,9 @@ export function strokeSection({ p, stroke, colorHtml, fold = false, noInside = f
      옛 id 그대로: ${p}-stroke-on · -controls(몸) · -w-number · -align · -color · 절 id ${p}-stroke-section */
   const body = strokeSectionHTML({ prefix: `${p}-stroke`, pop: { why: STROKE_POP_WHY.soon, styleWhy: STROKE_POP_WHY.soon }, colorHtml, width: stroke.width, maxWidth: 20, minWidth: 0.5, step: 0.5,
     align: stroke.align || 'outside', on: !!stroke.on, bodyId: `${p}-stroke-controls`, widthId: `${p}-stroke-w-number`, colorId: `${p}-stroke-color` });
-  /* 281 r1 F2 — 집안 규약 = aria-disabled + 까닭 title(disabled 아님) · 네이티브 팝업엔 옵션 title 이 안 떠서 고르개에도 같은 까닭 · 골라도 안 먹음 = prop-text-wireup-stroke.js 위치 듣개 가드 */
-  return sec('stroke', noInside ? body.replace('<option value="inside"', `<option value="inside" aria-disabled="true" title="${STROKE_NO_INSIDE_WHY}"`).replace('data-field="stroke-align" aria-label="위치"', `data-field="stroke-align" aria-label="위치" title="${STROKE_NO_INSIDE_WHY}"`).replace(/(<option value="inside"[^>]*>)안쪽</, `$1${STROKE_NO_INSIDE_LABEL}<`) : body, {
+  /* 281 r1 F2 — 집안 규약 = aria-disabled + 까닭 title · 네이티브 팝업엔 옵션 title 이 안 떠서 고르개에도 같은 까닭 · 골라도 안 먹음 = prop-text-wireup-stroke.js 위치 듣개 가드
+     ★281 opt(지디 · S0-B) — 목록 option 만 규약 예외로 disabled 덧(네이티브 회색 · option 은 title 이 안 뜨니 aria-disabled 만으론 안 흐려짐 · 까닭은 option 글에 이미 있음) */
+  return sec('stroke', noInside ? body.replace('<option value="inside"', `<option value="inside" disabled aria-disabled="true" title="${STROKE_NO_INSIDE_WHY}"`).replace('data-field="stroke-align" aria-label="위치"', `data-field="stroke-align" aria-label="위치" title="${STROKE_NO_INSIDE_WHY}"`).replace(/(<option value="inside"[^>]*>)안쪽</, `$1${STROKE_NO_INSIDE_LABEL}<`) : body, {
     id: `${p}-stroke-section`, ...(fold ? { fold: 'open' } : {}),
     headTools: strokeHeadToolsHTML({ prefix: `${p}-stroke`, on: !!stroke.on, fold }),   // 재설계 1차 ⑨ 머리 ＋/− 그대로(같은 체크박스 id)
   });
