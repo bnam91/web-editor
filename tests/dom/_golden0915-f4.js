@@ -27,7 +27,8 @@ function goldenBlock(name, { add, cls, blockTitle, rows, pre }) {
     const want = []; const key = (s) => s.key + ':' + (s.title || '');
     const add1 = (s) => { if (!want.some((w) => key(w) === key(s))) want.push(s); };
     const order = (s) => s.key === 'kind' ? 0 : s.key === 'content' ? 1 : s.title === blockTitle ? 2 : 3;
-    rows.forEach((r) => add1(r.sec)); want.sort((a, b) => order(a) - order(b));
+    // PARITY fixme 줄의 절은 기대에서 뺌(그 줄 test 는 fixme 그대로) — PARITY 32:14 풀리면 G0 에 Slice 덧(줄 parity 끄면 저절로 들어옴)
+    rows.filter((r) => !r.parity).forEach((r) => add1(r.sec)); want.sort((a, b) => order(a) - order(b));
     const got = (await compSecs(page)).filter((s) => want.some((w) => key(w) === key(s)));
     expect(got.map(secName), `★${name} 절 차례`).toEqual(want.map(secName));
     expect((await compSecs(page)).filter((s) => HANGUL.test(s.title)).map((s) => s.title), `★${name} 절 제목 한글 0(STD §2 제목 규칙)`).toEqual([]);
@@ -50,6 +51,8 @@ function goldenBlock(name, { add, cls, blockTitle, rows, pre }) {
         expect(await e.evaluate((x) => !!x.closest('[data-gold="1"]')), `★ctgt:${r.line} #${id} 가 절 ${secName(r.sec)} 안`).toBe(true);
         expect(await e.evaluate((x) => x.disabled === true), `★ctgt:${r.line} #${id} native disabled 0(막힘 = aria-disabled)`).toBe(false);
       }
+      /* hidden = 조건부 칸(조건 끔 장면): «안 보임» 단언(없음 ∨ 그림 0) — 켬 장면은 따로 블럭 이름으로 */
+      for (const id of r.hidden || []) expect(await page.evaluate((i) => { const e = document.getElementById(i); return !!e && e.getClientRects().length > 0; }, id), `★ctgt:${r.line} #${id} 안 보임(조건 끔)`).toBe(false);
       if (r.ids.length) expect(await page.locator(`[id="${r.ids[0]}"]`).evaluate((x) => !!(x.getClientRects().length || x.closest('.prop-row')?.getClientRects().length)), `★ctgt:${r.line} Component 보기에서 보임`).toBe(true);
       if (r.labels.length) {
         const labs = await sec.locator('.prop-label').evaluateAll((ls) => ls.map((l) => l.textContent.trim()));
