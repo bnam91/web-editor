@@ -127,6 +127,18 @@ function randomModels(n, seed) {
 }
 
 /* 페이지 안 판 — 모델 하나를 옛으로 그리고 바꾸고 재고 되돌린다. 반환 { state:'ok'|'refused'|'fail'|'oldfail', why[] } */
+/* ★기대 바뀜(지디 261211 SIDE43 ⑵ · 현빈 12688 cdfc00d40 빈 칸 최소 14→40 → 12785 9ddcbbdb5 «빈 칸만 72 · 글 든 칸 = 내용 높이»):
+   변환된 새 그리드의 «빈 칸»은 새 기본 최소(--fg-cell-min 72)로 큰 것이 맞음(변환기 = 우클릭·관리자 입구만 · 로드 때 0 = 새 블럭 = 새 기본 · frame-grid-convert.js:4·:599)
+   → 판정 2·3 재기 전: ① 빈 칸이 정말 그 최소 이상인지 따로 잼(빨강 = «빈 칸 최소 안 먹음») ② 새 호스트 --fg-cell-min 을 옛 빈 칸 바닥(grid-block.js GRID_EMPTY_CELL_MIN_H 14)으로 되돌려
+   «정한 차이(빈 칸 h + 그 아래 밀림)»만 걷고 나머지 겉(글 든 칸·줄·선·외곽선)은 옛과 같아야 — 글 든 칸 기대 손 0 */
+const MINFIX_SRC = `(host) => {
+  const min = parseFloat(getComputedStyle(host).getPropertyValue('--fg-cell-min')) || 0;
+  const emp = [...host.querySelectorAll(':scope > [data-grid-cell="true"]')].filter((k) => !k.querySelector(':scope > :not(.drop-indicator)'));
+  const low = emp.filter((k) => k.offsetHeight < min - 1).map((k) => k.dataset.gr + ',' + k.dataset.gc + ' h ' + k.offsetHeight);
+  host.style.setProperty('--fg-cell-min', '14px');
+  window.frameGridLinesSyncAll?.(host.parentElement);   // 칸 사이 줄(.fg-lines 파생 층)도 되돌린 바닥으로 다시 그림(앱 로드 길과 같은 부름 · save-load.js)
+  return { min, empty: emp.length, low };
+}`;
 const RUN_SRC = `async (list) => {
   const sec = document.querySelector('#canvas .section-block');
   const K = ['align', 'valign', 'bg', 'padding', 'radius', 'padSides', 'bgFit', 'bgPos'];
@@ -195,6 +207,8 @@ const RUN_SRC = `async (list) => {
       else out.push({ state: 'refused', why });
       continue;
     }
+    const mf = (0, eval)(window.__MINFIX)(r.host);   // ★위 MINFIX_SRC — 빈 칸 72 따로 잼 · 옛 바닥으로 되돌린 뒤 판정 2
+    if (mf.min < 72 || mf.low.length) { out.push({ state: 'fail', why: ['빈 칸 새 최소 안 먹음 --fg-cell-min ' + mf.min + ' · 낮은 빈 칸 ' + mf.low.join(' / ')] }); continue; }
     const s1 = snap(r.host, ':scope > [data-grid-cell="true"]', '.gap-block, .text-block [class^="tb-"], .divider-block > hr, .asset-block', (k) => [+k.dataset.gr, +k.dataset.gc]);
     const bad = diff(s0, s1).map((x) => '판정2 ' + x);
     {   // 칸 사이 줄(옛 .grd-crule/.grd-rrule ↔ 새 .fg-lines > i) · 외곽선(옛 블럭 ↔ 새 호스트 네 변) — 바깥 상자 기준
@@ -258,7 +272,7 @@ test('C1 말뭉치 — 픽스처 · ifg 2×4(그대로/키 뺌) · 무작위 500
   const CHUNK = 40;   // 한 page.evaluate 에 실을 모델 수
   for (let i = 0; i < all.length; i += CHUNK) {
     const chunk = all.slice(i, i + CHUNK);
-    const r = await page.evaluate(({ src, list }) => (0, eval)(src)(list), { src: RUN_SRC, list: chunk.map((m) => ({ opts: m.opts, ds: m.ds, probe: m.probe })) });
+    const r = await page.evaluate(({ src, mfx, list }) => { window.__MINFIX = mfx; return (0, eval)(src)(list); }, { src: RUN_SRC, mfx: MINFIX_SRC, list: chunk.map((m) => ({ opts: m.opts, ds: m.ds, probe: m.probe })) });
     r.forEach((x, j) => res.push({ ...chunk[j], ...x }));
   }
   /* 표 */
@@ -338,6 +352,8 @@ test('C2 판정 3 표본 — 무작위 중 바뀌는 20(시드 섞음) · PNG �
     const a = await page.evaluate(({ src }) => (0, eval)(src)('a'), { src: PNG_SRC });
     const conv = await page.evaluate(() => { const r = window.gfConvertGridToFrame(window.__blk); return r.ok || (r.why || []).join(' · '); });
     if (conv !== true) { rows.push({ name: m.name, why: '변환 거절(판 통과인데): ' + conv }); continue; }
+    const mf = await page.evaluate((src) => { const h = [...document.querySelectorAll('#canvas .section-block .frame-block')].find((e) => window.isFrameGridHost?.(e)); return h ? (0, eval)(src)(h) : null; }, MINFIX_SRC);   // ★MINFIX_SRC — 빈 칸 72 따로 · 옛 바닥으로 되돌린 뒤 PNG
+    if (!mf || mf.min < 72 || mf.low.length) { rows.push({ name: m.name, why: '빈 칸 새 최소 안 먹음 ' + JSON.stringify(mf) }); continue; }
     const b = await page.evaluate(({ src }) => (0, eval)(src)('b'), { src: PNG_SRC });
     if (a.err || b.err) { rows.push({ name: m.name, why: '내보내기 실패 ' + (a.err || b.err) }); continue; }
     if (a.w !== b.w || a.h !== b.h) { rows.push({ name: m.name, w: a.w, h: a.h, why: `크기 ${a.w}×${a.h} ≠ ${b.w}×${b.h}` }); continue; }

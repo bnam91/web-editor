@@ -41,7 +41,7 @@ async function pickGrid(page) {
   const fr = await waitStableRect(page, '#ssF2a').then((r) => [r.left + r.width * 0.5, r.top + 12]);
   await page.mouse.click(fr[0], fr[1]);                       // 그리드 위(top 43 위쪽) 프레임 빈 자리 — 프레임 선택
   const g = await waitStableRect(page, '#grdF2a').then((r) => [r.left + r.width * 0.5, r.top + r.height * 0.5]);
-  await page.mouse.dblclick(g[0], g[1]);   // B안(현빈 261107): 프레임 뒤 그리드는 더블클릭 진입으로(옛: 한 번 클릭 드릴인)
+  await page.mouse.click(g[0], g[1]);   // 현빈 13133 97(fbf15d19f) — 고른 프레임 위 둘째 단일 클릭 = 그 점 맨 위 자식 한 겹(옛 B안 더블클릭 = 이제 클릭 둘 = 두 겹 → 그리드 안쪽 고름 · 500cb13293 꼴)
   await expect.poll(() => page.evaluate(() => document.getElementById('grdF2a').classList.contains('selected')), { timeout: 2000 }).toBe(true);
 }
 const press = async (page, k) => { await page.keyboard.press(k); await page.waitForTimeout(300); };
