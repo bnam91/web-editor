@@ -1105,15 +1105,32 @@ export function _bulkApply(primary, before, others) {
     for (const c of before.cls) if (!now.cls.has(c)) k.classList.remove(c);
   }
 }
-let _bulk = null;
+let _bulk = null, _mx = null, _replaying = false;
+const _snapKey = (s) => JSON.stringify([s.st, s.at, [...s.cls]]);
 function _onPanelCapture(e) {
   _bulk = null;
+  if (_replaying) return;
   const cur = window._activeFrame;
   if (!isFrameGridCell(cur) || !cur.classList.contains(PICK) || !e.target?.closest?.('#panel-right')) return;
   const others = [...cur.parentElement.querySelectorAll(':scope > .' + PICK)].filter(k => k !== cur);
-  if (others.length) _bulk = { ev: e, cur, others, before: _snapCell(cur), seq: window.getHistoryTip?.()?.seq };
+  if (!others.length) return;
+  _bulk = { ev: e, cur, others, before: _snapCell(cur), seq: window.getHistoryTip?.()?.seq };
+  if (e.type === 'change' && e.target.placeholder === 'Mixed' && e.target.id) _mx = { ev: e, cur, others, id: e.target.id, key: _snapKey(_bulk.before) };   // 따로 둠 — 숫자 칸 가드가 change 안에서 합성 input 을 쏴 _bulk 를 덮을 수 있음
+}
+/* 13249 중2 — Mixed 칸에 «처음 칸과 같은 값»을 넣으면 처음 칸은 안 바뀌어 위 diff 가 빈손 ⇒ 다른 칸마다 그 칸 패널을 그려 같은 칸에 같은 값으로 change 를 다시 쏨(칸 제 배선이 씀) → 처음 칸 패널(Mixed 표식) 다시 그림
+   shortcut: 칸마다 제 이력 칸이 쌓이고 꼭대기만 다시 찍음(칸 셋 이상이면 ⌘Z 가 칸 수 − 1 번) — history.js 이력 멈춤 문이 생기면 그걸로 한 칸 */
+function _replayMixed(b, v) {   // b = _mx
+  _replaying = true;
+  try {
+    for (const k of b.others) {
+      window._activeFrame = k; window.showFrameProperties?.(k);
+      const i = document.getElementById(b.id); if (!i) continue;
+      i.value = v; i.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  } finally { _replaying = false; window._activeFrame = b.cur; _pickPanel(b.cur); }
 }
 function _onPanelBubble(e) {
+  if (_mx?.ev === e) { const m = _mx; _mx = null; if (m.key === _snapKey(_snapCell(m.cur))) _replayMixed(m, e.target.value); }
   const b = _bulk; if (!b || b.ev !== e) return; _bulk = null;
   _bulkApply(b.cur, b.before, b.others);
   const seq = window.getHistoryTip?.()?.seq;
