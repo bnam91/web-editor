@@ -3,6 +3,7 @@
    변이: js/block-drag.js dragstart 의 _gapSurfacePress 줄을 빼면 D1 빨강 · pointerdown 의 !_gapAsSurface 를 빼면 C1 빨강. */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect, openPos } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');
 
 async function insertMockup(page) {
   if (!(await page.isVisible('#plugin-mockup'))) await page.click('#fp-plugin-btn');
@@ -25,6 +26,7 @@ async function scene(page) {
   const aId = await page.evaluate(() => document.querySelector('#canvas .mockup-block').id);
   let fr = await waitStableRect(page, '#' + fid);
   await page.mouse.click(fr.left + 5, fr.top + 5);
+  await rpTabFor(page, '#ss-to-stack-btn', 'component');   // ★FIXQ OLD-CLOSED-43 ⓐ·S — Free|Stack 칩 = Type 띠(kind) = Component 탭(dac841a1d A3 · rpTabFor 규칙)
   await page.click('#ss-to-stack-btn');
   await page.waitForFunction((id) => document.getElementById(id).dataset.freeLayout !== 'true', fid);
   const a = await waitStableRect(page, '#' + aId);
