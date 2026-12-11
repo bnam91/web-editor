@@ -16,17 +16,21 @@ async function rpTab(page, k) {
   const t = page.locator(`#panel-right .prop-panel-tabs [data-rp-tab="${k}"]`);
   if (await t.count() && !(await t.isDisabled()) && (await t.getAttribute('aria-selected')) !== 'true') { await t.click(); await raf2(page); }
 }
-/* rpTabFor(page, sel) — sel 칸이 Component 절(content · kind · special · GIF/Layout Guide 빼고)에 있으면 Component 탭 · 그 밖이면 Design 탭 · 칸이 없으면 아무 일 0
+/* rpTabFor(page, sel, want) — 칸 sel 의 절 탭 = want 단언 뒤 그 탭으로
+ *   want = 'design' | 'component' : 칸 attached 기다린 뒤 · 절 안 칸이고 그 절 탭 = want 여야(절 밖·없음·다른 탭 = 빨강) · 그 탭 aria-selected
+ *   want = null : 절 밖 칸(캔버스·레이어·페이지 배경·팝업) 명시 — 절 안이면 빨강 · 없으면 아무 일 0(옛 길)
+ *   want 없음(undefined)·그 밖 글 = 빨강 «표에 없음» (기본값 0 · 지디 판정 ② 12-10 · 리뷰 덧 ② 12-11)
+ *   ★부름 자리 셋째 인자 근거 = 녹음 판(612edbddf 녹음 자리 고정 + 5251bb9d3·ab98796aa 위 다시 녹음) — 0.9.15 로 미룸: 탭 바꾼 뒤 절 computed display 단언
  *   ★0d3262457 f6 켬(13590) 뒤 공용 도우미(typeInto 류)가 Design/Component 칸을 섞어 누를 때 — 칸마다 탭을 알아서 */
 async function rpTabFor(page, sel, want) {
-  /* ★지디 리뷰 덧 ②(f4) — 셋째 인자 = 기대 탭(부르는 쪽이 칸마다 적음 · 근거 = tabmove·MISSING·census 실측) · 칸이 엉뚱한 탭으로 가면 빨강 */
+  expect(want === null || want === 'design' || want === 'component', want === undefined ? `표에 없음: ${sel}` : `rpTabFor(${sel}) — 셋째 인자 기대 탭('design'|'component'|null) 틀림: ${want}`).toBe(true);
+  if (want !== null) await expect(page.locator(sel).first(), `★${sel} — 칸 있음(기대 탭 ${want})`).toBeAttached();
   const k = await page.evaluate((s) => {
     const e = document.querySelector(s), c = e && e.closest('#panel-right .prop-section[data-sec]'); if (!c) return null;
     const key = c.dataset.sec, t = c.querySelector(':scope > .prop-sec-head .prop-sec-title-text')?.textContent.trim();
     return key === 'content' || key === 'kind' || (key === 'special' && t !== 'GIF' && t !== 'Layout Guide') ? 'component' : 'design';
   }, sel);
-  if (!k) return;   // 칸이 절 밖(캔버스·레이어·페이지 배경·팝업)·DOM 에 없음 = 단언 없음(지디 판정 ②) — 옛 길(아무 일 0) · 뒤 단언이 칸을 잰다
-  expect(['design', 'component'], want === undefined ? `표에 없음: ${sel}` : `rpTabFor(${sel}) — 셋째 인자 기대 탭('design'|'component') 틀림: ${want}`).toContain(want);   // 절 안 칸 = 기대 탭 꼭(없음 = 빨강 · 기본값 0)
+  if (want === null) { expect(k, `★${sel} — null(절 밖 칸)인데 절 안 칸(${k} 탭)`).toBeNull(); return; }
   expect(k, `★${sel} — 칸의 절 탭 = 기대 탭 ${want}`).toBe(want);
   await rpTab(page, k);
   const t = page.locator(`#panel-right .prop-panel-tabs [data-rp-tab="${want}"]`);

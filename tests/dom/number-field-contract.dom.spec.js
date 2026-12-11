@@ -34,7 +34,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { rpTabFor } = require('./_comp-tab.js');
-const RPTF_TAB = { "#cmp-row-h-first": 'component', "#grd-typo-size-number": 'design', "#row-padx-number": 'design' };   // ② 변수 셀렉터 기대 탭(규칙 = 절 이름 · 녹음 612edbddf) · 없는 셀렉터 = undefined → 빨강
+const RPTF_TAB = { "#chb-gap": null, "#chb-radius": null, "#chb-typo-size-number": null, "#cmp-row-h-first": 'component', "#gap-number": null, "#grd-typo-size-number": 'design', "#page-padx-number": null, "#row-padx-number": 'design', "#shape-w-num": null, "#stk-typo-size-number": null };   // ② 변수 셀렉터 기대 탭(규칙 = 절 이름 · 녹음 612edbddf) · null = 절 밖 칸(리뷰 덧 ② · 녹음 ab98796aa 위) · 없는 셀렉터 = undefined → 빨강
 const fs = require('fs');
 const path = require('path');
 

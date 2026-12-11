@@ -6,7 +6,7 @@ const { test, expect } = require('@playwright/test');
 /* ★기대 바뀜(시안 v10 · 현빈 GO 261120): 텍스트 Effects ＋ = 단추(#txt-fx-add-btn) → 종류 메뉴(#txt-fx-menu [data-fx]) — 옛 고르개 #txt-fx-add 없음 */
 const { bootApp } = require('./_root-harness.js');
 const { rpTabFor } = require('./_comp-tab.js');   // ★④ f4 켬(COMP_TAB_FAMILY.f4 · 현빈 13590): 구분선 색·알파(#dvd-color · #dvd-alpha) = Special «Line» 절 = Component 탭 — 칸마다 탭을 알아서
-const RPTF_TAB = { "#dvd-alpha": 'component', "#txt-color-alpha": 'design', "#txt-shadow-color-alpha": 'design', ".grad-stop-alpha": 'design' };   // ② 변수 셀렉터 기대 탭(규칙 = 절 이름 · 녹음 612edbddf) · 없는 셀렉터 = undefined → 빨강
+const RPTF_TAB = { "#dvd-alpha": 'component', "#page-bg-alpha-input": null, "#txt-color-alpha": 'design', "#txt-shadow-color-alpha": 'design', ".goya-cp-alpha-input": null, ".grad-stop-alpha": 'design' };   // ② 변수 셀렉터 기대 탭(규칙 = 절 이름 · 녹음 612edbddf) · null = 절 밖 칸(리뷰 덧 ② · 녹음 ab98796aa 위) · 없는 셀렉터 = undefined → 빨강
 
 const toast = (page) => page.evaluate(() => { const t = document.getElementById('editor-toast'); return t && t.classList.contains('show') ? t.textContent : null; });
 const put = async (page, sel, v) => { await rpTabFor(page, sel, RPTF_TAB[sel]); const i = page.locator(sel).first(); await i.click(); await i.press('ControlOrMeta+a'); if (v) await page.keyboard.type(v); else await page.keyboard.press('Backspace'); await page.keyboard.press('Enter'); await page.evaluate(() => document.activeElement?.blur?.()); };
