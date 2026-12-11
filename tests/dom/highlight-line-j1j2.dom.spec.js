@@ -21,6 +21,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');   // ★⑤ F5-a a954041856(f5 깃발 켬 12-09): 두들 칩 = prop-sticker.js special «Highlight» 절 = Component 탭(Design 기본 탭에선 숨음)
 
 /* 섹션 하나를 깔고 «고른» 상태로 둔다. 돌려주는 값 = 섹션 id.
    ★섹션 자리가 «멈춘 뒤» 돌려준다 — bootApp 뒤 배율 맞추기가 늦게 끝나면(부하 · workers=2) 그 사이에 단 핸들 자리·누르는 점이 어긋난다
@@ -181,6 +182,7 @@ async function makeSelectedB(page, extra = {}) {
 }
 
 async function clickChip(page, key) {
+  await rpTabFor(page, `#stk-hlb-doodle-group .prop-preset-btn[data-doodle="${key}"]`, 'component');   // ★칩 누르기 전 그 절 탭(Component)으로 · 단언 손 0
   const c = await page.evaluate((key) => {
     const e = document.querySelector(`#stk-hlb-doodle-group .prop-preset-btn[data-doodle="${key}"]`);
     if (!e) return null;
