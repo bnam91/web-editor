@@ -11,7 +11,7 @@
  *   R27 g3#27 infocard(countup) Typography 크기 칸에 라벨
  * 실행(인텔 자물쇠): npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 --reporter=line tests/dom/rpqa-g3-0913.dom.spec.js */
 const { test, expect } = require('@playwright/test');
-const { rpTabFor } = require('./_comp-tab.js');   // ★③ f3 켬(COMP_TAB_FAMILY.f3 · 현빈 13590): 목업 섹션 ID 칸(#mkp-sec-id-input · Content 절) = Component 탭 — Design 보기에선 숨음(폭 0) → 폭을 «재는» 시험은 탭을 연 뒤에 잰다(안 열면 «글자 49px > 칸 −28px» 처럼 숨은 칸을 재다 빨강)
+const { rpTabFor, rpTab } = require('./_comp-tab.js');   // ★③ f3 켬(COMP_TAB_FAMILY.f3 · 현빈 13590): 목업 섹션 ID 칸(#mkp-sec-id-input · Content 절) = Component 탭 — Design 보기에선 숨음(폭 0) → 폭을 «재는» 시험은 탭을 연 뒤에 잰다(안 열면 «글자 49px > 칸 −28px» 처럼 숨은 칸을 재다 빨강)
 const kindPick = async (page, k) => { await page.click('.prop-kind-trigger'); await page.click(`.prop-kind-item[data-kind="${k}"]`); };   // ★기대 바뀜(117 RP-KIND-CONVERT-MENU-01 · 시안 22 — 종류 바꾸기 = 머리 이름 메뉴 종류 체크 항목 · 몸(바꾸기 함수) 그대로)
 const { bootApp } = require('./_root-harness.js');
 
@@ -36,13 +36,14 @@ const labelOf = (page, sel) => page.evaluate((sel) => {
 for (const [name, add] of [['grid', 'window.addGridBlock()'], ['duo', 'window.addDuoBlock()'], ['infographic', 'window.addInfographicBlock()']]) {
   test(`R1 ${name} Layout 정렬 라벨 잘림 0 · 긴 이름 title`, async ({ page }) => {
     const errs = await open(page, add, 'grid-block', 'showGridProperties');
-    /* ★기대 바뀜(340 GRID-PANEL-ALIGN-ONE-ROW-01 · 현빈 12478 · 지디 261205) — 두 «라벨 줄» → 한 줄: 라벨 = 줄 위 .prop-field-label «Cell alignment» 하나 ·
-       긴 이름(«가로 정렬 · 모든 열» · «세로 정렬 · 블록»)은 라벨 title 대신 «묶음» title. 잘림 0 · 긴 이름 title 의 뜻(g3#1)은 그대로 잰다. */
-    const r = await page.evaluate(() => { const row = document.getElementById('grd-halign-group')?.closest('.prop-row'); const l = row?.previousElementSibling;
-      return { label: l?.classList.contains('prop-field-label') ? { text: l.textContent.trim(), clip: l.scrollWidth > l.clientWidth + 1, sw: l.scrollWidth, cw: l.clientWidth } : null,
+    /* ★기대 바뀜(C8 A 37b2a8c65 · 가로 정렬 = Component Content 끝 · 세로 = Layout — 「Cell alignment」 한 줄 라벨은 걷음 · 지디 align-row ⓐ OK a24b30f9b) —
+       가로 줄 라벨 = «가로 정렬»(.prop-label · 가로 줄 안). 긴 이름(«모든 열» · «블록»)은 묶음 title. 잘림 0 · 긴 이름 title 의 뜻(g3#1)은 그대로 잰다. */
+    await rpTab(page, 'component');
+    const r = await page.evaluate(() => { const row = document.getElementById('grd-halign-group')?.closest('.prop-row'); const l = row?.querySelector(':scope > .prop-label');
+      return { label: l ? { text: l.textContent.trim(), clip: l.scrollWidth > l.clientWidth + 1, sw: l.scrollWidth, cw: l.clientWidth } : null,
         ht: document.getElementById('grd-halign-group')?.getAttribute('title') || '', vt: document.getElementById('grd-valign-group')?.getAttribute('title') ?? null }; });
     console.log('R1', name, JSON.stringify(r));
-    expect(r.label?.text, '정렬 줄 라벨').toBe('Cell alignment');
+    expect(r.label?.text, '정렬 줄 라벨').toBe('가로 정렬');
     expect(r.label.clip, `정렬 라벨 잘림 ${r.label.sw}/${r.label.cw}`).toBe(false);
     expect(r.ht, '가로 묶음 title = 긴 이름').toContain('모든 열');
     if (r.vt !== null) expect(r.vt, '세로 묶음 title = 긴 이름').toContain('블록');

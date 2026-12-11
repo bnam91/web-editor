@@ -1179,6 +1179,7 @@ test('Q16 ★★간격 슬라이더가 ★그림을 바꾼다 — ★inline ＋ 
     return eval(code);
   }, QT_GEO);
   /* ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음) — 슬라이더 대신 간격 칸의 라벨 끌기(#qt-gap-number-scrub · 1px = 1) · 두 번 끌어 상한 너머 → 상한 */
+  await rpTabIf(page, 'component');   // ★기대 바뀜(C8 A a0c34359f · 현빈 13417) — 간격 칸(#qt-gap-number·-scrub) = Marks(Component) 로 이사 · 끌기 전에 그 탭
   const sld = await page.evaluate(() => {
     const s = document.getElementById('qt-gap-number-scrub'), n = document.getElementById('qt-gap-number');
     if (!s || !n) return null;

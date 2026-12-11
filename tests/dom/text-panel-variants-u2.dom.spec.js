@@ -95,6 +95,7 @@ test('V3 말풍선 — 발신자 토글(줄 없음 · 줄 모드 둘 다) · 오
 test('V4 인용구 — 간격 · 오류 0', async ({ page }) => {
   const errs = await scene(page);
   const id = await open(page, 'quote-block', 'addQuoteBlock');
+  await rpTabIf(page, 'component');   // ★기대 바뀜(C8 A a0c34359f · 현빈 13417) — 간격 = Marks(Component)
   await page.fill('#qt-gap-number', '30');
   await page.locator('#qt-gap-number').dispatchEvent('change');
   await expect.poll(() => page.evaluate((id) => document.getElementById(id).dataset.gap, id)).toBe('30');

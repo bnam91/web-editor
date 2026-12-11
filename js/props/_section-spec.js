@@ -132,6 +132,8 @@ export const OWNERSHIP_ID_STEM = Object.freeze({
   /* ★기대 바뀜(⑥ F6-b dd036621f · 13590) — 쿠폰 스텁 색 셋(cpn-stub-color·-hex·-alpha) = Component special «Coupon»(prop-coupon.js:204 · f6 켬) — 색 칸이라 꼴로는 fill 로 읽힌다 · 판정 뜻 그대로(지금 자리 = 맞는 자리) */
   'cpn-stub': ['special:Coupon', '쿠폰 스텁 색(cpn-stub-*) = Component special «Coupon»(F6-b dd036621f · 13590) — 색 칸이라 꼴로는 fill 로 읽힌다'],
   'qt-markcol': ['special:Marks', '인용구 부호 색(qt-markcol-*) = Component Marks(C8b 13540 ⑤ · prop-quote.js) — 색 칸이라 꼴로는 fill 로 읽힌다'],
+  /* ★기대 바뀜(C8b d141b92f8 · 현빈 13540 ② · 라이너 외곽선 = Design 표준 Stroke 절 — 색·hex·굵기 셋 lnr-outline-{color,hex,width}) — 꼴로는 fill·size 로 읽힌다 · 지금 자리 = 맞는 자리 */
+  'lnr-outline': ['stroke', '라이너 외곽선(lnr-outline-*) = Design 표준 Stroke 절(C8b d141b92f8 · 13540 ②) — 색·굵기 단어라 꼴로는 fill·size 로 읽힌다'],
   'txt-size': ['typography', '텍스트 글자 크기(공용 Typography 빌더 p:\'txt\' → txt-size-number) — 접두 txt 에 글 부위 단어가 없어 «블록 크기»와 꼴이 같다'],
 });
 /** ★0.9.14 S0-6 — 묶음 ①~⑦ 패널 id 접두 → [묶음, 패널 파일]. 판정(ownerOf)은 안 읽는다(표지만 · 접두로 절을 정하면 그 블럭 칸이 한 절로 몰림) —
