@@ -79,3 +79,58 @@ test('G5 더블클릭 = 진입 ＋ 글자 선택(편집 아님) · 한 번 더 �
   await expect.poll(editing, '둘째 더블클릭 = 편집').toBe(true);
   expect(s.errs, s.errs.join(' | ')).toEqual([]);
 });
+
+/* ── 지디 261212 G2 넓힘(샤샤) — 바깥 프레임 R «고르기만» 한 채(진입 아님) 도형 자리 누름
+ *   (G2R 흐름 R 고른 채 끌기 = R 째 — ⓑ · 지디 재실행 3/0.9.15 판정 뒤 덧 · 이 커밋엔 없음)
+ *   G2RF  [지킴] 자유(absolute) R 고른 채 도형 자리 끌기 = R 째 Δ · G·도형 무변(지금 초)
+ *   G3RF  [지킴] 자유 R 안 고른 채 첫 누름 끌기 = R 째 Δ(지금 초)
+ *   G2RC  [지킴] R 고른 채 도형 자리 «클릭만» = 한 겹 아래(G 고름 · R 안 고름 · 13133 97 fbf15d19f) */
+async function selectROnly(page, s) {
+  await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; window._enteredFrame = null; }); await raf(page);
+  const r = await st(page, s.R);
+  const x = r.x + (r.r - r.x) * 0.9, y = r.y + (r.b - r.y) * 0.5;   // R 여백(G·B 밖 · enterR 와 같은 점)
+  expect(await hitIn(page, x, y, s.R), '[전제] 여백 점이 R 소속').toBe(true);
+  await page.mouse.click(x, y); await raf(page);
+  await expect.poll(() => page.evaluate((id) => { const e = document.getElementById(id); return e.classList.contains('selected') && !e.querySelector('.selected') && !e.classList.contains('frame-entered'); }, s.R), '[전제] R 만 골라짐(진입 아님)').toBe(true);
+}
+async function floatR(page, s) {
+  await page.evaluate((id) => { const R = document.getElementById(id); window.OverlayFloat.enterFloat(window.OverlayFloat.posElOf(R)); window.deselectAll(); }, s.R); await raf(page);
+  expect(await page.evaluate((id) => getComputedStyle(window.OverlayFloat.posElOf(document.getElementById(id))).position, s.R), '[전제] R = 자유(absolute)').toBe('absolute');
+  await page.evaluate((G) => document.getElementById(G).scrollIntoView({ block: 'center' }), s.G); await raf(page);
+}
+const rPos = (page, s) => page.evaluate((id) => { const p = window.OverlayFloat.posElOf(document.getElementById(id)); const r = p.getBoundingClientRect(); return { x: r.left, y: r.top, next: p.nextElementSibling?.id || null, prev: p.previousElementSibling?.id || null }; }, s.R);
+
+test('G2RF [지킴] 자유 R 고른 채 도형 자리 끌기 = R 째 Δ · G·도형 무변', async ({ page }) => {
+  const s = await scene(page);
+  await floatR(page, s);
+  await selectROnly(page, s);
+  const r0 = await rPos(page, s), g0 = await st(page, s.G), w0 = await st(page, s.SW);
+  await dragShape(page, s);
+  const r1 = await rPos(page, s), g1 = await st(page, s.G), w1 = await st(page, s.SW);
+  expect([nearSnap(r1.x - r0.x, 60), nearSnap(r1.y - r0.y, 36)], `R 화면 Δ ${r1.x - r0.x},${r1.y - r0.y}`).toEqual([true, true]);
+  expect([g1.left, g1.top, w1.left, w1.top], 'G·도형 래퍼 그대로').toEqual([g0.left, g0.top, w0.left, w0.top]);
+  expect(s.errs, s.errs.join(' | ')).toEqual([]);
+});
+
+test('G3RF [지킴] 자유 R 안 고른 채 첫 누름 끌기 = R 째 Δ', async ({ page }) => {
+  const s = await scene(page);
+  await floatR(page, s);
+  const r0 = await rPos(page, s), g0 = await st(page, s.G), w0 = await st(page, s.SW);
+  const p = await st(page, s.S);
+  expect(await hitIn(page, p.cx, p.cy, s.R), '[전제] 도형 자리 점이 R 소속(안 고른 R = 덮개 · 자손은 안 눌림 · B안)').toBe(true);
+  await drag(page, p.cx, p.cy, p.cx + 60, p.cy + 36);
+  const r1 = await rPos(page, s), g1 = await st(page, s.G), w1 = await st(page, s.SW);
+  expect([nearSnap(r1.x - r0.x, 60), nearSnap(r1.y - r0.y, 36)], `R 화면 Δ ${r1.x - r0.x},${r1.y - r0.y}`).toEqual([true, true]);
+  expect([g1.left, g1.top, w1.left, w1.top], 'G·도형 래퍼 그대로').toEqual([g0.left, g0.top, w0.left, w0.top]);
+  expect(s.errs, s.errs.join(' | ')).toEqual([]);
+});
+
+test('G2RC [지킴] R 고른 채 도형 자리 클릭만 = 한 겹 아래(G 고름)', async ({ page }) => {
+  const s = await scene(page);
+  await selectROnly(page, s);
+  const p = await st(page, s.S);
+  expect(await hitIn(page, p.cx, p.cy, s.G), '[전제] 도형 가운데가 G 소속').toBe(true);
+  await page.mouse.click(p.cx, p.cy); await raf(page);
+  await expect.poll(() => page.evaluate(([R, G]) => [document.getElementById(R).classList.contains('selected'), document.getElementById(G).classList.contains('selected')], [s.R, s.G]), '★한 겹 아래 = G 고름 · R 안 고름(13133 97 fbf15d19f)').toEqual([false, true]);
+  expect(s.errs, s.errs.join(' | ')).toEqual([]);
+});
