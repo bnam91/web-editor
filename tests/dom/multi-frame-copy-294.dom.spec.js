@@ -97,7 +97,7 @@ test('맨 위 프레임 둘 ⌘D — 둘 다 복사된다 · 흐름', async ({ p
 });
 test('음성 — 프레임 하나 ⌘D 는 하나(부분나무)', async ({ page }) => {
   const { errs, P, A, B, X } = await scene(page); const s0 = await read(page);
-  const p = await box(page, P); await clk(page, (p.l + p.r) / 2, p.b - 12); const a = await box(page, B); await clk(page, (a.l + a.r) / 2, (a.t + a.b) / 2, null, true);
+  const p = await box(page, P); await clk(page, (p.l + p.r) / 2, p.b - 12); const a = await box(page, B); await clk(page, (a.l + a.r) / 2, (a.t + a.b) / 2, null, false);   // 현빈 13133 97(fbf15d19f): 둘째 단일 클릭 = 안 프레임
   await page.keyboard.press('Meta+d'); await raf(page); const s1 = await read(page); const f1 = s1.ids.filter((i) => !s0.ids.includes(i)); expect(f1.length, '하나').toBe(1); expect(s1.par[f1[0]], '같은 부모').toBe(P);
   await page.evaluate(() => window.deselectAll()); await page.keyboard.press('Meta+z'); await raf(page);
   expect(new Set(s1.ids).size, 'id 겹침 없음').toBe(s1.ids.length); expect(errs, errs.join(' | ')).toEqual([]);
