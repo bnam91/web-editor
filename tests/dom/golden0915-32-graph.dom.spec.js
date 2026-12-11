@@ -1,5 +1,5 @@
 /* golden0915-32-graph.dom.spec.js — 0.9.15 Component 목표 패널 정답지(f4 · 지디 B 261212) · ★지금 앱엔 빨이 맞음(시험 먼저 · 앱 손 0 · 판 0)
- *   정본 = ~/Downloads/goditor-0915-comp/ctgt/32.tsv Component 줄(md5 6705303c) · 영어 라벨 = ctgt 11 열 «라벨 «…»» · 공용 = _golden0915.js */
+ *   정본 = ~/Downloads/goditor-0915-comp/ctgt/32.tsv Component 줄(md5 c2eb4a48) · 영어 라벨 = ctgt 11 열 «라벨 «…»» · 공용 = _golden0915.js */
 const { goldenBlock } = require('./_golden0915.js');
 
 goldenBlock('graph(bar)', { add: "addGraphBlock()", cls: 'graph-block', blockTitle: 'Graph',
@@ -36,7 +36,7 @@ goldenBlock('graph(pie donut)', { add: "addGraphBlock()", cls: 'graph-block', bl
 
 goldenBlock('graph(radial)', { add: "addGraphBlock()", cls: 'graph-block', blockTitle: 'Graph', pre: async (page) => { const s = page.locator('#grb-type'); if (await s.count() && await s.evaluate((e) => e.tagName === 'SELECT')) await s.selectOption('radial'); else await page.locator('#grb-type-radial').click(); await page.waitForFunction((t) => { const s = document.getElementById('grb-type'); if (s && s.tagName === 'SELECT') return s.value === t; return !!document.getElementById('grb-type-' + t)?.classList.contains('active'); }, 'radial'); },
   rows: [
-    {"line": 15, "f": "grb-radial-shape · grb-radial-line · grb-radial-center(selec", "sec": {"key": "special", "title": "Radial"}, "ord": 1, "ids": ["grb-radial-shape", "grb-radial-line", "grb-radial-center"], "labels": ["Shape"], "endSlot": false, "dim": false, "parity": false},
-    {"line": 16, "f": "grb-radial-marker-asset · grb-radial-marker-dot(.prop-type-g", "sec": {"key": "special", "title": "Radial"}, "ord": 2, "ids": ["grb-radial-marker-asset", "grb-radial-marker-dot"], "labels": ["Marker"], "endSlot": false, "dim": false, "parity": false},
+    {"line": 15, "f": "grb-radial-shape · grb-radial-line · grb-radial-center(selec", "sec": {"key": "special", "title": "Radial"}, "ord": 1, "ids": ["grb-radial-shape", "grb-radial-line", "grb-radial-center"], "labels": ["Shape"], "endSlot": false, "dim": false, "parity": false, "values": ["Circle", "Polygon"]},
+    {"line": 16, "f": "grb-radial-marker · grb-radial-marker-dot · grb-radial-marke", "sec": {"key": "special", "title": "Radial"}, "ord": 2, "ids": ["grb-radial-marker", "grb-radial-marker-dot", "grb-radial-marker-asset"], "labels": ["Marker"], "endSlot": false, "dim": false, "parity": false, "values": ["Dot", "Image"]},
     {"line": 17, "f": "grb-radial-img-<i>(항목마다 견본 select)", "sec": {"key": "special", "title": "Radial"}, "ord": 6, "ids": [], "labels": ["Image"], "endSlot": false, "dim": false, "parity": false}
   ] });
