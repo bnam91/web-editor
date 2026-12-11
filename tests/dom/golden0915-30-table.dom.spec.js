@@ -17,7 +17,7 @@ goldenBlock('table', { add: "addTableBlock({ headers: ['A', 'B', 'C'], rows: [['
     {"line": 12, "f": "tbl-col-bg-<i> · tbl-col-fg-<i>(맨 input[type=color] 둘 · 칼럼마다", "sec": {"key": "special", "title": "Column Colors"}, "ord": 3, "ids": [], "labels": ["Column N fill"], "endSlot": false, "dim": false, "parity": false}
   ] });
 
-goldenBlock('table-cell', { add: "addTableBlock({ headers: ['A', 'B', 'C'], rows: [['1', '2', '3'], ['4', '5', '6']] })", cls: 'table-block', blockTitle: 'Cell', pre: async (page) => { await page.locator('.table-block tbody tr:nth-child(2) td:nth-child(2)').click(); await page.locator('#panel-right .prop-section[data-sec]').first().waitFor({ state: 'attached' }); await page.waitForTimeout(300); },
+goldenBlock('table-cell', { add: "addTableBlock({ headers: ['A', 'B', 'C'], rows: [['1', '2', '3'], ['4', '5', '6']] })", cls: 'table-block', blockTitle: 'Cell', pre: async (page) => { await page.locator('.table-block tbody tr:nth-child(2) td:nth-child(2)').click(); await page.locator('#panel-right [id^="tblc-"]').first().waitFor({ state: 'attached' }); },
   rows: [
     {"line": 13, "f": "tblc-img-add · tblc-img-del", "sec": {"key": "special", "title": "Cell"}, "ord": 6, "ids": ["tblc-img-add", "tblc-img-del"], "labels": ["Image"], "endSlot": true, "dim": true, "parity": false, "title": "Choose image"},
     {"line": 14, "f": "tblc-img-round", "sec": {"key": "special", "title": "Cell"}, "ord": 3, "ids": ["tblc-img-round"], "labels": ["Circle image"], "endSlot": false, "dim": false, "parity": false},
