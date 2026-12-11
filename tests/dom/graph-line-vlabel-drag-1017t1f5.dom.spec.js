@@ -55,6 +55,7 @@ const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
 const { clickAt, hitAt } = require('./_click-at.js');
 const { expectOneUndoStep } = require('./_history-step.js');
+const { rpTabFor } = require('./_comp-tab.js');
 
 const ITEMS = [
   { label: '1월', value: 10 },
@@ -280,6 +281,7 @@ test('V9 항목을 지우면 고른 표식이 풀린다', async ({ page }) => {
   await clickAt(page, r1.cx, r1.cy, { sel: '#lnG .grb-line-vlabel' }, {});
   await expect.poll(async () => (await vlabelState(page)).picked).toEqual([false, true, false]);
   await page.evaluate(() => window.showGraphProperties(document.getElementById('lnG')));
+  await rpTabFor(page, '.grb-data-del-btn:not([data-seg])', 'component');   // ★기대 바뀜(⑥ ea9db622a · MISSING-⑥:138 · 13590 — 데이터 줄 = content → Component 탭)
   await page.locator('.grb-data-del-btn:not([data-seg])').first().click();
   await expect.poll(async () => (await vlabelState(page)).n, '항목이 하나 줄었다').toBe(ITEMS.length - 1);
   expect((await vlabelState(page)).picked, '고른 표식이 풀렸다').toEqual([false, false]);

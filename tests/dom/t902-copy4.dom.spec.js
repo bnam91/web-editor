@@ -62,15 +62,18 @@ async function pick(page, id, depth, mode = 'dbl') {
   const q = await pt(id);
   if (depth === 0) await page.mouse.click(q.x, q.y);
   else if (mode === 'dbl') for (let i = 0; i < depth; i++) await page.mouse.dblclick(q.x, q.y);
+  /* 현빈 13133 97(⑦ 2637c2eb5 block-drag.js 프레임 click) — 고른 프레임 위 둘째 단일 클릭 = 그 점 맨 위 자식으로 한 겹(옛 B안 더블클릭 = 이제 클릭 둘 = 두 겹) — 'click' = 단일 클릭 depth+1 번(P→K→G 한 겹씩 = 고름 · 안 들어감) · 'click+dbl' = 그 뒤 G 여백 더블클릭 = G 에 들어감 */
+  else if (mode === 'click' || mode === 'click+dbl') { for (let i = 0; i <= depth; i++) { await page.mouse.click(q.x, q.y); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); }
+    if (mode === 'click+dbl') await page.mouse.dblclick(q.x, q.y); }
   else { for (let i = 0; i < depth - 1; i++) await page.mouse.dblclick(q.x, q.y); await page.waitForFunction(() => !!document.querySelector('#canvas .frame-block.selected'), null, { timeout: 2000 }).catch(() => {}); await page.mouse.dblclick(q.x, q.y); }   // ★C3b 몸짓 = «G 골라짐 · 안 들어감» — B안(현빈 261107): 옛 «진입 한 번 + 클릭»(드릴인)은 빠져 더블클릭 깊이만큼
   await page.waitForFunction((id) => document.getElementById(id)?.classList.contains('selected'), id, { timeout: 2000 }).catch(() => {});   // 조건 대기(고정 대기 0 · dom-fixed-wait-census)
   return { ...q, selected: await page.evaluate((id) => document.getElementById(id)?.classList.contains('selected'), id) };
 }
 
 /* B안(현빈 261107): C3(dbl) = «G 에 들어간 상태» — 더블클릭 둘은 G 를 «고르기»까지라 하나 더(G 여백) = 3 · C3b = «G 골라짐 · 안 들어감» = 더블클릭 둘 */
-const CELLS = [['C1', 'P', 0, 'dbl'], ['C2', 'K', 1, 'dbl'], ['C3', 'G', 3, 'dbl'], ['C3', 'G', 2, 'dbl+click'], ['C4', 'S1', 1, 'dbl']];
+const CELLS = [['C1', 'P', 0, 'dbl'], ['C2', 'K', 1, 'dbl'], ['C3', 'G', 2, 'click+dbl'], ['C3', 'G', 2, 'click'], ['C4', 'S1', 1, 'dbl']];   // C3·C3b = 97 몸짓(⑦ · 위 pick 주석)
 for (const [kind, who, depth, mode] of CELLS) {
-  test(`${kind}${mode === 'dbl' ? '' : 'b'} ${who} ⌘D (${mode}) — 부모·바로 다음 형제·부분나무·id·원본·⌘Z (프레임 총수 4 고정)`, async ({ page }) => {
+  test(`${kind}${mode === 'click' ? 'b' : ''} ${who} ⌘D (${mode}) — 부모·바로 다음 형제·부분나무·id·원본·⌘Z (프레임 총수 4 고정)`, async ({ page }) => {
     const s = await build(page, kind);
     expect(s.fail, '[전제] P 섰다(첫 단언)').toBeUndefined();
     expect(s.total, '[전제] 프레임 총수 4').toBe(4);
@@ -87,7 +90,7 @@ for (const [kind, who, depth, mode] of CELLS) {
     const top = fresh.find((f) => !fresh.some((g) => g.id === f.parent));
     console.log(`  ${kind} 뒤 ${JSON.stringify({ n: after.length, fresh: fresh.length, top })}`);
     expect(after.length, '⑴ 프레임 수 = 앞 + 부분나무').toBe(before.length + sub);
-    const intoTarget = kind === 'C3' && mode === 'dbl';   // ⒝ 설계: 들어간 G 에서 ⌘D = 사본이 G «안»(drag-utils.js:421 R1)
+    const intoTarget = kind === 'C3' && mode === 'click+dbl';   // ⒝ 설계: 들어간 G 에서 ⌘D = 사본이 G «안»(drag-utils.js:421 R1)
     if (intoTarget) expect(p.entered, '[전제] C3 는 G 에 들어간 상태(_enteredFrame = G)').toBe(tgt);
     expect(top?.parent ?? null, intoTarget ? '⑵ (C3 설계) 새 것의 부모 = G 자신' : '⑵ 새 것의 부모 = 고른 것의 부모').toBe(intoTarget ? tgt : tParent);
     const nextId = await page.evaluate((id) => { const o = document.getElementById(id); let n = o.closest('.row') && o.closest('.row') !== o.parentElement?.closest('.frame-block')?.closest('.row') ? o.closest('.row').nextElementSibling : o.nextElementSibling; return n ? (n.matches('.frame-block') ? n.id : n.querySelector('.frame-block')?.id || null) : null; }, tgt);

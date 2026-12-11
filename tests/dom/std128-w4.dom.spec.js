@@ -67,7 +67,7 @@ test('R1 Radial.special Center — 크기·가로 밀기 = 슬롯 숫자(슬라�
 for (const shape of ['round', 'v']) {
   test(`B1 Bridge.special Tail ${shape} — 수 칸 = 슬롯 숫자(슬라이더 0) · 치면 키`, async ({ page }) => {
     const errs = await blockScene(page, 'window.addBridgeBlock()', 'bridge-block', 'showBridgeProperties');
-    await rpTabFor(page, '#brg-shape');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
+    await rpTabFor(page, '#brg-shape', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
     if (shape === 'round') { await page.selectOption('#brg-shape', 'round'); }
     const ids = shape === 'round' ? ['brg-wa-number', 'brg-wn-number'] : ['brg-w-number', 'brg-d-number', 'brg-a-number'];
     await expect(page.locator('#' + ids[0])).toBeAttached();

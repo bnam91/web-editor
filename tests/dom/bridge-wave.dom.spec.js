@@ -7,6 +7,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { rpTabFor } = require('./_comp-tab.js');
+const RPTF_TAB = { "#brg-shape": 'component', "#brg-wp": 'component' };   // ② 변수 셀렉터 기대 탭(규칙 = 절 이름 · 녹음 612edbddf) · 없는 셀렉터 = undefined → 빨강
 const { bootApp } = require('./_root-harness.js');
 
 async function scene(page) {
@@ -23,7 +24,7 @@ async function scene(page) {
 }
 const d = (page) => page.evaluate(() => document.querySelector('#brgT svg path')?.getAttribute('d') || '');
 const top = (s) => [...s.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].map((m) => [+m[1], +m[2]]).slice(0, -2);
-const pick = async (page, id, v) => { await rpTabFor(page, '#' + id); await page.locator('#' + id).selectOption(v); };   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 브리지 모양 = Kind(Component 탭)
+const pick = async (page, id, v) => { await rpTabFor(page, '#' + id, RPTF_TAB['#' + id]); await page.locator('#' + id).selectOption(v); };   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 브리지 모양 = Kind(Component 탭)
 const slide = (page, id, v) => page.evaluate(([id, v]) => { const e = document.getElementById(id); e.value = String(v); e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, [id, v]);
 const key = async (page, k) => { await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press(k); };
 

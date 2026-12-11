@@ -14,6 +14,7 @@
  * 키·칸 값 넣기만 evaluate · 고정 대기 0. */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { rpTab } = require('./_comp-tab.js');   // 구분선 special:Line 줄 = f4 켬(78adffde0 · 0.9.14 ④ 탭 이사)으로 Component 탭 — 칸 치기 전에 그 탭
 
 const DVD = (extra = '') => `<div class="divider-block" data-type="divider" id="dvK" data-line-color="#cccccc" data-line-style="solid" data-line-weight="2"
   data-pad-v="20" data-pad-h="0" data-line-dir="horizontal" data-line-length="80" ${extra}><hr class="dvd-line" style="border-top:2px solid #cccccc;"></div>`;
@@ -103,6 +104,7 @@ test('K5 패널 굵기 상한 40 — 슬라이더·숫자 칸 max 40 · 40 을 �
   await expect(page.locator('#dvd-weight-number')).toHaveCount(1);
   const mx = await page.evaluate(() => [document.getElementById('dvd-weight-slider')?.max ?? null, document.getElementById('dvd-weight-number').max]);
   expect(mx).toEqual(['40', '40']);
+  await rpTab(page, 'component');
   await page.fill('#dvd-weight-number', '40');
   await page.dispatchEvent('#dvd-weight-number', 'change');
   await expect.poll(() => page.evaluate(() => document.getElementById('dvK').dataset.lineWeight)).toBe('40');
@@ -117,6 +119,7 @@ test('K6 패널 %너비·정렬 = 늘(키 없음 = 100) · 바꾸면 저장 · �
   await page.evaluate(() => { const b = document.getElementById('dvK'); b.dataset.lineWidthPct = '50'; window.applyDividerStyle(b); window.showDividerProperties(b); });
   await expect(page.locator('#dvd-wpct-number')).toHaveCount(1);
   expect(await page.inputValue('#dvd-wpct-number'), '보이는 값 = 저장 값').toBe('50');
+  await rpTab(page, 'component');
   await page.fill('#dvd-wpct-number', '25');
   await page.dispatchEvent('#dvd-wpct-number', 'change');
   await expect.poll(() => page.evaluate(() => document.getElementById('dvK').dataset.lineWidthPct)).toBe('25');

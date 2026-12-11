@@ -7,6 +7,7 @@
  *   양성대조 = 고침 앞(3a3ff4310) → P1·P2·P3 빨강(칸 없음). */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { rpTab } = require('./_comp-tab.js');   // %너비 칸 = special:Line = Component 탭(f4 켬 · 78adffde0)
 
 async function scene(page) {
   await page.setViewportSize({ width: 1500, height: 1000 });
@@ -33,6 +34,7 @@ const geo = (page, id) => page.evaluate((id) => {
 const pxShown = (page) => page.evaluate(() => getComputedStyle(document.getElementById('dvd-width-row')).display !== 'none');
 const keys = (page, id) => page.evaluate((id) => { const d = document.getElementById(id).dataset; return [d.lineWidthPct ?? null, d.lineAlign ?? null]; }, id);
 async function setPct(page, v) {
+  await rpTab(page, 'component');
   await page.fill('#dvd-wpct-number', String(v));
   await page.dispatchEvent('#dvd-wpct-number', 'change');
 }

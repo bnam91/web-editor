@@ -52,7 +52,7 @@ test('S3 위치 = 막힘(칸만) · 까닭 툴팁 · 값 = 지금 그려지는 �
 const KINDS = {
   asset: { make: "window.addAssetBlock()", sel: '.asset-block', show: 'showAssetProperties', on: '#asset-stroke-on', key: 'strokeWidth', onW: '2', width: '#asset-stroke-num', fold: true },
   frame: { make: "window.addFrameBlock()", sel: '.frame-block:not([data-text-frame])', show: 'showFrameProperties', on: '#ss-stroke-on', key: 'borderWidth', onW: '1', width: '#ss-border-w-num', fold: true },   // fold = 범위 안 블럭(현빈 13540 ⑨): 절 늘 펼침 · ＋ 숨김 · 켬/끔 = 굵기 칸 > 0 / 0
-  modal: { make: "window.addModalBlock()", sel: '.modal-block', show: 'showModalProperties', on: '#mdl-stroke-on', key: 'borderW', onW: null, width: '#mdl-bw-number' },
+  modal: { make: "window.addModalBlock()", sel: '.modal-block', show: 'showModalProperties', on: '#mdl-stroke-on', key: 'borderW', onW: null, width: '#mdl-bw-number', fold: true },   // ★기대 바뀜(⑥ cb3cdca50 · f6 켬: 모달 Stroke ＋ 숨김 = 굵기 0 끔 · 현빈 13540 ⑨ — 에셋·프레임과 같은 fold 꼴)
 };
 for (const [kind, K] of Object.entries(KINDS)) {
   test(`S4 ${kind} — 머리 ＋/− · 켬 = 기본 · 끔 = 없음(굵기 0 · 옛 키 ${K.key}) · 몸 숨김 · ⌘Z 한 칸씩`, async ({ page }) => {
@@ -277,7 +277,7 @@ test('S7b modal — 옛 «스타일» 단추 셋 → ⫶ 팝오버 select(값 �
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
   const id = await openNew(page, 'window.addModalBlock()', '.modal-block', 'showModalProperties');
-  await page.click('#panel-right .prop-section:has(#mdl-stroke-on) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible');
+  await fillChange(page, '#mdl-bw-number', '2');   // ★기대 바뀜(⑥ cb3cdca50 · 현빈 13540 ⑨): 모달 ＋ 숨김 — 켬 = 굵기 칸 > 0(S7c·S7d 와 같은 꼴 · 옛 ＋ 의 기본 2)
   const r = await page.evaluate(() => ({ oldBtns: document.querySelectorAll('#panel-right [data-bs]').length, opts: [...document.getElementById('mdl-border-style').options].map((o) => o.value) }));
   await page.click('#mdl-stroke-more'); await page.selectOption('#mdl-border-style', 'dashed');
   const k = await page.evaluate((id) => document.getElementById(id).dataset.borderStyle, id);
@@ -742,15 +742,15 @@ test('S14c 주석 — 선 절 머리 없음 · Label border ＋/− = 굵기 0 �
     b.dataset.labelBorderWidth = '1'; b.dataset.labelBorderColor = 'rgba(26, 26, 26, 0)'; window.renderAnnotation?.(b);   // ★옛 저장본 꼴: 굵기 > 0 + 알파 0
     window.deselectAll(); window.selectBlock('anS'); window.showAnnotationProperties(b); return b.id;
   });
-  await rpTabFor(page, '#annot-lb-on');
+  await rpTabFor(page, '#annot-lb-on', 'component');
   await page.waitForSelector('#annot-lb-on', { state: 'attached' });
   const ds0 = await page.evaluate((id) => JSON.stringify(document.getElementById(id).dataset), id);
   const s0 = await page.evaluate(() => ({ lineHead: !!document.getElementById('annot-line-on'), lbOn: document.getElementById('annot-lb-on').checked, alpha: document.getElementById('annot-label-border-alpha')?.value ?? null }));
   const ds1 = await page.evaluate((id) => JSON.stringify(document.getElementById(id).dataset), id);
-  await rpTabFor(page, '#annot-lb-on');
+  await rpTabFor(page, '#annot-lb-on', 'component');
   await page.click('#panel-right label:has(#annot-lb-on)');
   const off = await page.evaluate((id) => document.getElementById(id).dataset.labelBorderWidth, id);
-  await rpTabFor(page, '#annot-lb-on');
+  await rpTabFor(page, '#annot-lb-on', 'component');
   await page.click('#panel-right label:has(#annot-lb-on)');
   const on = await page.evaluate((id) => document.getElementById(id).dataset.labelBorderWidth, id);
   console.log('[S14c 실측]', JSON.stringify({ s0, off, on, same: ds0 === ds1 }));
@@ -834,9 +834,9 @@ test('S14d 주석 선 ⫶ — 선 꼴(실선·대시·점) · 키 lineStyle(실�
   const st = () => page.evaluate(() => { const b = document.getElementById('anD'), l = b.querySelector('.annot-line'); return { key: b.dataset.lineStyle ?? null, dash: l?.getAttribute('stroke-dasharray') ?? null }; });
   const s0 = await st();
   const opts = await page.evaluate(() => [...document.querySelectorAll('#annot-line-style option')].map((o) => o.value));
-  await rpTabFor(page, '#annot-lb-on');   // 현빈 13590 ⑤ f5 — Label Border = Special 절 = Component 탭(Design 에선 숨음 → 면적 0)
+  await rpTabFor(page, '#annot-lb-on', 'component');   // 현빈 13590 ⑤ f5 — Label Border = Special 절 = Component 탭(Design 에선 숨음 → 면적 0)
   const lb = await page.evaluate(() => { const i = document.getElementById('annot-lb-on'), lab = i?.closest('label'); const r = lab?.getBoundingClientRect(); const sh = (sel) => { const e = lab?.querySelector(sel); return e ? getComputedStyle(e).display !== 'none' : false; }; return { on: !!i?.checked, box: !!r && r.width > 4 && r.height > 4, minus: sh('.prop-sec-add-minus'), plus: sh('.prop-sec-add-plus') }; });
-  await rpTabFor(page, '#annot-line-more');   // 곁 확인 뒤 선 절(Design)로 돌아옴
+  await rpTabFor(page, '#annot-line-more', 'design');   // 곁 확인 뒤 선 절(Design)로 돌아옴
   await page.click('#annot-line-more');
   await page.selectOption('#annot-line-style', 'dashed');
   const s1 = await st();

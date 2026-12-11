@@ -51,7 +51,7 @@ async function arcPanel(page) {
   /* ★기대 바뀜(115 RP-VARIANT-DROPDOWN-01 · d31e28f77 — 원·호·3~8각 단추 묶음 #rdl-shape-group → 드롭다운 #rdl-shape · 키 shape·count 무변) */
   const btn = page.locator('#rdl-shape');
   if (await btn.count() === 0) return { fail: '#rdl-shape 가 없다 — 패널이 안 열렸다' };
-  await rpTabFor(page, '#rdl-shape');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
+  await rpTabFor(page, '#rdl-shape', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await btn.selectOption('arc');
   const st = await page.evaluate(() => {
     const b = document.querySelector('.radial-block');
@@ -101,7 +101,7 @@ test('A2 ★★누르면 ★`HALF` 값으로 ★돌아간다 (★행위로)', as
        ★남아 ★클릭이 ★타임아웃했다(★`rdl-reset-all` 과 ★같은 꼴로 ★disabled 를 쓴다).
      ⇒ ★★`page.fill`(실마우스·실타이핑)로 바꾸고 ★★버튼이 ★★풀리기를 ★기다린다
        (★L2 교훈 : ★패널은 ★`selectBlock` 말고 ★실조작으로 움직인다). */
-  await rpTabFor(page, '#rdl-end-number');   // ★기대 바뀜(⑥ f6 켬 · 13590 · p6x 새 빨강) — 칸 = 다른 탭 · 누르기 전 그 탭
+  await rpTabFor(page, '#rdl-end-number', 'design');   // ★기대 바뀜(⑥ f6 켬 · 13590 · p6x 새 빨강) — 칸 = 다른 탭 · 누르기 전 그 탭
   await page.fill('#rdl-end-number', '30');
   await page.press('#rdl-end-number', 'Enter');
   await expect.poll(

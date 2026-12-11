@@ -6,6 +6,7 @@
  * 실행(인텔 자물쇠): npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 --reporter=list tests/dom/rpqa-g4-chatqa.dom.spec.js */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { rpTab } = require('./_comp-tab.js');
 
 async function scene(page) {
   await page.setViewportSize({ width: 1700, height: 1100 });
@@ -72,9 +73,13 @@ test('#12 qa — 티켓 = special Ticket · Templates 안 정보 줄 0 ([지킴]
 
 test('#13 qa — 항목 없으면 Checklist 절 없음 · 있으면 절 + 줄', async ({ page }) => {
   const errs = await scene(page);
-  await qa(page, null);
+  /* ★기대 바뀜(⑥ ea9db622a · MISSING-⑥:138 · 13590 — prop-qa special «Checklist» = Component 탭 절) → Component 보기에서 셈 */
+  const compOn = () => page.evaluate(() => document.querySelector('#panel-right .panel-body')?.getAttribute('data-rp-view'));   // 지디 리뷰 ③ — 탭 흐려 rpTab 무동작이면 «없음» 이 공짜 초록 → 세기 전 Component 보기 단언
+  await qa(page, null); await rpTab(page, 'component');
+  expect(await compOn(), '[전제] 빈 qa — Component 보기 켜짐').toBe('component');
   expect(await titles(page)).not.toContain('Checklist');
-  await qa(page, [{ text: '하나' }, { text: '둘' }]);
+  await qa(page, [{ text: '하나' }, { text: '둘' }]); await rpTab(page, 'component');
+  expect(await compOn(), '[전제] 항목 qa — Component 보기 켜짐').toBe('component');
   expect(await titles(page)).toContain('Checklist');
   const rows = await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-section')].find((s) => s.querySelector('.prop-sec-title-text')?.textContent.trim() === 'Checklist').querySelectorAll('.prop-row').length);
   expect(rows).toBe(2);

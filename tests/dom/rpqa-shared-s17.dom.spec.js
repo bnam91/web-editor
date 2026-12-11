@@ -16,7 +16,7 @@ test('S17 코인 기호 칩 줄 = 라벨 + 칩 다섯 한 줄', async ({ page })
     window.deselectAll?.(); window.selectBlock?.(b.id) ?? b.click();
   });
   await page.waitForSelector('#stk-coin-glyphs [data-coin-glyph]', { state: 'attached' });
-  await rpTabFor(page, '#stk-coin-glyphs');   // ★⑤ f5 켬(COMP_TAB_FAMILY.f5 · 현빈 13590): 코인 기호 칩 = Special 절 = Component 탭
+  await rpTabFor(page, '#stk-coin-glyphs', 'component');   // ★⑤ f5 켬(COMP_TAB_FAMILY.f5 · 현빈 13590): 코인 기호 칩 = Special 절 = Component 탭
   await page.waitForSelector('#stk-coin-glyphs [data-coin-glyph]');
   const r = await page.evaluate(() => { const g = document.getElementById('stk-coin-glyphs'); const chips = [...g.querySelectorAll('[data-coin-glyph]')];
     const row = g.closest('.prop-row'), metal = document.getElementById('stk-coin-metal')?.closest('.prop-row');
@@ -41,6 +41,8 @@ test('S17 [지킴] 쿠폰 프리셋 칩 = 한 줄에 하나씩 · 줄 안 넘침
     const sec = c.querySelector('.section-block'); window.deselectAll?.(); window.selectSection(sec); window.addCouponBlock();
     const b = sec.querySelector('.coupon-block'); window.deselectAll?.(); window.selectBlock?.(b.id);
   });
+  await page.waitForSelector('#cpn-presets [data-cpn-preset]', { state: 'attached' });
+  await rpTabFor(page, '#cpn-presets', 'component');   // ★전제 바뀜(⑥ f6 켬 13590): 쿠폰 프리셋 칩 = Kind 띠 = Component 탭 · Design 보기 숨김(보임 기다리다 시간 넘김) → 탭 열고 잼
   await page.waitForSelector('#cpn-presets [data-cpn-preset]');
   const r = await page.evaluate(() => { const g = document.getElementById('cpn-presets'); const chips = [...g.querySelectorAll('[data-cpn-preset]')]; const row = g.closest('.prop-row');
     const hit = chips.filter((b) => { const q = b.getBoundingClientRect(); const e = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return e === b || b.contains(e); }).length;
@@ -69,7 +71,7 @@ test('S17-2 코인 기호 칩 — 글자 꺾임 0 · 안 잘림 · 한 줄', asy
     window.deselectAll?.(); window.selectBlock?.(b.id) ?? b.click();
   });
   await page.waitForSelector('#stk-coin-glyphs [data-coin-glyph]', { state: 'attached' });
-  await rpTabFor(page, '#stk-coin-glyphs');   // ★⑤ f5 켬(COMP_TAB_FAMILY.f5 · 현빈 13590): 코인 기호 칩 = Special 절 = Component 탭
+  await rpTabFor(page, '#stk-coin-glyphs', 'component');   // ★⑤ f5 켬(COMP_TAB_FAMILY.f5 · 현빈 13590): 코인 기호 칩 = Special 절 = Component 탭
   await page.waitForSelector('#stk-coin-glyphs [data-coin-glyph]');
   const chips = await chipText(page, '#stk-coin-glyphs [data-coin-glyph]');
   const row = await page.evaluate(() => { const g = document.getElementById('stk-coin-glyphs'); const r = g.closest('.prop-row'); return { sw: r.scrollWidth, cw: r.clientWidth, tops: new Set([...g.children].map((b) => Math.round(b.getBoundingClientRect().top))).size }; });

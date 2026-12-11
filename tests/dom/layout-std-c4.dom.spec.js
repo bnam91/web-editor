@@ -157,7 +157,7 @@ test('LC6 shape 별 갯수·간격 = 블럭 슬롯 숫자 + 간격 슬롯(옛 id
     scrub: ['shape-star-count-num-scrub', 'shape-star-gap-num-scrub'].map((id) => !!document.getElementById(id)),
   }));
   expect(o).toEqual({ sl: [false, false], count: true, gap: true, scrub: [true, true] });
-  await rpTabFor(page, '#shape-star-rating-toggle');   // ★f4 켬 13590
+  await rpTabFor(page, '#shape-star-rating-toggle', 'component');   // ★f4 켬 13590
   await page.click('#shape-star-rating-toggle');
   await expect.poll(() => page.evaluate(() => document.getElementById('shape-star-count-num')?.disabled)).toBe(true);
   expect(errs).toEqual([]);

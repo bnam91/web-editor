@@ -59,12 +59,13 @@ for (const [name, make, cls, p] of KINDS) {
   });
 }
 
-for (const [name, make, cls, p, wantXY] of [['모달', 'addModalBlock({})', 'modal-block', 'mdl', null], ['글 h1', "addTextBlock('h1')", 'text-block', 'txt', ['0', '0']], ['글 body', "addTextBlock('body')", 'text-block', 'txt', ['0', '0']]]) {
+for (const [name, make, cls, p, wantXY, want6 = [3, 0]] of [['모달', 'addModalBlock({})', 'modal-block', 'mdl', null, [6, 3]], ['글 h1', "addTextBlock('h1')", 'text-block', 'txt', ['0', '0']], ['글 body', "addTextBlock('body')", 'text-block', 'txt', ['0', '0']]]) {
   test(`P2 ${name} 흐름 — ③ 정렬 가로 3 · disabled 0 · X/Y 씀 · 값 = 흐름 자리`, async ({ page }) => {
     const errs = await scene(page, make, cls);
     expect((await isFloat(page)).on, '[전제] 흐름 안').toBe(false);
     const r = await posInfo(page, p);
-    expect([r.align, r.alignDis], '★흐름 정렬 가로 3 · 전부 씀').toEqual([3, 0]);
+    /* ★기대 바뀜(⑥ 222d20be5 · f6 켬 13590): 모달 = flowAlign6 → 흐름 정렬 6 칸(세로 쌓기 부모 = 가로 셋 산 · 세로 셋 흐림) [6, 3] · 글 = 13259 가로 3 그대로 [3, 0] */
+    expect([r.align, r.alignDis], '★흐름 정렬(모달 6 중 가로 셋 산 · 글 가로 3 전부 씀)').toEqual(want6);
     expect([r.xy, r.xyDis], '★X/Y 있음 · disabled 0').toEqual([[true, true], [false, false]]);
     expect(r.xyVal.every((v) => v !== '' && v !== null && Number.isFinite(Number(v))), `★X/Y 값 = 흐름 자리(빈 칸 아님) · 받음 ${JSON.stringify(r.xyVal)}`).toBe(true);
     if (wantXY) expect(r.xyVal, '★글 흐름 자리 = 0').toEqual(wantXY);

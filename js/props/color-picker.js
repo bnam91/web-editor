@@ -1034,6 +1034,7 @@ function _position(anchor) {
 
 /* ─── 공개 API ─── */
 function openPicker(swatch) {
+  if (swatch.closest('[aria-disabled="true"]')) return;   // 흐린 칸(aria-disabled 만 · 집안 규약)은 고르개 안 엶 — 칸마다 손 0 · 공용 한 자리
   _ensurePopover();
   const nativeInp = swatch.querySelector('input[type="color"]');
   if (!nativeInp) return;

@@ -6,6 +6,7 @@
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 const { rpTab, rpTabFor } = require('./_comp-tab.js');
+const RPTF_TAB = { "#chb-color-left-hex": 'component', "#crt-float-toggle": 'design', "#crt-fx-rot-number": 'design', "#crt-fx-shadow": 'design', "#crt-fx-target": 'design', "#crt-fx-tilt-number": 'design', "#crt-gapx-number": 'design', "#crt-gapy-number": 'design', "#crt-sheeth-number": 'design', "#cvb-img-shape-group": 'component', "#cvb-title-color-hex": 'component', "#grb-grid-hex": 'design', "#mdl-bw-number": 'design', "#mdl-isize-number": 'component', "#rdl-end-number": 'design', "#rdl-item-label": 'component', "#stb-title-color-hex": 'component' };   // ② 변수 셀렉터 기대 탭(규칙 = 절 이름 · 녹음 612edbddf) · 없는 셀렉터 = undefined → 빨강
 
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const GRAPH_PREP = (extra) => `b.dataset.pieName='1'; b.dataset.pieRank='1'; ${extra || ''} window.renderGraph(b); window.showGraphProperties(b);`;
@@ -23,7 +24,7 @@ const PAIRS = [
   ['radial', 'addRadialBlock', undefined, '.radial-block', '', ['#rdl-shape', '#rdl-marker']],
   ['step', 'addStepBlock', undefined, '.step-block', '', ['#stb-orient', '.stb-del-btn']],
   ['infocard', 'addInfoCardBlock', undefined, '.infocard-block', '', ['#ifc-variant']],
-  ['coupon', 'addCouponBlock', undefined, '.coupon-block', '', ['[data-cpn-preset]']],
+  ['coupon', 'addCouponBlock', undefined, '.coupon-block', '', ['[data-cpn-preset]', '#cpn-presets']],   // ★#cpn-presets = rpqa-shared-s17 쿠폰 칩 줄 시험이 rpTabFor 로 누르는 칸(통합 줄 ea9 새 빨강 · EA9-TRIAGE)
   ['simple-card', 'addCanvasBlock', undefined, '.canvas-block', "b.dataset.cardMode='simple'; b.dataset.iconMode='true'; window.showSimpleCardProperties(b);", ['#cvb-text-bg-raw', '#cvb-icon-color-hex', '#cvb-iconbg-hex']],
   ['graph bar-v', 'addGraphBlock', { chartType: 'bar-v' }, '.graph-block', '', ['#grb-type-v', '#grb-type-line', '#grb-data-list', '#grb-shape-select', '#grb-show-grid', '#grb-show-axis', '#grb-xlabel-hex']],
   ['graph line', 'addGraphBlock', { chartType: 'line' }, '.graph-block', '', ['#grb-pointstyle-select', '#grb-point-number']],
@@ -71,6 +72,8 @@ const PAIRS_ANY = [
   ['radial arc', 'addRadialBlock', undefined, '.radial-block', "b.dataset.shape = 'arc'; window.renderRadialBlock(b); window.showRadialProperties(b, -1);", ['#rdl-end-number']],   // 끝 각도 = 호일 때만(prop-radial isArc)
   ['modal', 'addModalBlock', undefined, '.modal-block', '', ['#mdl-bw-number']],   // F6-d: ＋(#mdl-stroke-on) 숨김 = 굵기 칸이 켬
   ['step', 'addStepBlock', undefined, '.step-block', '', ['#stb-title-color-hex']],
+  ['modal icon', 'addModalBlock', { variant: 'icon' }, '.modal-block', 'window.showModalProperties(b);', ['#mdl-isize-number']],   // ★통합 줄 ea9 새 빨강: std128-w1 C5 가 rpTabFor 로 누르는 칸(Content 절 = Component 탭)
+  ['card cvb', 'addCanvasBlock', undefined, '.canvas-block', '', ['#cvb-img-shape-group']],   // ★통합 줄 ea9 새 빨강: appearance-move-327 M4 가 rpTabFor 로 누르는 칸(Content 절 = Component 탭)
   ['chat', 'addChatBlock', undefined, '.chat-block', '', ['#chb-color-left-hex']],
   ['simple-card', 'addCanvasBlock', undefined, '.canvas-block', "b.dataset.cardMode='simple'; window.showSimpleCardProperties(b);", ['#cvb-title-color-hex']],
 ];
@@ -91,7 +94,7 @@ for (const [kind, entry, opts, cls, prep, sels] of PAIRS_ANY) {
       await raf(page);
       const f = page.locator(`#panel-right ${sel}`).first();
       await expect(f, `★${kind} ${sel} — 패널에 그려졌다(attached)`).toBeAttached();
-      await rpTabFor(page, sel);
+      await rpTabFor(page, sel, RPTF_TAB[sel]);
       const sel2 = await f.evaluate((e) => (e.matches('input[type=checkbox]') ? e.closest('label') || e : e).tagName);   // 체크 = 칸(0 크기) 대신 감싼 label 로 봄
       const vis = sel2 === 'LABEL' ? page.locator(`#panel-right label:has(${sel})`).first() : f;
       await expect(vis, `★${kind} ${sel} — 제 절 탭에서 보인다(visible)`).toBeVisible();

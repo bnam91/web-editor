@@ -49,19 +49,20 @@ const floatOf = (page, id) => page.evaluate((id) => { const b = document.getElem
   return { on: p.dataset.overlayBlock === 'true', x: p.dataset.overlayBlock === 'true' ? String(parseInt(p.dataset.offsetX) || 0) : car ? String(parseInt(car.dataset.offsetX) || 0) : null, left: Math.round(r.left - s.left), lx: Math.round((r.left - s.left) / (s.width / b.closest('.section-block').offsetWidth)) }; }, id);
 
 /* [이름, make, 접두, show, 정렬 꼴, 회전 줄 수] */
+/* ★기대 바뀜(⑥ 222d20be5 · f6 켬 13590 — 흐름 블럭 17 패널 positionSectionHTML({ flowAlign6 }) · ③ b8d87dd3c 와 같은 판정): 흐름 정렬 6 칸(부모 세로 쌓기 = 가로 셋 산 · 세로 셋 흐림) = 'flow6' [6,3] — 옛 'flow' 가로 3 [3,0] */
 const B1 = [
-  ['40 coupon', 'addCouponBlock()', 'cpn', 'showCouponProperties', 'flow', 0],
-  ['32 graph', 'addGraphBlock()', 'grb', 'showGraphProperties', 'flow', 0],
-  ['50 innercard', 'addInnerCardBlock()', 'icd', 'showInnerCardProperties', 'flow', 0],
+  ['40 coupon', 'addCouponBlock()', 'cpn', 'showCouponProperties', 'flow6', 0],
+  ['32 graph', 'addGraphBlock()', 'grb', 'showGraphProperties', 'flow6', 0],
+  ['50 innercard', 'addInnerCardBlock()', 'icd', 'showInnerCardProperties', 'flow6', 0],
   ['21 iconify', 'addIconifyBlock()', 'icn', 'showIconifyProperties', 'flow6', 1],   // ★기대 바뀜(지디 S0-5 판정 · ③ b8d87dd3c flowAlign6 · f3 깃발 켬): 흐름 정렬 6 칸 · 부모 세로 쌓기 = 가로 셋 산 · 세로 셋 흐림(옛 'flow' 가로 3)
 ];
 const B2 = [
-  ['chat', 'addChatBlock()', 'chb', 'showChatProperties', 'flow', 0],
+  ['chat', 'addChatBlock()', 'chb', 'showChatProperties', 'flow6', 0],
   ['grid', 'addGridBlock()', 'grd', 'showGridProperties', 'inner', 0],
-  ['laurel', 'addLaurelBlock()', 'lrl', 'showLaurelProperties', 'flow', 0],
-  ['simple-card', 'addCanvasBlock()', 'cvb', 'showSimpleCardProperties', 'flow', 0],
-  ['step', 'addStepBlock()', 'stb', 'showStepProperties', 'flow', 0],
-  ['table', 'addTableBlock()', 'tbl', 'showTableProperties', 'flow', 0],
+  ['laurel', 'addLaurelBlock()', 'lrl', 'showLaurelProperties', 'flow6', 0],
+  ['simple-card', 'addCanvasBlock()', 'cvb', 'showSimpleCardProperties', 'flow6', 0],
+  ['step', 'addStepBlock()', 'stb', 'showStepProperties', 'flow6', 0],
+  ['table', 'addTableBlock()', 'tbl', 'showTableProperties', 'flow6', 0],
 ];
 
 for (const [grp, LIST] of [['B1', B1], ['B2', B2]]) {

@@ -21,6 +21,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { rpTabFor } = require('./_comp-tab.js');
+const RPTF_TAB = { "#asset-bg-hex": 'design', "#cvb-icon-color-hex": 'component', "#cvb-iconbg-hex": 'component', "#sec-bg-hex": 'design', "#sec-txt-heading-hex": 'design' };   // ② 변수 셀렉터 기대 탭(규칙 = 절 이름 · 녹음 612edbddf) · 없는 셀렉터 = undefined → 빨강
 const fs = require('fs');
 const path = require('path');
 
@@ -122,7 +123,7 @@ async function boot(page) {
 
 /** 칸에 글자를 «사람처럼» 넣는다 — input 이벤트가 실제로 뜬다. */
 async function typeInto(page, id, text) {
-  await rpTabFor(page, `#${id}`);   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 칸이 Component 절이면 그 탭 · 아니면 Design
+  await rpTabFor(page, `#${id}`, RPTF_TAB[`#${id}`]);   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 칸이 Component 절이면 그 탭 · 아니면 Design
   await page.evaluate((id) => { const el = document.getElementById(id); el.focus(); el.value = ''; }, id);
   await page.locator(`#${id}`).fill('');            // fill 은 input 1회
   await page.locator(`#${id}`).type(text, { delay: 5 });

@@ -20,6 +20,7 @@
  * ⛔못 재는 축: 실앱(Electron) · 피그마 렌더러(sangpe_to_figma, E11) · captureCloneToCanvas(CDP) · 회전한 띄운 그래프. */
 const { test, expect } = require('@playwright/test');
 const { rpTabFor } = require('./_comp-tab.js');
+const RPTF_TAB = { "#grb-show-axis": 'component', "#grb-show-grid": 'component', "#grb-show-line": 'component' };   // ② 변수 셀렉터 기대 탭(규칙 = 절 이름 · 녹음 612edbddf) · 없는 셀렉터 = undefined → 빨강
 const { u26Delta } = require('./_u26-delta.js');   // E99 U26 ⒜ — 두께 키 없는 막대 24px 의 «추가뿐» 차이 판정기(골든 갱신 스크립트와 같은 것)
 const { BASE, bootBase, G_RB, ITEMS, setup, setZoom, openPanel, itemsOf, setDs, MEASURE, meas, ALL_ON } = require('./_graph-gr-harness.js');
 /* ────────────────────────── GR2 ────────────────────────── */
@@ -32,7 +33,7 @@ const ovState = (page) => page.evaluate(() => {
   };
 });
 async function clickToggle(page, id) {
-  await rpTabFor(page, `#${id}`);   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
+  await rpTabFor(page, `#${id}`, RPTF_TAB[`#${id}`]);   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   const lbl = page.locator(`#${id}`).locator('xpath=..');
   await lbl.click();
   await page.waitForTimeout(80);

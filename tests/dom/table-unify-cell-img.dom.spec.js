@@ -5,6 +5,7 @@
  * [음성] 그림 행(tr[data-row-img])은 손 0 · TSV 복사 = 그림 칸은 글만. */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');   // ★⑥ ea9db622a f6 켬(0d3262457 · 현빈 13590) — 칸 그림 단추 = prop-table-cell.js special 절 = Component 탭 · FIX-QUEUE ⓐ·S
 
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP8z8DAwMDAxMDAwMDAAAANHQEDasKb6QAAAABJRU5ErkJggg==', 'base64');
 async function setup(page) {
@@ -24,6 +25,8 @@ const td = (page, r, c) => page.locator(`.table-block tbody tr:nth-child(${r}) t
 const img = (page) => page.locator('.table-block tbody td[data-cell-img="true"] > .tbl-img-cell');
 async function addImg(page) {
   await td(page, 2, 2).click();
+  await page.waitForSelector('#tblc-img-add', { state: 'attached', timeout: 3000 });   // 칸 패널이 그려진 뒤 탭을 고른다
+  await rpTabFor(page, '#tblc-img-add', 'component');
   const fc = page.waitForEvent('filechooser');
   await page.locator('#tblc-img-add').click();
   await (await fc).setFiles({ name: 'a.png', mimeType: 'image/png', buffer: PNG });
@@ -69,9 +72,9 @@ test('I3 휠 = 확대 · 아래 변 끌기 = 높이 · 원형 · 빼기 = 글만
   await page.mouse.up();
   const h = await img(page).evaluate((d) => parseInt(d.style.height));
   expect(h).toBeGreaterThan(Math.round(b.height) + 20);
-  await page.locator('#tblc-img-round').check();
+  await rpTabFor(page, '#tblc-img-round', 'component'); await page.locator('#tblc-img-round').check();
   await expect(img(page)).toHaveClass(/tbl-img-round/);
-  await page.locator('#tblc-img-del').click();
+  await rpTabFor(page, '#tblc-img-del', 'component'); await page.locator('#tblc-img-del').click();
   await expect(img(page)).toHaveCount(0);
   await expect(td(page, 2, 2)).toHaveText('2');
   expect(await td(page, 2, 2).getAttribute('data-cell-img')).toBeNull();

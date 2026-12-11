@@ -63,7 +63,7 @@ for (const [name, add] of [['price', 'window.addPriceCardBlock()'], ['review', '
     expect(r.sec, 'Padding 절').toBe('padding');
     expect(r.part, '표준 Layout 부품').toBe(true);
     expect(r.v, '칸 값 = 저장 키').toBe(String(parseInt(r.key) || 0));
-    expect(r.labels, 'Selection Colors 이름 한글 · 절 그대로').toEqual([['강조', 'selection'], ['글자', 'selection'], ['보조', 'selection']]);
+    expect(r.labels, 'Selection Colors 이름 한글 · 절 그대로').toEqual([['강조', 'special'], ['글자', 'special'], ['보조', 'special']]);   // ★기대 바뀜(⑥ dd036621f · f6 켬 13590): 인포카드 부위 색 셋 = Component «Card»(data-sec 'selection' → 'special') · 한글 이름·id 그대로
     await page.evaluate(() => { const n = document.getElementById('ifc-pad-number'); n.value = '24'; n.dispatchEvent(new Event('input', { bubbles: true })); n.dispatchEvent(new Event('change', { bubbles: true })); });
     const w = await page.evaluate(() => ({ key: window.__b.dataset.padding, css: window.__b.style.padding }));
     expect(w, '칸 → 키 · 그림').toEqual({ key: '24', css: '24px' });
