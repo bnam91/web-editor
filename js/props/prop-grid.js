@@ -2300,27 +2300,24 @@ const _grdUnset = () => null;
  *   SVG 는 그리드 패널 아이콘 규격(선끝 round · 잉크 1.5px — grid-panel-icon-spec A2·A3)을 따른다: 이 패널 안이라 글 패딩 사슬(1.3)과 굵기가 다르다. */
 const _GRD_PAD_KEYS = ['t', 'r', 'b', 'l'];
 /* ★② U6(탑 S0-3 · 대성) — 옛 그리드 전용 줄 = data-lay-noslide(공용 «슬라이드 모드» 가 슬라이더 안 붙임 · closest) · 표지만 · S0 전 효과 0 */
+/* ★P7 S1(rpqa-shared-s1 · ②시험 P7-②-SORT ⓑ) — 칸 숫자 = 표준 칸(.ui-s2-cell > .prop-icon-input) → 값 끝 한 자리 · id·키·배선 그대로 · 아이콘 0(칸 패널 svg = grid-panel-icon-spec 잉크 규격)
+ *   한 값 줄 = grd-opacity 와 같은 꼴(.ui-appearance · 라벨 옆 · 줄 높이 옛 그대로 — G2 순증) · 끝 = 사슬(있으면) · 변별 두 칸 줄 = grd-cellpady-number(layoutPadSlotHTML)와 같은 두 칸 꼴 */
+const _grdOneRow = (cell, end = '') => `
+        <div class="ui-appearance" data-lay-noslide>
+          <div class="ui-s2-main prop-row">${cell}${end}</div>
+        </div>`;
+const _grdStdCell = (label, input) => `<div class="ui-s2-cell"><span>${label}</span><div class="prop-icon-input" data-part="number">${input}</div></div>`;
+const _grdStdRow = (cells, end) => `
+        <div class="ui-layout" data-part="layout" data-lay-noslide>
+          <div class="ui-s2-main prop-row">${cells}${end || '<span class="ui-lay-spacer" aria-hidden="true"></span>'}</div>
+        </div>`;
 function _grdPadRowsHtml(pre, label, pad, sides, placeholder) {
   const chain = `<button type="button" class="prop-chain-btn${sides ? '' : ' active'}" id="${pre}-pad-chain" title="${sides ? '네 변을 한 값으로 묶기' : '변마다 따로 정하기'}">
             <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="0.75" y="3.75" width="3.75" height="4.5" rx="1.875"/><rect x="7.5" y="3.75" width="3.75" height="4.5" rx="1.875"/>${sides ? '<line x1="5.2" y1="4.8" x2="6.8" y2="7.2"/>' : '<line x1="4.5" y1="6" x2="7.5" y2="6"/>'}</svg>
           </button>`;
-  if (!sides) return `
-        <div class="prop-row" data-lay-noslide>
-          <span class="prop-label">${label}</span>
-          <input type="number" class="prop-number" id="${pre}-padding" min="0" max="200" placeholder="${placeholder}" value="${pad}">
-          ${chain}
-        </div>`;
-  const n = (i, ko) => `<input type="number" class="prop-number" id="${pre}-pad-${_GRD_PAD_KEYS[i]}" min="0" max="200" aria-label="${ko} 여백" value="${sides[i]}">`;
-  return `
-        <div class="prop-row" data-lay-noslide>
-          <span class="prop-label">위·아래</span>
-          ${n(0, '위')}${n(2, '아래')}
-          ${chain}
-        </div>
-        <div class="prop-row" data-lay-noslide>
-          <span class="prop-label">왼·오른</span>
-          ${n(3, '왼쪽')}${n(1, '오른쪽')}
-        </div>`;
+  if (!sides) return _grdOneRow(_grdStdCell(label, `<input type="number" class="prop-number" id="${pre}-padding" min="0" max="200" placeholder="${placeholder}" value="${pad}" aria-label="${label}">`), chain);
+  const n = (i, ko) => _grdStdCell(ko, `<input type="number" class="prop-number" id="${pre}-pad-${_GRD_PAD_KEYS[i]}" min="0" max="200" aria-label="${ko} 여백" value="${sides[i]}">`);
+  return _grdStdRow(n(0, '위') + n(2, '아래'), chain) + _grdStdRow(n(3, '왼쪽') + n(1, '오른쪽'));
 }
 /** apply(fields) = 그 절의 «한 길»(적용 + 히스토리 한 칸). unset = 그 길의 «키 지우기» 값. */
 function _grdWirePadSides(pre, pad, sides, unset, apply) {
@@ -2454,11 +2451,7 @@ function _grdAllCellsParts(block, target, at) {
       <div data-scope="all row col">${_grdPadRowsHtml('grd-cellall', '안쪽 여백(px)', pad, _grdPadSidesOf(same('padSides')), same('padding') === null ? '여러 값' : '0')}
       </div>`,
     appearance: `
-      <div data-scope="all">
-        <div class="prop-row">
-          <span class="prop-label">모서리 반경(px)</span>
-          <input type="number" class="prop-number" id="grd-cellall-radius" min="0" placeholder="${same('radius') === null ? '여러 값' : '0'}" value="${rad}">
-        </div>
+      <div data-scope="all">${_grdOneRow(_grdStdCell('모서리 반경(px)', `<input type="number" class="prop-number" id="grd-cellall-radius" min="0" placeholder="${same('radius') === null ? '여러 값' : '0'}" value="${rad}" aria-label="모서리 반경(px)">`))}
       </div>`,
     layout: `
       <div data-scope="all col">
@@ -2605,11 +2598,7 @@ function _grdCellParts(anyHit, block) {
 ${_grdPadRowsHtml('grd-cell', '안쪽 여백', pad, _grdPadSidesOf(cell.padSides), '0')}
       </div>`,
     appearance: `
-      <div data-scope="cell">
-        <div class="prop-row">
-          <span class="prop-label" title="이 «칸»의 모서리. 그림 줄의 「모서리 반경」과 다른 축이다">칸 모서리</span>
-          <input type="number" class="prop-number" id="grd-cell-radius" min="0" max="200" placeholder="0" value="${rad}">
-        </div>
+      <div data-scope="cell">${_grdOneRow(_grdStdCell('<span title="이 «칸»의 모서리. 그림 줄의 「모서리 반경」과 다른 축이다">칸 모서리</span>', `<input type="number" class="prop-number" id="grd-cell-radius" min="0" max="200" placeholder="0" value="${rad}" aria-label="칸 모서리">`))}
       </div>`,
     layout: `
       <div data-scope="cell">
