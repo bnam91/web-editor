@@ -22,9 +22,10 @@ test('281-1 Stroke 절 제외 = 라이너·stroke 없음만(말풍선·아이콘
   assert.match(line, /noInside: isSpeechBubble/, '말풍선만 안쪽 막음');
 });
 
-test('281-2 안쪽 막음 = 안쪽 옵션 하나만 aria-disabled + 까닭 + 가드(안 넘기면 옛 바이트)', () => {
-  assert.match(TPL, /noInside \? body\.replace\('<option value="inside"', `<option value="inside" aria-disabled="true" title="\$\{STROKE_NO_INSIDE_WHY\}"`\)/, '막힌 옵션 = aria-disabled + 까닭(r1 F2 · disabled 아님)');
-  assert.doesNotMatch(TPL, /<option value="inside" disabled/);
+test('281-2 안쪽 막음 = 안쪽 옵션 하나만 disabled + aria-disabled + 까닭 + 가드(안 넘기면 옛 바이트)', () => {
+  /* ★기대 바뀜(281 opt · d0b0fd54e): 옛 = «disabled 아님»(r1 F2 집안 규약) → 지디 12-11 판정 «option 만 disabled · aria-disabled 규약 예외 · 미카사 ◑11»(네이티브 목록은 aria-disabled 를 못 흐림) — 단언 지움 0 · 뜻 뒤집음 */
+  assert.match(TPL, /noInside \? body\.replace\('<option value="inside"', `<option value="inside" disabled aria-disabled="true" title="\$\{STROKE_NO_INSIDE_WHY\}"`\)/, '막힌 옵션 = disabled + aria-disabled + 까닭(281 opt)');
+  assert.match(TPL, /<option value="inside" disabled/);
   assert.match(code('props/prop-text-wireup-stroke.js'), /selectedOptions\?\.\[0\]\?\.getAttribute\('aria-disabled'\) === 'true'\) \{ alSel\.value = s\.align; return; \}/, '막힌 옵션을 골라도 안 먹는 가드');
   assert.match(TPL, /noInside = false/);
   /* 부품이 내는 옵션 꼴과 맞는지(바꾸기가 헛돌면 막음이 조용히 사라진다) */

@@ -246,3 +246,20 @@ test('S8 그라데이션 글자 + 그림자(.tgs) + 내부 — 안쪽 띠 ∧ �
   expect(r1.cls.includes('R'), '그림자가 사라졌다').toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+test('S9 281 말풍선 — 위치 «안쪽» option.disabled = true(가운데·바깥 열림) · 글 블럭 안쪽은 안 막힘(지킴)', async ({ page }) => {
+  const errs = await boot(page);
+  await page.evaluate(() => {   // 공장 꼴(block-factory.js makeSpeechBubbleBlock) 그대로 한 벌 — HARNESS 바이트 무변
+    const b = Object.assign(document.createElement('div'), { id: 'tbB', className: 'text-block speech-bubble-block' });
+    b.dataset.type = 'speech-bubble'; b.dataset.tail = 'left';
+    b.innerHTML = '<div class="tb-sender-name" style="display:none">Your name</div><div class="tb-bubble" contenteditable="false">말</div>';
+    document.getElementById('host').appendChild(b);
+  });
+  const opts = () => page.locator('#txt-stroke-align option').evaluateAll((os) => os.map((o) => [o.value, o.disabled]));
+  await select(page, 'tbB');
+  await expect(page.locator('#txt-stroke-section'), '[전제] 말풍선 패널 Stroke 절').toHaveCount(1);
+  expect(await opts(), '281 말풍선 «안쪽» option.disabled').toEqual([['inside', true], ['center', false], ['outside', false]]);
+  await select(page, 'tbS');
+  expect(await opts(), '[지킴] 글 블럭 = 셋 다 열림').toEqual([['inside', false], ['center', false], ['outside', false]]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
