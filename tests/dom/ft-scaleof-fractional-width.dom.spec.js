@@ -15,10 +15,11 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js ft-scaleof-fractional-width
  */
 const { test, expect } = require('@playwright/test');
-/* ★기대 바뀜(시안 v10 · 현빈 GO 261120): 텍스트 Effects ＋ = 단추(#txt-fx-add-btn) → 종류 메뉴(#txt-fx-menu [data-fx]) — 옛 고르개 #txt-fx-add 없음 */
+/* ★기대 바뀜(C7 ④ · 현빈 13108 E1 · 8910 effects_v1.5 · 63889aeca): 머리 ＋ 단추·메뉴 걷음 → 펼친 Effects 몸 맨 위 고르개 #txt-fx-add — 붙이기 = 공용 addFx(_fx-add.js · 접혔으면 펼침) */
 const fs = require('fs');
 const path = require('path');
 const { ROOT, bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { addFx } = require('./_fx-add.js');
 
 const TF_W = 300.5;        /* 재는 폭(소수 · .5 = 정수 반올림 오차가 가장 큰 꼴) */
 const EDGE_IN = 8;         /* effects-ft-handles.js `const EDGE_IN = 8;` — H2 가 소스에서 같은지 먼저 본다 */
@@ -45,8 +46,8 @@ async function setup(page) {
   /* 장면 전제 S1 용 — 켜기 «전» 재는 폭(tf)을 떠 둔다. ⛔켠 뒤 tf 폭은 상자 폭으로 다시 써져 결과에 매인다(첫 판이 그 자를 읽어 고친 판에서 전제가 빨갰다). */
   await page.evaluate(() => { const tf = window.__tb.closest('.frame-block[data-text-frame]'); window.__preTf = { rw: tf.getBoundingClientRect().width, ow: tf.offsetWidth }; });
   await waitZoomSettled(page, 100);
-  await page.waitForFunction(() => !!document.getElementById('txt-fx-add-btn'));
-  await page.click('#txt-fx-add-btn').then(() => page.click('#txt-fx-menu [data-fx="freetransform"]'));
+  await page.waitForFunction(() => !!document.getElementById('txt-fx-add'));
+  await addFx(page, 'txt', 'freetransform');
   await page.waitForFunction(() => window.__tb.querySelectorAll('.tfh-handle').length === 12);
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   return errs;

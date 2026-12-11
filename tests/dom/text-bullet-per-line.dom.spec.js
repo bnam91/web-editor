@@ -8,6 +8,8 @@
  *   양성대조: 옛 판(GD1001_ROOT=331d195dc 사본)에서 P1·P2·P3·P5 빨강 · P4 초록이어야 한다. */
 const { test, expect } = require('@playwright/test');
 const { bootApp, settledRect } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');
+/* ★기대 바뀜(f6 켬 · MISSING-⑥:138 «notab → component» · 13590): 타입 띠 #type-section = sec('kind') = Component 탭 — 누르기 전 그 탭으로(rpTabFor) */
 
 const LINES = ['사과 한 개', '바나나 두 개', '체리 세 개'];
 const FORMS = {
@@ -38,9 +40,11 @@ async function fillAndOpen(page, { html, text }) {
   /* 같은 자리(왼쪽 위 +10,+8) · 배율 맞추기가 멈춘 뒤에 잰다 — 먼저 재면 srv 부하에서 빗나가 패널이 안 떴다(P2·P3·P5 30s · ×4 2/20) */
   const r = await settledRect(page, '#bS .text-block .tb-body');
   await page.mouse.click(r.left + 10, r.top + 8);
+  await rpTabFor(page, '#type-section [data-cls="tb-bullet"]', 'component');
   await page.waitForSelector('#type-section [data-cls="tb-bullet"]');
 }
 async function toType(page, cls) {
+  await rpTabFor(page, `#type-section [data-cls="${cls}"]`, 'component');
   await page.click(`#type-section [data-cls="${cls}"]`);
   await page.waitForFunction((cls) => !!document.querySelector(`#bS .text-block .${cls}`), cls);
 }
@@ -137,6 +141,7 @@ test('P6 가운데 빈 줄 = 점 없음(애플 메모) · 높이 같음 · 끄�
     '★저장·다시 열기 뒤 빈 줄 점이 달라졌다').toEqual([['사과', true], ['배', true], ['', false], ['포도', true]]);
   const u = await settledRect(page, 'ul.tb-bullet');
   await page.mouse.click(u.left + 30, u.top + 8);
+  await rpTabFor(page, '#type-section [data-cls="tb-body"]', 'component');
   await page.waitForSelector('#type-section [data-cls="tb-body"]');
   await page.click('#type-section [data-cls="tb-body"]');
   await page.waitForFunction(() => !document.querySelector('ul.tb-bullet'));
