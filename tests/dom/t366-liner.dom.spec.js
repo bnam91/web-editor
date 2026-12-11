@@ -37,15 +37,15 @@ test('L1·L2·L3 라이너 Typography — 자리 · 배선 · 흐림', async ({ 
     const dim = (e) => !!(e && e.disabled && e.getAttribute('aria-disabled') === 'true' && e.title);
     const q = (s) => ty && ty.querySelector(s);
     return { slots: !!document.querySelector('#lnr-typo-slots'),
-      fsRow: !!(fs && fs.closest('#liner-controls-section[data-sec="special"]') && !(ty && ty.contains(fs))),
-      tyNum: (() => { const w = ty && ty.querySelector('select[id$="-font-weight"]'); return w ? [...w.parentElement.querySelectorAll('input')].filter((i) => i.getClientRects().length).length : -1; })(),
+      fsRow: !!(fs && ty && ty.contains(fs) && (() => { const w = ty.querySelector('select[id$="-font-weight"]'); return !!w && w.parentElement.contains(fs); })()),   // ★기대 바뀜(V · 지디 261212 · 8910 typography_v1.3 typo-liner · bff4d4127): 글자크기 = Design Typography Font 줄(굵기 옆) · 옛 = Curve(Component · 12829 — 표준 자리 없는 칸 몫이라 여기 안 닿음)
+      tyNum: (() => { const w = ty && ty.querySelector('select[id$="-font-weight"]'); return w ? [...w.parentElement.querySelectorAll('input')].filter((i) => i.getClientRects().length).map((i) => i.id).join(',') : '-'; })(),
       lsRow: !!(ls && ls.closest('.prop-lhls-row') && ty.contains(ls)),
       dims: ['[id$="-bold-btn"]', '[id$="-italic-btn"]', '[id$="-underline-btn"]', '[id$="-strike-btn"]', '[id$="-highlight-btn"]', '[id$="-dot-btn"]', '[id$="-glow-btn"]', 'input[aria-label="줄간격"]'].map((s) => [s, q(s) ? dim(q(s)) : 'none']) };
   });
   const bad = [];
   if (r.slots) bad.push('L1 옛 #lnr-typo-slots 남음');
-  if (!r.fsRow) bad.push('L1 #lnr-fontsize 가 Curve(Component) 아님 · Typography 에 남음');
-  if (r.tyNum !== 0) bad.push('L1 Typography Font 줄 = 표준 굵기 select 하나 아님 · 보이는 칸 ' + r.tyNum);
+  if (!r.fsRow) bad.push('L1 #lnr-fontsize 가 Design Typography Font 줄(굵기 옆) 아님');
+  if (r.tyNum !== 'lnr-fontsize') bad.push('L1 Typography Font 줄 보이는 숫자 칸 = #lnr-fontsize 하나 아님 · ' + r.tyNum);   // ★기대 바뀜(V · typo-liner): 옛 «보이는 칸 0» → 굵기 옆 글자크기 하나
   if (!r.lsRow) bad.push('L1 #lnr-letterspacing 가 LS 열 아님');
   r.dims.forEach(([s, v]) => { if (v !== true) bad.push('L3 흐림 아님 ' + s + ' ' + v); });
   /* L2 */
@@ -56,9 +56,10 @@ test('L1·L2·L3 라이너 Typography — 자리 · 배선 · 흐림', async ({ 
   const lsv = await page.evaluate(() => JSON.parse(window.__ln.dataset.liner || '{}').letterSpacing);
   if (lsv !== 3) bad.push('L2 자간 배선 ' + lsv);
   /* L4 끌기 */
-  for (const [h, n, k, home] of [['#lnr-fontsize-scrub', '#lnr-fontsize', 'component', '#liner-controls-section'], ['#lnr-letterspacing-scrub', '#lnr-letterspacing', 'design', '.prop-section[data-sec="typography"]']]) {
+  for (const [h, n, k, home] of [['#lnr-fontsize-scrub', '#lnr-fontsize', 'design', '.prop-section[data-sec="typography"]'], ['#lnr-letterspacing-scrub', '#lnr-letterspacing', 'design', '.prop-section[data-sec="typography"]']]) {   // ★기대 바뀜(V · typo-liner · bff4d4127): 글자크기 끌기도 Design Typography 안
     /* ★기대 바뀜(차례 5 · pos f41843736 · 12829): 글자크기 끌기 = Curve(special) = Component — Design 숨음 + Component 보이고 눌림 단언 뒤 끌기 · 자간 = Typography(Design) 그대로 */
-    if (k === 'component') { await tab(page, 'design'); await showComp(page, h, { what: `라이너 끌기 손잡이 ${h}` }); } else await tab(page, k);
+    await tab(page, k);
+    expect(await page.evaluate(([h]) => { const e = document.querySelector(h), ty = document.querySelector('#panel-right .prop-section[data-sec="typography"]'); return !!e && !!ty && ty.contains(e) && e.getClientRects().length > 0 && document.querySelector('#panel-right .panel-body')?.getAttribute('data-rp-view') !== 'component'; }, [h]), `★${h} — Design 보기 Typography 안에 보임(옛 «Design 숨음» 그물 자리 · typo-liner)`).toBe(true);
     const box = await page.evaluate(([h, home]) => { const e = document.querySelector(h), ty = document.querySelector('#panel-right ' + home); if (!e || !ty || !ty.contains(e) || !e.getClientRects().length) return null; e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }, [h, home]);
     if (!box) { bad.push(`L4 끌기 손잡이 없음(${home} 안 · ${k} 탭에서 보임) ${h}`); continue; }
     const v0 = await page.evaluate((n) => +document.querySelector(n).value, n);
@@ -73,7 +74,8 @@ test('L1·L2·L3 라이너 Typography — 자리 · 배선 · 흐림', async ({ 
 test('L5 라이너 글자크기 숫자 보임 — 1440×900 창(미카사 107)', async ({ page }) => {
   test.setTimeout(180000); await page.setViewportSize({ width: 1440, height: 900 }); await bootApp(page);
   await pickLiner(page);   // Curve = Component 절이지만 이 열차의 Component 탭 몸은 아직 빈 틀(7bc524c4c ②) — 절은 Design 보기에 그려짐
-  await showComp(page, '#lnr-fontsize', { what: '라이너 글자크기(Curve · special · f41843736 · 12829)' });   // ★기대 바뀜(차례 5) — Curve = Component(옛 주석 «Design 보기에 그려짐» 걷힘) · 잼은 Component 에서
+  await tab(page, 'design');   // ★기대 바뀜(V · 지디 261212 · 8910 typography_v1.3 typo-liner · bff4d4127): 글자크기 = Design Typography Font 줄 → 잼은 Design 에서
+  await expect(page.locator('#panel-right .prop-section[data-sec="typography"] #lnr-fontsize'), '★라이너 글자크기 = Design Typography 안에 보임').toBeVisible();
   const r = await page.evaluate(() => { const n = document.querySelector('#lnr-fontsize'), box = n.closest('.prop-icon-input');
     const fit = () => n.scrollWidth <= n.clientWidth && n.clientWidth > 0;   // 두 측정 견줌(화면 px 상수 0)
     const ok = fit(), was = box.style.flex; box.style.flex = '0 1 0'; const ctl = fit(); box.style.flex = was;   // 양성대조 — 상자를 0 으로 줄이면 숫자가 넘쳐야

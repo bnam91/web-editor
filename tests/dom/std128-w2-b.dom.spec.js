@@ -75,7 +75,9 @@ test.describe('quote', () => {
     const errs = await scene(page);
     const id = await add(page, 'quote-block', 'addQuoteBlock');
     await open(page, 'showQuoteProperties', id);
-    expect([await inFill(page, '#qt-markcol-color'), await inFill(page, '#qt-textcol-chips')]).toEqual([true, true]);
+    /* ★기대 바뀜(V · 현빈 13540 ⑤ d141b92f8 «인용구 부호 색 = Fill 슬롯 → Component Marks»): 부호 색 = Marks 절(#qt-marks-section) · 글 색(VAR 줄)은 Fill 그대로 */
+    expect([await inFill(page, '#qt-markcol-color'), await inFill(page, '#qt-textcol-chips')], '부호 색 = Fill 밖 · 글 색 = Fill 안').toEqual([false, true]);
+    expect(await page.evaluate(() => !!document.querySelector('#panel-right #qt-marks-section #qt-markcol-color')), '★부호 색 = Marks 절 안(13540 ⑤)').toBe(true);
     expect(errs).toEqual([]);
   });
 

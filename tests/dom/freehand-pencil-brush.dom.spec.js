@@ -15,6 +15,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');
 
 async function scene(page) {
   await page.setViewportSize({ width: 1600, height: 1000 });
@@ -53,6 +54,7 @@ test('H1 N = 연필 · 섹션 안 끌기 → 펜 노드 벡터(점 적음) · �
   await page.keyboard.press('Escape');
   const r = await page.evaluate(() => { const b = document.querySelector('#canvas .vector-block'); b.scrollIntoView({ block: 'center' }); const q = b.getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2 }; });
   await page.mouse.click(r.x, r.y);
+  await rpTabFor(page, '#vb-pen-edit', 'component');   // ★차림 바뀜(S · 탭 옮김 · 차례 5 e840b7d31 · rpTabFor 규칙 273d47d0d): 패스 편집 = content 절 = Component 탭
   await expect(page.locator('#vb-pen-edit'), '★패널 «패스 편집»(펜 데이터)').toBeVisible();
   expect(errs, errs.join(' | ')).toEqual([]);
 });

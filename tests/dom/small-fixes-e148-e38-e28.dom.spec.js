@@ -6,6 +6,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');
 test.describe.configure({ timeout: 60000 });
 const SEC = `<div class="section-block" id="sX" data-section="1" data-name="섹션이름X"><div class="section-hitzone"><span class="section-label" draggable="true">섹션이름X</span></div><div class="section-inner" id="sXi"><div class="gap-block" data-type="gap" style="height:40px"></div><div class="gap-block" data-type="gap" style="height:260px"></div></div></div>`;
 async function fresh(page, zoom = 100) {
@@ -93,6 +94,7 @@ test('E38-T2 [지킴] 글자 블럭(Body)은 Type 절이 보인다', async ({ pa
   const errs = await fresh(page);
   const id = await add(page, "window.addTextBlock('body')", '#canvas .text-block');
   await clickCenter(page, `#${id} [class^="tb-"]`);
+  await rpTabFor(page, '#type-section', 'component');   // ★차림 바뀜(S · 탭 옮김 · 차례 5 e840b7d31 · rpTabFor 규칙 273d47d0d): Type 절 = kind = Component 탭(Design 보기 display none · 0c4f36454 잼)
   expect(await typeShown(page)).toBe(true);
   expect(errs).toEqual([]);
 });

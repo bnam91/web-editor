@@ -25,7 +25,9 @@ for (const [on, pfx] of [['page-grid-on', 'page-grid'], ['page-pad-hint-on', 'pa
   test(`305 R1 ${on} — 체크 + 색 칸 한 줄 · 색 칸 = 오른쪽 끝`, async ({ page }) => {
     const errs = await openPage(page);
     const g = await geo(page, on, pfx);
-    expect([g.sameRow, g.rightGap], JSON.stringify(g)).toEqual([true, 0]);
+    /* ★기대 바뀜(V · 현빈 12702 layoutguide_v1.4 10b4fc256 · 306-307 L3 16185dd8e 와 같은 근거): #page-grid-on 줄 = 체크 + 색 칸 + «그리드 가이드» 엔드슬롯 단추(#page-grid-opts-btn) → 색 칸 오른쪽 = 줄 끝 − 엔드슬롯 28 · page-pad-hint-on = 엔드슬롯 없음 → 0 그대로 */
+    const END_SLOT = on === 'page-grid-on' ? 28 : 0;
+    expect([g.sameRow, g.rightGap], JSON.stringify(g)).toEqual([true, END_SLOT]);
     expect(errs, errs.join(' | ')).toEqual([]);
   });
   test(`305 R2 ${pfx} 색 칸 — hex 안 보임 · % 보임 · 넘침 0`, async ({ page }) => {
