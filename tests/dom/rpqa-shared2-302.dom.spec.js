@@ -5,6 +5,7 @@
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 const { rpTabFor } = require('./_comp-tab.js');   // ★④ f4 켬(COMP_TAB_FAMILY.f4 · 현빈 13590): 구분선 색·알파(#dvd-color · #dvd-alpha) = Special «Line» 절 = Component 탭 — 칸마다 탭을 알아서
+const RPTF_TAB = { "#chb-color-left-color": 'component', "#dvd-alpha": 'component', "#dvd-color": 'component' };   // ② 변수 셀렉터 기대 탭(규칙 = 절 이름 · 녹음 612edbddf) · 없는 셀렉터 = undefined → 빨강
 
 async function boot(page, add, cls, key, color) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -18,9 +19,9 @@ async function boot(page, add, cls, key, color) {
   }, { add, cls, key, color });
   return errs;
 }
-const put = async (page, sel, v) => { await rpTabFor(page, sel); const i = page.locator(sel); await i.click(); await i.press('ControlOrMeta+a'); await page.keyboard.type(v); await page.keyboard.press('Enter'); await page.evaluate(() => document.activeElement?.blur?.()); };
+const put = async (page, sel, v) => { await rpTabFor(page, sel, RPTF_TAB[sel]); const i = page.locator(sel); await i.click(); await i.press('ControlOrMeta+a'); await page.keyboard.type(v); await page.keyboard.press('Enter'); await page.evaluate(() => document.activeElement?.blur?.()); };
 const openCp = async (page, prefix) => {
-  await rpTabFor(page, `#${prefix}-color`);   // ★f4 켬 13590 — 구분선 색 스와치 = Component 탭
+  await rpTabFor(page, `#${prefix}-color`, RPTF_TAB[`#${prefix}-color`]);   // ★f4 켬 13590 — 구분선 색 스와치 = Component 탭
   const sw = page.locator(`#${prefix}-color`).locator('xpath=ancestor::*[contains(@class,"prop-color-swatch")][1]');
   await sw.scrollIntoViewIfNeeded();   // S14 뒤 채팅 글자색 = Selection Colors 절(패널 아래쪽) — 같은 스와치 · 보이게만
   const r = await sw.boundingBox(); await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2);

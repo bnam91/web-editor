@@ -85,7 +85,7 @@ test('327 M4 카드 cvb — 이미지 모양 = Content 절 · 키 data-img-shape
   const errs = await scene(page, 'addCanvasBlock()', 'canvas-block');
   expect(await secOf(page, '#cvb-img-shape-group'), '★Content 절').toBe('content');
   expect(await page.locator('#panel-right .prop-section[data-sec="appearance"] #cvb-img-shape-group').count()).toBe(0);
-  await rpTabFor(page, '#cvb-img-shape-group');   // ★전제 바뀜(⑥ f6 켬 13590): 카드 Content 절 = Component 탭 · Design 보기 숨김 → click 이 보임 기다리다 시간 넘김
+  await rpTabFor(page, '#cvb-img-shape-group', 'component');   // ★전제 바뀜(⑥ f6 켬 13590): 카드 Content 절 = Component 탭 · Design 보기 숨김 → click 이 보임 기다리다 시간 넘김
   await page.locator('#cvb-img-shape-group [data-shape="circle"]').click();
   expect(await page.evaluate(() => document.getElementById('m327B').dataset.imgShape), '★같은 키').toBe('circle');
   expect(errs, errs.join(' | ')).toEqual([]);

@@ -35,7 +35,7 @@ async function select(page, id, sel) {
   const p = await stable(page, id, sel, 0);
   await clickAt(page, p.x, p.y, { sel: '.graph-block' }, { label: '그래프 선택' });
   await page.waitForSelector('.grb-data-label-input', { state: 'attached', timeout: 3000 });
-  await rpTabFor(page, '.grb-data-label-input');
+  await rpTabFor(page, '.grb-data-label-input', 'component');
   await page.waitForSelector('.grb-data-label-input', { timeout: 3000 });
 }
 const look = (page, id, sel) => page.evaluate(([id, sel]) => { const e = document.getElementById(id).querySelectorAll(sel)[0]; return { text: e.textContent, kids: e.children.length }; }, [id, sel]);

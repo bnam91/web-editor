@@ -33,7 +33,7 @@ const center = (page, sel) => page.evaluate((s) => { const e = document.querySel
 test('1 조커 Rotation = 흐린 줄 + 까닭(칸·줄 title) · 쳐도 끌어도 바뀜 0', async ({ page }) => {
   const errs = await scene(page, 'addJokerBlock()', 'joker-block');
   await realClickBlock(page, 'joker-block'); await panelStill(page);
-  await rpTabFor(page, '#joker-rot-number'); await panelStill(page);
+  await rpTabFor(page, '#joker-rot-number', 'design'); await panelStill(page);
   const r = await page.evaluate(() => { const n = document.getElementById('joker-rot-number'); const row = n?.closest('.prop-rot-row'); return n && { aria: n.getAttribute('aria-disabled'), dis: n.disabled, t: n.title, rowT: row?.title, off: row?.hasAttribute('data-rot-off') }; });
   expect(r, '조커 Position 에 #joker-rot-number 없음').toBeTruthy();
   expect([r.aria, r.t, r.rowT, r.off], '칸 aria-disabled · 칸 title · 줄 title').toEqual(['true', JOKER_WHY, JOKER_WHY, true]);
@@ -54,7 +54,7 @@ for (const [name, solid, why] of [['체커(Image) 줄', false, '그림 칠엔 �
     const errs = await scene(page, "addAssetBlock('standard')", 'asset-block');
     if (solid) await page.evaluate(() => { document.getElementById('qa34aB').dataset.bgColor = '#ff0000'; });
     await realClickBlock(page, 'asset-block'); await panelStill(page);
-    await rpTabFor(page, '#asset-fill-color-chips'); await panelStill(page);
+    await rpTabFor(page, '#asset-fill-color-chips', 'design'); await panelStill(page);
     const r = await page.evaluate(() => { const e = document.getElementById('asset-fill-color-chips'); return e && { aria: e.getAttribute('aria-disabled'), t: e.title, op: getComputedStyle(e).opacity, label: e.textContent.trim(), btns: e.querySelectorAll('button').length }; });
     expect(r, '#asset-fill-color-chips 없음').toBeTruthy();
     expect([r.aria, r.t, r.label, r.btns]).toEqual(['true', why, 'VAR', 0]);
@@ -72,7 +72,7 @@ test('3 그림 든 에셋 Image 줄 눈 = aria-disabled + «이미지 숨기기�
   const errs = await scene(page, "addAssetBlock('standard')", 'asset-block');
   await page.evaluate((png) => { window.pushHistory('자리'); window.setAssetImageFromSrc(document.getElementById('qa34aB'), png); window.pushHistory('그림'); }, PNG);
   await realClickBlock(page, 'asset-block'); await panelStill(page);
-  await rpTabFor(page, '#asset-img-fill-eye'); await panelStill(page);
+  await rpTabFor(page, '#asset-img-fill-eye', 'design'); await panelStill(page);
   const r = await page.evaluate(() => { const e = document.getElementById('asset-img-fill-eye'); return e && { aria: e.getAttribute('aria-disabled'), t: e.title, wT: e.parentElement.title, wTag: e.parentElement.tagName, pressed: e.getAttribute('aria-pressed') }; });
   expect(r, '#asset-img-fill-eye 없음').toBeTruthy();
   expect([r.aria, r.t, r.wT, r.wTag]).toEqual(['true', '이미지 숨기기는 다음 판', '이미지 숨기기는 다음 판', 'SPAN']);
@@ -89,7 +89,7 @@ test('4 그림 든 에셋 Image 줄 hex 칸 = readonly + aria-disabled + title(�
   const errs = await scene(page, "addAssetBlock('standard')", 'asset-block');
   await page.evaluate((png) => { window.pushHistory('자리'); window.setAssetImageFromSrc(document.getElementById('qa34aB'), png); window.pushHistory('그림'); }, PNG);
   await realClickBlock(page, 'asset-block'); await panelStill(page);
-  await rpTabFor(page, '#asset-img-hex'); await panelStill(page);
+  await rpTabFor(page, '#asset-img-hex', 'design'); await panelStill(page);
   const WHY = '그림 칠은 색 값이 없어요';
   const r = await page.evaluate(() => { const h = document.getElementById('asset-img-hex'); return h && { v: h.value, ro: h.readOnly, aria: h.getAttribute('aria-disabled'), t: h.title, wT: h.closest('.prop-color-field')?.title }; });
   expect(r, '#asset-img-hex 없음').toBeTruthy();

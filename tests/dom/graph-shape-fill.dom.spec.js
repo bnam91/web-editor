@@ -286,7 +286,7 @@ test('G2-2 패널 — 「모양」을 고르면 실루엣이 되고 두께 줄�
      ★핀 a42d76d59f45a70eb3ee0e1f68a8ed37650f7565 에서는 ★4개였다(default·dark·minimal·colorful). */
   expect(await page.locator('[id^="grb-preset-"]').count(), '★Preset 절이 되돌아왔다 — 핀에서는 4개였다').toBe(0);
   expect(await page.locator('#panel-right .prop-section-title', { hasText: /^Preset$/ }).count(), '★「Preset」 제목이 되돌아왔다').toBe(0);
-  await rpTabFor(page, '#grb-shape-select');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
+  await rpTabFor(page, '#grb-shape-select', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await page.locator('#grb-shape-select').selectOption('person');
   await expect.poll(() => ds(page, id, 'barShape')).toBe('person');
   expect(await count(page, id, '.grb-shape-box.grb-shape-on'), '상자 = 항목 수').toBe(n);
@@ -354,7 +354,7 @@ test('G2-3 항목별 — index 로 넣은 모양은 그 칸에만 마스크 변�
   /* 패널: 덮어쓴 항목의 버튼만 켜져 있고, 누르면 지워진다(파일창을 안 연다) */
   await openPanel(page, id);
   expect(await page.evaluate(() => [...document.querySelectorAll('#grb-data-list .grb-data-icon-btn')].map(b => b.classList.contains('active')))).toEqual([false, true, false]);
-  await rpTabFor(page, '#grb-data-list');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
+  await rpTabFor(page, '#grb-data-list', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await page.locator('#grb-data-list .grb-data-icon-btn.active').click();
   await expect.poll(() => page.evaluate((id) => JSON.parse(document.getElementById(id).dataset.items).map(i => i.shape ?? null), id)).toEqual([null, null, null]);
   expect((await vars()).cols).toEqual(['', '', '']);
@@ -383,7 +383,7 @@ test('G2-4 파일 — 숨은 파일 칸에 SVG 를 넣으면(창을 안 띄운�
   expect((await ds(page, id, 'shapeSvg')).includes('script')).toBe(false);
   expect(await page.evaluate(() => window.__pwn)).toBeUndefined();
   /* 내장 모양으로 갔다가 「사용자 SVG」로 돌아올 수 있다(불러온 글자는 남는다) */
-  await rpTabFor(page, '#grb-shape-select');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
+  await rpTabFor(page, '#grb-shape-select', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await page.locator('#grb-shape-select').selectOption('drop');
   await expect.poll(() => ds(page, id, 'barShape')).toBe('drop');
   await page.locator('#grb-shape-select').selectOption('custom');
@@ -461,7 +461,7 @@ test('G3-2 최대값 칸 — 쓰면 dataset.fillMax · 비우면 키를 지운�
   await openPanel(page, id);
   expect(await page.locator('#grb-fillmax-number').count(), '전제: 기본 막대에선 최대값 줄 없음').toBe(0);
   expect(await page.locator('#grb-track-hex').count(), '전제: 트랙 색 줄도 없음').toBe(0);
-  await rpTabFor(page, '#grb-shape-select');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
+  await rpTabFor(page, '#grb-shape-select', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await page.locator('#grb-shape-select').selectOption('bottle');
   await expect.poll(() => ds(page, id, 'barShape')).toBe('bottle');
   await expect(page.locator('#grb-fillmax-number')).toHaveCount(1);

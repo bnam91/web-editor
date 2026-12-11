@@ -20,6 +20,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { rpTab, rpTabFor } = require('./_comp-tab.js');
+const RPTF_TAB = { "#grb-pie-name-fs": 'component', "#grb-pie-rank-fs": 'component', "#grd-typo-size-number": 'design', ".cmp-row-h": 'component' };   // ② 변수 셀렉터 기대 탭(규칙 = 절 이름 · 녹음 612edbddf) · 없는 셀렉터 = undefined → 빨강
 const fs = require('fs');
 const path = require('path');
 const { bootApp } = require('./_root-harness.js');
@@ -143,7 +144,7 @@ const state = (page, f) => page.evaluate(([readSrc, sel]) => {
 }, [f.read, f.sel]);
 /** 진짜 키보드 — 칸을 누르고 전부 고른 뒤(Backspace) 글자를 치고 Enter. */
 async function typeEnter(page, sel, text) {
-  await rpTabFor(page, sel);   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
+  await rpTabFor(page, sel, RPTF_TAB[sel]);   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await page.click(sel);
   await page.keyboard.press('Meta+a');
   await page.keyboard.press('Backspace');

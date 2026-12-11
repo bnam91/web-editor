@@ -10,6 +10,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/graph-h2.dom.spec.js */
 const { test, expect } = require('@playwright/test');
 const { rpTabFor } = require('./_comp-tab.js');
+const RPTF_TAB = { "#grb-show-grid": 'component', "#grb-show-line": 'component' };   // ② 변수 셀렉터 기대 탭(규칙 = 절 이름 · 녹음 612edbddf) · 없는 셀렉터 = undefined → 빨강
 const { bootApp, waitStableRect } = require('./_root-harness.js');
 const { clickAt } = require('./_click-at.js');
 
@@ -32,7 +33,7 @@ async function setup(page) {
   return { errs, id };
 }
 async function toggle(page, inputId) {
-  await rpTabFor(page, `#${inputId}`);   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 격자선·축 토글 = Component 칸이면 그 탭
+  await rpTabFor(page, `#${inputId}`, RPTF_TAB[`#${inputId}`]);   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 격자선·축 토글 = Component 칸이면 그 탭
   await page.evaluate((i) => document.getElementById(i).closest('.ui-check').scrollIntoView({ block: 'center' }), inputId);
   const r = await waitStableRect(page, `label.ui-check:has(#${inputId})`);
   await clickAt(page, r.cx, r.cy, { sel: '.ui-check' }, { label: inputId });

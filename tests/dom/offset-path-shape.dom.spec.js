@@ -33,7 +33,7 @@ const st = (page) => page.evaluate(() => {
 });
 async function apply(page, d, join) {
   await page.waitForSelector('#shape-offset-apply', { state: 'attached' });
-  await rpTabFor(page, '#shape-offset-d');   // ★f4 켬 13590
+  await rpTabFor(page, '#shape-offset-d', 'component');   // ★f4 켬 13590
   await page.fill('#shape-offset-d', String(d));
   if (join) await page.selectOption('#shape-offset-join', join);
   await page.locator('#shape-offset-apply').scrollIntoViewIfNeeded(); await page.click('#shape-offset-apply'); await raf(page);
@@ -82,7 +82,7 @@ test('O5 흐름 안 도형 = 단추 막힘 + 까닭 title «먼저 Ignore Auto L
   /* ★기대 바뀜(d46ccadf7 · ④ QA c16·c11 12-09 · prop-shape.js:172·312): 흐름 안 도형은 «새 도형 만들기»(#shape-offset-apply)가 disabled + title 까닭 — 옛 «눌러서 토스트 알림» 길 걷음(막힌 단추는 눌러도 안 돎) */
   const errs = await scene(page, { float: false });
   await page.waitForSelector('#shape-offset-apply', { state: 'attached' });
-  await rpTabFor(page, '#shape-offset-apply');
+  await rpTabFor(page, '#shape-offset-apply', 'component');
   const btn = page.locator('#shape-offset-apply');
   await expect(btn, '★막힘(disabled)').toBeDisabled();
   await expect(btn, '★까닭 title').toHaveAttribute('title', /Ignore Auto Layout/);
@@ -95,7 +95,7 @@ test('O5 흐름 안 도형 = 단추 막힘 + 까닭 title «먼저 Ignore Auto L
 test('O6 «새 도형 만들기» 단추 = 한 줄(줄 높이 하나 · 글 안 넘침 · 줄 폭 그대로)', async ({ page }) => {
   const errs = await scene(page);
   await page.waitForSelector('#shape-offset-apply', { state: 'attached' });
-  await rpTabFor(page, '#shape-offset-apply');   // ★f4 켬 13590
+  await rpTabFor(page, '#shape-offset-apply', 'component');   // ★f4 켬 13590
   await page.locator('#shape-offset-apply').scrollIntoViewIfNeeded();
   const m = await page.evaluate(() => {
     const b = document.getElementById('shape-offset-apply'), r = b.getBoundingClientRect(), row = b.parentElement.getBoundingClientRect();

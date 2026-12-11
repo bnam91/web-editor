@@ -74,7 +74,7 @@ test('C5 Modal content — 아이콘 크기 = 표준 슬롯 숫자(슬라이더 
   const errs = await scene(page, "window.addModalBlock({ variant: 'icon' }); window.showModalProperties([...document.querySelectorAll('#canvas .modal-block')].pop())");
   await expect(page.locator('#mdl-isize-number')).toHaveCount(1);
   expect(await secLook(page, '.prop-section[data-sec="content"]', ['mdl-isize-number'])).toMatchObject({ range: 0, slot: ['mdl-isize-number'] });
-  await rpTabFor(page, '#mdl-isize-number');   // ★전제 바뀜(⑥ 깃발 f6 켬 13590 — 모달 content 절 = Component 탭 · Design 보기 숨김 → fill 이 보임 기다리다 시간 넘김)
+  await rpTabFor(page, '#mdl-isize-number', 'component');   // ★전제 바뀜(⑥ 깃발 f6 켬 13590 — 모달 content 절 = Component 탭 · Design 보기 숨김 → fill 이 보임 기다리다 시간 넘김)
   await setNum(page, 'mdl-isize-number', 40);
   await expect.poll(() => ds(page, "[...document.querySelectorAll('#canvas .modal-block')].pop()", 'iconSize')).toBe('40');
   expect(errs, errs.join(' | ')).toEqual([]);

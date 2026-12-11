@@ -150,7 +150,7 @@ test('F1 새 블럭 = 프레임 칸 3 · 추가·빼기·순서·폭 · 12 상�
   const c0 = await cellIds(page, id);
   expect(c0.length, '★메뉴 새 블럭 = 프레임 칸 3').toBe(3);
   await expect(page.locator('#sld-add-cell'), '[전제] 패널 = 칸 줄').toHaveCount(1);
-  await rpTabFor(page, '#sld-add-cell');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
+  await rpTabFor(page, '#sld-add-cell', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await page.click('#sld-add-cell');
   await expect.poll(() => cellIds(page, id).then((a) => a.length)).toBe(4);
   await page.click('.sld-cell-row[data-idx="3"] .sld-cell-del');
@@ -465,7 +465,7 @@ test('P1 펼침 — 트랙 밖 칸 4 를 캔버스에서 고침 · 저장 왕복
   expect(otherId, '[전제] 슬라이드 옆(같은 섹션) 글자 블럭').not.toBeNull();
   await page.evaluate((id) => window.selectBlock(id), id);
   await expect(page.locator('.sld-cell-row[data-idx="3"] .prop-label')).toHaveCount(1);
-  await rpTabFor(page, '.sld-cell-row[data-idx="3"] .prop-label');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
+  await rpTabFor(page, '.sld-cell-row[data-idx="3"] .prop-label', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await page.click('.sld-cell-row[data-idx="3"] .prop-label');
   const hit = () => page.evaluate((id) => { const c = document.getElementById(id).querySelectorAll('.sld-cell')[3], r = c.getBoundingClientRect();
     const x = Math.min(window.innerWidth - 2, r.left + r.width / 2), y = r.top + r.height / 2; const e = document.elementFromPoint(x, y); return { in: !!e && (e === c || c.contains(e)), x: Math.round(x) }; }, id);
@@ -640,7 +640,7 @@ test('H2 칸별 높이 — 그 칸만 50% · 가운데 · GIF 같은 자리', as
     window.selectBlock(id);
   }, id);
   await page.waitForFunction((id) => !!document.getElementById(id).querySelector('.sld-cell .asset-block img')?.naturalWidth, id);
-  await rpTabFor(page, '.sld-cell-row[data-idx="1"] .sld-ch');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
+  await rpTabFor(page, '.sld-cell-row[data-idx="1"] .sld-ch', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await page.locator('.sld-cell-row[data-idx="1"] .sld-ch').fill('50'); await page.locator('.sld-cell-row[data-idx="1"] .sld-ch').dispatchEvent('change');
   const dom = await page.evaluate((id) => {
     const b = document.getElementById(id), t = b.querySelector('.sld-track').getBoundingClientRect(), cs = [...b.querySelectorAll('.sld-cell')].map((c) => c.getBoundingClientRect());
