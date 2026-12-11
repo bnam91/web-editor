@@ -55,10 +55,19 @@ function goldenBlock(name, { add, cls, blockTitle, rows, pre }) {
         for (const l of r.labels) expect(labs.some((x) => labRe(l).test(x)), `★ctgt:${r.line} 라벨 «${l}» (절 라벨들: ${labs.join(' / ')})`).toBe(true);
       }
       if (r.title) expect(await sec.locator(`[title="${r.title}"]`).count(), `★ctgt:${r.line} title «${r.title}»(아이콘 단추)`).toBeGreaterThan(0);
-      if (r.endSlot) {
+      if (r.endSlot && !r.vis) {
         const host = r.ids.length ? page.locator(`[id="${r.ids[0]}"]`).first() : null;
         const n = host ? await host.evaluate((x) => (x.closest('.prop-row') || x.closest('.prop-sec-head') || x.parentElement)?.querySelectorAll('[data-part="end-slot"]').length || 0) : await sec.locator('[data-part="end-slot"]').count();
         expect(n, `★ctgt:${r.line} 끝 슬롯(.prop-chain-btn[data-part="end-slot"])`).toBeGreaterThan(0);
+      }
+      /* vis = id 없는 «항목마다» 칸(v2.6 ⊇ 문 · 기능 누락 0): 보이는 수 ≥ min · per 가 있으면 = per 수 · not 안 것 뺌 · 끝 슬롯 줄이면 다 data-part=end-slot */
+      for (const v of r.vis || []) {
+        const got = await page.evaluate((v) => { const sec = document.querySelector('[data-gold="1"]'); const all = [...document.querySelectorAll('#panel-right ' + v.sel)].filter((e) => !(v.not && e.closest(v.not)));
+          return { n: all.filter((e) => e.getClientRects().length).length, out: all.filter((e) => !sec || !sec.contains(e)).length, per: v.per ? document.querySelectorAll('#panel-right ' + v.per).length : null, slot: all.filter((e) => e.dataset.part === 'end-slot').length }; }, v);
+        expect(got.n, `★ctgt:${r.line} ${v.sel} 보이는 수 ≥ ${v.min}(v2.6 ⊇ · 없애기 0)`).toBeGreaterThanOrEqual(v.min);
+        expect(got.out, `★ctgt:${r.line} ${v.sel} 다 절 ${secName(r.sec)} 안`).toBe(0);
+        if (v.per) expect(got.n, `★ctgt:${r.line} ${v.sel} 수 = ${v.per} 수(항목마다)`).toBe(got.per);
+        if (r.endSlot) expect(got.slot, `★ctgt:${r.line} ${v.sel} 다 끝 슬롯(data-part=end-slot)`).toBe(got.n);
       }
       if (r.dim) expect(await sec.locator('[aria-disabled="true"][title]:not([title=""])').count(), `★ctgt:${r.line} 흐림 = aria-disabled + title 까닭`).toBeGreaterThan(0);
     });

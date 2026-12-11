@@ -1,5 +1,5 @@
 /* golden0915-32-graph.dom.spec.js — 0.9.15 Component 목표 패널 정답지(f4 · 지디 B 261212) · ★지금 앱엔 빨이 맞음(시험 먼저 · 앱 손 0 · 판 0)
- *   정본 = ~/Downloads/goditor-0915-comp/ctgt/32.tsv Component 줄(md5 d3b00c25) · 영어 라벨 = ctgt 11 열 «라벨 «…»» · 공용 = _golden0915-f4.js */
+ *   정본 = ~/Downloads/goditor-0915-comp/ctgt/32.tsv Component 줄(md5 4cef1492) · 영어 라벨 = ctgt 11 열 «라벨 «…»» · 공용 = _golden0915-f4.js */
 const { goldenBlock } = require('./_golden0915-f4.js');
 
 goldenBlock('graph(bar)', { add: "addGraphBlock()", cls: 'graph-block', blockTitle: 'Graph',
@@ -13,7 +13,9 @@ goldenBlock('graph(bar)', { add: "addGraphBlock()", cls: 'graph-block', blockTit
     {"line": 8, "f": "grb-add-item(+ 항목 추가)", "sec": {"key": "content"}, "ord": null, "ids": ["grb-add-item"], "labels": [], "endSlot": true, "dim": false, "parity": true, "title": "Add item"},
     {"line": 9, "f": "grb-pct-size-number(둘째 글 크기 · _bar.typography)", "sec": {"key": "content"}, "ord": 3, "ids": ["grb-pct-size-number"], "labels": ["Secondary text size"], "endSlot": false, "dim": false, "parity": false},
     {"line": 10, "f": "grb-vlabel-{color,hex,alpha} · grb-xlabel-{color,hex,alpha}", "sec": {"key": "special", "title": "Graph"}, "ord": 2, "ids": [], "labels": ["Value color"], "endSlot": false, "dim": false, "parity": false},
-    {"line": 11, "f": "grb-shape-select(모양 5) · grb-shape-file-btn · grb-shape-file", "sec": {"key": "special", "title": "Shape"}, "ord": 2, "ids": ["grb-shape-select", "grb-shape-file-btn", "grb-shape-file-input"], "labels": ["Shape"], "endSlot": true, "dim": false, "parity": false}
+    {"line": 11, "f": "grb-shape-select(모양 5) · grb-shape-file-btn · grb-shape-file", "sec": {"key": "special", "title": "Shape"}, "ord": 2, "ids": ["grb-shape-select", "grb-shape-file-btn", "grb-shape-file-input"], "labels": ["Shape"], "endSlot": true, "dim": false, "parity": false},
+    {"line": 34, "f": ".grb-data-label-input(항목 이름 칸 · 항목마다 · 보기 값 «항목 n»)", "sec": {"key": "content"}, "ord": 2, "ids": [], "labels": ["Item N"], "endSlot": false, "dim": false, "parity": false, "vis": [{"sel": ".grb-data-item .grb-data-label-input", "not": ".grb-seg-item", "min": 5, "per": ".grb-data-item"}]},
+    {"line": 35, "f": ".grb-seg-add(+ 마디 추가 · 항목마다 · 막대 기본 다섯)", "sec": {"key": "content"}, "ord": 2, "ids": [], "labels": ["Segment"], "endSlot": true, "dim": false, "parity": false, "title": "Add segment", "vis": [{"sel": ".grb-seg-add", "min": 5, "per": ".grb-data-item"}]}
   ] });
 
 goldenBlock('graph(line)', { add: "addGraphBlock()", cls: 'graph-block', blockTitle: 'Graph', pre: async (page) => { const s = page.locator('#grb-type'); if (await s.count() && await s.evaluate((e) => e.tagName === 'SELECT')) await s.selectOption('line'); else await page.locator('#grb-type-line').click(); await page.waitForTimeout(300); },
