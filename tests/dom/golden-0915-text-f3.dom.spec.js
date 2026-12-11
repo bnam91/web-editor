@@ -14,6 +14,8 @@
  *      Direction = #itb-dir-group 단추 둘(data-dir horizontal·vertical) = 아이콘만(글 0 · svg 있음) · title·aria-label «Horizontal»·«Vertical»
  *      Icon Y = #itb-dy-number(가로일 때) · Icon size = #itb-icon-size-number
  *   L  보이는 줄 라벨(.prop-label · 칸 이름 span)·골라진 option 글에 한글 0(P13 · 현빈 14866 ⓐ) — 그 블럭 Component 절만
+ *   ⊇  v2.6 기능 누락 0 문(SUP-v26-missing 574cd4df): 01~05·07·08·10 #txt-label-padx-number = Design Padding · 흐림+까닭 · 10 itb-dy-slider = 머리 슬라이드 모드 · 가로/세로 = 아이콘 단추 둘(위 I 단언)
+ *      07 «BUTTON:접기» = 칸 아님 · v1.17 그림의 절 머리 접기 단추(8910 X.grammar 가 그림) = 목표 그리개 몫(typo 답 12-12) → 표 줄·단언 0
  * 앱 손 0 · 판 0(커밋만 · node --check) — 돌릴 때 = 인텔/수지 lockrun.
  */
 const { test, expect } = require('@playwright/test');
@@ -74,6 +76,17 @@ const labelOf = (page, sel) => page.evaluate((sel) => {
   const row = e.closest('.prop-row, .prop-color-row'); const l = row && row.querySelector(':scope > .prop-label, :scope > .prop-field-label');
   return l ? l.textContent.trim() : '';
 }, sel);
+/* ⊇(v2.6 SUP-v26-missing 574cd4df) — #txt-label-padx-number(«태그 좌우») = Design Padding 으로 옮김 · 태그 아닌 블럭 = 칸 남기고 흐림+까닭(ctgt 줄 덧 · 칸 없앰 0) */
+async function padDim(page, nn) {
+  const d = page.locator('#panel-right .prop-panel-tabs [data-rp-tab="design"]');
+  if (await d.count() && !(await d.isDisabled())) await d.click();
+  await raf(page);
+  const x = await page.evaluate(() => { const e = document.getElementById('txt-label-padx-number'); if (!e) return null;
+    const w = e.closest('[aria-disabled="true"]'); return { sec: e.closest('.prop-section[data-sec]')?.dataset.sec || null, vis: e.getClientRects().length > 0, dim: !!w || e.getAttribute('aria-disabled') === 'true', title: ((w && w.getAttribute('title')) || e.getAttribute('title') || '').length > 0 }; });
+  expect(x, `★${nn} ⊇ #txt-label-padx-number(태그 좌우) = Design Padding · 보임 · 흐림+까닭(태그 아님)`).toEqual({ sec: 'padding', vis: true, dim: true, title: true });
+  const c = page.locator('#panel-right .prop-panel-tabs [data-rp-tab="component"]');
+  await c.click(); await raf(page);
+}
 const selInfo = (page, id) => page.evaluate((id) => {
   const s = document.getElementById(id); if (!s) return null;
   return { tag: s.tagName, cls: s.className, aria: s.getAttribute('aria-label'), v: [...s.options].map((o) => o.value), t: [...s.options].map((o) => o.textContent.trim()), cur: s.value,
@@ -89,8 +102,10 @@ for (const [nn, name, add, cur] of TEXTS) {
       .toEqual({ tag: 'SELECT', sel: true, sec: 'kind', inGroup: true, aria: 'Style' });
     expect([k.v, k.t], `★${nn} option 7 = value 꼴 이름 · 글 영어 그대로`).toEqual([KIND_V, KIND_T]);
     expect(k.cur, `★${nn} 골라진 = 그 블럭 꼴`).toBe(cur);
+    // 지디 확인 거리: Type 띠 라벨 «Style» = 정답지(ctgt 01~08 · Q5 «스타일» → E3 · 35 stb-style 띠와 한 꼴) — 띠에 라벨을 둘지는 판정 따름(f6 교차 R3)
     expect(await labelOf(page, '#txt-kind'), `★${nn} 줄 라벨 «Style»(Q5 «스타일» → E3)`).toBe('Style');
     expect(await page.locator('#panel-right .prop-type-btn[data-cls]').count(), `★${nn} 옛 칩(.prop-type-btn[data-cls]) 0`).toBe(0);
+    await padDim(page, nn);
     const p = await panel(page);
     expect(p.secs[0], `★${nn} Component 첫 절 = kind`).toBe('kind');
     if (nn === '07') expect(p.secs.slice(0, 2), '★07 절 차례 = kind → content').toEqual(['kind', 'content']);
@@ -122,8 +137,9 @@ for (const [tag, prep, why] of [['I10a', '', true], ['I10b', `window.updateIconT
     /* 줄 차례 = 칸 다섯이 content 절 안에서 문서 차례대로 · 라벨 다섯 */
     const at = await page.evaluate((ids) => ids.map((s) => { const e = document.querySelector('#panel-right ' + s); return e ? { sec: e.closest('.prop-section[data-sec]')?.dataset.sec || null } : null; }), ITB_IDS);
     expect(at.map((x) => x && x.sec), '★칸 다섯 = content 절').toEqual(ITB_IDS.map(() => 'content'));
-    const order = await page.evaluate((ids) => { const els = ids.map((s) => document.querySelector('#panel-right ' + s)); return els.every((e, i) => i === 0 || (els[i - 1].compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING)); }, ITB_IDS);
+    const order = await page.evaluate((ids) => { const els = ids.map((s) => document.querySelector('#panel-right ' + s)); return els.every(Boolean) && els.every((e, i) => i === 0 || (els[i - 1].compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING)); }, ITB_IDS);
     expect(order, '★문서 차례 = Icon → Icon color → Direction → Icon Y → Icon size(ctgt 절 안 줄 차례 1~5)').toBe(true);
+    expect(await page.evaluate(() => !!document.querySelector('#itb-dir-group [data-dir="horizontal"].active')), '[전제] 가로(기본 · Icon Y 줄은 가로일 때만 · f6 교차 R2)').toBe(true);
     const labs = []; for (const s of ITB_IDS) labs.push(await labelOf(page, s));
     expect(labs, '★줄 라벨 영어(EN 표 · X 판정)').toEqual(ITB_ORDER);
     /* Icon = imgPick 한 줄 · 바꾸기 = 끝 슬롯 */
@@ -139,7 +155,12 @@ for (const [tag, prep, why] of [['I10a', '', true], ['I10b', `window.updateIconT
     expect(dir, '★Direction 단추 둘 = 아이콘만(글 0) · title·aria «Horizontal»·«Vertical»(step stb-orient 선례)').toEqual([
       { d: 'horizontal', text: '', svg: true, title: 'Horizontal', aria: 'Horizontal' },
       { d: 'vertical', text: '', svg: true, title: 'Vertical', aria: 'Vertical' }]);
+    /* ⊇(SUP-v26-missing 574cd4df) — Icon Y 슬라이더 = 머리 슬라이드 모드(#181 · 현빈 12572) 로 닿음: Icon Y 줄에 data-lay-slide · 절 머리에 슬라이드 모드 단추 */
+    const sl = await page.evaluate(() => { const n = document.getElementById('itb-dy-number'), row = n && n.closest('.prop-row'), sec = n && n.closest('.prop-section[data-sec]');
+      return { slide: !!row && row.hasAttribute('data-lay-slide'), head: !!sec && !!sec.querySelector(':scope > .prop-sec-head [data-lay-slide-toggle], :scope > .prop-sec-head [data-part="slide-mode"], :scope > .prop-sec-head button[aria-pressed]') }; });
+    expect(sl, '★⊇ itb-dy-slider = Icon Y 줄 data-lay-slide + Content 머리 슬라이드 모드 단추(칸 없앰 0)').toEqual({ slide: true, head: true });
     expect(p.ko, `★보이는 줄 라벨·골라진 값 한글 0(P13) · 라벨 ${JSON.stringify(p.labs)}`).toEqual([]);
+    await padDim(page, '10');
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }
