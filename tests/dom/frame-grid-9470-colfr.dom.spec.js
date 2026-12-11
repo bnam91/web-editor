@@ -45,11 +45,12 @@ async function pickHost(page, host) {
 const widths = (page, host) => page.evaluate((host) => [...document.getElementById(host).children].filter((k) => k.dataset.gridCell === 'true' && k.dataset.gr === '0')
   .sort((a, b) => a.dataset.gc - b.dataset.gc).map((k) => k.getBoundingClientRect().width), host);
 const cols = (page, host) => page.evaluate((host) => window.readFrameGrid(document.getElementById(host)).cols, host);
-async function dragGutter(page, i, dx) {
+async function dragGutter(page, i, dx, { alt = false } = {}) {
   const r = await waitStableRect(page, `#ss-handles-overlay .fg-gutter[data-axis="col"][data-i="${i}"]`);
+  if (alt) await page.keyboard.down('Alt');
   await page.mouse.move(r.cx, r.cy); await page.mouse.down();
   for (let s = 1; s <= 4; s++) await page.mouse.move(r.cx + (dx * s) / 4, r.cy);
-  await page.mouse.up(); await frames2(page);
+  await page.mouse.up(); if (alt) await page.keyboard.up('Alt'); await frames2(page);
 }
 
 test('V1 ⓐ 옛 저장본(357.97fr 334.03fr) [+] 열 = 새 열 ≈ 옛 열 평균 · 옛 열 글자 그대로', async ({ page }) => {
@@ -109,7 +110,7 @@ test('V5 짝에 px 열 낀 끌기 = 모두 fr · 합 = 열 수 · 첫 열 +40 ·
   const s = await scene(page, ['200px', '1fr', '1fr']);
   await pickHost(page, s.host);
   const w0 = await widths(page, s.host);
-  await dragGutter(page, 0, 40);
+  await dragGutter(page, 0, 40, { alt: true });   // ⌥ = 13145 같은 너비 자석 끔 · V5 뜻 = px 짝 fr 바꿈 · 자석은 13145 시험 몫(COLFR-V5-SORT: +40 = 짝 반 237 자석 안)
   const c = await cols(page, s.host), w = await widths(page, s.host);
   expect(c.length, '열 셋').toBe(3);
   expect(c.every((x) => x.endsWith('fr')), `모두 fr(받음 ${c.join(' ')})`).toBe(true);
