@@ -263,6 +263,17 @@ test('FS294 ★파일 왕복 양성·음성 — id·부모·순서·글자를 �
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 /* ⑸ 양성 — 설계 꼴(287 · C3 설계로 판정, 결함 아님. 자가 이 꼴을 잡는지만 본다 · ⌘D 가 안 보이는 진입 상태로 갈린다): 자손을 «들어가» 고르면 사본이 그 안으로 간다. 모델(원본 부모)과 맞대면 판정 ⒜ 가 빨개져야 자가 산다 · 같은 장면 «안 들어감» 은 초록(음성). 287 의 그 꼴이 설계인지 결함인지는 이 시험이 안 가른다(R1 · 지디 줄). */
+/* clickDown — 대상 가운데 홑클릭을 대상이 골라질 때까지(최대 깊이+2) · 돌려줌 = select() 와 같은 꼴({ sel, entered, selected }) */
+async function clickDown(page, id) {
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => { window.deselectAll?.(); window._activeFrame = null; window._enteredFrame = null; document.activeElement?.blur?.(); });
+  await page.evaluate((id) => document.getElementById(id)?.scrollIntoView({ block: 'center' }), id); await settle(page);
+  const p = await page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, id);
+  const st = () => page.evaluate((id) => ({ sel: !!document.getElementById(id)?.classList.contains('selected'), entered: window._enteredFrame?.id || null, selected: [...document.querySelectorAll('#canvas .selected')].map((e) => e.id) }), id);
+  let s = await st();
+  for (let i = 0; i < 5 && !s.sel; i++) { await page.mouse.click(p.x, p.y); await settle(page); s = await st(); }
+  return s;
+}
 async function tree3(page) {
   return page.evaluate(() => { const FR = '.frame-block:not([data-text-frame])'; const sec = window.__secEl(); const out = [];
     for (let i = 0; i < 3; i++) { window.deselectAll?.(); window.selectSection(sec); window._activeFrame = i ? document.getElementById(out[i - 1]) : null; const b = new Set(sec.querySelectorAll(FR)); window.addFrameBlock(); out.push([...sec.querySelectorAll(FR)].find((x) => !b.has(x)).id); }
@@ -273,7 +284,8 @@ for (const [name, enter, red] of [['P287 ★양성(설계 C3) — 들어가 고�
     const errs = await setup(page);
     const [, , G] = await tree3(page);
     const cur = await live(page);
-    const s = await select(page, G, 2, { enter });
+    /* ★차림 바뀜(P287N · 13133 97 · B안 261107 뒤집음): 공용 select() 의 B안 더블클릭 = 한 번에 두 겹(고르고 들어감) → «안 들어간» 고름은 사람 길 = 고른 프레임 위 홑클릭 한 겹씩(R → G1 → G · 43f25e044 진단 entered null) · 공용 도우미 손 0 · P287(enter) 은 옛 길 그대로 */
+    const s = enter ? await select(page, G, 2, { enter }) : await clickDown(page, G);
     console.log(`${name.split(' ')[0]} 전제 ${JSON.stringify(s)}`);
     expect(s.sel, '[전제] G 가 골라졌다').toBe(true);
     expect(s.entered === G, '[전제] 들어간 상태').toBe(enter);
