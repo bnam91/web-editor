@@ -2,8 +2,8 @@
  *  정답 = 아이맥 ~/Downloads/goditor-0915-comp/ctgt/<번호>.tsv(13 열) 줄 그대로 — 목표 탭 Component 줄만:
  *   ① 칸 있음(조건부 칸·공용 «sticker» 줄 = 그 꼴에서 그려질 때만) ② 줄 라벨 = 11 열 첫 «라벨 «영어»»(LABEL-DISAMBIG-0915-EN · 지디 판정 넷 묶음)
  *   ③ 끝 슬롯(.prop-chain-btn[data-part="end-slot"]) = 글 0 + title 영어(Y5 주사위 · Y8 ＋ · ↺ · star+PLUS) ④ 흐림 = aria-disabled + 까닭 title · disabled 속성 0
- *   ⑤ Component 보기 절 차례 = ctgt 줄 차례(목표 절) ⑥ Component 보기 보이는 글 한글 0(P13) ⑦ 앱에 없는 칸 = 없음 ⑧ 콘솔 오류 0
- *  ★지금 앱(c249b77b9)엔 빨강이 맞음 — 시험 먼저(앱 손 = LANE-IMPL-f6-0915.md) · 판 0 · 데이터 = gen(ctgt 59 7eba5a5f · 60 c4cf750d · 61 0abd50bf · 62 b55e5476 · 63/64 a8c63221 · 65 b2f5e5b4 · 66 478ec272 · 73 4bfeea97) */
+ *   ⑤ Component 보기 절 차례 = ctgt 줄 차례(목표 절) ⑥ Component 보기 보이는 글 한글 0(P13) ⑦ 앱에 없는 칸 = 없음 ⑧ 콘솔 오류 0 ⑨ 값 낱말 영어(VALS)
+ *  ★지금 앱(c249b77b9)엔 빨강이 맞음 — 시험 먼저(앱 손 = LANE-IMPL-f6-0915.md) · 판 0 · 데이터 = gen(ctgt 59 7eba5a5f · 60 c4cf750d · 61 0abd50bf · 60′ 8d03bdab · 62 1c4d254e · 63/64 d9bdd3e1 · 73′ 4f383790(값 덧) · 앞 62 b55e5476 · 63/64 a8c63221 · 65 b2f5e5b4 · 66 478ec272 · 73 4bfeea97) */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 const { rpTab } = require('./_comp-tab.js');
@@ -1287,6 +1287,21 @@ const GOLD = {
 }
 };
 
+/* 값 낱말(P13-REMAIN 네갭 2e2fa2d1 · f6 14 줄 · ctgt 11 열 «값 «옛 → 새»» · CTGT-F6-OPTS-0915.json a68d0ebb) — 이름 = title · aria-label · 글 차례 · 빼기 0
+ *  ★짐작(§5-5 지디 판정 전) = Scribble · Brush · Double underline · Scratch · Letter · Transparent — 판정 나면 이 표만 고침 */
+const VALS = {
+  '60': [{ id: 'stk-preset-select', first: 'Choose preset…' }],
+  '62': [{ id: 'stk-coin-metal', want: ['Gold', 'Silver', 'Custom'] }, { id: 'stk-coin-glyphs', want: ['$', '₩', 'P', '%', 'None'] }],
+  '63': [{ id: 'stk-hlb-doodle-group', want: ['Scribble', 'Brush', 'Circle', 'Double underline', 'Scratch'], cond: true }],
+  '64': [{ id: 'stk-hlb-doodle-group', want: ['Scribble', 'Brush', 'Circle', 'Double underline', 'Scratch'], cond: true }],
+  '73': [{ id: 'stk-count-style', want: ['Number', 'Letter', 'Icon'] }, { id: 'stk-count-shape', want: ['Circle', 'Square', 'Transparent'] }],
+};
+const readVals = (page, id) => page.evaluate((id) => {
+  const e = document.getElementById(id); if (!e) return null;
+  if (e.tagName === 'SELECT') return { opts: [...e.options].map((o) => o.textContent.trim()), first: e.options[0]?.textContent.trim() || '' };
+  return { opts: [...e.querySelectorAll('button')].map((b) => (b.getAttribute('title') || b.getAttribute('aria-label') || b.textContent).trim()) };
+}, id);
+
 async function scene(page, mk) {
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
@@ -1350,6 +1365,14 @@ for (const [n, g] of Object.entries(GOLD)) {
       }
     }
     for (const id of g.absent) expect(R.F[id], `${n} ⑦ 앱에 없는 칸 #${id} = 없음`).toBeNull();
+    /* ⑨ 값 낱말 = 영어(P13-REMAIN) */
+    for (const v of VALS[n] || []) {
+      const got = await readVals(page, v.id);
+      if (v.cond && !got) continue;
+      expect(got, `${n} ⑨ 값 칸 #${v.id} 있음`).not.toBeNull();
+      if (v.first) expect(got.first, `${n} ⑨ #${v.id} 첫 option = ${v.first}`).toBe(v.first);
+      if (v.want) expect(got.opts, `${n} ⑨ #${v.id} 값 = ${v.want.join(' · ')}`).toEqual(v.want);
+    }
     expect(R.hangul, `${n} ⑥ Component 보기 보이는 글 한글 0(P13)`).toEqual([]);
     expect(errs, errs.join(' | ')).toEqual([]);
   });
