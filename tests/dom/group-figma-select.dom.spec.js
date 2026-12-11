@@ -134,3 +134,15 @@ test('G2RC [지킴] R 고른 채 도형 자리 클릭만 = 한 겹 아래(G 고�
   await expect.poll(() => page.evaluate(([R, G]) => [document.getElementById(R).classList.contains('selected'), document.getElementById(G).classList.contains('selected')], [s.R, s.G]), '★한 겹 아래 = G 고름 · R 안 고름(13133 97 fbf15d19f)').toEqual([false, true]);
   expect(s.errs, s.errs.join(' | ')).toEqual([]);
 });
+
+/* G2S 끈 뒤 고름(지디 261212 GO(a)) — «고르기만 한» 그룹에서 도형을 누르고 끈 뒤 고름 = 끈 것(그룹 G) · 도형·도형 래퍼 안 고름
+ *   581fa7d76 = 그룹은 옮겨지나 끈 뒤 고름이 [섹션 · 래퍼 · 도형](미카사 실클릭 · 빨강 먼저) → 네갭 한 줄 고침 뒤 초 */
+test('G2S «고르기만 한» 그룹 도형 끌기 뒤 고름 = 그룹(도형 아님)', async ({ page }) => {
+  const s = await scene(page);
+  await selectGroupOnly(page, s);
+  await dragShape(page, s);
+  const sel = await page.evaluate(([G, S, SW]) => ({ G: document.getElementById(G).classList.contains('selected'), S: document.getElementById(S).classList.contains('selected'), SW: document.getElementById(SW).classList.contains('selected'),
+    inner: [...document.getElementById(G).querySelectorAll('.selected')].map((e) => e.id) }), [s.G, s.S, s.SW]);
+  expect(sel, `★끈 뒤 고름 = 그룹 G 만(안쪽 고름 0) ${JSON.stringify(sel.inner)}`).toEqual({ G: true, S: false, SW: false, inner: [] });
+  expect(s.errs, s.errs.join(' | ')).toEqual([]);
+});
