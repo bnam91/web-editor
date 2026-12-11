@@ -153,12 +153,14 @@ test('B3c 13550 스텝 흐름 X 칸 «4»«0» 치고 Enter = 이력 정확히 �
 test('B2f 13550 스텝 흐름 X 40 · Y 20 — Figma JSON 노드 offsetX/offsetY = 40/20 · floating 아님', async ({ page }) => {
   const errs = await scene(page, 'addStepBlock()', 'step-block', '#stb-x-number');
   const node = () => page.evaluate(async () => { const j = await window.buildFigmaExportJSON(['c8s']); let n = null; const walk = (o) => { if (n || !o || typeof o !== 'object') return; if (o.id === 'c8b') { n = o; return; } Object.values(o).forEach(walk); }; walk(j);
-    return n ? { type: n.type ?? null, floating: n.floating === true, offsetX: n.offsetX ?? null, offsetY: n.offsetY ?? null } : null; });
+    return n ? { type: n.type ?? null, floating: n.floating === true, offsetX: n.offsetX ?? null, offsetY: n.offsetY ?? null, keys: Object.keys(n).sort().join(',') } : null; });
   const n0 = await node();
   expect(n0, '[전제] Figma JSON 에 그 블럭 노드(id = c8b)').not.toBe(null);
   await setXY(page, 'stb', 40, 20);
   await expect.poll(() => ov(page), { message: '[전제] 흐름 그대로(13550)' }).toBe(false);
-  expect(await node(), '★Figma 노드 = 흐름(floating 아님) + offsetX/Y 40/20').toEqual(expect.objectContaining({ floating: false, offsetX: 40, offsetY: 20 }));
+  /* FIXQ-0914 ⓐ(지디 판정 길 · 문서 대조 fixq/B2F-13550-JUDGE.md) — 현빈 13550 원문 «흐름 유지한 채 그만큼 이동 · 0.9.11 처럼» · v0.9.11 export-figma-json = 흐름 노드에 자리 칸 없음(offsetX/Y 는 목업 노드만 :954 · x/y 는 floating 갈래만 :1479)
+   *   ⇒ 기대 = 흐름(floating 아님 · IAL 안 켬) + Figma 노드 = 0.9.11 꼴(X/Y 전후 노드 키 같음 · 흐름 노드 offsetX/Y 칸 없음) · Figma 흐름 오프셋 = 0.9.15 sometime(현빈 261127) */
+  expect(await node(), '★Figma 노드 = 흐름(floating 아님) + 0.9.11 꼴(자리 칸 없음 · 키 무변)').toEqual(expect.objectContaining({ floating: false, offsetX: null, offsetY: null, keys: n0.keys }));
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
