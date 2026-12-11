@@ -4,10 +4,12 @@
  *   annotation = 로스터 밖 블럭(SECTION_BLOCK_TYPE_SEL 밖) → panel-section-gate MANUAL 과 같은 공용 생성기(makeAnnotationBlock) + showAnnotationProperties 로 패널 엶
  *   공용 = _golden0915-f4.js(f4 20b14e289 바이트 그대로) — 도우미 새로 0 */
 const { goldenBlock } = require('./_golden0915-f4.js');
+const { rpTab } = require('./_comp-tab.js');
 const ADD = "(() => { const a = window.makeAnnotationBlock({ points: [[20, 20], [160, 90]], text: 'GATE' }); [...document.querySelectorAll('#canvas .section-block')].pop().appendChild(a); })()";
 const open = (mode) => async (page) => {
   await page.evaluate(() => { window.deselectAll?.(); window.showAnnotationProperties(window.__ccT); });
-  if (mode) { await page.locator(`#annot-label-mode-group [data-mode="${mode}"]`).click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); }
+  /* ★마른 판(B 06:44) [전제] 빨 3 고침: goldenBlock 은 pre 뒤에 Component 탭으로 감 → 글/그림 세그(content = Component 탭)를 누르기 전 그 탭으로 */
+  if (mode) { await rpTab(page, 'component'); await page.locator(`#annot-label-mode-group [data-mode="${mode}"]`).click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); }
 };
 const BORDER = { key: 'special', title: 'Label Border' }, ENDS = { key: 'special', title: 'Endpoints' }, OFFS = { key: 'special', title: 'Label Offset' };
 
