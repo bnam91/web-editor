@@ -22,6 +22,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');
 
 const KINDS = [
   ['addGridBlock', [{}]],
@@ -104,6 +105,7 @@ async function scene(page) {
   await page.waitForFunction(() => document.querySelector('#sF > .canvas-block')?.offsetHeight > 0);
   await page.evaluate((ids) => { let top = 20; for (const id of ids) { const el = document.getElementById(id); el.style.top = top + 'px'; top += el.offsetHeight + 20; } }, added.map(a => a.id));
   await pickFrame(page);
+  await rpTabFor(page, '#ss-to-stack-btn', 'component');   // ★FIXQ OLD-CLOSED-43 ⓐ·S — Free|Stack 칩 = Type 띠(kind) = Component 탭(dac841a1d A3 · rpTabFor 규칙)
   await page.click('#ss-to-stack-btn', { timeout: 2500 });
   await pickFrame(page);
   const pre = await page.evaluate(eval(READ));
@@ -397,6 +399,7 @@ test('P7 ★★«하한보다 ★이미 ★좁은» 비도형 자식 — ★pad 
   expect(info.shape, '전제: 비도형 자식이다(도형이면 하한이 min(w,20) 이라 이 칸이 아무것도 안 가른다)').toBe(false);
   await page.evaluate(() => window.deselectAll?.());
   await page.click('#sF', { timeout: 2500, position: { x: 5, y: 5 } });
+  await rpTabFor(page, '#ss-to-stack-btn', 'component');   // ★FIXQ OLD-CLOSED-43 ⓐ·S — Free|Stack 칩 = Type 띠(kind) = Component 탭(dac841a1d A3 · rpTabFor 규칙)
   await page.click('#ss-to-stack-btn', { timeout: 2500 });
   await page.evaluate(() => window.deselectAll?.());
   await page.click('#sF', { timeout: 2500, position: { x: 5, y: 5 } });
@@ -511,6 +514,7 @@ test('P9 ★★«패딩 먼저 → 변환 나중» — ★변환 ★끝의 ★�
   console.log(`[P9 ⒜ 변환 전] pad=${b4.pad} · 자식 폭 ${b4.w}(style ${b4.styleW})`);
   expect(b4.pad, `전제: 패딩이 ${PAD} 로 먼저 섰다`).toBe(PAD);
   /* ★그 뒤 ★변환 */
+  await rpTabFor(page, '#ss-to-stack-btn', 'component');   // ★FIXQ OLD-CLOSED-43 ⓐ·S — Free|Stack 칩 = Type 띠(kind) = Component 탭(dac841a1d A3 · rpTabFor 규칙)
   await page.click('#ss-to-stack-btn', { timeout: 2500 });
   await page.evaluate(() => window.deselectAll?.());
   await page.click('#sF', { timeout: 2500, position: { x: 5, y: 5 } });

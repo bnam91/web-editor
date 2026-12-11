@@ -8,6 +8,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');
 
 async function scene(page, sideBySide, nKids = 3) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -40,6 +41,7 @@ async function pressStack(page, fr) {
   page.on('dialog', d => { dialogs.push(d.message()); d.dismiss().catch(() => {}); });
   const r = await waitStableRect(page, '#' + fr).then((e) => ({ x: e.left + e.width * 0.9, y: e.top + e.height * 0.9 }));
   await page.mouse.click(r.x, r.y);
+  await rpTabFor(page, '#ss-to-stack-btn', 'component');   // ★FIXQ OLD-CLOSED-43 ⓐ·S — Free|Stack 칩 = Type 띠(kind) = Component 탭(dac841a1d A3 · rpTabFor 규칙)
   await page.waitForSelector('#ss-to-stack-btn', { timeout: 5000 });
   await page.click('#ss-to-stack-btn');
   await page.waitForTimeout(150);
