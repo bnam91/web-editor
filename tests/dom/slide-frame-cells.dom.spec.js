@@ -1160,7 +1160,7 @@ test('Q1 칸 패널 = 프레임 부품 + 슬라이드 칸 절', async ({ page })
   expect(await has(['sld-cell-shadow', 'sld-cell-w-number', 'sld-cell-bg-on', 'sld-add-cell', 'sld-cell-back']), '★슬라이드 칸 절').toEqual(Array(5).fill(true));   // ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음 · C3): 슬라이더 → 같은 줄기 숫자 칸(범위·키 무변)
   expect(await page.evaluate(() => document.getElementById('sld-cell-shadow').closest('[data-sec]')?.dataset.sec), '★그림자 3단 = Effects').toBe('effects');
   await page.locator('#ss-pady-num').fill('24'); await page.locator('#ss-pady-num').dispatchEvent('change');
-  if (!(await page.locator('#ss-stroke-on').isChecked())) await page.click('#panel-right .prop-section:has(#ss-stroke-on) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible'); await page.locator('#ss-border-w-num').fill('3'); await page.locator('#ss-border-w-num').dispatchEvent('change');   // ★전제 바뀜(표준 Stroke 2-1 ab6ccb79d · 현빈 261123): 테두리 0 = 몸 숨김 → 사람은 머리 ＋ 로 켠 뒤 굵기(기대 3px 무변)
+  await strokeW(page, '3');   // ★기대 바뀜(V · 현빈 13540 ⑨ cea896474): Stroke 머리 = 접기만 · 켬 = 굵기 칸 >0 — 옛 «머리 ＋ 로 켠 뒤 굵기» 걷음 · 기대 3px 무변
   await expect.poll(() => page.evaluate((id) => { const c = document.getElementById(id).querySelectorAll('.sld-cell')[1], cs = getComputedStyle(c); return [cs.paddingTop, cs.borderTopWidth]; }, id), '★패딩·테두리가 그 칸에').toEqual(['24px', '3px']);
   await rpTabIf(page, 'component');   // ★기대 바뀜(차례 5 · pos f41843736) — «슬라이드 전체 설정» = 슬라이드 칸 절(content) = Component
   await expect(page.locator('#sld-cell-back'), '★«슬라이드 전체 설정» = Component 에서 보임').toBeVisible();
@@ -1346,13 +1346,15 @@ test('O134 옛 저장본(인라인 overflow:hidden · clip-path 없음) → 다�
 /* ── 142 휴먼 QA 08(지디 261126 · 판 ef03022b9) — 칸 Stroke 머리 체크 · 칸 손잡이 놓은 뒤 패널 높이 칸
  * S1 칸 2 고름 → 머리 ＋(label:has(#ss-stroke-on) · 사람처럼 진짜 클릭) → 그 칸 테두리 1px · 이력 한 칸 · ⌘Z 한 번 = 테두리 0
  * S2 칸 2 고름 → 칸 손잡이 진짜 끌기(위로) → 놓은 뒤 패널 «높이 %» 칸(#sld-cell-h-number) = 칸 data-h */
+/* strokeW — 현빈 13540 ⑨(cea896474): Stroke 머리 토글 = 접기만 · 몸 늘 보임 · 굵기 0 = 끔 / >0 = 켬 → 사람 길 = 굵기 칸에 수 · [전제] 굵기 칸 보임(머리 눌러 접힌 판 = 옛 기대 탓 빨강 · 43f25e044 Q1) */
+const strokeW = async (page, v) => { const w = page.locator('#ss-border-w-num'); await expect(w, '[전제] Stroke 몸 늘 보임(13540 ⑨) — 굵기 칸 보임').toBeVisible(); await w.fill(v); await w.dispatchEvent('change'); };
 test('S1 칸 Stroke 머리 체크 = 테두리 · 이력 한 칸 · ⌘Z', async ({ page }) => {
   const { errs, id } = await menuScene(page);
   await pickCell(page, id, 1);
   const rd = () => page.evaluate((id) => { const c = document.getElementById(id).querySelectorAll('.sld-cell')[1], on = document.getElementById('ss-stroke-on');
     return { bw: getComputedStyle(c).borderTopWidth, key: c.dataset.borderWidth ?? null, on: !!on?.checked, ons: document.querySelectorAll('#ss-stroke-on').length, len: window.getHistoryTip().len, pos: window.getHistoryTip().pos, panelFor: document.querySelector('#panel-right .prop-block-id, #panel-right [data-block-id]')?.textContent?.trim() || null, cellId: c.id }; }, id);
   const r0 = await rd();
-  await page.click('#panel-right .prop-section:has(#ss-stroke-on) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible');
+  await strokeW(page, '1');   // ★기대 바뀜(V · 13540 ⑨ cea896474): 머리 ＋ 켬 → 굵기 칸 1(사람이 켜는 길) · 뜻(지금 칸 테두리 1px · 이력 한 칸 · ⌘Z) 무변
   await expect.poll(async () => (await rd()).bw, '★칸 테두리 생김').toBe('1px');
   const r1 = await rd();
   console.log('[S1 실측]', JSON.stringify({ r0, r1 }));
@@ -1393,7 +1395,7 @@ test('S3 칸 패딩 바꿈 → ⌘Z → (패널 그대로면) Stroke 머리 체�
   console.log('[S3 ⌘Z 뒤]', JSON.stringify(d));
   if (!d.on) await pickCell(page, id, 1);
   const p0 = await page.evaluate(() => window.getHistoryTip().pos);
-  await page.click('#panel-right .prop-section:has(#ss-stroke-on) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible');
+  await strokeW(page, '1');   // ★기대 바뀜(V · 13540 ⑨ cea896474): 머리 ＋ 켬 → 굵기 칸 1(사람이 켜는 길) · 뜻(지금 칸 테두리 1px · 이력 한 칸 · ⌘Z) 무변
   const r = await page.evaluate((cid) => ({ bw: getComputedStyle(document.getElementById(cid)).borderTopWidth, pos: window.getHistoryTip().pos }), cid);
   console.log('[S3 실측]', JSON.stringify({ d, p0, r }));
   expect([r.bw, r.pos - p0], '★지금 칸 테두리 1px · 이력 한 칸').toEqual(['1px', 1]);
@@ -1412,13 +1414,13 @@ test('S4 사람 순서 — 정렬·패딩·배경 그림 뒤 Stroke 머리 체�
   await expect.poll(() => page.evaluate((cid) => !!document.getElementById(cid).dataset.bgImg, cid), '[전제] 칸 배경 그림').toBe(true);
   const st = async (tag) => { const r = await page.evaluate((cid) => { const c = document.getElementById(cid); return { conn: !!c?.isConnected, bw: c && getComputedStyle(c).borderTopWidth, pos: window.getHistoryTip().pos, on: document.getElementById('ss-stroke-on')?.checked ?? null, body: document.querySelector('#panel-right .ui-stroke')?.hidden ?? null, panelId: document.querySelector('#panel-right .prop-block-id')?.textContent?.trim() || null }; }, cid); console.log('[S4]', tag, JSON.stringify(r)); return r; };
   const a0 = await st('그림 뒤');
-  await page.click('#panel-right .prop-section:has(#ss-stroke-on) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible');
+  await strokeW(page, '1');   // ★기대 바뀜(V · 13540 ⑨ cea896474): 머리 ＋ 켬 → 굵기 칸 1(사람이 켜는 길) · 뜻(지금 칸 테두리 1px · 이력 한 칸 · ⌘Z) 무변
   const a1 = await st('체크 뒤(그대로 패널)');
-  if (a1.bw === '1px') { await page.click('#panel-right .prop-section:has(#ss-stroke-on) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible'); }
+  if (a1.bw === '1px') { await strokeW(page, '0'); }   // 끔 = 굵기 0(13540 ⑨)
   /* 다시 고른 뒤(패널 새로 그림) */
   await page.mouse.click(5, 5); await pickCell(page, id, 1);
   const b0 = await st('다시 고른 뒤');
-  await page.click('#panel-right .prop-section:has(#ss-stroke-on) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible');
+  await strokeW(page, '1');   // ★기대 바뀜(V · 13540 ⑨ cea896474): 머리 ＋ 켬 → 굵기 칸 1(사람이 켜는 길) · 뜻(지금 칸 테두리 1px · 이력 한 칸 · ⌘Z) 무변
   const b1 = await st('체크 뒤(다시 고른 패널)');
   expect([a1.bw, a1.pos - a0.pos, b1.bw, b1.pos - b0.pos], '★두 길 다 테두리 1px · 이력 한 칸').toEqual(['1px', 1, '1px', 1]);
   expect(errs, errs.join(' | ')).toEqual([]);
