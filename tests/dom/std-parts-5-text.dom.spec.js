@@ -102,7 +102,8 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const OUT5 = process.env.STD5_OUT || path.join('test-results', 'std5-census');
-const STD_SECS = { '12': ['typography'] };
+/* ★기대 바뀜(인용구 Size 표 켬 · prop-quote.js:225 sec('size', …, { std: true }) · 41f9262b1 F6) — 12 인용구 = size + typography */
+const STD_SECS = { '12': ['size', 'typography'] };
 for (const [nn, label, add, cls] of STATES) {
   test(`U-${nn} 칸 명부 ${label} — json(두 판 바이트 같음 = 앱 칸 바뀜 0)`, async ({ page }) => {
     const errs = await open(page, add, cls);

@@ -5,6 +5,7 @@
  *   지혜맥 DOM 0 — 쓰기만(탑이 돌림). 고정 대기 0(waitForSelector · expect.poll). */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { rpTab } = require('./_comp-tab.js');
 
 const P = '#panel-right';
 
@@ -77,11 +78,13 @@ test('L1 label-group Kind — prop-hint 0 · 라벨 «프리셋»', async ({ pag
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('L2 label-group Layout — 정렬 = alignBtn(aria-label) 셋 · 누름 → justifyContent', async ({ page }) => {
+test('L2 label-group Component(Kind 끝) — 정렬 = alignBtn(aria-label) 셋 · 누름 → justifyContent', async ({ page }) => {
   const errs = await tags(page, false);
-  const n = await page.evaluate((P) => document.querySelectorAll(`${P} .prop-section[data-sec="layout"] .prop-align-btn[data-align][aria-label]`).length, P);
+  /* ★기대 바뀜(C8 A layout_v1.29 · 13077 · prop-label-group.js:~137) — 태그 줄 정렬 = Layout «Alignment» 걷고 Component Type(kind) 끝으로 이사 */
+  await rpTab(page, 'component');
+  const n = await page.evaluate((P) => document.querySelectorAll(`${P} .prop-section[data-sec="kind"] .prop-align-btn[data-align][aria-label]`).length, P);
   expect(n, '공용 정렬 단추 셋(aria-label)').toBe(3);
-  await page.click(`${P} .prop-section[data-sec="layout"] .prop-align-btn[data-align="center"]`);
+  await page.click(`${P} .prop-section[data-sec="kind"] .prop-align-btn[data-align="center"]`);
   await expect.poll(() => page.evaluate(() => document.getElementById('lgB').style.justifyContent)).toBe('center');
   expect(errs, errs.join(' | ')).toEqual([]);
 });

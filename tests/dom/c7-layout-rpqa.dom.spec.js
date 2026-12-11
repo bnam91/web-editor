@@ -30,7 +30,7 @@ const QUOTE = () => {
   const byText = (t) => [...P.querySelectorAll('*')].filter((e) => own(e) === t && e.getClientRects().length);
   const pos = (t) => { const e = byText(t)[0]; return e ? [...P.querySelectorAll('*')].indexOf(e) : -1; };
   return { layLabels: L.flatMap(lab).concat(L.flatMap((s) => [...s.querySelectorAll('*')].filter((e) => own(e) === 'Gap').map(() => 'Gap'))).filter((x, i, a) => x !== 'Gap' || a.indexOf('Gap') === i), vg: vg.length, vInLayout: L.some((s) => s.contains(v)), vComp: !!vs && isComp(vs), vSec: vs ? vs.getAttribute('data-sec-state') : null,
-    afterKkol: !!kkol && !!v && !!(kkol.compareDocumentPosition(v) & Node.DOCUMENT_POSITION_FOLLOWING), iPad: pos('Padding'), iGap: pos('Gap'), all };
+    afterKkol: !!kkol && !!v && !!(kkol.compareDocumentPosition(v) & Node.DOCUMENT_POSITION_FOLLOWING), iPad: pos('Padding'), iGap: (() => { const e = [...P.querySelectorAll('*')].find((x) => own(x) === 'Gap'); return e ? [...P.querySelectorAll('*')].indexOf(e) : -1; })(), gapSec: (() => { const g = [...P.querySelectorAll('*')].find((e) => own(e) === 'Gap'); const sc = g && g.closest('.prop-section[data-sec]'); return sc ? sc.getAttribute('data-sec-state') : null; })(), all };
 };
 const ASSETM = () => {
   const P = document.getElementById('panel-right');
@@ -68,11 +68,12 @@ test('[판정] 바탕 대조 — 단계마다 expect.soft(빨강 하나가 뒤 �
 });
 });
 
-test('L1·L2 12 인용구 — Layout = Gap 만 · 세로 정렬 = Component «꼴» 밑 · Padding → Gap', async ({ page }) => {
+test('L1·L2 12 인용구 — Layout 에 Gap 0(Marks 로 이사) · 세로 정렬 = Component «꼴» 밑 · Padding → Gap', async ({ page }) => {
   const { errs, r } = await live(page, 'addQuoteBlock()', 'quote-block', QUOTE);
   console.log('L1', JSON.stringify(r));
   expect(r.vg, '[지킴] #qt-valign-group 하나(id 그대로)').toBe(1);
-  expect({ lay: r.layLabels, vInLayout: r.vInLayout, vComp: r.vComp, afterKkol: r.afterKkol }, '★Layout 라벨 = Gap 만 · 세로 정렬 = Component 쪽 «꼴» 밑').toEqual({ lay: ['Gap'], vInLayout: false, vComp: true, afterKkol: true });
+  /* ★기대 바뀜(C8 A a0c34359f · 현빈 13417) — 부호↔글 간격(Gap · #qt-gap-number)이 Layout → Component Marks 로 이사(id·키 무변): Layout 에 Gap 라벨 0 · Gap 은 Marks 절. 세로 정렬 = Component «꼴» 밑은 그대로. */
+  expect({ lay: r.layLabels, gapSec: r.gapSec, vInLayout: r.vInLayout, vComp: r.vComp, afterKkol: r.afterKkol }, '★Layout 에 Gap 0 · Gap = Marks(Component) · 세로 정렬 = Component 쪽 «꼴» 밑').toEqual({ lay: [], gapSec: 'special:Marks', vInLayout: false, vComp: true, afterKkol: true });
   expect(r.iPad >= 0 && r.iGap > r.iPad, `★칸 차례 Padding → Gap (Padding ${r.iPad} · Gap ${r.iGap})`).toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });

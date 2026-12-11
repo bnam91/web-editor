@@ -481,7 +481,7 @@ test('U1 패널 — 안내문·위 제목 없음 · 지시선 글 = [Special] �
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('U2 격자 패널 순서 — 피커 → 용지 높이 → 가로 간격 → 세로 간격 → 겹침 순서(⑰ⓒ·⑱) · «샘플넣기»(⑰ⓐ)', async ({ page }) => {
+test('U2 격자 패널 순서 — 피커 → 가로·세로 간격 → 용지 높이 → 겹침 순서(맨 끝)(⑰ⓒ·⑱) · «샘플넣기»(⑰ⓐ)', async ({ page }) => {
   const errs = await boot(page);
   const id = await addViaMenu(page);
   await openPanel(page, id);
@@ -489,8 +489,9 @@ test('U2 격자 패널 순서 — 피커 → 용지 높이 → 가로 간격 →
     /* ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음) — 가로/세로 간격 = 간격 슬롯 «한 줄 두 칸»(부품 .ui-layout) ⇒ 줄 = 그 감싸개 · 세로 간격은 가로와 같은 줄 */
     const row = (sel) => { const e = document.querySelector(sel); return e?.closest('.ui-layout') || e?.closest('.prop-row, .grid-picker-label'); };
     /* ★기대 바뀜(rpqa asks A3 · 지디 261128 g4#21) — 피커+라벨 = Type 띠(고르는 줄) · Layout 은 용지 높이부터 ⇒ 사슬 = Layout 셋(용지 높이 → 간격 → 겹침) · 피커 → 라벨 붙음은 그대로 */
-    const order = ['#crt-grid-picker-label', '#crt-sheeth-number', '#crt-gapx-number', '#crt-overlap'].map(row);
-    return { allThere: order.every(Boolean) && row('#crt-gapy-number') === order[2], chain: order.every((el, i) => i <= 1 || order[i - 1]?.nextElementSibling === el) && !order[1].previousElementSibling && document.getElementById('crt-grid-picker')?.closest('.prop-section[data-sec]')?.dataset.sec === 'kind',
+    /* ★기대 바뀜(C8 A comp3 · 현빈 13108 L4 · 7a4822edd) — 격자 Layout 차례 = Gap → 용지 높이 → 겹침 순서(맨 끝) */
+    const order = ['#crt-grid-picker-label', '#crt-gapx-number', '#crt-sheeth-number', '#crt-overlap'].map(row);
+    return { allThere: order.every(Boolean) && row('#crt-gapy-number') === order[1], chain: order.every((el, i) => i <= 1 || order[i - 1]?.nextElementSibling === el) && !order[1].previousElementSibling && document.getElementById('crt-grid-picker')?.closest('.prop-section[data-sec]')?.dataset.sec === 'kind',
       pickerFirst: document.getElementById('crt-grid-picker')?.nextElementSibling === order[0], oldGap: !!document.getElementById('crt-gap-number'),
       sample: document.getElementById('crt-samples')?.closest('.prop-row')?.textContent.trim() };
   });
@@ -618,7 +619,7 @@ test('OV1 겹침 순서 — 기본 왼쪽이 위(⑮) · 오른쪽 명시', asyn
   for (const ax of ['x', 'y']) { await page.fill(`#crt-gap${ax}-number`, '-40'); await page.dispatchEvent(`#crt-gap${ax}-number`, 'change'); }   // ⑱ 가로·세로 둘 다
   expect(await page.inputValue('#crt-overlap'), '⑮ 기본 = 왼쪽이 위').toBe('left');
   /* ★기대 바뀜(표준 Layout C2 · 현빈 L-4) — 가로/세로 간격 = 간격 슬롯 한 줄 두 칸(부품 .ui-layout) ⇒ 그 줄 바로 아래가 겹침 순서 */
-  expect(await page.evaluate(() => document.getElementById('crt-gapy-number').closest('.ui-layout').nextElementSibling?.querySelector('#crt-overlap') != null), '«세로 간격» 바로 아래(⑱)').toBe(true);
+  expect(await page.evaluate(() => document.getElementById('crt-sheeth-number').closest('.prop-row, .ui-layout').nextElementSibling?.querySelector('#crt-overlap') != null), '«용지 높이» 바로 아래 = 겹침 순서 맨 끝(C8 A comp3 · ⑱)').toBe(true);
   const top = () => page.evaluate((id) => {
     const b = document.getElementById(id); b.scrollIntoView({ block: 'center' });
     const C = [...b.querySelectorAll('.cert-cell')], R = C.map((c) => c.getBoundingClientRect());
@@ -635,6 +636,7 @@ test('OV1 겹침 순서 — 기본 왼쪽이 위(⑮) · 오른쪽 명시', asyn
   expect(out.length).toBe(4);
   expect(out[0] > out[1] && out[0] > out[2] && out[1] > out[3], `출력 클론도 같은 z(앞 칸이 위) ${out}`).toBe(true);
   await openPanel(page, id);
+  await rpTabFor(page, '#crt-overlap', 'design');   // 기대 바뀜(S): 다시 연 패널 = 칸 탭이 앞 상태(Component)일 수 있어 그 칸 탭으로
   await page.selectOption('#crt-overlap', 'right');
   expect(await top(), '★«오른쪽이 위» 를 골랐는데 오른쪽·아래가 위가 아니다').toEqual({ h: 1, v: 2 });
   expect(errs, errs.join(' | ')).toEqual([]);
