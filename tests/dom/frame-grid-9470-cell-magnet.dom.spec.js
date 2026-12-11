@@ -31,9 +31,12 @@ async function scene(page, { zoom = 100, two = false, jc = null } = {}) {
     h.dataset.gridRows = JSON.stringify([{ s: '360px' }]); window.applyFrameGrid(h);   // 행 최소 높이 360(세로 움직일 자리 · 사각형 높이에 기대지 않음 · 네갭 인텔 R4 [전제])
     if (jc) { cells[0].style.justifyContent = jc; cells[0].dataset.justifyContent = jc; }
     window.rebindAll({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; window._enteredFrame = null; window.clearHistory?.(); window.pushHistory?.();
-    document.getElementById('tA').scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });   // 줌 200% 에서도 tA 가 화면 안(네갭 인텔 M5 [전제])
     return { host: id, a: cells[0].id };
   }, { zoom, two, jc });
+  await settle(page);
+  /* M5 차례 기댐 고침(지디 15:28 · 샤샤 지혜 진단 261211): 스크롤은 applyZoom 이 자리 잡은 «뒤»(settle 뒤) — 앞에서 하면 식은 일꾼 첫 시험(줌 200)에서
+     줌 전 배치로 스크롤돼 tA 가 왼쪽 레이어 패널(#layers-section-body) 밑에 남음 → 진짜 클릭이 패널에 떨어짐(데워진 일꾼에선 우연히 초록) */
+  await page.evaluate(() => document.getElementById('tA').scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }));   // 줌 200% 에서도 tA 가 화면 안(네갭 인텔 M5 [전제])
   await settle(page);
   return { errs, ...ids };
 }
@@ -46,6 +49,8 @@ const saved = (page, s) => page.evaluate(({ a }) => ({ h: document.getElementByI
 /* tA 를 골라(진짜 클릭 두 번) 끌어 블럭 상자를 «want»(화면 좌표의 블럭 왼·위) 에 오게 놓음 · alt = ⌥ 누른 채 · guide = 놓기 전 smart-guide 선 수 돌려줌 */
 async function dragTA(page, want, { alt = false } = {}) {
   const r = await waitStableRect(page, '#tA');
+  /* [전제] 누를 점 = tA 의 캔버스 자리(패널·덮개 밖 아님) — 맨 위 요소가 tA 거나 tA 를 품은 칸·호스트(B안 덮개 = 드릴 전엔 호스트가 받음) */
+  expect(await page.evaluate(({ x, y }) => { const t = document.getElementById('tA'), h = document.elementFromPoint(x, y); return !!h && (h === t || t.contains(h) || h.contains(t)); }, { x: r.cx, y: r.cy }), '[전제] tA 가운데 elementFromPoint = tA 줄기(레이어 패널 등 아님)').toBe(true);
   await page.mouse.click(r.cx, r.cy); await frames2(page); await page.mouse.click(r.cx, r.cy); await frames2(page);
   expect(await page.evaluate(() => document.getElementById('tA').classList.contains('selected')), '[전제] 진짜 클릭 둘째 = tA 고름').toBe(true);
   const b = await page.evaluate(() => document.getElementById('tA').getBoundingClientRect().toJSON());
