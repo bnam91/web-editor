@@ -21,6 +21,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');   // ★⑥ ea9db622a f6 켬(0d3262457 · 현빈 13590) — 원형 이름/순위 글자 줄 = prop-graph.js Pie special 절 = Component 탭 · FIX-QUEUE ⓐ·S
 
 const PIE_ITEMS = [{ label: '가', value: 40 }, { label: '나', value: 35 }, { label: '다', value: 25 }];
 const raf2 = (page) => page.waitForFunction(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
@@ -128,14 +129,14 @@ const styleOf = (page, sel) => page.evaluate((sel) => {
 }, sel);
 const dsOf = (page, k) => page.evaluate((k) => document.getElementById('pG').dataset[k] ?? null, k);
 async function setNum(page, id, v) {
-  await page.click(`#${id}`); await page.keyboard.press('Meta+a'); await page.keyboard.type(String(v)); await page.keyboard.press('Enter');
+  await rpTabFor(page, `#${id}`); await page.click(`#${id}`); await page.keyboard.press('Meta+a'); await page.keyboard.type(String(v)); await page.keyboard.press('Enter');
 }
 
 for (const [part, sel, Key] of [['name', '.grb-pie-name', 'pieName'], ['rank', '.grb-pie-rank', 'pieRank']]) {
   test(`B ${part} ⓑ 패널 「${part === 'name' ? '이름' : '순위'} 글자」 크기·굵기·기울임 → 계산 스타일 · dataset · ⌘Z 한 번`, async ({ page }) => {
     const s = await setupSaved(page, { chartType: 'pie', items: PIE_ITEMS, extra: { pieRank: '1', pieName: '1' } });
     await openPanel(page);
-    await expect(page.locator(`#grb-pie-${part}-typo-row`)).toBeVisible();
+    await rpTabFor(page, `#grb-pie-${part}-typo-row`); await expect(page.locator(`#grb-pie-${part}-typo-row`)).toBeVisible();
     const labelSize = await page.evaluate(() => parseInt(document.getElementById('pG').dataset.labelSize) || window.GRAPH_LIMITS.LABEL_SIZE_DEFAULT);
     const base = await styleOf(page, `#pG ${sel}`);
     /* 크기 — 덧층 글자(= 라벨 크기 · 안 들면 단계로 줄인 크기) 대비 비로 싣는다 ⇒ 기대 px = v × 태그 글자 / 라벨 크기 */
@@ -144,8 +145,8 @@ for (const [part, sel, Key] of [['name', '.grb-pie-name', 'pieName'], ['rank', '
     const a = await styleOf(page, `#pG ${sel}`);
     expect(Math.abs(a.fs - 30 * a.tagFs / labelSize), `크기 ${a.fs}px ≈ 30 × ${a.tagFs}/${labelSize}`).toBeLessThan(0.6);
     expect(a.fs, '크기가 실제로 바뀌었다').not.toBe(base.fs);
-    await page.selectOption(`#grb-pie-${part}-fw`, '900');
-    await page.click(`#grb-pie-${part}-it`);
+    await rpTabFor(page, `#grb-pie-${part}-fw`); await page.selectOption(`#grb-pie-${part}-fw`, '900');
+    await rpTabFor(page, `#grb-pie-${part}-it`); await page.click(`#grb-pie-${part}-it`);
     const b = await styleOf(page, `#pG ${sel}`);
     expect([b.fw, b.it]).toEqual(['900', 'italic']);
     expect([await dsOf(page, Key + 'Fw'), await dsOf(page, Key + 'It')]).toEqual(['900', '1']);
@@ -168,8 +169,9 @@ test('B3 ⓑ 키가 없으면 인라인 0(옛 바이트) · 표시 토글이 꺼
   expect(h).toMatch(/<span class="grb-pie-rank">/);
   expect(h).toMatch(/<span class="grb-pie-name">/);
   await openPanel(page);
-  await expect(page.locator('#grb-pie-name-typo-row')).toBeVisible();
+  await rpTabFor(page, '#grb-pie-name-typo-row'); await expect(page.locator('#grb-pie-name-typo-row')).toBeVisible();
   await page.locator('#grb-pie-name-toggle').evaluate((el) => { el.checked = false; el.dispatchEvent(new Event('change', { bubbles: true })); });
+  await rpTabFor(page, '#grb-pie-rank-typo-row');   // 다시 그린 뒤도 Component 보기에서 잰다(Design 보기면 숨음이 거저 참)
   await expect(page.locator('#grb-pie-name-typo-row')).toBeHidden();
   await expect(page.locator('#grb-pie-rank-typo-row')).toBeVisible();
   expect(s.errs).toEqual([]);

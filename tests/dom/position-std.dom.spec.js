@@ -23,6 +23,9 @@ async function scene(page, n = 1) {
   await page.waitForSelector('#mdl-float-toggle');
   return errs;
 }
+/* ★지디 V 리뷰 덧(REVIEW-FIXQ-V-f4 · 셈만으로는 축 뒤집힘이 초록) — 어느 셋: 가로(l·c·r) = 씀 · 세로(t·m·b) = 흐림(QA-REQ-34b:36 세로 쌓기 부모) */
+const axisOf = (page) => page.evaluate(() => { const b = [...document.querySelectorAll('#panel-right [data-float-align]')]; const k = (f) => b.filter(f).map((x) => x.dataset.floatAlign).sort(); return { live: k((x) => !x.disabled), dim: k((x) => x.disabled) }; });
+const AX_H = { live: ['c', 'l', 'r'], dim: ['b', 'm', 't'] };
 const posSec = (page) => page.evaluate(() => {
   const sec = document.querySelector('#panel-right .prop-section[data-sec="position"]');
   if (!sec) return null;
@@ -39,7 +42,8 @@ test('PS1 흐름 안 모달 — 머리 [슬라이드][IAL] · 정렬 6·X/Y = di
   expect(r, '[전제] Position 절').not.toBeNull();
   /* ★기대 바뀜(C7 ③ · 탑 줄 거리 ① 슬라이드 단추·슬라이더 줄 0(전 블럭) · ③ 흐름 X/Y·정렬 활성(disabled 0) · 현빈 13121·13264·13320 · pos db2e0a850) */
   expect(r.head.filter((h) => h === 'mdl-rot-slide' || h === 'mdl-float-toggle'), '★머리 엔드슬롯 = IAL 하나(슬라이드 0)').toEqual(['mdl-float-toggle']);
-  expect([r.align, r.alignDisabled], '★정렬 3(가로) = 있음 · 씀').toEqual([3, 0]);
+  expect([r.align, r.alignDisabled], '★정렬 6 = 가로 셋 씀 · 세로 셋 흐림(S0-5)').toEqual([6, 3]);   // ★기대 바뀜(FIX-QUEUE ⓐ·V · ⑥ 222d20be5 S0-5 · 모달 = 상태 38) — 현빈 13121 P2 «정렬 6 기본 활성»(STD-VS-APP-13684.md:44 · 상태 14~62) · QA-REQ-34b §A(13547·13121 P2·S0-5) «세로 쌓기 부모 = 가로 셋 산 · 세로 셋 흐림+까닭»
+  expect(await axisOf(page), '★어느 셋 — 가로 씀 · 세로 흐림').toEqual(AX_H);
   expect([r.xy, r.xyDisabled], '★X/Y = 있음 · 씀').toEqual([[true, true], [false, false]]);
   expect(r.xTip, '★«흐름이라 못 씀» 막힘 툴팁 걷힘').not.toMatch(/흐름 안 블럭은 자리가 흐름으로/);
   expect(r.rot, '회전 칸은 씀').toBe(true);
@@ -104,7 +108,8 @@ const flowRead = (page, pfx) => page.evaluate((pfx) => {
 for (const [name, add, , pfx] of KINDS) {
   test(`PS5 흐름 안 ${name} — X/Y·정렬 6 = 있음 + disabled + 툴팁(6-2)`, async ({ page }) => {
     const errs = await flowScene(page, add);
-    await expect.poll(() => flowRead(page, pfx), `★${name} 흐름 = X/Y 씀 · 정렬 3 씀 · 막힘 툴팁 0`).toEqual({ xy: [false, false], tip: false, align: [name === 'grid' ? 6 : 3, 0] });   /* 그리드 = ⑤ 정렬 6(inner · «안의 블럭 기준») · ★기대 바뀜(C7 ③ · 탑 줄 거리 ① 슬라이드 단추·슬라이더 줄 0(전 블럭) · ③ 흐름 X/Y·정렬 활성(disabled 0) · 현빈 13121·13264·13320 · pos db2e0a850) */   // ★기대 바뀜(326 — 흐름 안 = 가로 셋) · ★기대 바뀜(326 덧 — 글 셋 = 산 단추 · (가) 살림 현빈 11505) · ★기대 바뀜(326-r4 ② A6-1 — 새 글 프레임 폭 100% = 꽉 참 → 글도 막힘)
+    await expect.poll(() => flowRead(page, pfx), `★${name} 흐름 = X/Y 씀 · 정렬(글 = 가로 3 · 그리드 = 6 · 나머지 = 6 중 세로 셋 흐림) · 막힘 툴팁 0`).toEqual({ xy: [false, false], tip: false, align: name === 'grid' ? [6, 0] : name === 'text' ? [3, 0] : [6, 3] });   /* ★기대 바뀜(FIX-QUEUE ⓐ·V · S0-5 ③ b8d87dd3c iconify · ④ 84d145e0d shape · ⑥ 222d20be5 cert(41)·comparison(43)) — 현빈 13121 P2 «정렬 6 기본 활성»(STD-VS-APP-13684.md:44 · 상태 14~62) · QA-REQ-34b §A(13547·13121 P2·S0-5) «세로 쌓기 부모 = 가로 셋 산 · 세로 셋 흐림+까닭» · 글 = 13259 가로 3 그대로 · 그리드 = ⓑ 줄(12) 손 0 */   /* 그리드 = ⑤ 정렬 6(inner · «안의 블럭 기준») · ★기대 바뀜(C7 ③ · 탑 줄 거리 ① 슬라이드 단추·슬라이더 줄 0(전 블럭) · ③ 흐름 X/Y·정렬 활성(disabled 0) · 현빈 13121·13264·13320 · pos db2e0a850) */   // ★기대 바뀜(326 — 흐름 안 = 가로 셋) · ★기대 바뀜(326 덧 — 글 셋 = 산 단추 · (가) 살림 현빈 11505) · ★기대 바뀜(326-r4 ② A6-1 — 새 글 프레임 폭 100% = 꽉 참 → 글도 막힘)
+    if (name !== 'grid' && name !== 'text') expect(await axisOf(page), `★${name} 어느 셋 — 가로 씀 · 세로 흐림`).toEqual(AX_H);
     expect(errs).toEqual([]);
   });
 }
@@ -112,7 +117,9 @@ for (const [name, add, , pfx] of KINDS) {
 test('PS6 흐름 안 에셋 — X/Y disabled + 툴팁 · 정렬 = 흐름용 가로 3칸(씀 · S1-4 그대로) · 부모 기준 6칸 없음', async ({ page }) => {
   const errs = await flowScene(page, "window.addAssetBlock('standard')");
   /* ★기대 바뀜(C7 ③ · 탑 줄 거리 ① 슬라이드 단추·슬라이더 줄 0(전 블럭) · ③ 흐름 X/Y·정렬 활성(disabled 0) · 현빈 13121·13264·13320 · pos db2e0a850) · 에셋 흐름 정렬 = 공용 flow-live(#asset-align-group · data-float-align · 13320) */
-  await expect.poll(() => flowRead(page, 'asset').then((r) => ({ xy: r.xy, tip: r.tip, n: r.align[0] }))).toEqual({ xy: [false, false], tip: false, n: 3 });
+  await expect.poll(() => flowRead(page, 'asset').then((r) => ({ xy: r.xy, tip: r.tip, n: r.align[0], dis: r.align[1] }))).toEqual({ xy: [false, false], tip: false, n: 6, dis: 3 });
+  expect(await axisOf(page), '★에셋 어느 셋 — 가로 씀 · 세로 흐림').toEqual(AX_H);
+  /* ★기대 바뀜(FIX-QUEUE ⓐ·V · ③ b8d87dd3c S0-5 에셋) — 현빈 13121 P2 «정렬 6 기본 활성»(STD-VS-APP-13684.md:44 · 상태 14~62) · QA-REQ-34b §A(13547·13121 P2·S0-5) «세로 쌓기 부모 = 가로 셋 산 · 세로 셋 흐림+까닭» */
   expect(await page.evaluate(() => [...document.querySelectorAll('#asset-align-group [data-float-align]')].map((b) => b.disabled)), '★흐름용 3칸은 씀').toEqual([false, false, false]);
   expect(errs).toEqual([]);
 });
