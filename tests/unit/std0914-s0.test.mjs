@@ -139,9 +139,11 @@ const PADS = [
 test('O4 pad — a11yTip 안 넘김/false = 옛 바이트 · 켬 = 끌기 title 만 바뀜', () => {
   const strip = (s) => s.replace(/(class="prop-xy-label ui-app-scrub" id="[^"]*" title=")[^"]*(")/g, '$1$2');
   for (const a of PADS) {
-    const o = oLay.layoutPadSlotHTML(a);
-    assert.equal(nLay.layoutPadSlotHTML(a), o);
-    assert.equal(nLay.layoutPadSlotHTML({ ...a, a11yTip: false }), o);
+    /* ★기대 바뀜(S1 덧 · KNOWN:20 · 지디): 패딩 칸 위 «Padding» 글 걷음 · 풂 왼 칸 끌기 이름 «Left padding» — 그 둘만 되돌리면 옛 바이트 */
+    const o = oLay.layoutPadSlotHTML(a).replace(/<span>Padding<\/span>/g, '<span></span>');
+    const pb = (h) => h.replace(/title="Left padding — 좌우로 끌면 바뀐다"/g, 'title="Padding — 좌우로 끌면 바뀐다"');
+    assert.equal(pb(nLay.layoutPadSlotHTML(a)), o);
+    assert.equal(pb(nLay.layoutPadSlotHTML({ ...a, a11yTip: false })), o);
     assert.equal(strip(nLay.layoutPadSlotHTML({ ...a, a11yTip: true })), strip(o), '끌기 title 밖은 한 글자도 안 바뀐다');
   }
   const t = nLay.layoutPadSlotHTML({ ...PADS[2], a11yTip: true });

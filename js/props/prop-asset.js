@@ -3,7 +3,7 @@ import { colorFieldHTML, wireColorField, parseAlphaFromColor, swatchHex } from '
 import { strokeSectionHTML, strokeHeadToolsHTML, wireStrokeSection, STROKE_POP_WHY } from './_stroke-section.js';
 import { fillSectionHTML, fillHeadToolsHTML, checkerToneEndSlotHTML, wireFillSection, setFillKindName, fillLast, fillKindOfCss, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';
 import { hasSides, readSides, writeSides, cssSideWidths, sidesMixed } from '../stroke-look.js';
-import { alignBtn, blockHeaderHTML, animGifBtnHTML, wireAnimGifBtn, checkHTML, wireNumberScrub, wireRotRow, FLOW_ALIGN_KEY } from './_helpers.js';
+import { alignBtn, blockHeaderHTML, animGifBtnHTML, wireAnimGifBtn, checkHTML, wireNumberScrub, wireRotRow, FLOW_ALIGN_KEY, setFieldOff } from './_helpers.js';
 import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
 import { posElOf, wireFloatToggle, wireFloatPosition } from '../overlay-float.js';
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222) — 몸 = flowAlign:false(흐름 정렬 = 제 3칸)
@@ -187,7 +187,7 @@ export function showAssetProperties(ab) {
       <div class="prop-row">
         ${checkHTML({ id: 'asset-collab-toggle', label: '콜라보', checked: collabOn })}
       </div>
-      ${layoutSlotNumberHTML({ id: 'asset-collab-count-num', label: '개수', value: cp.n, min: COLLAB_MIN, max: COLLAB_MAX }).replace('<div class="prop-row ui-lay-slot-num"', `<div class="prop-row ui-lay-slot-num"${collabOn ? '' : ` title="${COLLAB_OFF_WHY}"`}`).replace('id="asset-collab-count-num"', `id="asset-collab-count-num"${collabOn ? '' : ` disabled title="${COLLAB_OFF_WHY}"`}`)}${/* 219 RPQA-G1-COLLAB-01 — 콜라보 꺼짐 = 개수 칸 흐림(disabled) + 까닭 title · 켜는 길 = 위 체크 하나(shape-star-rating-num 꼴) */ ''}${/* g1#27 — 표준어 «개수» · 꺼짐일 때 이 줄이 켜는 길 */ ''}<!-- 표준 블럭 슬롯 숫자(std128-w7 · 슬라이더 셋 걷음 · id·키·범위 무변) -->
+      ${layoutSlotNumberHTML({ id: 'asset-collab-count-num', label: '개수', value: cp.n, min: COLLAB_MIN, max: COLLAB_MAX }).replace('<div class="prop-row ui-lay-slot-num"', `<div class="prop-row ui-lay-slot-num"${collabOn ? '' : ` title="${COLLAB_OFF_WHY}"`}`).replace('id="asset-collab-count-num"', `id="asset-collab-count-num"${collabOn ? '' : ` readonly aria-disabled="true" title="${COLLAB_OFF_WHY}"`}`)}${/* 219 RPQA-G1-COLLAB-01 — 콜라보 꺼짐 = 개수 칸 흐림(disabled) + 까닭 title · 켜는 길 = 위 체크 하나(shape-star-rating-num 꼴) */ ''}${/* g1#27 — 표준어 «개수» · 꺼짐일 때 이 줄이 켜는 길 */ ''}<!-- 표준 블럭 슬롯 숫자(std128-w7 · 슬라이더 셋 걷음 · id·키·범위 무변) -->
       ${collabOn ? `
       ${layoutSlotNumberHTML({ id: 'asset-collab-gap-num', label: '간격', value: cp.gap, min: COLLAB_GAP_MIN, max: COLLAB_GAP_MAX })}
       ${layoutSlotNumberHTML({ id: 'asset-collab-xsize-num', label: 'X 크기', value: cp.x, min: COLLAB_X_MIN, max: COLLAB_X_MAX })}
@@ -375,7 +375,7 @@ export function showAssetProperties(ab) {
       blocked: () => (readW() >= 860 ? LAY_FULLW_WHY : null) } });   // 꽉참 = applyW 의 «v >= 860 → 풀블리드» 와 같은 셈(readW) · 고정 폭으로 돌아오면 다시 묶인다
 
   const setWSliderDisabled = disabled => {
-    wNumber.disabled = disabled;
+    setFieldOff(wNumber, disabled);   // S1(DISABLED-TEXT-INPUT-TO-ARIA-01): 숫자 칸 흐림 = readonly + aria-disabled
     wNumber.style.opacity = disabled ? 'var(--ui-disabled-opacity)' : '';
     wNumber.title = disabled ? (ab.dataset.collab ? '콜라보 폭은 로고 개수가 정한다' : '로고 프리셋은 폭을 프리셋이 정한다 — 다른 프리셋을 고르면 칠 수 있다') : '';   // g1#26 — 막힘 까닭
   };
