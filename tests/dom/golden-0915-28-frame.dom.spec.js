@@ -36,8 +36,9 @@ const ROWS = [
    "ss-bgopa-num"
   ],
   "labels": [
-   "Image opacity"
+   "Opacity"
   ],
+  "full": { "ss-bgopa-num": "Image opacity" },
   "endSlot": false,
   "dimIds": [],
   "part": "slotNumber"

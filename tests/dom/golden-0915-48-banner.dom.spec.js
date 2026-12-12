@@ -68,11 +68,40 @@ const ROWS = [
    "ss-banner-inner-x-num"
   ],
   "labels": [
-   "Inner frame X"
+   "Inner X"
   ],
+  "full": { "ss-banner-inner-x-num": "Inner frame X" },
   "endSlot": false,
   "dimIds": [],
   "part": "icon-input(scrub)"
+ },
+ {
+  "sec": "special:Background",
+  "f": "ss-bgopa-num · ss-bg-size · ss-bg-pos-btn(ctgt 48:6~8 · 28 꼴 · f3 TALL-CTGT 덧 · 지디 03:2x Opacity)",
+  "ids": [
+   "ss-bgopa-num",
+   "ss-bg-size",
+   "ss-bg-pos-btn"
+  ],
+  "labels": [
+   "Opacity",
+   "Image size",
+   "Image position"
+  ],
+  "full": { "ss-bgopa-num": "Image opacity" },
+  "endSlot": false,
+  "dimIds": [],
+  "part": "slotNumber · dropdown · action",
+  "values": [
+   {
+    "id": "ss-bg-size",
+    "words": [
+     "Auto",
+     "Cover",
+     "Contain"
+    ]
+   }
+  ]
  }
 ];
 test('G0915 48 banner — 목표 패널(ctgt 48)', async ({ page }) => {

@@ -19,6 +19,9 @@ const words = (page, p) => page.evaluate((p) => {
     alignAria: at(document.getElementById(`${p}-align`), 'aria-label'),
     align: opts(document.getElementById(`${p}-align`)),
     weightTitle: at(ui?.querySelector('[data-field="stroke-width"] .prop-xy-label'), 'title'),
+    weightAria: at(ui?.querySelector('[data-field="stroke-width"] input'), 'aria-label'),
+    styleAria: at(pop?.querySelector('[data-field="stroke-style"]'), 'aria-label'),
+    custom: (() => { const c = document.querySelector(`#${p}-sides [data-edge-preset="custom"]`); return c && { aria: at(c, 'aria-label'), title: at(c, 'title') }; })(),
     more: at(document.getElementById(`${p}-more`), 'aria-label'),
     popAria: at(pop, 'aria-label'), popTitle: t(pop?.querySelector('.ui-stroke-pop-title')),
     popLabels: [...(pop?.querySelectorAll('.prop-label') || [])].map(t),
@@ -39,6 +42,9 @@ test('ST1 도형 사각 Stroke — Position/Weight · Inside/Center/Outside · S
   expect.soft(w.alignAria, '★위치 고르개 aria = Position').toBe('Position');
   expect.soft(w.align, '★위치 값 = Inside · Center · Outside').toEqual(['Inside', 'Center', 'Outside']);
   expect.soft(w.weightTitle, '★굵기 아이콘 title = Weight').toBe('Weight');
+  expect.soft(w.weightAria, '★굵기 입력 aria = Weight(지디 02:4x)').toBe('Weight');
+  expect.soft(w.styleAria, '★스타일 고르개 aria = Style(지디 02:4x)').toBe('Style');
+  expect.soft(w.custom, '★면별 프리셋 «사용자» = aria·title Custom(지디 02:4x)').toEqual({ aria: 'Custom', title: 'Custom' });
   expect.soft([w.more, w.popAria, w.popTitle], '★팝오버 머리 = Stroke settings(⫶ aria · 창 aria · 머리 글)').toEqual(['Stroke settings', 'Stroke settings', 'Stroke settings']);
   for (const l of ['Style', 'Dash', 'Gap', 'Dash cap', 'Join', 'Miter angle']) expect.soft(w.popLabels, `★팝오버 줄 라벨 «${l}»(지금: ${w.popLabels.join(' / ')})`).toContain(l);
   expect.soft(w.dash?.aria, '★Dash 칸 aria = Dash length(보이는 글 Dash · 지디 01:0x)').toBe('Dash length');
