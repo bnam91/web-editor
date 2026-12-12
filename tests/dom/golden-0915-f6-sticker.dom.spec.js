@@ -3,7 +3,7 @@
  *   ① 칸 있음(조건부 칸·공용 «sticker» 줄 = 그 꼴에서 그려질 때만) ② 줄 라벨 = 11 열 첫 «라벨 «영어»»(LABEL-DISAMBIG-0915-EN · 지디 판정 넷 묶음)
  *   ③ 끝 슬롯(.prop-chain-btn[data-part="end-slot"]) = 글 0 + title 영어(Y5 주사위 · Y8 ＋ · ↺ · star+PLUS) ④ 흐림 = aria-disabled + 까닭 title · disabled 속성 0
  *   ⑤ Component 보기 절 차례 = ctgt 줄 차례(목표 절) ⑥ Component 보기 보이는 글 한글 0(P13) ⑦ 앱에 없는 칸 = 없음 ⑧ 콘솔 오류 0 ⑨ 값 낱말 영어(VALS) ⑩ 즐겨찾기 ✕ Delete(Remove/Delete 법)
- *  ★지금 앱(c249b77b9)엔 빨강이 맞음 — 시험 먼저(앱 손 = LANE-IMPL-f6-0915.md) · 판 0 · 데이터 = gen(ctgt 59 ecb55655 · 60 4314661d · 61 eea45c73 · 62 3efba41b · 63 38062fea · 64 83321b61 · 65 1b88d699 · 66 04168e16 · 73 023a02a2 · PREBAKE P13 title·option 덧 · 63/64 kind 줄 둘 덧) · 앞 62 b55e5476 · 63/64 a8c63221 · 65 b2f5e5b4 · 66 478ec272 · 73 4bfeea97) */
+ *  ★지금 앱(c249b77b9)엔 빨강이 맞음 — 시험 먼저(앱 손 = LANE-IMPL-f6-0915.md) · 판 0 · 데이터 = gen(ctgt 59 5d6c9a3e · 60 a1ff9c54 · 61 510051d3 · 62 e74bda4a · 63 bfddc039 · 64 7e20500f · 65 5cf94862 · 66 cec34f6d · 73 b1b5e277 · 눈 굽기 전 문 ②④) · 앞 62 b55e5476 · 63/64 a8c63221 · 65 b2f5e5b4 · 66 478ec272 · 73 4bfeea97) */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 const { rpTab } = require('./_comp-tab.js');
@@ -228,51 +228,6 @@ const GOLD = {
 "dim": []
 },
 {
-"line": 3,
-"common": true,
-"sec": "content",
-"ids": [
-"stk-img-drop",
-"stk-img-clear"
-],
-"lab": [
-"Image"
-],
-"cond": [
-"stk-img-drop",
-"stk-img-clear"
-],
-"end": [],
-"title": {},
-"dim": []
-},
-{
-"line": 4,
-"common": true,
-"sec": "special:Burst",
-"ids": [
-"stk-burst-teeth-num",
-"stk-burst-depth-num",
-"stk-burst-round-num",
-"stk-burst-ring"
-],
-"lab": [
-"Points",
-"Depth",
-"End radius",
-"Inner ring"
-],
-"cond": [
-"stk-burst-teeth-num",
-"stk-burst-depth-num",
-"stk-burst-round-num",
-"stk-burst-ring"
-],
-"end": [],
-"title": {},
-"dim": []
-},
-{
 "line": 39,
 "common": false,
 "sec": "kind",
@@ -324,7 +279,14 @@ const GOLD = {
 "dim": []
 }
 ],
-"absent": []
+"absent": [
+"stk-img-drop",
+"stk-img-clear",
+"stk-burst-teeth-num",
+"stk-burst-depth-num",
+"stk-burst-round-num",
+"stk-burst-ring"
+]
 },
 "61": {
 "mk": "ICON",
@@ -341,25 +303,6 @@ const GOLD = {
 ],
 "cond": [
 "stk-fav-grid"
-],
-"end": [],
-"title": {},
-"dim": []
-},
-{
-"line": 3,
-"common": true,
-"sec": "content",
-"ids": [
-"stk-img-drop",
-"stk-img-clear"
-],
-"lab": [
-"Image"
-],
-"cond": [
-"stk-img-drop",
-"stk-img-clear"
 ],
 "end": [],
 "title": {},
@@ -384,32 +327,6 @@ const GOLD = {
 "title": {
 "stk-icon-replace": "Choose icon"
 },
-"dim": []
-},
-{
-"line": 5,
-"common": true,
-"sec": "special:Burst",
-"ids": [
-"stk-burst-teeth-num",
-"stk-burst-depth-num",
-"stk-burst-round-num",
-"stk-burst-ring"
-],
-"lab": [
-"Points",
-"Depth",
-"End radius",
-"Inner ring"
-],
-"cond": [
-"stk-burst-teeth-num",
-"stk-burst-depth-num",
-"stk-burst-round-num",
-"stk-burst-ring"
-],
-"end": [],
-"title": {},
 "dim": []
 },
 {
@@ -448,6 +365,12 @@ const GOLD = {
 }
 ],
 "absent": [
+"stk-img-drop",
+"stk-img-clear",
+"stk-burst-teeth-num",
+"stk-burst-depth-num",
+"stk-burst-round-num",
+"stk-burst-ring",
 "stk-preset-select"
 ]
 },
@@ -466,51 +389,6 @@ const GOLD = {
 ],
 "cond": [
 "stk-fav-grid"
-],
-"end": [],
-"title": {},
-"dim": []
-},
-{
-"line": 3,
-"common": true,
-"sec": "content",
-"ids": [
-"stk-img-drop",
-"stk-img-clear"
-],
-"lab": [
-"Image"
-],
-"cond": [
-"stk-img-drop",
-"stk-img-clear"
-],
-"end": [],
-"title": {},
-"dim": []
-},
-{
-"line": 4,
-"common": true,
-"sec": "special:Burst",
-"ids": [
-"stk-burst-teeth-num",
-"stk-burst-depth-num",
-"stk-burst-round-num",
-"stk-burst-ring"
-],
-"lab": [
-"Points",
-"Depth",
-"End radius",
-"Inner ring"
-],
-"cond": [
-"stk-burst-teeth-num",
-"stk-burst-depth-num",
-"stk-burst-round-num",
-"stk-burst-ring"
 ],
 "end": [],
 "title": {},
@@ -657,7 +535,14 @@ const GOLD = {
 "dim": []
 }
 ],
-"absent": []
+"absent": [
+"stk-img-drop",
+"stk-img-clear",
+"stk-burst-teeth-num",
+"stk-burst-depth-num",
+"stk-burst-round-num",
+"stk-burst-ring"
+]
 },
 "63": {
 "mk": "{ shape: 'highlightB' }",
@@ -674,51 +559,6 @@ const GOLD = {
 ],
 "cond": [
 "stk-fav-grid"
-],
-"end": [],
-"title": {},
-"dim": []
-},
-{
-"line": 3,
-"common": true,
-"sec": "content",
-"ids": [
-"stk-img-drop",
-"stk-img-clear"
-],
-"lab": [
-"Image"
-],
-"cond": [
-"stk-img-drop",
-"stk-img-clear"
-],
-"end": [],
-"title": {},
-"dim": []
-},
-{
-"line": 4,
-"common": true,
-"sec": "special:Burst",
-"ids": [
-"stk-burst-teeth-num",
-"stk-burst-depth-num",
-"stk-burst-round-num",
-"stk-burst-ring"
-],
-"lab": [
-"Points",
-"Depth",
-"End radius",
-"Inner ring"
-],
-"cond": [
-"stk-burst-teeth-num",
-"stk-burst-depth-num",
-"stk-burst-round-num",
-"stk-burst-ring"
 ],
 "end": [],
 "title": {},
@@ -818,7 +658,14 @@ const GOLD = {
 ]
 }
 ],
-"absent": []
+"absent": [
+"stk-img-drop",
+"stk-img-clear",
+"stk-burst-teeth-num",
+"stk-burst-depth-num",
+"stk-burst-round-num",
+"stk-burst-ring"
+]
 },
 "64": {
 "mk": "{ shape: 'highlight' }",
@@ -835,51 +682,6 @@ const GOLD = {
 ],
 "cond": [
 "stk-fav-grid"
-],
-"end": [],
-"title": {},
-"dim": []
-},
-{
-"line": 3,
-"common": true,
-"sec": "content",
-"ids": [
-"stk-img-drop",
-"stk-img-clear"
-],
-"lab": [
-"Image"
-],
-"cond": [
-"stk-img-drop",
-"stk-img-clear"
-],
-"end": [],
-"title": {},
-"dim": []
-},
-{
-"line": 4,
-"common": true,
-"sec": "special:Burst",
-"ids": [
-"stk-burst-teeth-num",
-"stk-burst-depth-num",
-"stk-burst-round-num",
-"stk-burst-ring"
-],
-"lab": [
-"Points",
-"Depth",
-"End radius",
-"Inner ring"
-],
-"cond": [
-"stk-burst-teeth-num",
-"stk-burst-depth-num",
-"stk-burst-round-num",
-"stk-burst-ring"
 ],
 "end": [],
 "title": {},
@@ -977,7 +779,14 @@ const GOLD = {
 "dim": []
 }
 ],
-"absent": []
+"absent": [
+"stk-img-drop",
+"stk-img-clear",
+"stk-burst-teeth-num",
+"stk-burst-depth-num",
+"stk-burst-round-num",
+"stk-burst-ring"
+]
 },
 "65": {
 "mk": "{ shape: 'arrow' }",
@@ -994,51 +803,6 @@ const GOLD = {
 ],
 "cond": [
 "stk-fav-grid"
-],
-"end": [],
-"title": {},
-"dim": []
-},
-{
-"line": 3,
-"common": true,
-"sec": "content",
-"ids": [
-"stk-img-drop",
-"stk-img-clear"
-],
-"lab": [
-"Image"
-],
-"cond": [
-"stk-img-drop",
-"stk-img-clear"
-],
-"end": [],
-"title": {},
-"dim": []
-},
-{
-"line": 4,
-"common": true,
-"sec": "special:Burst",
-"ids": [
-"stk-burst-teeth-num",
-"stk-burst-depth-num",
-"stk-burst-round-num",
-"stk-burst-ring"
-],
-"lab": [
-"Points",
-"Depth",
-"End radius",
-"Inner ring"
-],
-"cond": [
-"stk-burst-teeth-num",
-"stk-burst-depth-num",
-"stk-burst-round-num",
-"stk-burst-ring"
 ],
 "end": [],
 "title": {},
@@ -1122,7 +886,14 @@ const GOLD = {
 "dim": []
 }
 ],
-"absent": []
+"absent": [
+"stk-img-drop",
+"stk-img-clear",
+"stk-burst-teeth-num",
+"stk-burst-depth-num",
+"stk-burst-round-num",
+"stk-burst-ring"
+]
 },
 "66": {
 "mk": "{ shape: 'glow' }",
@@ -1139,51 +910,6 @@ const GOLD = {
 ],
 "cond": [
 "stk-fav-grid"
-],
-"end": [],
-"title": {},
-"dim": []
-},
-{
-"line": 3,
-"common": true,
-"sec": "content",
-"ids": [
-"stk-img-drop",
-"stk-img-clear"
-],
-"lab": [
-"Image"
-],
-"cond": [
-"stk-img-drop",
-"stk-img-clear"
-],
-"end": [],
-"title": {},
-"dim": []
-},
-{
-"line": 4,
-"common": true,
-"sec": "special:Burst",
-"ids": [
-"stk-burst-teeth-num",
-"stk-burst-depth-num",
-"stk-burst-round-num",
-"stk-burst-ring"
-],
-"lab": [
-"Points",
-"Depth",
-"End radius",
-"Inner ring"
-],
-"cond": [
-"stk-burst-teeth-num",
-"stk-burst-depth-num",
-"stk-burst-round-num",
-"stk-burst-ring"
 ],
 "end": [],
 "title": {},
@@ -1211,7 +937,14 @@ const GOLD = {
 ]
 }
 ],
-"absent": []
+"absent": [
+"stk-img-drop",
+"stk-img-clear",
+"stk-burst-teeth-num",
+"stk-burst-depth-num",
+"stk-burst-round-num",
+"stk-burst-ring"
+]
 },
 "73": {
 "mk": "COUNT",
