@@ -160,7 +160,7 @@ test('T5 입구 — 빈 에셋엔 조건 없는 줄 하나 · 이미지 있는 �
     offChecked: document.getElementById('asset-checker-tone-on')?.getAttribute('aria-pressed') === 'false',   // 366 F 라 12354 — 끔 = aria-pressed false
     label: document.getElementById('asset-checker-tone-on')?.getAttribute('aria-label') ?? null,   // ★기대 바뀜(C7 ④ · 현빈 13121·13123·13320 · comp2) — 톤 = 줄 끝 엔드슬롯(견본 단추 · 이름 = aria-label · 옛 단추 글)
   }));
-  expect(empty).toEqual({ n: 1, nOff: 0, offChecked: true, label: '체커 어둡게' });
+  expect(empty).toEqual({ n: 1, nOff: 0, offChecked: true, label: 'Darken checker' });   /* ★기대 바뀜(S1 0.9.15 · DESIGN-LABEL-WORDS-UNIFY-01 · 지디 261212): 공용 라벨 영어 */
   await page.evaluate(() => { const ab = document.getElementById('akB'); ab.classList.add('has-image'); window.showAssetProperties(ab); });
   await page.waitForSelector('#asset-bg-hex, #asset-fill-add', { state: 'attached' })  /* 1120b A6 — 배경 hex 칸으로 패널 열림을 잰다 · ★전제(74행 cf680cce1 · 키 없는 새 에셋 = 표준 Fill «칠 없음 + ＋» · 색 칸 안 섬) → ＋ 도 열림 표지(누르지 않음 — 누르면 칠이 생겨 재는 체커가 사라진다) */;
   const img = await page.evaluate(() => ({

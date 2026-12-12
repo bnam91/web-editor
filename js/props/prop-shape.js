@@ -238,7 +238,7 @@ export function showShapeProperties(block) {
            ★끄면 ★잠금이 ★풀린다(되돌릴 수 있게 · 지디 판정 ⑤). -->
       <div class="prop-row" id="shape-star-rating-row" style="gap:6px;font-size:11px;white-space:nowrap">
         ${checkHTML({ id: 'shape-star-rating-toggle', label: '별점', checked: ratingOn, attrs: 'title="별 도형을 평점으로 — 채운 별과 빈 별을 색으로 가른다"' })}   <!-- 현빈 261123 «온/오프 = 체크» -->
-        <input type="number" class="prop-number" id="shape-star-rating-num" min="${STAR_RATING_MIN}" max="${STAR_RATING_MAX}" value="${starRating ?? STAR_RATING_MAX}" ${ratingOn ? '' : 'disabled'}${ratingOn ? '' : ' title="별점을 켜면 고칠 수 있다"'} style="width:48px">${/* g2#21 — 막힘 까닭 */ ''}
+        <input type="number" class="prop-number" id="shape-star-rating-num" min="${STAR_RATING_MIN}" max="${STAR_RATING_MAX}" value="${starRating ?? STAR_RATING_MAX}" ${ratingOn ? '' : 'readonly aria-disabled="true"'}${ratingOn ? '' : ' title="별점을 켜면 고칠 수 있다"'} style="width:48px">${/* g2#21 — 막힘 까닭 */ ''}
         <span id="shape-star-rating-preview" style="color:${ratingOnColor};letter-spacing:1px;${ratingOn ? '' : 'opacity:0.3'}">${starRatingPreview(starRating)}</span>
       </div>` : ''),
       // 플로팅 토글 = Position 절 머리 손잡이(§2-1) · X/Y · 회전

@@ -63,7 +63,7 @@ export function appearanceSectionHTML({ prefix, op = null, radius: r = null, std
           ${op ? _appCell({ label: 'Opacity', field: 'appearance-opacity', id: op.id || `${prefix}-opacity`, icon: APP_OP_ICON, value: op.value, min: 0, max: 100, mixed: op.mixed, unit: '%' }) : ''}${r ? `
           ${_appCell({ label: 'Corner radius', field: 'appearance-radius', id: r.numberId, icon: on ? APP_CORNERS_ICON : APP_RADIUS_ICON, value: one.value, min: r.min ?? 0, max: r.max, mixed: one.mixed }).replace(`id="${r.numberId}" `, live ? `id="${r.numberId}" data-single="${r.mixed ? '' : r.value ?? ''}" ` : `id="${r.numberId}" `)}
           ${btn}` : std366 ? `
-          <div class="ui-s2-cell" aria-disabled="true" title="${APP_RADIUS_DIM_WHY}"><span>Corner radius</span><div class="prop-icon-input" data-part="number"><span class="prop-xy-label">${APP_RADIUS_ICON}</span><input type="number" class="prop-number" disabled aria-disabled="true" aria-label="Corner radius — ${APP_RADIUS_DIM_WHY}" title="${APP_RADIUS_DIM_WHY}"></div></div>
+          <div class="ui-s2-cell" aria-disabled="true" title="${APP_RADIUS_DIM_WHY}"><span>Corner radius</span><div class="prop-icon-input" data-part="number"><span class="prop-xy-label">${APP_RADIUS_ICON}</span><input type="number" class="prop-number" readonly aria-disabled="true" aria-label="Corner radius — ${APP_RADIUS_DIM_WHY}" title="${APP_RADIUS_DIM_WHY}"></div></div>
           <button type="button" class="prop-chain-btn" id="${prefix}-corners" data-part="end-slot" aria-pressed="false" aria-disabled="true" aria-label="${APP_RADIUS_DIM_WHY}" title="${APP_RADIUS_DIM_WHY}">${APP_CORNERS_ICON}</button>` : ''}
         </div>${rows}
       </div>`;

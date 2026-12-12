@@ -131,7 +131,7 @@ async function pickDim(page, sel) {
     const hit = await page.evaluate((sel) => {
       const tabOf = (e) => { const c = e.closest('#panel-right .prop-section[data-sec]'); if (!c) return null; const k = c.dataset.sec, t = c.querySelector(':scope > .prop-sec-head .prop-sec-title-text')?.textContent.trim(); return k === 'content' || k === 'kind' || (k === 'special' && t !== 'GIF' && t !== 'Layout Guide') ? 'component' : 'design'; };
       const all = [...document.querySelectorAll('#panel-right ' + sel.split(',').join(', #panel-right '))];
-      const dimOf = (e) => (e.disabled ? 'disabled' : (() => { for (let a = e; a && a !== document.body; a = a.parentElement) if (getComputedStyle(a).pointerEvents === 'none') return 'pointer-events:none'; return null; })());
+      const dimOf = (e) => (e.disabled ? 'disabled' : e.getAttribute('aria-disabled') === 'true' ? 'aria-disabled' : (() => { for (let a = e; a && a !== document.body; a = a.parentElement) if (getComputedStyle(a).pointerEvents === 'none') return 'pointer-events:none'; return null; })());   /* ★기대 바뀜(S1 0.9.15 · DISABLED-TEXT-INPUT-TO-ARIA-01): 글·숫자 칸 흐림 = readonly + aria-disabled(native disabled 0) — 흐림 = 둘 중 하나 */
       const vis = all.find((e) => e.getClientRects().length && dimOf(e));
       if (vis) { document.querySelectorAll('[data-dk-pick]').forEach((x) => x.removeAttribute('data-dk-pick')); vis.setAttribute('data-dk-pick', ''); return { ok: true, why: dimOf(vis), tab: tabOf(vis), n: all.length }; }
       const hid = all.find((e) => dimOf(e));
@@ -148,7 +148,7 @@ const snap = (page) => page.evaluate(() => {
     blocks: c.querySelectorAll('.frame-block, .grid-block, .text-block').length,
     frame: c.querySelectorAll('.frame-block').length, grid: c.querySelectorAll('.grid-block').length, text: c.querySelectorAll('.text-block').length,
     nodes: c.querySelectorAll('*').length,
-    field: e ? { value: e.value, disabled: e.disabled } : null,
+    field: e ? { value: e.value, disabled: e.disabled, ariaDis: e.getAttribute('aria-disabled') } : null,   /* ★기대 바뀜(S1 0.9.15 · DISABLED-TEXT-INPUT-TO-ARIA-01): 글·숫자 칸 흐림 = readonly + aria-disabled(native disabled 0) — 흐림 = 둘 중 하나 */
   };
 });
 

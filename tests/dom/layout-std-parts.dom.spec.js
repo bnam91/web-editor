@@ -110,7 +110,7 @@ test('AL4 부품 조각 — 한 칸(one) · 높이 자동(칸 막힘 + 사슬 �
     const gap = box(m.layoutGapSlotHTML({ id: 'q5-gap', value: 8, max: 100 }));
     return {
       one: [[...one.querySelectorAll('.ui-s2-cell > span')].map((s) => s.textContent), !!one.querySelector('#q1-size'), !!one.querySelector('.prop-chain-btn')],
-      auto: [auto.querySelector('#q2-h').disabled, auto.querySelector('#q2-h').placeholder, auto.querySelector('#q2-ratio').getAttribute('aria-disabled')],
+      auto: [(auto.querySelector('#q2-h').disabled || auto.querySelector('#q2-h').getAttribute('aria-disabled') === 'true'), auto.querySelector('#q2-h').placeholder, auto.querySelector('#q2-ratio').getAttribute('aria-disabled')],   /* ★기대 바뀜(S1 · DISABLED-TEXT-INPUT-TO-ARIA-01): 흐림 = disabled 또는 aria-disabled(글·숫자 칸 = readonly + aria-disabled) */
       mode: [mode.querySelector('#q3-wm')?.value, mode.querySelectorAll('[data-part="layout-mode"] select').length, mode.querySelector('#q3-w').placeholder, mode.querySelector('#q3-w').dataset.empty, !!mode.querySelector('#q3-ratio')],
       pad: [[...pad.querySelectorAll('.ui-s2-cell > span')].map((s) => s.textContent), pad.querySelector('#q4-px').value, pad.querySelector('#q4-py').value, !!pad.querySelector('#q4-px-scrub')],
       gap: [[...gap.querySelectorAll('.ui-s2-cell > span')].map((s) => s.textContent), gap.querySelector('#q5-gap').value],

@@ -40,7 +40,7 @@ const ASSETM = () => {
   const inp = (re) => [...P.querySelectorAll('input')].filter((e) => re.test(e.id));
   const cb = (re) => { const row = [...P.querySelectorAll('.prop-row, label')].find((r) => re.test(r.textContent) && r.querySelector('input[type=checkbox]')); const c = row && row.querySelector('input[type=checkbox]'); return c ? (c.disabled ? 'dis' : 'ok') : 'none'; };
   const secIn = (k) => [...P.querySelectorAll(`.prop-section[data-sec="${k}"] input:not([type=checkbox])`)].filter((e) => e.type === 'number' || e.type === 'text');
-  return { lay: true, wh: secIn('size').slice(0, 2).map((e) => (e.id || e.getAttribute('aria-label') || '?') + (e.disabled ? '[dis]' : '')), pad: secIn('padding').map((e) => (e.id || e.getAttribute('aria-label') || '?') + (e.disabled || e.getAttribute('aria-disabled') === 'true' ? '[dis]' : '')), padEx: cb(/패딩 제외/), clip: cb(/Clip content/) };
+  return { lay: true, wh: secIn('size').slice(0, 2).map((e) => (e.id || e.getAttribute('aria-label') || '?') + ((e.disabled || e.getAttribute('aria-disabled') === 'true') ? '[dis]' : '')), pad: secIn('padding').map((e) => (e.id || e.getAttribute('aria-label') || '?') + ((e.disabled || e.getAttribute('aria-disabled') === 'true') || e.getAttribute('aria-disabled') === 'true' ? '[dis]' : '')), padEx: cb(/패딩 제외/), clip: cb(/Clip content/) };   /* ★기대 바뀜(S1 · DISABLED-TEXT-INPUT-TO-ARIA-01): 흐림 = disabled 또는 aria-disabled(글·숫자 칸 = readonly + aria-disabled) */
 };
 
 test.describe.serial('C7 장면 · 판정(장면 R 공유 = 한 일꾼 · 판정은 expect.soft = 빨강 하나가 뒤 판정을 안 가림)', () => {

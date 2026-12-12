@@ -68,8 +68,8 @@ const CAP_OPTS = [['none', '없음', '<path d="M2 6h3M7 6h3"/>'], ['square', '�
 const JOIN_OPTS = [['miter', '뾰족', '<path d="M3 10V3h7" stroke-linejoin="miter"/>'], ['bevel', '깎음', '<path d="M3 10V5l2-2h5"/>'], ['round', '둥글게', '<path d="M3 10V6a3 3 0 0 1 3-3h4"/>']];
 /** 지금 그 블럭이 «못 그리는» 칸의 까닭(P6 why · §4c ②b) — CSS 테두리 = 점선 길이·끝·꼭짓점 없음 · 그 밖 = 단계 3-2 */
 /** 스타일 목록 — CSS 테두리 블럭 = 실선·점선·점(dotted 유지 · 지디 261124 (가)) · SVG 블럭 = 실선·점선(단계 3-2 에서 «사용자»+수치) · 값 = 그 블럭 옛 값 그대로 */
-export const STROKE_STYLES_CSS = Object.freeze([['solid', '— 실선'], ['dashed', '- - 점선'], ['dotted', '· · 점']]);
-export const STROKE_STYLES_SVG = Object.freeze([['solid', '— 실선'], ['dashed', '- - 점선']]);
+export const STROKE_STYLES_CSS = Object.freeze([['solid', 'Solid'], ['dashed', 'Dashed'], ['dotted', 'Dotted']]);   // S1(Q2 · DESIGN-LABEL-WORDS-UNIFY-01): 보이는 글 영어(값 무변)
+export const STROKE_STYLES_SVG = Object.freeze([['solid', 'Solid'], ['dashed', 'Dashed']]);
 export const STROKE_POP_WHY = Object.freeze({ css: '이 블럭은 아직 점선 길이를 못 그려요', soon: '곧 지원', noCorner: '꼭짓점이 없는 블럭이에요' });
 
 /**
@@ -85,7 +85,7 @@ export function strokePopHTML({ prefix, styles = null, style = 'solid', styleId 
   const dis = (w) => ` aria-disabled="true" tabindex="0" title="${w}"`;
   const lk = { dash: 2, gap: 2, cap: 'none', join: 'miter', miter: 28.96, ...(look || {}) };
   const isLive = !!(styles && styles.length);
-  const opts = (isLive ? styles : [['solid', '— 실선']]).map(([v, t]) => `<option value="${v}"${v === style ? ' selected' : ''}>${t}</option>`).join('');
+  const opts = (isLive ? styles : [['solid', 'Solid']]).map(([v, t]) => `<option value="${v}"${v === style ? ' selected' : ''}>${t}</option>`).join('');
   const dashed = isLive && style !== 'solid';
   const btns = (field, list, cur, ok, w) => `<div class="prop-type-group ui-stroke-pop-btns" data-field="${field}" role="group">${list.map(([v, t, d]) => `<button type="button" class="prop-type-btn${v === cur ? ' active' : ''}" data-value="${v}" aria-label="${t}" aria-pressed="${v === cur}"${ok ? '' : dis(w)}><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6">${d}</svg></button>`).join('')}</div>`;
   const num = (field, label, v, ok, w, unit = '') => `<div class="prop-row ui-stroke-pop-row"${field === 'stroke-dash' || field === 'stroke-gap' ? ` data-when="dashed"${dashed ? '' : ' hidden'}` : ''}><span class="prop-label">${label}</span><div class="prop-icon-input" data-part="number" data-field="${field}"><input type="number" min="${field === 'stroke-miter' ? 1 : 0}" max="${field === 'stroke-miter' ? 180 : 999}" step="${field === 'stroke-miter' ? 0.01 : 1}" value="${v}" aria-label="${label}"${ok ? '' : dis(w)}>${unit ? `<span class="ui-stroke-pop-unit">${unit}</span>` : ''}</div></div>`;

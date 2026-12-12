@@ -542,7 +542,7 @@ test.describe('laurel 줄 — C4 그림(에셋) 줄', () => {
     expect(Math.abs(b1.h - 64), `높이 64±1 — ${b1.h}`).toBeLessThanOrEqual(1);
     expect(Math.abs(b1.w - 64), `정사각 아이콘 폭 auto = 64±1 — ${b1.w}`).toBeLessThanOrEqual(1);
     const P = await page.evaluate(() => ({ pick: !!document.getElementById('grd-img-pick-btn'), h: document.getElementById('grd-img-height'),
-      hDisabled: document.getElementById('grd-img-height')?.disabled, wHidden: document.getElementById('grd-img-width-pct')?.closest('.prop-row')?.style.display === 'none',
+      hDisabled: ((h) => !!h && (h.disabled || h.getAttribute('aria-disabled') === 'true'))(document.getElementById('grd-img-height')), wHidden: document.getElementById('grd-img-width-pct')?.closest('.prop-row')?.style.display === 'none',   /* ★기대 바뀜(S1 0.9.15 · DISABLED-TEXT-INPUT-TO-ARIA-01): 글·숫자 칸 흐림 = readonly + aria-disabled(native disabled 0) — 흐림 = 둘 중 하나 */
       clip: !!document.getElementById('grd-img-clip-toggle'), typo: !!document.getElementById('grd-typo-color'),
       addKinds: [...(document.getElementById('grd-line-add-kind')?.options || [])].map(o => o.value) }));
     expect(P.pick, '이미지 절 「이미지 교체…」').toBe(true);

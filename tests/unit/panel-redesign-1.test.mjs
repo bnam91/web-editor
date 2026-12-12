@@ -81,7 +81,7 @@ test('R6 텍스트 Size — 너비 슬라이더 없음 · 너비/높이 칸 한 
   const wire = stripComments(readSrc(ROOT, 'js/props/prop-text-wireup-position.js'));
   assert.match(wire, /wireLayoutSection\(\{ commit: \(\) => window\.pushHistory\?\.\(\), w: \{ numberId: 'txt-width-number', min: 80, max: 860,/, '★라벨 끌기 배선이 없다(부품 + 이력)');
   const helpers = stripComments(readSrc(ROOT, 'js/props/_helpers.js'));
-  assert.match(helpers, /export function wireNumberScrub[\s\S]*?addEventListener\('pointerdown', \(e\) => \{\s*if \(e\.button \|\| input\.disabled\) return;[\s\S]*?pointermove[\s\S]*?lostpointercapture/, '★오른쪽 클릭으로도 끌린다(QA 경2)');
+  assert.match(helpers, /export function wireNumberScrub[\s\S]*?addEventListener\('pointerdown', \(e\) => \{\s*if \(e\.button \|\| isFieldOff\(input\)\) return;[\s\S]*?pointermove[\s\S]*?lostpointercapture/, '★오른쪽 클릭으로도 끌린다(QA 경2)');   // ★기대 바뀜(S1): 막힌 칸 거름 = isFieldOff(disabled·readOnly·aria-disabled)
   assert.doesNotMatch(wire, /txt-width-slider/);
   /* QA 경1 — 너비 칸은 .prop-number 를 지녀 포커스 때 값 전체선택(editor.js _AUTO_SELECT_SEL)이 그대로 걸린다 */
   assert.match(stripComments(readSrc(ROOT, 'js/editor.js')), /const _AUTO_SELECT_SEL = '\.prop-number/);

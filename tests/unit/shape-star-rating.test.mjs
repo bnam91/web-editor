@@ -166,7 +166,7 @@ test('R7 ★판정 ⑤ — ★켜면 ★갯수 두 칸이 ★★«보이게» �
      ★★여기서 ★★한 칸 ★더: ★★평점 ★숫자칸은 ★★거꾸로 ★꺼져 있어야 ★한다(★끄면 ★못 넣는다) */
   const ratN = PANEL.match(/id="shape-star-rating-num"[^>]*>/);
   assert.ok(ratN, '★평점 숫자칸 줄을 못 찾았다');
-  assert.match(ratN[0], /ratingOn \? '' : 'disabled'/,
+  assert.match(ratN[0], /ratingOn \? '' : 'readonly aria-disabled="true"'/,   // ★기대 바뀜(S1 · DISABLED-TEXT-INPUT-TO-ARIA-01): 잠김 = readonly + aria-disabled
     '★★평점 ★숫자칸이 ★★꺼진 상태에서 ★안 잠긴다 — ★★두 방향이 ★같이 서야 ★«파생»이다');
   /* ★끄면 ★풀린다 = ★잠금이 ★dataset 에서 ★파생된다(★손으로 ★박은 상태가 ★아니다) */
   assert.match(PANEL, /const ratingOn\s*=\s*starRating !== null;/,

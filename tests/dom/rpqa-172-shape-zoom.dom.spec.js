@@ -43,7 +43,7 @@ test('A20 별 꼭짓점 둥글기 라벨 잘림 0 · title', async ({ page }) =>
 
 test('A21 별점 숫자 칸 막힘 까닭', async ({ page }) => {
   const errs = await shape(page, 'star');
-  const r = await page.evaluate(() => { const n = document.getElementById('shape-star-rating-num'); return { dis: n.disabled, title: n.title }; });
+  const r = await page.evaluate(() => { const n = document.getElementById('shape-star-rating-num'); return { dis: (n.disabled || n.getAttribute('aria-disabled') === 'true'), title: n.title }; });   /* ★기대 바뀜(S1 0.9.15 · DISABLED-TEXT-INPUT-TO-ARIA-01): 글·숫자 칸 흐림 = readonly + aria-disabled(native disabled 0) — 흐림 = 둘 중 하나 */
   console.log('A21', JSON.stringify(r));
   expect(r.dis).toBe(true);
   expect(r.title, '막힌 별점 칸 까닭').toMatch(/별점/);

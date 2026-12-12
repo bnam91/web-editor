@@ -740,7 +740,7 @@ export function wireRotRow({ p, numberId, host, ids = {}, scrubOnly = false } = 
   }
   const sc = document.getElementById(`${numberId}-scrub`);
   sc?.addEventListener('pointerdown', (e) => {
-    if (e.button || n.disabled) return;   // S0-2 흐림 줄 = 끌기 0
+    if (e.button || isFieldOff(n)) return;   // S0-2 흐림 줄 = 끌기 0(S1: readOnly·aria-disabled 도)
     const x0 = e.clientX, v0 = parseInt(n.value) || 0;
     const move = (ev) => set(v0 + Math.round(ev.clientX - x0), false);
     sc.setPointerCapture(e.pointerId);
@@ -752,10 +752,18 @@ export function wireRotRow({ p, numberId, host, ids = {}, scrubOnly = false } = 
 
 /** 라벨 끌기(숫자 칸 옆 아이콘을 좌우로 끌면 값이 바뀐다 · 슬라이더 대신 — 표준 Appearance·Layout 공용).
  *  끄는 동안 = input(그리기만) · 놓을 때 = change 한 번(이력·저장은 그 칸의 change 배선이 한다) · 1px = 1 · min/max 로 자름. */
+/** 흐린 칸 규약(DISABLED-TEXT-INPUT-TO-ARIA-01 · S1 0.9.15) — 글·숫자 칸 = native disabled 0 · readOnly + aria-disabled(맥 호버 title 살림) · 그 밖(select·button·color) = disabled 그대로. */
+const _TEXTLIKE = /^(text|number|search|tel|url|email|)$/;
+export function isFieldOff(el) { return !!el && (el.disabled || el.readOnly || el.getAttribute?.('aria-disabled') === 'true'); }
+export function setFieldOff(el, on) {
+  if (!el) return;
+  if ((el.tagName === 'INPUT' && _TEXTLIKE.test(el.type)) || el.tagName === 'TEXTAREA') { el.readOnly = !!on; el.disabled = false; } else el.disabled = !!on;
+  if (on) el.setAttribute('aria-disabled', 'true'); else el.removeAttribute('aria-disabled');
+}
 export function wireNumberScrub(handle, input, { min = -Infinity, max = Infinity } = {}) {
   if (!handle || !input) return;
   handle.addEventListener('pointerdown', (e) => {
-    if (e.button || input.disabled) return;   // 막힌 칸(로고 폭 등)은 끌기도 막힘
+    if (e.button || isFieldOff(input)) return;   // 막힌 칸(로고 폭 등)은 끌기도 막힘(S1: readOnly·aria-disabled 도)
     const x0 = e.clientX, v0 = parseFloat(input.value) || 0;
     let moved = false;
     const move = (ev) => {

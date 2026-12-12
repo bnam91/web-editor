@@ -31,8 +31,8 @@ test('G#6·#26 chat — Typography 크기 칸 라벨 · 별점 막힘 칸 title'
   const r = await page.evaluate(() => {
     const t = document.querySelector('#panel-right .prop-section[data-sec="typography"] .prop-sec-body');
     return { label: (t?.querySelector('.prop-field-label')?.textContent || '').trim(),
-      offNoWhy: [...document.querySelectorAll('#panel-right .chb-stars-num')].filter((n) => n.disabled && !n.title).length,
-      off: [...document.querySelectorAll('#panel-right .chb-stars-num')].filter((n) => n.disabled).length };
+      offNoWhy: [...document.querySelectorAll('#panel-right .chb-stars-num')].filter((n) => (n.disabled || n.getAttribute('aria-disabled') === 'true') && !n.title).length,   /* ★기대 바뀜(S1 0.9.15 · DISABLED-TEXT-INPUT-TO-ARIA-01): 글·숫자 칸 흐림 = readonly + aria-disabled(native disabled 0) — 흐림 = 둘 중 하나 */
+      off: [...document.querySelectorAll('#panel-right .chb-stars-num')].filter((n) => (n.disabled || n.getAttribute('aria-disabled') === 'true')).length };   /* ★기대 바뀜(S1 0.9.15 · DISABLED-TEXT-INPUT-TO-ARIA-01): 글·숫자 칸 흐림 = readonly + aria-disabled(native disabled 0) — 흐림 = 둘 중 하나 */
   });
   expect(r.off, '[전제] 막힌 별점 칸').toBeGreaterThan(0);
   expect(r.label, 'Typography 라벨').not.toBe('');

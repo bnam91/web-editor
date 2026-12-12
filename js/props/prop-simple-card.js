@@ -1,7 +1,7 @@
 // prop-simple-card.js
 // prop-canvas.js에서 분리: 심플 카드 블록 프로퍼티 패널 (showSimpleCardProperties + _escHtml)
 import { propPanel } from '../globals.js';
-import { blockHeaderHTML, discSecOpen, discSecToggle, wireDisclosureSection, disclosureSectionHtml, checkHTML, wireCheck } from './_helpers.js';
+import { blockHeaderHTML, discSecOpen, discSecToggle, wireDisclosureSection, disclosureSectionHtml, checkHTML, wireCheck, setFieldOff } from './_helpers.js';
 import { renderPanel, sec, expandSection, scopeChipsHTML, hintHTML, selectionColorsSectionHTML, compTabInScope } from './_panel-frame.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A2)
 /* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
@@ -125,14 +125,14 @@ function _cvbSelApply(block, ix, fn) {
 function _cvbSelField(id, label, val, { disabled = false, why = '' } = {}) {
   const hex = val ? formatHex6(val) : '';
   return `<div class="prop-color-field"${why ? ` title="${_escHtml(why)}"` : ''}><div class="prop-color-swatch" style="background:${val || 'transparent'}"><input type="color" id="${id}-pick" value="${parseHex6(val) || '#ffffff'}" aria-label="${label}"${disabled ? ' disabled' : ''}></div>
-        <input type="text" class="prop-color-hex" id="${id}-hex" value="${hex}" maxlength="7" aria-label="${label}"${val === null ? ' placeholder="Mixed" data-empty="invalid"' : ''}${disabled ? ' disabled' : ''}></div>`;
+        <input type="text" class="prop-color-hex" id="${id}-hex" value="${hex}" maxlength="7" aria-label="${label}"${val === null ? ' placeholder="Mixed" data-empty="invalid"' : ''}${disabled ? ' readonly aria-disabled="true"' : ''}></div>`;
 }
 function _cvbSelColorRow(id, label, val, { disabled = false, why = '' } = {}) {
   const hex = val ? formatHex6(val) : '';
   return `<div class="prop-color-row"${why ? ` title="${_escHtml(why)}"` : ''}>
         <span class="prop-label">${label}</span>
         <div class="prop-color-swatch" style="background:${val || 'transparent'}"><input type="color" id="${id}-pick" value="${parseHex6(val) || '#ffffff'}" aria-label="${label}"${disabled ? ' disabled' : ''}></div>
-        <input type="text" class="prop-color-hex" id="${id}-hex" value="${hex}" maxlength="7" aria-label="${label}"${val === null ? ' placeholder="Mixed" data-empty="invalid"' : ''}${disabled ? ' disabled' : ''}>
+        <input type="text" class="prop-color-hex" id="${id}-hex" value="${hex}" maxlength="7" aria-label="${label}"${val === null ? ' placeholder="Mixed" data-empty="invalid"' : ''}${disabled ? ' readonly aria-disabled="true"' : ''}>
       </div>`;
 }
 function _showCvbCardSel(block, ix) {
@@ -160,7 +160,7 @@ function _showCvbCardSel(block, ix) {
       sec('content', `<div id="cvbsel-scope">${scopeChipsHTML([{ scope: 'title', label: '제목' }, { scope: 'desc', label: '설명' }], scope)}</div>
       ${hintHTML('Esc = 블럭 · ⇧ 사각 · ⌘ 한 장 · 더블클릭 = 글')}`),
       sec('typography', `<div class="cvb-text-area-dim" style="opacity:0.35;pointer-events:none;" title="글꼴·크기는 블럭 절 그대로(카드마다 안 쪼갬)">
-      <div class="prop-row"><span class="prop-label">${scope === 'title' ? '제목 크기' : '설명 크기'}</span><input type="number" class="prop-number" id="cvbsel-size" value="${parseInt(scope === 'title' ? block.dataset.titleSize : block.dataset.descSize) || (scope === 'title' ? 20 : 14)}" disabled></div>
+      <div class="prop-row"><span class="prop-label">${scope === 'title' ? '제목 크기' : '설명 크기'}</span><input type="number" class="prop-number" id="cvbsel-size" value="${parseInt(scope === 'title' ? block.dataset.titleSize : block.dataset.descSize) || (scope === 'title' ? 20 : 14)}" readonly aria-disabled="true" title="글꼴·크기는 블럭 절 그대로(카드마다 안 쪼갬)"></div>
       </div>`, _fd),
       sec('fill', fillSectionHTML({ prefix: 'cvbsel-fill', std: true, removeWhy: '글자가 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: _cvbSelField('cvbsel-text', scope === 'title' ? '제목 색' : '설명 색', txtCol, slots.length ? {} : { disabled: true, why: noSlotWhy }) }), _fd),   // C7 13320 — 손짠 색 줄 → 공용 칠 줄(칸 id cvbsel-text-pick/-hex·배선 무변)
       /* 13320 C7(현빈 · 지디) — 표준 Stroke = 공용 strokeSectionHTML(쓰는 칸 = 색·굵기 · 위치 없음) · id cvbsel-border-pick/-hex·cvbsel-border-w · 키 borderColor/borderWidth · 배선 무변 */
@@ -400,7 +400,7 @@ ${disclosureSectionHtml(`cvb-card-text-head-${i}`, `텍스트 <span class="cvb-c
         <div class="prop-color-swatch" style="background:${isIconBgTransparent ? 'transparent' : iconBg}; ${isIconBgTransparent ? 'background-image:repeating-conic-gradient(#888 0% 25%,#555 0% 50%);background-size:8px 8px;' : ''}">
           <input type="color" id="cvb-iconbg-pick" value="${iconBg}" ${isIconBgTransparent ? 'disabled' : ''}>
         </div>
-        <input type="text" class="prop-color-hex" id="cvb-iconbg-hex" value="${isIconBgTransparent ? 'transparent' : _hexBox(iconBg)}" maxlength="11" aria-label="Color" ${isIconBgTransparent ? 'disabled' : ''}>
+        <input type="text" class="prop-color-hex" id="cvb-iconbg-hex" value="${isIconBgTransparent ? 'transparent' : _hexBox(iconBg)}" maxlength="11" aria-label="Color" ${isIconBgTransparent ? 'readonly aria-disabled="true"' : ''}>
         <button class="prop-align-btn prop-align-btn--aux${isIconBgTransparent ? ' active' : ''}" id="cvb-iconbg-transparent-btn">투명</button>
       </div>
 ` : '';   // F6-b — 아이콘 색·아이콘 배경 = 카드 부위 색(블럭 전용) → 깃발 켬 = Component «Icon»(13590 · id·배선 무변 · 자리만)
@@ -755,7 +755,7 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
     const c2sw = c2pk && c2pk.closest('.prop-color-swatch');
     if (c2bt) c2bt.classList.toggle('active', isT);
     if (c2pk) c2pk.disabled = isT;
-    if (c2hx) c2hx.disabled = isT;
+    if (c2hx) setFieldOff(c2hx, isT);   // S1: 글 칸 = readOnly + aria-disabled
     if (isT) {
       if (c2hx) c2hx.value = 'transparent';
       if (c2sw) { c2sw.style.background = ''; c2sw.style.backgroundImage = 'repeating-conic-gradient(#888 0% 25%,#555 0% 50%)'; c2sw.style.backgroundSize = '8px 8px'; }
@@ -1001,7 +1001,7 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
       window.renderCanvas(block);
       window.pushHistory?.();
       ibTransBtn.classList.toggle('active', on);
-      ibPick.disabled = on; ibHex.disabled = on;
+      ibPick.disabled = on; setFieldOff(ibHex, on);
       if (on) { ibHex.value = 'transparent'; ibSwatch.style.background = ''; ibSwatch.style.backgroundImage = 'repeating-conic-gradient(#888 0% 25%,#555 0% 50%)'; ibSwatch.style.backgroundSize = '8px 8px'; }
       else { const v = block.dataset.iconBgLast || '#eeeeee'; ibHex.value = _hexBox(v); ibPick.value = v; ibSwatch.style.backgroundImage = ''; ibSwatch.style.background = v; }
     });
@@ -1055,7 +1055,7 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
     if (!textBgPick || !textBgHex) return;   // 표준 Fill F5-2c — 칠 없음이면 색 칸이 안 그려짐
     textBgTransBtn?.classList.toggle('active', on);
     textBgPick.disabled = on;
-    textBgHex.disabled  = on;
+    setFieldOff(textBgHex, on);
     if (on) {
       textBgHex.value = 'transparent';
       textBgPickSwatch.style.background = '';

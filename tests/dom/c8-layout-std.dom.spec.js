@@ -49,7 +49,7 @@ for (const [name, make, show, cid, wantSec = 'padding'] of [
     const { errs, id } = await scene(page, make, show);
     const r = await checkRow(page, cid);
     expect(r, `[전제] ${cid} 있음`).not.toBeNull();
-    expect(r, `★${name} 공용 줄(label.ui-check «패딩 제외» · 줄에 칸 하나) · ${wantSec} 절`).toEqual({ part: 'check', text: '패딩 제외', rowOnly: true, sec: wantSec });
+    expect(r, `★${name} 공용 줄(label.ui-check «패딩 제외» · 줄에 칸 하나) · ${wantSec} 절`).toEqual({ part: 'check', text: 'Exclude padding', rowOnly: true, sec: wantSec });   /* ★기대 바뀜(S1 0.9.15 · DESIGN-LABEL-WORDS-UNIFY-01 · 지디 261212): 공용 라벨 영어 */
     const box = page.locator(`label.ui-check:has(> #${cid}), label.ui-check:has(#${cid})`).first();
     await expect(box, '★체크 보임').toBeVisible();
     /* 블럭 «키» = data-* 묶음(속 그림은 다시 그려질 수 있어 바이트 대신 키로 잼) */
@@ -113,8 +113,8 @@ const layShape = (page) => page.evaluate(() => {
   const pad = document.querySelector('#panel-right .prop-section[data-sec="padding"]');
   const cells = g ? [...g.querySelectorAll('.prop-section[data-sec="size"] .ui-s2-cell, [data-slot="size"] .ui-s2-cell')].map((c) => ({ label: (c.querySelector(':scope > span')?.textContent || '').trim(), aria: c.querySelector('input[type="number"]')?.getAttribute('aria-label') ?? null })) : [];
   const hMode = [...(g?.querySelectorAll('select') || [])].map((x) => [...x.options].map((o) => o.textContent.trim())).flat().some((t) => /Hug/i.test(t)) || [...(g?.querySelectorAll('input') || [])].some((x) => /Hug/i.test(x.placeholder || '') || /Hug/i.test(x.value || '')) || /Hug/i.test(g?.textContent || '');   // Hug = 고르개 option · 칸 자리표시 · 막힘 글 어느 꼴이든(키 없으면 막힘 허용)
-  const padRow = pad ? [...pad.querySelectorAll('input[type="number"]')].filter((x) => x.getClientRects().length && !x.disabled).map((x) => x.getAttribute('aria-label')) : null;
-  const padBlocked = pad ? [...pad.querySelectorAll('input, button, select')].filter((x) => x.disabled && (x.title || x.closest('[title]')?.title)).length : 0;
+  const padRow = pad ? [...pad.querySelectorAll('input[type="number"]')].filter((x) => x.getClientRects().length && !(x.disabled || x.getAttribute('aria-disabled') === 'true')).map((x) => x.getAttribute('aria-label')) : null;   /* ★기대 바뀜(S1 · DISABLED-TEXT-INPUT-TO-ARIA-01): 흐림 = disabled 또는 aria-disabled(글·숫자 칸 = readonly + aria-disabled) */
+  const padBlocked = pad ? [...pad.querySelectorAll('input, button, select')].filter((x) => (x.disabled || x.getAttribute('aria-disabled') === 'true') && (x.title || x.closest('[title]')?.title)).length : 0;   /* ★기대 바뀜(S1 · DISABLED-TEXT-INPUT-TO-ARIA-01): 흐림 = disabled 또는 aria-disabled(글·숫자 칸 = readonly + aria-disabled) */
   return { cells, hMode, padRow, padBlocked };
 });
 test('L6 인용구 12 — Layout = 글 블럭 꼴(Dimensions W·H Hug + Padding 한 줄 · 키 없는 칸 = 막힘) · Gap = Component Marks', async ({ page }) => {

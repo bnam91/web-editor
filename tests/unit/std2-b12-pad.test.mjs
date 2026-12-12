@@ -44,6 +44,6 @@ test('B12 공용 layoutPadExcludeClipHTML = prop-row + checkHTML(패딩 제외 �
   const L = readSrc(P, '_layout-section.js');   // CRLF 체크아웃에서도 같은 값(win-portability ①-3)
   assert.ok(L.includes('export function layoutPadExcludeClipHTML'), '★공용 layoutPadExcludeClipHTML 없음');
   const body = sliceBlock(L, 'export function layoutPadExcludeClipHTML');   // 끝 = 균형괄호 셈(slice-block-shared SB-16)
-  assert.match(body, /<div class="prop-row">\$\{checkHTML\(\{ \.\.\.exclude, label: '패딩 제외' \}\)\}[\s\S]*<div class="prop-row">\$\{checkHTML\(\{ \.\.\.clip, label: 'Clip content' \}\)\}/, '★공용 부품 = prop-row + checkHTML · 패딩 제외 → Clip content');
+  assert.match(body, /<div class="prop-row">\$\{checkHTML\(\{ \.\.\.exclude, label: 'Exclude padding' \}\)\}[\s\S]*<div class="prop-row">\$\{checkHTML\(\{ \.\.\.clip, label: 'Clip content' \}\)\}/, '★공용 부품 = prop-row + checkHTML · Exclude padding → Clip content');   // ★기대 바뀜(S1 · 라벨 영어 «패딩 제외» → «Exclude padding»)
   assert.doesNotMatch(body, /type="range"|sliderRowHTML|prop-slider/);
 });
