@@ -9,11 +9,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const REL = path.join('js', 'props', '_img-pick.js');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
-const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1');
+const { stripComments } = createRequire(import.meta.url)('./_strip-comments.js');   // ★S(탑 261212 S-6): 공용 제거기 수입(자기 것 0)
 
 /* vm 모으개(s1-shared-parts · s1b 와 같은 꼴) — 상대 import 는 그 파일 export 값을 넣어 줌 */
 const _EXP = new Map();
@@ -64,13 +65,19 @@ test('S1c-① 있음 = 라벨 · 썸네일 · 이름 · ⇄ · − 차례 · 줄
   assert.deepEqual([row.at['data-part'], row.at.id, row.at.class?.split(' ').includes('prop-row')], ['img-pick', 'tp-img-row', true]);
   assert.deepEqual(order(h), ['label', 'thumb', 'name', 'swap', 'del']);
   assert.match(h, /<span class="[^"]*prop-label[^"]*">Image<\/span>/, '라벨 기본 «Image»');
-  for (const [act, id, aria] of [['swap', 'tp-img-swap', 'Replace image'], ['del', 'tp-img-del', 'Remove image']]) {
+  /* ★V(지디 261212 WORDS 공통 법 · s0pos): title = 짧은 동사 · aria-label = 동사 + 대상 (옛: title = aria 같은 긴 말) */
+  for (const [act, id, aria, title] of [['swap', 'tp-img-swap', 'Replace image', 'Replace'], ['del', 'tp-img-del', 'Remove image', 'Remove']]) {
     const b = tags(h).find((x) => x.at['data-img-act'] === act);
-    assert.deepEqual([b.tag, b.at.class, b.at['data-part'], b.at.id, b.at['aria-label'], b.at.title], ['button', 'prop-icon-btn', 'end-slot', id, aria, aria], act);
+    assert.deepEqual([b.tag, b.at.class, b.at['data-part'], b.at.id, b.at['aria-label'], b.at.title], ['button', 'prop-icon-btn', 'end-slot', id, aria, title], act);
+  }
+  const hv = FULL({ media: 'video' });
+  for (const [act, aria, title] of [['swap', 'Replace video', 'Replace'], ['del', 'Remove video', 'Remove']]) {
+    const b = tags(hv).find((x) => x.at['data-img-act'] === act);
+    assert.deepEqual([b.at['aria-label'], b.at.title], [aria, title], `video ${act}`);
   }
   assert.deepEqual(order(FULL({ adjust: true })), ['label', 'thumb', 'name', 'swap', 'del', 'adjust'], 'Adjust = 셋째 끝 슬롯');
   const adj = tags(FULL({ adjust: true })).find((x) => x.at['data-img-act'] === 'adjust');
-  assert.deepEqual([adj.at.class, adj.at['data-part'], adj.at.id, adj.at['aria-label']], ['prop-icon-btn', 'end-slot', 'tp-img-adjust', 'Adjust image']);
+  assert.deepEqual([adj.at.class, adj.at['data-part'], adj.at.id, adj.at['aria-label'], adj.at.title], ['prop-icon-btn', 'end-slot', 'tp-img-adjust', 'Adjust image', 'Adjust']);
   assert.match(FULL({ label: 'Profile' }), />Profile<\/span>/, '라벨 인자');
 });
 
@@ -195,7 +202,7 @@ test('S1c-R② pickLabel «A & B» → ⇄ aria·title 둘 다 한 번만 이스
     assert.ok(tag, `[전제] ${act} 단추`);
     const aria = /aria-label="([^"]*)"/.exec(tag)?.[1], title = /title="([^"]*)"/.exec(tag)?.[1];
     assert.equal(aria, 'A &amp; B', `${act} aria`);
-    if (title !== undefined) assert.equal(title, 'A &amp; B', `${act} title`);
+    if (title !== undefined) assert.doesNotMatch(title, /&amp;amp;/, `${act} title 두 번 이스케이프 0`);   // ★V(261212 WORDS 법): title = 짧은 동사라 pickLabel 그대로 아님 → 두 번 이스케이프만 잼
     assert.doesNotMatch(h, /&amp;amp;/, `${act} 두 번 이스케이프 0`);
   }
 });
