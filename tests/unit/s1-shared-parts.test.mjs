@@ -146,3 +146,22 @@ test('S1-④ 0.9.14 editor.js 맨 글자 가드(_dimPressed) 그대로 [지킴]'
   assert.match(s, /let _dimPressed = false;/);
   assert.match(s, /if \(!e\.altKey && _dimPressed\) return;/);
 });
+
+/* ── ③ 덧 K2(대성 261212 · 정한 것 둘로 풂): 칠 없음 힌트 줄 = 331 걷힘 그대로 · 머리 ＋ / − = Add fill · Remove fill(LABEL-EN-X-RULING «Add/Remove block fill» 꼴) ── */
+const FILL = SHARED_EXPORTS[path.join('js', 'props', '_fill-section.js')];
+test('S1-③ K2 Fill 머리 ＋(칠 없음) aria-label·title = «Add fill»', () => {
+  const h = FILL.fillHeadToolsHTML({ prefix: 'k2', on: false });
+  assert.match(h, /id="k2-add"/, '[전제] ＋ 단추');
+  assert.equal(/aria-label="([^"]*)"/.exec(h)[1], 'Add fill');
+  assert.equal(/title="([^"]*)"/.exec(h)[1], 'Add fill');
+});
+test('S1-③ K2 Fill 줄 − aria-label·기본 title = «Remove fill»', () => {
+  const h = FILL.fillSectionHTML({ prefix: 'k2', colorHtml: '<div class="prop-color-field"></div>' });
+  const tag = /<button[^>]*id="k2-remove"[^>]*>/.exec(h)?.[0];
+  assert.ok(tag, '[전제] − 단추');
+  assert.equal(/aria-label="([^"]*)"/.exec(tag)[1], 'Remove fill');
+  assert.equal(/title="([^"]*)"/.exec(tag)[1], 'Remove fill');
+});
+test('S1-③ K2 칠 없음 힌트 줄(.ui-fill-none) 0 — 331 걷힘 그대로 [지킴]', () => {
+  for (const on of [false, true]) assert.doesNotMatch(FILL.fillSectionHTML({ prefix: 'k2', on, colorHtml: '<div class="prop-color-field"></div>' }) + FILL.fillHeadToolsHTML({ prefix: 'k2', on }), /ui-fill-none|칠 없음/, `on=${on}`);
+});
