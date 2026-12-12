@@ -9,11 +9,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const REL = path.join('js', 'props', '_img-pick.js');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
-const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1');
+const { stripComments } = createRequire(import.meta.url)('./_strip-comments.js');   // ★S(탑 261212 S-6): 공용 제거기 수입(자기 것 0)
 
 /* vm 모으개(s1-shared-parts · s1b 와 같은 꼴) — 상대 import 는 그 파일 export 값을 넣어 줌 */
 const _EXP = new Map();
@@ -64,13 +65,19 @@ test('S1c-① 있음 = 라벨 · 썸네일 · 이름 · ⇄ · − 차례 · 줄
   assert.deepEqual([row.at['data-part'], row.at.id, row.at.class?.split(' ').includes('prop-row')], ['img-pick', 'tp-img-row', true]);
   assert.deepEqual(order(h), ['label', 'thumb', 'name', 'swap', 'del']);
   assert.match(h, /<span class="[^"]*prop-label[^"]*">Image<\/span>/, '라벨 기본 «Image»');
-  for (const [act, id, aria] of [['swap', 'tp-img-swap', 'Replace image'], ['del', 'tp-img-del', 'Remove image']]) {
+  /* ★V(지디 261212 WORDS 공통 법 · s0pos): title = 짧은 동사 · aria-label = 동사 + 대상 (옛: title = aria 같은 긴 말) */
+  for (const [act, id, aria, title] of [['swap', 'tp-img-swap', 'Replace image', 'Replace'], ['del', 'tp-img-del', 'Remove image', 'Remove']]) {
     const b = tags(h).find((x) => x.at['data-img-act'] === act);
-    assert.deepEqual([b.tag, b.at.class, b.at['data-part'], b.at.id, b.at['aria-label'], b.at.title], ['button', 'prop-icon-btn', 'end-slot', id, aria, aria], act);
+    assert.deepEqual([b.tag, b.at.class, b.at['data-part'], b.at.id, b.at['aria-label'], b.at.title], ['button', 'prop-icon-btn', 'end-slot', id, aria, title], act);
+  }
+  const hv = FULL({ media: 'video' });
+  for (const [act, aria, title] of [['swap', 'Replace video', 'Replace'], ['del', 'Remove video', 'Remove']]) {
+    const b = tags(hv).find((x) => x.at['data-img-act'] === act);
+    assert.deepEqual([b.at['aria-label'], b.at.title], [aria, title], `video ${act}`);
   }
   assert.deepEqual(order(FULL({ adjust: true })), ['label', 'thumb', 'name', 'swap', 'del', 'adjust'], 'Adjust = 셋째 끝 슬롯');
   const adj = tags(FULL({ adjust: true })).find((x) => x.at['data-img-act'] === 'adjust');
-  assert.deepEqual([adj.at.class, adj.at['data-part'], adj.at.id, adj.at['aria-label']], ['prop-icon-btn', 'end-slot', 'tp-img-adjust', 'Adjust image']);
+  assert.deepEqual([adj.at.class, adj.at['data-part'], adj.at.id, adj.at['aria-label'], adj.at.title], ['prop-icon-btn', 'end-slot', 'tp-img-adjust', 'Adjust image', 'Adjust']);
   assert.match(FULL({ label: 'Profile' }), />Profile<\/span>/, '라벨 인자');
 });
 
@@ -176,12 +183,37 @@ test('S1c-G4 mixed:true → 썸네일 = Design Mixed 견본(ui-fill-mixed · dat
   assert.equal(tags(h).filter((x) => x.at.class?.split(' ').includes('ui-img-name')).length, 0, '이름 0');
   assert.equal(tags(h).filter((x) => x.at['data-img-act'] === 'swap' || x.at['data-img-act'] === 'pick').length, 1, '⇄(또는 고르개) 하나');
 });
-test('S1c-G6 prefix 에 idx · attrs = 줄에 붙음 · 옛 class 남김(43 .cmp-row-img)', () => {
+test('S1c-G6 prefix 에 idx · attrs = 표지(data-*)로 줄에 붙음 · 줄 class = prop-row ui-img-pick', () => {
+  /* ★V(지디 261212 f3 읽기 덧 ①): 옛 class 를 줄에 달지 않음(블럭 = 줄마다 wireImgPickRow · 옛 위임 class 버림) → «옛 class 남김» 단언 걷고 «attrs 가 표지로 붙나» 로 */
   assert.ok(has, '[전제] 파일');
-  const row = tags(FULL({ prefix: 'cmp-r3', attrs: { 'data-idx': '3', class: 'cmp-row-img' } }))[0];
+  const row = tags(FULL({ prefix: 'cmp-r3', attrs: { 'data-idx': '3' } }))[0];
   assert.equal(row.at.id, 'cmp-r3-img-row');
   assert.equal(row.at['data-idx'], '3');
   const cl = (row.at.class || '').split(' ');
-  assert.ok(cl.includes('cmp-row-img') && cl.includes('prop-row') && cl.includes('ui-img-pick'), `class ${row.at.class}`);
+  assert.ok(cl.includes('prop-row') && cl.includes('ui-img-pick'), `class ${row.at.class}`);
   assert.equal(row.at['data-part'], 'img-pick');
+});
+
+/* ── 지디 S1c 앱 리뷰(4651695a8 · 261212): ② 두 번 이스케이프 · ③ Adjust 빈 몸 = 부르는 블럭 0 ── */
+test('S1c-R② pickLabel «A & B» → ⇄ aria·title 둘 다 한 번만 이스케이프(«A &amp; B» · «&amp;amp;» 0)', () => {
+  assert.ok(has, '[전제] 파일');
+  for (const [h, act] of [[FULL({ pickLabel: 'A & B' }), 'swap'], [EMPTY({ pickLabel: 'A & B' }), 'pick']]) {
+    const tag = new RegExp(`<button[^>]*data-img-act="${act}"[^>]*>`).exec(h)?.[0];
+    assert.ok(tag, `[전제] ${act} 단추`);
+    const aria = /aria-label="([^"]*)"/.exec(tag)?.[1], title = /title="([^"]*)"/.exec(tag)?.[1];
+    assert.equal(aria, 'A &amp; B', `${act} aria`);
+    assert.equal(title, 'A &amp; B', `${act} title = pickLabel 그대로(한 번 이스케이프)`);   // ★V(지디 b338c5fe3 리뷰): 아닌-단언 → 같음 · 법 = pickLabel 주면 title = pickLabel
+    assert.doesNotMatch(h, /&amp;amp;/, `${act} 두 번 이스케이프 0`);
+  }
+  /* pickLabel 안 주면 title = «Replace»(그림 있음) · «Choose»(빈 장면) — 지디 261212 법 */
+  const t = (h, act) => /title="([^"]*)"/.exec(new RegExp(`<button[^>]*data-img-act="${act}"[^>]*>`).exec(h)?.[0] || '')?.[1];
+  assert.deepEqual([t(FULL(), 'swap'), t(EMPTY(), 'pick')], ['Replace', 'Choose']);
+});
+test('S1c-R③ Adjust 몸 빈 단추인 동안 = adjust:true 부르는 블럭 0 [지킴]', () => {
+  assert.ok(has, '[전제] 파일');
+  const adjBody = btnBody(FULL({ adjust: true }), 'adjust');
+  if (adjBody === null || adjBody.trim() !== '') return;   // 그림 채워지면 이 지킴 끝(그때 부를 수 있음)
+  const walk = (dir) => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((d) => d.isDirectory() ? walk(path.join(dir, d.name)) : d.name.endsWith('.js') ? [path.join(dir, d.name)] : []);
+  const bad = walk('js').filter((f) => f !== REL).filter((f) => { const s = stripComments(read(f)); return [...s.matchAll(/imgPickRowHTML\s*\(\s*\{([\s\S]*?)\}\s*\)/g)].some((m) => /\badjust\s*:\s*(?!false\b)/.test(m[1])); });
+  assert.deepEqual(bad, [], 'Adjust 그림(NEW-ICON-ASK #1) 정해지기 전 adjust 켜는 블럭');
 });
