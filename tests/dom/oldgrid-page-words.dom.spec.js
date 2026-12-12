@@ -11,10 +11,11 @@ const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() 
 const koVisible = (page, roots) => page.evaluate((roots) => {
   const P = document.getElementById('panel-right'); if (!P) return ['(패널 없음)'];
   const out = new Set(), vis = (e) => e.getClientRects().length > 0;
-  /* 범위(지디 12:5x) = 그 블럭(페이지) 제 칸만 · 공용 다섯(머리 블럭 이름·탭·Template·Export·변수 서랍) 셈 밖 */
+  /* 범위(지디 12:5x · 07:0x) = 그 블럭(페이지) 제 칸만 · 공용 다섯(머리 블럭 이름·탭·Template·Export·변수 서랍) + 공용 6(정렬 단추 이름 · alignBtn .prop-align-btn) 셈 밖 */
   const R = roots ? [...P.querySelectorAll(roots)] : [P];
   R.flatMap((r) => [...r.querySelectorAll('.prop-label, .prop-field-label, .prop-sec-title-text, label, button, option, [title], [aria-label]')]).forEach((e) => {
     if (!vis(e) && e.tagName !== 'OPTION') return;
+    if (e.matches('.prop-align-btn')) return;   // 정렬 단추 이름(alignBtn · 공용 6 · 지디 07:0x) 셈 밖 — 칸 이름(가로 정렬 줄·title)은 그 블럭 몫이라 셈
     if (e.tagName === 'OPTION' && !vis(e.parentElement)) return;
     const own = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
     for (const t of [own, e.getAttribute('title'), e.getAttribute('aria-label')]) if (t && /[가-힣]/.test(t)) out.add(t.trim());
