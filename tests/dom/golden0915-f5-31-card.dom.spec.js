@@ -32,7 +32,7 @@ test.describe('golden0915 31 simple-card(블럭 고름 · 카드 0번 펼침)', 
   test('G31-12 카드 항목 이름(PREBAKE · T40 · V-IMGPICK ①) — imgPickRow 빈 장면 고르기 끝 슬롯 title «Choose» · aria «Choose image»', async ({ page }) => {
     await G.scene(page, 'addCanvasBlock()', CLS, O);
     await expectNameAria(page, '#cvb-card-0-img-pick', 'Choose', 'Choose image', '31:2 빈 그림');   // GOLDEN-W-v28 #2 · 지디 261212(빈 = title Choose · aria Choose image)
-    expect.soft(await page.locator('#panel-right #cvb-card-0-img-del').count(), '31:2 빈 그림 = − 안 그림').toBe(0);
+    expect.soft(await page.evaluate((s) => [...s].map((id) => { const e = document.querySelector('#panel-right #' + id); return e ? { id, dis: e.getAttribute('aria-disabled'), title: e.getAttribute('title') } : { id, none: true }; }), ['cvb-card-0-img-del']), '31:2 빈 그림 = − 있음 · aria-disabled · title «No image»(지디 261213 빈 − 판정 · S1c 부품)').toEqual([{ id: 'cvb-card-0-img-del', dis: 'true', title: 'No image' }]);
   });
   test('G31-13 그림 든 카드(31:2 · GOLDEN-W-v28 #2·#8) — ⇄ title «Replace» · aria «Replace image» · − title «Remove» · aria «Remove image»', async ({ page }) => {
     await G.scene(page, 'addCanvasBlock()', CLS, { then: CARD_IMG + O.then });
