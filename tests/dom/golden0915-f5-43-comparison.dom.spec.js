@@ -56,7 +56,7 @@ test.describe('golden0915 43 comparison — 블럭 고름(칸 고름 0)', () => 
     await G.scene(page, ADD, CLS);
     for (const c of [0, 1]) {
       const sel = `.cmp-hd-color-clear[data-col="${c}"]`;
-      await G.expectEndSlot(page, sel, 'Reset header colors');
+      await G.expectEndSlot(page, sel, 'Clear header colors');   // W3 상속으로 돌림 = Clear
       await G.expectRowLabel(page, sel, 'Header fill');
       expect(await G.compSecs(page), '절 Column Colors 보임').toContain('special:Column Colors');
       const same = await page.evaluate(([s, c]) => { const r = document.querySelector(s)?.closest('.prop-row, .prop-color-row'); return !!r && !!r.querySelector(`#cmp-c${c}HdBg-hex`); }, [sel, c]);
