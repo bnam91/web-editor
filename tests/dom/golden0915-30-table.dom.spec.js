@@ -1,10 +1,10 @@
 /* golden0915-30-table.dom.spec.js — 0.9.15 Component 목표 패널 정답지(f4 · 지디 B 261212) · ★지금 앱엔 빨이 맞음(시험 먼저 · 앱 손 0 · 판 0)
- *   정본 = ~/Downloads/goditor-0915-comp/ctgt/30.tsv Component 줄(md5 75b578e8) · 영어 라벨 = ctgt 11 열 «라벨 «…»» · 공용 = _golden0915.js */
+ *   정본 = ~/Downloads/goditor-0915-comp/ctgt/30.tsv Component 줄(md5 ca96ec8e) · 영어 라벨 = ctgt 11 열 «라벨 «…»» · 공용 = _golden0915.js */
 const { goldenBlock } = require('./_golden0915.js');
 
 goldenBlock('table', { add: "addTableBlock({ headers: ['A', 'B', 'C'], rows: [['1', '2', '3'], ['4', '5', '6']] })", cls: 'table-block', blockTitle: 'Table',
   rows: [
-    {"line": 2, "f": "tbl-style-select(테마 5)", "sec": {"key": "kind"}, "ord": 1, "ids": ["tbl-style-select"], "labels": ["Theme"], "endSlot": false, "dim": false, "parity": false},
+    {"line": 2, "f": "tbl-style-select(테마 5)", "sec": {"key": "kind"}, "ord": 1, "ids": ["tbl-style-select"], "labels": ["Theme"], "endSlot": false, "dim": false, "parity": false, "values": ["First column bold", "Default", "Striped rows", "No stroke", "Fill by column"]},
     {"line": 3, "f": "tbl-show-header", "sec": {"key": "content"}, "ord": 1, "ids": ["tbl-show-header"], "labels": ["Header"], "endSlot": false, "dim": false, "parity": false},
     {"line": 4, "f": "tbl-grid-picker · tbl-grid-picker-title · tbl-grid-picker-la", "sec": {"key": "content"}, "ord": 1, "ids": ["tbl-grid-picker", "tbl-grid-picker-title", "tbl-grid-picker-label"], "labels": ["Table"], "endSlot": false, "dim": false, "parity": false},
     {"line": 5, "f": "tbl-col-ratio · tbl-col-ratio-reset", "sec": {"key": "content"}, "ord": 1, "ids": ["tbl-col-ratio", "tbl-col-ratio-reset"], "labels": ["Column ratio"], "endSlot": true, "dim": false, "parity": false},

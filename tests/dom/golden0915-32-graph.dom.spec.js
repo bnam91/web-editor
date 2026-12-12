@@ -1,10 +1,10 @@
 /* golden0915-32-graph.dom.spec.js — 0.9.15 Component 목표 패널 정답지(f4 · 지디 B 261212) · ★지금 앱엔 빨이 맞음(시험 먼저 · 앱 손 0 · 판 0)
- *   정본 = ~/Downloads/goditor-0915-comp/ctgt/32.tsv Component 줄(md5 4df16762) · 영어 라벨 = ctgt 11 열 «라벨 «…»» · 공용 = _golden0915.js */
+ *   정본 = ~/Downloads/goditor-0915-comp/ctgt/32.tsv Component 줄(md5 ff306b6f) · 영어 라벨 = ctgt 11 열 «라벨 «…»» · 공용 = _golden0915.js */
 const { goldenBlock } = require('./_golden0915.js');
 
 goldenBlock('graph(bar)', { add: "addGraphBlock()", cls: 'graph-block', blockTitle: 'Graph',
   rows: [
-    {"line": 2, "f": "grb-type-v · grb-type-h · grb-type-line · grb-type-pair · gr", "sec": {"key": "kind"}, "ord": 1, "ids": ["grb-type"], "labels": ["Chart type"], "endSlot": false, "dim": false, "parity": false},
+    {"line": 2, "f": "grb-type-v · grb-type-h · grb-type-line · grb-type-pair · gr", "sec": {"key": "kind"}, "ord": 1, "ids": ["grb-type"], "labels": ["Chart type"], "endSlot": false, "dim": false, "parity": false, "values": ["Vertical bar", "Horizontal bar", "Line", "Comparison bar", "Pie", "Radar"]},
     {"line": 3, "f": "grb-show-vlabel · grb-show-xlabel · grb-show-axis · grb-show", "sec": {"key": "content"}, "ord": 1, "ids": ["grb-show-vlabel", "grb-show-xlabel", "grb-show-axis", "grb-show-grid", "grb-show-line"], "labels": ["Show values", "Show categories", "Show axis", "Show grid", "Line overlay"], "endSlot": false, "dim": false, "parity": false},
     {"line": 4, "f": "grb-series-a · grb-series-b(계열 이름)", "sec": {"key": "content"}, "ord": 2, "ids": ["grb-series-a", "grb-series-b"], "labels": ["Series A", "Series B"], "endSlot": false, "dim": false, "parity": true, "why": "ctgt 32:4 PARITY 대기"},
     {"line": 5, "f": ".grb-data-item: .grb-data-label-input · .grb-data-val-input ", "sec": {"key": "content"}, "ord": 2, "ids": [], "labels": ["Value"], "endSlot": false, "dim": false, "parity": true},
