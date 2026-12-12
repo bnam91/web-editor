@@ -29,7 +29,7 @@ export function itemGroupHTML({ prefix, kind, items, min = 1, max = Infinity, ad
         <span class="prop-label ui-item-name" data-part="item-name">${escHtml(nm)}</span>
         ${_btn({ id: `${P}-${k}-up`, cls: 'prop-icon-btn', act: 'up', label: `${nm} Move up`, title: 'Move up', off: i === 0, why: 'Already first', icon: TRI_UP_ICON_SVG })}
         ${_btn({ id: `${P}-${k}-down`, cls: 'prop-icon-btn', act: 'down', label: `${nm} Move down`, title: 'Move down', off: i === n - 1, why: 'Already last', icon: TRI_DOWN_ICON_SVG })}
-        ${_btn({ id: `${P}-${k}-del`, cls: 'prop-chain-btn', act: 'del', label: `${nm} Remove`, title: 'Remove', off: n <= min, why: delWhy || `Keep at least ${min}`, icon: MINUS_ICON_SVG })}
+        ${_btn({ id: `${P}-${k}-del`, cls: 'prop-icon-btn', act: 'del', label: `${nm} Remove`, title: 'Remove', off: n <= min, why: delWhy || `Keep at least ${min}`, icon: MINUS_ICON_SVG })}
       </div>
       <div class="ui-item-body" data-part="item-body" id="${P}-${k}-body" hidden>${it.body ?? ''}</div>
     </div>`;
@@ -54,23 +54,24 @@ export function wireItemGroup(root, { prefix }, h = {}) {
     const cv = hd.querySelector('.ui-item-chev'); if (cv) cv.innerHTML = disclosureChevronHtml(open);
   };
   const items = () => grp ? [...grp.querySelectorAll(':scope > [data-part="item"]')] : [];
+  const mine = (el) => !!el && el.closest('[data-part="item-group"]') === grp;   // 겹 묶음 = 제 묶음 직속만(안쪽 묶음 머리·단추·탭은 안쪽 배선 몫 · 지디 261212 ③)
   const only = (target) => items().forEach((it) => set(it, it === target));
-  const tabSel = (key) => grp?.querySelectorAll('[data-item-tab]').forEach((t) => { const on = t.dataset.itemTab === key; t.setAttribute('aria-selected', String(on)); t.classList.toggle('active', on); });
+  const tabSel = (key) => grp?.querySelectorAll(':scope > [data-part="item-tabs"] [data-item-tab]').forEach((t) => { const on = t.dataset.itemTab === key; t.setAttribute('aria-selected', String(on)); t.classList.toggle('active', on); });
   const onClick = (e) => {
     const b = e.target.closest?.('[data-item-act]');
-    if (b && grp.contains(b)) {
+    if (b && mine(b)) {
       e.stopPropagation(); if (off(b)) return;
       const i = +b.closest('[data-part="item"]').dataset.itemIdx;
       if (b.dataset.itemAct === 'del') h.onRemove?.(i); else h.onMove?.(i, b.dataset.itemAct === 'up' ? -1 : 1);
       return;
     }
     const tab = e.target.closest?.('[data-item-tab]');
-    if (tab && grp.contains(tab)) { const key = tab.dataset.itemTab; tabSel(key); only(key === 'all' ? null : items()[+key - 1]); return; }
+    if (tab && mine(tab)) { const key = tab.dataset.itemTab; tabSel(key); only(key === 'all' ? null : items()[+key - 1]); return; }
     const hd = e.target.closest?.('[data-part="item-head"]');
-    if (hd && grp.contains(hd)) { const it = hd.parentElement, open = hd.getAttribute('aria-expanded') !== 'true'; only(open ? it : null); tabSel(open ? String(+it.dataset.itemIdx + 1) : 'all'); }
+    if (hd && mine(hd)) { const it = hd.parentElement, open = hd.getAttribute('aria-expanded') !== 'true'; only(open ? it : null); tabSel(open ? String(+it.dataset.itemIdx + 1) : 'all'); }
   };
   const onKey = (e) => {
-    if ((e.key !== 'Enter' && e.key !== ' ') || !e.target.matches?.('[data-part="item-head"]')) return;
+    if ((e.key !== 'Enter' && e.key !== ' ') || !e.target.matches?.('[data-part="item-head"]') || !mine(e.target)) return;
     e.preventDefault(); e.target.click();
   };
   const onAdd = (e) => { if (off(add)) { e.preventDefault(); return; } h.onAdd?.(); };

@@ -91,8 +91,8 @@ export function showCertProperties(block) {
       /* ⑰ⓓ «지시선 글» 토글 = 패널 맨 아래 절 첫 줄 · 켜면 그 바로 아래에 크기·색 — 색 줄은 data-own 으로 이 절 소유(현빈 ⑰ⓓ «같은 절 바로 아래» · 색 단어 규칙은 Fill/Stroke 로 보냄) */
       sec('special', `
       ${calloutsRow}
-      ${withCallouts ? layoutSlotNumberHTML({ id: 'crt-titlesize-number', label: '제목 크기', value: st.titleSize, min: 10, max: 48 })
-        + layoutSlotNumberHTML({ id: 'crt-descsize-number', label: '설명 크기', value: st.descSize, min: 9, max: 32 })
+      ${withCallouts ? layoutSlotNumberHTML({ id: 'crt-titlesize-number', label: 'Title size', value: st.titleSize, min: 10, max: 48 })
+        + layoutSlotNumberHTML({ id: 'crt-descsize-number', label: 'Description size', value: st.descSize, min: 9, max: 32 })
         + _colorRow('crt-title', '제목색', st.titleColor) + _colorRow('crt-desc', '설명색', st.descColor) + _colorRow('crt-line', '지시선색', st.lineColor) : ''}`, { title: 'Callouts', id: 'crt-callouts-section' }),
     ],
   });
