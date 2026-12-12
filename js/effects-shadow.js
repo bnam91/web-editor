@@ -489,7 +489,7 @@ function _rowsCardHtml(el, P) {
       <div class="prop-cell-card${open ? ' expanded' : ''}" id="${P}-fxsh-card" data-fx-type="shadow">
         <div class="prop-cell-card-header" id="${P}-fxsh-head">
           <button class="prop-icon-btn" id="${P}-fxsh-eye" title="${allOff ? '효과 켜기' : '효과 끄기'}" aria-label="효과 켜기/끄기" aria-pressed="${!allOff}">${eye}</button>
-          <span class="prop-cell-card-title" style="flex:1;${allOff ? 'text-decoration:line-through;opacity:.6;' : ''}">그림자</span>
+          <span class="prop-cell-card-title" style="flex:1;${allOff ? 'text-decoration:line-through;opacity:.6;' : ''}">Drop shadow</span>
           <button class="prop-icon-btn" id="${P}-fxsh-add" title="그림자 더하기" aria-label="그림자 더하기">＋</button>
           <button class="prop-icon-btn" id="${P}-fxsh-del" title="삭제" aria-label="삭제">−</button>
         </div>
@@ -540,7 +540,7 @@ function _shadowCardHtml(el, P) {
       <div class="prop-cell-card${open ? ' expanded' : ''}" id="${P}-fxsh-card" data-fx-type="shadow">
         <div class="prop-cell-card-header" id="${P}-fxsh-head">
           <button class="prop-icon-btn" id="${P}-fxsh-eye" title="${fx.state === 'off' ? '효과 켜기' : '효과 끄기'}" aria-label="효과 켜기/끄기" aria-pressed="${fx.state === 'on'}">${eye}</button>
-          <span class="prop-cell-card-title" style="flex:1;${fx.state === 'off' ? 'text-decoration:line-through;opacity:.6;' : ''}">그림자</span>
+          <span class="prop-cell-card-title" style="flex:1;${fx.state === 'off' ? 'text-decoration:line-through;opacity:.6;' : ''}">Drop shadow</span>
           <button class="prop-icon-btn" id="${P}-fxsh-del" title="삭제" aria-label="삭제">−</button>
         </div>
         <div class="prop-cell-card-body" id="${P}-fxsh-body"${open ? '' : ' hidden'}>${slider('X', 'x', fx.x, R.x)}${slider('Y', 'y', fx.y, R.y)}${slider('Blur', 'blur', fx.blur, R.blur)}${slider('불투명도', 'op', fx.op, R.op)}
@@ -607,7 +607,7 @@ function _txtCardHtml(tb, P) {
       <div class="prop-cell-card${open ? ' expanded' : ''}" id="${P}-fxsh-card" data-fx-type="shadow">
         <div class="prop-cell-card-header" id="${P}-fxsh-head">
           <button class="prop-icon-btn" id="${P}-fxsh-eye" title="${off ? '효과 켜기' : '효과 끄기'}" aria-label="효과 켜기/끄기" aria-pressed="${!off}">${eye}</button>
-          <span class="prop-cell-card-title" style="flex:1;${off ? 'text-decoration:line-through;opacity:.6;' : ''}">그림자</span>
+          <span class="prop-cell-card-title" style="flex:1;${off ? 'text-decoration:line-through;opacity:.6;' : ''}">Drop shadow</span>
           <button class="prop-icon-btn" id="${P}-fxsh-del" title="삭제" aria-label="삭제">−</button>
         </div>
         <div class="prop-cell-card-body" id="${P}-fxsh-body"${open ? '' : ' hidden'}>
@@ -627,7 +627,7 @@ function _txtWire(tb, P, again) {
    ★이 한 벌이 전부다 — 목록·＋·접힘·배선은 명부가 한다(패널 파일 0줄 변경). */
 registerFxType({
   key: 'shadow',
-  label: '그림자',
+  label: 'Drop shadow',   // S1-add ✗16(지디): Effects 고르개 값 영어(8910 effects 낱말 · 표에 없는 것 = 같은 꼴 영어 이름)
   replaces: 'txt-shadow-section',   /* t4-01 — 텍스트 패널의 옛 「Shadow」 절은 이 카드가 갈음한다(prop-text-template.js 가 fxReplaces 로 묻는다) */
   /* ★도형·에셋·프레임만 — 텍스트는 제 「Shadow」 절이 있다(위 머리말). ⛔허용 목록으로 적는다(막는 목록은 블럭이 늘면 샌다). */
   /* ★284 — 벡터도(옛 6키 길 · 그림 쪽 .vb-inner 에 drop-shadow = SVG 윤곽 · _multiEl 아님 · 지디 261205 나눔 ⓐ). */

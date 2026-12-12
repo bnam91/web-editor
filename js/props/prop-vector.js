@@ -97,7 +97,7 @@ export function showVectorProperties(block) {
          ⫶ 설정 = 끝모양(늘 보임) · 선 꼴(옛 값 solid/dash/dot · 옛 id vb-stroke-dash) · 꼭짓점·점선 길이 = 막힘(렌더 고정 round · 길이 = 굵기 파생) · 옛 id vb-stroke-w-num */
       sec('stroke', stroke.has ? strokeSectionHTML({ prefix: 'vb-stroke', color, alpha: colorAlpha, colorId: 'vb', noColor: !hasPen, noAlign: true, width: stroke.width, minWidth: 0.5, maxWidth: 40, step: 0.5, widthId: 'vb-stroke-w-num',
         pop: { styles: [['solid', '— 실선'], ['dash', '- - 대시'], ['dot', '· · 점']], style: stroke.dash, styleId: 'vb-stroke-dash', live: { cap: true }, look: { cap: ({ butt: 'none', round: 'round', square: 'square' })[stroke.cap] || 'round' },
-          capAlways: true, capLabel: '끝모양', why: STROKE_POP_WHY.soon } })
+          capAlways: true, capLabel: 'Cap', why: STROKE_POP_WHY.soon } })
         : outlineMode ? strokeSectionHTML({ prefix: 'vb-stroke', on: olOn, color: _hex(olColor), alpha: parseAlphaFromColor(olColor), width: olW, minWidth: 0.5, maxWidth: olCap, step: 0.5,
             canAlign: false, alignWhy: 'SVG 선은 가운데만 그려요' }) : '',
         { std: true, fold: outlineMode && !olWhy && compTabInScope(block) ? 'open' : undefined, headTools: !outlineMode ? '' : olWhy   // 12384④ stroke_v1.9 — 외곽선 머리 = 공용 접기 토글(열림 = 켜짐 · 처음 = 저장 상태 · 0ea47e216 꼴) · olWhy 막힘 = 흐린 ＋ 그대로(막힌 칸 안 살림) · 펜/선 있는 벡터 = 머리 빈 칸 그대로
