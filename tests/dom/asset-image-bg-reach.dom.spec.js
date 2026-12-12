@@ -186,7 +186,7 @@ const bgReach = (page) => page.evaluate(() => {
   const swatch = sec.querySelector('#asset-bg-color')?.closest('.prop-color-swatch') || null;   // FIXQ-0914 ⓐ·S — 118 RP-ASSET-IMAGE-AS-FILL-01 · 6a7fd29ee: 그림 있는 에셋 Fill 맨 위 = Image 칩(#asset-img-swatch) → 배경 스와치 = #asset-bg-color 의 칩
   /* 「배경을 되돌리는」 버튼 — 배경 절 «안»에서만 찾는다.
      ⛔★«이미지 제거»를 집으면 안 된다. 음성대조(패치본)에서 실제로 그랬다:
-       /제거/ 하나로 훑었더니 같은 절의 「이미지 제거」(#asset-remove-btn)를 먼저 집어
+       /제거/ 하나로 훑었더니 같은 절의 「이미지 제거」(#asset-img-del)를 먼저 집어
        clearAssetImage 가 돌았고, 그래서 「고쳤는데도 빨강」이 나왔다 — 무의미한 빨강.
        ⇒ ㉠이미지/영상을 없애는 버튼은 «이름으로도 id 로도» 제외하고, ㉡「초기화」류만 집는다. */
   const clearBtn = [...sec.querySelectorAll('button')].find(b => {
@@ -593,7 +593,7 @@ test.describe('T-011 저장 → 불러오기 왕복', () => {
       /* 메타데이터 전이면 트림 자리 = Content 끝의 「불러오는 중」 안내(컨트롤 0 인 Trim 절은 안 낸다 — 빈 머리 금지) */
       trimSections: (() => {
         const secs = [...document.querySelectorAll('#panel-right .prop-section[data-sec]')];
-        const content = secs.find(s => s.dataset.sec === 'content' && s.querySelector('#asset-replace-btn'));
+        const content = secs.find(s => s.dataset.sec === 'content' && s.querySelector('#asset-img-swap'));
         const trim = secs.some(s => s.dataset.sec === 'special' && s.querySelector(':scope > .prop-sec-head .prop-sec-title-text')?.textContent.trim() === 'Trim')
           || /영상 정보를 불러오는 중/.test(content?.textContent || '');
         return (content ? 1 : 0) + (trim ? 1 : 0);

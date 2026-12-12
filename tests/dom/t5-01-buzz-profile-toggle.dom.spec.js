@@ -64,7 +64,7 @@ test('P0 전제 — 버즈 6장 · 프로필 0 · 일괄 절(이미지 선택 ·
   const f = await faces(page, fid);
   expect(f.length).toBe(6);
   expect(f.every((x) => x.kind === 'none')).toBe(true);
-  await expect(page.locator('#bzf-pf-img')).toHaveCount(1);
+  await expect(page.locator('#bzf-pf-img-pick')).toHaveCount(1);
   await expect(page.locator('#bzf-pf-emoji')).toHaveCount(1);
   expect(errs).toEqual([]);
 });
