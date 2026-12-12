@@ -388,3 +388,30 @@ test('S1-③ X21 페이지 칼럼 단추(page-grid-opts-btn) title «Columns» �
   assert.ok(r, '[전제] page-grid-opts-btn 단추');
   assert.deepEqual(r, ['Columns and gutter', 'Columns']);
 });
+
+/* ── 미카사 CMP ❌ Stroke(지디 23:4x · 대성 ③ CAP·ENDS 덧): Stroke 라벨·값 영어 — 낱말 준 것만 같음 단언 · CAP·ENDS = 한글 0(낱말 = 8910 Stroke 시안 · 네갭) ── */
+const STK = () => stripComments(read('js/props/_stroke-section.js'));
+test('S1-③ X22 Stroke 위치·굵기 칸 = «Position»·«Weight»(라벨·aria·title) · 위치 값 Inside/Center/Outside', () => {
+  const t = STK();
+  assert.match(t, /<span>Position<\/span><select[^>]*aria-label="Position"/, '위치 칸 라벨·aria');
+  assert.match(t, /<span>Weight<\/span><div class="prop-icon-input"[^>]*><span class="prop-xy-label" title="Weight">/, '굵기 칸 라벨·끌기 title');
+  const al = /export const STROKE_ALIGNS = Object\.freeze\(\[([^\n]*)\]\);/.exec(t)?.[1] ?? '';
+  assert.deepEqual([...al.matchAll(/\['(\w+)', '([^']*)'\]/g)].map((m) => m[2]), ['Inside', 'Center', 'Outside']);
+});
+test('S1-③ X23 Stroke 팝오버 — 꺾임 Miter/Bevel/Round · «Miter angle» · 면별 단추 «Per-side weight»', () => {
+  const t = STK();
+  const jn = /const JOIN_OPTS = \[([^\n]*)\];/.exec(t)?.[1] ?? '';
+  assert.deepEqual([...jn.matchAll(/\['(\w+)', '([^']*)'/g)].map((m) => m[2]), ['Miter', 'Bevel', 'Round']);
+  assert.match(t, /num\('stroke-miter', 'Miter angle'/);
+  const sb = /<button[^>]*ui-stroke-sides-btn[^>]*>/.exec(t)?.[0] ?? '';
+  assert.ok(sb, '[전제] 면별 단추');
+  assert.match(sb, /aria-label="Per-side weight"/);
+  assert.doesNotMatch(sb, /[ㄱ-ㆎ가-힣]/, '면별 단추 한글 0');
+});
+test('S1-③ X24 Stroke 끝 모양(CAP)·끝점(ENDS) 값 = 한글 0(낱말 = 8910 Stroke 시안 · 네갭)', () => {
+  const t = STK();
+  const cap = [.../const CAP_OPTS = \[([^\n]*)\];/.exec(t)?.[1]?.matchAll(/\['(\w+)', '([^']*)'/g) ?? []].map((m) => m[2]);
+  const ends = [.../export const STROKE_ENDS = Object\.freeze\(\[([^\n]*)\]\);/.exec(t)?.[1]?.matchAll(/\['([\w-]+)', '([^']*)'\]/g) ?? []].map((m) => m[2]);
+  assert.ok(cap.length === 3 && ends.length >= 5, `[전제] CAP ${cap.length} · ENDS ${ends.length}`);
+  assert.deepEqual([...cap, ...ends].filter((x) => HANGUL.test(x)), []);
+});
