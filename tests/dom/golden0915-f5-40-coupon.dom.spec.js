@@ -45,5 +45,21 @@ test.describe('golden0915 40 coupon', () => {
     await G.scene(page, ADD, CLS);
     await G.expectRowLabel(page, '#cpn-stub-hex', 'Stub color');
     await G.expectNoHangul(page);
+  });  test('G40-6 kind 줄 끝 ↻(40:2 · GOLDEN-W-v28 #10) — REDRAW 끝 슬롯 title «Reapply» · aria «Reapply preset»', async ({ page }) => {
+    await G.scene(page, ADD, CLS);
+    const sel = '#panel-right .prop-section[data-sec="kind"] [data-part="end-slot"]';
+    await G.expectEndSlot(page, sel, 'Reapply');   // 지디 261212
+    expect.soft(await page.evaluate((s) => document.querySelector(s)?.getAttribute('aria-label'), sel), '40:2 ↻ aria = Reapply preset').toBe('Reapply preset');
+  });
+  test('G40-7 칸 다섯 고정(40:3 · GOLDEN-W-v28 #12) — ＋·−·▲▼ 안 그림(늘 안 되는 단추 0) · 양성 = 칸 다섯 보이기 check 다섯', async ({ page }) => {
+    await G.scene(page, ADD, CLS);
+    const s = await page.evaluate(() => { const c = document.querySelector('#panel-right .prop-section[data-sec="content"]'); if (!c) return null;
+      const vis = [...c.querySelectorAll('button, [role="button"]')].filter((e) => e.getClientRects().length);
+      const nm = (e) => `${e.getAttribute('title') || ''} ${e.getAttribute('aria-label') || ''}`;
+      return { on: [...c.querySelectorAll('[data-cpn-on]')].filter((e) => e.getClientRects().length).length,
+        add: vis.filter((e) => /\bAdd\b/.test(nm(e))).length, rm: vis.filter((e) => /\b(Remove|Delete)\b/.test(nm(e))).length,
+        move: vis.filter((e) => /\bMove\b|[▲▼↑↓]/.test(nm(e) + e.textContent)).length }; });
+    expect(s, '[전제] content 절 있음').not.toBeNull();
+    expect(s, '칸 다섯 보이기 check 5(양성) · ＋ 0 · − 0 · ▲▼ 0').toEqual({ on: 5, add: 0, rm: 0, move: 0 });
   });
 });

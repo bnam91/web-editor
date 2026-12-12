@@ -10,6 +10,10 @@ const NEED = "const need = (n) => { if (typeof window[n] !== 'function') throw n
 /* 그림 행 = 칼럼 0 행 0 을 image(+ 그림 한 장) 로 · 칸 고름 = cmpSetActiveCell(앱 문 · block-drag 둘째 누름과 같은 모델) */
 const IMG = NEED + "const cols = window.getComparisonCols(b.dataset); cols[0].rows[0] = { ...(cols[0].rows[0] || {}), type: 'image', imgSrc: 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACw=' }; window.setComparisonCols(b, cols); window.renderComparison(b); ";
 /* 마른 판(pos GOLDEN-DRYRUN e00407de) [전제] 빨 고침 — Cell 절 = cmpGetSelCells(고른 칸 모둠 · prop-comparison.js:159-163) 로 뜸 · 활성 칸만으론 안 뜸 → 모둠도 한 칸 */
+/* 빈 그림 행·칸(imgSrc 없음) · 칼럼 셋 — GOLDEN-W-v28 #17·#23 · 지디 261212 */
+const EMPTY = NEED + "const cols = window.getComparisonCols(b.dataset); cols[0].rows[0] = { ...(cols[0].rows[0] || {}), type: 'image', imgSrc: '' }; window.setComparisonCols(b, cols); window.renderComparison(b); need('cmpSetActiveCell'); need('cmpSetSelCells'); window.cmpSetActiveCell(b, { colIdx: 0, rowIdx: 0 }); window.cmpSetSelCells(b, [{ colIdx: 0, rowIdx: 0 }]); ";
+const COL3 = NEED + "const cols = window.getComparisonCols(b.dataset); if (cols.length !== 2) throw new Error('[전제] 기본 칼럼 2 아님(' + cols.length + ')'); cols.push(JSON.parse(JSON.stringify(cols[cols.length - 1]))); window.setComparisonCols(b, cols); window.renderComparison(b); ";
+const ariaOf = (page, sel) => page.evaluate((s) => document.querySelector('#panel-right ' + s)?.getAttribute('aria-label'), sel);
 const CELL = IMG + "need('cmpSetActiveCell'); need('cmpSetSelCells'); window.cmpSetActiveCell(b, { colIdx: 0, rowIdx: 0 }); window.cmpSetSelCells(b, [{ colIdx: 0, rowIdx: 0 }]); ";
 
 test.describe('golden0915 43 comparison — 블럭 고름(칸 고름 0)', () => {
@@ -75,7 +79,8 @@ test.describe('golden0915 43 comparison — 블럭 고름(칸 고름 0)', () => 
   test('G43-8 그림 행(43:7) — Image = imgPickRow(⇄ · − = 줄 안 끝 슬롯) · Fit = select Fill/Fit', async ({ page }) => {
     await G.scene(page, ADD, CLS, { then: IMG + 'window.showComparisonProperties(b);', wait: '#panel-right .cmp-row-img' });
     await G.expectIds(page, ['.cmp-row-img', '.cmp-row-img-clear', '.cmp-row-fit']);
-    await G.expectEndSlot(page, '.cmp-row-img', null);
+    await G.expectEndSlot(page, '.cmp-row-img', 'Replace');   // 그림 든 행 · GOLDEN-W-v28 #17 · 지디 261212
+    expect.soft(await ariaOf(page, '.cmp-row-img'), '43:7 ⇄ aria = Replace image').toBe('Replace image');
     await G.expectEndSlot(page, '.cmp-row-img-clear', null);
     await G.expectSelect(page, '.cmp-row-fit', ['Fill', 'Fit']);
     await G.expectRowLabel(page, '.cmp-row-img', 'Image');
@@ -85,7 +90,8 @@ test.describe('golden0915 43 comparison — 블럭 고름(칸 고름 0)', () => 
   test('G43-9 칸 고름 · 그림 칸(43:9) — 그림 고르기 끝 슬롯 · Fit select · Image scale · ↺ 위치·확대', async ({ page }) => {
     await G.scene(page, ADD, CLS, { then: CELL + 'window.showComparisonProperties(b);', wait: '#cmp-img-pick-btn' });
     await G.expectIds(page, ['#cmp-img-pick-btn', '#cmp-img-fit-group', '#cmp-img-scale-num', '#cmp-img-pos-reset']);
-    await G.expectEndSlot(page, '#cmp-img-pick-btn', null);
+    await G.expectEndSlot(page, '#cmp-img-pick-btn', 'Replace');   // 그림 든 칸 · GOLDEN-W-v28 #17
+    expect.soft(await ariaOf(page, '#cmp-img-pick-btn'), '43:9 ⇄ aria = Replace image').toBe('Replace image');
     await G.expectSelect(page, '#cmp-img-fit-group', ['Fill', 'Fit']);
     await G.expectRowLabel(page, '#cmp-img-pick-btn', 'Image');
     await G.expectRowLabel(page, '#cmp-img-fit-group', 'Fit');
@@ -96,7 +102,8 @@ test.describe('golden0915 43 comparison — 블럭 고름(칸 고름 0)', () => 
     await G.scene(page, ADD, CLS, { then: CELL + 'window.showComparisonProperties(b);', wait: '#cmp-cell-section' });
     await G.expectSecOrder(page, ['content', 'special:Column Colors', 'special:Cell', 'special:Featured'], ['special:Cell']);
     await G.expectIds(page, ['#cmp-cell-img-add', '#cmp-cell-img-del', '#cmp-cell-cap']);
-    await G.expectEndSlot(page, '#cmp-cell-img-add', null);
+    await G.expectEndSlot(page, '#cmp-cell-img-add', 'Replace');   // 그림 든 칸 · GOLDEN-W-v28 #17
+    expect.soft(await ariaOf(page, '#cmp-cell-img-add'), '43:14 ⇄ aria = Replace image').toBe('Replace image');
     await G.expectEndSlot(page, '#cmp-cell-img-del', 'Remove');   // 43:14 · W8 title 짧게
     expect.soft(await page.evaluate(() => document.querySelector('#panel-right #cmp-cell-img-del')?.getAttribute('aria-label')), '43:14 그림 빼기 aria = Remove image(W8)').toBe('Remove image');
     await G.expectLabels(page, 'special:Cell', ['Image']);   // XREVIEW ② 라벨 덧
@@ -157,6 +164,22 @@ test.describe('golden0915 43 comparison — 블럭 고름(칸 고름 0)', () => 
     const labs = await page.evaluate(() => [...document.querySelectorAll('#panel-right .cmp-row-del')].map((e) => e.closest('.prop-row, .cmp-row-edit')?.querySelector('.prop-label')?.textContent.trim() ?? ''));
     expect(labs.length, '[전제] 행 줄 있음').toBeGreaterThan(0);
     expect(labs.filter((t) => !/^Row \d+$/.test(t)), '43:6 행 줄 라벨 «Row N»(옛 «—»·빈 라벨 0)').toEqual([]);
+  });
+  test('G43-15 빈 그림 행·칸(43:7·9·14 · GOLDEN-W-v28 #17) — 고르기 title «Choose» · aria «Choose image» · 빈 − 안 그림', async ({ page }) => {
+    await G.scene(page, ADD, CLS, { then: EMPTY + 'window.showComparisonProperties(b);', wait: '#panel-right .cmp-row-img' });
+    for (const [sel, row] of [['.cmp-row-img', '43:7'], ['#cmp-img-pick-btn', '43:9'], ['#cmp-cell-img-add', '43:14']]) {
+      await G.expectEndSlot(page, sel, 'Choose');
+      expect.soft(await ariaOf(page, sel), `${row} 빈 그림 aria = Choose image`).toBe('Choose image');
+    }
+    expect.soft(await page.locator('#panel-right .cmp-row-img-clear, #panel-right #cmp-cell-img-del').count(), '빈 그림 = − 안 그림').toBe(0);
+  });
+  test('G43-16 칼럼 빼기(43:3 · GOLDEN-W-v28 #23) — 칼럼 둘 = − 0 · 칼럼 셋 = 칼럼마다 − title «Remove» · aria «Remove column»', async ({ page }) => {
+    await G.scene(page, ADD, CLS);
+    expect.soft(await page.locator('#panel-right .cmp-col-del').count(), '칼럼 둘 = 칼럼 − 안 그림(늘 안 되는 단추 0)').toBe(0);
+    await G.scene(page, ADD, CLS, { then: COL3 + 'window.showComparisonProperties(b);', wait: '#panel-right .cmp-col-del' });
+    expect.soft(await page.locator('#panel-right .cmp-col-del').count(), '칼럼 셋 = − 셋').toBe(3);
+    await G.expectEndSlot(page, '.cmp-col-del', 'Remove');
+    expect.soft(await ariaOf(page, '.cmp-col-del'), '43:3 칼럼 − aria = Remove column(W9)').toBe('Remove column');
   });
   test('G43-5 보이는 Component 라벨·값 한글 0(P13)', async ({ page }) => {
     await G.scene(page, ADD, CLS);
