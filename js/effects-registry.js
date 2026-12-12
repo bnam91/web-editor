@@ -94,14 +94,14 @@ export function fxSectionParts(el, prefix, { plus = true, only = null } = {}) { 
   /* plus = 표준 Effects(8910 effects_v1.5 · 현빈 13108 E1 «엔드슬롯 [+] 말고 토글 열면 이펙트 드랍다운») — 머리 [+]·메뉴 걷음 → 몸 맨 위 고르개 하나(첫 칸 «+ 효과 추가…» · 항목 = 같은 «아직 없는» 종류 · 고름 = 아래 옛 select 와 같은 배선 #P-fx-add) · 몸 안이라 머리 접기 토글이 같이 접고 폄 */
   if (plus) return { headTools: '',
     body: (missing.length ? `
-      <select class="prop-select" id="${P}-fx-add" style="width:100%" title="고른 효과가 추가된다" aria-label="Add effect">
+      <select class="prop-select" id="${P}-fx-add" style="width:100%" title="Add the selected effect" aria-label="Add effect">
         <option value="">+ ${FX_ADD_HEAD_LABEL}</option>${missing.map(t => `<option value="${t.key}">${t.label}</option>`).join('')}
       </select>` : '') + (present.length ? `
       <div id="${P}-fx-list">${present.map(t => t.card(el, P)).join('')}
       </div>` : ''), id: `${P}-fx-section` };
   const head = `
         <select class="prop-select" id="${P}-fx-add" style="flex:0 1 104px;min-width:0;width:auto;"
-                title="고른 효과가 추가된다" aria-label="Add effect">
+                title="Add the selected effect" aria-label="Add effect">
           <option value="">${FX_ADD_HEAD_LABEL}</option>`;
   const headTools = missing.length ? `${head}
           ${missing.map(t => `<option value="${t.key}">${t.label}</option>`).join('')}

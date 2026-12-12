@@ -69,7 +69,7 @@ export function fillSectionHTML({ prefix, colorHtml, on = true, kind = 'solid', 
   const hid = !hiddenWhy && hidden === true;
   const pressed = !hiddenWhy && hidden === 'mixed' ? 'mixed' : String(hid);   // F6-3 여러 고름 — 일부만 숨김 = mixed
   const layer = `<div class="ui-fill-layer" data-fill-index="0"${hid ? ' data-hidden="1"' : ''}>
-          <div class="prop-color-row ui-f-row">${field}<button type="button" class="prop-icon-btn ui-fill-btn" id="${prefix}-eye" aria-label="${hid ? '보이기' : '숨기기'}" aria-pressed="${pressed}"${eyeDis}>${hid ? EYE_OFF : EYE}</button><button type="button" class="prop-icon-btn ui-fill-btn" id="${prefix}-remove" aria-label="Remove fill" title="${removeWhy || 'Remove fill'}"${removeWhy ? ' aria-disabled="true"' : ''}>${MINUS_ICON_SVG}</button></div>
+          <div class="prop-color-row ui-f-row">${field}<button type="button" class="prop-icon-btn ui-fill-btn" id="${prefix}-eye" aria-label="${hid ? 'Show' : 'Hide'}" aria-pressed="${pressed}"${eyeDis}>${hid ? EYE_OFF : EYE}</button><button type="button" class="prop-icon-btn ui-fill-btn" id="${prefix}-remove" aria-label="Remove fill" title="${removeWhy || 'Remove fill'}"${removeWhy ? ' aria-disabled="true"' : ''}>${MINUS_ICON_SVG}</button></div>
         </div>`;
   return `
       <div class="ui-fill" data-part="fill"${on ? '' : ' data-empty="1"'}${_fillStdMark(std)}>
@@ -107,7 +107,7 @@ export function wireFillSection({ prefix, adapter }) {
   if (eyeLive) eye.addEventListener('click', () => {
     const on = eye.getAttribute('aria-pressed') !== 'true';
     adapter.hide(on);
-    eye.setAttribute('aria-pressed', String(on)); eye.setAttribute('aria-label', on ? '보이기' : '숨기기'); eye.innerHTML = on ? EYE_OFF : EYE;
+    eye.setAttribute('aria-pressed', String(on)); eye.setAttribute('aria-label', on ? 'Show' : 'Hide');   // S1 덧(지디 XREVIEW-QA-S1): 눈 aria 영어 eye.innerHTML = on ? EYE_OFF : EYE;
     const lay = eye.closest('.ui-fill-layer'); if (on) lay?.setAttribute('data-hidden', '1'); else lay?.removeAttribute('data-hidden');
     adapter.commit?.();
   });
