@@ -224,3 +224,33 @@ test('S1-③ K2 Fill 줄 − aria-label·기본 title = «Remove fill»', () => 
 test('S1-③ K2 칠 없음 힌트 줄(.ui-fill-none) 0 — 331 걷힘 그대로 [지킴]', () => {
   for (const on of [false, true]) assert.doesNotMatch(FILL.fillSectionHTML({ prefix: 'k2', on, colorHtml: '<div class="prop-color-field"></div>' }) + FILL.fillHeadToolsHTML({ prefix: 'k2', on }), /ui-fill-none|칠 없음/, `on=${on}`);
 });
+
+/* ── ③ 덧 X(지디 261212 XREVIEW-QA-S1 · 엇갈림 정리 최종): 보이는 글·aria 한글 다섯 = S1 몫 · 까닭 title 문장 = 한국어 허용(셈 밖) ── */
+const noKo = (rel, words) => { const t = stripComments(read(rel)); return words.filter((w) => t.includes(w)); };
+test('S1-③ X1 Fill 눈 단추 aria = Hide / Show(«숨기기·보이기» 0)', () => {
+  const FL = SHARED_EXPORTS[path.join('js', 'props', '_fill-section.js')];
+  const eye = (hidden) => /<button[^>]*id="x1-eye"[^>]*>/.exec(FL.fillSectionHTML({ prefix: 'x1', hidden, colorHtml: '<div class="prop-color-field"></div>' }))?.[0];
+  assert.ok(eye(false), '[전제] 눈 단추');
+  assert.deepEqual([/aria-label="([^"]*)"/.exec(eye(false))[1], /aria-label="([^"]*)"/.exec(eye(true))[1]], ['Hide', 'Show']);
+  assert.deepEqual(noKo('js/props/_fill-section.js', ['보이기', '숨기기']), [], '배선이 다시 다는 aria 도');
+});
+test('S1-③ X2 Stroke 더보기·팝오버 = «Stroke settings»(«Stroke 설정» 0)', () => {
+  assert.deepEqual(noKo('js/props/_stroke-section.js', ['Stroke 설정']), []);
+  assert.ok(stripComments(read('js/props/_stroke-section.js')).includes('Stroke settings'));
+});
+test('S1-③ X3 Stroke 끝점 고르개 = «Start point» · «End point»(«시작점·끝점» 0)', () => {
+  assert.deepEqual(noKo('js/props/_stroke-section.js', ['시작점', '끝점']), []);
+  const t = stripComments(read('js/props/_stroke-section.js'));
+  assert.ok(t.includes('Start point') && t.includes('End point'));
+});
+test('S1-③ X4 카드·문서 글자 크기 라벨 = «Title size» · «Description size»(«제목 크기·설명 크기» 0)', () => {
+  assert.deepEqual(['js/props/prop-simple-card.js', 'js/props/prop-cert.js'].flatMap((f) => noKo(f, ['제목 크기', '설명 크기']).map((w) => `${f}:${w}`)), []);
+  const t = stripComments(read('js/props/prop-simple-card.js'));
+  assert.ok(t.includes('Title size') && t.includes('Description size'));
+});
+test('S1-③ X5 Effects 머리 «＋ 효과» 고르개 title = 한글 0(«고른 효과가 추가된다» 0)', () => {
+  assert.deepEqual(['js/effects-registry.js', 'js/props/prop-shape.js'].flatMap((f) => noKo(f, ['고른 효과가 추가된다']).map((w) => `${f}:${w}`)), []);
+  const tl = [...stripComments(read('js/effects-registry.js')).matchAll(/id="\$\{P\}-fx-add"[^>]*title="([^"]*)"|title="([^"]*)"[^>]*aria-label="Add effect"/g)].map((m) => m[1] ?? m[2]);
+  assert.ok(tl.length >= 1, '[전제] fx-add title');
+  assert.deepEqual(tl.filter((t) => HANGUL.test(t)), []);
+});
