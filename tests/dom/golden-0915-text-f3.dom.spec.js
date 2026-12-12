@@ -4,7 +4,7 @@
  * 정답 = ctgt 줄 그대로(~/Downloads/goditor-0915-comp/ctgt · md5 01 e1d3948b · 02 f9abb32d · 03 7f92e2fc · 04 b5791303 · 05 2ea2bcab · 07 43d7534e · 08 933d76f8 · 10 dc2e2739):
  *   절 차례 · 영어 라벨(LABEL-DISAMBIG-0915-EN + LABEL-EN-X-RULING-0915) · 칸 id · 끝 슬롯 · 흐림+까닭(aria-disabled + title).
  *
- *   K  01~05·07·08 Type 띠(kind 절 · Component): 칩 7 → «Style» 드롭다운 한 줄(select.prop-select#txt-kind · 감싸개 #txt-kind-group 그대로)
+ *   K  01~05·07·08 Type 띠(kind 절 · Component): 칩 7 → «Text style» 드롭다운 한 줄(select.prop-select#txt-kind · 감싸개 #txt-kind-group 그대로)
  *      option value = tb-h1·tb-h2·tb-h3·tb-body·tb-caption·tb-bullet·tb-label · 글 H1·H2·H3·Body·Cap·Bullet·Label · 골라진 = 그 블럭 꼴 · 칩(.prop-type-btn[data-cls]) 0
  *   B  07 글머리(content 절 #bullet-style-section): 단추 6 → «Bullet style» 드롭다운(select.prop-select#txt-bullet-style) · value = disc…upper-alpha · 글 = 글리프 · [data-lst] 단추 0
  *      절 차례(Component) = kind → content
@@ -94,16 +94,16 @@ const selInfo = (page, id) => page.evaluate((id) => {
 }, id);
 
 for (const [nn, name, add, cur] of TEXTS) {
-  test(`K${nn} ${name} — Type 띠 = «Style» 드롭다운 한 줄(#txt-kind · option 7 · 칩 0)`, async ({ page }) => {
+  test(`K${nn} ${name} — Type 띠 = «Text style» 드롭다운 한 줄(#txt-kind · option 7 · 칩 0)`, async ({ page }) => {
     const errs = await open(page, add, 'text-block');
     const k = await selInfo(page, 'txt-kind');
     expect(k, `★${nn} #txt-kind 있음(칩 7 → select · ctgt kindRow)`).not.toBeNull();
-    expect({ tag: k.tag, sel: /\bprop-select\b/.test(k.cls), sec: k.sec, inGroup: k.inGroup, aria: k.aria }, `★${nn} #txt-kind = select.prop-select · kind 절 · #txt-kind-group 안 · aria «Style»`)
-      .toEqual({ tag: 'SELECT', sel: true, sec: 'kind', inGroup: true, aria: 'Style' });
+    expect({ tag: k.tag, sel: /\bprop-select\b/.test(k.cls), sec: k.sec, inGroup: k.inGroup, aria: k.aria }, `★${nn} #txt-kind = select.prop-select · kind 절 · #txt-kind-group 안 · aria «Text style»`)
+      .toEqual({ tag: 'SELECT', sel: true, sec: 'kind', inGroup: true, aria: 'Text style' });
     expect([k.v, k.t], `★${nn} option 7 = value 꼴 이름 · 글 영어 그대로`).toEqual([KIND_V, KIND_T]);
     expect(k.cur, `★${nn} 골라진 = 그 블럭 꼴`).toBe(cur);
-    // 지디 확인 거리: Type 띠 라벨 «Style» = 정답지(ctgt 01~08 · Q5 «스타일» → E3 · 35 stb-style 띠와 한 꼴) — 띠에 라벨을 둘지는 판정 따름(f6 교차 R3)
-    expect(await labelOf(page, '#txt-kind'), `★${nn} 줄 라벨 «Style»(Q5 «스타일» → E3)`).toBe('Style');
+    // 라벨 = Z1 «Text style»(지디 261212 04:2x · LABEL-DISAMBIG §5-3 · PREBAKE ctgt 01~08 갈음) — 앞 «Style»(f6 교차 R3 확인 거리) 판정 끝
+    expect(await labelOf(page, '#txt-kind'), `★${nn} 줄 라벨 «Text style»(Z1)`).toBe('Text style');
     expect(await page.locator('#panel-right .prop-type-btn[data-cls]').count(), `★${nn} 옛 칩(.prop-type-btn[data-cls]) 0`).toBe(0);
     await padDim(page, nn);
     const p = await panel(page);
@@ -122,6 +122,7 @@ test('B07 text-bullet-list — 글머리 = «Bullet style» 드롭다운(#txt-bu
   expect(await page.evaluate(() => !!document.querySelector('#bullet-style-section #txt-bullet-style')), '★절 id #bullet-style-section 안').toBe(true);
   expect([b.v, b.t], '★option 6 = BULLET_LIST_STYLES value · 글 = 글리프').toEqual([BUL_V, BUL_T]);
   expect(b.cur, '★안 고른 새 글머리 = disc 보임').toBe('disc');
+  expect(await page.evaluate(() => document.getElementById('txt-bullet-style').getAttribute('title')), '★툴팁 T1 «Size follows Typography»(옛 묶음 title 갈음 · §5-6)').toBe('Size follows Typography');
   expect(await labelOf(page, '#txt-bullet-style'), '★줄 라벨 «Bullet style»').toBe('Bullet style');
   expect(await page.locator('#panel-right [data-lst]').count(), '★옛 글머리 단추([data-lst]) 0').toBe(0);
   expect(errs, errs.join(' | ')).toEqual([]);
@@ -158,6 +159,8 @@ for (const [tag, prep, why] of [['I10a', '', true], ['I10b', `window.updateIconT
     else expect(col.dim, '★svg 아이콘 = Icon color 산 칸(aria-disabled 아님)').toBe(false);
     /* Direction = 아이콘만 */
     const dir = await page.evaluate(() => [...document.querySelectorAll('#itb-dir-group [data-dir]')].map((b) => ({ d: b.dataset.dir, text: b.textContent.trim(), svg: !!b.querySelector('svg'), title: b.getAttribute('title'), aria: b.getAttribute('aria-label') })));
+    expect(await page.evaluate(() => [document.getElementById('itb-dir-group')?.getAttribute('title') ?? null, document.getElementById('itb-icon-size-number')?.getAttribute('title') ?? null]),
+      '★툴팁 갈음(§5-6 T12 · §2 Direction) = 묶음 title «Direction» · Icon size 칸 title «Icon size»').toEqual(['Direction', 'Icon size']);
     expect(dir, '★Direction 단추 둘 = 아이콘만(글 0) · title·aria «Horizontal»·«Vertical»(step stb-orient 선례)').toEqual([
       { d: 'horizontal', text: '', svg: true, title: 'Horizontal', aria: 'Horizontal' },
       { d: 'vertical', text: '', svg: true, title: 'Vertical', aria: 'Vertical' }]);
