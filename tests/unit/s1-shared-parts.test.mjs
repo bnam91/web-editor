@@ -345,7 +345,7 @@ test('S1-③ X14 Effects 고르개 값(registerFxType label) = 한글 0 · «반
 });
 test('S1-③ X15 절 접기 단추(foldToggleHTML) — 펼침 aria «Collapse fill»·«Collapse position» title «Collapse» / 접힘 «Expand …»·«Expand»', () => {
   const H = SHARED_EXPORTS[path.join('js', 'props', '_helpers.js')];
-  const at = (h) => [/aria-label="([^"]*)"/.exec(h)?.[1], /title="([^"]*)"/.exec(h)?.[1]];
+  const at = (h) => [/aria-label="([^"]*)"/.exec(h)?.[1], /(?<![-\w])title="([^"]*)"/.exec(h)?.[1]];   // ★S: data-fold-title= 안 «title=» 를 안 잡게(앞이 - 면 거름)
   assert.deepEqual(at(H.foldToggleHTML({ forId: 'f', title: 'Fill', open: true })), ['Collapse fill', 'Collapse']);
   assert.deepEqual(at(H.foldToggleHTML({ forId: 'f', title: 'Position', open: true })), ['Collapse position', 'Collapse']);
   assert.deepEqual(at(H.foldToggleHTML({ forId: 'f', title: 'Fill', open: false })), ['Expand fill', 'Expand']);
