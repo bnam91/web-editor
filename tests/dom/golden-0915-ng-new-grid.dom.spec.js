@@ -65,8 +65,9 @@ const ROWS_NG = [
    "ss-grid-ratio-reset"
   ],
   "labels": [
-   "Column ratio"
+   "Ratio"
   ],
+  "full": { "ss-grid-ratio": "Column ratio" },
   "endSlot": false,
   "dimIds": [],
   "part": "글 칸(글 식 «1:2:1» · 예외) + action"
@@ -210,10 +211,11 @@ const ROWS_NG = [
    "ss-bg-pos-btn"
   ],
   "labels": [
-   "Image opacity",
+   "Opacity",
    "Image size",
    "Image position"
   ],
+  "full": { "ss-bgopa-num": "Image opacity" },
   "endSlot": false,
   "dimIds": [],
   "part": "slotNumber · dropdown · action",
@@ -266,10 +268,11 @@ const ROWS_NGC = [
    "ss-bg-pos-btn"
   ],
   "labels": [
-   "Image opacity",
+   "Opacity",
    "Image size",
    "Image position"
   ],
+  "full": { "ss-bgopa-num": "Image opacity" },
   "endSlot": false,
   "dimIds": [],
   "part": "slotNumber · dropdown · action",

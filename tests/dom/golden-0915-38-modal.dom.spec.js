@@ -64,20 +64,43 @@ const ROWS = [
  },
  {
   "sec": "special:Profile",
-  "f": "mdl-pf-side-group(왼쪽·오른쪽) · mdl-pf-size-number · mdl-pf-over",
+  "f": "mdl-pf-side-group(왼쪽·오른쪽) · 지디 02:5x 줄 셋 ①",
   "ids": [
-   "mdl-pf-side-group",
-   "mdl-pf-size-number",
+   "mdl-pf-side-group"
+  ],
+  "labels": [
+   "Side"
+  ],
+  "endSlot": false,
+  "dimIds": [],
+  "part": "segRow"
+ },
+ {
+  "sec": "special:Profile",
+  "f": "mdl-pf-size-number · 지디 02:5x 줄 셋 ②",
+  "ids": [
+   "mdl-pf-size-number"
+  ],
+  "labels": [
+   "Size"
+  ],
+  "full": { "mdl-pf-size-number": "Profile size" },
+  "endSlot": false,
+  "dimIds": [],
+  "part": "slotNumber"
+ },
+ {
+  "sec": "special:Profile",
+  "f": "mdl-pf-overlay · 지디 02:5x 줄 셋 ③",
+  "ids": [
    "mdl-pf-overlay"
   ],
   "labels": [
-   "Side",
-   "Profile size",
    "Overlay"
   ],
   "endSlot": false,
   "dimIds": [],
-  "part": "segRow + slotNumber + check"
+  "part": "check"
  }
 ];
 const ICON_ROWS = ROWS.filter((r) => !r.sec.startsWith('special:Profile'));   // 아이콘 꼴(isIcon) 에서만 그리는 줄

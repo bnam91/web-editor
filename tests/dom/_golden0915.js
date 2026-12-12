@@ -75,6 +75,7 @@ function goldenBlock(name, { add, cls, blockTitle, rows, pre }) {
       if (r.values && (await page.locator(`[id="${r.ids[0]}"]`).count())) expect.soft(await page.locator(`[id="${r.ids[0]}"]`).first().evaluate((e) => e.tagName === 'SELECT' ? [...e.options].map((o) => o.textContent.trim())
         : [...e.querySelectorAll('button')].map((b) => b.textContent.trim() || b.getAttribute('aria-label') || b.getAttribute('title') || '')), `★ctgt:${r.line} 값 낱말 «${r.values.join(' · ')}»`).toEqual(r.values);
       if (r.title) expect.soft(await sec.locator(`[title="${r.title}"]`).count(), `★ctgt:${r.line} title «${r.title}»(아이콘 단추)`).toBeGreaterThan(0);
+      for (const [id, f] of Object.entries(r.full || {})) await expectFullName(page, id, f);   // v2.6.2 줄인 라벨 = 온 이름은 title·aria
       if (r.endSlot && !r.vis) {
         const host = r.ids.length ? page.locator(`[id="${r.ids[0]}"]`).first() : null;
         const n = host ? (await host.count() ? await host.evaluate((x) => (x.closest('.prop-row') || x.closest('.prop-sec-head') || x.parentElement)?.querySelectorAll('[data-part="end-slot"]').length || 0) : 0) : await sec.locator('[data-part="end-slot"]').count();
@@ -158,6 +159,7 @@ async function judgeRows(page, ROWS, blockName) {
     for (const l of row.labels) expect.soft(s.labs.includes(l), `★③ ${blockName} 라벨 «${l}» = ${row.sec} 안 보임 (${row.f})`).toBe(true);
     if (row.endSlot) for (const id of row.ids) expect.soft(s.endSlot.includes(id), `★④ ${blockName} #${id} = 절 머리 끝 슬롯`).toBe(true);
     for (const id of row.dimIds) expect.soft(r.dis[id] || null, `★⑤ ${blockName} #${id} 흐림 + 까닭(aria-disabled · title)`).toEqual({ aria: true, why: true });
+    for (const [id, f] of Object.entries(row.full || {})) await expectFullName(page, id, f);   // v2.6.2 줄인 라벨 = 온 이름은 title·aria
     /* ⑥ 값 낱말(고르개·칩 단추 글) — row.values = [{ id, words }] · v.sel = 선택자(칸 id 없는 단추 · 예 .chb-align-btn) · 낱말 = 단추 글 · aria-label · title 셋 다 모음(샤샤 원판 그대로 · 하나만 고르면 글 있는 단추의 aria 낱말을 놓쳐 헛빨) */
     for (const v of row.values || []) {
       const txt = await page.evaluate(({ id, sel }) => { const els = id ? [...(document.getElementById(id)?.querySelectorAll('button, option') || [])] : [...document.querySelectorAll('#panel-right ' + sel)];
@@ -216,6 +218,15 @@ async function expectLabels(page, key, labels) {
 /* 칸 sel 의 줄 라벨(같은 .prop-row 의 .prop-label) */
 const rowLabel = (page, sel) => page.evaluate((s) => { const e = document.querySelector(s), r = e?.closest('.prop-row, .prop-color-row'); return r?.querySelector('.prop-label')?.textContent.trim() ?? null; }, sel);
 async function expectRowLabel(page, sel, label) { expect.soft(await rowLabel(page, sel), `${sel} 줄 라벨 «${label}»`).toBe(label); }
+/* v2.6.2 줄인 라벨의 온 이름(지디 19:5x 법 · 01:2x OK) — 줄 title(줄 또는 그 라벨) = 온 이름 · 칸 aria-label = 온 이름(짝 칸 X/Y 는 온 이름으로 시작) */
+async function expectFullName(page, id, full) {
+  const s = await page.evaluate((id) => { const e = document.getElementById(id); if (!e) return null; const r = e.closest('.prop-row, .prop-color-row');
+    return { aria: e.getAttribute('aria-label') || '', titles: [r?.getAttribute('title'), r?.querySelector('.prop-label')?.getAttribute('title')].filter(Boolean) }; }, id);
+  expect.soft(s, `★#${id} 있음(온 이름 «${full}»)`).not.toBeNull();
+  if (!s) return;
+  expect.soft(s.titles, `★#${id} 줄 title = 온 이름 «${full}»`).toContain(full);
+  expect.soft(s.aria.startsWith(full), `★#${id} aria-label = 온 이름 «${full}»(지금 «${s.aria}»)`).toBe(true);
+}
 /* 끝 슬롯 = .prop-chain-btn[data-part="end-slot"] · 글 0(아이콘만) · title 또는 aria-label = 영어 이름 */
 async function expectEndSlot(page, sel, name) {
   const s = await page.evaluate((s) => { const e = document.querySelector(s); if (!e) return null; const b = e.matches('[data-part="end-slot"]') ? e : e.closest('[data-part="end-slot"]');
@@ -389,5 +400,5 @@ async function judgeCells(page, name, ORDER, W) {
   }
 }
 
-module.exports = { goldenBlock, openBlock: openBlockE, judge: judgeRows, openBlockE, judgeRows, readPanel, secOf, scene, compSecs, expectSecOrder, expectLabels, expectRowLabel, expectEndSlot, expectSelect, expectDisabledWhy, expectIds, expectNoHangul, rpTab, raf, HANGUL,
+module.exports = { goldenBlock, openBlock: openBlockE, judge: judgeRows, openBlockE, judgeRows, readPanel, secOf, scene, compSecs, expectSecOrder, expectLabels, expectRowLabel, expectFullName, expectEndSlot, expectSelect, expectDisabledWhy, expectIds, expectNoHangul, rpTab, raf, HANGUL,
   openPanel, compOrder, facts, hangul, inlineLit, readCells, judgeCells, openC7 };
