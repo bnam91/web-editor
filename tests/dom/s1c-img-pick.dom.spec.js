@@ -9,8 +9,10 @@ async function mount(page, o = {}) {
   const errs = await bootApp(page);
   const ok = await page.evaluate(async (o) => {
     let m; try { m = await import('/js/props/_img-pick.js'); } catch (e) { return String(e); }
-    const host = document.createElement('div'); host.id = 'ip-host'; host.className = 'prop-section';
-    (document.getElementById('panel-right') || document.body).appendChild(host);
+    const { inSec, ...oo } = o; o = oo;   // inSec = 진짜 절 몸(.prop-section[data-sec] > .prop-sec-body) 안에 꽂음
+    const host = document.createElement('div'); host.id = 'ip-host';
+    const pr = document.getElementById('panel-right') || document.body;
+    if (inSec) { const sec = document.createElement('div'); sec.className = 'prop-section'; sec.dataset.sec = 'content'; const body = document.createElement('div'); body.className = 'prop-sec-body'; sec.appendChild(body); body.appendChild(host); pr.appendChild(sec); } else { host.className = 'prop-section'; pr.appendChild(host); }
     const opts = { prefix: 'tp', ...o };
     host.innerHTML = m.imgPickRowHTML(opts);
     window.__ip = []; window.__ipPush = 0; const ph = window.pushHistory; window.pushHistory = (...a) => { window.__ipPush++; return ph?.(...a); };
@@ -71,3 +73,15 @@ test('ⓑ 썸네일 누름 = onPick(지디 261212 계약 덧)', async ({ page })
   expect(await calls(page)).toEqual(['pick']);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+for (const inSec of [false, true]) {
+  test(`R① 빈 hide — 계산된 display none + 크기 0(hidden 속성만 X · ${inSec ? '절 몸 안' : '맨 줄'})`, async ({ page }) => {
+    /* 지디 S1c 앱 리뷰 ①: hidden 속성만 달면 .prop-row display 가 이겨 안 숨음 → .ui-img-pick[hidden]{display:none} 거리 */
+    const { errs, ok } = await mount(page, { empty: 'hide', inSec });
+    expect(ok, '[전제] _img-pick.js import').toBe(true);
+    const r = await page.evaluate(() => { const e = document.getElementById('tp-img-row'); const b = e.getBoundingClientRect(); return { hid: e.hasAttribute('hidden'), d: getComputedStyle(e).display, w: b.width, h: b.height }; });
+    expect(r.hid, '[전제] hidden 속성').toBe(true);
+    expect([r.d, r.w, r.h]).toEqual(['none', 0, 0]);
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}

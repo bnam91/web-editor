@@ -185,3 +185,24 @@ test('S1c-G6 prefix 에 idx · attrs = 줄에 붙음 · 옛 class 남김(43 .cmp
   assert.ok(cl.includes('cmp-row-img') && cl.includes('prop-row') && cl.includes('ui-img-pick'), `class ${row.at.class}`);
   assert.equal(row.at['data-part'], 'img-pick');
 });
+
+/* ── 지디 S1c 앱 리뷰(4651695a8 · 261212): ② 두 번 이스케이프 · ③ Adjust 빈 몸 = 부르는 블럭 0 ── */
+test('S1c-R② pickLabel «A & B» → ⇄ aria·title 둘 다 한 번만 이스케이프(«A &amp; B» · «&amp;amp;» 0)', () => {
+  assert.ok(has, '[전제] 파일');
+  for (const [h, act] of [[FULL({ pickLabel: 'A & B' }), 'swap'], [EMPTY({ pickLabel: 'A & B' }), 'pick']]) {
+    const tag = new RegExp(`<button[^>]*data-img-act="${act}"[^>]*>`).exec(h)?.[0];
+    assert.ok(tag, `[전제] ${act} 단추`);
+    const aria = /aria-label="([^"]*)"/.exec(tag)?.[1], title = /title="([^"]*)"/.exec(tag)?.[1];
+    assert.equal(aria, 'A &amp; B', `${act} aria`);
+    if (title !== undefined) assert.equal(title, 'A &amp; B', `${act} title`);
+    assert.doesNotMatch(h, /&amp;amp;/, `${act} 두 번 이스케이프 0`);
+  }
+});
+test('S1c-R③ Adjust 몸 빈 단추인 동안 = adjust:true 부르는 블럭 0 [지킴]', () => {
+  assert.ok(has, '[전제] 파일');
+  const adjBody = btnBody(FULL({ adjust: true }), 'adjust');
+  if (adjBody === null || adjBody.trim() !== '') return;   // 그림 채워지면 이 지킴 끝(그때 부를 수 있음)
+  const walk = (dir) => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((d) => d.isDirectory() ? walk(path.join(dir, d.name)) : d.name.endsWith('.js') ? [path.join(dir, d.name)] : []);
+  const bad = walk('js').filter((f) => f !== REL).filter((f) => { const s = stripComments(read(f)); return [...s.matchAll(/imgPickRowHTML\s*\(\s*\{([\s\S]*?)\}\s*\)/g)].some((m) => /\badjust\s*:\s*(?!false\b)/.test(m[1])); });
+  assert.deepEqual(bad, [], 'Adjust 그림(NEW-ICON-ASK #1) 정해지기 전 adjust 켜는 블럭');
+});
