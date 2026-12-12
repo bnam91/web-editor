@@ -19,7 +19,7 @@ export function itemGroupHTML({ prefix, kind, items, min = 1, max = Infinity, ad
   const addOff = n >= max;
   const headTools = !add ? '' : `<button type="button" class="prop-chain-btn prop-sec-add" id="${P}-add" data-part="end-slot" data-item-add="" aria-label="Add ${escHtml(kind)}" title="${escHtml(addOff ? (addWhy || `Up to ${max}`) : `Add ${kind}`)}"${addOff ? ' aria-disabled="true"' : ''}>${PLUS_ICON_SVG}</button>`;
   const tabRow = !tabs ? '' : `
-    <div class="prop-panel-tabs ui-item-tabs" data-part="item-tabs" role="tablist">${items.map((_, i) => `<button type="button" class="panel-tab" role="tab" aria-selected="false" data-item-tab="${i + 1}">${escHtml(kind)} ${i + 1}</button>`).join('')}<button type="button" class="panel-tab active" role="tab" aria-selected="true" data-item-tab="all">All</button></div>`;
+    <div class="ui-item-tabs" data-part="item-tabs" role="tablist">${items.map((_, i) => `<button type="button" class="panel-tab" role="tab" aria-selected="false" data-item-tab="${i + 1}">${escHtml(kind)} ${i + 1}</button>`).join('')}<button type="button" class="panel-tab active" role="tab" aria-selected="true" data-item-tab="all">All</button></div>`;
   const rows = items.map((it, i) => {
     const k = i + 1;
     const own = it.name, nm = own ?? kind + ' ' + k, noun = own ?? String(kind).toLowerCase();   // name = 항목 제 이름(31:10 · 40:3 · 지디 261213) · 없으면 «<kind> N»
