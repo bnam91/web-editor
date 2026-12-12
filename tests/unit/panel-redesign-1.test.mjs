@@ -156,7 +156,7 @@ test('R5b 텍스트 좌우패딩 — 잠금 = 한 줄(#txt-ph-*) · 풂 = 그 �
   assert.doesNotMatch(on, /id="txt-p[hl]-row"/, '②옛 줄 id 둘 빠짐');
   const off = T.buildTextPropsHtml({ ...GOLDEN_STATE, phLinked: false });
   assert.match(off, /<div class="ui-s2-cell" data-indiv="off" hidden data-ph="">[^]*?id="txt-ph-number"/, '③풀었는데 한 줄 칸이 보인다');
-  assert.match(off, /<div class="ui-s2-cell" data-indiv="on" data-ph=""><span>Padding<\/span>[^]*?id="txt-pl-number"/, '②풂 = 왼 칸 보임');
+  assert.match(off, /<div class="ui-s2-cell" data-indiv="on" data-ph=""><span><\/span>[^]*?id="txt-pl-number"/, '②풂 = 왼 칸 보임');   // ★기대 바뀜(S1 덧 · KNOWN:20): 왼 칸 위 «Padding» 라벨 걷음
   assert.match(off, /<div class="ui-s2-main prop-row" data-indiv="on"><div class="ui-s2-cell" data-indiv="on" data-ph="">[^]*?id="txt-pr-number"/, '②풂 = 오른 칸 보임');
   assert.match(off, /<button type="button" class="prop-chain-btn active" id="txt-ph-chain"[^>]*aria-pressed="true" aria-label="Individual padding" title="Individual padding">/, '①풂 = 엔드슬롯 눌림(Individual 펼침)');
   const icon = (h) => h.match(/id="txt-ph-chain"[^>]*>(<svg[^]*?<\/svg>)<\/button>/)?.[1];

@@ -29,7 +29,7 @@ test('P2 패딩 축마다 범위 — xMax/yMax(·Min) 가 축 칸에 · 없으�
   assert.deepEqual([attr(h, 'c-px', 'max'), attr(h, 'c-py', 'max'), attr(h, 'c-px', 'min'), attr(h, 'c-py', 'min')], ['160', '80', '0', '2']);
   const d = L.layoutPadSlotHTML({ xId: 'd-px', yId: 'd-py', x: 1, y: 1, max: 120 });
   assert.deepEqual([attr(d, 'd-px', 'max'), attr(d, 'd-py', 'max')], ['120', '120']);
-  assert.deepEqual(labels(h), ['Padding', '']);
+  assert.deepEqual(labels(h), ['', '']);   // ★기대 바뀜(S1 덧 · KNOWN:20 · 지디): Padding 칸 위 보이는 라벨 걷음(이름 = aria «Padding»)
 });
 
 test('P3 패딩 네 면 한 값 — 칸 하나(allId) · data-slot pad-all', () => {

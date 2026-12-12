@@ -283,7 +283,7 @@ test('P5c 디바이더 패널 Padding 절 «상하패딩»·«좌우패딩»', a
       x: !!slot?.querySelector('[data-field="layout-pad-x"] #dvd-padx-number'), y: !!slot?.querySelector('[data-field="layout-pad-y"] #dvd-pady-number'),
       old: [...(sec?.querySelectorAll('.prop-label') || [])].map((l) => l.textContent.trim()).filter((t) => /상하 ?패딩|좌우 ?패딩/.test(t)) };
   });
-  expect(o, '★디바이더 패딩 = 표준 패딩 슬롯 · 옛 줄 이름 0').toEqual({ label: 'Padding', x: true, y: true, old: [] });
+  expect(o, '★디바이더 패딩 = 표준 패딩 슬롯 · 옛 줄 이름 0').toEqual({ label: '', x: true, y: true, old: [] });   /* ★기대 바뀜(S1 덧 · KNOWN:20 · 지디 «Padding 라벨 혼자 줄 걷음»): 패딩 칸 위 보이는 라벨 «Padding» 걷음 · 이름 = input aria «Padding» */
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
