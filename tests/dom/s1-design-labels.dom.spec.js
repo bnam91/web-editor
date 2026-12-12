@@ -62,3 +62,27 @@ test('K4 글 블럭 Padding 절 — «Padding» 라벨 줄 걷음 · 가로·세
   expect(r.lab.filter((t) => t === 'Padding'), `칸 위 라벨 ${JSON.stringify(r.lab)}`).toEqual([]);
   expect(errs || [], (errs || []).join(' | ')).toEqual([]);
 });
+
+test('K4b 글 블럭 Padding 칸 위 빈 줄 0 — 라벨 span 이 비어도 높이 안 먹음(칸 top = 입력 top)', async ({ page }) => {
+  /* 지디 261212 K4 확인 덧: 0630a41da = 보이는 라벨 '' 인 <span></span> 남음 → 줄 높이 먹으면 «라벨 혼자 줄»이 빈 줄로 남음
+   *   잼 = 칸마다 (입력 상자 top − 칸 top) ≤ 1px · 칸 안 라벨 span 높이 0 · 줄 높이 = 로그(0.9.14 = 바탕 6db4f8248 판과 견줌 · 117f3f705 와 js/css 같음) */
+  const errs = await openBlock(page, "addTextBlock('body')", 'text-block');
+  await rpTabFor(page, '#txt-ph-number', 'design');
+  const r = await page.evaluate(() => {
+    const slot = document.getElementById('txt-ph-number')?.closest('.ui-lay-slot');
+    if (!slot) return null;
+    const cells = [...slot.querySelectorAll('.ui-s2-cell')].filter((c) => c.getClientRects().length && c.querySelector('input.prop-number'));
+    return {
+      gap: cells.map((c) => Math.round((c.querySelector('.prop-icon-input, input.prop-number').getBoundingClientRect().top - c.getBoundingClientRect().top) * 10) / 10),
+      spanH: cells.map((c) => [...c.children].filter((k) => k.tagName === 'SPAN' && !k.classList.contains('prop-xy-label')).map((k) => k.getBoundingClientRect().height)),
+      rowH: Math.round(slot.getBoundingClientRect().height * 10) / 10,
+    };
+  });
+  expect(r, '[전제] Padding 슬롯').not.toBeNull();
+  console.log(`K4b Padding 줄 높이 ${r.rowH}px · 칸 위 틈 ${JSON.stringify(r.gap)} · 라벨 span 높이 ${JSON.stringify(r.spanH)}`);
+  /* ★V(지수 261212 잰 수): 칸 자체 안쪽 틈 4px = 라벨 없던 상하 칸(바탕도 4)과 같은 몫 → «≤1px» 는 틀린 자 · 잣대 = 좌우 칸 틈 = 상하 칸 틈(빈 줄 0) · 바탕 [16,4] 빨 · 0630a41da [4,4] */
+  expect(r.gap.length, '[전제] 칸 둘').toBe(2);
+  expect(r.gap[0], `좌우 칸 위 빈 줄(상하 칸 대비) ${JSON.stringify(r.gap)}`).toBe(r.gap[1]);
+  expect(r.spanH.flat().every((h) => h === 0), `라벨 span 높이 ${JSON.stringify(r.spanH)}`).toBe(true);
+  expect(errs || [], (errs || []).join(' | ')).toEqual([]);
+});
