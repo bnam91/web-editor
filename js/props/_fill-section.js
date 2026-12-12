@@ -85,8 +85,8 @@ export const fillVarChipsHTML = (prefix, why) => (why === true
  *  std:true(409 ④ · 지디 (ㄱ) · 현빈 12384② · fill_v1.11 ②) = 머리 끝 접기 토글: 칠 없음 = 옛 ＋ 그대로 + aria-expanded=false(켬 = 더하기) · 칠 있음 = ${prefix}-toggle(접기/펴기만 · 현빈 13540 ①) */
 export function fillHeadToolsHTML({ prefix, on, std, addTitle = 'Add fill', offToggle }) {   // S1 덧(K2 · 샤샤 261212): ＋ aria·title 영어 «Add fill» · − «Remove fill»   // addTitle = ＋ title opt-in(341ⓐ 그리드 «블럭 배경 칠 더하기») · 안 주면 바이트 그대로
   /* offToggle(12777 R6 · 현빈 12821 · 에셋만 opt-in) — 칠 없음도 ＋ 대신 접힌 토글 꼴(fill_v1.11 «모든 블럭 ＋ → 접기») · id ${prefix}-add·배선 그대로(누름 = adapter.add = 칠 켬) · 안 주면 바이트 그대로 */
-  if (!on && std === true && offToggle === true) return `<button type="button" class="prop-chain-btn" id="${prefix}-add" data-part="end-slot"${_fillStdMark(std)} aria-expanded="false" aria-label="Fill 펼치기" title="Fill 펼치기">${FOLD_DN}</button>`;
-  if (on && std === true) return `<button type="button" class="prop-chain-btn" id="${prefix}-toggle" data-part="end-slot"${_fillStdMark(std)} aria-expanded="true" aria-label="Fill 접기" title="Fill 접기">${FOLD_UP}</button>`;
+  if (!on && std === true && offToggle === true) return `<button type="button" class="prop-chain-btn" id="${prefix}-add" data-part="end-slot"${_fillStdMark(std)} aria-expanded="false" aria-label="Expand fill" title="Expand">${FOLD_DN}</button>`;
+  if (on && std === true) return `<button type="button" class="prop-chain-btn" id="${prefix}-toggle" data-part="end-slot"${_fillStdMark(std)} aria-expanded="true" aria-label="Collapse fill" title="Collapse">${FOLD_UP}</button>`;
   return on ? '' : `<button type="button" class="prop-chain-btn prop-sec-add ui-fill-add" id="${prefix}-add" data-part="end-slot"${_fillStdMark(std)}${std === true ? ' aria-expanded="false"' : ''} aria-label="Add fill" title="${addTitle}">${PLUS}</button>`;
 }
 
@@ -120,7 +120,7 @@ export function wireFillSection({ prefix, adapter }) {
   if (tog && body) tog.addEventListener('click', () => {
     const open = tog.getAttribute('aria-expanded') !== 'true';
     body.hidden = !open; tog.setAttribute('aria-expanded', String(open)); tog.innerHTML = open ? FOLD_UP : FOLD_DN;
-    tog.setAttribute('aria-label', open ? 'Fill 접기' : 'Fill 펼치기'); tog.title = tog.getAttribute('aria-label');
+    tog.setAttribute('aria-label', open ? 'Collapse fill' : 'Expand fill'); tog.title = open ? 'Collapse' : 'Expand';   // S1 덧(지디 X7 공통 법): aria = 동사+대상 · title = 짧은 동사
   });
 }
 
