@@ -2,8 +2,8 @@
  *  정답 = 아이맥 ~/Downloads/goditor-0915-comp/ctgt/<번호>.tsv(13 열) 줄 그대로 — 목표 탭 Component 줄만:
  *   ① 칸 있음(조건부 칸·공용 «sticker» 줄 = 그 꼴에서 그려질 때만) ② 줄 라벨 = 11 열 첫 «라벨 «영어»»(LABEL-DISAMBIG-0915-EN · 지디 판정 넷 묶음)
  *   ③ 끝 슬롯(.prop-chain-btn[data-part="end-slot"]) = 글 0 + title 영어(Y5 주사위 · Y8 ＋ · ↺ · star+PLUS) ④ 흐림 = aria-disabled + 까닭 title · disabled 속성 0
- *   ⑤ Component 보기 절 차례 = ctgt 줄 차례(목표 절) ⑥ Component 보기 보이는 글 한글 0(P13) ⑦ 앱에 없는 칸 = 없음 ⑧ 콘솔 오류 0 ⑨ 값 낱말 영어(VALS)
- *  ★지금 앱(c249b77b9)엔 빨강이 맞음 — 시험 먼저(앱 손 = LANE-IMPL-f6-0915.md) · 판 0 · 데이터 = gen(ctgt 59 7eba5a5f · 60 c4cf750d · 61 0abd50bf · 60′ 8d03bdab · 62 1c4d254e · 63/64 d9bdd3e1 · 73′ 4f383790(값 덧) · 앞 62 b55e5476 · 63/64 a8c63221 · 65 b2f5e5b4 · 66 478ec272 · 73 4bfeea97) */
+ *   ⑤ Component 보기 절 차례 = ctgt 줄 차례(목표 절) ⑥ Component 보기 보이는 글 한글 0(P13) ⑦ 앱에 없는 칸 = 없음 ⑧ 콘솔 오류 0 ⑨ 값 낱말 영어(VALS) ⑩ 즐겨찾기 ✕ Delete(Remove/Delete 법)
+ *  ★지금 앱(c249b77b9)엔 빨강이 맞음 — 시험 먼저(앱 손 = LANE-IMPL-f6-0915.md) · 판 0 · 데이터 = gen(ctgt 59 0a003fc3 · 60 0673f554 · 61 00ac58ba · 62 a98601b3 · 63/64 363435eb · 65 a55af87c · 66 6fac16ee · 73 4f383790 · 굽기 전 문 미리 12-12) · 앞 62 b55e5476 · 63/64 a8c63221 · 65 b2f5e5b4 · 66 478ec272 · 73 4bfeea97) */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 const { rpTab } = require('./_comp-tab.js');
@@ -1365,6 +1365,9 @@ for (const [n, g] of Object.entries(GOLD)) {
       }
     }
     for (const id of g.absent) expect(R.F[id], `${n} ⑦ 앱에 없는 칸 #${id} = 없음`).toBeNull();
+    /* ⑩ 즐겨찾기 ✕(.stk-fav-del) = 통째 지우기 → title «Delete» · 글 0(지디 Remove/Delete 법 10:0x · 즐겨찾기 있을 때만) */
+    const fd = await page.evaluate(() => [...document.querySelectorAll('#panel-right .stk-fav-del')].map((e) => ({ t: e.getAttribute('title') || e.getAttribute('aria-label') || '', own: e.textContent.trim() })));
+    for (const [i, x] of fd.entries()) { expect(x.t, `${n} ⑩ .stk-fav-del[${i}] title Delete`).toBe('Delete'); expect(x.own, `${n} ⑩ .stk-fav-del[${i}] 글 0(✕ 아이콘)`).toBe(''); }
     /* ⑨ 값 낱말 = 영어(P13-REMAIN) */
     for (const v of VALS[n] || []) {
       const got = await readVals(page, v.id);
