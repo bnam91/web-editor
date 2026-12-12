@@ -23,10 +23,10 @@ goldenBlock('annotation', { add: ADD, cls: 'annotation-block', blockTitle: 'Anno
     { line: 5, f: 'annot-lb-on · annot-label-border-{color,hex,alpha} · annot-border-w-num · annot-lb-more', sec: BORDER, ord: 2, ids: ['annot-lb-on', 'annot-border-w-num'], labels: [], endSlot: false, dim: false, parity: false },
     /* 6 = 선 꼴 팝오버(열어야 보임 · id 없는 칸) — 목표 꼴 «막힘 = aria-disabled + 까닭만» = 팝오버 여는 손 정해지면 켬 */
     { line: 6, f: '선 꼴 팝오버(점선 길이·간격·Miter 각도 · 꼭짓점 단추)', sec: BORDER, ord: 2, ids: [], labels: [], endSlot: false, dim: true, parity: true },
-    /* 7 = 끝 모양 격자 8(그림 지킴) · P14 id 채움 annot-shape-<key> · pipe·slash title «Bar»·«Slash»(지디 OK) */
+    /* 7 = 끝 모양 격자 8(그림 지킴) · 줄 라벨 «End shape»(V26 P12 G · L38·L39 짝 · ctgt annotation 11 열) · P14 id 채움 annot-shape-<key> · pipe·slash title «Bar»·«Slash»(지디 OK) */
     { line: 7, f: '#annot-shape-group 단추 8(circle·glow·square·triangle·arrowhead·pipe·slash·none)', sec: ENDS, ord: 2,
       ids: ['annot-shape-circle', 'annot-shape-glow', 'annot-shape-square', 'annot-shape-triangle', 'annot-shape-arrowhead', 'annot-shape-pipe', 'annot-shape-slash', 'annot-shape-none'],
-      labels: [], title: 'Bar', endSlot: false, dim: false, parity: false, vis: [{ sel: '#annot-shape-group .prop-align-btn', min: 8 }] },
+      labels: ['End shape'], title: 'Bar', endSlot: false, dim: false, parity: false, vis: [{ sel: '#annot-shape-group .prop-align-btn', min: 8 }] },
     { line: 8, f: 'annot-anchor-size-num', sec: ENDS, ord: 4, ids: ['annot-anchor-size-num'], labels: ['End size'], endSlot: false, dim: false, parity: false },
     { line: 9, f: 'annot-anchor-rot-num · annot-anchor-rot-reset(끝 슬롯 ↺)', sec: ENDS, ord: 4, ids: ['annot-anchor-rot-num', 'annot-anchor-rot-reset'], labels: ['End rotation'], title: 'Reset to auto', endSlot: true, dim: false, parity: false },
     { line: 10, f: 'annot-label-dx · annot-label-dy · annot-label-reset(끝 슬롯 ↺)', sec: OFFS, ord: 6, ids: ['annot-label-dx', 'annot-label-dy', 'annot-label-reset'], labels: ['Label X', 'Label Y'], title: 'Reset to auto', endSlot: true, dim: false, parity: false },
