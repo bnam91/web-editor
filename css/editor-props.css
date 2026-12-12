@@ -1273,7 +1273,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .prop-line-card.expanded .lrl-line-toggle { color: var(--ui-accent-primary); }
 
 /* 셀별 카드 (Laurel NxM 그리드) */
-.prop-cell-card, .ui-item-group > .ui-item {   /* S1b C1·C15(지디): 항목 = 효과 카드와 같은 상자·몸 여백 */
+.prop-cell-card, .ui-item-group > .ui-item, .ui-item-group {   /* S1b C1·C15(지디): 항목 = 효과 카드와 같은 상자·몸 여백 · C1b(f3 · 지디 05:5x): 묶음 바깥 상자도 같은 값(두 겹) */
   background: var(--ui-bg-card);
   border: 1px solid var(--ui-border);
   border-radius: 6px;
@@ -1299,7 +1299,8 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
   transition: background 0.1s;
 }
 .prop-cell-card-header:hover, .ui-item-head:hover { background: var(--ui-bg-hover); }   /* S1b ◑ 머리 hover */
-.ui-item-head > .ui-item-name { width: auto; flex: 1 1 auto; min-width: 0; }   /* S1b C4: 이름이 남는 폭을 먹어 ▲▼− 가 오른쪽 끝(prop-label 고정 폭 풂) */
+.ui-item-head > .ui-item-name { width: auto; flex: 1 1 auto; min-width: 0; }
+.ui-item-head[aria-expanded="false"] { margin-bottom: 0; }   /* S1b C1c(f3): 접힌 카드 = 머리만(.prop-row 아래 여백 걷음 · 펼치면 그대로) */   /* S1b C4: 이름이 남는 폭을 먹어 ▲▼− 가 오른쪽 끝(prop-label 고정 폭 풂) */
 .prop-cell-card.expanded .prop-cell-card-header { margin-bottom: 8px; }
 .prop-cell-card-title {
   font-size: var(--ui-fs-base);
