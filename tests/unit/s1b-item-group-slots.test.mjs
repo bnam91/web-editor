@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import crypto from 'node:crypto';
 
 const ROOT = process.env.IG_ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const REL = path.join('js', 'props', '_item-group.js');
@@ -95,4 +96,14 @@ test('S1b-⑰ [기본] 옵션 안 줌 / undefined = 기본과 같음 · 이름 �
   assert.deepEqual(items(base({}).body).map(nameOf), ['Cell 1', 'Cell 2', 'Cell 3'], '기본 이름 «Cell N» 그대로');
   assert.deepEqual(items(base({}).body).map((it) => checksOf(it).length), [0, 0, 0], '기본 머리 check 0');
   assert.deepEqual(items(base({}).body).map(ariaOf)[0], ['Cell 1 Move up', 'Cell 1 Move down', 'Remove cell'], '기본 aria — ▲▼ 그대로 · − = «Remove <noun>» 소문자 명사(지디 261213 01:3x · «Cell 1 Remove» ✗)');
+});
+
+/* ⑱ 양성대조(지디 261213 01:4x) — 기본 꼴에서 aria-label 값만 지우면 나머지 바이트 = 지금(498222c13) 그대로 · 지문 = sha256 앞 16 */
+const noAria = (o) => JSON.stringify(o).replace(/aria-label=\\"[^"\\]*\\"/g, 'aria-label=\\"\\"');
+const FP18 = ['8f2f1db1d816cc83', '4b6652315300242d', '8708bbacb47aa228'];   // 498222c13 에서 잰 값(셋 · 하나 · reorder:false)
+const fp = (o) => crypto.createHash('sha256').update(noAria(o)).digest('hex').slice(0, 16);
+test('S1b-⑱ [양성대조] 기본 꼴 = aria-label 값 뺀 나머지 바이트 그대로(셋 · 하나 · reorder:false)', () => {
+  assert.ok(has, '[전제] 파일');
+  const g = (o, n) => IG.itemGroupHTML({ prefix: 'tst', kind: 'Cell', items: Array.from({ length: n }, (_, i) => ({ body: `<i id="tst-own-${i + 1}"></i>` })), ...o });
+  assert.deepEqual([fp(g({}, 3)), fp(g({}, 1)), fp(g({ reorder: false }, 3))], FP18, '지문(aria-label 값 뺌) = 498222c13 그대로');
 });
