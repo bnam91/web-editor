@@ -26,7 +26,7 @@ const ROWS = [
    "label-bg-none"
   ],
   "labels": [
-   "None"
+   "Tag fill"
   ],
   "endSlot": false,
   "dimIds": [],
