@@ -23,14 +23,33 @@ const walk = (dir) => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true
 const JS = walk('js');
 const PROPS_SHARED = JS.filter((f) => /^js[\\/]props[\\/]_[^\\/]+\.js$/.test(f));
 
-/* 모듈을 vm 에 올려 export 값을 «진짜로» 받는다(.js = CJS 로 읽혀 import() 못 함 · import 줄은 걷음 — 머리에서 부르는 것 0 인 공용 파일만) */
+/* 모듈을 vm 에 올려 export 값을 «진짜로» 받는다(.js = CJS 로 읽혀 import() 못 함 · import 줄은 걷음 — 머리에서 부르는 것 0 인 공용 파일만)
+ *   ★S(261212 · 네갭 301138ad3 위): js/props 안 상대 import({ A, B as C } from './x.js') = 그 파일 export 값을 넣어 줌(_fill-section → _helpers MINUS_ICON_SVG) · 돌림 = 걸린 파일 다시 안 읽음 */
+const _EXP = new Map();
+function importsOf(rel, src) {
+  const inj = {};
+  for (const m of src.matchAll(/^import\s*\{([^}]*)\}\s*from\s*['"](\.{1,2}\/[^'"]+)['"]/gm)) {
+    const dep = path.join(path.dirname(rel), m[2]);
+    if (!fs.existsSync(path.join(ROOT, dep))) continue;
+    if (_EXP.get(dep) === null) continue;   // 돌고 있는 중(돌림)
+    const x = exportsOf(dep);
+    for (const part of m[1].split(',').map((t) => t.trim()).filter(Boolean)) { const [a, b] = part.split(/\s+as\s+/); if (x && a in x) inj[b || a] = x[a]; }
+  }
+  return inj;
+}
 function exportsOf(rel) {
+  if (_EXP.has(rel)) return _EXP.get(rel);
+  _EXP.set(rel, null);
+  const x = _exportsOf(rel); _EXP.set(rel, x); return x;
+}
+function _exportsOf(rel) {
   let src = read(rel);
+  const inj = importsOf(rel, src);
   const names = [...src.matchAll(/^export\s+(?:const|let|var|function\*?|class)\s+([A-Za-z_$][\w$]*)/gm)].map((m) => m[1]);
   const listed = [...src.matchAll(/^export\s*\{([^}]*)\}/gm)].flatMap((m) => m[1].split(',').map((s) => s.trim().split(/\s+as\s+/)).filter((p) => p[0]));
   src = src.replace(/^import[\s\S]*?from\s*['"][^'"]+['"];?/gm, '').replace(/^export\s*\{[^}]*\};?/gm, '').replace(/^export\s+(default\s+)?/gm, '');
   const stub = new Proxy(function () {}, { get: (t, k) => (k === 'readyState' ? 'complete' : k === Symbol.toPrimitive ? () => '' : stub), apply: () => null });   // 머리에서 도는 boot() 류가 DOM 을 만져도 안 죽게(값은 안 씀)
-  const ctx = { window: stub, document: stub, navigator: stub, requestAnimationFrame: () => 0, setTimeout: () => 0, console };
+  const ctx = { window: stub, document: stub, navigator: stub, requestAnimationFrame: () => 0, setTimeout: () => 0, console, ...inj };
   const pairs = names.map((n) => [n, n]).concat(listed.map(([a, b]) => [b || a, a])).map(([k, v]) => `${JSON.stringify(k)}: typeof ${v} === 'undefined' ? undefined : ${v}`);   // export { X } from … = 걷은 import 라 없음
   vm.runInNewContext(`${src}\n;globalThis.__x = { ${pairs.join(', ')} };`, ctx, { filename: rel });
   return ctx.__x;
@@ -41,12 +60,8 @@ const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'
 const REF = {   // 바탕 6db4f8248 의 그 const 글 그대로(_fill-section.js:14 · _stroke-section.js:330 · :66)
   MINUS: '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 6h8"/></svg>',
   SWAP_ICON: '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h8M8 2l2 2-2 2M10 8H2M4 6L2 8l2 2"/></svg>',
-  MORE_ICON: null,   // 아래에서 바탕 꼴 그대로 읽음(글이 길어 한 줄 옮김 실수 막기 · 그 줄이 없어졌으면 export 쪽에서 찾음)
+  MORE_ICON: '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M3 1.5v9M9 1.5v9"/><circle cx="3" cy="4" r="1.3" fill="currentColor"/><circle cx="9" cy="8" r="1.3" fill="currentColor"/></svg>',   // ★S(261212): 바탕 _stroke-section.js:66 글 그대로(git show 6db4f8248) — 현재 파일에서 읽던 꼴은 옮긴 뒤 [전제] 빨강
 };
-{
-  const m = /const MORE_ICON = '([^']+)'/.exec(read('js/props/_stroke-section.js')) || /export const MORE_ICON = '([^']+)'/.exec(read('js/props/_stroke-section.js'));
-  REF.MORE_ICON = m ? m[1] : null;
-}
 const SHARED_EXPORTS = Object.fromEntries(PROPS_SHARED.map((f) => [f, exportsOf(f)]));
 for (const [name, svg] of Object.entries(REF)) {
   test(`S1-① ${name} — 그 svg 글 그대로 내보내는 export 가 js/props/_*.js 에 있다`, () => {
@@ -86,7 +101,8 @@ for (const [key, body] of Object.entries(NEW)) {
     assert.match(HELPERS[hit[0]], /^<svg\b[^>]*viewBox="0 0 16 16"[^>]*>[\s\S]*<\/svg>$/, `${key} = 온 svg(viewBox 16)`);
   });
   test(`S1-② ${key} — 블럭 파일 안 정의 0(몸 글 = js 안 _helpers.js 한 곳)`, () => {
-    const at = JS.filter((f) => stripComments(read(f)).includes(body));
+    const fp = body.split(F)[0];   // ★V(261212 · 지디 검토): 소스는 ${F} 를 변수로 쓰므로(DICE_ICON_SVG = _ico(`…${_F}…`)) 첫 덧칠 앞까지 글로 찾음 · F 없는 몸 = 몸 통째 그대로
+    const at = JS.filter((f) => stripComments(read(f)).includes(fp));
     assert.deepEqual(at, [path.join('js', 'props', '_helpers.js')]);
   });
 }
@@ -126,19 +142,30 @@ test('S1-④ 글·숫자 칸 <input type=text|number> 에 네이티브 disabled 
     for (const m of s.matchAll(/<input\b[^>]*>/g)) {
       const tag = m[0];
       if (!/type="(text|number)"/.test(tag)) continue;
-      if (/(^|[^-\w])disabled\b/.test(tag.replace(/aria-disabled="[^"]*"/g, ''))) bad.push(`${f}:${s.slice(0, m.index).split('\n').length}`);
+      if (/(?<=[\s'"`])disabled\b(?!\s*\?)/.test(tag.replace(/aria-disabled="[^"]*"/g, ''))) bad.push(`${f}:${s.slice(0, m.index).split('\n').length}`);
     }
   }
   assert.deepEqual(bad, []);
 });
 test('S1-④ prop-grid 흐림(grdDim) 두 곳 = el.disabled = true 0(aria-disabled 만)', () => {
-  const lines = read('js/props/prop-grid.js').split('\n').map((l, i) => [i + 1, l]).filter(([, l]) => /dataset\.grdDim\s*=/.test(l) && /\bel\.setAttribute\('aria-disabled'/.test(l));
+  const lines = read('js/props/prop-grid.js').split('\n').map((l, i) => [i + 1, l]).filter(([, l]) => /\bel\.dataset\.grdDim\s*=/.test(l));   // ★V(261212): 흐림 줄 = el.dataset.grdDim 쓰는 줄(aria 를 setFieldOff 로 옮겨도 잡힘)
   assert.ok(lines.length >= 2, `[전제] 흐림 줄 ${lines.length}`);
   assert.deepEqual(lines.filter(([, l]) => /\bel\.disabled\s*=\s*true/.test(l)).map(([n]) => `prop-grid.js:${n}`), []);
+  assert.deepEqual(lines.filter(([, l]) => !/setAttribute\('aria-disabled', 'true'\)|setFieldOff\(el, true\)/.test(l)).map(([n]) => `prop-grid.js:${n}`), [], '흐림 줄 = aria-disabled(직접 또는 setFieldOff)');
+});
+test('S1-④ setFieldOff(글 칸, true) = readOnly + aria-disabled · 네이티브 disabled 0 (덧 · 261212)', () => {
+  const H = SHARED_EXPORTS[path.join('js', 'props', '_helpers.js')];
+  if (typeof H.setFieldOff !== 'function') return;   // 이 함수를 안 쓰는 고침이면 위 줄 단언이 잰다
+  for (const type of ['text', 'number']) {
+    const at = {}; const el = { tagName: 'INPUT', type, disabled: false, readOnly: false, setAttribute(k, v) { at[k] = v; }, removeAttribute(k) { delete at[k]; }, getAttribute(k) { return at[k] ?? null; } };
+    H.setFieldOff(el, true);
+    assert.deepEqual([el.disabled, el.readOnly, at['aria-disabled']], [false, true, 'true'], type);
+  }
 });
 test('S1-④ Fill 색 칸 흐림 = pointer-events:none 0(까닭 title 보임 · editor-props.css)', () => {
   const css = read('css/editor-props.css');
-  const bad = [...css.matchAll(/([^{}]*\.prop-color-field\[aria-disabled="true"\][^{}]*)\{([^}]*)\}/g)].filter((m) => /pointer-events\s*:\s*none/.test(m[2])).map((m) => m[1].trim().slice(-80));
+  const bad = [...css.matchAll(/([^{}]*\.prop-color-field\[aria-disabled="true"\][^{}]*)\{([^}]*)\}/g)].filter((m) => /pointer-events\s*:\s*none/.test(m[2]))
+    .filter((m) => m[1].split(',').some((sel) => /\.prop-color-field\[aria-disabled="true"\]\s*$/.test(sel.trim()))).map((m) => m[1].trim().slice(-80));   // ★V(261212 · 지디 검토): 칸 «자체» 만(안쪽 input·button 막음은 칸 hover = title 보임 그대로)
   assert.deepEqual(bad, []);
 });
 test('S1-④ 0.9.14 editor.js 맨 글자 가드(_dimPressed) 그대로 [지킴]', () => {
