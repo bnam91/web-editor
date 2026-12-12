@@ -47,7 +47,7 @@ export function strokeSectionHTML({ prefix, color, alpha, width, maxWidth = 80, 
           ${noColor ? '' : `<div class="prop-color-row ui-s2-layer">${colorField}</div>`}
           <div class="ui-s2-main prop-row"${endCol ? ' data-end-col' : ''}>
             ${noAlign ? '' : `<div class="ui-s2-cell"><span>Position</span><select class="prop-select" id="${prefix}-align" data-part="select" data-field="stroke-align" aria-label="Position"${blocked}>${STROKE_ALIGNS.map(([v, t]) => `<option value="${v}"${v === align ? ' selected' : ''}>${t}</option>`).join('')}</select></div>`}
-            <div class="ui-s2-cell"><span>Weight</span><div class="prop-icon-input" data-part="number" data-field="stroke-width"><span class="prop-xy-label" title="Weight">${W_ICON}</span><input type="number" id="${widthId || `${prefix}-width`}" min="${minWidth}" max="${maxWidth}" step="${step}" value="${sides?.mixed || mixed ? '' : width}"${sides?.mixed || mixed ? ' placeholder="Mixed" data-empty="invalid"' : ''} aria-label="굵기"></div></div>${_mainEnd(prefix, pop, sides)}
+            <div class="ui-s2-cell"><span>Weight</span><div class="prop-icon-input" data-part="number" data-field="stroke-width"><span class="prop-xy-label" title="Weight">${W_ICON}</span><input type="number" id="${widthId || `${prefix}-width`}" min="${minWidth}" max="${maxWidth}" step="${step}" value="${sides?.mixed || mixed ? '' : width}"${sides?.mixed || mixed ? ' placeholder="Mixed" data-empty="invalid"' : ''} aria-label="Weight"></div></div>${_mainEnd(prefix, pop, sides)}
           </div>
         </div>${sides ? sidesSlotHTML({ prefix, ...sides }) : ''}${slotsBelow}
       </div>`;
@@ -93,7 +93,7 @@ export function strokePopHTML({ prefix, styles = null, style = 'solid', styleId 
   return `<button type="button" class="prop-chain-btn ui-stroke-more" id="${prefix}-more" aria-haspopup="dialog" aria-expanded="false" aria-label="Stroke settings">${MORE_ICON_SVG}</button>
             <div class="ui-stroke-pop" id="${prefix}-pop" role="dialog" aria-label="Stroke settings" hidden>
               <div class="ui-stroke-pop-head"><span class="ui-stroke-pop-title">Stroke settings</span><button type="button" class="prop-chain-btn ui-stroke-pop-close" aria-label="Close">×</button></div>
-              <div class="prop-row ui-stroke-pop-row"><span class="prop-label">Style</span><select class="prop-select" id="${styleId || `${prefix}-style`}" data-part="select" data-field="stroke-style" aria-label="스타일"${isLive ? '' : dis(styleWhy)}>${opts}</select></div>
+              <div class="prop-row ui-stroke-pop-row"><span class="prop-label">Style</span><select class="prop-select" id="${styleId || `${prefix}-style`}" data-part="select" data-field="stroke-style" aria-label="Style"${isLive ? '' : dis(styleWhy)}>${opts}</select></div>
               ${num('stroke-dash', 'Dash', lk.dash, live.dash, why, '', 'Dash length')   /* 지디 01:0x: 보이는 글 Dash · title/aria Dash length */}${num('stroke-gap', 'Gap', lk.gap, live.dash, why)}
               <div class="prop-row ui-stroke-pop-row"${capAlways ? '' : ` data-when="dashed"${dashed ? '' : ' hidden'}`}><span class="prop-label">${capLabel}</span>${btns('stroke-cap', CAP_OPTS, lk.cap, live.cap, why)}</div>
               <div class="prop-row ui-stroke-pop-row"><span class="prop-label">Join</span>${btns('stroke-join', JOIN_OPTS, lk.join, live.join, jw)}</div>
@@ -265,7 +265,7 @@ const _even = (std) => ({ top: std, right: std, bottom: std, left: std });
 export function sidesSlotHTML({ prefix, w = null, std = 0, open = false }) {
   const ww = w || _even(std), custom = !!w;
   const btn = (key, kind, active, label, icon) => `<button type="button" class="prop-type-btn ui-edge-btn${active ? ' active' : ''}" ${kind}="${key}" aria-pressed="${active}" aria-label="${label}" title="${label}">${icon}</button>`;
-  const presets = [['all', 'All', EDGE_ICON.outer, !custom && std > 0], ['none', 'None', EDGE_ICON.none, custom && SIDE_NAMES.every((s) => ww[s] === 0)], ['custom', '사용자', SIDES_ICON, custom]]
+  const presets = [['all', 'All', EDGE_ICON.outer, !custom && std > 0], ['none', 'None', EDGE_ICON.none, custom && SIDE_NAMES.every((s) => ww[s] === 0)], ['custom', 'Custom', SIDES_ICON, custom]]
     .map(([k, l, i, a]) => btn(k, 'data-edge-preset', a, l, i)).join('');
   const edges = SIDE_NAMES.map((s) => btn(s, 'data-stroke-edge', ww[s] > 0, SIDE_LABEL[s], EDGE_ICON[s])).join('');
   const nums = SIDE_NAMES.map((s) => `<div class="prop-icon-input" data-part="number" data-field="stroke-width-${s}"><span class="prop-xy-label" title="${SIDE_LABEL[s]}">${EDGE_ICON[s]}</span><input type="number" id="${prefix}-w-${s}" min="0" max="80" value="${ww[s]}" aria-label="${SIDE_LABEL[s]} 굵기"></div>`).join('');
