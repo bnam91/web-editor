@@ -35,7 +35,7 @@ test('G20-a 그림 없음 — Content 한 절 · Image 줄 끝 슬롯 «Choose i
     '★20:6 라벨 «Add block»(머리 ＋ 이름 · ctgt 11 열 라벨 · f4 검토 ①)').toBe('Add block');
 });
 
-test('G20-b 그림 있음 — 같은 Image 줄 끝 슬롯 셋(Replace · Remove .danger · Adjust)', async ({ page }) => {
+test('G20-b 그림 있음 — 같은 Image 줄 끝 슬롯 셋(Replace · Remove − · Adjust)', async ({ page }) => {
   await openPanel(page, { ...OPEN, prep: "b.classList.add('has-image');" });
   S(await hangul(page), '★보이는 한글 0').toEqual([]);
   const f = await facts(page, ['icb-replace-btn', 'icb-remove-btn', 'icb-pos-btn']);
@@ -50,7 +50,7 @@ test('G20-b 그림 있음 — 같은 Image 줄 끝 슬롯 셋(Replace · Remove 
     else S(x.text, '★20:4 icb-pos-btn 아이콘 단추 = 글 0(지디 ①)').toBe('');   // 그림(svg) = 아래 fixme
   }
   S(new Set(Object.keys(want).map((id) => f[id].rowKey)).size, '★20:3·4 셋이 한 줄(Image)').toBe(1);
-  S(f['icb-remove-btn'].cls, '★20:3 빼기 = .danger').toMatch(/\bdanger\b/);
+  S([f['icb-remove-btn'].title, f['icb-remove-btn'].name], '★20:3 빼기 = imgPickRow 끝 슬롯 − · title «Remove» · aria «Remove image»').toEqual(['Remove', 'Remove image']);   // ★V 기대 바뀜(지디 18:5x S1c 꼴 · 옛 .danger 글 단추)
 });
 
 /* ★판정 대기(지디 ① 07:0x) — 20:4 icb-pos-btn 그림: 정본 아이콘 없음 → 새 svg 0 · NEW-ICON-ASK-0915 #1(이미지 편집) 현빈 답 대기 → 답 나면 fixme 걷음 */
