@@ -11,7 +11,7 @@ const open = (mode) => async (page) => {
   /* ★마른 판(B 06:44) [전제] 빨 3 고침: goldenBlock 은 pre 뒤에 Component 탭으로 감 → 글/그림 세그(content = Component 탭)를 누르기 전 그 탭으로 */
   if (mode) { await rpTab(page, 'component'); await page.locator(`#annot-label-mode-group [data-mode="${mode}"]`).click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); }
 };
-const BORDER = { key: 'special', title: 'Label Border' }, ENDS = { key: 'special', title: 'Endpoints' }, OFFS = { key: 'special', title: 'Label Offset' };
+const BORDER = { key: 'special', title: 'Label Stroke' }   /* PREBAKE 261212: X19 Border 낱말 0 → ctgt annotation 7d6e29fa */, ENDS = { key: 'special', title: 'Endpoints' }, OFFS = { key: 'special', title: 'Label Offset' };
 
 /* 글 라벨(기본 꼴) — ctgt 2·3·5~10 */
 goldenBlock('annotation', { add: ADD, cls: 'annotation-block', blockTitle: 'Annotation', pre: open(null),
