@@ -515,3 +515,6 @@ ft-restore-remeasures-at-other-width.dom.spec.js:112 X0   빨강 1/1 (u6m 전수
 
 ## 2026-12-12 · 유닛 tests/unit/figma-fill-hidden-f7.test.mjs R2·R5(srv 부하 판) — 이름 ＋ 수 ＋ 근거(부하 · 지디 판정)
 - `figma-fill-hidden-f7.test.mjs:118` R2 · `:393` R5 — srv 유닛 판(load 5~6)에서 한 칸 45~100 s(시간 한도 가까이) · 같은 파일 홀로 44/44 초 · 19 s ⇒ 부하 의존 · 내용 결함 아님. 시험 손 0(단언·시간 한도 그대로 · 이 줄만). 근거 출처 = 탑 261212(지디 판정) · 판 시각은 그 보고.
+
+## 2026-12-13 · 유닛 tests/unit/sec-figma-relay-origin.test.js WP — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `sec-figma-relay-origin.test.js:112` WP «[양성대조] 검사 줄만 뺀 사본 중계엔 W1~W3 Origin 이 붙는다» — 아이맥 유닛 전수(npm test · 정답지 가지 tp/0915-golden-f3-trunc-32a0 · 시험 파일만 바뀐 판) 1/4 빨강(«W1 검사 없이도 막혔다 … {"ok":false,"status":404}») · 같은 판 그 파일 홀로 ×2 0/2(9/9 초). 시험 손 0(이 줄만 · imac-탑-f3 · 탑 261213 04:2x).
