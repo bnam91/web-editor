@@ -654,7 +654,7 @@
 }
 
 /* ── Panel Tabs ── */
-.panel-tabs {
+.panel-tabs, .ui-item-tabs {   /* S1b ◑ 탭 가로 한 줄(항목 탭 = 패널 탭과 같은 줄 꼴) */
   display: flex; flex-shrink: 0;
   border-bottom: 1px solid var(--ui-bg-hover);
   background: var(--ui-bg-base);

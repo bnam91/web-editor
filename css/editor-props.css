@@ -1273,7 +1273,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .prop-line-card.expanded .lrl-line-toggle { color: var(--ui-accent-primary); }
 
 /* 셀별 카드 (Laurel NxM 그리드) */
-.prop-cell-card {
+.prop-cell-card, .ui-item-group > .ui-item {   /* S1b C1·C15(지디): 항목 = 효과 카드와 같은 상자·몸 여백 */
   background: var(--ui-bg-card);
   border: 1px solid var(--ui-border);
   border-radius: 6px;
@@ -1298,7 +1298,8 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
   border-radius: 4px;
   transition: background 0.1s;
 }
-.prop-cell-card-header:hover { background: var(--ui-bg-hover); }
+.prop-cell-card-header:hover, .ui-item-head:hover { background: var(--ui-bg-hover); }   /* S1b ◑ 머리 hover */
+.ui-item-head > .ui-item-name { width: auto; flex: 1 1 auto; min-width: 0; }   /* S1b C4: 이름이 남는 폭을 먹어 ▲▼− 가 오른쪽 끝(prop-label 고정 폭 풂) */
 .prop-cell-card.expanded .prop-cell-card-header { margin-bottom: 8px; }
 .prop-cell-card-title {
   font-size: var(--ui-fs-base);
@@ -1523,7 +1524,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .ui-stroke-pop .ui-stroke-pop-btns { display: flex; gap: var(--ui-space-1); }
 .ui-stroke-pop .ui-stroke-pop-btns > .prop-type-btn { flex: 1 1 0; }
 .ui-stroke-pop-unit { color: var(--ui-text-dim); font-size: var(--ui-fs-10); }
-.ui-stroke-pop [aria-disabled="true"] { opacity: var(--ui-disabled-opacity); cursor: not-allowed; }
+.ui-stroke-pop [aria-disabled="true"], .ui-item-head > .prop-icon-btn[aria-disabled="true"] { opacity: var(--ui-disabled-opacity); cursor: not-allowed; }   /* S1b C12 막힌 첫 ▲·끝 ▼(f3) */
 .ui-stroke2 .ui-stroke-more[aria-expanded="true"] { background: var(--ui-bg-hover); color: var(--ui-accent); }
 /* 단계 4 edge-select 슬롯 — 묶음 한 줄 · 변 한 줄(시안 strokestd2 9·12 · 단추 = 같은 칸 크기) */
 .ui-edge-grid { display: flex; flex-direction: column; gap: var(--ui-space-1); margin-bottom: var(--ui-space-1_5); }
