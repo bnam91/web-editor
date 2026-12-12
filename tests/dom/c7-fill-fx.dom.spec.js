@@ -65,13 +65,13 @@ test('F2 에셋 14 — 체커 줄 = [체커 | 체크 배경으로 두기] + 톤 
 test('F3 에셋 — Fill 머리 접기 토글 옆 «어두운 막» 켬/끔 · data-overlay · .asset-overlay · 슬라이더 0', async ({ page }) => {
   const errs = await scene(page, "addAssetBlock('standard')", 'asset-block');
   const head = fillSec(page).locator(':scope > .prop-sec-head');
-  const ov = head.locator('button[aria-label="어두운 막"]');
+  const ov = head.locator('button[aria-label="Dark overlay"]');   /* ★기대 바뀜(S1 덧 · 지디): 어두운 막 엔드슬롯 aria «Dark overlay» */
   await expect(ov, '★Fill 머리 «어두운 막» 단추 하나').toHaveCount(1);
   await expect(ov, '★보임').toBeVisible();
   expect(await ov.evaluate((b) => [b.dataset.part, b.getAttribute('aria-pressed'), [...b.parentElement.querySelectorAll('button, label.prop-chain-btn')].some((x) => x !== b && x.getClientRects().length)]), '★엔드슬롯 · 끔 기본 · 머리 다른 단추(접기/켬 토글) 옆').toEqual(['end-slot', 'false', true]);
   await ov.click();
   await expect.poll(() => page.evaluate(() => { const b = document.getElementById('c7b'); return [b.dataset.overlay ?? null, !!b.querySelector(':scope > .asset-overlay')]; }), { message: '★켬 = data-overlay true · 막 요소' }).toEqual(['true', true]);
-  await fillSec(page).locator(':scope > .prop-sec-head button[aria-label="어두운 막"]').click();
+  await fillSec(page).locator(':scope > .prop-sec-head button[aria-label="Dark overlay"]').click();   /* ★기대 바뀜(S1 덧 · 지디): 어두운 막 엔드슬롯 aria «Dark overlay» */
   await expect.poll(() => ds(page, 'overlay'), { message: '★끔 = false' }).toBe('false');
   expect(await page.locator('#panel-right input[type="range"][id*="overlay"]').count(), '★어두운 막 슬라이더 0').toBe(0);
   expect(errs, errs.join(' | ')).toEqual([]);

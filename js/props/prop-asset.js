@@ -98,7 +98,8 @@ export function showAssetProperties(ab) {
 
   /* C7 ④(현빈 13121 · 13123 · 8910 fill_v1.17) — 0.9.11 «어두운 막»(aded4a28a #asset-overlay-toggle · data-overlay · .asset-overlay) = Fill 머리 접기 토글 옆 엔드슬롯 켬/끔 · 슬라이더 0 · 세기 = css 기본 0.35(저장본 ovOpacity 는 그대로 그림) */
   const _ovOn = ab.dataset.overlay === 'true';
-  const _ovBtn = `<button type="button" class="prop-chain-btn${_ovOn ? ' active' : ''}" id="asset-overlay-toggle" data-part="end-slot" aria-pressed="${_ovOn}" aria-label="어두운 막" title="어두운 막 — 이미지 위에 어두운 막을 깔기 켬/끔(세기 고정)"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1.5" y="1.5" width="9" height="9" rx="1"/><path d="M1.5 6.5h9v3a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1z" fill="currentColor"/></svg></button>`;
+  // S1 덧(지디 · 0959a2eec 위): 어두운 막 엔드슬롯 = aria «Dark overlay» · title «Overlay»(그림 단추 · 보이는 글 0)
+  const _ovBtn = `<button type="button" class="prop-chain-btn${_ovOn ? ' active' : ''}" id="asset-overlay-toggle" data-part="end-slot" aria-pressed="${_ovOn}" aria-label="Dark overlay" title="Overlay"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1.5" y="1.5" width="9" height="9" rx="1"/><path d="M1.5 6.5h9v3a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1z" fill="currentColor"/></svg></button>`;
   const currentBgColor = ab.dataset.bgColor || '#a0a0a0';
   /* ★t4-15 에셋 체커 톤 — 정본은 이 dataset 하나(섹션 sec.dataset.checkerTone 과 같은 이름 · 다른 요소).
      키가 없으면 라이트 = 지금까지 저장된 프로젝트는 픽셀 동일(마이그레이션 0). ⛔전역 보기설정을 되살리지 마라. */
