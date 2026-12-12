@@ -247,7 +247,7 @@ const ROWS = [
   "sec": "special:Profile",
   "f": "bzf-pf-img · bzf-pf-file(숨은 file 입력) · bzf-pf-clear",
   "ids": [
-   "bzf-pf-img",
+   "bzf-pf-img-pick",   /* ★기대 바뀜(S1c 부품 id · ID-MAP-S1C-f3 39:17 · 지디 00:5x): 장면 = 새 버즈(프로필 그림 없음) = 빈 장면 → pick «Choose image»(그림 있으면 -swap) */
    "bzf-pf-file"
   ],
   "labels": [],
