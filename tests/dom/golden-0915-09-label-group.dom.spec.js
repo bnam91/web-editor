@@ -6,6 +6,30 @@ const { openBlock, judge } = require('./_golden-0915.js');
 const ROWS = [
  {
   "sec": "kind(Type 띠)",
+  "f": "lg-kind-group: H1 · H2 · H3 · Body · Cap · Bullet · Label(흐림) + Tags(눌림",
+  "ids": [
+   "lg-kind-group"
+  ],
+  "labels": [
+   "Text style"
+  ],
+  "endSlot": false,
+  "dimIds": [
+   "lg-kind-group"
+  ],
+  "part": "kindRow",
+  "values": [
+   {
+    "id": "lg-kind-group",
+    "words": [
+     "Tags"
+    ]
+   }
+  ],
+  "note": "ctgt 09:2 새 줄(md5 e7a7f2b9) · 고르개 통째 흐림 + 까닭(LG_NA.kind) · 미카사 TALL-CTGT-MISS 01~24 · 샤샤 판정 · 지디 OK 261212 · 06 kindRow 와 한 꼴"
+ },
+ {
+  "sec": "kind(Type 띠)",
   "f": "lg-style-select(프리셋 4)",
   "ids": [
    "lg-style-select"
@@ -40,14 +64,13 @@ const ROWS = [
  },
  {
   "sec": "special:Tag Group",
-  "f": "lg-kind-group: 왼쪽·가운데·오른쪽 정렬(kind|button)",
-  "ids": [
-   "lg-kind-group"
-  ],
+  "f": ".prop-align-group .prop-align-btn[data-align](왼쪽·가운데·오른쪽 정렬",
+  "ids": [],
   "labels": [],
   "endSlot": false,
   "dimIds": [],
-  "part": "alignBtn"
+  "part": "alignBtn",
+  "note": "★V: 칸 열쇠 lg-kind-group = 글 꼴 칩 묶음 id(0.9.14 prop-label-group.js:108) → 새 줄로 옮김 · 정렬 단추 id 없음(ctgt 09:5 열쇠 고침 e7a7f2b9)"
  },
  {
   "sec": "special:Tag Group",

@@ -5,6 +5,33 @@ const { test } = require('@playwright/test');
 const { openBlock, judge } = require('./_golden-0915.js');
 const ROWS = [
  {
+  "sec": "kind(Type 띠)",
+  "f": "kind|button H1 · H2 · H3 · Body · Cap · Bullet(글 꼴 칩 6",
+  "ids": [
+   "txt-kind"
+  ],
+  "labels": [
+   "Text style"
+  ],
+  "endSlot": false,
+  "dimIds": [],
+  "part": "kindRow",
+  "values": [
+   {
+    "id": "txt-kind",
+    "words": [
+     "H1",
+     "H2",
+     "H3",
+     "Body",
+     "Cap",
+     "Bullet"
+    ]
+   }
+  ],
+  "note": "ctgt 11:2 새 줄(md5 3ea06610) · 미카사 TALL-CTGT-MISS 01~24 · 샤샤 판정 · 지디 OK 261212 · 06 kindRow 와 한 꼴"
+ },
+ {
   "sec": "special:Bubble",
   "f": "bubble-style-select(스타일 3)",
   "ids": [
