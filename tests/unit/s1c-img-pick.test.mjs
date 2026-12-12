@@ -176,13 +176,14 @@ test('S1c-G4 mixed:true → 썸네일 = Design Mixed 견본(ui-fill-mixed · dat
   assert.equal(tags(h).filter((x) => x.at.class?.split(' ').includes('ui-img-name')).length, 0, '이름 0');
   assert.equal(tags(h).filter((x) => x.at['data-img-act'] === 'swap' || x.at['data-img-act'] === 'pick').length, 1, '⇄(또는 고르개) 하나');
 });
-test('S1c-G6 prefix 에 idx · attrs = 줄에 붙음 · 옛 class 남김(43 .cmp-row-img)', () => {
+test('S1c-G6 prefix 에 idx · attrs = 표지(data-*)로 줄에 붙음 · 줄 class = prop-row ui-img-pick', () => {
+  /* ★V(지디 261212 f3 읽기 덧 ①): 옛 class 를 줄에 달지 않음(블럭 = 줄마다 wireImgPickRow · 옛 위임 class 버림) → «옛 class 남김» 단언 걷고 «attrs 가 표지로 붙나» 로 */
   assert.ok(has, '[전제] 파일');
-  const row = tags(FULL({ prefix: 'cmp-r3', attrs: { 'data-idx': '3', class: 'cmp-row-img' } }))[0];
+  const row = tags(FULL({ prefix: 'cmp-r3', attrs: { 'data-idx': '3' } }))[0];
   assert.equal(row.at.id, 'cmp-r3-img-row');
   assert.equal(row.at['data-idx'], '3');
   const cl = (row.at.class || '').split(' ');
-  assert.ok(cl.includes('cmp-row-img') && cl.includes('prop-row') && cl.includes('ui-img-pick'), `class ${row.at.class}`);
+  assert.ok(cl.includes('prop-row') && cl.includes('ui-img-pick'), `class ${row.at.class}`);
   assert.equal(row.at['data-part'], 'img-pick');
 });
 
