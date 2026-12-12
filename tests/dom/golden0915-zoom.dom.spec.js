@@ -12,13 +12,13 @@ test('G68-a 그림 없음 — Type 띠 Shape · Content Image(드롭존 예외 �
   await openPanel(page, OPEN);
   S(await compOrder(page), '★ctgt 68 · Component 탭 절 = Type 띠 → Content → Zoom(지디 ② · 블럭 이름 절)').toEqual(['kind', 'content', 'special:Zoom']);
   S(await hangul(page), '★보이는 줄 라벨·단추·값 한글 0').toEqual([]);
-  const f = await facts(page, ['zm-shape', 'zm-img-drop', 'zm-img-btn', 'zm-ab-reset']);
+  const f = await facts(page, ['zm-shape', 'zm-img-drop', 'zm-img-pick', 'zm-ab-reset']);
   const sh = f['zm-shape'];
   S([sh.has, sh.sec, sh.label], '★68:2 zm-shape · kind · 줄 라벨 «Shape»').toEqual([true, 'kind', 'Shape']);
   S(sh.options, '★68:2 값(§3)').toEqual(['Rectangle', 'Circle', 'Square', 'A4 portrait']);
   S(inlineLit(sh.style), '★68:2 인라인 style 걷음').toBe(false);
-  const bt = f['zm-img-btn'];
-  S([bt.has, bt.sec, bt.label], '★68:3 zm-img-btn · content · 줄 라벨 «Image»').toEqual([true, 'content', 'Image']);
+  const bt = f['zm-img-pick'];
+  S([bt.has, bt.sec, bt.label], '★68:3 zm-img-pick · content · 줄 라벨 «Image»').toEqual([true, 'content', 'Image']);
   S([bt.endSlot, bt.name, bt.text, bt.svg], '★68:3 끝 슬롯 «Choose image» · 글 0').toEqual([true, 'Choose image', '', true]);
   S(/width\s*:\s*100%/.test(bt.style), '★68:3 인라인 width 걷음').toBe(false);
   const dz = f['zm-img-drop'];
@@ -35,11 +35,11 @@ test('G68-a 그림 없음 — Type 띠 Shape · Content Image(드롭존 예외 �
 test('G68-b 그림 있음 — 같은 Image 줄 끝 슬롯 «Remove image»(− 아이콘)', async ({ page }) => {
   await openPanel(page, { ...OPEN, prep: `b.dataset.imgSrc = '${PX1}';` });
   S(await hangul(page), '★보이는 한글 0').toEqual([]);
-  const f = await facts(page, ['zm-img-btn', 'zm-img-clear']);
-  const cl = f['zm-img-clear'];
-  S([cl.has, cl.sec, cl.label], '★68:4 zm-img-clear · content · 줄 라벨 «Image»').toEqual([true, 'content', 'Image']);
+  const f = await facts(page, ['zm-img-swap', 'zm-img-del']);
+  const cl = f['zm-img-del'];
+  S([cl.has, cl.sec, cl.label], '★68:4 zm-img-del · content · 줄 라벨 «Image»').toEqual([true, 'content', 'Image']);
   S([cl.endSlot, cl.name, cl.text, cl.svg], '★68:4 끝 슬롯 «Remove image» · 글 0').toEqual([true, 'Remove image', '', true]);
   S([cl.title, cl.name], '★68:4 빼기 = imgPickRow 끝 슬롯 − · title «Remove» · aria «Remove image»').toEqual(['Remove', 'Remove image']);   // ★V 기대 바뀜(지디 18:5x S1c 꼴 · 옛 .danger 글 단추)
-  S(cl.rowKey === f['zm-img-btn'].rowKey, '★68:3·4 고르기 · 빼기 한 줄').toBe(true);
+  S(cl.rowKey === f['zm-img-swap'].rowKey, '★68:3·4 고르기 · 빼기 한 줄').toBe(true);
 });
 
