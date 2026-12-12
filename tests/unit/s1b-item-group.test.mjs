@@ -83,6 +83,8 @@ test('S1b-③ 머리 끝 슬롯 차례 = ▲(TRI) ▼(TRI) −(MINUS_ICON_SVG) �
     const seg = (a) => head.slice(head.indexOf(`data-item-act="${a}"`), head.indexOf('</button>', head.indexOf(`data-item-act="${a}"`)));
     assert.ok(seg('up').includes(TRI.up) && seg('down').includes(TRI.down), `항목 ${k + 1} ▲▼ = TRI`);
     assert.ok(seg('del').includes(H.MINUS_ICON_SVG), `항목 ${k + 1} − = MINUS_ICON_SVG`);
+    const del = acts.find((x) => x.at['data-item-act'] === 'del');   // 지디 261212 std 직접: 항목 머리 − = button.prop-icon-btn + end-slot · title «Remove»
+    assert.deepEqual([del.at.class, del.at.title], ['prop-icon-btn', 'Remove'], `항목 ${k + 1} − 꼴`);
     assert.doesNotMatch(seg('up') + seg('down'), /[↑↓▲▼]/, '글자 화살 0');
   }
 });
