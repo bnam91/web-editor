@@ -1,5 +1,5 @@
 /* golden0915-32-graph.dom.spec.js — 0.9.15 Component 목표 패널 정답지(f4 · 지디 B 261212) · ★지금 앱엔 빨이 맞음(시험 먼저 · 앱 손 0 · 판 0)
- *   정본 = ~/Downloads/goditor-0915-comp/ctgt/32.tsv Component 줄(md5 f73fe4f5) · 영어 라벨 = ctgt 11 열 «라벨 «…»» · 공용 = _golden0915.js */
+ *   정본 = ~/Downloads/goditor-0915-comp/ctgt/32.tsv Component 줄(md5 1c4e37dc) · 영어 라벨 = ctgt 11 열 «라벨 «…»» · 공용 = _golden0915.js */
 const { goldenBlock } = require('./_golden0915.js');
 
 goldenBlock('graph(bar)', { add: "addGraphBlock()", cls: 'graph-block', blockTitle: 'Graph',
@@ -16,7 +16,7 @@ goldenBlock('graph(bar)', { add: "addGraphBlock()", cls: 'graph-block', blockTit
     {"line": 11, "f": "grb-shape-select(모양 5) · grb-shape-file-btn · grb-shape-file", "sec": {"key": "special", "title": "Shape"}, "ord": 2, "ids": ["grb-shape-select", "grb-shape-file-btn", "grb-shape-file-input"], "labels": ["Shape"], "endSlot": true, "dim": false, "parity": false, "values": ["Basic bar", "Person", "Pill bottle", "Drop", "Custom SVG"], "title": "Import SVG"},
     {"line": 34, "f": ".grb-data-label-input(항목 이름 칸 · 항목마다 · 보기 값 «항목 n»)", "sec": {"key": "content"}, "ord": 12, "ids": [], "labels": ["Item N"], "endSlot": false, "dim": false, "parity": false, "sub": "Data", "vis": [{"sel": ".grb-data-item .grb-data-label-input", "not": ".grb-seg-item", "min": 5, "per": ".grb-data-item"}]},
     {"line": 35, "f": ".grb-seg-add(+ 마디 추가 · 항목마다 · 막대 기본 다섯)", "sec": {"key": "content"}, "ord": 12, "ids": [], "labels": ["Segment"], "endSlot": true, "dim": false, "parity": false, "sub": "Data", "title": "Add segment", "vis": [{"sel": ".grb-seg-add", "min": 5, "per": ".grb-data-item"}]},
-    {"line": 36, "f": "grb-show-axis · grb-show-grid · grb-show-line", "sec": {"key": "content"}, "ord": 31, "ids": ["grb-show-axis", "grb-show-grid", "grb-show-line"], "labels": ["Show axis", "Show grid", "Line overlay"], "endSlot": false, "dim": false, "parity": false, "sub": "Axis & grid"}
+    {"line": 36, "f": "grb-show-axis · grb-show-grid · grb-show-line", "sec": {"key": "content"}, "ord": 31, "ids": ["grb-show-axis", "grb-show-grid", "grb-show-line"], "labels": ["Show axis", "Show grid", "Line overlay"], "endSlot": false, "dim": false, "parity": false, "sub": "Axis & Grid"}
   ] });
 
 goldenBlock('graph(line)', { add: "addGraphBlock()", cls: 'graph-block', blockTitle: 'Graph', pre: async (page) => { const s = page.locator('#grb-type'); if (await s.count() && await s.evaluate((e) => e.tagName === 'SELECT')) await s.selectOption('line'); else await page.locator('#grb-type-line').click(); await page.waitForFunction((t) => { const s = document.getElementById('grb-type'); if (s && s.tagName === 'SELECT') return s.value === t; return !!document.getElementById('grb-type-' + t)?.classList.contains('active'); }, 'line'); },
@@ -47,8 +47,8 @@ goldenBlock('graph(radial)', { add: "addGraphBlock()", cls: 'graph-block', block
 const { test, expect } = require('@playwright/test');
 const { openBlock: openC7 } = require('./_c7-scene.js');
 const { rpTab } = require('./_comp-tab.js');
-const SUBS = ["Data", "Labels", "Axis & grid"];
-const MEMBER = [{"line": 3, "sel": "#grb-show-vlabel", "sub": "Labels"}, {"line": 3, "sel": "#grb-show-xlabel", "sub": "Labels"}, {"line": 9, "sel": "#grb-pct-size-number", "sub": "Labels"}, {"line": 36, "sel": "#grb-show-axis", "sub": "Axis & grid"}, {"line": 36, "sel": "#grb-show-grid", "sub": "Axis & grid"}, {"line": 36, "sel": "#grb-show-line", "sub": "Axis & grid"}, {"line": 34, "sel": ".grb-data-item .grb-data-label-input", "sub": "Data"}, {"line": 35, "sel": ".grb-seg-add", "sub": "Data"}];
+const SUBS = ["Data", "Labels", "Axis & Grid"];
+const MEMBER = [{"line": 3, "sel": "#grb-show-vlabel", "sub": "Labels"}, {"line": 3, "sel": "#grb-show-xlabel", "sub": "Labels"}, {"line": 9, "sel": "#grb-pct-size-number", "sub": "Labels"}, {"line": 36, "sel": "#grb-show-axis", "sub": "Axis & Grid"}, {"line": 36, "sel": "#grb-show-grid", "sub": "Axis & Grid"}, {"line": 36, "sel": "#grb-show-line", "sub": "Axis & Grid"}, {"line": 34, "sel": ".grb-data-item .grb-data-label-input", "sub": "Data"}, {"line": 35, "sel": ".grb-seg-add", "sub": "Data"}];
 const subsOf = (page) => page.evaluate(() => {
   const c = document.querySelector('#panel-right .prop-section[data-sec="content"]');
   const subs = [...(c ? c.querySelectorAll('.prop-section[data-sec]') : []), ...document.querySelectorAll('#panel-right .prop-section[data-sec^="content-"]')]
