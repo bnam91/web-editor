@@ -11,7 +11,7 @@ const ROWS = [
    "lg-style-select"
   ],
   "labels": [
-   "Presets"
+   "Preset"
   ],
   "endSlot": false,
   "dimIds": [],
