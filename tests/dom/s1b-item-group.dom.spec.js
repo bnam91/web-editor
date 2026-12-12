@@ -79,7 +79,7 @@ test('⑦ 막힌 단추(첫 ▲ · 끝 ▼ · max ＋) 누름 = 부름 0 · 초�
   expect(ok, '[전제] _item-group.js import').toBe(true);
   for (const id of ['tst-item-1-up', 'tst-item-3-down', 'tst-item-add']) {
     await expect(page.locator(`#${id}`), `[전제] ${id} 막힘`).toHaveAttribute('aria-disabled', 'true');
-    await page.click(`#${id}`);
+    await page.click(`#${id}`, { force: true });   // ★S: playwright 는 aria-disabled 단추를 안 누름 → force(진짜 마우스 그대로)
     expect(await page.evaluate(() => document.activeElement?.id), `${id} 초점`).toBe(id);
   }
   expect(await page.evaluate(() => window.__ig), '부름 0').toEqual([]);
