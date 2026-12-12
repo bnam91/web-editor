@@ -19,7 +19,7 @@ test('G33-a Type 띠 Direction · Line 절(style → color → weight → length
   const vals = dir.options || dir.btns.map((b) => b.name || b.text);
   S(vals, '★33:2 값 Horizontal · Vertical(앱 글 그대로)').toEqual(['Horizontal', 'Vertical']);
   // 33:3~7 Line
-  const want = [['dvd-style', 'Line style'], ['dvd-color', 'Line color'], ['dvd-weight-number', 'Line weight'], ['dvd-wpct-number', 'Line length'], ['dvd-align-group', 'Line align']];
+  const want = [['dvd-style', 'Line style'], ['dvd-color', 'Line color'], ['dvd-weight-number', 'Line weight'], ['dvd-wpct-number', 'Line length'], ['dvd-align-group', 'Line alignment']];   // ★V: Line align → Line alignment(X-RULING Y1 · PREBAKE-s0fill-0915)
   for (const [id, lab] of want) {
     S(f[id].has, `★33 ${id} 있음`).toBe(true);
     S(f[id].sec, `★33 ${id} 절 = special:Line`).toBe('special:Line');
@@ -36,6 +36,6 @@ test('G33-a Type 띠 Direction · Line 절(style → color → weight → length
   S(rs.rowKey === f['dvd-wpct-number'].rowKey, '★33:6 ↺ 가 Line length 줄 안(두 줄 → 한 줄)').toBe(true);
   S([rs.endSlot, rs.name, rs.text, rs.svg], '★33:6 ↺ 끝 슬롯 · 이름 «Reset to px» · 글 0').toEqual([true, 'Reset to px', '', true]);
   const al = f['dvd-align-group'];
-  S(al.btns.map((b) => [b.id, b.name, b.text, b.svg]), '★33:7 alignBtn(object-h) 셋 · P14 id · title Left/Center/Right · 글 0').toEqual([
-    ['dvd-align-left', 'Left', '', true], ['dvd-align-center', 'Center', '', true], ['dvd-align-right', 'Right', '', true]]);
+  S(al.btns.map((b) => [b.id, b.name, b.text, b.svg]), '★33:7 alignBtn(object-h) 셋 · P14 id · title Align left/center/right(★V: T27 · §6 · PREBAKE) · 글 0').toEqual([
+    ['dvd-align-left', 'Align left', '', true], ['dvd-align-center', 'Align center', '', true], ['dvd-align-right', 'Align right', '', true]]);
 });
