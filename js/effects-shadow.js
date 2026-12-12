@@ -469,7 +469,7 @@ function _rowsCardHtml(el, P) {
               ${inn ? `<select class="prop-select" id="${_rowId(P, i, 'type')}" aria-label="그림자 종류"><option value="drop"${r.type === 'drop' ? ' selected' : ''}>Drop shadow</option><option value="inner"${r.type === 'inner' ? ' selected' : ''}>Inner shadow</option></select>`
                 : `<span class="fxsh-type-fixed" style="flex:1">Drop shadow</span>`}
               <button class="prop-icon-btn" id="${_rowId(P, i, 'row-eye')}" title="${r.on ? '이 그림자 끄기' : '이 그림자 켜기'}" aria-pressed="${r.on}">${reye}</button>
-              <button class="prop-icon-btn" id="${_rowId(P, i, 'row-del')}" title="이 그림자 지우기" aria-label="이 그림자 지우기">−</button>
+              <button class="prop-icon-btn" id="${_rowId(P, i, 'row-del')}" title="Remove" aria-label="Remove shadow">−</button>
             </div>
             <div class="prop-row">${num(P, i, 'x', 'X', r.x)}${num(P, i, 'y', 'Y', r.y)}</div>
             <div class="prop-row">${num(P, i, 'blur', 'Blur', r.blur)}${inn ? num(P, i, 'spread', 'Spread', r.spread) : ''}</div>

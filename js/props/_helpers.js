@@ -814,7 +814,7 @@ export function disclosureSectionHtml(id, title, open) {
   return `
       <div class="prop-section-title" id="${id}" role="button" tabindex="0"
            style="display:flex;align-items:center;gap:6px;cursor:pointer;"
-           title="${open ? '접기' : '펼치기'}">
+           title="${open ? 'Collapse' : 'Expand'}">
         ${disclosureChevronHtml(open)}
         <span style="flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${title}</span>
       </div>`;
@@ -829,7 +829,7 @@ export function wireDisclosureSection(block, key, headId, bodyId, dflt = false) 
     const open = discSecToggle(block, key, dflt);
     if (body) body.style.display = open ? 'block' : 'none';
     if (arrow) arrow.style.transform = `rotate(${open ? 0 : -90}deg)`;
-    head.title = open ? '접기' : '펼치기';
+    head.title = open ? 'Collapse' : 'Expand';   // S1-add X15(지디): foldToggleHTML 과 같은 짧은 동사
   });
 }
 

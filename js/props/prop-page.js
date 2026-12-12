@@ -360,7 +360,7 @@ export function showPageProperties() {
       <div class="prop-row">   <!-- ★305 ⓑ 현빈 11-30 — 체크 줄 + 색 줄 → 한 줄 [체크 + 라벨] … [색 칸](오른쪽 끝 · hex 숨김 = css [data-own="special:Layout Guide"]) · id 무변 -->
         ${checkHTML({ id: 'page-grid-on', label: '그리드 가이드' })}   <!-- 현빈 261123 «온/오프 = 체크» -->
         ${colorFieldHTML({ idPrefix: 'page-grid', hex: gridColorHex, alpha: readGridAlpha() })}
-        <button type="button" class="prop-chain-btn${_gridOptsOpen ? ' active' : ''}" id="page-grid-opts-btn" data-part="end-slot" aria-pressed="${_gridOptsOpen}" aria-controls="page-grid-opts" aria-label="칼럼 · 거터" title="칼럼 · 거터">${LAY_ALL_ICON}</button>   <!-- ★layoutguide_v1.4(현빈 12702 · 8910 8de8ac0f5) — «그리드 가이드» 줄 끝 엔드슬롯 = «칼럼 · 거터» 줄 여닫이(Individual padding 단추와 같은 그림) · 체크 = 켜고 끄기만 · 여닫이 = 메모리(저장 0 · 13664) -->
+        <button type="button" class="prop-chain-btn${_gridOptsOpen ? ' active' : ''}" id="page-grid-opts-btn" data-part="end-slot" aria-pressed="${_gridOptsOpen}" aria-controls="page-grid-opts" aria-label="Columns and gutter" title="Columns">${LAY_ALL_ICON}</button>   <!-- ★layoutguide_v1.4(현빈 12702 · 8910 8de8ac0f5) — «그리드 가이드» 줄 끝 엔드슬롯 = «칼럼 · 거터» 줄 여닫이(Individual padding 단추와 같은 그림) · 체크 = 켜고 끄기만 · 여닫이 = 메모리(저장 0 · 13664) -->
       </div>
       <!-- (옛 색 줄 자리 · 305 에서 위 줄로) 307 — 표준 줄에 담아 아래 틈 6(색 칸만 따로면 0) -->   <!-- 현빈 QA 1642 ⑥ — 색 코드 + 불투명도(표준 colorField · Fill 줄 꼴) · 옛 스와치 줄 대신(체크 줄엔 hex·% 칸이 안 든다 211px) · id page-grid-color 그대로 -->
       <!-- ★칼럼·거터 «한 줄»(2026-09-08 현빈) · 거터 슬라이더 버림(숫자칸이 같은 값) · 프리셋 [6][12] 는 현빈 스케치. 307 뒤 = 절 몸 폭 안에서 라벨 내용폭 + 숫자칸 둘이 남는 폭 나눔(넘침 0 · 옛 끝 칼럼 쓰기 걷음) -->

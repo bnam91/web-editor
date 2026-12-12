@@ -69,7 +69,7 @@ export function showTableCellProperties(block, tds) {
       sec('fill', `${buildFillSectionHtml({ p: P, colorHex: fg || '#000000', alpha: 100, colorHexVal: fg ? fg.slice(1).toUpperCase() : '', mix, bare: true })}
       <div class="prop-color-row" title="칸 배경"><span class="prop-label">칸 배경</span>
         ${colorFieldHTML({ idPrefix: 'tblc-bg', hex: bgSet || '#ffffff', placeholder: bgSet === null ? 'Mix' : (bgSet ? '' : '없음') })}
-        <button type="button" class="prop-icon-btn" id="tblc-bg-clear" title="칸 배경 지우기" aria-label="칸 배경 지우기">−</button></div>`, _fd),
+        <button type="button" class="prop-icon-btn" id="tblc-bg-clear" title="Clear" aria-label="Clear cell fill">−</button></div>`, _fd),
       /* 13320 C7(현빈 · 지디) — 표준 Stroke = 공용 strokeSectionHTML(쓰는 칸 = 굵기만 · 색·위치 없음) · id tblc-bd-number·키 --tc-bd·배선 무변 · 옛 슬라이더 = 표준 꼴 숫자칸만(std128 «슬라이더 0» · 탑 판정) → 걷음 */
       sec('stroke', strokeSectionHTML({ prefix: 'tblc-bd', noColor: true, noAlign: true, width: bdSet ?? 0, maxWidth: 12, widthId: 'tblc-bd-number', mixed: bdSet === null }), _fd),
       sec('typography', buildTypographySectionHtml({
