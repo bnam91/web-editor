@@ -1,0 +1,134 @@
+/* golden0915-f5-31-card.dom.spec.js — 0.9.15 목표 패널 정답지 · simple-card · card-select · canvas(ctgt 31.tsv · f5 · 지디 261212 06:0x B)
+ *   ★지금 앱(c249b77b9) = 빨강이 맞음(시험 먼저) · 고칠 곳 = LANE-IMPL-f5-0915.md §1 simple-card·card-select·canvas 줄
+ *   근거 줄: 31:2 카드 항목 = Cell fill · Stroke color · Stroke weight(색 칸 = colorFieldHTML) + 그림 끝 슬롯 · 31:3 Image shape(Square/Circle) · 31:4 Description size
+ *            31:5 Icon · 31:6 Label(예외 꼴) · 31:7 Card = Title color · Description color · 31:8 scope 칩 Title/Description · 31:9 Card fill · Fit = select Fill/Fit · 그림 넣기/빼기 = Card 머리 끝 슬롯
+ *            31:10 canvas 층 줄 = 아이콘 SVG(▬·🖼·T 글자 0) + 그림 끝 슬롯 */
+const { test, expect } = require('@playwright/test');
+const G = require('./_golden0915.js');
+const CLS = 'canvas-block';
+
+test.describe('golden0915 31 simple-card(블럭 고름 · 카드 0번 펼침)', () => {
+  const O = { then: 'window.showSimpleCardProperties(b, 0);' };
+  test('G31-1 절 차례 = content → Icon → Label → Card', async ({ page }) => {
+    const errs = await G.scene(page, 'addCanvasBlock()', CLS, O);
+    await G.expectSecOrder(page, ['content', 'special:Icon', 'special:Label', 'special:Card'], ['content', 'special:Card']);
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+  test('G31-2 카드 항목 — Cell fill · Stroke color · Stroke weight · 색 칸 = colorField · 그림 = 끝 슬롯', async ({ page }) => {
+    await G.scene(page, 'addCanvasBlock()', CLS, O);
+    await G.expectIds(page, ['#cvb-card-items']);
+    const s = await page.evaluate(() => { const r = [...document.querySelectorAll('#cvb-card-items .prop-label')].filter((e) => e.getClientRects().length);
+      const row = (t) => r.find((e) => e.textContent.trim() === t)?.closest('.prop-row, .prop-color-row');
+      return { cell: !!row('Cell fill')?.querySelector('.prop-color-field'), stroke: !!row('Stroke color')?.querySelector('.prop-color-field'), weight: !!row('Stroke weight')?.querySelector('input[type="number"], .prop-icon-input') }; });
+    expect(s, '카드 항목 줄 라벨 + 꼴').toEqual({ cell: true, stroke: true, weight: true });
+    await G.expectEndSlot(page, '.cvb-card-img-btn', null);
+  });
+  test('G31-12 카드 항목 이름(PREBAKE · T40) — 그림 넣기 끝 슬롯 «Add image»', async ({ page }) => {
+    await G.scene(page, 'addCanvasBlock()', CLS, O);
+    await G.expectEndSlot(page, '.cvb-card-img-btn', 'Add image');
+  });
+  test('G31-3 content — Image shape(Square/Circle) · Description size · Card — Title color · Description color', async ({ page }) => {
+    await G.scene(page, 'addCanvasBlock()', CLS, O);
+    await G.expectRowLabel(page, '#cvb-img-shape-group', 'Image shape');
+    expect(await page.evaluate(() => [...document.querySelectorAll('#cvb-img-shape-group button')].map((b) => b.getAttribute('title'))), '모양 단추 title').toEqual(['Square', 'Circle']);
+    await G.expectRowLabel(page, '#cvb-desc-number', 'Description size');
+    await G.expectLabels(page, 'special:Card', ['Title color', 'Description color']);
+    await G.expectNoHangul(page);
+  });
+});
+
+test.describe('golden0915 31 simple-card 카드 항목 머리(v2.6 눈검사 · typo v26-31.png · 261212)', () => {
+  const O = { then: 'window.showSimpleCardProperties(b, 0);', wait: '#cvb-card-items' };
+  test('G31-9 항목 머리 «Card 1» 영어 한 줄(세로 꺾임 0) · 항목 안 한글 0(«카드 N»·«테두리»·«카드 제목» 0)', async ({ page }) => {
+    await G.scene(page, 'addCanvasBlock()', CLS, O);
+    const s = await page.evaluate(() => {
+      const box = document.getElementById('cvb-card-items'); if (!box) return { pre: false };
+      const vis = (e) => e.getClientRects().length > 0;
+      const head = [...box.querySelectorAll('*')].find((e) => vis(e) && e.children.length === 0 && e.textContent.trim() === 'Card 1');
+      let lines = 0; if (head) { const r = document.createRange(); r.selectNodeContents(head); lines = new Set([...r.getClientRects()].map((q) => Math.round(q.top))).size; }
+      const tw = document.createTreeWalker(box, NodeFilter.SHOW_TEXT); const han = []; let n;
+      while ((n = tw.nextNode())) { const t = n.nodeValue.trim(); if (t && /[ㄱ-ㆎ가-힣]/.test(t) && n.parentElement && vis(n.parentElement)) han.push(t); }
+      return { pre: true, head: !!head, lines, han };
+    });
+    expect(s.pre, '[전제] #cvb-card-items 있음').toBe(true);
+    expect(s.head, '항목 머리 글 «Card 1»(영어 · 옛 «카드 1» 0)').toBe(true);
+    expect(s.lines, '«Card 1» 한 줄(세로 꺾임 0)').toBe(1);
+    expect(s.han, '카드 항목 안 보이는 한글 0').toEqual([]);
+  });
+});
+
+test.describe('golden0915 31 card-select(카드 0번 고름)', () => {
+  const O = { then: "const need = (n) => { if (typeof window[n] !== 'function') throw new Error(`[전제] window.${n} 없음 — 고르는 길 바뀜(까닭 틀린 빨 막음)`); }; need('cvbCardPick'); need('showSimpleCardProperties'); window.cvbCardPick(b, 0, { metaKey: false, shiftKey: false, ctrlKey: false }); window.showSimpleCardProperties(b);", wait: '#cvbsel-bg-hex' };   // XREVIEW s0fill ③ — ?. 걷음(없으면 throw)
+  test('G31-4 절 차례 = content → Card · scope 칩 Title/Description', async ({ page }) => {
+    const errs = await G.scene(page, 'addCanvasBlock()', CLS, O);
+    await G.expectSecOrder(page, ['content', 'special:Card']);
+    expect(await page.evaluate(() => [...document.querySelectorAll('#cvbsel-scope [data-scope]')].map((b) => b.textContent.trim())), 'scope 칩 글').toEqual(['Title', 'Description']);
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+  test('G31-10 scope 칩 줄 라벨 «Target»(31:8 · X10 · v2.6 눈검사 «—» 0) · 칩 값 Title · Description(X22·X25)', async ({ page }) => {
+    await G.scene(page, 'addCanvasBlock()', CLS, O);
+    await G.expectIds(page, ['#cvbsel-scope']);
+    await G.expectRowLabel(page, '#cvbsel-scope', 'Target');
+    expect(await page.evaluate(() => [...document.querySelectorAll('#cvbsel-scope [data-scope]')].map((b) => b.textContent.trim())), '31:8 값 «Title · Description»').toEqual(['Title', 'Description']);
+  });
+  test('G31-5 Card — Card fill · Fit = select Fill/Fit · 그림 넣기/빼기 = 끝 슬롯', async ({ page }) => {
+    await G.scene(page, 'addCanvasBlock()', CLS, O);
+    await G.expectRowLabel(page, '#cvbsel-bg-hex', 'Card fill');
+    await G.expectSelect(page, '#cvbsel-fit', ['Fill', 'Fit']);
+    await G.expectRowLabel(page, '#cvbsel-fit', 'Fit');
+    await G.expectRowLabel(page, '#cvbsel-size', 'Title size');   // 31:9 · XREVIEW ② 라벨 덧(scope 제목)
+    await page.locator('#cvbsel-scope [data-scope="desc"]').click(); await G.raf(page);
+    await G.expectRowLabel(page, '#cvbsel-size', 'Description size');   // 31:9 · scope 설명
+    await G.expectEndSlot(page, '#cvbsel-img-add', null);
+    await G.expectEndSlot(page, '#cvbsel-img-del', null);
+    await G.expectNoHangul(page);
+  });
+});
+
+test.describe('golden0915 31 simple-card Icon·Label 켬(아이콘 카드 · 라벨 위+아래 · XREVIEW ① 31:5·31:6)', () => {
+  const O = { then: "const need = (n) => { if (typeof window[n] !== 'function') throw new Error(`[전제] window.${n} 없음 — 고르는 길 바뀜(까닭 틀린 빨 막음)`); }; need('showSimpleCardProperties'); b.dataset.iconMode = 'true'; b.dataset.labelPos = 'both'; window.showSimpleCardProperties(b, 0);", wait: '#cvb-icon-color-hex' };
+  test('G31-7 Icon — Icon color · Icon fill · 투명 = 같은 줄(칸 없앰 0)', async ({ page }) => {
+    const errs = await G.scene(page, 'addCanvasBlock()', CLS, O);
+    await G.expectSecOrder(page, ['content', 'special:Icon', 'special:Label', 'special:Card'], ['content', 'special:Icon', 'special:Label', 'special:Card']);
+    await G.expectIds(page, ['#cvb-icon-color-hex', '#cvb-iconbg-hex', '#cvb-iconbg-transparent-btn']);
+    await G.expectLabels(page, 'special:Icon', ['Icon color', 'Icon fill']);
+    await G.expectRowLabel(page, '#cvb-icon-color-hex', 'Icon color');
+    await G.expectRowLabel(page, '#cvb-iconbg-hex', 'Icon fill');
+    expect(await page.evaluate(() => { const t = document.getElementById('cvb-iconbg-transparent-btn'), h = document.getElementById('cvb-iconbg-hex');
+      return !!t && !!h && t.closest('.prop-row, .prop-color-row') === h.closest('.prop-row, .prop-color-row'); }), '투명(«없음») = Icon fill 줄 안(31:5 colorRow empty)').toBe(true);
+    await G.expectNoHangul(page);
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+  test('G31-8 Label — Label fill · Top label fill · 위 라벨 지움 = ✕ 끝 슬롯', async ({ page }) => {
+    await G.scene(page, 'addCanvasBlock()', CLS, O);
+    await G.expectIds(page, ['#cvb-text-bg-raw', '#cvb-text-bg-top-raw', '#cvb-text-bg-top-clear']);
+    await G.expectLabels(page, 'special:Label', ['Label fill', 'Top label fill']);
+    await G.expectRowLabel(page, '#cvb-text-bg-raw', 'Label fill');
+    await G.expectRowLabel(page, '#cvb-text-bg-top-raw', 'Top label fill');
+    await G.expectEndSlot(page, '#cvb-text-bg-top-clear', null);
+  });
+});
+
+test.describe('golden0915 31 canvas(층 셋 · 심플 카드 아님)', () => {
+  const ADD = "addCanvasBlock({ layers: [{ type: 'shape', color: '#cccccc' }, { type: 'image', src: '' }, { type: 'text', text: 'T' }] })";
+  test('G31-6 층 줄 — 아이콘 = SVG(글자·이모지 0) · 그림 올리기 = 끝 슬롯', async ({ page }) => {
+    const errs = await G.scene(page, ADD, CLS);
+    await G.expectIds(page, ['#cvb-layer-list']);
+    const icons = await page.evaluate(() => [...document.querySelectorAll('#cvb-layer-list .cvb-layer-icon')].map((e) => ({ svg: !!e.querySelector('svg'), text: e.textContent.trim() })));
+    expect(icons.length, '층 아이콘 3').toBe(3);
+    expect(icons, '층 아이콘 = SVG · 글 0').toEqual(icons.map(() => ({ svg: true, text: '' })));
+    await G.expectEndSlot(page, '.cvb-img-upload-btn', null);
+    await G.expectNoHangul(page);
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+  test('G31-11 층 목록 라벨 «Layers»(31:10 · E3 · v2.6 눈검사 «—» 0) — 목록 앞 · 같은 절 안 마지막 줄 라벨', async ({ page }) => {
+    await G.scene(page, ADD, CLS);
+    await G.expectIds(page, ['#cvb-layer-list']);
+    const lab = await page.evaluate(() => { const l = document.getElementById('cvb-layer-list'), sec = l?.closest('.prop-section'); if (!sec) return null;
+      const own = l.closest('.prop-row')?.querySelector(':scope > .prop-label'); if (own && own.getClientRects().length) return own.textContent.trim();
+      const prev = [...sec.querySelectorAll('.prop-label')].filter((e) => e.getClientRects().length && !l.contains(e) && (e.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_FOLLOWING));
+      return prev.length ? prev[prev.length - 1].textContent.trim() : ''; });
+    expect(lab, '[전제] #cvb-layer-list 가 절 안').not.toBeNull();
+    expect(lab, '31:10 층 목록 줄 라벨 «Layers»(옛 «—»·빈 라벨 0)').toBe('Layers');
+  });
+});

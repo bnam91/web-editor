@@ -1,0 +1,87 @@
+/* golden-0915-09-label-group.dom.spec.js — 0.9.15 목표 패널 정답지(label-group · ctgt 09.tsv Component 줄 5 · 라벨 = LABEL-DISAMBIG-0915-EN a5fde7ea) · 샤샤 · 지디 배치 B 261212
+ *   ★지금 앱(c249b77b9) = 빨이 맞음(시험 먼저 · 0.9.15 앱 고침 뒤 초) · 판정 = _golden0915.js(절 차례 · 칸 id · 영어 라벨 · 끝 슬롯 · 흐림+까닭) · 앱 손 0
+ *   ROWS = ctgt 줄 그대로 굳힘(sec = 6 열 목표 절 · ids = 3 열 칸 id(«{a,b}» 펼침 · <i> 꼴 뺌) · labels = 11 열 «라벨 «…»» · endSlot = 9 열 secAdd · dimIds = 3 열 «막힘» 칸) · «그대로»(공용 줄 절 예외) 줄 뺌 */
+const { test } = require('@playwright/test');
+const { openBlock, judge } = require('./_golden0915.js');
+const ROWS = [
+ {
+  "sec": "kind(Type 띠)",
+  "f": "lg-style-select(프리셋 4)",
+  "ids": [
+   "lg-style-select"
+  ],
+  "labels": [
+   "Presets"
+  ],
+  "endSlot": false,
+  "dimIds": [],
+  "part": "kindRow",
+  "note": "라벨 Presets = Y4(지디 261212 · 영어판 a5fde7ea Preset 갈음)"
+ },
+ {
+  "sec": "special:Tag Group",
+  "f": "lg-apply-all-btn(전체 적용) · lg-preset-save-btn · lg-preset-use",
+  "ids": [
+   "lg-apply-all-btn",
+   "lg-preset-save-btn",
+   "lg-preset-user-row",
+   "lg-preset-overwrite-btn",
+   "lg-preset-rename-btn",
+   "lg-preset-delete-btn",
+   "lg-preset-name-row",
+   "lg-preset-name-input",
+   "lg-preset-name-ok",
+   "lg-preset-name-cancel"
+  ],
+  "labels": [],
+  "endSlot": false,
+  "dimIds": [],
+  "part": "action(×n) + 글 칸"
+ },
+ {
+  "sec": "special:Tag Group",
+  "f": "lg-kind-group: 왼쪽·가운데·오른쪽 정렬(kind|button)",
+  "ids": [
+   "lg-kind-group"
+  ],
+  "labels": [],
+  "endSlot": false,
+  "dimIds": [],
+  "part": "alignBtn"
+ },
+ {
+  "sec": "special:Tag Group",
+  "f": "lg-all-height-number(전체 높이 · data-own kind) · lg-item-height",
+  "ids": [
+   "lg-all-height-number",
+   "lg-item-height-number"
+  ],
+  "labels": [
+   "All tags height",
+   "Selected tag height"
+  ],
+  "endSlot": false,
+  "dimIds": [],
+  "part": "slotNumber"
+ },
+ {
+  "sec": "special:Tag Group",
+  "f": "lg-item-color-{color,hex,alpha}(태그 글자)",
+  "ids": [
+   "lg-item-color-color",
+   "lg-item-color-hex",
+   "lg-item-color-alpha"
+  ],
+  "labels": [
+   "Tag text color"
+  ],
+  "endSlot": false,
+  "dimIds": [],
+  "part": "colorRow"
+ }
+];
+test('G0915 09 label-group — 목표 패널(ctgt 09)', async ({ page }) => {
+  test.setTimeout(90000);
+  await openBlock(page, "addLabelGroupBlock()", "label-group-block");
+  await judge(page, ROWS, "label-group");
+});
