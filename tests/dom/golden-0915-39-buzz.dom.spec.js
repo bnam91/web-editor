@@ -237,7 +237,7 @@ const ROWS = [
    "bzf-pf-on"
   ],
   "labels": [
-   "Profile"
+   "Show profile"
   ],
   "endSlot": false,
   "dimIds": [],

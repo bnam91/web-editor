@@ -1,5 +1,5 @@
 /* golden0915-pos-annotation.dom.spec.js — 0.9.15 Component 목표 패널 정답지(pos · 지디 B 261212 · 탑 GO) · ★지금 앱엔 빨이 맞음(시험 먼저 · 앱 손 0 · 판 0)
- *   정본 = ~/Downloads/goditor-0915-comp/ctgt/annotation.tsv Component 줄 9(md5 2b3811ba · 값 낱말 3·6 · 줄 라벨 3 Image(Z19) · 6 Dash length(지디 정정))
+ *   정본 = ~/Downloads/goditor-0915-comp/ctgt/annotation.tsv Component 줄 9(md5 2b3811ba · 값 낱말 3·6 · 줄 라벨 3 Image(Z19) · 6 Dash(보이는 글) · Dash length(title/aria) — 지디 261213 01:0x 판정)
  *   라벨 = ctgt 11 열(Preset Z18 · Image · End size L38 · End rotation L39 · Label X·Label Y L37) · 되돌리기 둘 = 숫자 슬롯 끝 슬롯 ↺ title «Reset to auto»(NEW-ICON reset · 지디 OK 261212)
  *   annotation = 로스터 밖 블럭(SECTION_BLOCK_TYPE_SEL 밖) → panel-section-gate MANUAL 과 같은 공용 생성기(makeAnnotationBlock) + showAnnotationProperties 로 패널 엶
  *   공용 = _golden0915.js(f4 20b14e289 바이트 그대로) — 도우미 새로 0 */
@@ -35,11 +35,11 @@ goldenBlock('annotation', { add: ADD, cls: 'annotation-block', blockTitle: 'Anno
 /* 그림 라벨 꼴(Image 고름 뒤에만 보이는 줄) — ctgt 4 */
 goldenBlock('annotation(image)', { add: ADD, cls: 'annotation-block', blockTitle: 'Annotation', pre: open('image'),
   rows: [
-    { line: 4, f: 'annot-label-img-upload · annot-label-img-remove(imgPick · 끝 슬롯 고르기 · −)', sec: { key: 'content' }, ord: 1, ids: ['annot-label-img-upload', 'annot-label-img-remove'], labels: ['Image'], endSlot: true, dim: false, parity: false },
+    { line: 4, f: 'annot-label-img-pick · annot-label-img-del(S1c imgPickRow · 빈 장면 · ID-MAP-S1C-pos 45b2ab8a)', sec: { key: 'content' }, ord: 1, ids: ['annot-label-img-pick', 'annot-label-img-del'], labels: ['Image'], endSlot: true, dim: false, parity: false },
   ] });
 
 /* ★값 낱말(네갭 census-gate 7 판 P13 남은 줄 · P13-REMAIN-네갭-0915 2e2fa2d1 · ctgt annotation 3·6 11 열 «값 «옛 → 새»» · 빼기 0)
- *   3 = 글/그림 세그 이름 «Text · Image»(§6 radial center 법) · 6 = 선 꼴 팝오버(Design Stroke 공용 부품 strokePopHTML) 낱말 = Style · Dash length(지디 정정) · Gap · Miter angle · Dash cap · Join
+ *   3 = 글/그림 세그 이름 «Text · Image»(§6 radial center 법) · 6 = 선 꼴 팝오버(Design Stroke 공용 부품 strokePopHTML) 낱말 = Style · Dash(보이는 글 · title/aria = Dash length · 지디 01:0x) · Gap · Miter angle · Dash cap · Join
  *   + 끝 None·Square·Round(§6 Design Stroke cap) · 꼭짓점 Miter·Bevel·Round — ★Dash cap·Join·Miter·Bevel = 짐작(f6 다섯째 묶음 지디) · 공용 부품이라 Design Stroke 와 한 벌 */
 const { test, expect } = require('@playwright/test');
 const { openBlock } = require('./_c7-scene.js');
@@ -54,16 +54,44 @@ test('V3 annotation ctgt:3 값 — 글/그림 세그 이름 = Text · Image(한�
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('V6 annotation ctgt:6 값 — 선 꼴 팝오버 낱말 = Design Stroke 영어(Style·Dash length·Gap·Miter angle·Dash cap·Join · None·Square·Round · Miter·Bevel·Round)', async ({ page }) => {
+test('V6 annotation ctgt:6 값 — 선 꼴 팝오버 낱말 = Design Stroke 영어(Style·Dash(aria Dash length)·Gap·Miter angle·Dash cap·Join · None·Square·Round · Miter·Bevel·Round)', async ({ page }) => {
   const errs = await openAnn(page);
   await page.locator('#annot-lb-more').click();
   await expect(page.locator('#annot-lb-pop'), '[전제] 팝오버 열림').toBeVisible();
   const got = await page.evaluate(() => { const p = document.getElementById('annot-lb-pop');
     const names = (f) => [...p.querySelectorAll(`.ui-stroke-pop-btns[data-field="${f}"] button`)].map((b) => (b.getAttribute('aria-label') || b.textContent).trim());
-    return { labels: [...p.querySelectorAll('.prop-label')].map((e) => e.textContent.trim()), cap: names('stroke-cap'), join: names('stroke-join') }; });
-  for (const l of ['Style', 'Dash length', 'Gap', 'Miter angle', 'Dash cap', 'Join']) expect.soft(got.labels, `★팝오버 줄 라벨 «${l}»(지금: ${got.labels.join(' / ')})`).toContain(l);
+    const di = p.querySelector('[data-field="stroke-dash"] input');
+    return { labels: [...p.querySelectorAll('.prop-label')].map((e) => e.textContent.trim()), cap: names('stroke-cap'), join: names('stroke-join'), dash: di && { aria: di.getAttribute('aria-label'), title: di.getAttribute('title'), off: di.getAttribute('aria-disabled') === 'true' } }; });
+  for (const l of ['Style', 'Dash', 'Gap', 'Miter angle', 'Dash cap', 'Join']) expect.soft(got.labels, `★팝오버 줄 라벨 «${l}»(지금: ${got.labels.join(' / ')})`).toContain(l);
+  expect.soft(got.dash?.aria, '★Dash 칸 aria = Dash length(보이는 글 Dash · 지디 01:0x)').toBe('Dash length');
+  if (!got.dash?.off) expect.soft([null, 'Dash length'], '★Dash 칸 title = 없음 또는 Dash length(막힘이면 title = 까닭이라 셈 밖)').toContain(got.dash?.title ?? null);
   expect.soft(got.cap, '★점선 끝 단추 이름 = None · Square · Round(§6 Design Stroke cap)').toEqual(['None', 'Square', 'Round']);
   expect.soft(got.join, '★꼭짓점 단추 이름 = Miter · Bevel · Round(짐작 · Figma)').toEqual(['Miter', 'Bevel', 'Round']);
   expect.soft([...got.labels, ...got.cap, ...got.join].filter((x) => HAN.test(x)), '★팝오버 보이는 낱말 한글 0(P13)').toEqual([]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+/* W7·W8 + S1c 부품 꼴(9529f6d72 _img-pick.js imgPickRowHTML · prefix annot-label · id = 부품 꼴 정본 지디 18:3x · ctgt annotation:4 73b3cca7 · ID-MAP-S1C-pos 45b2ab8a)
+ *   빈 = pick(title Choose · aria Choose image) + − 막힘(aria-disabled · title No image · aria Remove image) · 있음 = ⇄ swap(title Replace · aria Replace image) + −(title Remove · aria Remove image) */
+const IMG1 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+const nameOf = (page, ids) => page.evaluate((ids) => Object.fromEntries(ids.map((id) => { const e = document.getElementById(id);
+  return [id, e && { title: e.getAttribute('title'), aria: e.getAttribute('aria-label'), off: e.getAttribute('aria-disabled') === 'true', dis: e.disabled === true }]; })), ids);
+test('V4 annotation ctgt:4 빈 장면 — pick «Choose image» · − 막힘(No image) (W7·W8 · S1c)', async ({ page }) => {
+  const errs = await openAnn(page);
+  await page.locator('#annot-label-mode-group [data-mode="image"]').click();
+  await expect(page.locator('#annot-label-mode-group [data-mode="image"]'), '[전제] 그림 모드 눌림').toBeVisible();
+  const g = await nameOf(page, ['annot-label-img-pick', 'annot-label-img-del']);
+  expect.soft(g['annot-label-img-pick'], '★#annot-label-img-pick = title Choose · aria Choose image').toMatchObject({ title: 'Choose', aria: 'Choose image' });
+  expect.soft(g['annot-label-img-del'], '★#annot-label-img-del 빈 = 막힘(aria-disabled · native disabled 0) · title No image · aria Remove image').toMatchObject({ title: 'No image', aria: 'Remove image', off: true, dis: false });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+test('V4b annotation ctgt:4 그림 있음 — ⇄ Replace · − Remove (W8 · S1c)', async ({ page }) => {
+  const ADD_IMG = ADD.replace("text: 'GATE' }", `text: 'GATE', labelMode: 'image', labelImageSrc: '${IMG1}' }`);
+  expect(ADD_IMG, '[전제] ADD 꼴 그대로(그림 opts 붙음)').not.toBe(ADD);
+  const errs = await openBlock(page, ADD_IMG, 'annotation-block'); await open(null)(page); await rpTab(page, 'component');
+  expect(await page.evaluate(() => window.__ccT?.dataset.labelImageSrc?.length > 0), '[전제] 주석에 그림 듦').toBe(true);
+  const g = await nameOf(page, ['annot-label-img-swap', 'annot-label-img-del']);
+  expect.soft(g['annot-label-img-swap'], '★#annot-label-img-swap = title Replace · aria Replace image').toMatchObject({ title: 'Replace', aria: 'Replace image' });
+  expect.soft(g['annot-label-img-del'], '★#annot-label-img-del = title Remove · aria Remove image · 막힘 0').toMatchObject({ title: 'Remove', aria: 'Remove image', off: false });
   expect(errs, errs.join(' | ')).toEqual([]);
 });

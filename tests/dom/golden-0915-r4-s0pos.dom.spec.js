@@ -22,9 +22,9 @@ const reopen = (page, fn) => page.evaluate((f) => { (0, eval)(f)(window.__ccT); 
 const ASSET_W = {
   '#asset-preset': { sec: 'kind', label: 'Preset', tag: 'SELECT', opts: ['Standard', 'Square', 'Tall', 'Wide', 'Logo', 'A4'] },   // .prop-type-group 단추 6 → select(P1·P12 · 바깥 id asset-preset)
   '#asset-fit-group': { sec: 'content', label: 'Fit', tag: 'SELECT', opts: ['Fill', 'Fit'] },   // §E 아이콘 없는 글 단추 → 드롭다운 · 값 Fill·Fit = 지디 판정(Z15)
-  '#asset-pos-btn': { sec: 'content', end: true, tip: 'Image position' },   // P2 꽉 찬 단추 → 그림 줄 끝 슬롯(L42)
-  '#asset-replace-btn': { sec: 'content', label: 'Image', end: true, tip: 'Replace image' },   // X1 · imgPickRow 끝 슬롯
-  '#asset-remove-btn': { sec: 'content', label: 'Image', end: true, tip: 'Remove image' },
+  '#asset-img-adjust': { sec: 'content', end: true, tip: 'Image position' },   // P2 꽉 찬 단추 → 그림 줄 끝 슬롯(L42)
+  '#asset-img-swap': { sec: 'content', label: 'Image', end: true, tip: 'Replace image' },   // X1 · imgPickRow 끝 슬롯
+  '#asset-img-del': { sec: 'content', label: 'Image', end: true, tip: 'Remove image' },
 };
 /* M2 — 빈 에셋: ctgt 14~19:5 11 열 «asset-upload-btn = 앱에 없음(1120b A3 걷음 · 빈 에셋은 Fill Image 칸)» → 업로드 단추 0 이 목표(교차 검토 M2 «upload end» 와 다름 · ctgt 를 따름 · 갈림 = 지디) */
 async function emptyAsset(page, nn) {
@@ -181,7 +181,7 @@ for (const [nn, add] of [['57', 'addMockupBlock()'], ['58', "addMockupBlock({ de
       '#mkp-device-select': { sec: 'kind', label: 'Device', tag: 'SELECT' },   // X46
       '#mkp-sec-id-input': { sec: 'content', label: 'Section' },   // §3
       '#mkp-capture-btn': { sec: 'content', label: 'Section', end: true, tip: 'Capture' },   // X45 · 섹션 줄 끝 슬롯
-      '#mkp-upload-btn': { sec: 'content', label: 'Image', end: true, tip: 'Image' },   // X1 · imgPickRow 끝 슬롯 · M6 title «Image»
+      '#mkp-img-pick': { sec: 'content', label: 'Image', end: true, tip: 'Image' },   // X1 · imgPickRow 끝 슬롯 · M6 title «Image»
     };
     await judge(page, nn, ['kind', 'content'], W);
     if (nn === '57') {   // 섹션 이어 둔 장면 = Linked 줄
