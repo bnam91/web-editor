@@ -1,5 +1,5 @@
 /* golden0915-32-graph.dom.spec.js — 0.9.15 Component 목표 패널 정답지(f4 · 지디 B 261212) · ★지금 앱엔 빨이 맞음(시험 먼저 · 앱 손 0 · 판 0)
- *   정본 = ~/Downloads/goditor-0915-comp/ctgt/32.tsv Component 줄(md5 1c4e37dc) · 영어 라벨 = ctgt 11 열 «라벨 «…»» · 공용 = _golden0915.js */
+ *   정본 = ~/Downloads/goditor-0915-comp/ctgt/32.tsv Component 줄(md5 d0f4139d) · 영어 라벨 = ctgt 11 열 «라벨 «…»» · 공용 = _golden0915.js */
 const { goldenBlock } = require('./_golden0915.js');
 
 goldenBlock('graph(bar)', { add: "addGraphBlock()", cls: 'graph-block', blockTitle: 'Graph',
@@ -21,7 +21,7 @@ goldenBlock('graph(bar)', { add: "addGraphBlock()", cls: 'graph-block', blockTit
 
 goldenBlock('graph(line)', { add: "addGraphBlock()", cls: 'graph-block', blockTitle: 'Graph', pre: async (page) => { const s = page.locator('#grb-type'); if (await s.count() && await s.evaluate((e) => e.tagName === 'SELECT')) await s.selectOption('line'); else await page.locator('#grb-type-line').click(); await page.waitForFunction((t) => { const s = document.getElementById('grb-type'); if (s && s.tagName === 'SELECT') return s.value === t; return !!document.getElementById('grb-type-' + t)?.classList.contains('active'); }, 'line'); },
   rows: [
-    {"line": 12, "f": "grb-point-number · grb-pointstyle-select · grb-smooth-toggle", "sec": {"key": "special", "title": "Line"}, "ord": 4, "ids": ["grb-point-number", "grb-pointstyle-select", "grb-smooth-toggle"], "labels": ["Dot size", "Dot shape", "Smooth"], "endSlot": false, "dim": false, "parity": false}
+    {"line": 12, "f": "grb-point-number · grb-pointstyle-select · grb-smooth-toggle", "sec": {"key": "special", "title": "Line"}, "ord": 4, "ids": ["grb-point-number", "grb-pointstyle-select", "grb-smooth-toggle"], "labels": ["Dot size", "Dot shape", "Smooth"], "endSlot": true, "dim": false, "parity": false}
   ] });
 
 goldenBlock('graph(pie)', { add: "addGraphBlock()", cls: 'graph-block', blockTitle: 'Graph', pre: async (page) => { const s = page.locator('#grb-type'); if (await s.count() && await s.evaluate((e) => e.tagName === 'SELECT')) await s.selectOption('pie'); else await page.locator('#grb-type-pie').click(); await page.waitForFunction((t) => { const s = document.getElementById('grb-type'); if (s && s.tagName === 'SELECT') return s.value === t; return !!document.getElementById('grb-type-' + t)?.classList.contains('active'); }, 'pie'); },
