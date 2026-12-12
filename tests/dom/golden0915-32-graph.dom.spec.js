@@ -1,5 +1,5 @@
 /* golden0915-32-graph.dom.spec.js — 0.9.15 Component 목표 패널 정답지(f4 · 지디 B 261212) · ★지금 앱엔 빨이 맞음(시험 먼저 · 앱 손 0 · 판 0)
- *   정본 = ~/Downloads/goditor-0915-comp/ctgt/32.tsv Component 줄(md5 76788df3) · 영어 라벨 = ctgt 11 열 «라벨 «…»» · 공용 = _golden0915.js */
+ *   정본 = ~/Downloads/goditor-0915-comp/ctgt/32.tsv Component 줄(md5 6acefb3f) · 영어 라벨 = ctgt 11 열 «라벨 «…»» · 공용 = _golden0915.js */
 const { goldenBlock } = require('./_golden0915.js');
 
 goldenBlock('graph(bar)', { add: "addGraphBlock()", cls: 'graph-block', blockTitle: 'Graph',
@@ -7,7 +7,7 @@ goldenBlock('graph(bar)', { add: "addGraphBlock()", cls: 'graph-block', blockTit
     {"line": 2, "f": "grb-type-v · grb-type-h · grb-type-line · grb-type-pair · gr", "sec": {"key": "kind"}, "ord": 1, "ids": ["grb-type"], "labels": ["Chart type"], "endSlot": false, "dim": false, "parity": false, "values": ["Vertical bar", "Horizontal bar", "Line", "Comparison bar", "Pie", "Radar"]},
     {"line": 3, "f": "grb-show-vlabel · grb-show-xlabel", "sec": {"key": "content"}, "ord": 21, "ids": ["grb-show-vlabel", "grb-show-xlabel"], "labels": ["Show values", "Show categories"], "endSlot": false, "dim": false, "parity": false, "sub": "Labels"},
     {"line": 4, "f": "grb-series-a · grb-series-b(계열 이름)", "sec": {"key": "content"}, "ord": 11, "ids": ["grb-series-a", "grb-series-b"], "labels": ["Series A", "Series B"], "endSlot": false, "dim": false, "parity": true, "sub": "Data", "why": "ctgt 32:4 PARITY 대기"},
-    {"line": 5, "f": ".grb-data-item: .grb-data-label-input · .grb-data-val-input ", "sec": {"key": "content"}, "ord": 12, "ids": [], "labels": ["Value"], "endSlot": false, "dim": false, "parity": true, "sub": "Data"},
+    {"line": 5, "f": ".grb-data-item: .grb-data-label-input · .grb-data-val-input ", "sec": {"key": "content"}, "ord": 12, "ids": [], "labels": ["Value"], "endSlot": true, "dim": false, "parity": true, "sub": "Data"},
     {"line": 6, "f": "grb-data-color-{0,1,2,3,4}-{color,hex,alpha}(항목마다)", "sec": {"key": "content"}, "ord": 13, "ids": [], "labels": ["Item N fill"], "endSlot": false, "dim": false, "parity": true, "sub": "Data"},
     {"line": 7, "f": ".grb-seg-add(+ 마디 추가 · 항목마다) · 마디 줄 .grb-seg-item(.grb-data-", "sec": {"key": "content"}, "ord": 12, "ids": [], "labels": ["Segment"], "endSlot": true, "dim": false, "parity": true, "sub": "Data"},
     {"line": 8, "f": "grb-add-item(+ 항목 추가)", "sec": {"key": "content"}, "ord": null, "ids": ["grb-add-item"], "labels": [], "endSlot": true, "dim": false, "parity": true, "sub": "Data", "title": "Add item"},
