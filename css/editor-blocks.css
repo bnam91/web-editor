@@ -1200,16 +1200,21 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 /* 레이어 패널 드롭 인디케이터 */
 /* 66행 — 프레임 머리 줄 가운데에 놓으면 «안으로» (선과 같은 색 토큰) */
 .layer-drop-into { box-shadow: inset 0 0 0 var(--ui-focus-ring) var(--ui-accent-primary); border-radius: var(--ui-radius-sm); }
+/* R2b(샤샤 2ec850a6a · pos R2-PLAN H2): 표시는 줄 흐름 «밖» — 몸 높이·위아래 여백 0(끌기 중 목록 밀림 0) · 선(::after)·점(::before)은 그 자리에 겹쳐 그림(보이는 꼴 그대로) */
 .layer-drop-indicator {
-  height: 3px; background: var(--ui-accent-primary);
-  border-radius: 2px; flex-shrink: 0;
-  pointer-events: none; margin: 1px 6px;
+  height: 0; flex-shrink: 0;
+  pointer-events: none; margin: 0 6px;
   position: relative;
+}
+.layer-drop-indicator::after {
+  content: '';
+  position: absolute; left: 0; right: 0; top: -1px;
+  height: 3px; border-radius: 2px; background: var(--ui-accent-primary);
 }
 .layer-drop-indicator::before {
   content: '';
   position: absolute;
-  left: -4px; top: -4px;
+  left: -4px; top: -5px;
   width: 11px; height: 11px;
   border-radius: 50%; background: var(--ui-accent-primary);
 }
