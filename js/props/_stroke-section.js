@@ -92,7 +92,7 @@ export function strokePopHTML({ prefix, styles = null, style = 'solid', styleId 
   const jw = joinWhy || why;
   return `<button type="button" class="prop-chain-btn ui-stroke-more" id="${prefix}-more" aria-haspopup="dialog" aria-expanded="false" aria-label="Stroke settings">${MORE_ICON_SVG}</button>
             <div class="ui-stroke-pop" id="${prefix}-pop" role="dialog" aria-label="Stroke settings" hidden>
-              <div class="ui-stroke-pop-head"><span class="ui-stroke-pop-title">Stroke settings</span><button type="button" class="prop-chain-btn ui-stroke-pop-close" aria-label="닫기">×</button></div>
+              <div class="ui-stroke-pop-head"><span class="ui-stroke-pop-title">Stroke settings</span><button type="button" class="prop-chain-btn ui-stroke-pop-close" aria-label="Close">×</button></div>
               <div class="prop-row ui-stroke-pop-row"><span class="prop-label">스타일</span><select class="prop-select" id="${styleId || `${prefix}-style`}" data-part="select" data-field="stroke-style" aria-label="스타일"${isLive ? '' : dis(styleWhy)}>${opts}</select></div>
               ${num('stroke-dash', '점선 길이', lk.dash, live.dash, why)}${num('stroke-gap', '간격', lk.gap, live.dash, why)}
               <div class="prop-row ui-stroke-pop-row"${capAlways ? '' : ` data-when="dashed"${dashed ? '' : ' hidden'}`}><span class="prop-label">${capLabel}</span>${btns('stroke-cap', CAP_OPTS, lk.cap, live.cap, why)}</div>
