@@ -30,6 +30,7 @@ goldenBlock('shape-star 27', { add: "addShapeBlock('star')", cls: 'shape-block',
     { line: 22, f: 'shape-star-num', sec: SHAPE, ord: 1, ids: ['shape-star-num'], labels: ['Points'], title: 'Points', endSlot: false, dim: false, parity: false },
     { line: 23, f: 'shape-star-count-num', sec: SHAPE, ord: 1, ids: ['shape-star-count-num'], labels: ['Star count'], title: 'Count', endSlot: false, dim: false, parity: false },
     { line: 24, f: 'shape-star-inner-num', sec: SHAPE, ord: 2, ids: ['shape-star-inner-num'], labels: ['Ratio'], title: 'Ratio', endSlot: false, dim: false, parity: false },
-    { line: 25, f: 'shape-star-round-num', sec: SHAPE, ord: 2, ids: ['shape-star-round-num'], labels: ['Point radius'], title: 'Point radius (%)', endSlot: false, dim: false, parity: false },
+    { line: 25, f: 'shape-star-round-num', sec: SHAPE, ord: 2, ids: ['shape-star-round-num'], labels: ['Radius'],   /* 눈 굽기 전 21a9ccd13: «Point radi…» 잘림 → ctgt 27 feeba3d6 */
+      title: 'Point radius (%)', endSlot: false, dim: false, parity: false },
     { line: 26, f: 'shape-star-rating-toggle · shape-star-rating-num', sec: { key: 'content' }, ord: 2, ids: ['shape-star-rating-toggle', 'shape-star-rating-num'], labels: ['Rating'], title: 'Rating', endSlot: false, dim: true, parity: false },
   ] });
