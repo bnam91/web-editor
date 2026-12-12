@@ -10,6 +10,7 @@ import { mkTmpRoot } from './_tmproot.js';
 const ROOT = process.env.GD1001_ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const _dir = mkTmpRoot('fill-dim-all-06-');
 fs.copyFileSync(path.join(ROOT, 'js', 'props', '_fill-section.js'), path.join(_dir, 'fill-section.mjs'));
+fs.copyFileSync(path.join(ROOT, 'js', 'props', '_helpers.js'), path.join(_dir, '_helpers.js')); fs.writeFileSync(path.join(_dir, 'package.json'), '{"type":"module"}');   // S1(0.9.15): − 아이콘 = _helpers.js MINUS_ICON_SVG import(공용 한 곳) → 사본 곁에 둠
 const { fillSectionHTML } = await import(pathToFileURL(path.join(_dir, 'fill-section.mjs')).href);
 const cf = '<div class="prop-color-field"><div class="prop-color-swatch" style="background:#ff0000"><input type="color" id="x-color" value="#ff0000"></div><input type="text" class="prop-color-hex" id="x-hex" value="FF0000" maxlength="7" aria-label="Color"></div>';
 const b = { prefix: 'p', colorHtml: cf };

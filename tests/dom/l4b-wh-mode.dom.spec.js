@@ -72,7 +72,7 @@ test('M2 말풍선 크기 — 드롭다운 [고정, 자동] · 고정 = bubbleSi
   const ds = () => page.evaluate((id) => { const d = document.getElementById(id).dataset; return { size: d.bubbleSize ?? null, w: d.bubbleW ?? null, h: d.bubbleH ?? null }; }, id);
   expect(await opts(page, 'bubble-size-mode')).toEqual(['Fixed', 'Hug']);   // ★기대 바뀜(현빈 261125 17:36 크기 모드 영어)
   expect(await page.locator('#bubble-size-group').count(), '옛 세그먼트 걷음').toBe(0);
-  expect(await page.evaluate(() => ['bubble-w-number', 'bubble-h-number'].map((i) => `${document.getElementById(i).disabled}:${document.getElementById(i).placeholder}`)), '★전제: 자동 = 두 칸 막힘 «Hug»').toEqual(['true:Hug', 'true:Hug']);
+  expect(await page.evaluate(() => ['bubble-w-number', 'bubble-h-number'].map((i) => `${(document.getElementById(i).disabled || document.getElementById(i).getAttribute('aria-disabled') === 'true')}:${document.getElementById(i).placeholder}`)), '★전제: 자동 = 두 칸 막힘 «Hug»').toEqual(['true:Hug', 'true:Hug']);   /* ★기대 바뀜(S1 · DISABLED-TEXT-INPUT-TO-ARIA-01): 흐림 = disabled 또는 aria-disabled(글·숫자 칸 = readonly + aria-disabled) */
   expect(await ds()).toEqual({ size: null, w: null, h: null });
   /* 옛 _setSize 씨앗 자 그대로(올림 실폭 · 반올림 높이) */
   const seed = await page.evaluate((id) => { const b = document.getElementById(id).querySelector('.tb-bubble'); const cs = getComputedStyle(b); const w = parseFloat(cs.width) || 0;

@@ -87,7 +87,7 @@ test('LC3 sticker 글 너비 모드 — 드롭다운 고정/자동(옛 체크 �
   const st = () => page.evaluate(() => {
     const b = [...document.querySelectorAll('#canvas .sticker-block')].pop();
     return { mode: document.getElementById('stk-t-boxw-mode')?.value ?? null, boxW: b.dataset.boxW ?? null,
-      wDis: document.getElementById('stk-t-boxw-num')?.disabled ?? null, hDis: document.getElementById('stk-t-h-auto')?.disabled ?? null,
+      wDis: ((e) => (e ? (e.disabled || e.getAttribute('aria-disabled') === 'true') : null))(document.getElementById('stk-t-boxw-num')), hDis: ((e) => (e ? (e.disabled || e.getAttribute('aria-disabled') === 'true') : null))(document.getElementById('stk-t-h-auto')),   /* ★기대 바뀜(S1 · DISABLED-TEXT-INPUT-TO-ARIA-01): 흐림 = disabled 또는 aria-disabled(글·숫자 칸 = readonly + aria-disabled) */
       oldCheck: !!document.getElementById('stk-t-boxw-on') };
   });
   const s0 = await st();

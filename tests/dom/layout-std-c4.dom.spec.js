@@ -78,7 +78,7 @@ test('LC2 modal 모드 = 드롭다운(옛 세그먼트 data-wm/data-hm 걷음) �
     seg: document.querySelectorAll('#panel-right [data-wm], #panel-right [data-hm]').length,
     wm: [...(document.getElementById('mdl-wm')?.options || [])].map((o) => o.value), wmV: document.getElementById('mdl-wm')?.value,
     hm: [...(document.getElementById('mdl-hm')?.options || [])].map((o) => o.value), hmV: document.getElementById('mdl-hm')?.value,
-    wDis: document.getElementById('mdl-w-number').disabled, hDis: document.getElementById('mdl-h-number').disabled, hPh: document.getElementById('mdl-h-number').placeholder,
+    wDis: (document.getElementById('mdl-w-number').disabled || document.getElementById('mdl-w-number').getAttribute('aria-disabled') === 'true'), hDis: (document.getElementById('mdl-h-number').disabled || document.getElementById('mdl-h-number').getAttribute('aria-disabled') === 'true'), hPh: document.getElementById('mdl-h-number').placeholder,   /* ★기대 바뀜(S1 · DISABLED-TEXT-INPUT-TO-ARIA-01): 흐림 = disabled 또는 aria-disabled(글·숫자 칸 = readonly + aria-disabled) */
     chain: [document.getElementById('mdl-ratio')?.getAttribute('aria-disabled') ?? null, document.getElementById('mdl-ratio')?.title],
     key: [window.__b.dataset.wMode ?? null, window.__b.dataset.hMode ?? null],
   }));

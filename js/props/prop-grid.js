@@ -38,7 +38,7 @@ const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
 const cornersRedraw = (w, a) => globalThis.cornerRadii?.cornersRedraw(w, a) ?? true;
 import { appearanceHeadToolsHTML } from './_appearance-section.js';   // 표준 Appearance A4(머리 눈)
 import { layoutSizeRowHTML, layoutGapSlotHTML, layoutPadSlotHTML, layoutPadExcludeClipHTML, layoutAlignHTML, layoutSlotNumberHTML, wireLayoutSection, LAY_AUTO_WHY, LAY_SIZING } from './_layout-section.js';   // 표준 Layout L2~L4
-import { wireNumberScrub } from './_helpers.js';   // 너비 칸 라벨 끌기(«빈 값 = 자동» 칸이라 확정 길은 옛 그대로)
+import { wireNumberScrub, isFieldOff, setFieldOff } from './_helpers.js';   // 너비 칸 라벨 끌기(«빈 값 = 자동» 칸이라 확정 길은 옛 그대로)
 
 /* ══ 줄(line) 선택 — 「지금 우측 패널이 보고 있는 줄」 ═══════════════════════
  * ★블록별로 «주소»(r,c,li)를 기억한다. prop-banner02.js 의 _bn2ActiveLine 선례(어휘까지 빌린다).
@@ -1974,7 +1974,7 @@ function _grdImageSectionHtml(anyHit, block, host = null, coreOnly = false) {
       </div>
       <div class="prop-row">
         <span class="prop-label">${circle ? '지름(px)' : '높이(px)'}</span>
-        <input type="number" class="prop-number" id="grd-img-height" min="0" placeholder="${circle ? GRID_IMG_CIRCLE_D : foreign ? (host.imgDefaultH || 'auto') : 'auto'}" value="${h}"${hLocked ? ` disabled title="${_GRD_IMG_H_LOCK}" style="opacity:var(--ui-disabled-opacity);cursor:not-allowed"` : ''}>
+        <input type="number" class="prop-number" id="grd-img-height" min="0" placeholder="${circle ? GRID_IMG_CIRCLE_D : foreign ? (host.imgDefaultH || 'auto') : 'auto'}" value="${h}"${hLocked ? ` readonly aria-disabled="true" title="${_GRD_IMG_H_LOCK}" style="opacity:var(--ui-disabled-opacity);cursor:not-allowed"` : ''}>
       </div>${/* ★panel-height-disable(2026-10-06 · APPROVED_BY: 지디 panel-height-disable) — E157 뒤 크롭 없는 그림 줄은 height 를 «그릴 때 무시»한다.
             칸이 열려 있으면 넣은 값이 «저장만» 되고 화면은 안 바뀐다(실측 B1: 645→645 · height:300 저장). ⇒ 막고 까닭을 보인다(말풍선 상하 여백 칸 선례 —
             prop-text-template.js txt-pv-bubble-hint). ⛔크롭 길로 커밋하는 ⒥ 는 새 동작 — 다음 판. 원(지름)·크롭된 줄은 그대로 읽으니 안 막는다.
@@ -2459,11 +2459,11 @@ function _grdApplyColCover(block, target, at) {
     const all = hit === n;
     const why = all ? _GRD_COL_COVER_WHY : `이 열 ${n}칸 중 ${hit}칸은 칸마다 값이 있어요 — 열 기본값은 나머지 ${n - hit}칸에만 먹어요`;
     box.querySelectorAll('input, select, button, textarea').forEach((el) => {
-      if (el.type === 'hidden' || el.disabled) return;   // 이미 막힌 칸(대상 흐림)은 그 까닭 그대로
+      if (el.type === 'hidden' || isFieldOff(el)) return;   // 이미 막힌 칸(대상 흐림)은 그 까닭 그대로
       el.title = why;
       const wrap = el.closest('.prop-icon-input, .prop-color-field');
       if (wrap) wrap.title = why;
-      if (all) { el.disabled = true; el.setAttribute('aria-disabled', 'true'); el.dataset.grdDim = ''; return; }   // ⑴ 전부 덮임 = 흐림 + 까닭(11848)
+      if (all) { setFieldOff(el, true); el.dataset.grdDim = ''; return; }   // ⑴ 전부 덮임 = 흐림 + 까닭(11848)
       if (el.type === 'number' || (el.type === 'text' && el.id.endsWith('-hex'))) { el.value = ''; el.placeholder = '여러 값'; }   // ⑵ 일부 = 산 칸 + «여러 값»
     });
   });
@@ -4181,7 +4181,7 @@ function _grdApplyTarget(target) {
       if (ok) return;
       off++;
       const to = _GRD_DIM_TO[el.id], w = to && to[0] === target ? `${why} — «${to[1]}»에서 바꿔요` : why;
-      if (!el.disabled) { el.disabled = true; el.setAttribute('aria-disabled', 'true'); el.title = w; el.dataset.grdDim = ''; }
+      if (!isFieldOff(el)) { setFieldOff(el, true); el.title = w; el.dataset.grdDim = ''; }
     });
     if (n && off === n) { secEl.setAttribute('aria-disabled', 'true'); secEl.dataset.grdDim = ''; secEl.title = why; }
   });

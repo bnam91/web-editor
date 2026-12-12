@@ -58,7 +58,7 @@ async function reveal(page, sel) {
 const cellInfo = (page, sel) => page.evaluate((sel) => {
   const i = document.querySelector(sel), cell = i.closest('.ui-s2-cell'), grip = cell.querySelector('.prop-xy-label'), lab = cell.querySelector(':scope > span');
   const attrs = [...cell.querySelectorAll('*'), cell].flatMap((e) => ['title', 'aria-label'].map((a) => e.getAttribute(a)).filter(Boolean));
-  return { disabled: i.disabled, why: i.getAttribute('title') || '', cellTitle: cell.getAttribute('title'), labelTitle: lab?.getAttribute('title') ?? null,
+  return { disabled: (i.disabled || i.getAttribute('aria-disabled') === 'true'), why: i.getAttribute('title') || '', cellTitle: cell.getAttribute('title'), labelTitle: lab?.getAttribute('title') ?? null,   /* ★기대 바뀜(S1 · DISABLED-TEXT-INPUT-TO-ARIA-01): 흐림 = disabled 또는 aria-disabled(글·숫자 칸 = readonly + aria-disabled) */
     gripTitle: grip?.getAttribute('title') ?? null, aria: i.getAttribute('aria-label'), keyLeak: attrs.filter((t) => /layout-pad-/.test(t)) };
 }, sel);
 const snap = (page, sel) => page.evaluate((sel) => ({ v: document.querySelector(sel).value, block: document.getElementById(window.__c34).outerHTML.replace(/ class="[^"]*"/g, '') }), sel);

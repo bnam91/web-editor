@@ -151,6 +151,6 @@ test('Q25 ★그리드 «패딩 제외» 낱말 = 다른 블럭과 한 낱말(�
   });
   await page.waitForSelector('#grd-use-padx', { state: 'attached' });
   const t = await page.evaluate(() => document.getElementById('grd-use-padx').closest('.ui-check')?.textContent.trim());
-  expect(t).toBe('패딩 제외');
+  expect(t).toBe('Exclude padding');   /* ★기대 바뀜(S1 0.9.15 · DESIGN-LABEL-WORDS-UNIFY-01 · 지디 261212): 공용 라벨 영어 */
   expect(errs).toEqual([]);
 });

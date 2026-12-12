@@ -18,7 +18,8 @@ try { BASE = load(execFileSync('git', ['show', '1bc0f0c98:js/props/_layout-secti
 
 const WHY = '말풍선 꼬리가 몸통에서 떨어져 상하 패딩은 막혀 있어요';
 const cellsOf = (h) => h.split('<div class="ui-s2-cell"').slice(1);
-const dimmed = (h) => cellsOf(h).filter((c) => /<input[^>]* disabled title="/.test(c));
+const dimmed = (h) => cellsOf(h).filter((c) => /<input[^>]* readonly aria-disabled="true" title="/.test(c));   // ★기대 바뀜(S1 · DISABLED-TEXT-INPUT-TO-ARIA-01): 흐린 칸 = readonly + aria-disabled(native disabled 0)
+assert.ok(!/<input[^>]* disabled title="/.test(NOW.layoutPadSlotHTML({ xId: 'a', yId: 'b', x: 1, y: 2, max: 9, yWhy: 'w' })), '★흐린 칸에 native disabled 가 남았다(S1)');
 
 // 실제 세 소비자 꼴(아이콘 원 · 라벨 묶음 · 말풍선) + 공용 na 꼴
 const WHY_CASES = {

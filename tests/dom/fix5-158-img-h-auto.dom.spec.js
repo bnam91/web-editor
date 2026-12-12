@@ -46,7 +46,7 @@ async function selectLine(page, sel, blockSel = '#gG') {
   await page.mouse.click(p.cx, p.cy);
   await page.waitForFunction(() => !!document.getElementById('grd-img-height'), null, { timeout: 4000 });
 }
-const field = (page) => page.evaluate(() => { const i = document.getElementById('grd-img-height'); return { value: i.value, placeholder: i.placeholder, disabled: i.disabled }; });
+const field = (page) => page.evaluate(() => { const i = document.getElementById('grd-img-height'); return { value: i.value, placeholder: i.placeholder, disabled: (i.disabled || i.getAttribute('aria-disabled') === 'true') }; });   /* ★기대 바뀜(S1 0.9.15 · DISABLED-TEXT-INPUT-TO-ARIA-01): 글·숫자 칸 흐림 = readonly + aria-disabled(native disabled 0) — 흐림 = 둘 중 하나 */
 const reshow = (page) => page.evaluate(() => { const g = document.getElementById('gG'); window.showGridProperties(g, window.grdGetActiveLine(g)); });
 const saved = (page) => page.evaluate(() => window.serializeProject());
 

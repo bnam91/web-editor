@@ -43,7 +43,7 @@ test('E1 Alignment = 가로 3 옛 단추 · 활성 3 만(13540 ⑩)', async ({ p
 test('E2 Padding 두 칸 + Individual — 켬 = 네 칸 · 아래 = sec-padb · 따로 Bottom 줄 0', async ({ page }) => {
   const errs = await scene(page);
   const cells = () => page.evaluate(() => { const slot = document.getElementById('sec-padx-number')?.closest('.ui-lay-slot'); if (!slot) return null;
-    return { kind: slot.dataset.slot, shown: [...slot.querySelectorAll('input[type="number"]')].filter((n) => n.getClientRects().length).map((n) => ({ id: n.id || null, dis: n.disabled, why: n.disabled ? n.title : '' })),
+    return { kind: slot.dataset.slot, shown: [...slot.querySelectorAll('input[type="number"]')].filter((n) => n.getClientRects().length).map((n) => ({ id: n.id || null, dis: (n.disabled || n.getAttribute('aria-disabled') === 'true'), why: (n.disabled || n.getAttribute('aria-disabled') === 'true') ? n.title : '' })),   /* ★기대 바뀜(S1 · DISABLED-TEXT-INPUT-TO-ARIA-01): 흐림 = disabled 또는 aria-disabled(글·숫자 칸 = readonly + aria-disabled) */
       btn: slot.querySelector('[data-indiv-btn]')?.getAttribute('aria-label') ?? null, padbIn: slot.contains(document.getElementById('sec-padb-number')),
       padbRows: document.querySelectorAll('#panel-right #sec-padb-number').length }; });
   const a = await cells();

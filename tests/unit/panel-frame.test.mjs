@@ -440,12 +440,12 @@ test('F17 Type 띠 — kind 는 머리 없이 이름표 상자 안 .prop-section
   assert.doesNotMatch(html, />Type<\/span>/, '★Type 머리가 남았다');
 });
 
-test('F18 Layout 묶음 — 머리 «Layout» 하나 · 몸 = 옛 절(.prop-section[data-sec] · id · 몸 id) · 작은 제목은 둘 이상일 때 Size·Padding 만', () => {
+test('F18 Layout 묶음 — 머리 «Layout» 하나 · 몸 = 옛 절(.prop-section[data-sec] · id · 몸 id) · 작은 제목은 둘 이상일 때 Size 만(Padding = S1 걷음)', () => {
   const F = loadFrame();
   const three = F.buildPanelHTML({ sections: [F.sec('padding', 'P'), F.sec('size', 'S'), F.sec('layout', 'L'), F.sec('fill', 'f')] });
   assert.equal((three.match(/prop-sec-title-text">Layout</g) || []).length, 1);
   assert.doesNotMatch(three, /prop-sec-title-text">(?:Size|Padding)</, '★Size/Padding 이 머리로 남았다');
-  assert.match(three, /<div class="prop-section prop-sec-group" data-sec-group="size layout padding" id="psec-size-group">[\s\S]*id="psec-size-head"[\s\S]*<div class="prop-section prop-sec-part" data-sec="size" data-sec-state="size" data-title="Size" id="psec-size">\s*<div class="prop-sec-sub-row"><span class="prop-field-label prop-sec-sub">Size<\/span><\/div>\s*<div class="prop-sec-body" id="psec-size-body">S[\s\S]*data-sec="layout" data-sec-state="layout" data-title="Layout" id="psec-layout">\s*<div class="prop-sec-body" id="psec-layout-body">L[\s\S]*data-sec="padding"[^>]*id="psec-padding">\s*<div class="prop-sec-sub-row"><span class="prop-field-label prop-sec-sub">Padding/);
+  assert.match(three, /<div class="prop-section prop-sec-group" data-sec-group="size layout padding" id="psec-size-group">[\s\S]*id="psec-size-head"[\s\S]*<div class="prop-section prop-sec-part" data-sec="size" data-sec-state="size" data-title="Size" id="psec-size">\s*<div class="prop-sec-sub-row"><span class="prop-field-label prop-sec-sub">Size<\/span><\/div>\s*<div class="prop-sec-body" id="psec-size-body">S[\s\S]*data-sec="layout" data-sec-state="layout" data-title="Layout" id="psec-layout">\s*<div class="prop-sec-body" id="psec-layout-body">L[\s\S]*data-sec="padding"[^>]*id="psec-padding">\s*<div class="prop-sec-body" id="psec-padding-body">P/);   // ★기대 바뀜(S1 · DESIGN-LABEL-WORDS-UNIFY-01 · 지디 261212): Padding 작은 제목 줄 걷음(라벨 혼자 줄) · Size 작은 제목 그대로
   assert.deepEqual(secsOf(three), ['size', 'layout', 'padding', 'fill'], '★겉이 key 를 가로챘다(겉은 data-sec 없음)');
   const one = F.buildPanelHTML({ sections: [F.sec('size', 'S')] });
   assert.match(one, /prop-sec-title-text">Layout<[\s\S]*id="psec-size">\s*<div class="prop-sec-body" id="psec-size-body">S/);

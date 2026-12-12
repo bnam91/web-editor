@@ -305,7 +305,8 @@ function buildTypoMarkup() {
   const strip = (rel) => readSrc(ROOT, rel).replace(/^import[^\n]*\n/gm, '').replace(/^export\s+/gm, '');
   const ctx = { window: {}, console };
   vm.createContext(ctx);
-  vm.runInContext(`${strip('js/props/prop-text-utils.js')}\n;${strip('js/props/_fill-section.js')}\n;${strip('js/props/_typo-section.js')}
+  /* S1(0.9.15): − 아이콘 = _helpers.js MINUS_ICON_SVG(공용 한 곳 · import 는 벗겨지므로 그 상수만 곁들임) */
+  vm.runInContext(`${strip('js/props/prop-text-utils.js')}\n;${(/^export const MINUS_ICON_SVG = [^\n]*$/m.exec(readSrc(ROOT, 'js/props/_helpers.js')) || [''])[0].replace(/^export /, '')}\n;${strip('js/props/_fill-section.js')}\n;${strip('js/props/_typo-section.js')}
     ;globalThis.__O = buildTypographySectionHtml({ p:'mdl-typo', font:'', weight:'', size:36,
         isBold:false, isItalic:false, isStrike:false, isHighlight:false, lh:1.7, ls:0, sizeMin:10, sizeMax:60 })
       + buildFillSectionHtml({ p:'mdl-typo', colorHex:'#1c1c1e', alpha:100 });`,
