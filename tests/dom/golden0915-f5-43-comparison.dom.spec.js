@@ -72,7 +72,7 @@ test.describe('golden0915 43 comparison — 블럭 고름(칸 고름 0)', () => 
         dim: d?.getAttribute('aria-disabled') ?? null, why: /Column Colors/.test(d?.getAttribute('title') || '') }; });
     expect(s, 'Design Fill 절 = 칼럼 색 칸 0 · [data-dim-all] aria-disabled + 까닭(→ Column Colors)').toEqual({ fill: true, cmpIn: 0, dim: 'true', why: true });
   });
-  test('G43-8 그림 행(43:7) — Image = 끝 슬롯 그림 · 지움 ✕ · Fit = select Fill/Fit', async ({ page }) => {
+  test('G43-8 그림 행(43:7) — Image = imgPickRow(⇄ · − = 줄 안 끝 슬롯) · Fit = select Fill/Fit', async ({ page }) => {
     await G.scene(page, ADD, CLS, { then: IMG + 'window.showComparisonProperties(b);', wait: '#panel-right .cmp-row-img' });
     await G.expectIds(page, ['.cmp-row-img', '.cmp-row-img-clear', '.cmp-row-fit']);
     await G.expectEndSlot(page, '.cmp-row-img', null);
@@ -92,7 +92,7 @@ test.describe('golden0915 43 comparison — 블럭 고름(칸 고름 0)', () => 
     await G.expectRowLabel(page, '#cmp-img-scale-num', 'Image scale');
     await G.expectEndSlot(page, '#cmp-img-pos-reset', null);
   });
-  test('G43-10 칸 고름 · Cell 절(43:12) — 절 머리 끝 슬롯 그림·− · Write caption · 라벨 Image', async ({ page }) => {
+  test('G43-10 칸 고름 · Cell 절(43:12) — imgPickRow(⇄ · − = 줄 안 끝 슬롯) · Write caption · 라벨 Image', async ({ page }) => {
     await G.scene(page, ADD, CLS, { then: CELL + 'window.showComparisonProperties(b);', wait: '#cmp-cell-section' });
     await G.expectSecOrder(page, ['content', 'special:Column Colors', 'special:Cell', 'special:Featured'], ['special:Cell']);
     await G.expectIds(page, ['#cmp-cell-img-add', '#cmp-cell-img-del', '#cmp-cell-cap']);
@@ -146,10 +146,11 @@ test.describe('golden0915 43 comparison — 블럭 고름(칸 고름 0)', () => 
     expect(s.words, '보이는 글 «Reset»·«초기화» 단추·라벨 0(↺ 아이콘)').toBe(0);
     expect(s.dup, '칼럼 항목 안 같은 라벨 두 번 0').toEqual([]);
   });
-  test('G43-14 이름(PREBAKE · Remove/Delete 법 · U·T 판정) — 행 빼기 «Remove row» · 행 줄 라벨 «Row N» · 그림 지움 «Remove image» · 칸 ↺ «Reset»', async ({ page }) => {
+  test('G43-14 이름(PREBAKE · Remove/Delete 법 · U·T 판정) — 행 빼기 «Remove row» · 행 줄 라벨 «Row N» · 그림 빼기 «Remove»(aria «Remove image» · V-IMGPICK ②) · 칸 ↺ «Reset»', async ({ page }) => {
     await G.scene(page, ADD, CLS, { then: CELL + 'window.showComparisonProperties(b);', wait: '#cmp-img-pick-btn' });
     await G.expectEndSlot(page, '.cmp-row-del', 'Remove row');            // 43:6 · U7·U17
-    await G.expectEndSlot(page, '.cmp-row-img-clear', 'Remove image');    // 43:7 · Remove 법
+    await G.expectEndSlot(page, '.cmp-row-img-clear', 'Remove');          // 43:7 · 목록 항목 = Remove 법(title)
+    expect.soft(await page.evaluate(() => document.querySelector('#panel-right .cmp-row-img-clear')?.getAttribute('aria-label')), '43:7 빼기 aria = 무엇을 빼는지(V-IMGPICK ②)').toBe('Remove image');
     await G.expectEndSlot(page, '#cmp-img-pos-reset', 'Reset');           // 43:9 · U5 법
     const labs = await page.evaluate(() => [...document.querySelectorAll('#panel-right .cmp-row-del')].map((e) => e.closest('.prop-row, .cmp-row-edit')?.querySelector('.prop-label')?.textContent.trim() ?? ''));
     expect(labs.length, '[전제] 행 줄 있음').toBeGreaterThan(0);
