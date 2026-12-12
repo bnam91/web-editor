@@ -277,3 +277,17 @@ test('S1-④ 덧 글·숫자 칸에 문자열로 끼워 넣는 네이티브 disa
   }
   assert.deepEqual(bad, []);
 });
+
+/* ── S1 덧(지디 261212 · train 90b1fd0d4 뒤 범위 빠짐 한글 둘): 칠 접기 단추 aria «Collapse fill» · 그래프 그림자 줄 라벨 «Shadow» ── */
+test('S1-③ X7 Fill 접기 단추 aria·title = «Collapse fill» / 펼치기 = «Expand fill»(«Fill 접기·펼치기» 0)', () => {
+  const FL = SHARED_EXPORTS[path.join('js', 'props', '_fill-section.js')];
+  const on = FL.fillHeadToolsHTML({ prefix: 'x7', on: true, std: true });
+  assert.match(on, /id="x7-toggle"/, '[전제] 접기 단추');
+  assert.deepEqual([/aria-label="([^"]*)"/.exec(on)?.[1], /title="([^"]*)"/.exec(on)?.[1]], ['Collapse fill', 'Collapse fill']);
+  assert.deepEqual(['Fill 접기', 'Fill 펼치기'].filter((w) => stripComments(read('js/props/_fill-section.js')).includes(w)), [], '마크업·배선(펼침 바뀔 때 다는 aria) 다');
+});
+test('S1-③ X8 그래프 원형 그림자 줄 라벨 = «Shadow»(«그림자» 0)', () => {
+  const t = stripComments(read('js/props/prop-graph.js'));
+  assert.doesNotMatch(t, /<span class="prop-label">그림자<\/span>/);
+  assert.match(t, /<span class="prop-label">Shadow<\/span>/);
+});
