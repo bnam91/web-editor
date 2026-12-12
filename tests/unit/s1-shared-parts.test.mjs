@@ -295,3 +295,11 @@ test('S1-③ X8 그래프 원형 그림자 줄 라벨 = «Shadow»(«그림자»
   assert.doesNotMatch(t, /<span class="prop-label">그림자<\/span>/);
   assert.match(t, /<span class="prop-label">Shadow<\/span>/);
 });
+test('S1-③ X9 에셋 «어두운 막» 엔드슬롯(asset-overlay-toggle) aria «Dark overlay» · title «Overlay»(지디 261212 · 한글 0)', () => {
+  const t = stripComments(read('js/props/prop-asset.js'));
+  const m = /<button[^>]*id="asset-overlay-toggle"[^>]*>([\s\S]*?)<\/button>/.exec(t);
+  assert.ok(m, '[전제] asset-overlay-toggle 단추');
+  const tag = m[0].slice(0, m[0].indexOf('>') + 1);
+  assert.deepEqual([/aria-label="([^"]*)"/.exec(tag)?.[1], /title="([^"]*)"/.exec(tag)?.[1]], ['Dark overlay', 'Overlay']);
+  assert.doesNotMatch(m[0].replace(/<svg[\s\S]*<\/svg>/, ''), /[ㄱ-ㆎ가-힣]/, '단추 마크업 한글 0');
+});
