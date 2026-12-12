@@ -14,7 +14,10 @@ async function mount(page, o = {}) {
     let m; try { m = await import('/js/props/_item-group.js'); } catch (e) { return String(e); }
     const host = document.createElement('div'); host.id = 'ig-host'; host.className = 'prop-section';
     (document.getElementById('panel-right') || document.body).appendChild(host);
-    const opts = { prefix: 'tst', kind: 'Step', items: [1, 2, 3].map((n) => ({ body: `<div class="prop-row"><input type="text" id="tst-own-${n}" value="v${n}"></div>` })), ...o };
+    const { nest, ...rest } = o;   // nest = 항목 2 몸 안에 안쪽 묶음(지디 261212 ③ 겹 묶음)
+    const inner = nest ? m.itemGroupHTML({ prefix: 'inn', kind: 'Row', items: [{ body: '' }, { body: '' }] }) : null;
+    const own = (n) => `<div class="prop-row"><input type="text" id="tst-own-${n}" value="v${n}"></div>`;
+    const opts = { prefix: 'tst', kind: 'Step', items: [1, 2, 3].map((n) => ({ body: own(n) + (inner && n === 2 ? `<div class="prop-section" id="inn-host"><div class="prop-sec-head">${inner.headTools}</div>${inner.body}</div>` : '') })), ...rest };
     const { headTools, body } = m.itemGroupHTML(opts);
     host.innerHTML = `<div class="prop-sec-head" id="ig-head">${headTools}</div>${body}`;
     window.__ig = [];
@@ -22,6 +25,7 @@ async function mount(page, o = {}) {
     window.__igOff = m.wireItemGroup(host, opts, {
       onMove: (i, d) => window.__ig.push(['move', i, d]), onRemove: (i) => window.__ig.push(['remove', i]), onAdd: () => window.__ig.push(['add']),
     });
+    if (nest) { window.__igIn = []; m.wireItemGroup(document.getElementById('inn-host'), { prefix: 'inn' }, { onMove: (i, d) => window.__igIn.push(['move', i, d]), onRemove: (i) => window.__igIn.push(['remove', i]), onAdd: () => window.__igIn.push(['add']) }); }
     return true;
   }, o);
   return { errs, ok };
@@ -107,5 +111,24 @@ test('지우개 — wireItemGroup 이 돌려준 함수 부른 뒤 누름 = 부�
   await page.click('#tst-item-2-up');
   await page.click('#tst-item-add');
   expect(await page.evaluate(() => window.__ig)).toEqual([]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('겹 묶음 — 안쪽 머리·끝 슬롯 누름 = 바깥 펼침 무변 · 바깥 handlers 부름 0(지디 261212 ③ «제 묶음 직속만»)', async ({ page }) => {
+  const { errs, ok } = await mount(page, { nest: true });
+  expect(ok, '[전제] _item-group.js import').toBe(true);
+  await page.click('#tst-item-2-head .ui-item-name');
+  expect(await st(page), '[전제] 바깥 2 펼침').toEqual(C(0, 1, 0));
+  const inn = () => page.evaluate(() => [1, 2].map((n) => document.getElementById(`inn-item-${n}-head`)?.getAttribute('aria-expanded')));
+  await page.click('#inn-item-1-head .ui-item-name');
+  expect(await inn(), '안쪽 1 펼침').toEqual(['true', 'false']);
+  expect(await st(page), '바깥 무변').toEqual(C(0, 1, 0));
+  await page.click('#inn-item-2-head .ui-item-name');
+  expect(await inn(), '안쪽 한 번에 하나').toEqual(['false', 'true']);
+  expect(await st(page), '바깥 무변').toEqual(C(0, 1, 0));
+  await page.click('#inn-item-1-del');
+  await page.click('#inn-item-add');
+  expect(await page.evaluate(() => [window.__ig, window.__igIn]), '안쪽 = 안쪽 handlers 만').toEqual([[], [['remove', 0], ['add']]]);
+  expect(await st(page), '바깥 무변').toEqual(C(0, 1, 0));
   expect(errs, errs.join(' | ')).toEqual([]);
 });
