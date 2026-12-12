@@ -7,8 +7,10 @@
  */
 import { SWAP_ICON_SVG, MINUS_ICON_SVG, escHtml } from './_helpers.js';
 
-const _end = (act, id, label, body, off, why) =>
-  `<button type="button" class="prop-icon-btn" data-part="end-slot" data-img-act="${act}" id="${id}" aria-label="${label}" title="${escHtml(off ? why : label)}"${off ? ' aria-disabled="true"' : ''}>${body}</button>`;
+// label = aria(동사+대상 «Remove image») · verb = title(짧은 동사 «Remove» · WORDS 공통 법) · 막힘 = title 까닭(aria 그대로)
+// 날 글 받아 여기서 한 번만 이스케이프(지디 리뷰 ② 두 번 이스케이프 0)
+const _end = (act, id, label, verb, body, off, why) =>
+  `<button type="button" class="prop-icon-btn" data-part="end-slot" data-img-act="${act}" id="${id}" aria-label="${escHtml(label)}" title="${escHtml(off ? why : verb)}"${off ? ' aria-disabled="true"' : ''}>${body}</button>`;
 
 /**
  * @param {{ prefix: string, label?: string, src?: string, name?: string, empty?: 'show'|'hide', adjust?: boolean, delWhy?: string,
@@ -22,15 +24,16 @@ const _end = (act, id, label, body, off, why) =>
 export function imgPickRowHTML({ prefix, label = '', src = '', name = '', empty = 'show', adjust = false, delWhy = '',
   media = 'image', remove = true, mixed = false, pickLabel = '', thumb = true, cls = '', attrs = {} }) {
   const P = `${prefix}-img`, has = !!src || mixed, M = media === 'video' ? 'video' : 'image';
+  // ★src = 블럭 제 그림(저장된 dataURL·제 자산 URL)만 — 남의 URL(사용자 입력 주소·외부 링크) 넣지 말 것(패널이 그 주소를 불러옴 · 지디 리뷰 ④)
   const swBg = has && !mixed && M === 'image' ? ` style="background-image:url('${escHtml(src)}')"` : '';
   const th = !thumb ? '' : `<span class="prop-color-swatch ui-img-thumb${mixed ? ' ui-fill-mixed' : ''}" data-img-act="thumb"${mixed ? ' data-mixed="1"' : ''} aria-hidden="true"${swBg}></span>`;
   const nm = has && !mixed && name ? `<span class="ui-img-name" title="${escHtml(name)}">${escHtml(name)}</span>` : '';
   const first = has
-    ? _end('swap', `${P}-swap`, escHtml(pickLabel || `Replace ${M}`), SWAP_ICON_SVG)
-    : `<button type="button" class="prop-chain-btn ui-img-choose" data-part="end-slot" data-img-act="pick" id="${P}-pick" aria-label="${escHtml(pickLabel || `Choose ${M}`)}">${escHtml(pickLabel || `Choose ${M}`)}</button>`;
-  const del = remove ? _end('del', `${P}-del`, `Remove ${M}`, MINUS_ICON_SVG, !has, delWhy || `No ${M}`) : '';
+    ? _end('swap', `${P}-swap`, pickLabel || `Replace ${M}`, pickLabel || 'Replace', SWAP_ICON_SVG)
+    : `<button type="button" class="prop-chain-btn ui-img-choose" data-part="end-slot" data-img-act="pick" id="${P}-pick" aria-label="${escHtml(pickLabel || `Choose ${M}`)}" title="${escHtml(pickLabel || 'Choose')}">${escHtml(pickLabel || `Choose ${M}`)}</button>`;
+  const del = remove ? _end('del', `${P}-del`, `Remove ${M}`, 'Remove', MINUS_ICON_SVG, !has, delWhy || `No ${M}`) : '';
   // shortcut: Adjust 그림 = NEW-ICON-ASK #1 승인 전 → 몸 비움(자리·이름만) · 그림 정해지면 _helpers 공용 상수로 채움
-  const adj = has && adjust ? _end('adjust', `${P}-adjust`, `Adjust ${M}`, '') : '';
+  const adj = has && adjust ? _end('adjust', `${P}-adjust`, `Adjust ${M}`, 'Adjust', '') : '';
   const { class: aCls = '', ...rest } = attrs || {};   // attrs.class = 줄 class 에 합침(prop-row ui-img-pick 남김) · cls 와 같은 뜻
   const extra = [cls, aCls].filter(Boolean).join(' ');
   const at = Object.entries(rest).map(([k, v]) => ` ${k}="${escHtml(v)}"`).join('');
