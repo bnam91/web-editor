@@ -15,6 +15,7 @@ import { mkTmpRoot } from './_tmproot.js';
 const ROOT = process.env.GD1001_ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const _dir = mkTmpRoot('fill-f1-part-');   // js/*.js 는 node 에선 CommonJS — 임시 .mjs 사본(stroke-look.test 와 같은 손 · 부품은 import 0)
 fs.copyFileSync(path.join(ROOT, 'js', 'props', '_fill-section.js'), path.join(_dir, 'fill-section.mjs'));
+fs.copyFileSync(path.join(ROOT, 'js', 'props', '_helpers.js'), path.join(_dir, '_helpers.js')); fs.writeFileSync(path.join(_dir, 'package.json'), '{"type":"module"}');   // S1(0.9.15): − 아이콘 = _helpers.js MINUS_ICON_SVG import(공용 한 곳) → 사본 곁에 둠
 const { fillSectionHTML, fillHeadToolsHTML, setFillKindName } = await import(pathToFileURL(path.join(_dir, 'fill-section.mjs')).href);
 const FIELD = `
     <div class="prop-color-field">

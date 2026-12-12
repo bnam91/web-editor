@@ -11,7 +11,7 @@
  */
 const EYE = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6s1.8-3.5 5-3.5S11 6 11 6s-1.8 3.5-5 3.5S1 6 1 6z"/><circle cx="6" cy="6" r="1.4"/></svg>';
 const EYE_OFF = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6s1.8-3.5 5-3.5S11 6 11 6s-1.8 3.5-5 3.5S1 6 1 6z"/><path d="M2 10L10 2"/></svg>';
-const MINUS = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 6h8"/></svg>';
+import { MINUS_ICON_SVG } from './_helpers.js';   // S1(0.9.15): 공용 − 는 _helpers.js 한 곳(복사 0)
 const PLUS = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 2v8M2 6h8"/></svg>';
 /* 현빈 12935⑤ · claude-tg 9392 C4 실측 — 표준 Fill 머리 켬/끔 토글 그림 = 8910 표준 fill_v1.15 MKPART.fold 셰브론(쟝 261207 · prop-grid.js _GRD_FOLD_DN/UP · _helpers.js _FOLD_P/_FOLD_M 와 같은 바이트 · 005f576ef 에서 빠졌던 자리) · 켬·펼침 = 위 · 끔·접힘 = 아래 · 칠 더하기 ＋ 는 손 0 */
 const FOLD_DN = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 4.5 6 7.5l3-3"/></svg>';
@@ -59,7 +59,7 @@ export function fillSectionHTML({ prefix, colorHtml, on = true, kind = 'solid', 
     return `
       <div class="ui-fill" data-part="fill" data-dim-all=""${_fillStdMark(std)} aria-disabled="true" title="${w}" style="opacity:var(--ui-disabled-opacity)">
         <div class="ui-fill-layer" data-fill-index="0">
-          <div class="prop-color-row ui-f-row"><div class="prop-color-field" data-part="color"><div class="prop-color-swatch swatch-none"></div><input type="text" class="prop-color-hex" value="" placeholder="—" aria-label="Color"${dis}></div><button type="button" class="prop-icon-btn ui-fill-btn" aria-label="숨기기"${dis}>${EYE}</button><button type="button" class="prop-icon-btn ui-fill-btn" aria-label="칠 지우기"${dis}>${MINUS}</button></div>
+          <div class="prop-color-row ui-f-row"><div class="prop-color-field" data-part="color"><div class="prop-color-swatch swatch-none"></div><input type="text" class="prop-color-hex" value="" placeholder="—" aria-label="Color"${dis}></div><button type="button" class="prop-icon-btn ui-fill-btn" aria-label="숨기기"${dis}>${EYE}</button><button type="button" class="prop-icon-btn ui-fill-btn" aria-label="칠 지우기"${dis}>${MINUS_ICON_SVG}</button></div>
         </div>
       </div>`;
   }
@@ -69,7 +69,7 @@ export function fillSectionHTML({ prefix, colorHtml, on = true, kind = 'solid', 
   const hid = !hiddenWhy && hidden === true;
   const pressed = !hiddenWhy && hidden === 'mixed' ? 'mixed' : String(hid);   // F6-3 여러 고름 — 일부만 숨김 = mixed
   const layer = `<div class="ui-fill-layer" data-fill-index="0"${hid ? ' data-hidden="1"' : ''}>
-          <div class="prop-color-row ui-f-row">${field}<button type="button" class="prop-icon-btn ui-fill-btn" id="${prefix}-eye" aria-label="${hid ? '보이기' : '숨기기'}" aria-pressed="${pressed}"${eyeDis}>${hid ? EYE_OFF : EYE}</button><button type="button" class="prop-icon-btn ui-fill-btn" id="${prefix}-remove" aria-label="칠 지우기" title="${removeWhy || '칠 지우기'}"${removeWhy ? ' aria-disabled="true"' : ''}>${MINUS}</button></div>
+          <div class="prop-color-row ui-f-row">${field}<button type="button" class="prop-icon-btn ui-fill-btn" id="${prefix}-eye" aria-label="${hid ? '보이기' : '숨기기'}" aria-pressed="${pressed}"${eyeDis}>${hid ? EYE_OFF : EYE}</button><button type="button" class="prop-icon-btn ui-fill-btn" id="${prefix}-remove" aria-label="칠 지우기" title="${removeWhy || '칠 지우기'}"${removeWhy ? ' aria-disabled="true"' : ''}>${MINUS_ICON_SVG}</button></div>
         </div>`;
   return `
       <div class="ui-fill" data-part="fill"${on ? '' : ' data-empty="1"'}${_fillStdMark(std)}>

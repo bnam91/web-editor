@@ -10,6 +10,7 @@
  *   wireStrokeSection({ prefix, adapter }) · adapter = { color(c), width(v), align?(v), commit() } — 부품은 블럭을 모른다.
  * 위치를 아직 못 그리는 블럭 = canAlign:false → 칸은 보이되 «막힘»(aria-disabled · 툴팁 = 까닭 · 값 = 지금 그려지는 쪽) — §4c ②③ «칸만 + 막힘».
  */
+import { MORE_ICON_SVG, SWAP_ICON_SVG } from './_helpers.js';   // S1(0.9.15): 공용 아이콘 한 곳(복사 0)
 import { colorFieldHTML, wireColorField } from './color-picker.js';   // ★2-4 에서 window 로 돌렸던 것을 되돌림(261124): color-picker 를 «스텁»하는 DOM 하네스 18벌이 window.colorFieldHTML 을 안 걸어 빨강(shape-size-panel · number-field-contract 실측) → 진짜 import · 그리드 유닛 하네스(grid-line-add)의 스텁에 두 이름을 더함
 
 const W_ICON = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.1"><rect x="1.5" y="2" width="9" height="2.2" rx=".6"/><rect x="1.5" y="7.8" width="9" height="2.2" rx=".6"/><path d="M1.5 6h9"/></svg>';
@@ -63,7 +64,6 @@ export function strokeHeadToolsHTML({ prefix, on, fold = false }) {   // fold(36
         </label>`;
 }
 
-const MORE_ICON = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M3 1.5v9M9 1.5v9"/><circle cx="3" cy="4" r="1.3" fill="currentColor"/><circle cx="9" cy="8" r="1.3" fill="currentColor"/></svg>';
 const CAP_OPTS = [['none', '없음', '<path d="M2 6h3M7 6h3"/>'], ['square', '네모', '<path d="M2 6h3M7 6h3" stroke-linecap="square"/>'], ['round', '둥글게', '<path d="M2 6h3M7 6h3" stroke-linecap="round"/>']];
 const JOIN_OPTS = [['miter', '뾰족', '<path d="M3 10V3h7" stroke-linejoin="miter"/>'], ['bevel', '깎음', '<path d="M3 10V5l2-2h5"/>'], ['round', '둥글게', '<path d="M3 10V6a3 3 0 0 1 3-3h4"/>']];
 /** 지금 그 블럭이 «못 그리는» 칸의 까닭(P6 why · §4c ②b) — CSS 테두리 = 점선 길이·끝·꼭짓점 없음 · 그 밖 = 단계 3-2 */
@@ -90,7 +90,7 @@ export function strokePopHTML({ prefix, styles = null, style = 'solid', styleId 
   const btns = (field, list, cur, ok, w) => `<div class="prop-type-group ui-stroke-pop-btns" data-field="${field}" role="group">${list.map(([v, t, d]) => `<button type="button" class="prop-type-btn${v === cur ? ' active' : ''}" data-value="${v}" aria-label="${t}" aria-pressed="${v === cur}"${ok ? '' : dis(w)}><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6">${d}</svg></button>`).join('')}</div>`;
   const num = (field, label, v, ok, w, unit = '') => `<div class="prop-row ui-stroke-pop-row"${field === 'stroke-dash' || field === 'stroke-gap' ? ` data-when="dashed"${dashed ? '' : ' hidden'}` : ''}><span class="prop-label">${label}</span><div class="prop-icon-input" data-part="number" data-field="${field}"><input type="number" min="${field === 'stroke-miter' ? 1 : 0}" max="${field === 'stroke-miter' ? 180 : 999}" step="${field === 'stroke-miter' ? 0.01 : 1}" value="${v}" aria-label="${label}"${ok ? '' : dis(w)}>${unit ? `<span class="ui-stroke-pop-unit">${unit}</span>` : ''}</div></div>`;
   const jw = joinWhy || why;
-  return `<button type="button" class="prop-chain-btn ui-stroke-more" id="${prefix}-more" aria-haspopup="dialog" aria-expanded="false" aria-label="Stroke 설정">${MORE_ICON}</button>
+  return `<button type="button" class="prop-chain-btn ui-stroke-more" id="${prefix}-more" aria-haspopup="dialog" aria-expanded="false" aria-label="Stroke 설정">${MORE_ICON_SVG}</button>
             <div class="ui-stroke-pop" id="${prefix}-pop" role="dialog" aria-label="Stroke 설정" hidden>
               <div class="ui-stroke-pop-head"><span class="ui-stroke-pop-title">Stroke 설정</span><button type="button" class="prop-chain-btn ui-stroke-pop-close" aria-label="닫기">×</button></div>
               <div class="prop-row ui-stroke-pop-row"><span class="prop-label">스타일</span><select class="prop-select" id="${styleId || `${prefix}-style`}" data-part="select" data-field="stroke-style" aria-label="스타일"${isLive ? '' : dis(styleWhy)}>${opts}</select></div>
@@ -327,11 +327,10 @@ function _mainEnd(prefix, pop, sides) {
  * data-slot-kind="stroke-ends" · select data-field="stroke-start"/"stroke-end" · 바꾸기 단추 data-action="stroke-ends-swap"
  * ⛔바꾸기 단추는 .prop-chain-btn 아님 — 줄 마지막 자식이 chain-btn 이면 옵션 칼럼 음수 margin 이 걸려 줄이 넘친다(4-2b 회귀 · S11d) · 그리기·저장 키는 블럭 어댑터 */
 export const STROKE_ENDS = Object.freeze([['none', '없음'], ['round', '둥글게'], ['square', '네모'], ['arrow-line', '선 화살표'], ['arrow-triangle', '삼각형'], ['arrow-reversed', '역삼각형'], ['arrow-circle', '원형'], ['arrow-diamond', '마름모']]);
-const SWAP_ICON = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h8M8 2l2 2-2 2M10 8H2M4 6L2 8l2 2"/></svg>';
 export function endsSlotHTML({ prefix, start, end }) {
   const sel = (id, field, cur, label) => `<div class="ui-s2-cell"><span>${label}</span><select class="prop-select" id="${prefix}-${id}" data-part="select" data-field="${field}" aria-label="${label}">${STROKE_ENDS.map(([v, t]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${t}</option>`).join('')}</select></div>`;
   return `<div class="ui-stroke-slot" data-slot="below" data-slot-kind="stroke-ends">
-        <div class="ui-s2-main ui-ends-row prop-row">${sel('start', 'stroke-start', start, '시작점')}${sel('end', 'stroke-end', end, '끝점')}<button type="button" class="prop-type-btn ui-ends-swap" id="${prefix}-ends-swap" data-action="stroke-ends-swap" aria-label="시작점·끝점 바꾸기" title="시작점·끝점 바꾸기">${SWAP_ICON}</button></div>
+        <div class="ui-s2-main ui-ends-row prop-row">${sel('start', 'stroke-start', start, '시작점')}${sel('end', 'stroke-end', end, '끝점')}<button type="button" class="prop-type-btn ui-ends-swap" id="${prefix}-ends-swap" data-action="stroke-ends-swap" aria-label="시작점·끝점 바꾸기" title="시작점·끝점 바꾸기">${SWAP_ICON_SVG}</button></div>
       </div>`;
 }
 /** adapter = { read() → {start,end} · write({start,end}) · commit() } · 이력 = 바꿀 때마다 한 칸 */

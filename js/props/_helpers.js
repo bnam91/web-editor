@@ -292,6 +292,21 @@ const _BORDER_BOX = '<rect x="2.5" y="2.5" width="11" height="11" fill="none" st
  *     tmp 로 복사해 import 줄을 글자로 갈아 끼운다(grid-block.js replaceShellKeepChildren 머리말). 그래서 window 로 건넨다. */
 export const PLUS_ICON_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M8 3v10M3 8h10"/></svg>';
 if (typeof window !== 'undefined') window.PLUS_ICON_SVG = PLUS_ICON_SVG;
+/* S1 공용 아이콘(0.9.15 · 지디 14955 · 탑 261212) — 블럭 파일 안 정의 0 · 여기 한 곳 export
+ * 옛 자리 상수(_fill-section MINUS · _stroke-section MORE_ICON·SWAP_ICON)는 이 export 를 import(복사 0 · 그림 그대로)
+ * 새 그림 일곱 = srv NEW-ICON-SVG-pos-0915.html(a2209629) 그대로 · Design 단추 아이콘 꼴(16 viewBox · stroke 1.4 · round) · 라벨 위치 넷 = 보류(현빈 14866 ⓑ 미정 · 넣지 않음) */
+export const MINUS_ICON_SVG = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 6h8"/></svg>';
+export const MORE_ICON_SVG = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M3 1.5v9M9 1.5v9"/><circle cx="3" cy="4" r="1.3" fill="currentColor"/><circle cx="9" cy="8" r="1.3" fill="currentColor"/></svg>';
+export const SWAP_ICON_SVG = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h8M8 2l2 2-2 2M10 8H2M4 6L2 8l2 2"/></svg>';
+const _ico = (body) => '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + body + '</svg>';
+const _F = 'fill="currentColor" stroke="none"';
+export const DICE_ICON_SVG = _ico(`<rect x="2.5" y="2.5" width="11" height="11" rx="2.5"/><circle cx="5.6" cy="5.6" r="1.1" ${_F}/><circle cx="8" cy="8" r="1.1" ${_F}/><circle cx="10.4" cy="10.4" r="1.1" ${_F}/>`);   // #5 다시 뿌리기
+export const REDRAW_ICON_SVG = _ico('<path d="M13 8a5 5 0 1 1-1.6-3.7"/><polyline points="11.8,1.8 11.6,4.5 8.9,4.4"/>');   // #6 ↻ 같은 번호로 다시 그리기
+export const RESET_ICON_SVG = _ico('<path d="M3 8a5 5 0 1 0 1.6-3.7"/><polyline points="4.2,1.8 4.4,4.5 7.1,4.4"/>');   // #7 ↺ 기본값으로(↻ 와 뜻 다름 · 따로)
+export const MOVE_UP_ICON_SVG = _ico('<path d="M8 13V3.5"/><polyline points="4.5,7 8,3.5 11.5,7"/>');   // #13 줄 위로
+export const MOVE_DOWN_ICON_SVG = _ico('<path d="M8 3v9.5"/><polyline points="4.5,9 8,12.5 11.5,9"/>');   // #13 줄 아래로
+export const END_BAR_ICON_SVG = _ico('<path d="M2 8h9.5"/><path d="M12.5 3.5v9"/>');   // #14 선 끝 Bar
+export const END_SLASH_ICON_SVG = _ico('<path d="M2 8h9"/><path d="M10 12.5 14 3.5"/>');   // #15 선 끝 Slash
 /* ★눈(보임/숨김) 아이콘 (E1 Effects 2026-10-04) — 레이어 패널 섹션 눈(js/panels/layer-panel.js 의 두 svg)과 «같은 그림»을 이름으로 둔다.
  *   ⛔레이어 패널 쪽은 이번에 안 옮겼다(그 자리를 바꾸는 시험 위험) — 다음에 옮길 때 여기서 가져간다(두 벌 → 한 벌).
  *   effects-reflect.js 는 import 없이 window 다리로 받는다(PLUS_ICON_SVG 와 같은 까닭). */

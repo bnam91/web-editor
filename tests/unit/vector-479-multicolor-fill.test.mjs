@@ -18,7 +18,8 @@ function load() {
   const fn = /const _vbLayerHTML[\s\S]*?\n}\n/.exec(pv);
   assert.ok(fn, '[전제] prop-vector.js 에 _vbLayerHTML·_vbMultiFill 이 있다');
   const ctx = { document: undefined }; vm.createContext(ctx);
-  vm.runInContext(`${strip(read('js/props/_fill-section.js'))}
+  /* S1(0.9.15): − 아이콘 = _helpers.js MINUS_ICON_SVG(공용 한 곳 · import 는 벗겨지므로 그 상수만 곁들임) */
+  vm.runInContext(`${(/^export const MINUS_ICON_SVG = [^\n]*$/m.exec(read('js/props/_helpers.js')) || [''])[0].replace(/^export /, '')}\n;${strip(read('js/props/_fill-section.js'))}
     const _hex = (c) => c; const parseAlphaFromColor = () => 100;
     const colorFieldHTML = ({ idPrefix, hex }) => '<div class="prop-color-field"><input type="text" class="prop-color-hex" id="' + idPrefix + '-hex" value="' + hex + '" maxlength="7" aria-label="Color"><input id="' + idPrefix + '-alpha"></div>';
     ${why}\n${strip(fn[0])}\n;globalThis.__f = _vbMultiFill;`, ctx);
