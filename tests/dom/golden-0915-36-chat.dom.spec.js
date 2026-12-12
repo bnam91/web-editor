@@ -12,9 +12,10 @@ const ROWS = [
    "chb-show-name"
   ],
   "labels": [
-   "Profile image",
+   "Profile",
    "Show name"
   ],
+  "full": { "chb-show-profile": "Profile image" },
   "endSlot": false,
   "dimIds": [],
   "part": "check(×2)"
@@ -89,9 +90,10 @@ const ROWS = [
    "chb-color-right-alpha"
   ],
   "labels": [
-   "Left text color",
-   "Right text color"
+   "Left text",
+   "Right text"
   ],
+  "full": { "chb-color-left-hex": "Left text color", "chb-color-right-hex": "Right text color" },
   "endSlot": false,
   "dimIds": [],
   "part": "colorRow(×2)"
