@@ -265,7 +265,7 @@ const _even = (std) => ({ top: std, right: std, bottom: std, left: std });
 export function sidesSlotHTML({ prefix, w = null, std = 0, open = false }) {
   const ww = w || _even(std), custom = !!w;
   const btn = (key, kind, active, label, icon) => `<button type="button" class="prop-type-btn ui-edge-btn${active ? ' active' : ''}" ${kind}="${key}" aria-pressed="${active}" aria-label="${label}" title="${label}">${icon}</button>`;
-  const presets = [['all', '모두', EDGE_ICON.outer, !custom && std > 0], ['none', '없음', EDGE_ICON.none, custom && SIDE_NAMES.every((s) => ww[s] === 0)], ['custom', '사용자', SIDES_ICON, custom]]
+  const presets = [['all', '모두', EDGE_ICON.outer, !custom && std > 0], ['none', '없음', EDGE_ICON.none, custom && SIDE_NAMES.every((s) => ww[s] === 0)], ['custom', 'Custom', SIDES_ICON, custom]]
     .map(([k, l, i, a]) => btn(k, 'data-edge-preset', a, l, i)).join('');
   const edges = SIDE_NAMES.map((s) => btn(s, 'data-stroke-edge', ww[s] > 0, SIDE_LABEL[s], EDGE_ICON[s])).join('');
   const nums = SIDE_NAMES.map((s) => `<div class="prop-icon-input" data-part="number" data-field="stroke-width-${s}"><span class="prop-xy-label" title="${SIDE_LABEL[s]}">${EDGE_ICON[s]}</span><input type="number" id="${prefix}-w-${s}" min="0" max="80" value="${ww[s]}" aria-label="${SIDE_LABEL[s]} 굵기"></div>`).join('');
@@ -330,7 +330,7 @@ export const STROKE_ENDS = Object.freeze([['none', '없음'], ['round', '둥글�
 export function endsSlotHTML({ prefix, start, end }) {
   const sel = (id, field, cur, label) => `<div class="ui-s2-cell"><span>${label}</span><select class="prop-select" id="${prefix}-${id}" data-part="select" data-field="${field}" aria-label="${label}">${STROKE_ENDS.map(([v, t]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${t}</option>`).join('')}</select></div>`;
   return `<div class="ui-stroke-slot" data-slot="below" data-slot-kind="stroke-ends">
-        <div class="ui-s2-main ui-ends-row prop-row">${sel('start', 'stroke-start', start, 'Start point')}${sel('end', 'stroke-end', end, 'End point')}<button type="button" class="prop-type-btn ui-ends-swap" id="${prefix}-ends-swap" data-action="stroke-ends-swap" aria-label="Swap start and end" title="Swap start and end">${SWAP_ICON_SVG}</button></div>
+        <div class="ui-s2-main ui-ends-row prop-row">${sel('start', 'stroke-start', start, 'Start point')}${sel('end', 'stroke-end', end, 'End point')}<button type="button" class="prop-type-btn ui-ends-swap" id="${prefix}-ends-swap" data-action="stroke-ends-swap" aria-label="Swap start and end" title="Swap">${SWAP_ICON_SVG}</button></div>
       </div>`;
 }
 /** adapter = { read() → {start,end} · write({start,end}) · commit() } · 이력 = 바꿀 때마다 한 칸 */
