@@ -146,9 +146,10 @@ test.describe('golden0915 43 comparison — 블럭 고름(칸 고름 0)', () => 
     expect(s.words, '보이는 글 «Reset»·«초기화» 단추·라벨 0(↺ 아이콘)').toBe(0);
     expect(s.dup, '칼럼 항목 안 같은 라벨 두 번 0').toEqual([]);
   });
-  test('G43-14 이름(PREBAKE · Remove/Delete 법 · U·T 판정) — 행 빼기 «Remove row» · 행 줄 라벨 «Row N» · 그림 빼기 «Remove»(aria «Remove image» · V-IMGPICK ②) · 칸 ↺ «Reset»', async ({ page }) => {
+  test('G43-14 이름(PREBAKE · Remove/Delete 법 · U·T 판정) — 행 빼기 «Remove»(aria «Remove row» · W9) · 행 줄 라벨 «Row N» · 그림 빼기 «Remove»(aria «Remove image» · V-IMGPICK ②) · 칸 ↺ «Reset»', async ({ page }) => {
     await G.scene(page, ADD, CLS, { then: CELL + 'window.showComparisonProperties(b);', wait: '#cmp-img-pick-btn' });
-    await G.expectEndSlot(page, '.cmp-row-del', 'Remove row');            // 43:6 · U7·U17
+    await G.expectEndSlot(page, '.cmp-row-del', 'Remove');                // 43:6 · W9 title 짧게
+    expect.soft(await page.evaluate(() => document.querySelector('#panel-right .cmp-row-del')?.getAttribute('aria-label')), '43:6 행 빼기 aria = Remove row(W9)').toBe('Remove row');
     await G.expectEndSlot(page, '.cmp-row-img-clear', 'Remove');          // 43:7 · 목록 항목 = Remove 법(title)
     expect.soft(await page.evaluate(() => document.querySelector('#panel-right .cmp-row-img-clear')?.getAttribute('aria-label')), '43:7 빼기 aria = 무엇을 빼는지(V-IMGPICK ②)').toBe('Remove image');
     await G.expectEndSlot(page, '#cmp-img-pos-reset', 'Reset');           // 43:9 · U5 법
