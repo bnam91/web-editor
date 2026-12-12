@@ -1,6 +1,6 @@
 /* oldgrid-page-words.dom.spec.js — 옛 그리드 Component 줄 이름 + 페이지 Design 줄 남은 한글 = 영어 낱말 빨 먼저(f4 · 지디 261213 10:4x · P13 · 앱 0 · 저장 키 0)
  *   근거 = 미카사 GRADE-S1-redo-16-22-9bfd-미카사.md 덧(cca0a8a6) · 낱말 = srv ctgt 29(옛 그리드 «옛» → «새») · LABEL-DISAMBIG-0915-EN U1·U21(Collapse · Expand)
- *   ★페이지 낱말(Exclude asset blocks · Grid guide · Padding guide · Reference images · Columns · Gutter) = 낱말 표에 없음 → f4 짐작 = 지디 확인 거리
+ *   ★페이지 낱말(Exclude asset blocks · Grid guide · Padding guide · Reference images · Columns · Gutter) = «제안»(지디 11:0x: 8910 live 페이지 열 = 0.9.14 앱 한글 캡처 · std 낱말 표(component_std EN13 LAB·VAL·TT · LABEL-DISAMBIG-0915-EN) grep = 없음 → 짐작 · 낱말 표 «제안» 줄 덧 · 지디 OK 오면 «제안» 뗌)
  *   단언 둘 꼴: ① 그 칸 낱말 = 영어(정확히) ② 그 보기의 보이는 라벨·단추 글·title·aria 한글 0(P13 · 견본 값 셈 밖) — 지금 앱 빨이 맞음 */
 const { test, expect } = require('@playwright/test');
 const { openBlock } = require('./_c7-scene.js');
@@ -33,24 +33,27 @@ test('W1 옛 그리드 Component — 줄 이름 영어(Target · Ratio · Equal 
   expect.soft(await koVisible(page), '★옛 그리드 Component 보이는 한글 0(P13)').toEqual([]);
 });
 
-test('W2 옛 그리드 Design — 머리 단추 aria 영어(Outer stroke · Cell lines) · 보이는 한글 0', async ({ page }) => {
+test('W2 옛 그리드 Design — 머리 단추 aria 영어(Outer stroke · Cell lines) · 그 두 단추 title·aria 한글 0(범위 좁힘 · 지디 11:0x)', async ({ page }) => {
   await openBlock(page, 'addGridBlock()', 'grid-block'); await rpTab(page, 'design'); await raf(page);
   const arias = await page.evaluate(() => [...document.querySelectorAll('#panel-right [aria-label]')].map((e) => e.getAttribute('aria-label')));
   expect.soft(arias.includes('Outer stroke'), '★aria «블럭 외곽선» → «Outer stroke»').toBe(true);
   expect.soft(arias.includes('Cell lines'), '★aria «칸 사이 줄» → «Cell lines»').toBe(true);
-  expect.soft(await koVisible(page), '★옛 그리드 Design 보이는 한글 0(P13)').toEqual([]);
+  /* 범위 = 이 두 머리 단추(옛 aria 든 것 포함)만 — Design 표준 절 낱말(S0·S1 몫)은 셈 밖 */
+  const ko = await page.evaluate(() => [...document.querySelectorAll('#panel-right [aria-label]')].filter((e) => /^(Outer stroke|Cell lines|블럭 외곽선|칸 사이 줄)$/.test(e.getAttribute('aria-label') || ''))
+    .flatMap((e) => [e.getAttribute('title'), e.getAttribute('aria-label')]).filter((t) => t && /[가-힣]/.test(t)));
+  expect.soft(ko, '★Outer stroke · Cell lines 단추 title·aria 한글 0(«블럭 외곽선 켜기» → «Add stroke» · «칸 사이 줄 켜기» → «Add cell lines» · ctgt 29)').toEqual([]);
 });
 
 test('W3 페이지(고른 것 없음) Design — Padding · Layout Guide 줄 이름 영어 · 보이는 한글 0', async ({ page }) => {
   await page.setViewportSize({ width: 1500, height: 1200 }); await bootApp(page);
   await page.evaluate(() => { window.deselectAll?.(); window.showPageProperties?.(); }); await rpTab(page, 'design'); await raf(page);
   expect(await page.locator('#page-grid-on').count(), '[전제] 페이지 패널(#page-grid-on) 있음').toBe(1);
-  expect.soft(await labOf(page, 'page-padx-asset'), '★«에셋블록 제외» → «Exclude asset blocks»(짐작)').toBe('Exclude asset blocks');
-  expect.soft(await labOf(page, 'page-grid-on'), '★«그리드 가이드» → «Grid guide»(짐작)').toBe('Grid guide');
-  expect.soft(await labOf(page, 'page-pad-hint-on'), '★«패딩 비주얼» → «Padding guide»(짐작)').toBe('Padding guide');
-  expect.soft(await page.evaluate(() => { const b = document.getElementById('spl-link-count'); return (b?.closest('.prop-row')?.querySelector('.prop-label')?.textContent || '').trim() || null; }), '★«참고 이미지» → «Reference images»(짐작)').toBe('Reference images');
+  expect.soft(await labOf(page, 'page-padx-asset'), '★«에셋블록 제외» → «Exclude asset blocks»(제안)').toBe('Exclude asset blocks');
+  expect.soft(await labOf(page, 'page-grid-on'), '★«그리드 가이드» → «Grid guide»(제안)').toBe('Grid guide');
+  expect.soft(await labOf(page, 'page-pad-hint-on'), '★«패딩 비주얼» → «Padding guide»(제안)').toBe('Padding guide');
+  expect.soft(await page.evaluate(() => { const b = document.getElementById('spl-link-count'); return (b?.closest('.prop-row')?.querySelector('.prop-label')?.textContent || '').trim() || null; }), '★«참고 이미지» → «Reference images»(제안)').toBe('Reference images');
   expect.soft(await page.evaluate(() => [document.getElementById('spl-collapse-all')?.textContent.trim() ?? null, document.getElementById('spl-expand-all')?.textContent.trim() ?? null]), '★접기·펼치기 → Collapse · Expand(U1 · U21)').toEqual(['Collapse', 'Expand']);
   if (await page.locator('#page-grid-opts-btn').count() && (await page.locator('#page-grid-opts-btn').getAttribute('aria-pressed')) !== 'true') { await page.locator('#page-grid-opts-btn').click(); await raf(page); }
-  expect.soft(await page.evaluate(() => [...document.querySelectorAll('#page-grid-opts .prop-label')].map((e) => e.textContent.trim())), '★칼럼·거터 → Columns · Gutter(짐작)').toEqual(['Columns', 'Gutter']);
+  expect.soft(await page.evaluate(() => [...document.querySelectorAll('#page-grid-opts .prop-label')].map((e) => e.textContent.trim())), '★칼럼·거터 → Columns · Gutter(제안)').toEqual(['Columns', 'Gutter']);
   expect.soft(await koVisible(page), '★페이지 Design 보이는 한글 0(P13)').toEqual([]);
 });
