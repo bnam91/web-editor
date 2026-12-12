@@ -11,10 +11,10 @@ const _btn = ({ id, cls, act, label, title, off, why, icon }) =>
   `<button type="button" class="${cls}" data-part="end-slot" data-item-act="${act}" id="${id}" aria-label="${escHtml(label)}" title="${escHtml(off ? why : title)}"${off ? ' aria-disabled="true"' : ''}>${icon}</button>`;
 
 /**
- * @param {{ prefix: string, kind: string, items: { body: string }[], min?: number, max?: number, addWhy?: string, delWhy?: string, tabs?: boolean }} o
+ * @param {{ prefix: string, kind: string, items: { body: string }[], min?: number, max?: number, addWhy?: string, delWhy?: string, tabs?: boolean, reorder?: boolean }} o
  * @returns {{ headTools: string, body: string }}
  */
-export function itemGroupHTML({ prefix, kind, items, min = 1, max = Infinity, addWhy = '', delWhy = '', tabs = false }) {
+export function itemGroupHTML({ prefix, kind, items, min = 1, max = Infinity, addWhy = '', delWhy = '', tabs = false, reorder = true }) {   // reorder:false = 옮김 없는 블럭 → ▲▼ 안 그림(늘 안 되는 단추 = 안 그림 · 지디 261212)
   const n = items.length, P = `${prefix}-item`;
   const addOff = n >= max;
   const headTools = `<button type="button" class="prop-chain-btn prop-sec-add" id="${P}-add" data-part="end-slot" data-item-add="" aria-label="Add ${escHtml(kind)}" title="${escHtml(addOff ? (addWhy || `Up to ${max}`) : `Add ${kind}`)}"${addOff ? ' aria-disabled="true"' : ''}>${PLUS_ICON_SVG}</button>`;
@@ -27,8 +27,8 @@ export function itemGroupHTML({ prefix, kind, items, min = 1, max = Infinity, ad
       <div class="prop-row ui-item-head" data-part="item-head" role="button" tabindex="0" aria-expanded="false" aria-controls="${P}-${k}-body" id="${P}-${k}-head">
         <span class="ui-item-chev" aria-hidden="true">${disclosureChevronHtml(false)}</span>
         <span class="prop-label ui-item-name" data-part="item-name">${escHtml(nm)}</span>
-        ${_btn({ id: `${P}-${k}-up`, cls: 'prop-icon-btn', act: 'up', label: `${nm} Move up`, title: 'Move up', off: i === 0, why: 'Already first', icon: TRI_UP_ICON_SVG })}
-        ${_btn({ id: `${P}-${k}-down`, cls: 'prop-icon-btn', act: 'down', label: `${nm} Move down`, title: 'Move down', off: i === n - 1, why: 'Already last', icon: TRI_DOWN_ICON_SVG })}
+        ${!reorder ? '' : _btn({ id: `${P}-${k}-up`, cls: 'prop-icon-btn', act: 'up', label: `${nm} Move up`, title: 'Move up', off: i === 0, why: 'Already first', icon: TRI_UP_ICON_SVG })}
+        ${!reorder ? '' : _btn({ id: `${P}-${k}-down`, cls: 'prop-icon-btn', act: 'down', label: `${nm} Move down`, title: 'Move down', off: i === n - 1, why: 'Already last', icon: TRI_DOWN_ICON_SVG })}
         ${_btn({ id: `${P}-${k}-del`, cls: 'prop-icon-btn', act: 'del', label: `${nm} Remove`, title: 'Remove', off: n <= min, why: delWhy || `Keep at least ${min}`, icon: MINUS_ICON_SVG })}
       </div>
       <div class="ui-item-body" data-part="item-body" id="${P}-${k}-body" hidden>${it.body ?? ''}</div>
