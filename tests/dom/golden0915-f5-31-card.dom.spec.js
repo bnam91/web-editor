@@ -23,9 +23,9 @@ test.describe('golden0915 31 simple-card(블럭 고름 · 카드 0번 펼침)', 
     expect(s, '카드 항목 줄 라벨 + 꼴').toEqual({ cell: true, stroke: true, weight: true });
     await G.expectEndSlot(page, '.cvb-card-img-btn', null);
   });
-  test('G31-12 카드 항목 이름(PREBAKE · T40) — 그림 넣기 끝 슬롯 «Add image»', async ({ page }) => {
+  test('G31-12 카드 항목 이름(PREBAKE · T40 · V-IMGPICK ①) — imgPickRow 빈 장면 고르기 끝 슬롯 «Choose image»', async ({ page }) => {
     await G.scene(page, 'addCanvasBlock()', CLS, O);
-    await G.expectEndSlot(page, '.cvb-card-img-btn', 'Add image');
+    await G.expectEndSlot(page, '.cvb-card-img-btn', 'Choose image');   // 그림 없음 장면 · 그림 있으면 «Replace image»(지디 V-IMGPICK ①)
   });
   test('G31-3 content — Image shape(Square/Circle) · Description size · Card — Title color · Description color', async ({ page }) => {
     await G.scene(page, 'addCanvasBlock()', CLS, O);
@@ -71,7 +71,7 @@ test.describe('golden0915 31 card-select(카드 0번 고름)', () => {
     await G.expectRowLabel(page, '#cvbsel-scope', 'Target');
     expect(await page.evaluate(() => [...document.querySelectorAll('#cvbsel-scope [data-scope]')].map((b) => b.textContent.trim())), '31:8 값 «Title · Description»').toEqual(['Title', 'Description']);
   });
-  test('G31-5 Card — Card fill · Fit = select Fill/Fit · 그림 넣기/빼기 = 끝 슬롯', async ({ page }) => {
+  test('G31-5 Card — Card fill · Fit = select Fill/Fit · 그림 고르기/빼기 = imgPickRow 줄 안 끝 슬롯', async ({ page }) => {
     await G.scene(page, 'addCanvasBlock()', CLS, O);
     await G.expectRowLabel(page, '#cvbsel-bg-hex', 'Card fill');
     await G.expectSelect(page, '#cvbsel-fit', ['Fill', 'Fit']);
@@ -111,7 +111,7 @@ test.describe('golden0915 31 simple-card Icon·Label 켬(아이콘 카드 · 라
 
 test.describe('golden0915 31 canvas(층 셋 · 심플 카드 아님)', () => {
   const ADD = "addCanvasBlock({ layers: [{ type: 'shape', color: '#cccccc' }, { type: 'image', src: '' }, { type: 'text', text: 'T' }] })";
-  test('G31-6 층 줄 — 아이콘 = SVG(글자·이모지 0) · 그림 올리기 = 끝 슬롯', async ({ page }) => {
+  test('G31-6 층 줄 — 아이콘 = SVG(글자·이모지 0) · 그림 고르기 = Image 층 imgPickRow 줄 안 끝 슬롯', async ({ page }) => {
     const errs = await G.scene(page, ADD, CLS);
     await G.expectIds(page, ['#cvb-layer-list']);
     const icons = await page.evaluate(() => [...document.querySelectorAll('#cvb-layer-list .cvb-layer-icon')].map((e) => ({ svg: !!e.querySelector('svg'), text: e.textContent.trim() })));
