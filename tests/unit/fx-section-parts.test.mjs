@@ -18,7 +18,8 @@ const { readSrc } = createRequire(import.meta.url)('./_srcread.js');
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SRC = readSrc(ROOT, 'js/effects-registry.js');
 
-/* ★옛 몸통(판 2852c9f44 · js/effects-registry.js:85-104) — ⛔고치지 마라: 「옛 호출부가 안 바뀌었다」의 증거다. */
+/* ★옛 몸통(판 2852c9f44 · js/effects-registry.js:85-104) — ⛔고치지 마라: 「옛 호출부가 안 바뀌었다」의 증거다.
+   ★기대 바뀜(S1 0.9.15 · DESIGN-LABEL-WORDS-UNIFY-01): aria-label «효과 추가» → «Add effect» 한 낱말만(보이는 글 영어 · 꼴·id 무변) */
 const OLD = `function oldFxSectionHtml(el, prefix) {
   const P = prefix;
   const types = fxTypesFor(el);
@@ -26,7 +27,7 @@ const OLD = `function oldFxSectionHtml(el, prefix) {
   const missing = types.filter(t => !t.has(el) && typeof t.add === 'function');
   const add = missing.length ? \`
         <select class="prop-select" id="\${P}-fx-add" style="flex:0 1 104px;min-width:0;width:auto;"
-                title="고른 효과가 추가된다" aria-label="효과 추가">
+                title="Add the selected effect" aria-label="Add effect">
           <option value="">\${FX_ADD_HEAD_LABEL}</option>
           \${missing.map(t => \`<option value="\${t.key}">\${t.label}</option>\`).join('')}
         </select>\` : '';
@@ -77,7 +78,7 @@ test('P2 조각 — headTools · body · id', () => {
   /* ★기대 바뀜(C7 ④ · 현빈 13108 E1 · 8910 effects_v1.5 «엔드슬롯 [+] 말고 토글 열면 이펙트 드랍다운») — 머리 [+]·메뉴 0 → 몸 맨 위 고르개(#asset-fx-add · 옛 select 와 같은 id·배선) · 카드 목록은 그 아래 */
   assert.equal(p.headTools, '', '★머리 [+] 가 남았다');
   assert.doesNotMatch(p.body, /prop-fx-add-btn|prop-fx-menu|fp-menu-item/, '★옛 ＋ 메뉴가 몸에 남았다');
-  assert.match(p.body, /^\s*<select class="prop-select" id="asset-fx-add" style="width:100%" title="고른 효과가 추가된다" aria-label="효과 추가">\s*<option value="">\+ [^<]+<\/option><option value="b">나<\/option>\s*<\/select>/);
+  assert.match(p.body, /^\s*<select class="prop-select" id="asset-fx-add" style="width:100%" title="Add the selected effect" aria-label="Add effect">\s*<option value="">\+ [^<]+<\/option><option value="b">나<\/option>\s*<\/select>/);
   assert.doesNotMatch(p.body, /value="a"/, '★걸린 식구가 추가 고르개에도 떴다');
   assert.match(R.fxSectionParts({}, 'asset', { plus: false }).headTools, /<select class="prop-select" id="asset-fx-add"/);
   assert.match(p.body, /<\/select>\s*<div id="asset-fx-list"><div class="fx-card" data-p="asset">A<\/div>\s*<\/div>$/);

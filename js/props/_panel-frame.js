@@ -47,7 +47,7 @@ export function sec(key, html, { title, headTools = '', id, std, fold } = {}) { 
  *    표준 Layout 부품 몸(data-part="layout")은 작은 제목 대신 부품 안 작은 라벨 줄(PLAN-appearance-layout-std-261124 §7-2 · L1).
  *  key · SECTION_ORDER · OWNERSHIP 은 안 바뀐다 — 게이트(tests/dom/_panel-sections.js)는 묶음 안 몸을 절 하나로 읽는다. */
 export const LAYOUT_GROUP = Object.freeze(['size', 'layout', 'padding']);
-const GROUP_SUB = Object.freeze({ size: 'Size', padding: 'Padding' });
+const GROUP_SUB = Object.freeze({ size: 'Size' });   // S1(DESIGN-LABEL-WORDS-UNIFY-01 · 지디 261212): Padding 라벨 혼자 줄 걷음 · 칸 둘(가로·세로 아이콘 칸) 그대로
 /* 표준 Layout 부품(_layout-section.js · L1)을 쓰는 몸은 FigCraft 작은 라벨 줄(Width | Height · Padding · Gap)을 제 안에 갖는다 → 작은 제목을 또 안 단다(몸 id·key 무변 · 옛 몸은 그대로) */
 const _ownsLabels = (html) => String(html).includes('data-part="layout"');
 

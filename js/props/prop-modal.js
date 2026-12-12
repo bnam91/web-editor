@@ -17,7 +17,7 @@ const _gradOf = (c) => (fillKindOfCss(c) === 'solid' ? '' : c);   // grad 패널
 import { hasSides, readSides, writeSides, sidesMixed } from '../stroke-look.js';
 /* ★1017a5 — ★배경 크기 칸의 ★현재값·기본값은 js/frame-bg.js 가 정본(⛔사본 금지 · 그 머리말 :22). */
 import { frameBgSize } from '../frame-bg.js';
-import { alignBtn, blockHeaderHTML, escHtml, wireRotRow, checkHTML, wireKindMenu } from './_helpers.js';
+import { alignBtn, blockHeaderHTML, escHtml, wireRotRow, checkHTML, wireKindMenu, setFieldOff } from './_helpers.js';
 import { positionSectionHTML, positionHeadToolsHTML, wirePositionSection } from './_position-section.js';   // 표준 Position 절(0.9.14 73행 P1 · 첫 소비자)
 import { renderPanel, sec, unwrapSection, expandSection, compTabInScope } from './_panel-frame.js';   /* unwrapSection — _typo-section 빌더가 «절 통째»를 주므로 몸통만(U0c) */
 /* ★오버레이(플로팅) — T3(현빈 섹션메모 `sec_3e0suk0` 「모달 오버레이 기능이 안 보인다」 · 2026-10-07).
@@ -296,9 +296,9 @@ export function showModalProperties(block) {
       ${effectRowHTML({ id: 'mdl-fx-shadow', label: 'Shadow', body: `
       <div class="prop-row">
         <div class="prop-align-group" id="mdl-drop-group">
-          <button class="prop-align-btn${dropShadow === 'none'   ? ' active' : ''}" data-val="none">없음</button>
-          <button class="prop-align-btn${dropShadow === 'soft'   ? ' active' : ''}" data-val="soft">부드럽게</button>
-          <button class="prop-align-btn${dropShadow === 'strong' ? ' active' : ''}" data-val="strong">강하게</button>
+          <button class="prop-align-btn${dropShadow === 'none'   ? ' active' : ''}" data-val="none">None</button>
+          <button class="prop-align-btn${dropShadow === 'soft'   ? ' active' : ''}" data-val="soft">Soft</button>
+          <button class="prop-align-btn${dropShadow === 'strong' ? ' active' : ''}" data-val="strong">Strong</button>
         </div>
       </div>` })}
     <!-- 장식(1012t1Z5) — 꼬리 · 테이프. 모달의 옵션이다(버즈 묶음 안팎 같다). 그리는 것은 renderModalBlock.
@@ -617,7 +617,7 @@ export function showModalProperties(block) {
     rerender(); commit();
     showModalProperties(block);
   }));
-  if (wNum) { wNum.disabled = wMode !== 'fixed'; if (wNum.disabled) wNum.title = '너비는 줄 폭이 정해요(Fill) — Width sizing 을 Fixed 로 바꾸면 칠 수 있다'; }   // g3#15 — 막힘 까닭(높이 칸 «Hug» 와 같은 꼴)   // 풀폭 = W 칸 막힘(옛 그대로 · 부품 꼴엔 W 막힘 칸이 없어 배선 쪽에서)
+  if (wNum) { setFieldOff(wNum, wMode !== 'fixed'); if (wMode !== 'fixed') wNum.title = '너비는 줄 폭이 정해요(Fill) — Width sizing 을 Fixed 로 바꾸면 칠 수 있다'; }   // g3#15 — 막힘 까닭(높이 칸 «Hug» 와 같은 꼴)   // 풀폭 = W 칸 막힘(옛 그대로 · 부품 꼴엔 W 막힘 칸이 없어 배선 쪽에서)
   /* 표준 Layout L2 — 숫자 칸 배선 = 부품(input = 바로 · change = 잘라 + commit 한 번 · 빈 칸 = 되돌림(옛 «기본값으로» 폴백 자리) · 라벨 끌기 · 비율 사슬) */
   wireLayoutSection({ commit,
     w: { numberId: 'mdl-w-number', min: L.width.min, max: L.width.max, apply: _mdlKey('width'), read: () => _i('width', MODAL_DEFAULTS.width) },

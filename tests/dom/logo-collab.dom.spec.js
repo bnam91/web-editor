@@ -9,7 +9,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('@playwright/test');   const { installDimField } = require('./_dim-field.js'); test.beforeEach(async ({ page }) => { await installDimField(page); });   // S1 ④ 흐림 읽기 한 벌(지디 조건 ③ · 줄 번호 안 밀게 한 줄)
 const { bootApp, ROOT } = require('./_root-harness.js');
 
 const SEC = `<div class="section-block" id="sA" data-section="1" data-name="A" data-bg="#ffffff" style="background:#fff;">
@@ -59,7 +59,7 @@ async function setRange(page, id, v) {
 }
 async function toCount(page, n) {
   /* ★기대 바뀜(219 RPQA-G1-COLLAB-01 · 차례 6 · 탑 261208) — 꺼짐이면 개수 칸 disabled(사람은 못 씀) → 켜는 길 = 콜라보 체크(켜면 2) · 그 뒤 개수 칸 */
-  if (n >= 2 && await page.evaluate(() => document.getElementById('asset-collab-count-num')?.disabled)) {
+  if (n >= 2 && await page.evaluate(() => window.__dimState(document.getElementById('asset-collab-count-num')) === true)) {   /* ★기대 바뀜(S1 덧 · DISABLED-TEXT-INPUT-TO-ARIA-01): 숫자 칸 흐림 = readonly + aria-disabled → _dim-field.js __dimState */
     await page.evaluate(() => { const t = document.getElementById('asset-collab-toggle'); t.checked = true; t.dispatchEvent(new Event('change', { bubbles: true })); });
     await page.waitForFunction(() => (document.querySelector('#canvas .asset-block').dataset.collab || '1') !== '1');
   }

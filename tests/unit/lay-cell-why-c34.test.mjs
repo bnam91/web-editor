@@ -18,7 +18,8 @@ try { BASE = load(execFileSync('git', ['show', '1bc0f0c98:js/props/_layout-secti
 
 const WHY = '말풍선 꼬리가 몸통에서 떨어져 상하 패딩은 막혀 있어요';
 const cellsOf = (h) => h.split('<div class="ui-s2-cell"').slice(1);
-const dimmed = (h) => cellsOf(h).filter((c) => /<input[^>]* disabled title="/.test(c));
+const dimmed = (h) => cellsOf(h).filter((c) => /<input[^>]* readonly aria-disabled="true" title="/.test(c));   // ★기대 바뀜(S1 · DISABLED-TEXT-INPUT-TO-ARIA-01): 흐린 칸 = readonly + aria-disabled(native disabled 0)
+assert.ok(!/<input[^>]* disabled title="/.test(NOW.layoutPadSlotHTML({ xId: 'a', yId: 'b', x: 1, y: 2, max: 9, yWhy: 'w' })), '★흐린 칸에 native disabled 가 남았다(S1)');
 
 // 실제 세 소비자 꼴(아이콘 원 · 라벨 묶음 · 말풍선) + 공용 na 꼴
 const WHY_CASES = {
@@ -58,7 +59,7 @@ test('W1b 말풍선 상하 칸(라벨 없음) — 손잡이 이름 = 까닭(옛 
 test('W1c 안 흐린 칸은 그대로(«끌면 바뀐다» · 감싸개 title 없음)', () => {
   const h = NOW.layoutPadSlotHTML(WHY_CASES.bubbleNoIndiv);
   const x = cellsOf(h).find((c) => c.includes('txt-ph-number'));
-  assert.ok(x.startsWith('><span>Padding</span>'));
+  assert.ok(x.startsWith('><span></span>'));   // ★기대 바뀜(S1 덧 · KNOWN:20 · 지디): Padding 칸 위 보이는 라벨 걷음 · 이름 = aria «Padding»
   assert.match(x, /title="Padding — 좌우로 끌면 바뀐다"/);
 });
 
@@ -76,7 +77,11 @@ const SIZE = [
 const GAP = [{ id: 'g', value: 1, max: 9, tip: '사이' }, { xId: 'gx', yId: 'gy', x: 1, y: 2, max: 9 }, { id: 'g', value: 1, max: 9, vertical: true, mixed: true }];
 
 test('W2 why 없음 = 바탕 1bc0f0c98 와 바이트 같음', { skip: !BASE && '바탕 객체 없음' }, () => {
-  for (const o of PAD) assert.equal(NOW.layoutPadSlotHTML(o), BASE.layoutPadSlotHTML(o), JSON.stringify(o));
-  for (const o of SIZE) assert.equal(NOW.layoutSizeRowHTML(o), BASE.layoutSizeRowHTML(o), o.prefix);
+  /* ★기대 바뀜(S1 덧 · KNOWN:20 · 지디 «Padding 라벨 혼자 줄 걷음»): 패딩 칸 위 보이는 «Padding» 글만 빈 span · 풂 왼 칸 끌기 이름 = aria «Left padding»(칸 키·옛 라벨 대신)
+     그 두 낱말만 바탕 꼴로 되돌리면 바탕 바이트와 같음 = 그 밖 바이트 무변 */
+  const back = (h) => h.replace(/title="Left padding — 좌우로 끌면 바뀐다"/g, 'title="Padding — 좌우로 끌면 바뀐다"');
+  for (const o of PAD) assert.equal(back(NOW.layoutPadSlotHTML(o)), BASE.layoutPadSlotHTML(o).replace(/<span>Padding<\/span>/g, '<span></span>'), JSON.stringify(o));
+  const hugBack = (h) => h.replace(/ readonly aria-disabled="true" title="높이는 내용이 정해요\(Hug\) — 비율 사슬 막힘"/g, ' disabled title="높이는 내용이 정해요(Hug) — 비율 사슬 막힘"');   // ★기대 바뀜(S1 덧 · DISABLED-TEXT-INPUT-TO-ARIA-01): Hug 칸 = readonly + aria-disabled · 그 한 자리만 되돌리면 바탕 바이트
+  for (const o of SIZE) assert.equal(hugBack(NOW.layoutSizeRowHTML(o)), BASE.layoutSizeRowHTML(o), o.prefix);
   for (const o of GAP) assert.equal(NOW.layoutGapSlotHTML(o), BASE.layoutGapSlotHTML(o), JSON.stringify(o));
 });

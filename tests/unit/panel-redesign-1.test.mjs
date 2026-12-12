@@ -77,11 +77,11 @@ test('R6 텍스트 Size — 너비 슬라이더 없음 · 너비/높이 칸 한 
   /* ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음 · C3): 너비/높이 = 표준 Layout 부품 한 줄(칸 안 끌기 손잡이 #txt-width-number-scrub) · 높이 꺼짐 placeholder «자동» · 끌기 배선 = 부품 wireLayoutSection → _helpers wireNumberScrub */
   /* ★기대 바뀜(409 ⑤ · 지디 261205 표준 꼴 갈래): 부품 뿌리에 data-std-form 표가 붙을 수 있음(새 동작 0 · std-form-seam 이 «표 빼면 옛 바이트»를 잼) */
   /* ★기대 바뀜(366 L · layout_v1.13 ④ · 표준 덤프 8910 58224a7): W·H 줄 라벨 = W 칸 «Dimensions» · H 칸 빈칸(옛 «Height») · 칸 id·aria-label(Width/Height)·끌기 그대로 */
-  assert.match(size, /<div class="ui-layout" data-part="layout"(?: data-std-form="")?>[\s\S]*id="txt-width-number-scrub"[\s\S]*?<input type="number" class="prop-number" id="txt-width-number"[\s\S]*<span><\/span>[\s\S]*?<input type="number" class="prop-number" id="txt-height-number"[^>]*placeholder="Hug"[^>]* disabled /);   // ★기대 바뀜(표준 Layout · 탑 워커 261125 — 크기 모드 낱말 Hug)
+  assert.match(size, /<div class="ui-layout" data-part="layout"(?: data-std-form="")?>[\s\S]*id="txt-width-number-scrub"[\s\S]*?<input type="number" class="prop-number" id="txt-width-number"[\s\S]*<span><\/span>[\s\S]*?<input type="number" class="prop-number" id="txt-height-number"[^>]*placeholder="Hug"[^>]* readonly aria-disabled="true" /);   // ★기대 바뀜(S1 덧 · DISABLED-TEXT-INPUT-TO-ARIA-01): Hug 칸 흐림 = readonly + aria-disabled   // ★기대 바뀜(표준 Layout · 탑 워커 261125 — 크기 모드 낱말 Hug)
   const wire = stripComments(readSrc(ROOT, 'js/props/prop-text-wireup-position.js'));
   assert.match(wire, /wireLayoutSection\(\{ commit: \(\) => window\.pushHistory\?\.\(\), w: \{ numberId: 'txt-width-number', min: 80, max: 860,/, '★라벨 끌기 배선이 없다(부품 + 이력)');
   const helpers = stripComments(readSrc(ROOT, 'js/props/_helpers.js'));
-  assert.match(helpers, /export function wireNumberScrub[\s\S]*?addEventListener\('pointerdown', \(e\) => \{\s*if \(e\.button \|\| input\.disabled\) return;[\s\S]*?pointermove[\s\S]*?lostpointercapture/, '★오른쪽 클릭으로도 끌린다(QA 경2)');
+  assert.match(helpers, /export function wireNumberScrub[\s\S]*?addEventListener\('pointerdown', \(e\) => \{\s*if \(e\.button \|\| isFieldOff\(input\)\) return;[\s\S]*?pointermove[\s\S]*?lostpointercapture/, '★오른쪽 클릭으로도 끌린다(QA 경2)');   // ★기대 바뀜(S1): 막힌 칸 거름 = isFieldOff(disabled·readOnly·aria-disabled)
   assert.doesNotMatch(wire, /txt-width-slider/);
   /* QA 경1 — 너비 칸은 .prop-number 를 지녀 포커스 때 값 전체선택(editor.js _AUTO_SELECT_SEL)이 그대로 걸린다 */
   assert.match(stripComments(readSrc(ROOT, 'js/editor.js')), /const _AUTO_SELECT_SEL = '\.prop-number/);
@@ -156,7 +156,7 @@ test('R5b 텍스트 좌우패딩 — 잠금 = 한 줄(#txt-ph-*) · 풂 = 그 �
   assert.doesNotMatch(on, /id="txt-p[hl]-row"/, '②옛 줄 id 둘 빠짐');
   const off = T.buildTextPropsHtml({ ...GOLDEN_STATE, phLinked: false });
   assert.match(off, /<div class="ui-s2-cell" data-indiv="off" hidden data-ph="">[^]*?id="txt-ph-number"/, '③풀었는데 한 줄 칸이 보인다');
-  assert.match(off, /<div class="ui-s2-cell" data-indiv="on" data-ph=""><span>Padding<\/span>[^]*?id="txt-pl-number"/, '②풂 = 왼 칸 보임');
+  assert.match(off, /<div class="ui-s2-cell" data-indiv="on" data-ph=""><span><\/span>[^]*?id="txt-pl-number"/, '②풂 = 왼 칸 보임');   // ★기대 바뀜(S1 덧 · KNOWN:20): 왼 칸 위 «Padding» 라벨 걷음
   assert.match(off, /<div class="ui-s2-main prop-row" data-indiv="on"><div class="ui-s2-cell" data-indiv="on" data-ph="">[^]*?id="txt-pr-number"/, '②풂 = 오른 칸 보임');
   assert.match(off, /<button type="button" class="prop-chain-btn active" id="txt-ph-chain"[^>]*aria-pressed="true" aria-label="Individual padding" title="Individual padding">/, '①풂 = 엔드슬롯 눌림(Individual 펼침)');
   const icon = (h) => h.match(/id="txt-ph-chain"[^>]*>(<svg[^]*?<\/svg>)<\/button>/)?.[1];

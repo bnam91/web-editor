@@ -10,7 +10,7 @@
  *   E8 12777 R4(탑 (가)) Layout 칸 라벨→칸 = --ui-space-1 · 글 블럭 줄 38→40 · Stroke·Appearance 손 0
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --retries=0 tests/dom/sec-layout-12781.dom.spec.js
  */
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('@playwright/test');   const { installDimField } = require('./_dim-field.js'); test.beforeEach(async ({ page }) => { await installDimField(page); });   // S1 ④ 흐림 읽기 한 벌(지디 조건 ③ · 줄 번호 안 밀게 한 줄)
 const { bootApp } = require('./_root-harness.js');
 
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -43,7 +43,7 @@ test('E1 Alignment = 가로 3 옛 단추 · 활성 3 만(13540 ⑩)', async ({ p
 test('E2 Padding 두 칸 + Individual — 켬 = 네 칸 · 아래 = sec-padb · 따로 Bottom 줄 0', async ({ page }) => {
   const errs = await scene(page);
   const cells = () => page.evaluate(() => { const slot = document.getElementById('sec-padx-number')?.closest('.ui-lay-slot'); if (!slot) return null;
-    return { kind: slot.dataset.slot, shown: [...slot.querySelectorAll('input[type="number"]')].filter((n) => n.getClientRects().length).map((n) => ({ id: n.id || null, dis: n.disabled, why: n.disabled ? n.title : '' })),
+    return { kind: slot.dataset.slot, shown: [...slot.querySelectorAll('input[type="number"]')].filter((n) => n.getClientRects().length).map((n) => ({ id: n.id || null, dis: window.__dimState(n), why: window.__dimState(n) ? n.title : '' })),   /* ★기대 바뀜(S1 · DISABLED-TEXT-INPUT-TO-ARIA-01): 흐림 = _dim-field.js __dimState(글·숫자 칸 = readonly + aria-disabled 셋 다 · 그 밖 = disabled · 반쪽 = mixed) */
       btn: slot.querySelector('[data-indiv-btn]')?.getAttribute('aria-label') ?? null, padbIn: slot.contains(document.getElementById('sec-padb-number')),
       padbRows: document.querySelectorAll('#panel-right #sec-padb-number').length }; });
   const a = await cells();

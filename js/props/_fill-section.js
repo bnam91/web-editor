@@ -11,7 +11,7 @@
  */
 const EYE = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6s1.8-3.5 5-3.5S11 6 11 6s-1.8 3.5-5 3.5S1 6 1 6z"/><circle cx="6" cy="6" r="1.4"/></svg>';
 const EYE_OFF = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6s1.8-3.5 5-3.5S11 6 11 6s-1.8 3.5-5 3.5S1 6 1 6z"/><path d="M2 10L10 2"/></svg>';
-const MINUS = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 6h8"/></svg>';
+import { MINUS_ICON_SVG } from './_helpers.js';   // S1(0.9.15): 공용 − 는 _helpers.js 한 곳(복사 0)
 const PLUS = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 2v8M2 6h8"/></svg>';
 /* 현빈 12935⑤ · claude-tg 9392 C4 실측 — 표준 Fill 머리 켬/끔 토글 그림 = 8910 표준 fill_v1.15 MKPART.fold 셰브론(쟝 261207 · prop-grid.js _GRD_FOLD_DN/UP · _helpers.js _FOLD_P/_FOLD_M 와 같은 바이트 · 005f576ef 에서 빠졌던 자리) · 켬·펼침 = 위 · 끔·접힘 = 아래 · 칠 더하기 ＋ 는 손 0 */
 const FOLD_DN = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 4.5 6 7.5l3-3"/></svg>';
@@ -59,7 +59,7 @@ export function fillSectionHTML({ prefix, colorHtml, on = true, kind = 'solid', 
     return `
       <div class="ui-fill" data-part="fill" data-dim-all=""${_fillStdMark(std)} aria-disabled="true" title="${w}" style="opacity:var(--ui-disabled-opacity)">
         <div class="ui-fill-layer" data-fill-index="0">
-          <div class="prop-color-row ui-f-row"><div class="prop-color-field" data-part="color"><div class="prop-color-swatch swatch-none"></div><input type="text" class="prop-color-hex" value="" placeholder="—" aria-label="Color"${dis}></div><button type="button" class="prop-icon-btn ui-fill-btn" aria-label="숨기기"${dis}>${EYE}</button><button type="button" class="prop-icon-btn ui-fill-btn" aria-label="칠 지우기"${dis}>${MINUS}</button></div>
+          <div class="prop-color-row ui-f-row"><div class="prop-color-field" data-part="color"><div class="prop-color-swatch swatch-none"></div><input type="text" class="prop-color-hex" value="" placeholder="—" aria-label="Color"${dis}></div><button type="button" class="prop-icon-btn ui-fill-btn" aria-label="Hide"${dis}>${EYE}</button><button type="button" class="prop-icon-btn ui-fill-btn" aria-label="Remove fill"${dis}>${MINUS_ICON_SVG}</button></div>
         </div>
       </div>`;
   }
@@ -69,7 +69,7 @@ export function fillSectionHTML({ prefix, colorHtml, on = true, kind = 'solid', 
   const hid = !hiddenWhy && hidden === true;
   const pressed = !hiddenWhy && hidden === 'mixed' ? 'mixed' : String(hid);   // F6-3 여러 고름 — 일부만 숨김 = mixed
   const layer = `<div class="ui-fill-layer" data-fill-index="0"${hid ? ' data-hidden="1"' : ''}>
-          <div class="prop-color-row ui-f-row">${field}<button type="button" class="prop-icon-btn ui-fill-btn" id="${prefix}-eye" aria-label="${hid ? '보이기' : '숨기기'}" aria-pressed="${pressed}"${eyeDis}>${hid ? EYE_OFF : EYE}</button><button type="button" class="prop-icon-btn ui-fill-btn" id="${prefix}-remove" aria-label="칠 지우기" title="${removeWhy || '칠 지우기'}"${removeWhy ? ' aria-disabled="true"' : ''}>${MINUS}</button></div>
+          <div class="prop-color-row ui-f-row">${field}<button type="button" class="prop-icon-btn ui-fill-btn" id="${prefix}-eye" aria-label="${hid ? 'Show' : 'Hide'}" aria-pressed="${pressed}"${eyeDis}>${hid ? EYE_OFF : EYE}</button><button type="button" class="prop-icon-btn ui-fill-btn" id="${prefix}-remove" aria-label="Remove fill" title="${removeWhy || 'Remove fill'}"${removeWhy ? ' aria-disabled="true"' : ''}>${MINUS_ICON_SVG}</button></div>
         </div>`;
   return `
       <div class="ui-fill" data-part="fill"${on ? '' : ' data-empty="1"'}${_fillStdMark(std)}>
@@ -83,16 +83,16 @@ export const fillVarChipsHTML = (prefix, why) => (why === true
 
 /** 머리 ＋ — 칠이 없을 때만(시안 ① «빈 Fill(＋만)») · 있을 땐 빈 문자열
  *  std:true(409 ④ · 지디 (ㄱ) · 현빈 12384② · fill_v1.11 ②) = 머리 끝 접기 토글: 칠 없음 = 옛 ＋ 그대로 + aria-expanded=false(켬 = 더하기) · 칠 있음 = ${prefix}-toggle(접기/펴기만 · 현빈 13540 ①) */
-export function fillHeadToolsHTML({ prefix, on, std, addTitle = '칠 더하기', offToggle }) {   // addTitle = ＋ title opt-in(341ⓐ 그리드 «블럭 배경 칠 더하기») · 안 주면 바이트 그대로
+export function fillHeadToolsHTML({ prefix, on, std, addTitle = 'Add fill', offToggle }) {   // S1 덧(K2 · 샤샤 261212): ＋ aria·title 영어 «Add fill» · − «Remove fill»   // addTitle = ＋ title opt-in(341ⓐ 그리드 «블럭 배경 칠 더하기») · 안 주면 바이트 그대로
   /* offToggle(12777 R6 · 현빈 12821 · 에셋만 opt-in) — 칠 없음도 ＋ 대신 접힌 토글 꼴(fill_v1.11 «모든 블럭 ＋ → 접기») · id ${prefix}-add·배선 그대로(누름 = adapter.add = 칠 켬) · 안 주면 바이트 그대로 */
   if (!on && std === true && offToggle === true) return `<button type="button" class="prop-chain-btn" id="${prefix}-add" data-part="end-slot"${_fillStdMark(std)} aria-expanded="false" aria-label="Fill 펼치기" title="Fill 펼치기">${FOLD_DN}</button>`;
   if (on && std === true) return `<button type="button" class="prop-chain-btn" id="${prefix}-toggle" data-part="end-slot"${_fillStdMark(std)} aria-expanded="true" aria-label="Fill 접기" title="Fill 접기">${FOLD_UP}</button>`;
-  return on ? '' : `<button type="button" class="prop-chain-btn prop-sec-add ui-fill-add" id="${prefix}-add" data-part="end-slot"${_fillStdMark(std)}${std === true ? ' aria-expanded="false"' : ''} aria-label="칠 더하기" title="${addTitle}">${PLUS}</button>`;
+  return on ? '' : `<button type="button" class="prop-chain-btn prop-sec-add ui-fill-add" id="${prefix}-add" data-part="end-slot"${_fillStdMark(std)}${std === true ? ' aria-expanded="false"' : ''} aria-label="Add fill" title="${addTitle}">${PLUS}</button>`;
 }
 
 /** 체커 톤 엔드슬롯(8910 fill_v1.15/1.17 · 현빈 13121 «프레임·섹션·에셋 같게») — [체커 | 단추] 줄 끝 켬끔(켬 = 어둡게 · aria-pressed) · 견본 = css .ui-checker-swatch(기존 체커 토큰 · 템플릿 인라인 체커 금지 = card-empty-export 조건①) · 키·배선은 부르는 쪽(checkerTone) */
 export function checkerToneEndSlotHTML({ id, dark, title }) {
-  return `<button type="button" class="prop-chain-btn${dark ? ' active' : ''}" id="${id}" data-part="end-slot" aria-pressed="${!!dark}" aria-label="체커 어둡게" title="${title}"><span class="ui-checker-swatch" aria-hidden="true"></span></button>`;
+  return `<button type="button" class="prop-chain-btn${dark ? ' active' : ''}" id="${id}" data-part="end-slot" aria-pressed="${!!dark}" aria-label="Darken checker" title="${title}"><span class="ui-checker-swatch" aria-hidden="true"></span></button>`;
 }
 
 /** 배선 — ＋ = adapter.add · − = adapter.none(숨김 중이면 숨김 먼저 걷음 — 다시 ＋ 했을 때 숨은 채로 안 남게) · 눈 = adapter.hide(켬/끔 · 줄은 제자리에서 바꿈) · 각 이력 한 칸(commit) · 눈 막힘이면 열림·누름 막음 */
@@ -107,7 +107,7 @@ export function wireFillSection({ prefix, adapter }) {
   if (eyeLive) eye.addEventListener('click', () => {
     const on = eye.getAttribute('aria-pressed') !== 'true';
     adapter.hide(on);
-    eye.setAttribute('aria-pressed', String(on)); eye.setAttribute('aria-label', on ? '보이기' : '숨기기'); eye.innerHTML = on ? EYE_OFF : EYE;
+    eye.setAttribute('aria-pressed', String(on)); eye.setAttribute('aria-label', on ? 'Show' : 'Hide');   // S1 덧(지디 XREVIEW-QA-S1): 눈 aria 영어 eye.innerHTML = on ? EYE_OFF : EYE;
     const lay = eye.closest('.ui-fill-layer'); if (on) lay?.setAttribute('data-hidden', '1'); else lay?.removeAttribute('data-hidden');
     adapter.commit?.();
   });

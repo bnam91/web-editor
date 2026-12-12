@@ -21,7 +21,8 @@ const { bootApp, pinnedBoot } = require('./_root-harness.js');
    옛 핀 ba7c24565 는 L+P·열차 뒤 바뀜(Position 접힘 end-slot · 절 순서 · Layout 슬라이드 단추 · kind data-order 등)을 F 차로 셈 → G2 빨강 26(261207 합본 C 2dad989e1 · F q3).
    ⚠ 핀은 «F 뺀 같은 판»이어야 함 — 열차가 또 패널을 바꾸면 그 F 없는 머리로 옮김.
    옛 핀 둘(4d5fa12d2 + T 상태만 ff1b14a29 · 667e37f6c)은 핀 판마다 상태 일부만 돌아 섹션 번호가 어긋남(G2 «Section 13 · 핀 Section 1») → 판 하나에 모든 상태. */
-const PIN = '2dbad0e6c';   // ★다시 핀(f4 261212 · 지디 V) — 43f25e044 뒤 패널 바이트를 바꾼 merge = 7dc4c7315(G1 (가) afe9737f7 · 31 card-cvb Selection colors 그릇 data-own selection→special:Card · 38 modal 비 grid 빈 Layout 절 걷음 size-group «size layout padding»→«size padding») 하나뿐 · 2dbad0e6c(_section-spec.js 게이트 표만) 패널 바이트 0 · 재실행 3 G2 빨 = 이 두 줄뿐(rr-2dbad0e6c jihye·noC8) · 옛 핀 줄 = 아래 주석
+const PIN = 'd25f7ee08';   // ★다시 핀(★V · 샤샤 지수 261212 · 지디 G2 가름 법): S1 머리 d25f7ee08(네갭) — 2dbad0e6c 대비 G2 차 = S1-BACKMAP-FILTER-네갭 6c5d4e31 거름(+ 샤샤 덧 넷: innerHTML 꼴 readonly="" · Corner radius 둘째 꼴 · F2 title span · B13 cert 만) 통과 뒤 남는 줄 0 · 양성대조(gap class 하나 심음) = 남는 줄 1 → S1 밖 바이트 0 = 핀 옮김
+// const PIN_prev = '2dbad0e6c';   // ★다시 핀(f4 261212 · 지디 V) — 43f25e044 뒤 패널 바이트를 바꾼 merge = 7dc4c7315(G1 (가) afe9737f7 · 31 card-cvb Selection colors 그릇 data-own selection→special:Card · 38 modal 비 grid 빈 Layout 절 걷음 size-group «size layout padding»→«size padding») 하나뿐 · 2dbad0e6c(_section-spec.js 게이트 표만) 패널 바이트 0 · 재실행 3 G2 빨 = 이 두 줄뿐(rr-2dbad0e6c jihye·noC8) · 옛 핀 줄 = 아래 주석
 // const PIN = '43f25e044';   // ★다시 핀(옛것43 f4 가름 ⓐ·V · 지디 리뷰 대기 · 통합 머리 43f25e044 = 출발 판 1차) — G2 37 패널 전수(OLD-CLOSED-43-G2-CENSUS-f4.md) — 사라진 칸 id 0(절 껍데기 넷만: quote·iconify psec-layout = a0c34359f 13417·b6f696fd0 ③ · card-cvb psec-selection = dd036621f ⑥ f6 special · page-align = 0630088939 12635) · 바뀐 줄 = 13540 ①⑨ cea896474·e69da8188 · 13259 3fb5711f7 · QA34 (가) a824e4382 · 362 87f41a5c3 · 13550 9f68bda8d · 깃발 f1~f7 탭 줄 · 옛 핀 883682df6(C7c 머리)
 // const PIN = '883682df6';   // ★다시 핀(C7c 머리 · 지디 판정 · 탑 261208) — 옛 e50baa5b2(C3 − F 기준판) ·   // 탑 G2 핀 기준판(지디 ⓑ) = C3 abab2480a − F merge 셋(b5334ab89 1df873854 86bed4187 revert -m 1) · 가지 top/0914-C3-minusF-pin-only-NOT-FOR-TRAIN · ⛔merge 0 · sha 글자만 · 옛 50641d899 = 아래 주석 역사
 const STATES = [
@@ -262,7 +263,7 @@ test('R5 라 12354 체커 어둡게 = [체커 | 단추] 줄(id asset-checker-ton
     if (!c || c.tag !== 'BUTTON') { bad.push(`${nn} 단추 아님(${c && c.tag})`); continue; }
     /* ★기대 바뀜(C7 ④ 현빈 13121 · fill_v1.17 · comp2 63889aeca·66feee119): 톤 = [체커 | 체크 배경으로 두기] 줄 끝 엔드슬롯(공용 checkerToneEndSlotHTML · prop-chain-btn · data-part end-slot)
        이름 = aria-label «체커 어둡게»(글 = 견본 · 옛 textContent) · 켬 표시 = active(옛 primary) · id·키 checkerTone·title 옛 줄 그대로 · 뜻(켬 dark · 끔 키 지움) 무변 */
-    const want0 = { tag: 'BUTTON', pressed: 'false', title: OLD_TONE_TITLE, active: false, aria: '체커 어둡게', part: 'end-slot', label: '체커', slot: true };
+    const want0 = { tag: 'BUTTON', pressed: 'false', title: OLD_TONE_TITLE, active: false, aria: 'Darken checker', part: 'end-slot', label: '체커', slot: true };   /* ★기대 바뀜(S1 0.9.15 · DESIGN-LABEL-WORDS-UNIFY-01 · 지디 261212): 공용 라벨 영어 */
     const pick = (x) => Object.fromEntries(Object.keys(want0).map((k) => [k, x[k]]));
     if (JSON.stringify(pick(c)) !== JSON.stringify(want0) || p.s0.tone !== null) bad.push(`${nn} 처음 ${JSON.stringify(c)} tone ${p.s0.tone}`);
     if (!(p.s1.ck.pressed === 'true' && p.s1.ck.active === true && p.s1.tone === 'dark')) bad.push(`${nn} 켬 ${JSON.stringify([p.s1.ck, p.s1.tone])}`);

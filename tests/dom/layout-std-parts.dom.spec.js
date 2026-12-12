@@ -3,7 +3,7 @@
  *   작은 라벨 «Width | Height» · [↔ 숫자][↕ 숫자] + 끝 비율 사슬(dataset.ratioLock — 기본과 다를 때만 저장 · 에셋 기본 켬) · 슬라이더 걷음 · 라벨 끌기
  *   ⛔옛 숫자 칸 id(asset-w-number · asset-h-number) · 저장 키 · 몸 id(psec-size-body) 무변
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/layout-std-parts.dom.spec.js --workers=1 */
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('@playwright/test');   const { installDimField } = require('./_dim-field.js'); test.beforeEach(async ({ page }) => { await installDimField(page); });   // S1 ④ 흐림 읽기 한 벌(지디 조건 ③ · 줄 번호 안 밀게 한 줄)
 const { bootApp } = require('./_root-harness.js');
 
 async function assetScene(page) {
@@ -110,7 +110,7 @@ test('AL4 부품 조각 — 한 칸(one) · 높이 자동(칸 막힘 + 사슬 �
     const gap = box(m.layoutGapSlotHTML({ id: 'q5-gap', value: 8, max: 100 }));
     return {
       one: [[...one.querySelectorAll('.ui-s2-cell > span')].map((s) => s.textContent), !!one.querySelector('#q1-size'), !!one.querySelector('.prop-chain-btn')],
-      auto: [auto.querySelector('#q2-h').disabled, auto.querySelector('#q2-h').placeholder, auto.querySelector('#q2-ratio').getAttribute('aria-disabled')],
+      auto: [window.__dimState(auto.querySelector('#q2-h')), auto.querySelector('#q2-h').placeholder, auto.querySelector('#q2-ratio').getAttribute('aria-disabled')],   /* ★기대 바뀜(S1 · DISABLED-TEXT-INPUT-TO-ARIA-01): 흐림 = _dim-field.js __dimState(글·숫자 칸 = readonly + aria-disabled 셋 다 · 그 밖 = disabled · 반쪽 = mixed) */
       mode: [mode.querySelector('#q3-wm')?.value, mode.querySelectorAll('[data-part="layout-mode"] select').length, mode.querySelector('#q3-w').placeholder, mode.querySelector('#q3-w').dataset.empty, !!mode.querySelector('#q3-ratio')],
       pad: [[...pad.querySelectorAll('.ui-s2-cell > span')].map((s) => s.textContent), pad.querySelector('#q4-px').value, pad.querySelector('#q4-py').value, !!pad.querySelector('#q4-px-scrub')],
       gap: [[...gap.querySelectorAll('.ui-s2-cell > span')].map((s) => s.textContent), gap.querySelector('#q5-gap').value],
@@ -120,7 +120,7 @@ test('AL4 부품 조각 — 한 칸(one) · 높이 자동(칸 막힘 + 사슬 �
     one: [['Size'], true, false],
     auto: [true, 'Hug', 'true'],   // ★기대 바뀜(현빈 261125 17:36 크기 모드 영어 · placeholder 자동 → Hug)
     mode: ['fill', 1, 'Mixed', 'invalid', true],
-    pad: [['Padding', ''], '16', '12', true],
+    pad: [['', ''], '16', '12', true],   /* ★기대 바뀜(S1 덧 · KNOWN:20 · 지디 «Padding 라벨 혼자 줄 걷음»): 패딩 칸 위 보이는 라벨 «Padding» 걷음 · 이름 = input aria «Padding» */
     gap: [['Gap'], '8'],
   });
   expect(errs).toEqual([]);

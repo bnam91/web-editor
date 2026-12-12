@@ -215,7 +215,7 @@ ID_REMOVED.push('bubble-size-group'); ID_ADDED.push(/^bubble-size-mode$/);
 CTL_ADDED.push(/^<button type="button" class="prop-align-btn(?: active)?" id="txt-(?:rot-90|flip-h|flip-v)" title="[^"]*" aria-label="[^"]*"(?: aria-pressed="(?:true|false)")?>$/,
   /^<button type="button" class="prop-chain-btn prop-fx-add-btn" id="txt-fx-add-btn" [^>]*>$/, /^<button type="button" class="fp-menu-item" role="menuitem" data-fx="(?:shadow|reflect)">$/);
 /* ★기대 바뀜(C7 ④ · 현빈 13108 E1 · 8910 effects_v1.5) — Effects 머리 [+]·메뉴 걷음 → 몸 맨 위 고르개(#txt-fx-add · 첫 칸 «+ 효과 추가…» · 옵션 = 같은 «아직 없는» 종류) · 옛 고르개(⑨ 걷음)와 같은 id·배선 */
-CTL_ADDED.push(/^<select class="prop-select" id="txt-fx-add" style="width:100%" title="고른 효과가 추가된다" aria-label="효과 추가">$/, /^<option value="(?:|shadow|reflect)" in="txt-fx-add">$/);
+CTL_ADDED.push(/^<select class="prop-select" id="txt-fx-add" style="width:100%" title="Add the selected effect" aria-label="Add effect">$/, /^<option value="(?:|shadow|reflect)" in="txt-fx-add">$/);
 ID_ADDED.push(/^txt-fx-add$/);
 ID_ADDED.push(/^txt-fx-(?:add-btn|menu)$/, /^txt-rot-number-scrub$/, /^txt-(?:rot-90|flip-h|flip-v)$/, /^txt-width-scrub$/, /^txt-height-number$/, /^txt-kind-group$/, /^txt-(?:ph|pl|pr)-row$/, /^txt-ph-(?:slider|number)$/);
 /* 1120b R2c(현빈 261121 «형광펜·점·글로우 최근 = 셋 합쳐 한 줄») — kind 별 최근 줄 둘(골든엔 글로우 칸 없음) → 합친 줄 하나 */
@@ -308,7 +308,7 @@ function strokeStdAllow(o, n) {   // ★표준 Fill F4 — 부르는 자리(탑 
  *   옛 판엔 그 부품이 없으니 «생김»만 · 개수 = 부품 안 것만(절 밖 같은 단추는 그대로 빨강 — 내장 양성대조 ①c) · 라벨 바뀜 0(텍스트는 이미 라벨 없음 · 재설계 ⑩). */
 const FILL_STD = {
   scope: (root) => all(root).find((k) => k.attrs['data-part'] === 'fill') || null,
-  ctlAdded: [/^<button type="button" class="prop-icon-btn ui-fill-btn" id="txt-fill-(?:eye|remove)" aria-label="(?:숨기기|칠 지우기)"[^>]*>$/],
+  ctlAdded: [/^<button type="button" class="prop-icon-btn ui-fill-btn" id="txt-fill-(?:eye|remove)" aria-label="(?:Hide|Remove fill)"[^>]*>$/],   /* ★기대 바뀜(S1 덧 K2): − aria «Remove fill» */
   idAdded: [/^txt-fill-(?:eye|remove)$/],
 };
 function fillStdAllow(n) {
@@ -462,14 +462,14 @@ function withCheckStd(sx, cx) { return { ...sx, cLost: (sx.cLost || []).concat(c
   if (!caught) { console.error('★양성대조 실패(CHECK_STD) — 옛 짝 없는 체크 부품을 못 잡는다:\n  ' + planted.join('\n  ')); process.exit(1); }
   console.log(`양성대조 OK(CHECK_STD) — 옛 짝 없는 체크 부품을 잡았다 (${planted.length}건)`); }
 /* ①b 내장 양성대조(STROKE_STD) — Stroke 절 «밖»(Position 절 X 칸 뒤)에 ⫶ 단추 + «스타일» 라벨을 심으면 J1·J2·J4 가 잡아야 한다(절 안만 허용) */
-{ const PLANT = '<button type="button" class="prop-chain-btn ui-stroke-more" id="txt-stroke-more" aria-haspopup="dialog" aria-expanded="false" aria-label="Stroke 설정"></button><span class="prop-label">스타일</span>';
+{ const PLANT = '<button type="button" class="prop-chain-btn ui-stroke-more" id="txt-stroke-more" aria-haspopup="dialog" aria-expanded="false" aria-label="Stroke settings"></button><span class="prop-label">스타일</span>';
   const nowB = load(nowFiles());
   const planted = runAll((st) => nowB(st).replace(/(<input[^>]*id="txt-x-number"[^>]*>)/, `$1${PLANT}`)).filter((f) => f.startsWith('stroke-on '));
   const caught = ['J1', 'J2', 'J4'].every((j) => planted.some((f) => f.startsWith(`stroke-on ${j}`) && /txt-stroke-more|스타일/.test(f)));
   if (!caught) { console.error('★양성대조 실패(STROKE_STD) — Stroke 절 밖에 심은 것을 못 잡는다:\n  ' + planted.join('\n  ')); process.exit(1); }
   console.log(`양성대조 OK(STROKE_STD) — 절 밖에 심은 ⫶·«스타일»을 잡았다 (${planted.length}건)`); }
 /* ①c 내장 양성대조(FILL_STD) — Fill 부품 «밖»(Position 절 X 칸 뒤)에 Fill 눈 단추를 심으면 J1·J4 가 잡아야 한다 */
-{ const PLANT = '<button type="button" class="prop-icon-btn ui-fill-btn" id="txt-fill-eye" aria-label="숨기기" aria-pressed="false" aria-disabled="true" tabindex="0" title="숨기기 — 곧 지원"></button>';
+{ const PLANT = '<button type="button" class="prop-icon-btn ui-fill-btn" id="txt-fill-eye" aria-label="Hide" aria-pressed="false" aria-disabled="true" tabindex="0" title="숨기기 — 곧 지원"></button>';
   const nowC = load(nowFiles());
   const planted = runAll((st) => nowC(st).replace(/(<input[^>]*id="txt-x-number"[^>]*>)/, `$1${PLANT}`)).filter((f) => f.startsWith('plain '));
   const caught = ['J1', 'J4'].every((j) => planted.some((f) => f.startsWith(`plain ${j}`) && /txt-fill-eye/.test(f)));
