@@ -29,7 +29,7 @@ export function itemGroupHTML({ prefix, kind, items, min = 1, max = Infinity, ad
         <span class="prop-label ui-item-name" data-part="item-name">${escHtml(nm)}</span>
         ${!reorder ? '' : _btn({ id: `${P}-${k}-up`, cls: 'prop-icon-btn', act: 'up', label: `${nm} Move up`, title: 'Move up', off: i === 0, why: 'Already first', icon: TRI_UP_ICON_SVG })}
         ${!reorder ? '' : _btn({ id: `${P}-${k}-down`, cls: 'prop-icon-btn', act: 'down', label: `${nm} Move down`, title: 'Move down', off: i === n - 1, why: 'Already last', icon: TRI_DOWN_ICON_SVG })}
-        ${!remove ? '' : _btn({ id: `${P}-${k}-del`, cls: 'prop-icon-btn', act: 'del', label: `${nm} Remove`, title: 'Remove', off: n <= min, why: delWhy || `Keep at least ${min}`, icon: MINUS_ICON_SVG })}
+        ${!remove ? '' : _btn({ id: `${P}-${k}-del`, cls: 'prop-icon-btn', act: 'del', label: `Remove ${String(kind).toLowerCase()}`,   /* 지디 01:0x: aria = «Remove <noun>»(공통 법 동사+대상) */ title: 'Remove', off: n <= min, why: delWhy || `Keep at least ${min}`, icon: MINUS_ICON_SVG })}
       </div>
       <div class="ui-item-body" data-part="item-body" id="${P}-${k}-body" hidden>${it.body ?? ''}</div>
     </div>`;
