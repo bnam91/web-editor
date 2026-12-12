@@ -81,8 +81,6 @@ const NEW = {   // NEW-ICON-SVG-pos-0915.html ICONS 글자 그대로(${F} 만 �
   dice: `<rect x="2.5" y="2.5" width="11" height="11" rx="2.5"/><circle cx="5.6" cy="5.6" r="1.1" ${F}/><circle cx="8" cy="8" r="1.1" ${F}/><circle cx="10.4" cy="10.4" r="1.1" ${F}/>`,
   redraw: '<path d="M13 8a5 5 0 1 1-1.6-3.7"/><polyline points="11.8,1.8 11.6,4.5 8.9,4.4"/>',
   reset: '<path d="M3 8a5 5 0 1 0 1.6-3.7"/><polyline points="4.2,1.8 4.4,4.5 7.1,4.4"/>',
-  moveUp: '<path d="M8 13V3.5"/><polyline points="4.5,7 8,3.5 11.5,7"/>',
-  moveDown: '<path d="M8 3v9.5"/><polyline points="4.5,9 8,12.5 11.5,9"/>',
   endBar: '<path d="M2 8h9.5"/><path d="M12.5 3.5v9"/>',
   endSlash: '<path d="M2 8h9"/><path d="M10 12.5 14 3.5"/>',
 };
@@ -112,6 +110,40 @@ for (const [key, body] of Object.entries(HELD)) {
     assert.deepEqual(at, [], `보류 아이콘 ${key} 이 들어감`);
   });
 }
+
+/* ── ② 덧(지디 261212 S1B 계약 ac6f3d57 OK 덧): ▲▼ = std TRI 채운 삼각 하나(한 뜻 한 아이콘) · MOVE_UP/DOWN 화살 걷음 · 슬라이드 sld-cell-up/down 도 TRI
+ *   ★V: moveUp·moveDown 은 위 «있어야» 표에서 빠지고 여기 «없어야» 로 옮김(지디 판정 · 단언 빼기 아님 = 뜻 뒤집힘) */
+const GONE = { MOVE_UP_ICON_SVG: '<path d="M8 13V3.5"/><polyline points="4.5,7 8,3.5 11.5,7"/>', MOVE_DOWN_ICON_SVG: '<path d="M8 3v9.5"/><polyline points="4.5,9 8,12.5 11.5,9"/>' };
+for (const [name, body] of Object.entries(GONE)) {
+  test(`S1-② ${name}(화살) — 이름·몸 다 js 에 0`, () => {
+    assert.deepEqual(JS.filter((f) => { const t = stripComments(read(f)); return t.includes(body) || new RegExp(`\\b${name}\\b`).test(t); }), []);
+  });
+}
+const TRI = { up: 'M2 6.5 5 3 8 6.5Z', down: 'M2 3.5 5 7 8 3.5Z' };   // 8910 std v1.3 component_std.js TRI(2c7be2a27 :186) 그대로
+for (const [dir, d] of Object.entries(TRI)) {
+  test(`S1-② TRI ${dir} — 정의 한 곳(js/props 공용 _*.js export)`, () => {
+    const at = JS.filter((f) => stripComments(read(f)).includes(`d="${d}"`) || stripComments(read(f)).includes(d));
+    assert.equal(at.length, 1, `TRI ${dir} 자리 ${JSON.stringify(at)}`);
+    assert.ok(PROPS_SHARED.includes(at[0]), `공용 파일 아님 ${at[0]}`);
+    assert.ok(Object.values(SHARED_EXPORTS[at[0]]).some((v) => typeof v === 'string' && v.includes(d)), 'export 값에 TRI 몸');
+  });
+}
+test('S1-② 슬라이드 sld-cell-up/down = TRI(공용 export 불러 씀) · 글자 화살 ↑↓ 0', () => {
+  const src = read('js/props/prop-slide.js');
+  const tags = [...src.matchAll(/<button[^>]*sld-cell-(up|down)[^]*?<\/button>/g)].map((m) => [m[1], m[0]]);
+  assert.equal(tags.length, 2, '[전제] 단추 둘');
+  const imp = new Map();
+  for (const m of src.matchAll(/^import\s*\{([^}]*)\}\s*from\s*['"](\.\/_[^'"]+)['"]/gm)) {
+    const x = SHARED_EXPORTS[path.join('js', 'props', m[2].replace('./', ''))] || {};
+    for (const part of m[1].split(',').map((t) => t.trim()).filter(Boolean)) { const [a, b] = part.split(/\s+as\s+/); imp.set(b || a, x[a]); }
+  }
+  for (const [dir, tag] of tags) {
+    assert.doesNotMatch(tag, /[↑↓▲▼]/, `${dir} 글자 화살`);
+    const used = [...tag.matchAll(/\$\{\s*([A-Za-z_$][\w$]*)/g)].map((m) => imp.get(m[1])).filter((v) => typeof v === 'string' || typeof v === 'function');
+    const svg = used.map((v) => (typeof v === 'function' ? v(dir === 'up') : v)).join('');
+    assert.ok(svg.includes(TRI[dir]), `${dir} 단추에 TRI ${dir} 없음`);
+  }
+});
 
 /* ── ③ ─────────────────────────────────────────────────────────────── */
 const HANGUL = /[ㄱ-ㆎ가-힣]/;
