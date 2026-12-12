@@ -37,7 +37,7 @@ test('M1 어노테이션 라벨 너비 — 드롭다운 [고정, 자동] · 고�
   const open = () => page.evaluate((id) => window.showAnnotationProperties(document.getElementById(id)), id);
   const ds = () => page.evaluate((id) => document.getElementById(id).dataset.labelWidth ?? null, id);
   expect(await opts(page, 'annot-label-w-mode')).toEqual(['Fixed', 'Hug']);   // ★기대 바뀜(현빈 261125 17:36 크기 모드 영어 · FigCraft)
-  expect(await page.evaluate(() => [document.getElementById('annot-label-w-mode').value, document.getElementById('annot-label-w').disabled, document.getElementById('annot-label-w').placeholder]),
+  expect(await page.evaluate(() => [document.getElementById('annot-label-w-mode').value, window.__dimState(document.getElementById('annot-label-w')), document.getElementById('annot-label-w').placeholder]),   /* ★기대 바뀜(S1 덧 · DISABLED-TEXT-INPUT-TO-ARIA-01): 흐린 숫자 칸 = readonly + aria-disabled → _dim-field.js __dimState(true = 그 칸 꼴대로 흐림) */
     '★전제: 키 없음 = 자동 · 칸 막힘 · «Hug»').toEqual(['auto', true, 'Hug']);
   expect(await page.locator('#annot-label-w-auto').count(), '옛 «자동» 단추 걷음').toBe(0);
   const want = await page.evaluate((id) => { const L = window.ANNOT_LIMITS.labelWidth; const w = Math.round(document.getElementById(id).querySelector('.annot-label').offsetWidth); return String(Math.min(L.max, Math.max(L.min, w))); }, id);
@@ -45,7 +45,7 @@ test('M1 어노테이션 라벨 너비 — 드롭다운 [고정, 자동] · 고�
   await page.selectOption('#annot-label-w-mode', 'fixed');
   await expect.poll(ds, '고정 = 지금 라벨 폭').toBe(want);
   expect(await ph(page) - p0, '이력 한 칸').toBe(1);
-  expect(await page.evaluate(() => [document.getElementById('annot-label-w-mode').value, document.getElementById('annot-label-w').disabled, document.getElementById('annot-label-w').value]),
+  expect(await page.evaluate(() => [document.getElementById('annot-label-w-mode').value, window.__dimState(document.getElementById('annot-label-w')), document.getElementById('annot-label-w').value]),   /* ★기대 바뀜(S1 덧 · DISABLED-TEXT-INPUT-TO-ARIA-01): 흐린 숫자 칸 = readonly + aria-disabled → _dim-field.js __dimState(true = 그 칸 꼴대로 흐림) */
     '고정 = 칸 열림 · 값').toEqual(['fixed', false, want]);
   await page.evaluate(() => window.undo());
   await expect.poll(ds, '★⌘Z 한 번 = 고르기 전(키 없음)').toBe(null);
