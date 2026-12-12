@@ -40,7 +40,7 @@ export function setRatioLock(block, on, dflt) {
 }
 
 /* 칸 하나 — 작은 라벨 + [아이콘(끌기) 숫자] · Mixed = 빈 값 + placeholder + data-empty="invalid"(N9) · auto = 막힘 «자동» */
-const _layCell = (label, field, icon, c) => {
+const _layCell = (label, field, icon, c) => {   // S1 덧(KNOWN:20 · 지디): Padding 칸 = 보이는 라벨 '' + aria «Padding»·a11yTip(끌기 이름도 aria · 칸 키 안 흘림)
   const blank = c.mixed || c.auto;
   const ph = c.mixed ? ' placeholder="Mixed" data-empty="invalid"' : c.auto ? ` placeholder="Hug" data-empty="invalid" disabled title="${LAY_AUTO_WHY}"` : '';
   const name = (c.a11yTip && c.aria) || label || c.aria;   // C34 R6 — 흐린 칸 이름 = 라벨·aria(칸 키 «layout-pad-y» 안 흘림)
@@ -109,13 +109,13 @@ export function layoutPadSlotHTML({ xId, yId, allId, lId, rId, x, y, all, l, r, 
   const X = { min: xMin ?? min, max: xMax ?? max, mixed, why: xWhy, ...(a11yTip && { a11yTip }) }, Y = { min: yMin ?? min, max: yMax ?? max, mixed, why: yWhy, ...(a11yTip && { a11yTip }) };
   if (indiv) return _layPadIndivHTML({ xId, yId, x, y, X, Y, indiv, std });
   let cells, kind;
-  if (na) { kind = 'pad'; cells = _layCell('Padding', 'layout-pad-x', LAY_PX_ICON, { value: '', min: 0, max: 0, why: na, aria: 'Padding' }) + _layCell('', 'layout-pad-y', LAY_PY_ICON, { value: '', min: 0, max: 0, why: na, aria: 'Vertical padding' })
+  if (na) { kind = 'pad'; cells = _layCell('', 'layout-pad-x', LAY_PX_ICON, { value: '', min: 0, max: 0, why: na, aria: 'Padding', a11yTip: true }) + _layCell('', 'layout-pad-y', LAY_PY_ICON, { value: '', min: 0, max: 0, why: na, aria: 'Vertical padding' })
     + `<button type="button" class="prop-chain-btn" data-part="end-slot" disabled aria-disabled="true" aria-label="Individual padding" title="${na}">${LAY_ALL_ICON}</button>`; }
-  else if (xId && chainId && !yId) { kind = 'pad'; cells = _layCell('Padding', 'layout-pad-x', LAY_PX_ICON, { id: xId, value: x, ...X, hide: xHide }) + _layEmpty + _layOwnChain(chainId, chainOn, chainWhy, chainIcon); }   // 좌우 한 칸 + 블럭 옛 사슬(공용 S15 · 글 패딩 — 풂 = xHide · L/R 줄은 따로)
-  else if (allId) { kind = 'pad-all'; cells = _layCell('Padding', 'layout-pad-all', LAY_ALL_ICON, { id: allId, value: all, min, max, mixed }) + _layEmpty + _LAY_SPACER; }
+  else if (xId && chainId && !yId) { kind = 'pad'; cells = _layCell('', 'layout-pad-x', LAY_PX_ICON, { aria: 'Padding', a11yTip: true, id: xId, value: x, ...X, hide: xHide }) + _layEmpty + _layOwnChain(chainId, chainOn, chainWhy, chainIcon); }   // 좌우 한 칸 + 블럭 옛 사슬(공용 S15 · 글 패딩 — 풂 = xHide · L/R 줄은 따로)
+  else if (allId) { kind = 'pad-all'; cells = _layCell('', 'layout-pad-all', LAY_ALL_ICON, { aria: 'Padding', a11yTip: true, id: allId, value: all, min, max, mixed }) + _layEmpty + _LAY_SPACER; }
   else if (lId || rId) { kind = 'pad-lr'; cells = _layCell('L', 'layout-pad-l', LAY_PX_ICON, { id: lId, value: l, ...X }) + _layCell('R', 'layout-pad-r', LAY_PX_ICON, { id: rId, value: r, ...X, cellId: rCellId, cellHidden: rowHidden })   /* rCellId = 옛 줄 id 를 칸에(공용 S15 · 글 txt-pr-row · 배선이 줄과 같이 hidden 토글) */ + _layOwnChain(chainId, chainOn, chainWhy); }
-  else if (!xId) { kind = 'pad'; cells = _layCell('Padding', 'layout-pad-y', LAY_PY_ICON, { id: yId, value: y, ...Y }) + _layEmpty + _LAY_SPACER; }   // 상하만(공용 S2 · rpqa g3#3 grid 위아래 여백)
-  else { kind = 'pad'; cells = _layCell('Padding', 'layout-pad-x', LAY_PX_ICON, { id: xId, value: x, ...X }) + (yId ? _layCell('', 'layout-pad-y', LAY_PY_ICON, { id: yId, value: y, ...Y }) : _layEmpty) + (indivNA ? `<button type="button" class="prop-chain-btn" data-part="end-slot" disabled aria-disabled="true" aria-label="Individual padding" title="${indivNA}">${LAY_ALL_ICON}</button>` : _LAY_SPACER); }
+  else if (!xId) { kind = 'pad'; cells = _layCell('', 'layout-pad-y', LAY_PY_ICON, { aria: 'Padding', a11yTip: true, id: yId, value: y, ...Y }) + _layEmpty + _LAY_SPACER; }   // 상하만(공용 S2 · rpqa g3#3 grid 위아래 여백)
+  else { kind = 'pad'; cells = _layCell('', 'layout-pad-x', LAY_PX_ICON, { aria: 'Padding', a11yTip: true, id: xId, value: x, ...X }) + (yId ? _layCell('', 'layout-pad-y', LAY_PY_ICON, { id: yId, value: y, ...Y }) : _layEmpty) + (indivNA ? `<button type="button" class="prop-chain-btn" data-part="end-slot" disabled aria-disabled="true" aria-label="Individual padding" title="${indivNA}">${LAY_ALL_ICON}</button>` : _LAY_SPACER); }
   return `
       <div class="ui-layout ui-lay-slot" data-part="layout" data-slot="${kind}"${rowId ? ` id="${rowId}"` : ''}${rowHidden ? ' hidden' : ''}${_layStdMark(std)}>
         <div class="ui-s2-main prop-row">${cells}</div>
@@ -134,7 +134,7 @@ function _layPadIndivHTML({ xId, yId, x, y, X, Y, indiv, std }) {
   const btn = `<button type="button" class="prop-chain-btn${on ? ' active' : ''}"${indiv.btnId ? ` id="${indiv.btnId}"` : ''} data-part="end-slot" data-indiv-btn=""${ph} aria-pressed="${on}" aria-label="Individual padding" title="Individual padding">${LAY_ALL_ICON}</button>`;
   return `
       <div class="ui-layout ui-lay-slot" data-part="layout" data-slot="pad-indiv"${_layStdMark(std)}>
-        <div class="ui-s2-main prop-row">${na.lx ? _layCell('Padding', 'layout-pad-x', LAY_PX_ICON, { id: xId, value: x, ...X }) : c('Padding', 'layout-pad-x', LAY_PX_ICON, { id: xId, value: x, ...X }, 'off', ph)}${c(indiv.yLabel || '', 'layout-pad-y', LAY_PY_ICON, na.y ? { value: '', ...Y, why: na.y } : { id: yId, value: y, ...Y }, 'off')}${na.lx ? '' : c('Padding', 'layout-pad-l', LAY_PX_ICON, na.l ? { value: '', ...X, why: na.l, aria: 'Left padding' } : { id: indiv.lId, value: indiv.l, ...X, aria: 'Left padding' }, 'on', ph)}${c('', 'layout-pad-t', LAY_PY_ICON, na.t ? { value: '', ...Y, why: na.t, aria: 'Top padding' } : { id: indiv.tId, value: y, ...Y, aria: 'Top padding' }, 'on', na.t ? '' : tb)}${btn}</div>
+        <div class="ui-s2-main prop-row">${na.lx ? _layCell('', 'layout-pad-x', LAY_PX_ICON, { aria: 'Padding', a11yTip: true, id: xId, value: x, ...X }) : c('', 'layout-pad-x', LAY_PX_ICON, { aria: 'Padding', a11yTip: true, id: xId, value: x, ...X }, 'off', ph)}${c(indiv.yLabel || '', 'layout-pad-y', LAY_PY_ICON, na.y ? { value: '', ...Y, why: na.y } : { id: yId, value: y, ...Y }, 'off')}${na.lx ? '' : c('', 'layout-pad-l', LAY_PX_ICON, na.l ? { value: '', ...X, why: na.l, aria: 'Left padding', a11yTip: true } : { id: indiv.lId, value: indiv.l, ...X, aria: 'Left padding', a11yTip: true }, 'on', ph)}${c('', 'layout-pad-t', LAY_PY_ICON, na.t ? { value: '', ...Y, why: na.t, aria: 'Top padding' } : { id: indiv.tId, value: y, ...Y, aria: 'Top padding' }, 'on', na.t ? '' : tb)}${btn}</div>
         <div class="ui-s2-main prop-row" data-indiv="on"${view ? '' : ' hidden'}>${c('', 'layout-pad-r', LAY_PX_ICON, na.r ? { value: '', ...X, why: na.r, aria: 'Right padding' } : { id: indiv.rId, value: indiv.r, ...X, aria: 'Right padding' }, 'on', ph)}${c('', 'layout-pad-b', LAY_PY_ICON, indiv.b ? { id: indiv.bId, ...indiv.b, aria: 'Bottom padding' } : { id: indiv.bId, value: y, ...Y, aria: 'Bottom padding' }, 'on', indiv.b ? '' : tb)}${_LAY_SPACER}</div>
       </div>`;
 }
