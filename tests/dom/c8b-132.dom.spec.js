@@ -188,11 +188,11 @@ for (const [name, make, cls, eyeId, ready] of [['글 body', "addTextBlock('body'
       return { title: e.getAttribute('title') ?? '', aria: e.getAttribute('aria-label'), dis: e.getAttribute('aria-disabled'), hidden: b.getAttribute('data-fill-hidden') }; }, eyeId);
     const e0 = await eye();
     expect(e0.dis, `[전제] ${name} 눈 = 산 단추(막힘 아님)`).not.toBe('true');
-    expect([e0.hidden, e0.aria, e0.title], `★처음(보임) = aria-label «숨기기» · title 없음(지디 261209)`).toEqual([null, '숨기기', '']);
+    expect([e0.hidden, e0.aria, e0.title], `★처음(보임) = aria-label «숨기기» · title 없음(지디 261209)`).toEqual([null, 'Hide', '']);   /* ★기대 바뀜(S1 덧 · 지디 XREVIEW-QA-S1): 눈 aria 영어 Hide/Show */
     await page.locator(`#${eyeId}`).click();
-    await expect.poll(eye, { message: `★누름(숨김) = aria-label «보이기» · title 없음` }).toEqual(expect.objectContaining({ hidden: '1', aria: '보이기', title: '' }));
+    await expect.poll(eye, { message: `★누름(숨김) = aria-label «보이기» · title 없음` }).toEqual(expect.objectContaining({ hidden: '1', aria: 'Show', title: '' }));
     await page.locator(`#${eyeId}`).click();
-    await expect.poll(eye, { message: `★다시(보임) = aria-label «숨기기» · title 없음` }).toEqual(expect.objectContaining({ hidden: null, aria: '숨기기', title: '' }));
+    await expect.poll(eye, { message: `★다시(보임) = aria-label «숨기기» · title 없음` }).toEqual(expect.objectContaining({ hidden: null, aria: 'Hide', title: '' }));
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }

@@ -160,7 +160,7 @@ function _showCvbCardSel(block, ix) {
       sec('content', `<div id="cvbsel-scope">${scopeChipsHTML([{ scope: 'title', label: '제목' }, { scope: 'desc', label: '설명' }], scope)}</div>
       ${hintHTML('Esc = 블럭 · ⇧ 사각 · ⌘ 한 장 · 더블클릭 = 글')}`),
       sec('typography', `<div class="cvb-text-area-dim" style="opacity:0.35;pointer-events:none;" title="글꼴·크기는 블럭 절 그대로(카드마다 안 쪼갬)">
-      <div class="prop-row"><span class="prop-label">${scope === 'title' ? '제목 크기' : '설명 크기'}</span><input type="number" class="prop-number" id="cvbsel-size" value="${parseInt(scope === 'title' ? block.dataset.titleSize : block.dataset.descSize) || (scope === 'title' ? 20 : 14)}" readonly aria-disabled="true" title="글꼴·크기는 블럭 절 그대로(카드마다 안 쪼갬)"></div>
+      <div class="prop-row"><span class="prop-label">${scope === 'title' ? 'Title size' : 'Description size'}</span><input type="number" class="prop-number" id="cvbsel-size" value="${parseInt(scope === 'title' ? block.dataset.titleSize : block.dataset.descSize) || (scope === 'title' ? 20 : 14)}" readonly aria-disabled="true" title="글꼴·크기는 블럭 절 그대로(카드마다 안 쪼갬)"></div>
       </div>`, _fd),
       sec('fill', fillSectionHTML({ prefix: 'cvbsel-fill', std: true, removeWhy: '글자가 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: _cvbSelField('cvbsel-text', scope === 'title' ? '제목 색' : '설명 색', txtCol, slots.length ? {} : { disabled: true, why: noSlotWhy }) }), _fd),   // C7 13320 — 손짠 색 줄 → 공용 칠 줄(칸 id cvbsel-text-pick/-hex·배선 무변)
       /* 13320 C7(현빈 · 지디) — 표준 Stroke = 공용 strokeSectionHTML(쓰는 칸 = 색·굵기 · 위치 없음) · id cvbsel-border-pick/-hex·cvbsel-border-w · 키 borderColor/borderWidth · 배선 무변 */
@@ -434,7 +434,7 @@ ${disclosureSectionHtml(`cvb-card-text-head-${i}`, `텍스트 <span class="cvb-c
           </button>
         </div>
       </div>   <!-- ★327(지디·탑 261201) — 이미지 모양 = Content 절(카드 목록 아래 · 옛 자리 Appearance 슬롯) · data-img-shape·id 무변 -->
-      <div class="cvb-text-area-dim" style="${_taDim}">${layoutSlotNumberHTML({ id: 'cvb-desc-number', label: '설명 크기', value: descSize, min: 10, max: 40 })}</div>   <!-- ★C7 13320·13073 T1 — 둘째 글 크기(설명) = Component · 숫자칸 id·범위·키 descSize 무변 -->
+      <div class="cvb-text-area-dim" style="${_taDim}">${layoutSlotNumberHTML({ id: 'cvb-desc-number', label: 'Description size', value: descSize, min: 10, max: 40 })}</div>   <!-- ★C7 13320·13073 T1 — 둘째 글 크기(설명) = Component · 숫자칸 id·범위·키 descSize 무변 -->
 `),
       /* ★표준 Layout(C2) — W/H = 부품 한 줄(+비율 사슬 기본 끔) · 옛 슬라이더(이미지 비율·아이콘 크기·오버레이 높이/너비·세로 위치·Gap·좌우패딩) 걷음 → 블럭 슬롯·간격·패딩(좌우만) · 숫자 칸 id·범위·저장 키 무변 */
       sec('size', `${layoutSizeRowHTML({ prefix: 'cvb', chain: { on: ratioLockOn(block, false) },
