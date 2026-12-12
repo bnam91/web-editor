@@ -15,7 +15,7 @@ test('G21-a Content Icon 줄 끝 슬롯 둘 · Library 절(Category ＋ · 갤�
   const f = await facts(page, ids);
   for (const id of ids) S(f[id].has, `★21 ${id} 있음(id 그대로)`).toBe(true);
   // 21:2·3·4 Content — Icon 줄
-  for (const [id, name] of [['icn-replace-btn', 'Choose icon'], ['icn-svg-file-btn', 'Upload file']]) {
+  for (const [id, name] of [['icn-replace-btn', 'Choose icon'], ['icn-svg-file-btn', 'Choose file']]) {   // ★V W7(WORDS-SAME-ACTION-RULING · Upload file → Choose file · ctgt 21 a473d87b)
     S(f[id].sec, `★21 ${id} 절 = content`).toBe('content');
     S(f[id].label, `★21 ${id} 줄 라벨 «Icon»`).toBe('Icon');
     S(f[id].endSlot, `★21 ${id} 끝 슬롯`).toBe(true);
