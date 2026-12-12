@@ -14,7 +14,7 @@ import { MORE_ICON_SVG, SWAP_ICON_SVG } from './_helpers.js';   // S1(0.9.15): �
 import { colorFieldHTML, wireColorField } from './color-picker.js';   // ★2-4 에서 window 로 돌렸던 것을 되돌림(261124): color-picker 를 «스텁»하는 DOM 하네스 18벌이 window.colorFieldHTML 을 안 걸어 빨강(shape-size-panel · number-field-contract 실측) → 진짜 import · 그리드 유닛 하네스(grid-line-add)의 스텁에 두 이름을 더함
 
 const W_ICON = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.1"><rect x="1.5" y="2" width="9" height="2.2" rx=".6"/><rect x="1.5" y="7.8" width="9" height="2.2" rx=".6"/><path d="M1.5 6h9"/></svg>';
-export const STROKE_ALIGNS = Object.freeze([['inside', '안쪽'], ['center', '가운데'], ['outside', '바깥']]);
+export const STROKE_ALIGNS = Object.freeze([['inside', 'Inside'], ['center', 'Center'], ['outside', 'Outside']]);
 
 /**
  * @param {object} o
@@ -46,8 +46,8 @@ export function strokeSectionHTML({ prefix, color, alpha, width, maxWidth = 80, 
         <div class="ui-stroke-std">
           ${noColor ? '' : `<div class="prop-color-row ui-s2-layer">${colorField}</div>`}
           <div class="ui-s2-main prop-row"${endCol ? ' data-end-col' : ''}>
-            ${noAlign ? '' : `<div class="ui-s2-cell"><span>위치</span><select class="prop-select" id="${prefix}-align" data-part="select" data-field="stroke-align" aria-label="위치"${blocked}>${STROKE_ALIGNS.map(([v, t]) => `<option value="${v}"${v === align ? ' selected' : ''}>${t}</option>`).join('')}</select></div>`}
-            <div class="ui-s2-cell"><span>굵기</span><div class="prop-icon-input" data-part="number" data-field="stroke-width"><span class="prop-xy-label" title="굵기">${W_ICON}</span><input type="number" id="${widthId || `${prefix}-width`}" min="${minWidth}" max="${maxWidth}" step="${step}" value="${sides?.mixed || mixed ? '' : width}"${sides?.mixed || mixed ? ' placeholder="Mixed" data-empty="invalid"' : ''} aria-label="굵기"></div></div>${_mainEnd(prefix, pop, sides)}
+            ${noAlign ? '' : `<div class="ui-s2-cell"><span>Position</span><select class="prop-select" id="${prefix}-align" data-part="select" data-field="stroke-align" aria-label="Position"${blocked}>${STROKE_ALIGNS.map(([v, t]) => `<option value="${v}"${v === align ? ' selected' : ''}>${t}</option>`).join('')}</select></div>`}
+            <div class="ui-s2-cell"><span>Weight</span><div class="prop-icon-input" data-part="number" data-field="stroke-width"><span class="prop-xy-label" title="Weight">${W_ICON}</span><input type="number" id="${widthId || `${prefix}-width`}" min="${minWidth}" max="${maxWidth}" step="${step}" value="${sides?.mixed || mixed ? '' : width}"${sides?.mixed || mixed ? ' placeholder="Mixed" data-empty="invalid"' : ''} aria-label="굵기"></div></div>${_mainEnd(prefix, pop, sides)}
           </div>
         </div>${sides ? sidesSlotHTML({ prefix, ...sides }) : ''}${slotsBelow}
       </div>`;
@@ -57,15 +57,15 @@ export function strokeSectionHTML({ prefix, color, alpha, width, maxWidth = 80, 
  *  «없음 = 무엇»은 어댑터가 정한다(adapter.none · 없으면 굵기 0 — 실측 표 §4c: 도형·에셋·프레임·모달 = 굵기 0 · 옛 저장본 바이트 무변). */
 export function strokeHeadToolsHTML({ prefix, on, fold = false }) {   // fold(366 A stroke_v1.10 · 옵트인) = ＋ 숨김(체크박스 id 지킴) · 켬/끔 = 굵기 0/>0(syncStrokeFold · 현빈 13540 ⑨)
   return `
-        <label class="prop-chain-btn prop-sec-add" title="Stroke 추가"${fold ? ' style="display: none;"' : ''}>
+        <label class="prop-chain-btn prop-sec-add" title="Add stroke"${fold ? ' style="display: none;"' : ''}>
           <input type="checkbox" id="${prefix}-on" ${on ? 'checked' : ''} aria-label="Stroke">
           <svg class="prop-sec-add-plus" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 2v8M2 6h8"/></svg>
           <svg class="prop-sec-add-minus" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 6h8"/></svg>
         </label>`;
 }
 
-const CAP_OPTS = [['none', '없음', '<path d="M2 6h3M7 6h3"/>'], ['square', '네모', '<path d="M2 6h3M7 6h3" stroke-linecap="square"/>'], ['round', '둥글게', '<path d="M2 6h3M7 6h3" stroke-linecap="round"/>']];
-const JOIN_OPTS = [['miter', '뾰족', '<path d="M3 10V3h7" stroke-linejoin="miter"/>'], ['bevel', '깎음', '<path d="M3 10V5l2-2h5"/>'], ['round', '둥글게', '<path d="M3 10V6a3 3 0 0 1 3-3h4"/>']];
+const CAP_OPTS = [['none', 'None', '<path d="M2 6h3M7 6h3"/>'], ['square', 'Square', '<path d="M2 6h3M7 6h3" stroke-linecap="square"/>'], ['round', 'Round', '<path d="M2 6h3M7 6h3" stroke-linecap="round"/>']];
+const JOIN_OPTS = [['miter', 'Miter', '<path d="M3 10V3h7" stroke-linejoin="miter"/>'], ['bevel', 'Bevel', '<path d="M3 10V5l2-2h5"/>'], ['round', 'Round', '<path d="M3 10V6a3 3 0 0 1 3-3h4"/>']];
 /** 지금 그 블럭이 «못 그리는» 칸의 까닭(P6 why · §4c ②b) — CSS 테두리 = 점선 길이·끝·꼭짓점 없음 · 그 밖 = 단계 3-2 */
 /** 스타일 목록 — CSS 테두리 블럭 = 실선·점선·점(dotted 유지 · 지디 261124 (가)) · SVG 블럭 = 실선·점선(단계 3-2 에서 «사용자»+수치) · 값 = 그 블럭 옛 값 그대로 */
 export const STROKE_STYLES_CSS = Object.freeze([['solid', 'Solid'], ['dashed', 'Dashed'], ['dotted', 'Dotted']]);   // S1(Q2 · DESIGN-LABEL-WORDS-UNIFY-01): 보이는 글 영어(값 무변)
@@ -80,7 +80,7 @@ export const STROKE_POP_WHY = Object.freeze({ css: '이 블럭은 아직 점선 
  * @param {Array<[string,string]>} [o.styles] [값, 이름] — 없으면 스타일도 막힘(그 블럭에 스타일 키가 아직 없음)
  * @param {string} [o.style]  지금 값 · [o.styleId] 옛 select id · [o.why] 막힘 까닭(수치·끝·꼭짓점) · [o.styleWhy] 스타일 막힘 까닭
  */
-export function strokePopHTML({ prefix, styles = null, style = 'solid', styleId = '', why = STROKE_POP_WHY.soon, styleWhy = STROKE_POP_WHY.soon, live = {}, look = null, joinWhy = '', capAlways = false, capLabel = '점선 끝' }) {
+export function strokePopHTML({ prefix, styles = null, style = 'solid', styleId = '', why = STROKE_POP_WHY.soon, styleWhy = STROKE_POP_WHY.soon, live = {}, look = null, joinWhy = '', capAlways = false, capLabel = 'Dash cap' }) {
   /* 단계 3-2: live = { dash, cap, join } 가 참인 칸만 산다(그 블럭이 그릴 수 있는 칸 · SVG 블럭) · look = 보이는 값(stroke-look.js readLook + 점선 파생 길이) */
   const dis = (w) => ` aria-disabled="true" tabindex="0" title="${w}"`;
   const lk = { dash: 2, gap: 2, cap: 'none', join: 'miter', miter: 28.96, ...(look || {}) };
@@ -88,16 +88,16 @@ export function strokePopHTML({ prefix, styles = null, style = 'solid', styleId 
   const opts = (isLive ? styles : [['solid', 'Solid']]).map(([v, t]) => `<option value="${v}"${v === style ? ' selected' : ''}>${t}</option>`).join('');
   const dashed = isLive && style !== 'solid';
   const btns = (field, list, cur, ok, w) => `<div class="prop-type-group ui-stroke-pop-btns" data-field="${field}" role="group">${list.map(([v, t, d]) => `<button type="button" class="prop-type-btn${v === cur ? ' active' : ''}" data-value="${v}" aria-label="${t}" aria-pressed="${v === cur}"${ok ? '' : dis(w)}><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6">${d}</svg></button>`).join('')}</div>`;
-  const num = (field, label, v, ok, w, unit = '') => `<div class="prop-row ui-stroke-pop-row"${field === 'stroke-dash' || field === 'stroke-gap' ? ` data-when="dashed"${dashed ? '' : ' hidden'}` : ''}><span class="prop-label">${label}</span><div class="prop-icon-input" data-part="number" data-field="${field}"><input type="number" min="${field === 'stroke-miter' ? 1 : 0}" max="${field === 'stroke-miter' ? 180 : 999}" step="${field === 'stroke-miter' ? 0.01 : 1}" value="${v}" aria-label="${label}"${ok ? '' : dis(w)}>${unit ? `<span class="ui-stroke-pop-unit">${unit}</span>` : ''}</div></div>`;
+  const num = (field, label, v, ok, w, unit = '', full = label) => `<div class="prop-row ui-stroke-pop-row"${field === 'stroke-dash' || field === 'stroke-gap' ? ` data-when="dashed"${dashed ? '' : ' hidden'}` : ''}><span class="prop-label"${full !== label ? ` title="${full}"` : ''}>${label}</span><div class="prop-icon-input" data-part="number" data-field="${field}"><input type="number" min="${field === 'stroke-miter' ? 1 : 0}" max="${field === 'stroke-miter' ? 180 : 999}" step="${field === 'stroke-miter' ? 0.01 : 1}" value="${v}" aria-label="${full}"${ok ? '' : dis(w)}>${unit ? `<span class="ui-stroke-pop-unit">${unit}</span>` : ''}</div></div>`;
   const jw = joinWhy || why;
   return `<button type="button" class="prop-chain-btn ui-stroke-more" id="${prefix}-more" aria-haspopup="dialog" aria-expanded="false" aria-label="Stroke settings">${MORE_ICON_SVG}</button>
             <div class="ui-stroke-pop" id="${prefix}-pop" role="dialog" aria-label="Stroke settings" hidden>
               <div class="ui-stroke-pop-head"><span class="ui-stroke-pop-title">Stroke settings</span><button type="button" class="prop-chain-btn ui-stroke-pop-close" aria-label="Close">×</button></div>
-              <div class="prop-row ui-stroke-pop-row"><span class="prop-label">스타일</span><select class="prop-select" id="${styleId || `${prefix}-style`}" data-part="select" data-field="stroke-style" aria-label="스타일"${isLive ? '' : dis(styleWhy)}>${opts}</select></div>
-              ${num('stroke-dash', '점선 길이', lk.dash, live.dash, why)}${num('stroke-gap', '간격', lk.gap, live.dash, why)}
+              <div class="prop-row ui-stroke-pop-row"><span class="prop-label">Style</span><select class="prop-select" id="${styleId || `${prefix}-style`}" data-part="select" data-field="stroke-style" aria-label="스타일"${isLive ? '' : dis(styleWhy)}>${opts}</select></div>
+              ${num('stroke-dash', 'Dash', lk.dash, live.dash, why, '', 'Dash length')   /* 지디 01:0x: 보이는 글 Dash · title/aria Dash length */}${num('stroke-gap', 'Gap', lk.gap, live.dash, why)}
               <div class="prop-row ui-stroke-pop-row"${capAlways ? '' : ` data-when="dashed"${dashed ? '' : ' hidden'}`}><span class="prop-label">${capLabel}</span>${btns('stroke-cap', CAP_OPTS, lk.cap, live.cap, why)}</div>
-              <div class="prop-row ui-stroke-pop-row"><span class="prop-label">꼭짓점</span>${btns('stroke-join', JOIN_OPTS, lk.join, live.join, jw)}</div>
-              ${num('stroke-miter', 'Miter 각도', lk.miter, live.join, jw, '°')}
+              <div class="prop-row ui-stroke-pop-row"><span class="prop-label">Join</span>${btns('stroke-join', JOIN_OPTS, lk.join, live.join, jw)}</div>
+              ${num('stroke-miter', 'Miter angle', lk.miter, live.join, jw, '°')}
             </div>`;
 }
 
@@ -204,7 +204,7 @@ export function syncStrokeFold(chk) {
  * 어댑터가 알린다: edges = 고를 수 있는 변(못 고르는 변·묶음 단추는 «숨김» — 막힘 아님) · links = 같이 움직이는 변(표: 좌우·상하 = 저장 키 하나)
  * ⛔그리는 일·저장 키는 블럭 어댑터(read/write) — 부품은 블럭을 모른다. 이력 = 누를 때마다 한 칸(commit · push-after). */
 export const EDGE_NAMES = Object.freeze(['top', 'right', 'bottom', 'left', 'inner-h', 'inner-v']);
-const EDGE_LABEL = { top: '위', right: '오른쪽', bottom: '아래', left: '왼쪽', 'inner-h': '안쪽 가로', 'inner-v': '안쪽 세로', all: '모두', outer: '바깥', inner: '안쪽', none: '없음' };
+const EDGE_LABEL = { top: 'Top', right: 'Right', bottom: 'Bottom', left: 'Left', 'inner-h': 'Inner horizontal', 'inner-v': 'Inner vertical', all: 'All', outer: 'Outer', inner: 'Inner', none: 'None' };
 const _ei = (strong) => `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor"><rect x="1.5" y="1.5" width="9" height="9" stroke-opacity=".35" stroke-dasharray="1.5 1"/><path d="M6 1.5v9M1.5 6h9" stroke-opacity=".35" stroke-dasharray="1.5 1"/>${strong}</svg>`;
 const EDGE_ICON = {
   top: _ei('<path d="M1.5 1.5h9" stroke-width="1.6"/>'), right: _ei('<path d="M10.5 1.5v9" stroke-width="1.6"/>'),
@@ -219,13 +219,13 @@ const _edgePresetsFor = (edges) => { const hasInner = edges.some((e) => e.starts
 const _setIs = (a, b) => a.size === b.length && b.every((x) => a.has(x));
 
 /** @param {object} o · o.edges 고를 수 있는 변 · o.on 켜진 변(Set|배열) · [o.groupId] 옛 id 지킴 · [o.btnAttrs(key)] 단추 덧속성(옛 시험·배선이 찾는 속성 지킴) · [o.label] */
-export function edgeSelectHTML({ prefix, edges, on, groupId = '', btnAttrs = () => '', label = '테두리', labels = {} }) {   // labels = 단추 이름 덮어쓰기(그 블럭 옛 aria-label 지킴 · 그리드 «위 외곽선»·«사방» — bt2-safety ③-aria)
+export function edgeSelectHTML({ prefix, edges, on, groupId = '', btnAttrs = () => '', label = 'Edges', labels = {} }) {   // labels = 단추 이름 덮어쓰기(그 블럭 옛 aria-label 지킴 · 그리드 «위 외곽선»·«사방» — bt2-safety ③-aria)
   const set = new Set(on), ed = EDGE_NAMES.filter((e) => edges.includes(e));
   const btn = (key, kind, active) => `<button type="button" class="prop-type-btn ui-edge-btn${active ? ' active' : ''}" ${kind}="${key}" aria-pressed="${active}" aria-label="${labels[key] || EDGE_LABEL[key]}" title="${labels[key] || EDGE_LABEL[key]}" ${btnAttrs(key)}>${EDGE_ICON[key]}</button>`;
   const presets = _edgePresetsFor(ed).map((p) => btn(p, 'data-edge-preset', _setIs(set, PRESET_SET[p].filter((e) => ed.includes(e))))).join('');
   return `<div class="ui-stroke-slot" data-slot="below" data-slot-kind="edge-select">
         ${label ? `<div class="prop-row"><span class="prop-label">${label}</span></div>` : ''}
-        <div class="ui-edge-grid" id="${groupId || `${prefix}-edges`}" role="group" aria-label="${label || '테두리'} 변" data-field="stroke-edges" data-value="${ed.filter((e) => set.has(e)).join(',')}">
+        <div class="ui-edge-grid" id="${groupId || `${prefix}-edges`}" role="group" aria-label="${label || 'Edges'}" data-field="stroke-edges" data-value="${ed.filter((e) => set.has(e)).join(',')}">
           ${ed.some((e) => e.startsWith('inner'))   /* 안쪽 변 없는 블럭(그리드 블럭 외곽선 = 묶음 2 + 변 4)은 한 줄 — 지디 사전 결정 «빡빡해도 두 줄로 가르지 말 것»(grid-block-outline O0) · 표(10)는 시안 12 대로 두 줄 */
             ? `<div class="ui-edge-row">${presets}</div><div class="ui-edge-row">${ed.map((e) => btn(e, 'data-stroke-edge', set.has(e))).join('')}</div>`
             : `<div class="ui-edge-row">${presets}${ed.map((e) => btn(e, 'data-stroke-edge', set.has(e))).join('')}</div>`}
@@ -259,19 +259,19 @@ export function wireEdgeSelect({ prefix, groupId = '', edges, links = [], read, 
  * 표준 «굵기» 칸 = 넷이 같으면 그 값 · 다르면 Mixed(§1) · 표준 칸에 치면 넷 다 그 값(면별 키 지움 — Figma 와 같음)
  * 어댑터 adapter.sides = { read() → {top,right,bottom,left}|null(면별 아님) , write(obj|null), std() → 표준 굵기 } · 그리기·저장 키는 블럭 몫 */
 const SIDES_ICON = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1.5" y="1.5" width="9" height="9"/><rect x="4" y="4" width="4" height="4" stroke-opacity=".5"/></svg>';
-const SIDE_LABEL = { top: '위', right: '오른쪽', bottom: '아래', left: '왼쪽' };
+const SIDE_LABEL = { top: 'Top', right: 'Right', bottom: 'Bottom', left: 'Left' };
 const SIDE_NAMES = ['top', 'right', 'bottom', 'left'];
 const _even = (std) => ({ top: std, right: std, bottom: std, left: std });
 export function sidesSlotHTML({ prefix, w = null, std = 0, open = false }) {
   const ww = w || _even(std), custom = !!w;
   const btn = (key, kind, active, label, icon) => `<button type="button" class="prop-type-btn ui-edge-btn${active ? ' active' : ''}" ${kind}="${key}" aria-pressed="${active}" aria-label="${label}" title="${label}">${icon}</button>`;
-  const presets = [['all', '모두', EDGE_ICON.outer, !custom && std > 0], ['none', '없음', EDGE_ICON.none, custom && SIDE_NAMES.every((s) => ww[s] === 0)], ['custom', '사용자', SIDES_ICON, custom]]
+  const presets = [['all', 'All', EDGE_ICON.outer, !custom && std > 0], ['none', 'None', EDGE_ICON.none, custom && SIDE_NAMES.every((s) => ww[s] === 0)], ['custom', '사용자', SIDES_ICON, custom]]
     .map(([k, l, i, a]) => btn(k, 'data-edge-preset', a, l, i)).join('');
   const edges = SIDE_NAMES.map((s) => btn(s, 'data-stroke-edge', ww[s] > 0, SIDE_LABEL[s], EDGE_ICON[s])).join('');
   const nums = SIDE_NAMES.map((s) => `<div class="prop-icon-input" data-part="number" data-field="stroke-width-${s}"><span class="prop-xy-label" title="${SIDE_LABEL[s]}">${EDGE_ICON[s]}</span><input type="number" id="${prefix}-w-${s}" min="0" max="80" value="${ww[s]}" aria-label="${SIDE_LABEL[s]} 굵기"></div>`).join('');
   return `<div class="ui-stroke-slot" data-slot="below" data-slot-kind="edge-select" id="${prefix}-sides"${open ? '' : ' hidden'}>
-        <div class="prop-row"><span class="prop-label">면별</span></div>
-        <div class="ui-edge-grid" id="${prefix}-sides-edges" role="group" aria-label="면별 변" data-field="stroke-edges" data-value="${SIDE_NAMES.filter((s) => ww[s] > 0).join(',')}">
+        <div class="prop-row"><span class="prop-label">Per side</span></div>
+        <div class="ui-edge-grid" id="${prefix}-sides-edges" role="group" aria-label="Sides" data-field="stroke-edges" data-value="${SIDE_NAMES.filter((s) => ww[s] > 0).join(',')}">
           <div class="ui-edge-row">${presets}</div><div class="ui-edge-row">${edges}</div>
         </div>
         <div class="ui-side-widths"${custom ? '' : ' hidden'}>${nums}</div>
@@ -317,7 +317,7 @@ export function wireSides({ prefix, adapter, widthId = '' }) {
 /* 표준 줄 끝 = ⫶ → □ → (팝오버 div) 순 — ★팝오버 div 가 줄의 «마지막 자식»이어야 한다: 마지막이 .prop-chain-btn 이면 옵션 칼럼 규칙(editor-props.css ⑧ «.prop-row:has(> .prop-chain-btn:last-child)» 음수 margin)이 걸려 줄이 칼럼만큼 넘친다
    (실측 redact-toggle-label-clip ③ — □ 를 맨 끝에 붙인 4-2b 판에서 sec-body·ui-stroke·std 가 211 > 183 · 4-2a 판 초록) */
 function _mainEnd(prefix, pop, sides) {
-  const sb = sides ? `<button type="button" class="prop-chain-btn ui-stroke-sides-btn" id="${prefix}-sides-btn" aria-pressed="${!!sides.open}" aria-controls="${prefix}-sides" aria-label="면별 굵기" title="면별 굵기">${SIDES_ICON}</button>` : '';
+  const sb = sides ? `<button type="button" class="prop-chain-btn ui-stroke-sides-btn" id="${prefix}-sides-btn" aria-pressed="${!!sides.open}" aria-controls="${prefix}-sides" aria-label="Per-side weight" title="Per-side weight">${SIDES_ICON}</button>` : '';
   if (!pop) return sb;
   const ph = strokePopHTML({ prefix, ...pop }), k = ph.indexOf('<div class="ui-stroke-pop"');
   return ph.slice(0, k) + sb + ph.slice(k);
@@ -326,7 +326,7 @@ function _mainEnd(prefix, pop, sides) {
 /* ══ 단계 5 — 끝점 슬롯(stroke-ends · §4c ②b · 시안 strokestd2 24) ═══════════════════════════════
  * data-slot-kind="stroke-ends" · select data-field="stroke-start"/"stroke-end" · 바꾸기 단추 data-action="stroke-ends-swap"
  * ⛔바꾸기 단추는 .prop-chain-btn 아님 — 줄 마지막 자식이 chain-btn 이면 옵션 칼럼 음수 margin 이 걸려 줄이 넘친다(4-2b 회귀 · S11d) · 그리기·저장 키는 블럭 어댑터 */
-export const STROKE_ENDS = Object.freeze([['none', '없음'], ['round', '둥글게'], ['square', '네모'], ['arrow-line', '선 화살표'], ['arrow-triangle', '삼각형'], ['arrow-reversed', '역삼각형'], ['arrow-circle', '원형'], ['arrow-diamond', '마름모']]);
+export const STROKE_ENDS = Object.freeze([['none', 'None'], ['round', 'Round'], ['square', 'Square'], ['arrow-line', 'Line arrow'], ['arrow-triangle', 'Triangle arrow'], ['arrow-reversed', 'Reversed triangle'], ['arrow-circle', 'Circle'], ['arrow-diamond', 'Diamond']]);
 export function endsSlotHTML({ prefix, start, end }) {
   const sel = (id, field, cur, label) => `<div class="ui-s2-cell"><span>${label}</span><select class="prop-select" id="${prefix}-${id}" data-part="select" data-field="${field}" aria-label="${label}">${STROKE_ENDS.map(([v, t]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${t}</option>`).join('')}</select></div>`;
   return `<div class="ui-stroke-slot" data-slot="below" data-slot-kind="stroke-ends">
