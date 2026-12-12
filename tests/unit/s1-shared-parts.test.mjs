@@ -263,3 +263,17 @@ test('S1-③ X6 Stroke 팝오버 × aria = «Close»(«닫기» 0 · 지디 2612
   assert.equal(/aria-label="([^"]*)"/.exec(x)?.[1], 'Close');
   assert.doesNotMatch(t, /aria-label="닫기"|title="닫기"/);
 });
+
+test('S1-④ 덧 글·숫자 칸에 문자열로 끼워 넣는 네이티브 disabled 0(_layout ph «Hug» · .replace 로 칸 id 뒤 덧)', () => {
+  /* 지수 DOM 261212: _layout-section.js:45 ph(` placeholder="Hug" … disabled title=…`) · prop-asset.js:190 .replace('id="…-num"', `… disabled title=…`) —
+     <input> 태그 밖 문자열로 붙어 위 ④(태그 글 읽기)가 못 봄 → 꼴 둘만 좁게 셈(색 칸 type=color disabled = 허용 · JS 이름 ${disabled ?} 셈 밖) */
+  const bad = [];
+  for (const f of JS.filter((p) => p.startsWith(path.join('js', 'props')))) {
+    stripComments(read(f)).split('\n').forEach((l, i) => {
+      const A = /placeholder="(?:Hug|Mixed|auto)"[^`'\n]*?(?<![-\w$])disabled\b(?!\s*[?=])/.test(l);
+      const B = /\.replace\(\s*'id="[^"]*-(?:num|number|hex)"'/.test(l) && /(?<![-\w$])disabled\b(?!\s*[?=])/.test(l.replace(/aria-disabled="[^"]*"/g, ''));
+      if (A || B) bad.push(`${f}:${i + 1}`);
+    });
+  }
+  assert.deepEqual(bad, []);
+});
