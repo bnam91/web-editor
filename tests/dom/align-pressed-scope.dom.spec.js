@@ -48,3 +48,18 @@ test('② 패널 정렬 단추 active 를 class 만 옮김 → aria-pressed 따�
   expect(await st()).toEqual([['left', false, 'false'], ['center', false, 'false'], ['right', true, 'true']]);
   expect(errs || [], (errs || []).join(' | ')).toEqual([]);
 });
+
+test('②b 패널 다시 열기(다른 블럭 골랐다 돌아옴) 뒤에도 aria-pressed 따라감 · #panel-right 그릇 갈림 0(지디 3d7304e6d OK 덧)', async ({ page }) => {
+  const errs = await openBlock(page, 'addLabelGroupBlock()', 'label-group-block');
+  await page.evaluate(() => { window.__pr0 = document.getElementById('panel-right'); window.__lg = window.__gT; });
+  await page.evaluate(async () => { await window.addTextBlock?.('body'); const t = [...document.querySelectorAll('#canvas .text-block')].pop(); window.deselectAll(); window.showTextProperties?.(t) ?? t?.click(); });
+  await page.evaluate(() => { window.deselectAll(); const lg = window.__lg; lg.scrollIntoView({ block: 'center' }); const b = lg.getBoundingClientRect(); const o = { bubbles: true, cancelable: true, view: window, button: 0, clientX: b.left + b.width / 2, clientY: b.top + b.height / 2 }; lg.dispatchEvent(new MouseEvent('mousedown', o)); lg.dispatchEvent(new MouseEvent('mouseup', o)); lg.dispatchEvent(new MouseEvent('click', o)); });
+  await rpTabFor(page, '.prop-align-group .prop-align-btn[data-align]', 'component');
+  expect(await page.evaluate(() => document.getElementById('panel-right') === window.__pr0), '#panel-right 그릇 같은 노드(갈림 0)').toBe(true);
+  const st = () => page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-align-group .prop-align-btn[data-align]')].filter((b) => b.getClientRects().length).map((b) => [b.dataset.align, b.classList.contains('active'), b.getAttribute('aria-pressed')]));
+  expect((await st()).length, '[전제] 다시 연 패널 정렬 단추 셋').toBe(3);
+  await page.evaluate(() => { const bs = [...document.querySelectorAll('#panel-right .prop-align-group .prop-align-btn[data-align]')]; bs.forEach((b) => b.classList.remove('active')); bs.find((b) => b.dataset.align === 'center').classList.add('active'); });
+  await tick(page);
+  expect(await st()).toEqual([['left', false, 'false'], ['center', true, 'true'], ['right', false, 'false']]);
+  expect(errs || [], (errs || []).join(' | ')).toEqual([]);
+});
