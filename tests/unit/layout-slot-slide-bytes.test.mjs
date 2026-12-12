@@ -20,7 +20,8 @@ const CASES = [
   { id: 'd', label: '각도', value: 45, min: 0, max: 360, unit: '°' }, { id: 'e', label: 'M', value: 3, max: 9, mixed: true },
 ];
 test('S1 slide 안 준 꼴 = d257f764e 와 바이트 같음', { skip: !BASE && '바탕 객체 없음' }, () => {
-  for (const c of CASES) assert.equal(NOW.layoutSlotNumberHTML(c), BASE.layoutSlotNumberHTML(c), `꼴 ${c.id}`);
+  const s1n = (h) => h.replace(/ (?:·|—) (?:drag to change|좌우로 끌면 바뀐다)"/g, ' §DRAG"').replace(/(title|aria-label)="(?:Padding|Horizontal padding|Vertical padding|Left padding|layout-pad-[a-z]+)( §DRAG)?"/g, '$1="§PAD$2"').replace(/title="(?:Horizontal padding|Vertical padding) — /g, 'title="');   // ★기대 바뀜(S1-add · 지디 실클릭 ①②): 끌기 title «X · drag to change» 한 꼴 · 패딩 칸 이름 Horizontal/Vertical padding(옛 칸 키 샘 걷음) — 그 값만 두 쪽 같은 자리표로 접고 그 밖 바이트 같음
+  for (const c of CASES) assert.equal(s1n(NOW.layoutSlotNumberHTML(c)), s1n(BASE.layoutSlotNumberHTML(c)), `꼴 ${c.id}`);
 });
 test('S2 slide:true = data-lay-slide 하나만 더함', () => {
   for (const c of CASES) {

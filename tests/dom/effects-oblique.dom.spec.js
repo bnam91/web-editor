@@ -87,7 +87,7 @@ test('O0 전제 — 명부에 oblique · 텍스트 목록에 «오블리크» ·
   expect(await page.evaluate(() => window.fxTypeKeys())).toEqual(expect.arrayContaining(['glow', 'oblique']));
   await pick(page, 'eT');
   expect(await addList(page, 'txt')).toEqual(expect.arrayContaining(['glow', 'oblique']));
-  expect(await fxAddLabel(page, 'txt', 'oblique')).toBe('오블리크');
+  expect(await fxAddLabel(page, 'txt', 'oblique')).toBe('Oblique');   /* ★기대 바뀜(S1-add ④·② · 지디): 체커 줄 «Checker» · «Show checker / Hide checker» · Effects 고르개 값 영어 */
   await pick(page, 'eSh'); expect(await addList(page, 'shape'), '도형 — 오블리크 없음').not.toContain('oblique');
   expect(errs).toEqual([]);
 });

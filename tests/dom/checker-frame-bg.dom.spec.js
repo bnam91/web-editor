@@ -49,12 +49,12 @@ test('F1 프레임 패널 «체크 배경으로 두기» — 키·클래스·체
   const errs = await bootApp(page);
   await build(page);
   await open(page, 'F');
-  expect(await page.evaluate(() => document.getElementById('ss-bg-img-empty')?.textContent.trim())).toBe('체크 배경으로 두기');
+  expect(await page.evaluate(() => document.getElementById('ss-bg-img-empty')?.textContent.trim())).toBe('Show checker');   /* ★기대 바뀜(S1-add ④·② · 지디): 체커 줄 «Checker» · «Show checker / Hide checker» · Effects 고르개 값 영어 */
   expect(await page.$('#ss-checker-tone-on'), '꺼진 동안엔 톤 줄이 없다(섹션과 같다)').toBeNull();
   expect(await bg(page, 'F'), '[전제] 켜기 전 체커 없음').not.toContain('repeating-conic-gradient');
   await click(page, '#ss-bg-img-empty');
   const on = await page.evaluate(() => { const f = document.getElementById('F'); return { k: f.dataset.bgImgEmpty, cls: f.classList.contains('sec-bg-empty'), btn: document.getElementById('ss-bg-img-empty')?.textContent.trim(), tone: !!document.getElementById('ss-checker-tone-on') }; });
-  expect(on, '★프레임 «체크 배경» 단추가 안 먹는다').toEqual({ k: '1', cls: true, btn: '체크 배경 끄기', tone: true });
+  expect(on, '★프레임 «체크 배경» 단추가 안 먹는다').toEqual({ k: '1', cls: true, btn: 'Hide checker', tone: true });   /* ★기대 바뀜(S1-add ④·② · 지디): 체커 줄 «Checker» · «Show checker / Hide checker» · Effects 고르개 값 영어 */
   expect(await bg(page, 'F')).toContain('repeating-conic-gradient');
   expect(await bg(page, 'F')).toContain(LIGHT);
   await radio(page, 'ss-checker-tone-on');

@@ -98,7 +98,8 @@ export function showAssetProperties(ab) {
 
   /* C7 ④(현빈 13121 · 13123 · 8910 fill_v1.17) — 0.9.11 «어두운 막»(aded4a28a #asset-overlay-toggle · data-overlay · .asset-overlay) = Fill 머리 접기 토글 옆 엔드슬롯 켬/끔 · 슬라이더 0 · 세기 = css 기본 0.35(저장본 ovOpacity 는 그대로 그림) */
   const _ovOn = ab.dataset.overlay === 'true';
-  const _ovBtn = `<button type="button" class="prop-chain-btn${_ovOn ? ' active' : ''}" id="asset-overlay-toggle" data-part="end-slot" aria-pressed="${_ovOn}" aria-label="어두운 막" title="어두운 막 — 이미지 위에 어두운 막을 깔기 켬/끔(세기 고정)"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1.5" y="1.5" width="9" height="9" rx="1"/><path d="M1.5 6.5h9v3a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1z" fill="currentColor"/></svg></button>`;
+  // S1 덧(지디 · 0959a2eec 위): 어두운 막 엔드슬롯 = aria «Dark overlay» · title «Overlay»(그림 단추 · 보이는 글 0)
+  const _ovBtn = `<button type="button" class="prop-chain-btn${_ovOn ? ' active' : ''}" id="asset-overlay-toggle" data-part="end-slot" aria-pressed="${_ovOn}" aria-label="Dark overlay" title="Overlay"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1.5" y="1.5" width="9" height="9" rx="1"/><path d="M1.5 6.5h9v3a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1z" fill="currentColor"/></svg></button>`;
   const currentBgColor = ab.dataset.bgColor || '#a0a0a0';
   /* ★t4-15 에셋 체커 톤 — 정본은 이 dataset 하나(섹션 sec.dataset.checkerTone 과 같은 이름 · 다른 요소).
      키가 없으면 라이트 = 지금까지 저장된 프로젝트는 픽셀 동일(마이그레이션 0). ⛔전역 보기설정을 되살리지 마라. */
@@ -149,7 +150,7 @@ export function showAssetProperties(ab) {
            (옛 라디오 name 함정은 체크박스가 되며 사라졌다 — 1120b A5) -->
       <div class="ui-fill-slot" data-slot="below" data-slot-kind="checker"><div id="asset-bg-empty-box"><div class="prop-row">
         <!-- C7 ④(현빈 13121 · 8910 fill_v1.17 · 탑 ⓑ) — 섹션·프레임 꼴 [체커 | 체크 배경으로 두기] + 톤 엔드슬롯 · 빈 에셋은 늘 체커 = «두기» 막힘 + 까닭 · 톤 = id asset-checker-tone-on·키 checkerTone 그대로(켬 = 'dark' · 끔 = 키 지움) -->
-        <span class="prop-label">체커</span><button type="button" class="prop-action-btn secondary" id="asset-bg-img-empty" style="flex:1" disabled aria-disabled="true" title="빈 에셋은 늘 체크 배경이에요 — 이미지를 넣으면 사라져요">체크 배경으로 두기</button>${checkerToneEndSlotHTML({ id: 'asset-checker-tone-on', dark: _ckTone === 'dark', title: '이 에셋블럭의 체크무늬만 어둡게 합니다 — 흰 그림이 체커 위에서 보이게. 내보내기에는 체커가 나가지 않습니다.' })}
+        <span class="prop-label">Checker</span><button type="button" class="prop-action-btn secondary" id="asset-bg-img-empty" style="flex:1" disabled aria-disabled="true" title="빈 에셋은 늘 체크 배경이에요 — 이미지를 넣으면 사라져요">Show checker</button>${checkerToneEndSlotHTML({ id: 'asset-checker-tone-on', dark: _ckTone === 'dark', title: '이 에셋블럭의 체크무늬만 어둡게 합니다 — 흰 그림이 체커 위에서 보이게. 내보내기에는 체커가 나가지 않습니다.' })}
       </div></div></div>`}
   `;
   const imageSection = hasImage ? `

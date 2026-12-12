@@ -37,7 +37,7 @@ test('F1 프레임 28 — 체커 줄 = [체커 | 체크 배경…] + 톤 엔드�
   const errs = await scene(page, 'addFrameBlock()', 'frame-block');
   await page.evaluate(() => document.getElementById('ss-bg-img-empty')?.click());   // 체크 배경 켬(톤 줄은 켰을 때만)
   await expect(page.locator('#ss-checker-tone-on'), '[전제] 톤 칸').toHaveCount(1);
-  expect(await toneRow(page, 'ss-checker-tone-on'), '★섹션 꼴 한 줄 · 끝 = 엔드슬롯 단추').toEqual(expect.objectContaining({ tag: 'BUTTON', part: 'end-slot', pressed: 'false', label: '체커', last: true, radios: 0 }));
+  expect(await toneRow(page, 'ss-checker-tone-on'), '★섹션 꼴 한 줄 · 끝 = 엔드슬롯 단추').toEqual(expect.objectContaining({ tag: 'BUTTON', part: 'end-slot', pressed: 'false', label: 'Checker', last: true, radios: 0 }));   /* ★기대 바뀜(S1-add ④·② · 지디): 체커 줄 «Checker» · «Show checker / Hide checker» · Effects 고르개 값 영어 */
   await expect(page.locator('#ss-checker-tone-off'), '★옛 끔 라디오 0').toHaveCount(0);
   await expect(page.locator('#ss-checker-tone-on'), '★톤 엔드슬롯 보임').toBeVisible();
   await page.locator('#ss-checker-tone-on').click();
@@ -52,8 +52,8 @@ test('F2 에셋 14 — 체커 줄 = [체커 | 체크 배경으로 두기] + 톤 
   const errs = await scene(page, "addAssetBlock('standard')", 'asset-block');
   await expect(page.locator('#asset-checker-tone-on'), '[전제] 톤 칸(빈 에셋)').toHaveCount(1);
   const r = await toneRow(page, 'asset-checker-tone-on');
-  expect(r, '★섹션 꼴 한 줄 · 끝 = 엔드슬롯 단추').toEqual(expect.objectContaining({ tag: 'BUTTON', part: 'end-slot', pressed: 'false', label: '체커', last: true, radios: 0 }));
-  expect(r.btn, '★가운데 단추 = «체크 배경으로 두기»').toEqual(['체크 배경으로 두기']);
+  expect(r, '★섹션 꼴 한 줄 · 끝 = 엔드슬롯 단추').toEqual(expect.objectContaining({ tag: 'BUTTON', part: 'end-slot', pressed: 'false', label: 'Checker', last: true, radios: 0 }));   /* ★기대 바뀜(S1-add ④·② · 지디): 체커 줄 «Checker» · «Show checker / Hide checker» · Effects 고르개 값 영어 */
+  expect(r.btn, '★가운데 단추 = «체크 배경으로 두기»').toEqual(['Show checker']);   /* ★기대 바뀜(S1-add ④·② · 지디): 체커 줄 «Checker» · «Show checker / Hide checker» · Effects 고르개 값 영어 */
   await expect(page.locator('#asset-checker-tone-on'), '★톤 엔드슬롯 보임').toBeVisible();
   await page.locator('#asset-checker-tone-on').click();
   await expect.poll(() => ds(page, 'checkerTone'), { message: '★켬 = dark' }).toBe('dark');
@@ -65,13 +65,13 @@ test('F2 에셋 14 — 체커 줄 = [체커 | 체크 배경으로 두기] + 톤 
 test('F3 에셋 — Fill 머리 접기 토글 옆 «어두운 막» 켬/끔 · data-overlay · .asset-overlay · 슬라이더 0', async ({ page }) => {
   const errs = await scene(page, "addAssetBlock('standard')", 'asset-block');
   const head = fillSec(page).locator(':scope > .prop-sec-head');
-  const ov = head.locator('button[aria-label="어두운 막"]');
+  const ov = head.locator('button[aria-label="Dark overlay"]');   /* ★기대 바뀜(S1 덧 · 지디): 어두운 막 엔드슬롯 aria «Dark overlay» */
   await expect(ov, '★Fill 머리 «어두운 막» 단추 하나').toHaveCount(1);
   await expect(ov, '★보임').toBeVisible();
   expect(await ov.evaluate((b) => [b.dataset.part, b.getAttribute('aria-pressed'), [...b.parentElement.querySelectorAll('button, label.prop-chain-btn')].some((x) => x !== b && x.getClientRects().length)]), '★엔드슬롯 · 끔 기본 · 머리 다른 단추(접기/켬 토글) 옆').toEqual(['end-slot', 'false', true]);
   await ov.click();
   await expect.poll(() => page.evaluate(() => { const b = document.getElementById('c7b'); return [b.dataset.overlay ?? null, !!b.querySelector(':scope > .asset-overlay')]; }), { message: '★켬 = data-overlay true · 막 요소' }).toEqual(['true', true]);
-  await fillSec(page).locator(':scope > .prop-sec-head button[aria-label="어두운 막"]').click();
+  await fillSec(page).locator(':scope > .prop-sec-head button[aria-label="Dark overlay"]').click();   /* ★기대 바뀜(S1 덧 · 지디): 어두운 막 엔드슬롯 aria «Dark overlay» */
   await expect.poll(() => ds(page, 'overlay'), { message: '★끔 = false' }).toBe('false');
   expect(await page.locator('#panel-right input[type="range"][id*="overlay"]').count(), '★어두운 막 슬라이더 0').toBe(0);
   expect(errs, errs.join(' | ')).toEqual([]);

@@ -53,7 +53,7 @@ test('R6 에셋 14 — 칠 없음 머리 = 접힌 토글 꼴 · 켬 = 칠 생김
     const bs = h ? [...h.querySelectorAll('button')].map((b) => ({ id: b.id, cls: b.className, exp: b.getAttribute('aria-expanded'), lab: b.getAttribute('aria-label') })) : null;
     return { bs, key: window.__ccT.dataset.bgColor ?? null, hid: window.__ccT.getAttribute('data-fill-hidden') }; });
   const s0 = await head(); console.log('DBG R6 s0 ' + JSON.stringify(s0));
-  expect(s0, '★칠 없음 머리 = «어두운 막» 엔드슬롯 + 접힌 토글 하나(＋ 꼴 아님 · id 남김)').toEqual({ bs: [{ id: 'asset-overlay-toggle', cls: 'prop-chain-btn', exp: null, lab: '어두운 막' }, { id: 'asset-fill-add', cls: 'prop-chain-btn', exp: 'false', lab: 'Expand fill' }], key: null, hid: null });   // ★기대 바뀜(C7 ④ · 현빈 13121·13123·13320 · comp2) — 어두운 막 = Fill 머리 접기 토글 옆(13123)   /* ★기대 바뀜(S1 덧 · 지디 X7): 칠 접힌 토글 aria «Fill 펼치기» → «Expand fill» */
+  expect(s0, '★칠 없음 머리 = «어두운 막» 엔드슬롯 + 접힌 토글 하나(＋ 꼴 아님 · id 남김)').toEqual({ bs: [{ id: 'asset-overlay-toggle', cls: 'prop-chain-btn', exp: null, lab: 'Dark overlay' }, { id: 'asset-fill-add', cls: 'prop-chain-btn', exp: 'false', lab: 'Expand fill' }], key: null, hid: null });   // ★기대 바뀜(C7 ④ · 현빈 13121·13123·13320 · comp2) — 어두운 막 = Fill 머리 접기 토글 옆(13123)   /* ★기대 바뀜(S1 덧 · 지디 X7): 칠 접힌 토글 aria «Fill 펼치기» → «Expand fill» */   /* ★기대 바뀜(S1 덧 · 지디): 어두운 막 엔드슬롯 aria «Dark overlay» */
   expect(await rowH(page, 'asset-checker-tone-on'), '★체커 줄 높이(표준 24)').toBe(24);
   await clickEl(page, "document.getElementById('asset-fill-add')"); await settle(page, '14');
   const s1 = await head(); console.log('DBG R6 s1 ' + JSON.stringify(s1));
@@ -85,14 +85,14 @@ for (const [nn, add] of [['70', 'window.addSection()'], ['74', 'window.addYoutub
         h: Math.round(rb.height * 10) / 10, gapFx: fx ? Math.round((fx.getBoundingClientRect().top - rb.bottom) * 10) / 10 : 'no-fx', text: b.textContent.trim(), primary: b.classList.contains('primary'),
         key: window.__ccT.dataset.bgImgEmpty ?? null, tone: window.__ccT.dataset.checkerTone ?? null }; });
     const s0 = await q(); console.log(`DBG R8 ${nn} s0 ${JSON.stringify(s0)}`);
-    expect(s0, '★체커 줄(꼴 · 자리 · 높이 · 틈)').toEqual({ has: true, inFill: true, label: '체커', afterColor: true, beforeFx: s0.beforeFx === 'no-fx' ? 'no-fx' : true, h: 24,
-      gapFx: s0.gapFx === 'no-fx' ? 'no-fx' : 6, text: '체크 배경으로 두기', primary: false, key: null, tone: null });
+    expect(s0, '★체커 줄(꼴 · 자리 · 높이 · 틈)').toEqual({ has: true, inFill: true, label: 'Checker', afterColor: true, beforeFx: s0.beforeFx === 'no-fx' ? 'no-fx' : true, h: 24,   /* ★기대 바뀜(S1-add ④·② · 지디): 체커 줄 «Checker» · «Show checker / Hide checker» · Effects 고르개 값 영어 */
+      gapFx: s0.gapFx === 'no-fx' ? 'no-fx' : 6, text: 'Show checker', primary: false, key: null, tone: null });   /* ★기대 바뀜(S1-add ④·② · 지디): 체커 줄 «Checker» · «Show checker / Hide checker» · Effects 고르개 값 영어 */
     await clickEl(page, "document.getElementById('sec-bg-img-empty')"); await settle(page, nn);
     const s1 = await q();
-    expect([s1.key, s1.tone, s1.text, s1.primary], '★누름 = 체크 배경 라이트 켬(옛 키 bgImgEmpty)').toEqual(['1', null, '체크 배경 끄기', true]);
+    expect([s1.key, s1.tone, s1.text, s1.primary], '★누름 = 체크 배경 라이트 켬(옛 키 bgImgEmpty)').toEqual(['1', null, 'Hide checker', true]);   /* ★기대 바뀜(S1-add ④·② · 지디): 체커 줄 «Checker» · «Show checker / Hide checker» · Effects 고르개 값 영어 */
     await clickEl(page, "document.getElementById('sec-bg-img-empty')"); await settle(page, nn);
     const s2 = await q();
-    expect([s2.key, s2.text], '★다시 누름 = 끔').toEqual([null, '체크 배경으로 두기']);
+    expect([s2.key, s2.text], '★다시 누름 = 끔').toEqual([null, 'Show checker']);   /* ★기대 바뀜(S1-add ④·② · 지디): 체커 줄 «Checker» · «Show checker / Hide checker» · Effects 고르개 값 영어 */
     expect(errs).toEqual([]);
   });
 }

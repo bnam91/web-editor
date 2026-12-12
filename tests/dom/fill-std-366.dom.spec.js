@@ -263,7 +263,7 @@ test('R5 라 12354 체커 어둡게 = [체커 | 단추] 줄(id asset-checker-ton
     if (!c || c.tag !== 'BUTTON') { bad.push(`${nn} 단추 아님(${c && c.tag})`); continue; }
     /* ★기대 바뀜(C7 ④ 현빈 13121 · fill_v1.17 · comp2 63889aeca·66feee119): 톤 = [체커 | 체크 배경으로 두기] 줄 끝 엔드슬롯(공용 checkerToneEndSlotHTML · prop-chain-btn · data-part end-slot)
        이름 = aria-label «체커 어둡게»(글 = 견본 · 옛 textContent) · 켬 표시 = active(옛 primary) · id·키 checkerTone·title 옛 줄 그대로 · 뜻(켬 dark · 끔 키 지움) 무변 */
-    const want0 = { tag: 'BUTTON', pressed: 'false', title: OLD_TONE_TITLE, active: false, aria: 'Darken checker', part: 'end-slot', label: '체커', slot: true };   /* ★기대 바뀜(S1 0.9.15 · DESIGN-LABEL-WORDS-UNIFY-01 · 지디 261212): 공용 라벨 영어 */
+    const want0 = { tag: 'BUTTON', pressed: 'false', title: OLD_TONE_TITLE, active: false, aria: 'Darken checker', part: 'end-slot', label: 'Checker', slot: true };   /* ★기대 바뀜(S1 0.9.15 · DESIGN-LABEL-WORDS-UNIFY-01 · 지디 261212): 공용 라벨 영어 */   /* ★기대 바뀜(S1-add ④·② · 지디): 체커 줄 «Checker» · «Show checker / Hide checker» · Effects 고르개 값 영어 */
     const pick = (x) => Object.fromEntries(Object.keys(want0).map((k) => [k, x[k]]));
     if (JSON.stringify(pick(c)) !== JSON.stringify(want0) || p.s0.tone !== null) bad.push(`${nn} 처음 ${JSON.stringify(c)} tone ${p.s0.tone}`);
     if (!(p.s1.ck.pressed === 'true' && p.s1.ck.active === true && p.s1.tone === 'dark')) bad.push(`${nn} 켬 ${JSON.stringify([p.s1.ck, p.s1.tone])}`);

@@ -124,7 +124,7 @@ function _wireCard(el, P, again) {
 
 registerFxType({
   key: 'holo',
-  label: '홀로그램',
+  label: 'Hologram',   // S1-add ✗16(지디): Effects 고르개 값 영어(8910 effects 낱말 · 표에 없는 것 = 같은 꼴 영어 이름)
   /* 도형(그림 칠 아님) · 글자(그라데이션을 쓸 수 있는 글자칸 — 곡선·말풍선 뺌, 글로우와 같은 허용 목록) */
   supports: (el) => {
     if (!el?.classList) return false;

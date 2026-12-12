@@ -94,7 +94,7 @@ test('G0 전제 — 명부에 glow · 텍스트 목록 = 반사·글로우 · �
   await pick(page, 'eT');
   const t = await addList(page, 'txt');
   expect(t, '★텍스트 목록에 반사와 함께 글로우').toEqual(expect.arrayContaining(['reflect', 'glow']));
-  expect(await page.evaluate(() => document.querySelector('#txt-fx-add option[value="glow"]').textContent.trim()), '라벨').toBe('글로우');   // ★기대 바뀜(C7 ④ · 현빈 13108 E1 · comp2): Effects 머리 [+]·메뉴 걷음 → 펼친 몸 맨 위 고르개 #P-fx-add
+  expect(await page.evaluate(() => document.querySelector('#txt-fx-add option[value="glow"]').textContent.trim()), '라벨').toBe('Glow');   // ★기대 바뀜(C7 ④ · 현빈 13108 E1 · comp2): Effects 머리 [+]·메뉴 걷음 → 펼친 몸 맨 위 고르개 #P-fx-add   /* ★기대 바뀜(S1-add ④·② · 지디): 체커 줄 «Checker» · «Show checker / Hide checker» · Effects 고르개 값 영어 */
   await pick(page, 'eSh'); expect(await addList(page, 'shape'), '도형 — 글로우 없음').not.toContain('glow');
   await pick(page, 'eA'); expect(await addList(page, 'asset'), '에셋 — 글로우 없음').not.toContain('glow');
   expect(errs).toEqual([]);
