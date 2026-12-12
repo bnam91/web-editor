@@ -1,8 +1,8 @@
 /* golden-0915-09-label-group.dom.spec.js — 0.9.15 목표 패널 정답지(label-group · ctgt 09.tsv Component 줄 5 · 라벨 = LABEL-DISAMBIG-0915-EN a5fde7ea) · 샤샤 · 지디 배치 B 261212
- *   ★지금 앱(c249b77b9) = 빨이 맞음(시험 먼저 · 0.9.15 앱 고침 뒤 초) · 판정 = _golden-0915.js(절 차례 · 칸 id · 영어 라벨 · 끝 슬롯 · 흐림+까닭) · 앱 손 0
+ *   ★지금 앱(c249b77b9) = 빨이 맞음(시험 먼저 · 0.9.15 앱 고침 뒤 초) · 판정 = _golden0915.js(절 차례 · 칸 id · 영어 라벨 · 끝 슬롯 · 흐림+까닭) · 앱 손 0
  *   ROWS = ctgt 줄 그대로 굳힘(sec = 6 열 목표 절 · ids = 3 열 칸 id(«{a,b}» 펼침 · <i> 꼴 뺌) · labels = 11 열 «라벨 «…»» · endSlot = 9 열 secAdd · dimIds = 3 열 «막힘» 칸) · «그대로»(공용 줄 절 예외) 줄 뺌 */
 const { test, expect } = require('@playwright/test');
-const { openBlock, judge } = require('./_golden-0915.js');
+const { openBlock, judge } = require('./_golden0915.js');
 const ROWS = [
  {
   "sec": "kind(Type 띠)",
@@ -72,7 +72,7 @@ const ROWS = [
   "endSlot": false,
   "dimIds": [],
   "part": "alignBtn",
-  "note": "★V: 칸 열쇠 lg-kind-group = 글 꼴 칩 묶음 id(0.9.14 prop-label-group.js:108) → 새 줄로 옮김 · 정렬 단추 id 없음(ctgt 09:5 열쇠 고침 e7a7f2b9) · 라벨 Alignment(Z3) 덧 · 단추 셋 = 아래 «정렬 단추 열쇠» 테스트(judge 는 ids·labels·endSlot·dimIds 만 잼 · _golden-0915.js:50-53)"
+  "note": "★V: 칸 열쇠 lg-kind-group = 글 꼴 칩 묶음 id(0.9.14 prop-label-group.js:108) → 새 줄로 옮김 · 정렬 단추 id 없음(ctgt 09:5 열쇠 고침 e7a7f2b9) · 라벨 Alignment(Z3) 덧 · 단추 셋 = 아래 «정렬 단추 열쇠» 테스트(judge 는 ids·labels·endSlot·dimIds 만 잼 · _golden0915.js:157-160)"
  },
  {
   "sec": "special:Tag Group",
@@ -111,7 +111,7 @@ test('G0915 09 label-group — 목표 패널(ctgt 09)', async ({ page }) => {
   await judge(page, ROWS, "label-group");
 });
 test('G0915 09 label-group — 정렬 단추 열쇠(.prop-align-group [data-align] 셋 · 각 aria-pressed · 눌림 하나)', async ({ page }) => {
-  /* 지디 261212 조건부 OK: 정렬 줄 ids [] = judge 가 안 잼(_golden-0915.js:50 ids · :51 labels 만) → 셀렉터 열쇠로 덧 · 빨 갈래 = 0.9.14 앱(alignBtn 이 aria-pressed 0 · active class 만 · _helpers.js _iconBtnHtml) */
+  /* 지디 261212 조건부 OK: 정렬 줄 ids [] = judge 가 안 잼(_golden0915.js:157 ids · :158 labels 만) → 셀렉터 열쇠로 덧 · 빨 갈래 = 0.9.14 앱(alignBtn 이 aria-pressed 0 · active class 만 · _helpers.js _iconBtnHtml) */
   test.setTimeout(90000);
   await openBlock(page, "addLabelGroupBlock()", "label-group-block");
   const r = await page.evaluate(() => {
