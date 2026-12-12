@@ -8,7 +8,7 @@ const { openPanel, compOrder, facts, hangul } = require('./_golden0915-s0fill.js
 const OPEN = { make: 'window.addIconCircleBlock()', pick: '.icon-circle-block', show: 'showIconCircleProperties' };
 const S = expect.soft;
 
-test('G20-a 그림 없음 — Content 한 절 · Image 줄 끝 슬롯 «Choose image» · Clip content · Add block…', async ({ page }) => {
+test('G20-a 그림 없음 — Content 한 절 · Image 줄 끝 슬롯 «Choose image» · Clip content · Add block', async ({ page }) => {
   await openPanel(page, OPEN);
   S(await compOrder(page), '★ctgt 20 · Component 탭 절 = Content 하나').toEqual(['content']);
   S(await hangul(page), '★보이는 줄 라벨·단추·값 한글 0(현빈 14866 ⓐ)').toEqual([]);
@@ -26,9 +26,9 @@ test('G20-a 그림 없음 — Content 한 절 · Image 줄 끝 슬롯 «Choose i
   S(ck.rowIdx > up.rowIdx, '★20 줄 차례 1 그림 → 2 꾸밈').toBe(true);
   const kid = f['icb-kid-add-kind'];
   S(kid.has, '★20:6 icb-kid-add-kind 있음(id·option 그대로)').toBe(true);
-  S(kid.options?.[0], '★20:6 첫 option «Add block…»').toBe('Add block…');
+  S(kid.options?.[0], '★20:6 첫 option «Add block»(★V: E23 … 걷음 · 지디 여덟째)').toBe('Add block');
   S((kid.options || []).filter((o) => /[＋+]/.test(o)), '★20:6 글자 ＋ 0(P11 · 머리 ＋ 아이콘으로)').toEqual([]);
-  S(kid.options, '★20:6 종류 메뉴 값 넷(ctgt 20 option 갈음 · U62~U65 · PREBAKE)').toEqual(['Add block…', 'Text', 'Heading', 'Icon']);
+  S(kid.options, '★20:6 종류 메뉴 값 넷(ctgt 20 option 갈음 · U62~U65 · PREBAKE)').toEqual(['Add block', 'Text', 'Heading', 'Icon']);   // ★V: E23
   S(await page.evaluate(() => { const h = document.querySelector('#panel-right .prop-section[data-sec="content"] > .prop-sec-head .prop-sec-add'); return !!h && !!h.querySelector('svg'); }),
     '★20:6 Content 머리 ＋(secAdd · PLUS_ICON_SVG)').toBe(true);
   S(await page.evaluate(() => { const h = document.querySelector('#panel-right .prop-section[data-sec="content"] > .prop-sec-head .prop-sec-add'); return h ? (h.getAttribute('aria-label') || h.getAttribute('title') || '').trim() : null; }),
