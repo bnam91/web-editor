@@ -270,7 +270,7 @@ const ROWS = [
    "grd-col-ratio-reset"
   ],
   "labels": [
-   "Column ratio"
+   "Ratio"
   ],
   "endSlot": false,
   "dimIds": [],
@@ -360,8 +360,8 @@ const ROWS = [
    "grd-rowrule-hex"
   ],
   "labels": [
-   "Column lines",
-   "Row lines",
+   "Columns",
+   "Rows",
    "Line weight / Inset",
    "Span",
    "Line color"
