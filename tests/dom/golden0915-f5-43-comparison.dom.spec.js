@@ -97,7 +97,8 @@ test.describe('golden0915 43 comparison — 블럭 고름(칸 고름 0)', () => 
     await G.expectSecOrder(page, ['content', 'special:Column Colors', 'special:Cell', 'special:Featured'], ['special:Cell']);
     await G.expectIds(page, ['#cmp-cell-img-add', '#cmp-cell-img-del', '#cmp-cell-cap']);
     await G.expectEndSlot(page, '#cmp-cell-img-add', null);
-    await G.expectEndSlot(page, '#cmp-cell-img-del', null);
+    await G.expectEndSlot(page, '#cmp-cell-img-del', 'Remove');   // 43:14 · W8 title 짧게
+    expect.soft(await page.evaluate(() => document.querySelector('#panel-right #cmp-cell-img-del')?.getAttribute('aria-label')), '43:14 그림 빼기 aria = Remove image(W8)').toBe('Remove image');
     await G.expectLabels(page, 'special:Cell', ['Image']);   // XREVIEW ② 라벨 덧
     expect(await page.evaluate(() => document.getElementById('cmp-cell-cap')?.textContent.trim()), '43:12 action «Write caption»(글 단추 그대로 · 영어)').toBe('Write caption');
     await G.expectNoHangul(page);
