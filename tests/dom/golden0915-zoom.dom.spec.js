@@ -32,14 +32,14 @@ test('G68-a 그림 없음 — Type 띠 Shape · Content Image(드롭존 예외 �
   S(/opacity/.test(rs.style), '★68:5 인라인 opacity 걷음(공용 흐림 css)').toBe(false);
 });
 
-test('G68-b 그림 있음 — 같은 Image 줄 끝 슬롯 «Remove image»(.danger)', async ({ page }) => {
+test('G68-b 그림 있음 — 같은 Image 줄 끝 슬롯 «Remove image»(− 아이콘)', async ({ page }) => {
   await openPanel(page, { ...OPEN, prep: `b.dataset.imgSrc = '${PX1}';` });
   S(await hangul(page), '★보이는 한글 0').toEqual([]);
   const f = await facts(page, ['zm-img-btn', 'zm-img-clear']);
   const cl = f['zm-img-clear'];
   S([cl.has, cl.sec, cl.label], '★68:4 zm-img-clear · content · 줄 라벨 «Image»').toEqual([true, 'content', 'Image']);
   S([cl.endSlot, cl.name, cl.text, cl.svg], '★68:4 끝 슬롯 «Remove image» · 글 0').toEqual([true, 'Remove image', '', true]);
-  S(cl.cls, '★68:4 빼기 = .danger').toMatch(/\bdanger\b/);
+  S([cl.title, cl.name], '★68:4 빼기 = imgPickRow 끝 슬롯 − · title «Remove» · aria «Remove image»').toEqual(['Remove', 'Remove image']);   // ★V 기대 바뀜(지디 18:5x S1c 꼴 · 옛 .danger 글 단추)
   S(cl.rowKey === f['zm-img-btn'].rowKey, '★68:3·4 고르기 · 빼기 한 줄').toBe(true);
 });
 
