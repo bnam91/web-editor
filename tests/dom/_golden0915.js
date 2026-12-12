@@ -58,8 +58,9 @@ function goldenBlock(name, { add, cls, blockTitle, rows, pre }) {
       const sec = page.locator('[data-gold="1"]');
       for (const id of r.ids) {
         const e = page.locator(`[id="${id}"]`);
-        await expect.soft(e, `★ctgt:${r.line} #${id} 있음`).toHaveCount(1);
-        if ((await e.count()) !== 1) continue;   // 없으면 아래 읽기가 30s 기다리니 건너뜀(있음 빨강은 이미 남음)
+        const n = await e.count();   // 패널 다 그려진 뒤(open·markSec 지남) = 즉시 셈 · toHaveCount 자동 기다림 5s × 없는 id 8 = 30s 넘김(9797865f1 annotation ctgt:7)
+        expect.soft(n, `★ctgt:${r.line} #${id} 있음`).toBe(1);
+        if (n !== 1) continue;   // 없으면 아래 읽기가 30s 기다리니 건너뜀(있음 빨강은 이미 남음)
         expect.soft(await e.evaluate((x) => !!x.closest('[data-gold="1"]')), `★ctgt:${r.line} #${id} 가 절 ${secName(r.sec)} 안`).toBe(true);
         expect.soft(await e.evaluate((x) => x.disabled === true), `★ctgt:${r.line} #${id} native disabled 0(막힘 = aria-disabled)`).toBe(false);
       }
