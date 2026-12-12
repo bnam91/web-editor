@@ -31,7 +31,11 @@ const ROWS = [
    {
     "id": "bn2-line-chips",
     "words": [
-     "All"
+     "All",
+     "Label",
+     "Title",
+     "Caption",
+     "Expand all"
     ]
    }
   ]

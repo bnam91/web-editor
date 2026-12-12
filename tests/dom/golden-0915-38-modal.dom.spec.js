@@ -15,7 +15,20 @@ const ROWS = [
   ],
   "endSlot": false,
   "dimIds": [],
-  "part": "kindRow"
+  "part": "kindRow",
+  "values": [
+   {
+    "id": "mdl-variant",
+    "words": [
+     "Default box",
+     "Title + Body",
+     "Icon + Text",
+     "Icon stack",
+     "Dashed stroke",
+     "Framed"
+    ]
+   }
+  ]
  },
  {
   "sec": "content",

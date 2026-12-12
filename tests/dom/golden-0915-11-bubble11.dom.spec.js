@@ -38,7 +38,17 @@ const ROWS = [
   ],
   "endSlot": false,
   "dimIds": [],
-  "part": "alignBtn"
+  "part": "alignBtn",
+  "values": [
+   {
+    "sel": "#bubble-tail-left, #bubble-tail-center, #bubble-tail-right",
+    "words": [
+     "Left tail",
+     "No tail",
+     "Right tail"
+    ]
+   }
+  ]
  },
  {
   "sec": "special:Bubble",

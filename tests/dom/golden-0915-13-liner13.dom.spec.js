@@ -20,7 +20,10 @@ const ROWS = [
    {
     "id": "lnr-preset",
     "words": [
-     "Rounded"
+     "Rounded",
+     "Arc up",
+     "Arc down",
+     "Wave"
     ]
    }
   ]
