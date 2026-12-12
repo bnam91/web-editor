@@ -81,6 +81,7 @@ test('W2 why 없음 = 바탕 1bc0f0c98 와 바이트 같음', { skip: !BASE && '
      그 두 낱말만 바탕 꼴로 되돌리면 바탕 바이트와 같음 = 그 밖 바이트 무변 */
   const back = (h) => h.replace(/title="Left padding — 좌우로 끌면 바뀐다"/g, 'title="Padding — 좌우로 끌면 바뀐다"');
   for (const o of PAD) assert.equal(back(NOW.layoutPadSlotHTML(o)), BASE.layoutPadSlotHTML(o).replace(/<span>Padding<\/span>/g, '<span></span>'), JSON.stringify(o));
-  for (const o of SIZE) assert.equal(NOW.layoutSizeRowHTML(o), BASE.layoutSizeRowHTML(o), o.prefix);
+  const hugBack = (h) => h.replace(/ readonly aria-disabled="true" title="높이는 내용이 정해요\(Hug\) — 비율 사슬 막힘"/g, ' disabled title="높이는 내용이 정해요(Hug) — 비율 사슬 막힘"');   // ★기대 바뀜(S1 덧 · DISABLED-TEXT-INPUT-TO-ARIA-01): Hug 칸 = readonly + aria-disabled · 그 한 자리만 되돌리면 바탕 바이트
+  for (const o of SIZE) assert.equal(hugBack(NOW.layoutSizeRowHTML(o)), BASE.layoutSizeRowHTML(o), o.prefix);
   for (const o of GAP) assert.equal(NOW.layoutGapSlotHTML(o), BASE.layoutGapSlotHTML(o), JSON.stringify(o));
 });

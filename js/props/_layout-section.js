@@ -42,7 +42,7 @@ export function setRatioLock(block, on, dflt) {
 /* 칸 하나 — 작은 라벨 + [아이콘(끌기) 숫자] · Mixed = 빈 값 + placeholder + data-empty="invalid"(N9) · auto = 막힘 «자동» */
 const _layCell = (label, field, icon, c) => {   // S1 덧(KNOWN:20 · 지디): Padding 칸 = 보이는 라벨 '' + aria «Padding»·a11yTip(끌기 이름도 aria · 칸 키 안 흘림)
   const blank = c.mixed || c.auto;
-  const ph = c.mixed ? ' placeholder="Mixed" data-empty="invalid"' : c.auto ? ` placeholder="Hug" data-empty="invalid" disabled title="${LAY_AUTO_WHY}"` : '';
+  const ph = c.mixed ? ' placeholder="Mixed" data-empty="invalid"' : c.auto ? ` placeholder="Hug" data-empty="invalid" readonly aria-disabled="true" title="${LAY_AUTO_WHY}"` : '';
   const name = (c.a11yTip && c.aria) || label || c.aria;   // C34 R6 — 흐린 칸 이름 = 라벨·aria(칸 키 «layout-pad-y» 안 흘림)
   const whyTip = c.why ? ` title="${name ? `${name} — ${c.why}` : c.why}"` : '';   // C34 — 흐린 칸 끌기 손잡이 = 까닭(끌기는 wireNumberScrub 가 disabled 로 막음)
   const grip = c.readonly || !c.id ? `<span class="prop-xy-label"${whyTip}>${icon}</span>` : `<span class="prop-xy-label ui-app-scrub" id="${c.id}-scrub"${whyTip || ` title="${(c.a11yTip && c.aria) || label || field} — 좌우로 끌면 바뀐다"`}>${icon}</span>`;   // a11yTip(옵트인) = 끌기 이름 aria 먼저(STD-VS-APP 13684 ③ — 빈 라벨 칸이 칸 id «layout-h» 를 툴팁에 흘렸다) · 읽기전용·id 없는 흐림 칸 = 끌기 없음

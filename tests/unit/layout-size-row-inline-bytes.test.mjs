@@ -27,7 +27,8 @@ const CASES = [
 ];
 
 test('B1 inline 안 켠 꼴 = 9670432fc 와 바이트 같음(다른 패널 무변)', { skip: !BASE && '바탕 객체 없음' }, () => {
-  for (const c of CASES) assert.equal(NOW.layoutSizeRowHTML(c), BASE.layoutSizeRowHTML(c), `꼴 ${c.prefix}`);
+  const hugBack = (h) => h.replace(/ readonly aria-disabled="true" title="높이는 내용이 정해요\(Hug\) — 비율 사슬 막힘"/g, ' disabled title="높이는 내용이 정해요(Hug) — 비율 사슬 막힘"');   // ★기대 바뀜(S1 덧 · DISABLED-TEXT-INPUT-TO-ARIA-01): Hug 칸 = readonly + aria-disabled · 그 한 자리만 되돌리면 바탕 바이트
+  for (const c of CASES) assert.equal(hugBack(NOW.layoutSizeRowHTML(c)), BASE.layoutSizeRowHTML(c), `꼴 ${c.prefix}`);
 });
 
 test('B2 inline 켠 꼴 — W 칸 하나 = 줄 폭 · select 가 W 칸 안 · layout-mode 줄 없음', () => {
