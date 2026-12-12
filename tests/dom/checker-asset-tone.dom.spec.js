@@ -164,7 +164,7 @@ test('T5 입구 — 빈 에셋엔 조건 없는 줄 하나 · 이미지 있는 �
   await page.evaluate(() => { const ab = document.getElementById('akB'); ab.classList.add('has-image'); window.showAssetProperties(ab); });
   await page.waitForSelector('#asset-bg-hex, #asset-fill-add', { state: 'attached' })  /* 1120b A6 — 배경 hex 칸으로 패널 열림을 잰다 · ★전제(74행 cf680cce1 · 키 없는 새 에셋 = 표준 Fill «칠 없음 + ＋» · 색 칸 안 섬) → ＋ 도 열림 표지(누르지 않음 — 누르면 칠이 생겨 재는 체커가 사라진다) */;
   const img = await page.evaluate(() => ({
-    replace: document.querySelectorAll('#asset-replace-btn').length,
+    replace: document.querySelectorAll('#asset-img-swap').length,
     n: document.querySelectorAll('#asset-checker-tone-on, #asset-checker-tone-off').length,
   }));
   expect(img.replace, '★전제 — 이미지 있는 에셋 패널이 떴다').toBe(1);

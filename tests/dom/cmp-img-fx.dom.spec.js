@@ -312,7 +312,7 @@ test('K5 0/기본값 = 흔적 0 — 속성·변수·필터·모델 키·outerHTM
   await page.evaluate(() => {
     const b = document.getElementById(window.__bid);
     window.showComparisonProperties(b);
-    document.querySelector('.cmp-row-img-clear[data-col="0"][data-idx="0"]').click();
+    document.querySelector('#cmp-c0-r0-img-del').click();
   });
   await expect.poll(async () => (await cell(page)).rowKeys.includes('redact'), { message: '그림을 비웠는데 블러가 모델에 남았다 — 다음 그림이 말없이 흐려진다' }).toBe(false);
   expect(errs, errs.join('\n')).toEqual([]);
