@@ -2,7 +2,7 @@
  *   ⑮ items[i].name = 항목 제 이름(31:10 층 Shape / Image / Text · 40:3 칸 Top line · Big number · Unit · Bottom line · Stub/header text) — 없으면 «<kind> N» 그대로
  *   ⑯ items[i].check = 항목 머리 보이기 check 자리(40:3 · checkHTML 공용 꼴 · id·checked·ariaLabel 그대로 넘김) — 없으면 머리 그대로
  *   근거 = TRAIN-VS-CTGT-f5.md 새 절 A(d87239cbc · ✗ 제 이름 · ✗ 머리 check) · 옵션 이름(name · check) = 제안 · 네갭이 바꾸면 이 파일 같이
- *   ★양성대조: 옵션 안 줌 / undefined = 지금 바이트 그대로 · s1b-item-group(샤샤) · s1b-item-group-optout(f4) 와 안 겹침(새 파일 하나 · 남의 파일 손 0)
+ *   ⑰ 기본: 옵션 안 줌 / undefined = 기본과 같음 · − aria 만 «Remove <noun>»(지디 261213 01:3x · 기본 바뀜) · s1b-item-group(샤샤) · s1b-item-group-optout(f4) 와 안 겹침(새 파일 하나 · 남의 파일 손 0)
  *   check 누름이 펼침을 안 바꾸는 배선 = DOM 몫(이 파일 = 그림 약속만)
  *   IG_ROOT = 양성대조용 다른 뿌리(옵션 넣은 사본으로 초록 되는지 · 기본은 저장소 뿌리) */
 import { test } from 'node:test';
@@ -87,12 +87,12 @@ test('S1b-⑯ check = 항목 머리 안 check 하나(40:3 보이기) · 이름 �
   assert.equal(checksOf(items(mk([{ name: 'A' }, { name: 'B', check: { id: 'tst-on-b', checked: true, ariaLabel: 'Show B' } }]).body)[0]).length, 0, 'check 안 준 항목 = check 0');
 });
 
-test('S1b-⑰ [양성대조] 옵션 안 줌 / undefined = 지금 바이트 그대로', () => {
+test('S1b-⑰ [기본] 옵션 안 줌 / undefined = 기본과 같음 · 이름 «Cell N»·check 0·▲▼ aria 그대로 · − aria «Remove cell»(지디 01:3x = 기본 바뀜 → 이 줄도 빨 먼저)', () => {
   assert.ok(has, '[전제] 파일');
   const base = (o) => IG.itemGroupHTML({ prefix: 'tst', kind: 'Cell', items: [0, 1, 2].map((i) => ({ body: `<i id="tst-own-${i + 1}"></i>` })), ...o });
   assert.deepEqual(mk([{}, {}, {}]), base({}), '빈 옵션 = 기본');
   assert.deepEqual(mk([{ name: undefined, check: undefined }, {}, {}]), base({}), 'undefined = 기본');
   assert.deepEqual(items(base({}).body).map(nameOf), ['Cell 1', 'Cell 2', 'Cell 3'], '기본 이름 «Cell N» 그대로');
   assert.deepEqual(items(base({}).body).map((it) => checksOf(it).length), [0, 0, 0], '기본 머리 check 0');
-  assert.deepEqual(items(base({}).body).map(ariaOf)[0], ['Cell 1 Move up', 'Cell 1 Move down', 'Cell 1 Remove'], '기본 aria 그대로');
+  assert.deepEqual(items(base({}).body).map(ariaOf)[0], ['Cell 1 Move up', 'Cell 1 Move down', 'Remove cell'], '기본 aria — ▲▼ 그대로 · − = «Remove <noun>» 소문자 명사(지디 261213 01:3x · «Cell 1 Remove» ✗)');
 });
