@@ -67,3 +67,18 @@ test('V6 annotation ctgt:6 값 — 선 꼴 팝오버 낱말 = Design Stroke 영�
   expect.soft([...got.labels, ...got.cap, ...got.join].filter((x) => HAN.test(x)), '★팝오버 보이는 낱말 한글 0(P13)').toEqual([]);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* W7·W8(WORDS-SAME-ACTION-RULING c187a7e2 · ctgt annotation:4 80cfa9d7) — 그림 고르기 = «Choose image» · imgPickRow − = title «Remove» · aria «Remove image»(어디서나) · 속성만 읽음 */
+test('V4 annotation ctgt:4 낱말 — Choose image · Remove(aria Remove image) (W7·W8)', async ({ page }) => {
+  /* − 는 그림 있을 때만 그림(지금 앱·imgPickRow 같음) → 그림 든 주석으로 엶(1×1 png · makeAnnotationBlock opts 그대로) */
+  const ADD_IMG = ADD.replace("text: 'GATE' }", "text: 'GATE', labelMode: 'image', labelImageSrc: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=' }");
+  expect(ADD_IMG, '[전제] ADD 꼴 그대로(그림 opts 붙음)').not.toBe(ADD);
+  const errs = await openBlock(page, ADD_IMG, 'annotation-block'); await open(null)(page); await rpTab(page, 'component');
+  await expect(page.locator('#annot-label-img-upload'), '[전제] 그림 모드 고르기 칸 보임').toBeVisible();
+  const got = await page.evaluate(() => Object.fromEntries(['annot-label-img-upload', 'annot-label-img-remove'].map((id) => { const e = document.getElementById(id);
+    return [id, e && { title: e.getAttribute('title'), aria: e.getAttribute('aria-label') }]; })));
+  expect.soft(got['annot-label-img-upload']?.title, '★#annot-label-img-upload title = Choose image(W7)').toBe('Choose image');
+  expect.soft(got['annot-label-img-remove']?.title, '★#annot-label-img-remove title = Remove(W8)').toBe('Remove');
+  expect.soft(got['annot-label-img-remove']?.aria, '★#annot-label-img-remove aria-label = Remove image(W8)').toBe('Remove image');
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
