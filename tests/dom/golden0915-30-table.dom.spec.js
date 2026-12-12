@@ -1,5 +1,5 @@
 /* golden0915-30-table.dom.spec.js — 0.9.15 Component 목표 패널 정답지(f4 · 지디 B 261212) · ★지금 앱엔 빨이 맞음(시험 먼저 · 앱 손 0 · 판 0)
- *   정본 = ~/Downloads/goditor-0915-comp/ctgt/30.tsv Component 줄(md5 956cd9cb) · 영어 라벨 = ctgt 11 열 «라벨 «…»» · 공용 = _golden0915.js */
+ *   정본 = ~/Downloads/goditor-0915-comp/ctgt/30.tsv Component 줄(md5 32b4f6a7) · 영어 라벨 = ctgt 11 열 «라벨 «…»» · 공용 = _golden0915.js */
 const { goldenBlock } = require('./_golden0915.js');
 
 goldenBlock('table', { add: "addTableBlock({ headers: ['A', 'B', 'C'], rows: [['1', '2', '3'], ['4', '5', '6']] })", cls: 'table-block', blockTitle: 'Table',
@@ -15,7 +15,7 @@ goldenBlock('table', { add: "addTableBlock({ headers: ['A', 'B', 'C'], rows: [['
     {"line": 10, "f": ".tbl-row-h-item(data-ri · 행마다)", "sec": {"key": "special", "title": "Rows"}, "ord": 4, "ids": [], "labels": ["Row N"], "endSlot": true, "dim": false, "parity": false},
     {"line": 11, "f": "tbl-header-size-number(0 = 본문 따름)", "sec": {"key": "special", "title": "Table"}, "ord": 4, "ids": ["tbl-header-size-number"], "labels": ["Header text size"], "endSlot": false, "dim": false, "parity": false},
     {"line": 12, "f": "tbl-col-bg-<i> · tbl-col-fg-<i>(맨 input[type=color] 둘 · 칼럼마다", "sec": {"key": "special", "title": "Column Colors"}, "ord": 3, "ids": [], "labels": ["Column N fill", "Column N text color"], "endSlot": false, "dim": false, "parity": false},
-    {"line": 31, "f": "tbl-rowh-toggle(행별 높이 접기 머리 · 행 수 글 «· N행» 동적)", "sec": {"key": "special", "title": "Rows"}, "ord": 4, "ids": ["tbl-rowh-toggle"], "labels": [], "endSlot": false, "dim": false, "parity": false}
+    {"line": 31, "f": "tbl-rowh-toggle(행별 높이 접기 머리 · 행 수 = 머리 뒤 흐린 숫자)", "sec": {"key": "special", "title": "Rows"}, "ord": 4, "ids": ["tbl-rowh-toggle"], "labels": ["Row heights"], "endSlot": false, "dim": false, "parity": false}
   ] });
 
 goldenBlock('table-cell', { add: "addTableBlock({ headers: ['A', 'B', 'C'], rows: [['1', '2', '3'], ['4', '5', '6']] })", cls: 'table-block', blockTitle: 'Cell', pre: async (page) => { await page.locator('.table-block tbody tr:nth-child(2) td:nth-child(2)').click(); await page.locator('#panel-right [id^="tblc-"]').first().waitFor({ state: 'attached' }); },
