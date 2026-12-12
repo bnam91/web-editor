@@ -109,8 +109,9 @@ const ROWS = [
    "grd-line-gap-h"
   ],
   "labels": [
-   "Spacer height"
+   "Spacer"
   ],
+  "full": { "grd-line-gap-h": "Spacer height" },
   "endSlot": false,
   "dimIds": [],
   "part": "slotNumber"
@@ -219,7 +220,7 @@ const ROWS = [
  },
  {
   "sec": "content",
-  "sub": "Image",
+  "sub": "Image(Circle)",
   "f": "ctgt:20 grd-img-cbg-{color,hex,alpha}(채움)",
   "ids": [
    "grd-img-cbg-color",
@@ -227,8 +228,9 @@ const ROWS = [
    "grd-img-cbg-alpha"
   ],
   "labels": [
-   "Circle fill"
+   "Fill"
   ],
+  "full": { "grd-img-cbg-hex": "Circle fill" },
   "endSlot": false,
   "dimIds": [],
   "part": "colorRow"
@@ -261,7 +263,7 @@ const ROWS = [
  },
  {
   "sec": "content",
-  "sub": "Image",
+  "sub": "Image(Circle)",
   "f": "ctgt:23 grd-img-ctcol-{color,hex,alpha} · grd-img-ctsize",
   "ids": [
    "grd-img-ctcol-color",
@@ -270,9 +272,10 @@ const ROWS = [
    "grd-img-ctsize"
   ],
   "labels": [
-   "Circle text color",
+   "Text",
    "Circle text size"
   ],
+  "full": { "grd-img-ctcol-hex": "Circle text color" },
   "endSlot": false,
   "dimIds": [],
   "part": "colorRow + slotNumber"

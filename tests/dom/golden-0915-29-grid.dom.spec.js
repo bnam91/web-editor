@@ -109,8 +109,9 @@ const ROWS = [
    "grd-line-gap-h"
   ],
   "labels": [
-   "Spacer height"
+   "Spacer"
   ],
+  "full": { "grd-line-gap-h": "Spacer height" },
   "endSlot": false,
   "dimIds": [],
   "part": "slotNumber"

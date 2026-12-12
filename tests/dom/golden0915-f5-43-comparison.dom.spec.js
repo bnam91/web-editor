@@ -95,7 +95,8 @@ test.describe('golden0915 43 comparison — 블럭 고름(칸 고름 0)', () => 
     await G.expectSelect(page, '#cmp-img-fit-group', ['Fill', 'Fit']);
     await G.expectRowLabel(page, '#cmp-img-swap', 'Image');
     await G.expectRowLabel(page, '#cmp-img-fit-group', 'Fit');
-    await G.expectRowLabel(page, '#cmp-img-scale-num', 'Image scale');
+    await G.expectRowLabel(page, '#cmp-img-scale-num', 'Scale');   // v2.6.2 잘림 → 짧은 낱말(지디 01:2x)
+    await G.expectFullName(page, 'cmp-img-scale-num', 'Image scale');
     await G.expectEndSlot(page, '#cmp-img-pos-reset', null);
   });
   test('G43-10 칸 고름 · Cell 절(43:12) — imgPickRow(⇄ · − = 줄 안 끝 슬롯) · Write caption · 라벨 Image', async ({ page }) => {

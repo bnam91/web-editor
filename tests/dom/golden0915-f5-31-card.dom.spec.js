@@ -41,10 +41,13 @@ test.describe('golden0915 31 simple-card(블럭 고름 · 카드 0번 펼침)', 
   });
   test('G31-3 content — Image shape(Square/Circle) · Description size · Card — Title color · Description color', async ({ page }) => {
     await G.scene(page, 'addCanvasBlock()', CLS, O);
-    await G.expectRowLabel(page, '#cvb-img-shape-group', 'Image shape');
+    await G.expectRowLabel(page, '#cvb-img-shape-group', 'Shape');   // v2.6.2 잘림 → 짧은 낱말(지디 01:5x)
+    await G.expectFullName(page, 'cvb-img-shape-group', 'Image shape');
     expect(await page.evaluate(() => [...document.querySelectorAll('#cvb-img-shape-group button')].map((b) => b.getAttribute('title'))), '모양 단추 title').toEqual(['Square', 'Circle']);
-    await G.expectRowLabel(page, '#cvb-desc-number', 'Description size');
-    await G.expectLabels(page, 'special:Card', ['Title color', 'Description color']);
+    await G.expectRowLabel(page, '#cvb-desc-number', 'Body size');   // v2.6.2 잘림 → 짧은 낱말(지디 01:5x)
+    await G.expectFullName(page, 'cvb-desc-number', 'Description size');
+    await G.expectLabels(page, 'special:Card', ['Title color', 'Body color']);   // v2.6.2 잘림 → 짧은 낱말(지디 01:5x)
+    await G.expectFullName(page, 'cvb-desc-color-hex', 'Description color');
     await G.expectNoHangul(page);
   });
 });
@@ -90,7 +93,8 @@ test.describe('golden0915 31 card-select(카드 0번 고름)', () => {
     await G.expectRowLabel(page, '#cvbsel-fit', 'Fit');
     await G.expectRowLabel(page, '#cvbsel-size', 'Title size');   // 31:9 · XREVIEW ② 라벨 덧(scope 제목)
     await page.locator('#cvbsel-scope [data-scope="desc"]').click(); await G.raf(page);
-    await G.expectRowLabel(page, '#cvbsel-size', 'Description size');   // 31:9 · scope 설명
+    await G.expectRowLabel(page, '#cvbsel-size', 'Body size');   // 31:9 · scope 설명 · v2.6.2 잘림 → 짧은 낱말(지디 01:5x)
+    await G.expectFullName(page, 'cvbsel-size', 'Description size');
     await expectNameAria(page, '#cvbsel-img-pick', 'Choose', 'Choose image', '31:9 빈 그림');   // GOLDEN-W-v28 #4 · 지디 261212
     await G.expectEndSlot(page, '#cvbsel-img-del', 'Remove');   // 31:9 · W8 title 짧게
     expect.soft(await page.evaluate(() => document.querySelector('#panel-right #cvbsel-img-del')?.getAttribute('aria-label')), '31:9 그림 빼기 aria = Remove image(W8)').toBe('Remove image');
@@ -109,9 +113,11 @@ test.describe('golden0915 31 simple-card Icon·Label 켬(아이콘 카드 · 라
     const errs = await G.scene(page, 'addCanvasBlock()', CLS, O);
     await G.expectSecOrder(page, ['content', 'special:Icon', 'special:Label', 'special:Card'], ['content', 'special:Icon', 'special:Label', 'special:Card']);
     await G.expectIds(page, ['#cvb-icon-color-hex', '#cvb-iconbg-hex', '#cvb-iconbg-transparent-btn']);
-    await G.expectLabels(page, 'special:Icon', ['Icon color', 'Icon fill']);
-    await G.expectRowLabel(page, '#cvb-icon-color-hex', 'Icon color');
-    await G.expectRowLabel(page, '#cvb-iconbg-hex', 'Icon fill');
+    await G.expectLabels(page, 'special:Icon', ['Color', 'Fill']);   // v2.6.2 잘림 → 짧은 낱말(지디 01:5x)
+    await G.expectRowLabel(page, '#cvb-icon-color-hex', 'Color');
+    await G.expectRowLabel(page, '#cvb-iconbg-hex', 'Fill');
+    await G.expectFullName(page, 'cvb-icon-color-hex', 'Icon color');
+    await G.expectFullName(page, 'cvb-iconbg-hex', 'Icon fill');
     expect(await page.evaluate(() => { const t = document.getElementById('cvb-iconbg-transparent-btn'), h = document.getElementById('cvb-iconbg-hex');
       return !!t && !!h && t.closest('.prop-row, .prop-color-row') === h.closest('.prop-row, .prop-color-row'); }), '투명(«없음») = Icon fill 줄 안(31:5 colorRow empty)').toBe(true);
     await G.expectNoHangul(page);
@@ -120,9 +126,10 @@ test.describe('golden0915 31 simple-card Icon·Label 켬(아이콘 카드 · 라
   test('G31-8 Label — Label fill · Top label fill · 위 라벨 지움 = ✕ 끝 슬롯', async ({ page }) => {
     await G.scene(page, 'addCanvasBlock()', CLS, O);
     await G.expectIds(page, ['#cvb-text-bg-raw', '#cvb-text-bg-top-raw', '#cvb-text-bg-top-clear']);
-    await G.expectLabels(page, 'special:Label', ['Label fill', 'Top label fill']);
+    await G.expectLabels(page, 'special:Label', ['Label fill', 'Top fill']);   // v2.6.2 잘림 → 짧은 낱말(지디 01:5x)
     await G.expectRowLabel(page, '#cvb-text-bg-raw', 'Label fill');
-    await G.expectRowLabel(page, '#cvb-text-bg-top-raw', 'Top label fill');
+    await G.expectRowLabel(page, '#cvb-text-bg-top-raw', 'Top fill');
+    await G.expectFullName(page, 'cvb-text-bg-top-raw', 'Top label fill');
     await expectNameAria(page, '#cvb-text-bg-top-clear', 'Clear', 'Clear top label fill', '31:27 ✕(W3 · 물려받음으로)');   // GOLDEN-W-v28 #5 · 지디 261212
   });
 });
