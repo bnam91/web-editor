@@ -279,11 +279,15 @@ test('S1-④ 덧 글·숫자 칸에 문자열로 끼워 넣는 네이티브 disa
 });
 
 /* ── S1 덧(지디 261212 · train 90b1fd0d4 뒤 범위 빠짐 한글 둘): 칠 접기 단추 aria «Collapse fill» · 그래프 그림자 줄 라벨 «Shadow» ── */
-test('S1-③ X7 Fill 접기 단추 aria·title = «Collapse fill» / 펼치기 = «Expand fill»(«Fill 접기·펼치기» 0)', () => {
+test('S1-③ X7 Fill 접기·펼치기 단추 aria «Collapse fill / Expand fill» · title «Collapse / Expand»(«Fill 접기·펼치기» 0)', () => {
   const FL = SHARED_EXPORTS[path.join('js', 'props', '_fill-section.js')];
   const on = FL.fillHeadToolsHTML({ prefix: 'x7', on: true, std: true });
   assert.match(on, /id="x7-toggle"/, '[전제] 접기 단추');
-  assert.deepEqual([/aria-label="([^"]*)"/.exec(on)?.[1], /title="([^"]*)"/.exec(on)?.[1]], ['Collapse fill', 'Collapse fill']);
+  /* ★V(지디 261212 X7 최종 · 공통 법): title = 짧게(Collapse / Expand) · aria = 동사 + 대상(Collapse fill / Expand fill) — 옛 단언 title «Collapse fill» 갈음 */
+  assert.deepEqual([/aria-label="([^"]*)"/.exec(on)?.[1], /title="([^"]*)"/.exec(on)?.[1]], ['Collapse fill', 'Collapse']);
+  const off = FL.fillHeadToolsHTML({ prefix: 'x7', on: false, std: true, offToggle: true });
+  assert.match(off, /aria-expanded="false"/, '[전제] 접힌 토글(펼치기) 단추');
+  assert.deepEqual([/aria-label="([^"]*)"/.exec(off)?.[1], /title="([^"]*)"/.exec(off)?.[1]], ['Expand fill', 'Expand']);
   assert.deepEqual(['Fill 접기', 'Fill 펼치기'].filter((w) => stripComments(read('js/props/_fill-section.js')).includes(w)), [], '마크업·배선(펼침 바뀔 때 다는 aria) 다');
 });
 test('S1-③ X8 그래프 원형 그림자 줄 라벨 = «Shadow»(«그림자» 0)', () => {
