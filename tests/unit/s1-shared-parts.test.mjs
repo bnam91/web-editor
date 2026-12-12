@@ -334,3 +334,33 @@ test('S1-③ X13 일반 — 공용 Layout 부품이 낸 aria-label 에 id 꼴(�
   const bad = outs.flatMap((h) => [...h.matchAll(/aria-label="([^"]*)"/g)].map((m) => m[1]).filter((a) => /^[a-z0-9]+(-[a-z0-9]+)+$/.test(a)));
   assert.deepEqual(bad, []);
 });
+
+/* ── S1-add 덧 넷 더(지디 미카사 16~30 판정 261212): ② Effects 고르개 값 · ③ 절 접기 aria · ④ 체커 줄·VAR 이름 ── */
+test('S1-③ X14 Effects 고르개 값(registerFxType label) = 한글 0 · «반사» → Reflection · «그림자» → Drop shadow', () => {
+  const labs = JS.filter((f) => /^js[\\/]effects-[^\\/]+\.js$/.test(f)).flatMap((f) => [...stripComments(read(f)).matchAll(/^\s*label:\s*'([^']*)'/gm)].map((m) => [path.basename(f), m[1]]));
+  assert.ok(labs.length >= 8, `[전제] 효과 식구 label ${labs.length}`);
+  assert.deepEqual(labs.filter(([, l]) => HANGUL.test(l)), [], '한글 label');
+  const by = Object.fromEntries(labs);
+  assert.deepEqual([by['effects-reflect.js'], by['effects-shadow.js']], ['Reflection', 'Drop shadow']);
+});
+test('S1-③ X15 절 접기 단추(foldToggleHTML) — 펼침 aria «Collapse fill»·«Collapse position» title «Collapse» / 접힘 «Expand …»·«Expand»', () => {
+  const H = SHARED_EXPORTS[path.join('js', 'props', '_helpers.js')];
+  const at = (h) => [/aria-label="([^"]*)"/.exec(h)?.[1], /title="([^"]*)"/.exec(h)?.[1]];
+  assert.deepEqual(at(H.foldToggleHTML({ forId: 'f', title: 'Fill', open: true })), ['Collapse fill', 'Collapse']);
+  assert.deepEqual(at(H.foldToggleHTML({ forId: 'f', title: 'Position', open: true })), ['Collapse position', 'Collapse']);
+  assert.deepEqual(at(H.foldToggleHTML({ forId: 'f', title: 'Fill', open: false })), ['Expand fill', 'Expand']);
+  assert.doesNotMatch(stripComments(read('js/props/_helpers.js')), /'접기'|'펼치기'| 접기'| 펼치기'/, '배선이 다시 다는 접기·펼치기 한글 0');
+});
+test('S1-③ X16 체커 줄 라벨 «Checker» · 버튼 «Hide checker»(«체커»·«체크 배경 끄기» 0)', () => {
+  const files = ['js/props/prop-asset.js', 'js/props/prop-frame.js', 'js/props/prop-section.js'];
+  const bad = files.flatMap((f) => { const t = stripComments(read(f)).replace(/pushHistory\?\.\([^)]*\)/g, ''); return ['>체커<', '체크 배경 끄기'].filter((w) => t.includes(w)).map((w) => `${f}:${w}`); });
+  assert.deepEqual(bad, []);
+  assert.match(stripComments(read('js/props/prop-frame.js')), /Hide checker/);
+  assert.ok(files.every((f) => />Checker</.test(stripComments(read(f)))), '세 패널 줄 라벨 Checker');
+});
+test('S1-③ X17 색 변수 칩 이름 = Primary · Secondary · Accent(«메인·보조·강조» 0)', () => {
+  const m = /const VAR_LABELS = \{([^}]*)\}/.exec(stripComments(read('js/props/color-var-chips.js')));
+  assert.ok(m, '[전제] VAR_LABELS');
+  const kv = Object.fromEntries([...m[1].matchAll(/(\w+):\s*'([^']*)'/g)].map((x) => [x[1], x[2]]));
+  assert.deepEqual([kv.primary, kv.secondary, kv.accent], ['Primary', 'Secondary', 'Accent']);
+});
