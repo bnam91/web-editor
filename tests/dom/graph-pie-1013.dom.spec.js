@@ -1465,7 +1465,7 @@ test('K3 쓰레기 dropShadow 값(abc)에서 「없음」을 누르면 키가 �
   expect((await dropGroup(page)).active, '전제: 패널은 「없음」을 보인다').toEqual(['none']);
   const row = await page.evaluate(() => { const g = document.getElementById('grb-drop-group'); const r = g.closest('.prop-row'); const nb = document.getElementById('grb-pie-rank-toggle').closest('.prop-row');
     return { label: r.querySelector(':scope > .prop-label')?.textContent.trim() ?? null, first: r.firstElementChild.className, nbFirst: nb.firstElementChild.className }; });
-  expect(row.label, 'Shadow 줄에 prop-label').toBe('그림자');
+  expect(row.label, 'Shadow 줄에 prop-label').toBe('Shadow');   /* ★기대 바뀜(S1 덧 · 지디 X8): 줄 라벨 영어 */
   /* ★기대 바뀜(현빈 261123 «온/오프 = 체크») — 이웃 «순위 표시»는 이제 «☐ 이름» 체크 줄(첫 칸 = label.ui-check)이라 대조가 못 된다 ⇒ Shadow 줄 첫 칸이 «이름표»인지 직접 잰다 */
   expect(row.first, '줄의 첫 칸 = 이름표(prop-label)').toMatch(/^prop-label\b/);
   expect(row.nbFirst, '[전제] 이웃 순위 표시 = 체크 줄').toMatch(/^ui-check\b/);
