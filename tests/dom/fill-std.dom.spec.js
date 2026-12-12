@@ -448,7 +448,7 @@ test('D18 그리드 블럭 배경 — 머리 ＋/− 정본 · 배경색 = 표�
   const r = await page.evaluate(() => { const s = document.getElementById('grd-bbg-section');
     return { inLayer: ['grd-bbg-color', 'grd-bbg-hex', 'grd-bbg-alpha'].every((i) => !!s.querySelector('.ui-fill-layer #' + i)), rm: document.getElementById('grd-bbg-fill-remove')?.getAttribute('aria-disabled'),
       why: document.getElementById('grd-bbg-fill-remove')?.title, add: !!document.getElementById('grd-bbg-fill-add'), toggle: !!document.getElementById('grd-bbg-toggle')?.checked }; });
-  expect(r, '★표준 줄 · 옛 id · − 산다 · 머리 ＋ 없음(켜짐) · 옛 체크 0').toEqual({ inLayer: true, rm: null, why: '칠 지우기', add: false, toggle: false });
+  expect(r, '★표준 줄 · 옛 id · − 산다 · 머리 ＋ 없음(켜짐) · 옛 체크 0').toEqual({ inLayer: true, rm: null, why: 'Remove fill', add: false, toggle: false });   /* ★기대 바뀜(S1 덧 K2 · 샤샤·지디 261212): Fill − aria·title «칠 지우기» → «Remove fill» */
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 

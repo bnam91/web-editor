@@ -308,7 +308,7 @@ function strokeStdAllow(o, n) {   // ★표준 Fill F4 — 부르는 자리(탑 
  *   옛 판엔 그 부품이 없으니 «생김»만 · 개수 = 부품 안 것만(절 밖 같은 단추는 그대로 빨강 — 내장 양성대조 ①c) · 라벨 바뀜 0(텍스트는 이미 라벨 없음 · 재설계 ⑩). */
 const FILL_STD = {
   scope: (root) => all(root).find((k) => k.attrs['data-part'] === 'fill') || null,
-  ctlAdded: [/^<button type="button" class="prop-icon-btn ui-fill-btn" id="txt-fill-(?:eye|remove)" aria-label="(?:숨기기|칠 지우기)"[^>]*>$/],
+  ctlAdded: [/^<button type="button" class="prop-icon-btn ui-fill-btn" id="txt-fill-(?:eye|remove)" aria-label="(?:숨기기|Remove fill)"[^>]*>$/],   /* ★기대 바뀜(S1 덧 K2): − aria «Remove fill» */
   idAdded: [/^txt-fill-(?:eye|remove)$/],
 };
 function fillStdAllow(n) {

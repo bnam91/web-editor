@@ -129,7 +129,7 @@ export function showAssetProperties(ab) {
       .replace('class="prop-color-field"', 'class="prop-color-field" title="그림 칠은 색 값이 없어요"')   // QA34 덧(지디) — 감싸개 title(C34 꼴 · 칩·% 는 제 title 이 이김)
       .replace('class="prop-color-hex"', 'class="prop-color-hex" readonly aria-disabled="true" title="그림 칠은 색 값이 없어요" style="opacity:var(--ui-disabled-opacity)"')   // 이름 «Image» 그대로(_fill-section focusin 이 aria-disabled 는 안 바꿈) · 흐림 = 기존 토큰
       .replace('id="asset-img-alpha"', 'id="asset-img-alpha" disabled aria-disabled="true" title="그림 투명도는 Appearance Opacity 로 고쳐요"') })
-    .replace('aria-label="칠 지우기" title="칠 지우기"', 'aria-label="이미지 제거" title="이미지 제거"')
+    .replace('aria-label="Remove fill" title="Remove fill"', 'aria-label="이미지 제거" title="이미지 제거"')
     .replace(/<button type="button" class="prop-icon-btn ui-fill-btn" id="asset-img-fill-eye"[\s\S]*?<\/button>/, (b) => `<span title="이미지 숨기기는 다음 판" style="display:inline-flex">${b.replace(' aria-disabled="true"', ' aria-disabled="true" style="opacity:var(--ui-disabled-opacity)"')}</span>`);   // QA34 3-2(지디 확정) — 눈 = 눌리는데 안 먹는 칸 금지 → aria-disabled(⛔disabled = 맥 따라 호버 title 안 뜸 · C34·281 F2) + 흐림 토큰 + 감싸개 title · 누름 = 아래 처리기 첫 줄 가드
   const bgSection = `
       <!-- ★207행 BLOCK-CONVERT ⓐ(지디 Q1 = 가) — 칠 종류: 이미지(지금 = 에셋) · 단색 = 사각형으로 바꿈(그림은 사각형 이미지 칠로 · 확인창 없이 · ⌘Z 한 칸) -->

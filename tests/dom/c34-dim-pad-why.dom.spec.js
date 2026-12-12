@@ -3,7 +3,7 @@
  *   단언: 흐린 칸(input disabled) 의 감싸개 .ui-s2-cell · 라벨 span · 끌기 손잡이 title = 까닭(손잡이에 «끌면 바뀐다» 0)
  *         · 손잡이 진짜 끌기 = 칸 값·블럭 직렬화 무변 · 칸 안 title/aria 어디에도 칸 키 «layout-pad-» 0
  *   양성대조: GD1001_ROOT=<1bc0f0c98 나무> = 빨강(감싸개·라벨·손잡이 title 없음 · aria 칸 키). */
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('@playwright/test');   const { installDimField } = require('./_dim-field.js'); test.beforeEach(async ({ page }) => { await installDimField(page); });   // S1 ④ 흐림 읽기 한 벌(지디 조건 ③ · 줄 번호 안 밀게 한 줄)
 const { bootApp } = require('./_root-harness.js');
 const { rpTab } = require('./_comp-tab.js');
 
@@ -58,7 +58,7 @@ async function reveal(page, sel) {
 const cellInfo = (page, sel) => page.evaluate((sel) => {
   const i = document.querySelector(sel), cell = i.closest('.ui-s2-cell'), grip = cell.querySelector('.prop-xy-label'), lab = cell.querySelector(':scope > span');
   const attrs = [...cell.querySelectorAll('*'), cell].flatMap((e) => ['title', 'aria-label'].map((a) => e.getAttribute(a)).filter(Boolean));
-  return { disabled: (i.disabled || i.getAttribute('aria-disabled') === 'true'), why: i.getAttribute('title') || '', cellTitle: cell.getAttribute('title'), labelTitle: lab?.getAttribute('title') ?? null,   /* ★기대 바뀜(S1 · DISABLED-TEXT-INPUT-TO-ARIA-01): 흐림 = disabled 또는 aria-disabled(글·숫자 칸 = readonly + aria-disabled) */
+  return { disabled: window.__dimState(i), why: i.getAttribute('title') || '', cellTitle: cell.getAttribute('title'), labelTitle: lab?.getAttribute('title') ?? null,   /* ★기대 바뀜(S1 · DISABLED-TEXT-INPUT-TO-ARIA-01): 흐림 = _dim-field.js __dimState(글·숫자 칸 = readonly + aria-disabled 셋 다 · 그 밖 = disabled · 반쪽 = mixed) */
     gripTitle: grip?.getAttribute('title') ?? null, aria: i.getAttribute('aria-label'), keyLeak: attrs.filter((t) => /layout-pad-/.test(t)) };
 }, sel);
 const snap = (page, sel) => page.evaluate((sel) => ({ v: document.querySelector(sel).value, block: document.getElementById(window.__c34).outerHTML.replace(/ class="[^"]*"/g, '') }), sel);
@@ -69,7 +69,7 @@ for (const C of CASES) {
     await pick(page, C.input);
     await reveal(page, C.input);
     const c = await cellInfo(page, C.input);
-    expect(c.disabled && c.why.length > 0, `[전제] ${C.input} 흐림 + 까닭 title`).toBe(true);
+    expect(c.disabled === true && c.why.length > 0, `[전제] ${C.input} 흐림 + 까닭 title`).toBe(true);
     expect({ cell: c.cellTitle, label: c.labelTitle }, '감싸개·라벨 title = 까닭').toEqual({ cell: c.why, label: c.why });
     expect(c.gripTitle || '', '손잡이 title 에 까닭').toContain(c.why);
     expect(c.gripTitle || '', '손잡이에 «끌면 바뀐다» 없음').not.toContain('끌면 바뀐다');

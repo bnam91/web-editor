@@ -4,7 +4,7 @@
  *   L2 표 — Layout 절 0 · 비율·병합·글 정렬·세로 정렬·열/행 간격·행 높이 = Component Content 절(showComp = Design 숨음 + Component 보이고 눌림)
  *   L3 프레임 — 정렬 줄 = 공용 layoutAlignHTML six([data-part=layout][data-slot=align6] > #ss-align-group 6) · Clip content = 공용 줄
  * 빨강 증명 바탕 = C7c ce86d12d8. ⛔앱 손 0. */
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('@playwright/test');   const { installDimField } = require('./_dim-field.js'); test.beforeEach(async ({ page }) => { await installDimField(page); });   // S1 ④ 흐림 읽기 한 벌(지디 조건 ③ · 줄 번호 안 밀게 한 줄)
 const { bootApp } = require('./_root-harness.js');
 const { showComp } = require('./_comp-tab.js');
 /* 탭 줄 범위 밖 패널(탭 없음) = 절 꼴만 Component · 보기 하나 → «보임»만 잰다 */
@@ -113,8 +113,8 @@ const layShape = (page) => page.evaluate(() => {
   const pad = document.querySelector('#panel-right .prop-section[data-sec="padding"]');
   const cells = g ? [...g.querySelectorAll('.prop-section[data-sec="size"] .ui-s2-cell, [data-slot="size"] .ui-s2-cell')].map((c) => ({ label: (c.querySelector(':scope > span')?.textContent || '').trim(), aria: c.querySelector('input[type="number"]')?.getAttribute('aria-label') ?? null })) : [];
   const hMode = [...(g?.querySelectorAll('select') || [])].map((x) => [...x.options].map((o) => o.textContent.trim())).flat().some((t) => /Hug/i.test(t)) || [...(g?.querySelectorAll('input') || [])].some((x) => /Hug/i.test(x.placeholder || '') || /Hug/i.test(x.value || '')) || /Hug/i.test(g?.textContent || '');   // Hug = 고르개 option · 칸 자리표시 · 막힘 글 어느 꼴이든(키 없으면 막힘 허용)
-  const padRow = pad ? [...pad.querySelectorAll('input[type="number"]')].filter((x) => x.getClientRects().length && !(x.disabled || x.getAttribute('aria-disabled') === 'true')).map((x) => x.getAttribute('aria-label')) : null;   /* ★기대 바뀜(S1 · DISABLED-TEXT-INPUT-TO-ARIA-01): 흐림 = disabled 또는 aria-disabled(글·숫자 칸 = readonly + aria-disabled) */
-  const padBlocked = pad ? [...pad.querySelectorAll('input, button, select')].filter((x) => (x.disabled || x.getAttribute('aria-disabled') === 'true') && (x.title || x.closest('[title]')?.title)).length : 0;   /* ★기대 바뀜(S1 · DISABLED-TEXT-INPUT-TO-ARIA-01): 흐림 = disabled 또는 aria-disabled(글·숫자 칸 = readonly + aria-disabled) */
+  const padRow = pad ? [...pad.querySelectorAll('input[type="number"]')].filter((x) => x.getClientRects().length && window.__dimState(x) === false).map((x) => x.getAttribute('aria-label')) : null;   /* ★기대 바뀜(S1 · DISABLED-TEXT-INPUT-TO-ARIA-01): 흐림 = _dim-field.js __dimState(글·숫자 칸 = readonly + aria-disabled 셋 다 · 그 밖 = disabled · 반쪽 = mixed) */
+  const padBlocked = pad ? [...pad.querySelectorAll('input, button, select')].filter((x) => window.__dimState(x) === true && (x.title || x.closest('[title]')?.title)).length : 0;   /* ★기대 바뀜(S1 · DISABLED-TEXT-INPUT-TO-ARIA-01): 흐림 = _dim-field.js __dimState(글·숫자 칸 = readonly + aria-disabled 셋 다 · 그 밖 = disabled · 반쪽 = mixed) */
   return { cells, hMode, padRow, padBlocked };
 });
 test('L6 인용구 12 — Layout = 글 블럭 꼴(Dimensions W·H Hug + Padding 한 줄 · 키 없는 칸 = 막힘) · Gap = Component Marks', async ({ page }) => {

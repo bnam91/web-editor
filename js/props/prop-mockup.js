@@ -65,9 +65,9 @@ export function showMockupProperties(block) {
       // 그림자
       sec('effects', effectRowHTML({ id: 'mkp-fx-shadow', label: '그림자', body: `
       <div class="prop-align-group" id="mkp-shadow-group">
-        <button class="prop-align-btn${shadow === 'none'  ? ' active' : ''}" data-val="none">없음</button>
-        <button class="prop-align-btn${shadow === 'soft'  ? ' active' : ''}" data-val="soft">부드럽게</button>
-        <button class="prop-align-btn${shadow === 'strong'? ' active' : ''}" data-val="strong">강하게</button>
+        <button class="prop-align-btn${shadow === 'none'  ? ' active' : ''}" data-val="none">None</button>
+        <button class="prop-align-btn${shadow === 'soft'  ? ' active' : ''}" data-val="soft">Soft</button>
+        <button class="prop-align-btn${shadow === 'strong'? ' active' : ''}" data-val="strong">Strong</button>
       </div>` }), { fold: std ? 'open' : undefined, headTools: fxAddOffHTML('mkp', '효과(그림자)는 늘 있다 — 단계는 줄에서') }),
     ],
   });

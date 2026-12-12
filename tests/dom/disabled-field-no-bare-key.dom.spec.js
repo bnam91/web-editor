@@ -34,7 +34,7 @@
  *     (같은 꼴 = banner02:152 · coupon:86 · zoom:52 · simple-card:388 — 고침 쪽 판단 · 이 시험은 기대 안 낮춤)
  *   가드 한 줄 뺀 4044ba35d 사본 = A 11 빨 · B 2 초(양성)
  */
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('@playwright/test');   const { installDimField } = require('./_dim-field.js'); test.beforeEach(async ({ page }) => { await installDimField(page); });   // S1 ④ 흐림 읽기 한 벌(지디 조건 ③ · 줄 번호 안 밀게 한 줄)
 const { bootApp } = require('./_root-harness.js');
 const { clickCard } = require('./_card-click.js');
 
@@ -84,7 +84,7 @@ const SCENES = [
   }, '[data-scope]:has(#grd-cellall-bg) input[data-grd-dim]'],
   ['AP _appearance:66 Corner radius 흐림(태그 묶음)', async (page) => {
     await inSec(page, "window.addLabelGroupBlock(); const b = [...sec.querySelectorAll('.label-group-block')].pop(); if (!b.id) b.id = 'dkLG'; window.deselectAll(); window.selectBlock(b.id); window.showLabelGroupProperties(b);");
-  }, '[data-part="appearance"] .ui-s2-cell[aria-disabled="true"] input[disabled]'],
+  }, '[data-part="appearance"] .ui-s2-cell[aria-disabled="true"] input[aria-disabled="true"]'],   /* ★기대 바뀜(S1 ④): 흐린 숫자 칸 = readonly + aria-disabled(native disabled 0) */
   ['LY _layout:49 H «Hug» 흐림(글 블럭)', async (page) => {
     await inSec(page, "window.addTextBlock('body'); const b = [...sec.querySelectorAll('.text-block')].pop(); if (!b.id) b.id = 'dkT'; window.deselectAll(); window.selectBlock(b.id); window.showTextProperties(b);");
   }, '#txt-height-number'],
@@ -131,7 +131,7 @@ async function pickDim(page, sel) {
     const hit = await page.evaluate((sel) => {
       const tabOf = (e) => { const c = e.closest('#panel-right .prop-section[data-sec]'); if (!c) return null; const k = c.dataset.sec, t = c.querySelector(':scope > .prop-sec-head .prop-sec-title-text')?.textContent.trim(); return k === 'content' || k === 'kind' || (k === 'special' && t !== 'GIF' && t !== 'Layout Guide') ? 'component' : 'design'; };
       const all = [...document.querySelectorAll('#panel-right ' + sel.split(',').join(', #panel-right '))];
-      const dimOf = (e) => (e.disabled ? 'disabled' : e.getAttribute('aria-disabled') === 'true' ? 'aria-disabled' : (() => { for (let a = e; a && a !== document.body; a = a.parentElement) if (getComputedStyle(a).pointerEvents === 'none') return 'pointer-events:none'; return null; })());   /* ★기대 바뀜(S1 0.9.15 · DISABLED-TEXT-INPUT-TO-ARIA-01): 글·숫자 칸 흐림 = readonly + aria-disabled(native disabled 0) — 흐림 = 둘 중 하나 */
+      const dimOf = (e) => (e.disabled ? 'disabled' : window.__dimField(e) ? 'aria-disabled+readonly' : (() => {   /* S1 ④: 글·숫자 칸 흐림 = _dim-field.js __dimField(셋 다 · OR 아님) */ for (let a = e; a && a !== document.body; a = a.parentElement) if (getComputedStyle(a).pointerEvents === 'none') return 'pointer-events:none'; return null; })());   /* ★기대 바뀜(S1 0.9.15 · DISABLED-TEXT-INPUT-TO-ARIA-01): 글·숫자 칸 흐림 = readonly + aria-disabled(native disabled 0) — 흐림 = 둘 중 하나 */
       const vis = all.find((e) => e.getClientRects().length && dimOf(e));
       if (vis) { document.querySelectorAll('[data-dk-pick]').forEach((x) => x.removeAttribute('data-dk-pick')); vis.setAttribute('data-dk-pick', ''); return { ok: true, why: dimOf(vis), tab: tabOf(vis), n: all.length }; }
       const hid = all.find((e) => dimOf(e));
@@ -174,6 +174,25 @@ for (const [name, scene, sel] of SCENES) {
     const after = await snap(page);
     console.log(`DK ${name.split(' ')[0]} why=${d.why} tab=${d.tab} ae=${ae} before=${JSON.stringify(before)} after=${JSON.stringify(after)}`);
     expect(after, `★${name} — 흐린 칸(${d.why}) 누른 뒤 F·D·T: 블럭·요소·칸 값 무변 (activeElement=${ae})`).toEqual(before);
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}
+
+/* ⓐ' 타자 무변(S1 ④ · 지디 조건 ③ⓑ): 흐린 글·숫자 칸(readonly + aria-disabled)은 눌러 초점이 가도 «9» 를 쳐서 값이 안 바뀐다 · 블럭 수 무변 */
+for (const [name, scene, sel] of SCENES.filter(([n]) => /^(LY|CH|GI|SH|SC3) /.test(n))) {
+  test(`A9 ${name} — 흐린 글·숫자 칸 누름 → «9» → 값 무변`, async ({ page }) => {
+    const errs = await base(page);
+    await scene(page); await raf(page, 3);
+    const d = await pickDim(page, sel);
+    expect(d.why, `[전제] ${name} 칸 흐림 = readonly + aria-disabled(native disabled 0)`).toBe('aria-disabled+readonly');
+    await pressDim(page);
+    const ae = await page.evaluate(() => document.activeElement?.hasAttribute('data-dk-pick') ?? false);
+    const before = await snap(page);
+    await page.keyboard.type('9'); await page.keyboard.press('Backspace'); await page.keyboard.type('9'); await raf(page, 3);   // 고정 대기 0(dom-fixed-wait-census)
+    const after = await snap(page);
+    console.log(`DK9 ${name.split(' ')[0]} focus=${ae} before=${JSON.stringify(before)} after=${JSON.stringify(after)}`);
+    expect(ae, `★${name} — 누르면 그 칸에 초점(맨 글자 단축키 안 샘)`).toBe(true);
+    expect(after, `★${name} — «9» 쳐도 칸 값·블럭 수 무변`).toEqual(before);
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }

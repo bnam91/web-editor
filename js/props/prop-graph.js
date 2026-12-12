@@ -162,7 +162,7 @@ function pieSliceRowsHTML(item) {   // 조각별 설정 줄 — 줄을 더하면
 }
 /* 1013t1C7 — Shadow 절(원형 전용): 없음 / 부드럽게 / 강하게. 모달(prop-modal.js mdl-drop-group)·확대블럭과 같은 꼴 · 같은 키(dataset.dropShadow).
  *   칠하는 일은 CSS 가 한다(css/editor-graph.css `.graph-block[data-drop-shadow] .grb-pie-svg`) — 여기는 키만 쓴다. 없음 = 키 삭제(안 만진 블럭과 같은 꼴). */
-const PIE_DROP_OPTS = [['none', '없음'], ['soft', '부드럽게'], ['strong', '강하게']];
+const PIE_DROP_OPTS = [['none', 'None'], ['soft', 'Soft'], ['strong', 'Strong']];   // S1 덧(지디): 그림자 세기 값 = cert SHADOW_LABEL 과 같은 영어
 const _pieDropOf = (ds) => (ds.dropShadow === 'soft' || ds.dropShadow === 'strong') ? ds.dropShadow : 'none';
 /* 1017t1f4 — 그림자 세기(soft/strong) 위에 x/y/blur/색상을 더 얹는다. x/y/blur 값·범위 = js/effects-shadow.js FX_SHADOW_DEFAULTS/RANGES 그대로(⛔새 수 0).
    색상은 colorFieldHTML/wireColorField(알파 내장 — 새 「불투명도」 글자 0) 로 배선한다 — 키가 없을 때 보일 기본값은 지금 켠 세기의 틴트
