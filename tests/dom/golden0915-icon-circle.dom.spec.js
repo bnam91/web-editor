@@ -28,6 +28,7 @@ test('G20-a 그림 없음 — Content 한 절 · Image 줄 끝 슬롯 «Choose i
   S(kid.has, '★20:6 icb-kid-add-kind 있음(id·option 그대로)').toBe(true);
   S(kid.options?.[0], '★20:6 첫 option «Add block…»').toBe('Add block…');
   S((kid.options || []).filter((o) => /[＋+]/.test(o)), '★20:6 글자 ＋ 0(P11 · 머리 ＋ 아이콘으로)').toEqual([]);
+  S(kid.options, '★20:6 종류 메뉴 값 넷(ctgt 20 option 갈음 · U62~U65 · PREBAKE)').toEqual(['Add block…', 'Text', 'Heading', 'Icon']);
   S(await page.evaluate(() => { const h = document.querySelector('#panel-right .prop-section[data-sec="content"] > .prop-sec-head .prop-sec-add'); return !!h && !!h.querySelector('svg'); }),
     '★20:6 Content 머리 ＋(secAdd · PLUS_ICON_SVG)').toBe(true);
   S(await page.evaluate(() => { const h = document.querySelector('#panel-right .prop-section[data-sec="content"] > .prop-sec-head .prop-sec-add'); return h ? (h.getAttribute('aria-label') || h.getAttribute('title') || '').trim() : null; }),
