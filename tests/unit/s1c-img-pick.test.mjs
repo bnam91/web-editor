@@ -202,9 +202,12 @@ test('S1c-R② pickLabel «A & B» → ⇄ aria·title 둘 다 한 번만 이스
     assert.ok(tag, `[전제] ${act} 단추`);
     const aria = /aria-label="([^"]*)"/.exec(tag)?.[1], title = /title="([^"]*)"/.exec(tag)?.[1];
     assert.equal(aria, 'A &amp; B', `${act} aria`);
-    if (title !== undefined) assert.doesNotMatch(title, /&amp;amp;/, `${act} title 두 번 이스케이프 0`);   // ★V(261212 WORDS 법): title = 짧은 동사라 pickLabel 그대로 아님 → 두 번 이스케이프만 잼
+    assert.equal(title, 'A &amp; B', `${act} title = pickLabel 그대로(한 번 이스케이프)`);   // ★V(지디 b338c5fe3 리뷰): 아닌-단언 → 같음 · 법 = pickLabel 주면 title = pickLabel
     assert.doesNotMatch(h, /&amp;amp;/, `${act} 두 번 이스케이프 0`);
   }
+  /* pickLabel 안 주면 title = «Replace»(그림 있음) · «Choose»(빈 장면) — 지디 261212 법 */
+  const t = (h, act) => /title="([^"]*)"/.exec(new RegExp(`<button[^>]*data-img-act="${act}"[^>]*>`).exec(h)?.[0] || '')?.[1];
+  assert.deepEqual([t(FULL(), 'swap'), t(EMPTY(), 'pick')], ['Replace', 'Choose']);
 });
 test('S1c-R③ Adjust 몸 빈 단추인 동안 = adjust:true 부르는 블럭 0 [지킴]', () => {
   assert.ok(has, '[전제] 파일');
