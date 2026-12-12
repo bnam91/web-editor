@@ -166,14 +166,15 @@ test('F6 절 머리 = 제목 글자만 · 몸 hidden 없음 · renderPanel 은 p
 
 test('F7 disclosureSectionHtml(하위 접기) = 바이트 그대로 · 4번째 인자는 무시(틀 판 갈래 걷음)', () => {
   const F = loadFrame();
-  /* ★3인자 골든 — 판 2852c9f44 의 산출(그리드 6절·카드가 쓰는 꼴). ⛔한 자도 고치지 마라(bt2-grid-panel-golden.json 이 같은 바이트를 품는다) */
+  /* ★3인자 골든 — 판 2852c9f44 의 산출(그리드 6절·카드가 쓰는 꼴). ⛔한 자도 고치지 마라(bt2-grid-panel-golden.json 이 같은 바이트를 품는다)
+     ★기대 바뀜(S1-add X15 · 지디): title «접기/펼치기» → «Collapse/Expand» 낱말만(foldToggleHTML 과 같은 짧은 동사) */
   const chev = (open) => F.disclosureChevronHtml(open);   // 쉐브론 바이트는 disclosure-chevron-ssot 가 따로 잠근다
   for (const open of [true, false]) {
     const three = F.disclosureSectionHtml('h', 'T', open);
     assert.equal(three, `
       <div class="prop-section-title" id="h" role="button" tabindex="0"
            style="display:flex;align-items:center;gap:6px;cursor:pointer;"
-           title="${open ? '접기' : '펼치기'}">
+           title="${open ? 'Collapse' : 'Expand'}">
         ${chev(open)}
         <span style="flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">T</span>
       </div>`, '★3인자 산출이 바뀌었다 — 그리드 골든이 깨진다');

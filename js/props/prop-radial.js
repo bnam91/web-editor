@@ -601,6 +601,6 @@ function _rdlWriteLook(block, isArc, next) {
   if (next.style === 'custom') { ds.strokeDashLen = String(Math.max(0, Number(next.dash) || 0)); ds.strokeGapLen = String(Math.max(0, Number(next.gap) || 0)); }
 }
 function _rdlPop(block, isArc, line) {
-  return { styles: [...STROKE_STYLES_SVG, ['custom', '사용자']], style: _rdlLook(block, isArc).style, styleId: 'rdl-line-style',
+  return { styles: [...STROKE_STYLES_SVG, ['custom', 'Custom']], style: _rdlLook(block, isArc).style, styleId: 'rdl-line-style',
     live: { dash: true, cap: true, join: line === 'outline' }, look: _rdlLook(block, isArc), joinWhy: STROKE_POP_WHY.noCorner };
 }

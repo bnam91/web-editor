@@ -277,3 +277,114 @@ test('S1-④ 덧 글·숫자 칸에 문자열로 끼워 넣는 네이티브 disa
   }
   assert.deepEqual(bad, []);
 });
+
+/* ── S1 덧(지디 261212 · train 90b1fd0d4 뒤 범위 빠짐 한글 둘): 칠 접기 단추 aria «Collapse fill» · 그래프 그림자 줄 라벨 «Shadow» ── */
+test('S1-③ X7 Fill 접기·펼치기 단추 aria «Collapse fill / Expand fill» · title «Collapse / Expand»(«Fill 접기·펼치기» 0)', () => {
+  const FL = SHARED_EXPORTS[path.join('js', 'props', '_fill-section.js')];
+  const on = FL.fillHeadToolsHTML({ prefix: 'x7', on: true, std: true });
+  assert.match(on, /id="x7-toggle"/, '[전제] 접기 단추');
+  /* ★V(지디 261212 X7 최종 · 공통 법): title = 짧게(Collapse / Expand) · aria = 동사 + 대상(Collapse fill / Expand fill) — 옛 단언 title «Collapse fill» 갈음 */
+  assert.deepEqual([/aria-label="([^"]*)"/.exec(on)?.[1], /title="([^"]*)"/.exec(on)?.[1]], ['Collapse fill', 'Collapse']);
+  const off = FL.fillHeadToolsHTML({ prefix: 'x7', on: false, std: true, offToggle: true });
+  assert.match(off, /aria-expanded="false"/, '[전제] 접힌 토글(펼치기) 단추');
+  assert.deepEqual([/aria-label="([^"]*)"/.exec(off)?.[1], /title="([^"]*)"/.exec(off)?.[1]], ['Expand fill', 'Expand']);
+  assert.deepEqual(['Fill 접기', 'Fill 펼치기'].filter((w) => stripComments(read('js/props/_fill-section.js')).includes(w)), [], '마크업·배선(펼침 바뀔 때 다는 aria) 다');
+});
+test('S1-③ X8 그래프 원형 그림자 줄 라벨 = «Shadow»(«그림자» 0)', () => {
+  const t = stripComments(read('js/props/prop-graph.js'));
+  assert.doesNotMatch(t, /<span class="prop-label">그림자<\/span>/);
+  assert.match(t, /<span class="prop-label">Shadow<\/span>/);
+});
+test('S1-③ X9 에셋 «어두운 막» 엔드슬롯(asset-overlay-toggle) aria «Dark overlay» · title «Overlay»(지디 261212 · 한글 0)', () => {
+  const t = stripComments(read('js/props/prop-asset.js'));
+  const m = /<button[^>]*id="asset-overlay-toggle"[^>]*>([\s\S]*?)<\/button>/.exec(t);
+  assert.ok(m, '[전제] asset-overlay-toggle 단추');
+  const tag = m[0].slice(0, m[0].indexOf('>') + 1);
+  assert.deepEqual([/aria-label="([^"]*)"/.exec(tag)?.[1], /title="([^"]*)"/.exec(tag)?.[1]], ['Dark overlay', 'Overlay']);
+  assert.doesNotMatch(m[0].replace(/<svg[\s\S]*<\/svg>/, ''), /[ㄱ-ㆎ가-힣]/, '단추 마크업 한글 0');
+});
+
+/* ── S1-add 덧(지디 261212 S1 실클릭 판정 · revert 0): ① Padding 끌기 title ② 패딩 칸 aria ③ Stroke 면별 셋째 Custom · 일반 = aria 가 id 꼴이면 빨 ── */
+const LAY = SHARED_EXPORTS[path.join('js', 'props', '_layout-section.js')];
+const padHTML = () => LAY.layoutPadSlotHTML({ xId: 'ppx', yId: 'ppy', x: 4, y: 6, max: 120 });
+test('S1-③ X10 Padding 끌기 아이콘 title «Padding · drag to change»(«— 좌우로 끌면 바뀐다» 0 · 하나 꼴)', () => {
+  const h = padHTML();
+  const tl = (id) => new RegExp(`id="${id}-scrub"[^>]*title="([^"]*)"|title="([^"]*)"[^>]*id="${id}-scrub"`).exec(h)?.slice(1).find(Boolean);
+  assert.equal(tl('ppx'), 'Padding · drag to change');
+  const ty = tl('ppy');
+  assert.ok(ty && / · drag to change$/.test(ty) && !HANGUL.test(ty), `둘째 칸 끌기 title «${ty}»(같은 꼴 · 한글 0)`);
+  assert.doesNotMatch(h, /좌우로 끌면 바뀐다/);
+});
+test('S1-③ X11 패딩 두 칸 aria = «Horizontal padding» · «Vertical padding»(칸 키 «layout-pad-y» 샘 0)', () => {
+  const ar = [...padHTML().matchAll(/<input[^>]*aria-label="([^"]*)"/g)].map((m) => m[1]);
+  assert.deepEqual(ar, ['Horizontal padding', 'Vertical padding']);
+});
+test('S1-③ X12 Stroke 면별 프리셋 셋째(custom) 낱말 = «Custom»(«사용자» 0)', () => {
+  const t = stripComments(read('js/props/_stroke-section.js'));
+  assert.equal(/\['custom',\s*'([^']*)'/.exec(t)?.[1], 'Custom');
+});
+test('S1-③ X13 일반 — 공용 Layout 부품이 낸 aria-label 에 id 꼴(소문자-하이픈) 0', () => {
+  const outs = [
+    padHTML(),
+    LAY.layoutPadSlotHTML({ xId: 'q1', x: 0, chainId: 'qc', chainOn: false }),
+    LAY.layoutPadSlotHTML({ allId: 'q2', all: 3 }),
+    LAY.layoutPadSlotHTML({ yId: 'q3', y: 2 }),
+    LAY.layoutPadSlotHTML({ na: '없음' }),
+  ];
+  const bad = outs.flatMap((h) => [...h.matchAll(/aria-label="([^"]*)"/g)].map((m) => m[1]).filter((a) => /^[a-z0-9]+(-[a-z0-9]+)+$/.test(a)));
+  assert.deepEqual(bad, []);
+});
+
+/* ── S1-add 덧 넷 더(지디 미카사 16~30 판정 261212): ② Effects 고르개 값 · ③ 절 접기 aria · ④ 체커 줄·VAR 이름 ── */
+test('S1-③ X14 Effects 고르개 값(registerFxType label) = 한글 0 · «반사» → Reflection · «그림자» → Drop shadow', () => {
+  const labs = JS.filter((f) => /^js[\\/]effects-[^\\/]+\.js$/.test(f)).flatMap((f) => [...stripComments(read(f)).matchAll(/^\s*label:\s*'([^']*)'/gm)].map((m) => [path.basename(f), m[1]]));
+  assert.ok(labs.length >= 8, `[전제] 효과 식구 label ${labs.length}`);
+  assert.deepEqual(labs.filter(([, l]) => HANGUL.test(l)), [], '한글 label');
+  const by = Object.fromEntries(labs);
+  assert.deepEqual([by['effects-reflect.js'], by['effects-shadow.js']], ['Reflection', 'Drop shadow']);
+});
+test('S1-③ X15 절 접기 단추(foldToggleHTML) — 펼침 aria «Collapse fill»·«Collapse position» title «Collapse» / 접힘 «Expand …»·«Expand»', () => {
+  const H = SHARED_EXPORTS[path.join('js', 'props', '_helpers.js')];
+  const at = (h) => [/aria-label="([^"]*)"/.exec(h)?.[1], /(?<![-\w])title="([^"]*)"/.exec(h)?.[1]];   // ★S: data-fold-title= 안 «title=» 를 안 잡게(앞이 - 면 거름)
+  assert.deepEqual(at(H.foldToggleHTML({ forId: 'f', title: 'Fill', open: true })), ['Collapse fill', 'Collapse']);
+  assert.deepEqual(at(H.foldToggleHTML({ forId: 'f', title: 'Position', open: true })), ['Collapse position', 'Collapse']);
+  assert.deepEqual(at(H.foldToggleHTML({ forId: 'f', title: 'Fill', open: false })), ['Expand fill', 'Expand']);
+  assert.doesNotMatch(stripComments(read('js/props/_helpers.js')), /'접기'|'펼치기'| 접기'| 펼치기'/, '배선이 다시 다는 접기·펼치기 한글 0');
+});
+test('S1-③ X16 체커 줄 라벨 «Checker» · 버튼 «Hide checker»(«체커»·«체크 배경 끄기» 0)', () => {
+  const files = ['js/props/prop-asset.js', 'js/props/prop-frame.js', 'js/props/prop-section.js'];
+  const bad = files.flatMap((f) => { const t = stripComments(read(f)).replace(/pushHistory\?\.\([^)]*\)/g, ''); return ['>체커<', '체크 배경 끄기'].filter((w) => t.includes(w)).map((w) => `${f}:${w}`); });
+  assert.deepEqual(bad, []);
+  assert.match(stripComments(read('js/props/prop-frame.js')), /Hide checker/);
+  assert.ok(files.every((f) => />Checker</.test(stripComments(read(f)))), '세 패널 줄 라벨 Checker');
+});
+test('S1-③ X17 색 변수 칩 이름 = Primary · Secondary · Accent(«메인·보조·강조» 0)', () => {
+  const m = /const VAR_LABELS = \{([^}]*)\}/.exec(stripComments(read('js/props/color-var-chips.js')));
+  assert.ok(m, '[전제] VAR_LABELS');
+  const kv = Object.fromEntries([...m[1].matchAll(/(\w+):\s*'([^']*)'/g)].map((x) => [x[1], x[2]]));
+  assert.deepEqual([kv.primary, kv.secondary, kv.accent], ['Primary', 'Secondary', 'Accent']);
+});
+test('S1-③ X18 Stroke 끝점 맞바꿈(ends-swap) title «Swap» · aria «Swap start and end»(지디 ends-swap 공통 법 · title 짧게)', () => {
+  const t = stripComments(read('js/props/_stroke-section.js'));
+  const tag = /<button[^>]*class="[^"]*ui-ends-swap[^"]*"[^>]*>/.exec(t)?.[0];
+  assert.ok(tag, '[전제] ends-swap 단추');
+  assert.deepEqual([/aria-label="([^"]*)"/.exec(tag)?.[1], /(?<![-\w])title="([^"]*)"/.exec(tag)?.[1]], ['Swap start and end', 'Swap']);
+});
+
+/* ── S1-add 덧 셋(지디 261212 · QUEUE ★): 아이콘 단추 title 짧게 · aria 동사+대상 ── */
+const btnAt = (rel, idRe) => { const t = stripComments(read(rel)); const tag = new RegExp(`<button[^>]*id="${idRe}"[^>]*>`).exec(t)?.[0]; return tag ? [/aria-label="([^"]*)"/.exec(tag)?.[1], /(?<![-\w])title="([^"]*)"/.exec(tag)?.[1]] : null; };
+test('S1-③ X19 그림자 줄 지우기(row-del) title «Remove» · aria «Remove shadow»', () => {
+  const r = btnAt('js/effects-shadow.js', "\\$\\{_rowId\\(P, i, 'row-del'\\)\\}");
+  assert.ok(r, '[전제] row-del 단추');
+  assert.deepEqual(r, ['Remove shadow', 'Remove']);
+});
+test('S1-③ X20 표 칸 배경 지우기(tblc-bg-clear) title «Clear» · aria «Clear cell fill»', () => {
+  const r = btnAt('js/props/prop-table-cell.js', 'tblc-bg-clear');
+  assert.ok(r, '[전제] tblc-bg-clear 단추');
+  assert.deepEqual(r, ['Clear cell fill', 'Clear']);
+});
+test('S1-③ X21 페이지 칼럼 단추(page-grid-opts-btn) title «Columns» · aria «Columns and gutter»', () => {
+  const r = btnAt('js/props/prop-page.js', 'page-grid-opts-btn');
+  assert.ok(r, '[전제] page-grid-opts-btn 단추');
+  assert.deepEqual(r, ['Columns and gutter', 'Columns']);
+});

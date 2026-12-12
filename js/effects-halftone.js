@@ -249,7 +249,7 @@ function _wireCard(el, P, again) {
 
 registerFxType({
   key: 'halftone',
-  label: '하프톤',
+  label: 'Halftone',   // S1-add ✗16(지디): Effects 고르개 값 영어(8910 effects 낱말 · 표에 없는 것 = 같은 꼴 영어 이름)
   supports: _isImageAsset,   // 정지 그림 에셋만(GIF·영상 0)
   has: (el) => fxHalftoneOf(el).state !== 'none',
   add: (el) => setFxHalftone(el, { state: 'on', ...HT_DEFAULTS }),

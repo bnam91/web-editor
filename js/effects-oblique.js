@@ -184,7 +184,7 @@ function _wireObliqueCard(tb, P, again) {
 
 registerFxType({
   key: 'oblique',
-  label: '오블리크',
+  label: 'Oblique',   // S1-add ✗16(지디): Effects 고르개 값 영어(8910 effects 낱말 · 표에 없는 것 = 같은 꼴 영어 이름)
   supports: (el) => !!(el && el.classList && el.classList.contains('text-block')
     && !el.classList.contains('liner-block') && !el.classList.contains('speech-bubble-block') && _contentOf(el)),
   has:  (el) => fxObliqueOf(el).state !== 'none',

@@ -652,7 +652,7 @@ function _wireFtCard(tb, P, again) {
    ★이 한 벌이 전부다 — 목록·＋·접힘·배선은 ★명부가 한다(패널 파일 ★0줄 변경). */
 registerFxType({
   key: 'freetransform',
-  label: '자유변형',
+  label: 'Free transform',   // S1-add ✗16(지디): Effects 고르개 값 영어(8910 effects 낱말 · 표에 없는 것 = 같은 꼴 영어 이름)
   /* ★텍스트만 — ⛔허용 목록으로 적는다(막는 목록은 블럭이 늘면 샌다 · js/effects-glow.js:207 과 같은 결).
      곡선(liner)·말풍선은 글자칸 구조가 달라 뺀다.
      잠그는 자 = `Registry_mirror`(도형·에셋·프레임엔 ★안 뜬다). */

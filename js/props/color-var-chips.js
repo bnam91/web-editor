@@ -21,9 +21,9 @@ export function getColorVars() {
 
 // 사람이 읽기 좋은 라벨(없으면 변수명 그대로). 기본 3종만 한글 매핑.
 const VAR_LABELS = {
-  primary:   '메인',
-  secondary: '보조',
-  accent:    '강조',
+  primary:   'Primary',     // S1-add ④(지디): VAR 칩 이름 영어
+  secondary: 'Secondary',
+  accent:    'Accent',
 };
 
 /** CSS 값에서 var(--color-<name>) 의 name을 추출. 아니면 null. */

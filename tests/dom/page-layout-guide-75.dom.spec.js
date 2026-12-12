@@ -54,7 +54,7 @@ test('G1 Layout Guide 절 — 머리 접기 단추 · «그리드 가이드» �
   await expect(es, '엔드슬롯(layoutguide_v1.4)').toHaveCount(1);
   expect(await es.evaluate((b) => ({ part: b.dataset.part, ctl: b.getAttribute('aria-controls'), label: b.getAttribute('aria-label'),
     sameRow: b.closest('.prop-row') === document.getElementById('page-grid-on').closest('.prop-row') })),
-  '엔드슬롯 = 그리드 가이드 줄 끝 · 칼럼·거터 줄 여닫이').toEqual({ part: 'end-slot', ctl: 'page-grid-opts', label: '칼럼 · 거터', sameRow: true });
+  '엔드슬롯 = 그리드 가이드 줄 끝 · 칼럼·거터 줄 여닫이').toEqual({ part: 'end-slot', ctl: 'page-grid-opts', label: 'Columns and gutter', sameRow: true });   /* ★기대 바뀜(S1-add · 지디 공통 법): aria 동사/대상 영어 · title «Columns» */
   expect(await es.getAttribute('aria-pressed'), '처음 닫힘').toBe('false');
   expect(await shown(page, '#page-grid-cols'), '처음 = 칼럼·거터 줄 숨음').toBe(false);
   expect(errs).toEqual([]);

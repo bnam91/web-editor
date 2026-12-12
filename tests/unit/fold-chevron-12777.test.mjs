@@ -25,8 +25,8 @@ test('C1 접힘 = 아래 셰브론 · 펼침 = 위 셰브론 · ＋/− 0 · 글
   assert.ok(c.includes(`d="${DN}"`), `★접힘 그림이 아래 셰브론이 아니다: ${c}`);
   assert.ok(o.includes(`d="${UP}"`), `★펼침 그림이 위 셰브론이 아니다: ${o}`);
   for (const h of [c, o]) assert.ok(!/M6 2v8M2 6h8|d="M2 6h8"/.test(h), `★＋/− 그림이 남았다: ${h}`);
-  assert.match(c, /aria-expanded="false" aria-label="Position 펼치기" title="Position 펼치기">/, '[지킴] 접힘 글·aria');
-  assert.match(o, /aria-expanded="true" aria-label="Position 접기" title="Position 접기">/, '[지킴] 펼침 글·aria');
+  assert.match(c, /aria-expanded="false" aria-label="Expand position" title="Expand">/, '[지킴] 접힘 글·aria');
+  assert.match(o, /aria-expanded="true" aria-label="Collapse position" title="Collapse">/, '[지킴] 펼침 글·aria');   // ★기대 바뀜(S1-add ③ · 지디)
 });
 
 test('C2 그림 바이트 = prop-grid.js _GRD_FOLD_DN/UP(새 그림 0)', () => {
@@ -79,8 +79,8 @@ test('C5 표준 Fill 머리 토글 그림 = 셰브론(켬 = 위 · 끔/접힘 = 
     '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 4.5 6 7.5l3-3"/></svg>'], '[전제] 그리드 셰브론 = 표준 fill_v1.15 MKPART.fold 바이트');
   const on = F.fillHeadToolsHTML({ prefix: 'sec-fill', on: true, std: true });
   const off = F.fillHeadToolsHTML({ prefix: 'ss-fill', on: false, std: true, offToggle: true });
-  assert.match(on, /id="sec-fill-toggle" data-part="end-slot" data-std-form="" aria-expanded="true" aria-label="Fill 접기" title="Fill 접기">/, '[지킴] 켬 토글 id·aria·글');
-  assert.match(off, /id="ss-fill-add" data-part="end-slot" data-std-form="" aria-expanded="false" aria-label="Fill 펼치기" title="Fill 펼치기">/, '[지킴] 끔 토글 id·aria·글');
+  assert.match(on, /id="sec-fill-toggle" data-part="end-slot" data-std-form="" aria-expanded="true" aria-label="Collapse fill" title="Collapse">/, '[지킴] 켬 토글 id·aria·글');   // ★기대 바뀜(S1 덧 · 지디 X7): aria 동사+대상 · title 짧은 동사
+  assert.match(off, /id="ss-fill-add" data-part="end-slot" data-std-form="" aria-expanded="false" aria-label="Expand fill" title="Expand">/, '[지킴] 끔 토글 id·aria·글');   // ★기대 바뀜(S1 덧 · 지디 X7)
   assert.ok(on.endsWith(`>${up}</button>`), `★켬(펼침) 토글 그림 ≠ 위 셰브론: ${on}`);
   assert.ok(off.endsWith(`>${dn}</button>`), `★칠 없음(접힘) 토글 그림 ≠ 아래 셰브론: ${off}`);
   for (const old of [F.fillHeadToolsHTML({ prefix: 'x-fill', on: false }), F.fillHeadToolsHTML({ prefix: 'x-fill', on: false, std: true })])

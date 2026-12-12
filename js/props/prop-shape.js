@@ -1519,7 +1519,7 @@ function _shapePop(block, w) {
   const type = block.dataset.shapeType || 'rectangle', look = readLook(block.dataset, shapeLookDefault(type));
   const d = look.style === 'custom' ? { dash: look.dash, gap: look.gap } : derivedDash(w);
   const corner = !_SHAPE_NO_CORNER.test(type);
-  return { styles: [...STROKE_STYLES_SVG, ['custom', '사용자']], style: look.style, live: { dash: true, cap: true, join: corner },
+  return { styles: [...STROKE_STYLES_SVG, ['custom', 'Custom']], style: look.style, live: { dash: true, cap: true, join: corner },
     look: { ...look, dash: d.dash, gap: d.gap }, joinWhy: STROKE_POP_WHY.noCorner };
 }
 /* 단계 4-2b — 사각형만 면별(변마다 선 · block-factory _shapeInnerSVG) · 그 밖 도형은 □ 없음(꼭짓점·변이 사각형 네 변이 아님) */

@@ -3452,7 +3452,7 @@ function _grdWireWidth(block) {
     number.title = `${mode?.value === 'fill' ? 'Fill — 담는 그릇 폭을 따라 비어 있다 · 숫자를 치면 Fixed. ' : ''}그리드 블럭 자체의 너비(px, ${GRID_WIDTH_MIN}~${wMax} — 담는 그릇 폭까지). 비우면 자동(100%)`;   // g3#7 — 회색 빈 칸의 까닭
     /* 라벨 끌기(옛 슬라이더 자리) — 놓을 때 change 한 번 = 아래 확정 길 한 번(이력 한 칸) · 자동(빈 칸)에서 잡으면 지금 그려진 폭에서 시작 */
     const scrub = document.getElementById('grd-width-number-scrub');
-    scrub?.addEventListener('pointerdown', () => { if (String(number.value).trim() === '') number.value = String(clamp(block.offsetWidth || GRID_WIDTH_MIN)); });
+    scrub?.addEventListener('pointerdown', () => { if (isFieldOff(number)) return; if (String(number.value).trim() === '') number.value = String(clamp(block.offsetWidth || GRID_WIDTH_MIN)); });   // S1-add ✗22(지디·탑): 흐린 칸 = 값 안 씀(공용 isFieldOff · wireNumberScrub 거름과 같음)
     wireNumberScrub(scrub, number, { min: GRID_WIDTH_MIN, max: wMax });
     /* ⛔입력 «도중»(input)엔 안 쓴다 — 「500」을 치는 길에 「5」가 40 으로 죄여 그려진다. 확정(change = Enter·포커스 이탈) 때 한 번. */
     number.addEventListener('change', () => {

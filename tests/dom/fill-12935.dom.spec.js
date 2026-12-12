@@ -38,7 +38,7 @@ for (const [nn, add, cls, p, hexId] of [['28', 'addFrameBlock()', 'frame-block',
     await open(page, nn, add, cls);
     await clickEl(page, `document.getElementById('${p}-remove')`); await settle(page, nn);   // 칠 없음 장면 = 줄 끝 −(옛 길)
     const s0 = await head(page, hexId); console.log(`DBG T1 ${nn} s0 ` + JSON.stringify(s0));
-    expect(s0.bs, '★칠 없음 머리 = 접힌 토글 하나(＋ 꼴 클래스 0 · id 남김)').toEqual([{ id: `${p}-add`, cls: 'prop-chain-btn', exp: 'false', lab: 'Fill 펼치기' }]);
+    expect(s0.bs, '★칠 없음 머리 = 접힌 토글 하나(＋ 꼴 클래스 0 · id 남김)').toEqual([{ id: `${p}-add`, cls: 'prop-chain-btn', exp: 'false', lab: 'Expand fill' }]);   /* ★기대 바뀜(S1 덧 · 지디 X7): 칠 접힌 토글 aria «Fill 펼치기» → «Expand fill» */
     await clickEl(page, `document.getElementById('${p}-add')`); await settle(page, nn);
     const s1 = await head(page, hexId); console.log(`DBG T1 ${nn} s1 ` + JSON.stringify(s1));
     expect([s1.hex !== null, s1.hid, s1.bs && s1.bs.map((b) => [b.id, b.exp])], '★켬 = 칠 생김 · 토글 열림').toEqual([true, null, [[`${p}-toggle`, 'true']]]);

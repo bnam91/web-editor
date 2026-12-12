@@ -330,7 +330,7 @@ export const STROKE_ENDS = Object.freeze([['none', 'None'], ['round', 'Round'], 
 export function endsSlotHTML({ prefix, start, end }) {
   const sel = (id, field, cur, label) => `<div class="ui-s2-cell"><span>${label}</span><select class="prop-select" id="${prefix}-${id}" data-part="select" data-field="${field}" aria-label="${label}">${STROKE_ENDS.map(([v, t]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${t}</option>`).join('')}</select></div>`;
   return `<div class="ui-stroke-slot" data-slot="below" data-slot-kind="stroke-ends">
-        <div class="ui-s2-main ui-ends-row prop-row">${sel('start', 'stroke-start', start, 'Start point')}${sel('end', 'stroke-end', end, 'End point')}<button type="button" class="prop-type-btn ui-ends-swap" id="${prefix}-ends-swap" data-action="stroke-ends-swap" aria-label="Swap start and end" title="Swap start and end">${SWAP_ICON_SVG}</button></div>
+        <div class="ui-s2-main ui-ends-row prop-row">${sel('start', 'stroke-start', start, 'Start point')}${sel('end', 'stroke-end', end, 'End point')}<button type="button" class="prop-type-btn ui-ends-swap" id="${prefix}-ends-swap" data-action="stroke-ends-swap" aria-label="Swap start and end" title="Swap">${SWAP_ICON_SVG}</button></div>
       </div>`;
 }
 /** adapter = { read() → {start,end} · write({start,end}) · commit() } · 이력 = 바꿀 때마다 한 칸 */
