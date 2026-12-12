@@ -44,3 +44,15 @@ test('G0h table — Content 작은 제목 «Header» 아래 Merge · Size', asyn
     expect.soft([...new Set(got)], `★ctgt:${m.line} ${m.sel} = Content 안 작은 제목 «${m.sub}» 아래`).toEqual([m.sub]);
   }
 });
+
+
+/* G0c — 칼럼 색 줄(ctgt 30:12 · 지디 261212 조건부 OK): 줄 라벨 «Column N» 하나 · 칩 둘마다 aria = 전체 이름(«Column N fill» · «Column N text color») · 정확히 같음(soft 아님)
+ *   칩 aria = 색 input(id 지킴 tbl-col-bg/fg-<i>) 제 aria-label · 없으면 그 칩 .prop-color-field 의 aria-label 든 칸 */
+const CHIPS = [{"line": 12, "id": "tbl-col-bg-0", "aria": "Column 1 fill"}, {"line": 12, "id": "tbl-col-fg-0", "aria": "Column 1 text color"}, {"line": 12, "id": "tbl-col-bg-1", "aria": "Column 2 fill"}, {"line": 12, "id": "tbl-col-fg-1", "aria": "Column 2 text color"}, {"line": 12, "id": "tbl-col-bg-2", "aria": "Column 3 fill"}, {"line": 12, "id": "tbl-col-fg-2", "aria": "Column 3 text color"}];
+const chipAria = (page, id) => page.evaluate((id) => { const e = document.getElementById(id); if (!e) return null;
+  return e.getAttribute('aria-label') || e.closest('.prop-color-field')?.querySelector('[aria-label]')?.getAttribute('aria-label') || ''; }, id);
+test('G0c table(colored) — Column Colors 칩 aria 전체 이름', async ({ page }) => {
+  await openC7(page, "addTableBlock({ headers: ['A', 'B', 'C'], rows: [['1', '2', '3'], ['4', '5', '6']] })", 'table-block'); await rpTab(page, 'component');
+  await page.locator('#tbl-style-select').selectOption('colored'); await page.locator('#tbl-col-bg-0').waitFor({ state: 'attached' }); await rpTab(page, 'component');
+  for (const c of CHIPS) expect(await chipAria(page, c.id), `★ctgt:${c.line} #${c.id} aria`).toBe(c.aria);
+});
