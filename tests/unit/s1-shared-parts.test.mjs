@@ -1,0 +1,148 @@
+/* s1-shared-parts — 0.9.15 S1 «공용 부품» (지디 261212 · 만든 손 = 네갭 · 시험 손 = 샤샤 · 고침 0)
+ *   ① MINUS · SWAP_ICON · MORE_ICON = export(복사 0) — 이름은 안 묶음 · «그 svg 글 그대로를 내보내는 export 가 js/props/_*.js 에 있다»
+ *   ② 새 아이콘 일곱(dice·redraw·reset·moveUp·moveDown·endBar·endSlash) = js/props/_helpers.js 한 곳 export · 블럭 파일 정의 0
+ *      몸 = srv ~/Downloads/goditor-0915-comp/NEW-ICON-SVG-pos-0915.html ICONS(글자 그대로) · swap = SWAP_ICON 그대로(①)
+ *      ★labelOutside·Below·Inside·None = 보류(현빈 14866 ⓑ 미정) — 몸이든 이름이든 js 에 있으면 빨강
+ *   ③ Design 라벨 영어(시트 171 DESIGN-LABEL-WORDS-UNIFY-01) — STROKE_STYLES_CSS 보이는 글 = Solid·Dashed·Dotted(값 키 무변)
+ *      · Effects 머리 FX_ADD_HEAD_LABEL · Fill 체커 끝 슬롯 aria = 한글 0(0914-KNOWN-ISSUES.md:20 목록 중 소스 상수로 잴 수 있는 것)
+ *   ④ 흐림 = aria-disabled 규약(시트 176 DISABLED-TEXT-INPUT-TO-ARIA-01 · 자리 11 = 6db4f8248 grep 으로 맞춤)
+ *      글·숫자 칸 <input> 에 네이티브 disabled 0 · prop-grid 흐림 두 곳 el.disabled = true 0 · Fill 색 칸 흐림 pointer-events:none 0(까닭 title 보임)
+ *      · 0.9.14 editor.js 맨 글자 가드(_dimPressed)는 그대로 남음
+ *   ⛔값을 손으로 적어 견주지 않는 곳: ①의 기준 글 = 바탕 6db4f8248 소스의 그 const 글(아래 REF) — «그대로 export» 를 잰다.
+ *   바탕 6db4f8248 = 빨강(①②③④ · ⑤ 지킴 둘은 초록) · 네갭 nk/0915-comp-S1 위에서 초록이 목표. */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+const walk = (dir) => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((d) => d.isDirectory() ? walk(path.join(dir, d.name)) : d.name.endsWith('.js') ? [path.join(dir, d.name)] : []);
+const JS = walk('js');
+const PROPS_SHARED = JS.filter((f) => /^js[\\/]props[\\/]_[^\\/]+\.js$/.test(f));
+
+/* 모듈을 vm 에 올려 export 값을 «진짜로» 받는다(.js = CJS 로 읽혀 import() 못 함 · import 줄은 걷음 — 머리에서 부르는 것 0 인 공용 파일만) */
+function exportsOf(rel) {
+  let src = read(rel);
+  const names = [...src.matchAll(/^export\s+(?:const|let|var|function\*?|class)\s+([A-Za-z_$][\w$]*)/gm)].map((m) => m[1]);
+  const listed = [...src.matchAll(/^export\s*\{([^}]*)\}/gm)].flatMap((m) => m[1].split(',').map((s) => s.trim().split(/\s+as\s+/)).filter((p) => p[0]));
+  src = src.replace(/^import[\s\S]*?from\s*['"][^'"]+['"];?/gm, '').replace(/^export\s*\{[^}]*\};?/gm, '').replace(/^export\s+(default\s+)?/gm, '');
+  const stub = new Proxy(function () {}, { get: (t, k) => (k === 'readyState' ? 'complete' : k === Symbol.toPrimitive ? () => '' : stub), apply: () => null });   // 머리에서 도는 boot() 류가 DOM 을 만져도 안 죽게(값은 안 씀)
+  const ctx = { window: stub, document: stub, navigator: stub, requestAnimationFrame: () => 0, setTimeout: () => 0, console };
+  const pairs = names.map((n) => [n, n]).concat(listed.map(([a, b]) => [b || a, a])).map(([k, v]) => `${JSON.stringify(k)}: typeof ${v} === 'undefined' ? undefined : ${v}`);   // export { X } from … = 걷은 import 라 없음
+  vm.runInNewContext(`${src}\n;globalThis.__x = { ${pairs.join(', ')} };`, ctx, { filename: rel });
+  return ctx.__x;
+}
+const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1');
+
+/* ── ① ─────────────────────────────────────────────────────────────── */
+const REF = {   // 바탕 6db4f8248 의 그 const 글 그대로(_fill-section.js:14 · _stroke-section.js:330 · :66)
+  MINUS: '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 6h8"/></svg>',
+  SWAP_ICON: '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h8M8 2l2 2-2 2M10 8H2M4 6L2 8l2 2"/></svg>',
+  MORE_ICON: null,   // 아래에서 바탕 꼴 그대로 읽음(글이 길어 한 줄 옮김 실수 막기 · 그 줄이 없어졌으면 export 쪽에서 찾음)
+};
+{
+  const m = /const MORE_ICON = '([^']+)'/.exec(read('js/props/_stroke-section.js')) || /export const MORE_ICON = '([^']+)'/.exec(read('js/props/_stroke-section.js'));
+  REF.MORE_ICON = m ? m[1] : null;
+}
+const SHARED_EXPORTS = Object.fromEntries(PROPS_SHARED.map((f) => [f, exportsOf(f)]));
+for (const [name, svg] of Object.entries(REF)) {
+  test(`S1-① ${name} — 그 svg 글 그대로 내보내는 export 가 js/props/_*.js 에 있다`, () => {
+    assert.ok(svg, `[전제] ${name} 기준 글을 못 읽음`);
+    const hit = Object.entries(SHARED_EXPORTS).flatMap(([f, x]) => Object.entries(x).filter(([, v]) => v === svg).map(([k]) => `${f}:${k}`));
+    assert.ok(hit.length >= 1, `${name} export 0 — 지금 const(수출 0)`);
+  });
+  test(`S1-① ${name} — 복사 0(그 svg 글 = js 안 한 곳)`, () => {
+    const at = JS.filter((f) => stripComments(read(f)).includes(svg));
+    assert.equal(at.length, 1, `${name} 글 자리 ${JSON.stringify(at)}`);
+  });
+}
+
+/* ── ② ─────────────────────────────────────────────────────────────── */
+const F = 'fill="currentColor" stroke="none"';
+const NEW = {   // NEW-ICON-SVG-pos-0915.html ICONS 글자 그대로(${F} 만 풀어 씀)
+  dice: `<rect x="2.5" y="2.5" width="11" height="11" rx="2.5"/><circle cx="5.6" cy="5.6" r="1.1" ${F}/><circle cx="8" cy="8" r="1.1" ${F}/><circle cx="10.4" cy="10.4" r="1.1" ${F}/>`,
+  redraw: '<path d="M13 8a5 5 0 1 1-1.6-3.7"/><polyline points="11.8,1.8 11.6,4.5 8.9,4.4"/>',
+  reset: '<path d="M3 8a5 5 0 1 0 1.6-3.7"/><polyline points="4.2,1.8 4.4,4.5 7.1,4.4"/>',
+  moveUp: '<path d="M8 13V3.5"/><polyline points="4.5,7 8,3.5 11.5,7"/>',
+  moveDown: '<path d="M8 3v9.5"/><polyline points="4.5,9 8,12.5 11.5,9"/>',
+  endBar: '<path d="M2 8h9.5"/><path d="M12.5 3.5v9"/>',
+  endSlash: '<path d="M2 8h9"/><path d="M10 12.5 14 3.5"/>',
+};
+const A = 'fill="currentColor" stroke="none" opacity=".35"';
+const HELD = {   // 보류 넷 — 있으면 빨강
+  labelOutside: `<circle cx="8" cy="10" r="3.5"/><rect x="4" y="1.8" width="8" height="2.2" rx="1.1" ${A}/>`,
+  labelBelow: `<circle cx="8" cy="6" r="3.5"/><rect x="4" y="12" width="8" height="2.2" rx="1.1" ${A}/>`,
+  labelInside: '<path d="M5.4 6.6h5.2M5.4 9.4h3.4"/>',
+  labelNone: '<circle cx="8" cy="8" r="4.5"/><path d="M2.5 13.5 13.5 2.5"/>',
+};
+const HELPERS = SHARED_EXPORTS[path.join('js', 'props', '_helpers.js')];
+for (const [key, body] of Object.entries(NEW)) {
+  test(`S1-② ${key} — js/props/_helpers.js export 한 곳(svg 몸 그대로)`, () => {
+    const hit = Object.entries(HELPERS).filter(([, v]) => typeof v === 'string' && v.includes(body)).map(([k]) => k);
+    assert.equal(hit.length, 1, `_helpers.js 에서 ${key} 몸을 담은 export ${JSON.stringify(hit)}`);
+    assert.match(HELPERS[hit[0]], /^<svg\b[^>]*viewBox="0 0 16 16"[^>]*>[\s\S]*<\/svg>$/, `${key} = 온 svg(viewBox 16)`);
+  });
+  test(`S1-② ${key} — 블럭 파일 안 정의 0(몸 글 = js 안 _helpers.js 한 곳)`, () => {
+    const at = JS.filter((f) => stripComments(read(f)).includes(body));
+    assert.deepEqual(at, [path.join('js', 'props', '_helpers.js')]);
+  });
+}
+for (const [key, body] of Object.entries(HELD)) {
+  test(`S1-② 보류 ${key} — 몸·이름 다 js 에 0 [지킴]`, () => {
+    const at = JS.filter((f) => { const s = stripComments(read(f)); return s.includes(body) || new RegExp(`\\b${key}\\b|\\b${key.replace(/[A-Z]/g, (c) => '_' + c).toUpperCase()}`).test(s); });
+    assert.deepEqual(at, [], `보류 아이콘 ${key} 이 들어감`);
+  });
+}
+
+/* ── ③ ─────────────────────────────────────────────────────────────── */
+const HANGUL = /[ㄱ-ㆎ가-힣]/;
+test('S1-③ STROKE_STYLES_CSS 보이는 글 = Solid · Dashed · Dotted(값 키 solid·dashed·dotted 무변)', () => {
+  const x = JSON.parse(JSON.stringify(SHARED_EXPORTS[path.join('js', 'props', '_stroke-section.js')].STROKE_STYLES_CSS));   // vm 쪽 배열 = 다른 realm → deepEqual 전에 옮김
+  assert.deepEqual(x.map(([v]) => v), ['solid', 'dashed', 'dotted'], '[전제] 값 키');
+  assert.deepEqual(x.map(([, t]) => t), ['Solid', 'Dashed', 'Dotted']);
+});
+test('S1-③ Effects 머리 FX_ADD_HEAD_LABEL = 한글 0', () => {
+  const m = /export const FX_ADD_HEAD_LABEL = '([^']*)'/.exec(read('js/effects-registry.js'));
+  assert.ok(m, '[전제] FX_ADD_HEAD_LABEL 상수');
+  assert.doesNotMatch(m[1], HANGUL, `지금 «${m[1]}»`);
+});
+test('S1-③ Fill 체커 끝 슬롯 aria-label = 한글 0', () => {
+  const f = SHARED_EXPORTS[path.join('js', 'props', '_fill-section.js')].checkerToneEndSlotHTML;
+  assert.equal(typeof f, 'function', '[전제] checkerToneEndSlotHTML export');
+  for (const dark of [false, true]) {
+    const aria = /aria-label="([^"]*)"/.exec(f({ id: 'x', dark }))?.[1] ?? '';
+    assert.doesNotMatch(aria, HANGUL, `dark=${dark} aria «${aria}»`);
+  }
+});
+
+/* ── ④ ─────────────────────────────────────────────────────────────── */
+test('S1-④ 글·숫자 칸 <input type=text|number> 에 네이티브 disabled 0(js/props · 시트 176 자리 9)', () => {
+  const bad = [];
+  for (const f of JS.filter((p) => p.startsWith(path.join('js', 'props')))) {
+    const s = read(f);
+    for (const m of s.matchAll(/<input\b[^>]*>/g)) {
+      const tag = m[0];
+      if (!/type="(text|number)"/.test(tag)) continue;
+      if (/(^|[^-\w])disabled\b/.test(tag.replace(/aria-disabled="[^"]*"/g, ''))) bad.push(`${f}:${s.slice(0, m.index).split('\n').length}`);
+    }
+  }
+  assert.deepEqual(bad, []);
+});
+test('S1-④ prop-grid 흐림(grdDim) 두 곳 = el.disabled = true 0(aria-disabled 만)', () => {
+  const lines = read('js/props/prop-grid.js').split('\n').map((l, i) => [i + 1, l]).filter(([, l]) => /dataset\.grdDim\s*=/.test(l) && /\bel\.setAttribute\('aria-disabled'/.test(l));
+  assert.ok(lines.length >= 2, `[전제] 흐림 줄 ${lines.length}`);
+  assert.deepEqual(lines.filter(([, l]) => /\bel\.disabled\s*=\s*true/.test(l)).map(([n]) => `prop-grid.js:${n}`), []);
+});
+test('S1-④ Fill 색 칸 흐림 = pointer-events:none 0(까닭 title 보임 · editor-props.css)', () => {
+  const css = read('css/editor-props.css');
+  const bad = [...css.matchAll(/([^{}]*\.prop-color-field\[aria-disabled="true"\][^{}]*)\{([^}]*)\}/g)].filter((m) => /pointer-events\s*:\s*none/.test(m[2])).map((m) => m[1].trim().slice(-80));
+  assert.deepEqual(bad, []);
+});
+test('S1-④ 0.9.14 editor.js 맨 글자 가드(_dimPressed) 그대로 [지킴]', () => {
+  const s = read('js/editor.js');
+  assert.match(s, /let _dimPressed = false;/);
+  assert.match(s, /if \(!e\.altKey && _dimPressed\) return;/);
+});
