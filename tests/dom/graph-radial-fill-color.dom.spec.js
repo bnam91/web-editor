@@ -36,6 +36,6 @@ test('R2 [음성] 막대 — 라벨 색 칸은 옛 길 그대로(그려진 색)'
   const { errs, r } = await open(page, 'bar-v', '.grb-bar-label');
   /* 막대는 값 라벨·카테고리 라벨 색이 달라 «라벨 색상»(합친 칸) = Mix(E149 규약) — 카테고리 칸이 그려진 카테고리 라벨 색 */
   expect(r.xlabel && r.xlabel.hex.toUpperCase(), '★막대 카테고리 칸 = 그려진 색').toBe(hex6(r.drawn));
-  expect(r.label && r.label.ph, '[지킴] 합친 라벨 칸 = Mix(값·카테고리 색 다름)').toBe('Mix');
+  expect(r.label && r.label.ph, '[지킴] 합친 라벨 칸 = 정해지지 않음(값·카테고리 색 다름 · 키 없는 기본 = «Default» · 지디 09:1x 기대 바뀜 · 옛 «Mix»)').toBe('Default');
   expect(errs).toEqual([]);
 });

@@ -68,7 +68,10 @@ for (const bg of ['#ffffff', '#111111']) for (const type of ['bar-v', 'bar-h', '
       }
       const lf = await fieldVal(page, 'grb-label');
       const mixed = rgbOf(d.vlabel).join() !== rgbOf(d.xlabel).join();
-      if (lf !== (mixed ? '[Mix]' : hex6(d.xlabel))) bad.push(`${preset} grb-label: 칸 ${lf} ≠ ${mixed ? 'Mix' : hex6(d.xlabel)}`);
+      /* ★기대 바뀜(지디 09:1x · 57e3292e4): 라벨 색 키 없는 기본 장면 = «Default» · 값/카테고리 색을 고른 장면 = «Mix» 그대로 */
+      const picked = await page.evaluate((id) => { const ds = document.getElementById(id).dataset; return !!(ds.vlabelColor || ds.xlabelColor); }, id);
+      const mixPh = picked ? '[Mix]' : '[Default]';
+      if (lf !== (mixed ? mixPh : hex6(d.xlabel))) bad.push(`${preset} grb-label: 칸 ${lf} ≠ ${mixed ? mixPh : hex6(d.xlabel)}`);
     }
     expect(bad).toEqual([]);
     expect(errs).toEqual([]);
@@ -99,7 +102,7 @@ test('C3 ★라벨 색 Mix — 투명도만 50 은 색을 안 쓴다(값 라벨 
   const errs = await bootApp(page);
   const id = await make(page, { bg: '#ffffff', type: 'bar-v' });
   await selectReal(page, id);
-  expect(await fieldVal(page, 'grb-label'), '전제: Mix').toBe('[Mix]');
+  expect(await fieldVal(page, 'grb-label'), '전제: 정해지지 않음(키 없는 기본 = «Default» · 지디 09:1x 기대 바뀜 · 옛 «Mix»)').toBe('[Default]');
   const v0 = await page.evaluate((id) => getComputedStyle(document.getElementById(id).querySelector('.grb-bar-val-label')).color, id);
   const a = await page.evaluate(() => { const e = document.getElementById('grb-label-alpha'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   await clickAt(page, a[0], a[1], { sel: '#grb-label-alpha' }, { label: '라벨 색 투명도' });
