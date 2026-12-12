@@ -32,16 +32,16 @@ test.describe('golden0915 43 comparison — 블럭 고름(칸 고름 0)', () => 
     await G.expectSelect(page, '.cmp-row-type', ['Text', 'Image']);
     await G.expectRowLabel(page, '.cmp-row-type', 'Type');
     await G.expectRowLabel(page, '.cmp-row-h', 'Row height');
-    await G.expectRowLabel(page, '#cmp-rfont-size-number', 'Content text size');
+    await G.expectRowLabel(page, '#cmp-rfont-size-number', 'Text size');   // EYE-PRE 261212 — 지디 ③(나) Content 절 문맥 앞말 걷음(옛 Content text size)
   });
-  test('G43-4 Column Colors 넷 · Featured = select + Featured size(U48)', async ({ page }) => {
+  test('G43-4 Column Colors 넷 · Featured = select Column + Size(U48 · 절 문맥)', async ({ page }) => {
     await G.scene(page, ADD, CLS);
     await G.expectIds(page, ['#cmp-c0HdBg-hex', '#cmp-c0HdText-hex', '#cmp-c0Bg-hex', '#cmp-c0Text-hex', '#cmp-scale-num']);
     await G.expectLabels(page, 'special:Column Colors', ['Header fill', 'Header text color', 'Fill', 'Text color']);
-    await G.expectRowLabel(page, '#cmp-feat-group', 'Featured column');
+    await G.expectRowLabel(page, '#cmp-feat-group', 'Column');   // EYE-PRE 261212 — ③(나) Featured 절 문맥(옛 Featured column)
     const opts = await page.evaluate(() => { const e = document.querySelector('#cmp-feat-group'); return e?.tagName === 'SELECT' ? [...e.options].map((o) => o.textContent.trim()) : null; });
     expect(opts && opts.length >= 2 && opts.every((o, i) => o === `Column ${i + 1}`), `#cmp-feat-group = select «Column N» (${JSON.stringify(opts)})`).toBe(true);
-    await G.expectRowLabel(page, '#cmp-scale-num', 'Featured size');   // PREBAKE 261212 — U48·T63(옛 Highlight scale)
+    await G.expectRowLabel(page, '#cmp-scale-num', 'Size');   // EYE-PRE 261212 — ③(나) Featured 절 문맥 · U48 «Featured size» = title(옛 Highlight scale)
   });
   test('G43-6 ⊇ v1.17 — Column Colors 칸 24 다 보임(칼럼 0·1 × HdBg·HdText·Bg·Text × color·hex·alpha · 43.tsv 12 줄 · SUP-v26-missing 574cd4df)', async ({ page }) => {
     await G.scene(page, ADD, CLS);
