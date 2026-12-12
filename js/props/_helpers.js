@@ -375,7 +375,20 @@ export function alignBtn(family, key, o = {}) {
    *   `←` 만 든 버튼이 있고, 스크린리더가 그걸 「왼쪽 화살표」라고 읽는다. 옵셔널로 두면
    *   급한 호출부가 빠뜨리고, 그 순간 이 작업의 값이 0 이 된다. 그래서 throw 다. */
   if (!o.label) throw new Error(`alignBtn(${family}, ${key}): label 은 필수다 — aria-label 이 없으면 스크린리더가 그림/문자를 그대로 읽는다`);
-  return _iconBtnHtml(icon, o);
+  /* 0.9.15 공용 덧(지디 · 정답지 216dba60b 09): «고르는» 정렬 단추(active 를 넘긴 호출) = aria-pressed 같이 · 눌림 = active · 동작 단추(active 안 넘김) = 그대로.
+     눌린 뒤 바뀜 = 아래 _ALIGN_PRESSED_SYNC 가 class active ↔ aria-pressed 를 맞춤(블럭 배선 손 0) */
+  return _iconBtnHtml(icon, 'active' in o ? { ...o, attrs: { ...(o.attrs || {}), 'aria-pressed': String(!!o.active) } } : o);
+}
+/* 정렬 단추 눌림 맞춤 한 곳 — aria-pressed 를 가진 .prop-align-btn 의 class 가 바뀌면 aria-pressed = active 로(블럭 배선 20여 곳이 class 만 고쳐도 같이 감) */
+if (typeof document !== 'undefined' && typeof MutationObserver === 'function' && document.documentElement) {
+  new MutationObserver((ms) => {
+    for (const m of ms) {
+      const b = m.target;
+      if (!b.classList?.contains('prop-align-btn') || !b.hasAttribute('aria-pressed')) continue;
+      const on = String(b.classList.contains('active'));
+      if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on);
+    }
+  }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['class'] });
 }
 
 /**
