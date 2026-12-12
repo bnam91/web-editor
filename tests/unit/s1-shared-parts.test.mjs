@@ -370,3 +370,21 @@ test('S1-③ X18 Stroke 끝점 맞바꿈(ends-swap) title «Swap» · aria «Swa
   assert.ok(tag, '[전제] ends-swap 단추');
   assert.deepEqual([/aria-label="([^"]*)"/.exec(tag)?.[1], /(?<![-\w])title="([^"]*)"/.exec(tag)?.[1]], ['Swap start and end', 'Swap']);
 });
+
+/* ── S1-add 덧 셋(지디 261212 · QUEUE ★): 아이콘 단추 title 짧게 · aria 동사+대상 ── */
+const btnAt = (rel, idRe) => { const t = stripComments(read(rel)); const tag = new RegExp(`<button[^>]*id="${idRe}"[^>]*>`).exec(t)?.[0]; return tag ? [/aria-label="([^"]*)"/.exec(tag)?.[1], /(?<![-\w])title="([^"]*)"/.exec(tag)?.[1]] : null; };
+test('S1-③ X19 그림자 줄 지우기(row-del) title «Remove» · aria «Remove shadow»', () => {
+  const r = btnAt('js/effects-shadow.js', "\\$\\{_rowId\\(P, i, 'row-del'\\)\\}");
+  assert.ok(r, '[전제] row-del 단추');
+  assert.deepEqual(r, ['Remove shadow', 'Remove']);
+});
+test('S1-③ X20 표 칸 배경 지우기(tblc-bg-clear) title «Clear» · aria «Clear cell fill»', () => {
+  const r = btnAt('js/props/prop-table-cell.js', 'tblc-bg-clear');
+  assert.ok(r, '[전제] tblc-bg-clear 단추');
+  assert.deepEqual(r, ['Clear cell fill', 'Clear']);
+});
+test('S1-③ X21 페이지 칼럼 단추(page-grid-opts-btn) title «Columns» · aria «Columns and gutter»', () => {
+  const r = btnAt('js/props/prop-page.js', 'page-grid-opts-btn');
+  assert.ok(r, '[전제] page-grid-opts-btn 단추');
+  assert.deepEqual(r, ['Columns and gutter', 'Columns']);
+});
