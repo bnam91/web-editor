@@ -61,6 +61,12 @@ test.describe('golden0915 31 card-select(카드 0번 고름)', () => {
     expect(await page.evaluate(() => [...document.querySelectorAll('#cvbsel-scope [data-scope]')].map((b) => b.textContent.trim())), 'scope 칩 글').toEqual(['Title', 'Description']);
     expect(errs, errs.join(' | ')).toEqual([]);
   });
+  test('G31-10 scope 칩 줄 라벨 «Target»(31:8 · X10 · v2.6 눈검사 «—» 0) · 칩 값 Title · Description(X22·X25)', async ({ page }) => {
+    await G.scene(page, 'addCanvasBlock()', CLS, O);
+    await G.expectIds(page, ['#cvbsel-scope']);
+    await G.expectRowLabel(page, '#cvbsel-scope', 'Target');
+    expect(await page.evaluate(() => [...document.querySelectorAll('#cvbsel-scope [data-scope]')].map((b) => b.textContent.trim())), '31:8 값 «Title · Description»').toEqual(['Title', 'Description']);
+  });
   test('G31-5 Card — Card fill · Fit = select Fill/Fit · 그림 넣기/빼기 = 끝 슬롯', async ({ page }) => {
     await G.scene(page, 'addCanvasBlock()', CLS, O);
     await G.expectRowLabel(page, '#cvbsel-bg-hex', 'Card fill');
@@ -110,5 +116,15 @@ test.describe('golden0915 31 canvas(층 셋 · 심플 카드 아님)', () => {
     await G.expectEndSlot(page, '.cvb-img-upload-btn', null);
     await G.expectNoHangul(page);
     expect(errs, errs.join(' | ')).toEqual([]);
+  });
+  test('G31-11 층 목록 라벨 «Layers»(31:10 · E3 · v2.6 눈검사 «—» 0) — 목록 앞 · 같은 절 안 마지막 줄 라벨', async ({ page }) => {
+    await G.scene(page, ADD, CLS);
+    await G.expectIds(page, ['#cvb-layer-list']);
+    const lab = await page.evaluate(() => { const l = document.getElementById('cvb-layer-list'), sec = l?.closest('.prop-section'); if (!sec) return null;
+      const own = l.closest('.prop-row')?.querySelector(':scope > .prop-label'); if (own && own.getClientRects().length) return own.textContent.trim();
+      const prev = [...sec.querySelectorAll('.prop-label')].filter((e) => e.getClientRects().length && !l.contains(e) && (e.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_FOLLOWING));
+      return prev.length ? prev[prev.length - 1].textContent.trim() : ''; });
+    expect(lab, '[전제] #cvb-layer-list 가 절 안').not.toBeNull();
+    expect(lab, '31:10 층 목록 줄 라벨 «Layers»(옛 «—»·빈 라벨 0)').toBe('Layers');
   });
 });
