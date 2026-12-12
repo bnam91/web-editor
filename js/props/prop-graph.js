@@ -196,7 +196,7 @@ function pieShadowSectionHTML(ds) {
       ${_numSlot({ id: 'grb-pie-sh-y-number', label: 'Y', min: _pieShR().y[0], max: _pieShR().y[1], value: sh.y })}
       ${_numSlot({ id: 'grb-pie-sh-blur-number', label: 'Blur', min: _pieShR().blur[0], max: _pieShR().blur[1], value: sh.blur })}
       <div class="prop-row">
-        <span class="prop-label">색상</span>
+        <span class="prop-label">Color</span>
         ${colorFieldHTML({ idPrefix: 'grb-pie-sh', hex: sh.color, alpha: sh.alpha })}
       </div>` : ''}`;   // Effects 절 몸통(right-panel-unify U5) — 절 껍데기는 renderPanel
 }
