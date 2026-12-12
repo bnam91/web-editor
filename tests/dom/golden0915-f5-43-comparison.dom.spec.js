@@ -34,14 +34,14 @@ test.describe('golden0915 43 comparison — 블럭 고름(칸 고름 0)', () => 
     await G.expectRowLabel(page, '.cmp-row-h', 'Row height');
     await G.expectRowLabel(page, '#cmp-rfont-size-number', 'Content text size');
   });
-  test('G43-4 Column Colors 넷 · Featured = select + Highlight scale', async ({ page }) => {
+  test('G43-4 Column Colors 넷 · Featured = select + Featured size(U48)', async ({ page }) => {
     await G.scene(page, ADD, CLS);
     await G.expectIds(page, ['#cmp-c0HdBg-hex', '#cmp-c0HdText-hex', '#cmp-c0Bg-hex', '#cmp-c0Text-hex', '#cmp-scale-num']);
     await G.expectLabels(page, 'special:Column Colors', ['Header fill', 'Header text color', 'Fill', 'Text color']);
     await G.expectRowLabel(page, '#cmp-feat-group', 'Featured column');
     const opts = await page.evaluate(() => { const e = document.querySelector('#cmp-feat-group'); return e?.tagName === 'SELECT' ? [...e.options].map((o) => o.textContent.trim()) : null; });
     expect(opts && opts.length >= 2 && opts.every((o, i) => o === `Column ${i + 1}`), `#cmp-feat-group = select «Column N» (${JSON.stringify(opts)})`).toBe(true);
-    await G.expectRowLabel(page, '#cmp-scale-num', 'Highlight scale');
+    await G.expectRowLabel(page, '#cmp-scale-num', 'Featured size');   // PREBAKE 261212 — U48·T63(옛 Highlight scale)
   });
   test('G43-6 ⊇ v1.17 — Column Colors 칸 24 다 보임(칼럼 0·1 × HdBg·HdText·Bg·Text × color·hex·alpha · 43.tsv 12 줄 · SUP-v26-missing 574cd4df)', async ({ page }) => {
     await G.scene(page, ADD, CLS);
@@ -145,6 +145,15 @@ test.describe('golden0915 43 comparison — 블럭 고름(칸 고름 0)', () => 
     expect(s.resets, `↺ 수 = 칼럼 수 ${s.N}(겹침 0)`).toBe(s.N);
     expect(s.words, '보이는 글 «Reset»·«초기화» 단추·라벨 0(↺ 아이콘)').toBe(0);
     expect(s.dup, '칼럼 항목 안 같은 라벨 두 번 0').toEqual([]);
+  });
+  test('G43-14 이름(PREBAKE · Remove/Delete 법 · U·T 판정) — 행 빼기 «Remove row» · 행 줄 라벨 «Row N» · 그림 지움 «Remove image» · 칸 ↺ «Reset»', async ({ page }) => {
+    await G.scene(page, ADD, CLS, { then: CELL + 'window.showComparisonProperties(b);', wait: '#cmp-img-pick-btn' });
+    await G.expectEndSlot(page, '.cmp-row-del', 'Remove row');            // 43:6 · U7·U17
+    await G.expectEndSlot(page, '.cmp-row-img-clear', 'Remove image');    // 43:7 · Remove 법
+    await G.expectEndSlot(page, '#cmp-img-pos-reset', 'Reset');           // 43:9 · U5 법
+    const labs = await page.evaluate(() => [...document.querySelectorAll('#panel-right .cmp-row-del')].map((e) => e.closest('.prop-row, .cmp-row-edit')?.querySelector('.prop-label')?.textContent.trim() ?? ''));
+    expect(labs.length, '[전제] 행 줄 있음').toBeGreaterThan(0);
+    expect(labs.filter((t) => !/^Row \d+$/.test(t)), '43:6 행 줄 라벨 «Row N»(옛 «—»·빈 라벨 0)').toEqual([]);
   });
   test('G43-5 보이는 Component 라벨·값 한글 0(P13)', async ({ page }) => {
     await G.scene(page, ADD, CLS);

@@ -5,7 +5,7 @@ const { test, expect } = require('@playwright/test');
 const G = require('./_golden0915.js');
 const ADD = 'addCouponBlock()', CLS = 'coupon-block';
 const PRESETS = ['Perforated', 'Split', 'Layered shadow', 'Compact', 'Dark header'];
-const SLOTS = ['Top line', 'Number', 'Unit', 'Bottom line', 'Stub text'];
+const SLOTS = ['Top line', 'Big number', 'Unit', 'Bottom line', 'Stub/header text'];   // PREBAKE 261212 — DISAMBIG §8 aria «Show big number · … · Show stub/header text» 와 한 낱말(40:3)
 
 test.describe('golden0915 40 coupon', () => {
   // ★지금도 맞음(짐작 · 정적 · 판 0) — 절 차례 kind → content → Coupon = 지금 꼴과 같음 · 빨 거리 = G40-2~5

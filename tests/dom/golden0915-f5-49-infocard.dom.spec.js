@@ -6,8 +6,8 @@ const { test, expect } = require('@playwright/test');
 const G = require('./_golden0915.js');
 const CLS = 'infocard-block';
 const V = {
-  countup: { fields: ['Label', 'Value', 'Unit', 'Caption'], accentOff: true },
-  price: { fields: ['Label', 'Original price', 'Price', 'Currency', 'Discount', 'Badges'], accentOff: false },
+  countup: { fields: ['Label', 'Value', 'Unit', 'Footnote'], accentOff: true },   // PREBAKE 261212 — W29 Footnote
+  price: { fields: ['Label', 'Original price', 'Sale price', 'Currency', 'Discount', 'Badge'], accentOff: false },   // PREBAKE 261212 — W31 Sale price · W33 Discount · W34 Badge(줄 title = U37 «Badges (comma-separated)»)
   review: { fields: ['Rating', 'Author', 'Body', 'Date'], accentOff: false },
 };
 

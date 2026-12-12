@@ -23,6 +23,10 @@ test.describe('golden0915 31 simple-card(블럭 고름 · 카드 0번 펼침)', 
     expect(s, '카드 항목 줄 라벨 + 꼴').toEqual({ cell: true, stroke: true, weight: true });
     await G.expectEndSlot(page, '.cvb-card-img-btn', null);
   });
+  test('G31-12 카드 항목 이름(PREBAKE · T40) — 그림 넣기 끝 슬롯 «Add image»', async ({ page }) => {
+    await G.scene(page, 'addCanvasBlock()', CLS, O);
+    await G.expectEndSlot(page, '.cvb-card-img-btn', 'Add image');
+  });
   test('G31-3 content — Image shape(Square/Circle) · Description size · Card — Title color · Description color', async ({ page }) => {
     await G.scene(page, 'addCanvasBlock()', CLS, O);
     await G.expectRowLabel(page, '#cvb-img-shape-group', 'Image shape');
