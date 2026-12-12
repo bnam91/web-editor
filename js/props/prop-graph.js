@@ -104,10 +104,10 @@ function itemColorFieldHTML(item, i, { solidOnly = false, idPrefix = 'grb-data-c
 /* E149 — 그래프 색 칸 배선 한 자리. 칸이 «정해지지 않음»(Mix · 그려진 색을 못 읽음)이면 hex 를 비우고 안내(Mix/—)를 보이며,
  * «투명도만» 고친 입력은 색을 안 쓴다(어느 색에 투명도를 줄지 없다 — Mix 에서 한 색으로 덮으면 파란 값 라벨이 회색이 되는 같은 병).
  * hex·피커로 색을 고르는 순간 정해진다. ⛔칸마다 따로 짜지 않는다. */
-function _wireGraphColor(prefix, { unset = false, mixed = false, ...opts } = {}) {
+function _wireGraphColor(prefix, { unset = false, mixed = false, dflt = false, ...opts } = {}) {   // dflt = 키 없는 기본(두 기본색 달라도 «Default» · 지디 07:4x)
   const hex = document.getElementById(prefix + '-hex'), alpha = document.getElementById(prefix + '-alpha');
   let pending = unset, alphaEvt = false;
-  if (unset && hex) { hex.value = ''; hex.placeholder = mixed ? 'Mix' : '—'; }
+  if (unset && hex) { hex.value = ''; hex.placeholder = mixed ? (dflt ? 'Default' : 'Mix') : '—'; }
   /* wireColorField 의 alpha 리스너보다 «먼저» 건다(같은 이벤트 안에서 이 깃발을 보고 onApply 가 갈린다).
      ⚠️내리기는 setTimeout — 사용자 이벤트는 «리스너 사이»에 마이크로태스크가 돈다(queueMicrotask 면 다음 리스너 전에 내려가 투명도만이 색을 썼다 · C3 실측). */
   alpha?.addEventListener('input', () => { alphaEvt = true; setTimeout(() => { alphaEvt = false; }, 0); });
@@ -1134,6 +1134,7 @@ ${pieTagTypoRowsHTML(block)}
   }
   if (document.getElementById('grb-label-color')) {
     _wireGraphColor('grb-label', { unset: _labelUnset, mixed: _lblShown.mixed && !block.dataset.labelColor,
+      dflt: !block.dataset.vlabelColor && !block.dataset.xlabelColor,   // 진짜 섞임(값·카테고리 색을 따로 고름) = Mix 그대로
       initialAlpha: labelAlpha,
       onApply: (c) => { block.dataset.labelColor = c; window.renderGraph(block); },
       onCommit: () => window.pushHistory(),
