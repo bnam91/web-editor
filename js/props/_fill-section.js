@@ -59,7 +59,7 @@ export function fillSectionHTML({ prefix, colorHtml, on = true, kind = 'solid', 
     return `
       <div class="ui-fill" data-part="fill" data-dim-all=""${_fillStdMark(std)} aria-disabled="true" title="${w}" style="opacity:var(--ui-disabled-opacity)">
         <div class="ui-fill-layer" data-fill-index="0">
-          <div class="prop-color-row ui-f-row"><div class="prop-color-field" data-part="color"><div class="prop-color-swatch swatch-none"></div><input type="text" class="prop-color-hex" value="" placeholder="—" aria-label="Color"${dis}></div><button type="button" class="prop-icon-btn ui-fill-btn" aria-label="숨기기"${dis}>${EYE}</button><button type="button" class="prop-icon-btn ui-fill-btn" aria-label="칠 지우기"${dis}>${MINUS_ICON_SVG}</button></div>
+          <div class="prop-color-row ui-f-row"><div class="prop-color-field" data-part="color"><div class="prop-color-swatch swatch-none"></div><input type="text" class="prop-color-hex" value="" placeholder="—" aria-label="Color"${dis}></div><button type="button" class="prop-icon-btn ui-fill-btn" aria-label="숨기기"${dis}>${EYE}</button><button type="button" class="prop-icon-btn ui-fill-btn" aria-label="Remove fill"${dis}>${MINUS_ICON_SVG}</button></div>
         </div>
       </div>`;
   }
@@ -69,7 +69,7 @@ export function fillSectionHTML({ prefix, colorHtml, on = true, kind = 'solid', 
   const hid = !hiddenWhy && hidden === true;
   const pressed = !hiddenWhy && hidden === 'mixed' ? 'mixed' : String(hid);   // F6-3 여러 고름 — 일부만 숨김 = mixed
   const layer = `<div class="ui-fill-layer" data-fill-index="0"${hid ? ' data-hidden="1"' : ''}>
-          <div class="prop-color-row ui-f-row">${field}<button type="button" class="prop-icon-btn ui-fill-btn" id="${prefix}-eye" aria-label="${hid ? '보이기' : '숨기기'}" aria-pressed="${pressed}"${eyeDis}>${hid ? EYE_OFF : EYE}</button><button type="button" class="prop-icon-btn ui-fill-btn" id="${prefix}-remove" aria-label="칠 지우기" title="${removeWhy || '칠 지우기'}"${removeWhy ? ' aria-disabled="true"' : ''}>${MINUS_ICON_SVG}</button></div>
+          <div class="prop-color-row ui-f-row">${field}<button type="button" class="prop-icon-btn ui-fill-btn" id="${prefix}-eye" aria-label="${hid ? '보이기' : '숨기기'}" aria-pressed="${pressed}"${eyeDis}>${hid ? EYE_OFF : EYE}</button><button type="button" class="prop-icon-btn ui-fill-btn" id="${prefix}-remove" aria-label="Remove fill" title="${removeWhy || 'Remove fill'}"${removeWhy ? ' aria-disabled="true"' : ''}>${MINUS_ICON_SVG}</button></div>
         </div>`;
   return `
       <div class="ui-fill" data-part="fill"${on ? '' : ' data-empty="1"'}${_fillStdMark(std)}>
@@ -83,11 +83,11 @@ export const fillVarChipsHTML = (prefix, why) => (why === true
 
 /** 머리 ＋ — 칠이 없을 때만(시안 ① «빈 Fill(＋만)») · 있을 땐 빈 문자열
  *  std:true(409 ④ · 지디 (ㄱ) · 현빈 12384② · fill_v1.11 ②) = 머리 끝 접기 토글: 칠 없음 = 옛 ＋ 그대로 + aria-expanded=false(켬 = 더하기) · 칠 있음 = ${prefix}-toggle(접기/펴기만 · 현빈 13540 ①) */
-export function fillHeadToolsHTML({ prefix, on, std, addTitle = '칠 더하기', offToggle }) {   // addTitle = ＋ title opt-in(341ⓐ 그리드 «블럭 배경 칠 더하기») · 안 주면 바이트 그대로
+export function fillHeadToolsHTML({ prefix, on, std, addTitle = 'Add fill', offToggle }) {   // S1 덧(K2 · 샤샤 261212): ＋ aria·title 영어 «Add fill» · − «Remove fill»   // addTitle = ＋ title opt-in(341ⓐ 그리드 «블럭 배경 칠 더하기») · 안 주면 바이트 그대로
   /* offToggle(12777 R6 · 현빈 12821 · 에셋만 opt-in) — 칠 없음도 ＋ 대신 접힌 토글 꼴(fill_v1.11 «모든 블럭 ＋ → 접기») · id ${prefix}-add·배선 그대로(누름 = adapter.add = 칠 켬) · 안 주면 바이트 그대로 */
   if (!on && std === true && offToggle === true) return `<button type="button" class="prop-chain-btn" id="${prefix}-add" data-part="end-slot"${_fillStdMark(std)} aria-expanded="false" aria-label="Fill 펼치기" title="Fill 펼치기">${FOLD_DN}</button>`;
   if (on && std === true) return `<button type="button" class="prop-chain-btn" id="${prefix}-toggle" data-part="end-slot"${_fillStdMark(std)} aria-expanded="true" aria-label="Fill 접기" title="Fill 접기">${FOLD_UP}</button>`;
-  return on ? '' : `<button type="button" class="prop-chain-btn prop-sec-add ui-fill-add" id="${prefix}-add" data-part="end-slot"${_fillStdMark(std)}${std === true ? ' aria-expanded="false"' : ''} aria-label="칠 더하기" title="${addTitle}">${PLUS}</button>`;
+  return on ? '' : `<button type="button" class="prop-chain-btn prop-sec-add ui-fill-add" id="${prefix}-add" data-part="end-slot"${_fillStdMark(std)}${std === true ? ' aria-expanded="false"' : ''} aria-label="Add fill" title="${addTitle}">${PLUS}</button>`;
 }
 
 /** 체커 톤 엔드슬롯(8910 fill_v1.15/1.17 · 현빈 13121 «프레임·섹션·에셋 같게») — [체커 | 단추] 줄 끝 켬끔(켬 = 어둡게 · aria-pressed) · 견본 = css .ui-checker-swatch(기존 체커 토큰 · 템플릿 인라인 체커 금지 = card-empty-export 조건①) · 키·배선은 부르는 쪽(checkerTone) */

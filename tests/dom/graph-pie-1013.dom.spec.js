@@ -1387,7 +1387,7 @@ test('K1 그림자 — Shadow 절의 없음/부드럽게/강하게가 svg 에 �
   expect(await filterOf(page, id), '전제: 그림자 없음').toBe('none');
   const html0 = await htmlOf(page, id);
   await openPanel(page, id);
-  expect(await dropGroup(page), 'Shadow 절 — 세 단계 · 「없음」이 켜져 있다').toEqual({ title: 'effects', btns: [['none', '없음'], ['soft', '부드럽게'], ['strong', '강하게']], active: ['none'] });
+  expect(await dropGroup(page), 'Shadow 절 — 세 단계 · 「없음」이 켜져 있다').toEqual({ title: 'effects', btns: [['none', 'None'], ['soft', 'Soft'], ['strong', 'Strong']], active: ['none'] });   /* ★기대 바뀜(S1 덧 · 지디 261212): 그림자 세기 값 영어 None · Soft · Strong(cert SHADOW_LABEL 과 같은 낱말 · 값 none/soft/strong 무변) */
   await page.locator('#grb-drop-group .prop-align-btn[data-val="soft"]').click();
   await expect.poll(() => ds(page, id, 'dropShadow')).toBe('soft');
   const fSoft = await filterOf(page, id);

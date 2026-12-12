@@ -7,7 +7,7 @@
  *   LC4 step 패딩 L/R + 옛 사슬 stb-ph-chain(슬롯 끝 칸) — 잠금이면 L 을 바꿀 때 R 도 같은 값
  *   양성대조(CTL) = 제품 파일 7 을 P 머리(1baa53b8f)로 되돌림 → LC1·LC3·LC4 빨강(슬라이더 남음 · 칸이 부품 밖 · 드롭다운 없음) · LC2 는 숫자 칸이 옛에도 있어 일부 초록일 수 있음.
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/layout-std-c2.dom.spec.js --workers=1 */
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('@playwright/test');   const { installDimField } = require('./_dim-field.js'); test.beforeEach(async ({ page }) => { await installDimField(page); });   // S1 ④ 흐림 읽기 한 벌(지디 조건 ③ · 줄 번호 안 밀게 한 줄)
 const { bootApp } = require('./_root-harness.js');
 
 /* [이름, 넣기, 블럭 클래스, 부품 안에 있어야 할 숫자 칸 id, 대표 칸 { id, v, 넘침, 잘린 값, 키(dataset) , 기대 값(키) }] */
@@ -87,7 +87,7 @@ test('LC3 sticker 글 너비 모드 — 드롭다운 고정/자동(옛 체크 �
   const st = () => page.evaluate(() => {
     const b = [...document.querySelectorAll('#canvas .sticker-block')].pop();
     return { mode: document.getElementById('stk-t-boxw-mode')?.value ?? null, boxW: b.dataset.boxW ?? null,
-      wDis: ((e) => (e ? (e.disabled || e.getAttribute('aria-disabled') === 'true') : null))(document.getElementById('stk-t-boxw-num')), hDis: ((e) => (e ? (e.disabled || e.getAttribute('aria-disabled') === 'true') : null))(document.getElementById('stk-t-h-auto')),   /* ★기대 바뀜(S1 · DISABLED-TEXT-INPUT-TO-ARIA-01): 흐림 = disabled 또는 aria-disabled(글·숫자 칸 = readonly + aria-disabled) */
+      wDis: ((e) => (e ? window.__dimState(e) : null))(document.getElementById('stk-t-boxw-num')), hDis: ((e) => (e ? window.__dimState(e) : null))(document.getElementById('stk-t-h-auto')),   /* ★기대 바뀜(S1 · DISABLED-TEXT-INPUT-TO-ARIA-01): 흐림 = _dim-field.js __dimState(글·숫자 칸 = readonly + aria-disabled 셋 다 · 그 밖 = disabled · 반쪽 = mixed) */
       oldCheck: !!document.getElementById('stk-t-boxw-on') };
   });
   const s0 = await st();

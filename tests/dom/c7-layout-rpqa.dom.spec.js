@@ -7,7 +7,7 @@
  *   L6 그 밖 블럭(12·14~19·25·27·69 빼고) Layout 절 바이트 = 바탕 · L7 칸 id 다중집합 ⊇ 바탕
  *   (유닛 기대 바뀜 t366-typo S14 «Layout 정렬 슬롯엔 세로만» → 걷힘 = 같은 빨강 커밋)
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 --reporter=line tests/dom/c7-layout-rpqa.dom.spec.js */
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('@playwright/test');   const { installDimField } = require('./_dim-field.js'); test.beforeEach(async ({ page }) => { await installDimField(page); });   // S1 ④ 흐림 읽기 한 벌(지디 조건 ③ · 줄 번호 안 밀게 한 줄)
 const { NN, scenes, base, lostIds, openBlock } = require('./_c7-scene.js');
 const { judgeAll, lostBad } = require('./_c7-allow.js');
 
@@ -40,7 +40,7 @@ const ASSETM = () => {
   const inp = (re) => [...P.querySelectorAll('input')].filter((e) => re.test(e.id));
   const cb = (re) => { const row = [...P.querySelectorAll('.prop-row, label')].find((r) => re.test(r.textContent) && r.querySelector('input[type=checkbox]')); const c = row && row.querySelector('input[type=checkbox]'); return c ? (c.disabled ? 'dis' : 'ok') : 'none'; };
   const secIn = (k) => [...P.querySelectorAll(`.prop-section[data-sec="${k}"] input:not([type=checkbox])`)].filter((e) => e.type === 'number' || e.type === 'text');
-  return { lay: true, wh: secIn('size').slice(0, 2).map((e) => (e.id || e.getAttribute('aria-label') || '?') + ((e.disabled || e.getAttribute('aria-disabled') === 'true') ? '[dis]' : '')), pad: secIn('padding').map((e) => (e.id || e.getAttribute('aria-label') || '?') + ((e.disabled || e.getAttribute('aria-disabled') === 'true') || e.getAttribute('aria-disabled') === 'true' ? '[dis]' : '')), padEx: cb(/패딩 제외/), clip: cb(/Clip content/) };   /* ★기대 바뀜(S1 · DISABLED-TEXT-INPUT-TO-ARIA-01): 흐림 = disabled 또는 aria-disabled(글·숫자 칸 = readonly + aria-disabled) */
+  return { lay: true, wh: secIn('size').slice(0, 2).map((e) => (e.id || e.getAttribute('aria-label') || '?') + window.__dimMark(e)), pad: secIn('padding').map((e) => (e.id || e.getAttribute('aria-label') || '?') + window.__dimMark(e)), padEx: cb(/Exclude padding/), clip: cb(/Clip content/) };   /* ★기대 바뀜(S1 · DISABLED-TEXT-INPUT-TO-ARIA-01): 흐림 = _dim-field.js __dimMark(글·숫자 칸 = readonly + aria-disabled 셋 다 · 단추 = disabled) · 줄 «패딩 제외» → «Exclude padding»(S1 ③) */
 };
 
 test.describe.serial('C7 장면 · 판정(장면 R 공유 = 한 일꾼 · 판정은 expect.soft = 빨강 하나가 뒤 판정을 안 가림)', () => {

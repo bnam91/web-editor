@@ -9,7 +9,7 @@
  *   N1 [음성대조] h 120 → 칸 '120'(0 이 아닌 값은 그대로 보인다)
  * 양성대조: GD1001_ROOT=<dev eac99ecd 사본> ⇒ A1·A2·A3·A4 빨강(칸이 «0»), N1 초록.
  * 줄 고르기는 진짜 마우스(t6-04b-eats0-neighbors.dom.spec.js 와 같은 손). */
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('@playwright/test');   const { installDimField } = require('./_dim-field.js'); test.beforeEach(async ({ page }) => { await installDimField(page); });   // S1 ④ 흐림 읽기 한 벌(지디 조건 ③ · 줄 번호 안 밀게 한 줄)
 const { bootApp, waitStableRect } = require('./_root-harness.js');
 const PX = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
@@ -46,7 +46,7 @@ async function selectLine(page, sel, blockSel = '#gG') {
   await page.mouse.click(p.cx, p.cy);
   await page.waitForFunction(() => !!document.getElementById('grd-img-height'), null, { timeout: 4000 });
 }
-const field = (page) => page.evaluate(() => { const i = document.getElementById('grd-img-height'); return { value: i.value, placeholder: i.placeholder, disabled: (i.disabled || i.getAttribute('aria-disabled') === 'true') }; });   /* ★기대 바뀜(S1 0.9.15 · DISABLED-TEXT-INPUT-TO-ARIA-01): 글·숫자 칸 흐림 = readonly + aria-disabled(native disabled 0) — 흐림 = 둘 중 하나 */
+const field = (page) => page.evaluate(() => { const i = document.getElementById('grd-img-height'); return { value: i.value, placeholder: i.placeholder, disabled: window.__dimState(i) }; });   /* ★기대 바뀜(S1 0.9.15 · DISABLED-TEXT-INPUT-TO-ARIA-01): 글·숫자 칸 흐림 = readonly + aria-disabled(native disabled 0) — 흐림 = _dim-field.js __dimState(셋 다 · 반쪽 = mixed) */
 const reshow = (page) => page.evaluate(() => { const g = document.getElementById('gG'); window.showGridProperties(g, window.grdGetActiveLine(g)); });
 const saved = (page) => page.evaluate(() => window.serializeProject());
 

@@ -296,9 +296,9 @@ export function showModalProperties(block) {
       ${effectRowHTML({ id: 'mdl-fx-shadow', label: 'Shadow', body: `
       <div class="prop-row">
         <div class="prop-align-group" id="mdl-drop-group">
-          <button class="prop-align-btn${dropShadow === 'none'   ? ' active' : ''}" data-val="none">없음</button>
-          <button class="prop-align-btn${dropShadow === 'soft'   ? ' active' : ''}" data-val="soft">부드럽게</button>
-          <button class="prop-align-btn${dropShadow === 'strong' ? ' active' : ''}" data-val="strong">강하게</button>
+          <button class="prop-align-btn${dropShadow === 'none'   ? ' active' : ''}" data-val="none">None</button>
+          <button class="prop-align-btn${dropShadow === 'soft'   ? ' active' : ''}" data-val="soft">Soft</button>
+          <button class="prop-align-btn${dropShadow === 'strong' ? ' active' : ''}" data-val="strong">Strong</button>
         </div>
       </div>` })}
     <!-- 장식(1012t1Z5) — 꼬리 · 테이프. 모달의 옵션이다(버즈 묶음 안팎 같다). 그리는 것은 renderModalBlock.
