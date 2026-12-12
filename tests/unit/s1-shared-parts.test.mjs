@@ -364,3 +364,9 @@ test('S1-③ X17 색 변수 칩 이름 = Primary · Secondary · Accent(«메인
   const kv = Object.fromEntries([...m[1].matchAll(/(\w+):\s*'([^']*)'/g)].map((x) => [x[1], x[2]]));
   assert.deepEqual([kv.primary, kv.secondary, kv.accent], ['Primary', 'Secondary', 'Accent']);
 });
+test('S1-③ X18 Stroke 끝점 맞바꿈(ends-swap) title «Swap» · aria «Swap start and end»(지디 ends-swap 공통 법 · title 짧게)', () => {
+  const t = stripComments(read('js/props/_stroke-section.js'));
+  const tag = /<button[^>]*class="[^"]*ui-ends-swap[^"]*"[^>]*>/.exec(t)?.[0];
+  assert.ok(tag, '[전제] ends-swap 단추');
+  assert.deepEqual([/aria-label="([^"]*)"/.exec(tag)?.[1], /(?<![-\w])title="([^"]*)"/.exec(tag)?.[1]], ['Swap start and end', 'Swap']);
+});
