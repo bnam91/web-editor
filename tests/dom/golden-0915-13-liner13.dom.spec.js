@@ -38,6 +38,7 @@ const ROWS = [
    "lnr-flip"
   ],
   "labels": [
+   "Bend",
    "Start angle",
    "Radius",
    "Flip"
