@@ -544,7 +544,7 @@ ${_bar.size || ''}`),
       /* 미카사 18판 220 — 라벨 색상 = 표준 칠 줄(눈·−) · 눈 = 숨김 키 data-fill-hidden(157 · 숨길 때만) · 아래 부위 색 줄 그대로 */
       sec('fill', `
       <span class="prop-field-label" title="값 라벨(숫자) + 카테고리 라벨 둘 다 일괄 적용. 아래 항목별로 따로 설정 가능">라벨 색상</span>
-      ${fillSectionHTML({ prefix: 'grb-fillsec', hiddenWhy: '', hidden: fillHiddenOf(block), colorHtml: colorFieldHTML({ idPrefix: 'grb-label', hex: labelColor, alpha: labelAlpha }) })}
+      ${fillSectionHTML({ prefix: 'grb-fillsec', hiddenWhy: '', hidden: fillHiddenOf(block), removeWhy: block.dataset.labelColor ? '' : 'Already default', colorHtml: colorFieldHTML({ idPrefix: 'grb-label', hex: labelColor, alpha: labelAlpha }) })}
 ${_bar.fill || ''}
     ${chartType === 'bar-pair' ? `
       <div class="prop-row">
