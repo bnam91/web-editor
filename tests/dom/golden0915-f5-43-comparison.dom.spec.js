@@ -165,13 +165,13 @@ test.describe('golden0915 43 comparison — 블럭 고름(칸 고름 0)', () => 
     expect(labs.length, '[전제] 행 줄 있음').toBeGreaterThan(0);
     expect(labs.filter((t) => !/^Row \d+$/.test(t)), '43:6 행 줄 라벨 «Row N»(옛 «—»·빈 라벨 0)').toEqual([]);
   });
-  test('G43-15 빈 그림 행·칸(43:7·9·14 · GOLDEN-W-v28 #17) — 고르기 title «Choose» · aria «Choose image» · 빈 − 안 그림', async ({ page }) => {
+  test('G43-15 빈 그림 행·칸(43:7·9·14 · GOLDEN-W-v28 #17) — 고르기 title «Choose» · aria «Choose image» · 빈 − = 흐림 «No image»', async ({ page }) => {
     await G.scene(page, ADD, CLS, { then: EMPTY + 'window.showComparisonProperties(b);', wait: '#panel-right #cmp-c0-r0-img-pick' });
     for (const [sel, row] of [['#cmp-c0-r0-img-pick', '43:7'], ['#cmp-img-pick', '43:9'], ['#cmp-cell-img-pick', '43:14']]) {
       await G.expectEndSlot(page, sel, 'Choose');
       expect.soft(await ariaOf(page, sel), `${row} 빈 그림 aria = Choose image`).toBe('Choose image');
     }
-    expect.soft(await page.locator('#panel-right #cmp-c0-r0-img-del, #panel-right #cmp-cell-img-del').count(), '빈 그림 = − 안 그림').toBe(0);
+    expect.soft(await page.evaluate((s) => [...s].map((id) => { const e = document.querySelector('#panel-right #' + id); return e ? { id, dis: e.getAttribute('aria-disabled'), title: e.getAttribute('title') } : { id, none: true }; }), ['cmp-c0-r0-img-del', 'cmp-cell-img-del']), '43:7·14 빈 그림 = − 있음 · aria-disabled · title «No image»(지디 261213 빈 − 판정 · S1c 부품 · 43:9 = − 0 그대로)').toEqual([{ id: 'cmp-c0-r0-img-del', dis: 'true', title: 'No image' }, { id: 'cmp-cell-img-del', dis: 'true', title: 'No image' }]);
   });
   test('G43-16 칼럼 빼기(43:3 · GOLDEN-W-v28 #23) — 칼럼 둘 = − 0 · 칼럼 셋 = 칼럼마다 − title «Remove» · aria «Remove column»', async ({ page }) => {
     await G.scene(page, ADD, CLS);
