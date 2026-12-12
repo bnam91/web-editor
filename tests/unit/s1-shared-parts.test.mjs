@@ -303,3 +303,34 @@ test('S1-③ X9 에셋 «어두운 막» 엔드슬롯(asset-overlay-toggle) aria
   assert.deepEqual([/aria-label="([^"]*)"/.exec(tag)?.[1], /title="([^"]*)"/.exec(tag)?.[1]], ['Dark overlay', 'Overlay']);
   assert.doesNotMatch(m[0].replace(/<svg[\s\S]*<\/svg>/, ''), /[ㄱ-ㆎ가-힣]/, '단추 마크업 한글 0');
 });
+
+/* ── S1-add 덧(지디 261212 S1 실클릭 판정 · revert 0): ① Padding 끌기 title ② 패딩 칸 aria ③ Stroke 면별 셋째 Custom · 일반 = aria 가 id 꼴이면 빨 ── */
+const LAY = SHARED_EXPORTS[path.join('js', 'props', '_layout-section.js')];
+const padHTML = () => LAY.layoutPadSlotHTML({ xId: 'ppx', yId: 'ppy', x: 4, y: 6, max: 120 });
+test('S1-③ X10 Padding 끌기 아이콘 title «Padding · drag to change»(«— 좌우로 끌면 바뀐다» 0 · 하나 꼴)', () => {
+  const h = padHTML();
+  const tl = (id) => new RegExp(`id="${id}-scrub"[^>]*title="([^"]*)"|title="([^"]*)"[^>]*id="${id}-scrub"`).exec(h)?.slice(1).find(Boolean);
+  assert.equal(tl('ppx'), 'Padding · drag to change');
+  const ty = tl('ppy');
+  assert.ok(ty && / · drag to change$/.test(ty) && !HANGUL.test(ty), `둘째 칸 끌기 title «${ty}»(같은 꼴 · 한글 0)`);
+  assert.doesNotMatch(h, /좌우로 끌면 바뀐다/);
+});
+test('S1-③ X11 패딩 두 칸 aria = «Horizontal padding» · «Vertical padding»(칸 키 «layout-pad-y» 샘 0)', () => {
+  const ar = [...padHTML().matchAll(/<input[^>]*aria-label="([^"]*)"/g)].map((m) => m[1]);
+  assert.deepEqual(ar, ['Horizontal padding', 'Vertical padding']);
+});
+test('S1-③ X12 Stroke 면별 프리셋 셋째(custom) 낱말 = «Custom»(«사용자» 0)', () => {
+  const t = stripComments(read('js/props/_stroke-section.js'));
+  assert.equal(/\['custom',\s*'([^']*)'/.exec(t)?.[1], 'Custom');
+});
+test('S1-③ X13 일반 — 공용 Layout 부품이 낸 aria-label 에 id 꼴(소문자-하이픈) 0', () => {
+  const outs = [
+    padHTML(),
+    LAY.layoutPadSlotHTML({ xId: 'q1', x: 0, chainId: 'qc', chainOn: false }),
+    LAY.layoutPadSlotHTML({ allId: 'q2', all: 3 }),
+    LAY.layoutPadSlotHTML({ yId: 'q3', y: 2 }),
+    LAY.layoutPadSlotHTML({ na: '없음' }),
+  ];
+  const bad = outs.flatMap((h) => [...h.matchAll(/aria-label="([^"]*)"/g)].map((m) => m[1]).filter((a) => /^[a-z0-9]+(-[a-z0-9]+)+$/.test(a)));
+  assert.deepEqual(bad, []);
+});
