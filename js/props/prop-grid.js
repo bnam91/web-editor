@@ -2621,9 +2621,9 @@ function _grdCellParts(anyHit, block) {
           <span class="prop-label">위치</span>
           <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:0;">
             <div class="prop-align-group" id="grd-cell-pos-x" role="group" aria-label="칸 배경 가로 위치">
-              ${alignBtn('object-h', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', active: cPx === 'left', attrs: { 'data-cpos-h': 'left' } })}
-              ${alignBtn('object-h', 'center', { label: '가운데 정렬 (수평)', title: '가운데 정렬 (수평)', active: cPx === 'center', attrs: { 'data-cpos-h': 'center' } })}
-              ${alignBtn('object-h', 'right', { label: '오른쪽 정렬', title: '오른쪽 정렬', active: cPx === 'right', attrs: { 'data-cpos-h': 'right' } })}
+              ${alignBtn('object-h', 'left', { label: 'Align left', title: 'Align left', active: cPx === 'left', attrs: { 'data-cpos-h': 'left' } })}
+              ${alignBtn('object-h', 'center', { label: 'Align center', title: 'Align center', active: cPx === 'center', attrs: { 'data-cpos-h': 'center' } })}
+              ${alignBtn('object-h', 'right', { label: 'Align right', title: 'Align right', active: cPx === 'right', attrs: { 'data-cpos-h': 'right' } })}
             </div>
             <div class="prop-align-group" id="grd-cell-pos-y" role="group" aria-label="칸 배경 세로 위치">
               ${alignBtn('object-v', 'top', { label: '위쪽 정렬', title: '위쪽 정렬', active: cPy === 'top', attrs: { 'data-cpos-v': 'top' } })}
@@ -2796,9 +2796,9 @@ function _ratioRowHtml(cols) {
   }).join(':');
   return `
       <div class="prop-row" data-scope="col">
-        <span class="prop-label">비율</span>
-        <input type="text" class="prop-input" id="grd-col-ratio" placeholder="1:1:1" title="예: 1:1:2 → 25/25/50%" value="${curRatioStr}" style="flex:1 1 0;min-width:0;font-size:11px;height:24px;background:#1a1a1a;color:#e5e5e5;border:1px solid #333;border-radius:4px;padding:0 8px;">
-        <button id="grd-col-ratio-reset" style="height:24px;flex:0 0 auto;padding:0 10px;font-size:11px;white-space:nowrap;background:#262626;color:#e5e5e5;border:1px solid #333;border-radius:4px;cursor:pointer;line-height:1;box-sizing:border-box;">균등</button>
+        <span class="prop-label">Ratio</span>
+        <input type="text" class="prop-input" id="grd-col-ratio" placeholder="1:1:1" title="e.g. 1:1:2 → 25/25/50%" value="${curRatioStr}" style="flex:1 1 0;min-width:0;font-size:11px;height:24px;background:#1a1a1a;color:#e5e5e5;border:1px solid #333;border-radius:4px;padding:0 8px;">
+        <button id="grd-col-ratio-reset" style="height:24px;flex:0 0 auto;padding:0 10px;font-size:11px;white-space:nowrap;background:#262626;color:#e5e5e5;border:1px solid #333;border-radius:4px;cursor:pointer;line-height:1;box-sizing:border-box;">Equal column widths</button>
       </div>`;
 }
 
@@ -2913,15 +2913,15 @@ function _childGapRowHtml(block) {
  *   ⇒ 숨긴 자리(줄 선택 상태)는 G2 가 재고, 뜨는 자리(블럭 선택 상태)는 tests/dom/grid-children.dom.spec.js K13 이
  *     «같은 패치에서» 따로 잰다(가로 넘침 0 · 한 줄).
  * ⛔줄바 «위»(Layout)에 두지 않는다 — tests/dom/grid-cell-panel-handles G2 ⑵(줄바가 더 밀리면 안 된다). */
-const _GRD_KID_KINDS = [['body', '텍스트'], ['h2', '제목'], ['image', '이미지'], ['gap', '여백']];
+const _GRD_KID_KINDS = [['body', 'Text'], ['h2', 'Heading'], ['image', 'Image'], ['gap', 'Spacer']];
 function _grdKidsAddSectionHtml() {
   return `
     <div class="prop-section" id="grd-kids-section" data-scope="block" style="padding-top:var(--ui-pad-panel);">
       <div class="prop-row" style="align-items:center;gap:6px;">
         <select class="prop-select" id="grd-kid-add-kind" style="flex:1 1 0;min-width:0;width:auto;"
-                title="그리드 «밑»에 블럭을 넣는다 — 그리드가 그만큼 늘어난다">
-          <option value="">＋ 블럭 넣기 (그리드 밑)…</option>
-          ${_GRD_KID_KINDS.map(([k, ko]) => `<option value="${k}">+ ${ko}</option>`).join('')}
+                title="Add block below grid">
+          <option value="">Add block below grid</option>
+          ${_GRD_KID_KINDS.map(([k, ko]) => `<option value="${k}">${ko}</option>`).join('')}
         </select>
       </div>
     </div>`;
@@ -2996,9 +2996,9 @@ function _grdStrokePresetHtml(bd, block) {
     </div>`;
 }
 /** 하위 머리 — 제목 + ＋/−(strokeHeadToolsHTML 과 같은 prop-sec-add 꼴 · id 만 다름) */
-function _grdSubHeadHtml(id, title, on, tip) {
+function _grdSubHeadHtml(id, title, on, tip, aria = title, addT = `${title} 켜기`, rmT = `${title} 끄기`) {
   return `<div class="prop-section-title-row"><div class="prop-section-title" title="${tip}">${title}</div>
-        <label class="prop-chain-btn prop-sec-add" title="${title} ${on ? '끄기' : '켜기'}"><input type="checkbox" id="${id}" ${on ? 'checked' : ''} aria-label="${title}">
+        <label class="prop-chain-btn prop-sec-add" title="${on ? rmT : addT}"><input type="checkbox" id="${id}" ${on ? 'checked' : ''} aria-label="${aria}">
           <svg class="prop-sec-add-plus" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 2v8M2 6h8"/></svg>
           <svg class="prop-sec-add-minus" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 6h8"/></svg>
         </label></div>`;
@@ -3015,7 +3015,7 @@ function _grdOutlineSectionHtml(block) {
   const o = gridBlockOutline(block), anyOn = GRID_OUTLINE_SIDES.some((sd) => o.on[sd]);
   return `
     <div class="prop-section" data-scope="block">
-      ${_grdSubHeadHtml('grd-outline-on', '블럭 외곽선', anyOn, `블럭 «바깥» 네 변 — 칸 테두리·칸 사이 줄과 따로 켭니다 · ${o.own ? `굵기·색 = 아래 칸(지금 ${o.width}px) · 바깥 선이 그 변의 칸 가장자리를 대신합니다(스프레드시트 바깥 테두리 · 굵기를 비우면 「모든 칸 테두리」를 따름)` : `굵기·색·꼴은 「모든 칸 테두리」 값을 따릅니다(지금 ${o.width}px ${o.style})`}`)}
+      ${_grdSubHeadHtml('grd-outline-on', 'Block Outline', anyOn, `Outer edges of the block — separate from cell borders and cell lines · ${o.own ? `Weight and color below (now ${o.width}px) · replaces the cell edge on that side (leave weight empty to follow All cell borders)` : `Weight, color and style follow All cell borders (now ${o.width}px ${o.style})`}`, 'Outer stroke', 'Add stroke', 'Remove stroke')}
       ${!anyOn ? '' : /* ★A6 — 꺼지면 몸 없음 */ /* 단계 4(표준 Stroke · 시안 strokestd2 9) — 옛 단추 여섯 = edge-select 슬롯(바깥 넷 · 모두/없음) · 옛 id grd-outline-group · 옛 속성 data-outline-side/-all 지킴(시험·외부가 찾는다) */
       edgeSelectHTML({ prefix: 'grd-outline', edges: GRID_OUTLINE_SIDES, on: GRID_OUTLINE_SIDES.filter(sd => o.on[sd]), groupId: 'grd-outline-group', label: '', labels: { ..._GRD_OUTLINE_LABEL, all: '사방', none: '없음' },
         btnAttrs: (k) => (GRID_OUTLINE_SIDES.includes(k) ? `data-outline-side="${k}"` : k === 'all' ? `data-outline-all="1"` : k === 'none' ? `data-outline-all="0"` : '') })}${/* 294 GRID-OUTLINE-WIDTH-KEY-01 · 같은 줄에 잇는다(꺼진 판 패널 HTML 바이트 무변 · bt2-safety T6) — 켠 변이 있을 때만 굵기·색(표준 Stroke 부품 · 새 CSS 0 · 위치 = 안쪽 고정: 블럭 border + border-box) */
@@ -3083,9 +3083,9 @@ function _grdBlockBgSectionHtml(block) {
         <span class="prop-label">위치</span>
         <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:0;">
           <div class="prop-align-group" id="grd-bbg-pos-x" role="group" aria-label="배경 가로 위치">
-            ${alignBtn('object-h', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', active: px === 'left', attrs: { 'data-bbg-h': 'left' } })}
-            ${alignBtn('object-h', 'center', { label: '가운데 정렬 (수평)', title: '가운데 정렬 (수평)', active: px === 'center', attrs: { 'data-bbg-h': 'center' } })}
-            ${alignBtn('object-h', 'right', { label: '오른쪽 정렬', title: '오른쪽 정렬', active: px === 'right', attrs: { 'data-bbg-h': 'right' } })}
+            ${alignBtn('object-h', 'left', { label: 'Align left', title: 'Align left', active: px === 'left', attrs: { 'data-bbg-h': 'left' } })}
+            ${alignBtn('object-h', 'center', { label: 'Align center', title: 'Align center', active: px === 'center', attrs: { 'data-bbg-h': 'center' } })}
+            ${alignBtn('object-h', 'right', { label: 'Align right', title: 'Align right', active: px === 'right', attrs: { 'data-bbg-h': 'right' } })}
           </div>
           <div class="prop-align-group" id="grd-bbg-pos-y" role="group" aria-label="배경 세로 위치">
             ${alignBtn('object-v', 'top', { label: '위쪽 정렬', title: '위쪽 정렬', active: py === 'top', attrs: { 'data-bbg-v': 'top' } })}
@@ -3235,7 +3235,7 @@ function _grdRuleSectionHtml(block) {   // 머리 켬(#grd-rule-on) data-own="sp
   const on = GRID_RULE_AXES.some((ax) => ru[ax].on.some(Boolean));
   return `
     <div class="prop-section" data-scope="block">
-      ${_grdSubHeadHtml('grd-rule-on', '칸 사이 줄', on, '칸 «간격» 가운데 괘선 — ＋ = 경계 모두 켬 · − = 모두 끔').replace('<input ', '<input data-own="special:Grid" ')}${on ? `
+      ${_grdSubHeadHtml('grd-rule-on', 'Cell Lines', on, 'Center lines in the cell gaps — ＋ turns all on · − turns all off', 'Cell lines', 'Add cell lines', 'Remove cell lines').replace('<input ', '<input data-own="special:Grid" ')}${on ? `
       <div id="grd-rule-body">
 ${parts.join('\n        <div class="prop-row" style="margin:4px 0 6px;height:1px;background:var(--ui-border,#333);"></div>')}
       </div>` : ''}
@@ -4155,7 +4155,7 @@ function _grdRefreshSummary(block, addr, host = null) {
  * ★대상은 블럭 id 별 Map(메모리 · 저장 0 · 1-9) — 다시 그려도 유지 · 명시 null 재선택·추론 바뀜(블럭↔칸)이면 풀림. */
 const _grdScopeFilter = new Map();   // ★② 1-9 — 열쇠 = block.id(⌘Z 가 노드를 갈아 끼워도 대상 되찾음 · 옛 WeakMap(노드))
 const _GRD_SCOPE_MAP = { line: ['cell'], col: ['block', 'col'], row: ['row'] };
-const _GRD_TARGET_NAME = { block: '그리드 블럭', all: '모든 칸', row: '행', col: '열', cell: '칸' };
+const _GRD_TARGET_NAME = { block: 'Grid block', all: 'All cells', row: '행', col: '열', cell: '칸' };
 /** html 이 있을 때만 스코프 표식 래퍼로 싼다(빈 문자열은 빈 문자열 — 틀이 빈 절을 숨긴다). */
 const _grdScopeWrap = (scope, html) => (String(html || '').trim() ? `<div data-scope="${scope}">${html}</div>` : '');
 const _grdScopesOf = (v) => { const p = String(v || '').split(/\s+/).filter(Boolean); return p.length === 1 && _GRD_SCOPE_MAP[p[0]] ? _GRD_SCOPE_MAP[p[0]] : p; };   // ★② U8 ① — 옛 낱말(line·col·row) 맵 = 홀로 쓴 옛 표식만 · 새 목록(«all row col» 등)은 그대로(옛: col → block col 이 새 목록에도 먹어 블럭 대상에서 모든 칸 칸이 삶 · ②시험 d676fc21e)
@@ -4163,8 +4163,8 @@ const _GRD_DIM_TO = { 'grd-cellpady-number': ['block', '모든 칸'] };   // ★
 const _GRD_ID_SCOPE = { 'grd-app-eye': 'block all cell', 'grd-stroke-on': 'block all' };   // ★② U8 ② — Stroke 머리 켬/끔(공용 strokeHeadToolsHTML 단추) = B A(DESIGN-② §2 표 · ②시험 d676fc21e)   // ★② U5 ③ — 공용 머리 단추(appearanceHeadToolsHTML)라 마크업에 표식 못 닮 → id 로(시안 13678 B A K)
 function _grdTargetHtml(target, opts) {
   return `
-      <div class="prop-row" id="grd-target-row"><span class="prop-label">대상</span>
-        <select class="prop-select" id="grd-target" aria-label="대상">${opts.map(([v, t]) => `<option value="${v}"${v === target ? ' selected' : ''}>${t}</option>`).join('')}</select></div>`;
+      <div class="prop-row" id="grd-target-row"><span class="prop-label">Target</span>
+        <select class="prop-select" id="grd-target" aria-label="Target">${opts.map(([v, t]) => `<option value="${v}"${v === target ? ' selected' : ''}>${t}</option>`).join('')}</select></div>`;
 }
 function _grdApplyTarget(target) {
   if (!propPanel || typeof propPanel.querySelectorAll !== 'function') return;
@@ -4269,7 +4269,7 @@ export function showGridProperties(block, addrArg) {
   else if (_fs0) _fs0.node = block;
   const _lineOk = !!(_anyHit || _nestHit);
   const _tAt = _curAddr && Number.isInteger(_curAddr.r) && Number.isInteger(_curAddr.c) ? _curAddr : null;   // ② 대상 row·col·cell = 고른 칸 기준
-  const _tOpts = [['block', '그리드 블럭'], ['all', '모든 칸']].concat(_lineOk && _tAt ? [['row', `Row ${window.gridRowLabel?.(_tAt.r) ?? _tAt.r + 1}`], ['col', `Column ${window.gridColLabel?.(_tAt.c) ?? _tAt.c + 1}`], ['cell', `칸 ${_grdA1(_tAt.r, _tAt.c)}`]] : []);
+  const _tOpts = [['block', 'Grid block'], ['all', 'All cells']].concat(_lineOk && _tAt ? [['row', `Row ${window.gridRowLabel?.(_tAt.r) ?? _tAt.r + 1}`], ['col', `Column ${window.gridColLabel?.(_tAt.c) ?? _tAt.c + 1}`], ['cell', `칸 ${_grdA1(_tAt.r, _tAt.c)}`]] : []);
   const _scopeOk = Object.fromEntries(_tOpts.map(([v]) => [v, true]));
   const _inferred = _lineOk && _tAt ? 'cell' : 'block';
   /* 필터는 «건 때의 추론 스코프»와 함께 기억한다 — 고른 것이 바뀌어 추론이 달라지면(블록 필터 중 글줄 클릭 등) 필터를 푼다. */
@@ -4303,11 +4303,11 @@ ${_grdTargetHtml(_target, _tOpts)}`,
     ${_grdLineSectionHtml(_anyHit || _nestD1, block)}
     ${_grdImageSectionHtml(_anyHit || _nestD1, block, null, true)}
       <div class="prop-row">   <!-- ★C8 A(탑 (가) · 12829) — 열 범위 가로 정렬(모든 열) = 그리드 전용 칸 → Component Content 끝 · id·data-scope·data-ha·배선 무변 -->
-        <span class="prop-label" data-scope="col">가로 정렬</span>   <!-- 이름도 열 범위 — 고르개 칩이 열 아니면 줄째 숨음(4056 줄 숨김 규칙) -->
-        <div class="prop-align-group" id="grd-halign-group" data-scope="col" role="group" aria-label="가로 정렬 · 모든 열" title="가로 정렬 · 모든 열" style="flex:1 1 0;flex-wrap:nowrap;min-width:0">
-          ${alignBtn('object-h', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', active: halign === 'left', attrs: { 'data-ha': 'left' } })}
-          ${alignBtn('object-h', 'center', { label: '가운데 정렬 (수평)', title: '가운데 정렬 (수평)', active: halign === 'center', attrs: { 'data-ha': 'center' } })}
-          ${alignBtn('object-h', 'right', { label: '오른쪽 정렬', title: '오른쪽 정렬', active: halign === 'right', attrs: { 'data-ha': 'right' } })}
+        <span class="prop-label" data-scope="col">Horizontal alignment</span>   <!-- 이름도 열 범위 — 고르개 칩이 열 아니면 줄째 숨음(4056 줄 숨김 규칙) -->
+        <div class="prop-align-group" id="grd-halign-group" data-scope="col" role="group" aria-label="Horizontal alignment · all columns" title="Horizontal alignment · all columns" style="flex:1 1 0;flex-wrap:nowrap;min-width:0">
+          ${alignBtn('object-h', 'left', { label: 'Align left', title: 'Align left', active: halign === 'left', attrs: { 'data-ha': 'left' } })}
+          ${alignBtn('object-h', 'center', { label: 'Align center', title: 'Align center', active: halign === 'center', attrs: { 'data-ha': 'center' } })}
+          ${alignBtn('object-h', 'right', { label: 'Align right', title: 'Align right', active: halign === 'right', attrs: { 'data-ha': 'right' } })}
         </div>
       </div>`),
       sec('position', _pad3.position, { headTools: _pad3.positionHead }),
