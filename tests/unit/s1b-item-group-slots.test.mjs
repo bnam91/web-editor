@@ -59,7 +59,7 @@ test('S1b-⑮ name = 항목 머리 이름(31:10 층 셋) · ▲▼− aria 도 �
   const { body } = mk(LAYERS.map((name) => ({ name })), { reorder: false });
   assert.deepEqual(items(body).map(nameOf), LAYERS, '이름 = Shape / Image / Text («Cell N» 아님)');
   const b2 = mk(LAYERS.map((name) => ({ name }))).body;
-  assert.deepEqual(items(b2).map(ariaOf)[1], ['Image Move up', 'Image Move down', 'Image Remove'], '끝 슬롯 aria = 제 이름 + 동작(지금 «Cell N …» 꼴 그대로 이름만 갈음)');
+  assert.deepEqual(items(b2).map(ariaOf)[1], ['Image Move up', 'Image Move down', 'Remove Image'], '끝 슬롯 aria = 제 이름 · − = W 동사+대상 «Remove <name>»(지디 261213 01:1x · «<name> Remove» ✗)');
 });
 
 test('S1b-⑮b name = 40:3 칸 다섯 · 섞임(이름 없는 항목 = «Cell N») · 이스케이프', () => {
