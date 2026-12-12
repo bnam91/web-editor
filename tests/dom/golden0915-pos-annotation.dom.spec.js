@@ -1,5 +1,5 @@
 /* golden0915-pos-annotation.dom.spec.js — 0.9.15 Component 목표 패널 정답지(pos · 지디 B 261212 · 탑 GO) · ★지금 앱엔 빨이 맞음(시험 먼저 · 앱 손 0 · 판 0)
- *   정본 = ~/Downloads/goditor-0915-comp/ctgt/annotation.tsv Component 줄 9(md5 2b3811ba · 값 낱말 3·6 · 줄 라벨 3 Image(Z19) · 6 Dash length(지디 정정))
+ *   정본 = ~/Downloads/goditor-0915-comp/ctgt/annotation.tsv Component 줄 9(md5 2b3811ba · 값 낱말 3·6 · 줄 라벨 3 Image(Z19) · 6 Dash(보이는 글) · Dash length(title/aria) — 지디 261213 01:0x 판정)
  *   라벨 = ctgt 11 열(Preset Z18 · Image · End size L38 · End rotation L39 · Label X·Label Y L37) · 되돌리기 둘 = 숫자 슬롯 끝 슬롯 ↺ title «Reset to auto»(NEW-ICON reset · 지디 OK 261212)
  *   annotation = 로스터 밖 블럭(SECTION_BLOCK_TYPE_SEL 밖) → panel-section-gate MANUAL 과 같은 공용 생성기(makeAnnotationBlock) + showAnnotationProperties 로 패널 엶
  *   공용 = _golden0915.js(f4 20b14e289 바이트 그대로) — 도우미 새로 0 */
@@ -39,7 +39,7 @@ goldenBlock('annotation(image)', { add: ADD, cls: 'annotation-block', blockTitle
   ] });
 
 /* ★값 낱말(네갭 census-gate 7 판 P13 남은 줄 · P13-REMAIN-네갭-0915 2e2fa2d1 · ctgt annotation 3·6 11 열 «값 «옛 → 새»» · 빼기 0)
- *   3 = 글/그림 세그 이름 «Text · Image»(§6 radial center 법) · 6 = 선 꼴 팝오버(Design Stroke 공용 부품 strokePopHTML) 낱말 = Style · Dash length(지디 정정) · Gap · Miter angle · Dash cap · Join
+ *   3 = 글/그림 세그 이름 «Text · Image»(§6 radial center 법) · 6 = 선 꼴 팝오버(Design Stroke 공용 부품 strokePopHTML) 낱말 = Style · Dash(보이는 글 · title/aria = Dash length · 지디 01:0x) · Gap · Miter angle · Dash cap · Join
  *   + 끝 None·Square·Round(§6 Design Stroke cap) · 꼭짓점 Miter·Bevel·Round — ★Dash cap·Join·Miter·Bevel = 짐작(f6 다섯째 묶음 지디) · 공용 부품이라 Design Stroke 와 한 벌 */
 const { test, expect } = require('@playwright/test');
 const { openBlock } = require('./_c7-scene.js');
@@ -54,14 +54,17 @@ test('V3 annotation ctgt:3 값 — 글/그림 세그 이름 = Text · Image(한�
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('V6 annotation ctgt:6 값 — 선 꼴 팝오버 낱말 = Design Stroke 영어(Style·Dash length·Gap·Miter angle·Dash cap·Join · None·Square·Round · Miter·Bevel·Round)', async ({ page }) => {
+test('V6 annotation ctgt:6 값 — 선 꼴 팝오버 낱말 = Design Stroke 영어(Style·Dash(aria Dash length)·Gap·Miter angle·Dash cap·Join · None·Square·Round · Miter·Bevel·Round)', async ({ page }) => {
   const errs = await openAnn(page);
   await page.locator('#annot-lb-more').click();
   await expect(page.locator('#annot-lb-pop'), '[전제] 팝오버 열림').toBeVisible();
   const got = await page.evaluate(() => { const p = document.getElementById('annot-lb-pop');
     const names = (f) => [...p.querySelectorAll(`.ui-stroke-pop-btns[data-field="${f}"] button`)].map((b) => (b.getAttribute('aria-label') || b.textContent).trim());
-    return { labels: [...p.querySelectorAll('.prop-label')].map((e) => e.textContent.trim()), cap: names('stroke-cap'), join: names('stroke-join') }; });
-  for (const l of ['Style', 'Dash length', 'Gap', 'Miter angle', 'Dash cap', 'Join']) expect.soft(got.labels, `★팝오버 줄 라벨 «${l}»(지금: ${got.labels.join(' / ')})`).toContain(l);
+    const di = p.querySelector('[data-field="stroke-dash"] input');
+    return { labels: [...p.querySelectorAll('.prop-label')].map((e) => e.textContent.trim()), cap: names('stroke-cap'), join: names('stroke-join'), dash: di && { aria: di.getAttribute('aria-label'), title: di.getAttribute('title'), off: di.getAttribute('aria-disabled') === 'true' } }; });
+  for (const l of ['Style', 'Dash', 'Gap', 'Miter angle', 'Dash cap', 'Join']) expect.soft(got.labels, `★팝오버 줄 라벨 «${l}»(지금: ${got.labels.join(' / ')})`).toContain(l);
+  expect.soft(got.dash?.aria, '★Dash 칸 aria = Dash length(보이는 글 Dash · 지디 01:0x)').toBe('Dash length');
+  if (!got.dash?.off) expect.soft([null, 'Dash length'], '★Dash 칸 title = 없음 또는 Dash length(막힘이면 title = 까닭이라 셈 밖)').toContain(got.dash?.title ?? null);
   expect.soft(got.cap, '★점선 끝 단추 이름 = None · Square · Round(§6 Design Stroke cap)').toEqual(['None', 'Square', 'Round']);
   expect.soft(got.join, '★꼭짓점 단추 이름 = Miter · Bevel · Round(짐작 · Figma)').toEqual(['Miter', 'Bevel', 'Round']);
   expect.soft([...got.labels, ...got.cap, ...got.join].filter((x) => HAN.test(x)), '★팝오버 보이는 낱말 한글 0(P13)').toEqual([]);
