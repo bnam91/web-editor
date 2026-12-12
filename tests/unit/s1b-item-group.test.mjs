@@ -138,3 +138,15 @@ test('S1b-파일 · 블럭 파일 안 ▲▼ 그림 정의 0(_item-group.js 또�
     assert.match(at[0], /^js[\\/]props[\\/]_[^\\/]+\.js$/, '공용 파일');
   }
 });
+
+test('S1b-⑨ reorder=false = 머리 ▲▼ 안 그림 · − 만(지디 261212 «늘 안 되는 단추는 안 그림» · 계약 덧)', () => {
+  assert.ok(has, '[전제] 파일');
+  const { body } = mk({ reorder: false });
+  for (const [k, it] of items(body).entries()) {
+    const head = it.slice(0, it.indexOf('data-part="item-body"'));
+    const acts = tags(head).filter((x) => x.tag === 'button' && x.at['data-item-act']).map((x) => x.at['data-item-act']);
+    assert.deepEqual(acts, ['del'], `항목 ${k + 1} 끝 슬롯`);
+    assert.doesNotMatch(head, new RegExp(`${TRI.up}|${TRI.down}`.replace(/\./g, '\\.')), `항목 ${k + 1} TRI 그림 0`);
+  }
+  assert.deepEqual([...mk().body.matchAll(/data-item-act="(up|down|del)"/g)].slice(0, 3).map((m) => m[1]), ['up', 'down', 'del'], '[지킴] 기본(reorder 안 줌) = ▲▼− 그대로');
+});
