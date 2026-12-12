@@ -68,8 +68,9 @@ const ROWS = [
    "ss-banner-inner-x-num"
   ],
   "labels": [
-   "Inner frame X"
+   "Inner X"
   ],
+  "full": { "ss-banner-inner-x-num": "Inner frame X" },
   "endSlot": false,
   "dimIds": [],
   "part": "icon-input(scrub)"
