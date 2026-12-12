@@ -37,7 +37,7 @@ test('F1 프레임 28 — 체커 줄 = [체커 | 체크 배경…] + 톤 엔드�
   const errs = await scene(page, 'addFrameBlock()', 'frame-block');
   await page.evaluate(() => document.getElementById('ss-bg-img-empty')?.click());   // 체크 배경 켬(톤 줄은 켰을 때만)
   await expect(page.locator('#ss-checker-tone-on'), '[전제] 톤 칸').toHaveCount(1);
-  expect(await toneRow(page, 'ss-checker-tone-on'), '★섹션 꼴 한 줄 · 끝 = 엔드슬롯 단추').toEqual(expect.objectContaining({ tag: 'BUTTON', part: 'end-slot', pressed: 'false', label: '체커', last: true, radios: 0 }));
+  expect(await toneRow(page, 'ss-checker-tone-on'), '★섹션 꼴 한 줄 · 끝 = 엔드슬롯 단추').toEqual(expect.objectContaining({ tag: 'BUTTON', part: 'end-slot', pressed: 'false', label: 'Checker', last: true, radios: 0 }));   /* ★기대 바뀜(S1-add ④·② · 지디): 체커 줄 «Checker» · «Show checker / Hide checker» · Effects 고르개 값 영어 */
   await expect(page.locator('#ss-checker-tone-off'), '★옛 끔 라디오 0').toHaveCount(0);
   await expect(page.locator('#ss-checker-tone-on'), '★톤 엔드슬롯 보임').toBeVisible();
   await page.locator('#ss-checker-tone-on').click();
@@ -52,8 +52,8 @@ test('F2 에셋 14 — 체커 줄 = [체커 | 체크 배경으로 두기] + 톤 
   const errs = await scene(page, "addAssetBlock('standard')", 'asset-block');
   await expect(page.locator('#asset-checker-tone-on'), '[전제] 톤 칸(빈 에셋)').toHaveCount(1);
   const r = await toneRow(page, 'asset-checker-tone-on');
-  expect(r, '★섹션 꼴 한 줄 · 끝 = 엔드슬롯 단추').toEqual(expect.objectContaining({ tag: 'BUTTON', part: 'end-slot', pressed: 'false', label: '체커', last: true, radios: 0 }));
-  expect(r.btn, '★가운데 단추 = «체크 배경으로 두기»').toEqual(['체크 배경으로 두기']);
+  expect(r, '★섹션 꼴 한 줄 · 끝 = 엔드슬롯 단추').toEqual(expect.objectContaining({ tag: 'BUTTON', part: 'end-slot', pressed: 'false', label: 'Checker', last: true, radios: 0 }));   /* ★기대 바뀜(S1-add ④·② · 지디): 체커 줄 «Checker» · «Show checker / Hide checker» · Effects 고르개 값 영어 */
+  expect(r.btn, '★가운데 단추 = «체크 배경으로 두기»').toEqual(['Show checker']);   /* ★기대 바뀜(S1-add ④·② · 지디): 체커 줄 «Checker» · «Show checker / Hide checker» · Effects 고르개 값 영어 */
   await expect(page.locator('#asset-checker-tone-on'), '★톤 엔드슬롯 보임').toBeVisible();
   await page.locator('#asset-checker-tone-on').click();
   await expect.poll(() => ds(page, 'checkerTone'), { message: '★켬 = dark' }).toBe('dark');

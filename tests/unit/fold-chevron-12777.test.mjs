@@ -25,8 +25,8 @@ test('C1 접힘 = 아래 셰브론 · 펼침 = 위 셰브론 · ＋/− 0 · 글
   assert.ok(c.includes(`d="${DN}"`), `★접힘 그림이 아래 셰브론이 아니다: ${c}`);
   assert.ok(o.includes(`d="${UP}"`), `★펼침 그림이 위 셰브론이 아니다: ${o}`);
   for (const h of [c, o]) assert.ok(!/M6 2v8M2 6h8|d="M2 6h8"/.test(h), `★＋/− 그림이 남았다: ${h}`);
-  assert.match(c, /aria-expanded="false" aria-label="Position 펼치기" title="Position 펼치기">/, '[지킴] 접힘 글·aria');
-  assert.match(o, /aria-expanded="true" aria-label="Position 접기" title="Position 접기">/, '[지킴] 펼침 글·aria');
+  assert.match(c, /aria-expanded="false" aria-label="Expand position" title="Expand">/, '[지킴] 접힘 글·aria');
+  assert.match(o, /aria-expanded="true" aria-label="Collapse position" title="Collapse">/, '[지킴] 펼침 글·aria');   // ★기대 바뀜(S1-add ③ · 지디)
 });
 
 test('C2 그림 바이트 = prop-grid.js _GRD_FOLD_DN/UP(새 그림 0)', () => {

@@ -28,11 +28,11 @@ test('F1 [지킴] fold 안 넘김 = 옛 꼴(fold 키 0 · 접기 마크업 0)', 
 
 test('F2 fold closed/open = 머리 끝 토글 · 처음 상태 = 인자', () => {
   const c = P.buildPanelHTML({ sections: [P.sec('position', '<i>p</i>', { fold: 'closed' })] });
-  assert.match(c, /<button type="button" class="prop-chain-btn ui-fold" data-part="end-slot" data-fold-for="psec-position" data-fold-title="Position" aria-expanded="false" aria-label="Position 펼치기" title="Position 펼치기">/);
+  assert.match(c, /<button type="button" class="prop-chain-btn ui-fold" data-part="end-slot" data-fold-for="psec-position" data-fold-title="Position" aria-expanded="false" aria-label="Expand position" title="Expand">/);
   assert.match(c, /<div class="prop-sec-body" id="psec-position-body" hidden>/, '접힘 = 몸 hidden');
   assert.match(c, /ui-fold[^]*?<\/button>\s*<\/div>\s*<div class="prop-sec-body"/, '토글 = 머리 맨 끝');
   const o = P.buildPanelHTML({ sections: [P.sec('position', '<i>p</i>', { fold: 'open' })] });
-  assert.match(o, /aria-expanded="true" aria-label="Position 접기" title="Position 접기"/);
+  assert.match(o, /aria-expanded="true" aria-label="Collapse position" title="Collapse"/);   // ★기대 바뀜(S1-add ③ · 지디): 접기 aria 동사+대상 · title 짧은 동사
   assert.match(o, /<div class="prop-sec-body" id="psec-position-body">/, '펼침 = hidden 0');
 });
 

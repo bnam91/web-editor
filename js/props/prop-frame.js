@@ -706,9 +706,9 @@ function _renderAutoPanel(ss) {
       <div class="ui-fill-slot" data-slot="below" data-slot-kind="${_std28 ? 'checker' : 'bg-image'}">${_std28 ? '' : `<div class="prop-row"><span class="prop-label">이미지</span><button class="prop-action-btn secondary" id="ss-bg-img-btn" style="flex:1">이미지 선택</button></div>
       <input type="file" id="ss-bg-img-input" accept="image/*" style="display:none">`}
       ${ss.dataset.bgImg ? '' : `<div id="ss-bg-empty-box">
-      <div class="prop-row"><span class="prop-label">체커</span><button class="prop-action-btn ${_bgEmpty ? 'primary' : 'secondary'}" id="ss-bg-img-empty" style="flex:1"
+      <div class="prop-row"><span class="prop-label">Checker</span><button class="prop-action-btn ${_bgEmpty ? 'primary' : 'secondary'}" id="ss-bg-img-empty" style="flex:1"
         title="이미지를 넣기 «전»에 자리만 잡아 둔다. 내보내기엔 무늬가 안 나간다">
-        ${_bgEmpty ? '체크 배경 끄기' : '체크 배경으로 두기'}</button>${_bgEmpty ? checkerToneEndSlotHTML({ id: 'ss-checker-tone-on', dark: _bgTone === 'dark', title: '이 프레임의 체크 배경만 어둡게 합니다 — 흰 글자가 체커 위에서 보이게. 내보내기에는 체커가 나가지 않습니다.' }) : ''}</div>${/* rpqa g4#4 — 맨 단추 줄 → 위 «이미지» 줄과 같은 «라벨 + 단추» 줄(id·글·배선 무변) · C7 ④(현빈 13121 «프레임·섹션·에셋 같게» · 8910 fill_v1.17) — 옛 «체커 어둡게 켬/끔» 라디오 줄 → 이 줄 끝 톤 엔드슬롯(체크 배경 켰을 때만 · id ss-checker-tone-on·키 checkerTone 그대로) */ ''}</div>`}
+        ${_bgEmpty ? 'Hide checker' : 'Show checker'}</button>${_bgEmpty ? checkerToneEndSlotHTML({ id: 'ss-checker-tone-on', dark: _bgTone === 'dark', title: '이 프레임의 체크 배경만 어둡게 합니다 — 흰 글자가 체커 위에서 보이게. 내보내기에는 체커가 나가지 않습니다.' }) : ''}</div>${/* rpqa g4#4 — 맨 단추 줄 → 위 «이미지» 줄과 같은 «라벨 + 단추» 줄(id·글·배선 무변) · C7 ④(현빈 13121 «프레임·섹션·에셋 같게» · 8910 fill_v1.17) — 옛 «체커 어둡게 켬/끔» 라디오 줄 → 이 줄 끝 톤 엔드슬롯(체크 배경 켰을 때만 · id ss-checker-tone-on·키 checkerTone 그대로) */ ''}</div>`}
       ${_std28 ? '' : _bgImgRowsHTML}</div>
 `, { headTools: fillHeadToolsHTML({ prefix: 'ss-fill', on: fillOn, std: true, offToggle: _std28 }), std: true }),   // 표준 Fill F2 — 칠 없음이면 머리 ＋ 만(이미지·투명도 줄은 그대로 = 슬롯)
       /* ★표준 Stroke 절 부품(현빈 261123 GO · 8910 strokestd2) — 색 한 줄 · [위치|굵기] · 머리 ＋/−(없음 = 굵기 0 · §4c 없음 열) · 옛 «스타일» select 는 line-style 슬롯(단계 3 팝오버에서 «스타일» 칸으로 흡수)

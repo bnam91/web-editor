@@ -588,10 +588,11 @@ function _kindMenuHTML(shown, kinds) {
 /* ★현빈 12777(지디 · 탑) — 공용 접기 그림 = 셰브론(8910 MKPART.fold = 그리드 피커 v1.1 · prop-grid.js _GRD_FOLD_DN/UP 와 같은 바이트) · 접힘 = 아래 · 펼침 = 위 · 옛 ＋/− 걷음(Stroke·Effects «더하기 ＋» 는 더하기라 손 0) */
 const _FOLD_P = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 4.5 6 7.5l3-3"/></svg>';   // 접힘(펼치기) = 아래
 const _FOLD_M = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 7.5 6 4.5l3 3"/></svg>';   // 펼침(접기) = 위
-const _foldTip = (title, open) => `${title ? title + ' ' : ''}${open ? '접기' : '펼치기'}`;   // 빈 제목(새 그리드 M1 Grid picker 접기 끝 슬롯) = «접기»/«펼치기»만 · 제목 있으면 옛 바이트
+const _foldTip = (title, open) => `${open ? 'Collapse' : 'Expand'}${title ? ' ' + String(title).toLowerCase() : ''}`;   // S1-add ③(지디): aria = 동사+대상(«Collapse position») · 빈 제목 = 동사만
+const _foldTitle = (open) => (open ? 'Collapse' : 'Expand');   // title = 짧은 동사(X7 공통 법)
 export function foldToggleHTML({ forId, title, open }) {
   const t = escHtml(_foldTip(title, open));
-  return `<button type="button" class="prop-chain-btn ui-fold" data-part="end-slot" data-fold-for="${escHtml(forId)}" data-fold-title="${escHtml(title)}" aria-expanded="${open ? 'true' : 'false'}" aria-label="${t}" title="${t}">${open ? _FOLD_M : _FOLD_P}</button>`;
+  return `<button type="button" class="prop-chain-btn ui-fold" data-part="end-slot" data-fold-for="${escHtml(forId)}" data-fold-title="${escHtml(title)}" aria-expanded="${open ? 'true' : 'false'}" aria-label="${t}" title="${_foldTitle(open)}">${open ? _FOLD_M : _FOLD_P}</button>`;
 }
 const _foldMemo = new Map();
 /** 그린 뒤 한 번 — 상자(data-fold-for 의 id) 안 머리 밖 몸들을 hidden 으로 접고 편다 · blockKey 있으면 그 블럭 열림 상태를 기억(저장 0) */
@@ -603,7 +604,7 @@ export function wireFolds(root, blockKey = '') {
     const set = (open) => {
       for (const b of box.children) if (!b.classList.contains('prop-sec-head')) b.hidden = !open;
       btn.setAttribute('aria-expanded', String(open)); btn.innerHTML = open ? _FOLD_M : _FOLD_P;
-      const t = _foldTip(title, open); btn.title = t; btn.setAttribute('aria-label', t);
+      const t = _foldTip(title, open); btn.title = _foldTitle(open); btn.setAttribute('aria-label', t);
     };
     if (key && _foldMemo.has(key)) set(_foldMemo.get(key));
     btn.addEventListener('click', () => { const open = btn.getAttribute('aria-expanded') !== 'true'; set(open); if (key) _foldMemo.set(key, open); });

@@ -77,9 +77,10 @@ const SZ_VARIANTS = [SZ(), SZ({ dims: true }), SZ({ std: true, dims: true }), SZ
 const tagOf = (h, id) => { const i = h.indexOf(`id="${id}"`); assert.ok(i > 0, `${id} 없음`); return h.slice(h.lastIndexOf('<', i), h.indexOf('>', i) + 1); };
 test('O2 size — whHead·a11yTip 안 넘김/false = 옛 바이트', () => {
   for (const a of SZ_VARIANTS) {
+    const dr = (h) => h.replace(/ · drag to change"/g, ' — 좌우로 끌면 바뀐다"');   // ★기대 바뀜(S1-add · 지디 실클릭 ①): 끌기 title 꼬리 «— 좌우로 끌면 바뀐다» → «· drag to change» 만 되돌리면 옛 바이트
     const o = oLay.layoutSizeRowHTML(a);
-    assert.equal(nLay.layoutSizeRowHTML(a), o);
-    assert.equal(nLay.layoutSizeRowHTML({ ...a, whHead: false, a11yTip: false }), o);
+    assert.equal(dr(nLay.layoutSizeRowHTML(a)), o);
+    assert.equal(dr(nLay.layoutSizeRowHTML({ ...a, whHead: false, a11yTip: false })), o);
   }
 });
 test('O2 size — w.why = W 칸만 흐림 · 사슬 aria-disabled + title 까닭 · H 칸 그대로', () => {
@@ -110,8 +111,8 @@ test('O2 size — a11yTip = 끌기 title 이 칸 aria(Dimensions 줄: Width/Heig
   const o = oLay.layoutSizeRowHTML(SZ({ dims: true }));
   const h = nLay.layoutSizeRowHTML(SZ({ dims: true, a11yTip: true }));
   assert.match(o, /id="zz-h-scrub" title="layout-h — /);
-  assert.match(h, /id="zz-w-scrub" title="Width — /);
-  assert.match(h, /id="zz-h-scrub" title="Height — /);
+  assert.match(h, /id="zz-w-scrub" title="Width · drag to change"/);   // ★기대 바뀜(S1-add ①): 끌기 title 한 꼴
+  assert.match(h, /id="zz-h-scrub" title="Height · drag to change"/);
   assert.doesNotMatch(h, /title="layout-h/);
 });
 
@@ -120,10 +121,11 @@ const SPACER = '<span class="ui-lay-spacer" aria-hidden="true"></span>';
 const GAPS = [{ id: 'gg', value: 8, max: 100 }, { xId: 'gx', yId: 'gy', x: 4, y: 6, max: 100 }, { id: 'gg', value: 8, max: 100, std: true, vertical: true }];
 test('O3 gap — fit 안 넘김/false = 옛 바이트 · fit = spacer 한 개만 빠짐', () => {
   for (const a of GAPS) {
-    const o = oLay.layoutGapSlotHTML(a);
-    assert.equal(nLay.layoutGapSlotHTML(a), o);
-    assert.equal(nLay.layoutGapSlotHTML({ ...a, fit: false }), o);
-    const f = nLay.layoutGapSlotHTML({ ...a, fit: true });
+    const s1n = (h) => h.replace(/ (?:·|—) (?:drag to change|좌우로 끌면 바뀐다)"/g, ' §DRAG"').replace(/(title|aria-label)="(?:Padding|Horizontal padding|Vertical padding|Left padding|Right padding|Top padding|Bottom padding|[LRTB]|layout-pad-[a-z]+)( §DRAG)?"/g, '$1="§PAD$2"').replace(/title="(?:Horizontal padding|Vertical padding) — /g, 'title="');   // ★기대 바뀜(S1-add 지디 실클릭 ①②): 끌기 title 한 꼴 · 패딩 칸 이름 — 그 값만 두 쪽 같은 자리표로 접음
+    const o = s1n(oLay.layoutGapSlotHTML(a));
+    assert.equal(s1n(nLay.layoutGapSlotHTML(a)), o);
+    assert.equal(s1n(nLay.layoutGapSlotHTML({ ...a, fit: false })), o);
+    const f = s1n(nLay.layoutGapSlotHTML({ ...a, fit: true }));
     assert.ok(o.includes(SPACER), '양성대조 — 옛엔 spacer 가 있다');
     assert.notEqual(f, o);
     assert.equal(f, o.replace(SPACER, ''));
@@ -142,13 +144,15 @@ test('O4 pad — a11yTip 안 넘김/false = 옛 바이트 · 켬 = 끌기 title 
     /* ★기대 바뀜(S1 덧 · KNOWN:20 · 지디): 패딩 칸 위 «Padding» 글 걷음 · 풂 왼 칸 끌기 이름 «Left padding» — 그 둘만 되돌리면 옛 바이트 */
     const o = oLay.layoutPadSlotHTML(a).replace(/<span>Padding<\/span>/g, '<span></span>');
     const pb = (h) => h.replace(/title="Left padding — 좌우로 끌면 바뀐다"/g, 'title="Padding — 좌우로 끌면 바뀐다"');
-    assert.equal(pb(nLay.layoutPadSlotHTML(a)), o);
-    assert.equal(pb(nLay.layoutPadSlotHTML({ ...a, a11yTip: false })), o);
-    assert.equal(strip(nLay.layoutPadSlotHTML({ ...a, a11yTip: true })), strip(o), '끌기 title 밖은 한 글자도 안 바뀐다');
+    const s1n = (h) => h.replace(/ (?:·|—) (?:drag to change|좌우로 끌면 바뀐다)"/g, ' §DRAG"').replace(/(title|aria-label)="(?:Padding|Horizontal padding|Vertical padding|Left padding|Right padding|Top padding|Bottom padding|[LRTB]|layout-pad-[a-z]+)( §DRAG)?"/g, '$1="§PAD$2"').replace(/title="(?:Horizontal padding|Vertical padding) — /g, 'title="');   // ★기대 바뀜(S1-add 지디 실클릭 ①②): 끌기 title 한 꼴 · 패딩 칸 이름 — 그 값만 두 쪽 같은 자리표로 접음
+    assert.equal(s1n(pb(nLay.layoutPadSlotHTML(a))), s1n(o));
+    assert.equal(s1n(pb(nLay.layoutPadSlotHTML({ ...a, a11yTip: false }))), s1n(o));
+    assert.equal(s1n(strip(nLay.layoutPadSlotHTML({ ...a, a11yTip: true }))), s1n(strip(o)), '끌기 title 밖은 한 글자도 안 바뀐다');
   }
   const t = nLay.layoutPadSlotHTML({ ...PADS[2], a11yTip: true });
   assert.notEqual(t, oLay.layoutPadSlotHTML(PADS[2]), '양성대조 — 개별 패딩 줄은 title 이 바뀐다');
-  assert.match(t, /title="(Left|Right|Top|Bottom) padding — /);
+  assert.match(t, /title="Padding · drag to change"/);   // ★기대 바뀜(S1-add · 지디 실클릭 ① «하나 꼴»): 패딩 칸 끌기 title = «Padding · drag to change» 하나
+  assert.match(t, /aria-label="(Left|Right|Top|Bottom) padding"/, '칸 이름(aria)은 변마다 그대로');
 });
 
 /* ───────── O5 COMP_TAB_FAMILY ───────── */

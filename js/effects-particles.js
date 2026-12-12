@@ -166,7 +166,7 @@ export function watchAllParticles(root = document) {
 /* ══ 명부 등록 — ★「문만」 빌린다 ════════════════════════════════════════════════ */
 registerFxType({
   key: 'particles',
-  label: '파티클',
+  label: 'Particles',   // S1-add ✗16(지디): Effects 고르개 값 영어(8910 effects 낱말 · 표에 없는 것 = 같은 꼴 영어 이름)
   /* ★supports false = 블럭 패널의 목록·카드에서 ★완전히 빠진다(fxTypesFor 가 거른다).
      ★watchAllFx 는 FX_REGISTRY 를 ★직접 도니 ★다시그리기 문은 그대로 열린다. */
   supports: () => false,

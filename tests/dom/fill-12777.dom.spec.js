@@ -85,14 +85,14 @@ for (const [nn, add] of [['70', 'window.addSection()'], ['74', 'window.addYoutub
         h: Math.round(rb.height * 10) / 10, gapFx: fx ? Math.round((fx.getBoundingClientRect().top - rb.bottom) * 10) / 10 : 'no-fx', text: b.textContent.trim(), primary: b.classList.contains('primary'),
         key: window.__ccT.dataset.bgImgEmpty ?? null, tone: window.__ccT.dataset.checkerTone ?? null }; });
     const s0 = await q(); console.log(`DBG R8 ${nn} s0 ${JSON.stringify(s0)}`);
-    expect(s0, '★체커 줄(꼴 · 자리 · 높이 · 틈)').toEqual({ has: true, inFill: true, label: '체커', afterColor: true, beforeFx: s0.beforeFx === 'no-fx' ? 'no-fx' : true, h: 24,
-      gapFx: s0.gapFx === 'no-fx' ? 'no-fx' : 6, text: '체크 배경으로 두기', primary: false, key: null, tone: null });
+    expect(s0, '★체커 줄(꼴 · 자리 · 높이 · 틈)').toEqual({ has: true, inFill: true, label: 'Checker', afterColor: true, beforeFx: s0.beforeFx === 'no-fx' ? 'no-fx' : true, h: 24,   /* ★기대 바뀜(S1-add ④·② · 지디): 체커 줄 «Checker» · «Show checker / Hide checker» · Effects 고르개 값 영어 */
+      gapFx: s0.gapFx === 'no-fx' ? 'no-fx' : 6, text: 'Show checker', primary: false, key: null, tone: null });   /* ★기대 바뀜(S1-add ④·② · 지디): 체커 줄 «Checker» · «Show checker / Hide checker» · Effects 고르개 값 영어 */
     await clickEl(page, "document.getElementById('sec-bg-img-empty')"); await settle(page, nn);
     const s1 = await q();
-    expect([s1.key, s1.tone, s1.text, s1.primary], '★누름 = 체크 배경 라이트 켬(옛 키 bgImgEmpty)').toEqual(['1', null, '체크 배경 끄기', true]);
+    expect([s1.key, s1.tone, s1.text, s1.primary], '★누름 = 체크 배경 라이트 켬(옛 키 bgImgEmpty)').toEqual(['1', null, 'Hide checker', true]);   /* ★기대 바뀜(S1-add ④·② · 지디): 체커 줄 «Checker» · «Show checker / Hide checker» · Effects 고르개 값 영어 */
     await clickEl(page, "document.getElementById('sec-bg-img-empty')"); await settle(page, nn);
     const s2 = await q();
-    expect([s2.key, s2.text], '★다시 누름 = 끔').toEqual([null, '체크 배경으로 두기']);
+    expect([s2.key, s2.text], '★다시 누름 = 끔').toEqual([null, 'Show checker']);   /* ★기대 바뀜(S1-add ④·② · 지디): 체커 줄 «Checker» · «Show checker / Hide checker» · Effects 고르개 값 영어 */
     expect(errs).toEqual([]);
   });
 }
