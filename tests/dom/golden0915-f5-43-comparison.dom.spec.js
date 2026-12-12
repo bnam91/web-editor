@@ -173,9 +173,9 @@ test.describe('golden0915 43 comparison — 블럭 고름(칸 고름 0)', () => 
     }
     expect.soft(await page.evaluate((s) => [...s].map((id) => { const e = document.querySelector('#panel-right #' + id); return e ? { id, dis: e.getAttribute('aria-disabled'), title: e.getAttribute('title') } : { id, none: true }; }), ['cmp-c0-r0-img-del', 'cmp-cell-img-del']), '43:7·14 빈 그림 = − 있음 · aria-disabled · title «No image»(지디 261213 빈 − 판정 · S1c 부품 · 43:9 = − 0 그대로)').toEqual([{ id: 'cmp-c0-r0-img-del', dis: 'true', title: 'No image' }, { id: 'cmp-cell-img-del', dis: 'true', title: 'No image' }]);
   });
-  test('G43-16 칼럼 빼기(43:3 · GOLDEN-W-v28 #23) — 칼럼 둘 = − 0 · 칼럼 셋 = 칼럼마다 − title «Remove» · aria «Remove column»', async ({ page }) => {
+  test('G43-16 칼럼 빼기(43:3 · GOLDEN-W-v28 #23) — 칼럼 둘 = − 흐림 «Keep at least 2» · 칼럼 셋 = 칼럼마다 − title «Remove» · aria «Remove column»', async ({ page }) => {
     await G.scene(page, ADD, CLS);
-    expect.soft(await page.locator('#panel-right .cmp-col-del').count(), '칼럼 둘 = 칼럼 − 안 그림(늘 안 되는 단추 0)').toBe(0);
+    expect.soft(await page.evaluate(() => [...document.querySelectorAll('#panel-right .cmp-col-del')].map((e) => ({ dis: e.getAttribute('aria-disabled'), title: e.getAttribute('title') }))), '칼럼 둘 = 칼럼마다 − 있음 · aria-disabled · title «Keep at least 2»(지디 261213 00:5x · S1b 부품 min 막힘)').toEqual([{ dis: 'true', title: 'Keep at least 2' }, { dis: 'true', title: 'Keep at least 2' }]);
     await G.scene(page, ADD, CLS, { then: COL3 + 'window.showComparisonProperties(b);', wait: '#panel-right .cmp-col-del' });
     expect.soft(await page.locator('#panel-right .cmp-col-del').count(), '칼럼 셋 = − 셋').toBe(3);
     await G.expectEndSlot(page, '.cmp-col-del', 'Remove');
