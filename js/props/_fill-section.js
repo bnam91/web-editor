@@ -59,7 +59,7 @@ export function fillSectionHTML({ prefix, colorHtml, on = true, kind = 'solid', 
     return `
       <div class="ui-fill" data-part="fill" data-dim-all=""${_fillStdMark(std)} aria-disabled="true" title="${w}" style="opacity:var(--ui-disabled-opacity)">
         <div class="ui-fill-layer" data-fill-index="0">
-          <div class="prop-color-row ui-f-row"><div class="prop-color-field" data-part="color"><div class="prop-color-swatch swatch-none"></div><input type="text" class="prop-color-hex" value="" placeholder="—" aria-label="Color"${dis}></div><button type="button" class="prop-icon-btn ui-fill-btn" aria-label="숨기기"${dis}>${EYE}</button><button type="button" class="prop-icon-btn ui-fill-btn" aria-label="Remove fill"${dis}>${MINUS_ICON_SVG}</button></div>
+          <div class="prop-color-row ui-f-row"><div class="prop-color-field" data-part="color"><div class="prop-color-swatch swatch-none"></div><input type="text" class="prop-color-hex" value="" placeholder="—" aria-label="Color"${dis}></div><button type="button" class="prop-icon-btn ui-fill-btn" aria-label="Hide"${dis}>${EYE}</button><button type="button" class="prop-icon-btn ui-fill-btn" aria-label="Remove fill"${dis}>${MINUS_ICON_SVG}</button></div>
         </div>
       </div>`;
   }
