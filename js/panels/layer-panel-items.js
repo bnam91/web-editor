@@ -849,11 +849,19 @@ function _bindGridCellDrop(cell, rowEl, listEl) {
   const unmark = () => document.querySelectorAll('#layer-panel-body .fg-layer-drop').forEach((r) => r.classList.remove('fg-layer-drop'));
   /* 13141 100 — 끈 것이 같은 그리드의 칸 하나면 «넣기»가 아니라 자리 다시 채움(줄 아래 반 = 그 뒤 · 위 반 = 그 앞) */
   const dragCellOf = () => { const u = units(); return u.length === 1 && u[0] !== cell && u[0].dataset?.gridCell === 'true' && u[0].parentElement === cell.parentElement ? u[0] : null; };
+  /* R2b L2(f3 46687419f · 지디 09:4x) — 선 자리 = 놓일 틈: 둘 다 slotAfter 하나로 가름(따로 셈 금지) · 선 = 칸 줄 단위(자식 있으면 머리+자식 묶음) 앞/뒤 */
+  const slotAfter = (e) => { const r = rowEl.getBoundingClientRect(); return e.clientY > r.top + r.height / 2; };
+  const unitEl = () => (rowEl.parentElement?.classList.contains('layer-row-group') && rowEl.parentElement.firstElementChild === rowEl ? rowEl.parentElement : rowEl);
+  rowEl.addEventListener('dragover', (e) => {
+    if (!dragCellOf()) return;
+    e.preventDefault(); e.stopImmediatePropagation(); unmark(); window.clearLayerIndicators();
+    const u = unitEl(), ind = document.createElement('div'); ind.className = 'layer-drop-indicator';
+    u.parentElement?.insertBefore(ind, slotAfter(e) ? u.nextSibling : u);
+  }, true);
   rowEl.addEventListener('drop', (e) => {
     const dc = dragCellOf(); if (!dc) return;
     e.preventDefault(); e.stopImmediatePropagation(); unmark(); window.clearLayerIndicators();
-    const r = rowEl.getBoundingClientRect();
-    if (window.frameGridReflowCells?.(cell.parentElement, dc, cell, e.clientY > r.top + r.height / 2)) { window.buildLayerPanel(); window.pushHistory?.('칸 순서'); }
+    if (window.frameGridReflowCells?.(cell.parentElement, dc, cell, slotAfter(e))) { window.buildLayerPanel(); window.pushHistory?.('칸 순서'); }
     window.layerDragSrc = null; window.layerMultiDragTargets = null;
   }, true);
   const drop = (e, ref) => {
