@@ -27,17 +27,17 @@ test.describe('golden0915 31 simple-card(블럭 고름 · 카드 0번 펼침)', 
       const row = (t) => r.find((e) => e.textContent.trim() === t)?.closest('.prop-row, .prop-color-row');
       return { cell: !!row('Cell fill')?.querySelector('.prop-color-field'), stroke: !!row('Stroke color')?.querySelector('.prop-color-field'), weight: !!row('Stroke weight')?.querySelector('input[type="number"], .prop-icon-input') }; });
     expect(s, '카드 항목 줄 라벨 + 꼴').toEqual({ cell: true, stroke: true, weight: true });
-    await G.expectEndSlot(page, '.cvb-card-img-btn', null);
+    await G.expectEndSlot(page, '#cvb-card-0-img-pick', null);
   });
   test('G31-12 카드 항목 이름(PREBAKE · T40 · V-IMGPICK ①) — imgPickRow 빈 장면 고르기 끝 슬롯 title «Choose» · aria «Choose image»', async ({ page }) => {
     await G.scene(page, 'addCanvasBlock()', CLS, O);
-    await expectNameAria(page, '.cvb-card-img-btn', 'Choose', 'Choose image', '31:2 빈 그림');   // GOLDEN-W-v28 #2 · 지디 261212(빈 = title Choose · aria Choose image)
-    expect.soft(await page.locator('#panel-right .cvb-card-img-clear').count(), '31:2 빈 그림 = − 안 그림').toBe(0);
+    await expectNameAria(page, '#cvb-card-0-img-pick', 'Choose', 'Choose image', '31:2 빈 그림');   // GOLDEN-W-v28 #2 · 지디 261212(빈 = title Choose · aria Choose image)
+    expect.soft(await page.evaluate((s) => [...s].map((id) => { const e = document.querySelector('#panel-right #' + id); return e ? { id, dis: e.getAttribute('aria-disabled'), title: e.getAttribute('title') } : { id, none: true }; }), ['cvb-card-0-img-del']), '31:2 빈 그림 = − 있음 · aria-disabled · title «No image»(지디 261213 빈 − 판정 · S1c 부품)').toEqual([{ id: 'cvb-card-0-img-del', dis: 'true', title: 'No image' }]);
   });
   test('G31-13 그림 든 카드(31:2 · GOLDEN-W-v28 #2·#8) — ⇄ title «Replace» · aria «Replace image» · − title «Remove» · aria «Remove image»', async ({ page }) => {
     await G.scene(page, 'addCanvasBlock()', CLS, { then: CARD_IMG + O.then });
-    await expectNameAria(page, '.cvb-card-img-btn', 'Replace', 'Replace image', '31:2 ⇄');
-    await expectNameAria(page, '.cvb-card-img-clear', 'Remove', 'Remove image', '31:2 −(W8)');
+    await expectNameAria(page, '#cvb-card-0-img-swap', 'Replace', 'Replace image', '31:2 ⇄');
+    await expectNameAria(page, '#cvb-card-0-img-del', 'Remove', 'Remove image', '31:2 −(W8)');
   });
   test('G31-3 content — Image shape(Square/Circle) · Description size · Card — Title color · Description color', async ({ page }) => {
     await G.scene(page, 'addCanvasBlock()', CLS, O);
@@ -91,14 +91,14 @@ test.describe('golden0915 31 card-select(카드 0번 고름)', () => {
     await G.expectRowLabel(page, '#cvbsel-size', 'Title size');   // 31:9 · XREVIEW ② 라벨 덧(scope 제목)
     await page.locator('#cvbsel-scope [data-scope="desc"]').click(); await G.raf(page);
     await G.expectRowLabel(page, '#cvbsel-size', 'Description size');   // 31:9 · scope 설명
-    await expectNameAria(page, '#cvbsel-img-add', 'Choose', 'Choose image', '31:9 빈 그림');   // GOLDEN-W-v28 #4 · 지디 261212
+    await expectNameAria(page, '#cvbsel-img-pick', 'Choose', 'Choose image', '31:9 빈 그림');   // GOLDEN-W-v28 #4 · 지디 261212
     await G.expectEndSlot(page, '#cvbsel-img-del', 'Remove');   // 31:9 · W8 title 짧게
     expect.soft(await page.evaluate(() => document.querySelector('#panel-right #cvbsel-img-del')?.getAttribute('aria-label')), '31:9 그림 빼기 aria = Remove image(W8)').toBe('Remove image');
     await G.expectNoHangul(page);
   });
   test('G31-14 그림 든 카드 고름(31:9 · GOLDEN-W-v28 #4) — ⇄ title «Replace» · aria «Replace image»', async ({ page }) => {
     await G.scene(page, 'addCanvasBlock()', CLS, { then: CARD_IMG + O.then });
-    await expectNameAria(page, '#cvbsel-img-add', 'Replace', 'Replace image', '31:9 ⇄');
+    await expectNameAria(page, '#cvbsel-img-swap', 'Replace', 'Replace image', '31:9 ⇄');
     await expectNameAria(page, '#cvbsel-img-del', 'Remove', 'Remove image', '31:9 −(W8)');
   });
 });
@@ -135,7 +135,7 @@ test.describe('golden0915 31 canvas(층 셋 · 심플 카드 아님)', () => {
     const icons = await page.evaluate(() => [...document.querySelectorAll('#cvb-layer-list .cvb-layer-icon')].map((e) => ({ svg: !!e.querySelector('svg'), text: e.textContent.trim() })));
     expect(icons.length, '층 아이콘 3').toBe(3);
     expect(icons, '층 아이콘 = SVG · 글 0').toEqual(icons.map(() => ({ svg: true, text: '' })));
-    await expectNameAria(page, '.cvb-img-upload-btn', 'Choose', 'Choose image', '31:10 Image 층 빈 그림');   // GOLDEN-W-v28 #6 · 지디 261212
+    await expectNameAria(page, '#cvb-layer-1-img-pick', 'Choose', 'Choose image', '31:10 Image 층 빈 그림');   // GOLDEN-W-v28 #6 · 지디 261212
     await G.expectNoHangul(page);
     expect(errs, errs.join(' | ')).toEqual([]);
   });
@@ -150,8 +150,8 @@ test.describe('golden0915 31 canvas(층 셋 · 심플 카드 아님)', () => {
     expect(lab, '31:10 층 목록 줄 라벨 «Layers»(옛 «—»·빈 라벨 0)').toBe('Layers');
   });  test('G31-15 그림 든 Image 층(31:10 · GOLDEN-W-v28 #6·#7) — ⇄ «Replace»/aria «Replace image» · − = 그림 빼기 «Remove»/aria «Remove image» · 층 빼기 단추 0(0.9.14 앱 기능 0 = 안 그림)', async ({ page }) => {
     await G.scene(page, "addCanvasBlock({ layers: [{ type: 'shape', color: '#cccccc' }, { type: 'image', src: '" + GIF + "' }, { type: 'text', text: 'T' }] })", CLS);
-    await expectNameAria(page, '.cvb-img-upload-btn', 'Replace', 'Replace image', '31:10 ⇄');
-    await expectNameAria(page, '.cvb-img-clear-btn', 'Remove', 'Remove image', '31:10 −(W8 · 그림만 뺌)');
+    await expectNameAria(page, '#cvb-layer-1-img-swap', 'Replace', 'Replace image', '31:10 ⇄');
+    await expectNameAria(page, '#cvb-layer-1-img-del', 'Remove', 'Remove image', '31:10 −(W8 · 그림만 뺌)');
     const rm = await page.evaluate(() => [...document.querySelectorAll('#cvb-layer-list button, #cvb-layer-list [role="button"]')].filter((e) => e.getClientRects().length)
       .map((e) => `${e.getAttribute('title') || ''}|${e.getAttribute('aria-label') || ''}`).filter((t) => /Remove|Delete/.test(t)));
     expect.soft(rm, '층 목록 안 빼기 = 그림 빼기 하나뿐(«Remove layer» 0 · 늘 안 되는 단추 안 그림)').toEqual(['Remove|Remove image']);
