@@ -90,9 +90,9 @@ export function strokePopHTML({ prefix, styles = null, style = 'solid', styleId 
   const btns = (field, list, cur, ok, w) => `<div class="prop-type-group ui-stroke-pop-btns" data-field="${field}" role="group">${list.map(([v, t, d]) => `<button type="button" class="prop-type-btn${v === cur ? ' active' : ''}" data-value="${v}" aria-label="${t}" aria-pressed="${v === cur}"${ok ? '' : dis(w)}><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6">${d}</svg></button>`).join('')}</div>`;
   const num = (field, label, v, ok, w, unit = '') => `<div class="prop-row ui-stroke-pop-row"${field === 'stroke-dash' || field === 'stroke-gap' ? ` data-when="dashed"${dashed ? '' : ' hidden'}` : ''}><span class="prop-label">${label}</span><div class="prop-icon-input" data-part="number" data-field="${field}"><input type="number" min="${field === 'stroke-miter' ? 1 : 0}" max="${field === 'stroke-miter' ? 180 : 999}" step="${field === 'stroke-miter' ? 0.01 : 1}" value="${v}" aria-label="${label}"${ok ? '' : dis(w)}>${unit ? `<span class="ui-stroke-pop-unit">${unit}</span>` : ''}</div></div>`;
   const jw = joinWhy || why;
-  return `<button type="button" class="prop-chain-btn ui-stroke-more" id="${prefix}-more" aria-haspopup="dialog" aria-expanded="false" aria-label="Stroke 설정">${MORE_ICON_SVG}</button>
-            <div class="ui-stroke-pop" id="${prefix}-pop" role="dialog" aria-label="Stroke 설정" hidden>
-              <div class="ui-stroke-pop-head"><span class="ui-stroke-pop-title">Stroke 설정</span><button type="button" class="prop-chain-btn ui-stroke-pop-close" aria-label="닫기">×</button></div>
+  return `<button type="button" class="prop-chain-btn ui-stroke-more" id="${prefix}-more" aria-haspopup="dialog" aria-expanded="false" aria-label="Stroke settings">${MORE_ICON_SVG}</button>
+            <div class="ui-stroke-pop" id="${prefix}-pop" role="dialog" aria-label="Stroke settings" hidden>
+              <div class="ui-stroke-pop-head"><span class="ui-stroke-pop-title">Stroke settings</span><button type="button" class="prop-chain-btn ui-stroke-pop-close" aria-label="닫기">×</button></div>
               <div class="prop-row ui-stroke-pop-row"><span class="prop-label">스타일</span><select class="prop-select" id="${styleId || `${prefix}-style`}" data-part="select" data-field="stroke-style" aria-label="스타일"${isLive ? '' : dis(styleWhy)}>${opts}</select></div>
               ${num('stroke-dash', '점선 길이', lk.dash, live.dash, why)}${num('stroke-gap', '간격', lk.gap, live.dash, why)}
               <div class="prop-row ui-stroke-pop-row"${capAlways ? '' : ` data-when="dashed"${dashed ? '' : ' hidden'}`}><span class="prop-label">${capLabel}</span>${btns('stroke-cap', CAP_OPTS, lk.cap, live.cap, why)}</div>
@@ -330,7 +330,7 @@ export const STROKE_ENDS = Object.freeze([['none', '없음'], ['round', '둥글�
 export function endsSlotHTML({ prefix, start, end }) {
   const sel = (id, field, cur, label) => `<div class="ui-s2-cell"><span>${label}</span><select class="prop-select" id="${prefix}-${id}" data-part="select" data-field="${field}" aria-label="${label}">${STROKE_ENDS.map(([v, t]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${t}</option>`).join('')}</select></div>`;
   return `<div class="ui-stroke-slot" data-slot="below" data-slot-kind="stroke-ends">
-        <div class="ui-s2-main ui-ends-row prop-row">${sel('start', 'stroke-start', start, '시작점')}${sel('end', 'stroke-end', end, '끝점')}<button type="button" class="prop-type-btn ui-ends-swap" id="${prefix}-ends-swap" data-action="stroke-ends-swap" aria-label="시작점·끝점 바꾸기" title="시작점·끝점 바꾸기">${SWAP_ICON_SVG}</button></div>
+        <div class="ui-s2-main ui-ends-row prop-row">${sel('start', 'stroke-start', start, 'Start point')}${sel('end', 'stroke-end', end, 'End point')}<button type="button" class="prop-type-btn ui-ends-swap" id="${prefix}-ends-swap" data-action="stroke-ends-swap" aria-label="시작점·끝점 바꾸기" title="시작점·끝점 바꾸기">${SWAP_ICON_SVG}</button></div>
       </div>`;
 }
 /** adapter = { read() → {start,end} · write({start,end}) · commit() } · 이력 = 바꿀 때마다 한 칸 */
