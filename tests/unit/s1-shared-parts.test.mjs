@@ -255,3 +255,10 @@ test('S1-③ X5 Effects 머리 «＋ 효과» 고르개 title = 한글 0(«고�
   assert.ok(tl.length >= 1, '[전제] fx-add title');
   assert.deepEqual(tl.filter((t) => HANGUL.test(t)), []);
 });
+test('S1-③ X6 Stroke 팝오버 × aria = «Close»(«닫기» 0 · 지디 261212 merge 전 덧)', () => {
+  const t = stripComments(read('js/props/_stroke-section.js'));
+  const x = /<button[^>]*class="[^"]*ui-stroke-pop-close[^"]*"[^>]*>/.exec(t)?.[0];
+  assert.ok(x, '[전제] × 단추');
+  assert.equal(/aria-label="([^"]*)"/.exec(x)?.[1], 'Close');
+  assert.doesNotMatch(t, /aria-label="닫기"|title="닫기"/);
+});
