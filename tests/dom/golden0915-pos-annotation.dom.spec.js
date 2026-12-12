@@ -35,7 +35,7 @@ goldenBlock('annotation', { add: ADD, cls: 'annotation-block', blockTitle: 'Anno
 /* 그림 라벨 꼴(Image 고름 뒤에만 보이는 줄) — ctgt 4 */
 goldenBlock('annotation(image)', { add: ADD, cls: 'annotation-block', blockTitle: 'Annotation', pre: open('image'),
   rows: [
-    { line: 4, f: 'annot-label-img-upload · annot-label-img-remove(imgPick · 끝 슬롯 고르기 · −)', sec: { key: 'content' }, ord: 1, ids: ['annot-label-img-upload', 'annot-label-img-remove'], labels: ['Image'], endSlot: true, dim: false, parity: false },
+    { line: 4, f: 'annot-label-img-pick · annot-label-img-del(S1c imgPickRow · 빈 장면 · ID-MAP-S1C-pos 45b2ab8a)', sec: { key: 'content' }, ord: 1, ids: ['annot-label-img-pick', 'annot-label-img-del'], labels: ['Image'], endSlot: true, dim: false, parity: false },
   ] });
 
 /* ★값 낱말(네갭 census-gate 7 판 P13 남은 줄 · P13-REMAIN-네갭-0915 2e2fa2d1 · ctgt annotation 3·6 11 열 «값 «옛 → 새»» · 빼기 0)
@@ -68,17 +68,27 @@ test('V6 annotation ctgt:6 값 — 선 꼴 팝오버 낱말 = Design Stroke 영�
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-/* W7·W8(WORDS-SAME-ACTION-RULING c187a7e2 · ctgt annotation:4 80cfa9d7) — 그림 고르기 = «Choose image» · imgPickRow − = title «Remove» · aria «Remove image»(어디서나) · 속성만 읽음 */
-test('V4 annotation ctgt:4 낱말 — Choose image · Remove(aria Remove image) (W7·W8)', async ({ page }) => {
-  /* − 는 그림 있을 때만 그림(지금 앱·imgPickRow 같음) → 그림 든 주석으로 엶(1×1 png · makeAnnotationBlock opts 그대로) */
-  const ADD_IMG = ADD.replace("text: 'GATE' }", "text: 'GATE', labelMode: 'image', labelImageSrc: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=' }");
+/* W7·W8 + S1c 부품 꼴(9529f6d72 _img-pick.js imgPickRowHTML · prefix annot-label · id = 부품 꼴 정본 지디 18:3x · ctgt annotation:4 73b3cca7 · ID-MAP-S1C-pos 45b2ab8a)
+ *   빈 = pick(title Choose · aria Choose image) + − 막힘(aria-disabled · title No image · aria Remove image) · 있음 = ⇄ swap(title Replace · aria Replace image) + −(title Remove · aria Remove image) */
+const IMG1 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+const nameOf = (page, ids) => page.evaluate((ids) => Object.fromEntries(ids.map((id) => { const e = document.getElementById(id);
+  return [id, e && { title: e.getAttribute('title'), aria: e.getAttribute('aria-label'), off: e.getAttribute('aria-disabled') === 'true', dis: e.disabled === true }]; })), ids);
+test('V4 annotation ctgt:4 빈 장면 — pick «Choose image» · − 막힘(No image) (W7·W8 · S1c)', async ({ page }) => {
+  const errs = await openAnn(page);
+  await page.locator('#annot-label-mode-group [data-mode="image"]').click();
+  await expect(page.locator('#annot-label-mode-group [data-mode="image"]'), '[전제] 그림 모드 눌림').toBeVisible();
+  const g = await nameOf(page, ['annot-label-img-pick', 'annot-label-img-del']);
+  expect.soft(g['annot-label-img-pick'], '★#annot-label-img-pick = title Choose · aria Choose image').toMatchObject({ title: 'Choose', aria: 'Choose image' });
+  expect.soft(g['annot-label-img-del'], '★#annot-label-img-del 빈 = 막힘(aria-disabled · native disabled 0) · title No image · aria Remove image').toMatchObject({ title: 'No image', aria: 'Remove image', off: true, dis: false });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+test('V4b annotation ctgt:4 그림 있음 — ⇄ Replace · − Remove (W8 · S1c)', async ({ page }) => {
+  const ADD_IMG = ADD.replace("text: 'GATE' }", `text: 'GATE', labelMode: 'image', labelImageSrc: '${IMG1}' }`);
   expect(ADD_IMG, '[전제] ADD 꼴 그대로(그림 opts 붙음)').not.toBe(ADD);
   const errs = await openBlock(page, ADD_IMG, 'annotation-block'); await open(null)(page); await rpTab(page, 'component');
-  await expect(page.locator('#annot-label-img-upload'), '[전제] 그림 모드 고르기 칸 보임').toBeVisible();
-  const got = await page.evaluate(() => Object.fromEntries(['annot-label-img-upload', 'annot-label-img-remove'].map((id) => { const e = document.getElementById(id);
-    return [id, e && { title: e.getAttribute('title'), aria: e.getAttribute('aria-label') }]; })));
-  expect.soft(got['annot-label-img-upload']?.title, '★#annot-label-img-upload title = Choose image(W7)').toBe('Choose image');
-  expect.soft(got['annot-label-img-remove']?.title, '★#annot-label-img-remove title = Remove(W8)').toBe('Remove');
-  expect.soft(got['annot-label-img-remove']?.aria, '★#annot-label-img-remove aria-label = Remove image(W8)').toBe('Remove image');
+  expect(await page.evaluate(() => window.__ccT?.dataset.labelImageSrc?.length > 0), '[전제] 주석에 그림 듦').toBe(true);
+  const g = await nameOf(page, ['annot-label-img-swap', 'annot-label-img-del']);
+  expect.soft(g['annot-label-img-swap'], '★#annot-label-img-swap = title Replace · aria Replace image').toMatchObject({ title: 'Replace', aria: 'Replace image' });
+  expect.soft(g['annot-label-img-del'], '★#annot-label-img-del = title Remove · aria Remove image · 막힘 0').toMatchObject({ title: 'Remove', aria: 'Remove image', off: false });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
