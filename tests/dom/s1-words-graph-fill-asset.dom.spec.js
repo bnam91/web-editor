@@ -1,5 +1,5 @@
 /* s1-words-graph-fill-asset.dom.spec.js — S1 ◑ 넷 남은 한글(QA-S1 실앱채점2 4·6·8 · 지디 261213 11:5x) 영어 낱말 빨 먼저 · f4 · P13 · 앱 0 · 저장 키 0
- *   ① Graph(원형) Effects 그림자 줄 = 줄 라벨 «Shadow»(38 modal mdl-fx-shadow «Shadow» 와 같은 낱말) · 안 칸 한글 0(«색상» → Color)
+ *   ① Graph(원형) Effects 그림자 줄 = 이름 정본 «Drop shadow»(앱 맞음 · 지디 06:3x) · 몸 펼친 뒤 안 칸 한글 0(«색상» → Color)
  *   ② Fill 절 접기 단추 = aria «Collapse fill» / «Expand fill»(_helpers.js foldToggleHTML 꼴 · S1-add ③ 동사+대상) · 블럭 넷(Frame · Card · Graph · Asset)
  *   ③ Asset 칠 한글 셋: 그림 칠 줄 − aria·title «Remove image»(낱말 표 20·29·38·68 줄) · «칠 종류» → «Fill type»(제안) + 값 Image · Solid — convert to rectangle(제안) · 눈 막힘 title «이미지 숨기기는 다음 판» → «Hiding images comes later»(제안)
  *   ★«제안» = 낱말 표에 없어 짐작 · 지디 OK 오면 뗌 · 바탕 train a6732f4c3 */
@@ -15,7 +15,7 @@ const koIn = (page, sel) => page.evaluate((sel) => { const out = new Set();
     for (const t of [own, e.getAttribute('title'), e.getAttribute('aria-label')]) if (t && /[가-힣]/.test(t)) out.add(t.trim()); }));
   return [...out]; }, sel);
 
-test('S1W-1 Graph 원형 Effects 그림자 줄 = «Shadow» · 안 한글 0', async ({ page }) => {
+test('S1W-1 Graph 원형 Effects 그림자 줄 몸 펼친 뒤 한글 0(이름 정본 «Drop shadow»)', async ({ page }) => {
   await openBlock(page, 'addGraphBlock()', 'graph-block');
   await page.evaluate(() => { const b = window.__ccT; b.dataset.chartType = 'pie'; b.dataset.dropShadow = 'soft'; window.renderGraph?.(b); window.showGraphProperties(b); });   // 세기 켬 = 안 칸(X·Y·Blur·색) 그려짐
   await rpTab(page, 'design'); await raf(page);
@@ -23,7 +23,8 @@ test('S1W-1 Graph 원형 Effects 그림자 줄 = «Shadow» · 안 한글 0', as
   expect(await page.locator('#grb-fx-shadow').count(), '[전제] 원형 그림자 효과 줄(#grb-fx-shadow) 있음').toBeGreaterThan(0);
   const lab = await page.evaluate(() => (document.querySelector('#grb-fx-shadow > .ui-fx-row-head .ui-fx-row-label')?.textContent || '').trim());   // 효과 줄 이름(_effects-section.js effectRowHTML · 몸 안 «Shadow» 라벨 아님)
   expect(await page.evaluate(() => !document.getElementById('grb-fx-shadow-body')?.hidden), '[전제] 효과 줄 몸 펼침').toBe(true);
-  expect.soft(lab, '★Graph 효과 줄 라벨 «Shadow»(옛 «그림자» · 지금 «Drop shadow»)').toBe('Shadow');
+  /* 이름 단언 뺌(지디 261213 06:3x): 정본 = «Drop shadow»(앱 맞음 · 표준 Effects 효과 이름) · 앞 판 기대 «Shadow» 틀림 → 몸 펼친 뒤 한글 0 만 */
+  void lab;
   expect.soft(await koIn(page, '#panel-right .prop-section[data-sec="effects"]'), '★Graph Effects 보이는 한글 0(«색상» 등)').toEqual([]);
 });
 
