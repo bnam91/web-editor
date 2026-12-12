@@ -2621,9 +2621,9 @@ function _grdCellParts(anyHit, block) {
           <span class="prop-label">위치</span>
           <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:0;">
             <div class="prop-align-group" id="grd-cell-pos-x" role="group" aria-label="칸 배경 가로 위치">
-              ${alignBtn('object-h', 'left', { label: 'Align left', title: 'Align left', active: cPx === 'left', attrs: { 'data-cpos-h': 'left' } })}
-              ${alignBtn('object-h', 'center', { label: 'Align center', title: 'Align center', active: cPx === 'center', attrs: { 'data-cpos-h': 'center' } })}
-              ${alignBtn('object-h', 'right', { label: 'Align right', title: 'Align right', active: cPx === 'right', attrs: { 'data-cpos-h': 'right' } })}
+              ${alignBtn('object-h', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', active: cPx === 'left', attrs: { 'data-cpos-h': 'left' } })}
+              ${alignBtn('object-h', 'center', { label: '가운데 정렬 (수평)', title: '가운데 정렬 (수평)', active: cPx === 'center', attrs: { 'data-cpos-h': 'center' } })}
+              ${alignBtn('object-h', 'right', { label: '오른쪽 정렬', title: '오른쪽 정렬', active: cPx === 'right', attrs: { 'data-cpos-h': 'right' } })}
             </div>
             <div class="prop-align-group" id="grd-cell-pos-y" role="group" aria-label="칸 배경 세로 위치">
               ${alignBtn('object-v', 'top', { label: '위쪽 정렬', title: '위쪽 정렬', active: cPy === 'top', attrs: { 'data-cpos-v': 'top' } })}
@@ -3083,9 +3083,9 @@ function _grdBlockBgSectionHtml(block) {
         <span class="prop-label">위치</span>
         <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:0;">
           <div class="prop-align-group" id="grd-bbg-pos-x" role="group" aria-label="배경 가로 위치">
-            ${alignBtn('object-h', 'left', { label: 'Align left', title: 'Align left', active: px === 'left', attrs: { 'data-bbg-h': 'left' } })}
-            ${alignBtn('object-h', 'center', { label: 'Align center', title: 'Align center', active: px === 'center', attrs: { 'data-bbg-h': 'center' } })}
-            ${alignBtn('object-h', 'right', { label: 'Align right', title: 'Align right', active: px === 'right', attrs: { 'data-bbg-h': 'right' } })}
+            ${alignBtn('object-h', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', active: px === 'left', attrs: { 'data-bbg-h': 'left' } })}
+            ${alignBtn('object-h', 'center', { label: '가운데 정렬 (수평)', title: '가운데 정렬 (수평)', active: px === 'center', attrs: { 'data-bbg-h': 'center' } })}
+            ${alignBtn('object-h', 'right', { label: '오른쪽 정렬', title: '오른쪽 정렬', active: px === 'right', attrs: { 'data-bbg-h': 'right' } })}
           </div>
           <div class="prop-align-group" id="grd-bbg-pos-y" role="group" aria-label="배경 세로 위치">
             ${alignBtn('object-v', 'top', { label: '위쪽 정렬', title: '위쪽 정렬', active: py === 'top', attrs: { 'data-bbg-v': 'top' } })}
@@ -4303,11 +4303,11 @@ ${_grdTargetHtml(_target, _tOpts)}`,
     ${_grdLineSectionHtml(_anyHit || _nestD1, block)}
     ${_grdImageSectionHtml(_anyHit || _nestD1, block, null, true)}
       <div class="prop-row">   <!-- ★C8 A(탑 (가) · 12829) — 열 범위 가로 정렬(모든 열) = 그리드 전용 칸 → Component Content 끝 · id·data-scope·data-ha·배선 무변 -->
-        <span class="prop-label" data-scope="col">Horizontal alignment</span>   <!-- 이름도 열 범위 — 고르개 칩이 열 아니면 줄째 숨음(4056 줄 숨김 규칙) -->
+        <span class="prop-label" data-scope="col">Alignment</span>   <!-- 이름도 열 범위 — 고르개 칩이 열 아니면 줄째 숨음(4056 줄 숨김 규칙) -->
         <div class="prop-align-group" id="grd-halign-group" data-scope="col" role="group" aria-label="Horizontal alignment · all columns" title="Horizontal alignment · all columns" style="flex:1 1 0;flex-wrap:nowrap;min-width:0">
-          ${alignBtn('object-h', 'left', { label: 'Align left', title: 'Align left', active: halign === 'left', attrs: { 'data-ha': 'left' } })}
-          ${alignBtn('object-h', 'center', { label: 'Align center', title: 'Align center', active: halign === 'center', attrs: { 'data-ha': 'center' } })}
-          ${alignBtn('object-h', 'right', { label: 'Align right', title: 'Align right', active: halign === 'right', attrs: { 'data-ha': 'right' } })}
+          ${alignBtn('object-h', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', active: halign === 'left', attrs: { 'data-ha': 'left' } })}
+          ${alignBtn('object-h', 'center', { label: '가운데 정렬 (수평)', title: '가운데 정렬 (수평)', active: halign === 'center', attrs: { 'data-ha': 'center' } })}
+          ${alignBtn('object-h', 'right', { label: '오른쪽 정렬', title: '오른쪽 정렬', active: halign === 'right', attrs: { 'data-ha': 'right' } })}
         </div>
       </div>`),
       sec('position', _pad3.position, { headTools: _pad3.positionHead }),
