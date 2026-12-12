@@ -22,13 +22,13 @@ async function steps(page, make, sel, attr) {
 test('354 N1 이너카드 그림자 단계 = 없음 · 부드럽게 · 강하게(값 none/soft/strong 그대로)', async ({ page }) => {
   const { errs, r } = await steps(page, 'window.addInnerCardBlock()', '.innercard-block', 'data-sh');
   expect(r, '[전제] 이너카드 그림자 단추 묶음').not.toBeNull();
-  expect(r).toEqual(['none=없음', 'soft=부드럽게', 'strong=강하게']);
+  expect(r).toEqual(['none=None', 'soft=Soft', 'strong=Strong']);   /* ★기대 바뀜(S1 덧 · 지디 261212): 그림자 세기 값 영어 None · Soft · Strong(cert SHADOW_LABEL 과 같은 낱말 · 값 none/soft/strong 무변) */
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
 test('354 N2 목업 = 같은 이름(지킴)', async ({ page }) => {
   const { errs, r } = await steps(page, 'window.addMockupBlock()', '.mockup-block', 'data-val');
   expect(r, '[전제] 목업 그림자 단추 묶음').not.toBeNull();
-  expect(r).toContain('soft=부드럽게');
+  expect(r).toContain('soft=Soft');   /* ★기대 바뀜(S1 덧 · 지디 261212): 그림자 세기 값 영어 None · Soft · Strong(cert SHADOW_LABEL 과 같은 낱말 · 값 none/soft/strong 무변) */
   expect(errs, errs.join(' | ')).toEqual([]);
 });

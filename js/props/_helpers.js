@@ -303,8 +303,9 @@ const _F = 'fill="currentColor" stroke="none"';
 export const DICE_ICON_SVG = _ico(`<rect x="2.5" y="2.5" width="11" height="11" rx="2.5"/><circle cx="5.6" cy="5.6" r="1.1" ${_F}/><circle cx="8" cy="8" r="1.1" ${_F}/><circle cx="10.4" cy="10.4" r="1.1" ${_F}/>`);   // #5 다시 뿌리기
 export const REDRAW_ICON_SVG = _ico('<path d="M13 8a5 5 0 1 1-1.6-3.7"/><polyline points="11.8,1.8 11.6,4.5 8.9,4.4"/>');   // #6 ↻ 같은 번호로 다시 그리기
 export const RESET_ICON_SVG = _ico('<path d="M3 8a5 5 0 1 0 1.6-3.7"/><polyline points="4.2,1.8 4.4,4.5 7.1,4.4"/>');   // #7 ↺ 기본값으로(↻ 와 뜻 다름 · 따로)
-export const MOVE_UP_ICON_SVG = _ico('<path d="M8 13V3.5"/><polyline points="4.5,7 8,3.5 11.5,7"/>');   // #13 줄 위로
-export const MOVE_DOWN_ICON_SVG = _ico('<path d="M8 3v9.5"/><polyline points="4.5,9 8,12.5 11.5,9"/>');   // #13 줄 아래로
+/* ▲▼ 위로·아래로 = std v1.3 TRI 채운 삼각 하나(지디 261212 · 한 뜻 한 아이콘 · 항목 머리·슬라이드 칸 같이 · S1 MOVE_UP/DOWN 화살 걷음) */
+export const TRI_UP_ICON_SVG = '<svg fill="currentColor" width="10" height="10" viewBox="0 0 10 10" stroke="none" aria-hidden="true" focusable="false"><path d="M2 6.5 5 3 8 6.5Z"/></svg>';
+export const TRI_DOWN_ICON_SVG = '<svg fill="currentColor" width="10" height="10" viewBox="0 0 10 10" stroke="none" aria-hidden="true" focusable="false"><path d="M2 3.5 5 7 8 3.5Z"/></svg>';
 export const END_BAR_ICON_SVG = _ico('<path d="M2 8h9.5"/><path d="M12.5 3.5v9"/>');   // #14 선 끝 Bar
 export const END_SLASH_ICON_SVG = _ico('<path d="M2 8h9"/><path d="M10 12.5 14 3.5"/>');   // #15 선 끝 Slash
 /* ★눈(보임/숨김) 아이콘 (E1 Effects 2026-10-04) — 레이어 패널 섹션 눈(js/panels/layer-panel.js 의 두 svg)과 «같은 그림»을 이름으로 둔다.

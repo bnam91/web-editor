@@ -3,7 +3,7 @@
  *   모드 = 그 블럭에 이미 있는 것만 드롭다운(모달 너비 풀폭/고정 · 높이 자동/최소 · 그리드 너비 고정/100%) · 꽉참 = 사슬 막힘(LAY_FULLW_WHY)
  *   ⛔숫자 칸 id · 저장 키 · 범위 무변
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/layout-std-c4.dom.spec.js --workers=1 */
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('@playwright/test');   const { installDimField } = require('./_dim-field.js'); test.beforeEach(async ({ page }) => { await installDimField(page); });   // S1 ④ 흐림 읽기 한 벌(지디 조건 ③ · 줄 번호 안 밀게 한 줄)
 const { bootApp } = require('./_root-harness.js');
 const { rpTabFor } = require('./_comp-tab.js');   // ★④ f4 켬(COMP_TAB_FAMILY.f4 · 현빈 13590): 별점 토글(#shape-star-rating-toggle) = Content 절 = Component 탭
 
@@ -78,7 +78,7 @@ test('LC2 modal 모드 = 드롭다운(옛 세그먼트 data-wm/data-hm 걷음) �
     seg: document.querySelectorAll('#panel-right [data-wm], #panel-right [data-hm]').length,
     wm: [...(document.getElementById('mdl-wm')?.options || [])].map((o) => o.value), wmV: document.getElementById('mdl-wm')?.value,
     hm: [...(document.getElementById('mdl-hm')?.options || [])].map((o) => o.value), hmV: document.getElementById('mdl-hm')?.value,
-    wDis: (document.getElementById('mdl-w-number').disabled || document.getElementById('mdl-w-number').getAttribute('aria-disabled') === 'true'), hDis: (document.getElementById('mdl-h-number').disabled || document.getElementById('mdl-h-number').getAttribute('aria-disabled') === 'true'), hPh: document.getElementById('mdl-h-number').placeholder,   /* ★기대 바뀜(S1 · DISABLED-TEXT-INPUT-TO-ARIA-01): 흐림 = disabled 또는 aria-disabled(글·숫자 칸 = readonly + aria-disabled) */
+    wDis: window.__dimState(document.getElementById('mdl-w-number')), hDis: window.__dimState(document.getElementById('mdl-h-number')), hPh: document.getElementById('mdl-h-number').placeholder,   /* ★기대 바뀜(S1 · DISABLED-TEXT-INPUT-TO-ARIA-01): 흐림 = _dim-field.js __dimState(글·숫자 칸 = readonly + aria-disabled 셋 다 · 그 밖 = disabled · 반쪽 = mixed) */
     chain: [document.getElementById('mdl-ratio')?.getAttribute('aria-disabled') ?? null, document.getElementById('mdl-ratio')?.title],
     key: [window.__b.dataset.wMode ?? null, window.__b.dataset.hMode ?? null],
   }));

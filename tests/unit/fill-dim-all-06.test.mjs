@@ -36,5 +36,9 @@ test('D3 안 넘김(·빈 글자) = 부모 바이트 — 옵션 조합 14 sha256
   const combos = [b, { ...b, on: false }, { ...b, kind: 'linear' }, { ...b, kind: 'image' }, { ...b, hiddenWhy: '' }, { ...b, hiddenWhy: '', hidden: true }, { ...b, hiddenWhy: '', hidden: 'mixed' },
     { ...b, slotsBelow: '<div class="ui-stroke-slot"></div>' }, { ...b, removeWhy: '못 지움' }, { ...b, std: true }, { ...b, std: true, on: false }, { ...b, varChips: true }, { ...b, varChips: '까닭 "x"' }, { ...b, dimAllWhy: '' }];
   const got = combos.map((o) => crypto.createHash('sha256').update(fillSectionHTML(o)).digest('hex').slice(0, 16));
-  assert.deepEqual(got, ['322d6b31a00abe98', 'b2c65f2847a0f3bc', 'c0358b143a0326dc', '484d2eb3fcb4f317', 'df10622a17284f9d', '22a2d1748abf5f6b', '0a806a89f059e6f2', '2975d1bd9cf3d21f', '693fad4c66f57be2', '8807002f201ba4d2', '021b46275678076d', 'b13b951f1129c561', '8eb234be04f30543', '322d6b31a00abe98']);
+  /* ★기대 바뀜(S1 덧 K2 · 261212): Fill ＋/− aria·title «칠 더하기/칠 지우기» → «Add fill/Remove fill» 낱말만 → 해시 새 값 ·
+     부모 바이트 지킴 = 두 낱말을 옛 글로 되돌린 산출이 옛 해시 14 와 «그대로» 같다(아래 둘째 단언) */
+  assert.deepEqual(got, ['afbae46f8cc63e61', 'b2c65f2847a0f3bc', 'f411b2c2ceef4582', 'c5d72d36f996dc8d', '8cfe3c0ec53e13a5', '0c793cd24a2ef221', '1b1c0fbd3a56589a', '53276901e7a474b0', '9e1ea2c74096ae46', '102929eb80ea23ec', '021b46275678076d', 'a4d00e04a542f87f', 'b17a1d3d591baab7', 'afbae46f8cc63e61']);
+  const back = combos.map((o) => crypto.createHash('sha256').update(fillSectionHTML(o).split('Remove fill').join('칠 지우기').split('Add fill').join('칠 더하기')).digest('hex').slice(0, 16));
+  assert.deepEqual(back, ['322d6b31a00abe98', 'b2c65f2847a0f3bc', 'c0358b143a0326dc', '484d2eb3fcb4f317', 'df10622a17284f9d', '22a2d1748abf5f6b', '0a806a89f059e6f2', '2975d1bd9cf3d21f', '693fad4c66f57be2', '8807002f201ba4d2', '021b46275678076d', 'b13b951f1129c561', '8eb234be04f30543', '322d6b31a00abe98'], '★낱말 둘 밖 바이트가 바뀌었다');
 });
