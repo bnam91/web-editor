@@ -16,6 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -54,7 +55,7 @@ function _exportsOf(rel) {
   vm.runInNewContext(`${src}\n;globalThis.__x = { ${pairs.join(', ')} };`, ctx, { filename: rel });
   return ctx.__x;
 }
-const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1');
+const { stripComments } = createRequire(import.meta.url)('./_strip-comments.js');   // ★S(탑 261212 S-6): 공용 제거기 수입(자기 것 0)
 
 /* ── ① ─────────────────────────────────────────────────────────────── */
 const REF = {   // 바탕 6db4f8248 의 그 const 글 그대로(_fill-section.js:14 · _stroke-section.js:330 · :66)
