@@ -63,3 +63,11 @@ test('지우개 — 부른 뒤 누름 = 부름 0', async ({ page }) => {
   expect(await calls(page)).toEqual([]);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+test('ⓑ 썸네일 누름 = onPick(지디 261212 계약 덧)', async ({ page }) => {
+  const { errs, ok } = await mount(page, FULL);
+  expect(ok, '[전제] _img-pick.js import').toBe(true);
+  await page.click('#tp-img-row .ui-img-thumb');
+  expect(await calls(page)).toEqual(['pick']);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});

@@ -153,3 +153,35 @@ test('S1c-⑨ 아이콘 고르개(10 itb-icon-pick-btn) = 이 부품 아님', ()
     assert.doesNotMatch(near, /imgPickRowHTML|data-part="img-pick"/, `${f} 아이콘 고르개 = img-pick 부품 0`);
   }
 });
+
+/* ── 계약 덧(지디 261212 · f3 REVIEW-S1C-CONTRACT G1~G6 · 새 px·hex·저장 키 0) · 인자 이름 = 지디 줄 그대로(remove · mixed · attrs) — 네갭 계약 고침본 나오면 이름 맞춤 ── */
+test('S1c-G1 이름 = 있을 때만 그림(name 없음 → .ui-img-name 0 · 썸네일·⇄·− 그대로)', () => {
+  assert.ok(has, '[전제] 파일');
+  const h = FULL({ name: '' });
+  assert.equal(tags(h).filter((x) => x.at.class?.split(' ').includes('ui-img-name')).length, 0);
+  assert.deepEqual(order(h), ['label', 'thumb', 'swap', 'del']);
+});
+test('S1c-G3 remove:false → − 안 그림(흐림 ✗ · «늘 안 되는 단추는 안 그림»)', () => {
+  assert.ok(has, '[전제] 파일');
+  for (const h of [FULL({ remove: false }), EMPTY({ remove: false })]) assert.equal(tags(h).filter((x) => x.at['data-img-act'] === 'del').length, 0);
+  assert.deepEqual(order(FULL({ remove: false })), ['label', 'thumb', 'name', 'swap'], '차례 = ⇄ 만');
+});
+test('S1c-G4 mixed:true → 썸네일 = Design Mixed 견본(ui-fill-mixed · data-mixed) · − 켬 · 이름 0', () => {
+  assert.ok(has, '[전제] 파일');
+  const h = IP.imgPickRowHTML({ prefix: 'tp', mixed: true });
+  const th = tags(h).find((x) => x.at.class?.split(' ').includes('ui-img-thumb'));
+  assert.ok(th && th.at.class.split(' ').includes('prop-color-swatch') && th.at.class.split(' ').includes('ui-fill-mixed') && th.at['data-mixed'] === '1', `썸네일 ${th?.at.class} data-mixed=${th?.at['data-mixed']}`);
+  const del = tags(h).find((x) => x.at['data-img-act'] === 'del');
+  assert.ok(del && del.at['aria-disabled'] !== 'true', '− = 하나라도 있으면 켬');
+  assert.equal(tags(h).filter((x) => x.at.class?.split(' ').includes('ui-img-name')).length, 0, '이름 0');
+  assert.equal(tags(h).filter((x) => x.at['data-img-act'] === 'swap' || x.at['data-img-act'] === 'pick').length, 1, '⇄(또는 고르개) 하나');
+});
+test('S1c-G6 prefix 에 idx · attrs = 줄에 붙음 · 옛 class 남김(43 .cmp-row-img)', () => {
+  assert.ok(has, '[전제] 파일');
+  const row = tags(FULL({ prefix: 'cmp-r3', attrs: { 'data-idx': '3', class: 'cmp-row-img' } }))[0];
+  assert.equal(row.at.id, 'cmp-r3-img-row');
+  assert.equal(row.at['data-idx'], '3');
+  const cl = (row.at.class || '').split(' ');
+  assert.ok(cl.includes('cmp-row-img') && cl.includes('prop-row') && cl.includes('ui-img-pick'), `class ${row.at.class}`);
+  assert.equal(row.at['data-part'], 'img-pick');
+});
