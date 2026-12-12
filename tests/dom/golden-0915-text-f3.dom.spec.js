@@ -142,6 +142,12 @@ for (const [tag, prep, why] of [['I10a', '', true], ['I10b', `window.updateIconT
     expect(await page.evaluate(() => !!document.querySelector('#itb-dir-group [data-dir="horizontal"].active')), '[전제] 가로(기본 · Icon Y 줄은 가로일 때만 · f6 교차 R2)').toBe(true);
     const labs = []; for (const s of ITB_IDS) labs.push(await labelOf(page, s));
     expect(labs, '★줄 라벨 영어(EN 표 · X 판정)').toEqual(ITB_ORDER);
+    /* 눈검사 v26-10(ded343b0f): 방향 단추 두 벌 · Icon Y 두 번 · 빈 Direction 칸 · 슬라이더 둘 → 한 줄씩(ctgt 10 18·19 줄에 ⊇ 합침 3673d620) */
+    const one = await page.evaluate(() => { const P = document.getElementById('panel-right'), vis = (e) => e.getClientRects().length > 0;
+      const lab = (t) => [...P.querySelectorAll('.prop-label, .prop-field-label, .ui-s2-cell > span')].filter((l) => vis(l) && l.textContent.trim() === t).length;
+      return { h: P.querySelectorAll('[data-dir="horizontal"]').length, v: P.querySelectorAll('[data-dir="vertical"]').length, dirLab: lab('Direction'), dy: P.querySelectorAll('#itb-dy-number').length, yLab: lab('Icon Y'),
+        slider: [...P.querySelectorAll('input[type="range"]')].filter((e) => vis(e) && (e.id === 'itb-dy-slider' || e.closest('.prop-section[data-sec="content"]'))).length }; });
+    expect(one, '★한 줄씩 = 방향 단추 한 벌 · Direction 라벨 하나 · Icon Y 칸·라벨 하나 · 늘 보이는 슬라이더 0(슬라이드 모드 끔)').toEqual({ h: 1, v: 1, dirLab: 1, dy: 1, yLab: 1, slider: 0 });
     /* Icon = imgPick 한 줄 · 바꾸기 = 끝 슬롯 */
     const pick = await page.evaluate(() => { const b = document.getElementById('itb-icon-pick-btn'); return b && { chain: b.classList.contains('prop-chain-btn'), part: b.dataset.part || null, title: b.getAttribute('title'), full: !!document.querySelector('#panel-right .prop-btn-full#itb-icon-pick-btn, #panel-right .prop-section[data-sec="content"] .prop-btn-full'), text: b.textContent.trim() }; });
     expect(pick, '★#itb-icon-pick-btn = 끝 슬롯(.prop-chain-btn[data-part=end-slot]) · title «Choose icon» · 글 0 · 꽉 찬 단추 0')
