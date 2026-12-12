@@ -379,8 +379,9 @@ export function alignBtn(family, key, o = {}) {
      눌린 뒤 바뀜 = 아래 _ALIGN_PRESSED_SYNC 가 class active ↔ aria-pressed 를 맞춤(블럭 배선 손 0) */
   return _iconBtnHtml(icon, 'active' in o ? { ...o, attrs: { ...(o.attrs || {}), 'aria-pressed': String(!!o.active) } } : o);
 }
-/* 정렬 단추 눌림 맞춤 한 곳 — aria-pressed 를 가진 .prop-align-btn 의 class 가 바뀌면 aria-pressed = active 로(블럭 배선 20여 곳이 class 만 고쳐도 같이 감) */
-if (typeof document !== 'undefined' && typeof MutationObserver === 'function' && document.documentElement) {
+/* 정렬 단추 눌림 맞춤 한 곳 — aria-pressed 를 가진 .prop-align-btn 의 class 가 바뀌면 aria-pressed = active 로(블럭 배선 20여 곳이 class 만 고쳐도 같이 감)
+   보는 범위 = 오른쪽 패널 뿌리 #panel-right 하나(지디 리뷰 · 캔버스 끌기·고르기·자동저장 class 바뀜엔 콜백 0) · 뿌리가 아직 없으면 DOMContentLoaded 에 한 번 붙임 */
+function _alignPressedSync(root) {
   new MutationObserver((ms) => {
     for (const m of ms) {
       const b = m.target;
@@ -388,7 +389,12 @@ if (typeof document !== 'undefined' && typeof MutationObserver === 'function' &&
       const on = String(b.classList.contains('active'));
       if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on);
     }
-  }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  }).observe(root, { subtree: true, attributes: true, attributeFilter: ['class'] });
+}
+if (typeof document !== 'undefined' && typeof MutationObserver === 'function' && typeof document.getElementById === 'function') {
+  const _pr = document.getElementById('panel-right');
+  if (_pr) _alignPressedSync(_pr);
+  else document.addEventListener?.('DOMContentLoaded', () => { const r = document.getElementById('panel-right'); if (r) _alignPressedSync(r); }, { once: true });
 }
 
 /**
