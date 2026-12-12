@@ -113,7 +113,7 @@ test('E1 클릭1 = 블럭만 · 클릭2(이미지 칸) = 칸 표시 1 + 「Image
   await page.waitForFunction(() => document.querySelectorAll('.cmp-cell-selected').length === 1 && !!document.getElementById('cmp-img-section'), null, { timeout: 3000 });
   const marked = await page.evaluate(() => { const e = document.querySelector('.cmp-cell-selected'); return [e.dataset.colIdx, e.dataset.rowIdx]; });
   expect(marked, '표시가 «누른 그 칸»에 있다').toEqual(['0', '0']);
-  expect(await page.evaluate(() => document.getElementById('cmp-img-swap')?.textContent.trim()), '절 첫 줄 = 교체 단추').toBe('이미지 교체…');
+  expect(await page.evaluate(() => document.getElementById('cmp-img-pick-btn')?.textContent.trim()), '절 첫 줄 = 교체 단추').toBe('이미지 교체…');
   /* 음성: 글자 칸 2번째 클릭 → 칸 선택 풀림 */
   const t = await at(page, 0, 1);
   await page.mouse.click(t.cx, t.cy);

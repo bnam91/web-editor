@@ -8,7 +8,7 @@
  *   C0 대조 — 줌 숫자 칸(bindPair · 이미 push-after)은 같은 잣대로 초록(잣대가 이 장면에서 도는지 · 80·94행 spec C0 와 같음)
  * 빨강 기대: ea56805d7(고치기 전) = U 전부 빨강 · F txt·grd-typo 빨강(onPick 이 기록을 안 하거나 «앞»에만 한다) ·
  *   F mdl-typo·qt-typo 초록(onPick 안의 commit 이 이미 «뒤»에 찍는다 — 대조 겸) · C0 초록.
- * ★누르기 = 요소에 직접 .click()/dispatch — 접힌 절 안 칸도 이벤트가 선다. 올리기(U annot-label-img-swap)만 진짜 마우스(파일 고르기 창은 사용자 활성이 있어야 뜬다).
+ * ★누르기 = 요소에 직접 .click()/dispatch — 접힌 절 안 칸도 이벤트가 선다. 올리기(U annot-label-img-upload)만 진짜 마우스(파일 고르기 창은 사용자 활성이 있어야 뜬다).
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
@@ -110,12 +110,12 @@ const fill = (sel, v) => (page) => fillChange(page, sel, v);
 /* [이름, 장면, 대기용 셀렉터, 조작, 옵션] — 이름 = 자리(파일:줄 @ea56805d7) */
 const SITES = [
   ['annotation:637 label-mode',      'annot',     '#annot-label-mode-group', click('#annot-label-mode-group [data-mode="image"]')],
-  ['annotation:688 label-img-upload', 'annotImg', '#annot-label-img-swap', async (page) => {
+  ['annotation:688 label-img-upload', 'annotImg', '#annot-label-img-upload', async (page) => {
     await rpTab(page, 'component');   // ★기대 바뀜(a95404185 f5 켬 · 13590) — 라벨 올리기 = Content(Component 탭) · 진짜 마우스 전에 탭
-    const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.click('#annot-label-img-swap')]);
+    const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.click('#annot-label-img-upload')]);
     await fc.setFiles({ name: 'u3.gif', mimeType: 'image/gif', buffer: Buffer.from(GIF_B64, 'base64') });
   }, { settleMs: 800 }],
-  ['annotation:700 label-img-remove', 'annotImg', '#annot-label-img-del', click('#annot-label-img-del')],
+  ['annotation:700 label-img-remove', 'annotImg', '#annot-label-img-remove', click('#annot-label-img-remove')],
   ['chat:368 del-msg',               'chat',      '.chb-del-btn',            click('.chb-del-btn[data-idx="0"]')],
   ['chat:467 add-msg',               'chat',      '#chb-add-msg',            click('#chb-add-msg')],
   ['frame:150 banner-swap',          'banner',    '#ss-banner-swap-btn',     click('#ss-banner-swap-btn')],
@@ -155,7 +155,7 @@ const SITES = [
   ['label:203 shape-oval',           'label',     '#label-shape-select',       pickVal('#label-shape-select', 'oval')],
   ['label:213 shape-text',           'label',     '#label-shape-select',       pickVal('#label-shape-select', 'text')],
   ['text-edit:1215 color-chip',      'text',      '#txt-color-chips .cv-chip[data-cv-name="accent"]', click('#txt-color-chips .cv-chip[data-cv-name="accent"]')],
-  ['zoom:477 img-clear',             'zoom',      '#zm-img-del',           click('#zm-img-del')],
+  ['zoom:477 img-clear',             'zoom',      '#zm-img-clear',           click('#zm-img-clear')],
   ['zoom:486 ab-reset',              'zoom',      '#zm-ab-reset',            click('#zm-ab-reset')],
 ];
 

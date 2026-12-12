@@ -46,13 +46,13 @@ test('B1 이미지 행 — 「+ 이미지/교체」 줄과 「꽉 채우기·원
   await page.evaluate((sel) => document.querySelector(sel).scrollIntoView({ block: 'center', behavior: 'instant' }), ROW);
   const rc = await waitStableRect(page, ROW);
   await expect.poll(() => page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return !!e && !!window.__blk?.contains(e); }, [rc.cx, rc.cy]), '[전제] 누를 점 = 블럭 안(창 안)').toBe(true);
-  /* 수지맥 540391582 B1 2/2 빨강(waitForFunction 3000ms) — 누름이 블럭을 못 골랐나 · 패널에 #cmp-c${c}-r${i}-img-pick·swap 가 2개가 아닌가를 가르려 받은 값 = 진단 */
+  /* 수지맥 540391582 B1 2/2 빨강(waitForFunction 3000ms) — 누름이 블럭을 못 골랐나 · 패널에 .cmp-row-img 가 2개가 아닌가를 가르려 받은 값 = 진단 */
   const pre = await page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e ? `${e.tagName}.${[...e.classList].join('.')}#${e.id}` : null; }, [rc.cx, rc.cy]);
   await page.mouse.click(rc.cx, rc.cy);
   /* 지디 r110: toMatchObject 는 다른 키만 찍는다 ⇒ 받은 값 = 진단 JSON 글자 통째(누른 점 주인 전·후 · 패널 머리 · 골라진 것) */
   await expect.poll(() => page.evaluate(([pre, x, y]) => {
     const b = document.getElementById(window.__bid), e = document.elementFromPoint(x, y);
-    return JSON.stringify({ sel: !!b?.classList.contains('selected'), img: [...document.querySelectorAll('#panel-right [id^="cmp-c"]')].filter((q) => /^cmp-c\d+-r\d+-img-(pick|swap)$/.test(q.id)).length,
+    return JSON.stringify({ sel: !!b?.classList.contains('selected'), img: document.querySelectorAll('#panel-right .cmp-row-img').length,
       bid: window.__bid || null, edits: document.querySelectorAll('#panel-right .cmp-row-edit').length,
       rowsModel: window.getComparisonCols?.(b?.dataset || {})?.map((c) => (c.rows || []).map((r) => r.type)) ?? null,
       panelHead: document.querySelector('#panel-right .panel-body')?.innerText?.slice(0, 40) ?? null,
@@ -62,7 +62,7 @@ test('B1 이미지 행 — 「+ 이미지/교체」 줄과 「꽉 채우기·원
 
   await rpTab(page, 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 이미지 행 단추 = Content(Component 탭) · 잴 때 보여야 함
   const geo = await page.evaluate(() => [0, 1].map(col => {
-    const img = document.querySelector(`#panel-right #cmp-c${col}-r0-img-pick, #panel-right #cmp-c${col}-r0-img-swap`);
+    const img = document.querySelector(`#panel-right .cmp-row-img[data-col="${col}"][data-idx="0"]`);
     const fits = [...document.querySelectorAll(`#panel-right .cmp-row-fit[data-col="${col}"][data-idx="0"]`)];
     const edit = img.closest('.cmp-row-edit');
     const r = e => { const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom, w: b.width }; };

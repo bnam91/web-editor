@@ -84,7 +84,7 @@ test('C6 IconCircle content — prop-hint 0(title 로) · 블럭 넣기 낱말 �
   const errs = await scene(page, 'window.addIconCircleBlock()');
   await expect(page.locator('#icb-kid-add-kind')).toHaveCount(1);
   expect((await secLook(page, '.prop-section[data-sec="content"]')).hint, '★content hint 0').toBe(0);
-  expect(await page.locator('#icb-img-pick').getAttribute('title'), '★안내 = title').toContain('드래그');
+  expect(await page.locator('#icb-upload-btn').getAttribute('title'), '★안내 = title').toContain('드래그');
   expect(await page.evaluate(() => [...document.getElementById('icb-kid-add-kind').options].some((o) => /[()]/.test(o.textContent))), '★괄호 낱말 0').toBe(false);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
