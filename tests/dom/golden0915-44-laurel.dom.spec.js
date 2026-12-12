@@ -1,5 +1,5 @@
 /* golden0915-44-laurel.dom.spec.js — 0.9.15 Component 목표 패널 정답지(f4 · 지디 B 261212) · ★지금 앱엔 빨이 맞음(시험 먼저 · 앱 손 0 · 판 0)
- *   정본 = ~/Downloads/goditor-0915-comp/ctgt/44.tsv Component 줄(md5 3d14cb90) · 영어 라벨 = ctgt 11 열 «라벨 «…»» · 구운 셋 라벨 = LANE-IMPL-f4-0915 §B(EN/XR 줄) · 공용 = _golden0915.js */
+ *   정본 = ~/Downloads/goditor-0915-comp/ctgt/44.tsv Component 줄(md5 5fbbe033) · 영어 라벨 = ctgt 11 열 «라벨 «…»» · 구운 셋 라벨 = LANE-IMPL-f4-0915 §B(EN/XR 줄) · 공용 = _golden0915.js */
 const { goldenBlock } = require('./_golden0915.js');
 
 goldenBlock('laurel', { add: "addLaurelBlock()", cls: 'laurel-block', blockTitle: 'Laurel',
