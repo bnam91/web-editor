@@ -227,6 +227,7 @@ test('G5 프리셋 단추 title — 색말이 프리셋 값과 어긋나지 않�
   const pointTitle = titleOf('point');
   const numberTitle = titleOf('number');
   assert.ok(!pointTitle.includes('주황'), `title 이 ★지운 값(주황 #eb6217)을 아직 말한다 — 둘째 명부가 썩었다: "${pointTitle}"`);
-  assert.ok(pointTitle.includes('검정'), `title 이 지금 값(bgColor 검정)을 말하지 않는다: "${pointTitle}"`);
-  assert.ok(numberTitle.includes('검정'), `「번호」title 도 bgColor(검정)를 말해야 한다: "${numberTitle}"`);
+  /* ★기대 바뀜(s0pos 4fab5460f · T 법 73:2 · 지디 15:1x): 프리셋 단추 title = 이름만(«Number»·«Point») → title 속 값 풀이(둘째 명부) 자체가 걷힘 · 값은 위 PRESETS 전제가 잼 · 단언 수 같음 */
+  assert.equal(pointTitle, 'Point', `「포인트」 title = «Point» 정확히: "${pointTitle}"`);
+  assert.equal(numberTitle, 'Number', `「번호」 title = «Number» 정확히: "${numberTitle}"`);
 });
