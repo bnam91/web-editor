@@ -370,7 +370,7 @@ const ROWS = [
   "part": "slotNumber(×행)"
  },
  {
-  "sec": "special:Block Outline",
+  "sec": "special:Outer stroke",
   "sub": null,
   "f": "ctgt:30 grd-outline-on(블럭 외곽선 머리 ＋/−)",
   "ids": [
@@ -382,7 +382,7 @@ const ROWS = [
   "part": "secAdd(toggle)"
  },
  {
-  "sec": "special:Block Outline",
+  "sec": "special:Outer stroke",
   "sub": null,
   "f": "ctgt:31 grd-outline-group(위·오른·아래·왼·사방·없음 = edgeSelect)",
   "ids": [
@@ -396,7 +396,7 @@ const ROWS = [
   "part": "edgeSelect(표준 Stroke 부품 · 그대로)"
  },
  {
-  "sec": "special:Block Outline",
+  "sec": "special:Outer stroke",
   "sub": null,
   "f": "ctgt:32 grd-outline-stroke-*(굵기 등 strokeSectionHTML) · grd",
   "ids": [
@@ -409,7 +409,7 @@ const ROWS = [
   "part": "표준 Stroke 부품 + colorRow"
  },
  {
-  "sec": "special:Cell Lines",
+  "sec": "special:Cell lines",
   "sub": null,
   "f": "ctgt:33 grd-rule-on(칸 사이 줄 머리 ＋/−)",
   "ids": [
@@ -421,7 +421,7 @@ const ROWS = [
   "part": "secAdd(toggle)"
  },
  {
-  "sec": "special:Cell Lines",
+  "sec": "special:Cell lines",
   "sub": null,
   "f": "ctgt:34 grd-{col,row}rule-{all,w,inset,span,color,hex}",
   "ids": [
