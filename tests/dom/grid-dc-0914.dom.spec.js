@@ -51,10 +51,10 @@ const color = (page, id, v) => async () => { await page.locator('#' + id).evalua
 test('T1 «대상» 고르개 — 블럭만 = 둘 · 칸 고르면 다섯(처음 = 칸) · 옛 스코프칩 0', async ({ page }) => {
   const errs = await scene(page, { addr: null });
   const opts = () => page.locator('#grd-target option').evaluateAll((os) => os.map((o) => [o.value, o.textContent.trim()]));
-  expect(await opts()).toEqual([['block', '그리드 블럭'], ['all', '모든 칸']]);
+  expect(await opts()).toEqual([['block', 'Grid block'], ['all', 'All cells']]);
   await expect(page.locator('#grd-target')).toHaveValue('block');
   await page.evaluate((a) => { const g = document.getElementById('kG'); window.grdSetActiveLine(g, a); window.showGridProperties(g, a); }, SEL);
-  expect(await opts()).toEqual([['block', '그리드 블럭'], ['all', '모든 칸'], ['row', 'Row 2'], ['col', 'Column B'], ['cell', '칸 B2']]);
+  expect(await opts()).toEqual([['block', 'Grid block'], ['all', 'All cells'], ['row', 'Row 2'], ['col', 'Column B'], ['cell', '칸 B2']]);
   await expect(page.locator('#grd-target')).toHaveValue('cell');
   expect(await page.locator('[id^="grd-scope-"], #grd-cell-toggle, #grd-cellall-toggle').count(), '★옛 칩·접이 머리').toBe(0);
   expect(errs).toEqual([]);
@@ -83,7 +83,8 @@ async function judge(page, targets = Object.values(T)) {
     const probe = () => page.evaluate((sels) => sels.map((s) => {
       const el = document.querySelector('#panel-right ' + s); if (!el) return { st: '없음' };
       if (!el.getClientRects().length) return { st: '숨음' };
-      return { st: el.disabled ? '흐림' : '산', aria: el.getAttribute('aria-disabled'), title: el.title };
+      /* ★기대 바뀜(gridset3 · 지디 09:4x · S1 301138ad3 DISABLED-TEXT-INPUT-TO-ARIA-01) — 흐림 = native disabled «또는» aria-disabled="true"(숫자·글 칸 = readonly + aria-disabled) · Appearance 눈(#grd-app-eye)은 모든 대상에서 «보류» aria 흐림(현빈 261124 10:59 · 제 까닭 title 지킴 301138ad3) = 아래 면제(옛 :41 면제 넓힘 · 그 칸 하나 · «보류» title 일 때만) */
+      return { st: (el.disabled || el.getAttribute('aria-disabled') === 'true') ? '흐림' : '산', aria: el.getAttribute('aria-disabled'), title: el.title };
     }), TABLE.map(([s]) => s));
     const got = await probe();
     const compTab = page.locator('#panel-right .prop-panel-tabs [data-rp-tab="component"]');   // f2 켬 머리 — 그리드 전용 칸은 Component 탭에 산다: 숨은 칸만 그 탭에서 다시 본다
@@ -93,7 +94,11 @@ async function judge(page, targets = Object.values(T)) {
       got2.forEach((g, i) => { if (got[i].st === '숨음') got[i] = g; });
       await page.click('#panel-right .prop-panel-tabs [data-rp-tab="design"]');
     }
+    const held = (sel, g) => sel === '#grd-app-eye' && g.aria === 'true' && /보류/.test(g.title);   // 눈 보류(어느 대상이든 흐림) — 표 밖
+    const nWant = TABLE.filter(([s, live], i) => !held(s, got[i]) && ![...live].some((k) => T[k] === t)).length, nGot = got.filter((g, i) => !held(TABLE[i][0], g) && g.st === '흐림').length;   // 흐린 칸 수 = 표와 같음(지디 09:4x)
+    if (nGot !== nWant) bad.push(`${t} 흐린 칸 수 ${nGot}(기대 ${nWant})`);
     TABLE.forEach(([sel, live], i) => {
+      if (held(sel, got[i])) return;
       const want = [...live].some((k) => T[k] === t) ? '산' : '흐림', g = got[i];
       if (g.st !== want) bad.push(`${t} ${sel}: ${g.st}(기대 ${want})`);
       else if (want === '흐림' && !(g.aria === 'true' && /못 바꿔요(?: — «[^»]+»에서 바꿔요)?$/.test(g.title) && (g.title.length <= 40 || sel === '#grd-cellpady-number'))) bad.push(`${t} ${sel}: 흐림 까닭 aria=${g.aria} title=«${g.title}»`);

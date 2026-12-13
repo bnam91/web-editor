@@ -71,9 +71,9 @@ for (const [name, scene] of KINDS) {
     const r = await alignRow(page);
     expect(r.has, '[전제] 가로·세로 묶음 둘 다 있음').toEqual([true, true]);
     /* ★기대 바뀜(C8 A · 37b2a8c65 · 현빈 13077 «2줄 → 1줄» · 탑 (가) · 12829 · HINTS-ALIGN-ROW-SORT ⓐ) — 옛 340(12-05) = Layout 한 줄 + 라벨 «Cell alignment» → 가로 = Component Content 끝(라벨 «가로 정렬» · 열 범위) · Layout = 블록 범위 세로 3 만(라벨 0) */
-    expect({ sec: r.sec, hLabel: r.hLabel, cellAlignLabels: r.cellAlignLabels }, JSON.stringify(r)).toEqual({ sec: ['content', 'layout'], hLabel: '가로 정렬', cellAlignLabels: 0 });
+    expect({ sec: r.sec, hLabel: r.hLabel, cellAlignLabels: r.cellAlignLabels }, JSON.stringify(r)).toEqual({ sec: ['content', 'layout'], hLabel: 'Alignment', cellAlignLabels: 0 });
     expect(r.scope, '묶음 범위 — 가로 col · 세로 block').toEqual(['col', 'block']);
-    expect(r.title[0], '가로 묶음 title').toMatch(/가로.*모든 열/);
+    expect(r.title[0], '가로 묶음 title').toMatch(/Horizontal alignment.*all columns/);
     expect(r.title[1], '세로 묶음 title').toMatch(/세로.*블록/);
     expect(errs).toEqual([]);
   });

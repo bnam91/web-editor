@@ -43,9 +43,9 @@ for (const [name, add] of [['grid', 'window.addGridBlock()'], ['duo', 'window.ad
       return { label: l ? { text: l.textContent.trim(), clip: l.scrollWidth > l.clientWidth + 1, sw: l.scrollWidth, cw: l.clientWidth } : null,
         ht: document.getElementById('grd-halign-group')?.getAttribute('title') || '', vt: document.getElementById('grd-valign-group')?.getAttribute('title') ?? null }; });
     console.log('R1', name, JSON.stringify(r));
-    expect(r.label?.text, '정렬 줄 라벨').toBe('가로 정렬');
+    expect(r.label?.text, '정렬 줄 라벨').toBe('Alignment');
     expect(r.label.clip, `정렬 라벨 잘림 ${r.label.sw}/${r.label.cw}`).toBe(false);
-    expect(r.ht, '가로 묶음 title = 긴 이름').toContain('모든 열');
+    expect(r.ht, '가로 묶음 title = 긴 이름').toContain('all columns');
     if (r.vt !== null) expect(r.vt, '세로 묶음 title = 긴 이름').toContain('블록');
     expect(errs, errs.join('\n')).toEqual([]);
   });

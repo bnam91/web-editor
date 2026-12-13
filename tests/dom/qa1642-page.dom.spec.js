@@ -28,7 +28,7 @@ test('P3 참고 이미지 = 라벨 · 숫자 · 접기 · 펼치기 한 줄', as
       label: a ? [...a.querySelectorAll('.prop-label, .prop-field-label')].map((e) => e.textContent.trim()) : null };
   });
   expect(r.same, '★③ 접기·펼치기·숫자가 한 줄(.prop-row)이 아니다').toBe(true);
-  expect(r.label, '★③ 그 줄 라벨').toEqual(['참고 이미지']);
+  expect(r.label, '★③ 그 줄 라벨').toEqual(['Reference images']);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 

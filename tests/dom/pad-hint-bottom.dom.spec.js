@@ -342,7 +342,7 @@ test('B6 ★스와치를 넣어도 ⛔체크가 눌리지 않고 ⛔글자가 �
     };
   }, labelText);
 
-  for (const t of ['그리드 가이드', '패딩 비주얼']) {
+  for (const t of ['Grid guide', 'Padding guide']) {
     const m = await row(t);
     expect(m.found, `★전제 — 「${t}」 로우를 못 찾았다`).toBe(true);
     expect(m.radios.length, `★전제 — 「${t}」 체크가 1개가 아니다`).toBe(1);
