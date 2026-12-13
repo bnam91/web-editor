@@ -237,7 +237,10 @@ test('T6 그리드 패널 — 상태 7가지의 우측 패널 HTML 이 핀과 �
       scope: '[data-part="layout"], [data-part="appearance"], .prop-sec-head .ui-app-eye' },
     PH_CHANGE: [{ sel: '.grd-row-h-item', from: '^auto$', to: '^Hug( · \\d+)?$' }],   // ★기대 바뀜(크기 모드 영어 · 현빈 261125 17:36)
     /* ★기대 바뀜(표준 Layout 크기 모드 영어 · 현빈 261125 17:36 layout-en · 탑 워커 261125) — aria 값 바뀜은 이 명부 둘뿐 · 바뀐 토막 밖 글자는 그대로여야(밖 바뀜 = 빨강 · BT2_T6_MUT=ariaval 양성대조) */
-    ARIA_CHANGE: [{ sel: '#grd-width-mode', attr: 'aria-label', from: '^너비 모드$', to: '^Width sizing$' }, { sel: '#grd-ratio', attr: 'aria-label', from: '\\(자동\\)', to: '\\(Hug\\)' },
+    ARIA_CHANGE: [
+      /* ★기대 바뀜(s0pos e8513a0e3 · 옛 그리드 패널 낱말 영어 · 지디 15:1x · 가드 길 · 정확한 칸 둘) — 줄 − 단추 · 알약 모서리 */
+      { sel: '#grd-line-del-btn', attr: 'aria-label', from: '^삭제$', to: '^Remove row$' }, { sel: '#grd-badge-radius', attr: 'aria-label', from: '^알약 모서리 둥글기$', to: '^Pill radius$' },
+      { sel: '#grd-width-mode', attr: 'aria-label', from: '^너비 모드$', to: '^Width sizing$' }, { sel: '#grd-ratio', attr: 'aria-label', from: '\\(자동\\)', to: '\\(Hug\\)' },
       /* ★기대 바뀜(U10 · 지디 13678 Position 흐름 정렬 6) — 바깥 줄은 «섹션 기준» · 「안의 블럭 기준」은 inner 줄이 따로 맡는다(바깥 l/c/r 단추 aria-label 끝말만 바뀜) */
       { sel: '[data-float-align]', attr: 'aria-label', from: '안의 블럭 기준$', to: '섹션 기준$' },
       /* ★기대 바뀜(U11 · 지디 13671) — Grid picker 처음 펼침(옛 골든 = 접힘 aria-expanded=false → true · 값 한 쌍만) */
@@ -287,7 +290,13 @@ test('T6 그리드 패널 — 상태 7가지의 우측 패널 HTML 이 핀과 �
     { sel: '[data-float-align="l"]', attr: 'aria-label', from: '^왼쪽 — 안의 블럭 기준$', to: '^Left — children$' }, { sel: '[data-float-align="c"]', attr: 'aria-label', from: '^가로 가운데 — 안의 블럭 기준$', to: '^Center — children$' }, { sel: '[data-float-align="r"]', attr: 'aria-label', from: '^오른쪽 — 안의 블럭 기준$', to: '^Right — children$' }, { sel: '[data-float-align="t"]', attr: 'aria-label', from: '^위 — 안의 블럭 기준$', to: '^Top — children$' }, { sel: '[data-float-align="m"]', attr: 'aria-label', from: '^세로 가운데 — 안의 블럭 기준$', to: '^Middle — children$' }, { sel: '[data-float-align="b"]', attr: 'aria-label', from: '^아래 — 안의 블럭 기준$', to: '^Bottom — children$' },
     /* 짧은 라벨·title(c36ed65dc) */
     { sel: '[data-align-text-chain]', attr: 'aria-label', from: '^글자 정렬도 같이$', to: '^Also align text$' }, { sel: '#grd-ratio', attr: 'aria-label', from: '^높이는 내용이 정해요\\(Hug\\) — 비율 사슬 막힘$', to: '^Height follows content \\(Hug\\) — ratio lock unavailable$' }, { sel: '#grd-cellall-padding', attr: 'aria-label', from: '^안쪽 여백\\(px\\)$', to: '^Cell padding \\(px\\)$' }, { sel: '#grd-cellall-radius', attr: 'aria-label', from: '^모서리 반경\\(px\\)$', to: '^Corner radius \\(px\\)$' }, { sel: '#grd-cols-number', attr: 'aria-label', from: '^열$', to: '^Columns$' }, { sel: '#grd-rows-number', attr: 'aria-label', from: '^행$', to: '^Rows$' }, { sel: '#grd-app-eye', attr: 'aria-label', from: '^블럭 보이기 — 보류\\(7-2 · 현빈 261124 10:59\\) · 지금은 섹션만$', to: '^Block visibility — on hold · sections only for now$' });
-  T6_SPEC.PH_CHANGE.push({ sel: '#grd-cellall-bg-hex', from: '^없음$', to: '^None$' });   // 모든 칸 배경 hex 빈 값 글(c36ed65dc · None)
+  T6_SPEC.PH_CHANGE.push({ sel: '#grd-cellall-bg-hex', from: '^없음$', to: '^None$' });
+  T6_SPEC.PH_CHANGE.push({ sel: '#grd-badge-hex', from: '^없음$', to: '^None$' }, { sel: '#grd-cell-bg-hex', from: '^없음$', to: '^None$' });   // ★기대 바뀜(s0pos e8513a0e3 · 알약·칸 배경 hex 빈 값 글 None · 가드 길 · 정확한 칸 둘)   // 모든 칸 배경 hex 빈 값 글(c36ed65dc · None)
+  /* ★기대 바뀜(s0pos e8513a0e3 · 옛 그리드 패널 낱말 영어 · 지디 15:1x · 가드 길 · 정확한 칸만 · T6 갱신 판정식이 짚은 것 그대로) */
+  T6_SPEC.PH_CHANGE.push({ sel: '#grd-divider-hex', from: '^기본$', to: '^Default$' });
+  T6_SPEC.ARIA_CHANGE.push({ sel: '#grd-badge-hex', attr: 'aria-label', from: '^알약 배경색$', to: '^Pill fill$' }, { sel: '#grd-cell-bg-hex', attr: 'aria-label', from: '^칸 배경색$', to: '^Cell fill$' }, { sel: '#grd-divider-hex', attr: 'aria-label', from: '^구분선 색$', to: '^Divider color$' });
+  Object.assign(T6_SPEC.LABEL_TO, { 'grd-line-kind': 'Row type', 'grd-line-align': 'Alignment', 'grd-badge-color': 'Pill fill', 'grd-badge-radius-slider': 'Radius', 'grd-cell-bg': 'Cell fill', 'grd-cell-img-btn': 'Image',
+    'grd-divider-color': 'Color', 'grd-divider-h': 'Weight', 'grd-divider-w-slider': 'Length', 'grd-line-gap-h': 'Spacer', 'grd-img-height': 'Height', 'grd-img-radius': 'Radius', 'grd-img-width-pct': 'Width' });
   T6_SPEC.ARIA_CHANGE.push({ sel: '#grd-cellall-bg-hex', attr: 'aria-label', from: '^모든 칸 배경색$', to: '^All cells fill$' });   // 같은 칸 aria(c36ed65dc · placeholder 짝 뒤 드러남)
   Object.assign(T6_SPEC.LABEL_TO, { 'grd-cellall-align': 'Horizontal', 'grd-cellall-valign': 'Vertical', 'grd-cellall-bg': 'Fill' });   // 모든 칸 줄 라벨 짧게(c36ed65dc · Horizontal·Vertical · 배경색 → Fill)
   T6_SPEC.TITLE_TO['모든 칸 테두리'] = 'All cells stroke';   // 하위 제목(c36ed65dc)
