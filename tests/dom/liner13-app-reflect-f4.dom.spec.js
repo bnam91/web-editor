@@ -127,7 +127,7 @@ test('L3b 13 Bend 막힘(프리셋 round) — 줄 한글 0 · 까닭 title·aria
 
 /* APPGAP ④ — «Custom» = 저장 값이 목록 밖일 때만 보이는 읽기 줄(고를 길 0) · 목록 안(arc-up)이면 숨음 */
 const customOf = (page) => page.evaluate(() => { const s = document.getElementById('lnr-preset'); if (!s) return null; const o = [...s.options].find((x) => x.textContent.trim() === 'Custom');
-  return { has: !!o, hidden: o ? (o.hidden || getComputedStyle(o).display === 'none') : null, selected: o ? o.selected : null, value: s.value }; });
+  return { has: !!o, hidden: o ? (o.hidden || getComputedStyle(o).display === 'none') : null, selected: o ? o.selected : null, disabled: o ? o.disabled : null, value: s.value }; });
 test('L2b 13 Preset «Custom» — 목록 안(arc-up) = 숨음 · 목록 밖 저장 값 = 보이고 골라짐', async ({ page }) => {
   await open(page);
   const a = await customOf(page);
@@ -136,5 +136,25 @@ test('L2b 13 Preset «Custom» — 목록 안(arc-up) = 숨음 · 목록 밖 저
   await page.evaluate(() => { const b = window.__gT; const c = JSON.parse(b.dataset.liner || '{}'); c.preset = 'zz-outside'; b.dataset.liner = JSON.stringify(c); window.deselectAll?.(); window.selectBlock?.(b.id); });
   await rpTab(page, 'component'); await raf(page);
   const b = await customOf(page);
-  expect.soft(b && { has: b.has, hidden: b.hidden, selected: b.selected }, '★13:2 목록 밖 저장 값 = «Custom» 보임 · 골라짐(읽기 줄)').toEqual({ has: true, hidden: false, selected: true });
+  /* ★기대 바뀜(지디 판 261214 · 읽기 줄) — 목록 밖 = «Custom» 선택된 채 보임 · 되돌려 고를 길 0(disabled) · 다른 프리셋 고르면 그 값 */
+  expect.soft(b && { has: b.has, hidden: b.hidden, selected: b.selected, disabled: b.disabled }, '★13:2 목록 밖 저장 값 = «Custom» 선택된 채 보임 · disabled(읽기 줄)').toEqual({ has: true, hidden: false, selected: true, disabled: true });
+  if (b?.has) {
+    await page.evaluate(() => { const s = document.getElementById('lnr-preset'); s.value = 'wave'; s.dispatchEvent(new Event('change', { bubbles: true })); });
+    const p = await page.evaluate(() => { try { return JSON.parse(window.__gT.dataset.liner).preset; } catch (e) { return null; } });
+    expect.soft(p, '★13:2 Custom 에서 다른 프리셋 고르면 그 값(wave)').toBe('wave');
+  }
+});
+
+/* L2c select 안 잘림 0(지디 판 261214 · U3 낱말 대조의 짝 — 유닛은 소스만 재서 폭은 여기서) — 다섯 프리셋 각각 #lnr-preset scrollWidth ≤ clientWidth */
+test('L2c 13 Preset — 다섯 프리셋 각각 select 안 잘림 0(scrollWidth ≤ clientWidth)', async ({ page }) => {
+  await open(page);
+  const bad = [];
+  for (const v of ['round', 'arc-up', 'arc-down', 'wave', 'circle']) {
+    await page.evaluate((v) => { const s = document.getElementById('lnr-preset'); s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); }, v);
+    await rpTab(page, 'component'); await raf(page);
+    const m = await page.evaluate(() => { const s = document.getElementById('lnr-preset'); return s ? { sw: s.scrollWidth, cw: s.clientWidth, t: s.selectedOptions[0]?.textContent.trim() } : null; });
+    expect(m, `[전제] ${v} 뒤 #lnr-preset 있음`).toBeTruthy();
+    if (m.sw > m.cw) bad.push(`${v}(${m.t} ${m.sw}>${m.cw})`);
+  }
+  expect.soft(bad, '★13:2 select 안 잘림 0').toEqual([]);
 });
