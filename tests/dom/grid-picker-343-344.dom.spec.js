@@ -172,6 +172,6 @@ test('P6 344 Width 줄 하나 — W 칸과 Width sizing 이 같은 줄', async (
 test('P7 341ⓐ 블럭 배경 Fill 머리 ＋ title «블럭 배경 칠 더하기»', async ({ page }) => {
   const errs = await boot(page); await mountRead(page);
   const t = await page.evaluate(() => document.getElementById('grd-bbg-fill-add')?.getAttribute('title') ?? null);
-  expect(t, '블럭 배경 ＋(#grd-bbg-fill-add) title').toBe('블럭 배경 칠 더하기');
+  expect(t, '블럭 배경 ＋(#grd-bbg-fill-add) title').toBe('Add block fill');   // ★기대 바뀜(공용 P13 c36ed65dc · title 영어 · bt2 T6 b230f010b 핀 같은 낱말 · BISECT-A7-P7-874f · 지디 판 · 단언 수 같음)
   expect(errs).toEqual([]);
 });
