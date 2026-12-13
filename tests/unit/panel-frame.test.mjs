@@ -467,6 +467,12 @@ test('F15 Design / Component 탭 — Component 절 가름 · 0 블럭 = disabled
   assert.equal(F.panelHasComp([F.sec('special', 'l', { title: 'Layout Guide', tab: 'design' }), S('fill', 'f')]), false, 'Layout Guide = Design(12407)');   // ★기대 바뀜(N3 글로 찾기 · s0pos · 지디 최종): 절이 제 탭을 말함(tab:\'design\') · 제목 글 가름 걷음 · special GIF = 부르는 곳 0 이라 걷음
   assert.equal(F.panelHasComp([S('kind', '  '), S('position', 'p')]), false, '빈 절은 절 아님(틀이 안 그림)');
   assert.equal(F.panelHasComp([null, '', S('fill', 'f')]), false);
+  /* ★GIF 줄 갈음(지디 «단언 지움 0»): 옛 «special 절 title GIF = Design» 단언 → «special GIF 절을 부르는 곳 0» 단언(근거 git grep 17cf3f7bf: js 안 title 'GIF' 절 0 · GIF 절 = 제 키 'gif'(_section-spec.js:75) · special 아님)
+   *   누가 special GIF 절을 다시 만들면 = 탭 가름(tab:'design') 없이 Component 로 넘어가니 빨 */
+  const titled = (re) => { const out = []; for (const d of ['js', 'js/props', 'js/blocks']) for (const f of fs.readdirSync(path.join(ROOT, d)).filter((x) => x.endsWith('.js')))
+    if (re.test(fs.readFileSync(path.join(ROOT, d, f), 'utf8'))) out.push(`${d}/${f}`); return out; };
+  assert.ok(titled(/title:\s*['"]Layout Guide['"]/).includes('js/props/prop-page.js'), '[양성대조] 같은 훑기가 Layout Guide 절(prop-page)은 찾는다');
+  assert.deepEqual(titled(/title:\s*['"]GIF['"]/), [], '★절 title «GIF» 부르는 곳 0(GIF = 제 키 gif · special 아님)');
   /* ★N3(글로 찾기 · _panel-frame:182 · s0pos · 지디 최종) — 제목 글이 바뀌어도 Design 몫 그대로 = 탭은 절 인자가 말함 · 옛(제목 글 가름) = 빨 */
   const G = F.sec('special', 'x', { title: 'Renamed Guide', tab: 'design' });
   assert.equal(F.panelHasComp([G, S('fill', 'f')]), false, '★N3 제목 바뀐 Design 절 = Component 아님(tab:design)');
