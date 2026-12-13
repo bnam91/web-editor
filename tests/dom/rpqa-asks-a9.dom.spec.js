@@ -17,7 +17,7 @@ async function scene(page) {
 }
 const secOf = (page, id) => page.evaluate((id) => document.getElementById(id)?.closest('.prop-section[data-sec]')?.dataset.sec || null, id);
 
-test('A9 N1 텍스트 X/Y = Position · 폭 = Size 한 칸 · 좌우 바꾸기 = Layout', async ({ page }) => {
+test('A9 N1 텍스트 X/Y = Position · 폭 = Size 한 칸 · 좌우 바꾸기 = Component(special:Banner)', async ({ page }) => {
   const errs = await scene(page);
   const r = {
     tx: await secOf(page, 'bn2-tx'), ty: await secOf(page, 'bn2-ty'), tw: await secOf(page, 'bn2-tw'), swap: await secOf(page, 'bn2-swap'),
@@ -26,7 +26,7 @@ test('A9 N1 텍스트 X/Y = Position · 폭 = Size 한 칸 · 좌우 바꾸기 =
       twPart: !!document.querySelector('[data-part="layout"] [data-field="layout-one"] #bn2-tw'),
     }))),
   };
-  expect(r).toEqual({ tx: 'position', ty: 'position', tw: 'size', swap: 'layout', xyPart: true, twPart: true });
+  expect(r).toEqual({ tx: 'position', ty: 'position', tw: 'size', swap: 'special', xyPart: true, twPart: true });   // ★기대 바뀜 · 판정 지디 261213 · 탭 이사 db409a753: 좌우 바꾸기 #bn2-swap = Design Layout → Component special:Banner
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
