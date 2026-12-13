@@ -14,7 +14,7 @@ const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-const COMP_NONE_WHY = '이 블럭은 Component 칸이 없어요';   // _panel-frame.js COMP_NONE_WHY 를 손으로 옮겨 박음(계측 대상과 다른 경로)
+const COMP_NONE_WHY = 'This block has no Component settings';   // ★기대 바뀜(공용 P13 · f4 COMMON-P13-WORDS cd139c32 · 네갭 c36ed65dc)(typo #4)   // _panel-frame.js COMP_NONE_WHY 를 손으로 옮겨 박음(계측 대상과 다른 경로)
 
 /** 패널 절 읽기 — comp / 표준(그 밖) 갈래 · 보임 여부 */
 const sections = (page) => page.evaluate(() => {

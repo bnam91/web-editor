@@ -1,6 +1,7 @@
 /* layout-std-rest — 남은 패널의 Layout 절이 표준 부품(_layout-section.js)을 쓰나(시트 223행 DS-LAYOUT-STD-REST-01 · 탑 워커 layout 261125)
  * 소스만 잰다(DOM 은 tests/dom 몫) — 부품 호출이 옛 숫자 칸 id 그대로 · 옛 슬라이더 id 0. */
 import test from 'node:test';
+import { p13back } from './_p13-back.mjs';   // ★기대 바뀜(공용 P13 · f4 COMMON-P13-WORDS cd139c32): 일부러 바꾼 낱말만 옛 글로 되돌려 견줌(그 밖 바이트 = 한 글자도 같아야)
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -33,7 +34,7 @@ const OLD_CALLS = [
 
 test('L1 옛 호출 — 산출 바이트 그대로(덧붙임 전 골든 tests/fixtures/layout-size-row-golden.json)', () => {
   const gold = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'layout-size-row-golden.json'), 'utf8'));
-  assert.deepEqual(OLD_CALLS.map((c) => L.layoutSizeRowHTML(c)), gold);
+  assert.deepEqual(OLD_CALLS.map((c) => p13back(L.layoutSizeRowHTML(c))), gold);
 });
 
 test('L2 읽기전용 칸(w.readonly) — readonly · aria-readonly · 끌기 손잡이 없음 · 값은 보인다', () => {
@@ -70,5 +71,5 @@ test('B1 버즈 간격·너비 — 표준 슬롯(bzf-gap-number = layoutGapSlotH
 test('L1b 옛 호출 바이트 그대로 — 크기 줄·패딩·간격·슬롯 숫자 17꼴(tests/fixtures/layout-part-old-calls.json · html = 덧붙임 전 소스 산출)', () => {
   const fx = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'layout-part-old-calls.json'), 'utf8'));
   const P = vm.runInNewContext(`${partSrc}\n({ size: layoutSizeRowHTML, pad: layoutPadSlotHTML, gap: layoutGapSlotHTML, num: layoutSlotNumberHTML })`, {});
-  for (const [k, calls] of Object.entries(fx.calls)) calls.forEach((c, i) => assert.equal(P[k](c), fx.html[k][i], `${k}[${i}] 옛 산출과 다르다`));
+  for (const [k, calls] of Object.entries(fx.calls)) calls.forEach((c, i) => assert.equal(p13back(P[k](c)), fx.html[k][i], `${k}[${i}] 옛 산출과 다르다`));
 });
