@@ -405,6 +405,7 @@ ${disclosureSectionHtml(`cvb-card-text-head-${i}`, `Text <span class="cvb-card-m
       </div>
 ` : '';   // F6-b — 아이콘 색·아이콘 배경 = 카드 부위 색(블럭 전용) → 깃발 켬 = Component «Icon»(13590 · id·배선 무변 · 자리만)
   renderPanel(block, {
+    panel: 'padBeforeLayout',
     header: blockHeaderHTML({
       icon: `          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#888" stroke-width="1.3">
             <rect x="1" y="1" width="10" height="10" rx="2"/>

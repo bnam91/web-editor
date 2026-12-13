@@ -83,7 +83,7 @@ const changeOne = (page, id) => page.evaluate(async (id) => {
  *  label-group = D Design 절 차례 어긋남 · quote = W 흐린 정렬 단추(prop-align-btn ×3) 까닭 title 없음 */
 /* ★기대 바뀜(0d3262457 f6 켬 · 13590) — quote(흐린 정렬 단추 까닭)는 pos 5b8469271 로 고쳐져 test.fail 이 «예상 밖 통과»로 뒤집힘 → 표에서 뺌 · label-group 은 시험 자 쪽 낡음(아래 PANEL_OF): 앱이 8910 itext 꼴(Padding → Layout)을 일부러 따름 */
 const KNOWN = {};
-const PANEL_OF = { 'label-group': 'itext' };   // prop-label-group.js panel:'itext'(C8b 09) · _section-spec SECTION_ORDER_EXCEPT.itext(366 T · 8910 표준 덤프: Dimensions → Padding → 고유 줄)
+const PANEL_OF = { 'label-group': 'itext', cert: 'padBeforeLayout', laurel: 'padBeforeLayout', radial: 'padBeforeLayout' };   // ★기대 바뀜(s0pos 0706da557 · 지디 (가)) — 41·44·46 renderPanel panel:'padBeforeLayout'(padding 을 layout 앞 · 31 카드는 이 표 밖)   // prop-label-group.js panel:'itext'(C8b 09) · _section-spec SECTION_ORDER_EXCEPT.itext(366 T · 8910 표준 덤프: Dimensions → Padding → 고유 줄)
 for (const [nn, name, mk] of STATES) {
   test(`F6 ${nn} ${name} — 탭 줄 · Design 표준 절 · 옮긴 칸 Component(보임·누름·먹음) · 흐림 까닭`, async ({ page }) => {
     test.setTimeout(120000);
