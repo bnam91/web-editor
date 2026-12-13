@@ -26,7 +26,7 @@ const LAY_MODE_ICON = _layIcon('<path d="M1.5 6h9M1.5 3.5v5M10.5 3.5v5"/>');
 /* 표준 꼴 갈래 자리(409 ⑩ⓐ · 지디) — 부르는 쪽이 { std: true } 를 넘긴 부품만 뿌리에 data-std-form 표(참 true 만) · 새 동작 0 · ③·④ 고침이 이 표 위에 얹는다 */
 const _layStdMark = (std) => (std === true ? ' data-std-form=""' : '');
 export const LAY_CHAIN_WHY = '비율 사슬 — 켜면 W 를 바꿀 때 H 가 비율대로(H 도 같다)';
-export const LAY_AUTO_WHY = '높이는 내용이 정해요(Hug) — 비율 사슬 막힘';   // 모드 낱말만 영어(현빈 261125 17:36 · FigCraft Hug)
+export const LAY_AUTO_WHY = 'Height follows content (Hug) — ratio lock unavailable';   // P13(f4 ⑧ 제안)   // 모드 낱말만 영어(현빈 261125 17:36 · FigCraft Hug)
 /** 너비 = 줄 폭(100% · 꽉참) 블럭의 사슬 막힘 까닭(지디 261125 ⒜) — 소비자는 chain.blocked 에 이 말(또는 제 까닭)을 준다 */
 export const LAY_FULLW_WHY = '너비가 줄 폭에 맞춰져 있어 비율을 묶을 수 없어요';
 /* 사슬 단추 상태 — 막힘(까닭 있음)이면 aria-disabled + 까닭 툴팁 · 켬 표시 끔(저장 키는 안 건드린다) */
@@ -51,7 +51,7 @@ const _layCell = (label, field, icon, c) => {   // S1 덧(KNOWN:20 · 지디): P
   return `<div class="ui-s2-cell"${c.why ? ` title="${c.why}"` : ''}${c.cellId ? ` id="${c.cellId}"${c.cellHidden ? ' hidden' : ''}` : ''}${c.hide ? ' style="visibility:hidden"' : ''}${c.why ? (c.cellAttr || '').replace(/ title="[^"]*"/g, '') : c.cellAttr || ''}><span${c.why || c.tip ? ` title="${c.why || c.tip}"` : ''}>${label}</span><div class="prop-icon-input" data-part="number" data-field="${field}">${grip}<input type="number" class="prop-number"${c.id ? ` id="${c.id}"` : ''} min="${c.min ?? 0}" max="${c.max}" step="${c.step ?? 1}" value="${blank ? '' : c.value}"${ph}${c.readonly ? ' readonly tabindex="-1" aria-readonly="true"' : ''}${c.why ? ` readonly aria-disabled="true" title="${c.why}"` : ''} aria-label="${c.aria || label || (c.why ? c.why : field)}"></div></div>`;   // why = 막힌 칸 까닭(공용 S15 · 말풍선 상하)
 };
 /* 344 mode.inline — W 칸(prop-icon-input) 끝에 sizing select 를 붙임 · select 꼴·id·aria·칸 이름표(data-field·title) = _layModeCell 그대로(배선 무변) */
-const _layInline = (cell, m) => cell.replace(/<\/div><\/div>$/, `<span data-field="layout-mode-w" title="${LAY_SIZING_LABEL['너비']} — 그 블럭에 이미 있는 모드만" style="display:contents"><select class="prop-select" id="${m.id}" aria-label="${LAY_SIZING_LABEL['너비']}" title="${LAY_SIZING_LABEL['너비']} — 그 블럭에 이미 있는 모드만">${m.options.map(([v, t, ti]) => `<option value="${v}"${ti ? ` title="${ti}"` : ''}${v === m.value ? ' selected' : ''}>${t}</option>`).join('')}</select></span></div></div>`);   // 칸 껍데기(data-field·title) = 옛 모드 칸과 같은 이름표(layout-en EN2 · 접근성) · display:contents = 겉 0
+const _layInline = (cell, m) => cell.replace(/<\/div><\/div>$/, `<span data-field="layout-mode-w" title="${LAY_SIZING_LABEL['너비']} — only modes this block has" style="display:contents"><select class="prop-select" id="${m.id}" aria-label="${LAY_SIZING_LABEL['너비']}" title="${LAY_SIZING_LABEL['너비']} — only modes this block has">${m.options.map(([v, t, ti]) => `<option value="${v}"${ti ? ` title="${ti}"` : ''}${v === m.value ? ' selected' : ''}>${t}</option>`).join('')}</select></span></div></div>`);   // 칸 껍데기(data-field·title) = 옛 모드 칸과 같은 이름표(layout-en EN2 · 접근성) · display:contents = 겉 0
 /* 끝 칸 자리 맞춤(사슬 없는 줄도 숫자 칸 끝이 같은 자리) */
 const _LAY_SPACER = '<span class="ui-lay-spacer" aria-hidden="true"></span>';
 const _layEmpty = '<div class="ui-s2-cell" aria-hidden="true"></div>';
@@ -60,7 +60,7 @@ const _layEmpty = '<div class="ui-s2-cell" aria-hidden="true"></div>';
    options = [값, 글, title?] · 저장 값은 블럭 그대로(fixed/fill/full/auto) */
 const LAY_SIZING_LABEL = { 너비: 'Width sizing', 높이: 'Height sizing' };
 export const LAY_SIZING = Object.freeze({ fixed: ['Fixed', 'Fixed'], hug: ['Hug', 'Hug contents'], fill: ['Fill', 'Fill container'], minH: ['Min H', 'Hug contents + Min height'] });
-const _layModeCell = (label, m) => (m ? `<div class="ui-s2-cell"><div class="prop-icon-input" data-field="layout-mode-${label === '너비' ? 'w' : 'h'}" title="${LAY_SIZING_LABEL[label]} — 그 블럭에 이미 있는 모드만"><span class="prop-xy-label">${LAY_MODE_ICON}</span><select class="prop-select" id="${m.id}" aria-label="${LAY_SIZING_LABEL[label]}">${m.options.map(([v, t, ti]) => `<option value="${v}"${ti ? ` title="${ti}"` : ''}${v === m.value ? ' selected' : ''}>${t}</option>`).join('')}</select></div></div>` : _layEmpty);
+const _layModeCell = (label, m) => (m ? `<div class="ui-s2-cell"><div class="prop-icon-input" data-field="layout-mode-${label === '너비' ? 'w' : 'h'}" title="${LAY_SIZING_LABEL[label]} — only modes this block has"><span class="prop-xy-label">${LAY_MODE_ICON}</span><select class="prop-select" id="${m.id}" aria-label="${LAY_SIZING_LABEL[label]}">${m.options.map(([v, t, ti]) => `<option value="${v}"${ti ? ` title="${ti}"` : ''}${v === m.value ? ' selected' : ''}>${t}</option>`).join('')}</select></div></div>` : _layEmpty);
 
 /**
  * W/H 한 줄(또는 한 칸) + 모드 줄. 사슬 단추 id = `${prefix}-ratio`.
@@ -309,7 +309,7 @@ function _installLaySlide(panel) {
     const head = g.querySelector(':scope > .prop-sec-head');
     if (head && !head.querySelector('.ui-lay-slide')) {
       const _fold = head.querySelector(':scope > .ui-fold');   // 366 ⑯ — 접기 토글이 있으면 슬라이드는 그 왼쪽(시안 v1.20 «슬라이드바 오른쪽 = 접기»)
-      (_fold ? (h) => _fold.insertAdjacentHTML('beforebegin', h) : (h) => head.insertAdjacentHTML('beforeend', h))(`<button type="button" class="prop-chain-btn ui-lay-slide${on ? ' active' : ''}" data-part="end-slot" aria-pressed="${on}" title="슬라이드 모드 — 크기·패딩·간격을 슬라이더로(다시 누르면 숫자 칸)" aria-label="슬라이드 모드">${LAY_SLIDE_ICON}</button>`);
+      (_fold ? (h) => _fold.insertAdjacentHTML('beforebegin', h) : (h) => head.insertAdjacentHTML('beforeend', h))(`<button type="button" class="prop-chain-btn ui-lay-slide${on ? ' active' : ''}" data-part="end-slot" aria-pressed="${on}" title="Slide mode — use sliders for size, padding and gap (click again for number fields)" aria-label="Slide mode">${LAY_SLIDE_ICON}</button>`);
     }
     if (on) _slideTargets(g).forEach(_addSlider);
   }

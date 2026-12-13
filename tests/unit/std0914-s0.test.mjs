@@ -262,7 +262,7 @@ test('O7 362 — 모서리 네 칸 = 라벨 글 0 · aria-label·title 유지 ·
   for (const l of ['Top left', 'Top right', 'Bottom left', 'Bottom right']) {
     assert.ok(!grp.includes(`<span>${l}</span>`), `라벨 글 ${l} 가 남았다`);
     assert.ok(grp.includes(`aria-label="${l}"`), `aria-label ${l}`);
-    assert.ok(grp.includes(`title="${l} — `), `title ${l}`);
+    assert.ok(grp.includes(`title="${l} · drag to change"`), `title ${l}`);   // ★기대 바뀜(승인 낱말 S1-add «X · drag to change» · P13 앱 c36ed65dc _appearance-section.js:27 · 지디 판 261213)
   }
   const rot = (t) => { const i = grp.indexOf(`id="zz-r-${t}-scrub"`); const s = grp.slice(i, grp.indexOf('</span>', i)); return /rotate\((\d+) 6 6\)/.exec(s)?.[1] ?? 'none'; };
   assert.deepEqual(['tl', 'tr', 'bl', 'br'].map(rot), ['none', '90', '270', '180']);

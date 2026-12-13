@@ -31,13 +31,13 @@ export function selectionColorsSectionHTML(rows, { wrapStyle = '', std, own = 's
       </div>`).join('')}</div>`;
 }
 
-export function sec(key, html, { title, headTools = '', id, std, fold } = {}) {   // fold = 'open' | 'closed'(366 ⑯ 공용 접기 · 옵트인 · 안 넘기면 옛 바이트)
+export function sec(key, html, { title, headTools = '', id, std, fold, tab } = {}) {   // fold = 'open' | 'closed'(366 ⑯ 공용 접기 · 옵트인 · 안 넘기면 옛 바이트) · tab = 'design' → special 절인데 Design 탭 몫(data-sec-tab · 제목 글로 안 가름)
   if (!SECTION_ORDER.includes(key)) throw new Error(`[panel-frame] 모르는 절 key: ${key}`);
   const t = title ?? SECTION_TITLE[key];
   if (key === 'special' && !title) throw new Error('[panel-frame] special 절은 title 이 필수다');
   if (!isValidSectionTitle(t)) throw new Error(`[panel-frame] 절 제목 규칙 위반(영어 Title Case/약어 1~2단어 · 한글/괄호/기호 없음): ${t}`);
   html = html ?? '';
-  return { key, html, title: t, headTools, id, std: std === true, ...(fold === 'open' || fold === 'closed' ? { fold } : {}) };
+  return { key, html, title: t, headTools, id, std: std === true, ...(fold === 'open' || fold === 'closed' ? { fold } : {}), ...(tab === 'design' ? { tab } : {}) };
 }
 
 /* ── 시안 v10(현빈 GO 261120 «다 넣어 시안대로») — 머리 둘을 줄인다 ───────────────────────────────
@@ -99,7 +99,7 @@ export function buildPanelHTML({ header = '', sections = [], panel = '' } = {}) 
       continue;
     }
     out.push(`
-    <div class="prop-section" data-sec="${s.key}" data-sec-state="${s.stKey}"${_frameStdMark(s.std)}${ord} id="${s.id}">${head(s.id, s.title, s.headTools + (s.fold ? foldToggleHTML({ forId: s.id, title: s.title, open: s.fold === 'open' }) : ''))}
+    <div class="prop-section" data-sec="${s.key}" data-sec-state="${s.stKey}"${s.tab ? ` data-sec-tab="${s.tab}"` : ''}${_frameStdMark(s.std)}${ord} id="${s.id}">${head(s.id, s.title, s.headTools + (s.fold ? foldToggleHTML({ forId: s.id, title: s.title, open: s.fold === 'open' }) : ''))}
       <div class="prop-sec-body" id="${s.id}-body"${s.fold === 'closed' ? ' hidden' : ''}>${s.html}
       </div>
     </div>`);
@@ -149,11 +149,11 @@ export function renderPanel(block, { header = '', sections = [], panel = '', pag
 
 /* ── 우측 패널 Design / Component 탭 틀(STD-SECTION-SHARED-PARTS-01 ② · 지디 12455 · 꼴 = 시안 a1828b8 #comptab) ──────────
  *  탭 줄 = 앱 .panel-tabs / .panel-tab(왼쪽 패널 탭과 같은 부품) · 블럭 이름표(.prop-block-label) 바로 아래.
- *  Component 절 = content · kind · special:*(GIF · Layout Guide 빼고 — 12407 표준 절과 같은 이름 = Design).
+ *  Component 절 = content · kind · special:*(tab: 'design' 준 절 = 페이지 Layout Guide 빼고 — 12407).
  *  그 절이 0 인 블럭 = Component 탭 흐림 · disabled · title 한 줄(현빈 12431 ⑦ (가)) · 몸통 글 0.
  *  ★366 C 차례 5(③~⑥ · 7bc524c4c ② «틀만» 뒤): Component 몸 = 그 블럭 Component 절(제자리 · 보기만 가름 · css) · Design = 그 절 숨김 · 절·마크업·배선·저장 손 0.
  *  ★탭 고름 저장 0(UI 만) — 같은 블럭을 다시 그리면 유지 · 블럭이 바뀌면 Design. */
-export const COMP_NONE_WHY = '이 블럭은 Component 칸이 없어요';
+export const COMP_NONE_WHY = 'This block has no Component settings';   // P13(typo #4)
 /* ★0.9.14 탭 줄 범위(지디 409② 판정 · 현빈 12490/12414 «Component 탭 있는 블럭은 0.9.14 에 안 넣음» · 12421 글·섹션·프레임·에셋·페이지 + 시안 Component 0)
  *  = 75 상태 표(/tmp/탑-typo-comp-tab-table.md «0.9.14 범위 예» 26)와 같은 목록 — 범위 밖 블럭 = 탭 줄 0(409② 전 패널 그대로) · 목록은 여기 한 곳 */
 export const COMP_TAB_SCOPE = [
@@ -179,7 +179,7 @@ export const compTabInScope = (block, page = false) => (block ? COMP_TAB_SCOPE.s
 /* 366 범위 30 = 탭 줄 26 + 23 선 · 24 화살표 · 34 간격 · 72 다중(갈래 끝 넷 · 탑 366 지시) — 표준 절 꼴(접기 등)만 이 목록 · 탭 줄은 위 26 그대로 */
 export const STD366_EXTRA = ['.shape-block[data-shape-type="line"]', '.shape-block[data-shape-type="arrow"]', '.gap-block'];
 export const std366InScope = (block) => compTabInScope(block) || STD366_EXTRA.some((q) => block?.matches?.(q));
-const _isCompKey = (s) => s.key === 'content' || s.key === 'kind' || (s.key === 'special' && s.title !== 'GIF' && s.title !== 'Layout Guide');
+const _isCompKey = (s) => s.key === 'content' || s.key === 'kind' || (s.key === 'special' && s.tab !== 'design');
 /** 그 패널에 Component 절이 있나 — 틀이 그리는 절(빈 절 = 안 그림)만 센다. */
 export function panelHasComp(sections = []) {
   return sections.some((s) => s && typeof s === 'object' && _isCompKey(s) && (String(s.html ?? '').trim() !== '' || String(s.headTools ?? '').trim() !== ''));
@@ -209,7 +209,7 @@ function mountPanelTabs(block, sections) {
  *  셈 = panelHasComp 한 곳(지금 패널 DOM 의 절 → 같은 {key, title, html} 꼴) · 탭 줄 없으면(범위 밖) 손 0 · 켬/끔은 단추 속성만(그릴 때 panelTabsHTML 과 같은 값) */
 export function refreshPanelTabs(panel = propPanel) {
   const btn = panel?.querySelector?.('.prop-panel-tabs [data-rp-tab="component"]'); if (!btn) return;
-  const has = panelHasComp([...panel.querySelectorAll('.prop-section[data-sec]')].map((e) => ({ key: e.dataset.sec, title: e.querySelector(':scope > .prop-sec-head .prop-sec-title-text')?.textContent.trim(), html: e.innerHTML })));
+  const has = panelHasComp([...panel.querySelectorAll('.prop-section[data-sec]')].map((e) => ({ key: e.dataset.sec, tab: e.dataset.secTab, title: e.querySelector(':scope > .prop-sec-head .prop-sec-title-text')?.textContent.trim(), html: e.innerHTML })));
   btn.disabled = !has;
   if (has) { btn.removeAttribute('aria-disabled'); btn.removeAttribute('title'); } else { btn.setAttribute('aria-disabled', 'true'); btn.setAttribute('title', COMP_NONE_WHY); if (_tab === 'component') _setPanelTab('design'); }
 }
@@ -238,9 +238,9 @@ export function blockTemplateSection(block, sections = [], opts = {}) {
         <select class="prop-select prop-tpl-folder" id="blk-tpl-folder" aria-label="폴더"></select>
         <input type="text" class="tpl-name-input" id="blk-tpl-folder-new" placeholder="새 폴더 이름..." aria-label="새 폴더 이름" hidden>
         <input type="text" class="tpl-name-input" id="blk-tpl-tags" placeholder="태그 (쉼표 구분)" aria-label="태그">
-        <button type="button" class="prop-action-btn primary" id="blk-tpl-save">블록 템플릿으로 저장</button>
+        <button type="button" class="prop-action-btn primary" id="blk-tpl-save">Save as block template</button>
       </div>`, tog = `
-        <button type="button" class="prop-chain-btn" id="blk-tpl-toggle" title="블록 템플릿으로 저장 — 펼치기" aria-expanded="false">${_P8}</button>`;
+        <button type="button" class="prop-chain-btn" id="blk-tpl-toggle" title="Expand save as block template" aria-expanded="false">${_P8}</button>`;
   if (opts.bodyOnly) return tog + form;
   return sec('template', form, { id: 'blk-tpl-section', headTools: tog });
 }
@@ -251,13 +251,13 @@ export function wireBlockTemplate(block) {   // S0-6 T2 — 프레임 Template �
   folder.addEventListener('change', () => { fnew.hidden = folder.value !== '__new__'; });
   tog.addEventListener('click', () => {
     const open = form.hidden; form.hidden = !open;
-    tog.innerHTML = open ? _M8 : _P8; tog.setAttribute('aria-expanded', String(open)); tog.title = open ? 'Template 접기' : '블록 템플릿으로 저장 — 펼치기';
+    tog.innerHTML = open ? _M8 : _P8; tog.setAttribute('aria-expanded', String(open)); tog.title = open ? 'Template 접기' : 'Expand save as block template';
     if (open) $('blk-tpl-name')?.focus();
   });
   const fillFolders = (pick) => {
     const fs = window.listTemplateFolders?.(window.loadTemplatesPublic?.() || [], '블록') || [];
     if (!fs.includes('블록')) fs.unshift('블록');
-    folder.innerHTML = fs.map((f) => `<option value="${escHtml(f)}">${escHtml(f)}</option>`).join('') + '<option value="__new__">새 폴더...</option>';
+    folder.innerHTML = fs.map((f) => `<option value="${escHtml(f)}">${escHtml(f === '블록' ? 'Block' : f)}</option>`).join('') + '<option value="__new__">New folder…</option>';   // P13: 값(폴더 이름 = 저장 자료 «블록») 그대로 · 보이는 글만
     if (pick && fs.includes(pick)) folder.value = pick;
     fnew.hidden = folder.value !== '__new__';
   };

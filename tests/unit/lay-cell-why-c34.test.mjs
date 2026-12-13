@@ -3,6 +3,7 @@
  *   W2 why 없음 = 바탕 1bc0f0c98 산출과 바이트 같음(패딩·크기·간격 슬롯 옛 꼴 조합)
  * 소스를 vm 에 올려 «진짜로» 부름(layout-size-row-inline-bytes 와 같은 꼴) · 끌기 막힘 = wireNumberScrub 의 input.disabled 거름(_helpers) */
 import test from 'node:test';
+import { p13back } from './_p13-back.mjs';   // ★기대 바뀜(공용 P13 · f4 COMMON-P13-WORDS cd139c32): 일부러 바꾼 낱말만 옛 글로 되돌려 견줌(그 밖 바이트 = 한 글자도 같아야)
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -82,8 +83,8 @@ test('W2 why 없음 = 바탕 1bc0f0c98 와 바이트 같음', { skip: !BASE && '
      그 두 낱말만 바탕 꼴로 되돌리면 바탕 바이트와 같음 = 그 밖 바이트 무변 */
   const back = (h) => h.replace(/title="Left padding — 좌우로 끌면 바뀐다"/g, 'title="Padding — 좌우로 끌면 바뀐다"');
   const s1n = (h) => h.replace(/ (?:·|—) (?:drag to change|좌우로 끌면 바뀐다)"/g, ' §DRAG"').replace(/(title|aria-label)="(?:Padding|Horizontal padding|Vertical padding|Left padding|Right padding|Top padding|Bottom padding|[LRTB]|layout-pad-[a-z]+)( §DRAG)?"/g, '$1="§PAD$2"').replace(/title="(?:Horizontal padding|Vertical padding) — /g, 'title="');   // ★기대 바뀜(S1-add · 지디 실클릭 ①②): 끌기 title «X · drag to change» 한 꼴 · 패딩 칸 이름 Horizontal/Vertical padding(옛 칸 키 샘 걷음) — 그 값만 두 쪽 같은 자리표로 접고 그 밖 바이트 같음
-  for (const o of PAD) assert.equal(s1n(back(NOW.layoutPadSlotHTML(o))), s1n(BASE.layoutPadSlotHTML(o).replace(/<span>Padding<\/span>/g, '<span></span>')), JSON.stringify(o));
+  for (const o of PAD) assert.equal(s1n(back(p13back(NOW.layoutPadSlotHTML(o)))), s1n(BASE.layoutPadSlotHTML(o).replace(/<span>Padding<\/span>/g, '<span></span>')), JSON.stringify(o));
   const hugBack = (h) => h.replace(/ readonly aria-disabled="true" title="높이는 내용이 정해요\(Hug\) — 비율 사슬 막힘"/g, ' disabled title="높이는 내용이 정해요(Hug) — 비율 사슬 막힘"');   // ★기대 바뀜(S1 덧 · DISABLED-TEXT-INPUT-TO-ARIA-01): Hug 칸 = readonly + aria-disabled · 그 한 자리만 되돌리면 바탕 바이트
-  for (const o of SIZE) assert.equal(s1n(hugBack(NOW.layoutSizeRowHTML(o))), s1n(BASE.layoutSizeRowHTML(o)), o.prefix);
-  for (const o of GAP) assert.equal(s1n(NOW.layoutGapSlotHTML(o)), s1n(BASE.layoutGapSlotHTML(o)), JSON.stringify(o));
+  for (const o of SIZE) assert.equal(s1n(hugBack(p13back(NOW.layoutSizeRowHTML(o)))), s1n(BASE.layoutSizeRowHTML(o)), o.prefix);
+  for (const o of GAP) assert.equal(s1n(p13back(NOW.layoutGapSlotHTML(o))), s1n(BASE.layoutGapSlotHTML(o)), JSON.stringify(o));
 });

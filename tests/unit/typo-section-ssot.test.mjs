@@ -45,6 +45,7 @@
  *   strip-comments-shared.test.js 의 S-6 가 즉시 빨강을 낸다.
  */
 import test from 'node:test';
+import { p13back } from './_p13-back.mjs';   // ★기대 바뀜(공용 P13): T1 견줌만
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -106,7 +107,7 @@ test('T1 ★텍스트 패널 산출 HTML 이 추출 «전»과 한 글자도 다
   ];
   for (const [file, state, what] of CASES) {
     const want = fs.readFileSync(path.join(FIXDIR, file), 'utf8');
-    const got = buildTextPropsHtml(state);
+    const got = p13back(buildTextPropsHtml(state));   // ★기대 바뀜(공용 P13 · f4 COMMON-P13-WORDS cd139c32 · 지디 12:5x · f3 T6 에서 옮김): 일부러 바꾼 낱말만 옛 글로 되돌려 견줌 = 이름 바뀜만(그 밖 바이트 = 한 글자도 같아야 · 골든 파일 손 0)
     if (got === want) continue;
     let at = 0;
     while (at < want.length && want[at] === got[at]) at++;
