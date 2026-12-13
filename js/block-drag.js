@@ -3459,6 +3459,7 @@ function _bindFrameFlowDrop(ss) {
     const _fromFrame = _fromKids?.isConnected ? _fromKids.closest('.frame-block') : null;
     if (_fromFrame && window.refreshLayerFrames) window.refreshLayerFrames([_fromFrame, ss]); else window.buildLayerPanel();
     dragState.dragSrc = null;
+    if (src?.classList.contains('frame-block') && src.classList.contains('selected') && document.getElementById('ss-width-num')) window.showFrameProperties?.(src);   // PARITY 5 덧 — 놓으며 바뀐 폭·자리를 패널에(overlay-handles 리사이즈 끝과 같은 줄)
   };
   /* 66행 — 레이어 패널 넣기 입구: 캔버스와 같은 받기 몸. before = 그 앞에 넣을 직계 자식(없으면 끝) · 거절이면 false(DOM·기록 손 0) */
   ss._acceptIntoFrame = (src, before) => {
