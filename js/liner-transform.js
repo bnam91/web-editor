@@ -12,11 +12,11 @@
 // 로드 후 ensureLiner가 path id / d / 폰트를 재계산한다.
 
 const LINER_PRESETS = [
-  { value: 'round',    label: '둥글게', title: '둥글게 (글 기준)' },   // LINETEXT-ARC «기본 둥글게»(현빈 261121 · 지디 추천) — 위로 아치 · 반지름을 비우면 글이 호 약 120° 가 되게 글 길이에 맞춰 저절로
-  { value: 'arc-up',   label: '위 아치', title: 'Arc Up (위로 아치)' },
-  { value: 'arc-down', label: '아래 오목', title: 'Arc Down (아래 오목)' },
-  { value: 'wave',     label: '물결', title: 'Wave (물결)' },
-  { value: 'circle',   label: '원형' }
+  { value: 'round',    label: 'Rounded' },   // LINETEXT-ARC «기본 둥글게»(현빈 261121 · 지디 추천) — 위로 아치 · 반지름을 비우면 글이 호 약 120° 가 되게 글 길이에 맞춰 저절로
+  { value: 'arc-up',   label: 'Arc up' },
+  { value: 'arc-down', label: 'Arc down' },
+  { value: 'wave',     label: 'Wave' },
+  { value: 'circle',   label: 'Circle' }
 ];
 
 const LINER_DEFAULTS = {
@@ -570,7 +570,7 @@ const _LNR_BASE = (typeof document !== 'undefined' && document.currentScript && 
 let _lnrStd = null;
 const _lnrStdReady = _LNR_BASE
   ? Promise.all([import(new URL('./props/_layout-section.js', _LNR_BASE).href), import(new URL('./props/_helpers.js', _LNR_BASE).href), import(new URL('./props/_typo-section.js', _LNR_BASE).href), import(new URL('./props/_stroke-section.js', _LNR_BASE).href)])
-      .then(([lay, h, ty, st]) => { _lnrStd = { slot: lay.layoutSlotNumberHTML, scrub: h.wireNumberScrub, lsCol: ty.typoLsColHTML, stroke: st.strokeSectionHTML, sliderRow: h.sliderRowHTML }; }).catch((e) => console.warn('[liner] 표준 부품을 못 불러왔다', e))
+      .then(([lay, h, ty, st]) => { _lnrStd = { slot: lay.layoutSlotNumberHTML, scrub: h.wireNumberScrub, lsCol: ty.typoLsColHTML, stroke: st.strokeSectionHTML, sliderRow: h.sliderRowHTML, redraw: h.REDRAW_ICON_SVG, esc: h.escHtml }; }).catch((e) => console.warn('[liner] 표준 부품을 못 불러왔다', e))
   : Promise.resolve();
 const LNR_NUM_IDS = ['lnr-fontsize', 'lnr-curvature', 'lnr-letterspacing', 'lnr-startangle', 'lnr-outline-width'];
 /** 숫자 칸 값 — 빈 칸·NaN = 지금 값(d) · 칸의 min/max 로 자름(옛 슬라이더가 막던 범위) */
@@ -606,8 +606,8 @@ function enhanceLinerPropPanel(block) {
   curFont = Math.max(LNR_FONT_MIN, Math.min(LNR_FONT_MAX, curFont));
 
   const presetOpts = LINER_PRESETS
-    .map(p => `<option value="${p.value}" ${p.value === cfg.preset ? 'selected' : ''}${p.title ? ` title="${p.title}"` : ''}>${p.label}</option>`)   // 글 = 짧은 낱말(select 폭 · liner-std) · 긴 뜻 = title
-    .join('');
+    .map(p => `<option value="${p.value}" ${p.value === cfg.preset ? 'selected' : ''} title="${p.label}">${p.label}</option>`)
+    .join('') + (LINER_PRESETS.some(p => p.value === cfg.preset) ? '' : `<option value="${_lnrStd.esc(String(cfg.preset))}" selected>Custom</option>`);   // 목록 밖 저장 값 — 없으면 select 가 첫 값을 보이고 다른 칸만 고쳐도 preset 이 덮임
 
   /* ★U2(right-panel-unify) — 블록 고유 절 special 「Curve」(틀 경유 window.placeTextPanelSection · 자리 = SECTION_ORDER).
      꼴 = 표준 .prop-row/.prop-label/.prop-select(옛 인라인 색·px 폐지). id·배선 그대로. */
@@ -622,20 +622,22 @@ function enhanceLinerPropPanel(block) {
       <div title="자간">${layoutSlotNumberHTML({ id: 'lnr-letterspacing', label: 'Spacing', value: cfg.letterSpacing, min: LINER_LS_MIN, max: LINER_LS_MAX, step: 0.5, unit: 'px' })}</div>
       </div>`;
   const html = `
-      <div class="prop-row">
-        <span class="prop-label" title="프리셋">Preset</span>
-        <select class="prop-select" id="lnr-preset">
-          ${presetOpts}
-        </select>
-      </div>
-      <div title="${cfg.preset === 'circle' ? '원 크기' : '곡률'}${_curvOff ? ' — 반지름을 넣으면 곡률 대신 반지름이 휨을 정합니다' : ''}">${layoutSlotNumberHTML({ id: 'lnr-curvature', label: cfg.preset === 'circle' ? 'Circle' : 'Bend', value: cfg.curvature, min: 0, max: cfg.preset === 'circle' ? LINER_CIRCLE_SIZE_MAX : 100 })}</div>
-      <div title="시작 위치(°)">${layoutSlotNumberHTML({ id: 'lnr-startangle', label: 'Start', value: cfg.startAngle, min: 0, max: 360, unit: '°' })}</div>
-      ${/* ★현빈 13540 ③ — Radius = 공용 슬라이더 줄(sliderRowHTML · 슬라이더 id lnr-radius-slider) · 숫자 칸 id lnr-radius·키 radius·자동(빈 칸)·배선 무변 */ ''}${_lnrStd.sliderRow('Radius', 'lnr-radius-slider', 'lnr-radius', { min: 0, max: LINER_RADIUS_MAX, step: 1, value: cfg.radius || 0 }).replace('<div class="prop-row">', `<div class="prop-row" data-own="special:Curve" id="lnr-radius-row"${cfg.preset === 'arc-up' || cfg.preset === 'arc-down' || cfg.preset === 'round' ? '' : ' hidden'}>`).replace(/(id="lnr-radius" [^>]*?) value="[^"]*">/, `$1 step="1" value="${cfg.radius || ''}" placeholder="자동" title="px · 비우면 블럭 폭 기준 곡률 · 넣으면 그 반지름 원 위에 글 길이만큼(반원 넘게도)">`)}
+      <div title="${cfg.preset === 'circle' ? 'Circle' : 'Bend'}${_curvOff ? ' — 반지름을 넣으면 곡률 대신 반지름이 휨을 정합니다' : ''}">${layoutSlotNumberHTML({ id: 'lnr-curvature', label: cfg.preset === 'circle' ? 'Circle' : 'Bend', value: cfg.curvature, min: 0, max: cfg.preset === 'circle' ? LINER_CIRCLE_SIZE_MAX : 100 })}</div>
+      <div title="Start angle">${layoutSlotNumberHTML({ id: 'lnr-startangle', label: 'Start angle', value: cfg.startAngle, min: 0, max: 360, unit: '°' })}</div>
+      ${/* ★현빈 13540 ③ — Radius = 공용 슬라이더 줄(sliderRowHTML · 슬라이더 id lnr-radius-slider) · 숫자 칸 id lnr-radius·키 radius·자동(빈 칸)·배선 무변 */ ''}${_lnrStd.sliderRow('Radius', 'lnr-radius-slider', 'lnr-radius', { min: 0, max: LINER_RADIUS_MAX, step: 1, value: cfg.radius || 0 }).replace('<div class="prop-row">', `<div class="prop-row" data-own="special:Curve" id="lnr-radius-row"${cfg.preset === 'arc-up' || cfg.preset === 'arc-down' || cfg.preset === 'round' ? '' : ' hidden'}>`).replace(/(id="lnr-radius" [^>]*?) value="[^"]*">/, `$1 step="1" value="${cfg.radius || ''}" placeholder="Auto" title="Radius">`)}
       <div class="prop-hint" id="lnr-radius-hint"${cfg.preset === 'round' || ((cfg.preset === 'arc-up' || cfg.preset === 'arc-down') && cfg.radius > 0) ? '' : ' hidden'}><span class="lnr-hint-nums">${linerRadiusHintNums(block)}</span><span class="lnr-hint-auto"${cfg.preset === 'round' ? '' : ' hidden'}> · 반지름을 비우면 글 길이 기준으로 자동(글을 고치면 따라감)</span></div>
-      <div class="prop-row" id="lnr-flip-row" title="안쪽 뒤집기"${cfg.preset === 'circle' || cfg.preset === 'round' || ((cfg.preset === 'arc-up' || cfg.preset === 'arc-down') && cfg.radius > 0) ? '' : ' hidden'}>
+      <div class="prop-row" id="lnr-flip-row" title="Flip inside"${cfg.preset === 'circle' || cfg.preset === 'round' || ((cfg.preset === 'arc-up' || cfg.preset === 'arc-down') && cfg.radius > 0) ? '' : ' hidden'}>
         ${window.checkHTML({ id: 'lnr-flip', label: 'Flip', checked: !!cfg.flip })}   <!-- 현빈 261123 «온/오프 = 체크» -->
       </div>`;
 
+  window.placeTextPanelSection?.(propPanel, 'special', `
+      <div class="prop-row">
+        <span class="prop-label" title="Preset">Preset</span>
+        <select class="prop-select" id="lnr-preset">
+          ${presetOpts}
+        </select>
+        <button type="button" class="prop-icon-btn" id="lnr-redraw" data-part="end-slot" aria-label="Redraw" title="Redraw">${_lnrStd.redraw}</button>
+      </div>`, { title: 'Liner', id: 'liner-preset-section' });
   window.placeTextPanelSection?.(propPanel, 'special', html, { title: 'Curve', id: 'liner-controls-section' });
   /* ★현빈 13540 ② — 외곽선(색·두께) = Component Curve → Design 표준 Stroke 절(공용 strokeSectionHTML · 위치 칸 없음 = 글 윤곽 바깥 고정 · 없음 = 두께 0 · 머리 켬/끔 없음)
      id lnr-outline-color·-hex·lnr-outline-width · 키 strokeColor·strokeWidth · 배선(아래 read·이력) 무변 — 자리만 */
@@ -720,6 +722,7 @@ function enhanceLinerPropPanel(block) {
     if (lbl) lbl.textContent = (propPanel.querySelector('#lnr-preset').value === 'circle') ? 'Circle' : 'Bend';
     read(); window.pushHistory?.('곡선 텍스트 프리셋'); window.scheduleAutoSave?.();
   });
+  propPanel.querySelector('#lnr-redraw')?.addEventListener('click', () => propPanel.querySelector('#lnr-preset').dispatchEvent(new Event('change')));   // 켜진 프리셋 다시 적용
   propPanel.querySelector('#lnr-curvature')?.addEventListener('input', e => { if (e.target.value !== '') read(); });
   propPanel.querySelector('#lnr-curvature')?.addEventListener('change', () => {
     window.pushHistory?.('곡선 텍스트 곡률'); window.scheduleAutoSave?.();
