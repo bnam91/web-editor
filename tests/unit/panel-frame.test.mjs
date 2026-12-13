@@ -459,7 +459,7 @@ test('F15 Design / Component 탭 — Component 절 가름 · 0 블럭 = disabled
   const F = loadFrame();
   assert.equal(typeof F.panelTabsHTML, 'function', 'panelTabsHTML 없음');
   assert.equal(typeof F.panelHasComp, 'function', 'panelHasComp 없음');
-  assert.equal(F.COMP_NONE_WHY, '이 블럭은 Component 칸이 없어요');
+  assert.equal(F.COMP_NONE_WHY, 'This block has no Component settings');   // ★기대 바뀜(공용 P13 · typo #4)
   const S = (k, h, t) => F.sec(k, h, t ? { title: t } : {});
   assert.equal(F.panelHasComp([S('kind', 'k'), S('fill', 'f')]), true, 'kind = Component');
   assert.equal(F.panelHasComp([S('content', 'c')]), true, 'content = Component');
@@ -470,7 +470,7 @@ test('F15 Design / Component 탭 — Component 절 가름 · 0 블럭 = disabled
   const off = F.panelTabsHTML(false, 'design');
   assert.match(off, /role="tablist"/);
   assert.match(off, /data-rp-tab="design"[^>]*aria-selected="true"/);
-  assert.match(off, /data-rp-tab="component"[^>]*disabled[^>]*aria-disabled="true"[^>]*title="이 블럭은 Component 칸이 없어요"/);
+  assert.match(off, /data-rp-tab="component"[^>]*disabled[^>]*aria-disabled="true"[^>]*title="This block has no Component settings"/);   // ★기대 바뀜(공용 P13 · typo #4)
   const on = F.panelTabsHTML(true, 'component');
   assert.match(on, /data-rp-tab="component"[^>]*aria-selected="true"/);
   assert.doesNotMatch(on, /disabled|title=/, 'Component 있는 블럭 = 막힘·title 0');

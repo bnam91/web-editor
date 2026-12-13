@@ -23,7 +23,8 @@ const hasText = (page, sel, v) => page.evaluate(([s, v]) => [...document.querySe
 const secRoot = (k) => `#panel-right .prop-section[data-sec="${k}"]`;
 
 test('C1 머리(블럭 이름 줄) — Click to copy · Change type · 한글 0', async ({ page }) => {
-  await openBlock(page, 'addGridBlock()', 'grid-block'); await rpTab(page, 'design'); await raf(page);
+  // 장면 = 인용구(kinds 둘: Text·Quote → 머리 이름 = 종류 바꾸기 메뉴 단추 · 지디 12:1x V) — 그리드는 종류 메뉴 꼴이 장면 따라 달라 갈음
+  await openBlock(page, 'addQuoteBlock()', 'quote-block'); await rpTab(page, 'design'); await raf(page);
   expect(await page.locator('#panel-right .prop-block-id').count(), '[전제] 머리 id 줄 있음').toBeGreaterThan(0);
   expect.soft(await has(page, 'title', 'Click to copy'), '★«클릭하여 복사» → «Click to copy»(typo #1)').toBe(true);
   expect.soft(await has(page, 'title', 'Change type'), '★«종류 바꾸기» → «Change type»(제안)').toBe(true);
@@ -79,4 +80,12 @@ test('C7 캔버스 ✕(에셋 그림 지우기) title «Remove image»', async (
   const t = await page.evaluate(() => window.__ccT?.querySelector('.asset-overlay-clear')?.getAttribute('title') ?? null);
   expect(t, '[전제] 캔버스 ✕(.asset-overlay-clear) 있음').not.toBeNull();
   expect.soft(t, '★캔버스 ✕ title «이미지 제거» → «Remove image»(낱말 표 · 지디 07:5x 덧)').toBe('Remove image');
+});
+
+test('C8 Appearance Opacity 끌기 손잡이 title = «Opacity»(8910 표준 · «· drag to change» 뺌)', async ({ page }) => {
+  // 대성·지디 12:1x — 끌기 title = 칸 이름 그대로(8910 표준) · 지금 = «Opacity — 좌우로 끌면 바뀐다»(_appearance-section.js _appCell) → 빨이 맞음 · 고침 네갭
+  await openBlock(page, "addAssetBlock('standard')", 'asset-block'); await rpTab(page, 'design'); await raf(page);
+  const t = await page.evaluate(() => document.querySelector('#panel-right #asset-opacity-scrub')?.getAttribute('title') ?? null);
+  expect(t, '[전제] Opacity 끌기 손잡이(#asset-opacity-scrub) 있음').not.toBeNull();
+  expect.soft(t, '★Opacity 끌기 title «Opacity»(«· drag to change»·한글 풀이 0)').toBe('Opacity');
 });
