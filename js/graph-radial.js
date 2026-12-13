@@ -115,7 +115,7 @@ window.renderGraphRadial = function renderGraphRadial(block, ctx) {
 /* ── 패널 「Radial Settings」 ── */
 const optionsHTML = (list, labels, cur) => list.map(v => `<option value="${v}"${v === cur ? ' selected' : ''}>${labels[v]}</option>`).join('');
 /* 표준 숫자 슬롯 + 옛 줄 설명 title(있으면 슬롯 줄에) — 옛 숫자칸 id·범위 그대로(숫자칸 step 은 옛과 같이 1) */
-const numSlotHTML = (o, title = '') => { const h = layoutSlotNumberHTML(o); return title ? h.replace('data-slot="number"', `data-slot="number" title="${title}"`) : h; };
+const numSlotHTML = (o, title = '', own = '') => { const h = layoutSlotNumberHTML(o); return title ? h.replace('data-slot="number"', `data-slot="number"${own ? ` data-own="${own}"` : ''} title="${title}"`) : h; };
 const sampleOptionsHTML = (cur, emptyLabel) => {
   const S = window.RADIAL_SAMPLES;
   return `<option value=""${cur ? '' : ' selected'}>${emptyLabel}</option>`
@@ -139,7 +139,7 @@ window.graphRadialSectionHTML = function graphRadialSectionHTML(block) {
         <span class="prop-label">모양</span>
         <select class="prop-select" id="grb-radial-shape">${optionsHTML(RD.SHAPES, SHAPE_LABELS, st.shape)}</select>
       </div>
-      ${numSlotHTML({ id: 'grb-radial-radius-number', label: '반지름', min: RD.RADIUS_MIN, max: RD.RADIUS_MAX, value: st.radius }, '스테이지 한 변 대비 %(높이를 바꾸면 같이 커진다)')}
+      ${numSlotHTML({ id: 'grb-radial-radius-number', label: '반지름', min: RD.RADIUS_MIN, max: RD.RADIUS_MAX, value: st.radius }, '스테이지 한 변 대비 %(높이를 바꾸면 같이 커진다)', 'special:Radial' /* 배치 반지름이지 모서리(radius → Appearance)가 아니다 ⇒ 소유 못 박음 */)}
       ${numSlotHTML({ id: 'grb-radial-start-number', label: '시작 각도', min: G.LIMITS.START_MIN, max: G.LIMITS.START_MAX, value: st.start }, '첫 항목의 자리 — −90 = 12시 · 0 = 3시 · 시계 방향')}
       <div class="prop-row">
         <span class="prop-label">마커</span>
