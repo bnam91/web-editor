@@ -247,8 +247,8 @@ export function showBanner02Properties(block, activeIdxArg) {
       <div class="prop-row" id="bn2-hint-row" style="display:none">
         <span class="prop-hint" id="bn2-hint"></span>
       </div>`),
-      sec('layout', `
-      <div class="prop-row"><button class="prop-btn" id="bn2-swap" style="width:100%;">↔ 이미지·텍스트 좌우 바꾸기</button></div>`),
+      sec('special', `
+      <div class="prop-row"><button class="prop-btn" id="bn2-swap" style="width:100%;">↔ 이미지·텍스트 좌우 바꾸기</button></div>`, { title: 'Banner' }),   // 탭 이사(지디 갈림 판정 · f4 5d4171189): 좌우 바꾸기 = 블럭만의 손잡이 → Component special:Banner · 단추 꼴·id·배선 그대로(Layout 절 = 이 줄뿐이라 비면 안 그림)
       sec('padding', _bn2CanFullBleed ? layoutPadExcludeClipHTML({ exclude: { id: 'bn2-fullbleed-toggle', checked: _bn2IsFullBleed } }) : ''),   // C8 A(13320) — 공용 체크 줄
       sec('appearance', `
       ${appearanceSectionHTML({ prefix: 'bn2', std366: _f6, op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'bn2-radius-num', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: parseInt(d.radius) || 0, max: 60 } })}   <!-- ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 -->`, { ..._fd, headTools: appearanceHeadToolsHTML({ prefix: 'bn2' }) }),
