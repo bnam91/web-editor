@@ -2483,7 +2483,7 @@ function _grdAllCellsParts(block, target, at) {
     fill: `
       <div data-scope="all row col">
         <div class="prop-row" style="margin-bottom:0;">
-          <span class="prop-label" title="Fill for all cells. Empty = None (back to the column default)">Fill</span>
+          <span class="prop-label" title="Fill for all cells. Empty = None (back to the column default)">Cell fill</span>
           ${window.colorFieldHTML({ idPrefix: 'grd-cellall-bg', ids: { color: 'grd-cellall-bg' }, hex: bgHex, alpha: false, empty: !bgRaw, gradientCss: bgRaw || '', placeholder: bgRaw0 === null ? '여러 값' : 'None', label: 'All cells fill' })}
         </div>
       </div>`,

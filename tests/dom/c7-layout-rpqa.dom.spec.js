@@ -9,7 +9,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 --reporter=line tests/dom/c7-layout-rpqa.dom.spec.js */
 const { test, expect } = require('@playwright/test');   const { installDimField } = require('./_dim-field.js'); test.beforeEach(async ({ page }) => { await installDimField(page); });   // S1 ④ 흐림 읽기 한 벌(지디 조건 ③ · 줄 번호 안 밀게 한 줄)
 const { NN, scenes, base, lostIds, openBlock } = require('./_c7-scene.js');
-const { judgeAll, lostBad } = require('./_c7-allow.js');
+const { judgeAll, lostBad, ALLOW } = require('./_c7-allow.js');
 
 const ASSET = ['14', '15', '16', '17', '18', '19'], SHAPE = ['25', '27'];
 const R = {};
@@ -91,6 +91,12 @@ test('[양성] 허용 목록 밖 바뀜 하나 심으면 잡힌다 · 목록 밖
   expect(judgeAll(R7, B, NN, skip).join('|'), '허용 줄 밖 라벨 바뀜(44)이 잡힘').toContain('44:');
   const R4 = JSON.parse(JSON.stringify(R)); R4['09'].sec.layout = R4['09'].sec.layout.replace(/data-order="[^"]*"/, 'data-order="itext"');
   expect(judgeAll(R4, B, NN, skip).join('|'), '허용된 블럭이라도 허용 값 밖(09 data-order)은 잡힘').toContain('09:');
+  /* ★심플카드 texts 양성대조(f4 · s0pos b821793ff) — 허용 글 자리(31 Above)에 승인 밖 글 = 빨 · 바탕에 없는 옛 글을 허용 줄에 둔 목록 = 빨(자리 0곳) */
+  const R8 = JSON.parse(JSON.stringify(R)); R8['31'].sec.layout = R8['31'].sec.layout.replace('title="Above"', 'title="Above zz"');
+  expect(R8['31'].sec.layout, '전제: 31 에 Above 글 있음').toContain('title="Above zz"');
+  expect(judgeAll(R8, B, NN, skip).join('|'), '허용 글 자리의 승인 밖 글이 잡힘').toContain('31:');
+  const A9 = { ...ALLOW, '31': { ...ALLOW['31'], texts: [...ALLOW['31'].texts, ['zz-not-in-base', 'zz', 'f4 대조']] } };
+  expect(judgeAll(R, B, NN, skip, A9).join('|'), '바탕에 없는 허용 글 = 빨(자리 0곳)').toContain('31: 허용 글 갈음 자리 0곳');
 });
 });
 
