@@ -4,8 +4,20 @@
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-const look = (page, sel) => page.evaluate((sel) => { const e = document.querySelector(sel); if (!e) return null; const c = getComputedStyle(e);
-  return { bg: c.backgroundColor, border: c.borderTopColor, color: c.color }; }, sel);
+/* 꼴 읽기 = transition(0.1s) 끝난 뒤 — 그 칸 애니메이션 0 + 계산 꼴 두 프레임 연달아 같음까지 기다림(프레임 수 상한 · timeout·retries 손 0 · 탑·지디 261213) */
+const look = (page, sel) => page.evaluate(async (sel) => { const e = document.querySelector(sel); if (!e) return null;
+  const read = () => { const c = getComputedStyle(e); return JSON.stringify({ bg: c.backgroundColor, border: c.borderTopColor, color: c.color }); };
+  const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
+  let prev = null;
+  for (let i = 0; i < 120; i++) {   // 120 프레임 ≈ 2s 상한(transition 0.1s 의 스무 배)
+    await frame();
+    const busy = (e.getAnimations?.() || []).some((a) => a.playState === 'running' || a.playState === 'pending');
+    const cur = read();
+    if (!busy && cur === prev) return JSON.parse(cur);
+    prev = cur;
+  }
+  return { unsettled: true, last: JSON.parse(prev) };   // 상한까지 안 섰음 = 단언에서 빨로 드러남
+}, sel);
 
 async function scene(page) {
   await page.setViewportSize({ width: 1400, height: 1000 });
