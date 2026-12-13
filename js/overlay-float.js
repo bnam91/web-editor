@@ -210,7 +210,7 @@ function _syncPanelXY(posEl) {
                    || document.getElementById('icn-' + suf)
                    || document.getElementById('vb-' + suf)   // VECTOR-OVERLAY-TOGGLE-01 벡터 패널
                    || document.getElementById('lg-' + suf);
-  const anyN = (a) => document.querySelector(`#panel-right input[aria-label="${a} position"]`);   // 192 ⑤ — 표·카드·모달… 공용 floatPositionRowHTML(${prefix}-x-number) 도 같은 칸
+  const anyN = (a) => document.querySelector(`#panel-right .prop-section[data-sec="position"] input[id$="-${a.toLowerCase()}-number"]`);   // FIND-BY-TEXT B: aria 글 대신 Position 절 안 id 꼴(그림자 -x-number 는 Effects 절이라 밖)   // 192 ⑤ — 표·카드·모달… 공용 floatPositionRowHTML(${prefix}-x-number) 도 같은 칸
   const xN = pick('x-number') || document.getElementById('ss-pos-x') || anyN('X'), yN = pick('y-number') || document.getElementById('ss-pos-y') || anyN('Y');   // t13D-05 후속 — 떠 있는 프레임 패널(prop-frame.js 는 X/Y id 가 옛 ss-pos-*)
   if (xN && xN !== document.activeElement) xN.value = posEl.dataset.offsetX;
   if (yN && yN !== document.activeElement) yN.value = posEl.dataset.offsetY;

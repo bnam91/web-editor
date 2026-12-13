@@ -143,7 +143,7 @@ export function showComparisonProperties(block) {
   const redactSection = (imgSection && _actRow.imgSrc)
     ? redactSectionHTML({ idPrefix: 'cmp-cell', value: normalizeRedact(_actRow.redact) })
         .replace(/<div class="prop-section" (id="[^"]*")>\s*<div class="prop-section-title">[^<]*<\/div>/, '<div $1>')
-        .replace('<span class="prop-label">강도</span>', '<span class="prop-label">블러</span>') : '';
+        .replace(/<span class="prop-label">[^<]*<\/span>(\s*<input type="range" class="prop-slider" id="cmp-cell-redact-slider")/, '<span class="prop-label">블러</span>$1') : '';   // FIND-BY-TEXT B: 라벨 글 대신 뒤 슬라이더 id 로 찾음
 
   // ★flex:1 은 basis 0 이라 «축소»가 아니라 «균등분배»를 한다 — 칼럼이 «6개 이상»이면 각자 몫이
   //   글자보다 좁아져 「칼럼 N」이 잘린다(comparison-block.js:480 이 상한을 8 로 허용한다).
