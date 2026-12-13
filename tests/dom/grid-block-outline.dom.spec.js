@@ -303,7 +303,10 @@ test('G18-1 ★정렬 단추 여섯 — 단추 하나하나 outerHTML = 핀 · �
   const A = await alignBtns(a); const B = await alignBtns(b);
   console.log(`[G18-1] 단추 ${A.html.length} · svg 지금 ${JSON.stringify(A.svg)} / 핀 ${JSON.stringify(B.svg)}`);
   expect(A.html.length, '[전제] 정렬 단추 여섯').toBe(6);
-  expect(A.html, '단추 마크업(outerHTML)이 핀과 다르다').toEqual(B.html);
+  /* ★기대 바뀜(gridset3 · 지디 09:4x · 9e1715f09 정렬 단추 aria-pressed · f49c623a2) — 지금 판 단추엔 aria-pressed 한 속성만 더해짐: 그 값 = 눌림(.active)과 같음을 단언한 뒤 그 속성 «하나만» 걷고 핀과 바이트 견줌 · 그 밖 덧·지움은 그대로 빨강 */
+  const PRESSED = / aria-pressed="(true|false)"/;
+  expect(A.html.map((h) => (h.match(PRESSED) || [])[1] === String(/^<button class="[^"]*\bactive\b/.test(h))), 'aria-pressed = 눌림(.active)과 같다').toEqual(A.html.map(() => true));
+  expect(A.html.map((h) => h.replace(PRESSED, '')), '단추 마크업(outerHTML)이 핀과 다르다(aria-pressed 하나 걷은 뒤)').toEqual(B.html);
   expect(A.svg, '단추 그림(svg) 크기가 핀과 다르다').toEqual(B.svg);
   /* 양성대조 — 같은 자에 svg 크기 차이 하나(scale 1.2 · rect 로 잰다) */
   await a.evaluate(() => { const st = document.createElement('style'); st.id = '__g18pos'; st.textContent = '#grd-valign-group svg{transform:scale(1.2)}'; document.head.appendChild(st); });
