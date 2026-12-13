@@ -352,7 +352,30 @@ const ALLOW = {
 const DRAG = (id, x) => [id, 'title', `${x} — 좌우로 끌면 바뀐다`, `${x} · drag to change`, 'S1-add 5f70f23e0 · P13 c36ed65dc'];
 ALLOW['10'] = { why: 'S1-add 5f70f23e0 끌기 title(c7 #5)', removed: [], added: [], labelsRemoved: [], labelsAdded: [], dataOrder: null, slot: null, idOrder: null, rest: 'same', layoutGone: false, subs: [DRAG('itb-gap-number-scrub', 'Gap')] };
 ALLOW['44'] = { why: 'S1-add 5f70f23e0 끌기 title(c7 #5)', removed: [], added: [], labelsRemoved: [], labelsAdded: [], dataOrder: null, slot: null, idOrder: null, rest: 'same', layoutGone: false, subs: [DRAG('lrl-all-gap-num-scrub', '일괄 간격')] };
-ALLOW['31'].subs = [['cvb-grid-toggle', 'title', '펼치기', 'Expand', 'S1-add 6def9519a(X15 접기 title)'], DRAG('cvb-overlay-h-number-scrub', '오버레이 높이'), DRAG('cvb-overlay-w-number-scrub', '오버레이 너비'), DRAG('cvb-tvoffset-number-scrub', '세로 위치'), DRAG('cvb-gap-number-scrub', 'Gap')];
+ALLOW['31'].subs = [['cvb-grid-toggle', 'title', '펼치기', 'Expand', 'S1-add 6def9519a(X15 접기 title)'], /* ★기대 바뀜(s0pos b821793ff(심플카드 낱말 영어 · 지디 OK 261213 · 31.tsv)) — 끌기 title 셋은 낱말까지 영어: DRAG(옛 한글 · drag to change) → 정확한 영어 글 */
+  ['cvb-overlay-h-number-scrub', 'title', '오버레이 높이 — 좌우로 끌면 바뀐다', 'Overlay height · drag to change', 's0pos b821793ff(심플카드 낱말 영어 · 지디 OK 261213 · 31.tsv)'],
+  ['cvb-overlay-w-number-scrub', 'title', '오버레이 너비 — 좌우로 끌면 바뀐다', 'Overlay width · drag to change', 's0pos b821793ff(심플카드 낱말 영어 · 지디 OK 261213 · 31.tsv)'],
+  ['cvb-tvoffset-number-scrub', 'title', '세로 위치 — 좌우로 끌면 바뀐다', 'Vertical position · drag to change', 's0pos b821793ff(심플카드 낱말 영어 · 지디 OK 261213 · 31.tsv)'],
+  DRAG('cvb-gap-number-scrub', 'Gap'),
+  ['cvb-overlay-h-number', 'aria-label', '오버레이 높이', 'Overlay height', 's0pos b821793ff(심플카드 낱말 영어 · 지디 OK 261213 · 31.tsv)'],
+  ['cvb-overlay-w-number', 'aria-label', '오버레이 너비', 'Overlay width', 's0pos b821793ff(심플카드 낱말 영어 · 지디 OK 261213 · 31.tsv)'],
+  ['cvb-tvoffset-number', 'aria-label', '세로 위치', 'Vertical position', 's0pos b821793ff(심플카드 낱말 영어 · 지디 OK 261213 · 31.tsv)']];
+/* ★기대 바뀜(s0pos b821793ff(심플카드 낱말 영어 · 지디 OK 261213 · 31.tsv)) — id 없는 글(라벨·안내·단추 title·글자) = texts [옛 글, 새 글, 근거]: 바탕 Layout 에 «꼭 한 번» 있는 그 글만 갈아 끼움(0·둘 이상 = 빨 · 와일드카드 0) · rest 'same' 그대로 */
+ALLOW['31'].texts = [
+  ['<span class="ui-check-label">이미지 배경</span>', '<span class="ui-check-label">Image background</span>'],
+  ['켜면 이미지가 카드 전체 배경이 되고 라벨이 그 위에 얹힙니다', 'Image fills the card, label on top'],
+  ['<span class="prop-field-label">라벨 모드</span>', '<span class="prop-field-label">Label mode</span>'],
+  ['title="분리 박스 — 이미지와 텍스트가 별도 영역">분리<', 'title="Separate">Separate<'],
+  ['title="오버레이 — 이미지 위에 텍스트가 떠 있음 (그라데이션용)">오버레이<', 'title="Overlay">Overlay<'],
+  ['title="숨김 — 텍스트 영역 없이 이미지만 표시">숨김<', 'title="Hidden">Hidden<'],
+  ['<span class="prop-label">라벨 위치</span>', '<span class="prop-label" title="Label position">Label position</span>'],
+  ['data-pos="top" title="라벨 위"', 'data-pos="top" title="Above"'],
+  ['data-pos="bottom" title="라벨 아래"', 'data-pos="bottom" title="Below"'],
+  ['data-pos="both" title="라벨 위+아래"', 'data-pos="both" title="Above and below"'],
+  ['<span class="prop-label">오버레이 높이</span>', '<span class="prop-label">Overlay height</span>'],
+  ['<span class="prop-label">오버레이 너비</span>', '<span class="prop-label">Overlay width</span>'],
+  ['<span class="prop-label">세로 위치</span>', '<span class="prop-label">Vertical position</span>'],
+].map((t) => [...t, 's0pos b821793ff(심플카드 낱말 영어 · 지디 OK 261213 · 31.tsv)']);
 ALLOW['32'].subs = [DRAG('grb-item-gap-number-scrub', 'Gap'), DRAG('grb-seg-gap-number-scrub', '마디 간격')];
 ALLOW['36'].subs = [DRAG('chb-gap-scrub', 'Gap'), DRAG('chb-profile-gap-num-scrub', '프로필 간격'), DRAG('chb-profile-y-num-scrub', '프로필 위치')];
 ALLOW['43'].subs = [DRAG('cmp-ovl-num-scrub', '겹침'), DRAG('cmp-rowh-num-scrub', '행 높이'), DRAG('cmp-rowgap-num-scrub', 'Gap')];
@@ -369,6 +392,15 @@ function applySubs(n, h, subs, P) {
   }
   return h;
 }
+/* ★c7 texts(f4 · 심플카드) — 바탕에 정확히 한 번 있는 글만 갈음 · 못 찾거나 둘 이상 = 빨 */
+function applyTexts(n, h, texts, P) {
+  for (const [from, to] of texts) {
+    const c = h.split(from).length - 1;
+    if (c !== 1) { P.push(`${n}: 허용 글 갈음 자리 ${c}곳 «${from}»`); continue; }
+    h = h.replace(from, () => to);
+  }
+  return h;
+}
 const ids = (h) => [...h.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
 const labs = (h) => [...h.matchAll(/<(?:span|label)[^>]*class="[^"]*(?:prop-label|prop-field-label|ui-s2-label|prop-xy-label)[^"]*"[^>]*>([^<]*)</g)].map((m) => m[1].replace(/\s+/g, ' ').trim());
 const norm = (h) => h.replace(/\sdata-order="[^"]*"/g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, ' ').trim();
@@ -382,6 +414,7 @@ function judgeOne(n, b, r, A = ALLOW) {
   const e = A[n]; if (!e) return [`${n}: Layout 바이트가 바뀌었는데 허용 목록에 없음`];
   const P = [];
   if (e.subs) b = applySubs(n, b, e.subs, P);   // ★c7 #5 — 그 칸 그 속성만 갈고 견줌
+  if (e.texts) b = applyTexts(n, b, e.texts, P);   // ★심플카드(f4) — 그 글 한 곳만 갈고 견줌
   const bi = ids(b), ri = ids(r);
   const rem = bi.filter((i) => !ri.includes(i)), add = ri.filter((i) => !bi.includes(i) ); 
   if (!seq(rem, e.removed)) P.push(`${n}: 사라진 칸 id ${JSON.stringify(rem)} ≠ 허용 ${JSON.stringify(e.removed)}`);

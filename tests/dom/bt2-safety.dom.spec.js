@@ -298,7 +298,7 @@ test('T6 그리드 패널 — 상태 7가지의 우측 패널 HTML 이 핀과 �
   Object.assign(T6_SPEC.LABEL_TO, { 'grd-line-kind': 'Row type', 'grd-line-align': 'Alignment', 'grd-badge-color': 'Pill fill', 'grd-badge-radius-slider': 'Radius', 'grd-cell-bg': 'Cell fill', 'grd-cell-img-btn': 'Image',
     'grd-divider-color': 'Color', 'grd-divider-h': 'Weight', 'grd-divider-w-slider': 'Length', 'grd-line-gap-h': 'Spacer', 'grd-img-height': 'Height', 'grd-img-radius': 'Radius', 'grd-img-width-pct': 'Width' });
   T6_SPEC.ARIA_CHANGE.push({ sel: '#grd-cellall-bg-hex', attr: 'aria-label', from: '^모든 칸 배경색$', to: '^All cells fill$' });   // 같은 칸 aria(c36ed65dc · placeholder 짝 뒤 드러남)
-  Object.assign(T6_SPEC.LABEL_TO, { 'grd-cellall-align': 'Horizontal', 'grd-cellall-valign': 'Vertical', 'grd-cellall-bg': 'Fill' });   // 모든 칸 줄 라벨 짧게(c36ed65dc · Horizontal·Vertical · 배경색 → Fill)
+  Object.assign(T6_SPEC.LABEL_TO, { 'grd-cellall-align': 'Horizontal', 'grd-cellall-valign': 'Vertical', 'grd-cellall-bg': 'Cell fill' });   // 모든 칸 줄 라벨 짧게(c36ed65dc · Horizontal·Vertical) · ★기대 바뀜(s0pos 96da7482d OG1 · 지디 OK · panel-section-gate G1 «절 제목 되풀이» 풀이) «Fill» → «Cell fill»
   T6_SPEC.TITLE_TO['모든 칸 테두리'] = 'All cells stroke';   // 하위 제목(c36ed65dc)
   if (UPDATE && fs.existsSync(GOLD('grid-panel'))) {
     const old = JSON.parse(fs.readFileSync(GOLD('grid-panel'), 'utf8'));

@@ -62,13 +62,13 @@ export function showTableCellProperties(block, tds) {
     }),
     sections: [
       sec('layout', `
-      <div class="prop-row"><span class="prop-label">가로 정렬</span>
+      <div class="prop-row"><span class="prop-label" title="Horizontal align">Horizontal</span>
         <div class="prop-align-group" id="tblc-halign-group">${hBtn('left', '왼쪽 정렬')}${hBtn('center', '가운데 정렬')}${hBtn('right', '오른쪽 정렬')}</div></div>
-      <div class="prop-row"><span class="prop-label">세로 정렬</span>
+      <div class="prop-row"><span class="prop-label" title="Vertical align">Vertical</span>
         <div class="prop-align-group" id="tblc-valign-group">${vBtn('top', '위쪽 정렬')}${vBtn('middle', '가운데 정렬 (수직)')}${vBtn('bottom', '아래쪽 정렬')}</div></div>`),
       sec('fill', `${buildFillSectionHtml({ p: P, colorHex: fg || '#000000', alpha: 100, colorHexVal: fg ? fg.slice(1).toUpperCase() : '', mix, bare: true })}
-      <div class="prop-color-row" title="칸 배경"><span class="prop-label">칸 배경</span>
-        ${colorFieldHTML({ idPrefix: 'tblc-bg', hex: bgSet || '#ffffff', placeholder: bgSet === null ? 'Mix' : (bgSet ? '' : '없음') })}
+      <div class="prop-color-row" title="Cell fill"><span class="prop-label">Cell fill</span>
+        ${colorFieldHTML({ idPrefix: 'tblc-bg', hex: bgSet || '#ffffff', placeholder: bgSet === null ? 'Mix' : (bgSet ? '' : 'None') })}
         <button type="button" class="prop-icon-btn" id="tblc-bg-clear" title="Clear" aria-label="Clear cell fill">−</button></div>`, _fd),
       /* 13320 C7(현빈 · 지디) — 표준 Stroke = 공용 strokeSectionHTML(쓰는 칸 = 굵기만 · 색·위치 없음) · id tblc-bd-number·키 --tc-bd·배선 무변 · 옛 슬라이더 = 표준 꼴 숫자칸만(std128 «슬라이더 0» · 탑 판정) → 걷음 */
       sec('stroke', strokeSectionHTML({ prefix: 'tblc-bd', noColor: true, noAlign: true, width: bdSet ?? 0, maxWidth: 12, widthId: 'tblc-bd-number', mixed: bdSet === null }), _fd),

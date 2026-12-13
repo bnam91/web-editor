@@ -43,10 +43,10 @@ export function showCanvasProperties(block) {
         <div class="cvb-layer-row" data-index="${i}">
           <span class="cvb-layer-icon">🖼</span>
           <span class="cvb-layer-name">${escHtml(layer.label || 'Image')}</span>
-          <button class="cvb-img-upload-btn prop-btn" data-index="${i}" title="이미지 업로드">
-            ${hasSrc ? '교체' : '추가'}
+          <button class="cvb-img-upload-btn prop-btn" data-index="${i}" title="${hasSrc ? 'Replace' : 'Choose'}" aria-label="${hasSrc ? 'Replace image' : 'Choose image'}">
+            ${hasSrc ? 'Replace' : 'Choose'}
           </button>
-          ${hasSrc ? `<button class="cvb-img-clear-btn prop-btn prop-btn-danger" data-index="${i}" title="이미지 제거">✕</button>` : ''}
+          ${hasSrc ? `<button class="cvb-img-clear-btn prop-btn prop-btn-danger" data-index="${i}" title="Remove" aria-label="Remove image">✕</button>` : ''}
         </div>`;
     } else if (layer.type === 'text') {
       return `
@@ -80,7 +80,7 @@ export function showCanvasProperties(block) {
       /* 레이어 0개면 절을 안 낸다 — 보이는 컨트롤 0 인 머리만 남는다(게이트 G9 빈 머리 절) */
       sec('content', layers.length === 0 ? '' : `
       <span class="prop-field-label">Layers ${layers.length}</span>
-      <div id="cvb-layer-list">${layerRows || '<div style="color:var(--ui-text-muted);font-size:11px;padding:6px 0">레이어 없음</div>'}</div>
+      <div id="cvb-layer-list">${layerRows || '<div style="color:var(--ui-text-muted);font-size:11px;padding:6px 0">No layers</div>'}</div>
 `),
       /* 0.9.13 234 IAL — 머리 = 공용 IAL 단추 · 떠 있으면 공용 X/Y 를 회전 줄 위에(공용 부품 부르기만) */
       sec('position', positionSectionHTML({ prefix: 'cvb', flowAlign6: compTabInScope(block), posEl: block, rot: { p: 'cvb', numberId: 'cvb-rot-number', value: parseInt(block.dataset.rotation || '0'), flipWhy: '반전은 다음 판(새 저장 키 검토 뒤)' } }),   // 13320 — 옛 제 회전 줄(«회전°» + 슬라이더 사본) → 공용 Position(id·키 무변 · 슬라이더 = v1.6 슬라이드 0)
@@ -89,7 +89,7 @@ export function showCanvasProperties(block) {
       sec('size', `${layoutSizeRowHTML({ prefix: 'cvb', chain: { on: ratioLockOn(block, false) },
         w: { id: 'cvb-w', min: 100, max: 1200, value: w },
         h: { id: 'cvb-h', min: CVB_H_MIN, max: CVB_H_MAX, value: h } })}
-      ${layoutSlotNumberHTML({ id: 'cvb-img-ratio-number', label: '사진 영역', value: imgRatio, min: 0, max: 100 })}`),
+      ${layoutSlotNumberHTML({ id: 'cvb-img-ratio-number', label: 'Image area', value: imgRatio, min: 0, max: 100 })}`),
       sec('layout', `
       ${layoutGapSlotHTML({ id: 'cvb-gap-number', value: parseInt(block.dataset.cardGap ?? 12), max: 48 })}
       <span class="prop-field-label">Insert Grid</span>
