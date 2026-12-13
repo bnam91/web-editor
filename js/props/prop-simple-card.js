@@ -527,7 +527,7 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
 `),
       sec('padding', `
       ${layoutPadSlotHTML({ xId: 'cvb-padx-number', x: padX, max: 80 })}
-      ${/* C8 A(13320) — 패딩 제외 = 공용 체크 줄(id·키·배선 무변) */ layoutPadExcludeClipHTML({ exclude: { id: 'cvb-fullbleed-toggle', checked: block.dataset.fullBleed === 'true', attrs: 'title="켜면 카드가 섹션 좌우 패딩을 무시하고 가장자리까지 확장됩니다"' } })}
+      ${/* C8 A(13320) — 패딩 제외 = 공용 체크 줄(id·키·배선 무변) */ layoutPadExcludeClipHTML({ exclude: { id: 'cvb-fullbleed-toggle', checked: block.dataset.fullBleed === 'true', attrs: 'title="Extend to section edges — ignores the section side padding"' } })}
 `),
       sec('appearance', `
       ${appearanceSectionHTML({ prefix: 'cvb', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'cvb-radius-number', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: radius, max: 60 }, std366: _f6 })}   <!-- ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 -->
