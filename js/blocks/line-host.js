@@ -650,10 +650,10 @@ function _insertAfterHeader(html, block) {
   const bub = block?.classList?.contains('speech-bubble-block') ? panel?.querySelector('#txt-bubble-section > .prop-sec-body') : null;
   if (!head) return null;
   /* ⑥ B7(탑 261210 · 지디 판정 «줄 절 = Component · 챗과 한 꼴» · 13590 «블럭 전용 칸 = Component» · 위 13113 말풍선과 같은 뜻) — 줄 주인(챗 36 · 비교 43 · 월계관 40 · 카드)이
-     깃발로 탭 줄을 얻으면 Component 보기는 Component 절(content·kind·special:* · GIF·Layout Guide 빼고)만 보인다(editor-props.css:136)
+     깃발로 탭 줄을 얻으면 Component 보기는 Component 절(content·kind·special:* · data-sec-tab=design 빼고)만 보인다(editor-props.css:136)
      → 줄 절 = 첫 Component 절 몸 맨 앞(자리만 이사 · 꼴·배선 손 0) · 탭 없는 패널 = 옛 자리 */
   const comp = !bub && panel.querySelector('.prop-panel-tabs')
-    ? panel.querySelector(':scope > .prop-section:is([data-sec-state="content"], [data-sec-state="kind"], [data-sec-state^="special:"]):not([data-sec-state="special:GIF"], [data-sec-state="special:Layout Guide"]) > .prop-sec-body') : null;
+    ? panel.querySelector(':scope > .prop-section:is([data-sec-state="content"], [data-sec-state="kind"], [data-sec-state^="special:"]):not([data-sec-tab="design"]) > .prop-sec-body') : null;
   const tmp = document.createElement('div');
   tmp.innerHTML = html;
   const box = document.createElement('div');

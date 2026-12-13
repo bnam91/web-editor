@@ -411,17 +411,17 @@ export const ALIGN_TEXT_CHAIN = { on: true };
 if (typeof window !== 'undefined') window.ALIGN_TEXT_CHAIN = ALIGN_TEXT_CHAIN;   // overlay-float 위임이 읽고 씀(그 파일은 window 로)
 export function _alignTextChainHTML() {   // 대성 T8 — 밖에서도 같은 바이트(이름·출력 무변)
   const on = ALIGN_TEXT_CHAIN.on;
-  return `<button type="button" class="prop-chain-btn${on ? ' active' : ''}" data-part="end-slot" data-align-text-chain aria-pressed="${on}" aria-label="글자 정렬도 같이" title="글자 정렬도 같이 — 켜면 가로 정렬(왼 · 가운데 · 오른)을 누를 때 글 블럭의 Text alignment 도 같이 · 세로는 따로">${ALIGN_TEXT_CHAIN_ICON}</button>`;
+  return `<button type="button" class="prop-chain-btn${on ? ' active' : ''}" data-part="end-slot" data-align-text-chain aria-pressed="${on}" aria-label="Also align text" title="Also align text — horizontal align also sets Text alignment on text blocks (vertical stays separate)">${ALIGN_TEXT_CHAIN_ICON}</button>`;
 }
 export function floatAlignRowHTML({ vertical = true, active = '', inner = false, hId = '', vWhy = '', hWhy = '', chain = true } = {}) {   // chain:false = 사슬 뺌(떠 있는 담는 블럭 = 제 자리 6 + 안의 블럭 6 두 줄에 사슬 한 벌 · 대성 ② 5-6 · 지디)   // vWhy·hWhy = S0-5 세로·가로 셋 흐림 까닭(흐름 안 정렬 6 · 부모 축에 따라 한쪽) · 안 넘기면 옛 바이트   // hId = 가로 묶음 id(13320 에셋 옛 #asset-align-group 지킴)   // 326 — vertical:false = 가로 셋만(흐름 안 · flowAlignDisabledHTML) · active = 눌린 칸(l·c·r · 326 덧 흐름 산 단추) · inner = C7 담는 블럭(같은 단추 = 안의 블럭 정렬)
   const st = 'flex:1 1 0;min-width:0;padding:0';
-  const base = inner ? '안의 블럭' : '섹션';
-  const b = (fam, key, k, lab) => alignBtn(fam, key, { label: `${lab} — ${base} 기준`, title: inner ? `${lab} — 안의 블럭 기준으로 맞춤` : `${lab} — 섹션(부모) 기준으로 맞춤 · 하나만 골랐을 때`, attrs: { type: 'button', 'data-float-align': k }, style: st, active: active === k });
+  const base = inner ? 'children' : 'section';   // P13(f4 COMMON-P13-WORDS ⑧): 낱말 = «<Lab> — <base>» · title «Align <w> to section (single selection)» / «Align children <w>»
+  const b = (fam, key, k, lab) => alignBtn(fam, key, { label: `${lab} — ${base}`, title: inner ? `Align children ${lab.toLowerCase()}` : `Align ${lab.toLowerCase()} to section (single selection)`, attrs: { type: 'button', 'data-float-align': k }, style: st, active: active === k });
   const grp = (lab, inner, id = '') => `<div class="prop-align-group"${id ? ` id="${id}"` : ''} role="group" aria-label="${lab}" style="flex:1 1 0;flex-wrap:nowrap;min-width:0">${inner}</div>`;
-  return `<span class="prop-field-label" title="${inner ? '안의 블럭을 이 블럭 안에서 맞춤' : '하나만 골랐을 때 = 섹션(부모) 기준 · 여럿 고르면 고른 것끼리'}">Alignment</span>`
+  return `<span class="prop-field-label" title="${inner ? 'Align children inside this block' : 'One selected = align to section · several = align to each other'}">Alignment</span>`
     + `<div class="prop-row" data-float-align-row="${inner ? 'inner' : 'parent'}" style="gap:var(--ui-space-1_5);flex-wrap:nowrap">`
-    + grp(`가로 정렬(${base} 기준)`, hWhy ? _disBtns(b('object-h', 'left', 'l', '왼쪽') + b('object-h', 'center', 'c', '가로 가운데') + b('object-h', 'right', 'r', '오른쪽'), hWhy) : b('object-h', 'left', 'l', '왼쪽') + b('object-h', 'center', 'c', '가로 가운데') + b('object-h', 'right', 'r', '오른쪽'), hId)
-    + (vertical ? grp(`세로 정렬(${base} 기준)`, vWhy ? _disBtns(b('object-v', 'top', 't', '위') + b('object-v', 'middle', 'm', '세로 가운데') + b('object-v', 'bottom', 'b', '아래'), vWhy) : b('object-v', 'top', 't', '위') + b('object-v', 'middle', 'm', '세로 가운데') + b('object-v', 'bottom', 'b', '아래')) : '')
+    + grp(`Horizontal align (${base})`, hWhy ? _disBtns(b('object-h', 'left', 'l', 'Left') + b('object-h', 'center', 'c', 'Center') + b('object-h', 'right', 'r', 'Right'), hWhy) : b('object-h', 'left', 'l', 'Left') + b('object-h', 'center', 'c', 'Center') + b('object-h', 'right', 'r', 'Right'), hId)
+    + (vertical ? grp(`Vertical align (${base})`, vWhy ? _disBtns(b('object-v', 'top', 't', 'Top') + b('object-v', 'middle', 'm', 'Middle') + b('object-v', 'bottom', 'b', 'Bottom'), vWhy) : b('object-v', 'top', 't', 'Top') + b('object-v', 'middle', 'm', 'Middle') + b('object-v', 'bottom', 'b', 'Bottom')) : '')
     + (chain ? _alignTextChainHTML() : '')
     + `</div>`;
 }
@@ -500,7 +500,7 @@ export function borderBtn(key, o = {}) {
      들여쓰기·줄바꿈까지 그대로 유지할 것(호출부는 8칸 들여쓰기 자리에 놓는다).
 ═══════════════════════════════════════════════════════════════════════════ */
 /* ★IAL-01(0.9.13 186행 · 현빈 승인 261122 · 시안 8910 «ial» 열) — 이름·아이콘 = Figma «Ignore Auto Layout»(네 모서리 괄호 + 작은 네모) · 옛 «오버레이»(네모 둘 겹침) */
-export const IAL_TITLE = 'Ignore Auto Layout — 자동배치에서 빼서 그 자리에 둔다(옛 «오버레이»). 다시 누르면 원래 자리로 돌아간다.';
+export const IAL_TITLE = 'Ignore Auto Layout — take it out of auto layout and keep it in place. Click again to put it back.';   // P13(f4 ⑧ 제안)
 export function overlayToggleBtnHTML({ id, active = false, title } = {}) {
   const t = title || IAL_TITLE;
   return `
@@ -596,7 +596,7 @@ function _wireBlockIdCopy() {
    kinds = [{ k, label, on }] — 둘 이상이면 머리 이름(.prop-block-name · 글 그대로)이 메뉴 단추(⌄)가 되고 아래 role=menu 에 종류 체크 항목(지금 것 aria-checked=true)
    kinds 없거나 하나면 옛 바이트 그대로(span) · 배선 = wireKindMenu(propPanel, onPick) */
 function _kindMenuHTML(shown, kinds) {
-  return `<button type="button" class="prop-block-name prop-kind-trigger" aria-haspopup="menu" aria-expanded="false" title="종류 바꾸기">${escHtml(shown)}</button>
+  return `<button type="button" class="prop-block-name prop-kind-trigger" aria-haspopup="menu" aria-expanded="false" title="Change type">${escHtml(shown)}</button>
           <div class="prop-kind-menu" role="menu" hidden>${kinds.map(({ k, label, on }) =>
     `<button type="button" class="prop-kind-item" role="menuitemcheckbox" aria-checked="${on ? 'true' : 'false'}" data-kind="${escHtml(k)}"><span class="prop-kind-check" aria-hidden="true">${on ? '✓' : ''}</span>${escHtml(label)}</button>`).join('')}</div>`;
 }
@@ -641,7 +641,7 @@ ${icon}
           ${menu ? _kindMenuHTML(shown, kinds) : `<span class="prop-block-name">${escHtml(shown)}</span>`}${crumb === undefined ? '' : `
           <span class="prop-breadcrumb">${crumb}</span>`}
         </div>
-        ${id ? `<span class="prop-block-id" title="클릭하여 복사" data-copy-id="${escHtml(id)}">${escHtml(id)}</span>` : ''}
+        ${id ? `<span class="prop-block-id" title="Click to copy" data-copy-id="${escHtml(id)}">${escHtml(id)}</span>` : ''}
       </div>`;
 }
 

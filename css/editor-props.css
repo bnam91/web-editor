@@ -132,9 +132,9 @@
 .prop-panel-tabs .panel-tab { gap: var(--ui-space-1); font-family: inherit; }
 .prop-panel-tabs .panel-tab:disabled { opacity: var(--ui-disabled-opacity); cursor: default; }
 /* ★366 C 차례 5(Component 몸 ③~⑥ · 시안 a1828b8 #comptab show() 꼴 · 지디 12455 · 현빈 12939·12601·12829·12944) — 절은 제자리(옮김 0 · id·배선·저장 무변) · 보기만 가름
-   Component 절 = _panel-frame _isCompKey 와 같은 가름(content · kind · special:* 중 GIF · Layout Guide 빼고) · Component 보기 = 그 절만 · Design 보기 = 그 절 숨김 */
-.panel-body[data-rp-view="component"]:has(.prop-panel-tabs) > :not(.prop-panel-tabs):not(:has(.prop-panel-tabs)):not(.prop-section:is([data-sec-state="content"], [data-sec-state="kind"], [data-sec-state^="special:"]):not([data-sec-state="special:GIF"], [data-sec-state="special:Layout Guide"])) { display: none; }
-.panel-body:not([data-rp-view="component"]):has(.prop-panel-tabs) > .prop-section:is([data-sec-state="content"], [data-sec-state="kind"], [data-sec-state^="special:"]):not([data-sec-state="special:GIF"], [data-sec-state="special:Layout Guide"]) { display: none; }
+   Component 절 = _panel-frame _isCompKey 와 같은 가름(content · kind · special:* 중 data-sec-tab=design 빼고) · Component 보기 = 그 절만 · Design 보기 = 그 절 숨김 */
+.panel-body[data-rp-view="component"]:has(.prop-panel-tabs) > :not(.prop-panel-tabs):not(:has(.prop-panel-tabs)):not(.prop-section:is([data-sec-state="content"], [data-sec-state="kind"], [data-sec-state^="special:"]):not([data-sec-tab="design"])) { display: none; }
+.panel-body:not([data-rp-view="component"]):has(.prop-panel-tabs) > .prop-section:is([data-sec-state="content"], [data-sec-state="kind"], [data-sec-state^="special:"]):not([data-sec-tab="design"]) { display: none; }
 .panel-body:not([data-rp-view="component"]):has(.prop-panel-tabs) > .prop-section > .prop-kind-band { display: none; }   /* kind 띠 = 이름표 상자 안(손주 · buildPanelHTML header+band) → 위 «>» 규칙이 못 닿음 · Design 에선 숨김(comp3 코드 대조 · 에셋·프레임 Type 띠) */
 .ui-checker-swatch { display: block; width: var(--ui-space-3); height: var(--ui-space-3); border-radius: var(--ui-radius-sm); background-image: repeating-conic-gradient(var(--goya-checker-secbg-a) 0% 25%, var(--goya-checker-secbg-b) 0% 50%); background-size: var(--ui-space-1_5) var(--ui-space-1_5); }
 .prop-chain-btn[aria-pressed="true"] > .ui-checker-swatch { filter: brightness(0.6); }   /* C7 ④ 체커 톤 엔드슬롯 견본(_fill-section checkerToneEndSlotHTML) — 켬 = 어둡게 보임 · 어두운 쌍(editor-base.css [data-checker-tone="dark"]) ≈ 밝은 쌍 × 0.6 · 새 색·px 0 */

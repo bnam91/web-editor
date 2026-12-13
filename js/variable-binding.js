@@ -203,7 +203,7 @@ const VarPanelUI = (() => {
       <div class="var-panel-inner">
         <div class="var-panel-section-title">
           <span>Variables</span>
-          <button class="var-add-btn" id="var-add-new-btn" title="변수 추가">
+          <button class="var-add-btn" id="var-add-new-btn" title="Add variable">
             <svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="5" y1="1" x2="5" y2="9"/><line x1="1" y1="5" x2="9" y2="5"/>
             </svg>
@@ -230,13 +230,13 @@ const VarPanelUI = (() => {
           <div class="var-bind-row">
             <span class="var-bind-label">Color</span>
             <select id="var-bind-color-select" class="var-select var-bind-select">
-              <option value="">— 없음 —</option>
+              <option value="">— None —</option>
             </select>
           </div>
           <div class="var-bind-row">
             <span class="var-bind-label">Text</span>
             <select id="var-bind-text-select" class="var-select var-bind-select">
-              <option value="">— 없음 —</option>
+              <option value="">— None —</option>
             </select>
           </div>
         </div>
@@ -287,7 +287,7 @@ const VarPanelUI = (() => {
     if (!body) return;
     const vars = VariableStore.listVars();
     if (vars.length === 0) {
-      body.innerHTML = `<div class="var-empty">변수 없음 — + 버튼으로 추가</div>`;
+      body.innerHTML = `<div class="var-empty">No variables — add with +</div>`;
       return;
     }
     /* ★변수 «이름»과 «값»은 틀에 안 넣는다 (T-049) — 사용자가 짓는 글자다.
@@ -366,7 +366,7 @@ const VarPanelUI = (() => {
 
     /* ★고르개도 이름을 틀에 안 넣는다 (T-049) — option 은 노드로 만들고 value·글자는 프로퍼티로. */
     const _fillSel = (sel, list, current) => {
-      sel.innerHTML = '<option value="">— 없음 —</option>';
+      sel.innerHTML = '<option value="">— None —</option>';
       for (const v of list) {
         const o = document.createElement('option');
         o.value = v.name;

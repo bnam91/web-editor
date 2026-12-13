@@ -154,7 +154,7 @@
         totalEl.innerHTML = '';
         const k = document.createElement('span');
         k.className = 'rp-ht-key';
-        k.textContent = '전체 높이';
+        k.textContent = 'Total height';   // P13(f4 ⑥ 제안)
         const v = document.createElement('span');
         v.className = 'rp-ht-val';
         v.textContent = txt;
@@ -162,7 +162,7 @@
         c.className = 'rp-ht-count';
         c.textContent = '섹션 ' + n;
         totalEl.append(k, v, c);
-        totalEl.title = '모든 섹션 높이의 합계 — 내보내기 기준 레이아웃 px(배율 무관)';
+        totalEl.title = 'Total height of all sections — layout px for export (scale-independent)';   // P13(typo #3)
       }
     }
     /* 열려 있는 섹션 패널의 「높이」 칸 — 패널은 선택마다 다시 그려지므로 «있을 때만» 고친다.

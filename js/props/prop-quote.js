@@ -245,9 +245,9 @@ export function showQuoteProperties(block) {
       }) + `
       <span class="prop-field-label" style="margin-top: var(--ui-space-1_5)">Text alignment</span>
       <div class="prop-row" data-typo-align="" style="gap: var(--ui-space-1_5)"><div class="prop-align-group" id="qt-align-group" role="group" aria-label="Text align" style="flex-wrap: nowrap">
-          ${alignBtn('object-h', 'left',   { label: '왼쪽 정렬',   title: '왼쪽 정렬',   active: align === 'left',   style: 'min-width: 0; flex: 1 1 0', attrs: { 'data-al': 'left' } })}
-          ${alignBtn('object-h', 'center', { label: '가운데 정렬', title: '가운데 정렬', active: align === 'center', style: 'min-width: 0; flex: 1 1 0', attrs: { 'data-al': 'center' } })}
-          ${alignBtn('object-h', 'right',  { label: '오른쪽 정렬', title: '오른쪽 정렬', active: align === 'right',  style: 'min-width: 0; flex: 1 1 0', attrs: { 'data-al': 'right' } })}</div>
+          ${alignBtn('object-h', 'left',   { label: 'Align left',   title: 'Align left',   active: align === 'left',   style: 'min-width: 0; flex: 1 1 0', attrs: { 'data-al': 'left' } })}
+          ${alignBtn('object-h', 'center', { label: 'Align center', title: 'Align center', active: align === 'center', style: 'min-width: 0; flex: 1 1 0', attrs: { 'data-al': 'center' } })}
+          ${alignBtn('object-h', 'right',  { label: 'Align right', title: 'Align right', active: align === 'right',  style: 'min-width: 0; flex: 1 1 0', attrs: { 'data-al': 'right' } })}</div>
           ${typoVAlignOffHTML(TYPO_V_WHY)}</div>`, { std: true, fold: 'open' }),   // ★366 T(지디 12601 덧 · R8 + Q2) — 인용구 가로 정렬 = 글 블럭처럼 Typography 맨 아래 «Text alignment» 줄(id·data-al·배선 그대로 · 자리만) · 409 ⑤ 표준 꼴(지디 · data-std-form) · 366 T 머리 끝 공용 접기(처음 열림 · typography_v1.10)
       sec('fill', `
       ${fillSectionHTML({ prefix: 'qt-fill', std: true, hiddenWhy: '', hidden: block.getAttribute('data-fill-hidden') === '1' /* ★132 ①ⓑ — 눈 = 임시 숨김(글·섹션과 같은 키 data-fill-hidden · 790532bb3 길) */, removeWhy: '글자가 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'qt-textcol', hex: _swatchHex(textColor, QUOTE_DEFAULTS.textColor), alpha: parseAlphaFromColor(textColor) }),
@@ -269,9 +269,9 @@ export function showQuoteProperties(block) {
       </div>
       ${/* 13262 ⓑ — 반 칸에 단추 셋이 2+1 로 꺾이던 것 = layout_v1.16 꼴(아래 Text alignment 줄과 같은 min-width 0 · flex 1 1 0 · 새 px 0) */ ''}${layoutAlignHTML({
         v: { id: 'qt-valign-group', title: vOff ? V_STACK_WHY : '', html: `
-          ${alignBtn('object-v', 'top',    { label: '위쪽 정렬',          title: vOff ? V_STACK_WHY : '위쪽 정렬',          active: !vOff && vAlign === 'top',    style: 'min-width: 0; flex: 1 1 0', attrs: { 'data-qv': 'top', ...vDis } })}
-          ${alignBtn('object-v', 'middle', { label: '가운데 정렬 (수직)', title: vOff ? V_STACK_WHY : '가운데 정렬 (수직)', active: !vOff && vAlign === 'middle', style: 'min-width: 0; flex: 1 1 0', attrs: { 'data-qv': 'middle', ...vDis } })}
-          ${alignBtn('object-v', 'bottom', { label: '아래쪽 정렬',        title: vOff ? V_STACK_WHY : '아래쪽 정렬',        active: !vOff && vAlign === 'bottom', style: 'min-width: 0; flex: 1 1 0', attrs: { 'data-qv': 'bottom', ...vDis } })}` },
+          ${alignBtn('object-v', 'top',    { label: 'Align top',          title: vOff ? V_STACK_WHY : 'Align top',          active: !vOff && vAlign === 'top',    style: 'min-width: 0; flex: 1 1 0', attrs: { 'data-qv': 'top', ...vDis } })}
+          ${alignBtn('object-v', 'middle', { label: 'Align middle', title: vOff ? V_STACK_WHY : 'Align middle', active: !vOff && vAlign === 'middle', style: 'min-width: 0; flex: 1 1 0', attrs: { 'data-qv': 'middle', ...vDis } })}
+          ${alignBtn('object-v', 'bottom', { label: 'Align bottom',        title: vOff ? V_STACK_WHY : 'Align bottom',        active: !vOff && vAlign === 'bottom', style: 'min-width: 0; flex: 1 1 0', attrs: { 'data-qv': 'bottom', ...vDis } })}` },
       })}
       <span class="prop-field-label">모양</span>
       <div class="prop-row">
