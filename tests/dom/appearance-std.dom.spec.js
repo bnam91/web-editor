@@ -31,8 +31,8 @@ test('AS1 frame Appearance = 표준 꼴 — 슬라이더 없음 · 숫자 칸(�
       slider: !!document.getElementById('ss-radius-slider'),
       inPart: !!document.getElementById('ss-radius-num')?.closest('[data-part="appearance"] [data-field="appearance-radius"]'),   // data-field 이름 = 시안 #mkp-appstd 마크업 줄(appearance-radius)
       label: [...(sec?.querySelectorAll('[data-part="appearance"] .ui-s2-cell > span') || [])].map((x) => x.textContent),   // ★기대 바뀜(A4 · Opacity 칸이 R 앞 · P 9ca5ee216)
-      eye: eye ? [eye.getAttribute('aria-disabled'), /보류/.test(eye.title)] : null,
-      corners: cor ? [cor.getAttribute('aria-disabled'), /보류/.test(cor.title), cor.closest('[data-part="appearance"]') === document.getElementById('ss-radius-num')?.closest('[data-part="appearance"]')] : null,
+      eye: eye ? [eye.getAttribute('aria-disabled'), /on hold/.test(eye.title)] : null,   // ★기대 바뀜(P13 c36ed65dc 낱말 · APP_EYE_WHY «Block visibility — on hold · sections only for now» · f3 BISECT 08997ab8 · /보류/ → /on hold/)
+      corners: cor ? [cor.getAttribute('aria-disabled'), /on hold/.test(cor.title),   /* ★기대 바뀜(같은 P13 · 보류 표식 글 = on hold) */ cor.closest('[data-part="appearance"]') === document.getElementById('ss-radius-num')?.closest('[data-part="appearance"]')] : null,
       clip: !!document.getElementById('ss-clip-toggle'),
     };
   });
