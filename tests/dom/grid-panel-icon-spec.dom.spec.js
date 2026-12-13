@@ -378,7 +378,9 @@ test.describe('그리드 패널 세 절 — 아이콘 한 규격', () => {
         if (!sec) continue;
         for (const sel of sec.querySelectorAll('select')) {
           const opts = [...sel.options].map(o => o.text);
-          const isAlign = opts[0] === '기본' && opts.length === 4;
+          /* ★글로 찾기 걷음(BISECT-A7-P7-874f · 지디 판): 옵션 «값»으로 정렬 드롭다운을 가림 — _GRD_CELL_ALIGNS/VALIGNS 값('' · left/center/right · top/middle/bottom) · 글(기본/Default …)이 바뀌어도 그대로 */
+          const vals = [...sel.options].map(o => o.value);
+          const isAlign = vals.length === 4 && vals[0] === '' && ['left,center,right', 'top,middle,bottom'].includes(vals.slice(1).join(','));
           if (!isAlign) continue;
           if (out.some(o => o.id === sel.id)) continue;
           out.push({ id: sel.id, opts, title: (sel.getAttribute('title') || '').trim() });
