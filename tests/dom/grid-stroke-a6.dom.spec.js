@@ -36,7 +36,7 @@ test('A6 S1 미리셋 한 줄 — 몸 맨 위 · 여섯 · 각 키 · ⌘Z 한 �
   const row = stroke(page).locator('#grd-stroke-preset');
   await expect(row, '★미리셋 줄').toHaveCount(1);
   expect(await row.locator('[data-stroke-preset]').evaluateAll((bs) => bs.map((b) => b.dataset.strokePreset + ':' + b.textContent.trim())))
-    .toEqual(['all:모두', 'inner:안쪽', 'outer:바깥', 'h:가로', 'v:세로', 'none:없음']);
+    .toEqual(['all:All', 'inner:Inner', 'outer:Outer', 'h:H', 'v:V', 'none:None']);   // ★기대 바뀜(s0pos P13 미리셋 영어 · 지디 판 · 탑 261213): 모두·안쪽·바깥·가로·세로·없음 → All·Inner·Outer·H·V·None · 단언 수 같음
   /* 몸 맨 위 = 절 몸 첫 컨트롤 줄 */
   expect(await page.evaluate(() => { const body = document.querySelector('.prop-section[data-sec="stroke"] .prop-sec-body');
     const first = body.querySelector('.prop-row, .prop-type-group'); return first?.closest('#grd-stroke-preset') ? 'preset' : (first?.id || first?.className); }), '★몸 맨 위').toBe('preset');

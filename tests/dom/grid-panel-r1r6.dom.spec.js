@@ -121,6 +121,24 @@ test('R1 ★56px 고정 라벨에 «반도 못 읽히는» 말이 갇혀 있지 
     'css/editor-props.css 의 .prop-label--auto 나 .prop-hint 로 옮겨라').toEqual([]);
 });
 
+/* ── R1b ── ★기대 바뀜(s0pos P13 R1 고침 · 지디 판 · 탑 261213): 모든 칸 정렬 두 줄 = 짧은 라벨 «Horizontal»·«Vertical»(56px 안 읽힘)
+ *   + 온 이름은 고르개 aria(늘) · title(흐림 아닐 때 · 흐림이면 까닭 title = 셈 밖) «Horizontal align · all cells»·«Vertical align · all cells» — 라벨 줄여도 이름은 잃지 않음 */
+test('R1b ★모든 칸 정렬 = 짧은 라벨 Horizontal·Vertical + 온 이름 title·aria', async ({ page }) => {
+  const errs = await boot(page);
+  const got = await page.evaluate((fx) => {
+    window.__mount(fx, null);
+    const one = (id) => { const s = document.querySelector('#panel-right #' + id); if (!s) return null;
+      const lab = s.closest('.prop-row')?.querySelector('.prop-label'); const off = s.disabled || s.getAttribute('aria-disabled') === 'true' || !!s.closest('[aria-disabled="true"]');
+      return [lab?.textContent.trim() ?? null, off ? '(흐림 · 까닭 title 셈 밖)' : s.getAttribute('title'), s.getAttribute('aria-label')]; };
+    return { h: one('grd-cellall-align'), v: one('grd-cellall-valign') };
+  }, FIX);
+  expect(errs).toEqual([]);
+  expect(got.h, '[전제] #grd-cellall-align 있음(모든 칸)').not.toBeNull();
+  expect(got.v, '[전제] #grd-cellall-valign 있음(모든 칸)').not.toBeNull();
+  expect.soft(got.h, '★가로 = 라벨 «Horizontal» · title·aria 온 이름').toEqual(['Horizontal', got.h[1] === '(흐림 · 까닭 title 셈 밖)' ? got.h[1] : 'Horizontal align · all cells', 'Horizontal align · all cells']);   // 흐린 칸 = title 이 까닭(셈 밖) · 아니면 title = 온 이름
+  expect.soft(got.v, '★세로 = 라벨 «Vertical» · title·aria 온 이름').toEqual(['Vertical', got.v[1] === '(흐림 · 까닭 title 셈 밖)' ? got.v[1] : 'Vertical align · all cells', 'Vertical align · all cells']);   // 흐린 칸 = title 이 까닭(셈 밖) · 아니면 title = 온 이름
+});
+
 /* ── R2 ────────────────────────────────────────────────────────────────────
  * 깨뜨리면 빨개지는 것: _borderSectionHtml 에서 .prop-section-title 을 지우면.
  * 왜 재나 — 그 슬라이더는 «블록의 모든 칸»에 걸리는데, 바로 아래 「칸 꾸미기 · N행 M열」 절은
