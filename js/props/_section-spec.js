@@ -18,6 +18,7 @@ export const SECTION_ORDER = Object.freeze([
 /** 절 정렬 수 — 틀 정렬·게이트 판정이 이 한 자리를 쓴다(부르는 쪽 시그니처 그대로).
  *  ★정본 v1.2(지디 120+333 판정 ⓐ 261201): … Effects → [Special] → Templates → Export(GIF 단추 포함) — 옛 v1/v1.1 «special:GIF = Effects 바로 뒤» 예외 걷음(GIF 가 Export 절로 감) */
 export function sectionRank(order, key, title) { return order.indexOf(key); }   // title = 옛 부르는 쪽 시그니처(안 씀)
+const PAD_BEFORE_LAYOUT = Object.freeze({ before: Object.freeze([Object.freeze(['padding', 'layout'])]), why: 'Layout 묶음 = Dimensions → Padding → 고유 줄 → Gap(layout_v1.31 L4)' });
 /** 패널별 순서 예외 — { 패널 이름: { first: [맨 앞으로 올릴 key…], why } }. ⛔드물게 · 예외는 «이 표 한 자리»
  *  (renderPanel({ panel }) 와 시험 _panel-sections.js 가 sectionOrderFor 로 읽는다 — 렌더러·시험에 순서를 따로 박지 마라).
  *  section = Layout 묶음 안 Alignment 가 Size 위(텍스트와 같은 꼴) — ★11-18 D5 «섹션만 Fill 맨 앞»은 현빈 261123 «섹션도 예외없이 일단 layout 다음 fill»로 걷었다. */
@@ -27,7 +28,8 @@ export const SECTION_ORDER_EXCEPT = Object.freeze({
   text: Object.freeze({ before: Object.freeze([Object.freeze(['layout', 'size'])]), why: '현빈 261120(재설계 v5 · Q21 텍스트만) — 가로 정렬(Layout)이 Size 위' }),
   frame: Object.freeze({ before: Object.freeze([Object.freeze(['layout', 'size'])]), why: '366 L(탑 판정 ㉡ · ④ · 표준절 live 58224a7 상태 28) — 프레임 Layout 묶음 = Alignment(layout) → Dimensions(size) · prop-frame panel(옛 lead 와 같은 차례)' }),
   itext: Object.freeze({ before: Object.freeze([Object.freeze(['padding', 'layout'])]), why: '366 T(탑 정함 · 8910 표준 덤프) — 아이콘텍스트 Layout 묶음 = Dimensions → Padding → 고유 줄(방향·아이콘 Y·간격) · 범위 옵트인(itext+std)에서만 부름' }),
-  grid: Object.freeze({ before: Object.freeze([Object.freeze(['padding', 'layout'])]), why: 'layout_v1.31 L4(대성 DESIGN-②-grid §5 · D8) — 옛 그리드 Layout 묶음 = Dimensions → Padding → 피커 → Gap · prop-grid 가 panel: \'grid\' 넘길 때만(그 전 손 0)' }),
+  grid: PAD_BEFORE_LAYOUT,   // layout_v1.31 L4(대성 DESIGN-②-grid §5 · D8) — 옛 그리드 Layout 묶음 = Dimensions → Padding → 피커 → Gap · prop-grid 가 panel: 'grid' 넘길 때만(그 전 손 0)
+  padBeforeLayout: PAD_BEFORE_LAYOUT,   // 31 카드 · 41 문서 · 44 월계수 · 46 방사형 — «Exclude padding» 이 Layout 묶음 맨 끝에 서던 것(495 · 지디 261213)
   liner: Object.freeze({ before: Object.freeze([Object.freeze(['layout', 'size'])]), why: '★정정(지디 261209 · 현빈 11972/11977 «Typography 만 Fill 위로» · 8910 live 13) — 라이너 = Position › Layout › Typography › Fill › Stroke › Appearance › Effects = 텍스트와 같은 표 + 표준 +std(typography→fill 앞) · 옛 132 stdKeep(정본 v1.2 그대로) 걷음 · 덧붙는 Curve·Stroke 절 = placeTextPanelSection 이 그려진 판 data-order 로 끼움' }),
   page: Object.freeze({ before: Object.freeze([Object.freeze(['special', 'export'])]), why: '현빈 16:42 ⑧ 섹션 Export 와 같은 자리 = 레이아웃 가이드 아래' }),   // 탑 261126 공용 물음 ⑧ 답 OK(이 한 줄만 · W4 손)
 });

@@ -242,7 +242,11 @@ test('O5 compTabInScope — 다 켬 = 옛 ∪ 가족 · 선(line)은 f4 켜야 �
 /* ───────── O6 section order grid ───────── */
 test('O6 SECTION_ORDER_EXCEPT.grid — padding 이 layout 앞 · 새 키 = grid(+liner) · liner+std = text+std(11972/11977) · 다른 패널 순서 무변', () => {
   const added = Object.keys(nSpec.SECTION_ORDER_EXCEPT).filter((k) => !(k in oSpec.SECTION_ORDER_EXCEPT));
-  assert.ok(added.includes('grid') && added.every((k) => ['grid', 'liner'].includes(k)), `새 키 = grid(S0) (+ liner 남았으면 그것만) ${added}`);   // ★기대 바뀜(현빈 11972/11977 · 8910 live 13 · 지디 정정 261209 · pos 5b8469271): stdKeep 걷음 — liner 항목이 걷혔든 남았든 «liner+std = text+std» 로 잼(옛 ['grid','liner'] 정확)
+  assert.ok(added.includes('grid') && added.every((k) => ['grid', 'liner', 'padBeforeLayout'].includes(k)), `새 키 = grid(S0) (+ liner · padBeforeLayout 만) ${added}`);   // ★기대 바뀜(s0pos 0706da557 · 지디 (가) 261213 · 31·41·44·46 padding 을 layout 앞 = grid 와 같은 규칙 · 이름 붙인 키)
+  if (added.includes('padBeforeLayout')) {   // 그 키 = grid 와 같은 차례(옛 그리드 무변 · 같은 규칙 가리킴)
+    assert.deepEqual([...nSpec.sectionOrderFor('padBeforeLayout')], [...nSpec.sectionOrderFor('grid')], 'padBeforeLayout = grid 차례');
+    assert.deepEqual([...nSpec.sectionOrderFor('padBeforeLayout+std')], [...nSpec.sectionOrderFor('grid+std')], 'padBeforeLayout+std = grid+std 차례');
+  }   // ★기대 바뀜(현빈 11972/11977 · 8910 live 13 · 지디 정정 261209 · pos 5b8469271): stdKeep 걷음 — liner 항목이 걷혔든 남았든 «liner+std = text+std» 로 잼(옛 ['grid','liner'] 정확)
   /* ★현빈 11972/11977 · 8910 live 13 · 지디 정정 261209 — 라이너 표준 차례 = 글 표준 차례(… position › layout › size › padding › typography › fill › stroke › appearance …) · 옛 132 ② «stdKeep · layout 이 size 앞» 갈음 */
   const lnStd = [...nSpec.sectionOrderFor('liner+std')], txStd = [...nSpec.sectionOrderFor('text+std')];
   assert.deepEqual(lnStd, txStd, 'liner+std = text+std(현빈 11972/11977 · 지디 정정 261209)');   // ★현빈 11972/11977 · 8910 live 13

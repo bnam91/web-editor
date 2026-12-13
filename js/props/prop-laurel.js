@@ -117,6 +117,7 @@ export function showLaurelProperties(block) {
      「일괄」 값은 그 속성의 절(간격=Layout · 잎 크기=Size · 잎 채움/색=Fill)에, 칸 카드(per-cell)는 Content 한 절 안(§3-2 반복 항목). */
   const _f6 = compTabInScope(block), _fd = _f6 ? { fold: 'open' } : {};   // ⑥ F6-c — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 부위 색 = Component) · 끔 = 옛 바이트
   renderPanel(block, {
+    panel: 'padBeforeLayout',
     header: blockHeaderHTML({
       icon: `          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#888" stroke-width="1.3">
             <path d="M3 10c0-3 0-6 3-8M9 10c0-3 0-6-3-8" stroke-linecap="round"/>
