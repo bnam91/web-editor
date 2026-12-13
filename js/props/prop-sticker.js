@@ -134,15 +134,8 @@ const _HLB_DOODLE_ICON = {
   double:   '<path d="M2,5.5 C7,4.8 12,6 16,5.2" stroke-width="1.4"/><path d="M3,9.2 C7,8.6 11,9.8 15,9" stroke-width="1.4"/>',
   scratch:  '<path d="M2,7 Q8,10.5 14,7 L16,3" stroke-width="1.6"/>',
 };
-const _HLB_DOODLE_TITLE = {
-  scribble: '스크리블 — 지그재그로 칠한 낙서 (모양·두께·색을 한 번에 깐다)',
-  brush:    '거친 붓 — 겹친 붓 획 (모양·두께·색을 한 번에 깐다)',
-  circle:   '동그라미 — 선을 감싸는 손그림 타원 · 높이는 아래 칸 (모양·두께·색을 한 번에 깐다)',
-  double:   '두 줄 밑줄 — 평행한 손그림 두 줄 · 간격은 아래 칸 (모양·두께·색을 한 번에 깐다)',
-  scratch:  '밑줄 긁기 — 휜 밑줄 끝을 치켜 올린 획 (모양·두께·색을 한 번에 깐다)',
-};
 /* 진폭 칸은 갈래마다 뜻이 다르다 — 없으면 칸을 숨긴다. 주기 칸은 wavy 만. */
-const _HLB_AMP_LABEL = { wavy: 'Amplitude', circle: '높이', double: '간격' };
+const _HLB_AMP_LABEL = { wavy: 'Amplitude', circle: 'Height', double: 'Gap' };
 
 /* ⑤ F5-a 230 — 네모 스티커 Stroke 흐림 까닭(281 새 Stroke 저장 키 수렴 전 · ULTRAPLAN-0914-PARALLEL §2 S0-B «문») */
 const STK_SQ_STROKE_WHY = '원·톱니 테두리 길을 네모에 넓히려면 새 그리기가 필요해요 — 다음 판(0.9.15)';
@@ -254,7 +247,7 @@ export function showStickerProperties(block) {
   if (isHlB) put('kind', `
     <div id="stk-hlb-doodle-section">
       <div class="prop-type-group prop-preset-group" id="stk-hlb-doodle-group">
-        ${(window.DoodleLine?.STYLES || []).map(k => `<button class="prop-preset-btn${block.dataset.lineStyle === k ? ' active' : ''}" data-doodle="${k}" title="${_HLB_DOODLE_TITLE[k] || ''}">
+        ${(window.DoodleLine?.STYLES || []).map(k => `<button class="prop-preset-btn${block.dataset.lineStyle === k ? ' active' : ''}" data-doodle="${k}" title="${window.DoodleLine.LABELS[k] || k}">
           <svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${_HLB_DOODLE_ICON[k] || ''}</svg><span>${window.DoodleLine.LABELS[k] || k}</span>
         </button>`).join('')}
       </div>
@@ -340,12 +333,12 @@ export function showStickerProperties(block) {
     put('position', positionSectionHTML({ prefix: 'stk', posEl: null, xy: false, rot: { p: 'stk', numberId: 'stk-rot-num', value: parseFloat(block.dataset.rotation) || 0, flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } }));   // std128 W5 — 원·사각·톱니·마킹 회전(렌더는 옛부터 dataset.rotation 을 그림 sticker-block.js:165 · 글·아이콘 스티커와 같은 꼴 · X/Y = 좌표 키 다름이라 안 냄)
     put('typography', _stkTypo({ sizeMin: 6, sizeMax: 150 }) + `
       <div class="prop-color-row" id="stk-txt-row" data-own="typography" style="display:${isCountNone ? 'none' : 'flex'};">${/* A1(지디 261128 · g2#7) — 글자색 = Typography · Fill = 배경만 · 낱말 «글자 색»(라벨 색과 띄어쓰기 같게) · id·키 무변 */ ''}
-        <span class="prop-label">글자 색</span>
+        <span class="prop-label">Text color</span>
         ${colorFieldHTML({ idPrefix: 'stk-txt', hex: textColor, alpha: txtAlpha })}
       </div>`);   // 옛 stk-fs 쌍·stk-fw·stk-b-style-group 걷음 · 저장 키 fontSize/fontWeight/fontStyle/textDecoration 그대로
     put('fill', `
     <div id="stk-colors-section">
-      <span class="prop-label">${isCountNone ? '숫자색' : '배경색'}</span>   <!-- 표준 Fill F5-2b — 이름표 지킴(카운트 «없음» 꼴이면 이 칸 = 숫자색 · 뜻이 바뀌어 이름이 필요 · count-sticker C6·C13) · 겹 줄 위 한 줄 -->
+      <span class="prop-label">${isCountNone ? 'Number color' : 'Fill'}</span>   <!-- 표준 Fill F5-2b — 이름표 지킴(카운트 «없음» 꼴이면 이 칸 = 숫자색 · 뜻이 바뀌어 이름이 필요 · count-sticker C6·C13) · 겹 줄 위 한 줄 -->
       ${fillSectionHTML({ prefix: 'stk-bg-fill', removeWhy: isCountNone ? '숫자가 안 보이게 되는 길이라 지금은 못 지워요' : '모양 스티커는 바탕이 곧 모양이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'stk-bg', hex: bgColor, alpha: bgAlpha }) })}
     </div>`);
   }
@@ -355,19 +348,19 @@ export function showStickerProperties(block) {
       <span class="prop-field-label">Alignment</span>${/* rpqa g2#16 — 같은 절 Font·Letter Spacing 꼴(영어 · 라벨 위) */ ''}
       <div class="prop-row">
         <div class="prop-align-group" id="stk-t-align-group">
-          <button class="prop-align-btn${tTextAlign === 'left' ? ' active' : ''}" data-align="left" title="왼쪽">
+          <button class="prop-align-btn${tTextAlign === 'left' ? ' active' : ''}" data-align="left" title="Align left">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><line x1="2" y1="4" x2="14" y2="4"/><line x1="2" y1="8" x2="10" y2="8"/><line x1="2" y1="12" x2="12" y2="12"/></svg>
           </button>
-          <button class="prop-align-btn${tTextAlign === 'center' ? ' active' : ''}" data-align="center" title="가운데">
+          <button class="prop-align-btn${tTextAlign === 'center' ? ' active' : ''}" data-align="center" title="Align center">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><line x1="2" y1="4" x2="14" y2="4"/><line x1="4" y1="8" x2="12" y2="8"/><line x1="3" y1="12" x2="13" y2="12"/></svg>
           </button>
-          <button class="prop-align-btn${tTextAlign === 'right' ? ' active' : ''}" data-align="right" title="오른쪽">
+          <button class="prop-align-btn${tTextAlign === 'right' ? ' active' : ''}" data-align="right" title="Align right">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><line x1="2" y1="4" x2="14" y2="4"/><line x1="6" y1="8" x2="14" y2="8"/><line x1="4" y1="12" x2="14" y2="12"/></svg>
           </button>
         </div>
       </div>
       <div class="prop-color-row" data-own="typography">${/* A1 — 글 스티커 글자색 = Typography · id·키 무변 */ ''}
-        <span class="prop-label">글자 색</span>
+        <span class="prop-label">Text color</span>
         ${colorFieldHTML({ idPrefix: 'stk-t-color', hex: textColor, alpha: txtAlpha })}
       </div>
     </div>`);
@@ -386,7 +379,7 @@ export function showStickerProperties(block) {
       alignWhy: '위치(안쪽·가운데·바깥) — 곧 지원 · 지금은 바깥', on: tStrokeWidth > 0, bodyId: 'stk-text-stroke-section', widthId: 'stk-t-stk-w-num', colorId: 'stk-t-stk-c' }));
     /* 13320 C8 D(현빈 · 지디) — 글 스티커 그림자 = 공용 effectRowHTML 껍데기(이름 «그림자» · 몸 = 옛 칸 마크업·id stk-t-sh-* 바이트 그대로 · 저장 키·배선 무변) */
     /* ⑤ F5-a 197 — 범위면 켬/끔 체크 = 줄 머리(줌 «줌 이펙트» 줄 꼴 · id stk-t-shadow-on 무변) · 절 머리 = 막힌 ＋(아래 OPTS.effects) */
-    put('effects', effectRowHTML({ id: 'stk-t-fx-shadow', label: '그림자', head: std ? checkHTML({ id: 'stk-t-shadow-on', label: '그림자', checked: tShadowOn }) : '', body: `
+    put('effects', effectRowHTML({ id: 'stk-t-fx-shadow', label: 'Shadow', head: std ? checkHTML({ id: 'stk-t-shadow-on', label: 'Shadow', checked: tShadowOn }) : '', body: `
       <div id="stk-t-shadow-detail">
 ${std ? /* ⑤ F5-a 197·130 — 늘 보이는 슬라이더 셋 걷음 = 표준 슬롯 숫자(숫자 칸 id·범위·키 무변 · 글로우 g2#14 꼴) */ `
         ${layoutSlotNumberHTML({ id: 'stk-t-sh-x-num', label: 'X', min: -20, max: 20, value: tShadowX })}
@@ -408,7 +401,7 @@ ${std ? /* ⑤ F5-a 197·130 — 늘 보이는 슬라이더 셋 걷음 = 표준 
           <input type="number" class="prop-number" id="stk-t-sh-b-num" min="0" max="40" step="1" value="${tShadowBlur}">
         </div>`}
         <div class="prop-color-row">
-          <span class="prop-label">색상</span>
+          <span class="prop-label">Color</span>
           ${colorFieldHTML({ idPrefix: 'stk-t-sh-c', hex: tShadowColor, alpha: tShadowAlpha })}
         </div>
       </div>` }));
@@ -475,7 +468,7 @@ ${std ? /* ⑤ F5-a 197·130 — 늘 보이는 슬라이더 셋 걷음 = 표준 
       : sqStrokeNA ? { headTools: `
         <button type="button" class="prop-chain-btn prop-sec-add" id="stk-sq-stroke-add" disabled aria-disabled="true" title="${STK_SQ_STROKE_WHY}" aria-label="Stroke 추가"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 2v8M2 6h8"/></svg></button>` } : {},   // 230 흐림 자리(머리 ＋ 막힘 · 몸 0)
     effects: isText ? { id: 'stk-text-shadow-section', headTools: std ? fxAddOffHTML('stk-t', '효과(그림자)는 늘 있다 — 켜고 끄기는 줄에서') : `
-        ${checkHTML({ id: 'stk-t-shadow-on', label: '켜기', checked: tShadowOn, attrs: 'aria-label="그림자 켜기"' })}` }
+        ${checkHTML({ id: 'stk-t-shadow-on', label: 'On', checked: tShadowOn, attrs: 'aria-label="Shadow on"' })}` }
       : isGlow && std ? { headTools: fxAddOffHTML('stk-glow', '효과(글로우)는 늘 있다 — 꼴·세기는 줄에서') } : {},   // ⑤ F5-a 197 — 글로우 절 머리 = 막힌 ＋(머리 꼴 맞춤)   /* ②ⓒ(현빈 261123) — 이름 없이 홀로 선 켬/끔 = 체크 + 옆에 «켜기» 글 */
     appearance: { headTools: appearanceHeadToolsHTML({ prefix: isText ? 'stk-t' : 'stk' }) },   // 표준 Appearance A3 — 글 스티커만(머리 눈 = 7-2 보류 표식)
   };

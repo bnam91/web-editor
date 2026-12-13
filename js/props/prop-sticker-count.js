@@ -139,7 +139,7 @@ export function countSections(block) {
       <div class="prop-row"><span class="prop-label">Style</span>
         <div class="prop-align-group" id="stk-count-style">
           <button class="prop-align-btn${on(style === 'num')}" data-count-style="num" title="Number">1</button>
-          <button class="prop-align-btn${on(style === 'alpha')}" data-count-style="alpha" title="알파벳 (A · B · C)">A</button>
+          <button class="prop-align-btn${on(style === 'alpha')}" data-count-style="alpha" title="Letter">A</button>
           <button class="prop-align-btn${on(isIcon)}" data-count-style="icon" title="Icon">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/><polyline points="7 5.5 9.5 8 7 10.5"/></svg>
           </button>
@@ -161,7 +161,7 @@ export function countSections(block) {
           <button class="prop-align-btn${on(shape === 'square')}" data-count-shape="square" title="Square">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="2.5" width="11" height="11" rx="1"/></svg>
           </button>
-          <button class="prop-align-btn${on(shape === 'none')}" data-count-shape="none" title="투명 (숫자만)">
+          <button class="prop-align-btn${on(shape === 'none')}" data-count-shape="none" title="Transparent">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2 2"><circle cx="8" cy="8" r="5.5"/></svg>
           </button>
         </div>
@@ -173,7 +173,7 @@ export function countSections(block) {
     content: `
     <div id="stk-count-label-section">
       <div class="prop-row">
-        <textarea class="prop-textarea" id="stk-count-label" rows="2" placeholder="마커 옆에 붙는 글자 (비우면 라벨 없음)" aria-label="Label"></textarea>
+        <textarea class="prop-textarea" id="stk-count-label" rows="2" placeholder="Text beside the marker (empty = no label)" aria-label="Label"></textarea>
       </div>
       <div class="prop-row"><span class="prop-label" title="Label position">Label side</span>
         <div class="prop-align-group" id="stk-count-label-pos" role="group" aria-label="Label position">${/* rpqa g2#5 — 단추 넷이 라벨 옆 폭(≈119)에 28 넷+틈(124)이 안 들어가 넷째가 둘째 줄로 → 넷이 폭을 나눠 한 줄 */ ''}
@@ -197,7 +197,7 @@ export function countSections(block) {
     /* std128 W5 — 모서리는 사각에만 · 표준 Appearance 의 radius 칸으로(절 html 이 아니라 값 — prop-sticker.js 가 Opacity 와 «한 부품»에 넣는다 · 옛 슬라이더 stk-count-radius 걷음 · 값 = 한 변의 % · 키 countRadius) */
     appearanceRadius: shape !== 'square' ? null : { numberId: 'stk-count-radius-num', value: radiusPct, min: RADIUS_MIN, max: RADIUS_MAX },
     typography: `
-      ${layoutSlotNumberHTML({ id: 'stk-count-label-size-num', label: '라벨 크기', min: FS_MIN, max: FS_MAX, value: labelSize })}${/* rpqa g2#6 — 늘 보이는 슬라이더 stk-count-label-size 걷음(std128 W5 꼴 · 숫자 칸 id·범위·키 무변) */ ''}
+      ${layoutSlotNumberHTML({ id: 'stk-count-label-size-num', label: 'Label size', min: FS_MIN, max: FS_MAX, value: labelSize })}${/* rpqa g2#6 — 늘 보이는 슬라이더 stk-count-label-size 걷음(std128 W5 꼴 · 숫자 칸 id·범위·키 무변) */ ''}
       <div class="prop-row"><span class="prop-label">Label weight</span>
         <select class="prop-select" id="stk-count-label-weight" aria-label="Label weight">
           ${labelWeightOptions(labelWeight)
@@ -205,7 +205,7 @@ export function countSections(block) {
         </select>
       </div>
       <div class="prop-color-row" data-own="typography">${/* A1(지디 261128 · g2#7) — 라벨 글자색 = Typography(라벨 크기·굵기 옆) · 옛 Fill · id·키 무변 */ ''}
-        <span class="prop-label">라벨 색</span>
+        <span class="prop-label">Label color</span>
         ${colorFieldHTML({ idPrefix: 'stk-clabel', hex: labelColor, alpha: parseAlphaFromColor(labelColor) })}
       </div>`,
     special: [['Marking', `
