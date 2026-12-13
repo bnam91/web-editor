@@ -24,5 +24,6 @@ const PAIRS = [
   ['Expand save as block template', '블록 템플릿으로 저장 — 펼치기'], ['>Save as block template<', '>블록 템플릿으로 저장<'],
   ['-opacity-scrub" title="Opacity · drag to change"', '-opacity-scrub" title="Opacity — 좌우로 끌면 바뀐다"'],   // Opacity 끌기 title = 정본 꼴 «X · drag to change»(지디 12:5x 정정 · C8)
   ['Block visibility — on hold · sections only for now', '블럭 보이기 — 보류(7-2 · 현빈 261124 10:59) · 지금은 섹션만'],
+  ['Individual corners — on hold', 'Individual corners(모서리 따로) — 보류(7-3 · 현빈 261124 14:39)'],   // ★네갭 eb438591b APP_CORNERS_WHY 영어(P13 덧 · 지디 corners △ 판 261214)
 ];
 export function p13back(h) { let s = String(h); for (const [n, o] of PAIRS) s = s.split(n).join(o); return s; }
