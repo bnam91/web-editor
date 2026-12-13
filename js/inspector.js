@@ -168,7 +168,7 @@ function _inspImageRowOf(target) {
   if (row.dataset.jump) return null;
   const first = document.querySelector('#inspector-stats-body > .insp-section');
   if (!first || !first.contains(row)) return null;
-  return row.querySelector('.insp-stat-label')?.textContent.trim() === '이미지' ? row : null;
+  return row.dataset.stat === 'assetBlocks' ? row : null;   // FIND-BY-TEXT N1: «이미지» 라벨 글 대신 key
 }
 /** 비울 것 — 단추(clearRow)와 같은 출처 · 같은 술어. */
 function _inspClearTargets() {
@@ -398,7 +398,7 @@ function renderInspectorPanel() {
     list = (list || []).filter(isJumpTarget);
     if (!list.length) {
       if (!always) return '';
-      return `<div class="insp-stat-row">`
+      return `<div class="insp-stat-row" data-stat="${key}">`   /* FIND-BY-TEXT N1: 0 줄도 key 표지(라벨 글로 찾지 않게) */
            + `<span class="insp-stat-label">${label}</span>`
            + `<span class="insp-stat-value">0</span></div>`;
     }
