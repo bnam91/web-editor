@@ -22,7 +22,7 @@ const PAIRS = [
   ['This block has no Component settings', '이 블럭은 Component 칸이 없어요'],
   ['title="Slide mode — use sliders for size, padding and gap (click again for number fields)" aria-label="Slide mode"', 'title="슬라이드 모드 — 크기·패딩·간격을 슬라이더로(다시 누르면 숫자 칸)" aria-label="슬라이드 모드"'],
   ['Expand save as block template', '블록 템플릿으로 저장 — 펼치기'], ['>Save as block template<', '>블록 템플릿으로 저장<'],
-  ['-opacity-scrub" title="Opacity"', '-opacity-scrub" title="Opacity — 좌우로 끌면 바뀐다"'],   // Opacity 끌기 title = 칸 이름 그대로(8910 표준 · 대성·지디 12:1x · C8)
+  ['-opacity-scrub" title="Opacity · drag to change"', '-opacity-scrub" title="Opacity — 좌우로 끌면 바뀐다"'],   // Opacity 끌기 title = 정본 꼴 «X · drag to change»(지디 12:5x 정정 · C8)
   ['Block visibility — on hold · sections only for now', '블럭 보이기 — 보류(7-2 · 현빈 261124 10:59) · 지금은 섹션만'],
 ];
 export function p13back(h) { let s = String(h); for (const [n, o] of PAIRS) s = s.split(n).join(o); return s; }

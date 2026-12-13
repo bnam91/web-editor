@@ -82,10 +82,10 @@ test('C7 캔버스 ✕(에셋 그림 지우기) title «Remove image»', async (
   expect.soft(t, '★캔버스 ✕ title «이미지 제거» → «Remove image»(낱말 표 · 지디 07:5x 덧)').toBe('Remove image');
 });
 
-test('C8 Appearance Opacity 끌기 손잡이 title = «Opacity»(8910 표준 · «· drag to change» 뺌)', async ({ page }) => {
-  // 대성·지디 12:1x — 끌기 title = 칸 이름 그대로(8910 표준) · 지금 = «Opacity — 좌우로 끌면 바뀐다»(_appearance-section.js _appCell) → 빨이 맞음 · 고침 네갭
+test('C8 Appearance Opacity 끌기 손잡이 title = «Opacity · drag to change»(끌기 title 정본 꼴 «X · drag to change»)', async ({ page }) => {
+  // 지디 12:5x 정정 — «Opacity» 단독 거둠(8910 근거 없음) · 정본 = 끌기 title «X · drag to change» 꼴 · 지금 = «Opacity — 좌우로 끌면 바뀐다»(_appearance-section.js _appCell) → 빨이 맞음 · 고침 네갭
   await openBlock(page, "addAssetBlock('standard')", 'asset-block'); await rpTab(page, 'design'); await raf(page);
   const t = await page.evaluate(() => document.querySelector('#panel-right #asset-opacity-scrub')?.getAttribute('title') ?? null);
   expect(t, '[전제] Opacity 끌기 손잡이(#asset-opacity-scrub) 있음').not.toBeNull();
-  expect.soft(t, '★Opacity 끌기 title «Opacity»(«· drag to change»·한글 풀이 0)').toBe('Opacity');
+  expect.soft(t, '★Opacity 끌기 title «Opacity · drag to change»(한글 풀이 0)').toBe('Opacity · drag to change');
 });
