@@ -60,8 +60,10 @@ for (const [file, mark, name] of SITES) {
       assert.match(cls, /(^|\s)prop-icon-btn(\s|$)/, `${name}: class prop-icon-btn(${cls})`);
       assert.doesNotMatch(cls, /(^|\s)prop-btn(-sm|-danger)?(\s|$)|danger/, `${name}: 손 꼴 class 남음(${cls})`);
       assert.equal(body.trim(), '−', `${name}: 안 글자 «−» 하나`);
-      assert.match(tag, /title="(삭제|\$\{[^"]*'삭제'[^"]*\})"/, `${name}: title «삭제»`);
-      assert.match(tag, /aria-label="[^"]*삭제[^"]*"/, `${name}: aria-label «삭제»`);
+      /* ★기대 바뀜(s0pos e8513a0e3 · 옛 그리드 패널 낱말 · 지디 15:1x · W8·W9 «title 짧게 Remove + aria 길게 Remove <kind>»): 그리드 줄 − 만 영어 · 나머지 13 자리 «삭제» 그대로 · 단언 수 같음 */
+      const EN = mark === 'grd-line-del-btn';
+      assert.match(tag, EN ? /title="Remove"/ : /title="(삭제|\$\{[^"]*'삭제'[^"]*\})"/, `${name}: title ${EN ? '«Remove»' : '«삭제»'}`);
+      assert.match(tag, EN ? /aria-label="Remove row"/ : /aria-label="[^"]*삭제[^"]*"/, `${name}: aria-label ${EN ? '«Remove row»' : '«삭제»'}`);
       const st = (tag.match(/style="([^"]*)"/) || [, ''])[1];
       assert.doesNotMatch(st, /(^|[;\s])(color|background|border|padding|font-size|width)\s*:/, `${name}: 인라인 꼴 값(${st})`);
     }
