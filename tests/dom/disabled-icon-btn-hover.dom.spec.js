@@ -49,3 +49,42 @@ test('H 양성대조 — 살아 있는 첫 ▼ 는 hover 에 바뀜(자가 hover
   await page.hover('#zzh-down0'); await raf(page);
   expect(await look(page, '#zzh-down0'), '양성대조: hover 에 꼴 바뀜').not.toEqual(rest);
 });
+
+/* ── 덧(지디 · 탑 261213): 같은 꼴 grep 클래스마다 한 줄 — 흐림(aria-disabled · :disabled) hover·active = 쉼 같음 + 산 단추 hover = 바뀜(양성대조) ── */
+const CLASSES = [
+  ['prop-icon-btn', 'editor-props.css:1336'], ['prop-chain-btn', 'editor-props.css:303'], ['prop-btn', 'editor-props.css:908'],
+  ['prop-btn-danger', 'editor-props.css:959'], ['prop-align-btn', 'editor-props.css:529/536'], ['prop-btn-full', 'editor-props.css:917/920'], ['prop-btn-sm', 'editor-props.css:953/957'],
+];
+async function classScene(page, cls) {
+  await page.setViewportSize({ width: 1400, height: 1000 });
+  await bootApp(page);
+  await page.evaluate((cls) => {
+    const body = document.querySelector('#panel-right .panel-body') || document.querySelector('#panel-right');
+    body.insertAdjacentHTML('afterbegin', `<div class="prop-section" data-sec="content" id="zzc-sec"><div class="prop-sec-body"><div class="prop-row">
+      <button type="button" class="${cls}" id="zzc-live">A</button>
+      <button type="button" class="${cls}" id="zzc-aria" aria-disabled="true">B</button>
+      <button type="button" class="${cls}" id="zzc-nat" disabled>C</button></div></div></div>`);
+  }, cls);
+  await raf(page);
+}
+async function hoverActive(page, sel) {
+  await page.mouse.move(5, 5); await raf(page);
+  const rest = await look(page, sel);
+  await page.hover(sel, { force: true }); await raf(page);
+  const hov = await look(page, sel);
+  const b = await page.locator(sel).boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await raf(page);
+  const act = await look(page, sel); await page.mouse.up();
+  return { rest, hov, act };
+}
+for (const [cls, where] of CLASSES) {
+  test(`K .${cls}(${where}) — 흐림 hover·active = 쉼 · 산 단추 hover = 바뀜`, async ({ page }) => {
+    await classScene(page, cls);
+    const live = await hoverActive(page, '#zzc-live');
+    expect(live.hov, `양성대조: 산 .${cls} 는 hover 에 꼴 바뀜`).not.toEqual(live.rest);
+    for (const [k, sel] of [['aria-disabled', '#zzc-aria'], [':disabled', '#zzc-nat']]) {
+      const r = await hoverActive(page, sel);
+      expect.soft(r.hov, `★.${cls} ${k} hover = 쉼 때`).toEqual(r.rest);
+      expect.soft(r.act, `★.${cls} ${k} active = 쉼 때`).toEqual(r.rest);
+    }
+  });
+}
