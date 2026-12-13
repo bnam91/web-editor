@@ -12,6 +12,13 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const strip = (s) => s.replace(/^import .*$/gm, '').replace(/^export /gm, '');
 
+/* 진짜 colorFieldHTML 을 꺼내 vm 에 올림 — import 는 벗겨지므로 쓰는 둘(_hex6 · escHtml)을 같은 파일들에서 그대로 꺼내 곁들임(흉내 0) */
+function realColorField() {
+  const cp = read('js/props/color-picker.js'), hp = read('js/props/_helpers.js');
+  const pick = (src, re, what) => { const m = re.exec(src); assert.ok(m, `[전제] ${what} 를 찾음`); return m[0].replace(/^export /, ''); };
+  return [pick(hp, /^export function escHtml\([\s\S]*?\n}\n/m, 'escHtml'), pick(cp, /^function _hex6\([\s\S]*?\n}\n/m, '_hex6'),
+    pick(cp, /^export function colorFieldHTML\([\s\S]*?\n}\n/m, 'colorFieldHTML')].join('\n');
+}
 function load() {
   const pv = read('js/props/prop-vector.js');
   const why = /const _VB_RM_WHY = [^\n]+/.exec(pv)[0];
@@ -21,7 +28,7 @@ function load() {
   /* S1(0.9.15): − 아이콘 = _helpers.js MINUS_ICON_SVG(공용 한 곳 · import 는 벗겨지므로 그 상수만 곁들임) */
   vm.runInContext(`${(/^export const MINUS_ICON_SVG = [^\n]*$/m.exec(read('js/props/_helpers.js')) || [''])[0].replace(/^export /, '')}\n;${strip(read('js/props/_fill-section.js'))}
     const _hex = (c) => c; const parseAlphaFromColor = () => 100;
-    const colorFieldHTML = ({ idPrefix, hex }) => '<div class="prop-color-field"><input type="text" class="prop-color-hex" id="' + idPrefix + '-hex" value="' + hex + '" maxlength="7" aria-label="Color"><input id="' + idPrefix + '-alpha"></div>';
+    ${realColorField()}   // ★진짜 colorFieldHTML(color-picker.js · _hex6 · _helpers.js escHtml 그대로 꺼냄) — 옛 흉내(label 안 받고 «Color» 박음)는 걷음(흉내가 다시 낡지 않게 · 지디 덧 · 탑 261213)
     ${why}\n${strip(fn[0])}\n;globalThis.__f = _vbMultiFill;`, ctx);
   return ctx.__f;
 }
