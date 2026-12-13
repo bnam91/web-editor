@@ -116,12 +116,12 @@ function _favSwatchPreview(preset) {
 // ── U6(d): 텍스트 스티커 프리셋 (코드 내 고정 배열) ───────────────────────────────
 // text 내용(dataset.text)은 보존하고 스타일만 덮어씀.
 const TEXT_PRESETS = [
-  { name: '빅 타이틀', style: { fontSize: '48', fontWeight: '900', textColor: '#222222', strokeWidth: '0', letterSpacing: '-1', shadowOn: '0', bgColor: 'transparent' } },
-  { name: '뱃지', style: { fontSize: '18', fontWeight: '700', textColor: '#ffffff', bgColor: '#e74c3c', strokeWidth: '0', padX: '14', padY: '6', shadowOn: '0' } },
-  { name: '외곽선 강조', style: { fontSize: '40', fontWeight: '800', textColor: '#ffffff', strokeWidth: '4', strokeColor: '#222222', shadowOn: '0', bgColor: 'transparent' } },
-  { name: '그림자 텍스트', style: { fontSize: '36', fontWeight: '800', textColor: '#ffffff', strokeWidth: '0', shadowOn: '1', shadowX: '0', shadowY: '3', shadowBlur: '6', shadowColor: 'rgba(0,0,0,0.5)', bgColor: 'transparent' } },
-  { name: '형광펜식', style: { fontSize: '30', fontWeight: '700', textColor: '#222222', strokeWidth: '0', shadowOn: '0', bgColor: 'rgba(255,235,70,0.7)', padX: '6', padY: '2' } },
-  { name: '심플 라벨', style: { fontSize: '14', fontWeight: '500', textColor: '#666666', strokeWidth: '0', letterSpacing: '0.5', shadowOn: '0', bgColor: 'transparent' } },
+  { name: 'Big title', style: { fontSize: '48', fontWeight: '900', textColor: '#222222', strokeWidth: '0', letterSpacing: '-1', shadowOn: '0', bgColor: 'transparent' } },
+  { name: 'Badge', style: { fontSize: '18', fontWeight: '700', textColor: '#ffffff', bgColor: '#e74c3c', strokeWidth: '0', padX: '14', padY: '6', shadowOn: '0' } },
+  { name: 'Outlined', style: { fontSize: '40', fontWeight: '800', textColor: '#ffffff', strokeWidth: '4', strokeColor: '#222222', shadowOn: '0', bgColor: 'transparent' } },
+  { name: 'Shadow text', style: { fontSize: '36', fontWeight: '800', textColor: '#ffffff', strokeWidth: '0', shadowOn: '1', shadowX: '0', shadowY: '3', shadowBlur: '6', shadowColor: 'rgba(0,0,0,0.5)', bgColor: 'transparent' } },
+  { name: 'Highlighter', style: { fontSize: '30', fontWeight: '700', textColor: '#222222', strokeWidth: '0', shadowOn: '0', bgColor: 'rgba(255,235,70,0.7)', padX: '6', padY: '2' } },
+  { name: 'Simple label', style: { fontSize: '14', fontWeight: '500', textColor: '#666666', strokeWidth: '0', letterSpacing: '0.5', shadowOn: '0', bgColor: 'transparent' } },
 ];
 window.STICKER_TEXT_PRESETS = TEXT_PRESETS;
 
@@ -142,7 +142,7 @@ const _HLB_DOODLE_TITLE = {
   scratch:  '밑줄 긁기 — 휜 밑줄 끝을 치켜 올린 획 (모양·두께·색을 한 번에 깐다)',
 };
 /* 진폭 칸은 갈래마다 뜻이 다르다 — 없으면 칸을 숨긴다. 주기 칸은 wavy 만. */
-const _HLB_AMP_LABEL = { wavy: '진폭', circle: '높이', double: '간격' };
+const _HLB_AMP_LABEL = { wavy: 'Amplitude', circle: '높이', double: '간격' };
 
 /* ⑤ F5-a 230 — 네모 스티커 Stroke 흐림 까닭(281 새 Stroke 저장 키 수렴 전 · ULTRAPLAN-0914-PARALLEL §2 S0-B «문») */
 const STK_SQ_STROKE_WHY = '원·톱니 테두리 길을 네모에 넓히려면 새 그리기가 필요해요 — 다음 판(0.9.15)';
@@ -228,24 +228,24 @@ export function showStickerProperties(block) {
     <div id="stk-shape-section">
       <div class="prop-row">
         <div class="prop-align-group" id="stk-shape-group">
-          <button class="prop-align-btn${shape === 'circle' ? ' active' : ''}" data-shape="circle" title="원형">
+          <button class="prop-align-btn${shape === 'circle' ? ' active' : ''}" data-shape="circle" title="Circle">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="5.5"/></svg>
           </button>
-          <button class="prop-align-btn${shape === 'square' ? ' active' : ''}" data-shape="square" title="사각">
+          <button class="prop-align-btn${shape === 'square' ? ' active' : ''}" data-shape="square" title="Square">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="2.5" width="11" height="11" rx="1"/></svg>
           </button>
-          <button class="prop-align-btn${shape === 'burst' ? ' active' : ''}" data-shape="burst" title="톱니 스탬프">
+          <button class="prop-align-btn${shape === 'burst' ? ' active' : ''}" data-shape="burst" title="Burst">
             <svg width="14" height="14" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="7"><polygon points="${burstPoints({ teeth: 12, depth: 18 })}"/></svg>
           </button>
-          <button class="prop-align-btn${isText ? ' active' : ''}" data-shape="text" title="텍스트 스티커">
+          <button class="prop-align-btn${isText ? ' active' : ''}" data-shape="text" title="Text">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 4 L13 4 M8 4 L8 13" stroke-linecap="round"/></svg>
           </button>
           ${/* ★1012t1J1: 면 형광펜 A 는 메뉴에서 숨겼다 — 이 단추도 «지금 A 인 옛 블럭»에서만 보인다(그 블럭이 B 로 넘어갈 수는 있게).
                새로 A 로 바꾸는 입구는 닫힌다. 회귀: tests/dom/highlight-line-j1j2.dom.spec.js J1-d. */
-            isHl ? `<button class="prop-align-btn active" data-shape="highlight" title="형광펜(면 · 옛 블럭)">
+            isHl ? `<button class="prop-align-btn active" data-shape="highlight" title="Highlighter (legacy)">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="2" y="6" width="12" height="5" rx="1" fill="rgba(255,235,70,0.85)"/></svg>
           </button>` : ''}
-          <button class="prop-align-btn${isHlB ? ' active' : ''}" data-shape="highlightB" title="선 형광펜">
+          <button class="prop-align-btn${isHlB ? ' active' : ''}" data-shape="highlightB" title="Line highlighter">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><line x1="2" y1="11" x2="14" y2="5" stroke="rgba(255,235,70,0.95)" stroke-width="3.5" stroke-linecap="round"/></svg>
           </button>
         </div>
@@ -262,8 +262,8 @@ export function showStickerProperties(block) {
   if (isText) put('kind', `
     <div id="stk-text-presets-section">
       <div class="prop-row">
-        <select class="prop-select" id="stk-preset-select" style="flex:1;min-width:0;">
-          <option value="">프리셋 선택...</option>
+        <select class="prop-select" id="stk-preset-select" aria-label="Preset" style="flex:1;min-width:0;">
+          <option value="">Choose preset…</option>
           ${TEXT_PRESETS.map((p, i) => `<option value="${i}">${_esc(p.name)}</option>`).join('')}
         </select>
       </div>
@@ -271,7 +271,7 @@ export function showStickerProperties(block) {
   if (isIcon) {
     put('content', `
       <div class="prop-row">
-        <button class="prop-action-btn secondary" id="stk-icon-replace" style="width:100%;">아이콘 교체</button>
+        <button class="prop-action-btn secondary" id="stk-icon-replace" style="width:100%;">Choose icon</button>
       </div>`);
     put('position', `
       ${positionSectionHTML({ prefix: 'stk-icon', posEl: null, xy: false, rot: { p: 'stk-icon', numberId: 'stk-icon-rot-num', value: parseFloat(block.dataset.rotation) || 0, flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } })}`);
@@ -282,20 +282,20 @@ export function showStickerProperties(block) {
   if (basic && !isCount) put('content', `
     <div id="stk-mode-section">
       <div class="prop-row">
-        ${checkHTML({ id: 'stk-mode-img', label: '이미지 모드', checked: block.dataset.mode === 'image' })}   <!-- 현빈 261123 «온/오프 = 체크» -->
+        ${checkHTML({ id: 'stk-mode-img', label: 'Image mode', checked: block.dataset.mode === 'image' })}   <!-- 현빈 261123 «온/오프 = 체크» -->
       </div>
     </div>
     <div id="stk-text-section" style="display:${block.dataset.mode === 'image' ? 'none' : 'block'};">
       <div class="prop-row">
-        <textarea class="prop-textarea" id="stk-text" rows="2" placeholder="텍스트"></textarea>
+        <textarea class="prop-textarea" id="stk-text" rows="2" aria-label="Text" placeholder="Text"></textarea>
       </div>
     </div>
     <div id="stk-image-section" style="display:${block.dataset.mode === 'image' ? 'block' : 'none'};">
       <div id="stk-img-drop" style="border:2px dashed #444;border-radius:6px;padding:18px 10px;text-align:center;color:#888;font-size:11px;cursor:pointer;background:#1a1a1a;transition:border-color .15s,background .15s;">
         ${block.dataset.imgSrc ? `<img src="${block.dataset.imgSrc}" style="max-width:80px;max-height:80px;object-fit:contain;display:block;margin:0 auto 6px;">` : ''}
-        <div>이미지 드래그앤드롭<br>또는 클릭해서 선택</div>
+        <div>Drop image<br>or click to choose</div>
       </div>
-      ${block.dataset.imgSrc ? `<div class="prop-row"><button class="prop-action-btn" id="stk-img-clear" style="width:100%;">이미지 제거</button></div>` : ''}
+      ${block.dataset.imgSrc ? `<div class="prop-row"><button class="prop-action-btn" id="stk-img-clear" style="width:100%;">Remove image</button></div>` : ''}
     </div>`);
   if (isHl) {
     put('size', `
@@ -311,23 +311,23 @@ export function showStickerProperties(block) {
     _hlbSpecialHTML = `
     <div id="stk-hlb-section">
       <div class="prop-row">
-        <span class="prop-label">스타일</span>
+        <span class="prop-label">Style</span>
         <div class="prop-align-group" id="stk-hlb-style-group" style="flex:1;">
-          <button class="prop-align-btn${(block.dataset.lineStyle || 'line') === 'line' ? ' active' : ''}" data-style="line" title="직선">
+          <button class="prop-align-btn${(block.dataset.lineStyle || 'line') === 'line' ? ' active' : ''}" data-style="line" title="Straight">
             <svg width="18" height="14" viewBox="0 0 18 14" fill="none"><line x1="2" y1="7" x2="16" y2="7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
           </button>
-          <button class="prop-align-btn${block.dataset.lineStyle === 'wavy' ? ' active' : ''}" data-style="wavy" title="물결">
+          <button class="prop-align-btn${block.dataset.lineStyle === 'wavy' ? ' active' : ''}" data-style="wavy" title="Wave">
             <svg width="18" height="14" viewBox="0 0 18 14" fill="none"><path d="M2,7 Q5,3 8,7 T14,7 T20,7" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
           </button>
-          <button class="prop-align-btn${block.dataset.lineStyle === 'marker' ? ' active' : ''}" data-style="marker" title="마커">
+          <button class="prop-align-btn${block.dataset.lineStyle === 'marker' ? ' active' : ''}" data-style="marker" title="Marker pen">
             <svg width="18" height="14" viewBox="0 0 18 14" fill="none"><path d="M2,7 C6,5 12,9 16,7" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg>
           </button>
         </div>
       </div>
-      ${/* 표준 슬롯 숫자(std128 W5 · 옛 슬라이더 stk-hlb-thick/amp/period 걷음 · 숫자 칸 id·키·범위 무변) */ layoutSlotNumberHTML({ id: 'stk-hlb-thick-num', label: '굵기', min: 1, max: 200, value: parseInt(block.dataset.thickness) || 12 })}
-      ${layoutSlotNumberHTML({ id: 'stk-hlb-amp-num', label: _HLB_AMP_LABEL[block.dataset.lineStyle] || '진폭', min: 1, max: 60, value: parseFloat(block.dataset.amplitude) || 6 })
+      ${/* 표준 슬롯 숫자(std128 W5 · 옛 슬라이더 stk-hlb-thick/amp/period 걷음 · 숫자 칸 id·키·범위 무변) */ layoutSlotNumberHTML({ id: 'stk-hlb-thick-num', label: 'Pen weight', min: 1, max: 200, value: parseInt(block.dataset.thickness) || 12 }).replace('aria-label="Pen weight"', 'aria-label="Highlighter weight"').replace('<span class="prop-label">', '<span class="prop-label" title="Highlighter weight">')}
+      ${layoutSlotNumberHTML({ id: 'stk-hlb-amp-num', label: _HLB_AMP_LABEL[block.dataset.lineStyle] || 'Amplitude', min: 1, max: 60, value: parseFloat(block.dataset.amplitude) || 6 })
         .replace('class="prop-row ui-lay-slot-num"', `class="prop-row ui-lay-slot-num stk-hlb-amp-row" style="display:${_HLB_AMP_LABEL[block.dataset.lineStyle] ? 'flex' : 'none'};"`).replace('<span class="prop-label">', '<span class="prop-label" id="stk-hlb-amp-label">')}
-      ${layoutSlotNumberHTML({ id: 'stk-hlb-period-num', label: '주기', min: 6, max: 200, value: parseFloat(block.dataset.period) || 30 })
+      ${layoutSlotNumberHTML({ id: 'stk-hlb-period-num', label: 'Period', min: 6, max: 200, value: parseFloat(block.dataset.period) || 30 })
         .replace('class="prop-row ui-lay-slot-num"', `class="prop-row ui-lay-slot-num stk-hlb-wavy-row" style="display:${block.dataset.lineStyle === 'wavy' ? 'flex' : 'none'};"`)}
     </div>`;
     put('fill', fillSectionHTML({ prefix: 'stk-hlb-fill', removeWhy: '형광펜이 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'stk-hlb-color', hex: _stkHlShown, alpha: parseAlphaFromColor(_stkHlShown) }) }));
@@ -432,18 +432,18 @@ ${std ? /* ⑤ F5-a 197·130 — 늘 보이는 슬라이더 셋 걷음 = 표준 
   const _stkSpecials = [];
   if (_hlbSpecialHTML) _stkSpecials.push(sec('special', _hlbSpecialHTML, { title: 'Highlight' }));   // 선 형광펜 = Special «Highlight»(위 _hlbSpecialHTML 머리말)
   if (shape === 'burst' && !isCount) _stkSpecials.push(sec('special', `
-      ${/* 표준 슬롯 숫자(std128 W5 · 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변) */ layoutSlotNumberHTML({ id: 'stk-burst-teeth-num', label: '톱니 수', min: BURST_LIMITS.teeth.min, max: BURST_LIMITS.teeth.max, value: clampBurst({ teeth: block.dataset.burstTeeth }).teeth })}
-      ${layoutSlotNumberHTML({ id: 'stk-burst-depth-num', label: '톱니 깊이', min: BURST_LIMITS.depth.min, max: BURST_LIMITS.depth.max, value: clampBurst({ depth: block.dataset.burstDepth }).depth }).replace('aria-label="톱니 깊이"></div>', 'aria-label="톱니 깊이 %"><span class="prop-unit">%</span></div>')}
-      ${layoutSlotNumberHTML({ id: 'stk-burst-round-num', label: '끝 둥글기', min: ROUND_MIN, max: ROUND_MAX, value: clampRound(block.dataset.burstRound) }).replace('aria-label="끝 둥글기"></div>', 'aria-label="끝 둥글기 %"><span class="prop-unit">%</span></div>')}
+      ${/* 표준 슬롯 숫자(std128 W5 · 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변) */ layoutSlotNumberHTML({ id: 'stk-burst-teeth-num', label: 'Points', min: BURST_LIMITS.teeth.min, max: BURST_LIMITS.teeth.max, value: clampBurst({ teeth: block.dataset.burstTeeth }).teeth })}
+      ${layoutSlotNumberHTML({ id: 'stk-burst-depth-num', label: 'Depth', min: BURST_LIMITS.depth.min, max: BURST_LIMITS.depth.max, value: clampBurst({ depth: block.dataset.burstDepth }).depth }).replace('aria-label="Depth"></div>', 'aria-label="Depth %"><span class="prop-unit">%</span></div>')}
+      ${layoutSlotNumberHTML({ id: 'stk-burst-round-num', label: 'End radius', min: ROUND_MIN, max: ROUND_MAX, value: clampRound(block.dataset.burstRound) }).replace('aria-label="End radius"></div>', 'aria-label="End radius %"><span class="prop-unit">%</span></div>')}
       <div class="prop-row">
-        ${checkHTML({ id: 'stk-burst-ring', label: '안쪽 링', checked: (block.dataset.burstRing ?? 'on') === 'on' })}
+        ${checkHTML({ id: 'stk-burst-ring', label: 'Inner ring', checked: (block.dataset.burstRing ?? 'on') === 'on' })}
       </div>`, { title: 'Burst', id: 'stk-burst-section' }));
   if ((shape === 'circle' || shape === 'burst') && !isCount) _stkSpecials.push(sec('special', `
-      <div class="prop-row"><span class="prop-label">둘레 글자</span><input type="text" class="prop-input" id="stk-ring-text" maxlength="80" value="${escHtml(block.dataset.ringText || '')}" placeholder="TEST COMPLETED" title="둘레 글자 — 예: TEST COMPLETED" style="flex:1;min-width:0"></div>
-      ${/* data-own: 인증마크 둘레 글자 크기 — 소유표 size 로 가지만 Mark 절의 한 몸(dev B3 · 둘레 글자 바로 아래) */ layoutSlotNumberHTML({ id: 'stk-ring-size-num', label: '글자 크기', min: 5, max: 16, value: Math.round(parseFloat(block.dataset.ringTextSize) || 9) }).replace('class="prop-row ui-lay-slot-num"', 'class="prop-row ui-lay-slot-num" data-own="special:Mark"')
-        .replace('<span class="prop-label">글자 크기</span>', '<span class="prop-label" title="둘레 글자 크기">글자 크기</span>').replace('aria-label="글자 크기"', 'aria-label="둘레 글자 크기"')}${/* 167행 — «둘레 글자 크기» 가 라벨 칸에서 잘림 → 짧은 낱말 + title · aria-label 온 낱말(채팅 최대폭 6a300a8b2 꼴 · 부품 손 0) */ ''}
-      <div class="prop-color-row" data-own="special:Mark">${/* data-own: 둘레 글자 색 — 테두리 색·굵기는 std128 W5 로 Stroke 절(키 ringBorderColor/ringBorderW 그대로 · 이 칸 = ringTextColor 만) */ ''}<span class="prop-label">둘레 글자색</span>${colorFieldHTML({ idPrefix: 'stk-ring-bc', hex: block.dataset.ringTextColor || block.dataset.textColor || '#ffffff' })}</div>
-      <div class="prop-row"><span class="prop-label">작은 줄</span><input type="text" class="prop-input" id="stk-sub-text" maxlength="60" value="${escHtml(block.dataset.subText || '')}" placeholder="예: COMPLETED" style="flex:1;min-width:0"></div>`, { title: 'Mark', id: 'stk-mark-section' }));
+      <div class="prop-row"><span class="prop-label">Ring text</span><input type="text" class="prop-input" id="stk-ring-text" maxlength="80" value="${escHtml(block.dataset.ringText || '')}" placeholder="TEST COMPLETED" title="Ring text — e.g. TEST COMPLETED" style="flex:1;min-width:0"></div>
+      ${/* data-own: 인증마크 둘레 글자 크기 — 소유표 size 로 가지만 Mark 절의 한 몸(dev B3 · 둘레 글자 바로 아래) */ layoutSlotNumberHTML({ id: 'stk-ring-size-num', label: 'Ring size', min: 5, max: 16, value: Math.round(parseFloat(block.dataset.ringTextSize) || 9) }).replace('class="prop-row ui-lay-slot-num"', 'class="prop-row ui-lay-slot-num" data-own="special:Mark"')
+        .replace('<span class="prop-label">Ring size</span>', '<span class="prop-label" title="Ring text size">Ring size</span>').replace('aria-label="Ring size"', 'aria-label="Ring text size"')}${/* 167행 — «둘레 글자 크기» 가 라벨 칸에서 잘림 → 짧은 낱말 + title · aria-label 온 낱말(채팅 최대폭 6a300a8b2 꼴 · 부품 손 0) */ ''}
+      <div class="prop-color-row" data-own="special:Mark">${/* data-own: 둘레 글자 색 — 테두리 색·굵기는 std128 W5 로 Stroke 절(키 ringBorderColor/ringBorderW 그대로 · 이 칸 = ringTextColor 만) */ ''}<span class="prop-label" title="Ring text color">Ring color</span>${colorFieldHTML({ idPrefix: 'stk-ring-bc', hex: block.dataset.ringTextColor || block.dataset.textColor || '#ffffff' })}</div>
+      <div class="prop-row"><span class="prop-label">Subtext</span><input type="text" class="prop-input" id="stk-sub-text" maxlength="60" value="${escHtml(block.dataset.subText || '')}" placeholder="e.g. COMPLETED" style="flex:1;min-width:0"></div>`, { title: 'Mark', id: 'stk-mark-section' }));
   const _ringBW = Math.round(parseFloat(block.dataset.ringBorderW) || 0);
   const isMark = (shape === 'circle' || shape === 'burst') && !isCount;
   if (isMark) put('stroke', strokeSectionHTML({ prefix: 'stk-ring', noAlign: true, width: _ringBW, maxWidth: 12, widthId: 'stk-ring-bw-num', colorId: 'stk-ring-stk', on: _ringBW > 0,
@@ -468,7 +468,7 @@ ${std ? /* ⑤ F5-a 197·130 — 늘 보이는 슬라이더 셋 걷음 = 표준 
   const KEYS = ['kind', 'content', 'position', 'size', 'padding', 'appearance', 'typography', 'fill', 'stroke', 'effects'];
   const OPTS = {
     kind: { id: 'stk-fav-section', headTools: `
-        <button class="prop-action-btn" id="stk-fav-add" title="${FAV_ALLOWED_SHAPES.includes(shape) ? '현재 스티커 스타일을 즐겨찾기에 추가' : '이 스티커 꼴은 즐겨찾기에 못 넣어요(원·사각·톱니·글·형광펜·아이콘만)'}"${FAV_ALLOWED_SHAPES.includes(shape) ? '' : ' aria-disabled="true"'}
+        <button class="prop-action-btn" id="stk-fav-add" title="${FAV_ALLOWED_SHAPES.includes(shape) ? 'Add to favorites' : "This sticker type can't be a favorite"}"${FAV_ALLOWED_SHAPES.includes(shape) ? '' : ' aria-disabled="true"'}
           style="width:auto;padding:2px 8px;font-size:11px;${FAV_ALLOWED_SHAPES.includes(shape) ? '' : 'opacity:0.4;cursor:not-allowed;'}">★ 추가</button>` },
     position: (isText || isIcon || basic || isGlow || isCoin) ? { headTools: positionHeadToolsHTML({ prefix: isText ? 'stk-t' : isIcon ? 'stk-icon' : 'stk' }) } : {},   // 표준 Position P3 — 머리 [슬라이드](IAL 없음 · 옛도 없음) · S13 g2#12 — 이펙트·코인도 회전 칸(stk-rot-num)이 생겨 슬라이드 산다(옛 코인 막힘 걷음)
     stroke: isText ? { headTools: strokeHeadToolsHTML({ prefix: 'stk-t-stk', on: tStrokeWidth > 0 }) } : isMark ? { headTools: strokeHeadToolsHTML({ prefix: 'stk-ring', on: _ringBW > 0 }) }
@@ -883,7 +883,7 @@ ${std ? /* ⑤ F5-a 197·130 — 늘 보이는 슬라이더 셋 걷음 = 표준 
         : (pv.label || '');
       return `<button class="stk-fav-swatch" data-fav-idx="${i}" type="button" title="${_esc(p.shape)} 스티커 추가"`
         + ` style="background:${pv.bg};color:${pv.color || '#fff'};">`
-        + `${inner}<span class="stk-fav-del" data-fav-del="${i}" title="삭제">×</span></button>`;
+        + `${inner}<span class="stk-fav-del" data-fav-del="${i}" title="Delete">×</span></button>`;
     }).join('');
     // svg preview 주입 (innerHTML로 한 번에 못 넣음 — 따옴표 escape 회피)
     grid.querySelectorAll('.stk-fav-swatch').forEach((sw, i) => {
