@@ -41,7 +41,7 @@ test('L2 둘레 글자 크기 — id 그대로 · aria-label 긴 이름 · 라�
     return { n: !!n, aria: n?.getAttribute('aria-label'), title: row?.querySelector('.prop-label')?.getAttribute('title') || '' };
   });
   expect(r.n).toBe(true);
-  expect(r.aria).toBe('둘레 글자 크기');
-  expect(r.title).toContain('둘레 글자 크기');
+  expect(r.aria).toBe('Ring text size');   // ★기대 바뀜(s0pos 4fab5460f · 스티커 패널 낱말 영어 · 지디 15:1x · 단언 수 같음)
+  expect(r.title).toContain('Ring text size');   // ★기대 바뀜(s0pos 4fab5460f · 스티커 패널 낱말 영어 · 지디 15:1x · 단언 수 같음)
   expect(errs, errs.join('\n')).toEqual([]);
 });

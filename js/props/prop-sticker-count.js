@@ -99,7 +99,7 @@ function radiusOf(block) {
 const styleOf = (v) => (v === 'alpha' ? 'alpha' : v === 'icon' ? 'icon' : 'num');
 
 /* 글리프 단추 줄 — 이웃 단추와 같은 꼴(14px · viewBox 0 0 16 16 · 선 굵기 1.4). 그림은 도구의 표에서 온다(개발자 상수 — 사용자 글자가 아니다). */
-const GLYPH_TITLE = { 'chevron-right': '꺾쇠 (>)', check: '체크', 'arrow-right': '화살표', plus: '더하기', star: '별', dot: '점' };
+const GLYPH_TITLE = { 'chevron-right': 'Chevron', check: 'Check', 'arrow-right': 'Arrow', plus: 'Plus', star: 'Star', dot: 'Dot' };
 function glyphButtonsHTML(active) {
   const CS = window.CountSticker;
   if (!CS || !CS.GLYPH_NAMES) return '';
@@ -130,38 +130,38 @@ export function countSections(block) {
   return {
     kind: `
       <div class="prop-row">${/* A3(지디 261128 · g2#4) — 프리셋 = Type 띠 맨 위 select 한 줄(어노테이션·스티커 #stk-preset-select 꼴) · 옛 절 맨 아래 큰 단추 둘 걷음 · 값 = CountSticker.PRESETS 그대로 · title = 옵션(G5 가 맞댄다) */ ''}
-        <select class="prop-select" id="stk-count-presets" aria-label="프리셋" style="flex:1;min-width:0;">
-          <option value="">프리셋 선택...</option>
-          <option value="number" data-count-preset="number" title="번호 — 원 · 검정 배경 · 흰 숫자 (기본 꼴로 되돌린다 · 이 섹션의 마킹 전부)">번호</option>
-          <option value="point" data-count-preset="point" title="포인트 — 둥근 네모(모서리 25%) · 검정 배경 · 흰 꺾쇠 아이콘 + 흰 라벨 글자(라벨이 없을 때) (이 섹션의 마킹 전부)">포인트</option>
+        <select class="prop-select" id="stk-count-presets" aria-label="Preset" style="flex:1;min-width:0;">
+          <option value="">Choose preset…</option>
+          <option value="number" data-count-preset="number" title="Number">Number</option>
+          <option value="point" data-count-preset="point" title="Point">Point</option>
         </select>
       </div>
-      <div class="prop-row"><span class="prop-label">표기</span>
+      <div class="prop-row"><span class="prop-label">Style</span>
         <div class="prop-align-group" id="stk-count-style">
-          <button class="prop-align-btn${on(style === 'num')}" data-count-style="num" title="숫자 (1 · 2 · 3)">1</button>
-          <button class="prop-align-btn${on(style === 'alpha')}" data-count-style="alpha" title="알파벳 (A · B · C)">A</button>
-          <button class="prop-align-btn${on(isIcon)}" data-count-style="icon" title="아이콘 (번호 대신 아이콘 — 크기는 폰트 크기, 색은 글자색)">
+          <button class="prop-align-btn${on(style === 'num')}" data-count-style="num" title="Number">1</button>
+          <button class="prop-align-btn${on(style === 'alpha')}" data-count-style="alpha" title="Letter">A</button>
+          <button class="prop-align-btn${on(isIcon)}" data-count-style="icon" title="Icon">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/><polyline points="7 5.5 9.5 8 7 10.5"/></svg>
           </button>
         </div>
       </div>
-      <div class="prop-row" id="stk-count-glyph-row" style="display:${isIcon ? 'flex' : 'none'};"><span class="prop-label">아이콘</span>
+      <div class="prop-row" id="stk-count-glyph-row" style="display:${isIcon ? 'flex' : 'none'};"><span class="prop-label">Icon</span>
         <div class="prop-align-group" id="stk-count-glyph">
           ${glyphButtonsHTML(isIcon ? glyph : '')}
         </div>
       </div>
       <div class="prop-row" id="stk-count-icon-pick-row" style="display:${isIcon ? 'flex' : 'none'};">
-        <button class="prop-action-btn secondary" id="stk-count-icon-pick" style="width:100%;" title="아이콘 고르개에서 다른 아이콘을 고른다 (인터넷 연결 필요 · 고른 svg 는 걸러서 넣는다)">아이콘 고르기…</button>
+        <button class="prop-action-btn secondary" id="stk-count-icon-pick" style="width:100%;" title="Choose icon">Choose icon</button>
       </div>
-      <div class="prop-row"><span class="prop-label">모양</span>
+      <div class="prop-row"><span class="prop-label">Shape</span>
         <div class="prop-align-group" id="stk-count-shape">
-          <button class="prop-align-btn${on(shape === 'circle')}" data-count-shape="circle" title="원형">
+          <button class="prop-align-btn${on(shape === 'circle')}" data-count-shape="circle" title="Circle">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="5.5"/></svg>
           </button>
-          <button class="prop-align-btn${on(shape === 'square')}" data-count-shape="square" title="사각">
+          <button class="prop-align-btn${on(shape === 'square')}" data-count-shape="square" title="Square">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="2.5" width="11" height="11" rx="1"/></svg>
           </button>
-          <button class="prop-align-btn${on(shape === 'none')}" data-count-shape="none" title="투명 (숫자만)">
+          <button class="prop-align-btn${on(shape === 'none')}" data-count-shape="none" title="Transparent">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2 2"><circle cx="8" cy="8" r="5.5"/></svg>
           </button>
         </div>
@@ -173,20 +173,20 @@ export function countSections(block) {
     content: `
     <div id="stk-count-label-section">
       <div class="prop-row">
-        <textarea class="prop-textarea" id="stk-count-label" rows="2" placeholder="마커 옆에 붙는 글자 (비우면 라벨 없음)" aria-label="라벨 글자"></textarea>
+        <textarea class="prop-textarea" id="stk-count-label" rows="2" placeholder="Text beside the marker (empty = no label)" aria-label="Label"></textarea>
       </div>
-      <div class="prop-row"><span class="prop-label">위치</span>
-        <div class="prop-align-group" id="stk-count-label-pos">${/* rpqa g2#5 — 단추 넷이 라벨 옆 폭(≈119)에 28 넷+틈(124)이 안 들어가 넷째가 둘째 줄로 → 넷이 폭을 나눠 한 줄 */ ''}
-          <button class="prop-align-btn${on(labelPos === 'left')}" data-label-pos="left" style="flex:1 1 0;min-width:0" title="마커 왼쪽">
+      <div class="prop-row"><span class="prop-label" title="Label position">Label side</span>
+        <div class="prop-align-group" id="stk-count-label-pos" role="group" aria-label="Label position">${/* rpqa g2#5 — 단추 넷이 라벨 옆 폭(≈119)에 28 넷+틈(124)이 안 들어가 넷째가 둘째 줄로 → 넷이 폭을 나눠 한 줄 */ ''}
+          <button class="prop-align-btn${on(labelPos === 'left')}" data-label-pos="left" style="flex:1 1 0;min-width:0" title="Left">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="12" cy="8" r="2"/><line x1="2.5" y1="8" x2="7.5" y2="8"/></svg>
           </button>
-          <button class="prop-align-btn${on(labelPos === 'right')}" data-label-pos="right" style="flex:1 1 0;min-width:0" title="마커 오른쪽">
+          <button class="prop-align-btn${on(labelPos === 'right')}" data-label-pos="right" style="flex:1 1 0;min-width:0" title="Right">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="4" cy="8" r="2"/><line x1="8.5" y1="8" x2="13.5" y2="8"/></svg>
           </button>
-          <button class="prop-align-btn${on(labelPos === 'top')}" data-label-pos="top" style="flex:1 1 0;min-width:0" title="마커 위">
+          <button class="prop-align-btn${on(labelPos === 'top')}" data-label-pos="top" style="flex:1 1 0;min-width:0" title="Top">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="12" r="2"/><line x1="5" y1="5" x2="11" y2="5"/></svg>
           </button>
-          <button class="prop-align-btn${on(labelPos === 'bottom')}" data-label-pos="bottom" style="flex:1 1 0;min-width:0" title="마커 아래">
+          <button class="prop-align-btn${on(labelPos === 'bottom')}" data-label-pos="bottom" style="flex:1 1 0;min-width:0" title="Bottom">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="4" r="2"/><line x1="5" y1="11" x2="11" y2="11"/></svg>
           </button>
         </div>
@@ -197,29 +197,29 @@ export function countSections(block) {
     /* std128 W5 — 모서리는 사각에만 · 표준 Appearance 의 radius 칸으로(절 html 이 아니라 값 — prop-sticker.js 가 Opacity 와 «한 부품»에 넣는다 · 옛 슬라이더 stk-count-radius 걷음 · 값 = 한 변의 % · 키 countRadius) */
     appearanceRadius: shape !== 'square' ? null : { numberId: 'stk-count-radius-num', value: radiusPct, min: RADIUS_MIN, max: RADIUS_MAX },
     typography: `
-      ${layoutSlotNumberHTML({ id: 'stk-count-label-size-num', label: '라벨 크기', min: FS_MIN, max: FS_MAX, value: labelSize })}${/* rpqa g2#6 — 늘 보이는 슬라이더 stk-count-label-size 걷음(std128 W5 꼴 · 숫자 칸 id·범위·키 무변) */ ''}
-      <div class="prop-row"><span class="prop-label">라벨 굵기</span>
-        <select class="prop-select" id="stk-count-label-weight" aria-label="라벨 굵기">
+      ${layoutSlotNumberHTML({ id: 'stk-count-label-size-num', label: 'Label size', min: FS_MIN, max: FS_MAX, value: labelSize })}${/* rpqa g2#6 — 늘 보이는 슬라이더 stk-count-label-size 걷음(std128 W5 꼴 · 숫자 칸 id·범위·키 무변) */ ''}
+      <div class="prop-row"><span class="prop-label">Label weight</span>
+        <select class="prop-select" id="stk-count-label-weight" aria-label="Label weight">
           ${labelWeightOptions(labelWeight)
             .map(([w, t]) => `<option value="${w}"${labelWeight === w ? ' selected' : ''}>${t}</option>`).join('')}
         </select>
       </div>
       <div class="prop-color-row" data-own="typography">${/* A1(지디 261128 · g2#7) — 라벨 글자색 = Typography(라벨 크기·굵기 옆) · 옛 Fill · id·키 무변 */ ''}
-        <span class="prop-label">라벨 색</span>
+        <span class="prop-label">Label color</span>
         ${colorFieldHTML({ idPrefix: 'stk-clabel', hex: labelColor, alpha: parseAlphaFromColor(labelColor) })}
       </div>`,
     special: [['Marking', `
-      <div class="prop-row" title="켜면 모양·크기·폰트·색이 이 섹션의 마킹 전부에 적용된다 (끄면 고른 것만)">
-        ${checkHTML({ id: 'stk-count-group', label: '섹션 전체', checked: _groupOn, attrs: 'aria-label="섹션 전체에 적용" title="켜면 모양·크기·폰트·색이 이 섹션의 마킹 전부에 적용된다 (끄면 고른 것만)"' })}
+      <div class="prop-row" title="Apply to section">
+        ${checkHTML({ id: 'stk-count-group', label: 'Apply to section', checked: _groupOn, attrs: 'aria-label="Apply to section" title="Apply to section"' })}
       </div>
-      <div class="prop-row" id="stk-count-start-row" style="display:${isIcon ? 'none' : 'flex'};"><span class="prop-label">시작 번호</span>
-        <input type="number" class="prop-number" id="stk-count-start" min="${START_MIN}" max="${START_MAX}" step="1" value="${start}" title="이 섹션의 첫 번호 (알파벳 표기에서는 1 = A)">
+      <div class="prop-row" id="stk-count-start-row" style="display:${isIcon ? 'none' : 'flex'};"><span class="prop-label" title="Start number">Start</span>
+        <input type="number" class="prop-number" id="stk-count-start" min="${START_MIN}" max="${START_MAX}" step="1" value="${start}" aria-label="Start number" title="Start number">
       </div>
       <div class="prop-row" id="stk-count-renumber-row" style="display:${isIcon ? 'none' : 'flex'};">
         <!-- ★1017t1j3 — 사람의 삭제 경로(마커 하나 Delete · ⌘A→Delete · deleteBlock)는 이제 자동으로 당긴다
              (js/count-sticker-tool.js countStickerRenumberSections). 이 단추는 그 경로가 못 닿는 자리를
              위해 ⛔지우지 않고 남긴다 — 붙여넣기·되돌리기·옛 저장본처럼 번호가 비어 «남은» 경우용. -->
-        <button class="prop-action-btn" id="stk-count-renumber" title="붙여넣기·되돌리기·옛 저장본처럼 번호가 비어 남았을 때 1부터 다시 매긴다">번호 다시 매기기</button>
+        <button class="prop-action-btn" id="stk-count-renumber" title="Renumber">Renumber</button>
       </div>`, { id: 'stk-count-section' }]],
   };
 }

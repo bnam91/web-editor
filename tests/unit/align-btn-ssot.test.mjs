@@ -352,7 +352,7 @@ test('C3 ★이름이 «정확히» 그 6개다 — 집합 완전 일치 (여분
 const TEXT_ALIGN_KEPT = [
   ['js/props/prop-iconify.js', ['좌측 정렬', '중앙 정렬', '우측 정렬']],
   ['js/props/prop-chat.js',    ['좌측 정렬', '우측 정렬']],
-  ['js/props/prop-sticker.js', ['왼쪽', '가운데', '오른쪽']],
+  ['js/props/prop-sticker.js', ['Align left', 'Align center', 'Align right']],   // ★기대 바뀜(s0pos 741b78aa1 SP · 스티커 낱말 영어 · 지디 15:1x · 단언 수 같음)
 ];
 
 test('C4 ★텍스트정렬 이름은 «안 건드렸다»', () => {
