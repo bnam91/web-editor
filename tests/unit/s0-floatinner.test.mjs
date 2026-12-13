@@ -2,6 +2,7 @@
  *   floatAlignRowHTML chain 옵션(기본 = 옛 바이트) · 안 담는 떠 있는 블럭 = 옛 바이트
  *   옛 바이트 = 부모 커밋 105cc2f18(top/0914-S0-FROZEN) 출력의 sha256 앞 16자(그 커밋에서 잰 값 · git 없이 돈다) */
 import test from 'node:test';
+import { p13back } from './_p13-back.mjs';   // ★기대 바뀜(공용 P13 · f4 COMMON-P13-WORDS cd139c32): 일부러 바꾼 낱말만 옛 글로 되돌려 견줌(그 밖 바이트 = 한 글자도 같아야)
 import assert from 'node:assert/strict';
 import fs from 'fs';
 import vm from 'node:vm';
@@ -28,9 +29,9 @@ test('FI1 기본 부름 = 부모 커밋 바이트 그대로(floatAlignRowHTML·f
   const PARENT = { def: '5f31cd5d7328af30', inner: '900b1e852f910afd', v0: '45d11d6d19dd8380', why: 'bc9dd1b903923440', dis: '7bcb4a6ca5531d01', live: '69eab76b20839cb0', floatPlain: '3e2a7b635e97c3cc', floatFrame: '67df5d8763413e06' };
   /* ★기대 바뀜(0.9.15 공용 · 정답지 216dba60b 09 · 지디): 고르는 정렬 단추(alignBtn active 넘김) = aria-pressed 덧 → 해시 새 값 ·
      부모 바이트 지킴 = .prop-align-btn 의 aria-pressed 만 걷은 산출이 PARENT 그대로(둘째 단언) */
-  assert.deepEqual(Object.fromEntries(Object.entries(now).map(([k, v]) => [k, sha(v)])), { def: '9a4a4668ee35cf17', inner: 'dfaac4ecfaf10355', v0: 'd1826dbd953db513', why: 'e078bea07e01176b', dis: 'e2c7860b51b4522b', live: '23ab096c3ef9184a', floatPlain: 'ec7719bcab46b97d', floatFrame: '83da281aeaa7026d' });
+  assert.deepEqual(Object.fromEntries(Object.entries(now).map(([k, v]) => [k, sha(p13back(v))])), { def: '9a4a4668ee35cf17', inner: 'dfaac4ecfaf10355', v0: 'd1826dbd953db513', why: 'e078bea07e01176b', dis: 'e2c7860b51b4522b', live: '23ab096c3ef9184a', floatPlain: 'ec7719bcab46b97d', floatFrame: '83da281aeaa7026d' });
   const unpress = (x) => x.replace(/(<button[^>]*?class="prop-align-btn[^"]*"[^>]*?) aria-pressed="(?:true|false)"(?=[^>]* aria-label=)/g, '$1');
-  assert.deepEqual(Object.fromEntries(Object.entries(now).map(([k, v]) => [k, sha(unpress(v))])), PARENT, '★aria-pressed 밖 바이트가 바뀌었다');
+  assert.deepEqual(Object.fromEntries(Object.entries(now).map(([k, v]) => [k, sha(unpress(p13back(v)))])), PARENT, '★aria-pressed 밖 바이트가 바뀌었다');
   assert.equal(H.floatAlignRowHTML({ chain: true }), H.floatAlignRowHTML());
   assert.equal(n(now.floatPlain, CHAIN), 1, '★양성대조 — 안 담는 떠 있는 블럭 = 정렬 한 줄 · 사슬 하나');
 });

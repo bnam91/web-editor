@@ -3,6 +3,7 @@
  *   B2 inline 켠 꼴 = W 칸 하나가 줄 폭(빈 H 칸 없음) · W 칸 안 select(id·aria 그대로) · 둘째 layout-mode 줄 없음
  * 소스를 vm 에 올려 «진짜로» 부름(layout-section-shapes 와 같은 꼴) · 바탕 = git 객체 9670432fc 의 같은 파일 */
 import test from 'node:test';
+import { p13back } from './_p13-back.mjs';   // ★기대 바뀜(공용 P13 · f4 COMMON-P13-WORDS cd139c32): 일부러 바꾼 낱말만 옛 글로 되돌려 견줌(그 밖 바이트 = 한 글자도 같아야)
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -29,7 +30,7 @@ const CASES = [
 test('B1 inline 안 켠 꼴 = 9670432fc 와 바이트 같음(다른 패널 무변)', { skip: !BASE && '바탕 객체 없음' }, () => {
   const hugBack = (h) => h.replace(/ readonly aria-disabled="true" title="높이는 내용이 정해요\(Hug\) — 비율 사슬 막힘"/g, ' disabled title="높이는 내용이 정해요(Hug) — 비율 사슬 막힘"');   // ★기대 바뀜(S1 덧 · DISABLED-TEXT-INPUT-TO-ARIA-01): Hug 칸 = readonly + aria-disabled · 그 한 자리만 되돌리면 바탕 바이트
   const s1n = (h) => h.replace(/ (?:·|—) (?:drag to change|좌우로 끌면 바뀐다)"/g, ' §DRAG"').replace(/(title|aria-label)="(?:Padding|Horizontal padding|Vertical padding|Left padding|layout-pad-[a-z]+)( §DRAG)?"/g, '$1="§PAD$2"').replace(/title="(?:Horizontal padding|Vertical padding) — /g, 'title="');   // ★기대 바뀜(S1-add · 지디 실클릭 ①②): 끌기 title «X · drag to change» 한 꼴 · 패딩 칸 이름 Horizontal/Vertical padding(옛 칸 키 샘 걷음) — 그 값만 두 쪽 같은 자리표로 접고 그 밖 바이트 같음
-  for (const c of CASES) assert.equal(s1n(hugBack(NOW.layoutSizeRowHTML(c))), s1n(BASE.layoutSizeRowHTML(c)), `꼴 ${c.prefix}`);
+  for (const c of CASES) assert.equal(s1n(hugBack(p13back(NOW.layoutSizeRowHTML(c)))), s1n(BASE.layoutSizeRowHTML(c)), `꼴 ${c.prefix}`);
 });
 
 test('B2 inline 켠 꼴 — W 칸 하나 = 줄 폭 · select 가 W 칸 안 · layout-mode 줄 없음', () => {

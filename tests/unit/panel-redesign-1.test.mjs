@@ -138,7 +138,7 @@ test('R5a 패딩 새 이름 — 블럭 줄 «상하패딩·좌우패딩·좌측�
   assert.match(src['prop-text-template'], /layoutSizeRowHTML\(\{ prefix: 'txt-label-padx', one: \{ id: 'txt-label-padx-number', label: '태그 좌우'/, '★태그 알약 여백 = 짧은 라벨 «태그 좌우»(시안 v9 · Q24)');
   /* Q27 — 뜻이 다른 줄은 그대로 */
   assert.match(stripComments(readSrc(ROOT, 'js/props/prop-section.js')), /bId: 'sec-padb-number'/);   // ★기대 바뀜(표준 Layout 슬롯 라벨 영어 · 탑 워커 261125 · std128-w6) → ★기대 바뀜(현빈 12781 · 시안 layout_v1.23·70): 아래 = Individual padding 아래 칸(aria Bottom padding)
-  assert.match(stripComments(readSrc(ROOT, 'js/props/prop-grid.js')), /위아래 여백/);
+  assert.match(stripComments(readSrc(ROOT, 'js/props/prop-grid.js')), /Vertical padding — top and bottom padding of all cells/);   // ★기대 바뀜(공용 P13 · f4 ⑧ «위아래 여백 — 모든 칸…» → 영어 · 뜻 다른 줄 그대로 = 그 낱말)
 });
 
 test('R5b 텍스트 좌우패딩 — 잠금 = 한 줄(#txt-ph-*) · 풂 = 그 줄 비우고 좌측·우측 줄 · 잠금은 data-pad-x-linked 로 저장 · 옛 저장본은 좌 = 우', () => {
@@ -269,7 +269,7 @@ test('R18 blockTemplateSection — 붙는 조건 · 마크업 · 저장 함수',
   const blk = { matches: (s) => s === '.text-block' }, secEl = { matches: () => false };
   const t = blockTemplateSection(blk, [sec('fill', 'f')]);
   assert.equal(t?.key, 'template');
-  assert.match(t.html, /id="blk-tpl-form" hidden>[\s\S]*id="blk-tpl-name" placeholder="템플릿 이름"[\s\S]*id="blk-tpl-folder"[\s\S]*id="blk-tpl-tags" placeholder="태그 \(쉼표 구분\)"[\s\S]*id="blk-tpl-save">블록 템플릿으로 저장</);
+  assert.match(t.html, /id="blk-tpl-form" hidden>[\s\S]*id="blk-tpl-name" placeholder="템플릿 이름"[\s\S]*id="blk-tpl-folder"[\s\S]*id="blk-tpl-tags" placeholder="태그 \(쉼표 구분\)"[\s\S]*id="blk-tpl-save">Save as block template</);   // ★기대 바뀜(공용 P13 · f4 ③ «블록 템플릿으로 저장» → «Save as block template» · 폼 칸 글 = 표 밖 제안 = 한글 그대로)
   assert.match(t.headTools, /id="blk-tpl-toggle"[^>]*aria-expanded="false"/);
   assert.equal(blockTemplateSection(blk, [sec('template', 'mine')]), null, '★한 패널에 Template 절 둘');
   assert.equal(blockTemplateSection(secEl, []), null, '★블럭 아닌 것(섹션 등)에 붙었다');
