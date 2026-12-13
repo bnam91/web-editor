@@ -77,7 +77,7 @@ test('O0 전제 — 새 그리드엔 외곽선이 없다(네 변 0px · 키 없�
       icon: [...g.querySelectorAll('svg')].map(s => s.getAttribute('width')) };
   });
   expect(lay, '패널에 #grd-outline-group 이 있다').not.toBeNull();
-  expect(lay.title).toBe('블럭 외곽선');
+  expect(lay.title).toBe('Block Outline');
   expect(lay.n, '단추 여섯(위·아래·왼쪽·오른쪽·사방·없음)').toBe(6);
   expect(lay.tops.length, `★한 줄이어야 한다 — 단추 윗변이 ${lay.tops.join(',')}`).toBe(1);
   expect(lay.rightMax, '★패널 오른쪽 밖으로 안 나간다').toBeLessThanOrEqual(lay.bodyRight);

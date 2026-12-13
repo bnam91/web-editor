@@ -320,7 +320,7 @@ function _wireExportFold() {
   if (!tog || !form) return;
   tog.addEventListener('click', () => {
     const open = form.hidden; form.hidden = !open;
-    tog.innerHTML = open ? _M8 : _P8; tog.setAttribute('aria-expanded', String(open)); tog.title = open ? 'Export 접기' : 'Export 펼치기';
+    tog.innerHTML = open ? _M8 : _P8; tog.setAttribute('aria-expanded', String(open)); tog.title = open ? 'Collapse export' : 'Expand export';
   });
 }
 
@@ -351,28 +351,28 @@ export function showPageProperties() {
       sec('padding', `
       ${layoutPadSlotHTML({ xId: 'page-padx-number', yId: 'page-pady-number', x: padX, y: padY, max: 200, std: true })}   <!-- ★표준 Layout 패딩 슬롯(C3) — 옛 슬라이더 둘 걷음 · id·범위 무변 -->
       <div class="prop-row">   <!-- ★지디 확정(현빈 OK live 75 · 12601 «표준 개념(Padding) = Design» · Figma 페이지 패널 Component 없음) — «에셋블록 제외» = Padding 곁 · 페이지 Content 절 0 -->
-        ${checkHTML({ id: 'page-padx-asset', label: '에셋블록 제외', checked: padXExcludesAsset })}   <!-- 현빈 261123 «온/오프 = 체크» -->
+        ${checkHTML({ id: 'page-padx-asset', label: 'Exclude asset blocks', checked: padXExcludesAsset })}   <!-- 현빈 261123 «온/오프 = 체크» -->
       </div>
 `, { std: true }),
       sec('special', `
       <!-- data-own=special:Layout Guide: 그리드 가이드 «보기 보조» 켬/끔·색 — 칠하는 색(Fill)이 아니다(현빈 ② Grid 한 절) -->
       <div data-own="special:Layout Guide">   <!-- data-own: 그리드 가이드 «보기 보조» 켬/끔·색 — 칠하는 색(Fill)이 아니다(현빈 ② Grid 한 절) -->
       <div class="prop-row">   <!-- ★305 ⓑ 현빈 11-30 — 체크 줄 + 색 줄 → 한 줄 [체크 + 라벨] … [색 칸](오른쪽 끝 · hex 숨김 = css [data-own="special:Layout Guide"]) · id 무변 -->
-        ${checkHTML({ id: 'page-grid-on', label: '그리드 가이드' })}   <!-- 현빈 261123 «온/오프 = 체크» -->
+        ${checkHTML({ id: 'page-grid-on', label: 'Grid guide' })}   <!-- 현빈 261123 «온/오프 = 체크» -->
         ${colorFieldHTML({ idPrefix: 'page-grid', hex: gridColorHex, alpha: readGridAlpha() })}
         <button type="button" class="prop-chain-btn${_gridOptsOpen ? ' active' : ''}" id="page-grid-opts-btn" data-part="end-slot" aria-pressed="${_gridOptsOpen}" aria-controls="page-grid-opts" aria-label="Columns and gutter" title="Columns">${LAY_ALL_ICON}</button>   <!-- ★layoutguide_v1.4(현빈 12702 · 8910 8de8ac0f5) — «그리드 가이드» 줄 끝 엔드슬롯 = «칼럼 · 거터» 줄 여닫이(Individual padding 단추와 같은 그림) · 체크 = 켜고 끄기만 · 여닫이 = 메모리(저장 0 · 13664) -->
       </div>
       <!-- (옛 색 줄 자리 · 305 에서 위 줄로) 307 — 표준 줄에 담아 아래 틈 6(색 칸만 따로면 0) -->   <!-- 현빈 QA 1642 ⑥ — 색 코드 + 불투명도(표준 colorField · Fill 줄 꼴) · 옛 스와치 줄 대신(체크 줄엔 hex·% 칸이 안 든다 211px) · id page-grid-color 그대로 -->
       <!-- ★칼럼·거터 «한 줄»(2026-09-08 현빈) · 거터 슬라이더 버림(숫자칸이 같은 값) · 프리셋 [6][12] 는 현빈 스케치. 307 뒤 = 절 몸 폭 안에서 라벨 내용폭 + 숫자칸 둘이 남는 폭 나눔(넘침 0 · 옛 끝 칼럼 쓰기 걷음) -->
       <div class="prop-row" id="page-grid-opts">   <!-- 306 그리드 가이드 «바로 밑»(패딩 비주얼 밑이면 패딩 것처럼 보였다) · 꺼짐이면 숨김(syncGridDisabled) · 307 절 몸 폭(183) — 라벨 내용폭 · 숫자칸이 남는 폭 나눔(css #page-grid-opts) -->
-        <span class="prop-label prop-label--narrow">칼럼</span>
+        <span class="prop-label prop-label--narrow">Columns</span>
         <div class="prop-type-group" id="page-grid-col-presets">
           <button class="prop-preset-btn prop-type-btn" data-cols="6">6</button>
           <button class="prop-preset-btn prop-type-btn" data-cols="12">12</button>
         </div>
-        <input type="number" class="prop-number" id="page-grid-cols" min="2" max="24" value="12" title="칼럼 수 (2~24, 직접 입력)">
-        <span class="prop-label prop-label--narrow">거터</span>
-        <input type="number" class="prop-number" id="page-grid-gut" min="0" max="80" value="10" title="칼럼 사이 간격(px)">
+        <input type="number" class="prop-number" id="page-grid-cols" min="2" max="24" value="12" title="Number of columns (2–24)">
+        <span class="prop-label prop-label--narrow">Gutter</span>
+        <input type="number" class="prop-number" id="page-grid-gut" min="0" max="80" value="10" title="Gap between columns (px)">
       </div>
       </div>
       <!-- ★패딩 비주얼 — 그리드 가이드 «바로 아래». 둘 다 「편집 보조」라 같은 절이 맞다.
@@ -382,18 +382,18 @@ export function showPageProperties() {
       <!-- data-own=special:Layout Guide: 패딩 «보기 보조» 켬/끔·색 — 패딩 값(Padding)이 아니다(현빈 ② Grid 한 절) -->
       <div data-own="special:Layout Guide">   <!-- data-own: 패딩 «보기 보조» 켬/끔·색 — 패딩 값(Padding)이 아니다 -->
       <div class="prop-row">   <!-- ★305 ⓑ — 위와 같은 한 줄 -->
-        ${checkHTML({ id: 'page-pad-hint-on', label: '패딩 비주얼' })}   <!-- 현빈 261123 «온/오프 = 체크» -->
+        ${checkHTML({ id: 'page-pad-hint-on', label: 'Padding guide' })}   <!-- 현빈 261123 «온/오프 = 체크» -->
         ${colorFieldHTML({ idPrefix: 'page-pad-hint', hex: padHintColorHex, alpha: readPadHintAlpha() })}
       </div>
       <!-- (옛 색 줄 자리 · 305 에서 위 줄로) 현빈 QA 1642 ⑥ — 위와 같은 꼴 · id page-pad-hint-color 그대로 -->
       </div>
       <div class="prop-row">   <!-- ★현빈 12662 — 참고 이미지 줄 = Export 폼 → Layout Guide 절 끝(보기 보조 · id spl-*·배선 그대로 · 저장 0) · 현빈 QA 1642 ③④ — 라벨 · 숫자 뱃지 · [접기][펼치기] 한 줄(옛 «연결된 참고 이미지 N개» 줄 걷음) -->
-        <span class="prop-label">참고 이미지</span>
-        <span class="prop-count-badge" id="spl-link-count" title="연결된 참고 이미지 수">0</span>
+        <span class="prop-label">Reference images</span>
+        <span class="prop-count-badge" id="spl-link-count" title="Linked reference images">0</span>
         <span class="prop-row-fill" style="flex:1" aria-hidden="true"></span>
         <div class="prop-type-group">
-          <button class="prop-type-btn" id="spl-collapse-all">접기</button>
-          <button class="prop-type-btn" id="spl-expand-all">펼치기</button>
+          <button class="prop-type-btn" id="spl-collapse-all">Collapse</button>
+          <button class="prop-type-btn" id="spl-expand-all">Expand</button>
         </div>
       </div>
 `, { title: 'Layout Guide', std: true, fold: 'open' }),   /* ★layoutguide_v1.3(현빈 12385 «모든 절 엔드슬롯 접기») — 머리 끝 공용 접기 · 처음 펼침 · 상태 = wireFolds 메모리(저장 0) */   /* ★옛 «Grid» → «Layout Guide»(현빈 9510 · 0.9.13 214행 · 시안 «[Special] Layout guide» 등록 누락 · 표기 = 낱말 대문자 규칙(지디 261124 (가)) · id·키 무변) */
@@ -413,7 +413,7 @@ export function showPageProperties() {
       </div>
       <button class="prop-export-btn" id="page-export-all-btn">전체 섹션 내보내기</button>
       </div>
-`, { headTools: `<button type="button" class="prop-chain-btn" id="page-export-toggle" title="Export 펼치기" aria-expanded="false" aria-controls="page-export-form">${_P8}</button>` }),
+`, { headTools: `<button type="button" class="prop-chain-btn" id="page-export-toggle" title="Expand export" aria-expanded="false" aria-controls="page-export-form">${_P8}</button>` }),
     ],
     panel: 'page',   /* _section-spec SECTION_ORDER_EXCEPT.page — Export 가 Layout Guide(special) 아래(현빈 16:42 ⑧ · 탑 261126 OK) */
   });
@@ -633,7 +633,7 @@ export function showPageProperties() {
       const none = t === 0;
       for (const b of [splCollapse, splExpand]) {
         b.disabled = none;
-        b.title = none ? '연결된 참고 이미지가 없습니다' : '';
+        b.title = none ? 'No linked reference images' : '';
       }
       /* ★혼합(일부만 접힘)이면 «둘 다» 불을 끈다 — 라디오처럼 생긴 버튼이 한쪽만 켜져 있으면
            「전부 접혀 있다」는 거짓말이 된다. c===t 접기 / c===0 펼치기 / 그 사이는 무표시. */

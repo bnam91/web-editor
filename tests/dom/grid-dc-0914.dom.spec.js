@@ -51,10 +51,10 @@ const color = (page, id, v) => async () => { await page.locator('#' + id).evalua
 test('T1 «대상» 고르개 — 블럭만 = 둘 · 칸 고르면 다섯(처음 = 칸) · 옛 스코프칩 0', async ({ page }) => {
   const errs = await scene(page, { addr: null });
   const opts = () => page.locator('#grd-target option').evaluateAll((os) => os.map((o) => [o.value, o.textContent.trim()]));
-  expect(await opts()).toEqual([['block', '그리드 블럭'], ['all', '모든 칸']]);
+  expect(await opts()).toEqual([['block', 'Grid block'], ['all', 'All cells']]);
   await expect(page.locator('#grd-target')).toHaveValue('block');
   await page.evaluate((a) => { const g = document.getElementById('kG'); window.grdSetActiveLine(g, a); window.showGridProperties(g, a); }, SEL);
-  expect(await opts()).toEqual([['block', '그리드 블럭'], ['all', '모든 칸'], ['row', 'Row 2'], ['col', 'Column B'], ['cell', '칸 B2']]);
+  expect(await opts()).toEqual([['block', 'Grid block'], ['all', 'All cells'], ['row', 'Row 2'], ['col', 'Column B'], ['cell', '칸 B2']]);
   await expect(page.locator('#grd-target')).toHaveValue('cell');
   expect(await page.locator('[id^="grd-scope-"], #grd-cell-toggle, #grd-cellall-toggle').count(), '★옛 칩·접이 머리').toBe(0);
   expect(errs).toEqual([]);
