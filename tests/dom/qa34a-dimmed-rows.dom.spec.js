@@ -75,7 +75,7 @@ test('3 그림 든 에셋 Image 줄 눈 = aria-disabled + «이미지 숨기기�
   await rpTabFor(page, '#asset-img-fill-eye', 'design'); await panelStill(page);
   const r = await page.evaluate(() => { const e = document.getElementById('asset-img-fill-eye'); return e && { aria: e.getAttribute('aria-disabled'), t: e.title, wT: e.parentElement.title, wTag: e.parentElement.tagName, pressed: e.getAttribute('aria-pressed') }; });
   expect(r, '#asset-img-fill-eye 없음').toBeTruthy();
-  expect([r.aria, r.t, r.wT, r.wTag]).toEqual(['true', '이미지 숨기기는 다음 판', '이미지 숨기기는 다음 판', 'SPAN']);
+  expect([r.aria, r.t, r.wT, r.wTag]).toEqual(['true', 'Hiding images comes later', 'Hiding images comes later', 'SPAN']);
   const before = await page.evaluate(() => document.getElementById('qa34aB').outerHTML), h0 = await tip(page);
   const c = await center(page, '#asset-img-fill-eye'); await page.mouse.click(c.x, c.y); await panelStill(page);
   const a = await page.evaluate(() => { const b = document.getElementById('qa34aB'), i = b.querySelector('img.asset-img'); return { html: b.outerHTML, src: !!b.dataset.imgSrc, painted: !!i && getComputedStyle(i).display !== 'none' && getComputedStyle(i).visibility !== 'hidden', hid: b.hasAttribute('data-fill-hidden') || b.hasAttribute('data-img-hidden'), pressed: document.getElementById('asset-img-fill-eye').getAttribute('aria-pressed') }; });
