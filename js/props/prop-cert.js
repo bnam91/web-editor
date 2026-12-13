@@ -52,6 +52,7 @@ export function showCertProperties(block) {
        Effects = 이펙트(id crt-fx-section) · special «Callouts» = 지시선 글 토글 + 크기·색(⑰ⓓ 맨 아래 한 절 · id crt-callouts-section). */
   const isGrid = st.mode === 'grid';
   renderPanel(block, {
+    panel: 'padBeforeLayout',
     header: blockHeaderHTML({ icon: _ICON, name: block.dataset.layerName, defaultName: 'Documents', crumb: window.getBlockBreadcrumb ? window.getBlockBreadcrumb(block) : '', id: block.id }),
     sections: [
       sec('kind', `
