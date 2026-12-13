@@ -3391,6 +3391,7 @@ function _bindFrameFlowDrop(ss) {
            ⛔BLOCK_SEL 상수에 넣지 «않는다» — 그 상수는 querySelectorAll 로도 쓰여서
              row 추출 경로가 «중첩된 프레임까지» 통째로 긁어낸다. 판정에만 더한다. */
         const _isFrameDrop = src.classList.contains('frame-block');
+        _fitFrameGridToFreeFrame(src, inner);   // PARITY 5 — makeAbsolute 가 폭을 px 로 굳히기 «전»
         if ((src.matches?.(BLOCK_SEL) || _isFrameDrop) && src.style.position !== 'absolute') {
           const existingBlocks = [...inner.querySelectorAll(BLOCK_SEL)].filter(b => b !== src);
           const nextY = existingBlocks.reduce((maxY, b) => {
@@ -3458,6 +3459,7 @@ function _bindFrameFlowDrop(ss) {
     const _fromFrame = _fromKids?.isConnected ? _fromKids.closest('.frame-block') : null;
     if (_fromFrame && window.refreshLayerFrames) window.refreshLayerFrames([_fromFrame, ss]); else window.buildLayerPanel();
     dragState.dragSrc = null;
+    if (src?.classList.contains('frame-block') && src.classList.contains('selected') && document.getElementById('ss-width-num')) window.showFrameProperties?.(src);   // PARITY 5 덧 — 놓으며 바뀐 폭·자리를 패널에(overlay-handles 리사이즈 끝과 같은 줄)
   };
   /* 66행 — 레이어 패널 넣기 입구: 캔버스와 같은 받기 몸. before = 그 앞에 넣을 직계 자식(없으면 끝) · 거절이면 false(DOM·기록 손 0) */
   ss._acceptIntoFrame = (src, before) => {
@@ -3550,6 +3552,18 @@ function restoreFlowFillWidth(el) {
   el.style.width = m.s;
   if (m.d == null) delete el.dataset.width; else el.dataset.width = m.d;
   return true;
+}
+/* PARITY 5(지디 261213) — 프레임 그리드도 옛 그리드처럼 자유 프레임 폭의 80% 로 든다(꽉 차면 T-088 클램프로 좌우 끌기가 죽는다). 셈 = grid-block.js freeFrameAutoWidth 한 곳.
+   앞 자유 프레임에서 맞춘 폭이면 원래 폭으로 되돌린 뒤 새 프레임 기준으로 다시 맞춘다 · 사람이 정한 폭(px)은 그대로. */
+function _fitFrameGridToFreeFrame(host, frame) {
+  if (!window.isFrameGridHost?.(host)) return;
+  restoreFlowFillWidth(host);
+  const s0 = host.style.width, d0 = host.dataset.width;
+  if (s0 && s0 !== '100%') return;
+  const w = window.freeFrameAutoWidth?.(frame);
+  if (!w) return;
+  host.style.width = w + 'px'; host.dataset.width = String(w);
+  _markFlowFill(host, s0, d0);
 }
 window.restoreFlowFillWidth = restoreFlowFillWidth;   // 레이어 패널 빼기 길(layer-panel.js _dropFreeCoords)
 
