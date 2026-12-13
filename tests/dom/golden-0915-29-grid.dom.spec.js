@@ -292,7 +292,7 @@ const ROWS = [
   "part": "secAdd(머리 … 더보기 메뉴 항목 · Design MORE_ICON"
  },
  {
-  "sec": "special:Block Outline",
+  "sec": "special:Outer stroke",
   "sub": null,
   "f": "ctgt:23 grd-outline-on(블럭 외곽선 머리 ＋/−)",
   "ids": [
@@ -304,7 +304,7 @@ const ROWS = [
   "part": "secAdd(toggle)"
  },
  {
-  "sec": "special:Block Outline",
+  "sec": "special:Outer stroke",
   "sub": null,
   "f": "ctgt:24 grd-outline-group(위·오른·아래·왼·사방·없음 = edgeSelect)",
   "ids": [
@@ -318,7 +318,7 @@ const ROWS = [
   "part": "edgeSelect(표준 Stroke 부품 · 그대로)"
  },
  {
-  "sec": "special:Block Outline",
+  "sec": "special:Outer stroke",
   "sub": null,
   "f": "ctgt:25 grd-outline-stroke-*(굵기 등 strokeSectionHTML) · grd",
   "ids": [
@@ -331,7 +331,7 @@ const ROWS = [
   "part": "표준 Stroke 부품 + colorRow"
  },
  {
-  "sec": "special:Cell Lines",
+  "sec": "special:Cell lines",
   "sub": null,
   "f": "ctgt:26 grd-rule-on(칸 사이 줄 머리 ＋/−)",
   "ids": [
@@ -343,7 +343,7 @@ const ROWS = [
   "part": "secAdd(toggle)"
  },
  {
-  "sec": "special:Cell Lines",
+  "sec": "special:Cell lines",
   "sub": null,
   "f": "ctgt:27 grd-{col,row}rule-{all,w,inset,span,color,hex}",
   "ids": [

@@ -3015,7 +3015,7 @@ function _grdOutlineSectionHtml(block) {
   const o = gridBlockOutline(block), anyOn = GRID_OUTLINE_SIDES.some((sd) => o.on[sd]);
   return `
     <div class="prop-section" data-scope="block">
-      ${_grdSubHeadHtml('grd-outline-on', 'Block Outline', anyOn, `Outer edges of the block — separate from cell borders and cell lines · ${o.own ? `Weight and color below (now ${o.width}px) · replaces the cell edge on that side (leave weight empty to follow All cell borders)` : `Weight, color and style follow All cell borders (now ${o.width}px ${o.style})`}`, 'Outer stroke', 'Add stroke', 'Remove stroke')}
+      ${_grdSubHeadHtml('grd-outline-on', 'Outer stroke', anyOn, `Outer edges of the block — separate from cell borders and cell lines · ${o.own ? `Weight and color below (now ${o.width}px) · replaces the cell edge on that side (leave weight empty to follow All cell borders)` : `Weight, color and style follow All cell borders (now ${o.width}px ${o.style})`}`, 'Outer stroke', 'Add stroke', 'Remove stroke')}
       ${!anyOn ? '' : /* ★A6 — 꺼지면 몸 없음 */ /* 단계 4(표준 Stroke · 시안 strokestd2 9) — 옛 단추 여섯 = edge-select 슬롯(바깥 넷 · 모두/없음) · 옛 id grd-outline-group · 옛 속성 data-outline-side/-all 지킴(시험·외부가 찾는다) */
       edgeSelectHTML({ prefix: 'grd-outline', edges: GRID_OUTLINE_SIDES, on: GRID_OUTLINE_SIDES.filter(sd => o.on[sd]), groupId: 'grd-outline-group', label: '', labels: { ..._GRD_OUTLINE_LABEL, all: '사방', none: '없음' },
         btnAttrs: (k) => (GRID_OUTLINE_SIDES.includes(k) ? `data-outline-side="${k}"` : k === 'all' ? `data-outline-all="1"` : k === 'none' ? `data-outline-all="0"` : '') })}${/* 294 GRID-OUTLINE-WIDTH-KEY-01 · 같은 줄에 잇는다(꺼진 판 패널 HTML 바이트 무변 · bt2-safety T6) — 켠 변이 있을 때만 굵기·색(표준 Stroke 부품 · 새 CSS 0 · 위치 = 안쪽 고정: 블럭 border + border-box) */
@@ -3235,7 +3235,7 @@ function _grdRuleSectionHtml(block) {   // 머리 켬(#grd-rule-on) data-own="sp
   const on = GRID_RULE_AXES.some((ax) => ru[ax].on.some(Boolean));
   return `
     <div class="prop-section" data-scope="block">
-      ${_grdSubHeadHtml('grd-rule-on', 'Cell Lines', on, 'Center lines in the cell gaps — ＋ turns all on · − turns all off', 'Cell lines', 'Add cell lines', 'Remove cell lines').replace('<input ', '<input data-own="special:Grid" ')}${on ? `
+      ${_grdSubHeadHtml('grd-rule-on', 'Cell lines', on, 'Center lines in the cell gaps — ＋ turns all on · − turns all off', 'Cell lines', 'Add cell lines', 'Remove cell lines').replace('<input ', '<input data-own="special:Grid" ')}${on ? `
       <div id="grd-rule-body">
 ${parts.join('\n        <div class="prop-row" style="margin:4px 0 6px;height:1px;background:var(--ui-border,#333);"></div>')}
       </div>` : ''}
