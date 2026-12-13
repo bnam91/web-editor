@@ -474,9 +474,7 @@ export function showGraphProperties(block) {
   /* 프로토 Z6-B — 방사형 절은 js/graph-radial.js 가 «옛 꼴»(prop-section + 제목)로 낸다 — 껍데기만 벗겨 special 몸통으로(그 파일은 안 건드린다). */
   const _radial = chartType === 'radial' ? (window.graphRadialSectionHTML?.(block) || '')
     .replace('<div class="prop-section" id="grb-radial-section">', '<div id="grb-radial-section">')
-    .replace(/\s*<div class="prop-section-title">Radial Settings<\/div>/, '')
-    // 반지름 줄 = 방사형 «배치 반지름»(스테이지 대비 %)이지 모서리(radius → Appearance)가 아니다 ⇒ 소유를 이 절로 못 박는다
-    .replace('<div class="prop-row" title="스테이지 한 변 대비 %', '<div class="prop-row" data-own="special:Radial" title="스테이지 한 변 대비 %') : '';
+    .replace(/\s*<div class="prop-section-title">Radial Settings<\/div>/, '') : '';
   const _f6 = compTabInScope(block), _fd = _f6 ? { fold: 'open' } : {};   // ⑥ F6-c — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 부위 색 = Component) · 끔 = 옛 바이트
   renderPanel(block, {
     header: blockHeaderHTML({
