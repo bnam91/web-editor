@@ -61,7 +61,7 @@ test('T2 Component 칸 0 블럭 = 흐림 · disabled · title · 몸통 글 0', 
   const r = await tabsOf(page);
   expect(r.component.dis).toBe(true);
   expect(r.component.adis).toBe('true');
-  expect(r.component.title).toBe('이 블럭은 Component 칸이 없어요');
+  expect(r.component.title).toBe('This block has no Component settings');   // ★기대 바뀜(공용 P13 · f4 COMMON-P13-WORDS cd139c32 · 네갭 c36ed65dc)(typo #4)
   expect(Number(r.component.op)).toBeLessThan(1);
   expect(r.compShown).toBe(false);
   expect(r.compText ?? '', '몸통 글 0').toBe('');

@@ -143,7 +143,7 @@ test('R2 ★칸 테두리 절이 «범위(모든 칸)»를 말하는 제목을 �
   expect(got.hasSection, '★칸 테두리 슬라이더(#grd-border-w-slider)가 절 안에 없다 — 자가 눈이 멀었다').toBe(true);
   expect(got.title, '★테두리 절에 제목이 없다 — 「모든 칸에 걸린다」가 화면에 한 글자도 없으면 ' +
     '바로 아래 「이 칸에만 적용된다」와 같은 축으로 읽힌다').not.toBeNull();
-  expect(got.title, `★테두리 절 제목이 «범위»를 말하지 않는다 (지금: ${got.title})`).toMatch(/모든/);
+  expect(got.title, `★테두리 절 제목이 «범위»를 말하지 않는다 (지금: ${got.title})`).toMatch(/All cells/);   // ★기대 바뀜(공용 P13 · f4 COMMON-P13-WORDS cd139c32 · 네갭 c36ed65dc): «모든 칸» → «All cells»
 });
 
 /* ── R3 ────────────────────────────────────────────────────────────────────
