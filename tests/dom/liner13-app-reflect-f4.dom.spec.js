@@ -1,0 +1,101 @@
+/* liner13-app-reflect-f4.dom.spec.js — 0.9.15 텍스트 스코프 첫 블럭 13 liner 앱 반영 실패 시험 먼저(현빈 15436 · GOAL-0915-OPS · 지디 261214) · f4 · 앱 0 · 바탕 train 9742b7584
+ *   정본 = srv goditor-0915-comp/ctgt/13.tsv 9db7bbc4 Component 줄 2~6(칸 5) · 고칠 손 s0pos · 실클릭 QA 실앱채점2
+ *   자 = 그 칸이 «공용 부품»으로 그려졌나(꼴 = 부품 마크업) + 절 + 영어 라벨
+ *     L2 Preset   #lnr-preset   = 절 special «Liner» · select 드롭다운 · 값 Rounded·Arc up·Arc down·Wave·Circle · 줄 끝 끝 슬롯 = REDRAW_ICON_SVG(_helpers.js:304)
+ *     L3 Bend     #lnr-curvature = 절 special «Curve» · layoutSlotNumberHTML(data-part=layout data-slot=number · #…-scrub)
+ *     L4 Start angle #lnr-startangle = 같음
+ *     L5 Radius   #lnr-radius + #lnr-radius-slider = sliderRowHTML(한 .prop-row 안 range + number · 슬라이더 그대로 · 지디 261213)
+ *     L6 Flip     #lnr-flip = checkHTML(label.ui-check[data-part=check] > input.ui-check-box) · title «Flip inside»
+ *   V1 값 → 캔버스: 다섯 칸 바꿀 때마다 dataset.liner 키 + 그려진 svg 가 바뀜 · S1 옛 프로젝트 저장 바이트 같음 = 패널 열고 탭 오가도(손 0) 블럭 outerHTML(고름 겉 클래스 뺌)·dataset.liner 무변
+ *   ⛔«직접» 줄 글 · 칸 title 낱말(«X · drag to change» 공용 꼴)은 안 잼 — 한글 0 만 */
+const { test, expect } = require('@playwright/test');
+const { openBlock } = require('./_golden0915.js');
+const { rpTab } = require('./_comp-tab.js');
+const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+const HAN = /[ㄱ-ㆎ가-힣]/;
+
+async function open(page) {
+  await openBlock(page, "addLinerBlock('arc-up')", 'text-block'); await rpTab(page, 'component'); await raf(page);
+}
+const read = (page) => page.evaluate(() => {
+  const HAN = /[\u3131-\u318E\uAC00-\uD7A3]/;   // 쪽 안(브라우저)에서 쓰는 것
+  const P = document.getElementById('panel-right'), $ = (id) => P.querySelector('#' + id);
+  const secOf = (e) => { const s = e?.closest('.prop-section[data-sec]'); if (!s) return null; const t = s.querySelector('.prop-section-title'); return { key: s.dataset.sec, title: (t?.textContent || '').trim() }; };
+  const row = (e) => e?.closest('.prop-row');
+  const labelOf = (e) => (row(e)?.querySelector('.prop-label')?.textContent || '').trim();
+  const out = {};
+  const pre = $('lnr-preset');
+  out.preset = pre && { sec: secOf(pre), tag: pre.tagName, opts: pre.tagName === 'SELECT' ? [...pre.options].map((o) => o.textContent.trim()) : [], label: labelOf(pre),
+    endSlot: !!row(pre)?.querySelector('[data-part="end-slot"] path[d="M13 8a5 5 0 1 1-1.6-3.7"]') };
+  for (const id of ['lnr-curvature', 'lnr-startangle']) { const e = $(id); const r = e?.closest('[data-part="layout"][data-slot="number"]');
+    out[id] = e && { sec: secOf(e), slot: !!r, scrub: !!r?.querySelector('#' + id + '-scrub.ui-app-scrub'), label: (r?.querySelector('.prop-label')?.textContent || labelOf(e)).trim(), han: HAN.test(((r || row(e))?.outerHTML || '') + ((r || row(e))?.parentElement?.getAttribute('title') || '')) }; }   // 감싼 div title(툴팁)도 셈
+  const rad = $('lnr-radius'), sl = $('lnr-radius-slider');
+  out.radius = rad && { sec: secOf(rad), sliderSameRow: !!sl && row(sl) === row(rad) && sl.type === 'range' && sl.classList.contains('prop-slider'), label: labelOf(rad), han: HAN.test(row(rad)?.outerHTML || '') };
+  const fl = $('lnr-flip'), ck = fl?.closest('label.ui-check[data-part="check"]');
+  out.flip = fl && { sec: secOf(fl), check: !!ck && fl.classList.contains('ui-check-box'), label: (ck?.querySelector('.ui-check-label')?.textContent || labelOf(fl)).trim(), title: fl.getAttribute('title') || ck?.getAttribute('title') || row(fl)?.getAttribute('title') || '' };
+  return out;
+});
+
+test('L2 13 Preset — 절 Liner · 드롭다운 값 다섯 · 끝 슬롯 REDRAW', async ({ page }) => {
+  await open(page); const r = (await read(page)).preset;
+  expect(r, '[전제] #lnr-preset 있음').toBeTruthy();
+  expect.soft(r.sec, '★13:2 절 = special «Liner»').toEqual({ key: 'special', title: 'Liner' });
+  expect.soft(r.label, '★13:2 라벨 «Preset»').toBe('Preset');
+  expect.soft(r.tag, '★13:2 드롭다운(select)').toBe('SELECT');
+  for (const w of ['Rounded', 'Arc up', 'Arc down', 'Wave', 'Circle']) expect.soft(r.opts, `★13:2 값 «${w}»`).toContain(w);
+  expect.soft(r.endSlot, '★13:2 줄 끝 끝 슬롯 = REDRAW_ICON_SVG').toBe(true);
+});
+for (const [id, lab, line] of [['lnr-curvature', 'Bend', 3], ['lnr-startangle', 'Start angle', 4]]) {
+  test(`L${line} 13 ${lab} — 절 Curve · 공용 layoutSlotNumberHTML`, async ({ page }) => {
+    await open(page); const r = (await read(page))[id];
+    expect(r, `[전제] #${id} 있음`).toBeTruthy();
+    expect.soft(r.sec, `★13:${line} 절 = special «Curve»`).toEqual({ key: 'special', title: 'Curve' });
+    expect.soft({ slot: r.slot, scrub: r.scrub }, `★13:${line} 공용 슬롯 숫자 칸(data-slot=number · #${id}-scrub)`).toEqual({ slot: true, scrub: true });
+    expect.soft(r.label, `★13:${line} 라벨 «${lab}»`).toBe(lab);
+    expect.soft(r.han, `★13:${line} 줄 한글 0`).toBe(false);
+  });
+}
+test('L5 13 Radius — 절 Curve · 공용 sliderRowHTML(슬라이더 + 숫자 한 줄)', async ({ page }) => {
+  await open(page); const r = (await read(page)).radius;
+  expect(r, '[전제] #lnr-radius 있음').toBeTruthy();
+  expect.soft(r.sec, '★13:5 절 = special «Curve»').toEqual({ key: 'special', title: 'Curve' });
+  expect.soft(r.sliderSameRow, '★13:5 #lnr-radius-slider(range.prop-slider) 와 같은 줄').toBe(true);
+  expect.soft(r.label, '★13:5 라벨 «Radius»').toBe('Radius');
+  expect.soft(r.han, '★13:5 줄 한글 0').toBe(false);
+});
+test('L6 13 Flip — 절 Curve · 공용 checkHTML · title «Flip inside»', async ({ page }) => {
+  await open(page); const r = (await read(page)).flip;
+  expect(r, '[전제] #lnr-flip 있음').toBeTruthy();
+  expect.soft(r.sec, '★13:6 절 = special «Curve»').toEqual({ key: 'special', title: 'Curve' });
+  expect.soft(r.check, '★13:6 공용 체크(label.ui-check[data-part=check] > input.ui-check-box)').toBe(true);
+  expect.soft(r.label, '★13:6 라벨 «Flip»').toBe('Flip');
+  expect.soft(r.title, '★13:6 title «Flip inside»').toBe('Flip inside');
+});
+
+/* V1 값 → 캔버스(다섯 칸) — 바꿀 때마다 그 키가 바뀌고 블럭 svg 가 다시 그려진다 */
+const canvasSig = (page) => page.evaluate(() => { const b = window.__gT; let cfg = {}; try { cfg = JSON.parse(b.dataset.liner || '{}'); } catch (e) {} return { cfg, svg: (b.querySelector('svg')?.outerHTML || '') }; });
+const put = (page, id, v) => page.evaluate(([id, v]) => { const e = document.getElementById(id); if (e.type === 'checkbox') { e.click(); return; } e.value = String(v); e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, [id, v]);
+test('V1 13 값 → 캔버스 — Preset·Bend·Start angle·Radius·Flip 바꿀 때마다 키·svg 바뀜', async ({ page }) => {
+  await open(page);
+  const steps = [['lnr-curvature', 77, 'curvature'], ['lnr-startangle', 90, 'startAngle'], ['lnr-radius', 220, 'radius'], ['lnr-flip', null, 'flip'], ['lnr-preset', 'wave', 'preset']];
+  for (const [id, v, key] of steps) {
+    expect(await page.evaluate((id) => !!document.getElementById(id), id), `[전제] #${id} 있음`).toBe(true);
+    const a = await canvasSig(page);
+    await put(page, id, v); await raf(page);
+    await expect.poll(async () => JSON.stringify((await canvasSig(page)).cfg[key]), { message: `[전제] #${id} → dataset.liner.${key} 바뀜`, timeout: 3000 }).not.toBe(JSON.stringify(a.cfg[key]));
+    const b = await canvasSig(page);
+    expect.soft(b.svg !== a.svg, `★#${id} 바꿈 = 캔버스 svg 다시 그려짐`).toBe(true);
+    await rpTab(page, 'component'); await raf(page);
+  }
+});
+
+/* S1 옛 프로젝트 저장 바이트 같음 — 패널 열고(Component·Design 탭 오감) 손 0 이면 블럭 저장 꼴 무변 */
+test('S1 13 패널 열고 탭 오가도 블럭 저장 바이트 같음(손 0)', async ({ page }) => {
+  await openBlock(page, "addLinerBlock('arc-up')", 'text-block');
+  const snap = () => page.evaluate(() => { const c = window.__gT.cloneNode(true); [c, ...c.querySelectorAll('[class]')].forEach((e) => [...e.classList].forEach((k) => { if (/^(selected|gd-hov-|multi-selected)/.test(k)) e.classList.remove(k); })); return { html: c.outerHTML, cfg: window.__gT.dataset.liner }; });
+  const a = await snap();
+  await rpTab(page, 'component'); await raf(page); await rpTab(page, 'design'); await raf(page); await rpTab(page, 'component'); await raf(page);
+  const b = await snap();
+  expect.soft(b.cfg, '★dataset.liner 무변').toBe(a.cfg);
+  expect.soft(b.html, '★블럭 outerHTML 무변(고름 겉 클래스 뺌)').toBe(a.html);
+});
