@@ -577,7 +577,7 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
         <div class="prop-color-swatch" id="cvb-text-bg-swatch" style="background:${(block.dataset.textBg || 'transparent').replace(/"/g, '&quot;')}" title="Choose color">
           <input type="color" id="cvb-text-bg-pick" value="${/^#[0-9a-fA-F]{6}$/.test(block.dataset.textBg || '') ? block.dataset.textBg : '#222222'}">
         </div>
-        <input type="text" class="prop-color-hex" id="cvb-text-bg-raw" value="${_hexBox(block.dataset.textBg || '').replace(/"/g, '&quot;')}" placeholder="hex / rgba / linear-gradient(...)" title="${(block.dataset.textBg || '').replace(/"/g, '&quot;')}">
+        <input type="text" class="prop-color-hex" id="cvb-text-bg-raw" aria-label="Label fill" value="${_hexBox(block.dataset.textBg || '').replace(/"/g, '&quot;')}" placeholder="hex / rgba / linear-gradient(...)" title="${(block.dataset.textBg || '').replace(/"/g, '&quot;')}">
         </div>
       </div>
       <div class="prop-color-row" title="${isBoth ? 'Top label fill (empty = Label fill)' : TOP_BG_WHY}"${isBoth ? '' : ' aria-disabled="true"'}>
@@ -586,7 +586,7 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
         <div class="prop-color-swatch" id="cvb-text-bg-top-swatch" style="background:${(block.dataset.textBgTop || 'transparent').replace(/"/g, '&quot;')}">
           <input type="color" id="cvb-text-bg-top-pick"${_topDis} value="${/^#[0-9a-fA-F]{6}$/.test(block.dataset.textBgTop || '') ? block.dataset.textBgTop : '#ffffff'}">
         </div>
-        <input type="text" class="prop-color-hex" id="cvb-text-bg-top-raw"${_topDis} value="${_hexBox(block.dataset.textBgTop || '').replace(/"/g, '&quot;')}" placeholder="Inherit" title="${(block.dataset.textBgTop || '').replace(/"/g, '&quot;')}">
+        <input type="text" class="prop-color-hex" id="cvb-text-bg-top-raw" aria-label="Top label fill"${_topDis} value="${_hexBox(block.dataset.textBgTop || '').replace(/"/g, '&quot;')}" placeholder="Inherit" title="${(block.dataset.textBgTop || '').replace(/"/g, '&quot;')}">
         </div>
         <button class="prop-align-btn prop-align-btn--aux" id="cvb-text-bg-top-clear" title="${isBoth ? 'Clear' : TOP_BG_WHY}" aria-label="Clear top label fill"${_topDis}${isBoth ? '' : ' style="opacity:var(--ui-disabled-opacity)"'}>✕</button>
       </div>
