@@ -236,7 +236,7 @@ const fwdInFrame = (page, s, moveX) => page.evaluate(async ({ id, frId, moveX })
     hostPlace: ['position', 'left', 'top', 'flex-shrink', 'align-self'].map((q) => f.host.style.getPropertyValue(q)).join('') + (f.host.dataset.stackW ?? '') + (f.host.dataset.gfPlace ?? ''),
     wrapPick: { fs: W.style.flexShrink, as: W.style.alignSelf, sw: W.dataset.stackW ?? null, pos: W.style.position } };
   if (moveX) { W.style.left = (parseFloat(W.style.left) + moveX) + 'px'; await new Promise((res) => requestAnimationFrame(() => setTimeout(res, 30))); }
-  const M = W.getBoundingClientRect(); out.moved = [M.left - F.left, M.top - F.top].map((v) => Math.round(v / z));
+  const M = W.getBoundingClientRect(), Fm = fr.getBoundingClientRect(); out.moved = [M.left - Fm.left, M.top - Fm.top].map((v) => Math.round(v / z));   // W13 — F 를 M 과 같은 순간 다시 잼(옮기는 사이 프레임이 밀려 옛 F 기준 기대가 2~5px 어긋남 · ×20 실측 f3 261213)
   const back = window.gfConvertFrameToGrid(f.host); if (!back.ok) return { ...out, why: back.why };
   await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(res, 50))));
   const g = back.block, G = g.getBoundingClientRect(), F2 = fr.getBoundingClientRect(), z2 = G.width / g.offsetWidth || 1;   // 되돌림 rebind 가 배율을 바꿀 수 있다(W1 과 같은 까닭) — 그 뒤 배율로 잼
