@@ -1817,13 +1817,10 @@
     disable(document.getElementById('figma-bridge-item'));                                   // Figma Bridge
     disable(document.getElementById('figma-import-file-input')?.closest('.pub-dd-item'));    // Figma 가져오기
     document.querySelectorAll('.pub-dd-item').forEach(el => {
-      if ((el.textContent || '').trim().startsWith('Figma 업로드')) disable(el);
+      if (el.matches('[onclick^="openFigmaUploadModal"]')) disable(el);   // FIND-BY-TEXT N2: 글 «Figma 업로드» 대신 여는 함수
     });
     disable(document.getElementById('plugin-figma-upload'));
-    document.querySelectorAll('.fp-plugin-item').forEach(el => {
-      const n = el.querySelector('.fp-plugin-name');
-      if (n && /^Figma /.test(n.textContent.trim())) disable(el);         // Figma Upload / Figma Import
-    });
+    disable(document.getElementById('plugin-figma-import'));   // FIND-BY-TEXT N2: 이름 글 /^Figma / 대신 id(Upload 는 바로 위 줄)
     // 브릿지 배경 동작 차단 — 상태조회조차 안 돈다.
     window.initFigmaBridge = () => {};
     window.toggleFigmaBridge = () => {};

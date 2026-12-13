@@ -20,7 +20,7 @@ export function showGapProperties(gb) {
     }),
     /* ★표준 Layout L2(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 옛 gap-slider 걷음 · 숫자 칸 id·범위 무변 · H 만 = 한 칸(one) · 아이콘 ↕(one.icon h) */
     sections: [sec('size', `${layoutSizeRowHTML(compTabInScope(gb) ? { prefix: 'gap', w: { id: 'gap-w-number', value: gb.offsetWidth || 860, max: 860, why: '간격은 줄 폭을 따라요 — 높이만 정해요' }, h: { id: 'gap-number', min: GAP_MIN, max: GAP_MAX, value: currentH } }   /* QA34 4-8 — 8910 W(흐림)·H · 끔 = 옛 한 칸 */
-      : { prefix: 'gap', one: { id: 'gap-number', label: 'Height', icon: 'h', min: GAP_MIN, max: GAP_MAX, value: currentH } }).replace('aria-label="Height"></div>', 'aria-label="Height"><span class="prop-unit">px</span></div>')}
+      : { prefix: 'gap', one: { id: 'gap-number', label: 'Height', icon: 'h', min: GAP_MIN, max: GAP_MAX, value: currentH } }).replace(/(id="gap-number"[^>]*>)(<\/div>)/, '$1<span class="prop-unit">px</span>$2')}
       <div class="prop-row prop-row--wide gap-preset-row">${/* g1#31 — 단위 px(칸 끝 · 칩 title) · 칩 줄 = Height 줄 폭(끝 칼럼까지) */ ''}
         ${[20,40,80,120,160,200,240,280].map(h => `<button class="gap-preset-btn${currentH===h?' active':''}" data-h="${h}" title="높이 ${h}px">${h}</button>`).join('')}
       </div>`),
