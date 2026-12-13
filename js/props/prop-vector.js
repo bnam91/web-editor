@@ -22,7 +22,7 @@ function _hex(c) {
 
 /* 479 VECTOR-MULTICOLOR-FILL-ROWS-SAME-FORM-01(8910 fill_v1.14 · fill-479-rows) — 두 색 이상 SVG Fill = 색마다 첫 줄과 같은 칠 줄(.ui-fill-layer · Figma Selection colors 꼴)
  *  «색 N» 글 0(이름 = hex aria-label «색 K») · 칸 id vb-gK-color·-hex·-alpha 무변 · 줄 단추(눈 · −) = 첫 줄 꼴(막힘) · 단추 id 는 첫 줄만 · 한 색 SVG = 옛 바이트 */
-const _vbLayerHTML = (k, g) => fillSectionHTML({ prefix: 'vb-fill', std: true, removeWhy: _VB_RM_WHY, colorHtml: colorFieldHTML({ idPrefix: `vb-g${k}`, hex: _hex(g.color), alpha: parseAlphaFromColor(g.color) }).replace('aria-label="Color"', `aria-label="색 ${k + 1}"`) });
+const _vbLayerHTML = (k, g) => fillSectionHTML({ prefix: 'vb-fill', std: true, removeWhy: _VB_RM_WHY, colorHtml: colorFieldHTML({ idPrefix: `vb-g${k}`, hex: _hex(g.color), alpha: parseAlphaFromColor(g.color), label: `색 ${k + 1}` }) });   // hex aria = label 옵션으로(글로 찾기 0 · FIND-BY-TEXT ①)
 export function _vbMultiFill(groups) {
   const first = _vbLayerHTML(0, groups[0]), end = first.lastIndexOf('</div>');
   const rest = groups.slice(1).map((g, i) => { const h = _vbLayerHTML(i + 1, g);
