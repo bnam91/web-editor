@@ -464,9 +464,13 @@ test('F15 Design / Component 탭 — Component 절 가름 · 0 블럭 = disabled
   assert.equal(F.panelHasComp([S('kind', 'k'), S('fill', 'f')]), true, 'kind = Component');
   assert.equal(F.panelHasComp([S('content', 'c')]), true, 'content = Component');
   assert.equal(F.panelHasComp([S('special', 'x', 'Grid')]), true, 'special:* = Component');
-  assert.equal(F.panelHasComp([S('special', 'g', 'GIF'), S('special', 'l', 'Layout Guide'), S('fill', 'f')]), false, 'GIF · Layout Guide = Design(12407)');
+  assert.equal(F.panelHasComp([F.sec('special', 'l', { title: 'Layout Guide', tab: 'design' }), S('fill', 'f')]), false, 'Layout Guide = Design(12407)');   // ★기대 바뀜(N3 글로 찾기 · s0pos · 지디 최종): 절이 제 탭을 말함(tab:\'design\') · 제목 글 가름 걷음 · special GIF = 부르는 곳 0 이라 걷음
   assert.equal(F.panelHasComp([S('kind', '  '), S('position', 'p')]), false, '빈 절은 절 아님(틀이 안 그림)');
   assert.equal(F.panelHasComp([null, '', S('fill', 'f')]), false);
+  /* ★N3(글로 찾기 · _panel-frame:182 · s0pos · 지디 최종) — 제목 글이 바뀌어도 Design 몫 그대로 = 탭은 절 인자가 말함 · 옛(제목 글 가름) = 빨 */
+  const G = F.sec('special', 'x', { title: 'Renamed Guide', tab: 'design' });
+  assert.equal(F.panelHasComp([G, S('fill', 'f')]), false, '★N3 제목 바뀐 Design 절 = Component 아님(tab:design)');
+  assert.match(F.buildPanelHTML({ sections: [G, S('fill', 'f')] }), /data-sec="special"[^>]*data-sec-tab="design"|data-sec-tab="design"[^>]*data-sec="special"/, '★N3 틀이 data-sec-tab="design" 을 적음');
   const off = F.panelTabsHTML(false, 'design');
   assert.match(off, /role="tablist"/);
   assert.match(off, /data-rp-tab="design"[^>]*aria-selected="true"/);
