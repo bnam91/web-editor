@@ -31,7 +31,7 @@ const QUOTE = () => {
   const byText = (t) => [...P.querySelectorAll('*')].filter((e) => own(e) === t && e.getClientRects().length);
   const pos = (t) => { const e = byText(t)[0]; return e ? [...P.querySelectorAll('*')].indexOf(e) : -1; };
   return { layLabels: L.flatMap(lab).concat(L.flatMap((s) => [...s.querySelectorAll('*')].filter((e) => own(e) === 'Gap').map(() => 'Gap'))).filter((x, i, a) => x !== 'Gap' || a.indexOf('Gap') === i), vg: vg.length, vInLayout: L.some((s) => s.contains(v)), vComp: !!vs && isComp(vs), vSec: vs ? vs.getAttribute('data-sec-state') : null,
-    afterKkol: !!kkol && !!v && !!(kkol.compareDocumentPosition(v) & Node.DOCUMENT_POSITION_FOLLOWING), iPad: pos('Padding'), iGap: (() => { const e = [...P.querySelectorAll('*')].find((x) => own(x) === 'Gap'); return e ? [...P.querySelectorAll('*')].indexOf(e) : -1; })(), gapSec: (() => { const g = [...P.querySelectorAll('*')].find((e) => own(e) === 'Gap'); const sc = g && g.closest('.prop-section[data-sec]'); return sc ? sc.getAttribute('data-sec-state') : null; })(), all };
+    afterKkol: !!kkol && !!v && !!(kkol.compareDocumentPosition(v) & Node.DOCUMENT_POSITION_FOLLOWING), iPad: [...P.querySelectorAll('*')].indexOf(document.getElementById('qt-padx-number')), iGap: [...P.querySelectorAll('*')].indexOf(document.getElementById('qt-gap-number')), gapSec: (() => { const sc = document.getElementById('qt-gap-number')?.closest('.prop-section[data-sec]'); return sc ? sc.getAttribute('data-sec-state') : null; })(), all };   /* ★기대 바뀜(c7 #5 ⓑ · 지디 판 261213 · 네갭 C7-LAYOUT-49-RCA) — 글(«Gap»·«Padding»)로 찾기 → 칸 id 로(#qt-gap-number · #qt-padx-number · prop-quote.js:283·226): S1-cmp af7e41b14 Stroke 팝오버 «Gap» 이 먼저 잡히고 · S1 0630a41da 가 «Padding» 혼자 라벨을 걷어 글로는 못 찾음 · 단언(Gap = Marks · Padding → Gap 차례) 그대로 */
 };
 const ASSETM = () => {
   const P = document.getElementById('panel-right');
@@ -82,6 +82,13 @@ test('[양성] 허용 목록 밖 바뀜 하나 심으면 잡힌다 · 목록 밖
   expect(lostBad(lostNow), '대조: 심기 전 사라진 id = 허용 안').toEqual([]);
   const R5 = JSON.parse(JSON.stringify(R)); R5['31'].ids = R5['31'].ids.slice(1);
   expect(lostBad(lostIds(R5, B, NN)).join('|'), '허용 밖 사라진 id 는 잡힘').toContain('31:');
+  /* ★c7 #5 양성대조(지디 261213) — 허용 갈음(subs) 칸의 글을 «승인 밖» 글로 바꾼 사본 = 빨 · 허용 줄 없는 칸 title 하나 바꾼 사본 = 빨 */
+  const R6 = JSON.parse(JSON.stringify(R)); R6['31'].sec.layout = R6['31'].sec.layout.replace('title="Gap · drag to change"', 'title="Gap · zz"');
+  expect(R6['31'].sec.layout, '전제: 31 에 바꿀 글 있음').toContain('title="Gap · zz"');
+  expect(judgeAll(R6, B, NN, skip).join('|'), '허용 갈음 칸의 승인 밖 글이 잡힘').toContain('31:');
+  const R7 = JSON.parse(JSON.stringify(R)); R7['44'].sec.layout = R7['44'].sec.layout.replace(/(<span[^>]*class="prop-label"[^>]*>)([^<]+)/, '$1$2 zz');
+  expect(R7['44'].sec.layout, '전제: 44 라벨 바꿈').not.toBe(R['44'].sec.layout);
+  expect(judgeAll(R7, B, NN, skip).join('|'), '허용 줄 밖 라벨 바뀜(44)이 잡힘').toContain('44:');
   const R4 = JSON.parse(JSON.stringify(R)); R4['09'].sec.layout = R4['09'].sec.layout.replace(/data-order="[^"]*"/, 'data-order="itext"');
   expect(judgeAll(R4, B, NN, skip).join('|'), '허용된 블럭이라도 허용 값 밖(09 data-order)은 잡힘').toContain('09:');
 });
