@@ -28,7 +28,7 @@ const read = (page) => page.evaluate(() => {
   out.preset = pre && { sec: secOf(pre), tag: pre.tagName, opts: pre.tagName === 'SELECT' ? [...pre.options].map((o) => o.textContent.trim()) : [], label: labelOf(pre),
     endSlot: !!row(pre)?.querySelector('[data-part="end-slot"] path[d="M13 8a5 5 0 1 1-1.6-3.7"]') };
   for (const id of ['lnr-curvature', 'lnr-startangle']) { const e = $(id); const r = e?.closest('[data-part="layout"][data-slot="number"]');
-    out[id] = e && { sec: secOf(e), slot: !!r, scrub: !!r?.querySelector('#' + id + '-scrub.ui-app-scrub'), label: (r?.querySelector('.prop-label')?.textContent || labelOf(e)).trim(), han: HAN.test(((r || row(e))?.outerHTML || '') + ((r || row(e))?.parentElement?.getAttribute('title') || '')) }; }   // 감싼 div title(툴팁)도 셈
+    out[id] = e && { sec: secOf(e), slot: !!r, scrub: !!r?.querySelector('#' + id + '-scrub.ui-app-scrub'), scrubTitle: r?.querySelector('#' + id + '-scrub')?.getAttribute('title') ?? null, label: (r?.querySelector('.prop-label')?.textContent || labelOf(e)).trim(), labelTitle: r?.querySelector('.prop-label')?.getAttribute('title') ?? null, han: HAN.test(((r || row(e))?.outerHTML || '') + ((r || row(e))?.parentElement?.getAttribute('title') || '')) }; }   // 감싼 div title(툴팁)도 셈
   const rad = $('lnr-radius'), sl = $('lnr-radius-slider');
   out.radius = rad && { sec: secOf(rad), sliderSameRow: !!sl && row(sl) === row(rad) && sl.type === 'range' && sl.classList.contains('prop-slider'), label: labelOf(rad), han: HAN.test(row(rad)?.outerHTML || '') };
   const fl = $('lnr-flip'), ck = fl?.closest('label.ui-check[data-part="check"]');
@@ -45,13 +45,16 @@ test('L2 13 Preset — 절 Liner · 드롭다운 값 다섯 · 끝 슬롯 REDRAW
   for (const w of ['Rounded', 'Arc up', 'Arc down', 'Wave', 'Circle']) expect.soft(r.opts, `★13:2 값 «${w}»`).toContain(w);
   expect.soft(r.endSlot, '★13:2 줄 끝 끝 슬롯 = REDRAW_ICON_SVG').toBe(true);
 });
-for (const [id, lab, line] of [['lnr-curvature', 'Bend', 3], ['lnr-startangle', 'Start angle', 4]]) {
+/* ★기대 바뀜(L4 · 지디 판 261214 · s0pos «Start angle» 11자 = 56px 라벨 칸 넘침) — 보이는 라벨 «Start» + 라벨 title «Start angle»(온 이름) */
+for (const [id, lab, line, full] of [['lnr-curvature', 'Bend', 3, null], ['lnr-startangle', 'Start', 4, 'Start angle']]) {
   test(`L${line} 13 ${lab} — 절 Curve · 공용 layoutSlotNumberHTML`, async ({ page }) => {
     await open(page); const r = (await read(page))[id];
     expect(r, `[전제] #${id} 있음`).toBeTruthy();
     expect.soft(r.sec, `★13:${line} 절 = special «Curve»`).toEqual({ key: 'special', title: 'Curve' });
     expect.soft({ slot: r.slot, scrub: r.scrub }, `★13:${line} 공용 슬롯 숫자 칸(data-slot=number · #${id}-scrub)`).toEqual({ slot: true, scrub: true });
     expect.soft(r.label, `★13:${line} 라벨 «${lab}»`).toBe(lab);
+    expect.soft(r.scrubTitle, `★13:${line} 끌기 title = 공용 «${lab} · drag to change»(APPGAP ② · P13 G3 같은 꼴)`).toBe(`${lab} · drag to change`);
+    if (full) expect.soft(r.labelTitle, `★13:${line} 라벨 title «${full}»(온 이름)`).toBe(full);
     expect.soft(r.han, `★13:${line} 줄 한글 0`).toBe(false);
   });
 }
@@ -98,4 +101,40 @@ test('S1 13 패널 열고 탭 오가도 블럭 저장 바이트 같음(손 0)', 
   const b = await snap();
   expect.soft(b.cfg, '★dataset.liner 무변').toBe(a.cfg);
   expect.soft(b.html, '★블럭 outerHTML 무변(고름 겉 클래스 뺌)').toBe(a.html);
+});
+
+/* L3b 막힘 상태(지디 판 261214) — 프리셋 «둥글게»(round) = Bend 막힘 · 그 줄 한글 0 · 까닭 title·aria 정확 «Bend — set by Radius» */
+test('L3b 13 Bend 막힘(프리셋 round) — 줄 한글 0 · 까닭 title·aria «Bend — set by Radius»', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => { const s = document.getElementById('lnr-preset'); s.value = 'round'; s.dispatchEvent(new Event('change', { bubbles: true })); });
+  await expect.poll(() => page.evaluate(() => { try { return JSON.parse(window.__gT.dataset.liner).preset; } catch (e) { return null; } }), { message: '[전제] 프리셋 round', timeout: 3000 }).toBe('round');
+  await rpTab(page, 'component'); await raf(page);
+  const r = await page.evaluate(() => { const HAN = /[\u3131-\u318E\uAC00-\uD7A3]/; const e = document.getElementById('lnr-curvature'); if (!e) return null;
+    const slot = e.closest('[data-part="layout"][data-slot="number"]') || e.closest('.prop-row'), wrap = slot?.parentElement;
+    const blocked = e.disabled || e.getAttribute('aria-disabled') === 'true';
+    return { blocked, han: HAN.test((slot?.outerHTML || '') + (wrap?.getAttribute('title') || '')),
+      titles: [e.getAttribute('title'), slot?.getAttribute('title'), wrap?.getAttribute('title')].filter(Boolean),
+      arias: [e.getAttribute('aria-label'), e.getAttribute('aria-description')].filter(Boolean) }; });
+  expect(r, '[전제] #lnr-curvature 있음').toBeTruthy();
+  expect(r.blocked, '[전제] round = Bend 막힘').toBe(true);
+  expect.soft(r.han, '★13:3 막힘 Bend 줄 한글 0(감싼 title 포함)').toBe(false);
+  expect.soft(r.titles, '★13:3 막힘 까닭 title «Bend — set by Radius»').toContain('Bend — set by Radius');
+  expect.soft(r.arias, '★13:3 막힘 까닭 aria «Bend — set by Radius»').toContain('Bend — set by Radius');
+  /* APPGAP ③ — 반지름 안내 줄 = 둠(영어 글) · round 에서 보임 */
+  const hint = await page.evaluate(() => { const h = document.getElementById('lnr-radius-hint'); return h ? { shown: !h.hidden && !!h.getClientRects().length, han: /[\u3131-\u318E\uAC00-\uD7A3]/.test(h.textContent + (h.getAttribute('title') || '')) } : null; });
+  expect.soft(hint, '★13:5 반지름 안내 줄 있음 · 보임 · 한글 0(APPGAP ③)').toEqual({ shown: true, han: false });
+});
+
+/* APPGAP ④ — «Custom» = 저장 값이 목록 밖일 때만 보이는 읽기 줄(고를 길 0) · 목록 안(arc-up)이면 숨음 */
+const customOf = (page) => page.evaluate(() => { const s = document.getElementById('lnr-preset'); if (!s) return null; const o = [...s.options].find((x) => x.textContent.trim() === 'Custom');
+  return { has: !!o, hidden: o ? (o.hidden || getComputedStyle(o).display === 'none') : null, selected: o ? o.selected : null, value: s.value }; });
+test('L2b 13 Preset «Custom» — 목록 안(arc-up) = 숨음 · 목록 밖 저장 값 = 보이고 골라짐', async ({ page }) => {
+  await open(page);
+  const a = await customOf(page);
+  expect(a, '[전제] #lnr-preset 있음').toBeTruthy();
+  expect.soft(a.has ? a.hidden : true, '★13:2 목록 안 값(arc-up) = «Custom» 줄 숨음(또는 없음)').toBe(true);
+  await page.evaluate(() => { const b = window.__gT; const c = JSON.parse(b.dataset.liner || '{}'); c.preset = 'zz-outside'; b.dataset.liner = JSON.stringify(c); window.deselectAll?.(); window.selectBlock?.(b.id); });
+  await rpTab(page, 'component'); await raf(page);
+  const b = await customOf(page);
+  expect.soft(b && { has: b.has, hidden: b.hidden, selected: b.selected }, '★13:2 목록 밖 저장 값 = «Custom» 보임 · 골라짐(읽기 줄)').toEqual({ has: true, hidden: false, selected: true });
 });
