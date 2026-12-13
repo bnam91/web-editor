@@ -2496,14 +2496,14 @@ function _grdAllCellsParts(block, target, at) {
     layout: `
       <div data-scope="all col">
         <div class="prop-row">
-          <span class="prop-label">${t === 'all' ? 'Horizontal align · all cells' : '가로 정렬 · 이 열'}</span>
-          <select class="prop-select" id="grd-cellall-align" title="${t === 'all' ? '모든 칸의 가로 정렬(칸 align 키 · 갈리면 «기본»)' : '이 열 칸들의 가로 정렬(열 기본값 · 칸 값이 이기면 «여러 값»)'}">${_grdOptsHtml(_GRD_CELL_ALIGNS, t === 'col' || t === 'all' ? (same('align') ?? '') : '')}</select>
+          <span class="prop-label"${t === 'all' ? ' title="Horizontal align · all cells"' : ''}>${t === 'all' ? 'Horizontal' : '가로 정렬 · 이 열'}</span>
+          <select class="prop-select" id="grd-cellall-align"${t === 'all' ? ' aria-label="Horizontal align · all cells"' : ''} title="${t === 'all' ? '모든 칸의 가로 정렬(칸 align 키 · 갈리면 «기본»)' : '이 열 칸들의 가로 정렬(열 기본값 · 칸 값이 이기면 «여러 값»)'}">${_grdOptsHtml(_GRD_CELL_ALIGNS, t === 'col' || t === 'all' ? (same('align') ?? '') : '')}</select>
         </div>
       </div>
       <div data-scope="all row">
         <div class="prop-row">
-          <span class="prop-label">${t === 'all' ? 'Vertical align · all cells' : '세로 정렬 · 이 행'}</span>
-          <select class="prop-select" id="grd-cellall-valign" title="${t === 'all' ? '모든 칸의 세로 정렬(칸 valign 키)' : '이 행 칸들의 세로 정렬'}">${_grdOptsHtml(_GRD_CELL_VALIGNS, t === 'row' || t === 'all' ? (same('valign') ?? '') : '')}</select>
+          <span class="prop-label"${t === 'all' ? ' title="Vertical align · all cells"' : ''}>${t === 'all' ? 'Vertical' : '세로 정렬 · 이 행'}</span>
+          <select class="prop-select" id="grd-cellall-valign"${t === 'all' ? ' aria-label="Vertical align · all cells"' : ''} title="${t === 'all' ? '모든 칸의 세로 정렬(칸 valign 키)' : '이 행 칸들의 세로 정렬'}">${_grdOptsHtml(_GRD_CELL_VALIGNS, t === 'row' || t === 'all' ? (same('valign') ?? '') : '')}</select>
         </div>
       </div>`,
   };
@@ -2971,8 +2971,8 @@ ${_borderRowHtml(bd)}
  *   모두 = 칸 네 변 · 안쪽 = 구분선 행 사이+칸 사이 · 가로 = 행 사이 · 세로 = 칸 사이 · 바깥 = 칸 끔(굵기 0) + 외곽선 네 변(외곽선은 굵기 0 이면 1 로 그린다) · 없음 = 칸 끔 + 외곽선 끔.
  *   «칸 사이 줄»(괘선)은 축이 달라 안 건드린다. 켜는 굵기 = 지금 굵기(0 이면 1).
  * 하위 머리 = 절 머리와 같은 ＋/− 부품 꼴(prop-sec-add) · 꺼지면 몸 없음(g3#5 «＋인데 몸에 컨트롤이 보임»). */
-const _GRD_STROKE_PRESETS = [['all', 'All', 'All four sides of each cell'], ['inner', 'Inside', 'Inner lines only — between rows and cells'], ['outer', 'Outside', 'Outer four sides only'],
-  ['h', 'Horizontal', 'Horizontal lines between rows only'], ['v', 'Vertical', 'Vertical lines between cells only'], ['none', 'None', 'Cell stroke and outline off']];
+const _GRD_STROKE_PRESETS = [['all', 'All', 'All four sides of each cell'], ['inner', 'Inner', 'Inner lines only — between rows and cells'], ['outer', 'Outer', 'Outer four sides only'],
+  ['h', 'H', 'Horizontal lines between rows only', 'Horizontal lines'], ['v', 'V', 'Vertical lines between cells only', 'Vertical lines'], ['none', 'None', 'Cell stroke and outline off']];
 function _grdStrokePresetOf(bd, o) {
   const out = GRID_OUTLINE_SIDES.filter((sd) => o.on[sd]), e = bd.edges ? [...bd.edges].sort().join(',') : null;
   if (!(bd.width > 0)) return out.length === 0 ? 'none' : out.length === 4 ? 'outer' : '';
@@ -2987,7 +2987,7 @@ function _grdStrokePresetFields(k, bd) {
 }
 function _grdStrokePresetHtml(bd, block) {
   const cur = _grdStrokePresetOf(bd, gridBlockOutline(block)), noV = !(Number(bd.nCols) > 1);
-  const btn = ([k, ko, tip]) => `<button type="button" class="prop-type-btn${cur === k ? ' active' : ''}" data-stroke-preset="${k}" aria-pressed="${cur === k}"${k === 'v' && noV ? ' disabled' : ''} title="${k === 'v' && noV ? '1열이라 칸 사이가 없습니다' : tip}">${ko}</button>`;
+  const btn = ([k, ko, tip, aria]) => `<button type="button" class="prop-type-btn${cur === k ? ' active' : ''}" data-stroke-preset="${k}"${aria ? ` aria-label="${aria}"` : ''} aria-pressed="${cur === k}"${k === 'v' && noV ? ' disabled' : ''} title="${k === 'v' && noV ? 'One column — no space between cells' : tip}">${ko}</button>`;
   return `
     <div class="prop-row" id="grd-stroke-preset" data-scope="block all">
       <div class="prop-type-group" role="group" aria-label="Stroke presets" style="flex:1;min-width:0;margin-bottom:0;">

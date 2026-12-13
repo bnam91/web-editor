@@ -527,7 +527,7 @@ function _renderAutoPanel(ss) {
   /* ⑦ 지디 판정 ⑴(261210) — 칸·범위 고름 = 몸 안 «블록 템플릿으로 저장» 펼침 단추도 흐림 + 같은 까닭(머리 ＋ ss-tpl-toggle 과 한 벌) · 호스트·머리띠 = 산 그대로 */
   const _CELL_TPL_WHY = '칸 하나는 템플릿이 되지 않아요 — 그리드를 고르세요';
   const _blkTplHtml = ss.dataset.gridCell !== 'true' ? _blkTplRaw : _blkTplRaw   // 펼침 단추 + 폼 넷(이름·폴더·새 폴더·태그·저장) = disabled · 까닭 = 단추 title · 폼 title(조상)
-    .replace('id="blk-tpl-toggle" title="블록 템플릿으로 저장 — 펼치기"', `id="blk-tpl-toggle" disabled aria-disabled="true" title="${_CELL_TPL_WHY}"`)
+    .replace(/id="blk-tpl-toggle" title="[^"]*"/, `id="blk-tpl-toggle" disabled aria-disabled="true" title="${_CELL_TPL_WHY}"`)
     .replace('<div class="prop-tpl-form" id="blk-tpl-form"', `<div class="prop-tpl-form" id="blk-tpl-form" title="${_CELL_TPL_WHY}"`)
     .replace(/id="(blk-tpl-(?:name|folder|folder-new|tags|save))"/g, 'id="$1" disabled aria-disabled="true"');
   const _blkTplCut = _blkTplHtml.indexOf('<div class="prop-tpl-form"');

@@ -396,7 +396,7 @@ export function showPageProperties() {
           <button class="prop-type-btn" id="spl-expand-all">Expand</button>
         </div>
       </div>
-`, { title: 'Layout Guide', std: true, fold: 'open' }),   /* ★layoutguide_v1.3(현빈 12385 «모든 절 엔드슬롯 접기») — 머리 끝 공용 접기 · 처음 펼침 · 상태 = wireFolds 메모리(저장 0) */   /* ★옛 «Grid» → «Layout Guide»(현빈 9510 · 0.9.13 214행 · 시안 «[Special] Layout guide» 등록 누락 · 표기 = 낱말 대문자 규칙(지디 261124 (가)) · id·키 무변) */
+`, { title: 'Layout Guide', tab: 'design', std: true, fold: 'open' }),   /* ★layoutguide_v1.3(현빈 12385 «모든 절 엔드슬롯 접기») — 머리 끝 공용 접기 · 처음 펼침 · 상태 = wireFolds 메모리(저장 0) */   /* ★옛 «Grid» → «Layout Guide»(현빈 9510 · 0.9.13 214행 · 시안 «[Special] Layout guide» 등록 누락 · 표기 = 낱말 대문자 규칙(지디 261124 (가)) · id·키 무변) */
       sec('export', `
       <div id="page-export-form" hidden>   <!-- 현빈 QA 1642 ⑧ — 섹션 Export 와 같은 꼴(처음 머리만 · ＋ → 몸) -->
       <div class="prop-row" style="margin-bottom:4px;">   <!-- std128-w6 — 섹션 Export(prop-section.js 꼴·폭 한 줄)와 같은 꼴 · 옛 «형식»«폭» 라벨 줄 걷음(뜻 = aria-label) · id 그대로 -->
