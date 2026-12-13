@@ -607,7 +607,7 @@ function enhanceLinerPropPanel(block) {
 
   const presetOpts = LINER_PRESETS
     .map(p => `<option value="${p.value}" ${p.value === cfg.preset ? 'selected' : ''} title="${p.label}">${p.label}</option>`)
-    .join('') + (LINER_PRESETS.some(p => p.value === cfg.preset) ? '' : `<option value="${_lnrStd.esc(String(cfg.preset))}" selected disabled hidden>Custom</option>`);   // 목록 밖 저장 값 — 없으면 select 가 첫 값을 보이고 다른 칸만 고쳐도 preset 이 덮임
+    .join('') + (LINER_PRESETS.some(p => p.value === cfg.preset) ? '' : `<option value="${_lnrStd.esc(String(cfg.preset))}" selected disabled>Custom</option>`);   // 목록 밖 저장 값 — 없으면 select 가 첫 값을 보이고 다른 칸만 고쳐도 preset 이 덮임
 
   /* ★U2(right-panel-unify) — 블록 고유 절 special 「Curve」(틀 경유 window.placeTextPanelSection · 자리 = SECTION_ORDER).
      꼴 = 표준 .prop-row/.prop-label/.prop-select(옛 인라인 색·px 폐지). id·배선 그대로. */
@@ -666,7 +666,8 @@ function enhanceLinerPropPanel(block) {
   { const h = propPanel.querySelector('#lnr-radius-hint'); if (h) h._lnrBlock = block; }
   { const cv = propPanel.querySelector('#lnr-curvature');   // 옛 마크업이 칸에 달던 것 — 라벨 id(프리셋 바뀔 때 글을 고친다) · 막힘
     const cl = cv?.closest('.ui-lay-slot-num')?.querySelector('.prop-label'); if (cl) cl.id = 'lnr-curvature-label';
-    propPanel.querySelector('#lnr-startangle')?.setAttribute('aria-label', 'Start angle'); }
+    const sa = propPanel.querySelector('#lnr-startangle'), sl = sa?.closest('.ui-lay-slot-num')?.querySelector('.prop-label');   // 보이는 글 «Start»(56px 칸) · 온 이름 = title·aria
+    sa?.setAttribute('aria-label', 'Start angle'); if (sl) sl.title = 'Start angle'; }
   ['lnr-curvature', 'lnr-letterspacing', 'lnr-startangle', 'lnr-outline-width'].forEach((id) => propPanel.querySelector('#' + id)?.addEventListener('change', () => { const c = read(); const n = propPanel.querySelector('#' + id); const k = { 'lnr-curvature': 'curvature', 'lnr-letterspacing': 'letterSpacing', 'lnr-startangle': 'startAngle', 'lnr-outline-width': 'strokeWidth' }[id]; if (n) n.value = String(c[k]); }));
   LNR_NUM_IDS.forEach((id) => { const n = propPanel.querySelector('#' + id); if (n) _lnrStd.scrub(propPanel.querySelector(`#${id}-scrub`), n, { min: +n.min, max: +n.max }); });   // 라벨 끌기 — 놓을 때 change 한 번(아래 change 배선 = 이력)   // applyLiner 가 이 블럭일 때만 안내 수를 고친다
 
@@ -725,6 +726,7 @@ function enhanceLinerPropPanel(block) {
     }
     const lbl = propPanel.querySelector('#lnr-curvature-label');
     if (lbl) lbl.textContent = (propPanel.querySelector('#lnr-preset').value === 'circle') ? 'Circle' : 'Bend';
+    propPanel.querySelector('#lnr-preset option:disabled:not(:checked)')?.remove();   // «Custom» = 값이 목록 밖일 때만
     read(); window.pushHistory?.('곡선 텍스트 프리셋'); window.scheduleAutoSave?.();
   });
   propPanel.querySelector('#lnr-redraw')?.addEventListener('click', () => propPanel.querySelector('#lnr-preset').dispatchEvent(new Event('change')));   // 켜진 프리셋 다시 적용
