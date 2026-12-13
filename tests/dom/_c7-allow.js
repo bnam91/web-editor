@@ -2,6 +2,7 @@
  *   블럭 × 칸 id × (커밋 sha · 현빈 번호) 로 좁게 — 블럭 통째·절 통째 허용 0 · 스냅샷 c7-base.json 손 0.
  *   known = «알려진»(갈래 못 찾음 · 쟝 가름 뒤 지디가 줌) — 허용 아님 → 따로 알려진 빨.
  *   removed/added = Layout 절 안 칸 id · labels* = 보이는 라벨 · dataOrder = 절 머리 표지(0d3262457 f6 켬) · slot = 정렬 6 한 줄 슬롯 · idOrder = 칸 차례 · rest='same' = 그 밖 바이트(표지·공백 뺀) 같음 */
+/* ★기대 바뀜(s0pos 0706da557 · 지디 (가) · padBeforeLayout 키 = data-order 이름): 31·46 dataOrder std → padBeforeLayout+std · 41·44 null → padBeforeLayout(s0pos 09a73e4c2 실측 · f4 수지 판 확인) */
 const ALLOW = {
  "09": {
   "why": "8b7f4cbbf·a6612d39a(C8 A 라벨 그룹) · 13077",
@@ -108,7 +109,7 @@ const ALLOW = {
   "added": [],
   "labelsRemoved": [],
   "labelsAdded": [],
-  "dataOrder": "std",
+  "dataOrder": "padBeforeLayout+std",
   "slot": null,
   "idOrder": null,
   "rest": "same",
@@ -230,7 +231,7 @@ const ALLOW = {
   "added": [],
   "labelsRemoved": [],
   "labelsAdded": [],
-  "dataOrder": null,
+  "dataOrder": "padBeforeLayout",
   "slot": null,
   "idOrder": [
    "psec-layout",
@@ -276,7 +277,7 @@ const ALLOW = {
   "added": [],
   "labelsRemoved": [],
   "labelsAdded": [],
-  "dataOrder": "std",
+  "dataOrder": "padBeforeLayout+std",
   "slot": null,
   "idOrder": null,
   "rest": "same",
@@ -351,7 +352,7 @@ const ALLOW = {
  *   끌기 title «X — 좌우로 끌면 바뀐다» → «X · drag to change» = S1-add 5f70f23e0(지디 «하나 꼴») · P13 c36ed65dc · 접기 title «펼치기» → «Expand» = S1-add 6def9519a(X15) */
 const DRAG = (id, x) => [id, 'title', `${x} — 좌우로 끌면 바뀐다`, `${x} · drag to change`, 'S1-add 5f70f23e0 · P13 c36ed65dc'];
 ALLOW['10'] = { why: 'S1-add 5f70f23e0 끌기 title(c7 #5)', removed: [], added: [], labelsRemoved: [], labelsAdded: [], dataOrder: null, slot: null, idOrder: null, rest: 'same', layoutGone: false, subs: [DRAG('itb-gap-number-scrub', 'Gap')] };
-ALLOW['44'] = { why: 'S1-add 5f70f23e0 끌기 title(c7 #5)', removed: [], added: [], labelsRemoved: [], labelsAdded: [], dataOrder: null, slot: null, idOrder: null, rest: 'same', layoutGone: false, subs: [DRAG('lrl-all-gap-num-scrub', '일괄 간격')] };
+ALLOW['44'] = { why: 'S1-add 5f70f23e0 끌기 title(c7 #5) · padBeforeLayout(0706da557)', removed: [], added: [], labelsRemoved: [], labelsAdded: [], dataOrder: 'padBeforeLayout', slot: null, idOrder: null, rest: 'same', layoutGone: false, subs: [DRAG('lrl-all-gap-num-scrub', '일괄 간격')] };
 ALLOW['31'].subs = [['cvb-grid-toggle', 'title', '펼치기', 'Expand', 'S1-add 6def9519a(X15 접기 title)'], /* ★기대 바뀜(s0pos b821793ff(심플카드 낱말 영어 · 지디 OK 261213 · 31.tsv)) — 끌기 title 셋은 낱말까지 영어: DRAG(옛 한글 · drag to change) → 정확한 영어 글 */
   ['cvb-overlay-h-number-scrub', 'title', '오버레이 높이 — 좌우로 끌면 바뀐다', 'Overlay height · drag to change', 's0pos b821793ff(심플카드 낱말 영어 · 지디 OK 261213 · 31.tsv)'],
   ['cvb-overlay-w-number-scrub', 'title', '오버레이 너비 — 좌우로 끌면 바뀐다', 'Overlay width · drag to change', 's0pos b821793ff(심플카드 낱말 영어 · 지디 OK 261213 · 31.tsv)'],

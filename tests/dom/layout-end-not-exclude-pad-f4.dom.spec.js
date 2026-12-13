@@ -1,7 +1,7 @@
 /* layout-end-not-exclude-pad-f4.dom.spec.js — Design 묶음 절 차례 = size → padding → layout(«Exclude padding» 이 Layout 끝에 안 옴 · 지디 마지막 판 261213 · 탑) · f4 · 빨 먼저 · 앱 0 · 바탕 335b6d1b8
  *   31 card · 41 cert(격자 · 스택) · 44 laurel · 46 radial = 빨(지금 size → layout → padding) · 37 infographic = 대조(이미 SECTION_ORDER_EXCEPT.grid · 초)
  *   자 = 보이는 Design 절(data-sec) 중 size·padding·layout 셋의 DOM 차례 · padding 절이 없는 상태면 «padding 앞에 layout 없음»만(패딩 제외가 안 뜨는 상태 = 차례만 봄 · s0pos)
- *   고칠 손 = s0pos(renderPanel panel:'grid' 네 줄) · _section-spec·_panel-frame 손 0 */
+ *   고칠 손 = s0pos 0706da557(_section-spec 이름 붙인 키 padBeforeLayout = grid 와 같은 규칙 · 네 패널 renderPanel panel:'padBeforeLayout' · 지디 (가) 261213) */
 const { test, expect } = require('@playwright/test');
 const { openBlock } = require('./_golden0915.js');
 const { rpTab } = require('./_comp-tab.js');
