@@ -41,7 +41,7 @@ const PANELS = [
     ['rdl-shape', '모양', 'arc', (d) => d.shape],
     ['rdl-marker', '마커', 'dot', (d) => d.marker]]],
   ['grid-ifg', 'window.addInfographicBlock()', '.grid-block', [
-    ['grd-ifg-preset', '프리셋', 'lines', (d) => d.ifgPreset]]],
+    ['grd-ifg-preset', 'Preset', 'lines', (d) => d.ifgPreset]]],   // ★기대 바뀜(s0pos e8513a0e3 · 옛 그리드 패널 낱말 영어 · 지디 15:1x · 단언 수 같음)
 ];
 
 for (const [name, make, sel, picks] of PANELS) {

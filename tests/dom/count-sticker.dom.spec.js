@@ -217,7 +217,7 @@ test('C6 모양(스위치 끔) — 사각은 모서리 반경이 바뀌고, 투�
   const r0 = await read();
   expect(r0.radius, '★전제: 둘 다 원').toEqual(['50%', '50%']);
   expect(r0.bg[1], '★전제: 배경이 칠해져 있다').toBe(r0.bgAsColor);
-  expect(r0.label).toBe('배경색');
+  expect(r0.label).toBe('Fill');   // ★기대 바뀜(s0pos 741b78aa1 SP · 스티커 낱말 영어 · 지디 15:1x · 단언 수 같음)
 
   await rpTabFor(page, '#stk-count-shape', 'component'); await page.click('#stk-count-shape [data-count-shape="square"]');
   const r1 = await read();
@@ -231,7 +231,7 @@ test('C6 모양(스위치 끔) — 사각은 모서리 반경이 바뀌고, 투�
   expect(r2.bg[1], '투명: 배경이 빈다').toBe('rgba(0, 0, 0, 0)');
   expect(r2.color[1], '투명: 숫자색 = 배경색').toBe(r2.bgAsColor);
   expect(r2.bg[0], '다른 스티커는 그대로').toBe(r0.bg[0]);
-  expect(r2.label, '투명이면 색 칸의 이름이 숫자색').toBe('숫자색');
+  expect(r2.label, '투명이면 색 칸의 이름이 숫자색').toBe('Number color');   // ★기대 바뀜(s0pos 741b78aa1 SP · 스티커 낱말 영어 · 지디 15:1x · 단언 수 같음)
   expect(r2.txtRow, '투명이면 글자색 행은 숨는다').toBe('none');
   expect(r2.active).toBe('none');
 
@@ -415,7 +415,7 @@ test('C13 무회귀 — 일반 스티커 패널엔 Count 절이 없고 Shape·�
   // ★1012t1J1(S4) 뒤 — Shape 의 형광펜 A(면) 단추는 «A 블럭일 때만» 보인다(새로 A 로 바꾸는 입구는 닫고, 옛 A 는 자기 자리를 본다).
   //   그래서 일반 스티커에선 원·네모·텍스트 3 + 톱니(B2 burst · 261114) = 4 → 5. 짝 칸 C13b 가 «A 블럭이면 6» 를 잰다.
   //   (2026-11-16 2차 열차 07f8be554 빨강 = 톱니 단추 하나 늘어남 · burst 1 로 그 단추를 이름으로 잰다)
-  expect(r).toEqual({ count: false, shape: true, shapeBtns: 5, burst: 1, sizeRow: true, text: true, mode: true, txtRow: true, label: '배경색', hasCount: false, text0: 'NEW' });
+  expect(r).toEqual({ count: false, shape: true, shapeBtns: 5, burst: 1, sizeRow: true, text: true, mode: true, txtRow: true, label: 'Fill', hasCount: false, text0: 'NEW' });   // ★기대 바뀜(s0pos 741b78aa1 SP · 스티커 낱말 영어 · 지디 15:1x · 단언 수 같음)
   // 카운트 스티커를 만든 뒤에도 일반 「Sticker」의 «마지막 스타일»은 안 물든다
   await toolOn(page);
   await stamp(page, SEC_A, 0.6, 0.5);

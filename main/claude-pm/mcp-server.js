@@ -314,11 +314,13 @@ function _unknownArgKeys(name, args) {
   const schema = toolSchemas.get(name);
   const declared = _declaredArgKeys(name);
   if (!declared || !args || typeof args !== 'object') return [];
+  // 98-b: 게이트 대상 도구의 expectedProject 는 _projectGate 가 먹는다 — 도구 스키마에 없어도 «효과 없음»이 아니다
+  const gateEaten = (k) => k === 'expectedProject' && !_TARGET_FREE.has(name);
   try {
     const { normalizeArgs } = require('./mcp-block-tools');
-    if (typeof normalizeArgs === 'function') return normalizeArgs(schema, args).unknown || [];
+    if (typeof normalizeArgs === 'function') return (normalizeArgs(schema, args).unknown || []).filter(k => !gateEaten(k));
   } catch (_) { /* 별칭 해소기를 못 부르면 아래 보수적 대조로 떨어진다 */ }
-  return Object.keys(args).filter(k => !declared.includes(k));
+  return Object.keys(args).filter(k => !declared.includes(k) && !gateEaten(k));
 }
 
 /** ★거절은 곧 «안내»여야 한다 — 3단(넣을 수 있는 것 / 받았는데 안 쓰는 것 / 아예 안 되는 것). */

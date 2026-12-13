@@ -23,7 +23,7 @@
   });
   const STYLES = Object.freeze(Object.keys(PRESETS));
   /* 칩 이름(패널) — 한 자리에서 */
-  const LABELS = Object.freeze({ scribble: '스크리블', brush: '거친 붓', circle: '동그라미', double: '두 줄 밑줄', scratch: '밑줄 긁기' });
+  const LABELS = Object.freeze({ scribble: 'Scribble', brush: 'Brush', circle: 'Circle', double: 'Double underline', scratch: 'Scratch' });
 
   const r2 = (n) => Math.round(n * 100) / 100;   // 문자열이 기계·판마다 같게(결정성)
   const jit = (rng, amp) => (rng() * 2 - 1) * amp;

@@ -23,7 +23,7 @@ import { GRID_IFG_PRESET_KEYS } from './grid-block.js';
 export const GRID_IFG_LINE_COLOR = '#b3b1ae';
 export const GRID_IFG_PRESETS = {
   basic: {
-    label: '기본', dims: [3, 3], iconSize: 144, iconColor: '#222222', iconAlign: 'center',
+    label: 'Default', dims: [3, 3], iconSize: 144, iconColor: '#222222', iconAlign: 'center',
     order: ['icon', 'title', 'desc'],
     title: { type: 'h3', align: 'center', fontSize: 26, color: '#222222', marginTop: 10 },
     desc: { type: 'body', align: 'center', fontSize: 21, color: '#888888', lineHeight: 1.4 },
@@ -31,7 +31,7 @@ export const GRID_IFG_PRESETS = {
     border: { cellBorderWidth: 0, cellBorderEdges: null },
   },
   lines: {
-    label: '구분선', dims: [2, 2], iconSize: 84, iconColor: '#111111', iconAlign: 'right',
+    label: 'Divider', dims: [2, 2], iconSize: 84, iconColor: '#111111', iconAlign: 'right',
     /* 그림 ② — 제목 위 왼쪽 · 아이콘 아래 오른쪽 · 꼬리말 맨 아래. 아이콘이 marginTop:'auto' 로 아래로 밀린다. */
     order: ['title', 'icon', 'desc'], iconMarginTop: 'auto',
     title: { type: 'h3', align: 'left', fontSize: 42, weight: 400, color: '#1a1a1a', lineHeight: 1.45 },

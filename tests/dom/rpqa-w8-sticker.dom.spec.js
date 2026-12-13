@@ -42,7 +42,7 @@ for (const shape of ['coin', 'arrow']) {
     const r = await page.evaluate(() => { const b = document.getElementById('stk-fav-add'); return { op: getComputedStyle(b).opacity, title: b.title, aria: b.getAttribute('aria-disabled') }; });
     console.log('D2', shape, JSON.stringify(r));
     expect(r.op).toBe('0.4');
-    expect(r.title, '흐린 단추 까닭').toMatch(/못/);
+    expect(r.title, '흐린 단추 까닭').toBe("This sticker type can't be a favorite");   // ★기대 바뀜(s0pos 4fab5460f · 스티커 패널 낱말 영어 · 지디 15:1x · 단언 수 같음)
     expect(r.aria).toBe('true');
     expect(errs, errs.join('\n')).toEqual([]);
   });
@@ -66,7 +66,7 @@ test('D10 톱니 단위 칸', async ({ page }) => {
   const r = await page.evaluate(() => Object.fromEntries(['stk-burst-depth-num', 'stk-burst-round-num'].map((id) => { const n = document.getElementById(id);
     return [id, [n.closest('.prop-row').querySelector('.prop-label').textContent.trim(), n.parentElement.querySelector('.prop-unit')?.textContent.trim() || '']]; })));
   console.log('D10', JSON.stringify(r));
-  expect(r).toEqual({ 'stk-burst-depth-num': ['톱니 깊이', '%'], 'stk-burst-round-num': ['끝 둥글기', '%'] });
+  expect(r).toEqual({ 'stk-burst-depth-num': ['Depth', '%'], 'stk-burst-round-num': ['End radius', '%'] });   // ★기대 바뀜(s0pos 4fab5460f · 스티커 패널 낱말 영어 · 지디 15:1x · 단언 수 같음)
   expect(errs, errs.join('\n')).toEqual([]);
 });
 
