@@ -272,7 +272,8 @@ test('T6 그리드 패널 — 상태 7가지의 우측 패널 HTML 이 핀과 �
     LABEL_TO: { 'data-ha': '가로 정렬', 'data-va': '세로 정렬',   /* ★기대 바뀜(rpqa g3#1 · 탑 261128) — «가로 정렬 · 모든 열»(80/56)·«세로 정렬 · 블록»(68/56) 라벨 칸 잘림 → 짧은 낱말 · 긴 이름 = 라벨 title */ 'grd-cell-align': '가로 정렬 · 이 칸', 'grd-cell-valign': '세로 정렬 · 이 칸', 'grd-line-align': '가로 정렬 · 이 줄', 'data-nva': '세로 정렬 · 이 열',
       /* ★기대 바뀜(T6 명부 덧 · s0fill f1f0e3cfe · 낱말 표 W38 Ratio · X10 Target) */ 'grd-col-ratio': 'Ratio', 'grd-target': 'Target' },
     /* ★기대 바뀜(T6 명부 덧 · s0fill f1f0e3cfe) — 하위 제목 둘 영어(⑤ 이름만 · 컨트롤 ③ 그대로) · ⚠ 낱말 표에 «Block Outline»·«Cell Lines» 줄 없음(aria 는 Outer stroke·Cell lines) = 지디 판정 거리 */
-    TITLE_TO: { '블럭 외곽선': 'Block Outline', '칸 사이 줄': 'Cell Lines' },
+    /* ★기대 바뀜(지디·탑 261213 · s0fill) — 하위 제목 = 사전 L861 Y2 «Outer stroke»·«Cell lines»(aria 와 한 낱말) · 핀(f1f0 판)의 «Block Outline»·«Cell Lines» 도 같은 자리로 접음 */
+    TITLE_TO: { '블럭 외곽선': 'Outer stroke', '칸 사이 줄': 'Cell lines', 'Block Outline': 'Outer stroke', 'Cell Lines': 'Cell lines' },
     /* ★기대 바뀜(T6 명부 덧 · S1 301138ad3 DISABLED-TEXT-INPUT-TO-ARIA-01) — 그림 줄 높이 칸 = 막힘 표시만 native disabled → readonly + aria-disabled=true(같은 id·값·title · 누락 자 7fd2c491 0.9.14↔f9dd 97 칸 같음 · 둘 다 흐림) · 이 id 하나만 */
     s1AriaDis: { ids: ['grd-img-height'] },
     HINT_GONE: ['^가로×세로 칸 수를 고른다$', '^줄이면 잘린 칸 내용은 사라진다', '^예: 1:1:2', '^행/열 사이 간격', '^격자와 아래 블럭 사이', '^칸 하나만 바꾸려면', '^이 칸에만 적용된다', '^칸과 칸 «사이»', '^자르기 전에는', '^그림 폭이 100%', '^비우면 자동', '행을 열 \\d+개의', '^이 열에 기본값이 걸려'],   // 마지막 = 칸 꾸미기 접기 제목 「· 열 기본값 있음」으로(M4 예산)
