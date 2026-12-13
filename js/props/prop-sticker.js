@@ -338,7 +338,7 @@ export function showStickerProperties(block) {
       </div>`);   // 옛 stk-fs 쌍·stk-fw·stk-b-style-group 걷음 · 저장 키 fontSize/fontWeight/fontStyle/textDecoration 그대로
     put('fill', `
     <div id="stk-colors-section">
-      <span class="prop-label">${isCountNone ? 'Number color' : 'Sticker fill'}</span>   <!-- 표준 Fill F5-2b — 이름표 지킴(카운트 «없음» 꼴이면 이 칸 = 숫자색 · 뜻이 바뀌어 이름이 필요 · count-sticker C6·C13) · 겹 줄 위 한 줄 -->
+      <span class="prop-label">${isCountNone ? 'Number color' : 'Shape fill'}</span>   <!-- 표준 Fill F5-2b — 이름표 지킴(카운트 «없음» 꼴이면 이 칸 = 숫자색 · 뜻이 바뀌어 이름이 필요 · count-sticker C6·C13) · 겹 줄 위 한 줄 -->
       ${fillSectionHTML({ prefix: 'stk-bg-fill', removeWhy: isCountNone ? '숫자가 안 보이게 되는 길이라 지금은 못 지워요' : '모양 스티커는 바탕이 곧 모양이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'stk-bg', hex: bgColor, alpha: bgAlpha }) })}
     </div>`);
   }
