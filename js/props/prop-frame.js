@@ -1317,6 +1317,7 @@ ${_blkTpl}`, { headTools: `
       if (e.type !== 'change' || ss.dataset.width === undefined) return;
       window.ensureHistoryCheckpoint?.('그리드 폭 전'); delete ss.dataset.width; ss.style.width = '100%'; ss.style.margin = ''; ss.style.alignSelf = '';
       if (ss.dataset.fullBleed === 'true') applyBlockFullBleed(ss);
+      window.frameGridBbgBleed?.(ss.parentElement);   // 5-7 블럭 배경 틀이 정한 폭을 따라가던 것 풂
       window.applyFrameGrid?.(ss); showFrameProperties(ss); window.pushHistory?.('그리드 폭'); };   // ⑦ UNIT9 #2(PA-1 · 지디) — 패널 다시 그림 먼저 · push-after 끝(:1161 꼴 · 이력 칸이 다시 그린 뒤 상태)
     _gWNum.addEventListener('change', _clearW, true); _gWNum.addEventListener('input', _clearW, true);
   }
@@ -1334,6 +1335,7 @@ ${_blkTpl}`, { headTools: `
       if (e.target.checked) {
         ss.dataset.fullBleed = 'true';
         applyBlockFullBleed(ss);
+        if (window.isFrameGridHost?.(ss)) window.frameGridBbgBleed?.(ss.parentElement);   // 5-7 위와 같음
       } else {
         delete ss.dataset.fullBleed;
         clearBlockFullBleed(ss);
