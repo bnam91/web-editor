@@ -32,5 +32,6 @@ test('U3 라벨 짧은 낱말 · 프리셋 글 짧게', () => {
   assert.deepEqual(long, [], `긴 라벨: ${long.join(' · ')}`);
   const presets = [...SRC.slice(SRC.indexOf('const LINER_PRESETS'), SRC.indexOf('];', SRC.indexOf('const LINER_PRESETS'))).matchAll(/label: '([^']+)'/g)].map((m) => m[1]);
   assert.equal(presets.length, 5);
-  assert.deepEqual(presets.filter((t) => [...t].length > 5), [], '긴 프리셋 글');
+  /* ★기대 바뀜(지디 판 261214 · 13 앱 반영) — «프리셋 글 ≤ 5자» → 낱말 = LABEL-DISAMBIG E5~E8 + ctgt 13 «Circle» 그대로 · select 잘림 0 = tests/dom/liner-std L2(scrollWidth 류 실측)가 잼 */
+  assert.deepEqual(presets, ['Rounded', 'Arc up', 'Arc down', 'Wave', 'Circle'], '프리셋 글 = E5~E8 + Circle');
 });
