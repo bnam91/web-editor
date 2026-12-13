@@ -682,12 +682,12 @@ function _renderAutoPanel(ss) {
         w: { id: 'ss-width-num', value: _gridCellPanel ? Math.round(ss.offsetWidth) : width, min: minWidth, max: maxWidth, ...(_gridCellPanel ? { why: _CELL_WHY.size } : {}) }, h: { id: 'ss-height-num', value: _gridCellPanel ? Math.round(ss.offsetHeight) : height, min: isShapeFrame ? Math.min(height, 20) : 100, max: 1200, ...(_gridCellPanel ? { why: _CELL_WHY.size } : {}) }, std: true, dims: true }), { std: true }),   // ⑦ 칸 = 그려진 칸 크기 · 흐림   // 409 ③ 표준 꼴(지디 · data-std-form)
       sec('layout', `
       ${layoutAlignHTML({ six: { id: 'ss-align-group', html: [   /* ★C8 A(layout_v1.29·v1.30 · 현빈 13077·13320) — 담는 블럭 정렬 = 공용 한 줄 6 · «Alignment» 라벨 걷음 · id·배선 무변 */
-        alignBtn('object-h', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', attrs: { id: 'ss-align-left' } }),
-        alignBtn('object-h', 'center', { label: '가운데 정렬 (수평)', title: '가운데 정렬 (수평)', attrs: { id: 'ss-align-hcenter' } }),
-        alignBtn('object-h', 'right', { label: '오른쪽 정렬', title: '오른쪽 정렬', attrs: { id: 'ss-align-right' } }),
-        alignBtn('object-v', 'top', { label: '위쪽 정렬', title: '위쪽 정렬', attrs: { id: 'ss-align-top' } }),
-        alignBtn('object-v', 'middle', { label: '가운데 정렬 (수직)', title: '가운데 정렬 (수직)', attrs: { id: 'ss-align-vcenter' } }),
-        alignBtn('object-v', 'bottom', { label: '아래쪽 정렬', title: '아래쪽 정렬', attrs: { id: 'ss-align-bottom' } })
+        alignBtn('object-h', 'left', { label: 'Align left', title: 'Align left', attrs: { id: 'ss-align-left' } }),
+        alignBtn('object-h', 'center', { label: 'Align center', title: 'Align center', attrs: { id: 'ss-align-hcenter' } }),
+        alignBtn('object-h', 'right', { label: 'Align right', title: 'Align right', attrs: { id: 'ss-align-right' } }),
+        alignBtn('object-v', 'top', { label: 'Align top', title: 'Align top', attrs: { id: 'ss-align-top' } }),
+        alignBtn('object-v', 'middle', { label: 'Align middle', title: 'Align middle', attrs: { id: 'ss-align-vcenter' } }),
+        alignBtn('object-v', 'bottom', { label: 'Align bottom', title: 'Align bottom', attrs: { id: 'ss-align-bottom' } })
       ].join('') } })}
 `),   /* 1120b P2(현빈 261120) — 간격 슬라이더(#ss-gap-slider/#ss-gap-num) 걷음 · 저장된 gap(style · dataset.gap)은 그대로 */
       sec('padding', `

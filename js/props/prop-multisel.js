@@ -292,13 +292,13 @@ export function showFreeLayoutMultiSelPanel() {
         w: { id: 'msp-w', value: wVal, min: 1, max: 4000, mixed: wVal === 'mixed' }, h: { id: 'msp-h', value: hVal, min: 1, max: 4000, mixed: hVal === 'mixed' } })),
       sec('layout', `${layoutGapSlotHTML({ id: 'msp-gap', value: spacing, max: 9999, mixed: spacing === 'mixed' })}
       <div class="prop-row" style="gap:3px;justify-content:space-between;">
-        ${alignBtn('object-h', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', attrs: { 'data-align': 'left' }, base: 'msp-align-btn' })}
-        ${alignBtn('object-h', 'center', { label: '가운데 정렬 (수평)', title: '가운데 정렬 (수평)', attrs: { 'data-align': 'hcenter' }, base: 'msp-align-btn' })}
-        ${alignBtn('object-h', 'right', { label: '오른쪽 정렬', title: '오른쪽 정렬', attrs: { 'data-align': 'right' }, base: 'msp-align-btn' })}
+        ${alignBtn('object-h', 'left', { label: 'Align left', title: 'Align left', attrs: { 'data-align': 'left' }, base: 'msp-align-btn' })}
+        ${alignBtn('object-h', 'center', { label: 'Align center', title: 'Align center', attrs: { 'data-align': 'hcenter' }, base: 'msp-align-btn' })}
+        ${alignBtn('object-h', 'right', { label: 'Align right', title: 'Align right', attrs: { 'data-align': 'right' }, base: 'msp-align-btn' })}
         <div style="width:1px;background:var(--ui-border);height:20px;flex-shrink:0;"></div>
-        ${alignBtn('object-v', 'top', { label: '위쪽 정렬', title: '위쪽 정렬', attrs: { 'data-align': 'top' }, base: 'msp-align-btn' })}
-        ${alignBtn('object-v', 'middle', { label: '가운데 정렬 (수직)', title: '가운데 정렬 (수직)', attrs: { 'data-align': 'vcenter' }, base: 'msp-align-btn' })}
-        ${alignBtn('object-v', 'bottom', { label: '아래쪽 정렬', title: '아래쪽 정렬', attrs: { 'data-align': 'bottom' }, base: 'msp-align-btn' })}
+        ${alignBtn('object-v', 'top', { label: 'Align top', title: 'Align top', attrs: { 'data-align': 'top' }, base: 'msp-align-btn' })}
+        ${alignBtn('object-v', 'middle', { label: 'Align middle', title: 'Align middle', attrs: { 'data-align': 'vcenter' }, base: 'msp-align-btn' })}
+        ${alignBtn('object-v', 'bottom', { label: 'Align bottom', title: 'Align bottom', attrs: { 'data-align': 'bottom' }, base: 'msp-align-btn' })}
       </div>
 `),
       sec('fill', _fm ? _fm.html : ''),   // F6-3 여러 고름 Fill
@@ -458,13 +458,13 @@ export function showOverlayMultiSelPanel(units = getSelectedOverlayUnits(), anch
     sections: [sec('appearance', _msOpHTML([...units, ...anchors])),   // C7b 미카사 125 ⓑ — 섞인 고름 흐름(anchors)도 · 125 B2 — 표준 Appearance A4 Opacity(freeLayout 판과 같은 꼴 · 다르면 Mixed)
       sec('layout', `
       <div class="prop-row" style="gap:3px;justify-content:space-between;">
-        ${alignBtn('object-h', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', attrs: { 'data-ov-align': 'left' }, base: 'msp-align-btn' })}
-        ${alignBtn('object-h', 'center', { label: '가운데 정렬 (수평)', title: '가운데 정렬 (수평)', attrs: { 'data-ov-align': 'hcenter' }, base: 'msp-align-btn' })}
-        ${alignBtn('object-h', 'right', { label: '오른쪽 정렬', title: '오른쪽 정렬', attrs: { 'data-ov-align': 'right' }, base: 'msp-align-btn' })}
+        ${alignBtn('object-h', 'left', { label: 'Align left', title: 'Align left', attrs: { 'data-ov-align': 'left' }, base: 'msp-align-btn' })}
+        ${alignBtn('object-h', 'center', { label: 'Align center', title: 'Align center', attrs: { 'data-ov-align': 'hcenter' }, base: 'msp-align-btn' })}
+        ${alignBtn('object-h', 'right', { label: 'Align right', title: 'Align right', attrs: { 'data-ov-align': 'right' }, base: 'msp-align-btn' })}
         <div style="width:1px;background:var(--ui-border);height:20px;flex-shrink:0;"></div>
-        ${alignBtn('object-v', 'top', { label: '위쪽 정렬', title: '위쪽 정렬', attrs: { 'data-ov-align': 'top' }, base: 'msp-align-btn' })}
-        ${alignBtn('object-v', 'middle', { label: '가운데 정렬 (수직)', title: '가운데 정렬 (수직)', attrs: { 'data-ov-align': 'vcenter' }, base: 'msp-align-btn' })}
-        ${alignBtn('object-v', 'bottom', { label: '아래쪽 정렬', title: '아래쪽 정렬', attrs: { 'data-ov-align': 'bottom' }, base: 'msp-align-btn' })}
+        ${alignBtn('object-v', 'top', { label: 'Align top', title: 'Align top', attrs: { 'data-ov-align': 'top' }, base: 'msp-align-btn' })}
+        ${alignBtn('object-v', 'middle', { label: 'Align middle', title: 'Align middle', attrs: { 'data-ov-align': 'vcenter' }, base: 'msp-align-btn' })}
+        ${alignBtn('object-v', 'bottom', { label: 'Align bottom', title: 'Align bottom', attrs: { 'data-ov-align': 'bottom' }, base: 'msp-align-btn' })}
       </div>
       <div class="prop-row" style="gap:4px;">
         <button class="prop-btn-sm" data-ov-dist="h" title="가로 간격 균등 (셋 이상)" style="flex:1;"${units.length < 3 ? ' disabled' : ''}>가로 균등</button>
@@ -726,9 +726,9 @@ export function showFlowMultiSelPanel() {
       <div class="prop-row">
         <span class="prop-label">정렬</span>
         <div class="prop-align-group">
-          ${alignBtn('object-h', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', attrs: { 'data-align': 'left' } })}
-          ${alignBtn('object-h', 'center', { label: '가운데 정렬 (수평)', title: '가운데 정렬 (수평)', attrs: { 'data-align': 'center' } })}
-          ${alignBtn('object-h', 'right', { label: '오른쪽 정렬', title: '오른쪽 정렬', attrs: { 'data-align': 'right' } })}
+          ${alignBtn('object-h', 'left', { label: 'Align left', title: 'Align left', attrs: { 'data-align': 'left' } })}
+          ${alignBtn('object-h', 'center', { label: 'Align center', title: 'Align center', attrs: { 'data-align': 'center' } })}
+          ${alignBtn('object-h', 'right', { label: 'Align right', title: 'Align right', attrs: { 'data-align': 'right' } })}
         </div>
       </div>
 ` + (canDistribute ? `

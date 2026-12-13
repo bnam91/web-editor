@@ -320,7 +320,7 @@ function _wireExportFold() {
   if (!tog || !form) return;
   tog.addEventListener('click', () => {
     const open = form.hidden; form.hidden = !open;
-    tog.innerHTML = open ? _M8 : _P8; tog.setAttribute('aria-expanded', String(open)); tog.title = open ? 'Export 접기' : 'Export 펼치기';
+    tog.innerHTML = open ? _M8 : _P8; tog.setAttribute('aria-expanded', String(open)); tog.title = open ? 'Export 접기' : 'Expand export';
   });
 }
 
@@ -406,14 +406,14 @@ export function showPageProperties() {
           ${exportFormatOptionsHTML()}
         </select>
         <select class="prop-select" id="page-export-width" style="flex:2;min-width:0;" aria-label="Width">
-          <option value="860">860px (기본)</option>
-          <option value="780">780px (쿠팡)</option>
+          <option value="860">860px (default)</option>
+          <option value="780">780px (Coupang)</option>
           <option value="1000">1000px</option>
         </select>
       </div>
       <button class="prop-export-btn" id="page-export-all-btn">전체 섹션 내보내기</button>
       </div>
-`, { headTools: `<button type="button" class="prop-chain-btn" id="page-export-toggle" title="Export 펼치기" aria-expanded="false" aria-controls="page-export-form">${_P8}</button>` }),
+`, { headTools: `<button type="button" class="prop-chain-btn" id="page-export-toggle" title="Expand export" aria-expanded="false" aria-controls="page-export-form">${_P8}</button>` }),
     ],
     panel: 'page',   /* _section-spec SECTION_ORDER_EXCEPT.page — Export 가 Layout Guide(special) 아래(현빈 16:42 ⑧ · 탑 261126 OK) */
   });

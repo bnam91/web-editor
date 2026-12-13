@@ -1644,9 +1644,9 @@ function _grdNestColVAlignHtml(nestHit, block) {
       <div class="prop-row" style="margin-bottom:0;">
         <span class="prop-label" title="이 열 안 내용의 세로 자리 — 두 칸 높이가 다를 때 보인다">세로 정렬 · 이 열</span>
         <div class="prop-align-group" id="grd-nest-valign-group">
-          ${alignBtn('object-v', 'top', { label: '위쪽 정렬', title: '위쪽 정렬', active: colVa === 'top', attrs: { 'data-nva': 'top' } })}
-          ${alignBtn('object-v', 'middle', { label: '가운데 정렬 (수직)', title: '가운데 정렬 (수직)', active: colVa === 'middle', attrs: { 'data-nva': 'middle' } })}
-          ${alignBtn('object-v', 'bottom', { label: '아래쪽 정렬', title: '아래쪽 정렬', active: colVa === 'bottom', attrs: { 'data-nva': 'bottom' } })}
+          ${alignBtn('object-v', 'top', { label: 'Align top', title: 'Align top', active: colVa === 'top', attrs: { 'data-nva': 'top' } })}
+          ${alignBtn('object-v', 'middle', { label: 'Align middle', title: 'Align middle', active: colVa === 'middle', attrs: { 'data-nva': 'middle' } })}
+          ${alignBtn('object-v', 'bottom', { label: 'Align bottom', title: 'Align bottom', active: colVa === 'bottom', attrs: { 'data-nva': 'bottom' } })}
         </div>
       </div>
     </div>` : '';
@@ -2337,8 +2337,8 @@ function _grdWirePadSides(pre, pad, sides, unset, apply) {
 }
 const _grdPadSidesOf = (v) => (Array.isArray(v) && v.length === 4 ? v.map(n => Math.max(0, Number(n) || 0)) : null);
 
-const _GRD_CELL_ALIGNS  = [['', '기본'], ['left', '왼쪽'], ['center', '가운데'], ['right', '오른쪽']];
-const _GRD_CELL_VALIGNS = [['', '기본'], ['top', '위'], ['middle', '가운데'], ['bottom', '아래']];
+const _GRD_CELL_ALIGNS  = [['', 'Default'], ['left', 'Left'], ['center', 'Center'], ['right', 'Right']];
+const _GRD_CELL_VALIGNS = [['', 'Default'], ['top', 'Top'], ['middle', 'Center'], ['bottom', 'Bottom']];
 const _grdOptsHtml = (list, cur) => list
   .map(([v, ko]) => `<option value="${v}"${String(cur ?? '') === v ? ' selected' : ''}>${ko}</option>`).join('');
 
@@ -2483,26 +2483,26 @@ function _grdAllCellsParts(block, target, at) {
     fill: `
       <div data-scope="all row col">
         <div class="prop-row" style="margin-bottom:0;">
-          <span class="prop-label" title="모든 칸의 배경색. 비우면 «없음»(열 기본값으로 돌아간다)">배경색</span>
-          ${window.colorFieldHTML({ idPrefix: 'grd-cellall-bg', ids: { color: 'grd-cellall-bg' }, hex: bgHex, alpha: false, empty: !bgRaw, gradientCss: bgRaw || '', placeholder: bgRaw0 === null ? '여러 값' : '없음', label: '모든 칸 배경색' })}
+          <span class="prop-label" title="Fill for all cells. Empty = None (back to the column default)">Fill</span>
+          ${window.colorFieldHTML({ idPrefix: 'grd-cellall-bg', ids: { color: 'grd-cellall-bg' }, hex: bgHex, alpha: false, empty: !bgRaw, gradientCss: bgRaw || '', placeholder: bgRaw0 === null ? '여러 값' : 'None', label: 'All cells fill' })}
         </div>
       </div>`,
     pad: `
-      <div data-scope="all row col">${_grdPadRowsHtml('grd-cellall', '안쪽 여백(px)', pad, _grdPadSidesOf(same('padSides')), same('padding') === null ? '여러 값' : '0')}
+      <div data-scope="all row col">${_grdPadRowsHtml('grd-cellall', 'Cell padding (px)', pad, _grdPadSidesOf(same('padSides')), same('padding') === null ? '여러 값' : '0')}
       </div>`,
     appearance: `
-      <div data-scope="all">${_grdOneRow(_grdStdCell('모서리 반경(px)', `<input type="number" class="prop-number" id="grd-cellall-radius" min="0" placeholder="${same('radius') === null ? '여러 값' : '0'}" value="${rad}" aria-label="모서리 반경(px)">`))}
+      <div data-scope="all">${_grdOneRow(_grdStdCell('Corner radius (px)', `<input type="number" class="prop-number" id="grd-cellall-radius" min="0" placeholder="${same('radius') === null ? '여러 값' : '0'}" value="${rad}" aria-label="Corner radius (px)">`))}
       </div>`,
     layout: `
       <div data-scope="all col">
         <div class="prop-row">
-          <span class="prop-label">${t === 'all' ? '가로 정렬 · 모든 칸' : '가로 정렬 · 이 열'}</span>
+          <span class="prop-label">${t === 'all' ? 'Horizontal align · all cells' : '가로 정렬 · 이 열'}</span>
           <select class="prop-select" id="grd-cellall-align" title="${t === 'all' ? '모든 칸의 가로 정렬(칸 align 키 · 갈리면 «기본»)' : '이 열 칸들의 가로 정렬(열 기본값 · 칸 값이 이기면 «여러 값»)'}">${_grdOptsHtml(_GRD_CELL_ALIGNS, t === 'col' || t === 'all' ? (same('align') ?? '') : '')}</select>
         </div>
       </div>
       <div data-scope="all row">
         <div class="prop-row">
-          <span class="prop-label">${t === 'all' ? '세로 정렬 · 모든 칸' : '세로 정렬 · 이 행'}</span>
+          <span class="prop-label">${t === 'all' ? 'Vertical align · all cells' : '세로 정렬 · 이 행'}</span>
           <select class="prop-select" id="grd-cellall-valign" title="${t === 'all' ? '모든 칸의 세로 정렬(칸 valign 키)' : '이 행 칸들의 세로 정렬'}">${_grdOptsHtml(_GRD_CELL_VALIGNS, t === 'row' || t === 'all' ? (same('valign') ?? '') : '')}</select>
         </div>
       </div>`,
@@ -2621,14 +2621,14 @@ function _grdCellParts(anyHit, block) {
           <span class="prop-label">위치</span>
           <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:0;">
             <div class="prop-align-group" id="grd-cell-pos-x" role="group" aria-label="칸 배경 가로 위치">
-              ${alignBtn('object-h', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', active: cPx === 'left', attrs: { 'data-cpos-h': 'left' } })}
-              ${alignBtn('object-h', 'center', { label: '가운데 정렬 (수평)', title: '가운데 정렬 (수평)', active: cPx === 'center', attrs: { 'data-cpos-h': 'center' } })}
-              ${alignBtn('object-h', 'right', { label: '오른쪽 정렬', title: '오른쪽 정렬', active: cPx === 'right', attrs: { 'data-cpos-h': 'right' } })}
+              ${alignBtn('object-h', 'left', { label: 'Align left', title: 'Align left', active: cPx === 'left', attrs: { 'data-cpos-h': 'left' } })}
+              ${alignBtn('object-h', 'center', { label: 'Align center', title: 'Align center', active: cPx === 'center', attrs: { 'data-cpos-h': 'center' } })}
+              ${alignBtn('object-h', 'right', { label: 'Align right', title: 'Align right', active: cPx === 'right', attrs: { 'data-cpos-h': 'right' } })}
             </div>
             <div class="prop-align-group" id="grd-cell-pos-y" role="group" aria-label="칸 배경 세로 위치">
-              ${alignBtn('object-v', 'top', { label: '위쪽 정렬', title: '위쪽 정렬', active: cPy === 'top', attrs: { 'data-cpos-v': 'top' } })}
-              ${alignBtn('object-v', 'middle', { label: '가운데 정렬 (수직)', title: '가운데 정렬 (수직)', active: cPy === 'center', attrs: { 'data-cpos-v': 'center' } })}
-              ${alignBtn('object-v', 'bottom', { label: '아래쪽 정렬', title: '아래쪽 정렬', active: cPy === 'bottom', attrs: { 'data-cpos-v': 'bottom' } })}
+              ${alignBtn('object-v', 'top', { label: 'Align top', title: 'Align top', active: cPy === 'top', attrs: { 'data-cpos-v': 'top' } })}
+              ${alignBtn('object-v', 'middle', { label: 'Align middle', title: 'Align middle', active: cPy === 'center', attrs: { 'data-cpos-v': 'center' } })}
+              ${alignBtn('object-v', 'bottom', { label: 'Align bottom', title: 'Align bottom', active: cPy === 'bottom', attrs: { 'data-cpos-v': 'bottom' } })}
             </div>
           </div>
         </div>` : ''}
@@ -2827,7 +2827,7 @@ function _grdFoldHeadHtml(id, name, value, open) {
       <div class="prop-row" style="margin-bottom:0;">
         <span class="prop-field-label" style="margin-bottom:0;">${name}</span>
         <span style="flex:1 1 auto;min-width:0;color:var(--ui-text-muted);font-size:var(--ui-fs-base);">${value}</span>
-        <button type="button" class="prop-chain-btn" id="${id}" data-part="end-slot" aria-expanded="${open}" title="${open ? '접기' : '펼치기'}">${open ? _GRD_FOLD_UP : _GRD_FOLD_DN}</button>
+        <button type="button" class="prop-chain-btn" id="${id}" data-part="end-slot" aria-expanded="${open}" title="${open ? 'Collapse' : 'Expand'}">${open ? _GRD_FOLD_UP : _GRD_FOLD_DN}</button>
       </div>`;
 }
 /* ★② D7(대성 0914 · 현빈 13671 «그리드 피커의 부품» · PART-grid-picker-13671.md) — 칸 수 고르기 머리 = 8910 grid-v1 «Grid picker» 부품 꼴
@@ -2837,9 +2837,9 @@ function _grdPickerHeadHtml(nCols, nRows, open) {   // data-own="layout"(접기 
   const num = (id, lbl, v, min, max) => `<div class="prop-icon-input" data-part="number"><span class="prop-xy-label">${lbl}</span><input type="number" class="prop-number" id="${id}" min="${min}" max="${max}" step="1" value="${v}" aria-label="${lbl}"></div>`;
   return `
       <div class="ui-layout" data-part="layout" data-lay-noslide><div class="ui-s2-main prop-row">
-        <div class="ui-s2-cell"><span>Grid picker</span>${num('grd-cols-number', '열', nCols, MIN_COLS, MAX_COLS)}</div>
-        <div class="ui-s2-cell"><span>&#8203;</span>${num('grd-rows-number', '행', nRows, MIN_ROWS, MAX_ROWS)}</div>
-        <button type="button" class="prop-chain-btn" id="grd-size-toggle" data-own="layout" data-part="end-slot" aria-expanded="${open}" title="${open ? '접기' : '펼치기'}">${open ? _GRD_FOLD_UP : _GRD_FOLD_DN}</button>
+        <div class="ui-s2-cell"><span>Grid picker</span>${num('grd-cols-number', 'Columns', nCols, MIN_COLS, MAX_COLS)}</div>
+        <div class="ui-s2-cell"><span>&#8203;</span>${num('grd-rows-number', 'Rows', nRows, MIN_ROWS, MAX_ROWS)}</div>
+        <button type="button" class="prop-chain-btn" id="grd-size-toggle" data-own="layout" data-part="end-slot" aria-expanded="${open}" title="${open ? 'Collapse' : 'Expand'}">${open ? _GRD_FOLD_UP : _GRD_FOLD_DN}</button>
       </div></div>`;
 }
 function _grdWireFold(block, key, btnId, bodyId, dflt = false) {   // ★② U11 dflt = 기억 없을 때 열림 여부(size = 열림 · 그 밖 옛 접힘)
@@ -2847,7 +2847,7 @@ function _grdWireFold(block, key, btnId, bodyId, dflt = false) {   // ★② U11
   btn?.addEventListener('click', () => {
     const open = _grdSecToggle(block, key, dflt);
     if (body) body.style.display = open ? 'block' : 'none';
-    btn.setAttribute('aria-expanded', String(open)); btn.title = open ? '접기' : '펼치기'; btn.innerHTML = open ? _GRD_FOLD_UP : _GRD_FOLD_DN;
+    btn.setAttribute('aria-expanded', String(open)); btn.title = open ? 'Collapse' : 'Expand'; btn.innerHTML = open ? _GRD_FOLD_UP : _GRD_FOLD_DN;
   });
 }
 
@@ -2887,7 +2887,7 @@ function _gapRowHtml(cols, rows, colGap, rowGap) {
   const xId = cols.length >= 2 ? 'grd-col-gap-number' : undefined, yId = rows.length >= 2 ? 'grd-row-gap-number' : undefined;
   if (!xId && !yId) return '';
   return `
-      <div data-scope="block" title="열 간격(↔) · 행 간격(↕) px">${layoutGapSlotHTML({ xId, yId, x: colGap, y: rowGap, xMin: GRID_COL_GAP_MIN, yMin: GRID_ROW_GAP_MIN, max: GRID_GAP_MAX })}</div>`;
+      <div data-scope="block" title="Column gap (↔) · Row gap (↕) px">${layoutGapSlotHTML({ xId, yId, x: colGap, y: rowGap, xMin: GRID_COL_GAP_MIN, yMin: GRID_ROW_GAP_MIN, max: GRID_GAP_MAX })}</div>`;
 }
 
 /* ── G19 「블럭 간격」 — 그리드 «밑» 자식 블럭이 하나라도 있을 때만 (죽은 조절칸은 숨긴다 — 위 _gapRowHtml 과 같은 술어) ──
@@ -2961,7 +2961,7 @@ function _grdKidsAddSectionHtml() {
 function _borderSectionHtml(bd) {
   return `
     <div class="prop-section" data-scope="block all">
-      <div class="prop-section-title" title="이 블록의 «모든 칸»에 걸린다 — 아래 「칸 꾸미기」 절(그 칸 하나)과 축이 다르다">모든 칸 테두리</div>
+      <div class="prop-section-title" title="Applies to all cells of this block — not the Cell section below (one cell)">All cells stroke</div>
 ${_borderRowHtml(bd)}
     </div>`;
 }
@@ -2971,8 +2971,8 @@ ${_borderRowHtml(bd)}
  *   모두 = 칸 네 변 · 안쪽 = 구분선 행 사이+칸 사이 · 가로 = 행 사이 · 세로 = 칸 사이 · 바깥 = 칸 끔(굵기 0) + 외곽선 네 변(외곽선은 굵기 0 이면 1 로 그린다) · 없음 = 칸 끔 + 외곽선 끔.
  *   «칸 사이 줄»(괘선)은 축이 달라 안 건드린다. 켜는 굵기 = 지금 굵기(0 이면 1).
  * 하위 머리 = 절 머리와 같은 ＋/− 부품 꼴(prop-sec-add) · 꺼지면 몸 없음(g3#5 «＋인데 몸에 컨트롤이 보임»). */
-const _GRD_STROKE_PRESETS = [['all', '모두', '칸마다 네 변'], ['inner', '안쪽', '안쪽 줄만 — 행 사이 + 칸 사이'], ['outer', '바깥', '블럭 바깥 네 변만'],
-  ['h', '가로', '행 사이 가로 줄만'], ['v', '세로', '칸 사이 세로 줄만'], ['none', '없음', '칸 테두리·외곽선 끔']];
+const _GRD_STROKE_PRESETS = [['all', 'All', 'All four sides of each cell'], ['inner', 'Inside', 'Inner lines only — between rows and cells'], ['outer', 'Outside', 'Outer four sides only'],
+  ['h', 'Horizontal', 'Horizontal lines between rows only'], ['v', 'Vertical', 'Vertical lines between cells only'], ['none', 'None', 'Cell stroke and outline off']];
 function _grdStrokePresetOf(bd, o) {
   const out = GRID_OUTLINE_SIDES.filter((sd) => o.on[sd]), e = bd.edges ? [...bd.edges].sort().join(',') : null;
   if (!(bd.width > 0)) return out.length === 0 ? 'none' : out.length === 4 ? 'outer' : '';
@@ -2990,7 +2990,7 @@ function _grdStrokePresetHtml(bd, block) {
   const btn = ([k, ko, tip]) => `<button type="button" class="prop-type-btn${cur === k ? ' active' : ''}" data-stroke-preset="${k}" aria-pressed="${cur === k}"${k === 'v' && noV ? ' disabled' : ''} title="${k === 'v' && noV ? '1열이라 칸 사이가 없습니다' : tip}">${ko}</button>`;
   return `
     <div class="prop-row" id="grd-stroke-preset" data-scope="block all">
-      <div class="prop-type-group" role="group" aria-label="테두리 미리셋" style="flex:1;min-width:0;margin-bottom:0;">
+      <div class="prop-type-group" role="group" aria-label="Stroke presets" style="flex:1;min-width:0;margin-bottom:0;">
         ${_GRD_STROKE_PRESETS.map(btn).join('')}
       </div>
     </div>`;
@@ -3073,7 +3073,7 @@ function _grdBlockBgSectionHtml(block) {
   /* ★A5(지디 261128 · g3#4) — 켬/끔 = Fill 절 머리 ＋/−(fillHeadToolsHTML · 다른 블럭 Fill 과 같음) · 옛 «블럭 배경 □ 켜기» 체크 걷음 · 키 blockBgOn 그대로 */
   if (!bg.on) {
     return `
-    <div class="prop-section" id="grd-bbg-section" data-scope="block" title="그리드 블럭 전체 뒤에 배경을 깝니다 — 「배경 여백」만큼 블럭 바깥까지">
+    <div class="prop-section" id="grd-bbg-section" data-scope="block" title="Fill behind the whole grid block — out past the block by Background padding">
       ${fillSectionHTML({ prefix: 'grd-bbg-fill', on: false, colorHtml: '' })}
     </div>`;
   }
@@ -3083,14 +3083,14 @@ function _grdBlockBgSectionHtml(block) {
         <span class="prop-label">위치</span>
         <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:0;">
           <div class="prop-align-group" id="grd-bbg-pos-x" role="group" aria-label="배경 가로 위치">
-            ${alignBtn('object-h', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', active: px === 'left', attrs: { 'data-bbg-h': 'left' } })}
-            ${alignBtn('object-h', 'center', { label: '가운데 정렬 (수평)', title: '가운데 정렬 (수평)', active: px === 'center', attrs: { 'data-bbg-h': 'center' } })}
-            ${alignBtn('object-h', 'right', { label: '오른쪽 정렬', title: '오른쪽 정렬', active: px === 'right', attrs: { 'data-bbg-h': 'right' } })}
+            ${alignBtn('object-h', 'left', { label: 'Align left', title: 'Align left', active: px === 'left', attrs: { 'data-bbg-h': 'left' } })}
+            ${alignBtn('object-h', 'center', { label: 'Align center', title: 'Align center', active: px === 'center', attrs: { 'data-bbg-h': 'center' } })}
+            ${alignBtn('object-h', 'right', { label: 'Align right', title: 'Align right', active: px === 'right', attrs: { 'data-bbg-h': 'right' } })}
           </div>
           <div class="prop-align-group" id="grd-bbg-pos-y" role="group" aria-label="배경 세로 위치">
-            ${alignBtn('object-v', 'top', { label: '위쪽 정렬', title: '위쪽 정렬', active: py === 'top', attrs: { 'data-bbg-v': 'top' } })}
-            ${alignBtn('object-v', 'middle', { label: '가운데 정렬 (수직)', title: '가운데 정렬 (수직)', active: py === 'center', attrs: { 'data-bbg-v': 'center' } })}
-            ${alignBtn('object-v', 'bottom', { label: '아래쪽 정렬', title: '아래쪽 정렬', active: py === 'bottom', attrs: { 'data-bbg-v': 'bottom' } })}
+            ${alignBtn('object-v', 'top', { label: 'Align top', title: 'Align top', active: py === 'top', attrs: { 'data-bbg-v': 'top' } })}
+            ${alignBtn('object-v', 'middle', { label: 'Align middle', title: 'Align middle', active: py === 'center', attrs: { 'data-bbg-v': 'center' } })}
+            ${alignBtn('object-v', 'bottom', { label: 'Align bottom', title: 'Align bottom', active: py === 'bottom', attrs: { 'data-bbg-v': 'bottom' } })}
           </div>
         </div>
       </div>` : '';
@@ -3342,7 +3342,7 @@ function _grdPadExcludeSectionHtml(block) {
     size: `<div data-scope="block">${_grdWidthRowHtml(block)}</div>`,
     padding: `<div data-scope="block">
       ${_grdCellPadYRowHtml(block)}
-      ${hideBleed ? '' : layoutPadExcludeClipHTML({ exclude: { id: 'grd-use-padx', checked: on, attrs: 'title="섹션 좌우 패딩을 «넘어» 이 그리드만 전폭으로 폅니다 (에셋 블록의 「에셋블록 제외」와 같은 동작)"' } })}   <!-- ★C8 A(13320) — 공용 체크 줄 · ★t2-08 ⓐ 펼 것이 없으면 줄째 없음(옛 display:none · 배선 = 칸 없으면 return) · id·키 무변 -->
+      ${hideBleed ? '' : layoutPadExcludeClipHTML({ exclude: { id: 'grd-use-padx', checked: on, attrs: 'title="Spans this grid full width past the section side padding (same as Exclude asset blocks)"' } })}   <!-- ★C8 A(13320) — 공용 체크 줄 · ★t2-08 ⓐ 펼 것이 없으면 줄째 없음(옛 display:none · 배선 = 칸 없으면 return) · id·키 무변 -->
     </div>`,
     /* ★«흐름 안에 있음»/«섹션 위에 떠 있음» 상태 줄 걷음(현빈 261124 19:22 «없어도 될 듯» · 6-2 disabled + 툴팁과 같은 말) — IAL 단추 = 표준 Position 머리 엔드슬롯(회전 없음 → 슬라이드 막힘) · id grd-float-toggle 무변 */
     positionHead: positionHeadToolsHTML({ prefix: 'grd', ialId: 'grd-float-toggle', ialOn: floating, rotCan: false }),
@@ -3404,7 +3404,7 @@ function _grdCellPadYRowHtml(block) {
   const v = window.getGridCellPadY?.(block) ?? 0;
   const max = window.GRID_CELL_PAD_Y_MAX ?? 70;
   /* 공용 S2(rpqa 0914 g3#3) — 손짠 줄 → 표준 패딩 슬롯 상하만 꼴(id·배선 그대로 · 긴 뜻 «위아래 여백» = 감싼 div title) */
-  return `<div data-scope="all row col cell" title="위아래 여백 — 모든 칸의 위·아래 여백(px, 0~${max}). 높이 손잡이(위·아래 변)와 같은 값 — 글자·그림 크기는 안 바뀐다">${layoutPadSlotHTML({ yId: 'grd-cellpady-number', y: v, min: 0, max })}</div>`;   // ★② U5 ② — 시안 13678 = A R C K(B 흐림 · 11848)
+  return `<div data-scope="all row col cell" title="Vertical padding — top and bottom padding of all cells (px, 0–${max}). Same value as the height handles; text and image size stay">${layoutPadSlotHTML({ yId: 'grd-cellpady-number', y: v, min: 0, max })}</div>`;   // ★② U5 ② — 시안 13678 = A R C K(B 흐림 · 11848)
 }
 /* ★② U5 ②(대성 판정 · 시안 13678 · 새 키 0) — 대상 A = 블럭 cellPadY(옛 길 그대로) · R C K = 고른 칸들의 칸 padSides 위·아래(좌·우 = 칸 제 값 지킴)
  *   읽기 = 칸마다 위==아래 ? 그 값 : 갈림 → 칸끼리 같으면 그 값 · 아니면 빈 칸 «여러 값» · C = 열 기본값(patchCol · 판정 Q3) */
@@ -3449,7 +3449,7 @@ function _grdWireWidth(block) {
     /* ★상한은 마크업이 이미 잰 값(number.max = _grdWidthMax)을 읽는다 — 배선 때 다시 재면(getComputedStyle·clientWidth) 막 그린 패널의 스타일·레이아웃을 강제로 굳혀
        바로 뒤 접이식 쉐브론 클릭이 0.12s 회전 전이를 탄다(grid-panel-icon-spec A3 · 탑 DOM ×3 실측 · 옛 판은 배선 때 안 쟀다) */
     const wMax = Number(number.max) || GRID_WIDTH_MAX;
-    number.title = `${mode?.value === 'fill' ? 'Fill — 담는 그릇 폭을 따라 비어 있다 · 숫자를 치면 Fixed. ' : ''}그리드 블럭 자체의 너비(px, ${GRID_WIDTH_MIN}~${wMax} — 담는 그릇 폭까지). 비우면 자동(100%)`;   // g3#7 — 회색 빈 칸의 까닭
+    number.title = `${mode?.value === 'fill' ? 'Fill — follows the container width · type a number for Fixed. ' : ''}Grid block width (px, ${GRID_WIDTH_MIN}–${wMax}, up to the container). Empty = auto (100%)`;   // g3#7 — 회색 빈 칸의 까닭
     /* 라벨 끌기(옛 슬라이더 자리) — 놓을 때 change 한 번 = 아래 확정 길 한 번(이력 한 칸) · 자동(빈 칸)에서 잡으면 지금 그려진 폭에서 시작 */
     const scrub = document.getElementById('grd-width-number-scrub');
     scrub?.addEventListener('pointerdown', () => { if (isFieldOff(number)) return; if (String(number.value).trim() === '') number.value = String(clamp(block.offsetWidth || GRID_WIDTH_MIN)); });   // S1-add ✗22(지디·탑): 흐린 칸 = 값 안 씀(공용 isFieldOff · wireNumberScrub 거름과 같음)
@@ -4305,9 +4305,9 @@ ${_grdTargetHtml(_target, _tOpts)}`,
       <div class="prop-row">   <!-- ★C8 A(탑 (가) · 12829) — 열 범위 가로 정렬(모든 열) = 그리드 전용 칸 → Component Content 끝 · id·data-scope·data-ha·배선 무변 -->
         <span class="prop-label" data-scope="col">가로 정렬</span>   <!-- 이름도 열 범위 — 고르개 칩이 열 아니면 줄째 숨음(4056 줄 숨김 규칙) -->
         <div class="prop-align-group" id="grd-halign-group" data-scope="col" role="group" aria-label="가로 정렬 · 모든 열" title="가로 정렬 · 모든 열" style="flex:1 1 0;flex-wrap:nowrap;min-width:0">
-          ${alignBtn('object-h', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', active: halign === 'left', attrs: { 'data-ha': 'left' } })}
-          ${alignBtn('object-h', 'center', { label: '가운데 정렬 (수평)', title: '가운데 정렬 (수평)', active: halign === 'center', attrs: { 'data-ha': 'center' } })}
-          ${alignBtn('object-h', 'right', { label: '오른쪽 정렬', title: '오른쪽 정렬', active: halign === 'right', attrs: { 'data-ha': 'right' } })}
+          ${alignBtn('object-h', 'left', { label: 'Align left', title: 'Align left', active: halign === 'left', attrs: { 'data-ha': 'left' } })}
+          ${alignBtn('object-h', 'center', { label: 'Align center', title: 'Align center', active: halign === 'center', attrs: { 'data-ha': 'center' } })}
+          ${alignBtn('object-h', 'right', { label: 'Align right', title: 'Align right', active: halign === 'right', attrs: { 'data-ha': 'right' } })}
         </div>
       </div>`),
       sec('position', _pad3.position, { headTools: _pad3.positionHead }),
@@ -4325,17 +4325,17 @@ ${/* 342(현빈 12478 · 11612 · 12108 «패널 안 힌트 0») — 「줄이�
       ${_childGapRowHtml(block)}
       ${/* 340(현빈 12478 · 지디 판정 261205) — 두 줄 → 한 줄 · Position Alignment 꼴(_helpers.js floatAlignRowHTML) · 라벨 «Cell alignment»(같은 패널 Position «Alignment» 와 갈림)
            · data-scope 는 묶음마다(열 칩 = 세로 묶음만 숨음 · 블록 칩 = 가로 묶음만) · 긴 이름 = 묶음 title */ ''}
-      <div data-scope="block" role="group" aria-label="세로 정렬 · 블록" title="세로 정렬 · 블록">${layoutAlignHTML({ six: { id: 'grd-valign-group', html: [   /* ★C8 A(13077 «2줄 → 1줄» · 탑 (가)) — Layout = 블록 범위 세로 3 만 · 공용 정렬 줄 · «Cell alignment» 라벨 0 · id·data-va·배선 무변 */
-        alignBtn('object-v', 'top', { label: '위쪽 정렬', title: '위쪽 정렬', active: valign === 'top', attrs: { 'data-va': 'top' } }),
-        alignBtn('object-v', 'middle', { label: '가운데 정렬 (수직)', title: '가운데 정렬 (수직)', active: valign === 'middle', attrs: { 'data-va': 'middle' } }),
-        alignBtn('object-v', 'bottom', { label: '아래쪽 정렬', title: '아래쪽 정렬', active: valign === 'bottom', attrs: { 'data-va': 'bottom' } })
+      <div data-scope="block" role="group" aria-label="Vertical align · block" title="Vertical align · block">${layoutAlignHTML({ six: { id: 'grd-valign-group', html: [   /* ★C8 A(13077 «2줄 → 1줄» · 탑 (가)) — Layout = 블록 범위 세로 3 만 · 공용 정렬 줄 · «Cell alignment» 라벨 0 · id·data-va·배선 무변 */
+        alignBtn('object-v', 'top', { label: 'Align top', title: 'Align top', active: valign === 'top', attrs: { 'data-va': 'top' } }),
+        alignBtn('object-v', 'middle', { label: 'Align middle', title: 'Align middle', active: valign === 'middle', attrs: { 'data-va': 'middle' } }),
+        alignBtn('object-v', 'bottom', { label: 'Align bottom', title: 'Align bottom', active: valign === 'bottom', attrs: { 'data-va': 'bottom' } })
       ].join('') } })}</div>
     ${_grdNestColVAlignHtml(_nestHit, block)}
     ${_cA.layout}${_cK.layout}`),
       sec('padding', `${_pad3.padding}${_cA.pad}${_cK.pad}`),
       sec('appearance', `<div data-scope="block">${appearanceSectionHTML({ prefix: 'grd', op: { value: window.readBlockOpacity?.(block) ?? 100 } })}</div>${_grdImageClipOfHit(_anyHit || _nestD1, block)}${_cA.appearance}${_cK.appearance}`, { headTools: appearanceHeadToolsHTML({ prefix: 'grd' }) }),   // 표준 Appearance A4 — 블럭 Opacity(맨 앞 · 블럭 스코프) + 옛 그림 자르기 그대로
       sec('typography', _grdScopeWrap('line', _typo.typo)),
-      sec('fill', `${_grdScopeWrap('line', _typo.fill)}${_blk ? _grdBlockBgSectionHtml(block) : ''}${_cA.fill}${_cK.fill}`, !_blk ? {} : { headTools: fillHeadToolsHTML({ prefix: 'grd-bbg-fill', on: gridBlockBg(block).on, addTitle: '블럭 배경 칠 더하기' }) }),   // A5 — 블럭 배경 켬/끔 = 머리 ＋/−
+      sec('fill', `${_grdScopeWrap('line', _typo.fill)}${_blk ? _grdBlockBgSectionHtml(block) : ''}${_cA.fill}${_cK.fill}`, !_blk ? {} : { headTools: fillHeadToolsHTML({ prefix: 'grd-bbg-fill', on: gridBlockBg(block).on, addTitle: 'Add block fill' }) }),   // A5 — 블럭 배경 켬/끔 = 머리 ＋/−
       sec('stroke', `${_grdStrokePresetHtml(_cellBorder, block)}${_borderSectionHtml(_cellBorder)}
 `, { headTools: strokeHeadToolsHTML({ prefix: 'grd-stroke', on: _cellBorder.width > 0 }) }),   // 머리 ＋/− = «모든 칸 테두리» 켬/끔(지디 261123)
       /* ★U0b — 추가 목록은 머리(headTools)로 · 걸린 카드는 몸으로 · 절 id = #<P>-fx-section(배선·spec 이 그 id 를 본다). 몸이 비어도 머리가 있으면 절이 선다. */

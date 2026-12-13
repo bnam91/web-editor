@@ -20,7 +20,7 @@ const APP_RADIUS_ICON = _appIcon('<path d="M1.5 10.5V6a4.5 4.5 0 0 1 4.5-4.5h4.5
 /* 362(현빈 11941·11958) — 모서리 칸 아이콘 = 자리마다 돌림(╭ 0 · ╮ 90 · ╯ 180 · ╰ 270 · Figma UI3) */
 const _APP_CORNER_ICON = (deg) => (deg ? _appIcon(`<path transform="rotate(${deg} 6 6)" d="M1.5 10.5V6a4.5 4.5 0 0 1 4.5-4.5h4.5"/>`) : APP_RADIUS_ICON);
 const APP_CORNERS_ICON = _appIcon('<path d="M1.5 4.5V2.5a1 1 0 0 1 1-1h2M7.5 1.5h2a1 1 0 0 1 1 1v2M10.5 7.5v2a1 1 0 0 1-1 1h-2M4.5 10.5h-2a1 1 0 0 1-1-1v-2"/>');
-export const APP_EYE_WHY = '블럭 보이기 — 보류(7-2 · 현빈 261124 10:59) · 지금은 섹션만';
+export const APP_EYE_WHY = 'Block visibility — on hold · sections only for now';   // P13(f4 ⑧ 제안)
 export const APP_CORNERS_WHY = 'Individual corners(모서리 따로) — 보류(7-3 · 현빈 261124 14:39)';
 export const APP_CORNERS_LIVE = 'Individual corners — 모서리 따로';
 export const APP_RADIUS_DIM_WHY = '이 블럭은 이 칸을 받지 않아요';   // 12777 R3 — 표준 appearance_v1 «못 받는 칸 = 흐림»(현빈 11848) · 시안 dimWhy 글 그대로
@@ -33,7 +33,7 @@ export function appearanceHeadToolsHTML({ prefix }) {
 
 /* 칸 하나(작은 라벨 + [아이콘(끌기) 숫자 (단위)]) — Mixed = 빈 값 + placeholder + data-empty="invalid"(N9) */
 const _appCell = ({ label, field, id, icon, value, min, max, mixed, unit = '', bare = false }) =>   // bare = 라벨 글 없이 아이콘만(362 모서리 네 칸 · 이름 = aria-label·title)
-  `<div class="ui-s2-cell">${bare ? '' : `<span>${label}</span>`}<div class="prop-icon-input" data-part="number" data-field="${field}"><span class="prop-xy-label ui-app-scrub" id="${id}-scrub" title="${label} — 좌우로 끌면 바뀐다">${icon}</span><input type="number" class="prop-number" id="${id}" min="${min}" max="${max}" step="1" value="${mixed ? '' : value}"${mixed ? ' placeholder="Mixed" data-empty="invalid"' : ''} aria-label="${label}">${unit ? `<span class="ui-app-unit">${unit}</span>` : ''}</div></div>`;
+  `<div class="ui-s2-cell">${bare ? '' : `<span>${label}</span>`}<div class="prop-icon-input" data-part="number" data-field="${field}"><span class="prop-xy-label ui-app-scrub" id="${id}-scrub" title="${label} · drag to change">${icon}</span><input type="number" class="prop-number" id="${id}" min="${min}" max="${max}" step="1" value="${mixed ? '' : value}"${mixed ? ' placeholder="Mixed" data-empty="invalid"' : ''} aria-label="${label}">${unit ? `<span class="ui-app-unit">${unit}</span>` : ''}</div></div>`;
 
 /**
  * @param {object} o
@@ -74,7 +74,7 @@ export function appearanceSlotNumberHTML({ id, label, value, min = 0, max, kind 
   return `
       <div class="prop-row ui-app-slot" data-slot="below" data-slot-kind="${kind}">
         <span class="prop-label">${label}</span>
-        <div class="prop-icon-input" data-part="number"><span class="prop-xy-label ui-app-scrub" id="${id}-scrub" title="${label} — 좌우로 끌면 바뀐다">${APP_RADIUS_ICON}</span><input type="number" class="prop-number" id="${id}" min="${min}" max="${max}" step="1" value="${value}" aria-label="${label}"></div>
+        <div class="prop-icon-input" data-part="number"><span class="prop-xy-label ui-app-scrub" id="${id}-scrub" title="${label} · drag to change">${APP_RADIUS_ICON}</span><input type="number" class="prop-number" id="${id}" min="${min}" max="${max}" step="1" value="${value}" aria-label="${label}"></div>
       </div>`;
 }
 

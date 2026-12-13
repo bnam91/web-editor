@@ -153,7 +153,7 @@ export function renderPanel(block, { header = '', sections = [], panel = '', pag
  *  그 절이 0 인 블럭 = Component 탭 흐림 · disabled · title 한 줄(현빈 12431 ⑦ (가)) · 몸통 글 0.
  *  ★366 C 차례 5(③~⑥ · 7bc524c4c ② «틀만» 뒤): Component 몸 = 그 블럭 Component 절(제자리 · 보기만 가름 · css) · Design = 그 절 숨김 · 절·마크업·배선·저장 손 0.
  *  ★탭 고름 저장 0(UI 만) — 같은 블럭을 다시 그리면 유지 · 블럭이 바뀌면 Design. */
-export const COMP_NONE_WHY = '이 블럭은 Component 칸이 없어요';
+export const COMP_NONE_WHY = 'This block has no Component settings';   // P13(typo #4)
 /* ★0.9.14 탭 줄 범위(지디 409② 판정 · 현빈 12490/12414 «Component 탭 있는 블럭은 0.9.14 에 안 넣음» · 12421 글·섹션·프레임·에셋·페이지 + 시안 Component 0)
  *  = 75 상태 표(/tmp/탑-typo-comp-tab-table.md «0.9.14 범위 예» 26)와 같은 목록 — 범위 밖 블럭 = 탭 줄 0(409② 전 패널 그대로) · 목록은 여기 한 곳 */
 export const COMP_TAB_SCOPE = [
@@ -238,9 +238,9 @@ export function blockTemplateSection(block, sections = [], opts = {}) {
         <select class="prop-select prop-tpl-folder" id="blk-tpl-folder" aria-label="폴더"></select>
         <input type="text" class="tpl-name-input" id="blk-tpl-folder-new" placeholder="새 폴더 이름..." aria-label="새 폴더 이름" hidden>
         <input type="text" class="tpl-name-input" id="blk-tpl-tags" placeholder="태그 (쉼표 구분)" aria-label="태그">
-        <button type="button" class="prop-action-btn primary" id="blk-tpl-save">블록 템플릿으로 저장</button>
+        <button type="button" class="prop-action-btn primary" id="blk-tpl-save">Save as block template</button>
       </div>`, tog = `
-        <button type="button" class="prop-chain-btn" id="blk-tpl-toggle" title="블록 템플릿으로 저장 — 펼치기" aria-expanded="false">${_P8}</button>`;
+        <button type="button" class="prop-chain-btn" id="blk-tpl-toggle" title="Expand save as block template" aria-expanded="false">${_P8}</button>`;
   if (opts.bodyOnly) return tog + form;
   return sec('template', form, { id: 'blk-tpl-section', headTools: tog });
 }
@@ -251,13 +251,13 @@ export function wireBlockTemplate(block) {   // S0-6 T2 — 프레임 Template �
   folder.addEventListener('change', () => { fnew.hidden = folder.value !== '__new__'; });
   tog.addEventListener('click', () => {
     const open = form.hidden; form.hidden = !open;
-    tog.innerHTML = open ? _M8 : _P8; tog.setAttribute('aria-expanded', String(open)); tog.title = open ? 'Template 접기' : '블록 템플릿으로 저장 — 펼치기';
+    tog.innerHTML = open ? _M8 : _P8; tog.setAttribute('aria-expanded', String(open)); tog.title = open ? 'Template 접기' : 'Expand save as block template';
     if (open) $('blk-tpl-name')?.focus();
   });
   const fillFolders = (pick) => {
     const fs = window.listTemplateFolders?.(window.loadTemplatesPublic?.() || [], '블록') || [];
     if (!fs.includes('블록')) fs.unshift('블록');
-    folder.innerHTML = fs.map((f) => `<option value="${escHtml(f)}">${escHtml(f)}</option>`).join('') + '<option value="__new__">새 폴더...</option>';
+    folder.innerHTML = fs.map((f) => `<option value="${escHtml(f)}">${escHtml(f === '블록' ? 'Block' : f)}</option>`).join('') + '<option value="__new__">New folder…</option>';   // P13: 값(폴더 이름 = 저장 자료 «블록») 그대로 · 보이는 글만
     if (pick && fs.includes(pick)) folder.value = pick;
     fnew.hidden = folder.value !== '__new__';
   };
