@@ -8,6 +8,7 @@
  *  핀 = 5ae6b2a4a(이 가지 고치기 전 머리) · 고정 대기 0 — 패널 멈춤 = rAF 두 번 HTML 같음(expect.poll) */
 const { test, expect } = require('@playwright/test');
 const { bootApp, pinnedBoot } = require('./_root-harness.js');
+const { exactPanelG1 } = require('./_align-row-diff.js');   // ★기대 바뀜(0.9.14.1 · 현빈 15545·15546 · 지디 판 · 탑 261214 ② 골든 갈음) — 핀 ↔ 지금 = 정렬 줄 자리만(_align-row-diff.js 허용 짝) · 그 밖 바뀜 0 그대로
 /* ★기대 바뀜(366 C 차례 5 · Component 몸 ③~⑥ · 현빈 13086 짝 빨강 · 근거 _panel-frame.js:150 · 지디 12455 · 현빈 12829) — comp 절(content·kind·special) 칸은 Component 탭에서만 보임 ⇒ 누르기 전 탭을 연다 */
 const compTab = async (page) => { await page.locator('#panel-right .prop-panel-tabs [data-rp-tab="component"]').click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); };
 const PIN = 'cea6430bc';   // ★다시 핀(V · S1-add 앱 머리 · 지디 REVIEW) — 43f25e044 와 차 = S1-add 낱말 거름(R9X 열 꼴: drag to change · Collapse/Expand · Custom · Checker · Primary/Secondary/Accent · Reflection · Horizontal/Vertical padding · pady 끌기 이름) 뒤 남는 줄 0 · 심은 한 바이트 = 1(인텔)
@@ -185,7 +186,9 @@ test('R9 지킴 — 39 buzz · 48 banner 패널 = 핀(' + PIN + ') 바이트 그
       expect([pick(a), pick(o)], '★48 Fill 머리 토글 그림 = 지금·핀 둘 다 위 셰브런(각 하나)').toEqual([[R9_CHEV_UP], [R9_CHEV_UP]]);   // ★다시 핀(883682df6) — 핀도 셰브런 판 · 옛 핀 e50baa5b2 = − (R9_OLD_MINUS)
       a = a.replace(tg, '$1⟦TOG⟧$3'); o = o.replace(tg, '$1⟦TOG⟧$3');
     }
-    if (a !== o) { const A = a.split('\n'), O = o.split('\n'); let k = 0; while (A[k] === O[k]) k++; bad.push(`${nn} 줄 ${k + 1} 지금 «${A[k]}» · 핀 «${O[k]}»`); }   /* 다른 첫 줄(구조 단위 — 고정 창 아님 · tests/unit/fixed-window-census W1) */
+    /* ★기대 바뀜(0.9.14.1 · 현빈 15545·15546 · 지디 판 · 탑 261214 ② 골든 갈음) — 핀 ↔ 지금 = 정렬 줄 자리만(_align-row-diff.js 허용 짝) · 그 밖 바뀜 0 그대로 · 옛: a !== o 면 다른 첫 줄 */
+    /* ★기대 바뀜(0.9.14.1 G1 고침 cf09badea · s0pos · 지디·탑 판) — 프레임 Layout 조각 안 냄 · 숨은 정렬 단추 = Padding 조각 끝 — 핀 판과 줄 수가 달라짐 → 새 골든 바이트 통째 정확 비교 + 정렬 줄 sha 핀(느슨한 짝 0) */
+    exactPanelG1(a, `r9-${nn}`).forEach((x) => bad.push(`${nn} ${x}`));   /* 다른 첫 줄(구조 단위 — 고정 창 아님 · tests/unit/fixed-window-census W1) */
   }
   await page.close(); await old.close();
   expect(bad, '[지킴] buzz · banner 패널 바이트').toEqual([]);

@@ -1192,7 +1192,8 @@ export function wireFloatToggle({ block, buttonId, rerender }) {
 export function wireFloatAlign({ block }) {
   const posEl = posElOf(block);
   if (!posEl || !isFloat(posEl) || typeof document === 'undefined') return;
-  document.querySelectorAll('#panel-right [data-float-align]').forEach((btn) => btn.addEventListener('click', () => {
+  const own = [...document.querySelectorAll('#panel-right [data-float-align]')], wait = document.querySelector('#panel-right [data-align-target-box] > template')?.content;   // «자식» 모드로 그려졌으면 제 자리 줄은 template 안
+  (wait ? own.concat([...wait.querySelectorAll('[data-float-align]')]) : own).forEach((btn) => btn.addEventListener('click', () => {
     const host = floatHostOf(posEl) || posEl.parentElement;
     if (!host) return;
     const W = host.clientWidth, H = host.clientHeight;
@@ -1241,7 +1242,7 @@ export function floatPositionRowHTML({ prefix, posEl, flowAlign = true }) {
   if (!posEl) return '';
   /* ★C7 position_v1.6(현빈 13121 · 탑 ③ 담는 블럭 = 그리드 29) — 같은 정렬 6 = «안의 블럭» 정렬(떠 있든 흐름이든 · 배선 = 아래 _innerAlignTarget → 그 블럭 제 Cell alignment 단추) */
   const inner = !!posEl.classList?.contains('grid-block');
-  if (inner && posEl.dataset.overlayBlock !== 'true') return ((typeof window !== 'undefined' && window.floatAlignRowHTML?.({ inner: true })) || '') + _flowXYHTML(prefix, posEl);
+  if (inner && posEl.dataset.overlayBlock !== 'true') return _flowXYHTML(prefix, posEl);   // 0.9.14.1 — 정렬 줄 = _position-section alignTargetRowHTML
   if (posEl.dataset.overlayBlock !== 'true') return (flowAlign && typeof flowAlign === 'object' ? ((typeof window !== 'undefined' && (flowAlign.why ? window.flowAlignDisabledHTML?.(flowAlign.why) : window.flowAlignLiveHTML?.(flowAlign.key, flowAlign.id))) || '')   // 326 덧 — { key } = 흐름 산 단추(텍스트)
     : flowAlign ? ((typeof window !== 'undefined' && window.flowAlignDisabledHTML?.()) || '') : '') + _flowXYHTML(prefix, posEl);
   const x = parseInt(posEl.dataset.offsetX) || 0;
@@ -1250,9 +1251,9 @@ export function floatPositionRowHTML({ prefix, posEl, flowAlign = true }) {
      표식 data-pos-xy 가 있는 라벨만 빠진다(panel-section-gate _panel-sections · panel-label-dup L1 — 다른 라벨의 «제목 되풀이»는 그대로 빨강).
      라벨 «자리»는 남긴다 — 패널마다 X/Y 줄 앞 형제가 같아야 grid-xy-position P1(에셋 꼴 == 그리드 꼴)이 선다. */
   /* ★현빈 261123 S1-4 — 떠 있으면 «Alignment» 6칸(부모 기준)을 X/Y 위에(시안 8910 floatalign) · 그림 조립은 _helpers.js floatAlignRowHTML(이 파일은 순수 모듈만 import → window) */
-  /* ★대성 ② 5-6·5-1(지디 판정) — 떠 있는 담는 블럭 = 제 자리 6(부모 기준 · 사슬 없음 · 배선 wireFloatAlign) + 안의 블럭 6(사슬 한 벌) 두 줄 */
+  /* ★대성 ② 5-6·5-1(지디 판정) — 떠 있는 담는 블럭 = 제 자리 6(부모 기준 · 배선 wireFloatAlign) ↔ 안의 블럭 6 · 줄 하나 + 토글(0.9.14.1) */
   const _fa = (o) => (typeof window !== 'undefined' && window.floatAlignRowHTML?.(o)) || '';
-  const _align = inner ? _fa({ chain: false }) + _fa({ inner: true }) : _fa(undefined);
+  const _align = inner ? (typeof window !== 'undefined' && window.alignTargetRowHTML?.({ id: posEl.id, self: (end) => _fa({ chain: end }) })) || '' : _fa(undefined);
   return `${_align}
       <span class="prop-field-label" data-pos-xy="1">Position</span>
       <div class="prop-lhls-row">
@@ -1317,7 +1318,7 @@ if (typeof document !== 'undefined') {
 /* ★C7 position_v1.6(현빈 13121·13259 · 8910 cf9459dd pos-16 · 탑 답) — 정렬 줄 끝 사슬 «글자 정렬도 같이» + 담는 블럭 «안의 블럭» 정렬. 새 동작 0 · 새 키 0:
    ① 사슬 누름 = 켬/끔(메모리 window.ALIGN_TEXT_CHAIN · 기본 켬)
    ② 사슬 켬 + 가로(l·c·r) 누름 = 글 블럭 글자 정렬도 같은 쪽(applyTextAlignToBlock 한 문) — 고른 게 글 블럭이면 그것 · 담는 블럭이면 바로 안 글 블럭들 · 캡처라 그 단추 제 이력보다 먼저(같은 ⌘Z 칸)
-   ③ 담는 블럭 [data-float-align-row="inner"] = 그 블럭 제 정렬 단추를 누름(프레임 ss-align-* · 그리드 Cell alignment data-ha/va) */
+   ③ 담는 블럭 [data-float-align-row="child"](0.9.14.1 줄 끝 토글 «자식») = 그 블럭 제 정렬 단추를 누름(프레임 ss-align-* · 그리드 Cell alignment data-ha/va) */
 const _TXT_SEL = '.tb-h1,.tb-h2,.tb-h3,.tb-body,.tb-caption,.tb-label,.tb-bullet,.tb-liner,.itb-text';   // prop-text.js 글 칸 찾기와 같은 목록
 function _panelBlock() { const id = document.querySelector('#panel-right .prop-block-id[data-copy-id]')?.getAttribute('data-copy-id'); return id ? document.getElementById(id) : null; }
 function _alignTextOf(tb, align) {
@@ -1328,22 +1329,56 @@ function _alignTextOf(tb, align) {
 if (typeof window !== 'undefined') window.__alignTextOf = _alignTextOf;   // 대성 T9 — 같은 함수 밖 문(옛 부름 그대로)
 const _INNER_TARGET = { frame: { l: '#ss-align-left', c: '#ss-align-hcenter', r: '#ss-align-right', t: '#ss-align-top', m: '#ss-align-vcenter', b: '#ss-align-bottom' },
   grid: { l: '#grd-halign-group [data-ha="left"]', c: '#grd-halign-group [data-ha="center"]', r: '#grd-halign-group [data-ha="right"]', t: '#grd-valign-group [data-va="top"]', m: '#grd-valign-group [data-va="middle"]', b: '#grd-valign-group [data-va="bottom"]' } };
+/* ★0.9.14.1 «나/자식» 토글(_helpers.js alignTargetRowHTML) — 줄 하나 · 다른 모드 줄은 <template> 에서 맞바꿈(노드째 = 배선 산 채) */
+const _paintChain = () => document.querySelectorAll('#panel-right [data-align-text-chain]').forEach((x) => { const on = !!window.ALIGN_TEXT_CHAIN?.on; x.classList.toggle('active', on); x.setAttribute('aria-pressed', String(on)); });
+function _setAlignTarget(child) {
+  const box = document.querySelector('#panel-right [data-align-target-box]'), wait = box?.querySelector(':scope > template'); if (!wait) return null;
+  if (!!box.querySelector(':scope > [data-float-align-row="child"]') !== child) {
+    const now = [...box.childNodes].filter((n) => n !== wait), next = [...wait.content.childNodes];
+    wait.content.append(...now); box.prepend(...next);
+    window.ALIGN_TARGET.childOf = child ? _panelBlock()?.id || null : null;
+    _paintChain(); markChildAlign();
+  }
+  return box;
+}
+const _childTarget = (k) => document.querySelector('#panel-right ' + (document.querySelector('#panel-right #ss-align-left') ? _INNER_TARGET.frame : _INNER_TARGET.grid)[k]);
+/* 그 축에 저장된 값 — 없음 = '' · 섞임 = null. 단추 .active 만 믿으면 안 됨: 자유배치 프레임은 늘 왼·위 · 새 그리드는 첫 칸 · 옛 그리드는 열/칸 덮어쓰기를 안 봄 */
+function _childSaved(b, k) {
+  const h = 'lcr'.includes(k);
+  if (b.classList.contains('grid-block')) {
+    const own = _childTarget(k)?.dataset[h ? 'ha' : 'va'], over = [...((b.dataset.cols || '') + (b.dataset.cells || '')).matchAll(h ? /"align":"(\w+)"/g : /"valign":"(\w+)"/g)].map((m) => m[1]);
+    return over.every((v) => v === own) ? own : null;
+  }
+  const vs = (b.dataset.layout === 'grid' ? [...b.children].filter((c) => c.dataset.gridCell === 'true') : [b]).map((el) => (el.dataset.freeLayout === 'true' ? el.dataset[h ? 'childAlignX' : 'childAlignY']
+    : el.style[h ? 'alignItems' : 'justifyContent'] || el.dataset[h ? 'alignItems' : 'justifyContent']) || '');
+  return vs.every((v) => v === vs[0]) ? vs[0] : null;
+}
+const _CHILD_VAL = { l: 'flex-start', c: 'center', r: 'flex-end', t: 'flex-start', m: 'center', b: 'flex-end' };
+/* «자식» 줄 눌림 — 자유배치 = 저장값만 · 그 밖 = 제 정렬 단추 .active 이고 섞임 아님 */
+function markChildAlign() {
+  const b = _panelBlock(); if (!b) return;
+  document.querySelectorAll('#panel-right [data-float-align-row="child"] [data-float-align]').forEach((x) => { const k = x.dataset.floatAlign, v = _childSaved(b, k);
+    x.classList.toggle('active', b.dataset.freeLayout === 'true' ? v === _CHILD_VAL[k] : v !== null && !!_childTarget(k)?.classList.contains('active')); });
+}
+if (typeof window !== 'undefined') window.markChildAlign = markChildAlign;
 if (typeof document !== 'undefined') {
   document.addEventListener('click', (e) => {
     const chain = e.target?.closest?.('#panel-right [data-align-text-chain]');
-    if (chain) { const st = window.ALIGN_TEXT_CHAIN; if (!st) return; st.on = !st.on;
-      document.querySelectorAll('#panel-right [data-align-text-chain]').forEach((x) => { x.classList.toggle('active', st.on); x.setAttribute('aria-pressed', String(st.on)); }); return; }
+    if (chain) { const st = window.ALIGN_TEXT_CHAIN; if (!st || chain.getAttribute('aria-disabled') === 'true') return; st.on = !st.on;
+      _paintChain(); return; }
+    const tv = e.target?.closest?.('#panel-right [data-align-target-v]');
+    if (tv) { if (tv.getAttribute('aria-disabled') !== 'true') _setAlignTarget(tv.dataset.alignTargetV === 'child')?.querySelector(`[data-align-target-v="${tv.dataset.alignTargetV}"]`)?.focus({ preventScroll: true }); return; }
     const b = e.target?.closest?.('#panel-right [data-float-align-row] [data-float-align]'); if (!b || b.disabled) return;
     const k = b.dataset.floatAlign, row = b.closest('[data-float-align-row]').dataset.floatAlignRow, blk = _panelBlock();
     const align = { l: 'left', c: 'center', r: 'right' }[k];
     if (align && window.ALIGN_TEXT_CHAIN?.on && blk) {
-      if (row === 'inner') [...blk.querySelectorAll('.text-block')].filter((t) => t.parentElement?.closest('.frame-block:not([data-text-frame="true"]), .grid-block') === blk)   /* 글 프레임(글 감싸개 frame-block)은 담는 블럭 아님 — C7 P6 */.forEach((t) => _alignTextOf(t, align));
+      if (row === 'child') [...blk.querySelectorAll('.text-block')].filter((t) => t.parentElement?.closest('.frame-block:not([data-text-frame="true"]), .grid-block') === blk)   /* 글 프레임(글 감싸개 frame-block)은 담는 블럭 아님 — C7 P6 */.forEach((t) => _alignTextOf(t, align));
       else if (blk.classList.contains('text-block') || blk.classList.contains('icon-text-block')) _alignTextOf(blk, align);
     }
-    if (row === 'inner') {
+    if (row === 'child') {
       e.stopImmediatePropagation();
-      const m = document.querySelector('#panel-right #ss-align-left') ? _INNER_TARGET.frame : _INNER_TARGET.grid;
-      document.querySelector('#panel-right ' + m[k])?.click();
+      _childTarget(k)?.click();
+      markChildAlign();
     }
   }, true);
 }

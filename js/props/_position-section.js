@@ -8,7 +8,7 @@
  * ⛔새 배선을 짓지 않는다 — 떠 있기·X/Y·정렬·회전은 지금 wireFloatToggle·wireFloatPosition·wireFloatAlign·wireRotRow 그대로. 이 파일은 슬라이드 토글·슬라이더만 잇는다.
  * ⛔저장 키·옛 id 무변(어댑터 = 블럭 패널이 지금 쓰는 id 를 그대로 넘긴다).
  */
-import { overlayToggleBtnHTML, rotRowHTML, POS_FLOW_WHY, floatAlignRowHTML, flowAlignDisabledHTML, flowAlignLiveHTML, flowCrossAxis } from './_helpers.js';
+import { overlayToggleBtnHTML, rotRowHTML, POS_FLOW_WHY, floatAlignRowHTML, flowAlignDisabledHTML, flowAlignLiveHTML, flowCrossAxis, alignTargetRowHTML } from './_helpers.js';
 import { floatPositionRowHTML } from '../overlay-float.js';
 export { POS_FLOW_WHY };
 
@@ -30,11 +30,12 @@ export function positionHeadToolsHTML({ ialId = '', ialOn = false } = {}) {   //
  * @param {object} [o.rot]  …rot.why = S0-2 회전 줄 통째 흐림(까닭 title · rotRowHTML)
  * @param {object} [o.liveXY]  ★예외 = 흐름 안에서도 X/Y «씀» { xId, yId, x, y, xMixed?, yMixed? } — Mixed = 빈 값 + placeholder «Mixed» + data-empty=invalid(_appearance-section _appCell 꼴 · FigCraft number_field_mixed · 멀티셀렉) — 프레임만(현빈 261121 «흐름 프레임 X/Y = translate 덧 이동» · 261124 14:13 (나) 예외 유지 · 6-2 disabled 는 다른 블럭만). 값·배선은 블럭 쪽(떠 있으면 offset · 아니면 translate)
  */
-export function positionSectionHTML({ prefix, posEl, xy = true, rot = null, liveXY = null, flowAlign, innerAlign = false, flowAlign6 = false }) {   // innerAlign = C7 담는 블럭(프레임 28) — 정렬 6 = 안의 블럭 정렬
+export function positionSectionHTML({ prefix, posEl, xy = true, rot = null, liveXY = null, flowAlign, innerAlign = false, flowAlign6 = false }) {   // innerAlign = 담는 프레임 { id, noSelf } — 정렬 줄 하나 + «나/자식» 토글(0.9.14.1 · noSelf·흐름 밖 = 자기 정렬 없음 → 토글 0 · 자식 줄)
   const six = flowAlign6 && flowAlign !== false && (xy || liveXY) && posEl && posEl.dataset?.overlayBlock !== 'true';   // U10(지디) 그리드 담는 블럭도 옵트인이면 6 + X/Y · liveXY(프레임 · 대성 ①) 도 옵트인이면 6 + liveXY · 안 넘기면 옛 바이트
-  /* 5-1(실앱채점2 · 지디 «사슬은 하나» 13121 P2) — «안의 블럭» 줄이 같이 그려지는 담는 블럭(프레임 innerAlign · 그리드 = floatPositionRowHTML 안 줄) = 흐름 6 줄 사슬 뺌 · 떠 있는 꼴(overlay-float _fa({ chain:false }))과 같은 규칙 */
-  const chain = !(innerAlign || posEl?.classList?.contains('grid-block'));
-  const place = (innerAlign ? floatAlignRowHTML({ inner: true }) : '') + (liveXY ? (six ? _flowAlign6HTML(flowAlign, flowCrossAxis(posEl), chain) : '') + _liveXYHTML(liveXY) : six ? _flowAlign6HTML(flowAlign, flowCrossAxis(posEl), chain) + floatPositionRowHTML({ prefix, posEl, flowAlign: false }) : xy ? floatPositionRowHTML(flowAlign === undefined ? { prefix, posEl } : { prefix, posEl, flowAlign }) : '');   // 떠 있음 = S1-4 · 흐름 = disabled(6-2) — 둘 다 공용 한 곳(overlay-float)
+  /* 담는 블럭(프레임 innerAlign · 그리드) = 줄 끝 토글 + 사슬 · 그 밖 = 옛 줄(사슬) */
+  const box = innerAlign || (posEl?.classList?.contains('grid-block') ? { id: posEl.id } : null), row = (end) => _flowAlign6HTML(flowAlign, flowCrossAxis(posEl), end);
+  const align = box && (six || innerAlign) ? alignTargetRowHTML({ id: box.id, self: row, noSelf: box.noSelf || !six }) : six ? row(true) : '';
+  const place = align + (liveXY ? _liveXYHTML(liveXY) : six ? floatPositionRowHTML({ prefix, posEl, flowAlign: false }) : xy ? floatPositionRowHTML(flowAlign === undefined ? { prefix, posEl } : { prefix, posEl, flowAlign }) : '');   // 떠 있음 = S1-4 · 흐름 = disabled(6-2) — 둘 다 공용 한 곳(overlay-float)
   if (!rot) return place;
 
   return `${place}

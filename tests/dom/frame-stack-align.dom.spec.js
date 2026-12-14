@@ -6,6 +6,7 @@
  * ⛔앱 통째 헤드리스(bootApp). 실행: npx playwright test --config=tests/dom/playwright.dom.config.js frame-stack-align --workers=2 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { childAlign } = require('./_align-child.js');   // 0.9.14.1 길만 갈음(현빈 15545·15546 · 지디 판 · 탑) — 옛 숨은 정렬 단추 대신 줄 끝 토글 «안의 블럭 정렬» → [data-float-align-row="child"] 진짜 누름(_align-child.js) · 재는 것 무변
 
 const KINDS = {
   'K1 row[stack]>에셋200': `<div class="row" data-layout="stack"><div class="asset-block" id="k" data-align="left" style="width:200px;height:60px;align-self:flex-start;background:#ccc"></div></div>`,
@@ -38,7 +39,7 @@ const pos = (page) => page.evaluate(() => {
   const innerL = fr.left + 30 * sc, innerR = fr.right - 30 * sc;
   return { left: (kr.left - innerL) / sc, right: (innerR - kr.right) / sc, centerDiff: ((kr.left + kr.right) / 2 - (innerL + innerR) / 2) / sc, w: kr.width / sc };
 });
-const press = async (page, id) => { await page.click(`#${id}`); await page.waitForTimeout(150); };
+const press = async (page, id) => { await childAlign(page, id); await page.waitForTimeout(150); };   // 0.9.14.1 길만 갈음(현빈 15545·15546 · 지디 판 · 탑) — 옛 숨은 정렬 단추 대신 줄 끝 토글 «안의 블럭 정렬» → [data-float-align-row="child"] 진짜 누름(_align-child.js) · 재는 것 무변 — 옛 = page.click(`#${id}`)(지금 숨은 릴레이)
 
 for (const [name, html] of Object.entries(KINDS)) {
   test(`${name} ★가운데 정렬 → 내용 중심 차 ≤1px`, async ({ page }) => {

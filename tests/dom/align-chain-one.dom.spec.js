@@ -3,6 +3,7 @@
  *   떠 있게 = Position 머리 Ignore Auto Layout 단추(.prop-chain-btn--overlay) 진짜 클릭 · ⛔고정 대기 0 · 판 = 다른 손(srv 브라우저 0) */
 const { test, expect } = require('@playwright/test');
 const { bootApp, openPos } = require('./_root-harness.js');
+const { toChild, childAlign, childLit } = require('./_align-child.js');   // 0.9.14.1 길만 갈음(현빈 15545 · 지디 판 · 탑) — 옛 숨은 정렬 단추 대신 줄 끝 토글 «안의 블럭 정렬» → [data-float-align-row="child"] 진짜 누름(_align-child.js) · 재는 것 무변
 
 async function scene(page, make, cls) {
   await page.setViewportSize({ width: 1700, height: 1100 });
@@ -28,7 +29,8 @@ for (const [name, make, cls] of [['프레임(안에 글)', 'addFrameBlock()', 'f
     const errs = await scene(page, make, cls);
     await expect(ialBtn(page), '[전제] IAL 꺼짐 = 흐름').toHaveAttribute('aria-pressed', 'false');
     await expect(chains(page)).toHaveCount(1);
-    await expect(sec(page).locator('[data-float-align-row="inner"] [data-align-text-chain]:visible')).toHaveCount(1);
+    await toChild(page);   // 0.9.14.1 길만 갈음(현빈 15545 · 지디 판 · 탑) — 옛 숨은 정렬 단추 대신 줄 끝 토글 «안의 블럭 정렬» → [data-float-align-row="child"] 진짜 누름(_align-child.js) · 재는 것 무변
+    await expect(sec(page).locator('[data-float-align-row="child"] [data-align-text-chain]:visible')).toHaveCount(1);
     expect(errs, errs.join(' | ')).toEqual([]);
   });
   test(`AC2 ${name} 떠 있게(IAL 진짜 클릭) = 사슬 1`, async ({ page }) => {

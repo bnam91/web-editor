@@ -78,6 +78,14 @@ test('[양성] 허용 목록 밖 바뀜 하나 심으면 잡힌다 · 목록 밖
   expect(judgeAll(R2, B, NN, skip).join('|'), '심은 칸 id 가 잡힘').toContain('zz-plant');
   const R3 = JSON.parse(JSON.stringify(R)); R3['33'].sec.layout = (R3['33'].sec.layout || '') + ' ';
   expect(judgeAll(R3, B, NN, skip).join('|'), '목록 밖 블럭 33 의 바이트 바뀜이 잡힘').toContain('33:');
+  /* ★0.9.14.1 G1(cf09badea) 양성(탑·지디 L6 판) — L6 허용(ALLOW.removed)은 «Layout 조각 글» 단계에만 · L7(LOST_ALLOW · 패널 전체)엔 0 → 정렬 id 일곱 각각 28 패널에서 빼면 L7 빨 7/7 */
+  for (const id of ['ss-align-group', 'ss-align-left', 'ss-align-hcenter', 'ss-align-right', 'ss-align-top', 'ss-align-vcenter', 'ss-align-bottom']) {
+    const RG1 = JSON.parse(JSON.stringify(R)); RG1['28'].ids = RG1['28'].ids.filter((x) => x !== id);
+    const got = lostBad(lostIds(RG1, B, NN));
+    console.log(`G1-L7 ${id} → ${JSON.stringify(got)}`);
+    expect.soft(got, `L7 = 28 에서 ${id} 뺀 것을 잡음`).toContain(`28:${id}`);
+  }
+  expect(lostBad(lostIds(R, B, NN)), '대조: 안 뺀 R = L7 사라짐 0').toEqual([]);
   const lostNow = lostIds(R, B, NN);
   expect(lostBad(lostNow), '대조: 심기 전 사라진 id = 허용 안').toEqual([]);
   const R5 = JSON.parse(JSON.stringify(R)); R5['31'].ids = R5['31'].ids.slice(1);
