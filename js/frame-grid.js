@@ -401,7 +401,8 @@ export function frameGridScaleRows(host, rows0, dH) {
   if (!isFrameGridHost(host) || !Array.isArray(rows0) || rows0.length !== readFrameGrid(host).rows.length) return null;
   const sum = rows0.reduce((a, b) => a + b, 0);
   const f = sum > 0 ? Math.max(0, sum + dH) / sum : 1;
-  const rows = rows0.map(t => `${Math.min(FRAME_GRID_ROW_H_MAX, Math.max(FRAME_GRID_CELL_MIN_H, Math.round(t * f)))}px`);
+  /* T5-01 #275 — 바닥 = min(칸 최소, 그 행 쥔 때 값): 쥔 때 이미 최소보다 낮던 행(옛 문서 21px 등)이 첫 끌기에 최소로 뛰지 않고 비율대로만 */
+  const rows = rows0.map(t => `${Math.min(FRAME_GRID_ROW_H_MAX, Math.max(Math.min(FRAME_GRID_CELL_MIN_H, Math.round(t)), Math.round(t * f)))}px`);
   host.dataset.gridRows = JSON.stringify(rows.map(s => ({ s })));
   _settleCells(host); applyFrameGrid(host);
   return rows;
