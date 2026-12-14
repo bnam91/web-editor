@@ -237,7 +237,8 @@ test('T6 그리드 패널 — 상태 7가지의 우측 패널 HTML 이 핀과 �
       scope: '[data-part="layout"], [data-part="appearance"], .prop-sec-head .ui-app-eye' },
     PH_CHANGE: [{ sel: '.grd-row-h-item', from: '^auto$', to: '^Hug( · \\d+)?$' }],   // ★기대 바뀜(크기 모드 영어 · 현빈 261125 17:36)
     /* ★기대 바뀜(표준 Layout 크기 모드 영어 · 현빈 261125 17:36 layout-en · 탑 워커 261125) — aria 값 바뀜은 이 명부 둘뿐 · 바뀐 토막 밖 글자는 그대로여야(밖 바뀜 = 빨강 · BT2_T6_MUT=ariaval 양성대조) */
-    ARIA_CHANGE: [{ sel: '#grd-width-mode', attr: 'aria-label', from: '^너비 모드$', to: '^Width sizing$' }, { sel: '#grd-ratio', attr: 'aria-label', from: '\\(자동\\)', to: '\\(Hug\\)' },
+    ARIA_CHANGE: [{ sel: '[data-align-text-chain]', attr: 'aria-label', from: '^글자 정렬도 같이$', to: '^Also align text$' },   // ★기대 바뀜(0.9.14.1 · 현빈 15545·15546 · 지디 판 · 탑 261214 ② 골든 갈음) — 핀 ↔ 지금 = 정렬 줄 자리만(_align-row-diff.js 허용 짝) · 그 밖 바뀜 0 그대로 — 정렬 줄 끝 사슬 이름(ALSO_ALIGN_TEXT)
+      { sel: '#grd-width-mode', attr: 'aria-label', from: '^너비 모드$', to: '^Width sizing$' }, { sel: '#grd-ratio', attr: 'aria-label', from: '\\(자동\\)', to: '\\(Hug\\)' },
       /* ★기대 바뀜(U10 · 지디 13678 Position 흐름 정렬 6) — 바깥 줄은 «섹션 기준» · 「안의 블럭 기준」은 inner 줄이 따로 맡는다(바깥 l/c/r 단추 aria-label 끝말만 바뀜) */
       { sel: '[data-float-align]', attr: 'aria-label', from: '안의 블럭 기준$', to: '섹션 기준$' },
       /* ★기대 바뀜(U11 · 지디 13671) — Grid picker 처음 펼침(옛 골든 = 접힘 aria-expanded=false → true · 값 한 쌍만) */
