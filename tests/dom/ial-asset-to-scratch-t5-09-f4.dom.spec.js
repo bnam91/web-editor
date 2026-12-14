@@ -3,11 +3,11 @@
  *   그 놓기(_rehost(_dropHostAt(…)))는 프레임·섹션만 주인으로 고른다 → «스크래치 바닥» 갈래 0 → 섹션 밖에 놓으면 같은 섹션에 남고 left 만 음수(안 보임).
  * 빨 먼저(f4 · 탑 261215 · 지디 판 · 앱 0) — 바탕 train 5a9f159d0:
  *   S1 IAL 에셋 → 바닥에 놓기 = 스크래치로(섹션 자식 아님 · 항목 +1) · ★지금 꼴 «같은 섹션 · left 음수»도 단언  ← 지금 빨
- *   S2 대조: 흐름 에셋 같은 놓기 = 스크래치로  ← 초
- *   S3 IAL 을 섹션 안에 놓기 = 그대로 섹션 자식 · 스크래치 그대로  ← 초
- *   S4 바닥에 놓은 뒤 ⌘Z 한 번 = 처음 자리(부모·left·top) 그대로 · 스크래치 항목 0 더함  ← 고친 뒤 지킴
+ *   S2 대조: 같은 끌기를 섹션 안에 놓기 = 그대로 섹션 자식 · 스크래치 그대로  ← 초
+ *   S3 바닥에 놓은 뒤 ⌘Z 한 번 = 처음 자리(부모 · left 300 · top 60) 그대로 · 스크래치 항목 처음 수(이력 한 칸)  ← 고친 뒤 지킴
+ *   (흐름 에셋 대조는 뺌 — 탑 261215 «셋만» · 토큰 절감 · 그 길은 asset-to-scratch-move M1 이 잰다)
  * ★양성대조: T509_MUT=floor — s0pos 사본 꼴(놓을 때 커서 아래 «끌던 블럭 자신 빼고» 바닥이면 _moveAssetToScratch 한 갈래)을
- *   bootApp overlay(메모리)로만 낸다(앱 파일 손 0) → S1 초. (CAUSE ② 그 꼴 그대로면 ⌘Z 가 처음 자리가 아니다 → S4 는 이력 다듬기 몫.) */
+ *   bootApp overlay(메모리)로만 낸다(앱 파일 손 0) → S1 초. (CAUSE ② 그 꼴 그대로면 ⌘Z 가 처음 자리가 아니다 → S3 은 이력 다듬기 몫.) */
 const { test, expect } = require('@playwright/test');
 const fs = require('fs'), path = require('path');
 const { bootApp, ROOT } = require('./_root-harness.js');
@@ -19,7 +19,6 @@ const SEC = `
 <div class="section-block" id="sM" data-section="1" data-name="M" data-bg="#ffffff" style="background-color:#ffffff;">
   <div class="section-hitzone"><span class="section-label">M</span></div>
   <div class="section-inner"><div class="gap-block" data-type="gap" id="gM1" style="height:40px;"></div>
-    <div class="row" id="rowF">${ASSET('abF')}</div>
     <div class="row" id="rowI">${ASSET('abI')}</div>
     <div class="gap-block" data-type="gap" id="gM2" style="height:400px;"></div>
   </div></div>`;
@@ -41,13 +40,12 @@ async function setup(page) {
     window.rebindAll?.(); window.deselectAll?.();
     const ab = document.getElementById('abI');
     window.OverlayFloat.enterFloat(window.OverlayFloat.posElOf(ab));
+    ab.style.left = '300px'; ab.style.top = '60px'; ab.dataset.offsetX = '300'; ab.dataset.offsetY = '60';   // s0pos 재현 자리(처음 left 300)
     window.deselectAll?.();
   }, SEC);
   await page.waitForTimeout(300);
   const pre = await state(page, 'abI');
-  const cover = await page.evaluate(() => { const r = document.getElementById('abF').getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('.asset-block')?.id; });
-  expect(cover, '전제 — 흐름 에셋 abF 가운데를 떠 있는 abI 가 안 덮음').toBe('abF');
-  expect(pre, '전제 — abI 는 섹션 직속 떠 있는 에셋').toMatchObject({ inCanvas: true, parentId: 'sM', pos: 'absolute', overlayBlock: 'true' });
+  expect(pre, '전제 — abI 는 섹션 직속 떠 있는 에셋').toMatchObject({ inCanvas: true, parentId: 'sM', pos: 'absolute', overlayBlock: 'true', left: 300, top: 60 });
   return errs;
 }
 const state = (page, id) => page.evaluate((id) => {
@@ -81,16 +79,7 @@ test('S1 ★IAL 에셋을 섹션 밖 바닥에 끌어 놓으면 스크래치로 
   expect(errs).toEqual([]);
 });
 
-test('S2 대조 — 흐름 에셋을 같은 바닥에 놓으면 스크래치로 옮겨진다', async ({ page }) => {
-  const errs = await setup(page);
-  const s0 = await state(page, 'abF');
-  await drag(page, await center(page, 'abF'), await floorPt(page));
-  const s1 = await state(page, 'abF');
-  expect({ inCanvas: s1.inCanvas, scratch: s1.scratch }).toEqual({ inCanvas: false, scratch: s0.scratch + 1 });
-  expect(errs).toEqual([]);
-});
-
-test('S3 지킴 — IAL 에셋을 섹션 안에 놓으면 그대로 섹션 자식(떠 있는 채) · 스크래치 그대로', async ({ page }) => {
+test('S2 대조 — 같은 끌기를 섹션 안에 놓으면 그대로 섹션 자식(떠 있는 채) · 스크래치 그대로', async ({ page }) => {
   const errs = await setup(page);
   const s0 = await state(page, 'abI');
   const to = await page.evaluate(() => { const r = document.getElementById('gM2').getBoundingClientRect(); return [r.left + r.width / 2, r.top + 150]; });
@@ -102,7 +91,7 @@ test('S3 지킴 — IAL 에셋을 섹션 안에 놓으면 그대로 섹션 자�
   expect(errs).toEqual([]);
 });
 
-test('S4 지킴 — 바닥에 놓은 뒤 ⌘Z 한 번 = 처음 자리(부모·left·top) 그대로 · 스크래치 항목 처음 수', async ({ page }) => {
+test('S3 지킴 — 바닥에 놓은 뒤 ⌘Z 한 번 = 처음 자리(부모·left 300·top 60 · 이력 한 칸) 그대로 · 스크래치 항목 처음 수', async ({ page }) => {
   const errs = await setup(page);
   const s0 = await state(page, 'abI');
   await drag(page, await center(page, 'abI'), await floorPt(page), { click: true });
