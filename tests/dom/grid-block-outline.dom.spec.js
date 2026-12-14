@@ -16,7 +16,7 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { bootApp, ROOT, ORIGIN, waitStableRect } = require('./_root-harness.js');
-const { childAlign } = require('./_align-child.js');   // 0.9.14.1 길만 갈음(현빈 15545·15546 · 지디 판 · 탑) — 옛 숨은 정렬 단추 대신 줄 끝 토글 «안의 블럭 정렬» → [data-float-align-row="child"] 진짜 누름(_align-child.js) · 재는 것 무변
+const { childAlign, toChild } = require('./_align-child.js');   // 0.9.14.1 길만 갈음(현빈 15545·15546 · 지디 판 · 탑) — 옛 숨은 정렬 단추 대신 줄 끝 토글 «안의 블럭 정렬» → [data-float-align-row="child"] 진짜 누름(_align-child.js) · 재는 것 무변
 const { rpTab } = require('./_comp-tab.js');
 const { showAny } = require('./_grid-comp.js');   // ② f2 켬: 그 칸이 보이는 탭을 DOM 탐침으로 가려 보이게(Component·Grid 절로 옮긴 칸 · 기대만 바꿈)
 
@@ -297,7 +297,12 @@ const alignBtns = async (page, now = false) => { await selectGrid(page);
     if (vg && now) await expect(page.locator('#grd-valign-group'), '★지금 판 세로 묶음 = 숨은 릴레이(15546)').toBeHidden(); else await showAny(page, sel);
     const r = await page.evaluate((S) => { const bs = [...document.querySelectorAll(S)];
       return { html: bs.map(b => b.outerHTML), svg: bs.map(b => { const v = b.querySelector('svg')?.getBoundingClientRect(); return v ? [+v.width.toFixed(2), +v.height.toFixed(2)] : null; }) }; }, sel);
-    html.push(...r.html); if (!vg) svg.push(...r.svg);
+    html.push(...r.html);
+    if (!vg || !now) svg.push(...r.svg);
+    else {   // ★지디 판(탑 261214 · G18 약해짐 0) — 지금 판 세로 그림 = Position «안의 블럭 정렬» 줄 세로 단추 t·m·b(옛 세로 묶음 top·middle·bottom 자리) svg 크기 = 핀 옛 세로 묶음 svg 와 같아야
+      await rpTab(page, 'design'); await toChild(page);
+      svg.push(...(await page.evaluate(() => ['t', 'm', 'b'].map((k) => { const v = document.querySelector(`#panel-right [data-float-align-row="child"] [data-float-align="${k}"] svg`)?.getBoundingClientRect(); return v ? [+v.width.toFixed(2), +v.height.toFixed(2)] : null; }))));
+    }
   }
   return { html, svg }; };
 test('G18-1 ★정렬 단추 여섯 — 단추 하나하나 outerHTML = 핀 · 그림(svg) 크기 같음 (+양성대조)', async ({ browser }) => {
@@ -313,6 +318,11 @@ test('G18-1 ★정렬 단추 여섯 — 단추 하나하나 outerHTML = 핀 · �
   await a.evaluate(() => { const st = document.createElement('style'); st.id = '__g18pos'; st.textContent = '#grd-halign-group svg{transform:scale(1.2)}'; document.head.appendChild(st); });   // 양성대조 자리 = 보이는 가로 묶음(세로 = 숨음 · 0.9.14.1)
   const P = await alignBtns(a, true);
   expect(P.svg, '★양성대조 — svg 를 키워도 같다면 이 자는 아무것도 안 잰다').not.toEqual(B.svg);
+  /* ★양성대조 둘(지디 판 G18 · 세로 되살림) — 자식 줄 세로 svg 만 키우면 세로 견줌이 빨개야(가로는 위 첫 대조) */
+  await a.evaluate(() => { document.getElementById('__g18pos')?.remove(); const st = document.createElement('style'); st.id = '__g18pos2'; st.textContent = '#panel-right [data-float-align-row="child"] [data-float-align] svg{transform:scale(1.2)}'; document.head.appendChild(st); });
+  const P2 = await alignBtns(a, true);
+  expect(P2.svg.slice(0, 3), '[전제] 대조 둘 = 가로 셋은 그대로').toEqual(B.svg.slice(0, 3));
+  expect(P2.svg.slice(3), '★양성대조 둘 — 자식 줄 세로 svg 를 키워도 같다면 세로 견줌은 아무것도 안 잰다').not.toEqual(B.svg.slice(3));
   await ctxA.close(); await ctxB.close();
 });
 
