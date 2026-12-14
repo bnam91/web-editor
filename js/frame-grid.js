@@ -265,6 +265,7 @@ function _newRowSeed(host, g, R) {
         if (!src) continue;
         k.style.cssText = src.el.style.cssText;
         for (const [key, v] of Object.entries(src.el.dataset)) if (!_CELL_PLACE_KEYS.has(key)) k.dataset[key] = v;
+        _copyCellDeco(k, src.el);   // T5-05(네갭 ①) — 패널 피커 길도 딸린 클래스(sec-bg-empty · has-bg-opacity) 같이 · dataset 은 위 줄이 이미 다 베낌
       }
     },
   };
@@ -458,7 +459,16 @@ const _AUTO_NAME = /^(칸 \d+·\d+|[A-Z]+•\d+)$/;   // 지디 99 ⓐⓓ — �
 /* 현빈 13168 106 ③ — [+] 로 생긴 끝 행(열)이 바로 앞 행(열)을 베낌: 행 = track 높이 + 칸 꾸밈 · 열 = 칸 꾸밈(열 너비는 ③ 평균 규칙 그대로) · 칸 안 내용도 베낌(옛 그리드 [+] 와 같게 · 지디 106)
    꾸밈 = 칸 인라인 꾸밈 style + 같은 뜻 dataset(배경·패딩·모서리·정렬·테두리) · 합친 칸(span)은 건너뜀 */
 const _CELL_DECO_CSS = ['background', 'backgroundColor', 'backgroundImage', 'backgroundSize', 'backgroundPosition', 'backgroundRepeat', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'borderRadius', 'justifyContent', 'alignItems', 'borderTop', 'borderRight', 'borderBottom', 'borderLeft'];
-const _CELL_DECO_DS = ['bg', 'bgOpacity', 'bgImg', 'bgImgEmpty', 'bgSize', 'bgPos', 'borderStyle', 'justifyContent', 'alignItems', 'radius', 'padding', 'paddingX', 'paddingY', 'border', 'borderColor', 'borderWidth'];
+const _CELL_DECO_DS = ['bg', 'bgOpacity', 'bgImg', 'bgImgEmpty', 'bgSize', 'bgPos', 'borderStyle', 'justifyContent', 'alignItems', 'radius', 'padding', 'paddingX', 'paddingY', 'border', 'borderColor', 'borderWidth', 'checkerTone'];   // checkerTone = T5-05 네갭 ② 열 ＋ 다크 체크 톤
+/* T5-15628-05(지디 판 · 네갭 리뷰) — 칸 꾸밈 베끼기 한 곳: dataset(_CELL_DECO_DS · src 에 없으면 지움) + 딸린 클래스·변수(has-bg-opacity · --frame-bg-opacity · sec-bg-empty)
+   부르는 자 = _copyPrevTrack([+]) · _newRowSeed.copy(패널 그리드 피커·열 수 칸 = frameGridResize) · 저장 키 무변(클래스는 열 때 save-load.js 가 dataset 에서 다시 세우는 것과 같은 값)
+   미카사 121 X3 — 배경 불투명 칸은 CSS 변수 + has-bg-opacity 클래스 + dataset.bgOpacity 로 ::before 가 그림(save-load.js 열기 복원 꼴) → 셋 다 베껴야 새 칸이 바로 칠해짐(수지 판36 X3c 고침 전 빨강 증명)
+   체크 무늬 = 클래스가 그림(css/editor-blocks.css .frame-block.sec-bg-empty) · dataset.bgImgEmpty 만 베끼면 새 칸 무늬 0(현빈 279) · 켜는 쪽 prop-frame.js 와 같이 둘 다 */
+function _copyCellDeco(dst, src) {
+  _CELL_DECO_DS.forEach((k) => { if (src.dataset[k] != null) dst.dataset[k] = src.dataset[k]; else delete dst.dataset[k]; });
+  dst.style.setProperty('--frame-bg-opacity', src.style.getPropertyValue('--frame-bg-opacity')); dst.classList.toggle('has-bg-opacity', src.classList.contains('has-bg-opacity')); if (dst.classList.contains('has-bg-opacity')) window.syncFrameBgVars?.(dst);
+  dst.classList.toggle('sec-bg-empty', src.classList.contains('sec-bg-empty'));
+}
 function _copyPrevTrack(host, axis) {
   const g = readFrameGrid(host), row = axis === 'row', n = row ? g.rows.length : g.cols.length;
   if (n < 2) return;
@@ -470,10 +480,7 @@ function _copyPrevTrack(host, axis) {
     const src = row ? at(prev, i) : at(i, prev), dst = row ? at(last, i) : at(i, last);
     if (!src || !dst) continue;
     _CELL_DECO_CSS.forEach((k) => { dst.style[k] = src.style[k]; });
-    _CELL_DECO_DS.forEach((k) => { if (src.dataset[k] != null) dst.dataset[k] = src.dataset[k]; else delete dst.dataset[k]; });
-    /* 미카사 121 X3 — 배경 불투명 칸은 CSS 변수 + has-bg-opacity 클래스 + dataset.bgOpacity 로 ::before 가 그림(save-load.js 열기 복원 꼴) → 셋 다 베껴야 [+] 새 칸이 바로 칠해짐(= 실제 고친 것 · 수지 판36 X3c 고침 전 빨강 증명).
-       ⚠️3fed55913 커밋 글의 까닭(«'background' 줄임말이 낱 값 칸을 '' 로 읽어 화면 0»)은 판36 X3b(인라인 낱 값 칸)가 고침 전에도 초록이라 안 섬 → X3b = 지킴 · 위 목록의 낱 값 키는 해 없는 덧(대성 261208) */
-    dst.style.setProperty('--frame-bg-opacity', src.style.getPropertyValue('--frame-bg-opacity')); dst.classList.toggle('has-bg-opacity', src.classList.contains('has-bg-opacity')); if (dst.classList.contains('has-bg-opacity')) window.syncFrameBgVars?.(dst);
+    _copyCellDeco(dst, src);   /* dataset + 딸린 클래스(위 도우미) · ⚠️3fed55913 커밋 글의 까닭(«'background' 줄임말이 낱 값 칸을 '' 로 읽어 화면 0»)은 판36 X3b(인라인 낱 값 칸)가 고침 전에도 초록이라 안 섬 → X3b = 지킴 · 위 목록의 낱 값 키는 해 없는 덧(대성 261208) */
     /* 지디 106 X3 확인 — 옛 그리드 [+] 는 내용까지 베낌(grid-block.js:4139-4144 copyCell(…, false) = 꾸밈 + lines · :4184-4189 새 행 = 직전 행 칸) → 칸 안 블럭도 베낌 · id 는 붙이기와 같은 _freshId(:590) */
     if (!dst.children.length) [...src.children].forEach((ch) => { const cl = ch.cloneNode(true); if (cl.id) cl.id = _freshId(cl.id); cl.querySelectorAll('[id]').forEach((e) => { e.id = _freshId(e.id); }); dst.appendChild(cl); });
     /* 베낀 블럭 묶기 — 붙이기(frameGridPasteCells)와 같은 꼴 · ⛔rebindAll 금지(이력을 처음부터 다시 세워 ⌘Z 가 못 되돌림) */
