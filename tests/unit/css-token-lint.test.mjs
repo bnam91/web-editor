@@ -379,7 +379,7 @@ test('게이트 전제 ⑴b — ★이 판에서 ★파생된 기준판으로 �
     t.skip(`안 쟀다: ${pre.reason}`);
     return;
   }
-  assert.match(pre.reason, /^base=v[0-9][0-9.]* [0-9a-f]{12} · merge-base [0-9a-f]{12}$/,
+  assert.match(pre.reason, /^base=v[0-9][0-9.]*(?:-[0-9A-Za-z.]+)? [0-9a-f]{12} · merge-base [0-9a-f]{12}$/,
     `전제 문구가 «어느 판으로 쟀나»를 안 말한다: ${pre.reason}`);
 });
 
