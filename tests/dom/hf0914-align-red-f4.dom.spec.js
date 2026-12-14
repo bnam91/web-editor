@@ -1,22 +1,26 @@
-/* hf0914-align-red-f4.dom.spec.js — 0.9.14.1 핫픽스 정렬 실패 시험 먼저(현빈 15501·15493 · 지디 park 예외 · 설계 정본 시안 v2.6.7.8 a9eda63b9 position_v1.12 · layout_v1.44) · f4 · 앱 0 · 바탕 v0.9.14 ffb3db993
- *   블럭 일곱(28·29·37·39·48·55·ng) Design 탭:
- *     H1 Position 정렬 줄 하나(data-float-align-row 보이는 것 1) · 위 라벨 .prop-field-label «Alignment» · 긴 이름 title(빈 글 0)
- *     H2 Position 절 머리 엔드 슬롯 button[data-part=end-slot] title·aria «Child align» · aria-haspopup="dialog" · IAL 단추 있으면 그 바로 뒤
- *     ★✗2(네갭 ec37d0a3) H3 의 칸 = 대각(1·3) → «⌘Z 한 칸 = 칸 누르기 전» 이 두 축 한 번에 되돌림을 잼
- *     H3 누르면 [role=dialog][aria-label=«Child align»] + grid-picker 칸 9 · 칸(1행 3열 = 위·오른) 누름 = 숨김 자리로 산 옛 inner 릴레이(오른 + 위) 누름과 같은 블럭 값(dataset · style)
- *     H4 Design Layout 같은 값 정렬(28·ng #ss-align-group · 29·37 #grd-valign-group · 39·48·55 있으면) = Design 탭에서 안 보임 · id 는 문서에 있음(숨김 자리) · Component 탭·grd-halign 손 0
- *   섹션 70·71·74 Layout(★지디 판 261214 덧): S1 정렬 줄 하나(#sec-align-group · 가로 단추 셋 · 세로 0) · 라벨 «Alignment» · title «안의 블럭 정렬» · 줄 끝 = «Also align text» 사슬만 · Child align 엔드 슬롯 0
- *   H5(지디 판 덧) 28 프레임 안 글 블럭 + 사슬 켬 → Child align 가로(오른) 칸 = 그 글 블럭 text-align 같이 right
- *   계약 = srv HF-0914.1-CONTRACT-s0pos.md 02fbe616(단추 [data-child-align] · 팝오버 [data-child-align-pop] 처음 hidden · 머리 사슬(블럭) · 칸 button 9 aria · .active ≤1 · Esc 닫힘 · ⌘Z 한 칸 · inner 줄 0)
- *   ⛔섹션 세로 행 흐림 · 섹션 팝오버 사슬 자리 = 탑·지디 답 뒤 · ⛔섹션 Child align 값 같음(옛 inner 짝 없음)은 안 잼 · 옛 프로젝트 저장 바이트 = 앱 손 문(따로) */
+/* hf0914-align-red-f4.dom.spec.js — 0.9.14.1 핫픽스 정렬 실패 시험 먼저(★현빈 15545 최종 · 15546·15547 같음 · 지디 · 탑 261214) · f4 · 앱 0 · 바탕 v0.9.14 ffb3db993
+ *   대상 = 28·29·37·39·48·55·ng·ngc·묶음 프레임·도형 프레임 + 섹션 70·71·74 · 누름 = page.mouse(좌표 · 숨김 자리 릴레이만 합성)
+ *   T1 Position 보이는 정렬 줄 [data-float-align-row] 하나 · 그 안 .prop-align-btn 여섯(가로3·세로3) · inner 0
+ *   T2 줄 끝 엔드 슬롯 [data-part=end-slot][data-align-target] 단추 둘 [data-align-target-v=self|child] · 기본 self(aria-pressed) · 바로 뒤 줄 마지막 [data-align-text-chain]
+ *   T3 self 모드 = 사슬 aria-disabled + title(빈 글 0) · child 모드 = 사슬 산
+ *   T4 child 모드: 줄 가로 오른 + 세로 위 누름 = 숨김 자리 옛 inner 릴레이(오른+위) 같은 블럭 값 · 한 축(가로 오른)만 = 세로 무변 · ⌘Z 한 번 = 한 누름 되돌림
+ *   T5 섹션 빼고 Layout 절 안 보이는 정렬 단추 0(15546·15547) · 겹친 정렬 id(#ss-align-group · #grd-valign-group) 문서엔 있음(숨김 자리)
+ *   T8 지디 OK 덧: 48 옛 Banner(프레임 + updateFrameBlock bannerPreset frame_8 · 토글 유지 · Banner 2 = 정렬 줄 0 = 대상 밖) · 떠 있는 옛 그리드 29(IAL 켬 · 토글 유지) · 자유배치 프레임 안의 프레임 · 슬라이드 칸(토글 0 · 줄 있으면 사슬 산)
+ *   ★15551: 섹션·ngc·떠 있는 프레임 = 토글 0 · 줄 하나 = 자식 정렬 · 끝 사슬(산 · aria-disabled 0) · 일반 블럭 = 토글 유지
+ *   N4 28: child 모드 + 사슬 켬 + 줄 가로 오른 = 프레임 바로 안 글 text-align right · N4- 사슬 끔 = 그대로
+ *   S1 섹션 70·71·74 Layout 정렬 줄(#sec-align-group) 끝 = 토글(child 켜짐 고정 · self aria-disabled + title «섹션은 자기 정렬이 없어요») + 사슬
+ *   T7 떠 있는 프레임(28 · IAL 켬) = child 고정 · self aria-disabled + title(빈 글 0) — 옛엔 «나» 줄 없던 자리(지디 판)
+ *   계약 = 탑·지디 OK ①~⑥(⑤ 떠 있는 프레임 덧) · ⛔글·아이콘 안 봄(title 빈 글 0 만 · 출시본 한국어 title 유지) · 옛 Child align·3×3·15542 판 = 걷음(보관) */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 const { rpTab } = require('./_comp-tab.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-/* openBlock = _golden0915.js openBlockE 꼴 그대로(v0.9.14 바탕엔 그 파일 없음 · 0.9.15 도움) */
+const press = (sel) => `(() => { const el = ${sel}; el.scrollIntoView({ block: 'center' }); const b = el.getBoundingClientRect(), x = b.left + Math.min(8, b.width / 2), y = b.top + Math.min(8, b.height / 2), t = document.elementFromPoint(x, y) || el;
+  const o = { bubbles: true, cancelable: true, view: window, button: 0, clientX: x, clientY: y }; ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'].forEach((k) => t.dispatchEvent(new (k.startsWith('pointer') ? PointerEvent : MouseEvent)(k, o))); })()`;
+const mclick = async (page, sel) => { const l = page.locator(sel).first(); if (!(await l.count())) return false; await l.scrollIntoViewIfNeeded().catch(() => {}); const b = await l.boundingBox(); if (!b) return false; await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); return true; };
+/* openBlock = _golden0915.js openBlockE 꼴(v0.9.14 바탕엔 그 파일 없음) */
 async function openBlock(page, add, cls) {
-  await page.setViewportSize({ width: 1600, height: 1100 });
-  const errs = await bootApp(page);
+  await page.setViewportSize({ width: 1600, height: 1100 }); await bootApp(page);
   await page.evaluate(() => { window.deselectAll(); window.addSection(); window.__gBefore = new Set(document.querySelectorAll('*')); });
   await page.evaluate((a) => { (0, eval)(a); }, add);
   const sel = `[...document.querySelectorAll('#canvas .${cls}')].filter(e=>!window.__gBefore.has(e))`;
@@ -24,156 +28,207 @@ async function openBlock(page, add, cls) {
   await page.evaluate((e) => { const el = (0, eval)(e)[0]; window.__gT = el; window.deselectAll(); el.scrollIntoView({ block: 'center' }); const b = el.getBoundingClientRect();
     const o = { bubbles: true, cancelable: true, view: window, button: 0, clientX: b.left + b.width / 2, clientY: b.top + b.height / 2 };
     el.dispatchEvent(new MouseEvent('mousedown', o)); el.dispatchEvent(new MouseEvent('mouseup', o)); el.dispatchEvent(new MouseEvent('click', o)); }, sel);
-  return errs;
 }
-const press = (sel) => `(() => { const el = ${sel}; el.scrollIntoView({ block: 'center' }); const b = el.getBoundingClientRect(), x = b.left + Math.min(8, b.width / 2), y = b.top + Math.min(8, b.height / 2), t = document.elementFromPoint(x, y) || el;
-  const o = { bubbles: true, cancelable: true, view: window, button: 0, clientX: x, clientY: y }; ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'].forEach((k) => t.dispatchEvent(new (k.startsWith('pointer') ? PointerEvent : MouseEvent)(k, o))); })()`;
-async function openNg(page) {
-  await page.setViewportSize({ width: 1600, height: 1100 }); await bootApp(page);
+async function boot(page) { await page.setViewportSize({ width: 1600, height: 1100 }); await bootApp(page);
   await page.evaluate(async () => { window.__admin?._forceState?.({ ok: true, isAdmin: true }); window.deselectAll?.(); await window.addSection();
-    window.selectSection([...document.querySelectorAll('#canvas .section-block')].pop()); window._activeFrame = null;
-    window.__gT = document.getElementById(window.addFrameGrid({ cols: 2, rows: 2 })); });
-  await page.waitForFunction(() => !!window.__gT, null, { timeout: 15000 });
-  await page.evaluate((js) => (0, eval)(js), press('window.__gT'));
-  await expect.poll(() => page.evaluate(() => window.__gT.classList.contains('selected')), { message: '[전제] 새 그리드 호스트 고름', timeout: 6000 }).toBe(true);
+    window.__sec = [...document.querySelectorAll('#canvas .section-block')].pop(); window.selectSection(window.__sec); window._activeFrame = null; }); }
+async function openNg(page, cell) {
+  await boot(page);
+  await page.evaluate(() => { window.__gT = window.__h = document.getElementById(window.addFrameGrid({ cols: 2, rows: 2 })); });
+  await page.evaluate((js) => (0, eval)(js), press('window.__h'));
+  await expect.poll(() => page.evaluate(() => window.__h.classList.contains('selected')), { message: '[전제] 새 그리드 호스트 고름', timeout: 6000 }).toBe(true);
+  if (!cell) return;
+  const hit = await (async () => { for (let i = 0; i < 4; i++) { await page.evaluate((js) => (0, eval)(js), press('[...window.__h.children].find((k) => window.isFrameGridCell(k))')); await raf(page);
+    if (await page.evaluate(() => { const c = [...window.__h.children].find((k) => window.isFrameGridCell(k) && k.classList.contains('selected')); if (c) window.__gT = c; return !!c; })) return true; } return false; })();
+  if (!hit) { await page.evaluate(() => { window.__gT = [...window.__h.children].find((k) => window.isFrameGridCell(k)); }); await selectViaLayer(page, '새 그리드 칸'); }   // 칸 누름 = 호스트 → 칸 두 번째 · 안 되면 레이어 줄
 }
-const B = [['28', 'addFrameBlock()', 'frame-block', '#ss-align-group'], ['29', 'addGridBlock()', 'grid-block', '#grd-valign-group'], ['37', 'addInfographicBlock()', 'grid-block', '#grd-valign-group'],
-  ['39', 'addBuzzBlock()', 'frame-block', null], ['48', 'addBannerBlock()', 'frame-block', null], ['55', 'addDuoBlock()', 'grid-block', null], ['ng', null, null, '#ss-align-group']];
-async function open(page, add, cls) { if (add) await openBlock(page, add, cls); else await openNg(page); await rpTab(page, 'design'); await raf(page); }
-const readPos = (page) => page.evaluate(() => {
-  const S = document.querySelector('#panel-right .prop-section[data-sec="position"]'); if (!S) return null; const vis = (e) => !!e.getClientRects().length;
-  const rows = [...S.querySelectorAll('[data-float-align-row]')].filter(vis), lab = rows[0]?.previousElementSibling;
-  const head = S.querySelector(':scope > .prop-section-title-row, :scope > .prop-sec-head') || S.querySelector('.prop-section-title-row, .prop-sec-head');
-  const ca = [...(head?.querySelectorAll('[data-part="end-slot"]') || [])].find((b) => (b.getAttribute('aria-label') || b.title) === 'Child align');
-  const ial = [...(head?.querySelectorAll('button') || [])].find((b) => /Ignore Auto Layout/i.test(b.title || b.getAttribute('aria-label') || ''));
-  return { inner: document.querySelectorAll('#panel-right [data-float-align-row="inner"]').length, rows: rows.map((r) => r.dataset.floatAlignRow), label: lab?.classList.contains('prop-field-label') ? lab.textContent.trim() : null, labTitle: lab?.getAttribute('title') || '',
-    ca: ca ? { dca: ca.hasAttribute('data-child-align'), title: ca.title, aria: ca.getAttribute('aria-label'), pop: ca.getAttribute('aria-haspopup'), afterIal: ial ? ial.nextElementSibling === ca : null } : null }; });
-const openCA = (page, scope) => page.evaluate((scope) => { const S = document.querySelector(scope); const b = [...(S?.querySelectorAll('[data-part="end-slot"]') || [])].find((x) => (x.getAttribute('aria-label') || x.title) === 'Child align');
-  if (!b) return null; b.click(); return true; }, scope);
-const dlg = (page) => page.evaluate(() => { const d = [...document.querySelectorAll('#panel-right [role="dialog"][aria-label="Child align"]')].find((x) => x.getClientRects().length); return d ? { cells: d.querySelectorAll('.grid-picker-cell').length } : null; });
-const popInfo = (page) => page.evaluate(() => { const d = document.querySelector('#panel-right [data-child-align-pop]'); if (!d) return null; const cs = [...d.querySelectorAll('.grid-picker-cell')];
-  return { role: d.getAttribute('role'), shown: !!d.getClientRects().length && !d.hidden, chain: !!d.querySelector('[data-align-text-chain]'), btn: cs.every((c) => c.tagName === 'BUTTON' && c.getAttribute('aria-label') && c.dataset.r && c.dataset.c), active: cs.filter((c) => c.classList.contains('active')).length }; });
-const blockState = (page) => page.evaluate(() => { const b = window.__gT; const ds = { ...b.dataset }; return JSON.stringify({ ds, css: b.style.cssText }); });
+/* 고름 = 레이어 줄 진짜 누름(buildLayerPanel 뒤) · 줄 없으면(도형만 감싼 프레임 등) 프레임 패널 열기 = 보조 · 전제 = 패널 블럭 id = 그 블럭 */
+async function selectViaLayer(page, what, fb = 'frame') {
+  await page.evaluate(() => { window.deselectAll?.(); window.buildLayerPanel?.(); });
+  const li = await page.evaluate(() => { const l = window.__gT._layerItem; if (!l) return null; l.setAttribute('data-f4-li', '1'); return true; });
+  if (li) await mclick(page, '[data-f4-li="1"]');
+  if (!(await page.evaluate(() => document.querySelector('#panel-right .prop-block-id[data-copy-id]')?.getAttribute('data-copy-id') === window.__gT.id)))
+    await page.evaluate((fb) => { if (fb === 'frame') { window.__gT.classList.add('selected'); window.showFrameProperties?.(window.__gT); } else window.selectBlock?.(window.__gT.id); }, fb);
+  await expect.poll(() => page.evaluate(() => document.querySelector('#panel-right .prop-block-id[data-copy-id]')?.getAttribute('data-copy-id') === window.__gT.id), { message: `[전제] ${what} 패널(블럭 id)`, timeout: 5000 }).toBe(true);
+}
+async function openWrap(page, kind) {
+  await boot(page);
+  if (kind === 'group') await page.evaluate(() => { window.addTextBlock('h2'); window.addTextBlock('body'); const t = [...window.__sec.querySelectorAll('.text-block')].slice(-2); window.deselectAll(); t.forEach((e) => window.toggleBlockSelect?.(e)); window.groupSelectedBlocks?.(); window.__gT = t[0].closest('.frame-block'); });
+  else await page.evaluate(() => { window.addShapeBlock('rectangle'); const s = [...window.__sec.querySelectorAll('.shape-block')].pop(); window.__gT = s.parentElement?.closest('.frame-block'); });
+  expect(await page.evaluate(() => !!window.__gT), `[전제] ${kind} 감싼 프레임`).toBe(true);
+  await selectViaLayer(page, `${kind} 프레임`);
+}
+const SC = [['28', (p) => openBlock(p, 'addFrameBlock()', 'frame-block'), '#ss-align-group'], ['29', (p) => openBlock(p, 'addGridBlock()', 'grid-block'), '#grd-valign-group'],
+  ['37', (p) => openBlock(p, 'addInfographicBlock()', 'grid-block'), '#grd-valign-group'], ['39', (p) => openBlock(p, 'addBuzzBlock()', 'frame-block'), null],
+  ['48', (p) => openBlock(p, 'addBannerBlock()', 'frame-block'), null], ['55', (p) => openBlock(p, 'addDuoBlock()', 'grid-block'), null],
+  ['ng', (p) => openNg(p, false), '#ss-align-group'], ['ngc', (p) => openNg(p, true), '#ss-align-group'], ['group', (p) => openWrap(p, 'group'), '#ss-align-group'], ['shape', (p) => openWrap(p, 'shape'), '#ss-align-group']];
+const POS = '#panel-right .prop-section[data-sec="position"]';
+const read = (page, same) => page.evaluate(([POS, same]) => { const vis = (e) => !!e && !!e.getClientRects().length;
+  const P = document.querySelector(POS), L = document.querySelector('#panel-right .prop-section[data-sec="layout"]');
+  const rows = P ? [...P.querySelectorAll('[data-float-align-row]')].filter(vis) : [], row = rows[0];
+  const kids = row ? [...row.children].filter(vis) : [], tg = row?.querySelector('[data-part="end-slot"][data-align-target]'), ch = row?.querySelector('[data-align-text-chain]');
+  const v = (k) => tg?.querySelector(`[data-align-target-v="${k}"]`);
+  return { pos: !!P, rows: rows.length, inner: document.querySelectorAll('#panel-right [data-float-align-row="inner"]').length, btns: row ? row.querySelectorAll('.prop-align-btn').length : 0,
+    tg: !!tg, self: v('self') ? { pressed: v('self').getAttribute('aria-pressed'), dis: v('self').getAttribute('aria-disabled'), title: v('self').getAttribute('title') || '' } : null,
+    child: v('child') ? { pressed: v('child').getAttribute('aria-pressed') } : null,
+    chainAfterTg: !!(tg && ch && tg.nextElementSibling === ch), chainLast: kids[kids.length - 1] === ch, chainDis: ch?.getAttribute('aria-disabled') ?? null, chainTitle: ch?.getAttribute('title') || '',
+    layoutVisBtns: L ? [...L.querySelectorAll('.prop-align-btn, [data-ha], [data-va]')].filter(vis).length : 0, sameHas: same ? !!document.querySelector(same) : null }; }, [POS, same]);
+const mode = (page, k) => mclick(page, `${POS} [data-align-target-v="${k}"]`);
+const blockState = (page) => page.evaluate(() => JSON.stringify({ ds: { ...window.__gT.dataset }, css: window.__gT.style.cssText }));
 
-for (const [n, add, cls, same] of B) {
-  test(`H1·H2 ${n} — Position 정렬 줄 하나 «Alignment» · 절 머리 «Child align» 엔드 슬롯`, async ({ page }) => {
-    await open(page, add, cls); const r = await readPos(page);
-    expect(r, `[전제] ${n} Position 절 있음`).toBeTruthy();
-    expect.soft(r.rows.length, `★${n} H1 정렬 줄 하나(지금 ${r.rows.join(',')})`).toBe(1);
-    expect.soft(r.inner, `★${n} H1 inner 줄 0(계약 4)`).toBe(0);
-    expect.soft(r.label, `★${n} H1 라벨 «Alignment»`).toBe('Alignment');
-    expect.soft(r.labTitle.length > 0, `★${n} H1 라벨 긴 이름 title`).toBe(true);
-    expect.soft(r.ca && { dca: r.ca.dca, title: r.ca.title, aria: r.ca.aria, pop: r.ca.pop }, `★${n} H2 절 머리 엔드 슬롯 [data-child-align] «Child align» · aria-haspopup dialog`).toEqual({ dca: true, title: 'Child align', aria: 'Child align', pop: 'dialog' });
-    if (r.ca && r.ca.afterIal !== null) expect.soft(r.ca.afterIal, `★${n} H2 IAL 단추 바로 뒤`).toBe(true);
+for (const [n, open, same] of SC) {
+  test(`T1·T2·T3·T5 ${n} — 줄 하나(여섯) · 토글 self 기본 · 사슬 뒤 · self = 사슬 흐림 · Layout 정렬 단추 0`, async ({ page }) => {
+    await open(page); await rpTab(page, 'design'); await raf(page);
+    const r = await read(page, same);
+    expect(r.pos, `[전제] ${n} Position 절`).toBe(true);
+    expect.soft({ rows: r.rows, inner: r.inner, btns: r.btns }, `★${n} T1 정렬 줄 하나 · 여섯 단추 · inner 0`).toEqual({ rows: 1, inner: 0, btns: 6 });
+    if (n === 'ngc') expect.soft({ tg: r.tg, last: r.chainLast, dis: r.chainDis }, '★ngc T6 토글 0 · 줄 = 자식 정렬 · 사슬 줄 끝 · 산(15551)').toEqual({ tg: false, last: true, dis: null });
+    else {
+      expect.soft(r.tg, `★${n} T2 줄 끝 토글 [data-align-target]`).toBe(true);
+      expect.soft(r.self && r.child && { self: r.self.pressed, child: r.child.pressed }, `★${n} T2 기본 self 켜짐`).toEqual({ self: 'true', child: 'false' });
+      expect.soft({ dis: r.chainDis, why: r.chainTitle.length > 0 }, `★${n} T3 self 모드 = 사슬 흐림 + 까닭`).toEqual({ dis: 'true', why: true });
+      expect.soft({ after: r.chainAfterTg, last: r.chainLast }, `★${n} T2 사슬 = 토글 바로 뒤 · 줄 마지막`).toEqual({ after: true, last: true });
+    }
+    expect.soft(r.layoutVisBtns, `★${n} T5 Layout 절 보이는 정렬 단추 0`).toBe(0);
+    if (same) expect(r.sameHas, `[전제·★] ${n} ${same} id 문서에 있음(숨김 자리)`).toBe(true);
   });
-  test(`H3 ${n} — Child align 팝오버 칸 9 · 위·오른 칸 = 옛 inner 릴레이(오른+위) 같은 값`, async ({ page }) => {
-    await open(page, add, cls);
-    const p0 = await popInfo(page);
-    expect.soft(p0 && { role: p0.role, shown: p0.shown }, `★${n} H3 팝오버 [data-child-align-pop] role=dialog · 처음 숨음`).toEqual({ role: 'dialog', shown: false });
-    const ok = await openCA(page, '#panel-right .prop-section[data-sec="position"]');
-    expect.soft(ok, `★${n} H3 Child align 단추 있음`).toBe(true);
-    if (!ok) return;
-    await raf(page); const d = await dlg(page);
-    expect.soft(d, `★${n} H3 dialog «Child align» · 칸 9`).toEqual({ cells: 9 });
-    if (!d) return;
-    const p1 = await popInfo(page);
-    /* ★지디 판 덧 — 칸 = button + 기존 grid-picker 클래스 재사용 · 리셋 px 0: 같은 grid-picker 안 div.grid-picker-cell 과 계산 꼴 같음 */
-    const look = await page.evaluate(() => { const g = document.querySelector('#panel-right [data-child-align-pop] .grid-picker'), b = g?.querySelector('.grid-picker-cell'); if (!b) return null;
-      const d = document.createElement('div'); d.className = 'grid-picker-cell'; g.appendChild(d); const K = ['paddingTop', 'paddingLeft', 'borderTopWidth', 'borderLeftWidth', 'borderTopStyle', 'width', 'height', 'backgroundColor', 'borderRadius'];
-      const a = getComputedStyle(b), c = getComputedStyle(d), diff = K.filter((k) => a[k] !== c[k]).map((k) => `${k} ${a[k]}≠${c[k]}`); d.remove(); return diff; });
-    expect.soft(look, `★${n} H3 칸 button 꼴 = grid-picker 칸 꼴(리셋 px 0)`).toEqual([]);
-    expect.soft(p1 && { chain: p1.chain, btn: p1.btn, activeOk: p1.active <= 1 }, `★${n} H3 머리 사슬 · 칸 = button(aria · data-r/c) · .active ≤1`).toEqual({ chain: true, btn: true, activeOk: true });
-    await page.keyboard.press('Escape'); await raf(page);
-    expect.soft(await dlg(page), `★${n} H3 Esc = 닫힘`).toBeNull();
-    await openCA(page, '#panel-right .prop-section[data-sec="position"]'); await raf(page);
-    const before = await blockState(page);
-    await page.evaluate(() => { const c = document.querySelector('#panel-right [role="dialog"][aria-label="Child align"] .grid-picker-cell[data-r="1"][data-c="3"]') || [...document.querySelectorAll('#panel-right [role="dialog"][aria-label="Child align"] .grid-picker-cell')][2]; c.click(); });
-    await raf(page); const viaCell = await blockState(page);
+  test(`T4 ${n} — child 모드: 가로 오른+세로 위 = 옛 inner 릴레이 같은 값 · 한 축만 · ⌘Z 한 칸`, async ({ page }) => {
+    await open(page); await rpTab(page, 'design'); await raf(page);
+    if (n !== 'ngc') {   // ngc = 토글 0 · 줄 = 자식(15551)
+      const ok = await mode(page, 'child');
+      expect.soft(ok, `★${n} T4 child 토글 있음`).toBe(true);
+      if (!ok) return;
+      await raf(page);
+    }
+    expect.soft((await read(page, same)).chainDis === 'true', `★${n} T3 child 모드(ngc = 늘) = 사슬 산`).toBe(false);
+    const s0 = await blockState(page);
+    const btn = (axis, v) => `${POS} [data-float-align-row] .prop-align-btn[data-float-align="${v}"]`;
+    expect(await mclick(page, btn('h', 'r')), `[전제] ${n} 줄 가로 오른 단추`).toBe(true); await raf(page);
+    const s1 = await blockState(page);
     await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('ControlOrMeta+z'); await raf(page);
-    expect.soft(await blockState(page), `★${n} H3 ⌘Z 한 칸 = 칸 누르기 전`).toBe(before);
-    await open(page, add, cls);
-    const relayed = await page.evaluate(() => { const frame = !!document.querySelector('#panel-right #ss-align-left');
-      const sel = frame ? ['#ss-align-right', '#ss-align-top'] : ['#grd-halign-group [data-ha="right"]', '#grd-valign-group [data-va="top"]'];
+    expect.soft(await blockState(page), `★${n} T4 ⌘Z 한 번 = 가로 한 누름 되돌림`).toBe(s0);
+    await page.keyboard.press('ControlOrMeta+Shift+z'); await raf(page);
+    expect(await mclick(page, btn('v', 't')), `[전제] ${n} 줄 세로 위 단추`).toBe(true); await raf(page);
+    const viaRow = await blockState(page);
+    await open(page); await rpTab(page, 'design'); await raf(page);
+    const rel = await page.evaluate(() => { const frame = !!document.querySelector('#panel-right #ss-align-left'); const sel = frame ? ['#ss-align-right'] : ['#grd-halign-group [data-ha="right"]'];
       return sel.map((s) => { const e = document.querySelector('#panel-right ' + s); if (!e) return s + ' 없음'; e.click(); return 'ok'; }); });
-    expect(relayed, `[전제] ${n} 숨김 자리 옛 inner 릴레이 둘 있음(id 살림)`).toEqual(['ok', 'ok']);
-    await raf(page); const viaRelay = await blockState(page);
-    expect.soft(viaCell, `★${n} H3 위·오른 칸 = 옛 inner(오른+위) 같은 블럭 값`).toBe(viaRelay);
-  });
-  test(`H4 ${n} — Design Layout 같은 값 정렬 안 보임 · id 살림`, async ({ page }) => {
-    await open(page, add, cls);
-    const r = await page.evaluate((same) => { const sels = same ? [same] : ['#ss-align-group', '#grd-valign-group']; return sels.map((s) => { const e = document.querySelector(s); return { s, has: !!e, vis: !!e && !!e.getClientRects().length }; }); }, same);
-    if (same) expect(r[0].has, `[전제·★] ${n} ${same} id 문서에 있음(숨김 자리)`).toBe(true);
-    expect.soft(r.filter((x) => x.has && x.vis).map((x) => x.s), `★${n} H4 Design 탭에 같은 값 정렬 안 보임`).toEqual([]);
+    expect(rel, `[전제] ${n} 숨김 자리 릴레이 가로 오른`).toEqual(['ok']);
+    const relH = await blockState(page);
+    expect.soft(s1, `★${n} T4 한 축(가로 오른)만 = 옛 inner 가로 오른과 같은 값(세로 무변)`).toBe(relH);
+    const rel2 = await page.evaluate(() => { const frame = !!document.querySelector('#panel-right #ss-align-left'); const e = document.querySelector('#panel-right ' + (frame ? '#ss-align-top' : '#grd-valign-group [data-va="top"]')); if (!e) return '없음'; e.click(); return 'ok'; });
+    expect(rel2, `[전제] ${n} 숨김 자리 릴레이 세로 위`).toBe('ok');
+    expect.soft(viaRow, `★${n} T4 가로 오른+세로 위 = 옛 inner 오른+위 같은 값`).toBe(await blockState(page));
   });
 }
 
-const SEC = [['70', 'addSection()', 'label'], ['71', 'addSection()', 'label'], ['74', 'addYoutubeThumbSection()', 'label']];   // 71(몸 빈 곳) = 같은 섹션 패널 · 라벨로 연다(comp-tab-scope 꼴)
-async function openSec(page, add, how) {
-  await page.setViewportSize({ width: 1600, height: 1100 }); await bootApp(page);
-  await page.evaluate(() => { window.__before = new Set(document.querySelectorAll('#canvas .section-block')); });
-  await page.evaluate((a) => (0, eval)('window.' + a), add);
-  await page.waitForFunction(() => [...document.querySelectorAll('#canvas .section-block')].some((s) => !window.__before.has(s)), null, { timeout: 30000 });
-  await page.evaluate(() => { window.__gT = [...document.querySelectorAll('#canvas .section-block')].filter((s) => !window.__before.has(s)).pop(); window.deselectAll?.(); });
-  if (how === 'label') await page.evaluate((js) => (0, eval)(js), press("window.__gT.querySelector('.section-label')"));
-  else { const p = await page.evaluate(() => { const s = window.__gT; s.scrollIntoView({ block: 'center' }); const b = s.getBoundingClientRect();
-    for (let y = b.top + 12; y < b.bottom - 12; y += 6) for (let x = b.left + 12; x < b.right - 12; x += 6) { const h = document.elementFromPoint(x, y); if (h && s.contains(h) && !h.closest('.text-block, .asset-block, .frame-block, .shape-block, .section-label')) return [x, y]; } return null; });
-    expect(p, '[전제] 71 섹션 몸 빈 점').not.toBeNull(); await page.mouse.click(p[0], p[1]); }
-  await expect.poll(() => page.evaluate(() => !!document.querySelector('#panel-right #sec-align-group')), { message: '[전제] 섹션 패널(#sec-align-group)', timeout: 8000 }).toBe(true);
-  await rpTab(page, 'design').catch(() => {}); await raf(page);
-}
-for (const [n, add, how] of SEC) {
-  test(`S1 ${n} 섹션 — 정렬 줄 하나 «Alignment»(title 안의 블럭 정렬) · 가로 셋 · 끝 = 사슬만 · Child align 0`, async ({ page }) => {
-    await openSec(page, add, how);
-    const r = await page.evaluate(() => { const g = document.getElementById('sec-align-group'), row = g.closest('.prop-row'), slot = g.closest('[data-part="layout"]') || row.parentElement;
-      const kids = [...row.children].filter((c) => c.getClientRects().length), lab = slot.querySelector('.prop-field-label, .prop-label');
-      return { label: lab ? lab.textContent.trim() : null, title: lab?.getAttribute('title') ?? null, btns: g.querySelectorAll('button').length,
-        lastChain: !!kids[kids.length - 1]?.matches('[data-align-text-chain]'), ca: document.querySelectorAll('#panel-right [data-child-align], #panel-right [data-part="end-slot"][aria-label="Child align"]').length }; });
-    expect.soft(r, `★${n} S1 섹션 정렬 줄 꼴`).toEqual({ label: 'Alignment', title: '안의 블럭 정렬', btns: 3, lastChain: true, ca: 0 });
-  });
-}
-
-/* H5 사슬 켜고 Child align 가로 → 바로 안 글 블럭 text-align 같이(옛 inner 와 같은 길 · overlay-float.js _alignTextOf) */
-/* ★네갭 계약 리뷰 ec37d0a3 ✗1 — 사슬 단계는 옛 inner 손잡이 안에만 → 칸도 그 문 · 가로만(2·3) + 대각(1·3) 둘 다 */
-for (const [r, c, nm] of [[2, 3, '오른(2행 3열)'], [1, 3, '대각 위·오른(1행 3열)']]) {
-test(`H5 28 — 사슬 켬 + Child align ${nm} = 프레임 안 글 블럭 text-align right`, async ({ page }) => {
+/* N4 child 모드 + 사슬 켬 + 줄 가로 오른 = 프레임 바로 안 글 text-align right · N4- 끔 = 그대로 */
+async function frameWithText(page) {
   await openBlock(page, 'addFrameBlock()', 'frame-block');
-  await page.evaluate(() => { const sec = window.__gT.closest('.section-block'); window._activeFrame = null; window.selectSection?.(sec); window.addTextBlock?.('body'); const t = [...sec.querySelectorAll('.text-block')].filter((x) => !window.__gT.contains(x)).pop(); let u = t; const r = t?.closest('.row'); if (r && !r.contains(window.__gT)) u = r; window.__gT._acceptIntoFrame?.(u, null); });   // 프레임 받기 몸(레이어 놓기 · parity5 꼴)
-  const has = await page.evaluate(() => [...window.__gT.querySelectorAll('.text-block')].filter((t) => t.parentElement?.closest('.frame-block:not([data-text-frame="true"]), .grid-block') === window.__gT).length);
-  expect(has, '[전제] 프레임 바로 안 글 블럭 하나').toBeGreaterThan(0);
-  await page.evaluate((js) => { window.deselectAll?.(); (0, eval)(js); }, press('window.__gT'));
-  await rpTab(page, 'design'); await raf(page);
-  const ok = await openCA(page, '#panel-right .prop-section[data-sec="position"]');
-  expect.soft(ok, '★H5 Child align 단추 있음').toBe(true);
-  if (!ok) return;
-  await raf(page);
-  await page.evaluate(() => { if (window.ALIGN_TEXT_CHAIN && !window.ALIGN_TEXT_CHAIN.on) document.querySelector('#panel-right [data-child-align-pop] [data-align-text-chain], #panel-right [data-align-text-chain]')?.click(); });
-  expect(await page.evaluate(() => !!window.ALIGN_TEXT_CHAIN?.on), '[전제] 사슬 켬').toBe(true);
-  await page.evaluate(([r, c]) => { document.querySelector(`#panel-right [data-child-align-pop] .grid-picker-cell[data-r="${r}"][data-c="${c}"]`)?.click(); }, [r, c]);
-  await raf(page);
-  const ta = await page.evaluate(() => [...window.__gT.querySelectorAll('.text-block')].filter((t) => t.parentElement?.closest('.frame-block:not([data-text-frame="true"]), .grid-block') === window.__gT)
-    .map((t) => getComputedStyle(t.querySelector('[contenteditable]') || t).textAlign));
-  expect.soft(ta, `★H5 사슬 켬 + Child align ${nm} = 글 블럭 text-align right`).toEqual(ta.map(() => 'right'));
-});
-}
-
-/* H5 양성대조(지디 판 덧) — 사슬 끔이면 Child align 가로 칸 눌러도 글 text-align 무변 */
-test('H5- 28 — 사슬 끔 + Child align 오른 = 프레임 안 글 text-align 그대로', async ({ page }) => {
-  await openBlock(page, 'addFrameBlock()', 'frame-block');
-  await page.evaluate(() => { const sec = window.__gT.closest('.section-block'); window._activeFrame = null; window.selectSection?.(sec); window.addTextBlock?.('body'); const t = [...sec.querySelectorAll('.text-block')].filter((x) => !window.__gT.contains(x)).pop(); let u = t; const r = t?.closest('.row'); if (r && !r.contains(window.__gT)) u = r; window.__gT._acceptIntoFrame?.(u, null); });   // 프레임 받기 몸(레이어 놓기 · parity5 꼴)
-  const txt = () => page.evaluate(() => [...window.__gT.querySelectorAll('.text-block')].filter((t) => t.parentElement?.closest('.frame-block:not([data-text-frame="true"]), .grid-block') === window.__gT)
-    .map((t) => getComputedStyle(t.querySelector('[contenteditable]') || t).textAlign));
+  await page.evaluate(() => { const sec = window.__gT.closest('.section-block'); window._activeFrame = null; window.selectSection?.(sec); window.addTextBlock?.('body'); const t = [...sec.querySelectorAll('.text-block')].filter((x) => !window.__gT.contains(x)).pop(); let u = t; const r = t?.closest('.row'); if (r && !r.contains(window.__gT)) u = r; window.__gT._acceptIntoFrame?.(u, null); });
+  const txt = () => page.evaluate(() => [...window.__gT.querySelectorAll('.text-block')].filter((t) => t.parentElement?.closest('.frame-block:not([data-text-frame="true"]), .grid-block') === window.__gT).map((t) => getComputedStyle(t.querySelector('[contenteditable]') || t).textAlign));
   const t0 = await txt();
   expect(t0.length, '[전제] 프레임 바로 안 글 블럭').toBeGreaterThan(0);
   expect(t0.includes('right'), '[전제] 처음 right 아님').toBe(false);
   await page.evaluate((js) => { window.deselectAll?.(); (0, eval)(js); }, press('window.__gT'));
   await rpTab(page, 'design'); await raf(page);
-  const ok = await openCA(page, '#panel-right .prop-section[data-sec="position"]');
-  expect.soft(ok, '★H5- Child align 단추 있음').toBe(true);
-  if (!ok) return;
-  await raf(page);
-  await page.evaluate(() => { if (window.ALIGN_TEXT_CHAIN?.on) document.querySelector('#panel-right [data-child-align-pop] [data-align-text-chain], #panel-right [data-align-text-chain]')?.click(); });
-  expect(await page.evaluate(() => window.ALIGN_TEXT_CHAIN ? !window.ALIGN_TEXT_CHAIN.on : null), '[전제] 사슬 끔').toBe(true);
-  await page.evaluate(() => { document.querySelector('#panel-right [data-child-align-pop] .grid-picker-cell[data-r="2"][data-c="3"]')?.click(); });
-  await raf(page);
-  expect.soft(await txt(), '★H5- 사슬 끔 = 글 text-align 그대로').toEqual(t0);
+  return { txt, t0 };
+}
+for (const on of [true, false]) {
+  test(`N4${on ? '' : '-'} 28 — child 모드 + 사슬 ${on ? '켬' : '끔'} + 줄 가로 오른 = 글 text-align ${on ? 'right' : '그대로'}`, async ({ page }) => {
+    const { txt, t0 } = await frameWithText(page);
+    const ok = await mode(page, 'child');
+    expect.soft(ok, '★N4 child 토글 있음').toBe(true);
+    if (!ok) return;
+    await raf(page);
+    const ch = `${POS} [data-align-text-chain]`;
+    if ((await page.evaluate(() => !!window.ALIGN_TEXT_CHAIN?.on)) !== on) await mclick(page, ch);
+    expect(await page.evaluate(() => !!window.ALIGN_TEXT_CHAIN?.on), `[전제] 사슬 ${on ? '켬' : '끔'}`).toBe(on);
+    expect(await mclick(page, `${POS} [data-float-align-row] .prop-align-btn[data-float-align="r"]`), '[전제] 줄 가로 오른 마우스').toBe(true);
+    await raf(page);
+    expect.soft(await txt(), `★N4${on ? '' : '-'} 글 text-align ${on ? 'right' : '그대로'}`).toEqual(on ? t0.map(() => 'right') : t0);
+  });
+}
+
+const SEC = [['70', 'addSection()'], ['71', 'addSection()'], ['74', 'addYoutubeThumbSection()']];   // 71(몸 빈 곳) = 같은 섹션 패널 · 라벨로 엶(comp-tab-scope 꼴)
+for (const [n, add] of SEC) {
+  test(`S1 ${n} 섹션 — Layout 정렬 줄 하나(= 자식) · 토글 0 · 끝 사슬(산)`, async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 1100 }); await bootApp(page);
+    await page.evaluate(() => { window.__before = new Set(document.querySelectorAll('#canvas .section-block')); });
+    await page.evaluate((a) => (0, eval)('window.' + a), add);
+    await page.waitForFunction(() => [...document.querySelectorAll('#canvas .section-block')].some((s) => !window.__before.has(s)), null, { timeout: 30000 });
+    await page.evaluate(() => { window.__gT = [...document.querySelectorAll('#canvas .section-block')].filter((s) => !window.__before.has(s)).pop(); window.deselectAll?.(); });
+    await page.evaluate((js) => (0, eval)(js), press("window.__gT.querySelector('.section-label')"));
+    await expect.poll(() => page.evaluate(() => !!document.querySelector('#panel-right #sec-align-group')), { message: '[전제] 섹션 패널(#sec-align-group)', timeout: 8000 }).toBe(true);
+    await rpTab(page, 'design').catch(() => {}); await raf(page);
+    const r = await page.evaluate(() => { const g = document.getElementById('sec-align-group'), row = g.closest('.prop-row'); const kids = [...row.children].filter((c) => c.getClientRects().length);
+      const tg = row.querySelector('[data-part="end-slot"][data-align-target]'), ch = row.querySelector('[data-align-text-chain]'), v = (k) => tg?.querySelector(`[data-align-target-v="${k}"]`);
+      return { tg: !!tg, chainLast: kids[kids.length - 1] === ch, chainDis: ch?.getAttribute('aria-disabled') ?? null }; });
+    expect.soft(r, `★${n} S1 섹션 토글 + 사슬`).toEqual({ tg: false, chainLast: true, chainDis: null });
+  });
+}
+
+/* T7 떠 있는 프레임 = child 고정 · self 흐림 + 까닭(지디 판 · ⑤) */
+test('T7 28 떠 있는 프레임 — 토글 0 · 줄 하나 = 자식 정렬 · 사슬 산', async ({ page }) => {
+  await openBlock(page, 'addFrameBlock()', 'frame-block'); await rpTab(page, 'design'); await raf(page);
+  const hit = await mclick(page, `${POS} button[title^="Ignore Auto Layout"]`);
+  expect(hit, '[전제] IAL 단추 마우스 누름').toBe(true);
+  await expect.poll(() => page.evaluate(() => window.__gT.style.position === 'absolute' || window.__gT.dataset.overlayBlock === 'true' || !!window.OverlayFloat?.isFloat?.(window.__gT)), { message: '[전제] 프레임 떠 있음', timeout: 5000 }).toBe(true);
+  await rpTab(page, 'design'); await raf(page);
+  const r = await read(page, '#ss-align-group');
+  expect.soft({ rows: r.rows, inner: r.inner }, '★T7 떠 있는 프레임 정렬 줄 하나 · inner 0').toEqual({ rows: 1, inner: 0 });
+  expect.soft({ tg: r.tg, last: r.chainLast, dis: r.chainDis }, '★T7 토글 0 · 줄 = 자식 정렬 · 사슬 줄 끝 · 산(15551)').toEqual({ tg: false, last: true, dis: null });
+});
+
+/* T8 지디 OK 덧(261214) — 토글 유지: 48 Banner02 · 떠 있는 옛 그리드 29 / 토글 0: 자유배치 프레임 안의 프레임 · 슬라이드 칸 */
+async function floatIt(page) {
+  const hit = await mclick(page, `${POS} button[title^="Ignore Auto Layout"]`);
+  expect(hit, '[전제] IAL 단추 마우스 누름').toBe(true);
+  await expect.poll(() => page.evaluate(() => window.__gT.style.position === 'absolute' || window.__gT.dataset.overlayBlock === 'true' || !!window.OverlayFloat?.isFloat?.(window.__gT)), { message: '[전제] 떠 있음', timeout: 5000 }).toBe(true);
+  await rpTab(page, 'design'); await raf(page);
+}
+const T8 = [
+  ['48 옛 Banner(프레임 + data-banner-preset)', async (p) => { await boot(p);   // 탑 261214 · ffb3 block-factory.js:7437·7508 · banner-presets.js frame_8 · Banner 2(bn2_) = 정렬 줄 0 이라 대상 밖
+    await p.evaluate(() => { window.addFrameBlock(); const fr = [...window.__sec.querySelectorAll('.frame-block')].pop(); window.updateFrameBlock(fr.id, { bannerPreset: 'frame_8', confirmDestructive: true }); window.__gT = document.getElementById(fr.id); window.buildLayerPanel?.(); });
+    expect(await p.evaluate(() => !!window.__gT?.matches('.frame-block[data-banner-preset]')), '[전제] .frame-block[data-banner-preset]').toBe(true);
+    await p.evaluate((js) => { window.deselectAll(); (0, eval)(js); }, press('window.__gT'));
+    await expect.poll(() => p.evaluate(() => window.__gT.classList.contains('selected')), { message: '[전제] 배너 고름', timeout: 5000 }).toBe(true);
+    await rpTab(p, 'design'); await raf(p); }, true],
+  ['29 떠 있는 옛 그리드', async (p) => { await openBlock(p, 'addGridBlock()', 'grid-block'); await rpTab(p, 'design'); await raf(p); await floatIt(p); }, true],
+  ['자유배치 프레임 안의 프레임', async (p) => { await boot(p);
+    await p.evaluate(() => { window.addFrameBlock(); const fr = [...window.__sec.querySelectorAll('.frame-block')].pop(); fr.dataset.freeLayout = 'true'; fr.style.position = 'relative'; fr.style.height = '420px'; window.rebindAll?.();
+      window.selectSection(window.__sec); window._activeFrame = null; window.addFrameBlock(); const inner = [...window.__sec.querySelectorAll('.frame-block')].filter((x) => x !== fr).pop(); let u = inner; const r = inner.closest('.row'); if (r && !r.contains(fr)) u = r; fr._acceptIntoFrame?.(u, null); window.__gT = inner; window.buildLayerPanel?.(); });
+    expect(await p.evaluate(() => !!window.__gT.parentElement?.closest('.frame-block[data-free-layout="true"]')), '[전제] 자유배치 프레임 안').toBe(true);
+    await p.evaluate(() => { window.deselectAll(); window.__gT._layerItem?.click(); });
+    await expect.poll(() => p.evaluate(() => window.__gT.classList.contains('selected')), { message: '[전제] 안의 프레임 고름', timeout: 5000 }).toBe(true);
+    await rpTab(p, 'design'); await raf(p); }, false],
+  ['슬라이드 칸', async (p) => { await boot(p);
+    await p.evaluate(() => { window.addSlideBlock(); const sb = [...window.__sec.querySelectorAll('.slide-block')].pop(); window.__gT = sb?.querySelector('[data-sld-cell="1"]'); });
+    expect(await p.evaluate(() => !!window.__gT), '[전제] 슬라이드 칸 있음').toBe(true);
+    await selectViaLayer(p, '슬라이드 칸');
+    await rpTab(p, 'design').catch(() => {}); await raf(p); }, false],
+];
+for (const [n, open, keep] of T8) {
+  test(`T8 ${n} — 토글 ${keep ? '유지' : '0 · 줄 있으면 사슬 산'}`, async ({ page }) => {
+    await open(page);
+    const r = await read(page, null);
+    if (keep) {
+      expect(r.pos, `[전제] ${n} Position 절`).toBe(true);
+      expect.soft({ rows: r.rows, inner: r.inner, tg: r.tg }, `★${n} T8 줄 하나 · inner 0 · 토글 있음`).toEqual({ rows: 1, inner: 0, tg: true });
+    } else {
+      expect.soft(r.tg, `★${n} T8 토글 0`).toBe(false);
+      if (r.rows) expect.soft({ rows: r.rows, inner: r.inner, last: r.chainLast, dis: r.chainDis }, `★${n} T8 줄 하나 = 자식 · 사슬 줄 끝 · 산`).toEqual({ rows: 1, inner: 0, last: true, dis: null });
+    }
+  });
+}
+
+/* B2 Banner 2(bn2_) = 핫픽스 밖 · 바뀜 0(지디 판 261214) — Position 정렬 줄 0 · 토글 0 · 사슬 0(옛 판과 같음 · 앞뒤 다 초 = 지킴) */
+test('B2 Banner 2 — 정렬 줄·토글·사슬 0(핫픽스 밖 · 바뀜 0)', async ({ page }) => {
+  await boot(page);
+  await page.evaluate(() => { window.addBanner02Block(); window.__gT = [...window.__sec.querySelectorAll('.banner02-block')].pop(); });
+  expect(await page.evaluate(() => !!window.__gT), '[전제] Banner 2 생김').toBe(true);
+  await selectViaLayer(page, 'Banner 2', 'block');
+  await rpTab(page, 'design').catch(() => {}); await raf(page);
+  const r = await page.evaluate(() => ({ rows: document.querySelectorAll('#panel-right [data-float-align-row]').length, tg: document.querySelectorAll('#panel-right [data-align-target]').length, chain: document.querySelectorAll('#panel-right [data-align-text-chain]').length }));
+  expect.soft(r, '★B2 Banner 2 정렬 줄·토글·사슬 0(바뀜 0)').toEqual({ rows: 0, tg: 0, chain: 0 });
 });

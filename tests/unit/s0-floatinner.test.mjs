@@ -9,7 +9,7 @@ import crypto from 'node:crypto';
 const rd = (f) => fs.readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
 const strip = (s) => s.replace(/^import[^\n]*\n/gm, '').replace(/^export\s*\{[^}]*\};?[^\n]*$/gm, '').replace(/^export\s+/gm, '');
 const c = { getComputedStyle: (p) => p.__cs }; c.window = c; vm.createContext(c);
-vm.runInContext(strip(rd('js/props/_helpers.js')) + ';globalThis.__H = { floatAlignRowHTML, flowAlignDisabledHTML, flowAlignLiveHTML };', c);
+vm.runInContext(strip(rd('js/props/_helpers.js')) + ';globalThis.__H = { floatAlignRowHTML, flowAlignDisabledHTML, flowAlignLiveHTML, alignTargetRowHTML: typeof alignTargetRowHTML === "undefined" ? undefined : alignTargetRowHTML };', c);
 const H = c.__H;
 const m = /export function floatPositionRowHTML\([\s\S]*?\n\}/.exec(rd('js/overlay-float.js'));
 assert.ok(m, '★floatPositionRowHTML 을 못 찾았다');
@@ -37,14 +37,17 @@ test('FI2 chain:false = 사슬만 빠짐(나머지 바이트 같음)', () => {
   assert.equal(off, on.replace(/<button[^>]*data-align-text-chain[\s\S]*?<\/button>/, ''));
 });
 
-test('FI3 떠 있는 그리드 = 제 자리 6(사슬 없음) + 안의 블럭 6 + X/Y · 사슬 하나', () => {
+/* ★기대 바뀜(0.9.14.1 핫픽스 · 현빈 15545·15551 · 지디 OK · s0pos v4 7378f95a) — 떠 있는 옛 그리드 = 토글 유지(지디) · 보이는 줄 = 제 자리(parent) 하나 + 끝 «나/자식» 토글 + 사슬 · 자식 줄(child) = template · FPR 은 window.alignTargetRowHTML 부름 */
+test('FI3 떠 있는 그리드 = 보이는 줄 하나(parent · 끝 토글 + 사슬) + template(child) + X/Y', () => {
+  assert.equal(typeof H.alignTargetRowHTML, 'function', '[전제·★] alignTargetRowHTML 있음(0.9.14.1 «나/자식» 줄 · 옛 판 = 없음)');
   const s = FPR({ prefix: 'grd', posEl: el('grid-block', 'true') });
-  const rows = [...s.matchAll(/data-float-align-row="([^"]+)"/g)].map((x) => x[1]);
-  assert.deepEqual(rows, ['parent', 'inner']);
-  assert.equal(n(s, /data-float-align="/g), 12);
-  assert.equal(n(s, CHAIN), 1, '★사슬은 두 줄 합쳐 하나');
-  assert.ok(s.indexOf('data-align-text-chain') > s.indexOf('data-float-align-row="inner"'), '★사슬 = 안의 블럭 줄에');
+  const tpl = (s.match(/<template>([\s\S]*?)<\/template>/) || [])[1] || '', vis = s.replace(/<template>[\s\S]*?<\/template>/, '');
+  assert.deepEqual([...vis.matchAll(/data-float-align-row="([^"]+)"/g)].map((x) => x[1]), ['parent'], '보이는 줄 = parent 하나');
+  assert.deepEqual([...tpl.matchAll(/data-float-align-row="([^"]+)"/g)].map((x) => x[1]), ['child'], 'template = child 줄');
+  assert.equal(n(vis, /data-float-align="/g), 6);
+  assert.equal(n(vis, CHAIN), 1, '★보이는 사슬 하나(토글 뒤)');
+  assert.ok(vis.indexOf('data-align-text-chain') > vis.indexOf('data-align-target ') && vis.indexOf('data-align-target ') > 0, '★사슬 = 토글 뒤');
   assert.match(s, /id="grd-x-number" value="12"[\s\S]*id="grd-y-number" value="34"/);
-  assert.ok(s.startsWith(H.floatAlignRowHTML({ chain: false }) + H.floatAlignRowHTML({ inner: true })));
+  assert.ok(s.startsWith(H.alignTargetRowHTML({ self: (end) => H.floatAlignRowHTML({ chain: end }) })), '★줄 = alignTargetRowHTML(self = 제 자리 줄)');
 });
 
