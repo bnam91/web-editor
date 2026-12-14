@@ -55,7 +55,7 @@ test('T1 «대상» 고르개 — 블럭만 = 둘 · 칸 고르면 다섯(처음
   expect(await opts()).toEqual([['block', 'Grid block'], ['all', 'All cells']]);
   await expect(page.locator('#grd-target')).toHaveValue('block');
   await page.evaluate((a) => { const g = document.getElementById('kG'); window.grdSetActiveLine(g, a); window.showGridProperties(g, a); }, SEL);
-  expect(await opts()).toEqual([['block', 'Grid block'], ['all', 'All cells'], ['row', 'Row 2'], ['col', 'Column B'], ['cell', '칸 B2']]);
+  expect(await opts()).toEqual([['block', 'Grid block'], ['all', 'All cells'], ['row', 'Row 2'], ['col', 'Column B'], ['cell', 'Cell B2']]);   // ★기대 바뀜(train 영어 낱말 빚 · e8513a0e3 옛 그리드 패널 낱말 · 지디 판 · 탑 261215 · 옛 «칸 B2»)
   await expect(page.locator('#grd-target')).toHaveValue('cell');
   expect(await page.locator('[id^="grd-scope-"], #grd-cell-toggle, #grd-cellall-toggle').count(), '★옛 칩·접이 머리').toBe(0);
   expect(errs).toEqual([]);

@@ -5064,19 +5064,38 @@ async function _captureSectionCdp({ x = 0, y = 0, width, height, scale = 1 } = {
   const clipScale = (_s > 0 && _s <= 4) ? _s : 1;
   // x/y는 페이지 좌표계 — clone이 off-screen(top:-99999px)이어도 그 좌표로 캡쳐 가능
   // (captureBeyondViewport:true가 viewport 밖 + 음수 좌표 영역 모두 허용).
-  const res = await dbg.sendCommand('Page.captureScreenshot', {
+  const shoot = (clip) => dbg.sendCommand('Page.captureScreenshot', {
     format: 'png',
-    clip: {
-      x: Math.round(x),
-      y: Math.round(y),
-      width:  Math.ceil(width),
-      height: Math.ceil(height),
-      scale:  clipScale,
-    },
+    clip,
     captureBeyondViewport: true,
     fromSurface: true,
   });
-  return res.data; // base64 PNG
+  const res = await shoot({
+    x: Math.round(x),
+    y: Math.round(y),
+    width:  Math.ceil(width),
+    height: Math.ceil(height),
+    scale:  clipScale,
+  });
+  /* T5-12(#298) — 픽셀은 화면 색 숫자(P3 등)이고 색 꼬리표(iCCP)가 있어야 받는 캔버스가 sRGB 로 옮긴다. 배율 2 화면에서 원본이 홀수 픽셀이면
+     Chromium 이 꼬리표를 빠뜨려 초록이 칙칙했다(1280 = 2560×1441) ⇒ 없으면 작은 조각의 것을 옮겨 닮 · 조각에도 없으면(화면이 sRGB) 원본 그대로. */
+  const iccp = (u) => {   // → iCCP 청크 | null(없음) | undefined(PNG 아님)
+    if (u.toString('latin1', 1, 4) !== 'PNG') return undefined;
+    for (let o = 8; o + 8 <= u.length;) {
+      const n = u.readUInt32BE(o), type = u.toString('latin1', o + 4, o + 8);
+      if (type === 'iCCP') return u.subarray(o, o + 12 + n);
+      if (type === 'IDAT') return null;
+      o += 12 + n;
+    }
+    return null;
+  };
+  const png = Buffer.from(res.data, 'base64');
+  if (iccp(png) !== null) return res.data; // base64 PNG
+  try {
+    const tag = iccp(Buffer.from((await shoot({ x: Math.round(x), y: Math.round(y), width: 16, height: 16, scale: 1 })).data, 'base64'));
+    if (tag) return Buffer.concat([png.subarray(0, 33), tag, png.subarray(33)]).toString('base64');   // 33 = 서명 8 + IHDR 25
+  } catch (e) { console.warn('[capture] 색 꼬리표 조각 찍기 실패 — 원본 그대로:', e.message); }
+  return res.data;
 }
 
 /* ── IPC: Navigation (추후 구현) ── */
