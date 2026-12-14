@@ -15,6 +15,7 @@ const { test, expect } = require('@playwright/test');
 const { showComp, rpTab } = require('./_comp-tab.js');   // ★기대 바뀜(C6b 이음 가름 · 366 C 차례 5 — Free/Stack = kind «Type»(8910 psec-kind) · Design 숨김 → 지디 ⑴ 단언 둘(Design 숨음 + Component 보임·눌림) · 탑 261208)
 const { bootApp, waitStableRect } = require('./_root-harness.js');
 const { clickAt } = require('./_click-at.js');
+const { toChild, childAlign, childLit } = require('./_align-child.js');   // 0.9.14.1 길만 갈음(현빈 15545 · 지디 판 · 탑) — 옛 숨은 정렬 단추 대신 줄 끝 토글 «안의 블럭 정렬» → [data-float-align-row="child"] 진짜 누름(_align-child.js) · 재는 것 무변
 
 async function setup(page, kidsHtml, frameStyle = '') {
   await page.setViewportSize({ width: 1700, height: 1200 });
@@ -31,10 +32,12 @@ async function setup(page, kidsHtml, frameStyle = '') {
     window.showFrameProperties(ss);
     window.__ss = ss.id;
   }, { kidsHtml, frameStyle });
-  await expect(page.locator('#ss-align-left')).toBeVisible();
+  await expect(page.locator('#ss-align-left'), '옛 정렬 단추 = 숨은 릴레이(0.9.14.1)').toBeHidden();
+  await toChild(page);   // 0.9.14.1 길만 갈음(현빈 15545 · 지디 판 · 탑) — 옛 숨은 정렬 단추 대신 줄 끝 토글 «안의 블럭 정렬» → [data-float-align-row="child"] 진짜 누름(_align-child.js) · 재는 것 무변
   return errs;
 }
-const lit = (page) => page.evaluate(() => ['ss-align-left', 'ss-align-hcenter', 'ss-align-right'].filter(i => document.getElementById(i)?.classList.contains('active')));
+/* 0.9.14.1 길만 갈음(현빈 15545 · 지디 판 · 탑) — 옛 숨은 정렬 단추 대신 줄 끝 토글 «안의 블럭 정렬» → [data-float-align-row="child"] 진짜 누름(_align-child.js) · 재는 것 무변 — 켜짐 = «안의 블럭 정렬» 줄 칸(l·c·r) → 옛 이름으로 읽음(단언 값 무변) */
+const lit = (page) => childLit(page).then((ks) => ks.map((k) => ({ l: 'ss-align-left', c: 'ss-align-hcenter', r: 'ss-align-right' })[k]));
 const kidPos = (page, id) => page.evaluate((id) => {
   const ss = document.getElementById(window.__ss), k = document.getElementById(id);
   const fr = ss.getBoundingClientRect(), kr = k.getBoundingClientRect(), sc = fr.width / ss.offsetWidth || 1;
@@ -64,7 +67,8 @@ test('A2 ★실제 stack 단추로 변환 → 그 자리 그대로 「가운데�
   await clickAt(page, b.cx, b.cy, { sel: '[id="ss-to-stack-btn"]' }, { label: 'stack' });
   await expect.poll(() => page.evaluate(() => document.getElementById(window.__ss).dataset.freeLayout || '')).toBe('');
   await rpTab(page, 'design');   // ★기대 바뀜(C6b · 차례 5) — 정렬 단추 = Design Layout · Component 보기 머묾에서 돌아옴
-  await expect(page.locator('#ss-align-left')).toBeVisible();
+  await expect(page.locator('#ss-align-left'), '옛 정렬 단추 = 숨은 릴레이(0.9.14.1)').toBeHidden();
+  await toChild(page);   // 0.9.14.1 길만 갈음(현빈 15545 · 지디 판 · 탑) — 옛 숨은 정렬 단추 대신 줄 끝 토글 «안의 블럭 정렬» → [data-float-align-row="child"] 진짜 누름(_align-child.js) · 재는 것 무변
   const p = await kidPos(page, 'k1');
   expect(Math.abs(p.left - p.right), `전제: 변환 뒤 자식 가운데 L=${p.left} R=${p.right}`).toBeLessThanOrEqual(1);
   expect(await lit(page)).toEqual(['ss-align-hcenter']);
@@ -87,8 +91,7 @@ test('A4 회귀 지킴 — 자식이 전부 폭을 채우면 저장된 값(가�
    고침: frame-geometry.js applyFrameHAlignToChild — 정렬 단추와 새로 넣는 길이 같은 규칙 한 벌. 실측 고친 판 L=0. */
 test('A5 ★[E122 고침 · 뒤집음] 「왼쪽」 누른 뒤 새 에셋은 «왼쪽 끝»에 붙는다(예전: 가운데 L=250)', async ({ page }) => {
   await setup(page, CENTERED);
-  const lb = await waitStableRect(page, '#ss-align-left');
-  await clickAt(page, lb.cx, lb.cy, { sel: '[id="ss-align-left"]' }, { label: '왼쪽' });
+  await childAlign(page, 'ss-align-left');   // 0.9.14.1 길만 갈음(현빈 15545 · 지디 판 · 탑) — 옛 숨은 정렬 단추 대신 줄 끝 토글 «안의 블럭 정렬» → [data-float-align-row="child"] 진짜 누름(_align-child.js) · 재는 것 무변
   await expect.poll(() => lit(page)).toEqual(['ss-align-left']);
   const before = await page.evaluate(() => document.getElementById(window.__ss).querySelectorAll('.asset-block').length);
   await page.evaluate(() => { window._activeFrame = document.getElementById(window.__ss); window.addAssetBlock('small'); });

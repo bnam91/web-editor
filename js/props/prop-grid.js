@@ -3346,7 +3346,7 @@ function _grdPadExcludeSectionHtml(block) {
     /* ★«흐름 안에 있음»/«섹션 위에 떠 있음» 상태 줄 걷음(현빈 261124 19:22 «없어도 될 듯» · 6-2 disabled + 툴팁과 같은 말) — IAL 단추 = 표준 Position 머리 엔드슬롯(회전 없음 → 슬라이드 막힘) · id grd-float-toggle 무변 */
     positionHead: positionHeadToolsHTML({ prefix: 'grd', ialId: 'grd-float-toggle', ialOn: floating, rotCan: false }),
     position: `<div data-scope="block">
-      ${/* ★② U8 ③ — U3 innerAlign 걷음: C8 overlay-float.js floatPositionRowHTML 이 흐름 안 그리드에 «안의 블럭 기준» 정렬 6 + 사슬을 이미 그림(13703 꼴 = 그 한 벌) · U3 가 둘째 벌(단추 12 · ②시험 d676fc21e) */ ''}${/* ★② U10(지디 S0-5 · 탑 S0 얼림 9776a7846 · grid-block 허용) — 흐름 안 «제 자리 정렬 6»(부모 축 따라 산 셋 · 다른 셋 흐림+까닭) + floatPositionRowHTML 의 «안의 블럭 기준» 6 + 사슬(13703) = 두 벌 · 대상 표식 = 감싼 data-scope «block» */ ''}${positionSectionHTML({ prefix: 'grd', posEl: block, flowAlign6: true })}
+      ${/* ★② U8 ③ — U3 innerAlign 걷음: C8 overlay-float.js floatPositionRowHTML 이 흐름 안 그리드에 «안의 블럭 기준» 정렬 6 + 사슬을 이미 그림(13703 꼴 = 그 한 벌) · U3 가 둘째 벌(단추 12 · ②시험 d676fc21e) */ ''}${/* ★② U10(지디 S0-5 · 탑 S0 얼림 9776a7846 · grid-block 허용) — 흐름 안 «제 자리 정렬 6»(부모 축 따라 산 셋 · 다른 셋 흐림+까닭) = 줄 하나 + 끝 «나/자식» 토글·사슬(0.9.14.1) · 대상 표식 = 감싼 data-scope «block» */ ''}${positionSectionHTML({ prefix: 'grd', posEl: block, flowAlign6: true })}
     </div>`,
   };
 }
@@ -3490,6 +3490,7 @@ function _grdWirePadExclude(block) {
      안 부르면 켠 직전엔 손잡이가 없다가 «한 번 더 눌러야» 뜬다(선택 클릭만 showHandlesFor 를 부른다). */
   window.wireFloatToggle?.({ block, buttonId: 'grd-float-toggle', rerender: () => { showGridProperties(block); window.showHandlesFor?.(block); } });
   window.wireFloatPosition?.({ block, xId: 'grd-x-number', yId: 'grd-y-number' });
+  window.markChildAlign?.();   // 0.9.14.1 — Position «자식» 줄 눌림
   _grdWireWidth(block);   // ★G2-b 너비 줄 — 같은 절 안이다
   _grdWireCellPadY(block);   // ★제4안 위아래 여백 줄
   const cb = document.getElementById('grd-use-padx');
@@ -4155,6 +4156,7 @@ function _grdRefreshSummary(block, addr, host = null) {
 const _grdScopeFilter = new Map();   // ★② 1-9 — 열쇠 = block.id(⌘Z 가 노드를 갈아 끼워도 대상 되찾음 · 옛 WeakMap(노드))
 const _GRD_SCOPE_MAP = { line: ['cell'], col: ['block', 'col'], row: ['row'] };
 const _GRD_TARGET_NAME = { block: 'Grid block', all: 'All cells', row: '행', col: '열', cell: '칸' };
+const _GRD_TARGET_EN = { block: 'the grid block', all: 'all cells', row: 'a row', col: 'a column', cell: 'a cell' };   // bt2 T6 — 대상 흐림이 «나» 모드 흐림을 이길 때 글(LABEL-DISAMBIG TV35)
 /** html 이 있을 때만 스코프 표식 래퍼로 싼다(빈 문자열은 빈 문자열 — 틀이 빈 절을 숨긴다). */
 const _grdScopeWrap = (scope, html) => (String(html || '').trim() ? `<div data-scope="${scope}">${html}</div>` : '');
 const _grdScopesOf = (v) => { const p = String(v || '').split(/\s+/).filter(Boolean); return p.length === 1 && _GRD_SCOPE_MAP[p[0]] ? _GRD_SCOPE_MAP[p[0]] : p; };   // ★② U8 ① — 옛 낱말(line·col·row) 맵 = 홀로 쓴 옛 표식만 · 새 목록(«all row col» 등)은 그대로(옛: col → block col 이 새 목록에도 먹어 블럭 대상에서 모든 칸 칸이 삶 · ②시험 d676fc21e)
@@ -4181,6 +4183,9 @@ function _grdApplyTarget(target) {
       off++;
       const to = _GRD_DIM_TO[el.id], w = to && to[0] === target ? `${why} — «${to[1]}»에서 바꿔요` : why;
       if (!isFieldOff(el)) { setFieldOff(el, true); el.title = w; el.dataset.grdDim = ''; }
+      /* bt2 T6(지디 판 261215) — 정렬 줄 사슬은 «나» 모드면 aria-disabled 만(«Only in Children mode») → isFieldOff 가 «이미 막힘»으로 건너뛰어 대상 흐림을 못 받았음.
+         대상(칸 등)이 못 받는 자리면 그 까닭이 이김 = hf 0.9.14.1 과 같은 꺼짐(disabled + grdDim) · 글 = 대상 까닭 · 다른 aria-disabled 칸(제 까닭 있는 칸)은 그대로(골든 무변 · 실측 49 줄 → 사슬 7 줄) */
+      else if (el.hasAttribute('data-align-text-chain') && !el.disabled) { setFieldOff(el, true); el.title = `Can't change when the target is ${_GRD_TARGET_EN[target] || target}`; el.dataset.grdDim = ''; }
     });
     if (n && off === n) { secEl.setAttribute('aria-disabled', 'true'); secEl.dataset.grdDim = ''; secEl.title = why; }
   });
@@ -4324,11 +4329,11 @@ ${/* 342(현빈 12478 · 11612 · 12108 «패널 안 힌트 0») — 「줄이�
       ${_childGapRowHtml(block)}
       ${/* 340(현빈 12478 · 지디 판정 261205) — 두 줄 → 한 줄 · Position Alignment 꼴(_helpers.js floatAlignRowHTML) · 라벨 «Cell alignment»(같은 패널 Position «Alignment» 와 갈림)
            · data-scope 는 묶음마다(열 칩 = 세로 묶음만 숨음 · 블록 칩 = 가로 묶음만) · 긴 이름 = 묶음 title */ ''}
-      <div data-scope="block" role="group" aria-label="Vertical align · block" title="Vertical align · block">${layoutAlignHTML({ six: { id: 'grd-valign-group', html: [   /* ★C8 A(13077 «2줄 → 1줄» · 탑 (가)) — Layout = 블록 범위 세로 3 만 · 공용 정렬 줄 · «Cell alignment» 라벨 0 · id·data-va·배선 무변 */
+      <div hidden>${/* 0.9.14.1 — 보이는 자리 = Position 정렬 줄 «자식» · 단추는 숨은 채 그대로 */ ''}<div data-scope="block" role="group" aria-label="Vertical align · block" title="Vertical align · block">${layoutAlignHTML({ six: { id: 'grd-valign-group', html: [   /* ★C8 A(13077 «2줄 → 1줄» · 탑 (가)) — Layout = 블록 범위 세로 3 만 · 공용 정렬 줄 · «Cell alignment» 라벨 0 · id·data-va·배선 무변 */
         alignBtn('object-v', 'top', { label: 'Align top', title: 'Align top', active: valign === 'top', attrs: { 'data-va': 'top' } }),
         alignBtn('object-v', 'middle', { label: 'Align middle', title: 'Align middle', active: valign === 'middle', attrs: { 'data-va': 'middle' } }),
         alignBtn('object-v', 'bottom', { label: 'Align bottom', title: 'Align bottom', active: valign === 'bottom', attrs: { 'data-va': 'bottom' } })
-      ].join('') } })}</div>
+      ].join('') } })}</div></div>
     ${_grdNestColVAlignHtml(_nestHit, block)}
     ${_cA.layout}${_cK.layout}`),
       sec('padding', `${_pad3.padding}${_cA.pad}${_cK.pad}`),

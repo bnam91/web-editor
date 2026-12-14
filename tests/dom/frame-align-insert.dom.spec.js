@@ -12,6 +12,7 @@
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
 const { clickAt } = require('./_click-at.js');
+const { toChild, childAlign, childLit } = require('./_align-child.js');   // 0.9.14.1 길만 갈음(현빈 15545 · 지디 판 · 탑) — 옛 숨은 정렬 단추 대신 줄 끝 토글 «안의 블럭 정렬» → [data-float-align-row="child"] 진짜 누름(_align-child.js) · 재는 것 무변
 
 const KINDS = [   // [이름, 플로팅 단추 title 머리, 메뉴 글자]
   ['Object(에셋 small)', '이미지(Asset)', 'Object'],
@@ -41,9 +42,7 @@ async function pickFrameAndAlign(page, btnId) {
   await clickAt(page, f.left + 8, f.top + 8, { sel: '#FR' }, { label: '프레임 고르기' });
   await page.waitForFunction(() => document.getElementById('FR').classList.contains('selected') && !!document.getElementById('ss-align-left'), null, { timeout: 3000 });
   if (!btnId) return;
-  await page.evaluate((id) => document.getElementById(id).scrollIntoView({ block: 'center' }), btnId);
-  const b = await waitStableRect(page, '#' + btnId);
-  await clickAt(page, b.cx, b.cy, { sel: `[id="${btnId}"]` }, { label: btnId });
+  await childAlign(page, btnId);   // 0.9.14.1 길만 갈음(현빈 15545 · 지디 판 · 탑) — 옛 숨은 정렬 단추 대신 줄 끝 토글 «안의 블럭 정렬» → [data-float-align-row="child"] 진짜 누름(_align-child.js) · 재는 것 무변
   await expect.poll(() => page.evaluate((id) => document.getElementById(id).classList.contains('active'), btnId), { message: `전제 — ${btnId} 켜짐` }).toBe(true);
 }
 /* ★T307 ㉠(지디 261109) 뒤: 빈 프레임을 «오브젝트로» 고른 채 넣으면 밖(다음 형제)이다 — 안에 넣으려면 실앱처럼 여백을 더블클릭해 «들어간» 뒤 넣는다.

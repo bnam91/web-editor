@@ -1,7 +1,7 @@
 import { propPanel } from '../globals.js';
 import { exportFormatOptionsHTML, isAnimFormat } from '../io/export-formats.js';   /* ★t6-01 — 꼴 명부 정본 한 자리 */
 import { syncSectionCheckerTextTone } from '../canvas-contrast.js';   /* T6 — 섹션 안 글자 밝기 자동(판정은 그 파일 한 자리) */
-import { blockHeaderHTML, escHtml, wireNumberScrub, alignBtn } from './_helpers.js';
+import { blockHeaderHTML, escHtml, wireNumberScrub, alignBtn, _alignTextChainHTML, ALSO_ALIGN_TEXT, ALIGN_TEXT_CHAIN } from './_helpers.js';
 import { renderPanel, sec as panelSec, panelRenderGen, selectionColorsSectionHTML } from './_panel-frame.js';
 import { layoutSizeRowHTML, layoutPadSlotHTML, layoutSlotNumberHTML, layoutAlignHTML, layoutPadExcludeClipHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout 패딩(탑 워커 261125)
 import { forgetLabelAutoColor } from './label-auto-color.js';
@@ -757,11 +757,11 @@ async function showSectionProperties(sec) {
       </div>
 `),
       panelSec('layout', `
-      ${layoutAlignHTML({ six: { id: 'sec-align-group', html: [   /* ★C8 A(layout_v1.29·v1.30 · 13077 · 13320) — 담는 블럭 정렬 = 공용 한 줄 6 · «Alignment» 라벨 걷음 · 세로 3 흐림(까닭) 그대로 · id 무변 · 12781 (가) */
+      <span class="prop-field-label" title="Align child blocks inside">Alignment</span>${layoutAlignHTML({ six: { id: 'sec-align-group', html: [   /* ★C8 A(layout_v1.29·v1.30 · 13077 · 13320) — 담는 블럭 정렬 = 공용 한 줄 6 · «Alignment» 라벨 걷음 · 세로 3 흐림(까닭) 그대로 · id 무변 · 12781 (가) */
         alignBtn('object-h', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', attrs: { id: 'sec-align-left' } }),
         alignBtn('object-h', 'center', { label: '가운데 정렬', title: '가운데 정렬', attrs: { id: 'sec-align-center' } }),
         alignBtn('object-h', 'right', { label: '오른쪽 정렬', title: '오른쪽 정렬', attrs: { id: 'sec-align-right' } })
-      ].join('') } })}   <!-- ★현빈 13540 ⑩ — 활성 3 만(흐린 세로 3 걷음 · 옛 12783 (가) 까닭 툴팁째) -->
+      ].join(''), end: _alignTextChainHTML(ALSO_ALIGN_TEXT) } })}   <!-- ★현빈 13540 ⑩ — 활성 3 만(흐린 세로 3 걷음 · 옛 12783 (가) 까닭 툴팁째) -->
 `, { std: true }),   // 409 ④ 표준 꼴(지디 · 0.9.14 · 칸 id·저장 무변)
       panelSec('padding', `
       ${layoutPadSlotHTML({ xId: 'sec-padx-number', x: secPadX, max: 100, std: true,   /* ★현빈 12781 · 시안 layout_v1.23·70 — 두 칸 [↔ 좌우 = inner 그대로][↕ 흐림] + Individual padding · 켬 = 네 칸 · 왼·오른·위 흐림 · 아래 = sec-padb(옛 Bottom 줄 옮김 · id·키·배선 무변) · 새 키 0 */
@@ -1311,7 +1311,7 @@ async function showSectionProperties(sec) {
     btn.addEventListener('click', () => {
       /* ★대상은 «누를 때» 다시 센다. 예전엔 패널을 그릴 때 한 번 모아 뒀는데,
          패널을 연 뒤 블록을 더 넣으면 그 블록은 영영 안 움직였다(낡은 목록). */
-      collectBulkAlignTargets(sec).forEach(el => alignFlowBlock(el, align));
+      collectBulkAlignTargets(sec).filter(el => ALIGN_TEXT_CHAIN.on || !el.classList.contains('text-block')).forEach(el => alignFlowBlock(el, align));   // 0.9.14.1 사슬 끔 = 글 블럭 글자 정렬 그대로 · 켬 = 옛 그대로
       propPanel.querySelectorAll('#sec-align-left,#sec-align-center,#sec-align-right')
         .forEach(b => b.classList.toggle('active', b === btn));
       window.pushHistory?.('섹션 일괄 정렬');   // 한 번만 — ⌘Z 한 방에 되돌아간다

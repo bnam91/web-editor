@@ -17,11 +17,13 @@
  *  고정 대기 0 — 패널 멈춤 = rAF 두 번 HTML 같음(expect.poll) */
 const { test, expect } = require('@playwright/test');
 const { bootApp, pinnedBoot } = require('./_root-harness.js');
+const { alignOnlyDiff, exactPanelG1 } = require('./_align-row-diff.js');   // ★기대 바뀜(0.9.14.1 · 현빈 15545·15546 · 지디 판 · 탑 261214 ② 골든 갈음) — 핀 ↔ 지금 = 정렬 줄 자리만(_align-row-diff.js 허용 짝) · 그 밖 바뀜 0 그대로
 /* 핀 = 50641d899(L+P 51d1f1179 × 열차 8248fc076 · F 없음 · 이 가지 역사 안) — 머리 89e4ac69a = F f8e4a26ab × 50641d899 라 F 몫만 차.
    옛 핀 ba7c24565 는 L+P·열차 뒤 바뀜(Position 접힘 end-slot · 절 순서 · Layout 슬라이드 단추 · kind data-order 등)을 F 차로 셈 → G2 빨강 26(261207 합본 C 2dad989e1 · F q3).
    ⚠ 핀은 «F 뺀 같은 판»이어야 함 — 열차가 또 패널을 바꾸면 그 F 없는 머리로 옮김.
    옛 핀 둘(4d5fa12d2 + T 상태만 ff1b14a29 · 667e37f6c)은 핀 판마다 상태 일부만 돌아 섹션 번호가 어긋남(G2 «Section 13 · 핀 Section 1») → 판 하나에 모든 상태. */
-const PIN = 'd25f7ee08';   // ★다시 핀(★V · 샤샤 지수 261212 · 지디 G2 가름 법): S1 머리 d25f7ee08(네갭) — 2dbad0e6c 대비 G2 차 = S1-BACKMAP-FILTER-네갭 6c5d4e31 거름(+ 샤샤 덧 넷: innerHTML 꼴 readonly="" · Corner radius 둘째 꼴 · F2 title span · B13 cert 만) 통과 뒤 남는 줄 0 · 양성대조(gap class 하나 심음) = 남는 줄 1 → S1 밖 바이트 0 = 핀 옮김
+const PIN = '99ee2459f';   // ★다시 핀(train 빚 · 지디 판 · 탑 261215 · f4) — 226da7816(공용 P13 앱 c36ed65dc 들임 · 보이는 한글 → 영어: Click to copy · Change type · Slide mode …) 뒤 핀(d25f7ee08)이 옛 한글 판이라 train 99ee2459f 자체가 빨 → 핀 = train 머리 99ee2459f(hf 들이기 앞 · 패널 줄마다 출처 = 99ee 덤프) · 앱 0
+// const PIN = 'd25f7ee08';   // ★다시 핀(★V · 샤샤 지수 261212 · 지디 G2 가름 법): S1 머리 d25f7ee08(네갭) — 2dbad0e6c 대비 G2 차 = S1-BACKMAP-FILTER-네갭 6c5d4e31 거름(+ 샤샤 덧 넷: innerHTML 꼴 readonly="" · Corner radius 둘째 꼴 · F2 title span · B13 cert 만) 통과 뒤 남는 줄 0 · 양성대조(gap class 하나 심음) = 남는 줄 1 → S1 밖 바이트 0 = 핀 옮김
 // const PIN_prev = '2dbad0e6c';   // ★다시 핀(f4 261212 · 지디 V) — 43f25e044 뒤 패널 바이트를 바꾼 merge = 7dc4c7315(G1 (가) afe9737f7 · 31 card-cvb Selection colors 그릇 data-own selection→special:Card · 38 modal 비 grid 빈 Layout 절 걷음 size-group «size layout padding»→«size padding») 하나뿐 · 2dbad0e6c(_section-spec.js 게이트 표만) 패널 바이트 0 · 재실행 3 G2 빨 = 이 두 줄뿐(rr-2dbad0e6c jihye·noC8) · 옛 핀 줄 = 아래 주석
 // const PIN = '43f25e044';   // ★다시 핀(옛것43 f4 가름 ⓐ·V · 지디 리뷰 대기 · 통합 머리 43f25e044 = 출발 판 1차) — G2 37 패널 전수(OLD-CLOSED-43-G2-CENSUS-f4.md) — 사라진 칸 id 0(절 껍데기 넷만: quote·iconify psec-layout = a0c34359f 13417·b6f696fd0 ③ · card-cvb psec-selection = dd036621f ⑥ f6 special · page-align = 0630088939 12635) · 바뀐 줄 = 13540 ①⑨ cea896474·e69da8188 · 13259 3fb5711f7 · QA34 (가) a824e4382 · 362 87f41a5c3 · 13550 9f68bda8d · 깃발 f1~f7 탭 줄 · 옛 핀 883682df6(C7c 머리)
 // const PIN = '883682df6';   // ★다시 핀(C7c 머리 · 지디 판정 · 탑 261208) — 옛 e50baa5b2(C3 − F 기준판) ·   // 탑 G2 핀 기준판(지디 ⓑ) = C3 abab2480a − F merge 셋(b5334ab89 1df873854 86bed4187 revert -m 1) · 가지 top/0914-C3-minusF-pin-only-NOT-FOR-TRAIN · ⛔merge 0 · sha 글자만 · 옛 50641d899 = 아래 주석 역사
@@ -79,6 +81,7 @@ const snap = (page) => page.evaluate(() => {
 });
 /* 12777(현빈 12829 · 대성) 기대 바뀜 — R11 10 아이콘 색 = Fill → Content · R9 28 Fill 3줄 + Background 절 · R8 70 Fill 체커 줄 · 이 셋은 G2 를 «절 단위»로(Fill·Background 빼고 · 탭 줄 = comp-tab-scope 몫) */
 const CHG12777 = ['10', '28', '70'];
+const ALIGN_ROW_0914 = { '70': { D: 2, E: 2 } };   // ★기대 바뀜(0.9.14.1 G1 고침 cf09badea · s0pos · 지디·탑 판) — 프레임 Layout 조각 안 냄 · 숨은 정렬 단추 = Padding 조각 끝 — 28(프레임) = 새 골든 정확 비교로 옮김(exactPanelG1) · 70 = 옛 짝 법 그대로   // ★기대 바뀜(0.9.14.1 · 현빈 15545·15546 · 지디 판 · 탑 261214 ② 골든 갈음) — 핀 ↔ 지금 = 정렬 줄 자리만(_align-row-diff.js 허용 짝) · 그 밖 바뀜 0 그대로 — 잰 짝 수(수지 f4eb03b23 덤프)
 const MOVED12777 = { '10': ['itb-icon-color-color', 'itb-icon-color-hex'],
   '06': ['label-bg-color', 'label-bg-hex', 'label-bg-none'], '11': ['bubble-bg-color', 'bubble-bg-hex', 'bubble-bg-alpha'],   /* ★기대 바뀜(⑥-d ① 7dc0e6379 · 13590) — 06 태그·11 말풍선 배경색 줄 = Fill → Component(id 그대로 · 패널엔 있어야) */
   '12': ['qt-markcol-color', 'qt-markcol-hex', 'qt-markcol-alpha'] };   // Fill 밖으로 옮긴 id(id 그대로 · 패널엔 있어야) · ★기대 바뀜 현빈 13540 ⑤: 인용구 부호 색 = Component Marks 절(c8b)
@@ -283,7 +286,13 @@ test('G2 기본 바이트 같음 — 범위 밖 · 409④ 셋 · Fill 없는 범
   /* 다른 첫 줄(구조 단위 — 고정 창 아님 · tests/unit/fixed-window-census W1) */
   const at = (a, o) => { const A = a.split('\n'), O = o.split('\n'); let k = 0; while (A[k] === O[k]) k++; return `줄 ${k + 1} 지금 «${A[k] ?? '(끝)'}» · 핀 «${O[k] ?? '(끝)'}»`; };
   for (const [nn] of STATES) { const r = ROWS[nn]; if (!r) { bad.push(nn + ' 못 잼'); continue; }
-    if (CHG12777.includes(nn)) { if (r.a.secs.join('\n') !== r.o.secs.join('\n')) bad.push(`${nn} 12777 밖 절 ${at(r.a.secs.join('\n'), r.o.secs.join('\n'))}`); }
+    if (nn === '28') exactPanelG1(r.a.secs.join('\n'), 'g2-28').forEach((x) => bad.push(`28 12777 밖 절 ${x}`));   // ★기대 바뀜(0.9.14.1 G1 고침 cf09badea · s0pos · 지디·탑 판) — 프레임 Layout 조각 안 냄 · 숨은 정렬 단추 = Padding 조각 끝
+    else if (CHG12777.includes(nn) && ALIGN_ROW_0914[nn]) {   // ★기대 바뀜(0.9.14.1 · 현빈 15545·15546 · 지디 판 · 탑 261214 ② 골든 갈음) — 핀 ↔ 지금 = 정렬 줄 자리만(_align-row-diff.js 허용 짝) · 그 밖 바뀜 0 그대로 — 28·70 만(59 sticker 옛 빨 그대로)
+      const d = alignOnlyDiff(r.a.secs.join('\n'), r.o.secs.join('\n'));   // 70 = A 짝 없음(D·E)
+      if (d.bad.length) bad.push(`${nn} 12777 밖 절 ${d.bad[0]}`);
+      if (JSON.stringify(d.used) !== JSON.stringify(ALIGN_ROW_0914[nn])) bad.push(`${nn} 정렬 줄 자리 바뀜 ${JSON.stringify(ALIGN_ROW_0914[nn])} 이어야 · 잰 값 ${JSON.stringify(d.used)}`);
+    }
+    else if (CHG12777.includes(nn)) { if (r.a.secs.join('\n') !== r.o.secs.join('\n')) bad.push(`${nn} 12777 밖 절 ${at(r.a.secs.join('\n'), r.o.secs.join('\n'))}`); }
     else if (FILL_SEC.includes(nn)) { if (r.a.outside !== r.o.outside) bad.push(`${nn} Fill 절 밖 ${at(r.a.outside, r.o.outside)}`); }
     else if (r.a.panel !== r.o.panel) bad.push(`${nn} ${r.name} 패널 ${at(r.a.panel, r.o.panel)}`); }
   bad.forEach((x) => console.log('  [G2] ' + x));
