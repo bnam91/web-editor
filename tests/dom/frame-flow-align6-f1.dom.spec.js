@@ -17,6 +17,7 @@ const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('@playwright/test');
 const { bootApp, ROOT, openPos } = require('./_root-harness.js');
+const { toChild, childAlign, childLit } = require('./_align-child.js');   // 0.9.14.1 길만 갈음(현빈 15545 · 지디 판 · 탑) — 옛 숨은 정렬 단추 대신 줄 끝 토글 «안의 블럭 정렬» → [data-float-align-row="child"] 진짜 누름(_align-child.js) · 재는 것 무변
 
 const MUT = process.env.FA6_MUT === '1';
 function overlay() {
@@ -67,8 +68,8 @@ const look = (page) => page.evaluate(() => {
   const row = (k) => [...(s?.querySelectorAll(`[data-float-align-row="${k}"]`) || [])];
   const btn = (b) => ({ k: b.dataset.floatAlign, dis: b.disabled, aria: b.getAttribute('aria-disabled'), title: b.getAttribute('title') || '' });
   return { flowRows: row('flow').length, flow: row('flow').flatMap((r) => [...r.querySelectorAll('[data-float-align]')].map(btn)),
-    innerRows: row('inner').length, inner: row('inner').flatMap((r) => [...r.querySelectorAll('[data-float-align]')].map(btn)),
-    chain: s ? s.querySelectorAll('[data-float-align-row="inner"] [data-align-text-chain]').length : -1,   /* 사슬 = 줄마다 하나(floatAlignRowHTML 끝) → inner 줄 것만 셈 */ V: window.POS_FLOW_V_WHY, H: window.POS_FLOW_H_WHY };
+    innerRows: row('child').length, inner: row('child').flatMap((r) => [...r.querySelectorAll('[data-float-align]')].map(btn)),
+    chain: s ? s.querySelectorAll('[data-float-align-row="child"] [data-align-text-chain]').length : -1,   /* 0.9.14.1 길만 갈음(현빈 15545 · 지디 판 · 탑) — 옛 숨은 정렬 단추 대신 줄 끝 토글 «안의 블럭 정렬» → [data-float-align-row="child"] 진짜 누름(_align-child.js) · 재는 것 무변 — inner → child(토글 뒤) */   /* 사슬 = 줄마다 하나(floatAlignRowHTML 끝) → inner 줄 것만 셈 */ V: window.POS_FLOW_V_WHY, H: window.POS_FLOW_H_WHY };
 });
 const flowBtn = (k) => `#panel-right .prop-section[data-sec="position"] [data-float-align-row="flow"] [data-float-align="${k}"]`;
 async function clickFlow(page, k) {   // 흐린 칸도 진짜 클릭(force 아님 · 마우스 좌표) — disabled 는 앱이 거름
@@ -106,10 +107,10 @@ for (const st of ['sec', 'flow']) {
     });
     test(`FA4 ${st} 담는 블럭 = inner 여섯 + 사슬 하나 · inner c = 프레임 align-items center`, async ({ page }) => {
       const s = await scene(page); await pick(page, s[st]);
-      const L = await look(page);
+      const L0 = await look(page); await toChild(page); const L = { ...(await look(page)), flowRows: L0.flowRows };   // 0.9.14.1 길만 갈음(현빈 15545 · 지디 판 · 탑) — 옛 숨은 정렬 단추 대신 줄 끝 토글 «안의 블럭 정렬» → [data-float-align-row="child"] 진짜 누름(_align-child.js) · 재는 것 무변 — 흐름 줄 = 토글 전(self) · 안의 블럭 줄 = 토글 뒤(줄 하나 맞바꿈)
       expect({ flow: L.flowRows, inner: L.innerRows, keys: L.inner.map((b) => b.k).sort().join(''), innerDis: L.inner.filter((b) => b.dis).length, chain: L.chain },
         'FA4 흐름 줄 + inner 여섯(모두 삶) + inner 줄 사슬 하나 — 둘 다').toEqual({ flow: 1, inner: 1, keys: 'bclmrt', innerDis: 0, chain: 1 });
-      const r = await page.locator('#panel-right .prop-section[data-sec="position"] [data-float-align-row="inner"] [data-float-align="c"]').first().boundingBox();
+      const r = await page.locator('#panel-right .prop-section[data-sec="position"] [data-float-align-row="child"] [data-float-align="c"]').first().boundingBox();
       await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await frames2(page);
       expect(await page.evaluate((id) => document.getElementById(id).style.alignItems, s[st]), 'FA4 inner c = 안의 블럭 가로 가운데(#ss-align-hcenter 길)').toBe('center');
       expect(s.errs).toEqual([]);

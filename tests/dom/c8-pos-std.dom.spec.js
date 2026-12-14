@@ -6,6 +6,7 @@
  *   B2(다음 차례 · comp3 뒤 · 요청서 미리) = chat · grid(정렬 6 = inner · ⑤) · laurel · simple-card · step · table
  * 빨강 증명 바탕 = C7c ce86d12d8. ⛔앱 손 0. */
 const { test, expect } = require('@playwright/test');
+const { toChild } = require('./_align-child.js');   // 0.9.14.1 길만 갈음(현빈 15545 · 지디 판 · 탑) — 옛 숨은 정렬 단추 대신 줄 끝 토글 «안의 블럭 정렬» → [data-float-align-row="child"] 진짜 누름(_align-child.js) · 재는 것 무변
 const { bootApp } = require('./_root-harness.js');
 
 /* 새 섹션에 make 로 블럭 하나 → 새로 생긴 «-block» 맨 바깥 요소를 고른다(블럭 class 를 손으로 안 적음) */
@@ -34,7 +35,7 @@ const posLook = (page, p) => page.evaluate((p) => {
   const secs = document.querySelectorAll('#panel-right .prop-section[data-sec="position"]');
   const s = secs[0], head = s?.querySelector(':scope > .prop-sec-head');
   const flow = [...(s?.querySelectorAll('[data-float-align-row^="flow"] [data-float-align]') || [])];
-  const inner = [...(s?.querySelectorAll('[data-float-align-row="inner"] [data-float-align]') || [])];
+  const inner = [...(s?.querySelectorAll('[data-float-align-row="child"] [data-float-align]') || [])];   // 0.9.14.1 길만 갈음(현빈 15545 · 지디 판 · 탑) — 옛 숨은 정렬 단추 대신 줄 끝 토글 «안의 블럭 정렬» → [data-float-align-row="child"] 진짜 누름(_align-child.js) · 재는 것 무변
   const x = document.getElementById(`${p}-x-number`), y = document.getElementById(`${p}-y-number`);
   return { n: secs.length, ial: head ? head.querySelectorAll(`#${p}-float-toggle`).length : -1,
     slide: document.querySelectorAll('#panel-right .ui-pos-slide, #panel-right [id$="-rot-slide"], #panel-right .ui-rot-slide-row').length,
@@ -73,6 +74,7 @@ for (const [grp, LIST] of [['B1', B1], ['B2', B2]]) {
         const r = await posLook(page, p);
         expect(r.n, `★${name} Position 절 하나`).toBe(1);
         expect([r.ial, r.slide], `★${name} 머리 IAL 하나 · 슬라이드 0`).toEqual([1, 0]);
+        if (al === 'inner') { await toChild(page); r.inner = (await posLook(page, p)).inner; }   // 0.9.14.1 길만 갈음(현빈 15545 · 지디 판 · 탑) — 옛 숨은 정렬 단추 대신 줄 끝 토글 «안의 블럭 정렬» → [data-float-align-row="child"] 진짜 누름(_align-child.js) · 재는 것 무변
         if (al === 'inner') expect(r.inner, `★${name} 정렬 6(inner · «안의 블럭 기준») 씀`).toEqual([6, 0]);
         else if (al === 'flow6') expect(r.flow, `★${name} 흐름 정렬 6(가로 셋 산 · 세로 셋 흐림 · S0-5 ③ b8d87dd3c)`).toEqual([6, 3]);   // ★지디 S0-5 판정 · ③ b8d87dd3c
         else expect(r.flow, `★${name} 흐름 정렬 가로 3 씀`).toEqual([3, 0]);

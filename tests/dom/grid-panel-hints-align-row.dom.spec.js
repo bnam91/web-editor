@@ -11,6 +11,7 @@
  * ⛔고정 대기 0(tests/unit/dom-fixed-wait-census). */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { toChild } = require('./_align-child.js');   // 0.9.14.1 길만 갈음(현빈 15545 · 지디 판 · 탑) — 줄 하나 + 끝 토글 · «안의 블럭 정렬» = [data-float-align-row="child"](_align-child.js) · 재는 것 무변
 const { rpTab } = require('./_comp-tab.js');   // 가로 정렬 = Component Content 끝(data-sec=content) · 세로 3 = Layout(Design) — 칸 보이기·잼 전에 그 탭
 
 /* 그리드 2×2(행 둘 = 둘째 힌트가 뜨는 꼴) — grid-scope-chips 와 같은 장면 */
@@ -108,12 +109,16 @@ for (const [name, scene] of KINDS) {
     expect(addr, '[전제] 글자 줄을 골랐다').not.toBe(null);
     const scope = await page.evaluate(() => ['grd-halign-group', 'grd-valign-group'].map((id) => document.getElementById(id)?.closest('[data-scope]')?.dataset.scope));
     expect(scope, 'data-scope = 가로 col · 세로 block(C8 부터 세로는 묶음 감싸개에)').toEqual(['col', 'block']);
-    const want = { block: ['산', '산'], all: ['흐림', '흐림'], row: ['흐림', '흐림'], col: ['산', '흐림'], cell: ['흐림', '흐림'] };
+    /* ★기대 바뀜(0.9.14.1 · 현빈 15546 «섹션 빼고 Layout 절 보이는 정렬 단추 0» · 지디 판) — 세로 묶음(#grd-valign-group · Layout) = 숨음(숨은 릴레이) · 세로 정렬 = Position «안의 블럭 정렬» 줄 t·m·b(대상 블럭에서 산 · 아래 따로 잼) */
+    const want = { block: ['산', '숨음'], all: ['흐림', '숨음'], row: ['흐림', '숨음'], col: ['산', '숨음'], cell: ['흐림', '숨음'] };
     for (const [t, [h, v]] of Object.entries(want)) {
       await page.selectOption('#grd-target', t);
       await expect(page.locator('#grd-target')).toHaveValue(t);
       expect(await cellAlignBoth(page), `★대상 ${t}`).toEqual({ row: true, h, v });
     }
+    /* 세로 정렬 새 자리 — 대상 블럭 · Position «안의 블럭 정렬» 줄 t·m·b 산(옛 세로 묶음 block «산» 자리) */
+    await page.selectOption('#grd-target', 'block'); await rpTab(page, 'design'); await toChild(page);
+    expect(await page.evaluate(() => ['t', 'm', 'b'].map((k) => { const b = document.querySelector(`#panel-right [data-float-align-row="child"] [data-float-align="${k}"]`); return !!b && b.getClientRects().length > 0 && !b.disabled; })), '★대상 block 세로 = Position 안의 블럭 줄 t·m·b 산').toEqual([true, true, true]);
     expect(errs).toEqual([]);
   });
 }

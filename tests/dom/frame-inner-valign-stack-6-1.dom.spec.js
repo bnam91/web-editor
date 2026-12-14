@@ -8,6 +8,7 @@
  * ⛔고정 대기 0 · 공유 하네스 손 0 · 인텔 = 문법만(판 = 인텔 줄 · 넓은 판 뒤) */
 const { test, expect } = require('@playwright/test');
 const { bootApp, openPos } = require('./_root-harness.js');
+const { toChild, childAlign, childLit } = require('./_align-child.js');   // 0.9.14.1 길만 갈음(현빈 15545 · 지디 판 · 탑) — 옛 숨은 정렬 단추 대신 줄 끝 토글 «안의 블럭 정렬» → [data-float-align-row="child"] 진짜 누름(_align-child.js) · 재는 것 무변
 
 const frames2 = (page) => page.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
 /* 차림 단계 이름 박기(대성 261209 · 수지 ss61-174755 넷 = «element is not visible» 30s) — 안 보이면 ① 그 절 머리 접기 열기 ② Component 탭 ③ Design 탭 · 그래도 안 보이면 가린 조상 이름을 단언 글에 */
@@ -103,7 +104,8 @@ for (const [k, name] of [['t', '위'], ['m', '세로 가운데'], ['b', '아래'
     const g0 = await geo(page, s.id, s.kids);
     const gap0 = g0.ks[1].top - g0.ks[0].bottom;
     expect({ apart: gap0 >= -0.5, room: g0.inner.bottom - g0.inner.top - (g0.grp.bottom - g0.grp.top) >= 40 }, `[전제] 누르기 전 = 겹침 0 · 묶음(스페이서 포함) 밖 여유 40+(받음 ${Math.round(g0.inner.bottom - g0.inner.top - (g0.grp.bottom - g0.grp.top))})`).toEqual({ apart: true, room: true });
-    await clickSel(page, `#panel-right .prop-section[data-sec="position"] [data-float-align-row="inner"] [data-float-align="${k}"]`, `Position 안의 블럭 기준 세로 ${name}`);
+    await toChild(page);   // 0.9.14.1 길만 갈음(현빈 15545 · 지디 판 · 탑) — 옛 숨은 정렬 단추 대신 줄 끝 토글 «안의 블럭 정렬» → [data-float-align-row="child"] 진짜 누름(_align-child.js) · 재는 것 무변
+    await clickSel(page, `#panel-right .prop-section[data-sec="position"] [data-float-align-row="child"] [data-float-align="${k}"]`, `Position 안의 블럭 기준 세로 ${name}`);
     const g = await geo(page, s.id, s.kids);
     const top = g.grp.top - g.inner.top, bot = g.inner.bottom - g.grp.bottom;   // 묶음(스페이서 포함) 위/아래 여백
     const place = k === 't' ? r1(top) === 0 : k === 'b' ? r1(bot) === 0 : Math.abs(top - bot) <= 1;

@@ -10,6 +10,7 @@
  * 빨강 증명 바탕 = C6b c9d88cc35(srv srv-dom.lock). ⛔앱 손 0. */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { toChild, childAlign, childLit } = require('./_align-child.js');   // 0.9.14.1 길만 갈음(현빈 15545 · 지디 판 · 탑) — 옛 숨은 정렬 단추 대신 줄 끝 토글 «안의 블럭 정렬» → [data-float-align-row="child"] 진짜 누름(_align-child.js) · 재는 것 무변
 
 /* 새 섹션에 make 로 블럭 하나 → 고르기(패널). inFrame = 프레임 안에 글 하나 더 */
 async function scene(page, make, cls, { inFrameText = false, id = 'c7b', show = null } = {}) {
@@ -121,15 +122,16 @@ test('P5 글 — ④ 정렬 줄 끝 사슬 «글자 정렬도 같이» · 켬 + 
 const snap = (page) => page.evaluate(() => { const b = document.getElementById('c7b'); const d = { ...b.dataset }; return JSON.stringify({ d, s: b.style.cssText }); });
 test('P6 프레임 28 — ⑤ 정렬 6(row inner · «안의 블럭 기준») 누름 = ss-align-right 와 같은 결과 · 사슬 켬 = 안 글 글자 정렬도', async ({ page }) => {
   let errs = await scene(page, 'addFrameBlock()', 'frame-block', { inFrameText: true });
-  await page.locator('#ss-align-right').click();
+  await page.evaluate(() => document.querySelector('#panel-right #ss-align-right').click());   // 견줄 값 = 옛 단추(지금 숨은 릴레이 · 합성 누름) · 0.9.14.1 길만 갈음(현빈 15545 · 지디 판 · 탑) — 옛 숨은 정렬 단추 대신 줄 끝 토글 «안의 블럭 정렬» → [data-float-align-row="child"] 진짜 누름(_align-child.js) · 재는 것 무변
   const want = await snap(page);
   errs = errs.concat(await scene(page, 'addFrameBlock()', 'frame-block', { inFrameText: true }));
-  const row = pos(page).locator('[data-float-align-row="inner"]');
+  await toChild(page);   // 0.9.14.1 길만 갈음(현빈 15545 · 지디 판 · 탑) — 옛 숨은 정렬 단추 대신 줄 끝 토글 «안의 블럭 정렬» → [data-float-align-row="child"] 진짜 누름(_align-child.js) · 재는 것 무변
+  const row = pos(page).locator('[data-float-align-row="child"]');
   await expect(row, '★Position 정렬 줄 = inner').toHaveCount(1);
   expect(await row.evaluate((r) => `${r.getAttribute('title') || ''} ${r.getAttribute('aria-label') || ''} ${[...r.querySelectorAll('[aria-label]')].map((x) => x.getAttribute('aria-label')).join(' ')}`), '★«안의 블럭 기준»').toMatch(/안의 블럭 기준/);
   expect(await row.locator('[data-float-align]').count(), '★정렬 6').toBe(6);
   /* 통합 줄 ① merge(0abc24218 · S0 liveXY six) 뒤: 섹션 바로 아래 프레임 = Position 에 flow 줄도 제 사슬(탐침 zz-f1probe2 · f1 켬/끔 같음) → «inner 줄» 사슬 하나 · 켬 */
-  await expect(pos(page).locator('[data-float-align-row="inner"] [data-align-text-chain]'), '★inner 줄 사슬 하나 · 켬').toHaveAttribute('aria-pressed', 'true');
+  await expect(pos(page).locator('[data-float-align-row="child"] [data-align-text-chain]'), '★inner 줄 사슬 하나 · 켬').toHaveAttribute('aria-pressed', 'true');
   await row.locator('[data-float-align="r"]').click();
   await expect.poll(() => snap(page), { message: '★inner r = ss-align-right 와 같은 결과' }).toBe(want);
   await expect.poll(() => textAlignOf(page, 'c7in'), { message: '★사슬 켬 = 안 글 블럭 글자 정렬 right' }).toBe('right');
@@ -139,10 +141,11 @@ test('P6 프레임 28 — ⑤ 정렬 6(row inner · «안의 블럭 기준») �
 test('P7 그리드 29 — ⑤ 정렬 6(row inner) 누름 = Cell alignment data-ha right 와 같은 결과', async ({ page }) => {
   let errs = await scene(page, 'addGridBlock()', 'grid-block');
   await page.evaluate(() => { const t = document.querySelector('[data-rp-tab="component"]'); if (t && t.getAttribute('aria-selected') !== 'true' && !t.disabled) t.click(); });
-  await page.locator('#panel-right [data-ha="right"]').first().click();
+  await page.evaluate(() => document.querySelector('#panel-right [data-ha="right"]').click());   // 견줄 값 = 옛 Cell alignment(지금 숨은 릴레이 · 합성 누름) · 0.9.14.1 길만 갈음(현빈 15545 · 지디 판 · 탑) — 옛 숨은 정렬 단추 대신 줄 끝 토글 «안의 블럭 정렬» → [data-float-align-row="child"] 진짜 누름(_align-child.js) · 재는 것 무변
   const want = await snap(page);
   errs = errs.concat(await scene(page, 'addGridBlock()', 'grid-block'));
-  const row = pos(page).locator('[data-float-align-row="inner"]');
+  await toChild(page);   // 0.9.14.1 길만 갈음(현빈 15545 · 지디 판 · 탑) — 옛 숨은 정렬 단추 대신 줄 끝 토글 «안의 블럭 정렬» → [data-float-align-row="child"] 진짜 누름(_align-child.js) · 재는 것 무변
+  const row = pos(page).locator('[data-float-align-row="child"]');
   await expect(row, '★Position 정렬 줄 = inner').toHaveCount(1);
   expect(await row.locator('[data-float-align]').count(), '★정렬 6').toBe(6);
   await row.locator('[data-float-align="r"]').click();
