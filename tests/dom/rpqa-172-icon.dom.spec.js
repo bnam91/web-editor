@@ -51,7 +51,7 @@ test('C34 아이콘 원 Padding 막힘 — 라벨 또렷 · 까닭 손 닿음', 
     const eff = (el) => { let o = 1; for (let a = el; a; a = a.parentElement) o *= parseFloat(getComputedStyle(a).opacity); return Math.round(o * 100) / 100; };
     let t = n.parentElement; while (t && getComputedStyle(t).pointerEvents === 'none') t = t.parentElement;
     let hit = t; while (hit && !hit.getAttribute('title')) hit = hit.parentElement;
-    return { layout: window.__b.parentElement?.dataset.layout, label: lab.textContent.trim(), labelOp: eff(lab), inputOp: eff(n), dis: n.disabled || getComputedStyle(n).pointerEvents === 'none', why: hit?.getAttribute('title') || '' };
+    return { layout: window.__b.parentElement?.dataset.layout, label: lab.textContent.trim(), labelOp: eff(lab), inputOp: eff(n), dis: (n.disabled || n.getAttribute('aria-disabled') === 'true') || getComputedStyle(n).pointerEvents === 'none', why: hit?.getAttribute('title') || '' };
   });
   console.log('C34', JSON.stringify(r));
   expect(r.layout).not.toBe('cols');

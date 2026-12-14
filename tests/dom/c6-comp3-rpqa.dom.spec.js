@@ -140,7 +140,7 @@ test('219 콜라보 꺼짐 = 개수 칸 disabled + 까닭 title · 체크 켜면
     window.__b = sec.querySelector('.asset-block'); window.showAssetProperties(window.__b); });
   await page.waitForSelector('#asset-collab-count-num', { state: 'attached' });
   const st = () => page.evaluate(() => { const n = document.getElementById('asset-collab-count-num'), t = document.getElementById('asset-collab-toggle');
-    return { on: !!t && t.checked, dis: !!n && n.disabled, title: n ? (n.title || n.closest('.prop-row')?.getAttribute('title') || '') : null, collab: window.__b.dataset.collab || '1' }; });
+    return { on: !!t && t.checked, dis: !!n && (n.disabled || n.getAttribute('aria-disabled') === 'true'), title: n ? (n.title || n.closest('.prop-row')?.getAttribute('title') || '') : null, collab: window.__b.dataset.collab || '1' }; });
   const off = await st();
   console.log('219 off', JSON.stringify(off));
   expect([off.on, off.collab], '전제: 콜라보 꺼짐(체크 끔 · collab 1)').toEqual([false, '1']);

@@ -83,7 +83,7 @@ test('M2 말풍선 크기 — 드롭다운 [고정, 자동] · 고정 = bubbleSi
   await expect.poll(ds, '고정 = 옛 «고정» 단추와 같은 키').toEqual({ size: 'fixed', ...seed });
   expect(await ph(page) - p0, '이력 한 칸').toBe(1);
   await page.waitForFunction(() => document.getElementById('bubble-size-mode')?.value === 'fixed');
-  expect(await page.evaluate(() => ['bubble-w-number', 'bubble-h-number'].map((i) => `${document.getElementById(i).disabled}:${document.getElementById(i).value}`)), '고정 = 두 칸 열림 · 값').toEqual([`false:${seed.w}`, `false:${seed.h}`]);
+  expect(await page.evaluate(() => ['bubble-w-number', 'bubble-h-number'].map((i) => `${((e) => (e.disabled || e.getAttribute('aria-disabled') === 'true'))(document.getElementById(i))}:${document.getElementById(i).value}`)), '고정 = 두 칸 열림 · 값').toEqual([`false:${seed.w}`, `false:${seed.h}`]);
   await page.evaluate(() => window.undo());
   await expect.poll(ds, '★⌘Z 한 번 = 고르기 전').toEqual({ size: null, w: null, h: null });
   await page.evaluate(() => window.redo());

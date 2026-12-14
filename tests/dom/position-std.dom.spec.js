@@ -34,7 +34,7 @@ const posSec = (page) => page.evaluate(() => {
   const al = [...sec.querySelectorAll('[data-float-align]')];
   const x = document.getElementById('mdl-x-number'), y = document.getElementById('mdl-y-number');
   return { head, align: al.length, alignDisabled: al.filter((b) => b.disabled).length, xy: [!!x, !!y], xyDisabled: [x?.disabled, y?.disabled], xTip: x?.closest('[title]')?.getAttribute('title') || x?.title || '',
-    rot: !!document.getElementById('mdl-rot-number') && !document.getElementById('mdl-rot-number').disabled, slider: !!document.getElementById('mdl-rot-number-slider') };
+    rot: !!document.getElementById('mdl-rot-number') && !((e) => (e.disabled || e.getAttribute('aria-disabled') === 'true'))(document.getElementById('mdl-rot-number')), slider: !!document.getElementById('mdl-rot-number-slider') };
 });
 
 test('PS1 흐름 안 모달 — 머리 [슬라이드][IAL] · 정렬 6·X/Y = disabled(숨김 아님) + 툴팁 · 회전 씀', async ({ page }) => {

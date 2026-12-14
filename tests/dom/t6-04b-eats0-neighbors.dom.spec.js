@@ -39,7 +39,7 @@ async function selectLine(page, sel) {
 }
 async function typeInto(page, id, v) {
   await showAny(page, '#' + id);
-  await page.waitForFunction((id) => { const e = document.getElementById(id); return !!e && !e.disabled && e.getBoundingClientRect().width > 0; }, id, { timeout: 4000 });
+  await page.waitForFunction((id) => { const e = document.getElementById(id); return !!e && !(e.disabled || e.getAttribute('aria-disabled') === 'true') && e.getBoundingClientRect().width > 0; }, id, { timeout: 4000 });
   const box = await page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id);
   await page.mouse.click(box[0], box[1]);
   await page.keyboard.press('Meta+a'); await page.keyboard.type(String(v)); await page.keyboard.press('Enter');

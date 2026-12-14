@@ -32,7 +32,7 @@ test('P1 흐름에선 둘 다 X/Y 없음 · 띄우면 둘 다 같은 꼴로 생�
   await setup(page);
   await showAsset(page); await expect(page.locator('#asset-float-toggle')).toHaveCount(1);
   /* ★2026-11-24 기대 바뀜 — 표준 Position 6-2(현빈 확정 · 0.9.14 73행 P2): 흐름 안 X/Y = «있음 + disabled»(숨김 아님) */
-  const flowXY = (p) => page.evaluate((p) => { const x = document.getElementById(p + '-x-number'); return x ? x.disabled : null; }, p);
+  const flowXY = (p) => page.evaluate((p) => { const x = document.getElementById(p + '-x-number'); return x ? (x.disabled || x.getAttribute('aria-disabled') === 'true') : null; }, p);   // ★기대 바뀜(301138ad3 S1 ③④ 흐린 글·숫자 칸 = readOnly + aria-disabled · isFieldOff 꼴 · 지디 판 · 탑 261215)
   expect(await flowXY('asset'), '에셋 — 흐름에서도 X/Y 씀(disabled 0)').toBe(false);   // ★기대 바뀜(C7 ③ · 현빈 13320 · 탑 줄 거리 ③ · pos db2e0a850): 흐름 안 X/Y = 기본 활성(disabled 0 · 값 넣으면 IAL 켜짐)
   await showGrid(page); await expect(page.locator('#grd-float-toggle')).toHaveCount(1);
   expect(await flowXY('grd'), '그리드 — 흐름에서도 X/Y 씀(에셋과 같다)').toBe(false);   // ★기대 바뀜(C7 ③ · 현빈 13320 · 탑 줄 거리 ③ · pos db2e0a850): 흐름 안 X/Y = 기본 활성(disabled 0 · 값 넣으면 IAL 켜짐)

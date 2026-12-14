@@ -52,7 +52,7 @@ const run = (page, v) => page.evaluate(async (v) => {
     gone: v.gone.filter((id) => document.getElementById(id)),
     missing: v.nums.filter((id) => !document.getElementById(id)),
     outsidePart: v.nums.filter((id) => !document.getElementById(id)?.closest('[data-part="layout"], .ui-lay-slot')),
-    noScrub: v.nums.filter((id) => !document.getElementById(id)?.disabled && !document.getElementById(id + '-scrub')),
+    noScrub: v.nums.filter((id) => { const e = document.getElementById(id); return !(e && (e.disabled || e.getAttribute('aria-disabled') === 'true')) && !document.getElementById(id + '-scrub'); }),
     rangesInLayout: [...panel.querySelectorAll('#psec-size input[type=range], #psec-padding input[type=range]')].map((r) => r.id),
   };
   const [id, val, readSrc, want] = v.set;
