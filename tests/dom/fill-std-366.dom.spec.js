@@ -17,6 +17,7 @@
  *  고정 대기 0 — 패널 멈춤 = rAF 두 번 HTML 같음(expect.poll) */
 const { test, expect } = require('@playwright/test');
 const { bootApp, pinnedBoot } = require('./_root-harness.js');
+const { alignOnlyDiff, ALIGN_ROW_0914_SHA } = require('./_align-row-diff.js');   // ★기대 바뀜(0.9.14.1 · 현빈 15545·15546 · 지디 판 · 탑 261214 ② 골든 갈음) — 핀 ↔ 지금 = 정렬 줄 자리만(_align-row-diff.js 허용 짝) · 그 밖 바뀜 0 그대로
 /* 핀 = 50641d899(L+P 51d1f1179 × 열차 8248fc076 · F 없음 · 이 가지 역사 안) — 머리 89e4ac69a = F f8e4a26ab × 50641d899 라 F 몫만 차.
    옛 핀 ba7c24565 는 L+P·열차 뒤 바뀜(Position 접힘 end-slot · 절 순서 · Layout 슬라이드 단추 · kind data-order 등)을 F 차로 셈 → G2 빨강 26(261207 합본 C 2dad989e1 · F q3).
    ⚠ 핀은 «F 뺀 같은 판»이어야 함 — 열차가 또 패널을 바꾸면 그 F 없는 머리로 옮김.
@@ -78,6 +79,7 @@ const snap = (page) => page.evaluate(() => {
 });
 /* 12777(현빈 12829 · 대성) 기대 바뀜 — R11 10 아이콘 색 = Fill → Content · R9 28 Fill 3줄 + Background 절 · R8 70 Fill 체커 줄 · 이 셋은 G2 를 «절 단위»로(Fill·Background 빼고 · 탭 줄 = comp-tab-scope 몫) */
 const CHG12777 = ['10', '28', '70'];
+const ALIGN_ROW_0914 = { '28': { A: 1, B: 2, C: 2 }, '70': { D: 2, E: 2 } };   // ★기대 바뀜(0.9.14.1 · 현빈 15545·15546 · 지디 판 · 탑 261214 ② 골든 갈음) — 핀 ↔ 지금 = 정렬 줄 자리만(_align-row-diff.js 허용 짝) · 그 밖 바뀜 0 그대로 — 잰 짝 수(수지 f4eb03b23 덤프)
 const MOVED12777 = { '10': ['itb-icon-color-color', 'itb-icon-color-hex'],
   '06': ['label-bg-color', 'label-bg-hex', 'label-bg-none'], '11': ['bubble-bg-color', 'bubble-bg-hex', 'bubble-bg-alpha'],   /* ★기대 바뀜(⑥-d ① 7dc0e6379 · 13590) — 06 태그·11 말풍선 배경색 줄 = Fill → Component(id 그대로 · 패널엔 있어야) */
   '12': ['qt-markcol-color', 'qt-markcol-hex', 'qt-markcol-alpha'] };   // Fill 밖으로 옮긴 id(id 그대로 · 패널엔 있어야) · ★기대 바뀜 현빈 13540 ⑤: 인용구 부호 색 = Component Marks 절(c8b)
@@ -282,7 +284,12 @@ test('G2 기본 바이트 같음 — 범위 밖 · 409④ 셋 · Fill 없는 범
   /* 다른 첫 줄(구조 단위 — 고정 창 아님 · tests/unit/fixed-window-census W1) */
   const at = (a, o) => { const A = a.split('\n'), O = o.split('\n'); let k = 0; while (A[k] === O[k]) k++; return `줄 ${k + 1} 지금 «${A[k] ?? '(끝)'}» · 핀 «${O[k] ?? '(끝)'}»`; };
   for (const [nn] of STATES) { const r = ROWS[nn]; if (!r) { bad.push(nn + ' 못 잼'); continue; }
-    if (CHG12777.includes(nn)) { if (r.a.secs.join('\n') !== r.o.secs.join('\n')) bad.push(`${nn} 12777 밖 절 ${at(r.a.secs.join('\n'), r.o.secs.join('\n'))}`); }
+    if (CHG12777.includes(nn) && ALIGN_ROW_0914[nn]) {   // ★기대 바뀜(0.9.14.1 · 현빈 15545·15546 · 지디 판 · 탑 261214 ② 골든 갈음) — 핀 ↔ 지금 = 정렬 줄 자리만(_align-row-diff.js 허용 짝) · 그 밖 바뀜 0 그대로 — 28·70 만(59 sticker 옛 빨 그대로)
+      const d = alignOnlyDiff(r.a.secs.join('\n'), r.o.secs.join('\n'), nn === '28' ? { pinA: [ALIGN_ROW_0914_SHA] } : {});   // 28 = 새 정렬 줄 바이트 핀(네갭 권고 조이기) · 70 = A 짝 없음(D·E)
+      if (d.bad.length) bad.push(`${nn} 12777 밖 절 ${d.bad[0]}`);
+      if (JSON.stringify(d.used) !== JSON.stringify(ALIGN_ROW_0914[nn])) bad.push(`${nn} 정렬 줄 자리 바뀜 ${JSON.stringify(ALIGN_ROW_0914[nn])} 이어야 · 잰 값 ${JSON.stringify(d.used)}`);
+    }
+    else if (CHG12777.includes(nn)) { if (r.a.secs.join('\n') !== r.o.secs.join('\n')) bad.push(`${nn} 12777 밖 절 ${at(r.a.secs.join('\n'), r.o.secs.join('\n'))}`); }
     else if (FILL_SEC.includes(nn)) { if (r.a.outside !== r.o.outside) bad.push(`${nn} Fill 절 밖 ${at(r.a.outside, r.o.outside)}`); }
     else if (r.a.panel !== r.o.panel) bad.push(`${nn} ${r.name} 패널 ${at(r.a.panel, r.o.panel)}`); }
   bad.forEach((x) => console.log('  [G2] ' + x));
