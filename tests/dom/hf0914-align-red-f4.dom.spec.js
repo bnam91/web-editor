@@ -8,7 +8,8 @@
  *   T8 지디 OK 덧: 48 옛 Banner(프레임 + updateFrameBlock bannerPreset frame_8 · 토글 유지 · Banner 2 = 정렬 줄 0 = 대상 밖) · 떠 있는 옛 그리드 29(IAL 켬 · 토글 유지) · 자유배치 프레임 안의 프레임 · 슬라이드 칸(토글 0 · 줄 있으면 사슬 산)
  *   ★15551: 섹션·ngc·떠 있는 프레임 = 토글 0 · 줄 하나 = 자식 정렬 · 끝 사슬(산 · aria-disabled 0) · 일반 블럭 = 토글 유지
  *   N4 28: child 모드 + 사슬 켬 + 줄 가로 오른 = 프레임 바로 안 글 text-align right · N4- 사슬 끔 = 그대로
- *   S1 섹션 70·71·74 Layout 정렬 줄(#sec-align-group) 끝 = 토글(child 켜짐 고정 · self aria-disabled + title «섹션은 자기 정렬이 없어요») + 사슬
+ *   S1 섹션 70·71·74(15551) = Layout 정렬 줄 하나(#sec-align-group = 자식 정렬) · 토글 0 · 끝 사슬(산)
+ *   T7 떠 있는 프레임(28 · IAL 진짜 누름 = overlay 프레임 장면)(15551) = 토글 0 · 줄 하나 = 자식 · 사슬 산
  *   T7 떠 있는 프레임(28 · IAL 켬) = child 고정 · self aria-disabled + title(빈 글 0) — 옛엔 «나» 줄 없던 자리(지디 판)
  *   계약 = 탑·지디 OK ①~⑥(⑤ 떠 있는 프레임 덧) · ⛔글·아이콘 안 봄(title 빈 글 0 만 · 출시본 한국어 title 유지) · 옛 Child align·3×3·15542 판 = 걷음(보관) */
 const { test, expect } = require('@playwright/test');
@@ -53,7 +54,7 @@ async function selectViaLayer(page, what, fb = 'frame') {
 }
 async function openWrap(page, kind) {
   await boot(page);
-  if (kind === 'group') await page.evaluate(() => { window.addTextBlock('h2'); window.addTextBlock('body'); const t = [...window.__sec.querySelectorAll('.text-block')].slice(-2); window.deselectAll(); t.forEach((e) => window.toggleBlockSelect?.(e)); window.groupSelectedBlocks?.(); window.__gT = t[0].closest('.frame-block'); });
+  if (kind === 'group') await page.evaluate(() => { window.addTextBlock('h2'); window.addTextBlock('body'); const t = [...window.__sec.querySelectorAll('.text-block')].slice(-2); window.deselectAll(); t.forEach((e) => window.toggleBlockSelect?.(e)); window.groupSelectedBlocks?.(); window.__gT = t[0].closest('[data-group="true"]'); });   // 묶음 = [data-group=true] (글 프레임 data-text-frame 아님 · s0pos 실측)
   else await page.evaluate(() => { window.addShapeBlock('rectangle'); const s = [...window.__sec.querySelectorAll('.shape-block')].pop(); window.__gT = s.parentElement?.closest('.frame-block'); });
   expect(await page.evaluate(() => !!window.__gT), `[전제] ${kind} 감싼 프레임`).toBe(true);
   await selectViaLayer(page, `${kind} 프레임`);
@@ -74,7 +75,11 @@ const read = (page, same) => page.evaluate(([POS, same]) => { const vis = (e) =>
     chainAfterTg: !!(tg && ch && tg.nextElementSibling === ch), chainLast: kids[kids.length - 1] === ch, chainDis: ch?.getAttribute('aria-disabled') ?? null, chainTitle: ch?.getAttribute('title') || '',
     layoutVisBtns: L ? [...L.querySelectorAll('.prop-align-btn, [data-ha], [data-va]')].filter(vis).length : 0, sameHas: same ? !!document.querySelector(same) : null }; }, [POS, same]);
 const mode = (page, k) => mclick(page, `${POS} [data-align-target-v="${k}"]`);
-const blockState = (page) => page.evaluate(() => JSON.stringify({ ds: { ...window.__gT.dataset }, css: window.__gT.style.cssText }));
+const blockState = (page) => page.evaluate(() => { const b = document.getElementById(window.__gT.id) || window.__gT; window.__gT = b; /* 48 옛 Banner: ⌘Z 뒤 style 에 height:260px 덧 = 옛 흠 · ffb3 같음 · 따로 줄(판 밖) → height 만 빼고 견줌 */
+  /* 39 Buzz: 넣을 때마다 무작위 씨앗(buzzSeed)·그에 딸린 높이 → 따로 지은 두 장면 견줌에서 뺌(정렬 값 아님 · 아이맥 0cb38bcd5 실측 seed 1786↔9581 · height 584↔612) */
+  const ds = { ...b.dataset }; if (ds.buzz) { delete ds.buzzSeed; delete ds.height; }
+  const css = b.matches('[data-banner-preset]') ? b.style.cssText.split(';').map((x) => x.trim()).filter((x) => x && !/^height:/.test(x)).join('; ') : b.style.cssText;
+  return JSON.stringify({ ds, css: ds.buzz ? css.split(';').map((x) => x.trim()).filter((x) => x && !/^(min-)?height:/.test(x)).join('; ') : css }); });   // ⌘Z 가 블럭 노드를 갈아 끼움 → id 로 다시 잡음
 
 for (const [n, open, same] of SC) {
   test(`T1·T2·T3·T5 ${n} — 줄 하나(여섯) · 토글 self 기본 · 사슬 뒤 · self = 사슬 흐림 · Layout 정렬 단추 0`, async ({ page }) => {
@@ -92,35 +97,43 @@ for (const [n, open, same] of SC) {
     expect.soft(r.layoutVisBtns, `★${n} T5 Layout 절 보이는 정렬 단추 0`).toBe(0);
     if (same) expect(r.sameHas, `[전제·★] ${n} ${same} id 문서에 있음(숨김 자리)`).toBe(true);
   });
-  test(`T4 ${n} — child 모드: 가로 오른+세로 위 = 옛 inner 릴레이 같은 값 · 한 축만 · ⌘Z 한 칸`, async ({ page }) => {
+  const toChild = async (page) => { if (n === 'ngc') return true;   // ngc = 토글 0 · 줄 = 자식(15551)
+    const ok = await mode(page, 'child'); expect.soft(ok, `★${n} T4 child 토글 있음`).toBe(true); if (!ok) return false; await raf(page);
+    /* ★네갭 ② — 토글 누름 뒤 켜진 쪽 = child(aria-pressed · .active) · self 꺼짐 */
+    const on = await page.evaluate((POS) => { const q = (k) => document.querySelector(`${POS} [data-align-target-v="${k}"]`); return { child: [q('child')?.getAttribute('aria-pressed'), !!q('child')?.classList.contains('active')], self: [q('self')?.getAttribute('aria-pressed'), !!q('self')?.classList.contains('active')] }; }, POS);
+    expect.soft(on, `★${n} T4 child 누름 뒤 켜짐 = child`).toEqual({ child: ['true', true], self: ['false', false] }); return true; };
+  const rowBtn = (k) => `${POS} [data-float-align-row] .prop-align-btn[data-float-align="${k}"]`;
+  const relay = (page, sels) => page.evaluate((sels) => { const frame = !!document.querySelector('#panel-right #ss-align-left');
+    return sels.map(([fs, gs]) => { const e = document.querySelector('#panel-right ' + (frame ? fs : gs)); if (!e) return (frame ? fs : gs) + ' 없음'; e.click(); return 'ok'; }); }, sels);   // 숨김 자리 = 합성 누름(보조)
+  const R_ = ['#ss-align-right', '#grd-halign-group [data-ha="right"]'], T_ = ['#ss-align-top', '#grd-valign-group [data-va="top"]'];
+  test(`T4a ${n} — child 모드 가로 오른 한 번 = 옛 inner 가로 오른 같은 값(세로 무변) · 켜짐 = 그 칸 · ⌘Z 한 번 = 되돌림`, async ({ page }) => {
     await open(page); await rpTab(page, 'design'); await raf(page);
-    if (n !== 'ngc') {   // ngc = 토글 0 · 줄 = 자식(15551)
-      const ok = await mode(page, 'child');
-      expect.soft(ok, `★${n} T4 child 토글 있음`).toBe(true);
-      if (!ok) return;
-      await raf(page);
-    }
+    if (!(await toChild(page))) return;
     expect.soft((await read(page, same)).chainDis === 'true', `★${n} T3 child 모드(ngc = 늘) = 사슬 산`).toBe(false);
     const s0 = await blockState(page);
-    const btn = (axis, v) => `${POS} [data-float-align-row] .prop-align-btn[data-float-align="${v}"]`;
-    expect(await mclick(page, btn('h', 'r')), `[전제] ${n} 줄 가로 오른 단추`).toBe(true); await raf(page);
+    expect(await mclick(page, rowBtn('r')), `[전제] ${n} 줄 가로 오른 단추`).toBe(true); await raf(page);
     const s1 = await blockState(page);
+    /* ★지디 판 ① — 켜짐 표시 = 저장값과 맞는 칸(가로 오른 뒤 가로 묶음에서 r 만) */
+    const lit = await page.evaluate((POS) => ['l', 'c', 'r'].map((k) => { const b = document.querySelector(`${POS} [data-float-align-row] .prop-align-btn[data-float-align="${k}"]`); return !!b && (b.classList.contains('active') || b.getAttribute('aria-pressed') === 'true'); }), POS);
+    expect.soft(lit, `★${n} T4 켜짐 = 저장값 칸(가로 오른만)`).toEqual([false, false, true]);
     await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('ControlOrMeta+z'); await raf(page);
     expect.soft(await blockState(page), `★${n} T4 ⌘Z 한 번 = 가로 한 누름 되돌림`).toBe(s0);
-    await page.keyboard.press('ControlOrMeta+Shift+z'); await raf(page);
-    expect(await mclick(page, btn('v', 't')), `[전제] ${n} 줄 세로 위 단추`).toBe(true); await raf(page);
+    await open(page); await rpTab(page, 'design'); await raf(page);
+    expect(await relay(page, [R_]), `[전제] ${n} 숨김 자리 릴레이 가로 오른`).toEqual(['ok']);
+    expect.soft(s1, `★${n} T4 한 축(가로 오른)만 = 옛 inner 가로 오른 같은 값(세로 무변)`).toBe(await blockState(page));
+  });
+  test(`T4b ${n} — child 모드 가로 오른 + 세로 위 = 옛 inner 오른+위 같은 값`, async ({ page }) => {
+    await open(page); await rpTab(page, 'design'); await raf(page);
+    if (!(await toChild(page))) return;
+    expect(await mclick(page, rowBtn('r')), `[전제] ${n} 줄 가로 오른 단추`).toBe(true); await raf(page);
+    expect(await mclick(page, rowBtn('t')), `[전제] ${n} 줄 세로 위 단추`).toBe(true); await raf(page);
     const viaRow = await blockState(page);
     await open(page); await rpTab(page, 'design'); await raf(page);
-    const rel = await page.evaluate(() => { const frame = !!document.querySelector('#panel-right #ss-align-left'); const sel = frame ? ['#ss-align-right'] : ['#grd-halign-group [data-ha="right"]'];
-      return sel.map((s) => { const e = document.querySelector('#panel-right ' + s); if (!e) return s + ' 없음'; e.click(); return 'ok'; }); });
-    expect(rel, `[전제] ${n} 숨김 자리 릴레이 가로 오른`).toEqual(['ok']);
-    const relH = await blockState(page);
-    expect.soft(s1, `★${n} T4 한 축(가로 오른)만 = 옛 inner 가로 오른과 같은 값(세로 무변)`).toBe(relH);
-    const rel2 = await page.evaluate(() => { const frame = !!document.querySelector('#panel-right #ss-align-left'); const e = document.querySelector('#panel-right ' + (frame ? '#ss-align-top' : '#grd-valign-group [data-va="top"]')); if (!e) return '없음'; e.click(); return 'ok'; });
-    expect(rel2, `[전제] ${n} 숨김 자리 릴레이 세로 위`).toBe('ok');
+    expect(await relay(page, [R_, T_]), `[전제] ${n} 숨김 자리 릴레이 오른+위`).toEqual(['ok', 'ok']);
     expect.soft(viaRow, `★${n} T4 가로 오른+세로 위 = 옛 inner 오른+위 같은 값`).toBe(await blockState(page));
   });
 }
+
 
 /* N4 child 모드 + 사슬 켬 + 줄 가로 오른 = 프레임 바로 안 글 text-align right · N4- 끔 = 그대로 */
 async function frameWithText(page) {
@@ -168,8 +181,8 @@ for (const [n, add] of SEC) {
   });
 }
 
-/* T7 떠 있는 프레임 = child 고정 · self 흐림 + 까닭(지디 판 · ⑤) */
-test('T7 28 떠 있는 프레임 — 토글 0 · 줄 하나 = 자식 정렬 · 사슬 산', async ({ page }) => {
+/* T7 떠 있는 프레임(15551) = 토글 0 · 줄 하나 = 자식 정렬 · 사슬 산 */
+test('T7 28 overlay 프레임(IAL 진짜 누름 · data-overlay-block) — 토글 0 · 줄 하나 = 자식 정렬 · 사슬 산', async ({ page }) => {
   await openBlock(page, 'addFrameBlock()', 'frame-block'); await rpTab(page, 'design'); await raf(page);
   const hit = await mclick(page, `${POS} button[title^="Ignore Auto Layout"]`);
   expect(hit, '[전제] IAL 단추 마우스 누름').toBe(true);
@@ -216,8 +229,20 @@ for (const [n, open, keep] of T8) {
       expect(r.pos, `[전제] ${n} Position 절`).toBe(true);
       expect.soft({ rows: r.rows, inner: r.inner, tg: r.tg }, `★${n} T8 줄 하나 · inner 0 · 토글 있음`).toEqual({ rows: 1, inner: 0, tg: true });
     } else {
+      console.log(`T8 ${n} rows=${r.rows} inner=${r.inner} tg=${r.tg}`);
       expect.soft(r.tg, `★${n} T8 토글 0`).toBe(false);
-      if (r.rows) expect.soft({ rows: r.rows, inner: r.inner, last: r.chainLast, dis: r.chainDis }, `★${n} T8 줄 하나 = 자식 · 사슬 줄 끝 · 산`).toEqual({ rows: 1, inner: 0, last: true, dis: null });
+      /* ★지디 판(탑 261214 · (나)) — 슬라이드 칸 = Position 절 없음(섹션과 같은 까닭) · Layout 정렬 줄 0.9.14 꼴 그대로 보임 · 사슬 덧 0 · 토글 0 → 진짜 누름 = 칸 값 바뀜(숨은 릴레이 합성 0) */
+      if (n === '슬라이드 칸') {
+        const vis = await page.evaluate(() => ['left', 'hcenter', 'right', 'top', 'vcenter', 'bottom'].map((k) => { const b = document.querySelector(`#panel-right #ss-align-${k}`); return !!b && b.getClientRects().length > 0; }));
+        expect.soft(vis, '★슬라이드 칸 T8 Layout 정렬 줄(#ss-align-* 여섯) 보임').toEqual(Array(6).fill(true));
+        expect.soft(r.rows, '★슬라이드 칸 T8 Position 정렬 줄 0(Position 절 없음 · 네갭 덧①)').toBe(0);
+        const c0 = await blockState(page);
+        expect(await mclick(page, '#panel-right #ss-align-right'), '[전제] 슬라이드 칸 #ss-align-right 진짜 누름').toBe(true); await raf(page);
+        expect.soft(await blockState(page), '★슬라이드 칸 T8 진짜 누름 = 칸 값 바뀜').not.toBe(c0);
+        return;
+      }
+      expect.soft(r.rows, `★${n} T8 정렬 줄 있음(빈 통과 0 · 네갭 ①)`).toBeGreaterThan(0);
+      expect.soft({ rows: r.rows, inner: r.inner, last: r.chainLast, dis: r.chainDis }, `★${n} T8 줄 하나 = 자식 · 사슬 줄 끝 · 산`).toEqual({ rows: 1, inner: 0, last: true, dis: null });
     }
   });
 }

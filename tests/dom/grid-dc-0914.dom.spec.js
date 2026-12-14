@@ -4,6 +4,7 @@
  *   양성대조: T3 — prop-grid.js 에서 #grd-cell-radius 하나를 뺀 판을 실으면 표 자가 그 칸을 «없음» 으로 잡는다. */
 const { test, expect } = require('@playwright/test');
 const { bootApp, ROOT, src } = require('./_root-harness.js');
+const { toChild, toSelf } = require('./_align-child.js');   // 0.9.14.1 길만 갈음(현빈 15545 · 지디 판 · 탑) — 줄 하나 + 끝 토글 · «안의 블럭 정렬» = [data-float-align-row="child"](_align-child.js) · 재는 것 무변
 
 const SEL = { r: 1, c: 1, li: 0 };   // 0 번이 아닌 칸 — «늘 0 행/열에 쓰는» 고침도 빨강
 const ALL = ['0,0', '0,1', '1,0', '1,1'], ROW = ['1,0', '1,1'], COL = ['0,1', '1,1'], ONE = ['1,1'];
@@ -80,6 +81,7 @@ async function judge(page, targets = Object.values(T)) {
   for (const t of targets) {
     await target(page, t);
     await openFolds(page);
+    if (t === 'block') await toChild(page);   // 0.9.14.1 길만 갈음(현빈 15545 · 지디 판 · 탑) — 줄 하나 + 끝 토글 · «안의 블럭 정렬» = [data-float-align-row="child"](_align-child.js) · 재는 것 무변 — 대상 = 블럭: 사슬·정렬 c 는 «안의 블럭 정렬» 모드에서 산다(«나» 모드 사슬 흐림 = 15545 뜻)
     const probe = () => page.evaluate((sels) => sels.map((s) => {
       const el = document.querySelector('#panel-right ' + s); if (!el) return { st: '없음' };
       if (!el.getClientRects().length) return { st: '숨음' };
@@ -265,9 +267,10 @@ test('T5b Grid picker 는 처음 펼침 · 첫 누름 = 접힘 · 다시 그려�
 });
 
 /* ── T6 Position 안쪽 정렬 6 + 사슬(13703) ── */
-const inner = '#panel-right [data-sec="position"] [data-float-align-row="inner"]';
+const inner = '#panel-right [data-sec="position"] [data-float-align-row="child"]';   // 0.9.14.1 길만 갈음(현빈 15545 · 지디 판 · 탑) — 줄 하나 + 끝 토글 · «안의 블럭 정렬» = [data-float-align-row="child"](_align-child.js) · 재는 것 무변
 test('T6 Position «안의 블럭 기준» 정렬 줄 = 하나(6 단추 + «글자 정렬도 같이» 사슬)', async ({ page }) => {
   const errs = await scene(page, { addr: null });
+  await toChild(page);   // 0.9.14.1 길만 갈음(현빈 15545 · 지디 판 · 탑) — 줄 하나 + 끝 토글 · «안의 블럭 정렬» = [data-float-align-row="child"](_align-child.js) · 재는 것 무변
   expect(await page.locator(`${inner} [data-float-align]`).evaluateAll((bs) => bs.map((b) => b.dataset.floatAlign))).toEqual(['l', 'c', 'r', 't', 'm', 'b']);
   await expect(page.locator(`${inner} [data-align-text-chain]`)).toHaveCount(1);   // 패널 전체엔 흐름 줄(flow)의 사슬이 하나 더 있다
   await expect(page.locator(`${inner} [data-align-text-chain]`)).toHaveAttribute('aria-pressed', 'true');
@@ -275,6 +278,7 @@ test('T6 Position «안의 블럭 기준» 정렬 줄 = 하나(6 단추 + «글�
 });
 test('T6b Position 안쪽 정렬을 누르면 캔버스 모든 칸이 따라옴', async ({ page }) => {
   const errs = await scene(page, { addr: null });
+  await openFolds(page); await toChild(page);   // 0.9.14.1 길만 갈음(현빈 15545 · 지디 판 · 탑) — 줄 하나 + 끝 토글 · «안의 블럭 정렬» = [data-float-align-row="child"](_align-child.js) · 재는 것 무변 — 모드 = 고른 블럭 id 기억(다시 그려도 child)
   for (const [k, key] of [['r', 'x'], ['c', 'x'], ['l', 'x'], ['b', 'y'], ['m', 'y'], ['t', 'y']]) {
     await openFolds(page);
     await writes(page, `안쪽 정렬 ${k}`, () => page.locator(`${inner} [data-float-align="${k}"]`).first().click(), key, ALL);
@@ -304,8 +308,10 @@ for (const P of PARENTS) {
     expect(await page.evaluate(() => { const c = getComputedStyle(document.getElementById('kR')); return c.display.includes('flex') && c.flexDirection.startsWith('row'); }), '[전제] 부모 축').toBe(P.row);
     await expect.poll(async () => (await place(page))[P.room], { message: '[전제] 옮길 틈' }).toBeGreaterThan(50);
     expect(await flowState(page)).toEqual(['l', 'c', 'r', 't', 'm', 'b'].map((k) => [k, P.live.includes(k) ? '산' : P.why]));
+    await toChild(page);   // 0.9.14.1 길만 갈음(현빈 15545 · 지디 판 · 탑) — 줄 하나 + 끝 토글 · «안의 블럭 정렬» = [data-float-align-row="child"](_align-child.js) · 재는 것 무변 — 줄 하나: 흐름 줄(나) 잰 뒤 «안의 블럭» 줄로 바꿔 잼 → 다시 «나»로 누름
     await expect(page.locator(`${inner} [data-float-align]`)).toHaveCount(6);
     await expect(page.locator(`${inner} [data-align-text-chain]`)).toHaveCount(1);
+    await toSelf(page);
     const at = [];
     for (const [i, self] of ['flex-start', 'center', 'flex-end'].entries()) {
       await page.locator(`${flow} [data-float-align="${P.live[i]}"]`).click();
@@ -381,7 +387,9 @@ test('T12 떠 있는 그리드 — Position 에 섹션 기준 정렬 6 도 있�
   await page.click('#grd-float-toggle'); await page.waitForTimeout(300);
   await expect.poll(() => page.evaluate(() => document.getElementById('kG').dataset.overlayBlock), { message: '[전제] 떠 있음' }).toBe('true');
   await openFolds(page);
+  await toChild(page);   // 0.9.14.1 길만 갈음(현빈 15545 · 지디 판 · 탑) — 줄 하나 + 끝 토글 · «안의 블럭 정렬» = [data-float-align-row="child"](_align-child.js) · 재는 것 무변 — 안의 블럭 줄 잰 뒤 «나»(섹션 기준) 줄로
   await expect(page.locator(`${inner} [data-float-align]`), '[전제] 안의 블럭 기준 6').toHaveCount(6);
+  await toSelf(page);
   expect(await page.locator(sectionSix).evaluateAll((bs) => bs.map((b) => b.dataset.floatAlign)), '★섹션 기준 6').toEqual(['l', 'c', 'r', 't', 'm', 'b']);
   expect(await page.locator('#panel-right [data-sec="position"] [data-align-text-chain]').count(), '★떠 있는 담는 블럭도 «글자 정렬도 같이» 사슬 한 벌(13121 P2)').toBe(1);
   const x = () => page.evaluate(() => { const g = document.getElementById('kG').getBoundingClientRect(), s = document.getElementById('kS').getBoundingClientRect(); return Math.round(g.left - s.left); });

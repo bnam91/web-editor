@@ -8,6 +8,7 @@
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
 const { clickAt } = require('./_click-at.js');
+const { childAlign } = require('./_align-child.js');   // 0.9.14.1 길만 갈음(현빈 15545·15546 · 지디 판 · 탑) — 옛 숨은 정렬 단추 대신 줄 끝 토글 «안의 블럭 정렬» → [data-float-align-row="child"] 진짜 누름(_align-child.js) · 재는 것 무변
 test.describe.configure({ timeout: 60000 });
 
 async function setup(page) {
@@ -39,9 +40,7 @@ async function pickFrame(page) {
 }
 async function align(page, btnId) {
   await pickFrame(page);
-  await page.evaluate((id) => document.getElementById(id).scrollIntoView({ block: 'center' }), btnId);
-  const b = await waitStableRect(page, '#' + btnId);
-  await clickAt(page, b.cx, b.cy, { sel: `[id="${btnId}"]` }, { label: btnId });
+  await childAlign(page, btnId, { chain: false });   // 사슬 끔 = 옛 #ss-align-* 길과 같은 뜻(글자 정렬 손 0 · 9ec726d3e N4·N5 실측: 사슬 켬이면 다시 누름이 글 text-align 도 오른쪽) · 0.9.14.1 길만 갈음(현빈 15545·15546 · 지디 판 · 탑) — 옛 숨은 정렬 단추 대신 줄 끝 토글 «안의 블럭 정렬» → [data-float-align-row="child"] 진짜 누름(_align-child.js) · 재는 것 무변
   await page.waitForTimeout(250);
 }
 async function drillIn(page) {

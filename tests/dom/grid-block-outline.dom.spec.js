@@ -16,6 +16,8 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { bootApp, ROOT, ORIGIN, waitStableRect } = require('./_root-harness.js');
+const { childAlign } = require('./_align-child.js');   // 0.9.14.1 길만 갈음(현빈 15545·15546 · 지디 판 · 탑) — 옛 숨은 정렬 단추 대신 줄 끝 토글 «안의 블럭 정렬» → [data-float-align-row="child"] 진짜 누름(_align-child.js) · 재는 것 무변
+const { rpTab } = require('./_comp-tab.js');
 const { showAny } = require('./_grid-comp.js');   // ② f2 켬: 그 칸이 보이는 탭을 DOM 탐침으로 가려 보이게(Component·Grid 절로 옮긴 칸 · 기대만 바꿈)
 
 const SIDES = ['Top', 'Right', 'Bottom', 'Left'];
@@ -287,27 +289,29 @@ test('G18-0 전제 — 핀 판 덮개가 «실제로 다른 판»을 싣는다(�
 /* ★기대 바뀜(340 GRID-PANEL-ALIGN-ONE-ROW-01 · 현빈 12478 · 340 요청 바뀜 · 지디 허락 261205) — 정렬 두 줄이 «한 줄»(묶음 둘이 반 줄씩)이 되어
    단추 폭(.prop-align-btn flex 1 0 28px)·묶음 마크업(data-scope·role·title)이 «뜻대로» 바뀐다 ⇒ 줄(묶음) 픽셀 비교는 걷는다.
    이 자가 지키던 것 = 정렬 단추 «그 자체» ⇒ 단추 하나하나 outerHTML = 핀 · 그림(svg) 크기 같음 · 양성대조(svg scale)로 자가 산다. */
-const alignBtns = async (page) => { await selectGrid(page);
+/* ★기대 바뀜(0.9.14.1 · 현빈 15546 «섹션 빼고 Layout 절 보이는 정렬 단추 0» · 지디 판) — 지금 판(now) 세로 묶음 = 숨은 릴레이: 숨음을 단언하고 마크업(outerHTML)만 핀과 견줌 · 그림(svg) 크기 = 보이는 가로 셋만 견줌 */
+const alignBtns = async (page, now = false) => { await selectGrid(page);
   const html = [], svg = [];
   for (const sel of ALIGN_SEL) {   // ② f2 켬 — 가로·세로 정렬 묶음이 다른 탭일 수 있다: 묶음마다 그 탭을 가려 보이게 한 뒤 그 묶음만 잰다(핀 판은 탭 없음 = 지금 보기)
-    await showAny(page, sel);
+    const vg = sel.startsWith('#grd-valign');
+    if (vg && now) await expect(page.locator('#grd-valign-group'), '★지금 판 세로 묶음 = 숨은 릴레이(15546)').toBeHidden(); else await showAny(page, sel);
     const r = await page.evaluate((S) => { const bs = [...document.querySelectorAll(S)];
       return { html: bs.map(b => b.outerHTML), svg: bs.map(b => { const v = b.querySelector('svg')?.getBoundingClientRect(); return v ? [+v.width.toFixed(2), +v.height.toFixed(2)] : null; }) }; }, sel);
-    html.push(...r.html); svg.push(...r.svg);
+    html.push(...r.html); if (!vg) svg.push(...r.svg);
   }
   return { html, svg }; };
 test('G18-1 ★정렬 단추 여섯 — 단추 하나하나 outerHTML = 핀 · 그림(svg) 크기 같음 (+양성대조)', async ({ browser }) => {
   const ctxA = await browser.newContext(); const ctxB = await browser.newContext();
   const a = await ctxA.newPage(); const b = await ctxB.newPage();
   await bootWith(a, null); await bootWith(b, pinOverlay());
-  const A = await alignBtns(a); const B = await alignBtns(b);
+  const A = await alignBtns(a, true); const B = await alignBtns(b);
   console.log(`[G18-1] 단추 ${A.html.length} · svg 지금 ${JSON.stringify(A.svg)} / 핀 ${JSON.stringify(B.svg)}`);
   expect(A.html.length, '[전제] 정렬 단추 여섯').toBe(6);
   expect(A.html, '단추 마크업(outerHTML)이 핀과 다르다').toEqual(B.html);
   expect(A.svg, '단추 그림(svg) 크기가 핀과 다르다').toEqual(B.svg);
   /* 양성대조 — 같은 자에 svg 크기 차이 하나(scale 1.2 · rect 로 잰다) */
-  await a.evaluate(() => { const st = document.createElement('style'); st.id = '__g18pos'; st.textContent = '#grd-valign-group svg{transform:scale(1.2)}'; document.head.appendChild(st); });
-  const P = await alignBtns(a);
+  await a.evaluate(() => { const st = document.createElement('style'); st.id = '__g18pos'; st.textContent = '#grd-halign-group svg{transform:scale(1.2)}'; document.head.appendChild(st); });   // 양성대조 자리 = 보이는 가로 묶음(세로 = 숨음 · 0.9.14.1)
+  const P = await alignBtns(a, true);
   expect(P.svg, '★양성대조 — svg 를 키워도 같다면 이 자는 아무것도 안 잰다').not.toEqual(B.svg);
   await ctxA.close(); await ctxB.close();
 });
@@ -318,7 +322,8 @@ test('G18-2 ★정렬 단추 여섯을 차례로 누르면 핀 판과 «같은 �
     await bootWith(pg, overlay); await selectGrid(pg);
     const log = [];
     for (const s of ['[data-ha="center"]', '[data-ha="right"]', '[data-ha="left"]', '[data-va="middle"]', '[data-va="bottom"]', '[data-va="top"]']) {
-      await clickBtn(pg, `#grd-${s.includes('ha') ? 'h' : 'v'}align-group ${s}`);
+      if (!overlay && s.includes('va')) { await rpTab(pg, 'design'); await childAlign(pg, s.match(/"(\w+)"/)[1]); }   // Position = Design 탭(가로 = Component 에서 누른 뒤 · 9ec726d3e 실측 토글 (0,0))   // 0.9.14.1 길만 갈음(현빈 15545·15546 · 지디 판 · 탑) — 옛 숨은 정렬 단추 대신 줄 끝 토글 «안의 블럭 정렬» → [data-float-align-row="child"] 진짜 누름(_align-child.js) · 재는 것 무변 — 지금 판 세로 = Position «안의 블럭 정렬» 줄(핀 판 = 옛 세로 묶음)
+      else await clickBtn(pg, `#grd-${s.includes('ha') ? 'h' : 'v'}align-group ${s}`);
       log.push(await pg.evaluate(() => { const g = document.getElementById('gG');
         return `${g.dataset.valign || ''}|${JSON.parse(g.dataset.cols).map(c => c.align || '').join(',')}|${[...document.querySelectorAll('#grd-halign-group .active, #grd-valign-group .active')].map(b => b.dataset.ha || b.dataset.va).join(',')}`; }));
     }

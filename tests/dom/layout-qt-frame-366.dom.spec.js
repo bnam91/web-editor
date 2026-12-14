@@ -6,6 +6,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { toChild } = require('./_align-child.js');   // 0.9.14.1 길만 갈음(현빈 15545·15546 · 지디 판 · 탑) — 옛 숨은 정렬 단추 대신 줄 끝 토글 «안의 블럭 정렬» → [data-float-align-row="child"] 진짜 누름(_align-child.js) · 재는 것 무변
 
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 async function scene(page, make, show, sel) {
@@ -19,7 +20,7 @@ async function scene(page, make, show, sel) {
 const groupTop = (page) => page.evaluate(() => { const g = document.querySelector('#panel-right .prop-sec-group'); if (!g) return null;
   const firstPart = g.querySelector(':scope > .prop-sec-part'); const body = firstPart?.querySelector(':scope > .prop-sec-body');
   const firstEl = body && [...body.children].find((e) => e.getClientRects().length);
-  return { part: firstPart?.dataset.sec ?? null, first: firstEl?.textContent.trim().slice(0, 20) ?? null, firstCls: firstEl?.className ?? null }; });
+  return { part: firstPart?.dataset.sec ?? null, first: firstEl?.textContent.trim().slice(0, 20) ?? null, firstCls: firstEl?.className ?? null, firstAlign: !!firstEl?.querySelector('.prop-align-btn') }; });
 const indivBtn = (page, xId) => page.evaluate((xId) => { const row = document.getElementById(xId)?.closest('.prop-row'); const b = row?.querySelector(':scope > button.prop-chain-btn[data-part="end-slot"]');
   return b ? { label: b.getAttribute('aria-label'), dis: b.disabled, title: !!b.title } : null; }, xId);
 
@@ -40,12 +41,15 @@ test('F1 프레임 = 맨 위 Alignment + 정렬 6 한 줄 · 그 다음 Dimensio
   const errs = await scene(page, 'window.addFrameBlock()', 'showFrameProperties', '.frame-block:not([data-text-frame])');
   const t = await groupTop(page);
   console.log('[F1 실측]', JSON.stringify(t));
-  expect([t && t.part, t && t.first], '★Layout 묶음 맨 위 = layout 몸 정렬 줄(라벨 없음)').toEqual(['layout', '']);   // ★기대 바뀜(V · 현빈 13077·13320 layout_v1.29·v1.30 · 1b06973e5): 정렬 6 = 공용 layoutAlignHTML six · «Alignment» 라벨 걷음
+  /* ★기대 바뀜(0.9.14.1 · 현빈 15546 «섹션 빼고 Layout 절 보이는 정렬 단추 0» · 지디 판) — 옛: 맨 위 보이는 줄 = 정렬 6(ss-align-*) → 지금: ss-align-* = 숨은 릴레이(id 그대로 · 한 무리) · 정렬 = Position «안의 블럭 정렬» 줄 */
+  expect([t && t.part, t && t.firstAlign], '★Layout 묶음 맨 위 = layout 몸 · 보이는 정렬 줄 아님').toEqual(['layout', false]);   // ★기대 바뀜(V · 현빈 13077·13320 layout_v1.29·v1.30 · 1b06973e5): 정렬 6 = 공용 layoutAlignHTML six · «Alignment» 라벨 걷음
   expect(await page.evaluate(() => { const b = document.querySelector('#panel-right .prop-sec-group > .prop-sec-part[data-sec="layout"] > .prop-sec-body'); const f = b && [...b.children].find((e) => e.getClientRects().length);
-    return { align: !!f?.querySelector('#ss-align-left'), label: !![...(b?.querySelectorAll('.prop-field-label') || [])].find((l) => l.textContent.trim() === 'Alignment') }; }), '★맨 위 보이는 줄 = 정렬 6 줄 · «Alignment» 라벨 0').toEqual({ align: true, label: false });
+    return { align: !!f?.querySelector('#ss-align-left'), label: !![...(b?.querySelectorAll('.prop-field-label') || [])].find((l) => l.textContent.trim() === 'Alignment'), vis: b ? [...b.querySelectorAll('.prop-align-btn')].filter((x) => x.getClientRects().length).length : -1 }; }), '★맨 위 보이는 줄 ≠ 정렬 줄 · «Alignment» 라벨 0 · Layout 보이는 정렬 단추 0').toEqual({ align: false, label: false, vis: 0 });
   const row = await page.evaluate(() => { const ids = ['ss-align-left', 'ss-align-hcenter', 'ss-align-right', 'ss-align-top', 'ss-align-vcenter', 'ss-align-bottom'].map((id) => document.getElementById(id));
-    const tops = ids.map((b) => (b ? Math.round(b.getBoundingClientRect().top) : null)); return { all: ids.every(Boolean), oneRow: new Set(tops).size === 1, sameGroup: new Set(ids.map((b) => b?.parentElement)).size === 1 }; });
-  expect(row, '★정렬 6 = id 그대로 · 한 무리 · 한 줄').toEqual({ all: true, oneRow: true, sameGroup: true });
+    return { all: ids.every(Boolean), hidden: ids.every((b) => b && !b.getClientRects().length), sameGroup: new Set(ids.map((b) => b?.parentElement)).size === 1 }; });
+  expect(row, '★정렬 6 = id 그대로 · 한 무리 · 숨은 릴레이(15546)').toEqual({ all: true, hidden: true, sameGroup: true });
+  await toChild(page);
+  expect(await page.locator('#panel-right [data-float-align-row="child"] .prop-align-btn:visible').count(), '★정렬 6 새 자리 = Position «안의 블럭 정렬» 줄').toBe(6);
   const order = await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-sec-group > .prop-sec-part')].map((p) => p.dataset.sec));
   expect(order.slice(0, 2), '★순서 = Alignment(layout) → Dimensions(size)').toEqual(['layout', 'size']);
   expect(await indivBtn(page, 'ss-padx-num'), '★Individual padding 엔드슬롯 흐림 · title 한 줄').toEqual({ label: 'Individual padding', dis: true, title: true });

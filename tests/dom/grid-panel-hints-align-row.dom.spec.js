@@ -11,6 +11,7 @@
  * ⛔고정 대기 0(tests/unit/dom-fixed-wait-census). */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { toChild } = require('./_align-child.js');   // 0.9.14.1 길만 갈음(현빈 15545 · 지디 판 · 탑) — 줄 하나 + 끝 토글 · «안의 블럭 정렬» = [data-float-align-row="child"](_align-child.js) · 재는 것 무변
 const { rpTab } = require('./_comp-tab.js');   // 가로 정렬 = Component Content 끝(data-sec=content) · 세로 3 = Layout(Design) — 칸 보이기·잼 전에 그 탭
 
 /* 그리드 2×2(행 둘 = 둘째 힌트가 뜨는 꼴) — grid-scope-chips 와 같은 장면 */
@@ -108,12 +109,58 @@ for (const [name, scene] of KINDS) {
     expect(addr, '[전제] 글자 줄을 골랐다').not.toBe(null);
     const scope = await page.evaluate(() => ['grd-halign-group', 'grd-valign-group'].map((id) => document.getElementById(id)?.closest('[data-scope]')?.dataset.scope));
     expect(scope, 'data-scope = 가로 col · 세로 block(C8 부터 세로는 묶음 감싸개에)').toEqual(['col', 'block']);
-    const want = { block: ['산', '산'], all: ['흐림', '흐림'], row: ['흐림', '흐림'], col: ['산', '흐림'], cell: ['흐림', '흐림'] };
+    /* ★기대 바뀜(0.9.14.1 · 현빈 15546 «섹션 빼고 Layout 절 보이는 정렬 단추 0» · 지디 판) — 세로 묶음(#grd-valign-group · Layout) = 숨음(숨은 릴레이) · 세로 정렬 = Position «안의 블럭 정렬» 줄 t·m·b(대상 블럭에서 산 · 아래 따로 잼) */
+    const want = { block: ['산', '숨음'], all: ['흐림', '숨음'], row: ['흐림', '숨음'], col: ['산', '숨음'], cell: ['흐림', '숨음'] };
     for (const [t, [h, v]] of Object.entries(want)) {
       await page.selectOption('#grd-target', t);
       await expect(page.locator('#grd-target')).toHaveValue(t);
       expect(await cellAlignBoth(page), `★대상 ${t}`).toEqual({ row: true, h, v });
     }
+    /* 세로 정렬 새 자리 — 대상 블럭 · Position «안의 블럭 정렬» 줄 t·m·b 산(옛 세로 묶음 block «산» 자리) */
+    await page.selectOption('#grd-target', 'block'); await rpTab(page, 'design'); await toChild(page);
+    expect(await page.evaluate(() => ['t', 'm', 'b'].map((k) => { const b = document.querySelector(`#panel-right [data-float-align-row="child"] [data-float-align="${k}"]`); return !!b && b.getClientRects().length > 0 && !b.disabled; })), '★대상 block 세로 = Position 안의 블럭 줄 t·m·b 산').toEqual([true, true, true]);
     expect(errs).toEqual([]);
   });
+}
+
+/* ★A3(탑 · 지디 판 · 네갭 짚음 · 0.9.14.1) — 대상 block 밖(col·row·cell·all) = Position «안의 블럭 정렬» 줄도 막힘(근거 자리 = prop-grid.js _grdApplyTarget 훑기 · Position 몸 data-scope="block")
+ *   ① 자식 모드 둔 채 대상 바꿈: 보이는 자식 줄 여섯 · 토글 둘 · 사슬 = disabled 또는 aria-disabled + title 빈 글 0 · 세로 b 진짜 누름 = 세로 값 무변
+ *   ② 나 모드 둔 채 대상 바꿈: 토글 «자식» 진짜 누름 = 줄 안 바뀜(template 속 자식 줄은 훑기에 안 걸림 → 꺼낼 길 막힘을 잼) · 세로 값 무변
+ *   누름 = page.mouse(막힌 칸이라 맞힌 요소 단언 없이 좌표만 · 앱이 거르는지 잼) · 세로 값 = 블럭 dataset.valign + 열/칸 JSON "valign" */
+const vOf = (page) => page.evaluate(() => { const b = document.querySelector('#canvas .grid-block'); return JSON.stringify({ valign: b.dataset.valign ?? null, over: [...((b.dataset.cols || '') + (b.dataset.cells || '')).matchAll(/"valign":"(\w+)"/g)].map((m) => m[1]) }); });
+const pickLine = (page) => page.evaluate(() => {
+  const b = document.querySelector('#canvas .grid-block'); const m = window.getGridModel(b);
+  for (let r = 0; r < m.cells.length; r++) for (let c = 0; c < m.cells[r].length; c++) { const li = (m.cells[r][c].lines || []).findIndex((l) => typeof l?.text === 'string'); if (li >= 0) { window.showGridProperties(b, { r, c, li }); return true; } }
+  return false;
+});
+const mouseAt = async (page, sel) => { const l = page.locator(sel).first(); await l.scrollIntoViewIfNeeded(); const b = await l.boundingBox(); expect(b, `[전제] ${sel} 자리 있음`).not.toBe(null); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); };
+const blocked = (page) => page.evaluate(() => [...document.querySelectorAll('#panel-right [data-float-align-row="child"] [data-float-align], #panel-right [data-align-target-v], #panel-right [data-align-text-chain]')]
+  .filter((b) => b.getClientRects().length > 0)
+  .map((b) => `${b.dataset.floatAlign || b.dataset.alignTargetV || 'chain'}:${(b.disabled || b.getAttribute('aria-disabled') === 'true') && !!(b.title || '').trim() ? '막힘' : `산«${b.title || ''}»`}`));
+for (const [name, scene] of KINDS) {
+  for (const t of ['col', 'row', 'cell', 'all']) {
+    test(`A3 ${name} 대상 ${t} — ① 자식 모드: 자식 줄·토글·사슬 막힘 · 세로 누름 무변 ② 나 모드: 토글 눌러도 줄 안 바뀜 · 값 무변`, async ({ page }) => {
+      const errs = await scene(page);
+      expect(await pickLine(page), '[전제] 글자 줄을 골랐다').toBe(true);
+      await page.selectOption('#grd-target', 'block'); await rpTab(page, 'design');
+      await toChild(page);   // ① 자식 모드(대상 block 에서 진짜 누름)
+      await page.selectOption('#grd-target', t); await expect(page.locator('#grd-target')).toHaveValue(t); await rpTab(page, 'design');
+      await expect(page.locator('#panel-right [data-float-align-row="child"]'), `[전제] ${t} 자식 모드 줄 그대로 보임`).toBeVisible();
+      const b1 = await blocked(page);
+      expect(b1.length, `[전제] 잰 칸 수(자식 6 · 토글 2 · 사슬 1) ${b1}`).toBe(9);
+      expect(b1.filter((x) => !x.endsWith('막힘')), `★${name} 대상 ${t} 자식 모드 = 다 막힘(disabled/aria-disabled + title)`).toEqual([]);
+      const v0 = await vOf(page);
+      await mouseAt(page, '#panel-right [data-float-align-row="child"] [data-float-align="b"]');
+      expect(await vOf(page), `★${name} 대상 ${t} 자식 줄 세로 b 누름 = 세로 값 무변`).toBe(v0);
+      /* ② 나 모드 — 새 장면 */
+      await scene(page); expect(await pickLine(page), '[전제] 글자 줄을 골랐다(②)').toBe(true);
+      await page.selectOption('#grd-target', t); await expect(page.locator('#grd-target')).toHaveValue(t); await rpTab(page, 'design');
+      await expect(page.locator('#panel-right [data-align-target-v="self"]'), `[전제] ${t} 나 모드 토글 있음`).toHaveAttribute('aria-pressed', 'true');
+      const w0 = await vOf(page);
+      await mouseAt(page, '#panel-right [data-align-target-v="child"]');
+      expect(await page.locator('#panel-right [data-float-align-row="child"]').count(), `★${name} 대상 ${t} 나 모드 토글 «자식» 눌러도 줄 안 바뀜`).toBe(0);
+      expect(await vOf(page), `★${name} 대상 ${t} 나 모드 토글 누름 = 세로 값 무변`).toBe(w0);
+      expect(errs).toEqual([]);
+    });
+  }
 }

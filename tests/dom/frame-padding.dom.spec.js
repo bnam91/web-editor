@@ -6,6 +6,7 @@
  * ⛔못 재는 축: Figma 내보내기(미대응 — 커밋 메시지), drag-utils.js settleRowInFreeFrame(F3 레인 몫). */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { childAlign } = require('./_align-child.js');   // 0.9.14.1 길만 갈음(현빈 15545·15546 · 지디 판 · 탑) — 옛 숨은 정렬 단추 대신 줄 끝 토글 «안의 블럭 정렬» → [data-float-align-row="child"] 진짜 누름(_align-child.js) · 재는 것 무변
 
 const ASSET = `<div class="asset-block" id="k" style="width:200px;height:60px;background:#0000ff;position:absolute;left:0px;top:0px"></div>`;
 const STACK_ASSET = `<div class="row" data-layout="stack"><div class="asset-block" id="k" data-align="left" style="width:200px;height:60px;align-self:flex-start;background:#0000ff"></div></div>`;
@@ -38,7 +39,7 @@ const box = (page) => page.evaluate(() => {
            cw: ss.clientWidth, ch: ss.clientHeight, w: kr.width / sc, h: kr.height / sc,
            pl: ss.style.paddingLeft, pr: ss.style.paddingRight, dpx: ss.dataset.padX };
 });
-const press = async (page, id) => { await page.click(`#${id}`); await page.waitForTimeout(150); };
+const press = async (page, id) => { await childAlign(page, id); await page.waitForTimeout(150); };   // 0.9.14.1 길만 갈음(현빈 15545·15546 · 지디 판 · 탑) — 옛 숨은 정렬 단추 대신 줄 끝 토글 «안의 블럭 정렬» → [data-float-align-row="child"] 진짜 누름(_align-child.js) · 재는 것 무변 — 옛 = page.click(`#${id}`)(지금 숨은 릴레이)
 
 test('A1 ★패널에 「좌우 패딩」 줄이 있고 섹션 줄과 같은 꼴(.prop-row·라벨·슬라이더·숫자) — 위아래 줄은 「상하 패딩」(2026-10-03 지디: 다른 패널과 같은 말)', async ({ page }) => {
   await setup(page, { free: false, kid: STACK_ASSET });
