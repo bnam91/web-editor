@@ -11,7 +11,7 @@ const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 const { showComp, rpTab } = require('./_comp-tab.js');
 
-const COMP_NONE_WHY = '이 블럭은 Component 칸이 없어요';
+const COMP_NONE_WHY = 'This block has no Component settings';   // ★기대 바뀜(train 영어 낱말 빚 · c36ed65dc→226da7816 · _panel-frame.js:156 COMP_NONE_WHY · 대성 리뷰 · 지디 판 · 탑 261215 · 옛 «이 블럭은 Component 칸이 없어요»)
 const MK = (cls, add, show, extra = '') => `${add}; const b = [...document.querySelectorAll('#canvas .${cls}')].pop(); ${extra} window.selectBlock?.(b.id); window.${show}(b); window.__f6B = b;`;
 const STATES = [
   ['c', 'graph', MK('graph-block', 'window.addGraphBlock()', 'showGraphProperties')],
