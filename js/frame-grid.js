@@ -464,10 +464,15 @@ const _CELL_DECO_DS = ['bg', 'bgOpacity', 'bgImg', 'bgImgEmpty', 'bgSize', 'bgPo
    부르는 자 = _copyPrevTrack([+]) · _newRowSeed.copy(패널 그리드 피커·열 수 칸 = frameGridResize) · 저장 키 무변(클래스는 열 때 save-load.js 가 dataset 에서 다시 세우는 것과 같은 값)
    미카사 121 X3 — 배경 불투명 칸은 CSS 변수 + has-bg-opacity 클래스 + dataset.bgOpacity 로 ::before 가 그림(save-load.js 열기 복원 꼴) → 셋 다 베껴야 새 칸이 바로 칠해짐(수지 판36 X3c 고침 전 빨강 증명)
    체크 무늬 = 클래스가 그림(css/editor-blocks.css .frame-block.sec-bg-empty) · dataset.bgImgEmpty 만 베끼면 새 칸 무늬 0(현빈 279) · 켜는 쪽 prop-frame.js 와 같이 둘 다 */
+/* 딸린 클래스·변수만(T5-05b #303 — ⌘C/⌘V 붙이기도 함께 씀) · 읽기 = 칸 → 값 · 쓰기 = 값 → 칸 */
+const _cellDecoCls = (el) => ({ op: el.style.getPropertyValue('--frame-bg-opacity'), hasOp: el.classList.contains('has-bg-opacity'), empty: el.classList.contains('sec-bg-empty') });
+function _setCellDecoCls(dst, c) {
+  dst.style.setProperty('--frame-bg-opacity', c.op); dst.classList.toggle('has-bg-opacity', c.hasOp); if (dst.classList.contains('has-bg-opacity')) window.syncFrameBgVars?.(dst);
+  dst.classList.toggle('sec-bg-empty', c.empty);
+}
 function _copyCellDeco(dst, src) {
   _CELL_DECO_DS.forEach((k) => { if (src.dataset[k] != null) dst.dataset[k] = src.dataset[k]; else delete dst.dataset[k]; });
-  dst.style.setProperty('--frame-bg-opacity', src.style.getPropertyValue('--frame-bg-opacity')); dst.classList.toggle('has-bg-opacity', src.classList.contains('has-bg-opacity')); if (dst.classList.contains('has-bg-opacity')) window.syncFrameBgVars?.(dst);
-  dst.classList.toggle('sec-bg-empty', src.classList.contains('sec-bg-empty'));
+  _setCellDecoCls(dst, _cellDecoCls(src));
 }
 function _copyPrevTrack(host, axis) {
   const g = readFrameGrid(host), row = axis === 'row', n = row ? g.rows.length : g.cols.length;
@@ -629,6 +634,8 @@ export function frameGridRemoveTrack(host, axis, i) {
    «최신» = 복사 순간의 window._internalClipboardTime 을 쥐고, 붙일 때 같을 때만(뒤에 다른 고디터 복사가 있으면 그쪽이 이긴다).
    붙이기 = 칸 «하나»가 골라져 있을 때 그 칸을 왼쪽 위로 · 그리드 밖·합친 칸에 가린 자리는 버리고 알림 · ⌘Z 한 번(체크포인트 + 표본). */
 const _DECO_DS = ['bg', 'radius', 'padY', 'padX', 'alignItems', 'justifyContent'];
+/* T5-05b #303 — 체크 무늬·톤·배경 불투명: 복사는 늘 키를 담음(없으면 null) · 붙이기는 키가 아예 없으면(undefined = 옛 꾸러미) 손 0 · null 이면 지움 · 클래스는 _setCellDecoCls(cls 없으면 손 0) */
+const _DECO_DS_ADD = ['bgImgEmpty', 'checkerTone', 'bgOpacity'];
 const _DECO_ST = ['background', 'borderRadius', 'padding', 'alignItems', 'justifyContent'];
 let _fgClip = null, _fgClipAt = 0;
 function _selectedCellsOneHost() {
@@ -649,8 +656,9 @@ export function frameGridCopyCells() {
   const r1 = Math.max(...sel.map((k) => k.r + k.rs - 1)), c1 = Math.max(...sel.map((k) => k.c + k.cs - 1));
   const items = g.cells.filter((k) => k.r >= r0 && k.r <= r1 && k.c >= c0 && k.c <= c1).map((k) => ({
     dr: k.r - r0, dc: k.c - c0, rs: k.rs, cs: k.cs, html: [...k.el.children].map((c) => c.outerHTML).join(''),   // 레드팀 H2 — 합친 칸 span 도 담음
-    ds: Object.fromEntries(_DECO_DS.filter((d) => k.el.dataset[d] != null).map((d) => [d, k.el.dataset[d]])),
+    ds: { ...Object.fromEntries(_DECO_DS.filter((d) => k.el.dataset[d] != null).map((d) => [d, k.el.dataset[d]])), ...Object.fromEntries(_DECO_DS_ADD.map((d) => [d, k.el.dataset[d] ?? null])) },
     st: Object.fromEntries(_DECO_ST.map((p) => [p, k.el.style[p]])),
+    cls: _cellDecoCls(k.el),
   }));
   _fgClip = { h: r1 - r0 + 1, w: c1 - c0 + 1, items };
   /* ⑶ OS 에도 TSV(옛 그리드 grdCopyRange 와 같은 자 · 합친 칸은 머리 칸에만 글) — claimInternalClipboard 가 «고디터 복사가 최신» 시각도 찍는다 */
@@ -694,7 +702,9 @@ export function frameGridPasteCells() {
     tpl.content.querySelectorAll('.selected').forEach((e) => e.classList.remove('selected'));
     k.el.appendChild(tpl.content);
     _DECO_DS.forEach((d) => { if (it.ds[d] != null) k.el.dataset[d] = it.ds[d]; else delete k.el.dataset[d]; });
+    _DECO_DS_ADD.forEach((d) => { if (it.ds[d] === undefined) return; if (it.ds[d] === null) delete k.el.dataset[d]; else k.el.dataset[d] = it.ds[d]; });   // undefined = 키 없음 = 손 0(오늘과 같음)
     _DECO_ST.forEach((p) => { k.el.style[p] = it.st[p] || ''; });
+    if (it.cls) _setCellDecoCls(k.el, it.cls);   // style 뒤 — syncFrameBgVars 가 본체 배경을 비우는 길이라
     written++;
   }
   /* 새로 든 블럭 묶기 — ⛔rebindAll 금지(로드용 · 이력을 처음부터 다시 세워 ⌘Z 가 이 붙여넣기를 못 되돌렸다 · 실측) */
