@@ -77,7 +77,7 @@ test('E4 Dimensions 끝 = 📌(sec-pin-btn · 현빈 12942 · 12198 layout_v1.18
   expect([r.end, r.ratio], '★Dimensions 끝 = 📌 하나(사슬 없음)').toEqual([['sec-pin-btn'], false]);
   expect(r.hidRow, '★숨은 블럭 줄 = Dimensions 바로 밑(Size 절 · layout_v1.10)').toBe(true);
   expect(r.comp, '★섹션 Content·kind 절 0(현빈 12939)').toBe(0);
-  expect(r.tab, '★Component 탭 = 비어 막힘(현빈 12944 · Component 없는 다른 블럭과 같은 꼴 = disabled + COMP_NONE_WHY)').toEqual({ dis: true, why: '이 블럭은 Component 칸이 없어요' });
+  expect(r.tab, '★Component 탭 = 비어 막힘(현빈 12944 · Component 없는 다른 블럭과 같은 꼴 = disabled + COMP_NONE_WHY)').toEqual({ dis: true, why: 'This block has no Component settings' });   // ★기대 바뀜(train 영어 낱말 빚 · c36ed65dc → 226da7816 · 지디 판 · 탑 261215 · 옛 «이 블럭은 Component 칸이 없어요»)
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
