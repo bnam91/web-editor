@@ -8,7 +8,7 @@
  *  핀 = 5ae6b2a4a(이 가지 고치기 전 머리) · 고정 대기 0 — 패널 멈춤 = rAF 두 번 HTML 같음(expect.poll) */
 const { test, expect } = require('@playwright/test');
 const { bootApp, pinnedBoot } = require('./_root-harness.js');
-const { alignOnlyDiff } = require('./_align-row-diff.js');   // ★기대 바뀜(0.9.14.1 · 현빈 15545·15546 · 지디 판 · 탑 261214 ② 골든 갈음) — 핀 ↔ 지금 = 정렬 줄 자리만(_align-row-diff.js 허용 짝) · 그 밖 바뀜 0 그대로
+const { alignOnlyDiff, ALIGN_ROW_0914_SHA } = require('./_align-row-diff.js');   // ★기대 바뀜(0.9.14.1 · 현빈 15545·15546 · 지디 판 · 탑 261214 ② 골든 갈음) — 핀 ↔ 지금 = 정렬 줄 자리만(_align-row-diff.js 허용 짝) · 그 밖 바뀜 0 그대로
 /* ★기대 바뀜(366 C 차례 5 · Component 몸 ③~⑥ · 현빈 13086 짝 빨강 · 근거 _panel-frame.js:150 · 지디 12455 · 현빈 12829) — comp 절(content·kind·special) 칸은 Component 탭에서만 보임 ⇒ 누르기 전 탭을 연다 */
 const compTab = async (page) => { await page.locator('#panel-right .prop-panel-tabs [data-rp-tab="component"]').click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); };
 const PIN = '43f25e044';   // ★다시 핀(옛것43 f4 가름 ⓐ·V · 지디 리뷰 대기 · 통합 머리 43f25e044 = 출발 판 1차) — R9 39·48 = ef35df7d2(① _std28 = 탭 줄 범위 · 39 Buzz·48 Banner 깃발 f1 뒤 Fill 머리 토글·칩 이미지 탭·Background 절 같이) + 27fbc486b(f1 켬 · 지디 261209 «예») → 옛 핀 대비 ss-bg-img-btn/-input 사라짐·탭 줄 = 뜻한 바 · 옛 핀 883682df6(C7c 머리)
@@ -186,7 +186,7 @@ test('R9 지킴 — 39 buzz · 48 banner 패널 = 핀(' + PIN + ') 바이트 그
       a = a.replace(tg, '$1⟦TOG⟧$3'); o = o.replace(tg, '$1⟦TOG⟧$3');
     }
     /* ★기대 바뀜(0.9.14.1 · 현빈 15545·15546 · 지디 판 · 탑 261214 ② 골든 갈음) — 핀 ↔ 지금 = 정렬 줄 자리만(_align-row-diff.js 허용 짝) · 그 밖 바뀜 0 그대로 · 옛: a !== o 면 다른 첫 줄 */
-    const d = alignOnlyDiff(a, o);
+    const d = alignOnlyDiff(a, o, { pinA: [ALIGN_ROW_0914_SHA] });   // 새 정렬 줄 바이트 핀(네갭 권고 조이기)
     if (d.bad.length) bad.push(`${nn} ${d.bad[0]}`);
     if (JSON.stringify(d.used) !== JSON.stringify({ A: 1, B: 1, C: 1 })) bad.push(`${nn} 정렬 줄 자리 바뀜 = A·B·C 하나씩이어야 · 잰 값 ${JSON.stringify(d.used)}`);   /* 다른 첫 줄(구조 단위 — 고정 창 아님 · tests/unit/fixed-window-census W1) */
   }
