@@ -14,7 +14,7 @@ const { showComp, rpTab } = require('./_comp-tab.js');
 
 /* 값을 바꿔도 캔버스가 안 바뀌는 게 맞는 칸(적용 범위만 고르는 토글 등) — 칸마다 까닭 */
 const NO_CANVAS = { 'stk-count-group': '«섹션 전체» = 다음 바꿈의 적용 범위만 고름(prop-sticker-count.js:238 _groupOn · 저장·그림 0)' };
-const COMP_NONE_WHY = '이 블럭은 Component 칸이 없어요';
+const COMP_NONE_WHY = 'This block has no Component settings';   // ★기대 바뀜(train 영어 낱말 빚 · c36ed65dc→226da7816 · _panel-frame.js:156 COMP_NONE_WHY · 대성 리뷰 · 지디 판 · 탑 261215 · 옛 «이 블럭은 Component 칸이 없어요»)
 const ICON_SVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='10' fill='currentColor'/></svg>";
 const STK = (o) => `window.addStickerBlock(${o}); const b = [...document.querySelectorAll('#canvas .sticker-block')].pop(); window.selectBlock?.(b.id); window.showStickerProperties(b); window.__f5B = b;`;
 const STATES = [
