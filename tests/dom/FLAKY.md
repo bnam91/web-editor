@@ -518,3 +518,6 @@ ft-restore-remeasures-at-other-width.dom.spec.js:112 X0   빨강 1/1 (u6m 전수
 
 ## 2026-12-13 · 유닛 tests/unit/sec-figma-relay-origin.test.js WP — 이름 ＋ 수 (⛔원인 라벨 없이)
 - `sec-figma-relay-origin.test.js:112` WP «[양성대조] 검사 줄만 뺀 사본 중계엔 W1~W3 Origin 이 붙는다» — 아이맥 유닛 전수(npm test · 정답지 가지 tp/0915-golden-f3-trunc-32a0 · 시험 파일만 바뀐 판) 1/4 빨강(«W1 검사 없이도 막혔다 … {"ok":false,"status":404}») · 같은 판 그 파일 홀로 ×2 0/2(9/9 초). 시험 손 0(이 줄만 · imac-탑-f3 · 탑 261213 04:2x).
+
+## 2026-12-15 · DOM comp-tab-scope S-10(73 sticker-count-marking) — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `comp-tab-scope.dom.spec.js:164` S-10 «탭 줄 범위 — 상태 73~75» — 아이맥 9파일 표적 한 판(dbc37ab12) 1/1 빨강(«못 연 상태 — 장면 문제» · «73 sticker-count-marking: page.waitForFunction: Timeout 30000ms exceeded.») · 파일 통째 ×5 99ee2459f 0/5 · dbc37ab12 0/5 · S-10 홀로 0/2(99ee · dbc 하나씩). 근거 srv goditor-0915-comp/FLAKE-comp-tab-S10-99ee-vs-dbc-f4.md · 시험 손 0(이 줄만 · imac-탑-f4 · 탑 261215).
