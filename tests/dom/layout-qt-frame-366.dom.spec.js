@@ -42,16 +42,17 @@ test('F1 프레임 = 맨 위 Alignment + 정렬 6 한 줄 · 그 다음 Dimensio
   const t = await groupTop(page);
   console.log('[F1 실측]', JSON.stringify(t));
   /* ★기대 바뀜(0.9.14.1 · 현빈 15546 «섹션 빼고 Layout 절 보이는 정렬 단추 0» · 지디 판) — 옛: 맨 위 보이는 줄 = 정렬 6(ss-align-*) → 지금: ss-align-* = 숨은 릴레이(id 그대로 · 한 무리) · 정렬 = Position «안의 블럭 정렬» 줄 */
-  expect([t && t.part, t && t.firstAlign], '★Layout 묶음 맨 위 = layout 몸 · 보이는 정렬 줄 아님').toEqual(['layout', false]);   // ★기대 바뀜(V · 현빈 13077·13320 layout_v1.29·v1.30 · 1b06973e5): 정렬 6 = 공용 layoutAlignHTML six · «Alignment» 라벨 걷음
-  expect(await page.evaluate(() => { const b = document.querySelector('#panel-right .prop-sec-group > .prop-sec-part[data-sec="layout"] > .prop-sec-body'); const f = b && [...b.children].find((e) => e.getClientRects().length);
-    return { align: !!f?.querySelector('#ss-align-left'), label: !![...(b?.querySelectorAll('.prop-field-label') || [])].find((l) => l.textContent.trim() === 'Alignment'), vis: b ? [...b.querySelectorAll('.prop-align-btn')].filter((x) => x.getClientRects().length).length : -1 }; }), '★맨 위 보이는 줄 ≠ 정렬 줄 · «Alignment» 라벨 0 · Layout 보이는 정렬 단추 0').toEqual({ align: false, label: false, vis: 0 });
+  /* ★기대 바뀜(0.9.14.1 G1 고침 cf09badea · s0pos · 지디·탑 판) — 프레임 Layout 조각 안 냄 · 숨은 정렬 단추 = Padding 조각 끝 — 묶음 첫 조각 = size(Layout 조각 없음) */
+  expect([t && t.part, t && t.firstAlign], '★Layout 묶음 맨 위 = size 몸(Layout 조각 없음 · G1) · 보이는 정렬 줄 아님').toEqual(['size', false]);   // ★기대 바뀜(V · 현빈 13077·13320 layout_v1.29·v1.30 · 1b06973e5): 정렬 6 = 공용 layoutAlignHTML six · «Alignment» 라벨 걷음
+  expect(await page.evaluate(() => { const g = document.querySelector('#panel-right .prop-sec-group');
+    return { layoutPart: g ? g.querySelectorAll(':scope > .prop-sec-part[data-sec="layout"]').length : -1, label: !![...(g?.querySelectorAll('.prop-field-label') || [])].find((l) => l.textContent.trim() === 'Alignment'), vis: g ? [...g.querySelectorAll('.prop-align-btn')].filter((x) => x.getClientRects().length).length : -1 }; }), '★Layout 조각 0(G1 · 빈 머리 절 안 냄) · «Alignment» 라벨 0 · 묶음 보이는 정렬 단추 0').toEqual({ layoutPart: 0, label: false, vis: 0 });
   const row = await page.evaluate(() => { const ids = ['ss-align-left', 'ss-align-hcenter', 'ss-align-right', 'ss-align-top', 'ss-align-vcenter', 'ss-align-bottom'].map((id) => document.getElementById(id));
-    return { all: ids.every(Boolean), hidden: ids.every((b) => b && !b.getClientRects().length), sameGroup: new Set(ids.map((b) => b?.parentElement)).size === 1 }; });
-  expect(row, '★정렬 6 = id 그대로 · 한 무리 · 숨은 릴레이(15546)').toEqual({ all: true, hidden: true, sameGroup: true });
+    return { all: ids.every(Boolean), hidden: ids.every((b) => b && !b.getClientRects().length), sameGroup: new Set(ids.map((b) => b?.parentElement)).size === 1, part: ids[0]?.closest('.prop-sec-part')?.dataset.sec ?? null }; });
+  expect(row, '★정렬 6 = id 그대로 · 한 무리 · 숨은 릴레이(15546) · 자리 = Padding 조각 끝(G1)').toEqual({ all: true, hidden: true, sameGroup: true, part: 'padding' });
   await toChild(page);
   expect(await page.locator('#panel-right [data-float-align-row="child"] .prop-align-btn:visible').count(), '★정렬 6 새 자리 = Position «안의 블럭 정렬» 줄').toBe(6);
   const order = await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-sec-group > .prop-sec-part')].map((p) => p.dataset.sec));
-  expect(order.slice(0, 2), '★순서 = Alignment(layout) → Dimensions(size)').toEqual(['layout', 'size']);
+  expect(order.slice(0, 2), '★순서 = Dimensions(size) → Padding(G1 · Layout 조각 없음)').toEqual(['size', 'padding']);
   expect(await indivBtn(page, 'ss-padx-num'), '★Individual padding 엔드슬롯 흐림 · title 한 줄').toEqual({ label: 'Individual padding', dis: true, title: true });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
