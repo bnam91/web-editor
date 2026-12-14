@@ -30,4 +30,17 @@ function alignOnlyDiff(now, pin, { pinA } = {}) {
   if (pinA && aSeen !== pinA.length) bad.push(`새 정렬 줄 ${aSeen} 개 · 핀 ${pinA.length} 개`);
   return { bad, used };
 }
-module.exports = { alignOnlyDiff, ALIGN_ROW_0914_SHA };
+/* ★기대 바뀜(0.9.14.1 G1 고침 cf09badea · s0pos · 지디·탑 판) — 프레임 Layout 조각 안 냄 · 숨은 정렬 단추 = Padding 조각 끝 — 줄 수 바뀐 패널(39·48 · G2 28) = 느슨한 짝 대신 새 골든 바이트 통째 정확 비교(fixtures/hf0914-g1-panels-golden.json · 수지 bc950085a 덤프)
+ *   + 정렬 줄(A) 줄 «안» sha 핀 그대로(줄이 옮겨도 내용 무변 = 기능 누락 0 근거) · 한 개 */
+const GOLD_G1 = () => JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'fixtures', 'hf0914-g1-panels-golden.json'), 'utf8'));
+/** exactPanelG1(now, key) → 다른 것 목록(빈 = 통과) — 골든과 바이트 같음 · 정렬 줄 하나 · 그 줄 sha = ALIGN_ROW_0914_SHA */
+function exactPanelG1(now, key) {
+  const bad = [], gold = GOLD_G1()[key];
+  if (gold == null) return [`골든 없음 ${key}`];
+  if (now !== gold) { const N = now.split('\n'), O = gold.split('\n'); let k = 0; while (k < N.length && N[k] === O[k]) k++; bad.push(`${key} 골든과 다름 · 줄 ${k + 1} 지금 «${(N[k] ?? '(끝)').slice(0, 160)}» · 골든 «${(O[k] ?? '(끝)').slice(0, 160)}» · 줄 수 ${N.length}/${O.length}`); }
+  const A = now.split('\n').filter((l) => /^\s*<div data-align-target-box="">/.test(l));
+  if (A.length !== 1) bad.push(`${key} 정렬 줄 ${A.length} 개(1 이어야)`);
+  else if (h16(A[0]) !== ALIGN_ROW_0914_SHA) bad.push(`${key} 정렬 줄 바이트 핀 다름 · sha ${h16(A[0])} · 핀 ${ALIGN_ROW_0914_SHA}`);
+  return bad;
+}
+module.exports = { alignOnlyDiff, exactPanelG1, ALIGN_ROW_0914_SHA };

@@ -18,18 +18,18 @@ const ALLOW = {
   "layoutGone": false
  },
  "28": {
-  "why": "85518f63f·1b06973e5·1a567d2e8(정렬 6 공용 align6) · 13077·13320",
-  "removed": [],
+  "why": "85518f63f·1b06973e5·1a567d2e8(정렬 6 공용 align6) · 13077·13320 · ★0.9.14.1 G1 cf09badea(s0pos · 지디·탑 판 261214) — 프레임 Layout 조각 안 냄 · 숨은 정렬 단추 = Padding 조각으로(패널 id 그대로 · L7 사라짐 0)",
+  "removed": ["psec-layout","psec-layout-body","ss-align-group","ss-align-left","ss-align-hcenter","ss-align-right","ss-align-top","ss-align-vcenter","ss-align-bottom"],
   "added": [],
   "labelsRemoved": [
    "Alignment"
   ],
   "labelsAdded": [],
   "dataOrder": null,
-  "slot": "align6",
+  "slot": null,
   "idOrder": null,
   "rest": null,
-  "layoutGone": false
+  "layoutGone": true
  },
  "29": {
   "why": "34928d8de·260cee533·37b2a8c65·cf2a6a3ad(그리드 Layout 이사) · 13590·13671·13077",
@@ -211,18 +211,18 @@ const ALLOW = {
   "layoutGone": true
  },
  "39": {
-  "why": "85518f63f·1b06973e5·1a567d2e8 · 13077·13320",
-  "removed": [],
+  "why": "85518f63f·1b06973e5·1a567d2e8 · 13077·13320 · ★0.9.14.1 G1 cf09badea(s0pos · 지디·탑 판 261214) — 프레임 Layout 조각 안 냄 · 숨은 정렬 단추 = Padding 조각으로(패널 id 그대로 · L7 사라짐 0)",
+  "removed": ["psec-layout","psec-layout-body","ss-align-group","ss-align-left","ss-align-hcenter","ss-align-right","ss-align-top","ss-align-vcenter","ss-align-bottom"],
   "added": [],
   "labelsRemoved": [
    "Alignment"
   ],
   "labelsAdded": [],
   "dataOrder": null,
-  "slot": "align6",
+  "slot": null,
   "idOrder": null,
   "rest": null,
-  "layoutGone": false
+  "layoutGone": true
  },
  "41": {
   "why": "7a4822edd(격자 Layout 차례) · 13108 L4·13320",
@@ -297,18 +297,18 @@ const ALLOW = {
   "layoutGone": false
  },
  "48": {
-  "why": "85518f63f·1b06973e5·1a567d2e8 · 13077·13320",
-  "removed": [],
+  "why": "85518f63f·1b06973e5·1a567d2e8 · 13077·13320 · ★0.9.14.1 G1 cf09badea(s0pos · 지디·탑 판 261214) — 프레임 Layout 조각 안 냄 · 숨은 정렬 단추 = Padding 조각으로(패널 id 그대로 · L7 사라짐 0)",
+  "removed": ["psec-layout","psec-layout-body","ss-align-group","ss-align-left","ss-align-hcenter","ss-align-right","ss-align-top","ss-align-vcenter","ss-align-bottom"],
   "added": [],
   "labelsRemoved": [
    "Alignment"
   ],
   "labelsAdded": [],
   "dataOrder": null,
-  "slot": "align6",
+  "slot": null,
   "idOrder": null,
   "rest": null,
-  "layoutGone": false
+  "layoutGone": true
  },
  "55": {
   "why": "34928d8de·260cee533·37b2a8c65·cf2a6a3ad · 13590·13671·13077",
