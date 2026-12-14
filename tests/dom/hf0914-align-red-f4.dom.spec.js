@@ -5,13 +5,15 @@
  *   T3 self 모드 = 사슬 aria-disabled + title(빈 글 0) · child 모드 = 사슬 산
  *   T4 child 모드: 줄 가로 오른 + 세로 위 누름 = 숨김 자리 옛 inner 릴레이(오른+위) 같은 블럭 값 · 한 축(가로 오른)만 = 세로 무변 · ⌘Z 한 번 = 한 누름 되돌림
  *   T5 섹션 빼고 Layout 절 안 보이는 정렬 단추 0(15546·15547) · 겹친 정렬 id(#ss-align-group · #grd-valign-group) 문서엔 있음(숨김 자리)
- *   T8 지디 OK 덧: 48 옛 Banner(프레임 + updateFrameBlock bannerPreset frame_8 · 토글 유지 · Banner 2 = 정렬 줄 0 = 대상 밖) · 떠 있는 옛 그리드 29(IAL 켬 · 토글 유지) · 자유배치 프레임 안의 프레임 · 슬라이드 칸(토글 0 · 줄 있으면 사슬 산)
+ *   T8 지디 OK 덧: 48 옛 Banner(앱 저장 픽스처 fixtures/hf48-before-ffb3db993.gdt.json · applyProjectData · 토글 유지 · Banner 2 = 정렬 줄 0 = 대상 밖) · 떠 있는 옛 그리드 29(IAL 켬 · 토글 유지) · 자유배치 프레임 안의 프레임 · 슬라이드 칸(토글 0 · 줄 있으면 사슬 산)
  *   ★15551: 섹션·ngc·떠 있는 프레임 = 토글 0 · 줄 하나 = 자식 정렬 · 끝 사슬(산 · aria-disabled 0) · 일반 블럭 = 토글 유지
  *   N4 28: child 모드 + 사슬 켬 + 줄 가로 오른 = 프레임 바로 안 글 text-align right · N4- 사슬 끔 = 그대로
  *   S1 섹션 70·71·74(15551) = Layout 정렬 줄 하나(#sec-align-group = 자식 정렬) · 토글 0 · 끝 사슬(산)
  *   T7 떠 있는 프레임(28 · IAL 진짜 누름 = overlay 프레임 장면)(15551) = 토글 0 · 줄 하나 = 자식 · 사슬 산
  *   T7 떠 있는 프레임(28 · IAL 켬) = child 고정 · self aria-disabled + title(빈 글 0) — 옛엔 «나» 줄 없던 자리(지디 판)
  *   계약 = 탑·지디 OK ①~⑥(⑤ 떠 있는 프레임 덧) · ⛔글·아이콘 안 봄(title 빈 글 0 만 · 출시본 한국어 title 유지) · 옛 Child align·3×3·15542 판 = 걷음(보관) */
+const fs = require('fs');
+const path = require('path');
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 const { rpTab } = require('./_comp-tab.js');
@@ -201,9 +203,12 @@ async function floatIt(page) {
   await rpTab(page, 'design'); await raf(page);
 }
 const T8 = [
-  ['48 옛 Banner(프레임 + data-banner-preset)', async (p) => { await boot(p);   // 탑 261214 · ffb3 block-factory.js:7437·7508 · banner-presets.js frame_8 · Banner 2(bn2_) = 정렬 줄 0 이라 대상 밖
-    await p.evaluate(() => { window.addFrameBlock(); const fr = [...window.__sec.querySelectorAll('.frame-block')].pop(); window.updateFrameBlock(fr.id, { bannerPreset: 'frame_8', confirmDestructive: true }); window.__gT = document.getElementById(fr.id); window.buildLayerPanel?.(); });
-    expect(await p.evaluate(() => !!window.__gT?.matches('.frame-block[data-banner-preset]')), '[전제] .frame-block[data-banner-preset]').toBe(true);
+  /* ★탑 261214 — 48 = 앱 저장 픽스처(실앱채점2 · fixtures/hf48-before-ffb3db993.gdt.json 8244b604 · 0.9.14 저장 JSON)를 applyProjectData 로 연다 · 예비 길(updateFrameBlock frame_8) 걷음
+     다시 열기 바이트는 ffb3 에서도 같지 않음(실앱채점2 실측) → 바이트 견줌 0 · 정렬 줄·inner·토글만 잼 */
+  ['48 옛 Banner(픽스처 · 프레임 + data-banner-preset=frame_8)', async (p) => { await boot(p);
+    const d = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'hf48-before-ffb3db993.gdt.json'), 'utf8'));
+    await p.evaluate(async (d) => { document.getElementById('canvas').innerHTML = ''; await window.applyProjectData(d); window.clearHistory?.(); window.__gT = document.getElementById('ss_bnte5_ow0aj1p'); window.buildLayerPanel?.(); }, d);
+    expect(await p.evaluate(() => !!window.__gT?.matches('.frame-block[data-banner-preset="frame_8"]')), '[전제] 픽스처 열림 · .frame-block[data-banner-preset=frame_8]').toBe(true);
     await p.evaluate((js) => { window.deselectAll(); (0, eval)(js); }, press('window.__gT'));
     await expect.poll(() => p.evaluate(() => window.__gT.classList.contains('selected')), { message: '[전제] 배너 고름', timeout: 5000 }).toBe(true);
     await rpTab(p, 'design'); await raf(p); }, true],
