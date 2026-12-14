@@ -39,8 +39,13 @@ async function toSelf(page) {
   await expect(page.locator(CHILD_ROW), '[전제] «나 정렬» 줄(자식 줄 숨음)').toHaveCount(0);
 }
 /** childAlign(page, v) — v = 'l'|'c'|'r'|'t'|'m'|'b' 또는 옛 id('ss-align-left')·이름('left'·'top') */
-async function childAlign(page, v) {
+async function childAlign(page, v, { chain } = {}) {
   await toChild(page);
+  if (chain !== undefined) {   // 옛 #ss-align-* 길 = 글자 정렬 안 건드림 → 그 길과 같은 뜻을 재려면 chain:false(사슬 «Also align text» 진짜 누름으로 끔)
+    const ch = `${CHILD_ROW} [data-align-text-chain]`;
+    if ((await page.locator(ch).getAttribute('aria-pressed')) !== String(chain)) await pressAt(page, ch, `사슬 ${chain ? '켬' : '끔'}`);
+    await expect(page.locator(ch), `[전제] 사슬 ${chain}`).toHaveAttribute('aria-pressed', String(chain));
+  }
   await pressAt(page, childBtn(v), `«안의 블럭 정렬» ${key(v)}`);
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 }
