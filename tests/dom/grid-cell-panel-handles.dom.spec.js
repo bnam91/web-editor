@@ -1582,7 +1582,7 @@ test('G1 ★기준선 골든이 있고, 그 골든이 «이 나무의 기준선�
 /* ★기대 바뀜(0.9.14.1 · 현빈 15545~15551 · 지디 G2 판 · 탑 261214) — Position «안의 블럭 기준» 정렬 6 + «글자 정렬도 같이» → «나/자식» 토글 둘 + «Also align text»(정렬 줄 하나)
  *   = 패널 −77px · 컨트롤 112→108 · 근거 srv SHARD1-RECHECK-cf09badea-f6.md G2 절(인텔 g2ids-ffb3db993/cf09badea · aria·title 1:1) · 골든(grid-panel-golden.json) 손 0
  *   양성대조 훅(시험용 · 평소 무관): HF_G2_MUT=dropToggle → «안의 블럭 정렬» 토글 하나 뺀 판 = 빨 */
-const HF0914_G2 = { shrink: '줄었다(-77px) · 컨트롤 112→108', pos: ["Ignore Auto Layout","Position 접기","왼쪽 — 섹션 기준","가로 가운데 — 섹션 기준","오른쪽 — 섹션 기준","위 — 섹션 기준","세로 가운데 — 섹션 기준","아래 — 섹션 기준","나 정렬 — 섹션 기준","안의 블럭 정렬","Also align text","X position","Y position"] };
+const HF0914_G2 = { shrink: '줄었다(-77px) · 컨트롤 112→108', pos: ["Ignore Auto Layout","Collapse position","Left — section","Center — section","Right — section","Top — section","Middle — section","Bottom — section","Align this block within the section","Align child blocks inside","Also align text","X position","Y position"] };   // ★기대 바뀜(hf→train 9253677cf · 탑 261215 · f4) — 같은 13 칸 같은 차례 · 글만 train 영어(P13 c36ed65dc) + 토글 TV32·TV33 · 옛 목록 = git 9253677cf
 test('G2 ★델타 — 순증·줄바 밀림·가로 잘림·색칸 폭이 기준선보다 나빠지지 않았다', async ({ page }) => {
   test.skip(!fs.existsSync(GOLDEN_PATH), '골든이 아직 없다 — G1 을 먼저 돌려라');
   const errs = await boot(page);

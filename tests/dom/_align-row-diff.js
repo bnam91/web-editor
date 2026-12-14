@@ -3,18 +3,19 @@
  *   A 옛 Alignment 줄(data-float-align-row) → 새 <div data-align-target-box> 줄(줄 하나 + 끝 토글 + 사슬 + template)
  *   B 빈 줄 → <div hidden="">(숨은 세로 묶음 감쌈 열기)   C </div> → </div></div>(그 닫기)
  *   ★조이기(네갭 권고 · 탑·지디 판 261214) — pinA = 새 정렬 줄(A) 바이트 sha256 앞 16 핀(줄 «안» 단추 빠짐·끼움도 빨) · 39·48·28 = ALIGN_ROW_0914_SHA
- *   D 빈 줄 → 섹션 «Alignment» 라벨(title «안의 블럭 정렬»)   E 섹션 #sec-align-group 줄 = 끝칸 빈 자리(ui-lay-spacer) 하나가 사슬 단추 하나로 갈림(그 밖 같음) */
+ *   D 빈 줄 → 섹션 «Alignment» 라벨(title «Align child blocks inside» · 옛 «안의 블럭 정렬»)   E 섹션 #sec-align-group 줄 = 끝칸 빈 자리(ui-lay-spacer) 하나가 사슬 단추 하나로 갈림(그 밖 같음) */
 const crypto = require('crypto');
 const h16 = (s) => crypto.createHash('sha256').update(s).digest('hex').slice(0, 16);
 /* 새 정렬 줄(A) 바이트 핀 — 수지 f4eb03b23 덤프 r9-39·r9-48·g2-28 셋 다 같은 줄(8739 자 · 블럭 id = ⟦ID⟧ 갈음 뒤) */
-const ALIGN_ROW_0914_SHA = '0b6019031bb73698';
+const ALIGN_ROW_0914_SHA = '12b251b907c72c70';   // ★다시 핀(hf→train 9253677cf · 지디 판 · 탑 261215 · f4) — 같은 줄에 train 영어 aria/title + 정렬 단추 aria-pressed(99ee 덤프 줄과 토큰마다 같음) · 토글 낱말 TV31~33 · 옛 핀 아래
+// const ALIGN_ROW_0914_SHA = '0b6019031bb73698';
 const CHAIN_BTN = /<button[^>]*data-align-text-chain[^>]*>[\s\S]*?<\/button>/;
 const SPACER = '<span class="ui-lay-spacer" aria-hidden="true"></span>';
 const PAIRS = [
   ['A', (o, n) => /data-float-align-row=/.test(o) && />Alignment<\/span>/.test(o) && /^\s*<div data-align-target-box="">/.test(n)],
   ['B', (o, n) => o.trim() === '' && n.trim() === '<div hidden="">'],
   ['C', (o, n) => o.trim() === '</div>' && n.trim() === '</div></div>'],
-  ['D', (o, n) => o.trim() === '' && n.trim() === '<span class="prop-field-label" title="안의 블럭 정렬">Alignment</span>'],
+  ['D', (o, n) => o.trim() === '' && n.trim() === '<span class="prop-field-label" title="Align child blocks inside">Alignment</span>'],   // ★기대 바뀜(hf→train 9253677cf · 탑 261215) — title «안의 블럭 정렬» → «Align child blocks inside»(9253 prop-section:760 · 네갭 REVIEW-9253677cf ⑤2)
   ['E', (o, n) => /id="sec-align-group"/.test(o) && o.split(SPACER).length === 2 && CHAIN_BTN.test(n) && n.replace(CHAIN_BTN, SPACER) === o],
 ];
 /** → { bad: [다른 줄 설명…], used: {A: n, …} } */
