@@ -12,6 +12,7 @@ const { showComp, rpTabFor } = require('./_comp-tab.js');   // ★기대 바뀜(
 const fs = require('fs');
 const path = require('path');
 const { ROOT, ORIGIN, bootApp } = require('./_root-harness.js');
+const { childAlign } = require('./_align-child.js');
 test.describe.configure({ timeout: 60000 });
 
 const SKEL = `<div class="section-block" id="sX" data-section="1" data-name="sX"><div class="section-hitzone"></div><div class="section-inner"><div class="gap-block" data-type="gap" style="height:40px"></div><div class="gap-block" data-type="gap" style="height:300px"></div></div></div>`;
@@ -132,9 +133,8 @@ async function frameWith(page, menuCall, sel) {
 }
 async function pressAlign(page, fid, a) {
   await clickFrame(page, fid);
-  const b = await page.evaluate((a) => { const e = document.getElementById('ss-align-' + a); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, a);
-  expect(b, `[전제] 정렬 단추 ${a}`).toBeTruthy();
-  await page.mouse.click(b.x, b.y); await page.waitForTimeout(300);
+  await childAlign(page, 'ss-align-' + a, { chain: false });   // 0.9.14.1 길만 갈음(현빈 15545 · 지디 판 · 탑) — 옛 #ss-align-* = 숨은 릴레이라 좌표 누름이 빗나감 → «안의 블럭 정렬» 줄 진짜 누름 · 사슬 끔 = 옛 길과 같은 뜻(글자 정렬 손 0) · 단언 무변
+  await page.waitForTimeout(300);
 }
 const lr = (page, fid, bid) => page.evaluate(([fid, bid]) => { const f = document.getElementById(fid), b = document.getElementById(bid); const z = (window.currentZoom || 40) / 100; const fr = f.getBoundingClientRect(), br = b.getBoundingClientRect(), cs = getComputedStyle(f);
   return { L: Math.round((br.left - fr.left) / z - parseFloat(cs.paddingLeft) - parseFloat(cs.borderLeftWidth)), R: Math.round((fr.right - br.right) / z - parseFloat(cs.paddingRight) - parseFloat(cs.borderRightWidth)), ml: b.style.marginLeft, mr: b.style.marginRight }; }, [fid, bid]);
