@@ -94,3 +94,27 @@ test('C3 T5-05 ② 다크 톤 체크 칸 → 열 ＋ = 새 칸 r0c2 체크 + che
   expect.soft({ cls: n.cls, ds: n.ds, tone: await tone(page, host, 0, 2), img: n.img }, '★T5-05 ② 새 칸 r0c2 = 왼칸 체크 + 톤 dark + 계산 무늬 같음').toEqual({ cls: true, ds: '1', tone: 'dark', img: src.img });
   expect(errs, '화면 오류 0').toEqual([]);
 });
+
+/* C4 덧(지디 판 · 탑 261215) — 불투명 배경 칸(has-bg-opacity · dataset.bgOpacity · --frame-bg-opacity · ::before 가 칠함) → 패널 피커 2×2 → 새 칸 r1c0 불투명 따라옴
+ *   차림 = 열기 복원 길(serializeProject → applyProjectData · frame-grid-9470-range-106 X3c 와 같은 꼴)로 r0c0 에 bg #ffeecc · bgOpacity 0.5 */
+const opq = (page, host, r, c) => page.evaluate(({ host, r, c }) => { const k = [...document.getElementById(host).children].find((x) => x.dataset.gridCell === 'true' && +x.dataset.gr === r && +x.dataset.gc === c);
+  return k ? { op: k.dataset.bgOpacity ?? null, cls: k.classList.contains('has-bg-opacity'), before: getComputedStyle(k, '::before').backgroundColor } : null; }, { host, r, c });
+test('C4 T5-05 불투명 배경 칸 → 패널 피커 2×2 → 새 칸 r1c0 불투명(bgOpacity · has-bg-opacity · ::before 색) 같음', async ({ page }) => {
+  const { errs, host } = await gridScene(page);
+  await page.evaluate(async (host) => {
+    const k = [...document.getElementById(host).children].find((x) => x.dataset.gridCell === 'true' && +x.dataset.gr === 0 && +x.dataset.gc === 0);
+    Object.assign(k.dataset, { bg: '#ffeecc', bgOpacity: '0.5' }); window.deselectAll(); window._activeFrame = null;
+    const o = window.serializeProject(); document.getElementById('canvas').innerHTML = ''; await window.applyProjectData(JSON.parse(o));
+    window.deselectAll(); window._activeFrame = null; window.clearHistory?.(); document.getElementById(host).scrollIntoView({ block: 'center', behavior: 'instant' });
+  }, host);
+  await raf(page);
+  const top = await opq(page, host, 0, 0);
+  expect(top, '[전제] r0c0 불투명 복원(bgOpacity 0.5 · has-bg-opacity · ::before 칠함)').toEqual({ op: '0.5', cls: true, before: expect.stringMatching(/^rgba?\(255, 238, 204/) });
+  await pickHost(page, host);
+  await realClick(page, '#panel-right #ss-grid-picker .grid-picker-cell[data-r="2"][data-c="2"]');
+  const n0 = await opq(page, host, 1, 0), n1 = await opq(page, host, 1, 1);
+  expect(n0 && n1, '[전제] 피커 2×2 = 새 행 r1 생김').toBeTruthy();
+  expect.soft(n0, '★T5-05 피커 길 새 칸 r1c0 = 윗칸 불투명(dataset.bgOpacity · has-bg-opacity · ::before 색) 같음').toEqual(top);
+  expect.soft({ op: n1.op, cls: n1.cls }, '[지킴] r1c1(윗칸 불투명 아님) = 불투명 0').toEqual({ op: null, cls: false });
+  expect(errs, '화면 오류 0').toEqual([]);
+});
