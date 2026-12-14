@@ -474,6 +474,7 @@ function _copyPrevTrack(host, axis) {
     /* 미카사 121 X3 — 배경 불투명 칸은 CSS 변수 + has-bg-opacity 클래스 + dataset.bgOpacity 로 ::before 가 그림(save-load.js 열기 복원 꼴) → 셋 다 베껴야 [+] 새 칸이 바로 칠해짐(= 실제 고친 것 · 수지 판36 X3c 고침 전 빨강 증명).
        ⚠️3fed55913 커밋 글의 까닭(«'background' 줄임말이 낱 값 칸을 '' 로 읽어 화면 0»)은 판36 X3b(인라인 낱 값 칸)가 고침 전에도 초록이라 안 섬 → X3b = 지킴 · 위 목록의 낱 값 키는 해 없는 덧(대성 261208) */
     dst.style.setProperty('--frame-bg-opacity', src.style.getPropertyValue('--frame-bg-opacity')); dst.classList.toggle('has-bg-opacity', src.classList.contains('has-bg-opacity')); if (dst.classList.contains('has-bg-opacity')) window.syncFrameBgVars?.(dst);
+    dst.classList.toggle('sec-bg-empty', src.classList.contains('sec-bg-empty'));   // T5-15628-05(현빈 279 · 지디) — 체크 무늬 = 클래스가 그림(css/editor-blocks.css .frame-block.sec-bg-empty) · dataset.bgImgEmpty 만 베끼면 새 칸 무늬 0 · 켜는 쪽 prop-frame.js 와 같이 둘 다
     /* 지디 106 X3 확인 — 옛 그리드 [+] 는 내용까지 베낌(grid-block.js:4139-4144 copyCell(…, false) = 꾸밈 + lines · :4184-4189 새 행 = 직전 행 칸) → 칸 안 블럭도 베낌 · id 는 붙이기와 같은 _freshId(:590) */
     if (!dst.children.length) [...src.children].forEach((ch) => { const cl = ch.cloneNode(true); if (cl.id) cl.id = _freshId(cl.id); cl.querySelectorAll('[id]').forEach((e) => { e.id = _freshId(e.id); }); dst.appendChild(cl); });
     /* 베낀 블럭 묶기 — 붙이기(frameGridPasteCells)와 같은 꼴 · ⛔rebindAll 금지(이력을 처음부터 다시 세워 ⌘Z 가 못 되돌림) */
