@@ -672,7 +672,7 @@ function _renderAutoPanel(ss) {
 ` : _gcell ? _gcellHtml : '')),   /* 12248 ⓒ(현빈 12248 · 지디 261203) — 칸 머리(칸 r·c · 합치기/풀기)는 머리 없는 Type 띠 맨 위 · 마크업·id·배선 그대로(C7c merge) */
       sec('position', `
       ${/* 병합(탑 261122) · 1120b P4 X/Y = 부품 liveXY 예외(값 = 떠 있으면 offset · 아니면 translate · 현빈 261121 · 261124 14:13 (나)) · Q17 · Q20(시안 v10) — 각도 칸 + 90° · 반전 한 줄(옛 id · 옛 배선 그대로) · 표준 Position P3 부품(슬라이드 모드) */
-      positionSectionHTML({ prefix: 'ss', posEl: _flow6 ? ss : null, flowAlign6: _flow6, ...(_gridCellPanel ? { flowAlign: { why: _CELL_WHY.xy } } : {}), xy: false, innerAlign: true /* C7 position_v1.6 담는 블럭 */, liveXY: _gridCellPanel ? { xId: 'ss-pos-x', yId: 'ss-pos-y', x: 0, y: 0, xAttrs: ' disabled', yAttrs: ' disabled', title: _CELL_WHY.xy } : { xId: 'ss-pos-x', yId: 'ss-pos-y', x: _groupFloat ? (parseInt(ss.dataset.offsetX) || 0) : (parseInt(ss.dataset.translateX) || 0), y: _groupFloat ? (parseInt(ss.dataset.offsetY) || 0) : (parseInt(ss.dataset.translateY) || 0) }, rot: { numberId: 'ss-rotate-deg', value: parseInt(ss.dataset.rotateDeg) || 0, min: -360, max: 360, flipH: ss.dataset.flipH === '1', flipV: ss.dataset.flipV === '1', ids: { r90: 'ss-rotate-90', fh: 'ss-flip-h', fv: 'ss-flip-v' }, ...(_gridCellPanel ? { why: _CELL_WHY.rot } : {}) } })}
+      positionSectionHTML({ prefix: 'ss', posEl: _flow6 ? ss : null, flowAlign6: _flow6, ...(_gridCellPanel ? { flowAlign: { why: _CELL_WHY.xy } } : {}), xy: false, innerAlign: { id: ss.id, noSelf: _gridCellPanel } /* C7 담는 블럭 · 0.9.14.1 나/자식 토글(칸·떠 있음·자유 자식 = 토글 0 · 자식 줄) */, liveXY: _gridCellPanel ? { xId: 'ss-pos-x', yId: 'ss-pos-y', x: 0, y: 0, xAttrs: ' disabled', yAttrs: ' disabled', title: _CELL_WHY.xy } : { xId: 'ss-pos-x', yId: 'ss-pos-y', x: _groupFloat ? (parseInt(ss.dataset.offsetX) || 0) : (parseInt(ss.dataset.translateX) || 0), y: _groupFloat ? (parseInt(ss.dataset.offsetY) || 0) : (parseInt(ss.dataset.translateY) || 0) }, rot: { numberId: 'ss-rotate-deg', value: parseInt(ss.dataset.rotateDeg) || 0, min: -360, max: 360, flipH: ss.dataset.flipH === '1', flipV: ss.dataset.flipV === '1', ids: { r90: 'ss-rotate-90', fh: 'ss-flip-h', fv: 'ss-flip-v' }, ...(_gridCellPanel ? { why: _CELL_WHY.rot } : {}) } })}
 `, {
         /* 플로팅 토글 = Position 머리 손잡이(§2-1) */
         headTools: positionHeadToolsHTML({ prefix: 'ss' }) + (_canFloat ? overlayToggleBtnHTML({ id: 'ss-float-toggle', active: _groupFloat, title: 'Ignore Auto Layout — ' + (_isGroupFrame ? '그룹' : '프레임') + '을 자동배치에서 빼서 그 자리에 둔다(옛 «오버레이»). 다시 누르면 원래 자리로 돌아간다.' }) : ''),
@@ -681,14 +681,14 @@ function _renderAutoPanel(ss) {
       sec('size', layoutSizeRowHTML({ prefix: 'ss', chain: { on: ratioLockOn(ss, false), blocked: _gridCellPanel ? _CELL_WHY.size : ss.dataset.fullBleed === 'true' ? LAY_FULLW_WHY : null },
         w: { id: 'ss-width-num', value: _gridCellPanel ? Math.round(ss.offsetWidth) : width, min: minWidth, max: maxWidth, ...(_gridCellPanel ? { why: _CELL_WHY.size } : {}) }, h: { id: 'ss-height-num', value: _gridCellPanel ? Math.round(ss.offsetHeight) : height, min: isShapeFrame ? Math.min(height, 20) : 100, max: 1200, ...(_gridCellPanel ? { why: _CELL_WHY.size } : {}) }, std: true, dims: true }), { std: true }),   // ⑦ 칸 = 그려진 칸 크기 · 흐림   // 409 ③ 표준 꼴(지디 · data-std-form)
       sec('layout', `
-      ${layoutAlignHTML({ six: { id: 'ss-align-group', html: [   /* ★C8 A(layout_v1.29·v1.30 · 현빈 13077·13320) — 담는 블럭 정렬 = 공용 한 줄 6 · «Alignment» 라벨 걷음 · id·배선 무변 */
+      <div hidden>${/* 0.9.14.1 — 보이는 자리 = Position 정렬 줄 «자식» · 단추는 숨은 채 그대로(그 줄이 이것을 누름) */ ''}${layoutAlignHTML({ six: { id: 'ss-align-group', html: [   /* ★C8 A(layout_v1.29·v1.30 · 현빈 13077·13320) — 담는 블럭 정렬 = 공용 한 줄 6 · «Alignment» 라벨 걷음 · id·배선 무변 */
         alignBtn('object-h', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', attrs: { id: 'ss-align-left' } }),
         alignBtn('object-h', 'center', { label: '가운데 정렬 (수평)', title: '가운데 정렬 (수평)', attrs: { id: 'ss-align-hcenter' } }),
         alignBtn('object-h', 'right', { label: '오른쪽 정렬', title: '오른쪽 정렬', attrs: { id: 'ss-align-right' } }),
         alignBtn('object-v', 'top', { label: '위쪽 정렬', title: '위쪽 정렬', attrs: { id: 'ss-align-top' } }),
         alignBtn('object-v', 'middle', { label: '가운데 정렬 (수직)', title: '가운데 정렬 (수직)', attrs: { id: 'ss-align-vcenter' } }),
         alignBtn('object-v', 'bottom', { label: '아래쪽 정렬', title: '아래쪽 정렬', attrs: { id: 'ss-align-bottom' } })
-      ].join('') } })}
+      ].join('') } })}</div>
 `),   /* 1120b P2(현빈 261120) — 간격 슬라이더(#ss-gap-slider/#ss-gap-num) 걷음 · 저장된 gap(style · dataset.gap)은 그대로 */
       sec('padding', `
       ${/* ★표준 Layout L3 — 패딩 슬롯(좌우 ↔ 0~100 · 상하 ↕ 0~200) · 슬라이더 걷음 · 숫자 칸 id·dataset.padX/padY 무변 */ layoutPadSlotHTML({ xId: 'ss-padx-num', yId: 'ss-pady-num', x: padX, y: padY, xMax: 100, yMax: 200 , indivNA: '프레임은 왼·오른·위·아래 패딩을 따로 못 정해요' })}${_cellParts ? '' : layoutPadExcludeClipHTML({   /* ★C8 A(13320) — 패딩 제외·Clip = 공용 체크 줄 · 막힘 = aria-disabled + 까닭 title(태양 §2c · 흐림 = 공용 css · 옛 줄 opacity .55 걷음) · id·키 무변 · 옛 까닭 줄(prop-hint) 걷음 B10 */
@@ -993,6 +993,7 @@ ${_blkTpl}`, { headTools: `
   if (_hNow === null) hGroup.forEach(i => document.getElementById(i)?.classList.remove('active'));
   else _markAlignActive(hMap[_hNow !== undefined ? _hNow : curAlignItems] || 'ss-align-left', hGroup);
   _markAlignActive(vMap[curJustifyContent] || 'ss-align-top',  vGroup);
+  window.markChildAlign?.();   // 0.9.14.1 — Position «자식» 줄 눌림
 
   document.getElementById('ss-align-left')?.addEventListener('click',    () => { _setAlign('flex-start', null); _markAlignActive('ss-align-left',    hGroup); window.pushHistory?.(); });
   document.getElementById('ss-align-hcenter')?.addEventListener('click', () => { _setAlign('center',     null); _markAlignActive('ss-align-hcenter', hGroup); window.pushHistory?.(); });

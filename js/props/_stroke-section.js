@@ -11,6 +11,7 @@
  * 위치를 아직 못 그리는 블럭 = canAlign:false → 칸은 보이되 «막힘»(aria-disabled · 툴팁 = 까닭 · 값 = 지금 그려지는 쪽) — §4c ②③ «칸만 + 막힘».
  */
 import { colorFieldHTML, wireColorField } from './color-picker.js';   // ★2-4 에서 window 로 돌렸던 것을 되돌림(261124): color-picker 를 «스텁»하는 DOM 하네스 18벌이 window.colorFieldHTML 을 안 걸어 빨강(shape-size-panel · number-field-contract 실측) → 진짜 import · 그리드 유닛 하네스(grid-line-add)의 스텁에 두 이름을 더함
+import { SIDES_ICON } from './_helpers.js';
 
 const W_ICON = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.1"><rect x="1.5" y="2" width="9" height="2.2" rx=".6"/><rect x="1.5" y="7.8" width="9" height="2.2" rx=".6"/><path d="M1.5 6h9"/></svg>';
 export const STROKE_ALIGNS = Object.freeze([['inside', '안쪽'], ['center', '가운데'], ['outside', '바깥']]);
@@ -258,7 +259,6 @@ export function wireEdgeSelect({ prefix, groupId = '', edges, links = [], read, 
  * □ 단추(표준 줄 끝 · 슬롯 열고 닫기만 · 데이터 0) + «면별» 슬롯: 묶음 모두/없음/사용자 + 변 넷 켬(0 ↔ 표준) + 사용자 = 굵기 칸 넷(data-field=stroke-width-<변>)
  * 표준 «굵기» 칸 = 넷이 같으면 그 값 · 다르면 Mixed(§1) · 표준 칸에 치면 넷 다 그 값(면별 키 지움 — Figma 와 같음)
  * 어댑터 adapter.sides = { read() → {top,right,bottom,left}|null(면별 아님) , write(obj|null), std() → 표준 굵기 } · 그리기·저장 키는 블럭 몫 */
-const SIDES_ICON = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1.5" y="1.5" width="9" height="9"/><rect x="4" y="4" width="4" height="4" stroke-opacity=".5"/></svg>';
 const SIDE_LABEL = { top: '위', right: '오른쪽', bottom: '아래', left: '왼쪽' };
 const SIDE_NAMES = ['top', 'right', 'bottom', 'left'];
 const _even = (std) => ({ top: std, right: std, bottom: std, left: std });

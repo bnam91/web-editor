@@ -374,10 +374,33 @@ export function alignBtn(family, key, o = {}) {
 const ALIGN_TEXT_CHAIN_ICON = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7 7 5M4.2 5.6 3 6.8a1.7 1.7 0 0 0 2.4 2.4L6.6 8M7.8 6.4 9 5.2A1.7 1.7 0 0 0 6.6 2.8L5.4 4"/></svg>';
 export const ALIGN_TEXT_CHAIN = { on: true };
 if (typeof window !== 'undefined') window.ALIGN_TEXT_CHAIN = ALIGN_TEXT_CHAIN;   // overlay-float 위임이 읽고 씀(그 파일은 window 로)
-export function _alignTextChainHTML() {   // 대성 T8 — 밖에서도 같은 바이트(이름·출력 무변)
+/* 0.9.14.1(현빈 15545) — 담는 블럭·섹션 정렬 줄 끝 사슬 이름 · off = «나» 모드 흐림 */
+export const ALSO_ALIGN_TEXT = { label: 'Also align text', title: 'Also align text — horizontal align also sets Text alignment on text blocks (vertical stays separate)' };
+export function _alignTextChainHTML({ label = '글자 정렬도 같이', title = '글자 정렬도 같이 — 켜면 가로 정렬(왼 · 가운데 · 오른)을 누를 때 글 블럭의 Text alignment 도 같이 · 세로는 따로', off = false } = {}) {   // 대성 T8 — 안 넘기면 같은 바이트(이름·출력 무변)
   const on = ALIGN_TEXT_CHAIN.on;
-  return `<button type="button" class="prop-chain-btn${on ? ' active' : ''}" data-part="end-slot" data-align-text-chain aria-pressed="${on}" aria-label="글자 정렬도 같이" title="글자 정렬도 같이 — 켜면 가로 정렬(왼 · 가운데 · 오른)을 누를 때 글 블럭의 Text alignment 도 같이 · 세로는 따로">${ALIGN_TEXT_CHAIN_ICON}</button>`;
+  return `<button type="button" class="prop-chain-btn${on ? ' active' : ''}" data-part="end-slot" data-align-text-chain aria-pressed="${on}"${off ? ' aria-disabled="true"' : ''} aria-label="${label}" title="${title}">${ALIGN_TEXT_CHAIN_ICON}</button>`;
 }
+/* ★0.9.14.1(현빈 15545·15546·15547·15551 · 지디) — 담는 블럭 정렬 줄 하나 + 끝 «나/자식» 토글 + 사슬. 저장 0(메모리 한 칸 = 고른 블럭 id · 다른 블럭 그리면 «나»로) · 배선 = overlay-float.js
+   noSelf = 자기 정렬이 없는 자리(그리드 칸 · 떠 있는 프레임) → 토글 0 · 줄 = 자식 정렬 + 사슬(섹션 Layout 줄과 같은 꼴) */
+export const ALIGN_TARGET = { childOf: null };
+if (typeof window !== 'undefined') window.ALIGN_TARGET = ALIGN_TARGET;
+export const SIDES_ICON = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1.5" y="1.5" width="9" height="9"/><rect x="4" y="4" width="4" height="4" stroke-opacity=".5"/></svg>';   // 겹친 네모 — Stroke 변 단추(_stroke-section)와 한 벌
+function _alignTargetEndHTML(child) {
+  const b = (v, on, name, icon) => `<button type="button" class="prop-chain-btn${on ? ' active' : ''}" data-align-target-v="${v}" aria-pressed="${on}" aria-label="${name}" title="${name}">${icon}</button>`;
+  return `<div class="prop-align-group" data-part="end-slot" data-align-target role="group" aria-label="정렬 대상" style="flex:0 0 auto;flex-wrap:nowrap">`
+    + b('self', !child, '나 정렬 — 섹션 기준', BORDER_ICONS.all) + b('child', child, '안의 블럭 정렬', SIDES_ICON) + `</div>`
+    + _alignTextChainHTML(child ? ALSO_ALIGN_TEXT : { label: ALSO_ALIGN_TEXT.label, title: '«안의 블럭 정렬»일 때만 써요', off: true });
+}
+/* 보이는 줄은 늘 하나 — 다른 모드 줄은 <template> 에서 기다리다 토글 때 맞바뀜. self(끝칸) = 제 자리 정렬 줄 HTML */
+export function alignTargetRowHTML({ id = '', self, noSelf = false }) {
+  if (ALIGN_TARGET.childOf !== id) ALIGN_TARGET.childOf = null;
+  const child = (chain) => floatAlignRowHTML({ inner: true, chain }).replace('data-float-align-row="inner"', 'data-float-align-row="child"');
+  if (noSelf) return child(_alignTextChainHTML(ALSO_ALIGN_TEXT));
+  const rows = [self(_alignTargetEndHTML(false)), child(_alignTargetEndHTML(true))];
+  if (id && ALIGN_TARGET.childOf === id) rows.reverse();
+  return `<div data-align-target-box>${rows[0]}<template>${rows[1]}</template></div>`;
+}
+if (typeof window !== 'undefined') window.alignTargetRowHTML = alignTargetRowHTML;   // overlay-float.js 가 window 로 부름
 export function floatAlignRowHTML({ vertical = true, active = '', inner = false, hId = '', vWhy = '', hWhy = '', chain = true } = {}) {   // chain:false = 사슬 뺌(떠 있는 담는 블럭 = 제 자리 6 + 안의 블럭 6 두 줄에 사슬 한 벌 · 대성 ② 5-6 · 지디)   // vWhy·hWhy = S0-5 세로·가로 셋 흐림 까닭(흐름 안 정렬 6 · 부모 축에 따라 한쪽) · 안 넘기면 옛 바이트   // hId = 가로 묶음 id(13320 에셋 옛 #asset-align-group 지킴)   // 326 — vertical:false = 가로 셋만(흐름 안 · flowAlignDisabledHTML) · active = 눌린 칸(l·c·r · 326 덧 흐름 산 단추) · inner = C7 담는 블럭(같은 단추 = 안의 블럭 정렬)
   const st = 'flex:1 1 0;min-width:0;padding:0';
   const base = inner ? '안의 블럭' : '섹션';
@@ -387,7 +410,7 @@ export function floatAlignRowHTML({ vertical = true, active = '', inner = false,
     + `<div class="prop-row" data-float-align-row="${inner ? 'inner' : 'parent'}" style="gap:var(--ui-space-1_5);flex-wrap:nowrap">`
     + grp(`가로 정렬(${base} 기준)`, hWhy ? _disBtns(b('object-h', 'left', 'l', '왼쪽') + b('object-h', 'center', 'c', '가로 가운데') + b('object-h', 'right', 'r', '오른쪽'), hWhy) : b('object-h', 'left', 'l', '왼쪽') + b('object-h', 'center', 'c', '가로 가운데') + b('object-h', 'right', 'r', '오른쪽'), hId)
     + (vertical ? grp(`세로 정렬(${base} 기준)`, vWhy ? _disBtns(b('object-v', 'top', 't', '위') + b('object-v', 'middle', 'm', '세로 가운데') + b('object-v', 'bottom', 'b', '아래'), vWhy) : b('object-v', 'top', 't', '위') + b('object-v', 'middle', 'm', '세로 가운데') + b('object-v', 'bottom', 'b', '아래')) : '')
-    + (chain ? _alignTextChainHTML() : '')
+    + (chain === true ? _alignTextChainHTML() : chain || '')   // 글 = 끝칸 통째(0.9.14.1 토글 + 사슬)
     + `</div>`;
 }
 if (typeof window !== 'undefined') window.floatAlignRowHTML = floatAlignRowHTML;   // overlay-float.js floatPositionRowHTML 이 window 로 부른다
