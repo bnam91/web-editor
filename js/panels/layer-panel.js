@@ -152,6 +152,7 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
     header.appendChild(nameEl);
     header.appendChild(eyeBtn);
     window.SectionMemoView?.syncLayerHeader(header, sec);   // t3-06 ㉱ 메모 있으면 📝 (눈 단추 앞) — js/section-memo-view.js
+    window.syncSectionFkeyLayerHeader?.(header, sec);   // #264 F 핫키 딱지(맨 끝 = 타입 라벨 열) — js/editor.js 한 벌
 
     eyeBtn.addEventListener('click', e => {
       e.stopPropagation();
