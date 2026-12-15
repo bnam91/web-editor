@@ -897,6 +897,7 @@ export function bindFloatMoveDrag(posEl) {
     let box = floatHostOf(posEl) || sec;
     let inFrame = box !== sec;   // ★현빈 261123 ⓐ — 커서가 프레임을 벗어나면 아래 onMove 에서 섹션 끌기로 바뀐다(let)
     const host0 = box;   // S5-2 — 놓은 뒤 주인이 바뀌었으면 레이어 패널을 다시 짠다
+    const from0 = { p: posEl.parentElement, n: posEl.nextSibling, l: parseFloat(posEl.style.left) || 0, t: parseFloat(posEl.style.top) || 0 };   // T5-09 — 스크래치로 빠질 때 되돌릴 처음 자리
     const zoom = _zoom();
     /* ★2026-09-16h P0(현빈 실측 — "90도 회전 후 좌우 이동이 안 된다") — 회전된 오버레이는
        getBoundingClientRect()가 회전 «후» 화면상 축정렬 bounding box를 돌려준다(T-026과
@@ -1101,6 +1102,18 @@ export function bindFloatMoveDrag(posEl) {
       document.removeEventListener('mousemove', onMove);
       document.removeEventListener('mouseup', onUp);
       window.SmartGuides?.hideGuides();   // t13D-04
+      /* ★T5-09(#295) — 에셋을 섹션 밖 바닥에 놓으면 흐름 에셋 끌기(scratch-pad.js C1)와 같은 길로 스크래치패드로 옮긴다.
+         커서 밑 첫 요소는 «끌던 블럭 자신»(또는 그 손잡이)이라 빼고 본다. 옮기기 전에 처음 자리로 되돌려 ⌘Z 한 번 = 끌기 전.
+         ⌘ 끌기(«이 좌표계 그대로»)·여럿 같이 끌기는 옛 그대로. */
+      const _under = moved && !freeSpace && !peers.length && posEl.classList.contains('asset-block')
+        ? document.elementsFromPoint(lastClientX, lastClientY).find((el) => !posEl.contains(el) && !el.closest('#ss-handles-overlay')) : null;
+      if (_under?.closest('#canvas-wrap') && !_under.closest('.section-block')) {
+        from0.p.insertBefore(posEl, from0.n);
+        _applyOverlayPos(posEl, from0.l, from0.t);
+        window._moveAssetToScratch?.(posEl, lastClientX, lastClientY);
+        window.resumeAutoSave?.();
+        return;
+      }
       if (moved) {
         if (_dropAt && !freeSpace) {   // 180 — 위 _dropAt 머리말 · 지디 ⓑ: 축마다 «붙임»(자석 구간 = 탄성 앞뒤 차 ≤ 자석 폭)은 붙은 자리 그대로 · 저항(차 > 자석 폭)만 커서 자리
           const m = OVERLAY_MAGNET_ZONE_SCREEN_PX / zoom, l = parseFloat(posEl.style.left) || 0, t = parseFloat(posEl.style.top) || 0;
