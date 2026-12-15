@@ -9,6 +9,8 @@
  *   A3 편집에서 그림을 옮긴 자리(x·y)도 비율로 따라간다
  *   A4 옛 저장본 꼴(data-img-w/x/y + img 인라인 width/left/top 심은 블럭 · 편집 모드 안 거침) 끌기도 따라온다
  *   A5 [대조] 새 에셋(편집 안 함) 끌기 = 지금처럼 그림이 틀을 채운 채 따라온다(지금 초록)
+ *   A6 꽉 찬 에셋(섹션 패딩 40 · 패딩 제외 calc · applyAssetFullBleed) 편집 → Esc → SE +30(dy 0 · 860 캡 넘김) = 틀은 그대로 · 그림 폭 = 틀 그려진 폭(±1)
+ *      (s0pos 탐침 t510-bleed-probe · 탑·지디 판 261215 · 87768ab65 빨 «그림만 860» → 7fe57701a 초)
  * 잼: 그림·틀 크기·자리 = getBoundingClientRect ÷ 캔버스 배율(앱이 어떤 꼴로 그리든 «보이는 것»). 저장 값 dataset.imgW 도 보이는 폭과 같아야 한다(다시 열면 그 값으로 그린다).
  * 양성대조: 711c61c4e 에서 A1~A4 빨강(그림 그대로) · A5 초록.
  * 안 잰 것: ⌘Z · 회전된 에셋 · 자유 배치(절대 자리) 에셋 · Shift 끌기 · 실앱(일렉트론).
@@ -22,10 +24,10 @@ const until = async (page, fn, arg) => { await page.waitForFunction(fn, arg, { t
 const TOL = 2;
 
 /* 틀 400×300 · 그림 원본 400×200(2:1) — 편집 들어가면 그림 400×200 · top 50 */
-async function scene(page, { oldSave = false } = {}) {
+async function scene(page, { oldSave = false, bleed = false } = {}) {
   await page.setViewportSize({ width: 1500, height: 1200 });
   const errs = await bootApp(page);
-  const id = await page.evaluate((oldSave) => {
+  const id = await page.evaluate(([oldSave, bleed]) => {
     const cv = document.createElement('canvas'); cv.width = 400; cv.height = 200; const g = cv.getContext('2d');
     g.fillStyle = '#3366cc'; g.fillRect(0, 0, 400, 200); g.fillStyle = '#cc3333'; g.fillRect(0, 0, 100, 100);
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach(s => s.remove());
@@ -37,6 +39,7 @@ async function scene(page, { oldSave = false } = {}) {
     const ab = [...document.querySelectorAll('#canvas .asset-block')].find(e => !before.has(e.id));
     window.setAssetImageFromSrc(ab, cv.toDataURL('image/png'));
     ab.style.width = '400px'; ab.style.height = '300px';
+    if (bleed) { window.applyPadXToSection(document.getElementById('sS-in'), 40); ab.dataset.usePadx = 'true'; window.applyAssetFullBleed(ab); }   // 꽉 참(패딩 제외 calc)
     if (oldSave) {   // 옛 저장본 꼴 — data-img-w/x/y + img 인라인(applyImageTransform 이 다시 열 때 심는 꼴 그대로)
       ab.dataset.imgW = '300'; ab.dataset.imgX = '20'; ab.dataset.imgY = '40';
       const img = ab.querySelector('.asset-img');
@@ -44,7 +47,7 @@ async function scene(page, { oldSave = false } = {}) {
     }
     window.deselectAll?.();
     return ab.id;
-  }, oldSave);
+  }, [oldSave, bleed]);
   await page.waitForFunction(() => [...document.querySelectorAll('#sS img')].every(i => i.complete && i.naturalWidth > 0));
   /* 줌 바뀜(애니메이션)이 끝나 보이는 배율 = 적힌 배율일 때까지(r2 에서 0.98 배로 잰 틈) */
   await page.waitForFunction((id) => { const sc = document.getElementById('canvas-scaler'); const z = sc ? parseFloat(sc.style.transform?.match(/scale\(([^)]+)\)/)?.[1] || '1') : 1;
@@ -182,5 +185,18 @@ test('A5 [대조] 새 에셋(편집 안 함) 끌기 = 그림이 틀을 채운 �
   expect([g1.fw, g1.fh], '[전제] 틀 500×375').toEqual([500, 375]);
   expect({ iw: near(g1.iw, g1.fw), ih: near(g1.ih, g1.fh), ix: near(g1.ix, 0), iy: near(g1.iy, 0) }, `새 에셋 그림이 틀을 안 채운다 · 틀 ${g1.fw}×${g1.fh} · 그림 ${g1.iw}×${g1.ih} (${g1.ix},${g1.iy})`).toEqual({ iw: true, ih: true, ix: true, iy: true });
   expect(g1.dW, '편집 안 한 에셋에 dataset.imgW 가 생겼다').toBeNull();
+  expect(errs, errs.join('\n')).toEqual([]);
+});
+
+test('A6 꽉 찬 에셋(패딩 제외 calc) 편집 → Esc → SE +30(캡 넘김) = 틀 그대로 · 그림 폭 = 틀 그려진 폭', async ({ page }) => {
+  const { errs, id } = await scene(page, { bleed: true });
+  await editAndEsc(page, id);
+  await select(page, id);
+  const g0 = await geo(page, id);
+  expect(Math.abs(g0.iw - g0.fw) <= 1, `[전제] 편집 들어간 그림 폭 = 틀 폭(${g0.iw} vs ${g0.fw})`).toBe(true);
+  await dragSE(page, 30, 0);
+  const g1 = await geo(page, id);
+  expect(g1.fw, `[전제] 캡 넘겨 끌어도 꽉 찬 틀 폭 그대로(${g0.fw})`).toBe(g0.fw);
+  expect(Math.abs(g1.iw - g1.fw) <= 1, `그림 폭(${g1.iw})이 틀 그려진 폭(${g1.fw})과 다르다 · 전 그림 ${g0.iw} · dataset.imgW ${g1.dW}`).toBe(true);
   expect(errs, errs.join('\n')).toEqual([]);
 });
