@@ -1291,6 +1291,9 @@ function showMultiSelPanel() {
 }
 
 function selectSectionWithModifier(sec, e) {
+  /* #230(T2-15510-02) — 섹션 click 손잡이들은 stopPropagation 이라(block-factory·save-load·붙인 섹션·hitzone) document click 의 closeFpMenus 가 못 받는다
+     → 섹션 고르는 공용 한 곳에서 떠 있는 패널 메뉴 닫기(캔버스 빈 곳 클릭과 같은 일 · 전파 막기는 그대로) */
+  if (e?.type === 'click') closeFpMenus(e.target);
   /* ★MARK-MULTISELECT-PICKS-UNSELECTED-MIDDLE-01 캔버스 쪽(현빈 0.9.10 · 7119) — ⇧ = ⌘ = 피그마식 토글(하나씩 더하기·빼기). 옛 ⇧ «범위 선택»은 없앴다
        (블럭 7042 · 레이어 섹션 줄과 맞춤). 마키(끌어서 고르기)는 이 함수가 아니다 — 무접촉. */
   if (e && (e.metaKey || e.ctrlKey || e.shiftKey)) {
