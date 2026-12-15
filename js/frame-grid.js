@@ -262,13 +262,29 @@ function _newRowSeed(host, g, R) {
       for (const k of host.children) {
         if (!isFrameGridCell(k) || +k.dataset.gr <= last) continue;
         const src = g.cells.find(o => o.el.isConnected && o.r <= last && last < o.r + o.rs && o.c <= +k.dataset.gc && +k.dataset.gc < o.c + o.cs);
-        if (!src) continue;
-        k.style.cssText = src.el.style.cssText;
-        for (const [key, v] of Object.entries(src.el.dataset)) if (!_CELL_PLACE_KEYS.has(key)) k.dataset[key] = v;
-        _copyCellDeco(k, src.el);   // T5-05(네갭 ①) — 패널 피커 길도 딸린 클래스(sec-bg-empty · has-bg-opacity) 같이 · dataset 은 위 줄이 이미 다 베낌
+        if (src) _seedCell(k, src.el);
       }
     },
   };
+}
+/* 새 칸 = 이웃 옛 칸 꾸밈(인라인 style · 자리 뺀 dataset · 딸린 클래스) — 새 행(_newRowSeed.copy) · 새 열(_newColCopy) 한 몸 */
+function _seedCell(k, src) {
+  k.style.cssText = src.style.cssText;
+  for (const [key, v] of Object.entries(src.dataset)) if (!_CELL_PLACE_KEYS.has(key)) k.dataset[key] = v;
+  _copyCellDeco(k, src);   // T5-05(네갭 ①) — 패널 피커 길도 딸린 클래스(sec-bg-empty · has-bg-opacity) 같이 · dataset 은 위 줄이 이미 다 베낌
+}
+/* #313(갈래 D) — 피커·열 수 칸으로 늘린 새 «열» 칸 = 같은 행 옛 맨 끝 열 칸 꾸밈(새 행 _newRowSeed 와 같은 뜻 · 옛: ensureFrameGridCells 맨 칸)
+   src = 지금 DOM 의 그 자리 칸 — 새 행 ∩ 새 열 모서리 칸도 seed.copy 가 먼저 꾸민 같은 행 끝 열 칸을 따름(지디 판 · «늘린 칸 = 옆 꼴») */
+function _newColCopy(host, g, C) {
+  const lc = g.cols.length - 1;
+  if (C <= g.cols.length) return;
+  const cells = [...host.children].filter(isFrameGridCell);
+  const at = (o, r) => +o.dataset.gc <= lc && lc < +o.dataset.gc + (+o.dataset.gcs || 1) && +o.dataset.gr <= r && r < +o.dataset.gr + (+o.dataset.grs || 1);
+  for (const k of cells) {
+    if (+k.dataset.gc <= lc) continue;
+    const src = cells.find(o => at(o, +k.dataset.gr));
+    if (src) _seedCell(k, src);
+  }
 }
 
 /**
@@ -349,7 +365,7 @@ export function frameGridResize(host, nCols, nRows) {
     if (k.c + k.cs > C) k.el.dataset.gcs = String(C - k.c);
   }
   ensureFrameGridCells(host);
-  seed.copy();
+  seed.copy(); _newColCopy(host, g, C);
   _settleCells(host); applyFrameGrid(host);
   window.buildLayerPanel?.();
   window.scheduleAutoSave?.();
@@ -395,14 +411,35 @@ export function frameGridSetRowHeight(host, r, v) {
   return t;
 }
 
+/* #316 — 행마다 내용 최소 높이(px): 행 track 을 잠깐 다 auto · 호스트 min-height 0 으로 두고 그려진 track 을 잼(경계 끌기 rowFloor 와 같은 잼 · 되돌림) */
+function _rowContentMins(host, n) {
+  const tpl = host.style.gridTemplateRows, mh = host.style.minHeight;
+  host.style.gridTemplateRows = Array(n).fill('auto').join(' '); host.style.minHeight = '0px';
+  const v = _px(getComputedStyle(host).gridTemplateRows);
+  host.style.gridTemplateRows = tpl; host.style.minHeight = mh;
+  return v;
+}
 /** 크기 손잡이(대조표 #1 · overlay-handles.js) — 쥔 때 그려진 행 높이 rows0(px)를 합이 +dH 가 되게 비례로 px track 에 쓴다(행마다 칸 최소 높이~상한).
  *  호스트 height 는 안 쓴다 — 높이는 행이 정한다(update_frame_block 거절과 같은 뜻). ⌘Z 는 부르는 쪽(손잡이 arm·pushHistory). */
 export function frameGridScaleRows(host, rows0, dH) {
   if (!isFrameGridHost(host) || !Array.isArray(rows0) || rows0.length !== readFrameGrid(host).rows.length) return null;
   const sum = rows0.reduce((a, b) => a + b, 0);
-  const f = sum > 0 ? Math.max(0, sum + dH) / sum : 1;
   /* T5-01 #275 — 바닥 = min(칸 최소, 그 행 쥔 때 값): 쥔 때 이미 최소보다 낮던 행(옛 문서 21px 등)이 첫 끌기에 최소로 뛰지 않고 비율대로만 */
-  const rows = rows0.map(t => `${Math.min(FRAME_GRID_ROW_H_MAX, Math.max(Math.min(FRAME_GRID_CELL_MIN_H, Math.round(t)), Math.round(t * f)))}px`);
+  let lo = rows0.map((t) => Math.min(FRAME_GRID_CELL_MIN_H, Math.round(t)));
+  /* #316(갈래 D) — 줄일 때 행 바닥 = 그 행 내용 최소(track 은 minmax(px, auto) 라 내용보다 낮게 써도 안 줆) · 쥔 때 값은 안 넘음 */
+  if (dH < 0) { const cm = _rowContentMins(host, rows0.length); lo = lo.map((l, i) => Math.min(Math.round(rows0[i]), Math.max(l, cm[i] || 0))); }
+  /* 비례 · 바닥에 닿은 행은 바닥에 묶고 남은 몫을 나머지 행이 비례로(합 = 쥔 합 + dH · 다 묶이면 바닥 합) — #316 «끈 만큼 줆» */
+  const T = Math.max(0, sum + dH), fixed = new Set();
+  let f = 1;
+  for (let n = 0; n <= rows0.length; n++) {
+    let fs = 0, fx = 0;
+    rows0.forEach((t, i) => { if (fixed.has(i)) fx += lo[i]; else fs += t; });
+    f = fs > 0 ? Math.max(0, T - fx) / fs : 1;
+    const hit = rows0.map((t, i) => (!fixed.has(i) && t * f < lo[i] ? i : -1)).filter((i) => i >= 0);
+    if (!hit.length) break;
+    hit.forEach((i) => fixed.add(i));
+  }
+  const rows = rows0.map((t, i) => `${Math.min(FRAME_GRID_ROW_H_MAX, fixed.has(i) ? lo[i] : Math.max(lo[i], Math.round(t * f)))}px`);
   host.dataset.gridRows = JSON.stringify(rows.map(s => ({ s })));
   _settleCells(host); applyFrameGrid(host);
   return rows;
@@ -462,7 +499,7 @@ const _AUTO_NAME = /^(칸 \d+·\d+|[A-Z]+•\d+)$/;   // 지디 99 ⓐⓓ — �
 const _CELL_DECO_CSS = ['background', 'backgroundColor', 'backgroundImage', 'backgroundSize', 'backgroundPosition', 'backgroundRepeat', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'borderRadius', 'justifyContent', 'alignItems', 'borderTop', 'borderRight', 'borderBottom', 'borderLeft'];
 const _CELL_DECO_DS = ['bg', 'bgOpacity', 'bgImg', 'bgImgEmpty', 'bgSize', 'bgPos', 'borderStyle', 'justifyContent', 'alignItems', 'radius', 'padding', 'paddingX', 'paddingY', 'border', 'borderColor', 'borderWidth', 'checkerTone'];   // checkerTone = T5-05 네갭 ② 열 ＋ 다크 체크 톤
 /* T5-15628-05(지디 판 · 네갭 리뷰) — 칸 꾸밈 베끼기 한 곳: dataset(_CELL_DECO_DS · src 에 없으면 지움) + 딸린 클래스·변수(has-bg-opacity · --frame-bg-opacity · sec-bg-empty)
-   부르는 자 = _copyPrevTrack([+]) · _newRowSeed.copy(패널 그리드 피커·열 수 칸 = frameGridResize) · 저장 키 무변(클래스는 열 때 save-load.js 가 dataset 에서 다시 세우는 것과 같은 값)
+   부르는 자 = _copyPrevTrack([+]) · _seedCell ← _newRowSeed.copy·_newColCopy(패널 그리드 피커·열 수 칸 = frameGridResize) · 저장 키 무변(클래스는 열 때 save-load.js 가 dataset 에서 다시 세우는 것과 같은 값)
    미카사 121 X3 — 배경 불투명 칸은 CSS 변수 + has-bg-opacity 클래스 + dataset.bgOpacity 로 ::before 가 그림(save-load.js 열기 복원 꼴) → 셋 다 베껴야 새 칸이 바로 칠해짐(수지 판36 X3c 고침 전 빨강 증명)
    체크 무늬 = 클래스가 그림(css/editor-blocks.css .frame-block.sec-bg-empty) · dataset.bgImgEmpty 만 베끼면 새 칸 무늬 0(현빈 279) · 켜는 쪽 prop-frame.js 와 같이 둘 다 */
 /* 딸린 클래스·변수만(T5-05b #303 — ⌘C/⌘V 붙이기도 함께 씀) · 읽기 = 칸 → 값 · 쓰기 = 값 → 칸 */
@@ -641,7 +678,7 @@ export function frameGridRemoveTrack(host, axis, i) {
    붙이기 = 칸 «하나»가 골라져 있을 때 그 칸을 왼쪽 위로 · 그리드 밖·합친 칸에 가린 자리는 버리고 알림 · ⌘Z 한 번(체크포인트 + 표본). */
 const _DECO_DS = ['bg', 'radius', 'padY', 'padX', 'alignItems', 'justifyContent'];
 /* T5-05b #303 — 체크 무늬·톤·배경 불투명: 복사는 늘 키를 담음(없으면 null) · 붙이기는 키가 아예 없으면(undefined = 옛 꾸러미) 손 0 · null 이면 지움 · 클래스는 _setCellDecoCls(cls 없으면 손 0) */
-const _DECO_DS_ADD = ['bgImgEmpty', 'checkerTone', 'bgOpacity'];
+const _DECO_DS_ADD = ['bgImgEmpty', 'checkerTone', 'bgOpacity', 'bgImg', 'bgSize', 'bgPos'];   // #314 — 그림 배경 셋 덧(같은 규약)
 const _DECO_ST = ['background', 'borderRadius', 'padding', 'alignItems', 'justifyContent'];
 let _fgClip = null, _fgClipAt = 0;
 function _selectedCellsOneHost() {
@@ -711,6 +748,7 @@ export function frameGridPasteCells() {
     _DECO_DS_ADD.forEach((d) => { if (it.ds[d] === undefined) return; if (it.ds[d] === null) delete k.el.dataset[d]; else k.el.dataset[d] = it.ds[d]; });   // undefined = 키 없음 = 손 0(오늘과 같음)
     _DECO_ST.forEach((p) => { k.el.style[p] = it.st[p] || ''; });
     if (it.cls) _setCellDecoCls(k.el, it.cls);   // style 뒤 — syncFrameBgVars 가 본체 배경을 비우는 길이라
+    if (it.ds.bgImg !== undefined && !k.el.classList.contains('has-bg-opacity')) window.applyFrameBgImageInline?.(k.el);   // #314 — 그림 = dataset 으로 인라인 다시 그림(위 background 단축이 지운 것 · 불투명 칸은 위 syncFrameBgVars 가 ::before 로) · 옛 꾸러미(키 없음) 손 0
     written++;
   }
   /* 새로 든 블럭 묶기 — ⛔rebindAll 금지(로드용 · 이력을 처음부터 다시 세워 ⌘Z 가 이 붙여넣기를 못 되돌렸다 · 실측) */

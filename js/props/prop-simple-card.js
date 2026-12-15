@@ -453,13 +453,9 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
         <div class="grid-picker-label" id="cvb-grid-picker-label">—</div>
       </div>
       <div class="prop-row">
-        ${checkHTML({ id: 'cvb-imgbg-toggle', label: 'Image background', checked: imgBgOn, blockedWhy: imgBgLocked ? (isLandscape ? 'Not supported for landscape cards yet' : 'Hidden mode already fills the card with the image') : '' })}   <!-- 막힘 = aria-disabled + 까닭 툴팁(태양 §2c · 옛 disabled+흐림) -->
+        ${checkHTML({ id: 'cvb-imgbg-toggle', label: 'Image background', checked: imgBgOn, blockedWhy: imgBgLocked ? (isLandscape ? 'Not supported for landscape cards yet' : 'Hidden mode already fills the card with the image') : '', attrs: imgBgLocked ? '' : 'title="Image fills the card, label on top"' })}   <!-- 막힘 = aria-disabled + 까닭 툴팁(태양 §2c · 옛 disabled+흐림) -->
       </div>
-      <div class="prop-hint" style="margin-top:2px;">${
-        isLandscape ? 'Not supported for landscape cards yet'
-      : textHide    ? 'Hidden mode already fills the card with the image'
-      :               'Image fills the card, label on top'
-      }</div>
+      <!-- #205(T1 6-1 · 현빈 15366) — 체크 밑 힌트 걷음 · 뜻 = 체크 title(막힘이면 blockedWhy 까닭) -->
       <span class="prop-field-label">Label mode</span>
       <div class="prop-row">
         <div class="prop-align-group" id="cvb-label-mode-group">
@@ -551,7 +547,7 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
         <button class="prop-align-btn cvb-grad-preset" data-graddir="180" title="Darker at bottom" style="background:linear-gradient(180deg, transparent, rgba(0,0,0,0.85));">↓</button>
         <button class="prop-align-btn cvb-grad-preset" data-graddir="0" title="Darker at top" style="background:linear-gradient(0deg, transparent, rgba(0,0,0,0.85));">↑</button>
         <button class="prop-align-btn cvb-grad-preset" data-graddir="180" data-grad-strong="1" title="Strong at bottom" style="background:linear-gradient(180deg, transparent 30%, rgba(0,0,0,0.95));">⇊</button>
-        <button class="prop-align-btn cvb-grad-preset" data-graddir="" title="Even dark" style="background:rgba(0,0,0,0.5);">半</button>
+        <button class="prop-align-btn cvb-grad-preset" data-graddir="" title="Even dark" style="background:rgba(0,0,0,0.5);">Even</button>
         </div>
       </div>
       <div class="prop-row" id="cvb-grad-op-row" style="display:${isGradient ? 'flex' : 'none'}">
