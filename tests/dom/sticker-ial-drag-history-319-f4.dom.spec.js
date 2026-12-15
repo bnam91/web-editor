@@ -1,8 +1,8 @@
-/* sticker-ial-drag-history-319-f4 — #319 떠 있는(IAL) sticker 를 끌어 놓으면 이력이 두 칸 쌓여 ⌘Z 한 번이 끌기 전 자리로 안 간다 · 빨 먼저(f4 · 지디 배정 · 탑 261215 · 앱 0)
- *   실측(f4 탐침 probe-f4-v3-hist · ffb3db993 v0.9.14 와 ng 34cb3e99d 같음): 놓기 전 pos 3 → 놓은 뒤 5(칸 둘) → ⌘Z 뒤 4 · 자리 142,78(처음 300,60 아님) = 옛 버릇.
+/* sticker-ial-drag-history-319-f4 — #319 지킴: 떠 있는(IAL) sticker 를 끌어 놓으면 이력 한 칸 · ⌘Z 한 번 = 끌기 전 자리(f4 · 지디 배정 · 탑 261215 · 앱 0)
+ *   옛 «두 칸 · ⌘Z 뒤 142,78» 실측(탐침 probe-f4-v3-hist · ffb3db993·34cb3e99d)과 이 파일 첫 판 K1·K2 빨은 시험 준비 탓이었다(아래 «준비» · d0e632caa) — 지금은 고침 없는 판에서도 초 = 지킴 시험.
  * 칸 — 블럭 하나를 섹션 직속 IAL(300,60 · 이력 한 칸)로 두고 «테두리 안쪽 4px»를 잡아(속 글 span 이 잡지 않게) 끌어 놓는다:
- *   K1 sticker → 섹션 안에 놓기 = 이력 +1 만 · ⌘Z 한 번 = 300,60         ← 지금 빨(×3: 2칸 · 512,256 · ⌘Z 뒤 142,78)
- *   K2 sticker → 섹션 밖 바닥에 놓기 = 이력 +1 만 · ⌘Z 한 번 = 300,60     ← 지금 빨(×3: 2칸 · -62,146 · ⌘Z 뒤 142,78)
+ *   K1 sticker → 섹션 안에 놓기 = 이력 +1 만 · ⌘Z 한 번 = 300,60         ← 지킴(초) · 시험 준비 탓 빨이었음(옛 준비: 2칸 · 512,256 · ⌘Z 뒤 142,78)
+ *   K2 sticker → 섹션 밖 바닥에 놓기 = 이력 +1 만 · ⌘Z 한 번 = 300,60     ← 지킴(초) · 시험 준비 탓 빨이었음(옛 준비: 2칸 · -62,146 · ⌘Z 뒤 142,78)
  *   (K3 frame 섹션 안 → frame-ial-in-section-native-drag-319b-f4.dom.spec.js 로 옮김 · 지디 판 261215)
  *   K4 [대조] frame 같은 끌기(바닥) = +1 · ⌘Z = 300,60                     ← 지금 초(×3)
  *   K5 (#317) IAL 에셋을 섹션 안에서 끌어 섹션 왼 테두리에 걸치게 놓기(커서는 섹션 안 · 블럭 왼끝 < 섹션 왼끝 < 오른끝) = +1 · ⌘Z 한 번 = 300,60
@@ -107,7 +107,7 @@ async function dragDrop(page, kind, where) {
   await histQuiet(page);
 }
 
-for (const [id, kind, where, note] of [['K1', 'sticker', 'in', '지금 빨'], ['K2', 'sticker', 'floor', '지금 빨'], ['K4', 'frame', 'floor', '대조'], ['K5', 'asset', 'edge', '#317']]) {
+for (const [id, kind, where, note] of [['K1', 'sticker', 'in', '지킴 · 시험 준비 탓 빨이었음'], ['K2', 'sticker', 'floor', '지킴 · 시험 준비 탓 빨이었음'], ['K4', 'frame', 'floor', '대조'], ['K5', 'asset', 'edge', '#317']]) {
   test(`${id} ${kind} IAL 끌어 ${where === 'floor' ? '섹션 밖 바닥' : where === 'edge' ? '섹션 테두리에 걸치게' : '섹션 안'}에 놓기 = 이력 +1 만 · ⌘Z 한 번 = 300,60 (${note})`, async ({ page }) => {
     const errs = await scene(page, kind);
     const h0 = (await look(page)).pos;
