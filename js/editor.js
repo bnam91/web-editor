@@ -3495,7 +3495,8 @@ document.addEventListener('keydown', e => {
         const map = JSON.parse(localStorage.getItem('section-fkey-map') || '{}');
         const _fkId = sec.id || sec.dataset.name || '';
         const _unset = map[slot] === _fkId;   // #264 ⓐ 같은 섹션 ⇧F 다시 = 풀기 · ⓑ 다른 섹션 = 그 키 옮김(맵이 키 → 섹션 한 칸이라 덮어쓰면 옛 섹션에서 빠짐)
-        if (_unset) delete map[slot]; else map[slot] = _fkId;
+        if (_unset) delete map[slot];
+        else { Object.keys(map).forEach((k) => { if (map[k] === _fkId) delete map[k]; }); map[slot] = _fkId; }   // ⓐ 한 섹션 한 키(지디 판) — 새로 걸 때만 그 섹션 옛 키 걷음 · 옛 저장(한 섹션 여러 키)은 열 때 안 지움
         localStorage.setItem('section-fkey-map', JSON.stringify(map));
         window.syncSectionFkeyBadges?.();   // #264 ⓒ 레이어 줄 · 우측패널 머리 딱지
         // 등록 피드백: 섹션 레이블 잠깐 강조

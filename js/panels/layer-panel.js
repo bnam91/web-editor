@@ -1039,6 +1039,7 @@ window.buildLayerPanel = buildLayerPanel;
    읽기만 = 옛 localStorage 'section-fkey-map' 그대로(등록·풀기 = js/editor.js keydown · 지운 섹션 걷기 = editor.js forgetSectionFkeys). */
 function sectionFkeyOf(sec) {
   if (!sec) return '';
+  if (window.isEasterEggEnabled && !window.isEasterEggEnabled('fkeyHotkeys')) return '';   // (나) 키 기능 끔 = 딱지 0(keydown 과 같은 문)
   let m = {}; try { m = JSON.parse(localStorage.getItem('section-fkey-map') || '{}') || {}; } catch (_) {}
   return Object.keys(m).filter((k) => m[k] && (m[k] === sec.id || m[k] === sec.dataset?.name)).sort().map((k) => 'F' + k).join(' ');
 }
@@ -1062,9 +1063,7 @@ function syncSectionFkeyBadges() {
   if (!pb) { pb = document.createElement('span'); pb.className = 'tb-badge tb-badge--pill'; pb.dataset.secFkey = '1'; nm.appendChild(pb); }   // 공용 배지(#196 과 같은 꼴)
   pb.textContent = fk;
 }
-window.sectionFkeyOf = sectionFkeyOf;
 window.syncSectionFkeyBadges = syncSectionFkeyBadges;
-window.syncSectionFkeyLayerHeader = syncSectionFkeyLayerHeader;
 window.refreshLayerFrames = refreshLayerFrames;
 window.appendLayerSection = appendLayerSection;
 window.syncLayerActive = syncLayerActive;
