@@ -4,6 +4,9 @@
  *   차림 = 2×1 새 그리드 · r0c0 에 그림 배경(dataset.bgImg=data URL · bgSize cover · bgPos 30% 70% → 앱 그리기 syncFrameBgVars + applyFrameBgImageInline = 패널 «이미지 선택» 쓰기와 같은 두 길)
  *     → r0c0 고름 ⌘C → r0c1 고름 ⌘V   (덧: 열기 복원 길로 차리면 칸 그림이 안 그려졌다(computed none) — 따로 볼 것 · 이 시험 밖)
  *   B1 붙인 칸 r0c1 = 복사한 칸과 dataset.bgImg · bgSize · bgPos · 보이는 그림(계산 background-image url 여부) 같음   ← 지금 빨
+ *   B2 [빨] dataset(bgImg·bgSize·bgPos)만 든 칸(인라인은 background 단축만 · 그림 없음 → style.backgroundImage «initial») 을 열기(serializeProject→applyProjectData) = 그림 그려짐
+ *      자리 짐작 = js/io/save-load.js 열기 복원 «if (ss.dataset.bgImg && !ss.style.backgroundImage)» 가 «initial» 을 빈 것으로 안 봄(지디 판 · 탑 261215)
+ *   B2C [대조] 인라인 그림 든 칸(syncFrameBgVars+applyFrameBgImageInline) 열기 = 그림 그려짐   ← 지금 초
  *   BC [대조] 같은 길로 체크+다크 톤 칸 복사 → 붙인 칸 체크·톤 따라옴(T5-05b 고침)                                     ← 지금 초
  * 안 잰 것: 여러 칸 범위 · 합친 칸 · ⌘Z · 다른 그리드로 붙이기 · 실앱 클립보드.
  */
@@ -66,5 +69,41 @@ test('BC [대조] 체크+다크 톤 칸 ⌘C → 다른 칸 ⌘V = 체크·톤 �
   await copyPaste(page, host);
   const dst = await look(page, host, 1);
   expect({ cls: dst.cls, tone: dst.tone }, '[대조] 붙인 칸 체크·톤 같음').toEqual({ cls: true, tone: 'dark' });
+  expect(errs, '화면 오류 0').toEqual([]);
+});
+
+/* B2 · B2C — 열기 복원 길 */
+async function openScene(page, paintInline) {
+  await page.setViewportSize({ width: 1500, height: 1200 });
+  const errs = await bootApp(page);
+  const host = await page.evaluate(async (paintInline) => {
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+    await window.addSection(); window.deselectAll(); window.selectSection(c.querySelector('.section-block')); window._activeFrame = null;
+    const id = window.addFrameGrid({ cols: 2, rows: 1 });
+    const k = [...document.getElementById(id).children].find((x) => x.dataset.gridCell === 'true' && +x.dataset.gr === 0 && +x.dataset.gc === 0);
+    const cv = document.createElement('canvas'); cv.width = 40; cv.height = 20; const g = cv.getContext('2d'); g.fillStyle = '#33aa66'; g.fillRect(0, 0, 40, 20);
+    Object.assign(k.dataset, { bgImg: cv.toDataURL('image/png'), bgSize: 'cover', bgPos: '30% 70%' });
+    if (paintInline) { window.syncFrameBgVars(k); window.applyFrameBgImageInline(k); }
+    else { k.style.background = '#ffffff'; }   // 인라인 background 단축만(그림 없음) → style.backgroundImage «initial»
+    window.__b2pre = { inl: k.style.backgroundImage };
+    window.deselectAll(); window._activeFrame = null;
+    const o = window.serializeProject(); document.getElementById('canvas').innerHTML = ''; await window.applyProjectData(JSON.parse(o));
+    window.deselectAll(); window._activeFrame = null; document.getElementById(id).scrollIntoView({ block: 'center', behavior: 'instant' }); return id;
+  }, paintInline);
+  await raf(page);
+  return { errs, host, pre: await page.evaluate(() => window.__b2pre) };
+}
+test('B2 [빨] #314 dataset 만 든 칸(인라인 background 단축 · 그림 없음) 열기 = 그림 그려짐', async ({ page }) => {
+  const { errs, host, pre } = await openScene(page, false);
+  expect(pre.inl, '[전제] 열기 전 칸 인라인 backgroundImage = initial(단축이 남김)').toBe('initial');
+  const o = await look(page, host, 0);
+  expect({ bgImg: !!o.bgImg, shown: o.shown }, '#314 열기 — dataset.bgImg 든 칸인데 그림 안 그려짐(save-load.js 열기 복원이 «initial» 을 빈 것으로 안 봄 짐작)').toEqual({ bgImg: true, shown: true });
+  expect(errs, '화면 오류 0').toEqual([]);
+});
+test('B2C [대조] 인라인 그림 든 칸 열기 = 그림 그려짐', async ({ page }) => {
+  const { errs, host, pre } = await openScene(page, true);
+  expect(/url\(/.test(pre.inl) || pre.inl === '' || pre.inl === 'none', `[전제] 열기 전 칸 그림 그리기 됨(인라인 ${pre.inl.slice(0, 20)})`).toBe(true);
+  const o = await look(page, host, 0);
+  expect({ bgImg: !!o.bgImg, shown: o.shown }, '[대조] 인라인 그림 든 칸 열기 = 그림 그려짐').toEqual({ bgImg: true, shown: true });
   expect(errs, '화면 오류 0').toEqual([]);
 });
