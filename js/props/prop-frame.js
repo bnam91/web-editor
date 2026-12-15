@@ -946,11 +946,13 @@ ${_blkTpl}`, { headTools: `
     })));
     for (const ax of ['col', 'row']) {
       const sl = document.getElementById(`ss-grid-${ax}gap-slider`), nb = document.getElementById(`ss-grid-${ax}gap`);
-      const put = (v) => { const n = window.frameGridSetGap?.(ss, ax, v); if (sl) sl.value = n; if (nb) nb.value = n; };
+      /* 15366 5-4 — 0 둘레 ±1 = 0 에 붙음(손만 · API 값 그대로) · 붙임 = change(숫자 칸 Enter·blur · 슬라이더 놓음)에서만 · 키·끌기 중엔 안 붙음(«15» 가 1→0→05 · 네갭 3e0688f8 · 지디 확정) */
+      const put = (v, snap) => { if (snap && Math.abs(+v) <= 1) v = 0; const n = window.frameGridSetGap?.(ss, ax, v); if (sl) sl.value = n; if (nb) nb.value = n; };
+      const done = (e) => { put(e.target.value, true); window.pushHistory?.('그리드 간격'); };
       sl?.addEventListener('input', (e) => put(e.target.value));
       nb?.addEventListener('input', (e) => put(e.target.value));
-      sl?.addEventListener('change', () => window.pushHistory?.('그리드 간격'));
-      nb?.addEventListener('change', () => window.pushHistory?.('그리드 간격'));
+      sl?.addEventListener('change', done);
+      nb?.addEventListener('change', done);
     }
   }
   const _markAlignActive = (id, group) => {
