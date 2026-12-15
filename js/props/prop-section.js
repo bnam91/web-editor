@@ -38,8 +38,10 @@ let _padHintTimer = null;
    ★400ms — 이 수를 두 군데 적지 않으려고 여기 한 줄로 모았다.
    ★변수 이름 명부는 ⛔적지 않는다: sweepPadHintVars 가 `--gdt-pad-` 접두사로 걷는다
      (prop-page.js 그 함수 머리말 — 요소 명부도 같이 없앤 까닭이 적혀 있다). */
+let _padHintHold = null;   // #212 — 칸에 포커스·호버 있는 동안 띠를 붙잡는 그 칸(null = 안 붙잡음)
 function _schedulePadHintClear() {
   clearTimeout(_padHintTimer);
+  if (_padHintHold?.isConnected) return;   // 붙잡은 칸이 패널에 살아 있는 동안 안 거둠 · 패널이 다시 그려져 칸이 빠지면 거둠
   _padHintTimer = setTimeout(() => {
     document.body.classList.remove('gdt-pad-on');
     sweepPadHintVars();
@@ -84,9 +86,15 @@ function _showPadBHint(sec, v) {
 }
 
 
+/* #212 — 숫자칸이 띠를 붙잡고(field) 놓음(null) · 놓을 때 그 칸이 붙잡은 것일 때만 400ms 거둠 · 배선 = 부르는 패널(prop-table.js) */
+function holdPadHint(field, on) {
+  if (on) { _padHintHold = field; return; }
+  if (_padHintHold === field) { _padHintHold = null; _schedulePadHintClear(); }
+}
 /* ★프레임 패널의 「좌우 패딩」도 «같은 띠»를 쓴다(F5) — 사본 없이 이 함수를 그대로 부른다.
    (inner 자리에 프레임을 넘긴다. 그리는 쪽 규칙은 css/editor-canvas.css 에 프레임용 선택자 한 줄이 붙었다.) */
 window._showPadXHint = _showPadXHint;
+window.holdPadHint = holdPadHint;
 window._showPadBHint = _showPadBHint;
 /* 13249 ③(지디 원문 판) — 프레임 «상하» 패딩 띠(새 그리드 칸 · 블럭 배경 감싼 틀) · 문·거두기·타이머 = 위 두 벌과 같은 것(그리기만 · 저장 꼴 0) · 그리는 쪽 css/editor-canvas.css --gdt-pad-t */
 window._showPadTHint = (el, v) => {
