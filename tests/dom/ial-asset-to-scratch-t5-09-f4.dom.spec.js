@@ -43,9 +43,7 @@ async function setup(page) {
     ab.style.left = '300px'; ab.style.top = '60px'; ab.dataset.offsetX = '300'; ab.dataset.offsetY = '60';   // s0pos 재현 자리(처음 left 300)
     window.deselectAll?.();
   }, SEC);
-  await page.waitForTimeout(300);
-  const pre = await state(page, 'abI');
-  expect(pre, '전제 — abI 는 섹션 직속 떠 있는 에셋').toMatchObject({ inCanvas: true, parentId: 'sM', pos: 'absolute', overlayBlock: 'true', left: 300, top: 60 });
+  await expect.poll(() => state(page, 'abI'), { message: '전제 — abI 는 섹션 직속 떠 있는 에셋' }).toMatchObject({ inCanvas: true, parentId: 'sM', pos: 'absolute', overlayBlock: 'true', left: 300, top: 60 });
   return errs;
 }
 const state = (page, id) => page.evaluate((id) => {
@@ -61,19 +59,21 @@ async function floorPt(page) {
   return [p.x, p.y];
 }
 async function drag(page, from, to, { click = false } = {}) {
-  if (click) { await page.mouse.click(from[0], from[1]); await page.waitForTimeout(150); }
+  if (click) { await page.mouse.click(from[0], from[1]); await page.waitForFunction(([x, y]) => document.elementFromPoint(x, y)?.closest('.asset-block')?.classList.contains('selected'), from); }
   await page.mouse.move(from[0], from[1]); await page.mouse.down();
   for (let i = 1; i <= 20; i++) await page.mouse.move(from[0] + (to[0] - from[0]) * i / 20, from[1] + (to[1] - from[1]) * i / 20);
-  await page.mouse.up(); await page.waitForTimeout(300);
+  await page.mouse.up();
 }
+/* 놓기가 끝남 = abI 가 캔버스에서 빠졌거나 처음 자리(300·60)에서 움직임 — 고정 대기 대신(dom-fixed-wait-census) */
+const settled = (page) => page.waitForFunction(() => { const b = document.getElementById('abI'); return !b?.closest('#canvas') || parseFloat(b.style.left) !== 300 || parseFloat(b.style.top) !== 60; });
 
 test('S1 ★IAL 에셋을 섹션 밖 바닥에 끌어 놓으면 스크래치로 옮겨진다(섹션 자식 아님 · 항목 +1) — 지금 꼴 «같은 섹션 · left 음수» 아님', async ({ page }) => {
   const errs = await setup(page);
   const s0 = await state(page, 'abI');
   await drag(page, await center(page, 'abI'), await floorPt(page), { click: true });
-  const s1 = await state(page, 'abI');
-  expect({ inSection: s1.inSection, stuckOffLeft: s1.inSection && s1.left < 0, left: s1.inSection ? s1.left : null }, '지금 꼴 — 같은 섹션에 남고 left 음수(안 보임)')
+  await expect.poll(async () => { const s = await state(page, 'abI'); return { inSection: s.inSection, stuckOffLeft: s.inSection && s.left < 0, left: s.inSection ? s.left : null }; }, { message: '지금 꼴 — 같은 섹션에 남고 left 음수(안 보임)' })
     .toEqual({ inSection: false, stuckOffLeft: false, left: null });
+  const s1 = await state(page, 'abI');
   expect(s1.inCanvas, '캔버스에서 빠짐').toBe(false);
   expect(s1.scratch, '스크래치 항목 +1').toBe(s0.scratch + 1);
   expect(errs).toEqual([]);
@@ -84,6 +84,7 @@ test('S2 대조 — 같은 끌기를 섹션 안에 놓으면 그대로 섹션 �
   const s0 = await state(page, 'abI');
   const to = await page.evaluate(() => { const r = document.getElementById('gM2').getBoundingClientRect(); return [r.left + r.width / 2, r.top + 150]; });
   await drag(page, await center(page, 'abI'), to, { click: true });
+  await settled(page);
   const s1 = await state(page, 'abI');
   expect({ parentId: s1.parentId, pos: s1.pos, scratch: s1.scratch, moved: s1.left !== s0.left || s1.top !== s0.top })
     .toEqual({ parentId: 'sM', pos: 'absolute', scratch: s0.scratch, moved: true });
@@ -95,10 +96,10 @@ test('S3 지킴 — 바닥에 놓은 뒤 ⌘Z 한 번 = 처음 자리(부모·le
   const errs = await setup(page);
   const s0 = await state(page, 'abI');
   await drag(page, await center(page, 'abI'), await floorPt(page), { click: true });
+  await settled(page);
   await page.evaluate(() => { window.deselectAll?.(); document.activeElement?.blur?.(); });
-  await page.keyboard.press('Meta+z'); await page.waitForTimeout(400);
-  const s2 = await state(page, 'abI');
-  expect({ parentId: s2.parentId, pos: s2.pos, left: s2.left, top: s2.top, scratch: s2.scratch })
+  await page.keyboard.press('Meta+z');
+  await expect.poll(async () => { const s2 = await state(page, 'abI'); return { parentId: s2.parentId, pos: s2.pos, left: s2.left, top: s2.top, scratch: s2.scratch }; })
     .toEqual({ parentId: 'sM', pos: 'absolute', left: s0.left, top: s0.top, scratch: s0.scratch });
   expect(errs).toEqual([]);
 });
