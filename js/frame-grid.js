@@ -273,15 +273,17 @@ function _seedCell(k, src) {
   for (const [key, v] of Object.entries(src.dataset)) if (!_CELL_PLACE_KEYS.has(key)) k.dataset[key] = v;
   _copyCellDeco(k, src);   // T5-05(네갭 ①) — 패널 피커 길도 딸린 클래스(sec-bg-empty · has-bg-opacity) 같이 · dataset 은 위 줄이 이미 다 베낌
 }
-/* #313(갈래 D) — 피커·열 수 칸으로 늘린 새 «열» 칸 = 같은 행 옛 맨 끝 열 칸 꾸밈(새 행 _newRowSeed 와 같은 뜻 · 옛: ensureFrameGridCells 맨 칸) · 새 행과 겹친 모서리 칸은 둘 다 못 찾아 손 0 */
+/* #313(갈래 D) — 피커·열 수 칸으로 늘린 새 «열» 칸 = 같은 행 옛 맨 끝 열 칸 꾸밈(새 행 _newRowSeed 와 같은 뜻 · 옛: ensureFrameGridCells 맨 칸)
+   src = 지금 DOM 의 그 자리 칸 — 새 행 ∩ 새 열 모서리 칸도 seed.copy 가 먼저 꾸민 같은 행 끝 열 칸을 따름(지디 판 · «늘린 칸 = 옆 꼴») */
 function _newColCopy(host, g, C) {
   const lc = g.cols.length - 1;
   if (C <= g.cols.length) return;
-  for (const k of host.children) {
-    if (!isFrameGridCell(k) || +k.dataset.gc <= lc) continue;
-    const r = +k.dataset.gr;
-    const src = g.cells.find(o => o.el.isConnected && o.c <= lc && lc < o.c + o.cs && o.r <= r && r < o.r + o.rs);
-    if (src) _seedCell(k, src.el);
+  const cells = [...host.children].filter(isFrameGridCell);
+  const at = (o, r) => +o.dataset.gc <= lc && lc < +o.dataset.gc + (+o.dataset.gcs || 1) && +o.dataset.gr <= r && r < +o.dataset.gr + (+o.dataset.grs || 1);
+  for (const k of cells) {
+    if (+k.dataset.gc <= lc) continue;
+    const src = cells.find(o => at(o, +k.dataset.gr));
+    if (src) _seedCell(k, src);
   }
 }
 
