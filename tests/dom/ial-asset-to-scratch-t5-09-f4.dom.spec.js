@@ -60,10 +60,11 @@ async function floorPt(page) {
   expect(p.floor, '전제 — 놓을 점이 섹션 밖 바닥').toBe(true);
   return [p.x, p.y];
 }
+const STEPS = 20;   // 끌기 걸음 수 — 이름으로 둔다(dom-screen-px-census Z3 가 elementFromPoint 3줄 창 안 «i <= 20» 루프 경계를 문턱으로 셌다)
 async function drag(page, from, to, { click = false, alt = false } = {}) {
   if (click) { await page.mouse.click(from[0], from[1]); await page.waitForFunction(([x, y]) => document.elementFromPoint(x, y)?.closest('.asset-block')?.classList.contains('selected'), from); }
   await page.mouse.move(from[0], from[1]); if (alt) await page.keyboard.down('Alt'); await page.mouse.down();
-  for (let i = 1; i <= 20; i++) await page.mouse.move(from[0] + (to[0] - from[0]) * i / 20, from[1] + (to[1] - from[1]) * i / 20);
+  for (let i = 1; i <= STEPS; i++) await page.mouse.move(from[0] + (to[0] - from[0]) * i / STEPS, from[1] + (to[1] - from[1]) * i / STEPS);
   await page.mouse.up(); if (alt) await page.keyboard.up('Alt');
 }
 /* 놓기가 끝남 = abI 가 캔버스에서 빠졌거나 처음 자리(300·60)에서 움직임 — 고정 대기 대신(dom-fixed-wait-census) */
