@@ -79,17 +79,24 @@ function enterImageEditMode(ab, opts = {}) {
   if (ab.dataset.imgW) {
     applyImageTransform(ab);
   } else {
-    const ratio = (img.naturalWidth / img.naturalHeight) || 1;
-    const initW = frameW;
+    /* #256(T2-15510-28) — 첫 진입 = «보이던 그대로»(Figma 크롭 꼴): 맞춤(cover·contain)이 그리던 크기·자리에서 시작한다.
+       옛 판은 늘 너비맞춤(initW = frameW)이라 cover 로 잘려 보이던 그림이 더블클릭 한 번에 작아졌다. 그 밖 맞춤(fill·none)·크기 모름 = 옛 너비맞춤. */
+    const nw = img.naturalWidth, nh = img.naturalHeight, ratio = (nw / nh) || 1;
+    const cs = getComputedStyle(img), fit = cs.objectFit;
+    const s = (nw && nh && frameW && frameH) ? (fit === 'cover' ? Math.max(frameW / nw, frameH / nh) : fit === 'contain' ? Math.min(frameW / nw, frameH / nh) : 0) : 0;
+    const initW = s ? nw * s : frameW;
     const initH = initW / ratio;
+    const [px, py] = String(cs.objectPosition || '50% 50%').split(/\s+/).map((v) => (/%$/.test(v) ? parseFloat(v) / 100 : 0.5));
+    const initX = s ? (frameW - initW) * px : 0;
+    const initY = s ? (frameH - initH) * (py ?? 0.5) : (frameH - initH) / 2;
     img.style.position  = 'absolute';
     img.style.width     = initW + 'px';
     img.style.height    = 'auto';
-    img.style.left      = '0px';
-    img.style.top       = ((frameH - initH) / 2) + 'px';
+    img.style.left      = initX + 'px';
+    img.style.top       = initY + 'px';
     ab.dataset.imgW = initW;
-    ab.dataset.imgX = 0;
-    ab.dataset.imgY = (frameH - initH) / 2;
+    ab.dataset.imgX = initX;
+    ab.dataset.imgY = initY;
   }
   img.style.objectFit = 'fill'; // 편집 모드 중 스케일 반영
   img.draggable = false;
