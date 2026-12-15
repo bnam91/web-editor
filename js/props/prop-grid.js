@@ -4295,7 +4295,7 @@ export function showGridProperties(block, addrArg) {
             <rect x="1" y="2" width="4.5" height="8" rx="1"/><rect x="6.5" y="2" width="4.5" height="8" rx="1"/>
           </svg>`,
       name: block.dataset.layerName,
-      defaultName: 'Grid Block',
+      defaultName: block.dataset.ifgPreset ? 'Infographic Block' : 'Grid Block',   // #261 — 인포그래픽(data-ifg-preset) 머리 = 넣는 단추 글
       crumb: window.getBlockBreadcrumb ? window.getBlockBreadcrumb(block) : '',
       id: block.id,
     }) + `
