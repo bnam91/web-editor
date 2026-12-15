@@ -168,11 +168,24 @@ export function applySectionLayers(sec) {
   const live = lifted.filter((u) => flowLayerK(u) > 0);
   live.forEach((u) => _homeOf.set(u, sec));
   lifted.forEach((u) => { if (!live.includes(u)) _dropLayer(u); });
-  const ks = [...new Set(live.map(flowLayerK))].sort((a, b) => a - b), base = 80 - 2 * ks.length;
+  const ks = [...new Set(live.map(flowLayerK))].sort((a, b) => a - b);
+  /* zfront ③ — 같은 칸(k)에 흐름 단위가 여럿이면 DOM 순서대로 한 칸씩 위(새로 넣은 것이 뒤 = 위) · 칸마다 하나면 옛 값 그대로(바이트 무변) */
+  const byK = new Map(ks.map((k) => [k, live.filter((u) => flowLayerK(u) === k)]));
+  const span = ks.reduce((n, k) => n + 1 + byK.get(k).length, 0);
+  const floor = (b) => 80 - span + ks.slice(0, b).reduce((n, k) => n + 1 + byK.get(k).length, 0);   // 칸 b(아래 흐름 층 b 개)의 떠 있는 것 z
   const band = (i) => ks.filter((k) => k < i).length;   // 떠 있는 것 i 아래에 낀 흐름 층 수
-  ovs.forEach((o, ix) => { const z = base + 2 * band(ix + 1);
+  ovs.forEach((o, ix) => { const z = floor(band(ix + 1));
     if (z === 80) o.style.removeProperty('--ovz'); else if (o.style.getPropertyValue('--ovz') !== String(z)) o.style.setProperty('--ovz', String(z)); });
-  live.forEach((u) => { const z = String(base + 2 * band(flowLayerK(u)) + 1); if (u.style.getPropertyValue('--flz') !== z) u.style.setProperty('--flz', z); });   // 떠 있는 것 k(같은 칸) 바로 위 · k+1 아래
+  ks.forEach((k) => byK.get(k).forEach((u, i) => { const z = String(floor(band(k)) + 1 + i); if (u.style.getPropertyValue('--flz') !== z) u.style.setProperty('--flz', z); }));   // 떠 있는 것 k(같은 칸) 바로 위 · k+1 아래
+}
+/** zfront ③(지디 판) — 층 올린 흐름이 있는 섹션에 새로 든 흐름 단위 = 맨 위 칸에 붙여 그 섹션 맨 위로 · 층 표식 없는 섹션은 옛대로(무접촉) */
+export function liftNewFlowUnit(el) {
+  const u = flowLayerUnitOf(el); if (!u || u !== el || u.dataset.zLayer) return;   // 새 것 자신이 흐름 단위일 때만(프레임 안에 든 것은 그 프레임 층을 안 건드림)
+  const sec = u.closest('.section-block'), inner = sec?.querySelector(':scope > .section-inner');
+  const top = [...(inner?.querySelectorAll(':scope > [data-z-layer]') || [])].filter((x) => x !== u).sort((a, b) => flowLayerK(b) - flowLayerK(a))[0];
+  if (!top || !flowLayerK(top)) return;
+  u.dataset.zLayer = top.dataset.zLayer;
+  applySectionLayers(sec);
 }
 /** 문서 전체 맞춤(pushHistory 머리 · 리뷰 r1 M1·M2) — 섹션 직속 흐름이 아니게 된 단위(⌘G·띄우기)는 층을 지우고, 층·칸 값이 있는 섹션만 다시 낸다. 키 없는 문서는 아무것도 안 쓴다 */
 export function reconcileLayers() {
@@ -1398,7 +1411,7 @@ if (typeof document !== 'undefined') {
 /* classic script / 타 모듈용 전역 — 이름은 «옛 이름 그대로» 유지한다(block-drag.js 가 부른다). */
 if (typeof window !== 'undefined') {
   window._bindOverlayMoveDrag = bindFloatMoveDrag;
-  window.OverlayFloat = { flowLayerUnitOf, flowLayerK, flowOverlaps, planFlowLayer, setFlowLayer, applySectionLayers, reconcileLayers, holdLayerAnchors, passLayerAnchor, posElOf, isFloat, floatHostOf, rehomeStrayFloat, syncPanelXY: _syncPanelXY, foldEmptyReturnRow, enterFloat, exitFloat, bindFloatMoveDrag, wireFloatToggle, wireFloatPosition, wireFloatAlign, floatPositionRowHTML };
+  window.OverlayFloat = { flowLayerUnitOf, flowLayerK, flowOverlaps, planFlowLayer, setFlowLayer, applySectionLayers, liftNewFlowUnit, reconcileLayers, holdLayerAnchors, passLayerAnchor, posElOf, isFloat, floatHostOf, rehomeStrayFloat, syncPanelXY: _syncPanelXY, foldEmptyReturnRow, enterFloat, exitFloat, bindFloatMoveDrag, wireFloatToggle, wireFloatPosition, wireFloatAlign, floatPositionRowHTML };
   /* ★1020t2f3 — 스티커 끌기(classic script js/sticker-select.js)가 오버레이와 «같은 탄성 곡선»을 쓰게 낸다.
      ⛔사본을 만들지 않는다 — 곡선이 둘이면 손맛이 조용히 갈라진다(T-068 이 이동·크기조절을 한 벌로 묶은 까닭과 같다). */
   window.OverlayFloat.elastic = { clamp: _elasticClampToSection, axisInverse: _elasticAxisInverse, zoneScreenPx: OVERLAY_RESIST_ZONE_SCREEN_PX };
