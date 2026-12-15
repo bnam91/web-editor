@@ -53,14 +53,19 @@ async function dimCheck(page, tag, sel, state, keys, clickSel = sel) {
   const v0 = await valOf(page, sel), s0 = await state(), n0 = await nBlocks(page);
   await page.mouse.click(px, py); await raf(page);
   const foc = await page.evaluate((s) => { const a = document.activeElement, e = document.querySelector(s); return { active: a ? `${a.tagName}#${a.id}` : null, on: !!e && (a === e || e.contains(a)), aria: !!a?.closest?.('[aria-disabled="true"]') }; }, sel);
+  /* 맨 글자 단축키 = editor.js keydown 이 받는 쪽 — 받는 쪽(e.target)이 칸(INPUT·SELECT)이면 단축키 갈래가 빠진다(입력칸 가드). 블럭 고름 중엔 T 가 블럭 몫으로 먹혀 블럭 수만으론 못 잼(probe) */
+  await page.evaluate(() => { window.__kt = []; window.__ktH = (e) => { if (e.key === 'v' || e.key === 't') window.__kt.push(`${e.target.tagName}#${e.target.id}`); }; window.addEventListener('keydown', window.__ktH, true); });
   await page.keyboard.press('v'); await page.keyboard.press('t'); await raf(page);
+  const kt = await page.evaluate(() => { window.removeEventListener('keydown', window.__ktH, true); return window.__kt; });
   const n1 = await nBlocks(page);
   for (const k of keys) await page.keyboard.press(k);
   await raf(page);
   const v1 = await valOf(page, sel), s1 = await state();
-  console.log(`${tag} DIM`, JSON.stringify({ hit, foc, n0, n1, v0, v1, same: s0 === s1 }));
+  console.log(`${tag} DIM`, JSON.stringify({ hit, foc, kt, n0, n1, v0, v1, same: s0 === s1 }));
   expect.soft(foc.on, `★${tag} 흐린 칸 누름 = 포커스 받음(지금 ${foc.active})`).toBe(true);
-  expect.soft(n1, `★${tag} 흐린 칸에서 v·t = 단축키 안 탐(블럭 수 그대로 ${n0})`).toBe(n0);
+  const fieldId = /^#[\w-]+$/.test(sel) ? sel.slice(1) : '';   // 긴 선택자(④)면 태그만 봄
+  expect.soft(kt.length === 2 && kt.every((k) => /^(INPUT|SELECT|TEXTAREA)#/.test(k) && (!fieldId || k.endsWith('#' + fieldId))), `★${tag} 흐린 칸에서 v·t = 칸이 받음(단축키 안 탐 · 받은 쪽 ${JSON.stringify(kt)})`).toBe(true);
+  expect.soft(n1, `[지킴] ${tag} v·t 뒤 블럭 수 그대로 ${n0}`).toBe(n0);
   expect.soft(foc.on && foc.aria, `★${tag} 포커스 자리 aria-disabled=true(자기·조상)`).toBe(true);
   expect.soft(hit.title.length > 0, `★${tag} 누른 자리(${hit.at}) = 까닭 title 보임`).toBe(true);
   expect.soft(v1, `[지킴] ${tag} 칸 값 안 바뀜`).toBe(v0);
@@ -72,8 +77,8 @@ async function liveCheck(page, tag, sel, state, keys) {
   const pre = await page.evaluate((s) => { const e = document.querySelector(s); return e ? { disabled: !!e.disabled, aria: !!e.closest('[aria-disabled="true"]') } : null; }, sel);
   expect(pre && !pre.disabled && !pre.aria, `[양성대조 전제] ${tag} ${sel} 안 흐림 ${JSON.stringify(pre)}`).toBe(true);
   const s0 = await state();
-  await page.locator(sel).first().click(); await raf(page);
-  for (const k of keys) await page.keyboard.press(k);
+  if (typeof keys === 'function') await keys();
+  else { await page.locator(sel).first().click(); await raf(page); for (const k of keys) await page.keyboard.press(k); }
   await raf(page);
   const s1 = await state();
   console.log(`${tag} LIVE`, JSON.stringify({ s0: String(s0).slice(0, 80), s1: String(s1).slice(0, 80) }));
@@ -141,9 +146,11 @@ test('#176 ④ 태그 묶음 못 쓰는 칸(Typography = disabled)', async ({ pa
 
 test('#176 ⑤ 그리드 Width sizing(떠 있음 = disabled)', async ({ page }) => {
   const errs = await bootApp(page); await fresh(page);
-  const st = (id) => () => page.evaluate((i) => { const d = document.getElementById(i).dataset; return JSON.stringify([d.gridWidth ?? null, d.gridWidthAuto ?? null, d.fbW ?? null]); }, id);
+  const st = (id) => () => page.evaluate((i) => { const b = document.getElementById(i); return JSON.stringify({ ...b.dataset, _w: b.style.width }); }, id);
   const live = await add(page, 'window.addGridBlock()', '.grid-block');
-  await liveCheck(page, '⑤', '#grd-width-mode', st(live), ['ArrowDown', 'Enter']);
+  await liveCheck(page, '⑤', '#grd-width-mode', st(live), async () => {
+    const other = await page.evaluate(() => [...document.getElementById('grd-width-mode').options].find((o) => !o.selected)?.value);
+    await page.locator('#grd-width-mode').selectOption(other); await raf(page); });
   const id = await add(page, 'window.addGridBlock()', '.grid-block', "const m = await import('/js/overlay-float.js'); m.enterFloat(m.posElOf(b));");
   expect(await page.evaluate((i) => document.getElementById(i).dataset.overlayBlock, id), '[전제] ⑤ 그리드 떠 있음').toBe('true');
   await dimCheck(page, '⑤', '#grd-width-mode', st(id), ['ArrowDown', 'ArrowUp', 'Enter']);
@@ -170,11 +177,11 @@ test('#176 ⑦ 단순 카드 아이콘 Fill hex(Transparent = 흐림)', async ({
   const errs = await bootApp(page); await fresh(page);
   const ICON = "b.dataset.iconMode = 'true'; window.renderCanvas?.(b);";
   const live = await card(page, ICON);
-  await liveCheck(page, '⑦', '#cvb-iconbg-hex', () => cardState(live)(page), typed('12ab34'));
+  await liveCheck(page, '⑦', '#cvb-iconbg-hex', () => page.evaluate((i) => JSON.stringify({ ...document.getElementById(i).dataset }), live), typed('#12ab34'));
   const id = await card(page, ICON);
   await toTabOf(page, '#cvb-iconbg-transparent-btn'); await page.locator('#cvb-iconbg-transparent-btn').click(); await raf(page);
   expect(await page.evaluate(() => document.getElementById('cvb-iconbg-hex')?.getAttribute('aria-disabled')), '[전제] ⑦ Transparent 누름 = hex 흐림').toBe('true');
-  await dimCheck(page, '⑦', '#cvb-iconbg-hex', () => cardState(id)(page), typed('12ab34'));
+  await dimCheck(page, '⑦', '#cvb-iconbg-hex', () => page.evaluate((i) => JSON.stringify({ ...document.getElementById(i).dataset }), id), typed('#12ab34'));
   expect.soft(errs, errs.join(' | ')).toEqual([]);
 });
 
