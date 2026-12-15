@@ -409,14 +409,35 @@ export function frameGridSetRowHeight(host, r, v) {
   return t;
 }
 
+/* #316 — 행마다 내용 최소 높이(px): 행 track 을 잠깐 다 auto · 호스트 min-height 0 으로 두고 그려진 track 을 잼(경계 끌기 rowFloor 와 같은 잼 · 되돌림) */
+function _rowContentMins(host, n) {
+  const tpl = host.style.gridTemplateRows, mh = host.style.minHeight;
+  host.style.gridTemplateRows = Array(n).fill('auto').join(' '); host.style.minHeight = '0px';
+  const v = _px(getComputedStyle(host).gridTemplateRows);
+  host.style.gridTemplateRows = tpl; host.style.minHeight = mh;
+  return v;
+}
 /** 크기 손잡이(대조표 #1 · overlay-handles.js) — 쥔 때 그려진 행 높이 rows0(px)를 합이 +dH 가 되게 비례로 px track 에 쓴다(행마다 칸 최소 높이~상한).
  *  호스트 height 는 안 쓴다 — 높이는 행이 정한다(update_frame_block 거절과 같은 뜻). ⌘Z 는 부르는 쪽(손잡이 arm·pushHistory). */
 export function frameGridScaleRows(host, rows0, dH) {
   if (!isFrameGridHost(host) || !Array.isArray(rows0) || rows0.length !== readFrameGrid(host).rows.length) return null;
   const sum = rows0.reduce((a, b) => a + b, 0);
-  const f = sum > 0 ? Math.max(0, sum + dH) / sum : 1;
   /* T5-01 #275 — 바닥 = min(칸 최소, 그 행 쥔 때 값): 쥔 때 이미 최소보다 낮던 행(옛 문서 21px 등)이 첫 끌기에 최소로 뛰지 않고 비율대로만 */
-  const rows = rows0.map(t => `${Math.min(FRAME_GRID_ROW_H_MAX, Math.max(Math.min(FRAME_GRID_CELL_MIN_H, Math.round(t)), Math.round(t * f)))}px`);
+  let lo = rows0.map((t) => Math.min(FRAME_GRID_CELL_MIN_H, Math.round(t)));
+  /* #316(갈래 D) — 줄일 때 행 바닥 = 그 행 내용 최소(track 은 minmax(px, auto) 라 내용보다 낮게 써도 안 줆) · 쥔 때 값은 안 넘음 */
+  if (dH < 0) { const cm = _rowContentMins(host, rows0.length); lo = lo.map((l, i) => Math.min(Math.round(rows0[i]), Math.max(l, cm[i] || 0))); }
+  /* 비례 · 바닥에 닿은 행은 바닥에 묶고 남은 몫을 나머지 행이 비례로(합 = 쥔 합 + dH · 다 묶이면 바닥 합) — #316 «끈 만큼 줆» */
+  const T = Math.max(0, sum + dH), fixed = new Set();
+  let f = 1;
+  for (let n = 0; n <= rows0.length; n++) {
+    let fs = 0, fx = 0;
+    rows0.forEach((t, i) => { if (fixed.has(i)) fx += lo[i]; else fs += t; });
+    f = fs > 0 ? Math.max(0, T - fx) / fs : 1;
+    const hit = rows0.map((t, i) => (!fixed.has(i) && t * f < lo[i] ? i : -1)).filter((i) => i >= 0);
+    if (!hit.length) break;
+    hit.forEach((i) => fixed.add(i));
+  }
+  const rows = rows0.map((t, i) => `${Math.min(FRAME_GRID_ROW_H_MAX, fixed.has(i) ? lo[i] : Math.max(lo[i], Math.round(t * f)))}px`);
   host.dataset.gridRows = JSON.stringify(rows.map(s => ({ s })));
   _settleCells(host); applyFrameGrid(host);
   return rows;
