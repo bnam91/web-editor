@@ -1,0 +1,25 @@
+/* rp-242-card-img-dblclick-edit-f5.dom.spec.js — 우측패널 RP-NEXT15 #242(T2-15510-14 «카드 이미지 영역 더블클릭하면 에셋블럭처럼 이미지 크기 조절») 빨 먼저 · 시험 손 f5 ≠ 고칠 손 f3 · 앱 0 · ng 92919bf5d 위
+ *   자 = 에셋 블럭 더블클릭 편집 꼴(#257 EDIT-SHAPE 실측: .img-boundary · .img-corner-handle 넷 · .img-edge-handle 넷) — 카드 그림(.cvb-card-img)을 더블클릭해도 그 손잡이가 뜸
+ *   자리 짐작 = blocks/canvas-block.js _paintCardImage / _bindCvbImgDrag · image-handling.js:60 enterImageEditMode
+ *   [지킴] 카드 그림 그대로(background-image 그 그림) */
+const { test, expect } = require('@playwright/test');
+const { openBlock, raf } = require('./_golden0915.js');
+
+test('#242 카드 그림 더블클릭 = 에셋처럼 크기 조절 손잡이', async ({ page }) => {
+  const errs = await openBlock(page, 'addCanvasBlock()', 'canvas-block'); await raf(page);
+  const src = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 400; c.height = 300; const g = c.getContext('2d'); g.fillStyle = '#10b981'; g.fillRect(0, 0, 400, 300); return c.toDataURL('image/png'); });
+  const m = await page.evaluate((s) => { const b = window.__gT; window.cvbSetCardImages(b, [0], s); const d = b.querySelector('.cvb-card-img'); if (!d) return { root: `${b.tagName}.${b.className}`, img: false };
+    d.scrollIntoView({ block: 'center' }); const r = d.getBoundingClientRect(); return { root: `${b.tagName}.${b.className}`, id: b.id, img: true, x: r.left + r.width / 2, y: r.top + r.height / 2, w: Math.round(r.width), h: Math.round(r.height), bg: !!d.style.backgroundImage }; }, src);
+  console.log('CVB-SHAPE', JSON.stringify(m));
+  expect(m.img && m.bg, '[전제] 카드 0 그림(.cvb-card-img · background-image) 있음').toBe(true);
+  await page.mouse.click(m.x, m.y); await raf(page);
+  await page.mouse.dblclick(m.x, m.y); await page.waitForTimeout(600); await raf(page);
+  const r = await page.evaluate(() => { const vis = (s) => [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden').length;
+    return { corner: vis('.img-corner-handle'), edge: vis('.img-edge-handle'), boundary: vis('.img-boundary'), editing: document.querySelectorAll('.img-editing').length }; });
+  console.log('CVB-EDIT', JSON.stringify(r));
+  expect.soft(r.corner, '★카드 그림 더블클릭 = 모서리 손잡이 넷(에셋 편집 꼴 · #242)').toBe(4);
+  expect.soft(r.edge, '★변 손잡이 넷(에셋 편집 꼴)').toBe(4);
+  expect.soft(r.boundary, '★그림 경계 상자(.img-boundary) 보임').toBeGreaterThanOrEqual(1);
+  expect.soft(await page.evaluate((i) => !!document.getElementById(i)?.querySelector('.cvb-card-img')?.style.backgroundImage, m.id), '[지킴] 카드 그림 그대로').toBe(true);
+  expect.soft(errs, errs.join(' | ')).toEqual([]);
+});
