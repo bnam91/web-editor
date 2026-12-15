@@ -4855,6 +4855,20 @@ function clearSelectionMarks(root) {
 }
 window.clearSelectionMarks = clearSelectionMarks;
 
+/* #320(지디 261215 · 기준 Figma) — 편집 중 글 «안»에서 누르고 글 틀 «밖»에서 놓은 끌기(글자 고르기)의 click 은 고름 바꾸기로 안 쓴다.
+   그 click 은 누름·놓음 공통 조상(.sld-cell · .section-inner …)에 떨어져 그쪽 click 처리기(block-drag.js 칸 click 등)가 deselectAll → 편집이 풀렸다(칸 안·밖 공통 꼴).
+   window 캡처 = 앱 click 처리기보다 먼저(아래 [P-R2] 팬 삼키기와 같은 자리) · 누름마다 새로 · 누른 글 «안» click(보통 클릭)은 그대로. 시험: tests/dom/slide-cell-text-gap-press-320-f3.dom.spec.js */
+let _editPressFrom = null;
+window.addEventListener('mousedown', (e) => {
+  const ce = e.button === 0 ? e.target.closest?.('[contenteditable="true"]') : null;
+  _editPressFrom = ce && ce.closest('.editing') ? ce : null;
+}, true);
+window.addEventListener('click', (e) => {
+  const from = _editPressFrom; _editPressFrom = null;
+  if (!from || !from.isConnected || !from.isContentEditable || from.contains(e.target)) return;
+  e.stopPropagation();
+}, true);
+
 function deselectAll() {
   clearMultiSel();
   window.frameGridClearPicks?.();   // 13249 중1 — 고름을 새로 시작하는 길(레이어 맨클릭 등)이면 여러 칸 PICK 도 풂(남으면 다음 패널 입력이 옛 칸들로 퍼짐) · ⌘Z 되살림은 이 뒤 fgPicks 로 다시 붙임
