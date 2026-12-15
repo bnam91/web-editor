@@ -3,7 +3,7 @@
  * 칸 — 블럭 하나를 섹션 직속 IAL(300,60 · 이력 한 칸)로 두고 «테두리 안쪽 4px»를 잡아(속 글 span 이 잡지 않게) 끌어 놓는다:
  *   K1 sticker → 섹션 안에 놓기 = 이력 +1 만 · ⌘Z 한 번 = 300,60         ← 지금 빨(×3: 2칸 · 512,256 · ⌘Z 뒤 142,78)
  *   K2 sticker → 섹션 밖 바닥에 놓기 = 이력 +1 만 · ⌘Z 한 번 = 300,60     ← 지금 빨(×3: 2칸 · -62,146 · ⌘Z 뒤 142,78)
- *   K3 [대조로 넣음] frame 같은 끌기(섹션 안) = +1 · ⌘Z = 300,60          ← ★지금 빨(실측 75c904b83 ×3: 2칸 · 놓은 자리 310,69 · ⌘Z 뒤 310,69 그대로) — 대조가 못 됨 · 판 기다림
+ *   (K3 frame 섹션 안 → frame-ial-in-section-native-drag-319b-f4.dom.spec.js 로 옮김 · 지디 판 261215)
  *   K4 [대조] frame 같은 끌기(바닥) = +1 · ⌘Z = 300,60                     ← 지금 초(×3)
  * 잼: 자리 = sticker 는 data-x/y(진실 · 지디 판 261215 — 놓을 때도 읽을 때도) · frame·에셋은 style.left/top. 이력 = window.getHistoryTip().pos. 놓은 뒤 «이력이 멎음»(연속 rAF 여섯 번 seq·len 그대로)까지 기다린 뒤 센다 — 늦게 오는 둘째 칸을 놓치지 않게.
  *   바닥 점 = 줌 가라앉음 뒤 «끌던 블럭·손잡이 뺀 첫 요소 = #canvas-wrap» 인 점(T5-09 와 같은 뜻) · 놓기 직전 다시 잰다(아니면 FLOOR-MOVED).
@@ -84,7 +84,7 @@ async function dragDrop(page, kind, where) {
   await histQuiet(page);
 }
 
-for (const [id, kind, where, note] of [['K1', 'sticker', 'in', '지금 빨'], ['K2', 'sticker', 'floor', '지금 빨'], ['K3', 'frame', 'in', '대조'], ['K4', 'frame', 'floor', '대조']]) {
+for (const [id, kind, where, note] of [['K1', 'sticker', 'in', '지금 빨'], ['K2', 'sticker', 'floor', '지금 빨'], ['K4', 'frame', 'floor', '대조']]) {
   test(`${id} ${kind} IAL 끌어 ${where === 'floor' ? '섹션 밖 바닥' : '섹션 안'}에 놓기 = 이력 +1 만 · ⌘Z 한 번 = 300,60 (${note})`, async ({ page }) => {
     const errs = await scene(page, kind);
     const h0 = (await look(page)).pos;
