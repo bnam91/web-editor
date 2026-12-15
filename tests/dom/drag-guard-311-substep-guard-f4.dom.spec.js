@@ -1,7 +1,7 @@
 /* drag-guard-311-substep-guard-f4 — ★지킴(재현 아님 · 지디 판 261216: 헤드리스 잔 걸음은 미카사 실손 «되돌아감»을 재현 못 함 · 실손 꼴은 #320 과 같은 CDP 판) · T6-08(#311) 공용 끌기 막기 «잔 걸음 먼저» 빨 초안(s0pos 짐작 · 탑 261215 · 앱 0 · 바탕 train c645370e4)
  *   짐작: 막기(drag-history.js arm)는 첫 실제 이동(문턱)에 걸린다 — 사람 손처럼 1px 잔 move 가 먼저 쌓이면 브라우저 끌기 문턱을 넘는 move 에서 dragstart 가 막기보다 먼저 나
  *   슬라이드 든 row 가 끌린다. 헤드리스 E1 은 첫 move 가 7.7px 이라 못 잡음.
- *   S1 [빨] 칸 진입 → 첫 글 → 글 가운데 mousedown → move +1 · +1 · +1(한 걸음씩) → 큰 걸음 0,+115 → 놓기
+ *   S1 [지킴] 칸 진입 → 첫 글 → 글 가운데 mousedown → move +1 · +1 · +1(한 걸음씩) → 큰 걸음 0,+115 → 놓기
  *      = [전제] 네이티브 dragstart 옴(≥1) · 온 dragstart 다 defaultPrevented · 글 움직임(MOVE_MIN 이상) · 슬라이드 자리·부모 그대로
  *   S0 [대조] 같은 장면 · 첫 move 가 큰 꼴(잔 걸음 0 · E1 그대로) = 같은 단언 초
  *   양성대조(56718f1eb · 돌림): drag-history.js «function stop(e) { e.preventDefault(); }» 끈 사본 → S1·S0 빨 «dragstart [false] · 글 0px» · 그대로 판 = S1·S0 3/3 초
@@ -56,7 +56,7 @@ async function probe(page) {
 }
 const slideAt = (page) => page.evaluate(() => { const sl = document.querySelector('[data-t608="slide"]'); const r = sl.getBoundingClientRect();
   return { sec: sl.closest('.section-block')?.id || null, idx: [...sl.closest('.section-inner, .section-block').querySelectorAll('.slide-block')].indexOf(sl), top: Math.round(r.top) }; });
-for (const [id, small, note] of [['S1', true, '빨 · 잔 걸음 먼저'], ['S0', false, '대조 · 첫 걸음 큼']]) {
+for (const [id, small, note] of [['S1', true, '지킴 · 잔 걸음 먼저'], ['S0', false, '대조 · 첫 걸음 큼']]) {
   test(`${id} 칸 진입 뒤 첫 글 끌기(${note}) = 글 움직임 · 슬라이드 그대로 · 온 dragstart 다 막힘`, async ({ page }) => {
     const errs = await scene(page, true);
     await probe(page);
