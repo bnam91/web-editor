@@ -1553,6 +1553,8 @@ details.insp-prep[open] > summary::before { transform: rotate(90deg); }
    ⚠️실측으로 잡은 결함이다: 처음엔 배지에 `opacity:1` 을 줘 놓고 「보인다」고 적었는데
      ★실효 opacity 는 0 이었다. 자식 computed 만 재는 단언이 그걸 ★못 봤다
      (tests/dom/section-height-display.dom.spec.js D2 가 지금은 ★조상까지 곱해서 잰다). */
+/* 시트 193 ③ — 띠 밑에 위 섹션 블럭이 있는 자리는 블럭이 누름·커서를 가져감(js editor.js syncHitzoneOverBlock) */
+.section-hitzone.hz-pass { pointer-events: none; }
 .section-hitzone > .section-label,
 .section-hitzone > .section-height-badge {
   opacity: 0;

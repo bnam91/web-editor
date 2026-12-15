@@ -5184,6 +5184,7 @@ function bindSectionHitzone(sec) {
   // 기존 리스너 중복 방지: 새 노드로 교체 후 바인딩
   const fresh = hz.cloneNode(true);
   hz.replaceWith(fresh);
+  fresh.classList.remove('hz-pass');   // #193③ 표식이 저장본에 실려 왔으면 걷음
   fresh.addEventListener('click', e => {
     e.stopPropagation();
     selectSectionWithModifier(sec, e);
@@ -5200,6 +5201,29 @@ function bindSectionHitzone(sec) {
   });
 }
 
+
+/* #193③(지디 판) — 섹션 머리띠(.section-hitzone · z8 · 섹션 위로 화면 36)가 위 섹션 블럭에 겹친 자리는 «블럭이 이긴다».
+   포인터 밑(띠 아래)에 다른 섹션의 블럭이 있으면 그 띠에 hz-pass(css pointer-events:none) → 누름·커서가 블럭으로.
+   블럭 없는 띠 자리(inner·row·col·간격 블럭)는 그대로 손 커서 · 섹션 고름. 셈 = pointermove·pointerdown 한 벌(section-bottom-handle.js syncBand 꼴). */
+let _hzYield = null;
+function syncHitzoneOverBlock(ev) {
+  let hit = null;
+  for (const hz of document.querySelectorAll('#canvas .section-block > .section-hitzone')) {
+    const r = hz.getBoundingClientRect();
+    if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) continue;
+    const own = hz.parentElement;
+    const under = document.elementsFromPoint(ev.clientX, ev.clientY).find((e) => !hz.contains(e) && e !== own);
+    const inner = under?.closest?.('.section-inner');
+    if (inner && !inner.closest('.section-block')?.isSameNode(own) && !under.matches('.section-inner, .row, .col, .gap-block')) hit = hz;
+    break;
+  }
+  if (hit === _hzYield) return;
+  _hzYield?.classList.remove('hz-pass');
+  hit?.classList.add('hz-pass');
+  _hzYield = hit;
+}
+document.addEventListener('pointermove', syncHitzoneOverBlock, true);
+document.addEventListener('pointerdown', syncHitzoneOverBlock, true);
 
 /* row 빈 여백(자식 콘텐츠 수평 범위 밖) 클릭 판정 — fix(section-select)
    row는 width:100%라 블록 정렬/폭과 무관하게 히트박스가 콘텐츠 전폭을 덮음.
