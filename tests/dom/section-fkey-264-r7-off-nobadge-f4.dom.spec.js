@@ -2,6 +2,7 @@
  *   R7 [빨] 섹션 F 키 기능 끔(이스터에그 fkeyHotkeys = false · 설정 길 그대로 window.saveSettings → settings:changed) → 레이어 섹션 줄·우측패널 섹션 머리 F 딱지 0
  *   R7C [대조] 켬(fkeyHotkeys = true · 같은 길) → 딱지 보임
  *   하네스 electronAPI = 가짜(늘 null) → setSettings 만 «patch 를 지금 설정에 합쳐 돌려주는» main 흉내로 바꿈(saveSettings 몸은 앱 그대로)
+ *   ★고침(네갭 REVIEW-e083b2e77): 설정 바꾼 뒤 기다림의 .catch 삼킴 걷음 — 손 다시 그림 «전»에 2초 안 딱지 갱신 = 단언(시간 넘김 = 빨)
  *   맵은 손 0(끔 = 딱지만 숨김 · 맵 지움 여부는 안 잼) · 안 잰 것: 설정 모달 체크박스 클릭 · 앱 다시 띄움.
  */
 const { test, expect } = require('@playwright/test');
@@ -39,7 +40,9 @@ async function both(page, on) {
   expect({ map: await map(page), layer: await layerRowBadges(page, 's1'), panel: await badges(page, '#panel-right .prop-block-label') }, '[전제] 켠 채 ⇧F1 = s1 등록 · 레이어·패널 딱지 F1').toEqual({ map: { 1: 's1' }, layer: ['F1'], panel: ['F1'] });
   await setEgg(page, on);
   expect(await page.evaluate(() => window.isEasterEggEnabled('fkeyHotkeys')), '[전제] 설정 길로 fkeyHotkeys = ' + on).toBe(on);
-  await page.waitForFunction((on) => { const n = [...document.querySelectorAll('#panel-right .prop-block-label *, .layer-section-header *')].filter((e) => !e.children.length && /^F[1-9]$/.test(e.textContent.trim()) && e.offsetParent).length; return on ? n > 0 : n === 0; }, on, { timeout: 2000 }).catch(() => {});
+  /* ★네갭 REVIEW-e083b2e77: 예전엔 이 기다림을 .catch 로 삼켜 «설정 바뀜 → 딱지 갱신» 구멍을 못 봄 → 삼킴 걷음(2초 넘김 = 빨 · 수 보임) */
+  await expect.poll(async () => { const n = await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-block-label *, .layer-section-header *')].filter((e) => !e.children.length && /^F[1-9]$/.test(e.textContent.trim()) && e.offsetParent).length); return on ? n > 0 : n; },
+    { message: `#264 R7 설정 길로 fkeyHotkeys=${on} 뒤 2초 안 딱지 ${on ? '보임' : '0'} 아님(손 다시 그림 전)`, timeout: 2000 }).toBe(on ? true : 0);
   await redraw(page);
   return { errs, layer: await layerRowBadges(page, 's1'), panel: await badges(page, '#panel-right .prop-block-label') };
 }
