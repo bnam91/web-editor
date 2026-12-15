@@ -6,6 +6,12 @@
  *   S2 대조: 같은 끌기를 섹션 안에 놓기 = 그대로 섹션 자식 · 스크래치 그대로  ← 초
  *   S3 바닥에 놓은 뒤 ⌘Z 한 번 = 처음 자리(부모 · left 300 · top 60) 그대로 · 스크래치 항목 처음 수(이력 한 칸)  ← 고친 뒤 지킴
  *   S4 ⌥ 끌기 → 바닥 = 사본만 스크래치로 · 원본은 처음 자리·같은 섹션 그대로 · ⌘Z 한 번 = 사본 없어지고 스크래치 항목 처음 수(탑 261215 덧)
+ *   ★⌥끌기 접기 경합(s0pos 원인 · 지디 판 · 탑 261215): alt-click-layer-select.js 의 ⌥ 복제 이력 접기가 mouseup 뒤 setTimeout 0 → 그 전에 ⌘Z 면
+ *     접기 전 스택 한 칸만 되돌려 사본이 남는다. 그래서 ⌘Z 는 «놓은 즉시(기다림 0)»로 친다:
+ *   S4  ⌥ 끌기 → 바닥 → 즉시 ⌘Z = 사본 없어지고 스크래치 처음 수 · 원본 처음 자리(옛 S4 는 놓은 꼴을 기다린 뒤 ⌘Z — 1/10 만 걸림)
+ *   S4a ⌥ 끌기 → 바닥 = 사본만 스크래치로 · 원본 그대로(옛 S4 의 놓은 뒤 단언을 그대로 옮김)
+ *   S5  대조: ⌥ 끌기 → 섹션 안(스크래치 밖) → 즉시 ⌘Z = 사본 없어지고 캔버스 에셋 처음 수 · 원본 그대로(같은 경합이 스크래치 없이도 잡히나)
+ *   S6  ⌥ 끌기 → 바닥 → 즉시 ⌘Z → 즉시 ⇧⌘Z = 사본 하나 돌아옴(스크래치 +1 · 캔버스 에셋 처음 수 · 원본 그대로)
  *   (흐름 에셋 대조는 뺌 — 탑 261215 «셋만» · 토큰 절감 · 그 길은 asset-to-scratch-move M1 이 잰다)
  * ★양성대조: T509_MUT=floor — s0pos 사본 꼴(놓을 때 커서 아래 «끌던 블럭 자신 빼고» 바닥이면 _moveAssetToScratch 한 갈래)을
  *   bootApp overlay(메모리)로만 낸다(앱 파일 손 0) → S1 초. (CAUSE ② 그 꼴 그대로면 ⌘Z 가 처음 자리가 아니다 → S3 은 이력 다듬기 몫.) */
@@ -119,16 +125,42 @@ test('S3 지킴 — 바닥에 놓은 뒤 ⌘Z 한 번 = 처음 자리(부모·le
   expect(errs).toEqual([]);
 });
 
-test('S4 ⌥ 끌기 → 바닥 = 사본만 스크래치로 · 원본은 처음 자리·같은 섹션 그대로 · ⌘Z 한 번 = 사본 없어지고 스크래치 항목 처음 수', async ({ page }) => {
+const ORIG = { parentId: 'sM', pos: 'absolute', left: 300, top: 60 };
+const look = async (page) => { const s = await state(page, 'abI'); return { orig: { parentId: s.parentId, pos: s.pos, left: s.left, top: s.top }, assets: await page.evaluate(() => document.querySelectorAll('#canvas .asset-block').length), scratch: s.scratch }; };
+
+test('S4 ⌥ 끌기 → 바닥 → 놓은 즉시 ⌘Z = 사본 없어지고 스크래치 항목 처음 수 · 원본 처음 자리', async ({ page }) => {
   const errs = await setup(page);
-  const s0 = await state(page, 'abI');
-  const look = async () => { const s = await state(page, 'abI'); return { orig: { parentId: s.parentId, pos: s.pos, left: s.left, top: s.top }, assets: await page.evaluate(() => document.querySelectorAll('#canvas .asset-block').length), scratch: s.scratch }; };
-  const n0 = (await look()).assets;
-  const ORIG = { parentId: 'sM', pos: 'absolute', left: 300, top: 60 };
+  const s0 = await state(page, 'abI'); const n0 = (await look(page)).assets;
   await drag(page, await center(page, 'abI'), await floorPt(page), { click: true, alt: true, floor: true });
-  await expect.poll(look, { message: '⌥ 놓은 뒤 — 사본만 스크래치(원본 그대로 · 캔버스 에셋 수 그대로)' }).toEqual({ orig: ORIG, assets: n0, scratch: s0.scratch + 1 });
-  await page.evaluate(() => { window.deselectAll?.(); document.activeElement?.blur?.(); });
+  await page.keyboard.press('Meta+z');   // 기다림 0 — ⌥ 복제 이력 접기(setTimeout 0) 경합 자리
+  await expect.poll(() => look(page), { message: '즉시 ⌘Z 한 번 — 사본 없어지고 스크래치 처음 수' }).toEqual({ orig: ORIG, assets: n0, scratch: s0.scratch });
+  expect(errs).toEqual([]);
+});
+
+test('S4a ⌥ 끌기 → 바닥 = 사본만 스크래치로 · 원본은 처음 자리·같은 섹션 그대로', async ({ page }) => {
+  const errs = await setup(page);
+  const s0 = await state(page, 'abI'); const n0 = (await look(page)).assets;
+  await drag(page, await center(page, 'abI'), await floorPt(page), { click: true, alt: true, floor: true });
+  await expect.poll(() => look(page), { message: '⌥ 놓은 뒤 — 사본만 스크래치(원본 그대로 · 캔버스 에셋 수 그대로)' }).toEqual({ orig: ORIG, assets: n0, scratch: s0.scratch + 1 });
+  expect(errs).toEqual([]);
+});
+
+test('S5 대조 — ⌥ 끌기 → 섹션 안 → 놓은 즉시 ⌘Z = 사본 없어지고 캔버스 에셋 처음 수 · 원본 그대로', async ({ page }) => {
+  const errs = await setup(page);
+  const s0 = await state(page, 'abI'); const n0 = (await look(page)).assets;
+  const to = await page.evaluate(() => { const r = document.getElementById('gM2').getBoundingClientRect(); return [r.left + r.width / 2, r.top + 150]; });
+  await drag(page, await center(page, 'abI'), to, { click: true, alt: true });
+  await page.keyboard.press('Meta+z');   // 기다림 0
+  await expect.poll(() => look(page), { message: '섹션 안 ⌥ 사본 → 즉시 ⌘Z 한 번 — 사본 없어짐' }).toEqual({ orig: ORIG, assets: n0, scratch: s0.scratch });
+  expect(errs).toEqual([]);
+});
+
+test('S6 ⌥ 끌기 → 바닥 → 즉시 ⌘Z → 즉시 ⇧⌘Z = 사본 하나 돌아옴(스크래치 +1)', async ({ page }) => {
+  const errs = await setup(page);
+  const s0 = await state(page, 'abI'); const n0 = (await look(page)).assets;
+  await drag(page, await center(page, 'abI'), await floorPt(page), { click: true, alt: true, floor: true });
   await page.keyboard.press('Meta+z');
-  await expect.poll(look, { message: '⌘Z 한 번 — 사본 없어지고 스크래치 처음 수' }).toEqual({ orig: ORIG, assets: n0, scratch: s0.scratch });
+  await page.keyboard.press('Meta+Shift+z');   // 기다림 0 — 되돌린 한 칸만 다시
+  await expect.poll(() => look(page), { message: '즉시 ⌘Z → ⇧⌘Z — 사본 하나만 스크래치로 돌아옴 · 원본 그대로' }).toEqual({ orig: ORIG, assets: n0, scratch: s0.scratch + 1 });
   expect(errs).toEqual([]);
 });
