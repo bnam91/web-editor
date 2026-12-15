@@ -10,6 +10,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 --reporter=line tests/dom/c7-stroke-rpqa.dom.spec.js */
 const { test, expect } = require('@playwright/test');
 const { NN, scenes, base, lostIds } = require('./_c7-scene.js');
+const { lostBad } = require('./_c7-allow.js');   // 옛 빚 10 — LOST_ALLOW 판정 한 벌
 
 const R = {};
 test.describe.serial('C7 장면 · 판정(장면 R 공유 = 한 일꾼 · 판정 = 한 test 안 단계마다 expect.soft)', () => {
@@ -34,7 +35,8 @@ test('[판정] 바탕 대조 — 단계마다 expect.soft(빨강 하나가 뒤 �
   console.log('S2', d.join(',') || '0');
   expect.soft(d, '★다른 글 블럭 Stroke 바이트 = 바탕').toEqual([]);
   const lost = lostIds(R, B, NN);
-  expect.soft(lost.map(([n, l]) => `${n}(${l.slice(0, 5).join('/')})`), '★칸 id 사라짐 0').toEqual([]);
+  /* ★기대 바뀜(옛 빚 10 · OLD-DEBT-10-f5 · 지디 판 261216) — 사라진 칸 id = _c7-allow.js LOST_ALLOW(지디 12-12 승인 · c7-layout L7 과 같은 문) 밖 0 · 바이트 판정(위 단계)은 손 0 */
+  expect.soft(lostBad(lost), '★칸 id 사라짐 = 허용 목록 밖 0').toEqual([]);
   });
 });
 });
