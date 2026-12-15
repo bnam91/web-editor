@@ -262,13 +262,27 @@ function _newRowSeed(host, g, R) {
       for (const k of host.children) {
         if (!isFrameGridCell(k) || +k.dataset.gr <= last) continue;
         const src = g.cells.find(o => o.el.isConnected && o.r <= last && last < o.r + o.rs && o.c <= +k.dataset.gc && +k.dataset.gc < o.c + o.cs);
-        if (!src) continue;
-        k.style.cssText = src.el.style.cssText;
-        for (const [key, v] of Object.entries(src.el.dataset)) if (!_CELL_PLACE_KEYS.has(key)) k.dataset[key] = v;
-        _copyCellDeco(k, src.el);   // T5-05(네갭 ①) — 패널 피커 길도 딸린 클래스(sec-bg-empty · has-bg-opacity) 같이 · dataset 은 위 줄이 이미 다 베낌
+        if (src) _seedCell(k, src.el);
       }
     },
   };
+}
+/* 새 칸 = 이웃 옛 칸 꾸밈(인라인 style · 자리 뺀 dataset · 딸린 클래스) — 새 행(_newRowSeed.copy) · 새 열(_newColCopy) 한 몸 */
+function _seedCell(k, src) {
+  k.style.cssText = src.style.cssText;
+  for (const [key, v] of Object.entries(src.dataset)) if (!_CELL_PLACE_KEYS.has(key)) k.dataset[key] = v;
+  _copyCellDeco(k, src);   // T5-05(네갭 ①) — 패널 피커 길도 딸린 클래스(sec-bg-empty · has-bg-opacity) 같이 · dataset 은 위 줄이 이미 다 베낌
+}
+/* #313(갈래 D) — 피커·열 수 칸으로 늘린 새 «열» 칸 = 같은 행 옛 맨 끝 열 칸 꾸밈(새 행 _newRowSeed 와 같은 뜻 · 옛: ensureFrameGridCells 맨 칸) · 새 행과 겹친 모서리 칸은 둘 다 못 찾아 손 0 */
+function _newColCopy(host, g, C) {
+  const lc = g.cols.length - 1;
+  if (C <= g.cols.length) return;
+  for (const k of host.children) {
+    if (!isFrameGridCell(k) || +k.dataset.gc <= lc) continue;
+    const r = +k.dataset.gr;
+    const src = g.cells.find(o => o.el.isConnected && o.c <= lc && lc < o.c + o.cs && o.r <= r && r < o.r + o.rs);
+    if (src) _seedCell(k, src.el);
+  }
 }
 
 /**
@@ -349,7 +363,7 @@ export function frameGridResize(host, nCols, nRows) {
     if (k.c + k.cs > C) k.el.dataset.gcs = String(C - k.c);
   }
   ensureFrameGridCells(host);
-  seed.copy();
+  seed.copy(); _newColCopy(host, g, C);
   _settleCells(host); applyFrameGrid(host);
   window.buildLayerPanel?.();
   window.scheduleAutoSave?.();
@@ -462,7 +476,7 @@ const _AUTO_NAME = /^(칸 \d+·\d+|[A-Z]+•\d+)$/;   // 지디 99 ⓐⓓ — �
 const _CELL_DECO_CSS = ['background', 'backgroundColor', 'backgroundImage', 'backgroundSize', 'backgroundPosition', 'backgroundRepeat', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'borderRadius', 'justifyContent', 'alignItems', 'borderTop', 'borderRight', 'borderBottom', 'borderLeft'];
 const _CELL_DECO_DS = ['bg', 'bgOpacity', 'bgImg', 'bgImgEmpty', 'bgSize', 'bgPos', 'borderStyle', 'justifyContent', 'alignItems', 'radius', 'padding', 'paddingX', 'paddingY', 'border', 'borderColor', 'borderWidth', 'checkerTone'];   // checkerTone = T5-05 네갭 ② 열 ＋ 다크 체크 톤
 /* T5-15628-05(지디 판 · 네갭 리뷰) — 칸 꾸밈 베끼기 한 곳: dataset(_CELL_DECO_DS · src 에 없으면 지움) + 딸린 클래스·변수(has-bg-opacity · --frame-bg-opacity · sec-bg-empty)
-   부르는 자 = _copyPrevTrack([+]) · _newRowSeed.copy(패널 그리드 피커·열 수 칸 = frameGridResize) · 저장 키 무변(클래스는 열 때 save-load.js 가 dataset 에서 다시 세우는 것과 같은 값)
+   부르는 자 = _copyPrevTrack([+]) · _seedCell ← _newRowSeed.copy·_newColCopy(패널 그리드 피커·열 수 칸 = frameGridResize) · 저장 키 무변(클래스는 열 때 save-load.js 가 dataset 에서 다시 세우는 것과 같은 값)
    미카사 121 X3 — 배경 불투명 칸은 CSS 변수 + has-bg-opacity 클래스 + dataset.bgOpacity 로 ::before 가 그림(save-load.js 열기 복원 꼴) → 셋 다 베껴야 새 칸이 바로 칠해짐(수지 판36 X3c 고침 전 빨강 증명)
    체크 무늬 = 클래스가 그림(css/editor-blocks.css .frame-block.sec-bg-empty) · dataset.bgImgEmpty 만 베끼면 새 칸 무늬 0(현빈 279) · 켜는 쪽 prop-frame.js 와 같이 둘 다 */
 /* 딸린 클래스·변수만(T5-05b #303 — ⌘C/⌘V 붙이기도 함께 씀) · 읽기 = 칸 → 값 · 쓰기 = 값 → 칸 */
