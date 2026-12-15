@@ -1,10 +1,11 @@
 /* asset-edited-resize-follow-t5-10-f4 — T5-10 (#296) · 현빈 (가) 채택 · 지디 판 · 탑 261215 · 빨 먼저(앱 0)
  *   편집 들어갔던(그림에 인라인 크기 박힌 · dataset.imgW/X/Y) 에셋의 «틀» 모서리를 끌면 그림도 틀 비율로 같이 커지고/작아진다.
  *   지금(711c61c4e): 그림은 인라인 px 그대로 — 틀만 커지고 그림은 안 따라온다.
- * 칸
+ * 칸 (그림 배율 = 틀 가로폭 비율 · A1 모서리도 가로 기준)
  *   A1 새 에셋 → 더블클릭(편집) → Esc → SE 모서리 끌기(틀 비율 그대로 ×1.25) = 그림 w·h 도 ×1.25
- *   A2 한 방향(가로만 · SE 를 dy 0 으로 · 에셋엔 E 변 손잡이가 없다) = 그림이 틀을 덮는 «큰 쪽» 비율로 · 가로세로비 유지(찌그러짐 0)
- *      ★«가로로» 뜻은 지디가 현빈께 여쭘 중 — 아래 A2 의 «크기 = 큰 쪽 비율» 단언 하나만 바뀔 수 있다(가로세로비 유지 단언은 그대로).
+ *   ★그림 크기 = «틀 가로폭 비율»로만(현빈 «응» · 지디 · 탑 261215 단언 확정 · «덮는 큰 쪽» 버림)
+ *   A2 가로(E 변)만 끌기(SE 를 dy 0 으로 · 에셋엔 E 변 손잡이가 없다) = 그림 가로 = 틀 가로 비율로 · 세로는 그림 가로세로비대로(찌그러짐 0)
+ *   A2b 세로(S 변)만 끌기(SE 를 dx 0 으로) = 그림 w·h·x·y 그대로 — 지금도 초록(지킴)
  *   A3 편집에서 그림을 옮긴 자리(x·y)도 비율로 따라간다
  *   A4 옛 저장본 꼴(data-img-w/x/y + img 인라인 width/left/top 심은 블럭 · 편집 모드 안 거침) 끌기도 따라온다
  *   A5 [대조] 새 에셋(편집 안 함) 끌기 = 지금처럼 그림이 틀을 채운 채 따라온다(지금 초록)
@@ -45,6 +46,9 @@ async function scene(page, { oldSave = false } = {}) {
     return ab.id;
   }, oldSave);
   await page.waitForFunction(() => [...document.querySelectorAll('#sS img')].every(i => i.complete && i.naturalWidth > 0));
+  /* 줌 바뀜(애니메이션)이 끝나 보이는 배율 = 적힌 배율일 때까지(r2 에서 0.98 배로 잰 틈) */
+  await page.waitForFunction((id) => { const sc = document.getElementById('canvas-scaler'); const z = sc ? parseFloat(sc.style.transform?.match(/scale\(([^)]+)\)/)?.[1] || '1') : 1;
+    const ab = document.getElementById(id); return Math.abs(ab.getBoundingClientRect().width - ab.offsetWidth * z) < 0.5; }, id);
   await f2(page);
   return { errs, id };
 }
@@ -113,7 +117,7 @@ test('A1 편집 → Esc → SE 끌기(틀 ×1.25) = 그림 w·h 도 ×1.25', asy
   expect(errs, errs.join('\n')).toEqual([]);
 });
 
-test('A2 가로만 끌기(SE · dy 0) = 그림이 틀을 덮는 큰 쪽 비율로 · 찌그러짐 0', async ({ page }) => {
+test('A2 가로만 끌기(SE · dy 0) = 그림 가로 = 틀 가로 비율 · 찌그러짐 0', async ({ page }) => {
   const { errs, id } = await scene(page);
   await editAndEsc(page, id);
   await select(page, id);
@@ -121,10 +125,21 @@ test('A2 가로만 끌기(SE · dy 0) = 그림이 틀을 덮는 큰 쪽 비율�
   await dragSE(page, 100, 0);
   const g1 = await geo(page, id);
   expect([g1.fw, g1.fh], '[전제] 틀 500×300(가로만)').toEqual([500, 300]);
-  const s = Math.max(g1.fw / g0.fw, g1.fh / g0.fh);
-  /* ★«가로로» 뜻 여쭘 중(지디 → 현빈) — 이 단언 하나만 바뀔 수 있다 */
-  expect({ iw: near(g1.iw, g0.iw * s), ih: near(g1.ih, g0.ih * s) }, `그림이 큰 쪽 비율(×${s})로 안 따라왔다 · 전 ${g0.iw}×${g0.ih} → 후 ${g1.iw}×${g1.ih} (기대 ${g0.iw * s}×${g0.ih * s})`).toEqual({ iw: true, ih: true });
+  const s = g1.fw / g0.fw;   // 틀 가로폭 비율만(탑 261215 확정)
+  expect({ iw: near(g1.iw, g0.iw * s), ih: near(g1.ih, g0.ih * s) }, `그림이 틀 가로 비율(×${s})로 안 따라왔다 · 전 ${g0.iw}×${g0.ih} → 후 ${g1.iw}×${g1.ih} (기대 ${g0.iw * s}×${g0.ih * s})`).toEqual({ iw: true, ih: true });
   expect(Math.abs(g1.iw / g1.ih - g0.iw / g0.ih) <= 0.02, `그림 가로세로비가 바뀌었다(찌그러짐) · 전 ${g0.iw / g0.ih} → 후 ${g1.iw / g1.ih}`).toBe(true);
+  expect(errs, errs.join('\n')).toEqual([]);
+});
+
+test('A2b 세로만 끌기(SE · dx 0) = 그림 w·h·x·y 그대로', async ({ page }) => {
+  const { errs, id } = await scene(page);
+  await editAndEsc(page, id);
+  await select(page, id);
+  const g0 = await geo(page, id);
+  await dragSE(page, 0, 75);
+  const g1 = await geo(page, id);
+  expect([g1.fw, g1.fh], '[전제] 틀 400×375(세로만)').toEqual([400, 375]);
+  expect({ iw: near(g1.iw, g0.iw), ih: near(g1.ih, g0.ih), ix: near(g1.ix, g0.ix), iy: near(g1.iy, g0.iy) }, `세로만 끌었는데 그림이 바뀌었다 · 전 ${g0.iw}×${g0.ih} (${g0.ix},${g0.iy}) → 후 ${g1.iw}×${g1.ih} (${g1.ix},${g1.iy})`).toEqual({ iw: true, ih: true, ix: true, iy: true });
   expect(errs, errs.join('\n')).toEqual([]);
 });
 
