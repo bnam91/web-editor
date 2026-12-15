@@ -52,8 +52,11 @@ test('#260 그래프 = 에셋과 같은 손잡이 · W 칸 · 끌기 크기 · �
   expect(A.same, '[전제] 대조 에셋 되돌린 뒤 저장 바이트 = 처음').toBe(true);
   const G = await measure(page, 'addGraphBlock()', 'graph-block');
   console.log('HDL graph', JSON.stringify(G));
-  expect.soft(G.n, `★① 그래프 고름 = 손잡이 ${A.n}(에셋과 같음 · #260)`).toBe(A.n);
-  expect.soft(G.kinds, '★① 손잡이 종류 = 에셋 공용 꼴(새 꼴 0)').toEqual(A.kinds);
+  /* 기대 갈음(지디 ⓐ · 뜻 바뀜): 그래프 = 반경 손잡이 숨김(그래프 패널에 반경 칸 없음 · 고른 동안 모서리 0 · 샤샤 리뷰 #9) → 크기 손잡이 넷만(에셋 공용 asset-overlay-handle).
+     옛 기대 = 에셋과 같은 수(8 = 크기 넷 + 반경 넷). 반경 손잡이 0 은 rp-260-graph-drag-keys T5 가 따로 잰다. */
+  const sizeKinds = A.kinds.filter((k) => !/radius|rotate/.test(k));
+  expect.soft(G.n, `★① 그래프 고름 = 크기 손잡이 넷(에셋 공용 꼴 · 반경 숨김 · 지디 ⓐ)`).toBe(4);
+  expect.soft(G.kinds, '★① 손잡이 종류 = 에셋 공용 크기 꼴만(새 꼴 0 · 반경 0)').toEqual(sizeKinds);
   expect.soft(G.se, '★② 오른아래(se) 크기 손잡이 있음').toBe(true);
   if (G.se) {
     expect.soft(G.s1, '★② se 끌기 = 그래프 크기 바뀜').not.toEqual(G.s0);
