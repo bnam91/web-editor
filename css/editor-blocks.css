@@ -4261,6 +4261,8 @@ body:not(.pen-mode) .annot-label[contenteditable="true"] { cursor: text; }
   outline-offset: 1px;
   box-shadow: 0 0 0 3px var(--ui-accent-fill, rgba(45, 111, 232, 0.15));
 }
+/* 15366 ① 치수선(그려진 선) 클릭 = 고름 — 블럭·svg 는 pointer-events:none 그대로 · 선만 받음(펜 모드 밖) */
+body:not(.pen-mode) .annot-dim-line { pointer-events: stroke; cursor: pointer; }
 .annotation-block.selected .annot-line {
   stroke-width: 2.5;
 }

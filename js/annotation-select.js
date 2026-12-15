@@ -535,6 +535,10 @@
     block._annotSelBound = true;
     _ensureGlobals();
 
+    /* 15366 ① 치수선 클릭 = 고름(라벨 클릭과 같은 길 · 선은 다시 그려지니 블럭에 capture) */
+    const pickDim = (e) => { if (e.button !== 0 || document.body.classList.contains('pen-mode') || !e.target.closest?.('.annot-dim-line')) return; e.stopPropagation(); e.stopImmediatePropagation(); if (!block.classList.contains('selected')) _selectAnnotation(block, e); };
+    block.addEventListener('mousedown', pickDim, true); block.addEventListener('click', pickDim, true);
+
     const label = block.querySelector('.annot-label');
     if (!label) return;
 

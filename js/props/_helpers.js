@@ -18,11 +18,13 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
  * ★prop-table.js `_applyColRatio`의 인라인 파서를 그대로 뽑아온 것(2026-09-04 P0) — 동작 무변경.
  *   테이블·그리드 블록 둘 다 이걸 쓴다(복붙 금지).
  */
-export function parseRatio(raw, count) {
+export function parseRatio(raw, count, padAvg = false) {
   /* ★Number.isFinite 로 거른다 — !isNaN(Infinity) 는 true 라 «1e999» 같은 입력이 그대로 통과했고,
    *   그 값이 dataset 에 들어가면 JSON 직렬화에서 null 이 돼 «비율이 사라진다». */
   let parts = String(raw || '').split(/[:,\s]+/).filter(Boolean).map(Number).filter(n => Number.isFinite(n) && n > 0);
-  while (parts.length < count) parts.push(1);
+  /* padAvg — 모자란 열 = 있는 열 평균(표 새 열 · 끌기가 무게를 px 로 남겨도 새 열 ≈ 0 안 됨 · 새 그리드 frame-grid.js 평균 규칙 · 15366 7-3) */
+  const pad = padAvg && parts.length ? Math.round(parts.reduce((a, b) => a + b, 0) / parts.length * 10) / 10 : 1;
+  while (parts.length < count) parts.push(pad);
   parts = parts.slice(0, count);
   return parts;
 }

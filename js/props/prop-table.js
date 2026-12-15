@@ -44,7 +44,7 @@ function _tblBodyHasMerge(table) {
 window.__tableBodyHasMerge = _tblBodyHasMerge;
 
 /* 비율 문자열("1:1:2") → 정규화 % colgroup 적용 + dataset.colWidths 저장.
-   부족하면 1로 패딩, 넘치면 자른다. table-layout: fixed로 고정해 비율이 정확히 반영되도록.
+   부족하면 있는 열 평균으로 패딩(15366 7-3), 넘치면 자른다. table-layout: fixed로 고정해 비율이 정확히 반영되도록.
    ※ colCount는 logical(병합 포함 합산) 기준. 우선순위: tbody 첫 tr(td 갯수) > thead 첫 tr(colspan 합산). */
 function _applyColRatio(block, rawRatio) {
   const table = block?.querySelector('.tb-table');
@@ -52,7 +52,7 @@ function _applyColRatio(block, rawRatio) {
   // #5-b: 논리 colCount(rowspan/colspan 반영). 병합 없으면 기존 결과와 동일.
   const colCount = _tblLogicalColCount(table);
   if (!colCount) return;
-  const parts = parseRatio(rawRatio, colCount);
+  const parts = parseRatio(rawRatio, colCount, true);
   const sum = parts.reduce((a, b) => a + b, 0) || 1;
   const percents = parts.map(p => (p / sum) * 100);
   const old = table.querySelector('colgroup');
@@ -816,6 +816,7 @@ export function showTableProperties(block) {
     block.dataset.tablePadX = v;
     block.style.paddingLeft  = v + 'px';
     block.style.paddingRight = v + 'px';
+    window._showPadXHint?.(block, v);   // 15366 7-4 — 프레임·섹션과 같은 띠(css editor-canvas.css 표 선택자)
   };
   wireLayoutSection({ w: { numberId: 'tbl-padx-number', min: 0, max: 120, apply: applyTablePadX } });
   wireAppearanceSection({ op: { numberId: 'tbl-opacity', apply: (v) => window.setBlockOpacity?.(block, v) } });   // A4 — 계약(갈래 E) 없으면 그리기 0

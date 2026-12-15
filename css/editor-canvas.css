@@ -565,7 +565,8 @@ body.gdt-grid-on .section-inner {
      js/props/prop-page.js applyPadHintColor 가 documentElement 인라인으로 ★덮는다(인라인 > :root). */
 body.gdt-pad-on .section-inner { position: relative; }
 body.gdt-pad-on .section-inner::before,
-body.gdt-pad-on .frame-block:not(.has-bg-opacity)[style*="--gdt-pad-l"]::before {
+body.gdt-pad-on .frame-block:not(.has-bg-opacity)[style*="--gdt-pad-l"]::before,
+body.gdt-pad-on .table-block[style*="--gdt-pad-l"]::before {
   content: '';
   position: absolute;
   inset: 0;
