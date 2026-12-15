@@ -125,9 +125,9 @@ test('#176 ③ 아이콘 텍스트 아이콘 색(자리표 = disabled)', async (
   const errs = await bootApp(page); await fresh(page);
   const st = (id) => () => page.evaluate((i) => String(document.getElementById(i).dataset.imgSrc ?? ''), id);
   const SVG = 'data:image/svg+xml;base64,' + Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 2h20v20H2z" fill="#222222"/></svg>').toString('base64');
-  const live = await add(page, 'window.addIconTextBlock()', '.text-block', `window.updateIconTextBlock?.(b.id, { imgSrc: ${JSON.stringify(SVG)} });`);
+  const live = await add(page, 'window.addIconTextBlock()', '.icon-text-block', `window.updateIconTextBlock?.(b.id, { imgSrc: ${JSON.stringify(SVG)} });`);
   await liveCheck(page, '③', '#itb-icon-color-hex', st(live), typed('12ab34'));
-  const id = await add(page, 'window.addIconTextBlock()', '.text-block');
+  const id = await add(page, 'window.addIconTextBlock()', '.icon-text-block');
   await dimCheck(page, '③', '#itb-icon-color-hex', st(id), typed('12ab34'));
   expect.soft(errs, errs.join(' | ')).toEqual([]);
 });
