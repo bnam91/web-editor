@@ -35,9 +35,12 @@ test('#257 에셋서클 그림 더블클릭 = 에셋 블럭처럼 편집 패널 
   const icb = await page.evaluate((s) => {
     window.deselectAll(); const sec = [...document.querySelectorAll('#canvas .section-block')].pop(); window.selectSectionWithModifier?.(sec, new MouseEvent('click'));
     const pre = new Set(document.querySelectorAll('#canvas .icon-circle-block')); window.addIconCircleBlock({ size: 160 });
-    const b = [...document.querySelectorAll('#canvas .icon-circle-block')].find((e) => !pre.has(e)), circle = b.querySelector('.icb-circle');
-    circle.innerHTML = `<img class="icb-img" src="${s}" style="width:100%;height:100%;object-fit:cover;display:block;" draggable="false">`;   // circle-clip-q11 과 같은 손
+    const b = [...document.querySelectorAll('#canvas .icon-circle-block')].find((e) => !pre.has(e));
+    /* 앱 입구 그대로(image-handling.js:1947 loadImageToCircle · 파일 고르개가 부르는 몸통) — has-image·data-img-src 가 서야 더블클릭이 편집으로 감(block-drag.js:1946) · 첫 판(innerHTML 만) = 편집 안 들어감 = 시험 탓 */
+    const bin = atob(s.split(',')[1]), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    window.loadImageToCircle(b, new File([u8], 'f5-257.png', { type: 'image/png' }));
     return b.id; }, src);
+  await page.waitForFunction((i) => { const b = document.getElementById(i), im = b?.querySelector('.icb-img'); return b?.classList.contains('has-image') && im && im.complete && im.naturalWidth > 0; }, icb, { timeout: 15000 });
   expect(icb, '[전제] 에셋서클 생김(icb_)').toMatch(/^icb_/);
   const C = await editShape(page, icb);
   console.log('EDIT-SHAPE icb', JSON.stringify(C));
