@@ -921,6 +921,7 @@ function bindBlock(block) {
     // text-block: text-frame(래퍼)이 absolute인 경우 text-frame을 이동 대상으로
     // shape/text가 아닌 블록: block 자체가 absolute여야 함
     let dragEl = block;
+    let _textFrameDrag = false;   // T6-08 — 자유 프레임 안 글자 프레임을 포인터로 끄는 갈래(아래 isText 두 갈래)
     let _lazyFlowTf = null;   // 끌기가 시작되면 세울 흐름 글자 프레임(아래 isText 갈래)
     // B2 — 프레임 안 흐름 row(옛 꼴)를 처음 끌 때 그 자리 그대로 세운다. 까닭: drag-utils.js settleRowInFreeFrame 머리말.
     const _settleOldFlowUnit = () => {
@@ -945,11 +946,13 @@ function bindBlock(block) {
       if (tf?.dataset.overlayBlock === 'true') return;
       if (tf && tf.style.position === 'absolute') {
         /* 고른 글자는 중첩 프레임 안에서도 제 글자 프레임을 끈다(S3 B-8 · 앱 비율 0). 옛 갈래는 바깥 프레임(B)에 넘겼는데, B 는 contenteditable 위 누름을 안 받아 아무도 안 끌었다. 고르지 않은 글자는 위 게이트에서 이미 돌아가 B 끌기로 간다. 시험: tests/dom/nested-text-drag.dom.spec.js */
+        _textFrameDrag = true;
         dragEl = tf;
       } else if (tf && tf.parentElement?.dataset.freeLayout === 'true') {
         /* 말풍선은 자유 프레임에도 흐름 글자 프레임째 들어온다(addSpeechBubbleBlock) ⇒ HTML5 로 끌려 중첩 프레임에서 맨 위로 빠졌다(S6 새 발견 ②). 끌기가 실제 시작될 때 그 자리 그대로 좌표 단위로 세운다(아래 onMove) — 눌렀다 놓기만 하면 저장본을 안 바꾼다. 시험: tests/dom/frame-bubble-drag.dom.spec.js */
         tf.removeAttribute('draggable');
         _lazyFlowTf = tf;
+        _textFrameDrag = true;
         dragEl = tf;
       } else if (block.style.position !== 'absolute') {
         return; // flow 배치 text-block은 HTML5 DnD에 위임
@@ -1188,6 +1191,7 @@ function bindBlock(block) {
       document.removeEventListener('mousemove', onMove);
       document.removeEventListener('mouseup', onUp);
       document.removeEventListener('dragend', onUp);
+      if (_noNativeDrag) document.removeEventListener('dragstart', _noNativeDrag, true);
       /* ★★★맨 앞에서 ★떼낸다 — ★아래에 ★갈래가 여럿이라 ★뒤에 두면 ★어떤 길이 ★빠뜨린다.
          ★남으면 ★그 프레임은 ★영구 `overflow: visible` = ★현빈 10-10 이 ★조용히 ★되돌아간다.
          ★지키는 자: tests/dom/frame-clip-drag.dom.spec.js 「놓으면 표식이 떼진다」(돌연변이로 세웠다). */
@@ -1287,6 +1291,10 @@ function bindBlock(block) {
         }   // T2-01-DROP — 놓은 뒤 click 이 하나로 좁히지 않게(누를 때 안 좁혔으니 다시 고를 것 없음)
       }
     }
+    /* T6-08(#311) — 자유 프레임 안 글자 프레임(위 isText 두 갈래 · 절대 자리 · 흐름)은 포인터로 끈다. 누름에 preventDefault 를 안 하니(글 커서·선택)
+       브라우저가 사슬 위 가장 가까운 draggable 조상(슬라이드가 든 섹션 .row 등)을 네이티브로 끌어 move 가 끊겼다 → 이 끌기가 무장된 동안만 그 dragstart 를 막는다. */
+    const _noNativeDrag = _textFrameDrag ? (ev) => ev.preventDefault() : null;
+    if (_noNativeDrag) document.addEventListener('dragstart', _noNativeDrag, true);
     document.addEventListener('mousemove', onMove);
     document.addEventListener('mouseup', onUp);
     document.addEventListener('dragend', onUp);
