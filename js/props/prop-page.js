@@ -389,7 +389,7 @@ export function showPageProperties() {
       </div>
       <div class="prop-row">   <!-- ★현빈 12662 — 참고 이미지 줄 = Export 폼 → Layout Guide 절 끝(보기 보조 · id spl-*·배선 그대로 · 저장 0) · 현빈 QA 1642 ③④ — 라벨 · 숫자 뱃지 · [접기][펼치기] 한 줄(옛 «연결된 참고 이미지 N개» 줄 걷음) -->
         <span class="prop-label">Reference images</span>
-        <span class="prop-count-badge" id="spl-link-count" title="Linked reference images">0</span>
+        <span class="tb-badge tb-badge--pill" id="spl-link-count" title="Linked reference images">0</span>
         <span class="prop-row-fill" style="flex:1" aria-hidden="true"></span>
         <div class="prop-type-group">
           <button class="prop-type-btn" id="spl-collapse-all">Collapse</button>
