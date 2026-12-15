@@ -1179,7 +1179,8 @@ function _onAssetResizeHandleMouseDown(e, ab, dir) {
     else { ab.style.width = newW + 'px'; ab.style.marginLeft = ''; ab.style.marginRight = ''; }
     ab.style.height = newH + 'px';
     if (_img0 && startW > 0) {
-      const k = ab.offsetWidth / startW;   // 그려진 폭 기준 — 860 캡이면 꽉 참 calc 로 되돌아가 newW(바란 폭)와 어긋남(대성 덧 1)
+      // 그려진 폭 기준 — 860 캡이면 꽉 참 calc 로 되돌아가 newW(바란 폭)와 어긋남(대성 덧 1) · 숨김(0)이면 옛 길(0 배율로 저장값 덮지 않음)
+      const k = (ab.offsetWidth > 0 ? ab.offsetWidth : newW) / startW;
       ab.dataset.imgW = _img0.w * k; ab.dataset.imgX = _img0.x * k; ab.dataset.imgY = _img0.y * k;
       window.applyImageTransform?.(ab);
     }
