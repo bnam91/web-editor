@@ -10,7 +10,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 --reporter=line tests/dom/c7-stroke-rpqa.dom.spec.js */
 const { test, expect } = require('@playwright/test');
 const { NN, scenes, base, lostIds } = require('./_c7-scene.js');
-const { lostBad } = require('./_c7-allow.js');   // 옛 빚 10 — LOST_ALLOW 판정 한 벌
+const { lostBad, judgeSec } = require('./_c7-allow.js');   // 옛 빚 10 — LOST_ALLOW 판정 한 벌 · C7 바이트 = SEC_ALLOW(지디 판 261216)
 
 const R = {};
 test.describe.serial('C7 장면 · 판정(장면 R 공유 = 한 일꾼 · 판정 = 한 test 안 단계마다 expect.soft)', () => {
@@ -31,7 +31,8 @@ test('[판정] 바탕 대조 — 단계마다 expect.soft(빨강 하나가 뒤 �
      · 10·11 = 281(S0-B 새 Stroke 키 · 지디 r1 수렴) · 13 라이너 = 13540 ② — 자(fixtures/c7-base.json)만 다시 뜨고 단언 그대로 */
   const B = base();
   const no = (h) => (h || '').replace(/ data-order="[^"]*"/g, '');   // ★기대 바뀜(탑·comp3 261208 · 13264 L4 · comp3 084f3e101): panel 'quote' 예외표 → _panel-frame.js:101 이 그 패널 모든 절에 data-order 붙임(Stroke 몸·머리 손 0) — 그 속성만 빼고 대조
-  const d = NN.filter((n) => +n <= 13 && n !== '06' && no(R[n].sec.stroke) !== no(B[n].sec.stroke));
+  /* ★기대 바뀜(C7 근거표 C7-STROKE-TYPO-BASIS-f5.md · 지디 판 261216) — 바탕 핀 그대로 · 바뀜은 _c7-allow.js SEC_ALLOW.stroke(블럭×갈래×sha · 09·10·11·13 새 절 = 칸 id 못 박음) 안에서만 */
+  const d = NN.filter((n) => +n <= 13 && n !== '06').flatMap((n) => judgeSec('stroke', n, no(B[n].sec.stroke), no(R[n].sec.stroke)));
   console.log('S2', d.join(',') || '0');
   expect.soft(d, '★다른 글 블럭 Stroke 바이트 = 바탕').toEqual([]);
   const lost = lostIds(R, B, NN);
