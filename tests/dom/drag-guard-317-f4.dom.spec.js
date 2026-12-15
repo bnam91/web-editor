@@ -3,6 +3,7 @@
  *   에셋 그림에 pointercancel 이 와 포인터 끌기가 26px 에서 끊긴다 — 미카사 REPRO-317 ②(290→265 · ⌘Z 한 번 = 자리 그대로).
  * K5c 빨: 미카사 꼴(에셋 오른끝 94% · 가운데 높이 잡기 → 커서를 섹션 왼끝 안 12px)로 끌되 놓는 높이를 흐름 첫 gap(gA) 위로 —
  *   밑 gTall 이 네이티브로 옮겨지는 판(흐름 순서가 바뀜) → 고른 채(사람처럼) ⌘Z 한 번 = 에셋 300,60 · 흐름 순서 처음 그대로.
+ *   ★전제 = «끌기 중 밑 gTall 에 네이티브 dragstart 가 왔다»(사건 탐침) — 옮겨졌느냐로 걸면 고친 판(막기)에선 영영 안 선다(s0pos 3dbfa4032 · 탑 261215).
  * 대조(지금 초 · 고친 뒤도 초여야 — 막기가 네이티브 끌기를 넓게 죽이지 않는지):
  *   C1 흐름 글 끌기(포인터 무장 없음 · 네이티브) = 옮겨짐(Body 를 Heading 위로 → BH)
  *   C2 섹션 순서 끌기 = 옮겨짐(레이어 패널 섹션 머리 S2 를 S1 머리 위로 → S2,S1,S3)
@@ -80,7 +81,8 @@ test('K5c [빨] IAL 에셋 오른끝 잡아 섹션 왼끝 쪽 · 밑 gTall 네�
   await drag(page, p.a, p.b);
   await histQuiet(page);
   const f1 = await flow(), a1 = await at(), t1 = await tip(page), ev = await page.evaluate(() => window.__dgev);
-  expect(f1 !== f0, `[전제] 밑 gTall 이 네이티브로 옮겨진 판(흐름 ${f0} → ${f1} · 사건 ${ev.join(' ')})`).toBe(true);
+  /* 전제 = «밑 gTall 에 네이티브 dragstart 가 왔다»(옮겨졌느냐가 아니라 — 고친 판은 그 옮김을 막으니 옮김 전제로는 영영 안 선다 · s0pos 3dbfa4032 · 탑 261215) */
+  expect(ev.includes('dragstart:gTall'), `[전제] 끌기 중 밑 gTall 에 네이티브 dragstart 가 옴(흐름 ${f0} → ${f1} · 사건 ${ev.join(' ')})`).toBe(true);
   await page.keyboard.press('Meta+z');   // 고른 채(사람처럼)
   await histQuiet(page);
   const f2 = await flow(), a2 = await at(), t2 = await tip(page);
