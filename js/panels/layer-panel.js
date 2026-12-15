@@ -1064,6 +1064,9 @@ function syncSectionFkeyBadges() {
   pb.textContent = fk;
 }
 window.syncSectionFkeyBadges = syncSectionFkeyBadges;
+/* 네갭 리뷰(e083b2e77): 설정 창에서 F 핫키 끄고 켜거나 «끔 저장» 사용자가 앱을 열 때 = 다음 다시 그림 기다리지 않고 딱지 맞춤(scratchpad-link.js:859 와 같은 두 줄) */
+window.addEventListener('settings:ready', syncSectionFkeyBadges);
+window.addEventListener('settings:changed', syncSectionFkeyBadges);
 window.refreshLayerFrames = refreshLayerFrames;
 window.appendLayerSection = appendLayerSection;
 window.syncLayerActive = syncLayerActive;
