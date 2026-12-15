@@ -8,6 +8,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 --reporter=line tests/dom/c7-typo-rpqa.dom.spec.js */
 const { test, expect } = require('@playwright/test');
 const { NN, STATES, scenes, base, lostIds, openBlock, fontPrint, setVal } = require('./_c7-scene.js');
+const { lostBad } = require('./_c7-allow.js');   // 옛 빚 10 — LOST_ALLOW 판정 한 벌
 const { showComp } = require('./_comp-tab.js');
 
 /* 8910 8df11c7a #stdview typography_v1.13 그 블럭 열 Typography 절 칸 꼬리(srv 엿보기 261208 · 시안이 바뀌면 다시 재서 바꿀 것) */
@@ -49,7 +50,8 @@ test('[판정] 바탕 대조 — 단계마다 expect.soft(빨강 하나가 뒤 �
   });
   await test.step('T5 칸 id 다중집합 ⊇ 바탕(사라짐 0)', async () => {
   const lost = lostIds(R, base(), NN);
-  expect.soft(lost.map(([n, l]) => `${n}(${l.slice(0, 5).join('/')})`), '★칸 id 사라짐 0').toEqual([]);
+  /* ★기대 바뀜(옛 빚 10 · OLD-DEBT-10-f5 · 지디 판 261216) — 사라진 칸 id = _c7-allow.js LOST_ALLOW(지디 12-12 승인 · c7-layout L7 과 같은 문) 밖 0 · 바이트 판정(위 단계)은 손 0 */
+  expect.soft(lostBad(lost), '★칸 id 사라짐 = 허용 목록 밖 0').toEqual([]);
   });
 });
 });

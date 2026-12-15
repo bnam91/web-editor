@@ -143,6 +143,7 @@ async function prep(page, place, kind, dir, opt) {
   const pre = await scene(page, place, kind, opt);
   await settle(page, place);
   await select(page, kind);
+  await page.evaluate(() => document.querySelector('[data-t308="tgt"]')?.scrollIntoView({ block: 'center', inline: 'center' })); await raf(page);   // 옛 빚 10 · OLD-DEBT-10-f5 · 지디 판 261216 — 손잡이 자리가 하단 플로팅(#floating-panel .fp-btn) 밑(장면 탓) · 잼 = 상대값
   const hs = handleSel(kind, dir, place);
   await expect.poll(() => visibleHandle(page, hs), `[전제] ${kind}@${place} ${dir} 핸들 보임`).not.toBeNull();
   const H = await visibleHandle(page, hs);

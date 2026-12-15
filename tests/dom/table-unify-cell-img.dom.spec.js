@@ -45,6 +45,7 @@ test('I1 그림 넣기 → td[data-cell-img] .tbl-img-cell 배경 그림 · 글 
 test('I2 끌기 = 위치 · ⌘Z 한 번 = 끌기 전', async ({ page }) => {
   const errs = await setup(page);
   await addImg(page);
+  await img(page).scrollIntoViewIfNeeded();   // 옛 빚 10 · OLD-DEBT-10-f5 · 지디 판 261216 — 그림 넣은 뒤 그림 가운데가 창 밖(y 1169 > 1100) → 끌기가 허공(장면 탓)
   const b = await img(page).boundingBox();
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
   await page.mouse.down();
@@ -61,6 +62,7 @@ test('I2 끌기 = 위치 · ⌘Z 한 번 = 끌기 전', async ({ page }) => {
 test('I3 휠 = 확대 · 아래 변 끌기 = 높이 · 원형 · 빼기 = 글만', async ({ page }) => {
   const errs = await setup(page);
   await addImg(page);
+  await img(page).scrollIntoViewIfNeeded();   // 옛 빚 10 · OLD-DEBT-10-f5 · 지디 판 261216 — 위와 같음(휠이 허공)
   let b = await img(page).boundingBox();
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
   await page.mouse.wheel(0, -100);
