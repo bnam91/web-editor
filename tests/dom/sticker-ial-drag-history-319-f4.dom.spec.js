@@ -5,6 +5,7 @@
  *   K2 sticker → 섹션 밖 바닥에 놓기 = 이력 +1 만 · ⌘Z 한 번 = 300,60     ← 지킴(초) · 시험 준비 탓 빨이었음(옛 준비: 2칸 · -62,146 · ⌘Z 뒤 142,78)
  *   (K3 frame 섹션 안 → frame-ial-in-section-native-drag-319b-f4.dom.spec.js 로 옮김 · 지디 판 261215)
  *   K4 [대조] frame 같은 끌기(바닥) = +1 · ⌘Z = 300,60                     ← 지금 초(×3)
+ *   K5b (#317 원문 꼴 · 미카사 QA-T5-09-711c61c4e ④b · f4 앞 탐침 그대로) IAL 에셋 «오른 끝 안쪽 10px · 가운데 높이» 잡아 섹션 왼끝 +12 · 20px 아래로 끌기(커서 섹션 안) = +1 · ⌘Z 한 번 = 300,60  ← 지킴(지금 판 초 · 274 까지만 움직임)
  *   K5 (#317) IAL 에셋을 섹션 안에서 끌어 섹션 왼 테두리에 걸치게 놓기(커서는 섹션 안 · 블럭 왼끝 < 섹션 왼끝 < 오른끝) = +1 · ⌘Z 한 번 = 300,60
  * 준비(s0pos 원인 · 탑 261215): sticker 는 넣은 뒤 rAF 로 글 편집에 들어간다 → 그 편집이 들어갔다(contenteditable) Esc 로 나온 뒤에 IAL 이력 칸을 찍는다.
  *   이 준비 전에는 꼭대기 칸이 편집 전 꼴이라 끌기 시작 표본이 칸 하나를 더 쌓아 K1·K2 «2칸» 빨이 시험 탓으로 났다(고침 뺀 75c904b83 에서도 이 준비면 K1·K2 초).
@@ -73,7 +74,11 @@ async function points(page, where) {
     const under = (x, y) => document.elementsFromPoint(x, y).find((el) => !el.closest('[data-k319="1"]') && !el.closest('#ss-handles-overlay'));
     let from = [b.left + 4, b.top + 4];   // 테두리 안쪽 4px — 속 글(span)이 잡지 않게
     let to = null;
-    if (where === 'edge') {   // K5 — 가운데를 잡아 블럭 왼끝이 섹션 왼 테두리 밖 30px 이 되게 놓는다(커서는 섹션 안)
+    if (where === 'edgeb') {   // K5b — 앞 탐침 꼴 그대로(잡은 자리·방향·거리): 오른 끝 안쪽 10px · 가운데 높이 → 섹션 왼끝 +12 · 20px 아래
+      from = [b.right - 10, b.top + b.height / 2];
+      const t = [Math.round(s.left + 12), Math.round(b.top + b.height / 2 + 20)];
+      to = under(t[0], t[1])?.closest('#sM') ? t : null;
+    } else if (where === 'edge') {   // K5 — 가운데를 잡아 블럭 왼끝이 섹션 왼 테두리 밖 30px 이 되게 놓는다(커서는 섹션 안)
       from = [b.left + b.width / 2, b.top + b.height / 2];   // 에셋 가운데(T5-09 와 같은 잡기 · 오른 끝 6px 잡기는 27px 만 움직였다)
       const t = [Math.round(from[0] + (s.left - 30) - b.left), Math.round(from[1] + 20)];   // 블럭 왼끝이 섹션 왼끝 30px 밖 · 커서는 섹션 안
       to = under(t[0], t[1])?.closest('#sM') ? t : null;
@@ -107,8 +112,8 @@ async function dragDrop(page, kind, where) {
   await histQuiet(page);
 }
 
-for (const [id, kind, where, note] of [['K1', 'sticker', 'in', '지킴 · 시험 준비 탓 빨이었음'], ['K2', 'sticker', 'floor', '지킴 · 시험 준비 탓 빨이었음'], ['K4', 'frame', 'floor', '대조'], ['K5', 'asset', 'edge', '#317']]) {
-  test(`${id} ${kind} IAL 끌어 ${where === 'floor' ? '섹션 밖 바닥' : where === 'edge' ? '섹션 테두리에 걸치게' : '섹션 안'}에 놓기 = 이력 +1 만 · ⌘Z 한 번 = 300,60 (${note})`, async ({ page }) => {
+for (const [id, kind, where, note] of [['K1', 'sticker', 'in', '지킴 · 시험 준비 탓 빨이었음'], ['K2', 'sticker', 'floor', '지킴 · 시험 준비 탓 빨이었음'], ['K4', 'frame', 'floor', '대조'], ['K5', 'asset', 'edge', '#317 지킴(가운데 잡기)'], ['K5b', 'asset', 'edgeb', '#317 지킴(원문 꼴 · 오른 끝 잡기)']]) {
+  test(`${id} ${kind} IAL 끌어 ${where === 'floor' ? '섹션 밖 바닥' : where === 'edge' ? '섹션 테두리에 걸치게' : where === 'edgeb' ? '오른 끝 잡아 섹션 왼끝으로' : '섹션 안'}에 놓기 = 이력 +1 만 · ⌘Z 한 번 = 300,60 (${note})`, async ({ page }) => {
     const errs = await scene(page, kind);
     const h0 = (await look(page)).pos;
     await dragDrop(page, kind, where);
