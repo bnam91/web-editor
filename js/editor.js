@@ -4277,7 +4277,7 @@ function deleteSelectedFromCanvas({ isCut = false } = {}) {
       if (toDelete.length === 0) { clearMultiSel(); deselectAll(); return consumed; }
       ensureHistoryCheckpoint('섹션 다중 삭제 전');   // ★링크가 «살아있는» 상태를 찍는다(⌘Z 복원선)
       const _splRel = isCut ? null : _splReleaseSections(toDelete);   // ①링크 끊기 →②고아 삭제
-      forgetSectionFkeys(toDelete);                                   // #264 지운 섹션 F 키 걷음
+      window.forgetSectionFkeys?.(toDelete);                                   // #264 지운 섹션 F 키 걷음
       toDelete.forEach(s => s.remove());                              // ③섹션 삭제
       clearMultiSel();
       deselectAll();
@@ -4533,7 +4533,7 @@ function deleteSelectedFromCanvas({ isCut = false } = {}) {
           if (toDelete.length === 0) { deselectAll(); return consumed; }
           ensureHistoryCheckpoint('섹션 삭제 전');
           const _splRel = isCut ? null : _splReleaseSections(toDelete);   // ①링크 끊기 →②고아 삭제
-          forgetSectionFkeys(toDelete);                                   // #264 지운 섹션 F 키 걷음
+          window.forgetSectionFkeys?.(toDelete);                                   // #264 지운 섹션 F 키 걷음
           toDelete.forEach(s => s.remove());                              // ③섹션 삭제
           deselectAll();
           if (!canvasEl.querySelector('.section-block')) window.addGhostSection?.();
@@ -4552,7 +4552,7 @@ function deleteSelectedFromCanvas({ isCut = false } = {}) {
              ensureHistoryCheckpoint 는 라이브가 꼭대기와 «다를 때만» 찍으므로 ⌘Z 횟수는 안 는다. */
           ensureHistoryCheckpoint('섹션 삭제 전');
           const _splRel = isCut ? null : _splReleaseSections([selSection]);   // ①링크 끊기 →②고아 삭제
-          forgetSectionFkeys([selSection]);                                   // #264 지운 섹션 F 키 걷음
+          window.forgetSectionFkeys?.([selSection]);                                   // #264 지운 섹션 F 키 걷음
           selSection.remove();                                                // ③섹션 삭제
           deselectAll();
           if (!canvasEl.querySelector('.section-block')) window.addGhostSection?.();
@@ -5390,7 +5390,7 @@ function deleteSection(secIdOrEl) {
    *   ⛔여기를 「같이 삭제」로 넓히려면 먼저 pushHistory 를 «변경 뒤»로 옮겨야 하는데,
    *     그건 MCP undo 의 seq 셈(main/claude-pm/mcp-server.js)을 건드린다 = 별건 게이트. */
   try { window.SPLink?.releaseSectionsForDelete?.([sec], { deleteOrphans: false }); } catch (_) {}
-  forgetSectionFkeys([sec]);   // #264 지운 섹션 F 키 걷음
+  window.forgetSectionFkeys?.([sec]);   // #264 지운 섹션 F 키 걷음
   sec.remove();
   deselectAll();
   window.buildLayerPanel?.();
