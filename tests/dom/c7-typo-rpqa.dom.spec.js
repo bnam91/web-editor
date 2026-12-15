@@ -8,7 +8,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 --reporter=line tests/dom/c7-typo-rpqa.dom.spec.js */
 const { test, expect } = require('@playwright/test');
 const { NN, STATES, scenes, base, lostIds, openBlock, fontPrint, setVal } = require('./_c7-scene.js');
-const { lostBad } = require('./_c7-allow.js');   // 옛 빚 10 — LOST_ALLOW 판정 한 벌
+const { lostBad, judgeSec } = require('./_c7-allow.js');   // 옛 빚 10 — LOST_ALLOW 판정 한 벌 · C7 바이트 = SEC_ALLOW(지디 판 261216)
 const { showComp } = require('./_comp-tab.js');
 
 /* 8910 8df11c7a #stdview typography_v1.13 그 블럭 열 Typography 절 칸 꼬리(srv 엿보기 261208 · 시안이 바뀌면 다시 재서 바꿀 것) */
@@ -42,8 +42,9 @@ test('[판정] 바탕 대조 — 단계마다 expect.soft(빨강 하나가 뒤 �
   expect.soft(r.filter((x) => x.design !== 0 || x.comp !== 1).map((x) => `${x.n}(${x.id} Design${x.design} Comp${x.comp})`), '★둘째 크기 칸 Component 1 · Design 0').toEqual([]);
   });
   await test.step('T3 01~11 · T4 그 밖 블럭 Typography 바이트 = 바탕', async () => {
-  const B = base(), diff = (n) => (R[n].sec.typography || '') !== (B[n].sec.typography || '');
-  const t3 = NN.filter((n) => +n <= 11 && diff(n)), t4 = NN.filter((n) => (+n > 13 || n === '13') && !SN.includes(n) && diff(n));
+  /* ★기대 바뀜(C7 근거표 C7-STROKE-TYPO-BASIS-f5.md · 지디 판 261216) — 바탕 핀 그대로 · 바뀜은 _c7-allow.js SEC_ALLOW.typography(블럭×갈래×sha) 안에서만 · 그 밖 바이트 = 바탕 */
+  const B = base(), diff = (n) => judgeSec('typography', n, B[n].sec.typography, R[n].sec.typography);
+  const t3 = NN.filter((n) => +n <= 11).flatMap(diff), t4 = NN.filter((n) => (+n > 13 || n === '13') && !SN.includes(n)).flatMap(diff);
   console.log('T3', t3.join(',') || '0', 'T4', t4.join(',') || '0');
   expect.soft(t3, '★01~11 Typography 바이트 = 바탕').toEqual([]);
   expect.soft(t4, '★그 밖 블럭(13 라이너 R14 포함) Typography 바이트 = 바탕').toEqual([]);
