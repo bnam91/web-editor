@@ -66,17 +66,20 @@ for (const [name, L] of [['box(칸 테두리 · 현빈 블럭 꼴)', BOX], ['out
 
 /* R1 지킴 시험 — 고른 그리드 호스트의 칸 위 우클릭 = 호스트 메뉴(Figma 결: 우클릭은 지금 고른 것).
  * 선 고침 전 코드에서도 초록(c109b) = 이미 뜻대로 · 앱 고침 없음 · 선 덮개를 걷은 뒤에도 이 길이 안 깨지게 지킨다. */
-const menuShown = (page) => page.evaluate(() => { const m = document.getElementById('block-context-menu'), e = document.getElementById('bcm-gf-to-grid');
-  return !!m && m.style.display !== 'none' && !!e && getComputedStyle(e).display !== 'none'; });
+/* ★기대 바뀜(현빈 15366 5-3 · f3 ed14436d5 · «옛 그리드로» 메뉴 줄 뺌 · 변환 함수 gfConvertFrameToGrid 남김 · 지디 OK) — «호스트 메뉴» 표지 = 옛 «옛 그리드로» 보임 → 메뉴 열림 + 그 메뉴를 연 블럭 = 호스트(_openBlockContextMenu 둘째 인자 · 부르는 쪽 넷이 부를 때 window 에서 읽음 frame-grid-convert.js) */
+const menuShown = (page, h) => page.evaluate((h) => { const m = document.getElementById('block-context-menu');
+  return !!m && m.style.display !== 'none' && window.__ctxB === h; }, h);
+const spyMenu = (page) => page.evaluate(() => { const o = window._openBlockContextMenu; window.__ctxB = null; window._openBlockContextMenu = function (e, b) { window.__ctxB = b && b.id; return o.apply(this, arguments); }; });
 const admin = (page) => page.evaluate(() => { window.__admin = { ...(window.__admin || {}), state: () => ({ isAdmin: true }) }; });
 
-test('R1 선 없는 새 그리드 — 레이어로 호스트 고른 뒤 칸 가운데 우클릭 = «옛 그리드로» 보임 · 호스트 고름 그대로', async ({ page }) => {
+test('R1 선 없는 새 그리드 — 레이어로 호스트 고른 뒤 칸 가운데 우클릭 = 호스트 메뉴 · 호스트 고름 그대로', async ({ page }) => {
   const s = await scene(page, null); await admin(page);
   await page.evaluate((h) => document.getElementById(h)._layerItem.click(), s.host);
   expect(await picked(page), '[전제] 호스트 고름').toEqual([s.host]);
   const r = await waitStableRect(page, `#${s.cells[0]}`);
+  await spyMenu(page);
   await page.mouse.click(r.left + r.width / 2, r.top + r.height / 2, { button: 'right' });
-  await expect.poll(() => menuShown(page), { timeout: 5000, message: '★고른 호스트의 칸 우클릭 = 호스트 메뉴(옛 그리드로)' }).toBe(true);
+  await expect.poll(() => menuShown(page, s.host), { timeout: 5000, message: '★고른 호스트의 칸 우클릭 = 호스트 메뉴(메뉴를 연 블럭 = 호스트)' }).toBe(true);
   expect(await picked(page), '★고름 = 호스트 그대로(칸으로 안 옮김)').toEqual([s.host]);
   expect(s.errs).toEqual([]);
 });
