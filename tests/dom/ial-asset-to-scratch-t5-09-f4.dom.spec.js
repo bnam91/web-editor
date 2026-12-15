@@ -11,7 +11,7 @@
  *   bootApp overlay(메모리)로만 낸다(앱 파일 손 0) → S1 초. (CAUSE ② 그 꼴 그대로면 ⌘Z 가 처음 자리가 아니다 → S3 은 이력 다듬기 몫.) */
 const { test, expect } = require('@playwright/test');
 const fs = require('fs'), path = require('path');
-const { bootApp, ROOT } = require('./_root-harness.js');
+const { bootApp, ROOT, waitZoomSettled } = require('./_root-harness.js');
 const PX = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
 const ASSET = (id) => `<div class="asset-block has-image" id="${id}" data-img-src="${PX}" data-fit="cover" style="width:240px;height:200px;">
@@ -45,6 +45,7 @@ async function setup(page) {
     window.deselectAll?.();
     window.pushHistory('Ignore Auto Layout 켬');   // 실앱 IAL 켜기처럼 이력 한 칸(없으면 ⌘Z 가 «켜기 전 흐름»까지 감 — S4 첫 판 rowI)
   }, SEC);
+  await waitZoomSettled(page, await page.evaluate(() => window.currentZoom));   // 흔들림 고침(지디 261215) — 줌 보간 중에 잰 바닥 점은 놓을 땐 섹션/패널 위였다(s0pos 재기)
   await expect.poll(() => state(page, 'abI'), { message: '전제 — abI 는 섹션 직속 떠 있는 에셋' }).toMatchObject({ inCanvas: true, parentId: 'sM', pos: 'absolute', overlayBlock: 'true', left: 300, top: 60 });
   return errs;
 }
@@ -54,17 +55,28 @@ const state = (page, id) => page.evaluate((id) => {
     left: b ? parseFloat(b.style.left) : null, top: b ? parseFloat(b.style.top) : null, scratch: document.querySelectorAll('.scratch-item').length };
 }, id);
 const center = (page, id) => page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id);
-/* 섹션 밖 바닥 한 점(캔버스 왼쪽 회색) — 놓기 «전»에 그 점이 바닥임을 잰다 */
+/* 섹션 밖 바닥 한 점 — «끌던 블럭·손잡이 뺀 첫 요소 = #canvas-wrap» 인 점을 찾는다(앱 T5-09 갈래의 커서 밑 술어와 같은 뜻).
+ *   섹션 왼쪽 회색 띠를 훑어 (띠 가운데 · 섹션 위 +200) 에 가까운 점부터. 못 찾으면 «FLOOR-NOT-FOUND» 로 그 판을 멈춘다(조용히 다른 데 놓지 않는다). */
+const underAt = (page, pt) => page.evaluate(([x, y]) => { const e = document.elementsFromPoint(x, y).find((el) => !el.closest('.asset-block') && !el.closest('#ss-handles-overlay'));
+  return e ? (e.id ? '#' + e.id : e.tagName + '.' + String(e.className).slice(0, 30)) : null; }, pt);
 async function floorPt(page) {
-  const p = await page.evaluate(() => { const w = document.getElementById('canvas-wrap').getBoundingClientRect(); const s = document.getElementById('sM').getBoundingClientRect(); const x = Math.round((w.left + s.left) / 2), y = Math.round(s.top + 200); const e = document.elementFromPoint(x, y); return { x, y, floor: !!e?.closest('#canvas-wrap') && !e.closest('.section-block') }; });
-  expect(p.floor, '전제 — 놓을 점이 섹션 밖 바닥').toBe(true);
-  return [p.x, p.y];
+  const p = await page.evaluate(() => {
+    const w = document.getElementById('canvas-wrap').getBoundingClientRect(), s = document.getElementById('sM').getBoundingClientRect();
+    const cx = (w.left + s.left) / 2, cy = s.top + 200, pts = [];
+    for (let x = w.left + 4; x < s.left - 4; x += 8) for (let y = s.top; y < Math.min(s.bottom, w.bottom); y += 10) pts.push([Math.round(x), Math.round(y)]);
+    pts.sort((a, b) => Math.hypot(a[0] - cx, a[1] - cy) - Math.hypot(b[0] - cx, b[1] - cy));
+    const ok = pts.find(([x, y]) => document.elementsFromPoint(x, y).find((el) => !el.closest('.asset-block') && !el.closest('#ss-handles-overlay'))?.id === 'canvas-wrap');
+    return { ok, n: pts.length, band: [Math.round(w.left), Math.round(s.left)] };
+  });
+  if (!p.ok) throw new Error(`FLOOR-NOT-FOUND — 섹션 왼쪽 띠 ${JSON.stringify(p.band)} · 훑은 점 ${p.n} 에 #canvas-wrap 첫 요소 0`);
+  return p.ok;
 }
 const STEPS = 20;   // 끌기 걸음 수 — 이름으로 둔다(dom-screen-px-census Z3 가 elementFromPoint 3줄 창 안 «i <= 20» 루프 경계를 문턱으로 셌다)
-async function drag(page, from, to, { click = false, alt = false } = {}) {
+async function drag(page, from, to, { click = false, alt = false, floor = false } = {}) {
   if (click) { await page.mouse.click(from[0], from[1]); await page.waitForFunction(([x, y]) => document.elementFromPoint(x, y)?.closest('.asset-block')?.classList.contains('selected'), from); }
   await page.mouse.move(from[0], from[1]); if (alt) await page.keyboard.down('Alt'); await page.mouse.down();
   for (let i = 1; i <= STEPS; i++) await page.mouse.move(from[0] + (to[0] - from[0]) * i / STEPS, from[1] + (to[1] - from[1]) * i / STEPS);
+  if (floor) { const u = await underAt(page, to); if (u !== '#canvas-wrap') { await page.mouse.up(); if (alt) await page.keyboard.up('Alt'); throw new Error(`FLOOR-MOVED — 놓기 직전 커서 밑(끌던 블럭·손잡이 뺀 첫 요소) = ${u} · #canvas-wrap 아님`); } }
   await page.mouse.up(); if (alt) await page.keyboard.up('Alt');
 }
 /* 놓기가 끝남 = abI 가 캔버스에서 빠졌거나 처음 자리(300·60)에서 움직임 — 고정 대기 대신(dom-fixed-wait-census) */
@@ -73,7 +85,7 @@ const settled = (page) => page.waitForFunction(() => { const b = document.getEle
 test('S1 ★IAL 에셋을 섹션 밖 바닥에 끌어 놓으면 스크래치로 옮겨진다(섹션 자식 아님 · 항목 +1) — 지금 꼴 «같은 섹션 · left 음수» 아님', async ({ page }) => {
   const errs = await setup(page);
   const s0 = await state(page, 'abI');
-  await drag(page, await center(page, 'abI'), await floorPt(page), { click: true });
+  await drag(page, await center(page, 'abI'), await floorPt(page), { click: true, floor: true });
   await expect.poll(async () => { const s = await state(page, 'abI'); return { inSection: s.inSection, stuckOffLeft: s.inSection && s.left < 0, left: s.inSection ? s.left : null }; }, { message: '지금 꼴 — 같은 섹션에 남고 left 음수(안 보임)' })
     .toEqual({ inSection: false, stuckOffLeft: false, left: null });
   const s1 = await state(page, 'abI');
@@ -98,7 +110,7 @@ test('S2 대조 — 같은 끌기를 섹션 안에 놓으면 그대로 섹션 �
 test('S3 지킴 — 바닥에 놓은 뒤 ⌘Z 한 번 = 처음 자리(부모·left 300·top 60 · 이력 한 칸) 그대로 · 스크래치 항목 처음 수', async ({ page }) => {
   const errs = await setup(page);
   const s0 = await state(page, 'abI');
-  await drag(page, await center(page, 'abI'), await floorPt(page), { click: true });
+  await drag(page, await center(page, 'abI'), await floorPt(page), { click: true, floor: true });
   await settled(page);
   await page.evaluate(() => { window.deselectAll?.(); document.activeElement?.blur?.(); });
   await page.keyboard.press('Meta+z');
@@ -113,7 +125,7 @@ test('S4 ⌥ 끌기 → 바닥 = 사본만 스크래치로 · 원본은 처음 �
   const look = async () => { const s = await state(page, 'abI'); return { orig: { parentId: s.parentId, pos: s.pos, left: s.left, top: s.top }, assets: await page.evaluate(() => document.querySelectorAll('#canvas .asset-block').length), scratch: s.scratch }; };
   const n0 = (await look()).assets;
   const ORIG = { parentId: 'sM', pos: 'absolute', left: 300, top: 60 };
-  await drag(page, await center(page, 'abI'), await floorPt(page), { click: true, alt: true });
+  await drag(page, await center(page, 'abI'), await floorPt(page), { click: true, alt: true, floor: true });
   await expect.poll(look, { message: '⌥ 놓은 뒤 — 사본만 스크래치(원본 그대로 · 캔버스 에셋 수 그대로)' }).toEqual({ orig: ORIG, assets: n0, scratch: s0.scratch + 1 });
   await page.evaluate(() => { window.deselectAll?.(); document.activeElement?.blur?.(); });
   await page.keyboard.press('Meta+z');
