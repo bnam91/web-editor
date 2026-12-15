@@ -37,10 +37,20 @@ async function rclick(page, sel) {
   await page.mouse.click(r.x, r.y, { button: 'right' });
 }
 
+/* ★M1 고침(지디 판 261214 · f3 까닭 «우클릭 자리 경합» · 앱 맞는 꼴 = 대상은 그 자리 블럭) — 고른 뒤 머리띠(.grd-headband · #ss-handles-overlay)가 그려질 때까지 rAF 두 번 기다리고 · 블럭 «위로 나온» 자리(elementFromPoint 가 그 블럭 안)를 누른다 · M1 만(M3 rclick 그대로) */
+async function rclickFree(page, id) {
+  await expect.poll(() => page.evaluate(() => document.querySelectorAll('#ss-handles-overlay .grd-headband').length), { message: '[전제] 머리띠 그려짐', timeout: 5000 }).toBeGreaterThan(0);
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const p = await page.evaluate((id) => { const b = document.getElementById(id), r = b.getBoundingClientRect();
+    for (const fy of [0.5, 0.35, 0.65, 0.2, 0.8]) for (const fx of [0.5, 0.3, 0.7, 0.15, 0.85]) { const x = r.left + r.width * fx, y = r.top + r.height * fy, t = document.elementFromPoint(x, y); if (t && t.closest('.grid-block') === b && !t.closest('.text-block, [contenteditable]')) return { x, y }; }   // 칸 글 밖 자리
+    return null; }, id);
+  expect(p, '[전제] 블럭 위로 나온 자리 있음(머리띠·덮개 밖)').not.toBeNull();
+  await page.mouse.click(p.x, p.y, { button: 'right' });
+}
 test('M1 관리자 — 옛 그리드 우클릭 = «프레임 그리드로»만 · 누르면 호스트 · ⌘Z 한 번', async ({ page }) => {
   const { errs, id } = await scene(page, true);
   await page.evaluate((id) => window.selectBlock(id), id);
-  await rclick(page, `#${id}`);
+  await rclickFree(page, id);
   await expect.poll(() => shown(page)).toEqual([true, false]);
   await page.click('#bcm-gf-to-frame');
   await expect.poll(() => page.evaluate(() => [!!document.querySelector('#canvas .grid-block'), !!document.querySelector('#canvas .frame-block[data-gf-from]')])).toEqual([false, true]);
