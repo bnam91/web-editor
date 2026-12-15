@@ -5339,43 +5339,15 @@ function getSelectedSection() {
 }
 
 /* ── 섹션 삭제 API ── */
-/* ★#264(현빈 «시안대로 가자» · 지디 · 시안 8910 c21d554fe/91dad2e2a) — 섹션 F 핫키(위 keydown «Shift+F1~F9») 표시·지움 한 벌.
-   저장 = 옛 localStorage 'section-fkey-map'({ 1~9: 섹션 id(없으면 이름) }) 그대로 · 새 저장 키 0 · 이력 0(옛과 같음).
-   ⛔지운 섹션의 키는 «지우는 자리»에서만 걷는다(forgetSectionFkeys) — 그리기 때 «캔버스에 없는 id» 로 걷으면 다른 페이지 섹션 키까지 사라진다. */
-function sectionFkeyOf(sec) {
-  if (!sec) return '';
-  let m = {}; try { m = JSON.parse(localStorage.getItem('section-fkey-map') || '{}') || {}; } catch (_) {}
-  return Object.keys(m).filter((k) => m[k] && (m[k] === sec.id || m[k] === sec.dataset?.name)).sort().map((k) => 'F' + k).join(' ');
-}
-/** 레이어 섹션 줄 머리 하나의 F 딱지(layer-panel.js buildLayerSectionRow 도 이것만 부름 = 한 벌) */
-function syncSectionFkeyLayerHeader(h, sec) {
-  if (!h) return;
-  const fk = sectionFkeyOf(sec);
-  let b = h.querySelector(':scope > [data-sec-fkey]');
-  if (!fk) { b?.remove(); return; }
-  if (!b) { b = document.createElement('span'); b.className = 'layer-item-type'; b.dataset.secFkey = '1'; }   // 다른 줄 타입 라벨(GAP·TEXT)과 같은 꼴·열
-  b.textContent = fk; b.title = fk + ' = 이 섹션으로 이동 · ⇧' + fk.split(' ')[0] + ' 다시 = 풀기';
-  h.appendChild(b);   // 맨 끝 = 라벨 열(눈 단추·메모 앞에 안 낌)
-}
-function syncSectionFkeyBadges() {
-  document.querySelectorAll('.layer-section[data-sec-id] > .layer-section-header').forEach((h) => syncSectionFkeyLayerHeader(h, document.getElementById(h.parentElement.dataset.secId)));
-  const P = document.getElementById('panel-right'), idEl = P?.querySelector('.prop-block-label .prop-block-id[data-copy-id]'), nm = P?.querySelector('.prop-block-label .prop-block-name');
-  if (!nm) return;
-  const sec = idEl && document.getElementById(idEl.dataset.copyId), fk = sec?.classList.contains('section-block') ? sectionFkeyOf(sec) : '';
-  let pb = nm.querySelector(':scope > [data-sec-fkey]');
-  if (!fk) { pb?.remove(); return; }
-  if (!pb) { pb = document.createElement('span'); pb.className = 'tb-badge tb-badge--pill'; pb.dataset.secFkey = '1'; nm.appendChild(pb); }   // 공용 배지(#196 과 같은 꼴)
-  pb.textContent = fk;
-}
+/* ★#264(현빈 «시안대로 가자» · 지디 · 시안 8910 c21d554fe/91dad2e2a) — 섹션 F 핫키(위 keydown «Shift+F1~F9») 지운 섹션 키 걷기.
+   저장 = 옛 localStorage 'section-fkey-map'({ 1~9: 섹션 id(없으면 이름) }) 그대로 · 새 저장 키 0 · 이력 0(옛과 같음) · 딱지 그리기 = js/panels/layer-panel.js(window.syncSectionFkeyBadges).
+   ⛔지운 섹션의 키는 «지우는 자리»에서만 걷는다(이 함수) — 그리기 때 «캔버스에 없는 id» 로 걷으면 다른 페이지 섹션 키까지 사라진다. */
 function forgetSectionFkeys(secs) {
   let m = {}; try { m = JSON.parse(localStorage.getItem('section-fkey-map') || '{}') || {}; } catch (_) { return; }
   const gone = new Set(); (secs || []).forEach((s) => { if (s?.id) gone.add(s.id); if (s?.dataset?.name) gone.add(s.dataset.name); });
   let n = 0; Object.keys(m).forEach((k) => { if (gone.has(m[k])) { delete m[k]; n++; } });
   if (n) localStorage.setItem('section-fkey-map', JSON.stringify(m));
 }
-window.sectionFkeyOf = sectionFkeyOf;
-window.syncSectionFkeyBadges = syncSectionFkeyBadges;
-window.syncSectionFkeyLayerHeader = syncSectionFkeyLayerHeader;
 window.forgetSectionFkeys = forgetSectionFkeys;
 
 function deleteSection(secIdOrEl) {

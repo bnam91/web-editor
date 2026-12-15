@@ -374,7 +374,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 /* 헤더 아이콘 크기 통일 — 26패널이 svg width=12/14/16 제각각 → 16px 강제(토큰 --icon-prop-size). 2026-06-11 */
 .prop-block-icon svg { width: 16px; height: 16px; }
 .prop-block-name { font-size: var(--ui-fs-12); font-weight: var(--ui-fw-semibold); color: var(--ui-text-sub); }
-.prop-block-name > .tb-badge[data-sec-fkey] { margin-left: var(--ui-space-1_5); vertical-align: middle; }   /* #264 섹션 F 핫키 딱지(공용 배지 · 시안 c21d554fe) */
+.prop-block-name > .tb-badge[data-sec-fkey] { margin-left: var(--ui-space-1_5); vertical-align: middle; }   /* 264번 섹션 F 핫키 딱지(공용 배지 · 시안 c21d554fe) */
 .prop-breadcrumb { display: none; }
 /* ★117 RP-KIND-CONVERT-MENU-01 — 머리 이름 = 종류 메뉴 단추(⌄ = 앱 select 화살표 토큰) · 메뉴 = 종류 체크 항목(FigCraft menu_check) · 토큰만 */
 .prop-kind-host { position: relative; }
