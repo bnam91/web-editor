@@ -42,28 +42,32 @@ test('#260 T1 se 끌기 첫 틱 = 그려진 차트 높이에서 이어짐(막대
     await pick(page, id);
     const se = await handle(page, 'se');
     expect(se, `[전제] ${t} se 손잡이 보임`).not.toBe(null);
+    /* 화면 10px = 캔버스 10/배율 px(첫 판: 배율 0.4 라 막대 240+25=265 = 맞음 · 기대를 배율로 나눔) */
+    const sc = await page.evaluate(() => { const t = document.getElementById('canvas-scaler')?.style.transform || ''; return parseFloat(t.match(/scale\(([^)]+)\)/)?.[1] || '1'); });
     await drag(page, se, 0, 10, 2);
     const k1 = await keyOf(page, id);
-    console.log('T1', t, JSON.stringify({ k0, k1 }));
+    const want = drawn + 10 / sc;
+    console.log('T1', t, JSON.stringify({ k0, k1, sc, want }));
     const ch = parseInt(k1.ch);
-    expect.soft(Math.abs(ch - (drawn + 10)) <= 4, `★T1 ${t} se +10 = ${drawn} 에서 이어진 높이(≈${drawn + 10}) · 지금 ${k1.ch}`).toBe(true);
+    expect.soft(Math.abs(ch - want) <= 2 / sc + 1, `★T1 ${t} se 아래 10px = ${drawn} 에서 이어진 높이(≈${Math.round(want)}) · 지금 ${k1.ch}`).toBe(true);
     await page.evaluate(() => window.deselectAll()); await raf(page);
   }
   expect.soft(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('#260 T2 e(가로)만 끌기 = 폭만 바뀜 · chartHeight 키 새로 안 생김', async ({ page }) => {
+/* 그래프 손잡이 = 모서리 넷(e 변 손잡이 없음 · 첫 판 실측) → se 를 가로로만 끌기 = newH = startH 길(샤샤 #6 과 같은 길) */
+test('#260 T2 가로로만 끌기(se dy 0) = 폭만 바뀜 · chartHeight 키 새로 안 생김', async ({ page }) => {
   const errs = await bootApp(page); await page.evaluate(() => { window.addSection(); });
   for (const t of ['bar-v', 'radial']) {
     const id = await graph(page, t);
     await pick(page, id);
-    const e = await handle(page, 'e');
-    expect(e, `[전제] ${t} e 손잡이 보임`).not.toBe(null);
+    const e = await handle(page, 'se');
+    expect(e, `[전제] ${t} se 손잡이 보임`).not.toBe(null);
     const w0 = await page.evaluate((i) => Math.round(document.getElementById(i).getBoundingClientRect().width), id);
     await drag(page, e, -40, 0);
     const k1 = await keyOf(page, id), w1 = await page.evaluate((i) => Math.round(document.getElementById(i).getBoundingClientRect().width), id);
     console.log('T2', t, JSON.stringify({ w0, w1, k1 }));
-    expect(w1, `[전제·대조] ${t} e 끌기 = 폭 바뀜`).not.toBe(w0);
+    expect(w1, `[전제·대조] ${t} 가로 끌기 = 폭 바뀜`).not.toBe(w0);
     expect.soft(k1.ch, `★T2 ${t} 가로만 끌기 = chartHeight 키 새로 안 생김(키 없던 그래프)`).toBe(null);
     await page.evaluate(() => window.deselectAll()); await raf(page);
   }
