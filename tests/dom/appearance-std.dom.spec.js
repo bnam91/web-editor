@@ -40,14 +40,20 @@ test('AS1 frame Appearance = 표준 꼴 — 슬라이더 없음 · 숫자 칸(�
   expect(errs).toEqual([]);
 });
 
-test('AS2 frame 모서리 숫자 칸 — 20 → dataset.radius 20 · borderRadius 20px · 이력 1 · 200 → 80 으로 잘림(옛 0~80)', async ({ page }) => {
+/* ★기대 바뀜(우측패널 #246 T2-15510-18 · typo caef223f5 · 지디 «고침과 부딪힌 옛 핀 = 시험 손 갈음 · 지움 0» 261215): 프레임 radius 상한 80 고정 → 에셋과 같은 assetRadiusMax(폭, 높이)
+ *   옛 «200 → 80 잘림» → 기본 프레임(그려진 796×520 · 짧은 변 520) 상한 = 260 ⇒ «200 = 200 그대로» + «999 → 260 으로 잘림»(잘림 뜻 그대로 · 값만 새 상한) */
+test('AS2 frame 모서리 숫자 칸 — 20 → dataset.radius 20 · borderRadius 20px · 이력 1 · 200 그대로 · 999 → assetRadiusMax(폭,높이)=260 으로 잘림', async ({ page }) => {
   const errs = await frameScene(page);
   await page.evaluate(() => { window.__ph = 0; const o = window.pushHistory; window.pushHistory = (...a) => { window.__ph++; return o?.(...a); }; });
   await setNum(page, 20);
   expect(await frameEl(page)).toEqual({ r: '20', css: '20px' });
   expect(await page.evaluate(() => window.__ph)).toBe(1);
+  const cap = await page.evaluate(() => { const f = document.querySelector('#canvas .frame-block.selected') || window._activeFrame; return { size: [f?.offsetWidth, f?.offsetHeight], cap: window.assetRadiusMax?.(f?.offsetWidth, f?.offsetHeight) ?? null }; });
+  expect(cap.cap, `[전제] 기본 프레임 상한 assetRadiusMax(폭, 높이) = 260(그려진 크기 ${cap.size.join('×')} · 짧은 변 520 의 반)`).toBe(260);
   await setNum(page, 200);
-  expect([await page.inputValue('#ss-radius-num'), (await frameEl(page)).r]).toEqual(['80', '80']);
+  expect([await page.inputValue('#ss-radius-num'), (await frameEl(page)).r], '200 = 상한 260 안 → 그대로').toEqual(['200', '200']);
+  await setNum(page, 999);
+  expect([await page.inputValue('#ss-radius-num'), (await frameEl(page)).r], '999 → 상한 260 으로 잘림').toEqual(['260', '260']);
   expect(errs).toEqual([]);
 });
 
