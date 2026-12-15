@@ -50,15 +50,18 @@ test('M1 관리자 — 옛 그리드 우클릭 = «프레임 그리드로»만 �
   expect(errs).toEqual([]);
 });
 
-test('M2 관리자 — 골라진 새 호스트 우클릭 = «옛 그리드로»만 · 누르면 옛 블럭(정규화 모델 같음) · ⌘Z 한 번에 호스트', async ({ page }) => {
+/* ★기대 바뀜(현빈 15366 5-3 · f3 ed14436d5 · «옛 그리드로» 메뉴 줄 뺌 · 변환 함수 gfConvertFrameToGrid 남김 · 지디 OK) — 우클릭 «옛 그리드로»만 → 둘 다 없음 · 누름 → 남은 변환 함수 바로(정규화 모델 같음 · ⌘Z 한 번 그대로 · 단언 수 같음) */
+test('M2 관리자 — 골라진 새 호스트 우클릭 = 변환 줄 둘 다 없음 · 변환 함수 = 옛 블럭(정규화 모델 같음) · ⌘Z 한 번에 호스트', async ({ page }) => {
   const { errs, id } = await scene(page, true);
   const before = await page.evaluate(([id, src]) => (0, eval)(src)(document.getElementById(id)), [id, NORM_SRC]);
   // 12248 ⓐ 판정 ③(대성 261203): 전제 = 호스트를 «진짜» 고름(레이어 줄) — selectBlock 은 프레임에 무동작(panel-dispatch.js:126) · 옛 덮개가 우클릭을 호스트로 돌려 가려졌던 것
   const hid = await page.evaluate((id) => { const r = window.gfConvertGridToFrame(document.getElementById(id)); r.host._layerItem.click(); return r.host.id; }, id);
   expect(await page.evaluate((h) => document.getElementById(h).classList.contains('selected'), hid), '[전제] 호스트 골라짐').toBe(true);
   await rclick(page, `#${hid}`);
-  await expect.poll(() => shown(page)).toEqual([false, true]);
-  await page.click('#bcm-gf-to-grid');
+  await expect.poll(() => page.evaluate(() => document.getElementById('block-context-menu')?.style.display !== 'none'), { message: '[전제] 우클릭 메뉴 열림' }).toBe(true);
+  expect(await shown(page), '★호스트 우클릭 = «옛 그리드로» 없음(5-3) · «프레임 그리드로» 없음').toEqual([false, false]);
+  await page.keyboard.press('Escape');
+  expect(await page.evaluate((h) => window.gfConvertFrameToGrid(document.getElementById(h)).ok, hid), '변환 함수 = 받음(메뉴 누름 자리)').toBe(true);
   await expect.poll(() => page.evaluate(() => [!!document.querySelector('#canvas .frame-block[data-gf-from]'), document.querySelectorAll('#canvas .grid-block').length])).toEqual([false, 1]);
   const after = await page.evaluate((src) => (0, eval)(src)(document.querySelector('#canvas .grid-block')), NORM_SRC);
   expect(after).toEqual(before);
