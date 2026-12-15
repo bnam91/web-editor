@@ -6,6 +6,9 @@
  *   (K3 frame 섹션 안 → frame-ial-in-section-native-drag-319b-f4.dom.spec.js 로 옮김 · 지디 판 261215)
  *   K4 [대조] frame 같은 끌기(바닥) = +1 · ⌘Z = 300,60                     ← 지금 초(×3)
  *   K5 (#317) IAL 에셋을 섹션 안에서 끌어 섹션 왼 테두리에 걸치게 놓기(커서는 섹션 안 · 블럭 왼끝 < 섹션 왼끝 < 오른끝) = +1 · ⌘Z 한 번 = 300,60
+ * 준비(s0pos 원인 · 탑 261215): sticker 는 넣은 뒤 rAF 로 글 편집에 들어간다 → 그 편집이 들어갔다(contenteditable) Esc 로 나온 뒤에 IAL 이력 칸을 찍는다.
+ *   이 준비 전에는 꼭대기 칸이 편집 전 꼴이라 끌기 시작 표본이 칸 하나를 더 쌓아 K1·K2 «2칸» 빨이 시험 탓으로 났다(고침 뺀 75c904b83 에서도 이 준비면 K1·K2 초).
+ *   양성대조: sticker-select.js onUp 에 둘째 pushHistory 를 넣은 변이 → K1·K2 빨(«이력 3 칸»).
  * 잼: 자리 = sticker 는 data-x/y(진실 · 지디 판 261215 — 놓을 때도 읽을 때도) · frame·에셋은 style.left/top. 이력 = window.getHistoryTip().pos. 놓은 뒤 «이력이 멎음»(연속 rAF 여섯 번 seq·len 그대로)까지 기다린 뒤 센다 — 늦게 오는 둘째 칸을 놓치지 않게.
  *   바닥 점 = 줌 가라앉음 뒤 «끌던 블럭·손잡이 뺀 첫 요소 = #canvas-wrap» 인 점(T5-09 와 같은 뜻) · 놓기 직전 다시 잰다(아니면 FLOOR-MOVED).
  *   섹션 안 점 = 그 첫 요소가 #sM 안. 끌기가 블럭을 안 옮겼으면 «NOT-MOVED» 로 멈춘다(잡기 실패를 빨로 세지 않는다).
@@ -30,13 +33,25 @@ async function scene(page, kind) {
     if (kind === 'sticker') window.addStickerBlock({ shape: 'text' }); else if (kind === 'asset') window.addAssetBlock(); else window.addFrameBlock();
     const blk = [...document.querySelectorAll('#canvas *')].find(e => !before.has(e) && e.id && !e.classList.contains('row'));
     if (kind === 'asset') { window.setAssetImageFromSrc(blk, PX); blk.style.width = '240px'; blk.style.height = '200px'; }   // 1px 그림 = 큰 틀(924×780)로 섹션 밖까지 → T5-09 와 같은 240×200
+    blk.dataset.k319pre = '1';
+  }, [kind, START, PX]);
+  /* sticker 는 넣은 뒤 rAF 로 글 편집에 들어간다(sticker-block.js → _enterStickerEdit · contenteditable · style 재직렬화).
+     IAL 이력 칸은 그 편집이 «들어갔다 나온» 뒤에 찍는다 — 아니면 꼭대기 칸이 옛 꼴이라 끌기 시작 표본이 새 칸을 하나 더 쌓는다(s0pos 261215 · history.js T-131 꼴). */
+  if (kind === 'sticker') {
+    await page.waitForFunction(() => !!document.querySelector('[data-k319pre="1"] .sticker-text')?.isContentEditable, null, { timeout: 3000 });
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('[data-k319pre="1"] .sticker-text')?.isContentEditable && !document.activeElement?.closest?.('[data-k319pre="1"]'), null, { timeout: 3000 });
+    await page.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  }
+  await page.evaluate(([START]) => {
+    const blk = document.querySelector('[data-k319pre="1"]');
     window.OverlayFloat.enterFloat(window.OverlayFloat.posElOf(blk));
     const p = window.OverlayFloat.posElOf(blk);
     if (p.classList.contains('sticker-block')) { p.dataset.x = String(START.left); p.dataset.y = String(START.top); window.renderStickerBlock(p); }   // sticker 자리의 진실 = data-x/y(sticker-select.js 끌기·sticker-block.js 그리기 · 지디 판 261215) — style 만 쓰지 않는다
     else { p.style.left = START.left + 'px'; p.style.top = START.top + 'px'; p.dataset.offsetX = String(START.left); p.dataset.offsetY = String(START.top); }
     p.dataset.k319 = '1';
     window.deselectAll?.(); window.pushHistory?.('Ignore Auto Layout 켬');
-  }, [kind, START, PX]);
+  }, [START]);
   await waitZoomSettled(page, 100);
   await expect.poll(() => look(page), { message: `[전제] ${kind} = 섹션 직속 떠 있는 블럭 300,60` }).toMatchObject({ parent: 'sM', left: START.left, top: START.top, float: 'true' });
   return errs;
