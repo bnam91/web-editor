@@ -4,6 +4,7 @@
  *   P1 체크(Show checker · sec-bg-empty · dataset.bgImgEmpty · 계산 background-image)   ← 지금 빨
  *   P2 다크 톤(dataset.checkerTone dark · 계산 무늬)                                      ← 지금 빨
  *   P3 불투명(dataset.bgOpacity · has-bg-opacity · ::before 색 · 열기 복원 길로 차림)       ← 지금 빨
+ *   P4 [빨 · 지디 판 덧] 피커로 행·열 같이(2×3) = 모서리 칸 r1c2(새 행 ∩ 새 열) 꾸밈 = 같은 행 옛 끝 열 칸 r1c1(왼칸)과 같음 · [전제] r1c1 = 윗칸 r0c1 꾸밈 따라옴(행 길)
  *   PC [대조] 같은 체크+다크 톤 칸 → 손잡이 «열 ＋»(.fg-add[data-axis=col]) = 새 칸 따라옴     ← 지금 초(_copyPrevTrack)
  * 안 잰 것: 열 줄이기 · 합친 칸 · 피커로 행·열 같이 늘림의 모서리 칸 · ⌘Z · 실앱.
  */
@@ -91,5 +92,17 @@ test('PC [대조] 같은 체크+다크 톤 칸 → 손잡이 열 ＋ = 새 칸 r
   const n = await deco(page, host, 0, 2);
   expect(n, '[전제] 열 ＋ = 새 열 c2 생김').toBeTruthy();
   expect({ cls: n.cls, ds: n.ds, tone: n.tone, img: n.img }, '[대조] 열 ＋ 새 칸 = 왼칸 체크·톤 같음').toEqual({ cls: src.cls, ds: src.ds, tone: src.tone, img: src.img });
+  expect(errs, '화면 오류 0').toEqual([]);
+});
+
+test('P4 #313 피커로 행·열 같이 2×3 = 모서리 칸 r1c2 꾸밈 = 같은 행 왼칸 r1c1', async ({ page }) => {
+  const { errs, host } = await gridScene(page);
+  const src = await checkerDark(page, host);
+  await pickHost(page, host);
+  await realClick(page, '#panel-right #ss-grid-picker .grid-picker-cell[data-r="2"][data-c="3"]');
+  const left = await deco(page, host, 1, 1), corner = await deco(page, host, 1, 2);
+  expect(left && corner, '[전제] 피커 2×3 = r1c1 · r1c2 생김').toBeTruthy();
+  expect({ cls: left.cls, ds: left.ds, tone: left.tone }, '[전제] r1c1(새 행 · 옛 열) = 윗칸 r0c1 꾸밈 따라옴(행 길)').toEqual({ cls: src.cls, ds: src.ds, tone: src.tone });
+  expect({ cls: corner.cls, ds: corner.ds, tone: corner.tone, img: corner.img }, '#313 모서리 칸 r1c2(새 행 ∩ 새 열) 꾸밈 = 같은 행 왼칸 r1c1 과 다름').toEqual({ cls: left.cls, ds: left.ds, tone: left.tone, img: left.img });
   expect(errs, '화면 오류 0').toEqual([]);
 });
