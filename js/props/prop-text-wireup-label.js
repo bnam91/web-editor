@@ -10,6 +10,7 @@ import { markLabelAutoColor, forgetLabelAutoColor } from './label-auto-color.js'
 import { wireHexText, parseHex6, formatHex6 } from './color-picker.js';
 import { labelShapeFromRendered } from './_panel-rendered.js';
 import { wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A3)
+import { backdropRgbAt, textToneOver } from '../canvas-contrast.js';   // #231 — 알약 없음 = 뒤 바탕 대비로 글자 톤
 /* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
 const readStyleCorners = (...a) => globalThis.cornerRadii?.readStyleCorners(...a) ?? null;
 const writeStyleCorners = (...a) => globalThis.cornerRadii?.writeStyleCorners(...a);
@@ -44,10 +45,30 @@ export function wireLabelSection({ ctx }) {
   };
   if (labelBgPicker) {
     const labelBgSwatch = labelBgPicker.closest('.prop-color-swatch');
+    /* #231(T2-15510-03) — 알약 «없음»이면 흰 라벨 글자가 흰 섹션에 사라진다 → 그때만 뒤 바탕 대비로 본문 글자색(--preset-body-color · 새 값 0).
+       라벨 자동 글자(인라인 없음 또는 data-label-auto-color 그대로)만 · 사용자 색·어두운 바탕(흰 글자 읽힘) = 손 0 · 끌 때 켜기 전 인라인·표식 되돌림. */
+    const _COLOR_KEY = 'colorBeforeNone';
+    const _toneForBg = (isNone) => {
+      const el = ctx.contentEl, st = el.style, ds = el.dataset;
+      if (!isNone) {
+        if (ds[_COLOR_KEY] === undefined) return;
+        const [c, m] = JSON.parse(ds[_COLOR_KEY]); delete ds[_COLOR_KEY];
+        if (st.color !== ds.labelAutoColor) return;   // 없음 동안 사용자가 색을 골랐다 = 그대로
+        st.color = c; if (m) ds.labelAutoColor = m; else delete ds.labelAutoColor;
+        return;
+      }
+      if (st.color && st.color !== ds.labelAutoColor) return;   // 사용자 색
+      if (textToneOver(backdropRgbAt(el)) !== 'dark') return;    // 어두운 바탕 = 흰 글자 그대로 읽힘
+      const body = getComputedStyle(el).getPropertyValue('--preset-body-color').trim();
+      if (!body) return;
+      if (ds[_COLOR_KEY] === undefined) ds[_COLOR_KEY] = JSON.stringify([st.color, ds.labelAutoColor || '']);
+      st.color = body; markLabelAutoColor(el);
+    };
     const setLabelBg = (val) => {
       const isNone = val === 'transparent';
       ctx.contentEl.style.backgroundColor = val;
       _padForBg(isNone);
+      _toneForBg(isNone);
       ctx.contentEl.style.borderRadius = isNone ? '0' : (ctx.contentEl.style.borderRadius || '');
       labelBgSwatch.style.background = isNone ? 'transparent' : val;
       labelBgSwatch.classList.toggle('swatch-none', isNone);
