@@ -16,7 +16,10 @@ async function measure(page, add, cls) {
   await raf(page);
   const before = await page.evaluate(() => window.serializeProject());
   const c = await page.evaluate((i) => { const r = document.getElementById(i).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, id);
-  await page.mouse.click(c.x, c.y); await raf(page); await page.waitForTimeout(200);
+  await page.mouse.click(c.x, c.y); await raf(page);
+  /* 고정 대기 200 → 이벤트 기다림(유닛 W3·W4 · 탑): 고름 뒤 #ss-handles-overlay 에 보이는 손잡이 섬 · 안 오면 넘어가 단언이 잰다(그래프 고치기 전 = 0) */
+  await page.waitForFunction(() => [...(document.getElementById('ss-handles-overlay')?.children || [])].some((e) => /handle/.test(e.className) && e.getClientRects().length), null, { timeout: 3000 }).catch(() => {});
+  await raf(page);
   const h = await page.evaluate(() => { const o = document.getElementById('ss-handles-overlay'), vis = (e) => e.getClientRects().length && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden';
     const hs = o ? [...o.children].filter((e) => vis(e) && /handle/.test(e.className)) : []; const se = hs.find((e) => e.classList.contains('se') && !/radius|rotate/.test(e.className));
     const sr = se?.getBoundingClientRect(); return { n: hs.length, kinds: [...new Set(hs.map((e) => e.className))].sort(), se: sr ? { x: sr.left + sr.width / 2, y: sr.top + sr.height / 2 } : null }; });
@@ -25,7 +28,10 @@ async function measure(page, add, cls) {
   const s0 = await size(); let s1 = null, s2 = null;
   if (h.se) {
     await page.mouse.move(h.se.x, h.se.y); await page.mouse.down(); await page.mouse.move(h.se.x - 60, h.se.y + 50, { steps: 8 }); await page.mouse.up(); await raf(page);
-    s1 = await size(); await page.keyboard.press('Meta+z'); await raf(page); await page.waitForTimeout(150); s2 = await size();
+    s1 = await size(); await page.keyboard.press('Meta+z'); await raf(page);
+    /* 고정 대기 150 → 이벤트 기다림: ⌘Z 뒤 크기가 끌기 뒤 값에서 바뀜 · 안 오면 넘어가 단언이 잰다 */
+    await page.waitForFunction(([i, a]) => { const r = document.getElementById(i).getBoundingClientRect(); return Math.round(r.width) !== a[0] || Math.round(r.height) !== a[1]; }, [id, s1], { timeout: 3000 }).catch(() => {});
+    s2 = await size();
   }
   await page.evaluate(() => window.deselectAll()); await raf(page);
   const same = await page.evaluate((a) => a === window.serializeProject(), before);
