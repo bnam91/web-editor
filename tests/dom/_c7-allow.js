@@ -377,6 +377,11 @@ ALLOW['31'].texts = [
   ['<span class="prop-label">오버레이 너비</span>', '<span class="prop-label">Overlay width</span>'],
   ['<span class="prop-label">세로 위치</span>', '<span class="prop-label">Vertical position</span>'],
 ].map((t) => [...t, 's0pos b821793ff(심플카드 낱말 영어 · 지디 OK 261213 · 31.tsv)']);
+/* ★기대 바뀜(RP-TOP15 #205 · s0fill 3fc7e8f9e · 현빈 15366 T1 6-1 · 지디 판 «고침과 부딪힌 옛 핀 = 시험 손 갈음» · f5) — 31 «Image background» 체크 밑 힌트 걷음 · 뜻 = 체크 title
+ *   위 texts 가 힌트 글을 영어로 갈아 끼운 «뒤»에 그 힌트 줄 통째를 빈 글로 · 체크 input id 뒤 title 덧(checkHTML attrs) — 둘 다 «꼭 한 번» 규칙 그대로 · 그 밖 31 바이트 rest 'same' 그대로 */
+ALLOW['31'].texts.push(
+  ['<div class="prop-hint" style="margin-top:2px;">Image fills the card, label on top</div>', '', 's0fill 3fc7e8f9e(#205 · 현빈 15366 6-1)'],
+  ['id="cvb-imgbg-toggle">', 'id="cvb-imgbg-toggle" title="Image fills the card, label on top">', 's0fill 3fc7e8f9e(#205 · 현빈 15366 6-1)']);
 ALLOW['32'].subs = [DRAG('grb-item-gap-number-scrub', 'Gap'), DRAG('grb-seg-gap-number-scrub', '마디 간격')];
 ALLOW['36'].subs = [DRAG('chb-gap-scrub', 'Gap'), DRAG('chb-profile-gap-num-scrub', '프로필 간격'), DRAG('chb-profile-y-num-scrub', '프로필 위치')];
 ALLOW['43'].subs = [DRAG('cmp-ovl-num-scrub', '겹침'), DRAG('cmp-rowh-num-scrub', '행 높이'), DRAG('cmp-rowgap-num-scrub', 'Gap')];
