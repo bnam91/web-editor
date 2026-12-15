@@ -3493,10 +3493,14 @@ document.addEventListener('keydown', e => {
         const sec = document.querySelector('.section-block.selected') || document.querySelector('.section-block');
         if (!sec) return;
         const map = JSON.parse(localStorage.getItem('section-fkey-map') || '{}');
-        map[slot] = sec.id || sec.dataset.name || '';
+        const _fkId = sec.id || sec.dataset.name || '';
+        const _unset = map[slot] === _fkId;   // #264 ⓐ 같은 섹션 ⇧F 다시 = 풀기 · ⓑ 다른 섹션 = 그 키 옮김(맵이 키 → 섹션 한 칸이라 덮어쓰면 옛 섹션에서 빠짐)
+        if (_unset) delete map[slot];
+        else { Object.keys(map).forEach((k) => { if (map[k] === _fkId) delete map[k]; }); map[slot] = _fkId; }   // ⓐ 한 섹션 한 키(지디 판) — 새로 걸 때만 그 섹션 옛 키 걷음 · 옛 저장(한 섹션 여러 키)은 열 때 안 지움
         localStorage.setItem('section-fkey-map', JSON.stringify(map));
+        window.syncSectionFkeyBadges?.();   // #264 ⓒ 레이어 줄 · 우측패널 머리 딱지
         // 등록 피드백: 섹션 레이블 잠깐 강조
-        const label = sec.querySelector('.section-label');
+        const label = _unset ? null : sec.querySelector('.section-label');
         if (label) {
           label.style.transition = 'background 0.15s';
           label.style.background = 'rgba(45,111,232,0.35)';
@@ -4274,6 +4278,7 @@ function deleteSelectedFromCanvas({ isCut = false } = {}) {
       if (toDelete.length === 0) { clearMultiSel(); deselectAll(); return consumed; }
       ensureHistoryCheckpoint('섹션 다중 삭제 전');   // ★링크가 «살아있는» 상태를 찍는다(⌘Z 복원선)
       const _splRel = isCut ? null : _splReleaseSections(toDelete);   // ①링크 끊기 →②고아 삭제
+      window.forgetSectionFkeys?.(toDelete);                                   // #264 지운 섹션 F 키 걷음
       toDelete.forEach(s => s.remove());                              // ③섹션 삭제
       clearMultiSel();
       deselectAll();
@@ -4529,6 +4534,7 @@ function deleteSelectedFromCanvas({ isCut = false } = {}) {
           if (toDelete.length === 0) { deselectAll(); return consumed; }
           ensureHistoryCheckpoint('섹션 삭제 전');
           const _splRel = isCut ? null : _splReleaseSections(toDelete);   // ①링크 끊기 →②고아 삭제
+          window.forgetSectionFkeys?.(toDelete);                                   // #264 지운 섹션 F 키 걷음
           toDelete.forEach(s => s.remove());                              // ③섹션 삭제
           deselectAll();
           if (!canvasEl.querySelector('.section-block')) window.addGhostSection?.();
@@ -4547,6 +4553,7 @@ function deleteSelectedFromCanvas({ isCut = false } = {}) {
              ensureHistoryCheckpoint 는 라이브가 꼭대기와 «다를 때만» 찍으므로 ⌘Z 횟수는 안 는다. */
           ensureHistoryCheckpoint('섹션 삭제 전');
           const _splRel = isCut ? null : _splReleaseSections([selSection]);   // ①링크 끊기 →②고아 삭제
+          window.forgetSectionFkeys?.([selSection]);                                   // #264 지운 섹션 F 키 걷음
           selSection.remove();                                                // ③섹션 삭제
           deselectAll();
           if (!canvasEl.querySelector('.section-block')) window.addGhostSection?.();
@@ -5333,6 +5340,17 @@ function getSelectedSection() {
 }
 
 /* ── 섹션 삭제 API ── */
+/* ★#264(현빈 «시안대로 가자» · 지디 · 시안 8910 c21d554fe/91dad2e2a) — 섹션 F 핫키(위 keydown «Shift+F1~F9») 지운 섹션 키 걷기.
+   저장 = 옛 localStorage 'section-fkey-map'({ 1~9: 섹션 id(없으면 이름) }) 그대로 · 새 저장 키 0 · 이력 0(옛과 같음) · 딱지 그리기 = js/panels/layer-panel.js(window.syncSectionFkeyBadges).
+   ⛔지운 섹션의 키는 «지우는 자리»에서만 걷는다(이 함수) — 그리기 때 «캔버스에 없는 id» 로 걷으면 다른 페이지 섹션 키까지 사라진다. */
+function forgetSectionFkeys(secs) {
+  let m = {}; try { m = JSON.parse(localStorage.getItem('section-fkey-map') || '{}') || {}; } catch (_) { return; }
+  const gone = new Set(); (secs || []).forEach((s) => { if (s?.id) gone.add(s.id); if (s?.dataset?.name) gone.add(s.dataset.name); });
+  let n = 0; Object.keys(m).forEach((k) => { if (gone.has(m[k])) { delete m[k]; n++; } });
+  if (n) localStorage.setItem('section-fkey-map', JSON.stringify(m));
+}
+window.forgetSectionFkeys = forgetSectionFkeys;
+
 function deleteSection(secIdOrEl) {
   const sec = typeof secIdOrEl === 'string'
     ? document.getElementById(secIdOrEl)
@@ -5373,6 +5391,7 @@ function deleteSection(secIdOrEl) {
    *   ⛔여기를 「같이 삭제」로 넓히려면 먼저 pushHistory 를 «변경 뒤»로 옮겨야 하는데,
    *     그건 MCP undo 의 seq 셈(main/claude-pm/mcp-server.js)을 건드린다 = 별건 게이트. */
   try { window.SPLink?.releaseSectionsForDelete?.([sec], { deleteOrphans: false }); } catch (_) {}
+  window.forgetSectionFkeys?.([sec]);   // #264 지운 섹션 F 키 걷음
   sec.remove();
   deselectAll();
   window.buildLayerPanel?.();
