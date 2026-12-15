@@ -84,3 +84,65 @@ test('#231 라벨 배경 «없음» = 글자 자동으로 보이게(대비 ≥4.
   await rpTab(page, 'design');
   expect.soft(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* ── 네갭 리뷰 REVIEW-9316528b9 덧 둘(탑 · s0fill 9316528b9 위 빨) ── */
+const inlineOf = (page, id) => page.evaluate((i) => { const el = document.getElementById(i).querySelector('[class^="tb-"]'); return { color: el.style.color, mark: el.dataset.labelAutoColor || '', before: el.dataset.colorBeforeNone ?? null, computed: getComputedStyle(el).color }; }, id);
+async function reopen(page, id) { await page.evaluate((i) => { window.deselectAll(); window.selectBlock?.(i); }, id); await raf(page); }
+
+test('#231 E1 없음 켬 → 형태 단추 → 저장·다시 열기 → 없음 켬·끔 = 끄기 전 색 그대로(옛 colorBeforeNone 0) · 저장 바이트 colorBeforeNone 0', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 1100 });
+  const errs = await bootApp(page);
+  await page.evaluate(() => { window.addSection(); });
+  const id = await addText(page, 'body');
+  await toTag(page);
+  const t0 = await inlineOf(page, id); console.log('E1 tag', JSON.stringify(t0));
+  expect(t0.mark, '[전제] Body→Tag = 라벨이 넣은 흰색 표식').toBe('rgb(255, 255, 255)');
+  await clickNone(page);
+  const t1 = await inlineOf(page, id); console.log('E1 none', JSON.stringify(t1));
+  expect(t1.before !== null, '[전제] 없음 켬 = 켜기 전 색 담음(colorBeforeNone · 고친 판 길)').toBe(true);
+  /* 형태 단추(_resetLabelInline 길) */
+  await rpTab(page, 'component');
+  const shapeSel = page.locator('#label-shape-select');
+  await expect(shapeSel, '[전제] 형태 고르개 보임').toBeVisible();
+  await shapeSel.selectOption('pill'); await raf(page);
+  const t2 = await inlineOf(page, id); console.log('E1 pill', JSON.stringify(t2));
+  /* 저장 */
+  const saved = await page.evaluate(() => window.serializeProject());
+  expect.soft(/colorBeforeNone|color-before-none/.test(saved), '★E1 형태 단추 뒤 저장 바이트에 colorBeforeNone 0(남은 담음 칸 = 다음 끔이 옛 값으로)').toBe(false);
+  /* 다시 열기 → 없음 켬 → 끔 */
+  await reopen(page, id); await rpTab(page, 'design');
+  const pre = await inlineOf(page, id);
+  await clickNone(page); await clickNone(page);
+  const t3 = await inlineOf(page, id); console.log('E1 reopen on-off', JSON.stringify({ pre, t3 }));
+  expect.soft(t3.color, `★E1 없음 켬·끔 = 켜기 전 지금 색 그대로(옛 colorBeforeNone ${t1.before} 로 안 돌아감)`).toBe(pre.color);
+  expect.soft(t3.before, '★E1 끔 뒤 담음 칸 0').toBe(null);
+  expect.soft(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('#231 E2 회전 섹션 그림 층(.sec-bg-clip>.sec-bg-img · 어두운 그림) 위 없음 = #555 안 씀(못 잼 = 손 0) · [대조] 흰 섹션 = #555', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 1100 });
+  const errs = await bootApp(page);
+  await page.evaluate(() => { window.addSection(); });
+  /* [대조] 흰 섹션 = 본문 색(#555) */
+  const w = await addText(page, 'label');
+  await clickNone(page);
+  const w1 = await look(page, w); console.log('E2 white', JSON.stringify(w1));
+  expect(w1.color, '[대조] 흰 섹션 없음 = 본문 색 #555(고친 판)').toBe('rgb(85, 85, 85)');
+  /* 흰 섹션 색 + 어두운 그림 · 회전 = 층 */
+  const id = await addText(page, 'label');
+  const layer = await page.evaluate((i) => {
+    const sec = document.getElementById(i).closest('.section-block');
+    const c = document.createElement('canvas'); c.width = 64; c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#101010'; g.fillRect(0, 0, 64, 64);
+    sec.dataset.bg = '#ffffff'; sec.dataset.bgImg = c.toDataURL('image/png'); sec.dataset.bgSize = 'cover'; sec.dataset.bgRotate = '15';
+    window.applySectionBg(sec);
+    const img = sec.querySelector(':scope > .sec-bg-clip > .sec-bg-img');
+    return { layer: !!img, secBgi: getComputedStyle(sec).backgroundImage, secBgc: getComputedStyle(sec).backgroundColor };
+  }, id);
+  console.log('E2 layer', JSON.stringify(layer));
+  expect(layer.layer && layer.secBgi === 'none', `[전제] 회전 그림 = 자식 층 · 본체 그림 none ${JSON.stringify(layer)}`).toBe(true);
+  await page.evaluate((i) => { window.deselectAll(); window.selectBlock?.(i); }, id); await raf(page);
+  await clickNone(page);
+  const d1 = await look(page, id); console.log('E2 layer none', JSON.stringify(d1));
+  expect.soft(d1.color, '★E2 어두운 그림 층 위 없음 = #555 안 씀(흰 섹션 색만 보고 밝음 판정 0)').not.toBe('rgb(85, 85, 85)');
+  expect.soft(errs, errs.join(' | ')).toEqual([]);
+});
