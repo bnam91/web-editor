@@ -5,7 +5,7 @@
  *   K2 sticker → 섹션 밖 바닥에 놓기 = 이력 +1 만 · ⌘Z 한 번 = 300,60     ← 지금 빨(×3: 2칸 · -62,146 · ⌘Z 뒤 142,78)
  *   K3 [대조로 넣음] frame 같은 끌기(섹션 안) = +1 · ⌘Z = 300,60          ← ★지금 빨(실측 75c904b83 ×3: 2칸 · 놓은 자리 310,69 · ⌘Z 뒤 310,69 그대로) — 대조가 못 됨 · 판 기다림
  *   K4 [대조] frame 같은 끌기(바닥) = +1 · ⌘Z = 300,60                     ← 지금 초(×3)
- * 잼: 이력 = window.getHistoryTip().pos. 놓은 뒤 «이력이 멎음»(연속 rAF 여섯 번 seq·len 그대로)까지 기다린 뒤 센다 — 늦게 오는 둘째 칸을 놓치지 않게.
+ * 잼: 자리 = sticker 는 data-x/y(진실 · 지디 판 261215 — 놓을 때도 읽을 때도) · frame·에셋은 style.left/top. 이력 = window.getHistoryTip().pos. 놓은 뒤 «이력이 멎음»(연속 rAF 여섯 번 seq·len 그대로)까지 기다린 뒤 센다 — 늦게 오는 둘째 칸을 놓치지 않게.
  *   바닥 점 = 줌 가라앉음 뒤 «끌던 블럭·손잡이 뺀 첫 요소 = #canvas-wrap» 인 점(T5-09 와 같은 뜻) · 놓기 직전 다시 잰다(아니면 FLOOR-MOVED).
  *   섹션 안 점 = 그 첫 요소가 #sM 안. 끌기가 블럭을 안 옮겼으면 «NOT-MOVED» 로 멈춘다(잡기 실패를 빨로 세지 않는다).
  * 안 잰 것: 흐름(IAL 아님) sticker · ⇧⌘Z · 여럿 같이 끌기 · 실앱(일렉트론).
@@ -29,7 +29,8 @@ async function scene(page, kind) {
     const blk = [...document.querySelectorAll('#canvas *')].find(e => !before.has(e) && e.id && !e.classList.contains('row'));
     window.OverlayFloat.enterFloat(window.OverlayFloat.posElOf(blk));
     const p = window.OverlayFloat.posElOf(blk);
-    p.style.left = START.left + 'px'; p.style.top = START.top + 'px'; p.dataset.offsetX = String(START.left); p.dataset.offsetY = String(START.top);
+    if (p.classList.contains('sticker-block')) { p.dataset.x = String(START.left); p.dataset.y = String(START.top); window.renderStickerBlock(p); }   // sticker 자리의 진실 = data-x/y(sticker-select.js 끌기·sticker-block.js 그리기 · 지디 판 261215) — style 만 쓰지 않는다
+    else { p.style.left = START.left + 'px'; p.style.top = START.top + 'px'; p.dataset.offsetX = String(START.left); p.dataset.offsetY = String(START.top); }
     p.dataset.k319 = '1';
     window.deselectAll?.(); window.pushHistory?.('Ignore Auto Layout 켬');
   }, [kind, START]);
@@ -37,8 +38,9 @@ async function scene(page, kind) {
   await expect.poll(() => look(page), { message: `[전제] ${kind} = 섹션 직속 떠 있는 블럭 300,60` }).toMatchObject({ parent: 'sM', left: START.left, top: START.top, float: 'true' });
   return errs;
 }
-const look = (page) => page.evaluate(() => { const b = document.querySelector('[data-k319="1"]'); const t = window.getHistoryTip?.();
-  return { parent: b?.parentElement?.id || null, left: b ? parseFloat(b.style.left) : null, top: b ? parseFloat(b.style.top) : null, float: b?.dataset.overlayBlock || null, pos: t?.pos ?? null }; });
+/* 자리 = sticker 는 data-x/y(진실) · 그 밖은 style.left/top */
+const look = (page) => page.evaluate(() => { const b = document.querySelector('[data-k319="1"]'); const t = window.getHistoryTip?.(); const stk = !!b?.classList.contains('sticker-block');
+  return { parent: b?.parentElement?.id || null, left: b ? parseFloat(stk ? b.dataset.x : b.style.left) : null, top: b ? parseFloat(stk ? b.dataset.y : b.style.top) : null, float: b?.dataset.overlayBlock || null, pos: t?.pos ?? null }; });
 /* 이력 멎음 — 연속 rAF 여섯 번 seq·len 이 그대로(늦게 오는 칸까지) */
 const histQuiet = (page) => page.waitForFunction(() => { const t = window.getHistoryTip?.(); const k = t ? t.seq + '/' + t.len : 'n';
   if (window.__k319 !== k) { window.__k319 = k; window.__k319n = 0; return false; } return ++window.__k319n >= 6; }, null, { polling: 'raf', timeout: 5000 });
