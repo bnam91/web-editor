@@ -1916,7 +1916,7 @@ function rebindAll(opts = {}) {
     ss._subSecBound = false; // rebind 강제
     window.bindFrameDropZone?.(ss);
     // 배경 이미지 복원
-    if (ss.dataset.bgImg && !ss.style.backgroundImage) {
+    if (ss.dataset.bgImg && (!ss.style.backgroundImage || ss.style.backgroundImage === 'initial')) {   // #314 B2 — background 단축만 든 칸은 longhand 가 «initial» = 그림 없음
       ss.style.backgroundImage = `url(${ss.dataset.bgImg})`;
       ss.style.backgroundSize = frameBgSize(ss);   /* ★2026-10-10 ③ — ★:1161(섹션)은 dataset 을 읽는데 ★여기만 상수였다 */
       ss.style.backgroundPosition = ss.dataset.bgPos || 'center';

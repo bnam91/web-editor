@@ -655,7 +655,7 @@ export function frameGridRemoveTrack(host, axis, i) {
    붙이기 = 칸 «하나»가 골라져 있을 때 그 칸을 왼쪽 위로 · 그리드 밖·합친 칸에 가린 자리는 버리고 알림 · ⌘Z 한 번(체크포인트 + 표본). */
 const _DECO_DS = ['bg', 'radius', 'padY', 'padX', 'alignItems', 'justifyContent'];
 /* T5-05b #303 — 체크 무늬·톤·배경 불투명: 복사는 늘 키를 담음(없으면 null) · 붙이기는 키가 아예 없으면(undefined = 옛 꾸러미) 손 0 · null 이면 지움 · 클래스는 _setCellDecoCls(cls 없으면 손 0) */
-const _DECO_DS_ADD = ['bgImgEmpty', 'checkerTone', 'bgOpacity'];
+const _DECO_DS_ADD = ['bgImgEmpty', 'checkerTone', 'bgOpacity', 'bgImg', 'bgSize', 'bgPos'];   // #314 — 그림 배경 셋 덧(같은 규약)
 const _DECO_ST = ['background', 'borderRadius', 'padding', 'alignItems', 'justifyContent'];
 let _fgClip = null, _fgClipAt = 0;
 function _selectedCellsOneHost() {
@@ -725,6 +725,7 @@ export function frameGridPasteCells() {
     _DECO_DS_ADD.forEach((d) => { if (it.ds[d] === undefined) return; if (it.ds[d] === null) delete k.el.dataset[d]; else k.el.dataset[d] = it.ds[d]; });   // undefined = 키 없음 = 손 0(오늘과 같음)
     _DECO_ST.forEach((p) => { k.el.style[p] = it.st[p] || ''; });
     if (it.cls) _setCellDecoCls(k.el, it.cls);   // style 뒤 — syncFrameBgVars 가 본체 배경을 비우는 길이라
+    if (it.ds.bgImg !== undefined && !k.el.classList.contains('has-bg-opacity')) window.applyFrameBgImageInline?.(k.el);   // #314 — 그림 = dataset 으로 인라인 다시 그림(위 background 단축이 지운 것 · 불투명 칸은 위 syncFrameBgVars 가 ::before 로) · 옛 꾸러미(키 없음) 손 0
     written++;
   }
   /* 새로 든 블럭 묶기 — ⛔rebindAll 금지(로드용 · 이력을 처음부터 다시 세워 ⌘Z 가 이 붙여넣기를 못 되돌렸다 · 실측) */
