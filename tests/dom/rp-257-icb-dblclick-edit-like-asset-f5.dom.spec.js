@@ -16,9 +16,13 @@ async function editShape(page, id) {
   return page.evaluate((i) => {
     const b = document.getElementById(i), vis = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
     const sig = (e) => `${e.tagName}${e.id && !/_/.test(e.id) ? '#' + e.id : ''}${[...e.classList].filter((k) => !/(^ab|^icb|asset|circle|selected)/.test(k)).map((k) => '.' + k).join('')}`;
-    const added = [...document.querySelectorAll('body *')].filter((e) => !window.__pre.has(e) && window.__pre.has(e.parentElement) && vis(e) && !b.contains(e) && !e.closest('#panel-right, #panel-left')).map(sig).sort();
+    const all = [...document.querySelectorAll('body *')].filter((e) => !window.__pre.has(e) && window.__pre.has(e.parentElement) && vis(e) && !b.contains(e) && !e.closest('#panel-right, #panel-left'));
+    /* 좁힘(f3 086c76961 판 실측 · 탑): 뜻 = «원 = 에셋 편집기 숙주» → 편집기 몫(img-* · 고스트 · 편집 패널 절)만 견줌.
+       블럭 «고르기» 모서리(맨 div.nw·se·sw — 에셋 블럭 고르기 손잡이 · 편집기 몫 아님)는 견줌에서 빼고 찍기만. 지킴 지움 0 */
+    const mine = (e) => [...e.classList].some((k) => /^img-/.test(k) || k === 'prop-section');
+    const added = all.filter(mine).map(sig).sort(), other = all.filter((e) => !mine(e)).map(sig).sort();
     const rp = document.querySelector('#panel-right');
-    return { editing: b.classList.contains('img-editing'), added, name: rp.querySelector('.prop-block-name')?.textContent.trim() ?? null,
+    return { editing: b.classList.contains('img-editing'), added, other, name: rp.querySelector('.prop-block-name')?.textContent.trim() ?? null,
       ids: [...rp.querySelectorAll('[id]')].filter(vis).map((e) => e.id.replace(/^((ab|icb|asset|icon-circle|img)-)+/, '')   /* 접두 끝까지 걷음(icb-img-x · img-x → x) — 2판 = 한 번만 걷어 엇갈림(시험 탓) */).filter((k) => !/_/.test(k)).sort() };
   }, id);
 }
