@@ -516,12 +516,14 @@ export function frameGridBbgBleed(w) {
   const padX = parseFloat(w.dataset.padX) || 0;
   const flow = w.parentElement && w.parentElement.classList.contains('section-inner');
   const secPad = flow ? (window.effectiveSectionPadX?.(w) || 0) : -1;
-  const clear = () => { w.style.marginLeft = ''; w.style.marginRight = ''; if (!w.style.width || w.style.width.includes('calc')) w.style.width = '100%'; if (w.dataset.fbMaxW !== undefined) { w.style.maxWidth = w.dataset.fbMaxW; delete w.dataset.fbMaxW; } };
+  const host = [...w.children].find(isFrameGridHost);
+  const hug = w.style.width === 'min-content' && !!host && host.dataset.width !== undefined && host.dataset.fullBleed !== 'true';   // 5-7 폭 정한 호스트(W 400) = 틀이 그 폭 + 좌우 Padding 을 따라감 · 켤 때만 붙음(옛 문서 틀 손 0) · 호스트가 100%·패딩 제외로 바뀌면 풀림
+  const clear = () => { w.style.marginLeft = ''; w.style.marginRight = ''; if (!w.style.width || w.style.width.includes('calc') || (w.style.width === 'min-content' && !hug)) w.style.width = '100%'; if (w.dataset.fbMaxW !== undefined) { w.style.maxWidth = w.dataset.fbMaxW; delete w.dataset.fbMaxW; } };
   delete w.dataset.bleedX; delete w.dataset.fullBleed; clear();
   if (!(padX > 0) || !flow) return;
-  if (padX === secPad) { w.dataset.fullBleed = 'true'; window.applyBlockFullBleed?.(w); return; }
+  if (padX === secPad && !hug) { w.dataset.fullBleed = 'true'; window.applyBlockFullBleed?.(w); return; }
   w.dataset.bleedX = String(padX);
-  w.style.marginLeft = `${-padX}px`; w.style.marginRight = `${-padX}px`; w.style.width = `calc(100% + ${padX * 2}px)`;
+  w.style.marginLeft = `${-padX}px`; w.style.marginRight = `${-padX}px`; if (!hug) w.style.width = `calc(100% + ${padX * 2}px)`;
   w.dataset.fbMaxW = w.style.maxWidth || ''; w.style.maxWidth = 'none';
 }
 /** 블럭 배경 켬 — 감싼 바깥 프레임을 돌려줌 · 막힌 자리면 null · 이력은 부르는 쪽 */
@@ -534,7 +536,10 @@ export function frameGridBlockBg(host) {
   w.dataset.clipContent = 'false';   // 호스트(clipContent false)의 넘친 글을 감싼 틀이 자르지 않게(지디 105 리뷰)
   host.parentElement.insertBefore(w, host); w.appendChild(host);
   /* 13249 ⑩(지디 판) — 사람이 켤 때만 감싼 틀 패딩 30(옛 문서·로드·끄기 손 0 · 이력 = 부르는 쪽 _commit 한 칸) · 좌우 = 프레임 패널 applyPadX 와 같은 풀블리드 꼴(DOM 안에 든 뒤 재야 섹션 패딩이 읽힘) */
-  w.dataset.padY = w.dataset.padX = '30'; w.style.padding = '30px'; frameGridBbgBleed(w);
+  /* 5-7(지디 261214) 켤 때 틀 = 호스트 rect 기준: 폭 정한 호스트 = 그 폭 + 30×2 · 패딩 제외 호스트 = 좌우 패딩을 섹션 패딩과 같게 → 호스트가 그 여백을 뚫어 틀 끝까지(보이는 좌우 0 · 칸 폭 그대로) */
+  const padX = host.dataset.fullBleed === 'true' ? (window.effectiveSectionPadX?.(w) || 0) : 30;
+  if (host.dataset.width !== undefined && host.dataset.fullBleed !== 'true') { w.style.width = 'min-content'; w.style.alignSelf = host.style.alignSelf; }
+  w.dataset.padY = '30'; w.dataset.padX = String(padX); w.style.padding = `30px ${padX}px`; frameGridBbgBleed(w);
   w._subSecBound = false; window.bindFrameDropZone?.(w);
   window.buildLayerPanel?.(); window.scheduleAutoSave?.();
   return w;
