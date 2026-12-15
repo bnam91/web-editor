@@ -1,7 +1,10 @@
 /* frame-ial-in-section-native-drag-319b-f4 — #319b 떠 있는(IAL) frame 을 «섹션 안»에 끌어 놓으면 이력이 두 칸 쌓여 ⌘Z 한 번이 끌기 전 자리로 안 간다 · 빨 먼저(f4 · 지디 판 261215 · 앱 0)
  *   sticker-ial-drag-history-319-f4 의 K3 을 그대로 옮김(지디 판 — K3 떼기 · ⓑ 고침 때 train 에 같이 · 이 커밋 따로).
- *   K3 frame IAL(300,60 · 이력 한 칸) → 테두리 안쪽 4px 잡아 섹션 안에 놓기 = 이력 +1 만 · ⌘Z 한 번 = 300,60
- *      ← 지금 빨(75c904b83 ×3: 2칸 · 놓은 자리 310,69 · ⌘Z 뒤 310,69 그대로). 같은 frame 을 섹션 밖 바닥에 놓기는 +1(초 · 319 파일 K4).
+ *   K3 frame IAL(300,60 · 이력 한 칸 · 흐름 gap 위에 겹침) → «사람 손 꼴»(미카사 REPRO-319b 덧 · 진짜 마우스 ×6 재현 안 됨): 프레임 안쪽(왼위에서 24px 안 · 모서리 손잡이·테두리 4px 아님) 잡고
+ *      오른 +30 · 아래 +20 화면px(여러 걸음 mousemove · 네이티브 dragstart 안 뜨는 길) 끌어 섹션 안 gap 위에 놓기
+ *      = 겹친 gap(gTall)이 프레임에 안 들어감(섹션 흐름 그대로) · 이력 +1 만 · ⌘Z 한 번 = 300,60  ← 지킴(지디 판 261215 · 뜻 그대로 · 손 꼴만 고침)
+ *      양성대조: 앱에 «놓을 때 gap 을 프레임에 넣기» 강제 변이(overlay-float.js · 되돌림) → K3 빨.
+ *      옛 꼴(테두리 4px 잡기 · 섹션 0.6 폭·+260 으로 멀리) 은 75c904b83 ×3 빨(2칸 · 310,69 · ⌘Z 뒤 그대로) — 사람 손으론 안 나는 꼴(테두리 잡기가 다른 길을 탐 짐작)이라 뺌.
  * 잼: 자리 = style.left/top · 이력 = window.getHistoryTip().pos · 놓은 뒤 «이력이 멎음»(연속 rAF 여섯 번 seq·len 그대로)까지 기다린 뒤 센다.
  *   섹션 안 점 = «끌던 블럭·손잡이 뺀 첫 요소»가 #sM 안 · 놓기 직전 다시 잰다(아니면 IN-SECTION-MOVED) · 안 움직이면 NOT-MOVED 로 멈춘다.
  * 안 잰 것: 흐름(IAL 아님) frame · ⇧⌘Z · 실앱(일렉트론) · 사람 손 재현(미카사 몫).
@@ -49,7 +52,7 @@ async function points(page, where) {
   return page.evaluate((where) => {
     const b = document.querySelector('[data-k319="1"]').getBoundingClientRect(), w = document.getElementById('canvas-wrap').getBoundingClientRect(), s = document.getElementById('sM').getBoundingClientRect();
     const under = (x, y) => document.elementsFromPoint(x, y).find((el) => !el.closest('[data-k319="1"]') && !el.closest('#ss-handles-overlay'));
-    const from = [b.left + 4, b.top + 4];   // 테두리 안쪽 4px — 속 글(span)이 잡지 않게
+    const from = where === 'in' ? [b.left + 24, b.top + 24] : [b.left + 4, b.top + 4];   // K3 = 사람 손 꼴(프레임 안쪽 24px · 모서리 손잡이·테두리 피함) · 그 밖 = 테두리 안쪽 4px
     let to = null;
     if (where === 'floor') {
       const cx = (w.left + s.left) / 2, cy = s.top + 150, cand = [];
@@ -57,7 +60,7 @@ async function points(page, where) {
       cand.sort((a, c) => Math.hypot(a[0] - cx, a[1] - cy) - Math.hypot(c[0] - cx, c[1] - cy));
       to = cand.find(([x, y]) => under(x, y)?.id === 'canvas-wrap') || null;
     } else {
-      const t = [Math.round(s.left + s.width * 0.6), Math.round(s.top + 260)];
+      const t = [Math.round(from[0] + 30), Math.round(from[1] + 20)];   // 미카사 사람 손: 오른 +30 · 아래 +20 화면px(섹션 안)
       to = under(t[0], t[1])?.closest('#sM') ? t : null;
     }
     return { from, to, grab: document.elementFromPoint(from[0], from[1])?.closest('[data-k319="1"]') ? 'block' : 'out' };
@@ -80,12 +83,13 @@ async function dragDrop(page, kind, where) {
   await histQuiet(page);
 }
 
-for (const [id, kind, where, note] of [['K3', 'frame', 'in', '지금 빨']]) {
+for (const [id, kind, where, note] of [['K3', 'frame', 'in', '지킴 · 사람 손 꼴']]) {
   test(`${id} ${kind} IAL 끌어 ${where === 'floor' ? '섹션 밖 바닥' : '섹션 안'}에 놓기 = 이력 +1 만 · ⌘Z 한 번 = 300,60 (${note})`, async ({ page }) => {
     const errs = await scene(page, kind);
     const h0 = (await look(page)).pos;
     await dragDrop(page, kind, where);
     const d = await look(page);
+    if (kind === 'frame') expect(await page.evaluate(() => { const g = document.getElementById('gTall'); return { gapInFrame: !!g?.closest('[data-k319="1"]'), gapParent: g?.parentElement?.id || null }; }), '겹친 gap 이 프레임에 들어갔다(섹션 흐름에 남아야)').toEqual({ gapInFrame: false, gapParent: 'sM-in' });
     expect(d.pos - h0, `${kind} 끌어 놓기 한 번에 이력 ${d.pos - h0} 칸 쌓임(놓은 자리 ${d.left},${d.top}) — 한 칸이어야`).toBe(1);
     await page.evaluate(() => { window.deselectAll?.(); document.activeElement?.blur?.(); });
     await page.keyboard.press('Meta+z');
