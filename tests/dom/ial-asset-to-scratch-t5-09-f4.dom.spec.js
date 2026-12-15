@@ -5,6 +5,7 @@
  *   S1 IAL 에셋 → 바닥에 놓기 = 스크래치로(섹션 자식 아님 · 항목 +1) · ★지금 꼴 «같은 섹션 · left 음수»도 단언  ← 지금 빨
  *   S2 대조: 같은 끌기를 섹션 안에 놓기 = 그대로 섹션 자식 · 스크래치 그대로  ← 초
  *   S3 바닥에 놓은 뒤 ⌘Z 한 번 = 처음 자리(부모 · left 300 · top 60) 그대로 · 스크래치 항목 처음 수(이력 한 칸)  ← 고친 뒤 지킴
+ *   S4 ⌥ 끌기 → 바닥 = 사본만 스크래치로 · 원본은 처음 자리·같은 섹션 그대로 · ⌘Z 한 번 = 사본 없어지고 스크래치 항목 처음 수(탑 261215 덧)
  *   (흐름 에셋 대조는 뺌 — 탑 261215 «셋만» · 토큰 절감 · 그 길은 asset-to-scratch-move M1 이 잰다)
  * ★양성대조: T509_MUT=floor — s0pos 사본 꼴(놓을 때 커서 아래 «끌던 블럭 자신 빼고» 바닥이면 _moveAssetToScratch 한 갈래)을
  *   bootApp overlay(메모리)로만 낸다(앱 파일 손 0) → S1 초. (CAUSE ② 그 꼴 그대로면 ⌘Z 가 처음 자리가 아니다 → S3 은 이력 다듬기 몫.) */
@@ -42,6 +43,7 @@ async function setup(page) {
     window.OverlayFloat.enterFloat(window.OverlayFloat.posElOf(ab));
     ab.style.left = '300px'; ab.style.top = '60px'; ab.dataset.offsetX = '300'; ab.dataset.offsetY = '60';   // s0pos 재현 자리(처음 left 300)
     window.deselectAll?.();
+    window.pushHistory('Ignore Auto Layout 켬');   // 실앱 IAL 켜기처럼 이력 한 칸(없으면 ⌘Z 가 «켜기 전 흐름»까지 감 — S4 첫 판 rowI)
   }, SEC);
   await expect.poll(() => state(page, 'abI'), { message: '전제 — abI 는 섹션 직속 떠 있는 에셋' }).toMatchObject({ inCanvas: true, parentId: 'sM', pos: 'absolute', overlayBlock: 'true', left: 300, top: 60 });
   return errs;
@@ -58,11 +60,11 @@ async function floorPt(page) {
   expect(p.floor, '전제 — 놓을 점이 섹션 밖 바닥').toBe(true);
   return [p.x, p.y];
 }
-async function drag(page, from, to, { click = false } = {}) {
+async function drag(page, from, to, { click = false, alt = false } = {}) {
   if (click) { await page.mouse.click(from[0], from[1]); await page.waitForFunction(([x, y]) => document.elementFromPoint(x, y)?.closest('.asset-block')?.classList.contains('selected'), from); }
-  await page.mouse.move(from[0], from[1]); await page.mouse.down();
+  await page.mouse.move(from[0], from[1]); if (alt) await page.keyboard.down('Alt'); await page.mouse.down();
   for (let i = 1; i <= 20; i++) await page.mouse.move(from[0] + (to[0] - from[0]) * i / 20, from[1] + (to[1] - from[1]) * i / 20);
-  await page.mouse.up();
+  await page.mouse.up(); if (alt) await page.keyboard.up('Alt');
 }
 /* 놓기가 끝남 = abI 가 캔버스에서 빠졌거나 처음 자리(300·60)에서 움직임 — 고정 대기 대신(dom-fixed-wait-census) */
 const settled = (page) => page.waitForFunction(() => { const b = document.getElementById('abI'); return !b?.closest('#canvas') || parseFloat(b.style.left) !== 300 || parseFloat(b.style.top) !== 60; });
@@ -101,5 +103,19 @@ test('S3 지킴 — 바닥에 놓은 뒤 ⌘Z 한 번 = 처음 자리(부모·le
   await page.keyboard.press('Meta+z');
   await expect.poll(async () => { const s2 = await state(page, 'abI'); return { parentId: s2.parentId, pos: s2.pos, left: s2.left, top: s2.top, scratch: s2.scratch }; })
     .toEqual({ parentId: 'sM', pos: 'absolute', left: s0.left, top: s0.top, scratch: s0.scratch });
+  expect(errs).toEqual([]);
+});
+
+test('S4 ⌥ 끌기 → 바닥 = 사본만 스크래치로 · 원본은 처음 자리·같은 섹션 그대로 · ⌘Z 한 번 = 사본 없어지고 스크래치 항목 처음 수', async ({ page }) => {
+  const errs = await setup(page);
+  const s0 = await state(page, 'abI');
+  const look = async () => { const s = await state(page, 'abI'); return { orig: { parentId: s.parentId, pos: s.pos, left: s.left, top: s.top }, assets: await page.evaluate(() => document.querySelectorAll('#canvas .asset-block').length), scratch: s.scratch }; };
+  const n0 = (await look()).assets;
+  const ORIG = { parentId: 'sM', pos: 'absolute', left: 300, top: 60 };
+  await drag(page, await center(page, 'abI'), await floorPt(page), { click: true, alt: true });
+  await expect.poll(look, { message: '⌥ 놓은 뒤 — 사본만 스크래치(원본 그대로 · 캔버스 에셋 수 그대로)' }).toEqual({ orig: ORIG, assets: n0, scratch: s0.scratch + 1 });
+  await page.evaluate(() => { window.deselectAll?.(); document.activeElement?.blur?.(); });
+  await page.keyboard.press('Meta+z');
+  await expect.poll(look, { message: '⌘Z 한 번 — 사본 없어지고 스크래치 처음 수' }).toEqual({ orig: ORIG, assets: n0, scratch: s0.scratch });
   expect(errs).toEqual([]);
 });
