@@ -5792,6 +5792,22 @@ const FP_FIXED_POPUPS = ['#fp-plugin-panel'];
   }
 }
 
+/* #328 ⓑ(지디 판) — 고른 블럭 손잡이가 하단 플로팅 바(#floating-panel) 밑에 깔리면 캔버스를 그만큼 올려 손잡이를 꺼낸다.
+   손잡이 그리기·자리 계산(overlay-handles.js)은 손 0 — 그 rect 만 읽는다. 자리는 다음 rAF 에 손잡이 루프가 따라 옮긴다.
+   shortcut: 캔버스가 더 못 내려가면(맨 끝) 그대로 깔림 — 그때 꼬리 여백(setCanvasTail)을 더할 것. */
+function revealHandlesAboveFloatingPanel(sel) {
+  const fp = document.getElementById('floating-panel'), w = document.getElementById('canvas-wrap');
+  if (!fp || !w || !fp.getClientRects().length) return;
+  const pr = fp.getBoundingClientRect();
+  let need = 0;
+  document.querySelectorAll(sel).forEach((h) => {
+    const r = h.getBoundingClientRect();
+    if (r.width && r.right > pr.left && r.left < pr.right && r.bottom > pr.top && r.top < pr.bottom) need = Math.max(need, r.bottom - pr.top + r.height);   // 손잡이 한 칸만큼 띄움
+  });
+  if (need) w.scrollTop += need;
+}
+window.revealHandlesAboveFloatingPanel = revealHandlesAboveFloatingPanel;
+
 /* ═══════════════════════════════════
    CENTER NOTCH BAR
 ═══════════════════════════════════ */
