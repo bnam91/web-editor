@@ -47,6 +47,7 @@ async function pick(page) {
 }
 /* 모서리 손잡이 dir 를 (dx, dy) 만큼 진짜 끌기 · 놓기 전 선 수 */
 async function dragHandle(page, dir, dx, dy) {
+  await page.evaluate(() => document.getElementById('aX')?.scrollIntoView({ block: 'center', inline: 'center' })); await frames2(page);   // 옛 빚 10 · OLD-DEBT-10-f5 · 지디 판 261216 — 줌 200% 에서 손잡이가 창 아래 하단 플로팅(#floating-panel) 밑(장면 탓) · dx 는 상대값
   const h = await waitStableRect(page, `#ss-handles-overlay .asset-overlay-handle.${dir}`);
   await page.mouse.move(h.cx, h.cy); await page.mouse.down(); await page.mouse.move(h.cx + dx / 2, h.cy + dy / 2, { steps: 5 });
   await page.mouse.move(h.cx + dx, h.cy + dy, { steps: 10 }); await frames2(page);
