@@ -25,6 +25,7 @@ export function wireLabelSection({ ctx }) {
      켜기 전 인라인 값(상·우·하·좌)을 data-pad-before-none 에 담아 두고, 없음 «동안»의 패딩 조작(setPadX·setPillH)도 거기에 따라 적는다 —
      안 그러면 끌 때 옛 값이 새 값을 덮는다. 색만 바꾸는 입력은 padding 을 안 건드린다. */
   const _KEY = 'padBeforeNone';
+  const _COLOR_KEY = 'colorBeforeNone';
   const _padForBg = (isNone) => {
     const el = ctx.contentEl, st = el.style;
     if (isNone) {
@@ -47,7 +48,6 @@ export function wireLabelSection({ ctx }) {
     const labelBgSwatch = labelBgPicker.closest('.prop-color-swatch');
     /* #231(T2-15510-03) — 알약 «없음»이면 흰 라벨 글자가 흰 섹션에 사라진다 → 그때만 뒤 바탕 대비로 본문 글자색(--preset-body-color · 새 값 0).
        라벨 자동 글자(인라인 없음 또는 data-label-auto-color 그대로)만 · 사용자 색·어두운 바탕(흰 글자 읽힘) = 손 0 · 끌 때 켜기 전 인라인·표식 되돌림. */
-    const _COLOR_KEY = 'colorBeforeNone';
     const _toneForBg = (isNone) => {
       const el = ctx.contentEl, st = el.style, ds = el.dataset;
       if (!isNone) {
@@ -58,6 +58,7 @@ export function wireLabelSection({ ctx }) {
         return;
       }
       if (st.color && st.color !== ds.labelAutoColor) return;   // 사용자 색
+      if (el.closest(':has(> .sec-bg-clip > .sec-bg-img)')) return;   // 리뷰 ②: 회전·색보정 그림 층 = 본체만으론 바탕 못 잼 → 손 0
       if (textToneOver(backdropRgbAt(el)) !== 'dark') return;    // 어두운 바탕 = 흰 글자 그대로 읽힘
       const body = getComputedStyle(el).getPropertyValue('--preset-body-color').trim();
       if (!body) return;
@@ -165,6 +166,7 @@ export function wireLabelSection({ ctx }) {
     ctx.contentEl.style.border = '';
     ctx.contentEl.style.width  = '';
     ctx.contentEl.style.height = '';
+    delete ctx.contentEl.dataset[_COLOR_KEY];   // 리뷰 ①: 옛 «없음 전» 글자색도 버린다(저장에 남아 다음 끔이 옛 값으로 되돌림 0)
     delete ctx.contentEl.dataset[_KEY];   // 형태 버튼은 padding 을 새로 쓴다 — 옛 «없음 전» 값은 버린다
     ctx.contentEl.style.padding = '';   // circle→타shape 전환 시 padding:0 잔류 방지
     ctx.contentEl.style.display = '';
