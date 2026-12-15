@@ -12,6 +12,7 @@
  *   S4a ⌥ 끌기 → 바닥 = 사본만 스크래치로 · 원본 그대로(옛 S4 의 놓은 뒤 단언을 그대로 옮김)
  *   S5  대조: ⌥ 끌기 → 섹션 안(스크래치 밖) → 즉시 ⌘Z = 사본 없어지고 캔버스 에셋 처음 수 · 원본 그대로(같은 경합이 스크래치 없이도 잡히나)
  *   S6  ⌥ 끌기 → 바닥 → 즉시 ⌘Z → 즉시 ⇧⌘Z = 사본 하나 돌아옴(스크래치 +1 · 캔버스 에셋 처음 수 · 원본 그대로)
+ *   S7  ⌥ 끌기 → 놓자마자(0ms) 둘째 ⌥ 끌기 → 놓자마자 ⌘Z 두 번 = 한 번에 하나씩(첫 ⌘Z 뒤 사본 하나 남음 · 둘째 뒤 처음 하나) — 두 끌기가 한 칸으로 접히면 빨(탑·지디 261215)
  *   (흐름 에셋 대조는 뺌 — 탑 261215 «셋만» · 토큰 절감 · 그 길은 asset-to-scratch-move M1 이 잰다)
  * ★양성대조: T509_MUT=floor — s0pos 사본 꼴(놓을 때 커서 아래 «끌던 블럭 자신 빼고» 바닥이면 _moveAssetToScratch 한 갈래)을
  *   bootApp overlay(메모리)로만 낸다(앱 파일 손 0) → S1 초. (CAUSE ② 그 꼴 그대로면 ⌘Z 가 처음 자리가 아니다 → S3 은 이력 다듬기 몫.) */
@@ -162,5 +163,24 @@ test('S6 ⌥ 끌기 → 바닥 → 즉시 ⌘Z → 즉시 ⇧⌘Z = 사본 하�
   await page.keyboard.press('Meta+z');
   await page.keyboard.press('Meta+Shift+z');   // 기다림 0 — 되돌린 한 칸만 다시
   await expect.poll(() => look(page), { message: '즉시 ⌘Z → ⇧⌘Z — 사본 하나만 스크래치로 돌아옴 · 원본 그대로' }).toEqual({ orig: ORIG, assets: n0, scratch: s0.scratch + 1 });
+  expect(errs).toEqual([]);
+});
+
+test('S7 ⌥ 끌기 둘 연달아(놓자마자) → 즉시 ⌘Z 두 번 = 한 번에 사본 하나씩 되돌림', async ({ page }) => {
+  const errs = await setup(page);
+  const s0 = await state(page, 'abI'); const n0 = (await look(page)).assets;
+  const [to1, to2] = await page.evaluate(() => { const r = document.getElementById('gM2').getBoundingClientRect(); return [[r.left + r.width / 2 - 120, r.top + 120], [r.left + r.width / 2 + 120, r.top + 120]]; });
+  for (const t of [to1, to2]) expect(await page.evaluate(([x, y]) => !!document.elementsFromPoint(x, y).find((el) => !el.closest('.asset-block') && !el.closest('#ss-handles-overlay'))?.closest('#sM'), t), `[전제] 놓을 점 ${t} 이 섹션 안`).toBe(true);
+  await drag(page, await center(page, 'abI'), to1, { click: true, alt: true });
+  /* 둘째 = 방금 놓은 사본(고른 채)을 바로 또 ⌥ 끌기 — 기다림 0. 원본을 다시 누르면 끌기 직후 클릭은 앱이 삼켜(고르기 안 바뀜) ⌥ 가 복제 아닌 이동이 된다(S7 첫 두 판) */
+  const fromCopy = await page.evaluate(() => { const e = document.querySelector('#canvas .asset-block.selected'); if (!e || e.id === 'abI') return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  expect(fromCopy, '[전제] 첫 ⌥ 끌기 뒤 고른 것 = 사본').not.toBeNull();
+  await drag(page, fromCopy, to2, { alt: true });
+  const n2 = await page.evaluate(() => document.querySelectorAll('#canvas .asset-block').length);
+  expect(n2, '[전제] 두 ⌥ 끌기 = 사본 둘(캔버스 에셋 +2)').toBe(n0 + 2);
+  await page.keyboard.press('Meta+z');   // 기다림 0
+  await expect.poll(() => look(page), { message: '첫 ⌘Z — 사본 하나만 없어짐(하나 남음)' }).toEqual({ orig: ORIG, assets: n0 + 1, scratch: s0.scratch });
+  await page.keyboard.press('Meta+z');
+  await expect.poll(() => look(page), { message: '둘째 ⌘Z — 처음 하나(사본 0) · 원본 그대로' }).toEqual({ orig: ORIG, assets: n0, scratch: s0.scratch });
   expect(errs).toEqual([]);
 });
