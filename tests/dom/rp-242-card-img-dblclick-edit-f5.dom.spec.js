@@ -13,7 +13,10 @@ test('#242 카드 그림 더블클릭 = 에셋처럼 크기 조절 손잡이', a
   console.log('CVB-SHAPE', JSON.stringify(m));
   expect(m.img && m.bg, '[전제] 카드 0 그림(.cvb-card-img · background-image) 있음').toBe(true);
   await page.mouse.click(m.x, m.y); await raf(page);
-  await page.mouse.dblclick(m.x, m.y); await page.waitForTimeout(600); await raf(page);
+  await page.mouse.dblclick(m.x, m.y);
+  /* 고정 대기 600 → 이벤트 기다림(유닛 W3·W4 명부 밖 · 탑): 편집기 모서리 손잡이 넷 보임. 안 오면 넘어가 ★ 가 빨로 잰다 */
+  await page.waitForFunction(() => [...document.querySelectorAll('.img-corner-handle')].filter((e) => e.getClientRects().length).length >= 4, null, { timeout: 5000 }).catch(() => {});
+  await raf(page);
   const r = await page.evaluate(() => { const vis = (s) => [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden').length;
     return { corner: vis('.img-corner-handle'), edge: vis('.img-edge-handle'), boundary: vis('.img-boundary'), editing: document.querySelectorAll('.img-editing').length }; });
   console.log('CVB-EDIT', JSON.stringify(r));

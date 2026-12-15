@@ -12,7 +12,9 @@ async function editShape(page, id) {
   await page.mouse.click(c.x, c.y); await raf(page);
   await page.evaluate(() => { window.__pre = new Set(document.querySelectorAll('body *')); });
   await page.mouse.dblclick(c.x, c.y);
-  await page.waitForTimeout(600); await raf(page);
+  /* 고정 대기 600 → 이벤트 기다림(유닛 W3·W4 명부 밖 · 탑): 편집 모드 들어감 + 편집기 손잡이 섬. 안 오면 넘어가 ★ 가 빨로 잰다 */
+  await page.waitForFunction((i) => document.getElementById(i).classList.contains('img-editing') && document.querySelectorAll('.img-corner-handle').length >= 4, id, { timeout: 5000 }).catch(() => {});
+  await raf(page);
   return page.evaluate((i) => {
     const b = document.getElementById(i), vis = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
     const sig = (e) => `${e.tagName}${e.id && !/_/.test(e.id) ? '#' + e.id : ''}${[...e.classList].filter((k) => !/(^ab|^icb|asset|circle|selected)/.test(k)).map((k) => '.' + k).join('')}`;
