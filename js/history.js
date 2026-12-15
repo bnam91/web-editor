@@ -719,6 +719,7 @@ function restoreSnapshotScoped(fromSnap, toSnap, laterSnap) {
 function _undoRefused(e, msg = SAN_UNDO_REFUSED) { _undoActionSel = null; console.warn(e?.message, e?.cause); window.showToast?.(msg); _updateUndoRedoBtns(); }
 
 function undo() {
+  window.flushPendingAltDupCollapse?.();   // ⌥끌기 접기가 아직 타이머에 있으면 먼저 마저(alt-click-layer-select.js) — 접기 전 스택에서 한 칸만 되돌지 않게
   if (window.__fgGutterDragEnd) window.__fgGutterDragEnd();   // 레드팀 H7(RF18) — 그리드 경계 끌기 중 ⌘Z = 끌기를 먼저 끝내 이력 한 칸으로(끊긴 끌기가 떨어진 호스트에 쓰던 것)
   /* 라이브 상태(tip)가 스택에 없으면 먼저 적재 — 없으면 첫 undo 가 마지막 액션 이후
      상태를 폐기해 redo 로도 복원 불가 (DEF-01).
@@ -843,6 +844,7 @@ function _restampRestored() {
 }
 
 function redo() {
+  window.flushPendingAltDupCollapse?.();   // undo 와 같은 까닭
   _undoActionSel = null;   // C8b ⓑ — undo 몫(거절로 안 쓰인 것)이 redo 고름에 안 새게
   if (historyPos >= historyStack.length - 1) return;
   _leavingSelection = _captureSelection();   // ★228 — undo 와 대칭
