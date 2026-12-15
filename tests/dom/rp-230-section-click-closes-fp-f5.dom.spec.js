@@ -19,17 +19,18 @@ test('#230 섹션 빈 자리 클릭 = 하단 플로팅 드롭다운 닫힘 · �
   await openDD(page);
   await page.evaluate(() => document.body.click());
   await expect(page.locator('.fp-dropdown.open'), '[전제] 문서 클릭이면 닫힘(닫기 길 살아 있음)').toHaveCount(0);
-  /* 섹션 안 빈 점 = elementFromPoint 가 그 섹션 안이고 블럭·드롭다운·떠 있는 판 아님 */
+  /* 섹션 몸통 빈 점 = elementFromPoint 가 그 섹션 자신 또는 그 .section-inner 자신(좌우 패딩 띠 · 블럭·gap 위 아님) — 새 섹션 안은 gap·글 블럭으로 참 */
   const pt = await page.evaluate((id) => {
-    const s = document.getElementById(id), r = s.getBoundingClientRect(), BLK = '[class*="-block"]:not(.section-block), .fp-dropdown, #floating-panel, #panel-right, #panel-left';
-    for (let fy = 0.5; fy < 0.95; fy += 0.05) for (let fx = 0.1; fx < 0.95; fx += 0.1) {
+    const s = document.getElementById(id), r = s.getBoundingClientRect(), seen = {};
+    for (let fy = 0.3; fy < 0.95; fy += 0.05) for (let fx = 0.005; fx < 0.995; fx += 0.005) {
       const x = r.left + r.width * fx, y = r.top + r.height * fy, e = document.elementFromPoint(x, y);
-      if (e && e.closest('.section-block') === s && !e.closest(BLK)) return { x, y, hit: `${e.tagName}.${[...e.classList].join('.')}` };
+      const k = e ? `${e.tagName}.${[...e.classList].join('.')}` : 'null'; seen[k] = (seen[k] || 0) + 1;
+      if (e && (e === s || (e.classList.contains('section-inner') && e.parentElement === s))) return { x, y, hit: k };
     }
-    return null;
+    return { miss: seen, rect: [r.left, r.top, r.width, r.height].map(Math.round) };
   }, sid);
   console.log('SEC-PT', JSON.stringify(pt));
-  expect(pt, '[전제] 섹션 안 빈 점 있음').not.toBeNull();
+  expect(pt.hit, '[전제] 섹션 몸통 빈 점 있음').toBeTruthy();
   await openDD(page);
   await page.mouse.click(pt.x, pt.y);
   await expect.soft(page.locator('.fp-dropdown.open'), '★섹션 클릭 = 하단 플로팅 드롭다운 닫힘(#230)').toHaveCount(0);
