@@ -5,6 +5,7 @@
  *   K2 sticker → 섹션 밖 바닥에 놓기 = 이력 +1 만 · ⌘Z 한 번 = 300,60     ← 지금 빨(×3: 2칸 · -62,146 · ⌘Z 뒤 142,78)
  *   (K3 frame 섹션 안 → frame-ial-in-section-native-drag-319b-f4.dom.spec.js 로 옮김 · 지디 판 261215)
  *   K4 [대조] frame 같은 끌기(바닥) = +1 · ⌘Z = 300,60                     ← 지금 초(×3)
+ *   K5 (#317) IAL 에셋을 섹션 안에서 끌어 섹션 왼 테두리에 걸치게 놓기(커서는 섹션 안 · 블럭 왼끝 < 섹션 왼끝 < 오른끝) = +1 · ⌘Z 한 번 = 300,60
  * 잼: 자리 = sticker 는 data-x/y(진실 · 지디 판 261215 — 놓을 때도 읽을 때도) · frame·에셋은 style.left/top. 이력 = window.getHistoryTip().pos. 놓은 뒤 «이력이 멎음»(연속 rAF 여섯 번 seq·len 그대로)까지 기다린 뒤 센다 — 늦게 오는 둘째 칸을 놓치지 않게.
  *   바닥 점 = 줌 가라앉음 뒤 «끌던 블럭·손잡이 뺀 첫 요소 = #canvas-wrap» 인 점(T5-09 와 같은 뜻) · 놓기 직전 다시 잰다(아니면 FLOOR-MOVED).
  *   섹션 안 점 = 그 첫 요소가 #sM 안. 끌기가 블럭을 안 옮겼으면 «NOT-MOVED» 로 멈춘다(잡기 실패를 빨로 세지 않는다).
@@ -14,33 +15,35 @@ const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled } = require('./_root-harness.js');
 
 const STEPS = 20;
+const PX = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 const START = { left: 300, top: 60 };
 
 async function scene(page, kind) {
   await page.setViewportSize({ width: 1700, height: 1100 });
   const errs = await bootApp(page);
-  await page.evaluate(([kind, START]) => {
+  await page.evaluate(([kind, START, PX]) => {
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach(s => s.remove());
     c.insertAdjacentHTML('beforeend', `<div class="section-block" id="sM" data-section="1"><div class="section-hitzone"></div><div class="section-inner" id="sM-in"><div class="gap-block" data-type="gap" style="height:40px"></div><div class="gap-block" data-type="gap" id="gTall" style="height:500px"></div></div></div>`);
     window.rebindAll?.(); window.applyZoom?.(100); window.deselectAll?.(); window.selectSection?.(document.getElementById('sM'));
     window.selectBlock?.(document.getElementById('gTall'));
     const before = new Set(document.querySelectorAll('#canvas *'));
-    if (kind === 'sticker') window.addStickerBlock({ shape: 'text' }); else window.addFrameBlock();
+    if (kind === 'sticker') window.addStickerBlock({ shape: 'text' }); else if (kind === 'asset') window.addAssetBlock(); else window.addFrameBlock();
     const blk = [...document.querySelectorAll('#canvas *')].find(e => !before.has(e) && e.id && !e.classList.contains('row'));
+    if (kind === 'asset') { window.setAssetImageFromSrc(blk, PX); blk.style.width = '240px'; blk.style.height = '200px'; }   // 1px 그림 = 큰 틀(924×780)로 섹션 밖까지 → T5-09 와 같은 240×200
     window.OverlayFloat.enterFloat(window.OverlayFloat.posElOf(blk));
     const p = window.OverlayFloat.posElOf(blk);
     if (p.classList.contains('sticker-block')) { p.dataset.x = String(START.left); p.dataset.y = String(START.top); window.renderStickerBlock(p); }   // sticker 자리의 진실 = data-x/y(sticker-select.js 끌기·sticker-block.js 그리기 · 지디 판 261215) — style 만 쓰지 않는다
     else { p.style.left = START.left + 'px'; p.style.top = START.top + 'px'; p.dataset.offsetX = String(START.left); p.dataset.offsetY = String(START.top); }
     p.dataset.k319 = '1';
     window.deselectAll?.(); window.pushHistory?.('Ignore Auto Layout 켬');
-  }, [kind, START]);
+  }, [kind, START, PX]);
   await waitZoomSettled(page, 100);
   await expect.poll(() => look(page), { message: `[전제] ${kind} = 섹션 직속 떠 있는 블럭 300,60` }).toMatchObject({ parent: 'sM', left: START.left, top: START.top, float: 'true' });
   return errs;
 }
 /* 자리 = sticker 는 data-x/y(진실) · 그 밖은 style.left/top */
 const look = (page) => page.evaluate(() => { const b = document.querySelector('[data-k319="1"]'); const t = window.getHistoryTip?.(); const stk = !!b?.classList.contains('sticker-block');
-  return { parent: b?.parentElement?.id || null, left: b ? parseFloat(stk ? b.dataset.x : b.style.left) : null, top: b ? parseFloat(stk ? b.dataset.y : b.style.top) : null, float: b?.dataset.overlayBlock || null, pos: t?.pos ?? null }; });
+  return { parent: b?.parentElement?.id || null, w: b ? b.offsetWidth : null, left: b ? parseFloat(stk ? b.dataset.x : b.style.left) : null, top: b ? parseFloat(stk ? b.dataset.y : b.style.top) : null, float: b?.dataset.overlayBlock || null, pos: t?.pos ?? null }; });
 /* 이력 멎음 — 연속 rAF 여섯 번 seq·len 이 그대로(늦게 오는 칸까지) */
 const histQuiet = (page) => page.waitForFunction(() => { const t = window.getHistoryTip?.(); const k = t ? t.seq + '/' + t.len : 'n';
   if (window.__k319 !== k) { window.__k319 = k; window.__k319n = 0; return false; } return ++window.__k319n >= 6; }, null, { polling: 'raf', timeout: 5000 });
@@ -53,8 +56,13 @@ async function points(page, where) {
   return page.evaluate((where) => {
     const b = document.querySelector('[data-k319="1"]').getBoundingClientRect(), w = document.getElementById('canvas-wrap').getBoundingClientRect(), s = document.getElementById('sM').getBoundingClientRect();
     const under = (x, y) => document.elementsFromPoint(x, y).find((el) => !el.closest('[data-k319="1"]') && !el.closest('#ss-handles-overlay'));
-    const from = [b.left + 4, b.top + 4];   // 테두리 안쪽 4px — 속 글(span)이 잡지 않게
+    let from = [b.left + 4, b.top + 4];   // 테두리 안쪽 4px — 속 글(span)이 잡지 않게
     let to = null;
+    if (where === 'edge') {   // K5 — 가운데를 잡아 블럭 왼끝이 섹션 왼 테두리 밖 30px 이 되게 놓는다(커서는 섹션 안)
+      from = [b.left + b.width / 2, b.top + b.height / 2];   // 에셋 가운데(T5-09 와 같은 잡기 · 오른 끝 6px 잡기는 27px 만 움직였다)
+      const t = [Math.round(from[0] + (s.left - 30) - b.left), Math.round(from[1] + 20)];   // 블럭 왼끝이 섹션 왼끝 30px 밖 · 커서는 섹션 안
+      to = under(t[0], t[1])?.closest('#sM') ? t : null;
+    } else
     if (where === 'floor') {
       const cx = (w.left + s.left) / 2, cy = s.top + 150, cand = [];
       for (let x = w.left + 4; x < s.left - 4; x += 8) for (let y = s.top; y < Math.min(s.bottom, w.bottom); y += 10) cand.push([Math.round(x), Math.round(y)]);
@@ -84,12 +92,16 @@ async function dragDrop(page, kind, where) {
   await histQuiet(page);
 }
 
-for (const [id, kind, where, note] of [['K1', 'sticker', 'in', '지금 빨'], ['K2', 'sticker', 'floor', '지금 빨'], ['K4', 'frame', 'floor', '대조']]) {
-  test(`${id} ${kind} IAL 끌어 ${where === 'floor' ? '섹션 밖 바닥' : '섹션 안'}에 놓기 = 이력 +1 만 · ⌘Z 한 번 = 300,60 (${note})`, async ({ page }) => {
+for (const [id, kind, where, note] of [['K1', 'sticker', 'in', '지금 빨'], ['K2', 'sticker', 'floor', '지금 빨'], ['K4', 'frame', 'floor', '대조'], ['K5', 'asset', 'edge', '#317']]) {
+  test(`${id} ${kind} IAL 끌어 ${where === 'floor' ? '섹션 밖 바닥' : where === 'edge' ? '섹션 테두리에 걸치게' : '섹션 안'}에 놓기 = 이력 +1 만 · ⌘Z 한 번 = 300,60 (${note})`, async ({ page }) => {
     const errs = await scene(page, kind);
     const h0 = (await look(page)).pos;
     await dragDrop(page, kind, where);
     const d = await look(page);
+    if (where === 'edge') {   // 걸침 = 화면 rect 로 잰다(style.left 는 섹션 안쪽 기준이라 걸침을 못 말한다 · 앞 판 273)
+      const st = await page.evaluate(() => { const b = document.querySelector('[data-k319="1"]').getBoundingClientRect(), s = document.getElementById('sM').getBoundingClientRect(); return { out: Math.round(s.left - b.left), inn: Math.round(b.right - s.left) }; });
+      expect(st.out > 0 && st.inn > 0, `[전제] 놓은 블럭이 섹션 왼 테두리에 걸침(밖 ${st.out}px · 안 ${st.inn}px)`).toBe(true);
+    }
     expect(d.pos - h0, `${kind} 끌어 놓기 한 번에 이력 ${d.pos - h0} 칸 쌓임(놓은 자리 ${d.left},${d.top}) — 한 칸이어야`).toBe(1);
     await page.evaluate(() => { window.deselectAll?.(); document.activeElement?.blur?.(); });
     await page.keyboard.press('Meta+z');
