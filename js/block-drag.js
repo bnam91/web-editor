@@ -1188,6 +1188,7 @@ function bindBlock(block) {
       document.removeEventListener('mousemove', onMove);
       document.removeEventListener('mouseup', onUp);
       document.removeEventListener('dragend', onUp);
+      if (_noNativeDrag) document.removeEventListener('dragstart', _noNativeDrag, true);
       /* ★★★맨 앞에서 ★떼낸다 — ★아래에 ★갈래가 여럿이라 ★뒤에 두면 ★어떤 길이 ★빠뜨린다.
          ★남으면 ★그 프레임은 ★영구 `overflow: visible` = ★현빈 10-10 이 ★조용히 ★되돌아간다.
          ★지키는 자: tests/dom/frame-clip-drag.dom.spec.js 「놓으면 표식이 떼진다」(돌연변이로 세웠다). */
@@ -1287,6 +1288,10 @@ function bindBlock(block) {
         }   // T2-01-DROP — 놓은 뒤 click 이 하나로 좁히지 않게(누를 때 안 좁혔으니 다시 고를 것 없음)
       }
     }
+    /* T6-08(#311) — 자유 프레임 안 흐름 글자 프레임(위 _lazyFlowTf 갈래)은 포인터로 끈다. 누름에 preventDefault 를 안 하니(글 커서·선택)
+       브라우저가 사슬 위 가장 가까운 draggable 조상(슬라이드가 든 섹션 .row 등)을 네이티브로 끌어 move 가 끊겼다 → 이 끌기가 무장된 동안만 그 dragstart 를 막는다. */
+    const _noNativeDrag = _lazyFlowTf ? (ev) => ev.preventDefault() : null;
+    if (_noNativeDrag) document.addEventListener('dragstart', _noNativeDrag, true);
     document.addEventListener('mousemove', onMove);
     document.addEventListener('mouseup', onUp);
     document.addEventListener('dragend', onUp);
