@@ -23,6 +23,15 @@ test('#242 카드 그림 더블클릭 = 에셋처럼 크기 조절 손잡이', a
   expect.soft(r.corner, '★카드 그림 더블클릭 = 모서리 손잡이 넷(에셋 편집 꼴 · #242)').toBe(4);
   expect.soft(r.edge, '★변 손잡이 넷(에셋 편집 꼴)').toBe(4);
   expect.soft(r.boundary, '★그림 경계 상자(.img-boundary) 보임').toBeGreaterThanOrEqual(1);
-  expect.soft(await page.evaluate((i) => !!document.getElementById(i)?.querySelector('.cvb-card-img')?.style.backgroundImage, m.id), '[지킴] 카드 그림 그대로').toBe(true);
+  /* [지킴] 좁힘(샤샤 리뷰 086c76961 #11 · 탑): 옛 «backgroundImage 가 빈 글 아님» = 편집 중 'none' 도 참 = 헛초.
+     → 편집 닫은 뒤 카드 칸에 «그 그림 url» 이 남았나. 양성대조 = 같은 판정이 'none'·그림 지운 칸엔 거짓(헛초 막힘 증명) */
+  const hasPic = (bg, s) => typeof bg === 'string' && bg.includes(s);
+  expect(hasPic('none', src) || hasPic('', src), '[양성대조] 판정이 none·빈 값에 참 — 헛초 그물 안 됨').toBe(false);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.querySelector('.img-editing, .cvb-img-proxy'), null, { timeout: 5000 }).catch(() => {});
+  await raf(page);
+  const bgAfter = await page.evaluate((i) => document.getElementById(i)?.querySelector('.cvb-card-img')?.style.backgroundImage ?? '', m.id);
+  console.log('CVB-KEEP', bgAfter.slice(0, 60), bgAfter.length);
+  expect.soft(hasPic(bgAfter, src), '[지킴] 편집 닫은 뒤 카드 그림 = 그 그림 url 그대로').toBe(true);
   expect.soft(errs, errs.join(' | ')).toEqual([]);
 });
