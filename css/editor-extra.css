@@ -1548,7 +1548,7 @@ details.insp-prep[open] > summary::before { transform: rotate(90deg); }
    현빈 요구 (다)는 「섹션★마다 현재 높이가 보이게」라 ★hover 아닌 섹션에서도 보여야 한다
    ⇒ 흐림을 «보여선 안 되는 것»(라벨)에만 걸고, 히트존 자신은 투명한 ★빈 틀로 둔다.
    ★행동은 안 바뀐다 — opacity 는 애초에 pointer-events 를 막지 않았다. 히트 영역·커서·선택
-     규칙(:selected 는 pointer-events:none)은 그대로다. 바뀐 것은 ★무엇이 페이드되나 뿐이다.
+     규칙은 그대로다(옛 :selected pointer-events:none 은 시트 193 에서 걷음 — 아래 .section-height-badge 줄 뒤 주석). 바뀐 것은 ★무엇이 페이드되나 뿐이다.
    (히트존 안의 다른 식구 `.section-tags` 는 `display:none` 이라 영향 0 — css/editor-extra.css:1472.)
    ⚠️실측으로 잡은 결함이다: 처음엔 배지에 `opacity:1` 을 줘 놓고 「보인다」고 적었는데
      ★실효 opacity 는 0 이었다. 자식 computed 만 재는 단언이 그걸 ★못 봤다
@@ -1570,10 +1570,9 @@ details.insp-prep[open] > summary::before { transform: rotate(90deg); }
               ★hover·선택이면 ★위 규칙이 ★1 로 올려 ★라벨과 같은 밝기가 된다.
    ⇒ 「볼 수 있다」를 채우면서 ★눈에 안 거슬린다. ⛔이 한 줄을 지우면 배지는 ★0 으로 떨어져 hover-only 가 된다. */
 .section-hitzone > .section-height-badge { opacity: 0.45; }
-.section-block.selected .section-hitzone {
-  pointer-events: none;
-  cursor: default;
-}
+/* 시트 193(T1-15360-2 · 갈래 F) — 고른 섹션 머리띠도 손(pointer) · 누름(다시 고름) 그대로.
+   옛 «.selected 머리띠 = pointer-events:none · cursor:default» 는 머리띠가 섹션 «안» 위쪽(top:0)이라 안 블럭 누름을 덮던 때 몫(0dd1df651)
+   → c57dd7cc0 에서 머리띠를 섹션 «밖» 위(bottom:100%)로 옮긴 뒤엔 덮을 안 블럭 0 · cursor 만 살리면 pointer-events:none 이라 안 잡힘 → 규칙째 걷음 */
 
 /* ── 섹션 태그 칩 (U11) ──
    템플릿 태그를 섹션 라벨 옆(hitzone)에 표시하는 «패시브» 메타데이터 칩.
