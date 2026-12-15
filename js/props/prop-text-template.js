@@ -195,7 +195,8 @@ ${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세�
 
   /* ★366 L(현빈 12601 지디 덧) — 이 블럭에만 있는 칸 → Component: 태그 높이 = Kind(태그 모양 아래) · 아이콘 크기 = Content(방향 아래 · Icon Y 는 A 갈래 #181 몫이라 Layout 그대로) · id·배선·저장 그대로 · 자리만 */
   const _tagH = !isLabel ? '' : `<div data-own="kind">${layoutSizeRowHTML({ prefix: 'label-pill-h', one: { id: 'label-pill-height-number', label: '태그 높이', icon: 'h', min: 0, max: 120, value: labelPillH } })}</div>`;   // data-own: 칸 낱말 height 라 size 로 읽힘 → 12601 Component(Kind) 자리
-  const _itbSize = !isIconText ? '' : `<div data-own="content">${layoutSizeRowHTML({ prefix: 'itb-icon-size', one: { id: 'itb-icon-size-number', label: '아이콘 크기', icon: 'px', min: window.ITB_ICON_SIZE?.min ?? 16, max: window.ITB_ICON_SIZE?.max ?? 200, value: window.iconTextIconSizeOf?.(tb) ?? 40 } })}</div>`;   // data-own: 칸 낱말 size 라 size 로 읽힘 → 12601 Component(Content) 자리
+  /* #224(T2-15400-1-2) — Icon size 한 줄 = [라벨 | 슬라이더 | 숫자] = 카탈로그 부품 sliderRowHTML 그대로(몸 손 0) · 숫자 칸 id·범위 무변 · 배선 = prop-text-wireup-align.js bindSlider */
+  const _itbSize = !isIconText ? '' : `<div data-own="content">${sliderRowHTML('Icon size', 'itb-icon-size-slider', 'itb-icon-size-number', { min: window.ITB_ICON_SIZE?.min ?? 16, max: window.ITB_ICON_SIZE?.max ?? 200, step: 1, value: window.iconTextIconSizeOf?.(tb) ?? 40 })}</div>`;   // data-own: 칸 낱말 size 라 size 로 읽힘 → 12601 Component(Content) 자리
 
   /* ★현빈 12768 Q4 (나) — 태그 좌우(알약 안쪽 · contentEl padding) = 태그에만 있는 칸 → Component(Kind · 태그 높이 아래 · 12601 길 · f96e6b4d2 꼴) · Design Padding = 블럭 바깥(txt-ph) 그대로
      id·배선(prop-text-wireup-label 117~133 · 타입 바꿈 wireup-type 표시 토글)·저장 그대로 · 자리만 · 늘 그림(태그 아님·원형 = 숨김 → 타입 바꿈이 펴 보임) */
