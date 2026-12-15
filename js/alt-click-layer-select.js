@@ -263,6 +263,17 @@
     const top = _collectStack(e.clientX, e.clientY)[0];
     return (top && !top.classList.contains('section-block') && top.classList.contains('selected') && window.duplicateInPlace) ? top : null;
   }
+  /* ⌥끌기 이력 접기 — 놓은 뒤 setTimeout 0 에 한 칸으로 접는다. 그 전에 ⌘Z·⇧⌘Z 가 오면 undo()/redo() 맨 앞(history.js)이
+     flushPendingAltDupCollapse 로 그 자리에서 마저 접는다(안 그러면 접기 전 스택에서 한 칸만 되돌아 사본이 남았다 · T5-09 S5 · s0pos 재기 · 지디 판). */
+  let _altFold = null;   // { seq0, timer }
+  function flushPendingAltDupCollapse() {
+    const f = _altFold; if (!f) return;
+    _altFold = null; clearTimeout(f.timer);
+    window.pushHistory?.('⌥끌기 복제'); window.squashHistorySince?.(f.seq0);   // 끝 상태를 먼저 찍고(흐름 drop 은 push-before 라 끝 표본이 없다 · 같으면 무변화 차단) 접는다
+  }
+  window.flushPendingAltDupCollapse = flushPendingAltDupCollapse;
+  function _armAltFold(seq0) { flushPendingAltDupCollapse(); _altFold = { seq0, timer: setTimeout(flushPendingAltDupCollapse, 0) }; }
+
   function _armAltDup(e, src, drillTarget) {
     let done = false;
     const end = () => { done = true; document.removeEventListener('mousemove', mv, true); document.removeEventListener('mouseup', up, true); };
@@ -270,7 +281,7 @@
       if (done || Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) < 3) return;
       end();
       const seq0 = window.getHistoryTip?.()?.seq;   // ★154 — 손짓 전 꼭대기 · 놓은 뒤(끌기 끝 표본까지) 한 칸으로 접는다
-      const fold = () => { document.removeEventListener('mouseup', fold, true); setTimeout(() => { window.pushHistory?.('⌥끌기 복제'); window.squashHistorySince?.(seq0); }, 0); };   // 끝 상태를 먼저 찍고(흐름 drop 은 push-before 라 끝 표본이 없다 · 같으면 무변화 차단) 접는다
+      const fold = () => { document.removeEventListener('mouseup', fold, true); _armAltFold(seq0); };   // 끝 상태를 먼저 찍고(흐름 drop 은 push-before 라 끝 표본이 없다 · 같으면 무변화 차단) 접는다
       document.addEventListener('mouseup', fold, true);
       const pairs = window.duplicateInPlace() || [];
       const pair = pairs.find((p) => p.from === src || p.from.contains(src));
@@ -297,7 +308,7 @@
     if (!_altFlow) return;
     _altFlow = null; _handledOnDown = false;
     const seq0 = window.getHistoryTip?.()?.seq;   // ★154 — 흐름 = 네이티브 끌기 · 끝(dragend · drop 처리 뒤)에 한 칸으로 접는다
-    const fold = () => { document.removeEventListener('dragend', fold, true); setTimeout(() => { window.pushHistory?.('⌥끌기 복제'); window.squashHistorySince?.(seq0); }, 0); };   // 끝 상태를 먼저 찍고(흐름 drop 은 push-before 라 끝 표본이 없다 · 같으면 무변화 차단) 접는다
+    const fold = () => { document.removeEventListener('dragend', fold, true); _armAltFold(seq0); };   // 끝 상태를 먼저 찍고(흐름 drop 은 push-before 라 끝 표본이 없다 · 같으면 무변화 차단) 접는다
     document.addEventListener('dragend', fold, true);
     window.duplicateInPlace?.({ select: 'from' });
   }, true);
