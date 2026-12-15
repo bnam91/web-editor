@@ -88,6 +88,9 @@ async function grouped(page) {
   await pick(page, ['#sh1', '#sh2', '#m1']);
   await page.keyboard.press('Meta+g');
   await page.locator(GH('se')).waitFor({ state: 'attached' });
+  /* 옛 빚 10 · OLD-DEBT-10-f5 · 지디 판 261216 — ⌘G 뒤 손잡이 attached 만 기다리면 자리 잡기 전에 끌어 «[전제] 늘었다» 빨(×3 7/9 · 잼 줄 하나 끼우면 2/2 초) → 보임 + 두 틀 자리 같음까지 기다림 */
+  await page.locator(GH('se')).waitFor({ state: 'visible' });
+  await expect.poll(async () => { const a = await mid(page, GH('se')); await raf(page); const b = await mid(page, GH('se')); return a[0] === b[0] && a[1] === b[1]; }, { message: '[전제] 묶음 손잡이 자리 멈춤' }).toBe(true);
   const g = await page.evaluate(() => { const g = document.getElementById('sh1f').closest('[data-group="true"]'); return !!g && g === document.getElementById('m1').closest('[data-group="true"]'); });
   expect(g, '[전제] 사각 둘 + 마킹이 한 묶음').toBe(true);
   return errs;
