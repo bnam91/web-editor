@@ -19,7 +19,7 @@ async function editShape(page, id) {
     const added = [...document.querySelectorAll('body *')].filter((e) => !window.__pre.has(e) && window.__pre.has(e.parentElement) && vis(e) && !b.contains(e) && !e.closest('#panel-right, #panel-left')).map(sig).sort();
     const rp = document.querySelector('#panel-right');
     return { editing: b.classList.contains('img-editing'), added, name: rp.querySelector('.prop-block-name')?.textContent.trim() ?? null,
-      ids: [...rp.querySelectorAll('[id]')].filter(vis).map((e) => e.id.replace(/^(ab|icb|asset|icon-circle|icb-img|img)-/, '')).filter((k) => !/_/.test(k)).sort() };
+      ids: [...rp.querySelectorAll('[id]')].filter(vis).map((e) => e.id.replace(/^((ab|icb|asset|icon-circle|img)-)+/, '')   /* 접두 끝까지 걷음(icb-img-x · img-x → x) — 2판 = 한 번만 걷어 엇갈림(시험 탓) */).filter((k) => !/_/.test(k)).sort() };
   }, id);
 }
 
