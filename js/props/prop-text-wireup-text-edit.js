@@ -66,7 +66,8 @@ document.addEventListener('gradient-line:change', (e) => {
 function _flattenAncestorWithPropIn(newSpan, prop, host) {
   let cur = newSpan.parentNode;
   while (cur && cur !== host && cur.nodeType === 1) {
-    if (cur.tagName === 'SPAN' && cur.style && cur.style[prop]) {
+    /* #282 — 조상이 새 span «밖» 글도 품으면 손 0(안쪽 span 이 이긴다) · 걷으면 고르지 않은 나머지 글이 그 색을 잃었다(줄 초록 span 안 «3분» 만 흰 → «훑어보기» 까지 흰) */
+    if (cur.tagName === 'SPAN' && cur.style && cur.style[prop] && cur.textContent === newSpan.textContent) {
       cur.style[prop] = '';
       const styleStr = cur.getAttribute('style') || '';
       if (!styleStr.replace(/;|\s/g, '')) {
