@@ -94,6 +94,9 @@
 .prop-section[data-sec] .ui-fill > .cv-chips:not(.ts-recent-row),   /* 공용 S6(rpqa 0914 g4#32) — Fill 부품 안(slotsBelow) VAR 칩 줄도 같은 규칙(절 몸 직속만 닿아 quote «강조» 칩이 꺾였다) */
 .prop-section[data-sec] .prop-row:has(> #grd-outline-group, > #grd-line-del-btn),
 .prop-section[data-sec] .prop-row.prop-row--wide { margin-right: calc(-1 * var(--ui-opt-col-w)); flex-wrap: nowrap; }
+/* #191 VAR-ACCENT-CHIP-COL-END-CLIP-01 — VAR 칩 줄 = 끝 칼럼까지 쓰되(위) nowrap 은 뺌(.cv-chips 기본 wrap 754 로 돌아감) · 들면 한 줄 그대로 · 안 들면 감쌈(옛: 끝 «Accent» 칩이 overflow 에 소리 없이 잘림) · 최근 색·효과 줄(102 nowrap) 무변 */
+.prop-section[data-sec] > .prop-sec-body > .cv-chips:not(.ts-recent-row):not(.cv-recent-row),
+.prop-section[data-sec] .ui-fill > .cv-chips:not(.ts-recent-row):not(.cv-recent-row) { flex-wrap: wrap; }
 /* .prop-row--wide = 엔드슬롯 없는 줄인데 칸이 많아 183 에 안 드는 줄 — 끝 칼럼까지 쓴다(QA dev37 261123 치명: 슬라이드 칸 줄 · 페이지 Grid · 그래프 카테고리 색상 · 캔버스 그라데이션).
    ⛔줄 폭을 넘기는 꼴은 overflow:hidden 에 «소리 없이» 잘린다 — 게이트 panel-section-gate G3(보이는 .prop-row scrollWidth ≤ clientWidth). */
 /* 1120b R1·R2(현빈 261120 「최근은 한 줄로」) — 최근 색(.cv-recent-row · 최대 COLOR_HISTORY_MAX 7)은 위 줄로 끝 칼럼까지(7개가 한 줄에 든다) ·
