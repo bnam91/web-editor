@@ -1174,8 +1174,8 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
   const _imgBgSet = (v) => { if (v) block.dataset.imgBg = v; else delete block.dataset.imgBg; window.renderCanvas(block); };
   const _ibPick = document.getElementById('cvb-imgbg-color');
   _ibPick?.addEventListener('input', () => { _imgBgSet(_ibPick.value); const sw = _ibPick.closest('.prop-color-swatch'); sw?.classList.remove('swatch-none'); if (sw) sw.style.background = _ibPick.value; });
-  _ibPick?.addEventListener('change', () => { window.pushHistory?.(); showSimpleCardProperties(block); });
-  document.getElementById('cvb-imgbg-clear')?.addEventListener('click', () => { _imgBgSet(''); window.pushHistory?.(); showSimpleCardProperties(block); });
+  _ibPick?.addEventListener('change', () => { showSimpleCardProperties(block); window.pushHistory?.(); });   // PA-1 — 다시 그림 먼저 · 이력 나중
+  document.getElementById('cvb-imgbg-clear')?.addEventListener('click', () => { _imgBgSet(''); showSimpleCardProperties(block); window.pushHistory?.(); });
   bindTextColor('cvb-desc-color-pick',  'cvb-desc-color-hex',  'descColor');
 
   // ── 제목 크기 ────────────────────────────────────────────────────────────────
