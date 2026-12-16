@@ -6,7 +6,7 @@
  * ⛔못 재는 축: 저장 «파일» 자체(electronAPI 가짜) — 저장 왕복은 직렬화 문자열로만 잰다.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { bootApp } = require('./_root-harness.js');
 const PX = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 const NEW = 'data:image/svg+xml;base64,' + Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="120"><rect width="200" height="120" fill="#c03030"/></svg>').toString('base64');
 
@@ -53,9 +53,8 @@ const state = (page) => page.evaluate(() => ({
 }));
 /* 스크래치 마지막 항목을 «목표 요소 한가운데»로 끌어 머문 뒤 놓는다 */
 async function dragScratchTo(page, sel) {
-  const t = await waitStableRect(page, sel, { center: true }), tgt = [t.cx, t.cy];   // #39 누름 자리 = waitStableRect(center)
-  const n = await page.evaluate(() => document.querySelectorAll('.scratch-item').length);
-  const ir = await waitStableRect(page, '.scratch-item', { center: true, index: n - 1 }), item = [ir.cx, ir.cy];
+  const tgt = await page.evaluate((s) => { const el = document.querySelector(s); el.scrollIntoView({ block: 'center' }); const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, sel);
+  const item = await page.evaluate(() => { const els = [...document.querySelectorAll('.scratch-item')]; const el = els[els.length - 1]; const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   await page.mouse.move(item[0], item[1]); await page.mouse.down();
   for (let i = 1; i <= 12; i++) await page.mouse.move(item[0] + (tgt[0] - item[0]) * i / 12, item[1] + (tgt[1] - item[1]) * i / 12);
   await page.waitForTimeout(700);
