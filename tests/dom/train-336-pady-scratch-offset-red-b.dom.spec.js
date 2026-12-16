@@ -7,6 +7,7 @@
  *   R2 옛 문서 열기 → 저장 → 다시 열기 = 한 번만 더함(top = 처음 + 32 · +64 아님) · 저장본에 표식 있음
  *   R3 새 문서(지금 앱 · padY 32 에서 둠) = 저장본에 표식 있음 · 다시 열어도 아이템 top·저장 바이트 무변
  *   R4 페이지 둘 padY 다름(1 = 32 · 2 = 0) 옛 문서 = 아이템마다 제 페이지 padY 만큼(1 = +32 · 2 = +0)
+ *   R4b 옛 문서(표식 없음) 페이지 A(padY 32) 아이템 복사(합성 ⌘C keydown) → 페이지 B(padY 0)에 붙임(합성 paste 이벤트 · 같은 그림) = B 섹션 기준 화면 자리 = A 에서 보이던 자리(섹션 위 끝 +40 · 더함 두 번 0)
  *   R5 표식 있는 문서 + padY 32 → 48 로 바꿔 열기 = 다시 더하지 않음(top = 처음 + 32 그대로)
  *   K1 [대조] 옛 문서 padY 0 열기 = 아이템 top 그대로 · K2 [지킴] 옛 문서 연 뒤 끌기 = 커서 자리 · K3 [지킴] 빈 바닥 마키 = 아이템 고름
  *   고정 대기 0 · 진짜 키 0 */
@@ -97,6 +98,31 @@ test('R4 ★페이지 둘 padY 다름(1 = 32 · 2 = 0) 옛 문서 = 아이템마
   const tB1 = (await gap(page, 'scB')).top;
   console.log('#336 R4', tA0, tA1, tB0, tB1);
   expect({ a: tA1 - tA0, b: tB1 - tB0 }, '★R4 페이지 1 +32 · 페이지 2 +0').toEqual({ a: 32, b: 0 });
+  expect(errs).toEqual([]);
+});
+test('R4b ★옛 문서 페이지 A(padY 32) 아이템 복사 → 페이지 B(padY 0) 붙임 = A 에서 보이던 자리(섹션 위 끝 +40)', async ({ page }) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  const errs = await boot(page); await place(page, 'scA', 0);
+  const pg = await page.evaluate(async () => { const p1 = window.state.currentPageId; window.addPage(); const p2 = window.state.pages[window.state.pages.length - 1].id; await window.switchPage(p2); return { p1, p2 }; });
+  await place(page, 'scB', 0);
+  await page.evaluate(async (p1) => window.switchPage(p1), pg.p1); await frames2(page);
+  await open(page, { pagePadY: [32, 0] });
+  const gA = await gap(page, 'scA');
+  const r = await page.evaluate((sel) => { const b = document.querySelector(sel).getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }, ITEM('scA'));
+  await page.mouse.click(r.x, r.y); await frames2(page);
+  expect(await page.evaluate((sel) => document.querySelector(sel).classList.contains('scratch-selected'), ITEM('scA')), '[전제] A 아이템 고름').toBe(true);
+  await page.evaluate(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', code: 'KeyC', metaKey: true, bubbles: true })));   // 합성 ⌘C(진짜 키 0)
+  await page.waitForFunction(() => !!window._scratchCopiedMeta);
+  await page.evaluate(async (p2) => window.switchPage(p2), pg.p2); await frames2(page); await frames2(page);
+  const before = await page.evaluate(() => [...document.querySelectorAll('#canvas-scaler .scratch-item')].map((e) => e.dataset.scratchId));
+  await page.evaluate(async (PNG) => { const blob = await (await fetch(PNG)).blob(); const dt = new DataTransfer(); dt.items.add(new File([blob], 'a.png', { type: 'image/png' }));
+    document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); }, PNG);   // 합성 붙여넣기(진짜 ⌘V 0)
+  await page.waitForFunction((b) => [...document.querySelectorAll('#canvas-scaler .scratch-item')].some((e) => !b.includes(e.dataset.scratchId)), before);
+  await frames2(page);
+  const nid = await page.evaluate((b) => [...document.querySelectorAll('#canvas-scaler .scratch-item')].find((e) => !b.includes(e.dataset.scratchId)).dataset.scratchId, before);
+  const gB = await gap(page, nid);
+  console.log('#336 R4b', JSON.stringify(gA), JSON.stringify(gB));
+  expect({ a: gA.dy, b: gB.dy }, `★R4b 붙인 자리 = A 에서 보이던 자리(A ${gA.dy} · B ${gB.dy})`).toEqual({ a: 40, b: 40 });
   expect(errs).toEqual([]);
 });
 test('R5 ★표식 있는 문서 + padY 32 → 48 로 열기 = 다시 더하지 않음(top = 처음 + 32 그대로)', async ({ page }) => {
