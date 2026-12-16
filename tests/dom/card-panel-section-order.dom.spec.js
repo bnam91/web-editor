@@ -58,7 +58,7 @@ const probe = (page) => page.evaluate(() => {
 test('C1 ★실측 — 카드 수 고르개(공용 Grid picker 부품 · #198)가 Layout 절 안에 있고 기본 펼침', async ({ page }) => {
   /* ★U3(right-panel-unify) — 옛 C1 은 「Card Grid 절이 Card Size 절보다 위」를 쟀다(1017t1d2). 이제 절 순서는 전역 정본
      (js/props/_section-spec.js — Size 가 Layout 앞)이 정하고, 카드 수는 배치라 Layout 절 «안» 접이식(공용 discSec)으로 산다.
-     ⇐ 되돌리면 빨강: 접이식을 빼면(hasDisclosure) · 다른 절로 옮기면(gridSec) · 기본을 펼침으로 바꾸면(bodyDisplay). */
+     ⇐ 되돌리면 빨강: 부품 머리 줄을 빼면(part·fold) · 다른 절로 옮기면(gridSec) · 기본을 «접힘»으로 바꾸면(bodyHidden · #198 지디 판 = 처음 펼침). */
   const { errs } = await setup(page);
   const p = await probe(page);
   const gridSec = await page.evaluate(() => document.querySelector('[data-grid-picker="cvb-grid"]')?.closest('.prop-section[data-sec]')?.dataset.sec || null);   // ★기대 바뀜(#198 · 위 probe 주석) — 자리 = 부품 그릇
