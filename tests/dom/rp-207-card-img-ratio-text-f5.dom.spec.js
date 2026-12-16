@@ -84,7 +84,7 @@ test('#207 ★심플카드 Image ratio = 글 «이미지:글» + «균등» · 2
 
 test('#207 [지킴] 옛 문서(imgRatio 76) 열고 골라도 바이트 무변', async ({ page }) => {
   const { errs, id } = await scene(page);
-  const data = await page.evaluate(() => { window.deselectAll(); return JSON.parse(JSON.stringify(window.serializeProject())); });
+  const data = await page.evaluate(() => { window.deselectAll(); return JSON.parse(window.serializeProject()); });   /* 둘째 판 [전제] 빨(0 장) = serializeProject 는 글(JSON 문자열) — 글을 그대로 넘겼음 */
   await page.evaluate(async (d) => { await window.applyProjectData(d); }, data);
   await raf(page);
   /* 첫 판 [전제] 빨 = 다시 열면 블럭 id 가 바뀔 수 있음 → 캔버스의 심플카드 하나를 클래스로 찾음 */
