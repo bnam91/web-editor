@@ -793,7 +793,7 @@
 .lg-bead { position: relative; display: inline-flex; align-items: center; justify-content: center; height: 2em; min-width: calc(2em * var(--lg-tg-oval, 100) / 100); }
 .lg-bead + .lg-bead { margin-left: var(--lg-tg-ov, 0); }
 .lg-bead--whole { padding-inline: 0.75em; }
-.lg-bead-shape { position: absolute; inset: 0; border-radius: 50%; background: var(--lg-tg-bg); transform: rotate(var(--lg-tg-tilt, 0deg)); }
+.lg-bead-shape { position: absolute; inset: 0; border-radius: 50%; background: var(--lg-tg-bg); transform: rotate(var(--lg-tg-tilt, 0deg)); pointer-events: none; }   /* 꾸밈 알(aria-hidden) = 누름 안 받음 → 겹친 곳 = 뒤 알(글자) */
 .lg-bead-ch { position: relative; font-weight: inherit; }
 
 .label-group-add-btn {

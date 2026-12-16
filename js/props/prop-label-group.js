@@ -116,8 +116,8 @@ function showLabelGroupProperties(block, selectedItem) {
         <select class="prop-select" id="lg-style-select"${selectedItem ? '' : ' title="태그를 눌러 고르면 그 태그에 바로 입힙니다 · 색은 태그를 고른 뒤 Fill 에서"'}>
           <optgroup label="기본">${Object.keys(LABEL_BUILTIN_PRESETS).map((k) => `
             <option value="${k}">${k}</option>`).join('')}
-            <option value="${TANGHULU}"${_tg ? ' selected' : ''}>탕후루</option>
-          </optgroup>${userPresets.length ? `
+          </optgroup>
+          <option value="${TANGHULU}"${_tg ? ' selected' : ''}>탕후루</option>${userPresets.length ? `
           <optgroup label="내 프리셋">${userPresets.map((p) => `
             <option value="${LABEL_USER_PREFIX}${escHtml(p.id)}">★ ${escHtml(p.name)}</option>`).join('')}
           </optgroup>` : ''}
