@@ -28,7 +28,7 @@ const mark = (page) => page.evaluate(() => {
   const all = [...document.querySelectorAll('#layer-panel-body *')];
   const rowOf = (id) => all.find((el) => el._dragTarget?.id === id && el.getAttribute('draggable') === 'true') || all.find((el) => el._dragTarget?.id === id);
   document.querySelectorAll('[data-lt]').forEach((e) => e.removeAttribute('data-lt'));
-  for (const id of ['A', 'B', 'C', 'TF', 'TG']) rowOf(id)?.setAttribute('data-lt', 'row-' + id);
+  for (const id of ['A', 'B', 'C', 'D', 'TF', 'TG']) rowOf(id)?.setAttribute('data-lt', 'row-' + id);
 });
 const L = (k) => `#layer-panel-body [data-lt="${k}"]`;
 const parents = (page) => page.evaluate(() => ({ TF: document.getElementById('TF')?.parentElement?.id || document.getElementById('TF')?.parentElement?.className?.split(' ')[0], TG: document.getElementById('TG')?.parentElement?.id || document.getElementById('TG')?.parentElement?.className?.split(' ')[0] }));
@@ -47,5 +47,29 @@ test('RC [대조] TF 하나만 같은 놓기 = TF 가 P 자식(300 O4 꼴)', asy
   const errs = await setup(page);
   await page.locator(L('row-TF')).dragTo(page.locator(L('row-B')), { targetPosition: { x: 30, y: 2 } }); await raf(page);
   expect((await parents(page)).TF, '[대조] 하나 끌기 = P 안').toBe('P');
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+/* R2 [빨] (탑·typo 261217 · nit ① «섞인 고름» · 67f069ce8 이 연 새 길) 레이어 TF(P 밖 · 섹션) 누름 + C(P 안) ⌘누름 → TF 줄을 C 줄 위 띠(y:2 · R1 과 같은 띠 꼴)로 끌어 놓기
+ *   길 = 끈 줄 TF 가 P 밖 → _bindLayerInto(R1 같은 길) · srcs = [TF, C] · 띠 기준 줄 = C(고른 것) → 지금 before null → P 레이어 맨 위로 튐
+ *   기대(typo) = TF·C 가 C 자리 · 레이어 줄 차례 TF 위 C → P 레이어 = TF,C,B,A · 처음 = 위 장면 그대로(P DOM A,B,C · 레이어 C,B,A)
+ *   (첫 손 세 판 = P 안 줄끼리 끌기 → «레이어 차례 바꾸기» 처리기라 이 길 못 탐 · 탐침 t25-r2-probe-f4.log) */
+const pRows = (page) => page.evaluate(() => { const P = document.getElementById('P'); const all = [...document.querySelectorAll('#layer-panel-body *')].filter((el) => el.getAttribute('draggable') === 'true' && el._dragTarget && el._dragTarget.parentElement === P && el.offsetParent);
+  return [...new Map(all.map((el) => [el._dragTarget.id, el.getBoundingClientRect().top])).entries()].sort((a, b) => a[1] - b[1]).map(([id]) => id); });
+const expand = (page) => page.evaluate(() => { window.buildLayerPanel?.(); document.querySelectorAll('#layer-panel-body .collapsed').forEach((el) => el.classList.remove('collapsed')); });
+test('R2 [빨] #25 섞인 고름(TF 밖 + C 안) → TF 를 C 줄 위 띠로 = TF·C 가 C 자리(레이어 TF,C,B,A · 맨 위로 안 튐)', async ({ page }) => {
+  const errs = await setup(page);
+  const before = await pRows(page);
+  expect(before, '[전제] P 레이어 줄 = C,B,A(자유 = 뒤집힌 목록)').toEqual(['C', 'B', 'A']);
+  await page.locator(L('row-TF')).click(); await raf(page);
+  await page.keyboard.down('Meta'); await page.locator(L('row-C')).click(); await page.keyboard.up('Meta'); await raf(page); await mark(page);
+  const sel = await page.evaluate(() => ['TF', 'C'].filter((i) => document.getElementById(i).classList.contains('selected') || document.getElementById(i).querySelector('.selected')));
+  expect(sel, '[전제] 레이어 누름 + ⌘누름으로 TF·C 둘 고름').toEqual(['TF', 'C']);
+  const lbl = page.evaluate(() => { window.__lbl = []; const o = window.pushHistory; window.pushHistory = function (l) { window.__lbl.push(String(l)); return o.apply(this, arguments); }; }); await lbl;
+  await page.locator(L('row-TF')).dragTo(page.locator(L('row-C')), { targetPosition: { x: 30, y: 2 } }); await raf(page);
+  const dom = await page.evaluate(() => [...document.getElementById('P').children].map((e) => e.id).join(',')), hist = await page.evaluate(() => window.__lbl.join('|'));
+  await expand(page); await raf(page); await mark(page);
+  const after = await pRows(page);
+  expect(await page.evaluate(() => document.getElementById('TF')?.parentElement?.id), `[전제] TF 가 P 안으로 들어감(이력 «${hist}»)`).toBe('P');
+  expect(after, `#25 R2 섞인 고름 C 줄 위 = TF·C 가 C 자리(처음 ${before.join(',')} → 지금 ${after.join(',')} · DOM ${dom} · 이력 «${hist}» · 기대 TF,C,B,A)`).toEqual(['TF', 'C', 'B', 'A']);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
