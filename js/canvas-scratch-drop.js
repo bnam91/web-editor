@@ -203,7 +203,7 @@ function _classifyDrop(clientX, clientY) {
         const z = _zIn(e, fgFrame), after = !!((over || fgCell).compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING);
         if (z > oz || (z === oz && after)) { over = e; oz = z; }
       }
-      if (over) { if (over.classList.contains('asset-block')) return { kind: 'replace', ab: over }; fgCell = null; }
+      if (over) { if (over.classList.contains('asset-block') && over.closest('#canvas-scaler')) return { kind: 'replace', ab: over };   // 다른 갈래와 같은 #canvas-scaler 지킴(샤샤) fgCell = null; }
     }
   }
   if (fgCell && fgCell.closest('#canvas-scaler')) {
