@@ -187,3 +187,64 @@ test('K2 [대조] 📌 안 켠 새 그리드 — 에셋 끌어 칸 A1 = 호스�
   expect(h1, `K2 📌 끔 = 높이 바뀜(${h0} → ${h1})`).not.toBe(h0);
   expect(s.errs).toEqual([]);
 });
+
+/* ── R5~R7 · K3(네갭 짚음 · 탑-b 261217) — 📌 칸 높이 = 그 행 높이(행 높이 바꿈·합침·풀기·음수 간격) · 바탕 pos c73f8fdcf ──
+   잼: 칸 rect 높이 ↔ 같은 행 📌 아닌 이웃 칸 rect(= 행 띠) · 합친 칸 = 걸친 행 띠 위 끝~아래 끝 · 다음 행 겹침 0 · 고정 대기 0 */
+const cellAt = (h, r, c) => [...h.children].find((k) => window.isFrameGridCell(k) && +k.dataset.gr === r && +k.dataset.gc === c);
+const bandOf = (page, host) => page.evaluate((host) => { const h = document.getElementById(host);   // 배치 px(offset* · 화면 배율 무관 — state.zoom ≠ 실 배율 · 1차 ×1 실측)
+  const ks = [...h.children].filter((k) => window.isFrameGridCell(k)).map((k) => ({ id: k.id, r: +k.dataset.gr, c: +k.dataset.gc, rs: +(k.dataset.grs || 1), pin: k.dataset.heightPin === 'true', top: k.offsetTop, bot: k.offsetTop + k.offsetHeight, h: k.offsetHeight }));
+  return ks; }, host);
+async function pinScene(page, opts = {}) {
+  const s = await ngScene(page);
+  await page.evaluate(({ host, rowGap }) => { const h = document.getElementById(host);
+    if (rowGap != null) { h.dataset.gridRowGap = String(rowGap); window.applyFrameGrid(h); }
+    const a1 = [...h.children].find((k) => window.isFrameGridCell(k) && +k.dataset.gr === 0 && +k.dataset.gc === 0); a1.id = a1.id || 'pinA1';
+    window.frameGridPinToggle(a1); window.deselectAll(); window._activeFrame = null; }, { host: s.host, rowGap: opts.rowGap ?? null });
+  await frames2(page);
+  return s;
+}
+const row0Fit = (ks) => { const a = ks.find((k) => k.r === 0 && k.c === 0), b = ks.find((k) => k.r === 0 && k.c === 1), n = ks.find((k) => k.r === 1 && k.c === 0);
+  return { aH: a.h, rowH: b.h, sameTop: a.top === b.top, overlapNext: !!n && a.bot > n.top + 1 && a.rs === 1 }; };
+
+test('R5 ★📌 칸 A1 든 행 0 높이 frameGridSetRowHeight 160 → 50 = 칸 높이 = 행 높이 · 빈 띠·다음 행 겹침 0', async ({ page }) => {
+  const s = await pinScene(page);
+  expect(await page.evaluate((host) => document.getElementById(host).querySelector('[data-height-pin="true"]')?.dataset.gr, s.host), '[전제] 📌 칸 = 행 0').toBe('0');
+  const out = {};
+  for (const v of ['160', '50']) {
+    await page.evaluate(({ host, v }) => window.frameGridSetRowHeight(document.getElementById(host), 0, v), { host: s.host, v }); await frames2(page);
+    const f = row0Fit(await bandOf(page, s.host)); out[v] = f;
+  }
+  console.log('#254 R5', JSON.stringify(out));
+  expect(out, '★R5 📌 칸 높이 = 행 높이(키움·줄임) · 다음 행 겹침 0').toEqual({ 160: { aH: out[160].rowH, rowH: 160, sameTop: true, overlapNext: false }, 50: { aH: out[50].rowH, rowH: 50, sameTop: true, overlapNext: false } });
+  expect(s.errs).toEqual([]);
+});
+test('R6 ★📌 칸 A1 을 아래 칸 A2 와 합침 = 합친 칸 높이 = 두 행 띠 합 · 풀기 = 다시 한 행', async ({ page }) => {
+  const s = await pinScene(page);
+  await page.evaluate((host) => window.frameGridMerge(document.getElementById(host), 0, 0, 1, 0), s.host); await frames2(page);
+  const k1 = await bandOf(page, s.host);
+  const m = k1.find((k) => k.r === 0 && k.c === 0), b1 = k1.find((k) => k.r === 0 && k.c === 1), b2 = k1.find((k) => k.r === 1 && k.c === 1);
+  expect(m.rs, '[전제] 합친 칸 rs 2').toBe(2);
+  const merged = { top: m.top === b1.top, h: m.h, want: b2.bot - b1.top };
+  await page.evaluate((host) => { const h = document.getElementById(host); const k = [...h.children].find((x) => window.isFrameGridCell(x) && +x.dataset.gr === 0 && +x.dataset.gc === 0); window.frameGridUnmerge(k); }, s.host); await frames2(page);
+  const f = row0Fit(await bandOf(page, s.host));
+  console.log('#254 R6', JSON.stringify(merged), JSON.stringify(f));
+  expect({ merged: { top: merged.top, h: merged.h }, split: f }, '★R6 합침 = 두 행 띠 합 · 풀기 = 한 행').toEqual({ merged: { top: true, h: merged.want }, split: { aH: f.rowH, rowH: f.rowH, sameTop: true, overlapNext: false } });
+  expect(s.errs).toEqual([]);
+});
+test('R7 ★음수 행 간격(-20) 그리드 · 📌 칸 A1 · 행 0 높이 140 = 칸 높이 = 행 높이', async ({ page }) => {
+  const s = await pinScene(page, { rowGap: -20 });
+  expect(await page.evaluate((host) => window.readFrameGrid(document.getElementById(host)).rowGap, s.host), '[전제] 음수 행 간격').toBeLessThan(0);
+  await page.evaluate((host) => window.frameGridSetRowHeight(document.getElementById(host), 0, '140'), s.host); await frames2(page);
+  const ks = await bandOf(page, s.host), a = ks.find((k) => k.r === 0 && k.c === 0), b = ks.find((k) => k.r === 0 && k.c === 1);
+  console.log('#254 R7', JSON.stringify({ a, b }));
+  expect({ aH: a.h, top: a.top === b.top }, `★R7 음수 간격 📌 칸 높이 = 행 높이(이웃 ${b.h})`).toEqual({ aH: b.h, top: true });
+  expect(s.errs).toEqual([]);
+});
+test('K3 [대조] 📌 아닌 칸 — 행 0 높이 160 = 칸 높이 = 행 높이(옛 그대로)', async ({ page }) => {
+  const s = await ngScene(page);
+  await page.evaluate((host) => window.frameGridSetRowHeight(document.getElementById(host), 0, '160'), s.host); await frames2(page);
+  const f = row0Fit(await bandOf(page, s.host));
+  console.log('#254 K3', JSON.stringify(f));
+  expect(f, 'K3 = 옛 그대로').toEqual({ aH: 160, rowH: 160, sameTop: true, overlapNext: false });
+  expect(s.errs).toEqual([]);
+});
