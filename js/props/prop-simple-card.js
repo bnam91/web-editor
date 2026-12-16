@@ -441,7 +441,10 @@ ${disclosureSectionHtml(`cvb-card-text-head-${i}`, `Text <span class="cvb-card-m
       sec('size', `${layoutSizeRowHTML({ prefix: 'cvb', chain: { on: ratioLockOn(block, false) },
         w: { id: 'cvb-w', min: 100, max: 1200, value: w },
         h: { id: 'cvb-h', min: CVB_H_MIN, max: CVB_H_MAX, value: h } })}
-      ${layoutSlotNumberHTML({ id: 'cvb-img-ratio-number', label: 'Image ratio', value: imgRatio, min: 20, max: 90 })}` + (iconMode ? `
+      <div class="prop-row" style="gap:var(--ui-space-1_5);">
+        <span class="prop-label" title="Image : text">Image ratio</span><input type="text" class="prop-input" id="cvb-img-ratio" placeholder="1:1" title="이미지:글 — 예: 1:2 → 33% · 20~90% 밖은 가까운 끝" aria-label="Image ratio" value="${imgRatio}:${100 - imgRatio}" style="flex:1 1 0;min-width:0;font-size:var(--ui-fs-base);height:var(--ui-input-h);">
+      <button type="button" class="prop-action-btn secondary" id="cvb-img-ratio-reset" title="모든 열 같은 너비(옛 그리드 «균등»)" style="height:var(--ui-input-h);padding:0 var(--ui-space-2);flex:0 0 auto;">균등</button>
+      </div>` + (iconMode ? `
       ${layoutSlotNumberHTML({ id: 'cvb-icon-size-number', label: 'Icon size', value: iconScale, min: 10, max: 90 })}` : '')),
       sec('layout', `
     <!-- ★1017t1d2 — 「Card Grid」 절을 블럭머리 바로 뒤로(그리드블럭 Grid(N×M) 절과 같은 자리) +
@@ -952,7 +955,17 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
   }
 
   // ── 이미지 비율 ──────────────────────────────────────────────────────────────
-  wireLayoutSection({ commit: cvbHist, w: { numberId: 'cvb-img-ratio-number', min: 20, max: 90, apply: cvbSet('imgRatio') } });
+  /* #207 — Image ratio = 새 그리드 «열 비율» 줄 꼴(prop-frame ss-grid-ratio · 균등) · 글 «이미지:글»(또는 % 한 수) → imgRatio(%) · 20~90 밖 = 가까운 끝 · 저장 키 그대로 */
+  const _irField = document.getElementById('cvb-img-ratio');
+  const _irSet = (pct) => { const v = Math.min(90, Math.max(20, Math.round(pct))); cvbSet('imgRatio')(String(v)); cvbHist(); if (_irField) _irField.value = `${v}:${100 - v}`; };
+  _irField?.addEventListener('change', () => {
+    const m = _irField.value.trim().match(/^(\d+(?:\.\d+)?)\s*(?::\s*(\d+(?:\.\d+)?)|%?)$/);
+    const a = m ? +m[1] : NaN, b = m && m[2] != null ? +m[2] : NaN;
+    const pct = !m ? NaN : m[2] == null ? a : (a + b > 0 ? a / (a + b) * 100 : NaN);
+    if (Number.isFinite(pct)) _irSet(pct);
+    else { const cur = parseInt(block.dataset.imgRatio) || 76; _irField.value = `${cur}:${100 - cur}`; }   // 못 읽는 글 = 지금 값으로 되돌림
+  });
+  document.getElementById('cvb-img-ratio-reset')?.addEventListener('click', () => _irSet(50));
 
   // ── 모서리 ───────────────────────────────────────────────────────────────────
   wireAppearanceSection({ radius: { numberId: 'cvb-radius-number', corners: { read: () => readCorners(block.dataset, 'radius', block.dataset.radius), apply: (a) => { const w = readCorners(block.dataset, 'radius'); writeCorners(block.dataset, 'radius', a); if (cornersRedraw(w, a)) window.renderCanvas(block); } }, max: 60, apply: (v) => { block.dataset.radius = v; window.renderCanvas(block); } },
