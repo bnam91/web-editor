@@ -189,9 +189,15 @@ export function wireAlignSection({ tb, ctx, propPanel, isIconText }) {
       dnum.addEventListener('focus', fresh);
       dsl?.addEventListener('input', () => liveDy(dsl.value));
       dsl?.addEventListener('change', () => window.pushHistory?.('아이콘 세로'));   // 끄기 끝 표본 한 번
-      dnum.addEventListener('change', () => { liveDy(dnum.value, false); window.pushHistory?.('아이콘 세로'); });   // #235 — 친 값 = 자석 0(끌기 끝 change 는 이미 붙은 값이라 같음)
+      /* #235 — 자석(±3 → 0)은 끌기·슬라이드 몫 · 손으로 친 값은 그대로. 친 값의 커밋은 공용 번호칸 지킴(prop-number-commit-guard commitTyping)이
+         change 잡기 단계에서 «합성 input» 으로 먼저 쏜다 ⇒ 합성 input 만으로는 끌기와 못 가른다 → 이 칸에 진짜 글쇠가 눌렸는지(typed)로 가른다 · blur 에 풂(change 뒤). */
+      let typed = false;
+      dnum.addEventListener('keydown', (e) => { if (e.isTrusted && ((e.key.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey) || e.key === 'Backspace' || e.key === 'Delete' || e.isComposing || e.keyCode === 229)) typed = true; });   // 지킴의 isEdit 와 같은 꼴
+      dnum.addEventListener('paste', () => { typed = true; });
+      dnum.addEventListener('blur', () => { typed = false; });
+      dnum.addEventListener('change', () => { liveDy(dnum.value, !typed); typed = false; window.pushHistory?.('아이콘 세로'); });
       /* #181(B8 Q1 · 지디 ⓑ+ⓒ) — 끌기(아이콘)·슬라이드 모드 슬라이더가 쏘는 input(사람이 친 글자 아님 = isTrusted false) = 그때그때 적용 · 끝 change 한 번 = 이력 한 칸 · 손으로 치는 중엔 옛처럼 change 때 */
-      dnum.addEventListener('input', (e) => { if (!e.isTrusted) liveDy(dnum.value); });
+      dnum.addEventListener('input', (e) => { if (!e.isTrusted) liveDy(dnum.value, !typed); });
       const scr = propPanel.querySelector('#itb-dy-number-scrub');
       scr?.addEventListener('pointerdown', fresh, true);
       wireNumberScrub(scr, dnum, { min: window.iconTextDyRange?.(tb).min ?? -60, max: window.iconTextDyRange?.(tb).max ?? 60 });
