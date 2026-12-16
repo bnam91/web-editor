@@ -4219,6 +4219,32 @@ export function selectShapeBlock(block) {
 if (typeof window !== 'undefined') window.selectShapeBlock = selectShapeBlock;
 
 
+/* #249(T2-15510-21) — 프레임 위 띠(섹션 .section-hitzone 과 같은 뜻 · 같은 36 화면px · 새 키 0 · 새 DOM 0): 맨 윗단 프레임 위 가장자리 바로 위 띠 누름 = 그 프레임 고름.
+   띠를 프레임 자식 DOM 으로 박으면 저장 명부·자식 세기 길을 다 손봐야 해서 «누른 점 재기»로 한다 — 누름·끌기 시작·더블클릭은 가로채고,
+   click 은 그 프레임 click 길(bindFrameDropZone)로 넘긴다(위 고른 그리드 «내려가기»와 같은 다시 쏘기). 고른 프레임·글 고치는 중·섹션 띠·바닥 바 = 손 0.
+   shortcut: 띠 위 hover 커서·채움 없음(섹션 띠는 pointer 커서) — 사람이 «여기 눌림»을 못 본다는 말이 나오면 overlay 띠로 올린다. */
+const FRAME_STRIP_PX = 36;
+function _frameStripAt(e) {
+  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return null;
+  const t = e.target;
+  if (!(t instanceof Element) || !t.closest('#canvas') || t.closest('.section-hitzone, .section-bottom-handle') || t.closest('[contenteditable="true"]')?.isContentEditable) return null;
+  const sec = t.closest('.section-block'); if (!sec) return null;
+  for (const fr of sec.querySelectorAll('.frame-block:not([data-text-frame])')) {
+    if (fr.contains(t) || fr.classList.contains('selected') || fr.parentElement?.closest('.frame-block')) continue;
+    const r = fr.getBoundingClientRect();
+    if (r.height > 0 && e.clientX >= r.left && e.clientX <= r.right && e.clientY < r.top && e.clientY >= r.top - FRAME_STRIP_PX) return fr;
+  }
+  return null;
+}
+if (typeof document !== 'undefined') {
+  for (const ty of ['pointerdown', 'mousedown', 'dblclick']) document.addEventListener(ty, e => { if (_frameStripAt(e)) { e.stopPropagation(); e.preventDefault(); } }, true);
+  document.addEventListener('click', e => {
+    const fr = _frameStripAt(e); if (!fr) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    fr.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY, button: 0, detail: e.detail }));
+  }, true);
+}
+
 export {
   bindBlock,
   bindFrameDropZone,
