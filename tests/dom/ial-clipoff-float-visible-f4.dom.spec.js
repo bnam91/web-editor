@@ -1,7 +1,7 @@
 /* ial-clipoff-float-visible-f4 — IAL D′ 설계 ③(지디 ⓐ · 탑 261216 · 앱 0 · 바탕 ial/0915 = train cdeae20b7)
  *   섹션 직속 떠 있는 빨강 에셋이 가장자리(오른·왼·위·아래)에 걸침 · Clip 끔 = 섹션 data-overflow-visible="true"(저장 키 · 차림)
  *   X(Clip 끔) [빨] 내보내기는 Clip 상관없이 늘 잘림 — HTML(새 쪽 띄움) 밖 점 빨강 아님 · PNG(실앱 CDP 길) 크기 = 섹션 · 두 길 안 점 = 빨강
- *        지금 = HTML Clip 끔 오른·왼·위 밖 점 = 빨강(안 자름) · 아래 = 초(아래 이웃 섹션이 덮어서일 수 · 짐작)
+ *        지금 = HTML Clip 끔 오른·왼·위 밖 점 = 빨강(안 자름) · 아래 = 이웃 섹션 있으면 그 섹션이 덮어 초 · 마지막 섹션(XL · 넷째 판) = 빨 확정
  *   X(Clip 켬) [지킴] 같은 내보내기 = 잘림
  *   L-off [지킴] 편집 화면 Clip 끔 → 밖 점 = 빨강(보임 · 바탕에서 이미 됨 · 지디 판 «빨» 으로 짰으나 바탕 초라 지킴으로)
  *   L-on [지킴] 편집 화면 Clip 켬 → 밖 잘림
@@ -14,13 +14,13 @@ const near = (a, b) => !!a && !!b && a.every((v, i) => Math.abs(v - b[i]) <= 24)
 const BLUE = [40, 80, 200];
 const EDGE = { right: (W, H) => ({ l: W - 60, t: 60, out: [W + 40, 120], inn: [W - 20, 120] }), left: () => ({ l: -140, t: 60, out: [-40, 120], inn: [20, 120] }),
   top: () => ({ l: 300, t: -80, out: [400, -40], inn: [400, 20] }), bottom: (W, H) => ({ l: 300, t: H - 40, out: [400, H + 40], inn: [400, H - 20] }) };
-async function scene(page, edge = 'right', clipOff = false) {
+async function scene(page, edge = 'right', clipOff = false, last = false) {
   await page.setViewportSize({ width: 1440, height: 1400 });   // 셋째 판: 900 이면 아래 가장자리 밖 점(+40)이 찍기 밖
   const errs = await bootApp(page);
-  const geo = await page.evaluate(({ RED, GRN, edge, clipOff, EDGE }) => {
+  const geo = await page.evaluate(({ RED, GRN, edge, clipOff, last, EDGE }) => {
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((x) => x.remove());
     const sec = (id, bg, h) => `<div class="section-block" id="${id}" data-section="1" style="background-color:${bg}"><div class="section-hitzone"></div><div class="section-inner" id="${id}-in"><div class="gap-block" data-type="gap" style="height:${h}px"></div></div></div>`;
-    c.insertAdjacentHTML('beforeend', sec('sA', 'rgb(40, 80, 200)', 200) + sec('sD', '#ffffff', 400) + sec('sC', 'rgb(40, 80, 200)', 200));
+    c.insertAdjacentHTML('beforeend', sec('sA', 'rgb(40, 80, 200)', 200) + sec('sD', '#ffffff', 400) + (last ? '' : sec('sC', 'rgb(40, 80, 200)', 200)));   // last = 아래 이웃 섹션 없음(넷째 판 · 지디 덧)
     window.rebindAll?.(); window.applyZoom?.(100); const s = document.getElementById('sD');
     if (clipOff) s.dataset.overflowVisible = 'true';
     const src = (rgb) => { const cv = document.createElement('canvas'); cv.width = cv.height = 4; const g = cv.getContext('2d'); g.fillStyle = `rgb(${rgb})`; g.fillRect(0, 0, 4, 4); return cv.toDataURL('image/png'); };
@@ -32,7 +32,7 @@ async function scene(page, edge = 'right', clipOff = false) {
     mk('dIn', GRN, 80, 220, 160, 100);
     window.deselectAll?.();
     return { W, H, out: e.out, inn: e.inn, clip: getComputedStyle(document.getElementById('dOut')).clipPath };
-  }, { RED, GRN, edge, clipOff, EDGE: Object.fromEntries(Object.entries(EDGE).map(([k, f]) => [k, f.toString()])) });
+  }, { RED, GRN, edge, clipOff, last, EDGE: Object.fromEntries(Object.entries(EDGE).map(([k, f]) => [k, f.toString()])) });
   await f2(page);
   return { errs, geo };
 }
@@ -104,3 +104,13 @@ for (const edge of ['right', 'left', 'top', 'bottom']) {
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }
+/* 넷째 판(지디 덧 · 탑 261216) — 아래 가장자리 = 아래 이웃 섹션 없는 장면(sD 가 마지막 섹션): 위 X bottom 초가 «이웃이 덮어서»인지 가름 · 빨이면 같은 빨 */
+for (const clipOff of [false, true]) test(`XL ${clipOff ? '[빨?]' : '[지킴]'} 내보내기 Clip ${clipOff ? '끔' : '켬'} · bottom · 마지막 섹션(아래 이웃 0) = HTML·PNG 늘 잘림`, async ({ page }) => {
+  const { errs, geo } = await scene(page, 'bottom', clipOff, true); await installCdpCapture(page);
+  expect(await page.evaluate(() => !document.getElementById('sC') && document.getElementById('sD') === [...document.querySelectorAll('#canvas .section-block')].pop()), '[전제] sD = 마지막 섹션').toBe(true);
+  const H = await html(page, { out: geo.out, inn: geo.inn }), P = await pngAt(page, { inn: geo.inn });
+  console.log('DXL', clipOff, JSON.stringify({ H, P }));
+  expect(H.err || P.err || null, '[전제] 내보내기 둘 됨').toBeNull();
+  expect({ htmlIn: near(H.inn, RED), htmlOut: near(H.out, RED), pngIn: near(P.inn, RED), pngSize: P.size.join() === P.sec.join() }, `${clipOff ? 'IAL D′ 내보내기는 늘 자름' : '[지킴]'} 마지막 섹션 Clip ${clipOff ? '끔' : '켬'} bottom(HTML 안 ${H.inn} 밖 ${H.out} · PNG 안 ${P.inn} 크기 ${P.size} 섹션 ${P.sec})`).toEqual({ htmlIn: true, htmlOut: false, pngIn: true, pngSize: true });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
