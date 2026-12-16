@@ -94,8 +94,8 @@ const ROSTER = {
   'js/blocks/mockup-block.js': ['목업 오프셋'],
   'js/props/asset-video-trim.js': ['영상 트림 구간 조절'],
   'js/image-handling.js': ['이미지 위치 조절', '배경 위치 조절'],
-  'js/frame-grid.js': ['그리드 경계'],
-  'js/shape-quad.js': ['모양 꼭짓점'],   // 331행 모양 바꾸기 꼭짓점 끌기(양쪽 끝 · 끝 표본 = tests/dom/shape-quad-edit-331-f4 Q4 ⌘Z)   // P2 B3 그리드 호스트 열·행 경계 끌기(frame-grid.js _onGutterDown)
+  'js/frame-grid.js': ['그리드 경계'],   // P2 B3 그리드 호스트 열·행 경계 끌기(frame-grid.js _onGutterDown)
+  'js/shape-quad.js': ['모양 꼭짓점'],   // 331행 모양 바꾸기 꼭짓점 끌기(양쪽 끝 · 끝 표본 = tests/dom/shape-quad-edit-331-f4 Q4 ⌘Z)
 };
 
 test('★제스처마다 beginDragHistory 가 «하나»다 — 0이면 규약 밖, 2+면 항목이 두 개 쌓인다', () => {

@@ -17,9 +17,12 @@
     if (!b?.classList) return null;
     if (b.classList.contains('asset-block')) return b;
     if (b.matches('.shape-block[data-shape-type="rectangle"]')) return b;
-    if (b.classList.contains('frame-block')) return b.querySelector(':scope > .shape-block[data-shape-type="rectangle"]');
+    if (window.ShapeFrame?.isShapeFrame(b)) return b.querySelector(':scope > .shape-block[data-shape-type="rectangle"]');   // 래퍼 판정 = 집안 정본(shape-frame.js)
     return null;
   }
+  const ROT_WHY = '돌린 블럭은 아직 모양을 못 바꿔요';
+  /* 돌린 몸(에셋 dataset.rotation · 도형 dataset.shapeRotation · 래퍼 프레임 dataset.rotation) = 메뉴 흐림 — 꼭짓점 셈이 둘러싼 상자 기준이라(지디 판 · 샤샤 #10) */
+  const rotated = (el) => [el.dataset.rotation, el.dataset.shapeRotation, el.classList.contains('shape-block') ? el.parentElement?.dataset.rotation : 0].some((v) => (parseFloat(v) || 0) % 360 !== 0);
   function quadOf(el) {
     const m = /^polygon\((.*)\)$/.exec(el?.style.clipPath || '');
     if (!m) return null;
@@ -74,7 +77,7 @@
 
   function enter(block) {
     const el = target(block);
-    if (!el) return;
+    if (!el || rotated(el)) return;
     if (cur && cur !== el) exit();
     cur = el;
     document.body.classList.add('shape-quad-on');
@@ -102,7 +105,7 @@
     if (app) app.before(row); else rp.appendChild(row);
     row.querySelector('[data-shape-quad-done]')?.addEventListener('click', exit);
     row.querySelector('[data-shape-quad-reset]')?.addEventListener('click', () => {
-      setQuad(el, null); window.pushHistory?.('사각형으로 되돌리기');
+      window.ensureHistoryCheckpoint?.('사각형으로 되돌리기 전'); setQuad(el, null); window.pushHistory?.('사각형으로 되돌리기');   // 패널 단추 꼴(전 체크포인트 → 바꿈 → push)
       if (cur === el) exit(); else rerender(el);
     });
     if (quad) rp.querySelectorAll('#asset-r-number, #shape-radius-number, [id$="-corners"]').forEach((e) => { e.disabled = true; e.title = RADIUS_WHY; });
@@ -119,6 +122,7 @@
   }, true);
 
   window.shapeQuadTarget = target;
+  window.shapeQuadBlockedWhy = (b) => { const el = target(b); return el && rotated(el) ? ROT_WHY : ''; };   // 메뉴 흐림 까닭(빈 = 산 줄)
   window.shapeQuadEnter = enter;
   window.shapeQuadExit = exit;
   window.shapeQuadPanel = panel;
