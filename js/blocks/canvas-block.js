@@ -809,6 +809,7 @@ function _bindCvbImgDrag(imgDiv, block, idx) {
 
   // 블록 선택된 상태에서 단일 클릭 → 편집 모드 진입 (블록 선택 안된 경우 버블 허용)
   imgDiv.addEventListener('click', function(e) {
+    if (imgDiv._cvbAssetEdit) return;
     if (!block.classList.contains('selected')) return;
     e.stopPropagation();
     _enterCvbImgEditMode(imgDiv, block, idx);
@@ -816,16 +817,96 @@ function _bindCvbImgDrag(imgDiv, block, idx) {
 
   // 더블클릭 → 이미지 편집 모드 (일반 에디터 관행: 더블클릭=크롭/이동 편집).
   // 이미지 교체는 프로퍼티 패널의 카드별 '이미지 교체' 버튼으로 (기존 더블클릭=교체에서 이관).
+  /* #242(T2-15510-14) — 더블클릭 = 에셋 블럭과 같은 편집기(경계선·모서리/변 손잡이·고스트·정렬 · enterImageEditMode) · 한 번 클릭(블럭 고른 채) = 옛 위치·휠 확대 그대로.
+     더블클릭의 첫 클릭이 옛 모드를 열었으면 닫고 들어간다. */
   imgDiv.addEventListener('dblclick', function(e) {
     e.stopPropagation();
     e.preventDefault();
-    _enterCvbImgEditMode(imgDiv, block, idx);
+    imgDiv._cvbExit?.();
+    if (!_enterCvbImgAssetEdit(imgDiv, block, idx)) _enterCvbImgEditMode(imgDiv, block, idx);   // 그림 없음·편집기 없음 = 옛 길
   });
+}
+
+/* #242 — 카드 그림(background-image div)을 에셋 편집기로 — 섹션 배경과 같은 «대역(proxy)» 꼴(image-handling.js enterSectionBgEditMode).
+   ★대역은 블럭 «바로 아래»(카드 층 .cvb-inner 밖)에 둔다 — 카드 층은 scale 로 줄어 있어 그 안에 두면 편집기 손잡이 셈(캔버스 줌만 앎)이 어긋난다.
+   ★모델 = card.imgScale(%, 100~400 · 없음 = imgFit cover/contain) · card.imgX/imgY(background-position %) — 편집기 px 를 나올 때 그 셋으로 옮긴다
+     (모델이 못 담는 것: 기준보다 작게 · 400% 넘게 · 회전 = 막힘 · 회전 존 0). 색보정은 옛 한 번 클릭 모드 몫(대역 그림에 쓰면 사라짐) = 이 편집기에선 끔. */
+function _enterCvbImgAssetEdit(imgDiv, block, idx) {
+  if (imgDiv._cvbAssetEdit || typeof window.enterImageEditMode !== 'function') return false;
+  let card; try { card = JSON.parse(block.dataset.cards || '[]')[idx]; } catch (_) { return false; }
+  if (!card?.imgSrc) return false;
+  const z = (window.currentZoom || 100) / 100, bR = block.getBoundingClientRect(), r = imgDiv.getBoundingClientRect();
+  const W = r.width / z, H = r.height / z;
+  if (!(W > 0 && H > 0)) return false;
+  imgDiv._cvbAssetEdit = true;
+  const proxy = document.createElement('div');
+  proxy.className = 'cvb-img-proxy';
+  proxy.style.cssText = `position:absolute;left:${(r.left - bR.left) / z - block.clientLeft}px;top:${(r.top - bR.top) / z - block.clientTop}px;width:${W}px;height:${H}px;z-index:20;`;
+  proxy.innerHTML = '<div class="asset-img-clip"><img class="asset-img" draggable="false"></div>';
+  ['click', 'dblclick', 'mousedown'].forEach((t) => proxy.addEventListener(t, (e) => e.stopPropagation()));   // 블럭 고르기·끌기로 새지 않게
+  const img = proxy.querySelector('.asset-img');
+  const prevBg = imgDiv.style.backgroundImage;
+  const done = () => { proxy.remove(); imgDiv.style.backgroundImage = prevBg; imgDiv._cvbAssetEdit = false; };
+  img.onerror = done;
+  img.onload = () => {
+    if (!imgDiv._cvbAssetEdit) return;
+    const nw = img.naturalWidth || W, nh = img.naturalHeight || H;
+    const coverW = nw * Math.max(W / nw, H / nh), containW = nw * Math.min(W / nw, H / nh);
+    const baseW = card.imgFit === 'contain' ? containW : coverW;
+    const sc = Math.max(1, (Number(card.imgScale) || 100) / 100);
+    const w0 = sc > 1 ? W * sc : baseW, h0 = w0 * nh / nw;
+    const x0 = (W - w0) * (card.imgX ?? 50) / 100, y0 = (H - h0) * (card.imgY ?? 50) / 100;
+    proxy.dataset.imgW = w0;
+    proxy.dataset.imgX = x0;
+    proxy.dataset.imgY = y0;
+    imgDiv.style.backgroundImage = 'none';   // 두 겹 그림 0 — 편집 중엔 대역이 그린다
+    const clamp = (v) => Math.round(Math.max(0, Math.min(100, v)) * 10) / 10;
+    window.enterImageEditMode(proxy, {
+      noRotate: true, noColorAdjust: true, historyLabel: '카드 이미지 크기',
+      beforeCommit: (p) => {
+        const w = parseFloat(p.dataset.imgW) || w0, x = parseFloat(p.dataset.imgX) || 0, y = parseFloat(p.dataset.imgY) || 0;
+        /* 샤샤 리뷰 #5 — 열고 닫기만(크기·자리 그대로) = 카드 모델 손 0: imgX/imgY 50 새로 박지 않음 → data-cards 바이트 같음 · 이력 칸 0(pushHistory 무변 차단) */
+        if (Math.abs(w - w0) <= 0.5 && Math.abs(x - x0) <= 0.5 && Math.abs(y - y0) <= 0.5) { done(); return; }
+        try {
+          const arr = JSON.parse(block.dataset.cards || '[]'), c = arr[idx];
+          if (c) {
+            if (Math.abs(w - baseW) <= 0.5) delete c.imgScale; else c.imgScale = Math.min(400, Math.max(100, Math.round(w / W * 100)));
+            const fw = c.imgScale > 100 ? W * c.imgScale / 100 : baseW, fh = fw * nh / nw;   // 모델이 실제로 그릴 크기
+            c.imgX = Math.abs(W - fw) > 0.5 ? clamp(x / (W - fw) * 100) : 50;
+            c.imgY = Math.abs(H - fh) > 0.5 ? clamp(y / (H - fh) * 100) : 50;
+            block.dataset.cards = JSON.stringify(arr);
+            done();
+            imgDiv.style.backgroundSize = _cvbBackgroundSize(c);
+            imgDiv.style.backgroundPosition = `${c.imgX}% ${c.imgY}%`;
+            return;
+          }
+        } catch (_) {}
+        done();
+      },
+      afterExit: () => { if (block.classList.contains('selected')) window.showCanvasProperties?.(block); },
+    });
+  };
+  block.appendChild(proxy);
+  img.src = card.imgSrc;
+  return true;
 }
 
 function _enterCvbImgEditMode(imgDiv, block, idx) {
   if (imgDiv._cvbEditing) return;
   imgDiv._cvbEditing = true;
+
+  // ★색상 조정 — 에셋 이미지와 «같은 몸짓»: 편집 모드에 들어가면 패널이 뜨고, 나가면 닫힌다
+  //   (image-handling.js enterImageEditMode 끝 / exitImageEditMode 와 동일 규약).
+  //   카드는 dataset 이 재렌더로 날아가므로 onChange 로 card.adj 에 되쓴다 — 여기가 «정본».
+  //   ★꾸밈(외곽선·힌트) «앞»에 연다 — 이 패널이 여는 때 찍는 시작 표본에 꾸밈이 실리면 나올 때 캔버스가 달라 열고 닫기만 해도 이력 한 칸(샤샤 리뷰 #5)
+  window.showColorAdjustPanel?.(imgDiv, {
+    onChange: (adj) => {
+      try {
+        const arr = JSON.parse(block.dataset.cards || '[]');
+        if (arr[idx]) { arr[idx].adj = { ...adj }; block.dataset.cards = JSON.stringify(arr); }
+      } catch (_) {}
+    },
+  });
 
   imgDiv.style.cursor = 'grab';
   imgDiv.style.outline = '2px solid var(--color-handle, #1592fe)';
@@ -845,25 +926,15 @@ function _enterCvbImgEditMode(imgDiv, block, idx) {
   _updateHint();
   imgDiv.appendChild(hint);
 
-  // ★색상 조정 — 에셋 이미지와 «같은 몸짓»: 편집 모드에 들어가면 패널이 뜨고, 나가면 닫힌다
-  //   (image-handling.js enterImageEditMode 끝 / exitImageEditMode 와 동일 규약).
-  //   카드는 dataset 이 재렌더로 날아가므로 onChange 로 card.adj 에 되쓴다 — 여기가 «정본».
-  window.showColorAdjustPanel?.(imgDiv, {
-    onChange: (adj) => {
-      try {
-        const arr = JSON.parse(block.dataset.cards || '[]');
-        if (arr[idx]) { arr[idx].adj = { ...adj }; block.dataset.cards = JSON.stringify(arr); }
-      } catch (_) {}
-    },
-  });
-
   let _wheelDirty = false; // 휠 줌 변경 여부 — 종료 시 한 번만 history push
 
   const exitMode = () => {
     if (!imgDiv._cvbEditing) return;
     imgDiv._cvbEditing = false;
+    imgDiv._cvbExit = null;
     imgDiv.style.cursor = 'default';
     imgDiv.style.outline = '';
+    imgDiv.style.outlineOffset = '';   // 샤샤 리뷰 #5 — 들어갈 때 단 −2px 이 남으면 캔버스 바이트가 바뀌어 열고 닫기만 해도 이력 한 칸
     hint.remove();
     document.removeEventListener('keydown', onKey, true);
     document.removeEventListener('mousedown', onOutside, true);
@@ -872,6 +943,8 @@ function _enterCvbImgEditMode(imgDiv, block, idx) {
     window.hideColorAdjustPanel?.();
     if (_wheelDirty) { window.pushHistory?.('카드 이미지 확대'); window.scheduleAutoSave?.(); }
   };
+  imgDiv._cvbExit = exitMode;   // #242 — 더블클릭(에셋 편집기)이 이 옛 모드를 닫는 문
+
 
   const onKey = (e) => {
     if (e.key === 'Escape') { exitMode(); return; }
@@ -954,6 +1027,7 @@ function _enterCvbImgEditMode(imgDiv, block, idx) {
       document.removeEventListener('mousemove', onMove);
       document.removeEventListener('mouseup', onUp);
       imgDiv.style.cursor = 'grab';
+      if (curX === startImgX && curY === startImgY) return;   // 샤샤 리뷰 #5 — 안 움직인 누름(더블클릭의 둘째 누름 포함) = 모델 손 0 · 이력 0(옛 길은 imgX/imgY 50 을 늘 새로 박았다)
       const arr = JSON.parse(block.dataset.cards || '[]');
       if (arr[idx]) {
         arr[idx].imgX = Math.round(curX * 10) / 10;
