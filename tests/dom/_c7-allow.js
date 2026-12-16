@@ -891,4 +891,6 @@ function judgeSec(sec, n, b, r, A = SEC_ALLOW) {
   if (h !== norm(r)) P.push(`${n}: ${sec} 표지·공백 뺀 바이트가 바탕+허용 갈음과 다름`);
   return P;
 }
+/* ★기대 바뀜(#213 T1-15360-7-5 · f3 f9ef26e56) — 표 옛 글꼴 select 걷음 · 공용 Font 피커(#tbl-font-trigger)로 · 있던 30 목록 뒤에 덧(#198·#216 30 줄과 따로 자리 = merge 겹침 0) */
+LOST_ALLOW['30'] = [...(LOST_ALLOW['30'] || []), ['tbl-font-family', '옛 표 전용 글꼴 select → 공용 Font 피커 #tbl-font-trigger(키 fontFamily·--tbl-font-family 그대로) · #213 f9ef26e56']];
 module.exports = { ALLOW, LOST_ALLOW, judgeOne, judgeAll, lostBad, SEC_ALLOW, judgeSec };
