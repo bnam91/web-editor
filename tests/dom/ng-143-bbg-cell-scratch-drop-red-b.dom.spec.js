@@ -3,9 +3,11 @@
  *   부르는 길 = frame-grid-143-scratch-drop-red 꼴(previewScratchDropAt → commitScratchDropAt → pushHistory 한 칸 · scratch-pad 부르는 자와 같은 차례)
  *   R1 bbg 틀 안 그리드 칸 A 가운데 놓기 = 그림이 칸 A 안 · 그림 하나
  *   K1 [대조] 맨 그리드(틀 없음) 칸 A 같은 놓기 = 칸 A 안
+ *   R2 ★(실앱 미카사 덧 1/1) 그리드 넣고 «바로» 블럭 배경 켬 단추 진짜 클릭(칸 고름 → Component 탭 #ss-grid-bbg-toggle) · 칸 다 빔 → 빈 칸 B 가운데 스크래치 놓기 = 칸 B 안(섹션 몸 row 0)
  *   고정 대기 0 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { showComp, rpTab } = require('./_comp-tab.js');
 require('./_ng-admin.js');
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))).then(() =>
@@ -50,3 +52,24 @@ for (const [title, bbg] of [['R1 ★블럭 배경 틀 안 그리드 칸 A 가운
     expect(s.errs).toEqual([]);
   });
 }
+
+test('R2 ★그리드 넣고 바로 블럭 배경 켬(단추 진짜 클릭 · 칸 빔) → 빈 칸 B 스크래치 놓기 = 칸 B 안', async ({ page }) => {
+  const s = await scene(page, false);
+  const b = await page.evaluate((host) => { const h = document.getElementById(host), k = [...h.children].find((x) => window.isFrameGridCell(x) && +x.dataset.gr === 0 && +x.dataset.gc === 1);
+    return { id: k.id, empty: [...h.querySelectorAll('[data-grid-cell]')].every((c) => !c.querySelector('.text-block, .asset-block')) }; }, s.host);
+  expect(b.empty, '[전제] 칸 다 빔').toBe(true);
+  const k = await page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return { cx: r.left + r.width / 2, cy: r.top + r.height / 2 }; }, s.a);
+  await page.mouse.click(k.cx, k.cy); await settle(page);
+  expect(await page.evaluate((h) => document.getElementById(h).classList.contains('selected'), s.host), '[전제] 진짜 클릭 = 그리드 고름').toBe(true);
+  await rpTab(page, 'design'); const loc = await showComp(page, '#ss-grid-bbg-toggle', { what: '블럭 배경 켬' });
+  const bb = await loc.boundingBox(); await page.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); await settle(page); await rpTab(page, 'design');
+  expect(await page.evaluate((h) => document.getElementById(h).parentElement?.dataset.gridBbg === '1', s.host), '[전제] 단추로 켬 = 감싼 틀').toBe(true);
+  await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; }); await settle(page);
+  const d = await drop(page, { a: b.id });
+  expect(d.ok, `[전제] 놓기 됨(kind ${d.kind})`).toBe(true);
+  await settle(page);
+  const w = await page.evaluate((id) => { const as = [...document.querySelectorAll('#canvas .asset-block')], e = as[0]; return { count: as.length, inB: !!e && document.getElementById(id).contains(e), parent: e ? (e.parentElement.id || e.parentElement.className.split(' ')[0]) : null }; }, b.id);
+  console.log('#143bbg R2', JSON.stringify({ d, w }));
+  expect({ count: w.count, inB: w.inB }, `R2 그림 하나 · 칸 B 안(부모 ${w.parent})`).toEqual({ count: 1, inB: true });
+  expect(s.errs).toEqual([]);
+});
