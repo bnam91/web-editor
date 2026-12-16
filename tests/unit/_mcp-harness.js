@@ -245,7 +245,7 @@ async function startHarness(opts = {}) {
 
   const base = opts.basePort || await _freePortIn(BASE_LO, BASE_HI);
   if ((base >= FORBIDDEN_LO && base <= FORBIDDEN_HI) || OWN_FORBID.has(base)) throw new Error(`[mcp-harness] basePort ${base} 가 금지 대역이다.`);
-  const started = await mod.startMcpServer({ port: base, onActiveProject: () => activeProjectOf() });
+  const started = await mod.startMcpServer({ port: base, strictPort: true, onActiveProject: () => activeProjectOf() });   // 받은 포트만(+1 0 · 261216 9392)
   const port = await _acceptPortOrStop(started, () => mod.stopMcpServer());
   const token = mod.getToken();
 
