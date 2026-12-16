@@ -73,14 +73,21 @@ async function shiftSec(page, which) {
 }
 const secSel = (page, which) => page.evaluate((w) => window[w].classList.contains('selected'), which);
 
+const selForm = (page) => page.evaluate(() => ({ secs: [...document.querySelectorAll('#canvas .section-block')].map((x) => x.className.match(/\b(selected|multi-selected)\b/g) || []), others: [...document.querySelectorAll('#canvas .selected:not(.section-block)')].map((e) => e.className.split(' ')[0]) }));
 test('R1 ★합친 칸 + 다른 섹션 ⇧고름 → 진짜 ⌘M = 옛 토스트 글 보임 · 이력 0 · 칸 그대로', async ({ page }) => {
   const s = await scene(page, true); await addSec2(page); await spyToast(page);
   await page.evaluate((h) => document.getElementById(h).scrollIntoView({ block: 'center' }), s.host); await frames2(page);
   await pickOneCell(page, s.host, 0, 0);
   await shiftSec(page, '__s2');
   // 빈 섹션 ⇧클릭이 안 먹는 판(인텔 ×1 [전제] 거짓) — 칸 고름 둔 채 앱 섹션 ⇧ 문(editor.js 섹션 click 이 부르는 selectSectionWithModifier)으로 채움
-  if (!(await secSel(page, '__s2'))) { await page.evaluate(() => window.selectSectionWithModifier(window.__s2, { shiftKey: true })); await frames2(page); }
-  expect({ cell: await page.evaluate((h) => [...document.getElementById(h).children].some((k) => +k.dataset.gr === 0 && +k.dataset.gc === 0 && k.classList.contains('selected')), s.host), sec2: await secSel(page, '__s2') }, '[전제] 칸 + 다른 섹션 같이 골라짐').toEqual({ cell: true, sec2: true });
+  // R1 꼴 = 섹션 고름(multi-selected) + 칸 — 진짜 ⇧클릭이 섹션 하나만(홑 고름) 남기면 앱 섹션 ⇧ 문으로 안 골린 섹션을 더해 둘 = multi-selected
+  if (!(await page.evaluate(() => window.__s2.classList.contains('multi-selected')))) {
+    await page.evaluate(() => { const [a, b] = [window.__s1, window.__s2]; const one = a.classList.contains('selected') ? b : b.classList.contains('selected') ? a : null;
+      if (one) window.selectSectionWithModifier(one, { shiftKey: true }); else { window.selectSectionWithModifier(b, { shiftKey: true }); window.selectSectionWithModifier(a, { shiftKey: true }); } });
+    await frames2(page);
+  }
+  expect({ cell: await page.evaluate((h) => [...document.getElementById(h).children].some((k) => +k.dataset.gr === 0 && +k.dataset.gc === 0 && k.classList.contains('selected')), s.host), sec2: await page.evaluate(() => window.__s2.classList.contains('multi-selected')) }, '[전제] 칸 + 다른 섹션(multi-selected) 같이 골라짐').toEqual({ cell: true, sec2: true });
+  console.log('#276c R1 sel', JSON.stringify(await selForm(page)));
   const sv0 = await saved(page), len0 = await histLen(page);
   await cmdM(page);
   const r = { toast: await toastSeen(page), model: await model(page, s.host), same: (await saved(page)) === sv0, len: await histLen(page) - len0 };
@@ -110,7 +117,7 @@ test('K2 [대조] 섹션 둘만 ⇧고름 ⌘M = 옛 갈래 그대로(섹션 합
   const p = await page.evaluate(() => { const s = window.__s1; s.scrollIntoView({ block: 'center' }); const b = s.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; });
   await page.mouse.click(p.x, p.y); await frames2(page);
   await expect.poll(() => secSel(page, '__s1'), { message: '[전제] 섹션 1 고름(진짜 클릭)', timeout: 3000 }).toBe(true);
-  await page.waitForTimeout(600);   // 두 번 누름(dblclick)으로 안 읽히게
+  await frames2(page); await frames2(page);   // 두 번 누름(dblclick)으로 안 읽히게 · 고정 대기 0(census)
   await shiftSec(page, '__s2');
   // 빈 섹션 ⇧클릭이 첫 섹션 고름을 놓는 판(첫 판 [전제] 거짓 3/3) — K2 잼 = ⌘M 옛 갈래 · 고름은 앱 섹션 ⇧ 문(selectSectionWithModifier · editor.js 섹션 click 이 부르는 그 함수)으로 채움
   if (!(await secSel(page, '__s1') && await secSel(page, '__s2'))) { await page.evaluate(() => { window.deselectAll(); window.selectSection(window.__s1); window.selectSectionWithModifier(window.__s2, { shiftKey: true }); }); await frames2(page); }
@@ -119,4 +126,32 @@ test('K2 [대조] 섹션 둘만 ⇧고름 ⌘M = 옛 갈래 그대로(섹션 합
   await cmdM(page);
   expect(await page.evaluate(() => document.querySelectorAll('#canvas .section-block').length), 'K2 섹션 합치기 = −1').toBe(n0 - 1);
   expect(errs).toEqual([]);
+});
+test('K3 [대조] 합친 칸 + 다른 섹션 안 자유배치 래퍼 도형 ⌘클릭(섹션 안 고름) → ⌘M = 토스트 0 · 이력 0 · 칸 그대로', async ({ page }) => {
+  const s = await scene(page, true); await addSec2(page);
+  const shp = await page.evaluate(() => { const s2 = window.__s2; window.deselectAll(); window.selectSection(s2); window._activeFrame = null;
+    window.addFrameBlock(); const f = [...s2.querySelectorAll('.frame-block')].pop(); f.id = f.id || 'K3F';
+    window.deselectAll(); window.selectSection(s2); window._activeFrame = f; window.addShapeBlock('rectangle');   // 섹션 고름 그대로 · 활성 프레임 = 래퍼(addShapeBlock 은 getSelectedSection 섹션 안 활성 프레임에 넣음)
+    window.__k3dbg = { selSec: window.getSelectedSection?.()?.id || null };
+    const sh = [...f.querySelectorAll('.shape-block')].pop(); if (sh) sh.id = sh.id || 'K3S';
+    window.deselectAll(); window._activeFrame = null; window.clearHistory?.(); window.pushHistory?.(); return { f: f.id, free: f.dataset.freeLayout === 'true', sh: sh?.id || null, dbg: window.__k3dbg, anyShape: [...document.querySelectorAll('#canvas .shape-block')].map((x) => x.closest('.section-block')?.id) }; });
+  console.log('#276c K3 scene', JSON.stringify(shp));
+  expect({ free: shp.free, sh: !!shp.sh }, '[전제] 다른 섹션 안 자유배치 래퍼 + 도형').toEqual({ free: true, sh: true });
+  await spyToast(page);
+  await page.evaluate((h) => document.getElementById(h).scrollIntoView({ block: 'center' }), s.host); await frames2(page);
+  await pickOneCell(page, s.host, 0, 0);
+  const p = await page.evaluate((id) => { const e = document.getElementById(id); e.scrollIntoView({ block: 'nearest' }); const b = e.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }, shp.sh);
+  await frames2(page); await frames2(page); await page.keyboard.down('Meta'); await page.mouse.click(p.x, p.y); await page.keyboard.up('Meta'); await frames2(page);
+  const f = await selForm(page);
+  console.log('#276c K3 sel', JSON.stringify(f));
+  const pre = { cell: await page.evaluate((h) => [...document.getElementById(h).children].some((k) => +k.dataset.gr === 0 && +k.dataset.gc === 0 && k.classList.contains('selected')), s.host),
+    shape: await page.evaluate((id) => { const e = document.getElementById(id); const f = e.closest('.selected'); return !!f && f !== window.__s2 && window.__s2.contains(f); }, shp.sh),   // 도형 또는 그 래퍼·자유배치 프레임(⌘클릭이 고른 겹) · 섹션 자신 아님
+    sec2multi: await page.evaluate(() => window.__s2.classList.contains('multi-selected')) };
+  expect(pre, '[전제] 칸 + 도형(래퍼) 같이 · 섹션 2 = 섹션 고름(multi-selected) 아님').toEqual({ cell: true, shape: true, sec2multi: false });
+  const sv0 = await saved(page), len0 = await histLen(page);
+  await cmdM(page);
+  const r = { toast: await toastSeen(page), model: await model(page, s.host), same: (await saved(page)) === sv0, len: await histLen(page) - len0 };
+  console.log('#276c K3', JSON.stringify(r), JSON.stringify(await page.evaluate(() => window.__toasts)));
+  expect(r, 'K3 섹션 안 고름 = 토스트 0 · 이력 0 · 칸 그대로').toEqual({ toast: { called: false, shown: false }, model: MERGED, same: true, len: 0 });
+  expect(s.errs).toEqual([]);
 });
