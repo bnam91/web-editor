@@ -6491,6 +6491,10 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
       iconStickerItem.style.display = isIcon ? 'flex' : 'none';
     }
 
+    // 331행 모양 바꾸기(꼭짓점 편집) — 에셋·사각형 도형만(판정 = shape-quad.js shapeQuadTarget 한 자리)
+    const shapeEditItem = document.getElementById('bcm-shape-edit');
+    if (shapeEditItem) shapeEditItem.style.display = window.shapeQuadTarget?.(block) ? 'flex' : 'none';
+
     // #5-b: 테이블 바디셀 우클릭 → 셀 병합(사각 선택 2개+) / 병합 해제(병합셀 위)
     _targetCell = block.classList.contains('table-block')
       ? (e.target.closest && e.target.closest('.tb-table tbody td'))
@@ -6675,6 +6679,13 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
       block.closest('.section-block')?.classList.add('selected');
     }
     window.wrapSelectedBlocksInFrame?.();
+  });
+
+  document.getElementById('bcm-shape-edit')?.addEventListener('click', e => {
+    e.stopPropagation();
+    const block = _targetBlock;
+    closeMenu();
+    if (block?.isConnected) window.shapeQuadEnter?.(block);
   });
 
   document.getElementById('bcm-insert-gap')?.addEventListener('click', e => {

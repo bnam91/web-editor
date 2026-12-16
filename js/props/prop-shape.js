@@ -1133,6 +1133,7 @@ export function showShapeProperties(block) {
   });
   /* 떠 있을 때만 나오는 X/Y 두 칸 — 텍스트 Position 절과 «같은 규약»(overlay-float.js). */
   wireFloatPosition({ block, xId: 'shape-x-number', yId: 'shape-y-number' });
+  window.shapeQuadPanel?.(block);   // 331행 모양 바꾸기 — 편집 중·사변형 줄 + 둥글기 막힘(shape-quad.js)
 }
 
 window.showShapeProperties = showShapeProperties;
