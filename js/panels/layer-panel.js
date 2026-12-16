@@ -199,7 +199,7 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
     chevron.addEventListener('click', e => {
       e.stopPropagation();
       sectionEl.classList.toggle('collapsed');
-      if (e.altKey && window.frameGridCreateOk?.()) window._layerFoldDeep?.(sectionEl, !sectionEl.classList.contains('collapsed'));   // 13249 ④ · 경6 = 0.9.14 관리자만(새 그리드 문 술어)
+      if (e.altKey) window._layerFoldDeep?.(sectionEl, !sectionEl.classList.contains('collapsed'));   // 13249 ④ · #167 = 모든 사용자(옛 경6 관리자만 문 걷음 · 지디 판정 15)
     });
     nameEl.addEventListener('click', e => {
       e.stopPropagation();

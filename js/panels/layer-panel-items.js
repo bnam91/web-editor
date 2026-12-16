@@ -443,7 +443,7 @@ function makeLayerGroupItem(groupEl, sec, appendRowFn) {
   addLayerRename(header.querySelector('.layer-item-name'), groupEl, 'Group', 'name');
 
   header.addEventListener('click', e => {
-    if (e.target.closest('.layer-chevron')) { wrapper.classList.toggle('collapsed'); if (e.altKey && window.frameGridCreateOk?.()) window._layerFoldDeep?.(wrapper, !wrapper.classList.contains('collapsed')); return; }   // 13249 ④ · 경6 = 0.9.14 관리자만(새 그리드 문 술어) ⌥클릭 = 아래 전부 같은 꼴
+    if (e.target.closest('.layer-chevron')) { wrapper.classList.toggle('collapsed'); if (e.altKey) window._layerFoldDeep?.(wrapper, !wrapper.classList.contains('collapsed')); return; }   // 13249 ④ · #167 = 모든 사용자(옛 경6 관리자만 문 걷음 · 지디 판정 15) ⌥클릭 = 아래 전부 같은 꼴
     if (e.target.closest('.layer-ungroup-btn')) {
       window.ungroupBlock(groupEl);
       return;
@@ -501,7 +501,7 @@ function makeLayerAssetItem(block, dragTarget, sec, depth = 1) {
   addLayerRename(header.querySelector('.layer-item-name'), block, 'Asset');
 
   header.addEventListener('click', e => {
-    if (e.target.closest('.layer-chevron')) { wrapper.classList.toggle('collapsed'); if (e.altKey && window.frameGridCreateOk?.()) window._layerFoldDeep?.(wrapper, !wrapper.classList.contains('collapsed')); return; }   // 13249 ④ · 경6 = 0.9.14 관리자만(새 그리드 문 술어) ⌥클릭 = 아래 전부 같은 꼴
+    if (e.target.closest('.layer-chevron')) { wrapper.classList.toggle('collapsed'); if (e.altKey) window._layerFoldDeep?.(wrapper, !wrapper.classList.contains('collapsed')); return; }   // 13249 ④ · #167 = 모든 사용자(옛 경6 관리자만 문 걷음 · 지디 판정 15) ⌥클릭 = 아래 전부 같은 꼴
     window.deselectAll();
     // fix(frame-p0#5): makeLayerBlockItem과 동일 — 프레임 안 asset(오버레이 포함)도
     // 부모 free-layout 프레임 selected/`_activeFrame`을 복원해야 캔버스 재클릭 시 안 튄다.
@@ -690,7 +690,7 @@ function makeLayerRowGroup(rowEl, blocks, sec, depth = 1) {
 
   header.addEventListener('click', e => {
     e.stopPropagation();
-    if (e.target.closest('.layer-chevron')) { group.classList.toggle('collapsed'); if (e.altKey && window.frameGridCreateOk?.()) window._layerFoldDeep?.(group, !group.classList.contains('collapsed')); return; }   // 13249 ④ · 경6 = 0.9.14 관리자만(새 그리드 문 술어)
+    if (e.target.closest('.layer-chevron')) { group.classList.toggle('collapsed'); if (e.altKey) window._layerFoldDeep?.(group, !group.classList.contains('collapsed')); return; }   // 13249 ④ · #167 = 모든 사용자(옛 경6 관리자만 문 걷음 · 지디 판정 15)
     window.deselectAll();
     rowEl.classList.add('row-active');
     window.syncSection(sec);
@@ -839,7 +839,7 @@ function makeLayerGridItem(block, dragTarget, sec, depth = 1, appendRowFn) {
   header.querySelector('.layer-chevron').addEventListener('click', e => {
     e.stopPropagation();
     group.classList.toggle('collapsed');
-    if (e.altKey && window.frameGridCreateOk?.()) window._layerFoldDeep?.(group, !group.classList.contains('collapsed'));   // 13249 ④ · 경6 = 0.9.14 관리자만(새 그리드 문 술어)
+    if (e.altKey) window._layerFoldDeep?.(group, !group.classList.contains('collapsed'));   // 13249 ④ · #167 = 모든 사용자(옛 경6 관리자만 문 걷음 · 지디 판정 15)
   });
   group.appendChild(header);
   group.appendChild(kidsOut);
@@ -1130,7 +1130,7 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
       group.classList.toggle('collapsed');
       if (!group.classList.contains('collapsed') && group._lazyFill) { const f = group._lazyFill; group._lazyFill = null; f(); }   // P1.5 ⑵-b
       window._layerGroupRemember?.(ssEl.id, !group.classList.contains('collapsed'));   // 레드팀 F6 — 꺾쇠 펼침 기억(놓기 뒤 다시 그려도 펼친 채)
-      if (e.altKey && window.frameGridCreateOk?.()) window._layerFoldDeep?.(group, !group.classList.contains('collapsed'));   // 13249 ④ · 경6 = 0.9.14 관리자만(새 그리드 문 술어)
+      if (e.altKey) window._layerFoldDeep?.(group, !group.classList.contains('collapsed'));   // 13249 ④ · #167 = 모든 사용자(옛 경6 관리자만 문 걷음 · 지디 판정 15)
     });
     header.setAttribute('draggable', 'true');
     header.tabIndex = 0;   // a11y(N8) — 자식 있는 프레임·그룹 줄도 다른 줄처럼 초점·Enter(리뷰2 ①)
