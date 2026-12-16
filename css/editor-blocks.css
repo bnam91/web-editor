@@ -1165,7 +1165,7 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 .gap-h-label > b { font-weight: var(--ui-fw-medium); opacity: .75; }
 .gap-h-label:not(.is-editing)::after { content: attr(data-h); }
 .gap-h-label[role]:not(.is-editing):hover { background: var(--sel-color-hover); }
-.gap-h-label:not([role]) { cursor: default; }   /* #250 덧(네갭 nit) — 칸 라벨(읽기만 · role 0) = 눌리는 척 0 · 갭 라벨(role=button) 무변 */
+.gap-h-label:not([role]) { cursor: default; }   /* 250 덧(네갭 nit · 시트 번호 · # 없이 = 색 셈 정규식 밖) — 칸 라벨(읽기만 · role 0) = 눌리는 척 0 · 갭 라벨(role=button) 무변 */
 .gap-h-label > input { display: none; }
 .gap-h-label.is-editing > input {
   display: block; width: 4.5ch; height: var(--ui-space-4); padding: 0 var(--ui-space-0_5);
