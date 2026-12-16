@@ -1007,6 +1007,9 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   transition: border-color 0.1s;
 }
+/* #344 공용 kind 고르개 줄(_helpers kindSelectRowHTML · 8910 06·09 kindRow) — 감싸개 = 줄 남는 폭 · 통째 흐림이면 select 누름 0 · 까닭 title 은 감싸개 호버로 보임 */
+.ui-kind-select { display: flex; flex: 1; min-width: 0; }
+.ui-kind-select[aria-disabled="true"] > .prop-select { pointer-events: none; opacity: var(--ui-disabled-opacity); }
 .prop-select:hover { border-color: var(--ui-border-mid); }
 .prop-select:focus { border-color: var(--ui-accent-primary); }
 
