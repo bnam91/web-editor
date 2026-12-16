@@ -898,10 +898,11 @@ function _bindGridCellDrop(cell, rowEl, listEl) {
 
 /* 66행 LAYER-PANEL-DROP-INTO-FRAME-01 — 레이어 줄을 프레임 줄에 놓아 «안으로 넣기». 받기 몸 = 캔버스와 같은 ssEl._acceptIntoFrame(block-drag.js).
    거절(손 0): 섹션 줄 · 떠 있는 것(스티커·그라데이션·dataset x/y 정본·오버레이) · 자기/조상 · 이미 그 자유 프레임 자식 · 블럭/프레임/row 아닌 것
-   ★#25 LAYER-MULTI-DRAG-INTO-FREE-FRAME-01(탑 261217 · 빨 f4) — 다중(⌘·⇧ 고름) = 옛 «다중 > 1 = null» 걷음 → 고른 것 다(레이어 줄 차례 = layerMultiDragTargets 차례) · 하나라도 거절이면 통째 거절(옛 바깥 처리기) · 돌려주는 것 = 목록 */
+   ★#25 LAYER-MULTI-DRAG-INTO-FREE-FRAME-01(탑 261217 · 빨 f4) — 다중(⌘·⇧ 고름) + «자유 프레임 자식 칸(줄 사이)» 만 옛 «다중 > 1 = null» 걷음 → 고른 것 다(레이어 줄 차례 = layerMultiDragTargets 차례) · 하나라도 거절이면 통째 거절(옛 바깥 처리기) · 돌려주는 것 = 목록 */
 function _layerIntoSrc(ssEl, kidsBox = false) {
   if (!ssEl._acceptIntoFrame) return null;
   const multi = window.layerMultiDragTargets?.length > 1 ? window.layerMultiDragTargets : null;
+  if (multi && !(kidsBox && ssEl.dataset.freeLayout === 'true')) return null;   // #25 범위 = «자유 프레임 줄 사이»만 · 머리 가운데·흐름 프레임 다중 = 옛 거절(L5f · L5f2 지킴 = 옛 섹션 다중 옮기기)
   const list = multi ? [...multi] : [window.layerDragSrc?._dragTarget];
   return list.every((src) => _layerIntoOk(ssEl, src, kidsBox)) ? list : null;
 }
