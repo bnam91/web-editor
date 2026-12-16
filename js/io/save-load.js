@@ -1114,7 +1114,6 @@ function applyProjectData(data) {
     initLazySections();       // 멱등 — 최초 1회만 IntersectionObserver 생성
     refreshLazyObservation(); // innerHTML 교체 후 새 section-block 관찰 등록
     applyPageSettings();
-    window.__scratchPadYOnApply?.(activeProjectId);   // 336 — 옛 문서 열기 = 이미 그려진 같은 프로젝트·페이지 스크래치 한 번 y += padY(scratch-pad.js · 다시 읽는 길은 _loadScratchImpl 이 함)
     window.fitKeylessFreeFrameGridsOnOpen?.(canvasEl);   // E129 F3 — 키 없는 전폭 자유프레임 그리드(«padX 적용 뒤» — grid-block.js 머리말)
     window.liftCroppedTextFramesOnOpen?.(canvasEl);   // ★111 — 잘린 옛 흐름 글 프레임만 펴기(overlay-handles.js · padX 적용 뒤 · 이 억제 창 안)
     healAssetsBeyondSectionEdge(canvasEl);   // B6 ㉡ — «페이지 padX 가 적용된 뒤»(computed 를 읽으므로) 열 때 정리
