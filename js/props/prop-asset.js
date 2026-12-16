@@ -144,7 +144,7 @@ export function showAssetProperties(ab) {
       </div>` : ''}${imgFillRow}
       ${fillSectionHTML({ prefix: 'asset-fill', hiddenWhy: '', hidden: fillHiddenOf(ab), on: fillOn || imgRow, kind: imgRow ? 'image' : fillKindOfCss(assetBgGrad), colorHtml: colorFieldHTML({ idPrefix: 'asset-bg', hex: assetBgGrad || imgRow ? '#a0a0a0' : currentBgColor, alpha: imgRow ? 100 : currentBgAlpha, gradientCss: imgRow ? 'repeating-conic-gradient(var(--goya-checker-asset-a) 0% 25%, var(--goya-checker-asset-b) 0% 50%) 0 0 / var(--goya-checker-small-size) var(--goya-checker-small-size)' : assetBgGrad }), std: true, ...(hasImage ? {} : { varChips: imgRow ? '그림 칠엔 색 변수가 없어요' : '에셋 칠은 색 변수 묶기가 아직 없어요' }) /* QA34 3-3(지디 확정) — 빈 에셋 Fill VAR = 막힌 줄 + 까닭(S0-4 · 그림 든 에셋 imgFillRow 와 같은 꼴) · 체커(Image) 줄 = 판정 글 그대로 · 단색 칠 = 도형 :260 꼴 글(판정·8910 에 단색 글 없음) · 새 키 0 */ })}
       <!-- 1120b A6(현빈 261120) — 「초기화」(#asset-bg-clear) 단추 걷음 -->
-      <!-- #59(8910 fill_v1.26 P4 · STD-MIGRATE-FILL-01) — 옛 몸 [Checker | Show checker + 톤] 줄 걷음 → 톤 켬끔 = Fill 머리 끝 «Darker checker»(아래 sec('fill') headTools) -->
+      <!-- #59(8910 fill_v1.26 P4 · STD-MIGRATE-FILL-01) — 옛 몸 [Checker | Show checker + 톤] 줄 걷음 → 톤 켬끔 = Fill 머리 끝 «Darken checker»(아래 sec('fill') headTools) -->
   `;
   const imageSection = hasImage ? `
       <div class="prop-row">
