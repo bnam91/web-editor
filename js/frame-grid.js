@@ -68,6 +68,14 @@ export function readFrameGrid(host) {
    보이는 높이 = max(행 track, data-height) · 칸이 호스트를 다 덮음(track auto·minmax(px, auto) 가 align-content 기본 stretch 로 min-height 를 채움) = 테두리·손잡이 = 칸
    저장값(data-height)·행 track·auto 손 0 · 이주(행 고쳐 쓰기) 0 · 인라인 height 는 data-height 의 파생이라 걷음 */
 const _gridHostMinH = (host) => { const H = parseFloat(host.dataset.height); return H > 0 ? H : 0; };
+/* #254 네갭 REVIEW-c73f8fdcf — 📌 칸 높이 = 그 칸이 덮는 행 track(px) 합 + 그 사이 간격(음수 간격이면 겹침만큼 뺌) · 덮는 행 중 auto 가 있으면 data-height(📌 켤 때 높이 · 저장만)로 */
+function _pinCellH(g, k) {
+  const tr = g.rows.slice(k.r, k.r + k.rs);
+  if (!tr.length || tr.some((t) => !/px$/.test(t))) return +k.el.dataset.height > 0 ? `${+k.el.dataset.height}px` : '';
+  const sum = tr.reduce((a, t) => a + parseFloat(t), 0), nR = g.rows.length, oR = Math.max(0, -g.rowGap);
+  /* 음수 행 간격(13160) = css gap 0 + 칸마다 겹침 몫(아래 applyFrameGrid 의 calc(100% + (nR−rs)·oR/nR)) — 📌 칸도 같은 몫(R7) · 양수 간격 = 덮는 행 사이 간격 */
+  return oR ? `${sum + (nR - k.rs) * oR / nR}px` : `${sum + (k.rs - 1) * g.rowGap}px`;
+}
 export function applyFrameGrid(host) {
   if (!isFrameGridHost(host)) return host;
   const g = readFrameGrid(host);
@@ -79,7 +87,7 @@ export function applyFrameGrid(host) {
      ★보정 style 은 저장 안 함(section-serialize.js frameGridStripNegGap) — 다시 열 때 이 함수가 다시 건다(지디 103 ③) */
   s.columnGap = Math.max(0, g.colGap) + 'px';
   s.rowGap = Math.max(0, g.rowGap) + 'px';
-  { const H = _gridHostMinH(host); s.height = ''; s.minHeight = H ? `${H}px` : '0px'; }   // 98 — data-height = 최소 높이로만 그림 · 없으면 .frame-block 기본 60 을 풂
+  { const H = _gridHostMinH(host); s.height = H && frameGridPinned(host) ? `${H}px` : ''; s.minHeight = H ? `${H}px` : '0px'; }   // #254 — 📌 호스트 = 그 높이 그대로(넘침은 css 가 자름)   // 98 — data-height = 최소 높이로만 그림 · 없으면 .frame-block 기본 60 을 풂
   s.setProperty('--fg-cell-min', FRAME_GRID_CELL_MIN_H + 'px');   // 9470 ③ 지디 261207 — 최소는 «빈 칸만»(css/editor-blocks.css 빈 칸 규칙) · 글 든 칸 = 내용 높이(변환 겉 같음)
   for (const k of g.cells) {
     const cs = k.el.style;
@@ -89,7 +97,9 @@ export function applyFrameGrid(host) {
     const nC = g.cols.length, nR = g.rows.length, oC = Math.max(0, -g.colGap), oR = Math.max(0, -g.rowGap);
     cs.marginLeft = oC ? `${-(k.c * oC / nC)}px` : ''; cs.width = oC ? `calc(100% + ${(nC - k.cs) * oC / nC}px)` : '';
     cs.maxWidth = oC ? 'none' : '';   // .frame-block{max-width:100%}(editor-blocks.css:8)가 calc 폭을 깎아 겹침이 반만 남던 것(srv G5 −25 · 옛 NEGGAP ccf5eb649 와 같은 까닭)
-    cs.marginTop = oR ? `${-(k.r * oR / nR)}px` : ''; cs.height = oR ? `calc(100% + ${(nR - k.rs) * oR / nR}px)` : '';
+    cs.marginTop = oR ? `${-(k.r * oR / nR)}px` : ''; cs.height = frameGridPinned(k.el) ? _pinCellH(g, k) : oR ? `calc(100% + ${(nR - k.rs) * oR / nR}px)` : '';   // #254 — 📌 칸 = 덮는 행 track 합(행이 안 늚 · 행 높이·합치기·풀기·음수 간격 따라감 · 네갭 리뷰)
+    /* #254 R7(b-빨) — 📌 칸 겹침 몫(+(nR−rs)·oR/nR)은 «그리기만»: 같은 만큼 아래 margin 음수 = 행 track 셈(마진 상자)엔 안 들어감(옛: 📌 150 이 행 최소로 되먹어 행 띠 140 → 150 부풂) · 📌 아니거나 양수 간격 = margin-bottom 손 0 */
+    { const pinOR = frameGridPinned(k.el) && oR ? (nR - k.rs) * oR / nR : 0; if (pinOR) cs.marginBottom = `${-pinOR}px`; else if (k.el._fgPinMb) cs.marginBottom = ''; k.el._fgPinMb = !!pinOR; }   // _fgPinMb = 런타임 표식(저장 키 아님)
     cs.minHeight = '';   // 옛 판이 칸마다 박던 인라인 최소(14·40)는 이 그리드를 다시 그릴 때 걷는다(로드만으로는 안 고침 · D1) — 최소는 CSS 빈 칸 규칙 하나
   }
   frameGridLinesSync(host);
@@ -107,7 +117,7 @@ export function applyFrameGrid(host) {
 export function frameGridStripNegGap(root) {
   root.querySelectorAll?.('[data-layout="grid"]').forEach((h) => {
     const nc = +h.dataset.gridColGap < 0, nr = +h.dataset.gridRowGap < 0; if (!nc && !nr) return;
-    [...h.children].forEach((k) => { if (k.dataset?.gridCell !== 'true') return; if (nc) { k.style.marginLeft = ''; k.style.width = ''; k.style.maxWidth = ''; } if (nr) { k.style.marginTop = ''; k.style.height = ''; } });
+    [...h.children].forEach((k) => { if (k.dataset?.gridCell !== 'true') return; if (nc) { k.style.marginLeft = ''; k.style.width = ''; k.style.maxWidth = ''; } if (nr) { k.style.marginTop = ''; k.style.height = ''; k.style.marginBottom = ''; } });   // #254 R7 — 📌 칸 겹침 몫 음수 margin-bottom 도 파생(다시 열 때 applyFrameGrid)
     h.style.columnGap = ''; h.style.rowGap = '';
   });
 }
@@ -563,6 +573,37 @@ export function frameGridBbgBleed(w) {
   w.dataset.bleedX = String(padX);
   w.style.marginLeft = `${-padX}px`; w.style.marginRight = `${-padX}px`; if (!hug) w.style.width = `calc(100% + ${padX * 2}px)`;
   w.dataset.fbMaxW = w.style.maxWidth || ''; w.style.maxWidth = 'none';
+}
+/* #254·#325·#281(지디 판 (가) · 섹션 📌 꼴·뜻) — 새 그리드 호스트·칸 높이 고정 = data-height-pin="true"(섹션과 같은 이름 · 핀 CSS 는 .section-block 만이라 안 샘)
+   켬 = 그 상자 data-height(옛 키 · 같은 이름) = 지금 높이 → applyFrameGrid 가 height 로 굳힘 · 넘침 = 그 상자 안에서 자름(css/editor-blocks.css · 섹션 📌 처럼)
+   끔 = 표식 걷음 · 호스트는 data-height 를 최소 높이로 남김(섹션 끔이 바닥을 남기듯) · 칸은 data-height 도 걷음(칸은 원래 그 키 없음)
+   📌 켠 칸(또는 📌 켠 호스트의 칸)에 에셋을 놓으면 칸 안쪽 높이에 비율 지켜 맞춤(frameGridFitPinned · block-drag dragend) */
+export const frameGridPinned = (el) => !!el && el.dataset?.heightPin === 'true';
+export function frameGridPinToggle(el) {
+  const host = isFrameGridHost(el) ? el : el?.parentElement;
+  if (!isFrameGridHost(host)) return false;
+  const on = !frameGridPinned(el);
+  window.ensureHistoryCheckpoint?.(on ? '높이 고정 전' : '높이 고정 풀기 전');
+  if (on) { el.dataset.height = String(Math.round(el.offsetHeight)); el.dataset.heightPin = 'true'; }
+  else { delete el.dataset.heightPin; if (el !== host) delete el.dataset.height; }
+  applyFrameGrid(host);
+  window.pushHistory?.(on ? '높이 고정' : '높이 고정 풀기'); window.scheduleAutoSave?.();
+  return on;
+}
+/** 📌 칸(또는 📌 호스트의 칸) 안 에셋 = 칸 안쪽 높이에 맞춤(비율 그대로 · 줄이기만) · 바꿨으면 true */
+export function frameGridFitPinned(block, ratio0 = 0) {   // ratio0 = 끌기 시작 때 너비/높이(칸에 들면 너비만 칸 폭으로 줄어 비율이 먼저 깨짐 → 그 앞 비율로 맞춤)
+  const cell = block?.parentElement?.closest?.('[data-grid-cell="true"]'), host = cell?.parentElement;
+  if (!cell || !isFrameGridHost(host) || !(frameGridPinned(cell) || frameGridPinned(host)) || !block.classList.contains('asset-block')) return false;
+  const w0 = block.offsetWidth, h0 = block.offsetHeight;
+  if (!w0 || !h0) return false;
+  const d = block.style.display; block.style.display = 'none';
+  const cs = getComputedStyle(cell), avail = cell.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
+  block.style.display = d;
+  if (!(avail > 0) || (h0 <= avail + 0.5 && !(ratio0 > 0 && Math.abs(w0 / h0 - ratio0) > 0.01))) return false;   // 안 넘치고 비율도 그대로면 손 0
+  const r = ratio0 > 0 ? ratio0 : w0 / h0, cw = cell.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+  const h = Math.min(avail, cw > 0 ? cw / r : avail);   // 칸 폭도 안 넘게
+  block.style.height = `${h}px`; block.style.width = `${h * r}px`;
+  return true;
 }
 /** 블럭 배경 켬 — 감싼 바깥 프레임을 돌려줌 · 막힌 자리면 null · 이력은 부르는 쪽 */
 export function frameGridBlockBg(host) {
@@ -1641,5 +1682,5 @@ if (typeof window !== 'undefined') {
   window.frameGridPickedRange = (host) => { const ks = [...host.querySelectorAll(':scope > .' + PICK)]; if (ks.length < 2) return null; const g = readFrameGrid(host), cs = g.cells.filter((k) => ks.includes(k.el));
     return { r0: Math.min(...cs.map((k) => k.r)), c0: Math.min(...cs.map((k) => k.c)), r1: Math.max(...cs.map((k) => k.r + k.rs - 1)), c1: Math.max(...cs.map((k) => k.c + k.cs - 1)), n: ks.length }; };
   window.frameGridClearPicks = () => { _picks().forEach((k) => k.classList.remove(PICK)); _rangeRectSync(); };
-  Object.assign(window, { frameGridCopyRow, frameGridNoteCellCopy, frameGridBlockBg, frameGridBlockBgOff, frameGridSetChecker, frameGridBlockBgBlocked, frameGridBbgBleed, isGridBbgWrap, frameGridStripNegGap, frameGridHasMerges, frameGridReflowCells, frameGridHandlesForInner, frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridScaleRows, frameGridEscUp, frameGridBandSel, frameGridCellName, frameGridCellLabel, frameGridCellDisplayName, frameGridCellTextSize, frameGridPickCells, frameGridCreateOk, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge, frameGridHandlesCreate, frameGridHandlesPosition, frameGridHandlesRemove, frameGridMoveTrack, frameGridRemoveTrack, frameGridCopyCells, frameGridPasteCells, frameGridClipInfo, isGridLinesLayer, readFrameGridLines, frameGridSetLines, frameGridLineRects, frameGridLinesSync, frameGridLinesSyncAll, frameGridHtmlSansLines });
+  Object.assign(window, { frameGridCopyRow, frameGridNoteCellCopy, frameGridBlockBg, frameGridBlockBgOff, frameGridSetChecker, frameGridBlockBgBlocked, frameGridBbgBleed, isGridBbgWrap, frameGridStripNegGap, frameGridHasMerges, frameGridReflowCells, frameGridHandlesForInner, frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridScaleRows, frameGridEscUp, frameGridBandSel, frameGridCellName, frameGridCellLabel, frameGridCellDisplayName, frameGridCellTextSize, frameGridPickCells, frameGridCreateOk, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge, frameGridHandlesCreate, frameGridHandlesPosition, frameGridHandlesRemove, frameGridMoveTrack, frameGridRemoveTrack, frameGridCopyCells, frameGridPasteCells, frameGridClipInfo, isGridLinesLayer, readFrameGridLines, frameGridSetLines, frameGridLineRects, frameGridLinesSync, frameGridLinesSyncAll, frameGridHtmlSansLines, frameGridPinToggle, frameGridFitPinned, frameGridPinned });
 }

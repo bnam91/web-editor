@@ -170,6 +170,9 @@
 .frame-block[data-clip-content="true"] {
   overflow: clip !important;
 }
+/* 254(지디 판 · 시트 번호 · # 없이 = 색 셈 밖) — 📌 켠 새 그리드 호스트·칸 = 섹션 📌 처럼 높이 그대로 · 넘침은 그 상자 안에서 자름(clip-content false 의 !important 보다 한 칸 높은 명시도) */
+.frame-block[data-layout="grid"][data-height-pin="true"],
+.frame-block[data-grid-cell="true"][data-height-pin="true"] { overflow: clip !important; }
 /* ★★배경 «프레임 안 위치·크기» 편집을 켜 둔 동안만 푼다 (2026-10-10 · 현빈 1009t3-③).
    ★까닭 — 그 편집기는 숙주 «안»에 임시 대리 요소를 넣고 그 위에 네 귀·네 변 손잡이를 그린다.
      2026-10-10 부터 프레임의 기본이 «자름»이라, 안 풀면 손잡이가 프레임 밖으로 나간 만큼 잘려
