@@ -542,7 +542,7 @@ export function showTableProperties(block) {
         }), { std: true, fold: _f6 ? 'open' : undefined }),   // F6-a 128 — 머리 공용 접기(fill_v1.11)
       /* #217+#218 T1-15360-7-9·7-10(COMP-T1-TRIAGE · 브릿지 Tail 꼴) — 헤더 칸을 한 절 «Header» 로: 크기 · Header fill(Fill 절 밑 슬롯에서 옮김 · id·키 무변) · 글자색 · 글꼴 · 밑줄 · 헤더 끄면 절 안 칸 숨김 그대로 */
       sec('special', `<div class="tbl-header-ctl" style="display:${curShowHeader ? '' : 'none'}">
-    <div title="0 = 본문 크기 상속">${layoutSlotNumberHTML({ id: 'tbl-header-size-number', label: '헤더 크기', min: 0, max: 60, value: curHeaderSize })}</div>
+    <div class="tbl-header-ctl" title="0 = 본문 크기 상속">${layoutSlotNumberHTML({ id: 'tbl-header-size-number', label: '헤더 크기', min: 0, max: 60, value: curHeaderSize })}</div>
     <div class="prop-color-row"><span class="prop-label">Header fill</span>${colorFieldHTML({ idPrefix: 'tbl-header-bg', hex: _rgbToHex(curHeaderBg), alpha: curHeaderAlpha })}</div>
     <div class="prop-color-row"><span class="prop-label">Text color</span>${colorFieldHTML({ idPrefix: 'tbl-header-text', hex: _rgbToHex(curHeaderColor), alpha: parseAlphaFromColor(curHeaderColor) })}</div>
     <div class="prop-row"><span class="prop-label">Font</span><select class="prop-select" id="tbl-header-font">${TBL_FONTS.map(([v, n]) => `<option value="${v}"${(block.dataset.headerFont || '') === v ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
