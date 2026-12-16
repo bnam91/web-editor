@@ -107,7 +107,16 @@ module.exports.bootApp = bootApp;
  *   ⛔★새 자를 ★따로 ★짓지 ★않았다 — ★그러면 ★«재는 자»가 ★둘이 된다.
  *   ★기본값 0 이라 ★기존 호출(★선택자 ★하나)은 ★★한 글자도 ★안 바뀐다. */
 /* 98 셋째 — orNull = 잴 때 요소가 없으면 그 자리에서 null(«없으면 null» 분기 자리용). 멈춤 판정은 한 정의(아래 고리)를 같이 쓴다. */
-async function _stableRect(page, selector, { interval = 150, tries = 40, index = 0 } = {}, orNull) {
+/* ★`center` 는 2026-12-17 에 더했다(#39 DOM-RECT-NO-STABLE-WAIT · 탑-b «공용 헬퍼 옵션 하나») — 늦은 배치 꼴(ce7e28fe3·c49f1261c):
+ *   멈춘 뒤 «다시 가운데로»(scrollIntoView center) · «다시 멈춘» 사각형. 멈춘 자리가 화면 밖일 수 있어서(지혜맥 y −2402).
+ *   기본 false = 기존 호출 한 글자도 안 바뀜. orNull 이면 첫 잼에서 없을 때 null(가운데 맞추기 0). */
+async function _stableRect(page, selector, { center = false, ...o } = {}, orNull) {
+  const r = await _stableRectOnce(page, selector, o, orNull);
+  if (!center || !r) return r;
+  await page.evaluate(([sel, idx]) => document.querySelectorAll(sel)[idx]?.scrollIntoView({ block: 'center' }), [selector, o.index || 0]);
+  return _stableRectOnce(page, selector, o, orNull);
+}
+async function _stableRectOnce(page, selector, { interval = 150, tries = 40, index = 0 } = {}, orNull) {
   let prev = null;
   for (let i = 0; i < tries; i++) {
     const r = await page.evaluate(([sel, idx]) => { const e = document.querySelectorAll(sel)[idx]; if (!e) return null; const b = e.getBoundingClientRect();

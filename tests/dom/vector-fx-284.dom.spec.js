@@ -2,7 +2,7 @@
  * ⛔외곽선·새 저장 키 0(외곽선 = 새 줄 VECTOR-OUTLINE-STROKE-01 · 재료 가지 ng/0914-vector-stroke-fx). 그림자 = 옛 fxShadow* 키 · 그리는 자리 = .vb-inner(블럭 뿌리 ⛔ — 선택 테두리에 번짐).
  * 길 = 진짜 클릭(벡터 고르기 · ＋ · 메뉴) · 저장 serializeProject · 다시 열기 applyProjectData · ⌘Z·⇧⌘Z 진짜 키. */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 
 const FILL_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 2h20v20H2z" fill="#000000"/></svg>';
 const LINE_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 12h20" stroke="#000000" stroke-width="2" fill="none"/></svg>';
@@ -17,7 +17,7 @@ async function scene(page, svg) {
   return errs;
 }
 async function pick(page) {
-  const r = await page.evaluate(() => { const e = document.getElementById('V'); e.scrollIntoView({ block: 'center', behavior: 'instant' }); const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; });
+  const b = await waitStableRect(page, '#V', { center: true }); const r = [b.cx, b.cy]; // #39 누름 자리 = waitStableRect(center)
   await page.mouse.click(r[0], r[1]);
   await expect.poll(() => page.evaluate(() => !!document.getElementById('vb-w')), '[전제] 벡터 패널').toBe(true);
 }

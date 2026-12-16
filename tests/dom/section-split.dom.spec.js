@@ -4,7 +4,7 @@
  *   ⇒ S6 은 «변이 판»으로 따로 쟀다: 분리 함수의 rebindAll 을 옛꼴(옵션 없음 = 히스토리 비움)로 되돌린 사본에서 S4·S6 빨강.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const SECS = `
 <div class="section-block" id="sA" data-section="1" data-name="위섹션" data-bg="rgb(250,240,230)" style="background-color:rgb(250,240,230);">
@@ -67,9 +67,10 @@ test('S1 ★합치기 → 우클릭 「섹션 분리」 → 이름·배경·좌�
   await setup(page);
   const A0 = await shape(page, 'sA'), B0 = await shape(page, 'sB');
   await mergeBIntoA(page);
-  const [x, y] = await page.evaluate(() => { document.getElementById('tbB').scrollIntoView({ block: 'center' }); const r = document.getElementById('tbB').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
-  await page.mouse.click(x, y, { button: 'right' });
-  const item = await page.evaluate(() => { const el = document.getElementById('bcm-section-split'); const r = el.getBoundingClientRect(); return { vis: getComputedStyle(el).display, xy: [r.left + 20, r.top + r.height / 2] }; });
+  const tb = await waitStableRect(page, '#tbB', { center: true });   // #39 누름 자리 = waitStableRect(center)
+  await page.mouse.click(tb.cx, tb.cy, { button: 'right' });
+  const ir = await waitStableRect(page, '#bcm-section-split', { center: true });
+  const item = { vis: await page.evaluate(() => getComputedStyle(document.getElementById('bcm-section-split')).display), xy: [ir.left + 20, ir.cy] };
   expect(item.vis, '합쳐 넣은 상자 안 블럭의 우클릭 메뉴에 「섹션 분리」').toBe('flex');
   await page.mouse.click(item.xy[0], item.xy[1]);
   await page.waitForTimeout(150);
