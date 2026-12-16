@@ -580,7 +580,7 @@ export function frameGridPinToggle(el) {
   return on;
 }
 /** 📌 칸(또는 📌 호스트의 칸) 안 에셋 = 칸 안쪽 높이에 맞춤(비율 그대로 · 줄이기만) · 바꿨으면 true */
-export function frameGridFitPinned(block) {
+export function frameGridFitPinned(block, ratio0 = 0) {   // ratio0 = 끌기 시작 때 너비/높이(칸에 들면 너비만 칸 폭으로 줄어 비율이 먼저 깨짐 → 그 앞 비율로 맞춤)
   const cell = block?.parentElement?.closest?.('[data-grid-cell="true"]'), host = cell?.parentElement;
   if (!cell || !isFrameGridHost(host) || !(frameGridPinned(cell) || frameGridPinned(host)) || !block.classList.contains('asset-block')) return false;
   const w0 = block.offsetWidth, h0 = block.offsetHeight;
@@ -588,8 +588,10 @@ export function frameGridFitPinned(block) {
   const d = block.style.display; block.style.display = 'none';
   const cs = getComputedStyle(cell), avail = cell.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
   block.style.display = d;
-  if (!(avail > 0) || h0 <= avail + 0.5) return false;
-  block.style.height = `${avail}px`; block.style.width = `${(avail * w0) / h0}px`;
+  if (!(avail > 0) || (h0 <= avail + 0.5 && !(ratio0 > 0 && Math.abs(w0 / h0 - ratio0) > 0.01))) return false;   // 안 넘치고 비율도 그대로면 손 0
+  const r = ratio0 > 0 ? ratio0 : w0 / h0, cw = cell.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+  const h = Math.min(avail, cw > 0 ? cw / r : avail);   // 칸 폭도 안 넘게
+  block.style.height = `${h}px`; block.style.width = `${h * r}px`;
   return true;
 }
 /** 블럭 배경 켬 — 감싼 바깥 프레임을 돌려줌 · 막힌 자리면 null · 이력은 부르는 쪽 */

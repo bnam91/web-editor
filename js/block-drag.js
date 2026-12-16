@@ -682,6 +682,7 @@ function bindPlacementDrag(unitEl, block) {
     _suppressDragSave();
     dragState.dragSrc = unitEl;
     /* 현빈 13038 85 — 칸 안 에셋의 «지금 그려진» 크기(놓을 때 칸 밖이면 너비를 이 px 로 굳힘 · dragend) */
+    unitEl._fgRatio0 = block.classList.contains('asset-block') && block.offsetHeight ? block.offsetWidth / block.offsetHeight : 0;   // #254 — 📌 칸 맞춤이 쓸 끌기 전 비율
     unitEl._fgCellBox = block.classList.contains('asset-block') && block.closest('[data-grid-cell="true"]') ? { w: block.offsetWidth, seq: window.getHistoryTip?.()?.seq } : null;
     unitEl._bbgW0 = { w: unitEl.style.width, fromWrap: !!unitEl.parentElement?.closest?.('[data-grid-bbg="1"]') };   // 105 ① — 블럭 배경 틀에 넣었다 끌 때 되돌릴 흐름 폭(frame-grid.js frameGridBlockBgOff)
     unitEl._f7Seq = block.classList.contains('text-block') && block.parentElement?.dataset?.gridCell === 'true' ? window.getHistoryTip?.()?.seq : undefined;   // 레드팀 F7 — 칸 안 맨 글 끌기 시작
@@ -715,7 +716,7 @@ function bindPlacementDrag(unitEl, block) {
       window.scheduleAutoSave?.();
     }
     /* #254 — 📌 칸(또는 📌 호스트)에 놓은 에셋 = 칸 높이에 비율 지켜 맞춤 · 놓기 이력 칸에 같이(위 85 와 같은 restampHistoryTop) */
-    if (block.isConnected && window.frameGridFitPinned?.(block)) { const t = window.getHistoryTip?.()?.seq; if (t != null) window.restampHistoryTop?.(t); window.scheduleAutoSave?.(); }
+    if (block.isConnected && window.frameGridFitPinned?.(block, unitEl._fgRatio0)) { const t = window.getHistoryTip?.()?.seq; if (t != null) window.restampHistoryTop?.(t); window.scheduleAutoSave?.(); }
     /* 레드팀 F7 — 칸 안 맨 글을 칸 밖(흐름)에 놓았으면 글 래퍼로 감쌈 · 놓기 이력이 먼저 쌓였으면 꼭대기 칸 다시 찍음(85b 와 같은 restampHistoryTop) */
     if (unitEl._f7Seq !== undefined) { const s0 = unitEl._f7Seq; unitEl._f7Seq = undefined;
       if (window.ensureTextFrame?.(block)) { const t = window.getHistoryTip?.()?.seq; if (!(t != null && t !== s0 && window.restampHistoryTop?.(t))) window.pushHistory?.('글 래퍼'); window.scheduleAutoSave?.(); } }
