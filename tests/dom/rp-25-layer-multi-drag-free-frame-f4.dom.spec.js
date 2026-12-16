@@ -51,12 +51,13 @@ test('RC [대조] TF 하나만 같은 놓기 = TF 가 P 자식(300 O4 꼴)', asy
 });
 /* R2 [빨] (탑·typo 261217 · nit ① «섞인 고름» · 67f069ce8 이 연 새 길) 레이어 TF(P 밖 · 섹션) 누름 + C(P 안) ⌘누름 → TF 줄을 C 줄 위 띠(y:2 · R1 과 같은 띠 꼴)로 끌어 놓기
  *   길 = 끈 줄 TF 가 P 밖 → _bindLayerInto(R1 같은 길) · srcs = [TF, C] · 띠 기준 줄 = C(고른 것) → 지금 before null → P 레이어 맨 위로 튐
- *   기대(typo) = TF·C 가 C 자리 · 레이어 줄 차례 TF 위 C → P 레이어 = TF,C,B,A · 처음 = 위 장면 그대로(P DOM A,B,C · 레이어 C,B,A)
+ *   기대(지디 판 ⓐ 261217 · #25·#359) = 다중 끌기는 고른 것끼리 «원래 레이어 차례»(패널 위→아래 펼친 차례 · 끈 줄 특별 대우 0) → C 가 TF 위 → P 레이어 = C,TF,B,A
+ *   (첫 판 기대 TF,C,B,A = typo «TF 위 C» → 지디 판으로 갈음) · 처음 = 위 장면 그대로(P DOM A,B,C · 레이어 C,B,A)
  *   (첫 손 세 판 = P 안 줄끼리 끌기 → «레이어 차례 바꾸기» 처리기라 이 길 못 탐 · 탐침 t25-r2-probe-f4.log) */
 const pRows = (page) => page.evaluate(() => { const P = document.getElementById('P'); const all = [...document.querySelectorAll('#layer-panel-body *')].filter((el) => el.getAttribute('draggable') === 'true' && el._dragTarget && el._dragTarget.parentElement === P && el.offsetParent);
   return [...new Map(all.map((el) => [el._dragTarget.id, el.getBoundingClientRect().top])).entries()].sort((a, b) => a[1] - b[1]).map(([id]) => id); });
 const expand = (page) => page.evaluate(() => { window.buildLayerPanel?.(); document.querySelectorAll('#layer-panel-body .collapsed').forEach((el) => el.classList.remove('collapsed')); });
-test('R2 [빨] #25 섞인 고름(TF 밖 + C 안) → TF 를 C 줄 위 띠로 = TF·C 가 C 자리(레이어 TF,C,B,A · 맨 위로 안 튐)', async ({ page }) => {
+test('R2 [빨] #25 섞인 고름(TF 밖 + C 안) → TF 를 C 줄 위 띠로 = TF·C 가 C 자리 · 원래 레이어 차례(레이어 C,TF,B,A)', async ({ page }) => {
   const errs = await setup(page);
   const before = await pRows(page);
   expect(before, '[전제] P 레이어 줄 = C,B,A(자유 = 뒤집힌 목록)').toEqual(['C', 'B', 'A']);
@@ -64,19 +65,20 @@ test('R2 [빨] #25 섞인 고름(TF 밖 + C 안) → TF 를 C 줄 위 띠로 = T
   await page.keyboard.down('Meta'); await page.locator(L('row-C')).click(); await page.keyboard.up('Meta'); await raf(page); await mark(page);
   const sel = await page.evaluate(() => ['TF', 'C'].filter((i) => document.getElementById(i).classList.contains('selected') || document.getElementById(i).querySelector('.selected')));
   expect(sel, '[전제] 레이어 누름 + ⌘누름으로 TF·C 둘 고름').toEqual(['TF', 'C']);
+  expect(await page.evaluate(() => { const t = (k) => document.querySelector(`#layer-panel-body [data-lt="${k}"]`).getBoundingClientRect().top; return t('row-C') < t('row-TF'); }), '[전제] 원래 레이어 차례(패널 위→아래) = C 가 TF 위').toBe(true);
   const lbl = page.evaluate(() => { window.__lbl = []; const o = window.pushHistory; window.pushHistory = function (l) { window.__lbl.push(String(l)); return o.apply(this, arguments); }; }); await lbl;
   await page.locator(L('row-TF')).dragTo(page.locator(L('row-C')), { targetPosition: { x: 30, y: 2 } }); await raf(page);
   const dom = await page.evaluate(() => [...document.getElementById('P').children].map((e) => e.id).join(',')), hist = await page.evaluate(() => window.__lbl.join('|'));
   await expand(page); await raf(page); await mark(page);
   const after = await pRows(page);
   expect(await page.evaluate(() => document.getElementById('TF')?.parentElement?.id), `[전제] TF 가 P 안으로 들어감(이력 «${hist}»)`).toBe('P');
-  expect(after, `#25 R2 섞인 고름 C 줄 위 = TF·C 가 C 자리(처음 ${before.join(',')} → 지금 ${after.join(',')} · DOM ${dom} · 이력 «${hist}» · 기대 TF,C,B,A)`).toEqual(['TF', 'C', 'B', 'A']);
+  expect(after, `#25 R2 섞인 고름 C 줄 위 = TF·C 가 C 자리(처음 ${before.join(',')} → 지금 ${after.join(',')} · DOM ${dom} · 이력 «${hist}» · 기대 C,TF,B,A = 원래 레이어 차례 C 위 TF)`).toEqual(['C', 'TF', 'B', 'A']);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 /* R2b [빨] (탑 261217 · R2 가 «맨 위로 튐» 을 못 가름 → 기준 = 가운데 줄 B) 레이어 TF(P 밖) 누름 + B(P 안) ⌘누름 → TF 줄을 B 줄 위 띠(y:2)로 끌어 놓기
- *   기대 = B 가 있던 높이에 TF 위 B(C 아래 · A 위) → P 레이어 C,TF,B,A
+ *   기대(지디 판 ⓐ) = B 가 있던 높이 · 고른 것끼리 원래 레이어 차례(B 가 TF 위) → P 레이어 C,B,TF,A (첫 판 기대 C,TF,B,A = 끈 줄 먼저 → 갈음)
  *   ★첫 실측(67f069ce8 인텔 ×1) = C,B,TF,A(DOM A,TF,B,C) — 맨 위로 튐 아님 · 높이는 맞고 TF·B 서로 차례가 뒤집힘(R2 C,TF,B,A 도 같은 뒤집힘) */
-test('R2b [빨] #25 섞인 고름(TF 밖 + B 안) → TF 를 B 줄 위 띠로 = B 높이에 TF 위 B(레이어 C,TF,B,A · 맨 위로 안 튐)', async ({ page }) => {
+test('R2b [빨] #25 섞인 고름(TF 밖 + B 안) → TF 를 B 줄 위 띠로 = B 높이 · 원래 레이어 차례(레이어 C,B,TF,A)', async ({ page }) => {
   const errs = await setup(page);
   const before = await pRows(page);
   expect(before, '[전제] P 레이어 줄 = C,B,A(자유 = 뒤집힌 목록)').toEqual(['C', 'B', 'A']);
@@ -84,12 +86,35 @@ test('R2b [빨] #25 섞인 고름(TF 밖 + B 안) → TF 를 B 줄 위 띠로 = 
   await page.keyboard.down('Meta'); await page.locator(L('row-B')).click(); await page.keyboard.up('Meta'); await raf(page); await mark(page);
   const sel = await page.evaluate(() => ['TF', 'B'].filter((i) => document.getElementById(i).classList.contains('selected') || document.getElementById(i).querySelector('.selected')));
   expect(sel, '[전제] 레이어 누름 + ⌘누름으로 TF·B 둘 고름').toEqual(['TF', 'B']);
+  expect(await page.evaluate(() => { const t = (k) => document.querySelector(`#layer-panel-body [data-lt="${k}"]`).getBoundingClientRect().top; return t('row-B') < t('row-TF'); }), '[전제] 원래 레이어 차례(패널 위→아래) = B 가 TF 위').toBe(true);
   await page.evaluate(() => { window.__lbl = []; const o = window.pushHistory; window.pushHistory = function (l) { window.__lbl.push(String(l)); return o.apply(this, arguments); }; });
   await page.locator(L('row-TF')).dragTo(page.locator(L('row-B')), { targetPosition: { x: 30, y: 2 } }); await raf(page);
   const dom = await page.evaluate(() => [...document.getElementById('P').children].map((e) => e.id).join(',')), hist = await page.evaluate(() => window.__lbl.join('|'));
   await expand(page); await raf(page); await mark(page);
   const after = await pRows(page);
   expect(await page.evaluate(() => document.getElementById('TF')?.parentElement?.id), `[전제] TF 가 P 안으로 들어감(이력 «${hist}»)`).toBe('P');
-  expect(after, `#25 R2b 섞인 고름 B 줄 위 = B 높이에 TF 위 B(처음 ${before.join(',')} → 지금 ${after.join(',')} · DOM ${dom} · 이력 «${hist}» · 기대 C,TF,B,A)`).toEqual(['C', 'TF', 'B', 'A']);
+  expect(after, `#25 R2b 섞인 고름 B 줄 위 = B 높이에 TF 위 B(처음 ${before.join(',')} → 지금 ${after.join(',')} · DOM ${dom} · 이력 «${hist}» · 기대 C,B,TF,A = 원래 레이어 차례 B 위 TF)`).toEqual(['C', 'B', 'TF', 'A']);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+/* R3 [빨?] (지디 판 ⓐ 261217 · #25·#359 덧 · 탑) 같은 부모 셋 고름 → 가운데 끌기 = 고른 것끼리 원래 레이어 차례
+ *   장면 = setup + P 넷째 자식 D(DOM A,B,C,D → 레이어 D,C,B,A) · A·B·C 고름(A 누름 · B·C ⌘누름) → B 줄을 D 줄 위 띠로 끌어 놓기
+ *   기대 = 고른 셋이 원래 레이어 차례(C,B,A) 그대로 D 위로 → P 레이어 C,B,A,D (끈 줄 B 먼저 = B,C,A,D 아님 · B 하나만 = B,D,C,A 아님) */
+test('R3 [빨?] #25·#359 같은 부모 A·B·C 고름 → B 를 D 줄 위로 끌기 = 원래 레이어 차례(레이어 C,B,A,D)', async ({ page }) => {
+  const errs = await setup(page);
+  await page.evaluate(() => { const P = document.getElementById('P'); P.insertAdjacentHTML('beforeend', '<div class="frame-block" id="D" data-offset-x="320" data-offset-y="60" style="position:absolute;left:320px;top:60px;width:200px;height:150px;background:#c0c"></div>'); window.rebindAll(); window.deselectAll(); window.clearHistory?.(); });
+  await expand(page); await raf(page); await mark(page);
+  const before = await pRows(page);
+  expect(before, '[전제] P 레이어 줄 = D,C,B,A').toEqual(['D', 'C', 'B', 'A']);
+  await page.locator(L('row-A')).click(); await raf(page);
+  await page.keyboard.down('Meta'); await page.locator(L('row-B')).click(); await page.locator(L('row-C')).click(); await page.keyboard.up('Meta'); await raf(page); await mark(page);
+  const sel = await page.evaluate(() => ['A', 'B', 'C', 'D'].filter((i) => document.getElementById(i).classList.contains('selected')));
+  expect(sel, '[전제] 레이어 ⌘누름으로 A·B·C 셋 고름(D 안 고름)').toEqual(['A', 'B', 'C']);
+  await page.evaluate(() => { window.__lbl = []; const o = window.pushHistory; window.pushHistory = function (l) { window.__lbl.push(String(l)); return o.apply(this, arguments); }; });
+  await page.locator(L('row-B')).dragTo(page.locator(L('row-D')), { targetPosition: { x: 30, y: 2 } }); await raf(page);
+  const dom = await page.evaluate(() => [...document.getElementById('P').children].map((e) => e.id).join(',')), hist = await page.evaluate(() => window.__lbl.join('|'));
+  await expand(page); await raf(page); await mark(page);
+  const after = await pRows(page);
+  expect(await page.evaluate(() => ['A', 'B', 'C', 'D'].map((i) => document.getElementById(i)?.parentElement?.id)), '[전제] A·B·C·D 그대로 P 자식').toEqual(['P', 'P', 'P', 'P']);
+  expect(after, `#25·#359 R3 같은 부모 셋 B 끌어 D 위 = 원래 레이어 차례(처음 ${before.join(',')} → 지금 ${after.join(',')} · DOM ${dom} · 이력 «${hist}» · 기대 C,B,A,D)`).toEqual(['C', 'B', 'A', 'D']);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
