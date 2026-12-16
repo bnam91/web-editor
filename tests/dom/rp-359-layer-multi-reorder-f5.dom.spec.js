@@ -1,8 +1,11 @@
 /* rp-359-layer-multi-reorder-f5.dom.spec.js — #359 LAYER-MULTI-REORDER-DRAG-01 빨 먼저(f5 시험 손 · train 92db56ce2 위 · 앱 0 · 탑 261217 · 고칠 손 jihye-탑-h)
  *   원문: 레이어 패널 같은 부모 안 여럿(⌘ 고름)을 한 줄 끌어 옮기면 고른 것 «다» 옮겨져야(Figma · 고른 것끼리 차례 그대로) — 지금 끈 줄 하나만
  *   근거 = f4 탐침 hub t25-r2-probe-f4.log v4·v5 (장면·도움 = f4-261215/tb/t25/probe.js 그대로 베낌 · 자유 프레임 P 안 A·B·C·D · 레이어 = 위가 앞 = DOM 거꾸로)
- *   ★V4 A·C 고름 → A 줄을 D 줄 위로 = 레이어 A,C,D,B(DOM B,D,C,A) · 지금 A,D,C,B
- *   ★V5 A·B 고름 → A 줄을 C 줄 위로 = 레이어 D,A,B,C(DOM C,B,A,D) · 지금 D,A,C,B
+ *   ★규칙(지디 #359 ⓑ 261217): 고른 것끼리 «원래 쌓임 차례(z)» 지킴 · 패널 = 그 쌓임의 보기(위가 앞 = DOM 거꾸로) ⇒ DOM·패널 둘 다 단언(서로 뒤집힌 같은 말)
+ *     처음 DOM A,B,C,D(아래→위) = 패널 D,C,B,A · 고른 것 차례는 원래 쌓임대로(A 가 C 아래 · A 가 B 아래)
+ *   ★V4 A·C 고름 → A 줄을 D 줄 위로 = DOM B,D,A,C · 패널 C,A,D,B · 지금 DOM B,C,D,A(A 만)
+ *   ★V5 A·B 고름 → A 줄을 C 줄 위로 = DOM C,A,B,D · 패널 D,B,A,C · 지금 DOM B,C,A,D(A 만)
+ *   (v1 기대 A,C,D,B · D,A,B,C 는 «끈 줄 먼저» 로 적어 고른 둘의 원래 쌓임을 뒤집었음 — f5 갈음 · 지디 판)
  *   [대조] A 하나만 → D 줄 위 = 레이어 A,D,C,B(지금도 초 · 자가 산다) · ⌘Z 한 칸(이력 «레이어 차례 바꾸기» 하나)
  *   고정 대기 0 */
 const { test, expect } = require('@playwright/test');
@@ -58,13 +61,15 @@ async function dragAbove(page, from, to) {
   await expand(page); await raf(page);
   return { rows: (await pRows(page)).join(','), dom: await page.evaluate(() => [...document.getElementById('P').children].map((e) => e.id).join(',')), lbl: await page.evaluate(() => window.__lbl) };
 }
-for (const [nm, ids, from, to, want] of [['V4 A·C → A 를 D 위', ['A', 'C'], 'A', 'D', 'A,C,D,B'], ['V5 A·B → A 를 C 위', ['A', 'B'], 'A', 'C', 'D,A,B,C']]) {
-  test(`#359 ★${nm} = 고른 둘 다 옮김(차례 그대로) · 레이어 ${want}`, async ({ page }) => {
+for (const [nm, ids, from, to, want, wantDom] of [['V4 A·C → A 를 D 위', ['A', 'C'], 'A', 'D', 'C,A,D,B', 'B,D,A,C'], ['V5 A·B → A 를 C 위', ['A', 'B'], 'A', 'C', 'D,B,A,C', 'C,A,B,D']]) {
+  test(`#359 ★${nm} = 고른 둘 다 옮김(원래 쌓임 차례 지킴) · DOM ${wantDom} · 패널 ${want}`, async ({ page }) => {
     const errs = await scene(page);
     expect((await pRows(page)).join(','), '[전제] 처음 레이어 D,C,B,A').toBe('D,C,B,A');
     await pick(page, ids);
     const r = await dragAbove(page, from, to);
-    expect.soft(r.rows, `★${nm} 레이어 차례(DOM ${r.dom} · 이력 ${JSON.stringify(r.lbl)})`).toBe(want);
+    expect.soft(r.dom, `★${nm} DOM 차례(아래→위) = 원래 쌓임 지킴`).toBe(wantDom);
+    expect.soft(r.rows, `★${nm} 패널 차례(위→아래 = DOM 거꾸로 · 이력 ${JSON.stringify(r.lbl)})`).toBe(want);
+    expect.soft(r.rows.split(',').reverse().join(','), '[자] 패널 = DOM 거꾸로(보기 자 같은 말)').toBe(r.dom);
     expect.soft(r.lbl.length, '★이력 한 칸').toBe(1);
     expect.soft(errs, errs.join(' | ')).toEqual([]);
   });
@@ -73,6 +78,6 @@ test('#359 [대조] A 하나만 → D 줄 위 = 레이어 A,D,C,B', async ({ pag
   const errs = await scene(page);
   await pick(page, ['A']);
   const r = await dragAbove(page, 'A', 'D');
-  expect(r.rows, `[대조] 하나 끌기 (DOM ${r.dom})`).toBe('A,D,C,B');
+  expect([r.dom, r.rows], '[대조] 하나 끌기 = DOM B,C,D,A · 패널 A,D,C,B').toEqual(['B,C,D,A', 'A,D,C,B']);
   expect.soft(errs, errs.join(' | ')).toEqual([]);
 });
