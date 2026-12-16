@@ -214,3 +214,108 @@ test('#176 ⑧b 아이콘 Fill 견본(cvb-iconbg-pick · Transparent = disabled)
   expect.soft(await POP(page), '★⑧b 흐린 견본 = 고르개 안 열림').toBe(false);
   expect.soft(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* ── 덧 넷(지디 :758·:1058 · 네갭 REVIEW-6f21badfd ③·⑦ · s0fill 6f21badfd 위) ── */
+/* 까닭 글 = 한글 기준(한/영 섞임 0 · 지디 ②) */
+const why = (page, sel) => page.evaluate((s) => { const e = document.querySelector(s); return e?.closest('[title]')?.getAttribute('title') || ''; }, sel);
+const expectKo = (w, tag) => expect.soft(/[가-힣]/.test(w) && !/[A-Za-z]/.test(w), `★${tag} 까닭 title = 한글(한/영 섞임 0) · 지금 «${w}»`).toBe(true);
+
+test('#176 ⑨ 카드 Text Area 글 바탕 견본(cvb-textbg-pick · Transparent 단추 = :1058 textBgPick 흐림)', async ({ page }) => {
+  const errs = await bootApp(page); await fresh(page);
+  await card(page);
+  await swatchLive(page, '⑨', '#cvb-textbg-pick');
+  const id = await card(page);
+  await toTabOf(page, '#cvb-textbg-transparent-btn'); await page.locator('#cvb-textbg-transparent-btn').click(); await raf(page);
+  expect(await page.evaluate(() => { const e = document.getElementById('cvb-textbg-pick'); return !!e && (e.disabled || e.getAttribute('aria-disabled') === 'true'); }), '[전제] ⑨ Transparent = 글 바탕 견본 흐림').toBe(true);
+  await dimCheck(page, '⑨', '#cvb-textbg-pick', () => cardState(id)(page), ['Enter', 'Space'], '#cvb-textbg-pick >> xpath=..');
+  expect.soft(await POP(page), '★⑨ 흐린 견본 = 고르개 안 열림').toBe(false);
+  expectKo(await why(page, '#cvb-textbg-pick'), '⑨');
+  expect.soft(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('#176 ⑩ 카드 둘째 색 견본(c2pk · Card Size 칸에 transparent = :758 동기 흐림)', async ({ page }) => {
+  const errs = await bootApp(page); await fresh(page);
+  await card(page);
+  await swatchLive(page, '⑩', '#cvb-textbg-pick');
+  const id = await card(page);
+  await toTabOf(page, '#cvb-text-bg-raw'); await page.locator('#cvb-text-bg-raw').click(); await page.keyboard.press('Meta+a'); await page.keyboard.type('transparent'); await page.keyboard.press('Enter'); await raf(page);
+  const pre = await page.evaluate((i) => ({ bg: document.getElementById(i).dataset.textBg, dim: (() => { const e = document.getElementById('cvb-textbg-pick'); return !!e && (e.disabled || e.getAttribute('aria-disabled') === 'true'); })() }), id);
+  expect(pre, '[전제] ⑩ Card Size 칸 transparent = textBg transparent · 둘째 견본 흐림(syncTextBgUI :758)').toEqual({ bg: 'transparent', dim: true });
+  await dimCheck(page, '⑩', '#cvb-textbg-pick', () => cardState(id)(page), ['Enter', 'Space'], '#cvb-textbg-pick >> xpath=..');
+  expect.soft(await POP(page), '★⑩ 흐린 견본 = 고르개 안 열림').toBe(false);
+  expectKo(await why(page, '#cvb-textbg-pick'), '⑩');
+  expect.soft(errs, errs.join(' | ')).toEqual([]);
+});
+
+/* K1 — 흐린 단추·select(setCtlOff) 에 초점 둔 채 ⌘Z·⌘S·Esc = 앱 전역 단축키가 받음 · 맨 글자 v·t 는 안 탐(지킴) */
+test('#176 K1 흐린 select(떠 있는 그리드 Width sizing) 초점 = ⌘Z·⌘S·Esc 앱이 받음 · v·t 안 탐', async ({ page }) => {
+  const errs = await bootApp(page); await fresh(page);
+  const id = await add(page, 'window.addGridBlock()', '.grid-block', "const m = await import('/js/overlay-float.js'); m.enterFloat(m.posElOf(b));");
+  await toTabOf(page, '#grd-width-mode');
+  expect(await page.evaluate(() => document.getElementById('grd-width-mode')?.getAttribute('aria-disabled')), '[전제] K1 Width sizing 흐림(aria-disabled · setCtlOff)').toBe('true');
+  const focusDim = async () => { const b = await page.locator('#grd-width-mode').boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await raf(page);
+    expect(await page.evaluate(() => document.activeElement?.id), '[전제] K1 흐린 select 에 초점').toBe('grd-width-mode'); };
+  await page.evaluate(() => { window.__docKeys = []; document.addEventListener('keydown', (e) => window.__docKeys.push(`${e.metaKey ? 'M+' : ''}${e.key}`)); });
+  const docGot = () => page.evaluate(() => window.__docKeys.splice(0));
+  /* 맨 글자 = 지킴 */
+  await focusDim(); await page.keyboard.press('v'); await page.keyboard.press('t'); await raf(page);
+  expect.soft(await docGot(), '[지킴] K1 흐린 select 초점 v·t = document 로 안 샘(단축키 안 탐)').toEqual([]);
+  /* ⌘S — document 까지 감 */
+  await focusDim(); await page.keyboard.press('Meta+s'); await raf(page);
+  expect.soft(await docGot(), '★K1 흐린 select 초점 ⌘S = 앱 전역 keydown 이 받음').toContain('M+s');
+  /* Esc — 고름 한 칸 올림 */
+  await focusDim(); await page.keyboard.press('Escape'); await raf(page);
+  const escSel = await page.evaluate((i) => document.getElementById(i).classList.contains('selected'), id);
+  expect.soft(escSel, '★K1 흐린 select 초점 Esc = 고름 한 칸 올림(그리드 고름 풀림)').toBe(false);
+  /* ⌘Z — 되돌림 일어남 */
+  await page.evaluate((i) => { window.deselectAll(); window.selectBlock?.(i); }, id); await raf(page);
+  await toTabOf(page, '#grd-width-mode');
+  const t0 = await page.evaluate(() => window.getHistoryTip());
+  expect(t0.canUndo, '[전제] K1 되돌릴 칸 있음').toBe(true);
+  await focusDim(); await page.keyboard.press('Meta+z'); await raf(page);
+  const t1 = await page.evaluate(() => window.getHistoryTip());
+  console.log('K1', JSON.stringify({ escSel, t0, t1 }));
+  expect.soft(t1.pos < t0.pos, `★K1 흐린 select 초점 ⌘Z = 되돌림 일어남(pos ${t0.pos} → ${t1.pos})`).toBe(true);
+  /* [양성대조] 초점이 칸 밖(BODY)이면 ⌘Z = 되돌림 · Esc = 고름 풀림 */
+  await page.evaluate(() => document.activeElement?.blur());
+  const t2 = await page.evaluate(() => window.getHistoryTip());
+  await page.keyboard.press('Meta+z'); await raf(page);
+  const t3 = await page.evaluate(() => window.getHistoryTip());
+  expect(t2.canUndo ? t3.pos < t2.pos : true, `[양성대조] K1 초점 밖 ⌘Z = 되돌림(pos ${t2.pos} → ${t3.pos})`).toBe(true);
+  expect.soft(errs, errs.join(' | ')).toEqual([]);
+});
+
+/* K2 — F6-3 Fill «섞임»(!solid) = msp-fill-hex·msp-fill-alpha readonly + aria-disabled · 눌러 쳐도 값 무변 */
+test('#176 K2 Fill 섞임 색 칸 hex·불투명도 = readonly + aria-disabled · 쳐도 값 무변', async ({ page }) => {
+  const errs = await bootApp(page);
+  const mk = (grad) => page.evaluate(async (grad) => {
+    document.getElementById('canvas').querySelectorAll('.section-block').forEach((s) => s.remove());
+    const sec = await window.addSection(), out = [];
+    for (const mk of ['addFrameBlock', 'addFrameBlock', 'addAssetBlock']) { window.deselectAll(); window.selectSection(sec); const before = new Set(sec.querySelectorAll('.frame-block:not([data-text-frame]), .asset-block')); await window[mk]();
+      out.push([...sec.querySelectorAll('.frame-block:not([data-text-frame]), .asset-block')].find((x) => !before.has(x)).id); }
+    const m = await import('/js/props/_fill-section.js');
+    out.forEach((id) => { const it = m.fillKindOf(document.getElementById(id)); it.k.paint(it.block, '#336699'); });
+    if (grad) document.getElementById(out[0]).dataset.bg = 'linear-gradient(90deg, #ff0000, #0000ff)';
+    window.deselectAll(); out.forEach((id) => document.getElementById(id).classList.add('selected')); window.showFlowMultiSelPanel();
+    return out;
+  }, grad);
+  const st = (ids) => () => page.evaluate((ids) => JSON.stringify(ids.map((id) => { const b = document.getElementById(id); return [b.dataset.bg ?? null, b.style.backgroundColor, b.style.opacity]; })), ids);
+  /* [양성대조] 단색 = 불투명도 칸 쳐서 값 바뀜 */
+  const live = await mk(false); await raf(page);
+  const hasAlpha = await page.evaluate(() => !!document.getElementById('msp-fill-alpha'));
+  console.log('K2 alpha field', hasAlpha);
+  await liveCheck(page, 'K2', '#msp-fill-hex', st(live), typed('12ab34'));
+  const ids = await mk(true); await raf(page);
+  for (const sel of ['#msp-fill-hex', '#msp-fill-alpha']) {
+    const a = await page.evaluate((s) => { const e = document.querySelector(s); return e ? { ro: e.readOnly, aria: e.getAttribute('aria-disabled') } : null; }, sel);
+    console.log('K2', sel, JSON.stringify(a));
+    expect(a, `[전제] K2 ${sel} 칸 있음`).not.toBe(null);
+    expect.soft(a, `★K2 섞임 ${sel} = readonly + aria-disabled`).toEqual({ ro: true, aria: 'true' });
+    await toTabOf(page, sel);
+    const v0 = await valOf(page, sel), s0 = await st(ids)();
+    await page.locator(sel).click({ force: true }); await page.keyboard.press('Meta+a'); await page.keyboard.type(sel.endsWith('alpha') ? '40' : '12ab34'); await page.keyboard.press('Enter'); await raf(page);
+    expect.soft(await valOf(page, sel), `★K2 섞임 ${sel} 쳐도 칸 값 무변`).toBe(v0);
+    expect.soft(await st(ids)(), `[지킴] K2 섞임 ${sel} 쳐도 블럭 값 무변`).toBe(s0);
+  }
+  expect.soft(errs, errs.join(' | ')).toEqual([]);
+});
