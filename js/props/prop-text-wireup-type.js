@@ -8,11 +8,13 @@ import { wireKindMenu } from './_helpers.js';
 
 export function wireTypeSection({ tb, propPanel, ctx, rerender }) {
   const typeMap2 = { 'tb-h1':'heading','tb-h2':'heading','tb-h3':'heading','tb-body':'body','tb-caption':'caption','tb-label':'label','tb-bullet':'bullet' };
-  /* ★[data-cls] 한정 — 말풍선 크기 단추(data-bsz)·Quote(#txt-to-quote)도 .prop-type-btn 이라, 전역으로 잡으면 cls=undefined 로 물린다 */
-  propPanel.querySelectorAll('.prop-type-btn[data-cls]').forEach(btn => {
-    btn.addEventListener('click', () => {
+  /* #364 — Kind 줄 = 공용 select #txt-kind(옛 칩 .prop-type-btn[data-cls] 7) · 고름 = 옛 칩 누름과 같은 몸 */
+  const sel = propPanel.querySelector('#txt-kind');
+  sel?.addEventListener('change', () => {
+    {
+      const cls = sel.value;
+      if (!cls) return;   // 빈 첫 칸 «—»(말풍선) = disabled 라 오지 않지만 막음
       window.pushHistory?.();
-      const cls = btn.dataset.cls;
 
       let contentEl = ctx.contentEl;
 
@@ -52,7 +54,6 @@ export function wireTypeSection({ tb, propPanel, ctx, rerender }) {
       }
       window.frameGridCellTextSize?.(tb, contentEl, cls);   // 13249 ⑨ 칸 안 Type 바꿈 순간 = 칸 글 크기(36/32/28/24) · caption/label/bullet·칸 밖 손 0
       tb.dataset.type = typeMap2[cls];
-      propPanel.querySelectorAll('.prop-type-btn[data-cls]').forEach(b => b.classList.toggle('active', b===btn));
 
       const labelSection = document.getElementById('label-style-section');
       if (labelSection) labelSection.style.display = cls === 'tb-label' ? 'block' : 'none';
@@ -111,10 +112,10 @@ export function wireTypeSection({ tb, propPanel, ctx, rerender }) {
          절 머리가 남는다. 타입이 바뀌면 패널을 통째로 다시 그린다(접힘은 틀이 기억한다). 위 display 토글은 rerender 없는 호출용. */
       if (rerender) {
         rerender();
-        /* a11y — 다시 그리면 누른 단추가 새 노드라 포커스가 body 로 샌다 ⇒ 같은 타입 단추로 돌려놓는다(키보드 사용자가 자리를 잃지 않게) */
-        propPanel.querySelector(`.prop-type-btn[data-cls="${cls}"]`)?.focus();
+        /* a11y — 다시 그리면 select 가 새 노드라 포커스가 body 로 샌다 ⇒ 새 #txt-kind 로 돌려놓는다(키보드 사용자가 자리를 잃지 않게) */
+        propPanel.querySelector('#txt-kind')?.focus();
       }
-    });
+    }
   });
 }
 

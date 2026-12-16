@@ -11,6 +11,7 @@
  * 앱 통째(bootApp) · 헤드리스 · CDP·라이브 인스턴스 무접촉.
  */
 const { test, expect } = require('@playwright/test');
+const { pickTextKind } = require('./_text-kind.js');   // #364 ⓑ — 글 꼴 바꾸기 손(칩 누름 | select 고름 · f7 머지 뒤 칩 갈래 지움)
 const { addFx } = require('./_fx-add.js');
 /* ★기대 바뀜(시안 v10 · 현빈 GO 261120): 텍스트 Effects ＋ = 단추(#txt-fx-add-btn) → 종류 메뉴(#txt-fx-menu [data-fx]) — 옛 고르개 #txt-fx-add 없음 */
 const { bootApp } = require('./_root-harness.js');
@@ -84,14 +85,15 @@ test('R1 ★Body → Tag → Body — 태그 칸이 제 절(Appearance·Fill·Si
     .map((id) => [id, document.getElementById(id)?.closest('.prop-section[data-sec]')?.dataset.sec ?? null])));
   expect(Object.values(await where()), '[전제] Body 엔 태그 칸 0').toEqual([null, null, null, null]);
   await rpTabIf(page, 'component');   // ★기대 바뀜(366 C 차례 5 · ad894f04b) — Type 띠(kind) = Component 탭
-  await page.click('#type-section [data-cls="tb-label"]');
+  await pickTextKind(page, 'tb-label', { via: 'plain', back: null });
   await expect(page.locator('#label-radius-number')).toBeAttached();
   expect(await where()).toEqual({ 'label-radius-number': 'appearance', 'label-bg-color': 'kind',   /* ★기대 바뀜(⑥-d ① 7dc0e6379 · 13590) — 태그 배경색 줄 = Component Type 끝(data-own=kind) */  'label-pill-height-number': 'kind', 'label-shape-select': 'kind' });   // ★기대 바뀜(366 L · 현빈 12601 · f96e6b4d2) — 태그 높이 = 태그에만 있는 칸 → Kind   // ★기대 바뀜(327 · 지디·탑 261201): Tag Style = Kind 절 «Style» 드롭다운 ·   // ★기대 바뀜(rpqa asks A8 · 지디 261128 «Tag Style = Appearance» — Tag 꼴 고르기 칩이 Typography 에서 Appearance 로)
-  await expect(page.locator('#type-section [data-cls="tb-label"]'), '다시 그린 패널도 Tag 가 active').toHaveClass(/active/);
+  /* #364 ⓑ — 칩 active | select 값(f7 머지 뒤 칩 갈래 지움) */
+  expect(await page.evaluate(() => { const s = document.querySelector('#type-section #txt-kind'); return s ? s.value : (document.querySelector('#type-section [data-cls="tb-label"]')?.classList.contains('active') ? 'tb-label' : null); }), '다시 그린 패널도 Tag 가 골라짐').toBe('tb-label');
   /* a11y — 다시 그린 뒤 포커스가 누른 타입 단추에 있다. 양성대조: wireTypeSection 의 `…[data-cls=…]?.focus()` 를 지우면 빨강(포커스가 body) */
-  expect(await page.evaluate(() => document.activeElement?.matches?.('#type-section [data-cls="tb-label"]') ?? false), '포커스가 Tag 단추로 돌아왔다').toBe(true);
+  expect(await page.evaluate(() => document.activeElement?.matches?.('#type-section [data-cls="tb-label"], #type-section #txt-kind') ?? false), '포커스가 Tag 단추(| Text style 고르개)로 돌아왔다').toBe(true);
   await rpTabIf(page, 'component');   // ★기대 바뀜(366 C 차례 5 · ad894f04b) — Type 띠(kind) = Component 탭
-  await page.click('#type-section [data-cls="tb-body"]');
+  await pickTextKind(page, 'tb-body', { via: 'plain', back: null });
   await expect(page.locator('#label-radius-number')).toHaveCount(0);
   /* ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음 · C3): A4 — Body 글에도 Appearance(Opacity 칸만)가 선다 ⇒ «절이 걷힌다» 가 아니라 «태그 모서리 칸이 걷힌다»(위 줄) + Opacity 칸만 남는다 */
   await expect(page.locator('#panel-right .prop-section[data-sec="appearance"] #txt-opacity')).toHaveCount(1);
