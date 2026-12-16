@@ -1347,6 +1347,7 @@ function _onGutterDown(e, host, axis, i) {
   const rows0 = host.dataset.gridRows;   // 레드팀 교차점(RF19) — 세로 0 이면 누를 때 행 글자 그대로
   const x0 = e.clientX, y0 = e.clientY;
   const MIN = 20;
+  if (axis === 'row') { window.__fgRowDrag = { host, i }; window.__gapHeightLabel?.kick(); }   // #250 — 끄는 동안 그 행 칸 높이 라벨(gap-height-label.js)
   const onMove = (ev) => {
     if (!host.isConnected) { onUp(); return; }   // 레드팀 H7 — 복원 등으로 호스트가 떨어졌으면 끌기 끝(떨어진 호스트에 쓰지 않음)
     const d = ((axis === 'col' ? ev.clientX - x0 : ev.clientY - y0)) / (t.k || 1);
@@ -1393,6 +1394,7 @@ function _onGutterDown(e, host, axis, i) {
   };
   const onUp = () => {
     if (window.__fgGutterDragEnd === onUp) window.__fgGutterDragEnd = null;
+    if (window.__fgRowDrag?.host === host) window.__fgRowDrag = null;   // #250
     document.removeEventListener('mousemove', onMove);
     document.removeEventListener('mouseup', onUp);
     window.hideSmartGuides?.();   // 13145 힌트 걷음
