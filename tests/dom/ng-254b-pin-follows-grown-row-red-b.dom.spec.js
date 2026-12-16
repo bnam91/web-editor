@@ -1,4 +1,4 @@
-/* ng-254b-pin-follows-grown-row-red-b.dom.spec.js — #254 곁 새 줄(지디 · 번호 오면 이름) 빨 먼저 · imac-탑-b-빨 · 앱 0 · 바탕 ng de1b66df8 · 근거 인텔 hub-in/mikasa3/254-325-281(p3 · 실앱 ng de1b66df8)
+/* ng-254b-pin-follows-grown-row-red-b.dom.spec.js — #369 NEWGRID-PIN-CELL-NOT-FOLLOW-GROWN-ROW-01(대성 번호 · #254 곁 새 줄 · 지디) 빨 먼저 · imac-탑-b-빨 · 앱 0 · 바탕 ng de1b66df8 · 근거 인텔 hub-in/mikasa3/254-325-281(p3 · 실앱 ng de1b66df8)
  *   원문(미카사3 곁): 같은 행 B1 글을 넘치게 키우면 행 0 이 921 로 커지는데(B1·C1) 📌 A1 은 322(트랙 값)에 머묾 → 같은 행에서 📌 칸만 짧음
  *   지디 판 = Sheets 꼴: 📌 칸 높이 = 덮는 행의 «그려진» 높이 합(트랙 값 아님)
  *   장면 = ng-254-325-281-dims-pin-red-b 꼴(새 그리드 2×2 · 행 80 · 칸 간격 16) · 📌 = 앱 문 frameGridPinToggle(칸) · 글 넘침 = 칸 안 글 블럭에 24줄(growText 꼴)
