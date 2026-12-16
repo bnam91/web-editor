@@ -8,7 +8,7 @@ import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillLast, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';   // A11 — 카드 배경 = 표준 Fill 겹(기존 bg 키)
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A4 Opacity · std128-W4 모 칸)
-import { layoutPadSlotHTML, wireLayoutSection } from './_layout-section.js';   // rpqa g4#40 — Padding 절(prop-innercard 꼴)
+import { layoutPadSlotHTML, layoutSizeRowHTML, wireLayoutSection } from './_layout-section.js';   // rpqa g4#40 — Padding 절(prop-innercard 꼴)
 
 const ACCENT_WHY = '가격·리뷰 꼴에서만 써요';
 const _VARIANTS = [
@@ -62,6 +62,7 @@ export function showInfoCardProperties(block) {
         <span class="prop-label">${label}</span>
         ${key === 'body' ? `<textarea class="prop-textarea ifc-field" data-key="${key}" rows="3" style="flex:1;min-width:0">${_esc(fieldVal(key))}</textarea>` /* rpqa g4 #25 — 긴 리뷰 글 = 여러 줄 칸(change 배선 그대로) */ : `<input type="text" class="prop-input ifc-field" data-key="${key}" value="${_esc(fieldVal(key))}" style="flex:1;min-width:0">`}
       </div>`).join('')),
+      sec('layout', layoutSizeRowHTML({ prefix: 'ifc', w: { id: 'ifc-width-number', min: 100, max: 2000, value: parseInt(block.dataset.width, 10) || Math.round(block.offsetWidth) }, h: { id: 'ifc-height-auto', max: 0, value: 0, auto: true } })),   // #45 — W = 새 키 dataset.width(px · 없으면 옛 100%) · H = 글 따라 Hug(prop-coupon 꼴)
       sec('padding', layoutPadSlotHTML({ allId: 'ifc-pad-number', all: padding, max: 200 })),   // rpqa g4#40 — 네 면 한 값 한 칸 · 키 dataset.padding(렌더러·MCP 0~200 그대로) · 크기 칸 = 키 없음(width 100%) → 물음
       // 옛 「Style」 절 — 숫자 크기는 글자 크기라 Typography, 색 셋은 Fill(위험 칸 R-2 GO 현빈 02:01 — fillSectionHTML 아님 · 이름 영어 · solid colorField · 저장 무변)
       sec('typography', variant === 'countup' ? buildTypographySectionHtml({
@@ -132,6 +133,7 @@ export function showInfoCardProperties(block) {
     none: () => { fillLast.set(block.id, block.dataset.bg); block.dataset.bg = ''; window.renderInfoCardBlock?.(block); window.scheduleAutoSave?.(); showInfoCardProperties(block); },
     add: () => { block.dataset.bg = fillLast.get(block.id, '#ffffff'); window.renderInfoCardBlock?.(block); window.scheduleAutoSave?.(); showInfoCardProperties(block); },
     commit: () => window.pushHistory?.() } });
+  wireLayoutSection({ w: { numberId: 'ifc-width-number', min: 100, max: 2000, apply: (v) => { block.dataset.width = String(v); window.renderInfoCardBlock?.(block); } } });   // #45
   wireLayoutSection({ w: { numberId: 'ifc-pad-number', max: 200, apply: (v) => { block.dataset.padding = String(v); window.renderInfoCardBlock?.(block); } } });   // rpqa g4#40 — prop-innercard 꼴(commit = 이력 + 저장)
   wireAppearanceSection({ op: { numberId: 'ifc-opacity', apply: (v) => window.setBlockOpacity?.(block, v) } });   // A4 — 계약 없으면 그리기 0
 }
