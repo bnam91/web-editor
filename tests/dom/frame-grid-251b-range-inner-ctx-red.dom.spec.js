@@ -4,6 +4,8 @@
  *   장면 = 2×2 새 그리드(행 120 · 칸마다 글 하나 · 글은 칸 위쪽 · 아래 빈 자리) · 범위 = 진짜 클릭(r0c0 빈 자리 둘: 그리드 → 칸) + ⇧클릭 r0c1 빈 자리
  *   R1 범위(r0c0·r0c1) 보이는 채 r0c1 «속 글» 우클릭 → «체크 배경으로 두기» 누름 = 바뀐 칸 = 범위 둘 다(KK--) · 범위 밖·글 하나만 아님
  *   R2 같은 장면 메뉴 «복사» 누름 = 클립 = 범위(frameGridClipInfo h1·w2 · 최신)
+ *   R3(지디 261217 · intel-탑-b-245 덧) 같은 장면 메뉴 = 블럭 줄(템플릿 저장·여백 넣기·감싸기·스타일 복사·붙여넣기·스크래치) 0 · 칸 줄(«칸 복사») 보임 = 한 메뉴 한 대상
+ *   R2 낱말 = «칸 복사»(지디 261217 · #278 머리띠 «복사» 와 가름)
  *   K1 [대조] 범위 없이 칸 r1c1 고르고 그 칸(빈 자리) 우클릭 → «체크 배경으로 두기» = 그 칸만(---K · #251 그대로)
  *   메뉴 누름 = 진짜 클릭 · 클립 = 앱 함수(진짜 ⌘C 0) · 고정 대기 0 */
 const { test, expect } = require('@playwright/test');
@@ -70,9 +72,18 @@ test('R2 범위 보이는 채 범위 안 칸 «속 글» 우클릭 «복사» = 
   await pickRange(page);
   const items = await menuAt(page, await ptText(page, 0, 1));
   expect(items, '[전제] 메뉴 열림').not.toBeNull();
-  const copy = items.find((t) => /^복사(\s|\(|$)/.test(t));
-  expect(!!copy, `R2 메뉴에 «복사» 없음(보이는 줄 ${JSON.stringify(items)})`).toBe(true);
+  const copy = items.find((t) => /^칸 복사(\s|\(|$)/.test(t));
+  expect(!!copy, `R2 메뉴에 «칸 복사» 없음(보이는 줄 ${JSON.stringify(items)})`).toBe(true);
   await clickItem(page, copy);
   expect(await page.evaluate(() => window.frameGridClipInfo?.() ?? null), 'R2 클립 = 범위 1×2 최신').toEqual({ h: 1, w: 2, fresh: true });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+test('R3 범위 보이는 채 범위 안 칸 «속 글» 우클릭 = 블럭 줄 0 · 칸 줄만', async ({ page }) => {   // 지디 261217 · intel-탑-b-245 덧
+  const errs = await scene(page);
+  await pickRange(page);
+  const items = await menuAt(page, await ptText(page, 0, 1));
+  expect(items, '[전제] 메뉴 열림').not.toBeNull();
+  expect({ block: items.filter((t) => /^(블록 템플릿으로 저장|바로 아래에 여백 넣기|프레임으로 감싸기|스타일 복사|스타일 붙여넣기|스크래치로 보내기)/.test(t)), cellCopy: items.some((t) => /^칸 복사/.test(t)) }, `R3 보이는 줄 ${JSON.stringify(items)}`)
+    .toEqual({ block: [], cellCopy: true });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
