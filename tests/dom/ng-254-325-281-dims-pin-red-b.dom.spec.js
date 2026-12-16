@@ -206,16 +206,16 @@ async function pinScene(page, opts = {}) {
 const row0Fit = (ks) => { const a = ks.find((k) => k.r === 0 && k.c === 0), b = ks.find((k) => k.r === 0 && k.c === 1), n = ks.find((k) => k.r === 1 && k.c === 0);
   return { aH: a.h, rowH: b.h, sameTop: a.top === b.top, overlapNext: !!n && a.bot > n.top + 1 && a.rs === 1 }; };
 
-test('R5 ★📌 칸 A1 든 행 0 높이 frameGridSetRowHeight 160 → 50 = 칸 높이 = 행 높이 · 빈 띠·다음 행 겹침 0', async ({ page }) => {
+test('R5 ★📌 칸 A1 든 행 0 높이 frameGridSetRowHeight 160 → 100 = 칸 높이 = 행 높이 · 빈 띠·다음 행 겹침 0', async ({ page }) => {
   const s = await pinScene(page);
   expect(await page.evaluate((host) => document.getElementById(host).querySelector('[data-height-pin="true"]')?.dataset.gr, s.host), '[전제] 📌 칸 = 행 0').toBe('0');
   const out = {};
-  for (const v of ['160', '50']) {
+  for (const v of ['160', '100']) {   // 줄임 = 100(빈 칸 최소 --fg-cell-min 72 가 행 바닥 · 50 은 앱 뜻대로 72 에 묶임 · pos e7933193f 실측)
     await page.evaluate(({ host, v }) => window.frameGridSetRowHeight(document.getElementById(host), 0, v), { host: s.host, v }); await frames2(page);
     const f = row0Fit(await bandOf(page, s.host)); out[v] = f;
   }
   console.log('#254 R5', JSON.stringify(out));
-  expect(out, '★R5 📌 칸 높이 = 행 높이(키움·줄임) · 다음 행 겹침 0').toEqual({ 160: { aH: out[160].rowH, rowH: 160, sameTop: true, overlapNext: false }, 50: { aH: out[50].rowH, rowH: 50, sameTop: true, overlapNext: false } });
+  expect(out, '★R5 📌 칸 높이 = 행 높이(키움·줄임) · 다음 행 겹침 0').toEqual({ 160: { aH: out[160].rowH, rowH: 160, sameTop: true, overlapNext: false }, 100: { aH: out[100].rowH, rowH: 100, sameTop: true, overlapNext: false } });
   expect(s.errs).toEqual([]);
 });
 test('R6 ★📌 칸 A1 을 아래 칸 A2 와 합침 = 합친 칸 높이 = 두 행 띠 합 · 풀기 = 다시 한 행', async ({ page }) => {
