@@ -12,6 +12,7 @@
  * 실행: npm run test:dom -- text-gradient
  */
 const { test, expect } = require('@playwright/test');
+const { pickTextKind } = require('./_text-kind.js');   // #364 ⓑ — 글 꼴 바꾸기 손(칩 누름 | select 고름 · f7 머지 뒤 칩 갈래 지움)
 const { rpTab, showComp } = require('./_comp-tab.js');   // 차례 5 Component 틀 공용 도우미(Design 숨음 + Component 보이고 눌림 · 지디 C7 조건)
 /* ★기대 바뀜(차례 5 · pos ad894f04b — Type 띠(kind) = Design 숨김 · Component 에서만): 타입 단추 = «Design 숨음 + Component 보이고 눌림» 단언 뒤 누름 → Design 으로 돌아옴(뒤 칸은 옛 길 그대로) */
 const typeClick = async (page, sel) => { await (await showComp(page, sel, { what: `타입 단추 ${sel}` })).click(); await rpTab(page, 'design'); };
@@ -241,7 +242,7 @@ test('G6 단색 경로가 그라데이션을 푼다: 스포이드(applyTextBlock
 
   await put();
   await select(page, 'tb1');
-  await typeClick(page, '.prop-type-btn[data-cls="tb-label"]');
+  await pickTextKind(page, 'tb-label');
   s = await look(page, 'tb1');
   expect(s.clip, '라벨로 바꿨는데 그라데이션이 남아 박스 배경까지 잘린다').not.toBe('text');
   expect(await page.evaluate(() => document.getElementById('txt-color').dataset.cpModes)).toBe('solid');
@@ -367,7 +368,7 @@ test('G11 ★인라인 색 없던 제목에 그라데이션 → 태그(라벨) �
   });
   expect(await page.evaluate(() => document.querySelector('#tb2 .tb-h1').style.color), '그라데이션이 인라인 color 를 덮었다').toBe('');
   await select(page, 'tb2');
-  await typeClick(page, '.prop-type-btn[data-cls="tb-label"]');
+  await pickTextKind(page, 'tb-label');
   const r = await page.evaluate(() => {
     const el = document.querySelector('#tb2 .tb-label');
     const c = getComputedStyle(el);
@@ -422,7 +423,7 @@ test('G14 타입 전환(본문→H2) 뒤 그라데이션 탭 기본값 = «지�
   await page.evaluate(() => document.querySelector('#tb1 .tb-body').style.removeProperty('color'));
   await select(page, 'tb1');
   const before = await page.evaluate(() => document.getElementById('txt-color').value);
-  await typeClick(page, '.prop-type-btn[data-cls="tb-h2"]');
+  await pickTextKind(page, 'tb-h2');
   const now = await page.evaluate(() => {
     const el = document.querySelector('#tb1 [class^="tb-"]');
     const m = getComputedStyle(el).color.match(/\d+/g).slice(0, 3);
@@ -762,7 +763,6 @@ test('G23 HTML 내보내기용 필터 정의: 클론이 쓰는 url(#…) 정의�
  *     (단축키 자리가 그 함수를 쓰는지는 tests/unit/text-type-class.test.mjs U3 가 소스로 보장).
  * ═══════════════════════════════════════════════════════════ */
 
-const typeBtn = (page, cls) => page.locator(`.prop-type-btn[data-cls="${cls}"]`);
 const clsOf = (page, sel) => page.evaluate((s) => document.querySelector(s).getAttribute('class'), sel);
 
 test('G24 ★그라데이션 + 그림자 → 패널 H2: .tgs 유지 · text-shadow none · drop-shadow · 0% 쪽 글자 안쪽 = 배경 (+옛 동작 양성대조)', async ({ page }) => {
@@ -782,7 +782,7 @@ test('G24 ★그라데이션 + 그림자 → 패널 H2: .tgs 유지 · text-shad
     return ts;
   });
   expect(old, '★양성대조: 옛 동작에서도 text-shadow 가 none — 이 검사는 아무것도 못 잰다').not.toBe('none');
-  await typeClick(page, `.prop-type-btn[data-cls="${'tb-h2'}"]`);
+  await pickTextKind(page, 'tb-h2');
   const sel = '#tb5 .tb-h2';
   const c = await clsOf(page, sel);
   expect(c.split(' ')[0], '타입 클래스가 맨 앞이 아니다([class^="tb-"] 셀렉터가 놓침)').toBe('tb-h2');
@@ -804,7 +804,7 @@ test('G25 비그라데이션 네온 → 패널 H2/Cap: text-effect·tfx-neon 유
   expect(before, '★양성대조: 네온 글로우가 애초에 없다').not.toBe('none');
   await select(page, 'tb1');
   for (const t of ['tb-h2', 'tb-caption']) {
-    await typeClick(page, `.prop-type-btn[data-cls="${t}"]`);
+    await pickTextKind(page, t);
     const r = await page.evaluate((t) => { const el = document.querySelector(`#tb1 .${t}`);
       return { cls: el.getAttribute('class'), ts: getComputedStyle(el).textShadow, tgs: el.classList.contains('tgs') }; }, t);
     expect(r.cls, `${t}: 네온 클래스 유실`).toMatch(/\btext-effect\b/);
@@ -822,7 +822,7 @@ test('G26 그라데이션 + 네온 → 패널 H3: --tgs-filter = url(#tgs-f-…)
   await page.evaluate((css) => window.applyTextGradient(document.getElementById('tb5'), { css }, { commit: true }), RED_FADE);
   await page.evaluate(() => window.applyTextEffect(document.getElementById('tb5'), { preset: 'neon', color: '#0033ff', glowColor: '#0033ff', intensity: 100 }));
   await select(page, 'tb5');
-  await typeClick(page, `.prop-type-btn[data-cls="${'tb-h3'}"]`);
+  await pickTextKind(page, 'tb-h3');
   const L = await tgsLook(page, '#tb5 .tb-h3');
   expect(L.tgs).toBe(true);
   expect(L.ts).toBe('none');
@@ -844,7 +844,7 @@ test('G27 본문 → List → 본문 왕복: tfx-neon 유지 · List 로 가면 
   });
   expect(await page.evaluate(() => document.querySelector('#tb1 .tb-body').classList.contains('tgs'))).toBe(true);
   await select(page, 'tb1');
-  await typeClick(page, `.prop-type-btn[data-cls="${'tb-bullet'}"]`);
+  await pickTextKind(page, 'tb-bullet');
   const li = await page.evaluate(() => { const el = document.querySelector('#tb1 .tb-bullet');
     return { tag: el.tagName, cls: el.getAttribute('class'), tg: window.getTextGradient(el), tgs: el.classList.contains('tgs'),
       f: el.style.getPropertyValue('--tgs-filter'), ts: getComputedStyle(el).textShadow, glow: el.style.getPropertyValue('--tfx-glow-color') }; });
@@ -856,7 +856,7 @@ test('G27 본문 → List → 본문 왕복: tfx-neon 유지 · List 로 가면 
   expect(li.tgs, '그라데이션이 풀렸는데 .tgs 가 남았다').toBe(false);
   expect(li.f).toBe('');
   expect(li.ts, '네온 글로우가 text-shadow 로 돌아와야 한다').not.toBe('none');
-  await typeClick(page, `.prop-type-btn[data-cls="${'tb-body'}"]`);
+  await pickTextKind(page, 'tb-body');
   const back = await page.evaluate(() => { const el = document.querySelector('#tb1 .tb-body');
     return { tag: el.tagName, cls: el.getAttribute('class'), ts: getComputedStyle(el).textShadow }; });
   expect(back.tag).toBe('DIV');
@@ -870,7 +870,7 @@ test('G28 메탈릭 → 패널 H2: tfx-metallic 유지 → 그라데이션 탭�
   const errs = await boot(page);
   await page.evaluate(() => window.applyTextEffect(document.getElementById('tb1'), { preset: 'metallic' }));
   await select(page, 'tb1');
-  await typeClick(page, `.prop-type-btn[data-cls="${'tb-h2'}"]`);
+  await pickTextKind(page, 'tb-h2');
   const r = await page.evaluate(() => { const el = document.querySelector('#tb1 .tb-h2');
     return { cls: el.getAttribute('class'), allowed: window.textGradientAllowed(el), modes: document.getElementById('txt-color').dataset.cpModes }; });
   expect(r.cls).toMatch(/\btfx-metallic\b/);
@@ -908,7 +908,7 @@ test('G30 타입 전환 → 스냅샷 → 되돌리기: 이전 타입으로 돌�
   await select(page, 'tb5');
   await shadowToggle(page, true);
   await page.evaluate(() => window.pushHistory());   // A = 본문
-  await typeClick(page, `.prop-type-btn[data-cls="${'tb-h2'}"]`);               // (핸들러가 바뀌기 «전» 을 한 번 더 기록 — 앱과 같음)
+  await pickTextKind(page, 'tb-h2');               // (핸들러가 바뀌기 «전» 을 한 번 더 기록 — 앱과 같음)
   await page.evaluate(() => window.pushHistory());   // B = H2
   const b = await tgsLook(page, '#tb5 .tb-h2');
   expect(b.tgs).toBe(true);

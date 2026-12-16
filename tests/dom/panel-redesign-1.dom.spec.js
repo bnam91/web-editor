@@ -99,11 +99,11 @@ test('P11 켜진 정렬·B 단추 = border-mid 바탕 · border-strong 테두리
     return { want: [tok('--ui-sel-neutral-on-bg', 'backgroundColor'), tok('--ui-sel-neutral-on-border'), tok('--ui-sel-neutral-on-text')],   /* 현빈 261123 «2단 밝게» */
       align: look(document.querySelector('#txt-align-group .prop-align-btn.active')),
       style: look(document.querySelector('#txt-style-group .prop-style-btn.active')),
-      kind: getComputedStyle(document.querySelector('.prop-type-btn.active[data-cls]')).backgroundColor, accent: tok('--ui-accent-primary', 'backgroundColor') };
+      accent: tok('--ui-accent-primary', 'backgroundColor') };
   });
   expect(r.align, '★정렬 켜짐').toEqual(r.want);
   expect(r.style, '★B 켜짐').toEqual(r.want);
-  expect(r.kind, '★세그먼트(타입) 켜짐도 같은 중립 회색(현빈 261123)').toBe(r.want[0]);
+  /* ★기대 바뀜(#364 STD-MIGRATE-KIND-ROW-01 · 지디 ⓑ 261217): 타입 칩 → «Text style» select = 켜진 칩 없음 ⇒ 세그먼트(타입) 켜짐 색 단언 걷음(정렬·B 둘은 그대로) */
   expect(r.want[0], '[대조] 중립 켜짐 ≠ 파랑').not.toBe(r.accent);
   if (!bOn0) await page.locator('#txt-style-group .prop-style-btn').first().click();   // 되돌림(켰을 때만)
   expect(errs, errs.join(' | ')).toEqual([]);
@@ -182,26 +182,16 @@ test('P4 텍스트 패널 절 순서 Position → Size → Padding(정렬 = Typo
 
 /* ⑫ 타입 12칸 두 줄 · 칸마다 네 테두리(Quote 포함) · 묶음 가로 넘침 0 · H3 누르면 바뀐다. CTL prd1-12-kind.patch(칸 테두리 규칙 삭제) → 빨강 */
 /* ★기대 바뀜(117 RP-KIND-CONVERT-MENU-01 · 시안 22 — 띠의 disabled 넷(Tags·Icon·Bubble·Liner)·Quote 걷음 → 글 타입 7칸 · 지금 종류 = 머리 이름 메뉴 ✓): 7칸 = 6 × 2 격자의 6 + 1 · 둘째 줄 첫 칸이 첫 세로 칸에 선다 */
-test('P12 텍스트 타입 7칸 — 두 줄 · 칸마다 왼 테두리 · 넘침 0 · H3 로 바꾸기', async ({ page }) => {
+test('P12 텍스트 Kind 줄 = «Text style» select(#364) · 넘침 0 · H3 로 바꾸기', async ({ page }) => {
   const errs = await scene(page);
   const id = await open(page, 'text-block', 'addTextBlock');
   await rpTabIf(page, 'component');   // ★기대 바뀜(366 C 차례 5 · ad894f04b) — Type 띠(kind) = Component 탭
-  const r = await page.evaluate(() => {
-    const g = document.getElementById('txt-kind-group'), bs = [...g.children];
-    return { n: bs.length, rows: new Set(bs.map((b) => Math.round(b.getBoundingClientRect().top))).size,
-      left: bs.map((b) => [b.textContent.trim(), parseFloat(getComputedStyle(b).borderLeftWidth)]), over: g.scrollWidth - g.clientWidth,
-      rowGap: bs[bs.length - 1].offsetTop - (bs[0].offsetTop + bs[0].offsetHeight),   // 레이아웃 px(배율 무관 · dom-screen-px-census) — 두 칸 같은 offsetParent
-      tok: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-space-1')),
-      cols: bs.slice(6).map((b, i) => b.offsetLeft === bs[i].offsetLeft) };   // 레이아웃 px(같은 offsetParent)
-  });
-  expect(r.n).toBe(7);
-  expect(r.rows, '★두 줄이 아니다').toBe(2);
-  for (const [t, w] of r.left) expect(w, `★«${t}» 왼 테두리가 없다`).toBeGreaterThan(0);
-  expect(r.over, '★타입 묶음이 가로로 넘친다').toBeLessThanOrEqual(0);
-  /* ★기대 바뀜(시안 v10 ① — 6 × 2 · 위아래 같은 세로 칸 · 줄 사이 4px) */
-  expect(Math.abs(r.rowGap - r.tok), `★두 줄 사이 ≠ --ui-space-1 ${r.rowGap}`).toBeLessThanOrEqual(0.5);
-  expect(r.cols, '★위아래 칸이 같은 세로 칸에 안 선다(6 × 2)').toEqual([true]);
-  await page.click('#txt-kind-group [data-cls="tb-h3"]');
+  /* ★기대 바뀜(#364 STD-MIGRATE-KIND-ROW-01 · 지디 ⓑ 261217 · 8910 06·09 kindRow): 칩 7(6 × 2 격자) → «Text style» select 한 줄 — 꼴 시험 = 헬퍼 안 씀 · select 여야 */
+  const k = await page.evaluate(() => { const g = document.getElementById('txt-kind-group'), s = g?.querySelector('select#txt-kind');
+    return { sel: !!s && /\bprop-select\b/.test(s.className), aria: s?.getAttribute('aria-label') ?? null, n: s ? s.options.length : 0, chips: g ? g.querySelectorAll('.prop-type-btn').length : -1, over: g ? g.scrollWidth - g.clientWidth : null }; });
+  expect({ sel: k.sel, aria: k.aria, n: k.n, chips: k.chips }, '★#txt-kind-group > select.prop-select#txt-kind · aria «Text style» · option 7 · 칩 0').toEqual({ sel: true, aria: 'Text style', n: 7, chips: 0 });
+  expect(k.over, '★Kind 줄이 가로로 넘친다').toBeLessThanOrEqual(0);
+  await page.locator('#txt-kind').selectOption('tb-h3');
   await expect.poll(() => page.evaluate((id) => !!document.querySelector(`#${id} .tb-h3`), id), '★H3 로 안 바뀐다').toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
@@ -354,12 +344,12 @@ test('P12b 메뉴로 만든 텍스트 블럭마다 켜진 타입 칸 = 정확히
       const b = [...document.querySelectorAll('.text-block, .icon-text-block')].find((x) => !before.has(x));
       if (!b) return { err: 'no block' };
       window.selectBlock(b.id);
-      const on = [...document.querySelectorAll('#txt-kind-group .prop-type-btn.active')].map((x) => x.textContent.trim());
+      const ks = document.querySelector('#txt-kind-group select#txt-kind'), on = ks ? [ks.selectedOptions[0]?.textContent.trim()] : [];   // ★기대 바뀜(#364): 켜진 칩 → 골라진 option(select 여야 · 헬퍼 안 씀)
       return { on, group: !!document.getElementById('txt-kind-group'), menuOn: document.querySelector('#panel-right .prop-kind-item[aria-checked="true"]')?.textContent.replace('✓', '').trim() ?? null };
     }, call);
     expect(got.err, `[전제] ${call} 이 블럭을 만들었다`).toBeUndefined();
     if (want === null) expect(got.group, `★${call} — 시안에 없는 타입 칸 묶음이 생겼다`).toBe(false);
-    else if (want === 'Bubble') expect([got.on, got.menuOn], `★${call} → 띠 켜진 칸 0 · 머리 메뉴 ✓`).toEqual([[], 'Bubble']);
+    else if (want === 'Bubble') expect([got.on, got.menuOn], `★${call} → Kind 골라진 = 지금 글 꼴 Body(#364 · select 는 빈 값 없음 · 지디 확인 거리) · 머리 메뉴 ✓`).toEqual([['Body'], 'Bubble']);
     else expect(got.on, `★${call} → 켜진 칸`).toEqual([want]);
   }
   expect(errs, errs.join(' | ')).toEqual([]);
