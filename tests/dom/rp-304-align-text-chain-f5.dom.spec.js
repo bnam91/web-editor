@@ -24,7 +24,10 @@ async function setChain(page, on) {
   return page.evaluate(() => window.ALIGN_TEXT_CHAIN?.on);
 }
 async function alignRight(page) {
-  const b = page.locator('#panel-right [data-float-align-row="flow"] [data-float-align="r"]').first();
+  /* 첫 판: 글 블럭 정렬 줄이 «flow» 가 아니었음 → 사슬 끝슬롯이 붙은 그 줄(어느 data-float-align-row 든)의 오른쪽 단추 */
+  const rows = await page.evaluate(() => [...document.querySelectorAll('#panel-right [data-float-align-row]')].map((r) => `${r.dataset.floatAlignRow}:${!!r.querySelector('[data-float-align="r"]')}:${!!r.closest('.prop-row,.prop-section')?.querySelector('[data-align-text-chain]')}`));
+  console.log('ALIGN ROWS', JSON.stringify(rows));
+  const b = page.locator('#panel-right [data-float-align-row]:has([data-float-align="r"])').filter({ has: page.locator('[data-float-align="r"]') }).locator('[data-float-align="r"]').first();
   if (!(await b.count())) return false;
   await b.scrollIntoViewIfNeeded(); await b.click(); await raf(page); return true;
 }
