@@ -1798,6 +1798,7 @@ function bindBlock(block) {
       window.showAssetProperties(block);
       showAssetRadiusHandles(block);
       showAssetResizeHandles(block);
+      window.revealHandlesAboveFloatingPanel?.('.asset-overlay-handle');   // #328 ⓑ 패널 밑 손잡이 꺼냄
     });
     block.addEventListener('dblclick', e => {
       e.stopPropagation();
