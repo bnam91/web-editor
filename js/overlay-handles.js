@@ -5402,6 +5402,8 @@ function showHandlesFor(block) {
   if (block.classList.contains('asset-block')) {
     showAssetRadiusHandles(block);
     showAssetResizeHandles(block);
+  } else if (block.classList.contains('graph-block')) {
+    showAssetResizeHandles(block);   // #260 — 캔버스 클릭 길(block-drag.js)과 같은 꼴: 공용 크기 손잡이 넷 · 반경 손잡이 0(지디 ⓐ) · 레이어 고름·⌘Z 뒤도 이 문(샤샤 재리뷰 R1)
   } else if (block.classList.contains('icon-circle-block')) {
     showIconCircleResizeHandle(block);
   } else if (block.classList.contains('canvas-block')) {
