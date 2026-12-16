@@ -735,6 +735,8 @@ export function frameGridCopyRow({ cut = false, band = null } = {}) {   // band 
   _fgClipAt = window._internalClipboardTime;
   if (cut) {
     window.ensureHistoryCheckpoint?.('행 잘라내기 전');
+    /* 네갭 5be0cfdc2 — 세로 합친 칸 머리 행 cut = 값은 클립으로 감(Sheets) · 남는 합친 칸(rs−1 · 같은 el) 내용 비움 · 합침 꼴은 남김(두 벌 0) */
+    g.cells.forEach((k) => { if (k.r === i && k.rs > 1) [...k.el.children].forEach((ch) => ch.remove()); });
     const r = frameGridRemoveTrack(host, 'row', i);
     if (r.ok) { _bandSel = null; _refreshHandles(host); window.pushHistory?.('행 잘라내기'); }
     else window.showToast?.('마지막 행은 잘라낼 수 없어 복사만 했어요');
@@ -762,7 +764,7 @@ function _pasteRow() {
     [host, ...host.children].forEach((f) => window.bindFrameDropZone?.(f));
     applyFrameGrid(host); r = 0;
   }
-  const C = readFrameGrid(host).cols.length, keep = _fgClip.items.filter((it) => it.dc < C), lostN = _fgClip.items.length - keep.length;
+  const C = readFrameGrid(host).cols.length, keep = _fgClip.items.filter((it) => it.dc < C), lostN = _fgClip.items.reduce((n, it) => n + Math.max(0, it.dc + (it.cs || 1) - Math.max(it.dc, C)), 0);   // 버린 칸 수 = 열 밖 칸 + 가로 합침이 잘린 몫
   for (const it of keep) if (it.cs > 1) frameGridMerge(host, r, it.dc, r, Math.min(it.dc + it.cs, C) - 1);   // 가로 합침 = 붙인 행에 그대로(열 끝에서 잘림)
   const g2 = readFrameGrid(host);
   for (const it of keep) {

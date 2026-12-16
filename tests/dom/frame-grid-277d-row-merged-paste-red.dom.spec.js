@@ -93,3 +93,14 @@ test('R3 3칸 행(3열 그리드)을 2열 그리드에 paste = 토스트 하나 
   expect({ n: t.length, cols: t.some((x) => /열 수/.test(x) && /1칸/.test(x)) }, `R3 토스트(${JSON.stringify(t)})`).toEqual({ n: 1, cols: true });
   expect(s.errs).toEqual([]);
 });
+test('R4 세로 합친 칸(rs2) 머리 행 0 cut → 남은 합친 칸 빈 칸 · 행 1 아래 paste = 값은 붙인 행에만(두 벌 0)', async ({ page }) => {   // 네갭 5be0cfdc2 덧(intel-탑-b-245)
+  const s = await mergedScene(page, [0, 0, 1, 0]);
+  await bandOn(page, s, 0); await clip(page, 'cut'); await settle(page);
+  const m1 = await model(page, s.host);
+  await bandOn(page, s, m1.rows - 1, false); await clip(page, 'paste'); await settle(page);   // cut 뒤 그리드 고름 그대로(머리띠만 풂)
+  const m = await model(page, s.host);
+  const a = m.cells.filter((k) => k[4] === '칸 A 글');
+  expect({ rows1: m1.rows, left: m1.cells.find((k) => k[0] === 0 && k[1] === 0)?.slice(2), rows: m.rows, a: a.map((k) => [k[0], k[1]]) }, 'R4')
+    .toEqual({ rows1: 2, left: [1, 1, ''], rows: 3, a: [[2, 0]] });
+  expect(s.errs).toEqual([]);
+});
