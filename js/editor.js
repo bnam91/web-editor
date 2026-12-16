@@ -2735,6 +2735,8 @@ function alignSelectedToParent(dir, only = null) {   // only = 이 블럭들만(
    ⇒ 섹션 아닌 .selected 가 하나라도 있으면 「섹션을 고른 것」이 아니다. */
 /* 13249 ⑤ — 끌어 고른 새 그리드 칸(.fg-cell-selected)의 호스트 · 없으면 null(frameGridPickedRange 는 null 호스트에서 던짐) */
 const _fgPickHost = () => document.querySelector('#canvas .fg-cell-selected')?.parentElement || null;
+/* #276 — 고른 새 그리드 칸 하나가 합친 칸(rs·cs > 1)이면 그 칸 · 아니면 null */
+const _fgMergedPick = () => { const k = window._activeFrame; return k?.isConnected && k.classList.contains('selected') && window.isFrameGridCell?.(k) && ((+k.dataset.grs || 1) > 1 || (+k.dataset.gcs || 1) > 1) ? k : null; };
 function _sectionOnlySelection() {
   const sec = document.querySelector('.section-block.selected');
   if (!sec) return false;
@@ -3081,6 +3083,12 @@ document.addEventListener('keydown', e => {
       window.ensureHistoryCheckpoint?.('칸 합치기 전'); window.frameGridMerge?.(h, R.r0, R.c0, R.r1, R.c1); window.frameGridClearPicks?.(); window.pushHistory?.('칸 합치기');
       const ov = document.getElementById('ss-handles-overlay'); if (ov) { window.frameGridHandlesRemove?.(ov); window.frameGridHandlesCreate?.(ov, h); window.frameGridHandlesPosition?.(ov, h); }
       window.showFrameProperties?.(h);
+    } else if (_fgMergedPick()) {
+      /* #276(지디 판 · Google Sheets 꼴) — 합친 새 그리드 칸 «하나» 고른 채 ⌘M = 풀기 · 패널 «풀기»(prop-frame.js ss-gcell-unmerge)와 같은 문 · 이력 한 칸 */
+      const k = _fgMergedPick(), h = k.parentElement;
+      window.ensureHistoryCheckpoint?.('칸 풀기 전'); window.frameGridUnmerge?.(k); window.pushHistory?.('칸 풀기');
+      const ov = document.getElementById('ss-handles-overlay'); if (ov) { window.frameGridHandlesRemove?.(ov); window.frameGridHandlesCreate?.(ov, h); window.frameGridHandlesPosition?.(ov, h); }
+      window.showFrameProperties?.(k);
     } else if (_sectionOnlySelection()) {
       /* 섹션 합치기 (section-merge.js) — 「바로 위 섹션과 하나로」 */
       window.mergeSelectedSectionUp?.();
