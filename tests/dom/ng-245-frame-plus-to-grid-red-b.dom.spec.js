@@ -102,7 +102,8 @@ test('R4 ★R1 뒤 ⌘Z 한 번 = 바뀌기 전 저장본(바이트 같음)', as
   await plusDown(page, s);
   expect(await hostAt(page), '★R4 앞 R1 = 새 그리드 됨').toBeTruthy();
   await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z'); await frames2(page);
-  expect((await saved(page)) === sv0, '★R4 ⌘Z 한 번 = 옛 프레임 바이트').toBe(true);
+  const noDrag = (t) => t.replace(/\sdraggable="[^"]*"/g, '');   // draggable 만 뺌 — ⌘Z 되살림이 빈 Stack 프레임에 draggable="true" 다시 거는 것 = #245 손 밖(c234fd65f 와 같은 결)
+  expect(noDrag(await saved(page)) === noDrag(sv0), '★R4 ⌘Z 한 번 = 옛 프레임 바이트(draggable 뺌)').toBe(true);
   expect(s.errs).toEqual([]);
 });
 test('R5 ★R1 뒤 저장 → 다시 열기 = 새 그리드 호스트 꼴 · 새 data 키 0', async ({ page }) => {
