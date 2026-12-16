@@ -696,6 +696,7 @@ const _cellItem = (k, r0, c0) => ({
   ds: { ...Object.fromEntries(_DECO_DS.filter((d) => k.el.dataset[d] != null).map((d) => [d, k.el.dataset[d]])), ...Object.fromEntries(_DECO_DS_ADD.map((d) => [d, k.el.dataset[d] ?? null])) },
   st: Object.fromEntries(_DECO_ST.map((p) => [p, k.el.style[p]])),
   cls: _cellDecoCls(k.el),
+  pw: k.el.offsetWidth,   // #253 — 칸 하나를 그리드 밖 프레임으로 붙일 때 폭(저장 키 아님)
 });
 export function frameGridCopyCells() {
   const s = _selectedCellsOneHost();
@@ -794,11 +795,30 @@ function _bindCellKids(el) {
   el.querySelectorAll(window.SECTION_BLOCK_TYPE_SEL || '.text-block, .asset-block, .gap-block').forEach((b) => { b._blockBound = false; window.bindBlock?.(b); });
   el.querySelectorAll('.frame-block').forEach((f) => { f._subSecBound = false; window.bindFrameDropZone?.(f); });
 }
+/* #253 T2-15510-25(지디 판 ④ (가)) — 칸 하나 복사 → 섹션«만» 고르고 붙이기 = 칸 통째 프레임 하나(꾸밈 + 안 블럭 · Figma 프레임 복사 꼴) · ⌘Z 한 칸
+   프레임 = 흐름 stack 프레임(makeFrameBlock fullWidth) 폭 = 복사 때 칸 폭 · 칸 표식(gr·gc·grid-cell)은 안 실음(_cellItem 이 꾸밈·내용만 담음)
+   shortcut: 칸 «여럿» 클립은 이 길 아님(false → 옛 길) — 범위를 밖에 붙이라는 줄이 오면 그때 */
+function _pasteCellAsFrame() {
+  if (_fgClip?.kind === 'row' || _fgClip?.items?.length !== 1) return false;
+  const sel = [...document.querySelectorAll('#canvas .selected')], sec = window.getSelectedSection?.();
+  if (!sec || !sel.length || sel.some((e) => !e.classList.contains('section-block'))) return false;
+  const it = _fgClip.items[0], f = window.makeFrameBlock?.({ fullWidth: true });
+  if (!f) return false;
+  window.ensureHistoryCheckpoint?.('칸 붙여넣기 전');
+  if (it.pw > 0) { f.style.width = `${it.pw}px`; f.dataset.width = String(it.pw); }
+  _fillCell(f, it);
+  insertAfterSelected(sec, f);
+  f._subSecBound = false; window.bindFrameDropZone?.(f); _bindCellKids(f);
+  window.pushHistory?.('칸 붙여넣기');
+  window.buildLayerPanel?.(); window.scheduleAutoSave?.();
+  return true;
+}
 export function frameGridPasteCells() {
   if (!_fgClip || _fgClipAt !== (window._internalClipboardTime || 0)) return false;
   if (_fgClip.kind === 'row') return _pasteRow();   // #277 — 행 클립
   const s = _selectedCellsOneHost();
-  if (!s || s.cells.length !== 1) return false;
+  if (!s) return _pasteCellAsFrame();   // #253 — 칸 하나 클립 + 섹션만 고름 = 그리드 밖 프레임
+  if (s.cells.length !== 1) return false;
   const host = s.host, tgt = s.cells[0];
   const g = readFrameGrid(host);
   const R = g.rows.length, C = g.cols.length, r = +tgt.dataset.gr, c = +tgt.dataset.gc;
