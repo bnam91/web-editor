@@ -73,3 +73,23 @@ test('R2 [빨] #25 섞인 고름(TF 밖 + C 안) → TF 를 C 줄 위 띠로 = T
   expect(after, `#25 R2 섞인 고름 C 줄 위 = TF·C 가 C 자리(처음 ${before.join(',')} → 지금 ${after.join(',')} · DOM ${dom} · 이력 «${hist}» · 기대 TF,C,B,A)`).toEqual(['TF', 'C', 'B', 'A']);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+/* R2b [빨] (탑 261217 · R2 가 «맨 위로 튐» 을 못 가름 → 기준 = 가운데 줄 B) 레이어 TF(P 밖) 누름 + B(P 안) ⌘누름 → TF 줄을 B 줄 위 띠(y:2)로 끌어 놓기
+ *   기대 = B 가 있던 높이에 TF 위 B(C 아래 · A 위) → P 레이어 C,TF,B,A
+ *   ★첫 실측(67f069ce8 인텔 ×1) = C,B,TF,A(DOM A,TF,B,C) — 맨 위로 튐 아님 · 높이는 맞고 TF·B 서로 차례가 뒤집힘(R2 C,TF,B,A 도 같은 뒤집힘) */
+test('R2b [빨] #25 섞인 고름(TF 밖 + B 안) → TF 를 B 줄 위 띠로 = B 높이에 TF 위 B(레이어 C,TF,B,A · 맨 위로 안 튐)', async ({ page }) => {
+  const errs = await setup(page);
+  const before = await pRows(page);
+  expect(before, '[전제] P 레이어 줄 = C,B,A(자유 = 뒤집힌 목록)').toEqual(['C', 'B', 'A']);
+  await page.locator(L('row-TF')).click(); await raf(page);
+  await page.keyboard.down('Meta'); await page.locator(L('row-B')).click(); await page.keyboard.up('Meta'); await raf(page); await mark(page);
+  const sel = await page.evaluate(() => ['TF', 'B'].filter((i) => document.getElementById(i).classList.contains('selected') || document.getElementById(i).querySelector('.selected')));
+  expect(sel, '[전제] 레이어 누름 + ⌘누름으로 TF·B 둘 고름').toEqual(['TF', 'B']);
+  await page.evaluate(() => { window.__lbl = []; const o = window.pushHistory; window.pushHistory = function (l) { window.__lbl.push(String(l)); return o.apply(this, arguments); }; });
+  await page.locator(L('row-TF')).dragTo(page.locator(L('row-B')), { targetPosition: { x: 30, y: 2 } }); await raf(page);
+  const dom = await page.evaluate(() => [...document.getElementById('P').children].map((e) => e.id).join(',')), hist = await page.evaluate(() => window.__lbl.join('|'));
+  await expand(page); await raf(page); await mark(page);
+  const after = await pRows(page);
+  expect(await page.evaluate(() => document.getElementById('TF')?.parentElement?.id), `[전제] TF 가 P 안으로 들어감(이력 «${hist}»)`).toBe('P');
+  expect(after, `#25 R2b 섞인 고름 B 줄 위 = B 높이에 TF 위 B(처음 ${before.join(',')} → 지금 ${after.join(',')} · DOM ${dom} · 이력 «${hist}» · 기대 C,TF,B,A)`).toEqual(['C', 'TF', 'B', 'A']);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
