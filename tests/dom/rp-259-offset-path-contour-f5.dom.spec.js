@@ -1,0 +1,81 @@
+/* rp-259-offset-path-contour-f5.dom.spec.js — #259 쉐이프 Offset Path = 일러스트레이터 Offset Path(지디 (나)) 빨 먼저 · 시험 손 f5 ≠ 고칠 손 jihye-탑-g · 앱 0 · train 9074159cd 위
+ *   판정: 새 도형 하나(원본 무변 · 한 층 아래 · 이력 한 칸 = 지금대로) · 상자 ±d 말고 «도형 제 윤곽»(별·다각형(기본 = 삼각) 포함 · 모서리 일러 기본 Miter)을 따라 N px 밖/안 · 새 도형 종류 0 · 흐름 = 지금 알림 그대로
+ *   지금 = js/offset-path.js:22 사각·원만(«1차는 사각·원만») · 상자 ±2d
+ *   ★도형마다(사각·원·별·다각형) d = +10 · −6: 새 도형 생김 · 새 윤곽 표본 점 → 원본 윤곽까지 거리 = |d|
+ *     허용: 표본의 90% 이상이 |d| ± 1.5 캔버스 px · 가장 가까운 점 ≥ |d| − 1.5(Miter 꼭짓점 끝은 |d| 보다 멀어도 됨 = 90% 밖 몫)
+ *   ★원본 무변(outerHTML 바이트) · [대조] 사각·원 = 지금도 됨(지킴) · 흐름 도형 = 알림(새 도형 0 · 지킴) */
+const { test, expect } = require('@playwright/test');
+const { bootApp } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');
+const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+
+async function shape(page, type, float = true) {
+  return page.evaluate(async ([type, float]) => {
+    window.deselectAll(); const sec = [...document.querySelectorAll('#canvas .section-block')].pop(); window.selectSection?.(sec); window._activeFrame = null;
+    const pre = new Set(document.querySelectorAll('#canvas .shape-block')); window.addShapeBlock(type);
+    const b = [...document.querySelectorAll('#canvas .shape-block')].find((e) => !pre.has(e));
+    if (float) { const m = await import('/js/overlay-float.js'); m.enterFloat(m.posElOf(b)); }
+    window.deselectAll(); window.selectBlock?.(b.id); window.showShapeProperties?.(b); b.scrollIntoView({ block: 'center' }); return b.id;
+  }, [type, float]);
+}
+/* 윤곽 표본(화면 좌표 → 캔버스 px) */
+const outline = (page, id, n) => page.evaluate(([i, n]) => {
+  const b = document.getElementById(i), el = b?.querySelector('svg :is(polygon,path,rect,ellipse,circle)'); if (!el) return null;
+  const sc = parseFloat((document.getElementById('canvas-scaler')?.style.transform || '').match(/scale\(([^)]+)\)/)?.[1] || '1');
+  const m = el.getScreenCTM(), L = el.getTotalLength(), pts = [];
+  for (let k = 0; k < n; k++) { const p = el.getPointAtLength((L * k) / n); pts.push([(m.a * p.x + m.c * p.y + m.e) / sc, (m.b * p.x + m.d * p.y + m.f) / sc]); }
+  return { tag: el.tagName, pts };
+}, [id, n]);
+function dist(newPts, oldPts, d) {
+  const ds = newPts.map(([x, y]) => Math.min(...oldPts.map(([u, v]) => Math.hypot(x - u, y - v))));
+  const ok = ds.filter((v) => Math.abs(v - Math.abs(d)) <= 1.5).length / ds.length;
+  return { ok: Math.round(ok * 100) / 100, min: Math.round(Math.min(...ds) * 10) / 10, max: Math.round(Math.max(...ds) * 10) / 10 };
+}
+async function offset(page, id, d) {
+  /* 별·다각형은 지금 Offset 줄 자체가 안 그려짐(prop-shape.js:305 사각·원만) · 흐름 = 단추 막힘 → 칸·단추 없거나 막히면 누르지 않음(30s 기다림 0) */
+  const st = await page.evaluate(() => { const f = document.getElementById('shape-offset-d'), b = document.getElementById('shape-offset-apply');
+    return { field: !!f, btn: !!b, off: !!b && (b.disabled || b.getAttribute('aria-disabled') === 'true') }; });
+  if (!st.field || !st.btn || st.off) return page.evaluate((i) => ({ n: document.querySelectorAll('#canvas .shape-block').length, newId: null, st: 'no-row-or-blocked' }), id);
+  const k = await page.evaluate(() => { const e = document.getElementById('shape-offset-d'), c = e?.closest('#panel-right .prop-section[data-sec]'); return c?.dataset.sec === 'special' || c?.dataset.sec === 'content' || c?.dataset.sec === 'kind' ? 'component' : 'design'; });
+  await rpTabFor(page, '#shape-offset-d', k);
+  const f = page.locator('#shape-offset-d'); await f.scrollIntoViewIfNeeded(); await f.click(); await page.keyboard.press('Meta+a'); await page.keyboard.type(String(d)); await page.keyboard.press('Enter');
+  const before = await page.evaluate(() => new Set([...document.querySelectorAll('#canvas .shape-block')].map((e) => e.id)).size);
+  await page.locator('#shape-offset-apply').click({ timeout: 3000 }).catch(() => {}); await raf(page);
+  return page.evaluate((i) => { const all = [...document.querySelectorAll('#canvas .shape-block')]; const sel = document.querySelector('#canvas .shape-block.selected');
+    return { n: all.length, newId: sel && sel.id !== i ? sel.id : null }; }, id);
+}
+
+test.beforeEach(async ({ page }) => { await page.setViewportSize({ width: 1600, height: 1100 }); });
+
+for (const type of ['rectangle', 'ellipse', 'star', 'polygon']) {
+  for (const d of [10, -6]) {
+    test(`#259 ${type} d=${d} = 제 윤곽 따라 ${Math.abs(d)}px ${d > 0 ? '밖' : '안'} · 새 도형 하나 · 원본 무변`, async ({ page }) => {
+      const errs = await bootApp(page); await page.evaluate(() => { window.addSection(); });
+      const id = await shape(page, type);
+      const orig = await outline(page, id, 400);
+      expect(orig, `[전제] ${type} 윤곽 요소`).not.toBe(null);
+      const html0 = await page.evaluate((i) => document.getElementById(i).outerHTML, id);
+      const r = await offset(page, id, d);
+      const html1 = await page.evaluate((i) => document.getElementById(i)?.outerHTML ?? null, id);
+      expect.soft(html1, `★${type} 원본 무변(바이트)`).toBe(html0);
+      expect.soft(r.newId, `★${type} d=${d} 새 도형 하나 생김(지금 사각·원만)`).not.toBe(null);
+      if (r.newId) {
+        const nw = await outline(page, r.newId, 200);
+        const m = dist(nw.pts, orig.pts, d);
+        console.log('OFFSET', type, d, orig.tag, nw.tag, JSON.stringify(m));
+        expect.soft(m.ok >= 0.9, `★${type} d=${d} 새 윤곽 표본 90%+ = 원본 윤곽에서 ${Math.abs(d)}±1.5px(지금 ${m.ok} · ${m.min}~${m.max})`).toBe(true);
+        expect.soft(m.min >= Math.abs(d) - 1.5, `★${type} d=${d} 새 윤곽이 원본에 ${Math.abs(d)}px 보다 가깝게 붙은 점 0(지금 최소 ${m.min})`).toBe(true);
+      }
+      expect.soft(errs, errs.join(' | ')).toEqual([]);
+    });
+  }
+}
+
+test('#259 [지킴] 흐름 도형 = 알림 · 새 도형 0', async ({ page }) => {
+  const errs = await bootApp(page); await page.evaluate(() => { window.addSection(); });
+  const id = await shape(page, 'star', false);
+  const n0 = await page.evaluate(() => document.querySelectorAll('#canvas .shape-block').length);
+  const r = await offset(page, id, 10);
+  expect(r.n, '[지킴] 흐름 도형 Offset = 새 도형 0(알림)').toBe(n0);
+  expect.soft(errs, errs.join(' | ')).toEqual([]);
+});
