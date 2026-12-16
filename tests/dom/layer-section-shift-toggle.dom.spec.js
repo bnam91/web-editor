@@ -5,7 +5,7 @@
  *   L2 ⇧: s1 클릭 → s3 ⇧ ⇒ s1·s2·s3 · s2 ⇧ ⇒ s1·s2(줄이기) · L4 머리 빈 자리 ⇧ 도 같다 · L5 ⌘ 뒤 ⇧ = s4 ⌘ 로 넣은 것 둠
  * 진짜 마우스(레이어 줄 실클릭). 블럭 줄 쪽은 layer-shift-range. */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const SEC = (id) => `<div class="section-block" id="${id}" data-section="1" data-name="${id}" style="background:#fff;"><div class="section-hitzone"></div>
   <div class="section-inner"><div class="gap-block" data-type="gap" style="height:120px"></div></div></div>`;
@@ -20,7 +20,7 @@ const head = (page, i) => page.locator('#layer-panel-body .layer-section-header'
 const picked = (page) => page.evaluate(() => [...document.querySelectorAll('#canvas .section-block.selected')].map((s) => s.id).sort());
 async function clickHead(page, i, mod) {
   // 사람처럼 «이름 글자»를 누른다(이름 click 은 머리와 별 갈래 — 둘 다 같은 토글이어야 한다)
-  const box = await head(page, i).locator('.layer-section-name').boundingBox();
+  const box = await waitStableRect(page, '#layer-panel-body .layer-section-header .layer-section-name', { index: i }).then((r) => ({ x: r.left, y: r.top, width: r.width, height: r.height }));   // #39 누름 = 멈춘 뒤(머리마다 이름 하나)
   const x = box.x + Math.min(10, box.width / 2), y = box.y + box.height / 2;
   if (mod) await page.keyboard.down(mod);
   await page.mouse.click(x, y);
@@ -60,8 +60,8 @@ test('L5 ⌘ 뒤 ⇧ — s1 클릭 · s4 ⌘ · s2 ⇧ = s1·s2·s4', async ({ p
 test('L4 머리 빈 자리(이름 밖) ⇧클릭도 범위', async ({ page }) => {
   await boot(page);
   await clickHead(page, 0);
-  const box = await head(page, 2).boundingBox();
-  const nm = await head(page, 2).locator('.layer-section-name').boundingBox();
+  const box = await waitStableRect(page, '#layer-panel-body .layer-section-header', { index: 2 }).then((r) => ({ x: r.left, y: r.top, width: r.width, height: r.height }));   // #39 누름 = 멈춘 뒤
+  const nm = await waitStableRect(page, '#layer-panel-body .layer-section-header .layer-section-name', { index: 2 }).then((r) => ({ x: r.left, y: r.top, width: r.width, height: r.height }));
   const x = Math.max(box.x + 2, nm.x - 4), y = box.y + box.height / 2;   // 이름 «앞»(chevron 과 이름 사이 또는 들여쓰기)
   await page.keyboard.down('Shift'); await page.mouse.click(x, y); await page.keyboard.up('Shift');
   await expect.poll(() => picked(page)).toEqual(['s1', 's2', 's3']);

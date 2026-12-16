@@ -33,7 +33,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
-const { ROOT, bootApp } = require('./_root-harness.js');
+const { ROOT, bootApp, waitStableRect } = require('./_root-harness.js');
 
 const ID_FILES = ['js/image-handling.js', 'js/inspector.js'];
 const MENU = '#insp-row-ctx-menu';
@@ -99,7 +99,10 @@ const rowLoc = (page, label) => page.locator('#inspector-stats-body > .insp-sect
 
 /** «실제 마우스»로 그 요소 가운데를 누른다(오른쪽/왼쪽). */
 async function mouseOn(page, loc, button) {
-  const b = await loc.boundingBox();
+  await loc.waitFor();   // #39 누름 = 멈춘 뒤 — loc 꼴이라 선택자 대신 그 요소에 잠깐 id 표(차림 아님 · 누른 뒤 뗌)
+  const tag = `p39-${Date.now()}`; await loc.evaluate((e, t) => { e.dataset.p39 = t; }, tag);
+  const b = await waitStableRect(page, `[data-p39="${tag}"]`).then((r) => ({ x: r.left, y: r.top, width: r.width, height: r.height }));
+  await loc.evaluate((e) => { delete e.dataset.p39; });
   expect(b, '전제: 누를 요소의 화면 사각형').toBeTruthy();
   await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2, { button });
 }

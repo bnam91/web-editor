@@ -7,7 +7,7 @@
  *   ② 프레임 IAL 켜면 폭이 바뀜(흐름에선 max-width:100% 가 깎던 px 폭이 떠서 풀림 · 796→860) — FigCraft/Figma: IAL 은 크기 안 바꿈
  * 빨강 기대: f93500071 = A1 · B1(여섯 블럭) · W1 빨강 / A0(음성대조) 초록. */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const BLUE = /45, 111, 232/;
 async function make(page, mk) {
@@ -23,7 +23,7 @@ async function make(page, mk) {
   }, mk);
 }
 async function pick(page, id) {
-  const r = await page.evaluate((id) => { const b = document.getElementById(id).getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + Math.min(b.height / 2, 30) }; }, id);
+  const r = await waitStableRect(page, `[id="${id}"]`).then((b) => ({ x: b.left + b.width / 2, y: b.top + Math.min(b.height / 2, 30) }));   // #39 누름 = 멈춘 뒤
   await page.mouse.click(r.x, r.y);
   await page.waitForSelector('#panel-right [aria-label="Ignore Auto Layout"]', { state: 'visible' });
 }

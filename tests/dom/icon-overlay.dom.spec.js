@@ -4,7 +4,7 @@
  * ★대조 I0(같은 판): 안 띄운 아이콘의 정렬 버튼은 margin auto — 떠 있을 때 정렬이 margin 을 덮지 못하게 한 가드(I3)가 «이 줄을» 잰다.
  * ★양성대조: GD1001_ROOT=<36cbe872 체크아웃> → I1~I4 는 버튼 없음으로 «전제에서 지는» 약한 빨강, I0·M0 은 초록. 변이 둘은 커밋 본문. */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const SVG = '<svg viewBox="0 0 24 24"><rect x="0" y="0" width="24" height="24" fill="currentColor"/></svg>';
 
@@ -29,7 +29,7 @@ const geo = (page) => page.evaluate(() => { const sec = document.getElementById(
   return { x: Math.round((b.left - s.left) / k), y: Math.round((b.top - s.top) / k), float: g.dataset.overlayBlock === 'true',
            parent: g.parentElement.id || g.parentElement.className, ml: g.style.marginLeft, mr: g.style.marginRight, ox: g.dataset.offsetX, oy: g.dataset.offsetY }; });
 async function openPanel(page) {
-  const [x, y] = await page.evaluate(() => { const r = document.getElementById('iI').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  const { cx: x, cy: y } = await waitStableRect(page, '#iI');   // #39 누름 = 멈춘 뒤
   await page.mouse.click(x, y); await page.waitForTimeout(250);
 }
 const toggle = async (page) => { await page.click('#icn-float-toggle'); await page.waitForTimeout(250); };
@@ -100,7 +100,7 @@ test('I4 ★끌면 움직이고 #icn-x-number 가 따라간다', async ({ page }
   await setup(page);
   await openPanel(page); await toggle(page);
   const g0 = await geo(page);
-  const [x, y] = await page.evaluate(() => { const r = document.getElementById('iI').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  const { cx: x, cy: y } = await waitStableRect(page, '#iI');   // #39 누름 = 멈춘 뒤
   await page.mouse.move(x, y); await page.mouse.down();
   for (let i = 1; i <= 8; i++) await page.mouse.move(x + i * 6, y + i * 5);
   await page.mouse.up(); await page.waitForTimeout(150);
@@ -120,7 +120,7 @@ test('I5 ★저장·다시 열기 뒤에도 떠 있고 자리 그대로, 끌린�
   await page.evaluate(() => document.getElementById('iS').scrollIntoView({ block: 'start' }));
   const g1 = await geo(page);
   expect({ float: g1.float, x: g1.x, y: g1.y }).toEqual({ float: true, x: g0.x, y: g0.y });
-  const [x, y] = await page.evaluate(() => { const r = document.getElementById('iI').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  const { cx: x, cy: y } = await waitStableRect(page, '#iI');   // #39 누름 = 멈춘 뒤
   await page.mouse.move(x, y); await page.mouse.down();
   for (let i = 1; i <= 8; i++) await page.mouse.move(x + i * 6, y + i * 5);
   await page.mouse.up(); await page.waitForTimeout(150);

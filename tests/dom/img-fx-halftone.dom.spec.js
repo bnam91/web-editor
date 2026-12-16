@@ -9,7 +9,7 @@
  * 양성대조: _patches/halftone-CTL.patch(applyHalftone 이 굽지 않고 덮개만 치움) → H1~H4 빨강 · H5 초록.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 const { addFx } = require('./_fx-add.js');   // ★기대 바뀜(332 · 탑 261201): Effects 더하기 = 머리 ＋ → 종류 메뉴(옛 «효과 추가…» select 걷음)
 /* captureTruth(PNG 길)는 electronAPI.captureSectionCdp 로 찍는다 — 하네스 electronAPI 는 «모든 키가 함수»인 Proxy 라 그대로 두면 null → base64,null → ci.onerror(Event).
    CDP Page.captureScreenshot 으로 갈아 끼운다(slide-frame-cells wireCdp 꼴 · 지디 Electron 전수 261122 «page.evaluate: Event» 11건 = 이 배선 빠짐). */
@@ -42,7 +42,7 @@ async function scene(page) {
   return errs;
 }
 async function openPanel(page) {
-  const xy = await page.evaluate(() => { const e = document.getElementById('abH'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  const xy = await waitStableRect(page, '#abH', { center: true }).then((r) => [r.cx, r.cy]);   // #39 누름 = 가운데로 · 멈춘 뒤
   await page.mouse.click(xy[0], xy[1]); await raf(page);
   await page.evaluate(() => { const ab = document.getElementById('abH'); if (!document.getElementById('asset-fx-add')) { window.selectBlock?.('abH'); window.showAssetProperties?.(ab); } });
   await page.waitForFunction(() => !!document.getElementById('asset-fx-add'), null, { timeout: 5000 });

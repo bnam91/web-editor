@@ -11,7 +11,7 @@
  * ⛔이 자가 안 재는 것: dataset.height 를 읽는 소비자 전수(원문 ⑴ · :73 하나는 읽어 봄 · 블럭 공통 길은 안 셌다) · 저장본·다시 열기 뒤(앱으로 쟀다) · prop-laurel.js:20 이 지우는 패널 길 · 손잡이 끌기(칸을 안 따른다 · 범위 밖).
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 const { clickAt } = require('./_click-at.js');
 
 const SEC = '<div class="section-block" data-section="1" id="sL"><div class="section-hitzone"></div><div class="section-inner"></div></div>';
@@ -71,7 +71,7 @@ async function panelOnTwoGrouped(page) {
     window.deselectAll?.();
     return out;
   }, SEC);
-  const mid = (id) => page.evaluate((i) => { const q = document.getElementById(i).getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2]; }, id);
+  const mid = (id) => waitStableRect(page, `[id="${id}"]`).then((q) => [q.cx, q.cy]);   // #39 누름 = 멈춘 뒤
   const LAUREL = { sel: '.laurel-block' };
   let [ax, ay] = await mid(ids[0]); let [bx, by] = await mid(ids[1]);
   await clickAt(page, ax, ay, LAUREL);
@@ -87,7 +87,7 @@ async function panelOnTwoGrouped(page) {
   return ids;
 }
 async function typeInto(page, field, v) {
-  const [x, y] = await page.evaluate((f) => { const i = document.getElementById('msp-' + f); const q = i.getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2]; }, field);
+  const [x, y] = await waitStableRect(page, '#msp-' + field).then((q) => [q.cx, q.cy]);   // #39 누름 = 멈춘 뒤
   await clickAt(page, x, y, { sel: '#msp-' + field });
   await page.keyboard.press('Meta+a'); await page.keyboard.type(String(v)); await page.keyboard.press('Enter');
   await page.waitForFunction(([f, val]) => document.getElementById('msp-' + f)?.value === String(val), [field, v]);
@@ -195,7 +195,7 @@ async function grouped(page, cells) {
     });
     window.deselectAll?.();
   }, [SEC, cells]);
-  const mid = (id) => page.evaluate((i) => { const q = document.getElementById(i).getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2]; }, id);
+  const mid = (id) => waitStableRect(page, `[id="${id}"]`).then((q) => [q.cx, q.cy]);   // #39 누름 = 멈춘 뒤
   const LAUREL = { sel: '.laurel-block' };
   const [ax, ay] = await mid('lA'); const [bx, by] = await mid('lB');
   await clickAt(page, ax, ay, LAUREL);
@@ -209,7 +209,7 @@ async function grouped(page, cells) {
 }
 /** se 손잡이를 화면 좌표로 끈다 · path = [[dx, dy], …] 마지막 점에서 놓는다 */
 async function dragSE(page, path) {
-  const [x, y] = await page.evaluate((sel) => { const q = document.querySelector(sel).getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2]; }, SE);
+  const [x, y] = await waitStableRect(page, SE).then((q) => [q.cx, q.cy]);   // #39 누름 = 멈춘 뒤
   await page.mouse.move(x, y); await page.mouse.down();
   for (const [dx, dy] of path) await page.mouse.move(x + dx, y + dy, { steps: 4 });
   await page.mouse.up();

@@ -10,7 +10,7 @@
  * W5 ★덤 — 손잡이(#ss-handles-overlay) 위 휠 → #canvas-wrap 팬(scrollTop 바뀜)
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
 async function scene(page) {
@@ -34,7 +34,9 @@ async function scene(page) {
 /* «넘친 저장값» = 현빈 사본 꼴(style·dataset.width 가 그리는 상한보다 큼 · 오버레이 아님) */
 const stale = (page, id, extra = 300) => page.evaluate(([id, extra]) => { const e = document.getElementById(id); const w = Math.round((q => { const cs = getComputedStyle(q); return q.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); })(e.parentElement)) + extra; e.style.width = w + 'px'; e.dataset.width = String(w); return w; }, [id, extra]);
 const pick = async (page, id) => { await page.evaluate((id) => { window.selectBlock(id); window.showHandlesFor?.(document.getElementById(id)); document.activeElement?.blur?.(); }, id); await raf(page); };
-const hp = (page, dir) => page.evaluate((d) => { const h = document.querySelector(`#ss-handles-overlay [data-tbx-dir="${d}"]`); if (!h || getComputedStyle(h).display === 'none') return null; const q = h.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; }, dir);
+const hp = async (page, dir) => { const sel = `#ss-handles-overlay [data-tbx-dir="${dir}"]`;   // #39 누름 = 멈춘 뒤(없음·숨김 = null 그대로)
+  if (!(await page.evaluate((s) => { const h = document.querySelector(s); return !!h && getComputedStyle(h).display !== 'none'; }, sel))) return null;
+  const q = await waitStableRect(page, sel); return [q.cx, q.cy]; };
 async function drag(page, dir, dx, dy) {
   const p = await hp(page, dir); expect(p, `[전제] ${dir} 손잡이`).toBeTruthy();
   expect(await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.dataset?.tbxDir || null, p), `[전제] 누를 점 임자 = ${dir}`).toBe(dir);

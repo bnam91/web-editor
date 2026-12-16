@@ -13,7 +13,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --retries=0 tests/dom/ial-width-keep.dom.spec.js
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 
 /* 지디 (가) — 켬 → 끔 왕복에서 허용하는 차 = IAL 이 «돌아갈 자리» 기억용으로 부모 section-inner 에 새로 단 id="anchor_*" 하나뿐(옛 동작 · 그 밖 바이트 같음) */
 const newAnchors = (a, b) => [...b.matchAll(/ id="(anchor_[^"]*)"/g)].map((m) => m[1]).filter((id) => !a.includes(`id="${id}"`));
@@ -131,7 +131,7 @@ test('V7 손잡이로 폭 끌고 끔 = 폭 노트 남음 0', async ({ page }) =>
   await page.evaluate(() => { const tb = document.querySelector('#tfW .text-block'); window.selectBlock?.(tb.id || 'tfW'); window.showTextProperties(tb); });
   const h = page.locator('[data-tf-resize-dir="se"]');
   await expect(h, '[전제] 떠 있는 글 모서리 손잡이').toHaveCount(1, { timeout: 5000 });
-  const hb = await h.boundingBox();
+  const hb = await waitStableRect(page, '[data-tf-resize-dir="se"]').then((b) => ({ x: b.left, y: b.top, width: b.width, height: b.height }));   // #39 누름 = 멈춘 뒤
   await page.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2); await page.mouse.down();
   await page.mouse.move(hb.x + hb.width / 2 + 60, hb.y + hb.height / 2, { steps: 6 }); await page.mouse.up(); await raf(page);
   await toggle(page);

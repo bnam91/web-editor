@@ -11,7 +11,7 @@
  * 안 잰 것: 회전한 그림의 고스트 각 · 영상 에셋(고스트 안 만듦) · 실앱(일렉트론).
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 /* 대기는 «조건»으로만(tests/unit/dom-fixed-wait-census W3) — f2 = 두 프레임 · until = 기대 상태를 최대 2초 기다린 뒤 «그래도» 단언한다(안 서면 단언이 제 말로 빨개진다). */
 const f2 = (p) => p.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -66,7 +66,7 @@ test('G1 섹션 에셋 — 실더블클릭 · 폭 ×2 → 틀 밖에 흐린 고�
   await page.evaluate((id) => document.getElementById(id).scrollIntoView({ block: 'center' }), ids.a1); await page.mouse.move(2, 2); await f2(page);
   const p0 = await pix(page, ...await outside(page, ids.a1));
   expect(blueish(p0), `[전제] 편집 전 틀 밖은 바탕 ${p0}`).toBe(false);
-  const c = await page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, ids.a1);
+  const c = await waitStableRect(page, `[id="${ids.a1}"]`).then((r) => ({ x: r.cx, y: r.cy }));   // #39 누름 = 멈춘 뒤
   await page.mouse.click(c.x, c.y); await until(page, (id) => document.getElementById(id).classList.contains('selected'), ids.a1);
   await page.mouse.dblclick(c.x, c.y); await until(page, (id) => document.getElementById(id).classList.contains('img-editing'), ids.a1);
   expect(await page.evaluate((id) => document.getElementById(id).classList.contains('img-editing'), ids.a1), '[전제] 더블클릭으로 편집 모드').toBe(true);

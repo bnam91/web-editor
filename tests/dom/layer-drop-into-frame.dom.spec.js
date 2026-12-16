@@ -4,7 +4,7 @@
  *   자유 프레임 = 들어온 것만 기존 자식 바닥+16 · 가로 가운데 · ⌘Z 한 단계 · 프레임만(그룹 줄 = 표시선 없음) · 다중 = 거절
  * 진짜 HTML5 끌기(locator.dragTo — 선례 frame-abs-coords-layer-drop) */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 
 async function setup(page) {
   await page.setViewportSize({ width: 1600, height: 1300 });
@@ -126,9 +126,9 @@ test('L3b ⌘Z 단계 — 넣기 → 빼기 → ⌘Z = P 안 · 다시 ⌘Z = �
 /* 리뷰 ❸: 캔버스 넣기도 push-before 뿐이라 «캔버스로 넣고 → 다음 동작 → ⌘Z 한 번»이 둘을 되돌렸다(L3b 꼴이 캔버스에 남음) */
 test('L3c 캔버스로 넣기 → 레이어 빼기 → ⌘Z = P 안(두 길 같은 기록)', async ({ page }) => {
   await setup(page);
-  const ctr = (id) => page.evaluate((id) => { const e = document.getElementById(id); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + Math.min(60, r.width / 2), r.top + r.height / 2]; }, id);
+  const ctr = (id) => waitStableRect(page, `[id="${id}"]`, { center: true }).then((r) => [r.left + Math.min(60, r.width / 2), r.top + r.height / 2]);   // #39 누름 = 가운데로 · 멈춘 뒤
   const a = await ctr('TF'); await page.mouse.click(a[0], a[1]); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-  const from = await ctr('TF'); const to = await page.evaluate(() => { const r = document.getElementById('P').getBoundingClientRect(); return [r.left + r.width * 0.7, r.top + r.height * 0.7]; });
+  const from = await ctr('TF'); const to = await waitStableRect(page, '[id="P"]').then((r) => [r.left + r.width * 0.7, r.top + r.height * 0.7]);
   await page.mouse.move(from[0], from[1]); await page.mouse.down();
   for (let i = 1; i <= 12; i++) { await page.mouse.move(from[0] + (to[0] - from[0]) * i / 12, from[1] + (to[1] - from[1]) * i / 12); await page.evaluate(() => new Promise((r) => requestAnimationFrame(r))); }
   await page.mouse.up();

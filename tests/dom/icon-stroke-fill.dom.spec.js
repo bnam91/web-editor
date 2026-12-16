@@ -12,7 +12,7 @@
  * 양성대조: _patches/icon-stroke-fill-CTL.patch(applyIconStroke·msNameFor 걷음) → I1·I3·I4 빨강 · I2 초록 · (실측) icon-child-stroke-CTL(자식 stroke-width 안 봄) → I5 빨강 · icon-feather-search-CTL(세트 목록 폴백 걷음) → I6 빨강.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 /* captureTruth(PNG 길)는 electronAPI.captureSectionCdp 로 찍는다 — 하네스 electronAPI 는 «모든 키가 함수»인 Proxy 라 그대로 두면 null → base64,null → ci.onerror(Event).
    CDP Page.captureScreenshot 으로 갈아 끼운다(slide-frame-cells wireCdp 꼴 · 지디 Electron 전수 261122 «page.evaluate: Event» 11건 = 이 배선 빠짐). */
 async function wireCdp(page) {
@@ -42,7 +42,7 @@ async function scene(page, name, svg) {
     window.clearHistory?.();
   }, { name, svg, out: MS_OUT });
   await waitZoomSettled(page, 100);
-  const xy = await page.evaluate(() => { const e = document.getElementById('icI'); e.scrollIntoView({ block: 'center' }); const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; });
+  const xy = await waitStableRect(page, '#icI', { center: true }).then((r) => [r.cx, r.cy]);   // #39 누름 = 가운데로 · 멈춘 뒤
   await page.mouse.click(xy[0], xy[1]); await raf(page);
   await page.evaluate(() => { if (!document.getElementById('icn-size-number')) window.showIconifyProperties?.(document.getElementById('icI')); });
   await page.waitForFunction(() => !!document.getElementById('icn-size-number'), null, { timeout: 5000 });

@@ -8,7 +8,7 @@
  * ⛔고정 대기 0(waitForFunction · expect.poll) · 누름 점 = 단추·칸 자신 · 블럭 = 늘 id 로 다시 찾음(⌘Z 뒤 노드 바뀜)
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 /* ★기대 바뀜(366 C 차례 5 · Component 몸 ③~⑥ · 현빈 13086 짝 빨강 · 근거 _panel-frame.js:150 · 지디 12455 · 현빈 12829) — comp 절(content·kind·special) 칸은 Component 탭에서만 보임 ⇒ 누르기 전 탭을 연다 */
 const compTab = async (page) => { await page.locator('#panel-right .prop-panel-tabs [data-rp-tab="component"]').click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); };
 
@@ -30,8 +30,9 @@ async function setup(page, preset) {
   return errs;
 }
 /** 패널 열기 = 글 칸 한 번 클릭(사람 길) → 아이콘 텍스트 패널이 섬 */
+const itbSel = async (page, k) => `[id="${await page.evaluate(() => window.__itbId)}"] ${k}`;   // #39 누름 = 멈춘 뒤 — 그 아이콘글 블럭 안 조각
 async function openPanel(page) {
-  const p = await page.evaluate(() => { const r = window.__itb.querySelector('.itb-text').getBoundingClientRect(); return [r.left + 6, r.top + r.height / 2]; });
+  const p = await waitStableRect(page, await itbSel(page, '.itb-text')).then((r) => [r.left + 6, r.top + r.height / 2]);
   await page.mouse.click(p[0], p[1]);
   await page.waitForFunction(() => !!document.getElementById('itb-icon-size-number'), null, { timeout: 10000 });
 }
@@ -90,7 +91,7 @@ test('I4 옛 파일 꼴 패널만 열기 → 블럭 바이트 · dataset 키 무
 
 test('I5 캔버스 더블클릭 길 그대로 — 팝오버 · 고름 → imgSrc svg', async ({ page }) => {
   const errs = await setup(page);
-  const c = await page.evaluate(() => { const r = window.__itb.querySelector('.itb-icon').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  const c = await waitStableRect(page, await itbSel(page, '.itb-icon')).then((r) => [r.cx, r.cy]);
   await page.mouse.dblclick(c[0], c[1]);
   await page.waitForFunction(() => !!document.querySelector('#grd-ifg-iconpop .grd-ifg-iconpop-grid button'));
   await page.click('#grd-ifg-iconpop .grd-ifg-iconpop-grid button');
