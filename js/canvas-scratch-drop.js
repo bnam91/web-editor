@@ -167,6 +167,19 @@ function _classifyDrop(clientX, clientY) {
     return { kind: 'slide', block: sld };
   }
 
+  /* #143 NEWGRID-PARITY-SCRATCH-DROP-01(PARITY 53) — 새 그리드 칸 위 = 그 칸 «안» 놓은 자리에(옛 그리드 결).
+     아래 rowLike 보다 먼저 — 칸도 .frame-block 이라 거기 걸리면 «섹션 몸 사이»(칸 밖)로 들어갔다. 칸 안 블럭 위면 가장 안쪽 칸.
+     ★안 고른 프레임은 속이 포인터를 안 받아(.frame-block:not(.selected) *) elementFromPoint 가 호스트를 집는다 → 칸 사각형으로 찾는다(위 슬라이드 칸과 같은 꼴) · 칸 사이 틈 = 칸 0 → 옛 길 */
+  let fgCell = hit.closest('.frame-block[data-grid-cell="true"]');
+  if (!window.isFrameGridCell?.(fgCell)) {
+    const fgHost = hit.closest('.frame-block[data-layout="grid"]');
+    fgCell = fgHost ? [...fgHost.children].find((k) => { if (!window.isFrameGridCell?.(k)) return false; const r = k.getBoundingClientRect(); return clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom; }) || null : null;
+  }
+  if (fgCell && fgCell.closest('#canvas-scaler')) {
+    const cellSec = fgCell.closest('.section-block');
+    if (cellSec) return { kind: 'insert', sec: cellSec, inner: fgCell, after: window.getDragAfterElement?.(fgCell, clientY) ?? null };
+  }
+
   // 섹션 안에 있는가
   const sec = hit.closest('.section-block');
   if (!sec || !sec.closest('#canvas-scaler')) {
@@ -561,7 +574,7 @@ function commitScratchDropAt(clientX, clientY, src, opts = {}) {
       decision.inner.appendChild(row);
     }
     // 풀-블리드 width 먼저 적용 → 그 다음 aspect 비율로 height 계산해야 정확
-    reapplyPadX(decision.inner);
+    reapplyPadX(decision.inner.closest('.section-merged-part, .section-inner') || decision.sec);   // #143 — inner 가 새 그리드 칸이면 칸에 padX 를 박지 않고 그 섹션 몸 것만(replace 갈래와 같은 꼴)
     applyScratchWidth(block);   // ★스크래치 표시폭(옵트인) — 반드시 applyAspectSync 앞
     applyAspectSync(block);
     window.bindBlock?.(block);
