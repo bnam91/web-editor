@@ -96,25 +96,4 @@ test('R2b [빨] #25 섞인 고름(TF 밖 + B 안) → TF 를 B 줄 위 띠로 = 
   expect(after, `#25 R2b 섞인 고름 B 줄 위 = B 높이에 TF 위 B(처음 ${before.join(',')} → 지금 ${after.join(',')} · DOM ${dom} · 이력 «${hist}» · 기대 C,B,TF,A = 원래 레이어 차례 B 위 TF)`).toEqual(['C', 'B', 'TF', 'A']);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
-/* R3 [빨?] (지디 판 ⓐ 261217 · #25·#359 덧 · 탑) 같은 부모 셋 고름 → 가운데 끌기 = 고른 것끼리 원래 레이어 차례
- *   장면 = setup + P 넷째 자식 D(DOM A,B,C,D → 레이어 D,C,B,A) · A·B·C 고름(A 누름 · B·C ⌘누름) → B 줄을 D 줄 위 띠로 끌어 놓기
- *   기대 = 고른 셋이 원래 레이어 차례(C,B,A) 그대로 D 위로 → P 레이어 C,B,A,D (끈 줄 B 먼저 = B,C,A,D 아님 · B 하나만 = B,D,C,A 아님) */
-test('R3 [빨?] #25·#359 같은 부모 A·B·C 고름 → B 를 D 줄 위로 끌기 = 원래 레이어 차례(레이어 C,B,A,D)', async ({ page }) => {
-  const errs = await setup(page);
-  await page.evaluate(() => { const P = document.getElementById('P'); P.insertAdjacentHTML('beforeend', '<div class="frame-block" id="D" data-offset-x="320" data-offset-y="60" style="position:absolute;left:320px;top:60px;width:200px;height:150px;background:#c0c"></div>'); window.rebindAll(); window.deselectAll(); window.clearHistory?.(); });
-  await expand(page); await raf(page); await mark(page);
-  const before = await pRows(page);
-  expect(before, '[전제] P 레이어 줄 = D,C,B,A').toEqual(['D', 'C', 'B', 'A']);
-  await page.locator(L('row-A')).click(); await raf(page);
-  await page.keyboard.down('Meta'); await page.locator(L('row-B')).click(); await page.locator(L('row-C')).click(); await page.keyboard.up('Meta'); await raf(page); await mark(page);
-  const sel = await page.evaluate(() => ['A', 'B', 'C', 'D'].filter((i) => document.getElementById(i).classList.contains('selected')));
-  expect(sel, '[전제] 레이어 ⌘누름으로 A·B·C 셋 고름(D 안 고름)').toEqual(['A', 'B', 'C']);
-  await page.evaluate(() => { window.__lbl = []; const o = window.pushHistory; window.pushHistory = function (l) { window.__lbl.push(String(l)); return o.apply(this, arguments); }; });
-  await page.locator(L('row-B')).dragTo(page.locator(L('row-D')), { targetPosition: { x: 30, y: 2 } }); await raf(page);
-  const dom = await page.evaluate(() => [...document.getElementById('P').children].map((e) => e.id).join(',')), hist = await page.evaluate(() => window.__lbl.join('|'));
-  await expand(page); await raf(page); await mark(page);
-  const after = await pRows(page);
-  expect(await page.evaluate(() => ['A', 'B', 'C', 'D'].map((i) => document.getElementById(i)?.parentElement?.id)), '[전제] A·B·C·D 그대로 P 자식').toEqual(['P', 'P', 'P', 'P']);
-  expect(after, `#25·#359 R3 같은 부모 셋 B 끌어 D 위 = 원래 레이어 차례(처음 ${before.join(',')} → 지금 ${after.join(',')} · DOM ${dom} · 이력 «${hist}» · 기대 C,B,A,D)`).toEqual(['C', 'B', 'A', 'D']);
-  expect(errs, errs.join(' | ')).toEqual([]);
-});
+/* R3(같은 부모 A·B·C 고름 B 를 D 위) 걷음 — 같은 부모 줄 끌기 = 줄 차례 바꾸기 처리기 길 = #359 몫 · rp-359 V4·V5(f5 · 같은 부모 다중 · 원래 쌓임 지킴)가 잼 (탑 261217) */
