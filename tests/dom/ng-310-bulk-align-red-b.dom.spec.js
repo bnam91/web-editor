@@ -47,7 +47,7 @@ async function pickHost(page, host) {   // 굳힘(pos 청): 고름 비움 → �
   for (let n = 0; n < 3 && !(await on()); n++) {
     await page.evaluate((h) => { window.deselectAll(); window._activeFrame = null; document.getElementById(h).scrollIntoView({ block: 'center', behavior: 'instant' }); }, host); await frames2(page);
     const p = await page.evaluate((host) => { const b = document.getElementById(host).getBoundingClientRect(); return { x: b.left + 3, y: b.top + 3 }; }, host);
-    await page.waitForTimeout(400); await page.mouse.click(p.x, p.y); await frames2(page);
+    await frames2(page); await frames2(page); await page.mouse.click(p.x, p.y);   // 고정 대기 0(census) — 두 프레임 = 앞 누름과 겹침(dblclick) 안 읽힘 await frames2(page);
   }
   if (!(await on())) { await page.evaluate((h) => { const e = document.getElementById(h); window.deselectAll(); e.classList.add('selected'); window._activeFrame = e; window.showFrameProperties(e); }, host); await frames2(page); }
   expect(await on(), '[전제] 새 그리드 호스트 고름').toBe(true);
