@@ -2,7 +2,7 @@
  *
  * 꼴: 머리 줄 [Grid picker | 열 N] [​ | 행 M] [접기 끝 슬롯] + 접히는 몸 .grid-picker(8열 칸 고르개 · 고른 범위 = .active)
  * 동작 = _helpers.js buildGridPicker 그대로(살아있는 칸 술어·칠하기·cur) — 이 파일은 겉(숫자 두 칸·접기)만 더한다.
- * ⛔새 저장 키 0 · 지금 부르는 곳 0(가족 ②⑥⑦·30·31·41·44 가 들어올 때 옮김 · 옛 grd-grid-picker 등 무변)
+ * ⛔새 저장 키 0 · 부르는 곳 = 새 그리드(prop-frame ss-grid · #198) · 심플 카드(prop-simple-card cvb-grid · #198) · 표(prop-table tbl-grid · #214) · 옛 grd-grid-picker 등 무변
  */
 import { buildGridPicker, wireNumberScrub } from './_helpers.js';
 

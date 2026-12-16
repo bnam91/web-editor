@@ -2,7 +2,8 @@ import { propPanel, state } from '../globals.js';
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 import { fillSectionHTML } from './_fill-section.js';   // C7 13320 — 표준 Fill 공용
 import { strokeSectionHTML, wireStrokeSection, STROKE_POP_WHY, edgeSelectHTML, wireEdgeSelect } from './_stroke-section.js';
-import { parseRatio, parseRatioStrict, noticeRatioRejected, blockHeaderHTML, disclosureSectionHtml, discSecOpen, discSecToggle, checkHTML, buildGridPicker, alignBtn } from './_helpers.js';
+import { parseRatio, parseRatioStrict, noticeRatioRejected, blockHeaderHTML, disclosureSectionHtml, discSecOpen, discSecToggle, checkHTML, alignBtn } from './_helpers.js';
+import { gridPickerHeadHTML, wireGridPicker } from './_grid-picker.js';   // #214 공용 Grid picker 부품
 import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
 import { withTextSelection, spanExactlyCovering } from './_text-selection.js';
 import { panelRenderedPx } from './_panel-rendered.js';
@@ -463,9 +464,7 @@ export function showTableProperties(block) {
       <div class="prop-row">
         ${checkHTML({ id: 'tbl-show-header', label: '헤더', checked: curShowHeader })}
       </div>
-      <div class="prop-row"><span class="prop-label prop-label--auto" id="tbl-grid-picker-title">Table (${colCount}×${rowCount})</span></div>
-      <div class="grid-picker" id="tbl-grid-picker" title="8×8 넘는 표는 캔버스 ＋ 로 한 줄씩 · 줄이면 잘린 칸 글은 사라진다(⌘Z 복원)"></div>
-      <div class="grid-picker-label" id="tbl-grid-picker-label">—</div>
+      ${gridPickerHeadHTML({ id: 'tbl-grid', cols: colCount, rows: rowCount, open: discSecOpen(block, 'gridpicker', true) })}   <!-- #214 — 공용 Grid picker 부품(PART-grid-picker-13671 · 옛 «Table (c×r)» 제목·손 라벨 걷음) · id tbl-grid-picker 무변 -->
       <div class="prop-hint">셀을 더블클릭하면 텍스트를 편집할 수 있습니다.</div>
       <div class="prop-row">
         <span class="prop-label">비율</span>
@@ -689,10 +688,9 @@ export function showTableProperties(block) {
     wireLayoutSection({ w: { numberId: `tbl-img-h-num-${i}`, min: 0, max: 600, apply: (n) => { _applyRowImgHeight(tr, n); window.scheduleAutoSave?.(); } } });
   });
 
-  /* 0.9.14 표 7단계 — 칸 수 피커(그리드와 같은 buildGridPicker · 최대 8) */
-  buildGridPicker(document.getElementById('tbl-grid-picker'), document.getElementById('tbl-grid-picker-label'),
-    (nCols, nRows) => { if (_tblResizeTo(block, nCols, nRows)) showTableProperties(block); },
-    { max: 8, cur: { cols: colCount, rows: rowCount } });
+  /* 0.9.14 표 7단계 — 칸 수 피커(#214 = 새 그리드와 같은 공용 Grid picker 부품 · 최대 8) */
+  wireGridPicker({ id: 'tbl-grid', onPick: (nCols, nRows) => { if (_tblResizeTo(block, nCols, nRows)) showTableProperties(block); }, onToggle: () => discSecToggle(block, 'gridpicker', true) });   // #214 공용 부품(최대 8)
+  const _tgp = document.getElementById('tbl-grid-picker'); if (_tgp) _tgp.title = '8×8 넘는 표는 캔버스 ＋ 로 한 줄씩 · 줄이면 잘린 칸 글은 사라진다(⌘Z 복원)';   // 옛 고르개 까닭 툴팁 그대로
   /* 세로 정렬 — 새 키 cellVAlign(가운데 = 키 없음 = 옛 CSS 그대로) */
   propPanel.querySelectorAll('#tbl-valign-group [data-va]').forEach(btn => btn.addEventListener('click', () => {
     if (btn.dataset.va === 'middle') delete block.dataset.cellVAlign; else block.dataset.cellVAlign = btn.dataset.va;

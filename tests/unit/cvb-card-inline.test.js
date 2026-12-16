@@ -144,6 +144,10 @@ before(async () => {
       [/import \{([^}]*)\} from '\.\/_position-section\.js';/,
        (_m, names) => names.split(',').map(n => n.trim()).filter(Boolean)
          .map(n => `const ${n} = () => "";`).join(' ')],
+      /* #198(261216) — 카드 수 고르개가 공용 Grid picker 부품(_grid-picker.js)으로 그려진다 · 패널 마크업을 안 잰다 → 같은 꼴 '' 더블 · ⛔없으면 이 파일 25개 통째 빨강(실측 f3 261216). */
+      [/import \{([^}]*)\} from '\.\/_grid-picker\.js';[^\n]*/,
+       (_m, names) => names.split(',').map(n => n.trim()).filter(Boolean)
+         .map(n => `const ${n} = () => "";`).join(' ')],
       [/import \{([^}]*)\} from '\.\/_panel-rendered\.js';/,
        (_m, names) => names.split(',').map(n => n.trim()).filter(Boolean)
          .map(n => `const ${n} = () => "";`).join(' ')],
