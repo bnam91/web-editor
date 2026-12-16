@@ -28,7 +28,7 @@ const handleAt = (page) => page.evaluate(() => { const h = [...document.querySel
   || [...document.querySelectorAll('#ss-handles-overlay .ss-radius-handle')].find((e) => e.getClientRects().length);
   if (!h) return null; const r = h.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, dir: h.dataset.radiusDir || h.className }; });
 
-test('#307 프레임 반경 상한 없음(Figma) · 칸 80 · 손잡이 200 둘 다 걷음 · [양성대조] 작은 값', async ({ page }) => {
+test('#307 프레임 반경 칸 상한 없음(Figma) · 손잡이 끝 = 짧은 변 반(지디 ⓒ) · [양성대조] 작은 값', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 1100 });
   const errs = await bootApp(page);
   await page.evaluate(() => { window.addSection(); });
@@ -54,6 +54,8 @@ test('#307 프레임 반경 상한 없음(Figma) · 칸 80 · 손잡이 200 둘 
   const big = parseFloat(await rad(page, id2));
   console.log('HANDLE', JSON.stringify({ h, small, big }));
   expect(small !== null && small !== '0', `[양성대조] 손잡이 조금 끌기 = 반경 바뀜(${small})`).toBe(true);
-  expect.soft(big > 200, `★손잡이 멀리 끌기 = 200 넘음(overlay-handles.js:698 상한 걷음 · 지금 ${big})`).toBe(true);
+  /* 기대 갈음(지디 ⓒ · 탑 261216 · s0fill fce8426e6): 손잡이 끌기 끝 = assetRadiusMax(짧은 변 반 · overlay-handles.js:698) · 칸 쳐 넣기·저장 = 상한 0(위 150·500 그대로) */
+  const want = await page.evaluate((i) => { const f = document.getElementById(i); return window.assetRadiusMax?.(f.offsetWidth, f.offsetHeight) ?? null; }, id2);
+  expect.soft(big, `★손잡이 멀리 끌기 끝 = 짧은 변 반 assetRadiusMax(${want}) · 지금 ${big}`).toBe(want);
   expect.soft(errs, errs.join(' | ')).toEqual([]);
 });
