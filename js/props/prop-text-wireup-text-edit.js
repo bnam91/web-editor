@@ -133,6 +133,11 @@ function _applyColorSpanToRange(color, host, savedRange, prevSpan) {
       }
     }
   });
+  /* #265(지디 · 범위 안 글자 = 새 색) — 범위 안 옛 execCommand 꼴 <font color> 도 위 span 처럼 색 걷음 · 빈 싸개 풂(범위 밖 글자는 손 0) */
+  frag.querySelectorAll('font[color]').forEach(f => {
+    f.removeAttribute('color');
+    if (!f.attributes.length) { const p = f.parentNode; while (f.firstChild) p.insertBefore(f.firstChild, f); p.removeChild(f); }
+  });
   const span = document.createElement('span');
   span.style.color = color;
   if (_gradHost) span.style.setProperty('-webkit-text-fill-color', color);
