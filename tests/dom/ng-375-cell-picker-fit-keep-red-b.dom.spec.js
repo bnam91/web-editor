@@ -1,0 +1,57 @@
+/* ng-375-cell-picker-fit-keep-red-b.dom.spec.js — #375 BG-IMAGE-PICKER-FIT-CHANGE-NO-EVENT-01(칸 쪽) 빨 먼저 · imac-탑-b-빨 · 앱 0 · 바탕 ng de1b66df8
+ *   #370(ng-186-20-cell-bg-img-fit-red-b) R4 에서 쪼갬(탑-b) — 뜻 무변 · 초가 되려면 고르개가 칸의 지금 맞춤(cpImageFit)을 읽어야 함 = #375 고르개 몫(고칠 손 s0fill · train)
+ *   R4 칸 패널 Size(#ss-bg-size) = Contain 둔 뒤 고르개 Image 탭으로 그림만 바꿈(맞춤 셀렉트 안 건드림) = Contain 그대로(cover 0)
+ *   길 = #370 꼴(칸 고름 진짜 클릭 둘 → Fill 칩 → 고르개 Image 탭 → 올림 칸 → filechooser) · 고정 대기 0 */
+const { test, expect } = require('@playwright/test');
+const { bootApp } = require('./_root-harness.js');
+const { rpTab } = require('./_comp-tab.js');
+require('./_ng-admin.js');
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');   // 1×1 그림(잼 = computed 맞춤 값 · 그림 크기 무관)
+const frames2 = (page) => page.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
+async function ngScene(page) {
+  await page.setViewportSize({ width: 1600, height: 1200 });
+  const errs = await bootApp(page);
+  const s = await page.evaluate(async () => {
+    window.applyZoom?.(100); document.querySelectorAll('#canvas .section-block').forEach((x) => x.remove());
+    await window.addSection(); const sec = document.querySelector('#canvas .section-block'); window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
+    const id = window.addFrameGrid({ cols: 2, rows: 1, colGap: 16, rowGap: 16, cellPad: 8 }); const h = document.getElementById(id);
+    h.dataset.gridRows = JSON.stringify([{ s: '200px' }]); window.applyFrameGrid(h);
+    const a = [...h.children].find((x) => window.isFrameGridCell(x) && +x.dataset.gc === 0);
+    window.rebindAll({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; h.scrollIntoView({ block: 'center', behavior: 'instant' });
+    return { host: id, a: a.id };
+  });
+  await frames2(page);
+  const p = await page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, s.a);
+  for (let i = 0; i < 3 && !(await page.evaluate((id) => window._activeFrame?.id === id, s.a)); i++) { await page.mouse.click(p.x, p.y); await frames2(page); }
+  expect(await page.evaluate((id) => window._activeFrame?.id === id, s.a), '[전제] 칸 A1 고름(첫 = 그리드 · 둘째 = 칸)').toBe(true);
+  await rpTab(page, 'design'); await frames2(page);
+  return { errs, ...s };
+}
+async function pickerUpload(page, fit) {   // fit = null → 맞춤 셀렉트 안 건드림
+  const sw = page.locator('#panel-right #ss-bg-color').locator('xpath=..');
+  expect(await sw.count(), '[전제] Fill 색 칩(#ss-bg-color)').toBe(1);
+  await sw.scrollIntoViewIfNeeded(); await sw.click();
+  await expect(page.locator('.goya-cp-popover')).toBeVisible();
+  await page.locator('.goya-cp-popover .goya-cp-tab[data-tab="image"]').click(); await frames2(page);
+  if (fit) { await page.locator('.goya-cp-popover [data-el="imgFit"]').selectOption(fit); await frames2(page); }
+  const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('.goya-cp-popover [data-el="imgZone"]').click()]);
+  await fc.setFiles({ name: 'fit.png', mimeType: 'image/png', buffer: PNG });
+}
+/* 칸(또는 칸 안 배경 층) 중 url 배경 든 첫 요소의 맞춤 */
+const bgOf = (page, id) => page.evaluate((id) => { const k = document.getElementById(id); const els = [k, ...k.querySelectorAll('*')];
+  const e = els.find((x) => /url\(/.test(getComputedStyle(x).backgroundImage)); if (!e) return null; const cs = getComputedStyle(e);
+  return { size: cs.backgroundSize, repeat: cs.backgroundRepeat, on: e === k ? 'cell' : (e.className || e.tagName) }; }, id);
+const waitBg = (page, id) => page.waitForFunction((id) => { const k = document.getElementById(id); return [k, ...k.querySelectorAll('*')].some((x) => /url\(/.test(getComputedStyle(x).backgroundImage)); }, id);
+
+test('R4 ★칸 Size Contain 둔 뒤 고르개로 그림만 바꿈 = Contain 그대로', async ({ page }) => {
+  const s = await ngScene(page);
+  await pickerUpload(page, 'fill'); await waitBg(page, s.a); await page.keyboard.press('Escape'); await frames2(page);
+  const sz = page.locator('#panel-right #ss-bg-size');
+  expect(await sz.count() && await sz.isVisible(), '[전제] 칸 패널 Size(#ss-bg-size) 보임').toBeTruthy();
+  await sz.selectOption('contain'); await frames2(page);
+  expect((await bgOf(page, s.a))?.size, '[전제] Size Contain').toBe('contain');
+  await pickerUpload(page, null); await waitBg(page, s.a); await frames2(page);
+  const b = await bgOf(page, s.a); console.log('#370 R4', JSON.stringify(b));
+  expect(b?.size, '★R4 그림만 바꿈 = Contain 그대로').toBe('contain');
+  expect(s.errs).toEqual([]);
+});
