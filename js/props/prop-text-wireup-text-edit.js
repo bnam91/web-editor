@@ -84,6 +84,12 @@ function _flattenAncestorWithPropIn(newSpan, prop, host) {
 // 선택 없음: host(contentEl or 셀) 전체에 색 일괄 — 내부 color span 정리 후 host.style.color
 function _applyColorWholeEditable(color, host) {
   if (!host) return;
+  /* #265(지디 ⓐ) — 옛 execCommand 꼴 <font color> 싸개(붙여넣기·옛 문서)도 아래 span 과 같게 다 색 걷음(글 전체 = 한 색 · 부분 색도 span·font 가리지 않음) ·
+     빈 싸개 = 풂 · face·size 가 남으면 싸개는 그대로(색만). 안 걷으면 그 색이 블럭 색을 가려 우측 색이 안 보였다. */
+  host.querySelectorAll('font[color]').forEach(f => {
+    f.removeAttribute('color');
+    if (!f.attributes.length) { const p = f.parentNode; while (f.firstChild) p.insertBefore(f.firstChild, f); p.removeChild(f); }
+  });
   // 0918r2 textgrad: 단색 전체 적용 = 글자 그라데이션 해제(안 풀면 그라데이션이 새 단색을 가린다)
   clearTextGradient(host);
   host.querySelectorAll('span[style*="color"]').forEach(s => {
@@ -94,12 +100,6 @@ function _applyColorWholeEditable(color, host) {
       while (s.firstChild) parent.insertBefore(s.firstChild, s);
       parent.removeChild(s);
     }
-  });
-  /* #265(지디 ⓐ) — 옛 execCommand 꼴 <font color> 싸개(붙여넣기·옛 문서)도 위 span 과 같게 다 색 걷음(글 전체 = 한 색 · 부분 색도 span·font 가리지 않음) ·
-     빈 싸개 = 풂 · face·size 가 남으면 싸개는 그대로(색만). 안 걷으면 그 색이 블럭 색을 가려 우측 색이 안 보였다. */
-  host.querySelectorAll('font[color]').forEach(f => {
-    f.removeAttribute('color');
-    if (!f.attributes.length) { const p = f.parentNode; while (f.firstChild) p.insertBefore(f.firstChild, f); p.removeChild(f); }
   });
   host.style.color = color;
   forgetLabelAutoColor(host);   // 0920r5 polish2: 사용자가 고른 색 — 라벨 표식 폐기(타입 전환 때 안 걷어내게)
