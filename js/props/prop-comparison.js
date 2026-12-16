@@ -187,7 +187,7 @@ export function showComparisonProperties(block) {
       <div class="prop-row"><span class="prop-label">가로</span><div class="prop-align-group" id="cmpc-halign">${[['left', '왼쪽'], ['center', '가운데'], ['right', '오른쪽']].map(([v, t]) => `<button class="prop-align-btn${!_fk.textAlign?.mixed && (_fv('textAlign') || 'center') === v ? ' active' : ''}" data-ha="${v}">${t}</button>`).join('')}</div></div>
       <div class="prop-row"><span class="prop-label">세로</span><div class="prop-align-group" id="cmpc-valign">${[['top', '위'], ['middle', '가운데'], ['bottom', '아래']].map(([v, t]) => `<button class="prop-align-btn${!_fk.cellVAlign?.mixed && (_fv('cellVAlign') || 'middle') === v ? ' active' : ''}" data-va="${v}">${t}</button>`).join('')}</div></div>
       <div class="prop-color-row"><span class="prop-label">글자색</span>${colorFieldHTML({ idPrefix: 'cmpc-text', hex: _fv('textColor') || panelRenderedColor(block.querySelector(`.cmp-row[data-col-idx="${_cells[0].colIdx}"][data-row-idx="${_cells[0].rowIdx}"]`), 'color') || '#1a1a1a' })}</div>` : '';
-  const _imgBgRow = `<div class="prop-color-row"><span class="prop-label" title="그림 뒤 빈자리(맞춤 여백) 색 — 없으면 투명">Image backdrop</span>${colorFieldHTML({ idPrefix: 'cmp-imgbg', hex: block.dataset.imgBg || '#ffffff', empty: !block.dataset.imgBg, label: 'Image backdrop' })}${block.dataset.imgBg ? `<button class="prop-align-btn prop-align-btn--aux" id="cmp-imgbg-clear" title="없음(투명)으로" aria-label="Clear image backdrop">✕</button>` : ''}</div>`;   // #243 그림 칸 뒷배경 색(블럭 하나 · 키 imgBg · 기본 없음)
+  const _imgBgRow = `<div class="prop-color-row"><span class="prop-label" title="Image background color — fills the space around a fitted image (none = transparent)">Image background</span>${colorFieldHTML({ idPrefix: 'cmp-imgbg-color', hex: block.dataset.imgBg || '#ffffff', empty: !block.dataset.imgBg, label: 'Image background color' })}${block.dataset.imgBg ? `<button class="prop-align-btn prop-align-btn--aux" id="cmp-imgbg-color-clear" title="No color (transparent)" aria-label="Clear image background color">✕</button>` : ''}</div>`;   // #243 그림 칸 뒷배경 색(블럭 하나 · 키 imgBg · 기본 없음)
   const cellFill = _fmt && _fmt.nText > 0 ? `
       ${_fmt.nImg ? `<div class="prop-row"><span class="prop-label" id="cmpc-kinds">글 칸 ${_fmt.nText} · 그림 칸 ${_fmt.nImg} — 바탕은 글 칸만</span></div>` : ''}
       ${/* C7 13320(현빈 · 지디 · 탑) — 손짠 «칸 바탕» 줄 → 공용 칠 줄(fillSectionHTML · 칸 id cmpc-bg·배선 무변 · 눈 = 곧 지원 · − 막힘) */ ''}${fillSectionHTML({ prefix: 'cmpc-fill', std: true, removeWhy: '칸 바탕은 지울 수 없어요 — 색을 바꾸세요', colorHtml: colorFieldHTML({ idPrefix: 'cmpc-bg', hex: _fv('cellBg') || panelRenderedColor(block.querySelector(`.cmp-row[data-col-idx="${_cells[0].colIdx}"][data-row-idx="${_cells[0].rowIdx}"]`), 'backgroundColor') || '#ffffff' }) })}` : '';
@@ -305,8 +305,8 @@ export function showComparisonProperties(block) {
   // 칼럼별: 배경 / 텍스트 (★1017t1c1 — 제목 입력칸은 뺐다. 캔버스 헤더 더블클릭 _editableTitle 이 대체 수단)
   /* #243 — 그림 칸 뒷배경 색(키 imgBg · 없음 = 키 없음) */
   const _imgBgSet = (v) => { if (v) block.dataset.imgBg = v; else delete block.dataset.imgBg; rerender(); };
-  wireColorField('cmp-imgbg', { onApply: _imgBgSet, onCommit: commit });
-  document.getElementById('cmp-imgbg-clear')?.addEventListener('click', () => { _imgBgSet(''); commit(); showComparisonProperties(block); });
+  wireColorField('cmp-imgbg-color', { onApply: _imgBgSet, onCommit: commit });
+  document.getElementById('cmp-imgbg-color-clear')?.addEventListener('click', () => { _imgBgSet(''); commit(); showComparisonProperties(block); });
   cols.forEach((col, idx) => {
     wireColorField('cmp-c' + idx + 'Bg', {
       gradientValue: col.bg,   // T-059 2라운드: featured 아닌 칼럼도 재오픈 시드(전엔 featured 한 칸만 부수효과로 받았다)

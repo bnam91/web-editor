@@ -1607,6 +1607,7 @@ function makeCanvasBlock(data = {}) {
     if (data.iconBg)     block.dataset.iconBg     = data.iconBg;
     if (data.titleColor) block.dataset.titleColor = data.titleColor;
     if (data.descColor)  block.dataset.descColor  = data.descColor;
+    if (data.imgBg && data.imgBg !== 'transparent') block.dataset.imgBg = data.imgBg;   // #243
   }
 
   const gridCols = parseInt(block.dataset.gridCols) || 1;
@@ -1720,6 +1721,7 @@ function updateCanvasBlock(blockId, partial = {}) {
     cardOrient: block.dataset.cardOrient,
     iconMode: block.dataset.iconMode, iconScale: block.dataset.iconScale,
     iconColor: block.dataset.iconColor, iconBg: block.dataset.iconBg,
+    imgBg: block.dataset.imgBg,   // #243
     cards: block.dataset.cards, layers: block.dataset.layers,
   };
 
@@ -1802,6 +1804,8 @@ function updateCanvasBlock(blockId, partial = {}) {
     _try(_setIntField('iconScale', 'iconScale', 10,  90));
     _try(_setColorField('iconColor','iconColor'));
     _try(_setColorField('iconBg',  'iconBg'));
+    _try(_setColorField('imgBg',   'imgBg'));  // #243 그림 칸 뒷배경 색(imgBg) — «transparent» = 키 지움(없음 = 옛 바이트)
+    if (applied.imgBg === 'transparent') { delete block.dataset.imgBg; applied.imgBg = ''; }
   } catch (errResult) {
     return errResult;
   }

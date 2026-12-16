@@ -10,7 +10,7 @@ const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
 const cornersRedraw = (w, a) => globalThis.cornerRadii?.cornersRedraw(w, a) ?? true;
 /* 색 코드 칸의 배선은 «한 자리»에서 온다 — 이 파일 안에만 손복사본이 여섯 벌 있었다
    (input/blur 가 아예 없어 무효값이 영원히 남던 사본 포함). 2026-09-20 유닛 colorhex. */
-import { colorFieldHTML, wireColorField, wireHexText, parseHex6, formatHex6, parseHex6OrTransparent, formatHex6OrTransparent, isCssBackgroundValue } from './color-picker.js';
+import { wireHexText, parseHex6, formatHex6, parseHex6OrTransparent, formatHex6OrTransparent, isCssBackgroundValue } from './color-picker.js';
 import { panelRenderedColor } from './_panel-rendered.js';
 import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';   // 표준 Fill F5-2c
 import { CVB_H_MIN, CVB_H_MAX } from '../blocks/card-limits.js';   // #cvb-h min/max = updateCanvasBlock 의 자
@@ -244,7 +244,7 @@ function showSimpleCardProperties(block, expandCardArg) {
   //   · :580 overlay-* 분기 → fullImg 가 position:absolute;inset:0 (셀 전체를 덮음)
   //   · :519 textHide=true  → imgH = designH (텍스트 밴드 없이 셀 전체)
   // ⇒ 켜짐 = overlay || textHide. 끄면 '분리'(imgRatio 밴드)로 돌아간다.
-  const _imgBgRow = `<div class="prop-color-row"><span class="prop-label" title="그림 뒤 빈자리(맞춤 여백) 색 — 없으면 투명">Image backdrop</span>${colorFieldHTML({ idPrefix: 'cvb-imgbg', hex: block.dataset.imgBg || '#ffffff', empty: !block.dataset.imgBg, label: 'Image backdrop' })}${block.dataset.imgBg ? `<button class="prop-align-btn prop-align-btn--aux" id="cvb-imgbg-clear" title="없음(투명)으로" aria-label="Clear image backdrop">✕</button>` : ''}</div>`;   // #243 그림 칸 뒷배경 색(블럭 하나 · 키 imgBg · 기본 없음)
+  const _IMGBG_WHY = 'Image background color — fills the space around a fitted image (none = transparent)';   // #243 샤샤 판 ② — «Image background» 줄 끝 칸 하나(라벨 하나 · 새 낱말 0)
   const cardOrient  = block.dataset.cardOrient || 'portrait';
   const isLandscape = cardOrient === 'landscape';
   const imgBgOn     = isOverlay || textHide;
@@ -455,6 +455,7 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
       </div>
       <div class="prop-row">
         ${checkHTML({ id: 'cvb-imgbg-toggle', label: 'Image background', checked: imgBgOn, blockedWhy: imgBgLocked ? (isLandscape ? 'Not supported for landscape cards yet' : 'Hidden mode already fills the card with the image') : '' })}   <!-- 막힘 = aria-disabled + 까닭 툴팁(태양 §2c · 옛 disabled+흐림) -->
+        <div class="prop-color-swatch${block.dataset.imgBg ? '' : ' swatch-none'}" data-part="end-slot" title="${_IMGBG_WHY}" style="margin-left:auto;${block.dataset.imgBg && CSS.supports('color', block.dataset.imgBg) ? `background:${_escHtml(block.dataset.imgBg)}` : ''}"><input type="color" id="cvb-imgbg-color" aria-label="Image background color" value="${/^#[0-9a-f]{6}$/i.test(block.dataset.imgBg || '') ? block.dataset.imgBg : '#ffffff'}"></div>${block.dataset.imgBg ? `<button type="button" class="prop-align-btn prop-align-btn--aux" id="cvb-imgbg-clear" title="No color (transparent)" aria-label="Clear image background color">✕</button>` : ''}
       </div>
       <div class="prop-hint" style="margin-top:2px;">${
         isLandscape ? 'Not supported for landscape cards yet'
@@ -569,7 +570,7 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
       <div id="cvb-text-area-controls" style="${_taDim}">
       <span class="prop-label" title="Label fill for all cards">Fill (all cards)</span>
       ${fillSectionHTML({ prefix: 'cvb-textbg-fill', std: _f6, hiddenWhy: '', hidden: fillHiddenOf(block), on: !isTextBgTransparent, colorHtml: `<div class="prop-color-field"><div class="prop-color-swatch" style="background:${textBg}"><input type="color" id="cvb-textbg-pick" value="${textBg}"></div><input type="text" class="prop-color-hex" id="cvb-textbg-hex" value="${_hexBox(textBg)}" maxlength="11" aria-label="Color"></div>` })}   <!-- 표준 Fill F5-2c — 글 영역 배경(일괄) = 표준 줄 · 옛 «투명» 단추 = −/＋(같은 몸 setTextBgNone · 밝은 글자 자동 어둡게 그대로) · 이름표 «(일괄)» 지킴(카드별 색과 범위 가름) -->
-      </div>${_imgBgRow}` + (iconMode && !_f6 ? _iconRows : ''), { headTools: fillHeadToolsHTML({ prefix: 'cvb-textbg-fill', std: _f6, on: !isTextBgTransparent }) }),   // 표준 Fill F5-2c — 글 영역 배경 없음이면 머리 ＋
+      </div>` + (iconMode && !_f6 ? _iconRows : ''), { headTools: fillHeadToolsHTML({ prefix: 'cvb-textbg-fill', std: _f6, on: !isTextBgTransparent }) }),   // 표준 Fill F5-2c — 글 영역 배경 없음이면 머리 ＋
       sec('special', _iconRows && _f6 ? _iconRows : '', { title: 'Icon' }),   // F6-b — 아이콘 색·배경 = Component «Icon»(깃발 켬)
       /* C7 13320(현빈 · 지디 · 탑) — «라벨 배경»·«상단 라벨 배경» = 카드 블럭에만 있는 손짠 칸 → Component(special 「Label」 · 마크업·id cvb-text-bg-*·배선 무변 · 자리만) · Fill = 공용 칠 줄(글 영역 배경)만 */
       sec('special', `
@@ -1171,7 +1172,9 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
   bindTextColor('cvb-title-color-pick', 'cvb-title-color-hex', 'titleColor');
   /* #243 — 그림 칸 뒷배경 색(키 imgBg · 없음 = 키 없음) */
   const _imgBgSet = (v) => { if (v) block.dataset.imgBg = v; else delete block.dataset.imgBg; window.renderCanvas(block); };
-  wireColorField('cvb-imgbg', { onApply: _imgBgSet, onCommit: () => window.pushHistory?.() });
+  const _ibPick = document.getElementById('cvb-imgbg-color');
+  _ibPick?.addEventListener('input', () => { _imgBgSet(_ibPick.value); const sw = _ibPick.closest('.prop-color-swatch'); sw?.classList.remove('swatch-none'); if (sw) sw.style.background = _ibPick.value; });
+  _ibPick?.addEventListener('change', () => { window.pushHistory?.(); showSimpleCardProperties(block); });
   document.getElementById('cvb-imgbg-clear')?.addEventListener('click', () => { _imgBgSet(''); window.pushHistory?.(); showSimpleCardProperties(block); });
   bindTextColor('cvb-desc-color-pick',  'cvb-desc-color-hex',  'descColor');
 
