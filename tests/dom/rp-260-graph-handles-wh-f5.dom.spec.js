@@ -4,7 +4,7 @@
  *   ③ 우측 Size 절 W 숫자 칸(…-w-number · layoutSizeRowHTML 공용 줄) 있음 ④ ⌘Z 한 번 = 끌기 전 크기 ⑤ 고르고 풀기만 = 저장(serializeProject) 바이트 무변(옛 문서)
  *   자리 짐작 = overlay-handles.js showAssetResizeHandles 꼴 · block-drag.js showGraphProperties 길 · props/prop-graph.js:528 Size 절(지금 Height 하나) */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
 async function measure(page, add, cls) {
@@ -15,7 +15,7 @@ async function measure(page, add, cls) {
   }, { add, cls });
   await raf(page);
   const before = await page.evaluate(() => window.serializeProject());
-  const c = await page.evaluate((i) => { const r = document.getElementById(i).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, id);
+  const c = await waitStableRect(page, `[id="${id}"]`).then((r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }));
   await page.mouse.click(c.x, c.y); await raf(page);
   /* 고정 대기 200 → 이벤트 기다림(유닛 W3·W4 · 탑): 고름 뒤 #ss-handles-overlay 에 보이는 손잡이 섬 · 안 오면 넘어가 단언이 잰다(그래프 고치기 전 = 0) */
   await page.waitForFunction(() => [...(document.getElementById('ss-handles-overlay')?.children || [])].some((e) => /handle/.test(e.className) && e.getClientRects().length), null, { timeout: 3000 }).catch(() => {});

@@ -9,7 +9,7 @@
  *   SC [대조] 같은 자리 재기 꼴로 섹션 위 12px 누름 = 섹션 고름(지금 초 · 자 맞음)
  *   IC [지킴] 프레임 안 누름 = 그 프레임 고름(지금 초) */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const f2 = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const STRIP_PX = 12;
 async function scene(page) {
@@ -26,10 +26,10 @@ async function scene(page) {
   await page.evaluate(() => document.getElementById('hF').scrollIntoView({ block: 'center' })); await f2(page); await page.mouse.move(2, 2); await f2(page);
   return errs;
 }
-const ptAbove = (page, id) => page.evaluate(([i, d]) => { const r = document.getElementById(i).getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top - d)]; }, [id, STRIP_PX]);
+const ptAbove = (page, id) => waitStableRect(page, `[id="${id}"]`).then((r) => [Math.round(r.left + r.width / 2), Math.round(r.top - STRIP_PX)]);
 const picked = (page) => page.evaluate(() => { const f = document.getElementById('hF'), s = document.getElementById('sH'), t = document.getElementById('hT');
   return f.classList.contains('selected') ? 'frame' : t.classList.contains('selected') || t.querySelector('.selected') ? 'text' : s.classList.contains('selected') ? 'section' : 'none'; });
-const viaFrame = async (page, p) => { const c = await page.evaluate(() => { const r = document.getElementById('hF').getBoundingClientRect(); return [r.left + r.width / 2, r.top + Math.min(20, r.height / 2)]; }); await page.mouse.move(c[0], c[1], { steps: 4 }); await f2(page); await page.mouse.move(p[0], p[1], { steps: 4 }); await f2(page); await f2(page); };
+const viaFrame = async (page, p) => { const c = await waitStableRect(page, '#hF').then((r) => [r.left + r.width / 2, r.top + Math.min(20, r.height / 2)]); await page.mouse.move(c[0], c[1], { steps: 4 }); await f2(page); await page.mouse.move(p[0], p[1], { steps: 4 }); await f2(page); await f2(page); };
 test('R1 [빨] #249 프레임 위 가장자리 바로 위 12px 누름 = 프레임 고름', async ({ page }) => {
   const errs = await scene(page);
   const p = await ptAbove(page, 'hF'); await viaFrame(page, p); await page.mouse.click(p[0], p[1]); await f2(page);   /* 셋째 판(탑 · s0fill e1cc02b9b): 띠 = 프레임 위를 지날 때 섬 → 프레임 가운데 지나 띠로 올라가 누름 */
@@ -46,7 +46,7 @@ test('SC [대조] 섹션 위 가장자리 바로 위 12px 누름 = 섹션 고름
 });
 test('IC [지킴] 프레임 안 누름 = 프레임 고름', async ({ page }) => {
   const errs = await scene(page);
-  const p = await page.evaluate(() => { const r = document.getElementById('hF').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }); await page.mouse.click(p[0], p[1]); await f2(page);
+  const p = await waitStableRect(page, '#hF').then((r) => [r.left + r.width / 2, r.top + r.height / 2]); await page.mouse.click(p[0], p[1]); await f2(page);
   expect(await picked(page), '[지킴] 프레임 안 누름').toBe('frame');
   expect(errs, errs.join(' | ')).toEqual([]);
 });
@@ -97,10 +97,10 @@ test('R4 [지킴] #249 고른 프레임 A 바로 아래 프레임 F · F 지나 
     const A = mk('rA'), F = mk('rF'); window.deselectAll(); A.scrollIntoView({ block: 'center' }); const a = A.getBoundingClientRect(), f = F.getBoundingClientRect(), k = a.width / A.offsetWidth; return { gap: Math.round((f.top - a.bottom) / k), order: !!(A.compareDocumentPosition(F) & Node.DOCUMENT_POSITION_FOLLOWING) }; });
   expect(g.order && g.gap >= 0 && g.gap < STRIP_LAYOUT_PX, `[전제] A 바로 아래 F · 틈 < ${STRIP_LAYOUT_PX} 레이아웃 px(${JSON.stringify(g)})`).toBe(true);
   await f2(page); await page.mouse.move(2, 2); await f2(page);
-  const ac = await page.evaluate(() => { const r = document.getElementById('rA').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }); await page.mouse.click(ac[0], ac[1]); await f2(page);
+  const ac = await waitStableRect(page, '#rA').then((r) => [r.left + r.width / 2, r.top + r.height / 2]); await page.mouse.click(ac[0], ac[1]); await f2(page);
   const pre = await page.evaluate(() => { const h = [...document.querySelectorAll('.ss-resize-handle.se')].find((e) => e.getClientRects().length); const A = document.getElementById('rA'); if (!h) return null; const r = h.getBoundingClientRect(); return { sel: A.classList.contains('selected'), hx: r.left + r.width / 2, hy: r.top + r.height / 2, h0: A.offsetHeight }; });
   expect(pre && pre.sel, `[전제] A 고름 · 오른아래 손잡이 보임(${JSON.stringify(pre)})`).toBe(true);
-  const fc = await page.evaluate(() => { const r = document.getElementById('rF').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  const fc = await waitStableRect(page, '#rF').then((r) => [r.left + r.width / 2, r.top + r.height / 2]);
   await page.mouse.move(fc[0], fc[1], { steps: 4 }); await f2(page); await page.mouse.move(pre.hx, pre.hy, { steps: 4 }); await f2(page); await f2(page);
   await page.mouse.down(); await page.mouse.move(pre.hx, pre.hy + 20, { steps: 4 }); await page.mouse.up(); await f2(page);
   const r = await page.evaluate(() => ({ h1: document.getElementById('rA').offsetHeight, fSel: document.getElementById('rF').classList.contains('selected') }));
@@ -119,14 +119,14 @@ test('R5 [지킴] #249 고른 떠 있는 글 A 바로 아래 프레임 F · F �
     window.deselectAll(); F.scrollIntoView({ block: 'center' }); const a = P.getBoundingClientRect(), f = F.getBoundingClientRect(), k2 = s0.width / sec.offsetWidth; return { gap: Math.round((f.top - a.bottom) / k2), order: true, float: P.dataset.overlayBlock === 'true' }; });
   expect(g.float && g.gap >= 0 && g.gap < STRIP_LAYOUT_PX, `[전제] 떠 있는 글 A 바로 아래 F · 틈 < ${STRIP_LAYOUT_PX} 레이아웃 px(${JSON.stringify(g)})`).toBe(true);
   await f2(page); await page.mouse.move(2, 2); await f2(page);
-  const ac = await page.evaluate(() => { const r = document.getElementById('rT').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }); await page.mouse.click(ac[0], ac[1]); await f2(page);
+  const ac = await waitStableRect(page, '#rT').then((r) => [r.left + r.width / 2, r.top + r.height / 2]); await page.mouse.click(ac[0], ac[1]); await f2(page);
   const pre = await page.evaluate(() => { const A = document.getElementById('rT'), a = (window.OverlayFloat.posElOf(A) || A).getBoundingClientRect();
     const hs = [...document.querySelectorAll('#canvas [class*="handle"], #ss-handles-overlay [class*="handle"]')].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden').map((e) => ({ e, r: e.getBoundingClientRect() })).filter(({ r }) => Math.abs((r.top + r.bottom) / 2 - a.bottom) <= r.height && r.right >= a.left - r.width && r.left <= a.right + r.width);   /* 너그러움 = 손잡이 제 크기(화면 좌표끼리 · 숫자 문턱 0) */
     const all = [...document.querySelectorAll('#canvas [class*="handle"], #ss-handles-overlay [class*="handle"]')].filter((e) => e.getClientRects().length).map((e) => String(e.className).slice(0, 40));
     if (!hs.length) return { sel: A.classList.contains('selected') || !!A.closest('.selected'), none: true, all: all.slice(0, 12) };
     const h = hs.sort((x, y) => y.r.bottom - x.r.bottom)[0]; return { sel: A.classList.contains('selected') || !!A.closest('.selected'), cls: String(h.e.className).slice(0, 50), hx: h.r.left + h.r.width / 2, hy: h.r.top + h.r.height / 2, w0: (window.OverlayFloat.posElOf(A) || A).offsetWidth, h0: (window.OverlayFloat.posElOf(A) || A).offsetHeight }; });
   expect(pre.sel && !pre.none, `[전제] 글 A 고름 · 아래 끝 크기 손잡이 보임(${JSON.stringify(pre)})`).toBe(true);
-  const fc = await page.evaluate(() => { const r = document.getElementById('rF').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  const fc = await waitStableRect(page, '#rF').then((r) => [r.left + r.width / 2, r.top + r.height / 2]);
   await page.mouse.move(fc[0], fc[1], { steps: 4 }); await f2(page); await page.mouse.move(pre.hx, pre.hy, { steps: 4 }); await f2(page); await f2(page);
   await page.mouse.down(); await page.mouse.move(pre.hx + 20, pre.hy + 20, { steps: 4 }); await page.mouse.up(); await f2(page);
   const r = await page.evaluate(() => { const b = window.OverlayFloat.posElOf(document.getElementById('rT')) || document.getElementById('rT'); return { w1: b.offsetWidth, h1: b.offsetHeight, fSel: document.getElementById('rF').classList.contains('selected') }; });

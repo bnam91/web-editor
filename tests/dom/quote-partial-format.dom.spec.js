@@ -15,7 +15,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js quote-partial-format
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const SEC = '<div class="section-block" id="sA" data-section="1" data-name="sA" style="background-color:#ffffff"><div class="section-hitzone"></div><div class="section-inner" id="inA"></div></div>';
 /* 현빈 프로젝트 사본(proj_1796105305117) 의 인용구 마크업 그대로(id·dataset·인라인 무변) */
@@ -46,7 +46,7 @@ const addQuote = (page, text) => page.evaluate((text) => {
 
 async function box(page, sel) {
   await page.locator(sel).first().scrollIntoViewIfNeeded();
-  const b = await page.locator(sel).first().boundingBox();
+  const b = await waitStableRect(page, sel).then((r) => ({ x: r.left, y: r.top, width: r.width, height: r.height }));
   if (!b) throw new Error('no box: ' + sel);
   return b;
 }

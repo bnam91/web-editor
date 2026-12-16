@@ -3,7 +3,7 @@
  *   자리 짐작 = image-handling.js:79-90 enterImageEditMode — data-img-w 없으면 initW = frameW(늘 너비맞춤)
  *   [지킴] 한 번 편집해 둔 그림(data-img-w 있음)은 다시 더블클릭해도 그 크기 그대로(applyImageTransform) */
 const { test, expect } = require('@playwright/test');
-const { openBlock, raf } = require('./_golden0915.js');
+const { openBlock, raf } = require('./_golden0915.js'); const { waitStableRect } = require('./_root-harness.js');
 
 const png = (page) => page.evaluate(() => { const c = document.createElement('canvas'); c.width = 800; c.height = 200; const g = c.getContext('2d'); g.fillStyle = '#3b82f6'; g.fillRect(0, 0, 800, 200); g.fillStyle = '#f59e0b'; g.fillRect(300, 50, 200, 100); return c.toDataURL('image/png'); });
 /* 보이는 그림 크기(화면 px) — 편집 전 = object-fit 셈(cover·contain · 그 밖 = 상자 그대로) · 편집 중 = 상자 그대로(objectFit fill + 너비 박음) */
@@ -13,7 +13,7 @@ const shown = (page, id) => page.evaluate((i) => {
   return { fit: f, w: s ? nw * s : r.width, h: s ? nh * s : r.height, box: [r.width, r.height].map((v) => Math.round(v * 10) / 10), editing: document.getElementById(i).classList.contains('img-editing'), dataW: document.getElementById(i).dataset.imgW ?? null };
 }, id);
 async function dbl(page, id) {
-  const c = await page.evaluate((i) => { const b = document.getElementById(i); b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, id);
+  const c = await waitStableRect(page, `[id="${id}"]`, { center: true }).then((r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }));
   await page.mouse.click(c.x, c.y); await raf(page);
   await page.mouse.dblclick(c.x, c.y);
   await page.waitForFunction((i) => document.getElementById(i).classList.contains('img-editing'), id); await raf(page);

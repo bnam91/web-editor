@@ -5,7 +5,7 @@
  *   대조 = graph-fill-remove-default G2(키를 차림으로 넣고 패널 다시 열면 − 됨 · 지금 초) */
 const { test, expect } = require('@playwright/test');
 const { openBlock } = require('./_c7-scene.js');
-const { rpTab } = require('./_comp-tab.js');
+const { rpTab } = require('./_comp-tab.js'); const { waitStableRect } = require('./_root-harness.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 test('R1 [빨] #187 라벨 색 진짜로 고른 뒤 바로 Fill − = 색 지워짐', async ({ page }) => {
   await openBlock(page, 'addGraphBlock()', 'graph-block'); await rpTab(page, 'design'); await raf(page);
@@ -14,14 +14,14 @@ test('R1 [빨] #187 라벨 색 진짜로 고른 뒤 바로 Fill − = 색 지워
   const vis = (id) => page.evaluate((i) => !!document.getElementById(i)?.getClientRects().length, id);
   for (const t of ['design', 'component']) { if (await vis('grb-label-hex')) break; await rpTab(page, t); await raf(page); }
   expect(await vis('grb-label-hex'), '[전제] 라벨 색 hex 칸 보임').toBe(true);
-  const h = await page.evaluate(() => { const e = document.getElementById('grb-label-hex'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }); await raf(page);
+  const h = await waitStableRect(page, '#grb-label-hex', { center: true }).then((r) => [r.left + r.width / 2, r.top + r.height / 2]); await raf(page);
   await page.mouse.click(h[0], h[1]); await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.type('ff3366'); await page.keyboard.press('Enter'); await raf(page);
   const c0 = await page.evaluate(() => window.__ccT?.dataset.labelColor ?? null);
   expect(c0 && /ff3366|255,\s*51,\s*102/i.test(c0), `[전제] 타자 뒤 labelColor 키 섬(${c0})`).toBe(true);
   const st = await page.evaluate(() => { const b = document.getElementById('grb-fillsec-remove'); return b ? { dis: b.getAttribute('aria-disabled'), title: b.getAttribute('title') } : null; });
   for (const t of ['design', 'component']) { if (await vis('grb-fillsec-remove')) break; await rpTab(page, t); await raf(page); }
   expect(await vis('grb-fillsec-remove'), '[전제] Fill − 보임').toBe(true);
-  const m = await page.evaluate(() => { const e = document.getElementById('grb-fillsec-remove'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }); await raf(page);
+  const m = await waitStableRect(page, '#grb-fillsec-remove', { center: true }).then((r) => [r.left + r.width / 2, r.top + r.height / 2]); await raf(page);
   await page.mouse.click(m[0], m[1]); await raf(page);
   const c1 = await page.evaluate(() => window.__ccT?.dataset.labelColor ?? null);
   expect(c1, `#187 색 고른 뒤 바로 − = labelColor 지워짐(지금 ${c1} · 누르기 전 − ${JSON.stringify(st)})`).toBeNull();

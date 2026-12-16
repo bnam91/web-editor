@@ -5,7 +5,7 @@
  *   그림 «짧은 변 반까지만» = CSS border-radius 가 스스로 깎음(브라우저) — 시험은 값만 잼
  *   [양성대조] 칸 40 = 40 저장 · 손잡이 조금 끌기 = 반경 바뀜 */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const { rpTabFor } = require('./_comp-tab.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
@@ -14,7 +14,7 @@ async function frame(page) {
     const pre = new Set(document.querySelectorAll('#canvas .frame-block')); window.addFrameBlock(); const f = [...document.querySelectorAll('#canvas .frame-block')].find((e) => !pre.has(e) && !e.dataset.textFrame);
     f.scrollIntoView({ block: 'center' }); return f.id; });
   await raf(page);
-  const c = await page.evaluate((i) => { const r = document.getElementById(i).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, id);
+  const c = await waitStableRect(page, `[id="${id}"]`).then((r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }));
   await page.mouse.click(c.x, c.y); await raf(page);
   await page.evaluate((i) => { if (!document.getElementById(i).classList.contains('selected')) { window.deselectAll(); window.selectBlock?.(i); } }, id); await raf(page);
   return id;

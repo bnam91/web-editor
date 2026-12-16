@@ -3,12 +3,12 @@
  *   자 = 같은 판에서 에셋 블럭을 먼저 더블클릭해 잰 꼴(EDIT-SHAPE) — 블럭 밖에 새로 뜬 것(편집 패널) · 우측패널 머리 이름 · 칸 id(블럭 id 걷고)
  *   자리 짐작 = image-handling.js:60 enterImageEditMode / :1999 enterCircleImageEditMode */
 const { test, expect } = require('@playwright/test');
-const { openBlock, raf } = require('./_golden0915.js');
+const { openBlock, raf } = require('./_golden0915.js'); const { waitStableRect } = require('./_root-harness.js');
 
 const png = (page) => page.evaluate(() => { const c = document.createElement('canvas'); c.width = 320; c.height = 200; const g = c.getContext('2d'); g.fillStyle = '#3b82f6'; g.fillRect(0, 0, 320, 200); g.fillStyle = '#f59e0b'; g.fillRect(40, 40, 120, 80); return c.toDataURL('image/png'); });
 async function editShape(page, id) {
   await page.evaluate((i) => { const b = document.getElementById(i); window.deselectAll(); b.scrollIntoView({ block: 'center' }); window.__pre = new Set(document.querySelectorAll('body *')); }, id); await raf(page);
-  const c = await page.evaluate((i) => { const r = document.getElementById(i).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, id);
+  const c = await waitStableRect(page, `[id="${id}"]`).then((r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }));
   await page.mouse.click(c.x, c.y); await raf(page);
   await page.evaluate(() => { window.__pre = new Set(document.querySelectorAll('body *')); });
   await page.mouse.dblclick(c.x, c.y);

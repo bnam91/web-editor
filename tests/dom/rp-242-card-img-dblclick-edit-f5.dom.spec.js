@@ -3,7 +3,7 @@
  *   자리 짐작 = blocks/canvas-block.js _paintCardImage / _bindCvbImgDrag · image-handling.js:60 enterImageEditMode
  *   [지킴] 카드 그림 그대로(background-image 그 그림) */
 const { test, expect } = require('@playwright/test');
-const { openBlock, raf } = require('./_golden0915.js');
+const { openBlock, raf } = require('./_golden0915.js'); const { waitStableRect } = require('./_root-harness.js');
 
 test('#242 카드 그림 더블클릭 = 에셋처럼 크기 조절 손잡이', async ({ page }) => {
   const errs = await openBlock(page, 'addCanvasBlock()', 'canvas-block'); await raf(page);
@@ -11,7 +11,7 @@ test('#242 카드 그림 더블클릭 = 에셋처럼 크기 조절 손잡이', a
   const m = await page.evaluate((s) => { const b = window.__gT; window.cvbSetCardImages(b, [0], s); const d = b.querySelector('.cvb-card-img'); if (!d) return { root: `${b.tagName}.${b.className}`, img: false };
     d.scrollIntoView({ block: 'center' }); const r = d.getBoundingClientRect(); return { root: `${b.tagName}.${b.className}`, id: b.id, img: true, x: r.left + r.width / 2, y: r.top + r.height / 2, w: Math.round(r.width), h: Math.round(r.height), bg: !!d.style.backgroundImage }; }, src);
   console.log('CVB-SHAPE', JSON.stringify(m));
-  expect(m.img && m.bg, '[전제] 카드 0 그림(.cvb-card-img · background-image) 있음').toBe(true);
+  expect(m.img && m.bg, '[전제] 카드 0 그림(.cvb-card-img · background-image) 있음').toBe(true); Object.assign(m, await waitStableRect(page, `[id="${m.id}"] .cvb-card-img`, { center: true }).then((r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }))); /* #39 누를 점 = 멈춘 뒤 */
   await page.mouse.click(m.x, m.y); await raf(page);
   await page.mouse.dblclick(m.x, m.y);
   /* 고정 대기 600 → 이벤트 기다림(유닛 W3·W4 명부 밖 · 탑): 편집기 모서리 손잡이 넷 보임. 안 오면 넘어가 ★ 가 빨로 잰다 */

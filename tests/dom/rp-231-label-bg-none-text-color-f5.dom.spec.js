@@ -5,7 +5,7 @@
  *   [지킴] 사용자가 고른 색(표식 없음) = 없음 켜도 그대로 · 어두운 섹션 = 흰 글자 그대로 읽힘(검정 박기 막음)
  *   없음 누름 = Component 탭 진짜 칸(label.ui-check) 마우스 */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const { showComp, rpTab, rpTabFor } = require('./_comp-tab.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
@@ -36,7 +36,7 @@ async function toTag(page) { await rpTab(page, 'design'); await (await showComp(
 async function clickNone(page) {
   await rpTabFor(page, '#label-bg-none', 'component');
   const was = await page.locator('#label-bg-none').isChecked();
-  const box = await page.locator('label.ui-check:has(#label-bg-none)').boundingBox();
+  const box = await waitStableRect(page, 'label.ui-check:has(#label-bg-none)').then((r) => ({ x: r.left, y: r.top, width: r.width, height: r.height }));
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2); await raf(page);
   expect(await page.locator('#label-bg-none').isChecked(), '[전제] «없음» 체크가 눌려 바뀜').toBe(!was);
 }

@@ -10,7 +10,7 @@
  *   자리마다 흐린 상태에서 진짜 마우스 누름: ★포커스 받음 · ★맨 글자 단축키 안 탐(v·t 쳐도 블럭 수·도구 그대로) · ★aria-disabled=true(자기·조상) · ★까닭 title(누른 자리)
  *     [지킴] 값 안 바뀜(칸 · 블럭) · [양성대조] 흐리지 않은 같은 칸 = 값 바뀜 */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect, waitStableRectOrNull } = require('./_root-harness.js');
 const { rpTab } = require('./_comp-tab.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
@@ -41,7 +41,7 @@ const nBlocks = (page) => page.evaluate(() => document.querySelectorAll('#canvas
 /* 흐린 칸 검사 한 벌 — state = 블럭 값 읽기(문자열) · keys = 값 넣어 보기(글 칸 = 글 + Enter · select = ArrowDown) */
 async function dimCheck(page, tag, sel, state, keys, clickSel = sel) {
   const tab = await toTabOf(page, sel);
-  const cbox = await page.locator(clickSel).first().boundingBox().catch(() => null);
+  const cbox = await waitStableRectOrNull(page, clickSel.replace(/^(.+) >> xpath=\.\.$/, ':has(> $1)')).then((r) => r && { x: r.left, y: r.top, width: r.width, height: r.height });
   const pre = await page.evaluate((s) => { const e = document.querySelector(s); if (!e) return null;
     return { tag: e.tagName, disabled: !!e.disabled, aria: e.closest('[aria-disabled="true"]')?.getAttribute('aria-disabled') ?? null }; }, sel);
   if (pre) Object.assign(pre, { w: cbox?.width ?? 0, h: cbox?.height ?? 0 });
@@ -189,7 +189,7 @@ test('#176 ⑦ 단순 카드 아이콘 Fill hex(Transparent = 흐림)', async ({
 async function swatchLive(page, tag, sel) {
   await toTabOf(page, sel);
   expect(await page.evaluate((s) => document.querySelector(s)?.disabled, sel), `[양성대조 전제] ${tag} ${sel} 안 흐림`).toBe(false);
-  const sw = await page.locator(sel).locator('xpath=..').boundingBox();
+  const sw = await waitStableRect(page, `:has(> ${sel})`).then((r) => ({ x: r.left, y: r.top, width: r.width, height: r.height }));
   await page.mouse.click(sw.x + sw.width / 2, sw.y + sw.height / 2); await raf(page);
   expect(await POP(page), `[양성대조] ${tag} 안 흐린 견본 누름 = 고르개 열림`).toBe(true);
   await page.keyboard.press('Escape'); await raf(page);
@@ -241,7 +241,7 @@ test('#176 K1 흐린 select(떠 있는 그리드 Width sizing) 초점 = ⌘Z·�
   const id = await add(page, 'window.addGridBlock()', '.grid-block', "const m = await import('/js/overlay-float.js'); m.enterFloat(m.posElOf(b));");
   await toTabOf(page, '#grd-width-mode');
   expect(await page.evaluate(() => document.getElementById('grd-width-mode')?.getAttribute('aria-disabled')), '[전제] K1 Width sizing 흐림(aria-disabled · setCtlOff)').toBe('true');
-  const focusDim = async () => { const b = await page.locator('#grd-width-mode').boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await raf(page);
+  const focusDim = async () => { const b = await waitStableRect(page, '#grd-width-mode').then((r) => ({ x: r.left, y: r.top, width: r.width, height: r.height })); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await raf(page);
     expect(await page.evaluate(() => document.activeElement?.id), '[전제] K1 흐린 select 에 초점').toBe('grd-width-mode'); };
   await page.evaluate(() => { window.__docKeys = []; document.addEventListener('keydown', (e) => window.__docKeys.push(`${e.metaKey ? 'M+' : ''}${e.key}`)); });
   const docGot = () => page.evaluate(() => window.__docKeys.splice(0));

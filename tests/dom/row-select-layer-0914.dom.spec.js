@@ -10,7 +10,7 @@
  *   N1 음성 — 한 블럭짜리 stack Row 만 있는 문서는 Row 머리 줄 0(트리 무변)
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 async function setup(page, multi) {
   await page.setViewportSize({ width: 1600, height: 1000 });
@@ -90,14 +90,14 @@ test('R3 Esc → Row 선택 풀림', async ({ page }) => {
 
 test('R4 캔버스 빈 곳 누름 → Row 선택 풀림', async ({ page }) => {
   const errs = await setup(page, true);
-  const pt = await page.evaluate(() => {
+  await page.evaluate(() => {
     const row = document.getElementById('row_w6fx');
     [...document.querySelectorAll('#layer-panel-body .layer-row-group')].find(x => x._dragTarget === row)
       ?.querySelector(':scope > .layer-row-header').click();
-    const w = document.getElementById('canvas-wrap').getBoundingClientRect();
-    const s = document.querySelector('#canvas > .section-block').getBoundingClientRect();
-    return { x: (w.left + s.left) / 2, y: s.top + 20, gap: s.left - w.left };
-  });
+    /* #39 누를 점 = evaluate 밖에서 잼 — */
+    /* 캔버스 감싸개·섹션 상자 = 공용 waitStableRect(멈춘 뒤) */
+    /* 점 셈은 그대로 */
+  }); const wR = await waitStableRect(page, '#canvas-wrap'), sR = await waitStableRect(page, '#canvas > .section-block'); const pt = { x: (wR.left + sR.left) / 2, y: sR.top + 20, gap: sR.left - wR.left };
   expect((await rowState(page)).rowActive, '[전제] Row 가 골라졌다').toBe(1);
   expect(pt.gap, '[전제] 섹션 왼쪽에 빈 캔버스가 있다').toBeGreaterThan(20);
   expect(await page.evaluate(({ x, y }) => !document.elementFromPoint(x, y)?.closest('.section-block'), pt), '[전제] 누를 자리가 섹션 밖').toBe(true);

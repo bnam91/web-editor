@@ -5,7 +5,7 @@
  *   T4 [지킴] 키 없는 옛 꼴 그래프(막대·방사형) 고르고 풀기만 = 저장 바이트 같음
  *   반경 손잡이 몫 = 지디 판 뒤(손 0) */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
 async function graph(page, chartType) {
@@ -19,7 +19,7 @@ async function graph(page, chartType) {
 }
 const keyOf = (page, id) => page.evaluate((i) => { const b = document.getElementById(i); return { type: b.dataset.chartType, ch: b.dataset.chartHeight ?? null, w: b.style.width }; }, id);
 async function pick(page, id) {
-  const c = await page.evaluate((i) => { const r = document.getElementById(i).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, id);
+  const c = await waitStableRect(page, `[id="${id}"]`).then((r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }));
   await page.mouse.click(c.x, c.y); await raf(page);
   await page.waitForFunction(() => [...(document.getElementById('ss-handles-overlay')?.children || [])].some((e) => /handle/.test(e.className) && e.getClientRects().length), null, { timeout: 3000 }).catch(() => {});
   await raf(page);

@@ -3,14 +3,14 @@
  *   짐작 뿌리 = canvas-block.js:872-873 beforeCommit 이 imgX/imgY 50 을 늘 씀(없던 카드에 "imgX":50,"imgY":50 새로 박음 → 바이트 바뀜 → 이력 한 칸)
  *   [대조] 편집 중 그림을 실제로 옮기고 Esc = 바이트 바뀜 · 이력 한 칸(이 자가 «바뀜»을 잡는다는 증명) */
 const { test, expect } = require('@playwright/test');
-const { openBlock, raf } = require('./_golden0915.js');
+const { openBlock, raf } = require('./_golden0915.js'); const { waitStableRect } = require('./_root-harness.js');
 
 const cards = (page, id) => page.evaluate((i) => document.getElementById(i).dataset.cards, id);
 const tip = (page) => page.evaluate(() => { const t = window.getHistoryTip(); return { pos: t.pos, len: t.len, seq: t.seq ?? null }; });
 const editOn = (page) => page.waitForFunction(() => [...document.querySelectorAll('.img-corner-handle')].filter((e) => e.getClientRects().length).length >= 4, null, { timeout: 5000 });
 const editOff = (page) => page.waitForFunction(() => !document.querySelector('.img-editing, .cvb-img-proxy'), null, { timeout: 5000 });
 async function open(page, id) {
-  const m = await page.evaluate((i) => { const d = document.getElementById(i).querySelector('.cvb-card-img'); d.scrollIntoView({ block: 'center' }); const r = d.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, id);
+  const m = await waitStableRect(page, `[id="${id}"] .cvb-card-img`, { center: true }).then((r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }));
   await page.mouse.click(m.x, m.y); await raf(page);
   const b0 = await cards(page, id), t0 = await tip(page);
   await page.mouse.dblclick(m.x, m.y);

@@ -6,7 +6,7 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
-const { ROOT, ORIGIN } = require('./_root-harness.js');
+const { ROOT, ORIGIN, waitStableRect } = require('./_root-harness.js');
 const PID = 'proj_1700000000253';
 test.describe.configure({ timeout: 60000 });
 const MIME = { '.js': 'application/javascript', '.mjs': 'application/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml', '.png': 'image/png' };
@@ -35,7 +35,7 @@ async function boot(page) {
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 50)))));
   return id;
 }
-const hold = async (page) => { const h = await page.evaluate((s) => { const q = document.querySelector(s).getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2 }; }, SEL); await page.mouse.move(h.x, h.y); await page.mouse.down(); await page.mouse.move(h.x - 40, h.y - 40, { steps: 2 }); expect(await page.evaluate(() => window.__autoSaveDeferState()), '[전제] 쥔 채 예약 기억').toEqual({ deferred: true, pending: true }); };
+const hold = async (page) => { const h = await waitStableRect(page, SEL).then((q) => ({ x: q.left + q.width / 2, y: q.top + q.height / 2 })); await page.mouse.move(h.x, h.y); await page.mouse.down(); await page.mouse.move(h.x - 40, h.y - 40, { steps: 2 }); expect(await page.evaluate(() => window.__autoSaveDeferState()), '[전제] 쥔 채 예약 기억').toEqual({ deferred: true, pending: true }); };
 const unload = (page) => page.evaluate(() => { window.__sync = []; window.dispatchEvent(new Event('beforeunload')); return window.__sync.length; });
 
 test('S1 쥔 채 봉인 — beforeunload 가 복원본을 덮지 않는다', async ({ page }) => {
