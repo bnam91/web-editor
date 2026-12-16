@@ -1469,26 +1469,34 @@ export function frameToGrid(ss, dir) {
   if (!frameToGridOk(ss)) return false;
   const free = ss.dataset.freeLayout === 'true', up = dir === 'up';
   const cs = getComputedStyle(ss);
+  const innerW = Math.round(ss.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
   const innerH = Math.max(FRAME_GRID_CELL_MIN_H, Math.round(ss.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)));
   window.ensureHistoryCheckpoint?.('그리드로 전');
   /* 옮길 자식 = 블럭만(frameGridBlockBgOff 거름과 같은 술어) — 배경 층·리사이즈 손잡이는 호스트에 남음 */
   const kids = [...ss.children].filter((c) => !c.classList.contains('frame-resize-handle') && !c.classList.contains('sec-bg-clip') && (isBlockEl(c) || !isEmptyShell(c)));
   const full = _makeCell(up ? 1 : 0, 0, 1, 1, {}), empty = _makeCell(up ? 0 : 1, 0, 1, 1, {});
-  full.append(...kids);
-  /* shortcut: Free 호스트 패딩이 있으면 자식이 그만큼 안으로 밀림(Free 기본 패딩 0) — 패딩 든 Free 가 보이면 칸으로 패딩 옮기기 */
-  if (free) { full.dataset.freeLayout = 'true'; delete ss.dataset.freeLayout; }
-  else for (const k of _STACK_FLOW_KEYS) {   // 호스트에 남으면 grid 칸 자리(align-items 등)를 흔든다 → 칸 1 로
+  /* Free = 칸 1 안에 «감싼 것 하나»(옛 안 크기 그대로인 자유 배치 프레임 · 투명) — 자식 좌표가 그 안에서 옛 프레임 안과 같다(빨 612d0850d R3)
+     shortcut: Free 호스트 패딩이 있으면 자식이 그만큼 안으로 밀림(Free 기본 패딩 0) — 패딩 든 Free 가 보이면 패딩만큼 좌표 보정 */
+  let inner = null;
+  if (free) {
+    inner = makeFrameBlock({ bg: 'transparent' });
+    inner.dataset.width = String(innerW); inner.dataset.height = String(innerH);
+    Object.assign(inner.style, { width: innerW + 'px', height: innerH + 'px', minHeight: innerH + 'px' });
+    inner.append(...kids); full.appendChild(inner);
+    delete ss.dataset.freeLayout;
+  } else full.append(...kids);
+  if (!free) for (const k of _STACK_FLOW_KEYS) {   // 호스트에 남으면 grid 칸 자리(align-items 등)를 흔든다 → 칸 1 로
     if (ss.style[k]) { full.style[k] = ss.style[k]; ss.style[k] = ''; }
     if (ss.dataset[k] !== undefined) { full.dataset[k] = ss.dataset[k]; delete ss.dataset[k]; }
   }
-  const tracks = up ? ['auto', free ? `${innerH}px` : 'auto'] : [free ? `${innerH}px` : 'auto', 'auto'];
+  const tracks = ['auto', 'auto'];
   ss.dataset.layout = 'grid';
   ss.dataset.gridCols = JSON.stringify([{ s: '1fr' }]);
   ss.dataset.gridRows = JSON.stringify(tracks.map((s) => ({ s })));
   ss.dataset.gridColGap = String(FRAME_GRID_NEW_GAP); ss.dataset.gridRowGap = String(FRAME_GRID_NEW_GAP);
   ss.append(...(up ? [empty, full] : [full, empty]));   // 칸 DOM 순서 = 행 순서(레이어·내보내기 = 화면)
   applyFrameGrid(ss);
-  [full, empty].forEach((k) => window.bindFrameDropZone?.(k));
+  [full, empty, inner].forEach((k) => k && window.bindFrameDropZone?.(k));
   window.pushHistory?.('그리드로');
   window.hideFrameHandles?.(); window.showFrameHandles?.(ss);
   window.showFrameProperties?.(ss);
