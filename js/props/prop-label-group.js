@@ -280,7 +280,7 @@ ${_tg ? `
     commit: () => { window.pushHistory?.(); window.scheduleAutoSave?.(); },
   } });
   /* ★C8b 09(지디) — Fill = 고른 태그 없을 때 안의 태그 전부(lg-item-bg 배선과 같은 키 · background + dataset.bg) */
-  const _paintBg = (c) => _items.forEach((it) => { _lgUnbindShape(it); it.style.background = c; it.dataset.bg = c; });
+  const _paintBg = (c) => _items.forEach((it) => { _lgUnbindShape(it); it.style.background = c; it.dataset.bg = c; renderTanghulu(it); });   // #233 네갭 — 탕후루 알 색(--lg-tg-bg)도 같이(탕후루 아니면 손 0)
   if (!selectedItem) wireColorField('lg-fill', {
     initialAlpha: parseAlphaFromColor(allBg),
     gradientValue: allBgGrad,
@@ -311,9 +311,9 @@ ${_tg ? `
   wireColorField('lg-item-bg', {
     initialAlpha: itemBgAlpha,
     gradientValue: itemBgGrad,   // grad 2/5 — 재오픈 = 그라데이션 탭·스탑
-    onApply: (c) => { selectedItem.style.background = c; selectedItem.dataset.bg = c; setFillKindName(document.getElementById('lg-item-bg-hex'), 'solid'); },
+    onApply: (c) => { selectedItem.style.background = c; selectedItem.dataset.bg = c; renderTanghulu(selectedItem); setFillKindName(document.getElementById('lg-item-bg-hex'), 'solid'); },   // #233 네갭 — 알 색
     onGradient: (css, commit) => {
-      selectedItem.style.background = css; selectedItem.dataset.bg = css;   // background — backgroundColor 는 그라데이션을 버린다
+      selectedItem.style.background = css; selectedItem.dataset.bg = css; renderTanghulu(selectedItem);   // background — backgroundColor 는 그라데이션을 버린다 · #233 네갭 — 알 색
       setFillKindName(document.getElementById('lg-item-bg-hex'), fillKindOfCss(css));
       if (commit) window.pushHistory?.();
     },

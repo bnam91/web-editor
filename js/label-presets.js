@@ -118,6 +118,7 @@ export function applyLabelStyleToItem(item, s) {
   }
   if (s.padT != null) item.style.paddingTop = s.padT;
   if (s.padB != null) item.style.paddingBottom = s.padB;
+  renderTanghulu(item);   // #233 네갭 — 탕후루면 알 색(--lg-tg-bg)도 새 dataset.bg 로(아니면 손 0)
 }
 
 /** 블럭 단위 꼴(모양·간격) — 사용자 프리셋에만 있다. */
