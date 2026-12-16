@@ -50,30 +50,32 @@ const probe = (page) => page.evaluate(() => {
     headText: head ? head.textContent.trim() : null,
     bodyDisplay: bodyEl ? getComputedStyle(bodyEl).display : null,
     pickerCellN: (document.getElementById('cvb-grid-picker') || { children: [] }).children.length,
+    fold: !!document.getElementById('cvb-grid-fold'), part: !!document.querySelector('[data-grid-picker="cvb-grid"]'),   // ★기대 바뀜(#198 f3 82663bbe6 · 공용 Grid picker 부품 PART-grid-picker-13671 · 지디 판 261216 «처음 펼침 = 부품 기본값 · 셋 같게») — 옛 Card Grid 접이식(#cvb-grid-toggle · 제목 «Card Grid c×r» · 접힘 기본) → 부품 머리 줄(열·행 숫자 칸 #cvb-grid-cols/-rows · 접기 #cvb-grid-fold · 몸 #cvb-grid-body[hidden])
+    bodyHidden: bodyEl ? (bodyEl.hidden || getComputedStyle(bodyEl).display === 'none') : null, cr: [document.getElementById('cvb-grid-cols')?.value ?? null, document.getElementById('cvb-grid-rows')?.value ?? null],
   };
 });
 
-test('C1 ★실측 — 「Card Grid」 접이식이 Layout 절 안에 있고 기본 접힘', async ({ page }) => {
+test('C1 ★실측 — 카드 수 고르개(공용 Grid picker 부품 · #198)가 Layout 절 안에 있고 기본 펼침', async ({ page }) => {
   /* ★U3(right-panel-unify) — 옛 C1 은 「Card Grid 절이 Card Size 절보다 위」를 쟀다(1017t1d2). 이제 절 순서는 전역 정본
      (js/props/_section-spec.js — Size 가 Layout 앞)이 정하고, 카드 수는 배치라 Layout 절 «안» 접이식(공용 discSec)으로 산다.
      ⇐ 되돌리면 빨강: 접이식을 빼면(hasDisclosure) · 다른 절로 옮기면(gridSec) · 기본을 펼침으로 바꾸면(bodyDisplay). */
   const { errs } = await setup(page);
   const p = await probe(page);
-  const gridSec = await page.evaluate(() => document.getElementById('cvb-grid-toggle')?.closest('.prop-section[data-sec]')?.dataset.sec || null);
+  const gridSec = await page.evaluate(() => document.querySelector('[data-grid-picker="cvb-grid"]')?.closest('.prop-section[data-sec]')?.dataset.sec || null);   // ★기대 바뀜(#198 · 위 probe 주석) — 자리 = 부품 그릇
   expect(errs, 'JS 오류 0건').toEqual([]);
-  expect(p.hasDisclosure, '접이식 쉐브론 머리(#cvb-grid-toggle)가 없다').toBe(true);
-  expect(gridSec, `「Card Grid」 접이식이 Layout 절 밖이다 — 산 제목: ${JSON.stringify(p.titles)}`).toBe('layout');
-  expect(p.bodyDisplay, '★기본은 «접힘»이다(그리드 Grid(N×M) 절과 같은 dflt)').toBe('none');
-  expect(p.headText, `접힌 제목이 지금 몇 칸인지 말해야 한다 (실제: "${p.headText}")`).toContain('1×1');
+  expect(p.part && p.fold, '★기대 바뀜(#198) 공용 Grid picker 부품 머리 줄(data-grid-picker="cvb-grid" + 접기 #cvb-grid-fold)이 없다').toBe(true);
+  expect(gridSec, `카드 수 고르개가 Layout 절 밖이다 — 산 제목: ${JSON.stringify(p.titles)}`).toBe('layout');
+  expect(p.bodyHidden, '★기대 바뀜(#198 · 지디 판 «처음 펼침 = 부품 기본값») 기본은 «펼침»이다(새 그리드·표와 같은 부품 기본)').toBe(false);
+  expect(p.cr, `★기대 바뀜(#198) 머리 줄이 지금 몇 칸인지 말해야 한다 = 열·행 숫자 칸 1·1 (옛 제목 «1×1») (실제: ${JSON.stringify(p.cr)})`).toEqual(['1', '1']);
 });
 
-test('C2 ★머리를 누르면 펼쳐지고, 피커 16칸이 «이미 DOM 에» 있다(지움이 아니라 접힘)', async ({ page }) => {
+test('C2 ★접기를 누르면 접히고, 피커 16칸이 «그대로 DOM 에» 있다(지움이 아니라 접힘)', async ({ page }) => {
+  /* ★기대 바뀜(#198 · C1 probe 주석) — 옛 «머리 누르면 펼침»(접힘 기본) → 부품 = 펼침 기본이라 «접기 누르면 접힘» · 16칸 그대로(지움 아님) 뜻 같음 */
   await setup(page);
-  await page.click('#cvb-grid-toggle');
-  await page.waitForFunction(() => document.getElementById('cvb-grid-body')?.style.display === 'block'
-    || getComputedStyle(document.getElementById('cvb-grid-body')).display === 'block');
+  await page.click('#cvb-grid-fold');
+  await page.waitForFunction(() => { const b = document.getElementById('cvb-grid-body'); return !!b && (b.hidden || getComputedStyle(b).display === 'none'); });
   const p = await probe(page);
-  expect(p.bodyDisplay, '펼친 뒤에도 display:none 이면 토글이 안 먹는다').toBe('block');
+  expect(p.bodyHidden, '접기 누른 뒤에도 몸이 보이면 접기가 안 먹는다').toBe(true);
   expect(p.pickerCellN, '피커 4×4=16칸이 DOM 에 있어야 한다(접힘 동안 지워지지 않았다는 증거)').toBe(16);
 });
 
