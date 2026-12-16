@@ -101,15 +101,14 @@ const HARNESS = `<!doctype html><html><head><meta charset="utf-8">
   window.bindBlock(document.getElementById('icb'));
   /* 배율은 실앱 applyZoom(js/editor.js)과 «같은 세 가지»를 한다:
      scaler transform · :root --inv-zoom · window.currentZoom.
-     ★네 번째 — applyZoom 은 _syncCircleImgHandles 갈고리도 부른다. 여기서도 같이 부른다.
-       (그 갈고리가 applyZoom «안»에 실제로 있는지는 B8 이 소스로 따로 못박는다.) */
+     (옛 네 번째 = _syncCircleImgHandles 갈고리 — 옛 원 편집 길 · f3 cf0114e44 에서 applyZoom 에서 걷힘(죽은 갈고리) → 여기서도 걷음 · 샤샤 덧.
+      지금 원 편집 = 에셋 편집기 숙주 · 배율은 에셋 편집기 rAF 루프가 따라간다 = B8 이 잰다.) */
   window.__setZoom = (z) => {
     document.getElementById('canvas-scaler').style.transform = 'translate(0px, 0px) scale(' + (z / 100) + ')';
     document.documentElement.style.setProperty('--inv-zoom', (100 / z).toFixed(4));
     window.currentZoom = z;
-    window._syncCircleImgHandles?.();
   };
-  /* 갈고리를 «일부러 안 부르는» 배율 변경 — B8 의 음성대조용(갈고리가 하는 일이 있는지 본다). */
+  /* 옛 «갈고리 빼고» 배율 변경 — 갈고리가 걷혀 위 __setZoom 과 같은 몸 · B8 부름 자리 그대로 둠(단언 손 0). */
   window.__setZoomNoHook = (z) => {
     document.getElementById('canvas-scaler').style.transform = 'translate(0px, 0px) scale(' + (z / 100) + ')';
     document.documentElement.style.setProperty('--inv-zoom', (100 / z).toFixed(4));
