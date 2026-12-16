@@ -112,8 +112,12 @@ function _addBadge(host, label, posBottom) {
 /* #351 #143c — 칸 안 점 (x,y) 아래 «맨 위에 보이는» 블럭(없으면 null). 안 고른 프레임 속은 포인터를 안 받아 elementsFromPoint 로 못 집으니 사각형 + 그리는 차례로 잰다:
    블럭(이름 끝 -block · 담는 틀 frame-block 제외)마다 칸까지 올라가며 처음 만나는 «자리 잡힌(position ≠ static)·z 숫자» 조상의 z → 큰 쪽이 위 · 같으면 DOM 뒤 것이 위(나중에 그림).
    shortcut: 칸 안 z 쌓임 맥락이 여러 겹이면 근사(가장 가까운 z 하나만 봄) — 겹겹 z 장면이 나오면 쌓임 맥락 사슬 비교로. */
+const _zIn = (el, root) => { for (let e = el; e && e !== root; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.position !== 'static' && cs.zIndex !== 'auto') return parseInt(cs.zIndex, 10) || 0; } return 0; };
+const _inR = (r, x, y) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+/* 점이 el 에서 «보이나» — root 까지(포함) 자르는(overflow ≠ visible) 조상 사각형 밖이면 안 보임(#351 TOPMOST-HIT · 샤샤 가벼움 ②) */
+const _shownAt = (el, root, x, y) => { for (let e = el.parentElement; e; e = e.parentElement) { if (getComputedStyle(e).overflow !== 'visible' && !_inR(e.getBoundingClientRect(), x, y)) return false; if (e === root) break; } return true; };
 function _topBlockAt(cell, x, y) {
-  const zOf = (el) => { for (let e = el; e && e !== cell; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.position !== 'static' && cs.zIndex !== 'auto') return parseInt(cs.zIndex, 10) || 0; } return 0; };
+  const zOf = (el) => _zIn(el, cell);
   let best = null, bestZ = -Infinity;
   for (const b of cell.querySelectorAll('[class*="-block"]:not(.frame-block)')) {
     const r = b.getBoundingClientRect();
@@ -190,7 +194,17 @@ function _classifyDrop(clientX, clientY) {
     /* #143 덧·#351 덧 — 그리드가 부모 frame·블럭 배경 틀(data-grid-bbg) 안이면 안 고른 그 틀이 속 포인터를 다 막아 hit = 그 틀(그리드 호스트의 «조상»)
        → 위로만 찾던 closest 가 칸을 못 봐 섹션 몸 새 에셋으로 갔다. 점을 품은 가장 가까운 frame 아래 칸 중 점 품은 가장 안쪽(문서 뒤 것) 칸. */
     const fgFrame = hit.closest('.frame-block');
-    fgCell = fgFrame ? [...fgFrame.querySelectorAll('.frame-block[data-grid-cell="true"]')].filter((k) => { if (!window.isFrameGridCell?.(k)) return false; const r = k.getBoundingClientRect(); return clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom; }).pop() ?? null : null;
+    fgCell = fgFrame ? [...fgFrame.querySelectorAll('.frame-block[data-grid-cell="true"]')].filter((k) => window.isFrameGridCell?.(k) && _inR(k.getBoundingClientRect(), clientX, clientY) && _shownAt(k, fgFrame, clientX, clientY)).pop() ?? null : null;
+    /* 칸보다 위에 그려진 겹친 블럭(자유 배치 등 · z 크거나 같으면 DOM 뒤)이 점을 덮으면 그 블럭이 맨 위 — 에셋이면 교체 · 아니면 칸 아님(옛 길) */
+    if (fgCell) {
+      let over = null, oz = _zIn(fgCell, fgFrame);
+      for (const e of fgFrame.querySelectorAll('[class*="-block"]')) {
+        if (e === fgCell || e.contains(fgCell) || fgCell.contains(e) || !_inR(e.getBoundingClientRect(), clientX, clientY) || !_shownAt(e, fgFrame, clientX, clientY)) continue;
+        const z = _zIn(e, fgFrame), after = !!((over || fgCell).compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING);
+        if (z > oz || (z === oz && after)) { over = e; oz = z; }
+      }
+      if (over) { if (over.classList.contains('asset-block')) return { kind: 'replace', ab: over }; fgCell = null; }
+    }
   }
   if (fgCell && fgCell.closest('#canvas-scaler')) {
     /* #143b(지디 판) — 칸 안 «에셋 위» = 그 에셋 그림 바꿈(케이스 A 와 같은 replace · 테두리 포함) · 칸 속도 포인터를 안 받아(칸 안 고름) 케이스 A 가 못 봤다 · 고름 상관 0
