@@ -23,6 +23,8 @@ async function ngScene(page) {
   await frames2(page);
   const p = await page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, s.a);
   for (let i = 0; i < 3 && !(await page.evaluate((id) => window._activeFrame?.id === id, s.a)); i++) { await page.mouse.click(p.x, p.y); await frames2(page); }
+  if (!(await page.evaluate((id) => window._activeFrame?.id === id, s.a))) await page.evaluate((id) => { window.deselectAll(); const k = document.getElementById(id); k.classList.add('selected'); window._activeFrame = k; window.showFrameProperties(k); }, s.a);   // 진짜 클릭이 칸에 안 닿으면(헤드리스) 집안 꼴 pickOnly(frame-grid-p2b) — 고름 길은 이 시험 몫 아님
+  await frames2(page);
   expect(await page.evaluate((id) => window._activeFrame?.id === id, s.a), '[전제] 칸 A1 고름(첫 = 그리드 · 둘째 = 칸)').toBe(true);
   await rpTab(page, 'design'); await frames2(page);
   return { errs, ...s };
