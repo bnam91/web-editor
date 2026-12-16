@@ -446,6 +446,11 @@ const LOST_ALLOW = {
   '60': [['stk-t-sh-x', '옛 X 슬라이더 → stk-t-sh-x-num 숫자 슬롯(prop-sticker.js:392 · 590) · a95404185 · 13320'], ['stk-t-sh-y', '옛 Y 슬라이더 → stk-t-sh-y-num(prop-sticker.js:393 · 591) · a95404185'], ['stk-t-sh-b', '옛 Blur 슬라이더 → stk-t-sh-b-num(prop-sticker.js:394 · 592) · a95404185']],
 };
 LOST_ALLOW['37'] = LOST_ALLOW['55'] = LOST_ALLOW['29']; LOST_ALLOW['48'] = LOST_ALLOW['39'];
+/* 31 simple card — #207 Image ratio(현빈 «시안대로» GO · 시안 b0ca0491e · 탑 261216 기대 갈음): 옛 % 숫자 칸 → 글 칸 «이미지:글» + 균등 아이콘 단추 · 저장 키 imgRatio 그대로 */
+LOST_ALLOW['31'] = [
+  ['cvb-img-ratio-number', '옛 Image ratio % 숫자 칸 → #cvb-img-ratio 글 칸 «이미지:글»(prop-simple-card.js:445 · 키 imgRatio 그대로) · s0fill c6f7999f3 · c2a2122e8 · #207'],
+  ['cvb-img-ratio-number-scrub', '옛 숫자 칸 끌기 손잡이 → 걷음(글 칸 + #cvb-img-ratio-reset 균등 아이콘 단추 prop-simple-card.js:446) · c6f7999f3 · c2a2122e8 · #207'],
+];
 /** lostIds 결과([[블럭, [id…]]]) 중 허용 밖 «블럭:id» */
 const lostBad = (lost, A = LOST_ALLOW) => lost.flatMap(([n, l]) => l.filter((id) => !(A[n] || []).some(([x]) => x === id)).map((id) => `${n}:${id}`));
 /* ★기대 바뀜(C7 typo T3·T4 · stroke S2 바이트 · 지디 판 261216 · 근거표 srv C7-STROKE-TYPO-BASIS-f5.md c21aa9fa) — 바탕 핀(c7-base.json) 손 0 · ALLOW 늘림만.

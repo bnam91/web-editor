@@ -1,6 +1,6 @@
 /* rp-207-card-img-ratio-text-f5.dom.spec.js — #207 빨 먼저(현빈 «시안대로» GO · 지디 · 탑 261216 · train 갈래 A · f5 시험 손 · 고칠 손 s0fill · train 200ed8b5e 위 · 앱 0)
  *   시안 = 8910 /proposals-0915/card-img-ratio/(typo b0ca0491e · 허브 card-img-ratio-b0ca0491e.tgz)
- *   심플카드 Layout «Image ratio» 줄 = 글 칸 «이미지:글»(#cvb-img-ratio) + 새 그리드 비율 부품 단추 꼴(ss-grid-ratio-reset 꼴 · #cvb-img-ratio-reset · 글 «균등»)
+ *   심플카드 Layout «Image ratio» 줄 = 글 칸 «이미지:글»(#cvb-img-ratio) + 새 그리드 비율 부품 단추 꼴(#cvb-img-ratio-reset · ⑥ 갈음 261216 = 아이콘 단추 · aria/title «Even split — image : text 50:50»)
  *   저장 = imgRatio(%) 그대로 · 글 a:b → round(a/(a+b)×100) · 20~90 밖 = 가까운 끝 · 균등 = 50 · % → 글 p → «p:(100−p)»
  *   ① 76% 카드 = 글 «76:24» ② «1:2» → imgRatio 33 · 그림 칸 따라옴 ③ «1:9»·«95:5» → 20·90 ④ 균등 = 50
  *   ⑤ [지킴] 옛 문서(imgRatio 76) 열고 골라도 바이트(dataset·style) 무변 ⑥ 옛 칸 #cvb-img-ratio-number(+scrub) 없음 ⑦ ⌘Z 한 칸 = 전 값
@@ -53,9 +53,11 @@ test('#207 ★심플카드 Image ratio = 글 «이미지:글» + «균등» · 2
   /* ⑥ 옛 칸 없음 · 새 줄 있음 */
   const ids = await page.evaluate(() => ({ oldNum: !!document.querySelector('#panel-right #cvb-img-ratio-number'), oldScrub: !!document.querySelector('#panel-right #cvb-img-ratio-number-scrub'),
     field: (() => { const e = document.querySelector('#panel-right #cvb-img-ratio'); return e ? { tag: e.tagName, type: e.type, label: e.closest('.prop-row')?.querySelector('.prop-label')?.textContent.trim() ?? null } : null; })(),
-    reset: (() => { const e = document.querySelector('#panel-right #cvb-img-ratio-reset'); return e ? { text: e.textContent.trim(), sameRow: e.closest('.prop-row') === document.querySelector('#panel-right #cvb-img-ratio')?.closest('.prop-row') } : null; })() }));
+    reset: (() => { const e = document.querySelector('#panel-right #cvb-img-ratio-reset'); return e ? { text: e.textContent.trim(), aria: e.getAttribute('aria-label'), title: e.getAttribute('title'), sameRow: e.closest('.prop-row') === document.querySelector('#panel-right #cvb-img-ratio')?.closest('.prop-row') } : null; })() }));
   expect.soft(ids.field, `★#cvb-img-ratio 글 칸(Image ratio 줄) ${JSON.stringify(ids)}`).toEqual({ tag: 'INPUT', type: 'text', label: 'Image ratio' });
-  expect.soft(ids.reset, `★#cvb-img-ratio-reset «균등» 같은 줄 ${JSON.stringify(ids)}`).toEqual({ text: '균등', sameRow: true });
+  /* ⑥ 기대 갈음(탑 261216 · s0fill c2a2122e8 샤샤 리뷰 판 · 지디 · 뜻 바뀜): «균등» 글 단추 → 아이콘 단추(글 0 · aria/title «Even split — image : text 50:50» · 새 그리드 부품 지금 꼴) */
+  const EVEN = 'Even split — image : text 50:50';
+  expect.soft(ids.reset, `★#cvb-img-ratio-reset 아이콘 단추(글 0) 같은 줄 ${JSON.stringify(ids)}`).toEqual({ text: '', aria: EVEN, title: EVEN, sameRow: true });
   expect.soft([ids.oldNum, ids.oldScrub], '★옛 칸 #cvb-img-ratio-number(+scrub) 없음').toEqual([false, false]);
   if (!ids.field) { expect.soft(errs, errs.join(' | ')).toEqual([]); return; }   // 새 칸이 없으면 ①~④·⑦ 은 못 잼(위 ★ 가 빨)
 
