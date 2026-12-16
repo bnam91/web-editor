@@ -17,6 +17,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js text-overlay-resize
  */
 const { test, expect } = require('@playwright/test');
+const { waitStableRect } = require('./_root-harness.js');
 const fs = require('fs');
 const path = require('path');
 
@@ -147,7 +148,7 @@ const sizes = (page) => page.evaluate(() => ({
 /** 핸들을 «진짜 마우스»로 끈다. dx/dy 는 화면px. */
 async function dragHandle(page, dir, dx, dy) {
   await settle(page);   // ★좌표를 읽기 전에 화면을 멈춘다 (settle 주석 참고)
-  const box = await page.locator(`#ss-handles-overlay .tfo-overlay-handle.${dir}`).boundingBox();
+  const box = await waitStableRect(page, `#ss-handles-overlay .tfo-overlay-handle.${dir}`, { center: true }).then((r) => ({ x: r.left, y: r.top, width: r.width, height: r.height }));   // #39 누름 자리 = waitStableRect(center)
   expect(box, `${dir} 핸들이 화면에 없다`).not.toBeNull();
   const x = box.x + box.width / 2, y = box.y + box.height / 2;
   await page.mouse.move(x, y);
