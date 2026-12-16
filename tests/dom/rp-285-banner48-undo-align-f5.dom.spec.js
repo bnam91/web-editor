@@ -27,6 +27,8 @@ async function openBlock(page, add, cls) {
 const bytes = (page) => page.evaluate(() => { const b = document.getElementById(window.__gId); if (!b) return 'NO-BLOCK';
   const c = b.cloneNode(true); [c, ...c.querySelectorAll('*')].forEach((e) => { e.classList?.remove('selected', 'hover', 'is-hover', 'multi-selected'); if (e.classList && !e.classList.length) e.removeAttribute('class'); });
   if (c.matches('[data-banner-preset]')) c.style.removeProperty('height');
+  /* v2(f9 탐침 · 탑 261217): 속성 «자리 순서»만 거름 — ⌘Z 뒤 글 칸 contenteditable 이 다시 붙어 끝으로 감(값·이름 같음) · 이름순으로 세워 견줌(gd-has-sel 등 값은 손 0) */
+  [c, ...c.querySelectorAll('*')].forEach((e) => { const at = [...e.attributes].map((x) => [x.name, x.value]).sort((p, q) => (p[0] < q[0] ? -1 : 1)); at.forEach(([n]) => e.removeAttribute(n)); at.forEach(([n, v]) => e.setAttribute(n, v)); });
   return c.outerHTML; });
 const POS = '#panel-right .prop-section[data-sec="position"]';
 const rowBtn = (k) => `${POS} [data-float-align-row] .prop-align-btn[data-float-align="${k}"]`;
@@ -55,7 +57,12 @@ test('#285 ★B2 48 Position «자식» 가로 오른 → ⌘Z 한 번 = 누르�
 });
 test('#285 ★B3 48 Layout mode 칩(지금 아닌 쪽) → ⌘Z 한 번 = 누르기 전', async ({ page }) => {
   const errs = await B48(page);
-  const r = await pressUndo(page, '48 Layout mode 칩', '#panel-right #ss-layout-mode .prop-type-btn[aria-pressed="false"]:not([disabled])', 'design');
+  /* v2(f9 탐침): Design 탭 #ss-layout-mode 칩 = 크기 0(숨은 자리) → 보이는 칩이 있는 탭에서 누름 */
+  const CHIP = '#panel-right #ss-layout-mode .prop-type-btn[aria-pressed="false"]:not([disabled])';
+  let tab = 'design';
+  for (const t of ['design', 'component']) { await rpTab(page, t); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    if (await page.evaluate((s) => [...document.querySelectorAll(s)].some((e) => e.getClientRects().length && e.getBoundingClientRect().width > 0), CHIP)) { tab = t; break; } }
+  const r = await pressUndo(page, `48 Layout mode 칩(${tab})`, `${CHIP} >> visible=true`, tab);
   expect.soft(r.s2, '★48 Layout mode ⌘Z 한 번 = 누르기 전 바이트(height 뺌)').toBe(r.s0); expect.soft(errs, errs.join(' | ')).toEqual([]);
 });
 test('#285 [대조] 55 그리드 Position «나» 가로 오른 → ⌘Z 한 번 = 누르기 전', async ({ page }) => {
