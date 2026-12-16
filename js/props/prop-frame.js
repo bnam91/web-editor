@@ -26,7 +26,6 @@ import { buzzSectionHTML, wireBuzzSection, refitBuzzOnResize } from './prop-fram
 import { effectiveSectionPadX, applyBlockFullBleed, clearBlockFullBleed, framePadXData, isInlineAbsolute } from '../drag-utils.js';
 import { panelRenderedPx } from './_panel-rendered.js';
 import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
-import * as _pf from './_panel-frame.js';   // ① 203 — 표준 블록 템플릿 폼(blockTemplateSection force · wireBlockTemplate)은 이름 import 0(핀 틀 S3 에 없어도 안 깨짐 · 없으면 옛 바이트)
 import { layoutSizeRowHTML, layoutPadSlotHTML, layoutSlotNumberHTML, layoutAlignHTML, layoutPadExcludeClipHTML, wireLayoutSection, ratioLockOn, setRatioLock, LAY_FULLW_WHY } from './_layout-section.js';   // 표준 Layout L2·L3
 /* Template 절 머리 여닫이 그림(셰브론 · 현빈 12777) — _panel-frame.js _P8/_M8 과 같은 그림(그쪽은 안 내보냄 · 공용 손 0) */
 const _TPL_P = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 4.5 6 7.5l3-3"/></svg>';   // ★현빈 12777(탑 ③) — 머리 여닫이 그림 = 셰브론(접힘 아래 · 펼침 위 · prop-grid _GRD_FOLD_DN/UP · _helpers _FOLD_P/M 와 같은 바이트)
@@ -516,18 +515,8 @@ function _renderAutoPanel(ss) {
   /* 12777 R9(현빈 12311 · 12829 · 대성 ⓑ) — 28 프레임 패널만(탭 줄 범위 COMP_TAB_SCOPE · buzz 39 · banner 48 · 슬라이드 칸 = 손 0): Fill = 8910 fill_v1.13 3줄(색 · 체커)
      잃는 셋(배경 투명도 · 사이즈 · 위치) = special «Background» 절(Component 열쇠) · 이미지 선택 = 색 칩 고르개 이미지 탭(모달 38 길 prop-modal.js:338·367) · id·배선·저장 키 그대로 */
   const _std28 = compTabInScope(ss) && ss.dataset.sldCell !== '1';   // ① DESIGN §0 a — 탭 줄 범위 그대로(COMP_TAB_SCOPE 28 줄 + S0-6 깃발 f1 = 39 Buzz·48 Banner · 깃발 끔 = 옛 바이트) · 슬라이드 칸 빼고 · offToggle(486)·칩 이미지 탭(R9)이 같이 따라감 · import 늘지 않음(:26 이미 있음)
-  /* ① 203(DESIGN §7 Q2 «둘 다 둠») — S0 tplforce 01fa3b04f: bodyOnly = «blk-tpl-toggle 단추 + blk-tpl-form» 글. 단추는 몸 안 이름 줄로, 폼은 그 아래 */
-  const _blkTplRaw = _std28 ? (_pf.blockTemplateSection?.(ss, [], { force: true, bodyOnly: true }) || '') : '';
-  /* ⑦ 지디 판정 ⑴(261210) — 칸·범위 고름 = 몸 안 «블록 템플릿으로 저장» 펼침 단추도 흐림 + 같은 까닭(머리 ＋ ss-tpl-toggle 과 한 벌) · 호스트·머리띠 = 산 그대로 */
+  /* 199번(T1-15360-5-2 · 판정 TRIAGE 51) — 몸 안 «블록 템플릿으로 저장» 줄 뺌 · 머리 ＋ ss-tpl-toggle(컴포넌트로 저장)만 남음 */
   const _CELL_TPL_WHY = '칸 하나는 템플릿이 되지 않아요 — 그리드를 고르세요';
-  const _blkTplHtml = ss.dataset.gridCell !== 'true' ? _blkTplRaw : _blkTplRaw   // 펼침 단추 + 폼 넷(이름·폴더·새 폴더·태그·저장) = disabled · 까닭 = 단추 title · 폼 title(조상)
-    .replace(/id="blk-tpl-toggle" title="[^"]*"/, `id="blk-tpl-toggle" disabled aria-disabled="true" title="${_CELL_TPL_WHY}"`)
-    .replace('<div class="prop-tpl-form" id="blk-tpl-form"', `<div class="prop-tpl-form" id="blk-tpl-form" title="${_CELL_TPL_WHY}"`)
-    .replace(/id="(blk-tpl-(?:name|folder|folder-new|tags|save))"/g, 'id="$1" disabled aria-disabled="true"');
-  const _blkTplCut = _blkTplHtml.indexOf('<div class="prop-tpl-form"');
-  const _blkTpl = _blkTplCut > 0
-    ? `<div class="prop-row" style="margin-top:var(--ui-space-1_5);"><span class="prop-label" style="flex:1">블록 템플릿으로 저장</span>${_blkTplHtml.slice(0, _blkTplCut)}</div>${_blkTplHtml.slice(_blkTplCut)}`
-    : '';   // 28 범위 밖(깃발 끔 39·48 · 슬라이드 칸) = '' = 옛 바이트
   const _BUZZ_KIND_WHY = '버즈는 자유 배치로 돌아요 — 쌓기는 Buzz 절의 배치 «스택»';   // ① 39 Type 띠 흐림 까닭(아래 wireBuzzSection 앞 주석 · 2026-10-13 실측)
   const borderWidth = hasSides(ss.dataset) ? (Number(ss.dataset.borderWidth) || 0) : Math.round(panelRenderedPx(ss, 'borderTopWidth'));   /* 단계 4-2: 면별이면 그려진 위 변 ≠ 표준 → 표준 = 저장 키 borderWidth */   // 묶음 B E114 — 그려진 테두리(쓰기 키는 dataset.borderW · 옛 표시는 dataset.borderWidth 를 읽어 늘 0)
   const borderStyle = ss.dataset.borderStyle || 'solid';
@@ -535,6 +524,7 @@ function _renderAutoPanel(ss) {
   const hexBorderColor = rgbToHex(rawBorderColor);
   const borderAlpha    = parseAlphaFromColor(rawBorderColor);
   const radius = parseInt(ss.dataset.radius) || 0;
+  const _rMax = () => window.assetRadiusMax?.(ss.offsetWidth, ss.offsetHeight) ?? 80;   // #246 T2-15510-18 — 상한 = 에셋과 같은 한 자리(blocks/asset-width-limits.js · 짧은 변 절반 · 바닥 120) · 칠 때마다 다시 잼(prop-asset 179 와 같은 꼴) · window 로 = import 늘지 않음
   // 배경 투명도 (I2): dataset.bgOpacity는 0~1 float, UI는 0~100 표시. 미설정 = 100%.
   // I2-F3: invalid 값(NaN/범위초과)은 1(100%)로 클램프 후 표시.
   let _bgOpa = parseFloat(ss.dataset.bgOpacity);
@@ -692,7 +682,7 @@ function _renderAutoPanel(ss) {
       ${_gridLayoutHtml}   <!-- C7c merge · 탑 판정(13108 G1 L4) — 새 그리드 칸 수 피커·간격 = Padding 아래 -->
 `),
       sec('appearance', `
-      ${appearanceSectionHTML({ prefix: 'ss', op: { value: window.readBlockOpacity?.(ss) ?? 100 }, radius: { numberId: 'ss-radius-num', value: radius, max: 80, corners: readCorners(ss.dataset, 'radius', radius) }, std366: compTabInScope(ss) })}   <!-- ★표준 Appearance A1(현빈 261124 · 시안 #mkp-appstd) — 옛 «코너» 슬라이더 걷음 · 숫자 칸 id·dataset.radius 무변 -->
+      ${appearanceSectionHTML({ prefix: 'ss', op: { value: window.readBlockOpacity?.(ss) ?? 100 }, radius: { numberId: 'ss-radius-num', value: radius, max: _rMax(), corners: readCorners(ss.dataset, 'radius', radius) }, std366: compTabInScope(ss) })}   <!-- ★표준 Appearance A1(현빈 261124 · 시안 #mkp-appstd) — 옛 «코너» 슬라이더 걷음 · 숫자 칸 id·dataset.radius 무변 -->
       <!-- ★327 — 내용 자르기 줄은 Padding 절 맨 아래로(켬 판정 참값 = js/clip-content.js 술어 하나 · 기본 = 자름 · 현빈 1009t3-②) -->
 `, { fold: compTabInScope(ss) ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'ss' }) }),
       sec('fill', `
@@ -750,7 +740,7 @@ function _renderAutoPanel(ss) {
           <button class="prop-action-btn primary" id="ss-tpl-save-btn" style="margin-top:4px;">컴포넌트로 저장</button>
         </div>`;
       })()}
-${_blkTpl}`, { headTools: `
+`, { headTools: `
         <button type="button" class="prop-chain-btn" id="ss-tpl-toggle" ${_gridCellPanel ? `disabled aria-disabled="true" title="${_CELL_WHY.tpl}"` : 'title="컴포넌트로 저장 — 펼치기"'} aria-expanded="false">${_TPL_P}</button>`, std: true }),   /* ⑦ Q2 — 칸 = 절은 보이되 펼침 단추 막힘 + 까닭(몸은 접힌 채 · 안 열림) */   // B16 — 표준 Template 절 꼴(_panel-frame blockTemplateSection 과 같은 머리 ＋ · 몸 접힘) · 단추·칸 id 그대로
     ]),
     panel: 'frame',   // ★366 L(탑 ④ · 표준절 live 58224a7 상태 28) — Alignment(layout) → Dimensions(size) = _section-spec 예외표 frame(옛 lead 와 같은 차례 · 프레임 갈래 다) · ⛔_panel-frame 에서 새 이름 import 0(comp-tab-scope S3 = 핀 64715cd95 틀로 그림)
@@ -1180,7 +1170,7 @@ ${_blkTpl}`, { headTools: `
       sides: { read: () => (hasSides(ss.dataset) ? readSides(ss.dataset, _borderW) : null), write: (o) => { writeSides(ss.dataset, o, _borderW); applyBorder(); }, std: () => _borderW } } });
 
   // 코너
-  wireAppearanceSection({ radius: { numberId: 'ss-radius-num', max: 80, apply: (v) => { ss.dataset.radius = v; ss.style.borderRadius = v + 'px'; },
+  wireAppearanceSection({ radius: { numberId: 'ss-radius-num', max: _rMax, apply: (v) => { ss.dataset.radius = v; ss.style.borderRadius = v + 'px'; },
       corners: { read: () => readCorners(ss.dataset, 'radius', ss.dataset.radius), apply: (a) => { writeCorners(ss.dataset, 'radius', a); writeStyleCorners(ss, a, parseInt(ss.dataset.radius) || 0); } } },   // style = 넷 다를 때만 네 값(인라인 없던 프레임에 새로 안 씀)
     op: { numberId: 'ss-opacity', apply: (v) => window.setBlockOpacity?.(ss, v) } });   // A4 Opacity — 계약(갈래 E) 없으면 그리기 0
 
@@ -1401,7 +1391,6 @@ ${_blkTpl}`, { headTools: `
 
   /* ★1017a7 Effects — 그리개와 ★같은 자리(prop-shape.js:357 본). ⛔명부 다리는 import 하지 않고 window.* 로
      (단위 하네스가 이 패널 파일을 대역으로 싣기 때문 — js/effects-registry.js 머리말 :29). */
-  if (_blkTpl) _pf.wireBlockTemplate?.(ss);   // ① 203 — 표준 폼 배선(blk-tpl-* · saveBlockAsTemplate) · S0-6 덧 905e79ef1 export
   if (_cellParts) { _cellParts.wire(); return; }   // 142 — 칸: 이펙트 목록 대신 그림자 3단(Q4) · 칸 줄·폭·높이·배경 켜기 배선
   window.wireFxSection?.(ss, 'ss', () => showFrameProperties(ss));
 }

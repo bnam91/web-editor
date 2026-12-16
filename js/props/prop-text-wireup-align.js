@@ -3,7 +3,7 @@
  * + icon-text 블록 전용 gap
  */
 import { wireLayoutSection } from './_layout-section.js';
-import { wireNumberScrub } from './_helpers.js';   // #181 아이콘 세로 숫자 칸 끌기
+import { wireNumberScrub, setFieldOff, setCtlOff } from './_helpers.js';   // #181 아이콘 세로 숫자 칸 끌기
 import { wireAppearanceSection } from './_appearance-section.js';
 import { wireHexText, parseHex6, formatHex6 } from './color-picker.js';   // 282 — 색 코드 칸 배선 한 자리(color-hex-wiring-ssot A)   // A4 Opacity(C3)   // 표준 Layout(C3 · 아이콘 크기 한 칸 · Gap 슬롯)
 
@@ -155,7 +155,7 @@ export function wireAlignSection({ tb, ctx, propPanel, isIconText }) {
     const cPick = propPanel.querySelector('#itb-icon-color-color');
     const cHex = propPanel.querySelector('#itb-icon-color-hex');
     const slot = propPanel.querySelector('[data-slot-kind="icon-color"]');
-    if (slot && slot.hasAttribute('title')) { [cPick, cHex].forEach((el) => { if (el) { el.disabled = true; el.style.cursor = 'not-allowed'; } }); }
+    if (slot && slot.hasAttribute('title')) { setCtlOff(cPick, true, slot.title); setFieldOff(cHex, true); if (cHex) cHex.title = slot.title; [cPick, cHex].forEach((el) => { if (el) el.style.cursor = 'not-allowed'; }); }   // #176 C5 꼴
     else if (cPick && cHex) {
       const svgOf = () => { const m = /^data:image\/svg\+xml;base64,(.*)$/.exec(tb.dataset.imgSrc || ''); if (!m) return ''; try { return new TextDecoder().decode(Uint8Array.from(atob(m[1]), (c) => c.charCodeAt(0))); } catch { return ''; } };
       const paint = (hex) => { const v = String(hex || '').toLowerCase(); if (!/^#[0-9a-f]{6}$/.test(v)) return;

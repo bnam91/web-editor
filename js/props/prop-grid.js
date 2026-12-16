@@ -38,7 +38,7 @@ const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
 const cornersRedraw = (w, a) => globalThis.cornerRadii?.cornersRedraw(w, a) ?? true;
 import { appearanceHeadToolsHTML } from './_appearance-section.js';   // 표준 Appearance A4(머리 눈)
 import { layoutSizeRowHTML, layoutGapSlotHTML, layoutPadSlotHTML, layoutPadExcludeClipHTML, layoutAlignHTML, layoutSlotNumberHTML, wireLayoutSection, LAY_AUTO_WHY, LAY_SIZING } from './_layout-section.js';   // 표준 Layout L2~L4
-import { wireNumberScrub, isFieldOff, setFieldOff } from './_helpers.js';   // 너비 칸 라벨 끌기(«빈 값 = 자동» 칸이라 확정 길은 옛 그대로)
+import { wireNumberScrub, isFieldOff, setFieldOff, setCtlOff } from './_helpers.js';   // 너비 칸 라벨 끌기(«빈 값 = 자동» 칸이라 확정 길은 옛 그대로)
 
 /* ══ 줄(line) 선택 — 「지금 우측 패널이 보고 있는 줄」 ═══════════════════════
  * ★블록별로 «주소»(r,c,li)를 기억한다. prop-banner02.js 의 _bn2ActiveLine 선례(어휘까지 빌린다).
@@ -3470,9 +3470,9 @@ function _grdWireWidth(block) {
   }
   if (mode) {
     /* 너비 모드 — 100% = 옛 «100%» 단추 길(키 지움 updateGridBlock width:null) · 고정 = 지금 그려진 폭을 키로(그 뒤 W 칸으로 고친다) */
-    if (floating) { mode.disabled = true; mode.title = 'Width sizing — 떠 있는 동안은 굳힌 폭이 정본이라 «Fill»로 못 돌린다 — Ignore Auto Layout 을 끄고 고르세요'; }   // 모드 낱말 영어(현빈 261125 17:36)
+    if (floating) { setCtlOff(mode, true); mode.title = 'Width sizing — 떠 있는 동안은 굳힌 폭이 정본이라 «Fill»로 못 돌린다 — Ignore Auto Layout 을 끄고 고르세요'; }   // 모드 낱말 영어(현빈 261125 17:36)
     mode.addEventListener('change', () => {
-      if (mode.disabled || block.dataset.overlayBlock === 'true') return;
+      if (isFieldOff(mode) || block.dataset.overlayBlock === 'true') return;
       if (mode.value === 'fill') {
         if (window.getGridWidth?.(block) == null && block.dataset.gridWidthAuto === undefined && block.dataset.fbW === undefined) return;   // 이미 자동(★330 켬 Fixed 아님)
         _grdToastCellFail(window.updateGridBlock?.(block.id, { width: null }));
@@ -4295,7 +4295,7 @@ export function showGridProperties(block, addrArg) {
             <rect x="1" y="2" width="4.5" height="8" rx="1"/><rect x="6.5" y="2" width="4.5" height="8" rx="1"/>
           </svg>`,
       name: block.dataset.layerName,
-      defaultName: 'Grid Block',
+      defaultName: block.dataset.ifgPreset ? 'Infographic Block' : 'Grid Block',   // #261 — 인포그래픽(data-ifg-preset) 머리 = 넣는 단추 글
       crumb: window.getBlockBreadcrumb ? window.getBlockBreadcrumb(block) : '',
       id: block.id,
     }) + `
