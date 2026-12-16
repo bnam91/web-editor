@@ -97,6 +97,8 @@ export function applyFrameGrid(host) {
     cs.marginLeft = oC ? `${-(k.c * oC / nC)}px` : ''; cs.width = oC ? `calc(100% + ${(nC - k.cs) * oC / nC}px)` : '';
     cs.maxWidth = oC ? 'none' : '';   // .frame-block{max-width:100%}(editor-blocks.css:8)가 calc 폭을 깎아 겹침이 반만 남던 것(srv G5 −25 · 옛 NEGGAP ccf5eb649 와 같은 까닭)
     cs.marginTop = oR ? `${-(k.r * oR / nR)}px` : ''; cs.height = frameGridPinned(k.el) ? _pinCellH(g, k) : oR ? `calc(100% + ${(nR - k.rs) * oR / nR}px)` : '';   // #254 — 📌 칸 = 덮는 행 track 합(행이 안 늚 · 행 높이·합치기·풀기·음수 간격 따라감 · 네갭 리뷰)
+    /* #254 R7(b-빨) — 📌 칸 겹침 몫(+(nR−rs)·oR/nR)은 «그리기만»: 같은 만큼 아래 margin 음수 = 행 track 셈(마진 상자)엔 안 들어감(옛: 📌 150 이 행 최소로 되먹어 행 띠 140 → 150 부풂) · 📌 아니거나 양수 간격 = margin-bottom 손 0 */
+    { const pinOR = frameGridPinned(k.el) && oR ? (nR - k.rs) * oR / nR : 0; if (pinOR) cs.marginBottom = `${-pinOR}px`; else if (k.el._fgPinMb) cs.marginBottom = ''; k.el._fgPinMb = !!pinOR; }   // _fgPinMb = 런타임 표식(저장 키 아님)
     cs.minHeight = '';   // 옛 판이 칸마다 박던 인라인 최소(14·40)는 이 그리드를 다시 그릴 때 걷는다(로드만으로는 안 고침 · D1) — 최소는 CSS 빈 칸 규칙 하나
   }
   frameGridLinesSync(host);
@@ -114,7 +116,7 @@ export function applyFrameGrid(host) {
 export function frameGridStripNegGap(root) {
   root.querySelectorAll?.('[data-layout="grid"]').forEach((h) => {
     const nc = +h.dataset.gridColGap < 0, nr = +h.dataset.gridRowGap < 0; if (!nc && !nr) return;
-    [...h.children].forEach((k) => { if (k.dataset?.gridCell !== 'true') return; if (nc) { k.style.marginLeft = ''; k.style.width = ''; k.style.maxWidth = ''; } if (nr) { k.style.marginTop = ''; k.style.height = ''; } });
+    [...h.children].forEach((k) => { if (k.dataset?.gridCell !== 'true') return; if (nc) { k.style.marginLeft = ''; k.style.width = ''; k.style.maxWidth = ''; } if (nr) { k.style.marginTop = ''; k.style.height = ''; k.style.marginBottom = ''; } });   // #254 R7 — 📌 칸 겹침 몫 음수 margin-bottom 도 파생(다시 열 때 applyFrameGrid)
     h.style.columnGap = ''; h.style.rowGap = '';
   });
 }
