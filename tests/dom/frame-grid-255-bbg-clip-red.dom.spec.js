@@ -74,6 +74,7 @@ test('K1 [대조 · 현상] 블럭 배경 켜고 그리드 오른 손잡이 +240
   const g = await geo(page, s, wid);
   expect(g.hostR > g.wrapR + 20, `K1 그리드 오른끝 ${g.hostR} > 배경 오른끝 ${g.wrapR}`).toBe(true);
   expect(g.clip, 'K1 지금 틀 clipContent').toBe('false');
+  expect(g.overflow, '[전제 · frame-clip-axis-roster R4] 자름 끔 = 틀 computed overflow visible').toBe('visible');
   expect(s.errs).toEqual([]);
 });
 test('R1 블럭 배경 줄 엔드슬롯 진짜 누름 = 틀 data-clip-content true(새 키 0) · ⌘Z 한 번 = false', async ({ page }) => {
@@ -101,6 +102,7 @@ test('R2 엔드슬롯 켠 채 그리드 +240 넓힘 = 배경 밖 그리드 안 �
   await compClick(page, endslot(page).first());
   await widen(page, s);
   const g = await geo(page, s, wid);
+  expect(g.overflow, '[전제 · frame-clip-axis-roster R4] 자름 켬 = 틀 computed overflow clip').toBe('clip');
   expect({ clip: g.clip, overflowClipped: g.overflow !== 'visible', seenOutside: g.seenOutside }, `R2 (그리드 오른끝 ${g.hostR} · 배경 ${g.wrapR})`).toEqual({ clip: 'true', overflowClipped: true, seenOutside: false });
   expect(s.errs).toEqual([]);
 });

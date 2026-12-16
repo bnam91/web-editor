@@ -109,7 +109,9 @@ const handles = (page) => page.evaluate(() => {
 });
 
 test('K1 [대조] 자름 끔 · 틀 가장자리 에셋 고름 = 크기 손잡이 전부(꼭짓점 넷) 보임', async ({ page }) => {
-  const { s } = await build(page, false);
+  const { s, wid } = await build(page, false);
+  expect(await page.evaluate((w) => document.getElementById(w).dataset.clipContent, wid), '[전제 · frame-clip-axis-roster R2] 자름 끔').toBe('false');
+  expect(await page.evaluate((w) => getComputedStyle(document.getElementById(w)).overflowX, wid), '[전제 · roster R4] 자름 끔 = 틀 computed overflow visible').toBe('visible');
   await pickEdge(page);
   const h = await handles(page);
   console.log('#255b K1', JSON.stringify(h));
