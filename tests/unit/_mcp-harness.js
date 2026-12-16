@@ -60,6 +60,18 @@ async function _acceptPortOrStop(started, stopFn) {
  *   모듈의 EADDRINUSE 폴백(+1)이 흡수해서 검사는 통과했지만, 「폴백이 받아줬다」에 기대면
  *   ⑴남의 포트를 두드리고 ⑵폴백 20칸을 다 쓰면 조용히 실패한다.
  *   ⇒ 바인딩 «전에» 직접 열어 보고 비어 있는 것만 고른다. 못 찾으면 «시작을 거부»한다. */
+/* #339 덧(f5 61f4c552b · 지디) — 빈 포트를 «열어 보고 닫은» 사이 남(나란히 도는 시험)이 잡으면 strictPort 띄우기가 EADDRINUSE.
+   ⇒ 그때만 다른 빈 포트로 다시(최대 tries · 매번 띠 검사 · strictPort 그대로 = 서버 +1 0). 그 밖 오류 = 그대로 던짐. */
+async function startOnFreePort(mod, srvOpts = {}, { tries = 5 } = {}) {
+  let last = null;
+  for (let i = 0; i < tries; i++) {
+    const port = await _freePortIn(BASE_LO, BASE_HI);
+    assertOutsideBand(port);
+    try { const r = await mod.startMcpServer({ ...srvOpts, port, strictPort: true }); assertOutsideBand(r.port); return r; }
+    catch (e) { if (e && e.code === 'EADDRINUSE') { last = e; continue; } throw e; }
+  }
+  throw last;
+}
 async function _freePortIn(lo = BASE_LO, hi = BASE_HI) {
   const tryOne = (p) => new Promise((res) => {
     const s = net.createServer();
@@ -243,9 +255,9 @@ async function startHarness(opts = {}) {
     rename: async ({ projectId, name } = {}) => ({ ok: true, projectId, name, previousName: 'old', changed: true }),
   }, opts.projectOps || {})));
 
-  const base = opts.basePort || await _freePortIn(BASE_LO, BASE_HI);
-  if ((base >= FORBIDDEN_LO && base <= FORBIDDEN_HI) || OWN_FORBID.has(base)) throw new Error(`[mcp-harness] basePort ${base} 가 금지 대역이다.`);
-  const started = await mod.startMcpServer({ port: base, strictPort: true, onActiveProject: () => activeProjectOf() });   // 받은 포트만(+1 0 · 261216 9392)
+  if (opts.basePort && ((opts.basePort >= FORBIDDEN_LO && opts.basePort <= FORBIDDEN_HI) || OWN_FORBID.has(opts.basePort))) throw new Error(`[mcp-harness] basePort ${opts.basePort} 가 금지 대역이다.`);
+  const _srvOpts = { onActiveProject: () => activeProjectOf() };
+  const started = opts.basePort ? await mod.startMcpServer({ ..._srvOpts, port: opts.basePort, strictPort: true }) : await startOnFreePort(mod, _srvOpts);   // 받은 포트만(+1 0 · 261216 9392) · 고른 포트를 남이 먼저 잡으면 다시 고름
   const port = await _acceptPortOrStop(started, () => mod.stopMcpServer());
   const token = mod.getToken();
 
@@ -333,4 +345,4 @@ async function startHarness(opts = {}) {
 
 const stubRef = { current: null };
 
-module.exports = { startHarness, assertOutsideBand, FORBIDDEN_LO, FORBIDDEN_HI, OWN_FORBID, defaultCanned, _freePortIn, _acceptPortOrStop };
+module.exports = { startHarness, assertOutsideBand, FORBIDDEN_LO, FORBIDDEN_HI, OWN_FORBID, defaultCanned, _freePortIn, _acceptPortOrStop, startOnFreePort };
