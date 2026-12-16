@@ -97,7 +97,7 @@ for (const [name, make, cls, P] of [['에셋', "addAssetBlock('standard')", 'ass
 }
 
 /* [지킴] 섹션 Fill = 바탕 바이트(13071) — 섹션 패널 Fill 절 outerHTML(섹션 id 만 고정) SHA-256 · 값 = C6b c9d88cc35 srv 실측 */
-const SEC_FILL_SHA = 'd61e44d7367e0f84e9eacc252b4906e2df261ce308cae3e1c4d33612604642e2';   // C6b c9d88cc35 srv 실측(outerHTML 6658자 · 12:30)
+const SEC_FILL_SHA = '72fb284d8d38c908dbc2aab43b47659c5b892c9b745c02e2e3d67622e9163fd7';   // #342 기대 갈음(f5 · 탑 261216): train a51ef67ad 아이맥 실측(6727자) · 옛 d61e44d7 = C6b c9d88cc35(6658자) · 바뀐 것 = S1 영어 라벨 넷뿐(0959a2eec 접기 aria/title · f61a88347 눈 Hide · ca814dc0f Remove fill · 6def9519a Checker·Show checker·변수 칩 Primary/Secondary/Accent) — 낱말 diff 허브 MEASURE-342-fill-diff-f5.md
 test('F5 [지킴] 섹션 Fill 바이트 = 바탕(13071)', async ({ page }) => {
   const errs = await scene(page, null, null);
   await page.evaluate(() => { window.deselectAll(); window.selectSection(document.getElementById('c7s')); });

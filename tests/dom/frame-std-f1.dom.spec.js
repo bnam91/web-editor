@@ -274,16 +274,17 @@ test('T-09 슬라이드 칸 = VAR 줄 없음 · 이미지 모드 없음', async 
 
 /* ── T-10 Template 203 폼 ── */
 for (const k of [...S28, ...F1S]) {
-  test(`T-10 ${k} #blk-tpl-toggle → 폼 → 이름 넣고 저장 = 저장 문(saveBlockAsTemplate) 그 블럭·이름 · 옛 #ss-tpl-toggle 도 있음`, async ({ page }) => {
+  /* ★기대 갈음(#199 · typo 8d24f70e7 · 탑 261216 · 뜻 바뀜): 몸 «블록 템플릿으로 저장»(#blk-tpl-*) 걷힘 → 저장 길 = 머리 «컴포넌트로 저장»(#ss-tpl-toggle → #ss-tpl-name → #ss-tpl-save-btn = saveAsTemplate) · 몸 단추 0 · 단언 수 그대로(넷) */
+  test(`T-10 ${k} #ss-tpl-toggle → 폼 → 이름 넣고 저장 = 저장 문(saveAsTemplate) 그 블럭·이름 · 몸 #blk-tpl-toggle 없음`, async ({ page }) => {
     test.skip(F1S.includes(k) && !famOn, F1_WHY);
     const s = await scene(page, k);
-    await page.evaluate(() => { const o = window.saveBlockAsTemplate; window.__tplCalls = []; window.saveBlockAsTemplate = (...a) => { window.__tplCalls.push([a[0]?.id, a[1]]); return o?.(...a); }; });   // 부름 엿봄(하네스 못 재는 파일 저장 앞 문)
-    await clickSel(page, '#panel-right #blk-tpl-toggle');
-    expect(await page.evaluate(() => document.getElementById('blk-tpl-form')?.hidden), 'T-10 폼 펼침').toBe(false);
-    await clickSel(page, '#panel-right #blk-tpl-name'); await page.keyboard.type('fstd-tpl');
-    await clickSel(page, '#panel-right #blk-tpl-save');
+    await page.evaluate(() => { const o = window.saveAsTemplate; window.__tplCalls = []; window.saveAsTemplate = (...a) => { window.__tplCalls.push([a[0]?.id, a[1]]); return o?.(...a); }; });   // 부름 엿봄(하네스 못 재는 파일 저장 앞 문)
+    await clickSel(page, '#panel-right #ss-tpl-toggle');
+    expect(await page.evaluate(() => document.getElementById('ss-tpl-form')?.hidden), 'T-10 폼 펼침').toBe(false);
+    await clickSel(page, '#panel-right #ss-tpl-name'); await page.keyboard.type('fstd-tpl');
+    await clickSel(page, '#panel-right #ss-tpl-save-btn');
     expect(await page.evaluate(() => window.__tplCalls), 'T-10 저장 문 = 그 블럭 · 그 이름').toEqual([[s.id, 'fstd-tpl']]);
-    expect(await page.locator('#panel-right #ss-tpl-toggle').count(), 'T-10 옛 «컴포넌트로 저장» 도 둠(Q2)').toBe(1);
+    expect(await page.locator('#panel-right #blk-tpl-toggle').count(), 'T-10 몸 «블록 템플릿으로 저장» 걷힘(#199)').toBe(0);
     expect(s.errs).toEqual([]);
   });
 }

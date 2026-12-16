@@ -32,7 +32,7 @@ test.before(async () => {
     open: async ({ projectId }) => { ACTIVE = projectId; return { ok: true, projectId, activeProjectId: projectId, ready: true, sections: 0, waitedMs: 1 }; },
   });
   srv.setRendererInvoker({ updateFrameBlock: async ({ blockId }) => { WRITES++; return { ok: true, blockId }; }, getCanvasState: async () => ({ ok: true, sections: [] }) });
-  started = await srv.startMcpServer({ port: await _freePortIn(), onActiveProject: () => ACTIVE });
+  started = await srv.startMcpServer({ strictPort: true, port: await _freePortIn(), onActiveProject: () => ACTIVE });
   assert.ok(Number.isInteger(started.port) && started.port > 0, `서버가 포트를 못 받았다: ${started.port}`);
   assertOutsideBand(started.port);
   ACTIVE = PROJECTS[0].id;
