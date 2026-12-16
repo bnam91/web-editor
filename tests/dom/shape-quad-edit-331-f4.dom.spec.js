@@ -29,7 +29,8 @@ const rect = (page) => page.evaluate(() => { const b = document.getElementById('
 const quad = (page) => page.evaluate(() => { const b = document.getElementById('qB'); for (const e of [b, ...b.querySelectorAll('*')]) { const cp = getComputedStyle(e).clipPath; if (/^polygon/.test(cp)) return [...cp.matchAll(/(-?[\d.]+)%\s+(-?[\d.]+)%/g)].map((m) => [Math.round(+m[1]), Math.round(+m[2])]); } return null; });
 const menuItems = (page) => page.evaluate(() => { const m = document.getElementById('block-context-menu'); return m && m.getClientRects().length ? [...m.children].filter((e) => e.getClientRects().length).map((e) => e.textContent.replace(/\s+/g, ' ').trim()) : null; });
 const panelText = (page) => page.evaluate(() => document.getElementById('panel-right')?.innerText.replace(/\s+/g, ' ') || '');
-async function openMenu(page) { const r = await rect(page); await page.mouse.click(r.l + r.w / 2, r.t + r.h / 2); await f2(page); await page.mouse.click(r.l + r.w / 2, r.t + r.h / 2, { button: 'right' }); await f2(page); }
+async function openMenu(page) { const r = await rect(page); await page.mouse.click(r.l + r.w / 2, r.t + r.h / 2); await f2(page); await page.mouse.click(r.l + r.w / 2, r.t + r.h / 2, { button: 'right' });
+  await page.waitForFunction(() => !!document.getElementById('block-context-menu')?.getClientRects().length, null, { polling: 'raf', timeout: 3000 }); await f2(page); }   // 셋째 판(탑 261216 · f3 약 70 판 중 3 빨 «[전제] 우클릭 = 블럭 메뉴 열림») — 우클릭 뒤 메뉴 보임 기다림(고정 대기 0)
 async function enterEdit(page) {
   await openMenu(page);
   const items = await menuItems(page);
