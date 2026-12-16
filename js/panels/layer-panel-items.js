@@ -898,12 +898,13 @@ function _bindGridCellDrop(cell, rowEl, listEl) {
 
 /* 66행 LAYER-PANEL-DROP-INTO-FRAME-01 — 레이어 줄을 프레임 줄에 놓아 «안으로 넣기». 받기 몸 = 캔버스와 같은 ssEl._acceptIntoFrame(block-drag.js).
    거절(손 0): 섹션 줄 · 떠 있는 것(스티커·그라데이션·dataset x/y 정본·오버레이) · 자기/조상 · 이미 그 자유 프레임 자식 · 블럭/프레임/row 아닌 것
-   ★#25 LAYER-MULTI-DRAG-INTO-FREE-FRAME-01(탑 261217 · 빨 f4) — 다중(⌘·⇧ 고름) + «자유 프레임 자식 칸(줄 사이)» 만 옛 «다중 > 1 = null» 걷음 → 고른 것 다(레이어 줄 차례 = layerMultiDragTargets 차례) · 하나라도 거절이면 통째 거절(옛 바깥 처리기) · 돌려주는 것 = 목록 */
+   ★#25 LAYER-MULTI-DRAG-INTO-FREE-FRAME-01(탑 261217 · 빨 f4) — 다중(⌘·⇧ 고름) + «자유 프레임 자식 칸(줄 사이)» 만 옛 «다중 > 1 = null» 걷음 → 고른 것 다(차례 = 끈 줄 먼저 · 나머지 레이어 줄 차례) · 하나라도 거절이면 통째 거절(옛 바깥 처리기) · 돌려주는 것 = 목록 */
 function _layerIntoSrc(ssEl, kidsBox = false) {
   if (!ssEl._acceptIntoFrame) return null;
   const multi = window.layerMultiDragTargets?.length > 1 ? window.layerMultiDragTargets : null;
   if (multi && !(kidsBox && ssEl.dataset.freeLayout === 'true')) return null;   // #25 범위 = «자유 프레임 줄 사이»만 · 머리 가운데·흐름 프레임 다중 = 옛 거절(L5f · L5f2 지킴 = 옛 섹션 다중 옮기기)
-  const list = multi ? [...multi] : [window.layerDragSrc?._dragTarget];
+  const lead = window.layerDragSrc?._dragTarget;
+  const list = multi ? [lead, ...multi.filter((t) => t !== lead)] : [lead];   // #25 R2·R2b — 끈 줄이 놓은 자리 맨 위 · 함께 고른 것은 그 아래 레이어 줄 차례(옛 = 패널 차례 그대로 → 프레임 안 것이 끈 줄 위로 뒤집힘)
   return list.every((src) => _layerIntoOk(ssEl, src, kidsBox)) ? list : null;
 }
 function _layerIntoOk(ssEl, src, kidsBox) {
@@ -956,7 +957,7 @@ function _bindLayerInto(zone, ssEl, box, mark = zone) {
     window.layerDragSrc = null;
     if (srcs.length > 1) {   // #25 — 여럿: 고른 것 다 그 자리(before 앞)로 · 자유 = 목록 뒤집힘(306)이라 거꾸로 넣어 레이어 줄 차례 그대로 · ⌘Z 한 칸(ai-section-fill.js:453 꼴 — 넣는 동안 pushHistory 잠시 0)
       window.layerMultiDragTargets = null;
-      if (before && srcs.includes(before)) before = null;
+      while (before && srcs.includes(before)) before = before.nextElementSibling;   // 기준 줄도 옮기는 것이면 DOM 다음 «안 움직이는» 형제 = 같은 자리(옛 null = 레이어 맨 위로 튐 · 네갭 nit ①)
       const push = window.pushHistory; push?.('프레임에 넣기');
       window.pushHistory = () => {};
       try { for (const src of (free() ? [...srcs].reverse() : srcs)) { if (free() && src.parentElement === ssEl) ssEl.insertBefore(src, before); else ssEl._acceptIntoFrame(src, before); } }
