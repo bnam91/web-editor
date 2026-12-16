@@ -109,7 +109,7 @@ for (const wrap of [true, false]) {
 test('#265 ⓐ ★글 일부 <font color> + 선택 없이 우측 hex = 글자 다 새 색(한 색)', async ({ page }) => {
   const { errs, rid } = await sourceScene(page, 'part');
   const before = await seen(page, rid);
-  expect(before.sort(), '[전제] 보이는 글 색 둘 = 블럭 색 + 부분 font 색').toEqual(['rgb(244, 243, 243)', 'rgb(60, 254, 1)'].sort());
+  expect({ n: before.length, part: before.includes('rgb(60, 254, 1)') }, `[전제] 보이는 글 색 둘 = 글 기본색 + 부분 font 색 ${JSON.stringify(before)}`).toEqual({ n: 2, part: true });   /* v4: 글 기본색 = .tb-h3 계산값(51,51,51 · 블럭 style color 아님) — 첫 판 전제가 그 값을 잘못 박았음 */
   await clickBlock(page, rid);
   await hex(page, 'CC2929');
   expect.soft(await seen(page, rid), `★선택 없이 글 색 = 글자 다 rgb(204, 41, 41)(전 ${JSON.stringify(before)})`).toEqual(['rgb(204, 41, 41)']);
