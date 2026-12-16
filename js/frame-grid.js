@@ -71,7 +71,9 @@ const _gridHostMinH = (host) => { const H = parseFloat(host.dataset.height); ret
 function _pinCellH(g, k) {
   const tr = g.rows.slice(k.r, k.r + k.rs);
   if (!tr.length || tr.some((t) => !/px$/.test(t))) return +k.el.dataset.height > 0 ? `${+k.el.dataset.height}px` : '';
-  return `${tr.reduce((a, t) => a + parseFloat(t), 0) + (k.rs - 1) * g.rowGap}px`;
+  const sum = tr.reduce((a, t) => a + parseFloat(t), 0), nR = g.rows.length, oR = Math.max(0, -g.rowGap);
+  /* 음수 행 간격(13160) = css gap 0 + 칸마다 겹침 몫(아래 applyFrameGrid 의 calc(100% + (nR−rs)·oR/nR)) — 📌 칸도 같은 몫(R7) · 양수 간격 = 덮는 행 사이 간격 */
+  return oR ? `${sum + (nR - k.rs) * oR / nR}px` : `${sum + (k.rs - 1) * g.rowGap}px`;
 }
 export function applyFrameGrid(host) {
   if (!isFrameGridHost(host)) return host;
