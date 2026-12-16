@@ -1,6 +1,7 @@
 /* frame-grid-255b-export-keep.dom.spec.js — #255b 지킴(지디 261217 · intel-탑-b-245 · 앱 고침 css :has 고름 풂 뒤)
  *   G1 자름 켬 · 칸 안 에셋 고른 «동안» = 캔버스 틀 overflow visible(편집 UI) 이지만
  *      저장(serializeProject) · Figma JSON(buildFigmaExportJSON · meta.exportedAt 만 뺌) = 고름 풂 뒤와 바이트 같음 · 저장 글에 data-clip-content="true" · PNG 클론 틀 overflow = clip(고름 클래스 안 남음)
+ *   K1 [대조] 자름 끔 = 고른 동안·푼 뒤 둘 다 data-clip-content false · computed visible(frame-clip-axis-roster R2 끔 쪽 칸)
  *   장면·고름 = frame-grid-255b-clip-handles-red 그대로(진짜 클릭) · 고정 대기 0
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 tests/dom/frame-grid-255b-export-keep.dom.spec.js */
 const { test, expect } = require('@playwright/test');
@@ -104,6 +105,16 @@ const handles = (page) => page.evaluate(() => {
   return { n: hs.length, seen: hit.filter(Boolean).length, outlineIn, dirs: hs.map((h) => h.className).join(' | ') };
 });
 
+test('K1 [대조 · frame-clip-axis-roster R2] 자름 끔 · 칸 안 블럭 고른 동안·푼 뒤 = 틀 data-clip-content false · computed overflow visible', async ({ page }) => {
+  const { s, wid } = await build(page, false);
+  const st = () => page.evaluate((w) => { const e = document.getElementById(w); return { attr: e.dataset.clipContent, ov: getComputedStyle(e).overflowX }; }, wid);
+  await pickEdge(page);
+  const a = await st();
+  expect(a.attr, '[전제] 자름 끔').toBe('false');
+  await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; }); await settle(page);
+  expect({ sel: a.ov, off: (await st()).ov }, 'K1 자름 끔 = 고름과 무관히 visible').toEqual({ sel: 'visible', off: 'visible' });
+  expect(s.errs).toEqual([]);
+});
 test('G1 ★자름 켬 · 칸 안 블럭 고른 동안 = 저장·Figma·PNG 클론은 자름 그대로', async ({ page }) => {
   const { s, wid } = await build(page, true);
   await pickEdge(page);
