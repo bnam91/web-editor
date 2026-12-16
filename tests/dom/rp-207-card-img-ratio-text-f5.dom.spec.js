@@ -87,11 +87,15 @@ test('#207 [지킴] 옛 문서(imgRatio 76) 열고 골라도 바이트 무변', 
   const data = await page.evaluate(() => { window.deselectAll(); return JSON.parse(JSON.stringify(window.serializeProject())); });
   await page.evaluate(async (d) => { await window.applyProjectData(d); }, data);
   await raf(page);
-  const bytes = () => page.evaluate((i) => { const b = document.getElementById(i); return b ? { ds: JSON.stringify({ ...b.dataset }), style: b.getAttribute('style') || '' } : null; }, id);
+  /* 첫 판 [전제] 빨 = 다시 열면 블럭 id 가 바뀔 수 있음 → 캔버스의 심플카드 하나를 클래스로 찾음 */
+  const n = await page.evaluate(() => document.querySelectorAll('#canvas .canvas-block').length);
+  expect(n, `[전제] 다시 연 뒤 심플카드 하나(${n})`).toBe(1);
+  const rid = await page.evaluate(() => { const b = document.querySelector('#canvas .canvas-block'); if (!b.id) b.id = 'f5r_' + Math.random().toString(36).slice(2, 8); return b.id; });
+  const bytes = () => page.evaluate((i) => { const b = document.getElementById(i); return b ? { ds: JSON.stringify({ ...b.dataset }), style: b.getAttribute('style') || '' } : null; }, rid);
   const b0 = await bytes();
   expect(b0, '[전제] 다시 연 카드 있음').not.toBeNull();
   expect(JSON.parse(b0.ds).imgRatio, '[전제] 옛 문서 imgRatio 76').toBe('76');
-  await page.evaluate((i) => { window.deselectAll(); window.selectBlock(i); window.showSimpleCardProperties?.(document.getElementById(i)); }, id); await raf(page);
+  await page.evaluate((i) => { window.deselectAll(); window.selectBlock(i); window.showSimpleCardProperties?.(document.getElementById(i)); }, rid); await raf(page);
   await page.evaluate(() => window.deselectAll()); await raf(page);
   expect(await bytes(), '[지킴] 고르고 놓아도 dataset·style 무변').toEqual(b0);
   expect.soft(errs, errs.join(' | ')).toEqual([]);
