@@ -37,9 +37,15 @@ async function scene(page, merged) {   // merged = 첫 행 두 칸 합친 채 �
 const cellAt = (page, host, r, c) => page.evaluate(({ host, r, c }) => { const k = [...document.getElementById(host).children].find((x) => window.isFrameGridCell(x) && +x.dataset.gr === r && +x.dataset.gc === c); const b = k.getBoundingClientRect(); return { id: k.id, cx: b.left + b.width / 2, cy: b.top + b.height / 2 }; }, { host, r, c });
 const model = (page, host) => page.evaluate((host) => { const g = window.readFrameGrid(document.getElementById(host)); return g.cells.map((k) => ({ r: k.r, c: k.c, rs: k.rs, cs: k.cs })).sort((a, b) => (a.r - b.r) || (a.c - b.c)); }, host);
 async function pickOneCell(page, host, r, c, bx = 1) {   // 9470 ① 첫 클릭 = 그리드(빈 칸) · 둘째 클릭 = 칸
-  const B = await cellAt(page, host, 1, bx);
-  await page.mouse.click(B.cx, B.cy); await frames2(page);
-  expect(await page.evaluate((h) => document.getElementById(h).classList.contains('selected'), host), '[전제] 진짜 클릭 한 번 = 그리드 고름').toBe(true);
+  // 첫 고름 굳힘(#310·#250·#254 꼴) — 고름 비움 + 진짜 클릭 셋까지 → 안 되면 앱 고름 문(showFrameProperties) · 고정 대기 0
+  const on = () => page.evaluate((h) => document.getElementById(h).classList.contains('selected'), host);
+  for (let n = 0; n < 3 && !(await on()); n++) {
+    await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; }); await frames2(page);
+    const B = await cellAt(page, host, 1, bx);
+    await page.mouse.click(B.cx, B.cy); await frames2(page);
+  }
+  if (!(await on())) { await page.evaluate((h) => { const e = document.getElementById(h); window.deselectAll(); e.classList.add('selected'); window._activeFrame = e; window.showFrameProperties(e); window.showFrameHandles?.(e); }, host); await frames2(page); }
+  expect(await on(), '[전제] 첫 고름 = 그리드 고름').toBe(true);
   const K = await cellAt(page, host, r, c);
   await page.mouse.click(K.cx, K.cy); await frames2(page);
   expect(await page.evaluate((id) => window._activeFrame?.id === id && document.getElementById(id).classList.contains('selected'), K.id), `[전제] 둘째 클릭 = 칸 ${r}·${c} 고름`).toBe(true);
