@@ -220,27 +220,30 @@ test('#176 ⑧b 아이콘 Fill 견본(cvb-iconbg-pick · Transparent = disabled)
 const why = (page, sel) => page.evaluate((s) => { const e = document.querySelector(s); return e?.closest('[title]')?.getAttribute('title') || ''; }, sel);
 const expectKo = (w, tag) => expect.soft(/[가-힣]/.test(w) && !/[A-Za-z]/.test(w), `★${tag} 까닭 title = 한글(한/영 섞임 0) · 지금 «${w}»`).toBe(true);
 
-test('#176 ⑨ 카드 Text Area 글 바탕 견본(cvb-textbg-pick · Transparent 단추 = :1058 textBgPick 흐림)', async ({ page }) => {
+test('#176 ⑨ 카드 Text Area 글 바탕 견본(cvb-textbg-pick · hex transparent = :1058 textBgPick 흐림)', async ({ page }) => {
   const errs = await bootApp(page); await fresh(page);
   await card(page);
   await swatchLive(page, '⑨', '#cvb-textbg-pick');
   const id = await card(page);
-  await toTabOf(page, '#cvb-textbg-transparent-btn'); await page.locator('#cvb-textbg-transparent-btn').click(); await raf(page);
-  expect(await page.evaluate(() => { const e = document.getElementById('cvb-textbg-pick'); return !!e && (e.disabled || e.getAttribute('aria-disabled') === 'true'); }), '[전제] ⑨ Transparent = 글 바탕 견본 흐림').toBe(true);
+  /* 표준 Fill 꼴엔 Transparent 단추가 없다(첫 판 실측 · 단추 0) → 글 바탕 hex 칸에 transparent = onApply → setTextBgTransparentUI(true)(:1058 그 자리) */
+  await toTabOf(page, '#cvb-textbg-hex'); await page.locator('#cvb-textbg-hex').click(); await page.keyboard.press('Meta+a'); await page.keyboard.type('transparent'); await page.keyboard.press('Enter'); await raf(page);
+  expect(await page.evaluate((i) => ({ bg: document.getElementById(i).dataset.textBg, dim: (() => { const e = document.getElementById('cvb-textbg-pick'); return !!e && (e.disabled || e.getAttribute('aria-disabled') === 'true'); })() }), id), '[전제] ⑨ 글 바탕 transparent = 견본 흐림(:1058)').toEqual({ bg: 'transparent', dim: true });
   await dimCheck(page, '⑨', '#cvb-textbg-pick', () => cardState(id)(page), ['Enter', 'Space'], '#cvb-textbg-pick >> xpath=..');
   expect.soft(await POP(page), '★⑨ 흐린 견본 = 고르개 안 열림').toBe(false);
   expectKo(await why(page, '#cvb-textbg-pick'), '⑨');
   expect.soft(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('#176 ⑩ 카드 둘째 색 견본(c2pk · Card Size 칸에 transparent = :758 동기 흐림)', async ({ page }) => {
+test('#176 ⑩ 카드 둘째 색 견본(c2pk · transparent 뒤 패널 다시 열기 = :758 동기 흐림)', async ({ page }) => {
   const errs = await bootApp(page); await fresh(page);
   await card(page);
   await swatchLive(page, '⑩', '#cvb-textbg-pick');
   const id = await card(page);
-  await toTabOf(page, '#cvb-text-bg-raw'); await page.locator('#cvb-text-bg-raw').click(); await page.keyboard.press('Meta+a'); await page.keyboard.type('transparent'); await page.keyboard.press('Enter'); await raf(page);
+  /* :758 = syncTextBgUI(패널 다시 그릴 때 textBg 로 둘째 견본 흐림) — 글 바탕 transparent 로 둔 뒤 패널 다시 열기(Card Size 칸은 transparent 를 안 받음 · 첫 판 실측) */
+  await toTabOf(page, '#cvb-textbg-hex'); await page.locator('#cvb-textbg-hex').click(); await page.keyboard.press('Meta+a'); await page.keyboard.type('transparent'); await page.keyboard.press('Enter'); await raf(page);
+  await page.evaluate((i) => { window.deselectAll(); window.selectBlock?.(i); }, id); await raf(page);
   const pre = await page.evaluate((i) => ({ bg: document.getElementById(i).dataset.textBg, dim: (() => { const e = document.getElementById('cvb-textbg-pick'); return !!e && (e.disabled || e.getAttribute('aria-disabled') === 'true'); })() }), id);
-  expect(pre, '[전제] ⑩ Card Size 칸 transparent = textBg transparent · 둘째 견본 흐림(syncTextBgUI :758)').toEqual({ bg: 'transparent', dim: true });
+  expect(pre, '[전제] ⑩ 글 바탕 transparent · 패널 다시 열기 = 둘째 견본 흐림(syncTextBgUI :758)').toEqual({ bg: 'transparent', dim: true });
   await dimCheck(page, '⑩', '#cvb-textbg-pick', () => cardState(id)(page), ['Enter', 'Space'], '#cvb-textbg-pick >> xpath=..');
   expect.soft(await POP(page), '★⑩ 흐린 견본 = 고르개 안 열림').toBe(false);
   expectKo(await why(page, '#cvb-textbg-pick'), '⑩');
