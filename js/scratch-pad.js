@@ -142,10 +142,32 @@ function _putScratch(tx, data, key) {
   if (!_loadFailed) { st.put(data, key); return; }
   st.get(key).onsuccess = e => st.put(_unionById(e.target.result, data), key);
 }
+/* 336 PAGE-PADY-SCRATCH-OFFSET-01(지디 ⓑ) — 197(#canvas padding-block = Page padY) 전에 둔 옛 아이템은 섹션보다 padY 만큼 위 → 그 페이지를 «처음» 열 때 한 번 y += padY
+   표식 = 페이지 키 scratchPadYShifted(프로젝트 저장본 pages[] 에 실림 · 시험 이름 그대로) · 좌표 뜻 무변(스케일러 px) · 새로 둔 아이템 = 저장 때 표식(_saveScratch) = 더함 0
+   부팅 자리표시 페이지(pageSettings 없음)는 셈 밖(진짜 페이지가 들어온 뒤 함) · 197 뒤·이 고침 전 개발판에 둔 아이템도 한 번 내려감 = 지디 받아들임(배포판 0) */
+const PADY_MARK = 'scratchPadYShifted';
+const _pgOf = (pageId) => (window.state && Array.isArray(window.state.pages) ? window.state.pages.find((p) => p.id === pageId) : null) || null;
+const _pgReal = (pg) => !!pg && pg.pageSettings && typeof pg.pageSettings === 'object';
+function _padYMigrate(items, pageId) {   // 레코드 배열(로드 길) — 옮겼으면 true
+  const pg = _pgOf(pageId); if (!_pgReal(pg) || pg[PADY_MARK]) return false;
+  const dy = Number(pg.pageSettings.padY) || 0;
+  if (dy) items.forEach((it) => { it.y = (Number(it.y) || 0) + dy; });
+  pg[PADY_MARK] = true; window.scheduleAutoSave?.();
+  return dy !== 0;
+}
+/* 열기(applyProjectData)는 스크래치를 다시 안 읽는다 — 같은 프로젝트·같은 페이지로 이미 그려진 아이템이면 그 자리에서 한 번 옮김(다른 프로젝트 아이템 손 0) */
+window.__scratchPadYOnApply = (projectId) => {
+  if (!_scratchLoaded || !projectId || projectId !== _currentProjectId) return;
+  const pg = _pgOf(_currentPageId); if (!_pgReal(pg) || pg[PADY_MARK]) return;
+  const dy = Number(pg.pageSettings.padY) || 0;
+  if (dy) { _scratchItems.forEach((it) => { it.y = (Number(it.y) || 0) + dy; it.el.style.top = it.y + 'px'; }); _saveScratch({ quiet: true })?.catch?.(() => {}); }
+  pg[PADY_MARK] = true; window.scheduleAutoSave?.();
+};
 async function _saveScratch({ quiet = false } = {}) {   // quiet = 부르는 쪽이 제 말로 알린다
   if (!_scratchLoaded) return; // ★로드 미완료 컨텍스트 — 빈/불완전 배열로 기존 데이터 덮어쓰기 방지
   const key = _getScratchKey(_currentProjectId, _currentPageId);
   if (!key) return; // projectId 없으면 저장 스킵
+  { const pg = _pgOf(_currentPageId); if (_pgReal(pg) && !pg[PADY_MARK]) { pg[PADY_MARK] = true; window.scheduleAutoSave?.(); } }   // 336 — 지금 앱에서 둔·고친 아이템 = 새 좌표 꼴 = 표식
   const db   = await _openDB();
   // 스냅샷을 await 전에 미리 찍어서 비동기 구간 중 배열 변경 영향 차단
   const data = _scratchItems.map(s => _pickScratch(s));
@@ -1675,6 +1697,7 @@ async function _loadScratchImpl(projectId, pageId) {
       }
     }
     let migrated = false;
+    const padYShifted = _padYMigrate(items, pageId);   // 336 — 옛 페이지 처음 읽을 때 한 번
     // ★읽는 사이 들어온 장 — 그때 _saveScratch 는 «로드 미완료»로 건너뛴다 ⇒ 다 읽은 뒤 저장하지 않으면 다시 열 때 없다
     const addedDuringLoad = _scratchItems.length > 0;
     items.forEach(({ src, x, y, w, id, g, linkDy, fx, ocr }) => {
@@ -1682,7 +1705,7 @@ async function _loadScratchImpl(projectId, pageId) {
       _createItem(src, x, y, w, id, g, linkDy, fx, ocr);
     });
     _scratchLoaded = true; // migrated 재저장 전에 완료 마킹 (_saveScratch가 가드하므로)
-    if (migrated || hydrated || addedDuringLoad || heldBack || manifestWins) {
+    if (migrated || hydrated || addedDuringLoad || heldBack || manifestWins || padYShifted) {
       _saveScratch()?.catch?.(() => {});   // 표식은 _saveScratch 성공 길이 지운다(_mergedKey) — 실패면 그 페이지 다음 성공 쓰기에서
     } // 하이드레이션분·읽는 사이 들어온 장을 로컬 IndexedDB에 영속
     // #16: 스크래치 로드 완료 → 연결(refLinks)된 아이템 pane 필터 + 사이드카 재렌더(P2 오버레이).
