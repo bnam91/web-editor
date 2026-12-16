@@ -2231,8 +2231,8 @@ function bindBlock(block) {
       window.grbPieSelect?.(block, (_pieWas && _pieIdx >= 0) ? _pieIdx : null);   // 패널을 열기 «전» — 패널이 표식을 읽어 Slice 절을 그린다
       window.grbVLabelPick?.(block, (_pieWas && _vlabelIdx >= 0) ? _vlabelIdx : null);   // ★1017t1f5 — 위와 같은 까닭
       window.showGraphProperties(block);
-      /* #260(T2-15510-32) — 에셋과 같은 공용 손잡이(크기 넷 · 반경 넷 · 새 꼴 0 · 지디) — 크기 끌기 = 폭(style.width) + 차트 높이(dataset.chartHeight · overlay-handles.js 그래프 갈래) */
-      showAssetRadiusHandles(block);
+      /* #260(T2-15510-32) — 에셋과 같은 공용 크기 손잡이 넷(새 꼴 0) — 끌기 = 폭(style.width) + 차트 높이(dataset.chartHeight · overlay-handles.js 그래프 갈래)
+         반경 손잡이는 안 단다(지디 ⓐ 261216 · 그래프 패널에 반경 칸 없음 · 손잡이만 있으면 읽을 자리 없는 값) */
       showAssetResizeHandles(block);
     });
   }

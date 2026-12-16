@@ -1129,8 +1129,10 @@ function _onAssetResizeHandleMouseDown(e, ab, dir) {
   const _img0 = ab.dataset.imgW ? { w: parseFloat(ab.dataset.imgW) || 0, x: parseFloat(ab.dataset.imgX) || 0, y: parseFloat(ab.dataset.imgY) || 0 } : null;
   /* #260 — 그래프도 이 공용 손잡이를 쓴다: 폭 = style.width · 높이 = 차트 높이(dataset.chartHeight · 패널 Height 칸과 같은 키)로 옮긴다(블럭 높이는 그리기가 정함 · 에셋 전용 길 = 패딩 제외·그림·칸 자석 안 탐)
      한도 = 패널 Height 칸(grb-h-number)의 min·max 한 자리를 읽는다. shortcut: 패널이 안 열린 채 끌면 위 한도 없음(그래프 고르면 패널이 늘 열림) — 그래프 한도 상수가 생기면 그걸로 */
-  const _gh = document.getElementById('grb-h-number');
-  const _graph = ab.classList.contains('graph-block') ? { ch0: parseInt(ab.dataset.chartHeight) || 240, min: parseInt(_gh?.min) || 1, max: parseInt(_gh?.max) || Infinity } : null;
+  const _gh = document.getElementById('grb-h-number'), _gw = document.getElementById('grb-w-number');
+  /* 시작 높이 = 그려진 값(키 없는 방사형 = 520 · 패널 Height 칸이 그 값을 보임 · prop-graph.js chartH) · 최소 폭 = 패널 W 칸 최소와 한 값(샤샤 #5·#8) */
+  const _graph = ab.classList.contains('graph-block') ? { ch0: parseInt(ab.dataset.chartHeight) || parseInt(_gh?.value) || 240,
+    min: parseInt(_gh?.min) || 1, max: parseInt(_gh?.max) || Infinity, minW: parseInt(_gw?.min) || ASSET_W_MIN } : null;
   const _hist = window.beginDragHistory?.('에셋 크기');
   function onMove(ev) {
     const scaler = document.getElementById('canvas-scaler');
@@ -1163,9 +1165,11 @@ function _onAssetResizeHandleMouseDown(e, ab, dir) {
     }
     newW = Math.round(newW); newH = Math.round(newH);
     if (_graph) {
+      newW = Math.max(_graph.minW, newW);
       ab.style.width = newW + 'px';
       const ch = Math.min(_graph.max, Math.max(_graph.min, _graph.ch0 + (newH - startH)));
-      if (String(ch) !== ab.dataset.chartHeight) { ab.dataset.chartHeight = String(ch); window.renderGraph?.(ab); }
+      /* 높이 안 바뀐 끌기(가로만) = chartHeight 키를 새로 안 박음(샤샤 #6 · 옛 문서 바이트) */
+      if ((ch !== _graph.ch0 || ab.dataset.chartHeight != null) && String(ch) !== ab.dataset.chartHeight) { ab.dataset.chartHeight = String(ch); window.renderGraph?.(ab); }
       const gw = document.getElementById('grb-w-number'), gh = document.getElementById('grb-h-number');
       if (gw) gw.value = newW;
       if (gh) gh.value = ch;
