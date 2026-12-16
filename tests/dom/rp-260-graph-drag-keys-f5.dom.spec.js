@@ -128,3 +128,51 @@ test('#260 T5 그래프 고름 = 반경 손잡이 0(asset-radius-handle) · [대
   expect.soft(G.radius, '★T5 그래프 고름 = 반경 손잡이 0(지디 ⓐ 숨김)').toBe(0);
   expect.soft(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* R1(샤샤 돌려 볼 것 · 탑) — 캔버스 클릭 말고 ① 레이어 패널 줄 눌러 고름 ② 크기 끈 뒤 ⌘Z 직후 = 크기 손잡이 넷(공용 showHandlesFor 길)
+ *   [대조] 캔버스 클릭 고름 = 넷 · 에셋은 같은 두 길에서 손잡이 있음 */
+const sizeHandles = (page) => page.evaluate(() => { const o = document.getElementById('ss-handles-overlay');
+  return [...(o?.children || [])].filter((e) => e.getClientRects().length && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden' && e.classList.contains('asset-overlay-handle')).length; });
+async function viaLayer(page, id) {
+  await page.evaluate(() => { window.deselectAll(); window.buildLayerPanel?.(); }); await raf(page);
+  const q = await page.evaluate((i) => { const b = document.getElementById(i), row = b.closest('.row');
+    const it = [...document.querySelectorAll('.layer-item, .layer-frame, [class*=layer]')].find((x) => x._dragTarget === b || x._dragTarget === row);
+    if (!it) return null; it.scrollIntoView({ block: 'nearest' }); const r = it.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id);
+  expect(q, `[전제] ${id} 레이어 줄 있음`).not.toBe(null);
+  await page.mouse.click(q[0], q[1]); await raf(page);
+  await page.waitForFunction((i) => document.getElementById(i)?.classList.contains('selected'), id, { timeout: 3000 }).catch(() => {});
+  await raf(page);
+}
+async function afterUndo(page, id) {
+  await pick(page, id);
+  const se = await handle(page, 'se');
+  expect(se, `[전제] ${id} se 손잡이`).not.toBe(null);
+  const s0 = await page.evaluate((i) => Math.round(document.getElementById(i).getBoundingClientRect().width), id);
+  await drag(page, se, -40, 0);
+  await page.keyboard.press('Meta+z'); await raf(page);
+  await page.waitForFunction(([i, w]) => Math.round(document.getElementById(i).getBoundingClientRect().width) === w, [id, s0], { timeout: 3000 }).catch(() => {});
+  await raf(page);
+}
+
+test('#260 R1 레이어 줄 고름 · 끌고 ⌘Z 직후 = 크기 손잡이 넷 · [대조] 캔버스 클릭 넷 · 에셋 같은 길 손잡이 있음', async ({ page }) => {
+  const errs = await bootApp(page); await page.evaluate(() => { window.addSection(); });
+  const ab = await page.evaluate(() => { window.deselectAll(); const sec = [...document.querySelectorAll('#canvas .section-block')].pop(); window.selectSection?.(sec); const pre = new Set(document.querySelectorAll('#canvas .asset-block')); window.addAssetBlock(); const b = [...document.querySelectorAll('#canvas .asset-block')].find((e) => !pre.has(e)); window.deselectAll(); b.scrollIntoView({ block: 'center' }); return b.id; });
+  await raf(page);
+  const g = await graph(page, 'bar-v');
+  /* [대조] 캔버스 클릭 */
+  await pick(page, g); const cg = await sizeHandles(page);
+  expect(cg, '[대조] 그래프 캔버스 클릭 고름 = 크기 손잡이 넷').toBe(4);
+  /* 에셋 = 같은 두 길 */
+  await viaLayer(page, ab); const la = await sizeHandles(page);
+  await afterUndo(page, ab); const ua = await sizeHandles(page);
+  /* 그래프 = 같은 두 길 */
+  await viaLayer(page, g); const lg = await sizeHandles(page);
+  await page.evaluate(() => window.deselectAll()); await raf(page);
+  await afterUndo(page, g); const ug = await sizeHandles(page);
+  console.log('R1', JSON.stringify({ cg, la, ua, lg, ug }));
+  expect(la, '[대조] 에셋 레이어 줄 고름 = 손잡이 있음').toBeGreaterThan(0);
+  expect(ua, '[대조] 에셋 끌고 ⌘Z 직후 = 손잡이 있음').toBeGreaterThan(0);
+  expect.soft(lg, '★R1① 그래프 레이어 줄 고름 = 크기 손잡이 넷').toBe(4);
+  expect.soft(ug, '★R1② 그래프 끌고 ⌘Z 직후 = 크기 손잡이 넷').toBe(4);
+  expect.soft(errs, errs.join(' | ')).toEqual([]);
+});
