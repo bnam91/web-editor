@@ -351,12 +351,15 @@ test('S1-③ X15 절 접기 단추(foldToggleHTML) — 펼침 aria «Collapse fi
   assert.deepEqual(at(H.foldToggleHTML({ forId: 'f', title: 'Fill', open: false })), ['Expand fill', 'Expand']);
   assert.doesNotMatch(stripComments(read('js/props/_helpers.js')), /'접기'|'펼치기'| 접기'| 펼치기'/, '배선이 다시 다는 접기·펼치기 한글 0');
 });
-test('S1-③ X16 체커 줄 라벨 «Checker» · 버튼 «Hide checker»(«체커»·«체크 배경 끄기» 0)', () => {
+test('S1-③ X16 체커 줄 라벨 «Checker»(프레임·섹션) · 에셋 = Fill 머리 «Darker checker»(#59) · 버튼 «Hide checker»(«체커»·«체크 배경 끄기» 0)', () => {
   const files = ['js/props/prop-asset.js', 'js/props/prop-frame.js', 'js/props/prop-section.js'];
   const bad = files.flatMap((f) => { const t = stripComments(read(f)).replace(/pushHistory\?\.\([^)]*\)/g, ''); return ['>체커<', '체크 배경 끄기'].filter((w) => t.includes(w)).map((w) => `${f}:${w}`); });
   assert.deepEqual(bad, []);
   assert.match(stripComments(read('js/props/prop-frame.js')), /Hide checker/);
-  assert.ok(files.every((f) => />Checker</.test(stripComments(read(f)))), '세 패널 줄 라벨 Checker');
+  /* #59 기대 갈음(8910 fill_v1.26 P4 · 지디 판 · f5 261217): 에셋 계열 = 체커 켬끔이 Fill 머리 끝 «Darker checker» 단추(몸 «Checker» 줄 걷음) · 프레임·섹션 = 줄 라벨 Checker 그대로 */
+  assert.ok(['js/props/prop-frame.js', 'js/props/prop-section.js'].every((f) => />Checker</.test(stripComments(read(f)))), '프레임·섹션 줄 라벨 Checker');
+  assert.doesNotMatch(stripComments(read('js/props/prop-asset.js')), />Checker</, '#59 에셋 몸 «Checker» 줄 라벨 0');
+  assert.match(stripComments(read('js/props/_fill-section.js')) + stripComments(read('js/props/prop-asset.js')), /Darker checker/, '#59 에셋 체커 단추 이름 «Darker checker»');
 });
 test('S1-③ X17 색 변수 칩 이름 = Primary · Secondary · Accent(«메인·보조·강조» 0)', () => {
   const m = /const VAR_LABELS = \{([^}]*)\}/.exec(stripComments(read('js/props/color-var-chips.js')));
