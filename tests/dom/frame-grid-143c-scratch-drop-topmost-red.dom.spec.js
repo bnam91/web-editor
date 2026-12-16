@@ -46,10 +46,11 @@ async function scene(page, kind) {
   await settle(page);
   return { errs, ...ids };
 }
+/* 새 에셋 = 심은 id(aA·aTop·aBot) 아닌 것 — 앱이 새 id 를 붙여 옛 «id 없음 = new» 셈은 늘 틀림 */
 const read = (page, s) => page.evaluate(({ a, b }) => {
   const as = [...document.querySelectorAll('#canvas .asset-block')];
   const src = (e) => (e.querySelector('img')?.getAttribute('src') || '').startsWith('data:image/png');
-  return { n: as.length, inA: as.filter((e) => document.getElementById(a).contains(e)).length, got: as.filter(src).map((e) => e.id || 'new').sort() };
+  return { n: as.length, inA: as.filter((e) => document.getElementById(a).contains(e)).length, got: as.filter(src).map((e) => (['aA', 'aTop', 'aBot'].includes(e.id) ? e.id : 'new')).sort() };
 }, s);
 async function pickHost(page, s) {
   const r = await waitStableRect(page, `#${s.b}`);
