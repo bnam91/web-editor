@@ -302,8 +302,8 @@ export function showShapeProperties(block) {
       /* 효과 목록(Effects) — ★t13B-05 W4: 원의 옛 «Inner shadow» 토글·세기는 그림자 카드(Inner 줄)로 흡수(현빈 D1) ·
          옛 문서의 dataset.ellipseShadow 는 카드가 «읽기만» 새 꼴로 보이고 고칠 때 배열로 옮긴다(js/effects-shadow.js W4 머리말 · ⛔이 파일은 특정 효과 이름을 안 적는다 = effects-registry A0) */
       sec('effects', `${canRedact ? SHAPE_REDACT_HTML : ''}${canRedact ? (_fx?.body || '') : (_fx?.body || '').replace(/(id="[^"]*-fx-add"[^>]*?\stitle=")([^"]*)"/, '$1$2 · 블러로 가리기는 사각형·원(1개)만"')}`, { fold: std366InScope(block) ? 'open' : undefined, headTools: _fx?.headTools || '', id: _fx?.id }),   // g2#24 — 같은 도형인데 효과 목록이 다른 까닭 · ★332 ＋ 단추 title
-      /* ★0.9.13 77 t13B-04 Offset Path 1차(현빈 261119 ⓑ 일러 꼴 · 지디 261125 R2·R3) — 사각·원 · 거리(±px · 음수 = 안쪽) · 모서리 Round/Miter · «만들기» = 새 도형(원본 무변 · 한 층 아래) · 몸 = js/offset-path.js */
-      sec('special', (shapeType === 'rectangle' || shapeType === 'ellipse') && !isRedact ? `
+      /* ★0.9.13 77 t13B-04 Offset Path 1차(현빈 261119 ⓑ 일러 꼴 · 지디 261125 R2·R3) — 사각·원(#259 별·다각형 = 제 윤곽) · 거리(±px · 음수 = 안쪽) · 모서리 Round/Miter · «만들기» = 새 도형(원본 무변 · 한 층 아래) · 몸 = js/offset-path.js */
+      sec('special', /^(rectangle|ellipse|star|polygon)$/.test(shapeType) && !isRedact ? `
         <div class="prop-row">
           <span class="prop-label">거리</span>
           <input type="number" class="prop-number" id="shape-offset-d" value="10" step="1" min="-500" max="500" aria-label="Offset 거리(px · 음수 = 안쪽)" title="px · 음수 = 안쪽">

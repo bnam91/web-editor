@@ -4,7 +4,7 @@
  * 1차 = «떠 있는» 원본만(IAL 섹션 오버레이 · 자유 프레임 안 절대 자리) — 흐름 원본은 떠 있는 새 도형을 그 아래 층에 둘 수 없다
  *   (IAL = 섹션 직속 z 80 · 흐름 = section-inner 안) ⇒ «먼저 Ignore Auto Layout» 알림만(지디 판정 ⓐ).
  * FigCraft 와 갈린 점: FigCraft vector.offset 은 그 도형을 제자리에서 벡터로 바꾼다(파괴 · crates/engine/src/vector_offset_tests.rs:41-49) — 현빈 결정(새 도형)이 우선. */
-import { offsetBox } from './offset-path-geom.js';
+import { offsetBox, offsetPolygon } from './offset-path-geom.js';
 import { posElOf, isFloat, _applyOverlayPos } from './overlay-float.js';
 
 const _wrapOf = (block) => (block?.parentElement?.matches?.('.frame-block') && block.parentElement.querySelector(':scope > .shape-block') === block) ? block.parentElement : block;
@@ -15,18 +15,36 @@ function _isPositioned(unit) {
   return !!unit.parentElement?.matches?.('.frame-block[data-free-layout="true"]') && getComputedStyle(unit).position === 'absolute';
 }
 
+/** #259 — 별·다각형 polygon 마다 점(viewBox) → 상자 px(preserveAspectRatio none = 축마다 늘임) → offsetPolygon · 새 상자 = 모든 점 bbox
+ *  @returns {{box:{w,h,dx,dy}, polys:string[]}|null} polys = 새 상자 px 기준 points 글 */
+function _polyOffset(block, w, h, d, join) {
+  const svg = block.querySelector('svg'), els = [...(svg?.querySelectorAll('polygon') || [])];
+  const vb = (svg?.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+  if (!els.length || vb.length !== 4 || !(vb[2] > 0) || !(vb[3] > 0)) return null;
+  const sx = w / vb[2], sy = h / vb[3];
+  const outs = els.map((el) => offsetPolygon((el.getAttribute('points') || '').trim().split(/\s+/).map((q) => { const [x, y] = q.split(',').map(Number); return [(x - vb[0]) * sx, (y - vb[1]) * sy]; }), d, join));
+  if (outs.some((o) => !o)) return null;
+  const all = outs.flat(), x0 = Math.min(...all.map((p) => p[0])), y0 = Math.min(...all.map((p) => p[1]));
+  const k = (v) => Math.round(v * 100) / 100 || 0;
+  const bw = k(Math.max(...all.map((p) => p[0])) - x0), bh = k(Math.max(...all.map((p) => p[1])) - y0);
+  if (bw < 1 || bh < 1) return null;
+  return { box: { w: bw, h: bh, r: 0, dx: k(x0), dy: k(y0) }, polys: outs.map((o) => o.map(([x, y]) => `${k(x - x0)},${k(y - y0)}`).join(' ')) };
+}
+
 /** @returns {{ok:true, block:Element}|{ok:false, why:string}} */
 export function applyOffsetPath(block, d, join = 'round') {
   if (!block?.classList?.contains('shape-block')) return { ok: false, why: '도형이 아니에요' };
   const type = block.dataset.shapeType || 'rectangle';
-  if (type !== 'rectangle' && type !== 'ellipse') return { ok: false, why: 'Offset Path 1차는 사각·원만 돼요' };
+  const poly = type === 'star' || type === 'polygon';   // #259 별·다각형 = 제 윤곽(Round·Miter) · 사각·원 = 옛 상자 셈 그대로
+  if (type !== 'rectangle' && type !== 'ellipse' && !poly) return { ok: false, why: 'Offset Path 는 사각·원·별·다각형만 돼요' };
   const unit = posElOf(block) || _wrapOf(block);
   if (!_isPositioned(unit)) return { ok: false, why: '흐름 안 도형이에요 — 먼저 Ignore Auto Layout 으로 띄운 뒤 다시 해 주세요' };
   /* ★327⑤ 도형 제 Corner radius(data-shape-radius · 사각형)가 있으면 그것 · 없으면 옛 바깥 그릇 radius 그대로
      모서리 따로(네 값) = 사본 모서리마다 «각자 + 오프셋»(아래 own 갈래 · 3회차 덧) · 상자 크기·자리는 한 값(대표)으로 잰다 */
   const own = type === 'rectangle' && block.dataset.shapeRadius != null;   // 키 data-shape-radius(리뷰 ① · 옛 data-radius = 이 파일이 써 온 그릇 꼴 · 손 0)
   const w = unit.offsetWidth, h = unit.offsetHeight, r = parseFloat(own ? block.dataset.shapeRadius : unit.dataset.radius) || 0;
-  const box = offsetBox({ type, w, h, r, d: Number(d), join });
+  const pb = poly ? _polyOffset(block, w, h, Number(d), join) : null;
+  const box = poly ? pb?.box : offsetBox({ type, w, h, r, d: Number(d), join });
   if (!box) return { ok: false, why: '안쪽으로 그만큼 줄이면 도형이 없어져요' };
   const x0 = Number(unit.dataset.offsetX ?? parseFloat(unit.style.left)) || 0, y0 = Number(unit.dataset.offsetY ?? parseFloat(unit.style.top)) || 0;
   const c = window.duplicateUnitBefore?.(unit);   // editor.js — 새 id · 원본 «바로 앞»(= 아래 층) · 고름 없음
@@ -53,6 +71,11 @@ export function applyOffsetPath(block, d, join = 'round') {
   if (isFloat(c) || c.dataset.overlayBlock === 'true') _applyOverlayPos(c, Math.round(x0 + box.dx), Math.round(y0 + box.dy));
   else { const nx = Math.round(x0 + box.dx), ny = Math.round(y0 + box.dy); c.style.left = nx + 'px'; c.style.top = ny + 'px'; c.dataset.offsetX = String(nx); c.dataset.offsetY = String(ny); }
   const nb = c.querySelector(':scope > .shape-block') || c;
+  if (pb) {   // 새 도형 svg = 새 상자 px viewBox · 점 = 오프셋 윤곽(별 키로 다시 그리면 별 꼴로 돌아감 — 일러도 결과는 맨 패스)
+    const svg = nb.querySelector('svg');
+    svg?.setAttribute('viewBox', `0 0 ${box.w} ${box.h}`);
+    [...(svg?.querySelectorAll('polygon') || [])].forEach((el, i) => pb.polys[i] && el.setAttribute('points', pb.polys[i]));
+  }
   window.refreshShapeInnerSVG?.(nb);
   window.buildLayerPanel?.();
   window.deselectAll?.(); window.selectBlock?.(nb.id); window.showShapeProperties?.(nb);
