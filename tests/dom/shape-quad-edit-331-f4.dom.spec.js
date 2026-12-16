@@ -10,7 +10,7 @@
  *   점 = 몸(블럭 또는 그 안) 중 computed clip-path 가 polygon 인 첫 요소의 % 점 · 손 = 화면 마우스(고정 대기 0)
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled } = require('./_root-harness.js');
 const f2 = (p) => p.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const ITEM = '모양 바꾸기(꼭짓점 편집)';
 async function scene(page, kind) {
@@ -21,6 +21,7 @@ async function scene(page, kind) {
     if (kind === 'asset') window.addAssetBlock(); else window.addShapeBlock('rectangle');
     const b = [...c.querySelectorAll(kind === 'asset' ? '.asset-block' : '.frame-block')].find((e) => !b0.has(e) && (kind === 'asset' || e.querySelector('.shape-block')));
     b.id = 'qB'; window.deselectAll(); }, kind);
+  if (kind === 'shape') { await page.evaluate(() => window.applyZoom?.(100)); await waitZoomSettled(page, 100); await page.evaluate(() => document.getElementById('qB').scrollIntoView({ block: 'center' })); }   // 둘째 판(탑 261216 · f3 1판): 줌 40% 에선 도형 화면 40px 라 -60 끌기가 상자 밖 → 100% 로 키움(끌기·기대 그대로)
   await f2(page);
   return errs;
 }
@@ -91,7 +92,8 @@ for (const kind of ['asset', 'shape']) {
     await page.evaluate(async () => { const d = JSON.parse(window.serializeProject()); document.getElementById('canvas').innerHTML = ''; await window.applyProjectData(d); });
     await f2(page);
     expect(await quad(page), 'Q5 다시 연 뒤 같은 사변형').toEqual(q);
-    await page.evaluate(() => { window.deselectAll(); window.selectBlock?.('qB'); }); await f2(page);
+    if (kind === 'shape') { const r = await rect(page); await page.evaluate(() => window.deselectAll()); await page.mouse.click(r.l + r.w / 2, r.t + r.h / 2); await f2(page); }   // 둘째 판: selectBlock(qB) = 도형 래퍼 프레임을 골라 도형 패널 안 열림 → 안 도형 진짜 클릭
+    else { await page.evaluate(() => { window.deselectAll(); window.selectBlock?.('qB'); }); await f2(page); }
     await page.locator('#panel-right button', { hasText: '사각형으로 되돌리기' }).first().click(); await f2(page);
     expect(await quad(page), 'Q5 «사각형으로 되돌리기» = 모양 걷힘').toBeNull();
     expect(errs, errs.join(' | ')).toEqual([]);
