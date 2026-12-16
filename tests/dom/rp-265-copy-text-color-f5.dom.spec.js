@@ -18,20 +18,21 @@ async function setup(page, type) {
     window.addTextBlock(type, { content: 'AAA BBB CCC' });
     return [...document.querySelectorAll('#canvas .text-block')].find((e) => !before.has(e))?.id || null;
   }, [SEC, type]);
-  await page.waitForTimeout(250);
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   return { errs, id };
 }
 const ids = (page) => page.evaluate(() => [...document.querySelectorAll('#canvas .text-block')].map((e) => e.id));
 async function clickBlock(page, id) {
   await page.locator('#' + id).scrollIntoViewIfNeeded();
   const b = await page.locator('#' + id).boundingBox();
-  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(250);
-  expect(await page.evaluate((i) => document.getElementById(i).classList.contains('selected'), id), `[전제] ${id} 골라짐`).toBe(true);
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  await expect.poll(() => page.evaluate((i) => document.getElementById(i).classList.contains('selected'), id), { message: `[전제] ${id} 골라짐` }).toBe(true);
 }
 async function dup(page, id) {
   await clickBlock(page, id);
   const pre = await ids(page);
-  await page.keyboard.press('Meta+d'); await page.waitForTimeout(300);
+  await page.keyboard.press('Meta+d');
+  await expect.poll(async () => (await ids(page)).length, { message: '[전제] ⌘D 뒤 글 블럭 하나 늚' }).toBe(pre.length + 1);
   const nu = (await ids(page)).filter((x) => !pre.includes(x));
   expect(nu.length, `[전제] ⌘D 가 ${id} 사본 하나`).toBe(1);
   return nu[0];
@@ -39,8 +40,11 @@ async function dup(page, id) {
 const colorOf = (page, id) => page.evaluate((i) => getComputedStyle(document.getElementById(i).querySelector('[class^="tb-"]')).color, id);
 async function hex(page, v) {
   const f = page.locator('#panel-right #txt-color-hex'); await f.scrollIntoViewIfNeeded();
-  const b = await f.boundingBox(); await page.mouse.click(b.x + Math.min(12, b.width / 3), b.y + b.height / 2); await page.waitForTimeout(120);
-  await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.type(v); await page.keyboard.press('Enter'); await page.waitForTimeout(250);
+  const b = await f.boundingBox(); await page.mouse.click(b.x + Math.min(12, b.width / 3), b.y + b.height / 2);
+  await expect.poll(() => page.evaluate(() => document.activeElement?.id), { message: '[전제] hex 칸 초점' }).toBe('txt-color-hex');
+  await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.type(v); await page.keyboard.press('Enter');
+  await expect.poll(() => page.evaluate(() => document.getElementById('txt-color-hex')?.value?.toUpperCase()), { message: 'hex 칸 = 넣은 값' }).toBe(v.toUpperCase());
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 }
 
 for (const type of ['body', 'h2', 'label']) {
@@ -77,7 +81,8 @@ async function sourceScene(page, wrap) {
     window.deselectAll();
   }, [id, wrap, WORDS]);
   const d = await page.evaluate(() => JSON.parse(window.serializeProject()));
-  await page.evaluate(async (x) => { await window.applyProjectData(x); }, d); await page.waitForTimeout(300);
+  await page.evaluate(async (x) => { await window.applyProjectData(x); }, d);
+  await expect.poll(() => page.evaluate((w) => [...document.querySelectorAll('#canvas .text-block')].some((e) => (e.textContent || '').includes(w)), WORDS), { message: '[전제] 다시 열기 끝(원문 글 보임)' }).toBe(true);
   const rid = await page.evaluate((w) => { const b = [...document.querySelectorAll('#canvas .text-block')].find((e) => (e.textContent || '').includes(w)); if (b && !b.id) b.id = 'f5src'; return b ? b.id : null; }, WORDS);
   expect(rid, '[전제] 다시 연 원문 꼴 블럭').not.toBeNull();
   return { errs, rid };
