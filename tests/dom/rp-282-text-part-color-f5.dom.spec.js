@@ -179,3 +179,48 @@ test('#282 [대조] 고른 글자 없이(블럭만) hex = 글 전체가 바뀜',
   expect([r.inB, r.out], '[대조] 블럭만 고름 = 전체 rgb(204, 41, 41)').toEqual([['rgb(204, 41, 41)'], ['rgb(204, 41, 41)']]);
   expect.soft(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* ── #282 원문 꼴(미카사 실앱 재현 6/6 · 탑 261217 · 허브 mikasa/REPRO-282-265-미카사.md 36d7b73e) — f5 · 고정 대기 0
+ *   원문 블럭 tb_44q60_agnoyut 꼴 그대로(proj_1796561395707 사본): .tb-body color 흰 · 줄 1 = tb-glow 안 «상페대장»(초록 span) + « 고디터» · 줄 2 = div>div>tb-glow>초록 span «3분 훑어보기»
+ *   ★편집 → «3분» 앞 캐럿 → ⇧→ 둘(진짜 키) = «3분» 고름 → 우측 hex FFFFFF → «3분» 만 흰 · « 훑어보기» 초록 그대로 · 다른 줄 그대로
+ *   [대조] 같은 장면 «상페대장»(초록 조각 통째) 고름 → 흰 = 그 조각만 · 나머지 그대로 */
+const SRC282 = '<div class="section-block" id="sR" data-section="1" data-name="sR"><div class="section-hitzone"></div><div class="section-inner" id="inR">'
+  + '<div class="frame-block" id="ss_f5r282" data-text-frame="true" data-bg="transparent" style="background: transparent; width: 100%; box-sizing: border-box;" draggable="true">'
+  + '<div class="text-block" data-type="body" id="tb_f5r282" style="--tb-glow-color: #000000; --tb-glow-k: 1;">'
+  + '<div class="tb-body" style="font-family: Paperlogy, Pretendard, sans-serif; color: rgb(255, 255, 255); font-size: 110px; font-weight: 600; line-height: 1.1; letter-spacing: 0.5px; text-align: center; font-style: italic;" data-placeholder="본문 내용을 입력하세요." draggable="false">'
+  + '<span class="tb-glow"><span style="color: rgb(61, 254, 4);">상페대장</span> 고디터&nbsp;</span><div><div><span class="tb-glow"><span style="color: rgb(61, 254, 4);">3분 훑어보기</span></span></div></div>'
+  + '</div></div></div></div></div>';
+const pieces282 = (page) => page.evaluate(() => { const c = document.querySelector('#tb_f5r282 .tb-body'); const w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT); const out = []; let n;
+  while ((n = w.nextNode())) for (const ch of n.nodeValue) { if (!ch.trim()) continue; const col = getComputedStyle(n.parentElement).color; const last = out[out.length - 1]; if (last && last[1] === col) last[0] += ch; else out.push([ch, col]); }
+  return out; });
+async function src282(page, word) {
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  const errs = await bootApp(page);
+  await page.evaluate((html) => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); c.insertAdjacentHTML('beforeend', html); window.rebindAll?.(); window.deselectAll?.(); window.applyZoom?.(100); }, SRC282);
+  const tb = page.locator('#tb_f5r282 .tb-body'); await tb.scrollIntoViewIfNeeded(); const b = await tb.boundingBox();
+  await page.mouse.dblclick(b.x + b.width / 2, b.y + b.height / 4);
+  await expect.poll(() => page.evaluate(() => { const a = document.activeElement; return !!a && a.isContentEditable && !!a.closest('#tb_f5r282'); }), { message: '[전제] 원문 꼴 글 편집 들어감' }).toBe(true);
+  const n = await page.evaluate((w) => { const c = document.querySelector('#tb_f5r282 .tb-body'); const tw = document.createTreeWalker(c, NodeFilter.SHOW_TEXT); let t;
+    while ((t = tw.nextNode())) { const i = t.nodeValue.indexOf(w); if (i >= 0) { const s = getSelection(); s.removeAllRanges(); const r = document.createRange(); r.setStart(t, i); r.collapse(true); s.addRange(r); return [...w].length; } } return 0; }, word);
+  expect(n, `[전제] «${word}» 글 노드 있음`).toBeGreaterThan(0);
+  for (let i = 0; i < n; i++) await page.keyboard.press('Shift+ArrowRight');
+  await expect.poll(() => page.evaluate(() => getSelection().toString()), { message: `[전제] 고른 글 = «${word}»` }).toBe(word);
+  const f = page.locator('#panel-right #txt-color-hex'); await f.scrollIntoViewIfNeeded(); const fb = await f.boundingBox();
+  await page.mouse.click(fb.x + Math.min(12, fb.width / 3), fb.y + fb.height / 2);
+  await expect.poll(() => page.evaluate(() => document.activeElement?.id), { message: '[전제] hex 칸 초점' }).toBe('txt-color-hex');
+  await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.type('FFFFFF'); await page.keyboard.press('Enter');
+  await expect.poll(() => page.evaluate(() => document.getElementById('txt-color-hex')?.value?.toUpperCase()), { message: 'hex 칸 = FFFFFF' }).toBe('FFFFFF');
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  return errs;
+}
+const G = 'rgb(61, 254, 4)', Wt = 'rgb(255, 255, 255)';
+test('#282 원문 꼴 ★여러 줄·줄마다 색 조각 · «3분» 만 고르고 흰 = «3분» 만 흰 · « 훑어보기» 초록 그대로', async ({ page }) => {
+  const errs = await src282(page, '3분');
+  expect.soft(await pieces282(page), '★고른 «3분» 만 흰 · 같은 조각 나머지 «훑어보기» 초록 그대로 · 다른 줄 그대로').toEqual([['상페대장', G], ['고디터3분', Wt], ['훑어보기', G]]);   /* 같은 색 이웃 글자는 한 묶음(«고디터»·«3분» 둘 다 흰) · 오늘 = [상페대장 G][고디터3분훑어보기 흰] */
+  expect.soft(errs, errs.join(' | ')).toEqual([]);
+});
+test('#282 원문 꼴 [대조] 초록 조각 통째(«상페대장») 고르고 흰 = 그 조각만 흰', async ({ page }) => {
+  const errs = await src282(page, '상페대장');
+  expect(await pieces282(page), '[대조] 조각 통째 = 그 조각만 흰 · 나머지 그대로').toEqual([['상페대장고디터', Wt], ['3분훑어보기', G]]);
+  expect.soft(errs, errs.join(' | ')).toEqual([]);
+});
