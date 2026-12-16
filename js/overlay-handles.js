@@ -1127,6 +1127,12 @@ function _onAssetResizeHandleMouseDown(e, ab, dir) {
 
   // T5-10 — 편집 들어갔던 그림(data-img-*)은 틀 «가로폭» 비율로만 따라감(세로는 그림 비율 · 탑·현빈 (가))
   const _img0 = ab.dataset.imgW ? { w: parseFloat(ab.dataset.imgW) || 0, x: parseFloat(ab.dataset.imgX) || 0, y: parseFloat(ab.dataset.imgY) || 0 } : null;
+  /* #260 — 그래프도 이 공용 손잡이를 쓴다: 폭 = style.width · 높이 = 차트 높이(dataset.chartHeight · 패널 Height 칸과 같은 키)로 옮긴다(블럭 높이는 그리기가 정함 · 에셋 전용 길 = 패딩 제외·그림·칸 자석 안 탐)
+     한도 = 패널 Height 칸(grb-h-number)의 min·max 한 자리를 읽는다. shortcut: 패널이 안 열린 채 끌면 위 한도 없음(그래프 고르면 패널이 늘 열림) — 그래프 한도 상수가 생기면 그걸로 */
+  const _gh = document.getElementById('grb-h-number'), _gw = document.getElementById('grb-w-number');
+  /* 시작 높이 = 그려진 값(키 없는 방사형 = 520 · 패널 Height 칸이 그 값을 보임 · prop-graph.js chartH) · 최소 폭 = 패널 W 칸 최소와 한 값(샤샤 #5·#8) */
+  const _graph = ab.classList.contains('graph-block') ? { ch0: parseInt(ab.dataset.chartHeight) || parseInt(_gh?.value) || 240,
+    min: parseInt(_gh?.min) || 1, max: parseInt(_gh?.max) || Infinity, minW: parseInt(_gw?.min) || ASSET_W_MIN } : null;
   const _hist = window.beginDragHistory?.('에셋 크기');
   function onMove(ev) {
     const scaler = document.getElementById('canvas-scaler');
@@ -1158,6 +1164,19 @@ function _onAssetResizeHandleMouseDown(e, ab, dir) {
       if (dir.includes('n')) newH = Math.max(40, startH - dy);
     }
     newW = Math.round(newW); newH = Math.round(newH);
+    if (_graph) {
+      newW = Math.max(_graph.minW, newW);
+      ab.style.width = newW + 'px';
+      const ch = Math.min(_graph.max, Math.max(_graph.min, _graph.ch0 + (newH - startH)));
+      /* 높이 안 바뀐 끌기(가로만) = chartHeight 키를 새로 안 박음(샤샤 #6 · 옛 문서 바이트) */
+      if ((ch !== _graph.ch0 || ab.dataset.chartHeight != null) && String(ch) !== ab.dataset.chartHeight) { ab.dataset.chartHeight = String(ch); window.renderGraph?.(ab); }
+      const gw = document.getElementById('grb-w-number'), gh = document.getElementById('grb-h-number');
+      if (gw) gw.value = newW;
+      if (gh) gh.value = ch;
+      if (_anchor0) { const p = anchoredLeftTop(_anchor0.L, _anchor0.T, startW, startH, newW, ab.offsetHeight, dir, _rotStart); _applyOverlayPos(ab, p.left, p.top); }
+      window.scheduleAutoSave?.();
+      return;
+    }
     /* 현빈 13131 94 — 칸 안 에셋 크기 늘리기 = 칸 자석(끄는 변 → 칸 안쪽 변·가운데 선 · 화면 8px · ⌥ 끔 · px 만 · 정렬 손 0) */
     const _snDir = _anchor0 ? dir.replace(/[wn]/g, '') : dir;   // srv D4 — 자유 배치(절대 자리) 에셋은 맞은편 꼭지 고정이라 e/s 변만 손 따라 1:1 · w/n 은 자리도 같이 밀려 잴 수 없음 → 뺌
     /* 지디 #2 — 패딩 제외 에셋(_bleed0)은 자석이 margin 손 0 · 폭만(자석 콜백 + 자석이 맞춘 틱의 폭 쓰기 둘 다) · 자석 안 붙은 틱 = 아래 옛 손잡이 길 그대로 */
@@ -5383,6 +5402,8 @@ function showHandlesFor(block) {
   if (block.classList.contains('asset-block')) {
     showAssetRadiusHandles(block);
     showAssetResizeHandles(block);
+  } else if (block.classList.contains('graph-block')) {
+    showAssetResizeHandles(block);   // #260 — 캔버스 클릭 길(block-drag.js)과 같은 꼴: 공용 크기 손잡이 넷 · 반경 손잡이 0(지디 ⓐ) · 레이어 고름·⌘Z 뒤도 이 문(샤샤 재리뷰 R1)
   } else if (block.classList.contains('icon-circle-block')) {
     showIconCircleResizeHandle(block);
   } else if (block.classList.contains('canvas-block')) {
