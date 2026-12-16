@@ -463,16 +463,14 @@ export function showTableProperties(block) {
       <div class="prop-row">
         ${checkHTML({ id: 'tbl-show-header', label: '헤더', checked: curShowHeader })}
       </div>
-      <div class="prop-row"><span class="prop-label prop-label--auto" id="tbl-grid-picker-title">Table (${colCount}×${rowCount})</span></div>
+      <div class="prop-row"><span class="prop-label prop-label--auto" id="tbl-grid-picker-title" title="셀을 더블클릭하면 텍스트를 편집할 수 있습니다.">Table (${colCount}×${rowCount})</span></div>
       <div class="grid-picker" id="tbl-grid-picker" title="8×8 넘는 표는 캔버스 ＋ 로 한 줄씩 · 줄이면 잘린 칸 글은 사라진다(⌘Z 복원)"></div>
       <div class="grid-picker-label" id="tbl-grid-picker-label">—</div>
-      <div class="prop-hint">셀을 더블클릭하면 텍스트를 편집할 수 있습니다.</div>
       <div class="prop-row">
         <span class="prop-label">비율</span>
-        <input type="text" class="prop-input" id="tbl-col-ratio" placeholder="1:1:1" value="${curColRatio}" style="flex:1 1 0;min-width:0;font-size:11px;height:24px;background:#1a1a1a;color:#e5e5e5;border:1px solid #333;border-radius:4px;padding:0 8px;">
+        <input type="text" class="prop-input" id="tbl-col-ratio" title="예: 1:1:2 → 25/25/50%" placeholder="1:1:1" value="${curColRatio}" style="flex:1 1 0;min-width:0;font-size:11px;height:24px;background:#1a1a1a;color:#e5e5e5;border:1px solid #333;border-radius:4px;padding:0 8px;">
         <button id="tbl-col-ratio-reset" style="height:24px;flex:0 0 auto;padding:0 10px;font-size:11px;white-space:nowrap;background:#262626;color:#e5e5e5;border:1px solid #333;border-radius:4px;cursor:pointer;line-height:1;box-sizing:border-box;">균등</button>
       </div>
-      <div class="prop-hint">예: 1:1:2 → 25/25/50%</div>
       <div class="prop-row">
         <span class="prop-label">병합</span>
         <input type="text" class="prop-input" id="tbl-merge-headers" placeholder="0:2,3:2" value="${curMergesStr}" title="헤더 가로 병합 (start:span, 0-base) · 쉼표구분. 예) 0:2,3:2 = 첫 2칸 + 4~5칸 그룹(col0~1, col3~4)" style="flex:1 1 0;min-width:0;font-size:11px;height:24px;background:#1a1a1a;color:#e5e5e5;border:1px solid #333;border-radius:4px;padding:0 8px;">

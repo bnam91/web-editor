@@ -65,6 +65,8 @@ function handleConnection(ws) {
 }
 var server = Bun.serve({
   port: process.env.FIGMA_RELAY_PORT ? Number(process.env.FIGMA_RELAY_PORT) : 3055,  // 검사가 빈 포트(0)로 띄운다
+  // #339 — 포트를 준 띄우기(= 검사)만 127.0.0.1 에 앉힘: 남이 그 포트를 쥐었으면 EADDRINUSE 로 실패(와일드카드로 같이 앉아 남에게 붙는 길 0) · 사용자 중계(3055 · 변수 없음) = 옛 그대로
+  hostname: process.env.FIGMA_RELAY_PORT ? "127.0.0.1" : undefined,
   // uncomment this to allow connections in windows wsl
   // hostname: "0.0.0.0",
   fetch(req, server2) {

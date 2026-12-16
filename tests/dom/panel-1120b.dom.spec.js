@@ -206,7 +206,7 @@ test('A5 Asset — «체커 어둡게» = 「내용 자르기」와 같은 토�
     t.click(); const off = window.__b.dataset.checkerTone ?? null; const pOff = t.getAttribute('aria-pressed');
     return { form, radios: document.querySelectorAll('#panel-right input[name="asset-checker-tone"]').length, on, off, pOn, pOff };
   });
-  expect(r).toEqual({ form: 'BUTTON:체커', radios: 0, on: 'dark', off: null, pOn: 'true', pOff: 'false' });
+  expect(r).toEqual({ form: 'BUTTON:Checker', radios: 0, on: 'dark', off: null, pOn: 'true', pOff: 'false' });   // #343 기대 갈음(지디 · 탑 261216): 라벨 영어 = 6def9519a(S1-add 지디 판정 · 패널 라벨 영어) · 뜻 무변(켬 dark · 끔 키 없음)
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
