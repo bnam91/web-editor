@@ -3842,7 +3842,7 @@ document.addEventListener('keydown', e => {
     if (selGap) {
       e.preventDefault();
       const step = 4;
-      const delta = e.key === 'ArrowUp' ? step : -step;
+      const delta = e.key === 'ArrowUp' ? -step : step;   // 현빈 261216 · 지디 ⓐ — ↑ = 줄어듦 · ↓ = 늘어남(⇧+/− 큰 칸은 + = 늘림 그대로)
       const cur = selGap.offsetHeight;
       const next = Math.min(window.GAP_MAX ?? 2000, Math.max(window.GAP_MIN ?? 0, cur + delta));
       selGap.style.height = next + 'px';
