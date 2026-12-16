@@ -15,6 +15,7 @@ const { frames2, settle, scene, clip, pickCell, grid } = require('./_ng-clip-sce
 /* 섹션에 있는, 그리드·칸이 아닌 «새» 프레임들(붙이기 전에 있던 것 = window.__pre 빼고 — 글 감싼 프레임이 섹션에 이미 있음 · 첫 다시 판에서 앎) */
 const markPre = (page, s) => page.evaluate((sec) => { window.__pre = new Set(document.getElementById(sec).querySelectorAll('.frame-block')); }, s.sec);
 const outFrames = (page, s) => page.evaluate(({ host, sec }) => [...document.getElementById(sec).querySelectorAll('.frame-block')]
+  .filter((f) => f.dataset.textFrame !== 'true')   // 글 감싼 틀(data-text-frame · 붙인 칸 프레임 안)은 «새 프레임» 아님 — pos 595c441eb 탐침2
   .filter((f) => !(window.__pre || new Set()).has(f) && f.id !== host && !document.getElementById(host).contains(f) && f.dataset.gridCell !== 'true' && f.dataset.layout !== 'grid')
   .map((f) => ({ text: [...f.querySelectorAll('.text-block')].map((t) => t.textContent.trim()), checker: f.dataset.bgImgEmpty === '1' })), s);
 
