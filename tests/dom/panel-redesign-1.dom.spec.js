@@ -344,12 +344,12 @@ test('P12b 메뉴로 만든 텍스트 블럭마다 켜진 타입 칸 = 정확히
       const b = [...document.querySelectorAll('.text-block, .icon-text-block')].find((x) => !before.has(x));
       if (!b) return { err: 'no block' };
       window.selectBlock(b.id);
-      const ks = document.querySelector('#txt-kind-group select#txt-kind'), on = ks ? [ks.selectedOptions[0]?.textContent.trim()] : [];   // ★기대 바뀜(#364): 켜진 칩 → 골라진 option(select 여야 · 헬퍼 안 씀)
-      return { on, group: !!document.getElementById('txt-kind-group'), menuOn: document.querySelector('#panel-right .prop-kind-item[aria-checked="true"]')?.textContent.replace('✓', '').trim() ?? null };
+      const ks = document.querySelector('#txt-kind-group select#txt-kind'), on = ks && ks.value ? [ks.selectedOptions[0]?.textContent.trim()] : [], blank = ks && !ks.value ? ks.selectedOptions[0]?.textContent.trim() ?? null : null;   // ★기대 바뀜(#364): 켜진 칩 → 골라진 option(select 여야 · 헬퍼 안 씀)
+      return { on, blank, group: !!document.getElementById('txt-kind-group'), menuOn: document.querySelector('#panel-right .prop-kind-item[aria-checked="true"]')?.textContent.replace('✓', '').trim() ?? null };
     }, call);
     expect(got.err, `[전제] ${call} 이 블럭을 만들었다`).toBeUndefined();
     if (want === null) expect(got.group, `★${call} — 시안에 없는 타입 칸 묶음이 생겼다`).toBe(false);
-    else if (want === 'Bubble') expect([got.on, got.menuOn], `★${call} → Kind 골라진 = 지금 글 꼴 Body(#364 · select 는 빈 값 없음 · 지디 확인 거리) · 머리 메뉴 ✓`).toEqual([['Body'], 'Bubble']);
+    else if (want === 'Bubble') expect([got.on, got.blank, got.menuOn], `★${call} → Kind 켜진 꼴 0 = 골라진 «—»(빈 값 · #364 지디 ⓑ · 현빈 261120) · 머리 메뉴 ✓`).toEqual([[], '—', 'Bubble']);
     else expect(got.on, `★${call} → 켜진 칸`).toEqual([want]);
   }
   expect(errs, errs.join(' | ')).toEqual([]);

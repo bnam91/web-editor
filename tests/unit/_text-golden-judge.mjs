@@ -250,7 +250,8 @@ CTL_ADDED.push(/^<button class="prop-anim-btn" id="open-anim-btn">$/);
 /* ★기대 바뀜(117 RP-KIND-CONVERT-MENU-01 · 시안 22 · FigCraft right.rs:426-434): 띠 «Quote»(#txt-to-quote) → 머리 이름 메뉴(이름 = 메뉴 단추 · 종류 체크 항목 Text|Bubble ✓ · Quote) · 띠 disabled 넷(Tags·Icon·Bubble·Liner)은 «생김» 허용 목록(⑫)에서 그냥 안 나옴 */
 CTL_DROPPED.push(/^<button class="prop-type-btn" id="txt-to-quote" title="[^"]*">$/); ID_REMOVED.push('txt-to-quote');
 /* ★기대 바뀜(#364 STD-MIGRATE-KIND-ROW-01 · 지디 ⓑ 261217 · 시험 손 f8): Kind 줄 칩 7 → 공용 kindSelectRowHTML «Text style» select(#txt-kind · 감싸개 #txt-kind-group 그대로) — 앱 갈래(f7) 전·뒤 둘 다 통과(허락 목록) */
-CTL_ADDED.push(/^<select class="prop-select" id="txt-kind" aria-label="Text style">$/, /^<option value="tb-(?:h1|h2|h3|body|caption|bullet|label)"(?: selected)? in="txt-kind">$/); ID_ADDED.push(/^txt-kind$/);
+CTL_ADDED.push(/^<select class="prop-select" id="txt-kind" aria-label="Text style">$/, /^<option value="tb-(?:h1|h2|h3|body|caption|bullet|label)"(?: selected)? in="txt-kind">$/, /^<option value=""[^>]* in="txt-kind">$/); ID_ADDED.push(/^txt-kind$/);   // 빈 값 «—» option = 말풍선(지디 ⓑ)
+CTL_DROPPED.push(/^<button class="prop-type-btn (?:active)?" data-cls="tb-(?:h1|h2|h3|body|caption|bullet|label)">$/);   // 옛 칩 7 걷힘
 /* ★기대 바뀜(366 L · layout_v1.23 · 글 패딩 판정 (가) 탑 · 지디 Q3): 표준 한 줄[좌우·상하] + Individual padding 엔드슬롯 — 펼침 네 칸 중 위·아래(txt-pt/txt-pb · 상하 한 값 txt-pv 에 묶음) 두 칸만 생김
    (왼·오 = 옛 txt-pl/pr 그대로 · 줄 id txt-ph-row/txt-pl-row 빠짐 = 위 ID_ADDED 의 옛 생김 목록 · 사슬 단추 txt-ph-chain = 위 ID_REMOVED 대로) · 그 밖 생김 0 */
 CTL_ADDED.push(/^<input type="number" class="prop-number" id="txt-p[tb]-number" min="0" max="120" step="1" value="\d*"(?: disabled title="말풍선 꼬리가 몸통에서 떨어져 상하 패딩은 막혀 있어요")? aria-label="(?:Top|Bottom) padding">$/);

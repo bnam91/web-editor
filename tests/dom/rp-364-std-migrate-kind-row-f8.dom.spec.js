@@ -1,7 +1,8 @@
 /* rp-364-std-migrate-kind-row-f8.dom.spec.js — #364 STD-MIGRATE-KIND-ROW-01 빨(시험 손 f8 · 고칠 손 f7 · 탑 261217)
  *   Kind 줄 06(글 블럭 · label)·11(말풍선)·38(모달)·39(버즈) → 8910 select 꼴. 06·11 = 공용 kindSelectRowHTML(f7 #344 · #txt-kind-group 감싸개 + select#txt-kind).
  *   ★꼴 «자체»를 재는 시험 — _text-kind.js(pickTextKind · 칩/select 둘 다 받음)를 «안» 씀(지디 ⓑ 261217 · 꼴 회귀 그물).
- *   K06·K11  select.prop-select#txt-kind · #txt-kind-group 안 · aria/라벨 «Text style» · option value = tb-* · 골라진 = 지금 블럭 꼴 · 옛 칩(.prop-type-btn[data-cls]) 0
+ *   K06·K11  select.prop-select#txt-kind · #txt-kind-group 안 · aria/라벨 «Text style» · option value = tb-* · 옛 칩(.prop-type-btn[data-cls]) 0
+ *            06 골라진 = 지금 블럭 꼴(빈 칸 0) · 11 말풍선 = 첫 칸 «—»(값 «» · disabled · 골라진 · 켜진 꼴 0 = 현빈 261120 · 지디 ⓑ 261217) — 고른 뒤 다시 그려도 «—»
  *            고르면 = 옛 칩 누름과 같은 결과(글 칸 꼴 클래스 · tb.dataset.type · 저장 키(dataset 열쇠) 그대로 · ⌘Z 한 걸음 = 앞 꼴)
  *   K38      #mdl-variant 라벨 «Variant»(형태 → · #364 탑 가름) · 갈래 여섯(지디 ⓐ2 261217 · 8910 의 __frameify = 머리 메뉴 몫 · 낱말·값 짝) · 골라진 = dataset.variant · 고르면 dataset.variant 바뀜 · 한글 0
  *   K39      #bzf-style 라벨·aria «Style»(스타일 →) · 갈래 = BUZZ_STYLES 여섯 영어 · 골라진 = dataset.buzzStyle · 고르면 buzzStyle 바뀜 · 한글 0
@@ -21,7 +22,8 @@ const selInfo = (page, id) => page.evaluate((id) => {
   const row = s.closest('.prop-row');
   return { tag: s.tagName, sel: /\bprop-select\b/.test(s.className), aria: s.getAttribute('aria-label'), sec: s.closest('.prop-section[data-sec]')?.dataset.sec || null,
     inGroup: !!s.closest('#txt-kind-group'), label: row?.querySelector('.prop-label')?.textContent.trim() ?? null,
-    opts: s.tagName === 'SELECT' ? [...s.options].map((o) => [o.value, o.textContent.trim()]) : [], cur: s.value ?? null, vis: s.getClientRects().length > 0 };
+    opts: s.tagName === 'SELECT' ? [...s.options].map((o) => [o.value, o.textContent.trim()]) : [], cur: s.value ?? null,
+    shown: s.selectedOptions?.[0]?.textContent.trim() ?? null, blankOff: s.tagName === 'SELECT' ? [...s.options].filter((o) => o.value === '').map((o) => o.disabled) : [], vis: s.getClientRects().length > 0 };
 }, id);
 /* 글 블럭 상태 = 글 칸 꼴 클래스 · data-type · 저장 키(블럭·글 칸 dataset 열쇠) */
 const txtState = (page) => page.evaluate((V) => {
@@ -43,14 +45,16 @@ for (const [nn, add, to] of [['06', "addTextBlock('label')", 'tb-h2'], ['11', "a
     const want = KIND_V.map((v, i) => [v, KIND_T[i]]);
     for (const o of (nn === '11' ? want.slice(0, 6) : want)) expect(k.opts, `★${nn} option ${o.join('=')}(골든 ${nn} kindRow 낱말)`).toContainEqual(o);
     expect(k.opts.filter(([, t]) => HANGUL.test(t)), `★${nn} option 글 한글 0`).toEqual([]);
-    expect(k.cur, `★${nn} 골라진 = 지금 블럭 꼴(${s0.cls[0]})`).toBe(s0.cls[0]);
+    const blank = nn === '11';   // 말풍선 = «—» 빈 값(지디 ⓑ) · 글 블럭 = 지금 꼴
+    if (blank) expect({ cur: k.cur, shown: k.shown, blankOff: k.blankOff, first: k.opts[0] }, '★11 말풍선 골라진 = 첫 칸 «—»(값 «» · disabled 하나 · 켜진 꼴 0)').toEqual({ cur: '', shown: '—', blankOff: [true], first: ['', '—'] });
+    else expect({ cur: k.cur, blankOff: k.blankOff }, `★${nn} 골라진 = 지금 블럭 꼴(${s0.cls[0]}) · 빈 칸 «—» 0`).toEqual({ cur: s0.cls[0], blankOff: [] });
     expect(await page.locator('#panel-right .prop-type-btn[data-cls]').count(), `★${nn} 옛 칩(.prop-type-btn[data-cls]) 0`).toBe(0);
     /* 고름 = 옛 칩 누름 배선(prop-text-wireup-type) 결과 — 꼴 클래스 · data-type · 저장 키 그대로 */
     await pick(page, 'txt-kind', to);
     const s1 = await txtState(page);
     expect({ cls: s1.cls, type: s1.type, keys: s1.keys, ckeys: s1.ckeys }, `★${nn} ${to} 고름 = 글 칸 꼴 ${to} · data-type heading · 저장 키(dataset 열쇠) 그대로`)
       .toEqual({ cls: [to], type: 'heading', keys: s0.keys.includes('type') ? s0.keys : [...s0.keys, 'type'].sort(), ckeys: s0.ckeys });
-    expect((await selInfo(page, 'txt-kind'))?.cur, `★${nn} 다시 그린 패널 골라진 = ${to}`).toBe(to);
+    expect((await selInfo(page, 'txt-kind'))?.cur, `★${nn} 다시 그린 패널 골라진 = ${blank ? '«—»(말풍선 켜진 꼴 0)' : to}`).toBe(blank ? '' : to);
     await page.evaluate(() => window.undo()); await raf(page);
     expect(await page.evaluate((V) => { const tb = document.getElementById(window.__gT.id), c = tb?.querySelector(V.map((v) => '.' + v).join(',')); return c ? V.filter((v) => c.classList.contains(v)) : null; }, KIND_V),
       `★${nn} ⌘Z 한 걸음 = 앞 꼴 ${s0.cls[0]}`).toEqual(s0.cls);
