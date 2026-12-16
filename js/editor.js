@@ -2307,6 +2307,7 @@ function _appCopy() {
   if (window.grdCopySelectedLines?.()) return;
   copySelected();
   _markImgEditCopy();
+  window.frameGridNoteCellCopy?.();   // #253 — 새 그리드 칸 고름이면 칸 사본도(섹션에 붙이면 칸 통째 프레임 · frame-grid.js)
 }
 /* ★157 t13D-06 마감 ◑(지디 261125 · 아이맥 GRADE-0913close-4 CUT · 판 dev 1cd189937) — 메뉴 «편집›오려두기»(Electron role cut = 네이티브 cut 사건만)가 캔버스 블럭에서 무반응
    (받는 곳 0 — 위 copy/paste 만 살렸다). ⌘X 키 길과 «같은 함수 한 벌»: 잘라내기 = 복사 + 지우기(deleteSelectedFromCanvas isCut · ⌘Z 한 칸 = 키 길과 같음).

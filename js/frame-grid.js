@@ -772,6 +772,17 @@ function _pasteRow() {
   window.buildLayerPanel?.(); window.scheduleAutoSave?.();
   return true;
 }
+/* #253(탐침: 칸 고름 = 칸 + 그 안 글 + 섹션 .selected · _activeFrame = 칸 → 칸 범위 복사 아님 = 블럭 복사 길) — 블럭 복사 «뒤» 그 칸 사본도 같이 쥠(kind 'cell')
+   붙이기: 섹션«만» 고름 = 칸 통째 프레임(_pasteCellAsFrame) · 그 밖 = 옛 블럭 붙이기 그대로(false) · 최신 잣대 = 블럭 복사가 찍은 시각 그대로 */
+export function frameGridNoteCellCopy() {
+  const k = window._activeFrame;
+  if (!isFrameGridCell(k) || !k.classList.contains('selected')) return false;
+  if ([...document.querySelectorAll('#canvas .selected')].some((e) => !(e === k || k.contains(e) || e.contains(k)))) return false;
+  const kk = readFrameGrid(k.parentElement).cells.find((x) => x.el === k); if (!kk) return false;
+  _fgClip = { kind: 'cell', h: 1, w: 1, items: [_cellItem(kk, kk.r, kk.c)] };
+  _fgClipAt = window._internalClipboardTime || 0;
+  return true;
+}
 export function frameGridClipInfo() { return _fgClip ? { h: _fgClip.h, w: _fgClip.w, fresh: _fgClipAt === (window._internalClipboardTime || 0) } : null; }
 const _freshId = (old) => `${String(old).split('_')[0] || 'id'}_${Math.random().toString(36).slice(2, 9)}`;
 /* 칸 하나에 클립 한 칸(내용 HTML + 꾸밈) 쓰기 — 칸 범위 붙이기·#277 행 붙이기가 같이 씀 */
@@ -816,6 +827,7 @@ function _pasteCellAsFrame() {
 export function frameGridPasteCells() {
   if (!_fgClip || _fgClipAt !== (window._internalClipboardTime || 0)) return false;
   if (_fgClip.kind === 'row') return _pasteRow();   // #277 — 행 클립
+  if (_fgClip.kind === 'cell') return _pasteCellAsFrame();   // #253 — 블럭 복사 곁 칸 사본(섹션만 고름일 때만 참)
   const s = _selectedCellsOneHost();
   if (!s) return _pasteCellAsFrame();   // #253 — 칸 하나 클립 + 섹션만 고름 = 그리드 밖 프레임
   if (s.cells.length !== 1) return false;
@@ -1126,7 +1138,9 @@ function _removeRowAt(host, i) {
 function _focusRowH(host, i) {
   _bandSel = { host, axis: 'row', i }; _refreshHandles(host);
   if (host.classList.contains('selected')) window.showFrameProperties?.(host);
-  const t = document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="design"]'); if (t && t.getAttribute('aria-selected') !== 'true') t.click();
+  /* 칸이 든 절의 탭으로(지금 = Component «Grid» 절 · 탭 이름을 박지 않고 칸이 안 보이면 다른 탭) — 탐침: Design 이면 칸 있음·안 보임 */
+  const f0 = document.getElementById('ss-grid-band-rowh');
+  if (f0 && !f0.getClientRects().length) [...document.querySelectorAll('#panel-right .prop-panel-tabs [data-rp-tab]')].find((t) => t.getAttribute('aria-selected') !== 'true' && !t.disabled)?.click();
   requestAnimationFrame(() => { const f = document.getElementById('ss-grid-band-rowh'); f?.focus(); f?.select?.(); });
 }
 function _onBandCtx(e, host, axis, i) {
@@ -1594,5 +1608,5 @@ if (typeof window !== 'undefined') {
   window.frameGridPickedRange = (host) => { const ks = [...host.querySelectorAll(':scope > .' + PICK)]; if (ks.length < 2) return null; const g = readFrameGrid(host), cs = g.cells.filter((k) => ks.includes(k.el));
     return { r0: Math.min(...cs.map((k) => k.r)), c0: Math.min(...cs.map((k) => k.c)), r1: Math.max(...cs.map((k) => k.r + k.rs - 1)), c1: Math.max(...cs.map((k) => k.c + k.cs - 1)), n: ks.length }; };
   window.frameGridClearPicks = () => { _picks().forEach((k) => k.classList.remove(PICK)); _rangeRectSync(); };
-  Object.assign(window, { frameGridCopyRow, frameGridBlockBg, frameGridBlockBgOff, frameGridBlockBgBlocked, frameGridBbgBleed, isGridBbgWrap, frameGridStripNegGap, frameGridHasMerges, frameGridReflowCells, frameGridHandlesForInner, frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridScaleRows, frameGridEscUp, frameGridBandSel, frameGridCellName, frameGridCellLabel, frameGridCellDisplayName, frameGridCellTextSize, frameGridPickCells, frameGridCreateOk, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge, frameGridHandlesCreate, frameGridHandlesPosition, frameGridHandlesRemove, frameGridMoveTrack, frameGridRemoveTrack, frameGridCopyCells, frameGridPasteCells, frameGridClipInfo, isGridLinesLayer, readFrameGridLines, frameGridSetLines, frameGridLineRects, frameGridLinesSync, frameGridLinesSyncAll, frameGridHtmlSansLines });
+  Object.assign(window, { frameGridCopyRow, frameGridNoteCellCopy, frameGridBlockBg, frameGridBlockBgOff, frameGridBlockBgBlocked, frameGridBbgBleed, isGridBbgWrap, frameGridStripNegGap, frameGridHasMerges, frameGridReflowCells, frameGridHandlesForInner, frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridScaleRows, frameGridEscUp, frameGridBandSel, frameGridCellName, frameGridCellLabel, frameGridCellDisplayName, frameGridCellTextSize, frameGridPickCells, frameGridCreateOk, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge, frameGridHandlesCreate, frameGridHandlesPosition, frameGridHandlesRemove, frameGridMoveTrack, frameGridRemoveTrack, frameGridCopyCells, frameGridPasteCells, frameGridClipInfo, isGridLinesLayer, readFrameGridLines, frameGridSetLines, frameGridLineRects, frameGridLinesSync, frameGridLinesSyncAll, frameGridHtmlSansLines });
 }
