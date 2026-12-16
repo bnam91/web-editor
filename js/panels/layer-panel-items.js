@@ -247,7 +247,9 @@ function makeLayerBlockItem(block, dragTarget, sec, depth = 1) {
   const item = document.createElement('div');
   item.className = 'layer-item';
   item.dataset.layerType = type;
-  const displayName = block.dataset.layerName || labels[type] || type;
+  /* #261(T2-15510-33) — 인포그래픽 = grid-block + data-ifg-preset(grid-infographic.js) · 이름만 넣는 단추 글 «Infographic»(type·아이콘·종류 칸은 grid 그대로) */
+  const nameLbl = isGrid && block.dataset.ifgPreset ? 'Infographic' : labels[type];
+  const displayName = block.dataset.layerName || nameLbl || type;
   item.innerHTML = `${layerIcons[type] || layerIcons.body}<span class="layer-item-name"></span><span class="layer-item-type">${typeLbls[type] || 'Text'}</span>`;
   /* ★이름은 «틀»이 아니라 «글자»로 넣는다 (T-049) — 행 껍데기는 innerHTML 로 둔다
      (SVG 네임스페이스 때문에 필요하다 — 아래 «innerHTML로 파싱해야 SVG 네임스페이스가» 주석).
@@ -263,7 +265,7 @@ function makeLayerBlockItem(block, dragTarget, sec, depth = 1) {
   item.addEventListener('keydown', e => _rowKey(e, item, block));
   item._dragTarget = dragTarget;
   item._selUnit = block;
-  addLayerRename(item.querySelector('.layer-item-name'), block, labels[type] || type);
+  addLayerRename(item.querySelector('.layer-item-name'), block, nameLbl || type);
 
   item.addEventListener('click', e => {
     e.stopPropagation();
