@@ -513,8 +513,12 @@ function _renderAutoPanel(ss) {
   })();
   const hasBgImg = ss.style.backgroundImage && ss.style.backgroundImage !== 'none';
   /* FRAME-BG-CHECKER-OPTIONS-01 — 섹션 배경 절의 «체크 배경»·«체커 어둡게»를 그대로(prop-section.js · 같은 키·문구·어휘 · id 만 ss-*). */
-  const _bgEmpty = ss.dataset.bgImgEmpty === '1';
-  const _bgTone  = ss.dataset.checkerTone === 'dark' ? 'dark' : 'light';
+  /* #280 T5-15628-06(지디 판) — 행/열 머리띠 고른 채 Fill 체크 줄(Show checker · 톤) = 그 행/열을 덮는 칸들(합친 칸 걸치면 포함) · 머리띠 없으면 이 프레임
+     켬/끔·톤 표시 = 대상 «모두» 켜졌는가 · 쓰는 키 = 칸이 이미 쓰는 bgImgEmpty·checkerTone(새 키 0) */
+  const _ckT = _band ? _gm.cells.filter((k) => (_band.axis === 'col' ? k.c <= _band.i && _band.i < k.c + k.cs : k.r <= _band.i && _band.i < k.r + k.rs)).map((k) => k.el) : [];
+  if (!_ckT.length) _ckT.push(ss);
+  const _bgEmpty = _ckT.every((t) => t.dataset.bgImgEmpty === '1');
+  const _bgTone  = _ckT.every((t) => t.dataset.checkerTone === 'dark') ? 'dark' : 'light';
   /* ★2026-10-10 ③ — ★배경 크기 칸. ★값은 ★dataset 이 정본(공용 `frameBgSize`)이고 ★여기선 ★그릴 때만 읽는다 */
   const _bgSizeNow = frameBgSize(ss);
   const _bgSizeCustom = /px/.test(_bgSizeNow);
@@ -1093,9 +1097,7 @@ function _renderAutoPanel(ss) {
        (tests/unit/prop-push-after PA-1 · 앞 편집이 push-after 면 ⌘Z 한 번에 두 편집이 같이 사라진다).
      ⛔checkerTone 은 체크 배경을 끌 때 «같이 지우지 마라» — 다시 켜면 고른 톤이 돌아와야 한다(섹션 주석 그대로). */
   document.getElementById('ss-bg-img-empty')?.addEventListener('click', () => {
-    const on = ss.dataset.bgImgEmpty === '1';
-    if (on) delete ss.dataset.bgImgEmpty; else ss.dataset.bgImgEmpty = '1';
-    ss.classList.toggle('sec-bg-empty', !on && !ss.dataset.bgImg);
+    const on = !window.frameGridSetChecker(_ckT);   // #280 — 대상(_ckT) 모두 켜짐이면 끔(frame-grid.js 한 몸 · #251 칸 메뉴와 같음)
     window.scheduleAutoSave?.();
     showFrameProperties(ss);
     window.pushHistory?.(on ? '프레임 체크 배경 끄기' : '프레임 체크 배경');
@@ -1103,7 +1105,7 @@ function _renderAutoPanel(ss) {
   const ckOn = document.getElementById('ss-checker-tone-on');
   if (ckOn) ckOn.addEventListener('click', () => {   // C7 ④ 톤 엔드슬롯(켬 = dark · 끔 = 키 지움) · 적용 먼저 · pushHistory 나중
     const dark = ckOn.getAttribute('aria-pressed') !== 'true';
-    if (dark) ss.dataset.checkerTone = 'dark'; else delete ss.dataset.checkerTone;
+    for (const t of _ckT) { if (dark) t.dataset.checkerTone = 'dark'; else delete t.dataset.checkerTone; }   // #280 — 체크 줄과 같은 대상
     ckOn.setAttribute('aria-pressed', String(dark)); ckOn.classList.toggle('active', dark);
     window.pushHistory?.(dark ? '프레임 체커 어둡게' : '프레임 체커 밝게');
     window.scheduleAutoSave?.();
