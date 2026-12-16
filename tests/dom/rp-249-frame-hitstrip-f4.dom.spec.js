@@ -87,22 +87,24 @@ test('SH [대조] 섹션 띠 hover = 채움 보임(잼 자)', async ({ page }) =
   expect(d.changed > 0, `[대조] 섹션 띠 hover 바뀐 픽셀 ${d.changed}/${d.area} · 커서 ${d.cursor}`).toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+/* census(dom-screen-px) 꼴 — R4·R5 의 틈·크기 바뀜은 레이아웃 px(offset* · 화면 px ÷ 배율 k)로 재고 이 이름 둘과 견줌(배율 무관 자 · Z3 train 빨 고침 · 탑 261217) */
+const STRIP_LAYOUT_PX = 36, MIN_GROW_LAYOUT_PX = 10;
 test('R4 [지킴] #249 고른 프레임 A 바로 아래 프레임 F · F 지나 A 크기 손잡이 잡기 = A 크기 바뀜(띠가 덮지 않음)', async ({ page }) => {
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
   const g = await page.evaluate(async () => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); const sec = await window.addSection(); sec.id = 'sR';
     const mk = (id) => { window.deselectAll(); window.selectSection(sec); window._activeFrame = null; const b = new Set(document.querySelectorAll('#canvas .frame-block')); window.addFrameBlock(); const f = [...document.querySelectorAll('#canvas .frame-block')].find((e) => !b.has(e) && !e.dataset.textFrame); f.id = id; return f; };
-    const A = mk('rA'), F = mk('rF'); window.deselectAll(); A.scrollIntoView({ block: 'center' }); const a = A.getBoundingClientRect(), f = F.getBoundingClientRect(); return { gap: Math.round(f.top - a.bottom), order: !!(A.compareDocumentPosition(F) & Node.DOCUMENT_POSITION_FOLLOWING) }; });
-  expect(g.order && g.gap >= 0 && g.gap < 36, `[전제] A 바로 아래 F · 틈 < 36px(${JSON.stringify(g)})`).toBe(true);
+    const A = mk('rA'), F = mk('rF'); window.deselectAll(); A.scrollIntoView({ block: 'center' }); const a = A.getBoundingClientRect(), f = F.getBoundingClientRect(), k = a.width / A.offsetWidth; return { gap: Math.round((f.top - a.bottom) / k), order: !!(A.compareDocumentPosition(F) & Node.DOCUMENT_POSITION_FOLLOWING) }; });
+  expect(g.order && g.gap >= 0 && g.gap < STRIP_LAYOUT_PX, `[전제] A 바로 아래 F · 틈 < ${STRIP_LAYOUT_PX} 레이아웃 px(${JSON.stringify(g)})`).toBe(true);
   await f2(page); await page.mouse.move(2, 2); await f2(page);
   const ac = await page.evaluate(() => { const r = document.getElementById('rA').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }); await page.mouse.click(ac[0], ac[1]); await f2(page);
-  const pre = await page.evaluate(() => { const h = [...document.querySelectorAll('.ss-resize-handle.se')].find((e) => e.getClientRects().length); const A = document.getElementById('rA'); if (!h) return null; const r = h.getBoundingClientRect(); return { sel: A.classList.contains('selected'), hx: r.left + r.width / 2, hy: r.top + r.height / 2, h0: Math.round(A.getBoundingClientRect().height) }; });
+  const pre = await page.evaluate(() => { const h = [...document.querySelectorAll('.ss-resize-handle.se')].find((e) => e.getClientRects().length); const A = document.getElementById('rA'); if (!h) return null; const r = h.getBoundingClientRect(); return { sel: A.classList.contains('selected'), hx: r.left + r.width / 2, hy: r.top + r.height / 2, h0: A.offsetHeight }; });
   expect(pre && pre.sel, `[전제] A 고름 · 오른아래 손잡이 보임(${JSON.stringify(pre)})`).toBe(true);
   const fc = await page.evaluate(() => { const r = document.getElementById('rF').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   await page.mouse.move(fc[0], fc[1], { steps: 4 }); await f2(page); await page.mouse.move(pre.hx, pre.hy, { steps: 4 }); await f2(page); await f2(page);
   await page.mouse.down(); await page.mouse.move(pre.hx, pre.hy + 20, { steps: 4 }); await page.mouse.up(); await f2(page);
-  const r = await page.evaluate(() => ({ h1: Math.round(document.getElementById('rA').getBoundingClientRect().height), fSel: document.getElementById('rF').classList.contains('selected') }));
-  expect({ grew: r.h1 - pre.h0 > 10, fSel: r.fSel }, `#249 R4 A 손잡이 끌기(높이 ${pre.h0} → ${r.h1} · F 고름 ${r.fSel})`).toEqual({ grew: true, fSel: false });
+  const r = await page.evaluate(() => ({ h1: document.getElementById('rA').offsetHeight, fSel: document.getElementById('rF').classList.contains('selected') }));
+  expect({ grew: r.h1 - pre.h0 > MIN_GROW_LAYOUT_PX, fSel: r.fSel }, `#249 R4 A 손잡이 끌기(높이 ${pre.h0} → ${r.h1} · F 고름 ${r.fSel})`).toEqual({ grew: true, fSel: false });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 test('R5 [지킴] #249 고른 떠 있는 글 A 바로 아래 프레임 F · F 지나 A 아래 크기 손잡이 잡기 = A 크기 바뀜(띠가 덮지 않음)', async ({ page }) => {
@@ -114,20 +116,20 @@ test('R5 [지킴] #249 고른 떠 있는 글 A 바로 아래 프레임 F · F �
     /* 둘째 판(인텔 r4): 흐름 글은 고르면 크기 손잡이 0(보이는 handle = section-bottom-handle 뿐) → 손잡이 있는 꼴 = 떠 있는(IAL) 글 · F 바로 위(아래 끝 ~10px 틈)로 둠 */
     const O = window.OverlayFloat; O.enterFloat(O.posElOf(A)); const P = O.posElOf(A); const fr = F.getBoundingClientRect(), s0 = sec.getBoundingClientRect(), k = s0.width / sec.offsetWidth;
     const top = Math.round((fr.top - s0.top) / k - P.offsetHeight - 10); P.style.left = '60px'; P.style.top = top + 'px'; P.dataset.offsetX = '60'; P.dataset.offsetY = String(top); window._overlaySecClip?.(P);
-    window.deselectAll(); F.scrollIntoView({ block: 'center' }); const a = P.getBoundingClientRect(), f = F.getBoundingClientRect(); return { gap: Math.round(f.top - a.bottom), order: true, float: P.dataset.overlayBlock === 'true' }; });
-  expect(g.float && g.gap >= 0 && g.gap < 36, `[전제] 떠 있는 글 A 바로 아래 F · 틈 < 36px(${JSON.stringify(g)})`).toBe(true);
+    window.deselectAll(); F.scrollIntoView({ block: 'center' }); const a = P.getBoundingClientRect(), f = F.getBoundingClientRect(), k2 = s0.width / sec.offsetWidth; return { gap: Math.round((f.top - a.bottom) / k2), order: true, float: P.dataset.overlayBlock === 'true' }; });
+  expect(g.float && g.gap >= 0 && g.gap < STRIP_LAYOUT_PX, `[전제] 떠 있는 글 A 바로 아래 F · 틈 < ${STRIP_LAYOUT_PX} 레이아웃 px(${JSON.stringify(g)})`).toBe(true);
   await f2(page); await page.mouse.move(2, 2); await f2(page);
   const ac = await page.evaluate(() => { const r = document.getElementById('rT').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }); await page.mouse.click(ac[0], ac[1]); await f2(page);
   const pre = await page.evaluate(() => { const A = document.getElementById('rT'), a = (window.OverlayFloat.posElOf(A) || A).getBoundingClientRect();
-    const hs = [...document.querySelectorAll('#canvas [class*="handle"], #ss-handles-overlay [class*="handle"]')].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden').map((e) => ({ e, r: e.getBoundingClientRect() })).filter(({ r }) => Math.abs((r.top + r.bottom) / 2 - a.bottom) <= 10 && r.right >= a.left - 10 && r.left <= a.right + 10);
+    const hs = [...document.querySelectorAll('#canvas [class*="handle"], #ss-handles-overlay [class*="handle"]')].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden').map((e) => ({ e, r: e.getBoundingClientRect() })).filter(({ r }) => Math.abs((r.top + r.bottom) / 2 - a.bottom) <= r.height && r.right >= a.left - r.width && r.left <= a.right + r.width);   /* 너그러움 = 손잡이 제 크기(화면 좌표끼리 · 숫자 문턱 0) */
     const all = [...document.querySelectorAll('#canvas [class*="handle"], #ss-handles-overlay [class*="handle"]')].filter((e) => e.getClientRects().length).map((e) => String(e.className).slice(0, 40));
     if (!hs.length) return { sel: A.classList.contains('selected') || !!A.closest('.selected'), none: true, all: all.slice(0, 12) };
-    const h = hs.sort((x, y) => y.r.bottom - x.r.bottom)[0]; return { sel: A.classList.contains('selected') || !!A.closest('.selected'), cls: String(h.e.className).slice(0, 50), hx: h.r.left + h.r.width / 2, hy: h.r.top + h.r.height / 2, w0: Math.round(a.width), h0: Math.round(a.height) }; });
+    const h = hs.sort((x, y) => y.r.bottom - x.r.bottom)[0]; return { sel: A.classList.contains('selected') || !!A.closest('.selected'), cls: String(h.e.className).slice(0, 50), hx: h.r.left + h.r.width / 2, hy: h.r.top + h.r.height / 2, w0: (window.OverlayFloat.posElOf(A) || A).offsetWidth, h0: (window.OverlayFloat.posElOf(A) || A).offsetHeight }; });
   expect(pre.sel && !pre.none, `[전제] 글 A 고름 · 아래 끝 크기 손잡이 보임(${JSON.stringify(pre)})`).toBe(true);
   const fc = await page.evaluate(() => { const r = document.getElementById('rF').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   await page.mouse.move(fc[0], fc[1], { steps: 4 }); await f2(page); await page.mouse.move(pre.hx, pre.hy, { steps: 4 }); await f2(page); await f2(page);
   await page.mouse.down(); await page.mouse.move(pre.hx + 20, pre.hy + 20, { steps: 4 }); await page.mouse.up(); await f2(page);
-  const r = await page.evaluate(() => { const b = (window.OverlayFloat.posElOf(document.getElementById('rT')) || document.getElementById('rT')).getBoundingClientRect(); return { w1: Math.round(b.width), h1: Math.round(b.height), fSel: document.getElementById('rF').classList.contains('selected') }; });
-  expect({ changed: Math.abs(r.w1 - pre.w0) > 10 || Math.abs(r.h1 - pre.h0) > 10, fSel: r.fSel }, `#249 R5 글 손잡이(${pre.cls}) 끌기(${pre.w0}×${pre.h0} → ${r.w1}×${r.h1} · F 고름 ${r.fSel})`).toEqual({ changed: true, fSel: false });
+  const r = await page.evaluate(() => { const b = window.OverlayFloat.posElOf(document.getElementById('rT')) || document.getElementById('rT'); return { w1: b.offsetWidth, h1: b.offsetHeight, fSel: document.getElementById('rF').classList.contains('selected') }; });
+  expect({ changed: Math.abs(r.w1 - pre.w0) > MIN_GROW_LAYOUT_PX || Math.abs(r.h1 - pre.h0) > MIN_GROW_LAYOUT_PX, fSel: r.fSel }, `#249 R5 글 손잡이(${pre.cls}) 끌기(${pre.w0}×${pre.h0} → ${r.w1}×${r.h1} · F 고름 ${r.fSel})`).toEqual({ changed: true, fSel: false });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
