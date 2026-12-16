@@ -25,7 +25,6 @@ import { buzzSectionHTML, wireBuzzSection, refitBuzzOnResize } from './prop-fram
 import { effectiveSectionPadX, applyBlockFullBleed, clearBlockFullBleed, framePadXData, isInlineAbsolute } from '../drag-utils.js';
 import { panelRenderedPx } from './_panel-rendered.js';
 import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
-import * as _pf from './_panel-frame.js';   // ① 203 — 표준 블록 템플릿 폼(blockTemplateSection force · wireBlockTemplate)은 이름 import 0(핀 틀 S3 에 없어도 안 깨짐 · 없으면 옛 바이트)
 import { layoutSizeRowHTML, layoutPadSlotHTML, layoutSlotNumberHTML, layoutAlignHTML, layoutPadExcludeClipHTML, wireLayoutSection, ratioLockOn, setRatioLock, LAY_FULLW_WHY } from './_layout-section.js';   // 표준 Layout L2·L3
 /* Template 절 머리 여닫이 그림(셰브론 · 현빈 12777) — _panel-frame.js _P8/_M8 과 같은 그림(그쪽은 안 내보냄 · 공용 손 0) */
 const _TPL_P = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 4.5 6 7.5l3-3"/></svg>';   // ★현빈 12777(탑 ③) — 머리 여닫이 그림 = 셰브론(접힘 아래 · 펼침 위 · prop-grid _GRD_FOLD_DN/UP · _helpers _FOLD_P/M 와 같은 바이트)
@@ -522,18 +521,8 @@ function _renderAutoPanel(ss) {
   /* 12777 R9(현빈 12311 · 12829 · 대성 ⓑ) — 28 프레임 패널만(탭 줄 범위 COMP_TAB_SCOPE · buzz 39 · banner 48 · 슬라이드 칸 = 손 0): Fill = 8910 fill_v1.13 3줄(색 · 체커)
      잃는 셋(배경 투명도 · 사이즈 · 위치) = special «Background» 절(Component 열쇠) · 이미지 선택 = 색 칩 고르개 이미지 탭(모달 38 길 prop-modal.js:338·367) · id·배선·저장 키 그대로 */
   const _std28 = compTabInScope(ss) && ss.dataset.sldCell !== '1';   // ① DESIGN §0 a — 탭 줄 범위 그대로(COMP_TAB_SCOPE 28 줄 + S0-6 깃발 f1 = 39 Buzz·48 Banner · 깃발 끔 = 옛 바이트) · 슬라이드 칸 빼고 · offToggle(486)·칩 이미지 탭(R9)이 같이 따라감 · import 늘지 않음(:26 이미 있음)
-  /* ① 203(DESIGN §7 Q2 «둘 다 둠») — S0 tplforce 01fa3b04f: bodyOnly = «blk-tpl-toggle 단추 + blk-tpl-form» 글. 단추는 몸 안 이름 줄로, 폼은 그 아래 */
-  const _blkTplRaw = _std28 ? (_pf.blockTemplateSection?.(ss, [], { force: true, bodyOnly: true }) || '') : '';
-  /* ⑦ 지디 판정 ⑴(261210) — 칸·범위 고름 = 몸 안 «블록 템플릿으로 저장» 펼침 단추도 흐림 + 같은 까닭(머리 ＋ ss-tpl-toggle 과 한 벌) · 호스트·머리띠 = 산 그대로 */
+  /* 199번(T1-15360-5-2 · 판정 TRIAGE 51) — 몸 안 «블록 템플릿으로 저장» 줄 뺌 · 머리 ＋ ss-tpl-toggle(컴포넌트로 저장)만 남음 */
   const _CELL_TPL_WHY = '칸 하나는 템플릿이 되지 않아요 — 그리드를 고르세요';
-  const _blkTplHtml = ss.dataset.gridCell !== 'true' ? _blkTplRaw : _blkTplRaw   // 펼침 단추 + 폼 넷(이름·폴더·새 폴더·태그·저장) = disabled · 까닭 = 단추 title · 폼 title(조상)
-    .replace(/id="blk-tpl-toggle" title="[^"]*"/, `id="blk-tpl-toggle" disabled aria-disabled="true" title="${_CELL_TPL_WHY}"`)
-    .replace('<div class="prop-tpl-form" id="blk-tpl-form"', `<div class="prop-tpl-form" id="blk-tpl-form" title="${_CELL_TPL_WHY}"`)
-    .replace(/id="(blk-tpl-(?:name|folder|folder-new|tags|save))"/g, 'id="$1" disabled aria-disabled="true"');
-  const _blkTplCut = _blkTplHtml.indexOf('<div class="prop-tpl-form"');
-  const _blkTpl = _blkTplCut > 0
-    ? `<div class="prop-row" style="margin-top:var(--ui-space-1_5);"><span class="prop-label" style="flex:1">블록 템플릿으로 저장</span>${_blkTplHtml.slice(0, _blkTplCut)}</div>${_blkTplHtml.slice(_blkTplCut)}`
-    : '';   // 28 범위 밖(깃발 끔 39·48 · 슬라이드 칸) = '' = 옛 바이트
   const _BUZZ_KIND_WHY = '버즈는 자유 배치로 돌아요 — 쌓기는 Buzz 절의 배치 «스택»';   // ① 39 Type 띠 흐림 까닭(아래 wireBuzzSection 앞 주석 · 2026-10-13 실측)
   const borderWidth = hasSides(ss.dataset) ? (Number(ss.dataset.borderWidth) || 0) : Math.round(panelRenderedPx(ss, 'borderTopWidth'));   /* 단계 4-2: 면별이면 그려진 위 변 ≠ 표준 → 표준 = 저장 키 borderWidth */   // 묶음 B E114 — 그려진 테두리(쓰기 키는 dataset.borderW · 옛 표시는 dataset.borderWidth 를 읽어 늘 0)
   const borderStyle = ss.dataset.borderStyle || 'solid';
@@ -682,7 +671,7 @@ function _renderAutoPanel(ss) {
 ` : _gcell ? _gcellHtml : '')),   /* 12248 ⓒ(현빈 12248 · 지디 261203) — 칸 머리(칸 r·c · 합치기/풀기)는 머리 없는 Type 띠 맨 위 · 마크업·id·배선 그대로(C7c merge) */
       sec('position', `
       ${/* 병합(탑 261122) · 1120b P4 X/Y = 부품 liveXY 예외(값 = 떠 있으면 offset · 아니면 translate · 현빈 261121 · 261124 14:13 (나)) · Q17 · Q20(시안 v10) — 각도 칸 + 90° · 반전 한 줄(옛 id · 옛 배선 그대로) · 표준 Position P3 부품(슬라이드 모드) */
-      positionSectionHTML({ prefix: 'ss', posEl: _flow6 ? ss : null, flowAlign6: _flow6, ...(_gridCellPanel ? { flowAlign: { why: _CELL_WHY.xy } } : {}), xy: false, innerAlign: { id: ss.id, noSelf: _gridCellPanel } /* C7 담는 블럭 · 0.9.14.1 나/자식 토글(칸·떠 있음·자유 자식 = 토글 0 · 자식 줄) */, liveXY: _gridCellPanel ? { xId: 'ss-pos-x', yId: 'ss-pos-y', x: 0, y: 0, xAttrs: ' disabled', yAttrs: ' disabled', title: _CELL_WHY.xy } : { xId: 'ss-pos-x', yId: 'ss-pos-y', x: _groupFloat ? (parseInt(ss.dataset.offsetX) || 0) : (parseInt(ss.dataset.translateX) || 0), y: _groupFloat ? (parseInt(ss.dataset.offsetY) || 0) : (parseInt(ss.dataset.translateY) || 0) }, rot: { numberId: 'ss-rotate-deg', value: parseInt(ss.dataset.rotateDeg) || 0, min: -360, max: 360, flipH: ss.dataset.flipH === '1', flipV: ss.dataset.flipV === '1', ids: { r90: 'ss-rotate-90', fh: 'ss-flip-h', fv: 'ss-flip-v' }, ...(_gridCellPanel ? { why: _CELL_WHY.rot } : {}) } })}
+      positionSectionHTML({ prefix: 'ss', posEl: _flow6 ? ss : null, flowAlign6: _flow6, ...(_gridCellPanel ? { flowAlign: { why: _CELL_WHY.xy } } : {}), xy: false, innerAlign: { id: ss.id, noSelf: _gridCellPanel } /* C7 담는 블럭 · 0.9.14.1 나/자식 토글(칸·떠 있음·자유 자식 = 토글 0 · 자식 줄) */, liveXY: _gridCellPanel ? { xId: 'ss-pos-x', yId: 'ss-pos-y', x: 0, y: 0, xAttrs: ` readonly aria-disabled="true" title="${_CELL_WHY.xy}"`, yAttrs: ` readonly aria-disabled="true" title="${_CELL_WHY.xy}"`, title: _CELL_WHY.xy }   /* C5(14955 · W/H 와 같은 꼴) — native disabled 0 → readonly + aria-disabled + 까닭 title(W/H 칸과 같은 글) */ : { xId: 'ss-pos-x', yId: 'ss-pos-y', x: _groupFloat ? (parseInt(ss.dataset.offsetX) || 0) : (parseInt(ss.dataset.translateX) || 0), y: _groupFloat ? (parseInt(ss.dataset.offsetY) || 0) : (parseInt(ss.dataset.translateY) || 0) }, rot: { numberId: 'ss-rotate-deg', value: parseInt(ss.dataset.rotateDeg) || 0, min: -360, max: 360, flipH: ss.dataset.flipH === '1', flipV: ss.dataset.flipV === '1', ids: { r90: 'ss-rotate-90', fh: 'ss-flip-h', fv: 'ss-flip-v' }, ...(_gridCellPanel ? { why: _CELL_WHY.rot } : {}) } })}
 `, {
         /* 플로팅 토글 = Position 머리 손잡이(§2-1) */
         headTools: positionHeadToolsHTML({ prefix: 'ss' }) + (_canFloat ? overlayToggleBtnHTML({ id: 'ss-float-toggle', active: _groupFloat, title: 'Ignore Auto Layout — ' + (_isGroupFrame ? '그룹' : '프레임') + '을 자동배치에서 빼서 그 자리에 둔다(옛 «오버레이»). 다시 누르면 원래 자리로 돌아간다.' }) : ''),
@@ -757,7 +746,7 @@ function _renderAutoPanel(ss) {
           <button class="prop-action-btn primary" id="ss-tpl-save-btn" style="margin-top:4px;">컴포넌트로 저장</button>
         </div>`;
       })()}
-${_blkTpl}`, { headTools: `
+`, { headTools: `
         <button type="button" class="prop-chain-btn" id="ss-tpl-toggle" ${_gridCellPanel ? `disabled aria-disabled="true" title="${_CELL_WHY.tpl}"` : 'title="컴포넌트로 저장 — 펼치기"'} aria-expanded="false">${_TPL_P}</button>`, std: true }),   /* ⑦ Q2 — 칸 = 절은 보이되 펼침 단추 막힘 + 까닭(몸은 접힌 채 · 안 열림) */   // B16 — 표준 Template 절 꼴(_panel-frame blockTemplateSection 과 같은 머리 ＋ · 몸 접힘) · 단추·칸 id 그대로
     ]),
     panel: 'frame',   // ★366 L(탑 ④ · 표준절 live 58224a7 상태 28) — Alignment(layout) → Dimensions(size) = _section-spec 예외표 frame(옛 lead 와 같은 차례 · 프레임 갈래 다) · ⛔_panel-frame 에서 새 이름 import 0(comp-tab-scope S3 = 핀 64715cd95 틀로 그림)
@@ -1415,7 +1404,6 @@ ${_blkTpl}`, { headTools: `
 
   /* ★1017a7 Effects — 그리개와 ★같은 자리(prop-shape.js:357 본). ⛔명부 다리는 import 하지 않고 window.* 로
      (단위 하네스가 이 패널 파일을 대역으로 싣기 때문 — js/effects-registry.js 머리말 :29). */
-  if (_blkTpl) _pf.wireBlockTemplate?.(ss);   // ① 203 — 표준 폼 배선(blk-tpl-* · saveBlockAsTemplate) · S0-6 덧 905e79ef1 export
   if (_cellParts) { _cellParts.wire(); return; }   // 142 — 칸: 이펙트 목록 대신 그림자 3단(Q4) · 칸 줄·폭·높이·배경 켜기 배선
   window.wireFxSection?.(ss, 'ss', () => showFrameProperties(ss));
 }

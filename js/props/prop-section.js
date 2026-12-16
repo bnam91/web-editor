@@ -842,6 +842,7 @@ async function showSectionProperties(sec) {
   });
 
   if (window.setRpIdBadge) window.setRpIdBadge(sec.id || null);
+  window.syncSectionFkeyBadges?.();   // #264 머리 섹션 이름 옆 F 핫키 딱지(js/panels/layer-panel.js 한 벌 · id 표지 뒤)
   _wireSecFold('sec-export-toggle', 'sec-export-form', 'Export 펼치기', 'Export 접기');
   _wireSecFold('sec-tpl-toggle', 'sec-tpl-form', '섹션 템플릿으로 저장 — 펼치기', 'Templates 접기');
   _wireSecFold('sec-sel-toggle', 'psec-selection-body', 'Selection Colors 펼치기', 'Selection Colors 접기');

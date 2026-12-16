@@ -244,20 +244,21 @@ test('M2d [양성대조] 로드 뒤 내용 한 점 붙임 = 저장 예약 섬(�
 
 /* TP1~TP3(지디 판정 · 대성 261210 · be9 빨강 기대): 칸·범위 고름 = Template 몸 «블록 템플릿으로 저장» 다섯(blk-tpl-toggle·name·folder·tags·save) aria-disabled + 까닭 «칸 하나는 템플릿이 되지 않아요» · 눌러도 템플릿 0
    · [지킴] 호스트 고름 = 펼침 → 이름 → 저장 = 템플릿 +1 · 템플릿 수 = saveBlockAsTemplate 부름 수(frame-std-f1 T-10 꼴 · 하네스는 파일 저장 못 잼) */
-const TPL_IDS = ['blk-tpl-toggle', 'blk-tpl-name', 'blk-tpl-folder', 'blk-tpl-tags', 'blk-tpl-save'];
+/* ★기대 갈음(#199 T1-15360-5-2 · typo 8d24f70e7 · 탑 261216 · 뜻 바뀜): 몸 «블록 템플릿으로 저장»(blk-tpl-*) 걷힘 → 칸 = 머리 «컴포넌트로 저장»(#ss-tpl-toggle) 막힘 + 같은 까닭 · 몸 펼침 단추 없음 · 호스트 = 머리 길로 저장(saveAsTemplate) · 단언 수 그대로 */
+const TPL_IDS = ['ss-tpl-toggle', 'blk-tpl-toggle'];
 const TPL_WHY = '칸 하나는 템플릿이 되지 않아요';
-const tplSpy = (page) => page.evaluate(() => { const o = window.saveBlockAsTemplate; window.__tplCalls = []; window.saveBlockAsTemplate = (...a) => { window.__tplCalls.push([a[0]?.id, a[1]]); return o?.(...a); }; });
+const tplSpy = (page) => page.evaluate(() => { const o = window.saveAsTemplate; window.__tplCalls = []; window.saveAsTemplate = (...a) => { window.__tplCalls.push([a[0]?.id, a[1]]); return o?.(...a); }; });   // 머리 «컴포넌트로 저장» 문(prop-frame.js ss-tpl-save-btn → saveAsTemplate)
 const tplLook = (page) => page.evaluate(({ ids, why }) => Object.fromEntries(ids.map((id) => { const e = document.querySelector('#panel-right #' + id); if (!e) return [id, '없음'];
   const ts = []; for (let a = e; a && a.id !== 'panel-right'; a = a.parentElement) if (a.title) ts.push(a.title);
   return [id, { off: e.disabled === true || e.getAttribute('aria-disabled') === 'true', why: ts.join(' | ').includes(why) }]; })), { ids: TPL_IDS, why: TPL_WHY });
 async function clickIfShown(page, sel) { const l = page.locator(sel).first(); if (!(await l.count()) || !(await l.isVisible())) return false; await l.scrollIntoViewIfNeeded(); const r = await l.boundingBox(); await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await frames2(page); return true; }
 async function tplTry(page) {   // 진짜 손 — 펼침 누름 · 폼 보이면 이름 치고 저장 누름
-  await clickIfShown(page, '#panel-right #blk-tpl-toggle');
-  if (await clickIfShown(page, '#panel-right #blk-tpl-name')) await page.keyboard.type('ng-tpl');
-  await clickIfShown(page, '#panel-right #blk-tpl-save');
+  await clickIfShown(page, '#panel-right #ss-tpl-toggle');
+  if (await clickIfShown(page, '#panel-right #ss-tpl-name')) await page.keyboard.type('ng-tpl');
+  await clickIfShown(page, '#panel-right #ss-tpl-save-btn');
   return page.evaluate(() => (window.__tplCalls || []).length);
 }
-const TPL_OFF = Object.fromEntries(TPL_IDS.map((id) => [id, { off: true, why: true }]));
+const TPL_OFF = { 'ss-tpl-toggle': { off: true, why: true }, 'blk-tpl-toggle': '없음' };
 for (const range of [false, true]) {
   test(`TP${range ? 2 : 1} ${range ? '칸 범위(⇧)' : '칸'} 고름 = 블록 템플릿 저장 다섯 막힘 + 까닭 · 눌러도 템플릿 0`, async ({ page }) => {
     const errs = await boot(page); const s = await grid(page);

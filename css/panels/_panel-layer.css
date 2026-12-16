@@ -140,6 +140,8 @@
 .layer-eye-btn svg { width: 12px; height: 12px; }
 .layer-eye-btn:hover { color: var(--ui-text-sub); }
 .layer-section-header:hover .layer-eye-btn { display: flex; }
+/* 264번 섹션 F 핫키 딱지(js/panels/layer-panel.js syncSectionFkeyLayerHeader) = 다른 줄 타입 라벨(GAP·TEXT) .layer-item-type 꼴·열 그대로 · 머리 맨 끝 · 글자만 진하게 — 시안 8910 91dad2e2a */
+.layer-section-header > .layer-item-type[data-sec-fkey] { margin-left: auto; color: var(--ui-text); }
 /* t3-06 ㉱ 메모가 있는 섹션 행의 📝 (js/section-memo-view.js syncLayerHeader · 눈 단추 앞) · 아이콘 = 눈과 같은 12px(VISUAL-14 · 261119) */
 .layer-memo-ico { display: flex; align-items: center; justify-content: center; width: 14px; height: 14px; flex-shrink: 0; color: #f59e0b; }
 .layer-memo-ico svg { width: 12px; height: 12px; }
