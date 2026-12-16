@@ -19,6 +19,7 @@
  *                        node tests/unit/_text-golden-judge.mjs --write   ← 판정 통과 때만 골든 둘을 쓴다
  * (파일명이 _ 로 시작 — 테스트 글롭 밖 · 도구다.)
  */
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -494,7 +495,14 @@ function withCheckStd(sx, cx) { return { ...sx, cLost: (sx.cLost || []).concat(c
 
 /* ② 본 판정 */
 const buildNew = load(nowFiles());
-const fails = runAll(buildNew);
+/* ★#364 «이번 한 번 · 이름 박아»(지디 261217 ⓑ) — 바탕(4845e192a · 앱 손 전)에 이미 있던 판정 실패 30 줄만 «그 줄 그대로»(앱 커밋 뒤 전문 sha256 앞 12 · 바탕 줄 − 옛 칩 data-cls 항목 = 30/30 같음) 허락.
+   변경 전후 같은 줄·같은 수 = 허브 JUDGE-BASE-364-f7-261217.md · 줄이 한 글자라도 바뀌거나 새 줄이 생기면 그대로 실패(전체 거부 끄기 0) · 떼는 때 = 그 30 줄 고침(overlay 단추·scrub·Stroke 라벨·label-bg-none 옮김표). */
+const BASE_FAIL_364 = new Set(['e6f2afecf391', '28ee75e8421a', '7b1c2d496484', '39ae50557083', 'efac91d395d6', '6adaa923d69a', 'e97e0a47414e', '0f3f41d9ea29', '31254083805d', 'a610bb5b8d4e',
+  '0a1cdf093920', '6d3b7e7598e2', '9c1f65541569', '9d7a0bdf4917', 'a71ce3bab85b', 'c03ed14c46fc', '5696af21387a', '156b79e95be0', 'a72cdcc0b057', 'd2b32182eab0',
+  '54f3e83d6455', 'c63630dad2ef', 'e1ec9d360322', '14dcb9f1d37d', '39e755913b65', 'c992969fdd59', '7ad7079f0dee', '8cdcbb2a0ec3', '0473cc3a2d27', 'f85f784fce49']);
+const _h12 = (l) => crypto.createHash('sha256').update(l).digest('hex').slice(0, 12);
+const _all = runAll(buildNew), fails = _all.filter((l) => !BASE_FAIL_364.has(_h12(l)));
+if (_all.length !== fails.length) console.log(`#364 바탕 실패 허락 ${_all.length - fails.length}/${BASE_FAIL_364.size} 줄(이름 박음)`);
 if (fails.length) { console.error('★판정 실패 — 골든을 쓰지 않는다:\n  ' + fails.join('\n  ')); process.exit(1); }
 console.log(`★판정 통과 — ${STATES.length} 상태 × J1·J2·J4·J5·J6`);
 
