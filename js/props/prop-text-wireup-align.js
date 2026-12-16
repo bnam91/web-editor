@@ -192,7 +192,7 @@ export function wireAlignSection({ tb, ctx, propPanel, isIconText }) {
       /* #235 — 자석(±3 → 0)은 끌기·슬라이드 몫 · 손으로 친 값은 그대로. 친 값의 커밋은 공용 번호칸 지킴(prop-number-commit-guard commitTyping)이
          change 잡기 단계에서 «합성 input» 으로 먼저 쏜다 ⇒ 합성 input 만으로는 끌기와 못 가른다 → 이 칸에 진짜 글쇠가 눌렸는지(typed)로 가른다 · blur 에 풂(change 뒤). */
       let typed = false;
-      dnum.addEventListener('keydown', (e) => { if (e.isTrusted && ((e.key.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey) || e.key === 'Backspace' || e.key === 'Delete' || e.isComposing || e.keyCode === 229)) typed = true; });   // 지킴의 isEdit 와 같은 꼴
+      dnum.addEventListener('keydown', (e) => { if (e.isTrusted && ((e.key.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey) || e.key === 'Backspace' || e.key === 'Delete' || e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.isComposing || e.keyCode === 229)) typed = true; });   // 지킴의 isEdit 와 같은 꼴 + ↑↓ 스텝(지디 ⓑ · 칸으로 넣은 값)
       dnum.addEventListener('paste', () => { typed = true; });
       dnum.addEventListener('blur', () => { typed = false; });
       dnum.addEventListener('change', () => { liveDy(dnum.value, !typed); typed = false; window.pushHistory?.('아이콘 세로'); });
