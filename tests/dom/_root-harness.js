@@ -164,7 +164,14 @@ module.exports.waitZoomSettled = waitZoomSettled;
  *   ⛔.git 없는 사본(pin-tree · 변이)에서는 무효로 멈춘다 — 핀 내용을 꺼낼 나무가 없다(라이브 트리로 안 떨어진다 · 2026-10-06 지디). */
 function pinnedBoot(pin) {
   if (!fs.existsSync(path.join(ROOT, '.git'))) throw new Error(`INVALID: ${ROOT} 에 .git 이 없다 — 핀 내용을 꺼낼 git 나무가 없어 이 시험은 돌 수 없다`);
-  const { execFileSync } = require('child_process');
+  const { execFileSync, spawnSync } = require('child_process');
+  /* ★핀 커밋이 이 나무에 없으면(얕은 checkout · 공개 repo 에 없는 핀 · CI run 49878951597 실측 ls-tree 실패) = skip + 까닭 한 줄(초 아님 · 지디 261217).
+   *   ⛔핀 ref 를 공개 repo 에 밀어 메우지 않는다. 부르는 자리(beforeAll·test) 안에서만 불린다 ⇒ test.skip 이 그 파일 칸을 건너뛴다. */
+  if (spawnSync('git', ['-C', ROOT, 'cat-file', '-e', `${pin}^{commit}`]).status !== 0) {
+    const why = `핀 ${pin} 커밋이 이 나무에 없다(얕은 checkout · 핀 없는 clone) — 안 쟀다(초 아님)`;
+    console.log(`SKIP ${why}`);
+    require('@playwright/test').test.skip(true, why);
+  }
   const overlay = new Map();
   const pinFiles = execFileSync('git', ['-C', ROOT, 'ls-tree', '-r', '--name-only', pin, '--', 'js', 'css', 'index.html'], { encoding: 'utf8' }).split('\n').filter(Boolean);
   const pinSet = new Set(pinFiles);

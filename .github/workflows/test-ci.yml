@@ -1,5 +1,5 @@
 # test-ci.yml — 시험만 도는 클라우드 자리(ci-wf/0915 · 지디 판 · 현빈 GO). 빌드·서명 0.
-#   도는 때 = ci/** 가지 push 뿐(main·dev push 로 안 돎 · release-mac/win 손 0).
+#   도는 때 = ci/** 가지 push 뿐(main·dev push 로 안 돎 · release-mac/win 손 0) · ci/unit/** = unit 잡만 · 나머지 ci/** = unit + dom.
 #   잡: plan(표적 읽기) → unit(ubuntu · 샤드 3) · dom(macos · ci-specs.txt 표적 · 샤드 ≤5) → report(네 수 + 실패 이름 + 끝 줄 MACHINE · sha)
 #   옛 함정: css-token-lint 기준판 = origin/main 의 최신 v* 태그 ⇒ fetch-depth 0 + 태그 · DOM 워커 경합 ⇒ GOEDITOR_DOM_WORKERS 2
 name: test-ci
@@ -27,6 +27,8 @@ jobs:
         run: |
           # 표적 = ci-specs.txt 한 줄 한 spec(# 주석·빈 줄 무시) · 없거나 0 이면 dom 잡 건너뜀
           n=0; [ -f ci-specs.txt ] && n=$(grep -cvE '^\s*(#|$)' ci-specs.txt || true)
+          # 가지 꼴: ci/unit/** = unit 잡만(맥 DOM 안 부름) · ci/** 나머지 = unit + dom
+          case "$GITHUB_REF_NAME" in ci/unit/*) echo "ci/unit/** — dom 건너뜀"; n=0 ;; esac
           # 샤드 = spec 10개당 1 · 최대 5 — 맥 러너는 모자란다(첫 run 49863613617: dom 2/3 이 «not acquired … macOS arm64 capacity» 로 15분 뒤 취소)
           s=$(( (n + 9) / 10 )); s=$(( s < 5 ? s : 5 ))
           echo "dom_n=$s" >> "$GITHUB_OUTPUT"
@@ -49,6 +51,8 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
+      # bun = 중계 WS 시험(sec-figma-relay-origin W1~W5·WP · relay-port-held 2)이 «bun 있는 곳에서만 만든다» — 없으면 8 칸이 안 생김(run2 실측 6660 = 기대 −8)
+      - uses: oven-sh/setup-bun@v2
       - run: npm ci --ignore-scripts
       - name: npm test (shard ${{ matrix.shard }}/3)
         shell: bash
@@ -77,7 +81,10 @@ jobs:
       matrix:
         shard: ${{ fromJSON(needs.plan.outputs.dom_shards) }}
     steps:
+      # 깊이 0 = 핀 판(pinnedBoot · git ls-tree <핀 sha>)이 닿게 — 얕은 checkout 이면 fill-std-366 «핀 99ee2459f» 가 ls-tree 실패(run2 실측 · 핀은 train 안 커밋)
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
