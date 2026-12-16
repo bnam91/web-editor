@@ -5,7 +5,7 @@
  *   G1 고른 떠 있는 블럭의 상자 안(다음 섹션 위)을 눌러 끎 → dragstart 0 · mouseup 1 · 블럭이 따라옴 · gap 은 제자리
  *   G2 [지킴] 안 고른 떠 있는 블럭(가려져 안 보임)이 걸린 자리 = 다음 섹션 몫(블럭 손 0) */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
 async function scene(page, { clip = false } = {}) {
@@ -34,21 +34,21 @@ async function scene(page, { clip = false } = {}) {
   await waitZoomSettled(page, 50);
   return errs;
 }
-/* 블럭 상자 안 · 다음 섹션 위 한 점(블럭 아래쪽 1/4) */
-const probe = (page) => page.evaluate(() => {
+const stablePe = async (page) => waitStableRect(page, `[id="${await page.evaluate(() => window.OverlayFloat.posElOf(document.getElementById('rV')).id || 'rV')}"]`); /* #39 누를 점 재기 전 블럭(posEl) 상자 멈춤 · 점 셈 그대로 */ /* 블럭 상자 안 · 다음 섹션 위 한 점(블럭 아래쪽 1/4) */
+const probe = async (page) => (await stablePe(page), page.evaluate(() => {
   const pe = window.OverlayFloat.posElOf(document.getElementById('rV')), r = pe.getBoundingClientRect(), s2 = document.getElementById('s2').getBoundingClientRect();
   const x = r.left + r.width / 2, y = Math.max(s2.top + 10, r.bottom - r.height / 4);
   const hit = document.elementFromPoint(x, y);
   return { x, y, inS2: y > s2.top && y < r.bottom, hitSec: hit?.closest('.section-block')?.id ?? null, hitInBlock: pe.contains(hit), rect: [r.left, r.top] };
-});
+}));
 /* 섹션 사이 틈(블럭이 «보이는» 자리) = 다음 섹션 머리 히트존(투명 · z 8) 안 · 블럭 상자 안 · 라벨·배지 밖 */
-const probeGap = (page) => page.evaluate(() => {
+const probeGap = async (page) => (await stablePe(page), page.evaluate(() => {
   const pe = window.OverlayFloat.posElOf(document.getElementById('rV')), r = pe.getBoundingClientRect();
   const s1 = document.getElementById('s1').getBoundingClientRect(), hz = document.querySelector('#s2 > .section-hitzone').getBoundingClientRect();
   const x = r.right - 8, y = Math.max(s1.bottom + 2, hz.top + 4);
   const hit = document.elementFromPoint(x, y);
   return { x, y, inBlock: x > r.left && x < r.right && y > r.top && y < r.bottom, hit: hit ? (hit.id || hit.className) : null, hitIsHz: !!hit?.matches('#s2 > .section-hitzone'), clip: getComputedStyle(pe).clipPath };
-});
+}));
 const selState = (page) => page.evaluate(() => { const r = document.getElementById('rV'), pe = window.OverlayFloat.posElOf(r); return { block: r.classList.contains('selected') || pe.classList.contains('selected'), s2: document.getElementById('s2').classList.contains('selected') }; });
 const rectV = (page) => page.evaluate(() => { const r = window.OverlayFloat.posElOf(document.getElementById('rV')).getBoundingClientRect(); return [r.left, r.top]; });
 

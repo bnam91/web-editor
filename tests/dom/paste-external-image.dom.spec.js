@@ -7,7 +7,7 @@
  * ★양성대조 판 7699ea33 → 빨강: X1 X2 / 초록: X3 X4 X5(지키는 시험).
  * ⚠️미측정 · 태양 · 2026-10-01: 카톡이 OS 클립보드에 «어떤 형식»으로 넣는지(이미지 데이터인지 파일 경로뿐인지) — 실물 미측정. */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 const SEC = `<div class="section-block" id="pA" data-section="1" data-name="A"><div class="section-hitzone"></div><div class="section-inner">
 <div class="gap-block" data-type="gap" style="height:60px"></div><div class="row" id="rP"><div class="text-block" data-type="body" id="tP"><div class="tb-body">안녕 고디터</div></div></div>
@@ -25,7 +25,7 @@ async function setup(page, { osWrite }) {
   await page.waitForTimeout(300);
 }
 async function copyBlockInside(page) {
-  const [x, y] = await page.evaluate(() => { const r = document.getElementById('tP').getBoundingClientRect(); return [r.left + 10, r.top + r.height / 2]; });
+  const [x, y] = await waitStableRect(page, '#tP').then((r) => [r.left + 10, r.top + r.height / 2]);
   await page.mouse.click(x, y); await page.evaluate(() => document.activeElement?.blur?.());
   await page.keyboard.press('Meta+c'); await page.waitForTimeout(150);
   await page.mouse.click(5, 990); await page.waitForTimeout(100);       // 바닥 클릭 — 다른 앱에 다녀온 것처럼 선택 풀기

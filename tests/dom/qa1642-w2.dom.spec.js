@@ -2,7 +2,7 @@
  * 바탕 refs/tp-srv/stk2 9bfc8c903 = 빨강 기대: Q10(두 줄) · Q11(그림이 색 아래) · Q12(회색·까닭 없음) · Q14(이미지 탭 막힘) · Q15(올림 무반응) · Q20(카드 머리) · Q25(옛 낱말). Q0 = 음성대조(초록).
  * 진짜 마우스(page.mouse / page.click). 지혜맥 DOM 0 — 쓰기만(탑이 수지에서 돌림). */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 /* 1×1 빨강 PNG */
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==', 'base64');
@@ -65,7 +65,7 @@ test('Q12 ★섹션 너비 칸 = 읽기 전용 꼴(회색) · 머물면/누르�
   });
   expect(r.op, '회색(불투명도 < 1)').toBeLessThan(1);
   expect(r.title, '까닭 title').toContain('페이지 폭');
-  const b = await page.locator('#sec-width-value').boundingBox();
+  const b = await waitStableRect(page, '#sec-width-value').then((r) => ({ x: r.left, y: r.top, width: r.width, height: r.height }));
   await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
   await expect(page.locator('#editor-toast'), '누르면 까닭 토스트').toContainText('페이지 폭');
   expect(errs).toEqual([]);

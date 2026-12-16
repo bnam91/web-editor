@@ -11,7 +11,7 @@
  * 하네스 = _root-harness bootApp(앱 통째 헤드리스, ⛔Electron 아님 — Electron 은 실앱 확인으로 따로).
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect, waitStableRectOrNull } = require('./_root-harness.js');
 
 async function setup(page) {
   await page.setViewportSize({ width: 1600, height: 1100 });
@@ -42,7 +42,7 @@ for (const [name, sel, text, v0] of FIELDS) {
     const got = [];
     for (let i = 0; i < 5; i++) {
       await reset(page, sel, v0);
-      const r = await page.evaluate((sel) => { const e = document.querySelector(sel); e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(); return [b.left + Math.min(10, b.width / 3), b.top + b.height / 2]; }, sel);
+      const r = await waitStableRect(page, sel, { center: true }).then((b) => [b.left + Math.min(10, b.width / 3), b.top + b.height / 2]);
       await page.mouse.click(r[0], r[1]);
       await page.keyboard.type(text);            // ⛔기다림 없음 — 이게 이 시험의 요점이다
       const v = await page.evaluate((sel) => document.querySelector(sel).value, sel);
@@ -59,7 +59,7 @@ for (const [cls, text, v0] of [['.goya-cp-hex', '12AB34', 'FFFFFF'], ['.goya-cp-
   test(`C5 피커 팝업 ${cls} — 클릭 → 즉시 «${text}» ×5`, async ({ page }) => {
     await setup(page);
     /* 섹션 배경 스와치를 누르면 Figma 식 피커가 뜬다(color-picker.js — 5f6be93e 「모든 .prop-color-swatch 클릭 시 … 피커 오픈」). */
-    const sw = await page.evaluate(() => { const e = document.querySelector('#sec-bg-color')?.closest('.prop-color-swatch'); if (!e) return null; const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; });
+    const sw = await waitStableRectOrNull(page, '.prop-color-swatch:has(#sec-bg-color)').then((b) => b && [b.left + b.width / 2, b.top + b.height / 2]);
     test.skip(!sw, '픽스처에 섹션 배경 스와치가 없다 — goya-cp 칸에 닿을 길이 없음');
     await page.mouse.click(sw[0], sw[1]); await page.waitForTimeout(300);
     const sel = `.goya-cp-popover ${cls}`;
@@ -67,7 +67,7 @@ for (const [cls, text, v0] of [['.goya-cp-hex', '12AB34', 'FFFFFF'], ['.goya-cp-
     test.skip(!has, `피커 팝업에 ${cls} 가 안 떴다 — 이 픽스처로는 미측정`);
     for (let i = 0; i < 5; i++) {
       await page.evaluate(([sel, v0]) => { const e = document.querySelector(sel); if (document.activeElement === e) e.blur(); e.value = v0; }, [sel, v0]);
-      const r = await page.evaluate((sel) => { const b = document.querySelector(sel).getBoundingClientRect(); return [b.left + Math.min(10, b.width / 3), b.top + b.height / 2]; }, sel);
+      const r = await waitStableRect(page, sel).then((b) => [b.left + Math.min(10, b.width / 3), b.top + b.height / 2]);
       await page.mouse.click(r[0], r[1]);
       await page.keyboard.type(text);
       const v = await page.evaluate((sel) => document.querySelector(sel).value, sel);

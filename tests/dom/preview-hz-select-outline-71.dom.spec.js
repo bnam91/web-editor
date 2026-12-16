@@ -7,7 +7,7 @@
  * 잰다: 진짜 마우스 한 번 → 그 섹션 화면 상자 네 변 따라 accent 색 픽셀(안쪽 3 화면 px 띠) 덮음 비율 · 첫 섹션 맨 위 가장자리에 풀블리드 띠를 깔아 «덮임»도 잰다.
  * 빨강 기대: f93500071 = P1 빨강(얇음·덮임). */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 test('P1 가로 미리보기 한 번 클릭 = 그 섹션 네 변 accent 테두리(화면 ≥1.5px · 풀블리드 위에서도) · 다른 섹션은 테두리 0', async ({ page }) => {
   await page.setViewportSize({ width: 1500, height: 1000 });
@@ -22,7 +22,7 @@ test('P1 가로 미리보기 한 번 클릭 = 그 섹션 네 변 accent 테두�
     return secs.map((s) => s.id);
   });
   await expect(page.locator('body.preview-mode')).toHaveCount(1);
-  const c = await page.evaluate(() => { const s = document.querySelectorAll('#preview-content .section-block')[2]; s.scrollIntoView({ block: 'center', inline: 'center' }); const q = s.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; });
+  await page.evaluate(() => document.querySelectorAll('#preview-content .section-block')[2].scrollIntoView({ block: 'center', inline: 'center' })); /* 가로 가운데도(공용 center 는 세로만) */ const c = await waitStableRect(page, '#preview-content .section-block', { index: 2 }).then((q) => [q.left + q.width / 2, q.top + q.height / 2]);
   await page.mouse.click(c[0], c[1]);
   await page.mouse.move(5, 995);
   await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('#preview-content .section-block[data-pv-selected]')].length)).toBe(1);

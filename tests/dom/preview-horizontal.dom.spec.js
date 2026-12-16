@@ -32,7 +32,7 @@
  * ⛔고정 대기 0 · 자리는 offsetLeft/offsetTop(레이아웃 px · 줌 transform 무관) · 화면 px 는 비율로만.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 async function scene(page, { pages = 1 } = {}) {
   await page.setViewportSize({ width: 1500, height: 1000 });
@@ -125,7 +125,7 @@ test('H5 Esc 로 나가면 정리 · 다시 들어가면 세로', async ({ page 
 test('H6 가로에서 섹션 한 번 = 고르기만(미리보기 그대로 · 표시) · 두 번 = 편집으로 돌아가 그 섹션', async ({ page }) => {
   const { errs, ids } = await scene(page);
   await hz(page, true);
-  const c = await page.evaluate(() => { const s = document.querySelectorAll('#preview-content .section-block')[2]; s.scrollIntoView({ block: 'center', inline: 'center' }); const q = s.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2, s.id]; });
+  const sid = await page.evaluate(() => { const s = document.querySelectorAll('#preview-content .section-block')[2]; s.scrollIntoView({ block: 'center', inline: 'center' }); return s.id; }); /* 가로 가운데도 맞춤(공용 center 는 세로만) */ const c = await waitStableRect(page, '#preview-content .section-block', { index: 2 }).then((q) => [q.left + q.width / 2, q.top + q.height / 2, sid]);
   expect(c[2], '[전제] 셋째 섹션 = 캔버스 셋째와 같은 id').toBe(ids[2]);
   /* PREVIEW-HZ-CLICK-SELECT-DBL-EDIT-01(현빈 261118) — 옛 «한 번 = 점프»를 «한 번 = 고르기 · 두 번 = 점프»로 바꾼 제품 변경 */
   await page.mouse.click(c[0], c[1]);
@@ -223,7 +223,7 @@ test('H11 스페이스+드래그 = 가로 팬 · 편집 캔버스로 안 샘 / �
   const s0 = await sl();
   expect(s0, '[전제] 가로 스크롤 1000 에 섰다(스크롤러 = #preview-overlay)').toBe(1000);
   /* 누르는 자리(화면 px · 마우스 목표) — 스크롤 값 단언(1000) 뒤에 잰다: dom-screen-px-census Z3 은 «화면 px 줄 + 3줄 안 두 자리 수»를 문턱으로 본다(스크롤 값 1000 은 문턱이 아니다 · 자리를 떼어 오탐을 없앰) */
-  const c = await page.evaluate(() => { const o = document.getElementById('preview-overlay'), O = o.getBoundingClientRect(); return [O.left + o.clientWidth / 2, O.top + o.clientHeight / 2]; });
+  await waitStableRect(page, '#preview-overlay'); /* #39 멈춘 뒤 잼(점 셈 = clientWidth 라 그대로) */ const c = await page.evaluate(() => { const o = document.getElementById('preview-overlay'), O = o.getBoundingClientRect(); return [O.left + o.clientWidth / 2, O.top + o.clientHeight / 2]; });
   // r5b — 스페이스 팬을 «먼저»(앞 칸의 그냥 끌기가 남긴 글 선택 위에서 누르면 맥은 선택 끌기가 시작돼 팬이 안 온다 · 아이맥 0 의 공산) · 진단을 메시지에
   await page.mouse.move(c[0], c[1]);
   await page.keyboard.down('Space');
@@ -251,7 +251,7 @@ test('H20 처음 자리에서 대각선 스페이스 끌기 — 가로·세로 �
   const sc = () => page.evaluate(() => { const o = document.getElementById('preview-overlay'); return [o.scrollLeft, o.scrollTop]; });
   await page.evaluate(() => window.getSelection()?.removeAllRanges());
   const s0 = await sc();   // 켠 그대로(손대지 않음)
-  const c = await page.evaluate(() => { const o = document.getElementById('preview-overlay'), O = o.getBoundingClientRect(); return [O.left + o.clientWidth / 2, O.top + o.clientHeight / 2]; });
+  await waitStableRect(page, '#preview-overlay'); /* #39 멈춘 뒤 잼(점 셈 = clientWidth 라 그대로) */ const c = await page.evaluate(() => { const o = document.getElementById('preview-overlay'), O = o.getBoundingClientRect(); return [O.left + o.clientWidth / 2, O.top + o.clientHeight / 2]; });
   await page.mouse.move(c[0], c[1]);
   await page.keyboard.down('Space');
   await page.mouse.down();
@@ -274,7 +274,7 @@ test('H20b 섹션 1장 — 켠 자리에서 원(사방) · 어느 쪽도 안 막
   });
   const sc = () => page.evaluate(() => { const o = document.getElementById('preview-overlay'); return [o.scrollLeft, o.scrollTop]; });
   const s0 = await sc();
-  const c = await page.evaluate(() => { const o = document.getElementById('preview-overlay'), O = o.getBoundingClientRect(); return [O.left + o.clientWidth / 2, O.top + o.clientHeight / 2]; });
+  await waitStableRect(page, '#preview-overlay'); /* #39 멈춘 뒤 잼(점 셈 = clientWidth 라 그대로) */ const c = await page.evaluate(() => { const o = document.getElementById('preview-overlay'), O = o.getBoundingClientRect(); return [O.left + o.clientWidth / 2, O.top + o.clientHeight / 2]; });
   await page.mouse.move(c[0], c[1]);
   await page.keyboard.down('Space');
   await page.mouse.down();

@@ -13,7 +13,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
-const path = require('path');
+const path = require('path'); const { waitStableRect } = require('./_root-harness.js');
 
 const REPO = path.join(__dirname, '..', '..');
 const ORIGIN = 'http://goditor.dom.test';
@@ -145,11 +145,11 @@ test('H2 ★[음성대조] 오버레이가 아니면 셋 다 «종전 파랑» �
 test('H3 ★반경 손잡이는 hover 채움까지 같은 색 — 누르려고 갖다 대는 순간만 파랑이면 같은 병이다', async ({ page }) => {
   await boot(page);
   await mount(page, { overlay: true });
-  const got = await page.evaluate(() => {
-    const h = document.querySelector('.asset-radius-handle');
-    const r = h.getBoundingClientRect();
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-  });
+  const got = await waitStableRect(page, '.asset-radius-handle')
+    .then((r) => ({
+      x: r.left + r.width / 2,
+      y: r.top + r.height / 2,
+    }));
   await page.mouse.move(got.x, got.y);
   const bg = await page.evaluate(() => getComputedStyle(document.querySelector('.asset-radius-handle')).backgroundColor);
   const token = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--ui-sel-overlay').trim());
@@ -159,11 +159,11 @@ test('H3 ★반경 손잡이는 hover 채움까지 같은 색 — 누르려고 �
 test('H4 ★[음성대조] 리사이즈 손잡이는 hover 에 «없던 채움»이 생기지 않는다 (규칙을 넓게 걸지 않았다)', async ({ page }) => {
   await boot(page);
   await mount(page, { overlay: true });
-  const got = await page.evaluate(() => {
-    const h = document.querySelector('.asset-overlay-handle');
-    const r = h.getBoundingClientRect();
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-  });
+  const got = await waitStableRect(page, '.asset-overlay-handle')
+    .then((r) => ({
+      x: r.left + r.width / 2,
+      y: r.top + r.height / 2,
+    }));
   await page.mouse.move(got.x, got.y);
   const bg = await page.evaluate(() => getComputedStyle(document.querySelector('.asset-overlay-handle')).backgroundColor);
   expect(bg, `리사이즈 손잡이의 hover 채움이 흰색이 아니다: ${bg} — 넓게 건 규칙이 없던 색을 만들었다`)

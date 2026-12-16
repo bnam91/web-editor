@@ -4,7 +4,7 @@
  * 양성대조(CTL): _patches/1120b-<항목>-CTL.patch 를 적용하면 그 항목 시험이 빨강(제품 변경만 되돌린다).
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js panel-1120b --workers=2 */
 const { test, expect } = require('@playwright/test');   const { installDimField } = require('./_dim-field.js'); test.beforeEach(async ({ page }) => { await installDimField(page); });   // S1 ④ 흐림 읽기 한 벌(지디 조건 ③ · 줄 번호 안 밀게 한 줄)
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 /* 빈 섹션 하나 + 고른 상태 — kind 별로 블럭을 넣고 그 패널을 연다. window.__b = 그 블럭 */
 async function open(page, kind, pre = '') {
@@ -327,7 +327,7 @@ test('R2c 형광펜·점·글로우 최근 = 합친 한 줄 · 최근 사용순 
       const b = [...sec.querySelectorAll('.text-block')].pop(); window.deselectAll?.(); b.classList.add('selected'); window.showTextProperties(b); window.__c = b; });
     /* ★기대 바뀜(P-2 SECTION_ORDER v1 · 탑 통합 261125) — Typography 가 패널 아래로 내려가 1000px 창에서 화면 밖(실측 y 1018) → 누르기 전 스크롤 */
     await page.locator(`#txt-fx-recent-row .ts-chip[data-ts-k="${k}"]`).first().scrollIntoViewIfNeeded();
-    const box = await page.locator(`#txt-fx-recent-row .ts-chip[data-ts-k="${k}"]`).first().boundingBox();
+    const box = await waitStableRect(page, `#txt-fx-recent-row .ts-chip[data-ts-k="${k}"]`).then((r) => ({ x: r.left, y: r.top, width: r.width, height: r.height }));
     expect(box, `[전제] ${k} 칩이 보인다`).toBeTruthy();
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     await page.waitForFunction(() => !!window.__c.querySelector('span.tb-hl, span.tb-dot, span.tb-glow'), null, { timeout: 5000 }).catch(() => {});   // 안 생기면 아래 단언이 빨강

@@ -29,7 +29,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
-const path = require('path');
+const path = require('path'); const { waitStableRect } = require('./_root-harness.js');
 
 const REPO = path.join(__dirname, '..', '..');
 const ORIGIN = 'http://goditor.dom.test';
@@ -121,7 +121,7 @@ async function mount(page, kind) {
 }
 
 async function dragHandle(page, dir, dx, dy) {
-  const box = await page.locator(`#ss-handles-overlay .tfo-overlay-handle.${dir}`).boundingBox();
+  const box = await waitStableRect(page, `#ss-handles-overlay .tfo-overlay-handle.${dir}`).then((r) => ({ x: r.left, y: r.top, width: r.width, height: r.height }));
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
   await page.mouse.move(box.x + box.width / 2 + dx, box.y + box.height / 2 + dy, { steps: 8 });

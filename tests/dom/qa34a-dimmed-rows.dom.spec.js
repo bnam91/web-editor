@@ -1,7 +1,7 @@
 /* qa34a-dimmed-rows.dom.spec.js — ③④ ⓐ 흐린 줄 셋(60309e9a7 · 다른 손 시험): 조커 Rotation · 빈 에셋 VAR · 그림 에셋 눈
  *  ★눈 = aria-disabled(+ 클릭 가드) — 지디: disabled 속성 단언 안 함(맥에서 호버 title 이 먹힘). 진짜 마우스 좌표 클릭 · 고정 대기 0. */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const { rpTabFor } = require('./_comp-tab.js');
 
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
@@ -19,7 +19,7 @@ async function scene(page, add, cls) {
   return errs;
 }
 const realClickBlock = async (page, cls) => {   // 블럭 한가운데 진짜 마우스 누름 → 패널이 열림
-  const box = await page.evaluate((cls) => { const e = document.getElementById('qa34aB'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, cls);
+  const box = await waitStableRect(page, '#qa34aB', { center: true }).then((r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }));
   await page.mouse.click(box.x, box.y);
 };
 const panelStill = (page) => expect.poll(async () => {
@@ -28,7 +28,7 @@ const panelStill = (page) => expect.poll(async () => {
   return a === b && a.length > 0;
 }, { timeout: 30000 }).toBe(true);
 const tip = (page) => page.evaluate(() => { const t = window.getHistoryTip(); return [t.pos, t.len]; });
-const center = (page, sel) => page.evaluate((s) => { const e = document.querySelector(s); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, sel);
+const center = (page, sel) => waitStableRect(page, sel, { center: true }).then((r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }));
 
 test('1 조커 Rotation = 흐린 줄 + 까닭(칸·줄 title) · 쳐도 끌어도 바뀜 0', async ({ page }) => {
   const errs = await scene(page, 'addJokerBlock()', 'joker-block');

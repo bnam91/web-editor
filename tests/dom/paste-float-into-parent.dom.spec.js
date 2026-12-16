@@ -5,7 +5,7 @@
  * P3 [양성] 흐름 K 안 글(더블클릭) · 메뉴 붙여넣기 = K 자식 · 떠 있음 · P4 ⌘Z 한 번 = 붙인 것 사라짐
  * P5 [지킴] F 에 들어가(빈 곳 더블클릭) 아무것도 안 고름 → 붙여넣기 = F 자식(157 원문 길) · P6 [음성] 섹션만 고름 = 섹션 */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect, waitStableRectOrNull } = require('./_root-harness.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
 async function scene(page) {
@@ -30,7 +30,7 @@ async function scene(page) {
 }
 const floatX = (page) => page.evaluate(() => { const x = [...document.querySelectorAll('#canvas .text-block')].find((t) => t.textContent.includes('떠 있는 글')); if (!x) return null; const p = window.OverlayFloat.posElOf(x) || x; return { host: p.parentElement?.id || p.parentElement?.className.split(' ')[0], ov: p.dataset.overlayBlock ?? null }; });
 async function grabX(page, cut, keys) {
-  const b = await page.evaluate(() => { const x = [...document.querySelectorAll('#canvas .text-block')].find((t) => t.textContent.includes('떠 있는 글')); const r = x.getBoundingClientRect(); return [r.left + 10, r.top + r.height / 2]; });
+  const b = await waitStableRect(page, `[id="${await page.evaluate(() => [...document.querySelectorAll('#canvas .text-block')].find((t) => t.textContent.includes('떠 있는 글')).id)}"]`).then((r) => [r.left + 10, r.top + r.height / 2]);
   await page.mouse.click(b[0], b[1]); await raf(page);
   if (keys) { await page.keyboard.down('Meta'); await page.keyboard.press(cut ? 'x' : 'c'); await page.keyboard.up('Meta'); }
   else await page.evaluate((cut) => { document.activeElement?.blur?.(); window.getSelection()?.removeAllRanges(); document.dispatchEvent(new ClipboardEvent(cut ? 'cut' : 'copy', { bubbles: true, cancelable: true })); }, cut);
@@ -39,7 +39,7 @@ async function grabX(page, cut, keys) {
 }
 async function dblChild(page, id) {
   await page.evaluate(() => window.deselectAll()); await raf(page);
-  const b = await page.evaluate((id) => { const el = document.getElementById(id); const t = el.querySelector('.text-block, .shape-block') || el; const r = t.getBoundingClientRect(); return [r.left + Math.min(15, r.width / 2), r.top + r.height / 2]; }, id);
+  const b = await Promise.resolve((await waitStableRectOrNull(page, `[id="${id}"] .text-block, [id="${id}"] .shape-block`)) || waitStableRect(page, `[id="${id}"]`)).then((r) => [r.left + Math.min(15, r.width / 2), r.top + r.height / 2]);
   await page.mouse.dblclick(b[0], b[1]); await raf(page);
 }
 async function paste(page, keys) {
@@ -96,7 +96,7 @@ test('P5 [지킴] F 에 들어가(빈 곳 더블클릭) 아무것도 안 고름 
   const errs = await scene(page);
   await grabX(page, true, false);
   await page.evaluate(() => window.deselectAll()); await raf(page);
-  const b = await page.evaluate(() => { const r = document.getElementById('F').getBoundingClientRect(); return [r.left + r.width * 0.15, r.top + r.height * 0.85]; });
+  const b = await waitStableRect(page, '#F').then((r) => [r.left + r.width * 0.15, r.top + r.height * 0.85]);
   await page.mouse.dblclick(b[0], b[1]); await raf(page);
   await paste(page, false);
   expect(await floatX(page), '★F 자식 · 떠 있음').toEqual({ host: 'F', ov: 'true' });

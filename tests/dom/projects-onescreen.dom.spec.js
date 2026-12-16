@@ -12,7 +12,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
-const path = require('path');
+const path = require('path'); const { waitStableRect } = require('./_root-harness.js');
 
 const REPO = path.join(__dirname, '..', '..');
 const ORIGIN = 'http://goditor.dom.test';
@@ -610,7 +610,7 @@ test('ⓤ R1 기획(plan_*) 카드 — 📁 는 보이되 비활성(aria-disable
     .toEqual({ dis: 'true', cls: true, title: '기획 프로젝트는 아직 폴더에 넣을 수 없습니다', onclick: null, disabledAttr: false });
   await page.hover('#project-grid .project-card[data-id="plan_1"]');
   // page.click 은 aria-disabled 를 «못 누름»으로 보고 기다린다 — 사용자처럼 그 좌표를 진짜로 누른다
-  const bb = await page.locator(btn).boundingBox();
+  const bb = await waitStableRect(page, btn).then((r) => ({ x: r.left, y: r.top, width: r.width, height: r.height }));
   await page.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2);
   await page.waitForTimeout(150);
   await expect(page.locator('.card-folder-menu')).toHaveCount(0);
@@ -660,7 +660,7 @@ test('ⓥ polish3 카드 📁 — 폴더 밖 프로젝트(없는 폴더 가리�
   expect(await page.$$eval('.card-folder-menu .tab-add-item[data-goto]:not(:first-child)', els => els.map(e => e.getAttribute('aria-disabled'))))
     .toEqual([null, null, null]);
   // 사용자처럼 그 좌표를 진짜로 누른다 — 배정 없음, 메뉴도 안 닫힌다
-  const bb = await page.locator(firstItem).boundingBox();
+  const bb = await waitStableRect(page, firstItem).then((r) => ({ x: r.left, y: r.top, width: r.width, height: r.height }));
   await page.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2);
   await page.waitForTimeout(150);
   await expect(page.locator('.card-folder-menu')).toHaveCount(1);
@@ -752,7 +752,7 @@ test('ⓦ foldermenu 카드 📁 — 지금 있는 폴더 항목은 비활성(�
 
   // ③ 사용자처럼 그 좌표를 진짜로 누른다 — 빈 배정 0회, 메뉴도 안 닫힌다
   const cur = page.locator('.card-folder-menu .tab-add-item[data-goto]').nth(1);
-  const bb = await cur.boundingBox();
+  const bb = await waitStableRect(page, '.card-folder-menu .tab-add-item[data-goto]', { index: 1 }).then((r) => ({ x: r.left, y: r.top, width: r.width, height: r.height }));
   await page.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2);
   await page.waitForTimeout(150);
   await expect(page.locator('.card-folder-menu')).toHaveCount(1);

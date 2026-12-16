@@ -35,7 +35,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
-const path = require('path');
+const path = require('path'); const { waitStableRect } = require('./_root-harness.js');
 
 const REPO = path.join(__dirname, '..', '..');
 const ORIGIN = 'http://goditor.dom.test';
@@ -139,10 +139,10 @@ async function mount(page, kind) {
 }
 
 async function dragBy(page, dx, dy) {
-  const c = await page.evaluate(() => {
-    const r = window.__pos.getBoundingClientRect();
-    return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2) };
-  });
+  const c = await waitStableRect(page, `[id="${await page.evaluate(() => window.__pos.id)}"]`)
+    .then((r) => ({
+      x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2),
+    }));
   await page.mouse.move(c.x, c.y);
   await page.mouse.down();
   await page.mouse.move(c.x + dx / 2, c.y + dy / 2);

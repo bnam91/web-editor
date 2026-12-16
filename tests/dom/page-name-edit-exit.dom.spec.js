@@ -8,7 +8,7 @@
  *   고침 = 편집 중(isContentEditable) onKey 가 stopPropagation. ㉤ 가 잰다.
  *   ㉤ ⒝ «페이지 안 바뀜»: 이 장면은 지금 페이지의 이름이라 옛 판에서도 switchPage(같은 id) = no-op → ⒝ 는 옛 판에서도 초록 예측 · 빨강은 ⒜(공백)·⒞(불린 수). */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 test.describe.configure({ timeout: 60000 });
 
 async function setup(page) {
@@ -30,15 +30,15 @@ async function setup(page) {
   expect(await name.evaluate(n => !!n), '[전제] 페이지 이름 칸').toBe(true);
   return { errs, name };
 }
-const nameXY = (name) => name.evaluate(n => { n.scrollIntoView({ block: 'center' }); const r = n.getBoundingClientRect(); return [r.left + 10, r.top + r.height / 2]; });
+/* #39 이름 칸 누를 점 = startEdit 안 waitStableRect(center) */
 async function startEdit(page, name, times = 1) {
-  const [x, y] = await nameXY(name);
+  const [x, y] = await waitStableRect(page, '.file-page-name', { center: true }).then((r) => [r.left + 10, r.top + r.height / 2]);
   for (let i = 0; i < times; i++) { await page.mouse.dblclick(x, y); await page.waitForTimeout(150); }
 }
 const st = (name) => name.evaluate(n => ({ editing: n.classList.contains('editing'), ce: n.contentEditable, text: n.textContent, pageName: window.state.pages[0].name, connected: n.isConnected, focused: document.activeElement === n }));
 /** 바깥 클릭 — 이름 칸·항목이 아닌 빈 자리(캔버스 감싸개 왼쪽 아래 모서리) */
 async function clickAway(page) {
-  const [x, y] = await page.evaluate(() => { const w = document.getElementById('canvas-wrap') || document.body; const r = w.getBoundingClientRect(); return [r.left + 6, r.bottom - 6]; });
+  const [x, y] = await waitStableRect(page, '#canvas-wrap').then((r) => [r.left + 6, r.top + r.height - 6]);
   await page.mouse.click(x, y); await page.waitForTimeout(200);
 }
 async function keydownCount(page, name) {

@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => { await page.addInitScript(() => { window.__
     picked: [...document.querySelectorAll('#canvas .selected')].map((s) => s.id), focus: id(document.activeElement) }); }, true)); }); });
 test.afterEach(async ({ page }, ti) => { if (ti.status === ti.expectedStatus) return; const log = await page.evaluate(() => window.__clkLog || null).catch((e) => 'page gone ' + e.message);
   console.log('CLKLOG', ti.title, 'repeat', ti.repeatEachIndex, JSON.stringify(log)); await ti.attach('clk-log', { body: JSON.stringify(log, null, 1), contentType: 'application/json' }); });
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const { addKind } = require('./_block-roster-294.js');
 
 async function scene(page) {
@@ -135,7 +135,7 @@ test('P6 텍스트 Size — 너비 라벨을 오른쪽으로 끌면 너비가 �
   expect(await page.evaluate(() => getComputedStyle(document.getElementById('txt-height-number').closest('.prop-icon-input')).opacity),
     '★꺼진 높이 칸이 안 흐리다').toBe(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--ui-disabled-opacity').trim()));
   const w0 = Number(await page.locator('#txt-width-number').inputValue());
-  const box = await page.locator('#txt-width-number-scrub').boundingBox();   // ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음 · C3) — 라벨 끌기 손잡이 = 부품 #<칸 id>-scrub
+  const box = await waitStableRect(page, '#txt-width-number-scrub').then((r) => ({ x: r.left, y: r.top, width: r.width, height: r.height }));   // ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음 · C3) — 라벨 끌기 손잡이 = 부품 #<칸 id>-scrub
   /* QA 경2 — 오른쪽 단추로 끌면 안 바뀐다 */
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down({ button: 'right' });
