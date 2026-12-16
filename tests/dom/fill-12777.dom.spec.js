@@ -49,24 +49,25 @@ async function open(page, nn, add, cls) {   // 블럭 = 새 섹션에 넣고 고
 }
 const rowH = (page, id) => page.evaluate((i) => { const e = document.getElementById(i); const r = e && e.closest('.prop-row'); return r ? Math.round(r.getBoundingClientRect().height * 10) / 10 : null; }, id);
 
-test('R6 에셋 14 — 칠 없음 머리 = 접힌 토글 꼴 · 켬 = 칠 생김(#A0A0A0) · 끔 = 숨김 값 기억 · 다시 켬 = 같은 값 · 체커 줄 24', async ({ page }) => {
+test('R6 에셋 14 — 칠 없음 머리 = 체커 단추(#59) + 접힌 토글 꼴 · 켬 = 칠 생김(#A0A0A0) · 끔 = 숨김 값 기억 · 다시 켬 = 같은 값', async ({ page }) => {
   const errs = await bootApp(page);
   await open(page, '14', "addAssetBlock('standard')", 'asset-block');
   const head = () => page.evaluate(() => { const fs = document.querySelector('#panel-right .prop-section[data-sec="fill"]'), h = fs && fs.querySelector(':scope > .prop-sec-head');
     const bs = h ? [...h.querySelectorAll('button')].map((b) => ({ id: b.id, cls: b.className, exp: b.getAttribute('aria-expanded'), lab: b.getAttribute('aria-label') })) : null;
     return { bs, key: window.__ccT.dataset.bgColor ?? null, hid: window.__ccT.getAttribute('data-fill-hidden') }; });
   const s0 = await head(); console.log('DBG R6 s0 ' + JSON.stringify(s0));
-  expect(s0, '★칠 없음 머리 = «어두운 막» 엔드슬롯 + 접힌 토글 하나(＋ 꼴 아님 · id 남김)').toEqual({ bs: [{ id: 'asset-overlay-toggle', cls: 'prop-chain-btn', exp: null, lab: 'Dark overlay' }, { id: 'asset-fill-add', cls: 'prop-chain-btn', exp: 'false', lab: 'Expand fill' }], key: null, hid: null });   // ★기대 바뀜(C7 ④ · 현빈 13121·13123·13320 · comp2) — 어두운 막 = Fill 머리 접기 토글 옆(13123)   /* ★기대 바뀜(S1 덧 · 지디 X7): 칠 접힌 토글 aria «Fill 펼치기» → «Expand fill» */   /* ★기대 바뀜(S1 덧 · 지디): 어두운 막 엔드슬롯 aria «Dark overlay» */
-  expect(await rowH(page, 'asset-checker-tone-on'), '★체커 줄 높이(표준 24)').toBe(24);
+  expect(s0, '★칠 없음 머리 = «어두운 막» 엔드슬롯 + 접힌 토글 하나(＋ 꼴 아님 · id 남김)').toEqual({ bs: [{ id: 'asset-overlay-toggle', cls: 'prop-chain-btn', exp: null, lab: 'Dark overlay' }, { id: 'asset-checker-tone-on', cls: 'prop-chain-btn', exp: null, lab: 'Darker checker' }, { id: 'asset-fill-add', cls: 'prop-chain-btn', exp: 'false', lab: 'Expand fill' }], key: null, hid: null });   // ★기대 바뀜(C7 ④ · 현빈 13121·13123·13320 · comp2) — 어두운 막 = Fill 머리 접기 토글 옆(13123)   /* ★기대 바뀜(S1 덧 · 지디 X7): 칠 접힌 토글 aria «Fill 펼치기» → «Expand fill» */   /* ★기대 바뀜(S1 덧 · 지디): 어두운 막 엔드슬롯 aria «Dark overlay» */
+/* ★기대 갈음(#59 · 8910 fill_v1.26 P4 · s0fill 판 · f5 261217): 에셋 계열 체커 = Fill «머리» 끝 단추(id asset-checker-tone-on 그대로 · aria «Darker checker» · aria-pressed · 접기 앞) · 몸 [Checker | Show checker] 줄 걷음(빈 에셋 = 늘 체크 배경) · 뜻(켬 dark · 끔 키 지움) 무변 */
+  expect(await page.evaluate(() => !!document.getElementById('asset-checker-tone-on')?.closest('.prop-section[data-sec="fill"] > .prop-sec-head')), '★체커 = Fill 머리 단추(몸 줄 0 · #59)').toBe(true);
   await clickEl(page, "document.getElementById('asset-fill-add')"); await settle(page, '14');
   const s1 = await head(); console.log('DBG R6 s1 ' + JSON.stringify(s1));
-  expect([s1.key, s1.hid, s1.bs && s1.bs.map((b) => [b.id, b.exp])], '★켬 = 칠 생김(#a0a0a0) · 토글 열림').toEqual(['#a0a0a0', null, [['asset-overlay-toggle', null], ['asset-fill-toggle', 'true']]]);   // ★기대 바뀜(C7 ④ · 13123): 어두운 막 엔드슬롯이 머리에 함께
+  expect([s1.key, s1.hid, s1.bs && s1.bs.map((b) => [b.id, b.exp])], '★켬 = 칠 생김(#a0a0a0) · 토글 열림').toEqual(['#a0a0a0', null, [['asset-overlay-toggle', null], ['asset-checker-tone-on', null], ['asset-fill-toggle', 'true']]]);   // #59 체커 머리 · ★기대 바뀜(C7 ④ · 13123): 어두운 막 엔드슬롯이 머리에 함께
   /* ★기대 바뀜(지디 V 판정 261211 · 9528d8337 409④ 공용 Fill 부품 «머리 토글 = 접기만 · 숨김 = 눈» · 005f576ef 12777 · C8b 13540 ① 같은 뜻) — 끔·다시 켬 = 줄 눈 #asset-fill-eye(prop-asset.js:144 hiddenWhy '' · :646 hide) · 머리 토글 = 절 접기(키·숨김 무변) */
   await clickEl(page, "document.getElementById('asset-fill-toggle')"); await settle(page, '14');
   const sF = await head();
-  expect([sF.key, sF.hid, sF.bs && sF.bs.map((b) => [b.id, b.exp])], '★머리 토글 = 접기만(값·숨김 키 무변)').toEqual(['#a0a0a0', null, [['asset-overlay-toggle', null], ['asset-fill-toggle', 'false']]]);
+  expect([sF.key, sF.hid, sF.bs && sF.bs.map((b) => [b.id, b.exp])], '★머리 토글 = 접기만(값·숨김 키 무변)').toEqual(['#a0a0a0', null, [['asset-overlay-toggle', null], ['asset-checker-tone-on', null], ['asset-fill-toggle', 'false']]]);
   await clickEl(page, "document.getElementById('asset-fill-toggle')"); await settle(page, '14');
-  expect((await head()).bs.map((b) => [b.id, b.exp]), '★다시 펼침').toEqual([['asset-overlay-toggle', null], ['asset-fill-toggle', 'true']]);
+  expect((await head()).bs.map((b) => [b.id, b.exp]), '★다시 펼침').toEqual([['asset-overlay-toggle', null], ['asset-checker-tone-on', null], ['asset-fill-toggle', 'true']]);
   await clickEl(page, "document.getElementById('asset-fill-eye')"); await settle(page, '14');
   const s2 = await head(); console.log('DBG R6 s2 ' + JSON.stringify(s2));
   expect([s2.key, s2.hid], '★끔 = 숨김 키 · 색 값 기억').toEqual(['#a0a0a0', '1']);
