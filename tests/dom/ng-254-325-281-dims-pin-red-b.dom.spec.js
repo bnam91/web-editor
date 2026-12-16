@@ -40,7 +40,15 @@ async function pickHost(page, host) {   // 9470 ① 첫 클릭 = 그리드(빈 �
   await rpTab(page, 'design'); await frames2(page);
 }
 /* 끌어 놓은 «뒤» 다시 호스트 — 그리드 안 블럭이 골라진 채면 같은 깊이로 들어가 칸 B2 가 바로 골라짐(앱 옛 9470 고름 길) → 고름 비우고 첫 클릭부터 */
-async function repickHost(page, host) { await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; }); await frames2(page); await pickHost(page, host); }
+async function repickHost(page, host) {   // 고름 비움 → 진짜 클릭 B2 · 안 되면 앱 프레임 고름 문(showFrameProperties · 잼 = 📌 눌림 · 고름 길 아님)
+  await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; }); await frames2(page);
+  const p = await page.evaluate((host) => { const k = [...document.getElementById(host).children].find((x) => window.isFrameGridCell(x) && +x.dataset.gr === 1 && +x.dataset.gc === 1); k.scrollIntoView({ block: 'center', behavior: 'instant' }); const b = k.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }, host);
+  await page.waitForTimeout(400); await page.mouse.click(p.x, p.y); await frames2(page);
+  if (!(await page.evaluate((h) => document.getElementById(h).classList.contains('selected'), host))) await page.evaluate((h) => { const e = document.getElementById(h); window.deselectAll(); e.classList.add('selected'); window._activeFrame = e; window.showFrameProperties(e); }, host);
+  await frames2(page);
+  expect(await page.evaluate((h) => document.getElementById(h).classList.contains('selected'), host), '[전제] 새 그리드 호스트 다시 고름').toBe(true);
+  await rpTab(page, 'design'); await frames2(page);
+}
 const aRect = (page, id) => page.evaluate((id) => { const a = document.getElementById(id), r = a.getBoundingClientRect(); return { w: r.width, h: r.height, ratio: +(r.width / r.height).toFixed(2), cx: r.left + r.width / 2, cy: r.top + r.height / 2 }; }, id);
 async function dragAssetIntoA1(page, s) {   // BG7b 꼴 — 진짜 클릭 고름 → 진짜 끌기 → 칸 A1 가운데
   await page.evaluate((id) => { window.deselectAll(); window._activeFrame = null; document.getElementById(id).scrollIntoView({ block: 'center', behavior: 'instant' }); }, s.asset); await frames2(page);
@@ -149,6 +157,8 @@ test('R4 ★호스트 📌 + 칸 📌 켬 → 칸 A1 글 늘림(넘치게) = 칸
   await page.evaluate((js) => eval(js).click(), DIM_END('ss-width-num')); await frames2(page);
   const m = (id) => page.evaluate(({ id, host }) => ({ cell: document.getElementById(id).offsetHeight, row: window.readFrameGrid(document.getElementById(host)).rows[0], host: document.getElementById(host).offsetHeight }), { id, host: s.host });
   const h0 = await m(c.id);
+  await page.evaluate((id) => { const k = document.getElementById(id); if (k.querySelector('.text-block')) return; const keep = window._activeFrame; window._activeFrame = k; window.addTextBlock('body'); window._activeFrame = keep; }, c.id);   // 장면: 칸 A1 에 글 하나(없으면)
+  expect(await page.evaluate((id) => !!document.getElementById(id).querySelector(':scope > .text-block'), c.id), '[전제] 칸 A1 안 글 블럭').toBe(true);
   const tid = await growText(page, `document.getElementById('${c.id}').querySelector('.text-block')`); await frames2(page);
   const h1 = await m(c.id);
   const r = { same: JSON.stringify(h1) === JSON.stringify(h0), ...(await clipped(page, tid, '[data-grid-cell="true"], .frame-block[data-layout="grid"]')) };
