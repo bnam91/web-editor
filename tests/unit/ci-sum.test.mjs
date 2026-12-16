@@ -21,6 +21,8 @@ test('CS1 unit 샤드 둘 = 수 합 · 실패 이름(파일) · rc 1 · 끝 줄 
   assert.match(r.stdout, /MACHINE=gh-ubuntu · sha=abc123\n$/);
   assert.equal(r.status, 1);
   assert.equal(run(['unit', 'm', 's', path.join(d, '1.xml')]).status, 0, '초록 한 조각 = rc 0');
+  fs.writeFileSync(path.join(d, '3.xml'), unitXml(3, ['파일없음']).replace(' file="/r/tests/unit/b.test.mjs"', ''));
+  assert.match(run(['unit', 'm', 's', path.join(d, '3.xml')]).stdout, /^✖ 파일없음$/m, 'node 22 꼴(file= 없음)에 빈 괄호');
 });
 test('CS2 dom(playwright JUnit) 뿌리 수 · 못 읽은 조각 ⇒ rc 3(못 잰다 ≠ 통과) · 조각 0 ⇒ rc 3', () => {
   const d = mkTmpRoot('ci-sum-');

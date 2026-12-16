@@ -19,7 +19,7 @@ function readUnit(xml) {
   const c = (k) => { const m = new RegExp(`<!-- ${k} (\\d+) -->`).exec(xml); return m ? Number(m[1]) : null; };
   const n = { tests: c('tests'), pass: c('pass'), fail: c('fail'), skip: c('skipped'), cancelled: c('cancelled') };
   if (Object.values(n).some((v) => v === null)) return null;
-  const failed = [...xml.matchAll(/<testcase\b([^>]*[^/])>\s*<failure\b/g)].map((m) => `${attr(m[1], 'name')} (${path.basename(attr(m[1], 'file'))})`);
+  const failed = [...xml.matchAll(/<testcase\b([^>]*[^/])>\s*<failure\b/g)].map((m) => { const f = attr(m[1], 'file'); return f ? `${attr(m[1], 'name')} (${path.basename(f)})` : attr(m[1], 'name'); });   // node 22 JUnit 엔 file= 이 없다(25 엔 있다 · CI 49863613617 실측)
   return { ...n, failed };
 }
 function readDom(xml) {
