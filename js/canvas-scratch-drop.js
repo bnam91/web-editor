@@ -176,6 +176,9 @@ function _classifyDrop(clientX, clientY) {
     fgCell = fgHost ? [...fgHost.children].find((k) => { if (!window.isFrameGridCell?.(k)) return false; const r = k.getBoundingClientRect(); return clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom; }) || null : null;
   }
   if (fgCell && fgCell.closest('#canvas-scaler')) {
+    /* #143b(지디 판) — 칸 안 «에셋 위» = 그 에셋 그림 바꿈(케이스 A 와 같은 replace · 테두리 포함) · 칸 속도 포인터를 안 받아(칸 안 고름) 케이스 A 가 못 봤다 → 점 아래 에셋을 사각형으로 · 고름 상관 0 · 겹치면 DOM 뒤(위에 그려진) 것 */
+    const under = [...fgCell.querySelectorAll('.asset-block')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom; }).pop();
+    if (under) return { kind: 'replace', ab: under };
     const cellSec = fgCell.closest('.section-block');
     if (cellSec) return { kind: 'insert', sec: cellSec, inner: fgCell, after: window.getDragAfterElement?.(fgCell, clientY) ?? null };
   }
