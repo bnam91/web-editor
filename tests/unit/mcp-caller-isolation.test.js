@@ -18,7 +18,7 @@ srv.setProjectOps({
 });
 
 test.before(async () => {
-  const r = await srv.startMcpServer({ port: 9412, onActiveProject: () => _active });
+  const r = await srv.startMcpServer({ strictPort: true, port: 9412, onActiveProject: () => _active });
   PORT = r.port; TOKEN = srv.getToken();
 });
 test.after(async () => { try { await srv.stopMcpServer(); } catch (_) {} });

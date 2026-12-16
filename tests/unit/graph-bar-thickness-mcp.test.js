@@ -31,7 +31,7 @@ test.before(async () => {
     updateGraphBlock: async (a) => { SEEN.push(['update', a]); return { ok: true, blockId: a.blockId }; },
     addGraphBlock: async (a) => { SEEN.push(['add', a]); return { ok: true, blockId: 'grb_t' }; },
   });
-  started = await srv.startMcpServer({ port: 9412, onActiveProject: () => 'proj_1000000000001' });
+  started = await srv.startMcpServer({ strictPort: true, port: 9412, onActiveProject: () => 'proj_1000000000001' });
   assert.ok(Number.isInteger(started.port) && started.port > 0);
   assert.equal((await call('open_project', { projectId: 'proj_1000000000001' })).ok, true);
 });
