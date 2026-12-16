@@ -5,6 +5,7 @@
  * 단언(1440 · 패널 기본 폭 · 손 0):
  *   칩 꼴이면 — 칩 7(H1 … Label) 다 있음 · 칩마다 글 안 잘림(scrollWidth ≤ clientWidth) · ★끝 칩 = 다 보임(오른끝 ≤ 묶음 오른끝 · ≤ 패널 몸 보이는 오른끝)
  *   드롭다운 꼴(golden-0915-text-f3 K 목표 · select#txt-kind)로 바뀌었으면 — 갈래 7 다 있음 · 닫힌 칸 폭 ≥ 제 긴 갈래 폭(flex none 폭) = 고침 길 둘 다 받음
+ * ★덧(탑 261217 · 8910 정답 = 09 kindRow select · 06 꼴): 라벨 묶음이 드롭다운 꼴이면 — 갈래 = 글 꼴 7 + Tags 다 · 값 = Tags 고름 · 고르개 통째 흐림(aria-disabled true · title = LG_NA.kind «태그 묶음은 글 블럭 종류로 바꿀 수 없어요») · 줄 라벨 «Text style»
  * [양성대조] 끝 칩 글을 길게 심고 묶음 overflow hidden → 끝 칩 «잘림/밖» 으로 잡힘(잼이 잘림을 볼 줄 앎 · 앞 판 «묶음 좁힘» = 칩이 같이 줄어 못 잡음)
  * 앱 손 0 · 고정 대기 0(rAF · waitForFunction 만)
  */
@@ -14,8 +15,9 @@ const { bootApp } = require('./_root-harness.js');
 const raf = (p, n = 2) => p.evaluate((n) => new Promise((r) => { let i = 0; const f = () => (++i >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); }), n);
 const KIND_V = ['tb-h1', 'tb-h2', 'tb-h3', 'tb-body', 'tb-caption', 'tb-bullet', 'tb-label'];
 const KIND_T = ['H1', 'H2', 'H3', 'Body', 'Cap', 'Bullet', 'Label'];
-const CASES = [   // [이름, 넣는 식, 블럭 꼴, 묶음 id, 바라는 칩 글]
-  ['라벨 묶음 · 빨', 'addLabelGroupBlock()', '.label-group-block', 'lg-kind-group', [...KIND_T, 'Tags']],
+const LG_SEL = { value: 'Tags', dis: true, title: '태그 묶음은 글 블럭 종류로 바꿀 수 없어요', label: 'Text style' };   // 8910 09 kindRow 정답(드롭다운 꼴일 때만 잼)
+const CASES = [   // [이름, 넣는 식, 블럭 꼴, 묶음 id, 바라는 칩 글, 드롭다운 꼴 덧 기대]
+  ['라벨 묶음 · 빨', 'addLabelGroupBlock()', '.label-group-block', 'lg-kind-group', [...KIND_T, 'Tags'], LG_SEL],
   ['글 H1 · 지킴', "addTextBlock('h1')", '.text-block', 'txt-kind-group', KIND_T],
   ['글 Body · 지킴', "addTextBlock('body')", '.text-block', 'txt-kind-group', KIND_T],
 ];
@@ -48,23 +50,26 @@ const measure = (page, gid) => page.evaluate((gid) => {
   const body = g.closest('.panel-body') || document.getElementById('panel-right'), br = body.getBoundingClientRect(), gr = g.getBoundingClientRect();
   const bodyRight = br.left + body.clientWidth;   // 세로 스크롤바 뺀 보이는 오른끝
   if (sel) { const got = sel.offsetWidth; sel.style.flex = 'none'; const nat = sel.offsetWidth; sel.style.flex = '';
-    return { form: 'select', vals: [...sel.options].map((o) => o.value), txt: [...sel.options].map((o) => o.textContent.trim()), got, nat }; }
+    const row = g.closest('.prop-row') || g.parentElement, lab = [...row.querySelectorAll('.prop-label, .prop-field-label')].map((e) => e.textContent.trim()).filter(Boolean)[0] || '';
+    return { form: 'select', vals: [...sel.options].map((o) => o.value), txt: [...sel.options].map((o) => o.textContent.trim()), got, nat,
+      selTxt: sel.selectedOptions[0]?.textContent.trim() || '', dis: sel.getAttribute('aria-disabled') === 'true' || sel.disabled, title: sel.title || g.title || '', label: lab }; }
   const chips = [...g.querySelectorAll('.prop-type-btn')], last = chips[chips.length - 1], lr = last?.getBoundingClientRect();
   return { form: 'chips', vals: chips.map((c) => c.dataset.cls || c.textContent.trim()), txt: chips.map((c) => c.textContent.trim()),
     cut: chips.filter((c) => c.scrollWidth > c.clientWidth + 0.5).map((c) => `${c.textContent.trim()} ${c.scrollWidth}>${c.clientWidth}`),
     lastR: lr ? +lr.right.toFixed(1) : null, groupR: +gr.right.toFixed(1), bodyR: +bodyRight.toFixed(1), panelW: Math.round(br.width) };
 }, gid);
 const verdict = (m, want) => (m.form === 'select'
-  ? { all: KIND_V.every((v) => m.vals.includes(v)), fit: m.got + 0.5 >= m.nat }
+  ? { all: want.every((t) => m.txt.includes(t)) || KIND_V.every((v) => m.vals.includes(v)) && want.filter((t) => !KIND_T.includes(t)).every((t) => m.txt.includes(t)), fit: m.got + 0.5 >= m.nat }
   : { all: m.txt.join() === want.join(), cut: m.cut, lastIn: m.lastR != null && m.lastR <= Math.min(m.groupR, m.bodyR) + 0.5 });
 
-for (const [name, add, cls, gid, want] of CASES) {
+for (const [name, add, cls, gid, want, selWant] of CASES) {
   test(`#344 ★${name} — Component 프리셋 탭 줄(#${gid}) 끝 탭 다 보임 · 1440 · 패널 기본 폭`, async ({ page }) => {
     const errs = await open(page, add, cls, gid);
     const m = await measure(page, gid), v = verdict(m, want), info = JSON.stringify(m);
     if (m.form === 'select') {
       expect.soft(v.all, `★드롭다운 꼴 — 갈래(H1…Label) 다 ${info}`).toBe(true);
       expect.soft(v.fit, `★드롭다운 꼴 — 닫힌 칸 폭 ${m.got} ≥ 제 긴 갈래 폭 ${m.nat}(글 안 잘림)`).toBe(true);
+      if (selWant) expect.soft({ value: m.selTxt, dis: m.dis, title: m.title, label: m.label }, `★드롭다운 꼴(8910 09 kindRow) — 값 Tags · 통째 흐림 + 까닭 title · 라벨 Text style ${info}`).toEqual(selWant);
     } else {
       expect.soft(v.all, `★칩 ${want.length} 다 있음(${want.join('·')}) ${info}`).toBe(true);
       expect.soft(v.cut, `★칩 글 안 잘림(scrollWidth ≤ clientWidth) ${info}`).toEqual([]);
@@ -75,6 +80,12 @@ for (const [name, add, cls, gid, want] of CASES) {
         const lr = last.getBoundingClientRect(), gr = g.getBoundingClientRect(), cut = last.scrollWidth > last.clientWidth + 0.5 || lr.right > gr.right + 0.5;
         last.textContent = t0; g.style.cssText = old; return cut; }, gid);
       expect(pc, '[양성대조] 끝 칩 글 길게 심으면 잘림/밖으로 잡힘').toBe(true);
+      /* [양성대조 · 드롭다운 덧] 틀린 드롭다운(값 H1 · 흐림 0 · 라벨 0)을 잠깐 심으면 덧 단언이 다름을 잡아야 · 되돌림 */
+      if (selWant) { const pm = await page.evaluate((gid) => { const g = document.getElementById(gid), old = g.innerHTML;
+          g.innerHTML = '<select class="prop-select"><option>H1</option><option>Tags</option></select>'; return old; }, gid);
+        const mm = await measure(page, gid);
+        await page.evaluate(([gid, old]) => { document.getElementById(gid).innerHTML = old; }, [gid, pm]);
+        expect({ value: mm.selTxt, dis: mm.dis, title: mm.title, label: mm.label }, '[양성대조] 틀린 드롭다운 = 덧 단언이 다름 잡음').not.toEqual(selWant); }
     }
     expect.soft(errs, `화면 오류 0 ${errs.join(' | ')}`).toEqual([]);
   });
