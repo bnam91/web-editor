@@ -20,7 +20,8 @@ const { bootApp } = require('./_root-harness.js');
 const ITEM_KEY = 'padYShift';   // ★지디 판 ⓑ 갈음(탑-b): 표식 = 스크래치 아이템마다(IndexedDB ScratchPadDB/scratch 아이템 쪽) · 페이지 키 아님
 /* IndexedDB 아이템 레코드에서 그 아이템(id)의 ITEM_KEY 있음 — 쓰기는 늦을 수 있어 3초까지 다시 봄(고정 대기 0 · 없으면 false) */
 const markOf = (page, id = 'sc336') => page.waitForFunction(async ({ id, K }) => {
-  const db = await new Promise((r, j) => { const q = indexedDB.open('ScratchPadDB'); q.onsuccess = () => r(q.result); q.onerror = () => j(q.error); });
+  const db = await new Promise((r) => { const q = indexedDB.open('ScratchPadDB'); q.onupgradeneeded = (e) => e.target.transaction.abort(); q.onsuccess = () => { const d = q.result; if (d.objectStoreNames.contains('scratch')) r(d); else { d.close(); r(null); } }; q.onerror = () => r(null); });
+  if (!db) return false;
   const all = await new Promise((r) => { const q = db.transaction('scratch').objectStore('scratch').getAll(); q.onsuccess = () => r(q.result || []); q.onerror = () => r([]); });
   db.close(); const hit = (o) => { if (!o || typeof o !== 'object') return false; if (o.id === id && Object.prototype.hasOwnProperty.call(o, K)) return true; return Object.values(o).some(hit); };
   return all.some(hit); }, { id, K: ITEM_KEY }, { timeout: 3000, polling: 100 }).then(() => true, () => false);
@@ -58,12 +59,12 @@ async function open(page, { padY = null, pagePadY = null, old = true, json = nul
   const out = await page.evaluate(async ({ padY, pagePadY, old, json, K }) => {
     let d = JSON.parse(json ?? window.serializeProject());
     if (old) {   // 옛 문서 = 아이템 표식(IndexedDB) 걷음
-      const db = await new Promise((r, j) => { const q = indexedDB.open('ScratchPadDB'); q.onsuccess = () => r(q.result); q.onerror = () => j(q.error); });
-      await new Promise((r) => { const tx = db.transaction('scratch', 'readwrite'), st = tx.objectStore('scratch');
+      const db = await new Promise((r) => { const q = indexedDB.open('ScratchPadDB'); q.onupgradeneeded = (e) => e.target.transaction.abort(); q.onsuccess = () => { const d = q.result; if (d.objectStoreNames.contains('scratch')) r(d); else { d.close(); r(null); } }; q.onerror = () => r(null); });
+      if (db) await new Promise((r) => { const tx = db.transaction('scratch', 'readwrite'), st = tx.objectStore('scratch');
         const strip = (o) => { if (!o || typeof o !== 'object') return; delete o[K]; Object.values(o).forEach(strip); };
         st.openCursor().onsuccess = (e) => { const c = e.target.result; if (!c) return; const v = c.value; strip(v); c.update(v); c.continue(); };
         tx.oncomplete = r; tx.onerror = r; tx.onabort = r; });
-      db.close();
+      db?.close();
     }
     const set = (ps, v) => { if (ps && typeof ps === 'object' && v != null) ps.padY = v; };
     if (padY != null) { set(d.pageSettings, padY); (d.pages || []).forEach((p) => set(p.pageSettings, padY)); }
@@ -101,6 +102,9 @@ test('R3 ★새 문서(지금 앱 · padY 32 에서 둠) = 아이템 표식(padY
   const t0 = (await gap(page)).top; const s0 = await page.evaluate(() => window.serializeProject());
   const s1 = await open(page, { old: false, json: s0 }); const t1 = (await gap(page)).top;
   const mark = await markOf(page);
+  const keys = await page.evaluate(async () => { const db = await new Promise((r) => { const q = indexedDB.open('ScratchPadDB'); q.onupgradeneeded = (e) => e.target.transaction.abort(); q.onsuccess = () => r(q.result.objectStoreNames.contains('scratch') ? q.result : null); q.onerror = () => r(null); });
+    if (!db) return 'no-db'; const k = await new Promise((r) => { const q = db.transaction('scratch').objectStore('scratch').getAllKeys(); q.onsuccess = () => r(q.result.map(String)); q.onerror = () => r([]); }); db.close(); return k; });
+  console.log('#336 R3 IDB 키', JSON.stringify(keys));   // 진단: 잼이 스크래치를 IDB 에 쓰는지(안 쓰면 표식 단언은 고친 뒤에도 빨)
   console.log('#336 R3', t0, t1, mark, s0.length, s1.length);
   expect({ mark, top: t1, same: s1 === s0 }, '★R3 새 문서 = 표식 있음 · 손 0').toEqual({ mark: true, top: t0, same: true });
   expect(errs).toEqual([]);
