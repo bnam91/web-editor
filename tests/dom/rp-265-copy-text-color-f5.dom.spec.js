@@ -109,9 +109,26 @@ for (const wrap of [true, false]) {
 test('#265 ⓐ ★글 일부 <font color> + 선택 없이 우측 hex = 글자 다 새 색(한 색)', async ({ page }) => {
   const { errs, rid } = await sourceScene(page, 'part');
   const before = await seen(page, rid);
-  expect(before.sort(), '[전제] 보이는 글 색 둘 = 블럭 색 + 부분 font 색').toEqual(['rgb(244, 243, 243)', 'rgb(60, 254, 1)'].sort());
+  expect({ n: before.length, part: before.includes('rgb(60, 254, 1)') }, `[전제] 보이는 글 색 둘 = 글 기본색 + 부분 font 색 ${JSON.stringify(before)}`).toEqual({ n: 2, part: true });   /* v4: 글 기본색 = .tb-h3 계산값(51,51,51 · 블럭 style color 아님) — 첫 판 전제가 그 값을 잘못 박았음 */
   await clickBlock(page, rid);
   await hex(page, 'CC2929');
   expect.soft(await seen(page, rid), `★선택 없이 글 색 = 글자 다 rgb(204, 41, 41)(전 ${JSON.stringify(before)})`).toEqual(['rgb(204, 41, 41)']);
+  expect.soft(errs, errs.join(' | ')).toEqual([]);
+});
+
+/* ── #265 선택 범위(지디 앞 판 · 탑 261217): 범위 안 글자 = 새 색이 보여야 — 글 «일부»만 <font color> 든 글에서 글 전체를 «선택 범위»로 잡고 우측 hex
+ *   (= _applyColorSpanToRange 길) → «고디터»(안쪽 font 초록)까지 새 색 · 지금 = 안쪽 font[color] 가 남아 초록 */
+test('#265 ★선택 범위 = 글 전체 · 글 일부 <font color> 든 글 → 우측 hex = 범위 안 글자 다 새 색', async ({ page }) => {
+  const { errs, rid } = await sourceScene(page, 'part');
+  const before = await seen(page, rid);
+  expect(before.includes('rgb(60, 254, 1)'), `[전제] 부분 font 초록 보임 ${JSON.stringify(before)}`).toBe(true);
+  await clickBlock(page, rid);
+  const c = page.locator(`#${rid} [class^="tb-"]`); const b = await c.boundingBox();
+  await page.mouse.dblclick(b.x + b.width / 2, b.y + b.height / 2);
+  await expect.poll(() => page.evaluate((i) => { const a = document.activeElement; return !!a && a.isContentEditable && document.getElementById(i).contains(a); }, rid), { message: '[전제] 글 편집 들어감' }).toBe(true);
+  await page.keyboard.press('ControlOrMeta+a');
+  await expect.poll(() => page.evaluate(() => getSelection().toString()), { message: '[전제] 범위 = 글 전체' }).toBe(WORDS);
+  await hex(page, 'CC2929');
+  expect.soft(await seen(page, rid), `★범위 안 글자 다 rgb(204, 41, 41)(전 ${JSON.stringify(before)})`).toEqual(['rgb(204, 41, 41)']);
   expect.soft(errs, errs.join(' | ')).toEqual([]);
 });
