@@ -27,7 +27,7 @@ const selInfo = (page, id) => page.evaluate((id) => {
 }, id);
 /* 글 블럭 상태 = 글 칸 꼴 클래스 · data-type · 저장 키(블럭·글 칸 dataset 열쇠) */
 const txtState = (page) => page.evaluate((V) => {
-  const tb = window.__gT, c = tb.querySelector(V.map((v) => '.' + v).join(','));
+  const tb = window.__gT, c = tb.querySelector('.tb-bubble') || tb.querySelector(V.map((v) => '.' + v).join(','));   // 말풍선 글 칸 = .tb-bubble(꼴 클래스 없이 시작 · 고르면 여기 붙음 = setTextTypeClass)
   return { cls: c ? V.filter((v) => c.classList.contains(v)) : null, tag: c?.tagName || null, type: tb.dataset.type || null,
     keys: Object.keys(tb.dataset).sort(), ckeys: c ? Object.keys(c.dataset).sort() : null };
 }, KIND_V);
@@ -37,7 +37,7 @@ for (const [nn, add, to] of [['06', "addTextBlock('label')", 'tb-h2'], ['11', "a
   test(`K${nn} — Kind 줄 = «Text style» select(#txt-kind · kindSelectRowHTML) · 골라진 = 지금 꼴 · 고르면 옛 칩과 같은 결과`, async ({ page }) => {
     await openBlock(page, add, 'text-block');
     const s0 = await txtState(page);
-    expect(s0.cls?.length, `[전제] ${nn} 글 칸 꼴 클래스 하나`).toBe(1);
+    expect(s0.cls?.length, `[전제] ${nn} 글 칸 꼴 클래스 ${nn === '11' ? '0(말풍선 .tb-bubble)' : '하나'}`).toBe(nn === '11' ? 0 : 1);
     const k = await selInfo(page, 'txt-kind');
     expect(k, `★${nn} #txt-kind 있음`).not.toBeNull();
     expect({ tag: k.tag, sel: k.sel, sec: k.sec, inGroup: k.inGroup, aria: k.aria, label: k.label, vis: k.vis }, `★${nn} #txt-kind = select.prop-select · kind 절 · #txt-kind-group 안 · aria·라벨 «Text style» · 보임`)
@@ -56,8 +56,8 @@ for (const [nn, add, to] of [['06', "addTextBlock('label')", 'tb-h2'], ['11', "a
       .toEqual({ cls: [to], type: 'heading', keys: s0.keys.includes('type') ? s0.keys : [...s0.keys, 'type'].sort(), ckeys: s0.ckeys });
     expect((await selInfo(page, 'txt-kind'))?.cur, `★${nn} 다시 그린 패널 골라진 = ${blank ? '«—»(말풍선 켜진 꼴 0)' : to}`).toBe(blank ? '' : to);
     await page.evaluate(() => window.undo()); await raf(page);
-    expect(await page.evaluate((V) => { const tb = document.getElementById(window.__gT.id), c = tb?.querySelector(V.map((v) => '.' + v).join(',')); return c ? V.filter((v) => c.classList.contains(v)) : null; }, KIND_V),
-      `★${nn} ⌘Z 한 걸음 = 앞 꼴 ${s0.cls[0]}`).toEqual(s0.cls);
+    expect(await page.evaluate((V) => { const tb = document.getElementById(window.__gT.id), c = tb?.querySelector('.tb-bubble') || tb?.querySelector(V.map((v) => '.' + v).join(',')); return c ? V.filter((v) => c.classList.contains(v)) : null; }, KIND_V),
+      `★${nn} ⌘Z 한 걸음 = 앞 꼴 ${s0.cls[0] || '없음(말풍선)'}`).toEqual(s0.cls);
   });
 }
 
