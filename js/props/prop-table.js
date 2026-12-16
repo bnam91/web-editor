@@ -476,7 +476,6 @@ export function showTableProperties(block) {
       <div class="prop-row">
         <span class="prop-label">병합</span>
         <input type="text" class="prop-input" id="tbl-merge-headers" placeholder="0:2,3:2" value="${curMergesStr}" title="헤더 가로 병합 (start:span, 0-base) · 쉼표구분. 예) 0:2,3:2 = 첫 2칸 + 4~5칸 그룹(col0~1, col3~4)" style="flex:1 1 0;min-width:0;font-size:11px;height:24px;background:#1a1a1a;color:#e5e5e5;border:1px solid #333;border-radius:4px;padding:0 8px;">
-        <button id="tbl-merge-headers-clear" style="height:24px;flex:0 0 auto;padding:0 10px;font-size:11px;white-space:nowrap;background:#262626;color:#e5e5e5;border:1px solid #333;border-radius:4px;cursor:pointer;line-height:1;box-sizing:border-box;">지우기</button>
       </div>
       <div class="prop-row">
         <span class="prop-label">정렬</span>
@@ -626,10 +625,7 @@ export function showTableProperties(block) {
   };
   const mergeInput = document.getElementById('tbl-merge-headers');
   mergeInput?.addEventListener('change', e => _applyMergeInput(e.target.value));
-  document.getElementById('tbl-merge-headers-clear')?.addEventListener('click', () => {
-    if (mergeInput) mergeInput.value = '';
-    _applyMergeInput('');
-  });
+  /* #216 — 옛 [지우기] 단추 걷음(빈 칸 change = 말없이 풂 · 본문 칸 풀기 = ⌘M) */
 
   /* 컬럼 비율 */
   const ratioInput = document.getElementById('tbl-col-ratio');
