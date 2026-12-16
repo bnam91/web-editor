@@ -720,11 +720,13 @@ export function frameGridCopyCells() {
 }
 /* ══ #277 T5-15628-03(지디 판 ⑤) — 행 머리띠 고름 = 행 통째 복사·잘라내기 · 붙이기 = 고른 행 «아래» 새 행 · 섹션만 고름 = 새 그리드(1행)
    클립 = 칸 범위와 같은 _fgClip(kind 'row' · 열 track·행 track 같이) · «최신» 잣대도 같음 · 이력 = ⌘Z 한 번
-   shortcut: 행을 걸친 합친 칸(rs>1)은 그 행 몫 한 칸(rs 1)으로 담음 · 열 머리띠 = 길 없음(적기만 · 지디 판) */
+   합친 칸이 걸친 행 = 막고 알림(지디 판 · 아래 머리) · 열 머리띠 = 길 없음(적기만 · 지디 판) */
 const _rowBand = () => { const b = frameGridBandSel(); return b && b.axis === 'row' && b.host.classList.contains('selected') ? b : null; };   // 머리띠 = 그 그리드가 지금 골라져 있을 때만
 export function frameGridCopyRow({ cut = false, band = null } = {}) {   // band = #278 머리띠 메뉴가 연 그 행(메뉴 누름 사이 고름이 풀려도)
   const b = band || _rowBand(); if (!b) return false;
   const host = b.host, g = readFrameGrid(host), i = b.i;
+  /* #277 덧(지디 판 · #74 «막고 알림» 꼴) — 합친 칸(rs·cs > 1)이 걸친 행 = 복사·잘라내기 0 · 클립(_fgClip·시스템) 0 · 이력 0 · 칸 그대로 · 참 = 사건 먹음(그리드 통째 복사로 안 샘) */
+  if (g.cells.some((k) => i >= k.r && i < k.r + k.rs && (k.rs > 1 || k.cs > 1))) { window.showToast?.('합친 칸이 걸친 행은 아직 복사할 수 없어요'); return true; }
   const items = g.cells.filter((k) => i >= k.r && i < k.r + k.rs).map((k) => ({ ..._cellItem(k, k.r, 0), dr: 0, rs: 1 }));
   _fgClip = { kind: 'row', h: 1, w: g.cols.length, items, cols: g.cols.slice(), row: g.rows[i], colGap: g.colGap, rowGap: g.rowGap };
   const txt = (el) => [...el.querySelectorAll('.text-block')].map((t) => t.innerText.trim()).filter(Boolean).join(' ').replace(/[\t\r\n]+/g, ' ');
