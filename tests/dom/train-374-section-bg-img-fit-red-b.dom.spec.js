@@ -18,6 +18,20 @@ require('./_ng-admin.js');
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 const TABLE = { fill: { size: 'cover', repeat: 'no-repeat' }, fit: { size: 'contain', repeat: 'no-repeat' }, crop: { size: 'cover', repeat: 'no-repeat' }, tile: { size: 'auto', repeat: 'repeat' } };
 const frames2 = (page) => page.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
+/* 칸 고름 = 진짜 클릭 둘(탑-b ① · 지디 판 · #82): 그리드 먼저 → 같은 칸 빈 자리 둘째(더블클릭 묶임 0 · clickCount 1) · 점 임자 = 그 칸(안) 전제 · ≤3 */
+async function realPickCell(page, id) {
+  const on = () => page.evaluate((id) => document.getElementById(id).classList.contains('selected') || (document.querySelector('#panel-right .prop-block-id')?.textContent || '').includes(id), id);
+  const log = [];
+  for (let i = 0; i < 3 && !(await on()); i++) {
+    const pt = await page.evaluate((id) => { const k = document.getElementById(id); const r = k.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const e = document.elementFromPoint(x, y); return { x, y, own: !!e && (e === k || k.contains(e)), hit: e ? (e.id || String(e.className).slice(0, 40)) : null }; }, id);
+    expect(pt.own, `[전제] 점 임자 = 칸 ${id}(지금 ${pt.hit})`).toBe(true);
+    await page.mouse.click(pt.x, pt.y, { clickCount: 1 }); await frames2(page); await frames2(page);
+    log.push(await page.evaluate(() => { const x = document.querySelector('#canvas .selected'); return x ? String(x.id || x.className).slice(0, 40) : null; }));
+  }
+  console.log('realPickCell', id, JSON.stringify(log));
+  expect(await on(), '[전제] 칸 고름(첫 = 그리드 · 둘째 = 칸) · 칸 .selected / 패널 머리 = 칸 id').toBe(true);
+}
 async function scene(page) {
   await page.setViewportSize({ width: 1600, height: 1200 });
   const errs = await bootApp(page);
@@ -44,10 +58,7 @@ async function pickSection(page) {
 async function pickCell(page) {
   await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; document.getElementById('c374').scrollIntoView({ block: 'center', behavior: 'instant' }); }); await frames2(page);
   const p = await page.evaluate(() => { const r = document.getElementById('c374').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
-  for (let i = 0; i < 3 && !(await page.evaluate(() => window._activeFrame?.id === 'c374')); i++) { await page.mouse.click(p.x, p.y); await frames2(page); }
-  if (!(await page.evaluate((id) => window._activeFrame?.id === id, 'c374'))) await page.evaluate((id) => { window.deselectAll(); const k = document.getElementById(id); k.classList.add('selected'); window._activeFrame = k; window.showFrameProperties(k); }, 'c374');   // 진짜 클릭이 칸에 안 닿으면(헤드리스) 집안 꼴 pickOnly(frame-grid-p2b) — 고름 길은 이 시험 몫 아님
-  await frames2(page);
-  expect(await page.evaluate(() => window._activeFrame?.id === 'c374'), '[전제] 칸 고름(첫 = 그리드 · 둘째 = 칸)').toBe(true);
+  await realPickCell(page, 'c374');
   await rpTab(page, 'design'); await frames2(page);
   return '#ss-bg-color';
 }
