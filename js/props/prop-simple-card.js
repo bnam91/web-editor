@@ -1,7 +1,7 @@
 // prop-simple-card.js
 // prop-canvas.js에서 분리: 심플 카드 블록 프로퍼티 패널 (showSimpleCardProperties + _escHtml)
 import { propPanel } from '../globals.js';
-import { blockHeaderHTML, discSecOpen, discSecToggle, wireDisclosureSection, disclosureSectionHtml, checkHTML, wireCheck, setFieldOff, setCtlOff } from './_helpers.js';
+import { blockHeaderHTML, discSecOpen, discSecToggle, wireDisclosureSection, disclosureSectionHtml, checkHTML, wireCheck, setFieldOff, setCtlOff, RESET_ICON_SVG } from './_helpers.js';
 import { renderPanel, sec, expandSection, scopeChipsHTML, hintHTML, selectionColorsSectionHTML, compTabInScope } from './_panel-frame.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A2)
 /* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
@@ -216,7 +216,7 @@ function showSimpleCardProperties(block, expandCardArg) {
   const w         = parseInt(block.dataset.canvasW)  || 360;
   const h         = parseInt(block.dataset.canvasH)  || 480;
   const radius    = parseInt(block.dataset.radius)   || 12;
-  const imgRatio  = parseInt(block.dataset.imgRatio) ?? 76;
+  const imgRatio  = parseInt(block.dataset.imgRatio) || 76;   // #207 샤샤 8 — NaN 이면 글 칸이 «NaN:NaN»
   const textHide   = block.dataset.textHide === 'true';
   const isTextBgTransparent = block.dataset.textBg === 'transparent';
   const textBgLast = block.dataset.textBgLast || '#f5f5f5';
@@ -442,8 +442,8 @@ ${disclosureSectionHtml(`cvb-card-text-head-${i}`, `Text <span class="cvb-card-m
         w: { id: 'cvb-w', min: 100, max: 1200, value: w },
         h: { id: 'cvb-h', min: CVB_H_MIN, max: CVB_H_MAX, value: h } })}
       <div class="prop-row" style="gap:var(--ui-space-1_5);">
-        <span class="prop-label" title="Image : text">Image ratio</span><input type="text" class="prop-input" id="cvb-img-ratio" placeholder="1:1" title="이미지:글 — 예: 1:2 → 33% · 20~90% 밖은 가까운 끝" aria-label="Image ratio" value="${imgRatio}:${100 - imgRatio}" style="flex:1 1 0;min-width:0;font-size:var(--ui-fs-base);height:var(--ui-input-h);">
-      <button type="button" class="prop-action-btn secondary" id="cvb-img-ratio-reset" title="모든 열 같은 너비(옛 그리드 «균등»)" style="height:var(--ui-input-h);padding:0 var(--ui-space-2);flex:0 0 auto;">균등</button>
+        <span class="prop-label" title="Image : text">Image ratio</span><input type="text" class="prop-input" id="cvb-img-ratio" placeholder="1:1" title="Image : text — e.g. 1:2 → 33% · outside 20–90% snaps to the nearest end" aria-label="Image ratio" value="${imgRatio}:${100 - imgRatio}" style="flex:1 1 0;min-width:0;font-size:var(--ui-fs-base);height:var(--ui-input-h);">
+      <button type="button" class="prop-icon-btn" data-part="end-slot" id="cvb-img-ratio-reset" title="Even split — image : text 50:50" aria-label="Even split — image : text 50:50">${RESET_ICON_SVG}</button>
       </div>` + (iconMode ? `
       ${layoutSlotNumberHTML({ id: 'cvb-icon-size-number', label: 'Icon size', value: iconScale, min: 10, max: 90 })}` : '')),
       sec('layout', `
