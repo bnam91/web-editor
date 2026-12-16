@@ -1,7 +1,7 @@
 /* rp-235-icon-y-type-f4 — #235 T2-15510-07 아이콘글 Icon Y 칸 타자(미카사 헤드리스 재현 084315ed · 5 번 중 «2 Enter» 1 번만 빨 · 탑 261216 · 앱 0 · 바탕 train f3792e0ff)
  *   Y1 [빨?] Icon Y 칸 #itb-dy-number 진짜 누름 → ⌘A → «2» → Enter = 칸 2 · dataset.itbDy 2(적용) — 흔들림이면 ×20 에 몇 번
  *   YC [대조] 같은 길 «10» Enter = 칸 10 · itbDy 10
- *   Y2 [빨] (지디 ⓑ 덧) 칸 진짜 누름 → ↑ 세 번(1 씩 · 자석 ±3 안) → blur(패널 머리 누름) = 칸 3 · itbDy 3 그대로(0 아님) */
+ *   Y2 [빨] (지디 ⓑ 덧) 칸 진짜 누름 → ↑ 세 번(칸 step 씩 · Icon Y = 0.1 → 0.3 · 자석 ±3 안) → blur(패널 머리 누름) = 칸·itbDy = 3×step 그대로(0 아님) */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 const { rpTab } = require('./_comp-tab.js');
@@ -23,7 +23,7 @@ async function typeDy(page, v) {
 }
 test('Y1 [빨?] #235 Icon Y ⌘A «2» Enter = 칸 2 · 적용', async ({ page }) => { const { errs, r } = await typeDy(page, '2'); expect(r, `#235 «2» Enter 뒤(${JSON.stringify(r)})`).toEqual({ field: '2', ds: '2' }); expect(errs, errs.join(' | ')).toEqual([]); });
 test('YC [대조] Icon Y ⌘A «10» Enter = 칸 10 · 적용', async ({ page }) => { const { errs, r } = await typeDy(page, '10'); expect(r, `[대조] «10» Enter 뒤(${JSON.stringify(r)})`).toEqual({ field: '10', ds: '10' }); expect(errs, errs.join(' | ')).toEqual([]); });
-test('Y2 [빨] #235 Icon Y ↑ 세 번 → blur = 칸 3 · 적용 3(자석 범위 안 · 0 아님)', async ({ page }) => {
+test('Y2 [빨] #235 Icon Y ↑ 세 번 → blur = 칸 3×step · 적용(자석 범위 안 · 0 아님)', async ({ page }) => {
   const errs = await boot(page); const id = await add(page, 'window.addIconTextBlock()', '#canvas .icon-text-block'); await openItb(page, id); await f2(page);
   for (const t of ['component', 'design']) { if (await page.locator('#panel-right #itb-dy-number').count() && await page.locator('#panel-right #itb-dy-number').isVisible()) break; await rpTab(page, t); await f2(page); }
   const f = page.locator('#panel-right #itb-dy-number'); await f.scrollIntoViewIfNeeded();
@@ -35,7 +35,8 @@ test('Y2 [빨] #235 Icon Y ↑ 세 번 → blur = 칸 3 · 적용 3(자석 범�
   const h = await page.evaluate(() => { const r = document.querySelector('#panel-right .prop-block-name, #panel-right .prop-block-label')?.getBoundingClientRect(); return r ? [r.left + r.width / 2, r.top + r.height / 2] : null; });
   expect(h, '[전제] 패널 머리(blur 누를 자리)').not.toBeNull();
   await page.mouse.click(h[0], h[1]); await f2(page);
-  const r = await page.evaluate((i) => ({ field: document.getElementById('itb-dy-number')?.value ?? null, ds: document.getElementById(i).dataset.itbDy ?? null }), id);
-  expect(r, `#235 Y2 ↑3 → blur 뒤(${JSON.stringify(r)})`).toEqual({ field: '3', ds: '3' });
+  const r = await page.evaluate((i) => { const n = document.getElementById('itb-dy-number'); return { field: n?.value ?? null, ds: document.getElementById(i).dataset.itbDy ?? null, step: n?.step || '1' }; }, id);
+  const want = String(Math.round(3 * parseFloat(r.step) * 1000) / 1000);   /* 셋째 판: ↑ 한 번 = 칸 step(Icon Y = 0.1 눈금 · prop-text-template.js:171) → 세 번 = 3×step · 첫 판 «3» 은 step 1 짐작 틀림 */
+  expect({ field: r.field, ds: r.ds }, `#235 Y2 ↑3 → blur 뒤(${JSON.stringify(r)} · 기대 3×step = ${want})`).toEqual({ field: want, ds: want });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
