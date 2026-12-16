@@ -896,6 +896,11 @@ function judgeSec(sec, n, b, r, A = SEC_ALLOW) {
   if (h !== norm(r)) P.push(`${n}: ${sec} 표지·공백 뺀 바이트가 바탕+허용 갈음과 다름`);
   return P;
 }
-/* ★기대 바뀜(#216 T1-15360-7-8 · f3 4789cd7ea) — 표 옛 [병합 지우기] 단추 걷음 · 있던 30 목록 뒤에 덧(#198 줄과 따로 자리 = merge 겹침 0) */
-LOST_ALLOW['30'] = [...(LOST_ALLOW['30'] || []), ['tbl-merge-headers-clear', '옛 [병합 지우기] 단추 → 걷음(빈 칸 change = 말없이 풂 · 본문 칸 풀기 = ⌘M · prop-table.js) · #216 4789cd7ea']];
+/* ★줄마다 조각(지디 261217 · f5 · 머지 겹침 0 — 옛 «끝에 LOST_ALLOW[n] = [...] 한 줄 대입»을 줄마다 같은 자리에 덧대 merge 가 늘 부딪쳤다)
+   새 줄 = tests/dom/_c7-allow.d/<번호>-<블럭>.js 파일 하나: module.exports = { lost: { '<블럭>': [[옛 id, 까닭], …] } } · 파일 이름 순으로 그 블럭 목록 «뒤에» 덧 · 이 파일 손 0 */
+const _fsA = require('fs'), _pathA = require('path'), _DA = _pathA.join(__dirname, '_c7-allow.d');
+for (const f of (_fsA.existsSync(_DA) ? _fsA.readdirSync(_DA).filter((x) => x.endsWith('.js')).sort() : [])) {
+  const { lost = {} } = require(_pathA.join(_DA, f));
+  for (const [n, rows] of Object.entries(lost)) LOST_ALLOW[n] = [...(LOST_ALLOW[n] || []), ...rows];
+}
 module.exports = { ALLOW, LOST_ALLOW, judgeOne, judgeAll, lostBad, SEC_ALLOW, judgeSec };
