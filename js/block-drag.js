@@ -4235,8 +4235,8 @@ function _frameStripSync(t, fr) {
   const ov = document.getElementById('ss-handles-overlay'); if (!ov) return;
   if (!_fsEl || !_fsEl.isConnected) {
     _fsEl = document.createElement('div');
-    _fsEl.className = 'frame-hitstrip';
-    _fsEl.style.cssText = `position:fixed;height:${FRAME_STRIP_PX}px;z-index:97;pointer-events:auto;cursor:pointer;background:transparent;`;
+    _fsEl.className = 'frame-hitstrip';   // z 0 = 같은 층 손잡이(.ss-resize-handle z 1 · 바 98) «아래» — 고른 블럭 손잡이 자리를 띠가 가로채지 않게(네갭)
+    _fsEl.style.cssText = `position:fixed;height:${FRAME_STRIP_PX}px;z-index:0;pointer-events:auto;cursor:pointer;background:transparent;`;
     _fsEl.addEventListener('mouseenter', () => { _fsEl.style.background = 'var(--sel-color-fill)'; });
     _fsEl.addEventListener('mouseleave', () => { _fsEl.style.background = 'transparent'; });
     _fsEl.addEventListener('mousedown', e => { e.preventDefault(); e.stopPropagation(); });
