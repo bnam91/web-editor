@@ -66,15 +66,11 @@ for (const [title, bbg, w0, back] of [
     expect(look(s2), `${title.startsWith('★') ? '★' : ''}줄였다 편 뒤 보이는 꼴 = 처음(호스트·틀 폭 · 틀 좌우 · 칸 폭)`).toEqual(look(s0));
   });
 }
-async function pickDeep(page) {   // R2 — 프레임 안 호스트: 누를 때마다 한 겹씩 들어감(프레임 → 틀 → 호스트) · 호스트 골라지면 멈춤
-  for (let n = 0; n < 4; n++) {
-    if (await page.evaluate(() => window.__gHost.classList.contains('selected') && !!document.querySelector('#ss-handles-overlay .ss-resize-handle.e'))) return;
-    await page.evaluate(() => { const h = window.__gHost; h.scrollIntoView({ block: 'center' }); const b = h.getBoundingClientRect(), t = document.elementFromPoint(b.left + 3, b.top + 3) || h;
-      const o = { bubbles: true, cancelable: true, view: window, button: 0, clientX: b.left + 3, clientY: b.top + 3 };
-      ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'].forEach((k) => t.dispatchEvent(new (k.startsWith('pointer') ? PointerEvent : MouseEvent)(k, o))); });
-    await raf(page);
-  }
-  expect(await page.evaluate(() => window.__gHost.classList.contains('selected')), '[전제] 새 그리드 호스트 고름(프레임 안 · 누름 넷 안)').toBe(true);
+async function pickDeep(page) {   // R2 — 프레임·틀 겹 안 호스트: 캔버스 누름은 겹을 고름(앞 판 누름 넷 = 호스트 못 고름) → 고름은 패널·손잡이 문으로(이 줄 뜻 = 손잡이 끌기 · 고름 길 아님)
+  if (await page.evaluate(() => window.__gHost.classList.contains('selected') && !!document.querySelector('#ss-handles-overlay .ss-resize-handle.e'))) return;
+  await page.evaluate(() => { const h = window.__gHost; window.deselectAll(); h.classList.add('selected'); window._activeFrame = h; window.showFrameProperties(h); window.showFrameHandles?.(h); h.scrollIntoView({ block: 'center' }); });
+  await raf(page);
+  expect(await page.evaluate(() => window.__gHost.classList.contains('selected') && !!document.querySelector('#ss-handles-overlay .ss-resize-handle.e')), '[전제] 새 그리드 호스트 고름 · 오른 변 손잡이').toBe(true);
 }
 test('★R2 stack 프레임 안 새 그리드 + 블록배경 — −200 → +300 = 호스트 = 틀 부모 안쪽 − 틀 좌우 패딩(배경 밖 0)', async ({ page }) => {
   await page.setViewportSize({ width: 1500, height: 1100 });
