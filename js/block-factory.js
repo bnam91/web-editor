@@ -6276,9 +6276,12 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
     const anchor = document.getElementById('bcm-insert-gap');
     if (anchor && anchor.parentElement === menu) { anchor.after(copyIt); copyIt.after(pasteIt); }
     else { menu.prepend(pasteIt); menu.prepend(copyIt); }
+    /* #251 T2-15510-23(지디 판) — 새 그리드 칸 우클릭 «체크 배경으로 두기» · 보이기·글 = openMenu · 누름 = 아래 배선 */
+    pasteIt.after(mk('bcm-fg-cell-checker', '<rect x="1.5" y="1.5" width="9" height="9" rx="1"/><path d="M1.5 6h9M6 1.5v9"/>', '체크 배경으로 두기'));
   })();
 
   let _targetBlock = null;
+  let _targetFgCells = null; // #251 새 그리드 칸 우클릭: 체크 배경 대상 칸들
   let _targetCell = null; // #5-b: 우클릭한 테이블 바디셀 (병합/해제 대상)
   let _targetHead = null; // 0.9.14 표 6단계: 고른 헤더 칸 위 우클릭이면 그 표 블럭
   let _targetGridAddr = null; // 그리드 블록: 우클릭한 셀 {r,c,li} — li는 «기존 이미지 줄»이 있을 때만 숫자
@@ -6440,6 +6443,14 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
        숨겼던 까닭: 프레임 저장 → insertTemplate 왕복에서 넣은 프레임이 bindFrameDropZone 을 못 받아 클릭해도 안 골라지고 id 가 원본과 겹쳤다.
        고침 — 증거 커밋 3f832141: block 갈래가 넣는 블록과 안의 [id] 를 새로 주고 section 갈래와 같은 묶기 도우미(_bindInsertedTree)를 탄다.
        (실앱 왕복 = 프레임 저장 → 넣기 → 클릭·끌기: reports/lane-drag 실앱 표.) */
+    /* #251 — 칸 체크 배경 줄: 칸일 때만 · 대상 = 우클릭한 칸이 고른 칸 범위(.fg-cell-selected) 안이면 그 칸들 · 밖이면 그 칸 하나(Sheets 꼴 · 고름도 그 칸 = block-drag 칸 contextmenu)
+       글 = 대상 모두 켜졌으면 «체크 배경 끄기» · 켬/끔 몸 = frame-grid.js frameGridSetChecker(패널 #280 과 같음) */
+    const fgCk = document.getElementById('bcm-fg-cell-checker');
+    _targetFgCells = window.isFrameGridCell?.(block) ? (block.classList.contains('fg-cell-selected') ? [...block.parentElement.querySelectorAll(':scope > .fg-cell-selected')] : [block]) : null;
+    if (fgCk) {
+      fgCk.style.display = _targetFgCells ? '' : 'none';
+      if (_targetFgCells) fgCk.lastChild.textContent = _targetFgCells.every((k) => k.dataset.bgImgEmpty === '1') ? '체크 배경 끄기' : '체크 배경으로 두기';
+    }
     const saveTplItem = document.getElementById('bcm-save-template');
     if (saveTplItem) saveTplItem.style.display = block?.dataset?.gridCell === 'true' ? 'none' : '';   // 그리드 칸 하나는 템플릿 단위가 아니다(호스트 없는 낡은 칸 · P2a L14)
 
@@ -6675,6 +6686,19 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
       block.closest('.section-block')?.classList.add('selected');
     }
     window.wrapSelectedBlocksInFrame?.();
+  });
+
+  document.getElementById('bcm-fg-cell-checker')?.addEventListener('click', e => {
+    e.stopPropagation();
+    const ks = (_targetFgCells || []).filter((k) => k.isConnected);
+    closeMenu();
+    if (!ks.length) return;
+    window.ensureHistoryCheckpoint?.('칸 체크 배경 전');
+    const on = window.frameGridSetChecker?.(ks);
+    window.pushHistory?.(on ? '칸 체크 배경' : '칸 체크 배경 끄기');
+    window.scheduleAutoSave?.();
+    const sel = ks.find((k) => k.classList.contains('selected'));   // 패널이 그 칸이면 단추 글·톤 다시
+    if (sel) window.showFrameProperties?.(sel);
   });
 
   document.getElementById('bcm-insert-gap')?.addEventListener('click', e => {
