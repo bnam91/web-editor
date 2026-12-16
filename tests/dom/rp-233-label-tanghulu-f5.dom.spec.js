@@ -46,10 +46,11 @@ const beads = (page, id) => page.evaluate(([i, word]) => {
   const item = document.querySelector(`#${i} .label-item`);
   const ang = (el) => { const t = getComputedStyle(el).transform; if (!t || t === 'none') return 0; const m = new DOMMatrix(t); return Math.round(Math.atan2(m.b, m.a) * 180 / Math.PI); };
   const chain = (el) => { let s = 0; for (let e = el; e && e !== item.parentElement; e = e.parentElement) s += ang(e); return s; };
-  const leaves = [...item.querySelectorAll('*')].filter((e) => e.children.length === 0 && (e.textContent || '').trim());
+  const DEL = '.label-item-delete-btn';   // 태그 지움 단추(«×» · drag-utils.js makeLabelItem) = 알 아님 — 셈 범위에서 뺌(typo 짚음 261216)
+  const leaves = [...item.querySelectorAll('*')].filter((e) => e.children.length === 0 && (e.textContent || '').trim() && !e.closest(DEL));
   const one = leaves.filter((e) => e.textContent.trim().length === 1);
   const whole = leaves.filter((e) => e.textContent.trim() === word);
-  return { n1: one.length, nWhole: whole.length, text: (item.textContent || '').replace(/\s/g, ''),
+  return { n1: one.length, nWhole: whole.length, text: leaves.map((e) => e.textContent).join('').replace(/\s/g, ''),
     shapeAng: [...new Set([...item.querySelectorAll('*'), item].map(ang).filter((a) => a !== 0))], glyphAng: [...new Set(leaves.map(chain))],
     rects: one.map((e) => { const r = e.getBoundingClientRect(); return { ch: e.textContent.trim(), l: r.left, r: r.right, t: r.top, b: r.bottom }; }) };
 }, [id, WORD]);
