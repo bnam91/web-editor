@@ -134,3 +134,40 @@ test('#233 ★⑤ 저장·다시 열기 = 같음 · ⑥ [지킴] 옛 문서 바�
   expect.soft((await bytes(page, rid2)).replace(/ id="[^"]*"/g, ''), '★⑤ 다시 열기 = 바이트 같음(id 뺌)').toBe(s1.replace(/ id="[^"]*"/g, ''));
   expect.soft(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* ── #233 탕후루 색(네갭 짚음 · 탑 261217 · f5 덧 · 고정 대기 0)
+ *   ★탕후루 태그 고른 채 패널 태그 색 칸(#lg-item-bg-hex · onApply) 진짜 타자 → 알 색(--lg-tg-bg · .lg-bead-shape 계산 배경) = 새 색 · 저장·다시 열기 뒤도 새 색
+ *   [대조] 탕후루 아닌 태그 같은 손 = 태그 배경 새 색(지금도 초) */
+async function hexInPanel(page, sel, v) {
+  let hit = false;
+  for (const t of ['design', 'component']) { await rpTab(page, t); await raf(page);
+    if (await page.evaluate((s) => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0; }, sel)) { hit = true; break; } }
+  expect(hit, `[전제] ${sel} 보임`).toBe(true);
+  const f = page.locator(sel).first(); await f.scrollIntoViewIfNeeded(); const fb = await f.boundingBox();
+  await page.mouse.click(fb.x + Math.min(12, fb.width / 3), fb.y + fb.height / 2);
+  await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.type(v); await page.keyboard.press('Enter'); await raf(page);
+}
+const beadBg = (page, id) => page.evaluate((i) => { const it = document.querySelector(`#${i} .label-item`); const s = it.querySelector('.lg-bead-shape');
+  return { tg: it.style.getPropertyValue('--lg-tg-bg').trim(), shape: s ? getComputedStyle(s).backgroundColor : null, item: getComputedStyle(it).backgroundColor, ds: it.dataset.bg ?? null }; }, id);
+const RED = 'rgb(204, 41, 41)';
+test('#233 ★탕후루 고른 채 태그 색 바꿈 = 알 색 새 색 · 저장·다시 열기 뒤도', async ({ page }) => {
+  const { errs, id } = await scene(page);
+  await pickFirstTag(page, id); await choose(page, 'Tanghulu');
+  const b0 = await beadBg(page, id);
+  expect(b0.shape, `[전제] 탕후루 알 있음 ${JSON.stringify(b0)}`).not.toBeNull();
+  expect(b0.shape === RED, '[전제] 처음 알 색 ≠ 새 색').toBe(false);
+  await hexInPanel(page, '#panel-right #lg-item-bg-hex', 'CC2929');
+  expect((await beadBg(page, id)).ds, '[전제] 색 칸 = 태그 값 바뀜(data-bg)').toMatch(/cc2929|204, 41, 41/i);
+  expect.soft((await beadBg(page, id)).shape, `★알 색 = 새 색 ${JSON.stringify(await beadBg(page, id))}`).toBe(RED);
+  const d = await page.evaluate(() => JSON.parse(window.serializeProject()));
+  await page.evaluate(async (x) => { await window.applyProjectData(x); }, d); await raf(page);
+  expect.soft((await beadBg(page, id)).shape, `★다시 연 뒤 알 색 = 새 색 ${JSON.stringify(await beadBg(page, id))}`).toBe(RED);
+  expect.soft(errs, errs.join(' | ')).toEqual([]);
+});
+test('#233 [대조] 탕후루 아닌 태그 색 바꿈 = 태그 배경 새 색', async ({ page }) => {
+  const { errs, id } = await scene(page);
+  await pickFirstTag(page, id);
+  await hexInPanel(page, '#panel-right #lg-item-bg-hex', 'CC2929');
+  expect((await beadBg(page, id)).item, '[대조] 태그 배경 = 새 색').toBe(RED);
+  expect.soft(errs, errs.join(' | ')).toEqual([]);
+});
