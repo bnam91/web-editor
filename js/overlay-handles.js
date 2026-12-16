@@ -695,7 +695,7 @@ function _onRadiusHandleMouseDown(e, ss, dir) {
                 : dir === 'sw' ? (dx - dy) / 2
                 : (-dx - dy) / 2; // se
     const cell = ss.dataset.sldCell === '1';   // 슬라이드 칸 = 칸 패널 범위(0~80 · normRadius) · 0 = 키 지움(패널과 같은 규약)
-    const newR = Math.min(cell ? 80 : 200, Math.max(0, Math.round(startRadius + delta)));
+    const newR = Math.min(cell ? 80 : (window.assetRadiusMax?.(ss.offsetWidth, ss.offsetHeight) ?? Infinity), Math.max(0, Math.round(startRadius + delta)));   // 지디 ⓒ — 끌기 끝 = 에셋과 같은 자(#246 · 짧은 변 반 · 바닥 120) · 숫자 칸·저장 = 상한 없음(#307) · 칸 80 그대로
     if (cell && !newR) delete ss.dataset.radius; else ss.dataset.radius = String(newR);
     ss.style.borderRadius = newR ? newR + 'px' : (cell ? '' : '0px');
     if (window.cornerRadii?.readCorners(ss.dataset, 'radius')) window.cornerRadii.writeCorners(ss.dataset, 'radius', [newR, newR, newR, newR]);   // 모서리 따로 켬 = 손잡이는 넷 다(7-3)
@@ -1189,7 +1189,7 @@ function _onAssetResizeHandleMouseDown(e, ab, dir) {
     /* 폭+음수마진 «세트»로 — 양방향 다(prop-page.js applyAssetWidth). width 단독이면
        최대폭 쪽은 우측이 잘리고, 줄이는 쪽은 풀블리드 음수마진이 남는다(2026-09-20 QA). */
     const _bl = _bleed0 ? (-parseFloat(_bleed0.ml) || 0) + (-parseFloat(_bleed0.mr) || 0) : 0;   // 쥔 때 음수 margin 짝 합(패딩 제외 폭 덧)
-    if (_snapped && _bleed0 && newW < 860) { ab.style.width = newW + 'px'; ab.style.marginLeft = _bleed0.ml; ab.style.marginRight = _bleed0.mr; }   // 지디 #2 — 자석이 맞춘 틱 = 폭만(패딩 제외 margin = 쥔 때 짝)
+    if (_bleed0 && newW < 860) { ab.style.width = newW + 'px'; ab.style.marginLeft = _bleed0.ml; ab.style.marginRight = _bleed0.mr; }   // 지디 #2 — 패딩 제외 에셋 = 폭만(margin = 쥔 때 짝) · #156 — 자석 «안» 붙은 틱도 같음(옛: applyAssetWidth 가 margin '' = 패딩 제외 풀림 · 현빈 13469 «패딩 제외 지킴»)
     /* BL2(탑 잔손 · 대성 261210) — 꽉 참(≥860)이면 패딩 제외 폭 calc(100% + 짝 합) + 쥔 때 margin 짝(px 로 안 굳음).
        ⛔옛 applyAssetFullBleed 로 넘기지 않는다 — 그 길의 padX(effectiveSectionPadX)는 프레임 안 에셋에서 0 이라 폭만 지우고 margin 은 남긴다(패널 토글 = 섹션 padX · 두 출처 어긋남 = 별건 · 지디 판) */
     else if (_bleed0 && newW >= 860 && _bl > 0) { ab.style.width = `calc(100% + ${_bl}px)`; ab.style.marginLeft = _bleed0.ml; ab.style.marginRight = _bleed0.mr; }   // 꽉 참 = 옛 길(applyAssetWidth → applyAssetFullBleed «최대폭 = 풀블리드 세트 복원»)과 같은 뜻 · 손 값이 860 으로 잘려 자석 값과 같으면 _snapped 거짓이라 자석 여부 안 봄

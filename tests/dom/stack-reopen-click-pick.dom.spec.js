@@ -1,7 +1,7 @@
 /* stack-reopen-click-pick — 다시 연 중첩 스택에서 안쪽 프레임·블럭을 더블클릭으로 차례로 고르고(B안 — 한 번 클릭은 바깥), 끌면 블럭이 간다(S6 새 발견 ① · 고치기 전엔 G1 에 묶여 아무것도 안 움직였다).
  * 음성: 맨 위 프레임 빈 자리 클릭은 맨 위를 고른다. absolute 자식·그룹 자식은 child-frame-drag-294 가 지킨다. */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const FR = '.frame-block:not([data-text-frame])';
 const STEPS = 12;
@@ -26,7 +26,9 @@ async function scene(page, sel, fn, arg) {
 }
 const mk = (page) => page.evaluate((FR) => { const e = document.querySelector('#canvas [data-mk]'); const r = e.getBoundingClientRect(); return { n: document.querySelectorAll('#canvas [data-mk]').length, x: r.left + r.width / 2, y: r.top + r.height / 2, par: e.parentElement.closest(FR)?.id, sel: e.classList.contains('selected') }; }, FR);
 const selected = (page) => page.evaluate((FR) => [...document.querySelectorAll('#canvas ' + FR + '.selected')].map((f) => f.id), FR);
-const spot = (page, id) => page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width / 2, r.bottom - 8]; }, id);
+// #39 누름 자리 = waitStableRect(center) · 끌어 놓을 칸은 가운데 맞추기 없이(잡은 자리가 안 밀리게)
+const grab = (page) => waitStableRect(page, '#canvas [data-mk]', { center: true });
+const spot = async (page, id) => { const r = await waitStableRect(page, `[id="${id}"]`); return [r.cx, r.top + r.height - 8]; };
 async function drag(page, x, y, tx, ty) { await page.mouse.move(x, y); await page.mouse.down(); for (let i = 1; i <= STEPS; i++) { await page.mouse.move(x + (tx - x) * i / STEPS, y + (ty - y) * i / STEPS); await raf(page); } await page.mouse.up(); await raf(page); }
 const KINDS = [['에셋', '.asset-block', 'addAssetBlock'], ['표', '.table-block', 'addTableBlock'], ['글자', '.text-block', 'addTextBlock', 'body'], ['챗', '.chat-block', 'addChatBlock']];
 
@@ -35,16 +37,16 @@ for (const [name, sel, fn, arg] of KINDS) {
   test(`${name} — 홑클릭할 때마다 R→G1→A→블럭으로 한 겹씩 · 더블클릭도 G1→A→블럭(13133 97)`, async ({ page }) => {
     const s = await scene(page, sel, fn, arg);
     const clicks = [];
-    for (let i = 0; i < 3; i++) { const w = await mk(page); await page.mouse.click(w.x, w.y); await raf(page); clicks.push((await selected(page)).pop()); }
+    for (let i = 0; i < 3; i++) { const w = await grab(page); await page.mouse.click(w.cx, w.cy); await raf(page); clicks.push((await selected(page)).pop()); }
     expect(clicks[0], '첫 홑클릭 = 맨 바깥 R').toBe(s.R);
     expect((await mk(page)).sel, '홑클릭 셋으로는 블럭이 아직 안 잡힌다(A 까지)').toBe(false);
     expect(clicks.slice(1), '둘째·셋째 홑클릭 = G1 → A 한 겹씩').toEqual([s.G1, s.A]);
-    { const w = await mk(page); await page.mouse.click(w.x, w.y); await raf(page); }
+    { const w = await grab(page); await page.mouse.click(w.cx, w.cy); await raf(page); }
     expect((await mk(page)).sel, '넷째 홑클릭에 블럭').toBe(true);
     /* 더블클릭 길(옛 단언 그대로 · 기대 = 1beb32529 잰 97 꼴 · 13133 97 fbf15d19f): 고름 풂 뒤 더블클릭마다 G1 → A(+블럭) → 블럭 */
     await page.evaluate(() => window.deselectAll()); await raf(page);
     const seen = [];
-    for (let i = 0; i < 3; i++) { const w = await mk(page); await page.mouse.dblclick(w.x, w.y); await raf(page); seen.push((await selected(page)).pop()); }
+    for (let i = 0; i < 3; i++) { const w = await grab(page); await page.mouse.dblclick(w.cx, w.cy); await raf(page); seen.push((await selected(page)).pop()); }
     expect(seen.slice(0, 2)).toEqual([s.G1, s.A]);
     expect((await mk(page)).sel, '셋째 더블클릭에 블럭').toBe(true);
     expect(s.errs, s.errs.join(' | ')).toEqual([]);
@@ -52,10 +54,10 @@ for (const [name, sel, fn, arg] of KINDS) {
 }
 test('에셋 — 고른 뒤 끌면 블럭이 B 로 간다', async ({ page }) => {
   const s = await scene(page, KINDS[0][1], KINDS[0][2]);
-  for (let i = 0; i < 4 && !(await mk(page)).sel; i++) { const w = await mk(page); await page.mouse.dblclick(w.x, w.y); await raf(page); }  // B안: 더블클릭 진입으로 고른다
+  for (let i = 0; i < 4 && !(await mk(page)).sel; i++) { const w = await grab(page); await page.mouse.dblclick(w.cx, w.cy); await raf(page); }  // B안: 더블클릭 진입으로 고른다
   expect((await mk(page)).sel, '[전제] 고르기').toBe(true);
-  const w = await mk(page); const [tx, ty] = await spot(page, s.B);
-  await drag(page, w.x, w.y, tx, ty);
+  const w = await grab(page); const [tx, ty] = await spot(page, s.B);
+  await drag(page, w.cx, w.cy, tx, ty);
   const a = await mk(page);
   expect([a.n, a.par]).toEqual([1, s.B]);
   expect(s.errs, s.errs.join(' | ')).toEqual([]);
@@ -63,16 +65,16 @@ test('에셋 — 고른 뒤 끌면 블럭이 B 로 간다', async ({ page }) => 
 test('음성 — R 만 고른 채 안쪽을 끌어도 프레임 구조·순서는 그대로다', async ({ page }) => {
   const s = await scene(page, KINDS[0][1], KINDS[0][2]);
   const tree = () => page.evaluate((FR) => [...document.querySelectorAll('#canvas ' + FR)].map((f) => f.id + '<' + (f.parentElement.closest(FR)?.id || '')).join(' '), FR);
-  const w = await mk(page); await page.mouse.click(w.x, w.y); await raf(page);
+  const w = await grab(page); await page.mouse.click(w.cx, w.cy); await raf(page);
   expect((await selected(page)).pop(), '[전제] R 고름').toBe(s.R);
   const t0 = await tree(); const [tx, ty] = await spot(page, s.R);
-  await drag(page, w.x, w.y, tx, ty);
+  await drag(page, w.cx, w.cy, tx, ty);
   expect(await tree()).toBe(t0);
   expect(s.errs, s.errs.join(' | ')).toEqual([]);
 });
 test('음성 — 맨 위 프레임 빈 자리 클릭은 맨 위를 고른다', async ({ page }) => {
   const s = await scene(page, KINDS[0][1], KINDS[0][2]);
-  const w = await page.evaluate((R) => { const r = document.getElementById(R).getBoundingClientRect(); return [r.left + 2, r.bottom - 2]; }, s.R);
+  const r = await waitStableRect(page, `[id="${s.R}"]`, { center: true }); const w = [r.left + 2, r.top + r.height - 2];
   await page.mouse.click(w[0], w[1]); await raf(page);
   expect(await selected(page)).toEqual([s.R]);
   expect(s.errs, s.errs.join(' | ')).toEqual([]);

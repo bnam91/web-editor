@@ -2,7 +2,7 @@
  * 칸: R1 ⌘⌥G 회전+평범 R2 ⌘G R3 둘 다 회전 ⌘Z ⌘⇧Z R4 회전+이동 ⌘⇧Z R5 이동만 ⌘⇧Z R6 반전 R7 다시 그린 뒤(rebindAll) R8 회전 글자 ⌘⌥G R9 저장 왕복 N1 [음성] 평범 프레임 N2 [음성] 평범 글자는 ⌘⌥G 에서 새 프레임 직속(잠긴 동작)
  * 양성대조: block-factory 의 _keepTurnFoldMove 를 transform='' 로 되돌리면 R1~R7·R9 빨강, 텍스트 프레임 rotation 조건을 걷으면 R8 빨강, N1·N2 초록. 회전 상자는 getBoundingClientRect 로 잰다. 장면 준비만 evaluate — 고르기(레이어)·키·값 칸은 진짜. */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 async function scene(page, specs) {
   await page.setViewportSize({ width: 1500, height: 1400 }); const errs = await bootApp(page);
   const ids = await page.evaluate(async (specs) => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); await window.addSection(); const sec = c.querySelector('.section-block');
@@ -12,7 +12,7 @@ async function scene(page, specs) {
   await page.evaluate(() => window.deselectAll());
   return { errs, ids };
 }
-const pick = async (page, id, meta) => { const L = await page.evaluate((id) => { const e = document.getElementById(id), it = e._layerItem || e.querySelector('.text-block')?._layerItem; it.scrollIntoView({ block: 'center' }); const q = it.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; }, id); if (meta) await page.keyboard.down('Meta'); await page.mouse.click(L[0], L[1]); if (meta) await page.keyboard.up('Meta'); await expect.poll(() => page.evaluate((id) => document.querySelector(`#${id}`).classList.contains('selected') || !!document.querySelector(`#${id} .text-block.selected`), id), '[전제] 골랐다').toBe(true); };
+const pick = async (page, id, meta) => { await page.evaluate((id) => { const e = document.getElementById(id), it = e._layerItem || e.querySelector('.text-block')?._layerItem; document.querySelectorAll('[data-f39]').forEach((x) => delete x.dataset.f39); it.dataset.f39 = '1'; }, id); const q = await waitStableRect(page, '[data-f39="1"]', { center: true }); const L = [q.cx, q.cy]; /* #39 누름 자리 = waitStableRect(center) · data-f39 = 재기만 하는 임시 표(레이어 줄) */ if (meta) await page.keyboard.down('Meta'); await page.mouse.click(L[0], L[1]); if (meta) await page.keyboard.up('Meta'); await expect.poll(() => page.evaluate((id) => document.querySelector(`#${id}`).classList.contains('selected') || !!document.querySelector(`#${id} .text-block.selected`), id), '[전제] 골랐다').toBe(true); };
 /* 캔버스 기준 회전 상자(레이아웃 px) + 행렬 앞 두 칸 */
 const read = (page, ids) => page.evaluate((ids) => { const c = document.getElementById('canvas'), cr = c.getBoundingClientRect(), k = cr.width / c.offsetWidth || 1; return ids.map((i) => { const e = document.getElementById(i), q = e.getBoundingClientRect(), t = getComputedStyle(e).transform; return { x: (q.left - cr.left) / k, y: (q.top - cr.top) / k, w: q.width / k, h: q.height / k, m: t === 'none' ? [1, 0] : t.slice(7, -1).split(',').slice(0, 2).map((v) => Math.round(+v * 100) / 100) }; }); }, ids);
 const inGroup = (page, id) => page.evaluate((id) => !!document.getElementById(id).parentElement.closest('.frame-block:not([data-text-frame])'), id);

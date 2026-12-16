@@ -5,7 +5,7 @@
  * ⛔고정 대기 0(expect.poll · 조건 대기).
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 
 async function scene(page) {
   await page.setViewportSize({ width: 1600, height: 1000 });
@@ -26,7 +26,8 @@ async function drag(page, pts) {
   await page.mouse.up();
 }
 /** 섹션 안 물결(화면 점) — 섹션 세로 40% 자리 */
-const wave = (page) => page.evaluate(() => { const r = document.querySelector('#canvas .section-block').getBoundingClientRect(); return Array.from({ length: 30 }, (_, i) => ({ x: Math.round(r.left + r.width * (0.3 + 0.4 * i / 29)), y: Math.round(r.top + r.height * 0.4 + 15 * Math.sin(i / 4)) })); });
+// #39 누름 자리 = waitStableRect(center)
+const wave = async (page) => { const r = await waitStableRect(page, '#canvas .section-block', { center: true }); return Array.from({ length: 30 }, (_, i) => ({ x: Math.round(r.left + r.width * (0.3 + 0.4 * i / 29)), y: Math.round(r.top + r.height * 0.4 + 15 * Math.sin(i / 4)) })); };
 const vecRects = (page) => page.evaluate(() => [...document.querySelectorAll('#canvas .section-block .vector-block')].map((v) => {
   const q = v.getBoundingClientRect();
   return { cx: q.left + q.width / 2, cy: q.top + q.height / 2, float: v.dataset.overlayBlock === 'true' || !!v.closest('[data-overlay-block="true"]') };
@@ -60,7 +61,7 @@ test('P3 보정 손잡이 진짜 끌기 → 값이 따라온다', async ({ page 
   const s = page.locator('#floating-panel #fh-smooth');
   await expect(s).toBeVisible();
   expect(await s.inputValue(), '[전제] 기본 50').toBe('50');
-  const bb = await s.boundingBox(), y = bb.y + bb.height / 2;
+  const q = await waitStableRect(page, '#floating-panel #fh-smooth', { center: true }), bb = { x: q.left, y: q.top, width: q.width, height: q.height }, y = bb.y + bb.height / 2;
   await page.mouse.move(bb.x + bb.width * 0.5, y);   // 엄지(50%) 위
   await page.mouse.down();
   for (let i = 1; i <= 10; i++) await page.mouse.move(bb.x + bb.width * (0.5 + 0.045 * i), y);

@@ -79,17 +79,24 @@ function enterImageEditMode(ab, opts = {}) {
   if (ab.dataset.imgW) {
     applyImageTransform(ab);
   } else {
-    const ratio = (img.naturalWidth / img.naturalHeight) || 1;
-    const initW = frameW;
+    /* #256(T2-15510-28) — 첫 진입 = «보이던 그대로»(Figma 크롭 꼴): 맞춤(cover·contain)이 그리던 크기·자리에서 시작한다.
+       옛 판은 늘 너비맞춤(initW = frameW)이라 cover 로 잘려 보이던 그림이 더블클릭 한 번에 작아졌다. 그 밖 맞춤(fill·none)·크기 모름 = 옛 너비맞춤. */
+    const nw = img.naturalWidth, nh = img.naturalHeight, ratio = (nw / nh) || 1;
+    const cs = getComputedStyle(img), fit = cs.objectFit;
+    const s = (nw && nh && frameW && frameH) ? (fit === 'cover' ? Math.max(frameW / nw, frameH / nh) : fit === 'contain' ? Math.min(frameW / nw, frameH / nh) : 0) : 0;
+    const initW = s ? nw * s : frameW;
     const initH = initW / ratio;
+    const [px, py] = String(cs.objectPosition || '50% 50%').split(/\s+/).map((v) => (/%$/.test(v) ? parseFloat(v) / 100 : 0.5));
+    const initX = s ? (frameW - initW) * px : 0;
+    const initY = s ? (frameH - initH) * (py ?? 0.5) : (frameH - initH) / 2;
     img.style.position  = 'absolute';
     img.style.width     = initW + 'px';
     img.style.height    = 'auto';
-    img.style.left      = '0px';
-    img.style.top       = ((frameH - initH) / 2) + 'px';
+    img.style.left      = initX + 'px';
+    img.style.top       = initY + 'px';
     ab.dataset.imgW = initW;
-    ab.dataset.imgX = 0;
-    ab.dataset.imgY = (frameH - initH) / 2;
+    ab.dataset.imgX = initX;
+    ab.dataset.imgY = initY;
   }
   img.style.objectFit = 'fill'; // 편집 모드 중 스케일 반영
   img.draggable = false;
@@ -1993,288 +2000,51 @@ function applyCircleImageTransform(icb) {
   img.style.height    = 'auto';
   img.style.left      = (parseFloat(icb.dataset.imgX) || 0) + 'px';
   img.style.top       = (parseFloat(icb.dataset.imgY) || 0) + 'px';
+  const rotate = parseFloat(icb.dataset.imgRotate || 0);   // #257 — 에셋 편집기 회전을 원 그림도 받는다(없으면 옛 바이트)
+  if (rotate) img.style.transform = `rotate(${rotate}deg)`; else img.style.removeProperty('transform');
 }
 
 /* ── Circle 이미지 편집 모드 ── */
 function enterCircleImageEditMode(icb) {
+  /* #257(T2-15510-29 · 지디 RP-NEXT15) — 에셋서클 편집 = 에셋 편집기 «그대로»(경계선·모서리/변 핸들·회전·고스트·정렬 여섯·색보정 · 차이 = 프레임이 원).
+     원(.icb-circle)을 편집기 숙주로 빌린다(섹션 배경·그리드 크롭과 같은 대역 꼴 · ⛔.asset-block 클래스는 안 붙임).
+     편집기는 dataset.imgW/X/Y(+imgRotate) 를 숙주에서 읽고 쓰니 들어갈 때 icb → 원, 나올 때(beforeCommit) 원 → icb 로 옮긴다. */
   if (icb._imgEditing) return;
   const circle = icb.querySelector('.icb-circle');
   const img    = icb.querySelector('.icb-img');
-  if (!img) return;
-
+  if (!circle || !img) return;
   icb._imgEditing = true;
   icb.classList.add('img-editing');
-  icb.draggable = false;
-  const _row = icb.closest('.row');
-  if (_row) _row.draggable = false;
-
-  const frameW = circle.offsetWidth;
-  const frameH = circle.offsetHeight;
   circle.style.position = 'relative';
-  circle.style.overflow = 'visible'; // 편집 모드: 이미지 전체 표시 (asset-block과 동일)
-
-  if (icb.dataset.imgW) {
-    applyCircleImageTransform(icb);
-  } else {
-    const ratio  = (img.naturalWidth / img.naturalHeight) || 1;
-    const initW  = frameW;
-    const initH  = initW / ratio;
-    img.style.position  = 'absolute';
-    img.style.objectFit = 'fill';
-    img.style.width     = initW + 'px';
-    img.style.height    = 'auto';
-    img.style.left      = '0px';
-    img.style.top       = ((frameH - initH) / 2) + 'px';
-    icb.dataset.imgW = initW;
-    icb.dataset.imgX = 0;
-    icb.dataset.imgY = (frameH - initH) / 2;
-  }
-  img.draggable = false;
-
-  function renderCircleImgPanel() {
-    const x = Math.round(parseFloat(img.style.left) || 0);
-    const y = Math.round(parseFloat(img.style.top)  || 0);
-    const w = Math.round(img.offsetWidth);
-    propPanel.innerHTML = `
-      <div class="prop-section">
-        <div class="prop-block-label">
-          <div class="prop-block-icon">
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#888" stroke-width="1.3">
-              <circle cx="6" cy="6" r="5"/><circle cx="4" cy="4" r="1"/><polyline points="11 8 8 5 3 11"/>
-            </svg>
-          </div>
-          <span class="prop-block-name">이미지 편집</span>
-        </div>
-        <div class="prop-section-title">위치</div>
-        <div class="prop-row"><span class="prop-label">X</span>
-          <input type="number" class="prop-number" id="icb-img-x" style="width:64px" value="${x}">
-        </div>
-        <div class="prop-row"><span class="prop-label">Y</span>
-          <input type="number" class="prop-number" id="icb-img-y" style="width:64px" value="${y}">
-        </div>
-      </div>
-      <div class="prop-section">
-        <div class="prop-section-title">크기</div>
-        <div class="prop-row"><span class="prop-label">너비</span>
-          <input type="number" class="prop-number" id="icb-img-w" style="width:64px" value="${w}" min="40">
-        </div>
-        <!-- 높이 칸 없음(R5 · 위 이미지 편집과 같음) -->
-      </div>
-      <div class="prop-section" style="color:#555;font-size:11px;padding-top:0;">
-        Esc 또는 블록 밖 클릭으로 편집 종료
-      </div>`;
-    document.getElementById('icb-img-x').addEventListener('input', e => {
-      img.style.left = (parseInt(e.target.value) || 0) + 'px';
-      icb.dataset.imgX = parseInt(e.target.value) || 0;
-      syncHandles();
-    });
-    document.getElementById('icb-img-y').addEventListener('input', e => {
-      img.style.top = (parseInt(e.target.value) || 0) + 'px';
-      icb.dataset.imgY = parseInt(e.target.value) || 0;
-      syncHandles();
-    });
-    document.getElementById('icb-img-w').addEventListener('input', e => {
-      const v = Math.max(40, parseInt(e.target.value) || 40);
-      img.style.width = v + 'px';
-      icb.dataset.imgW = v;
-      syncHandles();
-    });
-  }
-
-  function syncPanel() {
-    const xEl = document.getElementById('icb-img-x');
-    const yEl = document.getElementById('icb-img-y');
-    const wEl = document.getElementById('icb-img-w');
-    if (xEl) xEl.value = Math.round(parseFloat(img.style.left) || 0);
-    if (yEl) yEl.value = Math.round(parseFloat(img.style.top)  || 0);
-    if (wEl) wEl.value = Math.round(img.offsetWidth);
-  }
-
-  // 8 핸들 (icb 기준, circle offsetLeft/Top 보정)
-  const ICB_HANDLES = [
-    { id: 'tl', cursor: 'nwse-resize', cls: 'img-corner-handle' },
-    { id: 'tc', cursor: 'ns-resize',   cls: 'img-edge-handle'   },
-    { id: 'tr', cursor: 'nesw-resize', cls: 'img-corner-handle' },
-    { id: 'rc', cursor: 'ew-resize',   cls: 'img-edge-handle'   },
-    { id: 'br', cursor: 'nwse-resize', cls: 'img-corner-handle' },
-    { id: 'bc', cursor: 'ns-resize',   cls: 'img-edge-handle'   },
-    { id: 'bl', cursor: 'nesw-resize', cls: 'img-corner-handle' },
-    { id: 'lc', cursor: 'ew-resize',   cls: 'img-edge-handle'   },
-  ];
-  const handleEls = {};
-  /* ★손잡이 «절반»(중심 보정)은 «크기와 같은 축»이어야 한다.
-   *   이 경로의 손잡이는 icb 안 = #canvas-scaler «안»에 살고, 크기는 CSS 가 배율을 먹인다
-   *   (css/editor-blocks.css `.icon-circle-block .img-corner-handle` = calc(7px * var(--inv-zoom))).
-   *   그런데 절반만 5 로 굳어 있어서 두 축이 갈렸다 — 화면에서 중심이 배율마다 흔들린다.
-   *   실측(dpr2, 기준=에셋 손잡이 7px/1.5): 줌40 (+1.5,+1.5) · 줌100 (−1.5,−1.5) · 줌150 (−4.0,−4.0)
-   *   = (3.5 × invZoom − 5) × 줌/100. ⇒ 3.5 × invZoom 으로 같은 축에 태운다.
-   *   ⛔상수로 «한 번» 계산하지 마라 — 배율이 바뀌면 다시 읽어야 해서 syncHandles 안에서 부른다.
-   *   회귀: tests/dom/handle-center-icon-circle.dom.spec.js B7 */
-  const halfHandle = () => 3.5 * (100 / (window.currentZoom || 100));
-  ICB_HANDLES.forEach(({ id, cursor, cls }) => {
-    const h = document.createElement('div');
-    h.className = cls;
-    h.style.cursor = cursor;
-    h.draggable = false;
-    h.addEventListener('dragstart', e => e.preventDefault());
-    icb.appendChild(h);
-    handleEls[id] = h;
-  });
-
-  const hint = document.createElement('div');
-  hint.className = 'img-edit-hint';
-  hint.textContent = '드래그: 위치 · 모서리: 크기 · Esc: 완료';
-  icb.appendChild(hint);
-
-  function syncHandles() {
-    const HS = halfHandle();
-    const cx = circle.offsetLeft;
-    const cy = circle.offsetTop;
-    const x  = parseFloat(img.style.left) || 0;
-    const y  = parseFloat(img.style.top)  || 0;
-    const w  = img.offsetWidth;
-    const h  = img.offsetHeight;
-    const pos = {
-      tl: [cx + x - HS,         cy + y - HS        ],
-      tc: [cx + x + w/2 - HS,   cy + y - HS        ],
-      tr: [cx + x + w - HS,     cy + y - HS        ],
-      rc: [cx + x + w - HS,     cy + y + h/2 - HS  ],
-      br: [cx + x + w - HS,     cy + y + h - HS    ],
-      bc: [cx + x + w/2 - HS,   cy + y + h - HS    ],
-      bl: [cx + x - HS,         cy + y + h - HS    ],
-      lc: [cx + x - HS,         cy + y + h/2 - HS  ],
-    };
-    Object.entries(pos).forEach(([id, [lx, ly]]) => {
-      handleEls[id].style.left = lx + 'px';
-      handleEls[id].style.top  = ly + 'px';
-    });
-  }
-  syncHandles();
-
-  function onImgDown(e) {
-    if (e.button !== 0) return;
-    e.preventDefault(); e.stopPropagation();
-    const zs = (window.currentZoom || 100) / 100;
-    const sx = e.clientX, sy = e.clientY;
-    const sl = parseFloat(img.style.left) || 0;
-    const st = parseFloat(img.style.top)  || 0;
-    function onMove(e) {
-      img.style.left = (sl + (e.clientX - sx) / zs) + 'px';
-      img.style.top  = (st + (e.clientY - sy) / zs) + 'px';
-      syncHandles(); syncPanel();
-    }
-    function onUp() {
-      icb.dataset.imgX = parseFloat(img.style.left) || 0;
-      icb.dataset.imgY = parseFloat(img.style.top)  || 0;
-      document.removeEventListener('mousemove', onMove);
-      document.removeEventListener('mouseup', onUp);
-    }
-    document.addEventListener('mousemove', onMove);
-    document.addEventListener('mouseup', onUp);
-  }
-
-  function onHandleDown(e, handle) {
-    if (e.button !== 0) return;
-    e.preventDefault(); e.stopPropagation();
-    const zs      = (window.currentZoom || 100) / 100;
-    const startX  = e.clientX, startY = e.clientY;
-    const startIX = parseFloat(img.style.left) || 0;
-    const startIY = parseFloat(img.style.top)  || 0;
-    const startW  = img.offsetWidth;
-    const startH  = img.offsetHeight;
-    const ratio   = startW / startH;
-    const isLeft  = handle === 'tl' || handle === 'bl' || handle === 'lc';
-    const isTop   = handle === 'tl' || handle === 'tr' || handle === 'tc';
-    const isEdgeH = handle === 'lc' || handle === 'rc';
-    const isEdgeV = handle === 'tc' || handle === 'bc';
-    function onMove(e) {
-      const rawDx = (e.clientX - startX) / zs;
-      const rawDy = (e.clientY - startY) / zs;
-      let newW, newH;
-      if (isEdgeH) {
-        const dx = isLeft ? -rawDx : rawDx;
-        newW = Math.max(40, startW + dx);
-        newH = newW / ratio;
-        img.style.width = newW + 'px';
-        if (isLeft) img.style.left = (startIX + (startW - newW)) + 'px';
-        img.style.top = (startIY + (startH - newH) / 2) + 'px';
-      } else if (isEdgeV) {
-        const dy = isTop ? -rawDy : rawDy;
-        newH = Math.max(40 / ratio, startH + dy);
-        newW = newH * ratio;
-        img.style.width = newW + 'px';
-        if (isTop) img.style.top = (startIY + (startH - newH)) + 'px';
-        img.style.left = (startIX + (startW - newW) / 2) + 'px';
-      } else {
-        const dx = isLeft ? -rawDx : rawDx;
-        newW = Math.max(40, startW + dx);
-        newH = newW / ratio;
-        img.style.width = newW + 'px';
-        if (isLeft) img.style.left = (startIX + (startW - newW)) + 'px';
-        if (isTop)  img.style.top  = (startIY + (startH - newH)) + 'px';
+  circle.style.overflow = 'visible';   // 편집 중엔 원 밖까지 그림 전체(옛 원 편집 그대로 · circle-clip-q11 Q5) — 나올 때 applyIcbClip 이 값대로
+  for (const k of ['imgW', 'imgX', 'imgY', 'imgRotate']) { if (icb.dataset[k] != null) circle.dataset[k] = icb.dataset[k]; }
+  img.classList.add('asset-img');   // 편집기가 찾는 이름(.asset-img) — 나올 때 뗀다
+  enterImageEditMode(circle, {
+    historyLabel: '이미지 위치/크기',
+    beforeCommit: (c) => {
+      for (const k of ['imgW', 'imgX', 'imgY', 'imgRotate']) {
+        if (c.dataset[k] != null && !(k === 'imgRotate' && !parseFloat(c.dataset[k]))) icb.dataset[k] = c.dataset[k]; else if (k === 'imgRotate') delete icb.dataset.imgRotate;
+        delete c.dataset[k];
       }
-      syncHandles(); syncPanel();
-    }
-    function onUp() {
-      icb.dataset.imgW = img.offsetWidth;
-      icb.dataset.imgX = parseFloat(img.style.left) || 0;
-      icb.dataset.imgY = parseFloat(img.style.top)  || 0;
-      document.removeEventListener('mousemove', onMove);
-      document.removeEventListener('mouseup', onUp);
-    }
-    document.addEventListener('mousemove', onMove);
-    document.addEventListener('mouseup', onUp);
-  }
-
-  img.addEventListener('mousedown', onImgDown);
-  Object.entries(handleEls).forEach(([id, el]) => {
-    el.addEventListener('mousedown', e => onHandleDown(e, id));
+      img.classList.remove('asset-img');
+      c.removeAttribute('draggable');
+      applyCircleImageTransform(icb);
+    },
+    afterExit: () => {
+      icb._imgEditing = false;
+      icb.classList.remove('img-editing');
+      circle.style.overflow = '';
+      window.applyIcbClip?.(icb);   // Q11 — 「내용 자르기」 끔이면 편집 뒤에도 원 밖이 보이게(표 한 자리 · clip-content.js)
+    },
   });
-
-  renderCircleImgPanel();
-
-  /* ★배율이 바뀌어도 이 syncHandles 를 부르는 사람이 없다 — 에셋 경로는 `function _syncLoop`(:467) rAF 루프가
-   *   대신 불러 주지만 이 경로엔 루프가 없다. HS 를 배율에 태운 이상 «배율이 바뀌는 자리»에
-   *   묶지 않으면 «바꾸기 전» 절반이 남아 중심이 도로 어긋난다.
-   *   ⇒ applyZoom 이 --inv-zoom 을 갱신한 직후 여기를 부른다(js/editor.js applyZoom). */
-  window._syncCircleImgHandles = syncHandles;
-
-  icb._imgEditCleanup = () => {
-    if (window._syncCircleImgHandles === syncHandles) window._syncCircleImgHandles = null;
-    img.removeEventListener('mousedown', onImgDown);
-    Object.values(handleEls).forEach(h => h.remove());
-    hint.remove();
-    img.draggable = false;
-    icb.draggable = false;
-    if (_row) _row.draggable = true;
-  };
-
-  icb._exitImgEdit = e => { if (!icb.contains(e.target)) exitCircleImageEditMode(icb); };
-  icb._exitImgEsc  = e => { if (e.key === 'Escape') exitCircleImageEditMode(icb); };
-  setTimeout(() => {
-    document.addEventListener('click',   icb._exitImgEdit);
-    document.addEventListener('keydown', icb._exitImgEsc);
-  }, 0);
 }
 
 function exitCircleImageEditMode(icb) {
   if (!icb._imgEditing) return;
+  const circle = icb.querySelector('.icb-circle');
+  if (circle?._imgEditing) { exitImageEditMode(circle); return; }   // afterExit 가 icb 표식을 걷는다
   icb._imgEditing = false;
   icb.classList.remove('img-editing');
-  const img = icb.querySelector('.icb-img');
-  if (img) {
-    icb.dataset.imgW = img.offsetWidth;
-    icb.dataset.imgX = parseFloat(img.style.left) || 0;
-    icb.dataset.imgY = parseFloat(img.style.top)  || 0;
-  }
-  const circle = icb.querySelector('.icb-circle');
-  if (circle) circle.style.overflow = ''; // 편집 모드 종료: 원형 마스크 복원
-  window.applyIcbClip?.(icb);   // Q11 — 「내용 자르기」 끔이면 편집 뒤에도 원 밖이 보이게(표 한 자리 · clip-content.js)
-  if (icb._imgEditCleanup) { icb._imgEditCleanup(); icb._imgEditCleanup = null; }
-  document.removeEventListener('click',   icb._exitImgEdit);
-  document.removeEventListener('keydown', icb._exitImgEsc);
-  icb._exitImgEdit = null;
-  icb._exitImgEsc  = null;
 }
 
 function clearCircleImage(icb) {

@@ -4,11 +4,11 @@
  * 장면: 섹션 · 번호 마킹 m1 · 떠 있는 사각 도형 160×100 · «흐름» 글자 프레임 300 → 진짜 클릭·⌘클릭 → ⌘G → 손잡이 끌기.
  * 양성대조: a218bd92e 의 overlay-handles.js 로 돌리면 F1·F2·F3·F4 빨강(×8). 고정 대기 0. */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 const { expectOneUndoStep } = require('./_history-step.js');
 
 const HANDLE = (d) => `#ss-handles-overlay .ss-resize-handle.${d}`;
-const mid = (page, sel) => page.evaluate((s) => { const q = document.querySelector(s).getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2]; }, sel);
+const mid = async (page, sel) => { const q = await waitStableRect(page, sel, { center: true }); return [q.cx, q.cy]; };   // #39 누름 자리 = waitStableRect(center)
 
 /** flow = 글자 프레임을 흐름에 둔다(묶음이 width:100%) · false = 띄운다(떠 있는 것만 묶음 — 대조) */
 async function scene(page, { flow }) {

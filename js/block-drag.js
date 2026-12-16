@@ -2552,6 +2552,14 @@ function bindBlock(block) {
       window.showIconifyProperties?.(block);
       showIconHandles(block);
     });
+    /* #258(T2-15510-30) — 더블클릭 = 아이코니파이 패널(인포그래픽 아이콘 고르기와 같은 모듈) · 고른 아이콘 = 이 블럭 갈아끼움(크기·색·회전 그대로 · 이력 = updateIconifyBlock) */
+    block.addEventListener('dblclick', e => {
+      e.stopPropagation();
+      if (typeof window.openIconifyModal !== 'function') return;
+      window.openIconifyModal((picked) => {
+        if (picked?.svg && String(picked.name || '').includes(':')) window.updateIconifyBlock?.(block.id, { iconName: picked.name, svg: picked.svg });
+      }, { hideSize: true, prefix: String(block.dataset.iconName || '').split(':')[0] || undefined });
+    });
   }
 
   const isIconText = block.classList.contains('icon-text-block');
@@ -3676,6 +3684,7 @@ function _hovApply() {
   const t = _hovTarget && _hovTarget.isConnected ? (_hovTarget.nodeType === 1 ? _hovTarget : _hovTarget.parentElement) : null;
   const fr = t?.closest('.frame-block:not([data-text-frame])');
   _hovSwap('gd-hov-frame', fr ? [fr] : []);
+  _frameStripSync(t, fr);   // #249 프레임 위 띠
   const wraps = [];
   for (let p = t?.closest('.text-block')?.parentElement; p; p = p.parentElement) if (p.matches('.row, .frame-block[data-text-frame="true"]')) wraps.push(p);
   _hovSwap('gd-hov-tbwrap', wraps);
@@ -4210,6 +4219,45 @@ export function selectShapeBlock(block) {
 }
 if (typeof window !== 'undefined') window.selectShapeBlock = selectShapeBlock;
 
+
+/* #249(T2-15510-21 · 지디 ⓑ) — 프레임 위 띠 = 섹션 히트스트립과 같은 뜻 · 같은 값(36 화면px · var(--sel-color-fill) · pointer 커서) · 새 키 0 · 저장 손 0.
+   띠 = 손잡이 고정층(#ss-handles-overlay · 캔버스 밖) 오버레이 하나. ★보일 때만 누름을 받는다 = 맨 윗단 프레임(안 고른 것)을 지나갈 때 서고,
+   그 띠 위로 올라가면 그대로 · 다른 데로 가면 걷힘 ⇒ 위 블럭 아래 36px 를 말없이 빼앗지 않는다(위에서 바로 내려와 누르면 위 블럭 고름).
+   누름 = 그 프레임 click 길(bindFrameDropZone)로 다시 쏨(위 고른 그리드 «내려가기»와 같은 꼴) · 끌기·더블클릭 없음 · 휠 = 걷음(자리 어긋남 막기). */
+const FRAME_STRIP_PX = 36;
+let _fsEl = null, _fsFrame = null;
+function _frameStripHide() { if (_fsEl) _fsEl.style.display = 'none'; _fsFrame = null; }
+function _frameStripSync(t, fr) {
+  if (t && _fsEl && t === _fsEl) return;   // 띠 위 = 그대로
+  let top = fr && fr.closest('#canvas') ? fr : null;
+  for (let p = top?.parentElement?.closest('.frame-block:not([data-text-frame])'); p; p = p.parentElement?.closest('.frame-block:not([data-text-frame])')) top = p;
+  if (!top || top.classList.contains('selected')) { _frameStripHide(); return; }
+  const ov = document.getElementById('ss-handles-overlay'); if (!ov) return;
+  if (!_fsEl || !_fsEl.isConnected) {
+    _fsEl = document.createElement('div');
+    _fsEl.className = 'frame-hitstrip';   // z 0 = 같은 층 손잡이(.ss-resize-handle z 1 · 바 98) «아래» — 고른 블럭 손잡이 자리를 띠가 가로채지 않게(네갭)
+    _fsEl.style.cssText = `position:fixed;height:${FRAME_STRIP_PX}px;z-index:0;pointer-events:auto;cursor:pointer;background:transparent;`;
+    _fsEl.addEventListener('mouseenter', () => { _fsEl.style.background = 'var(--sel-color-fill)'; });
+    _fsEl.addEventListener('mouseleave', () => { _fsEl.style.background = 'transparent'; });
+    _fsEl.addEventListener('mousedown', e => { e.preventDefault(); e.stopPropagation(); });
+    _fsEl.addEventListener('dblclick', e => e.stopPropagation());
+    _fsEl.addEventListener('click', e => {
+      e.stopPropagation();
+      const fr0 = _fsFrame; _frameStripHide();
+      fr0?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY, button: 0, detail: e.detail }));
+    });
+    ov.appendChild(_fsEl);
+  }
+  const r = top.getBoundingClientRect(), y0 = r.top - FRAME_STRIP_PX;
+  /* 손잡이 자리면 띠 안 세움(네갭) — 캔버스 안 블럭 손잡이(.block-resize-handle 등)는 이 층 «아래»라 z 만으로는 못 지킨다 */
+  for (const h of document.querySelectorAll('#canvas [class*="handle"], #ss-handles-overlay [class*="handle"]')) {
+    const hr = h.getBoundingClientRect();
+    if (hr.width && hr.height && hr.right > r.left && hr.left < r.right && hr.bottom > y0 && hr.top < r.top) { _frameStripHide(); return; }
+  }
+  Object.assign(_fsEl.style, { display: '', left: r.left + 'px', top: y0 + 'px', width: r.width + 'px', background: 'transparent' });
+  _fsFrame = top;
+}
+if (typeof document !== 'undefined') document.addEventListener('wheel', _frameStripHide, { capture: true, passive: true });
 
 export {
   bindBlock,

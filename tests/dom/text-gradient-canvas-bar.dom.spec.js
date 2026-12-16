@@ -13,6 +13,7 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
+const { waitStableRect } = require('./_root-harness.js');
 
 const REPO = path.join(__dirname, '..', '..');
 const ORIGIN = 'http://goditor.dom.test';
@@ -180,11 +181,7 @@ test('B3 끝 원 드래그 — 글자 그라데이션 각도가 따라오고, ba
   const errs = await boot(page);
   await page.evaluate(() => window.showGradientLine(document.getElementById('tb')));
   const before = await contentCss(page, 'tb');
-  const p = await page.evaluate(() => {
-    const r = document.getElementById('tb')._gradLine.overlay
-      .querySelector('[data-grad-handle="end"]').getBoundingClientRect();
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-  });
+  const p = await waitStableRect(page, '.grad-line-overlay [data-grad-handle="end"]', { center: true }).then((r) => ({ x: r.cx, y: r.cy }));   // #39 누름 자리 = waitStableRect(center) · 오버레이는 tb 하나(B1)
   await page.mouse.move(p.x, p.y);
   await page.mouse.down();
   await page.mouse.move(p.x - 60, p.y + 120, { steps: 6 });
@@ -211,19 +208,19 @@ test('B3 끝 원 드래그 — 글자 그라데이션 각도가 따라오고, ba
 test('B4 칩 드래그 — 그 스탑의 offset 만 바뀌고 글자 클리핑은 유지된다', async ({ page }) => {
   const errs = await boot(page);
   await page.evaluate(() => window.showGradientLine(document.getElementById('tb')));
+  const ch = await waitStableRect(page, '.grad-line-overlay .grad-stop-chip[data-grad-stop="1"]', { center: true });   // chips[1] = data-grad-stop 1
   const pos = await page.evaluate(() => {
     const refs = document.getElementById('tb')._gradLine;
-    const r = refs.chips[1].getBoundingClientRect();
     const or = refs.overlay.getBoundingClientRect();
     const z = (window.currentZoom || 100) / 100;
     const W = refs.box.w, H = refs.box.h;
     const ln = window.GradientModel.gradientLine(refs.model, { space: refs.target.space, w: W, h: H });
     const t = 0.75;
     return {
-      from: { x: r.left + r.width / 2, y: r.top + r.height / 2 },
       to: { x: or.left + (ln.p0.x + (ln.p1.x - ln.p0.x) * t) * W * z, y: or.top + (ln.p0.y + (ln.p1.y - ln.p0.y) * t) * H * z },
     };
   });
+  pos.from = { x: ch.cx, y: ch.cy };
   await page.mouse.move(pos.from.x, pos.from.y);
   await page.mouse.down();
   await page.mouse.move((pos.from.x + pos.to.x) / 2, (pos.from.y + pos.to.y) / 2, { steps: 4 });
@@ -412,11 +409,7 @@ test('B9 끈 끝점 기억 — 인라인 스타일 정규화(#hex→rgb())를 �
     return tb.querySelector('.tb-h1').style.backgroundImage;
   });
   expect(seeded, '브라우저가 되읽으며 표기를 바꾼다(이 어긋남이 문제의 씨앗)').toMatch(/rgba\(26, 26, 26, 0\)/);
-  const p = await page.evaluate(() => {
-    const r = document.getElementById('tb')._gradLine.overlay
-      .querySelector('[data-grad-handle="end"]').getBoundingClientRect();
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-  });
+  const p = await waitStableRect(page, '.grad-line-overlay [data-grad-handle="end"]', { center: true }).then((r) => ({ x: r.cx, y: r.cy }));   // #39 누름 자리 = waitStableRect(center) · 오버레이는 tb 하나(B1)
   await page.mouse.move(p.x, p.y);
   await page.mouse.down();
   await page.mouse.move(p.x - 70, p.y + 110, { steps: 6 });

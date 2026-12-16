@@ -377,6 +377,11 @@ ALLOW['31'].texts = [
   ['<span class="prop-label">오버레이 너비</span>', '<span class="prop-label">Overlay width</span>'],
   ['<span class="prop-label">세로 위치</span>', '<span class="prop-label">Vertical position</span>'],
 ].map((t) => [...t, 's0pos b821793ff(심플카드 낱말 영어 · 지디 OK 261213 · 31.tsv)']);
+/* ★기대 바뀜(RP-TOP15 #205 · s0fill 3fc7e8f9e · 현빈 15366 T1 6-1 · 지디 판 «고침과 부딪힌 옛 핀 = 시험 손 갈음» · f5) — 31 «Image background» 체크 밑 힌트 걷음 · 뜻 = 체크 title
+ *   위 texts 가 힌트 글을 영어로 갈아 끼운 «뒤»에 그 힌트 줄 통째를 빈 글로 · 체크 input id 뒤 title 덧(checkHTML attrs) — 둘 다 «꼭 한 번» 규칙 그대로 · 그 밖 31 바이트 rest 'same' 그대로 */
+ALLOW['31'].texts.push(
+  ['<div class="prop-hint" style="margin-top:2px;">Image fills the card, label on top</div>', '', 's0fill 3fc7e8f9e(#205 · 현빈 15366 6-1)'],
+  ['id="cvb-imgbg-toggle">', 'id="cvb-imgbg-toggle" title="Image fills the card, label on top">', 's0fill 3fc7e8f9e(#205 · 현빈 15366 6-1)']);
 ALLOW['32'].subs = [DRAG('grb-item-gap-number-scrub', 'Gap'), DRAG('grb-seg-gap-number-scrub', '마디 간격')];
 ALLOW['36'].subs = [DRAG('chb-gap-scrub', 'Gap'), DRAG('chb-profile-gap-num-scrub', '프로필 간격'), DRAG('chb-profile-y-num-scrub', '프로필 위치')];
 ALLOW['43'].subs = [DRAG('cmp-ovl-num-scrub', '겹침'), DRAG('cmp-rowh-num-scrub', '행 높이'), DRAG('cmp-rowgap-num-scrub', 'Gap')];
@@ -446,11 +451,6 @@ const LOST_ALLOW = {
   '60': [['stk-t-sh-x', '옛 X 슬라이더 → stk-t-sh-x-num 숫자 슬롯(prop-sticker.js:392 · 590) · a95404185 · 13320'], ['stk-t-sh-y', '옛 Y 슬라이더 → stk-t-sh-y-num(prop-sticker.js:393 · 591) · a95404185'], ['stk-t-sh-b', '옛 Blur 슬라이더 → stk-t-sh-b-num(prop-sticker.js:394 · 592) · a95404185']],
 };
 LOST_ALLOW['37'] = LOST_ALLOW['55'] = LOST_ALLOW['29']; LOST_ALLOW['48'] = LOST_ALLOW['39'];
-/* 31 simple card — #207 Image ratio(현빈 «시안대로» GO · 시안 b0ca0491e · 탑 261216 기대 갈음): 옛 % 숫자 칸 → 글 칸 «이미지:글» + 균등 아이콘 단추 · 저장 키 imgRatio 그대로 */
-LOST_ALLOW['31'] = [
-  ['cvb-img-ratio-number', '옛 Image ratio % 숫자 칸 → #cvb-img-ratio 글 칸 «이미지:글»(prop-simple-card.js:445 · 키 imgRatio 그대로) · s0fill c6f7999f3 · c2a2122e8 · #207'],
-  ['cvb-img-ratio-number-scrub', '옛 숫자 칸 끌기 손잡이 → 걷음(글 칸 + #cvb-img-ratio-reset 균등 아이콘 단추 prop-simple-card.js:446) · c6f7999f3 · c2a2122e8 · #207'],
-];
 /** lostIds 결과([[블럭, [id…]]]) 중 허용 밖 «블럭:id» */
 const lostBad = (lost, A = LOST_ALLOW) => lost.flatMap(([n, l]) => l.filter((id) => !(A[n] || []).some(([x]) => x === id)).map((id) => `${n}:${id}`));
 /* ★기대 바뀜(C7 typo T3·T4 · stroke S2 바이트 · 지디 판 261216 · 근거표 srv C7-STROKE-TYPO-BASIS-f5.md c21aa9fa) — 바탕 핀(c7-base.json) 손 0 · ALLOW 늘림만.
@@ -895,5 +895,12 @@ function judgeSec(sec, n, b, r, A = SEC_ALLOW) {
   }
   if (h !== norm(r)) P.push(`${n}: ${sec} 표지·공백 뺀 바이트가 바탕+허용 갈음과 다름`);
   return P;
+}
+/* ★줄마다 조각(지디 261217 · f5 · 머지 겹침 0 — 옛 «끝에 LOST_ALLOW[n] = [...] 한 줄 대입»을 줄마다 같은 자리에 덧대 merge 가 늘 부딪쳤다)
+   새 줄 = tests/dom/_c7-allow.d/<차례 두 자리>-<번호>-<블럭>.js 파일 하나(차례 = 들어온 순 · 같은 블럭 목록 안 차례를 지킴): module.exports = { lost: { '<블럭>': [[옛 id, 까닭], …] } } · 파일 이름 순으로 그 블럭 목록 «뒤에» 덧 · 이 파일 손 0 */
+const _fsA = require('fs'), _pathA = require('path'), _DA = _pathA.join(__dirname, '_c7-allow.d');
+for (const f of (_fsA.existsSync(_DA) ? _fsA.readdirSync(_DA).filter((x) => x.endsWith('.js')).sort() : [])) {
+  const { lost = {} } = require(_pathA.join(_DA, f));
+  for (const [n, rows] of Object.entries(lost)) LOST_ALLOW[n] = [...(LOST_ALLOW[n] || []), ...rows];
 }
 module.exports = { ALLOW, LOST_ALLOW, judgeOne, judgeAll, lostBad, SEC_ALLOW, judgeSec };
