@@ -690,6 +690,13 @@ function _selectedCellsOneHost() {
   if (sel.some((e) => !cells.includes(e) && e !== host)) return null;     // 칸 밖 · 칸 안에 고른 것이 있으면 칸 범위가 아니다
   return { host, cells };
 }
+/* 칸 하나 → 클립 한 칸(내용 HTML + 꾸밈) · 칸 범위 복사·#277 행 복사가 같이 씀 */
+const _cellItem = (k, r0, c0) => ({
+  dr: k.r - r0, dc: k.c - c0, rs: k.rs, cs: k.cs, html: [...k.el.children].map((c) => c.outerHTML).join(''),   // 레드팀 H2 — 합친 칸 span 도 담음
+  ds: { ...Object.fromEntries(_DECO_DS.filter((d) => k.el.dataset[d] != null).map((d) => [d, k.el.dataset[d]])), ...Object.fromEntries(_DECO_DS_ADD.map((d) => [d, k.el.dataset[d] ?? null])) },
+  st: Object.fromEntries(_DECO_ST.map((p) => [p, k.el.style[p]])),
+  cls: _cellDecoCls(k.el),
+});
 export function frameGridCopyCells() {
   const s = _selectedCellsOneHost();
   if (!s) return false;
@@ -697,12 +704,7 @@ export function frameGridCopyCells() {
   const sel = g.cells.filter((k) => s.cells.includes(k.el));
   const r0 = Math.min(...sel.map((k) => k.r)), c0 = Math.min(...sel.map((k) => k.c));
   const r1 = Math.max(...sel.map((k) => k.r + k.rs - 1)), c1 = Math.max(...sel.map((k) => k.c + k.cs - 1));
-  const items = g.cells.filter((k) => k.r >= r0 && k.r <= r1 && k.c >= c0 && k.c <= c1).map((k) => ({
-    dr: k.r - r0, dc: k.c - c0, rs: k.rs, cs: k.cs, html: [...k.el.children].map((c) => c.outerHTML).join(''),   // 레드팀 H2 — 합친 칸 span 도 담음
-    ds: { ...Object.fromEntries(_DECO_DS.filter((d) => k.el.dataset[d] != null).map((d) => [d, k.el.dataset[d]])), ...Object.fromEntries(_DECO_DS_ADD.map((d) => [d, k.el.dataset[d] ?? null])) },
-    st: Object.fromEntries(_DECO_ST.map((p) => [p, k.el.style[p]])),
-    cls: _cellDecoCls(k.el),
-  }));
+  const items = g.cells.filter((k) => k.r >= r0 && k.r <= r1 && k.c >= c0 && k.c <= c1).map((k) => _cellItem(k, r0, c0));
   _fgClip = { h: r1 - r0 + 1, w: c1 - c0 + 1, items };
   /* ⑶ OS 에도 TSV(옛 그리드 grdCopyRange 와 같은 자 · 합친 칸은 머리 칸에만 글) — claimInternalClipboard 가 «고디터 복사가 최신» 시각도 찍는다 */
   const txt = (el) => [...el.querySelectorAll('.text-block')].map((t) => t.innerText.trim()).filter(Boolean).join(' ').replace(/[\t\r\n]+/g, ' ');
@@ -715,10 +717,86 @@ export function frameGridCopyCells() {
   window.showToast?.(`칸 ${_fgClip.w}×${_fgClip.h} 복사했어요`);
   return true;
 }
+/* ══ #277 T5-15628-03(지디 판 ⑤) — 행 머리띠 고름 = 행 통째 복사·잘라내기 · 붙이기 = 고른 행 «아래» 새 행 · 섹션만 고름 = 새 그리드(1행)
+   클립 = 칸 범위와 같은 _fgClip(kind 'row' · 열 track·행 track 같이) · «최신» 잣대도 같음 · 이력 = ⌘Z 한 번
+   shortcut: 행을 걸친 합친 칸(rs>1)은 그 행 몫 한 칸(rs 1)으로 담음 · 열 머리띠 = 길 없음(적기만 · 지디 판) */
+const _rowBand = () => { const b = frameGridBandSel(); return b && b.axis === 'row' && b.host.classList.contains('selected') ? b : null; };   // 머리띠 = 그 그리드가 지금 골라져 있을 때만
+export function frameGridCopyRow({ cut = false } = {}) {
+  const b = _rowBand(); if (!b) return false;
+  const host = b.host, g = readFrameGrid(host), i = b.i;
+  const items = g.cells.filter((k) => i >= k.r && i < k.r + k.rs).map((k) => ({ ..._cellItem(k, k.r, 0), dr: 0, rs: 1 }));
+  _fgClip = { kind: 'row', h: 1, w: g.cols.length, items, cols: g.cols.slice(), row: g.rows[i], colGap: g.colGap, rowGap: g.rowGap };
+  const txt = (el) => [...el.querySelectorAll('.text-block')].map((t) => t.innerText.trim()).filter(Boolean).join(' ').replace(/[\t\r\n]+/g, ' ');
+  const tsv = Array.from({ length: _fgClip.w }, (_, c) => { const k = g.cells.find((x) => i >= x.r && i < x.r + x.rs && x.c === c); return k ? txt(k.el) : ''; }).join('\t');
+  if (window.claimInternalClipboard) window.claimInternalClipboard(tsv.replace(/\t/g, '') ? tsv : `고디터 그리드 행 ${_fgClip.w}칸`);
+  else window._internalClipboardTime = Date.now();
+  _fgClipAt = window._internalClipboardTime;
+  if (cut) {
+    window.ensureHistoryCheckpoint?.('행 잘라내기 전');
+    const r = frameGridRemoveTrack(host, 'row', i);
+    if (r.ok) { _bandSel = null; _refreshHandles(host); window.pushHistory?.('행 잘라내기'); }
+    else window.showToast?.('마지막 행은 잘라낼 수 없어 복사만 했어요');
+  } else window.showToast?.(`행 ${_fgClip.w}칸 복사했어요`);
+  return true;
+}
+function _pasteRow() {
+  if (_fgClip?.kind !== 'row' || _fgClipAt !== (window._internalClipboardTime || 0)) return false;
+  const b = _rowBand();
+  let host, r;
+  if (b) {
+    host = b.host; const g = readFrameGrid(host), R = g.rows.length;
+    window.ensureHistoryCheckpoint?.('행 붙여넣기 전');
+    if (!frameGridResize(host, g.cols.length, R + 1).ok) return false;
+    r = R; if (b.i + 1 < R && frameGridMoveTrack(host, 'row', R, b.i + 1).ok) r = b.i + 1;   // 합친 칸이 막으면 맨 아래에 둠
+  } else {
+    const sel = [...document.querySelectorAll('#canvas .selected')];
+    const sec = window.getSelectedSection?.();
+    if (!sec || !sel.length || sel.some((e) => !e.classList.contains('section-block'))) return false;   // 섹션«만» 고름
+    window.ensureHistoryCheckpoint?.('행 붙여넣기 전');
+    host = makeFrameGrid({ cols: _fgClip.w, rows: 1, colGap: _fgClip.colGap, rowGap: _fgClip.rowGap });   // 베끼기 = 관리자 문 밖(addFrameGrid 머리말 «붙여넣기 = 안 막음»)
+    host.dataset.gridCols = JSON.stringify(_fgClip.cols.map((x) => ({ s: x })));
+    host.dataset.gridRows = JSON.stringify([{ s: _fgClip.row }]);
+    insertAfterSelected(sec, host);
+    [host, ...host.children].forEach((f) => window.bindFrameDropZone?.(f));
+    applyFrameGrid(host); r = 0;
+  }
+  const g2 = readFrameGrid(host);
+  for (const it of _fgClip.items) {
+    const k = g2.cells.find((x) => x.r === r && x.c === it.dc); if (!k) continue;
+    _fillCell(k.el, it); _bindCellKids(k.el);
+  }
+  for (const k of g2.cells) if (k.r === r && !_fgClip.items.some((it) => it.dc === k.c)) [...k.el.children].forEach((ch) => ch.remove());   // [+] 씨앗이 베낀 직전 행 내용 걷음
+  _settleCells(host); applyFrameGrid(host);
+  window.pushHistory?.('행 붙여넣기');
+  window.buildLayerPanel?.(); window.scheduleAutoSave?.();
+  return true;
+}
 export function frameGridClipInfo() { return _fgClip ? { h: _fgClip.h, w: _fgClip.w, fresh: _fgClipAt === (window._internalClipboardTime || 0) } : null; }
 const _freshId = (old) => `${String(old).split('_')[0] || 'id'}_${Math.random().toString(36).slice(2, 9)}`;
+/* 칸 하나에 클립 한 칸(내용 HTML + 꾸밈) 쓰기 — 칸 범위 붙이기·#277 행 붙이기가 같이 씀 */
+function _fillCell(el, it) {
+    [...el.children].forEach((ch) => ch.remove());
+    const tpl = document.createElement('template'); tpl.innerHTML = it.html;
+    tpl.content.querySelectorAll('[id]').forEach((e) => { e.id = _freshId(e.id); });
+    /* ❶ 다섯째 길(지디 261125) — 복사가 칸 자식의 살아 있는 outerHTML 이라 지나감 표식(gd-hov-*)·gd-has-sel 등 런타임 표식이 실려 온다 → 앱 명부 통째로 벗김.
+       KEEP 없음: editor.js 붙여넣기는 고름(selected·multi-selected)을 남겨 패널이 사본을 잡지만, 여긴 원래도 .selected 를 벗기는 자리(고름은 칸이 들고 사본 자식은 안 고름) */
+    window.runtimeMarkers?.stripTree?.(tpl.content);
+    tpl.content.querySelectorAll('.selected').forEach((e) => e.classList.remove('selected'));
+    el.appendChild(tpl.content);
+    _DECO_DS.forEach((d) => { if (it.ds[d] != null) el.dataset[d] = it.ds[d]; else delete el.dataset[d]; });
+    _DECO_DS_ADD.forEach((d) => { if (it.ds[d] === undefined) return; if (it.ds[d] === null) delete el.dataset[d]; else el.dataset[d] = it.ds[d]; });   // undefined = 키 없음 = 손 0(오늘과 같음)
+    _DECO_ST.forEach((p) => { el.style[p] = it.st[p] || ''; });
+    if (it.cls) _setCellDecoCls(el, it.cls);   // style 뒤 — syncFrameBgVars 가 본체 배경을 비우는 길이라
+    if (it.ds.bgImg !== undefined && !el.classList.contains('has-bg-opacity')) window.applyFrameBgImageInline?.(el);   // #314 — 그림 = dataset 으로 인라인 다시 그림(위 background 단축이 지운 것 · 불투명 칸은 위 syncFrameBgVars 가 ::before 로) · 옛 꾸러미(키 없음) 손 0
+}
+/* 새로 든 블럭 묶기 — ⛔rebindAll 금지(이력을 처음부터 다시 세움) */
+function _bindCellKids(el) {
+  el.querySelectorAll(window.SECTION_BLOCK_TYPE_SEL || '.text-block, .asset-block, .gap-block').forEach((b) => { b._blockBound = false; window.bindBlock?.(b); });
+  el.querySelectorAll('.frame-block').forEach((f) => { f._subSecBound = false; window.bindFrameDropZone?.(f); });
+}
 export function frameGridPasteCells() {
   if (!_fgClip || _fgClipAt !== (window._internalClipboardTime || 0)) return false;
+  if (_fgClip.kind === 'row') return _pasteRow();   // #277 — 행 클립
   const s = _selectedCellsOneHost();
   if (!s || s.cells.length !== 1) return false;
   const host = s.host, tgt = s.cells[0];
@@ -736,19 +814,7 @@ export function frameGridPasteCells() {
     const tr = r + it.dr, tc = c + it.dc;
     const k = tr < R && tc < C ? g2.cells.find((x) => x.r === tr && x.c === tc) : null;
     if (!k) { dropped++; continue; }
-    [...k.el.children].forEach((ch) => ch.remove());
-    const tpl = document.createElement('template'); tpl.innerHTML = it.html;
-    tpl.content.querySelectorAll('[id]').forEach((e) => { e.id = _freshId(e.id); });
-    /* ❶ 다섯째 길(지디 261125) — 복사가 칸 자식의 살아 있는 outerHTML 이라 지나감 표식(gd-hov-*)·gd-has-sel 등 런타임 표식이 실려 온다 → 앱 명부 통째로 벗김.
-       KEEP 없음: editor.js 붙여넣기는 고름(selected·multi-selected)을 남겨 패널이 사본을 잡지만, 여긴 원래도 .selected 를 벗기는 자리(고름은 칸이 들고 사본 자식은 안 고름) */
-    window.runtimeMarkers?.stripTree?.(tpl.content);
-    tpl.content.querySelectorAll('.selected').forEach((e) => e.classList.remove('selected'));
-    k.el.appendChild(tpl.content);
-    _DECO_DS.forEach((d) => { if (it.ds[d] != null) k.el.dataset[d] = it.ds[d]; else delete k.el.dataset[d]; });
-    _DECO_DS_ADD.forEach((d) => { if (it.ds[d] === undefined) return; if (it.ds[d] === null) delete k.el.dataset[d]; else k.el.dataset[d] = it.ds[d]; });   // undefined = 키 없음 = 손 0(오늘과 같음)
-    _DECO_ST.forEach((p) => { k.el.style[p] = it.st[p] || ''; });
-    if (it.cls) _setCellDecoCls(k.el, it.cls);   // style 뒤 — syncFrameBgVars 가 본체 배경을 비우는 길이라
-    if (it.ds.bgImg !== undefined && !k.el.classList.contains('has-bg-opacity')) window.applyFrameBgImageInline?.(k.el);   // #314 — 그림 = dataset 으로 인라인 다시 그림(위 background 단축이 지운 것 · 불투명 칸은 위 syncFrameBgVars 가 ::before 로) · 옛 꾸러미(키 없음) 손 0
+    _fillCell(k.el, it);
     written++;
   }
   /* 새로 든 블럭 묶기 — ⛔rebindAll 금지(로드용 · 이력을 처음부터 다시 세워 ⌘Z 가 이 붙여넣기를 못 되돌렸다 · 실측) */
@@ -1458,5 +1524,5 @@ if (typeof window !== 'undefined') {
   window.frameGridPickedRange = (host) => { const ks = [...host.querySelectorAll(':scope > .' + PICK)]; if (ks.length < 2) return null; const g = readFrameGrid(host), cs = g.cells.filter((k) => ks.includes(k.el));
     return { r0: Math.min(...cs.map((k) => k.r)), c0: Math.min(...cs.map((k) => k.c)), r1: Math.max(...cs.map((k) => k.r + k.rs - 1)), c1: Math.max(...cs.map((k) => k.c + k.cs - 1)), n: ks.length }; };
   window.frameGridClearPicks = () => { _picks().forEach((k) => k.classList.remove(PICK)); _rangeRectSync(); };
-  Object.assign(window, { frameGridBlockBg, frameGridBlockBgOff, frameGridBlockBgBlocked, frameGridBbgBleed, isGridBbgWrap, frameGridStripNegGap, frameGridHasMerges, frameGridReflowCells, frameGridHandlesForInner, frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridScaleRows, frameGridEscUp, frameGridBandSel, frameGridCellName, frameGridCellLabel, frameGridCellDisplayName, frameGridCellTextSize, frameGridPickCells, frameGridCreateOk, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge, frameGridHandlesCreate, frameGridHandlesPosition, frameGridHandlesRemove, frameGridMoveTrack, frameGridRemoveTrack, frameGridCopyCells, frameGridPasteCells, frameGridClipInfo, isGridLinesLayer, readFrameGridLines, frameGridSetLines, frameGridLineRects, frameGridLinesSync, frameGridLinesSyncAll, frameGridHtmlSansLines });
+  Object.assign(window, { frameGridCopyRow, frameGridBlockBg, frameGridBlockBgOff, frameGridBlockBgBlocked, frameGridBbgBleed, isGridBbgWrap, frameGridStripNegGap, frameGridHasMerges, frameGridReflowCells, frameGridHandlesForInner, frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridScaleRows, frameGridEscUp, frameGridBandSel, frameGridCellName, frameGridCellLabel, frameGridCellDisplayName, frameGridCellTextSize, frameGridPickCells, frameGridCreateOk, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge, frameGridHandlesCreate, frameGridHandlesPosition, frameGridHandlesRemove, frameGridMoveTrack, frameGridRemoveTrack, frameGridCopyCells, frameGridPasteCells, frameGridClipInfo, isGridLinesLayer, readFrameGridLines, frameGridSetLines, frameGridLineRects, frameGridLinesSync, frameGridLinesSyncAll, frameGridHtmlSansLines });
 }
