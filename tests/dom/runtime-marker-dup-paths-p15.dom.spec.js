@@ -5,7 +5,7 @@
  * 전제(리뷰 «원본만 봄» 구멍): 표식이 «복사·복제되는 하위 트리 안»에 산다 — 복사 갈래는 copySelected 가 읽는 outerHTML 을 잡아서, 복제 갈래는 복제 단위 서브트리에서.
  * 표식은 앱이 단다(마우스를 실제로 올림 · 고름은 앱 함수) — 손으로 안 박는다. */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 test.describe.configure({ timeout: 90000 });
 const MARKS = ['gd-hov-frame', 'gd-hov-tbwrap', 'gd-hov-sec', 'gd-hov', 'frame-see-through', 'gd-has-sel'];
 const FR = '.frame-block:not([data-text-frame])';
@@ -33,7 +33,7 @@ async function scene(page) {
 /* 마우스를 그 요소 «가운데 위»에 실제로 올린다 → _hovApply 가 지나감 표식을 단다 */
 async function hoverOn(page, id, corner = false) {
   await page.evaluate((id) => document.getElementById(id).scrollIntoView({ block: 'center' }), id); await raf(page);
-  const r = await page.evaluate(([id, corner]) => { const b = document.getElementById(id).getBoundingClientRect(); return corner ? { x: b.left + 5, y: b.top + 5 } : { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }, [id, corner]);
+  const r = await waitStableRect(page, `[id="${id}"]`).then((b) => (corner ? { x: b.left + 5, y: b.top + 5 } : { x: b.left + b.width / 2, y: b.top + b.height / 2 }));
   await page.mouse.move(r.x - 3, r.y - 3); await page.mouse.move(r.x, r.y, { steps: 3 }); await raf(page); await raf(page);
 }
 /* copySelected 가 읽는 outerHTML 을 잡아 «복사되는 하위 트리 안» 표식을 센다 */
@@ -139,7 +139,7 @@ test('D6 컴포넌트 선반 — 저장본 html 표식 0 · 옛 저장본(표식
 test('D7 편집 중 복사 → 붙여넣기 사본 = editing 0 · contenteditable="true" 0', async ({ page }) => {
   const { errs, T2 } = await scene(page);
   await page.evaluate(({ T2 }) => window.selectBlock(T2), { T2 });
-  const r0 = await page.evaluate(({ T2 }) => { const b = document.getElementById(T2).getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }, { T2 });
+  const r0 = await waitStableRect(page, `[id="${T2}"]`).then((b) => ({ x: b.left + b.width / 2, y: b.top + b.height / 2 }));
   await page.mouse.dblclick(r0.x, r0.y);
   await page.waitForFunction((T2) => !!document.getElementById(T2).querySelector('[contenteditable="true"]') || document.getElementById(T2).classList.contains('editing'), T2);
   const pre = await page.evaluate(({ T2 }) => { const t = document.getElementById(T2); return { ce: t.querySelectorAll('[contenteditable="true"]').length + (t.getAttribute('contenteditable') === 'true' ? 1 : 0), editing: t.classList.contains('editing') }; }, { T2 });
@@ -154,7 +154,7 @@ test('D7 편집 중 복사 → 붙여넣기 사본 = editing 0 · contenteditabl
   const tb = await page.evaluate(() => { const fresh = [...document.querySelectorAll('#canvas *')].filter((e) => !window.__before.has(e)); const t = fresh.find((e) => e.classList.contains('text-block')); return t ? { id: t.id, ce: t.querySelectorAll('[contenteditable]').length + (t.hasAttribute('contenteditable') ? 1 : 0) } : null; });
   expect(tb && tb.ce, '사본 글 블럭에 [contenteditable] 하나 이상(쉬는 상태 false)').toBeGreaterThan(0);
   await page.evaluate((id) => { window.deselectAll(); document.getElementById(id).scrollIntoView({ block: 'center' }); }, tb.id); await raf(page);
-  const c = await page.evaluate((id) => { const b = document.getElementById(id).getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }, tb.id);
+  const c = await waitStableRect(page, `[id="${tb.id}"]`).then((b) => ({ x: b.left + b.width / 2, y: b.top + b.height / 2 }));
   await page.mouse.click(c.x, c.y); await raf(page); await page.mouse.dblclick(c.x, c.y);
   await page.waitForFunction((id) => !!document.getElementById(id).querySelector('[contenteditable="true"]') || document.getElementById(id).getAttribute('contenteditable') === 'true', tb.id, { timeout: 3000 }).catch(() => {});
   expect(await page.evaluate((id) => !!document.getElementById(id).querySelector('[contenteditable="true"]') || document.getElementById(id).getAttribute('contenteditable') === 'true', tb.id), '붙인 사본 더블클릭 = 편집이 열린다').toBe(true);

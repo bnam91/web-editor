@@ -7,7 +7,7 @@
  *        (대성: 마퀴 치움 = document mouseup 하나 :1891~1896 · 창 밖 놓기·blur 치움 0)
  *   셋 다 [전제] 로 차림이 선 것 확인 · 지금 앱 = A·B 빨(양성대조 · 지디 사본) · C 초 */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect, waitStableRectOrNull } = require('./_root-harness.js');
 const f2 = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const DRAG_STEPS = 8;
 async function scene(page) {
@@ -19,7 +19,7 @@ async function scene(page) {
   await f2(page); await page.mouse.move(2, 2); await f2(page);
   return errs;
 }
-const emptyPt = (page) => page.evaluate(() => { const s = document.getElementById('sS').getBoundingClientRect(); return [Math.max(10, s.left - 40), s.top + 60]; });
+const emptyPt = (page) => waitStableRect(page, '#sS').then((s) => [Math.max(10, s.left - 40), s.top + 60]);
 const sel = (page) => page.evaluate(() => { const s = window.getSelection(), P = document.getElementById('panel-right'); return { rc: s.rangeCount, collapsed: s.isCollapsed, len: s.toString().length, reachPanel: !!(P && s.rangeCount && s.containsNode(P, true)), reachCanvas: !!(s.rangeCount && s.containsNode(document.getElementById('sT'), true)) }; });
 const marquee = (page) => page.evaluate(() => [...document.querySelectorAll('.scratch-marquee')].filter((e) => e.getClientRects().length && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden').length);
 
@@ -27,7 +27,7 @@ test('A [빨] #352 오른 패널 글에서 진짜 끌어 캔버스 쪽 = 문서 
   const errs = await scene(page);
   const p = await page.evaluate(() => { const el = [...document.querySelectorAll('#panel-right *')].find((e) => e.childNodes.length === 1 && e.firstChild.nodeType === 3 && e.textContent.trim().length > 3 && e.getClientRects().length); if (!el) return null; const r = el.getBoundingClientRect(); return [r.left + 2, r.top + r.height / 2, el.textContent.trim().slice(0, 20)]; });
   expect(p, '[전제] 오른 패널 보이는 글 있음').not.toBeNull();
-  const q = await page.evaluate(() => { const r = (document.querySelector('#sT [class^="tb-"]') || document.getElementById('sT')).getBoundingClientRect(); return [r.left + Math.min(40, r.width / 3), r.top + r.height / 2]; });
+  const q = await waitStableRectOrNull(page, '#sT [class^="tb-"]').then((r) => r || waitStableRect(page, '#sT')).then((r) => [r.left + Math.min(40, r.width / 3), r.top + r.height / 2]);
   await page.mouse.move(p[0], p[1]); await page.mouse.down();
   for (let i = 1; i <= DRAG_STEPS + 2; i++) await page.mouse.move(p[0] + ((q[0] - p[0]) * i) / (DRAG_STEPS + 2), p[1] + ((q[1] - p[1]) * i) / (DRAG_STEPS + 2));
   await page.mouse.up(); await f2(page);

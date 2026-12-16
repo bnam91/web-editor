@@ -9,7 +9,7 @@
  *   ★빨강 기대(바탕 794891706): R1a · R1b · R2 · R3 · R4 · R5 · R6 */
 const { test, expect } = require('@playwright/test');
 const { showComp } = require('./_comp-tab.js');   // ★기대 바뀜(C6b 넓은 판 가름 · 366 C 차례 5 — 그 칸 = Component 절 · Design 보기 숨김 → 탭 열고 누름 · 탑 261208)
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const { openPos } = require('./_root-harness.js');   // ★366 P — 접기 단추 누름(사람처럼)
 
 const tfSel = '.frame-block[data-text-frame]';
@@ -62,8 +62,8 @@ test('R1b ① Position 오른 → 글 눌러 고름 → ⌥A = 상자·키 왼',
   const errs = await scene(page);
   await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   await btn(page, 'r').click({ timeout: 3000 });
-  const b = await page.locator(`#canvas ${tfSel}`).boundingBox();
-  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  const b = await waitStableRect(page, `#canvas ${tfSel}`);
+  await page.mouse.click(b.cx, b.cy);
   await page.keyboard.press('Alt+KeyA');
   await expect.poll(async () => { const p = await place(page); return { key: p.key, side: side(p) }; }).toEqual({ key: 'left', side: 'left' });
   expect(errs, errs.join(' | ')).toEqual([]);

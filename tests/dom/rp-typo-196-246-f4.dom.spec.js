@@ -6,7 +6,7 @@
  * 잼: 패널 = 앱 입구(showPageProperties · showFrameProperties · selectBlock) · 숫자칸 max 속성 + (있으면) 슬라이더 max · 고정 대기 0.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRectOrNull } = require('./_root-harness.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
 async function boot(page) {
@@ -41,8 +41,8 @@ async function frameMax(page, w, h) {
     const P = document.getElementById('panel-right'), n = P.querySelector('#ss-radius-num'), sl = P.querySelector('#ss-radius-slider, #ss-radius-range');
     return { size: [f.offsetWidth, f.offsetHeight], num: n ? +n.max : null, slider: sl ? +sl.max : null, want: window.assetRadiusMax?.(f.offsetWidth, f.offsetHeight) ?? null }; }, [w, h]);
   /* 문지르기 끝(지디 ⓒ) — #ss-radius-num-scrub 를 진짜 마우스로 오른쪽 멀리 끎 → 칸 값 */
-  const sc = page.locator('#panel-right #ss-radius-num-scrub'); await sc.scrollIntoViewIfNeeded(); const b = await sc.boundingBox();
-  if (b) { await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.mouse.move(b.x + 1200, b.y + b.height / 2, { steps: 20 }); await page.mouse.up(); }
+  const sc = page.locator('#panel-right #ss-radius-num-scrub'); await sc.scrollIntoViewIfNeeded(); const b = await waitStableRectOrNull(page, '#panel-right #ss-radius-num-scrub');
+  if (b) { await page.mouse.move(b.left + b.width / 2, b.top + b.height / 2); await page.mouse.down(); await page.mouse.move(b.left + 1200, b.top + b.height / 2, { steps: 20 }); await page.mouse.up(); }
   m.scrub = b ? +(await page.locator('#panel-right #ss-radius-num').inputValue()) : null;
   return m;
 }

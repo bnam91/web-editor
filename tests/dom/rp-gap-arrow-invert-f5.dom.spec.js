@@ -6,7 +6,7 @@
  *   ③ 걷음(지디 ⓐ 261216) → [지킴] ⇧↑↓ = 섹션 안 이전/다음 흐름 단위 고르기 · 높이 안 바뀜(t13D-01) · [지킴] ⇧+/− = 큰 칸 20(+ = 늘림 · 반전 0)
  *   #270(갭 손잡이 · overlay-handles.js)과 다른 파일 · 그쪽 손 0 */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
 async function scene(page, h = 60) {
@@ -26,8 +26,8 @@ async function scene(page, h = 60) {
   }, h);
   expect(id, '[전제] 갭 블럭 생김').not.toBeNull();
   await page.locator('#' + id).scrollIntoViewIfNeeded();
-  const b = await page.locator('#' + id).boundingBox();
-  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  const b = await waitStableRect(page, '#' + id);
+  await page.mouse.click(b.cx, b.cy);
   await expect.poll(() => page.evaluate((i) => document.getElementById(i).classList.contains('selected'), id), { message: '[전제] 갭 블럭 골라짐(상태 기다림 · 고정 대기 0)' }).toBe(true);
   await page.evaluate(() => document.activeElement?.blur?.());
   return { errs, id };
@@ -76,11 +76,11 @@ test('[지킴] 갭 ⇧↑↓ = 이전/다음 흐름 단위 고르기(t13D-01) ·
     return s.map((e) => e.classList.contains('gap-block') ? 'gap' : (e.textContent || '').trim()).join('|'); });
   await key(page, 'Shift+ArrowUp');
   expect.soft([await picked(), await H(page, id)], '[지킴] ⇧↑ = 위 흐름 단위(above) 고름 · 갭 높이 그대로').toEqual(['above', h0]);
-  const b = await page.locator('#' + id).boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  const b = await waitStableRect(page, '#' + id); await page.mouse.click(b.cx, b.cy);
   await expect.poll(() => page.evaluate((i) => document.getElementById(i).classList.contains('selected'), id), { message: '[전제] 갭 블럭 골라짐(상태 기다림 · 고정 대기 0)' }).toBe(true);
   await key(page, 'Shift+ArrowDown');
   expect.soft([await picked(), await H(page, id)], '[지킴] ⇧↓ = 아래 흐름 단위(below) 고름 · 갭 높이 그대로').toEqual(['below', h0]);
-  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.click(b.cx, b.cy);
   await expect.poll(() => page.evaluate((i) => document.getElementById(i).classList.contains('selected'), id), { message: '[전제] 갭 블럭 골라짐(상태 기다림 · 고정 대기 0)' }).toBe(true);
   await key(page, 'Shift+Equal');
   const hp = await H(page, id);

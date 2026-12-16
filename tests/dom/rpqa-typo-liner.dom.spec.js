@@ -5,7 +5,7 @@
  * (단위 «°»·px = 표준 슬롯 숫자 부품에 단위 칸이 없어 공용 필요 — 여기선 안 잰다)
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 const { rpTab, showComp } = require('./_comp-tab.js');   // 차례 5 Component 틀 공용 도우미(Design 숨음 + Component 보이고 눌림 · 지디 C7 조건)
 /* ★기대 바뀜(차례 5 · pos ad894f04b — Type 띠(kind) = Design 숨김 · Component 에서만): 타입 단추 = «Design 숨음 + Component 보이고 눌림» 단언 뒤 누름 → Design 으로 돌아옴(뒤 칸은 옛 길 그대로) */
 const typeClick = async (page, sel) => { await (await showComp(page, sel, { what: `타입 단추 ${sel}` })).click(); await rpTab(page, 'design'); };
@@ -20,7 +20,7 @@ async function scene(page) {
     const blk = sec.querySelector('.liner-block'); blk.id = 'lnQ'; window.applyLiner(blk); window.clearHistory?.();
   });
   await waitZoomSettled(page, 100);
-  const xy = await page.evaluate(() => { const e = document.getElementById('lnQ'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + 10]; });
+  const xy = await waitStableRect(page, '#lnQ', { center: true }).then((r) => [r.left + r.width / 2, r.top + 10]);
   await page.mouse.click(xy[0], xy[1]); await raf(page);
   await page.evaluate(() => { if (!document.getElementById('lnr-preset')) window.showTextProperties?.(document.getElementById('lnQ')); });
   await page.waitForFunction(() => !!document.getElementById('lnr-preset'), null, { timeout: 5000 });

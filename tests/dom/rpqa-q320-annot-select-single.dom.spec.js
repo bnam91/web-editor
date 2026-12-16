@@ -2,7 +2,7 @@
  *   주석 라벨을 «진짜 클릭»(page.mouse)해 고르면 앞 블럭(그래프)의 .selected·레이어 줄 강조가 풀려야 한다 — 다른 블럭처럼 하나만(⇧ 없을 때).
  *   ★빨강 기대(바탕 70a80d379): S1(그래프 .selected·레이어 active 남음). S2 = 지킴(⇧ 면 앞 선택 둠 — 바탕도 초록). */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 async function scene(page) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -28,9 +28,9 @@ const st = (page) => page.evaluate(() => ({
 }));
 async function clickLabel(page, mods = []) {
   const l = page.locator('#rN .annot-label'); await l.scrollIntoViewIfNeeded();
-  const b = await l.boundingBox();
+  const b = await waitStableRect(page, '#rN .annot-label');
   for (const m of mods) await page.keyboard.down(m);
-  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.click(b.cx, b.cy);
   for (const m of mods) await page.keyboard.up(m);
 }
 

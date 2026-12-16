@@ -6,7 +6,7 @@
  * 자: P1 붙여넣기 직후(동기)·마우스 치우고 두 프레임 뒤 사본에 지나감 표식 0 · 사본 행 위 hover 화면 = 원본 행 위 hover 화면(outline)
  *     P2 PNG 내보내기 순간 body 에 붙는 섹션 클론 outerHTML 에 지나감 표식·gd-has-sel 0
  * 명부 = 앱 window.runtimeMarkers(⛔손으로 다시 안 씀) 중 지나감 갈래 이름. 옛 코드(이 고침 전) 빨강. */
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('@playwright/test'); const { waitStableRect } = require('./_root-harness.js');   /* #39 멈춘 자리 자 */
 const { SCENES, boot, build } = require('../measure/frame-grid-perf/_scene.js');
 test.describe.configure({ timeout: 90000 });
 const HOV = ['gd-hov-frame', 'gd-hov-tbwrap', 'gd-hov-sec', 'gd-hov', 'frame-see-through'];
@@ -17,7 +17,7 @@ async function scene(page) {
   await build(page, SCENES.find((x) => x.key === 'S3'), 'new');
   const id = await page.evaluate(() => { const h = document.querySelector('#canvas [data-layout="grid"]'); const tb = h.children[0].querySelector('.text-block'); if (!tb.id) tb.id = 'rmSrc'; tb.scrollIntoView({ block: 'center' }); window.selectBlock(tb.id); return tb.id; });
   await frames(page);
-  const r = await page.evaluate((id) => { const b = document.getElementById(id).getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }, id);
+  const r = await waitStableRect(page, `[id="${id}"]`).then((b) => ({ x: b.left + b.width / 2, y: b.top + b.height / 2 }));
   await page.mouse.move(r.x, r.y, { steps: 4 }); await frames(page); await frames(page);
   return { errs, id };
 }

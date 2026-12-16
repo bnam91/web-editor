@@ -5,7 +5,7 @@
  *   바탕 장면 = rpqa-q326c~e 와 같다(빈 섹션 · body 글 'MMMM').
  *   ★빨강 기대(바탕 45d57d6f6 = 열차 78adfc2d8 받음): W1 · W2 · W3 */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const { openPos } = require('./_root-harness.js');   // ★366 P — 접기 단추 누름(사람처럼)
 
 const tfSel = '.frame-block[data-text-frame]';
@@ -46,7 +46,7 @@ const flowUi = (page) => page.evaluate(() => {
   const bs = [...document.querySelectorAll('#panel-right [data-float-align-row] [data-float-align]')];
   return { n: bs.length, dis: bs.filter((b) => b.disabled).length, title: bs[0]?.title || '', cursor: bs[0] ? getComputedStyle(bs[0]).cursor : '' };
 });
-const clickText = async (page) => { const b = await page.locator(`#canvas ${tfSel}`).boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); };
+const clickText = async (page) => { const b = await waitStableRect(page, `#canvas ${tfSel}`); await page.mouse.click(b.cx, b.cy); };
 
 test('W1 ① Position 오른 → 글 눌러 고름 → ⌥S(진짜 키) = 다시 안 골라도 Position 눌린 칸 가운데', async ({ page }) => {
   const errs = await scene(page);

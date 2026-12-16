@@ -4,7 +4,7 @@
  *   진짜 클릭: 라벨 눌러 고름 → − → 빈 캔버스 눌러 풂 → 라벨 다시 눌러 고름.
  *   ★빨강 기대(바탕 871170b10): E1(칠 줄 남음 · ＋ 없음) · E2(＋ 없음). E3 = 지킴(바탕도 초록). */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 async function scene(page, opts) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -26,10 +26,10 @@ async function settled(page, sel) {   // 같은 rect 가 30 rAF(~0.5초) 이어�
 }
 async function clickLabel(page) {
   await settled(page, '#rN .annot-label');
-  const b = await page.locator('#rN .annot-label').boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  const b = await waitStableRect(page, '#rN .annot-label'); await page.mouse.click(b.cx, b.cy);
   await expect.poll(() => page.evaluate(() => document.getElementById('rN').classList.contains('selected')), { message: '라벨 눌렀는데 rN 이 안 골라짐' }).toBe(true);
 }
-async function clickEmpty(page) { const b = await page.locator('#canvas .section-block').first().boundingBox(); await page.mouse.click(b.x + b.width - 20, b.y + b.height - 20); }
+async function clickEmpty(page) { const b = await waitStableRect(page, '#canvas .section-block'); await page.mouse.click(b.left + b.width - 20, b.top + b.height - 20); }
 const fillUi = (page) => page.evaluate(() => {
   const f = document.querySelector('#panel-right .prop-section[data-sec="fill"]');
   return { layers: f ? f.querySelectorAll('.ui-fill-layer').length : -1, add: !!f?.querySelector('#annot-fill-add'), key: document.getElementById('rN').dataset.labelBg ?? null,

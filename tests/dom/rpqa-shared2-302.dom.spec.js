@@ -3,7 +3,7 @@
  *   칸 = 공용 wireColorField(구분선 #dvd) — 같은 함수를 40여 패널이 쓴다(전 색 칸 대표) · 채팅 글자색(S14 Selection Colors)도 하나 더.
  *   두 길: ⓐ 저장된 색(rgba ….1)으로 패널 다시 그림 ⓑ 패널 % 칸에 10 을 친 뒤 바로 엶. */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const { rpTabFor } = require('./_comp-tab.js');   // ★④ f4 켬(COMP_TAB_FAMILY.f4 · 현빈 13590): 구분선 색·알파(#dvd-color · #dvd-alpha) = Special «Line» 절 = Component 탭 — 칸마다 탭을 알아서
 const RPTF_TAB = { "#chb-color-left-color": 'component', "#dvd-alpha": 'component', "#dvd-color": 'component' };   // ② 변수 셀렉터 기대 탭(규칙 = 절 이름 · 녹음 612edbddf) · 없는 셀렉터 = undefined → 빨강
 
@@ -28,7 +28,7 @@ const openCp = async (page, prefix) => {
   await expect(page.locator('.goya-cp-alpha-input')).toBeVisible();
 };
 const cpAlpha = (page) => page.locator('.goya-cp-alpha-input').inputValue();
-const clickStrip = async (page) => { const r = await page.locator('.goya-cp-spectrum').boundingBox(); await page.mouse.click(r.x + r.width * 0.7, r.y + r.height * 0.3); };
+const clickStrip = async (page) => { const r = await waitStableRect(page, '.goya-cp-spectrum'); await page.mouse.click(r.left + r.width * 0.7, r.top + r.height * 0.3); };
 const keyAlpha = (page, key) => page.evaluate((k) => { const v = document.getElementById('rB').dataset[k] || ''; const m = v.match(/^rgba\(.*,\s*([\d.]+)\)$/); return m ? Number(m[1]) : 1; }, key);
 
 for (const [name, add, cls, prefix, key] of [['구분선', 'addDividerBlock', 'divider-block', 'dvd', 'lineColor'], ['채팅 좌측 글자', 'addChatBlock', 'chat-block', 'chb-color-left', 'colorLeft']]) {
