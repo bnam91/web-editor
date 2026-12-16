@@ -67,7 +67,7 @@ function renderInfoCardBlock(block) {
   const justify = align === 'left' ? 'flex-start' : 'center';
 
   // 카드 컨테이너 — bg/radius/padding은 block 인라인 스타일 (직렬화 유지)
-  const w = parseInt(block.dataset.width, 10);
+  const w = parseInt(block.dataset.icW, 10);   // #45 카드 전용 키(공용 data-width = 손잡이·떠있는 블럭·내보내기 길이 읽음 → 안 씀)
   block.style.width        = w > 0 ? w + 'px' : '100%';   // #45 — 키 없으면 옛 100%(저장본 바이트 그대로)
   block.style.boxSizing    = 'border-box';
   block.style.background   = bg || '';
