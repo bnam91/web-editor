@@ -1444,6 +1444,10 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
   outline: 2px solid transparent;
   
 }
+/* 24 TABLE-BORDER-LINE-COLOR-TOKEN-01(지디 ⓑ) — 선 색 기본 = 스타일마다 토큰(css/editor-base.css --preset-table-line*) · 블럭 lineColor 인라인(--tbl-line-color)이 이김 · 아래 규칙들 폴백 박힌 색 걷음 */
+.table-block { --tbl-line-color: var(--preset-table-line); }
+.table-block[data-style="stripe"] { --tbl-line-color: var(--preset-table-line-stripe); }
+.table-block[data-style="borderless"] { --tbl-line-color: var(--preset-table-line-borderless); }
 .table-block:hover::after   { content:''; position:absolute; inset:0; background:var(--sel-color-fill); pointer-events:none; z-index:0; }
 .table-block.selected { outline: var(--sel-outline-w) solid var(--sel-color); outline-offset: calc(-1 * var(--sel-outline-w)); border-radius: 0; }
 
@@ -1462,7 +1466,7 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 /* 0.9.14 표 S4 — 고른 칸 서식(js/props/prop-table-cell.js · td 인라인 css 변수) · 열 색(_applyColColors 인라인 color/background-color)보다 이긴다 */
 .table-block .tb-table td[style*="--tc-fg"] { color: var(--tc-fg) !important; }
 .table-block .tb-table td[style*="--tc-bg"] { background-color: var(--tc-bg) !important; }
-.table-block .tb-table td[style*="--tc-bd"] { border: var(--tc-bd) solid var(--tbl-line-color, #ccc) !important; }
+.table-block .tb-table td[style*="--tc-bd"] { border: var(--tc-bd) solid var(--tbl-line-color) !important; }
 /* 0.9.14 표 S6 — 칸 그림(js/table-cell-img.js) · 원형 · 고른 칸에선 끌기 = 위치 */
 .table-block .tb-table td[data-cell-img] > .tbl-img-cell.tbl-img-round { border-radius: 50%; }
 .table-block.selected .tb-table td.cell-selected > .tbl-img-cell { cursor: move; }
@@ -1486,7 +1490,7 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 .table-block[data-style="first-col-bold"] .tb-table td,
 .table-block:not([data-style]) .tb-table th,
 .table-block:not([data-style]) .tb-table td {
-  border: 1px solid var(--tbl-line-color, #ccc);
+  border: 1px solid var(--tbl-line-color);
   padding: 10px 16px;
   text-align: center;
   vertical-align: middle;
@@ -1512,23 +1516,23 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 }
 /* 수평선 토글 (data-show-h-lines="true" 시 행 사이 border-bottom 적용) */
 .table-block[data-style="colored"][data-show-h-lines="true"] .tb-table tr {
-  border-bottom: var(--tbl-hline-w, 1px) solid var(--tbl-line-color, #ccc) !important;
+  border-bottom: var(--tbl-hline-w, 1px) solid var(--tbl-line-color) !important;
 }
 /* 수직선 토글 (data-show-v-lines="true") */
 .table-block[data-style="colored"][data-show-v-lines="true"] .tb-table th,
 .table-block[data-style="colored"][data-show-v-lines="true"] .tb-table td {
-  border-left: var(--tbl-vline-w, 1px) solid var(--tbl-line-color, #ccc) !important;
-  border-right: var(--tbl-vline-w, 1px) solid var(--tbl-line-color, #ccc) !important;
+  border-left: var(--tbl-vline-w, 1px) solid var(--tbl-line-color) !important;
+  border-right: var(--tbl-vline-w, 1px) solid var(--tbl-line-color) !important;
 }
 /* 외곽 좌우 — table 자체 border */
 .table-block[data-style="colored"][data-show-outer-x="true"] .tb-table {
-  border-left: var(--tbl-outer-w, 1px) solid var(--tbl-line-color, #ccc) !important;
-  border-right: var(--tbl-outer-w, 1px) solid var(--tbl-line-color, #ccc) !important;
+  border-left: var(--tbl-outer-w, 1px) solid var(--tbl-line-color) !important;
+  border-right: var(--tbl-outer-w, 1px) solid var(--tbl-line-color) !important;
 }
 /* 외곽 상하 */
 .table-block[data-style="colored"][data-show-outer-y="true"] .tb-table {
-  border-top: var(--tbl-outer-w, 1px) solid var(--tbl-line-color, #ccc) !important;
-  border-bottom: var(--tbl-outer-w, 1px) solid var(--tbl-line-color, #ccc) !important;
+  border-top: var(--tbl-outer-w, 1px) solid var(--tbl-line-color) !important;
+  border-bottom: var(--tbl-outer-w, 1px) solid var(--tbl-line-color) !important;
 }
 .table-block[data-style="default"] .tb-table thead th,
 .table-block[data-style="first-col-bold"] .tb-table thead th,
@@ -1540,7 +1544,7 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 /* 스트라이프 스타일 */
 .table-block[data-style="stripe"] .tb-table th,
 .table-block[data-style="stripe"] .tb-table td {
-  border: 1px solid var(--tbl-line-color, #ddd);
+  border: 1px solid var(--tbl-line-color);
   padding: 10px 16px;
   text-align: center;
   vertical-align: middle;
@@ -1552,7 +1556,7 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 .table-block[data-style="borderless"] .tb-table th,
 .table-block[data-style="borderless"] .tb-table td {
   border: none;
-  border-bottom: 1px solid var(--tbl-line-color, #eee);
+  border-bottom: 1px solid var(--tbl-line-color);
   padding: 10px 16px;
   text-align: center;
   vertical-align: middle;
