@@ -464,20 +464,17 @@ export function showTableProperties(block) {
       <div class="prop-row">
         ${checkHTML({ id: 'tbl-show-header', label: '헤더', checked: curShowHeader })}
       </div>
-      <div class="prop-row"><span class="prop-label prop-label--auto" id="tbl-grid-picker-title">Table (${colCount}×${rowCount})</span></div>
+      <div class="prop-row"><span class="prop-label prop-label--auto" id="tbl-grid-picker-title" title="셀을 더블클릭하면 텍스트를 편집할 수 있습니다.">Table (${colCount}×${rowCount})</span></div>
       <div class="grid-picker" id="tbl-grid-picker" title="8×8 넘는 표는 캔버스 ＋ 로 한 줄씩 · 줄이면 잘린 칸 글은 사라진다(⌘Z 복원)"></div>
       <div class="grid-picker-label" id="tbl-grid-picker-label">—</div>
-      <div class="prop-hint">셀을 더블클릭하면 텍스트를 편집할 수 있습니다.</div>
       <div class="prop-row">
         <span class="prop-label">비율</span>
-        <input type="text" class="prop-input" id="tbl-col-ratio" placeholder="1:1:1" value="${curColRatio}" style="flex:1 1 0;min-width:0;font-size:11px;height:24px;background:#1a1a1a;color:#e5e5e5;border:1px solid #333;border-radius:4px;padding:0 8px;">
+        <input type="text" class="prop-input" id="tbl-col-ratio" title="예: 1:1:2 → 25/25/50%" placeholder="1:1:1" value="${curColRatio}" style="flex:1 1 0;min-width:0;font-size:11px;height:24px;background:#1a1a1a;color:#e5e5e5;border:1px solid #333;border-radius:4px;padding:0 8px;">
         <button id="tbl-col-ratio-reset" style="height:24px;flex:0 0 auto;padding:0 10px;font-size:11px;white-space:nowrap;background:#262626;color:#e5e5e5;border:1px solid #333;border-radius:4px;cursor:pointer;line-height:1;box-sizing:border-box;">균등</button>
       </div>
-      <div class="prop-hint">예: 1:1:2 → 25/25/50%</div>
       <div class="prop-row">
         <span class="prop-label">병합</span>
         <input type="text" class="prop-input" id="tbl-merge-headers" placeholder="0:2,3:2" value="${curMergesStr}" title="헤더 가로 병합 (start:span, 0-base) · 쉼표구분. 예) 0:2,3:2 = 첫 2칸 + 4~5칸 그룹(col0~1, col3~4)" style="flex:1 1 0;min-width:0;font-size:11px;height:24px;background:#1a1a1a;color:#e5e5e5;border:1px solid #333;border-radius:4px;padding:0 8px;">
-        <button id="tbl-merge-headers-clear" style="height:24px;flex:0 0 auto;padding:0 10px;font-size:11px;white-space:nowrap;background:#262626;color:#e5e5e5;border:1px solid #333;border-radius:4px;cursor:pointer;line-height:1;box-sizing:border-box;">지우기</button>
       </div>
       <div class="prop-row">
         <span class="prop-label">정렬</span>
@@ -551,7 +548,7 @@ export function showTableProperties(block) {
          표준 칸 = 선 색 + 굵기(외곽두께 1~6 · 하한 1 그대로) · 위치 = 가운데 막힘(.tb-table border-collapse:collapse = 선이 경계 가운데 · editor-blocks.css 실측) · 옛 id 지킴 */
       sec('stroke', strokeSectionHTML({ prefix: 'tbl-stroke', pop: { why: STROKE_POP_WHY.css, styleWhy: STROKE_POP_WHY.soon }, color: _rgbToHex(curLineColor), alpha: curLineAlpha, width: curOuterW, maxWidth: 6, minWidth: 1, align: 'center', canAlign: false,
         alignWhy: '위치(안쪽·가운데·바깥) — 곧 지원 · 지금은 가운데', widthId: 'tbl-outerw-number', colorId: 'tbl-line',
-        slotsBelow: edgeSelectHTML({ prefix: 'tbl-stroke', edges: TBL_EDGES, on: _tblEdgesOn(block) }) }), { fold: _f6 ? 'open' : undefined }),   // F6-a 196 — 머리 = 접기만(현빈 13540 ⑨ · ＋/− 없음 = 켬/끔은 edge-select 그대로)   // 단계 4: 옛 선 토글 넷 → edge-select(시안 12 · 변 6 · 좌우/상하 = 키 하나라 같이 움직임)
+        slotsBelow: edgeSelectHTML({ prefix: 'tbl-stroke', edges: TBL_EDGES, on: _tblEdgesOn(block), extraPresets: ['outer-y'] }) }), { fold: _f6 ? 'open' : undefined }),   // F6-a 196 — 머리 = 접기만(현빈 13540 ⑨ · ＋/− 없음 = 켬/끔은 edge-select 그대로)   // 단계 4: 옛 선 토글 넷 → edge-select(시안 12 · 변 6 · 좌우/상하 = 키 하나라 같이 움직임)
     ],
   });
   window.wireFloatToggle?.({ block, buttonId: 'tbl-float-toggle', rerender: () => { showTableProperties(block); window.showHandlesFor?.(block); } });   // 0.9.13 234 IAL
@@ -612,10 +609,7 @@ export function showTableProperties(block) {
   };
   const mergeInput = document.getElementById('tbl-merge-headers');
   mergeInput?.addEventListener('change', e => _applyMergeInput(e.target.value));
-  document.getElementById('tbl-merge-headers-clear')?.addEventListener('click', () => {
-    if (mergeInput) mergeInput.value = '';
-    _applyMergeInput('');
-  });
+  /* #216 — 옛 [지우기] 단추 걷음(빈 칸 change = 말없이 풂 · 본문 칸 풀기 = ⌘M) */
 
   /* 컬럼 비율 */
   const ratioInput = document.getElementById('tbl-col-ratio');

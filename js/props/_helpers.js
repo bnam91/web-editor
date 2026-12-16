@@ -392,6 +392,27 @@ function _alignPressedSync(root) {
       if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on);
     }
   }).observe(root, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(() => _flowAlignNowSync(root)).observe(root, { subtree: true, childList: true });   // #306 — 패널이 새로 그려질 때
+}
+/* #306 T6-15717-03(탑 · 공용 한 곳) — 흐름 안 정렬 줄(«… — section» 단추 · flow / flow-live)이 켜진 단추 0 으로 그려지면 = 고른 블럭의 «지금» 자리를 읽어 그 단추를 켬(class active → 위 맞춤이 aria-pressed)
+   읽기 = 블럭 사각형 ↔ 부모 안쪽 상자(패딩 뺀) · 부모 축 flowCrossAxis: 'h' = 왼·가운데·오른 · 'v' = 위·가운데·아래 · 꽉 참(양쪽 다 붙음) = 시작(왼/위) · 저장 키 0 · 표시만
+   저장된 키가 있어 이미 켜진 줄(에셋 · 텍스트 data-align)은 손 0 */
+function _flowAlignNowSync(root) {
+  const rows = root.querySelectorAll('[data-float-align-row="flow"], [data-float-align-row="flow-live"]'); if (!rows.length) return;
+  const id = root.querySelector('.prop-block-id[data-copy-id]')?.getAttribute('data-copy-id'), el = id && document.getElementById(id), p = el?.parentElement;
+  if (!p || !el.getClientRects().length) return;
+  const axis = flowCrossAxis(el), r = el.getBoundingClientRect(), q = p.getBoundingClientRect(), cs = getComputedStyle(p), k = q.width / (p.offsetWidth || 1) || 1;
+  const a0 = axis === 'v' ? q.top + (parseFloat(cs.borderTopWidth) + parseFloat(cs.paddingTop)) * k : q.left + (parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft)) * k;
+  const a1 = axis === 'v' ? q.bottom - (parseFloat(cs.borderBottomWidth) + parseFloat(cs.paddingBottom)) * k : q.right - (parseFloat(cs.borderRightWidth) + parseFloat(cs.paddingRight)) * k;
+  const d0 = (axis === 'v' ? r.top : r.left) - a0, d1 = a1 - (axis === 'v' ? r.bottom : r.right);
+  const at = Math.abs(d0) <= 1 ? 0 : Math.abs(d1) <= 1 ? 2 : Math.abs(d0 - d1) <= 1 ? 1 : -1;
+  if (at < 0) return;
+  const key = (axis === 'v' ? 'tmb' : 'lcr')[at];
+  rows.forEach((row) => {
+    const sect = [...row.querySelectorAll('.prop-align-btn[data-float-align]')].filter((b) => /— section$/.test(b.getAttribute('aria-label') || ''));
+    if (!sect.length || sect.some((b) => b.classList.contains('active'))) return;
+    sect.find((b) => b.dataset.floatAlign === key)?.classList.add('active');
+  });
 }
 if (typeof document !== 'undefined' && typeof MutationObserver === 'function' && typeof document.getElementById === 'function') {
   const _pr = document.getElementById('panel-right');
@@ -805,6 +826,20 @@ export function setFieldOff(el, on) {
   if (!el) return;
   if ((el.tagName === 'INPUT' && _TEXTLIKE.test(el.type)) || el.tagName === 'TEXTAREA') { el.readOnly = !!on; el.disabled = false; } else el.disabled = !!on;
   if (on) el.setAttribute('aria-disabled', 'true'); else el.removeAttribute('aria-disabled');
+}
+/** #176(현빈 OK · 0.9.15 · C5 꼴) — 단추·select·color 흐림 = native disabled 0 · aria-disabled + 까닭 title · 누름 = 초점만(단축키 안 샘) · 키 = Tab 만 · 값 바꿈 0. 끄면 aria 만 걷음(막이는 aria 를 보고 쉼). */
+const _ctlOffWired = new WeakSet();
+const _ctlOffStop = (e) => {
+  const el = e.currentTarget;
+  if (el.getAttribute('aria-disabled') !== 'true' || (e.type === 'keydown' && (e.key === 'Tab' || e.key === 'Escape' || e.metaKey || e.ctrlKey))) return;   // 전역 ⌘Z·⌘S·⌘=·Esc 살림(맨 글자는 막음 · _dimPressed)
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (e.type === 'mousedown') el.focus();
+};
+export function setCtlOff(el, on, why) {
+  if (!el) return;
+  el.disabled = false;
+  if (on) { el.setAttribute('aria-disabled', 'true'); if (why) el.title = why; } else el.removeAttribute('aria-disabled');
+  if (!_ctlOffWired.has(el)) { _ctlOffWired.add(el); ['mousedown', 'click', 'keydown'].forEach((t) => el.addEventListener(t, _ctlOffStop, true)); }
 }
 export function wireNumberScrub(handle, input, { min = -Infinity, max = Infinity } = {}) {
   if (!handle || !input) return;

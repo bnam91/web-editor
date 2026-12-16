@@ -334,11 +334,6 @@ function applyZoom(z, opts) {
   document.documentElement.style.setProperty('--inv-zoom', (100 / currentZoom).toFixed(4));
   document.documentElement.style.setProperty('--scratch-inv-zoom', Math.min(SCRATCH_INV_ZOOM_CAP, 100 / currentZoom).toFixed(4));
   window._scratchSyncHoveredBtns?.();
-  /* ★아이콘원형 이미지 편집 손잡이는 #canvas-scaler «안»에 살아서 «크기»뿐 아니라 «중심 보정»도
-     배율을 먹는다(js/image-handling.js enterCircleImageEditMode). 크기는 바로 위 --inv-zoom 이
-     CSS 로 고쳐 주지만 위치는 JS 가 잡는다 — 여기서 같이 다시 잡지 않으면 «배율 바꾸기 전» 값이
-     남아 중심이 어긋난다. 에셋 경로는 자기 rAF 루프가 있어 이 갈고리가 필요 없다. */
-  window._syncCircleImgHandles?.();
   // 섹션 라벨/툴바 카운터-스케일
   // - zoom ≥ 80%: 자연 스케일 (1.0) — 라벨이 섹션과 분리돼 보이지 않게
   // - zoom < 80%: 점진적으로 키워서 가독성 유지, 최대 1.6 cap (겹침 방지는 max-width+ellipsis가 담당)
@@ -3316,7 +3311,7 @@ document.addEventListener('keydown', e => {
       return;
     }
     if (e.key === 'a') {
-      if (document.querySelector('.text-block.editing')) return;
+      { const _ed = document.querySelector('.text-block.editing'); if (_ed && _ed.contains(document.activeElement)) return; }   // #352 B — 표지만 남고 초점이 밖(body·바탕)이면 브라우저 전체 선택으로 새지 않게 앱 ⌘A
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT' || e.target.isContentEditable) return;
       e.preventDefault();
       // 현재 선택된 섹션 내 모든 블록 선택
@@ -3538,7 +3533,7 @@ document.addEventListener('keydown', e => {
   }
 
   if (e.key === 'Escape') {
-    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+    if ((e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') && !e.target.closest?.('[aria-disabled="true"]')) return;   // #176 K1 — 흐린 칸(aria-disabled · 고칠 것 0)은 Esc 를 안 쥔다 → 앱 몫
     /* ★T-102 — Esc 순서: «떠 있는 메뉴»가 제일 위다. 메뉴가 열려 있으면
        메뉴만 닫고 소진된다 — 선택 풀기·상위로 올라가기(T-058)는 그다음 Esc 몫이다.
        (메뉴가 안 열려 있으면 closeFpMenus() 가 0 을 돌려 기존 흐름이 그대로 간다.) */
@@ -3847,7 +3842,7 @@ document.addEventListener('keydown', e => {
     if (selGap) {
       e.preventDefault();
       const step = 4;
-      const delta = e.key === 'ArrowUp' ? step : -step;
+      const delta = e.key === 'ArrowUp' ? -step : step;   // 현빈 261216 · 지디 ⓐ — ↑ = 줄어듦 · ↓ = 늘어남(⇧+/− 큰 칸은 + = 늘림 그대로)
       const cur = selGap.offsetHeight;
       const next = Math.min(window.GAP_MAX ?? 2000, Math.max(window.GAP_MIN ?? 0, cur + delta));
       selGap.style.height = next + 'px';
@@ -4863,6 +4858,8 @@ function clearSelectionMarks(root) {
 window.clearSelectionMarks = clearSelectionMarks;
 
 function deselectAll() {
+  /* #352 A — 앱 고름을 풀 때 브라우저 글자 선택(파란 칠)도 접는다 · 글 편집·입력칸에 초점이면 손 0(그 안 선택은 그 칸 것) */
+  { const ae = document.activeElement; if (!(ae && (ae.isContentEditable || ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA'))) window.getSelection?.()?.removeAllRanges(); }
   clearMultiSel();
   window.frameGridClearPicks?.();   // 13249 중1 — 고름을 새로 시작하는 길(레이어 맨클릭 등)이면 여러 칸 PICK 도 풂(남으면 다음 패널 입력이 옛 칸들로 퍼짐) · ⌘Z 되살림은 이 뒤 fgPicks 로 다시 붙임
   window._enteredFrame?.classList?.remove('frame-entered');

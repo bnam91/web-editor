@@ -1,5 +1,5 @@
 import { propPanel } from '../globals.js';
-import { blockHeaderHTML, escHtml, alignBtn, animGifBtnHTML } from './_helpers.js';
+import { blockHeaderHTML, escHtml, alignBtn, animGifBtnHTML, setFieldOff, setCtlOff } from './_helpers.js';
 import { wireFloatToggle, wireFloatPosition, isFloat } from '../overlay-float.js';   // 234 IAL — 공용 꼴(prop-cert 와 같은 길)
 import { renderPanel, sec, selectionColorsSectionHTML } from './_panel-frame.js';
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222 DS-POSITION-STD-REST-01)
@@ -33,7 +33,7 @@ const LG_NA = {
   padX: '태그 좌우 안쪽 여백은 저장 칸이 없어요(CSS 고정)',
 };
 function _lgDimNA(root, q, why) {
-  root.querySelectorAll?.(`${q} :is(input, select, button, textarea):not([data-fold-for])`).forEach((el) => { el.disabled = true; el.setAttribute('aria-disabled', 'true'); el.title = why; });
+  root.querySelectorAll?.(`${q} :is(input, select, button, textarea):not([data-fold-for])`).forEach((el) => { if (el.matches('input:not([type]), input[type="text"], input[type="number"], textarea')) { setFieldOff(el, true); el.title = why; } else setCtlOff(el, true, why); });   // #176 disabled 0
 }
 
 /** 단일 label-item에 스타일 프리셋 적용 — 기본 4종 또는 'user:<id>'(t3-01 내 프리셋) */
