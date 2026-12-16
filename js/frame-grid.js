@@ -705,8 +705,8 @@ const _cellItem = (k, r0, c0) => ({
   cls: _cellDecoCls(k.el),
   pw: k.el.offsetWidth,   // #253 — 칸 하나를 그리드 밖 프레임으로 붙일 때 폭(저장 키 아님)
 });
-export function frameGridCopyCells() {
-  const s = _selectedCellsOneHost();
+export function frameGridCopyCells(cells = null) {   // #251b cells = 메뉴가 넘긴 대상 칸(한 그리드) · 없으면 지금 고름
+  const s = cells?.length && cells.every((k) => k.parentElement === cells[0].parentElement) ? { host: cells[0].parentElement, cells } : cells ? null : _selectedCellsOneHost();
   if (!s) return false;
   const g = readFrameGrid(s.host);
   const sel = g.cells.filter((k) => s.cells.includes(k.el));
