@@ -820,14 +820,15 @@ export function wireRotRow({ p, numberId, host, ids = {}, scrubOnly = false } = 
 /** 공용 kind 고르개 줄(8910 06·09 kindRow 한 꼴 · 골든 06/09/11/38/39 목표) — 라벨 «Text style» + 글 꼴 7(+ extra 갈래) select.
  *  id = 줄 안 감싸개(골든 칸 id) · selectId = select 자체 id(06 = txt-kind) · value = 고른 갈래 값.
  *  why = 통째 흐림: 감싸개·select 둘 다 aria-disabled + title(맥 호버 까닭 · native disabled 0) · select 는 tabindex -1 + CSS 누름 0(.ui-kind-select).
+ *  blank = 첫 칸 «—»(빈 값 · disabled = 다시 못 고름 · 지디 ⓑ 말풍선 «글 꼴 켜진 칸 0» 현빈 261120).
  *  why 는 부르는 쪽 상수(LG_NA.kind 등)만 — 사용자 글 넣지 말 것. 붙인 곳 = 09 라벨 묶음(#344) · 06·11·38·39 = STD-MIGRATE-KIND-ROW-01. */
 export const KIND_TEXT_STYLES = [['tb-h1', 'H1'], ['tb-h2', 'H2'], ['tb-h3', 'H3'], ['tb-body', 'Body'], ['tb-caption', 'Cap'], ['tb-bullet', 'Bullet'], ['tb-label', 'Label']];
-export function kindSelectRowHTML({ id, selectId = '', value = '', extra = [], why = '' }) {
+export function kindSelectRowHTML({ id = '', selectId = '', label = 'Text style', options = KIND_TEXT_STYLES, value = '', extra = [], why = '', blank = false }) {   // label·options = 38 Variant·39 Style 등(#364) · 기본 = 09 바이트 그대로
   const dim = why ? ` aria-disabled="true" title="${why}"` : '';
-  const opts = [...KIND_TEXT_STYLES, ...extra].map(([v, t]) => `<option value="${v}"${v === value ? ' selected' : ''}>${t}</option>`).join('');
+  const opts = (blank ? `<option value="" disabled${value ? '' : ' selected'}>—</option>` : '') + [...options, ...extra].map(([v, t]) => `<option value="${v}"${v === value ? ' selected' : ''}>${t}</option>`).join('');
   return `
-      <div class="prop-row"><span class="prop-label">Text style</span>
-        <div class="ui-kind-select" id="${id}"${dim}><select class="prop-select"${selectId ? ` id="${selectId}"` : ''} aria-label="Text style"${dim}${why ? ' tabindex="-1"' : ''}>${opts}</select></div>
+      <div class="prop-row"><span class="prop-label">${label}</span>
+        <div class="ui-kind-select"${id ? ` id="${id}"` : ''}${dim}><select class="prop-select"${selectId ? ` id="${selectId}"` : ''} aria-label="${label}"${dim}${why ? ' tabindex="-1"' : ''}>${opts}</select></div>
       </div>`;
 }
 
