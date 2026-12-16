@@ -9,7 +9,7 @@
   'use strict';
   const MAX_COLS = 32, MAX_ROWS = 500;
   const PLUS_EDGE_CLEAR = 6;   // grid-block.js GRID_PLUS_EDGE_CLEAR 와 같은 값(변 손잡이 반 3.5 + 틈 2.5)
-  const BAND_T = 16, BAND_GAP = 4, DROP_T = 2, GUT = 8, HALF = 3.5, DRAG_PX = 3;   // overlay-handles.js GRD_BAND_* · 거터 8 · 손잡이 7/2 · 끌기 임계와 같은 값
+  const BAND_T = 16, BAND_GAP = 4, DROP_T = 2, GUT = 8, HALF = 3.5, DRAG_PX = 3;   // overlay-handles.js GRD_BAND_* · 거터 8 · 손잡이 7/2 · 끌기 임계와 같은 값 · #21(지디 ⓑ) 거터 8 그대로 + 안에서 «그냥 클릭» = 아래 칸·블럭으로 통과(_gutterTapThrough · 끌기 임계 DRAG_PX 넘을 때만 손잡이)
   const MIN_PX = 24;           // 열 폭·행 높이 바닥(모델 px · 시안 값)
   const live = new Map();      // block → 상태(골라진 표만)
   const shown = (b) => !!(b && b.isConnected && b.classList.contains('selected') && !b.classList.contains('editing'));
@@ -372,6 +372,16 @@
   }
 
   /* H4 — 열 사이 = 열 폭(«비율» 키 colWidths 에 그대로) · 행 아래 = 그 행 높이(«행별 높이» = tr 인라인 height 에 그대로). */
+  /* #21(지디 ⓑ) — 거터 안 «그냥 클릭»(끌기 임계 못 넘음) = 그 점 아래 칸·블럭이 받은 것처럼: 거터를 잠깐 비켜 그 점 요소를 찾아 같은 누름 사건을 다시 쏨(옛: 거터가 먹어 옆 칸 고름 0) */
+  function _gutterTapThrough(st, e0) {
+    const g = st.ov.filter((d) => d.classList.contains('tbl-gutter'));
+    g.forEach((d) => { d.style.pointerEvents = 'none'; });
+    const t = document.elementFromPoint(e0.clientX, e0.clientY);
+    g.forEach((d) => { d.style.pointerEvents = ''; });
+    if (!t) return;
+    const o = { bubbles: true, cancelable: true, view: window, button: 0, clientX: e0.clientX, clientY: e0.clientY, shiftKey: e0.shiftKey, metaKey: e0.metaKey, ctrlKey: e0.ctrlKey, altKey: e0.altKey };
+    ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'].forEach((k) => t.dispatchEvent(new (k.startsWith('pointer') && typeof PointerEvent === 'function' ? PointerEvent : MouseEvent)(k, o)));
+  }
   function onGutterDown(e, block, axis, i) {
     const st = live.get(block), scale = scaleNow();
     let changed = false;
@@ -386,6 +396,7 @@
           changed = true;
         },
         up: () => { if (changed) commitAfterDrag(block); },
+        tap: () => _gutterTapThrough(st, e),
       });
       return;
     }
@@ -393,6 +404,7 @@
     drag(e, block, {
       move: (ev, dx, dy) => { tr.style.height = Math.round(Math.max(MIN_PX, h0 + dy / scale)) + 'px'; changed = true; },
       up: () => { if (changed) { settleRowHeights([tr]); commitAfterDrag(block); } },
+      tap: () => _gutterTapThrough(st, e),
     });
   }
   function commitAfterDrag(block) {
@@ -496,7 +508,7 @@
   /* ══ 생애 ══ */
   function drop(block) {
     const st = live.get(block);
-    if (st) { st.col.remove(); st.row.remove(); clearOv(st); st.mo?.disconnect(); }
+    if (st) { st.col.remove(); st.row.remove(); clearOv(st); st.mo?.disconnect(); st.mo2?.disconnect(); }
     live.delete(block);
   }
   let raf = 0;
@@ -505,7 +517,10 @@
     for (const [blk, st] of [...live]) {
       if (!shown(blk)) { drop(blk); continue; }   // 풀림·삭제·⌘Z 교체·편집
       placePlus(blk, st);
-      placeOv(blk, st);
+      /* #21 — 바뀐 것 없으면 표 재기 0: 값싼 표식(블럭·캔버스 자리 · 표 offset 크기 · 띠 고름 · 표 안 바뀜 셈) 같으면 placeOv 건너뜀 */
+      const br = blk.getBoundingClientRect(), v = viewport(), T = table(blk);
+      const sig = `${br.left},${br.top},${br.width},${br.height}|${v.top},${v.bottom}|${T.offsetWidth},${T.offsetHeight}|${st.band ? st.band.axis + st.band.i : ''}`;
+      if (sig !== st.sig || st.touch || st.dirty || st.ov.some((d) => !d.isConnected)) { placeOv(blk, st); st.sig = sig; st.touch = 0; }
     }
     if (live.size) raf = requestAnimationFrame(loop);
   }
@@ -517,6 +532,8 @@
       st.mo = new MutationObserver(() => { st.dirty = true; });
       st.mo.observe(table(block), { childList: true, subtree: true, attributes: true, attributeFilter: ['colspan', 'rowspan'] });
       if (table(block).tHead) st.mo.observe(table(block).tHead, { attributes: true, attributeFilter: ['style'] });
+      st.mo2 = new MutationObserver(() => { st.touch = (st.touch || 0) + 1; });   // #21 — 표 안 바뀜(글·폭·높이 style·칸) = 다음 프레임 다시 잼
+      st.mo2.observe(table(block), { childList: true, subtree: true, characterData: true, attributes: true });
       live.set(block, st);
     }
     const st = live.get(block);
