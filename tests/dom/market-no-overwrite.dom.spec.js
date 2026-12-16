@@ -1,7 +1,7 @@
 /* market-no-overwrite — 마켓 받기·머지가 로컬 프로젝트를 안 덮는다. gh·네트워크 없음: electronAPI 를 페이지에서 대역으로 둔다, 클릭은 진짜 마우스.
  * 자: saveProject 에 넘어간 객체의 id·name · 내용. 앱 값은 격리 앱에서 쟀다(회신 S3-market). */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const LOCAL = 'proj_1000000000001'; const M = 'mk_M';
 const sec = (t) => `<div class="section-block" id="sec_a" data-section="1"><div class="section-inner"><div class="text-block" id="t_a"><div class="tb-body">${t}</div></div></div></div>`;
@@ -126,7 +126,7 @@ test('음성: 스크래치가 잘 옮겨지면 성공 토스트다', async ({ pa
 test('머지 적용을 두 번 눌러도 머지본은 하나다', async ({ page }) => {
   await open(page, data('원격 글'));
   await page.locator('.market-merge-btn').first().click();
-  const b = await page.locator('#rsv-apply').boundingBox();
+  const b = await waitStableRect(page, '#rsv-apply').then((r) => ({ x: r.left, y: r.top, width: r.width, height: r.height }));
   await page.mouse.dblclick(b.x + b.width / 2, b.y + b.height / 2);
   await expect.poll(() => page.evaluate(() => !document.querySelector('.market-resolve-modal'))).toBe(true);
   expect(await page.evaluate(() => window.__saved.length)).toBe(1);
@@ -174,7 +174,7 @@ test('받기를 두 번 눌러도 받은본은 하나다, 끝나면 단추가 �
   await open(page, data('원격 글'));
   /* 대역은 바로 끝나 두 클릭 사이에 받기가 끝난다. 진짜 받기는 git·저장을 탄다 ⇒ 첫 받기를 늦춘다(꺼진 단추엔 click 이 안 와서 클릭 수로는 못 묶는다) */
   await page.evaluate(() => { const f = window.electronAPI.market.pull; window.__pulls = 0; window.electronAPI.market.pull = async (a) => { if (++window.__pulls === 1) await new Promise((r) => setTimeout(r, 800)); return f(a); }; });
-  const b = await page.locator('.market-pull-btn').first().boundingBox();
+  const b = await waitStableRect(page, '.market-pull-btn').then((r) => ({ x: r.left, y: r.top, width: r.width, height: r.height }));
   await page.mouse.dblclick(b.x + b.width / 2, b.y + b.height / 2);
   await saved(page);
   await expect.poll(() => page.evaluate(() => document.querySelector('.market-pull-btn').disabled)).toBe(false);
@@ -295,7 +295,7 @@ test('음성 알림 없는 그림: 내 것을 고르면 없는 원격 그림은 
 test('머지 시작을 두 번 눌러도 모달은 하나다, 취소하면 다시 열린다', async ({ page }) => {
   await open(page, data('원격 글'));
   await page.evaluate(() => { const f = window.electronAPI.market.pull; window.electronAPI.market.pull = async (a) => { await new Promise((r) => setTimeout(r, 500)); return f(a); }; });
-  const b = await page.locator('.market-merge-btn').first().boundingBox();
+  const b = await waitStableRect(page, '.market-merge-btn').then((r) => ({ x: r.left, y: r.top, width: r.width, height: r.height }));
   await page.mouse.dblclick(b.x + b.width / 2, b.y + b.height / 2);
   await expect.poll(() => page.evaluate(() => document.querySelectorAll('.market-resolve-modal').length)).toBe(1);
   await page.evaluate(() => new Promise((r) => setTimeout(r, 800)));

@@ -6,7 +6,7 @@
  * U3 [양성] 캔버스 S1 → ⌘S2 → ⌘S2 = S2 래퍼 풀림 · Delete = S2·S3 남음 · U4 [양성] 캔버스 S1 → 레이어 ⇧S3 = S1·S2·S3
  * U5 [양성] 레이어 S3 홑 → 캔버스 S1 → 레이어 ⇧S2 = S1·S2(기준 = 캔버스 S1) */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const IDS = ['S1', 'S2', 'S3'];
 
@@ -33,7 +33,7 @@ async function row(page, id, mod) {
   if (mod) await page.keyboard.down(mod); await page.mouse.click(b[0], b[1]); if (mod) await page.keyboard.up(mod); await raf(page);
 }
 async function cv(page, id, mod) {
-  const b = await page.evaluate((id) => { const el = document.getElementById(id); el.scrollIntoView({ block: 'center' }); const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id);
+  const b = await waitStableRect(page, `#${id}`, { center: true }).then((r) => [r.left + r.width / 2, r.top + r.height / 2]);
   if (mod) await page.keyboard.down(mod); await page.mouse.click(b[0], b[1]); if (mod) await page.keyboard.up(mod); await raf(page);
 }
 async function del(page) { await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Delete'); await raf(page); }

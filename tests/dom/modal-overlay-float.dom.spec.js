@@ -31,7 +31,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js modal-overlay-float --workers=2
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRectOrNull } = require('./_root-harness.js');
 
 /** 모달 하나를 섹션에 넣고 «고른» 상태로 만든다 — 사람이 하는 순서(넣기 → 고르기)를 밟는다. */
 async function setup(page) {
@@ -209,7 +209,7 @@ async function dragSE(page, dx) {
   });
   await page.waitForTimeout(250);
   const n = await page.evaluate(() => document.querySelectorAll('#ss-handles-overlay .mdl-overlay-handle').length);
-  const box = await page.locator('#ss-handles-overlay .mdl-overlay-handle.se').boundingBox();
+  const box = await waitStableRectOrNull(page, '#ss-handles-overlay .mdl-overlay-handle.se').then((r) => r && ({ x: r.left, y: r.top, width: r.width, height: r.height }));
   if (!box) return { n, box: null };
   const w0 = await page.evaluate(() => document.querySelector('.modal-block').offsetWidth);
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);

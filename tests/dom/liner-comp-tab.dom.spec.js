@@ -7,7 +7,7 @@
  *   장면 = liner-std.dom.spec.js 와 같은 실마우스 고름 · 다른 블럭 = check-census 추가식 + 그 요소에 누름 사건
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const tabState = (page) => page.evaluate(() => {
@@ -26,7 +26,7 @@ async function linerScene(page) {
     const blk = sec.querySelector('.liner-block'); blk.id = 'lnS'; window.applyLiner(blk); window.clearHistory?.();
   });
   await waitZoomSettled(page, 100);
-  const xy = await page.evaluate(() => { const e = document.getElementById('lnS'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + 10]; });
+  const xy = await waitStableRect(page, '#lnS', { center: true }).then((r) => [r.left + r.width / 2, r.top + 10]);
   await page.mouse.click(xy[0], xy[1]); await raf(page);
   await page.waitForFunction(() => !!document.getElementById('liner-controls-section') && !!document.querySelector('#panel-right .prop-panel-tabs'), null, { timeout: 10000 });
   return errs;

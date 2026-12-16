@@ -7,7 +7,7 @@
  * ⛔이 기계(아이맥 부하)에선 안 돎 — 탑 srv 가 돌림.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 /* ★기대 바뀜(366 C 차례 5 · Component 몸 ③~⑥ · 현빈 13086 짝 빨강 · 근거 _panel-frame.js:150 · 지디 12455 · 현빈 12829) — comp 절(content·kind·special) 칸은 Component 탭에서만 보임 ⇒ 누르기 전 탭을 연다 */
 const compTab = async (page) => { await page.locator('#panel-right .prop-panel-tabs [data-rp-tab="component"]').click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); };
 
@@ -22,7 +22,7 @@ async function scene(page) {
     blk.style.width = '400px'; window.applyLinerText?.(blk); window.applyLiner(blk); window.clearHistory?.();
   });
   await waitZoomSettled(page, 100);
-  const xy = await page.evaluate(() => { const e = document.getElementById('lnL'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + 10]; });
+  const xy = await waitStableRect(page, '#lnL', { center: true }).then((r) => [r.left + r.width / 2, r.top + 10]);
   await page.mouse.click(xy[0], xy[1]); await raf(page);
   await page.evaluate(() => { if (!document.getElementById('lnr-preset')) window.showTextProperties?.(document.getElementById('lnL')); });
   await page.waitForFunction(() => !!document.getElementById('lnr-curvature'), null, { timeout: 5000 });

@@ -5,7 +5,7 @@
  *   ⛔옛 숫자 칸 id · 저장 키 · 범위 무변
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/layout-std-c1.dom.spec.js --workers=1 */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 async function scene(page, add, cls, show) {
   await page.setViewportSize({ width: 1700, height: 1100 });
@@ -69,7 +69,7 @@ test('LC3 divider 너비 — 숫자 100 = 키 100 · 라벨 끌기로 max(전폭
   await setNum(page, 'dvd-width-number', max - 5);
   expect(await key(page, 'divider-block', 'lineWidth')).toBe(String(max - 5));
   await countHistory(page);
-  const h = page.locator('#dvd-width-number-scrub'); await h.scrollIntoViewIfNeeded(); const b = await h.boundingBox();
+  const h = page.locator('#dvd-width-number-scrub'); await h.scrollIntoViewIfNeeded(); const b = await waitStableRect(page, '#dvd-width-number-scrub').then((r) => ({ x: r.left, y: r.top, width: r.width, height: r.height }));
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down();
   await page.mouse.move(b.x + b.width / 2 + 30, b.y + b.height / 2, { steps: 6 }); await page.mouse.up();
   await expect.poll(() => page.inputValue('#dvd-width-number')).toBe(String(max));

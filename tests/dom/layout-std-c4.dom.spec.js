@@ -4,7 +4,7 @@
  *   ⛔숫자 칸 id · 저장 키 · 범위 무변
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/layout-std-c4.dom.spec.js --workers=1 */
 const { test, expect } = require('@playwright/test');   const { installDimField } = require('./_dim-field.js'); test.beforeEach(async ({ page }) => { await installDimField(page); });   // S1 ④ 흐림 읽기 한 벌(지디 조건 ③ · 줄 번호 안 밀게 한 줄)
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const { rpTabFor } = require('./_comp-tab.js');   // ★④ f4 켬(COMP_TAB_FAMILY.f4 · 현빈 13590): 별점 토글(#shape-star-rating-toggle) = Content 절 = Component 탭
 
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>';
@@ -63,7 +63,7 @@ for (const [name, add, pick, show, ids, [eid, ev, rexpr]] of BLOCKS) {
     await setNum(page, eid, ev);
     await expect.poll(() => read(page, rexpr)).toBe(String(ev));
     expect(await page.evaluate(() => window.__ph), '★편집 한 번 = 이력 한 칸').toBe(1);
-    const hd = page.locator(`#${eid}-scrub`); await hd.scrollIntoViewIfNeeded(); const b = await hd.boundingBox();
+    const hd = page.locator(`#${eid}-scrub`); await hd.scrollIntoViewIfNeeded(); const b = await waitStableRect(page, `#${eid}-scrub`).then((r) => ({ x: r.left, y: r.top, width: r.width, height: r.height }));
     await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down();
     await page.mouse.move(b.x + b.width / 2 + 5, b.y + b.height / 2, { steps: 5 }); await page.mouse.up();
     await expect.poll(() => read(page, rexpr)).toBe(String(ev + 5));

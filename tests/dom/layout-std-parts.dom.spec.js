@@ -4,7 +4,7 @@
  *   ⛔옛 숫자 칸 id(asset-w-number · asset-h-number) · 저장 키 · 몸 id(psec-size-body) 무변
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/layout-std-parts.dom.spec.js --workers=1 */
 const { test, expect } = require('@playwright/test');   const { installDimField } = require('./_dim-field.js'); test.beforeEach(async ({ page }) => { await installDimField(page); });   // S1 ④ 흐림 읽기 한 벌(지디 조건 ③ · 줄 번호 안 밀게 한 줄)
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 async function assetScene(page) {
   await page.setViewportSize({ width: 1700, height: 1100 });
@@ -88,7 +88,7 @@ test('AL3 W 라벨 끌기 −10 = 칸·블럭 −10 · H 따라감 · 이력 1 �
   await setNum(page, 'asset-w-number', 500);
   const [w0, h0] = await nums(page);
   await countHistory(page);
-  const hd = page.locator('#asset-w-number-scrub'); await hd.scrollIntoViewIfNeeded(); const b = await hd.boundingBox();
+  const hd = page.locator('#asset-w-number-scrub'); await hd.scrollIntoViewIfNeeded(); const b = await waitStableRect(page, '#asset-w-number-scrub').then((r) => ({ x: r.left, y: r.top, width: r.width, height: r.height }));
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down();
   await page.mouse.move(b.x + b.width / 2 - 10, b.y + b.height / 2, { steps: 5 }); await page.mouse.up();
   await expect.poll(() => nums(page)).toEqual([w0 - 10, Math.round((w0 - 10) * h0 / w0)]);
@@ -142,7 +142,7 @@ test('AL5 배선 — 패딩 x/y 가 제 범위(xMax 160 · yMax 80)로 잘림 ·
     return { got: { ...got }, vals: ['z-px', 'z-py', 'z-dim'].map((id) => document.getElementById(id).value), commits };
   });
   expect(o).toEqual({ got: { x: 160, y: 80, d: 1.55 }, vals: ['160', '80', '1.55'], commits: 3 });
-  const h = page.locator('#z-px-scrub'); await h.scrollIntoViewIfNeeded(); const b = await h.boundingBox();
+  const h = page.locator('#z-px-scrub'); await h.scrollIntoViewIfNeeded(); const b = await waitStableRect(page, '#z-px-scrub').then((r) => ({ x: r.left, y: r.top, width: r.width, height: r.height }));
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down();
   await page.mouse.move(b.x + b.width / 2 - 3, b.y + b.height / 2, { steps: 3 }); await page.mouse.up();
   await expect.poll(() => page.inputValue('#z-px')).toBe('157');

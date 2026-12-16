@@ -4,7 +4,7 @@
  *   L3 숫자 칸 입력 = 옛 슬라이더와 같은 길(dataset.liner 키 그대로 · change = ⌘Z 한 칸)
  * 바탕(refs/tp-srv/std128-h e72248414) = L1·L2 빨강 기대 */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 /* ★기대 바뀜(366 C 차례 5 · Component 몸 ③~⑥ · 현빈 13086 짝 빨강 · 근거 _panel-frame.js:150 · 지디 12455 · 현빈 12829) — comp 절(content·kind·special) 칸은 Component 탭에서만 보임 ⇒ 누르기 전 탭을 연다 */
 const compTab = async (page) => { await page.locator('#panel-right .prop-panel-tabs [data-rp-tab="component"]').click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); };
 
@@ -19,7 +19,7 @@ async function scene(page) {
     const blk = sec.querySelector('.liner-block'); blk.id = 'lnS'; window.applyLiner(blk); window.clearHistory?.();
   });
   await waitZoomSettled(page, 100);
-  const xy = await page.evaluate(() => { const e = document.getElementById('lnS'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + 10]; });
+  const xy = await waitStableRect(page, '#lnS', { center: true }).then((r) => [r.left + r.width / 2, r.top + 10]);
   await page.mouse.click(xy[0], xy[1]); await raf(page);
   await page.evaluate(() => { if (!document.getElementById('lnr-preset')) window.showTextProperties?.(document.getElementById('lnS')); });
   await page.waitForFunction(() => !!document.getElementById('lnr-preset'), null, { timeout: 5000 });

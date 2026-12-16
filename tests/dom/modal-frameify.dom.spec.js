@@ -9,7 +9,7 @@
  * ⛔앱 무접촉 — bootApp(헤드리스 크로미움에 레포 파일만). */
 const { test, expect } = require('@playwright/test');
 const kindPick = async (page, k) => { await page.click('.prop-kind-trigger'); await page.click(`.prop-kind-item[data-kind="${k}"]`); };   // ★기대 바뀜(117 RP-KIND-CONVERT-MENU-01 · 시안 22 — 종류 바꾸기 = 머리 이름 메뉴 종류 체크 항목 · 몸(바꾸기 함수) 그대로)
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const SEC = `<div class="section-block" id="sF" data-section="1" data-name="F"><div class="section-hitzone"></div><div class="section-inner" id="innerF" style="padding-left: 32px; padding-right: 32px;">
 <div class="gap-block" data-type="gap" id="gTop" style="height:120px"></div>
@@ -36,8 +36,8 @@ const putModal = (page, opts) => page.evaluate((o) => {
   return block.id;
 }, opts);
 async function clickEl(page, sel, dx = null, dy = null, dbl = false) {
-  const p = await page.evaluate(([sel, dx, dy]) => { const el = document.querySelector(sel); el.scrollIntoView({ block: 'center' });
-    const r = el.getBoundingClientRect(); return [dx === null ? r.left + r.width / 2 : (dx < 0 ? r.right + dx : r.left + dx), dy === null ? r.top + r.height / 2 : r.top + dy]; }, [sel, dx, dy]);
+  const p = await waitStableRect(page, sel, { center: true }).then((r) =>
+    [dx === null ? r.left + r.width / 2 : (dx < 0 ? r.left + r.width + dx : r.left + dx), dy === null ? r.top + r.height / 2 : r.top + dy]);
   if (dbl) await page.mouse.dblclick(p[0], p[1]); else await page.mouse.click(p[0], p[1]);
   await page.waitForTimeout(120);
 }

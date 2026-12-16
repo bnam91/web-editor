@@ -3,7 +3,7 @@
  *   각 시험은 «값을 적고(console.log '[P#]')» 설계가 기대는 성질만 expect 로 잠근다. 깨지면 설계의 그 줄을 다시 정한다.
  * ⛔앱 무접촉 — bootApp(헤드리스 크로미움에 레포 파일만). */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect, waitStableRectOrNull } = require('./_root-harness.js');
 
 const SEC = `<div class="section-block" id="sP" data-section="1" data-name="P"><div class="section-hitzone"></div><div class="section-inner" id="innerP" style="padding-left: 32px; padding-right: 32px;">
 <div class="gap-block" data-type="gap" id="gTop" style="height:40px"></div>
@@ -141,7 +141,7 @@ test('P5 자유배치 프레임 안 absolute fullWidth 프레임 — 클릭 선�
   });
   console.log('[P5 serialize]', JSON.stringify(r));
   // 클릭 선택: 프레임 안의 빈 곳(텍스트 밖)을 누른다
-  const pt = await page.evaluate(() => { const f = document.getElementById('fwP'); f.scrollIntoView({ block: 'center' }); const b = f.getBoundingClientRect(); return [b.right - 6, b.top + 3]; });
+  const pt = await waitStableRect(page, '#fwP', { center: true }).then((b) => [b.left + b.width - 6, b.top + 3]);
   await page.mouse.click(pt[0], pt[1]);
   await page.waitForTimeout(150);
   const sel = await page.evaluate(() => ({ fw: document.getElementById('fwP')?.classList.contains('selected'), free: document.getElementById('freeP')?.classList.contains('selected'), active: window._activeFrame?.id }));
@@ -187,7 +187,7 @@ test('P7 목적 — 자식 있는 fullWidth 프레임을 «클릭으로» 고른
     const { block } = window.makeTextBlock('body'); block.id = 'tbT0'; const tf = window._makeTextFrame(); tf.appendChild(block); f.appendChild(tf);
     document.getElementById('gEnd').before(f); window.bindFrameDropZone(f); window.bindBlock(block); window.buildLayerPanel?.();
   });
-  const pt = await page.evaluate(() => { const f = document.getElementById('fwT'); f.scrollIntoView({ block: 'center' }); const b = f.getBoundingClientRect(); return [b.right - 5, b.top + 5]; });
+  const pt = await waitStableRect(page, '#fwT', { center: true }).then((b) => [b.left + b.width - 5, b.top + 5]);
   await page.mouse.click(pt[0], pt[1]);
   await page.waitForTimeout(150);
   const before = await page.evaluate(() => document.querySelectorAll('#fwT .text-block').length);
@@ -206,10 +206,10 @@ test('P7b ⒝ 우회 — 같은 프레임에서 안쪽 줄을 먼저 클릭하�
     const { block } = window.makeTextBlock('body'); block.id = 'tbT0'; const tf = window._makeTextFrame(); tf.appendChild(block); f.appendChild(tf);
     document.getElementById('gEnd').before(f); window.bindFrameDropZone(f); window.bindBlock(block); window.buildLayerPanel?.();
   });
-  const pt = await page.evaluate(() => { const f = document.getElementById('fwT'); f.scrollIntoView({ block: 'center' }); const b = f.getBoundingClientRect(); return [b.right - 5, b.top + 5]; });
+  const pt = await waitStableRect(page, '#fwT', { center: true }).then((b) => [b.left + b.width - 5, b.top + 5]);
   await page.mouse.click(pt[0], pt[1]);
   await page.waitForTimeout(400);
-  const tp = await page.evaluate(() => { const ce = document.querySelector('#tbT0 [class^="tb-"]') || document.getElementById('tbT0'); const b = ce.getBoundingClientRect(); return [b.left + 20, b.top + b.height / 2]; });
+  const tp = await waitStableRectOrNull(page, '#tbT0 [class^="tb-"]').then((b) => b || waitStableRect(page, '#tbT0')).then((b) => [b.left + 20, b.top + b.height / 2]);
   await page.mouse.dblclick(tp[0], tp[1]);   // B안(현빈 261107): 안쪽 줄은 더블클릭 진입으로 고른다(옛: 한 번 클릭 드릴인)
   await expect.poll(() => page.evaluate(() => document.getElementById('tbT0').classList.contains('selected')), { timeout: 2000, message: '[전제] 들어간 상태' }).toBe(true);
   const before = await page.evaluate(() => document.querySelectorAll('#fwT .text-block').length);

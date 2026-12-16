@@ -5,7 +5,7 @@
  * R3 [양성] 섹션 넘음 t3 → u0 ⇧ = t3·u0 · R4 ⌘ 뒤 ⇧ = t1 클릭 · u1 ⌘ · t3 ⇧ = t1·t2·F·t3·u1(⌘ 로 넣은 것 둠) · ⌘ t2 = 빼기
  * R5 ⇧ 다시 = 줄이기(t1 → t3 ⇧ → t2 ⇧ = t1·t2) · R6 [음성] 캔버스 ⇧ = t1·t3 만(무변) */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const ALL = ['t1', 't2', 'F', 'fc', 't3', 'u0', 'u1'];
 
@@ -93,7 +93,7 @@ test('R5 ⇧ 다시 = 줄이기 · t1 → t3 ⇧ → t2 ⇧ = t1·t2', async ({ 
 
 test('R6 [음성] 캔버스 ⇧ = 넣고 빼기 그대로(t1·t3 만)', async ({ page }) => {
   const errs = await scene(page);
-  const at = (id) => page.evaluate((id) => { const el = document.getElementById(id); el.scrollIntoView({ block: 'center' }); const r = el.getBoundingClientRect(); return [r.left + Math.min(20, r.width / 2), r.top + r.height / 2]; }, id);
+  const at = (id) => waitStableRect(page, `#${id}`, { center: true }).then((r) => [r.left + Math.min(20, r.width / 2), r.top + r.height / 2]);
   let p = await at('t1'); await page.mouse.click(p[0], p[1]); await raf(page);
   p = await at('t3'); await page.keyboard.down('Shift'); await page.mouse.click(p[0], p[1]); await page.keyboard.up('Shift'); await raf(page);
   expect(await picked(page), '★캔버스 ⇧ 무변').toEqual(['t1', 't3']);

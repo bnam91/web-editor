@@ -7,7 +7,7 @@
  * ★처음 실행 기록: 2026-11-03 10:1x · 아이맥 · 판 8ac017c5 · w1 · retries 0 · 변이 각 ×1: 게이트 리스너 뺌 G1~G7·G12 빨강 | 토스트 뺌 G13·G14·G15 빨강 | switchTab 머리 finally 뺌 G15 빨강 | 무장 칸 뺌 G7 빨강 | 잠금을 isProjectReady 직결 G8 빨강 | PASS 비움 G9·G10 빨강 | ★error 칸 뺌은 처음에 전부 초록(free 가 20초를 기다려 15초 안전망이 풀어 줬다) → G14·G15 의 free 에 5초 한도를 넣자 G14·G15 빨강 · 고친 판 repeat-each 3 54/54
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, ORIGIN } = require('./_root-harness.js');
+const { bootApp, ORIGIN, waitStableRect } = require('./_root-harness.js');
 const [A, B] = ['proj_363a', 'proj_363b'];
 const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M/wHwAEBgIApD5fRAAAAABJRU5ErkJggg==';
 
@@ -173,7 +173,7 @@ test('G11 스크롤 — 막는 동안에도 휠로 움직인다', async ({ page 
   const id = await page.evaluate(() => { const c = document.getElementById('canvas'); const d = document.createElement('div'); d.style.height = '6000px'; c.appendChild(d);
     for (const x of ['canvas-area', 'canvas-wrap', 'canvas-scaler']) { const e = document.getElementById(x); if (e && e.scrollHeight > e.clientHeight + 10 && /auto|scroll/.test(getComputedStyle(e).overflowY)) return x; } return null; });
   expect(id, '[전제] 스크롤 칸').toBeTruthy();
-  const box = await page.locator(`#${id}`).boundingBox();
+  const box = await waitStableRect(page, `#${id}`).then((r) => ({ x: r.left, y: r.top, width: r.width, height: r.height }));
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   const t0 = await page.evaluate((id) => document.getElementById(id).scrollTop, id);
   await page.mouse.wheel(0, 400);

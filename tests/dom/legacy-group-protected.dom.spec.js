@@ -1,7 +1,7 @@
 /* legacy-group-protected — 옛 저장본의 .group-block 도 🔒 보호 섹션이면 Delete 로 안 지워진다.
  * 그룹을 새로 만드는 코드는 없다. 옛 저장본·템플릿에만 있어서 저장 → 다시 열기를 거쳐 잰다. */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
 async function reopenAndDelete(page, prot) {
@@ -19,7 +19,7 @@ async function reopenAndDelete(page, prot) {
     document.getElementById('gLegacy').scrollIntoView({ block: 'center' });
   }, prot);
   await raf(page);
-  const b = await page.evaluate(() => { const r = document.getElementById('gLegacy').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  const b = await waitStableRect(page, '#gLegacy').then((r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }));
   await page.mouse.click(b.x, b.y);
   await expect.poll(() => page.evaluate(() => !!document.querySelector('.group-block.group-selected')), { message: '[전제] 클릭으로 그룹이 골라졌다' }).toBe(true);
   await page.keyboard.press('Delete');

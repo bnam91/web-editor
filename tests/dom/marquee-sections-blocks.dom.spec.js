@@ -6,7 +6,7 @@
  * 판정: 스크래치 = 걸치면 · 섹션·블럭 = 면적 MARQUEE_COVER_RATIO(0.5, 미측정·잠정) 이상 덮으면 · 섹션이 잡히면 그 안 블럭은 안 잡는다.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const PX = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
 const SECS = `
@@ -120,7 +120,7 @@ test('Q5 빈 바닥 단순 클릭 = 셋 다 풀린다', async ({ page }) => {
 
 test('Q6 지키는 시험 — 섹션 «위»에서 시작한 끌기는 상자가 아니다', async ({ page }) => {
   await setup(page);
-  const [x0, y0] = await page.evaluate(() => { const r = document.getElementById('qB').getBoundingClientRect(); return [r.left + 100, r.top + 100]; });
+  const [x0, y0] = await waitStableRect(page, '#qB').then((r) => [r.left + 100, r.top + 100]);
   await page.mouse.move(x0, y0); await page.mouse.down();
   for (let i = 1; i <= 8; i++) await page.mouse.move(x0 + 20 * i, y0 + 15 * i);
   const box = await page.evaluate(() => document.querySelectorAll('.scratch-marquee').length);

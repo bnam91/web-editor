@@ -7,7 +7,7 @@
  * ★손짓은 실제 마우스·키(page.mouse / keyboard) — 함수 직접 호출 금지(지우기 경로가 키 처리기 안에 산다).
  * ⛔빨강이 나오면 «고치지 말고» 보고(태양 지시). ⛔앱 무접촉 — bootApp. */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const SEC = `<div class="section-block" id="sF" data-section="1" data-name="F"><div class="section-hitzone"></div><div class="section-inner" id="innerF" style="padding-left: 32px; padding-right: 32px;">
 <div class="gap-block" data-type="gap" id="gTop" style="height:120px"></div>
@@ -38,8 +38,8 @@ const selList = (page) => page.evaluate(() => [...document.querySelectorAll('#ca
 const state = (page, fid) => page.evaluate((fid) => { const f = document.getElementById(fid);
   return { frame: !!f, rows: f ? [...f.querySelectorAll('.text-block')].map(t => t.id) : [], gEnd: !!document.getElementById('gEnd'), gTop: !!document.getElementById('gTop'), sec: !!document.getElementById('sF') }; }, fid);
 async function clickAt(page, sel, where = 'center', dbl = false) {
-  const p = await page.evaluate(([sel, where]) => { const el = document.querySelector(sel); el.scrollIntoView({ block: 'center' }); const r = el.getBoundingClientRect();
-    return where === 'corner' ? [r.right - 4, r.top + 4] : [r.left + Math.min(40, r.width / 2), r.top + r.height / 2]; }, [sel, where]);
+  const p = await waitStableRect(page, sel, { center: true }).then((r) =>
+    where === 'corner' ? [r.left + r.width - 4, r.top + 4] : [r.left + Math.min(40, r.width / 2), r.top + r.height / 2]);
   if (dbl) await page.mouse.dblclick(p[0], p[1]); else await page.mouse.click(p[0], p[1]);
   await page.waitForTimeout(150);
 }
@@ -112,7 +112,7 @@ test('⒞ 줄 글자 편집 중 ⌫ = 글자 하나만 · 블럭·프레임 그�
   const id = rows[0];
   const before = await state(page, fid);
   await pickRow(page, id);
-  const p = await page.evaluate((id) => { const r = document.getElementById(id).querySelector('[class^="tb-"]').getBoundingClientRect(); return [r.left + 20, r.top + r.height / 2]; }, id);
+  const p = await waitStableRect(page, `#${id} [class^="tb-"]`).then((r) => [r.left + 20, r.top + r.height / 2]);
   await page.mouse.dblclick(p[0], p[1]); await page.waitForTimeout(200);
   const editing = await page.evaluate((id) => ({ ed: document.getElementById(id).querySelector('[class^="tb-"]').getAttribute('contenteditable'), cls: document.getElementById(id).classList.contains('editing'), active: document.activeElement?.className }), id);
   console.log('[D-sel ⒞]', JSON.stringify({ editing, sel: await selList(page) }));
