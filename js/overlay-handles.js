@@ -677,6 +677,9 @@ function _onRadiusHandleMouseDown(e, ss, dir) {
   const scaler0 = document.getElementById('canvas-scaler');
   const scale0 = scaler0 ? parseFloat(scaler0.style.transform?.match(/scale\(([^)]+)\)/)?.[1] || '1') : 1;
   const startRadius = parseInt(ss.dataset.radius) || 0;
+  /* #246 — 모서리 따로 켬(#ss-corners · 엔드슬롯) = 그 손잡이 모서리 하나만(원문 «각각 움직여야») · 끔 = 넷 같이(옛 꼴) */
+  const _ci = { nw: 0, ne: 1, se: 2, sw: 3 }[dir];
+  const startCorners = window.cornerRadii?.readCorners(ss.dataset, 'radius', ss.dataset.radius) || null;
 
   // 코너 방향에 따른 드래그 방향 (안쪽으로 드래그 = 반경 증가)
   // nw: +x+y → 증가 / ne: -x+y → 증가 / sw: +x-y → 증가 / se: -x-y → 증가
@@ -695,10 +698,18 @@ function _onRadiusHandleMouseDown(e, ss, dir) {
                 : dir === 'sw' ? (dx - dy) / 2
                 : (-dx - dy) / 2; // se
     const cell = ss.dataset.sldCell === '1';   // 슬라이드 칸 = 칸 패널 범위(0~80 · normRadius) · 0 = 키 지움(패널과 같은 규약)
-    const newR = Math.min(cell ? 80 : (window.assetRadiusMax?.(ss.offsetWidth, ss.offsetHeight) ?? Infinity), Math.max(0, Math.round(startRadius + delta)));   // 지디 ⓒ — 끌기 끝 = 에셋과 같은 자(#246 · 짧은 변 반 · 바닥 120) · 숫자 칸·저장 = 상한 없음(#307) · 칸 80 그대로
+    const newR = Math.min(cell ? 80 : (window.assetRadiusMax?.(ss.offsetWidth, ss.offsetHeight) ?? Infinity), Math.max(0, Math.round((startCorners ? startCorners[_ci] : startRadius) + delta)));   // 지디 ⓒ — 끌기 끝 = 에셋과 같은 자(#246 · 짧은 변 반 · 바닥 120) · 숫자 칸·저장 = 상한 없음(#307) · 칸 80 그대로
+    if (startCorners) {   // #246 — 따로 켬 = 그 모서리 키·그림·패널 칸만(한 값 키 dataset.radius 손 0)
+      const arr = startCorners.slice(); arr[_ci] = newR;
+      window.cornerRadii.writeCorners(ss.dataset, 'radius', arr);
+      window.cornerRadii.writeStyleCorners(ss, arr, parseInt(ss.dataset.radius) || 0);   // 패널 corners.apply 와 같은 길(prop-frame :1184)
+      const cn = document.getElementById(`ss-radius-num-${['tl', 'tr', 'br', 'bl'][_ci]}`);
+      if (cn) cn.value = String(newR);
+      window.scheduleAutoSave?.();
+      return;
+    }
     if (cell && !newR) delete ss.dataset.radius; else ss.dataset.radius = String(newR);
     ss.style.borderRadius = newR ? newR + 'px' : (cell ? '' : '0px');
-    if (window.cornerRadii?.readCorners(ss.dataset, 'radius')) window.cornerRadii.writeCorners(ss.dataset, 'radius', [newR, newR, newR, newR]);   // 모서리 따로 켬 = 손잡이는 넷 다(7-3)
     // 프로퍼티 패널 동기화
     const num    = document.getElementById('ss-radius-num');   // 142 — 칸 패널도 프레임 패널(같은 코너 칸) · 슬라이더는 표준 Appearance A1 에서 걷음
     if (num)    num.value    = String(newR);
