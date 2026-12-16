@@ -720,17 +720,16 @@ export function frameGridCopyCells() {
 }
 /* ══ #277 T5-15628-03(지디 판 ⑤) — 행 머리띠 고름 = 행 통째 복사·잘라내기 · 붙이기 = 고른 행 «아래» 새 행 · 섹션만 고름 = 새 그리드(1행)
    클립 = 칸 범위와 같은 _fgClip(kind 'row' · 열 track·행 track 같이) · «최신» 잣대도 같음 · 이력 = ⌘Z 한 번
-   합친 칸이 걸친 행 = 막고 알림(지디 판 · 아래 머리) · 열 머리띠 = 길 없음(적기만 · 지디 판) */
+   합친 칸이 걸친 행 = Sheets 꼴(#277d 지디 판): 세로 합침(rs) 조각 = 풀린 1×1(값 = 합친 칸 왼위 행 몫만 · 아래 조각 빈 칸) · 가로 합침(cs) = 붙인 행에 cs 그대로
+   다른 열 수 붙이기 = 들어갈 열만 · 버린 칸 수 토스트 하나 · 열 머리띠 = 길 없음(적기만 · 지디 판) */
 const _rowBand = () => { const b = frameGridBandSel(); return b && b.axis === 'row' && b.host.classList.contains('selected') ? b : null; };   // 머리띠 = 그 그리드가 지금 골라져 있을 때만
 export function frameGridCopyRow({ cut = false, band = null } = {}) {   // band = #278 머리띠 메뉴가 연 그 행(메뉴 누름 사이 고름이 풀려도)
   const b = band || _rowBand(); if (!b) return false;
   const host = b.host, g = readFrameGrid(host), i = b.i;
-  /* #277 덧(지디 판 · #74 «막고 알림» 꼴) — 합친 칸(rs·cs > 1)이 걸친 행 = 복사·잘라내기 0 · 클립(_fgClip·시스템) 0 · 이력 0 · 칸 그대로 · 참 = 사건 먹음(그리드 통째 복사로 안 샘) */
-  if (g.cells.some((k) => i >= k.r && i < k.r + k.rs && (k.rs > 1 || k.cs > 1))) { window.showToast?.('합친 칸이 걸친 행은 아직 복사할 수 없어요'); return true; }
-  const items = g.cells.filter((k) => i >= k.r && i < k.r + k.rs).map((k) => ({ ..._cellItem(k, k.r, 0), dr: 0, rs: 1 }));
+  const items = g.cells.filter((k) => i >= k.r && i < k.r + k.rs).map((k) => ({ ..._cellItem(k, k.r, 0), dr: 0, rs: 1, ...(i !== k.r ? { html: '' } : {}) }));   // 세로 합침 아래 조각 = 빈 칸(Sheets)
   _fgClip = { kind: 'row', h: 1, w: g.cols.length, items, cols: g.cols.slice(), row: g.rows[i], colGap: g.colGap, rowGap: g.rowGap };
   const txt = (el) => [...el.querySelectorAll('.text-block')].map((t) => t.innerText.trim()).filter(Boolean).join(' ').replace(/[\t\r\n]+/g, ' ');
-  const tsv = Array.from({ length: _fgClip.w }, (_, c) => { const k = g.cells.find((x) => i >= x.r && i < x.r + x.rs && x.c === c); return k ? txt(k.el) : ''; }).join('\t');
+  const tsv = Array.from({ length: _fgClip.w }, (_, c) => { const k = g.cells.find((x) => x.r === i && x.c === c); return k ? txt(k.el) : ''; }).join('\t');
   if (window.claimInternalClipboard) window.claimInternalClipboard(tsv.replace(/\t/g, '') ? tsv : `고디터 그리드 행 ${_fgClip.w}칸`);
   else window._internalClipboardTime = Date.now();
   _fgClipAt = window._internalClipboardTime;
@@ -763,15 +762,18 @@ function _pasteRow() {
     [host, ...host.children].forEach((f) => window.bindFrameDropZone?.(f));
     applyFrameGrid(host); r = 0;
   }
+  const C = readFrameGrid(host).cols.length, keep = _fgClip.items.filter((it) => it.dc < C), lostN = _fgClip.items.length - keep.length;
+  for (const it of keep) if (it.cs > 1) frameGridMerge(host, r, it.dc, r, Math.min(it.dc + it.cs, C) - 1);   // 가로 합침 = 붙인 행에 그대로(열 끝에서 잘림)
   const g2 = readFrameGrid(host);
-  for (const it of _fgClip.items) {
+  for (const it of keep) {
     const k = g2.cells.find((x) => x.r === r && x.c === it.dc); if (!k) continue;
     _fillCell(k.el, it); _bindCellKids(k.el);
   }
-  for (const k of g2.cells) if (k.r === r && !_fgClip.items.some((it) => it.dc === k.c)) [...k.el.children].forEach((ch) => ch.remove());   // [+] 씨앗이 베낀 직전 행 내용 걷음
+  for (const k of g2.cells) if (k.r === r && !keep.some((it) => it.dc === k.c)) [...k.el.children].forEach((ch) => ch.remove());   // [+] 씨앗이 베낀 직전 행 내용 걷음
   _settleCells(host); applyFrameGrid(host);
   window.pushHistory?.('행 붙여넣기');
   window.buildLayerPanel?.(); window.scheduleAutoSave?.();
+  if (lostN) window.showToast?.(`열 수가 달라 ${lostN}칸은 버렸어요`);
   return true;
 }
 /* #253(탐침: 칸 고름 = 칸 + 그 안 글 + 섹션 .selected · _activeFrame = 칸 → 칸 범위 복사 아님 = 블럭 복사 길) — 블럭 복사 «뒤» 그 칸 사본도 같이 쥠(kind 'cell')
