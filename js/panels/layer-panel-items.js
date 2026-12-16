@@ -897,10 +897,15 @@ function _bindGridCellDrop(cell, rowEl, listEl) {
 }
 
 /* 66행 LAYER-PANEL-DROP-INTO-FRAME-01 — 레이어 줄을 프레임 줄에 놓아 «안으로 넣기». 받기 몸 = 캔버스와 같은 ssEl._acceptIntoFrame(block-drag.js).
-   거절(손 0): 다중 · 섹션 줄 · 떠 있는 것(스티커·그라데이션·dataset x/y 정본·오버레이) · 자기/조상 · 이미 그 자유 프레임 자식 · 블럭/프레임/row 아닌 것 */
+   거절(손 0): 섹션 줄 · 떠 있는 것(스티커·그라데이션·dataset x/y 정본·오버레이) · 자기/조상 · 이미 그 자유 프레임 자식 · 블럭/프레임/row 아닌 것
+   ★#25 LAYER-MULTI-DRAG-INTO-FREE-FRAME-01(탑 261217 · 빨 f4) — 다중(⌘·⇧ 고름) = 옛 «다중 > 1 = null» 걷음 → 고른 것 다(레이어 줄 차례 = layerMultiDragTargets 차례) · 하나라도 거절이면 통째 거절(옛 바깥 처리기) · 돌려주는 것 = 목록 */
 function _layerIntoSrc(ssEl, kidsBox = false) {
-  if (window.layerMultiDragTargets?.length > 1 || !ssEl._acceptIntoFrame) return null;
-  const src = window.layerDragSrc?._dragTarget;
+  if (!ssEl._acceptIntoFrame) return null;
+  const multi = window.layerMultiDragTargets?.length > 1 ? window.layerMultiDragTargets : null;
+  const list = multi ? [...multi] : [window.layerDragSrc?._dragTarget];
+  return list.every((src) => _layerIntoOk(ssEl, src, kidsBox)) ? list : null;
+}
+function _layerIntoOk(ssEl, src, kidsBox) {
   if (!src?.isConnected || src === ssEl || src.contains(ssEl)) return null;
   if (ssEl.dataset.gridCell === 'true' || ssEl.dataset.layout === 'grid' || window.isFrameGridCell?.(src)) return null;   // C7c merge · 9470 — 칸 줄 놓기는 84 _bindGridCellDrop 가 받고 · 호스트는 칸만 · 칸은 제 그리드 밖으로 안 나감(13249 ⑦)
   if (src.matches('.section-block, .sticker-block, .gradient-block, .overlay-tb') || src.closest('.asset-overlay')) return null;
@@ -936,8 +941,8 @@ function _bindLayerInto(zone, ssEl, box, mark = zone) {
   zone.addEventListener('dragleave', e => { if (!zone.contains(e.relatedTarget)) mark.classList.remove('layer-drop-into'); });
   zone.addEventListener('drop', e => {
     if (!inZone(e)) return;
-    const src = _layerIntoSrc(ssEl, !!box);
-    if (!src) { mark.classList.remove('layer-drop-into'); return; }   // 리뷰 ❷ 바깥 처리기가 받는다
+    const srcs = _layerIntoSrc(ssEl, !!box);
+    if (!srcs) { mark.classList.remove('layer-drop-into'); return; }   // 리뷰 ❷ 바깥 처리기가 받는다
     e.preventDefault(); e.stopPropagation();
     let before = null;
     if (box) {
@@ -948,6 +953,18 @@ function _bindLayerInto(zone, ssEl, box, mark = zone) {
     }
     window.clearLayerIndicators();
     window.layerDragSrc = null;
+    if (srcs.length > 1) {   // #25 — 여럿: 고른 것 다 그 자리(before 앞)로 · 자유 = 목록 뒤집힘(306)이라 거꾸로 넣어 레이어 줄 차례 그대로 · ⌘Z 한 칸(ai-section-fill.js:453 꼴 — 넣는 동안 pushHistory 잠시 0)
+      window.layerMultiDragTargets = null;
+      if (before && srcs.includes(before)) before = null;
+      const push = window.pushHistory; push?.('프레임에 넣기');
+      window.pushHistory = () => {};
+      try { for (const src of (free() ? [...srcs].reverse() : srcs)) { if (free() && src.parentElement === ssEl) ssEl.insertBefore(src, before); else ssEl._acceptIntoFrame(src, before); } }
+      finally { window.pushHistory = push; }
+      window.buildLayerPanel?.();
+      push?.('프레임에 넣기');
+      return;
+    }
+    const src = srcs[0];
     if (free() && src.parentElement === ssEl) {   // 300 — 차례만(좌표 무변)
       if (before === src || src.nextElementSibling === before) return;   // 제자리
       ssEl.insertBefore(src, before);
