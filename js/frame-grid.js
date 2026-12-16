@@ -68,7 +68,7 @@ export function readFrameGrid(host) {
    보이는 높이 = max(행 track, data-height) · 칸이 호스트를 다 덮음(track auto·minmax(px, auto) 가 align-content 기본 stretch 로 min-height 를 채움) = 테두리·손잡이 = 칸
    저장값(data-height)·행 track·auto 손 0 · 이주(행 고쳐 쓰기) 0 · 인라인 height 는 data-height 의 파생이라 걷음 */
 const _gridHostMinH = (host) => { const H = parseFloat(host.dataset.height); return H > 0 ? H : 0; };
-/* 254b(지디 · Sheets 꼴) — 📌 칸 높이 = 덮는 행의 «그려진» 높이(다른 칸 넘침으로 커진 행 따라감) = 📌 아닌 칸과 같은 늘림(stretch · 음수 간격 calc) +
+/* #369 NEWGRID-PIN-CELL-NOT-FOLLOW-GROWN-ROW-01(254b · 지디 · Sheets 꼴) — 📌 칸 높이 = 덮는 행의 «그려진» 높이(다른 칸 넘침으로 커진 행 따라감) = 📌 아닌 칸과 같은 늘림(stretch · 음수 간격 calc) +
    css contain: size(제 내용이 행 크기에 안 들어감 = 되먹음 고리 0 · css/editor-blocks.css) · 덮는 행에 auto 가 있으면 min-height = data-height(📌 켤 때 높이 · 저장만) */
 const _pinAutoMinH = (g, k) => (frameGridPinned(k.el) && g.rows.slice(k.r, k.r + k.rs).some((t) => !/px$/.test(t)) && +k.el.dataset.height > 0 ? `${+k.el.dataset.height}px` : '');
 export function applyFrameGrid(host) {
