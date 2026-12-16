@@ -430,7 +430,7 @@
        열기·⌘Z 정리기가 어차피 걷는다 ⇒ 직렬화(스냅샷·저장)에 안 싣는다. 실으면 정리기가 «걷을 것 1+» 를 보고 큰 판을 두 번 파싱한다(59MB 첫 ⌘Z +3.5s · r169) */
     /* #163 SAVE-SECTION-TOOLBAR-LEAK-01 — 섹션 툴바(📝·🔒·✨·AB)는 통째로 편집 UI 다 · 저장본·이력 표본·섹션 복사·템플릿에 안 싣는다.
        되살림 = editor.js bindSectionHitzone(열기·⌘Z·붙여넣기·템플릿·협업이 다 지남) → 단추 onclick·🔒·AB 는 _ensure* 들이 그대로 다시 건다. */
-    root.querySelectorAll('.section-block > .section-toolbar').forEach(el => el.remove());
+    root.querySelectorAll('.section-toolbar').forEach(el => el.remove());
     /* ★T-131: 편집 «진입»이 인라인으로 켜는 보조 스타일도 같은 이유로 걷는다.
        js/sticker-select.js _enterStickerEdit 가 .sticker-text 에 user-select·cursor 를 쓰는데
        finish() 는 contenteditable 만 지운다 ⇒ 그 둘이 영영 남는다. 두 가지가 걸린다:
