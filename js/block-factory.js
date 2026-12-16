@@ -6277,8 +6277,8 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
     if (anchor && anchor.parentElement === menu) { anchor.after(copyIt); copyIt.after(pasteIt); }
     else { menu.prepend(pasteIt); menu.prepend(copyIt); }
     /* #251 T2-15510-23(지디 판) — 새 그리드 칸 우클릭 «체크 배경으로 두기» · 보이기·글 = openMenu · 누름 = 아래 배선 */
-    /* #251b(지디 판) — 칸 범위 «복사» · 말 = 행 머리띠 메뉴(#278) «복사» 그대로 · 차례 = 메뉴 복사 줄 맨 앞(Sheets) */
-    copyIt.before(mk('bcm-fg-cell-copy', '<rect x="4" y="4" width="7" height="7" rx="1"/><path d="M8 4V2.5a1 1 0 0 0-1-1H2.5a1 1 0 0 0-1 1V7a1 1 0 0 0 1 1H4"/>', '복사'));   // «스타일 복사» 보다 위(Sheets 복사 맨 앞)
+    /* #251b(지디 판) — 칸 범위 «칸 복사»(#278 머리띠 «복사» 와 가름 · 지디 261217) · 차례 = 메뉴 복사 줄 맨 앞(Sheets) */
+    copyIt.before(mk('bcm-fg-cell-copy', '<rect x="4" y="4" width="7" height="7" rx="1"/><path d="M8 4V2.5a1 1 0 0 0-1-1H2.5a1 1 0 0 0-1 1V7a1 1 0 0 0 1 1H4"/>', '칸 복사'));   // «스타일 복사» 보다 위(Sheets 복사 맨 앞)
     pasteIt.after(mk('bcm-fg-cell-checker', '<rect x="1.5" y="1.5" width="9" height="9" rx="1"/><path d="M1.5 6h9M6 1.5v9"/>', '체크 배경으로 두기'));
   })();
 
@@ -6655,6 +6655,9 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
        ★1012t1G1 — 말풍선·그리드도 같은 항목·같은 판정 문(lnCtxAddAddr 가 그리드는 prop-grid.js grdCtxAddAddr 로 넘긴다). */
     _targetLnAddr = window.lnCtxAddAddr?.(block, e) || null;
     { const lnAddItem = document.getElementById('bcm-ln-add'); if (lnAddItem) lnAddItem.style.display = _targetLnAddr ? 'flex' : 'none'; }
+
+    /* #251b(지디 261217) — 범위 보이는 채 범위 안 칸·속 블럭 우클릭 = 한 메뉴 한 대상: 칸 줄(bcm-fg-cell-* · bcm-cell-*)만 · 블럭 줄 숨김 */
+    if (_fgK?.classList.contains('fg-cell-selected')) menu.querySelectorAll(':scope > .bcm-item').forEach((it) => { if (!/^bcm-(fg-)?cell-/.test(it.id)) it.style.display = 'none'; });
 
     // 보일 항목이 하나도 없으면 빈 상자를 띄우지 않는다(자유배치 프레임 안 프레임 = 저장·갭 둘 다 숨김)
     if (![...menu.querySelectorAll(':scope > .bcm-item')].some(it => it.style.display !== 'none')) { closeMenu(); return; }
