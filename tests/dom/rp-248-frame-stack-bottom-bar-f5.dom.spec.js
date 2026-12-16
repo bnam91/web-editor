@@ -1,0 +1,82 @@
+/* rp-248-frame-stack-bottom-bar-f5.dom.spec.js — #248 T2-15510-20 빨 먼저(지디 (가) · 탑 261216 · f5 시험 손 · train 71f027dfb 위 · 앱 0)
+ *   원문 «[프레임 블럭] 스택모드일때도 섹션 하단 바 드래그로 높이 늘리듯 가능하게.»
+ *   지디 (가) = 섹션 바와 같은 뜻: 바 끌기 = 바닥(style.minHeight + dataset.height · style.height 0) · 내용 더 크면 더 늘어남 · 줄이기 하한 = 내용 높이 · 새 키 0 · ⌘Z 한 칸
+ *   짝 단언: 같은 끌기(아래 +80 화면px · 배율 100)를 섹션 바(.section-bottom-handle)에 하면 섹션 = minHeight 만 · 같은 꼴을 스택 프레임에 기대
+ *   ★스택 프레임 고름 → 아래 가운데 바(프레임 아래 변 가운데 · 섹션 바와 같은 꼴 · 화면 띠) 진짜 끌기 +80 → minHeight = 내용+80 · dataset.height 같음 · style.height ''
+ *   ★더 큰 내용 넣으면 그보다 늘어남 ★위로 크게 끌기 = 내용 높이까지만 ★⌘Z 한 칸
+ *   [지킴] 바 뒤 Free → Stack 바꿈 = minHeight·height 지움(지금 목록 그대로) · [대조] Free 프레임 = 모서리 손잡이 넷 그대로 */
+const { test, expect } = require('@playwright/test');
+const { bootApp } = require('./_root-harness.js');
+const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+const D = 80;
+
+async function scene(page) {
+  await page.setViewportSize({ width: 1600, height: 1100 });
+  const errs = await bootApp(page);
+  const ids = await page.evaluate(async () => {
+    window.confirm = () => true;
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+    const sec = await window.addSection(); sec.id = 'f5s'; window.deselectAll(); window.selectSection(sec);
+    const pre = new Set(sec.querySelectorAll('.frame-block')); window.addFrameBlock();
+    const f = [...sec.querySelectorAll('.frame-block')].find((e) => !pre.has(e) && !e.dataset.textFrame);
+    window._activeFrame = f; window.addTextBlock('body', { content: 'stack child' });
+    const tb = [...sec.querySelectorAll('.text-block')].pop(); const unit = tb.closest('.frame-block[data-text-frame="true"]') || tb; if (!f.contains(unit)) f.appendChild(unit.closest('.row') || unit);   /* 빈 프레임에 안 들어가는 넣기 문 · 시험 차림 */
+    const s2 = await window.addSection(); s2.id = 'f5s2';
+    window.deselectAll(); window.applyZoom?.(100); window.clearHistory?.();
+    return { sec: sec.id, f: f.id };
+  });
+  return { errs, ...ids };
+}
+const st = (page, id) => page.evaluate((i) => { const e = document.getElementById(i); return { mh: e.style.minHeight, h: e.style.height, dh: e.dataset.height ?? null, off: e.offsetHeight, free: e.dataset.freeLayout === 'true' }; }, id);
+const nat = (page, id) => page.evaluate((i) => { const e = document.getElementById(i); const a = e.style.minHeight, b = e.style.height; e.style.minHeight = ''; e.style.height = ''; const n = e.offsetHeight; e.style.minHeight = a; e.style.height = b; return n; }, id);
+async function dragBar(page, el, dy) {
+  const p = await page.evaluate((i) => { const e = document.getElementById(i); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.bottom - 2 }; }, el);
+  await page.mouse.move(p.x, p.y - 1); await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.mouse.move(p.x, p.y + dy, { steps: 10 }); await page.mouse.up(); await raf(page);
+}
+
+test('#248 ★스택 프레임 아래 바 끌기 = 섹션 바와 같은 꼴(바닥 minHeight) · 더 큰 내용 = 더 늘어남 · 줄이기 하한 = 내용 · ⌘Z 한 칸', async ({ page }) => {
+  const { errs, sec, f } = await scene(page);
+  /* 짝: 섹션 바 */
+  const s0 = await st(page, sec), sn = await nat(page, sec);
+  await page.evaluate(() => window.deselectAll());
+  await dragBar(page, sec, D);
+  const s1 = await st(page, sec);
+  expect([Math.abs(parseFloat(s1.mh) - (sn + D)) <= 2, s1.h], `[짝·전제] 섹션 바 +${D} = minHeight 내용+${D} · height 0 (${JSON.stringify({ s0, s1, sn })})`).toEqual([true, '']);
+  await page.keyboard.press('Meta+z'); await raf(page);
+  await page.evaluate(() => window.clearHistory?.());
+  /* 프레임 */
+  const f0 = await st(page, f), fn = await nat(page, f);
+  expect(f0.free, '[전제] 스택 프레임').toBe(false);
+  await page.evaluate((i) => { window.deselectAll(); window.selectBlock(i); window.showFrameProperties?.(document.getElementById(i)); }, f); await raf(page);
+  await dragBar(page, f, D);
+  const f1 = await st(page, f);
+  expect.soft({ floor: Math.abs(parseFloat(f1.mh) - (fn + D)) <= 2, dh: f1.dh !== null && Math.abs(+f1.dh - (fn + D)) <= 2, h: f1.h },
+    `★스택 프레임 바 +${D} = minHeight·dataset.height 내용+${D} · style.height 0(섹션과 같은 꼴) ${JSON.stringify({ f0, f1, fn })}`).toEqual({ floor: true, dh: true, h: '' });
+  /* 더 큰 내용 = 더 늘어남 */
+  await page.evaluate((i) => { const e = document.getElementById(i); const big = document.createElement('div'); big.id = 'f5big'; big.style.height = (e.offsetHeight + 200) + 'px'; e.appendChild(big); }, f); await raf(page);
+  expect.soft((await st(page, f)).off > parseFloat(f1.mh || '0') + 150, '★내용이 바닥보다 크면 프레임이 더 늘어남(스택 맞춤 삶)').toBe(true);
+  await page.evaluate(() => document.getElementById('f5big')?.remove()); await raf(page);
+  /* 줄이기 하한 */
+  await dragBar(page, f, -600);
+  const f2 = await st(page, f);
+  expect.soft(f2.off >= fn - 1 && f2.off <= fn + 2, `★위로 크게 끌기 = 내용 높이(${fn})까지만 · 지금 ${f2.off}`).toBe(true);
+  /* ⌘Z 한 칸 */
+  await page.evaluate(() => document.activeElement?.blur?.());
+  await page.keyboard.press('Meta+z'); await raf(page);
+  expect.soft(Math.abs((await st(page, f)).off - f1.off) <= 2, '★⌘Z 한 칸 = 줄이기 전(바 +80) 높이').toBe(true);
+  expect.soft(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('#248 [지킴] Free→Stack 바꿈 = minHeight·height 지움 · [대조] Free 프레임 = 모서리 손잡이 넷', async ({ page }) => {
+  const { errs, f } = await scene(page);
+  await page.evaluate((i) => { window.deselectAll(); window.selectBlock(i); window.showFrameProperties?.(document.getElementById(i)); }, f); await raf(page);
+  const toFree = page.locator('#panel-right #ss-to-free-btn'); await toFree.scrollIntoViewIfNeeded(); await toFree.click(); await raf(page);
+  expect((await st(page, f)).free, '[전제] Free 로 바뀜').toBe(true);
+  const hs = await page.evaluate(() => [...document.querySelectorAll('#ss-handles-overlay .ss-resize-handle, .ss-resize-handle')].filter((h) => h.getClientRects().length).map((h) => h.dataset.dir).sort());
+  expect(hs, '[대조] Free 프레임 = 모서리 손잡이 넷 그대로').toEqual(['ne', 'nw', 'se', 'sw']);
+  await page.evaluate((i) => { document.getElementById(i).style.minHeight = '400px'; }, f);
+  const toStack = page.locator('#panel-right #ss-to-stack-btn'); await toStack.scrollIntoViewIfNeeded(); await toStack.click(); await raf(page);
+  const s = await st(page, f);
+  expect([s.free, s.mh, s.h, s.dh], '[지킴] Free→Stack = minHeight·height·dataset.height 지움(지금 꼴)').toEqual([false, '', '', null]);
+  expect.soft(errs, errs.join(' | ')).toEqual([]);
+});
