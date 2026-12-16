@@ -1,6 +1,6 @@
 /* train-336-pady-scratch-offset-red-b.dom.spec.js — #336 PAGE-PADY-SCRATCH-OFFSET-01 빨 먼저 · imac-탑-b-빨 · 앱 0 · 바탕 train aece5f46a(1e4c91ba9 #197 든 판)
  *   원문: 옛 문서 페이지 padY(기본 32)가 캔버스에 실리며 섹션이 32 내려가 스크래치 아이템(캔버스 층 절대좌표)과 32 어긋남
- *   ★지디 판 ⓑ(탑-b 261217): 좌표 뜻 무변 + 옛 문서만 로드 때 아이템 y += padY 한 번 + 옮김 표식 새 키 하나(저장 데이터에 남음 · 키 이름 = 고칠 손 pos 가 정함 → 아래 MARK_KEY 한 자리만 고침)
+ *   ★지디 판 ⓑ(탑-b 261217): 좌표 뜻 무변 + 옛 문서만 로드 때 아이템 y += padY 한 번 + 옮김 표식 새 키 하나(저장 데이터에 남음 · 키 이름 = 고칠 손 pos 가 정함 → 아래 ITEM_KEY 한 자리만 고침 · 자리 = 아이템(IndexedDB))
  *   ★기대 바뀜(1af8d3df0 대비): 옛 R4 «열기만으로 저장 바이트 무변» 걷음 — ⓑ 는 옛 문서를 열 때 아이템 y·표식을 바꿔 씀(뜻이 반대) · 옛 R2(끌기)·R3(마키)는 ⓑ 와 안 어긋나 K2·K3 지킴으로 남김
  *   옛 문서 = 지금 앱이 만든 저장본에서 표식 걷고 pageSettings.padY 32(empty-project 기본 · 미카사 21판 사본의 사본 proj.json 과 같은 32) — 아이템은 padY 0 화면(옛 앱)에서 둠
  *   R1 옛 문서 열기 = 아이템 화면 자리 = 옛 앱 자리(섹션 위 끝과 거리 40 그대로)
@@ -8,6 +8,8 @@
  *   R3 새 문서(지금 앱 · padY 32 에서 둠) = 저장본에 표식 있음 · 다시 열어도 아이템 top·저장 바이트 무변
  *   R4 페이지 둘 padY 다름(1 = 32 · 2 = 0) 옛 문서 = 아이템마다 제 페이지 padY 만큼(1 = +32 · 2 = +0)
  *   R4b 옛 문서(표식 없음) 페이지 A(padY 32) 아이템 복사(합성 ⌘C keydown) → 페이지 B(padY 0)에 붙임(합성 paste 이벤트 · 같은 그림) = B 섹션 기준 화면 자리 = A 에서 보이던 자리(섹션 위 끝 +40 · 더함 두 번 0)
+ *   ★표식 자리 갈음(지디 판 ⓑ · 495b0af63 뒤): 페이지 키 → 아이템 키 padYShift(스크래치 아이템마다 · IndexedDB 아이템 쪽) · R2·R3·R5 표식 단언 = 아이템 padYShift · 옛 문서 = IDB 아이템 표식 걷음
+ *   R6 끊긴 저장 — 아이템 IDB 쓰기는 됐는데 프로젝트 저장 전에 끊김(저장 함수 막음) → 옛 프로젝트 다시 열기 = 한 번만 더함(dy 40)
  *   R5 표식 있는 문서 + padY 32 → 48 로 바꿔 열기 = 다시 더하지 않음(top = 처음 + 32 그대로)
  *   K1 [대조] 옛 문서 padY 0 열기 = 아이템 top 그대로 · K2 [지킴] 옛 문서 연 뒤 끌기 = 커서 자리 · K3 [지킴] 빈 바닥 마키 = 아이템 고름
  *   고정 대기 0 · 진짜 키 0 */
@@ -15,8 +17,13 @@ const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 
 /* ★표식 키 — 고칠 손(pos)이 정한 이름으로 이 한 줄만 바꾼다(시험은 «있음/없음»만 읽음) */
-const MARK_KEY = 'scratchPadYShifted';
-const hasMark = (json) => new RegExp(`"${MARK_KEY}"\\s*:`).test(json);
+const ITEM_KEY = 'padYShift';   // ★지디 판 ⓑ 갈음(탑-b): 표식 = 스크래치 아이템마다(IndexedDB ScratchPadDB/scratch 아이템 쪽) · 페이지 키 아님
+/* IndexedDB 아이템 레코드에서 그 아이템(id)의 ITEM_KEY 있음 — 쓰기는 늦을 수 있어 3초까지 다시 봄(고정 대기 0 · 없으면 false) */
+const markOf = (page, id = 'sc336') => page.waitForFunction(async ({ id, K }) => {
+  const db = await new Promise((r, j) => { const q = indexedDB.open('ScratchPadDB'); q.onsuccess = () => r(q.result); q.onerror = () => j(q.error); });
+  const all = await new Promise((r) => { const q = db.transaction('scratch').objectStore('scratch').getAll(); q.onsuccess = () => r(q.result || []); q.onerror = () => r([]); });
+  db.close(); const hit = (o) => { if (!o || typeof o !== 'object') return false; if (o.id === id && Object.prototype.hasOwnProperty.call(o, K)) return true; return Object.values(o).some(hit); };
+  return all.some(hit); }, { id, K: ITEM_KEY }, { timeout: 3000, polling: 100 }).then(() => true, () => false);
 
 const frames2 = (page) => page.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
@@ -48,16 +55,23 @@ async function place(page, id, padY) {
 }
 /* 저장본 → (padY 고침 · 표식 걷음 = 옛 문서) → 열기 · 돌려줌 = 연 뒤 다시 저장한 JSON 글 */
 async function open(page, { padY = null, pagePadY = null, old = true, json = null } = {}) {
-  const out = await page.evaluate(async ({ padY, pagePadY, old, json, MARK_KEY }) => {
+  const out = await page.evaluate(async ({ padY, pagePadY, old, json, K }) => {
     let d = JSON.parse(json ?? window.serializeProject());
-    if (old) d = JSON.parse(JSON.stringify(d), (k, v) => (k === MARK_KEY ? undefined : v));
+    if (old) {   // 옛 문서 = 아이템 표식(IndexedDB) 걷음
+      const db = await new Promise((r, j) => { const q = indexedDB.open('ScratchPadDB'); q.onsuccess = () => r(q.result); q.onerror = () => j(q.error); });
+      await new Promise((r) => { const tx = db.transaction('scratch', 'readwrite'), st = tx.objectStore('scratch');
+        const strip = (o) => { if (!o || typeof o !== 'object') return; delete o[K]; Object.values(o).forEach(strip); };
+        st.openCursor().onsuccess = (e) => { const c = e.target.result; if (!c) return; const v = c.value; strip(v); c.update(v); c.continue(); };
+        tx.oncomplete = r; tx.onerror = r; tx.onabort = r; });
+      db.close();
+    }
     const set = (ps, v) => { if (ps && typeof ps === 'object' && v != null) ps.padY = v; };
     if (padY != null) { set(d.pageSettings, padY); (d.pages || []).forEach((p) => set(p.pageSettings, padY)); }
     if (pagePadY) (d.pages || []).forEach((p, i) => set(p.pageSettings, pagePadY[i]));
     if (pagePadY && d.pages?.length) set(d.pageSettings, pagePadY[(d.pages || []).findIndex((p) => p.id === d.currentPageId)] ?? pagePadY[0]);
     window.deselectAll(); await window.applyProjectData(d);
     return window.serializeProject();
-  }, { padY, pagePadY, old, json, MARK_KEY });
+  }, { padY, pagePadY, old, json, K: ITEM_KEY });
   await frames2(page); await frames2(page);
   return out;
 }
@@ -73,21 +87,22 @@ test('R1 ★옛 문서(padY 32 · 표식 없음) 열기 = 아이템 화면 자�
   expect(g1.dy, `★R1 섹션 기준 원래 자리(앞 ${g0.dy} · 뒤 ${g1.dy})`).toBe(40);
   expect(errs).toEqual([]);
 });
-test('R2 ★옛 문서 열기 → 저장 → 다시 열기 = 한 번만 더함(top +32 · +64 아님) · 저장본에 표식', async ({ page }) => {
+test('R2 ★옛 문서 열기 → 저장 → 다시 열기 = 한 번만 더함(top +32 · +64 아님) · 아이템 표식(padYShift)', async ({ page }) => {
   const errs = await boot(page); await place(page, 'sc336', 0);
   const t0 = (await gap(page)).top;
-  const s1 = await open(page, { padY: 32 }); const t1 = (await gap(page)).top;
-  const s2 = await open(page, { old: false, json: s1 }); const t2 = (await gap(page)).top;
-  console.log('#336 R2', t0, t1, t2, hasMark(s1), hasMark(s2));
-  expect({ t1, t2, mark1: hasMark(s1), mark2: hasMark(s2) }, '★R2 한 번만 · 표식 남음').toEqual({ t1: t0 + 32, t2: t0 + 32, mark1: true, mark2: true });
+  const s1 = await open(page, { padY: 32 }); const t1 = (await gap(page)).top; const mark1 = await markOf(page);
+  await open(page, { old: false, json: s1 }); const t2 = (await gap(page)).top; const mark2 = await markOf(page);
+  console.log('#336 R2', t0, t1, t2, mark1, mark2);
+  expect({ t1, t2, mark1, mark2 }, `★R2 한 번만 · 아이템 ${ITEM_KEY} 남음`).toEqual({ t1: t0 + 32, t2: t0 + 32, mark1: true, mark2: true });
   expect(errs).toEqual([]);
 });
-test('R3 ★새 문서(지금 앱 · padY 32 에서 둠) = 저장본에 표식 · 다시 열어도 top·저장 바이트 무변', async ({ page }) => {
+test('R3 ★새 문서(지금 앱 · padY 32 에서 둠) = 아이템 표식(padYShift) · 다시 열어도 top·저장 바이트 무변', async ({ page }) => {
   const errs = await boot(page); await place(page, 'sc336', 32);
   const t0 = (await gap(page)).top; const s0 = await page.evaluate(() => window.serializeProject());
   const s1 = await open(page, { old: false, json: s0 }); const t1 = (await gap(page)).top;
-  console.log('#336 R3', t0, t1, hasMark(s0), s0.length, s1.length);
-  expect({ mark: hasMark(s0), top: t1, same: s1 === s0 }, '★R3 새 문서 = 표식 있음 · 손 0').toEqual({ mark: true, top: t0, same: true });
+  const mark = await markOf(page);
+  console.log('#336 R3', t0, t1, mark, s0.length, s1.length);
+  expect({ mark, top: t1, same: s1 === s0 }, '★R3 새 문서 = 표식 있음 · 손 0').toEqual({ mark: true, top: t0, same: true });
   expect(errs).toEqual([]);
 });
 test('R4 ★페이지 둘 padY 다름(1 = 32 · 2 = 0) 옛 문서 = 아이템마다 제 페이지 padY 만큼', async ({ page }) => {
@@ -138,10 +153,20 @@ test('R4b ★옛 문서 페이지 A(padY 32) 아이템 복사 → 페이지 B(pa
 test('R5 ★표식 있는 문서 + padY 32 → 48 로 열기 = 다시 더하지 않음(top = 처음 + 32 그대로)', async ({ page }) => {
   const errs = await boot(page); await place(page, 'sc336', 0);
   const t0 = (await gap(page)).top;
-  const s1 = await open(page, { padY: 32 }); const t1 = (await gap(page)).top;
+  const s1 = await open(page, { padY: 32 }); const t1 = (await gap(page)).top; const mark = await markOf(page);
   await open(page, { old: false, json: s1, padY: 48 }); const t2 = (await gap(page)).top;
-  console.log('#336 R5', t0, t1, t2, hasMark(s1));
-  expect({ mark: hasMark(s1), t1, t2 }, '★R5 표식 = 다시 더함 0').toEqual({ mark: true, t1: t0 + 32, t2: t0 + 32 });
+  console.log('#336 R5', t0, t1, t2, mark);
+  expect({ mark, t1, t2 }, '★R5 표식 = 다시 더함 0').toEqual({ mark: true, t1: t0 + 32, t2: t0 + 32 });
+  expect(errs).toEqual([]);
+});
+test('R6 ★끊긴 저장 — 아이템 IDB 쓰기는 됐는데 프로젝트 저장 전에 끊김 → 옛 프로젝트 다시 열기 = 한 번만 더함(dy 40)', async ({ page }) => {
+  const errs = await boot(page); await place(page, 'sc336', 0);
+  const t0 = (await gap(page)).top; const oldJ = await page.evaluate(() => window.serializeProject());
+  await open(page, { padY: 32, json: oldJ }); const t1 = (await gap(page)).top; const mark = await markOf(page);
+  await page.evaluate(() => { window.saveProject = async () => {}; window.scheduleAutoSave = () => {}; window.__b336SaveBlocked = true; });   // 프로젝트 저장 막음(끊김)
+  await open(page, { padY: 32, json: oldJ, old: false }); const g2 = await gap(page);
+  console.log('#336 R6', t0, t1, mark, JSON.stringify(g2));
+  expect({ t1, t2: g2.top, dy: g2.dy }, `★R6 끊긴 저장 뒤 다시 열기 = 한 번만(아이템 ${ITEM_KEY} ${mark})`).toEqual({ t1: t0 + 32, t2: t0 + 32, dy: 40 });
   expect(errs).toEqual([]);
 });
 test('K1 [대조] 옛 문서 padY 0 열기 = 아이템 top 그대로', async ({ page }) => {
