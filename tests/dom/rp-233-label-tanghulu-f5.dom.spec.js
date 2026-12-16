@@ -1,11 +1,11 @@
 /* rp-233-label-tanghulu-f5.dom.spec.js — #233 탕후루 빨 먼저(현빈 GO · 지디 · 탑 261216 · 갈래 A · 가지 label-233/0915 · f5 시험 손 · 고칠 손 typo · train a51ef67ad 위 · 앱 0)
- *   시안 = 8910 /proposals-0915/label-tanghulu/(6bcd07fa3 · 허브 label-tanghulu-6bcd07fa3.tgz) + 탑 261216 덧(나눔 두 칩 · 앞 글자가 위 — 시안 글 «뒤 태그가 위»보다 새 말)
+ *   시안 = 8910 /proposals-0915/label-tanghulu/(6bcd07fa3 · 허브 label-tanghulu-6bcd07fa3.tgz) + 탑 261216 덧(나눔 두 칩) · ④ = 뒤 글자가 위(지디 ⓑ · 시안 판 2 · 지킴)
  *   잡은 계약(앱 칸 이름 = 시안 그대로 · 나머지는 «보이는 것»으로 잼):
  *     프리셋 select #lg-style-select 기본 줄 끝 option value «Tanghulu» · 고르면(태그 하나 고른 채) 줄 뜸: #lg-overlap-number(−40~0) · #lg-tilt-number(°) · #lg-oval-number(%)
  *       · 나눔 칩 둘 = 패널 안 단추 글 «글자마다» / «통째» · 다른 프리셋 = 넷 다 안 보임
  *     알 = 태그 안 «글자 상자»: 글자마다 = 한 글자짜리 상자가 글자 수만큼 · 통째 = 글 전체가 든 상자 하나(한 글자 상자 0)
- *     Tilt = 알 모양(상자)만 기욺 · 글자 각도(조상 rotate 합) = 0 · 앞 글자가 위 = 두 알 겹친 곳 elementFromPoint 가 앞 알
- *   ① 고르면 줄 뜸 / 다른 프리셋 숨음 ② Tilt 20 = 모양 기욺 · 글자 0° ③ 글자마다(기본) = 알 3 · 통째 = 알 1 ④ 앞 글자가 위
+ *     Tilt = 알 모양(상자)만 기욺 · 글자 각도(조상 rotate 합) = 0 · 뒤 글자가 위 = 두 알 겹친 곳 elementFromPoint 가 뒤 알
+ *   ① 고르면 줄 뜸 / 다른 프리셋 숨음 ② Tilt 20 = 모양 기욺 · 글자 0° ③ 글자마다(기본) = 알 3 · 통째 = 알 1 ④ [지킴] 뒤 글자가 위
  *   ⑤ 저장·다시 열기 = 같음 ⑥ [지킴] 옛 문서 = 바이트 무변 · 탕후루로 바꾸면 0°·100%·글자마다 ⑦ ⌘Z 한 칸
  *   [양성대조] 같은 select 로 «Filled» = 고른 태그 바탕 바뀜(프리셋 길 산다) */
 const { test, expect } = require('@playwright/test');
@@ -55,7 +55,7 @@ const beads = (page, id) => page.evaluate(([i, word]) => {
 }, [id, WORD]);
 const bytes = (page, id) => page.evaluate((i) => { const b = document.getElementById(i); return b ? b.outerHTML.replace(/\s(item-selected|selected)\b/g, '') : null; }, id);
 
-test('#233 ★① 탕후루 고르면 줄 뜸 · 다른 프리셋 숨음 ③ 글자마다 = 알 글자 수 · 통째 = 1 ② Tilt = 모양만 · 글자 0° ④ 앞 글자 위 ⑦ ⌘Z', async ({ page }) => {
+test('#233 ★① 탕후루 고르면 줄 뜸 · 다른 프리셋 숨음 ③ 글자마다 = 알 글자 수 · 통째 = 1 ② Tilt = 모양만 · 글자 0° ④ 뒤 글자 위(지킴) ⑦ ⌘Z', async ({ page }) => {
   const { errs, id } = await scene(page);
   await pickFirstTag(page, id);
   /* [양성대조] */
@@ -74,12 +74,12 @@ test('#233 ★① 탕후루 고르면 줄 뜸 · 다른 프리셋 숨음 ③ 글
   /* ③ 기본 = 글자마다 */
   let bd = await beads(page, id);
   expect.soft([bd.n1, bd.text], `★③ 기본 글자마다 = 알 ${WORD.length} · 글 그대로`).toEqual([WORD.length, WORD]);
-  /* ④ 앞 글자가 위 — 겹침 −20 */
+  /* ④ [지킴] 뒤 글자가 위(지디 ⓑ 261216 · 시안 판 2) — 겹침 −20 */
   const ov = page.locator('#lg-overlap-number'); await ov.fill('-20'); await ov.press('Enter'); await raf(page);
   bd = await beads(page, id);
   const top = await page.evaluate((rs) => rs.slice(0, -1).map((a, k) => { const b = rs[k + 1]; const x = (Math.max(a.l, b.l) + Math.min(a.r, b.r)) / 2, y = (Math.max(a.t, b.t) + Math.min(a.b, b.b)) / 2;
     const e = document.elementFromPoint(x, y); return (e?.textContent || '').trim().slice(0, 1); }), bd.rects);
-  expect.soft(top, `★④ 겹친 곳 위 = 앞 글자(${JSON.stringify(bd.rects.map((r) => r.ch))})`).toEqual([...WORD].slice(0, -1));
+  expect.soft(top, `④ [지킴] 겹친 곳 위 = 뒤 글자(시안 판 2 · 지금 DOM 꼴 · 지디 ⓑ)(${JSON.stringify(bd.rects.map((r) => r.ch))})`).toEqual([...WORD].slice(1));
   /* ② Tilt 20 */
   const tl = page.locator('#lg-tilt-number'); await tl.fill('20'); await tl.press('Enter'); await raf(page);
   bd = await beads(page, id);
