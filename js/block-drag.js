@@ -732,6 +732,9 @@ function bindPlacementDrag(unitEl, block) {
      「막 삽입된 상태」 스냅샷이 스택에 없어 첫 ⌘Z 가 리사이즈와 «삽입»을 한꺼번에 먹는다. */
 function _onShapeHandleMouseDown(e, block, dir) {
   if (e.button !== 0) return;
+  /* #43 — 아래 preventDefault 가 포커스를 안 옮겨 패널 칸에 친 값(Enter·Tab 전)이 끌기 «뒤»에 change 로 덮었다 ⇒ 먼저 blur(change = 확정 · 이력 한 칸) 하고 그 폭에서 끈다 (overlay-handles 띠 탭과 같은 꼴) */
+  const _act = document.activeElement;
+  if (_act && _act !== document.body && _act.closest?.('#panel-right') && typeof _act.blur === 'function') _act.blur();
   e.stopPropagation();
   e.preventDefault();
   const startX = e.clientX;
