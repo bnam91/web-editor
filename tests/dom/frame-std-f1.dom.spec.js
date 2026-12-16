@@ -257,7 +257,7 @@ test('T-08 buzz Free/Stack 칩 = 흐림+까닭 · 눌러도 배치 무변', asyn
   await rpTab(page, 'component');
   const chips = page.locator('#panel-right #ss-layout-mode .prop-type-btn');
   expect(await chips.evaluateAll((bs) => bs.map((b) => [b.textContent.trim(), b.disabled, b.getAttribute('aria-disabled'), /버즈는 자유 배치로 돌아요/.test(b.title)])), 'T-08 둘 다 흐림+까닭')
-    .toEqual([['Free', true, 'true', true], ['Stack', true, 'true', true]]);
+    .toEqual([['Freeform', true, 'true', true], ['Stack', true, 'true', true]]);   // ★기대 바뀜(#309 T6-15717-06 typo ab1e693a1 · 버즈 흐린 칩도 같은 말 «Freeform»)
   const before = await ds(page, s.id);
   await clickSel(page, '#panel-right #ss-layout-mode .prop-type-btn:nth-child(2)');
   expect((await ds(page, s.id)).freeLayout, 'T-08 Stack 눌러도 freeLayout 무변').toBe(before.freeLayout);
