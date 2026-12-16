@@ -43,7 +43,7 @@ async function pickHost(page, host) {   // 9470 ① 첫 클릭 = 그리드(빈 �
 async function repickHost(page, host) {   // 고름 비움 → 진짜 클릭 B2 · 안 되면 앱 프레임 고름 문(showFrameProperties · 잼 = 📌 눌림 · 고름 길 아님)
   await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; }); await frames2(page);
   const p = await page.evaluate((host) => { const k = [...document.getElementById(host).children].find((x) => window.isFrameGridCell(x) && +x.dataset.gr === 1 && +x.dataset.gc === 1); k.scrollIntoView({ block: 'center', behavior: 'instant' }); const b = k.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }, host);
-  await page.waitForTimeout(400); await page.mouse.click(p.x, p.y); await frames2(page);
+  await frames2(page); await frames2(page); await page.mouse.click(p.x, p.y);   // 고정 대기 0(census) await frames2(page);
   if (!(await page.evaluate((h) => document.getElementById(h).classList.contains('selected'), host))) await page.evaluate((h) => { const e = document.getElementById(h); window.deselectAll(); e.classList.add('selected'); window._activeFrame = e; window.showFrameProperties(e); }, host);
   await frames2(page);
   expect(await page.evaluate((h) => document.getElementById(h).classList.contains('selected'), host), '[전제] 새 그리드 호스트 다시 고름').toBe(true);
