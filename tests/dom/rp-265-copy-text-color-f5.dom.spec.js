@@ -75,7 +75,7 @@ async function sourceScene(page, wrap) {
   const { errs, id } = await setup(page, 'h3');
   await page.evaluate(([i, wrap, w]) => {
     const b = document.getElementById(i); const c = b.querySelector('[class^="tb-"]');
-    c.innerHTML = wrap ? `<font color="#3cfe01">${w}</font>` : w;
+    c.innerHTML = wrap === 'part' ? '상페대장 <font color="#3cfe01">고디터</font> 텍스트 효과' : wrap ? `<font color="#3cfe01">${w}</font>` : w;   /* 'part' = #265 ⓐ 덧(지디): 글 일부만 font 색 */
     b.style.color = 'rgb(244, 243, 243)';
     Object.assign(c.style, { fontSize: '98.6px', fontStyle: 'italic', letterSpacing: '-1.24px', lineHeight: '1.1' });
     window.deselectAll();
@@ -102,3 +102,16 @@ for (const wrap of [true, false]) {
     expect.soft(errs, errs.join(' | ')).toEqual([]);
   });
 }
+
+/* ── #265 ⓐ 덧(지디 · 탑 261217): 선택 없이 우측 글 색 = 글 전체 한 색(Figma 꼴) — 글 «일부»만 <font color> 든 글도 글자 다 새 색
+ *   차림 = 원문 꼴과 같음(h3 · 블럭 color 다름 · 저장·다시 열기) · 글 «상페대장 [고디터] 텍스트 효과» 중 «고디터»만 font #3cfe01
+ *   [대조] = 위 «싸개 없음»(한 색 글) */
+test('#265 ⓐ ★글 일부 <font color> + 선택 없이 우측 hex = 글자 다 새 색(한 색)', async ({ page }) => {
+  const { errs, rid } = await sourceScene(page, 'part');
+  const before = await seen(page, rid);
+  expect(before.sort(), '[전제] 보이는 글 색 둘 = 블럭 색 + 부분 font 색').toEqual(['rgb(244, 243, 243)', 'rgb(60, 254, 1)'].sort());
+  await clickBlock(page, rid);
+  await hex(page, 'CC2929');
+  expect.soft(await seen(page, rid), `★선택 없이 글 색 = 글자 다 rgb(204, 41, 41)(전 ${JSON.stringify(before)})`).toEqual(['rgb(204, 41, 41)']);
+  expect.soft(errs, errs.join(' | ')).toEqual([]);
+});
