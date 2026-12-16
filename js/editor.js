@@ -2738,7 +2738,8 @@ const _fgPickHost = () => document.querySelector('#canvas .fg-cell-selected')?.p
 /* #276 — 고른 새 그리드 칸 하나가 합친 칸(rs·cs > 1)이면 그 칸 · 아니면 null */
 const _fgMergedPick = () => { const k = window._activeFrame; return k?.isConnected && k.classList.contains('selected') && window.isFrameGridCell?.(k) && ((+k.dataset.grs || 1) > 1 || (+k.dataset.gcs || 1) > 1) ? k : null; };
 /* #276 덧(지디 판) — ⌘M 새 그리드 갈래가 다룰 호스트 · 고른 것 중 그 그리드 밖(호스트·칸 안도, 감싼 조상도 아닌) .selected 하나라도 있으면 = 섞어 고름 */
-const _fgMixedSel = () => { const p = _fgPickHost(), h = p && window.frameGridPickedRange?.(p) ? p : _fgMergedPick()?.parentElement; return !!h && [...document.querySelectorAll('#canvas .selected')].some((el) => !h.contains(el) && !el.contains(h)); };
+const _fgMixedOut = () => { const p = _fgPickHost(), h = p && window.frameGridPickedRange?.(p) ? p : _fgMergedPick()?.parentElement; return h ? [...document.querySelectorAll('#canvas .selected')].filter((el) => !h.contains(el) && !el.contains(h)) : []; };   // #276c — 섞인 «밖» 것들
+const _fgMixedSel = () => _fgMixedOut().length > 0;
 function _sectionOnlySelection() {
   const sec = document.querySelector('.section-block.selected');
   if (!sec) return false;
@@ -3081,6 +3082,8 @@ document.addEventListener('keydown', e => {
       else window.showToast?.('합칠 칸 범위가 없어요 — 칸을 끌어 두 칸 이상 골라 주세요');
     } else if (_fgMixedSel()) {
       /* #276 덧 — 새 그리드 칸 + 그리드 밖 블럭 섞어 고름 = 합치기·풀기 둘 다 0 · 이력 0 */
+      /* #276c(지디 판) — 밖에 «섹션»이 섞였으면 옛 섹션 갈래(아래 A1)와 같은 글로 까닭 알림 · 블럭만 섞이면 그대로 조용 */
+      if (_fgMixedOut().some((el) => el.classList.contains('section-block'))) window.showToast?.('섹션과 블럭이 같이 골라져 있어 합칠 수 없어요 — 섹션만 골라 주세요');
     } else if (_fgPickHost() && window.frameGridPickedRange?.(_fgPickHost())) {
       /* 13249 ⑤ — 새 그리드 칸 범위(2칸+) = 범위 통째 병합 · 패널 «칸 합치기»(prop-frame.js:936)와 같은 문 · 이력 한 칸 */
       const h = _fgPickHost(), R = window.frameGridPickedRange(h);
