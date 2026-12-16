@@ -142,7 +142,11 @@ test('R3 ★새 그리드 칸 Dimensions 끝 = 📌(산) → 진짜 클릭 → �
   await dragAssetIntoA1(page, s);
   const a1 = await aRect(page, s.asset);
   const inCell = await page.evaluate((id) => { const a = document.getElementById(id).getBoundingClientRect(), k = document.getElementById(id).closest('[data-grid-cell="true"]').getBoundingClientRect(); return a.left >= k.left - 0.5 && a.right <= k.right + 0.5 && a.top >= k.top - 0.5 && a.bottom <= k.bottom + 0.5; }, s.asset);
-  await repickHost(page, s.host); await page.mouse.click(c.x, c.y); await frames2(page); await rpTab(page, 'design'); await frames2(page);
+  await repickHost(page, s.host); await page.mouse.click(c.x, c.y); await frames2(page);
+  // 놓은 에셋이 A1 왼위를 덮으면 누름이 에셋을 고름 → 칸 고름 문(showFrameProperties · 잼 = 칸 📌 눌림)
+  if (!(await page.evaluate((id) => window._activeFrame?.id === id, c.id))) await page.evaluate((id) => { const k = document.getElementById(id); window.deselectAll(); k.classList.add('selected'); window._activeFrame = k; window.showFrameProperties(k); }, c.id);
+  await expect.poll(() => page.evaluate((id) => window._activeFrame?.id === id, c.id), { message: '[전제] 칸 A1 다시 고름', timeout: 4000 }).toBe(true);
+  await rpTab(page, 'design'); await frames2(page);
   const r = { pinned: (await endSlot(page, 'ss-width-num'))?.pressed === 'true', same: (await page.evaluate((id) => document.getElementById(id).offsetHeight, c.id)) === h0, ratio: a1.ratio === a0.ratio, inCell };
   console.log('#254 R3', JSON.stringify(r), h0);
   expect(r, '★R3 = 섹션 📌 짝(눌림 · 높이 그대로) + 넣은 에셋 비율 그대로 · 칸 안').toEqual({ pinned: true, same: true, ratio: true, inCell: true });
@@ -162,7 +166,10 @@ test('R4 ★호스트 📌 + 칸 📌 켬 → 칸 A1 글 늘림(넘치게) = 칸
   await page.evaluate((js) => eval(js).click(), DIM_END('ss-width-num')); await frames2(page);
   const m = (id) => page.evaluate(({ id, host }) => ({ cell: document.getElementById(id).offsetHeight, row: window.readFrameGrid(document.getElementById(host)).rows[0], host: document.getElementById(host).offsetHeight }), { id, host: s.host });
   const h0 = await m(c.id);
-  await page.evaluate((id) => { const k = document.getElementById(id); if (k.querySelector('.text-block')) return; const keep = window._activeFrame; window._activeFrame = k; window.addTextBlock('body'); window._activeFrame = keep; }, c.id);   // 장면: 칸 A1 에 글 하나(없으면)
+  await page.evaluate((id) => { const k = document.getElementById(id); if (k.querySelector(':scope > .text-block')) return; const sec = k.closest('.section-block'), keep = window._activeFrame;   // 장면: 칸 A1 에 글 하나(없으면) — 섹션 고름 + 활성 = 칸 · 안 들면 칸 놓기 문
+    const before = new Set(sec.querySelectorAll('.text-block')); window.selectSection(sec); window._activeFrame = k; window.addTextBlock('body');
+    const t = [...sec.querySelectorAll('.text-block')].find((x) => !before.has(x)); if (t && t.parentElement !== k) { if (k._acceptIntoFrame) k._acceptIntoFrame(t); if (t.parentElement !== k) k.appendChild(t); }
+    window._activeFrame = keep; }, c.id);
   expect(await page.evaluate((id) => !!document.getElementById(id).querySelector(':scope > .text-block'), c.id), '[전제] 칸 A1 안 글 블럭').toBe(true);
   const tid = await growText(page, `document.getElementById('${c.id}').querySelector('.text-block')`); await frames2(page);
   const h1 = await m(c.id);
