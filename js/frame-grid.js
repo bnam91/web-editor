@@ -67,6 +67,12 @@ export function readFrameGrid(host) {
    보이는 높이 = max(행 track, data-height) · 칸이 호스트를 다 덮음(track auto·minmax(px, auto) 가 align-content 기본 stretch 로 min-height 를 채움) = 테두리·손잡이 = 칸
    저장값(data-height)·행 track·auto 손 0 · 이주(행 고쳐 쓰기) 0 · 인라인 height 는 data-height 의 파생이라 걷음 */
 const _gridHostMinH = (host) => { const H = parseFloat(host.dataset.height); return H > 0 ? H : 0; };
+/* #254 네갭 REVIEW-c73f8fdcf — 📌 칸 높이 = 그 칸이 덮는 행 track(px) 합 + 그 사이 간격(음수 간격이면 겹침만큼 뺌) · 덮는 행 중 auto 가 있으면 data-height(📌 켤 때 높이 · 저장만)로 */
+function _pinCellH(g, k) {
+  const tr = g.rows.slice(k.r, k.r + k.rs);
+  if (!tr.length || tr.some((t) => !/px$/.test(t))) return +k.el.dataset.height > 0 ? `${+k.el.dataset.height}px` : '';
+  return `${tr.reduce((a, t) => a + parseFloat(t), 0) + (k.rs - 1) * g.rowGap}px`;
+}
 export function applyFrameGrid(host) {
   if (!isFrameGridHost(host)) return host;
   const g = readFrameGrid(host);
@@ -88,7 +94,7 @@ export function applyFrameGrid(host) {
     const nC = g.cols.length, nR = g.rows.length, oC = Math.max(0, -g.colGap), oR = Math.max(0, -g.rowGap);
     cs.marginLeft = oC ? `${-(k.c * oC / nC)}px` : ''; cs.width = oC ? `calc(100% + ${(nC - k.cs) * oC / nC}px)` : '';
     cs.maxWidth = oC ? 'none' : '';   // .frame-block{max-width:100%}(editor-blocks.css:8)가 calc 폭을 깎아 겹침이 반만 남던 것(srv G5 −25 · 옛 NEGGAP ccf5eb649 와 같은 까닭)
-    cs.marginTop = oR ? `${-(k.r * oR / nR)}px` : ''; cs.height = oR ? `calc(100% + ${(nR - k.rs) * oR / nR}px)` : (frameGridPinned(k.el) && +k.el.dataset.height > 0 ? `${+k.el.dataset.height}px` : '');   // #254 — 📌 칸 = 그 높이(행이 안 늚)
+    cs.marginTop = oR ? `${-(k.r * oR / nR)}px` : ''; cs.height = frameGridPinned(k.el) ? _pinCellH(g, k) : oR ? `calc(100% + ${(nR - k.rs) * oR / nR}px)` : '';   // #254 — 📌 칸 = 덮는 행 track 합(행이 안 늚 · 행 높이·합치기·풀기·음수 간격 따라감 · 네갭 리뷰)
     cs.minHeight = '';   // 옛 판이 칸마다 박던 인라인 최소(14·40)는 이 그리드를 다시 그릴 때 걷는다(로드만으로는 안 고침 · D1) — 최소는 CSS 빈 칸 규칙 하나
   }
   frameGridLinesSync(host);
