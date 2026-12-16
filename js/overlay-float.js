@@ -1385,7 +1385,7 @@ if (typeof document !== 'undefined') {
     const k = b.dataset.floatAlign, row = b.closest('[data-float-align-row]').dataset.floatAlignRow, blk = _panelBlock();
     const align = { l: 'left', c: 'center', r: 'right' }[k];
     if (align && window.ALIGN_TEXT_CHAIN?.on && blk) {
-      if (row === 'child') [...blk.querySelectorAll('.text-block')].filter((t) => t.parentElement?.closest('.frame-block:not([data-text-frame="true"]), .grid-block') === blk)   /* 글 프레임(글 감싸개 frame-block)은 담는 블럭 아님 — C7 P6 */.forEach((t) => _alignTextOf(t, align));
+      if (row === 'child') [...blk.querySelectorAll('.text-block')].filter((t) => { const f = t.parentElement?.closest('.frame-block:not([data-text-frame="true"]), .grid-block'); return f === blk || (f?.dataset.gridCell === 'true' && f.parentElement === blk); })   /* #310 — 새 그리드 호스트 = 칸 안 글도(칸 = 호스트의 담는 칸) */   /* 글 프레임(글 감싸개 frame-block)은 담는 블럭 아님 — C7 P6 */.forEach((t) => _alignTextOf(t, align));
       else if (blk.classList.contains('text-block') || blk.classList.contains('icon-text-block')) _alignTextOf(blk, align);
     }
     if (row === 'child') {
