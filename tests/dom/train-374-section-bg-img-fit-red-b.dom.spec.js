@@ -8,6 +8,7 @@
  *   R1 섹션 Fit · R2 섹션 Tile · R3 섹션 Fill·Crop(= 앞 bd4859fc4 R1~R3 · 값 표대로) · R4-<fit> 새 그리드 칸 × 넷 = 값 표대로
  *   R5 옛 문서(bgRepeat 없음) — 섹션·칸 배경 그림(cover) 든 문서에서 bgRepeat 키 걷고 열기 = 보임 무변(cover · no-repeat)
  *   R6 Tile 올림 → 저장 → 다시 열기 = 같은 값(auto + repeat 남음) · 섹션·칸 둘 다
+ *   R7 섹션 패널 Size(#sec-bg-size) = Contain 둔 뒤 고르개 Image 탭으로 그림만 바꿈(맞춤 셀렉트 안 건드림) = Contain 그대로(cover 0)
  *   K1 [대조] 섹션 옛 «이미지 선택» 올림 → Size Contain = contain
  *   고정 대기 0 */
 const { test, expect } = require('@playwright/test');
@@ -48,13 +49,13 @@ async function pickCell(page) {
   await rpTab(page, 'design'); await frames2(page);
   return '#ss-bg-color';
 }
-async function pickerUpload(page, chip, fit) {
+async function pickerUpload(page, chip, fit) {   // fit = null → 맞춤 셀렉트 안 건드림
   const sw = page.locator(`#panel-right ${chip}`).locator('xpath=..');
   expect(await sw.count(), `[전제] Fill 색 칩(${chip})`).toBe(1);
   await sw.scrollIntoViewIfNeeded(); await sw.click();
   await expect(page.locator('.goya-cp-popover')).toBeVisible();
   await page.locator('.goya-cp-popover .goya-cp-tab[data-tab="image"]').click(); await frames2(page);
-  await page.locator('.goya-cp-popover [data-el="imgFit"]').selectOption(fit); await frames2(page);
+  if (fit) { await page.locator('.goya-cp-popover [data-el="imgFit"]').selectOption(fit); await frames2(page); }
   const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('.goya-cp-popover [data-el="imgZone"]').click()]);
   await fc.setFiles({ name: 'fit.png', mimeType: 'image/png', buffer: PNG });
   await page.keyboard.press('Escape'); await frames2(page);
@@ -99,6 +100,16 @@ test('R6 ★Tile 올림 → 저장 → 다시 열기 = auto + repeat 남음(섹�
   const after = { s: await bgOf(page, 's374'), c: await bgOf(page, 'c374') };
   console.log('#374 R6', JSON.stringify(after));
   expect(after, '★R6').toEqual({ s: TABLE.tile, c: TABLE.tile });
+  expect(errs).toEqual([]);
+});
+test('R7 ★섹션 Size Contain 둔 뒤 고르개로 그림만 바꿈 = Contain 그대로', async ({ page }) => {
+  const errs = await scene(page); await pickSection(page);
+  await page.setInputFiles('#sec-bg-img-input', { name: 'a.png', mimeType: 'image/png', buffer: PNG }); await waitBg(page, 's374');
+  await page.waitForSelector('#sec-bg-size'); await page.selectOption('#sec-bg-size', 'contain'); await frames2(page);
+  expect((await bgOf(page, 's374'))?.size, '[전제] Size Contain').toBe('contain');
+  await pickSection(page); await pickerUpload(page, '#sec-bg-color', null); await waitBg(page, 's374'); await frames2(page);
+  const b = await bgOf(page, 's374'); console.log('#374 R7', JSON.stringify(b));
+  expect(b?.size, '★R7 그림만 바꿈 = Contain 그대로').toBe('contain');
   expect(errs).toEqual([]);
 });
 test('K1 [대조] 섹션 옛 «이미지 선택» 올림 → Size Contain = contain', async ({ page }) => {
