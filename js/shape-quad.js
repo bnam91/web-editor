@@ -35,36 +35,47 @@
   }
   const rerender = (el) => (el.classList.contains('shape-block') ? window.showShapeProperties : window.showAssetProperties)?.(el);
 
+  /* 몸의 화면 틀(#340) — 둘러싼 상자 가운데 + 몸 자신의 변환 행렬(돌림·뒤집기) × 배율. 돌림 0 이면 옛 셈(상자 %)과 같다.
+     clip-path % 는 변환 «전» 몸 상자 기준이라: 화면 점 = 가운데 + k·M·(상자 안 점 − 가운데) · 끌기 = 그 역. */
+  function frameOf(el) {
+    const r = el.getBoundingClientRect(), w = el.offsetWidth || r.width, h = el.offsetHeight || r.height;
+    const t = getComputedStyle(el).transform, m = t && t !== 'none' ? new DOMMatrix(t) : new DOMMatrix();
+    const k = r.width / (Math.abs(m.a) * w + Math.abs(m.c) * h) || 1, cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const det = m.a * m.d - m.b * m.c || 1;
+    return { w, h, k,
+      toScreen: ([x, y]) => { const px = (x / 100 - 0.5) * w, py = (y / 100 - 0.5) * h; return [cx + k * (m.a * px + m.c * py), cy + k * (m.b * px + m.d * py)]; },
+      toLocal: (dx, dy) => { const ux = dx / k, uy = dy / k; return [(m.d * ux - m.c * uy) / det, (-m.b * ux + m.a * uy) / det]; } };
+  }
   function vertices() {
     const ov = document.getElementById('ss-handles-overlay');
     if (!cur || !ov) return;
     if (!cur.isConnected) { exit(); return; }   // ⌘Z 등으로 몸이 갈림 = 편집 끝
-    const r = cur.getBoundingClientRect(), q = quadOf(cur) || RQ;
+    const F = frameOf(cur), q = quadOf(cur) || RQ;
     DIRS.forEach((d, i) => {
       let h = ov.querySelector(`.shape-quad-vertex[data-i="${i}"]`);
       if (!h) {
         h = document.createElement('div'); h.className = `shape-quad-vertex ${d}`; h.dataset.i = i; h.title = '꼭짓점 끌기 · ⇧ = 한 축';
         h.addEventListener('mousedown', (e) => drag(e, i)); ov.appendChild(h);
       }
-      const w = h.offsetWidth;
-      h.style.left = (r.left + (q[i][0] / 100) * r.width - w / 2) + 'px';
-      h.style.top = (r.top + (q[i][1] / 100) * r.height - w / 2) + 'px';
+      const w = h.offsetWidth, [sx, sy] = F.toScreen(q[i]);
+      h.style.left = (sx - w / 2) + 'px';
+      h.style.top = (sy - w / 2) + 'px';
     });
     raf = requestAnimationFrame(vertices);   // 스크롤·줌·크기 바뀜마다 따라감(다른 손잡이와 같은 rAF 꼴)
   }
   function drag(e, i) {
     if (e.button !== 0 || !cur) return;
     e.preventDefault(); e.stopPropagation();
-    const el = cur, r = el.getBoundingClientRect(), k = r.width / (el.offsetWidth || r.width) || 1;   // k = 화면/캔버스 배율
+    const el = cur, F = frameOf(el);   // 화면 → 몸 안(돌림 풀고 배율 나눔)
     const q = (quadOf(el) || RQ).map((p) => p.slice()), s0 = q[i].slice(), x0 = e.clientX, y0 = e.clientY;
     const _hist = window.beginDragHistory?.('모양 꼭짓점');
     let moved = false;
     const mv = (ev) => {
-      let dx = ev.clientX - x0, dy = ev.clientY - y0;
+      let [dx, dy] = F.toLocal(ev.clientX - x0, ev.clientY - y0);   // 몸 자기 축(돌린 몸이면 돌린 축 · ⇧ 한 축도 그 축)
       if (ev.shiftKey) { if (Math.abs(dx) > Math.abs(dy)) dy = 0; else dx = 0; }
-      _hist?.arm(dx / k, dy / k);
+      _hist?.arm(dx, dy);
       moved = moved || dx !== 0 || dy !== 0;
-      q[i] = [Math.min(100, Math.max(0, s0[0] + (dx / r.width) * 100)), Math.min(100, Math.max(0, s0[1] + (dy / r.height) * 100))];
+      q[i] = [Math.min(100, Math.max(0, s0[0] + (dx / F.w) * 100)), Math.min(100, Math.max(0, s0[1] + (dy / F.h) * 100))];
       setQuad(el, q);
     };
     const up = () => {
@@ -77,7 +88,7 @@
 
   function enter(block) {
     const el = target(block);
-    if (!el || rotated(el)) return;
+    if (!el) return;   // #340 ⓑ(지디 261217) — 돌린 몸 막음 = 메뉴 흐림 한 자리(block-factory · 331 R1) · 여기(API)는 받음 = 손잡이·끌기 = 돌린 축(frameOf)
     if (cur && cur !== el) exit();
     cur = el;
     document.body.classList.add('shape-quad-on');
