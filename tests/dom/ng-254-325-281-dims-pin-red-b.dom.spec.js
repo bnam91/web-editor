@@ -40,7 +40,7 @@ async function pickHost(page, host) {   // 9470 ① 첫 클릭 = 그리드(빈 �
     const p = await page.evaluate((host) => { const k = [...document.getElementById(host).children].find((x) => window.isFrameGridCell(x) && +x.dataset.gr === 1 && +x.dataset.gc === 1); k.scrollIntoView({ block: 'center', behavior: 'instant' }); const b = k.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }, host);
     await frames2(page); await page.mouse.click(p.x, p.y); await frames2(page);
   }
-  if (!(await on())) await page.evaluate((h) => { const e = document.getElementById(h); window.deselectAll(); e.classList.add('selected'); window._activeFrame = e; window.showFrameProperties(e); }, host);
+  if (!(await on())) await page.evaluate((h) => { const e = document.getElementById(h); window.deselectAll(); e.classList.add('selected'); window._activeFrame = e; window.showFrameProperties(e); window.showFrameHandles?.(e); }, host);
   await expect.poll(on, { message: '[전제] 새 그리드 호스트 고름', timeout: 4000 }).toBe(true);
   await rpTab(page, 'design'); await frames2(page);
 }
