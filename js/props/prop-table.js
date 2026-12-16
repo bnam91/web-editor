@@ -354,7 +354,8 @@ export function showTableProperties(block) {
   const curRowH        = parseInt(block.dataset.rowH) || 0;       // 행 높이 (0 = auto)
   const curTablePadX   = Math.round(panelRenderedPx(block, 'paddingLeft'));  // 테이블 좌우 패딩 (0~120) · 묶음 B E117 — 그려진 값(새 표는 dataset '0' + 인라인 없음 → CSS .table-block 8px · 옛 표시 0)
   // 색상 옵션
-  const curLineColor   = block.dataset.lineColor   || _tblTok('--preset-table-line', '#cccccc');
+  /* #24 — 키 없는 옛 표는 CSS 폴백이 꼴마다 다르다(editor-blocks.css 스트라이프 #ddd · 보더리스 #eee · 그 밖 #ccc) → 패널도 «그려진 색»을 보인다(옛: 늘 #cccccc) */
+  const curLineColor   = block.dataset.lineColor   || ({ stripe: '#dddddd', borderless: '#eeeeee' })[block.dataset.style] || _tblTok('--preset-table-line', '#cccccc');
   const curLineAlpha   = parseAlphaFromColor(curLineColor);
   const curHeaderBg    = block.dataset.headerBg    || _tblTok('--preset-table-header-bg', '#f0f0f0');
   const curHeaderAlpha = parseAlphaFromColor(curHeaderBg);
