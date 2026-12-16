@@ -4,7 +4,7 @@
  *   C2 W/H(#ss-width-num/-height-num) = 보임 · disabled · 값 = 그려진 칸 크기(offsetWidth/Height 반올림) · 까닭 «칸 크기는 열 너비·행 높이로 정해요» · ★뜻 바뀜(#254 지디 판): Dimensions 끝 = 사슬(#ss-ratio) 아님 → 산 📌(#ss-pin-btn · data-height-pin) — 호스트도 같음
  *   C3 회전 줄(#ss-rotate-deg · 90° · 반전 둘) = 보임 · 다 막힘 · 까닭 «칸은 돌릴 수 없어요»
  *   C4 Template 펼침 단추(#ss-tpl-toggle) = 보임 · disabled · 까닭 «칸 하나는 템플릿이 되지 않아요»
- *   C5 값 바꿀 길 0 — 위 칸들 진짜 클릭·입력(포커스 가면)·끌기(scrub)·90°·반전·사슬·펼침 눌러도 칸·호스트 dataset·style·크기 무변 · Template 몸 접힌 채
+ *   C5 값 바꿀 길 0(★막힌 칸 꼴 갈음 · 지디 판 · 근거 14955 301138ad3·d25f7ee08 = native disabled 0 → readonly + aria-disabled + title · 초점은 받아도 됨: 막힌 칸마다 넷 다 AND) — 위 칸들 진짜 클릭·입력(포커스 가면)·끌기(scrub)·90°·반전·사슬·펼침 눌러도 칸·호스트 dataset·style·크기 무변 · Template 몸 접힌 채
  *   H1 [지킴] 호스트 고름 = 같은 칸들 다 산(disabled·aria-disabled 0 · 칸 까닭 글 0)
  *   바탕 = nk f3ccc3925(_forCell 이 position·size·template 숨김 = 빨강 기대) · 초록 = ⑦-0(S0-2 rot why) 뒤 네갭 ⑦ 커밋
  * ⛔고정 대기 0 · 공유 하네스 손 0 · 인텔 = 문법만(판은 대성 줄) */
@@ -89,7 +89,12 @@ test('C5 칸 고름 = 막힌 칸 눌러도·쳐도·끌어도 칸·호스트 무
   for (const id of [...IDS.xy, ...IDS.size, 'ss-rotate-deg']) {   // 진짜 클릭 · 포커스 갔을 때만 침(안 간 채 치면 캔버스 단축키로 샘 = 시험 탓 빨강)
     const r = await here(`#${id}`); if (!r) { tried.push(`${id} 없음`); continue; }
     await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await frames2(page);
-    if (await page.evaluate((id) => document.activeElement?.id === id, id)) { await page.keyboard.press('Meta+a'); await page.keyboard.type('77'); await page.keyboard.press('Enter'); await frames2(page); tried.push(`${id} 포커스 감·침`); }
+    const meta = await page.evaluate((id) => { const e = document.getElementById(id); return { ro: e.readOnly, aria: e.getAttribute('aria-disabled'), title: (e.title || '').trim(), v: e.value }; }, id);
+    if (await page.evaluate((id) => document.activeElement?.id === id, id)) { await page.keyboard.press('Meta+a'); await page.keyboard.type('77'); await page.keyboard.press('Enter'); await frames2(page); }
+    const v1 = await page.evaluate((id) => document.getElementById(id).value, id);
+    /* 막힌 칸 = readonly AND aria-disabled AND title AND 쳐도 값 무변 (넷 다 · OR 0) — 근거 14955 DISABLED-TEXT-INPUT-TO-ARIA-01(301138ad3 · d25f7ee08): native disabled 0 → readonly + aria-disabled + title · 누르면 초점(받아도 됨) */
+    const bad = [!meta.ro && 'readonly 아님', meta.aria !== 'true' && `aria-disabled ${meta.aria}`, !meta.title && 'title 없음', v1 !== meta.v && `쳐서 값 바뀜 ${meta.v}→${v1}`].filter(Boolean);
+    if (bad.length) tried.push(`${id} ${bad.join('·')}`);
   }
   for (const id of ['ss-width-num-scrub', 'ss-height-num-scrub', 'ss-rotate-deg-scrub']) {   // 라벨 끌기 +40px
     const r = await here(`#${id}`); if (!r) continue;
@@ -102,7 +107,7 @@ test('C5 칸 고름 = 막힌 칸 눌러도·쳐도·끌어도 칸·호스트 무
   await page.evaluate(() => document.activeElement?.blur?.()); await settle(page);
   const after = await snap();
   const tpl = await page.evaluate(() => { const f = document.querySelector('#panel-right #ss-tpl-form'), t = document.querySelector('#panel-right #ss-tpl-toggle'); return { form: f ? f.hidden : null, exp: t ? t.getAttribute('aria-expanded') : null }; });
-  expect({ same: after, tpl, tried }, 'C5 값 바꿀 길 0 · 없음/포커스 감 0').toEqual({ same: before, tpl: { form: true, exp: 'false' }, tried: [] });
+  expect({ same: after, tpl, tried }, 'C5 값 바꿀 길 0 · 막힌 칸 = readonly·aria-disabled·title·쳐도 값 무변(넷 다) · 없음 0').toEqual({ same: before, tpl: { form: true, exp: 'false' }, tried: [] });
   expect(s.errs).toEqual([]);
 });
 
