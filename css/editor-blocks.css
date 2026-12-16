@@ -181,7 +181,7 @@
 .frame-block:has(> .sec-bg-proxy) {
   overflow: visible !important;
 }
-/* #255b(지디 판 «편집 UI 는 잘리면 안 됨») — 블럭 배경 틀(data-grid-bbg)이 자름 켜도 그 안 칸의 블럭을 고른 동안만 푼다(위 sec-bg-proxy 와 같은 길 · 같은 까닭:
+/* 255b 고침(지디 판 «편집 UI 는 잘리면 안 됨» · 티켓 번호에 # 안 붙임 = 토큰 래칫이 #255b 를 색으로 셈) — 블럭 배경 틀(data-grid-bbg)이 자름 켜도 그 안 칸의 블럭을 고른 동안만 푼다(위 sec-bg-proxy 와 같은 길 · 같은 까닭:
    블럭 크기 손잡이·고름 테두리가 블럭 «안»에 그려져 틀 밖으로 나간 만큼 잘림). 고름 풀면 다시 자름(내용만). 호스트·칸 고름은 안 풂 = 오버레이 상자(frame-grid.js _clipSelBoxes).
    ⛔위 «켬» 규칙(!important · 같은 무게)보다 뒤에 둘 것. */
 .frame-block[data-grid-bbg="1"]:has([data-grid-cell] .selected) {
