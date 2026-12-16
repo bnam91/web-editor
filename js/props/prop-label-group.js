@@ -177,6 +177,18 @@ function showLabelGroupProperties(block, selectedItem) {
   });
   /* ★C8b 09 — 키 없는 표준 칸 = 흐림 + 까닭 */
   _lgDimNA(propPanel, '[data-sec="typography"]', LG_NA.typography);
+  /* #124 TAG-GROUP-TYPO-SAVE-KEY-01(현빈 13587 · f5 빨 ed8f4162c) — 글 크기 = 새 저장 키 data-lg-font-size(묶음 하나 · 태그 전부) · 그림 = 묶음 CSS 변수 --lg-font-size(css .label-item font-size 기본 26 그대로 = 키 없으면 옛 꼴 · D1 열 때 고치기 0)
+     나머지 Typography 칸은 흐림 그대로(이 줄 = 크기만) · 이력 = 칸 change 한 칸(push-after) */
+  const _lgSz = propPanel.querySelector('#lg-size-number');
+  if (_lgSz) {
+    setFieldOff(_lgSz, false); _lgSz.removeAttribute('title');
+    if (block.dataset.lgFontSize) _lgSz.value = block.dataset.lgFontSize;
+    _lgSz.addEventListener('change', () => {
+      const v = Math.round(parseFloat(_lgSz.value)); if (!(v > 0)) { _lgSz.value = block.dataset.lgFontSize || _lgSz.defaultValue; return; }
+      _lgSz.value = String(v); block.dataset.lgFontSize = String(v); block.style.setProperty('--lg-font-size', v + 'px');
+      window.pushHistory?.(); window.scheduleAutoSave?.();
+    });
+  }
   _lgDimNA(propPanel, '[data-sec="gif"]', LG_NA.gif);
   _lgDimNA(propPanel, '.prop-rot-row', LG_NA.rot);
   if (selectedItem && boundName) _lgDimNA(propPanel, '[data-sec="fill"]', LG_NA.fillBound);
