@@ -62,3 +62,38 @@ for (const type of ['body', 'h2', 'label']) {
     expect.soft(errs, errs.join(' | ')).toEqual([]);
   });
 }
+
+/* ── 원문 꼴(대성 261216 · 사본 comp repro-t501-src 꼴 · 원본 손 0): tb_44q60_6r2pp4d = heading · .tb-h3 · 98.6px italic · 자간 −1.24 · 줄 1.1
+ *   블럭 style color rgb(244,243,243) · ★글 전체가 <font color=#3cfe01> 로 싸임 · 글 «상페대장 고디터 텍스트 효과»
+ *   고르고 우측 글 색 hex → 눈에 보이는 글 색(글 노드 부모 computed color) 바뀌나 · [대조] 싸개 없는 같은 블럭 · 저장·다시 열기로 «열린 문서» 꼴 */
+const WORDS = '상페대장 고디터 텍스트 효과';
+async function sourceScene(page, wrap) {
+  const { errs, id } = await setup(page, 'h3');
+  await page.evaluate(([i, wrap, w]) => {
+    const b = document.getElementById(i); const c = b.querySelector('[class^="tb-"]');
+    c.innerHTML = wrap ? `<font color="#3cfe01">${w}</font>` : w;
+    b.style.color = 'rgb(244, 243, 243)';
+    Object.assign(c.style, { fontSize: '98.6px', fontStyle: 'italic', letterSpacing: '-1.24px', lineHeight: '1.1' });
+    window.deselectAll();
+  }, [id, wrap, WORDS]);
+  const d = await page.evaluate(() => JSON.parse(window.serializeProject()));
+  await page.evaluate(async (x) => { await window.applyProjectData(x); }, d); await page.waitForTimeout(300);
+  const rid = await page.evaluate((w) => { const b = [...document.querySelectorAll('#canvas .text-block')].find((e) => (e.textContent || '').includes(w)); if (b && !b.id) b.id = 'f5src'; return b ? b.id : null; }, WORDS);
+  expect(rid, '[전제] 다시 연 원문 꼴 블럭').not.toBeNull();
+  return { errs, rid };
+}
+const seen = (page, id) => page.evaluate((i) => { const c = document.getElementById(i).querySelector('[class^="tb-"]'); const w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT); const out = new Set(); let n;
+  while ((n = w.nextNode())) if (n.nodeValue.trim()) out.add(getComputedStyle(n.parentElement).color); return [...out]; }, id);
+
+for (const wrap of [true, false]) {
+  test(`#265 원문 꼴 ${wrap ? '★글 전체 <font color> 싸개' : '[대조] 싸개 없음'} + 블럭 color 다름 · 우측 hex = 보이는 글 색 바뀜`, async ({ page }) => {
+    const { errs, rid } = await sourceScene(page, wrap);
+    const before = await seen(page, rid);
+    if (wrap) expect(before, '[전제] 보이는 글 색 = 싸개 색 #3cfe01').toEqual(['rgb(60, 254, 1)']);
+    await clickBlock(page, rid);
+    await hex(page, 'CC2929');
+    const after = await seen(page, rid);
+    expect.soft(after, `${wrap ? '★' : '[대조] '}보이는 글 색 = rgb(204, 41, 41)(전 ${JSON.stringify(before)})`).toEqual(['rgb(204, 41, 41)']);
+    expect.soft(errs, errs.join(' | ')).toEqual([]);
+  });
+}
