@@ -1623,6 +1623,15 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 .table-block[data-show-outer-y="false"] .tb-table tbody > tr:last-child > td {
   border-bottom: none;
 }
+
+/* 5) 209행 선 넷 다 끔(None) — 머리줄 밑줄(thead 끝 줄 th 아래 · tbody 첫 줄 td 위)도 지움.
+      위 2)는 tr:not(:last/first-child) 라 thead·tbody 갈림 줄을 못 잡는다 · 4)는 그 줄을 «바깥 아님»으로 남긴다(182) ⇒ None 일 때만 여기서 · 다른 프리셋 손 0 */
+.table-block[data-show-h-lines="false"][data-show-v-lines="false"][data-show-outer-x="false"][data-show-outer-y="false"] .tb-table thead > tr:last-child > th {
+  border-bottom: none;
+}
+.table-block[data-show-h-lines="false"][data-show-v-lines="false"][data-show-outer-x="false"][data-show-outer-y="false"] .tb-table thead + tbody > tr:first-child > td {
+  border-top: none;
+}
 /* colored 수평선 ON 규칙(621행)이 <tr> 요소 자체에 border-bottom !important 를 박으므로,
    셀(th/td) 제거만으로는 마지막행 하단선이 잔류한다. <tr> 요소 자체의 외곽 상/하 border 도 제거.
    상단(first-child top)은 현재 잔류 사례 없으나 대칭/회귀방지용. */
