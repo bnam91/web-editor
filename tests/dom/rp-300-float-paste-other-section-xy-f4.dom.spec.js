@@ -7,6 +7,9 @@
  *   R2a·R2b [빨] 같은 섹션(섹션 고름 · 원본 고른 그대로) = 230,170 겹침
  *   R3 [지킴] 원본 자리(Y 900)가 붙일 섹션(sB 키 < 900 · 에셋은 sB 에 들어갈 키) 밖 = 보이는 화면 가운데(sB 안 · 보임 · 가운데 ±4)
  *   R4 [빨] 같은 섹션이나 그 자리(Y 170)가 스크롤로 안 보임 = 보이는 화면 가운데(sA 안 · 보임 · 가운데 ±4)
+ *   ★지디 판 ⓑ 261217 «출처의 꼴을 지킴»: 떠 있던 블럭 = 어느 섹션에 붙여도 떠 있는 채 + 위 한 규칙 · 흐름이던 블럭 = 흐름 삽입 그대로(x,y 없음) · 새 저장 키 0
+ *   R5 [빨] 떠 있는 에셋 → 흐름 섹션 sB 안 흐름 글(TB) 고른 채 붙이기 = sB 위 떠 있음(흐름에 안 낌) + 230,170 · 사본 data-* 키 ⊆ 원본 키(새 저장 키 0)
+ *   R6 [지킴] 흐름 글(sA) → sB 고른 채 붙이기 = sB 흐름 삽입(떠 있음 0 · absolute 0 · left/top 0) — 지금 그대로
  *   지금(b42d2846b) 꼴 = 늘 보이는 화면 가운데(editor.js 오버레이 갈래 _viewportCenterInContainerLocal · C3) → R1·R2 빨 · R3 = 지금도 초(지킴 · 2판 실측)
  */
 const { test, expect } = require('@playwright/test');
@@ -122,5 +125,44 @@ test('R4 [빨] #300 같은 섹션이나 그 자리(Y 170)가 스크롤로 안 �
   });
   const c = await centred(page, 'sA');
   expect(c, `#300 안 보이는 자리 = sA 보이는 화면 가운데(붙인 것 ${JSON.stringify(b)} · 잼 ${JSON.stringify(c)})`).toMatchObject({ sec: 'sA', inSec: true, seen: true, centre: true });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+const tap = (page, id) => page.evaluate((id) => { const el = document.getElementById(id), b = el.getBoundingClientRect();
+  const o = { bubbles: true, cancelable: true, view: window, button: 0, clientX: b.left + b.width / 2, clientY: b.top + b.height / 2 };
+  el.dispatchEvent(new MouseEvent('mousedown', o)); el.dispatchEvent(new MouseEvent('mouseup', o)); el.dispatchEvent(new MouseEvent('click', o)); }, id);
+const addFlowText = (page, secId, id, txt) => page.evaluate(([secId, id, txt]) => { const sec = document.getElementById(secId); window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
+  const b = new Set(document.querySelectorAll('.text-block')); window.addTextBlock('body', { content: txt }); const t = [...document.querySelectorAll('.text-block')].find((q) => !b.has(q)); t.id = id; window.deselectAll(); }, [secId, id, txt]);
+test('R5 [빨] #300 ⓑ 떠 있는 에셋 → 흐름 섹션 sB 흐름 글 고른 채 붙이기 = 떠 있음 + 230,170 · 새 저장 키 0', async ({ page }) => {
+  XY = [X0, Y0];
+  const errs = await scene(page);
+  await addFlowText(page, 'sB', 'TB', '흐름 글 B');
+  await pickAB(page); await setXY(page);
+  const keys0 = await page.evaluate(() => { const p = window.OverlayFloat.posElOf(document.getElementById('AB')) || document.getElementById('AB'); return Object.keys(p.dataset); });
+  await page.evaluate(() => window.copySelected());
+  const n0 = await page.evaluate(() => document.querySelectorAll('.asset-block').length);
+  await page.evaluate(() => window.deselectAll()); await tap(page, 'TB'); await raf(page);
+  expect(await page.evaluate(() => document.getElementById('TB').classList.contains('selected') || !!document.getElementById('TB').closest('.selected')), '[전제] sB 흐름 글 고름').toBe(true);
+  await page.evaluate(() => window.pasteClipboard());
+  await page.waitForFunction((n0) => document.querySelectorAll('.asset-block').length > n0, n0, { timeout: 3000 });
+  const nw = await page.evaluateHandle(() => [...document.querySelectorAll('.asset-block')].find((q) => q.id !== 'AB' && q.closest('.section-block')));
+  const b = await info(page, nw);
+  const extra = await page.evaluate(([el, k0]) => { const p = window.OverlayFloat.posElOf(el) || el; return Object.keys(p.dataset).filter((k) => !k0.includes(k)); }, [nw, keys0]);
+  expect([b.sec, b.ov, b.left, b.top], `#300 ⓑ 떠 있는 에셋 → 흐름 섹션 = 떠 있음 + 원 x,y(지금 ${JSON.stringify(b)})`).toEqual(['sB', 'true', X0 + 'px', Y0 + 'px']);
+  expect(extra, '★새 저장 키 0(사본 data-* ⊆ 원본)').toEqual([]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+test('R6 [지킴] #300 ⓑ 흐름 글(sA) → sB 고른 채 붙이기 = sB 흐름 삽입(떠 있음 0 · 좌표 0)', async ({ page }) => {
+  const errs = await scene(page);
+  await addFlowText(page, 'sA', 'TA', '흐름 글 A');
+  await tap(page, 'TA'); await raf(page);
+  await page.evaluate(() => window.copySelected());
+  const n0 = await page.evaluate(() => document.querySelectorAll('.text-block').length);
+  await page.evaluate(() => { window.deselectAll(); window.selectSection(document.getElementById('sB')); });
+  await page.evaluate(() => window.pasteClipboard());
+  await page.waitForFunction((n0) => document.querySelectorAll('.text-block').length > n0, n0, { timeout: 3000 });
+  const r = await page.evaluate(() => { const t = [...document.querySelectorAll('.text-block')].find((q) => q.id !== 'TA' && q.textContent.includes('흐름 글 A')); const p = window.OverlayFloat.posElOf(t) || t.closest('.frame-block[data-text-frame]') || t;
+    return { sec: t.closest('.section-block')?.id, ov: p.dataset.overlayBlock ?? null, pos: p.style.position, left: p.style.left, top: p.style.top, inFlow: !!p.closest('.section-inner') }; });
+  expect(r, '[지킴] 흐름 글 = sB 흐름 삽입 그대로').toEqual({ sec: 'sB', ov: null, pos: '', left: '', top: '', inFlow: true });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
