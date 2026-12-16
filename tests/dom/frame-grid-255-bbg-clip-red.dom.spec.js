@@ -33,7 +33,7 @@ async function scene(page) {
   return { errs, ...ids };
 }
 async function compClick(page, sel, what) {
-  await rpTab(page, 'design');
+  if (typeof sel === 'string') await rpTab(page, 'design');   // locator(엔드슬롯) = 이미 showComp 로 연 Component 탭 줄 — design 으로 바꾸면 숨어 boundingBox null(245 고친 뒤 판)
   const loc = typeof sel === 'string' ? await showComp(page, sel, { what }) : sel;
   const b = await loc.boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await frames2(page);
 }
