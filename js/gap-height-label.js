@@ -43,7 +43,12 @@ function _place() {
   const r = _gap.getBoundingClientRect();
   _el.style.left = Math.round(r.right + 6) + 'px';
   _el.style.top = Math.round(r.top + r.height / 2) + 'px';
-  if (!_editing) { const h = Math.round(_gap.offsetHeight); _el.dataset.h = _isGap() || Math.round(_gap.offsetWidth) !== h ? String(h) : `${h} □`; }
+  /* #250b — 읽기만 칸 라벨 = 누름 뜻(role·title·tab) 0 · 갭 라벨만 단다 */
+  const g = _isGap();
+  if (g !== (_el.getAttribute('role') === 'button')) { if (g) { _el.setAttribute('role', 'button'); _el.tabIndex = 0; _el.title = '갭 높이 — 눌러 값 입력'; } else { _el.removeAttribute('role'); _el.removeAttribute('tabindex'); _el.removeAttribute('title'); } }
+  /* #250b — 행 경계 끄는 중 = 끄는 «행» 높이(첫 칸이 합친 칸이어도 · 그려진 track) · 칸 고름 = 칸 높이 */
+  const rd = window.__fgRowDrag, row = !g && rd?.host === _gap.parentElement ? parseFloat(getComputedStyle(rd.host).gridTemplateRows.split(/\s+/)[rd.i]) : NaN;
+  if (!_editing) { const h = Math.round(Number.isFinite(row) ? row : _gap.offsetHeight); _el.dataset.h = g || Math.round(_gap.offsetWidth) !== h ? String(h) : `${h} □`; }
 }
 
 function _frame() {
