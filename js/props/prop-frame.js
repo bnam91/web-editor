@@ -639,6 +639,8 @@ function _renderAutoPanel(ss) {
   /* 142 — 칸이면 위치·크기(px)·템플릿·이펙트 목록(칸 그림자 = 3단 · Q4)을 빼고 맨 위 «슬라이드 칸»(Content) + Effects = 그림자 3단. 그 밖은 그대로 */
   /* 그리드 칸(frame-grid.js) — 크기·자리는 호스트 track·span 이 정한다 ⇒ 위치·크기(px)·템플릿 절 뺌(P2a M8 · 칸 정렬·칠·여백·모서리는 그대로) */
   const _gridCellPanel = ss.dataset.gridCell === 'true';
+  /* #254·#325·#281(지디 판 (가)) — 새 그리드 호스트·칸 Dimensions 끝 = 섹션 📌 꼴(사슬 자리) · 뜻 = frame-grid.js frameGridPinToggle */
+  const _fgPinEl = window.isFrameGridHost?.(ss) || (_gridCellPanel && window.isFrameGridHost?.(ss.parentElement));
   /* ⑦(goal ⑦ · DESIGN-⑦ Q2·Q3 · 지디) — 칸 = 못 받는 Position·Size·Template·회전을 «숨김» 대신 흐림 + 까닭(같은 id · 값 손 0 · 막힌 칸은 배선이 안 씀) */
   const _CELL_WHY = { xy: '칸 자리는 그리드 열·행이 정해요', size: '칸 크기는 열 너비·행 높이로 정해요', rot: '칸은 돌릴 수 없어요 — 그리드가 깨져요', tpl: _CELL_TPL_WHY };
   const _forCell = (list) => _gridCellPanel ? list : !_cellParts ? list
@@ -677,7 +679,7 @@ function _renderAutoPanel(ss) {
         headTools: positionHeadToolsHTML({ prefix: 'ss' }) + (_canFloat ? overlayToggleBtnHTML({ id: 'ss-float-toggle', active: _groupFloat, title: 'Ignore Auto Layout — ' + (_isGroupFrame ? '그룹' : '프레임') + '을 자동배치에서 빼서 그 자리에 둔다(옛 «오버레이»). 다시 누르면 원래 자리로 돌아간다.' }) : ''),
       }),
       /* ★표준 Layout L2(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 슬라이더 걷음 · 숫자 칸 id·범위·dataset.width/height 무변 · 비율 사슬 기본 끔 · 패딩 제외(꽉참) = 사슬 막힘 */
-      sec('size', layoutSizeRowHTML({ prefix: 'ss', chain: { on: ratioLockOn(ss, false), blocked: _gridCellPanel ? _CELL_WHY.size : ss.dataset.fullBleed === 'true' ? LAY_FULLW_WHY : null },
+      sec('size', layoutSizeRowHTML({ prefix: 'ss', ...(_fgPinEl ? { end: { id: 'ss-pin-btn', on: ss.dataset.heightPin === 'true', title: '높이 고정', icon: '📌' } } : {}), chain: { on: ratioLockOn(ss, false), blocked: _gridCellPanel ? _CELL_WHY.size : ss.dataset.fullBleed === 'true' ? LAY_FULLW_WHY : null },
         w: { id: 'ss-width-num', value: _gridCellPanel ? Math.round(ss.offsetWidth) : width, min: minWidth, max: maxWidth, ...(_gridCellPanel ? { why: _CELL_WHY.size } : {}) }, h: { id: 'ss-height-num', value: _gridCellPanel ? Math.round(ss.offsetHeight) : height, min: isShapeFrame ? Math.min(height, 20) : 100, max: 1200, ...(_gridCellPanel ? { why: _CELL_WHY.size } : {}) }, std: true, dims: true }), { std: true }),   // ⑦ 칸 = 그려진 칸 크기 · 흐림   // 409 ③ 표준 꼴(지디 · data-std-form)
       sec('layout', _cellParts ? _align6 : ''),   /* 1120b P2(현빈 261120) — 간격 슬라이더(#ss-gap-slider/#ss-gap-num) 걷음 · 저장된 gap(style · dataset.gap)은 그대로 */
       sec('padding', `
@@ -1292,6 +1294,7 @@ function _renderAutoPanel(ss) {
     w: { numberId: 'ss-width-num', min: minWidth, max: maxWidth, apply: (v) => applyWidth(v), read: () => parseInt(ss.dataset.width) || ss.offsetWidth },
     h: { numberId: 'ss-height-num', min: minHeight, max: 1200, apply: applyHeight, read: () => parseInt(ss.dataset.height) || ss.offsetHeight },
     chain: { id: 'ss-ratio', on: ratioLockOn(ss, false), set: (on) => setRatioLock(ss, on, false), blocked: () => (ss.dataset.fullBleed === 'true' ? LAY_FULLW_WHY : null) } });
+  document.getElementById('ss-pin-btn')?.addEventListener('click', (e) => { const on = window.frameGridPinToggle?.(ss); e.currentTarget.setAttribute('aria-pressed', String(!!on)); e.currentTarget.classList.toggle('active', !!on); });   // #254 — 새 그리드 호스트·칸 📌
   /* 지디 98 2차 덧(KN4 · C7c merge 로 표준 Layout 칸 뒤에 옮겨 심음) — 그리드 호스트 높이 칸을 비우고 Enter/blur = data-height 걷음(최소 높이 없음 = 행대로).
      커밋 가드(prop-number-commit-guard.js)는 «빈 값의 뜻»을 선언한 칸만 빈 값을 커밋 → data-empty="auto" · 빈 change/합성 input 은 여기서 먹음(capture · 표준 배선의 min clamp 전) */
   const _gHNum = window.isFrameGridHost?.(ss) ? document.getElementById('ss-height-num') : null;

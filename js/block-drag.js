@@ -714,6 +714,8 @@ function bindPlacementDrag(unitEl, block) {
       const tip = window.getHistoryTip?.()?.seq; if (tip != null && tip !== _cb.seq) window.restampHistoryTop?.(tip);
       window.scheduleAutoSave?.();
     }
+    /* #254 — 📌 칸(또는 📌 호스트)에 놓은 에셋 = 칸 높이에 비율 지켜 맞춤 · 놓기 이력 칸에 같이(위 85 와 같은 restampHistoryTop) */
+    if (block.isConnected && window.frameGridFitPinned?.(block)) { const t = window.getHistoryTip?.()?.seq; if (t != null) window.restampHistoryTop?.(t); window.scheduleAutoSave?.(); }
     /* 레드팀 F7 — 칸 안 맨 글을 칸 밖(흐름)에 놓았으면 글 래퍼로 감쌈 · 놓기 이력이 먼저 쌓였으면 꼭대기 칸 다시 찍음(85b 와 같은 restampHistoryTop) */
     if (unitEl._f7Seq !== undefined) { const s0 = unitEl._f7Seq; unitEl._f7Seq = undefined;
       if (window.ensureTextFrame?.(block)) { const t = window.getHistoryTip?.()?.seq; if (!(t != null && t !== s0 && window.restampHistoryTop?.(t))) window.pushHistory?.('글 래퍼'); window.scheduleAutoSave?.(); } }
