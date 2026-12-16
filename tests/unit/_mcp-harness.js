@@ -29,7 +29,7 @@ const fs = require('fs');
 const path = require('path');
 
 const FORBIDDEN_LO = 9345, FORBIDDEN_HI = 9365;   // ⛔브리지/커넥터 스캔 대역
-const BASE_LO = 9370, BASE_HI = 9395;
+const BASE_LO = 9370, BASE_HI = 9389;   // #339 네갭 — 9391·9393~9395 = 현빈 창 9392 이웃(띠 밖 둘레) → 고르지 않음
 /* ★명부는 run-app.sh 한 벌이다(301) — 여기 베끼지 않는다. 못 읽으면 던진다(빈 명부 = 전부 통과). */
 const OWN_FORBID = (() => {
   const m = fs.readFileSync(path.join(__dirname, '..', 'e2e', 'run-app.sh'), 'utf8').match(/^OWN_FORBID="([\d ]+)"/m);

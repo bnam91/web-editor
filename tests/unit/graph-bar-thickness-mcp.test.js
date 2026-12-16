@@ -9,6 +9,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('http');
 const srv = require('../../main/claude-pm/mcp-server.js');
+const { _freePortIn, assertOutsideBand } = require('./_mcp-harness.js');   // #339 네갭 — 고정 포트 대신 띠 안 빈 포트(나란히 돌아도 strict 충돌 0)
 const LIM = require('../../js/graph-limits.js');
 srv.setAuthProbe(() => ({ authed: true }));
 
@@ -31,7 +32,8 @@ test.before(async () => {
     updateGraphBlock: async (a) => { SEEN.push(['update', a]); return { ok: true, blockId: a.blockId }; },
     addGraphBlock: async (a) => { SEEN.push(['add', a]); return { ok: true, blockId: 'grb_t' }; },
   });
-  started = await srv.startMcpServer({ strictPort: true, port: 9412, onActiveProject: () => 'proj_1000000000001' });
+  started = await srv.startMcpServer({ strictPort: true, port: await _freePortIn(), onActiveProject: () => 'proj_1000000000001' });
+  assertOutsideBand(started.port);
   assert.ok(Number.isInteger(started.port) && started.port > 0);
   assert.equal((await call('open_project', { projectId: 'proj_1000000000001' })).ok, true);
 });
