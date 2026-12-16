@@ -3684,6 +3684,7 @@ function _hovApply() {
   const t = _hovTarget && _hovTarget.isConnected ? (_hovTarget.nodeType === 1 ? _hovTarget : _hovTarget.parentElement) : null;
   const fr = t?.closest('.frame-block:not([data-text-frame])');
   _hovSwap('gd-hov-frame', fr ? [fr] : []);
+  _frameStripSync(t, fr);   // #249 프레임 위 띠
   const wraps = [];
   for (let p = t?.closest('.text-block')?.parentElement; p; p = p.parentElement) if (p.matches('.row, .frame-block[data-text-frame="true"]')) wraps.push(p);
   _hovSwap('gd-hov-tbwrap', wraps);
@@ -4219,31 +4220,39 @@ export function selectShapeBlock(block) {
 if (typeof window !== 'undefined') window.selectShapeBlock = selectShapeBlock;
 
 
-/* #249(T2-15510-21) — 프레임 위 띠(섹션 .section-hitzone 과 같은 뜻 · 같은 36 화면px · 새 키 0 · 새 DOM 0): 맨 윗단 프레임 위 가장자리 바로 위 띠 누름 = 그 프레임 고름.
-   띠를 프레임 자식 DOM 으로 박으면 저장 명부·자식 세기 길을 다 손봐야 해서 «누른 점 재기»로 한다 — 누름·끌기 시작·더블클릭은 가로채고,
-   click 은 그 프레임 click 길(bindFrameDropZone)로 넘긴다(위 고른 그리드 «내려가기»와 같은 다시 쏘기). 고른 프레임·글 고치는 중·섹션 띠·바닥 바 = 손 0.
-   shortcut: 띠 위 hover 커서·채움 없음(섹션 띠는 pointer 커서) — 사람이 «여기 눌림»을 못 본다는 말이 나오면 overlay 띠로 올린다. */
+/* #249(T2-15510-21 · 지디 ⓑ) — 프레임 위 띠 = 섹션 히트스트립과 같은 뜻 · 같은 값(36 화면px · var(--sel-color-fill) · pointer 커서) · 새 키 0 · 저장 손 0.
+   띠 = 손잡이 고정층(#ss-handles-overlay · 캔버스 밖) 오버레이 하나. ★보일 때만 누름을 받는다 = 맨 윗단 프레임(안 고른 것)을 지나갈 때 서고,
+   그 띠 위로 올라가면 그대로 · 다른 데로 가면 걷힘 ⇒ 위 블럭 아래 36px 를 말없이 빼앗지 않는다(위에서 바로 내려와 누르면 위 블럭 고름).
+   누름 = 그 프레임 click 길(bindFrameDropZone)로 다시 쏨(위 고른 그리드 «내려가기»와 같은 꼴) · 끌기·더블클릭 없음 · 휠 = 걷음(자리 어긋남 막기). */
 const FRAME_STRIP_PX = 36;
-function _frameStripAt(e) {
-  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return null;
-  const t = e.target;
-  if (!(t instanceof Element) || !t.closest('#canvas') || t.closest('.section-hitzone, .section-bottom-handle') || t.closest('[contenteditable="true"]')?.isContentEditable) return null;
-  const sec = t.closest('.section-block'); if (!sec) return null;
-  for (const fr of sec.querySelectorAll('.frame-block:not([data-text-frame])')) {
-    if (fr.contains(t) || fr.classList.contains('selected') || fr.parentElement?.closest('.frame-block')) continue;
-    const r = fr.getBoundingClientRect();
-    if (r.height > 0 && e.clientX >= r.left && e.clientX <= r.right && e.clientY < r.top && e.clientY >= r.top - FRAME_STRIP_PX) return fr;
+let _fsEl = null, _fsFrame = null;
+function _frameStripHide() { if (_fsEl) _fsEl.style.display = 'none'; _fsFrame = null; }
+function _frameStripSync(t, fr) {
+  if (t && _fsEl && t === _fsEl) return;   // 띠 위 = 그대로
+  let top = fr && fr.closest('#canvas') ? fr : null;
+  for (let p = top?.parentElement?.closest('.frame-block:not([data-text-frame])'); p; p = p.parentElement?.closest('.frame-block:not([data-text-frame])')) top = p;
+  if (!top || top.classList.contains('selected')) { _frameStripHide(); return; }
+  const ov = document.getElementById('ss-handles-overlay'); if (!ov) return;
+  if (!_fsEl || !_fsEl.isConnected) {
+    _fsEl = document.createElement('div');
+    _fsEl.className = 'frame-hitstrip';
+    _fsEl.style.cssText = `position:fixed;height:${FRAME_STRIP_PX}px;z-index:97;pointer-events:auto;cursor:pointer;background:transparent;`;
+    _fsEl.addEventListener('mouseenter', () => { _fsEl.style.background = 'var(--sel-color-fill)'; });
+    _fsEl.addEventListener('mouseleave', () => { _fsEl.style.background = 'transparent'; });
+    _fsEl.addEventListener('mousedown', e => { e.preventDefault(); e.stopPropagation(); });
+    _fsEl.addEventListener('dblclick', e => e.stopPropagation());
+    _fsEl.addEventListener('click', e => {
+      e.stopPropagation();
+      const fr0 = _fsFrame; _frameStripHide();
+      fr0?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY, button: 0, detail: e.detail }));
+    });
+    ov.appendChild(_fsEl);
   }
-  return null;
+  const r = top.getBoundingClientRect();
+  Object.assign(_fsEl.style, { display: '', left: r.left + 'px', top: (r.top - FRAME_STRIP_PX) + 'px', width: r.width + 'px', background: 'transparent' });
+  _fsFrame = top;
 }
-if (typeof document !== 'undefined') {
-  for (const ty of ['pointerdown', 'mousedown', 'dblclick']) document.addEventListener(ty, e => { if (_frameStripAt(e)) { e.stopPropagation(); e.preventDefault(); } }, true);
-  document.addEventListener('click', e => {
-    const fr = _frameStripAt(e); if (!fr) return;
-    e.stopImmediatePropagation(); e.preventDefault();
-    fr.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY, button: 0, detail: e.detail }));
-  }, true);
-}
+if (typeof document !== 'undefined') document.addEventListener('wheel', _frameStripHide, { capture: true, passive: true });
 
 export {
   bindBlock,
