@@ -144,14 +144,7 @@ export function showAssetProperties(ab) {
       </div>` : ''}${imgFillRow}
       ${fillSectionHTML({ prefix: 'asset-fill', hiddenWhy: '', hidden: fillHiddenOf(ab), on: fillOn || imgRow, kind: imgRow ? 'image' : fillKindOfCss(assetBgGrad), colorHtml: colorFieldHTML({ idPrefix: 'asset-bg', hex: assetBgGrad || imgRow ? '#a0a0a0' : currentBgColor, alpha: imgRow ? 100 : currentBgAlpha, gradientCss: imgRow ? 'repeating-conic-gradient(var(--goya-checker-asset-a) 0% 25%, var(--goya-checker-asset-b) 0% 50%) 0 0 / var(--goya-checker-small-size) var(--goya-checker-small-size)' : assetBgGrad }), std: true, ...(hasImage ? {} : { varChips: imgRow ? '그림 칠엔 색 변수가 없어요' : '에셋 칠은 색 변수 묶기가 아직 없어요' }) /* QA34 3-3(지디 확정) — 빈 에셋 Fill VAR = 막힌 줄 + 까닭(S0-4 · 그림 든 에셋 imgFillRow 와 같은 꼴) · 체커(Image) 줄 = 판정 글 그대로 · 단색 칠 = 도형 :260 꼴 글(판정·8910 에 단색 글 없음) · 새 키 0 */ })}
       <!-- 1120b A6(현빈 261120) — 「초기화」(#asset-bg-clear) 단추 걷음 -->
-      ${hasImage ? '' : `<!-- ★t4-15 체커 톤(현빈 ④) — 꼴·어휘는 섹션 라디오 그대로(새 클래스 0).
-           ★입구 조건 없음 — 현빈 「에셋블럭은 최초 추가시에 체크배경으로 두기를 켤 필요가 없지 않아?」(빈 에셋은 늘 체커다).
-           ★이미지가 있으면 숨긴다 — 체커가 안 보이니 정할 것이 없다(현빈 QA 자 「불필요한 프롭힌트는 없는지」).
-           (옛 라디오 name 함정은 체크박스가 되며 사라졌다 — 1120b A5) -->
-      <div class="ui-fill-slot" data-slot="below" data-slot-kind="checker"><div id="asset-bg-empty-box"><div class="prop-row">
-        <!-- C7 ④(현빈 13121 · 8910 fill_v1.17 · 탑 ⓑ) — 섹션·프레임 꼴 [체커 | 체크 배경으로 두기] + 톤 엔드슬롯 · 빈 에셋은 늘 체커 = «두기» 막힘 + 까닭 · 톤 = id asset-checker-tone-on·키 checkerTone 그대로(켬 = 'dark' · 끔 = 키 지움) -->
-        <span class="prop-label">Checker</span><button type="button" class="prop-action-btn secondary" id="asset-bg-img-empty" style="flex:1" disabled aria-disabled="true" title="빈 에셋은 늘 체크 배경이에요 — 이미지를 넣으면 사라져요">Show checker</button>${checkerToneEndSlotHTML({ id: 'asset-checker-tone-on', dark: _ckTone === 'dark', title: '이 에셋블럭의 체크무늬만 어둡게 합니다 — 흰 그림이 체커 위에서 보이게. 내보내기에는 체커가 나가지 않습니다.' })}
-      </div></div></div>`}
+      <!-- #59(8910 fill_v1.26 P4 · STD-MIGRATE-FILL-01) — 옛 몸 [Checker | Show checker + 톤] 줄 걷음 → 톤 켬끔 = Fill 머리 끝 «Darker checker»(아래 sec('fill') headTools) -->
   `;
   const imageSection = hasImage ? `
       <div class="prop-row">
@@ -249,7 +242,7 @@ export function showAssetProperties(ab) {
              (★2026-10-10 에 ★실제로 ★끊었다 · ★내 명부의 ★「in-template 주석이 ★JS 를 깨뜨렸다」 그 자리) -->
 `, { fold: compTabInScope(ab) ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'asset' }), std: true }),   /* 옛 «그레인» 줄 → Effects «Noise» 카드(js/effects-noise.js · 현빈 261123) · 머리 눈 = 표준 Appearance A3 */
       // 옛 「Background」
-      sec('fill', bgSection, { headTools: _ovBtn + fillHeadToolsHTML({ prefix: 'asset-fill', on: fillOn, std: true, offToggle: true }), std: true }),   // 표준 Fill F2-2 — 칠 없음(키 없음 = 체커) · 12777 R6(현빈 12821) = ＋ 대신 접힌 토글 꼴(누름 = :615 adapter.add 그대로)
+      sec('fill', bgSection, { headTools: _ovBtn + (hasImage ? '' : checkerToneEndSlotHTML({ id: 'asset-checker-tone-on', dark: _ckTone === 'dark', title: 'Darker checker' })) + fillHeadToolsHTML({ prefix: 'asset-fill', on: fillOn, std: true, offToggle: true }), std: true }),   // 표준 Fill F2-2 — 칠 없음(키 없음 = 체커) · 12777 R6(현빈 12821) = ＋ 대신 접힌 토글 꼴(누름 = :615 adapter.add 그대로)
       // 옛 「Border」
       /* 1120b A2(현빈 261120 「Stroke 절도 text-h1 처럼 [+]」) — 머리 «＋»(켜면 «−») · 몸 줄 = 텍스트 Stroke 와 같은 마크업(strokeSection: 두께 → 색상).
          켬 = strokeWidth > 0(저장 꼴 그대로 · 새 키 0). 위치(내부/외부)는 에셋 테두리에 없어 줄이 없다. */
