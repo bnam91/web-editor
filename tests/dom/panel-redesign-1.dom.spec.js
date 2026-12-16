@@ -400,7 +400,7 @@ test('P14 Fill VAR 칩 줄 — 오른끝 = 절 안쪽 오른끝(칼럼 끝) · �
 
 /* Q2 Type 띠(시안 v10 · 현빈 GO 261120) — 텍스트 패널: 타입 12칸이 이름표 상자 안 · «Type» 머리 없음 · 게이트 0.
  *   CTL prd1-q2-band.patch(띠를 안 그림) → 빨강 */
-test('P15 Type 띠 — 이름표 아래 · 머리 없음 · 7칸 · 게이트 위반 0', async ({ page }) => {   // ★기대 바뀜(117 RP-KIND-CONVERT-MENU-01 · 시안 22 — 띠의 disabled 넷(Tags·Icon·Bubble·Liner)·Quote 걷음 → 글 타입 7칸 · 지금 종류 = 머리 이름 메뉴 ✓)
+test('P15 Type 띠 — 이름표 아래 · 머리 없음 · «Text style» select option 7(#364) · 게이트 위반 0', async ({ page }) => {   // ★기대 바뀜(117 RP-KIND-CONVERT-MENU-01 · 시안 22 — 띠의 disabled 넷(Tags·Icon·Bubble·Liner)·Quote 걷음 → 글 타입 7칸 · 지금 종류 = 머리 이름 메뉴 ✓)
   const { loadSectionSpec, readPanel, judgePanel } = require('./_panel-sections.js');
   const errs = await scene(page);
   await open(page, 'text-block', 'addTextBlock');
@@ -408,9 +408,9 @@ test('P15 Type 띠 — 이름표 아래 · 머리 없음 · 7칸 · 게이트 �
   const r = await page.evaluate(() => {
     const band = document.getElementById('type-section'), box = band?.parentElement;
     const titles = [...document.querySelectorAll('#panel-right .prop-sec-title-text')].map((t) => t.textContent.trim());
-    return { inHeader: !!box?.querySelector(':scope > .prop-block-label'), band: band?.classList.contains('prop-kind-band'), n: band?.querySelectorAll('.prop-type-btn').length, type: titles.includes('Type'), w: Math.round(band?.getBoundingClientRect().width || 0), lw: Math.round(box?.querySelector('.prop-block-label').getBoundingClientRect().width || 0) };
+    return { inHeader: !!box?.querySelector(':scope > .prop-block-label'), band: band?.classList.contains('prop-kind-band'), n: band?.querySelector('select#txt-kind')?.options.length ?? 0, chips: band?.querySelectorAll('.prop-type-btn').length ?? -1,   /* ★기대 바뀜(#364): 칩 7 셈 → select option 7 · 칩 0 */ type: titles.includes('Type'), w: Math.round(band?.getBoundingClientRect().width || 0), lw: Math.round(box?.querySelector('.prop-block-label').getBoundingClientRect().width || 0) };
   });
-  expect(r, '★Type 띠').toMatchObject({ inHeader: true, band: true, n: 7, type: false });
+  expect(r, '★Type 띠').toMatchObject({ inHeader: true, band: true, n: 7, chips: 0, type: false });
   expect(r.w, '★띠 폭 = 이름표 폭(시안 212)').toBe(r.lw);
   await rpTabIf(page, 'design');   // ★기대 바뀜(366 C 차례 5) — 게이트 판정은 처음 보기(Design) 그대로
   const SPEC = loadSectionSpec();

@@ -42,6 +42,7 @@ const ROWS = [
   "endSlot": false,
   "dimIds": [],
   "part": "kindRow",
+  "note": "★39 kind 절 단언(#bzf-style = kind 절 안 · ②) = 새 줄 몫(지디 ⓒ2 261217 · 대성 · prop-frame 쥔 손들 끝난 뒤 #bzf-style 을 kind 절로 옮김) — #364 몫 = 낱말·꼴(Style · 영어 여섯)만 · 그 새 줄 전까지 이 ② 빨강 = 남은 일",
   "values": [
    {
     "id": "bzf-style",
