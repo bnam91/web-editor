@@ -66,6 +66,16 @@ for (const [title, bbg, w0, back] of [
     expect(look(s2), `${title.startsWith('★') ? '★' : ''}줄였다 편 뒤 보이는 꼴 = 처음(호스트·틀 폭 · 틀 좌우 · 칸 폭)`).toEqual(look(s0));
   });
 }
+async function pickDeep(page) {   // R2 — 프레임 안 호스트: 누를 때마다 한 겹씩 들어감(프레임 → 틀 → 호스트) · 호스트 골라지면 멈춤
+  for (let n = 0; n < 4; n++) {
+    if (await page.evaluate(() => window.__gHost.classList.contains('selected') && !!document.querySelector('#ss-handles-overlay .ss-resize-handle.e'))) return;
+    await page.evaluate(() => { const h = window.__gHost; h.scrollIntoView({ block: 'center' }); const b = h.getBoundingClientRect(), t = document.elementFromPoint(b.left + 3, b.top + 3) || h;
+      const o = { bubbles: true, cancelable: true, view: window, button: 0, clientX: b.left + 3, clientY: b.top + 3 };
+      ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'].forEach((k) => t.dispatchEvent(new (k.startsWith('pointer') ? PointerEvent : MouseEvent)(k, o))); });
+    await raf(page);
+  }
+  expect(await page.evaluate(() => window.__gHost.classList.contains('selected')), '[전제] 새 그리드 호스트 고름(프레임 안 · 누름 넷 안)').toBe(true);
+}
 test('★R2 stack 프레임 안 새 그리드 + 블록배경 — −200 → +300 = 호스트 = 틀 부모 안쪽 − 틀 좌우 패딩(배경 밖 0)', async ({ page }) => {
   await page.setViewportSize({ width: 1500, height: 1100 });
   await bootApp(page);
@@ -79,16 +89,16 @@ test('★R2 stack 프레임 안 새 그리드 + 블록배경 — −200 → +300
   await page.waitForFunction(() => !!window.__gHost, null, { timeout: 15000 });
   expect(await page.evaluate(() => ({ inFrame: window.__gHost.parentElement === window.__f, stack: window.__f.dataset.freeLayout !== 'true' && getComputedStyle(window.__f).position !== 'absolute', secDirect: window.__f.parentElement.classList.contains('section-inner') })),
     '[전제] 새 그리드 = stack 프레임 직속 · 프레임 = 섹션 흐름 안(그리드는 섹션 직속 아님)').toEqual({ inFrame: true, stack: true, secDirect: true });
-  await pickHost(page); await bbgOn(page);
+  await pickDeep(page); await bbgOn(page);
   expect(await page.evaluate(() => window.__gHost.parentElement.parentElement === window.__f), '[전제] 감싼 틀 = 프레임 안').toBe(true);
-  await pickHost(page); await raf(page);
+  await pickDeep(page); await raf(page);
   let _w = -1;
   await expect.poll(async () => { const w = (await snap(page)).hostW, ok = w === _w && w >= 300; _w = w; return ok; }, { message: '[전제] 호스트 폭 굳음', timeout: 6000, intervals: [100] }).toBe(true);
   const s0 = await snap(page);
   await dragE(page, -D);
   const s1 = await snap(page);
   expect(s1.hostW, `[전제] 줄임 먹음(${s0.hostW} → ${s1.hostW})`).toBe(s0.hostW - D);
-  await pickHost(page);
+  await pickDeep(page);
   await dragE(page, +300);
   const s2 = await snap(page);
   const room = await page.evaluate(() => { const w = window.__gHost.parentElement, p = w.parentElement, cp = getComputedStyle(p), cw = getComputedStyle(w), n = (v) => parseFloat(v) || 0;
