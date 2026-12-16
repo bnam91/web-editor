@@ -181,7 +181,7 @@ export function wireAlignSection({ tb, ctx, propPanel, isIconText }) {
     const dsl = propPanel.querySelector('#itb-dy-slider');   // #181 — 늘 보이는 슬라이더 걷음(없음 · 옛 마크업이면 그대로 배선)
     const dnum = propPanel.querySelector('#itb-dy-number');
     if (dnum) {
-      const liveDy = (v) => { if (window.setIconTextDy?.(tb, v)) window.scheduleAutoSave?.(); const n = window.iconTextDyOf?.(tb); if (dsl) dsl.value = n; dnum.value = n; };
+      const liveDy = (v, snap = true) => { if (window.setIconTextDy?.(tb, v, { snap })) window.scheduleAutoSave?.(); const n = window.iconTextDyOf?.(tb); if (dsl) dsl.value = n; dnum.value = n; };
       /* 손이 닿는 «그 순간» 화면 자리를 다시 잰다 — 글 높이는 패널을 그린 뒤에도 바뀐다(서체 로드·다시 감기 · 실측 154→205px).
          옛 valign 블럭은 이 값이 «등가 오프셋»이라, 첫 손이 이 값에서 출발해야 안 튄다(V2). */
       const fresh = () => { const r = window.iconTextDyRange?.(tb); if (r) { if (dsl) { dsl.min = r.min; dsl.max = r.max; } dnum.min = r.min; dnum.max = r.max; } const n = window.iconTextDyOf?.(tb); if (n != null) { if (dsl) dsl.value = n; dnum.value = n; } };
@@ -189,7 +189,7 @@ export function wireAlignSection({ tb, ctx, propPanel, isIconText }) {
       dnum.addEventListener('focus', fresh);
       dsl?.addEventListener('input', () => liveDy(dsl.value));
       dsl?.addEventListener('change', () => window.pushHistory?.('아이콘 세로'));   // 끄기 끝 표본 한 번
-      dnum.addEventListener('change', () => { liveDy(dnum.value); window.pushHistory?.('아이콘 세로'); });
+      dnum.addEventListener('change', () => { liveDy(dnum.value, false); window.pushHistory?.('아이콘 세로'); });   // #235 — 친 값 = 자석 0(끌기 끝 change 는 이미 붙은 값이라 같음)
       /* #181(B8 Q1 · 지디 ⓑ+ⓒ) — 끌기(아이콘)·슬라이드 모드 슬라이더가 쏘는 input(사람이 친 글자 아님 = isTrusted false) = 그때그때 적용 · 끝 change 한 번 = 이력 한 칸 · 손으로 치는 중엔 옛처럼 change 때 */
       dnum.addEventListener('input', (e) => { if (!e.isTrusted) liveDy(dnum.value); });
       const scr = propPanel.querySelector('#itb-dy-number-scrub');
