@@ -7,6 +7,7 @@ import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
 import { withTextSelection, spanExactlyCovering } from './_text-selection.js';
 import { panelRenderedPx } from './_panel-rendered.js';
 import { layoutPadSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2~L4 · C1)
+import { wireFontPicker } from './_font-picker.js';   // #213 표 Typography 폰트 줄 = 공용 Font 피커
 import { buildTypographySectionHtml } from './_typo-section.js';   // C7 13320 — 표준 Typography 공용(크기 칸만)
 import { positionHeadToolsHTML, positionSectionHTML } from './_position-section.js';   // RPQA-G3 254 #32 — Position 머리 = 표준 [슬라이드][IAL](회전 없음 = 슬라이드 막힘+까닭)
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A4 Opacity)
@@ -514,24 +515,9 @@ export function showTableProperties(block) {
       sec('padding', `${layoutSlotNumberHTML({ id: 'tbl-pad-number', label: '셀 패딩', min: 0, max: 40, value: curPad })}${layoutPadSlotHTML({ xId: 'tbl-padx-number', x: curTablePadX, max: 120 })}`),
       sec('appearance', appearanceSectionHTML({ prefix: 'tbl', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: _f6 }), { fold: _f6 ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'tbl' }) }),   // A4 Opacity 만 · F6-a 깃발 = 모서리 칸 흐림+까닭(표는 반지름 키 없음 · 새 키 0)
       sec('typography', `
-      <div class="prop-row">
-        <span class="prop-label">폰트</span>
-        <select class="prop-select" id="tbl-font-family" style="flex:1;">
-          <option value=""                                                 ${curFontFamily===''?'selected':''}>기본</option>
-          <option value="'Pretendard', sans-serif"                          ${curFontFamily==="'Pretendard', sans-serif"?'selected':''}>Pretendard</option>
-          <option value="'Noto Sans KR', sans-serif"                        ${curFontFamily==="'Noto Sans KR', sans-serif"?'selected':''}>Noto Sans KR</option>
-          <option value="'Spoqa Han Sans Neo', sans-serif"                  ${curFontFamily==="'Spoqa Han Sans Neo', sans-serif"?'selected':''}>Spoqa Han Sans</option>
-          <option value="'Inter', sans-serif"                               ${curFontFamily==="'Inter', sans-serif"?'selected':''}>Inter</option>
-          <option value="'Roboto', sans-serif"                              ${curFontFamily==="'Roboto', sans-serif"?'selected':''}>Roboto</option>
-          <option value="'Helvetica Neue', sans-serif"                      ${curFontFamily==="'Helvetica Neue', sans-serif"?'selected':''}>Helvetica</option>
-          <option value="Georgia, serif"                                    ${curFontFamily==="Georgia, serif"?'selected':''}>Georgia</option>
-          <option value="'Times New Roman', serif"                          ${curFontFamily==="'Times New Roman', serif"?'selected':''}>Times</option>
-          <option value="monospace"                                         ${curFontFamily==="monospace"?'selected':''}>Monospace</option>
-        </select>
-      </div>
       ${buildTypographySectionHtml({
         p: 'tbl', bare: true, size: curSize, sizeMin: 12, sizeMax: 60,
-        showFont: false, showWeight: false, showStyleGroup: false,
+        font: curFontFamily, showWeight: false, showStyleGroup: false,   // #213 폰트 줄 = 공용 Font 피커(옛 표 전용 select 걷음 · 키 fontFamily·--tbl-font-family 그대로)
         showLetterSpacing: false, showLineHeight: false, showHighlight: false,
         omitHidden: true,
       })}`, _f6 ? { std: true, fold: 'open' } : {}),   // F6-a 256·419 — 머리 공용 접기(typography_v1.10) · 글꼴 select(tbl-font-family)는 표 전용 목록이라 그대로(키 fontFamily 꼴 무변)   /* ★C7 13320(현빈 · 지디) — 크기 = 공용 buildTypographySectionHtml «크기 칸만»(id tbl-size-number = 공용 <p>-size-number 그대로 · 키 fontSize 무변) · 글꼴 select(tbl-font-family · 표 전용 목록) = 위 줄 그대로 · 슬라이더 둘·배선 걷음(std128 «슬라이더 0») · 둘째 크기(헤더 tbl-header-size-number) = Component(special 맨 위 · 13073 T1) */
@@ -858,13 +844,13 @@ export function showTableProperties(block) {
   });
 
   /* 폰트 — CSS var --tbl-font-family */
-  document.getElementById('tbl-font-family').addEventListener('change', e => {
-    const v = e.target.value || '';
+  wireFontPicker({ root: propPanel, p: 'tbl', getCurrent: () => block.dataset.fontFamily || '', onPick: (raw) => {   // #213 위젯 = 공용(_font-picker.js) · 적용만 표 몫(옛 select change 와 같은 쓰기)
+    const v = raw || '';
     block.dataset.fontFamily = v;
     if (v) block.style.setProperty('--tbl-font-family', v);
     else   block.style.removeProperty('--tbl-font-family');
     window.pushHistory?.();
-  });
+  } });
 }
 
 
