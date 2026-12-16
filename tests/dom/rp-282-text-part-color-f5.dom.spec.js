@@ -41,7 +41,7 @@ const insert = (page, kind) => page.evaluate((kind) => {
   else if (kind === 'grid') window.addGridBlock({});
   else if (kind === 'modal') window.addModalBlock({});
   else if (kind === 'table') window.addTableBlock({});
-  const cls = { text: 'text-block', 'text:h1': 'text-block', 'text:h2': 'text-block', 'text:caption': 'text-block', 'text:label': 'text-block', 'text:bullet': 'text-block', bubble: 'speech-bubble-block', grid: 'grid-block', modal: 'modal-block', table: 'table-block' }[kind];
+  const cls = { text: 'text-block', 'text:body': 'text-block', 'text:h1': 'text-block', 'text:h2': 'text-block', 'text:caption': 'text-block', 'text:label': 'text-block', 'text:bullet': 'text-block', bubble: 'speech-bubble-block', grid: 'grid-block', modal: 'modal-block', table: 'table-block' }[kind];
   const fresh = [...document.querySelectorAll('#canvas .' + cls)].filter(e => !before.has(e.id));
   return fresh.length ? fresh[fresh.length - 1].id : null;
 }, kind);
