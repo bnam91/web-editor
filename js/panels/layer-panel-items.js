@@ -731,12 +731,18 @@ export function freeDomRef(container, rowTarget) {
   if (!rowTarget) return container.firstElementChild;
   return rowTarget.nextElementSibling;
 }
+/* ★#25·#359 다중 끌기 차례 셈 한 벌(지디 판 ⓐ 261217 · Figma 꼴) — 고른 것끼리 «원래 레이어 차례» = 레이어 패널 위→아래 «펼친» 차례(접힌 줄도 DOM 에 있음 = 문서 차례) · 끈 줄 특별 대우 0.
+   ⛔다중 끌기 차례를 따로 짜지 마라 — 섹션 다중 옮기기(layer-panel.js)·프레임 넣기(_bindLayerInto)·그룹 넣기가 이 한 벌을 쓴다. 줄 없는 것이 섞이면 문서 차례(compareDocumentPosition).
+   옛 orderForInsert = 줄의 «화면 top» 으로 잼 → 접힌 줄(top 0)이 맨 위로 섞였다 · 보이는 줄끼리는 같은 답 */
+export function layerPanelOrder(els) {
+  const idx = new Map();
+  [...document.querySelectorAll('#layer-panel-body *')].forEach((r, i) => { const t = r._dragTarget; if (t && !idx.has(t)) idx.set(t, i); });
+  const byRow = els.every((el) => idx.has(el));
+  return [...els].sort((a, b) => byRow ? idx.get(a) - idx.get(b) : (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+}
 /* 여럿 끌기 — 보이던 줄 차례를 지킨다: 놓을 그릇이 뒤집힌 목록이면 아래 줄부터 넣어야 위 줄이 DOM 뒤(위)에 선다 */
 export function orderForInsert(els, container) {
-  const rowTop = (el) => { const r = el._layerItem || [...document.querySelectorAll('#layer-panel-body *')].find((x) => x._dragTarget === el); return r ? r.getBoundingClientRect().top : NaN; };
-  const tops = new Map(els.map((el) => [el, rowTop(el)]));
-  const byRow = els.every((el) => Number.isFinite(tops.get(el)));
-  const sorted = [...els].sort((a, b) => byRow ? tops.get(a) - tops.get(b) : (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+  const sorted = layerPanelOrder(els);
   return isFreeLayerBox(container) ? sorted.reverse() : sorted;
 }
 function appendFlowChildrenToLayer(containerEl, out, sec, appendRowFn, depth) {
@@ -898,13 +904,12 @@ function _bindGridCellDrop(cell, rowEl, listEl) {
 
 /* 66행 LAYER-PANEL-DROP-INTO-FRAME-01 — 레이어 줄을 프레임 줄에 놓아 «안으로 넣기». 받기 몸 = 캔버스와 같은 ssEl._acceptIntoFrame(block-drag.js).
    거절(손 0): 섹션 줄 · 떠 있는 것(스티커·그라데이션·dataset x/y 정본·오버레이) · 자기/조상 · 이미 그 자유 프레임 자식 · 블럭/프레임/row 아닌 것
-   ★#25 LAYER-MULTI-DRAG-INTO-FREE-FRAME-01(탑 261217 · 빨 f4) — 다중(⌘·⇧ 고름) + «자유 프레임 자식 칸(줄 사이)» 만 옛 «다중 > 1 = null» 걷음 → 고른 것 다(차례 = 끈 줄 먼저 · 나머지 레이어 줄 차례) · 하나라도 거절이면 통째 거절(옛 바깥 처리기) · 돌려주는 것 = 목록 */
+   ★#25 LAYER-MULTI-DRAG-INTO-FREE-FRAME-01(탑 261217 · 빨 f4) — 다중(⌘·⇧ 고름) + «자유 프레임 자식 칸(줄 사이)» 만 옛 «다중 > 1 = null» 걷음 → 고른 것 다(차례 = 원래 레이어 차례 · layerPanelOrder 한 벌 · 지디 ⓐ) · 하나라도 거절이면 통째 거절(옛 바깥 처리기) · 돌려주는 것 = 목록 */
 function _layerIntoSrc(ssEl, kidsBox = false) {
   if (!ssEl._acceptIntoFrame) return null;
   const multi = window.layerMultiDragTargets?.length > 1 ? window.layerMultiDragTargets : null;
   if (multi && !(kidsBox && ssEl.dataset.freeLayout === 'true')) return null;   // #25 범위 = «자유 프레임 줄 사이»만 · 머리 가운데·흐름 프레임 다중 = 옛 거절(L5f · L5f2 지킴 = 옛 섹션 다중 옮기기)
-  const lead = window.layerDragSrc?._dragTarget;
-  const list = multi ? [lead, ...multi.filter((t) => t !== lead)] : [lead];   // #25 R2·R2b — 끈 줄이 놓은 자리 맨 위 · 함께 고른 것은 그 아래 레이어 줄 차례(옛 = 패널 차례 그대로 → 프레임 안 것이 끈 줄 위로 뒤집힘)
+  const list = multi ? layerPanelOrder(multi) : [window.layerDragSrc?._dragTarget];   // #25·#359 지디 ⓐ — 고른 것끼리 원래 레이어 차례(끈 줄 특별 대우 0)
   return list.every((src) => _layerIntoOk(ssEl, src, kidsBox)) ? list : null;
 }
 function _layerIntoOk(ssEl, src, kidsBox) {
@@ -960,7 +965,7 @@ function _bindLayerInto(zone, ssEl, box, mark = zone) {
       while (before && srcs.includes(before)) before = before.nextElementSibling;   // 기준 줄도 옮기는 것이면 DOM 다음 «안 움직이는» 형제 = 같은 자리(옛 null = 레이어 맨 위로 튐 · 네갭 nit ①)
       const push = window.pushHistory; push?.('프레임에 넣기');
       window.pushHistory = () => {};
-      try { for (const src of (free() ? [...srcs].reverse() : srcs)) { if (free() && src.parentElement === ssEl) ssEl.insertBefore(src, before); else ssEl._acceptIntoFrame(src, before); } }
+      try { for (const src of orderForInsert(srcs, ssEl)) { if (free() && src.parentElement === ssEl) ssEl.insertBefore(src, before); else ssEl._acceptIntoFrame(src, before); } }
       finally { window.pushHistory = push; }
       window.buildLayerPanel?.();
       push?.('프레임에 넣기');
