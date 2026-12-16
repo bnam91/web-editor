@@ -5,7 +5,7 @@
  * ★전제: 하네스에 진짜 탭 없음 — 손으로 지은 .proj-tab · dblclick 처리기는 앱 것(initApp 의 #tab-bar 위임). activeProjectId 를 그 탭 id 로.
  * 처리기 수는 RG-N5 와 같은 두 계기(CDP DOMDebugger · JS add/remove Set) + 양성대조. */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect, waitStableRectOrNull } = require('./_root-harness.js');
 test.describe.configure({ timeout: 60000 });
 
 async function setup(page) {
@@ -29,11 +29,11 @@ async function setup(page) {
   expect(await name.evaluate(n => !!n), '[전제] 손으로 지은 탭 이름 칸').toBe(true);
   return { errs, name };
 }
-const xy = (name) => name.evaluate(n => { n.scrollIntoView({ block: 'center' }); const r = n.getBoundingClientRect(); return [r.left + 6, r.top + r.height / 2]; });
-async function startEdit(page, name, times = 1) { const [x, y] = await xy(name); for (let i = 0; i < times; i++) { await page.mouse.dblclick(x, y); await page.waitForTimeout(150); } }
+const xy = (page) => waitStableRect(page, '.proj-tab[data-id="p_rgn5c"] .proj-tab-name', { center: true }).then((r) => [r.left + 6, r.cy]);   // #39 누름 자리 = waitStableRect(center) — setup 의 name 칸과 같은 선택자
+async function startEdit(page, name, times = 1) { const [x, y] = await xy(page); for (let i = 0; i < times; i++) { await page.mouse.dblclick(x, y); await page.waitForTimeout(150); } }
 const st = (name) => name.evaluate(n => ({ ce: n.contentEditable, text: n.textContent, focused: document.activeElement === n }));
 async function clickAway(page) {
-  const [x, y] = await page.evaluate(() => { const w = document.getElementById('canvas-wrap') || document.body; const r = w.getBoundingClientRect(); return [r.left + 6, r.bottom - 6]; });
+  const r = (await waitStableRectOrNull(page, '#canvas-wrap', { center: true })) || (await waitStableRect(page, 'body', { center: true })); const [x, y] = [r.left + 6, r.top + r.height - 6];
   await page.mouse.click(x, y); await page.waitForTimeout(200);
 }
 async function kd(page, name) {

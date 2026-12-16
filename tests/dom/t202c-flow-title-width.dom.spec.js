@@ -11,11 +11,11 @@
  *   C1 [대조] 제목 폭이 px(300)이면 옛 판도 맞다(태양 F 와 같은 꼴 — 고침 전후 초록)
  * 양성대조(지디 인텔): overlay-handles.js 묶음 스냅의 `w: _pxOr(c.style.width, c.offsetWidth, parseInt)` → 옛 `w: parseInt(c.style.width) || c.offsetWidth` → T1·T2 빨강 · T3·C1 초록(⌘Z 는 끌기가 뭘 썼든 되돌린다 — 적대 리뷰). */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 const { expectOneUndoStep } = require('./_history-step.js');
 
 const HANDLE = (d) => `#ss-handles-overlay .ss-resize-handle.${d}`;
-const mid = (page, sel) => page.evaluate((s) => { const q = document.querySelector(s).getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2]; }, sel);
+const mid = async (page, sel) => { const q = await waitStableRect(page, sel, { center: true }); return [q.cx, q.cy]; };   // #39 누름 자리 = waitStableRect(center)
 
 async function scene(page, { titleW = '100%' } = {}) {
   await page.setViewportSize({ width: 1600, height: 1300 });
