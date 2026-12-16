@@ -1,4 +1,4 @@
-/* ng-186-20-cell-bg-img-fit-red-b.dom.spec.js — #186-20 빨 먼저 · imac-탑-b-빨 · 앱 0 · 바탕 ng de1b66df8 · 근거 인텔 hub-in/mikasa3/186-20-53(실앱 ng 005ec0cfd ◑)
+/* ng-186-20-cell-bg-img-fit-red-b.dom.spec.js — #370 NEWGRID-CELL-BG-FIT-MODE-IGNORED-01(대성 번호 · #186-20) 빨 먼저 · imac-탑-b-빨 · 앱 0 · 바탕 ng de1b66df8 · 근거 인텔 hub-in/mikasa3/186-20-53(실앱 ng 005ec0cfd ◑)
  *   원문(미카사3): 새 그리드 칸 배경 그림 = 색 칩 고르개 이미지 탭 → 올림 = 들어감(cover) ✅ · ❌ 고르개 Fill/Fit/Crop/Tile 바꿔도(올리기 앞·뒤) 칸 = 늘 cover
  *     짐작: color-picker.js 가 detail.fit 을 보내나 prop-frame.js(_std28 칸 goya-cp:image 받이)가 fit 을 버림 · 옛 그리드 칸 = «원본 비율»=contain · «꽉 채우기»=cover ✅
  *   길 = 사람 손: 칸 고름(진짜 클릭 둘) → Design 탭 Fill 색 칩 진짜 클릭 → 고르개 «Image» 탭 진짜 클릭 → 맞춤 셀렉트 고름 → 올림 칸 진짜 클릭 → 파일 창(filechooser · 시험 그림 버퍼)
