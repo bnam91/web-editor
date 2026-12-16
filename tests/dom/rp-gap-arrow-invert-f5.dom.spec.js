@@ -27,8 +27,8 @@ async function scene(page, h = 60) {
   expect(id, '[전제] 갭 블럭 생김').not.toBeNull();
   await page.locator('#' + id).scrollIntoViewIfNeeded();
   const b = await page.locator('#' + id).boundingBox();
-  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(250);
-  expect(await page.evaluate((i) => document.getElementById(i).classList.contains('selected'), id), '[전제] 갭 블럭 골라짐').toBe(true);
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  await expect.poll(() => page.evaluate((i) => document.getElementById(i).classList.contains('selected'), id), { message: '[전제] 갭 블럭 골라짐(상태 기다림 · 고정 대기 0)' }).toBe(true);
   await page.evaluate(() => document.activeElement?.blur?.());
   return { errs, id };
 }
@@ -76,10 +76,12 @@ test('[지킴] 갭 ⇧↑↓ = 이전/다음 흐름 단위 고르기(t13D-01) ·
     return s.map((e) => e.classList.contains('gap-block') ? 'gap' : (e.textContent || '').trim()).join('|'); });
   await key(page, 'Shift+ArrowUp');
   expect.soft([await picked(), await H(page, id)], '[지킴] ⇧↑ = 위 흐름 단위(above) 고름 · 갭 높이 그대로').toEqual(['above', h0]);
-  const b = await page.locator('#' + id).boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(200);
+  const b = await page.locator('#' + id).boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  await expect.poll(() => page.evaluate((i) => document.getElementById(i).classList.contains('selected'), id), { message: '[전제] 갭 블럭 골라짐(상태 기다림 · 고정 대기 0)' }).toBe(true);
   await key(page, 'Shift+ArrowDown');
   expect.soft([await picked(), await H(page, id)], '[지킴] ⇧↓ = 아래 흐름 단위(below) 고름 · 갭 높이 그대로').toEqual(['below', h0]);
-  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(200);
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  await expect.poll(() => page.evaluate((i) => document.getElementById(i).classList.contains('selected'), id), { message: '[전제] 갭 블럭 골라짐(상태 기다림 · 고정 대기 0)' }).toBe(true);
   await key(page, 'Shift+Equal');
   const hp = await H(page, id);
   await key(page, 'Shift+Minus');
