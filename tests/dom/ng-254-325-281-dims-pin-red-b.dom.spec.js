@@ -5,6 +5,7 @@
  *   R1 ★새 그리드 호스트 Dimensions 끝 = 📌(사슬 아님) · R2 ★📌 진짜 클릭 = 눌림(aria-pressed true · 섹션 📌 와 같음) → 에셋 캔버스 진짜 끌기로 칸 A1 에 넣음 = 호스트 높이 그대로(섹션 📌 켜고 에셋 넣은 결과와 같음) · 넣은 에셋 비율 그대로 · 칸 안
  *   [기준] S0 섹션 📌(#sec-pin-btn) 진짜 클릭 → 에셋 넣음 = 눌림 · 높이 그대로(초 · 짝의 기준값)
  *   R3 ★새 그리드 칸 Dimensions 끝 = 산 📌 → 진짜 클릭 → 에셋 끌어 그 칸 = 눌림 · 칸 높이 그대로(섹션 S0 짝) · 비율 그대로 · 칸 안(#281 새 그리드 몫 · 지디 판)
+ *   R4 ★(지디 판 덧) 호스트 📌 + 칸 📌 켬 → 칸 A1 글 늘림(넘치게) = 칸·행·호스트 높이 그대로 · 넘친 글 안 보임 · [기준] S0b 섹션 📌 + 넘친 글 = 높이 그대로 · .section-inner 가 자름
  *   대조(초) K2 = 📌 안 켠 새 그리드 에셋 넣음 = 높이 바뀜(지금 동작 = 장면이 원문 증상을 냄)
  *   ⚠ #281 일반 프레임 📌 몫 = train(갈래 A · 탑 손 · 지디 판) → 이 파일에 안 넣음(프레임 사슬 단언도 안 둠) */
 const { test, expect } = require('@playwright/test');
@@ -54,6 +55,12 @@ async function dragAssetIntoA1(page, s) {   // BG7b 꼴 — 진짜 클릭 고름
   expect(await page.evaluate(({ host, id }) => document.getElementById(id).parentElement?.closest('.frame-block')?.dataset.gr === '0' && document.getElementById(id).closest('.frame-block[data-layout="grid"]')?.id === host, { host: s.host, id: s.asset }),
     '[전제] 에셋이 칸 A1 안으로 들어감').toBe(true);
 }
+const growText = (page, sel) => page.evaluate((sel) => { const tb = eval(sel), ce = tb.querySelector('[contenteditable], [class^="tb-"]'); ce.style.whiteSpace = 'pre-wrap'; delete ce.dataset.isPlaceholder;
+  ce.textContent = Array.from({ length: 24 }, (_, i) => '넘치는 글 줄 ' + (i + 1)).join('\n'); ce.dispatchEvent(new Event('input', { bubbles: true })); window.scheduleAutoSave?.(); return tb.id; }, sel);
+/* 넘친 글 안 보임 = 글 블럭 아래가 자르는 상자(overflow ≠ visible 인 가장 가까운 조상 · 섹션 = .section-inner) 아래보다 큼 + 그 상자가 자름 */
+const clipped = (page, id, upTo) => page.evaluate(({ id, upTo }) => { const t = document.getElementById(id), tb = t.getBoundingClientRect();
+  for (let a = t.parentElement; a; a = a.parentElement) { const cs = getComputedStyle(a); if (cs.overflowY !== 'visible' || cs.overflow !== 'visible') return { over: tb.bottom > a.getBoundingClientRect().bottom + 1, clipBy: a.matches(upTo) }; if (a.matches('.section-block')) break; }
+  return { over: false, clipBy: false }; }, { id, upTo });
 const hostH = (page, host) => page.evaluate((h) => document.getElementById(h).offsetHeight, host);
 
 test('S0 [기준] 섹션 📌 진짜 클릭 → 에셋 넣음 = 눌림 · 높이 그대로', async ({ page }) => {
@@ -69,6 +76,19 @@ test('S0 [기준] 섹션 📌 진짜 클릭 → 에셋 넣음 = 눌림 · 높이
     grew: await page.evaluate(() => window.__sec.querySelectorAll('.asset-block').length) };
   console.log('#254 S0', JSON.stringify(r));
   expect(r, '[기준] 섹션 📌 켬 → 에셋 넣음 = 눌림 · 높이 그대로').toEqual({ pinned: true, same: true, grew: 1 });
+  expect(errs).toEqual([]);
+});
+test('S0b [기준] 섹션 📌 켬 → 글 늘림(넘치게) = 핀 · 높이 그대로 · 넘친 글 안 보임(.section-inner 가 자름)', async ({ page }) => {
+  const errs = await boot(page);
+  await page.evaluate(async () => { await window.addSection(); const sec = document.querySelector('#canvas .section-block'); window.__sec = sec; window.deselectAll(); window.selectSection(sec); window._activeFrame = null; window.addTextBlock('body');
+    window.__t = [...sec.querySelectorAll('.text-block')].pop(); window.__t.id = window.__t.id || 'sT'; window.deselectAll(); window.selectSection(sec); window.showSectionProperties?.(sec); sec.scrollIntoView({ block: 'start' }); });
+  await rpTab(page, 'design'); await frames2(page);
+  await page.locator('#sec-pin-btn').click(); await frames2(page);
+  const h0 = await page.evaluate(() => window.__sec.offsetHeight);
+  const id = await growText(page, 'window.__t'); await frames2(page);
+  const r = { pinned: await page.evaluate(() => window.__sec.dataset.heightPin === 'true'), same: (await page.evaluate(() => window.__sec.offsetHeight)) === h0, ...(await clipped(page, id, '.section-inner')) };
+  console.log('#254 S0b', JSON.stringify(r));
+  expect(r, '[기준] 섹션 📌 + 넘친 글 = 핀 · 높이 그대로 · 넘침 · 섹션 안쪽이 자름').toEqual({ pinned: true, same: true, over: true, clipBy: true });
   expect(errs).toEqual([]);
 });
 test('R1 ★새 그리드 호스트 Dimensions 끝 = 📌(사슬 자리 · 섹션 꼴)', async ({ page }) => {
@@ -111,6 +131,27 @@ test('R3 ★새 그리드 칸 Dimensions 끝 = 📌(산) → 진짜 클릭 → �
   const r = { pinned: (await endSlot(page, 'ss-width-num'))?.pressed === 'true', same: (await page.evaluate((id) => document.getElementById(id).offsetHeight, c.id)) === h0, ratio: a1.ratio === a0.ratio, inCell };
   console.log('#254 R3', JSON.stringify(r), h0);
   expect(r, '★R3 = 섹션 📌 짝(눌림 · 높이 그대로) + 넣은 에셋 비율 그대로 · 칸 안').toEqual({ pinned: true, same: true, ratio: true, inCell: true });
+  expect(s.errs).toEqual([]);
+});
+test('R4 ★호스트 📌 + 칸 📌 켬 → 칸 A1 글 늘림(넘치게) = 칸·행·호스트 높이 그대로 · 넘친 글 안 보임(섹션 S0b 와 같은 짝)', async ({ page }) => {
+  const s = await ngScene(page); await pickHost(page, s.host);
+  const hb = await endSlot(page, 'ss-width-num');
+  expect(hb && hb.pin, `★R4 호스트 Dimensions 끝 = 📌(지금 ${hb && hb.id})`).toBe(true);
+  await page.evaluate((js) => eval(js).click(), DIM_END('ss-width-num')); await frames2(page);
+  const c = await page.evaluate((host) => { const k = [...document.getElementById(host).children].find((x) => window.isFrameGridCell(x) && +x.dataset.gr === 0 && +x.dataset.gc === 0); const b = k.getBoundingClientRect(); return { id: k.id, x: b.left + 6, y: b.top + 6 }; }, s.host);
+  await page.mouse.click(c.x, c.y); await frames2(page);
+  await expect.poll(() => page.evaluate((id) => window._activeFrame?.id === id, c.id), { message: '[전제] 칸 A1 고름', timeout: 4000 }).toBe(true);
+  await rpTab(page, 'design'); await frames2(page);
+  const cb = await page.evaluate((js) => { const e = eval(js); return e ? { id: e.id, pin: e.textContent.includes('📌'), dis: e.getAttribute('aria-disabled') === 'true' || e.disabled } : null; }, DIM_END('ss-width-num'));
+  expect(cb && cb.pin && !cb.dis, `★R4 칸 Dimensions 끝 = 산 📌(지금 ${cb && cb.id})`).toBe(true);
+  await page.evaluate((js) => eval(js).click(), DIM_END('ss-width-num')); await frames2(page);
+  const m = (id) => page.evaluate(({ id, host }) => ({ cell: document.getElementById(id).offsetHeight, row: window.readFrameGrid(document.getElementById(host)).rows[0], host: document.getElementById(host).offsetHeight }), { id, host: s.host });
+  const h0 = await m(c.id);
+  const tid = await growText(page, `document.getElementById('${c.id}').querySelector('.text-block')`); await frames2(page);
+  const h1 = await m(c.id);
+  const r = { same: JSON.stringify(h1) === JSON.stringify(h0), ...(await clipped(page, tid, '[data-grid-cell="true"], .frame-block[data-layout="grid"]')) };
+  console.log('#254 R4', JSON.stringify(r), JSON.stringify(h0), JSON.stringify(h1));
+  expect(r, `★R4 = 섹션 S0b 짝(높이 그대로 · 넘침 · 칸/그리드가 자름) · 앞 ${JSON.stringify(h0)} 뒤 ${JSON.stringify(h1)}`).toEqual({ same: true, over: true, clipBy: true });
   expect(s.errs).toEqual([]);
 });
 test('K2 [대조] 📌 안 켠 새 그리드 — 에셋 끌어 칸 A1 = 호스트 높이 바뀜(원문 증상 · 지금 동작)', async ({ page }) => {
