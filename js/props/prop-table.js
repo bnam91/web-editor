@@ -817,6 +817,13 @@ export function showTableProperties(block) {
     window._showPadXHint?.(block, v);   // 15366 7-4 — 프레임·섹션과 같은 띠(css editor-canvas.css 표 선택자)
   };
   wireLayoutSection({ w: { numberId: 'tbl-padx-number', min: 0, max: 120, apply: applyTablePadX } });
+  /* #212(지디 판 · Figma 꼴) — 좌우 패딩 칸에 포커스·호버 있는 «동안» 띠 켬 · 둘 다 나가면 거둠 · 포커스가 나가면(Esc·Tab·딴 데 클릭) 마우스가 칸 위에 남아도 끔 */
+  { const fx = document.getElementById('tbl-padx-number'); let hov = false, foc = false;
+    const sync = () => { window.holdPadHint?.(fx, hov || foc); if (hov || foc) window._showPadXHint?.(block, parseFloat(block.style.paddingLeft) || 0); };
+    fx?.addEventListener('mouseenter', () => { hov = true; sync(); });
+    fx?.addEventListener('mouseleave', () => { hov = false; sync(); });
+    fx?.addEventListener('focus', () => { foc = true; sync(); });
+    fx?.addEventListener('blur', () => { foc = hov = false; sync(); }); }
   wireAppearanceSection({ op: { numberId: 'tbl-opacity', apply: (v) => window.setBlockOpacity?.(block, v) } });   // A4 — 계약(갈래 E) 없으면 그리기 0
 
   /* 선 색 — CSS var --tbl-line-color */
