@@ -3534,7 +3534,7 @@ document.addEventListener('keydown', e => {
   }
 
   if (e.key === 'Escape') {
-    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+    if ((e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') && !e.target.closest?.('[aria-disabled="true"]')) return;   // #176 K1 — 흐린 칸(aria-disabled · 고칠 것 0)은 Esc 를 안 쥔다 → 앱 몫
     /* ★T-102 — Esc 순서: «떠 있는 메뉴»가 제일 위다. 메뉴가 열려 있으면
        메뉴만 닫고 소진된다 — 선택 풀기·상위로 올라가기(T-058)는 그다음 Esc 몫이다.
        (메뉴가 안 열려 있으면 closeFpMenus() 가 0 을 돌려 기존 흐름이 그대로 간다.) */

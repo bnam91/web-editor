@@ -810,7 +810,7 @@ export function setFieldOff(el, on) {
 const _ctlOffWired = new WeakSet();
 const _ctlOffStop = (e) => {
   const el = e.currentTarget;
-  if (el.getAttribute('aria-disabled') !== 'true' || (e.type === 'keydown' && e.key === 'Tab')) return;
+  if (el.getAttribute('aria-disabled') !== 'true' || (e.type === 'keydown' && (e.key === 'Tab' || e.key === 'Escape' || e.metaKey || e.ctrlKey))) return;   // 전역 ⌘Z·⌘S·⌘=·Esc 살림(맨 글자는 막음 · _dimPressed)
   e.preventDefault(); e.stopImmediatePropagation();
   if (e.type === 'mousedown') el.focus();
 };
