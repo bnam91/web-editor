@@ -865,7 +865,7 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
  *   ★⑵ 경로는 «크기»만 배율에 태우면 절반이 남는다 — 중심 보정(HS)도 같은 축이어야 한다.
  *     2026-09-22(T-110): HS 가 5 로 굳어 있어 중심이 줌40 +1.5 · 줌100 −1.5 · 줌150 −4.0 씩 어긋났다.
  *     ⇒ halfHandle() = 3.5 × invZoom + applyZoom 갈고리(window._syncCircleImgHandles).
- *   ★2026-12-16(#257) — ⑵ 경로는 걷혔다: 원 편집도 ⑴(enterImageEditMode · 고정층 · rAF 루프)을 숙주로 탄다 · 갈고리도 걷음.
+ *   ★2026-12-16(시트 257) — ⑵ 경로는 걷혔다: 원 편집도 ⑴(enterImageEditMode · 고정층 · rAF 루프)을 숙주로 탄다 · 갈고리도 걷음.
  *     아래 규칙은 «캔버스 안에 붙는 손잡이»가 다시 생길 때의 축 규칙으로 남긴다(H6 이 지킴 · 지금 매칭 0).
  *   회귀: tests/unit/handle-token-parity.test.mjs H6 (소스 «글자» 축)
  *       · tests/dom/handle-size-parity.dom.spec.js B1~B6 (고정층 손잡이의 크기·두께)
