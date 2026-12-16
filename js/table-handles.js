@@ -9,7 +9,7 @@
   'use strict';
   const MAX_COLS = 32, MAX_ROWS = 500;
   const PLUS_EDGE_CLEAR = 6;   // grid-block.js GRID_PLUS_EDGE_CLEAR 와 같은 값(변 손잡이 반 3.5 + 틈 2.5)
-  const BAND_T = 16, BAND_GAP = 4, DROP_T = 2, GUT = 8, HALF = 3.5, DRAG_PX = 3;   // overlay-handles.js GRD_BAND_* · 거터 8 · 손잡이 7/2 · 끌기 임계와 같은 값
+  const BAND_T = 16, BAND_GAP = 4, DROP_T = 2, GUT = 4, HALF = 3.5, DRAG_PX = 3;   // overlay-handles.js GRD_BAND_* · 손잡이 7/2 · 끌기 임계와 같은 값 · #21 거터 8 → 4(경계 ±2 · 옛 ±4 가 옆 칸 안쪽 3px 누름을 먹음)
   const MIN_PX = 24;           // 열 폭·행 높이 바닥(모델 px · 시안 값)
   const live = new Map();      // block → 상태(골라진 표만)
   const shown = (b) => !!(b && b.isConnected && b.classList.contains('selected') && !b.classList.contains('editing'));
@@ -495,7 +495,7 @@
   /* ══ 생애 ══ */
   function drop(block) {
     const st = live.get(block);
-    if (st) { st.col.remove(); st.row.remove(); clearOv(st); st.mo?.disconnect(); }
+    if (st) { st.col.remove(); st.row.remove(); clearOv(st); st.mo?.disconnect(); st.mo2?.disconnect(); }
     live.delete(block);
   }
   let raf = 0;
@@ -504,7 +504,10 @@
     for (const [blk, st] of [...live]) {
       if (!shown(blk)) { drop(blk); continue; }   // 풀림·삭제·⌘Z 교체·편집
       placePlus(blk, st);
-      placeOv(blk, st);
+      /* #21 — 바뀐 것 없으면 표 재기 0: 값싼 표식(블럭·캔버스 자리 · 표 offset 크기 · 띠 고름 · 표 안 바뀜 셈) 같으면 placeOv 건너뜀 */
+      const br = blk.getBoundingClientRect(), v = viewport(), T = table(blk);
+      const sig = `${br.left},${br.top},${br.width},${br.height}|${v.top},${v.bottom}|${T.offsetWidth},${T.offsetHeight}|${st.band ? st.band.axis + st.band.i : ''}`;
+      if (sig !== st.sig || st.touch || st.dirty || st.ov.some((d) => !d.isConnected)) { placeOv(blk, st); st.sig = sig; st.touch = 0; }
     }
     if (live.size) raf = requestAnimationFrame(loop);
   }
@@ -516,6 +519,8 @@
       st.mo = new MutationObserver(() => { st.dirty = true; });
       st.mo.observe(table(block), { childList: true, subtree: true, attributes: true, attributeFilter: ['colspan', 'rowspan'] });
       if (table(block).tHead) st.mo.observe(table(block).tHead, { attributes: true, attributeFilter: ['style'] });
+      st.mo2 = new MutationObserver(() => { st.touch = (st.touch || 0) + 1; });   // #21 — 표 안 바뀜(글·폭·높이 style·칸) = 다음 프레임 다시 잼
+      st.mo2.observe(table(block), { childList: true, subtree: true, characterData: true, attributes: true });
       live.set(block, st);
     }
     const st = live.get(block);
