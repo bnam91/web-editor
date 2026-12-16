@@ -806,6 +806,20 @@ export function setFieldOff(el, on) {
   if ((el.tagName === 'INPUT' && _TEXTLIKE.test(el.type)) || el.tagName === 'TEXTAREA') { el.readOnly = !!on; el.disabled = false; } else el.disabled = !!on;
   if (on) el.setAttribute('aria-disabled', 'true'); else el.removeAttribute('aria-disabled');
 }
+/** #176(현빈 OK · 0.9.15 · C5 꼴) — 단추·select·color 흐림 = native disabled 0 · aria-disabled + 까닭 title · 누름 = 초점만(단축키 안 샘) · 키 = Tab 만 · 값 바꿈 0. 끄면 aria 만 걷음(막이는 aria 를 보고 쉼). */
+const _ctlOffWired = new WeakSet();
+const _ctlOffStop = (e) => {
+  const el = e.currentTarget;
+  if (el.getAttribute('aria-disabled') !== 'true' || (e.type === 'keydown' && (e.key === 'Tab' || e.key === 'Escape' || e.metaKey || e.ctrlKey))) return;   // 전역 ⌘Z·⌘S·⌘=·Esc 살림(맨 글자는 막음 · _dimPressed)
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (e.type === 'mousedown') el.focus();
+};
+export function setCtlOff(el, on, why) {
+  if (!el) return;
+  el.disabled = false;
+  if (on) { el.setAttribute('aria-disabled', 'true'); if (why) el.title = why; } else el.removeAttribute('aria-disabled');
+  if (!_ctlOffWired.has(el)) { _ctlOffWired.add(el); ['mousedown', 'click', 'keydown'].forEach((t) => el.addEventListener(t, _ctlOffStop, true)); }
+}
 export function wireNumberScrub(handle, input, { min = -Infinity, max = Infinity } = {}) {
   if (!handle || !input) return;
   handle.addEventListener('pointerdown', (e) => {
