@@ -17,7 +17,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/multisel-fontsize-mix.dom.spec.js
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const tb = (id, inner, style = '') =>
   `<div class="frame-block" id="tf_${id}" data-text-frame="true"><div class="text-block" id="${id}" data-type="body"><div class="tb-body" contenteditable="false" style="${style}">${inner}</div></div></div>
@@ -48,9 +48,9 @@ async function setup(page) {
   await page.waitForTimeout(300);
   return errs;
 }
-const center = (page, id) => page.evaluate((id) => {
-  const r = document.getElementById(id).getBoundingClientRect(); return [r.left + Math.min(r.width / 2, 60), r.top + r.height / 2];
-}, id);
+const center = (page, id) => waitStableRect(page, `#${id}`).then((r) => [
+  r.left + Math.min(r.width / 2, 60), r.top + r.height / 2,
+]);
 /* ⌘클릭(더하기)으로 «딱 둘»만 고른다. ⛔⇧클릭은 «범위» 선택이라 사이의 갭·블럭까지 잡는다
    (첫 판 실측: ⇧ → 「3개 선택됨」·사이 48 블럭 포함 — 전제 검사가 잡았다). */
 async function pick(page, a, b) {
@@ -108,7 +108,7 @@ test('M4 ★Mix 칸을 누르고 32 → 「Mix32」 없이 32 · Enter 로 «모
   await pick(page, 'tbS20a', 'tbS48');
   expect(await selected(page), '전제: 둘이 골라졌다').toEqual(['tbS20a', 'tbS48']);
   expect(await sizesOf(page, ['tbS20a', 'tbS48']), '전제: 크기가 정말 다르다').toEqual([[20], [48]]);
-  const r = await page.evaluate(() => { const b = document.getElementById('msp-font-size').getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; });
+  const r = await waitStableRect(page, '#msp-font-size').then((b) => [b.left + b.width / 2, b.top + b.height / 2]);
   await page.mouse.click(r[0], r[1]);          // ⛔전체선택(⌘A) 없이 — 사람이 «그냥 누르고 친» 꼴
   await page.waitForTimeout(120);
   expect(await page.evaluate(() => document.activeElement?.id), '전제: 칸에 포커스').toBe('msp-font-size');

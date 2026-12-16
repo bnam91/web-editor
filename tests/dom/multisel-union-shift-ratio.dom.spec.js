@@ -13,7 +13,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js multisel-union-shift-ratio
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 const { expectOneUndoStep } = require('./_history-step.js');
 
 const DX = 80, DY = 20;          // 끄는 거리(가로가 큰 축) — 화면 px
@@ -50,7 +50,7 @@ async function scene(page) {
   await raf(page);
   return errs;
 }
-const mid = (page, sel) => page.evaluate((s) => { const q = document.querySelector(s).getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2]; }, sel);
+const mid = (page, sel) => waitStableRect(page, sel).then((q) => [q.left + q.width / 2, q.top + q.height / 2]);
 async function pick(page, sels) {
   let [x, y] = await mid(page, sels[0]); await page.mouse.click(x, y);
   await page.keyboard.down('Shift');

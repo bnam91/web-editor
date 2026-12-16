@@ -3,7 +3,7 @@
  * ⛔이 자가 안 재는 것: 실제 OS 한글 입력기(⒝ 사람 토막 — 이 자가 초록이어도 ⒝ 를 닫았다고 적지 마라) · 입력기마다 다른 keydown 순서.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 async function setup(page) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -13,7 +13,7 @@ async function setup(page) {
     await window.addSection(); const sec = [...c.querySelectorAll('.section-block')].pop(); window.selectSection(sec); window.addTableBlock();
     window.__t = sec.querySelector('.table-block');
   });
-  const r = await page.evaluate(() => { const b = window.__t.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; });
+  const r = await waitStableRect(page, `[id="${await page.evaluate(() => window.__t.id)}"]`).then((b) => [b.left + b.width / 2, b.top + b.height / 2]);
   await page.mouse.click(r[0], r[1]);
   await expect(page.locator('#tbl-pad-number'), '[전제] 표 패널이 열렸다').toBeVisible();
   return { errs, cdp: await page.context().newCDPSession(page) };

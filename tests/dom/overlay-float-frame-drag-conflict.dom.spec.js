@@ -18,7 +18,7 @@
  * ⛔앱을 «안» 띄운다. 진짜 mouse down/move/up(page.mouse).
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js overlay-float-frame-drag-conflict
  */
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('@playwright/test'); const { waitStableRect } = require('./_root-harness.js');
 const fs = require('fs');
 const path = require('path');
 const { sliceBlock, sliceExternalDeps, assertDepsProvided, declaresName } = require('../unit/_slice-block.js');
@@ -199,10 +199,10 @@ async function boot(page, { pre = false } = {}) {
 }
 
 async function dragRight(page, dx) {
-  const c = await page.evaluate(() => {
-    const r = document.getElementById('ss1').getBoundingClientRect();
-    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
-  });
+  const c = await waitStableRect(page, '#ss1').then((r) => ({
+    x: r.left + r.width / 2,
+    y: r.top + r.height / 2,
+  }));
   await page.mouse.move(c.x, c.y);
   await page.mouse.down();
   await page.mouse.move(c.x + dx / 3, c.y);

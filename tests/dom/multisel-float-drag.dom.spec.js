@@ -5,7 +5,7 @@
  * M1 [양성] 둘 고르고 하나 끔 = 둘 다 같은 델타 · M2 [음성] 하나만 고르면 그것만 · M3 다른 섹션 주인 = 각자 제 섹션에 남은 채 같은 델타
  * M4 ⌘Z 한 번 = 둘 다 원위치 · M5 ⌥끌기 복제(둘 고름) = 사본 둘이 같은 델타 · 원본 둘 제자리 */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const rect = (page, id) => page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }; }, id);
 
@@ -27,7 +27,7 @@ async function scene(page, { twoSections = false } = {}) {
 }
 const selectBoth = (page) => page.evaluate(() => { window.selectShapeBlock(document.getElementById('a')); const b = document.getElementById('b'); window.toggleBlockSelect(b, b.closest('.section-block')); });
 async function drag(page, id, dx, dy) {
-  const r = await rect(page, id), from = [r.x + r.w / 2, r.y + r.h / 2];
+  const r = await waitStableRect(page, `#${id}`).then((q) => ({ x: q.left, y: q.top, w: q.width, h: q.height })), from = [r.x + r.w / 2, r.y + r.h / 2];
   await page.mouse.move(from[0], from[1]); await page.mouse.down();
   for (let i = 1; i <= 10; i++) { await page.mouse.move(from[0] + (dx * i) / 10, from[1] + (dy * i) / 10); await raf(page); }
   await page.mouse.up(); await raf(page);

@@ -12,7 +12,7 @@
  * ⛔앱을 «안» 띄운다. 진짜 mouse down/move/up(page.mouse, 합성 dispatchEvent 아님)으로 돌린다.
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js overlay-extend-drag
  */
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('@playwright/test'); const { waitStableRect } = require('./_root-harness.js');
 const fs = require('fs');
 const path = require('path');
 
@@ -127,10 +127,10 @@ async function boot(page, opts = {}) {
 }
 
 async function dragBy(page, dx, dy, { from = 'ss1' } = {}) {
-  const c = await page.evaluate((id) => {
-    const r = document.getElementById(id).getBoundingClientRect();
-    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
-  }, from);
+  const c = await waitStableRect(page, `#${from}`).then((r) => ({
+    x: r.left + r.width / 2,
+    y: r.top + r.height / 2,
+  }));
   await page.mouse.move(c.x, c.y);
   await page.mouse.down();
   await page.mouse.move(c.x + dx / 2, c.y + dy / 2);

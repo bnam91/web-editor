@@ -18,7 +18,7 @@
  * ⛔앱을 «안» 띄운다 — js/overlay-float.js 를 실제 ES 모듈로 로드하고 진짜 마우스로 돌린다.
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js overlay-drag-mouseup-selection
  */
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('@playwright/test'); const { waitStableRect } = require('./_root-harness.js');
 const fs = require('fs');
 const path = require('path');
 
@@ -107,10 +107,10 @@ async function boot(page, { killClickRegression = false } = {}) {
 }
 
 async function dragTo(page, x2, y2) {
-  const c = await page.evaluate(() => {
-    const r = document.getElementById('tf1').getBoundingClientRect();
-    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
-  });
+  const c = await waitStableRect(page, '#tf1').then((r) => ({
+    x: r.left + r.width / 2,
+    y: r.top + r.height / 2,
+  }));
   await page.mouse.move(c.x, c.y);
   await page.mouse.down();
   await page.mouse.move((c.x + x2) / 2, (c.y + y2) / 2);
@@ -146,10 +146,10 @@ test('S2 양성대조 — 삼키는 가드가 없으면 같은 드래그에서 �
 
 test('S3 «끈 적 없는» 제자리 클릭은 삼키지 않는다(선택 동작 보존)', async ({ page }) => {
   await boot(page);
-  const c = await page.evaluate(() => {
-    const r = document.getElementById('tf1').getBoundingClientRect();
-    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
-  });
+  const c = await waitStableRect(page, '#tf1').then((r) => ({
+    x: r.left + r.width / 2,
+    y: r.top + r.height / 2,
+  }));
   let got = 0;
   await page.exposeFunction('__note', () => { got++; });
   await page.evaluate(() => document.getElementById('tf1').addEventListener('click', () => window.__note()));

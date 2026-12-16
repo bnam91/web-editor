@@ -16,7 +16,7 @@
  *   page.mouse, 합성 dispatchEvent 아님)으로 돌린다.
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js overlay-drag-elastic-resist
  */
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('@playwright/test'); const { waitStableRect } = require('./_root-harness.js');
 const fs = require('fs');
 const path = require('path');
 
@@ -186,10 +186,10 @@ async function boot(page, { rotationDeg = 0, zoom = 100, boxW = 300, boxH = 40, 
 }
 
 async function centerOf(page, id) {
-  return page.evaluate((elId) => {
-    const r = document.getElementById(elId).getBoundingClientRect();
-    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
-  }, id);
+  return waitStableRect(page, `#${id}`).then((r) => ({
+    x: r.left + r.width / 2,
+    y: r.top + r.height / 2,
+  }));
 }
 
 /* ★여러 지점을 «거쳐» 끄는 판 — ⑴델타 0(나갔다 제자리로)을 재려면 중간 이동이 필요하고

@@ -18,7 +18,7 @@
  *
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js modal-resize
  */
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('@playwright/test'); const { waitStableRectOrNull } = require('./_root-harness.js');
 const fs = require('fs');
 const path = require('path');
 
@@ -109,7 +109,7 @@ const styleOf = (page) => page.evaluate(() => {
 
 /** 핸들을 «진짜 마우스»로 끈다. dx/dy 는 화면px. */
 async function dragHandle(page, sel, dx, dy) {
-  const box = await page.locator(`#ss-handles-overlay ${sel}`).boundingBox();
+  const box = await waitStableRectOrNull(page, `#ss-handles-overlay ${sel}`).then((r) => r && ({ x: r.left, y: r.top, width: r.width, height: r.height }));
   expect(box, `${sel} 핸들이 화면에 없다`).not.toBeNull();
   const x = box.x + box.width / 2, y = box.y + box.height / 2;
   await page.mouse.move(x, y);

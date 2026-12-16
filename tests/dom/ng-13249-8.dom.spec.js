@@ -7,7 +7,7 @@
  *   M5 [지킴] 칸 하나 고름 = 그 칸 값(Mixed 0) · 보통 프레임 둘(padY 다름)·옛 그리드 둘 ⇧ 여러 고름 = 패널 «Mixed» 0(관리자 아님 영향 0)
  * ⛔고정 대기 0 · 공유 하네스 손 0 */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 require('./_ng-admin.js');
 
 const frames2 = (page) => page.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
@@ -33,7 +33,7 @@ async function scene(page, { pad = [8, 24], bg = null } = {}) {
   await settle(page);
   return { errs, ...s };
 }
-const ctr = (page, id) => page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, id);
+const ctr = (page, id) => waitStableRect(page, `#${id}`).then((r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }));
 async function pickTwo(page, s, { two = true } = {}) {
   const a = await ctr(page, s.cells[0]); await page.mouse.click(a.x, a.y); await frames2(page);
   expect(await page.evaluate((h) => window._activeFrame?.id === h, s.host), '[전제] 첫 클릭 = 그리드').toBe(true);
@@ -64,7 +64,7 @@ test('M2 같은 값 둘 ⇧ 고름 = 그 값 · Mixed 아님', async ({ page }) 
 test('M3 Mixed 칸에 30 넣음 = 고른 칸 다 30 · ⌘Z 한 번 = 둘 다 원래', async ({ page }) => {
   const s = await scene(page, { pad: [8, 24] });
   await pickTwo(page, s);
-  const l = page.locator('#panel-right #ss-pady-num').first(); await l.scrollIntoViewIfNeeded(); const r = await l.boundingBox();
+  const l = page.locator('#panel-right #ss-pady-num').first(); await l.scrollIntoViewIfNeeded(); const r = await waitStableRect(page, '#panel-right #ss-pady-num').then((r) => ({ x: r.left, y: r.top, width: r.width, height: r.height }));
   await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await page.keyboard.press('Meta+a'); await page.keyboard.type('30'); await page.keyboard.press('Enter'); await frames2(page);
   const after = await padOf(page, s);
   await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z'); await settle(page);

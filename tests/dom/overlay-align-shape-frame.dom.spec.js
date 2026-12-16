@@ -6,7 +6,7 @@
  * 고정 데이터 = 현빈 저장본 «사본»의 두 오버레이 그대로(원은 갈라지기 전 자리 0,0 으로 되돌림).
  * ★양성대조 판 7699ea33 → 빨강: P1(⌘클릭) P2(⇧클릭) / ⌘Z 는 두 판 다 됨 — 현빈이 본 「⌘Z 안 됨」은 이 하네스에서 재현 못 함. */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const OV = `<div class="frame-block" id="ss_ts0he_m7bkzk1" data-bg="" data-free-layout="true" data-width="214" data-height="214" data-pad-y="0" data-layer-name="ellipse" style="padding: 0px; width: 214px; max-width: none; margin-top: 0px; margin-bottom: 0px; min-height: 214px; height: 214px; align-self: center; flex-shrink: 0; position: absolute; left: 293px; top: 180px;" draggable="false" data-overlay-return-parent="anchor_ts0he_3lv0xqr" data-overlay-return-after="row_ts0he_uw57r4p" data-offset-x="293" data-offset-y="180" data-overlay-block="true" data-sel-variant="sticker"><div class="shape-block" data-type="shape" data-shape-type="ellipse" data-shape-color="#cccccc" data-shape-stroke-width="0" id="shp_ts0he_xv6u0kn" style="position: absolute; left: 0px; top: 0px;" data-sel-variant="sticker" data-offset-x="0" data-offset-y="0"><svg class="shape-svg" viewBox="0 0 100 100" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" style="color:#cccccc;stroke-width:0;fill:currentColor;stroke:currentColor;"><ellipse cx="50" cy="50" rx="50" ry="50"></ellipse></svg></div></div>
 <div class="frame-block" id="ss_ts0he_64z04f8" data-text-frame="true" data-bg="transparent" style="background: transparent; width: 133px; box-sizing: border-box; max-width: 100%; position: absolute; left: 196px; top: 273px; align-self: center;" data-overlay-return-parent="anchor_ts0he_3lv0xqr" data-overlay-return-after="row_ts0he_uw57r4p" data-width="133" data-overlay-introduced-width="true" data-overlay-frozen-width="716px" data-offset-x="196" data-offset-y="273" data-overlay-block="true" data-sel-variant="sticker"><div class="text-block" data-type="body" id="tb_ts0he_mio7m0f">
     <div class="tb-body" style="font-family: Pretendard, sans-serif; text-align: center;" data-placeholder="본문 내용을 입력하세요." draggable="false">안녕</div></div></div>`;
@@ -23,7 +23,7 @@ const geo = (page) => page.evaluate(() => { const g = id => document.getElementB
   return { frame: [g('ss_ts0he_m7bkzk1').style.left, g('ss_ts0he_m7bkzk1').style.top], shp: [g('shp_ts0he_xv6u0kn').style.left, g('shp_ts0he_xv6u0kn').style.top],
     txt: [g('ss_ts0he_64z04f8').style.left], dc: Math.abs(cx(g('ss_ts0he_m7bkzk1')) - cx(g('ss_ts0he_64z04f8'))) }; });
 async function pickBoth(page, mod) {
-  const c = (id, f) => page.evaluate(([id, f]) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width * f, r.top + r.height * f]; }, [id, f]);
+  const c = (id, f) => waitStableRect(page, `#${id}`).then((r) => [r.left + r.width * f, r.top + r.height * f]);
   let [x, y] = await c('tb_ts0he_mio7m0f', 0.5); await page.mouse.click(x, y); await page.waitForTimeout(150);
   [x, y] = await c('shp_ts0he_xv6u0kn', 0.2);
   await page.keyboard.down(mod); await page.mouse.click(x, y); await page.keyboard.up(mod); await page.waitForTimeout(250);

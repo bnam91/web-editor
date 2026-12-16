@@ -3,7 +3,7 @@
  * ★1109t1C1 ⑴ 특례 제거(현빈 261110 «다 넣어») — 한때 C1 이 «밖에서 고른 맨 위 프레임 ⌘V = 그 안 끝»으로 바꿨던 기대를 이 판(F1 · 다음 자리)으로 되돌렸다. 안 끝은 «들어간» 프레임(㉢)만 — frame-paste-target-c1.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const FR = '.frame-block:not([data-text-frame])';
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const read = (page) => page.evaluate((FR) => { const all = [...document.querySelectorAll('#canvas ' + FR)]; return { ids: all.map((f) => f.id), par: Object.fromEntries(all.map((f) => [f.id, f.parentElement.closest(FR)?.id || null])), pos: Object.fromEntries(all.map((f) => [f.id, [f.style.position, f.style.left, f.style.top]])), texts: [...document.querySelectorAll('#canvas .text-block')].map((t) => [t.id, t.closest(FR)?.id || null, t.textContent.trim()]) }; }, FR);
@@ -16,7 +16,7 @@ async function scene(page) {
   await page.waitForFunction(() => { const t = document.getElementById('canvas-scaler')?.style.transform; const same = t === window.__zt; window.__zt = t; return same; }, null, { polling: 150 });   // 첫 맞춤 줌이 자리 잡을 때까지
   await page.evaluate((P) => document.getElementById(P).scrollIntoView({ block: 'center' }), ids.P); await raf(page); return { errs, ...ids };
 }
-const box = (page, id) => page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; }, id);
+const box = (page, id) => waitStableRect(page, `#${id}`).then((r) => ({ l: r.left, t: r.top, r: r.left + r.width, b: r.top + r.height }));
 /* ⌘V 는 paste 이벤트에 양보하느라 setTimeout 30ms 뒤에 붙는다 — 프레임 수가 늘 때까지 기다린다(raf 만이면 18건 중 1건 흔들림). */
 const pasteKey = async (p) => { const n = await p.evaluate((FR) => document.querySelectorAll('#canvas ' + FR).length, FR); await p.keyboard.press('Meta+v'); await p.waitForFunction(([FR, n]) => document.querySelectorAll('#canvas ' + FR).length > n, [FR, n], { timeout: 3000 }); await raf(p); };
 const clk = async (page, x, y, mod, dbl) => { if (mod) await page.keyboard.down(mod); if (dbl) await page.mouse.dblclick(x, y); else await page.mouse.click(x, y); if (mod) await page.keyboard.up(mod); await raf(page); };

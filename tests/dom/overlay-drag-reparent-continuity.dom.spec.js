@@ -17,7 +17,7 @@
  *   히트테스트 + 진짜 mousedown/mousemove/mouseup(Playwright page.mouse)으로 돌린다.
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js overlay-drag-reparent-continuity
  */
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('@playwright/test'); const { waitStableRect } = require('./_root-harness.js');
 const fs = require('fs');
 const path = require('path');
 
@@ -133,10 +133,10 @@ async function boot(page, { zoom = 100, buggyNoConvert = false } = {}) {
 }
 
 async function centerOf(page, id) {
-  return page.evaluate((elId) => {
-    const r = document.getElementById(elId).getBoundingClientRect();
-    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
-  }, id);
+  return waitStableRect(page, `#${id}`).then((r) => ({
+    x: r.left + r.width / 2,
+    y: r.top + r.height / 2,
+  }));
 }
 
 async function dragTo(page, fromId, targetX, targetY) {

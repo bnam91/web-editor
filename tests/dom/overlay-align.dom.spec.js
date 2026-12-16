@@ -3,7 +3,7 @@
  * ★양성대조 판 = 7699ea33 → 그 판엔 이 패널이 없다(빨강이어야 할 것: O1 O2 O3 O4 O5). O6 은 지키는 시험.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const SEC = `
 <div class="section-block" id="secO" data-section="1" style="height:900px;background:#eee;">
@@ -26,7 +26,7 @@ async function setup(page) {
   await page.waitForTimeout(300);
   return errs;
 }
-const ctr = (page, id) => page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id);
+const ctr = (page, id) => waitStableRect(page, `#${id}`).then((r) => [r.left + r.width / 2, r.top + r.height / 2]);
 async function pick(page, ids) {
   for (let i = 0; i < ids.length; i++) {
     const [x, y] = await ctr(page, ids[i]);
@@ -41,7 +41,7 @@ const geo = (page) => page.evaluate(() => {
   const g = id => { const r = document.getElementById(id).getBoundingClientRect(); return { x: Math.round((r.left - s.left) / k), y: Math.round((r.top - s.top) / k), w: Math.round(r.width / k), h: Math.round(r.height / k) }; };
   return { S: g('ovS'), T: g('ovT'), Z: g('zmO') };
 });
-const press = async (page, sel) => { const [x, y] = await page.evaluate((sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, sel); await page.mouse.click(x, y); };
+const press = async (page, sel) => { const [x, y] = await waitStableRect(page, sel).then((r) => [r.left + r.width / 2, r.top + r.height / 2]); await page.mouse.click(x, y); };
 
 test('O1 ★떠 있는 셋을 ⌘클릭으로 고르면 «서로 맞춤» 패널이 뜬다', async ({ page }) => {
   await setup(page);

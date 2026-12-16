@@ -10,7 +10,7 @@
  *     P2 같은 섹션 보통 프레임·옛 그리드의 padding·data-pad-* 켜기 전후 무변                   [지킴]
  *   관리자 문 = _ng-admin.js 한 줄 · ⛔고정 대기 0 · 누름은 진짜 마우스(켬 단추 = Component 탭 special «Grid» → _comp-tab showComp) */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 require('./_ng-admin.js');
 const { showComp, rpTab } = require('./_comp-tab.js');
 
@@ -109,13 +109,13 @@ test('H5 [지킴] 옛 그리드 머리 무변 — 머리 = 레이어 줄 이름'
 const padSnap = (page, ids) => page.evaluate((ids) => Object.fromEntries(ids.map((id) => { const e = document.getElementById(id), cs = getComputedStyle(e);
   return [id, { ds: Object.fromEntries(Object.entries(e.dataset).filter(([k]) => /^pad/i.test(k))), css: [cs.paddingTop, cs.paddingRight, cs.paddingBottom, cs.paddingLeft].join(' '), inline: e.style.padding }]; })), ids);
 async function turnOn(page, s) {
-  const k = await page.evaluate((host) => { const c = [...document.getElementById(host).children].find((x) => window.isFrameGridCell(x) && x.dataset.gr === '0' && x.dataset.gc === '1'); c.scrollIntoView({ block: 'center', behavior: 'instant' }); const b = c.getBoundingClientRect(); return { cx: b.left + b.width / 2, cy: b.top + b.height / 2 }; }, s.host);
+  const k = await waitStableRect(page, `[id="${s.host}"] > [data-grid-cell="true"][data-gr="0"][data-gc="1"]`, { center: true }).then((b) => ({ cx: b.left + b.width / 2, cy: b.top + b.height / 2 }));
   await page.mouse.click(k.cx, k.cy); await frames2(page);
   expect(await page.evaluate((h) => document.getElementById(h).classList.contains('selected'), s.host), '[전제] 진짜 클릭 = 그리드 고름').toBe(true);
   expect(await page.locator(TOGGLE).count(), `[전제] 블럭 배경 켬 단추 ${TOGGLE}`).toBe(1);
   await rpTab(page, 'design');
   const loc = await showComp(page, TOGGLE, { what: '블럭 배경 켬' });
-  const b = await loc.boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await frames2(page);
+  const b = await waitStableRect(page, TOGGLE).then((r) => ({ x: r.left, y: r.top, width: r.width, height: r.height })); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await frames2(page);
   await rpTab(page, 'design');
   const w = await page.evaluate((host) => { const p = document.getElementById(host).parentElement; return p && p.dataset.gridBbg === '1' ? p.id : null; }, s.host);
   expect(w, '[전제] 켬 = 감싼 틀(data-grid-bbg=1) 생김').toBeTruthy();

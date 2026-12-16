@@ -5,7 +5,7 @@
  * 자: style.left(로컬 px · 줌 100) · 놓기 전 = 탄성 곡선(손맛 무변 단언) · 놓은 뒤 = 커서 날 자리(raw) ±2px.
  * ⛔앱 안 띄움 — js/overlay-float.js 를 ES 모듈로 그대로 · 진짜 page.mouse (overlay-drag-elastic-resist 와 같은 판).
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js overlay-drop-at-cursor --workers=2 */
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('@playwright/test'); const { waitStableRect } = require('./_root-harness.js');
 const fs = require('fs');
 const path = require('path');
 
@@ -43,7 +43,7 @@ async function boot(page) {
 const left = (page) => page.evaluate(() => parseFloat(document.getElementById('tf1').style.left));
 /* 블럭 가운데를 쥐고 dx 만큼(화면 px) 몇 걸음에 끌고 — 놓기 전 자리 · 놓은 뒤 자리 */
 async function dragTo(page, dx) {
-  const c = await page.evaluate(() => { const r = document.getElementById('tf1').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+  const c = await waitStableRect(page, '#tf1').then((r) => [r.left + r.width / 2, r.top + r.height / 2]);
   await page.mouse.move(c[0], c[1]); await page.mouse.down();
   await page.mouse.move(c[0] + dx, c[1], { steps: 6 });
   const mid = await left(page);

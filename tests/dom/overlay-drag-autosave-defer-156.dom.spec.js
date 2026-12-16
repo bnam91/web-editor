@@ -8,7 +8,7 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
-const { ROOT, ORIGIN } = require('./_root-harness.js');
+const { ROOT, ORIGIN, waitStableRect } = require('./_root-harness.js');
 const PID = 'proj_1700000000156';
 test.describe.configure({ timeout: 60000 });
 const MIME = { '.js': 'application/javascript', '.mjs': 'application/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml', '.png': 'image/png' };
@@ -51,7 +51,7 @@ const posOf = (page, id) => page.evaluate((id) => { const b = document.getElemen
 
 test('D1 [새 것] 오버레이 모달 끌기 — 끄는 동안 미룸(저장 쓰기 0) · 놓으면 풀려 «한 번» 저장 · 저장본에 새 자리', async ({ page }) => {
   const errs = await boot(page); const id = await scene(page);
-  const c = await page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width / 2, r.top + Math.min(20, r.height / 2)]; }, id);
+  const c = await waitStableRect(page, `#${id}`).then((r) => [r.left + r.width / 2, r.top + Math.min(20, r.height / 2)]);
   // ⛔이 고정 대기는 이웃 spec 실측 선례다(drag-move-autosave nativeDrag — 클릭 바로 뒤 mouse.down = 더블클릭) — 조건 대기로 바꾸지 마라(dom-fixed-wait-census 장부)
   await page.mouse.click(c[0], c[1]); await page.waitForTimeout(800);   // 클릭 바로 뒤 누르면 더블클릭으로 간다(drag-move-autosave 실측)
   await expect.poll(() => st(page), { message: '[전제] 끌기 전 미룸 없음' }).toEqual({ deferred: false, pending: false });
@@ -79,7 +79,7 @@ test('D1 [새 것] 오버레이 모달 끌기 — 끄는 동안 미룸(저장 �
 
 test('D2 [지킴] 제자리 클릭(안 끎) — 미룸이 안 생긴다', async ({ page }) => {
   const errs = await boot(page); const id = await scene(page);
-  const c = await page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width / 2, r.top + Math.min(20, r.height / 2)]; }, id);
+  const c = await waitStableRect(page, `#${id}`).then((r) => [r.left + r.width / 2, r.top + Math.min(20, r.height / 2)]);
   await page.mouse.move(c[0], c[1]); await page.mouse.down(); await page.mouse.move(c[0] + 1, c[1] + 1); 
   expect((await st(page)).deferred, '3px 안 = 끌기 아님 = 미룸 0').toBe(false);
   await page.mouse.up();
@@ -89,7 +89,7 @@ test('D2 [지킴] 제자리 클릭(안 끎) — 미룸이 안 생긴다', async 
 
 test('D3 [지킴 · 음성대조 (가)] 팬(스페이스+밀기)의 미룸·풀림은 그대로', async ({ page }) => {
   const errs = await boot(page); await scene(page);
-  const w = await page.evaluate(() => { const r = document.getElementById('canvas-wrap').getBoundingClientRect(); return [r.left + 30, r.top + 30]; });
+  const w = await waitStableRect(page, '#canvas-wrap').then((r) => [r.left + 30, r.top + 30]);
   await page.mouse.move(w[0], w[1]); await page.keyboard.down('Space');
   await page.mouse.down(); await page.mouse.move(w[0] + 40, w[1] + 40, { steps: 4 });
   expect((await st(page)).deferred, '팬 중 미룸').toBe(true);

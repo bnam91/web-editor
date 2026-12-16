@@ -18,7 +18,7 @@
  *   합성 dispatchEvent 아님)으로 돌린다.
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js overlay-drag-rotation
  */
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('@playwright/test'); const { waitStableRect } = require('./_root-harness.js');
 const fs = require('fs');
 const path = require('path');
 
@@ -97,10 +97,10 @@ async function boot(page, { rotationDeg = 0, zoom = 40, boxW = 300, boxH = 40, s
 
 /** posEl 중심의 페이지 좌표(px)를 구한다. */
 async function centerOf(page, id) {
-  return page.evaluate((elId) => {
-    const r = document.getElementById(elId).getBoundingClientRect();
-    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
-  }, id);
+  return waitStableRect(page, `#${id}`).then((r) => ({
+    x: r.left + r.width / 2,
+    y: r.top + r.height / 2,
+  }));
 }
 
 async function dragBy(page, fromId, dxPage, dyPage) {
