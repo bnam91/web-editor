@@ -70,7 +70,7 @@ function _headerHTML(el, mode) {
      레이어 줄(js/panels/layer-panel-items.js)과 같은 판정 · 같은 그림을 쓴다(js/blocks/buzz-mark.js). 배너가 먼저다. */
   const isBuzz = !isBanner && isBuzzFrame(el);
   const icon = isBanner ? _BANNER_ICON : (isBuzz ? buzzIconSvg({ size: 12, stroke: '#888' }) : _FRAME_ICON);
-  const defaultName = isBanner ? 'Banner' : (isBuzz ? 'Buzz' : 'Frame');
+  const defaultName = el.dataset.group === 'true' ? 'Group' : isBanner ? 'Banner' : (isBuzz ? 'Buzz' : 'Frame');   // #179 — 그룹 표식 = «Group»(레이어 줄 layer-panel-items 와 같은 차례 · 그룹 최우선)
   return blockHeaderHTML({
       icon: `          ${icon}`,
       name: el.dataset.gridCell === 'true' && window.frameGridCellDisplayName ? window.frameGridCellDisplayName(el) : el.dataset.layerName,   // 13249 ⑪ — 새 그리드 칸 = 레이어 줄과 같은 이름(A•2 · 바꾼 이름은 그대로 · layer-panel-items.js:903)
