@@ -201,13 +201,13 @@ test('R12b 켜짐 = 정확히 한 칸 — H1·Label·Bubble · 곡선/아이콘�
   const html = (st) => T.buildTextPropsHtml({ ...GOLDEN_STATE, ...st });
   const on = (st) => {
     const g = /id="txt-kind-group"[^>]*>\s*<select [^>]*>([\s\S]*?)<\/select>/.exec(html(st))?.[1] || '';   // ★기대 바뀜(#364): 켜진 칩 → 골라진 option
-    return [...g.matchAll(/<option value="[^"]*"( selected)?>([^<]*)<\/option>/g)].filter((m) => m[1]).map((m) => m[2]);
+    return [...g.matchAll(/<option value="([^"]*)"([^>]*)>([^<]*)<\/option>/g)].filter((m) => /\bselected\b/.test(m[2])).map((m) => (m[1] ? m[3] : `«${m[3]}» 빈 값${/\bdisabled\b/.test(m[2]) ? ' disabled' : ''}`));
   };
   assert.deepEqual(on({ currentClass: 'tb-h1' }), ['H1']);
   assert.deepEqual(on({ currentClass: 'tb-label', isLabel: true }), ['Label']);
   /* Bullet 상태는 이 하네스가 글머리 명부(text-type-class)를 안 실어 못 그린다 — DOM P12b 가 잰다 */
   /* ★기대 바뀜(117 RP-KIND-CONVERT-MENU-01 · 시안 22 — 종류 바꾸기 = 머리 이름 메뉴 · 띠 disabled 넷·Quote 걷음): 말풍선 = 띠엔 켜진 칸 0(Body 안 켜짐 그대로) · 지금 종류 = 머리 메뉴 «Bubble ✓» */
-  assert.deepEqual(on({ currentClass: 'tb-body', isSpeechBubble: true }), ['Body'], '★말풍선 Kind 골라진 = 지금 글 꼴(#364 · select 는 빈 값 없음 · 지디 확인 거리)');
+  assert.deepEqual(on({ currentClass: 'tb-body', isSpeechBubble: true }), ['«—» 빈 값 disabled'], '★말풍선 Kind = 켜진 꼴 0 → 골라진 첫 칸 «—»(빈 값 · disabled · #364 지디 ⓑ · 현빈 261120)');
   assert.match(html({ currentClass: 'tb-body', isSpeechBubble: true }), /aria-checked="true" data-kind="bubble"/, '★머리 메뉴 Bubble ✓');
   assert.doesNotMatch(html({ currentClass: 'tb-liner', isLiner: true }), /id="txt-kind-group"|data-sec="kind"/, '★곡선에 타입 절이 생겼다(시안 v10 = 칸 0)');
   assert.doesNotMatch(html({ isIconText: true }), /id="txt-kind-group"|data-sec="kind"/, '★아이콘텍스트에 타입 절이 생겼다(시안 v10 = 칸 0)');
