@@ -2555,7 +2555,14 @@ function _grdWireAllCellsSection(block, target, at) {   // ★② U4 — 대상(
     (f) => { _grdTgtWrite(block, t, at, f); window.pushHistory?.(); });   // ★적용 먼저 (push-after 규약)
   numAll('grd-cellall-radius', 'radius');
   [['grd-cellall-align', 'col', 'align'], ['grd-cellall-valign', 'row', 'valign']].forEach(([id, tt, k]) => document.getElementById(id)?.addEventListener('change', (e) => {
-    _grdTgtWrite(block, t === 'all' ? 'all' : tt, at, { [k]: e.target.value || undefined });   // ★② U5 ① — 대상 = 모든 칸이면 모든 칸(칸 키 · 새 키 0)   // ★적용 먼저 (push-after 규약)
+    const v = e.target.value || undefined, tw = t === 'all' ? 'all' : tt;
+    /* #221 — 줄마다 박힌 align(인포그래픽 프리셋 등)이 칸 align 을 이긴다(grid-block _gridAlign(line.align, colAlign)) ⇒ 칸 가로 정렬을 쓸 때 그 칸 줄의 align 을 걷는다(한 번 쓰기 = ⌘Z 한 칸)
+       shortcut: 맨 위 줄만(duo 안쪽 줄·열 대상 patchCol 은 그대로) — 그 자리도 안 따르면 거기까지 */
+    const f = k === 'align' && tw !== 'col'
+      ? (cell) => (Array.isArray(cell.lines) && cell.lines.some((l) => l && l.align !== undefined)
+        ? { align: v, lines: cell.lines.map((l) => { if (!l || l.align === undefined) return l; const { align: _a, ...rest } = l; return rest; }) } : { align: v })
+      : { [k]: v };
+    _grdTgtWrite(block, tw, at, f);   // ★② U5 ① — 대상 = 모든 칸이면 모든 칸(칸 키 · 새 키 0)   // ★적용 먼저 (push-after 규약)
     window.pushHistory?.();
   }));
 }
