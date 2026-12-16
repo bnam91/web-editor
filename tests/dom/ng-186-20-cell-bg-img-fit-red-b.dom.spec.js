@@ -1,0 +1,80 @@
+/* ng-186-20-cell-bg-img-fit-red-b.dom.spec.js — #186-20 빨 먼저 · imac-탑-b-빨 · 앱 0 · 바탕 ng de1b66df8 · 근거 인텔 hub-in/mikasa3/186-20-53(실앱 ng 005ec0cfd ◑)
+ *   원문(미카사3): 새 그리드 칸 배경 그림 = 색 칩 고르개 이미지 탭 → 올림 = 들어감(cover) ✅ · ❌ 고르개 Fill/Fit/Crop/Tile 바꿔도(올리기 앞·뒤) 칸 = 늘 cover
+ *     짐작: color-picker.js 가 detail.fit 을 보내나 prop-frame.js(_std28 칸 goya-cp:image 받이)가 fit 을 버림 · 옛 그리드 칸 = «원본 비율»=contain · «꽉 채우기»=cover ✅
+ *   길 = 사람 손: 칸 고름(진짜 클릭 둘) → Design 탭 Fill 색 칩 진짜 클릭 → 고르개 «Image» 탭 진짜 클릭 → 맞춤 셀렉트 고름 → 올림 칸 진짜 클릭 → 파일 창(filechooser · 시험 그림 버퍼)
+ *   잼 = 칸(또는 칸 안 배경 층) computed background-size / background-repeat
+ *   R1 Fit = contain · R2 Tile = background-repeat repeat · R3 Fill = cover · Crop = cover(꽉 채움 · 늘 cover 와 같은 값 = 지킴 몫일 수 있음)
+ *   K1 [대조] 옛 그리드 칸 «Choose image» 올림 → «원본 비율» 진짜 클릭 = contain(옛 그대로)
+ *   고정 대기 0 */
+const { test, expect } = require('@playwright/test');
+const { bootApp } = require('./_root-harness.js');
+const { rpTab } = require('./_comp-tab.js');
+require('./_ng-admin.js');
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');   // 1×1 그림(잼 = computed 맞춤 값 · 그림 크기 무관)
+const frames2 = (page) => page.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
+async function ngScene(page) {
+  await page.setViewportSize({ width: 1600, height: 1200 });
+  const errs = await bootApp(page);
+  const s = await page.evaluate(async () => {
+    window.applyZoom?.(100); document.querySelectorAll('#canvas .section-block').forEach((x) => x.remove());
+    await window.addSection(); const sec = document.querySelector('#canvas .section-block'); window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
+    const id = window.addFrameGrid({ cols: 2, rows: 1, colGap: 16, rowGap: 16, cellPad: 8 }); const h = document.getElementById(id);
+    h.dataset.gridRows = JSON.stringify([{ s: '200px' }]); window.applyFrameGrid(h);
+    const a = [...h.children].find((x) => window.isFrameGridCell(x) && +x.dataset.gc === 0);
+    window.rebindAll({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; h.scrollIntoView({ block: 'center', behavior: 'instant' });
+    return { host: id, a: a.id };
+  });
+  await frames2(page);
+  const p = await page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, s.a);
+  for (let i = 0; i < 3 && !(await page.evaluate((id) => window._activeFrame?.id === id, s.a)); i++) { await page.mouse.click(p.x, p.y); await frames2(page); }
+  expect(await page.evaluate((id) => window._activeFrame?.id === id, s.a), '[전제] 칸 A1 고름(첫 = 그리드 · 둘째 = 칸)').toBe(true);
+  await rpTab(page, 'design'); await frames2(page);
+  return { errs, ...s };
+}
+async function pickerUpload(page, fit) {
+  const sw = page.locator('#panel-right #ss-bg-color').locator('xpath=..');
+  expect(await sw.count(), '[전제] Fill 색 칩(#ss-bg-color)').toBe(1);
+  await sw.scrollIntoViewIfNeeded(); await sw.click();
+  await expect(page.locator('.goya-cp-popover')).toBeVisible();
+  await page.locator('.goya-cp-popover .goya-cp-tab[data-tab="image"]').click(); await frames2(page);
+  await page.locator('.goya-cp-popover [data-el="imgFit"]').selectOption(fit); await frames2(page);
+  const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('.goya-cp-popover [data-el="imgZone"]').click()]);
+  await fc.setFiles({ name: 'fit.png', mimeType: 'image/png', buffer: PNG });
+}
+/* 칸(또는 칸 안 배경 층) 중 url 배경 든 첫 요소의 맞춤 */
+const bgOf = (page, id) => page.evaluate((id) => { const k = document.getElementById(id); const els = [k, ...k.querySelectorAll('*')];
+  const e = els.find((x) => /url\(/.test(getComputedStyle(x).backgroundImage)); if (!e) return null; const cs = getComputedStyle(e);
+  return { size: cs.backgroundSize, repeat: cs.backgroundRepeat, on: e === k ? 'cell' : (e.className || e.tagName) }; }, id);
+const waitBg = (page, id) => page.waitForFunction((id) => { const k = document.getElementById(id); return [k, ...k.querySelectorAll('*')].some((x) => /url\(/.test(getComputedStyle(x).backgroundImage)); }, id);
+
+for (const [n, fit, want] of [['R1', 'fit', { size: 'contain' }], ['R2', 'tile', { repeat: 'repeat' }], ['R3a', 'fill', { size: 'cover' }], ['R3b', 'crop', { size: 'cover' }]]) {
+  test(`${n} ★새 그리드 칸 고르개 이미지 «${fit}» 올림 = ${JSON.stringify(want)}`, async ({ page }) => {
+    const s = await ngScene(page);
+    await pickerUpload(page, fit); await waitBg(page, s.a); await frames2(page);
+    const b = await bgOf(page, s.a); console.log('#186-20', n, fit, JSON.stringify(b));
+    expect(b, '[전제] 칸 배경 그림 들어감').toBeTruthy();
+    const got = Object.fromEntries(Object.keys(want).map((k) => [k, k === 'repeat' ? b.repeat.split(' ')[0] : b[k]]));
+    expect(got, `★${n} ${fit}`).toEqual(want);
+    expect(s.errs).toEqual([]);
+  });
+}
+test('K1 [대조] 옛 그리드 칸 Choose image → «원본 비율» = contain', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 1200 });
+  const errs = await bootApp(page);
+  const id = await page.evaluate(async () => {
+    window.applyZoom?.(100); document.querySelectorAll('#canvas .section-block').forEach((x) => x.remove());
+    await window.addSection(); const sec = document.querySelector('#canvas .section-block'); window.deselectAll(); window.selectSection(sec);
+    const L = (t) => [{ type: 'body', text: t }]; const { row, block } = window.makeGridBlock({ cols: [{ width: 1, lines: L('A') }, { width: 1, lines: L('B') }] });
+    sec.querySelector('.section-inner').appendChild(row); block.id = 'oldG'; window.renderGridBlock?.(block); window.rebindAll?.(); window.deselectAll();
+    block.scrollIntoView({ block: 'center', behavior: 'instant' }); return block.id; });
+  await frames2(page);
+  const p = await page.evaluate(() => { const c = document.querySelector('#oldG .grd-cell'); const r = c.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height - 6 }; });
+  for (let i = 0; i < 3 && !(await page.locator('#grd-cell-img-btn').count()); i++) { await page.mouse.click(p.x, p.y); await frames2(page); }
+  expect(await page.locator('#grd-cell-img-btn').count(), '[전제] 옛 그리드 칸 고름 = Choose image 단추').toBe(1);
+  await page.setInputFiles('#grd-cell-img-input', { name: 'fit.png', mimeType: 'image/png', buffer: PNG });
+  await page.waitForSelector('[data-cell-fit="contain"]'); await page.locator('[data-cell-fit="contain"]').click(); await frames2(page);
+  const b = await page.evaluate(() => { const c = document.querySelector('#oldG .grd-cell'); const e = [c, ...c.querySelectorAll('*')].find((x) => /url\(/.test(getComputedStyle(x).backgroundImage)); return e ? getComputedStyle(e).backgroundSize : null; });
+  console.log('#186-20 K1', b, id);
+  expect(b, 'K1').toBe('contain');
+  expect(errs).toEqual([]);
+});
