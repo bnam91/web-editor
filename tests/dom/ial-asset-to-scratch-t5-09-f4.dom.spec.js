@@ -18,7 +18,7 @@
  *   bootApp overlay(메모리)로만 낸다(앱 파일 손 0) → S1 초. (CAUSE ② 그 꼴 그대로면 ⌘Z 가 처음 자리가 아니다 → S3 은 이력 다듬기 몫.) */
 const { test, expect } = require('@playwright/test');
 const fs = require('fs'), path = require('path');
-const { bootApp, ROOT, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, ROOT, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 const PX = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
 const ASSET = (id) => `<div class="asset-block has-image" id="${id}" data-img-src="${PX}" data-fit="cover" style="width:240px;height:200px;">
@@ -61,7 +61,7 @@ const state = (page, id) => page.evaluate((id) => {
   return { inCanvas: !!b?.closest('#canvas'), parentId: b?.parentElement?.id || null, inSection: !!b?.closest('#sM'), pos: b?.style.position || null, overlayBlock: b?.dataset.overlayBlock || null,
     left: b ? parseFloat(b.style.left) : null, top: b ? parseFloat(b.style.top) : null, scratch: document.querySelectorAll('.scratch-item').length };
 }, id);
-const center = (page, id) => page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id);
+const center = (page, id) => waitStableRect(page, `[id="${id}"]`).then((r) => [r.left + r.width / 2, r.top + r.height / 2]);
 /* 섹션 밖 바닥 한 점 — «끌던 블럭·손잡이 뺀 첫 요소 = #canvas-wrap» 인 점을 찾는다(앱 T5-09 갈래의 커서 밑 술어와 같은 뜻).
  *   섹션 왼쪽 회색 띠를 훑어 (띠 가운데 · 섹션 위 +200) 에 가까운 점부터. 못 찾으면 «FLOOR-NOT-FOUND» 로 그 판을 멈춘다(조용히 다른 데 놓지 않는다). */
 const underAt = (page, pt) => page.evaluate(([x, y]) => { const e = document.elementsFromPoint(x, y).find((el) => !el.closest('.asset-block') && !el.closest('#ss-handles-overlay'));
@@ -104,7 +104,7 @@ test('S1 ★IAL 에셋을 섹션 밖 바닥에 끌어 놓으면 스크래치로 
 test('S2 대조 — 같은 끌기를 섹션 안에 놓으면 그대로 섹션 자식(떠 있는 채) · 스크래치 그대로', async ({ page }) => {
   const errs = await setup(page);
   const s0 = await state(page, 'abI');
-  const to = await page.evaluate(() => { const r = document.getElementById('gM2').getBoundingClientRect(); return [r.left + r.width / 2, r.top + 150]; });
+  const to = await waitStableRect(page, '#gM2').then((r) => [r.left + r.width / 2, r.top + 150]);
   await drag(page, await center(page, 'abI'), to, { click: true });
   await settled(page);
   const s1 = await state(page, 'abI');
@@ -149,7 +149,7 @@ test('S4a ⌥ 끌기 → 바닥 = 사본만 스크래치로 · 원본은 처음 
 test('S5 대조 — ⌥ 끌기 → 섹션 안 → 놓은 즉시 ⌘Z = 사본 없어지고 캔버스 에셋 처음 수 · 원본 그대로', async ({ page }) => {
   const errs = await setup(page);
   const s0 = await state(page, 'abI'); const n0 = (await look(page)).assets;
-  const to = await page.evaluate(() => { const r = document.getElementById('gM2').getBoundingClientRect(); return [r.left + r.width / 2, r.top + 150]; });
+  const to = await waitStableRect(page, '#gM2').then((r) => [r.left + r.width / 2, r.top + 150]);
   await drag(page, await center(page, 'abI'), to, { click: true, alt: true });
   await page.keyboard.press('Meta+z');   // 기다림 0
   await expect.poll(() => look(page), { message: '섹션 안 ⌥ 사본 → 즉시 ⌘Z 한 번 — 사본 없어짐' }).toEqual({ orig: ORIG, assets: n0, scratch: s0.scratch });
@@ -169,7 +169,7 @@ test('S6 ⌥ 끌기 → 바닥 → 즉시 ⌘Z → 즉시 ⇧⌘Z = 사본 하�
 test('S7 ⌥ 끌기 둘 연달아(놓자마자) → 즉시 ⌘Z 두 번 = 한 번에 사본 하나씩 되돌림', async ({ page }) => {
   const errs = await setup(page);
   const s0 = await state(page, 'abI'); const n0 = (await look(page)).assets;
-  const [to1, to2] = await page.evaluate(() => { const r = document.getElementById('gM2').getBoundingClientRect(); return [[r.left + r.width / 2 - 120, r.top + 120], [r.left + r.width / 2 + 120, r.top + 120]]; });
+  const [to1, to2] = await waitStableRect(page, '#gM2').then((r) => [[r.left + r.width / 2 - 120, r.top + 120], [r.left + r.width / 2 + 120, r.top + 120]]);
   for (const t of [to1, to2]) expect(await page.evaluate(([x, y]) => !!document.elementsFromPoint(x, y).find((el) => !el.closest('.asset-block') && !el.closest('#ss-handles-overlay'))?.closest('#sM'), t), `[전제] 놓을 점 ${t} 이 섹션 안`).toBe(true);
   await drag(page, await center(page, 'abI'), to1, { click: true, alt: true });
   /* 둘째 = 방금 놓은 사본(고른 채)을 바로 또 ⌥ 끌기 — 기다림 0. 원본을 다시 누르면 끌기 직후 클릭은 앱이 삼켜(고르기 안 바뀜) ⌥ 가 복제 아닌 이동이 된다(S7 첫 두 판) */

@@ -12,7 +12,7 @@
  *   joker I1(exitFloat 가 offsetX/Y "0" 을 지움 = 저장 바이트 바뀜) · J1(enterFloat 이 흐름 translate 를 안 걷어 +40/+20 두 번 밀림) — 바탕엔 단추가 없어 전제 빨강
  *   qa X1(export-figma-json 떠 있는 갈래가 _TRAVERSE_SKIP qa-block 을 안 봄 = 떠 있는 QA 가 Figma 에 실림) */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const BLOCKS = [
   { name: 'countup', add: 'addCountupBlock', cls: 'infocard-block', btn: 'ifc-float-toggle' },
@@ -56,7 +56,7 @@ const bytes = (page) => page.evaluate(() => { const g = document.getElementById(
 /* 진짜 마우스로 블럭 클릭 — 첫 클릭이 섹션 고름에 먹히는 판이 있어(실측 9 중 3) 단추가 뜰 때까지 다시 누른다(최대 3번 · 바탕 판은 끝내 안 뜸 = 빨강 그대로) */
 async function openPanel(page, B) {
   for (let i = 0; i < 3; i++) {
-    const [x, y] = await page.evaluate(() => { const r = document.getElementById('iB').getBoundingClientRect(); return [r.left + Math.min(6, r.width / 2), r.top + Math.min(6, r.height / 2)]; });
+    const [x, y] = await waitStableRect(page, '#iB').then((r) => [r.left + Math.min(6, r.width / 2), r.top + Math.min(6, r.height / 2)]);
     await page.mouse.click(x, y);
     if (await page.waitForFunction((id) => !!document.getElementById(id), B.btn, { timeout: 1500 }).then(() => true, () => false)) return;
   }

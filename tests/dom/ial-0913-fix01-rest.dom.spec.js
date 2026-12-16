@@ -3,9 +3,9 @@
  *   X1 (S5-2 원장면) 떠 있는 R 이 «섹션 02» · 프레임 F 가 «섹션 01» — R 을 F 위에 놓음 → F 자식 · IAL 유지 · 놓은 자리 그대로 · 레이어 = 섹션 01 아래 · ⌘Z 한 번
  *   X2 (S1-5 [짐작] «그룹이 F 보다 넓어서») F 보다 넓은 떠 있는 그룹을 F 위에 놓음 → F 자식 · IAL 유지 */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-const mid = (page, id) => page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id);
+const mid = (page, id) => waitStableRect(page, `[id="${id}"]`).then((r) => [r.left + r.width / 2, r.top + r.height / 2]);
 const rectOf = (page, id) => page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; }, id);
 async function drag(page, [ax, ay], [bx, by]) {
   await page.mouse.move(ax, ay); await page.mouse.down();

@@ -8,7 +8,7 @@
  * 양성대조 = 바탕 refs/tp-srv/ial 885677bf2(목업 패널 단추 없음) ⇒ I1·I5·I7·X1 여덟 빨강 · Z0 둘 초록(측정)
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/ial-C.dom.spec.js --workers=1 */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const floatIs = (page, id, on) => page.waitForFunction(([bi, on]) => (document.getElementById(bi)?.dataset.overlayBlock === 'true') === on, [id, on]);
 
@@ -41,7 +41,7 @@ const geo = (page, { sec, id }) => page.evaluate(([si, bi]) => { const s0 = docu
     float: b.dataset.overlayBlock === 'true', parent: b.parentElement.id || b.parentElement.className }; }, [sec, id]);
 const bytes = (page, id) => page.evaluate((bi) => { const b = document.getElementById(bi); return { style: b.getAttribute('style'), data: JSON.stringify({ ...b.dataset }) }; }, id);
 async function openPanel(page, id, sec = 'position') {
-  const [x, y] = await page.evaluate((bi) => { const r = document.getElementById(bi).getBoundingClientRect(); return [r.left + r.width / 2, r.top + Math.min(r.height / 2, 200)]; }, id);
+  const [x, y] = await waitStableRect(page, `[id="${id}"]`).then((r) => [r.left + r.width / 2, r.top + Math.min(r.height / 2, 200)]);
   await page.mouse.click(x, y);
   await page.waitForFunction((k) => !!document.querySelector(`#panel-right .prop-section[data-sec="${k}"]`), sec);
 }

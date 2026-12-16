@@ -7,7 +7,7 @@
  * 저장→다시 열기 = serializeProject → applyProjectData(열기 입구 · 다른 spec 과 같은 두 줄).
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js ial-frame-size-pad --workers=2 */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const { rpTab, showComp } = require('./_comp-tab.js');   // 차례 5 Component 틀 공용 도우미
 
 async function pickFrame(page) {   // 드릴인 피함 — 고른 프레임을 다시 누르면 자식을 고른다
@@ -93,7 +93,7 @@ test('A3 ① 오른쪽 손잡이(se)로 섹션 밖까지 끌어도 716 에서 �
   await scene(page);
   const f2 = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   await page.waitForFunction(() => !!document.querySelector('#ss-handles-overlay .ss-resize-handle.se'));
-  const h = await page.evaluate(() => { const r = document.querySelector('#ss-handles-overlay .ss-resize-handle.se').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+  const h = await waitStableRect(page, '#ss-handles-overlay .ss-resize-handle.se').then((r) => [r.left + r.width / 2, r.top + r.height / 2]);
   await page.mouse.move(h[0], h[1]); await page.mouse.down();
   await page.mouse.move(h[0] + 200, h[1], { steps: 10 }); await page.mouse.up(); await f2();
   const r = await read(page);

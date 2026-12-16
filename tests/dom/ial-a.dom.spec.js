@@ -3,7 +3,7 @@
  * ★빨강 기대(바탕 refs/tp-srv/ial 885677bf2 = 단추 없음): 블럭마다 I1·I5·I7·X1 이 «단추 없음» 전제에서 진다(7 × 4 = 28).
  * 진짜 마우스: 패널 열기 = page.mouse.click(블럭 가운데) · 토글 = page.click(단추). 지혜맥 DOM 0 — 쓰기만(탑이 돌림). */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const { openPos } = require('./_root-harness.js');   // ★366 P — 접기 단추 누름(사람처럼)
 
 const CASES = [
@@ -43,7 +43,7 @@ const geo = (page) => page.evaluate(() => {
 /* 저장 바이트 = 블럭 자신의 style 글 + dataset(끄면 처음 그대로여야) */
 const bytes = (page) => page.evaluate(() => { const g = document.getElementById('ialB'); return { style: g.getAttribute('style') || '', ds: JSON.stringify({ ...g.dataset }) }; });
 async function openPanel(page) {
-  const [x, y] = await page.evaluate(() => { const r = document.getElementById('ialB').getBoundingClientRect(); return [r.left + r.width / 2, r.top + Math.min(r.height / 2, 40)]; });
+  const [x, y] = await waitStableRect(page, '#ialB').then((r) => [r.left + r.width / 2, r.top + Math.min(r.height / 2, 40)]);
   await page.mouse.click(x, y); await page.waitForSelector('#panel-right [id$="-float-toggle"]', { state: 'visible' });
 }
 const toggleId = (C) => `#${C.px}-float-toggle`;

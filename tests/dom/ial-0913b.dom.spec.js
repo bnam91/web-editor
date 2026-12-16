@@ -5,7 +5,7 @@
  * 양성대조: _patches/ial-I1-CTL.patch(block-factory.js 섞어 묶기 갈래 걷음) ⇒ I1 빨강.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 const { openPos } = require('./_root-harness.js');   // ★366 P — 접기 단추 누름(사람처럼)
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
@@ -54,7 +54,7 @@ test('I1 (S1-3 ⓑ) 떠 있는 B + 흐름 C ⌘G → 흐름 그룹(흐름 블럭
 
 test('I2 (S1-4ⓐ) 떠 있는 B + 흐름 A 섞어 고름 → 세로 가운데 = B 만 경계 가운데로 · A 글자 정렬 그대로', async ({ page }) => {
   const errs = await base(page);
-  const mid = (id) => page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id);
+  const mid = (id) => waitStableRect(page, `[id="${id}"]`).then((r) => [r.left + r.width / 2, r.top + r.height / 2]);
   let p = await mid('rB'); await page.mouse.click(p[0], p[1]); await raf(page);
   p = await mid('tA'); await page.keyboard.down('Shift'); await page.mouse.click(p[0], p[1]); await page.keyboard.up('Shift'); await raf(page);
   await page.waitForFunction(() => !!document.querySelector('#panel-right [data-ov-align="vcenter"]'), null, { timeout: 5000 });
@@ -78,7 +78,7 @@ test('I3 (S1-9) ⌘G → 섞어 고른 세로 가운데 → ⌘Z 하나씩 = 한
   const errs = await base(page);
   const sig = () => page.evaluate(() => { const B = document.getElementById('rB'), g = B.closest('[data-group="true"]'), r = B.getBoundingClientRect();
     return JSON.stringify({ group: !!g, bTop: Math.round(r.top), cFlow: !!document.getElementById('tC').closest('.section-inner'), aAlign: getComputedStyle(document.querySelector('#tA [class^="tb-"]')).textAlign }); });
-  const mid = (sel) => page.evaluate((sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, sel);
+  const mid = (sel) => waitStableRect(page, sel).then((r) => [r.left + r.width / 2, r.top + r.height / 2]);
   await page.evaluate(() => { const sec = document.getElementById('sI'), w = window.OverlayFloat.posElOf(document.getElementById('rB')), sr = sec.getBoundingClientRect(), z = (parseFloat(window.state?.zoom) || 100) / 100;   // ★전제(아이맥 261123 I3 전제 빨강 — 글꼴 높이에 따라 그룹 상자가 A 를 덮으면 세로 가운데가 무동작) ⇒ B 를 A·C 아래 멀리 두어 «A∪그룹» 경계와 그룹 가운데가 늘 다르게
     const bot = Math.max(...['tA', 'tC'].map((id) => document.getElementById(id).getBoundingClientRect().bottom)); window.OverlayFloat._applyOverlayPos ? window.OverlayFloat._applyOverlayPos(w, parseFloat(w.style.left) || 0, Math.round((bot - sr.top) / z) + 200) : (w.style.top = Math.round((bot - sr.top) / z) + 200 + 'px', w.dataset.offsetY = String(Math.round((bot - sr.top) / z) + 200)); sec.style.minHeight = '900px'; window.OverlayFloat.enterFloat(window.OverlayFloat.posElOf(document.getElementById('tC'))); window.clearHistory?.(); });   // ★전제 바뀜(현빈 261123 ⓑ — 떠 있는 것+흐름 ⌘G = 흐름 그룹이라 «섞어 고른 정렬» 장면이 안 섬) ⇒ C 도 띄워 «떠 있는 둘 ⌘G = 떠 있는 그룹» 으로 S1-9(⌘Z 한 단계씩)를 그대로 잰다
   const s0 = await sig();
@@ -108,7 +108,7 @@ test('I4 (S5-2) 떠 있는 B 를 프레임 F 위에 놓음 → F 자식 · IAL �
   await raf(page);
   const pre = await page.evaluate(() => ({ fFlow: !!document.getElementById('fF').closest('.section-inner'), bParent: window.OverlayFloat.posElOf(document.getElementById('rB')).parentElement.id }));
   expect(pre, '[전제] F 흐름 프레임 · B 섹션 직속 떠 있음').toEqual({ fFlow: true, bParent: 'sI' });
-  const mid = (id) => page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id);
+  const mid = (id) => waitStableRect(page, `[id="${id}"]`).then((r) => [r.left + r.width / 2, r.top + r.height / 2]);
   const b0 = await rectOf(page, 'rB'), [bx, by] = await mid('rB'), [fx, fy] = await mid('fF');
   await page.evaluate(() => { window.__lp = 0; const o = window.buildLayerPanel; window.buildLayerPanel = (...a) => { window.__lp++; return o(...a); }; });
   await page.mouse.move(bx, by); await page.mouse.down(); await page.mouse.move((bx + fx) / 2, (by + fy) / 2, { steps: 6 }); await page.mouse.move(fx, fy, { steps: 6 }); await page.mouse.up(); await raf(page);
@@ -130,7 +130,7 @@ test('I5 (S1-5) 떠 있는 그룹 누름 = 그룹 고름 · F 위에 놓음 → 
   await page.evaluate(() => { const sec = document.getElementById('sI'); window.OverlayFloat.enterFloat(window.OverlayFloat.posElOf(document.getElementById('tC'))); window.deselectAll(); for (const id of ['rB', 'tC']) document.getElementById(id).classList.add('selected'); window.groupSelectedBlocks();   // ★전제 바뀜(현빈 261123 ⓑ) — C 도 띄워 떠 있는 그룹을 만든다(떠 있는 것+흐름은 이제 흐름 그룹)
     const g = document.getElementById('rB').closest('[data-group="true"]'); g.id = 'gG'; window.deselectAll(); window.selectSection(sec); window.addFrameBlock(); const f = [...sec.querySelectorAll('.frame-block:not([data-text-frame])')].find((x) => !x.dataset.group && !x.closest('[data-group]')); f.id = 'fF'; window.deselectAll(); window.clearHistory?.(); });
   await raf(page);
-  const mid = (id) => page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id);
+  const mid = (id) => waitStableRect(page, `[id="${id}"]`).then((r) => [r.left + r.width / 2, r.top + r.height / 2]);
   const [bx, by] = await mid('rB'), [fx, fy] = await mid('fF'), g0 = await rectOf(page, 'gG');
   await page.mouse.click(bx, by); await raf(page);
   const sel = await page.evaluate(() => ({ g: document.getElementById('gG').classList.contains('selected'), b: document.getElementById('rB').classList.contains('selected') }));
@@ -160,7 +160,7 @@ test('I6 (S3-4) 셋 고르고 → · ⇧→ → 패널 X = 정본 = 화면 +11 �
     window.deselectAll(); window.clearHistory?.();
   });
   await waitZoomSettled(page, 100);
-  const mid = (id) => page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id);
+  const mid = (id) => waitStableRect(page, `[id="${id}"]`).then((r) => [r.left + r.width / 2, r.top + r.height / 2]);
   let p = await mid('r1'); await page.mouse.click(p[0], p[1]); await raf(page);
   for (const id of ['r2', 'r3']) { p = await mid(id); await page.keyboard.down('Shift'); await page.mouse.click(p[0], p[1]); await page.keyboard.up('Shift'); await raf(page); }
   await page.waitForFunction(() => !!document.querySelector('#panel-right [data-ov-dist="h"]:not([disabled])'), null, { timeout: 5000 });
@@ -196,7 +196,7 @@ test('I7 (197 4-a) 흐름 도형 래퍼 틀 누름 → →·⇧→ → 안 도�
   await waitZoomSettled(page, 100);
   const st = () => page.evaluate(() => { const b = document.getElementById('shW'), f = document.getElementById('sfW'), rb = b.getBoundingClientRect(), rf = f.getBoundingClientRect(); return { inner: [Math.round(rb.left - rf.left), Math.round(rb.top - rf.top)], innerStyle: [b.style.left, b.style.top], wrap: [Math.round(rf.left), Math.round(rf.top)], wrapFlow: f.dataset.overlayBlock !== 'true' && !!f.closest('.section-inner'), freeLayout: f.dataset.freeLayout ?? null }; });
   const s0 = await st();
-  const p = await page.evaluate(() => { const r = document.getElementById('sfW').getBoundingClientRect(); return [r.left + 3, r.top + 3]; });   // 틀(래퍼 가장자리 안쪽) 누름
+  const p = await waitStableRect(page, '#sfW').then((r) => [r.left + 3, r.top + 3]);   // 틀(래퍼 가장자리 안쪽) 누름
   await page.mouse.click(p[0], p[1]); await raf(page);
   const sel = await page.evaluate(() => [...document.querySelectorAll('#canvas .selected')].map((e) => e.id));
   await page.keyboard.press('ArrowRight'); await page.keyboard.press('Shift+ArrowRight'); await raf(page);
@@ -233,7 +233,7 @@ for (const kind of Object.keys(S14)) {
       return { id: b.id, pe: w.id, W: sec.clientWidth, H: sec.clientHeight, w: w.offsetWidth, h: w.offsetHeight };
     }, S14[kind]);
     await waitZoomSettled(page, 100);
-    const p = await page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + Math.min(10, r.width / 2), r.top + Math.min(10, r.height / 2)]; }, m.pe);
+    const p = await waitStableRect(page, `[id="${m.pe}"]`).then((r) => [r.left + Math.min(10, r.width / 2), r.top + Math.min(10, r.height / 2)]);
     await page.mouse.click(p[0], p[1]); await raf(page);
     if (kind === 'text') { await page.mouse.click(p[0], p[1]); await raf(page); }   // 글자 = 프레임 → 글자로 한 번 더(사람 길)
     await page.waitForFunction(() => document.querySelectorAll('#panel-right [data-float-align]').length === 6, null, { timeout: 5000 }).catch(() => {});
