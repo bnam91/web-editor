@@ -12,6 +12,20 @@ const { rpTab } = require('./_comp-tab.js');
 require('./_ng-admin.js');
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');   // 1×1 그림(잼 = computed 맞춤 값 · 그림 크기 무관)
 const frames2 = (page) => page.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
+/* 칸 고름 = 진짜 클릭 둘(탑-b ① · 지디 판 · #82): 그리드 먼저 → 같은 칸 빈 자리 둘째(더블클릭 묶임 0 · clickCount 1) · 점 임자 = 그 칸(안) 전제 · ≤3 */
+async function realPickCell(page, id) {
+  const on = () => page.evaluate((id) => document.getElementById(id).classList.contains('selected') || (document.querySelector('#panel-right .prop-block-id')?.textContent || '').includes(id), id);
+  const log = [];
+  for (let i = 0; i < 3 && !(await on()); i++) {
+    const pt = await page.evaluate((id) => { const k = document.getElementById(id); const r = k.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const e = document.elementFromPoint(x, y); return { x, y, own: !!e && (e === k || k.contains(e)), hit: e ? (e.id || String(e.className).slice(0, 40)) : null }; }, id);
+    expect(pt.own, `[전제] 점 임자 = 칸 ${id}(지금 ${pt.hit})`).toBe(true);
+    await page.mouse.click(pt.x, pt.y, { clickCount: 1 }); await frames2(page); await frames2(page);
+    log.push(await page.evaluate(() => { const x = document.querySelector('#canvas .selected'); return x ? String(x.id || x.className).slice(0, 40) : null; }));
+  }
+  console.log('realPickCell', id, JSON.stringify(log));
+  expect(await on(), '[전제] 칸 고름(첫 = 그리드 · 둘째 = 칸) · 칸 .selected / 패널 머리 = 칸 id').toBe(true);
+}
 async function ngScene(page) {
   await page.setViewportSize({ width: 1600, height: 1200 });
   const errs = await bootApp(page);
@@ -26,10 +40,7 @@ async function ngScene(page) {
   });
   await frames2(page);
   const p = await page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, s.a);
-  for (let i = 0; i < 3 && !(await page.evaluate((id) => window._activeFrame?.id === id, s.a)); i++) { await page.mouse.click(p.x, p.y); await frames2(page); }
-  if (!(await page.evaluate((id) => window._activeFrame?.id === id, s.a))) await page.evaluate((id) => { window.deselectAll(); const k = document.getElementById(id); k.classList.add('selected'); window._activeFrame = k; window.showFrameProperties(k); }, s.a);   // 진짜 클릭이 칸에 안 닿으면(헤드리스) 집안 꼴 pickOnly(frame-grid-p2b) — 고름 길은 이 시험 몫 아님
-  await frames2(page);
-  expect(await page.evaluate((id) => window._activeFrame?.id === id, s.a), '[전제] 칸 A1 고름(첫 = 그리드 · 둘째 = 칸)').toBe(true);
+  await realPickCell(page, s.a);
   await rpTab(page, 'design'); await frames2(page);
   return { errs, ...s };
 }
@@ -71,8 +82,9 @@ test('K1 [대조] 옛 그리드 칸 Choose image → «원본 비율» = contain
     block.scrollIntoView({ block: 'center', behavior: 'instant' }); return block.id; });
   await frames2(page);
   const p = await page.evaluate(() => { const c = document.querySelector('#oldG .grd-cell'); const r = c.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height - 6 }; });
-  for (let i = 0; i < 3 && !(await page.locator('#grd-cell-img-btn').count()); i++) { await page.mouse.click(p.x, p.y); await frames2(page); }
-  if (!(await page.locator('#grd-cell-img-btn').count())) { await page.evaluate(() => window.showGridProperties(document.getElementById('oldG'), { r: 0, c: 0, li: null })); await frames2(page); }   // 클릭 안 닿으면 집안 꼴(bt2-safety · 칸 상태)
+  const own = await page.evaluate((p) => { const e = document.elementFromPoint(p.x, p.y); return !!e?.closest('#oldG .grd-cell'); }, p);
+  expect(own, '[전제] 점 임자 = 옛 그리드 칸(안)').toBe(true);
+  for (let i = 0; i < 3 && !(await page.locator('#grd-cell-img-btn').count()); i++) { await page.mouse.click(p.x, p.y, { clickCount: 1 }); await frames2(page); await frames2(page); }
   expect(await page.locator('#grd-cell-img-btn').count(), '[전제] 옛 그리드 칸 고름 = Choose image 단추').toBe(1);
   await page.setInputFiles('#grd-cell-img-input', { name: 'fit.png', mimeType: 'image/png', buffer: PNG });
   await page.waitForSelector('[data-cell-fit="contain"]'); await page.locator('[data-cell-fit="contain"]').click(); await frames2(page);
