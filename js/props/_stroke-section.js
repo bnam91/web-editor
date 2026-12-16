@@ -205,7 +205,7 @@ export function syncStrokeFold(chk) {
  * 어댑터가 알린다: edges = 고를 수 있는 변(못 고르는 변·묶음 단추는 «숨김» — 막힘 아님) · links = 같이 움직이는 변(표: 좌우·상하 = 저장 키 하나)
  * ⛔그리는 일·저장 키는 블럭 어댑터(read/write) — 부품은 블럭을 모른다. 이력 = 누를 때마다 한 칸(commit · push-after). */
 export const EDGE_NAMES = Object.freeze(['top', 'right', 'bottom', 'left', 'inner-h', 'inner-v']);
-const EDGE_LABEL = { top: 'Top', right: 'Right', bottom: 'Bottom', left: 'Left', 'inner-h': 'Inner horizontal', 'inner-v': 'Inner vertical', all: 'All', outer: 'Outer', inner: 'Inner', none: 'None' };
+const EDGE_LABEL = { top: 'Top', right: 'Right', bottom: 'Bottom', left: 'Left', 'inner-h': 'Inner horizontal', 'inner-v': 'Inner vertical', all: 'All', outer: 'Outer', inner: 'Inner', 'outer-y': 'Top & bottom', none: 'None' };
 const _ei = (strong) => `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor"><rect x="1.5" y="1.5" width="9" height="9" stroke-opacity=".35" stroke-dasharray="1.5 1"/><path d="M6 1.5v9M1.5 6h9" stroke-opacity=".35" stroke-dasharray="1.5 1"/>${strong}</svg>`;
 const EDGE_ICON = {
   top: _ei('<path d="M1.5 1.5h9" stroke-width="1.6"/>'), right: _ei('<path d="M10.5 1.5v9" stroke-width="1.6"/>'),
@@ -214,16 +214,17 @@ const EDGE_ICON = {
   all: _ei('<rect x="1.5" y="1.5" width="9" height="9" stroke-width="1.4"/><path d="M6 1.5v9M1.5 6h9" stroke-width="1.4"/>'),
   outer: _ei('<rect x="1.5" y="1.5" width="9" height="9" stroke-width="1.4"/>'),
   inner: _ei('<path d="M6 1.5v9M1.5 6h9" stroke-width="1.4"/>'), none: _ei(''),
+  'outer-y': _ei('<path d="M1.5 1.5h9M1.5 10.5h9" stroke-width="1.4"/>'),
 };
-const PRESET_SET = { all: EDGE_NAMES, outer: ['top', 'right', 'bottom', 'left'], inner: ['inner-h', 'inner-v'], none: [] };
+const PRESET_SET = { all: EDGE_NAMES, outer: ['top', 'right', 'bottom', 'left'], inner: ['inner-h', 'inner-v'], 'outer-y': ['top', 'bottom'], none: [] };   // outer-y = 부르는 쪽이 extraPresets 로 켤 때만(#210 표)
 const _edgePresetsFor = (edges) => { const hasInner = edges.some((e) => e.startsWith('inner')); return ['all', ...(hasInner ? ['outer', 'inner'] : []), 'none']; };
 const _setIs = (a, b) => a.size === b.length && b.every((x) => a.has(x));
 
 /** @param {object} o · o.edges 고를 수 있는 변 · o.on 켜진 변(Set|배열) · [o.groupId] 옛 id 지킴 · [o.btnAttrs(key)] 단추 덧속성(옛 시험·배선이 찾는 속성 지킴) · [o.label] */
-export function edgeSelectHTML({ prefix, edges, on, groupId = '', btnAttrs = () => '', label = 'Edges', labels = {} }) {   // labels = 단추 이름 덮어쓰기(그 블럭 옛 aria-label 지킴 · 그리드 «위 외곽선»·«사방» — bt2-safety ③-aria)
+export function edgeSelectHTML({ prefix, edges, on, groupId = '', btnAttrs = () => '', label = 'Edges', labels = {}, extraPresets = [] }) {   // labels = 단추 이름 덮어쓰기(그 블럭 옛 aria-label 지킴 · 그리드 «위 외곽선»·«사방» — bt2-safety ③-aria)
   const set = new Set(on), ed = EDGE_NAMES.filter((e) => edges.includes(e));
   const btn = (key, kind, active) => `<button type="button" class="prop-type-btn ui-edge-btn${active ? ' active' : ''}" ${kind}="${key}" aria-pressed="${active}" aria-label="${labels[key] || EDGE_LABEL[key]}" title="${labels[key] || EDGE_LABEL[key]}" ${btnAttrs(key)}>${EDGE_ICON[key]}</button>`;
-  const presets = _edgePresetsFor(ed).map((p) => btn(p, 'data-edge-preset', _setIs(set, PRESET_SET[p].filter((e) => ed.includes(e))))).join('');
+  const presets = [..._edgePresetsFor(ed).slice(0, -1), ...extraPresets, 'none'].map((p) => btn(p, 'data-edge-preset', _setIs(set, PRESET_SET[p].filter((e) => ed.includes(e))))).join('');
   return `<div class="ui-stroke-slot" data-slot="below" data-slot-kind="edge-select">
         ${label ? `<div class="prop-row"><span class="prop-label">${label}</span></div>` : ''}
         <div class="ui-edge-grid" id="${groupId || `${prefix}-edges`}" role="group" aria-label="${label || 'Edges'}" data-field="stroke-edges" data-value="${ed.filter((e) => set.has(e)).join(',')}">
