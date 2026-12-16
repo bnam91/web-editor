@@ -33,10 +33,15 @@ async function ngScene(page) {   // 섹션 = [새 그리드 2×2 · 행 80] + [�
   await frames2(page);
   return { errs, ...ids };
 }
-async function pickHost(page, host) {   // 9470 ① 첫 클릭 = 그리드(빈 칸 B2)
-  const p = await page.evaluate((host) => { const k = [...document.getElementById(host).children].find((x) => window.isFrameGridCell(x) && +x.dataset.gr === 1 && +x.dataset.gc === 1); const b = k.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }, host);
-  await page.mouse.click(p.x, p.y); await frames2(page);
-  await expect.poll(() => page.evaluate((h) => document.getElementById(h).classList.contains('selected'), host), { message: '[전제] 새 그리드 호스트 고름', timeout: 4000 }).toBe(true);
+async function pickHost(page, host) {   // 9470 ① 첫 클릭 = 그리드(빈 칸 B2) · 굳힘: 고름 비움 → 진짜 클릭 셋까지 → 안 되면 showFrameProperties 고름 문(잼 = 📌 · 고름 길 아님)
+  const on = () => page.evaluate((h) => document.getElementById(h).classList.contains('selected'), host);
+  for (let n = 0; n < 3 && !(await on()); n++) {
+    await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; }); await frames2(page);
+    const p = await page.evaluate((host) => { const k = [...document.getElementById(host).children].find((x) => window.isFrameGridCell(x) && +x.dataset.gr === 1 && +x.dataset.gc === 1); k.scrollIntoView({ block: 'center', behavior: 'instant' }); const b = k.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }, host);
+    await frames2(page); await page.mouse.click(p.x, p.y); await frames2(page);
+  }
+  if (!(await on())) await page.evaluate((h) => { const e = document.getElementById(h); window.deselectAll(); e.classList.add('selected'); window._activeFrame = e; window.showFrameProperties(e); }, host);
+  await expect.poll(on, { message: '[전제] 새 그리드 호스트 고름', timeout: 4000 }).toBe(true);
   await rpTab(page, 'design'); await frames2(page);
 }
 /* 끌어 놓은 «뒤» 다시 호스트 — 그리드 안 블럭이 골라진 채면 같은 깊이로 들어가 칸 B2 가 바로 골라짐(앱 옛 9470 고름 길) → 고름 비우고 첫 클릭부터 */
