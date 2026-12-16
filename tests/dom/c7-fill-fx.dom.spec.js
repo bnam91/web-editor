@@ -48,13 +48,13 @@ test('F1 프레임 28 — 체커 줄 = [체커 | 체크 배경…] + 톤 엔드�
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('F2 에셋 14 — 체커 = Fill 머리 끝 «Darker checker» 단추(#59) · 몸 체커 줄 0 · 키 checkerTone 그대로', async ({ page }) => {
+test('F2 에셋 14 — 체커 = Fill 머리 끝 «Darken checker» 단추(#59) · 몸 체커 줄 0 · 키 checkerTone 그대로', async ({ page }) => {
   const errs = await scene(page, "addAssetBlock('standard')", 'asset-block');
   await expect(page.locator('#asset-checker-tone-on'), '[전제] 톤 칸(빈 에셋)').toHaveCount(1);
-/* ★기대 갈음(#59 · 8910 fill_v1.26 P4 · s0fill 판 · f5 261217): 에셋 계열 체커 = Fill «머리» 끝 단추(id asset-checker-tone-on 그대로 · aria «Darker checker» · aria-pressed · 접기 앞) · 몸 [Checker | Show checker] 줄 걷음(빈 에셋 = 늘 체크 배경) · 뜻(켬 dark · 끔 키 지움) 무변 */
+/* ★기대 갈음(#59 · 8910 fill_v1.26 P4 · s0fill 판 · f5 261217): 에셋 계열 체커 = Fill «머리» 끝 단추(id asset-checker-tone-on 그대로 · aria «Darken checker» · aria-pressed · 접기 앞) · 몸 [Checker | Show checker] 줄 걷음(빈 에셋 = 늘 체크 배경) · 뜻(켬 dark · 끔 키 지움) 무변 */
   const r = await page.evaluate(() => { const t = document.getElementById('asset-checker-tone-on'); const body = document.querySelector('#panel-right .prop-section[data-sec="fill"] > .prop-sec-body');
     return { tag: t?.tagName, pressed: t?.getAttribute('aria-pressed'), aria: t?.getAttribute('aria-label'), inHead: !!t?.closest('.prop-section[data-sec="fill"] > .prop-sec-head'), bodyChecker: body ? [...body.querySelectorAll('.prop-label')].some((l) => l.textContent.trim() === 'Checker') : null }; });
-  expect(r, '★Fill 머리 끝 «Darker checker» 단추 · 몸 Checker 줄 0').toEqual({ tag: 'BUTTON', pressed: 'false', aria: 'Darker checker', inHead: true, bodyChecker: false });   /* ★기대 바뀜(S1-add ④·② · 지디): 체커 줄 «Checker» · «Show checker / Hide checker» · Effects 고르개 값 영어 */
+  expect(r, '★Fill 머리 끝 «Darken checker» 단추 · 몸 Checker 줄 0').toEqual({ tag: 'BUTTON', pressed: 'false', aria: 'Darken checker', inHead: true, bodyChecker: false });   /* ★기대 바뀜(S1-add ④·② · 지디): 체커 줄 «Checker» · «Show checker / Hide checker» · Effects 고르개 값 영어 */
   expect(await page.locator('#asset-bg-img-empty').count(), '★몸 «Show checker» 단추 걷음(빈 에셋 = 늘 체크 배경)').toBe(0);   /* ★기대 바뀜(S1-add ④·② · 지디): 체커 줄 «Checker» · «Show checker / Hide checker» · Effects 고르개 값 영어 */
   await expect(page.locator('#asset-checker-tone-on'), '★톤 엔드슬롯 보임').toBeVisible();
   await page.locator('#asset-checker-tone-on').click();
