@@ -696,6 +696,7 @@ export function applyFrameHAlignToChild(child, alignItems) {
       else if (alignItems === 'flex-end') { el.style.marginLeft = 'auto'; el.style.marginRight = '0px'; }
       else { el.style.marginLeft = ''; el.style.marginRight = ''; }
     }
+    globalThis.reapplyFixedFullBleed?.(el);   // #47 — Fixed(data-fb-w) 자리는 align-self 에서 읽는다 · 정렬 바꾸면 다시(키 없으면 무동작 · editor.js·prop-multisel 과 같은 문)
   };
   if (child.classList.contains('row')) {
     child.style.alignSelf = selfOf[alignItems] || '';
