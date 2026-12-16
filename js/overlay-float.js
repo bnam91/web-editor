@@ -83,7 +83,9 @@ export function _applyOverlayPos(posEl, x, y) {
 
 /* ★현빈 261123(t13E-07) — 섹션 직속 떠 있는 단위의 섹션 밖 크롭 값(--sec-clip)을 적는다. 식은 스티커와 한 벌(sticker-block.js _updateStickerSecClip).
    적는 때 = 움직임(_applyOverlayPos) · 크기 바뀜(아래 RO · bindFloatMoveDrag 에서 붙임) · 섹션 크기 바뀜(section-height.js). 켜고 끄기는 CSS(섹션 밖 보이기 · editor-blocks.css).
-   shortcut: 회전한 떠 있는 단위는 회전 전 상자로 inset 을 낸다(스티커만 polygon) — 회전 오버레이가 섹션 경계에 걸치면 선이 어긋날 수 있다 · 문제 되면 sticker 식을 넓힌다. */
+   ★#267·#268(T3-15590-04·05) — 돌린(transform 있는) 단위는 inset 이 아니라 polygon: clip-path 는 요소의 «돌기 전» 좌표에 걸려 같이 돈다 ⇒
+     섹션 사각형 네 귀를 요소 좌표로 옮겨(계산된 transform 의 역 · transform-origin 둘레) 그 꼴로 자른다(스티커 1013t2C2 와 같은 생각 · 회전만 아니라 아무 transform).
+     옛 «회전 전 상자 inset» = 섹션 밖 점은 남고(#267) 안쪽 점은 깎였다(#268). */
 function _secClip(posEl) {
   const sec = posEl?.parentElement;
   if (posEl?.dataset?.overlayBlock !== 'true' || !sec?.classList?.contains('section-block')) { posEl?.style?.removeProperty?.('--sec-clip'); return; }
@@ -91,8 +93,18 @@ function _secClip(posEl) {
      섹션 안에서 잘랐다 — 스티커는 고르면 크롭을 풀지만 오버레이는 고른 채로도 자른다(위 CSS). 안쪽 변은 음수 inset = 섹션 경계까지 넓힘.
      (열차 train/0913-a 전수 ft-overlay-corner-123 C·D · cmp-overlay F4 · w2c-1020t2 · scratch-layer-order L9b) */
   const x = posEl.offsetLeft, y = posEl.offsetTop, w = posEl.offsetWidth, h = posEl.offsetHeight, SW = sec.clientWidth, SH = sec.clientHeight;
-  if (!w || !h || (x >= 0 && y >= 0 && x + w <= SW && y + h <= SH)) { posEl.style.removeProperty('--sec-clip'); return; }
-  const v = `inset(${Math.round(-y)}px ${Math.round(x + w - SW)}px ${Math.round(y + h - SH)}px ${Math.round(-x)}px)`;
+  const cs = getComputedStyle(posEl), m = cs.transform && cs.transform !== 'none' ? new DOMMatrix(cs.transform) : null;
+  let v;
+  if (w && h && m && !m.isIdentity) {
+    const [ox, oy] = cs.transformOrigin.split(' ').map(parseFloat), inv = m.inverse(), r1 = (n) => Math.round(n * 10) / 10;
+    const box = [[0, 0], [w, 0], [w, h], [0, h]].map(([a, b]) => m.transformPoint(new DOMPoint(a - ox, b - oy))).map((p) => [p.x + ox + x, p.y + oy + y]);   // 보이는 네 귀(섹션 좌표)
+    if (box.every(([X, Y]) => X >= 0 && Y >= 0 && X <= SW && Y <= SH)) { posEl.style.removeProperty('--sec-clip'); return; }
+    const pt = (X, Y) => { const p = inv.transformPoint(new DOMPoint(X - x - ox, Y - y - oy)); return `${r1(p.x + ox)}px ${r1(p.y + oy)}px`; };   // 섹션 좌표 → 요소 좌표
+    v = `polygon(${pt(0, 0)}, ${pt(SW, 0)}, ${pt(SW, SH)}, ${pt(0, SH)})`;
+  } else {
+    if (!w || !h || (x >= 0 && y >= 0 && x + w <= SW && y + h <= SH)) { posEl.style.removeProperty('--sec-clip'); return; }
+    v = `inset(${Math.round(-y)}px ${Math.round(x + w - SW)}px ${Math.round(y + h - SH)}px ${Math.round(-x)}px)`;
+  }
   if (posEl.style.getPropertyValue('--sec-clip') !== v) posEl.style.setProperty('--sec-clip', v);   // 같은 값이면 안 씀(섹션 감시자 헛쓰기 → 자동저장 안 깨움 · 스티커 식과 같은 규약)
 }
 if (typeof window !== 'undefined') window._overlaySecClip = _secClip;   // section-height.js 섹션 크기 바뀜 때(스티커 식 아님 — 섹션 사각형으로 자름)
