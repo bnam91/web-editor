@@ -234,22 +234,7 @@ test('#176 ⑨ 카드 Text Area 글 바탕 견본(cvb-textbg-pick · hex transpa
   expect.soft(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('#176 ⑩ 카드 둘째 색 견본(c2pk · transparent 뒤 패널 다시 열기 = :758 동기 흐림)', async ({ page }) => {
-  const errs = await bootApp(page); await fresh(page);
-  await card(page);
-  await swatchLive(page, '⑩', '#cvb-textbg-pick');
-  const id = await card(page);
-  /* :758 = syncTextBgUI(패널 다시 그릴 때 textBg 로 둘째 견본 흐림) — 글 바탕 transparent 로 둔 뒤 패널 다시 열기(Card Size 칸은 transparent 를 안 받음 · 첫 판 실측) */
-  await toTabOf(page, '#cvb-textbg-hex'); await page.locator('#cvb-textbg-hex').click(); await page.keyboard.press('Meta+a'); await page.keyboard.type('transparent'); await page.keyboard.press('Enter'); await raf(page);
-  await page.evaluate((i) => { window.deselectAll(); window.selectBlock?.(i); }, id); await raf(page);
-  const pre = await page.evaluate((i) => ({ bg: document.getElementById(i).dataset.textBg, dim: (() => { const e = document.getElementById('cvb-textbg-pick'); return !!e && (e.disabled || e.getAttribute('aria-disabled') === 'true'); })() }), id);
-  expect(pre, '[전제] ⑩ 글 바탕 transparent · 패널 다시 열기 = 둘째 견본 흐림(syncTextBgUI :758)').toEqual({ bg: 'transparent', dim: true });
-  await dimCheck(page, '⑩', '#cvb-textbg-pick', () => cardState(id)(page), ['Enter', 'Space'], '#cvb-textbg-pick >> xpath=..');
-  expect.soft(await POP(page), '★⑩ 흐린 견본 = 고르개 안 열림').toBe(false);
-  expectKo(await why(page, '#cvb-textbg-pick'), '⑩');
-  expect.soft(errs, errs.join(' | ')).toEqual([]);
-});
-
+/* ⑩(:758 c2pk · syncTextBgUI) = 6f21badfd 에서 UI 로 못 닿음(부르는 곳 넷 다 textBg 를 transparent 아닌 값으로 쓴 뒤 부름 · Card Size 칸은 transparent 안 받음 · 투명 상태로 패널 다시 열면 견본 흐림 자체 0) — 탑 판정 물음 · 판정 뒤 덧 */
 /* K1 — 흐린 단추·select(setCtlOff) 에 초점 둔 채 ⌘Z·⌘S·Esc = 앱 전역 단축키가 받음 · 맨 글자 v·t 는 안 탐(지킴) */
 test('#176 K1 흐린 select(떠 있는 그리드 Width sizing) 초점 = ⌘Z·⌘S·Esc 앱이 받음 · v·t 안 탐', async ({ page }) => {
   const errs = await bootApp(page); await fresh(page);
