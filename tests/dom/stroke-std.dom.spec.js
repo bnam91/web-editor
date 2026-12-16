@@ -232,7 +232,7 @@ test('S6b table — 머리 없음 · 선 토글 넷 = 슬롯 · 굵기 = 외곽�
   const errs = await bootApp(page);
   const id = await openNew(page, 'window.addTableBlock()', '.table-block', 'showTableProperties');
   await page.waitForSelector('#tbl-outerw-number', { state: 'attached' });
-  const r = await page.evaluate(() => ({ head: !!document.getElementById('tbl-stroke-on'), toggles: [...document.querySelectorAll('#panel-right [data-slot-kind="edge-select"] .ui-edge-btn')].length === 10 ? [true, true, true, true] : [false]   /* ★기대 바뀜(단계 4 · 시안 12): 옛 토글 넷 → edge-select 단추 10(묶음 4 + 변 6) */, align: [document.getElementById('tbl-stroke-align').value, document.getElementById('tbl-stroke-align').getAttribute('aria-disabled')] }));
+  const r = await page.evaluate(() => ({ head: !!document.getElementById('tbl-stroke-on'), toggles: [...document.querySelectorAll('#panel-right [data-slot-kind="edge-select"] .ui-edge-btn')].length === 11 ? [true, true, true, true] : [false]   /* ★기대 바뀜(#210 T1-15360-7-2 jihye 10e394c97 · 표 «위·아래만» 프리셋 outer-y 덧 = edge-select 단추 10 → 11) */   /* ★기대 바뀜(단계 4 · 시안 12): 옛 토글 넷 → edge-select 단추 10(묶음 4 + 변 6) */, align: [document.getElementById('tbl-stroke-align').value, document.getElementById('tbl-stroke-align').getAttribute('aria-disabled')] }));
   await fillChange(page, '#tbl-outerw-number', '4');
   const w4 = await page.evaluate((id) => [document.getElementById(id).dataset.outerWidth, document.getElementById(id).style.getPropertyValue('--tbl-outer-w')], id);
   await fillChange(page, '#tbl-outerw-number', '0');
