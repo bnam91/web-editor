@@ -103,7 +103,7 @@ async function judge(page, targets = Object.values(T)) {
       if (held(sel, got[i])) return;
       const want = [...live].some((k) => T[k] === t) ? '산' : '흐림', g = got[i];
       if (g.st !== want) bad.push(`${t} ${sel}: ${g.st}(기대 ${want})`);
-      else if (want === '흐림' && !(g.aria === 'true' && (sel === '[data-align-text-chain]' ? /^Can't change when the target is (the grid block|all cells|a row|a column|a cell)$/.test(g.title) : /못 바꿔요(?: — «[^»]+»에서 바꿔요)?$/.test(g.title)) && (g.title.length <= 40 || sel === '#grd-cellpady-number' || sel === '[data-align-text-chain]'))) bad.push(`${t} ${sel}: 흐림 까닭 aria=${g.aria} title=«${g.title}»`);
+      else if (want === '흐림' && !(g.aria === 'true' && /^Can't change when the target is (the grid block|all cells|a row|a column|a cell)(?: — change it in [A-Z][a-z ]+)?$/.test(g.title))) bad.push(`${t} ${sel}: 흐림 까닭 aria=${g.aria} title=«${g.title}»`);   /* ★기대 바뀜(#322 · f8): 칸·절째·사슬 흐림 title = 한 영어 글 · 꼴은 정규식이 못박음(옛 40자 한도 = 한글 글 몫) */
       else if (want === '산' && g.aria === 'true' && sel !== '#grd-app-eye') bad.push(`${t} ${sel}: 산 칸인데 aria-disabled`);
     });
   }
@@ -334,9 +334,9 @@ test('T8b 대상 = 칸 — 흐름 정렬 6 은 다 흐림(블럭 몫)', async ({
   expect(errs).toEqual([]);
 });
 /* ── T9 ② U9 — 대상이 옮겨 간 칸은 흐림 title 이 «어디서 바꾸나» 를 말한다 ── */
-test('T9 «그리드 블럭» 에서 흐린 위아래 여백 = «모든 칸»에서 바꿔요', async ({ page }) => {
+test('T9 «그리드 블럭» 에서 흐린 위아래 여백 = «All cells» 에서 바꿔요', async ({ page }) => {
   const errs = await scene(page, { addr: null });
-  await expect(page.locator('#grd-cellpady-number')).toHaveAttribute('title', /«모든 칸»에서 바꿔요/);
+  await expect(page.locator('#grd-cellpady-number')).toHaveAttribute('title', /— change it in All cells$/);   // ★기대 바뀜(#322 · f8): 꼬리 영어
   expect(errs).toEqual([]);
 });
 

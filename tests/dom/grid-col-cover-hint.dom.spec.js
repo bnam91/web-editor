@@ -122,7 +122,7 @@ for (const [name, cells, colDef] of [['A 전부 덮임', ALL_DIFF, COL_DEF], ['C
     const r = await page.evaluate(() => { const e = document.getElementById('grd-cellall-radius'); return e && { off: (e.disabled || e.getAttribute('aria-disabled') === 'true'), title: e.title || e.closest('[title]')?.title || '' }; });   // ★기대 바뀜(301138ad3 S1 ③④ 흐린 글·숫자 칸 = readOnly + aria-disabled · isFieldOff 꼴 · 지디 판 · 탑 261215)
     expect(r, '[전제] 모서리 칸 있음').not.toBeNull();
     expect(r.off, '열 대상 = 흐림').toBe(true);
-    expect(r.title, '일반 까닭 그대로').toContain('대상이 «열»이면 못 바꿔요');
+    expect(r.title, '일반 까닭 그대로').toContain("Can't change when the target is a column");   // ★기대 바뀜(#322 · f8): 흐림 글 영어
     expect(r.title.includes('이 열은 칸마다 값이 있어요'), '덮임 까닭 아님').toBe(false);
     expect(errs, errs.join('\n')).toEqual([]);
   });

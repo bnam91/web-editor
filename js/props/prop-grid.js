@@ -4155,12 +4155,11 @@ function _grdRefreshSummary(block, addr, host = null) {
  * ★대상은 블럭 id 별 Map(메모리 · 저장 0 · 1-9) — 다시 그려도 유지 · 명시 null 재선택·추론 바뀜(블럭↔칸)이면 풀림. */
 const _grdScopeFilter = new Map();   // ★② 1-9 — 열쇠 = block.id(⌘Z 가 노드를 갈아 끼워도 대상 되찾음 · 옛 WeakMap(노드))
 const _GRD_SCOPE_MAP = { line: ['cell'], col: ['block', 'col'], row: ['row'] };
-const _GRD_TARGET_NAME = { block: 'Grid block', all: 'All cells', row: '행', col: '열', cell: '칸' };
 const _GRD_TARGET_EN = { block: 'the grid block', all: 'all cells', row: 'a row', col: 'a column', cell: 'a cell' };   // bt2 T6 — 대상 흐림이 «나» 모드 흐림을 이길 때 글(LABEL-DISAMBIG TV35)
 /** html 이 있을 때만 스코프 표식 래퍼로 싼다(빈 문자열은 빈 문자열 — 틀이 빈 절을 숨긴다). */
 const _grdScopeWrap = (scope, html) => (String(html || '').trim() ? `<div data-scope="${scope}">${html}</div>` : '');
 const _grdScopesOf = (v) => { const p = String(v || '').split(/\s+/).filter(Boolean); return p.length === 1 && _GRD_SCOPE_MAP[p[0]] ? _GRD_SCOPE_MAP[p[0]] : p; };   // ★② U8 ① — 옛 낱말(line·col·row) 맵 = 홀로 쓴 옛 표식만 · 새 목록(«all row col» 등)은 그대로(옛: col → block col 이 새 목록에도 먹어 블럭 대상에서 모든 칸 칸이 삶 · ②시험 d676fc21e)
-const _GRD_DIM_TO = { 'grd-cellpady-number': ['block', '모든 칸'] };   // ★② U9(대성 판정 12-09) — 대상 이사(B → A · 시안 13678) 칸 = 흐림 title 에 «어디서 바꾸나» 짧게
+const _GRD_DIM_TO = { 'grd-cellpady-number': ['block', 'All cells'] };   // ★② U9(대성 판정 12-09) — 대상 이사(B → A · 시안 13678) 칸 = 흐림 title 에 «어디서 바꾸나» 짧게
 const _GRD_ID_SCOPE = { 'grd-app-eye': 'block all cell', 'grd-stroke-on': 'block all' };   // ★② U8 ② — Stroke 머리 켬/끔(공용 strokeHeadToolsHTML 단추) = B A(DESIGN-② §2 표 · ②시험 d676fc21e)   // ★② U5 ③ — 공용 머리 단추(appearanceHeadToolsHTML)라 마크업에 표식 못 닮 → id 로(시안 13678 B A K)
 function _grdTargetHtml(target, opts) {
   return `
@@ -4169,7 +4168,7 @@ function _grdTargetHtml(target, opts) {
 }
 function _grdApplyTarget(target) {
   if (!propPanel || typeof propPanel.querySelectorAll !== 'function') return;
-  const why = `대상이 «${_GRD_TARGET_NAME[target] || target}»이면 못 바꿔요`;
+  const why = `Can't change when the target is ${_GRD_TARGET_EN[target] || target}`;   // #322 — 칸·절째·사슬 한 글(영어 · 한 패널 한 말)
   propPanel.querySelectorAll('.prop-section[data-sec]').forEach((secEl) => {
     if (secEl.parentElement?.closest('.prop-section[data-sec]')) return;   // 겉 절만 돈다(묶음 몸 절은 겉이 같이 셈)
     const def = secEl.dataset.sec === 'content' ? ['cell'] : ['block'];
@@ -4181,11 +4180,11 @@ function _grdApplyTarget(target) {
       const ok = (_GRD_ID_SCOPE[el.id] ? _grdScopesOf(_GRD_ID_SCOPE[el.id]) : tag && secEl.contains(tag) ? _grdScopesOf(tag.dataset.scope) : def).includes(target);
       if (ok) return;
       off++;
-      const to = _GRD_DIM_TO[el.id], w = to && to[0] === target ? `${why} — «${to[1]}»에서 바꿔요` : why;
+      const to = _GRD_DIM_TO[el.id], w = to && to[0] === target ? `${why} — change it in ${to[1]}` : why;
       if (!isFieldOff(el)) { setFieldOff(el, true); el.title = w; el.dataset.grdDim = ''; }
       /* bt2 T6(지디 판 261215) — 정렬 줄 사슬은 «나» 모드면 aria-disabled 만(«Only in Children mode») → isFieldOff 가 «이미 막힘»으로 건너뛰어 대상 흐림을 못 받았음.
          대상(칸 등)이 못 받는 자리면 그 까닭이 이김 = hf 0.9.14.1 과 같은 꺼짐(disabled + grdDim) · 글 = 대상 까닭 · 다른 aria-disabled 칸(제 까닭 있는 칸)은 그대로(골든 무변 · 실측 49 줄 → 사슬 7 줄) */
-      else if (el.hasAttribute('data-align-text-chain') && !el.disabled) { setFieldOff(el, true); el.title = `Can't change when the target is ${_GRD_TARGET_EN[target] || target}`; el.dataset.grdDim = ''; }
+      else if (el.hasAttribute('data-align-text-chain') && !el.disabled) { setFieldOff(el, true); el.title = why; el.dataset.grdDim = ''; }
     });
     if (n && off === n) { secEl.setAttribute('aria-disabled', 'true'); secEl.dataset.grdDim = ''; secEl.title = why; }
   });
