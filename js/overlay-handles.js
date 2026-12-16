@@ -375,7 +375,10 @@ function _onHandleMouseDown(e, ss, dir) {
   /* ★NEW-현빈QA-NESTED-FRAME-WIDTH-CAP-01 ⒜(현빈 261110) — 상한은 «섹션 직속» 프레임만(섹션 안쪽 폭 · 옛 그대로). 프레임 «안» 프레임은 상한 없음 —
      부모를 넘는 부분은 부모가 자른다(피그마 clip 꼴 · .frame-block overflow:hidden · 부모 크기 무변). CSS max-width:100% 도 아래 onMove 가 그 프레임에서만 푼다. */
   const _nestParent = ss.parentElement?.closest('.frame-block:not([data-text-frame])') || null;
-  const maxW = _nestParent ? Infinity : (secInner ? Math.round(secInner.clientWidth - paddingH) : 860);
+  /* #252 — 블록배경 틀(data-grid-bbg · 섹션 직속) 안 새 그리드 호스트 = 틀이 섹션 안쪽 폭일 때 그 안쪽(틀 좌우 패딩 빼고 · 풀블리드 음수 마진 더함)까지 · 틀 밖으로 못 나감 */
+  const _bw = ss.parentElement?.dataset?.gridBbg === '1' && secInner && ss.parentElement.parentElement === secInner ? getComputedStyle(ss.parentElement) : null;
+  const maxW = _bw ? Math.round(secInner.clientWidth - paddingH - parseFloat(_bw.paddingLeft) - parseFloat(_bw.paddingRight) - parseFloat(_bw.marginLeft) - parseFloat(_bw.marginRight))
+    : _nestParent ? Infinity : (secInner ? Math.round(secInner.clientWidth - paddingH) : 860);
 
   // fullWidth 프레임(stack 모드, 자동 높이)은 핸들로 높이 조절 안 함 — 자식이 결정.
   const isFullWidth = ss.dataset.fullWidth === 'true';
