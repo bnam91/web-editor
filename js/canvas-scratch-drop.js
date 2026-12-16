@@ -187,8 +187,10 @@ function _classifyDrop(clientX, clientY) {
      ★안 고른 프레임은 속이 포인터를 안 받아(.frame-block:not(.selected) *) elementFromPoint 가 호스트를 집는다 → 칸 사각형으로 찾는다(위 슬라이드 칸과 같은 꼴) · 칸 사이 틈 = 칸 0 → 옛 길 */
   let fgCell = hit.closest('.frame-block[data-grid-cell="true"]');
   if (!window.isFrameGridCell?.(fgCell)) {
-    const fgHost = hit.closest('.frame-block[data-layout="grid"]');
-    fgCell = fgHost ? [...fgHost.children].find((k) => { if (!window.isFrameGridCell?.(k)) return false; const r = k.getBoundingClientRect(); return clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom; }) || null : null;
+    /* #143 덧·#351 덧 — 그리드가 부모 frame·블럭 배경 틀(data-grid-bbg) 안이면 안 고른 그 틀이 속 포인터를 다 막아 hit = 그 틀(그리드 호스트의 «조상»)
+       → 위로만 찾던 closest 가 칸을 못 봐 섹션 몸 새 에셋으로 갔다. 점을 품은 가장 가까운 frame 아래 칸 중 점 품은 가장 안쪽(문서 뒤 것) 칸. */
+    const fgFrame = hit.closest('.frame-block');
+    fgCell = fgFrame ? [...fgFrame.querySelectorAll('.frame-block[data-grid-cell="true"]')].filter((k) => { if (!window.isFrameGridCell?.(k)) return false; const r = k.getBoundingClientRect(); return clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom; }).pop() ?? null : null;
   }
   if (fgCell && fgCell.closest('#canvas-scaler')) {
     /* #143b(지디 판) — 칸 안 «에셋 위» = 그 에셋 그림 바꿈(케이스 A 와 같은 replace · 테두리 포함) · 칸 속도 포인터를 안 받아(칸 안 고름) 케이스 A 가 못 봤다 · 고름 상관 0
