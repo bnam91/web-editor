@@ -4248,8 +4248,13 @@ function _frameStripSync(t, fr) {
     });
     ov.appendChild(_fsEl);
   }
-  const r = top.getBoundingClientRect();
-  Object.assign(_fsEl.style, { display: '', left: r.left + 'px', top: (r.top - FRAME_STRIP_PX) + 'px', width: r.width + 'px', background: 'transparent' });
+  const r = top.getBoundingClientRect(), y0 = r.top - FRAME_STRIP_PX;
+  /* 손잡이 자리면 띠 안 세움(네갭) — 캔버스 안 블럭 손잡이(.block-resize-handle 등)는 이 층 «아래»라 z 만으로는 못 지킨다 */
+  for (const h of document.querySelectorAll('#canvas [class*="handle"], #ss-handles-overlay [class*="handle"]')) {
+    const hr = h.getBoundingClientRect();
+    if (hr.width && hr.height && hr.right > r.left && hr.left < r.right && hr.bottom > y0 && hr.top < r.top) { _frameStripHide(); return; }
+  }
+  Object.assign(_fsEl.style, { display: '', left: r.left + 'px', top: y0 + 'px', width: r.width + 'px', background: 'transparent' });
   _fsFrame = top;
 }
 if (typeof document !== 'undefined') document.addEventListener('wheel', _frameStripHide, { capture: true, passive: true });
