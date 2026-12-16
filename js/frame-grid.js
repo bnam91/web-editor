@@ -1205,7 +1205,8 @@ function _onCellPickPress(e) {
   _pickSwallow = false;
   const cur = window._activeFrame;
   const tog = e.metaKey || e.ctrlKey;
-  if (!e.shiftKey && !tog) { if (e.target?.closest?.('#canvas-area, #canvas')) { _picks().forEach(k => k.classList.remove(PICK)); _rangeRectSync(); } return; }
+  if (!e.shiftKey && !tog) { if (e.button === 2 && e.target?.closest?.('.' + PICK)) return;   // #251 — 범위 안 칸 우클릭 = 범위 그대로(메뉴가 범위 통째 · Sheets 꼴) · 범위 밖 우클릭은 아래서 풂
+    if (e.target?.closest?.('#canvas-area, #canvas')) { _picks().forEach(k => k.classList.remove(PICK)); _rangeRectSync(); } return; }
   if (e.button !== 0 || !isFrameGridCell(cur) || !cur.classList.contains('selected') || cur.querySelector('.selected')) return;   // 칸 «자신»이 고름(잎)일 때만 — 칸 안 블럭을 고른 채면 칸에도 .selected 가 붙어 있어(block-drag.js:188-199) 새던 것(S6 · 대성 261209)
   /* PARITY 22(미카사 131 · 지디 261209 · 엑셀·Figma 꼴) — «칸»을 고른 채(블럭 고름 아님) 같은 그리드 다른 칸 누름: ⇧ = 앵커(고른 칸)~누른 칸 직사각형 범위(합친 칸 걸치면 넓힘 = _rangeMark 같은 셈) · ⌘ = 그 칸 하나 더함/뺌
      누른 자리가 칸 빈 곳이든 칸 안 블럭 위든 같음 · 12248 #9 = 블럭 고름 때 그대로(⇧ = 블럭 다중) · 칸 고름 때만 범위(PARITY 22 · 지디 13617 엑셀처럼 · 대성 261209 판) */

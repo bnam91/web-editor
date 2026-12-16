@@ -3835,7 +3835,7 @@ function bindFrameDropZone(ss) {
   ss.addEventListener('contextmenu', e => {
     if (e.target.closest?.('.frame-block:not([data-text-frame])') !== ss) return;
     // «집는다» = 클릭과 같은 단일 선택(위 click 의 일반 갈래와 같은 줄들) — 메뉴가 무엇을 향하는지 화면에 보이게
-    if (!ss.classList.contains('selected')) {
+    if (!ss.classList.contains('selected') && !ss.classList.contains('fg-cell-selected')) {   // #251 — 고른 칸 범위 안 칸 우클릭 = 범위 그대로(Sheets 꼴 · 메뉴가 범위 통째)
       window.deselectAll?.();
       const parentSec = ss.closest('.section-block');
       if (parentSec) { parentSec.classList.add('selected'); window.syncLayerActive?.(parentSec); }
