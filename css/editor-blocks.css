@@ -1471,11 +1471,12 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
   table-layout: fixed;
   color: #222;
 }
-.tb-table thead th { font-weight: 600; font-size: var(--tbl-header-size, inherit); }
+.tb-table thead th { font-weight: 600; font-size: var(--tbl-header-size, inherit); font-family: var(--tbl-header-font, inherit); }   /* #217 헤더 글꼴(없음 = 표 글꼴 상속 = 옛) */
 /* ★G6(현빈 2026-10-03 「테이블 헤더가 어두워지면 텍스트도 자동으로 밝아지게」) — --tbl-header-fg 는
    js/canvas-contrast.js syncTableHeaderTone 만 쓴다(헤더 배경이 어둡고 글자색이 «미지정»일 때 #f2f2f2, 아니면 걷음).
    없으면 지금과 같은 --tbl-text-color. stripe·borderless 의 thead 규칙도 같은 변수를 먼저 본다. */
-.table-block .tb-table thead th { color: var(--tbl-header-fg, var(--tbl-text-color, inherit)); }
+/* #217 — 사용자 헤더 글자색(--tbl-header-color · 키 headerColor)이 G6 자동 값보다 먼저 · 없으면 옛 그대로 */
+.table-block .tb-table thead th { color: var(--tbl-header-color, var(--tbl-header-fg, var(--tbl-text-color, inherit))); }
 
 /* 기본 스타일 (first-col-bold 프리셋은 기본 룩 + 첫 칼럼만 볼드 — 기본 셀룰 그대로 재사용) */
 .table-block[data-style="default"] .tb-table th,
@@ -1543,7 +1544,7 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
   text-align: center;
   vertical-align: middle;
 }
-.table-block[data-style="stripe"] .tb-table thead th { background: var(--tbl-header-bg, var(--ui-border)); color: var(--tbl-header-fg, var(--tbl-text-color, #fff)); font-weight: 600; }
+.table-block[data-style="stripe"] .tb-table thead th { background: var(--tbl-header-bg, var(--ui-border)); color: var(--tbl-header-color, var(--tbl-header-fg, var(--tbl-text-color, #fff))); font-weight: 600; }
 .table-block[data-style="stripe"] .tb-table tbody tr:nth-child(even) td { background: #f7f7f7; }
 
 /* 보더리스 스타일 */
@@ -1555,7 +1556,10 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
   text-align: center;
   vertical-align: middle;
 }
-.table-block[data-style="borderless"] .tb-table thead th { background: var(--tbl-header-bg, transparent); font-weight: 600; color: var(--tbl-header-fg, var(--tbl-text-color, var(--ui-text-dim))); }
+.table-block[data-style="borderless"] .tb-table thead th { background: var(--tbl-header-bg, transparent); font-weight: 600; color: var(--tbl-header-color, var(--tbl-header-fg, var(--tbl-text-color, var(--ui-text-dim)))); }
+/* #218 — 헤더 밑줄 끔(키 headerLine=false) = 머리줄 끝 줄 밑 · 본문 첫 줄 위 선 0(border-collapse 라 둘 다) */
+.table-block[data-header-line="false"] .tb-table thead > tr:last-child > th { border-bottom: none !important; }
+.table-block[data-header-line="false"] .tb-table thead + tbody > tr:first-child > td { border-top: none !important; }
 /* 0.9.14 표 7단계 — 블럭 세로 정렬(dataset.cellVAlign · 없으면 위 테마 규칙의 middle 그대로) · 칸 인라인(칸 패널)이 이긴다 */
 .table-block[data-cell-v-align="top"] .tb-table th, .table-block[data-cell-v-align="top"] .tb-table td { vertical-align: top; }
 .table-block[data-cell-v-align="bottom"] .tb-table th, .table-block[data-cell-v-align="bottom"] .tb-table td { vertical-align: bottom; }

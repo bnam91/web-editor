@@ -358,6 +358,7 @@ export function showTableProperties(block) {
   const curLineAlpha   = parseAlphaFromColor(curLineColor);
   const curHeaderBg    = block.dataset.headerBg    || _tblTok('--preset-table-header-bg', '#f0f0f0');
   const curHeaderAlpha = parseAlphaFromColor(curHeaderBg);
+  const curHeaderColor = block.dataset.headerColor || block.dataset.textColor || _tblTok('--preset-table-text', '#222222');
   const curTextColor   = block.dataset.textColor   || _tblTok('--preset-table-text', '#222222');
   const curTextAlpha   = parseAlphaFromColor(curTextColor);
   const curFontFamily  = block.dataset.fontFamily  || '';
@@ -538,14 +539,16 @@ export function showTableProperties(block) {
       /* C7 13320(현빈 · 지디 · 탑) — Fill 사본 → 공용 fillSectionHTML: 글자색 = 표준 칠 줄(칸 id tbl-text·배선 무변 · 눈 = 곧 지원 · − 막힘 = 글자가 안 보임) · 헤더 배경 = 아래 슬롯(.tbl-header-ctl·id tbl-header-bg 무변)
          칼럼 색(colored 표 전용 · 사본에만 있던 칸) = Component(special 「Column Colors」 · id tbl-col-bg/fg-N·배선 무변 · 자리만) */
       sec('fill', fillSectionHTML({ prefix: 'tbl-fill', std: true, removeWhy: '글자가 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'tbl-text', hex: _rgbToHex(curTextColor), alpha: curTextAlpha }),
-        slotsBelow: `<div class="ui-fill-slot tbl-header-ctl" data-slot="below" data-slot-kind="header-bg" style="display:${curShowHeader ? '' : 'none'}">
-        <div class="prop-color-row">
-          <span class="prop-label">헤더 배경</span>
-          ${colorFieldHTML({ idPrefix: 'tbl-header-bg', hex: _rgbToHex(curHeaderBg), alpha: curHeaderAlpha })}
-        </div>
-      </div>` }), { std: true, fold: _f6 ? 'open' : undefined }),   // F6-a 128 — 머리 공용 접기(fill_v1.11)
-      sec('special', `    <div class="tbl-header-ctl" style="display:${curShowHeader ? '' : 'none'}" title="0 = 본문 크기 상속">${layoutSlotNumberHTML({ id: 'tbl-header-size-number', label: '헤더 크기', min: 0, max: 60, value: curHeaderSize })}</div>   <!-- C7 13320·13073 T1 — 둘째 글 크기 = Component · id·범위·키 headerSize 무변 · 헤더 끄면 숨김 그대로 -->
-    ${curStyle === 'colored' ? `
+        }), { std: true, fold: _f6 ? 'open' : undefined }),   // F6-a 128 — 머리 공용 접기(fill_v1.11)
+      /* #217+#218 T1-15360-7-9·7-10(COMP-T1-TRIAGE · 브릿지 Tail 꼴) — 헤더 칸을 한 절 «Header» 로: 크기 · Header fill(Fill 절 밑 슬롯에서 옮김 · id·키 무변) · 글자색 · 글꼴 · 밑줄 · 헤더 끄면 절 안 칸 숨김 그대로 */
+      sec('special', `<div class="tbl-header-ctl" style="display:${curShowHeader ? '' : 'none'}">
+    <div title="0 = 본문 크기 상속">${layoutSlotNumberHTML({ id: 'tbl-header-size-number', label: '헤더 크기', min: 0, max: 60, value: curHeaderSize })}</div>
+    <div class="prop-color-row"><span class="prop-label">Header fill</span>${colorFieldHTML({ idPrefix: 'tbl-header-bg', hex: _rgbToHex(curHeaderBg), alpha: curHeaderAlpha })}</div>
+    <div class="prop-color-row"><span class="prop-label">Text color</span>${colorFieldHTML({ idPrefix: 'tbl-header-text', hex: _rgbToHex(curHeaderColor), alpha: parseAlphaFromColor(curHeaderColor) })}</div>
+    <div class="prop-row"><span class="prop-label">Font</span><select class="prop-select" id="tbl-header-font">${TBL_FONTS.map(([v, n]) => `<option value="${v}"${(block.dataset.headerFont || '') === v ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
+    <label class="ui-check"><input type="checkbox" id="tbl-header-line"${block.dataset.headerLine === 'false' ? '' : ' checked'}><span>Underline</span></label>
+  </div>`, { title: 'Header' }),
+      curStyle === 'colored' ? sec('special', `
       <div id="tbl-col-colors-section">
       ${Array.from({ length: colCount }, (_, i) => `
         <div class="prop-row" style="gap:4px;">
@@ -560,7 +563,7 @@ export function showTableProperties(block) {
                  style="width:32px;height:24px;padding:0;border:1px solid #333;background:transparent;cursor:pointer;">
         </div>
       `).join('')}
-      </div>` : ''}`, { title: 'Column Colors' }),
+      </div>`, { title: 'Column Colors' }) : null,
       /* ★표준 Stroke 부품(현빈 261123 · 8910 strokestd2 12 · 지디 판정) — 머리 ＋/− 안 그림 · ★켬/끔 정본 = 옛 선 토글 넷(edge-select 슬롯 · 단계 4 에서 10단추로)
          표준 칸 = 선 색 + 굵기(외곽두께 1~6 · 하한 1 그대로) · 위치 = 가운데 막힘(.tb-table border-collapse:collapse = 선이 경계 가운데 · editor-blocks.css 실측) · 옛 id 지킴 */
       sec('stroke', strokeSectionHTML({ prefix: 'tbl-stroke', pop: { why: STROKE_POP_WHY.css, styleWhy: STROKE_POP_WHY.soon }, color: _rgbToHex(curLineColor), alpha: curLineAlpha, width: curOuterW, maxWidth: 6, minWidth: 1, align: 'center', canAlign: false,
@@ -858,6 +861,22 @@ export function showTableProperties(block) {
   });
 
   /* 폰트 — CSS var --tbl-font-family */
+  /* #217+#218 — 헤더 글자색 · 글꼴 · 밑줄 = 헤더(thead)만(키 headerColor·headerFont·headerLine · 변수 --tbl-header-color·--tbl-header-font · 기본 = 없음 = 옛 바이트) */
+  wireColorField('tbl-header-text', {
+    initialAlpha: parseAlphaFromColor(curHeaderColor),
+    onApply: (c) => { block.dataset.headerColor = c; block.style.setProperty('--tbl-header-color', c); },
+    onCommit: () => window.pushHistory?.(),
+  });
+  document.getElementById('tbl-header-font').addEventListener('change', e => {
+    const v = e.target.value || '';
+    if (v) { block.dataset.headerFont = v; block.style.setProperty('--tbl-header-font', v); }
+    else { delete block.dataset.headerFont; block.style.removeProperty('--tbl-header-font'); }
+    window.pushHistory?.();
+  });
+  document.getElementById('tbl-header-line').addEventListener('change', e => {
+    if (e.target.checked) delete block.dataset.headerLine; else block.dataset.headerLine = 'false';
+    window.pushHistory?.();
+  });
   document.getElementById('tbl-font-family').addEventListener('change', e => {
     const v = e.target.value || '';
     block.dataset.fontFamily = v;
@@ -871,6 +890,7 @@ export function showTableProperties(block) {
 window.showTableProperties = showTableProperties;
 
 /* ══ 단계 4 — 표 edge-select 어댑터(§4c 실측 11a67a399) ══ 변 ↔ 옛 키(넷 다 기본 켬 · 'false' 만 끔): inner-v = showVLines · inner-h = showHLines · left+right = showOuterX · top+bottom = showOuterY */
+const TBL_FONTS = [['', '기본'], ["'Pretendard', sans-serif", 'Pretendard'], ["'Noto Sans KR', sans-serif", 'Noto Sans KR'], ["'Spoqa Han Sans Neo', sans-serif", 'Spoqa Han Sans'], ["'Inter', sans-serif", 'Inter'], ["'Roboto', sans-serif", 'Roboto'], ["'Helvetica Neue', sans-serif", 'Helvetica'], ['Georgia, serif', 'Georgia'], ["'Times New Roman', serif", 'Times'], ['monospace', 'Monospace']];   // 헤더 글꼴(tbl-header-font · 키 headerFont) — 본문 tbl-font-family 목록과 같은 값 · shortcut: 본문 줄은 #213(f3) 이 공용 Font 피커로 바꾸는 중이라 안 묶음, #213 들어온 뒤 헤더도 같은 피커로
 const TBL_EDGES = ['top', 'right', 'bottom', 'left', 'inner-h', 'inner-v'];
 const TBL_EDGE_LINKS = [['left', 'right'], ['top', 'bottom']];
 const TBL_EDGE_KEYS = [['showVLines', 'inner-v'], ['showHLines', 'inner-h'], ['showOuterX', 'left'], ['showOuterY', 'top']];
