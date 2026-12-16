@@ -55,10 +55,14 @@ test('AS2 frame 모서리 숫자 칸 — 20 → dataset.radius 20 · borderRadiu
   await setNum(page, 999);
   /* #307 ↔ #246 지디 ⓒ 기대 갈음(탑 261216 · s0fill fce8426e6 · 165899445 «260 잘림» 갈음): 쳐 넣는 값·저장 = 상한 0 · 그림은 CSS 가 짧은 변 반에서 멈춤 */
   expect([await page.inputValue('#ss-radius-num'), (await frameEl(page)).r], '999 → 저장 999(자름 0 · ⓒ)').toEqual(['999', '999']);
-  const hit = await page.evaluate(() => { const f = document.querySelector('#canvas .frame-block.selected'); f.scrollIntoView({ block: 'center' }); const r = f.getBoundingClientRect(), s = Math.min(r.width, r.height);
-    const at = (x, y) => { const e = document.elementFromPoint(x, y); return !!e && (e === f || f.contains(e)); };
-    return { corner: at(r.left + s * 0.1, r.top + s * 0.1), center: at(r.left + r.width / 2, r.top + r.height / 2), short: Math.round(s) }; });
-  expect(hit, `그림 반경 = 짧은 변 반(${hit.short}/2 · CSS 멈춤) · 모서리 안쪽 10% 점 = 밖 · 가운데 = 안`).toEqual({ corner: false, center: true, short: hit.short });
+  /* 그림 반경 = 짧은 변 반 «끼워» 잼(네갭 261216): 모서리 원 반경 R 이면 대각 점 a·(1,1) 은 a < R(1−1/√2)≈0.293R 일 때 밖 · R = s/2 → 문턱 0.146s
+     ⇒ 0.14s = 밖 · 0.16s = 안 · [양성대조] 반경을 0.4s 로 잠깐 바꾸면 문턱 0.117s → 0.14s 도 안(이 자가 R = s/2 와 0.4s 를 가른다) */
+  const probe = (tmpR) => page.evaluate((tmpR) => { const f = document.querySelector('#canvas .frame-block.selected'); f.scrollIntoView({ block: 'center' });
+    const keep = f.style.borderRadius; const r0 = f.getBoundingClientRect(), s = Math.min(r0.width, r0.height); if (tmpR) f.style.borderRadius = Math.round(tmpR * s) + 'px';
+    const r = f.getBoundingClientRect(); const at = (k) => { const e = document.elementFromPoint(r.left + s * k, r.top + s * k); return !!e && (e === f || f.contains(e)); };
+    const out = { a14: at(0.14), a16: at(0.16) }; if (tmpR) f.style.borderRadius = keep; return out; }, tmpR);
+  expect(await probe(0.4), '[양성대조] 반경 0.4·s(짧은 변 반 아님) = 0.14s 점도 안 → 아래 자가 가름').toEqual({ a14: true, a16: true });
+  expect(await probe(null), '그림 반경 = 짧은 변 반(CSS 멈춤) · 0.14s 밖 · 0.16s 안').toEqual({ a14: false, a16: true });
   expect(errs).toEqual([]);
 });
 
