@@ -817,6 +817,20 @@ export function wireRotRow({ p, numberId, host, ids = {}, scrubOnly = false } = 
   });
 }
 
+/** 공용 kind 고르개 줄(8910 06·09 kindRow 한 꼴 · 골든 06/09/11/38/39 목표) — 라벨 «Text style» + 글 꼴 7(+ extra 갈래) select.
+ *  id = 줄 안 감싸개(골든 칸 id) · selectId = select 자체 id(06 = txt-kind) · value = 고른 갈래 값.
+ *  why = 통째 흐림: 감싸개·select 둘 다 aria-disabled + title(맥 호버 까닭 · native disabled 0) · select 는 tabindex -1 + CSS 누름 0(.ui-kind-select).
+ *  why 는 부르는 쪽 상수(LG_NA.kind 등)만 — 사용자 글 넣지 말 것. 붙인 곳 = 09 라벨 묶음(#344) · 06·11·38·39 = STD-MIGRATE-KIND-ROW-01. */
+export const KIND_TEXT_STYLES = [['tb-h1', 'H1'], ['tb-h2', 'H2'], ['tb-h3', 'H3'], ['tb-body', 'Body'], ['tb-caption', 'Cap'], ['tb-bullet', 'Bullet'], ['tb-label', 'Label']];
+export function kindSelectRowHTML({ id, selectId = '', value = '', extra = [], why = '' }) {
+  const dim = why ? ` aria-disabled="true" title="${why}"` : '';
+  const opts = [...KIND_TEXT_STYLES, ...extra].map(([v, t]) => `<option value="${v}"${v === value ? ' selected' : ''}>${t}</option>`).join('');
+  return `
+      <div class="prop-row"><span class="prop-label">Text style</span>
+        <div class="ui-kind-select" id="${id}"${dim}><select class="prop-select"${selectId ? ` id="${selectId}"` : ''} aria-label="Text style"${dim}${why ? ' tabindex="-1"' : ''}>${opts}</select></div>
+      </div>`;
+}
+
 /** 라벨 끌기(숫자 칸 옆 아이콘을 좌우로 끌면 값이 바뀐다 · 슬라이더 대신 — 표준 Appearance·Layout 공용).
  *  끄는 동안 = input(그리기만) · 놓을 때 = change 한 번(이력·저장은 그 칸의 change 배선이 한다) · 1px = 1 · min/max 로 자름. */
 /** 흐린 칸 규약(DISABLED-TEXT-INPUT-TO-ARIA-01 · S1 0.9.15) — 글·숫자 칸 = native disabled 0 · readOnly + aria-disabled(맥 호버 title 살림) · 그 밖(select·button·color) = disabled 그대로. */
