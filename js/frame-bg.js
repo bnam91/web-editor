@@ -37,6 +37,9 @@ export function frameBgSize(el) {
   return (typeof v === 'string' && v !== '') ? v : FRAME_BG_SIZE_DEFAULT;
 }
 
+/** #370 — 고르개 이미지 탭 맞춤(Fill·Fit·Crop·Tile = color-picker imgFit 값) → 배경 크기 키(prop-shape _applyShapeImage 와 같은 짝). Tile 의 반복은 syncFrameBgRepeat 가 맡음(auto = 반복 둠). */
+export function pickerFitToBgSize(fit) { return fit === 'fit' ? 'contain' : fit === 'tile' ? 'auto' : 'cover'; }
+
 /** ★프레임의 ★배경 위치 — ★크기와 ★한 쌍이라 ★같이 둔다(★두 벌로 갈리면 한쪽만 고쳐진다). */
 export function frameBgPos(el) {
   const v = el && el.dataset && el.dataset.bgPos;
