@@ -71,9 +71,11 @@ test('★R2 stack 프레임 안 새 그리드 + 블록배경 — −200 → +300
   await bootApp(page);
   await page.evaluate(async () => { window.__admin?._forceState?.({ ok: true, isAdmin: true }); window.applyZoom?.(100); window.deselectAll?.(); await window.addSection();
     const sec = [...document.querySelectorAll('#canvas .section-block')].pop(); window.selectSection(sec); window._activeFrame = null;
-    window.addFrameBlock(); const f = [...sec.querySelectorAll('.frame-block')].pop(); f.id = f.id || 'stackF'; window.__f = f;
-    window.deselectAll(); f.classList.add('selected'); window._activeFrame = f;
-    window.__gHost = document.getElementById(window.addFrameGrid({ cols: 2, rows: 2 })); });
+    window.addFrameBlock({ fullWidth: true }); const f = [...sec.querySelectorAll('.frame-block')].pop(); f.id = f.id || 'stackF'; window.__f = f;   // stack(흐름) 프레임 = fullWidth 꼴(블록배경 틀과 같은 makeFrameBlock 갈래)
+    window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
+    const h = document.getElementById(window.addFrameGrid({ cols: 2, rows: 2 })); window.__gHost = h;
+    if (typeof f._acceptIntoFrame === 'function') f._acceptIntoFrame(h); else f.appendChild(h);   // 새 그리드 입구는 섹션 자리만 → 레이어 놓기 문(_acceptIntoFrame · C7c 66)으로 프레임 안에
+    window.deselectAll(); window._activeFrame = null; });
   await page.waitForFunction(() => !!window.__gHost, null, { timeout: 15000 });
   expect(await page.evaluate(() => ({ inFrame: window.__gHost.parentElement === window.__f, stack: window.__f.dataset.freeLayout !== 'true' && getComputedStyle(window.__f).position !== 'absolute', secDirect: window.__f.parentElement.classList.contains('section-inner') })),
     '[전제] 새 그리드 = stack 프레임 직속 · 프레임 = 섹션 흐름 안(그리드는 섹션 직속 아님)').toEqual({ inFrame: true, stack: true, secDirect: true });
