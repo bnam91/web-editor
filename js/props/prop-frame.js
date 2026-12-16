@@ -656,11 +656,11 @@ function _renderAutoPanel(ss) {
     sections: _forCell([
       sec('kind', (isBuzzFrame(ss) ? (_std28 ? `
       <div class="prop-type-group" id="ss-layout-mode" role="group" aria-label="Layout mode" title="${_BUZZ_KIND_WHY}">${/* ① 39(깃발 f1 뒤만 · 끔 = 옛 '') — 못 받는 칸 = 숨기지 말고 흐림 + 까닭(11848·12108) · id 없는 칩 = :688 변환 배선 안 붙음 */ ''}
-        <button type="button" class="prop-type-btn active" aria-pressed="true" disabled aria-disabled="true" title="${_BUZZ_KIND_WHY}">Free</button>
+        <button type="button" class="prop-type-btn active" aria-pressed="true" disabled aria-disabled="true" title="${_BUZZ_KIND_WHY}">Freeform</button>
         <button type="button" class="prop-type-btn" aria-pressed="false" disabled aria-disabled="true" title="${_BUZZ_KIND_WHY}">Stack</button>
       </div>` : '') : _gm || _gcell ? '' : `   <!-- 9470 — 그리드 호스트·칸은 Free/Stack 고름 없음(칸을 깨는 길 · 옛 Layout 갈래와 같은 가름 · C7c merge) -->
       <div class="prop-type-group" id="ss-layout-mode" role="group" aria-label="Layout mode">${/* A3(지디 261128 · g3#13) — 고르는 줄 = Type 띠 맨 위 · 칩 한 줄(Free | Stack) · 옛 «상태 글 + 반대 이름 단추»(Layout) 걷음 · 누를 수 있는 칩만 옛 id(ss-to-stack-btn · ss-to-free-btn) = 배선·뜻 그대로 */ ''}
-        <button type="button" class="prop-type-btn${isFreeLayout ? ' active' : ''}"${isFreeLayout ? ' aria-pressed="true"' : ' id="ss-to-free-btn" aria-pressed="false"'} title="Free — 자식을 자유 자리에 둔다">Free</button>
+        <button type="button" class="prop-type-btn${isFreeLayout ? ' active' : ''}"${isFreeLayout ? ' aria-pressed="true"' : ' id="ss-to-free-btn" aria-pressed="false"'} title="Freeform — 자식을 자유 자리에 둔다">Freeform</button>
         <button type="button" class="prop-type-btn${isFreeLayout ? '' : ' active'}"${isFreeLayout ? ' id="ss-to-stack-btn" aria-pressed="false"' : ' aria-pressed="true"'} title="Stack — 자식을 위에서 아래로 쌓는다">Stack</button>
       </div>`) + (isBanner ? `
       <select class="prop-select" id="ss-banner-preset" style="width:100%;height:28px;background:#1a1a1a;color:#e5e5e5;border:1px solid #333;border-radius:4px;padding:0 8px;font-size:11px;">
