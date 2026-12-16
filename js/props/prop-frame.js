@@ -698,7 +698,7 @@ function _renderAutoPanel(ss) {
       ${_gridLayoutHtml}   <!-- C7c merge · 탑 판정(13108 G1 L4) — 새 그리드 칸 수 피커·간격 = Padding 아래 -->
 `),
       sec('appearance', `
-      ${appearanceSectionHTML({ prefix: 'ss', op: { value: window.readBlockOpacity?.(ss) ?? 100 }, radius: { numberId: 'ss-radius-num', value: radius, max: 80, corners: readCorners(ss.dataset, 'radius', radius) }, std366: compTabInScope(ss) })}   <!-- ★표준 Appearance A1(현빈 261124 · 시안 #mkp-appstd) — 옛 «코너» 슬라이더 걷음 · 숫자 칸 id·dataset.radius 무변 -->
+      ${appearanceSectionHTML({ prefix: 'ss', op: { value: window.readBlockOpacity?.(ss) ?? 100 }, radius: { numberId: 'ss-radius-num', value: radius, max: ss.dataset.sldCell === '1' ? 80 : Infinity, corners: readCorners(ss.dataset, 'radius', radius) }, std366: compTabInScope(ss) })}   <!-- ★표준 Appearance A1(현빈 261124 · 시안 #mkp-appstd) — 옛 «코너» 슬라이더 걷음 · 숫자 칸 id·dataset.radius 무변 -->
       <!-- ★327 — 내용 자르기 줄은 Padding 절 맨 아래로(켬 판정 참값 = js/clip-content.js 술어 하나 · 기본 = 자름 · 현빈 1009t3-②) -->
 `, { fold: compTabInScope(ss) ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'ss' }) }),
       sec('fill', `
@@ -1189,7 +1189,8 @@ ${_blkTpl}`, { headTools: `
       sides: { read: () => (hasSides(ss.dataset) ? readSides(ss.dataset, _borderW) : null), write: (o) => { writeSides(ss.dataset, o, _borderW); applyBorder(); }, std: () => _borderW } } });
 
   // 코너
-  wireAppearanceSection({ radius: { numberId: 'ss-radius-num', max: 80, apply: (v) => { ss.dataset.radius = v; ss.style.borderRadius = v + 'px'; },
+  wireAppearanceSection({ radius: { numberId: 'ss-radius-num', max: ss.dataset.sldCell === '1' ? 80 : Infinity,   // #307 프레임 = Figma(상한 없음 · 그림은 CSS 가 짧은 변 반에서 깎음) · 슬라이드 칸만 옛 80(normRadius)
+ apply: (v) => { ss.dataset.radius = v; ss.style.borderRadius = v + 'px'; },
       corners: { read: () => readCorners(ss.dataset, 'radius', ss.dataset.radius), apply: (a) => { writeCorners(ss.dataset, 'radius', a); writeStyleCorners(ss, a, parseInt(ss.dataset.radius) || 0); } } },   // style = 넷 다를 때만 네 값(인라인 없던 프레임에 새로 안 씀)
     op: { numberId: 'ss-opacity', apply: (v) => window.setBlockOpacity?.(ss, v) } });   // A4 Opacity — 계약(갈래 E) 없으면 그리기 0
 

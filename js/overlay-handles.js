@@ -695,7 +695,7 @@ function _onRadiusHandleMouseDown(e, ss, dir) {
                 : dir === 'sw' ? (dx - dy) / 2
                 : (-dx - dy) / 2; // se
     const cell = ss.dataset.sldCell === '1';   // 슬라이드 칸 = 칸 패널 범위(0~80 · normRadius) · 0 = 키 지움(패널과 같은 규약)
-    const newR = Math.min(cell ? 80 : 200, Math.max(0, Math.round(startRadius + delta)));
+    const newR = Math.min(cell ? 80 : Infinity, Math.max(0, Math.round(startRadius + delta)));   // #307 프레임 상한 없음(Figma) · 칸 80 그대로
     if (cell && !newR) delete ss.dataset.radius; else ss.dataset.radius = String(newR);
     ss.style.borderRadius = newR ? newR + 'px' : (cell ? '' : '0px');
     if (window.cornerRadii?.readCorners(ss.dataset, 'radius')) window.cornerRadii.writeCorners(ss.dataset, 'radius', [newR, newR, newR, newR]);   // 모서리 따로 켬 = 손잡이는 넷 다(7-3)
