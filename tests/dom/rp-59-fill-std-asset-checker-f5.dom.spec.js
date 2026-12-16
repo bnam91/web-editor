@@ -1,6 +1,6 @@
 /* rp-59-fill-std-asset-checker-f5.dom.spec.js — #59 STD-MIGRATE-FILL-01 빨 먼저(f5 · train 92db56ce2 위 · 앱 0 · 고칠 손 s0fill · 지디 판 «8910 표준 꼴대로»)
- *   원문: 표준(fillSectionHTML) 안 쓰는 패널 3(comparison · simple-card · table) → 표준 · 남은 틈(s0fill DIFF-59 · 8910 fill_v1.26 P4) = 에셋 계열 체커 켬끔이 Fill «머리» 끝 슬롯 단추(«Darker checker» · aria-pressed) · 옛 몸 [Checker | 단추] 줄 걷음
- *   ★C1 에셋 Design Fill 머리(.prop-sec-head) 안 «Darker checker» 단추(aria-pressed) · ★C2 Fill 몸에 «Checker» 라벨 줄 0 · ★C3 머리 단추 누름 = aria-pressed 뒤집힘
+ *   원문: 표준(fillSectionHTML) 안 쓰는 패널 3(comparison · simple-card · table) → 표준 · 남은 틈(s0fill DIFF-59 · 8910 fill_v1.26 P4) = 에셋 계열 체커 켬끔이 Fill «머리» 끝 슬롯 단추(«Darken checker» · aria-pressed) · 옛 몸 [Checker | 단추] 줄 걷음
+ *   ★C1 에셋 Design Fill 머리(.prop-sec-head) 안 «Darken checker» 단추(aria-pressed) · ★C2 Fill 몸에 «Checker» 라벨 줄 0 · ★C3 머리 단추 누름 = aria-pressed 뒤집힘
  *   [지킴] R1 비교표·심플카드·표 = Fill 절이 표준 부품(.ui-fill) · ⚠️panel-1120b A5(BUTTON:Checker 몸 줄 잠금)는 고칠 때 같이 갈음 · 고정 대기 0 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
@@ -31,16 +31,16 @@ const reopen = async (page) => { const d = await page.evaluate(() => JSON.parse(
 async function typeIn(page, sel, v) { const f = page.locator(sel).first(); await f.scrollIntoViewIfNeeded(); const fb = await f.boundingBox(); await page.mouse.click(fb.x + Math.min(12, fb.width / 3), fb.y + fb.height / 2); await page.keyboard.press("ControlOrMeta+a"); await page.keyboard.type(String(v)); await page.keyboard.press("Enter"); await raf(page); }
 const visible = (page, sel) => page.evaluate((s) => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0; }, sel);
 const FILL = '#panel-right .prop-section[data-sec="fill"]';
-test('#59 ★에셋 체커 켬끔 = Fill 머리 끝 «Darker checker» 단추 · 몸 «Checker» 줄 0 · 누름 = 뒤집힘', async ({ page }) => {
+test('#59 ★에셋 체커 켬끔 = Fill 머리 끝 «Darken checker» 단추 · 몸 «Checker» 줄 0 · 누름 = 뒤집힘', async ({ page }) => {
   const errs = await openBlock(page, 'addAssetBlock()', 'asset-block');
   await rpTab(page, 'design'); await raf(page);
   const r = await page.evaluate((F) => { const s = document.querySelector(F); if (!s) return null; const head = s.querySelector(':scope > .prop-sec-head'); const body = s.querySelector(':scope > .prop-sec-body');
-    const hb = head ? [...head.querySelectorAll('button')].find((b) => /darker checker/i.test((b.getAttribute('aria-label') || '') + ' ' + (b.title || '') + ' ' + b.textContent)) : null;
+    const hb = head ? [...head.querySelectorAll('button')].find((b) => /darken checker/i.test((b.getAttribute('aria-label') || '') + ' ' + (b.title || '') + ' ' + b.textContent)) : null;
     return { head: !!hb, pressed: hb?.getAttribute('aria-pressed') ?? null, bodyChecker: body ? [...body.querySelectorAll('.prop-label')].some((l) => l.textContent.trim() === 'Checker') : null, id: hb?.id || null }; }, FILL);
   expect(r, '[전제] 에셋 Fill 절').not.toBeNull();
-  expect.soft(r.head, `★C1 Fill 머리에 «Darker checker» 단추 ${JSON.stringify(r)}`).toBe(true);
+  expect.soft(r.head, `★C1 Fill 머리에 «Darken checker» 단추 ${JSON.stringify(r)}`).toBe(true);
   expect.soft(r.bodyChecker, '★C2 Fill 몸 «Checker» 라벨 줄 0').toBe(false);
-  if (r.head) { const p0 = r.pressed; await page.evaluate((F) => { const b = [...document.querySelector(F + ' > .prop-sec-head').querySelectorAll('button')].find((x) => /darker checker/i.test((x.getAttribute('aria-label') || '') + (x.title || ''))); b.setAttribute('data-f5-chk', '1'); }, FILL);
+  if (r.head) { const p0 = r.pressed; await page.evaluate((F) => { const b = [...document.querySelector(F + ' > .prop-sec-head').querySelectorAll('button')].find((x) => /darken checker/i.test((x.getAttribute('aria-label') || '') + (x.title || ''))); b.setAttribute('data-f5-chk', '1'); }, FILL);
     await mclick(page, '[data-f5-chk="1"]');
     expect.soft(await page.evaluate(() => document.querySelector('[data-f5-chk="1"]')?.getAttribute('aria-pressed') ?? document.querySelector('#panel-right .prop-section[data-sec="fill"] > .prop-sec-head [aria-pressed]')?.getAttribute('aria-pressed')), '★C3 누름 = aria-pressed 뒤집힘').toBe(p0 === 'true' ? 'false' : 'true'); }
   expect.soft(errs, errs.join(' | ')).toEqual([]);

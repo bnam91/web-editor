@@ -214,9 +214,9 @@ test('D8 새 에셋(키 없음) = 옛 그대로 켬·A0A0A0 · 체커 줄 = 슬�
   expect(out.asset, '★새 에셋 = 키 없음 · Image 줄(레이어 1) + 머리 ＋').toEqual([null, 1, true]);
   expect(out.canvas, '★새 레이어 캔버스 = bg transparent(옛 기본) · «칠 없음» + 머리 ＋').toEqual(['transparent', 0, true]);
   await page.evaluate(async () => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec); window.addAssetBlock(); const b = [...sec.querySelectorAll('.asset-block')].pop(); window.selectBlock?.(b.id); window.showAssetProperties(b); });
-  /* ★기대 갈음(#59 · 8910 fill_v1.26 P4 · s0fill 판 · f5 261217): 에셋 계열 체커 = Fill «머리» 끝 단추(id asset-checker-tone-on 그대로 · aria «Darker checker» · aria-pressed · 접기 앞) · 몸 [Checker | Show checker] 줄 걷음(빈 에셋 = 늘 체크 배경) · 뜻(켬 dark · 끔 키 지움) 무변 */
-  const slot = await page.evaluate(() => { const t = document.querySelector('#panel-right .prop-section[data-sec="fill"] > .prop-sec-head #asset-checker-tone-on'); return !!t && t.getAttribute('aria-label') === 'Darker checker'; });
-  expect(slot, '★체커 = Fill 머리 끝 단추(«Darker checker» · 옛 id 그대로 · #59)').toBe(true);
+  /* ★기대 갈음(#59 · 8910 fill_v1.26 P4 · s0fill 판 · f5 261217): 에셋 계열 체커 = Fill «머리» 끝 단추(id asset-checker-tone-on 그대로 · aria «Darken checker» · aria-pressed · 접기 앞) · 몸 [Checker | Show checker] 줄 걷음(빈 에셋 = 늘 체크 배경) · 뜻(켬 dark · 끔 키 지움) 무변 */
+  const slot = await page.evaluate(() => { const t = document.querySelector('#panel-right .prop-section[data-sec="fill"] > .prop-sec-head #asset-checker-tone-on'); return !!t && t.getAttribute('aria-label') === 'Darken checker'; });
+  expect(slot, '★체커 = Fill 머리 끝 단추(«Darken checker» · 옛 id 그대로 · #59)').toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 

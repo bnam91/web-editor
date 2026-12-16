@@ -200,15 +200,15 @@ test('A5 Asset — «체커 어둡게» = 「내용 자르기」와 같은 토�
   const errs = await open(page, 'asset');
   const r = await page.evaluate(() => {
     /* 366 F 라 12354(대성 ②) — 꼴만 바꿈: 체크박스 토글 → [체커 | 단추] 줄(aria-pressed) · 뜻 무변(켬 = dark · 끔 = 키 없음) */
-    /* #59 기대 갈음(8910 fill_v1.26 P4 · f5 261217): 자리 = Fill 머리 끝 단추(«Darker checker» · aria-pressed) · 뜻 무변(켬 dark · 끔 키 없음) */
+    /* #59 기대 갈음(8910 fill_v1.26 P4 · f5 261217): 자리 = Fill 머리 끝 단추(«Darken checker» · aria-pressed) · 뜻 무변(켬 dark · 끔 키 없음) */
     const head = document.querySelector('#panel-right .prop-section[data-sec="fill"] > .prop-sec-head');
-    const t = document.getElementById('asset-checker-tone-on') || (head && [...head.querySelectorAll('button')].find((b) => /darker checker/i.test((b.getAttribute('aria-label') || '') + (b.title || ''))));
+    const t = document.getElementById('asset-checker-tone-on') || (head && [...head.querySelectorAll('button')].find((b) => /darken checker/i.test((b.getAttribute('aria-label') || '') + (b.title || ''))));
     const form = `${t?.tagName}:${t?.closest('.prop-sec-head') ? 'head' : 'body'}:${t?.getAttribute('aria-label')}`;
     t.click(); const on = window.__b.dataset.checkerTone ?? null; const pOn = t.getAttribute('aria-pressed');
     t.click(); const off = window.__b.dataset.checkerTone ?? null; const pOff = t.getAttribute('aria-pressed');
     return { form, radios: document.querySelectorAll('#panel-right input[name="asset-checker-tone"]').length, on, off, pOn, pOff };
   });
-  expect(r).toEqual({ form: 'BUTTON:head:Darker checker', radios: 0, on: 'dark', off: null, pOn: 'true', pOff: 'false' });   // #343 기대 갈음(지디 · 탑 261216): 라벨 영어 = 6def9519a(S1-add 지디 판정 · 패널 라벨 영어) · 뜻 무변(켬 dark · 끔 키 없음)
+  expect(r).toEqual({ form: 'BUTTON:head:Darken checker', radios: 0, on: 'dark', off: null, pOn: 'true', pOff: 'false' });   // #343 기대 갈음(지디 · 탑 261216): 라벨 영어 = 6def9519a(S1-add 지디 판정 · 패널 라벨 영어) · 뜻 무변(켬 dark · 끔 키 없음)
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
