@@ -301,6 +301,10 @@ const CSS_DIR = 'css';
  *   ★릴리스가 나는 날 ★조용히 낡는다. 실제로 그 일이 났다(아래 「기준판」). */
 const MAIN_REFS = ['origin/main', 'main'];
 const TAG_GLOB = 'v[0-9]*';
+/* ★프리릴리즈 꼬리(-hf.N · -rc · -dev — «-» 붙은 태그)는 기준판이 아니다(지디 261217 ⓐ) — hf 태그는 핫픽스 가지 것.
+ *   실측: GitHub main 에 v0.9.15-hf.1 이 달리자 CI(run 49863613617)에서 ⑴b·⒜ 빨 2(package 0.9.14 < 0.9.15-hf.1). */
+const PRE_GLOB = 'v*-*';
+export const isReleaseTag = (t) => !t.includes('-');
 
 /* ── 주석·문자열을 «빈칸»으로 — 길이와 줄 구조를 그대로 둔다 ─────────────────
  * ★왜 길이를 보존하나 = 적발 자리를 file:line:col 로 돌려주려면 원본 offset 이
@@ -819,12 +823,12 @@ export function deriveBase(gitFn) {
   if (!mainRef) {
     return { ok: false, reason: `main 줄기를 못 찾는다 (${MAIN_REFS.join(' · ')} 전부 안 보인다) — 얕은 checkout 이면 원격 가지가 없다` };
   }
-  const a = g('describe', '--tags', '--abbrev=0', '--match', TAG_GLOB, mainRef);
+  const a = g('describe', '--tags', '--abbrev=0', '--match', TAG_GLOB, '--exclude', PRE_GLOB, mainRef);
   const b = g('tag', '--list', TAG_GLOB, '--merged', mainRef, '--sort=-v:refname');
   const viaDescribe = a.status === 0 ? a.stdout.trim() : '';
-  const viaSort = b.status === 0 ? (b.stdout.trim().split('\n')[0] || '') : '';
+  const viaSort = b.status === 0 ? (b.stdout.trim().split('\n').filter(isReleaseTag)[0] || '') : '';
   if (!viaDescribe && !viaSort) {
-    return { ok: false, reason: `${mainRef} 에 '${TAG_GLOB}' 태그가 0건 — 얕은 checkout 은 태그를 안 받는다(fetch-depth: 0 ＋ tags 필요)` };
+    return { ok: false, reason: `${mainRef} 에 '${TAG_GLOB}' 태그가 0건(프리릴리즈 «-» 꼬리 뺌) — 얕은 checkout 은 태그를 안 받는다(fetch-depth: 0 ＋ tags 필요)` };
   }
   if (viaDescribe !== viaSort) {
     return { ok: false, reason: `두 길이 갈린다 — describe=${viaDescribe || '(없다)'} · 판번호순=${viaSort || '(없다)'} ⇒ ⛔골라 쓰지 않는다. 사람이 보라` };
@@ -919,7 +923,7 @@ export function resolveBase(baseRef, rev) {
 function prevReleaseTag(baseRef, mainRef) {
   const b = git(['tag', '--list', TAG_GLOB, '--merged', mainRef, '--sort=-v:refname']);
   if (b.status !== 0) return null;
-  const tags = b.stdout.trim().split('\n').filter(Boolean);
+  const tags = b.stdout.trim().split('\n').filter(Boolean).filter(isReleaseTag);
   const i = tags.indexOf(baseRef);
   return (i >= 0 && tags[i + 1]) ? tags[i + 1] : null;
 }
