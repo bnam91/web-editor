@@ -54,9 +54,11 @@ for (const type of ['rectangle', 'ellipse', 'star', 'polygon']) {
       const id = await shape(page, type);
       const orig = await outline(page, id, 400);
       expect(orig, `[전제] ${type} 윤곽 요소`).not.toBe(null);
-      const html0 = await page.evaluate((i) => document.getElementById(i).outerHTML, id);
+      /* 원본 바이트 = 고름 표시(class selected)는 뺌(새 도형이 골라져 원본 고름이 풀리는 것 = 지금 꼴 · 첫 판 차이는 그것뿐) */
+      const bytes = (i) => page.evaluate((i) => { const e = document.getElementById(i); if (!e) return null; const c = e.cloneNode(true); c.classList.remove('selected'); if (!c.className) c.removeAttribute('class'); return c.outerHTML; }, i);
+      const html0 = await bytes(id);
       const r = await offset(page, id, d);
-      const html1 = await page.evaluate((i) => document.getElementById(i)?.outerHTML ?? null, id);
+      const html1 = await bytes(id);
       expect.soft(html1, `★${type} 원본 무변(바이트)`).toBe(html0);
       expect.soft(r.newId, `★${type} d=${d} 새 도형 하나 생김(지금 사각·원만)`).not.toBe(null);
       if (r.newId) {
