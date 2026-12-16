@@ -1,5 +1,6 @@
 /* rp-243-img-backdrop-color-f5.dom.spec.js — #243 T2-15510-15 그림 칸 뒷배경 «색» 옵션(지디 · 현빈 GO) 빨 먼저 · 시험 손 f5 ≠ 고칠 손 s0fill · 앱 0 · train 93dd23780 위
  *   판정: 자리 = 카드·비교표 그림 칸 Fill 줄 · 기본 = 없음(투명 · 지금 꼴) · 새 저장 키
+ *   ★기대 갈음 261216(s0fill 08b8b9b9f 샤샤 리뷰 판 · 지디): 카드 = Layout «Image background» 체크 줄 끝 견본 #cvb-imgbg-color(Fill 밖 · hex 0 · ✕ 0) · 비교표 = 줄 이름 «Image background»(cmp-imgbg-color-*)
  *   ① 카드·비교표 그림 칸 Fill 줄에 색 칸 ② 색 고르면 그림 뒤(contain 여백) 그 색 ③ 저장·다시 열기(serialize → applyProjectData) 같음
  *   ④ [지킴] 옛 문서(키 없음) 고르고 풀기 = 없음으로 읽힘 · 바이트 무변 ⑤ ⌘Z 한 칸 = 없음으로
  *   칸 id 는 짓지 않는다 — 블럭 패널(+ 그림 칸 고른 패널) Fill 절의 색 칸을 하나씩 #12ab34 로 쳐 보고 «contain 여백 색»이 바뀌는 칸을 찾음(없으면 ① 빨)
@@ -62,16 +63,18 @@ test('#243 카드 그림 칸 뒷배경 색 — Fill 줄 색 칸 · contain 여�
     expect(await page.evaluate((i) => document.getElementById(i).dataset.textBg, id), '[양성대조] 카드 글 바탕 칸 = textBg 바뀜').not.toBe(t0);
     await page.keyboard.press('Meta+z'); await raf(page); await reopen();
   }
-  /* ① 블럭 패널 Fill → 없으면 카드 하나 고른 패널 Fill */
-  let F = await findBackdropField(page, IMG, reopen);
-  if (!F.id) {
-    const reopenCard = async () => { await page.evaluate((i) => { const b = document.getElementById(i); window.deselectAll(); window.selectBlock?.(i); window.cvbCardSelect?.(b, [0]); window.showSimpleCardProperties?.(b); }, id); await raf(page); await rpTab(page, 'design'); };
-    await reopenCard();
-    const F2 = await findBackdropField(page, IMG, reopenCard);
-    F = { id: F2.id, tried: [...F.tried, ...F2.tried] };
+  /* ① 기대 갈음(탑 261216 · s0fill 08b8b9b9f 샤샤 리뷰 판 · 지디 · 뜻 바뀜): 카드 색 칸 = Fill 절 밖 · Layout «Image background» 체크 줄 끝 견본 #cvb-imgbg-color(hex 칸 0 · ✕ 0) */
+  const place = await page.evaluate(() => { const i = document.getElementById('cvb-imgbg-color'); if (!i) return null; const row = i.closest('.prop-row');
+    return { type: i.type, inFill: !!i.closest('.prop-section[data-sec="fill"]'), sameRowAsToggle: !!row && !!row.querySelector('#cvb-imgbg-toggle'), endSlot: i.closest('.prop-color-swatch')?.dataset.part ?? null,
+      hexInRow: !!row?.querySelector('input.prop-color-hex'), clear: !!document.getElementById('cvb-imgbg-clear') }; });
+  expect.soft(place, '★① 카드 = «Image background» 체크 줄 끝 견본 · Fill 밖 · hex 0 · ✕ 0').toEqual({ type: 'color', inFill: false, sameRowAsToggle: true, endSlot: 'end-slot', hexInRow: false, clear: false });
+  let F = { id: null, tried: [] };
+  if (place) {
+    await page.evaluate(() => { const i = document.getElementById('cvb-imgbg-color'); i.value = '#12ab34'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); }); await raf(page);
+    F = { id: 'cvb-imgbg-color', tried: [`cvb-imgbg-color:${(await backdrop(page, IMG))?.color}`] };
   }
   console.log('CARD field', JSON.stringify(F));
-  expect.soft(F.id, `★① 카드 그림 칸 Fill 줄 = 그림 뒤 색 칸(쳐 본 칸 ${JSON.stringify(F.tried)})`).not.toBe(null);
+  expect.soft(F.id, `★① 카드 «Image background» 견본 = 그림 뒤 색 칸(${JSON.stringify(F.tried)})`).not.toBe(null);
   if (F.id) {
     expect.soft((await backdrop(page, IMG)).color, '★② 색 고름 = contain 여백 그 색').toBe(GREEN);
     /* ③ 저장·다시 열기 */
@@ -121,6 +124,8 @@ test('#243 비교표 그림 칸 뒷배경 색 — Fill 줄 색 칸 · contain �
   console.log('CMP field', JSON.stringify(F));
   expect.soft(F.id, `★① 비교표 그림 칸 Fill 줄 = 그림 뒤 색 칸(쳐 본 칸 ${JSON.stringify(F.tried)})`).not.toBe(null);
   if (F.id) {
+    /* ① 기대 갈음(탑 261216 · 08b8b9b9f): 비교표 줄 이름 = «Image background» · 칸 = cmp-imgbg-color-* */
+    expect.soft(await page.evaluate((fid) => ({ id: fid.startsWith('cmp-imgbg-color'), label: document.getElementById(fid)?.closest('.prop-color-row, .prop-row')?.querySelector('.prop-label')?.textContent.trim() ?? null }), F.id), '★① 비교표 줄 «Image background» · cmp-imgbg-color-*').toEqual({ id: true, label: 'Image background' });
     expect.soft((await backdrop(page, IMG)).color, '★② 색 고름 = contain 여백 그 색').toBe(GREEN);
     const keyed = await page.evaluate((i) => document.getElementById(i).dataset.cols, id);
     await page.evaluate(() => { window.deselectAll(); window.applyProjectData(JSON.parse(window.serializeProject())); }); await raf(page);
