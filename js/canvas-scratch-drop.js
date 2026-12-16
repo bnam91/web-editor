@@ -109,6 +109,21 @@ function _addBadge(host, label, posBottom) {
    { kind:'append', sec, inner }   — C
    { kind:'none' }                 — D
 */
+/* #351 #143c — 칸 안 점 (x,y) 아래 «맨 위에 보이는» 블럭(없으면 null). 안 고른 프레임 속은 포인터를 안 받아 elementsFromPoint 로 못 집으니 사각형 + 그리는 차례로 잰다:
+   블럭(이름 끝 -block · 담는 틀 frame-block 제외)마다 칸까지 올라가며 처음 만나는 «자리 잡힌(position ≠ static)·z 숫자» 조상의 z → 큰 쪽이 위 · 같으면 DOM 뒤 것이 위(나중에 그림).
+   shortcut: 칸 안 z 쌓임 맥락이 여러 겹이면 근사(가장 가까운 z 하나만 봄) — 겹겹 z 장면이 나오면 쌓임 맥락 사슬 비교로. */
+function _topBlockAt(cell, x, y) {
+  const zOf = (el) => { for (let e = el; e && e !== cell; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.position !== 'static' && cs.zIndex !== 'auto') return parseInt(cs.zIndex, 10) || 0; } return 0; };
+  let best = null, bestZ = -Infinity;
+  for (const b of cell.querySelectorAll('[class*="-block"]:not(.frame-block)')) {
+    const r = b.getBoundingClientRect();
+    if (!r.width || !r.height || x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
+    const z = zOf(b);
+    if (z >= bestZ) { best = b; bestZ = z; }   // >= : 같은 z 면 DOM 뒤 것(querySelectorAll = 문서 차례)
+  }
+  return best;
+}
+
 function _classifyDrop(clientX, clientY) {
   const hit = document.elementFromPoint(clientX, clientY);
   if (!hit) return { kind: 'none' };
@@ -176,9 +191,10 @@ function _classifyDrop(clientX, clientY) {
     fgCell = fgHost ? [...fgHost.children].find((k) => { if (!window.isFrameGridCell?.(k)) return false; const r = k.getBoundingClientRect(); return clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom; }) || null : null;
   }
   if (fgCell && fgCell.closest('#canvas-scaler')) {
-    /* #143b(지디 판) — 칸 안 «에셋 위» = 그 에셋 그림 바꿈(케이스 A 와 같은 replace · 테두리 포함) · 칸 속도 포인터를 안 받아(칸 안 고름) 케이스 A 가 못 봤다 → 점 아래 에셋을 사각형으로 · 고름 상관 0 · 겹치면 DOM 뒤(위에 그려진) 것 */
-    const under = [...fgCell.querySelectorAll('.asset-block')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom; }).pop();
-    if (under) return { kind: 'replace', ab: under };
+    /* #143b(지디 판) — 칸 안 «에셋 위» = 그 에셋 그림 바꿈(케이스 A 와 같은 replace · 테두리 포함) · 칸 속도 포인터를 안 받아(칸 안 고름) 케이스 A 가 못 봤다 · 고름 상관 0
+       #351 #143c(지디 잣대 «놓는 점에서 맨 위에 보이는 것이 정함(z 차례)») — 점 아래 칸 안 블럭 중 맨 위(_topBlockAt)가 에셋이면 교체 · 글 등 다른 블럭이면 빈 자리 꼴(아래 insert = 새 에셋) */
+    const top = _topBlockAt(fgCell, clientX, clientY);
+    if (top && top.classList.contains('asset-block')) return { kind: 'replace', ab: top };
     const cellSec = fgCell.closest('.section-block');
     if (cellSec) return { kind: 'insert', sec: cellSec, inner: fgCell, after: window.getDragAfterElement?.(fgCell, clientY) ?? null };
   }
