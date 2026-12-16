@@ -91,8 +91,8 @@ export function fillHeadToolsHTML({ prefix, on, std, addTitle = 'Add fill', offT
 }
 
 /** 체커 톤 엔드슬롯(8910 fill_v1.15/1.17 · 현빈 13121 «프레임·섹션·에셋 같게») — [체커 | 단추] 줄 끝 켬끔(켬 = 어둡게 · aria-pressed) · 견본 = css .ui-checker-swatch(기존 체커 토큰 · 템플릿 인라인 체커 금지 = card-empty-export 조건①) · 키·배선은 부르는 쪽(checkerTone) */
-export function checkerToneEndSlotHTML({ id, dark, title }) {
-  return `<button type="button" class="prop-chain-btn${dark ? ' active' : ''}" id="${id}" data-part="end-slot" aria-pressed="${!!dark}" aria-label="Darken checker" title="${title}"><span class="ui-checker-swatch" aria-hidden="true"></span></button>`;
+export function checkerToneEndSlotHTML({ id, dark, title, label = 'Darken checker' }) {   // label = #59 에셋 머리 «Darker checker»(8910 v1.26 P4) 옵트인 · 안 넘기면 옛 바이트
+  return `<button type="button" class="prop-chain-btn${dark ? ' active' : ''}" id="${id}" data-part="end-slot" aria-pressed="${!!dark}" aria-label="${label}" title="${title}"><span class="ui-checker-swatch" aria-hidden="true"></span></button>`;
 }
 
 /** 배선 — ＋ = adapter.add · − = adapter.none(숨김 중이면 숨김 먼저 걷음 — 다시 ＋ 했을 때 숨은 채로 안 남게) · 눈 = adapter.hide(켬/끔 · 줄은 제자리에서 바꿈) · 각 이력 한 칸(commit) · 눈 막힘이면 열림·누름 막음 */
