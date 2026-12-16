@@ -4,6 +4,7 @@
  *   [대조] 고른 글자 없이(블럭만 고름) hex = 글 전체가 바뀜(전체 길이 산다)
  *   도움 함수 = tests/dom/text-selection-panel.dom.spec.js 앞부분 그대로 베낌(진짜 마우스·키 · 전제 단언 BBB) — 그 파일 T3(body · ⇧← · 스펙트럼+hex)는 이미 초 */
 const { test, expect } = require('@playwright/test');
+const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));   /* W3(CI dom-fixed-wait · 261217) — 고정 대기 13 → rAF·조건 대기 · 단언 손 0 */
 const { addFx } = require('./_fx-add.js');
 const { bootApp } = require('./_root-harness.js');
 const { showAny } = require('./_grid-comp.js');   // ② f2 켬: 그 칸이 보이는 탭을 DOM 탐침으로 가려 보이게(Component·Grid 절로 옮긴 칸 · 기대만 바꿈)
@@ -28,7 +29,7 @@ async function setup(page, { noHighlights = false } = {}) {
     window.applyZoom?.(100);
     document.getElementById('sA').classList.add('selected');
   }, SEC);
-  await page.waitForTimeout(250);
+  await settle(page);
   return errs;
 }
 
@@ -57,14 +58,14 @@ async function center(page, sel) {
 async function clickField(page, sel) {
   const { b } = await center(page, sel);
   await page.mouse.click(b.x + Math.min(12, b.width / 3), b.y + b.height / 2);
-  await page.waitForTimeout(120);
+  await settle(page);
 }
 /* 글자칸에 들어가 «AAA BBB CCC» 를 만들고(필요하면 타이핑) BBB 를 ⇧← 로 고른다 */
 async function editAndSelectBBB(page, hostSel, { type = false, preClick = false } = {}) {
   const { b } = await center(page, hostSel);
-  if (preClick) { await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(250); }
+  if (preClick) { await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await settle(page); }
   await page.mouse.dblclick(b.x + b.width - 10, b.y + b.height / 2);   // ★누를 점 바뀜(t13D-10 d6ab57b02 · 261121): 고른 글 상자 «변 가운데 e 손잡이»(7px · 안쪽 3.5px)가 옛 −4 점 경계에 선다 → −10(같은 줄 끝 빈자리 · 뜻 그대로)
-  await page.waitForTimeout(300);
+  await expect.poll(() => page.evaluate(() => !!document.activeElement?.isContentEditable), { message: '[전제] 편집 들어감' }).toBe(true); await settle(page);
   if (type) {
     await page.keyboard.press('ControlOrMeta+a');
     await page.keyboard.type('AAA BBB CCC');
@@ -72,7 +73,7 @@ async function editAndSelectBBB(page, hostSel, { type = false, preClick = false 
   await page.keyboard.press('End');
   for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowLeft');
   for (let i = 0; i < 3; i++) await page.keyboard.press('Shift+ArrowLeft');
-  await page.waitForTimeout(150);
+  await settle(page);
 }
 /* 전제 단언 — 선택 1개 · 펼쳐짐 · "BBB" · 그 글자칸 안 */
 async function assertPremise(page, hostSel) {
@@ -120,27 +121,27 @@ const highlight = (page) => page.evaluate(() => {
   return h ? [...h].map(r => r.toString()) : null;
 });
 const act = (page) => page.evaluate(() => document.activeElement?.id || document.activeElement?.tagName);
-async function typeEnter(page, v) { await page.keyboard.type(v); await page.keyboard.press('Enter'); await page.waitForTimeout(250); }
+async function typeEnter(page, v) { await page.keyboard.type(v); await page.keyboard.press('Enter'); await settle(page); }
 
 
 /* 마우스로 BBB 끌어 고름(편집 들어간 뒤) */
 async function dragSelectBBB(page, hostSel) {
   const { b } = await center(page, hostSel);
-  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(250);
-  await page.mouse.dblclick(b.x + b.width - 10, b.y + b.height / 2); await page.waitForTimeout(300);
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await settle(page);
+  await page.mouse.dblclick(b.x + b.width - 10, b.y + b.height / 2); await expect.poll(() => page.evaluate(() => !!document.activeElement?.isContentEditable), { message: '[전제] 편집 들어감' }).toBe(true); await settle(page);
   const r = await page.evaluate((hs) => { const host = document.querySelector(hs); const w = document.createTreeWalker(host, NodeFilter.SHOW_TEXT); let n;
     while ((n = w.nextNode())) { const i = n.nodeValue.indexOf('BBB'); if (i >= 0) { const g = document.createRange(); g.setStart(n, i); g.setEnd(n, i + 3); const q = g.getBoundingClientRect(); return { x0: q.left, x1: q.right, y: q.top + q.height / 2 }; } }
     return null; }, hostSel);
   if (!r) throw new Error('BBB 못 찾음');
-  await page.mouse.move(r.x0 + 1, r.y); await page.mouse.down(); await page.mouse.move(r.x1 - 1, r.y, { steps: 6 }); await page.mouse.up(); await page.waitForTimeout(200);
+  await page.mouse.move(r.x0 + 1, r.y); await page.mouse.down(); await page.mouse.move(r.x1 - 1, r.y, { steps: 6 }); await page.mouse.up(); await settle(page);
 }
 async function spectrumOnce(page) {
-  await clickField(page, '#txt-color'); await page.waitForTimeout(300);
+  await clickField(page, '#txt-color'); await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.goya-cp-spectrum')].some((x) => x.getBoundingClientRect().width > 0)), { message: '[전제] 스펙트럼 열림' }).toBe(true);
   const sp = await page.evaluate(() => { const e = [...document.querySelectorAll('.goya-cp-spectrum')].find(x => x.getBoundingClientRect().width > 0);
     if (!e) return null; const b = e.getBoundingClientRect(); return { x: b.x + b.width * 0.8, y: b.y + b.height * 0.2 }; });
   expect(sp, '[전제] 스펙트럼 열림').not.toBeNull();
-  await page.mouse.click(sp.x, sp.y); await page.waitForTimeout(250);
-  await page.keyboard.press('Escape'); await page.waitForTimeout(150);
+  await page.mouse.click(sp.x, sp.y); await settle(page);
+  await page.keyboard.press('Escape'); await settle(page);
 }
 async function hexOnce(page, hex) {
   await clickField(page, '#txt-color-hex');
@@ -173,7 +174,7 @@ test('#282 [대조] 고른 글자 없이(블럭만) hex = 글 전체가 바뀜',
   const id = await insert(page, 'text:body');
   const host = `#${id} [class^="tb-"]`;
   const { b } = await center(page, host);
-  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(250);
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await settle(page);
   await hexOnce(page, 'CC2929');
   const r = await split(page, host, 'color');
   expect([r.inB, r.out], '[대조] 블럭만 고름 = 전체 rgb(204, 41, 41)').toEqual([['rgb(204, 41, 41)'], ['rgb(204, 41, 41)']]);
