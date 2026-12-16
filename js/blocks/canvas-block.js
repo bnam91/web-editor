@@ -182,6 +182,8 @@ function _paintCardImage(div, card, block, idx) {
   div.style.backgroundSize     = _cvbBackgroundSize(card);
   div.style.backgroundPosition = `${card.imgX ?? 50}% ${card.imgY ?? 50}%`;
   div.style.backgroundRepeat   = 'no-repeat';
+  const _ib = block.dataset.imgBg;   // #243 그림 칸 뒷배경(contain 여백) · 없으면 손 0 = 옛 문서 그대로
+  if (_ib && CSS.supports('color', _ib)) div.style.backgroundColor = _ib;
   if (card.adj && Object.values(card.adj).some(v => Math.abs(Number(v) || 0) > 0.001)) {
     window.applyImgColorAdjust?.(div, card.adj);
   }

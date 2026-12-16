@@ -555,7 +555,7 @@ function renderComparison(block, _lnNeed = null) {
            (size = fit · position = center) ⇒ 옛 저장본 픽셀 불변(검사 cmp-img-edit E7). */
         r.style.cssText = `height:${effRowH}px;margin-top:${gap}px;box-sizing:border-box;overflow:hidden;` +
           (src
-            ? `background-image:url("${src}");background-size:${cmpImgBgSize(row)};background-position:${cmpImgBgPos(row)};background-repeat:no-repeat;`
+            ? `background-image:url("${src}");background-size:${cmpImgBgSize(row)};background-position:${cmpImgBgPos(row)};background-repeat:no-repeat;` + (block.dataset.imgBg && CSS.supports('color', block.dataset.imgBg) ? `background-color:${block.dataset.imgBg};` : '')   // #243 그림 칸 뒷배경 · 없으면 바이트 그대로
             : '');
         if (!src) r.classList.add('cmp-img-empty');
         /* M5 — 그림 위 + 글 아래: 글(row.text)이 있거나 «아래 글 쓰기»로 연 칸만 아래 띠를 둔다. 그림은 content-box 로 띠 위만 채운다.
