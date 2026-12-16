@@ -32,21 +32,26 @@ function readDom(xml) {
 }
 
 const sum = { tests: 0, pass: 0, fail: 0, skip: 0, cancelled: 0, failed: [] };
-const unread = [];
+const unread = [], empty = [];
+/* CI_SUM_EXPECT = 기대 조각 수 — 조각이 모자라면(잡 취소·러너 못 잡음) rc 3 · ⛔받은 조각만 세어 «초» 로 접지 않는다(첫 run: dom 1/3 만 와서 «조각 1/1» 로 찍혔다) */
+const expect = process.env.CI_SUM_EXPECT === undefined ? files.length : Number(process.env.CI_SUM_EXPECT);
 for (const f of files) {
   let r = null;
   try { r = (kind === 'unit' ? readUnit : readDom)(fs.readFileSync(f, 'utf8')); } catch { /* 못 읽음 = 아래 */ }
   if (!r) { unread.push(f); continue; }
+  if (r.tests === 0) empty.push(f);   // 시험 수 0 조각 = 빨(빈 조각은 초가 아니다)
   for (const k of ['tests', 'pass', 'fail', 'skip', 'cancelled']) sum[k] += r[k];
   sum.failed.push(...r.failed);
 }
 const lines = [
-  `[${kind}] tests ${sum.tests} · pass ${sum.pass} · fail ${sum.fail} · skip ${sum.skip} · ${kind === 'unit' ? 'cancelled' : 'errors'} ${sum.cancelled} · 조각 ${files.length - unread.length}/${files.length}`,
+  `[${kind}] tests ${sum.tests} · pass ${sum.pass} · fail ${sum.fail} · skip ${sum.skip} · ${kind === 'unit' ? 'cancelled' : 'errors'} ${sum.cancelled} · 조각 ${files.length - unread.length}/${expect}`,
   ...sum.failed.map((n) => `✖ ${n}`),
   ...unread.map((f) => `⛔못 읽음 ${f}`),
+  ...empty.map((f) => `⛔빈 조각(시험 0) ${f}`),
+  ...(files.length < expect ? [`⛔조각 모자람 ${files.length}/${expect} — 안 돈 조각이 있다(초 아님)`] : []),
   `MACHINE=${machine} · sha=${sha}`,
 ];
 const out = lines.join('\n') + '\n';
 process.stdout.write(out);
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '```\n' + out + '```\n');
-process.exit(unread.length || files.length === 0 ? 3 : sum.fail + sum.cancelled > 0 ? 1 : 0);
+process.exit(unread.length || files.length === 0 || files.length < expect ? 3 : sum.fail + sum.cancelled + empty.length > 0 ? 1 : 0);

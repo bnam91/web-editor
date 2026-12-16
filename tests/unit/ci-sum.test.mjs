@@ -36,3 +36,17 @@ test('CS2 dom(playwright JUnit) 뿌리 수 · 못 읽은 조각 ⇒ rc 3(못 잰
   assert.equal(run(['unit', 'm', 's']).status, 3);
   assert.equal(run(['x', 'm', 's']).status, 2);
 });
+
+test('CS3 조각 모자람(CI_SUM_EXPECT) ⇒ rc 3 · 시험 0 조각 ⇒ rc 1 (빈 조각·안 돈 조각은 초가 아니다)', () => {
+  const d = mkTmpRoot('ci-sum-');
+  const ok = path.join(d, 'ok.xml'), zero = path.join(d, 'zero.xml');
+  fs.writeFileSync(ok, '<testsuites tests="3" failures="0" skipped="0" errors="0">\n</testsuites>');
+  fs.writeFileSync(zero, '<testsuites tests="0" failures="0" skipped="0" errors="0">\n</testsuites>');
+  const env = (n) => ({ ...process.env, GITHUB_STEP_SUMMARY: '', CI_SUM_EXPECT: n });
+  const short = spawnSync(process.execPath, [TOOL, 'dom', 'm', 's', ok], { encoding: 'utf8', env: env('3') });
+  assert.equal(short.status, 3); assert.match(short.stdout, /조각 1\/3/); assert.match(short.stdout, /⛔조각 모자람 1\/3/);
+  const full = spawnSync(process.execPath, [TOOL, 'dom', 'm', 's', ok], { encoding: 'utf8', env: env('1') });
+  assert.equal(full.status, 0, '기대 1 · 받은 1 = 초');
+  const z = run(['dom', 'm', 's', ok, zero]);
+  assert.equal(z.status, 1); assert.match(z.stdout, /⛔빈 조각\(시험 0\)/);
+});
