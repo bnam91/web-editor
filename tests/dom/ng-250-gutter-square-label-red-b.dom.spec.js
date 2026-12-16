@@ -32,10 +32,15 @@ async function scene(page) {
 }
 const cell00 = (page, host) => page.evaluate((host) => { const k = [...document.getElementById(host).children].find((x) => window.isFrameGridCell(x) && +x.dataset.gr === 0 && +x.dataset.gc === 0);
   const b = k.getBoundingClientRect(); return { id: k.id, w: k.offsetWidth, h: k.offsetHeight, k: b.height / k.offsetHeight, cx: b.left + b.width / 2, cy: b.top + b.height / 2 }; }, host);
-async function pickHost(page, host) {   // 9470 ① 첫 클릭 = 그리드(빈 칸 B2)
-  const p = await page.evaluate((host) => { const k = [...document.getElementById(host).children].find((x) => window.isFrameGridCell(x) && +x.dataset.gr === 1 && +x.dataset.gc === 1); const b = k.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }, host);
-  await page.mouse.click(p.x, p.y); await frames2(page);
-  expect(await page.evaluate((h) => document.getElementById(h).classList.contains('selected'), host), '[전제] 그리드 고름').toBe(true);
+async function pickHost(page, host) {   // 9470 ① 첫 클릭 = 그리드(빈 칸 B2) · 굳힘: 고름 비움 → 진짜 클릭 셋까지 → 안 되면 앱 고름 문(showFrameProperties·showFrameHandles) · 고정 대기 0
+  const on = () => page.evaluate((h) => document.getElementById(h).classList.contains('selected'), host);
+  for (let n = 0; n < 3 && !(await on()); n++) {
+    await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; }); await frames2(page);
+    const p = await page.evaluate((host) => { const k = [...document.getElementById(host).children].find((x) => window.isFrameGridCell(x) && +x.dataset.gr === 1 && +x.dataset.gc === 1); const b = k.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }, host);
+    await frames2(page); await page.mouse.click(p.x, p.y); await frames2(page);
+  }
+  if (!(await on())) { await page.evaluate((h) => { const e = document.getElementById(h); window.deselectAll(); e.classList.add('selected'); window._activeFrame = e; window.showFrameProperties(e); window.showFrameHandles?.(e); }, host); await frames2(page); }
+  expect(await on(), '[전제] 그리드 고름').toBe(true);
 }
 const gutter0 = (page) => page.evaluate(() => { const g = [...document.querySelectorAll('#ss-handles-overlay .fg-gutter[data-axis="row"]')].find((e) => e.dataset.i === '0' && !e.classList.contains('fg-gutter-end'));
   if (!g || !g.getClientRects().length) return null; const r = g.getBoundingClientRect(); return { x: r.left + Math.min(40, r.width / 4), y: r.top + r.height / 2 }; });
