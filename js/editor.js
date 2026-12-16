@@ -3082,8 +3082,8 @@ document.addEventListener('keydown', e => {
       else window.showToast?.('합칠 칸 범위가 없어요 — 칸을 끌어 두 칸 이상 골라 주세요');
     } else if (_fgMixedSel()) {
       /* #276 덧 — 새 그리드 칸 + 그리드 밖 블럭 섞어 고름 = 합치기·풀기 둘 다 0 · 이력 0 */
-      /* #276c(지디 판) — 밖에 «섹션»이 섞였으면 옛 섹션 갈래(아래 A1)와 같은 글로 까닭 알림 · 블럭만 섞이면 그대로 조용 */
-      if (_fgMixedOut().some((el) => el.classList.contains('section-block'))) window.showToast?.('섹션과 블럭이 같이 골라져 있어 합칠 수 없어요 — 섹션만 골라 주세요');
+      /* #276c(지디 판) — 밖에 «섹션»(⇧ 로 고른 = multi-selected)이 섞였으면 옛 섹션 갈래(아래 A1)와 같은 글로 까닭 알림 · 블럭만 섞이면 그대로 조용 */
+      if (_fgMixedOut().some((el) => el.classList.contains('section-block') && el.classList.contains('multi-selected'))) window.showToast?.('섹션과 블럭이 같이 골라져 있어 합칠 수 없어요 — 섹션만 골라 주세요');   // 샤샤 REVIEW-4d499caae 가벼움 1 — 섹션 «고름» = 옛 A1 과 같은 multi-selected(자유배치 래퍼 ⌘클릭이 거는 맥락 .selected 는 셈 밖)
     } else if (_fgPickHost() && window.frameGridPickedRange?.(_fgPickHost())) {
       /* 13249 ⑤ — 새 그리드 칸 범위(2칸+) = 범위 통째 병합 · 패널 «칸 합치기»(prop-frame.js:936)와 같은 문 · 이력 한 칸 */
       const h = _fgPickHost(), R = window.frameGridPickedRange(h);
