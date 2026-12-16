@@ -4,6 +4,7 @@
  *   길 = 사람 손: 칸 고름(진짜 클릭 둘) → Design 탭 Fill 색 칩 진짜 클릭 → 고르개 «Image» 탭 진짜 클릭 → 맞춤 셀렉트 고름 → 올림 칸 진짜 클릭 → 파일 창(filechooser · 시험 그림 버퍼)
  *   잼 = 칸(또는 칸 안 배경 층) computed background-size / background-repeat
  *   R1 Fit = contain · R2 Tile = background-repeat repeat · R3 Fill = cover · Crop = cover(꽉 채움 · 늘 cover 와 같은 값 = 지킴 몫일 수 있음)
+ *   R4 칸 패널 Size(#ss-bg-size) = Contain 둔 뒤 고르개 Image 탭으로 그림만 바꿈(맞춤 셀렉트 안 건드림) = Contain 그대로(cover 0)
  *   K1 [대조] 옛 그리드 칸 «Choose image» 올림 → «원본 비율» 진짜 클릭 = contain(옛 그대로)
  *   고정 대기 0 */
 const { test, expect } = require('@playwright/test');
@@ -31,13 +32,13 @@ async function ngScene(page) {
   await rpTab(page, 'design'); await frames2(page);
   return { errs, ...s };
 }
-async function pickerUpload(page, fit) {
+async function pickerUpload(page, fit) {   // fit = null → 맞춤 셀렉트 안 건드림
   const sw = page.locator('#panel-right #ss-bg-color').locator('xpath=..');
   expect(await sw.count(), '[전제] Fill 색 칩(#ss-bg-color)').toBe(1);
   await sw.scrollIntoViewIfNeeded(); await sw.click();
   await expect(page.locator('.goya-cp-popover')).toBeVisible();
   await page.locator('.goya-cp-popover .goya-cp-tab[data-tab="image"]').click(); await frames2(page);
-  await page.locator('.goya-cp-popover [data-el="imgFit"]').selectOption(fit); await frames2(page);
+  if (fit) { await page.locator('.goya-cp-popover [data-el="imgFit"]').selectOption(fit); await frames2(page); }
   const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('.goya-cp-popover [data-el="imgZone"]').click()]);
   await fc.setFiles({ name: 'fit.png', mimeType: 'image/png', buffer: PNG });
 }
@@ -58,6 +59,18 @@ for (const [n, fit, want] of [['R1', 'fit', { size: 'contain' }], ['R2', 'tile',
     expect(s.errs).toEqual([]);
   });
 }
+test('R4 ★칸 Size Contain 둔 뒤 고르개로 그림만 바꿈 = Contain 그대로', async ({ page }) => {
+  const s = await ngScene(page);
+  await pickerUpload(page, 'fill'); await waitBg(page, s.a); await page.keyboard.press('Escape'); await frames2(page);
+  const sz = page.locator('#panel-right #ss-bg-size');
+  expect(await sz.count() && await sz.isVisible(), '[전제] 칸 패널 Size(#ss-bg-size) 보임').toBeTruthy();
+  await sz.selectOption('contain'); await frames2(page);
+  expect((await bgOf(page, s.a))?.size, '[전제] Size Contain').toBe('contain');
+  await pickerUpload(page, null); await waitBg(page, s.a); await frames2(page);
+  const b = await bgOf(page, s.a); console.log('#370 R4', JSON.stringify(b));
+  expect(b?.size, '★R4 그림만 바꿈 = Contain 그대로').toBe('contain');
+  expect(s.errs).toEqual([]);
+});
 test('K1 [대조] 옛 그리드 칸 Choose image → «원본 비율» = contain', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 1200 });
   const errs = await bootApp(page);
