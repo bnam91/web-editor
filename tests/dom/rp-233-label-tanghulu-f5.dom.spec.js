@@ -32,8 +32,8 @@ async function scene(page) {
 }
 async function pickFirstTag(page, id) {
   const it = page.locator(`#${id} .label-item`).first(); await it.scrollIntoViewIfNeeded();
-  const b = await it.boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(250);
-  expect(await page.evaluate((i) => document.querySelector(`#${i} .label-item`).classList.contains('item-selected'), id), '[전제] 첫 태그 골라짐').toBe(true);
+  const b = await it.boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  await expect.poll(() => page.evaluate((i) => document.querySelector(`#${i} .label-item`).classList.contains('item-selected'), id), { message: '[전제] 첫 태그 골라짐' }).toBe(true);
   await rpTab(page, 'component');
 }
 async function choose(page, v) { const s = page.locator('#lg-style-select'); await s.scrollIntoViewIfNeeded(); await s.selectOption(v); await raf(page); }
