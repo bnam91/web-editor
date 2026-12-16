@@ -32,6 +32,13 @@ import { GRID_CIRCLE_ICON_INNER, GRID_CIRCLE_ICON_STROKE_WIDTH } from './blocks/
 import { isImageMemoHost, getImageMemo, setImageMemo, openImageMemoEditor } from './image-memo.js';
 import { isShapeFrame, shapeFrameOf, resolveInsertFrame, topLevelBlocksOf, isEmptyShell } from './shape-frame.js';
 import { ellipseInnerSVG, ellipseViewBox, ellipseFilterId } from './shape-ellipse.js';   /* 1013t2A1 원 N개·개별 색·이너 그림자 */
+/* #163 — 섹션 툴바 단추 «한 자리»: 새 섹션(아래 두 판) · 저장본에서 걷힌 툴바 되살림(editor.js bindSectionHitzone) 이 같은 바이트를 쓴다.
+   툴바는 편집 UI 라 저장본에 안 싣는다(section-serialize.js serializeCleanRoot) — 열기·⌘Z·붙여넣기·템플릿은 bindSectionHitzone 이 다시 심는다. */
+const SECTION_TOOLBAR_INNER = `
+        <button class="st-btn st-ai-fill-btn" onclick="openAIFillUI(this)" title="AI로 섹션 텍스트 채우기"><svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M6 1.2 L7 4.6 L10.4 5.6 L7 6.6 L6 10 L5 6.6 L1.6 5.6 L5 4.6 Z"/><path d="M10 1.2 L10 2.8 M9.2 2 L10.8 2"/></svg></button>
+        <button class="st-btn st-memo-btn" onclick="window.toggleSectionMemoPopover(this)" title="섹션 메모"><svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M7.4 1.5 H3 A1 1 0 0 0 2 2.5 V9.5 A1 1 0 0 0 3 10.5 H9 A1 1 0 0 0 10 9.5 V4.1"/><path d="M8.2 1.3 L10.7 3.8 L7.2 7.3 L5.6 7.7 L6 6.1 Z"/></svg></button>
+      `;
+window.SECTION_TOOLBAR_INNER = SECTION_TOOLBAR_INNER;
 
 /* ═══════════════════════════════════
    BLOCK FACTORY — make* / add* / addSection
@@ -1537,10 +1544,7 @@ function addSection(opts = {}) {
     const gapH = opts.paddingY !== undefined ? opts.paddingY : 100;
     sec.innerHTML = `
       <div class="section-hitzone"><span class="section-label">${secLabel}</span></div>
-      <div class="section-toolbar">
-        <button class="st-btn st-ai-fill-btn" onclick="openAIFillUI(this)" title="AI로 섹션 텍스트 채우기"><svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M6 1.2 L7 4.6 L10.4 5.6 L7 6.6 L6 10 L5 6.6 L1.6 5.6 L5 4.6 Z"/><path d="M10 1.2 L10 2.8 M9.2 2 L10.8 2"/></svg></button>
-        <button class="st-btn st-memo-btn" onclick="window.toggleSectionMemoPopover(this)" title="섹션 메모"><svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M7.4 1.5 H3 A1 1 0 0 0 2 2.5 V9.5 A1 1 0 0 0 3 10.5 H9 A1 1 0 0 0 10 9.5 V4.1"/><path d="M8.2 1.3 L10.7 3.8 L7.2 7.3 L5.6 7.7 L6 6.1 Z"/></svg></button>
-      </div>
+      <div class="section-toolbar">${SECTION_TOOLBAR_INNER}</div>
       <div class="section-inner">
         <div class="gap-block" data-type="gap" data-gap-auto="1" style="height:${gapH}px" id="${genId('gb')}"></div>
         <div class="gap-block" data-type="gap" data-gap-auto="1" style="height:${gapH}px" id="${genId('gb')}"></div>
@@ -1549,10 +1553,7 @@ function addSection(opts = {}) {
     const _tfId = genId('ss'), _tbId = genId('tb');
     sec.innerHTML = `
       <div class="section-hitzone"><span class="section-label">${secLabel}</span></div>
-      <div class="section-toolbar">
-        <button class="st-btn st-ai-fill-btn" onclick="openAIFillUI(this)" title="AI로 섹션 텍스트 채우기"><svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M6 1.2 L7 4.6 L10.4 5.6 L7 6.6 L6 10 L5 6.6 L1.6 5.6 L5 4.6 Z"/><path d="M10 1.2 L10 2.8 M9.2 2 L10.8 2"/></svg></button>
-        <button class="st-btn st-memo-btn" onclick="window.toggleSectionMemoPopover(this)" title="섹션 메모"><svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M7.4 1.5 H3 A1 1 0 0 0 2 2.5 V9.5 A1 1 0 0 0 3 10.5 H9 A1 1 0 0 0 10 9.5 V4.1"/><path d="M8.2 1.3 L10.7 3.8 L7.2 7.3 L5.6 7.7 L6 6.1 Z"/></svg></button>
-      </div>
+      <div class="section-toolbar">${SECTION_TOOLBAR_INNER}</div>
       <div class="section-inner">
         <div class="gap-block" data-type="gap" data-gap-auto="1" style="height:100px" id="${genId('gb')}"></div>
         <div class="frame-block" data-text-frame="true" id="${_tfId}">

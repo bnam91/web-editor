@@ -5166,6 +5166,8 @@ function bindSectionHitzone(sec) {
     hz.className = 'section-hitzone';
     sec.insertBefore(hz, sec.firstChild);
   }
+  // #163 — 저장본엔 툴바가 없다(serializeCleanRoot 가 걷음) · 새 섹션과 같은 판(block-factory SECTION_TOOLBAR_INNER)을 hitzone 바로 뒤에 다시 심는다
+  if (!sec.querySelector(':scope > .section-toolbar') && window.SECTION_TOOLBAR_INNER != null) hz.insertAdjacentHTML('afterend', `<div class="section-toolbar">${window.SECTION_TOOLBAR_INNER}</div>`);
   // 레이블이 hitzone 밖에 있으면 안으로 이동
   const label = sec.querySelector('.section-label');
   if (label && !hz.contains(label)) {
