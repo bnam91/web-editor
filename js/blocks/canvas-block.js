@@ -855,15 +855,18 @@ function _enterCvbImgAssetEdit(imgDiv, block, idx) {
     const baseW = card.imgFit === 'contain' ? containW : coverW;
     const sc = Math.max(1, (Number(card.imgScale) || 100) / 100);
     const w0 = sc > 1 ? W * sc : baseW, h0 = w0 * nh / nw;
+    const x0 = (W - w0) * (card.imgX ?? 50) / 100, y0 = (H - h0) * (card.imgY ?? 50) / 100;
     proxy.dataset.imgW = w0;
-    proxy.dataset.imgX = (W - w0) * (card.imgX ?? 50) / 100;
-    proxy.dataset.imgY = (H - h0) * (card.imgY ?? 50) / 100;
+    proxy.dataset.imgX = x0;
+    proxy.dataset.imgY = y0;
     imgDiv.style.backgroundImage = 'none';   // 두 겹 그림 0 — 편집 중엔 대역이 그린다
     const clamp = (v) => Math.round(Math.max(0, Math.min(100, v)) * 10) / 10;
     window.enterImageEditMode(proxy, {
       noRotate: true, noColorAdjust: true, historyLabel: '카드 이미지 크기',
       beforeCommit: (p) => {
         const w = parseFloat(p.dataset.imgW) || w0, x = parseFloat(p.dataset.imgX) || 0, y = parseFloat(p.dataset.imgY) || 0;
+        /* 샤샤 리뷰 #5 — 열고 닫기만(크기·자리 그대로) = 카드 모델 손 0: imgX/imgY 50 새로 박지 않음 → data-cards 바이트 같음 · 이력 칸 0(pushHistory 무변 차단) */
+        if (Math.abs(w - w0) <= 0.5 && Math.abs(x - x0) <= 0.5 && Math.abs(y - y0) <= 0.5) { done(); return; }
         try {
           const arr = JSON.parse(block.dataset.cards || '[]'), c = arr[idx];
           if (c) {
@@ -892,6 +895,19 @@ function _enterCvbImgEditMode(imgDiv, block, idx) {
   if (imgDiv._cvbEditing) return;
   imgDiv._cvbEditing = true;
 
+  // ★색상 조정 — 에셋 이미지와 «같은 몸짓»: 편집 모드에 들어가면 패널이 뜨고, 나가면 닫힌다
+  //   (image-handling.js enterImageEditMode 끝 / exitImageEditMode 와 동일 규약).
+  //   카드는 dataset 이 재렌더로 날아가므로 onChange 로 card.adj 에 되쓴다 — 여기가 «정본».
+  //   ★꾸밈(외곽선·힌트) «앞»에 연다 — 이 패널이 여는 때 찍는 시작 표본에 꾸밈이 실리면 나올 때 캔버스가 달라 열고 닫기만 해도 이력 한 칸(샤샤 리뷰 #5)
+  window.showColorAdjustPanel?.(imgDiv, {
+    onChange: (adj) => {
+      try {
+        const arr = JSON.parse(block.dataset.cards || '[]');
+        if (arr[idx]) { arr[idx].adj = { ...adj }; block.dataset.cards = JSON.stringify(arr); }
+      } catch (_) {}
+    },
+  });
+
   imgDiv.style.cursor = 'grab';
   imgDiv.style.outline = '2px solid var(--color-handle, #1592fe)';
   imgDiv.style.outlineOffset = '-2px';
@@ -910,18 +926,6 @@ function _enterCvbImgEditMode(imgDiv, block, idx) {
   _updateHint();
   imgDiv.appendChild(hint);
 
-  // ★색상 조정 — 에셋 이미지와 «같은 몸짓»: 편집 모드에 들어가면 패널이 뜨고, 나가면 닫힌다
-  //   (image-handling.js enterImageEditMode 끝 / exitImageEditMode 와 동일 규약).
-  //   카드는 dataset 이 재렌더로 날아가므로 onChange 로 card.adj 에 되쓴다 — 여기가 «정본».
-  window.showColorAdjustPanel?.(imgDiv, {
-    onChange: (adj) => {
-      try {
-        const arr = JSON.parse(block.dataset.cards || '[]');
-        if (arr[idx]) { arr[idx].adj = { ...adj }; block.dataset.cards = JSON.stringify(arr); }
-      } catch (_) {}
-    },
-  });
-
   let _wheelDirty = false; // 휠 줌 변경 여부 — 종료 시 한 번만 history push
 
   const exitMode = () => {
@@ -930,6 +934,7 @@ function _enterCvbImgEditMode(imgDiv, block, idx) {
     imgDiv._cvbExit = null;
     imgDiv.style.cursor = 'default';
     imgDiv.style.outline = '';
+    imgDiv.style.outlineOffset = '';   // 샤샤 리뷰 #5 — 들어갈 때 단 −2px 이 남으면 캔버스 바이트가 바뀌어 열고 닫기만 해도 이력 한 칸
     hint.remove();
     document.removeEventListener('keydown', onKey, true);
     document.removeEventListener('mousedown', onOutside, true);
@@ -1022,6 +1027,7 @@ function _enterCvbImgEditMode(imgDiv, block, idx) {
       document.removeEventListener('mousemove', onMove);
       document.removeEventListener('mouseup', onUp);
       imgDiv.style.cursor = 'grab';
+      if (curX === startImgX && curY === startImgY) return;   // 샤샤 리뷰 #5 — 안 움직인 누름(더블클릭의 둘째 누름 포함) = 모델 손 0 · 이력 0(옛 길은 imgX/imgY 50 을 늘 새로 박았다)
       const arr = JSON.parse(block.dataset.cards || '[]');
       if (arr[idx]) {
         arr[idx].imgX = Math.round(curX * 10) / 10;
