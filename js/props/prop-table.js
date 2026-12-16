@@ -548,7 +548,7 @@ export function showTableProperties(block) {
     <div class="prop-row"><span class="prop-label">Font</span><select class="prop-select" id="tbl-header-font">${TBL_FONTS.map(([v, n]) => `<option value="${v}"${(block.dataset.headerFont || '') === v ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
     <label class="ui-check"><input type="checkbox" id="tbl-header-line"${block.dataset.headerLine === 'false' ? '' : ' checked'}><span>Underline</span></label>
   </div>`, { title: 'Header' }),
-      curStyle === 'colored' ? sec('special', `
+      ...(curStyle === 'colored' ? [sec('special', `
       <div id="tbl-col-colors-section">
       ${Array.from({ length: colCount }, (_, i) => `
         <div class="prop-row" style="gap:4px;">
@@ -563,7 +563,7 @@ export function showTableProperties(block) {
                  style="width:32px;height:24px;padding:0;border:1px solid #333;background:transparent;cursor:pointer;">
         </div>
       `).join('')}
-      </div>`, { title: 'Column Colors' }) : null,
+      </div>`, { title: 'Column Colors' })] : []),   // 칼럼 색 = colored 표만(빈 절 0 · null 을 넣으면 절 목록 읽는 곳이 .key 에서 넘어짐)
       /* ★표준 Stroke 부품(현빈 261123 · 8910 strokestd2 12 · 지디 판정) — 머리 ＋/− 안 그림 · ★켬/끔 정본 = 옛 선 토글 넷(edge-select 슬롯 · 단계 4 에서 10단추로)
          표준 칸 = 선 색 + 굵기(외곽두께 1~6 · 하한 1 그대로) · 위치 = 가운데 막힘(.tb-table border-collapse:collapse = 선이 경계 가운데 · editor-blocks.css 실측) · 옛 id 지킴 */
       sec('stroke', strokeSectionHTML({ prefix: 'tbl-stroke', pop: { why: STROKE_POP_WHY.css, styleWhy: STROKE_POP_WHY.soon }, color: _rgbToHex(curLineColor), alpha: curLineAlpha, width: curOuterW, maxWidth: 6, minWidth: 1, align: 'center', canAlign: false,
