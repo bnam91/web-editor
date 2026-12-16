@@ -608,6 +608,7 @@ export function showPageProperties() {
   const applyPadY = (v) => {
     state.pageSettings.padY = v;
     canvasEl.style.setProperty('--page-pady', v + 'px');
+    window._showPadTHint?.(canvasEl, v);   // 197번 — 만지는 동안 위·아래 띠(X 의 _showPadXHint 와 같은 문·거두기)
   };
   wireLayoutSection({ w: { numberId: 'page-pady-number', max: 200, apply: applyPadY } });
 
