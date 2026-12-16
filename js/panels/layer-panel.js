@@ -97,6 +97,16 @@ export function buildLayerPanel() {
   document.querySelectorAll('.section-block:not([data-ghost])').forEach((sec, si) => buildLayerSectionRow(sec, si, panel, collapsedSections));
   _buildLayerPanelTail(panel, collapsedSections);
   _markIalLayerIcons(panel);
+  _syncPanelCrumb();
+}
+/* #365 NEWGRID-PANEL-BREADCRUMB-STALE-AFTER-CELL-OUT-01 — 우측 패널 머리 경로(blockHeaderHTML crumb)는 패널을 그릴 때 한 번 찍힘 → 블럭을 옮긴 뒤(레이어·캔버스 끌기 · 칸 밖 빼기) 옛 자리 경로가 남았다.
+   옮기는 길은 다 끝에 레이어 패널을 다시 짓는다 ⇒ 여기 한 자리에서 지금 보이는 블럭 경로만 다시 셈(같은 글이면 손 0 · 패널 통째 다시 그리기 아님) */
+function _syncPanelCrumb() {
+  const id = document.querySelector('#panel-right .prop-block-id[data-copy-id]')?.dataset.copyId;
+  const el = id && document.getElementById(id), c = document.querySelector('#panel-right .prop-breadcrumb');
+  if (!el || !c || !window.getBlockBreadcrumb) return;
+  const v = window.getBlockBreadcrumb(el);
+  if (c.innerHTML !== v) c.innerHTML = v;
 }
 
 /* ★IAL-05(0.9.13 189행 · 현빈 261122 · 시안 8910 «ial» 열 레이어 띠) — Ignore Auto Layout 켠 블럭·프레임의 레이어 아이콘 = 그 아이콘 + 네 모서리 괄호(Figma «#» ↔ «# + 괄호»).
