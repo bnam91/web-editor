@@ -39,6 +39,8 @@ async function pickHost(page, host) {   // 9470 ① 첫 클릭 = 그리드(빈 �
   await expect.poll(() => page.evaluate((h) => document.getElementById(h).classList.contains('selected'), host), { message: '[전제] 새 그리드 호스트 고름', timeout: 4000 }).toBe(true);
   await rpTab(page, 'design'); await frames2(page);
 }
+/* 끌어 놓은 «뒤» 다시 호스트 — 그리드 안 블럭이 골라진 채면 같은 깊이로 들어가 칸 B2 가 바로 골라짐(앱 옛 9470 고름 길) → 고름 비우고 첫 클릭부터 */
+async function repickHost(page, host) { await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; }); await frames2(page); await pickHost(page, host); }
 const aRect = (page, id) => page.evaluate((id) => { const a = document.getElementById(id), r = a.getBoundingClientRect(); return { w: r.width, h: r.height, ratio: +(r.width / r.height).toFixed(2), cx: r.left + r.width / 2, cy: r.top + r.height / 2 }; }, id);
 async function dragAssetIntoA1(page, s) {   // BG7b 꼴 — 진짜 클릭 고름 → 진짜 끌기 → 칸 A1 가운데
   await page.evaluate((id) => { window.deselectAll(); window._activeFrame = null; document.getElementById(id).scrollIntoView({ block: 'center', behavior: 'instant' }); }, s.asset); await frames2(page);
@@ -107,7 +109,7 @@ test('R2 ★호스트 📌 진짜 클릭 → 에셋 캔버스 끌어 칸 A1 = �
   await dragAssetIntoA1(page, s);
   const a1 = await aRect(page, s.asset);
   const inCell = await page.evaluate((id) => { const a = document.getElementById(id).getBoundingClientRect(), k = document.getElementById(id).closest('[data-grid-cell="true"]').getBoundingClientRect(); return a.left >= k.left - 0.5 && a.right <= k.right + 0.5 && a.top >= k.top - 0.5 && a.bottom <= k.bottom + 0.5; }, s.asset);
-  await pickHost(page, s.host);
+  await repickHost(page, s.host);
   const r = { pinned: (await endSlot(page, 'ss-width-num'))?.pressed === 'true', same: (await hostH(page, s.host)) === h0, ratio: a1.ratio === a0.ratio, inCell };
   console.log('#254 R2', JSON.stringify(r), h0, JSON.stringify(a0), JSON.stringify(a1));
   expect(r, '★R2 = 섹션 📌 짝(눌림 · 높이 그대로) + 넣은 에셋 비율 그대로 · 칸 안').toEqual({ pinned: true, same: true, ratio: true, inCell: true });
@@ -127,7 +129,7 @@ test('R3 ★새 그리드 칸 Dimensions 끝 = 📌(산) → 진짜 클릭 → �
   await dragAssetIntoA1(page, s);
   const a1 = await aRect(page, s.asset);
   const inCell = await page.evaluate((id) => { const a = document.getElementById(id).getBoundingClientRect(), k = document.getElementById(id).closest('[data-grid-cell="true"]').getBoundingClientRect(); return a.left >= k.left - 0.5 && a.right <= k.right + 0.5 && a.top >= k.top - 0.5 && a.bottom <= k.bottom + 0.5; }, s.asset);
-  await pickHost(page, s.host); await page.mouse.click(c.x, c.y); await frames2(page); await rpTab(page, 'design'); await frames2(page);
+  await repickHost(page, s.host); await page.mouse.click(c.x, c.y); await frames2(page); await rpTab(page, 'design'); await frames2(page);
   const r = { pinned: (await endSlot(page, 'ss-width-num'))?.pressed === 'true', same: (await page.evaluate((id) => document.getElementById(id).offsetHeight, c.id)) === h0, ratio: a1.ratio === a0.ratio, inCell };
   console.log('#254 R3', JSON.stringify(r), h0);
   expect(r, '★R3 = 섹션 📌 짝(눌림 · 높이 그대로) + 넣은 에셋 비율 그대로 · 칸 안').toEqual({ pinned: true, same: true, ratio: true, inCell: true });
