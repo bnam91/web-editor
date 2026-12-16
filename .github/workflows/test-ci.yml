@@ -32,7 +32,7 @@ jobs:
           # 샤드 = spec 10개당 1 · 최대 5 — 맥 러너는 모자란다(첫 run 49863613617: dom 2/3 이 «not acquired … macOS arm64 capacity» 로 15분 뒤 취소)
           s=$(( (n + 9) / 10 )); s=$(( s < 5 ? s : 5 ))
           echo "dom_n=$s" >> "$GITHUB_OUTPUT"
-          if [ "$s" -gt 0 ]; then echo "dom_shards=[$(seq -s, 1 $s)]" >> "$GITHUB_OUTPUT"; else echo 'dom_shards=[]' >> "$GITHUB_OUTPUT"; fi
+          if [ "$s" -gt 0 ]; then echo "dom_shards=[$(seq 1 $s | paste -sd, -)]" >> "$GITHUB_OUTPUT"; else echo 'dom_shards=[]' >> "$GITHUB_OUTPUT"; fi
           echo "dom 표적 $n · 샤드 $s"
 
   unit:
