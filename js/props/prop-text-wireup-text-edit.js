@@ -95,11 +95,9 @@ function _applyColorWholeEditable(color, host) {
       parent.removeChild(s);
     }
   });
-  /* #265 — 옛 execCommand 꼴 <font color> 싸개(붙여넣기·옛 문서)가 «글 전체»를 싸면 그 색이 블럭 색을 가려 우측 색이 안 보였다 → 색만 걷고 빈 싸개는 풂.
-     글 일부만 싼 <font color>(부분 색)는 지킴 · face·size 가 남으면 싸개는 그대로(색만 걷음). */
-  const _all = (host.textContent || '').trim();
+  /* #265(지디 ⓐ) — 옛 execCommand 꼴 <font color> 싸개(붙여넣기·옛 문서)도 위 span 과 같게 다 색 걷음(글 전체 = 한 색 · 부분 색도 span·font 가리지 않음) ·
+     빈 싸개 = 풂 · face·size 가 남으면 싸개는 그대로(색만). 안 걷으면 그 색이 블럭 색을 가려 우측 색이 안 보였다. */
   host.querySelectorAll('font[color]').forEach(f => {
-    if ((f.textContent || '').trim() !== _all) return;
     f.removeAttribute('color');
     if (!f.attributes.length) { const p = f.parentNode; while (f.firstChild) p.insertBefore(f.firstChild, f); p.removeChild(f); }
   });
