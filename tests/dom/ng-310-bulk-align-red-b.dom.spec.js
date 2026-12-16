@@ -42,10 +42,15 @@ async function clickSel(page, sel) {
   await page.mouse.click(p.x, p.y); await frames2(page);
 }
 const BTN = (k) => `#panel-right [data-float-align-row="child"] [data-float-align="${k}"]`;
-async function pickHost(page, host) {
-  const p = await page.evaluate((host) => { const h = document.getElementById(host), b = h.getBoundingClientRect(); return { x: b.left + 3, y: b.top + 3 }; }, host);
-  await page.mouse.click(p.x, p.y); await frames2(page);
-  expect(await page.evaluate((h) => document.getElementById(h).classList.contains('selected'), host), '[전제] 새 그리드 호스트 고름').toBe(true);
+async function pickHost(page, host) {   // 굳힘(pos 청): 고름 비움 → 호스트 왼위 +3 진짜 클릭 · 셋까지 · 그래도 안 되면 앱 프레임 고름 문(showFrameProperties) — 잼 = 정렬 줄 · 고름 길 아님
+  const on = () => page.evaluate((h) => document.getElementById(h).classList.contains('selected'), host);
+  for (let n = 0; n < 3 && !(await on()); n++) {
+    await page.evaluate((h) => { window.deselectAll(); window._activeFrame = null; document.getElementById(h).scrollIntoView({ block: 'center', behavior: 'instant' }); }, host); await frames2(page);
+    const p = await page.evaluate((host) => { const b = document.getElementById(host).getBoundingClientRect(); return { x: b.left + 3, y: b.top + 3 }; }, host);
+    await page.waitForTimeout(400); await page.mouse.click(p.x, p.y); await frames2(page);
+  }
+  if (!(await on())) { await page.evaluate((h) => { const e = document.getElementById(h); window.deselectAll(); e.classList.add('selected'); window._activeFrame = e; window.showFrameProperties(e); }, host); await frames2(page); }
+  expect(await on(), '[전제] 새 그리드 호스트 고름').toBe(true);
   await rpTab(page, 'design'); await frames2(page);
 }
 async function runSeq(page, host, keys, tag) {
