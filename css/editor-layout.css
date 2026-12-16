@@ -787,6 +787,14 @@
   flex-shrink: 0;
 }
 .label-item.label-circle .label-item-text { white-space: normal; text-align: center; }
+/* 233번 탕후루 — 태그 상자는 비우고(바탕·테두리·좌우 패딩 0) 알이 모양을 그림 · 알 = 원(높이 2em · 너비 × Oval%) · 모양만 기욺(글자 수평) · 뒤 알이 위(DOM 차례) · 새 px 0 */
+.label-item.label-tanghulu { background: none !important; border-width: 0 !important; padding-left: 0; padding-right: 0; }
+.label-tanghulu .label-item-text { display: inline-flex; align-items: center; min-width: 0; }
+.lg-bead { position: relative; display: inline-flex; align-items: center; justify-content: center; height: 2em; min-width: calc(2em * var(--lg-tg-oval, 100) / 100); }
+.lg-bead + .lg-bead { margin-left: var(--lg-tg-ov, 0); }
+.lg-bead--whole { padding-inline: 0.75em; }
+.lg-bead-shape { position: absolute; inset: 0; border-radius: 50%; background: var(--lg-tg-bg); transform: rotate(var(--lg-tg-tilt, 0deg)); }
+.lg-bead-ch { position: relative; font-weight: inherit; }
 
 .label-group-add-btn {
   position: absolute;
