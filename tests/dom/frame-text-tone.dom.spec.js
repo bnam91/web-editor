@@ -7,6 +7,7 @@
  *   양성대조 = 고침 앞 바탕 → F1 F2 F4 F5 빨강(F3 은 전제 빨강) · G1~G3 초록. */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { pickTextKind, pickTextKindIn } = require('./_text-kind.js');   // #364 ⓑ — 글 꼴 바꾸기 손(칩 누름 | select 고름 · f7 머지 뒤 칩 갈래 지움)
 const { rpTab, showComp } = require('./_comp-tab.js');   // 차례 5 Component 틀 공용 도우미(Design 숨음 + Component 보이고 눌림 · 지디 C7 조건)
 /* ★기대 바뀜(차례 5 · pos ad894f04b — Type 띠(kind) = Design 숨김 · Component 에서만): 타입 단추 = «Design 숨음 + Component 보이고 눌림» 단언 뒤 누름 → Design 으로 돌아옴(뒤 칸은 옛 길 그대로) */
 const typeClick = async (page, sel) => { await (await showComp(page, sel, { what: `타입 단추 ${sel}` })).click(); await rpTab(page, 'design'); };
@@ -341,7 +342,7 @@ test('Q3 [그럴듯③] 자동색 글 → 라벨로 바꿈 → 자동 표식 걷
   expect(await fill(page, s.f, '#111111')).toBe(true);
   await expect.poll(async () => (await tone(page, s.ids[1])).mark).toBe(OFF);
   await page.evaluate((id) => { const tb = document.getElementById(id); window.deselectAll(); tb.classList.add('selected'); window.showTextProperties(tb); }, s.ids[1]);
-  await typeClick(page, '.prop-type-btn[data-cls="tb-label"]');
+  await pickTextKind(page, 'tb-label');
   const lab = await page.evaluate((id) => { const e = document.getElementById(id).querySelector('.tb-label'); return { mark: e.dataset.toneAuto ?? null, labelMark: e.dataset.labelAutoColor ?? null, color: getComputedStyle(e).color }; }, s.ids[1]);
   expect([lab.mark, !!lab.labelMark]).toEqual([null, true]);
   expect(await fill(page, s.f, '#ffffff')).toBe(true);
@@ -721,7 +722,7 @@ test('Z1 [그럴듯] 자동색 제목 → 본문으로 태그 바꿈 → 본문 
   const { errs, s } = await scene(page);
   expect(await fill(page, s.f, '#111111')).toBe(true);
   expect((await tone(page, s.ids[0])).computed, '[전제] 제목 #fff').toBe(WHITE);
-  await page.evaluate((id) => { window.showTextProperties(document.getElementById(id)); document.querySelector('.prop-type-btn[data-cls="tb-body"]').click(); }, s.ids[0]);
+  await page.evaluate(([id, pk]) => { window.showTextProperties(document.getElementById(id)); (0, eval)(`(${pk})`)('tb-body'); }, [s.ids[0], String(pickTextKindIn)]);   // #364 ⓑ
   expect(await page.evaluate((id) => !!document.getElementById(id).querySelector('.tb-body'), s.ids[0]), '[전제] 본문으로 바뀜').toBe(true);
   expect(await tone(page, s.ids[0])).toEqual({ inline: OFF, mark: OFF, computed: OFF });
   expect(errs, errs.join('\n')).toEqual([]);
@@ -929,7 +930,7 @@ test('FL1 [0.9.14 278 ②] 어두운 프레임 안 떠 있는 글을 마우스�
   expect(await tone(page, s.t)).toEqual(before);
   expect(errs, errs.join('\n')).toEqual([]);
 });
-const setType = (page, id, cls) => page.evaluate(([id, cls]) => { const tb = document.getElementById(id); window.deselectAll(); tb.classList.add('selected'); window.showTextProperties(tb); document.querySelector(`.prop-type-btn[data-cls="${cls}"]`).click(); return !!tb.querySelector('.' + cls); }, [id, cls]);
+const setType = (page, id, cls) => page.evaluate(([id, cls, pk]) => { const tb = document.getElementById(id); window.deselectAll(); tb.classList.add('selected'); window.showTextProperties(tb); (0, eval)(`(${pk})`)(cls); return !!tb.querySelector('.' + cls); }, [id, cls, String(pickTextKindIn)]);   // #364 ⓑ
 /* 278 ③ 프레임 줄 — 레이어 줄을 «프레임» 줄 가운데에 놓음(layer-panel-items _bindLayerInto → ss._acceptIntoFrame) · 미카사 27판 D278-3a·3f */
 const layerDropOnFrameRow = (page, unitOf, frameId) => page.evaluate(([id, F]) => {
   window.buildLayerPanel?.();
