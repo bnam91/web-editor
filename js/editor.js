@@ -1984,11 +1984,14 @@ function _viewportCenterInContainerLocal(containerEl) {
    · 아니면 «그릇 ∩ 보이는 화면» 가운데(− 크기/2 · 그릇 안 · 같은 자리면 계단) · 그릇이 안 보이면 옛 +20. ⌘D(_dup) 는 이 규칙 밖(옛 길). */
 const _boxScale = (box) => (box.offsetWidth ? box.getBoundingClientRect().width / box.offsetWidth : currentZoom / 100) || 1;
 function _pasteKeepsXY(box, x, y, w, h) {
-  if (!(x >= 0 && y >= 0 && x + w <= box.clientWidth && y + h <= box.clientHeight)) return false;
+  /* 머지 문 ✘(f5 ×3 R1·R2·R5) 고침 f7 — «다 들어감»을 걷음: 기본 에셋(860×780)은 빈 섹션(높이 283)보다 커서 늘 못 들어가 가운데 → _placePastedOverlay 죔 = 0,0 이었다.
+     잣대 = 원점(x,y)이 그릇 안 + 사본의 «그릇 안 몫» 가운데가 화면에 보임(R3 원점 그릇 밖 · R4 스크롤로 안 보임 = 그대로 가운데). */
+  const bw = box.clientWidth, bh = box.clientHeight;
+  if (!(x >= 0 && y >= 0 && x < bw && y < bh)) return false;
   const wrap = document.getElementById('canvas-wrap');
   if (!wrap) return false;
   const s = _boxScale(box), wr = wrap.getBoundingClientRect(), br = box.getBoundingClientRect();
-  const cx = br.left + (x + w / 2) * s, cy = br.top + (y + h / 2) * s;
+  const cx = br.left + (x + Math.min(x + w, bw)) / 2 * s, cy = br.top + (y + Math.min(y + h, bh)) / 2 * s;
   return cx > wr.left && cx < wr.right && cy > wr.top && cy < wr.bottom;
 }
 function _pastePos(box, el, x, y, posOf) {
