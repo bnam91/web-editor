@@ -14,7 +14,12 @@ test('#197 ★Page Padding Y 40 → HTML 내보내기 = 첫 섹션 위 40 · 끝
   const errs = await bootApp(page);
   await page.evaluate(async () => { window.applyZoom?.(100); const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
     for (const t of ['첫 섹션', '끝 섹션']) { const s = await window.addSection(); window.deselectAll(); window.selectSection(s); window._activeFrame = null; window.addTextBlock('body', { content: t }); }
-    window.deselectAll(); window.state.pageSettings = { ...(window.state.pageSettings || {}), padY: 40 }; window.applyPageSettings?.(); });
+    window.deselectAll(); window.showPageProperties?.(); });
+  await raf(page);
+  /* v2(첫 판 [전제] 16/16 · state.pageSettings 갈아 끼우기로는 --page-pady 안 섬): 사람 길 = Page 패널 Padding Y 칸(#page-pady-number) 40 타자 */
+  const f = page.locator('#panel-right #page-pady-number'); await f.scrollIntoViewIfNeeded(); const fb = await f.boundingBox();
+  await page.mouse.click(fb.x + Math.min(12, fb.width / 3), fb.y + fb.height / 2); await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.type('40'); await page.keyboard.press('Enter');
+  await expect.poll(() => page.evaluate(() => document.getElementById('canvas').style.getPropertyValue('--page-pady').trim()), { message: '[전제] --page-pady = 40px' }).toBe('40px');
   await raf(page);
   expect(await gaps(page), '[전제] 편집기 캔버스 = 위·아래 40').toEqual({ top: 40, bottom: 40, n: 2 });
   const vars = await page.evaluate(() => { const names = new Set(); for (const el of [document.documentElement, document.body, document.getElementById('canvas')]) for (let i = 0; i < el.style.length; i++) { const p = el.style[i]; if (p.startsWith('--')) names.add(p); } return [...names]; });
