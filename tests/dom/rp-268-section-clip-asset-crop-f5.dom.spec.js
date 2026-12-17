@@ -2,7 +2,7 @@
  *   원문: 섹션 clip content 하니 안 에셋이 이상하게 크롭(픽셀 단위)
  *   장면 = #267 과 같은 원문 섹션(sec_44q60_lqhjmmm · 에셋 ab_44q60_263vozo rotate(-16deg))
  *   ★Clip content 켬 → 에셋 상자 중 섹션 안쪽(가장자리 3px 뺌) 점 = 전부 에셋에 닿음(보이는 사각형 = 섹션 안쪽과 교집합 · 더 깎지 않음)
- *   [대조] 끔 → 같은 안쪽 점 전부 닿음 · 고정 대기 0 */
+ *   v2(첫 판 [대조] 끔도 165/216 = 둥근 꼴·위 글 틀(data-z-layer)이 덮는 점 · 시험 탓): 같은 점을 끔·켬으로 두 번 재서 «끔에선 에셋 · 켬에선 아님» 점 = 0 · [대조] 끔·끔 = 0 · 고정 대기 0 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -19,19 +19,21 @@ async function scene(page, clip) {
 /* 에셋(ab_44q60_263vozo · 161×161 · rotate(-16deg) · top -3) 상자 안 점들(15×15)을 섹션 안쪽/밖으로 갈라 elementFromPoint 임자 셈 */
 const sample = (page) => page.evaluate(() => { const a = document.getElementById('ab_44q60_263vozo'), s = document.getElementById('sec_44q60_lqhjmmm');
   const sr = s.getBoundingClientRect(); const w = a.offsetWidth, h = a.offsetHeight; const t = getComputedStyle(a).transform; const m = new DOMMatrix(t === 'none' ? undefined : t); const ar = a.getBoundingClientRect();
-  const cx = ar.left + ar.width / 2, cy = ar.top + ar.height / 2; const out = { inSec: 0, inSecHit: 0, outSec: 0, outSecHit: 0 };
+  const cx = ar.left + ar.width / 2, cy = ar.top + ar.height / 2; const out = { inSec: 0, inSecHit: 0, outSec: 0, outSecHit: 0, hits: [] };
   for (let i = 1; i < 16; i++) for (let j = 1; j < 16; j++) { const p = m.transformPoint(new DOMPoint((i / 16 - 0.5) * w, (j / 16 - 0.5) * h)); const x = cx + p.x - m.e, y = cy + p.y - m.f;
     const inside = x > sr.left + 3 && x < sr.right - 3 && y > sr.top + 3 && y < sr.bottom - 3; const outside = x < sr.left - 2 || x > sr.right + 2 || y < sr.top - 2 || y > sr.bottom + 2;
     const hit = !!document.elementFromPoint(x, y)?.closest('#ab_44q60_263vozo');
-    if (inside) { out.inSec++; if (hit) out.inSecHit++; } else if (outside) { out.outSec++; if (hit) out.outSecHit++; } }
+    if (inside) { out.inSec++; if (hit) out.inSecHit++; out.hits.push(i * 16 + j + (hit ? ':1' : ':0')); } else if (outside) { out.outSec++; if (hit) out.outSecHit++; } }
   out.secTop = Math.round(sr.top); out.assetTop = Math.round(ar.top); return out; });
 
+const lost = (off, on) => { const m = new Map(on.hits.map((h) => h.split(':'))); return off.hits.filter((h) => h.endsWith(':1')).map((h) => h.split(':')[0]).filter((k) => m.get(k) === '0'); };
 for (const clip of [true, false]) {
-  test(`#268 ${clip ? '★Clip content 켬' : '[대조] 끔'} = 섹션 안쪽 에셋 점 전부 보임(덜 깎임 0)`, async ({ page }) => {
-    const errs = await scene(page, clip);
-    const r = await sample(page);
-    expect(r.inSec, `[전제] 섹션 안쪽 에셋 점 ${JSON.stringify(r)}`).toBeGreaterThan(20);
-    (clip ? expect.soft : expect)(r.inSecHit, `${clip ? '★' : '[대조]'} 안쪽 점 전부 에셋(${r.inSecHit}/${r.inSec})`).toBe(r.inSec);
+  test(`#268 ${clip ? '★Clip content 켬' : '[대조] 끔·끔'} = 끔에서 보이던 섹션 안쪽 에셋 점 그대로(덜 깎임 0)`, async ({ page }) => {
+    let errs = await scene(page, false); const off = await sample(page);
+    expect(off.inSecHit, `[전제] 끔 = 섹션 안쪽 에셋 점 ${JSON.stringify({ ...off, hits: undefined })}`).toBeGreaterThan(20);
+    errs = errs.concat(await scene(page, clip)); const on = await sample(page);
+    const gone = lost(off, on);
+    (clip ? expect.soft : expect)(gone, `${clip ? '★켬' : '[대조] 끔'} 에서 사라진 안쪽 점(끔 ${off.inSecHit}/${off.inSec} · 이번 ${on.inSecHit}/${on.inSec})`).toEqual([]);
     expect.soft(errs, errs.join(' | ')).toEqual([]);
   });
 }
