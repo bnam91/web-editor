@@ -1037,7 +1037,6 @@ function bindBlock(block) {
     function onMove(ev) {
       const dx = ev.clientX - startX, dy = ev.clientY - startY;
       if (!moved && Math.abs(dx) < 3 && Math.abs(dy) < 3) return;
-      if (!document.activeElement?.isContentEditable) window.getSelection()?.removeAllRanges();   // #301 — 우리 끌기(mousedown 기본 안 막음 = click 살림)는 브라우저 글 선택이 끄는 동안 자람(실앱 39자 · selectstart 0) → 끄는 틱마다 걷음 · 편집 중 글 선택은 손 0(지킴)
       moved = true;
       /* ★★끌는 ★동안만 ★프레임 자르기를 ★푼다 (현빈 2026-10-10 ㄴ 「자르되 ★끌 때는 ★보인다」).
          ★그리는 쪽은 ★CSS ★한 줄 — `css/editor-blocks.css` `.frame-block:has(> .frame-child-dragging)`.
@@ -1391,7 +1390,6 @@ function bindBlock(block) {
         const dx = ev.clientX - startX;
         const dy = ev.clientY - startY;
         if (!moved && Math.abs(dx) < 3 && Math.abs(dy) < 3) return;
-        if (!document.activeElement?.isContentEditable) window.getSelection()?.removeAllRanges();   // #301 — 우리 끌기(mousedown 기본 안 막음 = click 살림)는 브라우저 글 선택이 끄는 동안 자람(실앱 39자 · selectstart 0) → 끄는 틱마다 걷음 · 편집 중 글 선택은 손 0(지킴)
         moved = true;
         // 캔버스 스케일 보정
         const scaler = document.getElementById('canvas-scaler');
@@ -3994,7 +3992,6 @@ function bindFrameDropZone(ss) {
         const dx = ev.clientX - startX;
         const dy = ev.clientY - startY;
         if (!moved && Math.abs(dx) < 3 && Math.abs(dy) < 3) return;
-        if (!document.activeElement?.isContentEditable) window.getSelection()?.removeAllRanges();   // #301 — 우리 끌기(mousedown 기본 안 막음 = click 살림)는 브라우저 글 선택이 끄는 동안 자람(실앱 39자 · selectstart 0) → 끄는 틱마다 걷음 · 편집 중 글 선택은 손 0(지킴)
         /* ★t2-01 Q5 — 여럿을 끄는 동안 «함께 고른 것»으로 보인다(각자 테두리 + 전체 상자 · js/selection-overlay.js). 누름은 위 deselectAll 로
            하나로 좁혀 두고(그냥 클릭 = 하나만 고르기 — 오늘 그대로), «실제로 끌기 시작한 틱»에만 피어를 되살린다. 놓으면 뒤따르는 click 이 오늘처럼 하나로 좁힌다(놓은 뒤 유지는 이번 범위 밖). */
         if (!moved) multiPeers.forEach(p => p.el.classList.add('selected'));
