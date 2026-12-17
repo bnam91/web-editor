@@ -13,6 +13,7 @@
  * 앱 통째(bootApp) · 헤드리스 · CDP·라이브 인스턴스 무접촉.
  */
 const { test, expect } = require('@playwright/test');
+const { pickTextKind } = require('./_text-kind.js');   // #364 ⓑ — 글 꼴 바꾸기 손(칩 누름 | select 고름 · f7 머지 뒤 칩 갈래 지움)
 const { bootApp } = require('./_root-harness.js');
 const { addKind } = require('./_block-roster-294.js');
 const { loadSectionSpec, readPanel, judgePanel } = require('./_panel-sections.js');
@@ -52,14 +53,14 @@ test('V1 텍스트 — Body 크기 · Tag 모서리 · List 글머리 · 서식 
   }
   // Tag — 다시 그린 패널에서 모서리
   await rpTabIf(page, 'component');   // ★기대 바뀜(366 C 차례 5 · 13113) — 종류(kind) = Component
-  await page.click('#type-section [data-cls="tb-label"]');
+  await pickTextKind(page, 'tb-label', { via: 'plain', back: null });
   await expect(page.locator('#label-radius-number')).toBeAttached();
   await rpTabIf(page, 'design');   // ★기대 바뀜(366 C 차례 5 · 13113) — 모서리 = Appearance(Design)
   await page.fill('#label-radius-number', '12');
   expect(await page.evaluate((s) => document.querySelector(s).style.borderRadius, content(id)), 'Tag 모서리가 먹었다').toBe('12px');
   // List — 글머리 모양
   await rpTabIf(page, 'component');   // ★기대 바뀜(366 C 차례 5 · 13113) — 종류·글머리 = Component
-  await page.click('#type-section [data-cls="tb-bullet"]');
+  await pickTextKind(page, 'tb-bullet', { via: 'plain', back: null });
   await expect(page.locator('#bullet-style-section [data-lst="square"]')).toBeAttached();
   await page.click('#bullet-style-section [data-lst="square"]');
   expect(await page.evaluate((id) => document.querySelector(`#${id} ul`)?.style.listStyleType, id), 'List 글머리가 먹었다').toBe('square');
