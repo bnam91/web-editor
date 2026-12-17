@@ -922,6 +922,7 @@ function bindBlock(block) {
     // shape/text가 아닌 블록: block 자체가 absolute여야 함
     let dragEl = block;
     let _lazyFlowTf = null;   // 끌기가 시작되면 세울 흐름 글자 프레임(아래 isText 갈래)
+    let _offNativeDrag = null;   // #311 — 이 누름 동안 네이티브 dragstart 막개 떼기(아래 등록 · onUp 에서 부름)
     // B2 — 프레임 안 흐름 row(옛 꼴)를 처음 끌 때 그 자리 그대로 세운다. 까닭: drag-utils.js settleRowInFreeFrame 머리말.
     const _settleOldFlowUnit = () => {
       const _row = block.closest('.row');
@@ -1188,6 +1189,7 @@ function bindBlock(block) {
       document.removeEventListener('mousemove', onMove);
       document.removeEventListener('mouseup', onUp);
       document.removeEventListener('dragend', onUp);
+      _offNativeDrag?.(); _offNativeDrag = null;   // #311 — 누름 동안 막은 네이티브 dragstart 풂
       /* ★★★맨 앞에서 ★떼낸다 — ★아래에 ★갈래가 여럿이라 ★뒤에 두면 ★어떤 길이 ★빠뜨린다.
          ★남으면 ★그 프레임은 ★영구 `overflow: visible` = ★현빈 10-10 이 ★조용히 ★되돌아간다.
          ★지키는 자: tests/dom/frame-clip-drag.dom.spec.js 「놓으면 표식이 떼진다」(돌연변이로 세웠다). */
@@ -1287,6 +1289,13 @@ function bindBlock(block) {
         }   // T2-01-DROP — 놓은 뒤 click 이 하나로 좁히지 않게(누를 때 안 좁혔으니 다시 고를 것 없음)
       }
     }
+    /* #311 T6-15717-08(실앱 Electron 43.8.6/Chrome 150 · dpr 2 · 미카사 계측 t311-instr) — 이 누름은 «우리 끌기»(mousemove)가 맡았다.
+       잔 걸음(1px)이면 브라우저 HTML5 끌기 문턱(기기 px)이 우리 문턱(3 화면 px) «앞»에서 넘어가 바깥 row(슬라이드 블럭 줄 · draggable)의 dragstart 가 안 막힌 채 서고
+       → 브라우저 끌기가 mousemove·mouseup 을 삼켜 우리 끌기가 moved 0 으로 dragend 에 끝남(STUCK Δ0) · 큰 걸음은 우리가 먼저 서서 row dragstart 가 막혔다(MOVED)
+       ⇒ 이 누름 동안 네이티브 dragstart 를 캡처에서 막음(onUp 에서 걷음) = 문턱 차례와 무관하게 큰 걸음 꼴 그대로 · HTML5 위임 갈래(위 return)는 여기 안 옴 */
+    const _noNativeDrag = (ev) => ev.preventDefault();
+    document.addEventListener('dragstart', _noNativeDrag, true);
+    _offNativeDrag = () => document.removeEventListener('dragstart', _noNativeDrag, true);
     document.addEventListener('mousemove', onMove);
     document.addEventListener('mouseup', onUp);
     document.addEventListener('dragend', onUp);
