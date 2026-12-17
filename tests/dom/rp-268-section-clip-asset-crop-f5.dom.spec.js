@@ -2,6 +2,7 @@
  *   원문: 섹션 clip content 하니 안 에셋이 이상하게 크롭(픽셀 단위)
  *   장면 = #267 과 같은 원문 섹션(sec_44q60_lqhjmmm · 에셋 ab_44q60_263vozo rotate(-16deg))
  *   ★Clip content 켬 → 에셋 상자 중 섹션 안쪽(가장자리 3px 뺌) 점 = 전부 에셋에 닿음(보이는 사각형 = 섹션 안쪽과 교집합 · 더 깎지 않음)
+ *   v3(v2 = 두 번 부팅이라 두 판 자리가 달라 점 번호 대조가 깨짐(끔·끔 171/218 vs 34/152) → 한 판에서 패널 Clip content 체크(#sec-clip-content · 사람 길)로 켬/끔 · 섹션 고르고 패널 연 채 두 번 다 잼)
  *   v2(첫 판 [대조] 끔도 165/216 = 둥근 꼴·위 글 틀(data-z-layer)이 덮는 점 · 시험 탓): 같은 점을 끔·켬으로 두 번 재서 «끔에선 에셋 · 켬에선 아님» 점 = 0 · [대조] 끔·끔 = 0 · 고정 대기 0 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
@@ -27,13 +28,22 @@ const sample = (page) => page.evaluate(() => { const a = document.getElementById
   out.secTop = Math.round(sr.top); out.assetTop = Math.round(ar.top); return out; });
 
 const lost = (off, on) => { const m = new Map(on.hits.map((h) => h.split(':'))); return off.hits.filter((h) => h.endsWith(':1')).map((h) => h.split(':')[0]).filter((k) => m.get(k) === '0'); };
+async function openPanel(page) {
+  await page.evaluate(() => { const s = document.getElementById('sec_44q60_lqhjmmm'); window.selectSection?.(s); window.showSectionProperties?.(s); });
+  await expect.poll(() => page.locator('#sec-clip-content').count(), { message: '[전제] 섹션 패널 Clip content 칸' }).toBe(1);
+  await raf(page);
+}
+const setClip = async (page, on) => { const cb = page.locator('#sec-clip-content'); if ((await cb.isChecked()) !== on) { await cb.scrollIntoViewIfNeeded(); await cb.click(); } await expect.poll(() => page.evaluate(() => document.getElementById('sec_44q60_lqhjmmm').dataset.overflowVisible !== 'true'), { message: `[전제] Clip content = ${on}` }).toBe(on); await raf(page); };
 for (const clip of [true, false]) {
-  test(`#268 ${clip ? '★Clip content 켬' : '[대조] 끔·끔'} = 끔에서 보이던 섹션 안쪽 에셋 점 그대로(덜 깎임 0)`, async ({ page }) => {
-    let errs = await scene(page, false); const off = await sample(page);
+  test(`#268 ${clip ? '★Clip content 켬' : '[대조] 켬→끔'} = 끔에서 보이던 섹션 안쪽 에셋 점 그대로(덜 깎임 0)`, async ({ page }) => {
+    const errs = await scene(page, false); await openPanel(page);
+    const off = await sample(page);
     expect(off.inSecHit, `[전제] 끔 = 섹션 안쪽 에셋 점 ${JSON.stringify({ ...off, hits: undefined })}`).toBeGreaterThan(20);
-    errs = errs.concat(await scene(page, clip)); const on = await sample(page);
+    await setClip(page, true); if (!clip) await setClip(page, false);
+    const on = await sample(page);
+    expect(on.inSec, '[전제] 같은 자리(안쪽 점 수 같음)').toBe(off.inSec);
     const gone = lost(off, on);
-    (clip ? expect.soft : expect)(gone, `${clip ? '★켬' : '[대조] 끔'} 에서 사라진 안쪽 점(끔 ${off.inSecHit}/${off.inSec} · 이번 ${on.inSecHit}/${on.inSec})`).toEqual([]);
+    (clip ? expect.soft : expect)(gone, `${clip ? '★켬' : '[대조] 켬→끔'} 에서 사라진 안쪽 점(끔 ${off.inSecHit}/${off.inSec} · 이번 ${on.inSecHit}/${on.inSec})`).toEqual([]);
     expect.soft(errs, errs.join(' | ')).toEqual([]);
   });
 }
