@@ -1022,6 +1022,8 @@ export function bindFloatMoveDrag(posEl) {
       }
       /* ★«시작 표본» — 첫 실제 이동 직전 1회. 인자는 «캔버스 좌표» 델타다(규약 ⑴).
          ⛔반환값으로 아래 쓰기를 막지 마라(규약 ⑵). */
+      /* #301(범위 · 실앱 계측 미카사 t301-instr) — 이 끌기는 mousedown 기본을 안 막아(click 살림) 브라우저 글 선택이 mousemove 마다 넓어졌다(selectionchange 가 mousemove 바로 뒤 · 8→18→6→39자 · 놓은 뒤 남음) → 문턱 넘은 틱마다 걷음 · 편집 중 글(isContentEditable) 손 0 = 지킴 */
+      if (!document.activeElement?.isContentEditable) window.getSelection()?.removeAllRanges();
       _hist?.arm((ev.clientX - e.clientX) / zoom, (ev.clientY - e.clientY) / zoom);
       // ★2026-09-16k — ⌘ 드래그 = «저항 없는» 완전 자유 이동(하드 클램프였던 옛 뜻과 달리,
       //   기본 드래그도 이제 섹션 밖으로 나간다 — 다만 탄성 저항이 걸린다. ⌘는 그 저항마저
