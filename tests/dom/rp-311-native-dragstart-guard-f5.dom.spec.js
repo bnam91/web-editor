@@ -1,29 +1,39 @@
 /* rp-311-native-dragstart-guard-f5.dom.spec.js — #311 T6-15717-08 «꼴 지킴»(지디 판 ② · 헤드리스 재현 못 해도 고친 뜻 잼 · f5 · 시험만 · 고친 손 typo 434eff9e2)
- *   고친 뜻: 우리 블럭 끌기 누름(mousedown) 동안 document 캡처에서 네이티브 dragstart 를 막고(preventDefault) · 놓으면(mouseup) 걷음
- *   G1 ★누름 중 블럭에 dispatchEvent(new DragEvent('dragstart',{bubbles:true,cancelable:true})) → defaultPrevented true
- *   G2 ★놓은 뒤 같은 것 → defaultPrevented false(걷음 · 남으면 레이어·스크래치 HTML5 끌기가 영구로 죽음)
- *   대조 = 고침 전 바탕 babf8fe2c 에선 G1 false(빨) · 고정 대기 0(rAF) */
+ *   고친 뜻: 우리 블럭 끌기 누름(bindBlock mousedown) 동안 document 캡처에서 네이티브 dragstart 를 막고 · 놓으면 걷음
+ *   v2(첫 판 = 섹션 흐름 글 누름 → 고침 머리에서도 막힘 false · 그 누름은 bindBlock 끌기 길 앞에서 return(글 틀·떠 있음 위임) = 시험 탓)
+ *      → 원문 장면 그대로: 새 슬라이드 → 가운데 더블클릭 둘(칸 진입) → 본문 글 넣기 → 그 글 누름(slide-cell-first-text-drag-t6-08-f4 길)
+ *   G1 ★누름 중 그 글에 dispatchEvent(new DragEvent('dragstart',{bubbles:true,cancelable:true})) → defaultPrevented true
+ *   G2 ★놓은 뒤 같은 것 → false(걷음)
+ *   대조 = 고침 전 바탕 babf8fe2c 에선 G1 false(빨) · 고정 대기 0(rAF·조건) */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-const fire = (page, id) => page.evaluate((id) => { const ev = new DragEvent('dragstart', { bubbles: true, cancelable: true }); document.getElementById(id).dispatchEvent(ev); return ev.defaultPrevented; }, id);
-test('#311 ★우리 블럭 누름 중 네이티브 dragstart 막힘 · 놓은 뒤 걷힘', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
+const fire = (page) => page.evaluate(() => { const ev = new DragEvent('dragstart', { bubbles: true, cancelable: true }); document.querySelector('[data-t311="text"]').dispatchEvent(ev); return ev.defaultPrevented; });
+test('#311 ★슬라이드 칸 첫 글 누름 중 네이티브 dragstart 막힘 · 놓은 뒤 걷힘', async ({ page }) => {
+  await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
-  const id = await page.evaluate(async () => {
+  await page.evaluate(async () => {
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
-    const s1 = await window.addSection(); window.deselectAll(); window._activeFrame = null; window.selectSection(s1);
-    const before = new Set(c.querySelectorAll('.text-block')); window.addTextBlock('body');
-    const t = [...c.querySelectorAll('.text-block')].find((e) => !before.has(e));
-    window.deselectAll(); window._activeFrame = null; window.applyZoom?.(100); t.scrollIntoView({ block: 'center' }); return t.id;
+    await window.addSection(); await window.addSection();
+    window.deselectAll(); window.selectSection(c.querySelector('.section-block')); window.applyZoom?.(100);
+    const before = new Set(document.querySelectorAll('.slide-block')); window.addSlideBlock();
+    [...document.querySelectorAll('.slide-block')].find((e) => !before.has(e)).dataset.t311 = 'slide';
   });
-  await raf(page);
-  expect(await fire(page, id), '[전제] 누르기 전 = 막힘 없음').toBe(false);
-  const r = await page.evaluate((id) => { const b = document.getElementById(id).getBoundingClientRect(); return { x: b.left + Math.min(b.width / 2, 40), y: b.top + b.height / 2 }; }, id);
-  await page.mouse.move(r.x, r.y); await page.mouse.down();
-  const during = await fire(page, id);
+  await waitZoomSettled(page, 100);
+  const sr = await waitStableRect(page, '[data-t311="slide"]', { center: true });
+  await page.mouse.dblclick(sr.cx, sr.cy);
+  await expect.poll(() => page.evaluate(() => document.querySelector('[data-t311="slide"]')?.classList.contains('selected')), { message: '[전제] 더블클릭 하나 = 슬라이드 고름' }).toBe(true);
+  await page.mouse.dblclick(sr.cx, sr.cy);
+  await expect.poll(() => page.evaluate(() => !!window._activeFrame?.classList.contains('sld-cell')), { message: '[전제] 더블클릭 둘 = 칸 진입' }).toBe(true);
+  const inSlide = await page.evaluate(() => { const before = new Set(document.querySelectorAll('.text-block')); window.addTextBlock('body');
+    const t = [...document.querySelectorAll('.text-block')].find((e) => !before.has(e)); t.dataset.t311 = 'text'; return !!t.closest('[data-t311="slide"]'); });
+  expect(inSlide, '[전제] 글 = 슬라이드 칸 안').toBe(true);
+  const tr = await waitStableRect(page, '[data-t311="text"]', { center: true });
+  expect(await fire(page), '[전제] 누르기 전 = 막힘 없음').toBe(false);
+  await page.mouse.move(tr.cx, tr.cy); await page.mouse.down();
+  const during = await fire(page);
   await page.mouse.up(); await raf(page);
-  const after = await fire(page, id);
+  const after = await fire(page);
   expect({ during, after }, '#311 ★누름 중 막힘 true · 놓은 뒤 false').toEqual({ during: true, after: false });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
