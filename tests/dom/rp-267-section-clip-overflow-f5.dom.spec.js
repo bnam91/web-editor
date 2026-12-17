@@ -19,8 +19,8 @@ async function scene(page, clip) {
 /* 에셋(ab_44q60_263vozo · 161×161 · rotate(-16deg) · top -3) 상자 안 점들(15×15)을 섹션 안쪽/밖으로 갈라 elementFromPoint 임자 셈 */
 const sample = (page) => page.evaluate(() => { const a = document.getElementById('ab_44q60_263vozo'), s = document.getElementById('sec_44q60_lqhjmmm');
   const sr = s.getBoundingClientRect(); const w = a.offsetWidth, h = a.offsetHeight; const t = getComputedStyle(a).transform; const m = new DOMMatrix(t === 'none' ? undefined : t); const ar = a.getBoundingClientRect();
-  const cx = ar.left + ar.width / 2, cy = ar.top + ar.height / 2; const out = { inSec: 0, inSecHit: 0, outSec: 0, outSecHit: 0 };
-  for (let i = 1; i < 16; i++) for (let j = 1; j < 16; j++) { const p = m.transformPoint(new DOMPoint((i / 16 - 0.5) * w, (j / 16 - 0.5) * h)); const x = cx + p.x - m.e, y = cy + p.y - m.f;
+  const cx = ar.left + ar.width / 2, cy = ar.top + ar.height / 2; const k = ar.width / (Math.abs(m.a) * w + Math.abs(m.c) * h);   /* v4 화면 px 배율(탑 261217 census Z3) — 돌린 상자 화면 폭 ÷ 레이아웃 폭 · 레이아웃 점에 곱해 화면 점으로 */ const out = { inSec: 0, inSecHit: 0, outSec: 0, outSecHit: 0 };
+  const G = 16; for (let i = 1; i < G; i++) for (let j = 1; j < G; j++) { const p = m.transformPoint(new DOMPoint((i / G - 0.5) * w, (j / G - 0.5) * h)); const x = cx + k * (p.x - m.e), y = cy + k * (p.y - m.f);
     const inside = x > sr.left + 3 && x < sr.right - 3 && y > sr.top + 3 && y < sr.bottom - 3; const outside = x < sr.left - 2 || x > sr.right + 2 || y < sr.top - 2 || y > sr.bottom + 2;
     const hit = !!document.elementFromPoint(x, y)?.closest('#ab_44q60_263vozo');
     if (inside) { out.inSec++; if (hit) out.inSecHit++; } else if (outside) { out.outSec++; if (hit) out.outSecHit++; } }
