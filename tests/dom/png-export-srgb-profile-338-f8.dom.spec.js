@@ -7,6 +7,12 @@
  *   P1 ★PNG 파일 = IDAT 앞에 iCCP 청크 · 풀어 낸 ICC 안에 «sRGB» 이름 (지금 빨: iCCP 0)
  *   P2 [대조 · 자 확인] JPG 파일 = APP2 ICC_PROFILE 있음 · 안에 «sRGB» (원문 «JPG 는 sRGB 붙음» 이 이 자로 잡히나)
  *   P3 [대조 · 색값 그대로] PNG 픽셀 가운데 = 860 dataURL(returnDataUrl) 같은 자리 ±0 — 꼬리표 붙이다 색 숫자 안 바뀜
+ *   P4 ★(덧 · 탑 261217 · 실앱 ✘ 2/2 미카사 CDP c2 train db305b57f · 근거 hub-0915/mikasa/QA-u338-미카사.md d0b17622)
+ *      실앱(일렉트론 43.8.6) 빈 1×1 캔버스 toBlob jpeg 엔 APP2 가 없다(헤드리스 크로미움엔 있음 → P1 만 초).
+ *      스텁 = 1×1 캔버스의 toBlob jpeg 결과에서 APP2 조각만 뺌(그 밖 캔버스·꼴은 손 0) → 그래도 PNG 파일 = iCCP(sRGB)
+ *      [전제] 스텁이 정말 APP2 0 인 1×1 JPG 를 낸다(스텁 자 확인) · 프로필을 어디서 얻을지는 고칠 손 몫(1×1 JPG 를 안 써도 초)
+ *   P5 ★(지디 261217) 조용히 빈손 0 — P4 꼴에서 PNG 에 iCCP 가 없으면 콘솔 경고(sRGB·iCCP·ICC·꼬리표 낱말) 한 줄은 있어야
+ *   P5b [지킴] CompressionStream 없음 = 파일은 원본으로 나감 + (꼬리표 없으면) 경고 한 줄 · 지금도 초(catch 경고) — 고침이 이 길을 조용히 만들지 않게
  *   실행: npx playwright test --config=tests/dom/playwright.dom.config.js png-export-srgb-profile-338 */
 const { test, expect } = require('@playwright/test');
 const zlib = require('zlib');
@@ -66,6 +72,25 @@ const iccOfJpg = (u) => {   // APP2 'ICC_PROFILE\0' 조각들 이음
 };
 const saysSrgb = (icc) => /sRGB/.test(icc.toString('latin1')) || /s\0R\0G\0B/.test(icc.toString('latin1'));
 
+/* 실앱(일렉트론 43.8.6) 꼴 스텁 — «APP2 없는 jpeg 인코더»: 1×1 캔버스 toBlob jpeg 결과에서 APP2(e2) 세그먼트만 걷음(그 밖 캔버스·꼴 손 0) */
+const stubNoApp2 = (page) => page.evaluate(() => {
+    const orig = HTMLCanvasElement.prototype.toBlob;
+    window.__stub338 = 0;
+    HTMLCanvasElement.prototype.toBlob = function (cb, type, q) {
+      if (!(this.width === 1 && this.height === 1 && /jpe?g/.test(String(type)))) return orig.call(this, cb, type, q);
+      window.__stub338++;
+      return orig.call(this, async (b) => {
+        if (!b) return cb(b);
+        const u = new Uint8Array(await b.arrayBuffer()), keep = [u.subarray(0, 2)];
+        let o = 2;
+        for (; o + 4 <= u.length && u[o] === 0xFF;) { const m = u[o + 1], len = (u[o + 2] << 8) | u[o + 3]; if (m === 0xDA) break; if (m !== 0xE2) keep.push(u.subarray(o, o + 2 + len)); o += 2 + len; }
+        keep.push(u.subarray(o));
+        cb(new Blob(keep, { type: b.type }));
+      }, type, q);
+    };
+});
+const warns338 = (page) => { const w = []; page.on('console', (m) => { if (m.type() === 'warning' && /sRGB|iCCP|ICC|꼬리표/.test(m.text())) w.push(m.text()); }); return w; };
+
 test.describe('#338 PNG 내보내기 sRGB 꼬리표', () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 1200, height: 900 });
@@ -85,6 +110,48 @@ test.describe('#338 PNG 내보내기 sRGB 꼬리표', () => {
     const p = iccOfPng(u);
     expect(saysSrgb(p.icc), `★#338 iCCP 프로필이 sRGB · 이름 «${p.name}» · ICC ${p.icc.length}B`).toBe(true);
     expect(page.__errs, page.__errs.join('\n')).toEqual([]);
+  });
+
+  test('P4 ★실앱 꼴 — 1×1 JPG 에 APP2 없어도 PNG 파일 = iCCP(sRGB)', async ({ page }) => {
+    await stubNoApp2(page);
+    const pre = await page.evaluate(async () => {   // [전제] 스텁 자 확인 — 1×1 JPG 에 APP2 0 · 그래도 JPG 꼴
+      const c = document.createElement('canvas'); c.width = c.height = 1;
+      const u = new Uint8Array(await (await new Promise((r) => c.toBlob(r, 'image/jpeg'))).arrayBuffer()), segs = [];
+      for (let o = 2; o + 4 <= u.length && u[o] === 0xFF;) { const m = u[o + 1]; segs.push(m.toString(16)); if (m === 0xDA) break; o += 2 + ((u[o + 2] << 8) | u[o + 3]); }
+      return { soi: [u[0], u[1]], segs };
+    });
+    expect(pre.soi, `[전제] 스텁 1×1 = JPG ${JSON.stringify(pre)}`).toEqual([0xFF, 0xD8]);
+    expect(pre.segs.includes('e2'), `[전제] 스텁 1×1 JPG = APP2 0(실앱 꼴) ${pre.segs.join(',')}`).toBe(false);
+    const r = await exportBytes(page, 'png');
+    expect(r.err, `[전제] 파일 blob 잡힘 ${JSON.stringify(r).slice(0, 200)}`).toBeUndefined();
+    const u = Buffer.from(r.bytes);
+    expect(u.toString('latin1', 1, 4), '[전제] PNG 파일').toBe('PNG');
+    const ch = pngChunks(u).map((c) => c.t);
+    const ii = ch.indexOf('iCCP'), di = ch.indexOf('IDAT');
+    expect(ii >= 0 && ii < di, `★#338 실앱 꼴(1×1 JPG APP2 0)에서도 PNG iCCP 가 IDAT 앞 · 실제 청크 ${ch.join(',')} · 스텁 탄 수 ${await page.evaluate(() => window.__stub338)}`).toBe(true);
+    const p = iccOfPng(u);
+    expect(saysSrgb(p.icc), `★#338 iCCP 프로필이 sRGB · 이름 «${p.name}» · ICC ${p.icc.length}B`).toBe(true);
+    expect(page.__errs, page.__errs.join('\n')).toEqual([]);
+  });
+
+  test('P5 ★조용히 빈손 0 — 실앱 꼴에서 PNG 에 iCCP 가 없으면 콘솔 경고 한 줄(지디 261217)', async ({ page }) => {
+    const w = warns338(page);
+    await stubNoApp2(page);
+    const r = await exportBytes(page, 'png');
+    expect(r.err, `[전제] 파일 blob 잡힘 ${JSON.stringify(r).slice(0, 200)}`).toBeUndefined();
+    const has = pngChunks(Buffer.from(r.bytes)).some((c) => c.t === 'iCCP');
+    expect(has || w.length > 0, `★#338 꼬리표 0 인데 경고도 0 = 조용히 빈손 · iCCP ${has} · 경고 ${JSON.stringify(w)}`).toBe(true);
+  });
+
+  test('P5b [지킴] 꼬리표 못 붙임(CompressionStream 없음) = 파일은 나감(원본) + 콘솔 경고 한 줄', async ({ page }) => {
+    const w = warns338(page);
+    await page.evaluate(() => { window.CompressionStream = undefined; });
+    const r = await exportBytes(page, 'png');
+    expect(r.err, `[지킴] 파일은 나감 ${JSON.stringify(r).slice(0, 200)}`).toBeUndefined();
+    const u = Buffer.from(r.bytes);
+    expect(u.toString('latin1', 1, 4), '[지킴] PNG 파일').toBe('PNG');
+    const has = pngChunks(u).some((c) => c.t === 'iCCP');
+    expect(has || w.length > 0, `[지킴] 꼬리표 없으면 경고 · iCCP ${has} · 경고 ${JSON.stringify(w)}`).toBe(true);
   });
 
   test('P2 [대조 · 자] JPG 파일 = APP2 ICC 에 sRGB (원문 «JPG 는 sRGB 붙음»)', async ({ page }) => {

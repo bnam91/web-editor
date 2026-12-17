@@ -603,21 +603,13 @@ export function sectionBgColor(sec) {
    ⛔가장 안쪽인 이 함수에 둔다. 전체 내보내기(exportAllSections)도 여길 지나므로
      경로가 늘어도 새지 않는다 — 바깥에 두면 새 경로가 생길 때마다 빠뜨린다. */
 /* #338 — 캔버스 PNG 엔 색 꼬리표가 없다(JPG 는 Chromium 이 sRGB ICC 를 담는다 · 색값은 둘 다 sRGB).
-   같은 sRGB ICC 를 1×1 JPG 에서 꺼내 iCCP 로 IHDR 뒤에 넣는다 — 픽셀 바이트 손 0 · 이미 꼬리표가 있거나 못 하면 원본 그대로. */
-let _srgbIccP = null;
+   sRGB ICC 바이트(상수)를 iCCP 로 IHDR 뒤에 넣는다 — 픽셀 바이트 손 0 · 이미 꼬리표가 있거나 못 하면 원본 그대로(콘솔 경고 한 줄).
+   ★옛 «1×1 JPG APP2 에서 캐기» 걷음(지디 261217): 실앱 일렉트론 43 의 jpeg 인코더는 APP2 를 안 담아 조용히 빈손이었다(미카사 실앱 ✘ 2/2).
+   출처: https://github.com/saucecontrol/Compact-ICC-Profiles — profiles/sRGB-v4.icc(480 B · sha256 c56e1685d888f5ed…) · 라이선스 CC0 1.0 Universal(퍼블릭 도메인). */
+const _SRGB_ICC_B64 = 'AAAB4GxjbXMEIAAAbW50clJHQiBYWVogB+IAAwAUAAkADgAdYWNzcE1TRlQAAAAAc2F3c2N0cmwAAAAAAAAAAAAAAAAAAPbWAAEAAAAA0y1oYW5keem/Vlo+AbaDI4VVRvdPqgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKZGVzYwAAAPwAAAAkY3BydAAAASAAAAAid3RwdAAAAUQAAAAUY2hhZAAAAVgAAAAsclhZWgAAAYQAAAAUZ1hZWgAAAZgAAAAUYlhZWgAAAawAAAAUclRSQwAAAcAAAAAgZ1RSQwAAAcAAAAAgYlRSQwAAAcAAAAAgbWx1YwAAAAAAAAABAAAADGVuVVMAAAAIAAAAHABzAFIARwBCbWx1YwAAAAAAAAABAAAADGVuVVMAAAAGAAAAHABDAEMAMAAAWFlaIAAAAAAAAPbWAAEAAAAA0y1zZjMyAAAAAAABDD8AAAXd///zJgAAB5AAAP2S///7of///aIAAAPcAADAcVhZWiAAAAAAAABvoAAAOPIAAAOPWFlaIAAAAAAAAGKWAAC3iQAAGNpYWVogAAAAAAAAJKAAAA+FAAC2xHBhcmEAAAAAAAMAAAACZmkAAPKnAAANWQAAE9AAAApb';
+let _srgbIccU = null;
 function _srgbIcc() {
-  return (_srgbIccP ||= (async () => {
-    const c = document.createElement('canvas'); c.width = c.height = 1;
-    const u = new Uint8Array(await (await new Promise((r) => c.toBlob(r, exportMimeOf('jpg')))).arrayBuffer());
-    const parts = [];
-    for (let o = 2; o + 4 <= u.length && u[o] === 0xFF;) {   // APP2 'ICC_PROFILE\0' 조각(번호 2B 뒤) 이음
-      const m = u[o + 1], len = (u[o + 2] << 8) | u[o + 3];
-      if (m === 0xDA) break;
-      if (m === 0xE2 && String.fromCharCode(...u.subarray(o + 4, o + 16)) === 'ICC_PROFILE\0') parts.push(u.subarray(o + 18, o + 2 + len));
-      o += 2 + len;
-    }
-    return parts.length ? new Uint8Array(await new Blob(parts).arrayBuffer()) : null;
-  })());
+  return (_srgbIccU ||= Uint8Array.from(atob(_SRGB_ICC_B64), (ch) => ch.charCodeAt(0)));
 }
 function _crc32(bytes) {
   let c = ~0;
@@ -633,8 +625,8 @@ async function withSrgbIccp(blob) {
       if (t === 'IDAT') break;
       o += 12 + n;
     }
-    const icc = await _srgbIcc();
-    if (!icc) return blob;
+    const icc = _srgbIcc();
+    if (!icc?.length) { console.warn('[export] PNG sRGB 꼬리표 못 넣음 — ICC 바이트 없음 · 원본 그대로'); return blob; }   // 조용히 빈손 0(지디 261217)
     const z = new Uint8Array(await new Response(new Blob([icc]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());   // deflate = zlib 꼴(PNG 압축법 0)
     const body = new Uint8Array(4 + 4 + 2 + z.length);   // 'iCCP' + 'sRGB' + \0 + 압축법 0 + zlib
     body.set([0x69, 0x43, 0x43, 0x50, 0x73, 0x52, 0x47, 0x42, 0, 0]); body.set(z, 10);
