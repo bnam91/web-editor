@@ -1338,6 +1338,10 @@ function _alignTextOf(tb, align) {
   if (tb.classList.contains('icon-text-block')) return;   // shortcut: 아이콘 텍스트 = 제 정렬 길(applyIconTextAlign) · 요청 나오면 그 문으로
   const c = tb.querySelector('[contenteditable]') || tb.querySelector(_TXT_SEL); if (!c) return;
   if (c.classList.contains('tb-label')) tb.style.textAlign = align; else window.applyTextAlignToBlock?.(tb, c, align);
+  /* #304(범위 T ◑ · 이어받음 f7) — 패널이 이 글이면 Text align 켜진 단추도 같이(단추 제 클릭 배선과 같은 칠 · 옛 = 다시 골라야 갱신) */
+  if (_panelBlock() === tb) document.querySelectorAll('#panel-right #txt-align-group .prop-align-btn[data-align]').forEach((b) => {
+    const on = b.dataset.align === align; b.classList.toggle('active', on); if (b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', String(on));
+  });
 }
 if (typeof window !== 'undefined') window.__alignTextOf = _alignTextOf;   // 대성 T9 — 같은 함수 밖 문(옛 부름 그대로)
 const _INNER_TARGET = { frame: { l: '#ss-align-left', c: '#ss-align-hcenter', r: '#ss-align-right', t: '#ss-align-top', m: '#ss-align-vcenter', b: '#ss-align-bottom' },
