@@ -11,6 +11,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --retries=0 tests/dom/text-pad-indiv-366.dom.spec.js
  */
 const { test, expect } = require('@playwright/test');
+const { pickTextKind } = require('./_text-kind.js');   // #364 ⓑ — 글 꼴 바꾸기 손(칩 누름 | select 고름 · f7 머지 뒤 칩 갈래 지움)
 const { bootApp } = require('./_root-harness.js');
 const { rpTab, showComp } = require('./_comp-tab.js');   // 차례 5 Component 틀 공용 도우미(Design 숨음 + Component 보이고 눌림 · 지디 C7 조건)
 /* ★기대 바뀜(차례 5 · pos ad894f04b — Type 띠(kind) = Design 숨김 · Component 에서만): 타입 단추 = «Design 숨음 + Component 보이고 눌림» 단언 뒤 누름 → Design 으로 돌아옴(뒤 칸은 옛 길 그대로) */
@@ -106,7 +107,7 @@ test('I8 태그 + 풂 저장 = ★기대 바뀜(현빈 12768 Q4 (나)) 보통 �
   const four = () => Promise.all(['txt-pl-number', 'txt-pt-number', 'txt-pr-number', 'txt-pb-number'].map((id) => vis(page, id)));
   await page.click('#txt-ph-chain'); await raf(page);
   expect(await four(), '[전제] 본문 펼침 = 네 칸').toEqual([true, true, true, true]);
-  await typeClick(page, '#panel-right .prop-type-btn[data-cls="tb-label"]'); await raf(page);
+  await pickTextKind(page, 'tb-label'); await raf(page);
   const a = { pv: await vis(page, 'txt-pv-number'), four: await four(), lab: await lab(), linked: await page.evaluate(() => [...document.querySelectorAll('#canvas .text-block')].pop().dataset.padXLinked ?? null) };
   console.log('[I8 태그로]', JSON.stringify(a));
   expect(a, '★펼친 본문 → 태그 = 펼침 그대로(네 칸 · 상하 칸 안 보임 · 라벨 덧 0) · 저장 키 그대로').toEqual({ pv: false, four: [true, true, true, true], lab: '', linked: '0' });   // ★기대 바뀜(12768) — 옛 { pv: true, four: 넷 false, lab: 'Padding' }(태그 = 접힌 꼴)
@@ -114,7 +115,7 @@ test('I8 태그 + 풂 저장 = ★기대 바뀜(현빈 12768 Q4 (나)) 보통 �
   const b = { pv: await vis(page, 'txt-pv-number'), four: await four(), lab: await lab() };
   console.log('[I8 다시 그림]', JSON.stringify(b));
   expect(b, '★태그 + 풂 저장 다시 그림 = 펼침(네 칸) · 라벨 덧 0').toEqual({ pv: false, four: [true, true, true, true], lab: '' });   // ★기대 바뀜(12768) — 옛 접힌 꼴 · 라벨 Padding
-  await typeClick(page, '#panel-right .prop-type-btn[data-cls="tb-body"]'); await raf(page);
+  await pickTextKind(page, 'tb-body'); await raf(page);
   const c = { four: await four(), pv: await vis(page, 'txt-pv-number'), lab: await lab(), btn: await vis(page, 'txt-ph-chain') };
   expect(c, '★다시 본문 = 펼침 돌아옴 · 상하 라벨 빈칸 · 단추 보임').toEqual({ four: [true, true, true, true], pv: false, lab: '', btn: true });
   expect(errs, errs.join(' | ')).toEqual([]);

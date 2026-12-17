@@ -5,6 +5,7 @@
  *   [지킴] 사용자가 고른 색(표식 없음) = 없음 켜도 그대로 · 어두운 섹션 = 흰 글자 그대로 읽힘(검정 박기 막음)
  *   없음 누름 = Component 탭 진짜 칸(label.ui-check) 마우스 */
 const { test, expect } = require('@playwright/test');
+const { pickTextKind } = require('./_text-kind.js');   // #364 ⓑ — 글 꼴 바꾸기 손(칩 누름 | select 고름 · f7 머지 뒤 칩 갈래 지움)
 const { bootApp } = require('./_root-harness.js');
 const { showComp, rpTab, rpTabFor } = require('./_comp-tab.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -32,7 +33,7 @@ async function addText(page, type, { secBg = '', color = '' } = {}) {
   }, [type, secBg, color]);
   await raf(page); return id;
 }
-async function toTag(page) { await rpTab(page, 'design'); await (await showComp(page, '.prop-type-btn[data-cls="tb-label"]', { what: '타입 단추 Tag' })).click(); await raf(page); }
+async function toTag(page) { await rpTab(page, 'design'); await pickTextKind(page, 'tb-label', { back: null }); await raf(page); }   // #364 ⓑ
 async function clickNone(page) {
   await rpTabFor(page, '#label-bg-none', 'component');
   const was = await page.locator('#label-bg-none').isChecked();

@@ -23,7 +23,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/scratch-cut.dom.spec.js
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 /* ★클립보드 IPC 를 «성공»으로 세운다 — 하네스 기본 electronAPI 는 모든 호출이 null 이라 복사가 늘 실패한다.
    그 실패 자체는 C2 가 쓰는 조건이므로, 성공이 필요한 시험만 이 문을 연다. */
@@ -54,13 +54,12 @@ async function addItems(page, n) {
    ★더하기는 ⌘ 가 아니라 ★⇧ 다(js/scratch-pad.js: `_selectItem(item, e.shiftKey)`).
      캔버스 블럭은 ⌘클릭이라 손이 섞이기 쉽다 — 2026-10-06 에 ⌘로 썼다가 3장 중 1장만 골라져 빨강이었다. */
 async function pick(page, idx, { add = false } = {}) {
-  const p = await page.evaluate((i) => {
+  const r = await waitStableRect(page, '.scratch-item', { center: true, index: idx });   // #39 누름 자리 = waitStableRect(center)
+  const p = await page.evaluate(([i, x, y]) => {
     const el = [...document.querySelectorAll('.scratch-item')][i];
-    const r = el.getBoundingClientRect();
-    const x = Math.round(r.x + r.width / 2), y = Math.round(r.y + r.height / 2);
     const hit = document.elementFromPoint(x, y);
     return { x, y, ok: !!hit && (el === hit || el.contains(hit)), hit: hit && String(hit.className).slice(0, 40) };
-  }, idx);
+  }, [idx, Math.round(r.cx), Math.round(r.cy)]);
   expect(p.ok, `★${idx}번 아이템 자리에 다른 것이 있다 — ${p.hit}`).toBe(true);
   /* ⚠️page.mouse.click 에는 ★modifiers 옵션이 «없다»(button·clickCount·delay 뿐) — 넘겨도 조용히 무시된다.
        2026-10-06 에 그렇게 썼다가 3장 중 1장만 골라져 C3 가 빨강이었다. ⇒ 키를 «눌러 두고» 클릭한다. */

@@ -37,6 +37,10 @@ export function frameBgSize(el) {
   return (typeof v === 'string' && v !== '') ? v : FRAME_BG_SIZE_DEFAULT;
 }
 
+/** 고르개 이미지 맞춤(color-picker imgFit) → 배경 CSS 값 표 한 곳(지디 판 · #370 칸 · #374 섹션 · 도형이 부름)
+ *  fill·crop = cover/no-repeat · fit = contain/no-repeat · tile = auto/repeat · 모르는 값 = cover */
+export function pickerFitToBgSize(fit) { return fit === 'fit' ? { size: 'contain', repeat: 'no-repeat' } : fit === 'tile' ? { size: 'auto', repeat: 'repeat' } : { size: 'cover', repeat: 'no-repeat' }; }
+
 /** ★프레임의 ★배경 위치 — ★크기와 ★한 쌍이라 ★같이 둔다(★두 벌로 갈리면 한쪽만 고쳐진다). */
 export function frameBgPos(el) {
   const v = el && el.dataset && el.dataset.bgPos;
