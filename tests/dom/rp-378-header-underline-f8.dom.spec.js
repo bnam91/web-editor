@@ -115,3 +115,27 @@ test('O3 ★#378 ⓒ 옛 colored(키 없음) 열기 = 바깥 좌우 끔(보임·
   expect({ left: o.left > 0, right: o.right > 0, fig: o.fig, panel: await panelLR(page) }, 'O3 All 누른 뒤 = 좌우 켬 · Figma 켬 · 패널 켬').toEqual({ left: true, right: true, fig: true, panel: ['true', 'true'] });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* ── O4(지디 ⓐ · 261219 · 탑 → f8 · 바탕 train 34e92c8ac = 빨) — O3 의 위·아래 짝: colored «키 없음 = 바깥 위·아래 끔» CSS · 패널 · Figma 한 뜻
+ *   옛 colored(선 키 없음) 열기 = 표 위·아래 바깥 선 0(표 border-top/bottom · 첫 머리 칸 위 · 끝 줄 칸 아래) · Figma outer.y 끔 · 고른 뒤 패널 top/bottom aria-pressed false · 키 0
+ *   프리셋 All 누른 뒤만 = 위·아래 선(>0) · 패널 켬 · Figma outer.y true */
+const outerY = (page) => page.evaluate(() => { const T = document.querySelector('#tP .tb-table') || document.querySelector('#tP table');
+  const w = (e, s) => { if (!e) return 0; const c = getComputedStyle(e); return c['border' + s + 'Style'] === 'none' ? 0 : parseFloat(c['border' + s + 'Width']) || 0; };
+  const first = T.querySelector('thead tr:first-child > th') || T.querySelector('tbody tr:first-child > td'), last = T.querySelector('tbody tr:last-child > td');
+  let fig = 'no-node'; const walk = (n) => { if (!n || typeof n !== 'object') return; if (n.type === 'table' && n.id === 'tP') { fig = n.outer ? !!n.outer.y : false; return; } Object.values(n).forEach(walk); };
+  walk(window.buildFigmaExportJSON(null));
+  return { top: Math.max(w(T, 'Top'), w(first, 'Top')), bottom: Math.max(w(T, 'Bottom'), w(last, 'Bottom')), fig }; });
+const panelTB = (page) => page.evaluate(() => ['top', 'bottom'].map((e) => document.querySelector(`#panel-right [data-stroke-edge="${e}"]`)?.getAttribute('aria-pressed') ?? 'none'));
+test('O4 ★#378 ⓐ 옛 colored(키 없음) 열기 = 바깥 위·아래 끔(보임·패널·Figma) · All 누른 뒤만 켬', async ({ page }) => {
+  const errs = await scene(page, 'colored', true);
+  expect(await lineKeys(page), '[전제] 선 키 없는 옛 colored 표').toEqual([]);
+  expect(await outerY(page), '★O4 열기 = 바깥 위·아래 0 · Figma outer.y 끔').toEqual({ top: 0, bottom: 0, fig: false });
+  const td = await page.evaluate(() => { const r = document.querySelector('#tP tbody td').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  await page.mouse.click(td[0], td[1]); await f2(page); await rpTab(page, 'design'); await f2(page);
+  expect(await panelTB(page), '★O4 패널 바깥 위·아래 «끔» 표시').toEqual(['false', 'false']);
+  expect({ keys: await lineKeys(page), o: await outerY(page) }, '★O4 고름·패널 열기만 = 키 0 · 보임 무변').toEqual({ keys: [], o: { top: 0, bottom: 0, fig: false } });
+  await preset(page, 'all');
+  const o = await outerY(page);
+  expect({ top: o.top > 0, bottom: o.bottom > 0, fig: o.fig, panel: await panelTB(page) }, 'O4 All 누른 뒤 = 위·아래 켬 · Figma 켬 · 패널 켬').toEqual({ top: true, bottom: true, fig: true, panel: ['true', 'true'] });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
