@@ -3,7 +3,8 @@
  *   지금 = js/offset-path.js:22 사각·원만(«1차는 사각·원만») · 상자 ±2d
  *   ★도형마다(사각·원·별·다각형) d = +10 · −6: 새 도형 생김 · 새 윤곽 표본 점 → 원본 윤곽까지 거리 = |d|
  *     허용: 표본의 90% 이상이 |d| ± 1.5 캔버스 px · 가장 가까운 점 ≥ |d| − 1.5(Miter 꼭짓점 끝은 |d| 보다 멀어도 됨 = 90% 밖 몫)
- *   ★원본 무변(outerHTML 바이트) · [대조] 사각·원 = 지금도 됨(지킴) · 흐름 도형 = 알림(새 도형 0 · 지킴) */
+ *   ★원본 무변(outerHTML 바이트) · [대조] 사각·원 = 지금도 됨(지킴) · 흐름 도형도 새 도형(지킴)
+ *   잣대 바꿈(지디 판 261219 «흐름 도형도 됨 · 기본 Miter»): ① 흐름 = 알림 → 흐름도 새 도형 하나 ② 별·다각형 d>0 = Miter 뾰족 끝은 |d| 보다 멀어지는 게 맞음 → 끝 몫(|d|+1.5 넘는 표본) 따로 셈: 끝 몫 ≤ 상한(별 0.6 · 다각형 0.4) · 끝도 Miter 한도 4 안(최대 ≤ 4|d|) · 나머지(변 몫) 90%+ = |d|±1.5 · |d|−1.5 보다 가까운 점 0 은 그대로 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 const { rpTabFor } = require('./_comp-tab.js');
@@ -29,7 +30,9 @@ const outline = (page, id, n) => page.evaluate(([i, n]) => {
 function dist(newPts, oldPts, d) {
   const ds = newPts.map(([x, y]) => Math.min(...oldPts.map(([u, v]) => Math.hypot(x - u, y - v))));
   const ok = ds.filter((v) => Math.abs(v - Math.abs(d)) <= 1.5).length / ds.length;
-  return { ok: Math.round(ok * 100) / 100, min: Math.round(Math.min(...ds) * 10) / 10, max: Math.round(Math.max(...ds) * 10) / 10 };
+  const lim = Math.abs(d) + 1.5, edge = ds.filter((v) => v <= lim);   /* 끝 몫 = Miter 뾰족 끝(|d| 보다 먼 표본) */
+  const okEdge = edge.length ? edge.filter((v) => Math.abs(v - Math.abs(d)) <= 1.5).length / edge.length : 0;
+  return { ok: Math.round(ok * 100) / 100, okEdge: Math.round(okEdge * 100) / 100, tip: Math.round((1 - edge.length / ds.length) * 100) / 100, min: Math.round(Math.min(...ds) * 10) / 10, max: Math.round(Math.max(...ds) * 10) / 10 };
 }
 async function offset(page, id, d) {
   /* 별·다각형은 지금 Offset 줄 자체가 안 그려짐(prop-shape.js:305 사각·원만) · 흐름 = 단추 막힘 → 칸·단추 없거나 막히면 누르지 않음(30s 기다림 0) */
@@ -66,7 +69,13 @@ for (const type of ['rectangle', 'ellipse', 'star', 'polygon']) {
         const nw = await outline(page, r.newId, 200);
         const m = dist(nw.pts, orig.pts, d);
         console.log('OFFSET', type, d, orig.tag, nw.tag, JSON.stringify(m));
-        expect.soft(m.ok >= 0.9, `★${type} d=${d} 새 윤곽 표본 90%+ = 원본 윤곽에서 ${Math.abs(d)}±1.5px(지금 ${m.ok} · ${m.min}~${m.max})`).toBe(true);
+        const miter = d > 0 && (type === 'star' || type === 'polygon');
+        if (miter) {   /* 잣대 바꿈(지디 261219 기본 Miter): 뾰족 끝 몫은 멀어도 됨 — 끝 몫 상한·Miter 한도 4 · 변 몫 90%+ */
+          const cap = type === 'star' ? 0.6 : 0.4;
+          expect.soft(m.okEdge >= 0.9, `★${type} d=${d} 변 몫 표본 90%+ = ${Math.abs(d)}±1.5px(지금 ${JSON.stringify(m)})`).toBe(true);
+          expect.soft(m.tip <= cap, `★${type} d=${d} Miter 끝 몫 ≤ ${cap}(지금 ${JSON.stringify(m)})`).toBe(true);
+          expect.soft(m.max <= 4 * Math.abs(d), `★${type} d=${d} 끝도 Miter 한도 4 안(최대 ≤ ${4 * Math.abs(d)} · 지금 ${m.max})`).toBe(true);
+        } else expect.soft(m.ok >= 0.9, `★${type} d=${d} 새 윤곽 표본 90%+ = 원본 윤곽에서 ${Math.abs(d)}±1.5px(지금 ${m.ok} · ${m.min}~${m.max})`).toBe(true);
         expect.soft(m.min >= Math.abs(d) - 1.5, `★${type} d=${d} 새 윤곽이 원본에 ${Math.abs(d)}px 보다 가깝게 붙은 점 0(지금 최소 ${m.min})`).toBe(true);
       }
       expect.soft(errs, errs.join(' | ')).toEqual([]);
@@ -74,11 +83,12 @@ for (const type of ['rectangle', 'ellipse', 'star', 'polygon']) {
   }
 }
 
-test('#259 [지킴] 흐름 도형 = 알림 · 새 도형 0', async ({ page }) => {
+test('#259 [지킴] 흐름 도형도 새 도형 하나(잣대 바꿈 · 지디 261219 «흐름 도형도 됨»)', async ({ page }) => {
   const errs = await bootApp(page); await page.evaluate(() => { window.addSection(); });
   const id = await shape(page, 'star', false);
   const n0 = await page.evaluate(() => document.querySelectorAll('#canvas .shape-block').length);
   const r = await offset(page, id, 10);
-  expect(r.n, '[지킴] 흐름 도형 Offset = 새 도형 0(알림)').toBe(n0);
+  expect(r.n, '[지킴] 흐름 도형 Offset = 새 도형 하나 늘어남').toBe(n0 + 1);
+  expect(r.newId, '[지킴] 새 도형이 골라짐(원본 아님)').not.toBe(null);
   expect.soft(errs, errs.join(' | ')).toEqual([]);
 });
