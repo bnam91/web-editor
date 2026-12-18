@@ -117,14 +117,16 @@ test('R2 ★옛 문서 열기 → 저장 → 다시 열기 = 한 번만 더함(t
 test('R3 ★새 문서(지금 앱 · padY 32 에서 둠) = 아이템 표식(padYShift) · 다시 열어도 top·저장 바이트 무변', async ({ page }) => {
   const errs = await boot(page); await place(page, 'sc336', 32);
   const t0 = (await gap(page)).top; const s0 = await page.evaluate(() => window.serializeProject());
-  const s1 = await open(page, { old: false, json: s0 }); const t1 = (await gap(page)).top;
+  /* pos 청(261219): 열기 되돌이(applyProjectData → serialize)가 캔버스 HTML 로 바이트를 늘림(3018→13899 · 고침 0 바탕도 같음 · 스크래치 아님) → 바이트 잣대 = 한 번 연 뒤 판(s0a) 과 다시 연 판(s1) 같음 */
+  const s0a = await open(page, { old: false, json: s0 }); const t1 = (await gap(page)).top;
+  const s1 = await open(page, { old: false, json: s0a }); const t2 = (await gap(page)).top;
   const mark = await markOf(page);
   await appDb(page);
   const keys = await page.evaluate(async () => { const db = await new Promise((r) => { const q = indexedDB.open('ScratchPadDB', 1); q.onupgradeneeded = (e) => e.target.transaction.abort(); q.onsuccess = () => r(q.result.objectStoreNames.contains('scratch') ? q.result : null); q.onerror = () => r(null); });
     if (!db) return 'no-db'; const k = await new Promise((r) => { const q = db.transaction('scratch').objectStore('scratch').getAllKeys(); q.onsuccess = () => r(q.result.map(String)); q.onerror = () => r([]); }); db.close(); return k; });
   console.log('#336 R3 IDB 키', JSON.stringify(keys));   // 진단: 잼이 스크래치를 IDB 에 쓰는지(안 쓰면 표식 단언은 고친 뒤에도 빨)
-  console.log('#336 R3', t0, t1, mark, s0.length, s1.length);
-  expect({ mark, top: t1, same: s1 === s0 }, '★R3 새 문서 = 표식 있음 · 손 0').toEqual({ mark: true, top: t0, same: true });
+  console.log('#336 R3', t0, t1, t2, mark, s0.length, s0a.length, s1.length);
+  expect({ mark, top: t1, top2: t2, same: s1 === s0a }, '★R3 새 문서 = 표식 있음 · 손 0(연 뒤 · 다시 연 뒤 top·바이트 같음)').toEqual({ mark: true, top: t0, top2: t0, same: true });
   expect(errs).toEqual([]);
 });
 test('R4 ★페이지 둘 padY 다름(1 = 32 · 2 = 0) 옛 문서 = 아이템마다 제 페이지 padY 만큼', async ({ page }) => {
