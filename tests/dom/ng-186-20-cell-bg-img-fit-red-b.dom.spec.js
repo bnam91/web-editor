@@ -85,6 +85,7 @@ test('K1 [대조] 옛 그리드 칸 Choose image → «원본 비율» = contain
   const own = await page.evaluate((p) => { const e = document.elementFromPoint(p.x, p.y); return !!e?.closest('#oldG .grd-cell'); }, p);
   expect(own, '[전제] 점 임자 = 옛 그리드 칸(안)').toBe(true);
   for (let i = 0; i < 3 && !(await page.locator('#grd-cell-img-btn').count()); i++) { await page.mouse.click(p.x, p.y, { clickCount: 1 }); await frames2(page); await frames2(page); }
+  console.log('#186-20 K1 고름', JSON.stringify(await page.evaluate(() => ({ sel: [...document.querySelectorAll('#canvas .selected, #canvas [class*="grd-sel"], #canvas [class*="cell-sel"]')].map((e) => String(e.id || e.className).slice(0, 40)), head: document.querySelector('#panel-right .prop-block-name')?.textContent?.trim(), ids: [...document.querySelectorAll('#panel-right [id^="grd-"]')].slice(0, 8).map((e) => e.id) }))));   // 진단: 옛 칸 클릭이 무엇을 고르나
   expect(await page.locator('#grd-cell-img-btn').count(), '[전제] 옛 그리드 칸 고름 = Choose image 단추').toBe(1);
   await page.setInputFiles('#grd-cell-img-input', { name: 'fit.png', mimeType: 'image/png', buffer: PNG });
   await page.waitForSelector('[data-cell-fit="contain"]'); await page.locator('[data-cell-fit="contain"]').click(); await frames2(page);
