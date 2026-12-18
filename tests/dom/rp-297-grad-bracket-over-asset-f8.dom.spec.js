@@ -2,7 +2,7 @@
  *   원문: grad_44q60_vwtzjl0 를 에셋 ab_44q60_7uen3yb·zr8l1h3 위로 ⌘] 로 레이어 위로 보낼 수 없나? 그라디언트블럭은 애초에 «레이어 순서가…»(허브 사본 잘림)
  *   지금: gradient-select.js t3-05 gradientLayerOrder = 섹션 직속 형제(.section-inner · .gradient-block) 사이만 · ⛔떠 있는 것(z 80) 위로는 «처방 밖»
  *   F1 흐름 에셋 · F2 떠 있는 에셋(enterFloat) — 섹션 덮는 그라데이션 고름 → ⌘] 진짜 키 → 에셋 가운데 점 맨 위 = 그라데이션
- *   [전제] 누르기 전 맨 위 = 에셋 · ⌘Z 한 번 = 다시 에셋 · 고정 대기 0 */
+ *   ★ ⌘[ 뒤 맨 위 = 에셋 · ★ ⌘] 뒤 = 그라데이션 · ⌘Z 한 번 = 다시 에셋 · 고정 대기 0 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 test.use({ viewport: { width: 1440, height: 1000 } });
@@ -37,7 +37,9 @@ for (const [name, float] of [['F1 흐름 에셋', false], ['F2 떠 있는 에셋
     expect(await page.evaluate(() => document.getElementById('G297').classList.contains('selected')), '[전제] 그라데이션 골라짐').toBe(true);
     /* 원문 꼴 = 그라데이션이 에셋 «아래»에서 시작 — 앱 길(⌘[ 진짜 키 · 많아야 셋)로 내림(손 DOM 옮김은 첫 판에서 맨 위 그대로 = 다른 층 규칙) */
     for (let k = 0; k < 3 && (await topAt(page)) !== 'asset'; k++) { await page.keyboard.press('Meta+BracketLeft'); await raf(page); }
-    expect(await topAt(page), '[전제] ⌘[ 뒤 맨 위 = 에셋(그라데이션 아래)').toBe('asset');
+    /* 탐침(261219 · train 8ae7cf1a0): ⌘[ 은 DOM 에서 그라데이션을 .section-inner 앞으로 옮기지만 그라데이션 = absolute·z 2 · 본문·에셋 사슬 = z auto(static/relative)
+     *   ⇒ 흐름 에셋 위에 늘 그려짐 = ⌘[·⌘] 보이는 순서 무변(원문 «레이어 순서가 안 바뀌나?») → 흐름(F1)은 이 줄이 ★빨 · 떠 있음(F2)은 아래 ⌘] 줄이 ★빨 */
+    expect(await topAt(page), `★#297 ${name} ⌘[ 뒤 맨 위 = 에셋(그라데이션이 에셋 아래로 갈 수 있음)`).toBe('asset');
     await page.evaluate(() => window.clearHistory?.());
     await page.keyboard.press('Meta+BracketRight'); await raf(page);
     expect(await topAt(page), `★#297 ${name} ⌘] 뒤 맨 위 = 그라데이션`).toBe('grad');
