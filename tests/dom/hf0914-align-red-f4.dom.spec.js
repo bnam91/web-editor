@@ -1,7 +1,8 @@
 /* hf0914-align-red-f4.dom.spec.js — 0.9.14.1 핫픽스 정렬 실패 시험 먼저(★현빈 15545 최종 · 15546·15547 같음 · 지디 · 탑 261214) · f4 · 앱 0 · 바탕 v0.9.14 ffb3db993
  *   대상 = 28·29·37·39·48·55·ng·ngc·묶음 프레임·도형 프레임 + 섹션 70·71·74 · 누름 = page.mouse(좌표 · 숨김 자리 릴레이만 합성)
  *   T1 Position 보이는 정렬 줄 [data-float-align-row] 하나 · 그 안 .prop-align-btn 여섯(가로3·세로3) · inner 0
- *   T2 줄 끝 엔드 슬롯 [data-part=end-slot][data-align-target] 단추 둘 [data-align-target-v=self|child] · 기본 self(aria-pressed) · 바로 뒤 줄 마지막 [data-align-text-chain]
+ *   T2 줄 끝 엔드 슬롯 [data-part=end-slot][data-align-target] 단추 하나 [data-align-target-v=child] on/off · 기본 끔(= 나 · aria-pressed false) · 바로 뒤 줄 마지막 [data-align-text-chain]
+ *      (#302 잠정 0.9.16 · 뜻 바뀜: 옛 = 단추 둘 self|child · 기본 self 켜짐)
  *   T3 self 모드 = 사슬 aria-disabled + title(빈 글 0) · child 모드 = 사슬 산
  *   T4 child 모드: 줄 가로 오른 + 세로 위 누름 = 숨김 자리 옛 inner 릴레이(오른+위) 같은 블럭 값 · 한 축(가로 오른)만 = 세로 무변 · ⌘Z 한 번 = 한 누름 되돌림
  *   T5 섹션 빼고 Layout 절 안 보이는 정렬 단추 0(15546·15547) · 겹친 정렬 id(#ss-align-group · #grd-valign-group) 문서엔 있음(숨김 자리)
@@ -92,7 +93,7 @@ for (const [n, open, same] of SC) {
     if (n === 'ngc') expect.soft({ tg: r.tg, last: r.chainLast, dis: r.chainDis }, '★ngc T6 토글 0 · 줄 = 자식 정렬 · 사슬 줄 끝 · 산(15551)').toEqual({ tg: false, last: true, dis: null });
     else {
       expect.soft(r.tg, `★${n} T2 줄 끝 토글 [data-align-target]`).toBe(true);
-      expect.soft(r.self && r.child && { self: r.self.pressed, child: r.child.pressed }, `★${n} T2 기본 self 켜짐`).toEqual({ self: 'true', child: 'false' });
+      expect.soft({ self: r.self, child: r.child?.pressed ?? null }, `★${n} T2 단추 하나(child) · 기본 끔 = 나(#302 뜻 바뀜 · 옛 = self 켜짐 단추 둘)`).toEqual({ self: null, child: 'false' });
       expect.soft({ dis: r.chainDis, why: r.chainTitle.length > 0 }, `★${n} T3 self 모드 = 사슬 흐림 + 까닭`).toEqual({ dis: 'true', why: true });
       expect.soft({ after: r.chainAfterTg, last: r.chainLast }, `★${n} T2 사슬 = 토글 바로 뒤 · 줄 마지막`).toEqual({ after: true, last: true });
     }
@@ -103,7 +104,7 @@ for (const [n, open, same] of SC) {
     const ok = await mode(page, 'child'); expect.soft(ok, `★${n} T4 child 토글 있음`).toBe(true); if (!ok) return false; await raf(page);
     /* ★네갭 ② — 토글 누름 뒤 켜진 쪽 = child(aria-pressed · .active) · self 꺼짐 */
     const on = await page.evaluate((POS) => { const q = (k) => document.querySelector(`${POS} [data-align-target-v="${k}"]`); return { child: [q('child')?.getAttribute('aria-pressed'), !!q('child')?.classList.contains('active')], self: [q('self')?.getAttribute('aria-pressed'), !!q('self')?.classList.contains('active')] }; }, POS);
-    expect.soft(on, `★${n} T4 child 누름 뒤 켜짐 = child`).toEqual({ child: ['true', true], self: ['false', false] }); return true; };
+    expect.soft(on, `★${n} T4 child 누름 뒤 켜짐 = child · self 단추 없음(#302 뜻 바뀜 · 옛 = self 꺼짐)`).toEqual({ child: ['true', true], self: [null, false] }); return true; };
   const rowBtn = (k) => `${POS} [data-float-align-row] .prop-align-btn[data-float-align="${k}"]`;
   const relay = (page, sels) => page.evaluate((sels) => { const frame = !!document.querySelector('#panel-right #ss-align-left');
     return sels.map(([fs, gs]) => { const e = document.querySelector('#panel-right ' + (frame ? fs : gs)); if (!e) return (frame ? fs : gs) + ' 없음'; e.click(); return 'ok'; }); }, sels);   // 숨김 자리 = 합성 누름(보조)
