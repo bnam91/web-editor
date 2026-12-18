@@ -4,7 +4,7 @@
  *   R1 비관리자(하네스 기본 · _ng-admin 안 부름) → 단추 보임 + 진짜 클릭 = 새 그리드 들어감
  *   R2 비관리자 admin:state 사건(로그인 상태 바뀜 · isAdmin false) 뒤에도 보임
  *   K1 [대조] 관리자 = 보임 · 넣기 그대로
- *   K2 [지킴] 비관리자 ⌥L(레이어 접기) = 지금 뜻 그대로 = 무동작(ng-13249-review R6 · 이 줄이 안 건드림)
+ *   (걷음) K2 비관리자 ⌥L — ⌥L = #167 몫 · 이 가지는 ⌥ 줄 안 건드림
  *   고정 대기 0(보임은 expect.poll · 1.5초 다시 잼 길 포함 ≤4초) · 진짜 클릭(점 임자 [전제]) */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
@@ -46,23 +46,7 @@ test.describe('비관리자', () => {
     expect(vis, '★R2 admin:state 뒤 보임').toBe(true);
     expect(errs).toEqual([]);
   });
-  test('K2 [지킴] 비관리자 ⌥L = 레이어 접힘 무변(ng-13249-review R6 뜻)', async ({ page }) => {
-    const errs = await scene(page);
-    await page.evaluate(async () => { const c = document.getElementById('canvas'), sec = c.querySelector('.section-block');
-      const add = (into) => { window.deselectAll(); window.selectSection(sec); window._activeFrame = into; const b = new Set(c.querySelectorAll('.frame-block')); window.addFrameBlock(); return [...c.querySelectorAll('.frame-block')].find((e) => !b.has(e)); };
-      const f = add(null); f.id = 'pubF'; const f2 = add(f); f2.id = 'pubF2'; window.rebindAll({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; window.buildLayerPanel?.(); f.scrollIntoView({ block: 'center', behavior: 'instant' }); });
-    await frames2(page);
-    const p = await page.evaluate(() => { const r = document.getElementById('pubF').getBoundingClientRect(); const x = r.left + 6, y = r.top + 6; const t = document.elementFromPoint(x, y); return { x, y, own: !!t && (t.id === 'pubF' || document.getElementById('pubF').contains(t)) }; });
-    expect(p.own, '[전제] 누를 점 임자 = 프레임 F').toBe(true);
-    await page.mouse.click(p.x, p.y); await frames2(page);
-    expect(await page.evaluate(() => document.querySelectorAll('#canvas .selected:not(.section-block)').length > 0), '[전제] 캔버스 블럭 고름').toBe(true);
-    const all = () => page.evaluate(() => [...document.querySelectorAll('#layer-panel-body .layer-row-group, #layer-panel-body .layer-section')].map((g) => g.classList.contains('collapsed') ? 1 : 0).join(''));
-    const f0 = await all();
-    await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Alt+KeyL'); await frames2(page);
-    const f1 = await all(); console.log('#public K2', f0, f1);
-    expect(f1, 'K2 비관리자 ⌥L = 접힘 무변').toBe(f0);
-    expect(errs).toEqual([]);
-  });
+  /* K2(비관리자 ⌥L 접힘 무변) 걷음 — ⌥L = #167 몫(train «⌥L 모든 사용자» 가 ng 로 오면 뒤집힘) · 이 가지는 ⌥ 줄 안 건드림(탑-b 261219) */
 });
 test.describe('관리자', () => {
   test.beforeEach(async ({ page }) => {   // _ng-admin.js 꼴(그 모듈은 파일 전체에 걸려 비관리자 판까지 바꿈 → 이 describe 에만)
