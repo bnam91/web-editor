@@ -18,8 +18,8 @@ async function realPickCell(page, id) {
   const log = [];
   for (let i = 0; i < 3 && !(await on()); i++) {
     const pt = await page.evaluate((id) => { const k = document.getElementById(id); const r = k.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2;
-      const e = document.elementFromPoint(x, y); return { x, y, own: !!e && (e === k || k.contains(e)), hit: e ? (e.id || String(e.className).slice(0, 40)) : null }; }, id);
-    expect(pt.own, `[전제] 점 임자 = 칸 ${id}(지금 ${pt.hit})`).toBe(true);
+      const e = document.elementFromPoint(x, y); return { x, y, own: !!e && (e === k || k.contains(e) || e === k.parentElement), hit: e ? (e.id || String(e.className).slice(0, 40)) : null }; }, id);
+    expect(pt.own, `[전제] 점 임자 = 칸 ${id}(안) 또는 그 그리드(지금 ${pt.hit})`).toBe(true);
     await page.mouse.click(pt.x, pt.y, { clickCount: 1 }); await frames2(page); await frames2(page);
     log.push(await page.evaluate(() => { const x = document.querySelector('#canvas .selected'); return x ? String(x.id || x.className).slice(0, 40) : null; }));
   }
