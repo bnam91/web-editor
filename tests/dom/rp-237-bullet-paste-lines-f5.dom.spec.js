@@ -48,7 +48,9 @@ test('#237 불릿 편집 중 여러 줄 붙여넣기 = 줄마다 li(Enter 꼴과
   const P3 = await lis(page, id);
   console.log('PASTE 3', at, JSON.stringify(P3));
   expect.soft(P3, '★세 줄 붙여넣기 한 번 = li 셋(줄마다 · #237 · 지금 li 하나에 뭉침)').toEqual(['하나', '둘', '셋']);
-  await page.keyboard.press('Meta+z'); await raf(page); await page.waitForTimeout(150);
+  await page.keyboard.press('Meta+z'); await raf(page);
+  /* census W3·W4 — 고정 대기 걷음: ⌘Z 가 붙이기 전으로 돌아올 때까지 조건 대기(못 돌아오면 아래 soft 단언이 잡음) */
+  await expect.poll(() => page.evaluate((i) => document.getElementById(i).querySelector('ul.tb-bullet').innerHTML, id)).toBe(before).catch(() => {});
   expect.soft(await page.evaluate((i) => document.getElementById(i).querySelector('ul.tb-bullet').innerHTML, id), '★⌘Z 한 번 = 붙이기 전(한 칸)').toBe(before);
   /* 빈 줄 · 끝 줄바꿈 = Enter 꼴과 같게(같은 판에서 잰 자) */
   const Pblank = await pasted(page, '하나\n\n셋');
