@@ -244,6 +244,9 @@ ${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세�
       </div>`;
   /* 238 — 말풍선 radius 새 키 = 블럭 인라인 --bubble-r · 없으면 지금 값 22 */
   const _bubbleR = isSpeechBubble ? (parseInt(tb.style.getPropertyValue('--bubble-r'), 10) || 22) : 0;
+  /* 240 — 꼬리 새 키 셋(data-bubble-tail-shape/-w/-arc) · 없으면 지금 값(곡선 · 19 · 0) */
+  const _tailShape = tb?.dataset?.bubbleTailShape === 'triangle' ? 'triangle' : 'curve';
+  const _tailW = parseInt(tb?.dataset?.bubbleTailW, 10) || 19, _tailArc = parseInt(tb?.dataset?.bubbleTailArc, 10) || 0;
   const _bubble = !isSpeechBubble ? '' : `
       <div id="bubble-style-section">
         <div class="prop-row">
@@ -262,6 +265,16 @@ ${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세�
             <button class="prop-align-btn ${currentTail==='right'?'active':''}" id="bubble-tail-right" title="오른쪽 말꼬리">→</button>
           </div>
         </div>
+        <!-- 240(지디 ⓐ 새 키 셋 · 브릿지 Tail 꼴 · 라벨 영어 LABEL-DISAMBIG-0915-EN) — 꼬리 모양·너비·곡률 · 키 없는 옛 문서 = 지금 꼴(기본값 = 지금 값) -->
+        <div class="prop-row">
+          <span class="prop-label">Tail shape</span>
+          <select class="prop-select" id="bubble-tail-shape" style="flex:1">
+            <option value="curve"${_tailShape === 'curve' ? ' selected' : ''}>Curve</option>
+            <option value="triangle"${_tailShape === 'triangle' ? ' selected' : ''}>Right triangle</option>
+          </select>
+        </div>
+        ${layoutSlotNumberHTML({ id: 'bubble-tail-w-number', label: 'Width', value: _tailW, min: 8, max: 120, step: 1 })}
+        ${layoutSlotNumberHTML({ id: 'bubble-tail-arc-number', label: 'Curvature', value: _tailArc, min: -100, max: 100, step: 1 })}
         <!-- ★1017t1m3 크기 — 「자동」= 글 길이 따라 · 「고정」= 너비 고정 + 높이 최소 · ★L4b(현빈 L-2) 옛 자동/고정 세그먼트 → 표준 W/H 줄 + 모드 드롭다운(이미 있는 두 모드만 · 한 키 bubbleSize 라 칸 하나) · id·범위 무변 -->
         <div data-own="special:Bubble">${layoutSizeRowHTML({ prefix: 'bubble', chain: { on: false, blocked: '말풍선 높이는 «최소» 높이라 비율을 묶을 수 없어요' },
           w: { id: 'bubble-w-number', min: 60, max: 860, value: bubbleW || '', auto: !bubbleSizeFixed },
