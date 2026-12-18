@@ -23,6 +23,7 @@
 
 import { rotatedAABB, blockRotationDeg } from './frame-geometry.js';
 import { shapeFrameOf, isShapeFrame } from './shape-frame.js';
+import { collectBulkAlignTargets } from './props/bulk-align-targets.js';
 
 function _zoom() {
   return (window.currentZoom || 40) / 100;
@@ -1363,7 +1364,7 @@ const _INNER_TARGET = { frame: { l: '#ss-align-left', c: '#ss-align-hcenter', r:
 /* ★0.9.14.1 «나/자식» 토글(_helpers.js alignTargetRowHTML) — 줄 하나 · 다른 모드 줄은 <template> 에서 맞바꿈(노드째 = 배선 산 채) */
 /* 사슬이 글에 닿는 블럭 = 누름 길(아래 click)과 같은 조건 — 자식 줄 = 담는 블럭 직속 글 · 그 밖 줄 = 고른 블럭이 글 */
 const _chainTexts = (blk) => [...blk.querySelectorAll('.text-block')].filter((t) => t.parentElement?.closest('.frame-block:not([data-text-frame="true"]), .grid-block') === blk);   /* 글 프레임(글 감싸개 frame-block)은 담는 블럭 아님 — C7 P6 */
-const _chainHasText = (blk, row) => !!blk && (row === 'child' ? _chainTexts(blk).length > 0 : blk.classList.contains('text-block') || blk.classList.contains('icon-text-block'));   /* 자식 줄 = 직속 글만 셈(지디 판 «#287 직계만» · 누름 길과 같은 셈) */
+const _chainHasText = (blk, row) => !!blk && (blk.classList.contains('section-block') ? collectBulkAlignTargets(blk).some((t) => t.classList.contains('text-block')) : row === 'child' ? _chainTexts(blk).length > 0 : blk.classList.contains('text-block') || blk.classList.contains('icon-text-block'));   /* 자식 줄 = 직속 글만 셈(지디 판 «#287 직계만» · 누름 길과 같은 셈) · 섹션 = 일괄 정렬 대상 글(prop-section.js 누름 길 collectBulkAlignTargets 같은 셈) */
 /* #289(176 규약) — 글 없는 블럭 = 사슬 aria-disabled + 까닭 · 이미 다른 까닭으로 막힌 사슬(«나» 모드 · 그리드 대상)은 손 0 · 부르는 곳 = 패널 그린 뒤(renderPanel) · 모드 맞바꿈 */
 const _paintChain = () => { const blk = _panelBlock(); document.querySelectorAll('#panel-right [data-align-text-chain]').forEach((x) => { const on = !!window.ALIGN_TEXT_CHAIN?.on; x.classList.toggle('active', on); x.setAttribute('aria-pressed', String(on));
   if (!x.hasAttribute('aria-disabled') && !_chainHasText(blk, x.closest('[data-float-align-row]')?.dataset.floatAlignRow)) { x.setAttribute('aria-disabled', 'true'); x.title = window.ALIGN_TEXT_NOTEXT_WHY; } }); };
