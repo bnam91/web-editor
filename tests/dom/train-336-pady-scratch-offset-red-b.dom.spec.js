@@ -48,7 +48,12 @@ async function toPage(page, pid, id) {
   await page.waitForFunction((sel) => !!document.querySelector(sel), ITEM(id), { timeout: 8000 }).catch(() => {});
   await frames2(page);
 }
-async function boot(page) { await page.setViewportSize({ width: 2400, height: 1100 }); return bootApp(page); }
+async function boot(page) {
+  await page.setViewportSize({ width: 2400, height: 1100 }); const errs = await bootApp(page);
+  /* 잼 URL 에 project 없음 → 스크래치 projectId null = IDB 안 씀·페이지 바꿈/열기 로드 0(runi24·25 아이템 사라짐 뿌리) · 실앱 = 늘 프로젝트 있음 → 시험 프로젝트 id 로 스크래치 init(앱 공용) */
+  await page.evaluate(async () => window.initScratchPad?.(new URLSearchParams(location.search).get('project') || 'b336proj', window.state.currentPageId));
+  return errs;
+}
 /* 지금 페이지에 섹션 하나 + 아이템(섹션 오른 끝 +40 · 위 끝 +40) — padY = 그 페이지 padY 로 화면 둔 채 */
 async function place(page, id, padY) {
   await page.evaluate(async ({ PNG, id, padY }) => {
