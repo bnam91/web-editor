@@ -778,7 +778,7 @@ export function showTableProperties(block) {
   /* 세로선 / 수평선 / 외곽 좌우 / 외곽 상하 토글 */
   /* 단계 4 — 선 켬/끔 = edge-select(옛 bindLineToggle 넷과 같은 쓰기: 'true'/'false' · push-after) */
   wireEdgeSelect({ prefix: 'tbl-stroke', edges: TBL_EDGES, links: TBL_EDGE_LINKS, read: () => new Set(_tblEdgesOn(block)),
-    write: (set) => { for (const [k, e] of TBL_EDGE_KEYS) block.dataset[k] = set.has(e) ? 'true' : 'false'; },   // TABLE-BORDER-PRESET-ALL-OUTER-MISSING-01(지디 ⓑ 넓힘) — 누르면 네 키 다 명시('true'·'false') · 옛 «바뀐 키만»은 키 없는 표(JS = 켬 · css colored = 명시 'true' 만 그림)에서 켬 프리셋이 아무것도 안 써 바깥 선 0 · 안 누른 옛 문서 = 무변
+    write: (set) => { for (const [k, e] of TBL_EDGE_KEYS) block.dataset[k] = set.has(e) ? 'true' : 'false'; block.dataset.tblEdgesV = '2'; },   // 378 표지(지디 판 ◑) — 프리셋 누를 때만 붙음(열기·저장만으론 0) · 표지 있는 표만 css 새 그림(안 세로선만 · colored·stripe 머리줄 밑)   // TABLE-BORDER-PRESET-ALL-OUTER-MISSING-01(지디 ⓑ 넓힘) — 누르면 네 키 다 명시('true'·'false') · 옛 «바뀐 키만»은 키 없는 표(JS = 켬 · css colored = 명시 'true' 만 그림)에서 켬 프리셋이 아무것도 안 써 바깥 선 0 · 안 누른 옛 문서 = 무변
     commit: () => window.pushHistory() });
 
   /* 외곽선 두께 */
