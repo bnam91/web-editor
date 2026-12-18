@@ -1,0 +1,5 @@
+# ci-specs.txt — test-ci.yml dom 잡의 표적(한 줄 한 spec · # 주석 · 빈 줄 무시) · 없거나 0 줄이면 dom 잡 건너뜀
+# 시범(ci/taeyang/smoke · 261217) = #352 + fill-std 묶음
+tests/dom/rp-352-selection-stuck-f4.dom.spec.js
+tests/dom/fill-std.dom.spec.js
+tests/dom/fill-std-366.dom.spec.js
