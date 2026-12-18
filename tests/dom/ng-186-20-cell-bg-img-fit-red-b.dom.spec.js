@@ -4,7 +4,7 @@
  *   길 = 사람 손: 칸 고름(진짜 클릭 둘) → Design 탭 Fill 색 칩 진짜 클릭 → 고르개 «Image» 탭 진짜 클릭 → 맞춤 셀렉트 고름 → 올림 칸 진짜 클릭 → 파일 창(filechooser · 시험 그림 버퍼)
  *   잼 = 칸(또는 칸 안 배경 층) computed background-size / background-repeat
  *   R1 Fit = contain · R2 Tile = background-repeat repeat · R3 Fill = cover · Crop = cover(꽉 채움 · 늘 cover 와 같은 값 = 지킴 몫일 수 있음)
- *   K1 [대조] 옛 그리드 칸 «Choose image» 올림 → «원본 비율» 진짜 클릭 = contain(옛 그대로)
+ *   (걷음) K1 [대조] 옛 그리드 칸 «Choose image» 올림 → «원본 비율» 진짜 클릭 = contain(옛 그대로)
  *   고정 대기 0 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
@@ -80,31 +80,4 @@ for (const [n, fit, want] of [['R1', 'fit', { size: 'contain' }], ['R2', 'tile',
     expect(s.errs).toEqual([]);
   });
 }
-test('K1 [대조] 옛 그리드 칸 Choose image → «원본 비율» = contain', async ({ page }) => {
-  await page.setViewportSize({ width: 1600, height: 1200 });
-  const errs = await bootApp(page);
-  const id = await page.evaluate(async () => {
-    window.applyZoom?.(100); document.querySelectorAll('#canvas .section-block').forEach((x) => x.remove());
-    await window.addSection(); const sec = document.querySelector('#canvas .section-block'); window.deselectAll(); window.selectSection(sec);
-    const L = (t) => [{ type: 'body', text: t }]; const { row, block } = window.makeGridBlock({ cols: [{ width: 1, lines: L('A') }, { width: 1, lines: L('B') }] });
-    sec.querySelector('.section-inner').appendChild(row); block.id = 'oldG'; window.renderGridBlock?.(block); window.rebindAll?.(); window.deselectAll();
-    block.scrollIntoView({ block: 'center', behavior: 'instant' }); return block.id; });
-  await frames2(page);
-  const p = await page.evaluate(() => { const c = document.querySelector('#oldG .grd-cell'); const r = c.getBoundingClientRect();   // 옛 칸 빈 자리(글 줄·글 블럭 아님)
-    const ok = (e) => !!e?.closest('#oldG .grd-cell') && !e.closest('[data-line], .text-block, [class*="grd-line"]');
-    for (const fy of [0.95, 0.9, 0.5, 0.1]) for (const fx of [0.5, 0.1, 0.9]) { const x = r.left + r.width * fx, y = r.top + r.height * fy; if (ok(document.elementFromPoint(x, y))) return { x, y }; }
-    /* 글 줄이 칸을 다 덮으면 칸 테두리 안쪽 2px 띠 점(탑-b 판) — 임자 = 그 칸(elementsFromPoint 에 칸 있음) */
-    for (const [x, y] of [[r.left + r.width / 2, r.bottom - 2], [r.left + 2, r.top + r.height / 2], [r.right - 2, r.top + r.height / 2], [r.left + r.width / 2, r.top + 2]]) if (document.elementsFromPoint(x, y).includes(c)) return { x, y, band: true };
-    return { x: r.left + r.width / 2, y: r.top + r.height - 6 }; });
-  const own = await page.evaluate((p) => { const c = document.querySelector('#oldG .grd-cell'); if (p.band) return document.elementsFromPoint(p.x, p.y).includes(c); const e = document.elementFromPoint(p.x, p.y); return !!e?.closest('#oldG .grd-cell') && !e.closest('[data-line], .text-block, [class*="grd-line"]'); }, p);
-  expect(own, '[전제] 점 임자 = 옛 그리드 칸 빈 자리(글 줄 아님) 또는 칸 테두리 안 2px 띠(elementsFromPoint 에 칸)').toBe(true);
-  for (let i = 0; i < 3 && !(await page.locator('#grd-cell-img-btn').count()); i++) { await page.mouse.click(p.x, p.y, { clickCount: 1 }); await frames2(page); await frames2(page); }
-  console.log('#186-20 K1 고름', JSON.stringify(await page.evaluate(() => ({ sel: [...document.querySelectorAll('#canvas .selected, #canvas [class*="grd-sel"], #canvas [class*="cell-sel"]')].map((e) => String(e.id || e.className).slice(0, 40)), head: document.querySelector('#panel-right .prop-block-name')?.textContent?.trim(), ids: [...document.querySelectorAll('#panel-right [id^="grd-"]')].slice(0, 8).map((e) => e.id) }))));   // 진단: 옛 칸 클릭이 무엇을 고르나
-  expect(await page.locator('#grd-cell-img-btn').count(), '[전제] 옛 그리드 칸 고름 = Choose image 단추').toBe(1);
-  await page.setInputFiles('#grd-cell-img-input', { name: 'fit.png', mimeType: 'image/png', buffer: PNG });
-  await page.waitForSelector('[data-cell-fit="contain"]'); await page.locator('[data-cell-fit="contain"]').click(); await frames2(page);
-  const b = await page.evaluate(() => { const c = document.querySelector('#oldG .grd-cell'); const e = [c, ...c.querySelectorAll('*')].find((x) => /url\(/.test(getComputedStyle(x).backgroundImage)); return e ? getComputedStyle(e).backgroundSize : null; });
-  console.log('#186-20 K1', b, id);
-  expect(b, 'K1').toBe('contain');
-  expect(errs).toEqual([]);
-});
+/* K1(옛 그리드 칸 Choose image 대조) 걷음 — 탑-b 판 261219: 옛 그리드 칸 고름 꼴 = 범위 밖 · 클릭이 섹션 글을 고름 = 대조 노릇 0 · 대조 = R3a·R3b(Fill·Crop = cover · 지금 초 = 새 그리드 칸 고르개 길 자체 맞음) */
