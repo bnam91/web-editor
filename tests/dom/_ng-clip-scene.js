@@ -54,7 +54,7 @@ async function ptOwner(page, r, ids, what) {
     const ok = ids.some((i) => { const t = document.getElementById(i); return !!t && (t === e || t.contains(e)); }); return { ok, at: e.id || String(e.className).slice(0, 40) }; }, { x: r.cx, y: r.cy, ids });
   expect(got.ok, `[전제] ${what} 점 임자 = ${ids.join(' 또는 ')}(지금 ${got.at})`).toBe(true);
 }
-async function pickCell(page, s, k = 0) { const r = await pickHost(page, s, k); await ptOwner(page, r, [s.cells[k]], '둘째 클릭'); await page.mouse.click(r.cx, r.cy); await frames2(page);
+async function pickCell(page, s, k = 0) { const r = await pickHost(page, s, k); await ptOwner(page, r, [s.cells[k], s.host], '둘째 클릭');   /* 그리드 고른 뒤에도 점 임자 = 호스트(칸은 앱이 점으로 찾음 · ×1 62bc72b84 4/4) · 막을 것 = 손잡이(코너 반경 sw 등)·다른 블럭 */ await page.mouse.click(r.cx, r.cy); await frames2(page);
   expect(await page.evaluate(() => window._activeFrame?.id || null), `[전제] 둘째 클릭 = 칸 ${k}`).toBe(s.cells[k]); }
 async function tapBand(page, axis, i, opts = {}) {
   const q = `#ss-handles-overlay .fg-band[data-axis="${axis}"][data-i="${i}"]`; const r = await waitStableRect(page, q);
