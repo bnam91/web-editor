@@ -5,6 +5,7 @@ import { wireColorField } from './color-picker.js';
 import { clearBubbleSenderAlign } from './prop-text-wireup-align.js';
 import { wireNumberScrub } from './_helpers.js';
 import { wireAppearanceSection } from './_appearance-section.js';   // 238 표준 Appearance(Corner radius)
+import { wireLayoutSection } from './_layout-section.js';   // 240 표준 슬롯 숫자(브릿지 Tail 꼴)
 
 export function wireBubbleSection({ tb, ctx }) {
   // 말꼬리 방향 — contentEl은 ctx 통해 동적 조회 (R1: type 토글 후 교체 대비)
@@ -37,7 +38,7 @@ export function wireBubbleSection({ tb, ctx }) {
     const oldTail = tb.querySelector('.tb-bubble-tail');
     if (oldTail && window.getBubbleTailSVG) {
       const tmp = document.createElement('div');
-      tmp.innerHTML = window.getBubbleTailSVG(dir);
+      tmp.innerHTML = window.getBubbleTailSVG(dir, tb);   // 240 — 꼬리 키 셋 따라감
       oldTail.replaceWith(tmp.firstElementChild);
     }
     ['left','center','right'].forEach(d => {
@@ -54,6 +55,19 @@ export function wireBubbleSection({ tb, ctx }) {
   /* 238(지디 ⓐ 새 키 하나) — Appearance Corner radius = 블럭 인라인 --bubble-r(--bubble-bg 와 같은 꼴) · 손댄 때만 씀(옛 문서 바이트 0) · 모서리 따로 = 흐림(공용 APP_CORNERS_WHY) */
   const _commit = () => { window.pushHistory?.(); window.triggerAutoSave?.(); };
   wireAppearanceSection({ radius: { numberId: 'bubble-radius-number', max: 100, apply: (v) => { tb.style.setProperty('--bubble-r', v + 'px'); }, commit: _commit } });
+
+  /* 240(지디 ⓐ 새 키 셋 · 브릿지 Tail 꼴) — 꼬리 모양·너비·곡률 = data-bubble-tail-shape/-w/-arc · 손댄 때만 씀 · 그림 = getBubbleTailSVG(tail, tb) 한 곳 */
+  const _redrawTail = () => {
+    const old = tb.querySelector('.tb-bubble-tail');
+    if (!old || !window.getBubbleTailSVG) return;
+    const tmp = document.createElement('div');
+    tmp.innerHTML = window.getBubbleTailSVG(tb.dataset.tail || 'left', tb);
+    old.replaceWith(tmp.firstElementChild);
+  };
+  document.getElementById('bubble-tail-shape')?.addEventListener('change', (e) => { tb.dataset.bubbleTailShape = e.target.value === 'triangle' ? 'triangle' : 'curve'; _redrawTail(); _commit(); });
+  const _wireTail = (numberId, key, min, max) => wireLayoutSection({ commit: _commit, w: { numberId, min, max, step: 1, apply: (v) => { tb.dataset[key] = String(v); _redrawTail(); } } });
+  _wireTail('bubble-tail-w-number', 'bubbleTailW', 8, 120);
+  _wireTail('bubble-tail-arc-number', 'bubbleTailArc', -100, 100);   // 부호값: −안으로 / 0 지금 꼴 / +밖으로
 
   /* 1120b B2 — 배경 색 칸 = Fill 과 같은 부품 → 같은 배선(wireColorField: 스와치·HEX·% 한 벌). 값 = hex(100%) 또는 rgba(…) → _applyBubbleBg(몸 + 꼬리 --bubble-bg) */
   wireColorField('bubble-bg', {
