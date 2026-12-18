@@ -194,6 +194,7 @@ export function wireAlignSection({ tb, ctx, propPanel, isIconText }) {
       let typed = false;
       dnum.addEventListener('keydown', (e) => { if (e.isTrusted && ((e.key.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey) || e.key === 'Backspace' || e.key === 'Delete' || e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.isComposing || e.keyCode === 229)) typed = true; });   // 지킴의 isEdit 와 같은 꼴 + ↑↓ 스텝(지디 ⓑ · 칸으로 넣은 값)
       dnum.addEventListener('paste', () => { typed = true; });
+      dnum.addEventListener('input', (e) => { if (e.isTrusted && e.inputType) typed = true; });   // #379 — 글쇠 없이 들어온 진짜 입력(insertText·IME·받아쓰기 = inputType 있음)도 친 값 · 끌기·슬라이드 = 합성 input(isTrusted 0)이라 안 섞임
       dnum.addEventListener('blur', () => { typed = false; });
       dnum.addEventListener('change', () => { liveDy(dnum.value, !typed); typed = false; window.pushHistory?.('아이콘 세로'); });
       /* #181(B8 Q1 · 지디 ⓑ+ⓒ) — 끌기(아이콘)·슬라이드 모드 슬라이더가 쏘는 input(사람이 친 글자 아님 = isTrusted false) = 그때그때 적용 · 끝 change 한 번 = 이력 한 칸 · 손으로 치는 중엔 옛처럼 change 때 */
