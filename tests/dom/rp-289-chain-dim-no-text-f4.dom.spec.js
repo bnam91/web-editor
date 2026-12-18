@@ -14,7 +14,7 @@ const VIS = '#panel-right [data-align-text-chain]';
 const chains = (page) => page.evaluate((sel) => [...document.querySelectorAll(sel)].filter((x) => x.offsetParent).map((x) => ({ dis: x.getAttribute('aria-disabled'), title: x.getAttribute('title') || '' })), VIS);
 const onNow = (page) => page.evaluate(() => window.ALIGN_TEXT_CHAIN.on);
 const kids = (page) => page.evaluate(() => { const id = document.querySelector('#panel-right .prop-block-id[data-copy-id]')?.getAttribute('data-copy-id'); const b = id && document.getElementById(id); return b ? b.querySelectorAll('.text-block').length : -1; });
-async function clickFirst(page) { const h = await page.evaluateHandle((sel) => [...document.querySelectorAll(sel)].find((x) => x.offsetParent), VIS); await h.asElement().click(); }
+async function clickFirst(page) { const h = await page.evaluateHandle((sel) => [...document.querySelectorAll(sel)].find((x) => x.offsetParent), VIS); await h.asElement().click({ force: true }); }   // 흐린 사슬(aria-disabled=true)도 진짜 누름 — Playwright 는 aria-disabled 를 «안 켜짐»으로 봐 30초 기다림(s0fill 85dad64bb R14) · 단언(누름 값 바꿈 0) 그대로
 async function open(page, add, cls, child) {
   const errs = await openBlock(page, add, cls); await rpTab(page, 'design');
   if (child) {
