@@ -1,7 +1,7 @@
 /* frame-grid-367-unselected-cell-text-drag-red.dom.spec.js — #367 NEWGRID-UNSELECTED-CELL-TEXT-DRAG-GRABS-ROW-01 빨 먼저(intel-탑-b-ov · 탑-b 261217 · 바탕 ng de1b66df8 · nm = tb-ov2 복제 · 앱 0)
  *   원문 뜻: 안 고른 칸의 글을 바로 끌면 글이 아니라 겉 row(행)가 잡혀 끌림
  *   장면: 섹션 고름 → 툴바 «그리드(새)»(#fp-newgrid-btn) 진짜 클릭 = 2열 새 그리드(칸마다 기본 글) · 줌 100 · 고름 다 비움(아무것도 안 고름)
- *   ★지디 판 ⓑ(261219 · 탑) R1 기대 갈음 = b-빨: 안 고른 칸 글 바로 끌기 = 그리드 «통째»(잡힌 것 = 그리드 호스트) · 겉 row 단독 0 · 글 단독도 0(글은 고른 뒤 = K1)
+ *   ★지디 판 ⓑ(261219 · 탑) R1 기대 갈음 = 지킴(바탕 ng de1b66df8 pos ×1 · 08a7dd060 s0pos 인텔 ×1 2/2 = 지금 앱도 통째 · 앱 손 0): 안 고른 칸 글 바로 끌기 = 그리드 «통째»(잡힌 것 = 그리드 호스트) · 겉 row 단독 0 · 글 단독도 0(글은 고른 뒤 = K1)
  *   R1(옛 기대 · 갈음됨) 칸 B 글 위 점(글 사각형 안 · [전제] · 맨 위 요소 = 안 고른 그리드면 호스트 = 글에 실음) 진짜 mouse down → move 40(아래) → up
  *       = 끄는 중 잡힌 것(.dragging) = 그 글 · 놓은 뒤 행(.row)·그리드·섹션 자리 무변(그리드 아직 같은 섹션 같은 차례 · 겉 상자 ±1)
  *   K1 [대조 초] 같은 글을 먼저 고른 뒤(진짜 클릭 · 글 고름까지) 같은 끌기 = 끄는 중 잡힌 것 = 그 글(옛 그대로)
@@ -68,7 +68,7 @@ test('K1 [대조] 칸 B 글을 먼저 고른 뒤 끌기 40 = 끄는 중 잡힌 �
   expect({ grabbed, frame: same(w0, w1) }, `K1 잡힌 것 ${JSON.stringify(grabbed)} · 전 ${JSON.stringify(w0)} · 뒤 ${JSON.stringify(w1)}`).toEqual({ grabbed: ['TEXT'], frame: true });
   expect(s.errs).toEqual([]);
 });
-test('R1 ★아무것도 안 고른 채 칸 B 글 바로 끌기 40 = 잡힌 것 = 그리드 통째(row 단독 0 · 지디 판 ⓑ) · 행·그리드·섹션 자리 무변', async ({ page }) => {
+test('R1 [지킴] ★아무것도 안 고른 채 칸 B 글 바로 끌기 40 = 잡힌 것 = 그리드 통째(row 단독 0 · 지디 판 ⓑ) · 행·그리드·섹션 자리 무변', async ({ page }) => {
   const s = await scene(page);
   const p = await ptText(page);
   /* 점 맨 위 = 안 고른 그리드는 속이 포인터를 안 받아 호스트(ng de1b66df8 ×1 실측 · 탑-b «글 안» 전제는 이 바탕에서 안 섬) → 점 = 글 사각형 안(기하)만 전제 · 맨 위는 글에 실음 */
