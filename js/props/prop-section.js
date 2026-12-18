@@ -14,7 +14,8 @@ import { collectBulkAlignTargets } from './bulk-align-targets.js';
 /* ★띠 변수의 «거두기»는 prop-page.js 한 벌에서 온다 — 여기서 이름 명부를 다시 적지 않는다.
    (그 파일이 패딩 비주얼 on/off 의 «단일 진실원»이기도 하다. 순환 없음: prop-page 는 이 파일을 안 부른다.) */
 import { sweepPadHintVars } from './prop-page.js';
-import { needsBgLayer, ensureBgLayer, removeBgLayer } from '../bg-layer.js';   /* ★1017t1k1·k2 — 배경 레이어 판정·관리의 ★한 자리 */
+import { needsBgLayer, ensureBgLayer, removeBgLayer } from '../bg-layer.js';
+import { pickerFitToBgSize, bgSizeToPickerFit } from '../frame-bg.js';   // #374 고르개 맞춤 값 표 한 자리   /* ★1017t1k1·k2 — 배경 레이어 판정·관리의 ★한 자리 */
 
 /* ═══════════════════════════════════
    SECTION PROPERTIES PANEL
@@ -471,14 +472,14 @@ function _applySectionBg(sec) {
     // 이미지 layer 가 px 값(「배경이미지 편집」 결과)일 때 색이 박스 일부만 덮는 사고가 없다.
     sec.style.backgroundSize = `cover, ${size}`;
     sec.style.backgroundPosition = `center, ${pos}`;
-    sec.style.backgroundRepeat = 'no-repeat, no-repeat';
+    sec.style.backgroundRepeat = `no-repeat, ${sec.dataset.bgRepeat || 'no-repeat'}`;   // #374
   } else if (img) {
     sec.style.backgroundImage = `url(${img})`;
     /* ★그림 «아래» 받침 — 불투명 색도 여기서는 안 가린다. 그라데이션은 backgroundColor 에 못 실린다 ⇒ 받침 없음(dataset 에 남는다) */
     sec.style.backgroundColor = grad ? 'transparent' : (color || 'transparent');
     sec.style.backgroundSize = size;
     sec.style.backgroundPosition = pos;
-    sec.style.backgroundRepeat = 'no-repeat';
+    sec.style.backgroundRepeat = sec.dataset.bgRepeat || 'no-repeat';   // #374
   } else if (color) {
     /* ★1013t2E1 — 그라데이션은 «그림 칸»에 그린다(backgroundColor 는 그라데이션을 못 받는다 = 예전엔 여기서 조용히 버려졌다).
        backgroundColor 는 비워 .section-block 기본 바탕(흰색)이 반투명 정지점을 받친다. */
@@ -903,7 +904,7 @@ async function showSectionProperties(sec) {
   const _setSecBg = (v) => { delete sec.dataset.bgMesh; delete sec.dataset.bgMeshGeo; sec.dataset.bg = v; _applySectionBg(sec); _syncSecGradLine(sec); };
   /* ★16:42 ⑭⑮(현빈 QA · 261126) — 공용 피커 «이미지» 탭을 섹션 배경에서 켠다(옛: cpModes 에 image 없음 → «이미지 채우기를 지원하지 않아요»로 막힘).
      받는 길 = 아래 goya-cp:image → «이미지 선택» 단추와 «같은» 저장 키(dataset.bgImg · bgSize · bgImgEmpty) · ⛔wireColorField 보다 먼저(없을 때만 자기 값을 심는다) */
-  { const ci = document.getElementById('sec-bg-color'); if (ci) { ci.dataset.cpModes = 'solid,gradient,image'; ci.dataset.cpImageTone = sec.dataset.bgImgEmpty === '1' ? (sec.dataset.checkerTone === 'dark' ? 'dark' : 'light') : ''; } }   // 409① — 고르개 이미지 쪽 [라이트 | 다크] 칩을 켠다(값 = 지금 체크 배경 톤 · 패널 칸 표식뿐 · 저장 키 아님)
+  { const ci = document.getElementById('sec-bg-color'); if (ci) { ci.dataset.cpModes = 'solid,gradient,image'; ci.dataset.cpImageTone = sec.dataset.bgImgEmpty === '1' ? (sec.dataset.checkerTone === 'dark' ? 'dark' : 'light') : ''; if (sec.dataset.bgImg) ci.dataset.cpImageFit = bgSizeToPickerFit(sec.dataset.bgSize); else delete ci.dataset.cpImageFit; } }   // #375 그림 든 섹션 = 지금 맞춤 내놓음   // 409① — 고르개 이미지 쪽 [라이트 | 다크] 칩을 켠다(값 = 지금 체크 배경 톤 · 패널 칸 표식뿐 · 저장 키 아님)
   wireColorField('sec-bg', {
     initialAlpha: secBgAlpha,
     gradientValue: bgGradCss,   // 재선택 뒤에도 그라데이션 탭·정지점으로 열린다(T-059 2라운드 규약)
@@ -920,6 +921,7 @@ async function showSectionProperties(sec) {
   document.getElementById('sec-bg-color')?.addEventListener('goya-cp:image', (e) => {
     const d = e.detail || {};
     /* 409①(현빈 12417 · 지디 12455) — 고르개 이미지 쪽 [라이트 | 다크] = 패널 체크 배경 단추(PRS-04)와 같은 규약·같은 저장 키(아래 _chk 한 몸) · 패널은 다시 그리지 않음(254 — 고르개 칸이 떨어지지 않게) */
+    if (d.fitOnly) { if (!sec.dataset.bgImg) return; const f = pickerFitToBgSize(d.fit); if (f.size === (sec.dataset.bgSize || 'cover') && (f.repeat === 'repeat') === (sec.dataset.bgRepeat === 'repeat')) return;   /* 같은 맞춤(fill↔crop) = 손 0 · bgPos·이력 그대로 */ sec.dataset.bgSize = f.size; if (f.repeat === 'repeat') sec.dataset.bgRepeat = 'repeat'; else delete sec.dataset.bgRepeat; delete sec.dataset.bgPos; _applySectionBg(sec); window.pushHistory?.('섹션 배경 맞춤'); window.scheduleAutoSave?.(); return; }   // #375 맞춤만 바꿈(그림 그대로 · 패널 안 다시 그림 = 고르개 대상 칸 지킴 254)
     if (!d.src && (d.tone === 'light' || d.tone === 'dark')) { _chkQuiet = true; try { _chk(d.tone === 'dark'); } finally { _chkQuiet = false; } return; }
     if (!d.src) {
       if (sec.dataset.bgImg || sec.dataset.bgImgEmpty === '1') return;
@@ -932,7 +934,7 @@ async function showSectionProperties(sec) {
     }
     window.pushHistory?.('섹션 배경 이미지');
     sec.dataset.bgImg = d.src;
-    sec.dataset.bgSize = (d.fit === 'contain' || d.fit === 'auto') ? d.fit : 'cover';
+    if (d.fit) { const f = pickerFitToBgSize(d.fit); sec.dataset.bgSize = f.size; if (f.repeat === 'repeat') sec.dataset.bgRepeat = 'repeat'; else delete sec.dataset.bgRepeat; }   // #374 지디 (가) — 맞춤 안 건드리면(fit 없음) 지금 값 그대로
     delete sec.dataset.bgImgEmpty;
     _applySectionBg(sec);
     window.pushHistory?.('섹션 배경 이미지 적용');   // 끝 표본 — «이미지 선택» 길과 같은 까닭(위 [R1-업로드])
@@ -1242,7 +1244,7 @@ async function showSectionProperties(sec) {
   });
   if (bgSizeEl) {
     bgSizeEl.addEventListener('change', () => {
-      sec.dataset.bgSize = bgSizeEl.value;
+      sec.dataset.bgSize = bgSizeEl.value; delete sec.dataset.bgRepeat;   // #374 — Size 고르기 = 옛 꼴(반복 없음)
       // 키워드 사이즈로 되돌리면 px 위치는 의미가 달라진다 → 중앙으로 리셋
       if (!/px/.test(bgSizeEl.value)) delete sec.dataset.bgPos;
       _applySectionBg(sec);
@@ -1253,7 +1255,7 @@ async function showSectionProperties(sec) {
   if (bgImgRemove) {
     bgImgRemove.addEventListener('click', () => {
       delete sec.dataset.bgImg;
-      delete sec.dataset.bgSize;
+      delete sec.dataset.bgSize; delete sec.dataset.bgRepeat;
       delete sec.dataset.bgPos;
       _applySectionBg(sec);
       window.pushHistory?.('섹션 배경 이미지 제거');
