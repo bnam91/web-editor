@@ -559,7 +559,11 @@ function _wireEvents(pop) {
   });
 
   /* Image upload */
-  pop.querySelector('[data-el="imgFit"]')?.addEventListener('change', () => { _imgFitTouched = true; });
+  pop.querySelector('[data-el="imgFit"]')?.addEventListener('change', (e) => {
+    _imgFitTouched = true;
+    /* #375 — 그림 든 칸(cpImageFit 표식 있음)이면 맞춤만 바꿈 = 한 번 알림 · 그림(src)은 안 실음(받이가 지금 그림 그대로 둠) */
+    if (_targetInput && 'cpImageFit' in _targetInput.dataset) _targetInput.dispatchEvent(new CustomEvent('goya-cp:image', { bubbles: true, detail: { fit: e.target.value, fitOnly: true, commit: true } }));
+  });
   const imgZone = pop.querySelector('[data-el="imgZone"]');
   /* 254 — 고름(click)·끌어놓기(drop) 한 길: 같은 읽기 → 같은 goya-cp:image(commit 1회 = ⌘Z 한 걸음) */
   const readImgFile = (file) => {
@@ -1044,6 +1048,7 @@ function openPicker(swatch) {
   _flushColorHistory();   // 다른 스와치로 «바로» 넘어가며 열린 경우 — 앞 열림의 확정을 잃지 않게
   _targetInput = nativeInp;
   _imgFitTouched = false;
+  { const fs = _pop?.querySelector('[data-el="imgFit"]'), cf = nativeInp.dataset.cpImageFit; if (fs && cf) fs.value = cf; }   // #375 지디 (가) — 처음 값 = 받는 칸 지금 맞춤('' = 그대로)
   const currentHex = nativeInp.value || '#000000';
   _sessionStartHex = currentHex;
   const { r, g, b } = hexToRgb(currentHex);

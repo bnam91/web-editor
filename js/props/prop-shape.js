@@ -1,7 +1,7 @@
 import { propPanel } from '../globals.js';
 import { checkerBgBigColors, checkerSvgFills } from '../checker-tokens.js';
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
-import { pickerFitToBgSize } from '../frame-bg.js';
+import { pickerFitToBgSize, bgSizeToPickerFit } from '../frame-bg.js';
 import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, setFillKindName, fillLast, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';
 import { strokeSectionHTML, strokeHeadToolsHTML, wireStrokeSection, STROKE_POP_WHY, STROKE_STYLES_SVG, endsSlotHTML, wireEnds } from './_stroke-section.js';
 import { readLook, writeLook, svgLook, derivedDash, hasSides, readSides, writeSides, sidesMixed } from '../stroke-look.js';
@@ -571,6 +571,7 @@ export function showShapeProperties(block) {
       const hasFace = !!SHAPE_FACE_TYPES[shapeType] && !(shapeType === 'star' && starCount > 1)
         && !(isEllipse && ellCount > 1);   // 1013t2A1 — 원 여러 개도 clip 하나로는 못 자른다(별과 같은 까닭)
       inp.dataset.cpModes = hasFace ? 'solid,gradient,image' : 'solid,gradient';
+      { const im = block.querySelector(':scope > .shape-img-fill'); if (im) inp.dataset.cpImageFit = bgSizeToPickerFit(im.style.backgroundSize) || 'fill'; else delete inp.dataset.cpImageFit; }   // #375 그림 칠 도형 = 지금 맞춤 내놓음
       if (shapeType === 'star' && starCount > 1) inp.dataset.cpModesNote = '별이 여러 개면 이미지 채우기를 쓸 수 없습니다.';
       else if (isEllipse && ellCount > 1) inp.dataset.cpModesNote = '원이 여러 개면 이미지 채우기를 쓸 수 없습니다.';
       else delete inp.dataset.cpModesNote;
@@ -666,7 +667,10 @@ export function showShapeProperties(block) {
       }
       if (block.dataset.shapeGradient) { _clearShapeGradient(block); window.hideGradientLine?.(block); }
       delete shapeColorInput.dataset.cpGradient;
-      if (d.src) _applyShapeImage(block, d.src, d.fit);
+      const _cur = block.querySelector(':scope > .shape-img-fill')?.style;   // #375 지금 그림 칠 — 맞춤 안 보내면(fit 없음) 그 맞춤 그대로(지디 가)
+      const _fit = d.fit ?? (_cur ? bgSizeToPickerFit(_cur.backgroundSize) || 'fill' : undefined);
+      if (d.fitOnly) { const u = _cur && /url\(["']?(.*?)["']?\)/.exec(_cur.backgroundImage); if (u) { _applyShapeImage(block, u[1], d.fit); window.pushHistory?.(); window.scheduleAutoSave?.(); } return; }
+      if (d.src) _applyShapeImage(block, d.src, _fit);
       else _enterShapeChecker(block);
       shapeColorInput.dataset.cpFill = 'image';
       const sw = shapeColorInput.closest('.prop-color-swatch');

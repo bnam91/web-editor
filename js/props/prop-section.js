@@ -15,7 +15,7 @@ import { collectBulkAlignTargets } from './bulk-align-targets.js';
    (그 파일이 패딩 비주얼 on/off 의 «단일 진실원»이기도 하다. 순환 없음: prop-page 는 이 파일을 안 부른다.) */
 import { sweepPadHintVars } from './prop-page.js';
 import { needsBgLayer, ensureBgLayer, removeBgLayer } from '../bg-layer.js';
-import { pickerFitToBgSize } from '../frame-bg.js';   // #374 고르개 맞춤 값 표 한 자리   /* ★1017t1k1·k2 — 배경 레이어 판정·관리의 ★한 자리 */
+import { pickerFitToBgSize, bgSizeToPickerFit } from '../frame-bg.js';   // #374 고르개 맞춤 값 표 한 자리   /* ★1017t1k1·k2 — 배경 레이어 판정·관리의 ★한 자리 */
 
 /* ═══════════════════════════════════
    SECTION PROPERTIES PANEL
@@ -904,7 +904,7 @@ async function showSectionProperties(sec) {
   const _setSecBg = (v) => { delete sec.dataset.bgMesh; delete sec.dataset.bgMeshGeo; sec.dataset.bg = v; _applySectionBg(sec); _syncSecGradLine(sec); };
   /* ★16:42 ⑭⑮(현빈 QA · 261126) — 공용 피커 «이미지» 탭을 섹션 배경에서 켠다(옛: cpModes 에 image 없음 → «이미지 채우기를 지원하지 않아요»로 막힘).
      받는 길 = 아래 goya-cp:image → «이미지 선택» 단추와 «같은» 저장 키(dataset.bgImg · bgSize · bgImgEmpty) · ⛔wireColorField 보다 먼저(없을 때만 자기 값을 심는다) */
-  { const ci = document.getElementById('sec-bg-color'); if (ci) { ci.dataset.cpModes = 'solid,gradient,image'; ci.dataset.cpImageTone = sec.dataset.bgImgEmpty === '1' ? (sec.dataset.checkerTone === 'dark' ? 'dark' : 'light') : ''; } }   // 409① — 고르개 이미지 쪽 [라이트 | 다크] 칩을 켠다(값 = 지금 체크 배경 톤 · 패널 칸 표식뿐 · 저장 키 아님)
+  { const ci = document.getElementById('sec-bg-color'); if (ci) { ci.dataset.cpModes = 'solid,gradient,image'; ci.dataset.cpImageTone = sec.dataset.bgImgEmpty === '1' ? (sec.dataset.checkerTone === 'dark' ? 'dark' : 'light') : ''; if (sec.dataset.bgImg) ci.dataset.cpImageFit = bgSizeToPickerFit(sec.dataset.bgSize); else delete ci.dataset.cpImageFit; } }   // #375 그림 든 섹션 = 지금 맞춤 내놓음   // 409① — 고르개 이미지 쪽 [라이트 | 다크] 칩을 켠다(값 = 지금 체크 배경 톤 · 패널 칸 표식뿐 · 저장 키 아님)
   wireColorField('sec-bg', {
     initialAlpha: secBgAlpha,
     gradientValue: bgGradCss,   // 재선택 뒤에도 그라데이션 탭·정지점으로 열린다(T-059 2라운드 규약)
@@ -921,6 +921,7 @@ async function showSectionProperties(sec) {
   document.getElementById('sec-bg-color')?.addEventListener('goya-cp:image', (e) => {
     const d = e.detail || {};
     /* 409①(현빈 12417 · 지디 12455) — 고르개 이미지 쪽 [라이트 | 다크] = 패널 체크 배경 단추(PRS-04)와 같은 규약·같은 저장 키(아래 _chk 한 몸) · 패널은 다시 그리지 않음(254 — 고르개 칸이 떨어지지 않게) */
+    if (d.fitOnly) { if (!sec.dataset.bgImg) return; const f = pickerFitToBgSize(d.fit); sec.dataset.bgSize = f.size; if (f.repeat === 'repeat') sec.dataset.bgRepeat = 'repeat'; else delete sec.dataset.bgRepeat; delete sec.dataset.bgPos; _applySectionBg(sec); window.pushHistory?.('섹션 배경 맞춤'); window.scheduleAutoSave?.(); return; }   // #375 맞춤만 바꿈(그림 그대로 · 패널 안 다시 그림 = 고르개 대상 칸 지킴 254)
     if (!d.src && (d.tone === 'light' || d.tone === 'dark')) { _chkQuiet = true; try { _chk(d.tone === 'dark'); } finally { _chkQuiet = false; } return; }
     if (!d.src) {
       if (sec.dataset.bgImg || sec.dataset.bgImgEmpty === '1') return;

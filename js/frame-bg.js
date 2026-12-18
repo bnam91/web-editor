@@ -40,6 +40,8 @@ export function frameBgSize(el) {
 /** 고르개 이미지 맞춤(color-picker imgFit) → 배경 CSS 값 표 한 곳(지디 판 · #370 칸 · #374 섹션 · 도형이 부름)
  *  fill·crop = cover/no-repeat · fit = contain/no-repeat · tile = auto/repeat · 모르는 값 = cover */
 export function pickerFitToBgSize(fit) { return fit === 'fit' ? { size: 'contain', repeat: 'no-repeat' } : fit === 'tile' ? { size: 'auto', repeat: 'repeat' } : { size: 'cover', repeat: 'no-repeat' }; }
+/** #375 — 거꾸로(받는 칸 지금 값 → 고르개 맞춤 · dataset.cpImageFit): contain→fit · auto→tile · cover/없음→fill · 직접 크기(px)→''(고르개 그대로 · 맞춤 안 보냄) */
+export function bgSizeToPickerFit(size) { return size === 'contain' ? 'fit' : size === 'auto' ? 'tile' : !size || size === 'cover' ? 'fill' : ''; }
 
 /** ★프레임의 ★배경 위치 — ★크기와 ★한 쌍이라 ★같이 둔다(★두 벌로 갈리면 한쪽만 고쳐진다). */
 export function frameBgPos(el) {
