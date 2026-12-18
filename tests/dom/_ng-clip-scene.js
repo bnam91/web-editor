@@ -42,11 +42,19 @@ async function scene(page, { cols = 2, rows = 2 } = {}) {
 const clip = async (page, kind) => { await page.evaluate((kind) => document.dispatchEvent(new ClipboardEvent(kind, { clipboardData: new DataTransfer(), bubbles: true, cancelable: true })), kind); await frames2(page); await frames2(page); };
 async function pickHost(page, s, k = 0) {
   const r = await waitStableRect(page, `#${s.cells[k]}`);
+  /* 실앱 꼴(지디 #272 ✅ · 칸 빈 자리 첫 클릭 = 그리드 · 둘째 = 칸) — 누를 점 임자 = 그 칸 또는 그 그리드(고르지 않은 프레임 안은 pointer-events 0 이라 바깥 상자가 잡음) · 다른 칸·손잡이·섹션 hitzone 이 먹으면 여기서 멈춤 */
+  await ptOwner(page, r, [s.cells[k], s.host], '첫 클릭');
   await page.mouse.click(r.cx, r.cy); await frames2(page);
   expect(await page.evaluate((h) => window._activeFrame?.id === h, s.host), '[전제] 첫 클릭 = 그리드').toBe(true);
   return r;
 }
-async function pickCell(page, s, k = 0) { const r = await pickHost(page, s, k); await page.mouse.click(r.cx, r.cy); await frames2(page);
+/* 점 (cx,cy) 의 elementFromPoint 가 ids 중 하나(또는 그 안)인가 — 아니면 [전제] 빨(점 임자 · 지금 잡힌 것 id/class) */
+async function ptOwner(page, r, ids, what) {
+  const got = await page.evaluate(({ x, y, ids }) => { const e = document.elementFromPoint(x, y); if (!e) return { ok: false, at: null };
+    const ok = ids.some((i) => { const t = document.getElementById(i); return !!t && (t === e || t.contains(e)); }); return { ok, at: e.id || String(e.className).slice(0, 40) }; }, { x: r.cx, y: r.cy, ids });
+  expect(got.ok, `[전제] ${what} 점 임자 = ${ids.join(' 또는 ')}(지금 ${got.at})`).toBe(true);
+}
+async function pickCell(page, s, k = 0) { const r = await pickHost(page, s, k); await ptOwner(page, r, [s.cells[k]], '둘째 클릭'); await page.mouse.click(r.cx, r.cy); await frames2(page);
   expect(await page.evaluate(() => window._activeFrame?.id || null), `[전제] 둘째 클릭 = 칸 ${k}`).toBe(s.cells[k]); }
 async function tapBand(page, axis, i, opts = {}) {
   const q = `#ss-handles-overlay .fg-band[data-axis="${axis}"][data-i="${i}"]`; const r = await waitStableRect(page, q);
