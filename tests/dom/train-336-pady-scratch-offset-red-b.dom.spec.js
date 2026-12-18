@@ -21,18 +21,19 @@ const ITEM_KEY = 'padYShift';   // ★지디 판 ⓑ 갈음(탑-b): 표식 = 스
 /* IndexedDB 아이템 레코드에서 그 아이템(id)의 ITEM_KEY 있음 — 쓰기는 늦을 수 있어 3초까지 다시 봄(고정 대기 0 · 없으면 false) */
 /* ★잼이 ScratchPadDB(v1)·store scratch 를 만든 뒤에만 연다(탑-b ②) — 시험이 먼저 열면 store 없는 빈 DB 가 생겨 잼이 깨짐 · 버전 없이 열지 않음 */
 async function appDb(page) {
-  const ok = await page.waitForFunction(async () => { const d = (await indexedDB.databases()).find((x) => x.name === 'ScratchPadDB'); if (!d || d.version < 1) return false;
+  const ok = await expect.poll(() => page.evaluate(async () => { const d = (await indexedDB.databases()).find((x) => x.name === 'ScratchPadDB'); if (!d || d.version < 1) return false;
     return await new Promise((r) => { const q = indexedDB.open('ScratchPadDB', 1); q.onupgradeneeded = (e) => e.target.transaction.abort(); q.onsuccess = () => { const ok = q.result.objectStoreNames.contains('scratch'); q.result.close(); r(ok); }; q.onerror = () => r(false); });
-  }, null, { timeout: 8000, polling: 100 }).then(() => true, () => false);
+  }), { timeout: 8000 }).toBe(true).then(() => true, () => false);
   expect(ok, '[전제] 잼 스크래치 init 끝 = ScratchPadDB v1 · store scratch 있음').toBe(true);
 }
 const markOf = async (page, id = 'sc336') => { await appDb(page); return markOf0(page, id); };
-const markOf0 = (page, id) => page.waitForFunction(async ({ id, K }) => {
+/* ★async 술어를 waitForFunction 에 주면 Promise(늘 참)로 봐 헛참(runi26 옛 앱 표식 true) → expect.poll + page.evaluate(값 기다림) */
+const markOf0 = (page, id) => expect.poll(() => page.evaluate(async ({ id, K }) => {
   const db = await new Promise((r) => { const q = indexedDB.open('ScratchPadDB', 1); q.onupgradeneeded = (e) => e.target.transaction.abort(); q.onsuccess = () => { const d = q.result; if (d.objectStoreNames.contains('scratch')) r(d); else { d.close(); r(null); } }; q.onerror = () => r(null); });
   if (!db) return false;
   const all = await new Promise((r) => { const q = db.transaction('scratch').objectStore('scratch').getAll(); q.onsuccess = () => r(q.result || []); q.onerror = () => r([]); });
   db.close(); const hit = (o) => { if (!o || typeof o !== 'object') return false; if (o.id === id && Object.prototype.hasOwnProperty.call(o, K)) return true; return Object.values(o).some(hit); };
-  return all.some(hit); }, { id, K: ITEM_KEY }, { timeout: 3000, polling: 100 }).then(() => true, () => false);
+  return all.some(hit); }, { id, K: ITEM_KEY }), { timeout: 3000 }).toBe(true).then(() => true, () => false);
 
 const frames2 = (page) => page.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
@@ -158,7 +159,7 @@ test('R4b ★옛 문서 페이지 A(padY 32) 아이템 복사 → 페이지 B(pa
   await page.mouse.click(r.x, r.y); await frames2(page);
   expect(await page.evaluate((sel) => document.querySelector(sel).classList.contains('scratch-selected'), ITEM('scA')), '[전제] A 아이템 고름').toBe(true);
   await page.evaluate(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', code: 'KeyC', metaKey: true, bubbles: true })));   // 합성 ⌘C(진짜 키 0)
-  await page.waitForFunction(() => !!window._scratchCopiedMeta);
+  expect(await page.waitForFunction(() => !!window._scratchCopiedMeta, null, { timeout: 5000 }).then(() => true, () => false), '[전제] 합성 ⌘C = 스크래치 복사(_scratchCopiedMeta)').toBe(true);
   await toPage(page, pg.p2, 'scB');
   const before = await page.evaluate(() => [...document.querySelectorAll('#canvas-scaler .scratch-item')].map((e) => e.dataset.scratchId));
   await page.evaluate(async (PNG) => { const blob = await (await fetch(PNG)).blob(); const dt = new DataTransfer(); dt.items.add(new File([blob], 'a.png', { type: 'image/png' }));
