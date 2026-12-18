@@ -16,8 +16,12 @@ async function realPickCell(page, id) {   // #276d pickOneCell 꼴(de1b66df8 K1 
   const st = () => page.evaluate((id) => { const k = document.getElementById(id), h = k.parentElement;
     return { host: h.classList.contains('selected'), cell: window._activeFrame?.id === id && k.classList.contains('selected'), sel: String(document.querySelector('#canvas .selected:not(.section-block)')?.id || document.querySelector('#canvas .selected')?.id || '') }; }, id);
   const pt = await page.evaluate((id) => { const k = document.getElementById(id); const r = k.getBoundingClientRect();   // 칸 «빈 자리» 점 — 칸 안 블럭(기본 글 등) 아님
-    const empty = (e) => { if (!e) return false; if (e === k || e === k.parentElement) return true; if (!k.contains(e)) return false; for (let x = e; x && x !== k; x = x.parentElement) if (/(^|\s)[\w-]*-block(\s|$)/.test(String(x.className || ''))) return false; return true; };
-    for (const fy of [0.5, 0.85, 0.15, 0.7, 0.3]) for (const fx of [0.5, 0.15, 0.85]) { const x = r.left + r.width * fx, y = r.top + r.height * fy; if (empty(document.elementFromPoint(x, y))) return { x, y, own: true, hit: null }; }
+    /* 빈 자리 = 그 점 겹친 요소 줄(elementsFromPoint)에 칸 안 블럭 0 — 맨 위가 host 여도 밑에 칸 기본 글이 있으면 클릭이 그 글을 고름(runi26 tb_…) */
+    const isBlk = (x) => /(^|\s)[\w-]*-block(\s|$)/.test(String(x.className || '')) && x !== k && x !== k.parentElement && k.contains(x);
+    const empty = (x, y) => { const e = document.elementFromPoint(x, y); if (!e || !(e === k || e === k.parentElement || k.contains(e))) return false; return !document.elementsFromPoint(x, y).some(isBlk); };
+    const P = [[4, 4], [r.width - 4, r.height - 4], [r.width / 2, r.height - 4], [4, r.height / 2], [r.width / 2, 4]];
+    for (const fy of [0.5, 0.85, 0.15, 0.7, 0.3]) for (const fx of [0.5, 0.15, 0.85]) P.push([r.width * fx, r.height * fy]);
+    for (const [dx, dy] of P) { const x = r.left + dx, y = r.top + dy; if (empty(x, y)) return { x, y, own: true, hit: null }; }
     const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { x: 0, y: 0, own: false, hit: e ? (e.id || String(e.className).slice(0, 40)) : null }; }, id);
   expect(pt.own, `[전제] 점 임자 = 칸 ${id} 빈 자리(블럭 아님) 또는 그 그리드(가운데 지금 ${pt.hit})`).toBe(true);
   const log = [];
