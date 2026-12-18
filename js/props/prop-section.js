@@ -776,7 +776,7 @@ async function showSectionProperties(sec) {
       ${bgImgHTML}
       ${fillSectionHTML({ prefix: 'sec-fill', hiddenWhy: '', hidden: fillHiddenOf(sec), kind: fillKindOfCss(bgGradCss), removeWhy: '섹션 배경은 지울 수 없어요 — 투명도 0 으로 숨기세요', std: true, colorHtml: colorFieldHTML({ idPrefix: 'sec-bg', hex: hexBg, alpha: secBgAlpha, gradientCss: bgGradCss }) })}
       <div class="cv-chips" id="sec-bg-chips" hidden></div>
-      ${hasBgImg ? '' : `<div class="ui-fill-slot" data-slot="below" data-slot-kind="checker"><div id="sec-bg-empty-box"><div class="prop-row"><span class="prop-label">Checker</span><button type="button" class="prop-action-btn ${_bgEmpty ? 'primary' : 'secondary'}" id="sec-bg-img-empty" style="flex:1" title="이미지를 넣기 «전»에 자리만 잡아 둔다. 내보내기엔 무늬가 안 나간다">${_bgEmpty ? 'Hide checker' : 'Show checker'}</button>${_bgEmpty ? checkerToneEndSlotHTML({ id: 'sec-checker-tone-on', dark: _bgTone === 'dark', title: '이 섹션의 체크 배경만 어둡게 합니다 — 흰 글자가 체커 위에서 보이게. 내보내기에는 체커가 나가지 않습니다.' }) : ''}</div></div></div>`}   <!-- #194 — 프레임 ss-checker-tone-on 과 같은 톤 엔드슬롯(체커 켰을 때만 · 누름 = _chk 다크↔라이트 · 키 checkerTone 그대로) -->   <!-- 12777 R8(8910 fill_v1.13 12313-chk · 12359 · 70 71 74) — 28 Fill [체커 | 단추] 줄 꼴(prop-frame #ss-bg-empty-box · id ss→sec) · 자리 = 색 줄 → VAR 칩 → 체커 → Effects · 누름 = 옛 [라이트] 단추 길(_chk(false) · 키 bgImgEmpty·checkerTone 그대로 · 새 키 0) -->
+      ${hasBgImg ? '' : `<div class="ui-fill-slot" data-slot="below" data-slot-kind="checker"><div id="sec-bg-empty-box"><div class="prop-row"><span class="prop-label">Checker</span><button type="button" class="prop-action-btn ${_bgEmpty ? 'primary' : 'secondary'}" id="sec-bg-img-empty" style="flex:1" title="이미지를 넣기 «전»에 자리만 잡아 둔다. 내보내기엔 무늬가 안 나간다">${_bgEmpty ? 'Hide checker' : 'Show checker'}</button>${_bgEmpty ? checkerToneEndSlotHTML({ id: 'sec-checker-tone-on', dark: _bgEmpty && _bgTone === 'dark', title: '이 섹션의 체크 배경만 어둡게 합니다 — 흰 글자가 체커 위에서 보이게. 내보내기에는 체커가 나가지 않습니다.' }) : ''}</div></div></div>`}   <!-- #194 — 프레임 ss-checker-tone-on 과 같은 톤 엔드슬롯(체커 켰을 때만 · 누름 = _chk 다크↔라이트 · 키 checkerTone 그대로) -->   <!-- 12777 R8(8910 fill_v1.13 12313-chk · 12359 · 70 71 74) — 28 Fill [체커 | 단추] 줄 꼴(prop-frame #ss-bg-empty-box · id ss→sec) · 자리 = 색 줄 → VAR 칩 → 체커 → Effects · 누름 = 옛 [라이트] 단추 길(_chk(false) · 키 bgImgEmpty·checkerTone 그대로 · 새 키 0) -->
       <!-- ★무늬·효과 묶음 — 현빈 261116 «노트무늬를 파티클 켜기랑 같이 묶고 소제목을 바꿔(임시)». 소제목은 여기 한 자리
            (secParticlesHTML 은 라벨을 안 낸다). 둘 다 비면(그림 있음 + 파티클 미탑재) 라벨도 안 낸다. -->
       <!-- ★파티클 — 섹션 «배경»이라 이 절에 산다(지디 2026-10-07 Q1 판정 ⒞ · js/effects-particles.js:8~15).
@@ -1234,7 +1234,15 @@ async function showSectionProperties(sec) {
   document.getElementById('sec-bg-chk-light')?.addEventListener('click', () => _chk(false));
   document.getElementById('sec-bg-img-empty')?.addEventListener('click', () => _chk(false));   // 12777 R8 체커 줄 = [라이트] 단추와 같은 길(켬 = 라이트 · 라이트 켜진 채 = 끔 · 다크 켜짐 = 라이트로)
   document.getElementById('sec-bg-chk-dark')?.addEventListener('click', () => _chk(true));
-  document.getElementById('sec-checker-tone-on')?.addEventListener('click', (e) => _chk(e.currentTarget.getAttribute('aria-pressed') !== 'true'));   // #194 톤 엔드슬롯 = 다크↔라이트(체커 켠 채)
+  /* #194 톤 엔드슬롯 — 체커 켬 = _chk 다크↔라이트(글 톤 같이) · 꺼진 채 = 톤 키만(체커 안 켬 · 프레임 ss-checker-tone-on 꼴 · 네갭·탑 판) */
+  document.getElementById('sec-checker-tone-on')?.addEventListener('click', () => {
+    const dark = sec.dataset.checkerTone !== 'dark';
+    if (sec.dataset.bgImgEmpty === '1') { _chk(dark); return; }
+    if (dark) sec.dataset.checkerTone = 'dark'; else delete sec.dataset.checkerTone;
+    _chkSync();
+    window.pushHistory?.(dark ? '섹션 체커 어둡게' : '섹션 체커 밝게');
+    window.scheduleAutoSave?.();
+  });
   /* 파티클 세그먼트(켜짐) → 카드 머리의 끄기(#sec-fxpart-toggle · wireSecParticles 의 off) 그대로 */
   document.getElementById('sec-fxpart-seg')?.addEventListener('click', () => document.getElementById('sec-fxpart-toggle')?.click());
   document.getElementById('sec-fx-select')?.addEventListener('change', (e) => {
