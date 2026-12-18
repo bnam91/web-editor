@@ -2128,10 +2128,15 @@ function _keepOnlyPastedSelected(roots) {
 //   ⛔_keepOnlyPastedSelected «뒤»에 부른다 — 앞이면 원본의 .selected 가 아직 남아 있다.
 function _panelFollowsPasted(roots) {
   const list = (roots || []).filter(r => r && r.isConnected);
+  /* #383(f3 빨 · Figma 꼴) — 붙인 것이 화면 밖(긴 섹션 흐름 끝)이면 보이게 굴림 · 이미 보이면 스크롤 0(nearest) · 붙이기 갈래 모두 이 한 문을 지난다 */
+  const _first = list[0];   // 붙인 뒤 다시 짜임(재바인딩·흐름 다시 그림)이 자리를 옮기므로 그 뒤 한 틀에서 잰다(곧바로 굴리면 +99 뒤 다시 화면 밖 = 탐침 실측)
+  if (_first) requestAnimationFrame(() => { if (_first.isConnected) _first.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
   const picked = [];
   list.forEach(r => {
     [r, ...r.querySelectorAll('.selected')].forEach(el => {
       if (!el.classList.contains('selected')) return;
+      /* #383 — 글 틀(투명 래퍼)은 고름 대상 아님(js-structure 규칙) · 그 안 글과 둘로 세면 «2개 = 페이지 패널»로 빠져 패널 머리가 비었다 → 안 글 하나로 */
+      if (el.matches('.frame-block[data-text-frame="true"]')) { el.classList.remove('selected'); el = el.querySelector(':scope > .text-block') || el; if (!el.classList.contains('selected')) el.classList.add('selected'); }
       if (el.classList.contains('section-block')) return;
       if (!window.hasPanelForBlock?.(el)) return;
       if (!picked.includes(el)) picked.push(el);
