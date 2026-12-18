@@ -68,14 +68,9 @@ export function readFrameGrid(host) {
    보이는 높이 = max(행 track, data-height) · 칸이 호스트를 다 덮음(track auto·minmax(px, auto) 가 align-content 기본 stretch 로 min-height 를 채움) = 테두리·손잡이 = 칸
    저장값(data-height)·행 track·auto 손 0 · 이주(행 고쳐 쓰기) 0 · 인라인 height 는 data-height 의 파생이라 걷음 */
 const _gridHostMinH = (host) => { const H = parseFloat(host.dataset.height); return H > 0 ? H : 0; };
-/* #254 네갭 REVIEW-c73f8fdcf — 📌 칸 높이 = 그 칸이 덮는 행 track(px) 합 + 그 사이 간격(음수 간격이면 겹침만큼 뺌) · 덮는 행 중 auto 가 있으면 data-height(📌 켤 때 높이 · 저장만)로 */
-function _pinCellH(g, k) {
-  const tr = g.rows.slice(k.r, k.r + k.rs);
-  if (!tr.length || tr.some((t) => !/px$/.test(t))) return +k.el.dataset.height > 0 ? `${+k.el.dataset.height}px` : '';
-  const sum = tr.reduce((a, t) => a + parseFloat(t), 0), nR = g.rows.length, oR = Math.max(0, -g.rowGap);
-  /* 음수 행 간격(13160) = css gap 0 + 칸마다 겹침 몫(아래 applyFrameGrid 의 calc(100% + (nR−rs)·oR/nR)) — 📌 칸도 같은 몫(R7) · 양수 간격 = 덮는 행 사이 간격 */
-  return oR ? `${sum + (nR - k.rs) * oR / nR}px` : `${sum + (k.rs - 1) * g.rowGap}px`;
-}
+/* #369 NEWGRID-PIN-CELL-NOT-FOLLOW-GROWN-ROW-01(254b · 지디 · Sheets 꼴) — 📌 칸 높이 = 덮는 행의 «그려진» 높이(다른 칸 넘침으로 커진 행 따라감) = 📌 아닌 칸과 같은 늘림(stretch · 음수 간격 calc) +
+   css contain: size(제 내용이 행 크기에 안 들어감 = 되먹음 고리 0 · css/editor-blocks.css) · 덮는 행에 auto 가 있으면 min-height = data-height(📌 켤 때 높이 · 저장만) */
+const _pinAutoMinH = (g, k) => (frameGridPinned(k.el) && g.rows.slice(k.r, k.r + k.rs).some((t) => !/px$/.test(t)) && +k.el.dataset.height > 0 ? `${+k.el.dataset.height}px` : '');
 export function applyFrameGrid(host) {
   if (!isFrameGridHost(host)) return host;
   const g = readFrameGrid(host);
@@ -97,10 +92,9 @@ export function applyFrameGrid(host) {
     const nC = g.cols.length, nR = g.rows.length, oC = Math.max(0, -g.colGap), oR = Math.max(0, -g.rowGap);
     cs.marginLeft = oC ? `${-(k.c * oC / nC)}px` : ''; cs.width = oC ? `calc(100% + ${(nC - k.cs) * oC / nC}px)` : '';
     cs.maxWidth = oC ? 'none' : '';   // .frame-block{max-width:100%}(editor-blocks.css:8)가 calc 폭을 깎아 겹침이 반만 남던 것(srv G5 −25 · 옛 NEGGAP ccf5eb649 와 같은 까닭)
-    cs.marginTop = oR ? `${-(k.r * oR / nR)}px` : ''; cs.height = frameGridPinned(k.el) ? _pinCellH(g, k) : oR ? `calc(100% + ${(nR - k.rs) * oR / nR}px)` : '';   // #254 — 📌 칸 = 덮는 행 track 합(행이 안 늚 · 행 높이·합치기·풀기·음수 간격 따라감 · 네갭 리뷰)
-    /* #254 R7(b-빨) — 📌 칸 겹침 몫(+(nR−rs)·oR/nR)은 «그리기만»: 같은 만큼 아래 margin 음수 = 행 track 셈(마진 상자)엔 안 들어감(옛: 📌 150 이 행 최소로 되먹어 행 띠 140 → 150 부풂) · 📌 아니거나 양수 간격 = margin-bottom 손 0 */
-    { const pinOR = frameGridPinned(k.el) && oR ? (nR - k.rs) * oR / nR : 0; if (pinOR) cs.marginBottom = `${-pinOR}px`; else if (k.el._fgPinMb) cs.marginBottom = ''; k.el._fgPinMb = !!pinOR; }   // _fgPinMb = 런타임 표식(저장 키 아님)
-    cs.minHeight = '';   // 옛 판이 칸마다 박던 인라인 최소(14·40)는 이 그리드를 다시 그릴 때 걷는다(로드만으로는 안 고침 · D1) — 최소는 CSS 빈 칸 규칙 하나
+    cs.marginTop = oR ? `${-(k.r * oR / nR)}px` : ''; cs.height = oR ? `calc(100% + ${(nR - k.rs) * oR / nR}px)` : '';   // 254b — 📌 칸도 같은 늘림(그려진 행 높이)
+    if (k.el._fgPinMb) { cs.marginBottom = ''; k.el._fgPinMb = false; }   // 254b — 옛 R7 음수 margin-bottom 걷음(이 판에서만 걸렸던 런타임 표식)
+    cs.minHeight = _pinAutoMinH(g, k);   // 옛 판이 칸마다 박던 인라인 최소(14·40)는 이 그리드를 다시 그릴 때 걷는다(로드만으로는 안 고침 · D1) — 최소는 CSS 빈 칸 규칙 하나 · 254b 📌 칸 + auto 행 = data-height
   }
   frameGridLinesSync(host);
   return host;
