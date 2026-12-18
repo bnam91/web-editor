@@ -48,6 +48,8 @@ async function ngScene(page) {
 }
 async function pickerUpload(page, fit) {   // fit = null → 맞춤 셀렉트 안 건드림
   const sw = page.locator('#panel-right #ss-bg-color').locator('xpath=..');
+  if (!(await sw.count()) && (await page.locator('#panel-right #ss-fill-add').count())) {   // 칠 없는 칸 = Fill «+» 단추만(runi26 ids ss-fill-add) → 사람 길: + 진짜 클릭 → 색 칩 생김
+    await page.locator('#panel-right #ss-fill-add').click(); await page.waitForFunction(() => !!document.querySelector('#panel-right #ss-bg-color'), null, { timeout: 3000 }).catch(() => {}); }
   expect(await sw.count(), '[전제] Fill 색 칩(#ss-bg-color)').toBe(1);
   await sw.scrollIntoViewIfNeeded(); await sw.click();
   await expect(page.locator('.goya-cp-popover')).toBeVisible();
