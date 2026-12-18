@@ -136,10 +136,11 @@ export function applyLabelStyleToBlock(block, s) {
  * 뒤 알이 위 = DOM 차례(지디 ⓑ) · 이력·저장 = 부르는 쪽 */
 export const TANGHULU = 'Tanghulu';
 const TG_KEYS = ['tg', 'tgTilt', 'tgOval', 'tgSplit', 'tgOverlap'];
-export const isTanghulu = (item) => item?.dataset.tg === '1';
+export const isTanghulu = (item) => item?.dataset?.tg === '1';
 export function renderTanghulu(item) {
-  const span = item?.querySelector(':scope > .label-item-text');
-  if (!span || !isTanghulu(item)) return;
+  if (!isTanghulu(item)) return;   // 탕후루 아님 = 손 0 먼저(프리셋 유닛 대역 item 은 DOM 아님 · CI t233m LG1·LG2·L8·L9)
+  const span = item.querySelector(':scope > .label-item-text');
+  if (!span) return;
   const text = span.textContent, d = item.dataset;
   item.classList.add('label-tanghulu');
   item.style.setProperty('--lg-tg-bg', d.bg || 'transparent');
