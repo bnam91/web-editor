@@ -524,3 +524,15 @@ ft-restore-remeasures-at-other-width.dom.spec.js:112 X0   빨강 1/1 (u6m 전수
 
 ## 2026-12-15 · DOM slide-cell-first-text-drag-t6-08-f4 E3 — 이름 ＋ 수 (⛔원인 라벨 없이)
 - `slide-cell-first-text-drag-t6-08-f4.dom.spec.js:71` E3 «[대조] 슬라이드 통째 끌기(진입 안 함) = 아래 섹션으로 옮겨짐» — s0pos ×30 에서 1/30 빨(«s1» = 슬라이드가 아래 섹션으로 안 옮겨짐) · 고침 2ace36f93 앞뒤 같음 · 까닭 짐작 모름 · f4 ×3 판은 3/3 초. 시험 손 0(단언 그대로 · 탑·지디 판 261215).
+
+## 2026-12-15 · DOM table-bs-scope ④ — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `table-bs-scope.dom.spec.js:61` ④ «모달(role=dialog · aria-modal) 안 포커스 ⌫ = 행·표 지움 0» — 아이맥 표적 판(train 1dbe105b3) 1/23 빨 · TimeoutError page.waitForFunction 3000ms(장면 기다림) · 같은 판 ×20 = 20/20 초 · 바탕 8e79f0b3d 1/1 초. 시험 손 0.
+
+## 2026-12-16 · 유닛 tests/unit/mcp-health-origin.test.js — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `mcp-health-origin.test.js` — srv 유닛 판 1/1 빨 «[mcp-harness] 테스트 서버가 OWN_FORBID(tests/e2e/run-app.sh)의 포트 9381 를 잡았다. 중단한다.» · 아이맥 홀로(node --test 그 파일 · ng 8f521ecea) ×20 = 0/20 빨 · 합 1/21. 시험 손 0.
+
+## 2026-12-17 · DOM tests/dom/rp-301-drag-no-text-select-f5.dom.spec.js — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `rp-301-drag-no-text-select-f5.dom.spec.js` [지킴] «편집 안 드래그 = 글 선택» — 아이맥 ×20: 바탕 5d61296fe 11/20 빨 · 고침 2decbfce8 8/20 빨 · 주 단언(끌기 뒤 글 선택 0)은 바탕에서도 초(헤드리스 재현 0) → 지디 261217 ⓐ: train 에 안 들임 · #301 지킴 = 실앱 대본(허브 mikasa/t301-t311-fix2/ + t311-tinystep/instrument-301.js) + #320 spec(편집 중 글 고름 · ng) · 빚 = 대성 새 줄(헤드리스 지킴 세우기)
+
+## 2026-12-19 · DOM tests/dom/rp-246-frame-corner-drag-f5.dom.spec.js — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `rp-246-frame-corner-drag-f5.dom.spec.js:52` [대조] «모서리 따로 끔 = nw 손잡이 끌기 → 넷 같이» — train 88e9ab515: f8 ×20 w1 6/20 빨 · w2 13/20 빨 · 인텔 ×20 w1 20/20 빨 · 시험 고침 457aa03b8(시험만) 인텔 ×20 w1 0/20 빨 · 파일 ×3 9/9 초

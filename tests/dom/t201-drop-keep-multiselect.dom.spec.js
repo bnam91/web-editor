@@ -12,7 +12,7 @@
  *   D7 경계 — 글 블럭 여럿 고른 채 안 끈 클릭 = 하나만
  * 양성대조(지디 인텔): js/block-drag.js _afterDropClick 의 `const keep = !!(peers && peers.length);` 를 `const keep = false;` → D1·D2 빨강 · D3·D4 초록 그대로. */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const FR = '.frame-block:not([data-text-frame])';
 
@@ -47,8 +47,7 @@ async function build(page) {
   await page.evaluate(() => window.clearHistory?.());
   return errs;
 }
-const ctr = (page, id, dy = 0) => page.evaluate(([id, dy]) => { const e = document.getElementById(id); const r = e.getBoundingClientRect();
-  if (r.top < 0 || r.bottom > innerHeight) e.scrollIntoView({ block: 'center' }); const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + (dy ? dy : q.height / 2)]; }, [id, dy]);
+const ctr = async (page, id, dy = 0) => { const q = await waitStableRect(page, '#' + id, { center: true }); return [q.cx, dy ? q.top + dy : q.cy]; };   // #39 누름 자리 = waitStableRect(center)
 async function click(page, id, mod, dy) { const [x, y] = await ctr(page, id, dy); if (mod) await page.keyboard.down(mod); await page.mouse.click(x, y); if (mod) await page.keyboard.up(mod); await raf(page); }
 async function dbl(page, id, dy) { const [x, y] = await ctr(page, id, dy); await page.mouse.dblclick(x, y); await raf(page); }
 async function drag(page, id, dx, dy, grabDy) {
@@ -67,9 +66,8 @@ async function pickFrames(page) {
   expect(await sel(page, ['P', 'Q', 'R']), '[전제] P·Q 를 골랐다').toEqual({ P: true, Q: true, R: false });
 }
 /* 그룹의 «빈 자리»(왼쪽 아래 — 첫 글 아래 · 둘째 글 왼쪽)를 잡는 점. 글 위에서 누르면 기존 적중 규칙이 다르게 좁힌다(int-3 C1 주석). */
-const groupGrab = (page, id) => page.evaluate((id) => { const e = document.getElementById(id); const r = e.getBoundingClientRect();
-  if (r.top < 0 || r.bottom > innerHeight) { e.scrollIntoView({ block: 'center' }); } const q = e.getBoundingClientRect();
-  const x = q.left + 10, y = q.bottom - 6; return { x, y, hit: document.elementFromPoint(x, y)?.closest('.frame-block:not([data-text-frame])')?.id || null }; }, id);
+const groupGrab = async (page, id) => { const q = await waitStableRect(page, '#' + id, { center: true });
+  const x = q.left + 10, y = q.top + q.height - 6; return { x, y, hit: await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('.frame-block:not([data-text-frame])')?.id || null, [x, y]) }; };
 async function dragGroup(page, id, dx, dy) {
   const g = await groupGrab(page, id);
   expect(g.hit, `[전제] ${id} 의 빈 자리를 잡는다`).toBe(id);

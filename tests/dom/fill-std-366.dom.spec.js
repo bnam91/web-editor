@@ -281,6 +281,10 @@ test('G1 칸 id 남김 — 핀 Fill 절 id 모두 있음', () => {
   expect(bad, '[지킴] 칸 id').toEqual([]);
 });
 
+/* ★기대 바뀜(train 빨 셋 가름 · f4 261216 · 탑) — C5 59e806e1d(«X/Y·회전 = readonly + aria-disabled + 까닭 title · 공용 흐린 회전 줄이라 조커 각도 칸도 같은 꼴»)
+   = 56 joker 회전 칸 한 곳만 정확한 글 짝으로 핀에 갈아 견줌(핀 99ee2459f 그대로 — 70 정렬 줄 짝 D·E 가 옛 핀을 씀 · 핀 옮기면 70 빨) · 짝이 핀에 꼭 한 번 아니면 빨 */
+const C5_ROT = ['disabled="" aria-disabled="true" title="이 블럭은 회전이 없어요" aria-label="회전 각도 — 이 블럭은 회전이 없어요"', 'readonly="" aria-disabled="true" title="이 블럭은 회전이 없어요" aria-label="회전 각도 — 이 블럭은 회전이 없어요"'];   // 핀 99ee2459f 의 dis = ` disabled aria-disabled title` → C5 = ` readonly aria-disabled title` (disabled 한 낱말만 바뀜)
+const c5JokerRot = (pin, bad) => { const n = pin.split(C5_ROT[0]).length - 1; if (n !== 1) { bad.push(`56 C5 회전 짝 핀에 ${n} 번(1 이어야)`); return pin; } return pin.replace(C5_ROT[0], C5_ROT[1]); };
 test('G2 기본 바이트 같음 — 범위 밖 · 409④ 셋 · Fill 없는 범위 = 패널 그대로 · 범위 Fill = Fill 절 밖 그대로', () => {
   const bad = [];
   /* 다른 첫 줄(구조 단위 — 고정 창 아님 · tests/unit/fixed-window-census W1) */
@@ -294,7 +298,7 @@ test('G2 기본 바이트 같음 — 범위 밖 · 409④ 셋 · Fill 없는 범
     }
     else if (CHG12777.includes(nn)) { if (r.a.secs.join('\n') !== r.o.secs.join('\n')) bad.push(`${nn} 12777 밖 절 ${at(r.a.secs.join('\n'), r.o.secs.join('\n'))}`); }
     else if (FILL_SEC.includes(nn)) { if (r.a.outside !== r.o.outside) bad.push(`${nn} Fill 절 밖 ${at(r.a.outside, r.o.outside)}`); }
-    else if (r.a.panel !== r.o.panel) bad.push(`${nn} ${r.name} 패널 ${at(r.a.panel, r.o.panel)}`); }
+    else { const o = nn === '56' ? c5JokerRot(r.o.panel, bad) : r.o.panel; if (r.a.panel !== o) bad.push(`${nn} ${r.name} 패널 ${at(r.a.panel, o)}`); } }
   bad.forEach((x) => console.log('  [G2] ' + x));
   expect(bad, '[지킴] 옵트인 밖 바이트').toEqual([]);
 });

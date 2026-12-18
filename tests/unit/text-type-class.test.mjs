@@ -66,12 +66,17 @@ test('U2 타입 클래스가 둘 섞인 비정상 입력도 하나로 정규화'
   afterTextTypeChange(null);
 });
 
-test('U2b 타입 목록 = 패널 버튼 data-cls 전부', () => {
-  const tpl = read('js/props/prop-text-template.js');
-  /* ★기대 바뀜(패널 재설계 1차 ⑫ 매핑 교정) — 타입 칸이 한 도우미 _kb('tb-…', 글)로 그려진다(켜짐 = 정확히 한 칸). 단추 목록 = 그 호출들 */
-  const btns = [...tpl.matchAll(/_kb\('(tb-[a-z0-9]+)'/g)].map(m => m[1]);
-  assert.ok(btns.length >= 7, 'buttons found: ' + btns.length);
-  assert.deepEqual([...btns].sort(), [...TEXT_TYPE_CLASSES].sort());
+test('U2b 타입 목록 = 패널 Kind 고르개(kindSelectRowHTML · KIND_TEXT_STYLES) option 값 전부', () => {
+  /* ★기대 바뀜(#364 STD-MIGRATE-KIND-ROW-01 · 시험 손 f8): 옛 칩 _kb('tb-…') 7 → 공용 select 줄 kindSelectRowHTML(_helpers.js KIND_TEXT_STYLES) · 글 패널은 options 안 바꿈(기본 = 그 목록) */
+  const tpl = read('js/props/prop-text-template.js'), hp = read('js/props/_helpers.js');
+  const m = /export const KIND_TEXT_STYLES = (\[[^\n]*\]);/.exec(hp);
+  assert.ok(m, 'KIND_TEXT_STYLES 한 줄을 못 찾음');
+  const vals = [...m[1].matchAll(/\['(tb-[a-z0-9]+)'/g)].map((x) => x[1]);
+  assert.ok(vals.length >= 7, 'options found: ' + vals.length);
+  assert.deepEqual([...vals].sort(), [...TEXT_TYPE_CLASSES].sort());
+  const call = /kindSelectRowHTML\(\{ id: 'txt-kind-group', selectId: 'txt-kind'[^}]*\}\)/.exec(tpl)?.[0];
+  assert.ok(call, '글 패널 Kind 줄이 kindSelectRowHTML(#txt-kind-group · #txt-kind) 가 아니다');
+  assert.doesNotMatch(call, /options:/, '글 패널이 KIND_TEXT_STYLES 말고 딴 목록을 넘긴다');
 });
 
 // className 대입(=, 비교 == 는 제외)

@@ -54,9 +54,11 @@ function withTmp(files, fn) {
   return fn(dir);
 }
 function runWrapper(cwd, { conc, args = PATTERNS, extraEnv = {} } = {}) {
-  const env = { ...process.env, ...extraEnv };
+  const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
   delete env.GOYA_TEST_CONCURRENCY;
+  delete env.GOYA_TEST_JUNIT; delete env.GOYA_TEST_SHARD;   // ⒡ 지디 GO 261217 — 겉 판(CI·f5 junit 판)이 준 보고·샤드 변수가 자식 래퍼로 새면 «변수 없을 때» 꼴이 갈림 · 시험이 일부러 주는 값은 아래 extraEnv 로
+  Object.assign(env, extraEnv);
   if (conc !== undefined) env.GOYA_TEST_CONCURRENCY = conc;
   const t0 = Date.now();
   const r = spawnSync(process.execPath, [WRAPPER, ...args], { cwd, env, encoding: 'utf8', timeout: 60000 });

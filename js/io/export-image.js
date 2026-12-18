@@ -602,6 +602,40 @@ export function sectionBgColor(sec) {
      html2canvas 는 문서를 복제해 캡처하므로 body 클래스도 따라간다. ⇒ 캡처 «동안»만 끈다.
    ⛔가장 안쪽인 이 함수에 둔다. 전체 내보내기(exportAllSections)도 여길 지나므로
      경로가 늘어도 새지 않는다 — 바깥에 두면 새 경로가 생길 때마다 빠뜨린다. */
+/* #338 — 캔버스 PNG 엔 색 꼬리표가 없다(JPG 는 Chromium 이 sRGB ICC 를 담는다 · 색값은 둘 다 sRGB).
+   sRGB ICC 바이트(상수)를 iCCP 로 IHDR 뒤에 넣는다 — 픽셀 바이트 손 0 · 이미 꼬리표가 있거나 못 하면 원본 그대로(콘솔 경고 한 줄).
+   ★옛 «1×1 JPG APP2 에서 캐기» 걷음(지디 261217): 실앱 일렉트론 43 의 jpeg 인코더는 APP2 를 안 담아 조용히 빈손이었다(미카사 실앱 ✘ 2/2).
+   출처: https://github.com/saucecontrol/Compact-ICC-Profiles — profiles/sRGB-v4.icc(480 B · sha256 c56e1685d888f5ed…) · 라이선스 CC0 1.0 Universal(퍼블릭 도메인). */
+const _SRGB_ICC_B64 = 'AAAB4GxjbXMEIAAAbW50clJHQiBYWVogB+IAAwAUAAkADgAdYWNzcE1TRlQAAAAAc2F3c2N0cmwAAAAAAAAAAAAAAAAAAPbWAAEAAAAA0y1oYW5keem/Vlo+AbaDI4VVRvdPqgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKZGVzYwAAAPwAAAAkY3BydAAAASAAAAAid3RwdAAAAUQAAAAUY2hhZAAAAVgAAAAsclhZWgAAAYQAAAAUZ1hZWgAAAZgAAAAUYlhZWgAAAawAAAAUclRSQwAAAcAAAAAgZ1RSQwAAAcAAAAAgYlRSQwAAAcAAAAAgbWx1YwAAAAAAAAABAAAADGVuVVMAAAAIAAAAHABzAFIARwBCbWx1YwAAAAAAAAABAAAADGVuVVMAAAAGAAAAHABDAEMAMAAAWFlaIAAAAAAAAPbWAAEAAAAA0y1zZjMyAAAAAAABDD8AAAXd///zJgAAB5AAAP2S///7of///aIAAAPcAADAcVhZWiAAAAAAAABvoAAAOPIAAAOPWFlaIAAAAAAAAGKWAAC3iQAAGNpYWVogAAAAAAAAJKAAAA+FAAC2xHBhcmEAAAAAAAMAAAACZmkAAPKnAAANWQAAE9AAAApb';
+let _srgbIccU = null;
+function _srgbIcc() {
+  return (_srgbIccU ||= Uint8Array.from(atob(_SRGB_ICC_B64), (ch) => ch.charCodeAt(0)));
+}
+function _crc32(bytes) {
+  let c = ~0;
+  for (const b of bytes) { c ^= b; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xEDB88320 & -(c & 1)); }
+  return ~c >>> 0;
+}
+async function withSrgbIccp(blob) {
+  try {
+    const u = new Uint8Array(await blob.arrayBuffer());
+    for (let o = 8; o + 8 <= u.length;) {   // 이미 iCCP·sRGB 있으면 그대로(화면 P3 꼬리표 = main capture 가 옮겨 단 것)
+      const n = new DataView(u.buffer, o, 4).getUint32(0), t = String.fromCharCode(...u.subarray(o + 4, o + 8));
+      if (t === 'iCCP' || t === 'sRGB') return blob;
+      if (t === 'IDAT') break;
+      o += 12 + n;
+    }
+    const icc = _srgbIcc();
+    if (!icc?.length) { console.warn('[export] PNG sRGB 꼬리표 못 넣음 — ICC 바이트 없음 · 원본 그대로'); return blob; }   // 조용히 빈손 0(지디 261217)
+    const z = new Uint8Array(await new Response(new Blob([icc]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());   // deflate = zlib 꼴(PNG 압축법 0)
+    const body = new Uint8Array(4 + 4 + 2 + z.length);   // 'iCCP' + 'sRGB' + \0 + 압축법 0 + zlib
+    body.set([0x69, 0x43, 0x43, 0x50, 0x73, 0x52, 0x47, 0x42, 0, 0]); body.set(z, 10);
+    const chunk = new Uint8Array(12 + body.length - 4), dv = new DataView(chunk.buffer);
+    dv.setUint32(0, body.length - 4); chunk.set(body, 4); dv.setUint32(chunk.length - 4, _crc32(body));
+    return new Blob([u.subarray(0, 33), chunk, u.subarray(33)], { type: blob.type });   // 33 = 서명 8 + IHDR 25
+  } catch (e) { console.warn('[export] PNG sRGB 꼬리표 못 넣음 — 원본 그대로:', e?.message); return blob; }
+}
+
 async function exportSection(sec, format, width, opts) {
   window.certOutputNotice?.(sec);   // Documents 빈 용지 — 내보내기 직전 비차단 알림(현빈 R1 · 전체 내보내기는 3초 안 중복 생략)
   /* ★가드 몸은 «한 벌» — capture-safety.js withGuideOff(썸네일도 같은 함수를 부른다, L1). */
@@ -950,6 +984,7 @@ async function _exportSectionInner(sec, format, width, opts) {
         if (blob && ytThumb && blob.size > YT_JPG_LIMIT) window.showToast?.('⚠️ 2MB 를 넘습니다 — 유튜브 썸네일은 JPG 를 권장합니다');
       }
       if (!blob) throw new Error('toBlob failed');
+      if (mime === exportMimeOf('png')) blob = await withSrgbIccp(blob);   // #338
       triggerDownload(blob, ext);
       // ★파일은 «이미» 나갔다(B안 «주고 알린다»). 검사는 여기서부터고, 결과는 모달로만 간다.
       //   ⚠️A안(막기)으로 바꿀 자리는 «한 곳» — 위 triggerDownload 호출을 검사 «뒤»로 옮기면 된다.

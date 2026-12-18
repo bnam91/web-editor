@@ -5,7 +5,7 @@
  */
 const { test, expect } = require('@playwright/test');
 /* ★기대 바뀜(C7 ④ · 현빈 13108 E1 · 8910 effects_v1.5 · 63889aeca): 머리 ＋ 단추·메뉴 걷음 → 펼친 Effects 몸 맨 위 고르개 #txt-fx-add — 붙이기 = 공용 addFx(_fx-add.js · 접혔으면 펼침) */
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 const { addFx } = require('./_fx-add.js');
 const { hitAt } = require('./_click-at.js');
 
@@ -73,7 +73,7 @@ test('G 그리드 열 ＋ → 칸 간격 → ⌘Z 한 번 = 간격만 · 한 번
   const nCols = () => page.evaluate(() => JSON.parse(document.getElementById(window.__gId).dataset.cols || '[]').length);
   const gap = () => page.evaluate(() => document.getElementById(window.__gId).dataset.colGap ?? null);
   await page.waitForFunction(() => { const b = document.querySelector(`#grd-plus-layer > .grd-add-btn[data-grd-for="${window.__gId}"][data-grd-add="col"]`); return b && b.getBoundingClientRect().width > 0; });
-  const p = await page.evaluate(() => { const r = document.querySelector(`#grd-plus-layer > .grd-add-btn[data-grd-for="${window.__gId}"][data-grd-add="col"]`).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  const pr = await waitStableRect(page, `#grd-plus-layer > .grd-add-btn[data-grd-for="${await page.evaluate(() => window.__gId)}"][data-grd-add="col"]`, { center: true }); const p = { x: pr.cx, y: pr.cy }; // #39 누름 자리 = waitStableRect(center)
   expect((await hitAt(page, p.x, p.y))?.cls, '전제: 누른 점의 임자가 열 ＋').toContain('grd-add-btn');
   const c0 = await nCols();
   await page.mouse.click(p.x, p.y);
@@ -123,7 +123,7 @@ test('F 그리드 펴기 → 칸 간격 → ⌘Z 한 번 = 간격만 · 한 번 
 });
 
 async function dragSlider(page, sel) {
-  const s = await page.evaluate((sel) => { const e = document.querySelector(sel); e.scrollIntoView({ block: 'center' }); const q = e.getBoundingClientRect(); return { l: q.left, r: q.right, y: q.top + q.height / 2 }; }, sel);
+  const q = await waitStableRect(page, sel, { center: true }); const s = { l: q.left, r: q.left + q.width, y: q.cy };
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   await page.mouse.move(s.l + (s.r - s.l) * 0.2, s.y);
   expect((await hitAt(page, s.l + (s.r - s.l) * 0.2, s.y))?.tag, '전제: 누른 점의 임자가 슬라이더').toBe('INPUT');

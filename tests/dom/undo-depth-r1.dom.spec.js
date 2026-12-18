@@ -13,7 +13,7 @@
  *   1deee27c(그 커밋 앞)에서 빨강이어야 이 시험이 그 축을 잰다는 증거다.
  * ⛔이 하네스로 못 재는 축: 실앱(Electron) — 렌더러 코드는 같다. 실앱 측정은 커밋 본문에 따로. */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const N = 10;
 
 /* 그 프로젝트(proj_1786077501267 chb_qyvgqx1)의 블럭을 «꼴 그대로» — 속성·안쪽 마크업 원본, 말풍선 글만 바꿈·셋→둘.
@@ -49,8 +49,7 @@ async function setup(page, html) {
 const alive = (page) => page.evaluate((n) => Array.from({ length: n }, (_, i) => document.getElementById('rg' + i)).filter(Boolean).length, N);
 async function deleteAll(page) {
   for (let i = 0; i < N; i++) {
-    const p = await page.evaluate((id) => { const el = document.getElementById(id); el.scrollIntoView({ block: 'center' });
-      const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, 'rg' + i);
+    const r = await waitStableRect(page, '#rg' + i, { center: true }); const p = [r.cx, r.cy]; // #39 누름 자리 = waitStableRect(center)
     await page.mouse.click(p[0], p[1]);
     await expect.poll(() => page.evaluate((id) => document.getElementById(id)?.classList.contains('selected'), 'rg' + i), { timeout: 2000 }).toBe(true);
     await page.keyboard.press('Backspace');

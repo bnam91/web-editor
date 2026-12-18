@@ -14,7 +14,7 @@
              슬라이더 = bindSlider(_helpers.js)가 mousedown 에 앞 표본 · 숫자 칸 change 에 뒤 표본.
    ⌘Z 는 캔버스를 통째로 갈므로 배선은 노드가 아니라 id 로 프레임을 다시 잡는다(F()). */
 import { propPanel } from '../globals.js';
-import { escHtml, bindSlider, checkHTML } from './_helpers.js';
+import { escHtml, bindSlider, checkHTML, kindSelectRowHTML } from './_helpers.js';
 import { layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout 간격·너비 슬롯(탑 261125)
 import { isBuzzFrame } from '../blocks/buzz-mark.js';
 import { BUZZ_STYLES, BUZZ_STYLE_KEYS, BUZZ_COUNT, BUZZ_LIMITS, getBuzz, setBuzz, buzzRows,
@@ -116,13 +116,8 @@ export function buzzSectionHTML(frame) {
   /* ★U3 — 절 껍데기·제목(Buzz)은 틀이 그린다(prop-frame.js sec('special', …, { title: 'Buzz' })). 여기는 몸통만 — #bzf-section 은 다시 그리기(outerHTML) 자리. */
   /* data-own=special:Buzz — 버즈 묶음의 너비·배경·크기는 «버즈 카드들»의 것이지 프레임의 Size/Fill 이 아니다 */
   return `<div id="bzf-section" data-own="special:Buzz">
-      <div class="prop-row">
-        <span class="prop-label">스타일</span>
-        <select class="prop-select" id="bzf-style" aria-label="스타일">
-          ${BUZZ_STYLE_KEYS.includes(style) ? '' : '<option value="" selected>직접</option>'}
-          ${BUZZ_STYLE_KEYS.map((k) => `<option value="${k}"${k === style ? ' selected' : ''}>${escHtml(BUZZ_STYLES[k].label)}</option>`).join('')}
-        </select>
-      </div>
+${kindSelectRowHTML({ selectId: 'bzf-style', label: 'Style', value: BUZZ_STYLE_KEYS.includes(style) ? style : '',   // #364 공용 kind 줄 · 8910 39 영어
+        options: [...(BUZZ_STYLE_KEYS.includes(style) ? [] : [['', 'Custom']]), ...BUZZ_STYLE_KEYS.map((k) => [k, escHtml(BUZZ_STYLES[k].label)])] })}
       ${_bgGroup(frame)}
       <div class="prop-row" id="bzf-n-row" title="${squeezed ? SQUEEZE_TEXT : ''}">   <!-- 겹침 안내 = 개수 줄 title(옛 prop-hint #bzf-squeeze · B10 · 0.9.14 std2) -->
         <span class="prop-label">개수</span>

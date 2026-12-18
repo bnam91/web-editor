@@ -1131,6 +1131,7 @@ document.addEventListener('mousedown', (e) => {
   // 네이티브 컬러 피커 차단
   e.preventDefault();
   e.stopPropagation();
+  if (inp.closest('[aria-disabled="true"]')) { inp.focus(); return; }   // #176 흐린 견본 = 초점만(맨 글자 단축키 안 샘) · 고르개 안 엶
   openPicker(swatch);
 }, true);
 

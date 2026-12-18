@@ -19,7 +19,9 @@ test('S11 라이너 Curve 단위 칸', async ({ page }) => {
   await page.waitForFunction(() => !!document.getElementById('lnr-startangle'), null, { timeout: 5000 });
   const r = await unitOf(page, ['lnr-fontsize', 'lnr-letterspacing', 'lnr-startangle', 'lnr-outline-width']);
   console.log('S11', JSON.stringify(r));
-  expect(r).toEqual({ 'lnr-fontsize': 'px', 'lnr-letterspacing': 'px', 'lnr-startangle': '°', 'lnr-outline-width': 'px' });
+  /* ★기대 바뀜(옛 빚 10 · OLD-DEBT-10-f5 · 지디 판 261216) — Spacing·Weight = 표준 부품(typoLsColHTML·strokeSectionHTML · 아이콘+숫자 · 단위 칸 0 · 모든 글 블럭 같은 꼴)으로 이사 ccb0fe88c(현빈 15436) → 단위 칸 0 + 아이콘 입력 꼴 · Size px·Start ° 그대로 */
+  expect(r).toEqual({ 'lnr-fontsize': 'px', 'lnr-letterspacing': '', 'lnr-startangle': '°', 'lnr-outline-width': '' });
+  expect(await page.evaluate(() => ['lnr-letterspacing', 'lnr-outline-width'].map((id) => !!document.getElementById(id)?.closest('.prop-icon-input')?.querySelector('svg'))), '★Spacing·Weight = 표준 아이콘 입력 꼴').toEqual([true, true]);
   expect(errs, errs.join('\n')).toEqual([]);
 });
 

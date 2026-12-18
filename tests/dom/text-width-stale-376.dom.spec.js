@@ -7,7 +7,7 @@
  * S3 양성대조 — 행 안에 맞는 저장값(400) 문서 → 패널 = 400 = 그리는 폭(고치기 전·뒤 초록)
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 /* 지디 규칙 261204(×20 · 12248 G1 교훈) — 빨강 난 그 판에 남길 뿌리 로그: 누름마다 e.target · elementFromPoint · 고른 id · 포커스 */
 test.beforeEach(async ({ page }) => { await page.addInitScript(() => { window.__clkLog = []; const id = (e) => (e && (e.id || (e.className && String(e.className).split(' ')[0]) || e.tagName)) || null;
   ['pointerdown', 'click'].forEach((t) => document.addEventListener(t, (e) => { window.__clkLog.push({ t, x: e.clientX, y: e.clientY, target: id(e.target), efp: id(document.elementFromPoint(e.clientX, e.clientY)),
@@ -40,7 +40,7 @@ async function scene(page, { extra = null, abs = null }) {
 }
 /* 블럭 «누르기만» — 진짜 클릭(손잡이·패널 안 건드림) */
 async function clickBlock(page, tbId) {
-  const p = await page.evaluate((id) => { const q = document.getElementById(id).getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; }, tbId);
+  const q = await waitStableRect(page, `[id="${tbId}"]`, { center: true }); const p = [q.cx, q.cy]; // #39 누름 자리 = waitStableRect(center)
   await page.mouse.click(p[0], p[1]); await raf(page);
 }
 const read = (page, tfId) => page.evaluate((id) => { const e = document.getElementById(id), n = document.getElementById('txt-width-number');
