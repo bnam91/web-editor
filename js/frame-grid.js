@@ -1639,9 +1639,11 @@ export function frameGridInsertTarget(frame) {
 /* 13579 관리자 문(꼴 A · 지디 261209 · srv ADMIN-GATE-13579.md 결정) — 새 그리드 «새로 만드는 입구»만 막음 · 저장본은 누구나 보기·편집·저장
    판정 = feature-flags animGifVisible 한 술어(쿠폰 문 editor.js _applyAdminEntryGate 와 같음 · 새 명부 0) · 공개 범위일 뿐 접근통제 아님(export-html.js:91 같은 말 · 콘솔 직부름은 막혀도 좁은 쪽)
    ★처음부터 새로 만드는 길만(툴바·이 함수 · 옛→새 변환은 이미 admin) — 있는 새 그리드 베끼기(붙여넣기·⌘D·템플릿·A/B 시안) = 편집 = 안 막음(지디 «고쳐 정함») */
-export const frameGridCreateOk = () => !!window.animGifVisible?.(true, window.__admin?.state?.() ?? null);
+export const frameGridCreateOk = () => !!window.animGifVisible?.(true, window.__admin?.state?.() ?? null);   // 관리자 몸 그대로 — 옛→새 변환 메뉴(frame-grid-convert.js) · ⌥L·⌥접기가 씀
+/* 13579 풂(현빈 · 지디 261219) — 새 그리드 «새로 만드는 입구»(툴바 단추 · 이 함수) = 누구나 · 입구 전용 술어(관리자 판정 0) */
+export const frameGridEntryOk = () => true;
 export function addFrameGrid(opts) {
-  if (!frameGridCreateOk()) return null;   // 13579 — 비admin = 새로 넣기 0(단추도 안 보임 · 토스트 0)
+  if (!frameGridEntryOk()) return null;
   const sec = window.getSelectedSection?.();
   if (!sec) { window.showNoSelectionHint?.(); return null; }
   const fresh = opts == null;   // 단추(처음 넣기) — opts 준 호출(시험·MCP·변환)은 바이트 0
@@ -1676,5 +1678,5 @@ if (typeof window !== 'undefined') {
   window.frameGridPickedRange = (host) => { const ks = [...host.querySelectorAll(':scope > .' + PICK)]; if (ks.length < 2) return null; const g = readFrameGrid(host), cs = g.cells.filter((k) => ks.includes(k.el));
     return { r0: Math.min(...cs.map((k) => k.r)), c0: Math.min(...cs.map((k) => k.c)), r1: Math.max(...cs.map((k) => k.r + k.rs - 1)), c1: Math.max(...cs.map((k) => k.c + k.cs - 1)), n: ks.length }; };
   window.frameGridClearPicks = () => { _picks().forEach((k) => k.classList.remove(PICK)); _rangeRectSync(); };
-  Object.assign(window, { frameGridCopyRow, frameGridNoteCellCopy, frameGridBlockBg, frameGridBlockBgOff, frameGridSetChecker, frameGridBlockBgBlocked, frameGridBbgBleed, isGridBbgWrap, frameGridStripNegGap, frameGridHasMerges, frameGridReflowCells, frameGridHandlesForInner, frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridScaleRows, frameGridEscUp, frameGridBandSel, frameGridCellName, frameGridCellLabel, frameGridCellDisplayName, frameGridCellTextSize, frameGridPickCells, frameGridCreateOk, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge, frameGridHandlesCreate, frameGridHandlesPosition, frameGridHandlesRemove, frameGridMoveTrack, frameGridRemoveTrack, frameGridCopyCells, frameGridPasteCells, frameGridClipInfo, isGridLinesLayer, readFrameGridLines, frameGridSetLines, frameGridLineRects, frameGridLinesSync, frameGridLinesSyncAll, frameGridHtmlSansLines, frameGridPinToggle, frameGridFitPinned, frameGridPinned });
+  Object.assign(window, { frameGridEntryOk, frameGridCopyRow, frameGridNoteCellCopy, frameGridBlockBg, frameGridBlockBgOff, frameGridSetChecker, frameGridBlockBgBlocked, frameGridBbgBleed, isGridBbgWrap, frameGridStripNegGap, frameGridHasMerges, frameGridReflowCells, frameGridHandlesForInner, frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridScaleRows, frameGridEscUp, frameGridBandSel, frameGridCellName, frameGridCellLabel, frameGridCellDisplayName, frameGridCellTextSize, frameGridPickCells, frameGridCreateOk, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge, frameGridHandlesCreate, frameGridHandlesPosition, frameGridHandlesRemove, frameGridMoveTrack, frameGridRemoveTrack, frameGridCopyCells, frameGridPasteCells, frameGridClipInfo, isGridLinesLayer, readFrameGridLines, frameGridSetLines, frameGridLineRects, frameGridLinesSync, frameGridLinesSyncAll, frameGridHtmlSansLines, frameGridPinToggle, frameGridFitPinned, frameGridPinned });
 }

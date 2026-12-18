@@ -5586,13 +5586,10 @@ function toggleFpDropdown(id) {
 }
 /* 관리자만 보이는 입구 — t13C-05 쿠폰 «넣기» · t13F-01 무료 이미지 플러그인. 판정은 feature-flags.js animGifVisible 한 자리(서버 role ∨ 앱 관리자 · 모르면 «아님»).
    공개 범위일 뿐 접근통제 아님 — 저장본의 쿠폰은 누구나 열고 고친다(입구만 가린다) · 무료 이미지는 openFreeImageModal 첫 줄도 같은 판정으로 막는다. */
-/* 13579 — 툴바 «그리드(새)» = 관리자만(같은 술어 · 처음 «아님» = 숨김 → 서버 상태·앱 관리자 IPC 답 뒤 다시 잼)
-   shortcut: IPC 답 알림 사건이 없어 로드 뒤(바로·1.5초)·settings:ready 에 다시 잼 — 그보다 늦게 오면 숨김 그대로(좁은 쪽) · 늦게 오는 판이 보이면 그때 사건 하나 */
+/* 13579 풂(현빈 · 지디 261219) — 툴바 «그리드(새)» = 누구나(입구 술어 frameGridEntryOk · 관리자 판정 0) · index.html 의 display:none 은 이 문이 엶 */
 if (typeof window !== 'undefined') {
-  const _ngGate = () => _applyAdminEntryGate('fp-newgrid-btn', true);
+  const _ngGate = () => { const it = document.getElementById('fp-newgrid-btn'); if (it) it.style.display = (window.frameGridEntryOk?.() ?? true) ? '' : 'none'; };   // frame-grid.js 가 아직 안 올라왔으면 = 입구 술어 몸(늘 참)
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _ngGate); else _ngGate();
-  window.addEventListener('settings:ready', _ngGate); setTimeout(_ngGate, 1500);
-  window.addEventListener('admin:state', () => _applyAdminEntryGate('fp-newgrid-btn', false));   // ⑦ r1 L2 — 로그인·로그아웃·계정 바뀜 = 관리자 여부 바뀜 사건(settings-admin.js)
 }
 function _applyAdminEntryGate(id, pull) {
   const it = document.getElementById(id);
