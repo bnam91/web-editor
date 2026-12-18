@@ -164,7 +164,7 @@ test('R4b ★옛 문서 페이지 A(padY 32) 아이템 복사 → 페이지 B(pa
   /* 바탕 aece5f46a 스크래치 ⌘C = document keydown 받이(scratch-pad.js:2010 · copy 이벤트 길 아님 → execCommand('copy') 안 탐) → 받이가 navigator.clipboard.write 를 부름 · 헤드리스는 클립보드 권한 없어 throw → _scratchCopiedMeta 0(runi28 R4b) → 권한 줌(실앱 = Electron clipboardWriteImage) */
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']); await page.bringToFront();
   /* runi30: 권한 줘도 헤드리스 navigator.clipboard.write throw → 실앱 길(Electron electronAPI.clipboardWriteImage · scratch-pad.js:1975 갈래)만 흉내 = OS 클립보드 쓰기 성공 답 · 앱 코드 손 0 */
-  await page.evaluate(() => { window.electronAPI = window.electronAPI || {}; if (!window.electronAPI.clipboardWriteImage) window.electronAPI.clipboardWriteImage = async () => ({ ok: true }); });
+  await page.evaluate(() => { window.electronAPI = window.electronAPI || {}; window.electronAPI.clipboardWriteImage = async () => ({ ok: true }); /* 잼(harness)엔 이미 clipboardWriteImage 가 있고 ok 0 을 줌(아이맥 진단 · pos 청: «clipboard write failed») → 가드 없이 늘 갈음 */ });
   await page.evaluate(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', code: 'KeyC', metaKey: true, bubbles: true })));   // 합성 ⌘C(진짜 키 0)
   const copied = await page.waitForFunction(() => !!window._scratchCopiedMeta, null, { timeout: 5000 }).then(() => true, () => false);
   const why = copied ? null : await page.evaluate(() => ({ active: document.activeElement?.tagName + (document.activeElement?.isContentEditable ? '+ce' : ''), selEls: document.querySelectorAll('.scratch-item.scratch-selected').length, toast: [...document.querySelectorAll('.toast, [class*="toast"]')].map((e) => e.textContent.trim()).filter(Boolean).slice(-2) }));
