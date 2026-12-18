@@ -92,3 +92,27 @@ test('#259 [지킴] 흐름 도형도 새 도형 하나(잣대 바꿈 · 지디 2
   expect(r.newId, '[지킴] 새 도형이 골라짐(원본 아님)').not.toBe(null);
   expect.soft(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* 덧(샤샤 리뷰 40aea35e5 #3 · 탑 261219 · 시험만): 흐름 프레임 «안» 도형 = 옛 막힘 그대로(섹션 흐름 직속만 풀림) — 단추 흐림 + 까닭 «Ignore Auto Layout» · 새 도형 0 */
+test('#259 [지킴] 흐름 프레임 안 도형 = 막힘 그대로(단추 흐림 + 옛 까닭 · 새 도형 0)', async ({ page }) => {
+  const errs = await bootApp(page); await page.evaluate(() => { window.addSection(); });
+  const id = await page.evaluate(() => {
+    window.deselectAll(); const sec = [...document.querySelectorAll('#canvas .section-block')].pop(); window.selectSection?.(sec);
+    const preF = new Set(sec.querySelectorAll('.frame-block')); window.addFrameBlock();
+    const f = [...sec.querySelectorAll('.frame-block')].find((e) => !preF.has(e) && !e.dataset.textFrame);
+    window._activeFrame = f; const pre = new Set(document.querySelectorAll('#canvas .shape-block')); window.addShapeBlock('rectangle');
+    const b = [...document.querySelectorAll('#canvas .shape-block')].find((e) => !pre.has(e));
+    window.deselectAll(); window.selectBlock?.(b.id); window.showShapeProperties?.(b); b.scrollIntoView({ block: 'center' }); return b.id;
+  });
+  const pre = await page.evaluate((i) => { const b = document.getElementById(i), f = b?.closest('.frame-block'), pos = b?.closest('[data-overlay], .shape-block'); return { inFrame: !!f, free: f?.dataset.freeLayout === 'true', abs: !!pos && getComputedStyle(pos).position === 'absolute' }; }, id);
+  expect(pre, '[전제] 도형 = 흐름 프레임 안(자유 배치 아님 · 띄움 아님)').toEqual({ inFrame: true, free: false, abs: false });
+  await page.waitForSelector('#shape-offset-apply', { state: 'attached' });
+  await rpTabFor(page, '#shape-offset-apply', 'component');
+  const btn = page.locator('#shape-offset-apply');
+  await expect(btn, '[지킴] 흐름 프레임 안 = 단추 흐림').toBeDisabled();
+  await expect(btn, '[지킴] 옛 까닭 title').toHaveAttribute('title', /Ignore Auto Layout/);
+  const n0 = await page.evaluate(() => document.querySelectorAll('#canvas .shape-block').length);
+  await btn.click({ force: true }); await raf(page);
+  expect(await page.evaluate(() => document.querySelectorAll('#canvas .shape-block').length), '[지킴] 새 도형 0').toBe(n0);
+  expect.soft(errs, errs.join(' | ')).toEqual([]);
+});
