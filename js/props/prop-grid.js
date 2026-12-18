@@ -3701,7 +3701,7 @@ function _grdWireTypo(block, addr, host = null) {
 
   // ── 굵기 select — 명시값이 없으면 «역할 기본값» option 이 선택돼 있다(select 엔 placeholder 가 없다).
   const wSel = document.getElementById('grd-typo-font-weight');
-  if (wSel && !_grdHas(H.line(addr) || {}, 'weight')) wSel.title = '역할 기본값';
+  if (wSel && !('grdDim' in wSel.dataset) && !_grdHas(H.line(addr) || {}, 'weight')) wSel.title = '역할 기본값';   // #322 — 대상 흐림(data-grd-dim)이면 공용 «Locked: target is …» 까닭을 안 덮음
   wSel?.addEventListener('change', () => commit({ weight: wSel.value }));
 
   /* ── 숫자 칸 — change(blur·Enter)에서만 커밋한다(비율·행높이 입력과 동일 원칙).
