@@ -17,11 +17,13 @@ async function scene(page) {
     const sec = await window.addSection(); sec.id = 's308'; window.deselectAll(); window.selectSection(sec);
     window.addTextBlock('body', { content: '직계 글' }); const a = [...sec.querySelectorAll('.text-block')].pop(); a.id = 'tA';
     window.deselectAll(); window.selectSection(sec); window.addFrameBlock();
-    const f = [...sec.querySelectorAll('.frame-block')].pop(); f.id = 'f308';
-    window.deselectAll(); f.classList.add('selected'); window._activeFrame = f; window.addTextBlock('body', { content: '프레임 안 글' });
-    const b = [...f.querySelectorAll('.text-block')].pop(); if (b) b.id = 'tB';
-    window._activeFrame = null; window.deselectAll(); window.selectSection(sec); window.clearHistory?.();
-    return { aDirect: a.parentElement?.classList.contains('section-inner') || a.parentElement === sec, bInFrame: !!b?.closest('#f308'), fDirect: !!f.parentElement?.closest('#s308') };
+    const f = [...sec.querySelectorAll('.frame-block:not([data-text-frame])')].pop(); f.id = 'f308';
+    /* addTextBlock 은 Stack 프레임 안에 안 넣음(자유배치·fullWidth 만) → 섹션에 지은 글 틀(text-frame)째 프레임 안으로 옮김 = «프레임 블럭 안 글» */
+    window._activeFrame = null; window.deselectAll(); window.selectSection(sec); window.addTextBlock('body', { content: '프레임 안 글' });
+    const b = [...sec.querySelectorAll('.text-block')].filter((x) => x !== a).pop(); b.id = 'tB'; f.appendChild(b.closest('.frame-block[data-text-frame]') || b);
+    window.rebindAll?.(); window.deselectAll(); window.selectSection(sec); window.clearHistory?.();
+    const outer = (x) => x?.parentElement?.closest('.frame-block:not([data-text-frame])')?.id || null;   // 글 틀(text-frame) 넘어 둘레 프레임
+    return { aDirect: !!a.closest('#s308') && outer(a) === null, bInFrame: outer(document.getElementById('tB')) === 'f308', fDirect: !!f.closest('#s308') };
   });
   expect(where, '[전제] A = 섹션 직계 · B = 프레임 안').toEqual({ aDirect: true, bInFrame: true, fDirect: true });
   await page.locator('#sec-align-right').waitFor({ state: 'attached' });
