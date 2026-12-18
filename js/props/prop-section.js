@@ -921,7 +921,7 @@ async function showSectionProperties(sec) {
   document.getElementById('sec-bg-color')?.addEventListener('goya-cp:image', (e) => {
     const d = e.detail || {};
     /* 409①(현빈 12417 · 지디 12455) — 고르개 이미지 쪽 [라이트 | 다크] = 패널 체크 배경 단추(PRS-04)와 같은 규약·같은 저장 키(아래 _chk 한 몸) · 패널은 다시 그리지 않음(254 — 고르개 칸이 떨어지지 않게) */
-    if (d.fitOnly) { if (!sec.dataset.bgImg) return; const f = pickerFitToBgSize(d.fit); sec.dataset.bgSize = f.size; if (f.repeat === 'repeat') sec.dataset.bgRepeat = 'repeat'; else delete sec.dataset.bgRepeat; delete sec.dataset.bgPos; _applySectionBg(sec); window.pushHistory?.('섹션 배경 맞춤'); window.scheduleAutoSave?.(); return; }   // #375 맞춤만 바꿈(그림 그대로 · 패널 안 다시 그림 = 고르개 대상 칸 지킴 254)
+    if (d.fitOnly) { if (!sec.dataset.bgImg) return; const f = pickerFitToBgSize(d.fit); if (f.size === (sec.dataset.bgSize || 'cover') && (f.repeat === 'repeat') === (sec.dataset.bgRepeat === 'repeat')) return;   /* 같은 맞춤(fill↔crop) = 손 0 · bgPos·이력 그대로 */ sec.dataset.bgSize = f.size; if (f.repeat === 'repeat') sec.dataset.bgRepeat = 'repeat'; else delete sec.dataset.bgRepeat; delete sec.dataset.bgPos; _applySectionBg(sec); window.pushHistory?.('섹션 배경 맞춤'); window.scheduleAutoSave?.(); return; }   // #375 맞춤만 바꿈(그림 그대로 · 패널 안 다시 그림 = 고르개 대상 칸 지킴 254)
     if (!d.src && (d.tone === 'light' || d.tone === 'dark')) { _chkQuiet = true; try { _chk(d.tone === 'dark'); } finally { _chkQuiet = false; } return; }
     if (!d.src) {
       if (sec.dataset.bgImg || sec.dataset.bgImgEmpty === '1') return;
