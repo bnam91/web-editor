@@ -158,6 +158,8 @@ test('R4b ★옛 문서 페이지 A(padY 32) 아이템 복사 → 페이지 B(pa
   const r = await page.evaluate((sel) => { const b = document.querySelector(sel).getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }, ITEM('scA'));
   await page.mouse.click(r.x, r.y); await frames2(page);
   expect(await page.evaluate((sel) => document.querySelector(sel).classList.contains('scratch-selected'), ITEM('scA')), '[전제] A 아이템 고름').toBe(true);
+  /* 바탕 aece5f46a 스크래치 ⌘C = document keydown 받이(scratch-pad.js:2010 · copy 이벤트 길 아님 → execCommand('copy') 안 탐) → 받이가 navigator.clipboard.write 를 부름 · 헤드리스는 클립보드 권한 없어 throw → _scratchCopiedMeta 0(runi28 R4b) → 권한 줌(실앱 = Electron clipboardWriteImage) */
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']); await page.bringToFront();
   await page.evaluate(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', code: 'KeyC', metaKey: true, bubbles: true })));   // 합성 ⌘C(진짜 키 0)
   expect(await page.waitForFunction(() => !!window._scratchCopiedMeta, null, { timeout: 5000 }).then(() => true, () => false), '[전제] 합성 ⌘C = 스크래치 복사(_scratchCopiedMeta)').toBe(true);
   await toPage(page, pg.p2, 'scB');
