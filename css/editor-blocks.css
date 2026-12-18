@@ -1518,13 +1518,16 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 .table-block[data-style="colored"][data-show-h-lines="true"] .tb-table tr {
   border-bottom: var(--tbl-hline-w, 1px) solid var(--tbl-line-color) !important;
 }
-/* 수직선 토글 (data-show-v-lines="true") */
-.table-block[data-style="colored"][data-show-v-lines="true"] .tb-table th,
-.table-block[data-style="colored"][data-show-v-lines="true"] .tb-table td {
+/* 수직선 토글 (data-show-v-lines="true") — 378 덧: «안» 세로선만(첫 칸 왼·끝 칸 오른 = 바깥 좌우 = 표 border(data-show-outer-x) 몫 · 옛: 모든 칸 좌우 !important 라 outer-x 끔을 이겨 Inner 프리셋에 바깥 좌우 선 남음) */
+.table-block[data-style="colored"][data-show-v-lines="true"] .tb-table th:not(:first-child),
+.table-block[data-style="colored"][data-show-v-lines="true"] .tb-table td:not(:first-child) {
   border-left: var(--tbl-vline-w, 1px) solid var(--tbl-line-color) !important;
+}
+.table-block[data-style="colored"][data-show-v-lines="true"] .tb-table th:not(:last-child),
+.table-block[data-style="colored"][data-show-v-lines="true"] .tb-table td:not(:last-child) {
   border-right: var(--tbl-vline-w, 1px) solid var(--tbl-line-color) !important;
 }
-/* 외곽 좌우 — table 자체 border */
+/* 외곽 좌우 — table 자체 border · 명시 "true" 만 그림(378 ⓒ 지디 판 · 옛 문서 무변 이김: colored + 키 없음 = 바깥 좌우 끔 — 패널 _tblEdgesOn·Figma export 도 같은 뜻) */
 .table-block[data-style="colored"][data-show-outer-x="true"] .tb-table {
   border-left: var(--tbl-outer-w, 1px) solid var(--tbl-line-color) !important;
   border-right: var(--tbl-outer-w, 1px) solid var(--tbl-line-color) !important;
@@ -1628,12 +1631,16 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
   border-bottom: none;
 }
 
-/* 5) 209행 선 넷 다 끔(None) — 머리줄 밑줄(thead 끝 줄 th 아래 · tbody 첫 줄 td 위)도 지움.
-      위 2)는 tr:not(:last/first-child) 라 thead·tbody 갈림 줄을 못 잡는다 · 4)는 그 줄을 «바깥 아님»으로 남긴다(182) ⇒ None 일 때만 여기서 · 다른 프리셋 손 0 */
-.table-block[data-show-h-lines="false"][data-show-v-lines="false"][data-show-outer-x="false"][data-show-outer-y="false"] .tb-table thead > tr:last-child > th {
+/* 5) 머리줄 밑줄(thead 끝 줄 th 아래 · tbody 첫 줄 td 위) — None(넷 다 끔 · 209) = 모든 스타일에서 지움 · 378(지디 판 ②) = colored·stripe 만 «안 가로선» 몫(h-lines false 면 지움) · default 등 옛 표 무변(알려진 다름: default 는 Outer·Top&bottom 때도 머리줄 밑 남음)
+      Outer·Top&bottom(안 선 0 뜻)도 머리줄 밑 0 · Inner·All = 그대로 · 위 2)는 tr:not(:last/first-child) 라 thead·tbody 갈림 줄을 못 잡는다 · 4)는 그 줄을 «바깥 아님»으로 남긴다(182) */
+.table-block[data-show-h-lines="false"][data-show-v-lines="false"][data-show-outer-x="false"][data-show-outer-y="false"] .tb-table thead > tr:last-child > th,
+.table-block[data-style="colored"][data-show-h-lines="false"] .tb-table thead > tr:last-child > th,
+.table-block[data-style="stripe"][data-show-h-lines="false"] .tb-table thead > tr:last-child > th {
   border-bottom: none;
 }
-.table-block[data-show-h-lines="false"][data-show-v-lines="false"][data-show-outer-x="false"][data-show-outer-y="false"] .tb-table thead + tbody > tr:first-child > td {
+.table-block[data-show-h-lines="false"][data-show-v-lines="false"][data-show-outer-x="false"][data-show-outer-y="false"] .tb-table thead + tbody > tr:first-child > td,
+.table-block[data-style="colored"][data-show-h-lines="false"] .tb-table thead + tbody > tr:first-child > td,
+.table-block[data-style="stripe"][data-show-h-lines="false"] .tb-table thead + tbody > tr:first-child > td {
   border-top: none;
 }
 /* colored 수평선 ON 규칙(621행)이 <tr> 요소 자체에 border-bottom !important 를 박으므로,

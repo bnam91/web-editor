@@ -25,9 +25,20 @@ async function scene(page) {
 const corners = (page, id) => page.evaluate((i) => { const f = document.getElementById(i); const cs = getComputedStyle(f);
   return { ds: ['radiusTl', 'radiusTr', 'radiusBr', 'radiusBl'].map((k) => f.dataset[k] ?? null), one: f.dataset.radius ?? null,
     css: [cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomRightRadius, cs.borderBottomLeftRadius] }; }, id);
+/* 흔들림 고침(261219 · train 88e9ab515 [대조] ×20 6·13/20 빨): 손잡이 점 임자 = 그 손잡이(elementFromPoint) · 두 프레임 자리 같음 기다린 뒤 끌기 */
+async function handlePoint(page, cls) {
+  const probe = () => page.evaluate((c) => new Promise((res) => {
+    const get = () => { const e = [...document.querySelectorAll(`#ss-handles-overlay .ss-radius-handle.${c}, .ss-radius-handle.${c}`)].find((x) => x.getClientRects().length); if (!e) return null; const r = e.getBoundingClientRect(); return { e, x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+    const a = get(); requestAnimationFrame(() => requestAnimationFrame(() => { const b = get(); if (!a || !b) return res(null);
+      const top = document.elementFromPoint(b.x, b.y); res({ x: b.x, y: b.y, still: a.x === b.x && a.y === b.y, own: !!top && (top === b.e || b.e.contains(top)) }); })); }), cls);
+  /* 가름 판(인텔 ×20 · 261219): 실패 16/16 = 손잡이 위 마우스 올린 뒤 누름 과녁이 frame-block/글 → 올린 «뒤»에도 점 임자 = 손잡이 기다림 */
+  let h = null;
+  await expect.poll(async () => { h = await probe(); if (!h || !h.still || !h.own) return false; await page.mouse.move(h.x, h.y); const g = await probe(); return !!g && g.still && g.own && g.x === h.x && g.y === h.y; },
+    { message: `[전제] ${cls} 반경 손잡이 보임 · 자리 멈춤 · 마우스 올린 뒤도 점 임자 = 손잡이` }).toBe(true);
+  return h;
+}
 async function dragNW(page, d = 30) {
-  const h = await page.evaluate(() => { const e = [...document.querySelectorAll('#ss-handles-overlay .ss-radius-handle.nw, .ss-radius-handle.nw')].find((x) => x.getClientRects().length); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
-  expect(h, '[전제] nw 반경 손잡이 보임').not.toBe(null);
+  const h = await handlePoint(page, 'nw');
   await page.mouse.move(h.x, h.y); await page.mouse.down(); await page.mouse.move(h.x + d, h.y + d, { steps: 6 }); await page.mouse.up(); await raf(page);
 }
 
@@ -53,6 +64,7 @@ test('#246 [대조] 모서리 따로 끔 = nw 손잡이 끌기 → 넷 같이(�
   const { errs, id } = await scene(page);
   const c0 = await corners(page, id);
   expect(c0.ds.every((v) => v === null), '[전제] 모서리 따로 끔').toBe(true);
+  await page.evaluate((i) => { const f = document.getElementById(i); window.showFrameHandles?.(f); }, id); await raf(page);   /* 켬 꼴과 같게: 손잡이 다시 그림 */
   await dragNW(page);
   const c1 = await corners(page, id);
   expect(c1.one !== c0.one && new Set(c1.css).size === 1, `[대조] 끔 = dataset.radius 바뀜 · 넷 같음(${JSON.stringify(c1)})`).toBe(true);
@@ -61,8 +73,7 @@ test('#246 [대조] 모서리 따로 끔 = nw 손잡이 끌기 → 넷 같이(�
 
 /* 덧(범위 T ◑ · 실앱 원문 꼴 = se 손잡이) — 켬 · se 끌기 = 오른아래(radiusBr) 하나만 · 패널 #ss-corners 칸 br 값 = 그 값(빈 값 0) */
 async function dragSE(page, d = 30) {
-  const h = await page.evaluate(() => { const e = [...document.querySelectorAll('#ss-handles-overlay .ss-radius-handle.se, .ss-radius-handle.se')].find((x) => x.getClientRects().length); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
-  expect(h, '[전제] se 반경 손잡이 보임').not.toBe(null);
+  const h = await handlePoint(page, 'se');
   await page.mouse.move(h.x, h.y); await page.mouse.down(); await page.mouse.move(h.x - d, h.y - d, { steps: 6 }); await page.mouse.up(); await raf(page);
 }
 test('#246 ★모서리 따로 켬 = se 손잡이 끌기 → 오른아래 하나만 · 패널 모서리 칸 따라감(실앱 원문 꼴)', async ({ page }) => {

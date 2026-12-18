@@ -18,7 +18,7 @@ const SCRATCH_STORE   = 'scratch';
  *   fx = 에셋에서 빼 온 이미지 효과(image-handling.js captureAssetFx). 없으면 undefined.
  *   ocr = AI OCR 기록(시트 33 1020t2a1 · v3 «항목 밑에 딸린 칸»). 없으면 undefined. ⚠️로드 길(_loadScratch 의 _createItem)은 명부 밖
  *     «위치 인자»라 칸을 더하면 거기도 실어 나른다 — 빠지면 저장은 되나 다음 로드가 버린다(33 실측 · tests/dom/scratch-ocr-key-33). */
-const SCRATCH_ITEM_KEYS = ['src', 'x', 'y', 'w', 'id', 'g', 'linkDy', 'fx', 'ocr'];
+const SCRATCH_ITEM_KEYS = ['src', 'x', 'y', 'w', 'id', 'g', 'linkDy', 'fx', 'ocr', 'padYShift'];   // padYShift = 336 옮김 표식(아이템마다 · 1 = 197 새 꼴 좌표)
 function _pickScratch(o, omit = []) {
   const out = {};
   for (const k of SCRATCH_ITEM_KEYS) if (!omit.includes(k)) out[k] = o ? o[k] : undefined;
@@ -141,6 +141,17 @@ function _putScratch(tx, data, key) {
   const st = tx.objectStore(SCRATCH_STORE);
   if (!_loadFailed) { st.put(data, key); return; }
   st.get(key).onsuccess = e => st.put(_unionById(e.target.result, data), key);
+}
+/* 336 PAGE-PADY-SCRATCH-OFFSET-01(지디 ⓑ · 아이템 표식) — 197(#canvas padding-block = Page padY) 전에 둔 옛 아이템은 섹션보다 padY 만큼 위 → 읽을 때 표식 없는 레코드만 한 번 y += 그 페이지 padY · 표식 padYShift = 1
+   표식이 아이템 레코드에 붙음 = IDB 쓰기와 프로젝트 저장 사이 끊겨도 두 번 안 더함 · 새로 만든 아이템 = _createItem 이 1(더함 0) · 좌표 뜻 무변(스케일러 px)
+   부팅 자리표시 페이지(pageSettings 없음)면 손 0(표식도 안 붙임 → 진짜 페이지 로드가 함) · 197 뒤·이 고침 전 개발판 아이템도 한 번 내려감 = 지디 받아들임(배포판 0) */
+function _padYMigrate(items, pageId) {   // 레코드 배열(로드 길) — 하나라도 옮겼으면 true
+  const pg = window.state && Array.isArray(window.state.pages) ? window.state.pages.find((p) => p.id === pageId) : null;
+  if (!pg || !pg.pageSettings || typeof pg.pageSettings !== 'object') return false;
+  const dy = Number(pg.pageSettings.padY) || 0;
+  let moved = false;
+  items.forEach((it) => { if (it && !it.padYShift) { if (dy) { it.y = (Number(it.y) || 0) + dy; } it.padYShift = 1; moved = true; } });
+  return moved;
 }
 async function _saveScratch({ quiet = false } = {}) {   // quiet = 부르는 쪽이 제 말로 알린다
   if (!_scratchLoaded) return; // ★로드 미완료 컨텍스트 — 빈/불완전 배열로 기존 데이터 덮어쓰기 방지
@@ -1608,7 +1619,8 @@ function _createItem(src, x, y, w = 220, idArg, gArg, linkDyArg, fxArg, ocrArg) 
   const item = { el, src, x, y, w, id, g: gArg || undefined,
                  linkDy: (typeof linkDyArg === 'number' && isFinite(linkDyArg)) ? linkDyArg : undefined,
                  fx: (fxArg && typeof fxArg === 'object') ? fxArg : undefined,
-                 ocr: Array.isArray(ocrArg) ? ocrArg : undefined };
+                 ocr: Array.isArray(ocrArg) ? ocrArg : undefined,
+                 padYShift: 1 };   // 336 — 지금 앱에서 만든 아이템 = 197 새 꼴 좌표(로드 길은 레코드 표식으로 덮어씀)
   _scratchItems.push(item);
   _ocrBadge(item);
 
@@ -1675,14 +1687,16 @@ async function _loadScratchImpl(projectId, pageId) {
       }
     }
     let migrated = false;
+    const padYShifted = _padYMigrate(items, pageId);   // 336 — 옛 페이지 처음 읽을 때 한 번
     // ★읽는 사이 들어온 장 — 그때 _saveScratch 는 «로드 미완료»로 건너뛴다 ⇒ 다 읽은 뒤 저장하지 않으면 다시 열 때 없다
     const addedDuringLoad = _scratchItems.length > 0;
-    items.forEach(({ src, x, y, w, id, g, linkDy, fx, ocr }) => {
+    items.forEach(({ src, x, y, w, id, g, linkDy, fx, ocr, padYShift }) => {
       if (!id) migrated = true; // 구 데이터엔 id 없음 — 자동 생성 후 재저장 트리거
-      _createItem(src, x, y, w, id, g, linkDy, fx, ocr);
+      const it = _createItem(src, x, y, w, id, g, linkDy, fx, ocr);
+      if (it) it.padYShift = padYShift;   // 336 — 레코드 표식 그대로(자리표시 페이지라 안 옮긴 것은 비움 = 다음 진짜 로드가 옮김)
     });
     _scratchLoaded = true; // migrated 재저장 전에 완료 마킹 (_saveScratch가 가드하므로)
-    if (migrated || hydrated || addedDuringLoad || heldBack || manifestWins) {
+    if (migrated || hydrated || addedDuringLoad || heldBack || manifestWins || padYShifted) {
       _saveScratch()?.catch?.(() => {});   // 표식은 _saveScratch 성공 길이 지운다(_mergedKey) — 실패면 그 페이지 다음 성공 쓰기에서
     } // 하이드레이션분·읽는 사이 들어온 장을 로컬 IndexedDB에 영속
     // #16: 스크래치 로드 완료 → 연결(refLinks)된 아이템 pane 필터 + 사이드카 재렌더(P2 오버레이).

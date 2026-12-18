@@ -734,9 +734,9 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
         colCount,
         rowCount:   rows.length,
         showHeader: el.dataset.showHeader !== 'false',
-        showVLines: el.dataset.showVLines !== 'false',
-        ...((el.dataset.showOuterX !== 'false' || el.dataset.showOuterY !== 'false') ? { outer: { x: el.dataset.showOuterX !== 'false', y: el.dataset.showOuterY !== 'false', width: parseInt(el.dataset.outerWidth) || 1 } } : {}),   // 표준 Stroke 4-3 — 표 바깥 변(edge-select left/right · top/bottom) · 둘 다 끔이면 안 실음
-        showHLines: el.dataset.showHLines !== 'false',
+        showVLines: (el.dataset.showVLines == null ? el.dataset.style !== 'colored' : el.dataset.showVLines !== 'false'),   // 378 ⓐ 안 선 — colored + 키 없음 = 끔(prop-table _tblEdgeOn 과 같은 뜻)
+        ...((on) => ((on('showOuterX') || on('showOuterY')) ? { outer: { x: on('showOuterX'), y: on('showOuterY'), width: parseInt(el.dataset.outerWidth) || 1 } } : {}))((k) => (el.dataset[k] == null ? el.dataset.style !== 'colored' : el.dataset[k] !== 'false')),   // 표준 Stroke 4-3 — 표 바깥 변(edge-select left/right · top/bottom) · 둘 다 끔이면 안 실음 · 378 ⓒ·outer-y ⓐ: colored + 키 없음 = 끔(prop-table _tblEdgeOn 과 같은 뜻)
+        showHLines: (el.dataset.showHLines == null ? el.dataset.style !== 'colored' : el.dataset.showHLines !== 'false'),   // 378 ⓐ 안 선 — 같은 뜻
         lineColor:  el.dataset.lineColor  || '#cccccc',
         headerBg:   el.dataset.headerBg   || '#f0f0f0',
         textColor:  el.dataset.textColor  || '#222222',

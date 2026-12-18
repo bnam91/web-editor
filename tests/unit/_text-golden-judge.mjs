@@ -172,7 +172,7 @@ const RENAME = [[/placeholder="auto"( aria-label="밑줄 (?:두께|위치)")/, '
   /* 1120b B5 후속(지디 261121) — 스타일 번호 칸 placeholder «형광펜/점/밑줄 번호 붙여넣기» → «번호 붙여넣기»(이름은 줄 라벨로 · 잘림 없게) */
   [/ placeholder="(?:형광펜|점|밑줄) 번호 붙여넣기"/, ' placeholder="번호 붙여넣기"'],
   /* IAL-01(0.9.13 186행 · 현빈 승인 261122) — 띄우기 단추 이름 «Ignore Auto Layout»: aria-label 더함 · 툴팁 = IAL_TITLE(아이콘 svg 는 컨트롤 태그 밖) */
-  [/^(<button type="button" class="prop-chain-btn prop-chain-btn--overlay(?: active)?" id="txt-overlay-toggle" aria-pressed="(?:true|false)")( title=")[^"]*(">)$/, '$1 aria-label="Ignore Auto Layout"$2Ignore Auto Layout — 자동배치에서 빼서 그 자리에 둔다(옛 «오버레이»). 다시 누르면 원래 자리로 돌아간다.$3'],
+  [/^(<button type="button" class="prop-chain-btn prop-chain-btn--overlay(?: active)?" id="txt-overlay-toggle" aria-pressed="(?:true|false)")( title=")[^"]*(">)$/, '$1 aria-label="Ignore Auto Layout"$2Ignore Auto Layout — take it out of auto layout and keep it in place. Click again to put it back.$3'],   /* #371 — 툴팁 = 지금 IAL_TITLE(공용 P13 영어 c36ed65dc · 옛 한글 목표라 어느 판에서나 잃음/생김 빨이었음) */
   /* ★1120b 기준으로 다시 세움(지디 261121 · 판정기 빨강 9줄 = 1120b 앞 커밋들의 의도된 변화 · 항목마다 한 줄) */
   [/^(<input type="checkbox" id="txt-shadow-on"(?: checked)?)>$/, '$1 aria-label="Shadow">'],   /* B3 b338d175c — Effects 머리 토글 → «＋»(이름 = aria-label) */
   [/^(<input type="number" class="prop-number" id="bubble-w-number" (?![^>]*aria-label)[^>]*")>$/, '$1 aria-label="말풍선 너비">'],   /* B4 0e362728a — Size 절 두 칸(칸 안 라벨 · 이름 aria-label) */
@@ -218,7 +218,7 @@ CTL_ADDED.push(/^<button type="button" class="prop-align-btn(?: active)?" id="tx
 /* ★기대 바뀜(C7 ④ · 현빈 13108 E1 · 8910 effects_v1.5) — Effects 머리 [+]·메뉴 걷음 → 몸 맨 위 고르개(#txt-fx-add · 첫 칸 «+ 효과 추가…» · 옵션 = 같은 «아직 없는» 종류) · 옛 고르개(⑨ 걷음)와 같은 id·배선 */
 CTL_ADDED.push(/^<select class="prop-select" id="txt-fx-add" style="width:100%" title="Add the selected effect" aria-label="Add effect">$/, /^<option value="(?:|shadow|reflect)" in="txt-fx-add">$/);
 ID_ADDED.push(/^txt-fx-add$/);
-ID_ADDED.push(/^txt-fx-(?:add-btn|menu)$/, /^txt-rot-number-scrub$/, /^txt-(?:rot-90|flip-h|flip-v)$/, /^txt-width-scrub$/, /^txt-height-number$/, /^txt-kind-group$/, /^txt-(?:ph|pl|pr)-row$/, /^txt-ph-(?:slider|number)$/);
+ID_ADDED.push(/^txt-fx-(?:add-btn|menu)$/, /^txt-rot-number-scrub$/, /^txt-(?:rot-90|flip-h|flip-v)$/, /^txt-width-scrub$/, /^txt-height-number$/, /^txt-height-number-scrub$/,   /* #371 — 공용 Size 부품(409 ⑤) H 칸 끌기 손잡이 · Hug(readonly)면 wireNumberScrub 이 isFieldOff 로 막음 */ /^txt-kind-group$/, /^txt-(?:ph|pl|pr)-row$/, /^txt-ph-(?:slider|number)$/);
 /* 1120b R2c(현빈 261121 «형광펜·점·글로우 최근 = 셋 합쳐 한 줄») — kind 별 최근 줄 둘(골든엔 글로우 칸 없음) → 합친 줄 하나 */
 ID_REMOVED.push('txt-hl-recent-row', 'txt-dot-recent-row'); ID_ADDED.push(/^txt-fx-recent-row$/);
 /* ★기대 바뀜(판정기 늙음 · 바닥 4ade3e83b 부터 빨강 — rpqa typo 261128): ① colorfield-opts(d1d04eb83) — 태그 배경색 줄 = colorFieldHTML(prop-text.js 가 labelBgColorHtml 로 줌 · 말풍선 bubble-bg 와 같은 길) · 템플릿 밖
@@ -497,9 +497,8 @@ function withCheckStd(sx, cx) { return { ...sx, cLost: (sx.cLost || []).concat(c
 const buildNew = load(nowFiles());
 /* ★#364 «이번 한 번 · 이름 박아»(지디 261217 ⓑ) — 바탕(4845e192a · 앱 손 전)에 이미 있던 판정 실패 30 줄만 «그 줄 그대로»(앱 커밋 뒤 전문 sha256 앞 12 · 바탕 줄 − 옛 칩 data-cls 항목 = 30/30 같음) 허락.
    변경 전후 같은 줄·같은 수 = 허브 JUDGE-BASE-364-f7-261217.md · 줄이 한 글자라도 바뀌거나 새 줄이 생기면 그대로 실패(전체 거부 끄기 0) · 떼는 때 = 그 30 줄 고침(overlay 단추·scrub·Stroke 라벨·label-bg-none 옮김표). */
-const BASE_FAIL_364 = new Set(['e6f2afecf391', '28ee75e8421a', '7b1c2d496484', '39ae50557083', 'efac91d395d6', '6adaa923d69a', 'e97e0a47414e', '0f3f41d9ea29', '31254083805d', 'a610bb5b8d4e',
-  '0a1cdf093920', '6d3b7e7598e2', '9c1f65541569', '9d7a0bdf4917', 'a71ce3bab85b', 'c03ed14c46fc', '5696af21387a', '156b79e95be0', 'a72cdcc0b057', 'd2b32182eab0',
-  '54f3e83d6455', 'c63630dad2ef', 'e1ec9d360322', '14dcb9f1d37d', '39e755913b65', 'c992969fdd59', '7ad7079f0dee', '8cdcbb2a0ec3', '0473cc3a2d27', 'f85f784fce49']);
+const BASE_FAIL_364 = new Set(['7790cc1edd8f', 'eb62ca7b6043', 'efac91d395d6', '3d3ea2b35215', '0f3f41d9ea29', '8b495593e895', 'd681848383e9', 'f5eb5a285405', 'a71ce3bab85b',
+  '5772c81d6a98', '156b79e95be0', '7be0afaa22f6', 'd2b32182eab0', '8dbfe768ab9a', 'e1ec9d360322', 'a27c971813d0', '83440de6e9a0', 'ef8c54b5a64a']);   /* #371 — 30 → 18: overlay 단추 툴팁 목표(RENAME) · H 칸 scrub(ID_ADDED) 두 뿌리 고침 → J4 scrub 줄 12 떼고 · 그 둘만 빠진 J1 줄 12 = 같은 줄 − 그 항목(s0fill 대조 판 · 남은 = kind 머리 단추·사슬·H/패딩 칸·Stroke 라벨·label-bg-none 옮김표) */
 const _h12 = (l) => crypto.createHash('sha256').update(l).digest('hex').slice(0, 12);
 const _all = runAll(buildNew), fails = _all.filter((l) => !BASE_FAIL_364.has(_h12(l)));
 if (_all.length !== fails.length) console.log(`#364 바탕 실패 허락 ${_all.length - fails.length}/${BASE_FAIL_364.size} 줄(이름 박음)`);

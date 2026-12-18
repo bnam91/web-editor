@@ -29,12 +29,11 @@ async function toChild(page) {
   }
   await expect(page.locator(CHILD_ROW), '[전제] «안의 블럭 정렬» 줄 보임').toBeVisible();
 }
-/** 줄을 «나 정렬»로 되돌림(토글 self 진짜 누름 · 이미 self 면 그대로) */
+/** 줄을 «나 정렬»로 되돌림(이미 나면 그대로) — #302(잠정 0.9.16 · 뜻 바뀜): 나/자식 단추 둘 → 자식 단추 하나 on/off · «나» = 같은 단추 다시 눌러 끔 */
 async function toSelf(page) {
-  const SELF = '#panel-right [data-align-target-v="self"]';
   if (await page.locator(CHILD_ROW).count()) {
-    await pressAt(page, SELF, '토글 «나 정렬»');
-    await expect(page.locator(SELF), '[전제] 토글 self 켜짐').toHaveAttribute('aria-pressed', 'true');
+    await pressAt(page, TOGGLE, '토글 «안의 블럭 정렬» 끔(= 나)');
+    await expect(page.locator(TOGGLE), '[전제] 토글 끔 = 나').toHaveAttribute('aria-pressed', 'false');
   }
   await expect(page.locator(CHILD_ROW), '[전제] «나 정렬» 줄(자식 줄 숨음)').toHaveCount(0);
 }

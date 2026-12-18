@@ -664,6 +664,17 @@ function bindPlacementDrag(unitEl, block) {
   if (unitEl._html5DragBound) return;
   unitEl._html5DragBound = true;
 
+  /* #320(지디 판 · 미카사 HID 계측 t320-instr) — 편집 중 글 끌기 = 늘 새 고름(Figma 꼴 · 글 끌어 옮기기 없음). 진짜 마우스로 «이미 고른 글 안»을 누르면 브라우저가 고른 글 끌기(dragstart)를 세우고
+     아래 편집 중 막음이 그걸 막아 고름이 0자로 접혔다 ⇒ 누를 때 고름을 그 점 커서로 접어 두면 브라우저가 끌기 대신 새 고름을 시작한다(판정은 mousedown 기본 동작 = 이 듣개 뒤) · 쉬프트·두세 번 누름 손 0 */
+  unitEl.addEventListener('mousedown', e => {
+    if (e.button !== 0 || e.shiftKey || e.detail > 1) return;
+    const ae = document.activeElement;
+    if (!ae?.isContentEditable || !unitEl.contains(ae) || !ae.contains(e.target)) return;
+    const S = window.getSelection();
+    if (!S?.rangeCount || S.isCollapsed || ![...S.getRangeAt(0).getClientRects()].some((r) => e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom)) return;
+    const c = document.caretRangeFromPoint?.(e.clientX, e.clientY);
+    if (c && ae.contains(c.startContainer)) S.collapse(c.startContainer, c.startOffset);
+  }, true);
   unitEl.addEventListener('dragstart', e => {
     // 복수선택 의도(Cmd/Shift/Ctrl + 클릭) 중에는 네이티브 HTML5 드래그를 억제 → 클릭 기반 다중선택이 이기게 한다.
     // (bare draggable 플로우 블록 — 예: 복사된 버블처럼 본체에 draggable=true가 붙은 경우 — 미세이동만으로
@@ -703,6 +714,7 @@ function bindPlacementDrag(unitEl, block) {
   });
   unitEl.addEventListener('dragend', () => {
     document.removeEventListener('dragover', _cellMagnetOver, true);
+    syncSelectedSectionTo(unitEl);   // #385
     /* 13125 — 붙은 정렬 값 저장 · 지디 94 덧(MZ): 끌기(놓기) 이력과 한 칸 = ⌘Z 한 번에 옮김 전 — 끌기 뒤 새 칸이 생겼으면 그 칸을 다시 찍고(85b 와 같은 restampHistoryTop) 없으면 한 칸 쌓음 */
     if (cellMagnet.end()) { const _t = window.getHistoryTip?.()?.seq; if (!(_t != null && _t !== cellMagnet.startSeq && window.restampHistoryTop?.(_t))) window.pushHistory?.('칸 자석'); }
     /* 현빈 13038 85(대성 261207 (가)) — 칸 → 칸 밖에 놓였으면 그 순간 그려진 너비를 px 로(높이는 이미 px) · 칸 안 동안 저장값 손 0(C26·T5)
@@ -843,6 +855,16 @@ function _settleFlowTextFrame(tf, block) {
   tf.dataset.offsetX = String(left); tf.dataset.offsetY = String(top);
   return { left, top };
 }
+
+/* #385 — 고른 블럭을 다른 섹션에 놓은 뒤 «고른 섹션» 표시가 옛 섹션에 남아 ⌘D·붙여넣기(getSelectedSection = 첫 .section-block.selected)가 옛 섹션에 사본을 냈다.
+   놓기 끝(흐름 dragend · 떠 있는 끌기 onUp)에 그 블럭 섹션을 고르고, 고른 것이 하나도 안 남은 섹션만 표시를 걷는다(여러 섹션에 걸친 고름은 그대로) */
+export function syncSelectedSectionTo(el) {
+  const sec = el?.isConnected && el.closest('.section-block');
+  if (!sec || !(el.classList.contains('selected') || el.querySelector('.selected'))) return;
+  document.querySelectorAll('#canvas .section-block.selected').forEach((s) => { if (s !== sec && !s.querySelector('.selected')) { s.classList.remove('selected', 'multi-selected'); window.multiSel?.sections?.delete(s); } });   // 네갭 짚음 — 섹션 섞임 고름(multiSel) 모델도 같이
+  sec.classList.add('selected');
+}
+if (typeof window !== 'undefined') window.syncSelectedSectionTo = syncSelectedSectionTo;
 
 function bindBlock(block) {
   if (block._blockBound) return;
@@ -4143,7 +4165,7 @@ function bindFrameDropZone(ss) {
     const _pressedFrame = e.target.closest('.frame-block');
     if (!isInnerBlock && _pressedFrame && _pressedFrame !== ss && _pressedFrame._absCellDrag && _pressedFrame.style.position === 'absolute' && _pressedFrame.dataset.overlayBlock !== 'true' && ss.dataset.group !== 'true') {   // 그룹은 빼다 — 그룹 자식 위 끌기는 그룹을 옮긴다
       ss.setAttribute('draggable', 'false');
-      _onPressEnd(() => ss.setAttribute('draggable', ss.style.position === 'absolute' ? 'false' : 'true'));   // absolute 부모는 HTML5 끌기를 안 쓴다(js/CLAUDE.md)
+      _onPressEnd(() => ss.setAttribute('draggable', ss.style.position === 'absolute' || ss.dataset.sldCell === '1' ? 'false' : 'true'));   // absolute 부모는 HTML5 끌기를 안 쓴다(js/CLAUDE.md) · #320 슬라이드 칸도(_bindFrameOwnDrag 값 · 되켜면 편집 중 글 끌어 고르기가 칸 끌기로 먹혀 고름 접힘)
       return;
     }
     /* 스택 변환이 패딩을 gap 블럭으로 바꿔 프레임 면을 덮는다 ⇒ 고르지 않은 직속 gap 은 프레임 면으로 친다(S6 새 발견 ⑤). gap 자신의 draggable 은 bindBlock 의 gap 갈래 mousedown 이 끈다. */
@@ -4153,7 +4175,7 @@ function bindFrameDropZone(ss) {
     if (isInnerBlock && !_flowShapeWrapper && !_gapAsSurface) {
       // 자식 블록 드래그 중엔 프레임 drag 비활성
       ss.setAttribute('draggable', 'false');
-      _onPressEnd(() => ss.setAttribute('draggable', ss.style.position === 'absolute' ? 'false' : 'true'));   // 위 갈래와 같다
+      _onPressEnd(() => ss.setAttribute('draggable', ss.style.position === 'absolute' || ss.dataset.sldCell === '1' ? 'false' : 'true'));   // 위 갈래와 같다
       return;
     }
     /* ★보조키(⇧/⌘/^)는 «다중선택» 제스처다 — pointerdown 이 손대면 안 된다 (2026-09-21 T-091).

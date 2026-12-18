@@ -741,7 +741,7 @@ async function goHome() {
      편집이나 대체를 잃었다(RENDERER-LOAD-SAVE-ROUNDTRIP-FIVE-LEFT-01). */
   const _lineEnd = Date.now() + 60000;
   while ((_isSavingToFile || _pendingSaves.size) && Date.now() < _lineEnd) await new Promise(r => setTimeout(r, 25));
-  window.saveTabState();
+  window.saveTabState({ home: true });   // #368 — 홈에 있음 = activeId null
   if (warnedPendingVideo) await new Promise(r => setTimeout(r, 900));
   window.location.href = 'pages/projects.html';
 }
@@ -1610,7 +1610,7 @@ function rebindAll(opts = {}) {
       sec.style.backgroundImage = `url(${sec.dataset.bgImg})`;
       sec.style.backgroundSize = sec.dataset.bgSize || 'cover';
       sec.style.backgroundPosition = sec.dataset.bgPos || 'center';
-      sec.style.backgroundRepeat = 'no-repeat';
+      sec.style.backgroundRepeat = sec.dataset.bgRepeat || 'no-repeat';   // #374
     }
     if (!sec._secClickBound) {
       sec._secClickBound = true;

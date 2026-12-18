@@ -74,7 +74,9 @@ const EXC_SEL = FOCUS_TAKING_EXCEPTIONS.map(e => e.sel).join(', ');
  *  ⛔줄을 더하기 전에: 그 블럭의 패널 적용이 글자칸을 다시 그리지 않는가? */
 /*  ★1013t1B1② — `:not(.ln-row > *)`: 말풍선은 .text-block 이지만 «줄 모드» 줄 글자칸(line-host)은 진실이 dataset 이고 패널 적용이
  *    블럭을 다시 그린다(위 ⛔ 그대로) ⇒ 붙잡지 않고 그리드 줄처럼 세운다(laurel·챗·비교 줄과 같은 길 · RETAIN 의 .ln-row). */
-export const KEEP_FOCUS_HOST_SEL = '.text-block [contenteditable="true"]:not(.ln-row > *), .table-block [contenteditable="true"]';
+/*  ★#236(지디 판 261216 · 아이콘 텍스트 = «글 블럭 + 옆 아이콘 칸») — `.icon-text-block` 글칸도 진실이 DOM(저장 = 구역 HTML · 패널 적용이 글칸을 다시 안 그림)이라
+ *    글 블럭과 같이 붙잡고 든다 ⇒ 패널 굵게·색·크기가 «고른 글자만». 옛 판은 둘 다 밖이라 단추 누름 blur 가 저장 선택을 버려 글 통째에 갔다. */
+export const KEEP_FOCUS_HOST_SEL = '.text-block [contenteditable="true"]:not(.ln-row > *), .table-block [contenteditable="true"], .icon-text-block [contenteditable="true"]';
 /** 「패널로 가는 blur」 뒤에도 저장 선택을 «들고 있는» 글자칸 — 패널 값이 그 글자에 다시 쓰이는 표면.
  *  KEEP_FOCUS 칸(텍스트블럭·표 칸) + 그리드 줄(세워 둠) + 모달 슬롯(다시 그린 뒤 옮겨 단다 — T7).
  *  ⛔여기 없는 표면(채팅·배너2·카드 …)은 blur 가 곧 «진짜 편집 종료»라 저장 선택·하이라이트를 버린다(적대QA ⑥). */
@@ -88,7 +90,7 @@ export const KEEP_FOCUS_HOST_SEL = '.text-block [contenteditable="true"]:not(.ln
  *    ⛔블럭 꼴(.annotation-block)로 넓히지 않았다 — 라벨 ★하나만 글자칸이다. */
 /*  ★372(현빈 12173③) — `.quote-block` = 인용구 글. 진실이 dataset(`text`·`textHtml`)이라 KEEP_FOCUS 는 ★아니고(위 ⛔ 그대로),
  *    blur 가 편집을 커밋해 다시 그려도 ★모달과 같이 저장 선택을 오프셋으로 옮겨 단다 ⇒ 패널 H 가 «고른 글자만» 칠한다(prop-quote.js). */
-export const RETAIN_ON_PANEL_BLUR_SEL = '.text-block, .table-block, .grid-block, .modal-block, .ln-row, .annot-label, .quote-block';
+export const RETAIN_ON_PANEL_BLUR_SEL = '.text-block, .table-block, .grid-block, .modal-block, .ln-row, .annot-label, .quote-block, .icon-text-block';
 const _el = (n) => (n && n.nodeType === 1 ? n : n && n.parentElement) || null;
 export function isInPanelSurface(node) {
   const e = _el(node);
