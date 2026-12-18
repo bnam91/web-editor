@@ -1,7 +1,7 @@
 /* paste-flow-offscreen-select-383-f3 — #383 PASTE-FLOW-OFFSCREEN-NOT-SELECTED-01(갈래 A · 잠정 0.9.16 후보 · 탑 판 261219 «train 에서 보통 블럭 복사·붙이기로» · 빨 손 f3 · 고칠 손 f9 · 앱 0 · 바탕 train 21e3e2f82 · 근거 미카사 mikasa/r253b-005ec0cfd QA-r253b(칸 길 = 갈래 B 따로))
  *   원문(미카사 실앱): 섹션 고른 채 붙이기 = 붙은 것이 섹션 흐름 끝쪽(화면 밖 · top 2944 · 화면 44~900)에 들어가고 고름도 안 옮겨 감 · Figma = 붙인 것 고름 + 보이게 굴림
  *   장면: 긴 섹션(맨 위 글 T1 + 키 큰 갭 넷 600 = 흐름 끝이 화면 밖) · T1 고름 → 앱 copySelected → 그 섹션 고름 → 앱 pasteClipboard(진짜 ⌘V 0)
- *   P1 [빨] 붙인 새 글 블럭 = 캔버스 보이는 자리 안(일부라도) · P2 [빨] 골라짐(.selected · 패널 머리 #rp-block-id-badge = 새 id 또는 그 글 틀 id)
+ *   P1 [빨] 붙인 새 글 블럭 = 캔버스 보이는 자리 안(일부라도) · P2 [빨] 골라짐(.selected · 패널 머리 .prop-block-id[data-copy-id] = 새 id 또는 그 글 틀 id · #383 P2 자 결함 고침: 옛 #rp-block-id-badge = DOM 에 없는 요소(grid-block.js 주석 · 실측 2026-10-07))
  *   PC [지킴] 짧은 섹션(갭 0 · 붙일 자리 화면 안) = 같은 붙이기에 캔버스 스크롤 0(이미 보이면 안 굴림)
  *   고정 대기 0(rAF)
  */
@@ -35,15 +35,16 @@ async function run(page, gaps) {
     const wrap = document.getElementById('canvas-wrap'), wr = wrap.getBoundingClientRect();
     const nw = [...document.querySelectorAll('#canvas .text-block')].filter((e) => !window.__383.texts.includes(e.id));
     const t = nw[0], fr = t?.getBoundingClientRect(), tf = t?.closest('.frame-block[data-text-frame]');
-    const badge = (document.getElementById('rp-block-id-badge')?.textContent || '').trim();
+    const bEl = document.querySelector('#panel-right .prop-block-id[data-copy-id]'), hasBadge = !!bEl, badge = bEl?.getAttribute('data-copy-id') || '';   // #383 P2 자 결함 — 없는 #rp-block-id-badge 대신 패널 머리 id 칸(뜻 같음)
     return { n: nw.length, visible: !!fr && fr.bottom > wr.top && fr.top < wr.bottom, top: fr ? Math.round(fr.top) : null, view: [Math.round(wr.top), Math.round(wr.bottom)],
-      selected: !!t && (t.classList.contains('selected') || !!tf?.classList.contains('selected')), badge, badgeIsNew: !!t && (badge === t.id || badge === tf?.id), scrolled: wrap.scrollTop - s0 };
+      selected: !!t && (t.classList.contains('selected') || !!tf?.classList.contains('selected')), hasBadge, badge, badgeIsNew: !!t && (badge === t.id || badge === tf?.id), scrolled: wrap.scrollTop - s0 };
   }, r.s0);
   return { errs, out };
 }
 test('P1·P2 [빨] #383 섹션 고른 채 붙이기(흐름 끝 화면 밖) = 붙인 블럭 화면 안 · 골라짐 · 패널 머리 새 id', async ({ page }) => {
   const { errs, out } = await run(page, 4);
   expect(out.n, `[전제] 새 글 블럭 하나(${JSON.stringify(out)})`).toBe(1);
+  expect(out.hasBadge, '[전제] 패널 머리 .prop-block-id[data-copy-id] 있음').toBe(true);
   expect({ visible: out.visible, selected: out.selected, badgeIsNew: out.badgeIsNew }, `#383 붙인 블럭 top ${out.top} · 보이는 자리 ${out.view} · 패널 머리 ${out.badge}`).toEqual({ visible: true, selected: true, badgeIsNew: true });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
