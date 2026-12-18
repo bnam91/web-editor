@@ -1527,8 +1527,8 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 .table-block[data-style="colored"][data-show-v-lines="true"] .tb-table td:not(:last-child) {
   border-right: var(--tbl-vline-w, 1px) solid var(--tbl-line-color) !important;
 }
-/* 외곽 좌우 — table 자체 border · 378 샤샤 고칠 것 1: 키 없음 = 켬(패널·Figma 와 같은 뜻 · _tblEdgesOn) — 옛: 명시 "true" 만 → 세로선이 안 선만 그리게 된 뒤 키 없는 옛 colored 표의 바깥 좌우가 사라짐 */
-.table-block[data-style="colored"]:not([data-show-outer-x="false"]) .tb-table {
+/* 외곽 좌우 — table 자체 border · 명시 "true" 만 그림(378 ⓒ 지디 판 · 옛 문서 무변 이김: colored + 키 없음 = 바깥 좌우 끔 — 패널 _tblEdgesOn·Figma export 도 같은 뜻) */
+.table-block[data-style="colored"][data-show-outer-x="true"] .tb-table {
   border-left: var(--tbl-outer-w, 1px) solid var(--tbl-line-color) !important;
   border-right: var(--tbl-outer-w, 1px) solid var(--tbl-line-color) !important;
 }
