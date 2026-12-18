@@ -5,6 +5,7 @@
 import { wireLayoutSection } from './_layout-section.js';
 import { wireNumberScrub, setFieldOff, setCtlOff } from './_helpers.js';   // #181 아이콘 세로 숫자 칸 끌기
 import { wireAppearanceSection } from './_appearance-section.js';
+import { wireLeadMark, applyLeadMark } from '../blocks/lead-mark.js';   // #234 앞 머리표
 import { wireHexText, parseHex6, formatHex6 } from './color-picker.js';   // 282 — 색 코드 칸 배선 한 자리(color-hex-wiring-ssot A)   // A4 Opacity(C3)   // 표준 Layout(C3 · 아이콘 크기 한 칸 · Gap 슬롯)
 
 /** ★가로 정렬 낱말 → 세로 flex 자식의 align-self — ★★이 사상표의 ★유일한 자리 (t7-03 · 2026-10-26 S3 · 지디 처방 ⒝).
@@ -137,6 +138,12 @@ export function wireAlignSection({ tb, ctx, propPanel, isIconText }) {
   /* ★S3V — 「방향」 가로/세로. 쓰기 = js/block-factory.js setIconTextDirection «한 곳»(MCP 와 같은 길).
      ★적용 «먼저» → pushHistory(이 파일 정렬 단추와 같은 순서 — tests/unit/prop-push-after PA-1). 같은 방향이면 false = 이력 칸 0.
      패널을 다시 그린다 — 정렬 단추 active 는 방향마다 읽는 키가 다르다(prop-text.js currentAlign). */
+  /* #234 — 앞 머리표(아이콘 | 도형) · 키 = 블럭 data-lead-*(없음 = 옛) · 이력 = 적용 뒤 한 칸 */
+  if (isIconText) wireLeadMark('itb', {
+    set: (patch) => { for (const [k, v] of Object.entries(patch)) { if (v == null) delete tb.dataset[k]; else tb.dataset[k] = v; } applyLeadMark(tb); },
+    commit: () => { window.pushHistory?.('Icon Text 머리표'); window.scheduleAutoSave?.(); },
+    rerender: () => window.showTextProperties?.(tb),
+  });
   if (isIconText) {
     propPanel.querySelectorAll('#itb-dir-group .prop-align-btn[data-dir]').forEach(btn => {
       btn.addEventListener('click', () => {

@@ -1,0 +1,69 @@
+/* lead-mark.js — #234·#241(지디 판 · 현빈 보기용 가지 tp/0915-lead-mark) «앞 머리표: 아이콘 | 도형» 공용 부품.
+ *   아이콘 텍스트 블럭 앞(#234) · 카드 블럭 라벨 앞(#241)이 같은 그림·같은 패널 줄을 쓴다.
+ *   도형 그림 = 쉐이프 블럭 것 그대로(block-factory SHAPE_DEFS·_shapeInnerSVG · 별 = shape-star starPoints).
+ *   키(블럭 data-* · 카드는 JSON lead{} 같은 이름): lead-kind 'shape'(없음 = 아이콘 = 옛 바이트) · lead-shape · lead-color · lead-star-n · lead-star-inner.
+ *   ⛔옛 아이콘 svg 는 지우지 않는다 — 도형일 때 CSS 가 가린다(아이콘으로 돌리면 그대로). 크기 = 호스트의 아이콘 크기 칸 그대로. */
+import { SHAPE_DEFS, _shapeInnerSVG } from '../block-factory.js';
+import { starPoints, clampStarN, clampStarInner, STAR_MIN, STAR_MAX, STAR_INNER_MIN, STAR_INNER_MAX, STAR_DEFAULT, STAR_INNER_DISPLAY } from '../shape-star.js';
+import { layoutSlotNumberHTML, wireLayoutSection } from '../props/_layout-section.js';
+import { colorFieldHTML, wireColorField } from '../props/color-picker.js';
+
+export const LEAD_SHAPES = Object.freeze([['rectangle', 'Rectangle'], ['ellipse', 'Ellipse'], ['polygon', 'Triangle'], ['star', 'Star']]);
+export const LEAD_COLOR_DEFAULT = '#888888';
+const _shapeOk = (s) => (LEAD_SHAPES.some(([k]) => k === s) ? s : 'rectangle');
+
+/** 키 묶음 읽기 — o = dataset 또는 카드 lead{}(같은 이름 camelCase) */
+export function leadOf(o) {
+  const d = o || {};
+  return { kind: d.leadKind === 'shape' ? 'shape' : 'icon', shape: _shapeOk(d.leadShape), color: d.leadColor || LEAD_COLOR_DEFAULT,
+    starN: clampStarN(d.leadStarN ?? STAR_DEFAULT), starInner: clampStarInner(d.leadStarInner) };
+}
+
+/** 도형 머리표 svg 글(kind 가 shape 일 때만 쓴다) */
+export function leadMarkSVG(o) {
+  const L = leadOf(o), def = SHAPE_DEFS[L.shape];
+  const inner = L.shape === 'star' ? `<polygon points="${starPoints(L.starN, L.starInner)}"/>` : _shapeInnerSVG(L.shape, 0);
+  return `<svg class="lead-mark" viewBox="${def.vb}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="color:${L.color};fill:currentColor;stroke:none">${inner}</svg>`;
+}
+
+/** 아이콘 텍스트 블럭(#234) — .itb-icon 안 .lead-mark 를 키대로 다시 놓음(아이콘이면 걷음) */
+export function applyLeadMark(block) {
+  const slot = block?.querySelector?.(':scope > .itb-icon');
+  if (!slot) return;
+  slot.querySelector(':scope > .lead-mark')?.remove();
+  if (block.dataset.leadKind === 'shape') slot.insertAdjacentHTML('beforeend', leadMarkSVG(block.dataset));
+}
+
+/** 패널 줄 — p = id 접두(itb · cvb-card-0 …) · o = dataset/lead{} */
+export function leadMarkRowHTML(p, o) {
+  const L = leadOf(o), on = (k) => (L.kind === k ? ' active" aria-pressed="true' : '" aria-pressed="false');
+  return `
+      <div class="prop-row" data-lead-row="${p}">
+        <span class="prop-label">머리표</span>
+        <div class="prop-type-group" role="group" aria-label="Lead mark">
+          <button type="button" class="prop-type-btn${on('icon')}" id="${p}-lead-icon">Icon</button>
+          <button type="button" class="prop-type-btn${on('shape')}" id="${p}-lead-shape-btn">Shape</button>
+        </div>
+      </div>${L.kind !== 'shape' ? '' : `
+      <div class="prop-row">
+        <span class="prop-label">모양</span>
+        <select class="prop-select" id="${p}-lead-shape" style="flex:1">${LEAD_SHAPES.map(([k, t]) => `<option value="${k}"${L.shape === k ? ' selected' : ''}>${t}</option>`).join('')}</select>
+      </div>
+      <div class="prop-color-row"><span class="prop-label">도형 색</span>${colorFieldHTML({ idPrefix: `${p}-lead-color`, hex: L.color })}</div>${L.shape !== 'star' ? '' : `
+      ${layoutSlotNumberHTML({ id: `${p}-lead-star-n`, label: '꼭짓점', value: L.starN, min: STAR_MIN, max: STAR_MAX })}
+      ${layoutSlotNumberHTML({ id: `${p}-lead-star-inner`, label: '안쪽', value: L.starInner ?? STAR_INNER_DISPLAY, min: STAR_INNER_MIN, max: STAR_INNER_MAX })}`}`}`;
+}
+
+/** 배선 — set(patch) = 키 쓰기 + 그림 다시(호스트 몫) · rerender() = 패널 다시(줄이 바뀔 때) · commit() = 이력·저장 */
+export function wireLeadMark(p, { set, rerender, commit }) {
+  const $ = (id) => document.getElementById(id);
+  $(`${p}-lead-icon`)?.addEventListener('click', () => { set({ leadKind: null }); commit(); rerender(); });
+  $(`${p}-lead-shape-btn`)?.addEventListener('click', () => { set({ leadKind: 'shape' }); commit(); rerender(); });
+  $(`${p}-lead-shape`)?.addEventListener('change', (e) => { set({ leadShape: e.target.value }); commit(); rerender(); });
+  if ($(`${p}-lead-color-hex`)) wireColorField(`${p}-lead-color`, { onApply: (c) => set({ leadColor: c }), onCommit: commit });
+  for (const [k, id, min, max] of [['leadStarN', 'star-n', STAR_MIN, STAR_MAX], ['leadStarInner', 'star-inner', STAR_INNER_MIN, STAR_INNER_MAX]]) {
+    if ($(`${p}-lead-${id}`)) wireLayoutSection({ commit, w: { numberId: `${p}-lead-${id}`, min, max, apply: (v) => set({ [k]: String(v) }) } });
+  }
+}
+
+if (typeof window !== 'undefined') window.leadMarkRowHTML = leadMarkRowHTML;   // 텍스트 패널 템플릿(import 0 · 유닛 하네스가 import 줄을 벗김)이 부르는 다리
