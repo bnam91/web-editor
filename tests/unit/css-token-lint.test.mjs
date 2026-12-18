@@ -240,7 +240,7 @@ test('산 레포에서도 돈다 — 명부가 비거나 표가 비면 HARNESS �
  */
 const SUBSTITUTIONS = [
   { file: 'css/editor-blocks.css', token: '--ui-fs-20', was: '20px', what: '#grd-plus-layer > .grd-add-btn font-size' },
-  { file: 'css/editor-graph.css', token: '--ui-row-gap', was: '4px', what: '.grb-data-item gap' },
+  { file: 'css/editor-graph.css', token: '--ui-space-1', was: '4px', what: '.grb-data-item gap' },   // ★기대 바뀜(#180 · f8): 줄 안 gap 은 --ui-space-1 로 옮김(값 4 그대로) · --ui-row-gap = 줄 사이 6
   { file: 'css/editor-panels.css', token: '--ui-radius-md', was: '6px', what: '#rp-height-total border-radius' },
   { file: 'css/editor-props.css', token: '--ui-fs-9', was: '9px', what: '.fxpart-chip-del font-size' },
   /* ★이 자가 ★처음 찾아낸 제품 결함을 고친 자리 — `var(--ui-fs-11, 11px)` ★8곳.

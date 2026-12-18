@@ -5,7 +5,7 @@
  * 음성: 프레임 밖 섹션 자리에 놓으면 섹션 흐름에 남는다 · 대조: 프레임 안 글자를 섹션으로 끌어내기(t2-09 길) 그대로.
  * 장면 준비만 evaluate — 끌기는 진짜 마우스(HTML5 끌기는 크로미움이 마우스로 일으킨다). 고정 대기 없음. */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const FR = '.frame-block:not([data-text-frame])';
 const STEPS = 12;
@@ -66,7 +66,9 @@ async function drag(page, x, y, tgt) {
   for (let i = 1; i <= STEPS; i++) { await page.mouse.move(x0 + (tx - x0) * i / STEPS, y0 + (ty - y0) * i / STEPS); await raf(page); }
   await page.mouse.up(); await raf(page);
 }
-async function pickAndDrag(page, tgt) { const s = await state(page); await page.mouse.click(s.cx, s.gy); await raf(page); const s2 = await state(page); await drag(page, s2.cx, s2.gy, tgt); }
+/* #39 누름 자리 = waitStableRect(center) 로 글([data-mk])이 멈춘 뒤 state 로 잰다(누름 점 셈은 그대로 — cx 는 단위 · gy 는 글 위+4) */
+const pressState = async (page) => { await waitStableRect(page, '#canvas [data-mk]', { center: true }); return state(page); };
+async function pickAndDrag(page, tgt) { const s = await pressState(page); await page.mouse.click(s.cx, s.gy); await raf(page); const s2 = await pressState(page); await drag(page, s2.cx, s2.gy, tgt); }
 /* 섹션 안 · 어느 프레임 밖 자리 = 섹션 첫 갭 */
 const secSpot = (page) => page.evaluate(() => { const g = document.querySelector('#canvas .section-block .section-inner > .gap-block'); const r = g.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
 
@@ -161,9 +163,9 @@ test.describe('음성·대조', () => {
     const S0 = await ser(page);   // ⚠️ser 는 고른 것을 푼다 — 고르기 «전»에 찍는다
     await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; window._enteredFrame = null; });
     const isSel = () => page.evaluate(() => document.querySelector('#canvas [data-mk]').classList.contains('selected'));
-    for (let i = 0; i < 6 && !(await isSel()); i++) { const w = await state(page); await page.mouse.dblclick(w.cx, (w.t + w.b) / 2); await raf(page); }
+    for (let i = 0; i < 6 && !(await isSel()); i++) { const w = await pressState(page); await page.mouse.dblclick(w.cx, (w.t + w.b) / 2); await raf(page); }
     expect(await isSel(), '[전제] 고르기').toBe(true);
-    const w = await state(page);
+    const w = await pressState(page);
     const g = await secSpot(page); const y0 = (w.t + w.b) / 2;
     await page.mouse.move(w.cx, y0); await page.mouse.down();
     for (let i = 1; i <= STEPS; i++) { await page.mouse.move(w.cx + (g.x - w.cx) * i / STEPS, y0 + (g.y - y0) * i / STEPS); await raf(page); }

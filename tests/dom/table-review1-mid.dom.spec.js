@@ -6,7 +6,7 @@
  *   M6-1 [⑥] 옛 «그림 행» 칸 = Figma JSON 칸에 img 키 없음
  * ⛔고정 대기 0. 실행: npx playwright test --config=tests/dom/playwright.dom.config.js table-review1-mid --workers=1 */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const IMG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 const DATA = { headers: ['가', '나', '다', '라'], rows: [['A', '1', 'x', 'p'], ['B', '2', 'y', 'q']] };
@@ -23,8 +23,8 @@ async function setup(page) {
 }
 const raf2 = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 async function wheelOn(page, sel, dy) {
-  const r = await page.evaluate((s) => { const e = document.querySelector(s).getBoundingClientRect(); return { x: e.left + e.width / 2, y: e.top + e.height / 2 }; }, sel);
-  await page.mouse.move(r.x, r.y); await page.mouse.wheel(0, dy); await raf2(page);
+  const r = await waitStableRect(page, sel, { center: true });   // #39 누름 자리 = waitStableRect(center)
+  await page.mouse.move(r.cx, r.cy); await page.mouse.wheel(0, dy); await raf2(page);
 }
 
 test('M3-1 [③] 칸 그림 cover 에서 축소 휠 = cover 그대로 · 기록 0', async ({ page }) => {

@@ -7,7 +7,7 @@
  *   P  실측(판정 재료 · 단언 0): 꾸밈 줄 B·I 누름 → 곡선 글(svg text) font-weight / font-style 이 바뀌나 · 다시 고름 뒤 남나 → 먹으면 보임 · 안 먹으면 흐림
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRectOrNull } = require('./_root-harness.js');
 const { rpTab, showComp } = require('./_comp-tab.js');   // 차례 5 Component 틀 공용 도우미(Design 숨음 + Component 보이고 눌림 · 지디 C7 조건)
 test.describe.configure({ mode: 'serial' });
 
@@ -60,7 +60,7 @@ test('L1·L2·L3 라이너 Typography — 자리 · 배선 · 흐림', async ({ 
     /* ★기대 바뀜(차례 5 · pos f41843736 · 12829): 글자크기 끌기 = Curve(special) = Component — Design 숨음 + Component 보이고 눌림 단언 뒤 끌기 · 자간 = Typography(Design) 그대로 */
     await tab(page, k);
     expect(await page.evaluate(([h]) => { const e = document.querySelector(h), ty = document.querySelector('#panel-right .prop-section[data-sec="typography"]'); return !!e && !!ty && ty.contains(e) && e.getClientRects().length > 0 && document.querySelector('#panel-right .panel-body')?.getAttribute('data-rp-view') !== 'component'; }, [h]), `★${h} — Design 보기 Typography 안에 보임(옛 «Design 숨음» 그물 자리 · typo-liner)`).toBe(true);
-    const box = await page.evaluate(([h, home]) => { const e = document.querySelector(h), ty = document.querySelector('#panel-right ' + home); if (!e || !ty || !ty.contains(e) || !e.getClientRects().length) return null; e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }, [h, home]);
+    const box = (await page.evaluate(([h, home]) => { const e = document.querySelector(h), ty = document.querySelector('#panel-right ' + home); return !!e && !!ty && ty.contains(e) && !!e.getClientRects().length; }, [h, home])) ? await waitStableRectOrNull(page, h, { center: true }).then((r) => r && [r.cx, r.cy]) : null;   // #39 누름 자리 = waitStableRect(center)
     if (!box) { bad.push(`L4 끌기 손잡이 없음(${home} 안 · ${k} 탭에서 보임) ${h}`); continue; }
     const v0 = await page.evaluate((n) => +document.querySelector(n).value, n);
     await page.mouse.move(box[0], box[1]); await page.mouse.down(); await page.mouse.move(box[0] + 5, box[1], { steps: 5 }); await page.mouse.up();
