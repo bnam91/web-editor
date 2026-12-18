@@ -148,7 +148,8 @@ const inner = (page) => page.evaluate(() => { const T = document.querySelector('
   const r1 = T.querySelectorAll('tbody tr:first-child > td'), r2 = T.querySelectorAll('tbody tr:nth-child(2) > td');
   let fig = 'no-node'; const walk = (n) => { if (!n || typeof n !== 'object') return; if (n.type === 'table' && n.id === 'tP') { fig = { h: n.showHLines, v: n.showVLines }; return; } Object.values(n).forEach(walk); };
   walk(window.buildFigmaExportJSON(null));
-  return { h: Math.max(w(r1[1], 'Bottom'), w(r2[1], 'Top')), v: Math.max(w(r1[0], 'Right'), w(r1[1], 'Left')), fig }; });
+  /* pos 짚음(261219): colored 안 가로선 = tr border-bottom(editor-blocks.css [data-show-h-lines=true] .tb-table tr · border-collapse) · td = 0 고정 → 첫 tbody tr 도 잼 · 세로선 v = td 그대로 */
+  return { h: Math.max(w(T.querySelector('tbody tr:first-child'), 'Bottom'), w(r1[1], 'Bottom'), w(r2[1], 'Top')), v: Math.max(w(r1[0], 'Right'), w(r1[1], 'Left')), fig }; });
 const panel4 = (page) => page.evaluate(() => ['top', 'bottom', 'inner-h', 'inner-v'].map((e) => document.querySelector(`#panel-right [data-stroke-edge="${e}"]`)?.getAttribute('aria-pressed') ?? 'none'));
 test('O5 ★#378 ⓐ 옛 colored(키 없음) = 패널 위·아래·안 가로·안 세로 넷 다 끔 = 그려진 선 0 · Figma 같은 뜻 · All 누른 뒤만 켬', async ({ page }) => {
   const errs = await scene(page, 'colored', true);
