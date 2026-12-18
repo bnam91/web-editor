@@ -217,7 +217,7 @@ test('T1 (라) 합계 — 우측 패널 ★맨 위 · 섹션 높이의 합 · .p
   expect(r.parts, `섹션별 = ${r.parts.join('+')}`).toEqual([300, 140]);
   expect(r.val, `합계 표시=${r.val} · 파생=${r.derived}`).toBe('440px');
   expect(r.derived).toBe(440);
-  expect(r.count).toBe('섹션 2');
+  expect(r.count).toBe('2 sections');   // ★기대 바뀜(총높이 꼬리 영어 · 탑·지디 261219 · s0fill 고침 dd47ba475 · 옛 «섹션 N»)
   expect(r.inPanelBody, '합계가 .panel-body 안이면 선택이 바뀔 때 지워진다').toBe(false);
   expect(r.beforeHeader, '합계는 「Properties」 머리 ★위(= 패널 맨 위)여야 한다').toBe(true);
 
@@ -312,7 +312,7 @@ test('U3 갱신 — 섹션 ★삭제하면 합계가 줄어든다', async ({ pag
     n: document.querySelectorAll('.section-height-badge').length,
   }));
   expect(r.total).toBe('300px');
-  expect(r.count).toBe('섹션 1');
+  expect(r.count).toBe('1 section');   // ★기대 바뀜(총높이 꼬리 영어 · 탑·지디 261219 · s0fill 고침 dd47ba475 · 옛 «섹션 N»)
   expect(r.n).toBe(1);
 
   /* ★섹션을 ★전부 지우면 띠가 ★빈다 — CSS `#rp-height-total:empty{display:none}` 이 ★걸리는 조건.
@@ -542,7 +542,7 @@ test('N2 ★저장 → ★재기동 → 다시 열기 — 배지와 합계가 �
   expect(after.badges, `다시 연 뒤 배지 = ${JSON.stringify(after.badges)}`).toEqual(['300px', '140px']);
   expect(after.dup, `섹션마다 배지 1개여야 한다 — 실제 ${after.dup.join(',')}`).toEqual([1, 1]);
   expect(after.total, `다시 연 뒤 합계 = ${after.total}`).toBe('440px');
-  expect(after.count).toBe('섹션 2');
+  expect(after.count).toBe('2 sections');   // ★기대 바뀜(총높이 꼬리 영어 · 탑·지디 261219 · s0fill 고침 dd47ba475 · 옛 «섹션 N»)
 });
 const readBoxesAtZoom = (page, z) => page.evaluate((zz) => {
   const sc = document.getElementById('canvas-scaler');
