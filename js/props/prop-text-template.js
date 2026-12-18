@@ -243,7 +243,7 @@ ${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세�
         ${bubbleBgColorHtml || ''}
       </div>`;
   /* 238 — 말풍선 radius 새 키 = 블럭 인라인 --bubble-r · 없으면 지금 값 22 */
-  const _bubbleR = isSpeechBubble ? (parseInt(tb.style.getPropertyValue('--bubble-r'), 10) || 22) : 0;
+  const _bubbleR = isSpeechBubble ? (parseInt(tb?.style?.getPropertyValue?.('--bubble-r'), 10) || 22) : 0;
   const _bubble = !isSpeechBubble ? '' : `
       <div id="bubble-style-section">
         <div class="prop-row">
