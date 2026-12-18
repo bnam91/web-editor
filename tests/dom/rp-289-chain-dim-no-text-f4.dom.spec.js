@@ -14,7 +14,14 @@ const VIS = '#panel-right [data-align-text-chain]';
 const chains = (page) => page.evaluate((sel) => [...document.querySelectorAll(sel)].filter((x) => x.offsetParent).map((x) => ({ dis: x.getAttribute('aria-disabled'), title: x.getAttribute('title') || '' })), VIS);
 const onNow = (page) => page.evaluate(() => window.ALIGN_TEXT_CHAIN.on);
 const kids = (page) => page.evaluate(() => { const id = document.querySelector('#panel-right .prop-block-id[data-copy-id]')?.getAttribute('data-copy-id'); const b = id && document.getElementById(id); return b ? b.querySelectorAll('.text-block').length : -1; });
-async function clickFirst(page) { const h = await page.evaluateHandle((sel) => [...document.querySelectorAll(sel)].find((x) => x.offsetParent), VIS); await h.asElement().click({ force: true }); }   // 흐린 사슬(aria-disabled=true)도 진짜 누름 — Playwright 는 aria-disabled 를 «안 켜짐»으로 봐 30초 기다림(s0fill 85dad64bb R14) · 단언(누름 값 바꿈 0) 그대로
+const frames2 = (page) => page.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
+async function clickFirst(page) {   // 탑-b 판: force 0 · 점 임자 = 그 사슬(안) [전제] 뒤 page.mouse.click(점) — Playwright actionability 는 aria-disabled=true 를 «안 켜짐»으로 봐 기다림(가림 아님) · 덮개가 가리면 [전제] 빨 = 앱 몫
+  const pt = await page.evaluate((sel) => { const x = [...document.querySelectorAll(sel)].find((e) => e.offsetParent); if (!x) return null; x.scrollIntoView({ block: 'center' }); const r = x.getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + r.height / 2; const t = document.elementFromPoint(cx, cy);
+    return { x: cx, y: cy, own: !!t && (t === x || x.contains(t)), hit: t ? (t.id || String(t.className).slice(0, 40)) : null }; }, VIS);
+  expect(pt, '[전제] 보이는 사슬 있음').toBeTruthy();
+  expect(pt.own, `[전제] 누를 점 임자 = 사슬(안) · 지금 ${pt.hit}`).toBe(true);
+  await page.mouse.click(pt.x, pt.y); await frames2(page);
+}
 async function open(page, add, cls, child) {
   const errs = await openBlock(page, add, cls); await rpTab(page, 'design');
   if (child) {
