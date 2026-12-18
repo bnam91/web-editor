@@ -8,9 +8,10 @@ import { starPoints, clampStarN, clampStarInner, STAR_MIN, STAR_MAX, STAR_INNER_
 import { layoutSlotNumberHTML, wireLayoutSection } from '../props/_layout-section.js';
 import { colorFieldHTML, wireColorField } from '../props/color-picker.js';
 
-export const LEAD_SHAPES = Object.freeze([['rectangle', 'Rectangle'], ['ellipse', 'Ellipse'], ['polygon', 'Triangle'], ['star', 'Star']]);
+/* 키 값(사람 낱말) → 쉐이프 블럭 그림 이름(SHAPE_DEFS) */
+export const LEAD_SHAPES = Object.freeze([['square', 'Square', 'rectangle'], ['circle', 'Circle', 'ellipse'], ['triangle', 'Triangle', 'polygon'], ['star', 'Star', 'star']]);
 export const LEAD_COLOR_DEFAULT = '#888888';
-const _shapeOk = (s) => (LEAD_SHAPES.some(([k]) => k === s) ? s : 'rectangle');
+const _shapeOk = (s) => (LEAD_SHAPES.some(([k]) => k === s) ? s : 'square');
 
 /** 키 묶음 읽기 — o = dataset 또는 카드 lead{}(같은 이름 camelCase) */
 export function leadOf(o) {
@@ -21,8 +22,8 @@ export function leadOf(o) {
 
 /** 도형 머리표 svg 글(kind 가 shape 일 때만 쓴다) */
 export function leadMarkSVG(o) {
-  const L = leadOf(o), def = SHAPE_DEFS[L.shape];
-  const inner = L.shape === 'star' ? `<polygon points="${starPoints(L.starN, L.starInner)}"/>` : _shapeInnerSVG(L.shape, 0);
+  const L = leadOf(o), type = LEAD_SHAPES.find(([k]) => k === L.shape)[2], def = SHAPE_DEFS[type];
+  const inner = type === 'star' ? `<polygon points="${starPoints(L.starN, L.starInner)}"/>` : _shapeInnerSVG(type, 0);
   return `<svg class="lead-mark" viewBox="${def.vb}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="color:${L.color};fill:currentColor;stroke:none">${inner}</svg>`;
 }
 
@@ -47,7 +48,7 @@ export function leadMarkRowHTML(p, o) {
       </div>${L.kind !== 'shape' ? '' : `
       <div class="prop-row">
         <span class="prop-label">모양</span>
-        <select class="prop-select" id="${p}-lead-shape" style="flex:1">${LEAD_SHAPES.map(([k, t]) => `<option value="${k}"${L.shape === k ? ' selected' : ''}>${t}</option>`).join('')}</select>
+        <div class="prop-type-group" role="group" aria-label="Lead shape" id="${p}-lead-shape">${LEAD_SHAPES.map(([k, t]) => `<button type="button" class="prop-type-btn${L.shape === k ? ' active" aria-pressed="true' : '" aria-pressed="false'}" data-lead-shape="${k}">${t}</button>`).join('')}</div>
       </div>
       <div class="prop-color-row"><span class="prop-label">도형 색</span>${colorFieldHTML({ idPrefix: `${p}-lead-color`, hex: L.color })}</div>${L.shape !== 'star' ? '' : `
       ${layoutSlotNumberHTML({ id: `${p}-lead-star-n`, label: '꼭짓점', value: L.starN, min: STAR_MIN, max: STAR_MAX })}
@@ -57,9 +58,10 @@ export function leadMarkRowHTML(p, o) {
 /** 배선 — set(patch) = 키 쓰기 + 그림 다시(호스트 몫) · rerender() = 패널 다시(줄이 바뀔 때) · commit() = 이력·저장 */
 export function wireLeadMark(p, { set, rerender, commit }) {
   const $ = (id) => document.getElementById(id);
-  $(`${p}-lead-icon`)?.addEventListener('click', () => { set({ leadKind: null }); commit(); rerender(); });
-  $(`${p}-lead-shape-btn`)?.addEventListener('click', () => { set({ leadKind: 'shape' }); commit(); rerender(); });
-  $(`${p}-lead-shape`)?.addEventListener('change', (e) => { set({ leadShape: e.target.value }); commit(); rerender(); });
+  /* 아이콘 = 머리표 키 다 걷음(옛 바이트) · 도형 = 모양 키도 같이 씀(처음 = square) */
+  $(`${p}-lead-icon`)?.addEventListener('click', () => { set({ leadKind: null, leadShape: null, leadColor: null, leadStarN: null, leadStarInner: null }); commit(); rerender(); });
+  $(`${p}-lead-shape-btn`)?.addEventListener('click', (e) => { if (e.currentTarget.getAttribute('aria-pressed') === 'true') return; set({ leadKind: 'shape', leadShape: 'square' }); commit(); rerender(); });
+  $(`${p}-lead-shape`)?.querySelectorAll('[data-lead-shape]').forEach((b) => b.addEventListener('click', () => { set({ leadShape: b.dataset.leadShape }); commit(); rerender(); }));
   if ($(`${p}-lead-color-hex`)) wireColorField(`${p}-lead-color`, { onApply: (c) => set({ leadColor: c }), onCommit: commit });
   for (const [k, id, min, max] of [['leadStarN', 'star-n', STAR_MIN, STAR_MAX], ['leadStarInner', 'star-inner', STAR_INNER_MIN, STAR_INNER_MAX]]) {
     if ($(`${p}-lead-${id}`)) wireLayoutSection({ commit, w: { numberId: `${p}-lead-${id}`, min, max, apply: (v) => set({ [k]: String(v) }) } });
