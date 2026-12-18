@@ -171,7 +171,7 @@ test('R4b ★옛 문서 페이지 A(padY 32) 아이템 복사 → 페이지 B(pa
   expect(copied, `[전제] 합성 ⌘C = 스크래치 복사(_scratchCopiedMeta) · 진단 ${JSON.stringify(why)} · 콘솔 ${JSON.stringify(cerr.slice(-2))}`).toBe(true);
   await toPage(page, pg.p2, 'scB');
   const before = await page.evaluate(() => [...document.querySelectorAll('#canvas-scaler .scratch-item')].map((e) => e.dataset.scratchId));
-  await page.evaluate(async (PNG) => { const blob = await (await fetch(PNG)).blob(); const dt = new DataTransfer(); dt.items.add(new File([blob], 'a.png', { type: 'image/png' }));
+  await page.evaluate(async (PNG) => { const bin = atob(PNG.split(',')[1]); const blob = new Blob([Uint8Array.from(bin, (c) => c.charCodeAt(0))], { type: 'image/png' });   /* pos 청: 잼 CSP 가 data: fetch 막음(Failed to fetch) → atob */ const dt = new DataTransfer(); dt.items.add(new File([blob], 'a.png', { type: 'image/png' }));
     document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); }, PNG);   // 합성 붙여넣기(진짜 ⌘V 0)
   await page.waitForFunction((b) => [...document.querySelectorAll('#canvas-scaler .scratch-item')].some((e) => !b.includes(e.dataset.scratchId)), before);
   await frames2(page);
