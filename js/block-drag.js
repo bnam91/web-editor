@@ -850,7 +850,7 @@ function _settleFlowTextFrame(tf, block) {
 export function syncSelectedSectionTo(el) {
   const sec = el?.isConnected && el.closest('.section-block');
   if (!sec || !(el.classList.contains('selected') || el.querySelector('.selected'))) return;
-  document.querySelectorAll('#canvas .section-block.selected').forEach((s) => { if (s !== sec && !s.querySelector('.selected')) s.classList.remove('selected'); });
+  document.querySelectorAll('#canvas .section-block.selected').forEach((s) => { if (s !== sec && !s.querySelector('.selected')) { s.classList.remove('selected', 'multi-selected'); window.multiSel?.sections?.delete(s); } });   // 네갭 짚음 — 섹션 섞임 고름(multiSel) 모델도 같이
   sec.classList.add('selected');
 }
 if (typeof window !== 'undefined') window.syncSelectedSectionTo = syncSelectedSectionTo;
