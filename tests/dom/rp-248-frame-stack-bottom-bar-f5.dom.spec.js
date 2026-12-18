@@ -11,7 +11,7 @@ const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() 
 const D = 80;
 /* v2(첫 판 261216 22시 · 시험 탓 둘 고침 · 단언 걷음 0): ① 섹션 바 = 고른 섹션에만 보임(css) → selectSection 뒤 .section-bottom-handle 상자 가운데를 끎
    ② selectBlock 은 프레임을 못 고름 → 패널 꼴(selected + _activeFrame + showFrameProperties) + showHandlesFor ③ Free/Stack 칩 = 탭 열어 보이게(frame-inner-valign-stack-6-1 reveal 꼴) */
-const frameSel = (page, id) => page.evaluate((i) => { const f = document.getElementById(i); window.deselectAll(); f.classList.add('selected'); window._activeFrame = f; window.showFrameProperties(f); window.showHandlesFor?.(f); }, id);
+const frameSel = (page, id) => page.evaluate((i) => { const f = document.getElementById(i); window.deselectAll(); f.classList.add('selected'); window._activeFrame = f; window.showFrameProperties(f); window.hideFrameHandles?.(); window.showFrameHandles?.(f); }, id);   /* v5: showHandlesFor = 블럭 손잡이 길(프레임 크기 손잡이 0) → 프레임 손잡이 = showFrameHandles(같은 프레임이면 그냥 돌아가니 먼저 hide) */
 async function clickChip(page, sel, what) {
   const vis = () => page.evaluate((s) => { const e = document.querySelector(s); return !!e && e.checkVisibility({ visibilityProperty: true }) && e.getBoundingClientRect().width > 0; }, sel);
   expect(await page.locator(sel).count(), `[차림:${what}] ${sel} 있음`).toBeGreaterThan(0);
