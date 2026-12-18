@@ -63,8 +63,11 @@ export function noticeRatioRejected(raw, count) {
 export function bindSlider(slider, number, applyFn, opts = {}) {
   if (!slider || !number) return;
   const { min = 0, max = Infinity, autosave = true, history = true, allowEmpty = false } = opts;
+  /* #292 소수 step(0.1 등) = 그 자리까지 반올림(step 단위) — parseInt 는 28.1 → 28 로 잘랐다 · 정수 step·step 없음 = 옛 parseInt 그대로 */
+  const step = parseFloat(slider.step);
+  const dec = Number.isFinite(step) && step > 0 ? (String(slider.step).split('.')[1] || '').length : 0;
   const clamp = (raw) => {
-    const v = parseInt(raw);
+    const v = dec ? Number((Math.round(parseFloat(raw) / step) * step).toFixed(dec)) : parseInt(raw);
     if (Number.isNaN(v)) return min;
     return Math.min(max, Math.max(min, v));
   };
@@ -742,7 +745,7 @@ export function sliderRowHTML(label, sliderId, numberId, { min, max, step, value
   return `<div class="prop-row">
         <span class="prop-label">${label}</span>
         <input type="range" class="prop-slider" id="${sliderId}" min="${min}" max="${max}" step="${step}" value="${value}">
-        <input type="number" class="prop-number" id="${numberId}" min="${min}" max="${max}" value="${value}">
+        <input type="number" class="prop-number" id="${numberId}" min="${min}" max="${max}" step="${step}" value="${value}">
       </div>`;
 }
 
