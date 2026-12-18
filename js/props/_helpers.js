@@ -434,6 +434,9 @@ export const ALIGN_TEXT_CHAIN = { on: true };
 if (typeof window !== 'undefined') window.ALIGN_TEXT_CHAIN = ALIGN_TEXT_CHAIN;   // overlay-float 위임이 읽고 씀(그 파일은 window 로)
 /* 0.9.14.1(현빈 15545) — 담는 블럭·섹션 정렬 줄 끝 사슬 이름 · off = «나» 모드 흐림 */
 export const ALSO_ALIGN_TEXT = { label: 'Also align text', title: 'Also align text — horizontal align also sets Text alignment on text blocks (vertical stays separate)' };
+/* #289(지디 판 · LABEL-DISAMBIG TV37) — 글 없는 블럭 사슬 흐림 까닭 한 자리 · 칠하기 = overlay-float.js _paintChain(그린 뒤 한 곳) */
+export const ALIGN_TEXT_NOTEXT_WHY = "Can't change when the block has no text";
+if (typeof window !== 'undefined') window.ALIGN_TEXT_NOTEXT_WHY = ALIGN_TEXT_NOTEXT_WHY;
 export function _alignTextChainHTML({ label = ALSO_ALIGN_TEXT.label, title = ALSO_ALIGN_TEXT.title, off = false } = {}) {   // 대성 T8 · 0.9.14.1 이름 넘김 · 기본 = train P13 영어(c36ed65dc 바이트 그대로)
   const on = ALIGN_TEXT_CHAIN.on;
   return `<button type="button" class="prop-chain-btn${on ? ' active' : ''}" data-part="end-slot" data-align-text-chain aria-pressed="${on}"${off ? ' aria-disabled="true"' : ''} aria-label="${label}" title="${title}">${ALIGN_TEXT_CHAIN_ICON}</button>`;
