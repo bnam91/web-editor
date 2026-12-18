@@ -19,18 +19,18 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
 const TABLE = { fill: { size: 'cover', repeat: 'no-repeat' }, fit: { size: 'contain', repeat: 'no-repeat' }, crop: { size: 'cover', repeat: 'no-repeat' }, tile: { size: 'auto', repeat: 'repeat' } };
 const frames2 = (page) => page.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
 /* 칸 고름 = 진짜 클릭 둘(탑-b ① · 지디 판 · #82): 그리드 먼저 → 같은 칸 빈 자리 둘째(더블클릭 묶임 0 · clickCount 1) · 점 임자 = 그 칸(안) 전제 · ≤3 */
-async function realPickCell(page, id) {
-  const on = () => page.evaluate((id) => document.getElementById(id).classList.contains('selected') || (document.querySelector('#panel-right .prop-block-id')?.textContent || '').includes(id), id);
+async function realPickCell(page, id) {   // #276d pickOneCell 꼴(de1b66df8 K1 초): ① 고름 비움 + 진짜 클릭 ≤3 → 그리드 .selected ② 같은 칸 빈 자리 진짜 클릭 ≤3 → 칸 고름
+  const st = () => page.evaluate((id) => { const k = document.getElementById(id), h = k.parentElement;
+    return { host: h.classList.contains('selected'), cell: window._activeFrame?.id === id && k.classList.contains('selected'), sel: String(document.querySelector('#canvas .selected:not(.section-block)')?.id || document.querySelector('#canvas .selected')?.id || '') }; }, id);
+  const pt = await page.evaluate((id) => { const k = document.getElementById(id); const r = k.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const e = document.elementFromPoint(x, y); return { x, y, own: !!e && (e === k || k.contains(e) || e === k.parentElement), hit: e ? (e.id || String(e.className).slice(0, 40)) : null }; }, id);
+  expect(pt.own, `[전제] 점 임자 = 칸 ${id}(안) 또는 그 그리드(지금 ${pt.hit})`).toBe(true);
   const log = [];
-  for (let i = 0; i < 3 && !(await on()); i++) {
-    const pt = await page.evaluate((id) => { const k = document.getElementById(id); const r = k.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2;
-      const e = document.elementFromPoint(x, y); return { x, y, own: !!e && (e === k || k.contains(e) || e === k.parentElement), hit: e ? (e.id || String(e.className).slice(0, 40)) : null }; }, id);
-    expect(pt.own, `[전제] 점 임자 = 칸 ${id}(안) 또는 그 그리드(지금 ${pt.hit})`).toBe(true);
-    await page.mouse.click(pt.x, pt.y, { clickCount: 1 }); await frames2(page); await frames2(page);
-    log.push(await page.evaluate(() => { const x = document.querySelector('#canvas .selected'); return x ? String(x.id || x.className).slice(0, 40) : null; }));
-  }
+  for (let i = 0; i < 3 && !(await st()).host; i++) { await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; }); await frames2(page); await page.mouse.click(pt.x, pt.y, { clickCount: 1 }); await frames2(page); await frames2(page); log.push(await st()); }
+  expect((await st()).host, `[전제] 첫 클릭 = 그리드 고름(${JSON.stringify(log)})`).toBe(true);
+  for (let i = 0; i < 3 && !(await st()).cell; i++) { await page.mouse.click(pt.x, pt.y, { clickCount: 1 }); await frames2(page); await frames2(page); log.push(await st()); }
   console.log('realPickCell', id, JSON.stringify(log));
-  expect(await on(), '[전제] 칸 고름(첫 = 그리드 · 둘째 = 칸) · 칸 .selected / 패널 머리 = 칸 id').toBe(true);
+  expect((await st()).cell, '[전제] 둘째 클릭 = 칸 고름(_activeFrame·.selected = 칸)').toBe(true);
 }
 async function scene(page) {
   await page.setViewportSize({ width: 1600, height: 1200 });
