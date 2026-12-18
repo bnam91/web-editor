@@ -190,7 +190,8 @@ export function panelTabsHTML(hasComp, tab = 'design') {
   return `<div class="panel-tabs prop-panel-tabs" role="tablist">${b('design', 'Design')}${b('component', 'Component', hasComp ? '' : ` disabled aria-disabled="true" title="${COMP_NONE_WHY}"`)}</div>`;
 }
 let _tabBlock = null, _tab = 'design';
-let _tabPrev = null;   // 같은 틱 안 «다른 패널 거쳐 같은 블럭으로» 되돌아옴(⌘Z 복원 = deselect → 섹션 패널 → 그 블럭) = 다시 그림으로 침 · 틱 넘으면 걷음(T4 블럭 바꿈 = Design 그대로)
+let _tabPrev = null;
+let _tabWant = null;   // 시트 283 HF09141-UNDO-TAB-RESET-13-01 — 그릴 때 Component 절 0(라이너 Curve 처럼 뒤에 덧붙음)이라 design 으로 돌린 «같은 블럭 기억 탭» · refreshPanelTabs 가 절 생기면 되돌림 · 손 누름·블럭 바뀜 = 걷음   // 같은 틱 안 «다른 패널 거쳐 같은 블럭으로» 되돌아옴(⌘Z 복원 = deselect → 섹션 패널 → 그 블럭) = 다시 그림으로 침 · 틱 넘으면 걷음(T4 블럭 바꿈 = Design 그대로)
 function mountPanelTabs(block, sections) {
   const has = panelHasComp(sections);
   const tabKey = block?.id || block;   // 366 C 차례 5 · l4b M2 — 열쇠 = id(⌘Z 복원 = 새 요소 · 같은 id)
@@ -199,11 +200,12 @@ function mountPanelTabs(block, sections) {
     if (!_tabPrev) { _tabPrev = { key: _tabBlock, tab: _tab }; setTimeout(() => { _tabPrev = null; }, 0); }
     _tabBlock = tabKey; _tab = back || 'design';
   }
+  _tabWant = !has && _tab !== 'design' ? { key: tabKey, tab: _tab } : null;
   if (!has) _tab = 'design';
   const lab = propPanel.querySelector('.prop-block-label');
   if (lab) lab.insertAdjacentHTML('afterend', panelTabsHTML(has, _tab)); else propPanel.insertAdjacentHTML('afterbegin', panelTabsHTML(has, _tab));
   _setPanelTab(_tab);
-  propPanel.querySelectorAll('.prop-panel-tabs [data-rp-tab]').forEach((b) => b.addEventListener('click', () => { if (!b.disabled) _setPanelTab(b.dataset.rpTab); }));   // 단추마다(패널 위임 0 · F6) — 그릴 때마다 새 단추
+  propPanel.querySelectorAll('.prop-panel-tabs [data-rp-tab]').forEach((b) => b.addEventListener('click', () => { if (!b.disabled) { _tabWant = null; _setPanelTab(b.dataset.rpTab); } }));   // 단추마다(패널 위임 0 · F6) — 그릴 때마다 새 단추
 }
 /** 탭 셈 다시(LINER-COMP-TAB-GREY-LATE-SECTION-01 · 지디 261205) — 그린 «뒤» 덧붙은 절(placeTextPanelSection · 13 라이너 Curve)까지 센다.
  *  셈 = panelHasComp 한 곳(지금 패널 DOM 의 절 → 같은 {key, title, html} 꼴) · 탭 줄 없으면(범위 밖) 손 0 · 켬/끔은 단추 속성만(그릴 때 panelTabsHTML 과 같은 값) */
@@ -211,7 +213,7 @@ export function refreshPanelTabs(panel = propPanel) {
   const btn = panel?.querySelector?.('.prop-panel-tabs [data-rp-tab="component"]'); if (!btn) return;
   const has = panelHasComp([...panel.querySelectorAll('.prop-section[data-sec]')].map((e) => ({ key: e.dataset.sec, tab: e.dataset.secTab, title: e.querySelector(':scope > .prop-sec-head .prop-sec-title-text')?.textContent.trim(), html: e.innerHTML })));
   btn.disabled = !has;
-  if (has) { btn.removeAttribute('aria-disabled'); btn.removeAttribute('title'); } else { btn.setAttribute('aria-disabled', 'true'); btn.setAttribute('title', COMP_NONE_WHY); if (_tab === 'component') _setPanelTab('design'); }
+  if (has) { btn.removeAttribute('aria-disabled'); btn.removeAttribute('title'); if (_tabWant && _tabWant.key === _tabBlock && _tab === 'design') _setPanelTab(_tabWant.tab); _tabWant = null; } else { btn.setAttribute('aria-disabled', 'true'); btn.setAttribute('title', COMP_NONE_WHY); if (_tab === 'component') _setPanelTab('design'); }
 }
 if (typeof window !== 'undefined') window.refreshPanelTabs = refreshPanelTabs;   // 클래식·증강 길(placeTextPanelSection)이 이름 import 없이 부름
 function _setPanelTab(k) {
