@@ -6,7 +6,7 @@
  *   C1 [대조] 끌기 없이 마우스만 움직임 = 넣은 선택 그대로(> 0) — 걷음이 «끌기» 몫임을 가름
  *   바탕 #301 머지 전 df2b7f663^1(800c77fdb) = G1 빨 · ×20 흔들림 0 · 고정 대기 0(rAF) */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 test.use({ viewport: { width: 1440, height: 1000 } });
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 async function scene(page) {
@@ -23,12 +23,17 @@ async function scene(page) {
     return { float: P.dataset.overlayBlock === 'true', t3flow: !T3.closest('[data-overlay-block="true"]') };
   });
   expect(ok, '[전제] X = 떠 있음 · T3 = 흐름').toEqual({ float: true, t3flow: true });
-  await raf(page);
+  await page.evaluate(() => document.fonts.ready); await raf(page);
   return errs;
 }
-/* 잡을 점 = 떠 있는 틀 안 글 왼쪽 · 점 임자 = 그 틀(두 프레임 멈춤 뒤 다시 잼) */
-const grab = (page) => page.evaluate(() => { const P = document.querySelector('[data-t382="p"]'); const r = P.getBoundingClientRect(); const x = r.left + Math.min(r.width / 2, 30), y = r.top + r.height / 2;
-  const h = document.elementFromPoint(x, y); return { x, y, own: !!h && !!h.closest('[data-t382="p"]') && !h.closest('[contenteditable="true"]') }; });
+/* 잡을 점 = 떠 있는 틀 안 글 왼쪽 · 틀 사각형 멈춘 뒤(waitStableRect · 글꼴 실린 뒤) · 점 임자 = 그 틀
+ *   ×20 첫 판 1/20 = 누른 뒤 틀 자리 무변(끌기 길 안 탐) → 사각형 멈춤 기다림 + 마우스 올린 뒤 점 임자 다시 잼(옛 좌표로 누르지 않음) */
+const owner = (page, x, y) => page.evaluate(({ x, y }) => { const h = document.elementFromPoint(x, y); return !!h && !!h.closest('[data-t382="p"]') && !h.closest('[contenteditable="true"]'); }, { x, y });
+async function grab(page) {
+  const b = await waitStableRect(page, '[data-t382="p"]');
+  const x = b.left + Math.min(b.width / 2, 30), y = b.cy;
+  return { x, y, own: await owner(page, x, y) };
+}
 const pos = (page) => page.evaluate(() => { const P = document.querySelector('[data-t382="p"]'); return [parseFloat(P.style.left) || 0, parseFloat(P.style.top) || 0]; });
 const selLen = (page) => page.evaluate(() => { const s = getSelection(); return s && s.rangeCount ? s.getRangeAt(0).toString().length : 0; });
 const selectT3 = (page) => page.evaluate(() => { const el = document.getElementById('T382'); const r = document.createRange(); r.selectNodeContents(el.querySelector('[class^="tb-"]') || el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return s.rangeCount ? s.getRangeAt(0).toString().length : 0; });
@@ -38,7 +43,10 @@ test('G1 ★#382 떠 있는 글 끄는 중 넣은 글 선택 = 다음 mousemove 
   const g = await grab(page);
   expect(g.own, `[전제] 잡을 점 임자 = 떠 있는 틀 ${JSON.stringify(g)}`).toBe(true);
   const p0 = await pos(page);
-  await page.mouse.move(g.x, g.y); await page.mouse.down();
+  await page.mouse.move(g.x, g.y); await raf(page);
+  const g2 = await grab(page);
+  expect({ same: g2.x === g.x && g2.y === g.y, own: g2.own }, `[전제] 올린 뒤도 같은 점 · 임자 = 떠 있는 틀 ${JSON.stringify([g, g2])}`).toEqual({ same: true, own: true });
+  await page.mouse.down();
   for (let k = 1; k <= 4; k++) await page.mouse.move(g.x + k * 4, g.y + k * 4);   // 16px = 문턱(3) 넘음
   await raf(page);
   const p1 = await pos(page);
