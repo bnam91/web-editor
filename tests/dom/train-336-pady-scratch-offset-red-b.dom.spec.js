@@ -81,7 +81,7 @@ async function open(page, { padY = null, pagePadY = null, old = true, json = nul
     if (pagePadY && d.pages?.length) set(d.pageSettings, pagePadY[(d.pages || []).findIndex((p) => p.id === d.currentPageId)] ?? pagePadY[0]);
     window.deselectAll(); await window.applyProjectData(d);
     /* 실앱 열기 = applyAndFinish(save-load.js:3231): applyProjectData 뒤 initScratchPad(activeProjectId, 지금 페이지) — 옮김 길(_loadScratchImpl)은 여기서 돎(pos 청) */
-    await window.initScratchPad?.(new URLSearchParams(location.search).get('project'), window.state.currentPageId);
+    await window.initScratchPad?.(new URLSearchParams(location.search).get('project') || 'b336proj', window.state.currentPageId);   // 잼 URL 에 project 없음 → null 이면 _loadScratchImpl 이 아이템 다 지우고 끝(로드 0) · 시험 프로젝트 id 하나(실앱 = 늘 있음)
     return window.serializeProject();
   }, { padY, pagePadY, old, json, K: ITEM_KEY });
   await frames2(page); await frames2(page);
