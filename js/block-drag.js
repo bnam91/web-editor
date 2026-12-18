@@ -664,6 +664,17 @@ function bindPlacementDrag(unitEl, block) {
   if (unitEl._html5DragBound) return;
   unitEl._html5DragBound = true;
 
+  /* #320(지디 판 · 미카사 HID 계측 t320-instr) — 편집 중 글 끌기 = 늘 새 고름(Figma 꼴 · 글 끌어 옮기기 없음). 진짜 마우스로 «이미 고른 글 안»을 누르면 브라우저가 고른 글 끌기(dragstart)를 세우고
+     아래 편집 중 막음이 그걸 막아 고름이 0자로 접혔다 ⇒ 누를 때 고름을 그 점 커서로 접어 두면 브라우저가 끌기 대신 새 고름을 시작한다(판정은 mousedown 기본 동작 = 이 듣개 뒤) · 쉬프트·두세 번 누름 손 0 */
+  unitEl.addEventListener('mousedown', e => {
+    if (e.button !== 0 || e.shiftKey || e.detail > 1) return;
+    const ae = document.activeElement;
+    if (!ae?.isContentEditable || !unitEl.contains(ae) || !ae.contains(e.target)) return;
+    const S = window.getSelection();
+    if (!S?.rangeCount || S.isCollapsed || ![...S.getRangeAt(0).getClientRects()].some((r) => e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom)) return;
+    const c = document.caretRangeFromPoint?.(e.clientX, e.clientY);
+    if (c && ae.contains(c.startContainer)) S.collapse(c.startContainer, c.startOffset);
+  }, true);
   unitEl.addEventListener('dragstart', e => {
     // 복수선택 의도(Cmd/Shift/Ctrl + 클릭) 중에는 네이티브 HTML5 드래그를 억제 → 클릭 기반 다중선택이 이기게 한다.
     // (bare draggable 플로우 블록 — 예: 복사된 버블처럼 본체에 draggable=true가 붙은 경우 — 미세이동만으로
