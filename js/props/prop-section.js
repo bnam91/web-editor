@@ -1314,7 +1314,9 @@ async function showSectionProperties(sec) {
     btn.addEventListener('click', () => {
       /* ★대상은 «누를 때» 다시 센다. 예전엔 패널을 그릴 때 한 번 모아 뒀는데,
          패널을 연 뒤 블록을 더 넣으면 그 블록은 영영 안 움직였다(낡은 목록). */
-      collectBulkAlignTargets(sec).filter(el => ALIGN_TEXT_CHAIN.on || !el.classList.contains('text-block')).forEach(el => alignFlowBlock(el, align));   // 0.9.14.1 사슬 끔 = 글 블럭 글자 정렬 그대로 · 켬 = 옛 그대로
+      /* ★범위T 308(지디 287 정본 «정렬 사슬 = 직계만») — 사슬 켬이어도 글은 섹션 «직계»만(글 틀 text-frame 말고 다른 프레임 안 글 = 안 따라감) · 블럭 정렬(비글)은 옛 그대로 · 모으기(collectBulkAlignTargets)는 손 0 */
+      const directText = (el) => !sec.contains(el.parentElement?.closest('.frame-block:not([data-text-frame])') || null);
+      collectBulkAlignTargets(sec).filter(el => !el.classList.contains('text-block') || (ALIGN_TEXT_CHAIN.on && directText(el))).forEach(el => alignFlowBlock(el, align));   // 0.9.14.1 사슬 끔 = 글 블럭 글자 정렬 그대로 · 켬 = 옛 그대로
       propPanel.querySelectorAll('#sec-align-left,#sec-align-center,#sec-align-right')
         .forEach(b => b.classList.toggle('active', b === btn));
       window.pushHistory?.('섹션 일괄 정렬');   // 한 번만 — ⌘Z 한 방에 되돌아간다
