@@ -117,14 +117,16 @@ test('R2 ★옛 문서 열기 → 저장 → 다시 열기 = 한 번만 더함(t
 test('R3 ★새 문서(지금 앱 · padY 32 에서 둠) = 아이템 표식(padYShift) · 다시 열어도 top·저장 바이트 무변', async ({ page }) => {
   const errs = await boot(page); await place(page, 'sc336', 32);
   const t0 = (await gap(page)).top; const s0 = await page.evaluate(() => window.serializeProject());
-  const s1 = await open(page, { old: false, json: s0 }); const t1 = (await gap(page)).top;
+  /* pos 청(261219): 열기 되돌이(applyProjectData → serialize)가 캔버스 HTML 로 바이트를 늘림(3018→13899 · 고침 0 바탕도 같음 · 스크래치 아님) → 바이트 잣대 = 한 번 연 뒤 판(s0a) 과 다시 연 판(s1) 같음 */
+  const s0a = await open(page, { old: false, json: s0 }); const t1 = (await gap(page)).top;
+  const s1 = await open(page, { old: false, json: s0a }); const t2 = (await gap(page)).top;
   const mark = await markOf(page);
   await appDb(page);
   const keys = await page.evaluate(async () => { const db = await new Promise((r) => { const q = indexedDB.open('ScratchPadDB', 1); q.onupgradeneeded = (e) => e.target.transaction.abort(); q.onsuccess = () => r(q.result.objectStoreNames.contains('scratch') ? q.result : null); q.onerror = () => r(null); });
     if (!db) return 'no-db'; const k = await new Promise((r) => { const q = db.transaction('scratch').objectStore('scratch').getAllKeys(); q.onsuccess = () => r(q.result.map(String)); q.onerror = () => r([]); }); db.close(); return k; });
   console.log('#336 R3 IDB 키', JSON.stringify(keys));   // 진단: 잼이 스크래치를 IDB 에 쓰는지(안 쓰면 표식 단언은 고친 뒤에도 빨)
-  console.log('#336 R3', t0, t1, mark, s0.length, s1.length);
-  expect({ mark, top: t1, same: s1 === s0 }, '★R3 새 문서 = 표식 있음 · 손 0').toEqual({ mark: true, top: t0, same: true });
+  console.log('#336 R3', t0, t1, t2, mark, s0.length, s0a.length, s1.length);
+  expect({ mark, top: t1, top2: t2, same: s1 === s0a }, '★R3 새 문서 = 표식 있음 · 손 0(연 뒤 · 다시 연 뒤 top·바이트 같음)').toEqual({ mark: true, top: t0, top2: t0, same: true });
   expect(errs).toEqual([]);
 });
 test('R4 ★페이지 둘 padY 다름(1 = 32 · 2 = 0) 옛 문서 = 아이템마다 제 페이지 padY 만큼', async ({ page }) => {
@@ -158,12 +160,15 @@ test('R4b ★옛 문서 페이지 A(padY 32) 아이템 복사 → 페이지 B(pa
   const r = await page.evaluate((sel) => { const b = document.querySelector(sel).getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }, ITEM('scA'));
   await page.mouse.click(r.x, r.y); await frames2(page);
   expect(await page.evaluate((sel) => document.querySelector(sel).classList.contains('scratch-selected'), ITEM('scA')), '[전제] A 아이템 고름').toBe(true);
+  const cerr = []; page.on('console', (m) => { if (/ScratchPad|clipboard|복사/i.test(m.text())) cerr.push(m.text().slice(0, 160)); });
   /* 바탕 aece5f46a 스크래치 ⌘C = document keydown 받이(scratch-pad.js:2010 · copy 이벤트 길 아님 → execCommand('copy') 안 탐) → 받이가 navigator.clipboard.write 를 부름 · 헤드리스는 클립보드 권한 없어 throw → _scratchCopiedMeta 0(runi28 R4b) → 권한 줌(실앱 = Electron clipboardWriteImage) */
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']); await page.bringToFront();
   /* runi30: 권한 줘도 헤드리스 navigator.clipboard.write throw → 실앱 길(Electron electronAPI.clipboardWriteImage · scratch-pad.js:1975 갈래)만 흉내 = OS 클립보드 쓰기 성공 답 · 앱 코드 손 0 */
   await page.evaluate(() => { window.electronAPI = window.electronAPI || {}; if (!window.electronAPI.clipboardWriteImage) window.electronAPI.clipboardWriteImage = async () => ({ ok: true }); });
   await page.evaluate(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', code: 'KeyC', metaKey: true, bubbles: true })));   // 합성 ⌘C(진짜 키 0)
-  expect(await page.waitForFunction(() => !!window._scratchCopiedMeta, null, { timeout: 5000 }).then(() => true, () => false), '[전제] 합성 ⌘C = 스크래치 복사(_scratchCopiedMeta)').toBe(true);
+  const copied = await page.waitForFunction(() => !!window._scratchCopiedMeta, null, { timeout: 5000 }).then(() => true, () => false);
+  const why = copied ? null : await page.evaluate(() => ({ active: document.activeElement?.tagName + (document.activeElement?.isContentEditable ? '+ce' : ''), selEls: document.querySelectorAll('.scratch-item.scratch-selected').length, toast: [...document.querySelectorAll('.toast, [class*="toast"]')].map((e) => e.textContent.trim()).filter(Boolean).slice(-2) }));
+  expect(copied, `[전제] 합성 ⌘C = 스크래치 복사(_scratchCopiedMeta) · 진단 ${JSON.stringify(why)} · 콘솔 ${JSON.stringify(cerr.slice(-2))}`).toBe(true);
   await toPage(page, pg.p2, 'scB');
   const before = await page.evaluate(() => [...document.querySelectorAll('#canvas-scaler .scratch-item')].map((e) => e.dataset.scratchId));
   await page.evaluate(async (PNG) => { const blob = await (await fetch(PNG)).blob(); const dt = new DataTransfer(); dt.items.add(new File([blob], 'a.png', { type: 'image/png' }));
