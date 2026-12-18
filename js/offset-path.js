@@ -32,7 +32,7 @@ function _polyOffset(block, w, h, d, join) {
 }
 
 /** @returns {{ok:true, block:Element}|{ok:false, why:string}} */
-export function applyOffsetPath(block, d, join = 'round') {
+export function applyOffsetPath(block, d, join = 'miter') {   // #259 지디 — 기본 = 일러 Miter
   if (!block?.classList?.contains('shape-block')) return { ok: false, why: '도형이 아니에요' };
   const type = block.dataset.shapeType || 'rectangle';
   const poly = type === 'star' || type === 'polygon';   // #259 별·다각형 = 제 윤곽(Round·Miter) · 사각·원 = 옛 상자 셈 그대로

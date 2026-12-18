@@ -6,7 +6,7 @@
  *   자리: 원본 왼위에서 (−d, −d) · 안쪽(음수 d)으로 상자가 0 이하가 되면 null(거부)
  * @param {{type:'rectangle'|'ellipse', w:number, h:number, r?:number, d:number, join?:'round'|'miter'}} o
  * @returns {{w:number,h:number,r:number,dx:number,dy:number}|null} */
-export function offsetBox({ type, w, h, r = 0, d, join = 'round' }) {
+export function offsetBox({ type, w, h, r = 0, d, join = 'miter' }) {   // #259 기본 = 일러 Miter
   if (!['rectangle', 'ellipse'].includes(type)) return null;
   if (![w, h, r, d].every(Number.isFinite) || w <= 0 || h <= 0) return null;
   const nw = w + 2 * d, nh = h + 2 * d;
@@ -18,10 +18,10 @@ export function offsetBox({ type, w, h, r = 0, d, join = 'round' }) {
 }
 if (typeof window !== 'undefined') window.offsetBox = offsetBox;
 
-/** #259 별·다각형 = 제 윤곽 오프셋(일러 Offset Path 꼴) · 모서리 join = 'round'(호 · 사각 줄 기본과 같음) | 'miter'(한도 4 넘으면 Bevel — 일러 기본 limit 4).
+/** #259 별·다각형 = 제 윤곽 오프셋(일러 Offset Path 꼴) · 모서리 join = 'miter'(기본 · 지디 #259 일러 꼴 · 한도 4 넘으면 Bevel — 일러 기본 limit 4) | 'round'(호 · 고를 때만).
  *  입력 pts = 상자 px 점(닫힌 다각형 · 방향 무관) · d > 0 밖 · d < 0 안 · 변마다 법선으로 d 민 선들 — 서로 넘는 모서리 = 교점 · 벌어지는 모서리 = join.
  *  @returns {number[][]|null} 새 점(상자 px) · 안쪽으로 뒤집히거나(넓이 부호 바뀜) 퇴화면 null */
-export function offsetPolygon(pts, d, join = 'round', limit = 4) {
+export function offsetPolygon(pts, d, join = 'miter', limit = 4) {
   const n = pts?.length;
   if (!(n >= 3) || !Number.isFinite(d) || !pts.every(([x, y]) => Number.isFinite(x) && Number.isFinite(y))) return null;
   const area = (p) => p.reduce((s, [x, y], i) => { const [u, v] = p[(i + 1) % p.length]; return s + x * v - u * y; }, 0) / 2;

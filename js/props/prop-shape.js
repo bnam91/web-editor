@@ -307,7 +307,7 @@ export function showShapeProperties(block) {
         <div class="prop-row">
           <span class="prop-label">거리</span>
           <input type="number" class="prop-number" id="shape-offset-d" value="10" step="1" min="-500" max="500" aria-label="Offset 거리(px · 음수 = 안쪽)" title="px · 음수 = 안쪽">
-          <select class="prop-select" id="shape-offset-join" aria-label="모서리"${shapeType === 'ellipse' ? ' disabled title="원은 모서리 종류가 없어요"' : ''}><option value="round">Round</option><option value="miter">Miter</option></select>
+          <select class="prop-select" id="shape-offset-join" aria-label="모서리"${shapeType === 'ellipse' ? ' disabled title="원은 모서리 종류가 없어요"' : ''}><option value="round">Round</option><option value="miter" selected>Miter</option></select>
         </div>
         <div class="prop-row"><button type="button" class="prop-btn" id="shape-offset-apply" style="width:100%"${_offsetWhy ? ` disabled aria-disabled="true" title="${_offsetWhy}"` : ' title="원본은 그대로 두고 그 둘레(또는 안쪽)에 새 도형을 만들어요"'}>새 도형 만들기</button></div>` : '', { title: 'Offset Path' }),
     ],
@@ -610,7 +610,7 @@ export function showShapeProperties(block) {
   /* ★77 Offset Path — 만들기 = js/offset-path.js applyOffsetPath(이력·고름·패널 다시 그리기는 그쪽) · 못 하면 까닭 알림 */
   document.getElementById('shape-offset-apply')?.addEventListener('click', () => {
     const d = Number(document.getElementById('shape-offset-d')?.value);
-    const r = window.applyOffsetPath?.(block, Number.isFinite(d) ? d : 0, document.getElementById('shape-offset-join')?.value || 'round');
+    const r = window.applyOffsetPath?.(block, Number.isFinite(d) ? d : 0, document.getElementById('shape-offset-join')?.value || 'miter');   // #259 지디 — 기본 = 일러 Miter(한도 4 · 넘으면 Bevel)
     if (r && !r.ok) window.showToast?.(r.why);
   });
   wireStrokeSection({ prefix: 'shape-stroke', alpha: strokeColorAlpha, maxWidth: 20,
