@@ -120,7 +120,7 @@ const cellCss = (page) => page.evaluate(() => { const b = document.getElementByI
 const placeOf = (page, id) => page.evaluate((id) => { const n = document.getElementById(id); if (!n) return null; const s = n.closest('.prop-section[data-sec]');
   return { sec: s?.dataset.sec ?? null, state: s?.dataset.secState ?? null, title: (s?.querySelector('.prop-sec-title-text, .prop-section-title')?.textContent || '').trim(), stdRow: !!n.closest('.ui-fill [data-part="fill"], .ui-fill .ui-f-row'), below: !!n.closest('.ui-fill-slot[data-slot="below"]') }; }, id);
 
-test('F6 표 30 — 글자색 = 표준 칠 줄 · 헤더 배경 = 아래 슬롯 · 칼럼 색 = Component «Column Colors» · 칸마다 표 그림 바뀜', async ({ page }) => {
+test('F6 표 30 — 글자색 = 표준 칠 줄 · 헤더 배경 = Component «Header» 절 · 칼럼 색 = Component «Column Colors» · 칸마다 표 그림 바뀜', async ({ page }) => {
   const errs = await scene(page, 'addTableBlock()', 'table-block');
   const t = await placeOf(page, 'tbl-text-hex');
   expect(t && [t.sec, t.stdRow, t.below], `★글자색 = Fill 표준 칠 줄 ${JSON.stringify(t)}`).toEqual(['fill', true, false]);
@@ -129,7 +129,9 @@ test('F6 표 30 — 글자색 = 표준 칠 줄 · 헤더 배경 = 아래 슬롯 
   await setHex(page, 'tbl-text-hex', '#cc2244');
   await expect.poll(() => cellCss(page).then((c) => c.tdColor), { message: '★글자색 → 칸 글자 computed' }).toBe('rgb(204, 34, 68)');
   const h = await placeOf(page, 'tbl-header-bg-hex');
-  expect(h && [h.sec, h.below], `★헤더 배경 = Fill 아래 슬롯 ${JSON.stringify(h)}`).toEqual(['fill', true]);
+  /* #217·#218 갈음(지디 판 261219 · 현빈 T1-15360-7-9 원문 > 8910 v114 30): 헤더 배경 = Component «Header» 절(special) · Fill 아래 슬롯 아님 */
+  expect(h && [h.sec, h.title, h.below], `★헤더 배경 = Component «Header» 절 ${JSON.stringify(h)}`).toEqual(['special', 'Header', false]);
+  await compOrDesign(page, '#tbl-header-bg-hex', '헤더 배경(Header 절 · #217·#218)');
   if (await page.locator('#tbl-header-bg-hex').isVisible()) {
     await setHex(page, 'tbl-header-bg-hex', '#2244cc');
     await expect.poll(() => cellCss(page).then((c) => c.thBg), { message: '★헤더 배경 → 머리 칸 computed' }).toBe('rgb(34, 68, 204)');
