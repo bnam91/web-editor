@@ -32,6 +32,14 @@ if (!Number.isInteger(n) || n < 1) {
   process.stderr.write(`[run-unit] GOYA_TEST_CONCURRENCY 는 양의 정수여야 한다 — 받은 값 ${JSON.stringify(raw)}\n`);
   process.exit(2);
 }
+/* ★CI 샤드(ci-wf/0915 · .github/workflows/test-ci.yml) — GOYA_TEST_SHARD=i/n 이면 node --test-shard=i/n 으로 «파일»을 나눈다.
+ *   패턴(* 든 전수)은 그대로 ⇒ 정본 게이트도 안 얹힌다 · 샤드 합 = 전수. 꼴이 틀리면 rc 2(조용한 무시 0). 잠그는 자리 = run-unit-wrapper ⒥. */
+const rawS = process.env.GOYA_TEST_SHARD;
+const sm = rawS === undefined ? null : /^([1-9]\d*)\/([1-9]\d*)$/.exec(rawS);
+if (rawS !== undefined && (!sm || Number(sm[1]) > Number(sm[2]))) {
+  process.stderr.write(`[run-unit] GOYA_TEST_SHARD 는 i/n(1 ≤ i ≤ n)이어야 한다 — 받은 값 ${JSON.stringify(rawS)}\n`);
+  process.exit(2);
+}
 const patterns = process.argv.slice(2);
 if (patterns.length === 0) {
   process.stderr.write('[run-unit] 검사 패턴이 0개다 — package.json "test" 줄에서 패턴을 넘겨라\n');
@@ -90,7 +98,11 @@ function canonGates() {
 }
 const gates = canonGates();
 if (gates.length) process.stdout.write(`[run-unit] 정본 게이트 ${gates.length} 벌을 같이 돈다 (tests/unit/CANON_GATES.json)\n`);
-const r = spawnSync(process.execPath, ['--test', `--test-concurrency=${n}`, `--test-timeout=${tmo}`, ...rep, ...patterns, ...gates], { stdio: 'inherit' });
+/* ★자식 env 에서 GOYA_TEST_JUNIT·GOYA_TEST_SHARD 를 뺀다(run-unit-wrapper ⒦) — 시험 안에서 다시 부르는 러너·슬롯이 바깥 값을 물려받으면
+ *   ① 바깥 JUnit 머리를 덮어쓴다(실측 261217 · c2 전수 u.xml 첫 바이트 = slot-calls-behaviour 가짜의 '<x/>' ⇒ XML 깨짐) ② 안쪽 판이 또 나뉜다. 뺀 꼴 = 변수 없이 돈 평소 판과 같다. */
+const childEnv = { ...process.env };
+delete childEnv.GOYA_TEST_JUNIT; delete childEnv.GOYA_TEST_SHARD;
+const r = spawnSync(process.execPath, ['--test', `--test-concurrency=${n}`, `--test-timeout=${tmo}`, ...(sm ? [`--test-shard=${rawS}`] : []), ...rep, ...patterns, ...gates], { stdio: 'inherit', env: childEnv });
 let xml = '';
 try { xml = fs.readFileSync(junit, 'utf8'); } catch { /* 없음 = 못 잼 — 아래에서 가른다 */ }
 const c = /<!-- cancelled (\d+) -->/.exec(xml);
