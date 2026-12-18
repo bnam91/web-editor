@@ -20,7 +20,7 @@ import { applyFrameTransform, frameAlignOffset, framePadding, applyFrameHAlignTo
 import { isShapeFrame as _isShapeFrameEl } from '../shape-frame.js';
 /* 버즈(1012t1Z5) — 버즈 표식 프레임이면 머리 바로 뒤에 「Buzz」 절을 그린다(절의 마크업 · 배선은 그 파일의 것). */
 import { isBuzzFrame, buzzIconSvg } from '../blocks/buzz-mark.js';
-import { buzzSectionHTML, wireBuzzSection, refitBuzzOnResize } from './prop-frame-buzz.js';
+import { buzzSectionHTML, buzzKindRowHTML, wireBuzzSection, refitBuzzOnResize } from './prop-frame-buzz.js';
 /* ★window.* 가 아니라 «import» 로 잡는다 — 로드 순서가 바뀌어도 토글이 조용히 사라지지 않는다. */
 import { effectiveSectionPadX, applyBlockFullBleed, clearBlockFullBleed, framePadXData, isInlineAbsolute } from '../drag-utils.js';
 import { panelRenderedPx } from './_panel-rendered.js';
@@ -655,7 +655,7 @@ function _renderAutoPanel(ss) {
   renderPanel(ss, {
     header: _headerHTML(ss, 'auto'),
     sections: _forCell([
-      sec('kind', (isBuzzFrame(ss) ? (_std28 ? `
+      sec('kind', (isBuzzFrame(ss) ? buzzKindRowHTML(ss) + (_std28 ? `
       <div class="prop-type-group" id="ss-layout-mode" role="group" aria-label="Layout mode" title="${_BUZZ_KIND_WHY}">${/* ① 39(깃발 f1 뒤만 · 끔 = 옛 '') — 못 받는 칸 = 숨기지 말고 흐림 + 까닭(11848·12108) · id 없는 칩 = :688 변환 배선 안 붙음 */ ''}
         <button type="button" class="prop-type-btn active" aria-pressed="true" disabled aria-disabled="true" title="${_BUZZ_KIND_WHY}">Freeform</button>
         <button type="button" class="prop-type-btn" aria-pressed="false" disabled aria-disabled="true" title="${_BUZZ_KIND_WHY}">Stack</button>
