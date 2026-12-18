@@ -243,7 +243,7 @@ ${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세�
         ${bubbleBgColorHtml || ''}
       </div>`;
   /* 238 — 말풍선 radius 새 키 = 블럭 인라인 --bubble-r · 없으면 지금 값 22 */
-  const _bubbleR = isSpeechBubble ? (parseInt(tb.style.getPropertyValue('--bubble-r'), 10) || 22) : 0;
+  const _bubbleR = isSpeechBubble ? (parseInt(tb?.style?.getPropertyValue?.('--bubble-r'), 10) || 22) : 0;
   /* 240 — 꼬리 새 키 셋(data-bubble-tail-shape/-w/-arc) · 없으면 지금 값(곡선 · 19 · 0) */
   const _tailShape = tb?.dataset?.bubbleTailShape === 'triangle' ? 'triangle' : 'curve';
   const _tailW = parseInt(tb?.dataset?.bubbleTailW, 10) || (currentTail === 'center' ? 18 : 19),   // center 꼬리 = 18 폭(getBubbleTailSVG 와 같음 · 샤샤 리뷰)
