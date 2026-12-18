@@ -50,8 +50,13 @@ for (const [nn, add, cls, child] of [['04', "addTextBlock('body')", 'text-block'
   test(`K${nn} [대조] 글 있는 ${nn}${child ? ' 자식 모드' : ''} 사슬 = 산 채 · 누름 = 켬/끔 바뀜(무변)`, async ({ page }) => {
     const { errs, c, a, b, k } = await open(page, add, cls, child);
     if (child) expect(k, `[전제] ${nn} 안 .text-block ≥1`).toBeGreaterThan(0);
+    if (nn === '48') {   // ★기대 바뀜(#289 지디 판 «#287 직계만» · 탑 261219 · s0fill 32c2d14a1 · 직속 글 0 = 사슬 닿을 글 없음) · 48 글 = 속 stack 프레임 안 = 직속 0 → 흐림+까닭 · 누름 값 바꿈 0
+      expect(DIMMED(c), `#289 48 자식 모드 사슬 흐림 + 까닭(지금 ${JSON.stringify(c)})`).toEqual(c.map(() => ['true', WHY]));
+      expect(b, `#289 48 흐린 사슬 누름 = 그대로(앞 ${a} → 뒤 ${b})`).toBe(a);
+    } else {
     expect(c[0].dis, `[대조] ${nn} 사슬 산 채(${JSON.stringify(c)})`).toBeNull();
     expect(b, `[대조] ${nn} 사슬 누름 = 켬/끔 바뀜`).toBe(!a);
+    }
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }
