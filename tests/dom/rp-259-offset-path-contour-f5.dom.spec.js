@@ -96,15 +96,16 @@ test('#259 [지킴] 흐름 도형도 새 도형 하나(잣대 바꿈 · 지디 2
 /* 덧(샤샤 리뷰 40aea35e5 #3 · 탑 261219 · 시험만): 흐름 프레임 «안» 도형 = 옛 막힘 그대로(섹션 흐름 직속만 풀림) — 단추 흐림 + 까닭 «Ignore Auto Layout» · 새 도형 0 */
 test('#259 [지킴] 흐름 프레임 안 도형 = 막힘 그대로(단추 흐림 + 옛 까닭 · 새 도형 0)', async ({ page }) => {
   const errs = await bootApp(page); await page.evaluate(() => { window.addSection(); });
-  const id = await page.evaluate(() => {
+  const [id, fid] = await page.evaluate(() => {
     window.deselectAll(); const sec = [...document.querySelectorAll('#canvas .section-block')].pop(); window.selectSection?.(sec);
     const preF = new Set(sec.querySelectorAll('.frame-block')); window.addFrameBlock({ fullWidth: true });   /* v2: 기본 addFrameBlock() = 자유 배치(data-free-layout) → 흐름 프레임 = fullWidth(block-factory.js:502 흐름 갈래) */
     const f = [...sec.querySelectorAll('.frame-block')].find((e) => !preF.has(e) && !e.dataset.textFrame);
     window._activeFrame = f; const pre = new Set(document.querySelectorAll('#canvas .shape-block')); window.addShapeBlock('rectangle');
     const b = [...document.querySelectorAll('#canvas .shape-block')].find((e) => !pre.has(e));
-    window.deselectAll(); window.selectBlock?.(b.id); window.showShapeProperties?.(b); b.scrollIntoView({ block: 'center' }); return b.id;
+    f.id = f.id || 'f5fl'; { const w = b.closest('.frame-block'); if (w && !f.contains(w)) f.appendChild(w.closest('.row') || w); }   /* v3: 방금 만든 빈 프레임 = 오브젝트 고름 → 다음 형제로 감(_insFrameGate) → 흐름 프레임 안으로 옮김(rp-248 장면 꼴) */ window.deselectAll(); window.selectBlock?.(b.id); window.showShapeProperties?.(b); b.scrollIntoView({ block: 'center' }); return [b.id, f.id];
   });
-  const pre = await page.evaluate((i) => { const b = document.getElementById(i), f = b?.closest('.frame-block'), pos = b?.closest('[data-overlay], .shape-block'); return { inFrame: !!f, free: f?.dataset.freeLayout === 'true', abs: !!pos && getComputedStyle(pos).position === 'absolute' }; }, id);
+  /* v3(261219 · v2 ×3 [전제] 빨 = 시험 탓): 도형은 제 래퍼 프레임(makeFrameBlock · 블럭 absolute) 안 → closest('.frame-block') = 래퍼(자유). 잴 것 = «만든 흐름 프레임 f 가 래퍼를 품음 · f 자유 아님 · 래퍼가 f 안에서 띄움 아님» */
+  const pre = await page.evaluate(([i, fi]) => { const b = document.getElementById(i), f = document.getElementById(fi), w = b?.closest('.frame-block'); return { inFrame: !!f && w !== f && f.contains(w), free: f?.dataset.freeLayout === 'true', abs: !!w && getComputedStyle(w).position === 'absolute' }; }, [id, fid]);
   expect(pre, '[전제] 도형 = 흐름 프레임 안(자유 배치 아님 · 띄움 아님)').toEqual({ inFrame: true, free: false, abs: false });
   await page.waitForSelector('#shape-offset-apply', { state: 'attached' });
   await rpTabFor(page, '#shape-offset-apply', 'component');
