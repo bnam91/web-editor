@@ -25,7 +25,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { rpTabFor } = require('./_comp-tab.js');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 /* 현빈 12765 Q2 — GIF 단추 = 표준 GIF 절 몸(첫 접힘) · 누르기 전 사람 길대로 절 머리 접기 단추(＋)를 누름(펼쳐 있으면 그대로) */
 const openGif = async (page) => { await page.waitForSelector('#open-anim-btn', { state: 'attached' }); await rpTabFor(page, '#open-anim-btn', 'design');   /* ★기대 바뀜(⑥ · 지디 261210 · 13590) — GIF 절 = Design 탭(rpTabFor: special:GIF 뺌) · 패널이 Component 보기로 열리면 접기 단추 숨음 */
   const t = page.locator('#panel-right .prop-section[data-sec="gif"] > .prop-sec-head [data-fold-for]'); if ((await t.count()) && (await t.getAttribute('aria-expanded')) !== 'true') await t.click();
@@ -170,8 +170,8 @@ test('M3 GIF 저장 — 프레임마다 getImageData 오염 0 · 프레임 수 =
 
 test('M4 캔버스 재생 — 호버 ▶ · 덮개에 사진 · 멈춤 없이 움직임 · Esc 끝', async ({ page }) => {
   const s = await withPhotos(page);
-  const box = await page.locator('#canvas .slide-block').boundingBox();
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  const box = await waitStableRect(page, '#canvas .slide-block', { center: true });   // #39 누름 자리 = waitStableRect(center)
+  await page.mouse.move(box.cx, box.cy);
   await expect(page.locator('#anim-tb-play'), '[전제] 슬라이드 블럭에 올리면 ▶').toBeVisible();
   await page.click('#anim-tb-play');
   await expect(page.locator('#anim-canvas-play')).toHaveCount(1);

@@ -4,7 +4,7 @@
  *   ⇒ 아래 띠 = «화면 8px 고정»(8px × --inv-zoom) — 배율 40·100·200 어디서나 아래 안 2·5·7 화면px 진짜 마우스 누름 = 섹션 골라짐 · 8px 밖(11px) = 아래 블럭(갭) 골라짐(띠가 블럭을 너무 먹지 않음)
  * 빨강 기대: b3d2c38d9 = 40% 의 5·7px 빨강(갭이 골라짐) · 200% 의 11px 빨강(옛 띠 20px 가 먹음). */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 
 for (const zoom of [40, 100, 200]) {
   test(`B1 배율 ${zoom}% — 아래 안 2·5·7 화면px = 섹션 · 11px = 아래 갭`, async ({ page }) => {
@@ -17,6 +17,7 @@ for (const zoom of [40, 100, 200]) {
     const pick = async (dIn) => {
       await page.evaluate(() => { window.deselectAll(); document.getElementById('bS0').scrollIntoView({ block: 'center' }); });
       await page.mouse.move(5, 1090);
+      await waitStableRect(page, '#bS0', { center: true });   // #39 누름 자리 = waitStableRect(center) 로 멈춘 뒤 · 끝수 그대로(밴드 판정이 0.5px 를 본다)
       const r = await page.evaluate(() => { const b = document.getElementById('bS0').getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.bottom - b.height * 0 }; });
       const y = r.y - dIn - 0.5;
       await page.mouse.move(r.x, y); await page.mouse.click(r.x, y);

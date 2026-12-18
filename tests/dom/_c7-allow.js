@@ -456,9 +456,6 @@ const LOST_ALLOW = {
   '60': [['stk-t-sh-x', '옛 X 슬라이더 → stk-t-sh-x-num 숫자 슬롯(prop-sticker.js:392 · 590) · a95404185 · 13320'], ['stk-t-sh-y', '옛 Y 슬라이더 → stk-t-sh-y-num(prop-sticker.js:393 · 591) · a95404185'], ['stk-t-sh-b', '옛 Blur 슬라이더 → stk-t-sh-b-num(prop-sticker.js:394 · 592) · a95404185']],
 };
 LOST_ALLOW['37'] = LOST_ALLOW['55'] = LOST_ALLOW['29']; LOST_ALLOW['48'] = LOST_ALLOW['39'];
-/* ★기대 바뀜(#198+#214 f3 82663bbe6 · 공용 Grid picker 부품 PART-grid-picker-13671 · 지디 판 261216) — 옛 손 고르개 둘레 id 걷힘 · 칸 수는 부품 머리 줄 열·행 숫자 칸이 말함 */
-LOST_ALLOW['30'] = [['tbl-grid-picker-title', '옛 «Table (c×r)» 제목 → 부품 머리 줄 #tbl-grid-cols·#tbl-grid-rows(prop-table.js gridPickerHeadHTML) · #214 82663bbe6'], ['tbl-grid-picker-label', '옛 «c × r» 미리 라벨 → 부품 숫자 칸이 미리 값(wireGridPicker label) · #214 82663bbe6']];
-LOST_ALLOW['31'] = [['cvb-grid-toggle', '옛 «Card Grid c×r» 접이식 머리 → 부품 접기 #cvb-grid-fold + 열·행 숫자 칸(prop-simple-card.js gridPickerHeadHTML) · #198 82663bbe6'], ['cvb-grid-picker-label', '옛 «c × r» 미리 라벨 → 부품 숫자 칸이 미리 값 · #198 82663bbe6']];
 /** lostIds 결과([[블럭, [id…]]]) 중 허용 밖 «블럭:id» */
 const lostBad = (lost, A = LOST_ALLOW) => lost.flatMap(([n, l]) => l.filter((id) => !(A[n] || []).some(([x]) => x === id)).map((id) => `${n}:${id}`));
 /* ★기대 바뀜(C7 typo T3·T4 · stroke S2 바이트 · 지디 판 261216 · 근거표 srv C7-STROKE-TYPO-BASIS-f5.md c21aa9fa) — 바탕 핀(c7-base.json) 손 0 · ALLOW 늘림만.
@@ -903,5 +900,12 @@ function judgeSec(sec, n, b, r, A = SEC_ALLOW) {
   }
   if (h !== norm(r)) P.push(`${n}: ${sec} 표지·공백 뺀 바이트가 바탕+허용 갈음과 다름`);
   return P;
+}
+/* ★줄마다 조각(지디 261217 · f5 · 머지 겹침 0 — 옛 «끝에 LOST_ALLOW[n] = [...] 한 줄 대입»을 줄마다 같은 자리에 덧대 merge 가 늘 부딪쳤다)
+   새 줄 = tests/dom/_c7-allow.d/<차례 두 자리>-<번호>-<블럭>.js 파일 하나(차례 = 들어온 순 · 같은 블럭 목록 안 차례를 지킴): module.exports = { lost: { '<블럭>': [[옛 id, 까닭], …] } } · 파일 이름 순으로 그 블럭 목록 «뒤에» 덧 · 이 파일 손 0 */
+const _fsA = require('fs'), _pathA = require('path'), _DA = _pathA.join(__dirname, '_c7-allow.d');
+for (const f of (_fsA.existsSync(_DA) ? _fsA.readdirSync(_DA).filter((x) => x.endsWith('.js')).sort() : [])) {
+  const { lost = {} } = require(_pathA.join(_DA, f));
+  for (const [n, rows] of Object.entries(lost)) LOST_ALLOW[n] = [...(LOST_ALLOW[n] || []), ...rows];
 }
 module.exports = { ALLOW, LOST_ALLOW, judgeOne, judgeAll, lostBad, SEC_ALLOW, judgeSec };

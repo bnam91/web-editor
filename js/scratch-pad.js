@@ -1717,6 +1717,7 @@ async function initScratchPad(projectId, pageId) {
      ⚠️미측정·잠정 · 2026-10-01 · 섹션 높이 분포를 안 쟀다 — 재면 그 수와 분모를 여기 적어 넣어라. */
   const MARQUEE_COVER_RATIO = 0.5;
   wrap.addEventListener('mousedown', e => {
+    document.querySelectorAll('.scratch-marquee').forEach(m => m.remove());   // #352 C — mouseup 을 놓쳐 남은 옛 상자 치움
     if (e.target.closest('.scratch-item')) return;
 
     // 마퀴 발동 조건: 좌클릭 + 캔버스 빈 영역(editor.js deselectAll과 동일 판정) + 펜/슬라이스 모드 아님
@@ -1758,6 +1759,7 @@ async function initScratchPad(projectId, pageId) {
     // 포커스 잔류로 인한 단축키 가드 오작동 예방 — 입력 요소 blur
     const ae = document.activeElement;
     if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.isContentEditable)) ae.blur();
+    window.getSelection?.()?.removeAllRanges();   // #352 A — 위 preventDefault 가 브라우저의 «누르면 글자 선택 접기»를 막으므로 손으로 접는다(편집 칸은 바로 위에서 이미 blur)
 
     const scalerEl = document.getElementById('canvas-scaler');
     if (!scalerEl) return;
@@ -1892,6 +1894,7 @@ async function initScratchPad(projectId, pageId) {
       ended = true;                       // ★이 뒤의 _update 는 «재지 않고 스크롤도 않는다»(_edgeScroll 가 먼저 빠진다)
       document.removeEventListener('mousemove', onMove);
       document.removeEventListener('mouseup', onUp);
+      window.removeEventListener('blur', onUp);
       if (_rafId) { cancelAnimationFrame(_rafId); _rafId = null; _update(); }
       marqueeEl?.remove();
       marqueeEl = null;
@@ -1928,6 +1931,7 @@ async function initScratchPad(projectId, pageId) {
 
     document.addEventListener('mousemove', onMove);
     document.addEventListener('mouseup', onUp);
+    window.addEventListener('blur', onUp);   // #352 C — 창 밖에서 놓기·앱 전환 = mouseup 을 못 받음 → 같은 끝맺음
   });
 
   // Delete / Backspace 키 → 선택 아이템 일괄 삭제 (contenteditable 포커스 중 제외)

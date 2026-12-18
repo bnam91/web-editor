@@ -1,5 +1,5 @@
 import { propPanel } from '../globals.js';
-import { blockHeaderHTML, escHtml, alignBtn, animGifBtnHTML, setFieldOff, setCtlOff } from './_helpers.js';
+import { blockHeaderHTML, escHtml, alignBtn, animGifBtnHTML, setFieldOff, setCtlOff, kindSelectRowHTML } from './_helpers.js';
 import { wireFloatToggle, wireFloatPosition, isFloat } from '../overlay-float.js';   // 234 IAL — 공용 꼴(prop-cert 와 같은 길)
 import { renderPanel, sec, selectionColorsSectionHTML } from './_panel-frame.js';
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222 DS-POSITION-STD-REST-01)
@@ -105,10 +105,7 @@ function showLabelGroupProperties(block, selectedItem) {
     }),
     sections: [
       sec('kind', `
-      <div class="prop-type-group" id="lg-kind-group">${[['tb-h1', 'H1'], ['tb-h2', 'H2'], ['tb-h3', 'H3'], ['tb-body', 'Body'], ['tb-caption', 'Cap'], ['tb-bullet', 'Bullet'], ['tb-label', 'Label']].map(([c, l]) => `
-        <button class="prop-type-btn" data-cls="${c}" disabled aria-disabled="true" title="${LG_NA.kind}">${l}</button>`).join('')}
-        <button class="prop-type-btn active" aria-pressed="true">Tags</button>
-      </div>   <!-- ★C8b 09 — 04 Type 줄 + Tags 눌림(8910) · 바꾸기 없음 -->
+${kindSelectRowHTML({ id: 'lg-kind-group', value: 'tags', extra: [['tags', 'Tags']], why: LG_NA.kind })}   <!-- #344 — 8910 09 kindRow = 공용 select 줄 · 값 Tags · 통째 흐림(바꾸기 없음) -->
       <div class="prop-row">
         <span class="prop-label">프리셋</span>
         <select class="prop-select" id="lg-style-select"${selectedItem ? '' : ' title="태그를 눌러 고르면 그 태그에 바로 입힙니다 · 색은 태그를 고른 뒤 Fill 에서"'}>

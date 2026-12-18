@@ -1,7 +1,7 @@
 // prop-simple-card.js
 // prop-canvas.js에서 분리: 심플 카드 블록 프로퍼티 패널 (showSimpleCardProperties + _escHtml)
 import { propPanel } from '../globals.js';
-import { blockHeaderHTML, discSecOpen, discSecToggle, disclosureSectionHtml, checkHTML, wireCheck, setFieldOff, setCtlOff } from './_helpers.js';
+import { blockHeaderHTML, discSecOpen, discSecToggle, wireDisclosureSection, disclosureSectionHtml, checkHTML, wireCheck, setFieldOff, setCtlOff, RESET_ICON_SVG } from './_helpers.js';
 import { gridPickerHeadHTML, wireGridPicker } from './_grid-picker.js';   // #198 공용 Grid picker 부품
 import { renderPanel, sec, expandSection, scopeChipsHTML, hintHTML, selectionColorsSectionHTML, compTabInScope } from './_panel-frame.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A2)
@@ -217,7 +217,7 @@ function showSimpleCardProperties(block, expandCardArg) {
   const w         = parseInt(block.dataset.canvasW)  || 360;
   const h         = parseInt(block.dataset.canvasH)  || 480;
   const radius    = parseInt(block.dataset.radius)   || 12;
-  const imgRatio  = parseInt(block.dataset.imgRatio) ?? 76;
+  const imgRatio  = parseInt(block.dataset.imgRatio) || 76;   // #207 샤샤 8 — NaN 이면 글 칸이 «NaN:NaN»
   const textHide   = block.dataset.textHide === 'true';
   const isTextBgTransparent = block.dataset.textBg === 'transparent';
   const textBgLast = block.dataset.textBgLast || '#f5f5f5';
@@ -421,8 +421,7 @@ ${disclosureSectionHtml(`cvb-card-text-head-${i}`, `Text <span class="cvb-card-m
       /* 0.9.13 234(현빈 00:57 «IAL 은 모든 블럭») — 카드 모드 canvas 의 Position 절 머리 = 공용 IAL 단추 · 떠 있으면 공용 X/Y · 공용 부품은 부르기만 */
       sec('position', positionSectionHTML({ prefix: 'cvb', flowAlign6: compTabInScope(block), posEl: block }), { headTools: positionHeadToolsHTML({ prefix: 'cvb', ialId: 'cvb-float-toggle', ialOn: block.dataset.overlayBlock === 'true', rotCan: false }) }),
       sec('content', `
-      <span class="prop-field-label">Cards ${cards.length}</span>
-      <div class="prop-hint">Add rows with ＋ on the canvas. Double-click to edit.</div>
+      <span class="prop-field-label" title="Add rows with ＋ on the canvas. Double-click to edit.">Cards ${cards.length}</span>   <!-- #205 — 보이는 prop-hint 걷음 · 뜻 = title -->
       <div id="cvb-card-items">${cardItemsHtml}</div>
       <div class="prop-row">
         <span class="prop-label" title="Image shape">Shape</span>
@@ -441,7 +440,10 @@ ${disclosureSectionHtml(`cvb-card-text-head-${i}`, `Text <span class="cvb-card-m
       sec('size', `${layoutSizeRowHTML({ prefix: 'cvb', chain: { on: ratioLockOn(block, false) },
         w: { id: 'cvb-w', min: 100, max: 1200, value: w },
         h: { id: 'cvb-h', min: CVB_H_MIN, max: CVB_H_MAX, value: h } })}
-      ${layoutSlotNumberHTML({ id: 'cvb-img-ratio-number', label: 'Image ratio', value: imgRatio, min: 20, max: 90 })}` + (iconMode ? `
+      <div class="prop-row" style="gap:var(--ui-space-1_5);">
+        <span class="prop-label" title="Image : text">Image ratio</span><input type="text" class="prop-input" id="cvb-img-ratio" placeholder="1:1" title="Image : text — e.g. 1:2 → 33% · outside 20–90% snaps to the nearest end" aria-label="Image ratio" value="${imgRatio}:${100 - imgRatio}" style="flex:1 1 0;min-width:0;font-size:var(--ui-fs-base);height:var(--ui-input-h);">
+      <button type="button" class="prop-icon-btn" data-part="end-slot" id="cvb-img-ratio-reset" title="Even split — image : text 50:50" aria-label="Even split — image : text 50:50">${RESET_ICON_SVG}</button>
+      </div>` + (iconMode ? `
       ${layoutSlotNumberHTML({ id: 'cvb-icon-size-number', label: 'Icon size', value: iconScale, min: 10, max: 90 })}` : '')),
       sec('layout', `
 ${gridPickerHeadHTML({ id: 'cvb-grid', cols: gridCols, rows: gridRows, max: 4, open: _cardGridOpen })}   <!-- #198 — 공용 Grid picker 부품(PART-grid-picker-13671 · 옛 Card Grid 접이식 + 4×4 손 고르개 걷음) · 접기 기억 = 옛 discSec 'cardgrid' -->
@@ -910,7 +912,17 @@ ${gridPickerHeadHTML({ id: 'cvb-grid', cols: gridCols, rows: gridRows, max: 4, o
   }
 
   // ── 이미지 비율 ──────────────────────────────────────────────────────────────
-  wireLayoutSection({ commit: cvbHist, w: { numberId: 'cvb-img-ratio-number', min: 20, max: 90, apply: cvbSet('imgRatio') } });
+  /* #207 — Image ratio = 새 그리드 «열 비율» 줄 꼴(prop-frame ss-grid-ratio · 균등) · 글 «이미지:글»(또는 % 한 수) → imgRatio(%) · 20~90 밖 = 가까운 끝 · 저장 키 그대로 */
+  const _irField = document.getElementById('cvb-img-ratio');
+  const _irSet = (pct) => { const v = Math.min(90, Math.max(20, Math.round(pct))); cvbSet('imgRatio')(String(v)); cvbHist(); if (_irField) _irField.value = `${v}:${100 - v}`; };
+  _irField?.addEventListener('change', () => {
+    const m = _irField.value.trim().match(/^(\d+(?:\.\d+)?)\s*(?::\s*(\d+(?:\.\d+)?)|%?)$/);
+    const a = m ? +m[1] : NaN, b = m && m[2] != null ? +m[2] : NaN;
+    const pct = !m ? NaN : m[2] == null ? a : (a + b > 0 ? a / (a + b) * 100 : NaN);
+    if (Number.isFinite(pct)) _irSet(pct);
+    else { const cur = parseInt(block.dataset.imgRatio) || 76; _irField.value = `${cur}:${100 - cur}`; }   // 못 읽는 글 = 지금 값으로 되돌림
+  });
+  document.getElementById('cvb-img-ratio-reset')?.addEventListener('click', () => _irSet(50));
 
   // ── 모서리 ───────────────────────────────────────────────────────────────────
   wireAppearanceSection({ radius: { numberId: 'cvb-radius-number', corners: { read: () => readCorners(block.dataset, 'radius', block.dataset.radius), apply: (a) => { const w = readCorners(block.dataset, 'radius'); writeCorners(block.dataset, 'radius', a); if (cornersRedraw(w, a)) window.renderCanvas(block); } }, max: 60, apply: (v) => { block.dataset.radius = v; window.renderCanvas(block); } },

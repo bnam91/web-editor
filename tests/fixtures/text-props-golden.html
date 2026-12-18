@@ -15,16 +15,10 @@
       </div>
       <div class="prop-section prop-kind-band" data-sec="kind" data-sec-state="kind" data-title="Type" data-order="text" id="type-section">
       <div class="prop-sec-body" id="type-section-body">
-      <div class="prop-type-group" id="txt-kind-group">
-        <button class="prop-type-btn " data-cls="tb-h1">H1</button>
-        <button class="prop-type-btn " data-cls="tb-h2">H2</button>
-        <button class="prop-type-btn " data-cls="tb-h3">H3</button>
-        <button class="prop-type-btn active" data-cls="tb-body">Body</button>
-        <button class="prop-type-btn " data-cls="tb-caption">Cap</button>
-        <button class="prop-type-btn " data-cls="tb-bullet">Bullet</button>
-        <button class="prop-type-btn " data-cls="tb-label">Label</button>
-        <!-- ★117 — 바꿀 수 없는 종류 disabled 넷(Tags·Icon·Bubble·Liner) 걷음(FigCraft :556) · «Quote» = 머리 이름 메뉴로(시안 22) · 띠 = 글 타입만 -->
-      </div>
+      
+      <div class="prop-row"><span class="prop-label">Text style</span>
+        <div class="ui-kind-select" id="txt-kind-group"><select class="prop-select" id="txt-kind" aria-label="Text style"><option value="tb-h1">H1</option><option value="tb-h2">H2</option><option value="tb-h3">H3</option><option value="tb-body" selected>Body</option><option value="tb-caption">Cap</option><option value="tb-bullet">Bullet</option><option value="tb-label">Label</option></select></div>
+      </div>   <!-- #364 — 8910 06·11 kindRow = 공용 select 줄(옛 칩 7) · 바꿀 수 없는 종류·Quote = 머리 이름 메뉴(★117) -->
       <div id="txt-label-padx-wrap" data-own="kind" style="display:none">   <!-- data-own: 칸 낱말 pad 라 padding 으로 읽힘 → 12768 Component(Kind) 자리 -->
       
       <div class="ui-layout" data-part="layout">

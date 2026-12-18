@@ -8,7 +8,7 @@
  * 규율: 누를 자리는 «누르기 직전»에 다시 잰다(첫 클릭 뒤 줌이 늦게 서서 자리가 바뀐다 — 2026-10-08 실측 344→516).
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 async function scene(page, { stack = true } = {}) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -40,7 +40,7 @@ async function scene(page, { stack = true } = {}) {
   await page.waitForTimeout(800);
   return ids;
 }
-const pt = (page, id, fx = 0.5, fy = 0.5) => page.evaluate(({ id, fx, fy }) => { const r = document.getElementById(id).getBoundingClientRect(); return { x: r.left + r.width * fx, y: r.top + r.height * fy }; }, { id, fx, fy });
+const pt = async (page, id, fx = 0.5, fy = 0.5) => { const r = await waitStableRect(page, `[id="${id}"]`, { center: true }); return { x: r.left + r.width * fx, y: r.top + r.height * fy }; };   // #39 누름 자리 = waitStableRect(center)
 async function clickOn(page, id, fx, fy, expectId, dbl = false) {
   const p = await pt(page, id, fx, fy);
   const ok = await page.evaluate(({ x, y, id }) => !!document.elementFromPoint(x, y)?.closest('#' + id), { x: p.x, y: p.y, id: expectId || id });

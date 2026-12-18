@@ -5,7 +5,7 @@
  * 양성대조: _patches/vecdup-CTL.patch ⇒ D1 빨강.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 /* 고정 대기 0(dom-fixed-wait-census · cand7 t11) — 요소 상자가 두 rAF 동안 같을 때까지 */
 const stable = (page, sel) => expect.poll(() => page.evaluate(async (sel) => {
@@ -39,7 +39,7 @@ test('D1 떠 있는 벡터 끄는 도중 ⌘Z → 계속 끌고 놓아도 같은
   await stable(page, '#vV');
   const c0 = await count(page);
   expect(await page.evaluate(() => window.getHistoryTip?.()?.canUndo), '[전제] 되돌릴 일이 있다(canUndo) — 없으면 ⌘Z 가 무동작이라 이 칸은 아무것도 못 잰다').toBe(true);
-  const [x, y] = await page.evaluate(() => { const r = document.getElementById('vV').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  const { cx: x, cy: y } = await waitStableRect(page, '#vV', { center: true }); // #39 누름 자리 = waitStableRect(center)
   await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 40, y + 30, { steps: 5 });
   const mid = await count(page);
   await page.evaluate(() => { window.__old = { sec: document.getElementById('vS'), v: document.getElementById('vV'), tip: JSON.stringify(window.getHistoryTip?.() ?? null) }; });   // «⌘Z 가 먹었나» 표식(지디 261123 — 아이맥 1차 c1=1 · afterUndo=mid 라 못 가름)
@@ -59,7 +59,7 @@ test('D1 떠 있는 벡터 끄는 도중 ⌘Z → 계속 끌고 놓아도 같은
 /* D2 (1회차 원문 손짓 그대로 · 지디 261119 «오버레이 켬 → 끌기 → 끔 → ⌘Z → ⌘⇧Z → ⌘Z → 다시 열기») — 단계마다 같은 id 수(DOM · 저장본)를 잰다. 패널 단추·진짜 마우스·키.
  * D3 (곁 가설) — ⌘Z 뒤에도 패널이 «옛 블럭»을 쥔 채 열려 있으면 그 단추를 다시 누름 → 옛 블럭을 exitFloat/enterFloat → 사본이 붙나 */
 async function openPanel(page) {
-  const [x, y] = await page.evaluate(() => { const r = document.getElementById('vV').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  const { cx: x, cy: y } = await waitStableRect(page, '#vV', { center: true });
   await page.mouse.click(x, y);
   await expect(page.locator('#vb-w')).toBeVisible();   // 전제 — 벡터 패널이 열렸다
 }
@@ -97,7 +97,7 @@ test('D2 (1회차 손짓) 켬 → 끌기 → 끔 → ⌘Z → ⌘⇧Z → ⌘Z �
   const capLog1 = await page.evaluate(() => window.__cap.map(([op, t, w]) => [op, t - Math.round(window.__upAt), w]));
   /* ★전제(지디 261123 ⑶) — 끌고 놓은 뒤 남은 삼킴을 «빈 곳 클릭 하나»로 소진하고 1회차 손짓 id 셈까지 간다(삼킴 결함은 별건 카드 · 제품 무접촉). 소진 클릭이 삼켜졌는지도 적는다 */
   const eat = await page.evaluate(() => { window.__eat = { win: 0, bub: 0 }; window.addEventListener('click', () => window.__eat.win++, { capture: true, once: true }); document.addEventListener('click', () => window.__eat.bub++, { once: true }); return true; });
-  { const r = await page.evaluate(() => { const p = document.getElementById('panel-right').getBoundingClientRect(); return [p.left + p.width / 2, p.bottom - 6]; }); await page.mouse.click(r[0], r[1]); }
+  { const p = await waitStableRect(page, '#panel-right', { center: true }); const r = [p.cx, p.top + p.height - 6]; await page.mouse.click(r[0], r[1]); }
   const eaten = await page.evaluate(() => ({ ...window.__eat, sinceUp: Math.round(performance.now() - window.__upAt), cap: window.__cap.map(([op, t, w]) => [op, t - Math.round(window.__upAt), w]) }));
   const vRect0 = await page.evaluate(() => { const r = document.getElementById('vV').getBoundingClientRect(); return [r.left, r.top].map(Math.round); });
   /* 표식(지디 261123 — 150ms 대기로도 «끔»이 안 눌림 · 추측 고침 말고 잰다): 누르기 직전 단추 hit-test · 상태 · 패널이 쥔 블럭 · 누른 뒤 click 도달(창 capture = killClick 앞 · 문서 bubble = killClick 뒤) */

@@ -37,7 +37,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js u3-purple-outline-geometry
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 
 const AXIS = [[0, 0], [400, 0], [400, 120], [0, 120]];
 const TRAP = [[40, 0], [360, 0], [400, 140], [0, 140]];
@@ -254,8 +254,8 @@ async function enterScene(page, kind, zoom, touched) {
     };
   }, [kind, touched, TRAP]);
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-  const box = await page.locator('#u4tb').boundingBox();
-  await page.mouse.dblclick(box.x + box.width / 2, box.y + box.height / 2);
+  const box = await waitStableRect(page, '#u4tb', { center: true }); // #39 누름 자리 = waitStableRect(center)
+  await page.mouse.dblclick(box.cx, box.cy);
   await page.waitForFunction(() => document.getElementById('u4tb').classList.contains('editing'));
   await page.evaluate(() => { const sel = getSelection(); sel.selectAllChildren(document.querySelector('#u4tb [contenteditable]')); sel.collapseToEnd(); });
 }
@@ -326,10 +326,10 @@ async function firstDrag(page, kind, zoom, lines) {
   await handle.waitFor();
   await read2(page);
   const a = await page.evaluate(() => window.__ink());
-  const h = await handle.boundingBox();
-  await page.mouse.move(h.x + h.width / 2, h.y + h.height / 2);
+  const h = await waitStableRect(page, '#u4tb .tfh-handle[data-tfh="nw"]', { center: true });
+  await page.mouse.move(h.cx, h.cy);
   await page.mouse.down();
-  await page.mouse.move(h.x + h.width / 2 + 10, h.y + h.height / 2);
+  await page.mouse.move(h.cx + 10, h.cy);
   await page.mouse.up();
   await page.waitForFunction(() => document.getElementById('u4tb').dataset.tfTouched === '1');
   await read2(page);

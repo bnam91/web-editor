@@ -4,7 +4,7 @@
  * 판 짜기 = 진짜 클릭·⇧클릭·더블클릭·⌘G. 흐름 T0+T1=G1 · T2+T3=G2 · T4 낱개 / 자유 프레임 F 안 K0+K1=GA · GA+K2=GB(중첩) · K3+K4=GC · K5 낱개.
  * 양성대조: js/selection-overlay.js·css/editor-blocks.css 를 기준판 e7d97f1ec 로 돌리면 S 칸 말고 다 빨강. */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const FR = '.frame-block:not([data-text-frame])';
 /* «고른 블럭의 크기·회전» 손잡이 이름 — css/editor-blocks.css 의 body.sel-multi 목록과 같다. 넓은 «-handle» 성질로 세면 그 규칙이 모드 손잡이까지 죽여도 못 잡는다. */
@@ -34,8 +34,8 @@ async function build(page) {
   await raf(page);
   return errs;
 }
-const ctr = (page, id) => page.evaluate((id) => { const e = document.getElementById(id); const r = e.getBoundingClientRect();
-  if (r.top < 0 || r.bottom > innerHeight) { e.scrollIntoView({ block: 'center' }); } const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; }, id);
+/* #39 누름 자리 = waitStableRect(center) — 줄 수 그대로(아래 :161 이 dom-screen-px-census 명부 이름) */
+const ctr = async (page, id) => { const q = await waitStableRect(page, '#' + id, { center: true }); return [q.cx, q.cy]; };
 async function click(page, id, mod) { const [x, y] = await ctr(page, id); if (mod) await page.keyboard.down(mod); await page.mouse.click(x, y); if (mod) await page.keyboard.up(mod); await raf(page); }
 async function dbl(page, id) { const [x, y] = await ctr(page, id); await page.mouse.dblclick(x, y); await raf(page); }
 async function group(page, a, b) { await click(page, a); await click(page, b, 'Shift'); await page.keyboard.press('Meta+g'); await raf(page);
@@ -139,7 +139,7 @@ test('C1 그룹 둘을 끄는 동안 = 각자+전체, 핸들 0 · 놓은 뒤에�
   await click(page, 'K0'); await click(page, 'K0'); await click(page, 'K3', 'Shift');   // ★차림 바뀜(S · 13133 97): GB = 고른 F 위 둘째 홑클릭(옛 dbl = 두 단계 GA)
   expectMulti(await look(page), [GB, GC]);
   /* 그룹의 «빈 자리»(K1 아래 · K2 오른쪽)를 잡는다 — 자식 K0 위에서 누르면 기존 적중 규칙이 GB 하나로 좁힌다(이 티켓 밖). */
-  const [x, y] = await page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width * 0.75, r.bottom - 6]; }, GB);
+  const [x, y] = await waitStableRect(page, '#' + GB, { center: true }).then((r) => [r.left + r.width * 0.75, r.top + r.height - 6]);
   const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('.frame-block')?.id, [x, y]);
   expect(hit, '[전제] 그룹 빈 자리를 잡는다').toBe(GB);
   const before = await page.evaluate((id) => document.getElementById(id).getBoundingClientRect().top, GB);

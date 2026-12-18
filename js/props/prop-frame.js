@@ -651,11 +651,11 @@ function _renderAutoPanel(ss) {
     sections: _forCell([
       sec('kind', (isBuzzFrame(ss) ? (_std28 ? `
       <div class="prop-type-group" id="ss-layout-mode" role="group" aria-label="Layout mode" title="${_BUZZ_KIND_WHY}">${/* ① 39(깃발 f1 뒤만 · 끔 = 옛 '') — 못 받는 칸 = 숨기지 말고 흐림 + 까닭(11848·12108) · id 없는 칩 = :688 변환 배선 안 붙음 */ ''}
-        <button type="button" class="prop-type-btn active" aria-pressed="true" disabled aria-disabled="true" title="${_BUZZ_KIND_WHY}">Free</button>
+        <button type="button" class="prop-type-btn active" aria-pressed="true" disabled aria-disabled="true" title="${_BUZZ_KIND_WHY}">Freeform</button>
         <button type="button" class="prop-type-btn" aria-pressed="false" disabled aria-disabled="true" title="${_BUZZ_KIND_WHY}">Stack</button>
       </div>` : '') : _gm || _gcell ? '' : `   <!-- 9470 — 그리드 호스트·칸은 Free/Stack 고름 없음(칸을 깨는 길 · 옛 Layout 갈래와 같은 가름 · C7c merge) -->
       <div class="prop-type-group" id="ss-layout-mode" role="group" aria-label="Layout mode">${/* A3(지디 261128 · g3#13) — 고르는 줄 = Type 띠 맨 위 · 칩 한 줄(Free | Stack) · 옛 «상태 글 + 반대 이름 단추»(Layout) 걷음 · 누를 수 있는 칩만 옛 id(ss-to-stack-btn · ss-to-free-btn) = 배선·뜻 그대로 */ ''}
-        <button type="button" class="prop-type-btn${isFreeLayout ? ' active' : ''}"${isFreeLayout ? ' aria-pressed="true"' : ' id="ss-to-free-btn" aria-pressed="false"'} title="Free — 자식을 자유 자리에 둔다">Free</button>
+        <button type="button" class="prop-type-btn${isFreeLayout ? ' active' : ''}"${isFreeLayout ? ' aria-pressed="true"' : ' id="ss-to-free-btn" aria-pressed="false"'} title="Freeform — 자식을 자유 자리에 둔다">Freeform</button>
         <button type="button" class="prop-type-btn${isFreeLayout ? '' : ' active'}"${isFreeLayout ? ' id="ss-to-stack-btn" aria-pressed="false"' : ' aria-pressed="true"'} title="Stack — 자식을 위에서 아래로 쌓는다">Stack</button>
       </div>`) + (isBanner ? `
       <select class="prop-select" id="ss-banner-preset" style="width:100%;height:28px;background:#1a1a1a;color:#e5e5e5;border:1px solid #333;border-radius:4px;padding:0 8px;font-size:11px;">
@@ -682,7 +682,7 @@ function _renderAutoPanel(ss) {
       ${_gridLayoutHtml}   <!-- C7c merge · 탑 판정(13108 G1 L4) — 새 그리드 칸 수 피커·간격 = Padding 아래 -->
 `),
       sec('appearance', `
-      ${appearanceSectionHTML({ prefix: 'ss', op: { value: window.readBlockOpacity?.(ss) ?? 100 }, radius: { numberId: 'ss-radius-num', value: radius, max: _rMax(), corners: readCorners(ss.dataset, 'radius', radius) }, std366: compTabInScope(ss) })}   <!-- ★표준 Appearance A1(현빈 261124 · 시안 #mkp-appstd) — 옛 «코너» 슬라이더 걷음 · 숫자 칸 id·dataset.radius 무변 -->
+      ${appearanceSectionHTML({ prefix: 'ss', op: { value: window.readBlockOpacity?.(ss) ?? 100 }, radius: { numberId: 'ss-radius-num', value: radius, max: ss.dataset.sldCell === '1' ? 80 : Infinity, corners: readCorners(ss.dataset, 'radius', radius) }, std366: compTabInScope(ss) })}   <!-- ★표준 Appearance A1(현빈 261124 · 시안 #mkp-appstd) — 옛 «코너» 슬라이더 걷음 · 숫자 칸 id·dataset.radius 무변 -->
       <!-- ★327 — 내용 자르기 줄은 Padding 절 맨 아래로(켬 판정 참값 = js/clip-content.js 술어 하나 · 기본 = 자름 · 현빈 1009t3-②) -->
 `, { fold: compTabInScope(ss) ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'ss' }) }),
       sec('fill', `
@@ -1170,7 +1170,8 @@ function _renderAutoPanel(ss) {
       sides: { read: () => (hasSides(ss.dataset) ? readSides(ss.dataset, _borderW) : null), write: (o) => { writeSides(ss.dataset, o, _borderW); applyBorder(); }, std: () => _borderW } } });
 
   // 코너
-  wireAppearanceSection({ radius: { numberId: 'ss-radius-num', max: _rMax, apply: (v) => { ss.dataset.radius = v; ss.style.borderRadius = v + 'px'; },
+  wireAppearanceSection({ radius: { numberId: 'ss-radius-num', max: ss.dataset.sldCell === '1' ? 80 : Infinity, scrubMax: ss.dataset.sldCell === '1' ? 80 : _rMax,   // 지디 ⓒ(#307↔#246) — 쳐 넣는 값·저장 = 상한 없음(#307 · Figma · 그림은 CSS 가 짧은 변 반에서 멈춤) · 끌기(문지르기·캔버스 손잡이) 끝 = _rMax(#246 · 에셋과 같은 자) · 슬라이드 칸만 옛 80
+ apply: (v) => { ss.dataset.radius = v; ss.style.borderRadius = v + 'px'; },
       corners: { read: () => readCorners(ss.dataset, 'radius', ss.dataset.radius), apply: (a) => { writeCorners(ss.dataset, 'radius', a); writeStyleCorners(ss, a, parseInt(ss.dataset.radius) || 0); } } },   // style = 넷 다를 때만 네 값(인라인 없던 프레임에 새로 안 씀)
     op: { numberId: 'ss-opacity', apply: (v) => window.setBlockOpacity?.(ss, v) } });   // A4 Opacity — 계약(갈래 E) 없으면 그리기 0
 

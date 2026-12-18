@@ -10,7 +10,7 @@
  *   양성대조: _patches/t13d-10-CTL-minw.patch(최소 너비 = min-content 걷음 → 옛 20) → R5 빨강.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect, waitStableRectOrNull } = require('./_root-harness.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
 async function scene(page) {
@@ -32,7 +32,8 @@ async function scene(page) {
   return { errs, ids };
 }
 const pick = async (page, id) => { await page.evaluate((id) => { window.selectBlock(id); window.showHandlesFor?.(document.getElementById(id)); document.activeElement?.blur?.(); }, id); await raf(page); };
-const hp = (page, dir) => page.evaluate((d) => { const h = document.querySelector(`#ss-handles-overlay [data-tbx-dir="${d}"]`); if (!h || getComputedStyle(h).display === 'none') return null; const q = h.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; }, dir);
+// #39 누름 자리 = waitStableRect · 손잡이 덮개(#ss-handles-overlay) 칸은 가운데 맞추기 없이 멈춤만(다른 손잡이 시험들과 같은 꼴)
+const hp = async (page, dir) => { const sel = `#ss-handles-overlay [data-tbx-dir="${dir}"]`; if (!(await page.evaluate((s) => { const h = document.querySelector(s); return !!h && getComputedStyle(h).display !== 'none'; }, sel))) return null; const q = await waitStableRectOrNull(page, sel); return q && [q.cx, q.cy]; };
 async function drag(page, dir, dx, dy) {
   const p = await hp(page, dir); expect(p, `[전제] ${dir} 손잡이`).toBeTruthy();
   const who = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.dataset?.tbxDir || null, p);
@@ -83,7 +84,7 @@ test('R4 오버레이 텍스트 e 변 = 폭만(글자 무변) · se 모서리 = 
   await drag(page, 'e', 80, 0);
   expect((await box(page, ids.tf)).w, '★e 변 = 폭 +80 근처').toBeGreaterThan(w0 + 60);
   expect(await fs(), '★글자 크기 무변(크기만)').toBe(f0);
-  const c = await page.evaluate(() => { const h = document.querySelector('#ss-handles-overlay [data-tf-resize-dir="se"]'); const q = h.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; });
+  const cq = await waitStableRect(page, '#ss-handles-overlay [data-tf-resize-dir="se"]'), c = [cq.cx, cq.cy];
   await page.mouse.move(c[0], c[1]); await page.mouse.down(); await page.mouse.move(c[0] + 60, c[1] + 20, { steps: 6 }); await page.mouse.up(); await raf(page);
   expect(await fs(), '★옛 모서리 = 글자 비례(커짐)').toBeGreaterThan(f0);
   expect(errs, errs.join(' | ')).toEqual([]);

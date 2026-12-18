@@ -160,7 +160,7 @@
   position: relative;
   width: 1.1em;
   height: 1.1em;
-  margin-right: var(--ui-row-gap);
+  margin-right: var(--ui-space-1);
   border: 1px solid var(--ui-text-muted);
   border-radius: 50%;
   vertical-align: -0.18em;
@@ -200,7 +200,7 @@
   max-height: 320px;
   width: auto;
   height: auto;
-  margin: var(--ui-row-gap) 0;
+  margin: var(--ui-space-1) 0;
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-md);
   cursor: default;

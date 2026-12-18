@@ -1980,6 +1980,38 @@ function _viewportCenterInContainerLocal(containerEl) {
    ⇒ ⑴섹션 상자 안으로 클램프하고 ⑵이미 같은 자리에 오버레이가 있으면 계단식으로 비킨다.
    ⛔드래그의 «탄성 클램프»(overlay-float.js)와 섞지 마라 — 저건 손맛이고 이건 «사본을
      사용자가 찾을 수 있는 자리에 둔다»는 다른 규칙이다. 붙인 뒤에 얼마든지 밖으로 끌 수 있다. */
+/* #300(지디 261217 · Figma 한 규칙) — 붙일 자리: 사본 상자가 그릇(섹션·자유 프레임) 안에 다 들고 그 가운데가 화면에 보이면 원본 x,y 그대로(같은 그릇 = 원본 위 겹침 · 계단 0)
+   · 아니면 «그릇 ∩ 보이는 화면» 가운데(− 크기/2 · 그릇 안 · 같은 자리면 계단) · 그릇이 안 보이면 옛 +20. ⌘D(_dup) 는 이 규칙 밖(옛 길). */
+const _boxScale = (box) => (box.offsetWidth ? box.getBoundingClientRect().width / box.offsetWidth : currentZoom / 100) || 1;
+function _pasteKeepsXY(box, x, y, w, h) {
+  /* 머지 문 ✘(f5 ×3 R1·R2·R5) 고침 f7 — «다 들어감»을 걷음: 기본 에셋(860×780)은 빈 섹션(높이 283)보다 커서 늘 못 들어가 가운데 → _placePastedOverlay 죔 = 0,0 이었다.
+     잣대 = 원점(x,y)이 그릇 안 + 사본의 «그릇 안 몫» 가운데가 화면에 보임(R3 원점 그릇 밖 · R4 스크롤로 안 보임 = 그대로 가운데). */
+  const bw = box.clientWidth, bh = box.clientHeight;
+  if (!(x >= 0 && y >= 0 && x < bw && y < bh)) return false;
+  const wrap = document.getElementById('canvas-wrap');
+  if (!wrap) return false;
+  const s = _boxScale(box), wr = wrap.getBoundingClientRect(), br = box.getBoundingClientRect();
+  const cx = br.left + (x + Math.min(x + w, bw)) / 2 * s, cy = br.top + (y + Math.min(y + h, bh)) / 2 * s;
+  return cx > wr.left && cx < wr.right && cy > wr.top && cy < wr.bottom;
+}
+function _pastePos(box, el, x, y, posOf) {
+  const w = el.offsetWidth || 0, h = el.offsetHeight || 0;
+  if (_pasteKeepsXY(box, x, y, w, h)) return { x, y };
+  const wrap = document.getElementById('canvas-wrap');
+  const wr = wrap?.getBoundingClientRect(), br = box.getBoundingClientRect(), s = _boxScale(box);
+  const l = wr && Math.max(wr.left, br.left), t = wr && Math.max(wr.top, br.top), r = wr && Math.min(wr.right, br.right), b = wr && Math.min(wr.bottom, br.bottom);
+  const seen = wr && r > l && b > t;
+  return _placePastedOverlay(box, el, seen ? ((l + r) / 2 - br.left) / s - w / 2 : x + 20, seen ? ((t + b) / 2 - br.top) / s - h / 2 : y + 20, posOf);
+}
+/* #300 ⓑ(지디) — 자유 프레임 안에 떠 있던 블럭을 다른 섹션에 붙이면 «떠 있는 채»: 흐름에 넣은 뒤 띄우기 한 문(enterFloat) → 위 한 규칙 자리 */
+function _floatPastedAt(el, x, y) {
+  const pe = window.OverlayFloat?.posElOf?.(el) || el;
+  if (!window.OverlayFloat?.enterFloat?.(pe)) return;
+  const { x: nx, y: ny } = _pastePos(pe.parentElement, pe, x, y);
+  pe.style.left = nx + 'px'; pe.style.top = ny + 'px';
+  pe.dataset.offsetX = String(nx); pe.dataset.offsetY = String(ny);
+}
+
 function _placePastedOverlay(box, el, nx, ny, posOf) {
   const w = el.offsetWidth || 0, h = el.offsetHeight || 0;
   const maxX = Math.max(0, (box.clientWidth  || 0) - w);
@@ -2524,7 +2556,8 @@ function pasteClipboard() {
       if (_t?.into) { _t.into.appendChild(el); window.followHostFrameHAlign?.(el); }
       else if (_nestObj) insertAfterSelectedAsSibling(sec, el);
       else if (sec) insertAfterSelected(sec, el);
-      if (el.isConnected) { _bindPastedEl(el); _normalizePastedAbsolute(el); if (_nestObj) _stepPastedFreeChild(el); _keepOnlyPastedSelected([el]); }
+      const _fx0 = parseInt(el.style.left) || 0, _fy0 = parseInt(el.style.top) || 0;   // #300 ⓑ — 출처 자유 프레임 안 x,y
+      if (el.isConnected) { _bindPastedEl(el); _normalizePastedAbsolute(el); if (_nestObj) _stepPastedFreeChild(el); else if (_otherSec && !_t?.into && !_dup) _floatPastedAt(el, _fx0, _fy0); _keepOnlyPastedSelected([el]); }
     } else {
       /* ★216 — id 재발급(genId · actorId · 접두사 보존)·다시 묶기·다시 그리기는 아래 appendChild 뒤 _bindPastedEl(el) 한 문이 한다(손 절반 걷음). */
       const ox = parseInt(el.style.left || '0'), oy = parseInt(el.style.top || '0');
@@ -2543,7 +2576,7 @@ function pasteClipboard() {
       const _fw = el.offsetWidth || 0, _fh = el.offsetHeight || 0;
       const _c = clampChildIntoFrame(vp ? vp.x - _fw / 2 : ox + 20, vp ? vp.y - _fh / 2 : oy + 20, _fw, _fh, frame.clientWidth, frame.clientHeight);
       const _absPos = (c) => (c.style && c.style.position === 'absolute') ? { x: parseInt(c.style.left) || 0, y: parseInt(c.style.top) || 0 } : null;
-      const { x: nx, y: ny } = _placePastedOverlay(frame, el, _c.left, _c.top, _absPos);
+      const { x: nx, y: ny } = !_dup ? _pastePos(frame, el, ox, oy, _absPos) : _placePastedOverlay(frame, el, _c.left, _c.top, _absPos);   // #300 한 규칙
       el.style.left = nx + 'px'; el.style.top = ny + 'px';
       el.dataset.offsetX = String(nx); el.dataset.offsetY = String(ny);
       deselectAll();
@@ -2615,7 +2648,7 @@ function pasteClipboard() {
       box.appendChild(el);
       _bindPastedEl(el);
       // ★자리 계산은 «붙인 뒤» — 사본의 실제 크기와 섹션 상자를 재야 한다(_placePastedOverlay).
-      const { x: nx, y: ny } = _placePastedOverlay(box, el, rawX, rawY);
+      const { x: nx, y: ny } = !_dup ? _pastePos(box, el, curX, curY) : _placePastedOverlay(box, el, rawX, rawY);   // #300 한 규칙 · ⌘D(_dup) 는 옛 길
       el.style.left = nx + 'px'; el.style.top = ny + 'px';
       el.dataset.offsetX = String(nx); el.dataset.offsetY = String(ny);
       // 복귀정보는 원본 것을 그대로 물려받으면 안 된다(원본 부모에 잘못 꽂힌다) —
@@ -3311,7 +3344,7 @@ document.addEventListener('keydown', e => {
       return;
     }
     if (e.key === 'a') {
-      if (document.querySelector('.text-block.editing')) return;
+      { const _ed = document.querySelector('.text-block.editing'); if (_ed && _ed.contains(document.activeElement)) return; }   // #352 B — 표지만 남고 초점이 밖(body·바탕)이면 브라우저 전체 선택으로 새지 않게 앱 ⌘A
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT' || e.target.isContentEditable) return;
       e.preventDefault();
       // 현재 선택된 섹션 내 모든 블록 선택
@@ -4858,6 +4891,8 @@ function clearSelectionMarks(root) {
 window.clearSelectionMarks = clearSelectionMarks;
 
 function deselectAll() {
+  /* #352 A — 앱 고름을 풀 때 브라우저 글자 선택(파란 칠)도 접는다 · 글 편집·입력칸에 초점이면 손 0(그 안 선택은 그 칸 것) */
+  { const ae = document.activeElement; if (!(ae && (ae.isContentEditable || ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA'))) window.getSelection?.()?.removeAllRanges(); }
   clearMultiSel();
   window.frameGridClearPicks?.();   // 13249 중1 — 고름을 새로 시작하는 길(레이어 맨클릭 등)이면 여러 칸 PICK 도 풂(남으면 다음 패널 입력이 옛 칸들로 퍼짐) · ⌘Z 되살림은 이 뒤 fgPicks 로 다시 붙임
   window._enteredFrame?.classList?.remove('frame-entered');

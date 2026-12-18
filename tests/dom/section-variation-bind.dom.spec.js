@@ -13,6 +13,7 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
+const { waitStableRect } = require('./_root-harness.js');   // #39 누름 자리 = waitStableRect(center)
 
 const REPO = path.join(__dirname, '..', '..');
 const ORIGIN = 'http://goditor.dom.test';
@@ -117,7 +118,10 @@ for (const how of ['create', 'add']) {
 test('V2 ★A/B 사본의 오버레이 그룹을 끌면 움직인다', async ({ page }) => {
   await boot(page);
   await makeVariant(page, 'create');
-  const c = await page.evaluate(() => { const r = window.__C.grp.getBoundingClientRect(); return { x: Math.round(r.x + 60), y: Math.round(r.y + 60) }; });
+  await page.evaluate(() => { window.__C.grp.dataset.f39 = '1'; });   // 사본 그룹은 JS 로 찾은 것 — 잴 동안만 붙이는 임시 표, 누르기 전에 뗀다
+  const gr = await waitStableRect(page, '[data-f39="1"]', { center: true });
+  await page.evaluate(() => { delete window.__C.grp.dataset.f39; });
+  const c = { x: Math.round(gr.left + 60), y: Math.round(gr.top + 60) };
   await page.mouse.move(c.x, c.y); await page.mouse.down();
   await page.mouse.move(c.x + 20, c.y + 10); await page.mouse.move(c.x + 40, c.y + 20); await page.mouse.up();
   const p = await page.evaluate(() => ({ L: parseFloat(window.__C.grp.style.left), T: parseFloat(window.__C.grp.style.top) }));
