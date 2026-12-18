@@ -2553,6 +2553,14 @@ function bindBlock(block) {
       window.showIconifyProperties?.(block);
       showIconHandles(block);
     });
+    /* #258(T2-15510-30) — 더블클릭 = 아이코니파이 패널(인포그래픽 아이콘 고르기와 같은 모듈) · 고른 아이콘 = 이 블럭 갈아끼움(크기·색·회전 그대로 · 이력 = updateIconifyBlock) */
+    block.addEventListener('dblclick', e => {
+      e.stopPropagation();
+      if (typeof window.openIconifyModal !== 'function') return;
+      window.openIconifyModal((picked) => {
+        if (picked?.svg && String(picked.name || '').includes(':')) window.updateIconifyBlock?.(block.id, { iconName: picked.name, svg: picked.svg });
+      }, { hideSize: true, prefix: String(block.dataset.iconName || '').split(':')[0] || undefined });
+    });
   }
 
   const isIconText = block.classList.contains('icon-text-block');
