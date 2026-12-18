@@ -4,6 +4,7 @@
  *   R1 칸 고름(pickCell) → Design 탭 좌우 패딩 끌개(#ss-padx-num-scrub) 진짜 누름 → 끄는 도중(놓기 전) = 띠 켜짐 · 값 바뀜
  *   R2 같은 꼴 상하(#ss-pady-num-scrub)
  *   K1 [대조] 섹션 좌우 패딩 끌개(섹션 패널) 끄는 도중 = 띠 켜짐(옛 꼴 · 같은 잼 맞음)
+ *   ×1 아이맥(e80467f8d) = R1·R2 초 → 이미 고쳐짐 = 지킴(ⓐ) · K1 끌개 id = sec-padx-number(-scrub)(prop-section.js:875) 로 고침
  *   «이미 고쳐짐?» = 바탕 ×1 초면 지킴(ⓐ) · 고정 대기 0 */
 const { test, expect } = require('@playwright/test');
 require('./_ng-admin.js');
@@ -41,7 +42,7 @@ for (const [n, sel, ax] of [['R1', '#ss-padx-num-scrub', '↔'], ['R2', '#ss-pad
 test('K1 [대조] 섹션 좌우 패딩 끄는 도중 = 띠 켜짐', async ({ page }) => {
   const s = await scene(page);
   await page.evaluate((sec) => { window.deselectAll(); window.selectSection(document.getElementById(sec)); }, s.sec); await rpTab(page, 'design'); await frames2(page);
-  const sel = await page.evaluate(() => (document.querySelector('#panel-right [id$="padx-num-scrub"]')?.id || null));
+  const sel = await page.evaluate(() => (document.querySelector('#panel-right #sec-padx-number-scrub, #panel-right [id$="padx-number-scrub"], #panel-right [id$="padx-num-scrub"]')?.id || null));
   expect(sel, '[전제] 섹션 좌우 패딩 끌개').toBeTruthy();
   await dragScrub(page, `#${sel}`);
   const mid = await bandOn(page, null); await page.mouse.up(); await frames2(page);
