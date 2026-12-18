@@ -44,12 +44,16 @@ test('R3 ★자유배치 프레임 안 그리드 빈 칸 B 위에 겹친 에셋(
     G.scrollIntoView({ block: 'center', behavior: 'instant' });
     const rb = document.getElementById(b).getBoundingClientRect(), gr = G.getBoundingClientRect();
     ov.style.left = Math.round(rb.left - gr.left + rb.width / 2 - 100) + 'px'; ov.style.top = Math.round(rb.top - gr.top + rb.height / 2 - 60) + 'px';
+    /* 장면 고침(탑-b 261219 · #369 뒤 ×3 onB false 3/3): 놓인 뒤 그려진 자리로 다시 맞춤(칸 B 가운데 − 에셋 가운데 만큼 · 두 번) — 고정 좌표·한 번 셈 0 */
+    for (let i = 0; i < 2; i++) { const q = ov.getBoundingClientRect(), bb = document.getElementById(b).getBoundingClientRect();
+      ov.style.left = Math.round((parseFloat(ov.style.left) || 0) + (bb.left + bb.width / 2) - (q.left + q.width / 2)) + 'px';
+      ov.style.top = Math.round((parseFloat(ov.style.top) || 0) + (bb.top + bb.height / 2) - (q.top + q.height / 2)) + 'px'; }
     const r = ov.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, rb2 = document.getElementById(b).getBoundingClientRect();
     window.clearHistory?.(); window.pushHistory?.();
-    return { x, y, ov: ov.id, onB: x > rb2.left && x < rb2.right && y > rb2.top && y < rb2.bottom, free: G.dataset.freeLayout, after: !!(h.compareDocumentPosition(ov) & Node.DOCUMENT_POSITION_FOLLOWING),
+    return { rbB: [Math.round(rb2.left), Math.round(rb2.top), Math.round(rb2.width), Math.round(rb2.height)], rOv: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], x, y, ov: ov.id, onB: x > rb2.left && x < rb2.right && y > rb2.top && y < rb2.bottom, free: G.dataset.freeLayout, after: !!(h.compareDocumentPosition(ov) & Node.DOCUMENT_POSITION_FOLLOWING),
       n: document.querySelectorAll('#canvas .asset-block').length, src: ov.querySelector('img')?.getAttribute('src') || null };
   }, s);
-  expect({ onB: pre.onB, free: pre.free, after: pre.after }, '[전제] 겹친 에셋 = 자유 프레임 안 · 칸 B 위 · 호스트 뒤(DOM)').toEqual({ onB: true, free: 'true', after: true });
+  expect({ onB: pre.onB, free: pre.free, after: pre.after }, `[전제] 겹친 에셋 = 자유 프레임 안 · 칸 B 위 · 호스트 뒤(DOM) · B ${pre.rbB} · 에셋 ${pre.rOv}`).toEqual({ onB: true, free: 'true', after: true });
   await settle(page);
   const d = await dropXY(page, pre.x, pre.y, PNG2); await settle(page);
   const post = await page.evaluate((ov) => ({ n: document.querySelectorAll('#canvas .asset-block').length, src: document.getElementById(ov)?.querySelector('img')?.getAttribute('src') || null }), pre.ov);
