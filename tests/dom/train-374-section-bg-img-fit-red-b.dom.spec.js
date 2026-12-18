@@ -64,6 +64,8 @@ async function pickCell(page) {
 }
 async function pickerUpload(page, chip, fit) {   // fit = null → 맞춤 셀렉트 안 건드림
   const sw = page.locator(`#panel-right ${chip}`).locator('xpath=..');
+  await page.waitForFunction((c) => !!document.querySelector(`#panel-right ${c}`), chip, { timeout: 3000 }).catch(() => {});   // 패널 늦게 그림
+  if (!(await sw.count())) console.log('#374 칩 없음', chip, JSON.stringify(await page.evaluate(() => ({ head: document.querySelector('#panel-right .prop-block-name')?.textContent?.trim(), tab: document.querySelector('#panel-right [data-rp-tab][aria-selected="true"]')?.dataset.rpTab, ids: [...document.querySelectorAll('#panel-right [id]')].map((e) => e.id).filter((i) => /bg|fill|color/i.test(i)).slice(0, 12) }))));   // 진단
   expect(await sw.count(), `[전제] Fill 색 칩(${chip})`).toBe(1);
   await sw.scrollIntoViewIfNeeded(); await sw.click();
   await expect(page.locator('.goya-cp-popover')).toBeVisible();
