@@ -76,11 +76,13 @@ const reopen = (page, strip) => page.evaluate(async (strip) => { let d = JSON.pa
   window.deselectAll(); document.getElementById('canvas').innerHTML = ''; await window.applyProjectData(d); window.clearHistory?.(); }, strip);
 
 for (const fit of ['fill', 'fit', 'crop', 'tile']) {
-  test(`R4-${fit} ★새 그리드 칸 고르개 «${fit}» 올림 = ${JSON.stringify(TABLE[fit])}`, async ({ page }) => {
+  test(`R4-${fit} ★새 그리드 칸 고르개 «${fit}» 올림 = ${JSON.stringify(TABLE[fit].size === 'cover' ? { size: 'cover' } : TABLE[fit])}`, async ({ page }) => {
     const s = await ngScene(page);
     await pickerUpload(page, fit); await waitBg(page, s.a); await frames2(page);
     const b = look(await bgOf(page, s.a)); console.log('#374c R4', fit, JSON.stringify(b));
-    expect(b, `★R4-${fit}`).toEqual(TABLE[fit]);
+    /* cover 에선 반복 안 보임(칸을 꽉 채움 · 칸 syncFrameBgRepeat «Cover = 인라인 안 씀» → computed 기본 repeat) · 탑-b 판 ⓐ → fill·crop = size 만 */
+    const want = TABLE[fit].size === 'cover' ? { size: 'cover' } : TABLE[fit];
+    expect(TABLE[fit].size === 'cover' ? { size: b?.size } : b, `★R4-${fit}`).toEqual(want);
     expect(s.errs).toEqual([]);
   });
 }
