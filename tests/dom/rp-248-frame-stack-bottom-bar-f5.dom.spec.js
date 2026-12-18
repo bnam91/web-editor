@@ -19,11 +19,12 @@ async function clickChip(page, sel, what) {
   expect(await vis(), `[차림:${what}] ${sel} 보임`).toBe(true);
   const l = page.locator(sel).first(); await l.scrollIntoViewIfNeeded({ timeout: 5000 }); await l.click(); await raf(page);
 }
+/* v4(261219 · train 3f73f59f1 바탕 ×1 [짝·전제] 빨 = 시험 탓): 섹션 바 = 경계 ±4 화면px 띠(253 ⑬) → sec-band-yield2b-253 G1 꼴 그대로(안 고른 채 · 위에서 여러 걸음 다가가 «경계 밖 2px» 에서 끎) */
 async function dragSecBar(page, secId, dy) {
-  await page.evaluate((i) => { const s = document.getElementById(i); s.scrollIntoView({ block: 'center' }); window.deselectAll(); window.selectSection(s); }, secId); await raf(page);
-  const p = await page.evaluate((i) => { const h = document.getElementById(i).querySelector(':scope > .section-bottom-handle'); if (!h) return null; const r = h.getBoundingClientRect(); return r.width ? { x: r.left + r.width / 4, y: r.top + r.height / 2 } : null;   /* v3: 가운데 = 프레임 오버레이 바와 겹칠 수 있음 → 1/4 자리 */ }, secId);
-  expect(p, '[짝·전제] 고른 섹션에 아래 바(.section-bottom-handle) 보임').toBeTruthy();
-  await page.mouse.move(p.x, p.y - 1); await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.mouse.move(p.x, p.y + dy, { steps: 10 }); await page.mouse.up(); await raf(page);
+  await page.evaluate((i) => { const s = document.getElementById(i); s.scrollIntoView({ block: 'center' }); window.deselectAll(); }, secId); await raf(page);
+  const p = await page.evaluate((i) => { const r = document.getElementById(i).getBoundingClientRect(); return { x: r.left + r.width / 4, y: r.bottom + 2 }; }, secId);
+  await page.mouse.move(p.x, p.y - 80); await raf(page); await page.mouse.move(p.x, p.y, { steps: 8 }); await raf(page);
+  await page.mouse.down(); await page.mouse.move(p.x, p.y + dy, { steps: 10 }); await page.mouse.up(); await raf(page);
 }
 
 async function scene(page) {
@@ -90,7 +91,7 @@ test('#248 [지킴] Free→Stack 바꿈 = minHeight·height 지움 · [대조] F
   await clickChip(page, '#panel-right #ss-to-free-btn', 'Free 칩');
   expect((await st(page, f)).free, '[전제] Free 로 바뀜').toBe(true);
   await frameSel(page, f); await raf(page);   /* 다시 고름 = 손잡이 새로 그림 */
-  const hs = await page.evaluate(() => [...document.querySelectorAll('#ss-handles-overlay .ss-resize-handle, .ss-resize-handle')].filter((h) => h.getClientRects().length).map((h) => h.dataset.dir).sort());
+  const hs = await page.evaluate(() => [...document.querySelectorAll('#ss-handles-overlay .ss-resize-handle, .ss-resize-handle')].filter((h) => h.getClientRects().length).map((h) => ['nw', 'ne', 'sw', 'se'].find((d) => h.classList.contains(d))).sort());   /* v4: 방향 = class(overlay-handles.js:181 · dataset.dir 없음) */
   expect(hs, '[대조] Free 프레임 = 모서리 손잡이 넷 그대로').toEqual(['ne', 'nw', 'se', 'sw']);
   await page.evaluate((i) => { document.getElementById(i).style.minHeight = '400px'; }, f);
   await frameSel(page, f); await raf(page);
