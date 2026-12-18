@@ -93,9 +93,11 @@ test('K1 [대조] 옛 그리드 칸 Choose image → «원본 비율» = contain
   const p = await page.evaluate(() => { const c = document.querySelector('#oldG .grd-cell'); const r = c.getBoundingClientRect();   // 옛 칸 빈 자리(글 줄·글 블럭 아님)
     const ok = (e) => !!e?.closest('#oldG .grd-cell') && !e.closest('[data-line], .text-block, [class*="grd-line"]');
     for (const fy of [0.95, 0.9, 0.5, 0.1]) for (const fx of [0.5, 0.1, 0.9]) { const x = r.left + r.width * fx, y = r.top + r.height * fy; if (ok(document.elementFromPoint(x, y))) return { x, y }; }
+    /* 글 줄이 칸을 다 덮으면 칸 테두리 안쪽 2px 띠 점(탑-b 판) — 임자 = 그 칸(elementsFromPoint 에 칸 있음) */
+    for (const [x, y] of [[r.left + r.width / 2, r.bottom - 2], [r.left + 2, r.top + r.height / 2], [r.right - 2, r.top + r.height / 2], [r.left + r.width / 2, r.top + 2]]) if (document.elementsFromPoint(x, y).includes(c)) return { x, y, band: true };
     return { x: r.left + r.width / 2, y: r.top + r.height - 6 }; });
-  const own = await page.evaluate((p) => { const e = document.elementFromPoint(p.x, p.y); return !!e?.closest('#oldG .grd-cell') && !e.closest('[data-line], .text-block, [class*="grd-line"]'); }, p);
-  expect(own, '[전제] 점 임자 = 옛 그리드 칸 빈 자리(글 줄 아님)').toBe(true);
+  const own = await page.evaluate((p) => { const c = document.querySelector('#oldG .grd-cell'); if (p.band) return document.elementsFromPoint(p.x, p.y).includes(c); const e = document.elementFromPoint(p.x, p.y); return !!e?.closest('#oldG .grd-cell') && !e.closest('[data-line], .text-block, [class*="grd-line"]'); }, p);
+  expect(own, '[전제] 점 임자 = 옛 그리드 칸 빈 자리(글 줄 아님) 또는 칸 테두리 안 2px 띠(elementsFromPoint 에 칸)').toBe(true);
   for (let i = 0; i < 3 && !(await page.locator('#grd-cell-img-btn').count()); i++) { await page.mouse.click(p.x, p.y, { clickCount: 1 }); await frames2(page); await frames2(page); }
   console.log('#186-20 K1 고름', JSON.stringify(await page.evaluate(() => ({ sel: [...document.querySelectorAll('#canvas .selected, #canvas [class*="grd-sel"], #canvas [class*="cell-sel"]')].map((e) => String(e.id || e.className).slice(0, 40)), head: document.querySelector('#panel-right .prop-block-name')?.textContent?.trim(), ids: [...document.querySelectorAll('#panel-right [id^="grd-"]')].slice(0, 8).map((e) => e.id) }))));   // 진단: 옛 칸 클릭이 무엇을 고르나
   expect(await page.locator('#grd-cell-img-btn').count(), '[전제] 옛 그리드 칸 고름 = Choose image 단추').toBe(1);
