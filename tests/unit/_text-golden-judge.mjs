@@ -501,7 +501,10 @@ const BASE_FAIL_364 = new Set(['e6f2afecf391', '28ee75e8421a', '7b1c2d496484', '
   '0a1cdf093920', '6d3b7e7598e2', '9c1f65541569', '9d7a0bdf4917', 'a71ce3bab85b', 'c03ed14c46fc', '5696af21387a', '156b79e95be0', 'a72cdcc0b057', 'd2b32182eab0',
   '54f3e83d6455', 'c63630dad2ef', 'e1ec9d360322', '14dcb9f1d37d', '39e755913b65', 'c992969fdd59', '7ad7079f0dee', '8cdcbb2a0ec3', '0473cc3a2d27', 'f85f784fce49']);
 const _h12 = (l) => crypto.createHash('sha256').update(l).digest('hex').slice(0, 12);
-const _all = runAll(buildNew), fails = _all.filter((l) => !BASE_FAIL_364.has(_h12(l)));
+/* ★기대 바뀜(#294 CATQA-LAYOUTSIZE-MAX-UNDEFINED-01 · f4 빨 db8009bf9 · s0pos): Hug 높이 칸 max=\"undefined\" 글자 걷음 → 위 30 줄 중 그 칸을 품은 줄의 sha 가 바뀜
+   — 박은 줄 셈에서만 그 칸을 옛 바이트로 되돌려 찾음(그 밖 글자는 한 글자도 같아야 · 새 줄은 그대로 실패) */
+const _back294 = (l) => l.replace(/(id=\\"txt-height-number\\" min=\\"0\\")( step=)/g, '$1 max=\\"undefined\\"$2');
+const _all = runAll(buildNew), fails = _all.filter((l) => !BASE_FAIL_364.has(_h12(l)) && !BASE_FAIL_364.has(_h12(_back294(l))));
 if (_all.length !== fails.length) console.log(`#364 바탕 실패 허락 ${_all.length - fails.length}/${BASE_FAIL_364.size} 줄(이름 박음)`);
 if (fails.length) { console.error('★판정 실패 — 골든을 쓰지 않는다:\n  ' + fails.join('\n  ')); process.exit(1); }
 console.log(`★판정 통과 — ${STATES.length} 상태 × J1·J2·J4·J5·J6`);
