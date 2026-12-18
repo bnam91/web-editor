@@ -1,0 +1,47 @@
+/* rp-297-grad-bracket-over-asset-f8 — #297 T5-15628-11(대성 UNOWNED · 쥔 손 0 · 탑 261219 · 시험 손 f8 · 고칠 손 따로 · 바탕 train 8ae7cf1a0)
+ *   원문: grad_44q60_vwtzjl0 를 에셋 ab_44q60_7uen3yb·zr8l1h3 위로 ⌘] 로 레이어 위로 보낼 수 없나? 그라디언트블럭은 애초에 «레이어 순서가…»(허브 사본 잘림)
+ *   지금: gradient-select.js t3-05 gradientLayerOrder = 섹션 직속 형제(.section-inner · .gradient-block) 사이만 · ⛔떠 있는 것(z 80) 위로는 «처방 밖»
+ *   F1 흐름 에셋 · F2 떠 있는 에셋(enterFloat) — 섹션 덮는 그라데이션 고름 → ⌘] 진짜 키 → 에셋 가운데 점 맨 위 = 그라데이션
+ *   [전제] 누르기 전 맨 위 = 에셋 · ⌘Z 한 번 = 다시 에셋 · 고정 대기 0 */
+const { test, expect } = require('@playwright/test');
+const { bootApp } = require('./_root-harness.js');
+test.use({ viewport: { width: 1440, height: 1000 } });
+const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+async function scene(page, float) {
+  const errs = await bootApp(page);
+  const ok = await page.evaluate(async (float) => {
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+    window.applyZoom?.(100);
+    const sec = await window.addSection(); sec.id = 's297';
+    window.deselectAll(); window._activeFrame = null; window.selectSection(sec);
+    const b0 = new Set(c.querySelectorAll('.asset-block')); window.addAssetBlock();
+    const A = [...c.querySelectorAll('.asset-block')].find((e) => !b0.has(e)); if (!A) return { fail: 'asset 없음' }; A.id = 'A297';
+    if (float) { const P = window.OverlayFloat.posElOf(A) || A; window.OverlayFloat.enterFloat(P); }
+    window.deselectAll(); window.selectSection(sec);
+    const g = window.addGradientBlock({ x: 0, y: 0, width: sec.offsetWidth, height: sec.offsetHeight }); if (!g) return { fail: 'gradient 없음' }; g.id = 'G297';
+    /* 그라데이션 = 아래에 두고 시작(원문 꼴: 에셋 위로 «올리려» 함) — 형제 맨 앞 */
+    const inner = sec.querySelector(':scope > .section-inner'); if (inner) inner.before(g);
+    window.deselectAll(); window.clearHistory?.(); sec.scrollIntoView({ block: 'start' });
+    return { float: !!A.closest('[data-overlay-block="true"]') };
+  }, float);
+  expect(ok, '[전제] 차림').toEqual({ float });
+  await raf(page);
+  return errs;
+}
+const topAt = (page) => page.evaluate(() => { const r = document.getElementById('A297').getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+  return h?.closest('#G297') ? 'grad' : h?.closest('#A297') ? 'asset' : (h?.className || h?.tagName || 'none').toString().slice(0, 40); });
+
+for (const [name, float] of [['F1 흐름 에셋', false], ['F2 떠 있는 에셋', true]]) {
+  test(`${name} ★#297 그라데이션 고름 → ⌘] = 에셋 위 · ⌘Z = 되돌림`, async ({ page }) => {
+    const errs = await scene(page, float);
+    expect(await topAt(page), '[전제] 누르기 전 맨 위 = 에셋').toBe('asset');
+    await page.evaluate(() => { window._selectGradient?.(document.getElementById('G297')); document.activeElement?.blur?.(); });
+    await raf(page);
+    expect(await page.evaluate(() => document.getElementById('G297').classList.contains('selected')), '[전제] 그라데이션 골라짐').toBe(true);
+    await page.keyboard.press('Meta+BracketRight'); await raf(page);
+    expect(await topAt(page), `★#297 ${name} ⌘] 뒤 맨 위 = 그라데이션`).toBe('grad');
+    await page.keyboard.press('Meta+z'); await raf(page);
+    expect(await topAt(page), '[지킴] ⌘Z 한 번 = 다시 에셋 위').toBe('asset');
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}
