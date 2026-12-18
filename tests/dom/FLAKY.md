@@ -533,3 +533,6 @@ ft-restore-remeasures-at-other-width.dom.spec.js:112 X0   빨강 1/1 (u6m 전수
 
 ## 2026-12-17 · DOM tests/dom/rp-301-drag-no-text-select-f5.dom.spec.js — 이름 ＋ 수 (⛔원인 라벨 없이)
 - `rp-301-drag-no-text-select-f5.dom.spec.js` [지킴] «편집 안 드래그 = 글 선택» — 아이맥 ×20: 바탕 5d61296fe 11/20 빨 · 고침 2decbfce8 8/20 빨 · 주 단언(끌기 뒤 글 선택 0)은 바탕에서도 초(헤드리스 재현 0) → 지디 261217 ⓐ: train 에 안 들임 · #301 지킴 = 실앱 대본(허브 mikasa/t301-t311-fix2/ + t311-tinystep/instrument-301.js) + #320 spec(편집 중 글 고름 · ng) · 빚 = 대성 새 줄(헤드리스 지킴 세우기)
+
+## 2026-12-19 · DOM tests/dom/rp-246-frame-corner-drag-f5.dom.spec.js — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `rp-246-frame-corner-drag-f5.dom.spec.js:52` [대조] «모서리 따로 끔 = nw 손잡이 끌기 → 넷 같이» — train 88e9ab515: f8 ×20 w1 6/20 빨 · w2 13/20 빨 · 인텔 ×20 w1 20/20 빨 · 시험 고침 457aa03b8(시험만) 인텔 ×20 w1 0/20 빨 · 파일 ×3 9/9 초

@@ -203,13 +203,13 @@ test('L12·L13 정렬이 칸에 alignSelf·margin 을 안 쓴다(여러 칸 정�
   expect(s.errs).toEqual([]);
 });
 
-test('L14 칸 우클릭 메뉴 — «블록 템플릿으로 저장» 숨김 · 호스트는 보임', async ({ page }) => {
+test('L14 칸 우클릭 메뉴 — «블록 템플릿으로 저장» 숨김 · 호스트도 숨김(#199)', async ({ page }) => {
   const s = await scene(page);
   const r = await page.evaluate(({ c0, host }) => {
     const shown = (el) => { const b = el.getBoundingClientRect(); window._openBlockContextMenu({ preventDefault() {}, stopPropagation() {}, clientX: b.left + 5, clientY: b.top + 5, target: el }, el); const it = document.getElementById('bcm-save-template'); const v = it ? it.style.display !== 'none' : null; document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); return v; };
     return { cell: shown(document.getElementById(c0)), host: shown(document.getElementById(host)) };
   }, s);
-  expect(r).toEqual({ cell: false, host: true });
+  expect(r).toEqual({ cell: false, host: false });   // #199(T1-15360-5-2 · 261219) 새 그리드 호스트도 줄 뺌
   expect(s.errs).toEqual([]);
 });
 
