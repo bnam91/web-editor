@@ -246,7 +246,8 @@ ${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세�
   const _bubbleR = isSpeechBubble ? (parseInt(tb.style.getPropertyValue('--bubble-r'), 10) || 22) : 0;
   /* 240 — 꼬리 새 키 셋(data-bubble-tail-shape/-w/-arc) · 없으면 지금 값(곡선 · 19 · 0) */
   const _tailShape = tb?.dataset?.bubbleTailShape === 'triangle' ? 'triangle' : 'curve';
-  const _tailW = parseInt(tb?.dataset?.bubbleTailW, 10) || 19, _tailArc = parseInt(tb?.dataset?.bubbleTailArc, 10) || 0;
+  const _tailW = parseInt(tb?.dataset?.bubbleTailW, 10) || (currentTail === 'center' ? 18 : 19),   // center 꼬리 = 18 폭(getBubbleTailSVG 와 같음 · 샤샤 리뷰)
+    _tailArc = parseInt(tb?.dataset?.bubbleTailArc, 10) || 0;
   const _bubble = !isSpeechBubble ? '' : `
       <div id="bubble-style-section">
         <div class="prop-row">
