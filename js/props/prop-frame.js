@@ -2,7 +2,7 @@
    PROP-FRAME — Frame 속성 패널 (frame-block)
 ══════════════════════════════════════ */
 import { propPanel } from '../globals.js';
-import { syncFrameBgVars, frameBgSize, applyFrameBgImageInline, setFrameBgOpacity, syncFrameBgRepeat } from '../frame-bg.js';
+import { syncFrameBgVars, frameBgSize, applyFrameBgImageInline, setFrameBgOpacity, syncFrameBgRepeat, pickerFitToBgSize } from '../frame-bg.js';
 import { clipsContent } from '../clip-content.js';   /* ★★켬 판정의 ★단 한 자리(2026-10-10 c2 · 지디 ㉠) */   /* ★프레임 배경 ★먹이는 한 자리(2026-10-10 ③) */
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 import { strokeSectionHTML, strokeHeadToolsHTML, wireStrokeSection, STROKE_STYLES_CSS, STROKE_POP_WHY } from './_stroke-section.js';
@@ -1084,7 +1084,7 @@ function _renderAutoPanel(ss) {
     reader.readAsDataURL(file);
   });
   /* 12777 R9 — 28: 색 칩 고르개 이미지 탭 켬 · 올림(src) = 위 _putBgImg(src 는 고르개가 grdAssetSrcFor 로 이미 받음) · 탭만 누름(src 없음) = 손 0(모달 꼴) · ⛔wireColorField 보다 먼저 */
-  if (_std28) { const ci = document.getElementById('ss-bg-color'); if (ci) { ci.dataset.cpModes = 'solid,gradient,image'; ci.addEventListener('goya-cp:image', (e) => { const d = e.detail || {}; if (!d.src) return; if (!ss.isConnected) { window.showToast?.('⚠️ 화면이 바뀌어 그림을 넣지 못했습니다 — 다시 넣어 주세요'); return; } _putBgImg(d.src); }); } }   // 고르개는 칸(입력)만 grdAssetSrcFor 로 봄 — 저장 기다리는 사이 프레임이 떨어지면 옛 파일 칸 길(grdAssetSrcFor(ss))처럼 안 씀·말함
+  if (_std28) { const ci = document.getElementById('ss-bg-color'); if (ci) { ci.dataset.cpModes = 'solid,gradient,image'; ci.addEventListener('goya-cp:image', (e) => { const d = e.detail || {}; if (!d.src) return; if (!ss.isConnected) { window.showToast?.('⚠️ 화면이 바뀌어 그림을 넣지 못했습니다 — 다시 넣어 주세요'); return; } if (d.fit) { const f = pickerFitToBgSize(d.fit); ss.dataset.bgSize = f.size; if (f.repeat === 'repeat') ss.dataset.bgRepeat = 'repeat'; else delete ss.dataset.bgRepeat; delete ss.dataset.bgPos; } _putBgImg(d.src); }); } }   /* #374 — 고르개 맞춤 = 칸·프레임도 같은 값 표 · fit 없음(맞춤 안 건드림) = 지금 값 */   // 고르개는 칸(입력)만 grdAssetSrcFor 로 봄 — 저장 기다리는 사이 프레임이 떨어지면 옛 파일 칸 길(grdAssetSrcFor(ss))처럼 안 씀·말함
 
   /* FRAME-BG-CHECKER-OPTIONS-01 — 섹션 sec-bg-img-empty·sec-checker-tone 배선과 같은 동작(js/props/prop-section.js).
      ★기록 순서만 섹션과 다르다 — 섹션은 «찍고 나서 바꾸는» 옛 꼴이다. 패널 규약 = 적용 먼저 · pushHistory 나중
@@ -1113,7 +1113,7 @@ function _renderAutoPanel(ss) {
        ⛔이 한 줄을 ★빼면 ★「Cover 로 바꿨는데 ★그림이 ★엉뚱한 자리」가 된다(섹션이 ★먼저 겪은 사고). */
   const bgSizeSel = document.getElementById('ss-bg-size');
   if (bgSizeSel) bgSizeSel.addEventListener('change', () => {
-    ss.dataset.bgSize = bgSizeSel.value;
+    ss.dataset.bgSize = bgSizeSel.value; delete ss.dataset.bgRepeat;   // #374 — Size 고르기 = 옛 꼴
     if (!/px/.test(bgSizeSel.value)) delete ss.dataset.bgPos;
     _syncFrameBgVars();                 /* ::before 경로 */
     applyFrameBgImageInline(ss);        /* 본체 경로 */

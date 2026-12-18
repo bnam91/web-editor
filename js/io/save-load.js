@@ -1610,7 +1610,7 @@ function rebindAll(opts = {}) {
       sec.style.backgroundImage = `url(${sec.dataset.bgImg})`;
       sec.style.backgroundSize = sec.dataset.bgSize || 'cover';
       sec.style.backgroundPosition = sec.dataset.bgPos || 'center';
-      sec.style.backgroundRepeat = 'no-repeat';
+      sec.style.backgroundRepeat = sec.dataset.bgRepeat || 'no-repeat';   // #374
     }
     if (!sec._secClickBound) {
       sec._secClickBound = true;

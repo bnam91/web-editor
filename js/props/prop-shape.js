@@ -1,6 +1,7 @@
 import { propPanel } from '../globals.js';
 import { checkerBgBigColors, checkerSvgFills } from '../checker-tokens.js';
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
+import { pickerFitToBgSize } from '../frame-bg.js';
 import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, setFillKindName, fillLast, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';
 import { strokeSectionHTML, strokeHeadToolsHTML, wireStrokeSection, STROKE_POP_WHY, STROKE_STYLES_SVG, endsSlotHTML, wireEnds } from './_stroke-section.js';
 import { readLook, writeLook, svgLook, derivedDash, hasSides, readSides, writeSides, sidesMixed } from '../stroke-look.js';
@@ -1480,8 +1481,7 @@ function _applyShapeImage(block, src, fit) {
   const img = document.createElement('div');
   img.className = 'shape-img-fill';
   img.setAttribute('aria-hidden', 'true');
-  const size = fit === 'fit' ? 'contain' : fit === 'tile' ? 'auto' : 'cover';
-  const repeat = fit === 'tile' ? 'repeat' : 'no-repeat';
+  const { size, repeat } = pickerFitToBgSize(fit);   // #374 공용 값 표(뜻 무변)
   img.style.cssText = `position:absolute;inset:0;pointer-events:none;z-index:0;background-image:url("${src}");background-size:${size};background-position:center;background-repeat:${repeat};`;
   block.insertBefore(img, block.firstChild);
   _syncShapeImageClip(block);

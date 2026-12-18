@@ -51,8 +51,9 @@ export function frameBgPos(el) {
  *  ⛔CSS 한 줄로 못 한다 — 새 프레임은 인라인 `background:` 단축(색)이라 repeat 가 인라인 initial 로 박혀 클래스를 이긴다(D42 실측).
  *  Cover(그 밖) = 안 쓴다(옛 바이트) · 우리가 박은 no-repeat 만 걷는다. ::before 길은 css/editor-blocks.css 가 같은 뜻. */
 export function syncFrameBgRepeat(el) {
-  if (frameBgSize(el) === 'contain') el.style.backgroundRepeat = 'no-repeat';
-  else if (el.style.backgroundRepeat === 'no-repeat') el.style.backgroundRepeat = '';
+  if (el.dataset && el.dataset.bgRepeat === 'repeat') el.style.backgroundRepeat = 'repeat';   // #374 새 키 bgRepeat — 값 'repeat' 만(Tile) · 없음 = 옛 꼴
+  else if (frameBgSize(el) === 'contain') el.style.backgroundRepeat = 'no-repeat';
+  else if (/^(no-)?repeat$/.test(el.style.backgroundRepeat)) el.style.backgroundRepeat = '';
 }
 
 /* ══ ㉠ ★`::before` 경로 — ★CSS 변수로 ★먹인다 ══════════════════════════════
