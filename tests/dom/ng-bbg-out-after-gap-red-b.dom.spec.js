@@ -4,6 +4,7 @@
  *   R1 아래 글 진짜 클릭 고름 → 틀 아래 끝 바로 밑(Gap 띠 위 끝 쪽)으로 캔버스 진짜 끌기 = 틀 밖 · 섹션 자식 차례 [틀, 글, Gap] (글이 Gap 앞) — 빨 = [틀, Gap, 글]
  *   K1 [대조] 틀 밖 섹션 글(위 글)을 같은 점으로 끌기 = 같은 차례 [틀, 글, Gap]
  *   ×1(runi22) R1 헛빨([전제] 끌기 안 빠짐 · 차례 무변) → 장면 고침: 누르는 점 임자 전제 · 틀 아래 +40(틀 밖) 지나 놓는 점으로 · 끄는 중 상태 적음 · 뜻 무변
+ *   ★탑-b 판(261219): 고른 뒤에도 .dragging 0 = 그 자체가 버그(틀 안 글 못 뺌) → R1 = #363 몸통 빨(끌기 시작·빠짐 단언 · 전엔 [전제]) · 누르기 직전 .selected [전제]
  *   고정 대기 0 · 진짜 클릭·끌기 */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
@@ -49,6 +50,7 @@ const order = (page, wid, tid) => page.evaluate(({ wid, tid }) => { const w = do
   const kids = [...P.children]; const unit = kids.find((k) => k.contains(t)); const gap = kids.slice(kids.indexOf(w) + 1).find((k) => k.classList.contains('gap-block'));
   const tag = (k) => (k === w ? 'frame' : k === unit ? 'text' : k === gap ? 'gap' : null);
   return { seq: kids.map(tag).filter(Boolean).join('>'), inFrame: w.contains(t), gap: !!gap }; }, { wid, tid });
+const dragMid = {};
 async function dragTo(page, s, tid) {
   await page.evaluate((tid) => { window.deselectAll(); window._activeFrame = null; document.getElementById(tid).scrollIntoView({ block: 'center', behavior: 'instant' }); }, tid); await settle(page);
   const r = await waitStableRect(page, `#${tid}`);
@@ -61,23 +63,25 @@ async function dragTo(page, s, tid) {
   expect(own, `[전제] 누르는 점 임자 = ${tid}(안)`).toBe(true);
   /* 틀 밖까지 진짜 끌기: 틀 아래 끝 +40(틀 밖 확실) 지나 → 놓는 점(아래 끝 +6) 으로 돌아옴 · 끄는 동안 상태 적음 */
   const far = await page.evaluate((wid) => { const w = document.getElementById(wid).getBoundingClientRect(); return { x: w.left + 80, y: w.bottom + 40 }; }, s.wid);
+  expect(await page.evaluate((t) => document.getElementById(t).classList.contains('selected'), tid), `[전제] 누르기 직전 ${tid} .selected(사람 길 = 고른 뒤 같은 점 누름)`).toBe(true);
   await page.mouse.move(r.cx, r.cy); await page.mouse.down(); await page.mouse.move(r.cx + 10, r.cy + 10, { steps: 3 });
   await page.mouse.move(far.x, far.y, { steps: 14 }); await frames2(page);
   const mid = await page.evaluate(({ tid, wid, x, y }) => { const e = document.elementFromPoint(x, y); return { dragging: !!document.querySelector('.dragging'), dragId: document.querySelector('.dragging')?.id || null, overFrame: !!e?.closest(`#${wid}`), over: e ? String(e.id || e.className).slice(0, 40) : null }; }, { tid, wid: s.wid, ...far });
   console.log('#B-bbg-gap 끄는 중', tid, JSON.stringify(mid));
   expect(mid.overFrame, '[전제] 끄는 점 = 틀 밖').toBe(false);
+  dragMid[tid] = mid;
   await page.mouse.move(to.x, to.y, { steps: 8 }); await frames2(page); await page.mouse.move(to.x + 1, to.y); await frames2(page);
   await page.mouse.up(); await page.waitForFunction(() => !document.querySelector('.dragging')); await frames2(page);
 }
 
-test('R1 ★블럭 배경 틀 안 글 → 틀 아래 끝 바로 밑으로 캔버스 끌어 뺌 = 아래 Gap 띠 앞(섹션 차례 틀 > 글 > Gap)', async ({ page }) => {
+test('R1 #363 ★블럭 배경 틀 안 글 진짜 클릭 고른 뒤 같은 점 눌러 끌기 = 끌기 시작(.dragging) · 틀 밖 · 아래 Gap 띠 앞(틀 > 글 > Gap)', async ({ page }) => {
   const s = await scene(page);
   const o0 = await order(page, s.wid, 'tBot');
   expect({ inFrame: o0.inFrame, gap: o0.gap, seq: o0.seq }, '[전제] 글 = 틀 안 · 틀 뒤 Gap 띠 있음').toEqual({ inFrame: true, gap: true, seq: 'frame>gap' });
   await dragTo(page, s, 'tBot');
   const o1 = await order(page, s.wid, 'tBot');
   console.log('#B-bbg-gap R1', JSON.stringify({ o0, o1 }));
-  expect(o1.inFrame, '[전제] 끌기 = 틀에서 빠짐').toBe(false);
+  expect({ dragging: dragMid.tBot?.dragging, out: !o1.inFrame }, '★R1 #363 몸통 — 고른 틀 안 글 끌기 시작 · 틀에서 빠짐(runi23 = .dragging 0 · 차례 무변)').toEqual({ dragging: true, out: true });
   expect(o1.seq, `★R1 뺀 글 = Gap 띠 앞(${o1.seq})`).toBe('frame>text>gap');
   expect(s.errs).toEqual([]);
 });
