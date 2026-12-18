@@ -2,7 +2,7 @@
    PROP-FRAME — Frame 속성 패널 (frame-block)
 ══════════════════════════════════════ */
 import { propPanel } from '../globals.js';
-import { syncFrameBgVars, frameBgSize, applyFrameBgImageInline, setFrameBgOpacity, syncFrameBgRepeat, pickerFitToBgSize } from '../frame-bg.js';
+import { syncFrameBgVars, frameBgSize, applyFrameBgImageInline, setFrameBgOpacity, syncFrameBgRepeat, pickerFitToBgSize, bgSizeToPickerFit } from '../frame-bg.js';
 import { clipsContent } from '../clip-content.js';   /* ★★켬 판정의 ★단 한 자리(2026-10-10 c2 · 지디 ㉠) */   /* ★프레임 배경 ★먹이는 한 자리(2026-10-10 ③) */
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 import { strokeSectionHTML, strokeHeadToolsHTML, wireStrokeSection, STROKE_STYLES_CSS, STROKE_POP_WHY } from './_stroke-section.js';
@@ -1084,7 +1084,12 @@ function _renderAutoPanel(ss) {
     reader.readAsDataURL(file);
   });
   /* 12777 R9 — 28: 색 칩 고르개 이미지 탭 켬 · 올림(src) = 위 _putBgImg(src 는 고르개가 grdAssetSrcFor 로 이미 받음) · 탭만 누름(src 없음) = 손 0(모달 꼴) · ⛔wireColorField 보다 먼저 */
-  if (_std28) { const ci = document.getElementById('ss-bg-color'); if (ci) { ci.dataset.cpModes = 'solid,gradient,image'; ci.addEventListener('goya-cp:image', (e) => { const d = e.detail || {}; if (!d.src) return; if (!ss.isConnected) { window.showToast?.('⚠️ 화면이 바뀌어 그림을 넣지 못했습니다 — 다시 넣어 주세요'); return; } if (d.fit) { const f = pickerFitToBgSize(d.fit); ss.dataset.bgSize = f.size; if (f.repeat === 'repeat') ss.dataset.bgRepeat = 'repeat'; else delete ss.dataset.bgRepeat; delete ss.dataset.bgPos; } _putBgImg(d.src); }); } }   /* #374 — 고르개 맞춤 = 칸·프레임도 같은 값 표 · fit 없음(맞춤 안 건드림) = 지금 값 */   // 고르개는 칸(입력)만 grdAssetSrcFor 로 봄 — 저장 기다리는 사이 프레임이 떨어지면 옛 파일 칸 길(grdAssetSrcFor(ss))처럼 안 씀·말함
+  if (_std28) { const ci = document.getElementById('ss-bg-color'); if (ci) { ci.dataset.cpModes = 'solid,gradient,image'; if (ss.dataset.bgImg) ci.dataset.cpImageFit = bgSizeToPickerFit(frameBgSize(ss)) || 'fill';   /* #375 덧(지디 (가)) — 그림 든 프레임 = 지금 맞춤 표식(고르개 fitOnly 문) */
+    ci.addEventListener('goya-cp:image', (e) => { const d = e.detail || {};
+    if (d.fitOnly) { if (!ss.dataset.bgImg || !ss.isConnected) return; const f = pickerFitToBgSize(d.fit); if (f.size === frameBgSize(ss) && (f.size === 'cover' || f.repeat === (ss.dataset.bgRepeat === 'repeat' ? 'repeat' : getComputedStyle(ss).backgroundRepeat.split(',').pop().trim()))) return;   /* 같은 맞춤 = 손 0(칸 #370 과 같은 셈) */
+      ss.dataset.bgSize = f.size; if (f.repeat === 'repeat') ss.dataset.bgRepeat = 'repeat'; else delete ss.dataset.bgRepeat; delete ss.dataset.bgPos;
+      ss.style.backgroundSize = frameBgSize(ss); syncFrameBgRepeat(ss); _syncFrameBgVars(); applyFrameBgImageInline(ss); window.pushHistory?.('프레임 배경 맞춤'); window.scheduleAutoSave?.(); return; }   /* #375 덧 — 맞춤만 · 그림 그대로 · !d.src 앞 */
+    if (!d.src) return; if (!ss.isConnected) { window.showToast?.('⚠️ 화면이 바뀌어 그림을 넣지 못했습니다 — 다시 넣어 주세요'); return; } if (d.fit) { const f = pickerFitToBgSize(d.fit); ss.dataset.bgSize = f.size; if (f.repeat === 'repeat') ss.dataset.bgRepeat = 'repeat'; else delete ss.dataset.bgRepeat; delete ss.dataset.bgPos; } e.currentTarget.dataset.cpImageFit = bgSizeToPickerFit(frameBgSize(ss)) || 'fill'; _putBgImg(d.src); }); }   /* #375 ◑ 덧 — 올린 그 열림 표식(_putBgImg 가 28 에선 패널 다시 그림 = 고르개가 잡은 칸이 떨어짐) */ }   /* #374 — 고르개 맞춤 = 칸·프레임도 같은 값 표 · fit 없음(맞춤 안 건드림) = 지금 값 */   // 고르개는 칸(입력)만 grdAssetSrcFor 로 봄 — 저장 기다리는 사이 프레임이 떨어지면 옛 파일 칸 길(grdAssetSrcFor(ss))처럼 안 씀·말함
 
   /* FRAME-BG-CHECKER-OPTIONS-01 — 섹션 sec-bg-img-empty·sec-checker-tone 배선과 같은 동작(js/props/prop-section.js).
      ★기록 순서만 섹션과 다르다 — 섹션은 «찍고 나서 바꾸는» 옛 꼴이다. 패널 규약 = 적용 먼저 · pushHistory 나중
