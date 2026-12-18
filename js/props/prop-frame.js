@@ -1067,7 +1067,7 @@ function _renderAutoPanel(ss) {
   /* 그림 넣기 한 몸 — «이미지 선택» 파일 칸 · 28 칩 고르개 이미지 탭(12777 R9 · 모달 38 prop-modal.js:367 꼴) 둘이 같은 쓰기·같은 키(dataset.bgImg) */
   /* #370 ① — 고르개 약속: 칸 색 칩(#ss-bg-color)이 지금 맞춤(cpImageFit · 표 = pickerFitToBgSize 의 거꾸로 · 직접 px = '')과 그림(cpImageSrc)을 내놓음 → 고르개(s0fill)가 열 때 그 값으로 보임 */
   const _cpFitOf = (el) => { const v = frameBgSize(el); return v === 'contain' ? 'fit' : v === 'auto' ? 'tile' : v === 'cover' ? 'fill' : ''; };
-  const _cpSeed = () => { const ci = document.getElementById('ss-bg-color'); if (!ci) return; ci.dataset.cpImageFit = _cpFitOf(ss); if (ss.dataset.bgImg) ci.dataset.cpImageSrc = ss.dataset.bgImg; else delete ci.dataset.cpImageSrc; };
+  const _cpSeed = () => { const ci = document.getElementById('ss-bg-color'); if (!ci) return; if (ss.dataset.bgImg) ci.dataset.cpImageFit = _cpFitOf(ss); else delete ci.dataset.cpImageFit; };   /* #375 갈래 B — cpImageFit 있음 = 그림 든 칸 표식 · cpImageSrc 0(큰 data URL dataset 0 · 샤샤) */
   const _putBgImg = (src) => {
       ss.style.backgroundImage = `url('${src}')`;
       ss.style.backgroundSize = frameBgSize(ss);
@@ -1101,7 +1101,9 @@ function _renderAutoPanel(ss) {
     reader.readAsDataURL(file);
   });
   /* 12777 R9 — 28: 색 칩 고르개 이미지 탭 켬 · 올림(src) = 위 _putBgImg(src 는 고르개가 grdAssetSrcFor 로 이미 받음) · 탭만 누름(src 없음) = 손 0(모달 꼴) · ⛔wireColorField 보다 먼저 */
-  if (_std28) { const ci = document.getElementById('ss-bg-color'); if (ci) { ci.dataset.cpModes = 'solid,gradient,image'; ci.addEventListener('goya-cp:image', (e) => { const d = e.detail || {}; if (!d.src) return; if (!ss.isConnected) { window.showToast?.('⚠️ 화면이 바뀌어 그림을 넣지 못했습니다 — 다시 넣어 주세요'); return; } if (d.fit && d.fit !== _cpFitOf(ss)) ss.dataset.bgSize = pickerFitToBgSize(d.fit).size; _putBgImg(d.src); _cpSeed(); }); _cpSeed(); } }   // 고르개는 칸(입력)만 grdAssetSrcFor 로 봄 — 저장 기다리는 사이 프레임이 떨어지면 옛 파일 칸 길(grdAssetSrcFor(ss))처럼 안 씀·말함
+  if (_std28) { const ci = document.getElementById('ss-bg-color'); if (ci) { ci.dataset.cpModes = 'solid,gradient,image'; ci.addEventListener('goya-cp:image', (e) => { const d = e.detail || {}; const _fitTo = (fit) => { const f = pickerFitToBgSize(fit); ss.dataset.bgSize = f.size; if (f.repeat === 'repeat') ss.dataset.bgRepeat = 'repeat'; else delete ss.dataset.bgRepeat; };   /* #374 새 키 꼴(값 'repeat' 만 · 없음 = no-repeat) */
+    if (d.fitOnly) { if (!ss.dataset.bgImg || !ss.isConnected) return; _fitTo(d.fit); delete ss.dataset.bgPos; _syncFrameBgVars(); applyFrameBgImageInline(ss); _cpSeed(); window.scheduleAutoSave?.(); window.pushHistory?.('칸 배경 맞춤'); return; }   /* #375 갈래 B — 고르개 맞춤만 바꿈(그림 그대로 · src 없음 · !d.src 앞) */
+    if (!d.src) return; if (!ss.isConnected) { window.showToast?.('⚠️ 화면이 바뀌어 그림을 넣지 못했습니다 — 다시 넣어 주세요'); return; } if (d.fit && d.fit !== _cpFitOf(ss)) _fitTo(d.fit); _putBgImg(d.src); _cpSeed(); }); _cpSeed(); } }   // 고르개는 칸(입력)만 grdAssetSrcFor 로 봄 — 저장 기다리는 사이 프레임이 떨어지면 옛 파일 칸 길(grdAssetSrcFor(ss))처럼 안 씀·말함
   /* #370 (가) 지디 판 — 고르개 맞춤(detail.fit)은 «지금 칸 값과 다를 때만» 크기 키에 씀(그림만 바꿈 = 맞춤 무변 · Figma 꼴) · 크기 키를 먼저 써야 _putBgImg(frameBgSize·syncFrameBgRepeat)가 먹음 */
 
   /* FRAME-BG-CHECKER-OPTIONS-01 — 섹션 sec-bg-img-empty·sec-checker-tone 배선과 같은 동작(js/props/prop-section.js).
@@ -1129,7 +1131,7 @@ function _renderAutoPanel(ss) {
        ⛔이 한 줄을 ★빼면 ★「Cover 로 바꿨는데 ★그림이 ★엉뚱한 자리」가 된다(섹션이 ★먼저 겪은 사고). */
   const bgSizeSel = document.getElementById('ss-bg-size');
   if (bgSizeSel) bgSizeSel.addEventListener('change', () => {
-    ss.dataset.bgSize = bgSizeSel.value; _cpSeed();   // #370 ① 칩이 바뀐 맞춤을 내놓음
+    ss.dataset.bgSize = bgSizeSel.value; delete ss.dataset.bgRepeat; _cpSeed();   // #370 ① 칩이 바뀐 맞춤을 내놓음 · #374 Size 고르기 = 반복 없음
     if (!/px/.test(bgSizeSel.value)) delete ss.dataset.bgPos;
     _syncFrameBgVars();                 /* ::before 경로 */
     applyFrameBgImageInline(ss);        /* 본체 경로 */
