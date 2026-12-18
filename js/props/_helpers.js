@@ -446,7 +446,7 @@ export const SIDES_ICON = '<svg width="12" height="12" viewBox="0 0 12 12" fill=
 function _alignTargetEndHTML(child) {
   const b = (v, on, name, icon) => `<button type="button" class="prop-chain-btn${on ? ' active' : ''}" data-align-target-v="${v}" aria-pressed="${on}" aria-label="${name}" title="${name}">${icon}</button>`;
   return `<div class="prop-align-group" data-part="end-slot" data-align-target role="group" aria-label="Align" style="flex:0 0 auto;flex-wrap:nowrap">`
-    + b('self', !child, 'Align this block within the section', BORDER_ICONS.all) + b('child', child, 'Align child blocks inside', SIDES_ICON) + `</div>`
+    + b('child', child, 'Align child blocks inside', SIDES_ICON) + `</div>`   // #302 — 나/자식 단추 둘 → 자식 단추 하나 on/off(끄면 나)
     + _alignTextChainHTML(child ? ALSO_ALIGN_TEXT : { label: ALSO_ALIGN_TEXT.label, title: 'Only in Children mode', off: true });
 }
 /* 보이는 줄은 늘 하나 — 다른 모드 줄은 <template> 에서 기다리다 토글 때 맞바뀜. self(끝칸) = 제 자리 정렬 줄 HTML */
