@@ -146,7 +146,7 @@ test('R4 ★페이지 둘 padY 다름(1 = 32 · 2 = 0) 옛 문서 = 아이템마
   expect({ a: tA1 - tA0, b: tB1 - tB0 }, '★R4 페이지 1 +32 · 페이지 2 +0').toEqual({ a: 32, b: 0 });
   expect(errs).toEqual([]);
 });
-test('R4b ★옛 문서 페이지 A(padY 32) 아이템 복사 → 페이지 B(padY 0) 붙임 = A 에서 보이던 자리(섹션 위 끝 +40)', async ({ page }) => {
+test('R4b ★옛 문서 페이지 A(padY 32) 아이템 복사 → 페이지 B(padY 0) 붙임 = 붙인 아이템 표식 · 다시 열어도 top 무변(두 번 안 더함)', async ({ page }) => {
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   const errs = await boot(page); await place(page, 'scA', 0);
   const pg = await page.evaluate(async () => { const p1 = window.state.currentPageId; window.addPage(); const p2 = window.state.pages[window.state.pages.length - 1].id; await window.switchPage(p2); return { p1, p2 }; });
@@ -177,8 +177,11 @@ test('R4b ★옛 문서 페이지 A(padY 32) 아이템 복사 → 페이지 B(pa
   await frames2(page);
   const nid = await page.evaluate((b) => [...document.querySelectorAll('#canvas-scaler .scratch-item')].find((e) => !b.includes(e.dataset.scratchId)).dataset.scratchId, before);
   const gB = await gap(page, nid);
-  console.log('#336 R4b', JSON.stringify(gA), JSON.stringify(gB));
-  expect({ a: gA.dy, b: gB.dy }, `★R4b 붙인 자리 = A 에서 보이던 자리(A ${gA.dy} · B ${gB.dy})`).toEqual({ a: 40, b: 40 });
+  /* 붙임 자리(뷰 가운데 · _scratchCopiedMeta 는 좌표 안 실음)는 #336 뜻 밖 = 단언 0(탑-b 판 ⓑ) · #336 뜻 = 붙인 아이템도 표식 있고 다시 열어도 두 번 안 더함 */
+  const mark = await markOf(page, nid);
+  await open(page, { old: false }); const gB2 = await gap(page, nid);
+  console.log('#336 R4b', JSON.stringify(gA), JSON.stringify(gB), mark, JSON.stringify(gB2));
+  expect({ a: gA.dy, mark, top: gB2.top }, `★R4b 붙인 아이템 = 표식 ${'padYShift'} · 다시 열어도 top 무변(A ${gA.dy} · B ${gB.top} → ${gB2.top})`).toEqual({ a: 40, mark: true, top: gB.top });
   expect(errs).toEqual([]);
 });
 test('R5 ★표식 있는 문서 + padY 32 → 48 로 열기 = 다시 더하지 않음(top = 처음 + 32 그대로)', async ({ page }) => {
