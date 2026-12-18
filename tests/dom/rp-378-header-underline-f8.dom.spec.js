@@ -10,14 +10,16 @@ const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 const { rpTab } = require('./_comp-tab.js');
 const f2 = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));   // f8: 초안 waitForFunction = undefined(거짓)로 끝없이 돎 → evaluate
-async function scene(page, style) {
+async function scene(page, style, open = false) {
   await page.setViewportSize({ width: 1600, height: 1100 });
   const errs = await bootApp(page);
   await page.evaluate(async (style) => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec);
     window.addTableBlock({ headers: ['A', 'B', 'C'], rows: [['1', '2', '3'], ['4', '5', '6']] }); const t = [...c.querySelectorAll('.table-block')].pop(); t.id = 'tP';
     window.updateTableBlock(t.id, { style }); ['showOuterX', 'showOuterY', 'showHLines', 'showVLines'].forEach((k) => delete t.dataset[k]);   // 선 키 없는 표(옛 문서·새 표 꼴)
+    if (open) { const h = t.outerHTML, inn = t.parentElement; t.remove(); inn.insertAdjacentHTML('beforeend', h); window.rebindAll?.(); }   // 옛 문서 «열기» 꼴 = 저장 HTML 그대로 다시 세움
     window.deselectAll(); t.scrollIntoView({ block: 'center' }); }, style);
   await f2(page);
+  if (open) return errs;   // 열기만(고름·패널 0)
   const td = await page.evaluate(() => { const r = document.querySelector('#tP tbody td').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   await page.mouse.click(td[0], td[1]); await f2(page);
   await rpTab(page, 'design'); await f2(page);
@@ -32,6 +34,53 @@ async function preset(page, name) {
 const underline = (page) => page.evaluate(() => { const T = document.querySelector('#tP table'), on = (e, s) => { if (!e) return false; const cs = getComputedStyle(e); return parseFloat(cs['border' + s + 'Width']) > 0 && cs['border' + s + 'Style'] !== 'none'; };
   const hr = T.querySelector('thead tr:last-child'), br = T.querySelector('tbody tr:first-child');
   return on(hr, 'Bottom') || [...(hr?.children || [])].some((c) => on(c, 'Bottom')) || on(br, 'Top') || [...(br?.children || [])].some((c) => on(c, 'Top')); });
+/* ── 덧(지디 #378 판 둘 · 261219) — 옛 표(선 키 없음) 열기 = 보임 무변 · 누른 뒤만 바뀜 · default Outer/Top&bottom = 머리줄 밑줄 남음(알려진 다름)
+ *   O1 [지킴] colored·default 옛 표 열기 = 선 computed 가 바탕 2536e3c74 와 같음(아래 OLD · f8 탐침 261219 · pos 66b46eb34 도 같음) + 머리줄 밑 픽셀 = computed 대로(선 있으면 선 색 · 없으면 칸 바탕)
+ *   O2 열기만 = 선 키 0 · 누름(all) 뒤 = 선 키 생김(누르기 전 바뀜 0) — 바탕 2536e3c74 ✘(누름 뒤 키 0 · 빨) · pos 66b46eb34 초
+ *   D1 [알려진 다름 · 지디 ②] default × Outer · Top&bottom = 머리줄 밑줄 남음(옛 문서 무변 앞세움) — 바탕 초 · pos 66b46eb34 ✘(default 도 지움 = colored·stripe 로 좁힐 몫) */
+const OLD = {
+  colored: { thBottom: '0px/none/rgb(34, 34, 34)', td1Top: '0px/none/rgb(34, 34, 34)', tdV: '0px/none/rgb(34, 34, 34)', thLeft: '0px/none/rgb(34, 34, 34)', thRight: '0px/none/rgb(34, 34, 34)', lastBottom: '0px/none/rgb(34, 34, 34)' },
+  default: { thBottom: '1px/solid/rgb(204, 204, 204)', td1Top: '1px/solid/rgb(204, 204, 204)', tdV: '1px/solid/rgb(204, 204, 204)', thLeft: '1px/solid/rgb(204, 204, 204)', thRight: '1px/solid/rgb(204, 204, 204)', lastBottom: '1px/solid/rgb(204, 204, 204)' },
+};
+const sig = (page) => page.evaluate(() => { const T = document.querySelector('#tP table'), b = (e, s) => { const c = getComputedStyle(e); return `${c['border' + s + 'Width']}/${c['border' + s + 'Style']}/${c['border' + s + 'Color']}`; };
+  const th = T.querySelectorAll('thead th'), r1 = T.querySelectorAll('tbody tr:first-child td'), rl = T.querySelectorAll('tbody tr:last-child td');
+  return { thBottom: b(th[1], 'Bottom'), td1Top: b(r1[1], 'Top'), tdV: b(r1[0], 'Right'), thLeft: b(th[0], 'Left'), thRight: b(th[th.length - 1], 'Right'), lastBottom: b(rl[1], 'Bottom') }; });
+const lineKeys = (page) => page.evaluate(() => Object.keys(document.getElementById('tP').dataset).filter((k) => /^show(Outer|HLines|VLines)/.test(k)));
+for (const style of ['colored', 'default']) {
+  test(`O1 [지킴] 옛 ${style} 표(선 키 없음) 열기 = 선 바탕과 같음 · 머리줄 밑 픽셀 = computed 대로`, async ({ page }) => {
+    const errs = await scene(page, style, true);
+    const got = await sig(page);
+    expect(got, `옛 ${style} 표 열기 = 바탕 2536e3c74 선 그대로`).toEqual(OLD[style]);
+    /* 픽셀 = 머리줄 경계 띠(th 바닥 −3 ~ +3 · 가운데 열 · 세로 7 점): 선 있음 = 띠 안 어느 점이 th·td 바탕 둘 다 아님(±5 · 1px 선은 섞인 색 · default 실측 231) · 없음 = 띠 점 전부 th·td 바탕 둘 중 하나 ±16 */
+    const band = await page.evaluate(() => { const th = document.querySelectorAll('#tP thead th')[1], td = document.querySelector('#tP tbody tr:first-child td:nth-child(2)'), r = th.getBoundingClientRect();
+      const rgb = (c) => (c.match(/\d+/g) || []).slice(0, 3).map(Number); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.bottom) - 3, thBg: rgb(getComputedStyle(th).backgroundColor), tdBg: rgb(getComputedStyle(td).backgroundColor) }; });
+    const png = await page.screenshot({ clip: { x: band.x, y: band.y, width: 1, height: 7 } });
+    const col = await page.evaluate(async (b64) => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode(); const c = document.createElement('canvas'); c.width = 1; c.height = 7; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, 1, 7).data; return [...Array(7)].map((_, i) => [d[i * 4], d[i * 4 + 1], d[i * 4 + 2]]); }, png.toString('base64'));
+    const near = (a, b) => a.every((v, i) => Math.abs(v - b[i]) <= 16);
+    if (OLD[style].thBottom.startsWith('0px')) expect(col.every((c) => near(c, band.thBg) || near(c, band.tdBg)), `옛 ${style} 머리줄 띠 = 선 0(바탕만 · th ${band.thBg} td ${band.tdBg}) ${JSON.stringify(col)}`).toBe(true);
+    else expect(col.some((c) => !c.every((v, i) => Math.abs(v - band.thBg[i]) <= 5) && !c.every((v, i) => Math.abs(v - band.tdBg[i]) <= 5)), `옛 ${style} 머리줄 띠 = 바탕 둘 아닌 선 점 있음(1px 선은 섞여 231 꼴) · th ${band.thBg} td ${band.tdBg} ${JSON.stringify(col)}`).toBe(true);
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+  test(`O2 옛 ${style} 표 = 열기만은 선 키 0 · 프리셋 누른 뒤만 선 키 생김`, async ({ page }) => {
+    const errs = await scene(page, style, true);
+    expect(await lineKeys(page), `열기만 = 선 키 0`).toEqual([]);
+    expect(await sig(page), `열기만 = 선 그대로`).toEqual(OLD[style]);
+    await page.evaluate(() => window.deselectAll());
+    const td = await page.evaluate(() => { const r = document.querySelector('#tP tbody td').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+    await page.mouse.click(td[0], td[1]); await f2(page); await rpTab(page, 'design'); await f2(page);
+    expect(await lineKeys(page), `고르기·패널 열기만 = 선 키 0(누르기 전 바뀜 0)`).toEqual([]);
+    await preset(page, 'all');
+    expect((await lineKeys(page)).length, `프리셋 누른 뒤 = 선 키 생김`).toBeGreaterThan(0);
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}
+for (const p of ['outer', 'outer-y']) test(`D1 [알려진 다름] default 프리셋 ${p} = 머리줄 밑줄 남음(옛 문서 무변 앞세움 · 지디 ②)`, async ({ page }) => {
+  const errs = await scene(page, 'default');
+  await preset(page, p);
+  expect(await underline(page), `default ${p} 머리줄 밑줄 = 남음(알려진 다름)`).toBe(true);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
 for (const style of ['stripe', 'colored']) {
   for (const [p, want] of [['outer', false], ['outer-y', false], ['inner', true], ['all', true]]) {
     test(`${want ? 'UC' : 'U1'} ${style} 프리셋 ${p} = 머리줄 밑줄 ${want ? '있음' : '0'}`, async ({ page }) => {
