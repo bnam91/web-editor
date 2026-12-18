@@ -909,7 +909,7 @@ function _bindGridCellDrop(cell, rowEl, listEl) {
 function _layerIntoSrc(ssEl, kidsBox = false) {
   if (!ssEl._acceptIntoFrame) return null;
   const multi = window.layerMultiDragTargets?.length > 1 ? window.layerMultiDragTargets : null;
-  if (multi && !(kidsBox && ssEl.dataset.freeLayout === 'true')) return null;   // #25 범위 = «자유 프레임 줄 사이»만 · 머리 가운데·흐름 프레임 다중 = 옛 거절(L5f · L5f2 지킴 = 옛 섹션 다중 옮기기)
+  if (multi && ssEl.dataset.freeLayout !== 'true') return null;   // #25 ◑(지디 261217 · f4 L5p) — 다중 = «자유» 프레임 자식 칸·머리 가운데 둘 다 안으로(Figma) · 흐름 프레임 다중 = 옛 거절(L5f · L5f2 지킴 = 옛 섹션 다중 옮기기)
   const list = multi ? layerPanelOrder(multi) : [window.layerDragSrc?._dragTarget];   // #25·#359 지디 ⓐ — 고른 것끼리 원래 레이어 차례(끈 줄 특별 대우 0)
   return list.every((src) => _layerIntoOk(ssEl, src, kidsBox)) ? list : null;
 }
