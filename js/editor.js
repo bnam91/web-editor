@@ -3329,7 +3329,7 @@ document.addEventListener('keydown', e => {
       return;
     }
     if (e.key === 'a') {
-      if (document.querySelector('.text-block.editing')) return;
+      { const _ed = document.querySelector('.text-block.editing'); if (_ed && _ed.contains(document.activeElement)) return; }   // #352 B — 표지만 남고 초점이 밖(body·바탕)이면 브라우저 전체 선택으로 새지 않게 앱 ⌘A
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT' || e.target.isContentEditable) return;
       e.preventDefault();
       // 현재 선택된 섹션 내 모든 블록 선택
@@ -4890,6 +4890,8 @@ document.addEventListener('click', (e) => {
 }, true);
 
 function deselectAll() {
+  /* #352 A — 앱 고름을 풀 때 브라우저 글자 선택(파란 칠)도 접는다 · 글 편집·입력칸에 초점이면 손 0(그 안 선택은 그 칸 것) */
+  { const ae = document.activeElement; if (!(ae && (ae.isContentEditable || ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA'))) window.getSelection?.()?.removeAllRanges(); }
   clearMultiSel();
   window.frameGridClearPicks?.();   // 13249 중1 — 고름을 새로 시작하는 길(레이어 맨클릭 등)이면 여러 칸 PICK 도 풂(남으면 다음 패널 입력이 옛 칸들로 퍼짐) · ⌘Z 되살림은 이 뒤 fgPicks 로 다시 붙임
   window._enteredFrame?.classList?.remove('frame-entered');
