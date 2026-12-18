@@ -1,7 +1,7 @@
 /* stack-convert-drop — 자유→스택 변환 직후 안쪽 프레임에 마우스로 넣어진다(S3 J294L B-5 · 전에는 다시 열어야 됐다).
  * 음성: 끌기 한 번에 사본이 안 생긴다 · ⌘Z 로 처음 부모 · 변환 직후 클릭 고르기가 산다. */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const FR = '.frame-block:not([data-text-frame])';
 const STEPS = 12;
@@ -25,8 +25,10 @@ async function scene(page, addCall) {
   return { errs, ...ids };
 }
 const mk = (page) => page.evaluate((FR) => { const e = document.querySelector('[data-mk]'); const r = e.getBoundingClientRect(); return { n: document.querySelectorAll('[data-mk]').length, x: r.left + r.width / 2, y: r.top + r.height / 2, par: e.parentElement.closest(FR)?.id, sel: e.classList.contains('selected') }; }, FR);
-const pick = async (page) => { for (let i = 0; i < 5; i++) { const w = await mk(page); if (w.sel) return true; await page.mouse.dblclick(w.x, w.y);  /* B안(현빈 261107): 자식은 더블클릭으로 진입해야 잡힌다 — 한 번 클릭은 바깥 프레임 */ await raf(page); } return (await mk(page)).sel; };
-const spot = (page, id) => page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width / 2, r.bottom - 8]; }, id);
+// #39 누름 자리 = waitStableRect(center) · 끌어 놓을 칸은 가운데 맞추기 없이(잡은 자리가 안 밀리게)
+const grab = (page) => waitStableRect(page, '[data-mk]', { center: true });
+const pick = async (page) => { for (let i = 0; i < 5; i++) { const w = await mk(page); if (w.sel) return true; const c = await grab(page); await page.mouse.dblclick(c.cx, c.cy);  /* B안(현빈 261107): 자식은 더블클릭으로 진입해야 잡힌다 — 한 번 클릭은 바깥 프레임 */ await raf(page); } return (await mk(page)).sel; };
+const spot = async (page, id) => { const r = await waitStableRect(page, `[id="${id}"]`); return [r.cx, r.top + r.height - 8]; };
 async function drag(page, x, y, tx, ty) { await page.mouse.move(x, y); await page.mouse.down(); for (let i = 1; i <= STEPS; i++) { await page.mouse.move(x + (tx - x) * i / STEPS, y + (ty - y) * i / STEPS); await raf(page); } await page.mouse.up(); await raf(page); }
 const KINDS = [['에셋', { sel: '.asset-block', fn: 'addAssetBlock' }], ['글자', { sel: '.text-block', fn: 'addTextBlock', arg: 'body' }]];
 
@@ -35,8 +37,8 @@ for (const [name, addCall] of KINDS) {
     const s = await scene(page, addCall);
     for (const to of ['G1', 'A', 'B']) {
       expect(await pick(page), `[전제] ${to} 앞 클릭 고르기`).toBe(true);
-      const w = await mk(page); const [tx, ty] = await spot(page, s[to]);
-      await drag(page, w.x, w.y, tx, ty);
+      const w = await grab(page); const [tx, ty] = await spot(page, s[to]);
+      await drag(page, w.cx, w.cy, tx, ty);
       const a = await mk(page);
       expect(a.n, '사본·유실 없음').toBe(1);
       expect(a.par, `${to} 칸`).toBe(s[to]);
@@ -49,8 +51,8 @@ test('변환 전부터 있던 글자도 변환 직후 B 로 들어간다 — 자
   await page.evaluate((A) => { document.querySelector('[data-mk]').removeAttribute('data-mk'); document.getElementById(A).querySelector('.text-block').dataset.mk = '1'; }, s.A);
   expect(await pick(page), '[전제] 클릭 고르기').toBe(true);
   const w = await mk(page); expect(w.par, '[전제] A 안').toBe(s.A);
-  const [tx, ty] = await spot(page, s.B);
-  await drag(page, w.x, w.y, tx, ty);
+  const c = await grab(page); const [tx, ty] = await spot(page, s.B);
+  await drag(page, c.cx, c.cy, tx, ty);
   const a = await mk(page);
   expect(a.n, '사본·유실 없음').toBe(1);
   expect(a.par).toBe(s.B);
@@ -59,8 +61,8 @@ test('변환 전부터 있던 글자도 변환 직후 B 로 들어간다 — 자
 test('음성 — 넣은 뒤 ⌘Z 를 거듭하면 처음 부모로 돌아온다', async ({ page }) => {
   const s = await scene(page, KINDS[0][1]);
   expect(await pick(page)).toBe(true);
-  const w = await mk(page); const [tx, ty] = await spot(page, s.B);
-  await drag(page, w.x, w.y, tx, ty);
+  const w = await grab(page); const [tx, ty] = await spot(page, s.B);
+  await drag(page, w.cx, w.cy, tx, ty);
   expect((await mk(page)).par).toBe(s.B);
   await page.evaluate(() => { window.deselectAll(); document.activeElement?.blur?.(); });
   await expect.poll(async () => { await page.keyboard.press('Meta+z'); await raf(page); return (await mk(page)).par; }, { timeout: 10000 }).toBe(s.A);

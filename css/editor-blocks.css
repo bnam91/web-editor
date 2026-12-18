@@ -865,6 +865,8 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
  *   ★⑵ 경로는 «크기»만 배율에 태우면 절반이 남는다 — 중심 보정(HS)도 같은 축이어야 한다.
  *     2026-09-22(T-110): HS 가 5 로 굳어 있어 중심이 줌40 +1.5 · 줌100 −1.5 · 줌150 −4.0 씩 어긋났다.
  *     ⇒ halfHandle() = 3.5 × invZoom + applyZoom 갈고리(window._syncCircleImgHandles).
+ *   ★2026-12-16(시트 257) — ⑵ 경로는 걷혔다: 원 편집도 ⑴(enterImageEditMode · 고정층 · rAF 루프)을 숙주로 탄다 · 갈고리도 걷음.
+ *     아래 규칙은 «캔버스 안에 붙는 손잡이»가 다시 생길 때의 축 규칙으로 남긴다(H6 이 지킴 · 지금 매칭 0).
  *   회귀: tests/unit/handle-token-parity.test.mjs H6 (소스 «글자» 축)
  *       · tests/dom/handle-size-parity.dom.spec.js B1~B6 (고정층 손잡이의 크기·두께)
  *       · tests/dom/handle-center-icon-circle.dom.spec.js B7·B8·B9
@@ -1442,6 +1444,10 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
   outline: 2px solid transparent;
   
 }
+/* 24 TABLE-BORDER-LINE-COLOR-TOKEN-01(지디 ⓑ) — 선 색 기본 = 스타일마다 토큰(css/editor-base.css --preset-table-line*) · 블럭 lineColor 인라인(--tbl-line-color)이 이김 · 아래 규칙들 폴백 박힌 색 걷음 */
+.table-block { --tbl-line-color: var(--preset-table-line); }
+.table-block[data-style="stripe"] { --tbl-line-color: var(--preset-table-line-stripe); }
+.table-block[data-style="borderless"] { --tbl-line-color: var(--preset-table-line-borderless); }
 .table-block:hover::after   { content:''; position:absolute; inset:0; background:var(--sel-color-fill); pointer-events:none; z-index:0; }
 .table-block.selected { outline: var(--sel-outline-w) solid var(--sel-color); outline-offset: calc(-1 * var(--sel-outline-w)); border-radius: 0; }
 
@@ -1460,7 +1466,7 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 /* 0.9.14 표 S4 — 고른 칸 서식(js/props/prop-table-cell.js · td 인라인 css 변수) · 열 색(_applyColColors 인라인 color/background-color)보다 이긴다 */
 .table-block .tb-table td[style*="--tc-fg"] { color: var(--tc-fg) !important; }
 .table-block .tb-table td[style*="--tc-bg"] { background-color: var(--tc-bg) !important; }
-.table-block .tb-table td[style*="--tc-bd"] { border: var(--tc-bd) solid var(--tbl-line-color, #ccc) !important; }
+.table-block .tb-table td[style*="--tc-bd"] { border: var(--tc-bd) solid var(--tbl-line-color) !important; }
 /* 0.9.14 표 S6 — 칸 그림(js/table-cell-img.js) · 원형 · 고른 칸에선 끌기 = 위치 */
 .table-block .tb-table td[data-cell-img] > .tbl-img-cell.tbl-img-round { border-radius: 50%; }
 .table-block.selected .tb-table td.cell-selected > .tbl-img-cell { cursor: move; }
@@ -1485,7 +1491,7 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 .table-block[data-style="first-col-bold"] .tb-table td,
 .table-block:not([data-style]) .tb-table th,
 .table-block:not([data-style]) .tb-table td {
-  border: 1px solid var(--tbl-line-color, #ccc);
+  border: 1px solid var(--tbl-line-color);
   padding: 10px 16px;
   text-align: center;
   vertical-align: middle;
@@ -1511,23 +1517,23 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 }
 /* 수평선 토글 (data-show-h-lines="true" 시 행 사이 border-bottom 적용) */
 .table-block[data-style="colored"][data-show-h-lines="true"] .tb-table tr {
-  border-bottom: var(--tbl-hline-w, 1px) solid var(--tbl-line-color, #ccc) !important;
+  border-bottom: var(--tbl-hline-w, 1px) solid var(--tbl-line-color) !important;
 }
 /* 수직선 토글 (data-show-v-lines="true") */
 .table-block[data-style="colored"][data-show-v-lines="true"] .tb-table th,
 .table-block[data-style="colored"][data-show-v-lines="true"] .tb-table td {
-  border-left: var(--tbl-vline-w, 1px) solid var(--tbl-line-color, #ccc) !important;
-  border-right: var(--tbl-vline-w, 1px) solid var(--tbl-line-color, #ccc) !important;
+  border-left: var(--tbl-vline-w, 1px) solid var(--tbl-line-color) !important;
+  border-right: var(--tbl-vline-w, 1px) solid var(--tbl-line-color) !important;
 }
 /* 외곽 좌우 — table 자체 border */
 .table-block[data-style="colored"][data-show-outer-x="true"] .tb-table {
-  border-left: var(--tbl-outer-w, 1px) solid var(--tbl-line-color, #ccc) !important;
-  border-right: var(--tbl-outer-w, 1px) solid var(--tbl-line-color, #ccc) !important;
+  border-left: var(--tbl-outer-w, 1px) solid var(--tbl-line-color) !important;
+  border-right: var(--tbl-outer-w, 1px) solid var(--tbl-line-color) !important;
 }
 /* 외곽 상하 */
 .table-block[data-style="colored"][data-show-outer-y="true"] .tb-table {
-  border-top: var(--tbl-outer-w, 1px) solid var(--tbl-line-color, #ccc) !important;
-  border-bottom: var(--tbl-outer-w, 1px) solid var(--tbl-line-color, #ccc) !important;
+  border-top: var(--tbl-outer-w, 1px) solid var(--tbl-line-color) !important;
+  border-bottom: var(--tbl-outer-w, 1px) solid var(--tbl-line-color) !important;
 }
 .table-block[data-style="default"] .tb-table thead th,
 .table-block[data-style="first-col-bold"] .tb-table thead th,
@@ -1539,7 +1545,7 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 /* 스트라이프 스타일 */
 .table-block[data-style="stripe"] .tb-table th,
 .table-block[data-style="stripe"] .tb-table td {
-  border: 1px solid var(--tbl-line-color, #ddd);
+  border: 1px solid var(--tbl-line-color);
   padding: 10px 16px;
   text-align: center;
   vertical-align: middle;
@@ -1551,7 +1557,7 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 .table-block[data-style="borderless"] .tb-table th,
 .table-block[data-style="borderless"] .tb-table td {
   border: none;
-  border-bottom: 1px solid var(--tbl-line-color, #eee);
+  border-bottom: 1px solid var(--tbl-line-color);
   padding: 10px 16px;
   text-align: center;
   vertical-align: middle;
@@ -1624,6 +1630,15 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 .table-block[data-show-outer-y="false"] .tb-table tbody > tr:last-child > th,
 .table-block[data-show-outer-y="false"] .tb-table tbody > tr:last-child > td {
   border-bottom: none;
+}
+
+/* 5) 209행 선 넷 다 끔(None) — 머리줄 밑줄(thead 끝 줄 th 아래 · tbody 첫 줄 td 위)도 지움.
+      위 2)는 tr:not(:last/first-child) 라 thead·tbody 갈림 줄을 못 잡는다 · 4)는 그 줄을 «바깥 아님»으로 남긴다(182) ⇒ None 일 때만 여기서 · 다른 프리셋 손 0 */
+.table-block[data-show-h-lines="false"][data-show-v-lines="false"][data-show-outer-x="false"][data-show-outer-y="false"] .tb-table thead > tr:last-child > th {
+  border-bottom: none;
+}
+.table-block[data-show-h-lines="false"][data-show-v-lines="false"][data-show-outer-x="false"][data-show-outer-y="false"] .tb-table thead + tbody > tr:first-child > td {
+  border-top: none;
 }
 /* colored 수평선 ON 규칙(621행)이 <tr> 요소 자체에 border-bottom !important 를 박으므로,
    셀(th/td) 제거만으로는 마지막행 하단선이 잔류한다. <tr> 요소 자체의 외곽 상/하 border 도 제거.

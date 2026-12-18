@@ -10,7 +10,7 @@
  * ⛔고정 대기 없음. 하네스 = _root-harness.bootApp · 우클릭·메뉴·⌘Z 는 진짜 입력.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const SEC = `<div class="section-block" id="bM" data-section="1" data-name="M" data-bg="#ffffff" style="background:#fff;">
   <div class="section-hitzone"><span class="section-label">M</span></div><div class="section-inner"></div></div>`;
@@ -33,14 +33,16 @@ async function setup(page) {
   return { errs, id };
 }
 const plusCount = (page, id) => page.evaluate((id) => document.querySelectorAll(`#grd-plus-layer > .ln-add-btn[data-ln-for="${id}"]`).length, id);
-const bodyPt = (page, id) => page.evaluate((id) => { const r = document.querySelector(`[id="${id}"] .tb-bubble`).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id);
+// #39 누름 자리 = waitStableRect(center) · 우클릭 메뉴 칸은 가운데 맞추기 없이 멈춤만(스크롤이 메뉴를 닫지 않게)
+const bodyPt = async (page, id) => { const r = await waitStableRect(page, `[id="${id}"] .tb-bubble`, { center: true }); return [r.cx, r.cy]; };
+const menuPt = async (page) => { const r = await waitStableRect(page, '#bcm-ln-add'); return [r.cx, r.cy]; };
 const lines = (page, id) => page.evaluate((id) => { const raw = document.getElementById(id)?.dataset.lines; return raw ? JSON.parse(raw).length : 0; }, id);
 
 async function ctxAddLine(page, id) {
   const [x, y] = await bodyPt(page, id);
   await page.mouse.click(x, y, { button: 'right' });
   await page.waitForFunction(() => { const e = document.getElementById('bcm-ln-add'); return e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0; }, null, { timeout: 4000 });
-  const m = await page.evaluate(() => { const r = document.getElementById('bcm-ln-add').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  const m = await menuPt(page);
   await page.mouse.click(m[0], m[1]);
 }
 
@@ -107,12 +109,12 @@ test('LP2 ★줄 셋 중 0번 고르고 우클릭 «아래에 줄 추가» → �
   const { errs, id } = await setup(page);
   await page.evaluate((id) => window.updateSpeechBubbleBlock(id, { lines: [{ type: 'body', text: 'A' }, { type: 'body', text: 'B' }, { type: 'body', text: 'C' }] }), id);
   await page.waitForFunction((id) => document.querySelectorAll(`[id="${id}"] .ln-row`).length === 3, id, { timeout: 4000 });
-  const r0 = await page.evaluate((id) => { const r = document.querySelector(`[id="${id}"] .ln-row[data-ln="0"]`).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id);
+  const q0 = await waitStableRect(page, `[id="${id}"] .ln-row[data-ln="0"]`, { center: true }); const r0 = [q0.cx, q0.cy];
   await page.mouse.click(r0[0], r0[1]);
   await page.waitForFunction((id) => window.grdGetActiveLine?.(document.getElementById(id))?.li === 0, id, { timeout: 4000 });
   await page.mouse.click(r0[0], r0[1], { button: 'right' });
   await page.waitForFunction(() => { const e = document.getElementById('bcm-ln-add'); return e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0; }, null, { timeout: 4000 });
-  const m = await page.evaluate(() => { const r = document.getElementById('bcm-ln-add').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  const m = await menuPt(page);
   await page.mouse.click(m[0], m[1]);
   await page.waitForFunction((id) => JSON.parse(document.getElementById(id).dataset.lines || '[]').length === 4, id, { timeout: 4000 });
   const texts = await page.evaluate((id) => JSON.parse(document.getElementById(id).dataset.lines).map((l) => l.text), id);

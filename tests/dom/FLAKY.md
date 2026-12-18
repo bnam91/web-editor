@@ -530,3 +530,6 @@ ft-restore-remeasures-at-other-width.dom.spec.js:112 X0   빨강 1/1 (u6m 전수
 
 ## 2026-12-16 · 유닛 tests/unit/mcp-health-origin.test.js — 이름 ＋ 수 (⛔원인 라벨 없이)
 - `mcp-health-origin.test.js` — srv 유닛 판 1/1 빨 «[mcp-harness] 테스트 서버가 OWN_FORBID(tests/e2e/run-app.sh)의 포트 9381 를 잡았다. 중단한다.» · 아이맥 홀로(node --test 그 파일 · ng 8f521ecea) ×20 = 0/20 빨 · 합 1/21. 시험 손 0.
+
+## 2026-12-17 · DOM tests/dom/rp-301-drag-no-text-select-f5.dom.spec.js — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `rp-301-drag-no-text-select-f5.dom.spec.js` [지킴] «편집 안 드래그 = 글 선택» — 아이맥 ×20: 바탕 5d61296fe 11/20 빨 · 고침 2decbfce8 8/20 빨 · 주 단언(끌기 뒤 글 선택 0)은 바탕에서도 초(헤드리스 재현 0) → 지디 261217 ⓐ: train 에 안 들임 · #301 지킴 = 실앱 대본(허브 mikasa/t301-t311-fix2/ + t311-tinystep/instrument-301.js) + #320 spec(편집 중 글 고름 · ng) · 빚 = 대성 새 줄(헤드리스 지킴 세우기)

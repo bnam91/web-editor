@@ -466,7 +466,7 @@ ${std ? /* ⑤ F5-a 197·130 — 늘 보이는 슬라이더 셋 걷음 = 표준 
     position: (isText || isIcon || basic || isGlow || isCoin) ? { headTools: positionHeadToolsHTML({ prefix: isText ? 'stk-t' : isIcon ? 'stk-icon' : 'stk' }) } : {},   // 표준 Position P3 — 머리 [슬라이드](IAL 없음 · 옛도 없음) · S13 g2#12 — 이펙트·코인도 회전 칸(stk-rot-num)이 생겨 슬라이드 산다(옛 코인 막힘 걷음)
     stroke: isText ? { headTools: strokeHeadToolsHTML({ prefix: 'stk-t-stk', on: tStrokeWidth > 0 }) } : isMark ? { headTools: strokeHeadToolsHTML({ prefix: 'stk-ring', on: _ringBW > 0 }) }
       : sqStrokeNA ? { headTools: `
-        <button type="button" class="prop-chain-btn prop-sec-add" id="stk-sq-stroke-add" disabled aria-disabled="true" title="${STK_SQ_STROKE_WHY}" aria-label="Stroke 추가"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 2v8M2 6h8"/></svg></button>` } : {},   // 230 흐림 자리(머리 ＋ 막힘 · 몸 0)
+        <button type="button" class="prop-chain-btn prop-sec-add" id="stk-sq-stroke-add" aria-disabled="true" title="${STK_SQ_STROKE_WHY}" aria-label="Stroke 추가"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 2v8M2 6h8"/></svg></button>` } : {},   // 230 흐림 자리(머리 ＋ 막힘 · 몸 0)
     effects: isText ? { id: 'stk-text-shadow-section', headTools: std ? fxAddOffHTML('stk-t', '효과(그림자)는 늘 있다 — 켜고 끄기는 줄에서') : `
         ${checkHTML({ id: 'stk-t-shadow-on', label: 'On', checked: tShadowOn, attrs: 'aria-label="Shadow on"' })}` }
       : isGlow && std ? { headTools: fxAddOffHTML('stk-glow', '효과(글로우)는 늘 있다 — 꼴·세기는 줄에서') } : {},   // ⑤ F5-a 197 — 글로우 절 머리 = 막힌 ＋(머리 꼴 맞춤)   /* ②ⓒ(현빈 261123) — 이름 없이 홀로 선 켬/끔 = 체크 + 옆에 «켜기» 글 */

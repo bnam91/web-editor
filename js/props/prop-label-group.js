@@ -1,5 +1,5 @@
 import { propPanel } from '../globals.js';
-import { blockHeaderHTML, escHtml, alignBtn, animGifBtnHTML } from './_helpers.js';
+import { blockHeaderHTML, escHtml, alignBtn, animGifBtnHTML, setFieldOff, setCtlOff, kindSelectRowHTML } from './_helpers.js';
 import { wireFloatToggle, wireFloatPosition, isFloat } from '../overlay-float.js';   // 234 IAL — 공용 꼴(prop-cert 와 같은 길)
 import { renderPanel, sec, selectionColorsSectionHTML } from './_panel-frame.js';
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222 DS-POSITION-STD-REST-01)
@@ -33,7 +33,7 @@ const LG_NA = {
   padX: '태그 좌우 안쪽 여백은 저장 칸이 없어요(CSS 고정)',
 };
 function _lgDimNA(root, q, why) {
-  root.querySelectorAll?.(`${q} :is(input, select, button, textarea):not([data-fold-for])`).forEach((el) => { el.disabled = true; el.setAttribute('aria-disabled', 'true'); el.title = why; });
+  root.querySelectorAll?.(`${q} :is(input, select, button, textarea):not([data-fold-for])`).forEach((el) => { if (el.matches('input:not([type]), input[type="text"], input[type="number"], textarea')) { setFieldOff(el, true); el.title = why; } else setCtlOff(el, true, why); });   // #176 disabled 0
 }
 
 /** 단일 label-item에 스타일 프리셋 적용 — 기본 4종 또는 'user:<id>'(t3-01 내 프리셋) */
@@ -105,10 +105,7 @@ function showLabelGroupProperties(block, selectedItem) {
     }),
     sections: [
       sec('kind', `
-      <div class="prop-type-group" id="lg-kind-group">${[['tb-h1', 'H1'], ['tb-h2', 'H2'], ['tb-h3', 'H3'], ['tb-body', 'Body'], ['tb-caption', 'Cap'], ['tb-bullet', 'Bullet'], ['tb-label', 'Label']].map(([c, l]) => `
-        <button class="prop-type-btn" data-cls="${c}" disabled aria-disabled="true" title="${LG_NA.kind}">${l}</button>`).join('')}
-        <button class="prop-type-btn active" aria-pressed="true">Tags</button>
-      </div>   <!-- ★C8b 09 — 04 Type 줄 + Tags 눌림(8910) · 바꾸기 없음 -->
+${kindSelectRowHTML({ id: 'lg-kind-group', value: 'tags', extra: [['tags', 'Tags']], why: LG_NA.kind })}   <!-- #344 — 8910 09 kindRow = 공용 select 줄 · 값 Tags · 통째 흐림(바꾸기 없음) -->
       <div class="prop-row">
         <span class="prop-label">프리셋</span>
         <select class="prop-select" id="lg-style-select"${selectedItem ? '' : ' title="태그를 눌러 고르면 그 태그에 바로 입힙니다 · 색은 태그를 고른 뒤 Fill 에서"'}>
