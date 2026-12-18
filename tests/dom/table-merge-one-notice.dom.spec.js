@@ -42,16 +42,15 @@ test('[음성] 병합 없는 표의 0:1 은 말이 없다', async ({ page }) => 
   expect(await toast(page)).toBeNull();
   expect(errs).toEqual([]);
 });
-test('[음성] 지우기 단추 · 빈 칸은 말없이 푼다', async ({ page }) => {
+test('[음성] 지우기 단추 없음 · 빈 칸은 말없이 푼다', async ({ page }) => {
+  /* ★기대 바뀜(#216 T1-15360-7-8 · f3 4789cd7ea · [병합 지우기] 단추 걷음 = 빈 칸 change 가 그 자리 · 본문 칸 풀기 = ⌘M) — 단추 누름 길 → 단추 없음 · 빈 칸 길 그대로 + 칸 비었음 · 단언 수 5 그대로 */
   const errs = await setup(page);
   await merge(page);
-  await page.click('#tbl-merge-headers-clear');
-  await expect.poll(() => merged(page)).toBe(null);
-  expect(await toast(page)).toBeNull();
-  await merge(page);
+  expect(await page.locator('#tbl-merge-headers-clear').count(), '★기대 바뀜(#216): [병합 지우기] 단추 없음').toBe(0);
   await put(page, '');
   await expect.poll(() => merged(page)).toBe(null);
   expect(await toast(page)).toBeNull();
+  await expect.poll(() => page.locator('#tbl-merge-headers').inputValue()).toBe('');
   expect(errs).toEqual([]);
 });
 test('[음성] 정상 병합 0:2 는 말이 없다', async ({ page }) => {

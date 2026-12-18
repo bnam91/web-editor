@@ -197,6 +197,7 @@ async function exportHTMLFile() {
   clone.querySelectorAll('[data-tone-auto]').forEach(el => el.removeAttribute('data-tone-auto'));
   clone.querySelectorAll('[data-lorem-before]').forEach(el => el.removeAttribute('data-lorem-before'));   // 356 — 더미로 가린 «원래 글» = 편집 메타 · 배송본에 안 나감(저장 경로엔 유지 → 다시 열고 끄면 원래 글)   // 프레임 자동 대비 표식 = 편집 메타(색은 인라인으로 남는다 · 저장 경로에선 유지 → 왕복)
   clone.querySelectorAll('[data-overlay-return-parent], [data-overlay-return-after], [data-overlay-return-row], [data-overlay-return-seq]').forEach(el => ['data-overlay-return-parent', 'data-overlay-return-after', 'data-overlay-return-row', 'data-overlay-return-seq'].forEach(a => el.removeAttribute(a)));   // 225행 — IAL 끌 때 돌아갈 자리 = 편집기 몫 · 배송본엔 死참조
+  clone.querySelectorAll('.section-block[data-overflow-visible]').forEach(s => s.removeAttribute('data-overflow-visible'));   // IAL D′(지디 261216) — Clip 끔 = 편집 화면만 · 내보내기는 늘 섹션 네모로 자름(PNG 와 같게 · prop-section.js:883) → 해제 규칙(editor-blocks.css:4862-4866)이 안 걸려 --sec-clip 이 자름
   clone.querySelectorAll('.selected').forEach(el => el.classList.remove('selected'));
   ['gd-tg-host', 'gd-hov-frame', 'gd-hov-tbwrap', 'gd-hov-sec', 'gd-hov', 'gd-has-sel'].forEach(c => clone.querySelectorAll('.' + c).forEach(el => { el.classList.remove(c); if (!el.getAttribute('class')) el.removeAttribute('class'); })); // P1.5 ⓔ 편집용 파생 표식 — 배송본은 아래 [style*=…] 규칙이 맡는다
   clone.querySelectorAll('.cell-selected').forEach(el => el.classList.remove('cell-selected')); // #5-b 테이블 셀 선택 마킹 (UI 상태 — export 유출 방지). rowspan/colspan은 HTML 속성이라 그대로 보존.

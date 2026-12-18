@@ -18,7 +18,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js text-dot-frame-clip
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const SEC = '<div class="section-block" id="sA" data-section="1" data-name="sA" style="background-color:#ffffff;padding:80px 0 0 80px"><div class="section-hitzone"></div><div class="section-inner" id="inA"></div></div>';
 
@@ -117,8 +117,8 @@ test('F1 패널로 새로 건 h1 점 — 선택 해제 뒤에도 4개 그려진�
   await page.waitForSelector('#txt-dot-btn', { state: 'attached' });
   /* ★기대 바뀜(P-2 SECTION_ORDER v1 · 탑 통합 261125) — Typography 가 패널 아래로 내려가 1000px 창에서 화면 밖(실측 y 1018) → 누르기 전 스크롤 */
   await page.locator('#txt-dot-btn').first().scrollIntoViewIfNeeded();
-  const bb = await page.locator('#txt-dot-btn').first().boundingBox();
-  await page.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2);
+  const bb = await waitStableRect(page, '#txt-dot-btn', { center: true });   // #39 누름 자리 = waitStableRect(center)
+  await page.mouse.click(bb.cx, bb.cy);
   await page.waitForFunction((i) => document.getElementById(i).querySelectorAll('span.tb-dot').length === 4, id);
   await deselect(page);
   await page.waitForFunction(() => !document.querySelector('#canvas .selected,#canvas .editing'));

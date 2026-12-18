@@ -3,7 +3,7 @@
  *   D1 흐린 grd-width-number 라벨(끌기 손잡이) 진짜 마우스 끌기 → 칸 값·블럭 폭 무변 · D2 흐린 grd-col-ratio = 흐림 꼴(opacity < 1 · cursor not-allowed)
  *   ⛔waitForTimeout 0 · 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/s1-add-dim-drag.dom.spec.js */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const raf = (p, n = 2) => p.evaluate((n) => new Promise((r) => { let i = 0; const f = () => (++i >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); }), n);
 const PX = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
@@ -46,7 +46,7 @@ test('D1 흐린 grd-width-number 라벨 끌기 → 칸 값·블럭 폭 무변', 
   const st = () => page.evaluate(() => { const n = document.getElementById('grd-width-number'); const g = document.getElementById('dkG'); return { v: n?.value, aria: n?.getAttribute('aria-disabled'), ro: n?.readOnly, w: g?.style.width ?? null, dw: g?.dataset.gridWidth ?? null }; });
   const s0 = await st();
   expect([s0.aria, s0.ro], `[전제] 흐린 칸(readonly + aria-disabled) ${JSON.stringify(s0)}`).toEqual(['true', true]);
-  const h = await page.evaluate(() => { const e = document.getElementById('grd-width-number-scrub'); e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; });
+  const hr = await waitStableRect(page, '#grd-width-number-scrub', { center: true }), h = { x: hr.cx, y: hr.cy };   // #39 누름 자리 = waitStableRect(center)
   await page.mouse.move(h.x, h.y); await page.mouse.down();
   for (let i = 1; i <= 8; i++) { await page.mouse.move(h.x + i * 5, h.y); await raf(page, 1); }
   await page.mouse.up(); await raf(page);

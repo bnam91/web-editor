@@ -236,7 +236,7 @@
 
 /* 프로퍼티 패널 - 데이터 편집 */
 .grb-data-list { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
-.grb-data-item { display: flex; align-items: center; gap: var(--ui-row-gap); flex-wrap: wrap; }
+.grb-data-item { display: flex; align-items: center; gap: var(--ui-space-1); flex-wrap: wrap; }
 /* GR1 — 항목 색 칸(colorFieldHTML)은 라벨·값 줄 «아래» 자기 줄을 쓴다(같은 줄이면 색 필드 min-width 128 이 라벨 칸을 0 으로 민다 — T-100 과 같은 병). */
 .grb-data-color { flex: 1 0 100%; display: flex; }
 .grb-data-label-input {
@@ -252,7 +252,7 @@
 .grb-data-label-input:focus, .grb-data-val-input:focus { border-color: var(--ui-accent-primary); }
 .grb-data-del-btn { flex-shrink: 0; }   /* 꼴 = .prop-icon-btn(Effects 줄 끝 − · PANEL-DELETE-BUTTON-CONSISTENCY-01 현빈 12620 ⑩) */
 /* 1012t1G4 — 마디 줄: 항목 줄 아래에 한 단 들여 쓴다. 마디가 있는 항목의 값 칸은 합이라 읽기 전용. */
-.grb-seg-list { margin-bottom: 0; padding-left: var(--ui-row-gap); }
+.grb-seg-list { margin-bottom: 0; padding-left: var(--ui-space-1); }
 .grb-data-val-input[readonly] { opacity: var(--ui-disabled-opacity); cursor: default; }
 /* 1012t1G2 — 항목 줄의 작은 아이콘 버튼(이 항목만 SVG). 삭제 버튼과 같은 상자, 위험색 대신 강조색. */
 .grb-data-icon-btn {

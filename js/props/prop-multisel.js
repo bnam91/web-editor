@@ -252,7 +252,8 @@ function _fillMulti(units) {
   let colorHtml = colorFieldHTML({ idPrefix: 'msp-fill', hex: same && /^#[0-9a-f]{6}$/i.test(cols[0]) ? cols[0] : '#000000' });
   if (!same) colorHtml = colorHtml.replace('class="prop-color-swatch" style="background:', 'class="prop-color-swatch ui-fill-mixed" data-mixed="1" style="--mixed-was:')
     .replace(/(id="msp-fill-hex" )value="[^"]*"/, '$1value="" placeholder="Mix" data-empty="invalid"');
-  if (!solid) colorHtml = colorHtml.replace('<div class="prop-color-field">', '<div class="prop-color-field" aria-disabled="true" title="그라데이션·이미지 칠이 섞여 있어 여러 개를 한 번에 못 바꿔요 — 하나씩 고르세요">');
+  if (!solid) colorHtml = colorHtml.replace('<div class="prop-color-field">', '<div class="prop-color-field" aria-disabled="true" title="그라데이션·이미지 칠이 섞여 있어 여러 개를 한 번에 못 바꿔요 — 하나씩 고르세요">')
+    .replace(/(id="msp-fill-(?:hex|alpha)")/g, '$1 readonly data-dim-ro="1" aria-disabled="true" title="그라데이션·이미지 칠이 섞여 있어 여러 개를 한 번에 못 바꿔요 — 하나씩 고르세요"');   // #176 네갭 ⑦ — 칸째 막이(pointer-events) 걷은 뒤 두 글 칸도 막힘 · data-dim-ro = 흐림이 건 readonly(살면 _helpers focusin 이 걷음)
   return {
     html: fillSectionHTML({ prefix: 'msp-fill', hiddenWhy: '', hidden, colorHtml, on: !allOff, removeWhy: '여러 블럭의 칠 지우기는 아직 — 하나씩 고르세요' }),
     wire() {
