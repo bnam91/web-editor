@@ -2,7 +2,7 @@
  *   train-374-section-bg-img-fit-red-b(20f70fef1~) 의 칸 줄(R4 × 넷 · R5·R6 칸 쪽)을 ng 로 옮김 — 칸 고름 장면 + 칸 고침(ngopen #370) 몫 · 뜻 무변
  *   값 표(지디 판 ⓐ · 새 키 bgRepeat · 공용 표) = Fill → cover · Fit → contain · Crop → cover · Tile → auto + repeat (Fill·Fit·Crop = no-repeat)
  *   R4-<fit> 새 그리드 칸 고르개 Image 탭 «fit» 올림 = 값 표대로(size · repeat 첫 값)
- *   R5 옛 문서(bgRepeat 없음) — 칸 배경 그림(Fill) 든 문서에서 bgRepeat·data-bg-repeat·background-repeat 걷고 다시 열기 = 보임 무변(cover · no-repeat)
+ *   R5 [지킴] 옛 문서(bgRepeat 없음) — 칸 배경 그림 든 문서에서 bgRepeat 등 걷고 다시 열기 = 보임 무변 · ★ng 칸 옛 보임 = cover · repeat(runi29 · 섹션 옛 = no-repeat 와 다름) → 기대 = cover · repeat(뜻 «무변» 그대로 · 값만 칸 옛 보임으로)
  *   R6 칸 Tile 올림 → 저장 → 다시 열기 = auto + repeat 남음
  *   길 = 칸 고름(진짜 클릭 둘 · 칸 빈 자리) → Design 탭 Fill 색 칩 → 고르개 Image 탭 → 맞춤 셀렉트 → 올림 칸 → filechooser · 고정 대기 0 */
 const { test, expect } = require('@playwright/test');
@@ -83,14 +83,14 @@ for (const fit of ['fill', 'fit', 'crop', 'tile']) {
     expect(s.errs).toEqual([]);
   });
 }
-test('R5 ★옛 문서(bgRepeat 없음) 칸 배경 그림 열기 = 보임 무변(cover · no-repeat)', async ({ page }) => {
+test('R5 [지킴] 옛 문서(bgRepeat 없음) 칸 배경 그림 열기 = 보임 무변(옛 칸 = cover · repeat)', async ({ page }) => {
   const s = await ngScene(page);
   await pickerUpload(page, 'fill'); await waitBg(page, s.a);
   const before = look(await bgOf(page, s.a));
   await reopen(page, true); await frames2(page); await waitBg(page, s.a);
   const after = look(await bgOf(page, s.a));
   console.log('#374c R5', JSON.stringify({ before, after }));
-  expect(after, 'R5 옛 문서 = 옛 값(cover · no-repeat)').toEqual(TABLE.fill);
+  expect(after, 'R5 옛 문서 = 옛 칸 보임 그대로(cover · repeat — ng 칸 옛 기본 = repeat · runi29 지금 앱 값)').toEqual({ size: 'cover', repeat: 'repeat' });
   expect(s.errs).toEqual([]);
 });
 test('R6 ★칸 Tile 올림 → 저장 → 다시 열기 = auto + repeat 남음', async ({ page }) => {
