@@ -10,6 +10,7 @@
  *   R6 Tile 올림 → 저장 → 다시 열기 = 같은 값(auto + repeat 남음) · 섹션·칸 둘 다
  *   R7 섹션 패널 Size(#sec-bg-size) = Contain 둔 뒤 고르개 Image 탭으로 그림만 바꿈(맞춤 셀렉트 안 건드림) = Contain 그대로(cover 0)
  *   K1 [대조] 섹션 옛 «이미지 선택» 올림 → Size Contain = contain
+ *   ★쪼갬(탑 261219 · 규칙 «빨 파일에 안 고친 줄 섞이면 쪼갬» · s0fill 2bdb0e4b1 ×1 섹션 다 초): 칸 줄(R4 × 넷 · R5·R6 칸 쪽) = ng 파일 ng-374-cell-bg-fit-red-b(#370 가지) 로 · 이 파일 = 섹션 줄만
  *   고정 대기 0 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
@@ -41,16 +42,10 @@ async function pickSection(page) {
   await rpTab(page, 'design'); await frames2(page);
   return '#sec-bg-color';
 }
-async function pickCell(page) {
-  await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; document.getElementById('c374').scrollIntoView({ block: 'center', behavior: 'instant' }); }); await frames2(page);
-  const p = await page.evaluate(() => { const r = document.getElementById('c374').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
-  for (let i = 0; i < 3 && !(await page.evaluate(() => window._activeFrame?.id === 'c374')); i++) { await page.mouse.click(p.x, p.y); await frames2(page); }
-  expect(await page.evaluate(() => window._activeFrame?.id === 'c374'), '[전제] 칸 고름(첫 = 그리드 · 둘째 = 칸)').toBe(true);
-  await rpTab(page, 'design'); await frames2(page);
-  return '#ss-bg-color';
-}
 async function pickerUpload(page, chip, fit) {   // fit = null → 맞춤 셀렉트 안 건드림
   const sw = page.locator(`#panel-right ${chip}`).locator('xpath=..');
+  await page.waitForFunction((c) => !!document.querySelector(`#panel-right ${c}`), chip, { timeout: 3000 }).catch(() => {});   // 패널 늦게 그림
+  if (!(await sw.count())) console.log('#374 칩 없음', chip, JSON.stringify(await page.evaluate(() => ({ head: document.querySelector('#panel-right .prop-block-name')?.textContent?.trim(), tab: document.querySelector('#panel-right [data-rp-tab][aria-selected="true"]')?.dataset.rpTab, ids: [...document.querySelectorAll('#panel-right [id]')].map((e) => e.id).filter((i) => /bg|fill|color/i.test(i)).slice(0, 12) }))));   // 진단
   expect(await sw.count(), `[전제] Fill 색 칩(${chip})`).toBe(1);
   await sw.scrollIntoViewIfNeeded(); await sw.click();
   await expect(page.locator('.goya-cp-popover')).toBeVisible();
@@ -70,7 +65,7 @@ const reopen = (page, strip) => page.evaluate(async (strip) => { let d = JSON.pa
   window.deselectAll(); document.getElementById('canvas').innerHTML = ''; await window.applyProjectData(d); window.clearHistory?.(); }, strip);
 
 const NAME = { S: { fit: 'R1', tile: 'R2', fill: 'R3a', crop: 'R3b' }, C: { fill: 'R4-fill', fit: 'R4-fit', crop: 'R4-crop', tile: 'R4-tile' } };
-for (const [who, pick, id] of [['S', pickSection, 's374'], ['C', pickCell, 'c374']]) {
+for (const [who, pick, id] of [['S', pickSection, 's374']]) {   // 칸(C) 줄 = ng-374-cell-bg-fit-red-b 로 쪼갬
   for (const fit of ['fill', 'fit', 'crop', 'tile']) {
     test(`${NAME[who][fit]} ★${who === 'S' ? '섹션' : '새 그리드 칸'} 고르개 «${fit}» 올림 = ${JSON.stringify(TABLE[fit])}`, async ({ page }) => {
       const errs = await scene(page); const chip = await pick(page);
@@ -81,25 +76,23 @@ for (const [who, pick, id] of [['S', pickSection, 's374'], ['C', pickCell, 'c374
     });
   }
 }
-test('R5 ★옛 문서(bgRepeat 없음) 섹션·칸 배경 그림 열기 = 보임 무변(cover · no-repeat)', async ({ page }) => {
+test('R5 ★옛 문서(bgRepeat 없음) 섹션 배경 그림 열기 = 보임 무변(cover · no-repeat)', async ({ page }) => {
   const errs = await scene(page);
   await pickerUpload(page, await pickSection(page), 'fill'); await waitBg(page, 's374');
-  await pickerUpload(page, await pickCell(page), 'fill'); await waitBg(page, 'c374');
-  const before = { s: await bgOf(page, 's374'), c: await bgOf(page, 'c374') };
-  await reopen(page, true); await frames2(page); await waitBg(page, 's374'); await waitBg(page, 'c374');
-  const after = { s: await bgOf(page, 's374'), c: await bgOf(page, 'c374') };
+  const before = { s: await bgOf(page, 's374') };
+  await reopen(page, true); await frames2(page); await waitBg(page, 's374');
+  const after = { s: await bgOf(page, 's374') };
   console.log('#374 R5', JSON.stringify({ before, after }));
-  expect(after, 'R5 옛 문서 = 옛 값(cover · no-repeat)').toEqual({ s: TABLE.fill, c: TABLE.fill });
+  expect(after, 'R5 옛 문서 = 옛 값(cover · no-repeat)').toEqual({ s: TABLE.fill });
   expect(errs).toEqual([]);
 });
-test('R6 ★Tile 올림 → 저장 → 다시 열기 = auto + repeat 남음(섹션·칸)', async ({ page }) => {
+test('R6 ★Tile 올림 → 저장 → 다시 열기 = auto + repeat 남음(섹션)', async ({ page }) => {
   const errs = await scene(page);
   await pickerUpload(page, await pickSection(page), 'tile'); await waitBg(page, 's374');
-  await pickerUpload(page, await pickCell(page), 'tile'); await waitBg(page, 'c374');
-  await reopen(page, false); await frames2(page); await waitBg(page, 's374'); await waitBg(page, 'c374');
-  const after = { s: await bgOf(page, 's374'), c: await bgOf(page, 'c374') };
+  await reopen(page, false); await frames2(page); await waitBg(page, 's374');
+  const after = { s: await bgOf(page, 's374') };
   console.log('#374 R6', JSON.stringify(after));
-  expect(after, '★R6').toEqual({ s: TABLE.tile, c: TABLE.tile });
+  expect(after, '★R6').toEqual({ s: TABLE.tile });
   expect(errs).toEqual([]);
 });
 test('R7 ★섹션 Size Contain 둔 뒤 고르개로 그림만 바꿈 = Contain 그대로', async ({ page }) => {
