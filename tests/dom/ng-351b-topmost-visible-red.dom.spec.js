@@ -36,6 +36,8 @@ test('R3 ★자유배치 프레임 안 그리드 빈 칸 B 위에 겹친 에셋(
   const pre = await page.evaluate(async ({ sec, host, b }) => {
     const S = document.getElementById(sec), h = document.getElementById(host), G = window.__fr(); G.id = G.id || 'g351b';
     G.dataset.freeLayout = 'true'; G.style.position = 'relative'; G.style.height = '700px';
+    /* 장면 고침 2(탑-b 261219 · #369 뒤 칸 B 29px → 섹션 머리 글 tb-h2 가 놓는 점을 덮어 «insert» = 앱 맞음): 섹션 안 G 밖 블럭 걷음(놓는 점 위엔 G 안 것만) */
+    [...S.querySelector('.section-inner').children].filter((e) => e !== G && e !== h && /-block|^row/.test(e.className + ' ' + e.id) && !e.contains(G)).forEach((e) => e.remove());
     G.appendChild(h); h.style.position = 'absolute'; h.style.left = '0px'; h.style.top = '0px'; h.style.width = '600px';
     const before = new Set(S.querySelectorAll('.asset-block')); window.deselectAll(); window.selectSection(S); window._activeFrame = null; window.addAssetBlock?.();
     const ov = [...S.querySelectorAll('.asset-block')].find((e) => !before.has(e)); ov.id = ov.id || 'ov351b';
@@ -50,10 +52,10 @@ test('R3 ★자유배치 프레임 안 그리드 빈 칸 B 위에 겹친 에셋(
       ov.style.top = Math.round((parseFloat(ov.style.top) || 0) + (bb.top + bb.height / 2) - (q.top + q.height / 2)) + 'px'; }
     const r = ov.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, rb2 = document.getElementById(b).getBoundingClientRect();
     window.clearHistory?.(); window.pushHistory?.();
-    return { rbB: [Math.round(rb2.left), Math.round(rb2.top), Math.round(rb2.width), Math.round(rb2.height)], rOv: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], x, y, ov: ov.id, onB: x > rb2.left && x < rb2.right && y > rb2.top && y < rb2.bottom, free: G.dataset.freeLayout, after: !!(h.compareDocumentPosition(ov) & Node.DOCUMENT_POSITION_FOLLOWING),
+    return { rbB: [Math.round(rb2.left), Math.round(rb2.top), Math.round(rb2.width), Math.round(rb2.height)], rOv: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], x, y, ov: ov.id, onB: x > rb2.left && x < rb2.right && y > rb2.top && y < rb2.bottom, inG: !!document.elementFromPoint(x, y)?.closest('#' + G.id), free: G.dataset.freeLayout, after: !!(h.compareDocumentPosition(ov) & Node.DOCUMENT_POSITION_FOLLOWING),
       n: document.querySelectorAll('#canvas .asset-block').length, src: ov.querySelector('img')?.getAttribute('src') || null };
   }, s);
-  expect({ onB: pre.onB, free: pre.free, after: pre.after }, `[전제] 겹친 에셋 = 자유 프레임 안 · 칸 B 위 · 호스트 뒤(DOM) · B ${pre.rbB} · 에셋 ${pre.rOv}`).toEqual({ onB: true, free: 'true', after: true });
+  expect({ onB: pre.onB, inG: pre.inG, free: pre.free, after: pre.after }, `[전제] 겹친 에셋 = 자유 프레임 안 · 칸 B 위 · 호스트 뒤(DOM) · B ${pre.rbB} · 에셋 ${pre.rOv}`).toEqual({ onB: true, inG: true, free: 'true', after: true });
   await settle(page);
   const d = await dropXY(page, pre.x, pre.y, PNG2); await settle(page);
   const post = await page.evaluate((ov) => ({ n: document.querySelectorAll('#canvas .asset-block').length, src: document.getElementById(ov)?.querySelector('img')?.getAttribute('src') || null }), pre.ov);
