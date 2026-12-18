@@ -1628,12 +1628,12 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
   border-bottom: none;
 }
 
-/* 5) 209행 선 넷 다 끔(None) — 머리줄 밑줄(thead 끝 줄 th 아래 · tbody 첫 줄 td 위)도 지움.
-      위 2)는 tr:not(:last/first-child) 라 thead·tbody 갈림 줄을 못 잡는다 · 4)는 그 줄을 «바깥 아님»으로 남긴다(182) ⇒ None 일 때만 여기서 · 다른 프리셋 손 0 */
-.table-block[data-show-h-lines="false"][data-show-v-lines="false"][data-show-outer-x="false"][data-show-outer-y="false"] .tb-table thead > tr:last-child > th {
+/* 5) 머리줄 밑줄(thead 끝 줄 th 아래 · tbody 첫 줄 td 위) = «안 가로선» 몫(지디 판 · 378 덧 · 209행 None 꼴을 넓힘) — 가로선 끔(data-show-h-lines="false")이면 지움
+      Outer·Top&bottom(안 선 0 뜻)도 머리줄 밑 0 · Inner·All = 그대로 · 위 2)는 tr:not(:last/first-child) 라 thead·tbody 갈림 줄을 못 잡는다 · 4)는 그 줄을 «바깥 아님»으로 남긴다(182) */
+.table-block[data-show-h-lines="false"] .tb-table thead > tr:last-child > th {
   border-bottom: none;
 }
-.table-block[data-show-h-lines="false"][data-show-v-lines="false"][data-show-outer-x="false"][data-show-outer-y="false"] .tb-table thead + tbody > tr:first-child > td {
+.table-block[data-show-h-lines="false"] .tb-table thead + tbody > tr:first-child > td {
   border-top: none;
 }
 /* colored 수평선 ON 규칙(621행)이 <tr> 요소 자체에 border-bottom !important 를 박으므로,
