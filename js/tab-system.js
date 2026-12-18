@@ -24,10 +24,11 @@ function _setTabs(v)  { window.openTabs = v; }
 function _getActId()  { return window.activeProjectId; }
 function _setActId(v) { window.activeProjectId = v; }
 
-function saveTabState() {
+function saveTabState({ home = false } = {}) {
   // _cache는 크므로 제외하고 저장
   const slim = _getTabs().map(({ id, name }) => ({ id, name }));
-  localStorage.setItem(TAB_STATE_KEY, JSON.stringify({ tabs: slim, activeId: _getActId() }));
+  /* #368 다시 — 홈 단추(goHome)로 나가면 활성 탭 없음(null) = «홈에 있음» · 끄고 켜면 projects.html 첫 홈 되찾기가 탭으로 안 튐(새 키 0) */
+  localStorage.setItem(TAB_STATE_KEY, JSON.stringify({ tabs: slim, activeId: home ? null : _getActId() }));
 }
 
 /* ── 고정 마크업 조각 ── 바깥 값이 «한 글자도» 안 들어간다(그래서 innerHTML 로 써도 된다). */
