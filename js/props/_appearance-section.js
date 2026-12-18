@@ -79,7 +79,7 @@ export function appearanceSlotNumberHTML({ id, label, value, min = 0, max, kind 
 }
 
 /* 숫자 칸 하나 배선 — 옛 bindSlider 의 숫자 칸 몫 그대로(input = 잘라 적용 · change = 먹은 값 보이기 + 이력 + 저장 한 번) + 라벨 끌기 */
-function _appWireNum(id, { min = 0, max, apply, commit }) {
+function _appWireNum(id, { min = 0, max, scrubMax, apply, commit }) {   // scrubMax = 끌기만의 끝(없으면 max · 지디 ⓒ 프레임 반경 = 칸은 상한 없음 · 끌기는 짧은 변 반)
   const n = document.getElementById(id);
   if (!n) return;
   const clamp = (v) => Math.min(typeof max === 'function' ? max() : max, Math.max(min, v));   // max = 수 또는 함수(칠 때 다시 재는 상한 · 에셋 모서리 = 지금 짧은 변 절반 — 0.9.13 179)
@@ -97,7 +97,8 @@ function _appWireNum(id, { min = 0, max, apply, commit }) {
     }
     n.value = clamp(v); apply(clamp(v)); shown = n.value; dirty = false; done();
   });
-  wireNumberScrub(document.getElementById(`${id}-scrub`), n, { min, max: typeof max === 'function' ? max() : max });   // 문지르기 범위 = 그릴 때 값 · 실제 자르기는 위 input 의 clamp(칠 때 다시 잼)
+  const _sm = scrubMax ?? max;
+  wireNumberScrub(document.getElementById(`${id}-scrub`), n, { min, max: typeof _sm === 'function' ? _sm() : _sm });   // 문지르기 범위 = 그릴 때 값 · 실제 자르기는 위 input 의 clamp(칠 때 다시 잼)
 }
 
 /** 배선 — radius:{ numberId, min?, max, apply(v), commit? } · op:{ numberId, apply(v 0~100), commit? }(A4) — 둘 다 고를 수 있다 */
@@ -132,7 +133,7 @@ function _appWireCorners(r) {
   /* 한 값 칸 — 꺼짐 = 옛 길 그대로 · 켬 = 넷 다 그 값(한 값 키도 같이) */
   _appWireNum(r.numberId, { ...r, apply: (v) => { r.apply(v); one.dataset.single = String(v); if (on) { C.apply([v, v, v, v]); show([v, v, v, v]); } } });
   /* 모서리 칸 — 바탕 = 지금 네 값(Mixed 칸은 null = 자식마다 제 값) · 없으면 지금 한 값 넷(0 아님 · 리뷰 ❸) */
-  _CORNER_CELLS.forEach(([t, , k]) => _appWireNum(`${r.numberId}-${t}`, { min, max: r.max, commit: r.commit,
+  _CORNER_CELLS.forEach(([t, , k]) => _appWireNum(`${r.numberId}-${t}`, { min, max: r.max, scrubMax: r.scrubMax, commit: r.commit,
     apply: (v) => { const a = (C.read() || seed()).slice(); a[k] = v; C.apply(a); show(C.read() || a); } }));
   btn?.addEventListener('click', () => {
     if (on) {
