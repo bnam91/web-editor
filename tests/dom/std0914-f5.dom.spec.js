@@ -5,7 +5,7 @@
  *   C 옮긴 칸(Component 절 안 · 그 보기에서 보이고 산 칸)마다 showComp 단언 넷(Design 숨음 · 탭 누름 · 보임 · 눌림)
  *   V 옮긴 칸마다 «값 바꾸면 캔버스 바뀜»(그 블럭 섹션 outerHTML 이 달라짐) — 숫자·슬라이더·체크·고르개·hex
  *   W 흐린 칸마다 까닭(title 이 그 칸이나 조상에)
- *  S 네모 스티커 Stroke = 흐림 자리(머리 ＋ 막힘 + 까닭 title === SQ_STROKE_WHY «원·톱니 … 다음 판(0.9.15)») · 몸 칸 0
+ *  S 네모 스티커 Stroke = 흐림 자리(머리 ＋ 막힘 + 까닭 title === SQ_STROKE_WHY «Can't add a stroke to a rectangle sticker yet» · #175 ◑ 영어) · 몸 칸 0
  *  P 양성대조 — Component 절 하나를 Design 키로 바꿔 치면(칸이 Design 에 남은 판) 새는 칸 자가 빨강
  *  바탕 56538599c(깃발 f5 끔) = T 빨강 먼저 · f5 가지 merge 판 = 초록 */
 const { test, expect } = require('@playwright/test');
@@ -135,7 +135,7 @@ for (const [nn, name, mk] of STATES) {
 }
 function CSS_ESC(id) { return id.replace(/([^\w-])/g, '\\$1'); }
 
-const SQ_STROKE_WHY = '원·톱니 테두리 길을 네모에 넓히려면 새 그리기가 필요해요 — 다음 판(0.9.15)';
+const SQ_STROKE_WHY = "Can't add a stroke to a rectangle sticker yet";   // #175 ◑(지디 261219) 영어 공용 흐림 글(#322 잣대) · 옛 한글 «원·톱니 테두리 길을 … 다음 판(0.9.15)» 갈음
 
 test('F5 S 네모 스티커 Stroke = 흐림 자리(머리 ＋ 막힘 + 까닭 · 몸 칸 0)', async ({ page }) => {
   const errs = await scene(page, STK("{ shape: 'square' }"));
