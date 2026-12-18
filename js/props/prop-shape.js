@@ -169,7 +169,7 @@ export function showShapeProperties(block) {
   const floatPosEl     = posElOf(block);
   const isFloatOverlay = floatPosEl?.dataset.overlayBlock === 'true';
   /* QA ④ c11 — Offset «새 도형 만들기» = 떠 있는 도형만(js/offset-path.js _isPositioned 와 같은 판정 · 같은 까닭 글) · 흐름 안 = 흐림+까닭(누른 뒤 알림만 → 누르기 전 title) */
-  const _offsetWhy = (isFloatOverlay || (floatPosEl?.parentElement?.matches?.('.frame-block[data-free-layout="true"]') && getComputedStyle(floatPosEl).position === 'absolute')) ? '' : '흐름 안 도형이에요 — 먼저 Ignore Auto Layout 으로 띄운 뒤 다시 해 주세요';
+  const _offsetWhy = window.offsetPathWhy ? window.offsetPathWhy(block) : ((isFloatOverlay || (floatPosEl?.parentElement?.matches?.('.frame-block[data-free-layout="true"]') && getComputedStyle(floatPosEl).position === 'absolute')) ? '' : '흐름 안 도형이에요 — 먼저 Ignore Auto Layout 으로 띄운 뒤 다시 해 주세요');   // #259 — 흐름 직속 도형도 됨(offset-path.js 한 판정)
 
   /* ★Effects 절 — 효과 목록 그리개(js/effects-registry.js)는 한 벌. 틀 절의 몸통(카드 목록)·머리 손잡이(추가 목록)로 받는다. */
   /* ★A5(현빈 261124 7-4) — 옛 Appearance 절의 «가림막»(블러로 가리기·방식·강도) 마크업을 Effects 절 맨 앞으로 그대로 옮긴다(id·키·배선 무변) */
