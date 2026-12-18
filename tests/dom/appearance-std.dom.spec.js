@@ -42,7 +42,7 @@ test('AS1 frame Appearance = 표준 꼴 — 슬라이더 없음 · 숫자 칸(�
 
 /* ★기대 바뀜(우측패널 #246 T2-15510-18 · typo caef223f5 · 지디 «고침과 부딪힌 옛 핀 = 시험 손 갈음 · 지움 0» 261215): 프레임 radius 상한 80 고정 → 에셋과 같은 assetRadiusMax(폭, 높이)
  *   옛 «200 → 80 잘림» → 기본 프레임(그려진 796×520 · 짧은 변 520) 상한 = 260 ⇒ «200 = 200 그대로» + «999 → 260 으로 잘림»(잘림 뜻 그대로 · 값만 새 상한) */
-test('AS2 frame 모서리 숫자 칸 — 20 → dataset.radius 20 · borderRadius 20px · 이력 1 · 200 그대로 · 999 → assetRadiusMax(폭,높이)=260 으로 잘림', async ({ page }) => {
+test('AS2 frame 모서리 숫자 칸 — 20 → dataset.radius 20 · borderRadius 20px · 이력 1 · 200 그대로 · 999 → 저장 999(자름 0 · 지디 ⓒ) · 그림 반경 = 짧은 변 반', async ({ page }) => {
   const errs = await frameScene(page);
   await page.evaluate(() => { window.__ph = 0; const o = window.pushHistory; window.pushHistory = (...a) => { window.__ph++; return o?.(...a); }; });
   await setNum(page, 20);
@@ -53,7 +53,16 @@ test('AS2 frame 모서리 숫자 칸 — 20 → dataset.radius 20 · borderRadiu
   await setNum(page, 200);
   expect([await page.inputValue('#ss-radius-num'), (await frameEl(page)).r], '200 = 상한 260 안 → 그대로').toEqual(['200', '200']);
   await setNum(page, 999);
-  expect([await page.inputValue('#ss-radius-num'), (await frameEl(page)).r], '999 → 상한 260 으로 잘림').toEqual(['260', '260']);
+  /* #307 ↔ #246 지디 ⓒ 기대 갈음(탑 261216 · s0fill fce8426e6 · 165899445 «260 잘림» 갈음): 쳐 넣는 값·저장 = 상한 0 · 그림은 CSS 가 짧은 변 반에서 멈춤 */
+  expect([await page.inputValue('#ss-radius-num'), (await frameEl(page)).r], '999 → 저장 999(자름 0 · ⓒ)').toEqual(['999', '999']);
+  /* 그림 반경 = 짧은 변 반 «끼워» 잼(네갭 261216): 모서리 원 반경 R 이면 대각 점 a·(1,1) 은 a < R(1−1/√2)≈0.293R 일 때 밖 · R = s/2 → 문턱 0.146s
+     ⇒ 0.14s = 밖 · 0.16s = 안 · [양성대조] 반경을 0.4s 로 잠깐 바꾸면 문턱 0.117s → 0.14s 도 안(이 자가 R = s/2 와 0.4s 를 가른다) */
+  const probe = (tmpR) => page.evaluate((tmpR) => { const f = document.querySelector('#canvas .frame-block.selected'); f.scrollIntoView({ block: 'center' });
+    const keep = f.style.borderRadius; const r0 = f.getBoundingClientRect(), s = Math.min(r0.width, r0.height); if (tmpR) f.style.borderRadius = Math.round(tmpR * s) + 'px';
+    const r = f.getBoundingClientRect(); const at = (k) => { const e = document.elementFromPoint(r.left + s * k, r.top + s * k); return !!e && (e === f || f.contains(e)); };
+    const out = { a14: at(0.14), a16: at(0.16) }; if (tmpR) f.style.borderRadius = keep; return out; }, tmpR);
+  expect(await probe(0.4), '[양성대조] 반경 0.4·s(짧은 변 반 아님) = 0.14s 점도 안 → 아래 자가 가름').toEqual({ a14: true, a16: true });
+  expect(await probe(null), '그림 반경 = 짧은 변 반(CSS 멈춤) · 0.14s 밖 · 0.16s 안').toEqual({ a14: false, a16: true });
   expect(errs).toEqual([]);
 });
 

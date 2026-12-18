@@ -24,7 +24,7 @@ const ROWS = [
    {
     "id": "ss-layout-mode",
     "words": [
-     "Free",
+     "Freeform",
      "Stack"
     ]
    }
