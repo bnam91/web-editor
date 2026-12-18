@@ -138,7 +138,7 @@ const _HLB_DOODLE_ICON = {
 const _HLB_AMP_LABEL = { wavy: 'Amplitude', circle: 'Height', double: 'Gap' };
 
 /* ⑤ F5-a 230 — 네모 스티커 Stroke 흐림 까닭(281 새 Stroke 저장 키 수렴 전 · ULTRAPLAN-0914-PARALLEL §2 S0-B «문») */
-const STK_SQ_STROKE_WHY = 'Square sticker stroke — on hold';   // #175 ◑(지디) — 영어 흐림 글(APP_CORNERS_WHY «… — on hold» 꼴 · #322 잣대) · 옛 뜻: 원·톱니 테두리 길을 네모에 넓히려면 새 그리기 필요
+const STK_SQ_STROKE_WHY = "Can't add a stroke to a rectangle sticker yet";   // #175 ◑(지디 예 글) — 영어 흐림 글(#322 잣대) · 옛 뜻: 원·톱니 테두리 길을 네모에 넓히려면 새 그리기 필요
 export function showStickerProperties(block) {
   const shape      = block.dataset.shape      || 'circle';
   const isText     = shape === 'text';
