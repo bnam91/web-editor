@@ -16,9 +16,11 @@ const frames2 = (page) => page.waitForFunction(() => new Promise((r) => requestA
 async function realPickCell(page, id) {   // #276d pickOneCell 꼴(de1b66df8 K1 초): ① 고름 비움 + 진짜 클릭 ≤3 → 그리드 .selected ② 같은 칸 빈 자리 진짜 클릭 ≤3 → 칸 고름
   const st = () => page.evaluate((id) => { const k = document.getElementById(id), h = k.parentElement;
     return { host: h.classList.contains('selected'), cell: window._activeFrame?.id === id && k.classList.contains('selected'), sel: String(document.querySelector('#canvas .selected:not(.section-block)')?.id || document.querySelector('#canvas .selected')?.id || '') }; }, id);
-  const pt = await page.evaluate((id) => { const k = document.getElementById(id); const r = k.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2;
-    const e = document.elementFromPoint(x, y); return { x, y, own: !!e && (e === k || k.contains(e) || e === k.parentElement), hit: e ? (e.id || String(e.className).slice(0, 40)) : null }; }, id);
-  expect(pt.own, `[전제] 점 임자 = 칸 ${id}(안) 또는 그 그리드(지금 ${pt.hit})`).toBe(true);
+  const pt = await page.evaluate((id) => { const k = document.getElementById(id); const r = k.getBoundingClientRect();   // 칸 «빈 자리» 점 — 칸 안 블럭(기본 글 등) 아님
+    const empty = (e) => { if (!e) return false; if (e === k || e === k.parentElement) return true; if (!k.contains(e)) return false; for (let x = e; x && x !== k; x = x.parentElement) if (/(^|\s)[\w-]*-block(\s|$)/.test(String(x.className || ''))) return false; return true; };
+    for (const fy of [0.5, 0.85, 0.15, 0.7, 0.3]) for (const fx of [0.5, 0.15, 0.85]) { const x = r.left + r.width * fx, y = r.top + r.height * fy; if (empty(document.elementFromPoint(x, y))) return { x, y, own: true, hit: null }; }
+    const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { x: 0, y: 0, own: false, hit: e ? (e.id || String(e.className).slice(0, 40)) : null }; }, id);
+  expect(pt.own, `[전제] 점 임자 = 칸 ${id} 빈 자리(블럭 아님) 또는 그 그리드(가운데 지금 ${pt.hit})`).toBe(true);
   const log = [];
   for (let i = 0; i < 3 && !(await st()).host; i++) { await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; }); await frames2(page); await page.mouse.click(pt.x, pt.y, { clickCount: 1 }); await frames2(page); await frames2(page); log.push(await st()); }
   expect((await st()).host, `[전제] 첫 클릭 = 그리드 고름(${JSON.stringify(log)})`).toBe(true);
@@ -81,9 +83,12 @@ test('K1 [대조] 옛 그리드 칸 Choose image → «원본 비율» = contain
     sec.querySelector('.section-inner').appendChild(row); block.id = 'oldG'; window.renderGridBlock?.(block); window.rebindAll?.(); window.deselectAll();
     block.scrollIntoView({ block: 'center', behavior: 'instant' }); return block.id; });
   await frames2(page);
-  const p = await page.evaluate(() => { const c = document.querySelector('#oldG .grd-cell'); const r = c.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height - 6 }; });
-  const own = await page.evaluate((p) => { const e = document.elementFromPoint(p.x, p.y); return !!e?.closest('#oldG .grd-cell'); }, p);
-  expect(own, '[전제] 점 임자 = 옛 그리드 칸(안)').toBe(true);
+  const p = await page.evaluate(() => { const c = document.querySelector('#oldG .grd-cell'); const r = c.getBoundingClientRect();   // 옛 칸 빈 자리(글 줄·글 블럭 아님)
+    const ok = (e) => !!e?.closest('#oldG .grd-cell') && !e.closest('[data-line], .text-block, [class*="grd-line"]');
+    for (const fy of [0.95, 0.9, 0.5, 0.1]) for (const fx of [0.5, 0.1, 0.9]) { const x = r.left + r.width * fx, y = r.top + r.height * fy; if (ok(document.elementFromPoint(x, y))) return { x, y }; }
+    return { x: r.left + r.width / 2, y: r.top + r.height - 6 }; });
+  const own = await page.evaluate((p) => { const e = document.elementFromPoint(p.x, p.y); return !!e?.closest('#oldG .grd-cell') && !e.closest('[data-line], .text-block, [class*="grd-line"]'); }, p);
+  expect(own, '[전제] 점 임자 = 옛 그리드 칸 빈 자리(글 줄 아님)').toBe(true);
   for (let i = 0; i < 3 && !(await page.locator('#grd-cell-img-btn').count()); i++) { await page.mouse.click(p.x, p.y, { clickCount: 1 }); await frames2(page); await frames2(page); }
   console.log('#186-20 K1 고름', JSON.stringify(await page.evaluate(() => ({ sel: [...document.querySelectorAll('#canvas .selected, #canvas [class*="grd-sel"], #canvas [class*="cell-sel"]')].map((e) => String(e.id || e.className).slice(0, 40)), head: document.querySelector('#panel-right .prop-block-name')?.textContent?.trim(), ids: [...document.querySelectorAll('#panel-right [id^="grd-"]')].slice(0, 8).map((e) => e.id) }))));   // 진단: 옛 칸 클릭이 무엇을 고르나
   expect(await page.locator('#grd-cell-img-btn').count(), '[전제] 옛 그리드 칸 고름 = Choose image 단추').toBe(1);
