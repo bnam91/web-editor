@@ -7,6 +7,7 @@ const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 
 test.setTimeout(120000);
+const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
 test('#322 굵기 select 대상 흐림 title = 공용 «Locked: target is …» · 한글 0', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 1100 });
@@ -21,14 +22,14 @@ test('#322 굵기 select 대상 흐림 title = 공용 «Locked: target is …» 
     const addr = { r: 0, c: 0, li: 0 };
     window.grdSetActiveLine?.(b, addr); window.showGridProperties(b, addr);
   });
-  await page.waitForTimeout(150);
+  await raf(page);
   const targets = await page.evaluate(() => [...(document.getElementById('grd-target')?.options || [])].map((o) => o.value));
   expect(targets.length, '전제 — Target select 가 있다').toBeGreaterThan(1);
 
   const seen = [];
   for (const t of targets) {
     await page.evaluate((t) => { const s = document.getElementById('grd-target'); s.value = t; s.dispatchEvent(new Event('change', { bubbles: true })); }, t);
-    await page.waitForTimeout(150);
+    await raf(page);   // 고정 대기 0(census W3·W4) — change 처리는 동기 · 두 프레임이면 그려짐
     const r = await page.evaluate(() => {
       const w = document.getElementById('grd-typo-font-weight');
       if (!w || !('grdDim' in w.dataset)) return null;
