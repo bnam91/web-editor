@@ -57,7 +57,14 @@ test('R3 ★자유배치 프레임 안 그리드 빈 칸 B 위에 겹친 에셋(
   }, s);
   expect({ onB: pre.onB, inG: pre.inG, free: pre.free, after: pre.after }, `[전제] 겹친 에셋 = 자유 프레임 안 · 칸 B 위 · 호스트 뒤(DOM) · B ${pre.rbB} · 에셋 ${pre.rOv}`).toEqual({ onB: true, inG: true, free: 'true', after: true });
   await settle(page);
-  const d = await dropXY(page, pre.x, pre.y, PNG2); await settle(page);
+  /* 장면 고침 3(탑-b 261219 · 진단: settle 사이 그림이 움직여 놓는 때 점 = 칸 A · 에셋 밖 → 칸 A 새 에셋 = 앱 맞음): settle 뒤 다시 칸 B 가운데로 맞추고 점을 그때 셈 · [전제] 다시 */
+  const at = await page.evaluate(({ ov, b }) => { const o = document.getElementById(ov), B = document.getElementById(b);
+    for (let i = 0; i < 2; i++) { const q = o.getBoundingClientRect(), bb = B.getBoundingClientRect();
+      o.style.left = Math.round((parseFloat(o.style.left) || 0) + (bb.left + bb.width / 2) - (q.left + q.width / 2)) + 'px'; o.style.top = Math.round((parseFloat(o.style.top) || 0) + (bb.top + bb.height / 2) - (q.top + q.height / 2)) + 'px'; }
+    const r = o.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, rb = B.getBoundingClientRect(), e = document.elementFromPoint(x, y);
+    return { x, y, onB: x > rb.left && x < rb.right && y > rb.top && y < rb.bottom, inG: !!e?.closest('.frame-block[data-free-layout="true"]') }; }, { ov: pre.ov, b: s.b });
+  expect({ onB: at.onB, inG: at.inG }, '[전제] settle 뒤 놓는 점 = 칸 B 위 · 자유 프레임 안').toEqual({ onB: true, inG: true });
+  const d = await dropXY(page, at.x, at.y, PNG2); await settle(page);
   const post = await page.evaluate((ov) => ({ n: document.querySelectorAll('#canvas .asset-block').length, src: document.getElementById(ov)?.querySelector('img')?.getAttribute('src') || null }), pre.ov);
   const inB = await cellB(page, s);
   console.log('#351b R3', JSON.stringify({ d, pre: { ...pre, src: pre.src?.slice(-20) }, post: { ...post, src: post.src?.slice(-20) }, inB }));
