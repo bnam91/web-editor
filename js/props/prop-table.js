@@ -854,10 +854,12 @@ window.showTableProperties = showTableProperties;
 const TBL_EDGES = ['top', 'right', 'bottom', 'left', 'inner-h', 'inner-v'];
 const TBL_EDGE_LINKS = [['left', 'right'], ['top', 'bottom']];
 const TBL_EDGE_KEYS = [['showVLines', 'inner-v'], ['showHLines', 'inner-h'], ['showOuterX', 'left'], ['showOuterY', 'top']];
+/* 378 ⓒ(지디 판) — colored 표는 «키 없음 = 바깥 좌우 끔»(css 가 명시 true 만 그림 · 옛 문서 보임 무변) · 다른 스타일은 옛 뜻(키 없음 = 켬) · Figma export-figma-json.js 표 outer.x 도 같은 뜻 */
+const _tblOuterXOn = (d) => (d.showOuterX == null ? d.style !== 'colored' : d.showOuterX !== 'false');
 function _tblEdgesOn(block) {
   const d = block.dataset, on = [];
   if (d.showOuterY !== 'false') on.push('top', 'bottom');
-  if (d.showOuterX !== 'false') on.push('left', 'right');
+  if (_tblOuterXOn(d)) on.push('left', 'right');
   if (d.showHLines !== 'false') on.push('inner-h');
   if (d.showVLines !== 'false') on.push('inner-v');
   return on;
