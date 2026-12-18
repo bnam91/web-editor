@@ -1146,6 +1146,7 @@ export function bindFloatMoveDrag(posEl) {
         if ((floatHostOf(posEl) || sec) !== host0 || _peerRehosted) window.buildLayerPanel?.();   // S5-2 «레이어 패널 갱신 안 됨»
         /* ★«끝 표본» — 시작 표본(_hist.arm)과 짝이다. 둘 다 있어야 앞뒤 어느 이웃
            (push-before 삽입 · push-after 패널)을 만나도 표본이 빈 칸 없이 이어진다. */
+        window.syncSelectedSectionTo?.(posEl);   // #385 — 섹션 넘어 놓았으면 고른 섹션도 따라감(block-drag.js)
         window.pushHistory?.('Ignore Auto Layout 이동');
         window.triggerAutoSave?.();
         /* ★끌고 난 «뒤»의 합성 click 을 삼킨다 (2026-09-21 수리공 유닛 ②)
