@@ -11,6 +11,7 @@
  *   R7 섹션 패널 Size(#sec-bg-size) = Contain 둔 뒤 고르개 Image 탭으로 그림만 바꿈(맞춤 셀렉트 안 건드림) = Contain 그대로(cover 0)
  *   K1 [대조] 섹션 옛 «이미지 선택» 올림 → Size Contain = contain
  *   ★쪼갬(탑 261219 · 규칙 «빨 파일에 안 고친 줄 섞이면 쪼갬» · s0fill 2bdb0e4b1 ×1 섹션 다 초): 칸 줄(R4 × 넷 · R5·R6 칸 쪽) = ng 파일 ng-374-cell-bg-fit-red-b(#370 가지) 로 · 이 파일 = 섹션 줄만
+ *   R8 그림 든 채 고르개 맞춤만 Fill → Crop(둘 다 cover/no-repeat) = 위치(bgPos · 먼저 20% 30% 로 둠 [전제]) 그대로 · 이력(getHistoryTip len) 0 — 탑 261219 · s0fill fitOnly
  *   고정 대기 0 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
@@ -103,6 +104,30 @@ test('R7 ★섹션 Size Contain 둔 뒤 고르개로 그림만 바꿈 = Contain 
   await pickSection(page); await pickerUpload(page, '#sec-bg-color', null); await waitBg(page, 's374'); await frames2(page);
   const b = await bgOf(page, 's374'); console.log('#374 R7', JSON.stringify(b));
   expect(b?.size, '★R7 그림만 바꿈 = Contain 그대로').toBe('contain');
+  expect(errs).toEqual([]);
+});
+/* R8 (탑 · s0fill fitOnly «크기·반복 같으면 손 0»): 그림 든 채 고르개 맞춤만 Fill → Crop(둘 다 cover/no-repeat) = background-position 그대로 · 이력 0 */
+const posOf = (page, id) => page.evaluate((id) => { const k = document.getElementById(id); const e = [k, ...k.querySelectorAll('*')].find((x) => /url\(/.test(getComputedStyle(x).backgroundImage)); return e ? getComputedStyle(e).backgroundPosition : null; }, id);
+test('R8 ★그림 든 채 고르개 맞춤만 Fill → Crop = 위치(bgPos) 그대로 · 이력 0', async ({ page }) => {
+  const errs = await scene(page);
+  await pickerUpload(page, await pickSection(page), 'fill'); await waitBg(page, 's374');
+  await page.keyboard.press('Escape'); await frames2(page);
+  /* 차림: 위치를 기본(center) 아닌 값으로 — 데이터(dataset.bgPos) + 보임(그림 든 요소 style) */
+  await page.evaluate((id) => { const k = document.getElementById(id); const e = [k, ...k.querySelectorAll('*')].find((x) => /url\(/.test(getComputedStyle(x).backgroundImage)); k.dataset.bgPos = '20% 30%'; e.dataset.bgPos = '20% 30%'; e.style.backgroundPosition = '20% 30%'; }, 's374');
+  await frames2(page);
+  const pos0 = await posOf(page, 's374');
+  expect(pos0, '[전제] 위치 = 20% 30%').toBe('20% 30%');
+  const len0 = await page.evaluate(() => window.getHistoryTip?.().len);
+  expect(typeof len0, '[전제] 이력 길이 읽힘').toBe('number');
+  await pickSection(page); const chip = '#sec-bg-color';
+  const sw = page.locator(`#panel-right ${chip}`).locator('xpath=..');
+  expect(await sw.count(), `[전제] Fill 색 칩(${chip})`).toBe(1);
+  await sw.scrollIntoViewIfNeeded(); await sw.click(); await expect(page.locator('.goya-cp-popover')).toBeVisible();
+  await page.locator('.goya-cp-popover .goya-cp-tab[data-tab="image"]').click(); await frames2(page);
+  await page.locator('.goya-cp-popover [data-el="imgFit"]').selectOption('crop'); await frames2(page); await frames2(page);   // 맞춤만 · 올림 0
+  const r = { pos: await posOf(page, 's374'), len: (await page.evaluate(() => window.getHistoryTip?.().len)) - len0 };
+  console.log('#374 R8', JSON.stringify({ pos0, ...r }));
+  expect(r, '★R8 Fill → Crop = 위치 그대로 · 이력 0').toEqual({ pos: '20% 30%', len: 0 });
   expect(errs).toEqual([]);
 });
 test('K1 [대조] 섹션 옛 «이미지 선택» 올림 → Size Contain = contain', async ({ page }) => {
