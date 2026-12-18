@@ -4044,7 +4044,7 @@ textarea.cvb-card-input {
 .tb-bubble {
   background: var(--bubble-bg);
   color: #1c1c1e;
-  border-radius: 22px;
+  border-radius: var(--bubble-r, 22px);   /* 238 — 블럭 인라인 --bubble-r(Appearance Corner radius · --bubble-bg 와 같은 꼴) · 없으면 옛 22px */
   padding: 14px 22px;
   font-size: 28px;
   line-height: 1.5;
