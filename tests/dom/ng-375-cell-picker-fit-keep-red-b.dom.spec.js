@@ -1,6 +1,7 @@
 /* ng-375-cell-picker-fit-keep-red-b.dom.spec.js — #375 BG-IMAGE-PICKER-FIT-CHANGE-NO-EVENT-01(칸 쪽) 빨 먼저 · imac-탑-b-빨 · 앱 0 · 바탕 ng de1b66df8
  *   #370(ng-186-20-cell-bg-img-fit-red-b) R4 에서 쪼갬(탑-b) — 뜻 무변 · 초가 되려면 고르개가 칸의 지금 맞춤(cpImageFit)을 읽어야 함 = #375 고르개 몫(고칠 손 s0fill · train)
- *   R4 칸 패널 Size(#ss-bg-size) = Contain 둔 뒤 고르개 Image 탭으로 그림만 바꿈(맞춤 셀렉트 안 건드림) = Contain 그대로(cover 0)
+ *   ★탑-b 판(261219): ng 칸 패널엔 Size 줄 0 → Contain 은 고르개 Image 탭 Fit 으로 둠([전제] contain · #370 고침 뒤에야 참) → 고르개로 다른 그림만(맞춤 셀렉트 안 건드림) = contain 그대로
+ *   (옛 꼴) R4 칸 패널 Size(#ss-bg-size) = Contain 둔 뒤 고르개 Image 탭으로 그림만 바꿈(맞춤 셀렉트 안 건드림) = Contain 그대로(cover 0)
  *   길 = #370 꼴(칸 고름 진짜 클릭 둘 → Fill 칩 → 고르개 Image 탭 → 올림 칸 → filechooser) · 고정 대기 0 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
@@ -47,7 +48,7 @@ async function ngScene(page) {
   await rpTab(page, 'design'); await frames2(page);
   return { errs, ...s };
 }
-async function pickerUpload(page, fit) {   // fit = null → 맞춤 셀렉트 안 건드림
+async function pickerUpload(page, fit, png = PNG) {   // fit = null → 맞춤 셀렉트 안 건드림
   const sw = page.locator('#panel-right #ss-bg-color').locator('xpath=..');
   if (!(await sw.count()) && (await page.locator('#panel-right #ss-fill-add').count())) {   // 칠 없는 칸 = Fill «+» 단추만(runi26 ids ss-fill-add) → 사람 길: + 진짜 클릭 → 색 칩 생김
     await page.locator('#panel-right #ss-fill-add').click(); await page.waitForFunction(() => !!document.querySelector('#panel-right #ss-bg-color'), null, { timeout: 3000 }).catch(() => {}); }
@@ -57,7 +58,7 @@ async function pickerUpload(page, fit) {   // fit = null → 맞춤 셀렉트 �
   await page.locator('.goya-cp-popover .goya-cp-tab[data-tab="image"]').click(); await frames2(page);
   if (fit) { await page.locator('.goya-cp-popover [data-el="imgFit"]').selectOption(fit); await frames2(page); }
   const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('.goya-cp-popover [data-el="imgZone"]').click()]);
-  await fc.setFiles({ name: 'fit.png', mimeType: 'image/png', buffer: PNG });
+  await fc.setFiles({ name: png === PNG ? 'fit.png' : 'fit2.png', mimeType: 'image/png', buffer: png });
 }
 /* 칸(또는 칸 안 배경 층) 중 url 배경 든 첫 요소의 맞춤 */
 const bgOf = (page, id) => page.evaluate((id) => { const k = document.getElementById(id); const els = [k, ...k.querySelectorAll('*')];
@@ -65,15 +66,17 @@ const bgOf = (page, id) => page.evaluate((id) => { const k = document.getElement
   return { size: cs.backgroundSize, repeat: cs.backgroundRepeat, on: e === k ? 'cell' : (e.className || e.tagName) }; }, id);
 const waitBg = (page, id) => page.waitForFunction((id) => { const k = document.getElementById(id); return [k, ...k.querySelectorAll('*')].some((x) => /url\(/.test(getComputedStyle(x).backgroundImage)); }, id);
 
-test('R4 ★칸 Size Contain 둔 뒤 고르개로 그림만 바꿈 = Contain 그대로', async ({ page }) => {
+const PNG2 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC', 'base64');   // 둘째 그림(다른 바이트 · 그림 바뀜 확실)
+test('R4 ★칸 Contain(고르개 Fit 으로 둠) 뒤 고르개로 그림만 바꿈 = Contain 그대로', async ({ page }) => {
   const s = await ngScene(page);
-  await pickerUpload(page, 'fill'); await waitBg(page, s.a); await page.keyboard.press('Escape'); await frames2(page);
-  const sz = page.locator('#panel-right #ss-bg-size');
-  expect(await sz.count() && await sz.isVisible(), '[전제] 칸 패널 Size(#ss-bg-size) 보임').toBeTruthy();
-  await sz.selectOption('contain'); await frames2(page);
-  expect((await bgOf(page, s.a))?.size, '[전제] Size Contain').toBe('contain');
-  await pickerUpload(page, null); await waitBg(page, s.a); await frames2(page);
-  const b = await bgOf(page, s.a); console.log('#370 R4', JSON.stringify(b));
-  expect(b?.size, '★R4 그림만 바꿈 = Contain 그대로').toBe('contain');
+  /* 탑-b 판: ng 칸 패널엔 Size 줄 0 → Contain 을 패널 대신 고르개 Image 탭 Fit 으로 둠 */
+  await pickerUpload(page, 'fit'); await waitBg(page, s.a); await page.keyboard.press('Escape'); await frames2(page);
+  expect((await bgOf(page, s.a))?.size, '[전제] 고르개 Fit 올림 = contain(#370 고침 뒤에야 참 · 지금 ng = cover)').toBe('contain');
+  const img0 = await page.evaluate((id) => { const k = document.getElementById(id); const e = [k, ...k.querySelectorAll('*')].find((x) => /url\(/.test(getComputedStyle(x).backgroundImage)); return e ? getComputedStyle(e).backgroundImage : null; }, s.a);
+  await pickerUpload(page, null, PNG2);
+  const changed = await page.waitForFunction(({ id, img0 }) => { const k = document.getElementById(id); return [k, ...k.querySelectorAll('*')].some((x) => /url\(/.test(getComputedStyle(x).backgroundImage) && getComputedStyle(x).backgroundImage !== img0); }, { id: s.a, img0 }, { timeout: 5000 }).then(() => true, () => false);
+  expect(changed, '[전제] 둘째 올림 = 그림 바뀜').toBe(true); await frames2(page);
+  const b = await bgOf(page, s.a); console.log('#375 R4', JSON.stringify(b));
+  expect(b?.size, '★R4 고르개로 그림만 바꿈(맞춤 셀렉트 안 건드림) = Contain 그대로').toBe('contain');
   expect(s.errs).toEqual([]);
 });
