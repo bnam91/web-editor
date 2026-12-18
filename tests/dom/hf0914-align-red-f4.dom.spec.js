@@ -104,7 +104,7 @@ for (const [n, open, same] of SC) {
     const ok = await mode(page, 'child'); expect.soft(ok, `★${n} T4 child 토글 있음`).toBe(true); if (!ok) return false; await raf(page);
     /* ★네갭 ② — 토글 누름 뒤 켜진 쪽 = child(aria-pressed · .active) · self 꺼짐 */
     const on = await page.evaluate((POS) => { const q = (k) => document.querySelector(`${POS} [data-align-target-v="${k}"]`); return { child: [q('child')?.getAttribute('aria-pressed'), !!q('child')?.classList.contains('active')], self: [q('self')?.getAttribute('aria-pressed'), !!q('self')?.classList.contains('active')] }; }, POS);
-    expect.soft(on, `★${n} T4 child 누름 뒤 켜짐 = child · self 단추 없음(#302 뜻 바뀜 · 옛 = self 꺼짐)`).toEqual({ child: ['true', true], self: [null, false] }); return true; };
+    expect.soft(on, `★${n} T4 child 누름 뒤 켜짐 = child · self 단추 없음(#302 뜻 바뀜 · 옛 = self 꺼짐)`).toEqual({ child: ['true', true], self: [undefined, false] }); return true; };   // 없는 단추 = getAttribute 안 부름 → undefined
   const rowBtn = (k) => `${POS} [data-float-align-row] .prop-align-btn[data-float-align="${k}"]`;
   const relay = (page, sels) => page.evaluate((sels) => { const frame = !!document.querySelector('#panel-right #ss-align-left');
     return sels.map(([fs, gs]) => { const e = document.querySelector('#panel-right ' + (frame ? fs : gs)); if (!e) return (frame ? fs : gs) + ' 없음'; e.click(); return 'ok'; }); }, sels);   // 숨김 자리 = 합성 누름(보조)
