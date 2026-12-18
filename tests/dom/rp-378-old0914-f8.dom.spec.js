@@ -9,6 +9,8 @@ const { test, expect } = require('@playwright/test');
 const { bootApp, pinnedBoot } = require('./_root-harness.js');
 const { rpTab } = require('./_comp-tab.js');
 const PIN = 'ffb3db993';
+/* 표지 아님 = 선 키(data-show-*) · class·style · draggable(rebindAll 배선 속성 · 0.9.14 열기도 붙임 = K1 속성 비교 같음) */
+const NOT_MARK = (a) => /^data-show-/.test(a) || a === 'class' || a === 'style' || a === 'draggable';
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const VP = { width: 1600, height: 1100 };
 /* 표 짓기(어느 앱이든 같은 API) → id tK */
@@ -67,7 +69,7 @@ test('K2 ★② 0.9.14 colored 표에 프리셋 inner = 표지 키 붙음 + 새 
   const before = (await read(page)).attrs;
   await pick(page); await preset(page, 'inner');
   const A = await read(page);
-  const marker = A.attrs.filter((a) => !before.includes(a) && !/^data-show-/.test(a) && a !== 'class' && a !== 'style');
+  const marker = A.attrs.filter((a) => !before.includes(a) && !NOT_MARK(a));
   expect.soft(marker.length, `★② 누른 뒤 표지 키(새 data-* · show* 밖) 붙음 · 새 속성 ${JSON.stringify(A.attrs.filter((a) => !before.includes(a)))}`).toBeGreaterThan(0);
   expect.soft({ L: [A.sides.tblL, A.sides.tdL], R: [A.sides.tblR, A.sides.tdR], innerV: A.sides.innerV !== '0' }, '★② 새 뜻 = 바깥 좌우 0 · 안 세로 있음').toEqual({ L: ['0', '0'], R: ['0', '0'], innerV: true });
   expect(errs, errs.join(' | ')).toEqual([]);
@@ -77,8 +79,9 @@ test('K3 ★③ 키 없는 colored 열기·저장 = 표지 안 붙음 · 선 0(�
   await page.setViewportSize(VP); const errs = await bootApp(page);
   const html = await build(page, 'colored', true); await open(page, html); await raf(page);
   const N = await read(page);
-  const want = await page.evaluate((h) => { const d = document.createElement('div'); d.innerHTML = h; return d.firstElementChild.getAttributeNames().sort(); }, html);
-  expect.soft({ attrs: N.attrs, ser: N.ser }, '★③ 열기·저장만 = 속성 이름 무변(표지 0)').toEqual({ attrs: want, ser: want });
+  const was = await page.evaluate((h) => { const d = document.createElement('div'); d.innerHTML = h; return d.firstElementChild.getAttributeNames(); }, html);
+  const added = (xs) => (Array.isArray(xs) ? xs : []).filter((a) => !was.includes(a) && !NOT_MARK(a));
+  expect.soft({ attrs: added(N.attrs), ser: added(N.ser), serOk: Array.isArray(N.ser) }, '★③ 열기·저장만 = 표지(새 속성 · draggable 배선 밖) 0').toEqual({ attrs: [], ser: [], serOk: true });
   expect.soft([N.sides.tblL, N.sides.tdL, N.sides.tblR, N.sides.tdR], '★③ 바깥 좌우 선 0').toEqual(['0', '0', '0', '0']);
   expect.soft(N.fig?.outer?.x ?? false, '★③ Figma outer.x 끔').toBe(false);
   expect(errs, errs.join(' | ')).toEqual([]);
