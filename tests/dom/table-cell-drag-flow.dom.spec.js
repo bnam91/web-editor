@@ -7,7 +7,7 @@
  *     ⇒ 실앱 꼴에 맞춘 자 = «끄는 동안 브라우저 글 고름 = 빈 글»(헤드리스에서도 생기는 그 상태를 잰다) + 범위.
  * ⛔고정 대기 0. */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 
 const FR = '.frame-block:not([data-text-frame])';
 async function scene(page) {
@@ -35,7 +35,9 @@ async function scene(page) {
   await expect.poll(() => page.evaluate(() => document.getElementById(window.__id).classList.contains('selected'))).toBe(true);
   return errs;
 }
-const cellPt = (page, txt) => page.evaluate((txt) => { const c = [...document.getElementById(window.__id).querySelectorAll('td, th')].find((x) => x.textContent.trim() === txt); const r = c.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, txt);
+/* #39 누름 자리 = waitStableRect(center) — 끌기 끝점(둘째 잼)은 center false(앞서 잰 시작점이 스크롤로 낡지 않게) */
+const cellPt = async (page, txt, center = true) => { const [sel, index] = await page.evaluate((txt) => { const s = `#${window.__id} td, #${window.__id} th`; return [s, [...document.querySelectorAll(s)].findIndex((x) => x.textContent.trim() === txt)]; }, txt);
+  const r = await waitStableRect(page, sel, { center, index }); return [r.cx, r.cy]; };
 const tblBox = (page) => page.evaluate(() => { const r = document.getElementById(window.__id).querySelector('.tb-table').getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; });
 const body = (page) => page.evaluate(() => [...document.getElementById(window.__id).querySelectorAll('tbody td.cell-selected')].map((c) => c.textContent.trim()));
 /** 잘게 끌기(HID 같은 걸음) — 놓기 직전 범위 표본 */
@@ -56,7 +58,7 @@ for (const [name, fromTxt, toFn, want] of [
 ]) {
   test(`흐름 TD 밖 놓기 · ${name} · 끄는 동안도 · 표 고름 남음`, async ({ page }) => {
     const errs = await scene(page);
-    const a1 = await drag(page, await cellPt(page, 'x1'), await cellPt(page, 'y2'));   // A1 먼저(미카사 차례)
+    const a1 = await drag(page, await cellPt(page, 'x1'), await cellPt(page, 'y2', false));   // A1 먼저(미카사 차례)
     expect([a1.after, a1.native], '안에서 끌기 = 2×2 · 브라우저 글 고름 0').toEqual([['x1', 'y1', 'x2', 'y2'], '']);
     const from = await cellPt(page, fromTxt), t = await tblBox(page), to = toFn(t);
     const r = await drag(page, from, [to[0], to[1] ?? from[1]]);

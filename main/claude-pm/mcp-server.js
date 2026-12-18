@@ -9115,7 +9115,7 @@ function _createServer() {
 // ─────────────────────────────────────────────
 // Public API
 // ─────────────────────────────────────────────
-function startMcpServer({ port = 9345, onActiveProject } = {}) {
+function startMcpServer({ port = 9345, onActiveProject, strictPort = false } = {}) {   // strictPort = 받은 포트만(막히면 실패 · +1 0) — 시험 하네스 몫 · 앱 기본 = +1 그대로
   if (server) {
     return Promise.resolve({ port: currentPort, alreadyRunning: true });
   }
@@ -9128,6 +9128,7 @@ function startMcpServer({ port = 9345, onActiveProject } = {}) {
     const tryListen = (p) => {
       const srv = _createServer();
       srv.once('error', (err) => {
+        if (err.code === 'EADDRINUSE' && strictPort) { srv.close(); return reject(err); }   // 남의 자리(현빈 창 9392 · 261216)로 올라가지 않음
         if (err.code === 'EADDRINUSE') {
           // ⚠️이 대역(9345~)은 사내 CDP(원격디버깅) 포트 관행과 «겹친다».
           //   여기서 밀려난 포트가 남의 chrome-devtools MCP 포트를 먹을 수 있고, 그러면

@@ -21,7 +21,8 @@ const VIS = (s) => s.replace(/<template>[\s\S]*?<\/template>/g, '');
 test('S2-1 rotRowHTML why 없음 = 옛 바이트 · why = 같은 id 다 disabled + 까닭 · 반전 눌림 0', () => {
   assert.equal(H.rotRowHTML({ ...R, why: '' }), H.rotRowHTML(R));
   const s = H.rotRowHTML({ ...R, why: 'W', flipH: true });
-  for (const id of ['q-rot', 'q-rot-90', 'q-flip-h', 'q-flip-v']) assert.match(s, new RegExp(`id="${id}"[^>]*disabled aria-disabled="true" title="W"`));
+  /* ★기대 바뀜(C5 뜻 · 14955 DISABLED-TEXT-INPUT-TO-ARIA-01 · s0fill f8df177c9 · 탑 261216): 각도 «숫자 칸»만 readonly + aria-disabled + title(native disabled 0) · 90°·반전 = 단추라 disabled 그대로 · 단언 수 그대로(넷) */
+  for (const [id, kw] of [['q-rot', 'readonly'], ['q-rot-90', 'disabled'], ['q-flip-h', 'disabled'], ['q-flip-v', 'disabled']]) assert.match(s, new RegExp(`id="${id}"[^>]*${kw} aria-disabled="true" title="W"`));
   assert.match(s, /data-rot-off title="W"/);
   assert.doesNotMatch(s, /active|aria-pressed="true"/);
 });

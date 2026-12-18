@@ -6,7 +6,7 @@ const { openBlock, judge } = require('./_golden0915.js');
 const ROWS = [
  {
   "sec": "kind(Type 띠)",
-  "f": "mdl-variant(형태 6)",
+  "f": "mdl-variant(형태 6 · #364 지디 ⓐ2 261217 = grid-2 «2-column grid» 덧 · 옛 «Framed» 뺌(프레임화 = 머리 메뉴 «Frame» · #117 · K5))",
   "ids": [
    "mdl-variant"
   ],
@@ -24,8 +24,8 @@ const ROWS = [
      "Title + Body",
      "Icon + Text",
      "Icon stack",
-     "Dashed stroke",
-     "Framed"
+     "2-column grid",
+     "Dashed stroke"
     ]
    }
   ]

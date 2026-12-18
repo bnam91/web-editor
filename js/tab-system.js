@@ -16,6 +16,7 @@
 /* ── 상수 ── */
 const MAX_TABS = 10;
 const TAB_STATE_KEY = 'web-editor-open-tabs';
+try { sessionStorage.setItem('gd-home-resumed', '1'); } catch {}   // #368 — 편집기로 시작한 창(?project= · MCP)의 홈 단추가 활성 탭으로 되튀지 않게(projects.html 첫 홈 이어 열기 표지)
 
 /* ── 헬퍼: openTabs / activeProjectId 접근 ── */
 function _getTabs()   { return window.openTabs; }
