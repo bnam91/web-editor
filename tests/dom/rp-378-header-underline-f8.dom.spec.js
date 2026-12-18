@@ -91,3 +91,27 @@ for (const style of ['stripe', 'colored']) {
     });
   }
 }
+
+/* ── O3(지디 #378 ① 갈음 ⓒ · 261219 · 탑 → f8 · 바탕 train 89397a554 = 빨) — colored 표 «키 없음 = 바깥 좌우 끔» 한 뜻: CSS · 패널 · Figma 셋 다
+ *   옛 colored(선 키 없음) 열기 = 표 바깥 좌우 computed 0 · Figma JSON outer.x 끔(outer 없음 또는 x false) · 고른 뒤 패널 left/right aria-pressed false · 선 키 0 그대로
+ *   프리셋 All 누른 뒤만 = 좌우 선(>0) · 패널 left/right 켬 · Figma outer.x true
+ *   옛 = 66b46eb34 전 CSS 는 명시 "true" 만 그림(키 없는 옛 colored 표 = 좌우 없음) · 2af58607a «없음 = 켬» = 옛 문서 보임 바뀜 */
+const outerX = (page) => page.evaluate(() => { const T = document.querySelector('#tP .tb-table') || document.querySelector('#tP table'), c = getComputedStyle(T);
+  const w = (s) => (c['border' + s + 'Style'] === 'none' ? 0 : parseFloat(c['border' + s + 'Width']) || 0);
+  let fig = 'no-node'; const walk = (n) => { if (!n || typeof n !== 'object') return; if (n.type === 'table' && n.id === 'tP') { fig = n.outer ? !!n.outer.x : false; return; } Object.values(n).forEach(walk); };
+  walk(window.buildFigmaExportJSON(null));
+  return { left: w('Left'), right: w('Right'), fig }; });
+const panelLR = (page) => page.evaluate(() => ['left', 'right'].map((e) => document.querySelector(`#panel-right [data-stroke-edge="${e}"]`)?.getAttribute('aria-pressed') ?? 'none'));
+test('O3 ★#378 ⓒ 옛 colored(키 없음) 열기 = 바깥 좌우 끔(보임·패널·Figma) · All 누른 뒤만 켬', async ({ page }) => {
+  const errs = await scene(page, 'colored', true);
+  expect(await lineKeys(page), '[전제] 선 키 없는 옛 colored 표').toEqual([]);
+  expect(await outerX(page), '★O3 열기 = 바깥 좌우 0 · Figma outer.x 끔').toEqual({ left: 0, right: 0, fig: false });
+  const td = await page.evaluate(() => { const r = document.querySelector('#tP tbody td').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  await page.mouse.click(td[0], td[1]); await f2(page); await rpTab(page, 'design'); await f2(page);
+  expect(await panelLR(page), '★O3 패널 바깥 좌우 «끔» 표시').toEqual(['false', 'false']);
+  expect({ keys: await lineKeys(page), o: await outerX(page) }, '★O3 고름·패널 열기만 = 키 0 · 보임 무변').toEqual({ keys: [], o: { left: 0, right: 0, fig: false } });
+  await preset(page, 'all');
+  const o = await outerX(page);
+  expect({ left: o.left > 0, right: o.right > 0, fig: o.fig, panel: await panelLR(page) }, 'O3 All 누른 뒤 = 좌우 켬 · Figma 켬 · 패널 켬').toEqual({ left: true, right: true, fig: true, panel: ['true', 'true'] });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
