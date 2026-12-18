@@ -4,6 +4,7 @@
 import { wireColorField } from './color-picker.js';
 import { clearBubbleSenderAlign } from './prop-text-wireup-align.js';
 import { wireNumberScrub } from './_helpers.js';
+import { wireAppearanceSection } from './_appearance-section.js';   // 238 표준 Appearance(Corner radius)
 
 export function wireBubbleSection({ tb, ctx }) {
   // 말꼬리 방향 — contentEl은 ctx 통해 동적 조회 (R1: type 토글 후 교체 대비)
@@ -49,6 +50,10 @@ export function wireBubbleSection({ tb, ctx }) {
   document.getElementById('bubble-tail-left')?.addEventListener('click', () => _setTail('left'));
   document.getElementById('bubble-tail-center')?.addEventListener('click', () => _setTail('center'));
   document.getElementById('bubble-tail-right')?.addEventListener('click', () => _setTail('right'));
+
+  /* 238(지디 ⓐ 새 키 하나) — Appearance Corner radius = 블럭 인라인 --bubble-r(--bubble-bg 와 같은 꼴) · 손댄 때만 씀(옛 문서 바이트 0) · 모서리 따로 = 흐림(공용 APP_CORNERS_WHY) */
+  const _commit = () => { window.pushHistory?.(); window.triggerAutoSave?.(); };
+  wireAppearanceSection({ radius: { numberId: 'bubble-radius-number', max: 100, apply: (v) => { tb.style.setProperty('--bubble-r', v + 'px'); }, commit: _commit } });
 
   /* 1120b B2 — 배경 색 칸 = Fill 과 같은 부품 → 같은 배선(wireColorField: 스와치·HEX·% 한 벌). 값 = hex(100%) 또는 rgba(…) → _applyBubbleBg(몸 + 꼬리 --bubble-bg) */
   wireColorField('bubble-bg', {
