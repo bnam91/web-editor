@@ -133,6 +133,8 @@ function _appendCardTexts(container, card, titleSize, descSize, textAlign, title
     if (cardIdx != null) { el.dataset.cardIdx = cardIdx; el.dataset.field = titleField; if (slot) el.dataset.slot = slot; }
     el.style.cssText = _cvbTextCss('title', titleSize, _tc, textAlign);
     el.textContent = titleText;
+    /* #241 — 라벨 앞 머리표(도형) · 크기 = 제목 글자 1em(새 키 0) · 키 없음 = 옛 그대로 */
+    if (card.lead?.leadKind === 'shape' && window.leadMarkSVG) el.insertAdjacentHTML('afterbegin', window.leadMarkSVG(card.lead, { inline: true }));   // window 다리(lead-mark.js) — 이 파일은 node 유닛이 바로 import(block-factory DOM 끌림 0)
     container.appendChild(el);
   }
   if (_cvbHasText(descText)) {

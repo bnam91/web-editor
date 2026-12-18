@@ -328,7 +328,7 @@ function showSimpleCardProperties(block, expandCardArg) {
         <input type="range" class="prop-slider cvb-card-zoom" data-card-index="${i}" min="100" max="400" step="10" value="${imgScale}" style="flex:1;">
         <input type="number" class="prop-number cvb-card-zoom-num" data-card-index="${i}" min="100" max="400" step="10" value="${imgScale}" style="width:54px;">
         <span class="cvb-card-meta">%</span>
-      </div>` : ''}
+      </div>` : ''}${window.leadMarkRowHTML?.(`cvb-card-${i}`, card.lead) || ''}   <!-- #241 라벨 앞 머리표(아이콘 텍스트와 같은 부품 · 키 = 카드 JSON lead{}) -->
       <div style="display:flex;align-items:center;gap:4px;margin-bottom:5px;">
         <span class="cvb-card-meta" style="flex:1;">Stroke</span>
         <div class="prop-color-swatch cvb-card-border-swatch" style="width:16px;height:16px;border-radius:3px;flex-shrink:0;background:${card.borderColor || '#ffffff'};" title="Stroke color">
@@ -657,6 +657,16 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
     window.scheduleAutoSave?.();
     if (!skipHistory) window.pushHistory?.();
   };
+
+  /* #241 — 카드마다 라벨 앞 머리표(공용 부품 lead-mark.js) · 키 = 카드 JSON lead{}(없음 = 옛 바이트 · Icon = lead 통째 걷음) */
+  getCards().forEach((_, i) => window.wireLeadMark?.(`cvb-card-${i}`, {   // window 다리(lead-mark.js) — 이 파일은 유닛이 import 줄을 스텁으로 갈아 싣는다
+    set: (patch) => { const arr = getCards(), L = { ...(arr[i]?.lead || {}) };
+      for (const [k, v] of Object.entries(patch)) { if (v == null) delete L[k]; else L[k] = v; }
+      if (Object.keys(L).length) arr[i].lead = L; else delete arr[i].lead;
+      block.dataset.cards = JSON.stringify(arr); window.renderCanvas(block); },
+    commit: () => { window.pushHistory?.(); window.scheduleAutoSave?.(); },
+    rerender: () => window.showSimpleCardProperties?.(block),
+  }));
 
   // ── 카드 크기 ────────────────────────────────────────────────────────────────
   /* ★표준 Layout(C2) — 칸 배선은 부품(input = 범위 안이면 바로 · change = 잘라 그린 «뒤» 이력 한 번 · 빈 칸 = 옛 값 · 라벨 끌기 · 사슬) · 저장 키·범위 무변

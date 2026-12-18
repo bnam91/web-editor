@@ -21,10 +21,10 @@ export function leadOf(o) {
 }
 
 /** 도형 머리표 svg 글(kind 가 shape 일 때만 쓴다) */
-export function leadMarkSVG(o) {
+export function leadMarkSVG(o, { inline = false } = {}) {   // inline = 글 줄 안(카드 라벨 · 크기 1em = 제목 글자)
   const L = leadOf(o), type = LEAD_SHAPES.find(([k]) => k === L.shape)[2], def = SHAPE_DEFS[type];
   const inner = type === 'star' ? `<polygon points="${starPoints(L.starN, L.starInner)}"/>` : _shapeInnerSVG(type, 0);
-  return `<svg class="lead-mark" viewBox="${def.vb}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="color:${L.color};fill:currentColor;stroke:none">${inner}</svg>`;
+  return `<svg class="lead-mark" viewBox="${def.vb}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="color:${L.color};fill:currentColor;stroke:none${inline ? ';width:1em;height:1em;display:inline-block;vertical-align:-0.12em;margin-right:0.35em' : ''}">${inner}</svg>`;
 }
 
 /** 아이콘 텍스트 블럭(#234) — .itb-icon 안 .lead-mark 를 키대로 다시 놓음(아이콘이면 걷음) */
@@ -40,19 +40,19 @@ export function leadMarkRowHTML(p, o) {
   const L = leadOf(o), on = (k) => (L.kind === k ? ' active" aria-pressed="true' : '" aria-pressed="false');
   return `
       <div class="prop-row" data-lead-row="${p}">
-        <span class="prop-label">머리표</span>
+        <span class="prop-label">Lead</span>
         <div class="prop-type-group" role="group" aria-label="Lead mark">
           <button type="button" class="prop-type-btn${on('icon')}" id="${p}-lead-icon">Icon</button>
           <button type="button" class="prop-type-btn${on('shape')}" id="${p}-lead-shape-btn">Shape</button>
         </div>
       </div>${L.kind !== 'shape' ? '' : `
       <div class="prop-row">
-        <span class="prop-label">모양</span>
+        <span class="prop-label">Lead shape</span>
         <div class="prop-type-group" role="group" aria-label="Lead shape" id="${p}-lead-shape">${LEAD_SHAPES.map(([k, t]) => `<button type="button" class="prop-type-btn${L.shape === k ? ' active" aria-pressed="true' : '" aria-pressed="false'}" data-lead-shape="${k}">${t}</button>`).join('')}</div>
       </div>
-      <div class="prop-color-row"><span class="prop-label">도형 색</span>${colorFieldHTML({ idPrefix: `${p}-lead-color`, hex: L.color })}</div>${L.shape !== 'star' ? '' : `
-      ${layoutSlotNumberHTML({ id: `${p}-lead-star-n`, label: '꼭짓점', value: L.starN, min: STAR_MIN, max: STAR_MAX })}
-      ${layoutSlotNumberHTML({ id: `${p}-lead-star-inner`, label: '안쪽', value: L.starInner ?? STAR_INNER_DISPLAY, min: STAR_INNER_MIN, max: STAR_INNER_MAX })}`}`}`;
+      <div class="prop-color-row"><span class="prop-label">Lead color</span>${colorFieldHTML({ idPrefix: `${p}-lead-color`, hex: L.color })}</div>${L.shape !== 'star' ? '' : `
+      ${layoutSlotNumberHTML({ id: `${p}-lead-star-n`, label: 'Points', value: L.starN, min: STAR_MIN, max: STAR_MAX })}
+      ${layoutSlotNumberHTML({ id: `${p}-lead-star-inner`, label: 'Inner', value: L.starInner ?? STAR_INNER_DISPLAY, min: STAR_INNER_MIN, max: STAR_INNER_MAX })}`}`}`;
 }
 
 /** 배선 — set(patch) = 키 쓰기 + 그림 다시(호스트 몫) · rerender() = 패널 다시(줄이 바뀔 때) · commit() = 이력·저장 */
@@ -68,4 +68,4 @@ export function wireLeadMark(p, { set, rerender, commit }) {
   }
 }
 
-if (typeof window !== 'undefined') window.leadMarkRowHTML = leadMarkRowHTML;   // 텍스트 패널 템플릿(import 0 · 유닛 하네스가 import 줄을 벗김)이 부르는 다리
+if (typeof window !== 'undefined') Object.assign(window, { leadMarkRowHTML, leadMarkSVG, wireLeadMark });   // 텍스트 패널 템플릿(import 0 · 유닛 하네스가 import 줄을 벗김)이 부르는 다리
