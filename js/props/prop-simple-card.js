@@ -421,8 +421,7 @@ ${disclosureSectionHtml(`cvb-card-text-head-${i}`, `Text <span class="cvb-card-m
       /* 0.9.13 234(현빈 00:57 «IAL 은 모든 블럭») — 카드 모드 canvas 의 Position 절 머리 = 공용 IAL 단추 · 떠 있으면 공용 X/Y · 공용 부품은 부르기만 */
       sec('position', positionSectionHTML({ prefix: 'cvb', flowAlign6: compTabInScope(block), posEl: block }), { headTools: positionHeadToolsHTML({ prefix: 'cvb', ialId: 'cvb-float-toggle', ialOn: block.dataset.overlayBlock === 'true', rotCan: false }) }),
       sec('content', `
-      <span class="prop-field-label">Cards ${cards.length}</span>
-      <div class="prop-hint">Add rows with ＋ on the canvas. Double-click to edit.</div>
+      <span class="prop-field-label" title="Add rows with ＋ on the canvas. Double-click to edit.">Cards ${cards.length}</span>   <!-- #205 — 보이는 prop-hint 걷음 · 뜻 = title -->
       <div id="cvb-card-items">${cardItemsHtml}</div>
       <div class="prop-row">
         <span class="prop-label" title="Image shape">Shape</span>
