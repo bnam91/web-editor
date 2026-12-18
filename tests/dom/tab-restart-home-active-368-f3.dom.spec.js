@@ -4,6 +4,8 @@
  *     → 재시작 = sessionStorage 비움 + 앱 시작 화면(main.js loadFile pages/projects.html · ?project 없이)
  *   R1 [빨] A 활성으로 끈 뒤 재시작 = A 탭 열림·활성(index.html · 탭 둘 A·B) — 지금 = 홈(projects.html)에 머묾 · 활성 0
  *   RC [대조] 홈에서 끈 경우(저장 activeId 없음) = 홈 그대로 — 지금 초
+ *   RC2 [빨] (탑 261219 덧 · 실앱 ◑ 미카사 mikasa/QA-r368 · 바탕 train c47151f74) 진짜 홈 단추(#home-btn · goHome) 눌러 홈(projects.html) 간 뒤 재시작 = 홈 그대로
+ *        — 지금 goHome 뒤에도 web-editor-open-tabs.activeId = A 가 남아 다음 켬이 A 로 넘어감(RC 는 activeId 를 손으로 null 로 둔 장면이라 초였음)
  *   ⛔못 재는 것: Electron main 의 창 고르기 길 자체(하네스 = 렌더러 길) · 기다림 = 조건 대기(주소·활성 탭)
  */
 const { test, expect } = require('@playwright/test');
@@ -59,5 +61,15 @@ test('RC [대조] 홈에서 끈 경우(저장 activeId 없음) = 홈 그대로',
   await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('web-editor-open-tabs')); s.activeId = null; localStorage.setItem('web-editor-open-tabs', JSON.stringify(s)); });
   const r = await restartAtHome(page);
   expect(r.path, `[대조] 홈 그대로(${JSON.stringify(r)})`).toBe('projects.html');
+  expect(errs).toEqual([]);
+});
+test('RC2 [빨] #368 진짜 홈 단추로 홈 간 뒤 재시작 = 홈 그대로', async ({ page }) => {
+  const { errs } = await twoTabs(page);
+  await page.locator('#home-btn').click();
+  await page.waitForURL(/projects\.html/, { timeout: 15000 });
+  await page.waitForLoadState('load');
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('web-editor-open-tabs') || 'null'));
+  const r = await restartAtHome(page);
+  expect(r.path, `#368 RC2 홈 단추 뒤 재시작(${JSON.stringify(r)} · 홈 뒤 저장 activeId ${saved?.activeId ?? null})`).toBe('projects.html');
   expect(errs).toEqual([]);
 });
