@@ -98,7 +98,7 @@ test('#259 [지킴] 흐름 프레임 안 도형 = 막힘 그대로(단추 흐림
   const errs = await bootApp(page); await page.evaluate(() => { window.addSection(); });
   const id = await page.evaluate(() => {
     window.deselectAll(); const sec = [...document.querySelectorAll('#canvas .section-block')].pop(); window.selectSection?.(sec);
-    const preF = new Set(sec.querySelectorAll('.frame-block')); window.addFrameBlock();
+    const preF = new Set(sec.querySelectorAll('.frame-block')); window.addFrameBlock({ fullWidth: true });   /* v2: 기본 addFrameBlock() = 자유 배치(data-free-layout) → 흐름 프레임 = fullWidth(block-factory.js:502 흐름 갈래) */
     const f = [...sec.querySelectorAll('.frame-block')].find((e) => !preF.has(e) && !e.dataset.textFrame);
     window._activeFrame = f; const pre = new Set(document.querySelectorAll('#canvas .shape-block')); window.addShapeBlock('rectangle');
     const b = [...document.querySelectorAll('#canvas .shape-block')].find((e) => !pre.has(e));
