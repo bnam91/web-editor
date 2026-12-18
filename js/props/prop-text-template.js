@@ -191,7 +191,8 @@ ${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세�
   /* ★표준 Layout(현빈 261124 L-4/7 · C3) — W 숫자 + 라벨 끌기 · 높이 = 자동(막힌 칸 · 사슬 막힘) · 태그 높이·아이콘 크기 = 한 칸(옛 슬라이더 걷음 · id·범위 무변) */
   const _sizeHtml = (isOverlayTb ? '' : layoutSizeRowHTML({ prefix: 'txt',
       w: { id: 'txt-width-number', min: 80, max: 860, value: currentW },
-      h: { id: 'txt-height-number', auto: true }, std: true, dims: true }));   // 409 ⑤ 표준 꼴(지디 · data-std-form · ③ 꼴)
+      h: { id: 'txt-height-number', auto: true }, std: true, dims: true,
+      end: { id: 'txt-ratio', on: tb?.dataset?.hug === 'true', title: 'Hug contents' } }));   // #274 — 끝 슬롯 = Hug 켬/끔(Figma Resizing hug · 키 data-hug · 옛 «비율 사슬 막힘» 흐림 갈음 · id 그대로)   // 409 ⑤ 표준 꼴(지디 · data-std-form · ③ 꼴)
 
   /* ★366 L(현빈 12601 지디 덧) — 이 블럭에만 있는 칸 → Component: 태그 높이 = Kind(태그 모양 아래) · 아이콘 크기 = Content(방향 아래 · Icon Y 는 A 갈래 #181 몫이라 Layout 그대로) · id·배선·저장 그대로 · 자리만 */
   const _tagH = !isLabel ? '' : `<div data-own="kind">${layoutSizeRowHTML({ prefix: 'label-pill-h', one: { id: 'label-pill-height-number', label: '태그 높이', icon: 'h', min: 0, max: 120, value: labelPillH } })}</div>`;   // data-own: 칸 낱말 height 라 size 로 읽힘 → 12601 Component(Kind) 자리
