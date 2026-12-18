@@ -12,7 +12,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const srv = require('../../main/claude-pm/mcp-server.js');
-const { _freePortIn, assertOutsideBand } = require('./_mcp-harness.js');   // #339 네갭 — 고정 포트 대신 띠 안 빈 포트(나란히 돌아도 strict 충돌 0)
+const { _freePortIn, assertOutsideBand, startOnFreePort } = require('./_mcp-harness.js');   // #339 네갭 — 고정 포트 대신 띠 안 빈 포트(나란히 돌아도 strict 충돌 0)
 srv.setAuthProbe(() => ({ authed: true }));
 
 let started = null; let N = 0; const SEEN = [];
@@ -31,7 +31,7 @@ test.before(async () => {
   srv.setProjectOps({ list: () => ({ items: [{ id: 'proj_1000000000001', name: 'x', createdAt: 1, updatedAt: 2 }] }),
     open: async ({ projectId }) => ({ ok: true, projectId, activeProjectId: projectId, ready: true, sections: 0, waitedMs: 1 }) });
   srv.setRendererInvoker({ updateComparisonBlock: async (a) => { SEEN.push(a); return { ok: true, blockId: a.blockId }; } });
-  started = await srv.startMcpServer({ strictPort: true, port: await _freePortIn(), onActiveProject: () => 'proj_1000000000001' });
+  started = await startOnFreePort(srv, { onActiveProject: () => 'proj_1000000000001' });
   assertOutsideBand(started.port);
   assert.equal((await call('open_project', { projectId: 'proj_1000000000001' })).ok, true);
 });
