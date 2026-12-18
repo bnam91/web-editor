@@ -19,8 +19,6 @@ async function scene(page, float) {
     if (float) { const P = window.OverlayFloat.posElOf(A) || A; window.OverlayFloat.enterFloat(P); }
     window.deselectAll(); window.selectSection(sec);
     const g = window.addGradientBlock({ x: 0, y: 0, width: sec.offsetWidth, height: sec.offsetHeight }); if (!g) return { fail: 'gradient 없음' }; g.id = 'G297';
-    /* 그라데이션 = 아래에 두고 시작(원문 꼴: 에셋 위로 «올리려» 함) — 형제 맨 앞 */
-    const inner = sec.querySelector(':scope > .section-inner'); if (inner) inner.before(g);
     window.deselectAll(); window.clearHistory?.(); sec.scrollIntoView({ block: 'start' });
     return { float: !!A.closest('[data-overlay-block="true"]') };
   }, float);
@@ -34,10 +32,13 @@ const topAt = (page) => page.evaluate(() => { const r = document.getElementById(
 for (const [name, float] of [['F1 흐름 에셋', false], ['F2 떠 있는 에셋', true]]) {
   test(`${name} ★#297 그라데이션 고름 → ⌘] = 에셋 위 · ⌘Z = 되돌림`, async ({ page }) => {
     const errs = await scene(page, float);
-    expect(await topAt(page), '[전제] 누르기 전 맨 위 = 에셋').toBe('asset');
     await page.evaluate(() => { window._selectGradient?.(document.getElementById('G297')); document.activeElement?.blur?.(); });
     await raf(page);
     expect(await page.evaluate(() => document.getElementById('G297').classList.contains('selected')), '[전제] 그라데이션 골라짐').toBe(true);
+    /* 원문 꼴 = 그라데이션이 에셋 «아래»에서 시작 — 앱 길(⌘[ 진짜 키 · 많아야 셋)로 내림(손 DOM 옮김은 첫 판에서 맨 위 그대로 = 다른 층 규칙) */
+    for (let k = 0; k < 3 && (await topAt(page)) !== 'asset'; k++) { await page.keyboard.press('Meta+BracketLeft'); await raf(page); }
+    expect(await topAt(page), '[전제] ⌘[ 뒤 맨 위 = 에셋(그라데이션 아래)').toBe('asset');
+    await page.evaluate(() => window.clearHistory?.());
     await page.keyboard.press('Meta+BracketRight'); await raf(page);
     expect(await topAt(page), `★#297 ${name} ⌘] 뒤 맨 위 = 그라데이션`).toBe('grad');
     await page.keyboard.press('Meta+z'); await raf(page);
