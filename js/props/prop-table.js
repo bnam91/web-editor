@@ -855,12 +855,12 @@ const TBL_EDGES = ['top', 'right', 'bottom', 'left', 'inner-h', 'inner-v'];
 const TBL_EDGE_LINKS = [['left', 'right'], ['top', 'bottom']];
 const TBL_EDGE_KEYS = [['showVLines', 'inner-v'], ['showHLines', 'inner-h'], ['showOuterX', 'left'], ['showOuterY', 'top']];
 /* 378 ⓒ(지디 판) — colored 표는 «키 없음 = 바깥 좌우 끔»(css 가 명시 true 만 그림 · 옛 문서 보임 무변) · 다른 스타일은 옛 뜻(키 없음 = 켬) · Figma export-figma-json.js 표 outer.x 도 같은 뜻 */
-const _tblOuterOn = (d, k) => (d[k] == null ? d.style !== 'colored' : d[k] !== 'false');   // k = showOuterX(좌우 · ⓒ) · showOuterY(위·아래 · 378 outer-y ⓐ 지디 판) — css colored 외곽 둘 다 명시 true 만 그림
+const _tblEdgeOn = (d, k) => (d[k] == null ? d.style !== 'colored' : d[k] !== 'false');   // k = showOuterX(좌우 · ⓒ) · showOuterY(위·아래) · showHLines·showVLines(안 선 · 378 ⓐ 지디 판) — css colored 는 넷 다 명시 true 만 그림(칸 border 0 · 머리줄 밑도 h-lines true 의 tr 선뿐)
 function _tblEdgesOn(block) {
   const d = block.dataset, on = [];
-  if (_tblOuterOn(d, 'showOuterY')) on.push('top', 'bottom');
-  if (_tblOuterOn(d, 'showOuterX')) on.push('left', 'right');
-  if (d.showHLines !== 'false') on.push('inner-h');
-  if (d.showVLines !== 'false') on.push('inner-v');
+  if (_tblEdgeOn(d, 'showOuterY')) on.push('top', 'bottom');
+  if (_tblEdgeOn(d, 'showOuterX')) on.push('left', 'right');
+  if (_tblEdgeOn(d, 'showHLines')) on.push('inner-h');
+  if (_tblEdgeOn(d, 'showVLines')) on.push('inner-v');
   return on;
 }
