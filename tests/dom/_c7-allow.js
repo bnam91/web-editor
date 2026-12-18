@@ -898,4 +898,6 @@ function judgeSec(sec, n, b, r, A = SEC_ALLOW) {
 }
 /* ★기대 바뀜(#216 T1-15360-7-8 · f3 4789cd7ea) — 표 옛 [병합 지우기] 단추 걷음 · 있던 30 목록 뒤에 덧(#198 줄과 따로 자리 = merge 겹침 0) */
 LOST_ALLOW['30'] = [...(LOST_ALLOW['30'] || []), ['tbl-merge-headers-clear', '옛 [병합 지우기] 단추 → 걷음(빈 칸 change = 말없이 풂 · 본문 칸 풀기 = ⌘M · prop-table.js) · #216 4789cd7ea']];
+/* ★기대 바뀜(#213 T1-15360-7-5 · f3 f9ef26e56) — 표 옛 글꼴 select 걷음 · 공용 Font 피커(#tbl-font-trigger)로 · 있던 30 목록 뒤에 덧(#198·#216 30 줄과 따로 자리 = merge 겹침 0) */
+LOST_ALLOW['30'] = [...(LOST_ALLOW['30'] || []), ['tbl-font-family', '옛 표 전용 글꼴 select → 공용 Font 피커 #tbl-font-trigger(키 fontFamily·--tbl-font-family 그대로) · #213 f9ef26e56']];
 module.exports = { ALLOW, LOST_ALLOW, judgeOne, judgeAll, lostBad, SEC_ALLOW, judgeSec };

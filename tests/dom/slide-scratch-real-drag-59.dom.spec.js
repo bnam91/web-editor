@@ -9,7 +9,7 @@
  *   [양성] 고침(js/history.js _leavingUnfold) 되돌린 옛 판 → U1 빨강(⌘Z 뒤 접힘).
  * 고정 대기 0 — 머묾은 «안내가 보일 때까지» 상태 대기(아밍 250ms). */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 async function scene(page, mode) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -46,9 +46,11 @@ async function realDrag(page, target, badge) {
     const p = window.__s; window.__s = k; return !!k && k === p;
   }, null, { polling: 100, timeout: 10000 }));
   await settle();
-  const p = await page.evaluate((target) => { const it = document.querySelector('.scratch-item').getBoundingClientRect(), b = document.getElementById('sldT');
+  const it = await waitStableRect(page, '.scratch-item', { center: true });   // #39 누름 자리 = waitStableRect(center) · 놓을 자리는 그 «뒤»에 잰다
+  const p = await page.evaluate((target) => { const b = document.getElementById('sldT');
     const t = (target != null ? b.querySelectorAll(':scope > .sld-track > .sld-cell')[target] : b).getBoundingClientRect();
-    return { a: [it.left + it.width / 2, it.top + it.height / 2], b: [t.left + Math.min(t.width, 200) / 2, t.top + t.height / 2] }; }, target);
+    return { b: [t.left + Math.min(t.width, 200) / 2, t.top + t.height / 2] }; }, target);
+  p.a = [it.cx, it.cy];
   await page.mouse.move(...p.a); await page.mouse.down();
   await page.mouse.move(p.a[0] + 20, p.a[1] + 10, { steps: 4 });
   await page.mouse.move(...p.b, { steps: 25 });

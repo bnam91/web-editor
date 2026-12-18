@@ -18,6 +18,7 @@ const typeClick = async (page, sel) => { await (await showComp(page, sel, { what
 /* ★기대 바뀜(시안 v10 · 현빈 GO 261120): 텍스트 Effects ＋ = 단추(#txt-fx-add-btn) → 종류 메뉴(#txt-fx-menu [data-fx]) — 옛 고르개 #txt-fx-add 없음 */
 const fs = require('fs');
 const path = require('path');
+const { waitStableRect } = require('./_root-harness.js');
 
 const REPO = path.join(__dirname, '..', '..');
 const ORIGIN = 'http://goditor.dom.test';
@@ -134,9 +135,8 @@ test('G2 스탑 드래그: 움직이는 동안 기록 0, 마우스업에 1회 �
   await openTxtPicker(page);
   await tab(page, 'gradient').click();
   const s0 = await snaps(page);
-  const thumb = page.locator('.goya-cp-grad-thumb').nth(1);
-  const bb = await thumb.boundingBox();
-  const bar = await page.locator('.goya-cp-grad-thumb').first().evaluate(t => t.parentElement.getBoundingClientRect().toJSON());
+  const bar = await waitStableRect(page, '.goya-cp-gradient-bar:has(> .goya-cp-grad-thumb)', { center: true }).then((r) => ({ x: r.left, width: r.width }));   // #39 누름 자리 = waitStableRect(center) · 바(첫 썸의 부모) 먼저 → 썸(세로 가운데만 다시)
+  const bb = await waitStableRect(page, '.goya-cp-grad-thumb', { center: true, index: 1 }).then((r) => ({ x: r.left, y: r.top, width: r.width, height: r.height }));
   await page.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2);
   await page.mouse.down();
   await page.mouse.move(bar.x + bar.width * 0.7, bb.y + bb.height / 2, { steps: 6 });

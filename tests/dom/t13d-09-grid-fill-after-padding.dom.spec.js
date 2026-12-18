@@ -11,7 +11,7 @@
  * 양성대조: _patches/t13d-09-CTL.patch → D1·D2·D4 빨강 · D3 초록.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 async function setup(page) {
   await page.setViewportSize({ width: 1600, height: 1300 });
@@ -73,7 +73,7 @@ test('D4 sw 손잡이를 세로로만 끌기(높이) → 폭 키 안 생김 · �
   const errs = await setup(page);
   /* 4차(지디 261121 · 인텔 ×3: 올린 뒤 sw 자리 임자 = .grd-line) — 지혜맥 격리 실앱(dea52882f)에서는 «사람 클릭으로 고름» 뒤 nw·sw·se·n 손잡이가 올리기 앞뒤 모두 임자 ·
      실제 끌기 sw +30 → cellPadY 30 · nw −30 → 60 · 폭 키 없음(_patches/t13d-09-grd-png/) ⇒ 제품은 잡힌다(ⓑ 아님) · 이 칸은 사람 길(그리드 몸 클릭)로 고르고, 누를 점은 올린 «뒤» 다시 잰다. */
-  const gb = await page.evaluate(() => { const q = document.getElementById('pG').getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; });
+  const gq = await waitStableRect(page, '#pG', { center: true }), gb = [gq.cx, gq.cy];   // #39 누름 자리 = waitStableRect(center)
   await page.mouse.click(gb[0], gb[1]);
   await expect.poll(() => page.evaluate(() => document.getElementById('pG').classList.contains('selected')), '[전제] 그리드 몸 클릭 = 그리드 고름').toBe(true);
   const sw = await page.evaluate(async () => { await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));

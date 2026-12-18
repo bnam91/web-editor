@@ -6004,12 +6004,12 @@ function iconTextDyOf(block) {
   const n = Number(block?.dataset?.itbDy);
   return Number.isFinite(n) ? n : 0;
 }
-/** @returns {boolean} 바뀌었으면 true */
-function setIconTextDy(block, px) {
+/** @param {{snap?: boolean}} [opt] snap false = 친 값 그대로(#235 — 자석은 끌기·슬라이드 몫 · 손으로 친 «2» 가 0 으로 떨어졌다)  @returns {boolean} 바뀌었으면 true */
+function setIconTextDy(block, px, { snap = true } = {}) {
   const ic = block?.classList?.contains('icon-text-block') ? block.querySelector(':scope > .itb-icon') : null;
   let v = Math.round(Number(px) * 10) / 10;
   if (!ic || !Number.isFinite(v)) return false;
-  if (Math.abs(v) <= 3) v = 0;   // 가운데 자석
+  if (snap && Math.abs(v) <= 3) v = 0;   // 가운데 자석
   v = Math.max(-ITB_DY_HARD, Math.min(ITB_DY_HARD, v));
   const had = !!block.dataset.itbValign;
   if (!had && v === iconTextDyOf(block)) return false;

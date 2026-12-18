@@ -417,7 +417,8 @@
 
   /* H5 — 좌우 = 블럭 폭(새 키 data-table-w · 모델 px · 없으면 100% = 옛 그대로 · 부모 폭 이상이면 키를 걷는다) · 아래 = 행 높이 고르게. */
   function applyWidth(block, w) {
-    const full = block.parentElement ? block.parentElement.clientWidth : Infinity;
+    const p = block.parentElement, pcs = p && getComputedStyle(p);   // #19 — 자 = 부모 «안쪽» 폭(clientWidth 는 안쪽 여백 포함 → 여백 큰 부모에서 키가 박히고 표가 여백으로 넘침)
+    const full = p ? p.clientWidth - (parseFloat(pcs.paddingLeft) || 0) - (parseFloat(pcs.paddingRight) || 0) : Infinity;
     if (!(w > 0) || w >= full) { delete block.dataset.tableW; block.style.removeProperty('width'); return; }
     block.dataset.tableW = String(w);
     block.style.width = w + 'px';

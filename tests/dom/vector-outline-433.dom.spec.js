@@ -6,7 +6,7 @@
  * 길 = 진짜 클릭(벡터 고르기 · ＋ · 손잡이 끌기) · 장면 준비만 evaluate. ⛔고정 대기 0. */
 const { test, expect } = require('@playwright/test');
 const { addFx, fxAddKeys } = require('./_fx-add.js');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 /* ★기대 바뀜(FIXQ-0914 ⓐ·V · 지디 판정 · 현빈 13540 ⑨ «Stroke 머리 = 접기만 · 굵기 0 = 끔 · 0 보다 큼 = 켬» · 13541 정리 9 · cea896474): 켬/끔 길 = 머리 [data-fold-for] 누름 → 굵기 칸 change
  *   (_stroke-section.js syncStrokeFold — 숨은 #vb-stroke-on change 길 그대로 · 켬 굵기 2 = 옛 머리 켬 onWidth min(2, 상한) 과 같은 값) · 단언 손 0 */
 const olOn = async (page, w = '2') => { await page.locator('#vb-stroke-width').fill(w); await page.locator('#vb-stroke-width').press('Enter'); };
@@ -40,7 +40,7 @@ async function scene(page, svg) {
 }
 /** 진짜 클릭으로 벡터 고르기 → 패널(#panel-right) 이 벡터 것 */
 async function pick(page) {
-  const r = await page.evaluate(() => { const e = document.getElementById('V'); e.scrollIntoView({ block: 'center', behavior: 'instant' }); const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; });
+  const b = await waitStableRect(page, '#V', { center: true }); const r = [b.cx, b.cy]; // #39 누름 자리 = waitStableRect(center)
   await page.mouse.click(r[0], r[1]);
   await expect.poll(() => page.evaluate(() => document.querySelector('#panel-right .prop-block-id, #panel-right [data-block-id]')?.textContent?.includes('V') || !!document.getElementById('vb-w')), '[전제] 벡터 패널').toBe(true);
 }
@@ -273,8 +273,8 @@ test('T1 ★늘인 벡터 — 손잡이 끌기(data-stretch=1) 뒤에도 외곽�
   const a = await olLook(page);
   expect({ stroked: a.stroked, px: a.px }, '[전제] 외곽선 6 이 그려짐').toEqual({ stroked: true, px: 6 });
   await expect(page.locator('.vector-overlay-handle.e'), '[전제] 오른쪽 변 손잡이').toHaveCount(1);
-  const h = await page.locator('.vector-overlay-handle.e').boundingBox();
-  const x = h.x + h.width / 2, y = h.y + h.height / 2;
+  const h = await waitStableRect(page, '.vector-overlay-handle.e', { center: true });
+  const x = h.cx, y = h.cy;
   await page.mouse.move(x, y); await page.mouse.down();
   for (let i = 1; i <= 5; i++) await page.mouse.move(x + (150 * i) / 5, y);
   await page.mouse.up();

@@ -15,7 +15,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');   // #39 누름 자리 = waitStableRect(center)
 const { clickAt, freePointOn } = require('./_click-at.js');
 const { expectOneUndoStep } = require('./_history-step.js');
 
@@ -148,11 +148,9 @@ async function makeOne(page, r, i) {
     // 도구는 진입 50ms 안의 클릭을 먹는다(count-sticker-tool.js _cntOnClickCapture) — 그 창이 지났는지를 잰다
     await page.waitForFunction((t0) => performance.now() - t0 > 60, t0);
     const before = await page.evaluate(() => [...document.querySelectorAll('#secA > .sticker-block')].map(b => b.id));
-    const [px, py] = await page.evaluate(([x, y]) => {
-      const s = document.getElementById('secA'); s.scrollIntoView({ block: 'start' });
-      const rc = s.getBoundingClientRect(); const k = rc.width / s.offsetWidth;
-      return [rc.left + (x + 30) * k, rc.top + (y + 30) * k];
-    }, [x, y]);
+    const ow = await page.evaluate(() => { const s = document.getElementById('secA'); s.scrollIntoView({ block: 'start' }); return s.offsetWidth; });
+    const rc = await waitStableRect(page, '[id="secA"]'); const k = rc.width / ow;   // 찍을 자리는 섹션 윗머리 기준(start 스크롤 그대로 · 가운데 맞추기 없음)
+    const [px, py] = [rc.left + (x + 30) * k, rc.top + (y + 30) * k];
     await clickAt(page, px, py, { sel: '[id="secA"]' }, { label: 'count 찍기' });
     const id = await page.evaluate(([before, exit]) => {
       window[exit]();
@@ -324,7 +322,7 @@ test('S5 ★「서로 맞춤」 왼쪽 정렬 — 고른 스티커 왼쪽(레이
   const minLeft = Math.min(...before.map(b => b.left));
   let after = null;
   await expectOneUndoStep(page, async () => {
-    const [x, y] = await page.evaluate(() => { const r = document.querySelector('#panel-right [data-ov-align="left"]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+    const r = await waitStableRect(page, '#panel-right [data-ov-align="left"]', { center: true }); const [x, y] = [r.cx, r.cy];
     await clickAt(page, x, y, { sel: '[data-ov-align="left"]' }, { label: '왼쪽 정렬' });
     await expect.poll(() => page.evaluate((ids) => new Set(ids.map(id => document.getElementById(id).offsetLeft)).size, made.map(m => m.id))).toBe(1);
     after = await page.evaluate((ids) => ids.map(id => { const b = document.getElementById(id); return { id, shape: b.dataset.shape, left: b.offsetLeft, x1: +b.dataset.x1, x2: +b.dataset.x2 }; }), made.map(m => m.id));
@@ -388,7 +386,7 @@ test('S9 ★골라진 여럿 중 하나를 ⌘+끌기 = 자유 이동(섹션 밖
   await clickBlock(page, b.id, 'Meta');
   await pollSel(page, [a.id, b.id], '전제: 둘');
   const drag = async (id) => {
-    const [x, y] = await center(page, id);
+    const r = await waitStableRect(page, `[id="${id}"]`, { center: true }); const [x, y] = [r.cx, r.cy];
     const secLeft = await page.evaluate(() => document.getElementById('secA').getBoundingClientRect().left);
     await page.keyboard.down('Meta');
     await page.mouse.move(x, y); await page.mouse.down();
