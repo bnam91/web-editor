@@ -2581,7 +2581,7 @@ function _grdCellParts(anyHit, block) {
      ★대신 「이 열에 기본값이 걸려 있나」를 «읽기 전용 한 줄»로 알려 준다 — 비웠는데 색이 남으면
        사용자는 「안 지워졌다」고 읽는다. 그게 왜 그런지 그 자리에서 말해 준다.
      ⛔「열 기본값 손잡이」는 이번에 안 만든다(별건 카드) — 여기선 사실만 적는다. */
-  let title = `Cell style · Row ${r + 1} · Column ${c + 1}`;
+  let title = `칸 꾸미기 · ${r + 1}행 ${c + 1}열`;
   /* 이 열에 기본값(꾸밈)이 하나라도 걸려 있나 — ⛔필드 이름을 손으로 세지 않는다.
      GRID_CELL_FIELDS(정본 명부)에서 내용(lines)과 열 전용(width)을 뺀 것이 곧 «칸 꾸밈»이다.
      ⇒ T-172(테두리) 같은 새 칸 필드가 명부에 생기면 이 줄이 «자동으로» 그것도 본다. */
@@ -2591,7 +2591,7 @@ function _grdCellParts(anyHit, block) {
     colHasDefault = [...GRID_CELL_FIELDS].some(k => k !== 'lines' && col[k] !== undefined && col[k] !== '');
   } catch (_) { colHasDefault = false; }
   /* ★U1(prop-hint ≤2) — 「이 열에 기본값이 걸려 있다 — 비워 두면 그 값이 보인다」 힌트 줄 대신 접기 제목이 말한다. */
-  if (colHasDefault) title += ' · column default set';
+  if (colHasDefault) title += ' · 열 기본값 있음';
   return {
     fill: `
       <div data-scope="cell" title="${title}">
