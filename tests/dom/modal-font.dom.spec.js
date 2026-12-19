@@ -264,7 +264,7 @@ test('T1-NEW-SYMPTOM ★그 라벨이 현빈이 지목한 «그 글자»가 아�
   const { errs, got } = await measureNewPair(page);
   logPair('T1-NEW-SYMPTOM', got);
   expect(got.modal.panel, '전제: 모달 패널에 폰트 줄이 없다').not.toBeNull();
-  expect(got.modal.panel.label, '★모달 패널이 아직 「기본 (시스템)」이다 — 현빈이 지목한 그 증상 그대로다').not.toBe('Default (system)');
+  expect(got.modal.panel.label, '★모달 패널이 아직 「기본 (시스템)」이다 — 현빈이 지목한 그 증상 그대로다').not.toBe('Default');
   expect(errs, `pageerror: ${errs[0] || ''}`).toHaveLength(0);
 });
 
@@ -294,6 +294,6 @@ test('T1-OLD ★(음성대조·최고위험) dataset 없이 되살아난 «옛»
   expect(got.panel, '전제: 패널에 폰트 줄이 없다').not.toBeNull();
   expect(got.hasKey, '★옛 모달에 dataset.fontFamily 가 생겼다 — 되살리는 길이 새 기본값을 박고 있다').toBe(false);
   expect(got.cssHasFont, `★옛 모달에 font-family 선언이 나갔다 — 기존 프로젝트의 화면이 움직인다. inline=${JSON.stringify(got.inline)}`).toBe(false);
-  expect(got.panel.label, `★옛 모달 패널이 바뀌었다 — 「${got.panel.label}」. 사용자가 고르지 않은 값을 패널이 말하고 있다`).toBe('Default (system)');
+  expect(got.panel.label, `★옛 모달 패널이 바뀌었다 — 「${got.panel.label}」. 사용자가 고르지 않은 값을 패널이 말하고 있다`).toBe('Default');
   expect(errs, `pageerror: ${errs[0] || ''}`).toHaveLength(0);
 });

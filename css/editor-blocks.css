@@ -222,6 +222,10 @@
   position: relative;
   z-index: var(--flz, auto) !important;
 }
+/* 297행 T5-15628-11 — 그라데이션(섹션 직속 · 인라인 z 2) 층 둘. 키 없는 옛 문서 = 그대로 z 2(열기만으로 바뀜 0).
+   ⌘[ 로 본문 앞에 놓인 것(data-grad-under) = z 0 → DOM 뒤 본문의 relative 블럭(에셋·행 · z auto)이 위 · ⌘] 맨 앞에서 떠 있는 것 위 = 371 닻 층(--flz · overlay-float.js applySectionLayers) */
+.section-block > .gradient-block[data-grad-under] { z-index: 0 !important; }
+.section-block > .gradient-block[data-z-layer] { z-index: var(--flz, 2) !important; }
 /* ★프라이버시 — «가림막 오버레이»는 다른 오버레이보다 한 층 위다 (2026-09-20, int/0920b QA 반영).
    위 규칙이 «오버레이 전부»를 80 한 층에 모아 놓아서, 같은 층 안에서는 «나중에 띄운 것»
    (=섹션 직속 마지막 자식)이 무조건 이긴다. T-052 로 가림막 도형도 띄울 수 있게 되면서
