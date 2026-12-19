@@ -2592,7 +2592,8 @@ function pasteClipboard() {
       const _fw = el.offsetWidth || 0, _fh = el.offsetHeight || 0;
       const _c = clampChildIntoFrame(vp ? vp.x - _fw / 2 : ox + 20, vp ? vp.y - _fh / 2 : oy + 20, _fw, _fh, frame.clientWidth, frame.clientHeight);
       const _absPos = (c) => (c.style && c.style.position === 'absolute') ? { x: parseInt(c.style.left) || 0, y: parseInt(c.style.top) || 0 } : null;
-      const { x: nx, y: ny } = !_dup ? _pastePos(frame, el, ox, oy, _absPos) : _placePastedOverlay(frame, el, _c.left, _c.top, _absPos);   // #300 한 규칙
+      // #408 ① — 옛 .grid-block(F2 · 프레임 아닌 absolute 그리드)은 #300 «원 x,y» 밖 = 새 그리드 frame-block 과 같은 +20 계단(FRAME-SINGLE-DUP-OVERLAPS-ORIGINAL-01)
+      const { x: nx, y: ny } = (!_dup && !el.classList.contains('grid-block')) ? _pastePos(frame, el, ox, oy, _absPos) : _placePastedOverlay(frame, el, _c.left, _c.top, _absPos);   // #300 한 규칙
       el.style.left = nx + 'px'; el.style.top = ny + 'px';
       el.dataset.offsetX = String(nx); el.dataset.offsetY = String(ny);
       deselectAll();
