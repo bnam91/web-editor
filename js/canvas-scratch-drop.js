@@ -203,7 +203,14 @@ function _classifyDrop(clientX, clientY) {
         const z = _zIn(e, fgFrame), after = !!((over || fgCell).compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING);
         if (z > oz || (z === oz && after)) { over = e; oz = z; }
       }
-      if (over) { if (over.classList.contains('asset-block') && over.closest('#canvas-scaler')) return { kind: 'replace', ab: over }; /* 다른 갈래와 같은 #canvas-scaler 지킴(샤샤) */ fgCell = null; }
+      if (over) {
+        if (over.classList.contains('asset-block') && over.closest('#canvas-scaler')) return { kind: 'replace', ab: over }; /* 다른 갈래와 같은 #canvas-scaler 지킴(샤샤) */
+        /* #373 NEWGRID-SCRATCH-DROP-ON-NONASSET-TO-PARENT-FRAME-01(지디 잣대) — 겹친 «에셋 아닌» 맨 위 블럭 = 그 블럭의 부모 틀 안(옛: fgCell = null → 아래 섹션 몸 길) · 부모 틀 없으면 옛 길
+           shortcut: 자유 배치 틀이어도 놓은 점 자리를 안 잡고 틀 끝에 붙임(insert 갈래 그대로) — 점 자리가 요구되면 그때 자유 배치 좌표로 */
+        const pf = over.parentElement?.closest('.frame-block'), psec = pf?.closest('.section-block');
+        if (pf && psec && pf.closest('#canvas-scaler')) return { kind: 'insert', sec: psec, inner: pf, after: window.getDragAfterElement?.(pf, clientY) ?? null };
+        fgCell = null;
+      }
     }
   }
   if (fgCell && fgCell.closest('#canvas-scaler')) {
