@@ -265,8 +265,8 @@ test('D3 ★b3 — ★평점을 켜면 ★칠이 ★두 색으로 갈리고 ★�
      ⇒ ★★여기선 ★★«글 대신 ★무엇이 ★말해 주나»만 ★더한다: ★★흐림·커서(★계산된 값). */
   const dim = await page.evaluate(() => {
     const n = document.getElementById('shape-star-count-num');
-    const cs = n && getComputedStyle(n);
-    return { opacity: cs?.opacity ?? null, cursor: cs?.cursor ?? null };
+    const cs = n && getComputedStyle(n), w = n?.closest('.prop-icon-input');   // ★기대 바뀜(301138ad3 · 12-12 흐린 칸 aria-disabled): 공용 흐림 = 감싸개 .prop-icon-input opacity(editor-props.css «.prop-icon-input:has(> input[aria-disabled])») · 칸은 cursor 만
+    return { opacity: w ? getComputedStyle(w).opacity : (cs?.opacity ?? null), cursor: cs?.cursor ?? null };
   });
   expect(Number(dim.opacity), `★흐려지지 ★않았다 — ★글을 지웠는데 ★«막혔다»가 ★안 보인다 (잰 값: ${JSON.stringify(dim)})`)
     .toBeLessThan(1);
