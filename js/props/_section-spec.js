@@ -124,12 +124,12 @@ export const OWNERSHIP_ID_STEM = Object.freeze({
   'cmp-tfont-size': ['typography', '비교표 제목 글자 크기(std128 W5 dd689d78f · 공용 Typography 빌더 · 키 titleFont) — 부위 단어 tfont 가 «font» 낱말과 안 맞아 «블록 크기»로 읽혔다'],
   'cmp-rfont-size': ['content', '비교표 행(둘째) 글자 크기 = Component Content 끝(C7 13320 · 13073 T1 · 9fcb70dfa · 옛 std128 W5 dd689d78f = typography) — 부위 단어 rfont 가 «font» 낱말과 안 맞아 «블록 크기»로 읽혔다'],
   /* ★C7 13320(현빈 «블럭 전용 칸 = Component» · 지디) — 옮긴 칸 = 지금 자리(칸 id·키 무변 · fill G1 33 줄 · /tmp/탑-fill-g1-violations.txt) */
-  'tbl-header-size': ['special:Header', '표 헤더(둘째) 글자 크기 = Component special «Header»(#217·#218 Header 절로 옮김 · 옛 C7 13320 Column Colors · 2dea6bdaa)'],
-  /* ★#217·#218(지디 판 · prop-table.js Header 절) — 머리줄 배경·글자 색·글꼴 = 그 절 · 색 칸이라 꼴로는 fill · font 는 typography 로 읽힌다(f8 EST-G1 · 지디 261220) */
-  'tbl-header-bg': ['special:Header', '표 머리줄 배경색(-color·-hex·-alpha) = special «Header»(#217·#218)'],
-  'tbl-header-text': ['special:Header', '표 머리줄 글자색(-color·-hex·-alpha) = special «Header»(#217·#218)'],
-  'tbl-header-font': ['special:Header', '표 머리줄 글꼴 = special «Header»(#217·#218)'],
-  'cvb-imgbg': ['layout', '카드 «Image background» 줄 끝 견본(cvb-imgbg-color · #243) = Layout 줄 끝(지디·샤샤 261216 · rp-243-img-backdrop-color ①) — 색 칸이라 꼴로는 fill'],
+  'tbl-header-size': ['special:Header', '표 헤더(둘째) 글자 크기 = Component special «Header»(217행·218행 Header 절로 옮김 · 옛 C7 13320 Column Colors · 2dea6bdaa)'],
+  /* ★217행·218행(지디 판 · prop-table.js Header 절) — 머리줄 배경·글자 색·글꼴 = 그 절 · 색 칸이라 꼴로는 fill · font 는 typography 로 읽힌다(f8 EST-G1 · 지디 261220) */
+  'tbl-header-bg': ['special:Header', '표 머리줄 배경색(-color·-hex·-alpha) = special «Header»(217행·218행)'],
+  'tbl-header-text': ['special:Header', '표 머리줄 글자색(-color·-hex·-alpha) = special «Header»(217행·218행)'],
+  'tbl-header-font': ['special:Header', '표 머리줄 글꼴 = special «Header»(217행·218행)'],
+  'cvb-imgbg': ['layout', '카드 «Image background» 줄 끝 견본(cvb-imgbg-color · 243행) = Layout 줄 끝(지디·샤샤 261216 · rp-243-img-backdrop-color ①) — 색 칸이라 꼴로는 fill'],
   'grb-pct-size': ['content', '그래프 숫자(둘째) 글자 크기 = Component Content 끝(C7 13320 · 13073 T1 · c638f8012)'],
   'stb-desc-size': ['content', '스텝 설명(둘째) 글자 크기 = Component Content 끝(C7 13320 · 13073 T1 · 6c7ecad10)'],
   'cvb-text-bg': ['special:Label', '카드 «라벨 배경»·«상단 라벨 배경»(cvb-text-bg-* · -top-*) = Component(C7 13320 · ac7fb0178)'],
