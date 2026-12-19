@@ -1,0 +1,135 @@
+# test-ci.yml — 시험만 도는 클라우드 자리(ci-wf/0915 · 지디 판 · 현빈 GO). 빌드·서명 0.
+#   도는 때 = ci/** 가지 push 뿐(main·dev push 로 안 돎 · release-mac/win 손 0).
+#   잡: plan(표적 읽기) → unit(ubuntu · 샤드 3) · dom(macos · ci-specs.txt 표적 · 샤드 ≤5) → report(네 수 + 실패 이름 + 끝 줄 MACHINE · sha)
+#   옛 함정: css-token-lint 기준판 = origin/main 의 최신 v* 태그 ⇒ fetch-depth 0 + 태그 · DOM 워커 경합 ⇒ GOEDITOR_DOM_WORKERS 2
+name: test-ci
+on:
+  push:
+    branches: ['ci/**']
+permissions:
+  contents: read
+concurrency:
+  group: test-ci-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  NODE_VERSION: '22'
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      dom_shards: ${{ steps.p.outputs.dom_shards }}
+      dom_n: ${{ steps.p.outputs.dom_n }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        shell: bash
+        run: |
+          # 표적 = ci-specs.txt 한 줄 한 spec(# 주석·빈 줄 무시) · 없거나 0 이면 dom 잡 건너뜀
+          n=0; [ -f ci-specs.txt ] && n=$(grep -cvE '^\s*(#|$)' ci-specs.txt || true)
+          # 샤드 = spec 10개당 1 · 최대 5 — 맥 러너는 모자란다(첫 run 49863613617: dom 2/3 이 «not acquired … macOS arm64 capacity» 로 15분 뒤 취소)
+          s=$(( (n + 9) / 10 )); s=$(( s < 5 ? s : 5 ))
+          echo "dom_n=$s" >> "$GITHUB_OUTPUT"
+          if [ "$s" -gt 0 ]; then echo "dom_shards=[$(seq -s, 1 $s)]" >> "$GITHUB_OUTPUT"; else echo 'dom_shards=[]' >> "$GITHUB_OUTPUT"; fi
+          echo "dom 표적 $n · 샤드 $s"
+
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: npm test (shard ${{ matrix.shard }}/3)
+        shell: bash
+        env:
+          GOYA_TEST_CONCURRENCY: '2'
+          GOYA_TEST_SHARD: ${{ matrix.shard }}/3
+          GOYA_TEST_JUNIT: ${{ runner.temp }}/unit-${{ matrix.shard }}.xml
+        run: |
+          git log --oneline -1; git rev-parse --short=12 origin/main; git describe --tags --abbrev=0 origin/main || true
+          node --version
+          npm test
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-unit-${{ matrix.shard }}
+          path: ${{ runner.temp }}/unit-${{ matrix.shard }}.xml
+          if-no-files-found: warn
+
+  dom:
+    needs: plan
+    if: needs.plan.outputs.dom_shards != '[]'
+    runs-on: macos-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.dom_shards) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install chromium
+      - name: playwright dom (shard ${{ matrix.shard }}/${{ strategy.job-total }})
+        shell: bash
+        env:
+          GOEDITOR_DOM_WORKERS: '2'
+          PLAYWRIGHT_JUNIT_OUTPUT_NAME: ${{ runner.temp }}/dom-${{ matrix.shard }}.xml
+        run: |
+          specs=$(grep -vE '^\s*(#|$)' ci-specs.txt)
+          rc=0
+          npx playwright test --config=tests/dom/playwright.dom.config.js --reporter=list,junit \
+            --shard=${{ matrix.shard }}/${{ strategy.job-total }} $specs || rc=$?
+          # 조각 시험 수 0 = 빨(빈 조각은 «초» 가 아니다)
+          t=$(grep -o '<testsuites[^>]* tests="[0-9]*"' "$PLAYWRIGHT_JUNIT_OUTPUT_NAME" | grep -o '[0-9]*$' || echo 0)
+          if [ "${t:-0}" -eq 0 ]; then echo "⛔dom 조각 ${{ matrix.shard }} 시험 수 0 — 빈 조각(초 아님)"; exit 1; fi
+          exit $rc
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-dom-${{ matrix.shard }}
+          path: ${{ runner.temp }}/dom-${{ matrix.shard }}.xml
+          if-no-files-found: warn
+
+  report:
+    needs: [plan, unit, dom]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: junit-*
+          path: junit
+      - name: 네 수 + 실패 이름
+        shell: bash
+        run: |
+          ls -R junit || true
+          rc=0
+          CI_SUM_EXPECT=3 node tools/ci-sum.mjs unit gh-ubuntu ${{ github.sha }} junit/junit-unit-*/*.xml || rc=$?
+          if ls junit/junit-dom-*/*.xml >/dev/null 2>&1; then
+            CI_SUM_EXPECT=${{ needs.plan.outputs.dom_n }} node tools/ci-sum.mjs dom gh-macos ${{ github.sha }} junit/junit-dom-*/*.xml || rc=$?
+          elif [ "${{ needs.plan.outputs.dom_n }}" != "0" ]; then
+            echo "⛔[dom] 조각 0/${{ needs.plan.outputs.dom_n }} — 잡이 안 돌았다(러너 못 잡음 등 · 초 아님) · MACHINE=gh-macos · sha=${{ github.sha }}" | tee -a "$GITHUB_STEP_SUMMARY"; rc=3
+          else
+            echo "[dom] 표적 0 — 건너뜀 · MACHINE=gh-macos · sha=${{ github.sha }}" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+          exit $rc
+
