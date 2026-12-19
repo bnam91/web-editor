@@ -4000,7 +4000,7 @@ textarea.cvb-card-input {
 }
 .speech-bubble-block[data-tail="center"] .tb-bubble-tail {
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate(-50%, -6.25%);   /* 239(지디 GO) — 몸 안으로 한 화소 겹침(꼬리 높이 16 의 1/16) · 맞대기면 확대(191%)에서 두 쪽 테두리 흐림이 겹쳐 밝은 실금 · 꼴·크기 그대로 */
 }
 /* 발신자 이름 레이블 — 버블 텍스트 좌우 패딩(22px)에 맞춰 정렬 */
 .tb-sender-name {
@@ -4072,12 +4072,12 @@ textarea.cvb-card-input {
 }
 .speech-bubble-block[data-tail="left"] .tb-bubble-tail {
   left: 2px;
-  bottom: 10px;
+  bottom: 11px;   /* 239 — 몸 안으로 한 화소 겹침(가운데 꼬리와 같은 뜻) */
   transform: scaleX(-1); /* Figma 원본이 우측 꼬리형 → 좌우 반전으로 좌측 꼬리 */
 }
 .speech-bubble-block[data-tail="right"] .tb-bubble-tail {
   right: 2px;
-  bottom: 10px;
+  bottom: 11px;   /* 239 — 몸 안으로 한 화소 겹침(가운데 꼬리와 같은 뜻) */
 }
 /* 선택 상태 — 버블도 다른 블록과 동일한 표준 처리(풀폭 블록 사각 아웃라인).
    부모 row/text-frame이 outline을 책임지고(상단 .row:has / .frame-block:has 패턴, 버블 제외 해제됨)
