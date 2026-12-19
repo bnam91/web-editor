@@ -12,9 +12,11 @@ const glyphX = (page) => page.evaluate(() => { const t = document.getElementById
 /* 흔들림 굳힘(f8 문 r274b·c · 261219): HL 대조도 «누르기 전» x 가 판마다 403.7↔420 → 잼 앞에 글꼴 실림 + 배율 멎음 + 글 상자 두 번 같을 때까지(조건 대기 · 고정 대기 0) */
 async function steadyX(page) {
   await page.evaluate(() => document.fonts.ready); await waitZoomSettled(page, 100);
-  await page.waitForFunction(() => new Promise((res) => { const rd = () => { const t = document.getElementById('hT'); const w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.textContent.trim() ? 1 : 3 }); const n = w.nextNode(); if (!n) return null;
-    const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect(); return Math.round(b.left * 10) + ',' + Math.round(b.right * 10); };
-    const a = rd(); requestAnimationFrame(() => requestAnimationFrame(() => res(a !== null && a === rd()))); }));
+  /* 글 상자 두 판 같음 = rAF 마다 지금 읽은 값을 앞 판 값과 견줌(술어 = 참일 때만 풀림 · P2) */
+  await page.evaluate(() => { window.__hugPrev = null; });
+  await page.waitForFunction(() => { const t = document.getElementById('hT'); const w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.textContent.trim() ? 1 : 3 }); const n = w.nextNode(); if (!n) return false;
+    const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect(); const v = Math.round(b.left * 10) + ',' + Math.round(b.right * 10);
+    const same = v === window.__hugPrev; window.__hugPrev = v; return same; }, null, { polling: 'raf' });
   return glyphX(page);
 }
 async function mclick(page, sel) { const c = await page.evaluate((s) => { const e = document.querySelector(s); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, sel);
