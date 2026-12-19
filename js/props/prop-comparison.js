@@ -45,8 +45,8 @@ export function showComparisonProperties(block) {
       const rhVal = (rowHeights[i] != null && rowHeights[i] !== 0) ? rowHeights[i] : '';
       // 행별 type 토글 + 높이 (행 높이는 행 인덱스 단위 → 전 칼럼 공통, 첫 칼럼에서만 노출)
       const typeToggle = `
-        <button class="prop-align-btn cmp-row-type${!isImg ? ' active' : ''}" data-col="${idx}" data-idx="${i}" data-type="text" style="flex:0 0 auto;font-size:10px;padding:2px 6px;">텍스트</button>
-        <button class="prop-align-btn cmp-row-type${isImg ? ' active' : ''}" data-col="${idx}" data-idx="${i}" data-type="image" style="flex:0 0 auto;font-size:10px;padding:2px 6px;">이미지</button>`;
+        <button class="prop-align-btn cmp-row-type${!isImg ? ' active' : ''}" data-col="${idx}" data-idx="${i}" data-type="text" style="flex:0 0 auto;font-size:10px;padding:2px 6px;">Text</button>
+        <button class="prop-align-btn cmp-row-type${isImg ? ' active' : ''}" data-col="${idx}" data-idx="${i}" data-type="image" style="flex:0 0 auto;font-size:10px;padding:2px 6px;">Image</button>`;
       const heightInput = idx === 0
         ? `<input type="number" class="prop-number cmp-row-h" data-idx="${i}" min="${CMP_ROW_H_MIN}" max="${CMP_ROW_H_MAX}" placeholder="${parseInt(d.rowH) || 64}" value="${rhVal}" title="행 높이(비우면 기본)" style="width:52px;">`
         : '';
@@ -60,12 +60,12 @@ export function showComparisonProperties(block) {
         const fit = row.imgFit === 'contain' ? 'contain' : 'cover';
         body = `
           <div class="prop-row" style="gap:4px;">
-            <button class="prop-btn cmp-row-img" data-col="${idx}" data-idx="${i}" style="flex:1;">${row.imgSrc ? '교체' : '+ 이미지'}</button>
+            <button class="prop-btn cmp-row-img" data-col="${idx}" data-idx="${i}" style="flex:1;">${row.imgSrc ? 'Replace' : 'Add image'}</button>
             ${row.imgSrc ? `<button class="prop-btn prop-btn-danger cmp-row-img-clear" data-col="${idx}" data-idx="${i}" style="width:24px;">×</button>` : ''}
           </div>
           <div class="prop-row" style="gap:4px;">
-            <button class="prop-align-btn cmp-row-fit${fit === 'cover' ? ' active' : ''}" data-col="${idx}" data-idx="${i}" data-fit="cover" style="flex:1;font-size:10px;">꽉 채우기</button>
-            <button class="prop-align-btn cmp-row-fit${fit === 'contain' ? ' active' : ''}" data-col="${idx}" data-idx="${i}" data-fit="contain" style="flex:1;font-size:10px;">원본 비율</button>
+            <button class="prop-align-btn cmp-row-fit${fit === 'cover' ? ' active' : ''}" data-col="${idx}" data-idx="${i}" data-fit="cover" style="flex:1;font-size:10px;">Fill</button>
+            <button class="prop-align-btn cmp-row-fit${fit === 'contain' ? ' active' : ''}" data-col="${idx}" data-idx="${i}" data-fit="contain" style="flex:1;font-size:10px;">Fit</button>
           </div>`;
       }
       // t13C-12 — body 는 제 .prop-row 두 줄이다. ⛔바깥 .prop-row(flex·overflow:hidden)로 또 싸지 마라 — 두 줄이 한 줄로 눌려 깨진다.
@@ -90,7 +90,7 @@ export function showComparisonProperties(block) {
     const hdBgVal = (typeof col.titleBg === 'string' && col.titleBg) || (bgIsGrad ? '#ffffff' : bgVal);
     const hdTextVal = (typeof col.titleColor === 'string' && col.titleColor) || panelRenderedColor(_hdEl, 'color') || textVal;
     const canDelete = N > 2;
-    const colName = `칼럼 ${idx + 1}${idx === featuredIdx ? ' ★' : ''}`;
+    const colName = `Column ${idx + 1}${idx === featuredIdx ? ' ★' : ''}`;
     /* U5 — 칼럼 하나가 두 절로 갈린다: 행 편집(Content) · 색 넷(Fill). 칼럼 이름 줄이 두 절에서 무리를 나눈다. */
     return { content: `
       <div data-sec-item>
@@ -99,17 +99,17 @@ export function showComparisonProperties(block) {
           ${canDelete ? `<button type="button" class="prop-icon-btn cmp-col-del" data-col="${idx}" title="삭제" aria-label="삭제" style="margin-left:auto;">−</button>` : ''}
         </div>
         <div>${rowInputs}</div>
-        <button class="prop-btn cmp-row-add" data-col="${idx}" style="width:100%;margin-top:6px;">+ 행 추가</button>
+        <button class="prop-btn cmp-row-add" data-col="${idx}" style="width:100%;margin-top:6px;">+ Add row</button>
       </div>`,
       fill: `
         <div class="prop-row"><span class="prop-label">${colName}</span></div>
-        <div class="prop-color-row"><span class="prop-label">헤더 배경</span>${colorFieldHTML({ idPrefix: 'cmp-c' + idx + 'HdBg', hex: hdBgVal })}</div>
-        <div class="prop-color-row"><span class="prop-label">헤더 글자</span>${colorFieldHTML({ idPrefix: 'cmp-c' + idx + 'HdText', hex: hdTextVal })}</div>
+        <div class="prop-color-row"><span class="prop-label">Header fill</span>${colorFieldHTML({ idPrefix: 'cmp-c' + idx + 'HdBg', hex: hdBgVal })}</div>
+        <div class="prop-color-row"><span class="prop-label">Header text color</span>${colorFieldHTML({ idPrefix: 'cmp-c' + idx + 'HdText', hex: hdTextVal })}</div>
         <div class="prop-color-row--aux">
-          <button class="prop-align-btn prop-align-btn--aux cmp-hd-color-clear" data-col="${idx}" title="헤더 색 초기화 — 칼럼 색을 따른다">초기화</button>
+          <button class="prop-align-btn prop-align-btn--aux cmp-hd-color-clear" data-col="${idx}" title="헤더 색 초기화 — 칼럼 색을 따른다">Reset</button>
         </div>
-        <div class="prop-color-row"><span class="prop-label">배경</span>${colorFieldHTML({ idPrefix: 'cmp-c' + idx + 'Bg', hex: bgIsGrad ? '#ffffff' : bgVal, gradientCss: bgIsGrad ? bgVal : '' })}</div>
-        <div class="prop-color-row"><span class="prop-label">텍스트</span>${colorFieldHTML({ idPrefix: 'cmp-c' + idx + 'Text', hex: textVal })}</div>` };
+        <div class="prop-color-row"><span class="prop-label">Fill</span>${colorFieldHTML({ idPrefix: 'cmp-c' + idx + 'Bg', hex: bgIsGrad ? '#ffffff' : bgVal, gradientCss: bgIsGrad ? bgVal : '' })}</div>
+        <div class="prop-color-row"><span class="prop-label">Text color</span>${colorFieldHTML({ idPrefix: 'cmp-c' + idx + 'Text', hex: textVal })}</div>` };
   };
 
   /* ★1012t1D3 — 캔버스에서 «이미지 칸»을 골랐으면(2번째 클릭 · block-drag.js) 블럭 헤더 «바로 아래»에 「Image」 절.
@@ -124,15 +124,15 @@ export function showComparisonProperties(block) {
     return `
     <div id="cmp-img-section">
       <div class="prop-row">
-        <button id="cmp-img-pick-btn" class="prop-btn-full">${_actRow.imgSrc ? '이미지 교체…' : '이미지 선택…'}</button>
+        <button id="cmp-img-pick-btn" class="prop-btn-full">${_actRow.imgSrc ? 'Replace image…' : 'Choose image…'}</button>
       </div>
       <div class="prop-align-group" id="cmp-img-fit-group">
-        <button class="prop-align-btn${fit === 'cover' ? ' active' : ''}" data-fit="cover">꽉 채우기</button>
-        <button class="prop-align-btn${fit === 'contain' ? ' active' : ''}" data-fit="contain">원본 비율</button>
+        <button class="prop-align-btn${fit === 'cover' ? ' active' : ''}" data-fit="cover">Fill</button>
+        <button class="prop-align-btn${fit === 'contain' ? ' active' : ''}" data-fit="contain">Fit</button>
       </div>
-      ${/* std128 W5 — 표준 슬롯 숫자(옛 슬라이더 cmp-img-scale 걷음 · 숫자 칸 id·범위 무변) */ layoutSlotNumberHTML({ id: 'cmp-img-scale-num', label: '확대 %', min: 100, max: 400, step: 5, value: sc })}
+      ${/* std128 W5 — 표준 슬롯 숫자(옛 슬라이더 cmp-img-scale 걷음 · 숫자 칸 id·범위 무변) */ layoutSlotNumberHTML({ id: 'cmp-img-scale-num', label: 'Image scale', min: 100, max: 400, step: 5, value: sc })}
       <div class="prop-row">
-        <button id="cmp-img-pos-reset" class="prop-btn-full" title="위치·확대를 처음(가운데 · 100%)으로">위치 초기화</button>
+        <button id="cmp-img-pos-reset" class="prop-btn-full" title="위치·확대를 처음(가운데 · 100%)으로">Reset position</button>
       </div>
     </div>`;
   })() : '';
@@ -143,7 +143,7 @@ export function showComparisonProperties(block) {
   const redactSection = (imgSection && _actRow.imgSrc)
     ? redactSectionHTML({ idPrefix: 'cmp-cell', value: normalizeRedact(_actRow.redact) })
         .replace(/<div class="prop-section" (id="[^"]*")>\s*<div class="prop-section-title">[^<]*<\/div>/, '<div $1>')
-        .replace(/<span class="prop-label">[^<]*<\/span>(\s*<input type="range" class="prop-slider" id="cmp-cell-redact-slider")/, '<span class="prop-label">블러</span>$1') : '';   // FIND-BY-TEXT B: 라벨 글 대신 뒤 슬라이더 id 로 찾음
+        .replace(/<span class="prop-label">[^<]*<\/span>(\s*<input type="range" class="prop-slider" id="cmp-cell-redact-slider")/, '<span class="prop-label">Blur</span>$1') : '';   // FIND-BY-TEXT B: 라벨 글 대신 뒤 슬라이더 id 로 찾음
 
   // ★flex:1 은 basis 0 이라 «축소»가 아니라 «균등분배»를 한다 — 칼럼이 «6개 이상»이면 각자 몫이
   //   글자보다 좁아져 「칼럼 N」이 잘린다(comparison-block.js:480 이 상한을 8 로 허용한다).
@@ -162,10 +162,10 @@ export function showComparisonProperties(block) {
   const _capOk = _cellRows.length === 1 && _allImg && !cmpCapShown(_cellRows[0]);   // 리뷰 ① — 숨은 옛 글 칸에도 단추(보이는 아래 글이 없을 때)
   const cellSection = _cellRows.length ? `
       <div id="cmp-cell-section">
-        <div class="prop-row"><span class="prop-label">Cell · ${_cellRows.length}칸</span></div>
-        <div class="prop-row"><button id="cmp-cell-img-add" class="prop-btn-full">${_allImg && _cellRows.length === 1 ? '그림 바꾸기…' : _cellRows.length === 1 ? '그림 넣기…' : '그림 칸으로'}</button></div>
-        <div class="prop-row"><button id="cmp-cell-img-del" class="prop-btn-full"${_anyImg ? '' : ' disabled'}>그림 빼기</button></div>
-        ${_capOk ? '<div class="prop-row"><button id="cmp-cell-cap" class="prop-btn-full">그림 아래 글 쓰기</button></div>' : ''}
+        <div class="prop-row"><span class="prop-label">${_cellRows.length === 1 ? 'Cell' : 'Cells'} · ${_cellRows.length}</span></div>
+        <div class="prop-row"><button id="cmp-cell-img-add" class="prop-btn-full">${_allImg && _cellRows.length === 1 ? 'Replace image…' : _cellRows.length === 1 ? 'Add image…' : 'Make image cells'}</button></div>
+        <div class="prop-row"><button id="cmp-cell-img-del" class="prop-btn-full"${_anyImg ? '' : ' disabled'}>Remove image</button></div>
+        ${_capOk ? '<div class="prop-row"><button id="cmp-cell-cap" class="prop-btn-full">Add caption</button></div>' : ''}
       </div>` : '';
   /* ══ B안 B2 — 칸 판(고른 칸 1개 이상): Typography·Fill 절 «내용»을 칸 판으로(절 순서·이름 무변 · 블럭만 고름 = 지금 패널 그대로).
      값 섞임 = 표준 부품의 «Mix»(FigCraft «Mixed» a11y.rs:907) · 글 서식은 글 칸만 · 섞이면(글+그림) 공통 = Fill(칸 바탕) + 종류 한 줄. */
@@ -184,15 +184,15 @@ export function showComparisonProperties(block) {
       sizePh: _fk.fontSize?.eff || String(parseInt(d.rowFont) || 18),   /* 같으면 보이는 크기(강조 칼럼 22 등)를 흐리게 · 섞이면 위 mix 가 «Mix» */ lhPh: _fk.lineHeight?.mixed ? 'Mix' : '', lsPh: _fk.letterSpacing?.mixed ? 'Mix' : '',
       mix: { fontSize: { mixed: !!_fk.fontSize?.mixed }, fontWeight: { mixed: !!_fk.fontWeight?.mixed }, color: { mixed: !!_fk.textColor?.mixed } },
     })}
-      <div class="prop-row"><span class="prop-label">가로</span><div class="prop-align-group" id="cmpc-halign">${[['left', '왼쪽'], ['center', '가운데'], ['right', '오른쪽']].map(([v, t]) => `<button class="prop-align-btn${!_fk.textAlign?.mixed && (_fv('textAlign') || 'center') === v ? ' active' : ''}" data-ha="${v}">${t}</button>`).join('')}</div></div>
-      <div class="prop-row"><span class="prop-label">세로</span><div class="prop-align-group" id="cmpc-valign">${[['top', '위'], ['middle', '가운데'], ['bottom', '아래']].map(([v, t]) => `<button class="prop-align-btn${!_fk.cellVAlign?.mixed && (_fv('cellVAlign') || 'middle') === v ? ' active' : ''}" data-va="${v}">${t}</button>`).join('')}</div></div>
-      <div class="prop-color-row"><span class="prop-label">글자색</span>${colorFieldHTML({ idPrefix: 'cmpc-text', hex: _fv('textColor') || panelRenderedColor(block.querySelector(`.cmp-row[data-col-idx="${_cells[0].colIdx}"][data-row-idx="${_cells[0].rowIdx}"]`), 'color') || '#1a1a1a' })}</div>` : '';
+      <div class="prop-row"><span class="prop-label">Horizontal align</span><div class="prop-align-group" id="cmpc-halign">${[['left', 'Left'], ['center', 'Center'], ['right', 'Right']].map(([v, t]) => `<button class="prop-align-btn${!_fk.textAlign?.mixed && (_fv('textAlign') || 'center') === v ? ' active' : ''}" data-ha="${v}">${t}</button>`).join('')}</div></div>
+      <div class="prop-row"><span class="prop-label">Vertical align</span><div class="prop-align-group" id="cmpc-valign">${[['top', 'Top'], ['middle', 'Middle'], ['bottom', 'Bottom']].map(([v, t]) => `<button class="prop-align-btn${!_fk.cellVAlign?.mixed && (_fv('cellVAlign') || 'middle') === v ? ' active' : ''}" data-va="${v}">${t}</button>`).join('')}</div></div>
+      <div class="prop-color-row"><span class="prop-label">Text color</span>${colorFieldHTML({ idPrefix: 'cmpc-text', hex: _fv('textColor') || panelRenderedColor(block.querySelector(`.cmp-row[data-col-idx="${_cells[0].colIdx}"][data-row-idx="${_cells[0].rowIdx}"]`), 'color') || '#1a1a1a' })}</div>` : '';
   const _imgBgRow = `<div class="prop-color-row"><span class="prop-label" title="Image background color — fills the space around a fitted image (none = transparent)">Image background</span>${colorFieldHTML({ idPrefix: 'cmp-imgbg-color', hex: block.dataset.imgBg || '#ffffff', empty: !block.dataset.imgBg, label: 'Image background color' })}</div>${block.dataset.imgBg ? `<div class="prop-color-row--aux"><button class="prop-align-btn prop-align-btn--aux" id="cmp-imgbg-color-clear" title="No color (transparent)" aria-label="Clear image background color">✕</button></div>` : ''}`;   // 243행 덧 — ✕ = 제 줄(.prop-color-row--aux · 같은 줄이면 알파 든 칸이 안 줄어 1440 창 밖)   // #243 그림 칸 뒷배경 색(블럭 하나 · 키 imgBg · 기본 없음)
   const cellFill = _fmt && _fmt.nText > 0 ? `
-      ${_fmt.nImg ? `<div class="prop-row"><span class="prop-label" id="cmpc-kinds">글 칸 ${_fmt.nText} · 그림 칸 ${_fmt.nImg} — 바탕은 글 칸만</span></div>` : ''}
+      ${_fmt.nImg ? `<div class="prop-row"><span class="prop-label" id="cmpc-kinds">Text cells ${_fmt.nText} · Image cells ${_fmt.nImg} — fill applies to text cells only</span></div>` : ''}
       ${/* C7 13320(현빈 · 지디 · 탑) — 손짠 «칸 바탕» 줄 → 공용 칠 줄(fillSectionHTML · 칸 id cmpc-bg·배선 무변 · 눈 = 곧 지원 · − 막힘) */ ''}${fillSectionHTML({ prefix: 'cmpc-fill', std: true, removeWhy: '칸 바탕은 지울 수 없어요 — 색을 바꾸세요', colorHtml: colorFieldHTML({ idPrefix: 'cmpc-bg', hex: _fv('cellBg') || panelRenderedColor(block.querySelector(`.cmp-row[data-col-idx="${_cells[0].colIdx}"][data-row-idx="${_cells[0].rowIdx}"]`), 'backgroundColor') || '#ffffff' }) })}` : '';
   const featBtns = cols.map((c, i) =>
-    `<button class="prop-align-btn${i === featuredIdx ? ' active' : ''}" data-feat="${i}" style="flex:1 0 auto;">칼럼 ${i + 1}</button>`).join('');
+    `<button class="prop-align-btn${i === featuredIdx ? ' active' : ''}" data-feat="${i}" style="flex:1 0 auto;">Column ${i + 1}</button>`).join('');
 
   const colParts = cols.map((c, i) => colSection(c, i));
   const _f6 = compTabInScope(block), _fd = _f6 ? { fold: 'open' } : {};   // ⑥ F6-a — 묶음 깃발 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄) · 끔 = 옛 바이트
@@ -206,8 +206,8 @@ export function showComparisonProperties(block) {
     /* 옛 「강조 칼럼 (떠보이는 쪽)」 한 절 → 소유 절로 나눔(§2-1 플로팅 토글 ∈ 위치) */
     sections: [
       sec('content', `${imgSection}
-      <button class="prop-btn" id="cmp-col-add" style="width:100%;margin-bottom:6px;">+ 칼럼 추가</button>
-      ${colParts.map(x => x.content).join('')}${cellTypo ? '' : _typoSize('cmp-rfont', '내용', parseInt(d.rowFont) || 18, 10, 40)}`),   // ★C7 13320·13073 T1 — 둘째 글 크기(내용) = Component Content 끝 · 공용 크기 칸 그대로(id cmp-rfont-size-number · 키 rowFont 무변) · 칸 고른 때(cellTypo)는 옛 그대로
+      <button class="prop-btn" id="cmp-col-add" style="width:100%;margin-bottom:6px;">+ Add column</button>
+      ${colParts.map(x => x.content).join('')}${cellTypo ? '' : _typoSize('cmp-rfont', 'Content text size', parseInt(d.rowFont) || 18, 10, 40)}`),   // ★C7 13320·13073 T1 — 둘째 글 크기(내용) = Component Content 끝 · 공용 크기 칸 그대로(id cmp-rfont-size-number · 키 rowFont 무변) · 칸 고른 때(cellTypo)는 옛 그대로
       // 띄우기 토글 = Position 절 머리 손잡이(안 띄웠으면 머리만 남는다) · 공용 X/Y 줄 라벨은 U0b 가 「X / Y」로 고쳤다(걷기 불필요)
       // std128 W5 — 표준 Position(몸 = positionSectionHTML · 머리 = [슬라이드 막힘][IAL] positionHeadToolsHTML · IAL id cmp-float-toggle 그대로 · 회전 없음)
       sec('position', positionSectionHTML({ prefix: 'cmp', flowAlign6: compTabInScope(block), posEl: block }), {
@@ -215,19 +215,19 @@ export function showComparisonProperties(block) {
       }),
       /* ★표준 Layout L3·L4(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 옛 cmp-ovl/rowh/rowgap/padx/pady 슬라이더 걷음 · 숫자 칸 id·키·범위 무변
          겹침·행 높이 = 블럭 슬롯 숫자(layoutSlotNumberHTML) · 행 간격 = Gap 슬롯 · 패딩 = 축마다 제 상한(좌우 160 · 상하 80) */
-      sec('layout', `${layoutSlotNumberHTML({ id: 'cmp-ovl-num', label: '겹침', min: 0, max: 80, value: _num(d.overlap, 32) })}${layoutSlotNumberHTML({ id: 'cmp-rowh-num', label: '행 높이', min: 24, max: 140, value: parseInt(d.rowH) || 64 })}${layoutGapSlotHTML({ id: 'cmp-rowgap-num', value: _num(d.rowGap, 8), min: 0, max: 40 })}`),
+      sec('layout', `${layoutSlotNumberHTML({ id: 'cmp-ovl-num', label: 'Overlap', min: 0, max: 80, value: _num(d.overlap, 32) })}${layoutSlotNumberHTML({ id: 'cmp-rowh-num', label: 'Row height', min: 24, max: 140, value: parseInt(d.rowH) || 64 })}${layoutGapSlotHTML({ id: 'cmp-rowgap-num', value: _num(d.rowGap, 8), min: 0, max: 40 })}`),
       sec('padding', layoutPadSlotHTML({ xId: 'cmp-padx-num', yId: 'cmp-pady-num', x: parseInt(d.padX) || 0, y: parseInt(d.padY) || 0, xMax: 160, yMax: 80 })),
       sec('appearance', `
       ${appearanceSectionHTML({ prefix: 'cmp', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'cmp-rad-num', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: _num(d.radius, 20), max: 40 }, std366: _f6 })}${redactSection}`, { ..._fd, headTools: appearanceHeadToolsHTML({ prefix: 'cmp' }) }),   /* ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 */
       /* std128 W5 — 표준 Typography 크기칸 둘(그래프 _typoSize 선례 · 부위 이름 = 칸 위 field-label · 옛 슬라이더 쌍 걷음 · 숫자 칸 id = <p>-size-number 부품 계약 · 키 titleFont/rowFont 그대로) */
-      cellTypo ? sec('typography', cellTypo, _fd) : sec('typography', `${_typoSize('cmp-tfont', '제목', parseInt(d.titleFont) || 26, 12, 56)}`, _fd),
+      cellTypo ? sec('typography', cellTypo, _fd) : sec('typography', `${_typoSize('cmp-tfont', 'Title size', parseInt(d.titleFont) || 26, 12, 56)}`, _fd),
       sec('fill', (cellFill || '') + _imgBgRow + (cellFill ? '' : (_f6 ? fillSectionHTML({ prefix: 'cmp-fill', std: true, dimAllWhy: '비교표는 칸마다 색을 Component «Column Colors» 에서 정해요' }) : '')), _fd),   // 블럭 Fill(칸 안 고름) = 블럭 칠 키 없음(칼럼마다 색 = Component «Column Colors») → f6 = 통째 흐림+까닭(공용 dimAllWhy · id 0·키 0) · 머리 = _fd 공용 접기(⑥ 다른 절과 같음) · 끔 = 옛 바이트(절 안 그림)
       /* C7 13320 — 칼럼마다 색 넷(헤더 배경·헤더 글자·배경·텍스트) = 비교표 칼럼에만 있는 손짠 칸 → Component(special 「Column Colors」 · 마크업·id cmp-cN*·배선 무변 · 자리만 · 칸 고름 땐 옛처럼 안 보임) */
       sec('special', cellFill ? '' : colParts.map(x => x.fill).join(''), { title: 'Column Colors' }),
       // 옛 「강조 칼럼 (떠보이는 쪽)」 — 어느 칼럼을 띄울지 ＋ 얼마나
       sec('special', `${cellSection}
       <div class="prop-align-group" id="cmp-feat-group" style="display:flex;gap:4px;flex-wrap:wrap;">${featBtns}</div>
-      ${/* std128 W5 — 표준 슬롯 숫자(옛 슬라이더 cmp-scale 걷음 · 소수 눈금 0.05 · 숫자 칸 id·범위 무변) */ layoutSlotNumberHTML({ id: 'cmp-scale-num', label: '강조 크기', min: 1, max: 1.5, step: 0.05, value: parseFloat(d.featScale) || 1.2, unit: '×' })}`, { title: 'Featured' }),
+      ${/* std128 W5 — 표준 슬롯 숫자(옛 슬라이더 cmp-scale 걷음 · 소수 눈금 0.05 · 숫자 칸 id·범위 무변) */ layoutSlotNumberHTML({ id: 'cmp-scale-num', label: 'Highlight scale', min: 1, max: 1.5, step: 0.05, value: parseFloat(d.featScale) || 1.2, unit: '×' })}`, { title: 'Featured' }),
     ],
   });
 
