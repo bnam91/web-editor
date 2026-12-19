@@ -1178,8 +1178,8 @@ function _renderAutoPanel(ss) {
 
   // 코너
   wireAppearanceSection({ radius: { numberId: 'ss-radius-num', max: ss.dataset.sldCell === '1' ? 80 : Infinity, scrubMax: ss.dataset.sldCell === '1' ? 80 : _rMax,   // 지디 ⓒ(#307↔#246) — 쳐 넣는 값·저장 = 상한 없음(#307 · Figma · 그림은 CSS 가 짧은 변 반에서 멈춤) · 끌기(문지르기·캔버스 손잡이) 끝 = _rMax(#246 · 에셋과 같은 자) · 슬라이드 칸만 옛 80
- apply: (v) => { ss.dataset.radius = v; ss.style.borderRadius = v + 'px'; },
-      corners: { read: () => readCorners(ss.dataset, 'radius', ss.dataset.radius), apply: (a) => { writeCorners(ss.dataset, 'radius', a); writeStyleCorners(ss, a, parseInt(ss.dataset.radius) || 0); } } },   // style = 넷 다를 때만 네 값(인라인 없던 프레임에 새로 안 씀)
+ apply: (v) => { ss.dataset.radius = v; ss.style.borderRadius = v + 'px'; const _ct = document.getElementById('ss-clip-toggle'); if (_ct) _ct.checked = clipsContent(ss); },
+      corners: { read: () => readCorners(ss.dataset, 'radius', ss.dataset.radius), apply: (a) => { writeCorners(ss.dataset, 'radius', a); writeStyleCorners(ss, a, parseInt(ss.dataset.radius) || 0); const _ct = document.getElementById('ss-clip-toggle'); if (_ct) _ct.checked = clipsContent(ss); } } },   // style = 넷 다를 때만 네 값(인라인 없던 프레임에 새로 안 씀)
     op: { numberId: 'ss-opacity', apply: (v) => window.setBlockOpacity?.(ss, v) } });   // A4 Opacity — 계약(갈래 E) 없으면 그리기 0
 
   // 높이
