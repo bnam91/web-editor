@@ -67,6 +67,7 @@ const SC = [['28', (p) => openBlock(p, 'addFrameBlock()', 'frame-block'), '#ss-a
   ['48', (p) => openBlock(p, 'addBannerBlock()', 'frame-block'), null], ['55', (p) => openBlock(p, 'addDuoBlock()', 'grid-block'), null],
   ['ng', (p) => openNg(p, false), '#ss-align-group'], ['ngc', (p) => openNg(p, true), '#ss-align-group'], ['group', (p) => openWrap(p, 'group'), '#ss-align-group'], ['shape', (p) => openWrap(p, 'shape'), '#ss-align-group']];
 const POS = '#panel-right .prop-section[data-sec="position"]';
+const WHY289 = "Can't change when the block has no text";   // #289 공용 흐림 까닭(_helpers.js ALIGN_TEXT_NOTEXT_WHY)
 const read = (page, same) => page.evaluate(([POS, same]) => { const vis = (e) => !!e && !!e.getClientRects().length;
   const P = document.querySelector(POS), L = document.querySelector('#panel-right .prop-section[data-sec="layout"]');
   const rows = P ? [...P.querySelectorAll('[data-float-align-row]')].filter(vis) : [], row = rows[0];
@@ -90,7 +91,7 @@ for (const [n, open, same] of SC) {
     const r = await read(page, same);
     expect(r.pos, `[전제] ${n} Position 절`).toBe(true);
     expect.soft({ rows: r.rows, inner: r.inner, btns: r.btns }, `★${n} T1 정렬 줄 하나 · 여섯 단추 · inner 0`).toEqual({ rows: 1, inner: 0, btns: 6 });
-    if (n === 'ngc') expect.soft({ tg: r.tg, last: r.chainLast, dis: r.chainDis }, '★ngc T6 토글 0 · 줄 = 자식 정렬 · 사슬 줄 끝 · 산(15551)').toEqual({ tg: false, last: true, dis: null });
+    if (n === 'ngc') expect.soft({ tg: r.tg, last: r.chainLast, dis: r.chainDis, why: r.chainTitle === WHY289 }, '★ngc T6 토글 0 · 줄 = 자식 정렬 · 사슬 줄 끝 · 흐림+까닭(직속 글 0)').toEqual({ tg: false, last: true, dis: 'true', why: true });   // ★기대 바뀜(#289 지디 판 «#287 직계만» · 탑 261219 · s0fill 32c2d14a1 · 직속 글 0 = 사슬 닿을 글 없음)
     else {
       expect.soft(r.tg, `★${n} T2 줄 끝 토글 [data-align-target]`).toBe(true);
       expect.soft({ self: r.self, child: r.child?.pressed ?? null }, `★${n} T2 단추 하나(child) · 기본 끔 = 나(#302 뜻 바뀜 · 옛 = self 켜짐 단추 둘)`).toEqual({ self: null, child: 'false' });
@@ -112,7 +113,9 @@ for (const [n, open, same] of SC) {
   test(`T4a ${n} — child 모드 가로 오른 한 번 = 옛 inner 가로 오른 같은 값(세로 무변) · 켜짐 = 그 칸 · ⌘Z 한 번 = 되돌림`, async ({ page }) => {
     await open(page); await rpTab(page, 'design'); await raf(page);
     if (!(await toChild(page))) return;
-    expect.soft((await read(page, same)).chainDis === 'true', `★${n} T3 child 모드(ngc = 늘) = 사슬 산`).toBe(false);
+    const r3 = await read(page, same);
+    if (n === 'group') expect.soft(r3.chainDis === 'true', `★${n} T3 child 모드 = 사슬 산(직속 글 2)`).toBe(false);
+    else expect.soft({ dis: r3.chainDis, why: r3.chainTitle === WHY289 }, `★${n} T3 child 모드 = 사슬 흐림+까닭(직속 글 0)`).toEqual({ dis: 'true', why: true });   // ★기대 바뀜(#289 지디 판 «#287 직계만» · 탑 261219 · s0fill 32c2d14a1 · 직속 글 0 = 사슬 닿을 글 없음) · 48 배너 글 = 속 stack 프레임 안(직속 아님)
     const s0 = await blockState(page);
     expect(await mclick(page, rowBtn('r')), `[전제] ${n} 줄 가로 오른 단추`).toBe(true); await raf(page);
     const s1 = await blockState(page);
@@ -193,7 +196,7 @@ test('T7 28 overlay 프레임(IAL 진짜 누름 · data-overlay-block) — 토�
   await rpTab(page, 'design'); await raf(page);
   const r = await read(page, '#ss-align-group');
   expect.soft({ rows: r.rows, inner: r.inner }, '★T7 떠 있는 프레임 정렬 줄 하나 · inner 0').toEqual({ rows: 1, inner: 0 });
-  expect.soft({ tg: r.tg, last: r.chainLast, dis: r.chainDis }, '★T7 토글 0 · 줄 = 자식 정렬 · 사슬 줄 끝 · 산(15551)').toEqual({ tg: false, last: true, dis: null });
+  expect.soft({ tg: r.tg, last: r.chainLast, dis: r.chainDis, why: r.chainTitle === WHY289 }, '★T7 토글 0 · 줄 = 자식 정렬 · 사슬 줄 끝 · 흐림+까닭(직속 글 0)').toEqual({ tg: false, last: true, dis: 'true', why: true });   // ★기대 바뀜(#289 지디 판 «#287 직계만» · 탑 261219 · s0fill 32c2d14a1 · 직속 글 0 = 사슬 닿을 글 없음)
 });
 
 /* T8 지디 OK 덧(261214) — 토글 유지: 48 Banner02 · 떠 있는 옛 그리드 29 / 토글 0: 자유배치 프레임 안의 프레임 · 슬라이드 칸 */
@@ -248,7 +251,7 @@ for (const [n, open, keep] of T8) {
         return;
       }
       expect.soft(r.rows, `★${n} T8 정렬 줄 있음(빈 통과 0 · 네갭 ①)`).toBeGreaterThan(0);
-      expect.soft({ rows: r.rows, inner: r.inner, last: r.chainLast, dis: r.chainDis }, `★${n} T8 줄 하나 = 자식 · 사슬 줄 끝 · 산`).toEqual({ rows: 1, inner: 0, last: true, dis: null });
+      expect.soft({ rows: r.rows, inner: r.inner, last: r.chainLast, dis: r.chainDis, why: r.chainTitle === WHY289 }, `★${n} T8 줄 하나 = 자식 · 사슬 줄 끝 · 흐림+까닭(직속 글 0)`).toEqual({ rows: 1, inner: 0, last: true, dis: 'true', why: true })   // ★기대 바뀜(#289 지디 판 «#287 직계만» · 탑 261219 · s0fill 32c2d14a1 · 직속 글 0 = 사슬 닿을 글 없음);
     }
   });
 }
