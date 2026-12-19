@@ -18,7 +18,8 @@ test('#239 말풍선 줌 191% — 꼬리·몸 맞닿는 줄 밝은 실금 0', as
   const errs = await openBlock(page, "addSpeechBubbleBlock('left')", 'text-block'); await raf(page);
   await page.evaluate(() => window.applyZoom(100)); await waitZoomSettled(page, 100).catch(() => {});   /* v3(261219 · 인텔 바탕 판 바이트 빨): 처음 줌이 100 아니면 저장 비교가 줌 탓으로 갈림 → 같은 줌에서 앞뒤 잼 */
   /* v6(지디 GO 261219): 지킴 = 옛 말풍선 블럭 outerHTML 무변 + 꼬리 bbox 무변(줌 오감 · 제목 글 블럭 style 다시 씀은 말풍선 손 0 → 판 밖) */
-  const bub = () => page.evaluate(() => { window.deselectAll(); const b = window.__gT, t = b.querySelector('.tb-bubble-tail').getBoundingClientRect(), o = b.getBoundingClientRect(); return { html: b.outerHTML.replace(/\s(selected|item-selected)\b/g, ''), tail: [t.left - o.left, t.top - o.top, t.width, t.height].map((v) => Math.round(v * 10) / 10) }; });
+  const bub = () => page.evaluate(() => { window.deselectAll(); const b = window.__gT, t = b.querySelector('.tb-bubble-tail').getBoundingClientRect(), o = b.getBoundingClientRect(); const k = b.cloneNode(true); [k, ...k.querySelectorAll('[style]')].forEach((e) => e.hasAttribute?.('style') && e.setAttribute('style', e.style.cssText));   /* v7: style 글 = 브라우저 정규형(cssText)으로 맞춰 잼 — 줌 길이 «font-family:'Pretendard',sans-serif» → «font-family: Pretendard, sans-serif;» 다시 씀(바탕 판 · 뜻 같음) */
+    return { html: k.outerHTML.replace(/\s(selected|item-selected)\b/g, ''), tail: [t.left - o.left, t.top - o.top, t.width, t.height].map((v) => Math.round(v * 10) / 10) }; });
   const s0 = await bub();
   await page.evaluate(() => { window.deselectAll(); window.applyZoom(191); });
   await waitZoomSettled(page, 191).catch(() => {});
