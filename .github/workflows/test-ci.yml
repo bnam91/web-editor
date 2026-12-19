@@ -58,6 +58,7 @@ jobs:
           GOYA_TEST_JUNIT: ${{ runner.temp }}/unit-${{ matrix.shard }}.xml
         run: |
           git log --oneline -1; git rev-parse --short=12 origin/main; git describe --tags --abbrev=0 origin/main || true
+          echo "TMP-TAGS describe-match: $(git describe --tags --match 'v[0-9]*' origin/main 2>&1)"; echo "TMP-TAGS merged-main: $(git tag --merged origin/main --sort=-v:refname | head -3 | tr '\n' ' ')"; echo "TMP-TAGS merged-HEAD: $(git tag --merged HEAD --sort=-v:refname | head -3 | tr '\n' ' ')"; echo "TMP-TAGS hf: $(git tag -l 'v0.9.15*' | tr '\n' ' ') @ $(git rev-parse --short v0.9.15-hf.1^{commit} 2>&1)"   # 임시(지디 261219 · 한 판 뒤 걷음)
           node --version
           npm test
       - if: always()
@@ -78,6 +79,9 @@ jobs:
         shard: ${{ fromJSON(needs.plan.outputs.dom_shards) }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
