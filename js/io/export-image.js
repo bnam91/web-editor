@@ -470,6 +470,27 @@ export function renderComponentsInClone(clone) {
   clone.getBoundingClientRect();
 }
 
+/* 331 R2 — html2canvas 갈래 사변형 굽기: full = 몸 그대로 찍은 판 · render = 같은 옵션으로 다시 찍기.
+   몸(사변형)만 opacity 0 으로 찍은 밑판 위에 full 을 몸 상자 × polygon % 로 잘라 얹는다(몸 위에 겹친 것도 full 에 이미 있음). */
+async function _bakeQuadClipsH2C(clone, quads, full, k, render) {
+  const C = clone.getBoundingClientRect();
+  const boxes = quads.map((e) => { const r = e.getBoundingClientRect();
+    return { x: (r.left - C.left) * k, y: (r.top - C.top) * k, w: r.width * k, h: r.height * k,
+      q: [...e.style.clipPath.matchAll(/(-?[\d.]+)%\s+(-?[\d.]+)%/g)].map((m) => [+m[1] / 100, +m[2] / 100]) }; });
+  const prev = quads.map((e) => [e.style.getPropertyValue('opacity'), e.style.getPropertyPriority('opacity')]);
+  quads.forEach((e) => e.style.setProperty('opacity', '0', 'important'));
+  let base;
+  try { base = await render(); } finally { quads.forEach((e, i) => { if (prev[i][0]) e.style.setProperty('opacity', prev[i][0], prev[i][1]); else e.style.removeProperty('opacity'); }); }
+  const g = base.getContext('2d');
+  for (const b of boxes) {
+    if (b.q.length < 3) continue;
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.beginPath();   // html2canvas 가 남긴 변환(클론 top:-99999 옮김·배율)을 걷고 캔버스 px 로
+    b.q.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](b.x + x * b.w, b.y + y * b.h));
+    g.closePath(); g.clip(); g.drawImage(full, 0, 0); g.restore();
+  }
+  return base;
+}
+
 /** export/truth 공용 — 이 클론이 native(CDP) 캡처 대상인가. */
 export function isNativeCapture(opts) {
   return !(opts && opts.forceH2C) && !!window.electronAPI?.captureSection;
@@ -566,7 +587,7 @@ export async function captureCloneToCanvas(clone, w, bgColor, useNative, liveSec
     try { prepFxShadowsForH2C(clone); } catch (e) { console.warn('[export] 배열 그림자 손질 실패:', e); }   /* t13B-05 — Inner inset·도형 Drop 밖 */
     const _to2 = await _waitImagesReady(clone);
     const _miss2 = await _countMissingImages(clone);
-    const _h2c = await html2canvas(clone, {
+    const _h2cOpts = {
       scale: k,
       useCORS: true,
       backgroundColor: bgColor,
@@ -574,7 +595,12 @@ export async function captureCloneToCanvas(clone, w, bgColor, useNative, liveSec
       /* 227 — html2canvas 는 문서 «전체»를 iframe 에 복제한다(아이맥 섹션 9 장면: 복제 1.86~1.89초 = 찍기의 98%). 썸네일 _skipOutsideClone(save-load · J159C)과 같은 규칙:
          body 바로 밑은 찍을 클론(이 든 갈래)만 · ⛔STYLE·LINK 는 남긴다 ⇒ 복제 ≈0.22초. */
       ...(opts?.skipOutside ? { ignoreElements: (el) => el.parentElement === document.body && el !== clone && !el.contains(clone) && el.tagName !== 'STYLE' && el.tagName !== 'LINK' } : {}),
-    });
+    };
+    let _h2c = await html2canvas(clone, _h2cOpts);
+    /* 331 R2 — 모양 바꾼(사변형) 몸 = 인라인 clip-path polygon 인데 html2canvas 는 clip-path 를 «무시»(위 슬라이드 134 와 같은 병) → 네모로 찍힌다.
+       ⇒ 사변형이 있을 때만: 그 몸들을 opacity 0 으로 한 판 더 찍고(밑바탕), 그 위에 첫 판을 사변형 꼴로 잘라 얹는다 = 화면과 같음. 없으면 옛 길 그대로(판 하나). */
+    const _quads = [...clone.querySelectorAll('.asset-block, .shape-block')].filter((e) => /^polygon\(/.test(e.style.clipPath || ''));
+    if (_quads.length) _h2c = await _bakeQuadClipsH2C(clone, _quads, _h2c, k, () => html2canvas(clone, _h2cOpts));
     return { canvas: _lockYtThumb(_h2c, w, bgColor, clone), imgTimedOut: _to2, native: false, imgMissing: _miss2 };
 }
 
