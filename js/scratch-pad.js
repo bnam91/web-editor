@@ -1506,6 +1506,7 @@ function _createItem(src, x, y, w = 220, idArg, gArg, linkDyArg, fxArg, ocrArg) 
       else console.warn('[scratch] E95 restore fallback — geomBefore 에 id 없음, 지금 자리로 되살림:', item.id);
       // 이미지 자연 비율 (insert/append 케이스용)
       const imgEl = item.el.querySelector('img');
+      if (imgEl && !imgEl.naturalWidth) await imgEl.decode?.().catch(() => {});   // #245 첫 놓기(미카사3) — 막 보낸 장은 그림 풀기 전이라 0 → 받는 쪽이 기본 높이로 가운데를 셌다(세로 −102)
       const natW = imgEl?.naturalWidth || 0;
       const natH = imgEl?.naturalHeight || 0;
 
