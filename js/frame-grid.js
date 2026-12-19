@@ -1693,14 +1693,14 @@ export function frameToGridOk(ss) {
 }
 export function frameToGrid(ss, dir) {
   if (!frameToGridOk(ss)) return false;
-  const free = ss.dataset.freeLayout === 'true', up = dir === 'up';
+  const free = ss.dataset.freeLayout === 'true', right = dir === 'right';   /* #245 현빈 피드백 — ＋ = 아래(행) · 우측(열) · 위 ＋ 걷음 */
   const cs = getComputedStyle(ss);
   const innerW = Math.round(ss.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
   const innerH = Math.max(FRAME_GRID_CELL_MIN_H, Math.round(ss.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)));
   window.ensureHistoryCheckpoint?.('그리드로 전');
   /* 옮길 자식 = 블럭만(frameGridBlockBgOff 거름과 같은 술어) — 배경 층·리사이즈 손잡이는 호스트에 남음 */
   const kids = [...ss.children].filter((c) => !c.classList.contains('frame-resize-handle') && !c.classList.contains('sec-bg-clip') && (isBlockEl(c) || !isEmptyShell(c)));
-  const full = _makeCell(up ? 1 : 0, 0, 1, 1, {}), empty = _makeCell(up ? 0 : 1, 0, 1, 1, {});
+  const full = _makeCell(0, 0, 1, 1, {});
   /* Free = 칸 1 안에 «감싼 것 하나»(옛 안 크기 그대로인 자유 배치 프레임 · 투명) — 자식 좌표가 그 안에서 옛 프레임 안과 같다(빨 612d0850d R3)
      shortcut: Free 호스트 패딩이 있으면 자식이 그만큼 안으로 밀림(Free 기본 패딩 0) — 패딩 든 Free 가 보이면 패딩만큼 좌표 보정 */
   let inner = null;
@@ -1715,14 +1715,16 @@ export function frameToGrid(ss, dir) {
     if (ss.style[k]) { full.style[k] = ss.style[k]; ss.style[k] = ''; }
     if (ss.dataset[k] !== undefined) { full.dataset[k] = ss.dataset[k]; delete ss.dataset[k]; }
   }
-  const tracks = ['auto', 'auto'];
+  /* #245 현빈 피드백 ⑤ — 새 꼴 짜지 않고 새 그리드 제 ＋ 길 그대로: 1×1 호스트 → frameGridResize + _copyPrevTrack(아래 = 행 · 우측 = 열 · 칸 2 = 칸 1 사본 · id 새로) */
   ss.dataset.layout = 'grid';
   ss.dataset.gridCols = JSON.stringify([{ s: '1fr' }]);
-  ss.dataset.gridRows = JSON.stringify(tracks.map((s) => ({ s })));
+  ss.dataset.gridRows = JSON.stringify([{ s: 'auto' }]);
   ss.dataset.gridColGap = String(FRAME_GRID_NEW_GAP); ss.dataset.gridRowGap = String(FRAME_GRID_NEW_GAP);
-  ss.append(...(up ? [empty, full] : [full, empty]));   // 칸 DOM 순서 = 행 순서(레이어·내보내기 = 화면)
+  ss.append(full);
   applyFrameGrid(ss);
-  [full, empty, inner].forEach((k) => k && window.bindFrameDropZone?.(k));
+  [full, inner].forEach((k) => k && window.bindFrameDropZone?.(k));
+  frameGridResize(ss, right ? 2 : 1, right ? 1 : 2);
+  _copyPrevTrack(ss, right ? 'col' : 'row');
   window.pushHistory?.('그리드로');
   window.hideFrameHandles?.(); window.showFrameHandles?.(ss);
   window.showFrameProperties?.(ss);
@@ -1732,10 +1734,10 @@ export function frameToGrid(ss, dir) {
 }
 function _toGridBtns(overlay, ss) {
   const free = ss.dataset.freeLayout === 'true';
-  for (const dir of ['up', 'down']) {
+  for (const dir of ['down', 'right']) {
     const b = document.createElement('div');
     b.className = 'fg-add fg-to-grid'; b.dataset.dir = dir;   // data-axis 없음 = 그리드 호스트 열/행 ＋ 와 갈림
-    b.title = free ? `그리드로 시작 — 빈 칸을 ${dir === 'up' ? '위' : '아래'}에` : `칸 추가 — ${dir === 'up' ? '위' : '아래'}에 빈 칸(새 그리드로)`;
+    b.title = `칸 추가 — ${dir === 'right' ? '우측' : '아래'}에 같은 칸(새 그리드로)`;
     b.innerHTML = '<svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>';
     b.addEventListener('mousedown', (e) => e.stopPropagation());
     b.addEventListener('click', (e) => { e.stopPropagation(); frameToGrid(ss, dir); });
@@ -1746,7 +1748,7 @@ function _toGridBtnsPosition(overlay, ss) {
   const r = ss.getBoundingClientRect(), D = 18;
   overlay.querySelectorAll(':scope > .fg-to-grid').forEach((b) => {
     Object.assign(b.style, { position: 'fixed', zIndex: '98', pointerEvents: 'auto', width: D + 'px', height: D + 'px', borderRadius: '50%', cursor: 'pointer', userSelect: 'none',
-      left: (r.left + r.width / 2 - D / 2) + 'px', top: (b.dataset.dir === 'up' ? r.top - 6 - D : r.bottom + 6) + 'px' });
+      left: (b.dataset.dir === 'right' ? r.right + 6 : r.left + r.width / 2 - D / 2) + 'px', top: (b.dataset.dir === 'right' ? r.top + r.height / 2 - D / 2 : r.bottom + 6) + 'px' });
   });
 }
 
