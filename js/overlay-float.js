@@ -1399,7 +1399,7 @@ if (typeof document !== 'undefined') {
     if (chain) { const st = window.ALIGN_TEXT_CHAIN; if (!st || chain.getAttribute('aria-disabled') === 'true') return; st.on = !st.on;
       _paintChain(); return; }
     const tv = e.target?.closest?.('#panel-right [data-align-target-v]');
-    if (tv) { if (tv.getAttribute('aria-disabled') !== 'true') _setAlignTarget(tv.dataset.alignTargetV === 'child')?.querySelector(`[data-align-target-v="${tv.dataset.alignTargetV}"]`)?.focus({ preventScroll: true }); return; }
+    if (tv) { if (tv.getAttribute('aria-disabled') !== 'true') _setAlignTarget(tv.getAttribute('aria-pressed') !== 'true')?.querySelector('[data-align-target-v]')?.focus({ preventScroll: true }); return; }
     const b = e.target?.closest?.('#panel-right [data-float-align-row] [data-float-align]'); if (!b || b.disabled) return;
     const k = b.dataset.floatAlign, row = b.closest('[data-float-align-row]').dataset.floatAlignRow, blk = _panelBlock();
     const align = { l: 'left', c: 'center', r: 'right' }[k];
