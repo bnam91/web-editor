@@ -315,7 +315,11 @@ test('G18-1 ★정렬 단추 여섯 — 단추 하나하나 outerHTML = 핀 · �
   /* ★기대 바뀜(gridset3 · 지디 09:4x · 9e1715f09 정렬 단추 aria-pressed · f49c623a2) — 지금 판 단추엔 aria-pressed 한 속성만 더해짐: 그 값 = 눌림(.active)과 같음을 단언한 뒤 그 속성 «하나만» 걷고 핀과 바이트 견줌 · 그 밖 덧·지움은 그대로 빨강 */
   const PRESSED = / aria-pressed="(true|false)"/;
   expect(A.html.map((h) => (h.match(PRESSED) || [])[1] === String(/^<button class="[^"]*\bactive\b/.test(h))), 'aria-pressed = 눌림(.active)과 같다').toEqual(A.html.map(() => true));
-  expect(A.html.map((h) => h.replace(PRESSED, '')), '단추 마크업(outerHTML)이 핀과 다르다(aria-pressed 하나 걷은 뒤)').toEqual(B.html);
+  /* 낡음 갈음(f3 261220 · #418 · 뜻 유지): 정렬 단추 이름 한글 → 영어(2c21c5dc1·cd70c36bc 옛 그리드 낱말 · s0fill) — 핀 쪽 title·aria-label 글만 옮겨 견줌(그 밖 바이트 그대로) */
+  const EN = { '왼쪽 정렬': 'Align left', '가운데 정렬 (수평)': 'Align center', '오른쪽 정렬': 'Align right', '위쪽 정렬': 'Align top', '가운데 정렬 (수직)': 'Align middle', '아래쪽 정렬': 'Align bottom' };
+  const Ben = B.html.map((h) => h.replace(/(title|aria-label)="([^"]*)"/g, (m, k, v) => `${k}="${EN[v] ?? v}"`));
+  expect(B.html.filter((h) => !/title="(왼쪽|가운데|오른쪽|위쪽|아래쪽) 정렬/.test(h)), '전제 — 핀 단추 여섯 다 옛 한글 이름').toEqual([]);
+  expect(A.html.map((h) => h.replace(PRESSED, '')), '단추 마크업(outerHTML)이 핀과 다르다(aria-pressed 하나 걷은 뒤 · 이름 영어 옮김)').toEqual(Ben);
   expect(A.svg, '단추 그림(svg) 크기가 핀과 다르다').toEqual(B.svg);
   /* 양성대조 — 같은 자에 svg 크기 차이 하나(scale 1.2 · rect 로 잰다) */
   await a.evaluate(() => { const st = document.createElement('style'); st.id = '__g18pos'; st.textContent = '#grd-halign-group svg{transform:scale(1.2)}'; document.head.appendChild(st); });   // 양성대조 자리 = 보이는 가로 묶음(세로 = 숨음 · 0.9.14.1)
