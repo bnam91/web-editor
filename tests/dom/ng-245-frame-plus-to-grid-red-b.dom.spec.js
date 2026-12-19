@@ -203,11 +203,21 @@ test('R8 ★Free 프레임 우측 ＋ = 칸 1 → 내용 바로 · 화면 자리
   expect(pos1.map((p, i) => [Math.abs(p[0] - pos0[i][0]) <= 1, Math.abs(p[1] - pos0[i][1]) <= 1]), `★R8 Free 자식 화면 자리 그대로(＋ 뒤 ${JSON.stringify(pos1)} · 처음 ${JSON.stringify(pos0)})`).toEqual(s.kids.map(() => [true, true]));
   expect(s.errs).toEqual([]);
 });
+const { rpTab, showComp } = require('./_comp-tab.js');
+async function paintPanel(page, id, hex) {
+  await pick(page, id); await rpTab(page, 'design');
+  const loc = page.locator('#panel-right #ss-bg-hex').first(); await loc.scrollIntoViewIfNeeded();
+  const b = await loc.boundingBox(); expect(b, '[전제] Fill 헥스 칸 보임').toBeTruthy();
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await page.keyboard.press('Meta+a'); await page.keyboard.type(hex); await page.keyboard.press('Enter'); await frames2(page);
+  const got = await page.evaluate((id) => { const e = document.getElementById(id); return { bg: e.dataset.bg ?? null, css: getComputedStyle(e).backgroundColor, inl: e.style.backgroundColor }; }, id);
+  expect(got.css, `[전제] 패널로 칠함 = 화면 색 #${hex}(${JSON.stringify(got)})`).toBe('rgb(239, 239, 239)');
+  await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; }); await frames2(page);
+}
 for (const [free, which] of [[false, 'bottom'], [false, 'right'], [true, 'bottom'], [true, 'right']]) {
   test(`R9 ★${free ? 'Free' : 'Stack'} 프레임 ${which === 'bottom' ? '아래' : '우측'} ＋ = 프레임 칠(data-bg) → 호스트 · 칸 둘 칠 없음 · 화면 색 같음(덧 ⑦)`, async ({ page }) => {
     const s = await scene(page, free);
-    /* 칠 = #EFEFEF(섹션 직속 새 프레임 앱 기본 · 현빈 예) — Stack(fullWidth) 장면 기본은 #ffffff 라 빨 꼴(칸 둘에 #efefef 옮겨감)이 안 보임(×1 Stack 아래 초) */
-    await page.evaluate((f) => { const e = document.getElementById(f); e.dataset.bg = '#EFEFEF'; e.style.background = '#EFEFEF'; }, s.f);
+    /* 칠 = 실앱처럼 오른 패널 Fill 헥스 칸(#ss-bg-hex) 진짜 클릭 + 타자 «EFEFEF» Enter(applyBgSolid = style.backgroundColor + data-bg) — data-bg 만 박으면 인라인 style·키가 실앱과 다름(탑-b 261220 · 현빈 실측 rgfb16c) */
+    await paintPanel(page, s.f, 'EFEFEF');
     const c0 = await page.evaluate((f) => { const e = document.getElementById(f); return { bg: e.dataset.bg ?? null, css: getComputedStyle(e).backgroundColor }; }, s.f);
     expect(c0.bg, '[전제] ＋ 앞 프레임 data-bg 있음').toBeTruthy();
     await plusDown(page, s, free ? '그리드' : '칸', which);
@@ -221,6 +231,28 @@ for (const [free, which] of [[false, 'bottom'], [false, 'right'], [true, 'bottom
     expect(s.errs).toEqual([]);
   });
 }
+test('R9m ★Free 프레임 → Component 탭 Stack 전환(진짜 클릭) 뒤 패널 칠 · 아래 ＋ = 칠 → 호스트 · 칸 둘 칠 없음(덧 ⑦ · 현빈 rgfb16c 꼴)', async ({ page }) => {
+  const s = await scene(page, true);
+  /* 장면: 자식을 위아래로 떼어 둠(나란히/겹친 행이면 _convertFreeLayoutToStack 이 거절 토스트 · ×1 [전제] 거짓) */
+  await page.evaluate(({ kids }) => { let y = 20; kids.forEach((id) => { const k = document.getElementById(id); k.style.left = '24px'; k.style.top = y + 'px'; y += Math.ceil(k.getBoundingClientRect().height) + 40; }); }, s);
+  await pick(page, s.f);
+  const btn = await showComp(page, '#ss-to-stack-btn', { what: 'Stack 전환' }); const bb = await btn.boundingBox(); expect(bb, '[전제] Stack 전환 단추 보임').toBeTruthy();
+  await page.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); await frames2(page);
+  const sw = await page.evaluate((f) => ({ stack: document.getElementById(f).dataset.freeLayout !== 'true', toast: [...document.querySelectorAll('.toast, [class*="toast"]')].map((t) => t.textContent.trim()).filter(Boolean).slice(-1)[0] || null }), s.f);
+  expect(sw.stack, `[전제] Stack 으로 바뀜(토스트 ${sw.toast})`).toBe(true);
+  await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; }); await frames2(page);
+  await paintPanel(page, s.f, 'EFEFEF');
+  const c0 = await page.evaluate((f) => { const e = document.getElementById(f); return { bg: e.dataset.bg ?? null, css: getComputedStyle(e).backgroundColor }; }, s.f);
+  await plusDown(page, { ...s, free: false }, '칸', 'bottom');
+  const h = await hostAt(page); expect(h, '[전제] ＋ 뒤 새 그리드 호스트').toBeTruthy();
+  const c1 = await page.evaluate((id) => { const e = document.getElementById(id), g = window.readFrameGrid(e);
+    return { bg: e.dataset.bg ?? null, css: getComputedStyle(e).backgroundColor, cells: g.cells.map((k) => ({ bg: k.el.dataset.bg ?? null, css: getComputedStyle(k.el).backgroundColor })) }; }, h.id);
+  console.log('#245 R9m', JSON.stringify({ c0, c1 }));
+  const clear = (c) => (c.bg == null || /^transparent$/i.test(c.bg)) && /rgba\(0, 0, 0, 0\)|transparent/.test(c.css);
+  expect({ hostBg: (c1.bg || '').toLowerCase(), hostCss: c1.css, cellsClear: c1.cells.map(clear) }, '★R9m 호스트 칠 = 옛 프레임 칠 · 칸 둘 칠 없음 · 화면 색 같음')
+    .toEqual({ hostBg: (c0.bg || '').toLowerCase(), hostCss: c0.css, cellsClear: c1.cells.map(() => true) });
+  expect(s.errs).toEqual([]);
+});
 const freeRows = (page, id) => page.evaluate((id) => { const h = document.getElementById(id); let rows = []; try { rows = JSON.parse(h.dataset.gridRows || '[]').map((r) => r.s); } catch (e) {} return rows; }, id);
 test('R10 ★Free 아래 ＋ 뒤 행 1 = 옛 안 높이 px · 행 손잡이 진짜 끌기 +60 = 칸 높이 따라감 · 자식 절대 좌표 그대로(덧 ⑥b)', async ({ page }) => {
   const s = await scene(page, true);
