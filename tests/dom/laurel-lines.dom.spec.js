@@ -263,18 +263,18 @@ test.describe('laurel 줄 — C2 네 번째 주인(캔버스 2단 선택 · 줄�
           : P.querySelector('.prop-section + #ln-line-panel') !== null };   // ★기대 바뀜(⑥ 줄 절 Component 이사 · pos 068ed28f8+ · 지디 261210 · 13590) — 탭 줄 있으면 줄 절 = 첫 Component 절 몸 맨 앞(line-host _insertAfterHeader 와 같은 고름) · 없으면 옛 «헤더 바로 아래»
     });
     expect(s2.kinds, '줄바 명부 = 그리드 명부 그대로(C4 에서 그림까지 열었다)').toEqual(gridKinds);
-    expect(s2.summary, '줄바 머리 = 칸 1 · 2번째 줄').toContain('칸 1');
-    expect(s2.summary).toContain('2번째 줄');
+    expect(s2.summary, '줄바 머리 = Cell 1 · Line 2').toContain('Cell 1');
+    expect(s2.summary).toContain('Line 2');
     expect(s2.kindSel, '줄 꾸미기(종류) 절').toBe(true);
     expect(s2.marked, '줄 표시 1 = 고른 줄').toEqual(['0:1']);
     expect(s2.barAfterHeader, '줄 절 자리 = 첫 Component 절 몸 맨 앞(탭 줄 없으면 헤더 바로 아래)').toBe(true);
     expect(s2.lineCards, '칸 카드의 줄 카드·「+ 줄 추가」·× = 0(걷었다)').toBe(0);
     expect(s2.cellCards, '칸 카드는 그대로(2×2 = 4)').toBe(4);
     expect(s2.expanded, '고른 칸 카드가 펼쳐져 있다').toContain('0');
-    // 2×2 의 넷째 칸(칸 번호 3) 줄 — 머리에 「칸 4 (2,2)」
+    // 2×2 의 넷째 칸(칸 번호 3) 줄 — 머리에 「Cell 4 (2,2)」
     await pickLine(page, 3, 1);
     const sum4 = await page.evaluate(() => document.getElementById('grd-line-summary')?.textContent || '');
-    expect(sum4).toContain('칸 4 (2,2)');
+    expect(sum4).toContain('Cell 4 (2,2)');
     expect(await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-cell-card.expanded')].map(e => e.dataset.cellIdx)), '칸 4 카드 펼침').toContain('3');
     // 줄 밖(잎 위) 클릭 = 칸 선택(li:null)
     const leaf = await waitStableRect(page, '#sB .laurel-block .laurel-cell[data-cell-idx="1"] .laurel-leaf-left');
