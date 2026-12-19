@@ -474,18 +474,17 @@ export function renderComponentsInClone(clone) {
    몸(사변형)만 opacity 0 으로 찍은 밑판 위에 full 을 몸 상자 × polygon % 로 잘라 얹는다(몸 위에 겹친 것도 full 에 이미 있음). */
 async function _bakeQuadClipsH2C(clone, quads, full, k, render) {
   const C = clone.getBoundingClientRect();
-  const boxes = quads.map((e) => { const r = e.getBoundingClientRect();
-    return { x: (r.left - C.left) * k, y: (r.top - C.top) * k, w: r.width * k, h: r.height * k,
-      q: [...e.style.clipPath.matchAll(/(-?[\d.]+)%\s+(-?[\d.]+)%/g)].map((m) => [+m[1] / 100, +m[2] / 100]) }; });
+  /* #340 — 네 점 = 손잡이와 같은 셈(shape-quad.js frameOf · 돌린 몸이면 돌린 점) */
+  const boxes = quads.map((e) => (window.shapeQuadScreenPts?.(e) || []).map(([x, y]) => [(x - C.left) * k, (y - C.top) * k]));
   const prev = quads.map((e) => [e.style.getPropertyValue('opacity'), e.style.getPropertyPriority('opacity')]);
   quads.forEach((e) => e.style.setProperty('opacity', '0', 'important'));
   let base;
   try { base = await render(); } finally { quads.forEach((e, i) => { if (prev[i][0]) e.style.setProperty('opacity', prev[i][0], prev[i][1]); else e.style.removeProperty('opacity'); }); }
   const g = base.getContext('2d');
   for (const b of boxes) {
-    if (b.q.length < 3) continue;
+    if (b.length < 3) continue;
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.beginPath();   // html2canvas 가 남긴 변환(클론 top:-99999 옮김·배율)을 걷고 캔버스 px 로
-    b.q.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](b.x + x * b.w, b.y + y * b.h));
+    b.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y));
     g.closePath(); g.clip(); g.drawImage(full, 0, 0); g.restore();
   }
   return base;
