@@ -16,7 +16,7 @@
 import { insertAfterSelected } from './drag-utils.js';
 import { makeFrameBlock, makeTextBlock } from './block-factory.js';
 import { isBlockEl, isEmptyShell } from './shape-frame.js';
-import { clipsContent } from './clip-content.js';
+import { clipsContent, clipKeyOn } from './clip-content.js';
 
 export const FRAME_GRID_MAX = 8;            // 열·행 상한 — 옛 그리드와 같다(D6 «같은 기능»). 칸당 블럭·깊이 한도는 1단계 측정 뒤.
 export const FRAME_GRID_GAP_MIN = -50;      // 현빈 13160 · 지디 103 — 음수 간격 −50 까지(옛 grid-block.js:202·206 과 같은 바닥) · 저장 = 같은 키에 숫자만
@@ -1076,12 +1076,15 @@ export function frameGridHandlesPosition(overlay, host) {
 function _clipSelBoxes(overlay, host) {
   overlay.querySelectorAll('.fg-clip-sel').forEach((e) => e.remove());
   const w = host.parentElement;
-  if (!isGridBbgWrap(w) || !clipsContent(w)) return;
-  const wr = w.getBoundingClientRect();
+  const wr = isGridBbgWrap(w) && clipsContent(w) ? w.getBoundingClientRect() : null;
+  const inR = (r, q) => r.left >= q.left && r.top >= q.top && r.right <= q.right && r.bottom <= q.bottom;
   for (const el of [host, ...host.children, ...host.querySelectorAll(':scope > [data-grid-cell] .selected')]) {
     if (!el.classList.contains('selected') && !el.classList.contains(PICK)) continue;
     const r = el.getBoundingClientRect();
-    if (r.left >= wr.left && r.top >= wr.top && r.right <= wr.right && r.bottom <= wr.bottom) continue;
+    /* #355 덧(탑-b 판) — #110 Clip content 켠 칸(clipKeyOn)도 같은 꼴: 그 안 고른 블럭이 칸 밖으로 나가면 테두리 overlay */
+    const k = el.parentElement !== host && el !== host ? el.closest('[data-grid-cell="true"]') : null;
+    const kr = k && k.parentElement === host && clipKeyOn(k) ? k.getBoundingClientRect() : null;
+    if ((!wr || inR(r, wr)) && (!kr || inR(r, kr))) continue;
     const b = document.createElement('div'); b.className = 'fg-clip-sel';
     Object.assign(b.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', boxSizing: 'border-box', border: '1px solid var(--sel-color)', pointerEvents: 'none', zIndex: '96' });
     overlay.appendChild(b);
