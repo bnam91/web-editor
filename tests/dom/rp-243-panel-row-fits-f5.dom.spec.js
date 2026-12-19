@@ -95,3 +95,51 @@ for (const [kind, make, cls] of KINDS) {
     expect.soft(errs, errs.join(' | ')).toEqual([]);
   });
 }
+
+/* ── 덧(지디 · 탑 261219 · s0fill e4778c8d8 위): VAR 칩 줄 = 패널 안 · 마지막 칩 진짜 클릭(가운데 점 임자 = 그 칩 · 눌림 뒤 값 바뀜) ──
+ *   여섯 패널(섹션·글·프레임·말풍선·아이콘텍스트·배너 — 첫 판 Accent 칩 1461 넘던 곳) · Design 탭 첫 보이는 VAR 칩 줄 */
+const VAR_KINDS = KINDS.filter(([k]) => ['section', 'text', 'frame', 'speech-bubble', 'icon-text', 'banner'].includes(k));
+for (const [kind, make, cls] of VAR_KINDS) {
+  test(`#243 덧 · ${kind} VAR 칩 줄 패널 안 · 마지막 칩 진짜 클릭 = 값 바뀜`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const errs = await bootApp(page);
+    const made = await page.evaluate(async ([make, cls]) => {
+      window.confirm = () => true;
+      const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+      const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec);
+      if (!make) return { sec: sec.id, id: null };
+      const pre = new Set(document.querySelectorAll('.' + cls)); await window[make]();
+      const b = [...document.querySelectorAll('.' + cls)].find((e) => !pre.has(e));
+      if (b && !b.id) b.id = 'qV' + Math.random().toString(36).slice(2, 7);
+      window.deselectAll(); return { sec: sec.id, id: b?.id || null };
+    }, [make, cls]);
+    expect(!make || !!made.id, `[전제] ${kind} 생김`).toBe(true);
+    const target = made.id || made.sec;
+    if (made.id) {
+      await page.evaluate((i) => document.getElementById(i).scrollIntoView({ block: 'center' }), made.id); await raf(page);
+      const r = await page.evaluate((i) => { const b = document.getElementById(i).getBoundingClientRect(); return { x: b.left + Math.min(b.width / 2, 40), y: b.top + Math.min(b.height / 2, 20) }; }, made.id);
+      await page.mouse.click(r.x, r.y); await raf(page);
+      if (!(await page.evaluate(() => !!document.querySelector('#panel-right .prop-panel-tabs, #panel-right .prop-section')))) { await page.evaluate((i) => window.selectBlock?.(i), made.id); await raf(page); }
+    } else { await page.evaluate((s) => { window.deselectAll(); window.selectSection(document.getElementById(s)); }, made.sec); await raf(page); }
+    await rpTab(page, 'design'); await raf(page);
+    const row = await page.evaluate(() => {
+      const P = document.getElementById('panel-right'), pr = P.getBoundingClientRect(), lim = Math.min(pr.right, window.innerWidth);
+      const chips = [...P.querySelectorAll('.cv-chip:not(.recent)')].filter((e) => e.getClientRects().length && e.getBoundingClientRect().width > 0);
+      if (!chips.length) return null;
+      const box = chips[0].parentElement, mine = chips.filter((e) => e.parentElement === box), last = mine[mine.length - 1];
+      last.scrollIntoView({ block: 'center' });
+      const r = last.getBoundingClientRect();
+      return { n: mine.length, name: last.dataset.cvName, right: Math.round(r.right), lim: Math.round(lim), x: r.left + r.width / 2, y: r.top + r.height / 2,
+        maxRight: Math.round(Math.max(...mine.map((e) => e.getBoundingClientRect().right))) };
+    });
+    expect(row, `[전제] ${kind} Design 패널에 VAR 칩 줄 보임`).not.toBe(null);
+    expect.soft(row.maxRight <= row.lim, `★${kind} VAR 칩 줄 오른 끝 ${row.maxRight} ≤ 패널 오른 끝 ${row.lim}`).toBe(true);
+    const owner = await page.evaluate(({ x, y }) => { const e = x < window.innerWidth && y < window.innerHeight ? document.elementFromPoint(x, y) : null; return e?.closest('.cv-chip')?.dataset.cvName ?? null; }, row);
+    expect.soft(owner, `★${kind} 마지막 칩(${row.name}) 가운데 점 임자 = 그 칩`).toBe(row.name);
+    const before = await page.evaluate((i) => document.getElementById(i).outerHTML, target);
+    await page.mouse.click(row.x, row.y); await raf(page);
+    expect.soft(await page.evaluate((i) => document.getElementById(i).outerHTML, target) !== before, `★${kind} 마지막 칩 진짜 클릭 = 블럭 값 바뀜`).toBe(true);
+    expect.soft(await page.evaluate((n) => document.querySelector(`#panel-right .cv-chip[data-cv-name="${n}"]`)?.getAttribute('aria-pressed') ?? null, row.name), `★${kind} 눌린 칩 = active(aria-pressed)`).toBe('true');
+    expect.soft(errs, errs.join(' | ')).toEqual([]);
+  });
+}
