@@ -22,13 +22,17 @@ const typoParts = (page) => page.evaluate(() => {
 });
 const styleOf = (page, sel) => page.evaluate((s) => { const e = document.querySelector(s); return e ? { w: getComputedStyle(e).fontWeight, f: getComputedStyle(e).fontFamily } : null; }, sel);
 async function pickWeight(page, id) { const cur = await page.locator(`#${id}`).inputValue(); await page.locator(`#${id}`).selectOption(cur === '800' ? '300' : '800'); await raf(page); return cur === '800' ? '300' : '800'; }
+const fam1 = (f) => String(f || '').split(',')[0].trim().replace(/^["']|["']$/g, '').toLowerCase();   // 쌓음 첫 글꼴 이름
 async function pickFont(page, trigId) {
   const p = trigId.replace(/-font-trigger$/, '');
   await page.locator(`#${trigId}`).click(); await raf(page);
-  await page.waitForFunction((p) => document.querySelectorAll(`#${p}-font-list > *`).length > 1, p, { timeout: 5000 }).catch(() => {});
-  const items = page.locator(`#${p}-font-list > *`);
-  if (await items.count() < 2) return false;
-  await items.nth(1).click(); await raf(page); return true;
+  /* 값 있는 글꼴 칸 중 «기본 쌓음(Pretendard)·시스템» 아닌 첫 것 · 지금 고른 것 말고(«기본 (시스템)» 값 '' = 덮음 지움 · Pretendard = 기본과 눈 같음) */
+  const SEL = `#${p}-font-list .font-item[data-value]:not([data-value=""]):not(.selected)`;
+  await page.waitForFunction((s) => document.querySelectorAll(s).length > 0, SEL, { timeout: 5000 }).catch(() => {});
+  const vals = await page.locator(SEL).evaluateAll((els) => els.map((e) => e.dataset.value));
+  const i = vals.findIndex((v) => !/^(pretendard|system-ui|-apple-system|blinkmacsystemfont|sans-serif)$/.test(fam1(v)));
+  if (i < 0) return { ok: false, value: null };
+  await page.locator(SEL).nth(i).click(); await raf(page); return { ok: true, value: vals[i] };
 }
 
 test('#206 카드 Typography = 표준 절(글꼴·굵기) · 고르면 카드 제목 바뀜 · 다시 골라도 목록 열림 · [양성대조] 글 블럭 같은 칸', async ({ page }) => {
@@ -58,10 +62,12 @@ test('#206 카드 Typography = 표준 절(글꼴·굵기) · 고르면 카드 �
     expect.soft((await styleOf(page, title)).w, `★카드 굵기 고름 = 카드 제목 굵기 ${w}`).toBe(w);
   }
   if (C.trigger) {
-    const ok = await pickFont(page, C.trigger);
+    const { ok, value } = await pickFont(page, C.trigger);
+    expect.soft(ok && fam1(value) !== fam1(s0.f), `[전제] 고른 글꼴(${value}) ≠ 지금 그려진 글꼴(${s0.f})`).toBe(true);
     const s2 = await styleOf(page, title);
-    console.log('CARD FONT', JSON.stringify({ ok, s0, s2 }));
+    console.log('CARD FONT', JSON.stringify({ ok, value, s0, s2 }));
     expect.soft(ok && s2.f !== s0.f, `★카드 글꼴 고름 = 카드 제목 글꼴 바뀜(${s0.f} → ${s2.f})`).toBe(true);
+    expect.soft(ok && fam1(s2.f) === fam1(value), `★카드 제목 = 고른 글꼴로 그려짐(${value} → ${s2.f})`).toBe(true);
   }
   /* [지킴 2] 다른 블럭(글) 갔다 카드로 돌아옴 = 패널 다시 그림 · 글꼴 목록 한 번 누르면 열림(두 번 붙어 바로 닫힘 0) · errs 0 */
   if (C.trigger) {
