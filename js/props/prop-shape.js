@@ -30,7 +30,7 @@ import { clampEllipseCount, ELLIPSE_COUNT_MIN, ELLIPSE_COUNT_MAX,
 import { posElOf, wireFloatToggle, wireFloatPosition, floatPositionRowHTML } from '../overlay-float.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance A4(Opacity 만)
 import { layoutSizeRowHTML, layoutGapSlotHTML, layoutSlotNumberHTML, layoutPadSlotHTML, wireLayoutSection, ratioLockOn, setRatioLock } from './_layout-section.js';   // 표준 Layout L2·L3·L4
-import { wireNumberScrub, setFieldOff } from './_helpers.js';   // 갯수·간격 칸 라벨 끌기(옛 숫자 칸 배선 그대로)
+import { wireNumberScrub, setFieldOff, setCtlOff } from './_helpers.js';   // 갯수·간격 칸 라벨 끌기(옛 숫자 칸 배선 그대로)
 import { effectRowHTML } from './_effects-section.js';   // 표준 Effects 줄(0.9.14 224)
 /* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 쿠폰과 같은 늦은 부름 */
 const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
@@ -174,30 +174,30 @@ export function showShapeProperties(block) {
 
   /* ★Effects 절 — 효과 목록 그리개(js/effects-registry.js)는 한 벌. 틀 절의 몸통(카드 목록)·머리 손잡이(추가 목록)로 받는다. */
   /* ★A5(현빈 261124 7-4) — 옛 Appearance 절의 «가림막»(블러로 가리기·방식·강도) 마크업을 Effects 절 맨 앞으로 그대로 옮긴다(id·키·배선 무변) */
-  const SHAPE_REDACT_HTML = effectRowHTML({ id: 'shape-fx-redact', head: checkHTML({ id: 'shape-redact-toggle', label: '블러로 가리기', checked: isRedact }), body: `
+  const SHAPE_REDACT_HTML = effectRowHTML({ id: 'shape-fx-redact', head: checkHTML({ id: 'shape-redact-toggle', label: 'Obscure', checked: isRedact }), body: `
         <!-- ★prop-label--auto: 「블러로 가리기」는 전역 .prop-label(56px)에 안 들어가 말줄임으로 잘렸다
              (2026-09-20 실측 sw60/cw56, 실물 앱은 더 잘림). 이 줄은 «라벨 하나 + 남는 폭을 쓰는 컨트롤»
              이라 앱 관례인 내용폭 라벨을 쓴다(css/editor-props.css:32, prop-page.js 「그리드 가이드」 선례).
              ⛔전역 .prop-label 의 56px 은 내리지도 올리지도 마라 — 패널 세로 정렬의 출처다. -->
       <div id="shape-redact-controls" style="${isRedact ? '' : 'display:none'}">
         <div class="prop-row" style="margin-top:8px;">
-          <span class="prop-label">방식</span>
+          <span class="prop-label">Style</span>
           <div class="prop-align-group" id="shape-redact-mode-seg">
-            <button type="button" class="prop-align-btn${redactMode === 'blur' ? ' active' : ''}" data-mode="blur" aria-pressed="${redactMode === 'blur'}" title="블러 — 밑 콘텐츠를 실시간으로 흐림">블러</button>
+            <button type="button" class="prop-align-btn${redactMode === 'blur' ? ' active' : ''}" data-mode="blur" aria-pressed="${redactMode === 'blur'}" title="Blur — blurs the content underneath, live">Blur</button>
             <!-- ⚠️class 속성은 «템플릿 표현식 하나»를 유지한다 — tests/unit/redact-mode-seg-markup.test.js:38 이
                  class="prop-align-btn" + 표현식 하나 형태를 고정한다(정적 클래스를 더하면 그 초록이 깨진다).
                  비활성 표시는 class «밖»(disabled / aria-disabled / title)으로 낸다.
                  ⛔버튼을 «지우지» 않는다 — 현빈 표현이 「모자이크 버튼의 기능은 막아둘 것」이고,
                     같은 테스트 :35 가 data-mode 버튼 2개(blur·mosaic)를 요구한다.
                  ⛔이 주석 안에 달러+중괄호를 쓰지 마라 — 템플릿 리터럴 «안»이라 JS 로 평가된다(2026-09-20 실측: SyntaxError). -->
-            <button type="button" class="prop-align-btn${redactMode === 'mosaic' ? ' active' : ''}" data-mode="mosaic" aria-pressed="${redactMode === 'mosaic'}"${mosaicOK ? '' : ' disabled aria-disabled="true"'} title="${mosaicOK ? '모자이크 — 밑 화면을 찍어 픽셀화(이동·편집이 끝날 때 다시 찍음)' : '모자이크는 일시적으로 꺼져 있습니다(블러만 사용) — 캡처가 사진을 못 실어 회색/단색으로 나오는 문제 수정 중'}">모자이크</button>
+            <button type="button" class="prop-align-btn${redactMode === 'mosaic' ? ' active' : ''}" data-mode="mosaic" aria-pressed="${redactMode === 'mosaic'}"${mosaicOK ? '' : ' disabled aria-disabled="true"'} title="${mosaicOK ? 'Pixelate — captures what is underneath and pixelates it (re-captured after moving or editing)' : 'Pixelate is temporarily off (Blur only) — fixing captures that come out gray or flat'}">Pixelate</button>
           </div>
         </div>
         ${legacyMosaic ? `
         <div class="prop-hint" id="shape-redact-legacy-note" style="margin-top:6px;">저장값은 <b>모자이크</b> · 지금은 블러로 보입니다.</div>
         <button type="button" class="prop-btn" id="shape-redact-to-blur" style="margin-top:6px;width:100%;">블러로 바꾸기 (저장값도 블러로)</button>
         ` : ''}
-        ${(() => { const row = layoutSlotNumberHTML({ id: 'shape-redact-blur-num', label: '강도', value: redactBlur, min: 2, max: 20 }); return redactMode === 'mosaic' || legacyMosaic ? row : row.replace('<div class="prop-row ui-lay-slot-num"', `<div class="prop-row ui-lay-slot-num" title="도형을 얼굴·주민번호 등 위에 올리면 밑에 깔린 콘텐츠가 실시간으로 흐려집니다. 채우기 색상은 무시됩니다."`); })()}   <!-- 블러 설명 = 강도 줄 title(옛 prop-hint · B10 · 0.9.14 std2) --><!-- 표준 블럭 슬롯 숫자(std128-w7 · 슬라이더 걷음 · id·키·범위 무변) -->
+        ${(() => { const row = layoutSlotNumberHTML({ id: 'shape-redact-blur-num', label: 'Strength', value: redactBlur, min: 2, max: 20 }); return redactMode === 'mosaic' || legacyMosaic ? row : row.replace('<div class="prop-row ui-lay-slot-num"', `<div class="prop-row ui-lay-slot-num" title="도형을 얼굴·주민번호 등 위에 올리면 밑에 깔린 콘텐츠가 실시간으로 흐려집니다. 채우기 색상은 무시됩니다."`); })()}   <!-- 블러 설명 = 강도 줄 title(옛 prop-hint · B10 · 0.9.14 std2) --><!-- 표준 블럭 슬롯 숫자(std128-w7 · 슬라이더 걷음 · id·키·범위 무변) -->
         <!-- 힌트 ≤2: 레거시 모자이크 고지가 뜨면 블러 설명 줄은 뺀다(고지가 같은 말을 한다) -->
         ${redactMode === 'mosaic' ? `
         <button type="button" class="prop-btn" id="shape-redact-mosaic-refresh" title="밑 콘텐츠를 찍어 픽셀 모자이크로 가립니다. 옮기거나 크기를 바꾸면 다시 찍습니다 — 안 맞으면 위 버튼. 채우기 색은 무시됩니다." style="margin-top:8px;width:100%;">${window.isMosaicPending?.(block) ? '캡처 중…' : '지금 스냅샷 새로고침'}</button>
@@ -216,17 +216,17 @@ export function showShapeProperties(block) {
     sections: [
       // 별 모양(꼭짓점·통통함) = Type
       sec('kind', shapeType === 'star' ? `
-      ${layoutSlotNumberHTML({ id: 'shape-star-num', label: '꼭짓점', value: starN, min: STAR_MIN, max: STAR_MAX })}
+      ${layoutSlotNumberHTML({ id: 'shape-star-num', label: 'Points', value: starN, min: STAR_MIN, max: STAR_MAX })}
       <!-- 별 «통통함»(현빈 2026-10-07 「별이 너무 뾰족해서 … 살짝 통통한 별로도」).
            꼴은 새로 짓지 않았다 — 위 「꼭짓점」·「갯수」와 같은 slider+number 쌍이다.
            ★미설정 = 옛 별이다(shape-star.js 머리말) ⇒ 초기 표시는 STAR_INNER_DISPLAY 지만
              ★dataset 에는 안 쓴다. 사람이 그 칸을 만진 뒤부터 비로 계산한다. -->
-      ${layoutSlotNumberHTML({ id: 'shape-star-inner-num', label: '통통함', value: starInner ?? STAR_INNER_DISPLAY, min: STAR_INNER_MIN, max: STAR_INNER_MAX })}
+      ${layoutSlotNumberHTML({ id: 'shape-star-inner-num', label: 'Ratio', value: starInner ?? STAR_INNER_DISPLAY, min: STAR_INNER_MIN, max: STAR_INNER_MAX })}
       <!-- 꼭짓점 둥글기(현빈 QA 261116 «star 도 꼭짓점 곡률») — 톱니 스탬프 «끝 둥글기 %»와 같은 꼴(slider+number) · 같은 깎기(roundPolyPoints) -->
-      ${layoutSlotNumberHTML({ id: 'shape-star-round-num', label: '둥글기', value: starRound, min: ROUND_MIN, max: ROUND_MAX }).replace('<span class="prop-label">둥글기</span>', '<span class="prop-label" title="꼭짓점 둥글기(%)">둥글기</span>').replace('aria-label="둥글기"', 'aria-label="꼭짓점 둥글기 %"')}${/* g2#20 — «꼭짓점 둥글기 %» 라벨 칸 잘림 72/56 → 짧은 낱말 + title · aria 온 낱말(6a300a8b2 꼴 · 부품 손 0) */ ''}
-      ${layoutSlotNumberHTML({ id: 'shape-star-count-num', label: '개수', value: starCount, min: STAR_COUNT_MIN, max: STAR_COUNT_MAX })}   <!-- ★C7 ② layout_v1.31·component_v1.6(현빈 13108 L5 · 탑) — 별 «개수» = Design Layout 아니라 Component(이 절 끝) · id·배선·키 그대로 -->
+      ${layoutSlotNumberHTML({ id: 'shape-star-round-num', label: 'Point radius', value: starRound, min: ROUND_MIN, max: ROUND_MAX }).replace('<span class="prop-label">Point radius</span>', '<span class="prop-label prop-label--auto" title="Point radius (%)">Point radius</span>').replace('aria-label="Point radius"', 'aria-label="Point radius %"')}${/* g2#20 — «꼭짓점 둥글기 %» 라벨 칸 잘림 72/56 → 짧은 낱말 + title · aria 온 낱말(6a300a8b2 꼴 · 부품 손 0) */ ''}
+      ${layoutSlotNumberHTML({ id: 'shape-star-count-num', label: 'Star count', value: starCount, min: STAR_COUNT_MIN, max: STAR_COUNT_MAX })}   <!-- ★C7 ② layout_v1.31·component_v1.6(현빈 13108 L5 · 탑) — 별 «개수» = Design Layout 아니라 Component(이 절 끝) · id·배선·키 그대로 -->
       ` : isEllipse ? `
-      ${(() => { const row = layoutSlotNumberHTML({ id: 'shape-ellipse-count-num', label: '개수', value: ellCount, min: ELLIPSE_COUNT_MIN, max: ELLIPSE_COUNT_MAX }); return isRedact ? row.replace('<div class="prop-row ui-lay-slot-num"', `<div class="prop-row ui-lay-slot-num" title="가림막이 켜져 있으면 원은 1개만 쓸 수 있습니다."`) : row; })()}   <!-- 막힌 까닭 = 갯수 줄 title(옛 prop-hint · B10 · 0.9.14 std2) -->   <!-- ★C7 ② 같은 줄 — 원 «개수» = Component · id·막힘 title·배선 그대로 -->
+      ${(() => { const row = layoutSlotNumberHTML({ id: 'shape-ellipse-count-num', label: 'Count', value: ellCount, min: ELLIPSE_COUNT_MIN, max: ELLIPSE_COUNT_MAX }); return isRedact ? row.replace('<div class="prop-row ui-lay-slot-num"', `<div class="prop-row ui-lay-slot-num" title="가림막이 켜져 있으면 원은 1개만 쓸 수 있습니다."`) : row; })()}   <!-- 막힌 까닭 = 갯수 줄 title(옛 prop-hint · B10 · 0.9.14 std2) -->   <!-- ★C7 ② 같은 줄 — 원 «개수» = Component · id·막힘 title·배선 그대로 -->
       ` : ''),   // 표준 블럭 슬롯 숫자(std128-w7 · 별 슬라이더 셋 걷음 · id·키·범위 무변)
       // 별점(평점) 켬·수
       sec('content', shapeType === 'star' ? `
@@ -238,7 +238,7 @@ export function showShapeProperties(block) {
              ★아래 ★까닭 줄이 ★나타난다 — ★★«잠겼다»를 ★겉모습으로 ★말한다(t2cmdl ㉣).
            ★끄면 ★잠금이 ★풀린다(되돌릴 수 있게 · 지디 판정 ⑤). -->
       <div class="prop-row" id="shape-star-rating-row" style="gap:6px;font-size:11px;white-space:nowrap">
-        ${checkHTML({ id: 'shape-star-rating-toggle', label: '별점', checked: ratingOn, attrs: 'title="별 도형을 평점으로 — 채운 별과 빈 별을 색으로 가른다"' })}   <!-- 현빈 261123 «온/오프 = 체크» -->
+        ${checkHTML({ id: 'shape-star-rating-toggle', label: 'Rating', checked: ratingOn, attrs: 'title="Use the stars as a rating — filled and empty stars get their own colors"' })}   <!-- 현빈 261123 «온/오프 = 체크» -->
         <input type="number" class="prop-number" id="shape-star-rating-num" min="${STAR_RATING_MIN}" max="${STAR_RATING_MAX}" value="${starRating ?? STAR_RATING_MAX}" ${ratingOn ? '' : 'readonly aria-disabled="true"'}${ratingOn ? '' : ' title="별점을 켜면 고칠 수 있다"'} style="width:48px">${/* g2#21 — 막힘 까닭 */ ''}
         <span id="shape-star-rating-preview" style="color:${ratingOnColor};letter-spacing:1px;${ratingOn ? '' : 'opacity:0.3'}">${starRatingPreview(starRating)}</span>
       </div>` : ''),
@@ -262,7 +262,7 @@ export function showShapeProperties(block) {
       ${isEllipse ? `<div id="shape-ellipse-fx">
         ${ellCount > 1 ? `<!-- 1013t2A1 원마다 색 — 꼴은 바로 위 「색상」 줄(prop-color-row + colorFieldHTML)과 같다. 빈 칸 = 블록 색을 따른다. -->
         ${Array.from({ length: ellCount }, (_, i) => `<div class="prop-color-row" id="shape-ellipse-c${i}-row" style="margin-top:8px;">
-          <span class="prop-label">${i + 1}번 원</span>
+          <span class="prop-label">Circle ${i + 1}</span>
           ${colorFieldHTML({ idPrefix: 'shape-ellipse-c' + i, hex: ellColors[i] || (/gradient/.test(rawColor) ? color : rawColor) })}
         </div>`).join('')}
         <div class="prop-row" style="margin-top:8px;">
@@ -276,18 +276,18 @@ export function showShapeProperties(block) {
            ⛔★★이 주석 안에 ★★역따옴표를 ★쓰지 ★마라 — ★★여기는 ★★템플릿 리터럴 ★안이고
              ★역따옴표 ★하나가 ★★문자열을 ★끝낸다(★2026-10-11 ★실측: ★패널이 ★통째로 ★안 떴다). -->
       <div class="prop-row" id="shape-star-fill-row" style="gap:6px;font-size:11px;white-space:nowrap">
-        <span class="prop-label" id="shape-star-fill-on-label">채운 별</span>
+        <span class="prop-label" id="shape-star-fill-on-label">Filled star</span>
         ${colorFieldHTML({ idPrefix: 'shape-star-fill-on', hex: ratingOnColor })}
       </div>
       <div class="prop-row" id="shape-star-fill-off-row" style="gap:6px;font-size:11px;white-space:nowrap">
-        <span class="prop-label" id="shape-star-fill-off-label">빈 별</span>
+        <span class="prop-label" id="shape-star-fill-off-label">Empty star</span>
         ${colorFieldHTML({ idPrefix: 'shape-star-fill-off', hex: ratingOffColor })}
       </div>` : ''}
       ${starSel !== null ? `<!-- ★★«이 별» 색 (현빈 2026-10-10 1010t1b2 「★개별 별모양 블럭을 선택하고 ★색 지정」)
            ★★이 줄이 ★★«입구»다 — ★이 줄이 ★생기기 전까지 ★data-star-colors 를 ★쓰는 ★자가 ★0건이었다.
            ★더블클릭으로 ★모드에 들어와 ★별을 고르면 ★나타난다. ★Esc·밖 클릭이면 ★사라진다. -->
       <div class="prop-row" id="shape-star-one-row" title="${starSel + 1}번 별만 색이 바뀝니다 — 지우면 블록 색을 따릅니다. (Esc 로 끝내기)" style="gap:6px;font-size:11px;white-space:nowrap">
-        <span class="prop-label" id="shape-star-one-label">${starSel + 1}번 별</span>
+        <span class="prop-label" id="shape-star-one-label">Star ${starSel + 1}</span>
         ${colorFieldHTML({ idPrefix: 'shape-star-one', hex: starSelColors[starSel] || (block.dataset.shapeColor || '#cccccc') })}
       </div>
       <div class="prop-row" style="gap:6px;">
@@ -610,6 +610,7 @@ export function showShapeProperties(block) {
 
   // ── 외곽선 = 표준 Stroke 부품 배선(어댑터 = 이 패널의 쓰기 함수 그대로 · 저장 키 shapeStrokeColor/shapeStrokeWidth 무변 · 이력 push-after) ──
   /* ★77 Offset Path — 만들기 = js/offset-path.js applyOffsetPath(이력·고름·패널 다시 그리기는 그쪽) · 못 하면 까닭 알림 */
+  if (shapeType === 'ellipse') setCtlOff(document.getElementById('shape-offset-join'), true, 'Circles have no corners');   // #259 지디 — 원 Join = #176 흐림(누름·키 막음 · 값 바뀜 0)
   document.getElementById('shape-offset-apply')?.addEventListener('click', () => {
     const d = Number(document.getElementById('shape-offset-d')?.value);
     const r = window.applyOffsetPath?.(block, Number.isFinite(d) ? d : 0, document.getElementById('shape-offset-join')?.value || 'miter');   // #259 지디 — 기본 = 일러 Miter(한도 4 · 넘으면 Bevel)

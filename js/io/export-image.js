@@ -401,7 +401,11 @@ export function syncImageBoxesToCaptureWidth(liveSec, clone) {
 
 /* 한 명부(selector)만 맞춘다 — 명부끼리 «수»가 갈려도 서로를 죽이지 않게 갈라 둔다
    (한 벌로 묶어 세면 그리드 한 줄이 스트립에 빠질 때 에셋까지 통째로 손을 놓는다). */
+/* #405 — 돌린 상자는 getBoundingClientRect 가 «돌린 몸의 bbox»를 준다(30° 에셋 700×420 → 816×714 → 높이 +294 부풂) ⇒ 그때만 계산값 폭·높이(소수 · 돌림 무관).
+   안 돌린 상자 = rect 그대로(옛 바이트 · 줌 배율은 비율에서 약분) · offset* 은 정수 반올림이라 안 쓴다(S-5). */
 function _syncOneGroup(liveSec, clone, selector) {
+  const _boxOf = (el) => { const cs = getComputedStyle(el);
+    return !cs.transform || cs.transform === 'none' ? el.getBoundingClientRect() : { width: parseFloat(cs.width) || 0, height: parseFloat(cs.height) || 0 }; };
   const lives  = Array.from(liveSec.querySelectorAll(selector));
   const clones = Array.from(clone.querySelectorAll(selector));
   // 짝짓기: id 우선, 없으면 «수가 같을 때만» 자리번호로(스트립이 블록을 지운 경우 손대지 않는다)
@@ -414,9 +418,9 @@ function _syncOneGroup(liveSec, clone, selector) {
     if (cb.id) { try { live = liveSec.querySelector('#' + CSS.escape(cb.id)); } catch (_) { live = null; } }
     if (!live && sameCount) live = lives[i];
     if (!live) return;
-    const lr = live.getBoundingClientRect();
+    const lr = _boxOf(live);
     if (!(lr.width > 0) || !(lr.height > 0)) return;
-    const cw = cb.getBoundingClientRect().width;
+    const cw = _boxOf(cb).width;
     if (!(cw > 0)) return;
     const want = cw * (lr.height / lr.width);
     if (!(want > 0) || Math.abs(want - parseFloat(h)) < 0.5) return;  // 등폭 내보내기는 무변화

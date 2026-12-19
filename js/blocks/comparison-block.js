@@ -555,7 +555,7 @@ function renderComparison(block, _lnNeed = null) {
            (size = fit · position = center) ⇒ 옛 저장본 픽셀 불변(검사 cmp-img-edit E7). */
         r.style.cssText = `height:${effRowH}px;margin-top:${gap}px;box-sizing:border-box;overflow:hidden;` +
           (src
-            ? `background-image:url("${src}");background-size:${cmpImgBgSize(row)};background-position:${cmpImgBgPos(row)};background-repeat:no-repeat;`
+            ? `background-image:url("${src}");background-size:${cmpImgBgSize(row)};background-position:${cmpImgBgPos(row)};background-repeat:no-repeat;` + (block.dataset.imgBg && CSS.supports('color', block.dataset.imgBg) ? `background-color:${block.dataset.imgBg};` : '')   // #243 그림 칸 뒷배경 · 없으면 바이트 그대로
             : '');
         if (!src) r.classList.add('cmp-img-empty');
         /* M5 — 그림 위 + 글 아래: 글(row.text)이 있거나 «아래 글 쓰기»로 연 칸만 아래 띠를 둔다. 그림은 content-box 로 띠 위만 채운다.
@@ -821,6 +821,7 @@ function makeComparisonBlock(data = {}) {
   block.dataset.headerH   = data.headerH ?? 72;
   block.dataset.rowH      = data.rowH ?? 64;
   block.dataset.rowGap    = data.rowGap ?? 8;
+  if (data.imgBg && data.imgBg !== 'transparent' && /^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla)\(\s*[\d.,\s%/]+\))$/.test(String(data.imgBg).trim())) block.dataset.imgBg = String(data.imgBg).trim();   // #243 그림 칸 뒷배경 색
   if (data.captionPos === 'top') block.dataset.captionPos = 'top';      // 캡션 카드 밖 상단 (2026-07-04)
   if (Number(data.stagger) > 0) block.dataset.stagger = String(Math.min(400, Math.round(Number(data.stagger))));
   /* ★⒜ 새 블럭은 ★빈 칸으로 난다(2026-10-08). 칸 «수»(2칼럼 × 4행)는 ★그대로 둔다 —
@@ -968,6 +969,15 @@ function updateComparisonBlock(blockId, partial = {}, opts = {}) {
     }
     draft.featScale = String(n);
     applied.featScale = n;
+  }
+
+  /* #243 그림 칸 뒷배경 색(imgBg) — #hex | rgb(a)/hsl(a)() · «transparent» = 키 지움(없음 = 옛 바이트) */
+  let _imgBgClear = false;
+  if (partial.imgBg !== undefined && partial.imgBg !== null) {
+    const v = String(partial.imgBg).trim();
+    if (v === 'transparent') { _imgBgClear = true; applied.imgBg = ''; }
+    else if (/^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla)\(\s*[\d.,\s%/]+\))$/.test(v)) { draft.imgBg = v; applied.imgBg = v; }
+    else return { ok: false, code: 'INVALID', message: `imgBg invalid color (allowed: #hex | rgb(a)/hsl(a)() | transparent): ${partial.imgBg}` };
   }
 
   // 캡션 상단 배치 + 컬럼 스태거 (2026-07-04)
@@ -1154,6 +1164,7 @@ function updateComparisonBlock(blockId, partial = {}, opts = {}) {
     cols: block.dataset.cols, featured: block.dataset.featured,
     featScale: block.dataset.featScale, compW: block.dataset.compW,
     rowHeights: block.dataset.rowHeights,
+    imgBg: block.dataset.imgBg,   // #243
   };
 
   // ── 모든 검증 통과 — 여기서부터 mutate ──
@@ -1163,6 +1174,7 @@ function updateComparisonBlock(blockId, partial = {}, opts = {}) {
   for (const [k, v] of Object.entries(draft)) {
     block.dataset[k] = v;
   }
+  if (_imgBgClear) delete block.dataset.imgBg;   // #243
   // cols 변경분
   if (draftCols) {
     /* 3회차 ⑤ 갈림 · 4회차 ❶❷ — 읽은 cols 를 통째로 되써도 «안 바뀐» 옛 그림+글 칸(키 없음 = 숨은 옛 글)은 키를 안 얻는다(되쓰기가 숨은 글을 드러내지 않게).

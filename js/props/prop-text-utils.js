@@ -16,6 +16,7 @@ export function _pushRecentFont(fontValue) {
   localStorage.setItem(key, JSON.stringify(recent));
 }
 
+export const FONT_DEFAULT_LABEL = 'Default (system)';   // 빈 글꼴 값('')의 보이는 이름 하나(#404 · 저장 값은 '' 그대로)
 export function _fontDisplayName(fontValue) {
   // "'Pretendard', sans-serif" → "Pretendard"
   return fontValue.replace(/['"]/g, '').split(',')[0].trim();
