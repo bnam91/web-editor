@@ -303,6 +303,9 @@ function _cvbEndEdit(block, host) {
   const before = host._cvbBeforeText;
   const beforeDom = host._cvbBeforeDom;
   delete host._cvbBeforeText; delete host._cvbBeforeDom;
+  /* #241 ✘2 — 라벨 앞 머리표(.lead-mark)는 글자가 아니다 · textContent 되돌림이 같이 지웠다(Esc 뒤 사라짐) ⇒ 되돌린 뒤 다시 앞에 */
+  const _lead = host.querySelector(':scope > .lead-mark');
+  const restore = () => { host.textContent = beforeDom; if (_lead) host.prepend(_lead); };
   // ★[1012t1K1] 캔버스 ＋ 가 만든 «임시 칸»(host._cvbTemp) — 데이터에 없던 요소다.
   //   빈 채로 나가면 «그냥 걷는다»(재렌더·히스토리·저장 없음 = 안 누른 것과 같다).
   const temp = host._cvbTemp === true;
@@ -310,7 +313,7 @@ function _cvbEndEdit(block, host) {
   const text = _cvbReadText(host);
   if (before === undefined || text === before) {      // 안 바뀌었으면 재렌더도 히스토리도 없다
     if (temp) { host.remove(); return; }
-    if (beforeDom !== undefined) host.textContent = beforeDom;
+    if (beforeDom !== undefined) restore();
     return;
   }
   // 화면을 «편집 전»으로 되돌린 뒤 커밋한다 — 실패해도 화면과 데이터가 갈라진 채 남지 않는다.
@@ -318,7 +321,7 @@ function _cvbEndEdit(block, host) {
   //   남겨 두면 updateCanvasBlock 의 push-before 표본에 빈 <div class="cvb-card-desc"> 가 찍혀 꼭대기와 달라지고
   //   (무변화 중복 차단을 못 탄다) ＋ 커밋 한 번이 히스토리 «두 칸» — 두 번째 ⌘Z 가 화면 변화 없는 빈 걸음이 된다.
   if (temp) host.remove();
-  else if (beforeDom !== undefined) host.textContent = beforeDom;
+  else if (beforeDom !== undefined) restore();
   // 렌더러는 cards[idx] 가 없어도 `cards[idx] || {}` 로 «셀은 그린다» → 그리드가 cards 보다 길면
   // 화면에 보이는 칸의 index 가 배열 밖일 수 있다. patchCards 는 그걸 NOT_FOUND 로 막으므로
   // 그 «한 경우»에만 같은 API 의 cards 전체교체로 채워 넣는다(새 경로를 만들지는 않는다).

@@ -48,7 +48,7 @@ export function leadMarkRowHTML(p, o) {
       </div>${L.kind !== 'shape' ? '' : `
       <div class="prop-row">
         <span class="prop-label">Lead shape</span>
-        <div class="prop-type-group" role="group" aria-label="Lead shape" id="${p}-lead-shape">${LEAD_SHAPES.map(([k, t]) => `<button type="button" class="prop-type-btn${L.shape === k ? ' active" aria-pressed="true' : '" aria-pressed="false'}" data-lead-shape="${k}">${t}</button>`).join('')}</div>
+        <div class="prop-type-group lead-shape-chips" role="group" aria-label="Lead shape" id="${p}-lead-shape">${LEAD_SHAPES.map(([k, t]) => `<button type="button" class="prop-type-btn${L.shape === k ? ' active" aria-pressed="true' : '" aria-pressed="false'}" data-lead-shape="${k}">${t}</button>`).join('')}</div>
       </div>
       <div class="prop-color-row"><span class="prop-label">Lead color</span>${colorFieldHTML({ idPrefix: `${p}-lead-color`, hex: L.color })}</div>${L.shape !== 'star' ? '' : `
       ${layoutSlotNumberHTML({ id: `${p}-lead-star-n`, label: 'Points', value: L.starN, min: STAR_MIN, max: STAR_MAX })}

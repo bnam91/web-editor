@@ -2,6 +2,8 @@
  *   Q1 ① Shape 머리표 = 아이콘 칸 빈 점선(편집 안내) 0 · 아이콘(양성대조) = 점선 그대로
  *   Q2 ② Shape 머리표 칸 진짜 더블클릭 = 아이콘 고르기 팝오버(#grd-ifg-iconpop) 안 뜸 · 아이콘 칸 = 뜸(양성대조)
  *   Q3 ③ 칩 «Bar» = 가로 좁은 직사각형(leadShape bar · rect 폭 < 높이)
+ *   Q4 ✘1 1440 창 · 칩 다섯 = 패널·창 안 · 다섯 다 진짜 클릭으로 바뀜(미카사3 d5c26d085)
+ *   Q5 ✘2 카드 라벨 머리표 = 제목 더블클릭(편집) → Esc 뒤에도 캔버스에 그대로(미카사3)
  *   ⛔고정 대기 0 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
@@ -56,5 +58,33 @@ test('Q3 ③ Bar 칩 = 가로 좁은 직사각형', async ({ page }) => {
   const ok = await press(page, 'Bar');
   const r = await page.evaluate(() => { const e = document.querySelector('#iL .lead-mark rect'); return { shape: document.getElementById('iL').dataset.leadShape ?? null, narrow: !!e && +e.getAttribute('width') < +e.getAttribute('height') }; });
   expect({ chip: ok, ...r }, '#234 ③ Bar').toEqual({ chip: true, shape: 'bar', narrow: true });
+  expect(errs).toEqual([]);
+});
+test('Q4 ✘1 1440 창 · Lead shape 칩 다섯 = 패널 안 · 다 진짜 클릭', async ({ page }) => {
+  const { errs } = await scene(page);
+  await page.setViewportSize({ width: 1440, height: 900 }); await f2(page);
+  expect(await press(page, 'Shape'), '[전제] Shape 칩').toBe(true);
+  const names = ['Square', 'Circle', 'Triangle', 'Star', 'Bar'], got = [];
+  const out = await page.evaluate(() => { const pr = document.getElementById('panel-right').getBoundingClientRect(); return [...document.querySelectorAll('[aria-label="Lead shape"] button')].filter((b) => { const r = b.getBoundingClientRect(); return r.left < pr.left - 0.5 || r.right > pr.right + 0.5 || r.right > innerWidth; }).map((b) => b.textContent.trim()); });
+  for (const n of names) { await press(page, n); got.push(await page.evaluate(() => document.getElementById('iL').dataset.leadShape ?? null)); }
+  expect({ out, got }, '#234 ✘1 칩 줄').toEqual({ out: [], got: ['square', 'circle', 'triangle', 'star', 'bar'] });
+  expect(errs).toEqual([]);
+});
+test('Q5 ✘2 카드 라벨 머리표 더블클릭(제목 편집) → Esc 뒤에도 그대로', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });   // 미카사3 꼴: 줌 40 · 창 1440 · 패널 칩으로 Shape · 머리표 «자체» 더블클릭
+  const errs = await bootApp(page);
+  const id = await page.evaluate(async () => { window.applyZoom?.(40); const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec);
+    window.addCanvasBlock({ cardMode: 'simple' }); const b = [...c.querySelectorAll('.canvas-block')].pop(); window.deselectAll(); b.scrollIntoView({ block: 'center' }); return b.id; });
+  await f2(page);
+  const tb = await page.locator(`#${id} .cvb-card-title`).first().boundingBox();
+  await page.mouse.click(tb.x + tb.width / 2, tb.y + tb.height / 2); await f2(page);
+  expect(await press(page, 'Shape'), '[전제] 카드 Lead Shape 칩').toBe(true);
+  const has = () => page.evaluate((id) => !!document.querySelector(`#${id} .cvb-card-title .lead-mark`), id);
+  const before = await has();
+  const t = await page.locator(`#${id} .cvb-card-title .lead-mark`).first().boundingBox();
+  await page.mouse.dblclick(t.x + t.width / 2, t.y + t.height / 2); await f2(page);
+  const editing = await page.evaluate(() => document.activeElement?.isContentEditable === true);
+  await page.keyboard.press('Escape'); await f2(page); await f2(page);
+  expect({ before, editing, after: await has() }, '#241 ✘2 Esc 뒤 머리표').toEqual({ before: true, editing: true, after: true });
   expect(errs).toEqual([]);
 });
