@@ -8,7 +8,7 @@
  *   R2 O = 도형 블럭 → 같은 기대
  *   R3 (샤샤 리뷰 덧 · intel-탑-b-245 · 탑-b 261219) G = 자유 배치 틀 · O = 글/도형 → 새 에셋 G 안 + ★놓은 점 자리(absolute · 가운데 = 놓은 점 ±4 화면 · 흐름 끝 append 아님 · block-drag _placeInFreeFrame 꼴)
  *   R4 (같은 덧) O = 사용자 틀(addFrameBlock) · 그 틀 빈 곳 가운데 놓기 = 새 에셋 그 틀 O 안(밖 G 로 안 감)
- *   K2 (샤샤 다시 · intel-탑-b-245) 겹친 «부품 틀» 빈 곳 놓기 — ① 새 그리드 호스트 거터(2열 · 사이 40 · 가운데 점) = ★가장 가까운 칸 · 같은 거리 = 앞(왼) 칸 00(지디 #406 (ㄱ) 261219 · 기대 갈음 · 옛 = 부모 G) ② 블럭 배경 틀(data-grid-bbg) 왼 패딩 자리(왼 끝 +12 · 칸 B 위 [전제] · 탑-b 판 (가))
+ *   K2 (샤샤 다시 · intel-탑-b-245) 겹친 «부품 틀» 빈 곳 놓기 — ① 새 그리드 호스트 거터(2열 · 사이 40 · 가운데 점) = ★가장 가까운 칸 · 같은 거리 = 앞(왼) 칸 00(지디 #406 (ㄱ) 261219 · 기대 갈음 · 옛 = 부모 G) ② 블럭 배경 틀(data-grid-bbg) 왼 패딩 자리(왼 끝 +12 · 칸 B 위 [전제] · 탑-b 판 (가)) = ★그 그리드 가장 가까운 칸 00(틀 자식 아님 · G 아님 · 지디 바로잡음 261219)
  *   K1 [대조] O = 에셋 → 그 에셋 교체(에셋 수 그대로 · 칸 B 0 · #351b R3 그대로)
  *   고정 대기 0(놓기 뒤 = expect.poll)
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 tests/dom/ng-373-scratch-drop-nonasset-parent-frame-red.dom.spec.js */
@@ -166,9 +166,10 @@ for (const kind of ['gridhost', 'bbg']) {
     await expect.poll(async () => (await newAssets(page, s)).length, { message: '[전제] 놓기 = 새 에셋 하나', timeout: 5000 }).toBe(1);
     const got = (await newAssets(page, s))[0];
     const at = await page.evaluate((oid) => { const e = [...document.querySelectorAll('#canvas .asset-block')].find((a) => !a.dataset.pre373), O = document.getElementById(oid), k = e?.parentElement?.closest('.frame-block');
-      return { inO: !!e && O.contains(e), cell: k && k.dataset.gridCell === 'true' && k.parentElement === O ? `${k.dataset.gr}${k.dataset.gc}` : null }; }, s.oid);
+      const H = O.matches('[data-layout="grid"]') ? O : O.querySelector(':scope > .frame-block[data-layout="grid"]');
+      return { inO: !!e && O.contains(e), cell: k && k.dataset.gridCell === 'true' && k.parentElement === H ? `${k.dataset.gr}${k.dataset.gc}` : null }; }, s.oid);
     if (kind === 'gridhost') expect({ cell: at.cell, inB: got.inB }, `K2① 거터 = 가장 가까운 칸 · 같은 거리 = 앞(왼) 칸 00 (지디 #406 (ㄱ)) ${JSON.stringify({ got, at })}`).toEqual({ cell: '00', inB: false });
-    else expect({ frame: got.frame, inO: at.inO, inB: got.inB }, `K2② ${JSON.stringify(got)}`).toEqual({ frame: 'G', inO: false, inB: false });
+    else expect({ cell: at.cell, inB: got.inB }, `K2② 블럭 배경 틀 왼 패딩 = 그 그리드 가장 가까운 칸 00(틀 자식 아님 · G 아님 · 지디 바로잡음 261219) ${JSON.stringify({ got, at })}`).toEqual({ cell: '00', inB: false });
     expect(s.errs).toEqual([]);
   });
 }
