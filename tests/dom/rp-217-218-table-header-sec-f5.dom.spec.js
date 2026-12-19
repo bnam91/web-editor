@@ -35,7 +35,7 @@ const cells = (page, id) => page.evaluate((i) => {
   return { th: s(th), td: s(td) };
 }, id);
 
-test('#217+#218 표 Component «Header» 절 = 크기·배경·밑줄·글자색·글꼴 · 헤더만 바뀜 · [양성대조] 헤더 크기 · [지킴] 옛 문서 바이트', async ({ page }) => {
+test('#217+#218 표 Component «Header» 절 = 크기·배경·글자색·글꼴 · 헤더만 바뀜 · [양성대조] 헤더 크기 · [지킴] 옛 문서 바이트', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 1100 });
   const errs = await bootApp(page);
   await page.evaluate(() => { window.addSection(); });
@@ -64,7 +64,7 @@ test('#217+#218 표 Component «Header» 절 = 크기·배경·밑줄·글자색
   expect.soft(H.found && H.fill, '★Header 절 안 = Header fill(tbl-header-bg · Fill 절 밑 슬롯에서 옮김)').toBe(true);
   expect.soft(H.found && (H.hexes || []).length >= 2, `★Header 절 안 = 색 칸 둘 이상(배경 + 헤더 글자색 · 지금 ${JSON.stringify(H.hexes || [])})`).toBe(true);
   expect.soft(H.found && H.fonts >= 1, '★Header 절 안 = 헤더 글꼴 고르개').toBe(true);
-  expect.soft(H.found && (H.toggles || []).length >= 1, '★Header 절 안 = 헤더 밑줄 켬/끔(7-1 헤더선 키)').toBe(true);
+  /* 지디 #217·#218 Underline 걷음 (나) 261219 — «Header 절 안 = 헤더 밑줄 켬/끔» 칸 자체를 걷음 = 단언도 걷음(뜻 바뀜) */
 
   /* ★기능 — 헤더 글자색(배경 아닌 색 칸) = th 만 */
   if (H.found) {
@@ -74,14 +74,6 @@ test('#217+#218 표 Component «Header» 절 = 크기·배경·밑줄·글자색
       const c2 = await cells(page, id);
       expect.soft(c2.th.color, '★헤더 글자색 = th 만 rgb(18,171,52)').toBe('rgb(18, 171, 52)');
       expect.soft(c2.td.color, '★헤더 글자색 = 본문 td 그대로').toBe(c0.td.color);
-    }
-    const tg = (H.toggles || [])[0];
-    if (tg) {
-      const cb = await page.evaluate((t) => document.getElementById(t).checked, tg);
-      await page.locator(`label.ui-check:has(#${tg})`).click(); await raf(page);
-      const c3 = await cells(page, id);
-      console.log('UNDERLINE', tg, cb, JSON.stringify(c3.th));
-      expect.soft(cb ? c3.th.bb : 'skip', '★헤더 밑줄 끔 = 머리줄 밑 선 0').toBe(cb ? '0' : 'skip');
     }
   }
   expect.soft(errs, errs.join(' | ')).toEqual([]);
