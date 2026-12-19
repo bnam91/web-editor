@@ -30,7 +30,7 @@ import { clampEllipseCount, ELLIPSE_COUNT_MIN, ELLIPSE_COUNT_MAX,
 import { posElOf, wireFloatToggle, wireFloatPosition, floatPositionRowHTML } from '../overlay-float.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance A4(Opacity 만)
 import { layoutSizeRowHTML, layoutGapSlotHTML, layoutSlotNumberHTML, layoutPadSlotHTML, wireLayoutSection, ratioLockOn, setRatioLock } from './_layout-section.js';   // 표준 Layout L2·L3·L4
-import { wireNumberScrub, setFieldOff } from './_helpers.js';   // 갯수·간격 칸 라벨 끌기(옛 숫자 칸 배선 그대로)
+import { wireNumberScrub, setFieldOff, setCtlOff } from './_helpers.js';   // 갯수·간격 칸 라벨 끌기(옛 숫자 칸 배선 그대로)
 import { effectRowHTML } from './_effects-section.js';   // 표준 Effects 줄(0.9.14 224)
 /* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 쿠폰과 같은 늦은 부름 */
 const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
@@ -610,6 +610,7 @@ export function showShapeProperties(block) {
 
   // ── 외곽선 = 표준 Stroke 부품 배선(어댑터 = 이 패널의 쓰기 함수 그대로 · 저장 키 shapeStrokeColor/shapeStrokeWidth 무변 · 이력 push-after) ──
   /* ★77 Offset Path — 만들기 = js/offset-path.js applyOffsetPath(이력·고름·패널 다시 그리기는 그쪽) · 못 하면 까닭 알림 */
+  if (shapeType === 'ellipse') setCtlOff(document.getElementById('shape-offset-join'), true, 'Circles have no corners');   // #259 지디 — 원 Join = #176 흐림(누름·키 막음 · 값 바뀜 0)
   document.getElementById('shape-offset-apply')?.addEventListener('click', () => {
     const d = Number(document.getElementById('shape-offset-d')?.value);
     const r = window.applyOffsetPath?.(block, Number.isFinite(d) ? d : 0, document.getElementById('shape-offset-join')?.value || 'miter');   // #259 지디 — 기본 = 일러 Miter(한도 4 · 넘으면 Bevel)
