@@ -77,15 +77,17 @@ test('#243 카드 그림 칸 뒷배경 색 — Fill 줄 색 칸 · contain 여�
   expect.soft(F.id, `★① 카드 «Image background» 견본 = 그림 뒤 색 칸(${JSON.stringify(F.tried)})`).not.toBe(null);
   if (F.id) {
     expect.soft((await backdrop(page, IMG)).color, '★② 색 고름 = contain 여백 그 색').toBe(GREEN);
+    /* ⑤ ⌘Z 한 칸 = 없음 — 갈음(s0fill 가름 · 탑 261219 · 뜻 그대로): ③ 다시 열기(applyProjectData → clearHistory · 일부러 기록 비움) «앞»으로 옮김 · 뒤엔 되돌릴 칸이 없다 */
+    await page.evaluate((i) => { window.selectBlock?.(i); }, id); await raf(page);
+    await page.evaluate(() => document.activeElement?.blur()); await page.keyboard.press('Meta+z'); await raf(page);
+    expect.soft((await backdrop(page, IMG)).color, '★⑤ ⌘Z 한 번 = 여백 색 처음 꼴').toBe(b0.color);
+    await page.keyboard.press('Meta+Shift+z'); await raf(page);
+    expect((await backdrop(page, IMG)).color, '[전제] ⌘⇧Z = 색 다시(③ 저장·다시 열기 장면)').toBe(GREEN);
     /* ③ 저장·다시 열기 */
     const keyed = await page.evaluate((i) => document.getElementById(i).dataset.cards, id);
     await page.evaluate(() => { window.deselectAll(); window.applyProjectData(JSON.parse(window.serializeProject())); }); await raf(page);
     expect.soft((await backdrop(page, IMG)).color, '★③ 저장·다시 열기 = 여백 색 그대로').toBe(GREEN);
     expect.soft(await page.evaluate((i) => document.getElementById(i)?.dataset.cards, id), '★③ 다시 연 카드 데이터 = 저장 전과 같음').toBe(keyed);
-    /* ⑤ ⌘Z 한 칸 = 없음 */
-    await page.evaluate((i) => { window.selectBlock?.(i); }, id); await raf(page);
-    await page.evaluate(() => document.activeElement?.blur()); await page.keyboard.press('Meta+z'); await raf(page);
-    expect.soft((await backdrop(page, IMG)).color, '★⑤ ⌘Z 한 번 = 여백 색 처음 꼴').toBe(b0.color);
   }
   expect.soft(errs, errs.join(' | ')).toEqual([]);
 });
@@ -127,13 +129,16 @@ test('#243 비교표 그림 칸 뒷배경 색 — Fill 줄 색 칸 · contain �
     /* ① 기대 갈음(탑 261216 · 08b8b9b9f): 비교표 줄 이름 = «Image background» · 칸 = cmp-imgbg-color-* */
     expect.soft(await page.evaluate((fid) => ({ id: fid.startsWith('cmp-imgbg-color'), label: document.getElementById(fid)?.closest('.prop-color-row, .prop-row')?.querySelector('.prop-label')?.textContent.trim() ?? null }), F.id), '★① 비교표 줄 «Image background» · cmp-imgbg-color-*').toEqual({ id: true, label: 'Image background' });
     expect.soft((await backdrop(page, IMG)).color, '★② 색 고름 = contain 여백 그 색').toBe(GREEN);
+    /* ⑤ 을 ③ 앞으로(카드와 같은 까닭 · 탑 261219) */
+    await page.evaluate((i) => { window.selectBlock?.(i); }, id); await raf(page);
+    await page.evaluate(() => document.activeElement?.blur()); await page.keyboard.press('Meta+z'); await raf(page);
+    expect.soft((await backdrop(page, IMG)).color, '★⑤ ⌘Z 한 번 = 여백 색 처음 꼴').toBe(b0.color);
+    await page.keyboard.press('Meta+Shift+z'); await raf(page);
+    expect((await backdrop(page, IMG)).color, '[전제] ⌘⇧Z = 색 다시(③ 저장·다시 열기 장면)').toBe(GREEN);
     const keyed = await page.evaluate((i) => document.getElementById(i).dataset.cols, id);
     await page.evaluate(() => { window.deselectAll(); window.applyProjectData(JSON.parse(window.serializeProject())); }); await raf(page);
     expect.soft((await backdrop(page, IMG)).color, '★③ 저장·다시 열기 = 여백 색 그대로').toBe(GREEN);
     expect.soft(await page.evaluate((i) => document.getElementById(i)?.dataset.cols, id), '★③ 다시 연 비교표 데이터 = 저장 전과 같음').toBe(keyed);
-    await page.evaluate((i) => { window.selectBlock?.(i); }, id); await raf(page);
-    await page.evaluate(() => document.activeElement?.blur()); await page.keyboard.press('Meta+z'); await raf(page);
-    expect.soft((await backdrop(page, IMG)).color, '★⑤ ⌘Z 한 번 = 여백 색 처음 꼴').toBe(b0.color);
   }
   expect.soft(errs, errs.join(' | ')).toEqual([]);
 });

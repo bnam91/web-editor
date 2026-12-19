@@ -25,6 +25,10 @@ const hasBg = (page, id, rgb) => page.evaluate(([i, rgb]) => [...document.getEle
 
 test('#243 ★카드 updateCanvasBlock imgBg = dataset·그림 칸 뒤 색 · 다음 호출 before 에 imgBg · [대조] textBg', async ({ page }) => {
   const { errs, id } = await scene(page, 'addCanvasBlock()', 'canvas-block');
+  /* 갈음(s0fill 가름 · 탑 261219 · 앱 0): 빈 카드엔 그림 칸이 없어 «그림 칸 뒤 색»을 잴 자리가 없다 → 원문 장면 = 카드보다 작은 그림(contain 여백) 든 카드 */
+  await page.evaluate((i) => { const c = document.createElement('canvas'); c.width = 20; c.height = 200; const g = c.getContext('2d'); g.fillStyle = '#e02020'; g.fillRect(0, 0, 20, 200);
+    window.updateCanvasBlock(i, { patchCards: [{ index: 0, imgSrc: c.toDataURL('image/png'), imgFit: 'contain' }] }); }, id); await raf(page);
+  expect(await page.evaluate((i) => !!document.querySelector(`#${i} .cvb-card-img`), id), '[전제] 카드 그림 칸 있음(그림 든 카드)').toBe(true);
   const c = await page.evaluate((i) => window.updateCanvasBlock(i, { textBg: '#445566' }), id);
   expect(c.ok && c.applied?.textBg, `[대조] textBg applied ${JSON.stringify(c)}`).toBe('#445566');
   const r = await page.evaluate((i) => window.updateCanvasBlock(i, { imgBg: '#112233' }), id); await raf(page);
