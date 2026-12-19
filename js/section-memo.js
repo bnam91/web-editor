@@ -1049,8 +1049,9 @@
   // 마이그레이션: 기존 저장 프로젝트의 toolbar에 📝 버튼 주입 (ai-section-fill 패턴 미러).
   function _ensureMemoButton(sec) {
     if (!sec) return;
-    const tb = sec.querySelector(':scope > .section-toolbar');
-    if (!tb) return;
+    let tb = sec.querySelector(':scope > .section-toolbar');
+    /* #324 — 툴바는 편집 UI 라 저장·클립보드·템플릿 글에 안 실린다(section-serialize.js) ⇒ 다시 붙이는 모든 길(열기·⌘Z·붙여넣기·템플릿)이 부르는 이 자리에서 빈 툴바를 세운다 · 🔒·✨ 는 제 _ensure* 가 */
+    if (!tb) { if (!sec.classList?.contains('section-block')) return; tb = document.createElement('div'); tb.className = 'section-toolbar'; const hz = sec.querySelector(':scope > .section-hitzone'); if (hz) hz.after(tb); else sec.prepend(tb); }
     let btn = tb.querySelector('.st-memo-btn');
     if (!btn) {
       btn = document.createElement('button');
