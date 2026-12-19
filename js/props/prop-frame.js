@@ -1364,7 +1364,6 @@ function _renderAutoPanel(ss) {
        ★판정:     ★★`js/clip-content.js` ★`clipsContent` (★계열 기본값 ＋ ★속성이 ★있을 때만 ★이긴다)
                   — ★셋이 ★한 쌍이다. ★★2026-10-10 ㈄ 에 ★`frame-geometry.js` ★`frameClipsPaint` 를 ★거기로 ★합쳤다. */
     if (e.target.checked) ss.dataset.clipContent = 'true';
-    else if (_gridCellPanel) delete ss.dataset.clipContent;   /* #110 — 칸 끔 = 키 지움(옛 칸 바이트 = 줄임) */
     else ss.dataset.clipContent = 'false';
     window.pushHistory?.('프레임 내용 자르기');
     window.scheduleAutoSave?.();
