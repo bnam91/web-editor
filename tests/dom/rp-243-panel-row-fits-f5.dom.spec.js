@@ -29,7 +29,7 @@ const KINDS = [
   ['chat', 'addChatBlock', 'chat-block'],
   ['coupon', 'addCouponBlock', 'coupon-block'],
   ['modal', 'addModalBlock', 'modal-block'],
-  ['banner', 'addBannerBlock', 'banner-block'],
+  ['banner', 'addBannerBlock', 'frame-block'],   // 배너 = frame-block(data-banner-preset)
   ['graph', 'addGraphBlock', 'graph-block'],
   ['sticker', 'addStickerBlock', 'sticker-block'],
   ['icon-text', 'addIconTextBlock', 'icon-text-block'],
