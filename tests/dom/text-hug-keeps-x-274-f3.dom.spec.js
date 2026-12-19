@@ -5,10 +5,18 @@
  *   고정 대기 0(rAF)
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled } = require('./_root-harness.js');
 const f2 = (p) => p.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const glyphX = (page) => page.evaluate(() => { const t = document.getElementById('hT'); const w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.textContent.trim() ? 1 : 3 }); const n = w.nextNode(); if (!n) return null;
   const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect(); return { l: Math.round(b.left * 10) / 10, r: Math.round(b.right * 10) / 10 }; });
+/* 흔들림 굳힘(f8 문 r274b·c · 261219): HL 대조도 «누르기 전» x 가 판마다 403.7↔420 → 잼 앞에 글꼴 실림 + 배율 멎음 + 글 상자 두 번 같을 때까지(조건 대기 · 고정 대기 0) */
+async function steadyX(page) {
+  await page.evaluate(() => document.fonts.ready); await waitZoomSettled(page, 100);
+  await page.waitForFunction(() => new Promise((res) => { const rd = () => { const t = document.getElementById('hT'); const w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.textContent.trim() ? 1 : 3 }); const n = w.nextNode(); if (!n) return null;
+    const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect(); return Math.round(b.left * 10) + ',' + Math.round(b.right * 10); };
+    const a = rd(); requestAnimationFrame(() => requestAnimationFrame(() => res(a !== null && a === rd()))); }));
+  return glyphX(page);
+}
 async function mclick(page, sel) { const c = await page.evaluate((s) => { const e = document.querySelector(s); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, sel);
   expect(c, `[전제] ${sel} 있음`).not.toBeNull(); await page.mouse.click(c[0], c[1]); await f2(page); }
 for (const [id, al, red] of [['H1', 'center', true], ['H2', 'right', true], ['HL', 'left', false]]) {
@@ -22,10 +30,10 @@ for (const [id, al, red] of [['H1', 'center', true], ['H2', 'right', true], ['HL
       const par = t.parentElement; return { ok: !!par && getComputedStyle(par).display === 'flex' && !t.closest('[data-free-layout="true"]') && getComputedStyle(t).position !== 'absolute', up }; });
     expect(pre.ok, `[전제] 흐름 flex 부모(섹션 안 frame-block) 안 · 자유배치·띄움 아님 ${JSON.stringify(pre.up)}`).toBe(true);
     await mclick(page, `#panel-right #txt-align-group [data-align="${al}"]`);
-    const x0 = await glyphX(page);
+    const x0 = await steadyX(page);
     await mclick(page, '#panel-right #txt-ratio');
     expect(await page.evaluate(() => document.getElementById('hT').dataset.hug), '[전제] Hug 켜짐(data-hug)').toBe('true');
-    const x1 = await glyphX(page);
+    const x1 = await steadyX(page);
     expect({ dl: Math.abs(x1.l - x0.l) <= 1, dr: Math.abs(x1.r - x0.r) <= 1 }, `#274 ${id} ${al} Hug 앞 ${JSON.stringify(x0)} 뒤 ${JSON.stringify(x1)}`).toEqual({ dl: true, dr: true });
     expect(errs, errs.join(' | ')).toEqual([]);
   });
