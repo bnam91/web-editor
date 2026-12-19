@@ -94,12 +94,12 @@ test('⌘X → 다른 섹션 → ⌘V 는 그 섹션', async ({ page }) => {
   await paste(page, cls);
   expect(await home(page, s, cls)).toEqual({ A: 0, B: 0, C: 0, S2: 1 });
 });
-test('음성 — 고른 채 ⌘C ⌘V ⌘V 는 같은 부모 안 서로 다른 자리 · ⌘D 도 그 안', async ({ page }) => {
+test('음성 — 고른 채 ⌘C ⌘V ⌘V 는 같은 부모 안 원 자리 세 겹(#300 · 17500f829) · ⌘D 도 그 안', async ({ page }) => {
   await open(page); const [cls, entry] = KINDS[0]; const s = await scene(page, cls, entry); await raf(page);
   await pick(page, s); await page.keyboard.press('Meta+c'); await raf(page);
   await paste(page, cls); await paste(page, cls);
   const pos = await page.evaluate((A) => [...document.getElementById(A).querySelectorAll('.frame-block[data-text-frame]')].map((w) => w.style.left + ',' + w.style.top), s.A);
-  expect(new Set(pos).size, pos.join(' | ')).toBe(3);
+  expect(pos, pos.join(' | ')).toEqual(['40px,50px', '40px,50px', '40px,50px']);   // #408 — #300 Figma 한 규칙: 보이면 원 x,y(같은 부모 = 겹침 · 미카사3 실앱 ③ ✓) · 옛 «서로 다른 자리» 낡음
   await pick(page, s); await page.keyboard.press('Meta+d'); await page.waitForFunction(([A]) => document.getElementById(A).querySelectorAll('.frame-block[data-text-frame]').length === 4, [s.A]);
   expect(await page.evaluate((A) => document.getElementById(A).querySelectorAll('.frame-block[data-text-frame]').length, s.A)).toBe(4);
 });

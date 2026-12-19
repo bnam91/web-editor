@@ -106,19 +106,26 @@ const intoEnd = (free) => async (f, { orig, last0, tag, H }) => {
   if (f[1]) expect(f[1].prev, `${tag} 순서 유지`).toBe(f[0].id);
   if (free) {
     expect(f.map((u) => u.pos), `${tag} 좌표째`).toEqual(f.map(() => 'absolute'));
-    expect([f[0].x, f[0].y], `${tag} 첫째 = 원본+20`).toEqual([orig[0][0] + 20, orig[0][1] + 20]);
+    const keep = H === 'F' && !f[1];   // #408 — #300(17500f829): 자유 프레임 안 글자 하나 = 보이면 원 x,y · 여럿·안쪽 프레임 = 옛 +20 그대로(초)
+    expect([f[0].x, f[0].y], `${tag} 첫째 = ${keep ? '원 x,y(#300)' : '원본+20'}`).toEqual(keep ? [orig[0][0], orig[0][1]] : [orig[0][0] + 20, orig[0][1] + 20]);
     if (f[1]) expect([f[1].x - f[0].x, f[1].y - f[0].y], `${tag} 간격 유지`).toEqual([orig[1][0] - orig[0][0], orig[1][1] - orig[0][1]]);
     if (H === 'F') expect(f.every((u) => u.wrap), `${tag} 글자 래퍼째`).toBe(true);
   } else expect(f.map((u) => u.pos), `${tag} 흐름`).toEqual(f.map(() => ''));
 };
-const secEnd = async (f, { s, tag }) => {
+const secEnd = async (f, { s, orig, tag, H }) => {
+  if (H === 'F' && !f[1]) {   // #408 — #300(17500f829 «떠 있던 블럭은 어느 섹션에도 떠 있게»): 자유 글자 하나 + 섹션만 고름 = S1 에 떠 있음(section-block 직속 · 원 x,y · 미카사3 실앱 ④ ✓)
+    expect(f.map((u) => u.par.split(' ')[0]), `${tag} 섹션 S1 직속(떠 있음)`).toEqual(f.map(() => 'section-block'));
+    expect(f.map((u) => [u.pos, u.x, u.y]), `${tag} 떠 있음 · 원 x,y`).toEqual(orig.map(([x, y]) => ['absolute', x, y]));
+  } else {
   expect(f.map((u) => u.par), `${tag} 섹션 S1 직속`).toEqual(f.map(() => 'inner:' + s.S1));
   expect(f.map((u) => u.pos), `${tag} 흐름`).toEqual(f.map(() => ''));
+  }
   expect(f.map((u) => u.afterAll), `${tag} 섹션 끝(F·K·G 뒤)`).toEqual(f.map(() => true));
 };
 const homeStep = (H) => async (f, { orig, tag }) => {
   expect(f.map((u) => u.par), `${tag} 원래 부모`).toEqual(f.map(() => H));
-  expect(f.map((u) => [u.pos, u.x, u.y]), `${tag} 원본 옆 +20`).toEqual(orig.map(([x, y]) => ['absolute', x + 20, y + 20]));
+  const keep = H === 'F' && !f[1];   // #408 — #300(17500f829): 자유 글자 하나 = 보이면 원 x,y(원본 위 겹침) · 여럿·안쪽 프레임 = 옛 +20 그대로(초)
+  expect(f.map((u) => [u.pos, u.x, u.y]), `${tag} ${keep ? '원 x,y(#300)' : '원본 옆 +20'}`).toEqual(orig.map(([x, y]) => ['absolute', keep ? x : x + 20, keep ? y : y + 20]));
 };
 const afterChildFree = (src) => async (f, { orig, tag, H }) => {
   expect(f.map((u) => u.par), `${tag} 같은 프레임`).toEqual(f.map(() => H));
