@@ -4,6 +4,7 @@
  *   장면(ngopen 6df0791a0 장면 빌림) = 2열×1행 새 그리드(행 120 · 칸 패딩 8) · 칸 0 에 에셋 600×60 · 칸 고름 = 진짜 클릭
  *   R1 칸 고름 → Clip content 보임 · 막힘 아님 · 꺼짐
  *   R2 켬 → data-clip-content 'true' · computed overflow ≠ visible · ⌘Z 한 번 = 끔(속성 'true' 아님 · overflow visible)
+ *   R2b 켬 → 끔 = 'false' · overflow visible(축 끔 쪽 · frame-clip-axis-roster R2)
  *   R3 켬 → 저장·다시 열기(getSerializedCanvas → restoreSnapshot) = 'true' · overflow ≠ visible · 다시 고름 체크 켬
  *   K1 [지킴] 새 칸 기본 = 속성 없음 · overflow visible · 에셋 줄임(칸 폭 안)
  *   K2 [대조] 일반 프레임 Clip content 단추 옛 그대로(누름 = 뒤집힘 · ⌘Z 한 번 = 앞 값)
@@ -87,6 +88,16 @@ test('R2 켬 → 칸 자름(data-clip-content true · overflow ≠ visible) · �
   await undo(page);
   const off = await ov(page, s);
   expect({ notTrue: off.clip !== 'true', ov: off.ov }, `R2 ⌘Z (${JSON.stringify(off)})`).toEqual({ notTrue: true, ov: 'visible' });
+  expect(s.errs).toEqual([]);
+});
+test('R2b [지킴] 켬 → 끔 = data-clip-content false · overflow visible', async ({ page }) => {
+  const s = await scene(page);
+  await pickBox(page, s);
+  if (!(await checked(page))) await clickClip(page);   // 기본 켬/끔 어느 쪽이든 «켬 → 끔» 길만 잼(기본은 R1 몫)
+  expect(await checked(page), '[전제] 켬').toBe(true);
+  await clickClip(page);
+  expect(await clipVal(page, s), 'R2b 끔 값').toBe('false');
+  expect((await ov(page, s)).ov, 'R2b 끔 overflow').toBe('visible');
   expect(s.errs).toEqual([]);
 });
 test('R3 켬 → 저장·다시 열기 = 켬 그대로', async ({ page }) => {
