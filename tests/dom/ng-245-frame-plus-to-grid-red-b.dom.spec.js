@@ -20,6 +20,8 @@
  *   R10 Free 아래 ＋ 뒤 행 1 = 옛 안 높이 px · 그 행 손잡이(fg-gutter row 0) 진짜 끌기 +60 = 칸 높이 = 새 행 높이 · 자식 절대 좌표(style left/top) 그대로
  *   R11 Free 아래 ＋ 로 복제된 행 2 = 행 1 과 같은 px
  *   ★현빈 덧 ⑤b(미카사 실앱 ✘ · 탑-b 261220): Free 출발 칸 1(data-free-layout) 빈 자리에 에셋 놓기 = 놓은 점 자리(absolute · 가운데 ±4) · R12a 캔버스 에셋 진짜 끌기 · R12b 스크래치 놓기
+ *     → R12b 장면 = 칸에 다 드는 작은 그림(표시폭 160 · 탑-b 판 (가)) · K3 큰 그림 위쪽 점 = top 0 죔(지킴)
+ *   R13 줌 20·50·100·200 × free 칸 새 스크래치 그림(캐시 0) 첫·둘째 놓기 = 놓은 점 가운데 ±4(미카사3 = 줌 20 첫 놓기 세로 −102)
  *   대조(초) K1 ＋ 안 누름 = 옛 프레임 그대로(저장본 같음 · 새 그리드 아님) · K2 글 블럭 고름 = 그 블럭 위·아래 ＋ 0 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
@@ -296,13 +298,14 @@ async function freeCellScene(page) {
   return { s, h, cell: cell.id };
 }
 /* 칸 빈 자리 — 칸 안 블럭 상자 밖 · 창 안(아래 떠 있는 도구 줄 140 밖) · 점 임자 = 그 칸 또는 그 호스트(안 고른 틀은 속 포인터 막힘 꼴) */
-const emptyIn = (page, cell, host) => page.evaluate(({ cell, host }) => { const k = document.getElementById(cell), R = k.getBoundingClientRect();
+const KEEP = { top: 60, bottom: 140 };   // 창 위 띠 · 아래 떠 있는 도구 줄 비킬 너비(화면 px · dom-screen-px-census 상수 이름 꼴)
+const emptyIn = (page, cell, host, fys = [0.3, 0.45, 0.6, 0.2, 0.75]) => page.evaluate(({ cell, host, fys, KEEP }) => { const k = document.getElementById(cell), R = k.getBoundingClientRect();
   const boxes = [...k.querySelectorAll('[class*="-block"]')].map((e) => e.getBoundingClientRect());
-  for (const fy of [0.3, 0.45, 0.6, 0.2, 0.75]) for (const fx of [0.75, 0.6, 0.85, 0.5]) { const x = Math.round(R.left + R.width * fx), y = Math.round(R.top + R.height * fy);
-    if (y < 60 || y > innerHeight - 140 || x < 0 || x > innerWidth) continue;
+  for (const fy of fys) for (const fx of [0.75, 0.6, 0.85, 0.5]) { const x = Math.round(R.left + R.width * fx), y = Math.round(R.top + R.height * fy);
+    if (y < KEEP.top || y > innerHeight - KEEP.bottom || x < 0 || x > innerWidth) continue;
     if (boxes.some((b) => x >= b.left - 40 && x <= b.right + 40 && y >= b.top - 40 && y <= b.bottom + 40)) continue;
     const e = document.elementFromPoint(x, y); if (e && document.getElementById(host).contains(e)) return { x, y, at: String(e.id || e.className).slice(0, 40) }; }
-  return null; }, { cell, host });
+  return null; }, { cell, host, fys, KEEP });
 const landed = (page, id, cell, p) => page.evaluate(({ id, cell, p }) => { const e = document.getElementById(id); if (!e) return null; const b = e.getBoundingClientRect();
   return { inCell: document.getElementById(cell).contains(e), abs: e.style.position === 'absolute', dx: Math.round(b.left + b.width / 2 - p.x), dy: Math.round(b.top + b.height / 2 - p.y), top: e.style.top, left: e.style.left }; }, { id, cell, p });
 test('R12a ★Free 출발 칸 1(자유 배치 칸) 빈 자리에 캔버스 에셋 진짜 끌어 놓기 = 놓은 점 자리(absolute · 가운데 ±4)(덧 ⑤b)', async ({ page }) => {
@@ -319,7 +322,7 @@ test('R12a ★Free 출발 칸 1(자유 배치 칸) 빈 자리에 캔버스 에�
   await still(page, h.id);
   const from = await page.evaluate((id) => { const b = document.getElementById(id).getBoundingClientRect(), x = Math.round(b.left + b.width / 2), y = Math.round(b.top + b.height / 2), e = document.elementFromPoint(x, y);
     return { x, y, own: !!e && (e.id === id || !!e.closest('#' + id)), at: e ? String(e.id || e.className).slice(0, 40) : null }; }, a.id);
-  expect(from.own && from.y > 0 && from.y < 1060, `[전제] 누를 점 = 그 에셋 · 창 안 ${JSON.stringify(from)}`).toBe(true);
+  expect(from.own && from.y > 0 && from.y < page.viewportSize().height - KEEP.bottom, `[전제] 누를 점 = 그 에셋 · 창 안 ${JSON.stringify(from)}`).toBe(true);
   const to = await emptyIn(page, cell, h.id);
   expect(to, '[전제] 칸 1 빈 자리 점(창 안 · 블럭 밖 · 임자 = 그 그리드)').toBeTruthy();
   await page.mouse.move(from.x, from.y); await page.mouse.down(); await page.mouse.move(from.x + 6, from.y + 6, { steps: 3 });
@@ -329,17 +332,109 @@ test('R12a ★Free 출발 칸 1(자유 배치 칸) 빈 자리에 캔버스 에�
   expect(got && { inCell: got.inCell, abs: got.abs, near: Math.abs(got.dx) <= 4 && Math.abs(got.dy) <= 4 }, `★R12a 칸 1 안 · absolute · 가운데 = 놓은 점 ±4 ${JSON.stringify(got)}`).toEqual({ inCell: true, abs: true, near: true });
   expect(s.errs).toEqual([]);
 });
+const scratchDrop = (page, p, opts) => page.evaluate(({ p, png, opts }) => { const b0 = new Set(document.querySelectorAll('#canvas .asset-block')); const kind = window.previewScratchDropAt(p.x, p.y); const ok = window.commitScratchDropAt(p.x, p.y, png, opts);
+  if (ok) window.pushHistory?.('스크래치→섹션 변환'); const n = [...document.querySelectorAll('#canvas .asset-block')].filter((e) => !b0.has(e)); if (n[0]) n[0].id = n[0].id || 'A245_12b'; return { kind, ok, id: n[0]?.id || null, n: n.length }; }, { p, png: PNG12, opts });
 test('R12b ★Free 출발 칸 1(자유 배치 칸) 빈 자리에 스크래치 그림 놓기 = 놓은 점 자리(absolute · 가운데 ±4)(덧 ⑤b)', async ({ page }) => {
   const { s, h, cell } = await freeCellScene(page);
   await still(page, h.id);
   const to = await emptyIn(page, cell, h.id);
   expect(to, '[전제] 칸 1 빈 자리 점(창 안 · 블럭 밖 · 임자 = 그 그리드)').toBeTruthy();
-  const d = await page.evaluate(({ p, png }) => { const b0 = new Set(document.querySelectorAll('#canvas .asset-block')); const kind = window.previewScratchDropAt(p.x, p.y); const ok = window.commitScratchDropAt(p.x, p.y, png);
-    if (ok) window.pushHistory?.('스크래치→섹션 변환'); const n = [...document.querySelectorAll('#canvas .asset-block')].filter((e) => !b0.has(e)); if (n[0]) n[0].id = n[0].id || 'A245_12b'; return { kind, ok, id: n[0]?.id || null, n: n.length }; }, { p: to, png: PNG12 });
+  const d = await scratchDrop(page, to, { width: 160, naturalWidth: 1, naturalHeight: 1 });   // 탑-b 판 (가) 261220 — 칸에 다 드는 작은 그림(스크래치 표시폭 160 + 원본 크기 = 부르는 자 scratch-pad 꼴 · 정사각 · ×1 원본 크기 빠져 160×780) · 큰 그림은 «틀 왼·위로 안 삐짐» 죔에 걸림 = K3
+  const fit = await page.evaluate(({ id, cell }) => { const b = document.getElementById(id).getBoundingClientRect(), R = document.getElementById(cell).getBoundingClientRect(); return { w: Math.round(b.width), h: Math.round(b.height), cw: Math.round(R.width), ch: Math.round(R.height) }; }, { id: d.id, cell });
+  expect(fit.w < fit.cw && fit.h < fit.ch, `[전제] 그림이 칸보다 작음 ${JSON.stringify(fit)}`).toBe(true);
   expect(d.ok && d.n === 1, `[전제] 놓기 됨 · 새 그림 하나 ${JSON.stringify(d)}`).toBe(true);
   await frames2(page); await still(page, h.id);
   const got = await landed(page, d.id, cell, to); console.log('#245 R12b', JSON.stringify({ to, d, got }));
   expect(got && { inCell: got.inCell, abs: got.abs, near: Math.abs(got.dx) <= 4 && Math.abs(got.dy) <= 4 }, `★R12b 칸 1 안 · absolute · 가운데 = 놓은 점 ±4 ${JSON.stringify(got)}`).toEqual({ inCell: true, abs: true, near: true });
+  expect(s.errs).toEqual([]);
+});
+/* ★R13(탑-b 261220 · 미카사3 실앱 ✘ · ngopen 짐작 ⓐ): free 칸 스크래치 «첫 놓기» = 그림 뜬 뒤 가운데 = 놓은 점 ±4(화면 px) · 줌 20·50·100·200
+   실앱 = 줌 20 첫 놓기 세로 −102(그림 400×250 · 기대 top 150 → 48 · 죔 아님) · 둘째 정확
+   짐작 = scratch-pad onUp 이 장 <img> naturalWidth 를 그대로 넘김 → 막 보낸 장은 풀기 전 0 → applyAspectSync 건너뜀 → 기본 높이로 가운데 셈 → 그림 뜨며 짧아져 위로
+   장면 = 진짜 끌기(scratch-pad 놓기 몸·아밍 그대로 · commitScratchDropAt 직접 부름 0):
+     첫 = 새 장(새 data URL) 만든 뒤 장 img.src 를 «붙잡은 주소»(page.route 가 놓기 뒤에야 답함)로 갈아 놓는 순간 [전제] naturalWidth 0 — 풀림 빠르기 경주를 없앰
+     둘째 = 같은 그림 새 장(이미 풀림 · [전제] naturalWidth 400) */
+const HELD = 'http://held-245.test/img/';
+const freshPng = (page) => page.evaluate(async () => { const c = document.createElement('canvas'); c.width = 400; c.height = 250; const g = c.getContext('2d');
+  g.fillStyle = `hsl(${Math.floor(Math.random() * 360)},70%,50%)`; g.fillRect(0, 0, 400, 250); g.fillStyle = '#fff'; g.fillText(String(Math.random()), 10, 20); return c.toDataURL('image/png'); });
+/* 장 하나 — 화면 점 (sx, sy) 가 장 가운데가 되게 캔버스 좌표로 · 폭 400(그림 400×250) */
+const IW = 160, IH = 100;   // 장 표시폭 160(그림 400×250 비율 그대로 · 줌 200 에서도 창·칸에 다 듦 · ×1 폭 400 = 줌 100·200 장이 창 밖)
+const addItem = (page, src, id, sx, sy) => page.evaluate(async ({ src, id, sx, sy, IW, IH }) => { const sc = document.getElementById('canvas-scaler'), z = sc.getBoundingClientRect().width / sc.offsetWidth, pr = sc.getBoundingClientRect();
+  await window._scratchAddAndSaveFx(src, Math.round((sx - pr.left) / z - IW / 2), Math.round((sy - pr.top) / z - IH / 2), IW, null, id); return !!document.querySelector(`#canvas-scaler .scratch-item[data-scratch-id="${id}"]`); }, { src, id, sx, sy, IW, IH });
+/* 진짜 끌기: 장 가운데 누름 → 놓을 점 → 아밍 표시(가이드) 뜰 때까지 머묾(고정 대기 0) → 놓음 */
+async function dragItem(page, id, p, beforeUp) {
+  const from = await page.evaluate((id) => { const e = document.querySelector(`#canvas-scaler .scratch-item[data-scratch-id="${id}"]`), b = e.getBoundingClientRect(), x = Math.round(b.left + b.width / 2), y = Math.round(b.top + b.height / 2), t = document.elementFromPoint(x, y);
+    return { x, y, own: !!t && !!t.closest(`.scratch-item[data-scratch-id="${id}"]`) }; }, id);
+  expect(from.own, `[전제] 누를 점 임자 = 장 ${id} ${JSON.stringify(from)}`).toBe(true);
+  const b0 = await page.evaluate(() => [...document.querySelectorAll('#canvas .asset-block')].map((e) => e.id));
+  await page.mouse.move(from.x, from.y); await page.mouse.down(); await page.mouse.move(from.x + 8, from.y + 8, { steps: 2 }); await page.mouse.move(p.x, p.y, { steps: 16 });
+  const armed = await expect.poll(async () => { await page.mouse.move(p.x, p.y); return page.evaluate(() => !!document.querySelector('.sp2c-section-target, .sp2c-insert-indicator, .sp2c-badge, .sp2c-replace-target')); }, { timeout: 3000 }).toBe(true).then(() => true, () => false);
+  const pre = beforeUp ? await beforeUp() : null;
+  await page.mouse.up();
+  return { b0, armed, pre };
+}
+const newAsset = (page, b0) => page.waitForFunction((b0) => [...document.querySelectorAll('#canvas .asset-block')].find((e) => !b0.includes(e.id))?.id || null, b0, { timeout: 5000 }).then((h) => h.jsonValue(), () => null);
+async function settledAt(page, id, cell, p) {
+  await expect.poll(() => page.evaluate(async (id) => { const e = document.getElementById(id), im = e?.querySelector('img'); if (!e || (im && !(im.complete && im.naturalWidth))) return false;
+    const q = () => JSON.stringify(e.getBoundingClientRect()); const a = q(); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return a === q(); }, id), { timeout: 5000 }).toBe(true);
+  return landed(page, id, cell, p);
+}
+/* 줌 z 에서 칸 1 안 «그림 400×250 이 다 드는» 빈 점(캔버스 px 로 죔 밖 · 칸 블럭 밖 · 창 안) */
+const fitPoint = (page, cell, host) => page.evaluate(({ cell, host, KEEP, IW, IH }) => { const k = document.getElementById(cell), R = k.getBoundingClientRect(), s = R.width / k.offsetWidth, W = k.offsetWidth, H = k.offsetHeight;
+  const boxes = [...k.querySelectorAll('[class*="-block"]')].map((e) => e.getBoundingClientRect());
+  for (const fy of [0.55, 0.5, 0.6, 0.45, 0.65, 0.4, 0.3, 0.7]) for (const fx of [0.62, 0.55, 0.7, 0.5, 0.45, 0.4, 0.3, 0.8]) { const cx = W * fx, cy = H * fy;
+    if (cx - IW / 2 < 0 || cx + IW / 2 > W || cy - IH / 2 < 0 || cy + IH / 2 > H) continue;
+    const x = Math.round(R.left + cx * s), y = Math.round(R.top + cy * s);
+    if (y < KEEP.top || y > innerHeight - KEEP.bottom || x < 0 || x > innerWidth) continue;
+    if (boxes.some((b) => x >= b.left && x <= b.right && y >= b.top && y <= b.bottom)) continue;
+    const e = document.elementFromPoint(x, y); if (e && document.getElementById(host).contains(e)) return { x, y, s: Math.round(s * 1000) / 1000 }; }
+  return { miss: true, R: [R.left, R.top, R.width, R.height].map(Math.round), win: [innerWidth, innerHeight] }; }, { cell, host, KEEP, IW, IH });
+for (const z of [20, 50, 100, 200]) {
+  test(`R13 ★줌 ${z} · free 칸에 새 스크래치 장(img 풀기 전) 진짜 끌어 놓기 · 둘째(풀린 뒤) = 그림 뜬 뒤 가운데 = 놓은 점 ±4(덧 ⑤b · 미카사3)`, async ({ page }) => {
+    const held = []; await page.route(HELD + '**', (r) => { held.push(r); });
+    const { s, h, cell } = await freeCellScene(page);
+    await page.evaluate(async () => window.initScratchPad?.(new URLSearchParams(location.search).get('project') || 'b245proj', window.state.currentPageId));   // 잼 URL 에 project 없음 = 스크래치 저장 0(#336 runi24 꼴) → 시험 프로젝트 id
+    await page.evaluate((z) => { window.deselectAll(); window._activeFrame = null; window.applyZoom?.(z); }, z); await frames2(page);
+    await page.evaluate((id) => document.getElementById(id).scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }), cell);
+    await still(page, h.id);
+    const p = await fitPoint(page, cell, h.id);
+    expect(p && !p.miss, `[전제] 줌 ${z} 칸 1 안 그림이 다 드는 빈 점(창 안) ${JSON.stringify(p)}`).toBe(true);
+    const png = await freshPng(page), sx = Math.round(page.viewportSize().width / 2), sy = p.y > page.viewportSize().height / 2 ? KEEP.top + Math.ceil(IH * z / 100 / 2) + 10 : page.viewportSize().height - KEEP.bottom - Math.ceil(IH * z / 100 / 2) - 10;
+    /* 첫 — 새 장 · 장 img 를 붙잡은 주소로(놓기 뒤 답) */
+    expect(await addItem(page, png, 'sp245a', sx, sy), '[전제] 장 A 생김').toBe(true);
+    await page.evaluate((u) => { document.querySelector('#canvas-scaler .scratch-item[data-scratch-id="sp245a"] img').src = u; }, HELD + 'a.png');
+    const d1 = await dragItem(page, 'sp245a', p, () => page.evaluate(() => document.querySelector('#canvas-scaler .scratch-item[data-scratch-id="sp245a"] img')?.naturalWidth ?? -1));
+    held.forEach((r) => r.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from(png.split(',')[1], 'base64') })); held.length = 0;
+    expect({ armed: d1.armed, nw0: d1.pre }, `[전제] 첫 놓기 = 아밍 뜸 · 놓는 순간 장 img naturalWidth 0 ${JSON.stringify(d1)}`).toEqual({ armed: true, nw0: 0 });
+    const a1 = await newAsset(page, d1.b0); expect(a1, '[전제] 첫 놓기 = 새 에셋').toBeTruthy();
+    const g1 = await settledAt(page, a1, cell, p);
+    /* 둘째 — 첫 에셋 떼고(겹치면 교체 갈래) 같은 그림 새 장(풀림) */
+    await page.evaluate((id) => document.getElementById(id).remove(), a1); await frames2(page);
+    expect(await addItem(page, png, 'sp245b', sx, sy), '[전제] 장 B 생김').toBe(true);
+    await page.waitForFunction(() => document.querySelector('#canvas-scaler .scratch-item[data-scratch-id="sp245b"] img')?.naturalWidth > 0);
+    const d2 = await dragItem(page, 'sp245b', p, () => page.evaluate(() => document.querySelector('#canvas-scaler .scratch-item[data-scratch-id="sp245b"] img')?.naturalWidth ?? -1));
+    expect({ armed: d2.armed, nw: d2.pre }, `[전제] 둘째 놓기 = 아밍 뜸 · 장 img 풀림 ${JSON.stringify(d2)}`).toEqual({ armed: true, nw: 400 });
+    const a2 = await newAsset(page, d2.b0); expect(a2, '[전제] 둘째 놓기 = 새 에셋').toBeTruthy();
+    const g2 = await settledAt(page, a2, cell, p);
+    console.log(`#245 R13 z${z}`, JSON.stringify({ p, g1, g2 }));
+    const ok = (g) => !!g && g.inCell && g.abs && Math.abs(g.dx) <= 4 && Math.abs(g.dy) <= 4;
+    expect({ first: ok(g1), second: ok(g2) }, `★R13 줌 ${z} 첫(풀기 전)·둘째 놓기 = 칸 안 · absolute · 그림 뜬 뒤 가운데 = 놓은 점 ±4 ${JSON.stringify({ g1, g2 })}`).toEqual({ first: true, second: true });
+    expect(s.errs).toEqual([]);
+  });
+}
+test('K3 [지킴 · 죔] Free 출발 칸 1 위쪽 점에 큰 스크래치 그림 = 칸 안 · absolute · top 0(틀 위로 안 삐짐 · _placeInFreeFrame·#373 R3 규약)', async ({ page }) => {
+  const { s, h, cell } = await freeCellScene(page);
+  await still(page, h.id);
+  const to = await emptyIn(page, cell, h.id, [0.08, 0.12, 0.16]);
+  expect(to, '[전제] 칸 1 위쪽 빈 자리 점').toBeTruthy();
+  const d = await scratchDrop(page, to, {});
+  expect(d.ok && d.n === 1, `[전제] 놓기 됨 · 새 그림 하나 ${JSON.stringify(d)}`).toBe(true);
+  await frames2(page); await still(page, h.id);
+  const got = await landed(page, d.id, cell, to);
+  const big = await page.evaluate(({ id, p }) => { const b = document.getElementById(id).getBoundingClientRect(); return b.height / 2 > p.y - document.getElementById(id).parentElement.getBoundingClientRect().top; }, { id: d.id, p: to });
+  console.log('#245 K3', JSON.stringify({ to, d, got, big }));
+  expect(big, '[전제] 그림 반 높이 > 점~칸 위 = 가운데 두면 위로 삐짐').toBe(true);
+  expect(got && { inCell: got.inCell, abs: got.abs, top: got.top }, `K3 칸 안 · absolute · top 0 죔 ${JSON.stringify(got)}`).toEqual({ inCell: true, abs: true, top: '0px' });
   expect(s.errs).toEqual([]);
 });
 test('K1 [대조] Stack 프레임 고르고 ＋ 안 누름 = 옛 프레임 그대로', async ({ page }) => {
