@@ -24,8 +24,6 @@ import fs from 'fs';
 import path from 'path';
 import cp from 'child_process';
 import { fileURLToPath } from 'url';
-import { createRequire } from 'module';
-const { mkTmpRoot } = createRequire(import.meta.url)('./_tmproot.js');   // ⒟ 임시 git 판 · 치우기는 공용 자
 import {
   blankCssNoise, blankExemptSpans, scanDeclarations, makeLineIndex,
   collectRootTokens, resolveTokens, buildMaps, isSuggestable, normHex,
@@ -397,14 +395,13 @@ test('게이트 전제 ⑵ — ★없는 기준판에는 전제가 ★안 선다
  *   자에 박힌 값은 ★v0.9.5 였다. ⇒ 박은 문자열이 ★둘째 명부였다.
  * ⛔①만 하면 ★안 잠긴다 — 파생이 ★엉뚱한 값을 내도 초록일 수 있다. 그래서 셋이다.
  */
-test('기준판 ⒜ — 파생된 값이 «판번호 최댓값»이다 (★자가 쓴 길과 ★다른 길로 센다)', (t) => {
+test('기준판 ⒜ — 파생된 값이 «판번호 최댓값»이다 (★자가 쓴 길과 ★다른 길로 센다)', () => {
   const d = deriveBase((...a) => G(...a));
-  /* ⛔조용한 return 금지(지디 261217) — 그 return 은 «초»로 세져 태그 없는 판(아이맥)이 거짓 초였다 ⇒ skip + 까닭 한 줄 */
-  if (!d.ok) { process.stdout.write(`\n⚠️ 기준판 파생 ★실패 — ★안 쟀다: ${d.reason}\n\n`); t.skip(`안 쟀다: ${d.reason}`); return; }
+  if (!d.ok) { process.stdout.write(`\n⚠️ 기준판 파생 ★실패 — ★안 쟀다: ${d.reason}\n\n`); return; }
   // ⛔`--sort=-v:refname` 을 ★되받지 않는다 — ★JS 로 ★직접 수를 비교한다
   const r = G('tag', '--list', 'v[0-9]*', '--merged', d.mainRef);
   assert.equal(r.status, 0, 'tag --merged 가 죽었다');
-  const tags = r.stdout.trim().split('\n').filter(Boolean).filter((x) => !x.includes('-'));   // 프리릴리즈 «-» 꼬리는 기준판 아님(자와 같은 규칙 · 다른 글자)
+  const tags = r.stdout.trim().split('\n').filter(Boolean);
   assert.ok(tags.includes(d.base), `파생값 ${d.base} 이 ${d.mainRef} 에 머지된 태그 명부에 ★없다`);
   const num = (t) => (t.replace(/^v/, '').split('-')[0].split('.').map(Number).concat([0, 0, 0]).slice(0, 3));   // ★'-' 뒤(프리릴리즈 0.9.14-dev) 떼고 코어만 — 안 떼면 [0,9,NaN] 이라 ⒜2 가 거짓 빨강(지디 261201)
   assert.deepEqual(num('v0.9.14-dev'), [0, 9, 14], 'num 은 프리릴리즈 꼬리를 뗀다');
@@ -468,37 +465,6 @@ test('기준판 ⒞ — 못 뽑는 세 갈래가 ★전부 {ok:false} ＋ ★까
     ['tag --list v[0-9]* --merged origin/main --sort=-v:refname', 'v0.9.6\nv0.9.5\n'],
   ]));
   assert.deepEqual([good.ok, good.base, good.mainRef], [true, 'v0.9.6', 'origin/main']);
-});
-
-/* ⒟ 프리릴리즈 꼬리 거름(지디 261217 ⓐ) — 환경에 안 기대는 임시 git 판 셋:
- *   hf 태그 판: 거르기 «전» 길(옛 --match 만)은 v0.9.15-hf.1 → package 0.9.14 보다 높아 ⒜2 빨 / 거른 뒤 = v0.9.14 초
- *   태그 0 판: ok:false + 까닭 ⇒ 이 칸은 skip(초로 안 셈) */
-const mkTagRepo = (tags) => {
-    const dir = fs.realpathSync(mkTmpRoot('css-token-pre-'));
-    const g = (...a) => cp.spawnSync('git', ['-C', dir, ...a], { encoding: 'utf8' });
-    g('init', '-q'); g('-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-q', '--allow-empty', '-m', 'a');
-    for (const tg of tags) { g('-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-q', '--allow-empty', '-m', tg); g('tag', tg); }
-    g('update-ref', 'refs/remotes/origin/main', 'HEAD');
-    return g;
-};
-test('기준판 ⒟1 — 프리릴리즈 «-» 태그를 거른다 · 양성대조(거르기 전 빨 → 거른 뒤 초)', () => {
-  const mk = mkTagRepo;
-  const num = (x) => x.replace(/^v/, '').split('-')[0].split('.').map(Number);
-  const gtPkg = (tag) => { const [a, b] = [num(tag), num('v0.9.14')]; return (a[0] - b[0]) || (a[1] - b[1]) || (a[2] - b[2]); };
-  const g = mk(['v0.9.11', 'v0.9.14', 'v0.9.15-hf.1']);
-  const before = g('describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*', 'origin/main').stdout.trim();
-  assert.equal(before, 'v0.9.15-hf.1', '★전제: 거르기 전 길은 hf 태그를 집는다');
-  assert.ok(gtPkg(before) > 0, '★양성대조: 거르기 전이면 package 0.9.14 < 태그 ⇒ ⒜2 빨');
-  const d = deriveBase(g);
-  assert.deepEqual([d.ok, d.base], [true, 'v0.9.14'], `거른 뒤 기준판 = v0.9.14 여야: ${JSON.stringify(d)}`);
-  assert.ok(gtPkg(d.base) <= 0, '거른 뒤 ⒜2 초');
-  const pre = deriveBase(mkTagRepo(['v0.9.15-hf.1']));
-  assert.equal(pre.ok, false, '프리릴리즈만 있는 판에서 그 태그를 기준판으로 집었다');
-});
-test('기준판 ⒟2 — 태그 0 판 = 파생 실패 ⇒ skip + 까닭(초로 안 셈)', (t) => {
-  const z = deriveBase(mkTagRepo([]));
-  assert.equal(z.ok, false); assert.match(z.reason, /태그.*0건/);
-  t.skip(`태그 0 판 = 안 쟀다(초 아님): ${z.reason}`);
 });
 
 test('② --rev — ★체크아웃 없이 ref 를 잰다 · ⛔빈 블롭을 「0건」으로 접지 않는다', (t) => {

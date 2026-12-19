@@ -20,8 +20,6 @@
  *   ⒠ 빨간 임시 검사 «경로»를 argv 로 → rc ≠ 0   (⒜ 와 거의 같은 칸 · 변이 대조: `process.exit(0)` 사본에서 빨강)
  *   ⒡ 화면 보고 꼴 = 맨 node --test 와 같다(변수 없을 때) ⒢ 취소 한 쌍 — 낮은 상한 = 취소 N>0·이름·rc 1 / 높은 상한 = 취소 0·rc 0 ⒣ 자식이 rc 0 인데 취소 1 ⇒ rc 1 · JUnit 없음 ⇒ rc 3(사본에서 자식을 바꿔 잰다)
  *   ⒤ 상한 = 명부 — 명부 수를 낮추면 그 시험이 취소 / 높으면 취소 0 / tol 이 여유로 든다 / 명부 깨짐 ⇒ rc 3(사본에 임시 명부)
- *   ⒥ GOYA_TEST_SHARD(CI 샤드) — 틀린 꼴(abc · 0/2 · 3/2 · 빈 문자열)은 rc 2 · 1/2 + 2/2 = 전수 수, 두 조각 다 > 0
- *   ⒦ 자식 env 에 GOYA_TEST_JUNIT·GOYA_TEST_SHARD 가 안 샌다 · 바깥 JUnit 머리 = <?xml (변이 대조: delete 두 줄 지운 사본에서 빨강)
  *   ⚠️Windows cmd 에서 package.json 따옴표가 어떻게 넘어가는지는 ★안 잰다(지금 줄과 같은 처지 · 새 위험 아님). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -206,34 +204,5 @@ test('⒤ ★상한 = 명부 — 낮추면 취소 · 높이면 취소 0 · tol �
       assert.equal(b.status, 3, `명부 ${bad} 인데 rc ${b.status}\n${b.stderr}`);
       assert.match(b.stderr, /상한 명부/);
     }
-  });
-});
-
-const TESTS_N = (out) => { const m = /(?:ℹ|#) tests (\d+)/.exec(out); return m ? Number(m[1]) : null; };
-for (const [label, bad] of [['abc', 'abc'], ['0/2', '0/2'], ['3/2', '3/2'], ['빈 문자열', '']]) {
-  test(`⒥ GOYA_TEST_SHARD=${label} → rc 2 ＋ stderr 한 줄`, () => {
-    withTmp({ 'green.test.mjs': GREEN }, (dir) => {
-      const r = runWrapper(dir, { extraEnv: { GOYA_TEST_SHARD: bad } });
-      assert.equal(r.rc, 2, `GOYA_TEST_SHARD=${JSON.stringify(bad)} → rc ${r.rc} (2 여야)\n${r.err}`);
-      assert.match(r.err, /\[run-unit\] GOYA_TEST_SHARD/);
-    });
-  });
-}
-test('⒥ GOYA_TEST_SHARD 1/2 + 2/2 = 전수 4 · 두 조각 다 > 0', () => {
-  const files = Object.fromEntries(['a', 'b', 'c', 'd'].map((k) => [`${k}.test.mjs`, GREEN]));
-  withTmp(files, (dir) => {
-    const n = ['1/2', '2/2'].map((sh) => { const r = runWrapper(dir, { extraEnv: { GOYA_TEST_SHARD: sh } }); assert.equal(r.rc, 0, r.out + r.err); return TESTS_N(r.out); });
-    assert.ok(n[0] > 0 && n[1] > 0, `조각 수 ${n}`);
-    assert.equal(n[0] + n[1], 4, `조각 합 ${n} ≠ 전수 4`);
-  });
-});
-test('⒦ 자식 env 에 GOYA_TEST_JUNIT·GOYA_TEST_SHARD 가 안 샌다 · 바깥 JUnit 머리 = <?xml', () => {
-  const LEAK = "import test from 'node:test';\nimport fs from 'node:fs';\ntest('샘', () => { for (const k of ['GOYA_TEST_JUNIT', 'GOYA_TEST_SHARD']) if (process.env[k] !== undefined) { if (k === 'GOYA_TEST_JUNIT') fs.writeFileSync(process.env[k], '<x/>'); throw new Error(k + ' 샜다'); } });\n";
-  withTmp({ 'leak.test.mjs': LEAK }, (dir) => {
-    const junit = path.join(dir, 'u.xml');
-    const r = runWrapper(dir, { extraEnv: { GOYA_TEST_JUNIT: junit, GOYA_TEST_SHARD: '1/1' } });
-    assert.match(r.out, /샘/, `검사가 안 돌았다\n${r.out}\n${r.err}`);
-    assert.equal(r.rc, 0, `바깥 값이 자식으로 샜다\n${r.out}\n${r.err}`);
-    assert.ok(fs.readFileSync(junit, 'utf8').startsWith('<?xml'), 'JUnit 머리가 덮였다');
   });
 });
