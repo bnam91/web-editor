@@ -297,13 +297,14 @@ async function freeCellScene(page) {
   return { s, h, cell: cell.id };
 }
 /* 칸 빈 자리 — 칸 안 블럭 상자 밖 · 창 안(아래 떠 있는 도구 줄 140 밖) · 점 임자 = 그 칸 또는 그 호스트(안 고른 틀은 속 포인터 막힘 꼴) */
-const emptyIn = (page, cell, host, fys = [0.3, 0.45, 0.6, 0.2, 0.75]) => page.evaluate(({ cell, host, fys }) => { const k = document.getElementById(cell), R = k.getBoundingClientRect();
+const KEEP = { top: 60, bottom: 140 };   // 창 위 띠 · 아래 떠 있는 도구 줄 비킬 너비(화면 px · dom-screen-px-census 상수 이름 꼴)
+const emptyIn = (page, cell, host, fys = [0.3, 0.45, 0.6, 0.2, 0.75]) => page.evaluate(({ cell, host, fys, KEEP }) => { const k = document.getElementById(cell), R = k.getBoundingClientRect();
   const boxes = [...k.querySelectorAll('[class*="-block"]')].map((e) => e.getBoundingClientRect());
   for (const fy of fys) for (const fx of [0.75, 0.6, 0.85, 0.5]) { const x = Math.round(R.left + R.width * fx), y = Math.round(R.top + R.height * fy);
-    if (y < 60 || y > innerHeight - 140 || x < 0 || x > innerWidth) continue;
+    if (y < KEEP.top || y > innerHeight - KEEP.bottom || x < 0 || x > innerWidth) continue;
     if (boxes.some((b) => x >= b.left - 40 && x <= b.right + 40 && y >= b.top - 40 && y <= b.bottom + 40)) continue;
     const e = document.elementFromPoint(x, y); if (e && document.getElementById(host).contains(e)) return { x, y, at: String(e.id || e.className).slice(0, 40) }; }
-  return null; }, { cell, host, fys });
+  return null; }, { cell, host, fys, KEEP });
 const landed = (page, id, cell, p) => page.evaluate(({ id, cell, p }) => { const e = document.getElementById(id); if (!e) return null; const b = e.getBoundingClientRect();
   return { inCell: document.getElementById(cell).contains(e), abs: e.style.position === 'absolute', dx: Math.round(b.left + b.width / 2 - p.x), dy: Math.round(b.top + b.height / 2 - p.y), top: e.style.top, left: e.style.left }; }, { id, cell, p });
 test('R12a ★Free 출발 칸 1(자유 배치 칸) 빈 자리에 캔버스 에셋 진짜 끌어 놓기 = 놓은 점 자리(absolute · 가운데 ±4)(덧 ⑤b)', async ({ page }) => {
@@ -320,7 +321,7 @@ test('R12a ★Free 출발 칸 1(자유 배치 칸) 빈 자리에 캔버스 에�
   await still(page, h.id);
   const from = await page.evaluate((id) => { const b = document.getElementById(id).getBoundingClientRect(), x = Math.round(b.left + b.width / 2), y = Math.round(b.top + b.height / 2), e = document.elementFromPoint(x, y);
     return { x, y, own: !!e && (e.id === id || !!e.closest('#' + id)), at: e ? String(e.id || e.className).slice(0, 40) : null }; }, a.id);
-  expect(from.own && from.y > 0 && from.y < 1060, `[전제] 누를 점 = 그 에셋 · 창 안 ${JSON.stringify(from)}`).toBe(true);
+  expect(from.own && from.y > 0 && from.y < page.viewportSize().height - KEEP.bottom, `[전제] 누를 점 = 그 에셋 · 창 안 ${JSON.stringify(from)}`).toBe(true);
   const to = await emptyIn(page, cell, h.id);
   expect(to, '[전제] 칸 1 빈 자리 점(창 안 · 블럭 밖 · 임자 = 그 그리드)').toBeTruthy();
   await page.mouse.move(from.x, from.y); await page.mouse.down(); await page.mouse.move(from.x + 6, from.y + 6, { steps: 3 });
