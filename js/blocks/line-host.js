@@ -318,7 +318,7 @@ export function lnBubbleHost(block) {
   const host = _baseHost(block, {
     kind: 'bubble', limitLabel: '말풍선 한 개에',
     noHitHint: '줄을 한 번 더 누르면 줄 편집 · 두 번 누르면 글자 편집',
-    head: (r, c, li) => (li === null ? '' : `${li + 1}번째 줄`),   /* 1120b B1(현빈 261120) — 말풍선 «줄 없음 — 줄을 더하면…» 힌트 걷음(빈 글 = 그 줄을 안 그린다 · prop-grid _grdLineBarHtml) */
+    head: (r, c, li) => (li === null ? '' : `Line ${li + 1}`),   /* 1120b B1(현빈 261120) — 말풍선 «줄 없음 — 줄을 더하면…» 힌트 걷음(빈 글 = 그 줄을 안 그린다 · prop-grid _grdLineBarHtml) */
     getLines: () => lnBubbleLines(block),
     rowOk: (r) => r === 0,
     bake: () => lnBakeBubble(block),
@@ -348,7 +348,7 @@ export function lnChatHost(block) {
   return _baseHost(block, {
     kind: 'chat', limitLabel: '메시지 한 개에',
     noHitHint: '메시지를 한 번 더 누르면 줄 편집 · 줄을 두 번 누르면 글자 편집',
-    head: (r, c, li) => (li === null ? `메시지 ${r + 1} · 줄 없음 — 줄을 더하면 지금 글이 첫 줄이 된다` : `메시지 ${r + 1} · ${li + 1}번째 줄`),
+    head: (r, c, li) => (li === null ? `Message ${r + 1} · No lines — adding a line makes the current text the first line` : `Message ${r + 1} · Line ${li + 1}`),
     getLines: (r) => lnChatLines(block, r),
     rowOk: (r) => r >= 0 && r < _chatMsgs(block).length,
     bake: (r) => lnBakeChat(block, r),
@@ -412,7 +412,7 @@ export function lnCmpHost(block) {
   return _baseHost(block, {
     kind: 'comparison', cAxis: true, cellMark: true, limitLabel: '칸 한 개에',
     noHitHint: '칸을 한 번 더 누르면 줄 편집 · 줄을 두 번 누르면 글자 편집',
-    head: (r, c, li) => (li === null ? `칼럼 ${c + 1} · ${r + 1}행 · 줄 없음 — 줄을 더하면 지금 글이 첫 줄이 된다` : `칼럼 ${c + 1} · ${r + 1}행 · ${li + 1}번째 줄`),
+    head: (r, c, li) => (li === null ? `Column ${c + 1} · Row ${r + 1} · No lines — adding a line makes the current text the first line` : `Column ${c + 1} · Row ${r + 1} · Line ${li + 1}`),
     getLines: (r, c) => lnCmpLines(block, r, c),
     rowOk: (r, c) => { const row = _cmpCellRow(block, r, c); return !!row && row.type !== 'image'; },
     bake: (r, c) => lnBakeCmp(block, r, c),
@@ -451,12 +451,12 @@ export function lnLaurelLines(block, r) {
 }
 export function lnLaurelHost(block) {
   const cols = () => Math.max(1, parseInt(block.dataset.gridCols) || 1);
-  const where = (r) => `칸 ${r + 1} (${(r % cols()) + 1},${Math.floor(r / cols()) + 1})`;   // 패널 칸 카드 「Cell N (c,r)」 와 같은 수
+  const where = (r) => `Cell ${r + 1} (${(r % cols()) + 1},${Math.floor(r / cols()) + 1})`;   // 패널 칸 카드 「Cell N (c,r)」 와 같은 수
   const cellLines = (r, lines) => ({ cellLines: { cell: r, lines } });
   return _baseHost(block, {
     kind: 'laurel', kinds: LAUREL_LN_KINDS, limitLabel: '칸 한 개에', imgDefaultH: LAUREL_IMG_DEFAULT_H,
     noHitHint: '칸을 한 번 더 누르면 줄 편집 · 줄을 두 번 누르면 글자 편집',
-    head: (r, c, li) => (li === null ? `${where(r)} · 줄을 고르거나 더하세요` : `${where(r)} · ${li + 1}번째 줄`),
+    head: (r, c, li) => (li === null ? `${where(r)} · Select or add a line` : `${where(r)} · Line ${li + 1}`),
     getLines: (r) => lnLaurelLines(block, r),
     rowOk: (r) => Number.isInteger(r) && r >= 0 && r < _lrlCells(block).length,
     /* ⛔안 불린다 — getLines 가 있는 칸엔 늘 배열을 준다(빈 칸 = []). 계약을 반쪽으로 두지 않으려고 둔다(버블 commitRaw 주석과 같은 까닭). */
@@ -507,7 +507,7 @@ export function lnCardHost(block) {
   return _baseHost(block, {
     kind: 'card', limitLabel: '카드 한 칸에',
     noHitHint: '카드를 한 번 더 누르면 줄 편집 · 줄을 두 번 누르면 글자 편집',
-    head: (r, c, li) => (li === null ? `카드 ${r + 1} · 줄을 고르거나 더하세요` : `카드 ${r + 1} · ${li + 1}번째 줄`),
+    head: (r, c, li) => (li === null ? `Card ${r + 1} · Select or add a line` : `Card ${r + 1} · Line ${li + 1}`),
     getLines: (r) => lnCardLines(block, r),
     rowOk: (r) => _cvbSingleSlot(block) && Number.isInteger(r) && r >= 0 && r < _cvbCardCount(block),
     /* D2 첫 전환 — ★지금 «화면에 그려진» 제목·설명 요소에서 꼴(_bakeFrom, 다른 세 주인과 같은 함수)을 굽는다.
