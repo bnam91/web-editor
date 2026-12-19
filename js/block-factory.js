@@ -6650,7 +6650,7 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
          · 글자 행을 눌렀다 → 「칸 그림 넣기」만(옛 「이미지 칸으로」 · QA 261125 M⑵)        (빈 슬롯으로 바꾼다 · ⛔파일창 안 열린다)
          · 그림 행을 눌렀다 → 「칸 그림 빼기」(옛 「텍스트 칸으로」) ＋ 그림이 ★있으면 「이미지 삭제」
        ⛔헤더·카드 여백에선 `_cmpCellAddrAt` 이 null 이라 ★셋 다 숨는다(검사 R5·R7). */
-    _targetCmpAddr = block.classList.contains('comparison-block') ? _cmpCellAddrAt(e, block) : null;
+    _targetCmpAddr = block.classList.contains('comparison-block') && (window.cmpGetSelCells?.(block) || []).length ? _cmpCellAddrAt(e, block) : null;   // 425행 — 칸을 고른 때만 칸 줄(블럭 통째 고름 = 칸 줄 0 · 그리드 칸 줄과 같은 뜻)
     {
       const cmpRow = _targetCmpAddr ? _cmpRowAt(block, _targetCmpAddr) : null;
       const isImg = !!cmpRow && cmpRow.type === 'image';
