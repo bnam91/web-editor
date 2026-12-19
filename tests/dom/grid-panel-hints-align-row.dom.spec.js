@@ -75,7 +75,7 @@ for (const [name, scene] of KINDS) {
     expect({ sec: r.sec, hLabel: r.hLabel, cellAlignLabels: r.cellAlignLabels }, JSON.stringify(r)).toEqual({ sec: ['content', 'layout'], hLabel: 'Alignment', cellAlignLabels: 0 });
     expect(r.scope, '묶음 범위 — 가로 col · 세로 block').toEqual(['col', 'block']);
     expect(r.title[0], '가로 묶음 title').toMatch(/Horizontal alignment.*all columns/);
-    expect(r.title[1], '세로 묶음 title').toMatch(/세로.*블록/);
+    expect(r.title[1], '세로 묶음 title').toMatch(/Vertical align.*block/);   // ★낡음 갈음(f3 감사 261219) — c36ed65dc 공용 P13 낱말 영어(«세로 정렬 · 블록» → «Vertical align · block») · 뜻 같음 · 옛 /세로.*블록/
     expect(errs).toEqual([]);
   });
 }
