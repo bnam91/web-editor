@@ -1,5 +1,5 @@
 /* shape-quad-rot-331-r1-f4 — 331 R1(샤샤 REVIEW-e47c9e9d6 #10 · 지디 판 · 탑 261216 · 앱 0 · 바탕 f3 e47c9e9d6)
- *   R1 [빨] 회전 30° 에셋·도형 우클릭 = «모양 바꾸기(꼭짓점 편집)» 줄 보이되 흐림(aria-disabled="true") + 까닭 title «돌린 블럭은 아직 모양을 못 바꿔요» · 눌러도 일 0(편집 안 들어감)
+ *   R1 [빨 · ★기대 바뀜 #340 현빈 261219 = «흐림 → 들어감»] 회전 30° 에셋·도형 우클릭 = «모양 바꾸기(꼭짓점 편집)» 줄 산(흐림·까닭 0) · 누르면 편집 들어감(꼭짓점 넷) — 옛 = 흐림 + 까닭 «돌린 블럭은 아직 모양을 못 바꿔요» · 눌러도 일 0
  *   RC [대조] 회전 0 = 줄 산(흐림 아님) · 누르면 편집 들어감(꼭짓점 넷) — 지금 초
  *   회전 = 패널 각도 칸 진짜 입력(에셋 #asset-rot-number · 도형 #shape-rot-num) · 회전 셈 고치기 = 별건(손 0) */
 const { test, expect } = require('@playwright/test');
@@ -53,13 +53,13 @@ const itemState = (page) => page.evaluate(() => { const e = document.getElementB
 const editing = (page) => page.evaluate(() => ({ on: document.body.classList.contains('shape-quad-on'), v: document.querySelectorAll('.shape-quad-vertex').length, panel: (document.getElementById('panel-right')?.innerText || '').includes('모양 편집 중') }));
 async function clickItem(page) { const b = await page.evaluate(() => { const r = document.getElementById('bcm-shape-edit').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }); await page.mouse.click(b[0], b[1]); await f2(page); }
 for (const kind of ['asset', 'shape']) {
-  test(`R1 [빨] ${kind} 회전 30° = «${ITEM}» 흐림 + 까닭 · 눌러도 일 0`, async ({ page }) => {
+  test(`R1 [빨] ${kind} 회전 30° = «${ITEM}» 산 · 누르면 편집 들어감(#340 현빈 261219)`, async ({ page }) => {
     const errs = await scene(page, kind); await rotate(page, kind, 30); await openMenu(page);
     const it = await itemState(page);
     expect(it, '[전제] 메뉴에 그 줄 보임(f3 고침)').not.toBeNull();
-    expect(it, `R1 ${kind} 회전 30° 줄 = 흐림 + 까닭`).toEqual({ dis: 'true', title: WHY });
+    expect(it && it.dis !== 'true' && it.title !== WHY, `R1 ${kind} 회전 30° 줄 = 산(흐림·까닭 0)(${JSON.stringify(it)})`).toBe(true);   // ★기대 바뀜(#340 현빈 261219 «돌린 것도 모양 바꾸기» · 옛 = { dis: 'true', title: WHY })
     await clickItem(page);
-    expect(await editing(page), `R1 ${kind} 회전 30° 눌러도 편집 0`).toEqual({ on: false, v: 0, panel: false });
+    expect(await editing(page), `R1 ${kind} 회전 30° 누르면 편집`).toEqual({ on: true, v: 4, panel: true });   // ★기대 바뀜(#340 · 옛 = { on: false, v: 0, panel: false })
     expect(errs, errs.join(' | ')).toEqual([]);
   });
   test(`RC [대조] ${kind} 회전 0 = 줄 산 · 누르면 편집`, async ({ page }) => {
