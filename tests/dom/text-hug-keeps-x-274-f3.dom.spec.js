@@ -1,0 +1,54 @@
+/* text-hug-keeps-x-274-f3 — #274 빨 덧(네갭 REVIEW-7bd5134e6 짚음 · 탑 261219 · f3 빨 손 · 고칠 손 f7 · 앱 0 · 바탕 f7 7bd5134e6)
+ *   흐름 flex 부모(섹션 안 frame-block · align-items stretch) 안 가운데·오른 정렬 제목 → 패널 #txt-ratio(Hug) 진짜 누름 = 글 x 그대로(±1px · Figma hug = 자리 그대로)
+ *   짐작: fit-content 로 블럭이 줄며 행 왼끝에 붙어 글이 왼쪽으로 튐
+ *   H1 [빨] center · H2 [빨] right · HL [대조] left = 그대로(원래 왼끝)
+ *   고정 대기 0(rAF)
+ */
+const { test, expect } = require('@playwright/test');
+const { bootApp } = require('./_root-harness.js');
+const f2 = (p) => p.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+const glyphX = (page) => page.evaluate(() => { const t = document.getElementById('hT'); const w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.textContent.trim() ? 1 : 3 }); const n = w.nextNode(); if (!n) return null;
+  const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect(); return { l: Math.round(b.left * 10) / 10, r: Math.round(b.right * 10) / 10 }; });
+async function mclick(page, sel) { const c = await page.evaluate((s) => { const e = document.querySelector(s); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, sel);
+  expect(c, `[전제] ${sel} 있음`).not.toBeNull(); await page.mouse.click(c[0], c[1]); await f2(page); }
+for (const [id, al, red] of [['H1', 'center', true], ['H2', 'right', true], ['HL', 'left', false]]) {
+  test(`${id} ${red ? '[빨]' : '[대조]'} #274 흐름 ${al} 제목 Hug 누름 = 글 x 그대로`, async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 1100 });
+    const errs = await bootApp(page);
+    await page.evaluate(async () => { window.applyZoom?.(100); const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec);
+      const b0 = new Set(c.querySelectorAll('.text-block')); window.addTextBlock('h2'); const t = [...c.querySelectorAll('.text-block')].find((e) => !b0.has(e)); t.id = 'hT'; window.deselectAll(); window.selectBlock?.('hT') ?? window.showTextProperties(t); });
+    await f2(page);
+    const pre = await page.evaluate(() => { const t = document.getElementById('hT'); const up = []; for (let e = t; e && up.length < 5; e = e.parentElement) up.push(`${e.tagName.toLowerCase()}.${String(e.className).split(' ')[0]}[${getComputedStyle(e).display}/${getComputedStyle(e).position}]`);
+      const par = t.parentElement; return { ok: !!par && getComputedStyle(par).display === 'flex' && !t.closest('[data-free-layout="true"]') && getComputedStyle(t).position !== 'absolute', up }; });
+    expect(pre.ok, `[전제] 흐름 flex 부모(섹션 안 frame-block) 안 · 자유배치·띄움 아님 ${JSON.stringify(pre.up)}`).toBe(true);
+    await mclick(page, `#panel-right #txt-align-group [data-align="${al}"]`);
+    const x0 = await glyphX(page);
+    await mclick(page, '#panel-right #txt-ratio');
+    expect(await page.evaluate(() => document.getElementById('hT').dataset.hug), '[전제] Hug 켜짐(data-hug)').toBe('true');
+    const x1 = await glyphX(page);
+    expect({ dl: Math.abs(x1.l - x0.l) <= 1, dr: Math.abs(x1.r - x0.r) <= 1 }, `#274 ${id} ${al} Hug 앞 ${JSON.stringify(x0)} 뒤 ${JSON.stringify(x1)}`).toEqual({ dl: true, dr: true });
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}
+/* ① 지디 (가) — 여러 줄 본문 Hug 전후 줄 간격 같음(line-height 손 0 · 지금 짐작 = Hug 가 line-height:normal 로 바꿈 → 줄 간격 바뀜) */
+test('L1 [빨] #274 여러 줄 본문 Hug 누름 = 줄 간격 그대로(±1px)', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 1100 });
+  const errs = await bootApp(page);
+  await page.evaluate(async () => { window.applyZoom?.(100); const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec);
+    const b0 = new Set(c.querySelectorAll('.text-block')); window.addTextBlock('body'); const t = [...c.querySelectorAll('.text-block')].find((e) => !b0.has(e)); t.id = 'hT';
+    const ed = t.querySelector('.tb-body') || t.querySelector('[contenteditable]'); ed.innerHTML = '첫째 줄 글입니다<br>둘째 줄 글입니다<br>셋째 줄 글입니다'; window.deselectAll(); window.selectBlock?.('hT') ?? window.showTextProperties(t); });
+  await f2(page);
+  const lines = () => page.evaluate(() => { const ed = document.querySelector('#hT .tb-body') || document.querySelector('#hT [contenteditable]'); const r = document.createRange(); r.selectNodeContents(ed);
+    const tops = [...new Set([...r.getClientRects()].map((b) => Math.round(b.top * 10) / 10))].sort((a, b) => a - b); return { tops, lh: getComputedStyle(ed).lineHeight }; });
+  await page.evaluate(() => document.fonts.ready); await f2(page); await f2(page);   // 글꼴·줄 상자 자리 잡은 뒤 잼(첫 잼이 덜 그려진 판을 읽은 적 있음)
+  const a = await lines();
+  expect(a.tops.length, `[전제] 세 줄(${JSON.stringify(a)})`).toBe(3);
+  expect(Math.abs((a.tops[1] - a.tops[0]) - parseFloat(a.lh)) <= 1, `[전제] 앞 줄 간격 = line-height(${JSON.stringify(a)})`).toBe(true);
+  await mclick(page, '#panel-right #txt-ratio');
+  expect(await page.evaluate(() => document.getElementById('hT').dataset.hug), '[전제] Hug 켜짐').toBe('true');
+  await f2(page);
+  const b = await lines();
+  const gap = (x) => [x.tops[1] - x.tops[0], x.tops[2] - x.tops[1]];
+  expect(gap(b).map((g, i) => Math.abs(g - gap(a)[i]) <= 1), `#274 L1 줄 간격 앞 ${JSON.stringify(gap(a))}(${a.lh}) 뒤 ${JSON.stringify(gap(b))}(${b.lh})`).toEqual([true, true]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
