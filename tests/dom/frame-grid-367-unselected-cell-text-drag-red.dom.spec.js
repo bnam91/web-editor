@@ -85,11 +85,11 @@ test('R1 [지킴] ★아무것도 안 고른 채 칸 B 글 바로 끌기 40 = �
 /* ── F3(f7 b367x 탐침 · mikasa/QA-b367x/README.md · 탑-b 261219 · 바탕 ng 3acad43ec) ──
  *   장면: 옛 문서 꼴 row(draggable=true · 빈 채 bindEmptyRow 뒤 들어옴) > 프레임 > 새 그리드 2×1 · 칸 B 글 · 아무것도 안 고름
  *   지금(f7): 칸 B 글 진짜 down → move 120 → up = .dragging = 겉 row · 움직임 0 · 놓은 뒤 row 에 .dragging 남음(dragend 0)
- *   F3-R1 잡힌 것 = 그리드 통째(지디 ⓑ) · row .dragging 0
+ *   F3-R1 잡힌 것 = 프레임 통째(9470 ① 맨 바깥 블럭 단위 · #397 과 같음 · 옛 row 는 단위 아님 · 탑-b 갈음 261219) · row 0 · 놓은 뒤 프레임 자리 바뀜(아래 글 밑까지 끌기)
  *   F3-R2 놓은 뒤 .dragging 남은 것 0
  *   대조 = 위 R1(row 없는 새 그리드 섹션 직속 = 잡힌 것 통째) · F3-K1(row 없는 프레임 안 그리드) 걷음 = 잡힌 것 0 은 #367 몫 아님(탑-b 판)
  *   점 = 글 사각형 안(기하 [전제]) · 맨 위 요소는 기록만(f7: 겉 프레임) · 고정 대기 0 */
-async function sceneF(page, { row }) {
+async function sceneF(page, { row, below = false }) {
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
   const s = await page.evaluate(async (o) => {
@@ -105,19 +105,20 @@ async function sceneF(page, { row }) {
     const t = k.querySelector('.text-block'); t.id = 't367';
     let rw = null;
     if (o.row) { rw = document.createElement('div'); rw.className = 'row'; rw.id = 'row_b367f3'; rw.dataset.layout = 'stack'; fr.parentElement.insertBefore(rw, fr); window.bindEmptyRow?.(rw); rw.appendChild(fr); }
+    if (o.below) { window.deselectAll(); window.selectSection(sec); window._activeFrame = null; window._enteredFrame = null; const b0 = new Set(sec.querySelectorAll('.text-block')); window.addTextBlock('body', { content: '아래 글' }); [...sec.querySelectorAll('.text-block')].find((e) => !b0.has(e)).id = 'tBelow367'; }
     window.rebindAll?.({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; window._enteredFrame = null;
     document.querySelectorAll('#canvas .selected').forEach((e) => e.classList.remove('selected'));
     h.scrollIntoView({ block: 'center', behavior: 'instant' });
     return { host: gid, frame: fr.id, cellB: k.id, row: rw?.id || null, rowDrag: rw?.getAttribute('draggable') || null, inFrame: h.parentElement === fr };
-  }, { row });
+  }, { row, below });
   await f2(page);
   expect({ inFrame: s.inFrame, rowDrag: row ? s.rowDrag : null }, '[전제] 그리드 = 프레임 안 · row 면 draggable=true').toEqual({ inFrame: true, rowDrag: row ? 'true' : null });
   expect(await page.evaluate(() => document.querySelectorAll('#canvas .selected').length), '[전제] 아무것도 안 고름').toBe(0);
   return { errs, ...s };
 }
-async function drag120(page, p) {
+async function drag120(page, p, dy = 120) {
   await page.mouse.move(p[0], p[1]); await page.mouse.down();
-  for (let i = 1; i <= 12; i++) { await page.mouse.move(p[0], p[1] + i * 10); await f2(page); }
+  for (let i = 1; i <= 12; i++) { await page.mouse.move(p[0], p[1] + (dy * i) / 12); await f2(page); }
   const grabbed = await page.evaluate(() => { const t = document.getElementById('t367');
     return [...document.querySelectorAll('.dragging')].map((e) => (e === t ? 'TEXT' : e.contains(t) ? `outer:${e.classList.contains('row') ? 'row' : e.dataset.layout === 'grid' ? 'grid' : e.dataset.gridCell === 'true' ? 'cell' : e.classList.contains('frame-block') ? 'frame' : e.classList.contains('section-block') ? 'section' : e.className.split(' ')[0]}` : `other:${e.id || e.className.split(' ')[0]}`)); });
   await page.mouse.up(); await f2(page); await f2(page);
@@ -134,11 +135,18 @@ async function pointF(page, s) {
   return { p, top: top.top };
 }
 test.describe('F3 row(draggable) > 프레임 > 그리드', () => {
-  test('F3-R1 ★안 고른 채 칸 B 글 끌기 120 = 잡힌 것 = 그리드 통째 · row .dragging 0', async ({ page }) => {
-    const s = await sceneF(page, { row: true });
+  test('F3-R1 ★안 고른 채 칸 B 글 끌기(아래 글 밑까지) = 잡힌 것 = 프레임 통째 · row 0 · 놓은 뒤 프레임 자리 바뀜', async ({ page }) => {
+    const s = await sceneF(page, { row: true, below: true });
+    /* 섹션 직속 차례 — 프레임 든 것(unit) · 아래 글(below) */
+    const order = () => page.evaluate((f) => { const fr = document.getElementById(f), b = document.getElementById('tBelow367'), P = b.parentElement.closest('.section-inner') || b.closest('.section-block');
+      const kids = [...P.children]; const u = kids.find((k) => k.contains(fr)), w = kids.find((k) => k.contains(b)); return kids.filter((k) => k === u || k === w).map((k) => (k === u ? 'unit' : 'below')).join('>'); }, s.frame);
+    const o0 = await order();
+    expect(o0, '[전제] 처음 차례 = (row>)프레임 > 아래 글').toBe('unit>below');
     const { p, top } = await pointF(page, s);
-    const r = await drag120(page, p); console.log('#367 F3-R1', JSON.stringify({ top, ...r }));
-    expect({ grabbed: r.grabbed, rowDragging: r.grabbed.includes('outer:row') }, `★F3-R1 점 맨 위 ${top}`).toEqual({ grabbed: ['outer:grid'], rowDragging: false });
+    const ty = await page.evaluate(() => Math.round(document.getElementById('tBelow367').getBoundingClientRect().bottom + 12));
+    const r = await drag120(page, p, ty - p[1]);
+    const o1 = await order(); console.log('#367 F3-R1', JSON.stringify({ top, ...r, o0, o1 }));
+    expect({ grabbed: r.grabbed, rowDragging: r.grabbed.includes('outer:row'), moved: o1 !== o0 }, `★F3-R1 점 맨 위 ${top} · 차례 ${o0} → ${o1}`).toEqual({ grabbed: ['outer:frame'], rowDragging: false, moved: true });
     expect(s.errs).toEqual([]);
   });
   test('F3-R2 ★놓은 뒤 .dragging 남은 것 0', async ({ page }) => {
