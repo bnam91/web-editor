@@ -51,7 +51,8 @@ test('L1 [빨] #274 여러 줄 본문 Hug 누름 = 줄 간격 그대로(±1px)',
   await page.evaluate(() => document.fonts.ready); await f2(page); await f2(page);   // 글꼴·줄 상자 자리 잡은 뒤 잼(첫 잼이 덜 그려진 판을 읽은 적 있음)
   const a = await lines();
   expect(a.tops.length, `[전제] 세 줄(${JSON.stringify(a)})`).toBe(3);
-  expect(Math.abs((a.tops[1] - a.tops[0]) - parseFloat(a.lh)) <= 1, `[전제] 앞 줄 간격 = line-height(${JSON.stringify(a)})`).toBe(true);
+  // 전제 허용 ±1.5: 줄 상자 top 은 서브픽셀로 반올림돼 간격이 lh 보다 1px 남짓 작게 잡힘(f8 r274d · 56.6 vs 57.6) · 본 단언(앞뒤 간격 같음 ±1)은 그대로
+  expect(Math.abs((a.tops[1] - a.tops[0]) - parseFloat(a.lh)) <= 1.5, `[전제] 앞 줄 간격 = line-height ±1.5(${JSON.stringify(a)})`).toBe(true);
   await mclick(page, '#panel-right #txt-ratio');
   expect(await page.evaluate(() => document.getElementById('hT').dataset.hug), '[전제] Hug 켜짐').toBe('true');
   await f2(page);
