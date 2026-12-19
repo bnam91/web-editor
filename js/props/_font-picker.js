@@ -102,23 +102,23 @@ export function wireFontPicker({ root, p, getCurrent, onPick }) {
     let html = '';
     if (term) {
       const hits = all.filter(f => f.label.toLowerCase().includes(term));
-      if (!hits.length) { html = '<div class="font-group-label">결과 없음</div>'; }
+      if (!hits.length) { html = '<div class="font-group-label">No results</div>'; }
       else hits.forEach(f => { html += _fpItemHtml(f, isPin(f.value), isSel(f.value)); });
     } else {
       // Pinned
       const pinnedFonts = pins.map(v => resolve(v, 'pinned'));
       if (pinnedFonts.length) {
-        html += '<div class="font-group-label">핀 고정</div>';
+        html += '<div class="font-group-label">Pinned</div>';
         pinnedFonts.forEach(f => { html += _fpItemHtml(f, true, isSel(f.value)); });
       }
       // Recent (not pinned)
       const recentFonts = recent.filter(v => !isPin(v)).map(v => resolve(v, 'recent'));
       if (recentFonts.length) {
-        html += '<div class="font-group-label">최근 사용</div>';
+        html += '<div class="font-group-label">Recent</div>';
         recentFonts.forEach(f => { html += _fpItemHtml(f, false, isSel(f.value)); });
       }
       // Static groups
-      [['base','기본'],['korean','한글'],['latin','영문'],['system','시스템'],['installed','설치 폰트']].forEach(([g, lbl]) => {
+      [['base','Default'],['korean','Korean'],['latin','English'],['system','System'],['installed','Installed']].forEach(([g, lbl]) => {
         const items = all.filter(f => f.group === g);
         if (!items.length) return;
         html += `<div class="font-group-label">${lbl}</div>`;
