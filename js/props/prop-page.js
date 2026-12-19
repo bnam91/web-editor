@@ -388,13 +388,11 @@ export function showPageProperties() {
       <!-- (옛 색 줄 자리 · 305 에서 위 줄로) 현빈 QA 1642 ⑥ — 위와 같은 꼴 · id page-pad-hint-color 그대로 -->
       </div>
       <div class="prop-row">   <!-- ★현빈 12662 — 참고 이미지 줄 = Export 폼 → Layout Guide 절 끝(보기 보조 · id spl-*·배선 그대로 · 저장 0) · 현빈 QA 1642 ③④ — 라벨 · 숫자 뱃지 · [접기][펼치기] 한 줄(옛 «연결된 참고 이미지 N개» 줄 걷음) -->
-        <span class="prop-label">Reference images</span>
+        <span class="prop-label prop-label--auto">Reference images</span>
         <span class="tb-badge tb-badge--pill" id="spl-link-count" title="Linked reference images">0</span>
         <span class="prop-row-fill" style="flex:1" aria-hidden="true"></span>
-        <div class="prop-type-group">
-          <button class="prop-type-btn" id="spl-collapse-all">Collapse</button>
-          <button class="prop-type-btn" id="spl-expand-all">Expand</button>
-        </div>
+        <button class="prop-icon-btn" id="spl-collapse-all" title="Collapse all" aria-label="Collapse all">›</button>${/* #428 — 공용 아이콘 단추(접기 글리프 = #sec-fxpart-fold 꼴) · 라벨이 다 들어가게 */ ''}
+        <button class="prop-icon-btn" id="spl-expand-all" title="Expand all" aria-label="Expand all">⌄</button>
       </div>
 `, { title: 'Layout Guide', tab: 'design', std: true, fold: 'open' }),   /* ★layoutguide_v1.3(현빈 12385 «모든 절 엔드슬롯 접기») — 머리 끝 공용 접기 · 처음 펼침 · 상태 = wireFolds 메모리(저장 0) */   /* ★옛 «Grid» → «Layout Guide»(현빈 9510 · 0.9.13 214행 · 시안 «[Special] Layout guide» 등록 누락 · 표기 = 낱말 대문자 규칙(지디 261124 (가)) · id·키 무변) */
       sec('export', `
