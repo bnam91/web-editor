@@ -207,7 +207,11 @@ function _classifyDrop(clientX, clientY) {
         if (over.classList.contains('asset-block') && over.closest('#canvas-scaler')) return { kind: 'replace', ab: over }; /* 다른 갈래와 같은 #canvas-scaler 지킴(샤샤) */
         /* #373 NEWGRID-SCRATCH-DROP-ON-NONASSET-TO-PARENT-FRAME-01(지디 잣대) — 겹친 «에셋 아닌» 맨 위 블럭 = 그 블럭의 부모 틀 안(옛: fgCell = null → 아래 섹션 몸 길) · 부모 틀 없으면 옛 길
            shortcut: 자유 배치 틀이어도 놓은 점 자리를 안 잡고 틀 끝에 붙임(insert 갈래 그대로) — 점 자리가 요구되면 그때 자유 배치 좌표로 */
-        const pf = over.parentElement?.closest('.frame-block'), psec = pf?.closest('.section-block');
+        /* #373 덧(intel-탑-b-ngopen) — 글·도형은 늘 제 겉 틀(텍스트 프레임·도형 래퍼) 안이라 바로 위 frame = 그 블럭 «제 상자»(거기 넣으면 글 틀 안 새 에셋) → 겉 틀은 건너 그 바깥 틀
+           도형 래퍼 판정 = shape-frame.js isShapeFrame 과 같은 잣대(이 파일은 유닛이 홀로 떼어 읽어 import 0) */
+        let pf = over.parentElement?.closest('.frame-block');
+        while (pf && (pf.dataset.textFrame === 'true' || (!pf.dataset.group && !pf.dataset.bannerPreset && pf.querySelector(':scope > .shape-block')))) pf = pf.parentElement?.closest('.frame-block');
+        const psec = pf?.closest('.section-block');
         if (pf && psec && pf.closest('#canvas-scaler')) return { kind: 'insert', sec: psec, inner: pf, after: window.getDragAfterElement?.(pf, clientY) ?? null };
         fgCell = null;
       }
