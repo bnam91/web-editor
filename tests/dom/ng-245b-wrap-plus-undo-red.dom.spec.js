@@ -35,7 +35,11 @@ test('R1 ★⌥⌘G 로 감싼 Free 프레임 ＋(그리드) 뒤 ⌘Z 한 번 = 
   /* 장면 굳힘(×3 2/3 흔들림 · 탑-b 261220 · 단언 무변): 글 고름 poll → 에셋 점 다시 셈 → ⇧클릭 · 둘 고름 될 때까지 ≤3 */
   await expect.poll(() => page.evaluate((t) => document.getElementById(t).classList.contains('selected'), s.t), { message: '[전제] 글 클릭 = 글 고름', timeout: 3000 }).toBe(true);
   for (let i = 0; i < 3; i++) {
-    const pa = await center(page, s.a); expect(await ownerAt(page, pa, s.a), '[전제] 에셋 점 임자 = 에셋').toBe(true);
+    /* 글 고른 뒤 글 손잡이·툴바가 에셋 가운데를 덮는 때가 있음(×3 1/3) → 에셋 상자를 6×6 으로 훑어 임자 = 에셋인 첫 점 */
+    const pa = await page.evaluate((id) => { const e = document.getElementById(id); e.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = e.getBoundingClientRect(), own = [];
+      for (let j = 1; j < 6; j++) for (let i = 1; i < 6; i++) { const x = r.left + r.width * i / 6, y = r.top + r.height * j / 6, t = document.elementFromPoint(x, y); if (t && (t === e || e.contains(t))) own.push({ x, y }); }
+      return own[Math.floor(own.length / 2)] || null; }, s.a);
+    expect(pa, '[전제] 에셋 점 임자 = 에셋(훑어 한 점)').not.toBe(null);
     await page.keyboard.down('Shift'); await page.mouse.click(pa.x, pa.y); await page.keyboard.up('Shift'); await frames2(page);
     if (await page.evaluate(({ t, a }) => [t, a].every((id) => document.getElementById(id).classList.contains('selected')), s)) break;
   }
