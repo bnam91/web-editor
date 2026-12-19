@@ -149,15 +149,16 @@
               return o;
             }) });
           });
-          return { items: items, cols: cols };
+          return el.dataset.imgBg ? { items: items, cols: cols, imgBg: el.dataset.imgBg } : { items: items, cols: cols };   // #243 imgBg — 있을 때만(옛 답 그대로)
         }
         return { items: items };                          // ★칸마다 «줄들»
       }
       if (type === 'canvas' || type === 'card') {
         var cells = [].slice.call(el.querySelectorAll('[class*="cell"], [class*="card"]'))
           .map(txt).filter(Boolean);
-        if (!cells.length) { var t0 = txt(el); return t0 ? { text: t0 } : {}; }
-        return { cells: cells };                          // ★카드 «전부»
+        var ib = el.dataset.imgBg ? { imgBg: el.dataset.imgBg } : {};   // #243 — 있을 때만(옛 답 그대로)
+        if (!cells.length) { var t0 = txt(el); return t0 ? Object.assign({ text: t0 }, ib) : ib; }
+        return Object.assign({ cells: cells }, ib);                          // ★카드 «전부»
       }
       var t = txt(el);
       if (!t) return {};                                  // ⛔60자로 안 자른다
