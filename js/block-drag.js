@@ -676,6 +676,7 @@ function bindPlacementDrag(unitEl, block) {
     if (c && ae.contains(c.startContainer)) S.collapse(c.startContainer, c.startOffset);
   }, true);
   unitEl.addEventListener('dragstart', e => {
+    if (e.defaultPrevented) return;   // 422행 — 포인터 끌기 무장 뒤 막개(drag-history.js guardNativeDrag)가 취소한 끌기 = dragend 안 옴 ⇒ dragSrc·dragging 을 세우지 않는다(남아 gap 못 고름)
     // 복수선택 의도(Cmd/Shift/Ctrl + 클릭) 중에는 네이티브 HTML5 드래그를 억제 → 클릭 기반 다중선택이 이기게 한다.
     // (bare draggable 플로우 블록 — 예: 복사된 버블처럼 본체에 draggable=true가 붙은 경우 — 미세이동만으로
     //  dragstart가 발화해 modifier+클릭 선택을 가로채던 버그. 모든 블록/프레임 타입에 균일 적용.)
