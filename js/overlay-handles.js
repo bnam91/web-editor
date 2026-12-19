@@ -215,11 +215,11 @@ function showFrameHandles(ss) {
   }
 
   /* #248(T2-15510-20 · 지디 (가)) — 스택 프레임 = 아래 변 가운데 바 하나(섹션 바 section-bottom-handle 과 같은 뜻: 끌기 = 바닥 minHeight · 내용이 넘으면 늘어남) */
-  if (!cellOnly && !_fgHost && !_hasShape && !_isTextFrame && ss.dataset.freeLayout !== 'true') {
+  if (!cellOnly && _stackBarOk(ss)) {
     const b = document.createElement('div');
-    b.className = 'ss-stack-bar';
+    b.className = 'ss-stack-bar ss-sel';   // 423 — ss-sel = 고른 프레임 바(섹션 «고름» 불투명 .6 · hover 해도 .6)
     b.title = '끌어서 프레임 높이를 맞춥니다 — 내용이 넘으면 늘어납니다';
-    b.style.cssText = 'position:fixed;width:32px;height:8px;border-radius:4px;z-index:98;pointer-events:auto;cursor:ns-resize;background:var(--sel-color);';
+    /* 423 — 꼴 = css/section-bottom-handle.css .ss-stack-bar(섹션 띠와 같은 막대 한 벌) · 인라인 0 */
     overlay.appendChild(b);
     b.addEventListener('mousedown', e => _onStackBarDown(e, ss));
   }
@@ -229,6 +229,41 @@ function showFrameHandles(ss) {
   _updateHandlePositions();
   _startHandleRaf();
 }
+
+/* #248 스택 바가 서는 프레임(고름·hover 같은 잣대) — 그리드 호스트·도형 래퍼·글 래퍼·Free 아님 · 칸(슬라이드·그리드)은 부르는 쪽이 거름 */
+function _stackBarOk(ss) {
+  return !window.isFrameGridHost?.(ss) && !ss.querySelector(':scope > .shape-block') && ss.dataset.textFrame !== 'true' && ss.dataset.freeLayout !== 'true';
+}
+/* 바 자리(화면) — 아래 변 가운데 · #395(지디) 섹션 바 띠(섹션 바닥 ±4 화면)와 겹치면 바 위 반쪽만 · 겹친 줄 = 섹션 바가 받음 */
+function _stackBarPlace(ss) {
+  const a = _cornerScreen(ss, 'sw', 0), b = _cornerScreen(ss, 'se', 0);
+  const y = (a.y + b.y) / 2, sb = ss.closest('.section-block')?.getBoundingClientRect().bottom;
+  const cut = sb != null && y + 4 > sb - 4 && y - 4 < sb + 4;
+  return { h: cut ? 4 : 8, top: cut ? Math.min(y, sb - 4) - 4 : y - 4, left: (a.x + b.x) / 2 - 16 };
+}
+/* 423(지디 · 현빈 QA) — 섹션 막대처럼 «안 고른» 스택 프레임 hover 에도 바가 보임(.35 · 바 hover .9) · 끌기 = 같은 _onStackBarDown
+   shortcut: 자리는 mousemove 때만 다시 잼(굴림·배율 바뀌면 걷음) — 움직임 없이 프레임이 움직이는 꼴이 나오면 rAF 로 넓힌다 */
+let _hoverBar = null;
+function _stackHoverSync(e) {
+  if (_hoverBar && (e.target === _hoverBar || e.buttons)) return;   // 바 위·끄는 중 = 그대로
+  const cv = document.getElementById('canvas');
+  let f = e.target?.closest?.('.frame-block');
+  while (f && !(cv?.contains(f) && f.dataset.sldCell !== '1' && f.dataset.gridCell !== 'true' && _stackBarOk(f))) f = f.parentElement?.closest('.frame-block');
+  if (!f || f.classList.contains('selected')) { _hoverBar?.remove(); _hoverBar = null; return; }
+  const overlay = _getOverlay(); if (!overlay) return;
+  if (!_hoverBar || !_hoverBar.isConnected) {
+    _hoverBar = document.createElement('div');
+    _hoverBar.className = 'ss-stack-bar';
+    _hoverBar.title = '끌어서 프레임 높이를 맞춥니다 — 내용이 넘으면 늘어납니다';
+    _hoverBar.addEventListener('mousedown', (ev) => { const t = _hoverBar?._f; if (t) _onStackBarDown(ev, t); });
+    overlay.appendChild(_hoverBar);
+  }
+  _hoverBar._f = f;
+  const q = _stackBarPlace(f);
+  Object.assign(_hoverBar.style, { height: q.h + 'px', top: q.top + 'px', left: q.left + 'px' });
+}
+document.addEventListener('mousemove', _stackHoverSync, { passive: true });
+document.addEventListener('scroll', () => { _hoverBar?.remove(); _hoverBar = null; }, { capture: true, passive: true });
 
 /* #248 — 스택 프레임 바 끌기 = 섹션 바(section-bottom-handle.js onDown)와 같은 뜻 · 새 키 0:
    바닥 = style.minHeight + dataset.height(같은 값 · save-load _legacyFloor = 다시 열어도 바닥) · style.height 0(내용이 넘으면 늘어남)
@@ -373,13 +408,11 @@ function _updateHandlePositions() {
     place(h, _cornerScreen(_overlayFrame, h.dataset.rotDir, -ROT_OUT), ROT_HALF); // 음수 inset = 바깥
   });
   overlay.querySelectorAll('.ss-stack-bar').forEach(h => {   // #248 — 아래 변 가운데 · Free 로 바뀌면 숨김(끌기도 막힘)
-    const a = _cornerScreen(_overlayFrame, 'sw', 0), b = _cornerScreen(_overlayFrame, 'se', 0);
+    if (!h.classList.contains('ss-sel')) return;   // 423 hover 바 = 제 자리(_stackHoverSync)
     h.style.display = _overlayFrame.dataset.freeLayout === 'true' ? 'none' : '';
-    /* #395(지디) — 섹션 바 띠(섹션 바닥 ±4 화면)와 겹치면 바 위 반쪽만 · 겹친 줄 = 섹션 바가 받음 */
-    const y = (a.y + b.y) / 2, sb = _overlayFrame.closest('.section-block')?.getBoundingClientRect().bottom;
-    const cut = sb != null && y + 4 > sb - 4 && y - 4 < sb + 4;
-    h.style.height = cut ? '4px' : '8px';
-    writes.push([h, cut ? Math.min(y, sb - 4) - 4 : y - 4, (a.x + b.x) / 2 - 16]);
+    const q = _stackBarPlace(_overlayFrame);
+    h.style.height = q.h + 'px';
+    writes.push([h, q.top, q.left]);
   });
   for (const [h, top, left] of writes) {
     h.style.top = top + 'px';
