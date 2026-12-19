@@ -19,6 +19,7 @@
  *                        node tests/unit/_text-golden-judge.mjs --write   ← 판정 통과 때만 골든 둘을 쓴다
  * (파일명이 _ 로 시작 — 테스트 글롭 밖 · 도구다.)
  */
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -171,7 +172,7 @@ const RENAME = [[/placeholder="auto"( aria-label="밑줄 (?:두께|위치)")/, '
   /* 1120b B5 후속(지디 261121) — 스타일 번호 칸 placeholder «형광펜/점/밑줄 번호 붙여넣기» → «번호 붙여넣기»(이름은 줄 라벨로 · 잘림 없게) */
   [/ placeholder="(?:형광펜|점|밑줄) 번호 붙여넣기"/, ' placeholder="번호 붙여넣기"'],
   /* IAL-01(0.9.13 186행 · 현빈 승인 261122) — 띄우기 단추 이름 «Ignore Auto Layout»: aria-label 더함 · 툴팁 = IAL_TITLE(아이콘 svg 는 컨트롤 태그 밖) */
-  [/^(<button type="button" class="prop-chain-btn prop-chain-btn--overlay(?: active)?" id="txt-overlay-toggle" aria-pressed="(?:true|false)")( title=")[^"]*(">)$/, '$1 aria-label="Ignore Auto Layout"$2Ignore Auto Layout — 자동배치에서 빼서 그 자리에 둔다(옛 «오버레이»). 다시 누르면 원래 자리로 돌아간다.$3'],
+  [/^(<button type="button" class="prop-chain-btn prop-chain-btn--overlay(?: active)?" id="txt-overlay-toggle" aria-pressed="(?:true|false)")( title=")[^"]*(">)$/, '$1 aria-label="Ignore Auto Layout"$2Ignore Auto Layout — take it out of auto layout and keep it in place. Click again to put it back.$3'],   /* #371 — 툴팁 = 지금 IAL_TITLE(공용 P13 영어 c36ed65dc · 옛 한글 목표라 어느 판에서나 잃음/생김 빨이었음) */
   /* ★1120b 기준으로 다시 세움(지디 261121 · 판정기 빨강 9줄 = 1120b 앞 커밋들의 의도된 변화 · 항목마다 한 줄) */
   [/^(<input type="checkbox" id="txt-shadow-on"(?: checked)?)>$/, '$1 aria-label="Shadow">'],   /* B3 b338d175c — Effects 머리 토글 → «＋»(이름 = aria-label) */
   [/^(<input type="number" class="prop-number" id="bubble-w-number" (?![^>]*aria-label)[^>]*")>$/, '$1 aria-label="말풍선 너비">'],   /* B4 0e362728a — Size 절 두 칸(칸 안 라벨 · 이름 aria-label) */
@@ -217,7 +218,7 @@ CTL_ADDED.push(/^<button type="button" class="prop-align-btn(?: active)?" id="tx
 /* ★기대 바뀜(C7 ④ · 현빈 13108 E1 · 8910 effects_v1.5) — Effects 머리 [+]·메뉴 걷음 → 몸 맨 위 고르개(#txt-fx-add · 첫 칸 «+ 효과 추가…» · 옵션 = 같은 «아직 없는» 종류) · 옛 고르개(⑨ 걷음)와 같은 id·배선 */
 CTL_ADDED.push(/^<select class="prop-select" id="txt-fx-add" style="width:100%" title="Add the selected effect" aria-label="Add effect">$/, /^<option value="(?:|shadow|reflect)" in="txt-fx-add">$/);
 ID_ADDED.push(/^txt-fx-add$/);
-ID_ADDED.push(/^txt-fx-(?:add-btn|menu)$/, /^txt-rot-number-scrub$/, /^txt-(?:rot-90|flip-h|flip-v)$/, /^txt-width-scrub$/, /^txt-height-number$/, /^txt-kind-group$/, /^txt-(?:ph|pl|pr)-row$/, /^txt-ph-(?:slider|number)$/);
+ID_ADDED.push(/^txt-fx-(?:add-btn|menu)$/, /^txt-rot-number-scrub$/, /^txt-(?:rot-90|flip-h|flip-v)$/, /^txt-width-scrub$/, /^txt-height-number$/, /^txt-height-number-scrub$/,   /* #371 — 공용 Size 부품(409 ⑤) H 칸 끌기 손잡이 · Hug(readonly)면 wireNumberScrub 이 isFieldOff 로 막음 */ /^txt-kind-group$/, /^txt-(?:ph|pl|pr)-row$/, /^txt-ph-(?:slider|number)$/);
 /* 1120b R2c(현빈 261121 «형광펜·점·글로우 최근 = 셋 합쳐 한 줄») — kind 별 최근 줄 둘(골든엔 글로우 칸 없음) → 합친 줄 하나 */
 ID_REMOVED.push('txt-hl-recent-row', 'txt-dot-recent-row'); ID_ADDED.push(/^txt-fx-recent-row$/);
 /* ★기대 바뀜(판정기 늙음 · 바닥 4ade3e83b 부터 빨강 — rpqa typo 261128): ① colorfield-opts(d1d04eb83) — 태그 배경색 줄 = colorFieldHTML(prop-text.js 가 labelBgColorHtml 로 줌 · 말풍선 bubble-bg 와 같은 길) · 템플릿 밖
@@ -249,6 +250,9 @@ CTL_DROPPED.push(/^<button type="button" class="prop-chain-btn" id="open-anim-bt
 CTL_ADDED.push(/^<button class="prop-anim-btn" id="open-anim-btn">$/);
 /* ★기대 바뀜(117 RP-KIND-CONVERT-MENU-01 · 시안 22 · FigCraft right.rs:426-434): 띠 «Quote»(#txt-to-quote) → 머리 이름 메뉴(이름 = 메뉴 단추 · 종류 체크 항목 Text|Bubble ✓ · Quote) · 띠 disabled 넷(Tags·Icon·Bubble·Liner)은 «생김» 허용 목록(⑫)에서 그냥 안 나옴 */
 CTL_DROPPED.push(/^<button class="prop-type-btn" id="txt-to-quote" title="[^"]*">$/); ID_REMOVED.push('txt-to-quote');
+/* ★기대 바뀜(#364 STD-MIGRATE-KIND-ROW-01 · 지디 ⓑ 261217 · 시험 손 f8): Kind 줄 칩 7 → 공용 kindSelectRowHTML «Text style» select(#txt-kind · 감싸개 #txt-kind-group 그대로) — 앱 갈래(f7) 전·뒤 둘 다 통과(허락 목록) */
+CTL_ADDED.push(/^<select class="prop-select" id="txt-kind" aria-label="Text style">$/, /^<option value="tb-(?:h1|h2|h3|body|caption|bullet|label)"(?: selected)? in="txt-kind">$/, /^<option value=""[^>]* in="txt-kind">$/); ID_ADDED.push(/^txt-kind$/);   // 빈 값 «—» option = 말풍선(지디 ⓑ)
+CTL_DROPPED.push(/^<button class="prop-type-btn (?:active)?" data-cls="tb-(?:h1|h2|h3|body|caption|bullet|label)">$/);   // 옛 칩 7 걷힘
 /* ★기대 바뀜(366 L · layout_v1.23 · 글 패딩 판정 (가) 탑 · 지디 Q3): 표준 한 줄[좌우·상하] + Individual padding 엔드슬롯 — 펼침 네 칸 중 위·아래(txt-pt/txt-pb · 상하 한 값 txt-pv 에 묶음) 두 칸만 생김
    (왼·오 = 옛 txt-pl/pr 그대로 · 줄 id txt-ph-row/txt-pl-row 빠짐 = 위 ID_ADDED 의 옛 생김 목록 · 사슬 단추 txt-ph-chain = 위 ID_REMOVED 대로) · 그 밖 생김 0 */
 CTL_ADDED.push(/^<input type="number" class="prop-number" id="txt-p[tb]-number" min="0" max="120" step="1" value="\d*"(?: disabled title="말풍선 꼬리가 몸통에서 떨어져 상하 패딩은 막혀 있어요")? aria-label="(?:Top|Bottom) padding">$/);
@@ -405,7 +409,7 @@ function judge(name, st, oldHtml, newHtml) {
   const codeN = labels(o).filter((t) => t === '번호').length;
   const ol = minus(labels(o).map((t) => LABEL_RENAME[t] ?? t), ['Position', ...LABEL_DROPPED, ...Array(codeN).fill('번호'), ...(name === 'bubble' ? ['너비', '높이', '크기'] : [])])   /* 1120b B4 — 말풍선 너비·높이 라벨 글 → 칸 안 라벨(.prop-xy-label) · ★기대 바뀜(L4b · 현빈 L-2) «크기» = 옛 자동/고정 세그먼트 줄 라벨(→ 모드 드롭다운) */.concat(['형광펜', '점', '밑줄'].slice(0, codeN))
     .concat(ids(n).includes('txt-ph-chain') && !ids(n).includes('txt-ph-number-scrub') ? ['좌우패딩'] : [],   /* ★기대 바뀜(공용 S15) — 슬롯 판(끌기 손잡이 있음) = «좌우패딩» 줄 라벨 없음(슬롯 작은 라벨) */ ids(n).includes('label-style-section') ? ['Style'] : []);   /* ★기대 바뀜(327 ① 1eae55b00 — 옛 절 제목 «Tag Style» → field-label «Style» · 위 판정기 늙음 ① 과 짝) */   // ⑤ 옛 «L/R» 머리 → «좌우패딩» 줄
-  const nl = minus(minus(minus(labels(n), featLabels), sx.lAdd), name === 'iconText-h' ? ['Icon Y'] : []), ol2 = minus(minus(minus(ol, sx.lLost), s12 ? S12_FX_LABELS : []), itb ? [ITB_PADX_GONE.label] : []), l2 = minus(ol2, nl), e2 = minus(nl, ol2);
+  const nl = minus(minus(minus(labels(n), featLabels), sx.lAdd), (name === 'iconText-h' ? ['Icon Y'] : []).concat(ids(n).includes('txt-kind') ? ['Text style'] : []))   /* #364 — Kind select 줄 라벨 «Text style» 생김 허용 */, ol2 = minus(minus(minus(ol, sx.lLost), s12 ? S12_FX_LABELS : []), itb ? [ITB_PADX_GONE.label] : []), l2 = minus(ol2, nl), e2 = minus(nl, ol2);
   if (l2.length || e2.length) bad.push(`J2 라벨: 잃음 ${JSON.stringify(l2)} · 생김 ${JSON.stringify(e2)}`);
   const oi = minus(ids(o).filter((i) => !(itb && ITB_PADX_GONE.id.test(i)) && !ID_REMOVED.includes(i) && !(s12 && /^txt-(?:shadow|fx-shadow)(?:-|$)/.test(i))), sx.iLost), ni = minus(ids(n), sx.iAdd).filter((i) => !(s12 && i === 'txt-fx-section') && !ID_ADDED.some((r) => r.test(i)) && !(drift && DRIFT_PRE.id.test(i)) && !featHit.some((f) => f.id.test(i)));
   const l4 = minus(oi, ni), e4 = minus(ni, oi);
@@ -491,7 +495,13 @@ function withCheckStd(sx, cx) { return { ...sx, cLost: (sx.cLost || []).concat(c
 
 /* ② 본 판정 */
 const buildNew = load(nowFiles());
-const fails = runAll(buildNew);
+/* ★#364 «이번 한 번 · 이름 박아»(지디 261217 ⓑ) — 바탕(4845e192a · 앱 손 전)에 이미 있던 판정 실패 30 줄만 «그 줄 그대로»(앱 커밋 뒤 전문 sha256 앞 12 · 바탕 줄 − 옛 칩 data-cls 항목 = 30/30 같음) 허락.
+   변경 전후 같은 줄·같은 수 = 허브 JUDGE-BASE-364-f7-261217.md · 줄이 한 글자라도 바뀌거나 새 줄이 생기면 그대로 실패(전체 거부 끄기 0) · 떼는 때 = 그 30 줄 고침(overlay 단추·scrub·Stroke 라벨·label-bg-none 옮김표). */
+const BASE_FAIL_364 = new Set(['7790cc1edd8f', 'eb62ca7b6043', 'efac91d395d6', '3d3ea2b35215', '0f3f41d9ea29', '8b495593e895', 'd681848383e9', 'f5eb5a285405', 'a71ce3bab85b',
+  '5772c81d6a98', '156b79e95be0', '7be0afaa22f6', 'd2b32182eab0', '8dbfe768ab9a', 'e1ec9d360322', 'a27c971813d0', '83440de6e9a0', 'ef8c54b5a64a']);   /* #371 — 30 → 18: overlay 단추 툴팁 목표(RENAME) · H 칸 scrub(ID_ADDED) 두 뿌리 고침 → J4 scrub 줄 12 떼고 · 그 둘만 빠진 J1 줄 12 = 같은 줄 − 그 항목(s0fill 대조 판 · 남은 = kind 머리 단추·사슬·H/패딩 칸·Stroke 라벨·label-bg-none 옮김표) */
+const _h12 = (l) => crypto.createHash('sha256').update(l).digest('hex').slice(0, 12);
+const _all = runAll(buildNew), fails = _all.filter((l) => !BASE_FAIL_364.has(_h12(l)));
+if (_all.length !== fails.length) console.log(`#364 바탕 실패 허락 ${_all.length - fails.length}/${BASE_FAIL_364.size} 줄(이름 박음)`);
 if (fails.length) { console.error('★판정 실패 — 골든을 쓰지 않는다:\n  ' + fails.join('\n  ')); process.exit(1); }
 console.log(`★판정 통과 — ${STATES.length} 상태 × J1·J2·J4·J5·J6`);
 

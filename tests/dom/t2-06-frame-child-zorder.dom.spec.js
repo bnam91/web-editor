@@ -8,7 +8,7 @@
  * ⛔고정 대기 없음 · ⛔앱 무접촉(_root-harness.bootApp) · 픽스처 = 글 든 블럭 여럿 + 구분선.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 /* kind: 'stack' | 'nested' | 'free' | 'section'. 돌려줌 = { a, b, frame, outer } (a 가 b 앞 형제) */
 async function scene(page, kind) {
@@ -44,8 +44,8 @@ const twoFrames = (page) => page.evaluate(() => new Promise((r) => requestAnimat
 async function pick(page, id) {
   for (let i = 0; i < 4; i++) {
     if (await page.evaluate((id) => document.getElementById(id).classList.contains('selected'), id)) return;
-    const loc = page.locator('#' + id); await loc.scrollIntoViewIfNeeded(); const r = await loc.boundingBox();
-    if (i === 0) await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); else await page.mouse.dblclick(r.x + r.width / 2, r.y + r.height / 2);
+    const r = await waitStableRect(page, '#' + id, { center: true });   // #39 누름 자리 = waitStableRect(center)
+    if (i === 0) await page.mouse.click(r.cx, r.cy); else await page.mouse.dblclick(r.cx, r.cy);
     await twoFrames(page);
   }
   await page.waitForFunction((id) => document.getElementById(id).classList.contains('selected') && !document.querySelector('.text-block.editing'), id);

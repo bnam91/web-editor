@@ -12,7 +12,7 @@
  * ⛔고정 대기 없음 — waitForFunction 만. ⛔앱 무접촉(_root-harness.bootApp).
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 async function setup(page) {
   await page.setViewportSize({ width: 1700, height: 1400 });
@@ -39,8 +39,8 @@ const rowsShown = (page) => page.evaluate(() => ['hl', 'dot', 'ul'].map((k) => {
 const head = (page) => page.evaluate(() => { const h = document.getElementById('txt-code-fold-toggle'); return h ? { exp: h.getAttribute('aria-expanded'), n: document.querySelectorAll('#txt-code-fold-toggle').length } : null; });
 async function clickHead(page) {
   await page.locator('#txt-code-fold-toggle').scrollIntoViewIfNeeded();
-  const b = await page.locator('#txt-code-fold-toggle').boundingBox();
-  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  const b = await waitStableRect(page, '#txt-code-fold-toggle', { center: true });   // #39 누름 자리 = waitStableRect(center)
+  await page.mouse.click(b.cx, b.cy);
 }
 
 test('P0 전제 — 번호 줄 셋이 패널에 있다', async ({ page }) => {

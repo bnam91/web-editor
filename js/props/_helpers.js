@@ -392,6 +392,27 @@ function _alignPressedSync(root) {
       if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on);
     }
   }).observe(root, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(() => _flowAlignNowSync(root)).observe(root, { subtree: true, childList: true });   // #306 — 패널이 새로 그려질 때
+}
+/* #306 T6-15717-03(탑 · 공용 한 곳) — 흐름 안 정렬 줄(«… — section» 단추 · flow / flow-live)이 켜진 단추 0 으로 그려지면 = 고른 블럭의 «지금» 자리를 읽어 그 단추를 켬(class active → 위 맞춤이 aria-pressed)
+   읽기 = 블럭 사각형 ↔ 부모 안쪽 상자(패딩 뺀) · 부모 축 flowCrossAxis: 'h' = 왼·가운데·오른 · 'v' = 위·가운데·아래 · 꽉 참(양쪽 다 붙음) = 시작(왼/위) · 저장 키 0 · 표시만
+   저장된 키가 있어 이미 켜진 줄(에셋 · 텍스트 data-align)은 손 0 */
+function _flowAlignNowSync(root) {
+  const rows = root.querySelectorAll('[data-float-align-row="flow"], [data-float-align-row="flow-live"]'); if (!rows.length) return;
+  const id = root.querySelector('.prop-block-id[data-copy-id]')?.getAttribute('data-copy-id'), el = id && document.getElementById(id), p = el?.parentElement;
+  if (!p || !el.getClientRects().length) return;
+  const axis = flowCrossAxis(el), r = el.getBoundingClientRect(), q = p.getBoundingClientRect(), cs = getComputedStyle(p), k = q.width / (p.offsetWidth || 1) || 1;
+  const a0 = axis === 'v' ? q.top + (parseFloat(cs.borderTopWidth) + parseFloat(cs.paddingTop)) * k : q.left + (parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft)) * k;
+  const a1 = axis === 'v' ? q.bottom - (parseFloat(cs.borderBottomWidth) + parseFloat(cs.paddingBottom)) * k : q.right - (parseFloat(cs.borderRightWidth) + parseFloat(cs.paddingRight)) * k;
+  const d0 = (axis === 'v' ? r.top : r.left) - a0, d1 = a1 - (axis === 'v' ? r.bottom : r.right);
+  const at = Math.abs(d0) <= 1 ? 0 : Math.abs(d1) <= 1 ? 2 : Math.abs(d0 - d1) <= 1 ? 1 : -1;
+  if (at < 0) return;
+  const key = (axis === 'v' ? 'tmb' : 'lcr')[at];
+  rows.forEach((row) => {
+    const sect = [...row.querySelectorAll('.prop-align-btn[data-float-align]')].filter((b) => /— section$/.test(b.getAttribute('aria-label') || ''));
+    if (!sect.length || sect.some((b) => b.classList.contains('active'))) return;
+    sect.find((b) => b.dataset.floatAlign === key)?.classList.add('active');
+  });
 }
 if (typeof document !== 'undefined' && typeof MutationObserver === 'function' && typeof document.getElementById === 'function') {
   const _pr = document.getElementById('panel-right');
@@ -425,7 +446,7 @@ export const SIDES_ICON = '<svg width="12" height="12" viewBox="0 0 12 12" fill=
 function _alignTargetEndHTML(child) {
   const b = (v, on, name, icon) => `<button type="button" class="prop-chain-btn${on ? ' active' : ''}" data-align-target-v="${v}" aria-pressed="${on}" aria-label="${name}" title="${name}">${icon}</button>`;
   return `<div class="prop-align-group" data-part="end-slot" data-align-target role="group" aria-label="Align" style="flex:0 0 auto;flex-wrap:nowrap">`
-    + b('self', !child, 'Align this block within the section', BORDER_ICONS.all) + b('child', child, 'Align child blocks inside', SIDES_ICON) + `</div>`
+    + b('child', child, 'Align child blocks inside', SIDES_ICON) + `</div>`   // #302 — 나/자식 단추 둘 → 자식 단추 하나 on/off(끄면 나)
     + _alignTextChainHTML(child ? ALSO_ALIGN_TEXT : { label: ALSO_ALIGN_TEXT.label, title: 'Only in Children mode', off: true });
 }
 /* 보이는 줄은 늘 하나 — 다른 모드 줄은 <template> 에서 기다리다 토글 때 맞바뀜. self(끝칸) = 제 자리 정렬 줄 HTML */
@@ -796,6 +817,21 @@ export function wireRotRow({ p, numberId, host, ids = {}, scrubOnly = false } = 
   });
 }
 
+/** 공용 kind 고르개 줄(8910 06·09 kindRow 한 꼴 · 골든 06/09/11/38/39 목표) — 라벨 «Text style» + 글 꼴 7(+ extra 갈래) select.
+ *  id = 줄 안 감싸개(골든 칸 id) · selectId = select 자체 id(06 = txt-kind) · value = 고른 갈래 값.
+ *  why = 통째 흐림: 감싸개·select 둘 다 aria-disabled + title(맥 호버 까닭 · native disabled 0) · select 는 tabindex -1 + CSS 누름 0(.ui-kind-select).
+ *  blank = 첫 칸 «—»(빈 값 · disabled = 다시 못 고름 · 지디 ⓑ 말풍선 «글 꼴 켜진 칸 0» 현빈 261120).
+ *  why 는 부르는 쪽 상수(LG_NA.kind 등)만 — 사용자 글 넣지 말 것. 붙인 곳 = 09 라벨 묶음(#344) · 06·11·38·39 = STD-MIGRATE-KIND-ROW-01. */
+export const KIND_TEXT_STYLES = [['tb-h1', 'H1'], ['tb-h2', 'H2'], ['tb-h3', 'H3'], ['tb-body', 'Body'], ['tb-caption', 'Cap'], ['tb-bullet', 'Bullet'], ['tb-label', 'Label']];
+export function kindSelectRowHTML({ id = '', selectId = '', label = 'Text style', options = KIND_TEXT_STYLES, value = '', extra = [], why = '', blank = false }) {   // label·options = 38 Variant·39 Style 등(#364) · 기본 = 09 바이트 그대로
+  const dim = why ? ` aria-disabled="true" title="${why}"` : '';
+  const opts = (blank ? `<option value="" disabled${value ? '' : ' selected'}>—</option>` : '') + [...options, ...extra].map(([v, t]) => `<option value="${v}"${v === value ? ' selected' : ''}>${t}</option>`).join('');
+  return `
+      <div class="prop-row"><span class="prop-label">${label}</span>
+        <div class="ui-kind-select"${id ? ` id="${id}"` : ''}${dim}><select class="prop-select"${selectId ? ` id="${selectId}"` : ''} aria-label="${label}"${dim}${why ? ' tabindex="-1"' : ''}>${opts}</select></div>
+      </div>`;
+}
+
 /** 라벨 끌기(숫자 칸 옆 아이콘을 좌우로 끌면 값이 바뀐다 · 슬라이더 대신 — 표준 Appearance·Layout 공용).
  *  끄는 동안 = input(그리기만) · 놓을 때 = change 한 번(이력·저장은 그 칸의 change 배선이 한다) · 1px = 1 · min/max 로 자름. */
 /** 흐린 칸 규약(DISABLED-TEXT-INPUT-TO-ARIA-01 · S1 0.9.15) — 글·숫자 칸 = native disabled 0 · readOnly + aria-disabled(맥 호버 title 살림) · 그 밖(select·button·color) = disabled 그대로. */
@@ -806,6 +842,11 @@ export function setFieldOff(el, on) {
   if ((el.tagName === 'INPUT' && _TEXTLIKE.test(el.type)) || el.tagName === 'TEXTAREA') { el.readOnly = !!on; el.disabled = false; } else el.disabled = !!on;
   if (on) el.setAttribute('aria-disabled', 'true'); else el.removeAttribute('aria-disabled');
 }
+/* #293(지디 판 ⓑ) — 흐린 글·숫자 칸(readOnly + aria-disabled · 위 setFieldOff 와 HTML 그대로 꼴 둘 다)은 누름에 초점이 들어갔다(native disabled 와 다름) → 문서 한 곳에서 누름 기본만 막음 = 초점 0 · title 호버 살음 · 단추·select·색(아래 #176 = 누름 초점) 손 0 */
+if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') document.addEventListener('mousedown', (e) => {
+  const el = e.target;
+  if (el?.getAttribute?.('aria-disabled') === 'true' && ((el.tagName === 'INPUT' && _TEXTLIKE.test(el.type)) || el.tagName === 'TEXTAREA')) e.preventDefault();
+}, true);
 /** #176(현빈 OK · 0.9.15 · C5 꼴) — 단추·select·color 흐림 = native disabled 0 · aria-disabled + 까닭 title · 누름 = 초점만(단축키 안 샘) · 키 = Tab 만 · 값 바꿈 0. 끄면 aria 만 걷음(막이는 aria 를 보고 쉼). */
 const _ctlOffWired = new WeakSet();
 const _ctlOffStop = (e) => {

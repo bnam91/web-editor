@@ -9,7 +9,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js template-no-scratch-link
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const PX = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
 const SECS = `
@@ -68,7 +68,7 @@ async function seedLinked(page) {
 
 /* 진짜 마우스: 섹션 선택 → 우측 「템플릿으로 저장」 */
 async function registerViaUI(page, secId, name) {
-  const pt = await page.evaluate((id) => { document.getElementById(id).scrollIntoView({ block: 'center' }); const r = document.querySelector('#' + id + ' .section-hitzone').getBoundingClientRect(); return [r.left + 6, r.top + r.height / 2]; }, secId);
+  const pt = await waitStableRect(page, '#' + secId + ' .section-hitzone', { center: true }).then((r) => [r.left + 6, r.top + r.height / 2]);   // #39 누름 자리 = waitStableRect(center)
   await page.mouse.click(pt[0], pt[1]);
   await page.waitForSelector('#sec-tpl-toggle', { timeout: 5000 });
   await page.click('#sec-tpl-toggle');   // ★기대 바뀜(Templates 통일 df02f17 · 섹션 보강 현빈 261123) — 폼은 접힘 · 머리 ＋ 로 펼친다(사람이 하는 길)
@@ -151,7 +151,8 @@ test('TL2 ★스크래치 아이템은 «원본»만 따라간다 — 앞 섹션
   expect(Math.round(y1 - y0), '★링크가 살아 있다면 아이템은 원본을 따라 100px 내려간다').toBe(100);
 
   /* 진짜 마우스로 스크래치 아이템을 끈다 → 원본 기준 오프셋이 재앵커될 뿐, 새 섹션엔 아무 일도 없다 */
-  const pt = await page.evaluate((sid) => { const el = window._scratchItemById(sid).el; el.scrollIntoView({ block: 'center', inline: 'center' }); const r = el.getBoundingClientRect(); return [r.left + r.width * 0.25, r.top + r.height * 0.75]; }, sid);
+  await page.evaluate((sid) => window._scratchItemById(sid).el.scrollIntoView({ block: 'center', inline: 'center' }), sid);
+  const pt = await waitStableRect(page, `.scratch-item[data-scratch-id="${sid}"]`, { center: true }).then((r) => [r.left + r.width * 0.25, r.top + r.height * 0.75]);
   const yBefore = await page.evaluate((sid) => window._scratchItemById(sid).y, sid);
   await page.mouse.move(pt[0], pt[1]); await page.mouse.down();
   for (let i = 1; i <= 6; i++) await page.mouse.move(pt[0], pt[1] + i * 6);
