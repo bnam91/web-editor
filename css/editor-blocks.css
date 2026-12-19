@@ -217,7 +217,7 @@
   position: relative;
   z-index: var(--flz, auto) !important;
 }
-/* #297 T5-15628-11 — 그라데이션(섹션 직속 · 인라인 z 2) 층 둘. 키 없는 옛 문서 = 그대로 z 2(열기만으로 바뀜 0).
+/* 297행 T5-15628-11 — 그라데이션(섹션 직속 · 인라인 z 2) 층 둘. 키 없는 옛 문서 = 그대로 z 2(열기만으로 바뀜 0).
    ⌘[ 로 본문 앞에 놓인 것(data-grad-under) = z 0 → DOM 뒤 본문의 relative 블럭(에셋·행 · z auto)이 위 · ⌘] 맨 앞에서 떠 있는 것 위 = 371 닻 층(--flz · overlay-float.js applySectionLayers) */
 .section-block > .gradient-block[data-grad-under] { z-index: 0 !important; }
 .section-block > .gradient-block[data-z-layer] { z-index: var(--flz, 2) !important; }
