@@ -30,7 +30,8 @@ async function run(page, gaps) {
     const s0 = wrap.scrollTop;
     /* 진단(#383 P1 흔들림 가름 · 단언 무변): 붙이기 뒤 rAF 마다 [차례, 굴림 px, 새 글 top] 12 칸 */
     const known = new Set(window.__383.texts); window.__383s = []; let f = 0;
-    const tick = () => { const nw = [...document.querySelectorAll('#canvas .text-block')].find((e) => !known.has(e.id)); window.__383s.push([f, Math.round(wrap.scrollTop - s0), nw ? Math.round(nw.getBoundingClientRect().top) : null]); if (++f < 12) requestAnimationFrame(tick); };
+    const FRAMES = 12;   // rAF «칸 수»(화면 px 문턱 아님 · census Z3 가 같은 줄 rect 옆 숫자 견줌으로 잡아 상수로 뺌)
+    const tick = () => { const nw = [...document.querySelectorAll('#canvas .text-block')].find((e) => !known.has(e.id)); window.__383s.push([f, Math.round(wrap.scrollTop - s0), nw ? Math.round(nw.getBoundingClientRect().top) : null]); if (++f < FRAMES) requestAnimationFrame(tick); };
     window.pasteClipboard(); tick();
     return { s0 };
   });
