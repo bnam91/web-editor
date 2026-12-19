@@ -796,13 +796,13 @@ async function showSectionProperties(sec) {
           ${exportFormatOptionsHTML()}
         </select>
         <select class="prop-select" id="sec-export-width" style="flex:2;min-width:0;">
-          <option value="860">860px (기본)</option>
-          <option value="780">780px (쿠팡)</option>
+          <option value="860">860px (default)</option>
+          <option value="780">780px (Coupang)</option>
           <option value="1000">1000px</option>
-          ${/* ★t13C-03 — 1280 (유튜브) 는 썸네일 섹션에만(그 섹션은 관리자만 만든다 · 보통 섹션 내보내기는 무변) */ sec.dataset.thumb === 'youtube' ? '<option value="1280">1280px (유튜브)</option>' : ''}
+          ${/* ★t13C-03 — 1280 (유튜브) 는 썸네일 섹션에만(그 섹션은 관리자만 만든다 · 보통 섹션 내보내기는 무변) */ sec.dataset.thumb === 'youtube' ? '<option value="1280">1280px (YouTube)</option>' : ''}
         </select>
       </div>
-      <button class="prop-export-btn" id="sec-export-btn">이 섹션 내보내기</button>
+      <button class="prop-export-btn" id="sec-export-btn">Export this section</button>
       ${/* ★t13C-03 ③ — 미리보기(보기 전용 · js/yt-thumb-preview.js)는 썸네일 섹션 + 프리셋과 같은 문지기(animGifVisible · 관리자 노출) */ sec.dataset.thumb === 'youtube' && window.animGifVisible?.(true, window.__admin?.state?.() ?? null) ? '<button class="prop-btn prop-btn-full" id="sec-yt-preview-btn" style="margin-top:4px">YouTube 미리보기</button>' : ''}
       </div>
 `, { headTools: `<button type="button" class="prop-chain-btn" id="sec-export-toggle" title="Export 펼치기" aria-expanded="false" aria-controls="sec-export-form">${_SEC_P8}</button>` }),   /* Q33(현빈 261120) · 섹션 보강 — 처음엔 머리만 · ＋ → 꼴·폭·내보내기 · − = 접힘 · ★현빈 12937 = 전 블럭 Templates·Export 처음 접힘(12777 R7 «펼침» 되돌림) */
@@ -1404,7 +1404,7 @@ function _bindSectionExport(sec) {
     } finally {
       window.closeExportProgress?.();   // ★결과 모달이 스스로 닫지만, 토스트 경로·예외에서도 남지 않게
       secExportBtn.disabled = false;
-      secExportBtn.textContent = '이 섹션 내보내기';
+      secExportBtn.textContent = 'Export this section';
     }
   });
 }
