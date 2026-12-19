@@ -1583,6 +1583,8 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
       const _cellKids = (k) => [...k.children].flatMap((c) => (c.classList.contains('row') ? [...c.children] : [c])).filter((c) => !c.classList.contains('drop-indicator'));
       const out = node(fb, _cells);
       out.children.forEach((c) => { c.block.noClip = true; });
+      /* 110(샤샤 #10) — Clip content 켬 칸 = Figma 도 자름(렌더러가 clip:true 를 noClip 보다 먼저 봄) · 꺼짐 칸 = 키 0(옛 바이트) */
+      out.children.forEach((c) => { const k = c.block.id && _cells(fb).find((x) => x.id === c.block.id); if (k && window.clipKeyOn?.(k)) c.block.clip = true; });
       /* 12800 — 칸 프레임 Figma 레이어 이름 = 보이는 이름(A•1 · 사용자 이름) · 칸만(렌더러는 noClip 칸에서만 name 을 씀 = 다른 프레임 바이트 0) */
       if (window.frameGridCellDisplayName) out.children.forEach((c) => { const k = c.block.id && _cells(fb).find((x) => x.id === c.block.id); if (k) c.block.name = window.frameGridCellDisplayName(k); });
       /* P2 D4 칸 선 — Figma 엔 그리드 선이 없다 ⇒ 선 하나 = 칠한 사각형 프레임 노드(PLAN ②-4) · 자는 화면 층과 같은 frameGridLineRects.
