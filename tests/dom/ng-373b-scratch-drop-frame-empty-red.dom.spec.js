@@ -6,6 +6,7 @@
  *   R2 (지디 #406 (ㄱ) 261219) 새 그리드 호스트 위 패딩(오른 칸 01 위) 놓기 = 가장 가까운 칸 01 안
  *   R3 (같은 판) 거터 가운데(두 칸 같은 거리) 놓기 = 앞(왼) 칸 00 안
  *   R4 (지디 #406 «가장 안쪽 틀» · 샤샤 가벼움 · 탑-b 261220) 바깥 사용자 틀 G(자유 · 안 고름) 안 안쪽 사용자 틀 I(빈 · 절대 자리) 빈 곳 놓기 = 새 에셋 I 자식(바깥 G 아님 · Figma = 점 아래 가장 안쪽)
+ *   R5 (샤샤 · 탑-b 261220) 안 고른 바깥 사용자 틀 G 안 «부품 틀» 빈 곳 놓기 = 새 에셋 G 자식(부품 속 0 · G 밖 0) — ① 배너 프리셋 frame_8(속에 표식 없는 frame 있음) ② 버즈(속 틀 없음)
  *   K1 [대조] 섹션 몸 빈 곳(프레임 밖 · G 아래 글 위) 놓기 = 섹션 흐름(옛 그대로)
  *   진짜 마우스 · 고정 대기 0 */
 const { test, expect } = require('@playwright/test');
@@ -130,3 +131,43 @@ test('R4 ★바깥 틀 G 안 안쪽 틀 I 빈 곳 놓기 = 새 에셋 I 자식',
   expect(par, 'R4 가장 안쪽 틀 = I').toBe('I');
   expect(s.errs).toEqual([]);
 });
+/* R5 — 부품 틀(배너 프리셋 · 버즈) 빈 곳 = 바깥 사용자 틀 G 자식 */
+for (const kind of ['banner', 'buzz']) {
+  test(`R5 ★G 안 ${kind === 'banner' ? '배너 프리셋(속 표식 없는 frame 있음)' : '버즈(속 틀 없음)'} 빈 곳 놓기 = 새 에셋 G 자식`, async ({ page }) => {
+    const s = await scene(page);
+    const cid = await page.evaluate(({ gid, sid, kind }) => {
+      const G = document.getElementById(gid), S = document.getElementById(sid), c = document.getElementById('canvas');
+      G.style.height = '900px';
+      const bf = new Set(c.querySelectorAll('.frame-block')); window.deselectAll(); window.selectSection(S); window._activeFrame = null;
+      if (kind === 'banner') window.addBannerBlock('frame_8'); else window.addBuzzBlock();
+      const C = [...c.querySelectorAll(kind === 'banner' ? '.frame-block[data-banner-preset]' : '.frame-block[data-buzz="1"]')].find((e) => !bf.has(e)); if (!C) return null; C.id = C.id || `c406${kind}`;
+      let u = C; while (u.parentElement && u.parentElement !== G && !u.parentElement.classList.contains('section-inner')) u = u.parentElement;
+      G.appendChild(C); if (u !== C && !u.querySelector('[class*="-block"]')) u.remove();
+      C.style.position = 'absolute'; C.style.left = '40px'; C.style.top = '40px';
+      window.rebindAll({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; window._enteredFrame = null; window.clearHistory?.(); window.pushHistory?.();
+      document.querySelectorAll('#canvas .asset-block').forEach((e) => { e.dataset.pre = '1'; });   // 부품이 제 속에 넣은 에셋(배너 frame_8)은 «새 에셋» 셈 밖
+      return C.id;
+    }, { ...s, kind });
+    expect(cid, `[전제] ${kind} 부품 틀 생김`).not.toBe(null);
+    await settle(page);
+    /* 빈 곳 = 부품 상자 안 · 속 모든 것 상자 밖 · 맨 위 = G(안 고른 G) — 상자를 12×12 로 훑어 첫 점 */
+    const p = await page.evaluate(({ gid, cid }) => { const G = document.getElementById(gid), C = document.getElementById(cid), r = C.getBoundingClientRect(), kids = [...C.querySelectorAll('*')].map((k) => k.getBoundingClientRect());   // 속 모든 것 상자 밖(버즈 글은 제 블럭 밖으로 넘침)
+      const innerFrame = !!C.querySelector('.frame-block:not([data-banner-preset]):not([data-buzz]):not([data-group])');
+      for (let j = 1; j < 12; j++) for (let i = 1; i < 12; i++) { const x = r.left + r.width * i / 12, y = r.top + r.height * j / 12;
+        if (kids.some((k) => k.width && x >= k.left - 2 && x <= k.right + 2 && y >= k.top - 2 && y <= k.bottom + 2)) continue;
+        const t = document.elementFromPoint(x, y); if (t === G) return { x, y, ok: true, innerFrame, inG: C.parentElement === G }; }
+      return { ok: false, innerFrame, inG: C.parentElement === G }; }, { gid: s.gid, cid });
+    expect({ ok: p.ok, inG: p.inG, innerFrame: p.innerFrame }, `[전제] 부품 = G 직속 · 빈 곳 점 있음(맨 위 = G) · 속 frame ${kind === 'banner' ? '있음' : '없음'} ${JSON.stringify(p)}`).toEqual({ ok: true, inG: true, innerFrame: kind === 'banner' });
+    /* 놓기 = 진짜 끌기 · 가이드(아밍) 뜸은 [전제] 아닌 기대 몫(버즈 빈 곳 = 지금 가이드 0 · 놓아도 아무것도 안 생김 = 빨 꼴 그 자체) */
+    const it = await page.evaluate(() => { const e = [...document.querySelectorAll('.scratch-item')].pop(), r = e?.getBoundingClientRect(); if (!r) return null; const x = r.left + r.width / 2, y = r.top + r.height / 2, h = document.elementFromPoint(x, y); return { x, y, ok: !!h && e.contains(h) }; });
+    expect(it?.ok, '[전제] 스크래치 그림 누를 수 있음').toBe(true);
+    await page.mouse.move(it.x, it.y); await page.mouse.down(); await page.mouse.move(it.x - 10, it.y + 6, { steps: 3 });
+    await page.mouse.move(p.x, p.y, { steps: 20 }); await page.mouse.move(p.x, p.y + 1); await page.mouse.move(p.x, p.y);
+    const armed = await expect.poll(() => page.evaluate(() => !!document.querySelector('.sp2c-insert-indicator, .sp2c-replace-target, .sp2c-section-target')), { timeout: 3000 }).toBe(true).then(() => true, () => false);
+    await page.mouse.up();
+    if (armed) await expect.poll(async () => (await fresh(page, s)).length, { message: '[전제] 가이드 뜬 놓기 = 새 에셋 하나', timeout: 5000 }).toBe(1);
+    const at = await page.evaluate(({ gid, cid }) => { const e = [...document.querySelectorAll('#canvas .asset-block')].find((a) => !a.dataset.pre), f = e?.parentElement?.closest('.frame-block'); return { par: f?.id === gid ? 'G' : (f?.id || null), inC: !!e && document.getElementById(cid).contains(e) }; }, { gid: s.gid, cid });
+    expect({ armed, ...at }, `R5 ${kind}`).toEqual({ armed: true, par: 'G', inC: false });
+    expect(s.errs).toEqual([]);
+  });
+}
