@@ -1,4 +1,4 @@
-/* frame-grid-367b-frame-cell-text-drag-red-b.dom.spec.js — #367 곁 새 줄(번호 대성 기다림 · 지디 막음 · 탑-b 261219) · imac-탑-b-빨 · 앱 0 · 바탕 ng 3acad43ec
+/* frame-grid-367b-frame-cell-text-drag-red-b.dom.spec.js — #397(#367 곁 새 줄 · 지디 막음 · 탑-b 261219 · 실앱 빨 대본 = typo b367b.py) · imac-탑-b-빨 · 앱 0 · 바탕 ng 3acad43ec
  *   근거: 아이맥 허브 mikasa/QA-b367x/README.md F1 — 섹션 직속 프레임(row 없음) 안 새 그리드 · 안 고른 채 칸 B 글 끌기 = 잡힌 것 0 · 움직임 0
  *   기대(지디 · 9470 ① = 맨 바깥 고른 단위): 그 프레임 통째 끌림
  *   R1 안 고른 채 칸 B 글 진짜 끌기(프레임 아래 글 밑까지) = .dragging = 그 프레임 · 놓은 뒤 프레임 자리 바뀜(섹션 안 차례) · ⌘Z(합성 키) 한 번 = 처음 차례
