@@ -56,11 +56,12 @@ const near = (a, b) => !!a && !!b && a.every((p, i) => p && Math.abs(p[0] - b[i]
 for (const kind of ['asset', 'shape']) {
   /* ★R1 기대 갈음(#331 train 머지 · 지디 261219 · 현빈 «돌린 도형 모양 바꾸기» 판 아직) — 0.9.15 = 지금 동작 «흐림 유지»(#331 R1 e98734833 · 176 규약 = 보이되 흐림 · 까닭 title · 눌러도 일 0)로 지킴
      · 옛 기대 {st:'ok', editing:true}(Figma 꼴) = 현빈 판 «됨» 오면 되살림 · 단언 지움 0 */
-  test(`R1 [지킴] ${kind} 회전 30° 우클릭 «${ITEM}» = 보임·흐림(까닭) · 편집 안 들어감`, async ({ page }) => {
+  /* ★기대 바뀜(현빈 #340 0.9.15 구현 · 뜻 바뀜 · 탑 261219) — 옛 기대 {st:'ok', editing:true}(Figma 꼴) 되살림 · 바로 앞 지킴 = {st:'dim', editing:false}(f85010d37) */
+  test(`R1 [빨] ${kind} 회전 30° 우클릭 «${ITEM}» = 산 · 누르면 편집 들어감`, async ({ page }) => {
     const errs = await scene(page, kind, 30);
     expect(await page.evaluate(() => { const b = document.getElementById('qB'); return getComputedStyle(b.querySelector('.shape-block') || b).transform; }), '[전제] 몸 회전 걸림').not.toBe('none');
     const r = await openAndEnter(page);
-    expect(r, `R1 ${kind} 30° 메뉴 줄 ${r.st} · 편집 ${r.editing}`).toEqual({ st: 'dim', editing: false });   // 옛: { st: 'ok', editing: true }
+    expect(r, `R1 ${kind} 30° 메뉴 줄 ${r.st} · 편집 ${r.editing}`).toEqual({ st: 'ok', editing: true });   // ★기대 바뀜(현빈 #340 · 바로 앞 = { st: 'dim', editing: false })
     expect(errs, errs.join(' | ')).toEqual([]);
   });
   test(`R2 [빨] ${kind} 회전 30° 꼭짓점 손잡이 넷 = 돌린 실제 모서리 위(±2px)`, async ({ page }) => {

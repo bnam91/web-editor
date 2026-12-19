@@ -6519,12 +6519,7 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
     // 331행 모양 바꾸기(꼭짓점 편집) — 에셋·사각형 도형만(판정 = shape-quad.js shapeQuadTarget 한 자리)
     const shapeEditItem = document.getElementById('bcm-shape-edit');
     if (shapeEditItem) {
-      shapeEditItem.style.display = window.shapeQuadTarget?.(block) ? 'flex' : 'none';
-      const why = window.shapeQuadBlockedWhy?.(block) || '';   // 돌린 블럭 = 흐림 + 까닭(숨김 0 · 176 규약 · 스타일 붙여넣기와 같은 꼴)
-      shapeEditItem.setAttribute('aria-disabled', why ? 'true' : 'false');
-      shapeEditItem.style.opacity = why ? '0.4' : '';
-      shapeEditItem.style.cursor = why ? 'default' : '';
-      if (why) shapeEditItem.title = why; else shapeEditItem.removeAttribute('title');
+      shapeEditItem.style.display = window.shapeQuadTarget?.(block) ? 'flex' : 'none';   // #340(현빈) 돌린 몸도 산 줄
     }
 
     // #5-b: 테이블 바디셀 우클릭 → 셀 병합(사각 선택 2개+) / 병합 해제(병합셀 위)
@@ -6715,7 +6710,6 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
 
   document.getElementById('bcm-shape-edit')?.addEventListener('click', e => {
     e.stopPropagation();
-    if (e.currentTarget.getAttribute('aria-disabled') === 'true') return;   // 흐린 줄 = 일 0(메뉴도 그대로 · 까닭은 title)
     const block = _targetBlock;
     closeMenu();
     if (block?.isConnected) window.shapeQuadEnter?.(block);

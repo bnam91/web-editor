@@ -20,9 +20,6 @@
     if (window.ShapeFrame?.isShapeFrame(b)) return b.querySelector(':scope > .shape-block[data-shape-type="rectangle"]');   // 래퍼 판정 = 집안 정본(shape-frame.js)
     return null;
   }
-  const ROT_WHY = '돌린 블럭은 아직 모양을 못 바꿔요';
-  /* 돌린 몸(에셋 dataset.rotation · 도형 dataset.shapeRotation · 래퍼 프레임 dataset.rotation) = 메뉴 흐림 — 꼭짓점 셈이 둘러싼 상자 기준이라(지디 판 · 샤샤 #10) */
-  const rotated = (el) => [el.dataset.rotation, el.dataset.shapeRotation, el.classList.contains('shape-block') ? el.parentElement?.dataset.rotation : 0].some((v) => (parseFloat(v) || 0) % 360 !== 0);
   function quadOf(el) {
     const m = /^polygon\((.*)\)$/.exec(el?.style.clipPath || '');
     if (!m) return null;
@@ -35,11 +32,15 @@
   }
   const rerender = (el) => (el.classList.contains('shape-block') ? window.showShapeProperties : window.showAssetProperties)?.(el);
 
-  /* 몸의 화면 틀(#340) — 둘러싼 상자 가운데 + 몸 자신의 변환 행렬(돌림·뒤집기) × 배율. 돌림 0 이면 옛 셈(상자 %)과 같다.
-     clip-path % 는 변환 «전» 몸 상자 기준이라: 화면 점 = 가운데 + k·M·(상자 안 점 − 가운데) · 끌기 = 그 역. */
+  /* 몸의 화면 틀(#340) — 둘러싼 상자 가운데 + 몸·조상 변환의 선형 몫 곱(돌림·뒤집기 · 래퍼 프레임 돌림 포함) × 배율. 돌림 0 이면 옛 셈(상자 %)과 같다.
+     clip-path % 는 변환 «전» 몸 상자 기준이라: 화면 점 = 가운데 + k·M·(상자 안 점 − 가운데) · 끌기 = 그 역(아핀은 상자 가운데 → 둘러싼 상자 가운데). */
   function frameOf(el) {
     const r = el.getBoundingClientRect(), w = el.offsetWidth || r.width, h = el.offsetHeight || r.height;
-    const t = getComputedStyle(el).transform, m = t && t !== 'none' ? new DOMMatrix(t) : new DOMMatrix();
+    let m = new DOMMatrix();
+    for (let e = el; e && e !== document.body; e = e.parentElement) {
+      const t = getComputedStyle(e).transform;
+      if (t && t !== 'none') { const n = new DOMMatrix(t); n.e = n.f = 0; m = n.multiply(m); }
+    }
     const k = r.width / (Math.abs(m.a) * w + Math.abs(m.c) * h) || 1, cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     const det = m.a * m.d - m.b * m.c || 1;
     return { w, h, k,
@@ -88,7 +89,7 @@
 
   function enter(block) {
     const el = target(block);
-    if (!el) return;   // #340 ⓑ(지디 261217) — 돌린 몸 막음 = 메뉴 흐림 한 자리(block-factory · 331 R1) · 여기(API)는 받음 = 손잡이·끌기 = 돌린 축(frameOf)
+    if (!el) return;   // #340(현빈 0.9.15) — 돌린 몸도 들어감 · 손잡이·끌기 = 돌린 축(frameOf)
     if (cur && cur !== el) exit();
     cur = el;
     document.body.classList.add('shape-quad-on');
@@ -133,7 +134,7 @@
   }, true);
 
   window.shapeQuadTarget = target;
-  window.shapeQuadBlockedWhy = (b) => { const el = target(b); return el && rotated(el) ? ROT_WHY : ''; };   // 메뉴 흐림 까닭(빈 = 산 줄)
+  window.shapeQuadScreenPts = (el) => { const q = quadOf(el); return q && q.map(frameOf(el).toScreen); };   // 사변형 네 점 화면 px(내보내기 굽기 = 손잡이와 같은 셈)
   window.shapeQuadEnter = enter;
   window.shapeQuadExit = exit;
   window.shapeQuadPanel = panel;
