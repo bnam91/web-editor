@@ -1,7 +1,7 @@
 /* rp-378-old0914-f8 — ★막음 #378 빨 셋(지디 판 261219 · 탑 · 빨 손 f8 · 고칠 손 pos · 바탕 train 7a7da8ea4)
  *   미카사3(인텔 hub-in/mikasa3/378-table-lines): 0.9.14 가 만든 colored·stripe 표(data-show-outer-x="false" 명시 · 칸 border 로 바깥 좌우 선 보임)를 train 으로 열기만 → 바깥 좌우 선 사라짐
  *   0.9.14 앱 = pinnedBoot(ffb3db993 · release 0.9.14 836a11e51 노트 커밋) — 그 앱이 지은 표 HTML 을 그대로 train 에 «열기»(outerHTML 다시 세움 + rebindAll)
- *   K1 ★① colored·stripe × 0.9.14 표 열기 = 좌·우·안 세로 선 computed(폭/꼴/색) = 0.9.14 와 같음 · 열기·저장(getSerializedCanvas)만으론 표 속성 이름 무변 · Figma 표 줄(showVLines·showHLines·outer) = 0.9.14 와 같음
+ *   K1 ★① colored·stripe × 0.9.14 표 열기 = 좌·우·안 세로 선 computed(폭/꼴/색) = 0.9.14 와 같음 · 열기·저장(getSerializedCanvas)만으론 표 속성 이름 무변 · Figma 표 줄 = colored 는 앱 그림과 같음(지디 #378 (나) · 바깥 좌우 보이면 outer.x 켬) · stripe 는 0.9.14 와 같음
  *   K2 ★② 그 표 고름 → 프리셋 inner 진짜 누름 = 표지 키(새 data-* · show* 밖) 붙음 + 새 뜻(바깥 좌우 0 · 안 세로 > 0)
  *   K3 ★③ 키 없는 colored(train 새 꼴) 열기·저장 = 표지 안 붙음 · 선 0(앞 ⓒ O3 그대로)
  *   고정 대기 0 */
@@ -57,7 +57,11 @@ for (const style of ['colored', 'stripe']) {
     const N = await read(page);
     expect.soft(N.sides, `★① ${style} 좌·우·안 세로 선 = 0.9.14(${PIN}) 그대로`).toEqual(O.r.sides);
     expect.soft({ attrs: N.attrs, ser: N.ser }, `★① ${style} 열기·저장만 = 표 속성 이름 0.9.14 그대로(표지 0)`).toEqual({ attrs: O.r.attrs, ser: O.r.ser });
-    expect.soft(N.fig, `★① ${style} Figma 표 줄 = 0.9.14 그대로`).toEqual(O.r.fig);
+    /* 지디 #378 (나) 261219 — Figma 기대 = «0.9.14 바이트» → «앱 그림과 같음»: 표지 없는 0.9.14 colored + 세로선 켬 = 앱이 바깥 좌우를 그림(위 ① sides = 0.9.14) ⇒ Figma outer.x 켬 · 세로·가로 줄 = 0.9.14 그대로 · stripe = 옛 기대(0.9.14 와 같음) 그대로 */
+    if (style === 'colored') {
+      const drawn = [N.sides.tblL, N.sides.thL, N.sides.tdL].some((x) => x !== '0') && [N.sides.tblR, N.sides.thR, N.sides.tdR].some((x) => x !== '0');
+      expect.soft({ v: N.fig?.v, h: N.fig?.h, outerX: N.fig?.outer?.x ?? false }, `★① colored Figma = 앱 그림(바깥 좌우 ${drawn ? '보임' : '없음'}) · 세로·가로 = 0.9.14`).toEqual({ v: O.r.fig?.v, h: O.r.fig?.h, outerX: drawn });
+    } else expect.soft(N.fig, `★① ${style} Figma 표 줄 = 0.9.14 그대로`).toEqual(O.r.fig);
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }
