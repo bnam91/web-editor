@@ -4897,6 +4897,13 @@ html.tgs-selecting .tgs:focus-within {
 .section-block[data-overflow-visible="true"] > [data-overlay-block="true"] {
   clip-path: none;
 }
+/* #299 T5-15628-13 — 글 편집(더블클릭) 동안만 잘린 부분도 보임 · 끝나면 다시 잘림(--sec-clip 값 손 0 · 위 묶음 바이트 손 0 = grad-sec-clip-rail ㉡3) */
+.section-block > [data-overlay-block="true"].editing,
+.section-block > [data-overlay-block="true"]:has(.editing) { clip-path: none; }
+/* #299 — 섹션은 저마다 z 2 쌓임맥락이라 아래 이웃 섹션이 밖으로 나간 글을 덮는다 ⇒ 편집 동안만 그 섹션 한 칸 위로(슬라이드 펼침 :1768 과 같은 꼴) */
+/*   ⛔:has 안에 :has 0(규격) — 두 갈래로 적는다(틀 자신이 편집 · 틀 안 글이 편집) */
+.section-block:has(> [data-overlay-block="true"].editing),
+.section-block:has(> [data-overlay-block="true"] .editing) { z-index: 3; }
 /* ★오버레이(js/overlay-float.js, dataset.overlayBlock="true") — 현빈 261123 뒤집음: 09-20 「오버레이는 화면에선 섹션 밖까지 나가도 된다」(5c6888d) → «섹션 밖 보이기» 꺼짐(= Clip content 켬)이면
    편집 캔버스에서도 자른다(Figma «Clip content»와 같게 · 스펙 handoff/SPEC-section-clip-like-figma-261123.md 결정 로그 ①) — 위 크롭 묶음·해제 묶음에 넣었다.
    내보내기는 토글과 상관없이 늘 섹션 크기(결정 ② · 09-20 의 «PNG 는 섹션 크기»는 그대로 산다).
