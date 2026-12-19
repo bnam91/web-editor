@@ -155,3 +155,30 @@ test('K2 [대조] 일반 프레임 Clip content = 누름 값 뒤집힘 · ⌘Z �
   expect(await clipVal(page, s), 'K2 ⌘Z 한 번').toBe(v0);
   expect(s.errs).toEqual([]);
 });
+/* 샤샤 리뷰 5b421277c #9·#10 빨 덧(intel-탑-b-ngopen · 탑-b 261219 · 고침 2638c0786 · 바탕 5b421277c 에서 빨)
+ *   R5 옛→새 바꾼 칸(data-gf-cell 표식 + 키 'false' = frame-grid-convert.js 가 쓰는 꼴) 켬 → 끔 = 'false' 그대로(켜기 전 값) · overflow visible
+ *   R6 켬 칸 Figma JSON = block.clip true(렌더러가 자름) · K4 [지킴] 안 켠 칸 = clip 키 0 · noClip 그대로 */
+test('R5 옛→새 바꾼 칸(키 false) 켬 → 끔 = false 그대로 · 넘침 보임', async ({ page }) => {
+  const s = await scene(page);
+  await page.evaluate((id) => { const b = document.getElementById(id); b.dataset.gfCell = '{}'; b.dataset.clipContent = 'false'; window.clearHistory?.(); window.pushHistory?.(); }, s.box);
+  await pickBox(page, s);
+  expect(await checked(page), '[전제] 바꾼 칸 = 체크 끔').toBe(false);
+  await clickClip(page);
+  expect(await clipVal(page, s), '[전제] 켬').toBe('true');
+  await clickClip(page);
+  const g = await ov(page, s);
+  expect({ checked: await checked(page), clip: g.clip, ov: g.ov }, `R5 끔 (${JSON.stringify(g)})`).toEqual({ checked: false, clip: 'false', ov: 'visible' });
+  expect(s.errs).toEqual([]);
+});
+const figmaCell = (page, id) => page.evaluate((id) => { const j = window.buildFigmaExportJSON(null); let hit = null;
+  (function walk(o) { if (!o || typeof o !== 'object' || hit) return; if (o.id === id && o.type) { hit = o; return; } Object.values(o).forEach(walk); })(j);
+  return hit ? { noClip: hit.noClip ?? null, clip: hit.clip ?? null } : null; }, id);
+test('R6 켬 칸 Figma JSON = clip true · K4 [지킴] 안 켠 칸 = clip 키 0 · noClip 그대로', async ({ page }) => {
+  const s = await scene(page);
+  expect(await figmaCell(page, s.box), 'K4 안 켠 칸').toEqual({ noClip: true, clip: null });
+  await pickBox(page, s);
+  await clickClip(page);
+  expect(await clipVal(page, s), '[전제] 켬').toBe('true');
+  expect(await figmaCell(page, s.box), 'R6 켬 칸').toEqual({ noClip: true, clip: true });
+  expect(s.errs).toEqual([]);
+});
