@@ -1064,10 +1064,8 @@
   color: #fff;
 }
 
-/* 274 Hug(글에 꽉 맞춤 · 키 data-hug) — 블럭 폭 = 글 폭 · 줄 높이 = 글자 상자(normal) · 끄면(키 없음) 옛 그대로.
-   shortcut: 글 칸에 인라인 line-height 가 있으면 그게 이김(Hug 높이 헐렁) — 줄 간격 칸과 같이 쓰는 일이 나오면 JS 로 */
+/* 274 Hug(글에 꽉 맞춤 · 키 data-hug) — 블럭 폭 = 글 폭 · 높이 = 줄 수 × 지금 줄 간격(지디 (가) · line-height 손 0) · 끄면(키 없음) 옛 그대로 */
 .text-block[data-hug="true"] { width: fit-content !important; max-width: 100%; }   /* !important = IAL 띄움이 얼린 인라인 폭(overlay-float _freezeWidth) 위에서도 · 인라인 값은 그대로 두어 Hug 끄면 되돌아감 */
-.text-block[data-hug="true"] > :is(.tb-h1, .tb-h2, .tb-h3, .tb-body, .tb-caption, .tb-label, .tb-bullet) { line-height: normal; }
 /* 274 네갭 — Hug 로 폭이 줄면 .row(flex column)의 시작(왼쪽)에 붙음 → 글 정렬(인라인 text-align · 라벨은 블럭 자신) 따라 블럭 자리를 가운데·오른쪽으로 */
 .text-block[data-hug="true"]:is([style*="text-align: center"], :has(> [style*="text-align: center"])) { margin-inline: auto; align-self: center; }
 .text-block[data-hug="true"]:is([style*="text-align: right"], :has(> [style*="text-align: right"])) { margin-inline: auto 0; align-self: flex-end; }
