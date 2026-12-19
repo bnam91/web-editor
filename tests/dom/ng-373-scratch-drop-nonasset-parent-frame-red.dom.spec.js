@@ -8,7 +8,7 @@
  *   R2 O = 도형 블럭 → 같은 기대
  *   R3 (샤샤 리뷰 덧 · intel-탑-b-245 · 탑-b 261219) G = 자유 배치 틀 · O = 글/도형 → 새 에셋 G 안 + ★놓은 점 자리(absolute · 가운데 = 놓은 점 ±4 화면 · 흐름 끝 append 아님 · block-drag _placeInFreeFrame 꼴)
  *   R4 (같은 덧) O = 사용자 틀(addFrameBlock) · 그 틀 빈 곳 가운데 놓기 = 새 에셋 그 틀 O 안(밖 G 로 안 감)
- *   K2 [지킴] (샤샤 다시 · intel-탑-b-245) 겹친 «부품 틀» 빈 곳 놓기 = 그 틀 안 0(옛처럼 부모 G) — ① 새 그리드 호스트 거터(2열 · 사이 40 · 가운데 점) ② 블럭 배경 틀(data-grid-bbg) 패딩 자리(위 끝 +12)
+ *   K2 [지킴] (샤샤 다시 · intel-탑-b-245) 겹친 «부품 틀» 빈 곳 놓기 = 그 틀 안 0(옛처럼 부모 G) — ① 새 그리드 호스트 거터(2열 · 사이 40 · 가운데 점) ② 블럭 배경 틀(data-grid-bbg) 왼 패딩 자리(왼 끝 +12 · 칸 B 위 [전제] · 탑-b 판 (가))
  *   K1 [대조] O = 에셋 → 그 에셋 교체(에셋 수 그대로 · 칸 B 0 · #351b R3 그대로)
  *   고정 대기 0(놓기 뒤 = expect.poll)
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 tests/dom/ng-373-scratch-drop-nonasset-parent-frame-red.dom.spec.js */
@@ -151,11 +151,11 @@ test('R4 ★겹친 사용자 틀 빈 곳 위 놓기 = 새 에셋 그 틀 안(밖
 for (const kind of ['gridhost', 'bbg']) {
   test(`K2 [지킴] 겹친 ${kind === 'gridhost' ? '새 그리드 호스트 거터' : '블럭 배경 틀 패딩'} 빈 곳 놓기 = 그 틀 안 0 · 부모 G`, async ({ page }) => {
     const s = await scene(page, kind);
-    if (kind === 'bbg') {   // 놓는 점 = 감싼 틀 위 패딩(호스트 밖) · [전제] 다시
-      const p = await page.evaluate(({ oid, gid }) => { const O = document.getElementById(oid), G = document.getElementById(gid), h = O.querySelector(':scope > .frame-block[data-layout="grid"]');
-        const r = O.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + 12, top = document.elementFromPoint(x, y), hr = h?.getBoundingClientRect();
-        return { x, y, inPad: !!hr && y < hr.top, topInG: !!top && (top === G || G.contains(top)) }; }, s);
-      expect({ inPad: p.inPad, topInG: p.topInG }, '[전제] 점 = 블럭 배경 틀 패딩(호스트 위) · 맨 위 = G 안').toEqual({ inPad: true, topInG: true });
+    if (kind === 'bbg') {   // 놓는 점 = 감싼 틀 왼 패딩(호스트 밖) · 칸 B 위(#373 갈래 = 칸 위 겹친 블럭 · 탑-b 판 (가) 261219) · [전제] 다시
+      const p = await page.evaluate(({ oid, gid, bid }) => { const O = document.getElementById(oid), G = document.getElementById(gid), B = document.getElementById(bid), h = O.querySelector(':scope > .frame-block[data-layout="grid"]');
+        const r = O.getBoundingClientRect(), x = r.left + 12, y = r.top + r.height / 2, top = document.elementFromPoint(x, y), hr = h?.getBoundingClientRect(), rb = B.getBoundingClientRect();
+        return { x, y, inPad: !!hr && x < hr.left, onB: x > rb.left && x < rb.right && y > rb.top && y < rb.bottom, topInG: !!top && (top === G || G.contains(top)) }; }, s);
+      expect({ inPad: p.inPad, onB: p.onB, topInG: p.topInG }, `[전제] 점 = 블럭 배경 틀 왼 패딩(호스트 왼쪽) · 칸 B 안 · 맨 위 = G 안 (${JSON.stringify(p)})`).toEqual({ inPad: true, onB: true, topInG: true });
       s.x = p.x; s.y = p.y;
     } else {
       const g = await page.evaluate(({ oid, x, y }) => { const ks = [...document.getElementById(oid).children].filter((k) => window.isFrameGridCell(k)); return { inCell: ks.some((k) => { const b = k.getBoundingClientRect(); return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom; }), n: ks.length }; }, s);
