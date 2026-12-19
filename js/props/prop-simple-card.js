@@ -245,6 +245,7 @@ function showSimpleCardProperties(block, expandCardArg) {
   //   · :580 overlay-* 분기 → fullImg 가 position:absolute;inset:0 (셀 전체를 덮음)
   //   · :519 textHide=true  → imgH = designH (텍스트 밴드 없이 셀 전체)
   // ⇒ 켜짐 = overlay || textHide. 끄면 '분리'(imgRatio 밴드)로 돌아간다.
+  const _IMGBG_WHY = 'Image background color — fills the space around a fitted image (none = transparent)';   // #243 샤샤 판 ② — «Image background» 줄 끝 칸 하나(라벨 하나 · 새 낱말 0)
   const cardOrient  = block.dataset.cardOrient || 'portrait';
   const isLandscape = cardOrient === 'landscape';
   const imgBgOn     = isOverlay || textHide;
@@ -449,6 +450,7 @@ ${disclosureSectionHtml(`cvb-card-text-head-${i}`, `Text <span class="cvb-card-m
 ${gridPickerHeadHTML({ id: 'cvb-grid', cols: gridCols, rows: gridRows, max: 4, open: _cardGridOpen })}   <!-- #198 — 공용 Grid picker 부품(PART-grid-picker-13671 · 옛 Card Grid 접이식 + 4×4 손 고르개 걷음) · 접기 기억 = 옛 discSec 'cardgrid' -->
       <div class="prop-row">
         ${checkHTML({ id: 'cvb-imgbg-toggle', label: 'Image background', checked: imgBgOn, blockedWhy: imgBgLocked ? (isLandscape ? 'Not supported for landscape cards yet' : 'Hidden mode already fills the card with the image') : '', attrs: imgBgLocked ? '' : 'title="Image fills the card, label on top"' })}   <!-- 막힘 = aria-disabled + 까닭 툴팁(태양 §2c · 옛 disabled+흐림) -->
+        <div class="prop-color-swatch${block.dataset.imgBg ? '' : ' swatch-none'}" data-part="end-slot" title="${_IMGBG_WHY}" style="margin-left:auto;${block.dataset.imgBg && CSS.supports('color', block.dataset.imgBg) ? `background:${_escHtml(block.dataset.imgBg)}` : ''}"><input type="color" id="cvb-imgbg-color" aria-label="Image background color" value="${/^#[0-9a-f]{6}$/i.test(block.dataset.imgBg || '') ? block.dataset.imgBg : '#ffffff'}"></div>${block.dataset.imgBg ? `<button type="button" class="prop-align-btn prop-align-btn--aux" id="cvb-imgbg-clear" title="No color (transparent)" aria-label="Clear image background color">✕</button>` : ''}
       </div>
       <!-- #205(T1 6-1 · 현빈 15366) — 체크 밑 힌트 걷음 · 뜻 = 체크 title(막힘이면 blockedWhy 까닭) -->
       <span class="prop-field-label">Label mode</span>
@@ -1138,6 +1140,12 @@ ${gridPickerHeadHTML({ id: 'cvb-grid', cols: gridCols, rows: gridRows, max: 4, o
     });
   };
   bindTextColor('cvb-title-color-pick', 'cvb-title-color-hex', 'titleColor');
+  /* #243 — 그림 칸 뒷배경 색(키 imgBg · 없음 = 키 없음) */
+  const _imgBgSet = (v) => { if (v) block.dataset.imgBg = v; else delete block.dataset.imgBg; window.renderCanvas(block); };
+  const _ibPick = document.getElementById('cvb-imgbg-color');
+  _ibPick?.addEventListener('input', () => { _imgBgSet(_ibPick.value); const sw = _ibPick.closest('.prop-color-swatch'); sw?.classList.remove('swatch-none'); if (sw) sw.style.background = _ibPick.value; });
+  _ibPick?.addEventListener('change', () => { showSimpleCardProperties(block); window.pushHistory?.(); });   // PA-1 — 다시 그림 먼저 · 이력 나중
+  document.getElementById('cvb-imgbg-clear')?.addEventListener('click', () => { _imgBgSet(''); showSimpleCardProperties(block); window.pushHistory?.(); });
   bindTextColor('cvb-desc-color-pick',  'cvb-desc-color-hex',  'descColor');
 
   // ── 제목 크기 ────────────────────────────────────────────────────────────────
