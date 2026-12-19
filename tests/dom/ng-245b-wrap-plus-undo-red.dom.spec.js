@@ -30,8 +30,15 @@ test('R1 ★⌥⌘G 로 감싼 Free 프레임 ＋(그리드) 뒤 ⌘Z 한 번 = 
   });
   expect({ t: !!s.t, a: !!s.a }, '[전제] 섹션에 글·에셋').toEqual({ t: true, a: true });
   /* 진짜 손: 글 클릭 + 에셋 ⇧클릭 */
-  const pt = await center(page, s.t); expect(await ownerAt(page, pt, s.t), '[전제] 글 점 임자 = 글').toBe(true);
-  await page.mouse.click(pt.x, pt.y); await frames2(page);
+  /* 장면 굳힘 2(×3 1/3 «글 클릭 = 글 고름» 거짓 · 탑-b 261220 · 단언 무변): 점 다시 셈 → 임자 = 글 [전제] → 클릭 → 고름 될 때까지 ≤3 */
+  for (let i = 0; i < 3; i++) {
+    await page.evaluate((id) => document.getElementById(id).scrollIntoView({ block: 'center', behavior: 'instant' }), s.t); await frames2(page);
+    const pt = await center(page, s.t); expect(await ownerAt(page, pt, s.t), '[전제] 글 점 임자 = 글').toBe(true);
+    await page.mouse.click(pt.x, pt.y); await frames2(page);
+    if (await page.evaluate((t) => document.getElementById(t).classList.contains('selected'), s.t)) break;
+    await page.waitForFunction((t) => document.getElementById(t).classList.contains('selected'), s.t, { timeout: 1000 }).catch(() => {});
+    if (await page.evaluate((t) => document.getElementById(t).classList.contains('selected'), s.t)) break;
+  }
   /* 장면 굳힘(×3 2/3 흔들림 · 탑-b 261220 · 단언 무변): 글 고름 poll → 에셋 점 다시 셈 → ⇧클릭 · 둘 고름 될 때까지 ≤3 */
   await expect.poll(() => page.evaluate((t) => document.getElementById(t).classList.contains('selected'), s.t), { message: '[전제] 글 클릭 = 글 고름', timeout: 3000 }).toBe(true);
   for (let i = 0; i < 3; i++) {
