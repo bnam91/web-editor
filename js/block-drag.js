@@ -1573,9 +1573,22 @@ function bindBlock(block) {
       if (!text) return;
       const sel = window.getSelection();
       if (!sel || sel.rangeCount === 0) return;
-      sel.deleteFromDocument();
-      sel.getRangeAt(0).insertNode(document.createTextNode(text));
-      sel.collapseToEnd();
+      if (el.matches('ul.tb-bullet')) {
+        /* #237 불릿 = 네이티브 insertText 한 번 — 줄바꿈마다 Enter 와 같은 문단 나눔(줄마다 li · 빈 줄·끝 줄 = Enter 꼴) · ⌘Z 한 칸(네이티브 되돌리기)
+           ul 에 걸친 선택 끝(자리표시 전체 선택 · ⌘A)은 맞닿은 li 안으로 좁힌다 — 그대로 지우면 li 가 사라져 글이 ul 맨몸에 떨어진다 */
+        const r = sel.getRangeAt(0);
+        if (!r.collapsed) {
+          const a = r.startContainer === el ? el.childNodes[r.startOffset] : null, z = r.endContainer === el ? el.childNodes[r.endOffset - 1] : null;
+          if (a?.tagName === 'LI') r.setStart(a, 0);
+          if (z?.tagName === 'LI') r.setEnd(z, z.childNodes.length);
+          sel.removeAllRanges(); sel.addRange(r);
+        }
+        document.execCommand('insertText', false, text.replace(/\r\n?/g, '\n'));
+      } else {
+        sel.deleteFromDocument();
+        sel.getRangeAt(0).insertNode(document.createTextNode(text));
+        sel.collapseToEnd();
+      }
       // (FIX-5) 붙여넣은 결과에 비공백 문자가 있으면 blank/placeholder 해제
       //          — input 핸들러의 클리어 로직과 동일하게.
       if (el.textContent.trim() !== '') {

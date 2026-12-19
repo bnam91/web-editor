@@ -144,6 +144,7 @@ export function renderPanel(block, { header = '', sections = [], panel = '', pag
   if (propPanel.querySelector) { if (compTabInScope(block, page)) mountPanelTabs(block, sections); else if (propPanel.hasAttribute('data-rp-view')) propPanel.removeAttribute('data-rp-view'); }   // 유닛 vm 의 가짜 propPanel(innerHTML 만)엔 DOM 이 없다 · 범위 밖 = 409② 전 바이트 그대로
   if (tpl) wireBlockTemplate(block);
   if (propPanel.querySelector) wireFolds(propPanel, block?.id || (page ? '__page' : ''));   // 366 ⑯ 공용 접기(fold 절 있을 때만 일함)
+  globalThis.paintAlignTextChain?.();   // 289행 — 글 없는 블럭 «Also align text» 사슬 흐림(그린 뒤 한 곳 · overlay-float.js)
   return propPanel;
 }
 

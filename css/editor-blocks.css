@@ -1477,11 +1477,12 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
   table-layout: fixed;
   color: #222;
 }
-.tb-table thead th { font-weight: 600; font-size: var(--tbl-header-size, inherit); }
+.tb-table thead th { font-weight: 600; font-size: var(--tbl-header-size, inherit); font-family: var(--tbl-header-font, inherit); }   /* 217 헤더 글꼴(없음 = 표 글꼴 상속 = 옛) */
 /* ★G6(현빈 2026-10-03 「테이블 헤더가 어두워지면 텍스트도 자동으로 밝아지게」) — --tbl-header-fg 는
    js/canvas-contrast.js syncTableHeaderTone 만 쓴다(헤더 배경이 어둡고 글자색이 «미지정»일 때 #f2f2f2, 아니면 걷음).
    없으면 지금과 같은 --tbl-text-color. stripe·borderless 의 thead 규칙도 같은 변수를 먼저 본다. */
-.table-block .tb-table thead th { color: var(--tbl-header-fg, var(--tbl-text-color, inherit)); }
+/* 217 — 사용자 헤더 글자색(--tbl-header-color · 키 headerColor)이 G6 자동 값보다 먼저 · 없으면 옛 그대로 */
+.table-block .tb-table thead th { color: var(--tbl-header-color, var(--tbl-header-fg, var(--tbl-text-color, inherit))); }
 
 /* 기본 스타일 (first-col-bold 프리셋은 기본 룩 + 첫 칼럼만 볼드 — 기본 셀룰 그대로 재사용) */
 .table-block[data-style="default"] .tb-table th,
@@ -1518,13 +1519,19 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 .table-block[data-style="colored"][data-show-h-lines="true"] .tb-table tr {
   border-bottom: var(--tbl-hline-w, 1px) solid var(--tbl-line-color) !important;
 }
-/* 수직선 토글 (data-show-v-lines="true") — 378 덧: «안» 세로선만(첫 칸 왼·끝 칸 오른 = 바깥 좌우 = 표 border(data-show-outer-x) 몫 · 옛: 모든 칸 좌우 !important 라 outer-x 끔을 이겨 Inner 프리셋에 바깥 좌우 선 남음) */
-.table-block[data-style="colored"][data-show-v-lines="true"] .tb-table th:not(:first-child),
-.table-block[data-style="colored"][data-show-v-lines="true"] .tb-table td:not(:first-child) {
+/* 수직선 토글 (data-show-v-lines="true") — 표지 따라 갈림(아래) */
+/* 378 표지(지디 판 ◑) — 표지 없는 표(0.9.14·옛 문서 · 프리셋 안 누름) = 옛 그림: 모든 칸 좌우(바깥 좌우도 칸 몫으로 보임)
+   표지 있는 표(새 판에서 프리셋 누름 · data-tbl-edges-v="2") = 안 세로선만(첫 칸 왼·끝 칸 오른 뺌 · 바깥 좌우 = 표 border data-show-outer-x 몫) */
+.table-block[data-style="colored"][data-show-v-lines="true"]:not([data-tbl-edges-v="2"]) .tb-table th,
+.table-block[data-style="colored"][data-show-v-lines="true"]:not([data-tbl-edges-v="2"]) .tb-table td,
+.table-block[data-style="colored"][data-show-v-lines="true"][data-tbl-edges-v="2"] .tb-table th:not(:first-child),
+.table-block[data-style="colored"][data-show-v-lines="true"][data-tbl-edges-v="2"] .tb-table td:not(:first-child) {
   border-left: var(--tbl-vline-w, 1px) solid var(--tbl-line-color) !important;
 }
-.table-block[data-style="colored"][data-show-v-lines="true"] .tb-table th:not(:last-child),
-.table-block[data-style="colored"][data-show-v-lines="true"] .tb-table td:not(:last-child) {
+.table-block[data-style="colored"][data-show-v-lines="true"]:not([data-tbl-edges-v="2"]) .tb-table th,
+.table-block[data-style="colored"][data-show-v-lines="true"]:not([data-tbl-edges-v="2"]) .tb-table td,
+.table-block[data-style="colored"][data-show-v-lines="true"][data-tbl-edges-v="2"] .tb-table th:not(:last-child),
+.table-block[data-style="colored"][data-show-v-lines="true"][data-tbl-edges-v="2"] .tb-table td:not(:last-child) {
   border-right: var(--tbl-vline-w, 1px) solid var(--tbl-line-color) !important;
 }
 /* 외곽 좌우 — table 자체 border · 명시 "true" 만 그림(378 ⓒ 지디 판 · 옛 문서 무변 이김: colored + 키 없음 = 바깥 좌우 끔 — 패널 _tblEdgesOn·Figma export 도 같은 뜻) */
@@ -1552,7 +1559,7 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
   text-align: center;
   vertical-align: middle;
 }
-.table-block[data-style="stripe"] .tb-table thead th { background: var(--tbl-header-bg, var(--ui-border)); color: var(--tbl-header-fg, var(--tbl-text-color, #fff)); font-weight: 600; }
+.table-block[data-style="stripe"] .tb-table thead th { background: var(--tbl-header-bg, var(--ui-border)); color: var(--tbl-header-color, var(--tbl-header-fg, var(--tbl-text-color, #fff))); font-weight: 600; }
 .table-block[data-style="stripe"] .tb-table tbody tr:nth-child(even) td { background: #f7f7f7; }
 
 /* 보더리스 스타일 */
@@ -1564,7 +1571,10 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
   text-align: center;
   vertical-align: middle;
 }
-.table-block[data-style="borderless"] .tb-table thead th { background: var(--tbl-header-bg, transparent); font-weight: 600; color: var(--tbl-header-fg, var(--tbl-text-color, var(--ui-text-dim))); }
+.table-block[data-style="borderless"] .tb-table thead th { background: var(--tbl-header-bg, transparent); font-weight: 600; color: var(--tbl-header-color, var(--tbl-header-fg, var(--tbl-text-color, var(--ui-text-dim)))); }
+/* 218 — 헤더 밑줄 끔(키 headerLine=false) = 머리줄 끝 줄 밑 · 본문 첫 줄 위 선 0(border-collapse 라 둘 다) */
+.table-block[data-header-line="false"] .tb-table thead > tr:last-child > th { border-bottom: none !important; }
+.table-block[data-header-line="false"] .tb-table thead + tbody > tr:first-child > td { border-top: none !important; }
 /* 0.9.14 표 7단계 — 블럭 세로 정렬(dataset.cellVAlign · 없으면 위 테마 규칙의 middle 그대로) · 칸 인라인(칸 패널)이 이긴다 */
 .table-block[data-cell-v-align="top"] .tb-table th, .table-block[data-cell-v-align="top"] .tb-table td { vertical-align: top; }
 .table-block[data-cell-v-align="bottom"] .tb-table th, .table-block[data-cell-v-align="bottom"] .tb-table td { vertical-align: bottom; }
@@ -1631,16 +1641,16 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
   border-bottom: none;
 }
 
-/* 5) 머리줄 밑줄(thead 끝 줄 th 아래 · tbody 첫 줄 td 위) — None(넷 다 끔 · 209) = 모든 스타일에서 지움 · 378(지디 판 ②) = colored·stripe 만 «안 가로선» 몫(h-lines false 면 지움) · default 등 옛 표 무변(알려진 다름: default 는 Outer·Top&bottom 때도 머리줄 밑 남음)
+/* 5) 머리줄 밑줄(thead 끝 줄 th 아래 · tbody 첫 줄 td 위) — None(넷 다 끔 · 209) = 모든 스타일에서 지움 · 378(지디 판 ②) = colored·stripe 만 «안 가로선» 몫(h-lines false 면 지움 · 표지 data-tbl-edges-v="2" 있는 표만 — 옛 문서 무변) · default 등 옛 표 무변(알려진 다름: default 는 Outer·Top&bottom 때도 머리줄 밑 남음)
       Outer·Top&bottom(안 선 0 뜻)도 머리줄 밑 0 · Inner·All = 그대로 · 위 2)는 tr:not(:last/first-child) 라 thead·tbody 갈림 줄을 못 잡는다 · 4)는 그 줄을 «바깥 아님»으로 남긴다(182) */
 .table-block[data-show-h-lines="false"][data-show-v-lines="false"][data-show-outer-x="false"][data-show-outer-y="false"] .tb-table thead > tr:last-child > th,
-.table-block[data-style="colored"][data-show-h-lines="false"] .tb-table thead > tr:last-child > th,
-.table-block[data-style="stripe"][data-show-h-lines="false"] .tb-table thead > tr:last-child > th {
+.table-block[data-style="colored"][data-tbl-edges-v="2"][data-show-h-lines="false"] .tb-table thead > tr:last-child > th,
+.table-block[data-style="stripe"][data-tbl-edges-v="2"][data-show-h-lines="false"] .tb-table thead > tr:last-child > th {
   border-bottom: none;
 }
 .table-block[data-show-h-lines="false"][data-show-v-lines="false"][data-show-outer-x="false"][data-show-outer-y="false"] .tb-table thead + tbody > tr:first-child > td,
-.table-block[data-style="colored"][data-show-h-lines="false"] .tb-table thead + tbody > tr:first-child > td,
-.table-block[data-style="stripe"][data-show-h-lines="false"] .tb-table thead + tbody > tr:first-child > td {
+.table-block[data-style="colored"][data-tbl-edges-v="2"][data-show-h-lines="false"] .tb-table thead + tbody > tr:first-child > td,
+.table-block[data-style="stripe"][data-tbl-edges-v="2"][data-show-h-lines="false"] .tb-table thead + tbody > tr:first-child > td {
   border-top: none;
 }
 /* colored 수평선 ON 규칙(621행)이 <tr> 요소 자체에 border-bottom !important 를 박으므로,
@@ -4044,7 +4054,7 @@ textarea.cvb-card-input {
 .tb-bubble {
   background: var(--bubble-bg);
   color: #1c1c1e;
-  border-radius: 22px;
+  border-radius: var(--bubble-r, 22px);   /* 238 — 블럭 인라인 --bubble-r(Appearance Corner radius · --bubble-bg 와 같은 꼴) · 없으면 옛 값 */
   padding: 14px 22px;
   font-size: 28px;
   line-height: 1.5;

@@ -142,7 +142,8 @@ test('O4 pad — a11yTip 안 넘김/false = 옛 바이트 · 켬 = 끌기 title 
   const strip = (s) => s.replace(/(class="prop-xy-label ui-app-scrub" id="[^"]*" title=")[^"]*(")/g, '$1$2');
   for (const a of PADS) {
     /* ★기대 바뀜(S1 덧 · KNOWN:20 · 지디): 패딩 칸 위 «Padding» 글 걷음 · 풂 왼 칸 끌기 이름 «Left padding» — 그 둘만 되돌리면 옛 바이트 */
-    const o = oLay.layoutPadSlotHTML(a).replace(/<span>Padding<\/span>/g, '<span></span>');
+    const o = oLay.layoutPadSlotHTML(a).replace(/<span>Padding<\/span>/g, '<span></span>')
+      .replace(/ max="undefined"/g, '');   // ★기대 바뀜(#294 뜻 바뀜 · 36f9160b1 · s0pos): 옛 _layCell 이 max 안 받은 칸(개별 패딩 pbm 등)에 찍던 max="undefined" — 그 속성만 빠짐(title·툴팁·aria·라벨 무변)
     const pb = (h) => h.replace(/title="Left padding — 좌우로 끌면 바뀐다"/g, 'title="Padding — 좌우로 끌면 바뀐다"');
     const s1n = (h) => h.replace(/ (?:·|—) (?:drag to change|좌우로 끌면 바뀐다)"/g, ' §DRAG"').replace(/(title|aria-label)="(?:Padding|Horizontal padding|Vertical padding|Left padding|Right padding|Top padding|Bottom padding|[LRTB]|layout-pad-[a-z]+)( §DRAG)?"/g, '$1="§PAD$2"').replace(/title="(?:Horizontal padding|Vertical padding) — /g, 'title="');   // ★기대 바뀜(S1-add 지디 실클릭 ①②): 끌기 title 한 꼴 · 패딩 칸 이름 — 그 값만 두 쪽 같은 자리표로 접음
     assert.equal(s1n(pb(nLay.layoutPadSlotHTML(a))), s1n(o));

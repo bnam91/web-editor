@@ -2131,10 +2131,23 @@ function _keepOnlyPastedSelected(roots) {
 //   ⛔_keepOnlyPastedSelected «뒤»에 부른다 — 앞이면 원본의 .selected 가 아직 남아 있다.
 function _panelFollowsPasted(roots) {
   const list = (roots || []).filter(r => r && r.isConnected);
+  /* #383(f3 빨 · Figma 꼴) — 붙인 것이 화면 밖(긴 섹션 흐름 끝)이면 보이게 굴림 · 이미 보이면 스크롤 0(nearest) · 붙이기 갈래 모두 이 한 문을 지난다 */
+  const _first = list[0];   // 붙인 뒤 다시 짜임(재바인딩·흐름 다시 그림)이 자리를 옮기므로 그 뒤 한 틀에서 잰다(곧바로 굴리면 +99 뒤 다시 화면 밖 = 탐침 실측)
+  if (_first) requestAnimationFrame(() => {
+    const w = document.getElementById('canvas-wrap'); if (!_first.isConnected || !w) return;
+    const r = _first.getBoundingClientRect(), v = w.getBoundingClientRect();
+    if (r.bottom <= v.top || r.top >= v.bottom || r.right <= v.left || r.left >= v.right) {
+      // #canvas-wrap 만 가운데로(rect 차) — scrollIntoView 는 자름(overflow hidden) 프레임 조상까지 굴려 그 안 내용을 민다(샤샤 리뷰) · 가운데 = 뒤 늦은 밀림(+90 실측)에도 화면 안 · 이미 보이면 0
+      w.scrollTop += (r.top + r.bottom - v.top - v.bottom) / 2;
+      if (r.right <= v.left || r.left >= v.right) w.scrollLeft += (r.left + r.right - v.left - v.right) / 2;
+    }
+  });
   const picked = [];
   list.forEach(r => {
     [r, ...r.querySelectorAll('.selected')].forEach(el => {
       if (!el.classList.contains('selected')) return;
+      /* #383 — 글 틀(투명 래퍼)은 고름 대상 아님(js-structure 규칙) · 그 안 글과 둘로 세면 «2개 = 페이지 패널»로 빠져 패널 머리가 비었다 → 안 글 하나로 */
+      if (el.matches('.frame-block[data-text-frame="true"]')) { el.classList.remove('selected'); el = el.querySelector(':scope > .text-block') || el; if (!el.classList.contains('selected')) el.classList.add('selected'); }
       if (el.classList.contains('section-block')) return;
       if (!window.hasPanelForBlock?.(el)) return;
       if (!picked.includes(el)) picked.push(el);

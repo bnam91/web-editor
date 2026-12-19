@@ -370,7 +370,9 @@ function _wireLabelUserPresets(block, selectedItem, styleSelect) {
   const userRow = $('lg-preset-user-row'), nameRow = $('lg-preset-name-row'), nameInput = $('lg-preset-name-input');
   const delBtn = $('lg-preset-delete-btn');
   if (!styleSelect || !userRow || !nameRow || !nameInput) return;
-  if ([...styleSelect.options].some((o) => o.value === _lgLastPreset)) styleSelect.value = _lgLastPreset;
+  /* #233 ◑(지디) — 기억한 프리셋이 고른 태그 꼴을 덮지 않게: 탕후루 태그 = 탕후루 · 보통 태그 = 기억값이 탕후루면 안 되살림(맨 앞 기본) */
+  const _want = isTanghulu(selectedItem) ? TANGHULU : (_lgLastPreset === TANGHULU ? null : _lgLastPreset);
+  if (_want && [...styleSelect.options].some((o) => o.value === _want)) styleSelect.value = _want;
   const curUserId = () => (styleSelect.value.startsWith(LABEL_USER_PREFIX) ? styleSelect.value.slice(LABEL_USER_PREFIX.length) : null);
   const syncUserRow = () => {
     userRow.style.display = curUserId() ? '' : 'none';
