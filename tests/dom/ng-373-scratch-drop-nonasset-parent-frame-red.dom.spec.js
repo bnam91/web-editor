@@ -19,7 +19,7 @@ const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimation
 async function scene(page, kind) {
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
-  const pre = await page.evaluate(async (kind) => {
+  const pre = await page.evaluate(async ({ kind, PNG2 }) => { /* PNG2 = 인자로 넘김(장면 고침 · 옛 = ReferenceError) */
     window.applyZoom?.(100);
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
     await window.addSection(); const S = [...c.querySelectorAll('.section-block')].pop(); window.deselectAll(); window.selectSection(S); window._activeFrame = null;
@@ -28,36 +28,57 @@ async function scene(page, kind) {
     const bf = new Set(c.querySelectorAll('.frame-block')); window.deselectAll(); window.selectSection(S); window._activeFrame = null; window.addFrameBlock({ fullWidth: true });
     const G = [...c.querySelectorAll('.frame-block')].find((e) => !bf.has(e) && !e.closest('#' + id)); G.id = G.id || 'g373';
     G.dataset.freeLayout = 'true'; G.style.position = 'relative'; G.style.height = '700px';
+    /* 장면 고침 2(#369 뒤 칸 B 29px · ng-351b R3 와 같은 꼴): 섹션 안 G·호스트 밖 블럭 걷음(머리 글 tb-h2 가 놓는 점을 덮음) */
+    [...S.querySelector('.section-inner').children].filter((e) => e !== G && e !== h && /-block|^row/.test(e.className + ' ' + e.id) && !e.contains(G)).forEach((e) => e.remove());
     G.appendChild(h); h.style.position = 'absolute'; h.style.left = '0px'; h.style.top = '0px'; h.style.width = '600px';
     const sel = { text: '.text-block', shape: '.shape-block', asset: '.asset-block' }[kind];
     const before = new Set(S.querySelectorAll(sel)); window.deselectAll(); window.selectSection(S); window._activeFrame = null;
     if (kind === 'text') window.addTextBlock('body', { content: '겹친 글' }); else if (kind === 'shape') window.addShapeBlock('rectangle'); else window.addAssetBlock?.();
-    const O = [...S.querySelectorAll(sel)].find((e) => !before.has(e)); if (!O) return { missing: kind };
+    let O = [...S.querySelectorAll(sel)].find((e) => !before.has(e)); if (!O) return { missing: kind };
+    /* 장면 고침 3: 도형 = 앱이 감싼 꼴이면 섹션 몸 직속 겉을 통째 G 로(속만 빼면 rebind 가 다시 감싸 호스트 앞에 섬) */
+    if (kind === 'shape') while (O.parentElement && O.parentElement !== G && !O.parentElement.classList.contains('section-inner') && !O.parentElement.classList.contains('section-block')) O = O.parentElement;
     O.id = O.id || 'o373';
     G.appendChild(O); O.style.position = 'absolute'; O.style.zIndex = '5'; O.style.width = '200px'; O.style.height = '120px';
     window.rebindAll({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; window._enteredFrame = null;
     G.scrollIntoView({ block: 'center', behavior: 'instant' });
     const rb = B.getBoundingClientRect(), gr = G.getBoundingClientRect();
     O.style.left = Math.round(rb.left - gr.left + rb.width / 2 - 100) + 'px'; O.style.top = Math.round(rb.top - gr.top + rb.height / 2 - 60) + 'px';
+    /* 장면 고침: 놓은 left/top 과 실제 자리가 어긋날 수 있음(#369 뒤 · ng-351b R3 와 같은 꼴) → 잰 뒤 칸 B 가운데로 두 번 옮김 */
+    for (let i = 0; i < 2; i++) { const o = O.getBoundingClientRect(), b2 = B.getBoundingClientRect();
+      O.style.left = Math.round(parseFloat(O.style.left) + (b2.left + b2.width / 2) - (o.left + o.width / 2)) + 'px';
+      O.style.top = Math.round(parseFloat(O.style.top) + (b2.top + b2.height / 2) - (o.top + o.height / 2)) + 'px'; }
     /* 스크래치 그림 — 섹션 오른쪽 화면 안 빈 데(차림 = 앱 함수 · 놓기는 진짜 끌기) */
     const sc = document.getElementById('canvas-scaler'), z = window._getScale?.() || (window.currentZoom || 100) / 100, Q = sc.getBoundingClientRect(), SR = S.getBoundingClientRect();
     const n0 = document.querySelectorAll('.scratch-item').length;
     await window._scratchAddAndSave(PNG2, (SR.right + 40 - Q.left) / z, (gr.top - Q.top) / z, 120);
     const it = [...document.querySelectorAll('.scratch-item')]; const item = it.length === n0 + 1 ? it[it.length - 1] : null;
     window.clearHistory?.(); window.pushHistory?.();
+    /* 장면 고침 4: 스크래치 차림 뒤 자리 다시 맞춤(두 번) */
+    for (let i = 0; i < 2; i++) { const o = O.getBoundingClientRect(), b2 = B.getBoundingClientRect();
+      O.style.left = Math.round(parseFloat(O.style.left) + (b2.left + b2.width / 2) - (o.left + o.width / 2)) + 'px';
+      O.style.top = Math.round(parseFloat(O.style.top) + (b2.top + b2.height / 2) - (o.top + o.height / 2)) + 'px'; }
     const r = O.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, rb2 = B.getBoundingClientRect();
     const ir = item?.getBoundingClientRect(), ix = ir ? ir.left + ir.width / 2 : 0, iy = ir ? ir.top + ir.height / 2 : 0, ihit = item ? document.elementFromPoint(ix, iy) : null;
     const top = document.elementFromPoint(x, y);
     return { x, y, ix, iy, item: !!item, itemHit: !!(ihit && item.contains(ihit)), oid: O.id, gid: G.id, bid: B.id, sid: S.id,
       onB: x > rb2.left && x < rb2.right && y > rb2.top && y < rb2.bottom, after: !!(h.compareDocumentPosition(O) & Node.DOCUMENT_POSITION_FOLLOWING),
       topInG: !!(top && G.contains(top) || top === G), top: top ? (top.id || String(top.className).split(' ')[0]) : null,
+      oCls: String(O.className).split(' ')[0], oPar: O.parentElement?.id || String(O.parentElement?.className).split(' ')[0], oR: [r.left, r.top, r.width, r.height].map(Math.round), bR: [rb2.left, rb2.top, rb2.width, rb2.height].map(Math.round),
       n: document.querySelectorAll('#canvas .asset-block').length, src: O.querySelector('img')?.getAttribute('src') || null };
-  }, kind);
+  }, { kind, PNG2 });
   expect(pre.missing, '[전제] 겹친 블럭 만들어짐').toBeUndefined();
   expect({ item: pre.item, itemHit: pre.itemHit, onB: pre.onB, after: pre.after, topInG: pre.topInG },
-    `[전제] 스크래치 그림 누를 수 있음 · 점 = 겹친 ${kind} 가운데 · 칸 B 위 · 호스트 뒤 · 점 맨 위 = G 안(${pre.top})`).toEqual({ item: true, itemHit: true, onB: true, after: true, topInG: true });
+    `[전제] 스크래치 그림 누를 수 있음 · 점 = 겹친 ${kind} 가운데 · 칸 B 위 · 호스트 뒤 · 점 맨 위 = G 안(${pre.top}) · O ${pre.oCls} 부모 ${pre.oPar} · O ${pre.oR} · B ${pre.bR}`).toEqual({ item: true, itemHit: true, onB: true, after: true, topInG: true });
   await settle(page);
-  return { errs, ...pre };
+  /* 장면 고침 5(ng-351b R3 장면 고침 3 과 같은 까닭: settle 사이 그림이 움직여 놓는 점이 칸 B·O 밖) — settle 뒤 다시 칸 B 가운데로 맞추고 점을 그때 셈 · [전제] 다시 */
+  const at = await page.evaluate(({ oid, bid, gid }) => { const O = document.getElementById(oid), B = document.getElementById(bid), G = document.getElementById(gid);
+    for (let i = 0; i < 2; i++) { const o = O.getBoundingClientRect(), b2 = B.getBoundingClientRect();
+      O.style.left = Math.round((parseFloat(O.style.left) || 0) + (b2.left + b2.width / 2) - (o.left + o.width / 2)) + 'px';
+      O.style.top = Math.round((parseFloat(O.style.top) || 0) + (b2.top + b2.height / 2) - (o.top + o.height / 2)) + 'px'; }
+    const r = O.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, rb = B.getBoundingClientRect(), top = document.elementFromPoint(x, y);
+    return { x, y, onB: x > rb.left && x < rb.right && y > rb.top && y < rb.bottom, topInG: !!(top && G.contains(top)) }; }, pre);
+  expect({ onB: at.onB, topInG: at.topInG }, '[전제] settle 뒤 놓는 점 = 칸 B 위 · 맨 위 = G 안').toEqual({ onB: true, topInG: true });
+  return { errs, ...pre, x: at.x, y: at.y };
 }
 async function realDrop(page, s) {
   await page.mouse.move(s.ix, s.iy); await page.mouse.down();
