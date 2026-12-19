@@ -41,7 +41,7 @@ async function realDrop(page, p) {
   expect(it?.ok, '[전제] 스크래치 그림 누를 수 있음').toBe(true);
   await page.mouse.move(it.x, it.y); await page.mouse.down();
   await page.mouse.move(it.x - 10, it.y + 6, { steps: 3 });
-  await page.mouse.move(p.x, p.y, { steps: 20 }); await page.mouse.move(p.x + 1, p.y);
+  await page.mouse.move(p.x, p.y, { steps: 20 }); await page.mouse.move(p.x, p.y + 1); await page.mouse.move(p.x, p.y);   /* 흔들기 = y 축만 · 놓는 점 = 정확히 그 점(옛 x+1 = 거터 가운데 1px 비낌 · ngopen 짚음 261219) */
   await expect.poll(() => page.evaluate(() => !!document.querySelector('.sp2c-insert-indicator, .sp2c-replace-target, .sp2c-section-target')), { message: '[전제] 놓기 전 가이드 뜸(아밍)', timeout: 5000 }).toBe(true);
   await page.mouse.up();
 }
