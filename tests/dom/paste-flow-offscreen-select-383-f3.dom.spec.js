@@ -27,7 +27,11 @@ async function run(page, gaps) {
     const wrap = document.getElementById('canvas-wrap');
     window.deselectAll(); window.selectBlock(window.__383.t); window.copySelected();
     window.deselectAll(); window._activeFrame = null; window.selectSection(document.getElementById(window.__383.sec));
-    const s0 = wrap.scrollTop; window.pasteClipboard();
+    const s0 = wrap.scrollTop;
+    /* 진단(#383 P1 흔들림 가름 · 단언 무변): 붙이기 뒤 rAF 마다 [차례, 굴림 px, 새 글 top] 12 칸 */
+    const known = new Set(window.__383.texts); window.__383s = []; let f = 0;
+    const tick = () => { const nw = [...document.querySelectorAll('#canvas .text-block')].find((e) => !known.has(e.id)); window.__383s.push([f, Math.round(wrap.scrollTop - s0), nw ? Math.round(nw.getBoundingClientRect().top) : null]); if (++f < 12) requestAnimationFrame(tick); };
+    window.pasteClipboard(); tick();
     return { s0 };
   });
   await f2(page); await f2(page);
@@ -37,7 +41,7 @@ async function run(page, gaps) {
     const t = nw[0], fr = t?.getBoundingClientRect(), tf = t?.closest('.frame-block[data-text-frame]');
     const bEl = document.querySelector('#panel-right .prop-block-id[data-copy-id]'), hasBadge = !!bEl, badge = bEl?.getAttribute('data-copy-id') || '';   // #383 P2 자 결함 — 없는 #rp-block-id-badge 대신 패널 머리 id 칸(뜻 같음)
     return { n: nw.length, visible: !!fr && fr.bottom > wr.top && fr.top < wr.bottom, top: fr ? Math.round(fr.top) : null, view: [Math.round(wr.top), Math.round(wr.bottom)],
-      selected: !!t && (t.classList.contains('selected') || !!tf?.classList.contains('selected')), hasBadge, badge, badgeIsNew: !!t && (badge === t.id || badge === tf?.id), scrolled: wrap.scrollTop - s0 };
+      selected: !!t && (t.classList.contains('selected') || !!tf?.classList.contains('selected')), hasBadge, badge, badgeIsNew: !!t && (badge === t.id || badge === tf?.id), scrolled: wrap.scrollTop - s0, frames: JSON.stringify(window.__383s || []) };
   }, r.s0);
   return { errs, out };
 }
@@ -45,7 +49,7 @@ test('P1·P2 [빨] #383 섹션 고른 채 붙이기(흐름 끝 화면 밖) = 붙
   const { errs, out } = await run(page, 4);
   expect(out.n, `[전제] 새 글 블럭 하나(${JSON.stringify(out)})`).toBe(1);
   expect(out.hasBadge, '[전제] 패널 머리 .prop-block-id[data-copy-id] 있음').toBe(true);
-  expect({ visible: out.visible, selected: out.selected, badgeIsNew: out.badgeIsNew }, `#383 붙인 블럭 top ${out.top} · 보이는 자리 ${out.view} · 패널 머리 ${out.badge}`).toEqual({ visible: true, selected: true, badgeIsNew: true });
+  expect({ visible: out.visible, selected: out.selected, badgeIsNew: out.badgeIsNew }, `#383 붙인 블럭 top ${out.top} · 보이는 자리 ${out.view} · 패널 머리 ${out.badge} · 굴림 ${out.scrolled} · 차례[f,굴림,top] ${out.frames}`).toEqual({ visible: true, selected: true, badgeIsNew: true });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 test('PC [지킴] 붙일 자리가 이미 화면 안 = 캔버스 스크롤 0', async ({ page }) => {
