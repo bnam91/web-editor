@@ -187,6 +187,7 @@ export function showComparisonProperties(block) {
       <div class="prop-row"><span class="prop-label">가로</span><div class="prop-align-group" id="cmpc-halign">${[['left', '왼쪽'], ['center', '가운데'], ['right', '오른쪽']].map(([v, t]) => `<button class="prop-align-btn${!_fk.textAlign?.mixed && (_fv('textAlign') || 'center') === v ? ' active' : ''}" data-ha="${v}">${t}</button>`).join('')}</div></div>
       <div class="prop-row"><span class="prop-label">세로</span><div class="prop-align-group" id="cmpc-valign">${[['top', '위'], ['middle', '가운데'], ['bottom', '아래']].map(([v, t]) => `<button class="prop-align-btn${!_fk.cellVAlign?.mixed && (_fv('cellVAlign') || 'middle') === v ? ' active' : ''}" data-va="${v}">${t}</button>`).join('')}</div></div>
       <div class="prop-color-row"><span class="prop-label">글자색</span>${colorFieldHTML({ idPrefix: 'cmpc-text', hex: _fv('textColor') || panelRenderedColor(block.querySelector(`.cmp-row[data-col-idx="${_cells[0].colIdx}"][data-row-idx="${_cells[0].rowIdx}"]`), 'color') || '#1a1a1a' })}</div>` : '';
+  const _imgBgRow = `<div class="prop-color-row"><span class="prop-label" title="Image background color — fills the space around a fitted image (none = transparent)">Image background</span>${colorFieldHTML({ idPrefix: 'cmp-imgbg-color', hex: block.dataset.imgBg || '#ffffff', empty: !block.dataset.imgBg, label: 'Image background color' })}${block.dataset.imgBg ? `<button class="prop-align-btn prop-align-btn--aux" id="cmp-imgbg-color-clear" title="No color (transparent)" aria-label="Clear image background color">✕</button>` : ''}</div>`;   // #243 그림 칸 뒷배경 색(블럭 하나 · 키 imgBg · 기본 없음)
   const cellFill = _fmt && _fmt.nText > 0 ? `
       ${_fmt.nImg ? `<div class="prop-row"><span class="prop-label" id="cmpc-kinds">글 칸 ${_fmt.nText} · 그림 칸 ${_fmt.nImg} — 바탕은 글 칸만</span></div>` : ''}
       ${/* C7 13320(현빈 · 지디 · 탑) — 손짠 «칸 바탕» 줄 → 공용 칠 줄(fillSectionHTML · 칸 id cmpc-bg·배선 무변 · 눈 = 곧 지원 · − 막힘) */ ''}${fillSectionHTML({ prefix: 'cmpc-fill', std: true, removeWhy: '칸 바탕은 지울 수 없어요 — 색을 바꾸세요', colorHtml: colorFieldHTML({ idPrefix: 'cmpc-bg', hex: _fv('cellBg') || panelRenderedColor(block.querySelector(`.cmp-row[data-col-idx="${_cells[0].colIdx}"][data-row-idx="${_cells[0].rowIdx}"]`), 'backgroundColor') || '#ffffff' }) })}` : '';
@@ -220,7 +221,7 @@ export function showComparisonProperties(block) {
       ${appearanceSectionHTML({ prefix: 'cmp', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'cmp-rad-num', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: _num(d.radius, 20), max: 40 }, std366: _f6 })}${redactSection}`, { ..._fd, headTools: appearanceHeadToolsHTML({ prefix: 'cmp' }) }),   /* ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 */
       /* std128 W5 — 표준 Typography 크기칸 둘(그래프 _typoSize 선례 · 부위 이름 = 칸 위 field-label · 옛 슬라이더 쌍 걷음 · 숫자 칸 id = <p>-size-number 부품 계약 · 키 titleFont/rowFont 그대로) */
       cellTypo ? sec('typography', cellTypo, _fd) : sec('typography', `${_typoSize('cmp-tfont', '제목', parseInt(d.titleFont) || 26, 12, 56)}`, _fd),
-      sec('fill', cellFill || (_f6 ? fillSectionHTML({ prefix: 'cmp-fill', std: true, dimAllWhy: '비교표는 칸마다 색을 Component «Column Colors» 에서 정해요' }) : ''), _fd),   // 블럭 Fill(칸 안 고름) = 블럭 칠 키 없음(칼럼마다 색 = Component «Column Colors») → f6 = 통째 흐림+까닭(공용 dimAllWhy · id 0·키 0) · 머리 = _fd 공용 접기(⑥ 다른 절과 같음) · 끔 = 옛 바이트(절 안 그림)
+      sec('fill', (cellFill || '') + _imgBgRow + (cellFill ? '' : (_f6 ? fillSectionHTML({ prefix: 'cmp-fill', std: true, dimAllWhy: '비교표는 칸마다 색을 Component «Column Colors» 에서 정해요' }) : '')), _fd),   // 블럭 Fill(칸 안 고름) = 블럭 칠 키 없음(칼럼마다 색 = Component «Column Colors») → f6 = 통째 흐림+까닭(공용 dimAllWhy · id 0·키 0) · 머리 = _fd 공용 접기(⑥ 다른 절과 같음) · 끔 = 옛 바이트(절 안 그림)
       /* C7 13320 — 칼럼마다 색 넷(헤더 배경·헤더 글자·배경·텍스트) = 비교표 칼럼에만 있는 손짠 칸 → Component(special 「Column Colors」 · 마크업·id cmp-cN*·배선 무변 · 자리만 · 칸 고름 땐 옛처럼 안 보임) */
       sec('special', cellFill ? '' : colParts.map(x => x.fill).join(''), { title: 'Column Colors' }),
       // 옛 「강조 칼럼 (떠보이는 쪽)」 — 어느 칼럼을 띄울지 ＋ 얼마나
@@ -302,6 +303,10 @@ export function showComparisonProperties(block) {
   lay('cmp-rowgap-num', 'rowGap', 0, 40);
 
   // 칼럼별: 배경 / 텍스트 (★1017t1c1 — 제목 입력칸은 뺐다. 캔버스 헤더 더블클릭 _editableTitle 이 대체 수단)
+  /* #243 — 그림 칸 뒷배경 색(키 imgBg · 없음 = 키 없음) */
+  const _imgBgSet = (v) => { if (v) block.dataset.imgBg = v; else delete block.dataset.imgBg; rerender(); };
+  wireColorField('cmp-imgbg-color', { onApply: _imgBgSet, onCommit: commit });
+  document.getElementById('cmp-imgbg-color-clear')?.addEventListener('click', () => { _imgBgSet(''); commit(); showComparisonProperties(block); });
   cols.forEach((col, idx) => {
     wireColorField('cmp-c' + idx + 'Bg', {
       gradientValue: col.bg,   // T-059 2라운드: featured 아닌 칼럼도 재오픈 시드(전엔 featured 한 칸만 부수효과로 받았다)
