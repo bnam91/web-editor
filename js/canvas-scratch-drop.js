@@ -221,7 +221,7 @@ function _classifyDrop(clientX, clientY) {
             if (d < bd || (d === bd && best && (+k.dataset.gr < +best.dataset.gr || (+k.dataset.gr === +best.dataset.gr && +k.dataset.gc < +best.dataset.gc)))) { best = k; bd = d; }
           }
           const ksec = best?.closest('.section-block');
-          if (ksec && best.closest('#canvas-scaler')) return { kind: 'insert', sec: ksec, inner: best, after: window.getDragAfterElement?.(best, clientY) ?? null };
+          if (ksec && best.closest('#canvas-scaler')) return { kind: 'insert', sec: ksec, inner: best, after: window.getDragAfterElement?.(best, clientY) ?? null , at: [clientX, clientY] };   // #245 ⑤ — 자유 칸이면 놓은 점(아래 _free) · 보통 칸은 at 안 씀
         }
         let pf = (_userFrame(over) || window.isFrameGridCell?.(over)) ? over : over.parentElement?.closest('.frame-block');   /* 겉 틀(텍스트 프레임·도형 래퍼)이면 아래서 건넘 · 샤샤 마지막 ① 다른 그리드의 칸 자체 = 그 칸 안(호스트 직속 row 0) */
         while (pf && (pf.dataset.textFrame === 'true' || (!pf.dataset.group && !pf.dataset.bannerPreset && pf.querySelector(':scope > .shape-block')))) pf = pf.parentElement?.closest('.frame-block');
@@ -237,7 +237,7 @@ function _classifyDrop(clientX, clientY) {
     const top = _topBlockAt(fgCell, clientX, clientY);
     if (top && top.classList.contains('asset-block')) return { kind: 'replace', ab: top };
     const cellSec = fgCell.closest('.section-block');
-    if (cellSec) return { kind: 'insert', sec: cellSec, inner: fgCell, after: window.getDragAfterElement?.(fgCell, clientY) ?? null };
+    if (cellSec) return { kind: 'insert', sec: cellSec, inner: fgCell, after: window.getDragAfterElement?.(fgCell, clientY) ?? null , at: [clientX, clientY] };   // #245 ⑤ — 자유 칸이면 놓은 점(아래 _free) · 보통 칸은 at 안 씀
   }
 
   // 섹션 안에 있는가

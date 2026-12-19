@@ -3326,7 +3326,7 @@ function _bindFrameFlowDrop(ss) {
 
   /* 66행 — 캔버스 끌어 넣기의 «받기» 몸(아래 drop 리스너에서 글자 그대로 꺼냄 · dragState.dragSrc → src 만 바꿈).
      표시선(.drop-indicator)은 부르는 쪽이 먼저 세운다. 레이어 패널 넣기도 이 몸을 탄다(두 길 결과가 같게). */
-  const _acceptDrop = (src) => {
+  const _acceptDrop = (src, pt) => {   // pt = 놓은 점(캔버스 drop) — 자유 칸만 쓴다(#245 ⑤)
     window.pushHistory();
     const _fromKids = src.parentElement;   // G19 — 그리드 밑 그릇에서 끌어냈으면 비었을 때 걷는다(아래 끝에서)
     /* ★수지③(2026-10-08 · 지디 GO) — 「들어온 것」을 «정체»로 가린다: 넣기 «전» 프레임 자식의 참조 집합(클래스·표시 아님).
@@ -3478,6 +3478,8 @@ function _bindFrameFlowDrop(ss) {
       const _incoming = [...inner.children].filter(b => !_kidsBeforeDrop.has(b) && !b.classList.contains('drop-indicator') && b.style.position === 'absolute');
       const _stayBottom = [...inner.children].filter(b => _kidsBeforeDrop.has(b) && b.style.position === 'absolute')
         .reduce((m, b) => Math.max(m, (parseInt(b.style.top, 10) || 0) + (b.offsetHeight || 0)), 0);
+      /* #245 ⑤(미카사 실앱) — 자유 칸(새 그리드 칸 + data-free-layout)은 놓은 점이 자리: 가운데 = 점 · 칸 왼쪽·위로 안 삐짐(_placeInFreeFrame 셈). 사용자 자유 틀은 종전(가로 가운데 · 바닥 쌓기 · 현빈 09-05). */
+      const _atPt = pt && ss.dataset.gridCell === 'true' ? inner.getBoundingClientRect() : null, _psc = _atPt && inner.offsetWidth ? (_atPt.width / inner.offsetWidth) || 1 : 1;
       /* DOM 순서 변경 후 absolute 블록의 top 재계산 + ★가로 중앙 배치.
          ★(b) 「외부에서 들고 넣을 때는 좌표만 중앙값에 위치시켜주면 된다.
               중앙값이란 프레임블럭의 «보여지는 가로너비»를 기준」 (현빈 2026-09-05).
@@ -3500,6 +3502,8 @@ function _bindFrameFlowDrop(ss) {
         const _off = frameAlignOffset(_fv.w, 0, b.offsetWidth, 0, 'center', null, _fpad);
         b.style.left = Math.max(_fpad.l, _off.left) + 'px';
         _stackY += (b.offsetHeight || 60) + 16;
+        if (_atPt) { const l = Math.max(0, Math.round((pt.x - _atPt.left) / _psc - b.offsetWidth / 2)), t = Math.max(0, Math.round((pt.y - _atPt.top) / _psc - b.offsetHeight / 2));
+          b.style.left = l + 'px'; b.style.top = t + 'px'; b.dataset.offsetX = String(l); b.dataset.offsetY = String(t) }
       });
 
       /* ★T-088(2026-09-21) — 쌓고 나면 «프레임이 그만큼 커져야» 한다.
@@ -3564,7 +3568,7 @@ function _bindFrameFlowDrop(ss) {
     /* G9 — 글자 블럭을 «그리드 칸» 위에 놓았으면 칸의 한 줄로 받는다(prop-grid.js grdDropTextBlockOnCell — 거짓이면 종전 그대로). */
     if (window.grdDropTextBlockOnCell?.(e, dragState.dragSrc) || window.grdDropAssetOnCell?.(e, dragState.dragSrc)) { clearDropIndicators(); dragState.dragSrc = null; return; }   // 203 — 에셋도 칸의 그림 줄로
     const _dropped = dragState.dragSrc;   // _acceptDrop 이 dragState.dragSrc 를 비운다
-    _acceptDrop(_dropped);
+    _acceptDrop(_dropped, { x: e.clientX, y: e.clientY });
     window.__gdTextTone?.syncFrameTextTone?.(_dropped?.isConnected ? _dropped : document.getElementById(_dropped?.id));   // 0.9.14 303 곁 — 자동색을 기록 «앞»에(옛: dragend 훅이 기록 뒤에 붙여 ⌘Z 두 칸) · 278 레이어 길과 같은 자리
     window.pushHistory?.('프레임에 넣기');   // 리뷰 ❸ — 받기 몸은 push-before 라 «넣은 뒤»가 없어 다음 push-after 동작과 ⌘Z 한 번에 둘이 되돌려졌다(L3c)
   });
