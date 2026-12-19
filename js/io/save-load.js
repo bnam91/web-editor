@@ -1003,7 +1003,7 @@ function _inGridLinesLayer(el) {
   return !!L && (typeof window.isGridLinesLayer === 'function' ? window.isGridLinesLayer(L) : true);
 }
 
-/* #324 — 기본 에셋 폴더 씨(제품사진·favorite·background) · 멱등. 열 때만 뿌리면 «저장 → 열기 → 저장» 바이트가 갈렸다(첫 저장 [] → 다시 연 뒤 [{…}]) ⇒ 저장 앞에도 같은 함수 */
+/* 기본 에셋 폴더 씨(제품사진·favorite·background) · 멱등 · 열 때 메모리에만(#324 지디 ⓑ — 저장 글엔 사용자가 트리를 만졌을 때만 · 아래 _assetsTreeOut) */
 function _seedAssetsTree() {
   if (!Array.isArray(state.assetsTree)) state.assetsTree = [];
   const _astId = () => 'ast_' + Math.random().toString(36).slice(2, 8);
@@ -1057,9 +1057,16 @@ function _seedAssetsTree() {
   seedPaperTexturesOnce(_texFolder);
 }
 
+/* #324 ⓑ — 열 때 [원본 글, 씨 뿌린 뒤 글] 을 쥔다 · 저장 때 트리가 «씨 뿌린 그대로»면 원본을 쓴다(옛 문서 열기·저장만으로 바이트 0 · 저장→열기→저장 같음)
+   shortcut: 저장마다 트리 JSON 한 번 — 트리가 커서 느려지면 assets-panel 쓰기 자리에 «만짐» 표식으로 갈음 */
+let _assetsTreeOpen = null;
+function _assetsTreeOut() {
+  const t = Array.isArray(state.assetsTree) ? state.assetsTree : [];
+  return _assetsTreeOpen && JSON.stringify(t) === _assetsTreeOpen.seeded ? JSON.parse(_assetsTreeOpen.raw) : t;
+}
+
 function serializeProject() {
   flushCurrentPage();
-  _seedAssetsTree();
   return JSON.stringify({
     version: 2,
     currentPageId: state.currentPageId,
@@ -1067,7 +1074,7 @@ function serializeProject() {
     checklistItems: window._ckItems || [],
     checklistSections: window._ckSections || [],
     imageGallery: Array.isArray(state.imageGallery) ? state.imageGallery : [],
-    assetsTree:   Array.isArray(state.assetsTree)   ? state.assetsTree   : [],
+    assetsTree:   _assetsTreeOut(),
   });
 }
 
@@ -1181,7 +1188,9 @@ function applyProjectData(data) {
     // (U7) favorite 폴더는 favorite:true 플래그로 식별하는 보호 폴더.
     //      빈 트리가 아니어도 favorite 플래그 폴더가 없으면 1회만 멱등 삽입(중복 금지).
     state.assetsTree   = Array.isArray(data.assetsTree)   ? data.assetsTree   : [];
+    const _rawTree = JSON.stringify(state.assetsTree);
     _seedAssetsTree();
+    _assetsTreeOpen = { raw: _rawTree, seeded: JSON.stringify(state.assetsTree) };
     window.buildLayerPanel(); // also calls buildFilePageSection
     window.showPageProperties();
     window.renderChecklistPanel?.();
