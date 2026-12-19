@@ -2,7 +2,8 @@ import { propPanel, state } from '../globals.js';
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 import { fillSectionHTML } from './_fill-section.js';   // C7 13320 — 표준 Fill 공용
 import { strokeSectionHTML, wireStrokeSection, STROKE_POP_WHY, edgeSelectHTML, wireEdgeSelect } from './_stroke-section.js';
-import { parseRatio, parseRatioStrict, noticeRatioRejected, blockHeaderHTML, disclosureSectionHtml, discSecOpen, discSecToggle, checkHTML, buildGridPicker, alignBtn } from './_helpers.js';
+import { parseRatio, parseRatioStrict, noticeRatioRejected, blockHeaderHTML, disclosureSectionHtml, discSecOpen, discSecToggle, checkHTML, alignBtn } from './_helpers.js';
+import { gridPickerHeadHTML, wireGridPicker } from './_grid-picker.js';   // #214 공용 Grid picker 부품
 import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
 import { withTextSelection, spanExactlyCovering } from './_text-selection.js';
 import { panelRenderedPx } from './_panel-rendered.js';
@@ -464,9 +465,7 @@ export function showTableProperties(block) {
       <div class="prop-row">
         ${checkHTML({ id: 'tbl-show-header', label: 'Header', checked: curShowHeader })}
       </div>
-      <div class="prop-row"><span class="prop-label prop-label--auto" id="tbl-grid-picker-title" title="Double-click a cell to edit its text.">Table (${colCount}×${rowCount})</span></div>
-      <div class="grid-picker" id="tbl-grid-picker" title="Over 8×8: add rows with ＋ on canvas · shrinking drops cut cell text (⌘Z restores)"></div>
-      <div class="grid-picker-label" id="tbl-grid-picker-label">—</div>
+      ${gridPickerHeadHTML({ id: 'tbl-grid', cols: colCount, rows: rowCount, open: discSecOpen(block, 'gridpicker', true) })}   <!-- #214 — 공용 Grid picker 부품(PART-grid-picker-13671 · 옛 «Table (c×r)» 제목·손 라벨 걷음) · id tbl-grid-picker 무변 -->
       <div class="prop-row">
         <span class="prop-label" title="Column ratio">Ratio</span>
         <input type="text" class="prop-input" id="tbl-col-ratio" title="e.g. 1:1:2 → 25/25/50%" aria-label="Column ratio" placeholder="1:1:1" value="${curColRatio}" style="flex:1 1 0;min-width:0;font-size:11px;height:24px;background:#1a1a1a;color:#e5e5e5;border:1px solid #333;border-radius:4px;padding:0 8px;">
@@ -669,10 +668,10 @@ export function showTableProperties(block) {
     wireLayoutSection({ w: { numberId: `tbl-img-h-num-${i}`, min: 0, max: 600, apply: (n) => { _applyRowImgHeight(tr, n); window.scheduleAutoSave?.(); } } });
   });
 
-  /* 0.9.14 표 7단계 — 칸 수 피커(그리드와 같은 buildGridPicker · 최대 8) */
-  buildGridPicker(document.getElementById('tbl-grid-picker'), document.getElementById('tbl-grid-picker-label'),
-    (nCols, nRows) => { if (_tblResizeTo(block, nCols, nRows)) showTableProperties(block); },
-    { max: 8, cur: { cols: colCount, rows: rowCount } });
+  /* 0.9.14 표 7단계 — 칸 수 피커(#214 = 새 그리드와 같은 공용 Grid picker 부품 · 최대 8) */
+  wireGridPicker({ id: 'tbl-grid', onPick: (nCols, nRows) => { if (_tblResizeTo(block, nCols, nRows)) showTableProperties(block); }, onToggle: () => discSecToggle(block, 'gridpicker', true) });   // #214 공용 부품(최대 8)
+  const _tgp = document.getElementById('tbl-grid-picker'); if (_tgp) _tgp.title = 'Over 8×8: add rows with ＋ on canvas · shrinking drops cut cell text (⌘Z restores)';   // 옛 고르개 까닭 툴팁 그대로(글 = train c0264d9e7 영어)
+  propPanel.querySelector('[data-grid-picker="tbl-grid"] .ui-s2-cell > span')?.setAttribute('title', 'Double-click a cell to edit its text.');   // #215 힌트 줄 뺌 → 뜻 = 그 자리 라벨 title(옛 «Table (c×r)» 라벨 title 자리 · train #215 와 merge)
   /* 세로 정렬 — 새 키 cellVAlign(가운데 = 키 없음 = 옛 CSS 그대로) */
   propPanel.querySelectorAll('#tbl-valign-group [data-va]').forEach(btn => btn.addEventListener('click', () => {
     if (btn.dataset.va === 'middle') delete block.dataset.cellVAlign; else block.dataset.cellVAlign = btn.dataset.va;
