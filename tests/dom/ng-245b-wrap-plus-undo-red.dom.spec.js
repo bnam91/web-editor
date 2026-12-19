@@ -32,8 +32,13 @@ test('R1 ★⌥⌘G 로 감싼 Free 프레임 ＋(그리드) 뒤 ⌘Z 한 번 = 
   /* 진짜 손: 글 클릭 + 에셋 ⇧클릭 */
   const pt = await center(page, s.t); expect(await ownerAt(page, pt, s.t), '[전제] 글 점 임자 = 글').toBe(true);
   await page.mouse.click(pt.x, pt.y); await frames2(page);
-  const pa = await center(page, s.a); expect(await ownerAt(page, pa, s.a), '[전제] 에셋 점 임자 = 에셋').toBe(true);
-  await page.keyboard.down('Shift'); await page.mouse.click(pa.x, pa.y); await page.keyboard.up('Shift'); await frames2(page);
+  /* 장면 굳힘(×3 2/3 흔들림 · 탑-b 261220 · 단언 무변): 글 고름 poll → 에셋 점 다시 셈 → ⇧클릭 · 둘 고름 될 때까지 ≤3 */
+  await expect.poll(() => page.evaluate((t) => document.getElementById(t).classList.contains('selected'), s.t), { message: '[전제] 글 클릭 = 글 고름', timeout: 3000 }).toBe(true);
+  for (let i = 0; i < 3; i++) {
+    const pa = await center(page, s.a); expect(await ownerAt(page, pa, s.a), '[전제] 에셋 점 임자 = 에셋').toBe(true);
+    await page.keyboard.down('Shift'); await page.mouse.click(pa.x, pa.y); await page.keyboard.up('Shift'); await frames2(page);
+    if (await page.evaluate(({ t, a }) => [t, a].every((id) => document.getElementById(id).classList.contains('selected')), s)) break;
+  }
   expect(await page.evaluate(({ t, a }) => [t, a].map((id) => document.getElementById(id).classList.contains('selected')), s), '[전제] 글·에셋 둘 다 고름').toEqual([true, true]);
   /* 진짜 ⌥⌘G */
   await page.keyboard.press('Meta+Alt+KeyG'); await frames2(page);
