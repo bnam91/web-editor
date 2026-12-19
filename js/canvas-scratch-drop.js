@@ -254,7 +254,7 @@ function _classifyDrop(clientX, clientY) {
     while (f0 && !_gridHostOf(f0)) {
       let nx = null, nz = -Infinity;
       for (const k of f0.querySelectorAll('.frame-block')) {
-        if (k.parentElement.closest('.frame-block') !== f0 || !_inR(k.getBoundingClientRect(), clientX, clientY) || !_shownAt(k, f0, clientX, clientY)) continue;
+        if (k.parentElement.closest('.frame-block') !== f0 || !(_userFrame(k) || _wrapFrame(k) || _gridHostOf(k)) || !_inR(k.getBoundingClientRect(), clientX, clientY) || !_shownAt(k, f0, clientX, clientY)) continue;   /* 샤샤: 부품 틀(배너·버즈·묶음 등)은 안 내려감 → 그 위 틀에서 멈춤 */
         const z = _zIn(k, f0); if (z >= nz) { nx = k; nz = z; }
       }
       if (!nx) break; f0 = nx;
