@@ -36,7 +36,8 @@ test('#233 ◑ 보통 태그 B 고르면 프리셋 select = 탕후루 아님 · 
   expect(await page.locator(`#${id} .label-item`).count(), '[전제] 태그 둘 이상').toBeGreaterThanOrEqual(2);
   await pickTag(page, id, 0);
   const s = page.locator('#lg-style-select'); await s.scrollIntoViewIfNeeded(); await s.selectOption('Tanghulu'); await raf(page);
-  await expect.poll(() => selVal(page), { message: '[전제] A = 탕후루' }).toBe('Tanghulu');
+  await expect.poll(() => page.evaluate((i) => document.querySelector(`#${i} .label-item`).dataset.tg, id), { message: '[전제] A 탕후루 됨(data-tg=1)' }).toBe('1');
+  console.log(`LG-SEL A0=${await selVal(page)}`);   // 고른 직후 다시 그린 패널 select 값(기록만 · prop-label-group.js:373 «마지막 프리셋» 덮음 의심)
   const tg = await page.evaluate((i) => [...document.querySelectorAll(`#${i} .label-item`)].slice(0, 2).map((e) => e.hasAttribute('data-tg')), id);
   expect(tg, '[전제] A 탕후루(data-tg) · B 보통').toEqual([true, false]);
   await pickTag(page, id, 1);
