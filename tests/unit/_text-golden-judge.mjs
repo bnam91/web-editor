@@ -500,7 +500,10 @@ const buildNew = load(nowFiles());
 const BASE_FAIL_364 = new Set(['7790cc1edd8f', 'eb62ca7b6043', 'efac91d395d6', '3d3ea2b35215', '0f3f41d9ea29', '8b495593e895', 'd681848383e9', 'f5eb5a285405', 'a71ce3bab85b',
   '5772c81d6a98', '156b79e95be0', '7be0afaa22f6', 'd2b32182eab0', '8dbfe768ab9a', 'e1ec9d360322', 'a27c971813d0', '83440de6e9a0', 'ef8c54b5a64a']);   /* #371 — 30 → 18: overlay 단추 툴팁 목표(RENAME) · H 칸 scrub(ID_ADDED) 두 뿌리 고침 → J4 scrub 줄 12 떼고 · 그 둘만 빠진 J1 줄 12 = 같은 줄 − 그 항목(s0fill 대조 판 · 남은 = kind 머리 단추·사슬·H/패딩 칸·Stroke 라벨·label-bg-none 옮김표) */
 const _h12 = (l) => crypto.createHash('sha256').update(l).digest('hex').slice(0, 12);
-const _all = runAll(buildNew), fails = _all.filter((l) => !BASE_FAIL_364.has(_h12(l)));
+/* ★기대 바뀜(#294 CATQA-LAYOUTSIZE-MAX-UNDEFINED-01 · f4 빨 db8009bf9 · s0pos): Hug 높이 칸 max=\"undefined\" 글자 걷음 → 위 30 줄 중 그 칸을 품은 줄의 sha 가 바뀜
+   — 박은 줄 셈에서만 그 칸을 옛 바이트로 되돌려 찾음(그 밖 글자는 한 글자도 같아야 · 새 줄은 그대로 실패) */
+const _back294 = (l) => l.replace(/(id=\\"txt-height-number\\" min=\\"0\\")( step=)/g, '$1 max=\\"undefined\\"$2');
+const _all = runAll(buildNew), fails = _all.filter((l) => !BASE_FAIL_364.has(_h12(l)) && !BASE_FAIL_364.has(_h12(_back294(l))));
 if (_all.length !== fails.length) console.log(`#364 바탕 실패 허락 ${_all.length - fails.length}/${BASE_FAIL_364.size} 줄(이름 박음)`);
 if (fails.length) { console.error('★판정 실패 — 골든을 쓰지 않는다:\n  ' + fails.join('\n  ')); process.exit(1); }
 console.log(`★판정 통과 — ${STATES.length} 상태 × J1·J2·J4·J5·J6`);
