@@ -97,7 +97,7 @@ for (const [name, make, cls, P] of [['에셋', "addAssetBlock('standard')", 'ass
 }
 
 /* [지킴] 섹션 Fill = 바탕 바이트(13071) — 섹션 패널 Fill 절 outerHTML(섹션 id 만 고정) SHA-256 · 값 = C6b c9d88cc35 srv 실측 */
-const SEC_FILL_SHA = '72fb284d8d38c908dbc2aab43b47659c5b892c9b745c02e2e3d67622e9163fd7';   // #342 기대 갈음(f5 · 탑 261216): train a51ef67ad 아이맥 실측(6727자) · 옛 d61e44d7 = C6b c9d88cc35(6658자) · 바뀐 것 = S1 영어 라벨 넷뿐(0959a2eec 접기 aria/title · f61a88347 눈 Hide · ca814dc0f Remove fill · 6def9519a Checker·Show checker·변수 칩 Primary/Secondary/Accent) — 낱말 diff 허브 MEASURE-342-fill-diff-f5.md
+const SEC_FILL_SHA = 'e90e1f4d1fa1e02c12b6adb7e4d486d93b3b2bf923cd59f5c8746c3c45576efe';   // ★기대 바뀜(#194 뜻 바뀜 · 88a963183 · 탑·지디 261219 · f3): 체커 줄 뒤 #194 톤 끝 슬롯 자리 주석 한 줄(+164자 · 8103→8267 · 장면 = 체커 꺼짐이라 단추는 안 그림) 그 밖 바이트 무변(아이맥 e6d00d235 vs c0264d9e7 Fill 절 HTML diff) · 옛 72fb284d… = 아래   // #342 기대 갈음(f5 · 탑 261216): train a51ef67ad 아이맥 실측(6727자) · 옛 d61e44d7 = C6b c9d88cc35(6658자) · 바뀐 것 = S1 영어 라벨 넷뿐(0959a2eec 접기 aria/title · f61a88347 눈 Hide · ca814dc0f Remove fill · 6def9519a Checker·Show checker·변수 칩 Primary/Secondary/Accent) — 낱말 diff 허브 MEASURE-342-fill-diff-f5.md
 test('F5 [지킴] 섹션 Fill 바이트 = 바탕(13071)', async ({ page }) => {
   const errs = await scene(page, null, null);
   await page.evaluate(() => { window.deselectAll(); window.selectSection(document.getElementById('c7s')); });
