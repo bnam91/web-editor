@@ -1,4 +1,5 @@
 /* ng-bbg-out-after-gap-red-b.dom.spec.js — 갈래 B 새 줄 ⓑ 빨 먼저 · imac-탑-b-빨 · 앱 0 · 바탕 ng de1b66df8 · 근거 미카사3 QA 116 b0 · «눈에 띈 것»
+ *   ★#363 = 지킴(ⓐ · 이미 됨 · 탑-b 261219): 옛 R1 빨 = 장면이 맨 .text-block 만 틀에 넣어 글자 프레임 껍데기가 섹션에 남은 헛빨 → 단위째 넣으니 바탕 de1b66df8 ×1 R1·K1 초
  *   원문: 블럭 배경 틀(새 그리드 바깥 틀) 안 글을 캔버스로 틀 밖 섹션 아래로 끌어 빼면 섹션 맨 끝 = 아래 Gap 띠 뒤로 감
  *   장면: 섹션 · 새 그리드 2×2 · 블럭 배경 켬(#ss-grid-bbg-toggle 진짜 클릭) · 아래 글을 틀 안 그리드 뒤에 둠(차림) · 바깥 틀 뒤 형제 = 아래 Gap 띠
  *   R1 아래 글 진짜 클릭 고름 → 틀 아래 끝 바로 밑(Gap 띠 위 끝 쪽)으로 캔버스 진짜 끌기 = 틀 밖 · 섹션 자식 차례 [틀, 글, Gap] (글이 Gap 앞) — 빨 = [틀, Gap, 글]
@@ -41,8 +42,13 @@ async function scene(page) {
   const wid = await page.evaluate((host) => { const w = document.getElementById(host).parentElement; return w.classList.contains('frame-block') && !w.dataset.gridCell ? w.id : null; }, ids.host);
   expect(wid, '[전제] 블럭 배경 켬 = 바깥 틀').toBeTruthy();
   // 차림: 아래 글 = 틀 안 그리드 뒤(116 a·b 결과와 같은 자리)
-  await page.evaluate(({ wid }) => { document.getElementById(wid).appendChild(document.getElementById('tBot')); window.rebindAll({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; window.buildLayerPanel(); window.clearHistory?.(); window.pushHistory?.(); }, { wid });
+  /* 글을 «단위째»(글자 프레임 껍데기 포함 · 섹션 직속 조상) 틀에 넣음 — 맨 .text-block 만 넣으면 껍데기가 섹션에 남아 끌 근원 0(헛빨 · typo 탐침 t363-probe1/2 · 레이어 116 길도 단위째 · 탑-b 261219) */
+  await page.evaluate(({ wid }) => { const w = document.getElementById(wid), P = w.parentElement, t = document.getElementById('tBot'); let u = t; while (u.parentElement && u.parentElement !== P) u = u.parentElement;
+    w.appendChild(u); window.rebindAll({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; window.buildLayerPanel(); window.clearHistory?.(); window.pushHistory?.(); }, { wid });
   await settle(page);
+  const shell = await page.evaluate(({ wid }) => { const w = document.getElementById(wid), P = w.parentElement, t = document.getElementById('tBot');
+    return { left: [...P.children].filter((k) => k.matches('.frame-block[data-text-frame="true"]') && !k.querySelector('.text-block')).length, unitInFrame: [...w.children].some((k) => k.contains(t)) }; }, { wid });
+  expect(shell, '[전제] 글 단위째 틀 안 · 섹션에 남은 글자 프레임 껍데기 0').toEqual({ left: 0, unitInFrame: true });
   return { errs, ...ids, wid };
 }
 /* 섹션 안쪽(바깥 틀 부모) 자식 차례 — 틀 · 글 · 끝 Gap 만 */
