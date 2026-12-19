@@ -25,10 +25,12 @@ async function pickWeight(page, id) { const cur = await page.locator(`#${id}`).i
 async function pickFont(page, trigId) {
   const p = trigId.replace(/-font-trigger$/, '');
   await page.locator(`#${trigId}`).click(); await raf(page);
-  await page.waitForFunction((p) => document.querySelectorAll(`#${p}-font-list > *`).length > 1, p, { timeout: 5000 }).catch(() => {});
-  const items = page.locator(`#${p}-font-list > *`);
-  if (await items.count() < 2) return false;
-  await items.nth(1).click(); await raf(page); return true;
+  /* 값 있는 글꼴 칸만(첫 자식 = 묶음 글 «기본» · 다음 = «기본 (시스템)» 값 '' = 덮음 지움이라 안 바뀜) · 지금 고른 것 말고 */
+  const SEL = `#${p}-font-list .font-item[data-value]:not([data-value=""]):not(.selected)`;
+  await page.waitForFunction((s) => document.querySelectorAll(s).length > 0, SEL, { timeout: 5000 }).catch(() => {});
+  const items = page.locator(SEL);
+  if (await items.count() < 1) return false;
+  await items.first().click(); await raf(page); return true;
 }
 
 test('#206 카드 Typography = 표준 절(글꼴·굵기) · 고르면 카드 제목 바뀜 · 다시 골라도 목록 열림 · [양성대조] 글 블럭 같은 칸', async ({ page }) => {
