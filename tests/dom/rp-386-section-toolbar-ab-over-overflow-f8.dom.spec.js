@@ -6,7 +6,7 @@
  *   K1 [지킴] 글이 안 덮은 A/B 단추(글 없는 섹션)는 그대로 눌려 사본이 생김(단추 일 자체는 산다)
  *   점 = 단추 상자 가운데 · [전제] 그 점이 글 상자 안 · 창 안 · 고정 대기 0 */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled } = require('./_root-harness.js');
 const f2 = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
 async function scene(page, withText = true) {
@@ -33,10 +33,13 @@ async function scene(page, withText = true) {
     window.clearHistory?.(); window.pushHistory?.();
     return { tid, secN: c.querySelectorAll('.section-block').length };
   }, withText);
+  await waitZoomSettled(page, 100);   // 시험 손봄(탑 261219 · 인텔 K1 장면 안 먹음) — 배율 멈춤 뒤 잼 · 뜻 무변
   await f2(page); await f2(page);
   return { errs, ...s };
 }
-const abPoint = (page) => page.evaluate(() => { const b = document.querySelector('#sD386 > .section-toolbar .st-ab-btn'); if (!b) return null; const r = b.getBoundingClientRect();
+/* 시험 손봄(탑 261219) — 단추 상자가 두 rAF 사이 같을 때까지(스크롤·배율 멎음) · 점 = 정수(Math.round 그대로) · 뜻 무변 */
+const abPoint = async (page) => { let a; await expect.poll(async () => { const b = await abPoint1(page); const same = JSON.stringify(a) === JSON.stringify(b); a = b; await f2(page); return same; }, { timeout: 3000 }).toBe(true); return a; };
+const abPoint1 = (page) => page.evaluate(() => { const b = document.querySelector('#sD386 > .section-toolbar .st-ab-btn'); if (!b) return null; const r = b.getBoundingClientRect();
   const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2), t = document.getElementById('t386'), T = t?.getBoundingClientRect();
   return { x, y, shown: r.width > 0 && r.height > 0, inView: y > 0 && y < innerHeight && x > 0 && x < innerWidth, inText: !!T && x > T.left && x < T.right && y > T.top && y < T.bottom, who: (() => { const e = document.elementFromPoint(x, y); const h = e?.closest('button') || e; return h ? `${h.tagName.toLowerCase()}.${(h.getAttribute('class') || '').split(' ').join('.')}`.slice(0, 50) : null; })() }; });
 const state = (page) => page.evaluate(() => ({ secN: document.querySelectorAll('#canvas .section-block').length, variations: document.querySelectorAll('#canvas .section-block[data-variation-group]').length,
@@ -57,7 +60,10 @@ test('K1 [지킴] 글이 안 덮은 A/B 단추 = 눌러 사본 생김', async ({
   const s = await scene(page, false);
   const p = await abPoint(page);
   expect(p && { shown: p.shown, inView: p.inView, inText: p.inText }, `[전제] A/B 단추 보임·창 안 · 덮은 글 0 ${JSON.stringify(p)}`).toEqual({ shown: true, inView: true, inText: false });
-  await page.mouse.click(p.x, p.y);
+  await page.mouse.move(p.x, p.y); await f2(page);   // 시험 손봄 — 올려 둔 뒤 다시 잼(눌림 전 rect)
+  const q = await abPoint(page);
+  expect(q.who, `[전제] 누를 점 임자 = A/B 단추 ${JSON.stringify(q)}`).toMatch(/st-ab-btn/);
+  await page.mouse.click(q.x, q.y);
   await expect.poll(() => page.evaluate(() => document.querySelectorAll('#canvas .section-block').length), { timeout: 3000 }).toBe(s.secN + 1);
   expect(s.errs, s.errs.join(' | ')).toEqual([]);
 });
