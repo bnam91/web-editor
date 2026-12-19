@@ -96,7 +96,7 @@ test('C4 [대조] 옛 저장본 꼴(data-img-w/x/y + img 인라인) 끌기 없�
     const pa = JSON.parse(window.serializeProject()), a = blk(pa.pages[0].canvas);
     document.getElementById('canvas').innerHTML = ''; await window.applyProjectData(pa); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     const b = blk(JSON.parse(window.serializeProject()).pages[0].canvas); if (!a || !b) return 'no asset';
-    return a === b ? true : (() => { let i = 0; while (a[i] === b[i]) i++; return `@${i} «${a.slice(i - 40, i + 60)}» vs «${b.slice(i - 40, i + 60)}»`; })(); });
+    return a === b ? true : (() => { let i = 0; while (a[i] === b[i]) i++; return `@${i} «${a.slice(Math.max(0, i - 40)).slice(0, 100)}» vs «${b.slice(Math.max(0, i - 40)).slice(0, 100)}»`; })(); });
   expect(same, '[대조] 옛 저장본 열기→저장 바이트').toBe(true);
   expect(errs, errs.join('\n')).toEqual([]);
 });
