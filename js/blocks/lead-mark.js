@@ -9,7 +9,7 @@ import { layoutSlotNumberHTML, wireLayoutSection } from '../props/_layout-sectio
 import { colorFieldHTML, wireColorField } from '../props/color-picker.js';
 
 /* 키 값(사람 낱말) → 쉐이프 블럭 그림 이름(SHAPE_DEFS) */
-export const LEAD_SHAPES = Object.freeze([['square', 'Square', 'rectangle'], ['circle', 'Circle', 'ellipse'], ['triangle', 'Triangle', 'polygon'], ['star', 'Star', 'star']]);
+export const LEAD_SHAPES = Object.freeze([['square', 'Square', 'rectangle'], ['circle', 'Circle', 'ellipse'], ['triangle', 'Triangle', 'polygon'], ['star', 'Star', 'star'], ['bar', 'Bar', 'rectangle']]);   // bar = 234 ③ 가로 좁은 직사각형(현빈)
 export const LEAD_COLOR_DEFAULT = '#888888';
 const _shapeOk = (s) => (LEAD_SHAPES.some(([k]) => k === s) ? s : 'square');
 
@@ -23,7 +23,7 @@ export function leadOf(o) {
 /** 도형 머리표 svg 글(kind 가 shape 일 때만 쓴다) */
 export function leadMarkSVG(o, { inline = false } = {}) {   // inline = 글 줄 안(카드 라벨 · 크기 1em = 제목 글자)
   const L = leadOf(o), type = LEAD_SHAPES.find(([k]) => k === L.shape)[2], def = SHAPE_DEFS[type];
-  const inner = type === 'star' ? `<polygon points="${starPoints(L.starN, L.starInner)}"/>` : _shapeInnerSVG(type, 0);
+  const inner = type === 'star' ? `<polygon points="${starPoints(L.starN, L.starInner)}"/>` : L.shape === 'bar' ? '<rect x="35" y="0" width="30" height="100"/>' : _shapeInnerSVG(type, 0);
   return `<svg class="lead-mark" viewBox="${def.vb}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="color:${L.color};fill:currentColor;stroke:none${inline ? ';width:1em;height:1em;display:inline-block;vertical-align:-0.12em;margin-right:0.35em' : ''}">${inner}</svg>`;
 }
 

@@ -2654,6 +2654,7 @@ function bindBlock(block) {
        stopPropagation 은 블럭 dblclick(글자 편집 진입)으로 새지 않게. */
     block.querySelector('.itb-icon')?.addEventListener('dblclick', e => {
       e.stopPropagation();
+      if (block.dataset.leadKind === 'shape') return;   // 234 ② 도형 머리표 = 아이콘 고르기 팝오버 안 엶
       itbOpenIconPick(block, block.querySelector('.itb-icon'));
     });
   }
