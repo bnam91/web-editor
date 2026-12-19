@@ -7,7 +7,8 @@
 const crypto = require('crypto');
 const h16 = (s) => crypto.createHash('sha256').update(s).digest('hex').slice(0, 16);
 /* 새 정렬 줄(A) 바이트 핀 — 수지 f4eb03b23 덤프 r9-39·r9-48·g2-28 셋 다 같은 줄(8739 자 · 블럭 id = ⟦ID⟧ 갈음 뒤) */
-const ALIGN_ROW_0914_SHA = 'aeaf2f3a40f274fd';   // ★#302(잠정 0.9.16 · 뜻 바뀜 · 탑 261219 · f8) — 골든 줄에서 self 단추(나/자식 둘 → 자식 하나 on/off) 만 걷은 줄의 sha · 골든 줄 = 핀 그대로 맞춤 · 옛 = 12b251b907c72c70(아래 줄)
+const ALIGN_ROW_0914_SHA = '4790a2f228b47578';   // ★낡음 갈음(f3 감사 261219 · 지디 «릴리스 앞 정리») — #306 4c541af1d 흐름 정렬 줄 켜진 단추 = 블럭 지금 자리(가운데 active · aria-pressed true) · 옛 핀 aeaf2f3a40f274fd(#302) ↓
+// const ALIGN_ROW_0914_SHA = 'aeaf2f3a40f274fd';   // ★#302(잠정 0.9.16 · 뜻 바뀜 · 탑 261219 · f8) — 골든 줄에서 self 단추(나/자식 둘 → 자식 하나 on/off) 만 걷은 줄의 sha · 골든 줄 = 핀 그대로 맞춤 · 옛 = 12b251b907c72c70(아래 줄)
 // const ALIGN_ROW_0914_SHA = '12b251b907c72c70';   // ★다시 핀(hf→train 9253677cf · 지디 판 · 탑 261215 · f4) — 같은 줄에 train 영어 aria/title + 정렬 단추 aria-pressed(99ee 덤프 줄과 토큰마다 같음) · 토글 낱말 TV31~33 · 옛 핀 아래
 // const ALIGN_ROW_0914_SHA = '0b6019031bb73698';
 const CHAIN_BTN = /<button[^>]*data-align-text-chain[^>]*>[\s\S]*?<\/button>/;
