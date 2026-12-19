@@ -3332,6 +3332,8 @@ function _bindFrameFlowDrop(ss) {
          09-05(ee4a59e1)는 left 를 0 → 가운데로 바꾸기만 했다. (b) 인용의 주어는 「외부에서 들고 넣을 때」의 그것이다.
        ⛔이 설명을 아래 루프 주석으로 옮기지 마라 — tests/unit/frame-textcenter ④-e 가 그 주석부터 «1400자 창»을 읽는다(넘치면 빨강 · 2026-10-08 실측). */
     const _kidsBeforeDrop = new Set(inner.children);
+    /* #245 ⑤ — 자유 칸 놓은 점은 «옮기기 전» 칸 상자로 잰다: 위 섹션 row 를 빼내면 칸이 그 높이만큼 올라가 세로 +64(미카사3 006b Logo) */
+    const _atPt = pt && ss.dataset.gridCell === 'true' ? inner.getBoundingClientRect() : null, _psc = _atPt && inner.offsetWidth ? (_atPt.width / inner.offsetWidth) || 1 : 1;
 
     // 자유배치(absolute 자식) 프레임만 absolute 경로 — 그 외(fullWidth, 변환된 stack, 플래그 없는 stack 등)는 flow 경로
     const isFreeLayout = ss.dataset.freeLayout === 'true';
@@ -3474,8 +3476,6 @@ function _bindFrameFlowDrop(ss) {
       const _incoming = [...inner.children].filter(b => !_kidsBeforeDrop.has(b) && !b.classList.contains('drop-indicator') && b.style.position === 'absolute');
       const _stayBottom = [...inner.children].filter(b => _kidsBeforeDrop.has(b) && b.style.position === 'absolute')
         .reduce((m, b) => Math.max(m, (parseInt(b.style.top, 10) || 0) + (b.offsetHeight || 0)), 0);
-      /* #245 ⑤(미카사 실앱) — 자유 칸(새 그리드 칸 + data-free-layout)은 놓은 점이 자리: 가운데 = 점 · 칸 왼쪽·위로 안 삐짐(_placeInFreeFrame 셈). 사용자 자유 틀은 종전(가로 가운데 · 바닥 쌓기 · 현빈 09-05). */
-      const _atPt = pt && ss.dataset.gridCell === 'true' ? inner.getBoundingClientRect() : null, _psc = _atPt && inner.offsetWidth ? (_atPt.width / inner.offsetWidth) || 1 : 1;
       /* DOM 순서 변경 후 absolute 블록의 top 재계산 + ★가로 중앙 배치.
          ★(b) 「외부에서 들고 넣을 때는 좌표만 중앙값에 위치시켜주면 된다.
               중앙값이란 프레임블럭의 «보여지는 가로너비»를 기준」 (현빈 2026-09-05).
