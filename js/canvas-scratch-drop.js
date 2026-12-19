@@ -209,7 +209,9 @@ function _classifyDrop(clientX, clientY) {
            자유 배치 틀이면 놓은 점 자리(at · 아래 commit insert 갈래 · 샤샤 ①) */
         /* #373 덧(intel-탑-b-ngopen) — 글·도형은 늘 제 겉 틀(텍스트 프레임·도형 래퍼) 안이라 바로 위 frame = 그 블럭 «제 상자»(거기 넣으면 글 틀 안 새 에셋) → 겉 틀은 건너 그 바깥 틀
            도형 래퍼 판정 = shape-frame.js isShapeFrame 과 같은 잣대(이 파일은 유닛이 홀로 떼어 읽어 import 0) */
-        let pf = over.classList.contains('frame-block') ? over : over.parentElement?.closest('.frame-block');   /* 샤샤 ② — 겹친 것이 사용자 틀 자체(빈 곳)면 그 틀 안(겉 틀이면 아래서 건넘) */
+        /* 샤샤 ② — 겹친 것이 «맨 사용자 틀» 자체(빈 곳)면 그 틀 안 · 부품 틀(그리드 호스트·칸 · 블럭 배경 틀 · *Preset 키 · 묶음)은 옛처럼 부모로(샤샤 다시) */
+        const _userFrame = (f) => f.classList.contains('frame-block') && f.dataset.gridCell !== 'true' && f.dataset.group !== 'true' && !window.isFrameGridHost?.(f) && !window.isGridBbgWrap?.(f) && !Object.keys(f.dataset).some((k) => k.endsWith('Preset'));
+        let pf = _userFrame(over) ? over : over.parentElement?.closest('.frame-block');   /* 겉 틀(텍스트 프레임·도형 래퍼)이면 아래서 건넘 */
         while (pf && (pf.dataset.textFrame === 'true' || (!pf.dataset.group && !pf.dataset.bannerPreset && pf.querySelector(':scope > .shape-block')))) pf = pf.parentElement?.closest('.frame-block');
         const psec = pf?.closest('.section-block');
         if (pf && psec && pf.closest('#canvas-scaler')) return { kind: 'insert', sec: psec, inner: pf, after: window.getDragAfterElement?.(pf, clientY) ?? null, at: [clientX, clientY] };
@@ -625,7 +627,9 @@ function commitScratchDropAt(clientX, clientY, src, opts = {}) {
     reapplyPadX(decision.inner.closest('.section-merged-part, .section-inner') || decision.sec);   // #143 — inner 가 새 그리드 칸이면 칸에 padX 를 박지 않고 그 섹션 몸 것만(replace 갈래와 같은 꼴)
     applyScratchWidth(block);   // ★스크래치 표시폭(옵트인) — 반드시 applyAspectSync 앞
     applyAspectSync(block);
-    if (_free) {   /* block-drag _placeInFreeFrame 셈 그대로: 가운데 = 놓은 점 · 틀 왼쪽·위로 안 삐짐 (그 함수는 모듈 안이라 못 부름) */
+    if (_free) {   /* block-drag _placeInFreeFrame 셈 그대로: 가운데 = 놓은 점 · 틀 왼쪽·위로 안 삐짐 (그 함수는 모듈 안이라 못 부름)
+         shortcut: 회전한 틀 안은 화면 좌표(AABB)라 안 맞춤(원본도 같은 shortcut), 회전 놓기 요구가 오면 measureLocalBasis 로 */
+      if (block.dataset.fbW) { block.style.width = block.dataset.fbW + 'px'; block.style.marginLeft = ''; block.style.marginRight = ''; }   // ★330 — 원본과 같은 한 줄(Fixed 폭 px 그대로 · 온 폭 마진 걷기)
       const fr = decision.inner, r = fr.getBoundingClientRect(), sc = fr.offsetWidth ? (r.width / fr.offsetWidth) || 1 : 1;
       const left = Math.max(0, Math.round((decision.at[0] - r.left) / sc - block.offsetWidth / 2)), top = Math.max(0, Math.round((decision.at[1] - r.top) / sc - block.offsetHeight / 2));
       block.style.position = 'absolute'; block.style.left = left + 'px'; block.style.top = top + 'px';
