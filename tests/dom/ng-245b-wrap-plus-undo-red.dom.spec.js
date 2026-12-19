@@ -10,7 +10,8 @@ const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 require('./_ng-admin.js');
 const frames2 = (page) => page.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
-const saved = (page) => page.evaluate(() => window.serializeProject().replace(/\s?\b(fg-cell-selected|multi-selected|selected|frame-entered)\b/g, ''));
+/* 바이트 잣대 = 고름 꼴 class + 앱 «편집 아님» 명부(js/non-edit-roster.js NON_EDIT_ATTRS = draggable true/false · history.js _NON_EDIT_ATTR_RE 와 같은 낱말) — 첫 판 고침 위 ×1: id 같고 draggable="false" 둘만 다름 */
+const saved = (page) => page.evaluate(() => window.serializeProject().replace(/\s?\b(fg-cell-selected|multi-selected|selected|frame-entered)\b/g, '').replace(/\s?draggable=\\?"(?:true|false)\\?"/g, ''));
 const center = (page, id) => page.evaluate((id) => { const e = document.getElementById(id); e.scrollIntoView({ block: 'center', behavior: 'instant' }); const b = e.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }, id);
 const ownerAt = (page, p, id) => page.evaluate(({ p, id }) => { const t = document.elementFromPoint(p.x, p.y), e = document.getElementById(id); return !!t && (t === e || e.contains(t)); }, { p, id });
 
