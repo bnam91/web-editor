@@ -529,7 +529,8 @@ ${gridPickerHeadHTML({ id: 'cvb-grid', cols: gridCols, rows: gridRows, max: 4, o
       <div class="cvb-text-area-dim" style="${_taDim}">
       <span class="prop-field-label">Title</span>${buildTypographySectionHtml({
         p: 'cvb-title', bare: true, size: titleSize, sizeMin: 12, sizeMax: 80,
-        showFont: false, showWeight: false, showStyleGroup: false,
+        font: block.dataset.cvbTitleFont || '', weight: block.dataset.cvbTitleWeight || '600',   // #206 — 표준 글꼴·굵기(그리개 canvas-block.js _cvbTitleTypo · 없으면 옛 600)
+        showStyleGroup: false,
         showLetterSpacing: false, showLineHeight: false, showHighlight: false,
         omitHidden: true,
       }).replace('id="cvb-title-size-number"', 'id="cvb-title-number"')}
@@ -1149,6 +1150,15 @@ ${gridPickerHeadHTML({ id: 'cvb-grid', cols: gridCols, rows: gridRows, max: 4, o
     titleNumber.value = v;
   };
   titleNumber.addEventListener('change', () => { applyTitleSize(parseInt(titleNumber.value)); window.pushHistory?.(); });   // C7 13320 — 슬라이더 걷음(숫자칸 · 키 titleSize 무변)
+  /* #206 — 제목 글꼴·굵기(표준 Typography 절 공용 부품 · 카드 전용 키 cvbTitleFont·cvbTitleWeight) · 글꼴 고르개가 pushHistory 를 한다(push-after)
+     늦은 import — cvb-card-inline 유닛 하네스가 이 파일의 상대 import 를 줄마다 더블로 갈아 끼운다(정적 import 를 더하면 그 파일 통째 빨강)
+     트리거를 지금 잡아 둔다 — import 가 풀릴 때 패널이 다시 그려졌거나 다른 패널이면 붙지 않는다(옛 트리거 = TypeError · 새 트리거에 두 번 = 열자마자 닫힘) */
+  const _titleFontTrig = document.getElementById('cvb-title-font-trigger');
+  import('./_font-picker.js').then(({ wireFontPicker }) => { if (!_titleFontTrig?.isConnected) return;
+    wireFontPicker({ root: _titleFontTrig.closest('.font-picker').parentElement, p: 'cvb-title', getCurrent: () => block.dataset.cvbTitleFont || '',
+      onPick: (v) => { if (v) block.dataset.cvbTitleFont = v; else delete block.dataset.cvbTitleFont; window.renderCanvas(block); } }); });
+  document.getElementById('cvb-title-font-weight')?.addEventListener('change', (e) => {
+    block.dataset.cvbTitleWeight = e.target.value; window.renderCanvas(block); window.pushHistory?.(); });
 
   // ── 설명 크기 ────────────────────────────────────────────────────────────────
   const descNumber = document.getElementById('cvb-desc-number');
