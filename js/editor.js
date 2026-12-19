@@ -5000,7 +5000,20 @@ function deselectAll() {
 function _zKey(direction, e) {
   const _OF = window.OverlayFloat, sectionEnd = !!e.altKey;
   if (!_OF?.planFlowLayer || (e.shiftKey && !sectionEnd)) return false;
-  if (document.querySelector('.section-block > :not(.section-inner) .selected, .section-block > .selected:not(.section-inner)')) return false;   // 떠 있는 것이 골라졌다 = moveSelectedBlocks 떠 있는 갈래
+  if (document.querySelector('.section-block > :not(.section-inner) .selected, .section-block > .selected:not(.section-inner)')) {   // 떠 있는 것이 골라졌다 = moveSelectedBlocks 떠 있는 갈래
+    /* #297 ① — 떠 있는 것 하나를 ⌘]/⌘[ 하면 그 바로 위/아래 층에 올린 흐름·그라데이션(겹친 것)을 먼저 지난다(DOM 순서 손 0 · 층 한 칸) · 없으면 옛 갈래 */
+    const ovs = [...new Set([...document.querySelectorAll('#canvas .selected')].filter(x => !x.querySelector('.selected')).map(x => x.closest('.section-block > [data-overlay-block="true"]')))];
+    const lp = (!sectionEnd && ovs.length === 1 && ovs[0]) ? (_OF.liftedPastPlan?.(ovs[0], direction) || []) : [];
+    if (!lp.length) return false;
+    const ids = [...document.querySelectorAll('.selected')].map(b => b.id).filter(Boolean);
+    window.ensureHistoryCheckpoint?.('이동 전');
+    lp.forEach(([u, k]) => _OF.setFlowLayer(u, k));
+    pushHistory(direction === 'up' ? '뒤로 보내기' : '앞으로 가져오기');
+    window.buildLayerPanel?.();
+    ids.forEach(id => { const b = document.getElementById(id); if (!b) return; b.classList.add('selected'); if (b._layerItem) { b._layerItem.classList.add('active'); b._layerItem.style.background = 'var(--ui-bg-card)'; } });
+    window.scheduleAutoSave?.();
+    return true;
+  }
   const picked = [...document.querySelectorAll('.section-block > .section-inner .selected')].filter(x => !x.querySelector('.selected'));
   const unitOf = b => b.classList.contains('gap-block') ? (b.parentElement?.matches('.section-inner, .frame-block, .section-merged-part') ? b : b.closest('.row'))
     : (b.classList.contains('frame-block') && !b.dataset.textFrame) ? b : b.closest('.row, .frame-block[data-text-frame]');

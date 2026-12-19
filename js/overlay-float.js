@@ -150,6 +150,15 @@ export function planFlowLayer(unit, dir, toEnd) {
   else { const j = [...ov].reverse().find((i) => i <= k); nk = j == null ? undefined : j - 1; }
   return (nk == null || nk === k) ? 'end' : nk;
 }
+/** #297 ① — 떠 있는 것 ov 를 ⌘](down)·⌘[(up) 할 때 «바로 위/아래 층에 올린 흐름·그라데이션»(겹친 것)을 먼저 지난다 = 그 단위의 층을 한 칸 옮김. 돌려줌 [단위, 새 층] 목록(빈 목록 = 옛 길) */
+export function liftedPastPlan(ov, dir) {
+  const sec = ov?.parentElement; if (!sec?.classList?.contains('section-block')) return [];
+  const i = _ovsOf(sec).indexOf(ov) + 1, want = dir === 'down' ? i : i - 1;
+  if (!i || want < 1) return [];
+  const inner = sec.querySelector(':scope > .section-inner');
+  const lifted = [...(inner ? inner.querySelectorAll(':scope > [data-z-layer]') : []), ...sec.querySelectorAll(':scope > .gradient-block[data-z-layer]')];
+  return lifted.filter((u) => flowLayerK(u) === want && flowOverlaps(u).includes(i)).map((u) => [u, dir === 'down' ? i - 1 : i]);
+}
 const _dropLayer = (u) => { delete u.dataset.zLayer; u.style.removeProperty('--flz'); };
 export function setFlowLayer(unit, nk) {
   const sec = unit.closest('.section-block');
@@ -1423,7 +1432,7 @@ if (typeof document !== 'undefined') {
 /* classic script / 타 모듈용 전역 — 이름은 «옛 이름 그대로» 유지한다(block-drag.js 가 부른다). */
 if (typeof window !== 'undefined') {
   window._bindOverlayMoveDrag = bindFloatMoveDrag;
-  window.OverlayFloat = { flowLayerUnitOf, flowLayerK, flowOverlaps, planFlowLayer, setFlowLayer, applySectionLayers, reconcileLayers, holdLayerAnchors, passLayerAnchor, posElOf, isFloat, floatHostOf, rehomeStrayFloat, syncPanelXY: _syncPanelXY, foldEmptyReturnRow, enterFloat, exitFloat, bindFloatMoveDrag, wireFloatToggle, wireFloatPosition, wireFloatAlign, floatPositionRowHTML };
+  window.OverlayFloat = { flowLayerUnitOf, flowLayerK, flowOverlaps, planFlowLayer, liftedPastPlan, setFlowLayer, applySectionLayers, reconcileLayers, holdLayerAnchors, passLayerAnchor, posElOf, isFloat, floatHostOf, rehomeStrayFloat, syncPanelXY: _syncPanelXY, foldEmptyReturnRow, enterFloat, exitFloat, bindFloatMoveDrag, wireFloatToggle, wireFloatPosition, wireFloatAlign, floatPositionRowHTML };
   /* ★1020t2f3 — 스티커 끌기(classic script js/sticker-select.js)가 오버레이와 «같은 탄성 곡선»을 쓰게 낸다.
      ⛔사본을 만들지 않는다 — 곡선이 둘이면 손맛이 조용히 갈라진다(T-068 이 이동·크기조절을 한 벌로 묶은 까닭과 같다). */
   window.OverlayFloat.elastic = { clamp: _elasticClampToSection, axisInverse: _elasticAxisInverse, zoneScreenPx: OVERLAY_RESIST_ZONE_SCREEN_PX };
