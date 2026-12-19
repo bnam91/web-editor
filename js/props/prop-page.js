@@ -388,13 +388,11 @@ export function showPageProperties() {
       <!-- (옛 색 줄 자리 · 305 에서 위 줄로) 현빈 QA 1642 ⑥ — 위와 같은 꼴 · id page-pad-hint-color 그대로 -->
       </div>
       <div class="prop-row">   <!-- ★현빈 12662 — 참고 이미지 줄 = Export 폼 → Layout Guide 절 끝(보기 보조 · id spl-*·배선 그대로 · 저장 0) · 현빈 QA 1642 ③④ — 라벨 · 숫자 뱃지 · [접기][펼치기] 한 줄(옛 «연결된 참고 이미지 N개» 줄 걷음) -->
-        <span class="prop-label">Reference images</span>
+        <span class="prop-label prop-label--auto">Reference images</span>
         <span class="tb-badge tb-badge--pill" id="spl-link-count" title="Linked reference images">0</span>
         <span class="prop-row-fill" style="flex:1" aria-hidden="true"></span>
-        <div class="prop-type-group">
-          <button class="prop-type-btn" id="spl-collapse-all">Collapse</button>
-          <button class="prop-type-btn" id="spl-expand-all">Expand</button>
-        </div>
+        <button class="prop-icon-btn" id="spl-collapse-all" title="Collapse all" aria-label="Collapse all"><svg width="12" height="12" viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 5.5l3-3 3 3"/></svg></button>${/* #428 — 공용 아이콘 단추 · 글리프 = 앱의 «전부 접기» 단추(#ocr-collapse-all) 위 쉐브론 · 펼치기 = 같은 꼴 뒤집음 */ ''}
+        <button class="prop-icon-btn" id="spl-expand-all" title="Expand all" aria-label="Expand all"><svg width="12" height="12" viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 2.5l3 3 3-3"/></svg></button>
       </div>
 `, { title: 'Layout Guide', tab: 'design', std: true, fold: 'open' }),   /* ★layoutguide_v1.3(현빈 12385 «모든 절 엔드슬롯 접기») — 머리 끝 공용 접기 · 처음 펼침 · 상태 = wireFolds 메모리(저장 0) */   /* ★옛 «Grid» → «Layout Guide»(현빈 9510 · 0.9.13 214행 · 시안 «[Special] Layout guide» 등록 누락 · 표기 = 낱말 대문자 규칙(지디 261124 (가)) · id·키 무변) */
       sec('export', `
@@ -634,12 +632,14 @@ export function showPageProperties() {
       const none = t === 0;
       for (const b of [splCollapse, splExpand]) {
         b.disabled = none;
-        b.title = none ? 'No linked reference images' : '';
+        b.title = none ? 'No linked reference images' : b.getAttribute('aria-label');   // #428 아이콘 단추 = 이름은 title 로
       }
       /* ★혼합(일부만 접힘)이면 «둘 다» 불을 끈다 — 라디오처럼 생긴 버튼이 한쪽만 켜져 있으면
            「전부 접혀 있다」는 거짓말이 된다. c===t 접기 / c===0 펼치기 / 그 사이는 무표시. */
       splCollapse.classList.toggle('active', !none && c === t);
       splExpand  .classList.toggle('active', !none && c === 0);
+      splCollapse.setAttribute('aria-pressed', String(!none && c === t));   // #428 — .prop-icon-btn 켬 꼴은 aria-pressed
+      splExpand  .setAttribute('aria-pressed', String(!none && c === 0));
     };
     const _splRun = (val, doneMsg, noopMsg) => {
       const r = window.SPLink?.setCollapsedAll?.(val);

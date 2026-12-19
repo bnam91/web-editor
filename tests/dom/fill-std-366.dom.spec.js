@@ -304,6 +304,20 @@ const P427 = ['class="font-picker-search"', 'placeholder="폰트 검색..."', 'p
 for (const k of ['old', 'new']) T206[k] = T206[k].split(P427[1]).join(P427[2]);   // #206 덩이 고정물도 같은 placeholder 옮김(그 덩이 안 글꼴 고르개)
 const c427Search = (o) => { const f = (x) => (typeof x === 'string' && x.includes(P427[0]) ? x.split(P427[1]).join(P427[2]) : x);
   for (const k of ['panel', 'outside']) o[k] = f(o[k]); if (Array.isArray(o.secs)) o.secs = o.secs.map(f); };
+/* ★표 덧(#428 · f4 e53060b74 · f9 51a3d8a50 · 탑 261220 · f3): 75 no-selection «Reference images» 라벨 = prop-label--auto 덧 + 접기·펼치기 글 단추 → 아이콘 단추(뜻 바뀜) — 핀 쪽 그 두 덩이만 옮김 */
+const F428 = '<span class="prop-label">Reference images</span>';
+const OLD428 = /<div class="prop-type-group">\s*<button class="prop-type-btn" id="spl-collapse-all"([^>]*)>Collapse<\/button>\s*<button class="prop-type-btn" id="spl-expand-all"([^>]*)>Expand<\/button>\s*<\/div>/;
+const NEW428 = /<button class="prop-icon-btn" id="spl-collapse-all"[^>]*>[\s\S]*?<\/button>\s*<button class="prop-icon-btn" id="spl-expand-all"[^>]*>[\s\S]*?<\/button>/;
+const attr = (s, k) => (s.match(new RegExp(` ${k}="([^"]*)"`)) || [])[1] ?? null;
+/* 접기·펼치기 단추 = 글 단추 둘(prop-type-group) → 아이콘 단추 둘(prop-icon-btn · aria-pressed) — 핀 쪽 그 덩이를 지금 덩이로 갈되, 단추마다 title·disabled 뜻은 같아야(#428 «이름 = title») */
+const c428RefLabel = (nn, pin, now, bad) => { if (nn !== '75') return pin;
+  const n = pin.split(F428).length - 1; if (n !== 1) { bad.push(`75 #428 라벨 덩이 핀에 ${n} 번(1 이어야)`); return pin; }
+  pin = pin.replace(F428, '<span class="prop-label prop-label--auto">Reference images</span>');
+  const o = pin.match(OLD428), w = now.match(NEW428); if (!o || !w) { bad.push(`75 #428 접기 단추 덩이 ${o ? '' : '핀 옛 꼴 없음 '}${w ? '' : '지금 새 꼴 없음'}`); return pin; }
+  const nb = w[0].split('<button').slice(1);
+  for (const [k, old] of [[0, o[1]], [1, o[2]]]) for (const a of ['disabled']) if ((attr(old, a) === null) !== (attr(nb[k], a) === null)) bad.push(`75 #428 단추 ${k} ${a} 뜻 바뀜`);
+  if (attr(o[1], 'title') === 'No linked reference images' && attr(nb[0], 'title') !== 'No linked reference images') bad.push('75 #428 흐린 까닭 title 바뀜');
+  return pin.replace(OLD428, () => w[0]); };
 /* ★표 덧(#430 · f7 1cb07025f · 탑 261220 · f3): 31 card-cvb «Image ratio» 칸 인라인 font-size·height(var) 걷음(토큰 규칙 · 뜻 바뀜) — 핀 쪽 그 칸 style 만 옮김 */
 const F430 = /(id="cvb-img-ratio"[^>]*style="flex:1 1 0;min-width:0;)font-size:var\(--ui-fs-base\);height:var\(--ui-input-h\);"/;
 const c430Ratio = (nn, pin, bad) => { if (nn !== '31') return pin; if (!F430.test(pin)) { bad.push('31 #430 Image ratio 칸 옛 style 핀에 없음'); return pin; } return pin.replace(F430, (m, h) => `${h}"`); };
@@ -323,7 +337,7 @@ test('G2 기본 바이트 같음 — 범위 밖 · 409④ 셋 · Fill 없는 범
     }
     else if (CHG12777.includes(nn)) { const os = c409Default(nn, r.o.secs.join('\n')); if (r.a.secs.join('\n') !== os) bad.push(`${nn} 12777 밖 절 ${at(r.a.secs.join('\n'), os)}`); }   // #409 표 덧 = 10 글꼴 이름(위 c409Default)
     else if (FILL_SEC.includes(nn)) { if (r.a.outside !== r.o.outside) bad.push(`${nn} Fill 절 밖 ${at(r.a.outside, r.o.outside)}`); }
-    else { const o = c430Ratio(nn, c409Default(nn, nn === '56' ? c5JokerRot(r.o.panel, bad) : nn === '31' ? c206CardTypo(r.o.panel, bad) : r.o.panel), bad); if (r.a.panel !== o) bad.push(`${nn} ${r.name} 패널 ${at(r.a.panel, o)}`); } }
+    else { const o = c428RefLabel(nn, c430Ratio(nn, c409Default(nn, nn === '56' ? c5JokerRot(r.o.panel, bad) : nn === '31' ? c206CardTypo(r.o.panel, bad) : r.o.panel), bad), r.a.panel, bad); if (r.a.panel !== o) bad.push(`${nn} ${r.name} 패널 ${at(r.a.panel, o)}`); } }
   bad.forEach((x) => console.log('  [G2] ' + x));
   expect(bad, '[지킴] 옵트인 밖 바이트').toEqual([]);
 });
