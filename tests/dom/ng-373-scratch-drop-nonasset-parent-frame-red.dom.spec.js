@@ -6,6 +6,8 @@
  *     [전제] 놓기 전 점 맨 위(elementFromPoint) = G 또는 그 안(스크래치·패널 아님) · 점 = O 안 · 칸 B 안
  *   R1 O = 글 블럭 → 새 에셋 하나 · 그 부모 틀 = G(O 의 부모) · 섹션 몸 직속 0 · 칸 B 0
  *   R2 O = 도형 블럭 → 같은 기대
+ *   R3 (샤샤 리뷰 덧 · intel-탑-b-245 · 탑-b 261219) G = 자유 배치 틀 · O = 글/도형 → 새 에셋 G 안 + ★놓은 점 자리(absolute · 가운데 = 놓은 점 ±4 화면 · 흐름 끝 append 아님 · block-drag _placeInFreeFrame 꼴)
+ *   R4 (같은 덧) O = 사용자 틀(addFrameBlock) · 그 틀 빈 곳 가운데 놓기 = 새 에셋 그 틀 O 안(밖 G 로 안 감)
  *   K1 [대조] O = 에셋 → 그 에셋 교체(에셋 수 그대로 · 칸 B 0 · #351b R3 그대로)
  *   고정 대기 0(놓기 뒤 = expect.poll)
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 tests/dom/ng-373-scratch-drop-nonasset-parent-frame-red.dom.spec.js */
@@ -31,9 +33,9 @@ async function scene(page, kind) {
     /* 장면 고침 2(#369 뒤 칸 B 29px · ng-351b R3 와 같은 꼴): 섹션 안 G·호스트 밖 블럭 걷음(머리 글 tb-h2 가 놓는 점을 덮음) */
     [...S.querySelector('.section-inner').children].filter((e) => e !== G && e !== h && /-block|^row/.test(e.className + ' ' + e.id) && !e.contains(G)).forEach((e) => e.remove());
     G.appendChild(h); h.style.position = 'absolute'; h.style.left = '0px'; h.style.top = '0px'; h.style.width = '600px';
-    const sel = { text: '.text-block', shape: '.shape-block', asset: '.asset-block' }[kind];
+    const sel = { text: '.text-block', shape: '.shape-block', asset: '.asset-block', frame: '.frame-block:not([data-text-frame])' }[kind];
     const before = new Set(S.querySelectorAll(sel)); window.deselectAll(); window.selectSection(S); window._activeFrame = null;
-    if (kind === 'text') window.addTextBlock('body', { content: '겹친 글' }); else if (kind === 'shape') window.addShapeBlock('rectangle'); else window.addAssetBlock?.();
+    if (kind === 'text') window.addTextBlock('body', { content: '겹친 글' }); else if (kind === 'shape') window.addShapeBlock('rectangle'); else if (kind === 'frame') window.addFrameBlock(); else window.addAssetBlock?.();
     let O = [...S.querySelectorAll(sel)].find((e) => !before.has(e)); if (!O) return { missing: kind };
     /* 장면 고침 3: 도형 = 앱이 감싼 꼴이면 섹션 몸 직속 겉을 통째 G 로(속만 빼면 rebind 가 다시 감싸 호스트 앞에 섬) */
     if (kind === 'shape') while (O.parentElement && O.parentElement !== G && !O.parentElement.classList.contains('section-inner') && !O.parentElement.classList.contains('section-block')) O = O.parentElement;
@@ -96,7 +98,8 @@ const newAssets = (page, s) => page.evaluate(({ gid, bid, sid, oid }) => {
   const all = [...document.querySelectorAll('#canvas .asset-block')].filter((e) => e.id !== oid);
   const fresh = all.filter((e) => !e.dataset.pre373);
   return fresh.map((e) => { const p = e.parentElement; const fr = e.parentElement?.closest('.frame-block');
-    return { inB: !!e.closest('#' + bid), frame: fr ? (fr.id === gid ? 'G' : fr.dataset.gridCell === 'true' ? 'cell' : fr.id) : null, secBody: !!(p && p.classList.contains('section-inner')), sec: e.closest('.section-block')?.id === sid }; });
+    const r = e.getBoundingClientRect();
+    return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, abs: e.style.position === 'absolute', inB: !!e.closest('#' + bid), frame: fr ? (fr.id === gid ? 'G' : fr.dataset.gridCell === 'true' ? 'cell' : fr.id) : null, secBody: !!(p && p.classList.contains('section-inner')), sec: e.closest('.section-block')?.id === sid }; });
 }, s);
 const markPre = (page) => page.evaluate(() => document.querySelectorAll('#canvas .asset-block').forEach((e) => { e.dataset.pre373 = '1'; }));
 
@@ -117,5 +120,27 @@ test('K1 [대조] 칸 B 위 겹친 에셋(맨 위)에 진짜 끌어 놓기 = 그
   await expect.poll(() => page.evaluate((oid) => document.getElementById(oid)?.querySelector('img')?.getAttribute('src') || null, s.oid), { message: 'K1 겹친 에셋 그림 바뀜', timeout: 5000 }).not.toBe(s.src);
   const post = await page.evaluate(({ bid }) => ({ n: document.querySelectorAll('#canvas .asset-block').length, inB: document.getElementById(bid).querySelectorAll('.asset-block').length }), s);
   expect(post, 'K1 에셋 수 그대로 · 칸 B 새 에셋 0').toEqual({ n: s.n, inB: 0 });
+  expect(s.errs).toEqual([]);
+});
+/* 샤샤 리뷰 덧(intel-탑-b-245 · 탑-b 261219 · 바탕 ngopen 1e13a7131 · 둘 다 빨 기대) */
+for (const kind of ['text', 'shape']) {
+  test(`R3 ★자유 배치 틀 G 안 겹친 ${kind === 'text' ? '글' : '도형'} 위 놓기 = 새 에셋 G 안 + 놓은 점 자리(absolute · 가운데 = 놓은 점)`, async ({ page }) => {
+    const s = await scene(page, kind);
+    expect(await page.evaluate((gid) => document.getElementById(gid).dataset.freeLayout, s.gid), '[전제] G = 자유 배치').toBe('true');
+    await markPre(page);
+    await realDrop(page, s);
+    await expect.poll(async () => (await newAssets(page, s)).length, { message: '[전제] 놓기 = 새 에셋 하나', timeout: 5000 }).toBe(1);
+    const got = (await newAssets(page, s))[0];
+    expect({ frame: got.frame, abs: got.abs, atPoint: Math.abs(got.cx - s.x) <= 4 && Math.abs(got.cy - s.y) <= 4 }, `R3 ${JSON.stringify({ got, x: s.x, y: s.y })}`).toEqual({ frame: 'G', abs: true, atPoint: true });
+    expect(s.errs).toEqual([]);
+  });
+}
+test('R4 ★겹친 사용자 틀 빈 곳 위 놓기 = 새 에셋 그 틀 안(밖 G 아님)', async ({ page }) => {
+  const s = await scene(page, 'frame');
+  await markPre(page);
+  await realDrop(page, s);
+  await expect.poll(async () => (await newAssets(page, s)).length, { message: '[전제] 놓기 = 새 에셋 하나', timeout: 5000 }).toBe(1);
+  const got = (await newAssets(page, s))[0];
+  expect({ frame: got.frame, inB: got.inB, secBody: got.secBody }, `R4 ${JSON.stringify(got)}`).toEqual({ frame: s.oid, inB: false, secBody: false });
   expect(s.errs).toEqual([]);
 });
