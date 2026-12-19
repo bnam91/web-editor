@@ -28,7 +28,12 @@ async function scene(page) {
   return { errs, ...ids };
 }
 const box = (page, id) => page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; }, id);
-const clickFree = async (page, id, mod, dbl) => { await page.evaluate((id) => document.getElementById(id).scrollIntoView({ block: 'center' }), id); await raf(page); const b = await box(page, id); if (mod) await page.keyboard.down(mod); if (dbl) await page.mouse.dblclick(b.r - 8, b.b - 8); else await page.mouse.click(b.r - 8, b.b - 8); if (mod) await page.keyboard.up(mod); await raf(page); };
+/* 00f932baa(#249 프레임 히트스트립 · 맨 윗단 프레임 위 36 화면px = 그 프레임 고름)부터 옛 누름 점(오른아래 −8)이 아래 이웃 프레임 띠에 들 수 있다
+   ⇒ 프레임 몸 빈 자리 중 임자가 그 프레임인 점(오른아래 → 오른위 → 왼위 → 왼아래 · 안쪽 8) · [전제] 누를 점 임자 = 그 프레임 */
+const bodyPt = async (page, id) => { const q = await page.evaluate((id) => { const e = document.getElementById(id), r = e.getBoundingClientRect();
+  const pts = [[r.right - 8, r.bottom - 8], [r.right - 8, r.top + 8], [r.left + 8, r.top + 8], [r.left + 8, r.bottom - 8]];
+  return pts.find(([x, y]) => document.elementFromPoint(x, y) === e) || null; }, id); expect(q, `[전제] 누를 점 임자 = ${id}(띠·자식 아닌 프레임 몸)`).not.toBeNull(); return q; };
+const clickFree = async (page, id, mod, dbl) => { await page.evaluate((id) => document.getElementById(id).scrollIntoView({ block: 'center' }), id); await raf(page); const [x, y] = await bodyPt(page, id); if (mod) await page.keyboard.down(mod); if (dbl) await page.mouse.dblclick(x, y); else await page.mouse.click(x, y); if (mod) await page.keyboard.up(mod); await raf(page); };
 /* 위에서부터 사람 순서로 고른다: 부모 빈 자리 클릭 → 그 안의 자식 빈 자리 클릭 … */
 const pick = async (page, chain) => { await page.keyboard.press('Escape'); await page.evaluate(() => window.deselectAll()); for (const [i, id] of chain.entries()) await clickFree(page, id, null, i > 0);   /* B안(현빈 261107): 바깥 한 번 클릭 · 그 안은 한 겹씩 더블클릭(옛: 빈 자리 한 번씩 드릴인) */ const s = await page.evaluate((id) => document.getElementById(id).classList.contains('selected'), chain[chain.length - 1]); expect(s, `[전제] ${chain.length} 단계로 고름`).toBe(true); };
 const desel = (page) => page.evaluate(() => { window.deselectAll(); document.activeElement?.blur?.(); });
