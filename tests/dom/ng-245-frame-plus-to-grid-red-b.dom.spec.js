@@ -308,29 +308,52 @@ const emptyIn = (page, cell, host, fys = [0.3, 0.45, 0.6, 0.2, 0.75]) => page.ev
   return null; }, { cell, host, fys, KEEP });
 const landed = (page, id, cell, p) => page.evaluate(({ id, cell, p }) => { const e = document.getElementById(id); if (!e) return null; const b = e.getBoundingClientRect();
   return { inCell: document.getElementById(cell).contains(e), abs: e.style.position === 'absolute', dx: Math.round(b.left + b.width / 2 - p.x), dy: Math.round(b.top + b.height / 2 - p.y), top: e.style.top, left: e.style.left }; }, { id, cell, p });
-test('R12a ★Free 출발 칸 1(자유 배치 칸) 빈 자리에 캔버스 에셋 진짜 끌어 놓기 = 놓은 점 자리(absolute · 가운데 ±4)(덧 ⑤b)', async ({ page }) => {
+/* R12a·R12c 한 몸 — 끌 에셋 = 섹션 직속 · where = 'above'(호스트 앞 = 칸 위) | 'below'(호스트 뒤 = 칸 아래)
+   ★잣대(탑-b 261220 판 (가) · ngopen 뿌리): 칸 위 row 가 빠지면 칸이 그 높이만큼 올라감 → 옛 «놓은 뒤 화면 점 vs 포인터» 는 옛 셈과만 맞아 실앱 +64(미카사3 006bae385)를 못 잡음
+   → 기대 = 에셋 가운데의 «칸 기준» 자리 = 놓기 직전 포인터의 «칸 기준» 자리 ±4(놓기 직전 칸 rect 잼) · 단언 뜻 = 칸 안 자리 */
+async function canvasAssetDrop(page, { where, preset = 'small', tag }) {
   const { s, h, cell } = await freeCellScene(page);
-  /* 끌 에셋 = 섹션 직속(호스트 위) · 섹션 고른 채 addAssetBlock 뒤 단위째 호스트 앞으로 */
-  const a = await page.evaluate((host) => { const H = document.getElementById(host), sec = H.closest('.section-block'); window.deselectAll(); window.selectSection(sec); window._activeFrame = null; window._enteredFrame = null;
-    const b0 = new Set(document.querySelectorAll('#canvas .asset-block')); window.addAssetBlock('small'); const ab = [...document.querySelectorAll('#canvas .asset-block')].find((e) => !b0.has(e)); if (!ab) return null; ab.id = 'A245_12';
+  const a = await page.evaluate(({ host, preset, where }) => { const H = document.getElementById(host), sec = H.closest('.section-block'); window.deselectAll(); window.selectSection(sec); window._activeFrame = null; window._enteredFrame = null;
+    const b0 = new Set(document.querySelectorAll('#canvas .asset-block')); window.addAssetBlock(preset); const ab = [...document.querySelectorAll('#canvas .asset-block')].find((e) => !b0.has(e)); if (!ab) return null; ab.id = 'A245_12';
     let u = ab; while (u.parentElement && u.parentElement !== H.parentElement) u = u.parentElement; let hu = H; while (hu.parentElement !== H.parentElement) hu = hu.parentElement;
-    if (u.parentElement === H.parentElement) H.parentElement.insertBefore(u, hu);
-    window.rebindAll?.({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; window.clearHistory?.(); window.pushHistory?.(); return { id: ab.id, inHost: H.contains(ab) }; }, h.id);
-  expect(a && a.inHost, '[전제] 캔버스 에셋 = 그리드 밖 섹션에').toBe(false);
-  await page.evaluate((id) => { const e = document.getElementById(id); let c = e.parentElement; while (c && !(c.scrollHeight > c.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(c).overflowY))) c = c.parentElement;
-    const dy = e.getBoundingClientRect().top - innerHeight * 0.08; if (c) c.scrollTop += dy; else window.scrollBy(0, dy); }, a.id);
+    if (u.parentElement === H.parentElement) H.parentElement.insertBefore(u, where === 'above' ? hu : hu.nextSibling);
+    window.rebindAll?.({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; window.clearHistory?.(); window.pushHistory?.();
+    return { id: ab.id, inHost: H.contains(ab), above: !!(u.compareDocumentPosition(hu) & Node.DOCUMENT_POSITION_FOLLOWING) }; }, { host: h.id, preset, where });
+  expect(a && { inHost: a.inHost, above: a.above }, `[전제] 캔버스 에셋 = 그리드 밖 섹션 · 칸 ${where === 'above' ? '위' : '아래'} ${JSON.stringify(a)}`).toEqual({ inHost: false, above: where === 'above' });
+  /* 칸 아래 꼴 = 호스트(2행 · 칸 둘) 밑이라 줌 100 에선 에셋이 창 밖(×1 y 1310) → 줌 50 으로 호스트·에셋 다 창 안(잣대 = 칸 기준 화면 px 라 줌 무관) */
+  if (where === 'below') { await page.evaluate(() => window.applyZoom(50)); await frames2(page);
+    expect(await page.evaluate(() => document.getElementById('canvas-scaler')?.style.transform || ''), '[전제] 줌 50').toContain('scale(0.5)'); }
+  await page.evaluate(({ id, host }) => { const e = document.getElementById(id), H = document.getElementById(host); let c = e.parentElement; while (c && !(c.scrollHeight > c.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(c).overflowY))) c = c.parentElement;
+    const dy = Math.min(e.getBoundingClientRect().top, H.getBoundingClientRect().top) - innerHeight * 0.08; if (c) c.scrollTop += dy; else window.scrollBy(0, dy); }, { id: a.id, host: h.id });
   await still(page, h.id);
   const from = await page.evaluate((id) => { const b = document.getElementById(id).getBoundingClientRect(), x = Math.round(b.left + b.width / 2), y = Math.round(b.top + b.height / 2), e = document.elementFromPoint(x, y);
     return { x, y, own: !!e && (e.id === id || !!e.closest('#' + id)), at: e ? String(e.id || e.className).slice(0, 40) : null }; }, a.id);
   expect(from.own && from.y > 0 && from.y < page.viewportSize().height - KEEP.bottom, `[전제] 누를 점 = 그 에셋 · 창 안 ${JSON.stringify(from)}`).toBe(true);
   const to = await emptyIn(page, cell, h.id);
   expect(to, '[전제] 칸 1 빈 자리 점(창 안 · 블럭 밖 · 임자 = 그 그리드)').toBeTruthy();
+  const cellR = (id) => page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return { left: r.left, top: r.top }; }, id);
   await page.mouse.move(from.x, from.y); await page.mouse.down(); await page.mouse.move(from.x + 6, from.y + 6, { steps: 3 });
-  await page.mouse.move(to.x, to.y, { steps: 20 }); await page.mouse.move(to.x + 1, to.y, { steps: 2 }); await page.mouse.move(to.x, to.y, { steps: 2 }); await page.mouse.up();
+  await page.mouse.move(to.x, to.y, { steps: 20 }); await page.mouse.move(to.x + 1, to.y, { steps: 2 }); await page.mouse.move(to.x, to.y, { steps: 2 });
+  const c0 = await cellR(cell);   // 놓기 직전 칸 자리
+  await page.mouse.up();
   await frames2(page); await still(page, h.id);
-  const got = await landed(page, a.id, cell, to); console.log('#245 R12a', JSON.stringify({ from, to, got }));
-  expect(got && { inCell: got.inCell, abs: got.abs, near: Math.abs(got.dx) <= 4 && Math.abs(got.dy) <= 4 }, `★R12a 칸 1 안 · absolute · 가운데 = 놓은 점 ±4 ${JSON.stringify(got)}`).toEqual({ inCell: true, abs: true, near: true });
+  const c1 = await cellR(cell);
+  const got = await page.evaluate(({ id, cell }) => { const e = document.getElementById(id); if (!e) return null; const b = e.getBoundingClientRect();
+    return { inCell: document.getElementById(cell).contains(e), abs: e.style.position === 'absolute', cx: b.left + b.width / 2, cy: b.top + b.height / 2, left: e.style.left, top: e.style.top }; }, { id: a.id, cell });
+  const want = { x: to.x - c0.left, y: to.y - c0.top }, at = got && { x: got.cx - c1.left, y: got.cy - c1.top };
+  const d = at && { dx: Math.round(at.x - want.x), dy: Math.round(at.y - want.y) }, shift = Math.round(c1.top - c0.top);
+  console.log(`#245 ${tag}`, JSON.stringify({ where, from, to, c0, c1, shift, got, d }));
+  /* [전제] 칸 위 row = 빠지면 칸이 올라감(뿌리 꼴) · 칸 아래 row = 밀림 0(대조) */
+  if (where === 'above') expect(shift, `[전제] 칸 위 에셋 row 빠짐 = 칸 올라감(놓기 앞뒤 칸 top 다름 · ${shift})`).toBeLessThan(-1);
+  else expect(Math.abs(shift), `[전제] 칸 아래 에셋 row = 칸 밀림 0(${shift})`).toBeLessThanOrEqual(1);
+  expect(got && d && { inCell: got.inCell, abs: got.abs, near: Math.abs(d.dx) <= 4 && Math.abs(d.dy) <= 4 }, `★${tag} 칸 1 안 · absolute · 에셋 가운데 칸 기준 자리 = 놓기 직전 포인터 칸 기준 자리 ±4 ${JSON.stringify({ d, shift, got })}`).toEqual({ inCell: true, abs: true, near: true });
   expect(s.errs).toEqual([]);
+}
+test('R12a ★Free 출발 칸 1(자유 배치 칸) 빈 자리에 칸 «위» 캔버스 에셋 진짜 끌어 놓기 = 칸 기준 놓은 자리(absolute · 가운데 ±4)(덧 ⑤b · 잣대 갈음)', async ({ page }) => {
+  await canvasAssetDrop(page, { where: 'above', tag: 'R12a' });
+});
+test('R12c ★대조 · 칸 «아래» 캔버스 에셋(빠져도 칸 밀림 0) 끌어 free 칸 1 = 칸 기준 놓은 자리 ±4', async ({ page }) => {
+  await canvasAssetDrop(page, { where: 'below', tag: 'R12c' });
 });
 const scratchDrop = (page, p, opts) => page.evaluate(({ p, png, opts }) => { const b0 = new Set(document.querySelectorAll('#canvas .asset-block')); const kind = window.previewScratchDropAt(p.x, p.y); const ok = window.commitScratchDropAt(p.x, p.y, png, opts);
   if (ok) window.pushHistory?.('스크래치→섹션 변환'); const n = [...document.querySelectorAll('#canvas .asset-block')].filter((e) => !b0.has(e)); if (n[0]) n[0].id = n[0].id || 'A245_12b'; return { kind, ok, id: n[0]?.id || null, n: n.length }; }, { p, png: PNG12, opts });
