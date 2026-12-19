@@ -1641,8 +1641,7 @@ function rebindAll(opts = {}) {
     if (window.bindSectionHitzone) window.bindSectionHitzone(sec);
     bindSectionDrag(sec);
     // ⎇ 버튼 없으면 추가, 있으면 onclick 재바인딩 (직렬화 시 프로퍼티가 유실되므로 항상 재설정)
-    /* #324 — 툴바는 저장에 안 실린다(section-serialize.js) ⇒ 열기·⌘Z·페이지 전환 때 빈 툴바를 여기서 세우고 단추는 아래 _ensure* 가 심는다(✨ = ai-section-fill 관찰자) */
-    if (!sec.querySelector(':scope > .section-toolbar')) { const tb = document.createElement('div'); tb.className = 'section-toolbar'; sec.querySelector(':scope > .section-hitzone')?.after(tb) ?? sec.prepend(tb); }
+    window._ensureMemoButton?.(sec);   // #324 — 툴바는 저장에 안 실린다 ⇒ 없으면 여기서 세움(_ensureMemoButton 이 빈 툴바부터)
     const toolbar = sec.querySelector('.section-toolbar');
     if (toolbar) {
       /* C21: 구버전 ↑↓✕ + 데드 ⎇(st-branch-btn) 일괄 제거 — 살릴 버튼만 보존
