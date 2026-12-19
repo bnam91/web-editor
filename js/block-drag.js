@@ -3210,7 +3210,7 @@ function _bindFrameOwnDrag(ss) {
     document.body.appendChild(ghost);
     e.dataTransfer.setDragImage(ghost, 0, 0);
     setTimeout(() => ghost.remove(), 0);
-    requestAnimationFrame(() => { if (dragState.dragSrc === ss._dragUnit) ss._dragUnit.classList.add('dragging'); });
+    { const u = ss._dragUnit; requestAnimationFrame(() => { if (u && dragState.dragSrc === u) u.classList.add('dragging'); }); }   // dragend 가 먼저 오면 둘 다 null — 잡아 둔 u 로(샤샤 리뷰)
   });
   ss.addEventListener('dragend', (e) => {
     // P1.5 ⑴ — dragstart 와 같은 자: 프레임 «자체» 끌기만. 자식 블럭 끌기의 dragend 가 조상 프레임마다 올라와
