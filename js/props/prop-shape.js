@@ -216,15 +216,15 @@ export function showShapeProperties(block) {
     sections: [
       // 별 모양(꼭짓점·통통함) = Type
       sec('kind', shapeType === 'star' ? `
-      ${layoutSlotNumberHTML({ id: 'shape-star-num', label: '꼭짓점', value: starN, min: STAR_MIN, max: STAR_MAX })}
+      ${layoutSlotNumberHTML({ id: 'shape-star-num', label: 'Points', value: starN, min: STAR_MIN, max: STAR_MAX })}
       <!-- 별 «통통함»(현빈 2026-10-07 「별이 너무 뾰족해서 … 살짝 통통한 별로도」).
            꼴은 새로 짓지 않았다 — 위 「꼭짓점」·「갯수」와 같은 slider+number 쌍이다.
            ★미설정 = 옛 별이다(shape-star.js 머리말) ⇒ 초기 표시는 STAR_INNER_DISPLAY 지만
              ★dataset 에는 안 쓴다. 사람이 그 칸을 만진 뒤부터 비로 계산한다. -->
-      ${layoutSlotNumberHTML({ id: 'shape-star-inner-num', label: '통통함', value: starInner ?? STAR_INNER_DISPLAY, min: STAR_INNER_MIN, max: STAR_INNER_MAX })}
+      ${layoutSlotNumberHTML({ id: 'shape-star-inner-num', label: 'Ratio', value: starInner ?? STAR_INNER_DISPLAY, min: STAR_INNER_MIN, max: STAR_INNER_MAX })}
       <!-- 꼭짓점 둥글기(현빈 QA 261116 «star 도 꼭짓점 곡률») — 톱니 스탬프 «끝 둥글기 %»와 같은 꼴(slider+number) · 같은 깎기(roundPolyPoints) -->
-      ${layoutSlotNumberHTML({ id: 'shape-star-round-num', label: '둥글기', value: starRound, min: ROUND_MIN, max: ROUND_MAX }).replace('<span class="prop-label">둥글기</span>', '<span class="prop-label" title="꼭짓점 둥글기(%)">둥글기</span>').replace('aria-label="둥글기"', 'aria-label="꼭짓점 둥글기 %"')}${/* g2#20 — «꼭짓점 둥글기 %» 라벨 칸 잘림 72/56 → 짧은 낱말 + title · aria 온 낱말(6a300a8b2 꼴 · 부품 손 0) */ ''}
-      ${layoutSlotNumberHTML({ id: 'shape-star-count-num', label: '개수', value: starCount, min: STAR_COUNT_MIN, max: STAR_COUNT_MAX })}   <!-- ★C7 ② layout_v1.31·component_v1.6(현빈 13108 L5 · 탑) — 별 «개수» = Design Layout 아니라 Component(이 절 끝) · id·배선·키 그대로 -->
+      ${layoutSlotNumberHTML({ id: 'shape-star-round-num', label: 'Point radius', value: starRound, min: ROUND_MIN, max: ROUND_MAX }).replace('<span class="prop-label">Point radius</span>', '<span class="prop-label" title="Point radius (%)">Point radius</span>').replace('aria-label="Point radius"', 'aria-label="Point radius %"')}${/* g2#20 — «꼭짓점 둥글기 %» 라벨 칸 잘림 72/56 → 짧은 낱말 + title · aria 온 낱말(6a300a8b2 꼴 · 부품 손 0) */ ''}
+      ${layoutSlotNumberHTML({ id: 'shape-star-count-num', label: 'Star count', value: starCount, min: STAR_COUNT_MIN, max: STAR_COUNT_MAX })}   <!-- ★C7 ② layout_v1.31·component_v1.6(현빈 13108 L5 · 탑) — 별 «개수» = Design Layout 아니라 Component(이 절 끝) · id·배선·키 그대로 -->
       ` : isEllipse ? `
       ${(() => { const row = layoutSlotNumberHTML({ id: 'shape-ellipse-count-num', label: '개수', value: ellCount, min: ELLIPSE_COUNT_MIN, max: ELLIPSE_COUNT_MAX }); return isRedact ? row.replace('<div class="prop-row ui-lay-slot-num"', `<div class="prop-row ui-lay-slot-num" title="가림막이 켜져 있으면 원은 1개만 쓸 수 있습니다."`) : row; })()}   <!-- 막힌 까닭 = 갯수 줄 title(옛 prop-hint · B10 · 0.9.14 std2) -->   <!-- ★C7 ② 같은 줄 — 원 «개수» = Component · id·막힘 title·배선 그대로 -->
       ` : ''),   // 표준 블럭 슬롯 숫자(std128-w7 · 별 슬라이더 셋 걷음 · id·키·범위 무변)
