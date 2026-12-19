@@ -2129,19 +2129,36 @@ function _keepOnlyPastedSelected(roots) {
 //   ★고른 사본 블럭이 정확히 1개일 때만 그 패널. 0개거나 2개 이상이면 페이지 패널로 옛 블럭을 놓는다
 //     (다중 붙여넣기 뒤 패널을 무엇으로 할지는 결정거리 — 기본은 페이지).
 //   ⛔_keepOnlyPastedSelected «뒤»에 부른다 — 앞이면 원본의 .selected 가 아직 남아 있다.
+let _pasteFollowRO = null;   // #383 — 붙인 블럭 따라 굴림 관찰자(한 번에 하나)
+const PASTE_REFOLLOW_MAX = 4;   // #383 — 굴린 뒤 다시 잼 상한(늦게 내려앉는 배치 몇 번 · 끝없는 쫓기 막음)
 function _panelFollowsPasted(roots) {
   const list = (roots || []).filter(r => r && r.isConnected);
   /* #383(f3 빨 · Figma 꼴) — 붙인 것이 화면 밖(긴 섹션 흐름 끝)이면 보이게 굴림 · 이미 보이면 스크롤 0(nearest) · 붙이기 갈래 모두 이 한 문을 지난다 */
   const _first = list[0];   // 붙인 뒤 다시 짜임(재바인딩·흐름 다시 그림)이 자리를 옮기므로 그 뒤 한 틀에서 잰다(곧바로 굴리면 +99 뒤 다시 화면 밖 = 탐침 실측)
-  if (_first) requestAnimationFrame(() => {
-    const w = document.getElementById('canvas-wrap'); if (!_first.isConnected || !w) return;
-    const r = _first.getBoundingClientRect(), v = w.getBoundingClientRect();
-    if (r.bottom <= v.top || r.top >= v.bottom || r.right <= v.left || r.left >= v.right) {
-      // #canvas-wrap 만 가운데로(rect 차) — scrollIntoView 는 자름(overflow hidden) 프레임 조상까지 굴려 그 안 내용을 민다(샤샤 리뷰) · 가운데 = 뒤 늦은 밀림(+90 실측)에도 화면 안 · 이미 보이면 0
-      w.scrollTop += (r.top + r.bottom - v.top - v.bottom) / 2;
+  /* #383 다시(f3 ×20 2/20) — 붙인 뒤 배치가 늦게 «여러 번» 밀어(+545 실측) rAF 한 번 굴림은 다시 화면 밖이 됐다 ⇒ 섹션 크기가 바뀔 때마다(ResizeObserver) 다시 잼 ·
+     화면 밖일 때만 가운데로 · 이미 보이면 손 0 · 사람이 손대면(누름·휠·키) 또는 다음 붙이기에서 끊음(기다림 고리 0) */
+  _pasteFollowRO?.disconnect(); _pasteFollowRO = null;
+  if (_first) {
+    const w = document.getElementById('canvas-wrap');
+    /* #383 셋째(f5 문 16/20 · f9 탐침) — 붙인 글 틀은 크기 무변인 채 «자리만» 굴림 직후 +840 밀린다(섹션·#canvas 높이 무변 = ResizeObserver 못 깸)
+       ⇒ IntersectionObserver(root = #canvas-wrap): 처음 한 번 + 화면 밖으로 나갈 때마다 가운데로 · 이미 보이면 손 0 */
+    let refollow = 0;
+    const io = w && new IntersectionObserver((ents) => {
+      const e = ents[ents.length - 1]; if (!e || e.isIntersecting || !_first.isConnected) return;
+      // #canvas-wrap 만 가운데로(rect 차) — scrollIntoView 는 자름(overflow hidden) 프레임 조상까지 굴려 그 안 내용을 민다(샤샤 리뷰)
+      const r = _first.getBoundingClientRect(), v = w.getBoundingClientRect();
+      if (r.bottom <= v.top || r.top >= v.bottom) w.scrollTop += (r.top + r.bottom - v.top - v.bottom) / 2;
       if (r.right <= v.left || r.left >= v.right) w.scrollLeft += (r.left + r.right - v.left - v.right) / 2;
+      // 굴린 틀에 자리가 또 밀리면 «밖→밖» 이라 IO 가 안 깬다(f9 탐침 셋: 섹션은 굴림만큼 올라갔는데 글은 +840 늦게 내려앉음) ⇒ 다시 observe = 다음 틀 새 판정 한 번 · 횟수 상한
+      if (++refollow < PASTE_REFOLLOW_MAX) { io.unobserve(_first); io.observe(_first); }
+    }, { root: w });
+    if (io) {
+    io.observe(_first);
+    _pasteFollowRO = io;
+    const stop = () => { io.disconnect(); if (_pasteFollowRO === io) _pasteFollowRO = null; ['pointerdown', 'wheel', 'keydown'].forEach(t => window.removeEventListener(t, stop, true)); };
+    ['pointerdown', 'wheel', 'keydown'].forEach(t => window.addEventListener(t, stop, { capture: true, passive: true }));
     }
-  });
+  }
   const picked = [];
   list.forEach(r => {
     [r, ...r.querySelectorAll('.selected')].forEach(el => {
