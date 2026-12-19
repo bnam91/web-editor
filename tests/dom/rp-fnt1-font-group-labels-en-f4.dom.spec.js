@@ -1,7 +1,8 @@
 /* rp-fnt1-font-group-labels-en-f4.dom.spec.js — 공용 글꼴 고르개 묶음 이름(지디 · LABEL-DISAMBIG FNT1 · 바탕 train 6754003f8 · 고칠 손 f9 · 앱 0)
  *   R1~R4 글·카드·모달·인용: 목록 묶음 이름(.font-group-label) 한글 0 · «Default»·«Korean» 있음(지금 «기본»·«한글»·«영문»·«시스템»·«설치 폰트»)
  *   R5 최근 쓴 글꼴 있을 때(글 블럭 · 앱 길 _pushRecentFont 와 같은 키 goditor_font_recent) 첫 묶음 = «Recent»(지금 «최근 사용»)
- *   ⓘ FNT1 에 낱말 없는 묶음(영문·시스템·설치 폰트·핀 고정)은 «한글 0» 만 단언 · 찾기 «결과 없음» 줄은 묶음 아님 = 손 0
+ *   #427 덧(지디 낱말): R6 핀 고정 글꼴 있음 → 묶음 Pinned · Recent · Default · Korean · English · System(+ 설치 폰트 있으면 Installed) · 한글 0
+ *                      R7 찾기에 없는 글 침(진짜 키) → 그 줄 «No results»(지금 «결과 없음»)
  *   장면·손 = rp-409-font-default-word-f4 그대로 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
@@ -19,17 +20,18 @@ async function openList(page, trig) { const p = trig.replace(/-font-trigger$/, '
   await page.waitForFunction((s) => document.querySelectorAll(s).length > 0, `#${p}-font-list .font-item`, { timeout: 5000 }).catch(() => {}); return p; }
 const KINDS = { text: { fn: "window.addTextBlock('body')", cls: '.text-block' }, card: { fn: 'window.addCanvasBlock()', cls: '.canvas-block' },
   modal: { fn: 'window.addModalBlock()', cls: '.modal-block' }, quote: { fn: 'window.addQuoteBlock()', cls: '.quote-block' } };
-async function scene(page, k, recent) {
+async function scene(page, k, recent, pin) {
   await page.setViewportSize({ width: 1600, height: 1100 });
   const errs = await bootApp(page);
-  await page.evaluate(async (recent) => { localStorage.removeItem('goditor_font_pinned'); localStorage.removeItem('goditor_font_recent');
+  await page.evaluate(async (recent) => { localStorage.removeItem('goditor_font_pins'); localStorage.removeItem('goditor_font_recent');
     if (recent) { const u = await import('/js/props/prop-text-utils.js'); u._pushRecentFont(u.fontChain('Inter')); }
+    if (recent === 'pin') { const u = await import('/js/props/prop-text-utils.js'); localStorage.setItem('goditor_font_pins', JSON.stringify([u.fontChain('Space Grotesk')])); }
     document.querySelectorAll('#canvas .section-block').forEach((s) => s.remove()); window.addSection(); }, recent);
   await add(page, KINDS[k].fn, KINDS[k].cls); await raf(page); await rpTab(page, 'design'); await raf(page);
   let trig = await trigOf(page); if (!trig) { await rpTab(page, 'component'); await raf(page); trig = await trigOf(page); } expect(trig, `[전제] ${k} Typography 글꼴 고르개`).toBeTruthy();
   const p = await openList(page, trig);
   const g = await page.evaluate((p) => [...document.querySelectorAll(`#${p}-font-list .font-group-label`)].map((e) => e.textContent.trim()), p);
-  return { errs, g };
+  return { errs, g, p };
 }
 const RN = { text: 1, card: 2, modal: 3, quote: 4 };
 for (const k of Object.keys(KINDS)) {
@@ -46,5 +48,24 @@ test('R5 최근 쓴 글꼴 있음 → 첫 묶음 «Recent»', async ({ page }) =
   console.log('[R5]', JSON.stringify(g));
   expect(g.length, '[전제] 최근 묶음 + 고정 묶음').toBeGreaterThanOrEqual(4);
   expect(g[0], 'R5 ★최근 묶음 이름').toBe('Recent');
+  expect(errs).toEqual([]);
+});
+
+test('R6 #427 핀 고정 있음 → 묶음 Pinned · English · System(· Installed) 영어 · 한글 0', async ({ page }) => {
+  const { errs, g } = await scene(page, 'text', 'pin');
+  console.log('[R6]', JSON.stringify(g));
+  expect(g.length, '[전제] 핀·최근·고정 묶음').toBeGreaterThanOrEqual(5);
+  const want = ['Pinned', 'Recent', 'Default', 'Korean', 'English', 'System'];
+  expect({ ko: g.filter((t) => /[\uac00-\ud7a3]/.test(t)), miss: want.filter((w) => !g.includes(w)), extra: g.filter((t) => ![...want, 'Installed'].includes(t)) }, 'R6 ★묶음 이름(#427 낱말)').toEqual({ ko: [], miss: [], extra: [] });
+  expect(errs).toEqual([]);
+});
+test('R7 #427 찾기에 없는 글 → «No results»', async ({ page }) => {
+  const { errs, p } = await scene(page, 'text', false);
+  await page.locator(`#${p}-font-search`).click(); await page.keyboard.type('zzqxnofont'); await raf(page);
+  const g = await page.evaluate((p) => [...document.querySelectorAll(`#${p}-font-list .font-group-label`)].map((e) => e.textContent.trim()), p);
+  const items = await page.evaluate((p) => document.querySelectorAll(`#${p}-font-list .font-item`).length, p);
+  console.log('[R7]', JSON.stringify({ g, items }));
+  expect(items, '[전제] 찾은 글꼴 0').toBe(0);
+  expect(g, 'R7 ★찾기 없음 줄').toEqual(['No results']);
   expect(errs).toEqual([]);
 });
