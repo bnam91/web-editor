@@ -9,7 +9,7 @@ const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 const { rpTab } = require('./_comp-tab.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-const DEF = 'Default (system)';
+const DEF = 'Default';   // ★기대 바뀜(#409 · 지디 «Default» · 6e6ccee27) — 옛 'Default (system)'(#404)
 async function add(page, fn, cls) {
   return page.evaluate(([fn, cls]) => { window.deselectAll(); const sec = [...document.querySelectorAll('#canvas .section-block')].pop(); window.selectSection?.(sec); window._activeFrame = null;
     const pre = new Set(document.querySelectorAll(`#canvas ${cls}`)); (new Function(fn))(); const b = [...document.querySelectorAll(`#canvas ${cls}`)].find((e) => !pre.has(e));
