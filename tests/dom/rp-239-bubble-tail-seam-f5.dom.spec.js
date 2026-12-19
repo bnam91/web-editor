@@ -47,7 +47,8 @@ test('#239 말풍선 줌 191% — 꼬리·몸 맞닿는 줄 밝은 실금 0', as
   console.log('BUB-SEAM4-REC', JSON.stringify({ sameFill: Math.abs(up - dn) <= 6, ctlEven: r.ctlSpread <= 3, seamOk: r.rise <= 3, rise: r.rise, ctlSpread: r.ctlSpread }));
   await page.evaluate(() => window.applyZoom(100)); await waitZoomSettled(page, 100).catch(() => {});
   const s1 = await bub();
-  if (s1.html !== s0.html) { const a = s0.html, b = s1.html; let i = 0; while (i < a.length && a[i] === b[i]) i++; console.log('BUB-BYTES-DIFF', i, JSON.stringify(a.slice(Math.max(0, i - 80), i + 80)), JSON.stringify(b.slice(Math.max(0, i - 80), i + 80))); }
+  if (s1.html !== s0.html) { const a = s0.html, b = s1.html; let i = 0; while (i < a.length && a[i] === b[i]) i++; console.log('BUB-BYTES-DIFF', i,   /* v8: 고정 창(slice(a, b + N)) 0 — 기록 줄만 · 단언 아님 · fixed-window-census W1 */
+      JSON.stringify(a.slice(Math.max(0, i - 80)).slice(0, 160)), JSON.stringify(b.slice(Math.max(0, i - 80)).slice(0, 160))); }
   expect.soft(s1.html === s0.html, '★옛 말풍선(키 없음) 블럭 outerHTML 무변(고침 = CSS · 줌 오가도)').toBe(true);
   expect.soft(s1.tail, `★꼬리 bbox 무변(블럭 기준 · 100% 앞뒤 · ${JSON.stringify(s0.tail)})`).toEqual(s0.tail);
   expect.soft(errs, errs.join(' | ')).toEqual([]);
