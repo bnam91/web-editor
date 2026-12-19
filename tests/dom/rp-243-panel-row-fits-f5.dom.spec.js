@@ -127,12 +127,13 @@ for (const [kind, make, cls] of VAR_KINDS) {
       const chips = [...P.querySelectorAll('.cv-chip:not(.recent)')].filter((e) => e.getClientRects().length && e.getBoundingClientRect().width > 0);
       if (!chips.length) return null;
       const box = chips[0].parentElement, mine = chips.filter((e) => e.parentElement === box), last = mine[mine.length - 1];
-      last.scrollIntoView({ block: 'center' });
+      /* 스크롤 0 — scrollIntoView 는 옆으로도 굴려 넘침을 숨긴다(v1 바탕 초 = 그 탓) · 세로 화면 밖이면 [전제] 빨 */
       const r = last.getBoundingClientRect();
-      return { n: mine.length, name: last.dataset.cvName, right: Math.round(r.right), lim: Math.round(lim), x: r.left + r.width / 2, y: r.top + r.height / 2,
+      return { inView: r.top >= 0 && r.bottom <= window.innerHeight, n: mine.length, name: last.dataset.cvName, right: Math.round(r.right), lim: Math.round(lim), x: r.left + r.width / 2, y: r.top + r.height / 2,
         maxRight: Math.round(Math.max(...mine.map((e) => e.getBoundingClientRect().right))) };
     });
     expect(row, `[전제] ${kind} Design 패널에 VAR 칩 줄 보임`).not.toBe(null);
+    expect(row.inView, `[전제] ${kind} VAR 칩 줄이 굴림 없이 화면 세로 안(옆 굴림 0 으로 잼)`).toBe(true);
     expect.soft(row.maxRight <= row.lim, `★${kind} VAR 칩 줄 오른 끝 ${row.maxRight} ≤ 패널 오른 끝 ${row.lim}`).toBe(true);
     const owner = await page.evaluate(({ x, y }) => { const e = x < window.innerWidth && y < window.innerHeight ? document.elementFromPoint(x, y) : null; return e?.closest('.cv-chip')?.dataset.cvName ?? null; }, row);
     expect.soft(owner, `★${kind} 마지막 칩(${row.name}) 가운데 점 임자 = 그 칩`).toBe(row.name);
