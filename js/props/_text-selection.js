@@ -520,7 +520,8 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined' && !window.
   // 그리드처럼 «적용 = 다시 그리기»인 표면: 패널 값·버튼이 핸들러에 닿기 «직전»에 세워 둔 편집의 글자를 먼저 데이터로 보낸다.
   const onPanelAct = (e) => {
     // 클릭은 «포커스를 안 가져가는» 칸(버튼·항목)만 — 숫자칸 등은 값이 input/change 로 온다(클릭만으로 편집을 끝내지 않는다).
-    if (isInPanelSurface(e.target) && !(e.type === 'click' && isFocusTakingException(e.target))) {
+    // #158 — 패널 탭(Design·Component)은 보기만 바꾼다(적용 0) → 세운 편집을 끝내지 않는다
+    if (isInPanelSurface(e.target) && !(e.type === 'click' && (isFocusTakingException(e.target) || _el(e.target)?.closest?.('.prop-panel-tabs')))) {
       const p = _parkedAlive();
       if (p && typeof p.flush === 'function') {
         _parked = null;
