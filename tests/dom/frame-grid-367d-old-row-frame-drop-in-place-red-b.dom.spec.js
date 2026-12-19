@@ -3,6 +3,7 @@
  *   지금: 칸 B 글 끌기 → 프레임 제 상자 안 놓기(제자리) = 프레임이 row 밖 섹션으로 빠지고 빈 row(draggable) 남음
  *   R1 제자리 놓기 = 구조 무변(프레임 row 안 그대로 · 빈 row 0 · 이력 0)
  *   K1 [대조] 프레임 밖(아래 글 위) 놓기 = 프레임 통째 옮김(지금 초 · #367 F3-R1 꼴)
+ *   R2 프레임 밖(아래 글 위) 놓기 = 통째 옮김 + 빈 옛 row 0(지디 «빈 옛 row 남기지 않음» 은 밖 놓기에도 · 탑-b 261219 · 첫 판 K1 = 빈 row_b367d[drag] 남음)
  *   점: 누를 글을 창 25% 로 실제 굴림 그릇을 잰 만큼 굴림 · 굴림 없는 자리 굳음 · [전제] 누르는/놓는 점 창 안 · 놓는 점 임자 · 고정 대기 0 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
@@ -89,5 +90,14 @@ test('K1 [대조] 프레임 밖(아래 글) 놓기 = 프레임 통째 옮김', a
   const grabbed = await drag(page, r);
   const b = await shape(page, s); console.log('#367d K1', JSON.stringify({ grabbed, a, b }));
   expect({ grabbed, moved: b.order !== a.order }, `K1 차례 ${a.order} → ${b.order}`).toEqual({ grabbed: ['outer:frame'], moved: true });
+  expect(s.errs).toEqual([]);
+});
+test('R2 ★프레임 밖(아래 글) 놓기 = 통째 옮김 + 빈 옛 row 0', async ({ page }) => {
+  const s = await scene(page);
+  const a = await shape(page, s);
+  const r = await points(page, s, 'below');
+  const grabbed = await drag(page, r);
+  const b = await shape(page, s); console.log('#367d R2', JSON.stringify({ grabbed, a, b }));
+  expect({ grabbed, moved: b.order !== a.order, emptyRows: b.emptyRows }, `★R2 차례 ${a.order} → ${b.order}`).toEqual({ grabbed: ['outer:frame'], moved: true, emptyRows: [] });
   expect(s.errs).toEqual([]);
 });
