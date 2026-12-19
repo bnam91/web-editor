@@ -6430,6 +6430,9 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
   function openMenu(e, block) {
     e.preventDefault();
     e.stopPropagation();
+    /* #356 — 끌어 고른 칸 범위 안 자리 우클릭(맞은 것 = 그리드 호스트·칸 속 글) = 그 칸 메뉴(범위 통째 · #251 갈래) */
+    const _pk = window.frameGridPickAt?.(e.clientX, e.clientY);
+    if (_pk && block !== _pk && (block === _pk.parentElement || _pk.contains(block))) block = _pk;
     _targetBlock = block;
 
     // 폴더 목록 채우기
