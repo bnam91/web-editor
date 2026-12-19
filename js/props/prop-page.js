@@ -632,12 +632,14 @@ export function showPageProperties() {
       const none = t === 0;
       for (const b of [splCollapse, splExpand]) {
         b.disabled = none;
-        b.title = none ? 'No linked reference images' : '';
+        b.title = none ? 'No linked reference images' : b.getAttribute('aria-label');   // #428 아이콘 단추 = 이름은 title 로
       }
       /* ★혼합(일부만 접힘)이면 «둘 다» 불을 끈다 — 라디오처럼 생긴 버튼이 한쪽만 켜져 있으면
            「전부 접혀 있다」는 거짓말이 된다. c===t 접기 / c===0 펼치기 / 그 사이는 무표시. */
       splCollapse.classList.toggle('active', !none && c === t);
       splExpand  .classList.toggle('active', !none && c === 0);
+      splCollapse.setAttribute('aria-pressed', String(!none && c === t));   // #428 — .prop-icon-btn 켬 꼴은 aria-pressed
+      splExpand  .setAttribute('aria-pressed', String(!none && c === 0));
     };
     const _splRun = (val, doneMsg, noopMsg) => {
       const r = window.SPLink?.setCollapsedAll?.(val);
