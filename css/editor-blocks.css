@@ -582,7 +582,8 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 .asset-radius-handle,
 .mdl-radius-handle,
 .zm-radius-handle,
-.grd-radius-handle {
+.grd-radius-handle,
+.shape-quad-vertex {
   position: absolute;
   width:  7px;
   height: 7px;
@@ -598,7 +599,8 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 .asset-radius-handle:hover,
 .mdl-radius-handle:hover,
 .zm-radius-handle:hover,
-.grd-radius-handle:hover {
+.grd-radius-handle:hover,
+.shape-quad-vertex:hover {
   transform: scale(1.4);
   background: var(--sel-color);
 }
@@ -5157,3 +5159,6 @@ html.tgs-selecting .tgs:focus-within {
 
 /* 인포그래픽 편집 모드(0.9.13 201행 · js/blocks/grid-ifg-edit.js) — 평소 선택 겹(실선 틀·가운데 네모 손잡이·거터)을 숨기고 점선 틀(.ifg-edit-frame)만 보인다(미카사 201 a) */
 body.ifg-edit-on #ss-handles-overlay { display: none !important; }
+
+/* 331행 모양 바꾸기(꼭짓점 편집 · js/shape-quad.js) — 편집 중엔 꼭짓점 손잡이만(크기·반경 손잡이가 같은 모서리에 겹침 · 시안 c21d554fe) */
+body.shape-quad-on #ss-handles-overlay > :not(.shape-quad-vertex) { display: none !important; }
