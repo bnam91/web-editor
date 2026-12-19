@@ -6,6 +6,8 @@
  *   R1 S1 저장→열기(serializeProject → applyProjectData) ×2 = 바이트·자손 id 차례 처음 그대로
  *   R2 S2 같은 셈
  *   R3 S1 페이지 바꿈 길(addPage → 그 장 됨 기다림 → switchPage 처음 장) = 바이트·자손 id 그대로
+ *   K1 [지킴] 옛 문서 꼴(이주 save-load migrateColsFromDOM «freeLayout frame 직속 text-block» · 31b8346a9 «구버전 text-block» = 글에 절대 자리 cssText·data-width) 열기 = 지금처럼 한 번 감쌈(자리·data-width 를 글 틀로 옮김) · 두 번째 열기 = 바이트 그대로
+ *     → R1~R3 와 함께 = 고침이 «⌥⌘G·free 칸 새 꼴만 건너뜀»을 가름(옛 꼴 감쌈 0 이면 K1 빨)
  *   고정 대기 0 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
@@ -86,4 +88,19 @@ test('R3 ★⌥⌘G Free 프레임 페이지 바꿈(다른 장 → 처음 장) =
   const b3 = await canvasBytes(page);
   expect({ same: b3 === b0, ids: await ids(page, s.fid) }, `R3 (처음 id ${i0.join(',')})`).toEqual({ same: true, ids: i0 });
   expect(s.errs).toEqual([]);
+});
+test('K1 [지킴] 옛 문서 꼴(free 프레임 직속 글 · 글에 절대 자리·data-width) 열기 = 한 번 감쌈 · 두 번째 열기 무변', async ({ page }) => {
+  const b = await boot(page);
+  const OLD = '<div class="frame-block" id="ss_k412old" data-free-layout="true" style="position:relative;width:100%;height:300px;"><div class="text-block" data-type="body" id="tb_k412old" data-width="300" style="position: absolute; left: 40px; top: 20px; width: 300px;">옛 글</div></div>';
+  await page.evaluate(({ sid, OLD }) => { const d = JSON.parse(window.serializeProject()), pg = d.pages.find((p) => p.id === d.currentPageId);
+    const box = document.createElement('div'); box.innerHTML = pg.canvas; const inner = box.querySelector(`#${sid} .section-inner`) || box.querySelector(`#${sid}`); inner.insertAdjacentHTML('beforeend', OLD); pg.canvas = box.innerHTML;
+    window.deselectAll(); window._activeFrame = null; window.applyProjectData(d); }, { sid: b.sec, OLD });
+  await frames2(page); await frames2(page);
+  const got = await page.evaluate(() => { const tb = document.getElementById('tb_k412old'), tf = tb?.parentElement;
+    return { wrapped: tf?.dataset.textFrame === 'true', underOld: tf?.parentElement?.id === 'ss_k412old', tfLeft: tf?.style.left, tfW: tf?.dataset.width ?? null, tbPos: tb?.style.position || '', tbW: tb?.dataset.width ?? null,
+      depth: (() => { let n = 0; for (let p = tb?.parentElement; p && p.id !== 'ss_k412old'; p = p.parentElement) if (p.dataset?.textFrame === 'true') n++; return n; })() }; });
+  expect(got, 'K1 옛 꼴 = 한 번 감쌈 · 자리·data-width 글 틀로').toEqual({ wrapped: true, underOld: true, tfLeft: '40px', tfW: '300', tbPos: '', tbW: null, depth: 1 });
+  const b1 = await canvasBytes(page); await reopen(page);
+  expect((await canvasBytes(page)) === b1, 'K1 두 번째 열기 = 바이트 그대로(겹겹이 0)').toBe(true);
+  expect(b.errs).toEqual([]);
 });
