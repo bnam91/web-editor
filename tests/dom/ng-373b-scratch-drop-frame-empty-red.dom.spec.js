@@ -150,10 +150,10 @@ for (const kind of ['banner', 'buzz']) {
     }, { ...s, kind });
     expect(cid, `[전제] ${kind} 부품 틀 생김`).not.toBe(null);
     await settle(page);
-    /* 빈 곳 = 부품 상자 안 · 속 모든 것 상자 밖 · 맨 위 = G(안 고른 G) — 상자를 12×12 로 훑어 첫 점 */
+    /* 빈 곳 = 부품 상자 안 · 속 모든 것 상자 밖 · 맨 위 = G(안 고른 G) — 상자를 8×8 로 훑어 첫 점(나눔 수 · 화면 px 견줌 아님) */
     const p = await page.evaluate(({ gid, cid }) => { const G = document.getElementById(gid), C = document.getElementById(cid), r = C.getBoundingClientRect(), kids = [...C.querySelectorAll('*')].map((k) => k.getBoundingClientRect());   // 속 모든 것 상자 밖(버즈 글은 제 블럭 밖으로 넘침)
       const innerFrame = !!C.querySelector('.frame-block:not([data-banner-preset]):not([data-buzz]):not([data-group])');
-      for (let j = 1; j < 12; j++) for (let i = 1; i < 12; i++) { const x = r.left + r.width * i / 12, y = r.top + r.height * j / 12;
+      for (let j = 1; j < 8; j++) for (let i = 1; i < 8; i++) { const x = r.left + r.width * i / 8, y = r.top + r.height * j / 8;
         if (kids.some((k) => k.width && x >= k.left - 2 && x <= k.right + 2 && y >= k.top - 2 && y <= k.bottom + 2)) continue;
         const t = document.elementFromPoint(x, y); if (t === G) return { x, y, ok: true, innerFrame, inG: C.parentElement === G }; }
       return { ok: false, innerFrame, inG: C.parentElement === G }; }, { gid: s.gid, cid });
