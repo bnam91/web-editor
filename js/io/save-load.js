@@ -1003,8 +1003,63 @@ function _inGridLinesLayer(el) {
   return !!L && (typeof window.isGridLinesLayer === 'function' ? window.isGridLinesLayer(L) : true);
 }
 
+/* #324 — 기본 에셋 폴더 씨(제품사진·favorite·background) · 멱등. 열 때만 뿌리면 «저장 → 열기 → 저장» 바이트가 갈렸다(첫 저장 [] → 다시 연 뒤 [{…}]) ⇒ 저장 앞에도 같은 함수 */
+function _seedAssetsTree() {
+  if (!Array.isArray(state.assetsTree)) state.assetsTree = [];
+  const _astId = () => 'ast_' + Math.random().toString(36).slice(2, 8);
+  if (state.assetsTree.length === 0) {
+    state.assetsTree.push({
+      id: _astId(),
+      type: 'folder',
+      name: '제품사진',
+      children: [],
+    });
+  }
+  // favorite 폴더 멱등 시드/마이그레이션 — 최상위에 favorite:true 폴더가 없을 때만 삽입
+  const _hasFavorite = state.assetsTree.some(n => n && n.type === 'folder' && n.favorite === true);
+  if (!_hasFavorite) {
+    const favNode = {
+      id: _astId(),
+      type: 'folder',
+      name: 'favorite',
+      favorite: true,
+      children: [],
+      collapsed: false,
+    };
+    // 제품사진 폴더 바로 다음에 삽입 (없으면 맨 앞)
+    const prodIdx = state.assetsTree.findIndex(n => n && n.type === 'folder' && n.name === '제품사진');
+    if (prodIdx >= 0) state.assetsTree.splice(prodIdx + 1, 0, favNode);
+    else state.assetsTree.unshift(favNode);
+  }
+  // background(구 Texture) 폴더 멱등 시드/마이그레이션 — 최상위 texture:true 폴더가 고정 보호 폴더
+  let _texFolder = state.assetsTree.find(n => n && n.type === 'folder' && n.texture === true);
+  if (!_texFolder) {
+    _texFolder = {
+      id: _astId(),
+      type: 'folder',
+      name: 'background',
+      texture: true,
+      children: [],
+      collapsed: false,
+    };
+    // favorite 폴더 바로 다음(없으면 제품사진 다음, 그것도 없으면 맨 앞)에 삽입
+    const favIdx = state.assetsTree.findIndex(n => n && n.type === 'folder' && n.favorite === true);
+    const prodIdx2 = state.assetsTree.findIndex(n => n && n.type === 'folder' && n.name === '제품사진');
+    const insAt = favIdx >= 0 ? favIdx + 1 : (prodIdx2 >= 0 ? prodIdx2 + 1 : 0);
+    state.assetsTree.splice(insAt, 0, _texFolder);
+  } else if (_texFolder.name === 'Texture') {
+    // 기존 프로젝트 마이그레이션 — 구 이름 'Texture' → 'background' (멱등)
+    _texFolder.name = 'background';
+  }
+  // 노트패널 하위폴더 + 배경 패턴 6종 멱등 시드 (안정 id로 재로드 중복 방지)
+  seedNoteBgPatterns(_texFolder);
+  // 「texture paper」 하위폴더 + 종이 8장 — 프로젝트당 «한 번만»(표식 = background 폴더 seeded[]). 지우면 안 돌아온다.
+  seedPaperTexturesOnce(_texFolder);
+}
+
 function serializeProject() {
   flushCurrentPage();
+  _seedAssetsTree();
   return JSON.stringify({
     version: 2,
     currentPageId: state.currentPageId,
@@ -1126,55 +1181,7 @@ function applyProjectData(data) {
     // (U7) favorite 폴더는 favorite:true 플래그로 식별하는 보호 폴더.
     //      빈 트리가 아니어도 favorite 플래그 폴더가 없으면 1회만 멱등 삽입(중복 금지).
     state.assetsTree   = Array.isArray(data.assetsTree)   ? data.assetsTree   : [];
-    const _astId = () => 'ast_' + Math.random().toString(36).slice(2, 8);
-    if (state.assetsTree.length === 0) {
-      state.assetsTree.push({
-        id: _astId(),
-        type: 'folder',
-        name: '제품사진',
-        children: [],
-      });
-    }
-    // favorite 폴더 멱등 시드/마이그레이션 — 최상위에 favorite:true 폴더가 없을 때만 삽입
-    const _hasFavorite = state.assetsTree.some(n => n && n.type === 'folder' && n.favorite === true);
-    if (!_hasFavorite) {
-      const favNode = {
-        id: _astId(),
-        type: 'folder',
-        name: 'favorite',
-        favorite: true,
-        children: [],
-        collapsed: false,
-      };
-      // 제품사진 폴더 바로 다음에 삽입 (없으면 맨 앞)
-      const prodIdx = state.assetsTree.findIndex(n => n && n.type === 'folder' && n.name === '제품사진');
-      if (prodIdx >= 0) state.assetsTree.splice(prodIdx + 1, 0, favNode);
-      else state.assetsTree.unshift(favNode);
-    }
-    // background(구 Texture) 폴더 멱등 시드/마이그레이션 — 최상위 texture:true 폴더가 고정 보호 폴더
-    let _texFolder = state.assetsTree.find(n => n && n.type === 'folder' && n.texture === true);
-    if (!_texFolder) {
-      _texFolder = {
-        id: _astId(),
-        type: 'folder',
-        name: 'background',
-        texture: true,
-        children: [],
-        collapsed: false,
-      };
-      // favorite 폴더 바로 다음(없으면 제품사진 다음, 그것도 없으면 맨 앞)에 삽입
-      const favIdx = state.assetsTree.findIndex(n => n && n.type === 'folder' && n.favorite === true);
-      const prodIdx2 = state.assetsTree.findIndex(n => n && n.type === 'folder' && n.name === '제품사진');
-      const insAt = favIdx >= 0 ? favIdx + 1 : (prodIdx2 >= 0 ? prodIdx2 + 1 : 0);
-      state.assetsTree.splice(insAt, 0, _texFolder);
-    } else if (_texFolder.name === 'Texture') {
-      // 기존 프로젝트 마이그레이션 — 구 이름 'Texture' → 'background' (멱등)
-      _texFolder.name = 'background';
-    }
-    // 노트패널 하위폴더 + 배경 패턴 6종 멱등 시드 (안정 id로 재로드 중복 방지)
-    seedNoteBgPatterns(_texFolder);
-    // 「texture paper」 하위폴더 + 종이 8장 — 프로젝트당 «한 번만»(표식 = background 폴더 seeded[]). 지우면 안 돌아온다.
-    seedPaperTexturesOnce(_texFolder);
+    _seedAssetsTree();
     window.buildLayerPanel(); // also calls buildFilePageSection
     window.showPageProperties();
     window.renderChecklistPanel?.();
@@ -1634,6 +1641,8 @@ function rebindAll(opts = {}) {
     if (window.bindSectionHitzone) window.bindSectionHitzone(sec);
     bindSectionDrag(sec);
     // ⎇ 버튼 없으면 추가, 있으면 onclick 재바인딩 (직렬화 시 프로퍼티가 유실되므로 항상 재설정)
+    /* #324 — 툴바는 저장에 안 실린다(section-serialize.js) ⇒ 열기·⌘Z·페이지 전환 때 빈 툴바를 여기서 세우고 단추는 아래 _ensure* 가 심는다(✨ = ai-section-fill 관찰자) */
+    if (!sec.querySelector(':scope > .section-toolbar')) { const tb = document.createElement('div'); tb.className = 'section-toolbar'; sec.querySelector(':scope > .section-hitzone')?.after(tb) ?? sec.prepend(tb); }
     const toolbar = sec.querySelector('.section-toolbar');
     if (toolbar) {
       /* C21: 구버전 ↑↓✕ + 데드 ⎇(st-branch-btn) 일괄 제거 — 살릴 버튼만 보존
