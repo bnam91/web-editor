@@ -375,7 +375,11 @@ function _updateHandlePositions() {
   overlay.querySelectorAll('.ss-stack-bar').forEach(h => {   // #248 — 아래 변 가운데 · Free 로 바뀌면 숨김(끌기도 막힘)
     const a = _cornerScreen(_overlayFrame, 'sw', 0), b = _cornerScreen(_overlayFrame, 'se', 0);
     h.style.display = _overlayFrame.dataset.freeLayout === 'true' ? 'none' : '';
-    writes.push([h, (a.y + b.y) / 2 - 4, (a.x + b.x) / 2 - 16]);
+    /* #395(지디) — 섹션 바 띠(섹션 바닥 ±4 화면)와 겹치면 바 위 반쪽만 · 겹친 줄 = 섹션 바가 받음 */
+    const y = (a.y + b.y) / 2, sb = _overlayFrame.closest('.section-block')?.getBoundingClientRect().bottom;
+    const cut = sb != null && y + 4 > sb - 4 && y - 4 < sb + 4;
+    h.style.height = cut ? '4px' : '8px';
+    writes.push([h, cut ? Math.min(y, sb - 4) - 4 : y - 4, (a.x + b.x) / 2 - 16]);
   });
   for (const [h, top, left] of writes) {
     h.style.top = top + 'px';
