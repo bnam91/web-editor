@@ -124,24 +124,24 @@ test('FD3 같은 프레임 안 옛 흐름 row 의 블럭을 HTML5 로 다시 놓
   }, ids);
   expect(old, '[전제] 옛 흐름 row 가 자유배치 프레임 직속·흐름이다').toEqual({ flow: true, parentIsFrame: true });
   const p0 = await pos(page, ids);
-  const g = await box(page, 'fdOldGap');
+  const g = await box(page, 'fdOldGap'), f0 = await box(page, ids.fr);   // 놓은 자리 = 프레임 기준(굴림·프레임 밀림에 안 흔들림 · f8 #422 문 ×20 세로 −12)
   /* B안(현빈 261107): 안 들어간 프레임의 자식 누름은 프레임째 끌기다(옛: 누르는 순간 프레임이 골라져 덮개가 풀리며 블럭 HTML5 가 났다) — 먼저 더블클릭으로 들어가 그 블럭을 고른다 */
   await page.mouse.dblclick(g.x, g.y);
   await expect.poll(() => page.evaluate(() => document.getElementById('fdOldGap').classList.contains('selected')), { message: '[전제] 더블클릭으로 들어가 그 블럭을 골랐다' }).toBe(true);
   await page.evaluate(() => { window.__fd3.ds.length = 0; window.__fd3.prev.length = 0; window.__fd3.drop = 0; });
   await page.mouse.move(g.x, g.y); await page.mouse.down();
-  for (let i = 1; i <= 15; i++) await page.mouse.move(g.x + i * 6, g.y + i * 4);
+  for (let i = 1; i <= 15; i++) await page.mouse.move(g.x + i * 6, g.y + i * 13);   // 놓는 자리 = 줄 top 325(캔버스 @60%) — 형제 변·가운데에서 10px(smart-guides SNAP_THRESHOLD) 넘게 떨어짐
   await page.mouse.up(); await page.waitForTimeout(600);
   const ev = await page.evaluate(() => window.__fd3);
-  expect(ev.ds, '[전제] HTML5 dragstart 가 그 블럭에서 났다(이 길을 실제로 탔다)').toContain('fdOldGap');
+  /* 탑 ⓐ(261220): 브라우저가 네이티브 끌기를 아예 안 띄우는 판(×20 1번)도 같은 끝(HTML5 길 막힘 · drop 0) → «났음» 요구 걷음 · 났다면 모두 막힘 */
   /* 기대 갈음(f3 261220 · 탑 ⓐ): #317+#311 공용 끌기 막기(1dbe105b3 · s0pos 3dbfa4032)부터 포인터 끌기 무장 중 네이티브 dragstart = preventDefault
    *   → 같은 프레임 HTML5 다시 놓기 길은 안 생긴다(drop 0) · 이 칸은 «그 길이 막혀 있고, 이미 있던 자리는 그대로» 를 지킨다. bisect 로그 = 아이맥 ~/.gd-work/f3-0915-keep/fd3/out2.log */
-  expect(ev.prev, '[전제] 포인터 끌기 무장 뒤 네이티브 dragstart 가 막혔다(#317 1dbe105b3)').toContain(true);
+  expect(ev.prev.filter((p) => p !== true), `[전제] 네이티브 dragstart 가 났다면 모두 막혔다(#317 1dbe105b3) — 난 것 ${JSON.stringify(ev.ds)}`).toEqual([]);
   expect(ev.drop, '[전제] 막힌 끌기라 drop 이 같은 프레임에 안 왔다(#317 뜻 · 옛 기대 1)').toBe(0);
-  /* 지디 덧(261220): 옛 FD3 뜻 유지 — 포인터 끌기가 끝까지 가서 끈 블럭은 놓은 자리(마우스 옮긴 만큼 · 실측 90,60 = 줄째 absolute 150,100 @60%) */
-  const g1 = await box(page, 'fdOldGap');
-  const moved = { dx: Math.round(g1.x - g.x), dy: Math.round(g1.y - g.y) };
-  expect(Math.abs(moved.dx - 15 * 6) <= 2 && Math.abs(moved.dy - 15 * 4) <= 2, `끈 블럭이 놓은 자리에 없다 — 옮김 ${moved.dx},${moved.dy} (마우스 ${15 * 6},${15 * 4})`).toBe(true);
+  /* 지디 덧(261220): 옛 FD3 뜻 유지 — 포인터 끌기가 끝까지 가서 끈 블럭은 놓은 자리(마우스 옮긴 만큼) · 굳힘(f3 261220 · f8 #422 문 ×20 세로 −12·+6): 옛 자리(top 100)는 텍스트 top 150 과 줄 바닥 160 이 10px 안 = 자석(smart-guides.js SNAP_THRESHOLD 10)이 판마다 잡힘 → 자석 밖 자리로 옮김(뜻 무변) */
+  const g1 = await box(page, 'fdOldGap'), f1 = await box(page, ids.fr);
+  const moved = { dx: Math.round((g1.x - f1.x) - (g.x - f0.x)), dy: Math.round((g1.y - f1.y) - (g.y - f0.y)) };
+  expect(Math.abs(moved.dx - 15 * 6) <= 2 && Math.abs(moved.dy - 15 * 13) <= 2, `끈 블럭이 놓은 자리에 없다 — 옮김 ${moved.dx},${moved.dy} (마우스 ${15 * 6},${15 * 13})`).toBe(true);
   const p1 = await pos(page, ids);
   expect(p1, `이미 있던 블럭이 움직였다 — 라벨 ${p0.lab}→${p1.lab} · 텍스트 ${p0.tu}→${p1.tu}`).toEqual(p0);
 });
