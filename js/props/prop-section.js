@@ -935,6 +935,7 @@ async function showSectionProperties(sec) {
     window.pushHistory?.('섹션 배경 이미지');
     sec.dataset.bgImg = d.src;
     if (d.fit) { const f = pickerFitToBgSize(d.fit); sec.dataset.bgSize = f.size; if (f.repeat === 'repeat') sec.dataset.bgRepeat = 'repeat'; else delete sec.dataset.bgRepeat; }   // #374 지디 (가) — 맞춤 안 건드리면(fit 없음) 지금 값 그대로
+    else if (!sec.dataset.bgSize) sec.dataset.bgSize = 'cover';   // 감사 qa1642 — 그림 없던 섹션 첫 올림 = «이미지 선택» 단추 길과 같은 키(옛 꼴 'cover')
     delete sec.dataset.bgImgEmpty;
     _applySectionBg(sec);
     window.pushHistory?.('섹션 배경 이미지 적용');   // 끝 표본 — «이미지 선택» 길과 같은 까닭(위 [R1-업로드])
