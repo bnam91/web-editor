@@ -391,8 +391,8 @@ export function showPageProperties() {
         <span class="prop-label prop-label--auto">Reference images</span>
         <span class="tb-badge tb-badge--pill" id="spl-link-count" title="Linked reference images">0</span>
         <span class="prop-row-fill" style="flex:1" aria-hidden="true"></span>
-        <button class="prop-icon-btn" id="spl-collapse-all" title="Collapse all" aria-label="Collapse all">›</button>${/* #428 — 공용 아이콘 단추(접기 글리프 = #sec-fxpart-fold 꼴) · 라벨이 다 들어가게 */ ''}
-        <button class="prop-icon-btn" id="spl-expand-all" title="Expand all" aria-label="Expand all">⌄</button>
+        <button class="prop-icon-btn" id="spl-collapse-all" title="Collapse all" aria-label="Collapse all"><svg width="12" height="12" viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 5.5l3-3 3 3"/></svg></button>${/* #428 — 공용 아이콘 단추 · 글리프 = 앱의 «전부 접기» 단추(#ocr-collapse-all) 위 쉐브론 · 펼치기 = 같은 꼴 뒤집음 */ ''}
+        <button class="prop-icon-btn" id="spl-expand-all" title="Expand all" aria-label="Expand all"><svg width="12" height="12" viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 2.5l3 3 3-3"/></svg></button>
       </div>
 `, { title: 'Layout Guide', tab: 'design', std: true, fold: 'open' }),   /* ★layoutguide_v1.3(현빈 12385 «모든 절 엔드슬롯 접기») — 머리 끝 공용 접기 · 처음 펼침 · 상태 = wireFolds 메모리(저장 0) */   /* ★옛 «Grid» → «Layout Guide»(현빈 9510 · 0.9.13 214행 · 시안 «[Special] Layout guide» 등록 누락 · 표기 = 낱말 대문자 규칙(지디 261124 (가)) · id·키 무변) */
       sec('export', `
