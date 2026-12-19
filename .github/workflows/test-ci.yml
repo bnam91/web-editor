@@ -98,7 +98,7 @@ jobs:
           npx playwright test --config=tests/dom/playwright.dom.config.js --reporter=list,junit \
             --shard=${{ matrix.shard }}/${{ strategy.job-total }} $specs || rc=$?
           # 조각 시험 수 0 = 빨(빈 조각은 «초» 가 아니다)
-          t=$(grep -o '<testsuites[^>]* tests="[0-9]*"' "$PLAYWRIGHT_JUNIT_OUTPUT_NAME" | grep -o '[0-9]*$' || echo 0)
+          t=$(grep -o '<testsuites[^>]* tests="[0-9]*"' "$PLAYWRIGHT_JUNIT_OUTPUT_NAME" | grep -oE '[0-9]+"$' | tr -d '"' || echo 0)   # 줄 끝은 따옴표라 [0-9]*$ 는 빈 맞음 = 늘 0 이던 것(CI-DOM-EMPTY-SHARD-GUARD-FALSE-RED-01)
           if [ "${t:-0}" -eq 0 ]; then echo "⛔dom 조각 ${{ matrix.shard }} 시험 수 0 — 빈 조각(초 아님)"; exit 1; fi
           exit $rc
       - if: always()
