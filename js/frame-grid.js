@@ -16,7 +16,7 @@
 import { insertAfterSelected } from './drag-utils.js';
 import { makeFrameBlock, makeTextBlock } from './block-factory.js';
 import { isBlockEl, isEmptyShell } from './shape-frame.js';
-import { clipsContent, clipKeyOn } from './clip-content.js';
+import { clipsContent } from './clip-content.js';
 
 export const FRAME_GRID_MAX = 8;            // 열·행 상한 — 옛 그리드와 같다(D6 «같은 기능»). 칸당 블럭·깊이 한도는 1단계 측정 뒤.
 export const FRAME_GRID_GAP_MIN = -50;      // 현빈 13160 · 지디 103 — 음수 간격 −50 까지(옛 grid-block.js:202·206 과 같은 바닥) · 저장 = 같은 키에 숫자만
@@ -1071,20 +1071,17 @@ export function frameGridHandlesPosition(overlay, host) {
 
 /* #255b(지디 판 · 자름 = 내용만) — 블럭 배경 틀이 자르면 그 안 고름 테두리(호스트·칸 .selected · 고른 칸 PICK = 제 outline)가 틀 밖에서 잘린다
    → 틀 밖으로 나간 것만 같은 꼴 테두리를 오버레이 층(.fg-clip-sel)에 그림 · 틀 안이면 제 outline 그대로(겹침 0) · 새 키 0
-   #355(지디 범위 · Figma 꼴) — 칸 안 블럭 고름 테두리도 같은 길(고른 동안도 틀은 자름 그대로 · 손잡이는 원래 overlay) · 자리 = frameGridHandlesForInner 의 rAF
-   shortcut: 호스트 고름 때 칸 경계 점선(12690)은 안 옮김 — 잘림 보이면 같은 길로 넓힘 */
+   shortcut: 호스트 고름 때 칸 경계 점선(12690)은 안 옮김 — 잘림 보이면 같은 길로 넓힘
+   355 — 칸 안 «블럭» 고름 테두리는 여기 몫 아님: 오버레이 svg.ss-sel-layer(path.ss-sel-path)가 이미 그림(틀·칸 자름에 안 잘림 · 헤드리스 실측 261219) */
 function _clipSelBoxes(overlay, host) {
   overlay.querySelectorAll('.fg-clip-sel').forEach((e) => e.remove());
   const w = host.parentElement;
-  const wr = isGridBbgWrap(w) && clipsContent(w) ? w.getBoundingClientRect() : null;
-  const inR = (r, q) => r.left >= q.left && r.top >= q.top && r.right <= q.right && r.bottom <= q.bottom;
-  for (const el of [host, ...host.children, ...host.querySelectorAll(':scope > [data-grid-cell] .selected')]) {
+  if (!isGridBbgWrap(w) || !clipsContent(w)) return;
+  const wr = w.getBoundingClientRect();
+  for (const el of [host, ...host.children]) {
     if (!el.classList.contains('selected') && !el.classList.contains(PICK)) continue;
     const r = el.getBoundingClientRect();
-    /* #355 덧(탑-b 판) — #110 Clip content 켠 칸(clipKeyOn)도 같은 꼴: 그 안 고른 블럭이 칸 밖으로 나가면 테두리 overlay */
-    const k = el.parentElement !== host && el !== host ? el.closest('[data-grid-cell="true"]') : null;
-    const kr = k && k.parentElement === host && clipKeyOn(k) ? k.getBoundingClientRect() : null;
-    if ((!wr || inR(r, wr)) && (!kr || inR(r, kr))) continue;
+    if (r.left >= wr.left && r.top >= wr.top && r.right <= wr.right && r.bottom <= wr.bottom) continue;
     const b = document.createElement('div'); b.className = 'fg-clip-sel';
     Object.assign(b.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', boxSizing: 'border-box', border: '1px solid var(--sel-color)', pointerEvents: 'none', zIndex: '96' });
     overlay.appendChild(b);
