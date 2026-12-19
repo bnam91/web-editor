@@ -23,11 +23,16 @@ async function clickChip(page, sel, what) {
 /* v6(261219 · s0fill 탐침 PROBE-248: «경계 밖 2px · 왼쪽 ¼» 점 = 판마다 섹션 띠 or 아래 섹션 갭 블럭 = 장면 흔들림): 띠에 다가가 .section-bottom-handle.sbh-show 뜸을 기다리고 · 누를 점 = 그 손잡이 rect 가운데 · [전제] 그 점 임자 = 그 손잡이(점 옮겨 맞추지 않음) */
 async function dragSecBar(page, secId, dy) {
   await page.evaluate((i) => { const s = document.getElementById(i); s.scrollIntoView({ block: 'center' }); window.deselectAll(); }, secId); await raf(page);
-  const p0 = await page.evaluate((i) => { const r = document.getElementById(i).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.bottom + 2 }; }, secId);
+  /* v7(261219 · f9 전수 가름: train 4dc0e4f46 ×5 = .sbh-show 안 뜸 3/5): 섹션 rect 가 아직 움직이는 중(스크롤·배치 끝나기 전)에 잰 점으로 다가감 → 점이 띠(경계 밖 0–4px)를 비낌 짐작 · 굳힘 = 섹션 rect 두 번 같을 때 잼 · 손잡이 rect 도 두 번 같을 때 · 점은 그대로(옮겨 맞추지 않음) */
+  const stable = async (fn, arg, msg) => { let prev = null, cur = null; await expect.poll(async () => { await raf(page); prev = cur; cur = await page.evaluate(fn, arg); return !!cur && !!prev && JSON.stringify(cur) === JSON.stringify(prev); }, { message: msg }).toBe(true); return cur; };
+  const rectOf = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return r.width > 0 ? { l: r.left, t: r.top, w: r.width, h: r.height } : null; };
+  const sr = await stable(rectOf, `#${secId}`, '[짝·전제] 섹션 rect 두 번 같음(스크롤·배치 멈춤)');
+  const p0 = { x: sr.l + sr.w / 2, y: sr.t + sr.h + 2 };
   await page.mouse.move(p0.x, p0.y - 80); await raf(page); await page.mouse.move(p0.x, p0.y, { steps: 8 }); await raf(page);
   const sel = `#${secId} > .section-bottom-handle.sbh-show`;
   await expect.poll(() => page.evaluate((s) => { const h = document.querySelector(s); return !!h && h.getBoundingClientRect().width > 0; }, sel), { message: '[짝·전제] 섹션 띠에 다가가면 아래 손잡이(.sbh-show) 뜸' }).toBe(true);
-  const p = await page.evaluate((s) => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, sel);
+  const hr = await stable(rectOf, sel, '[짝·전제] 손잡이 rect 두 번 같음');
+  const p = { x: hr.l + hr.w / 2, y: hr.t + hr.h / 2 };
   await page.mouse.move(p.x, p.y); await raf(page);
   const who = await page.evaluate(([s, x, y]) => { const h = document.querySelector(s), e = document.elementFromPoint(x, y); return { ok: !!h && !!e && (e === h || h.contains(e)), at: e ? `${e.tagName}#${e.id}.${String(e.className).slice(0, 40)}` : null }; }, [sel, p.x, p.y]);
   expect(who.ok, `[짝·전제] 누를 점 임자 = 섹션 아래 손잡이(지금 ${who.at})`).toBe(true);
