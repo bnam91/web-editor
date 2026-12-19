@@ -464,12 +464,24 @@ function bindSectionDropZone(sec) {
       dragState.dragSrc = null;
       return;
     }
+    /* #367d(지디 · 탑-b 261219) — 제자리 놓기 = 구조 무변. 끈 것을 품은 섹션 직속 단위(옛 row 등) 바로 앞·뒤에 놓으면 그 단위째 그 자리 = 아무것도 안 함
+       (옛: 표시선 자리로 꺼내 넣어 프레임이 row 밖으로 빠지고 빈 row 가 남았다) */
+    let _oldRow = null;
+    {
+      const ind = inner.querySelector('.drop-indicator'), src = dragState.dragSrc;
+      let unit = src; while (unit && unit.parentElement !== inner) unit = unit.parentElement;
+      if (unit && unit !== src && unit.classList.contains('row') && ind?.parentElement === inner && (ind.nextElementSibling === unit || ind.previousElementSibling === unit)) {
+        clearDropIndicators(); dragState.dragSrc = null; return;
+      }
+      _oldRow = unit && unit !== src && unit.classList.contains('row') ? unit : null;   // 밖 놓기 뒤 빈 채 남으면 걷는다(아래)
+    }
     window.pushHistory();
     const _fromKids = dragState.dragSrc.parentElement;   // G19 — 그리드 밑 그릇에서 끌어냈으면 비었을 때 걷는다
     const indicator = inner.querySelector('.drop-indicator');
     if (indicator && indicator.parentElement) indicator.parentElement.insertBefore(dragState.dragSrc, indicator);
     else inner.appendChild(dragState.dragSrc);
     window.pruneGridKidsBox?.(_fromKids);
+    if (_oldRow && !_oldRow.firstElementChild) _oldRow.remove();   // #367d — 끈 것을 품었던 옛 row 가 비면 남기지 않는다(빈 껍데기 = 단위 아님 · 9470 ①)
     window.syncAutoGridWidth?.(dragState.dragSrc);   // F3 후속 — 자동 폭 그리드를 새 자리에 맞춘다(떠나면 100%). 규약: grid-block.js syncAutoGridWidth
     window.OverlayFloat?.reconcileLayers?.();   // 414 Y2 — 위 pushHistory 는 옮기기 «앞»(그 안 reconcile = 옮기기 전 자리) → 옮긴 뒤 층 맞춤(다른 섹션 닻 키·--flz 지움 · 두 섹션 --ovz) · ungroupBlock 과 같은 꼴
     clearDropIndicators();
