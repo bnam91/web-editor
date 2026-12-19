@@ -84,6 +84,11 @@
 .frame-block[data-text-frame] {
   overflow: visible;
 }
+/* 421 ◑(지디 (가) · 0.9.15) — ⌘G 그룹도 키 없으면 «안 자름»(글 프레임 111 ⓑ 와 같은 꼴 · 강조점 예외 :has(.tb-dot) 갈음) · 「Clip content」 켬(true · !important)·둥근 그룹(radius 규칙 명시도 높음)은 자름
+   옛 문서 영향(탐침 · 현빈 사본 copy-t7 그룹 1 · 픽스처·템플릿 그룹 0) = 커밋 글 · 술어 = js/clip-content.js(그룹 = 그려진 값) */
+.frame-block[data-group="true"] {
+  overflow: visible;
+}
 /* ★111 ⓑ 예외 — «내부» 외곽선 글자 프레임은 계속 자른다: 내보내기 클론은 내부(SVG 필터)를 가운데 획으로 근사해 인라인에 쓰고(js/io/capture-safety.js) 바깥 반을 프레임 자름이 가렸다
    (안 자르면 캡처에서 프레임 왼쪽 밖 획 열 5 · t4-01 C1-inside-8 실측).
    ★명시도 (0,2,0) — :has 안을 :where 로 0 으로 만든다(리뷰4 ❶ · 그냥 쓰면 :has 안 속성 둘 = (0,4,0) 이라 점·광·선·모서리·부드러운 그림자·기울임 (0,3,0) 을 이겨 «효과 = 보임»이 깨졌다).
@@ -95,10 +100,6 @@
    큰 제목(줄간격 1.1)은 점이 줄 상자 위로 나가 프레임 위변 밖에 그려진다 → 선택을 풀면 사라졌다.
    ★자리 = 아래 모서리 규칙 «앞»(명시도 같음) ⇒ 둥근 프레임·「내용 자르기」 켬은 계속 자른다. */
 .frame-block[data-text-frame]:has(.tb-dot) {
-  overflow: visible;
-}
-/* 421 ① — ⌘G 그룹도 같은 뜻(그룹 위변 밖 점이 잘렸다 · 6×3) · 같은 자리·같은 명시도 ⇒ 둥근 그룹(아래 :140)·「Clip content」 켬(!important)은 계속 자른다 */
-.frame-block[data-group="true"]:has(.tb-dot) {
   overflow: visible;
 }
 /* ★1012t1E2 — 범위 글로우(tb-glow)가 든 텍스트 프레임도 같은 까닭으로 안 자른다(빛이 글자 상자 밖 최대 28px 로 번진다).
@@ -142,6 +143,10 @@
    ★★`> ` 직속 자식이다 — ★손자까지 열면 ★먼 조상 프레임들이 ★같이 풀린다.
    ★★거는·떼는 자리 = `js/block-drag.js` onMove/onUp ★한 쌍. ⛔onUp 에서 ★안 떼면 ★영구 visible = ★고치기 전과 같다. */
 .frame-block[data-radius]:not([data-radius="0"]) {
+  overflow: clip;
+}
+/* 421 곁(지디 ①) — 모서리 따로 둥근 ⌘G 그룹(키 없음)도 한 반경과 같게 자름 · 끔(false !important)이 이김 · 옛 문서 모서리 따로+키 없는 그룹 0(copy-t7·fixtures·templates) */
+.frame-block[data-group="true"]:is([data-radius-tl]:not([data-radius-tl="0"]), [data-radius-tr]:not([data-radius-tr="0"]), [data-radius-br]:not([data-radius-br="0"]), [data-radius-bl]:not([data-radius-bl="0"])) {
   overflow: clip;
 }
 /* ★★2026-10-10 ★2차 — ★★자리와 ★선택자를 ★고쳤다. ★잰 값으로.

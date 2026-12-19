@@ -84,7 +84,7 @@ test('C4 ★이미지 줄 위 우클릭 «사각으로 바꾸기» → 사각 ·
   const menu = async () => { await page.mouse.click(x, y, { button: 'right' }); return page.evaluate(() => { const el = document.getElementById('bcm-grid-img-circle'); const r = el.getBoundingClientRect();
     return { vis: getComputedStyle(el).display, label: el.textContent.trim(), xy: [r.left + 20, r.top + r.height / 2] }; }); };
   let m = await menu();
-  expect(m).toMatchObject({ vis: 'flex', label: '사각으로 바꾸기' });
+  expect(m).toMatchObject({ vis: 'flex', label: 'Make square' });   // ★낱말 갈음(#424 BCM2 · 89c151baa)
   await page.mouse.click(m.xy[0], m.xy[1]); await page.waitForTimeout(200);
   let f = await frame(page);
   expect(f.radius).toBe('0px'); expect(f.w).toBeGreaterThan(f.h);
@@ -94,7 +94,7 @@ test('C4 ★이미지 줄 위 우클릭 «사각으로 바꾸기» → 사각 ·
   expect(await frame(page)).toMatchObject({ w: 100, h: 100, radius: '50%' });
   await page.keyboard.press('Meta+Shift+z'); await page.waitForTimeout(250);
   m = await menu();
-  expect(m.label).toBe('원형으로 바꾸기');
+  expect(m.label).toBe('Make circle');   // ★낱말 갈음(#424 · 89c151baa)
   await page.mouse.click(m.xy[0], m.xy[1]); await page.waitForTimeout(200);
   expect(await frame(page)).toMatchObject({ w: 100, h: 100, radius: '50%' });
 });

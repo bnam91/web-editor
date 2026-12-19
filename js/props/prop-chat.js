@@ -111,7 +111,7 @@ export function showChatProperties(block) {
       const starsPreview = '★'.repeat(starsVal) + '☆'.repeat(5 - starsVal);
       const starsRowHtml = `
         <div class="chb-prop-stars-row" data-idx="${i}" style="display:flex;align-items:center;gap:6px;margin-top:6px;font-size:11px;white-space:nowrap">
-          ${checkHTML({ label: '별점', checked: hasStars, cls: 'chb-stars-toggle', attrs: `data-idx="${i}" title="말풍선 상단에 별점 표시"` })}
+          ${checkHTML({ label: 'Rating', checked: hasStars, cls: 'chb-stars-toggle', attrs: `data-idx="${i}" title="말풍선 상단에 별점 표시"` })}
           <input type="number" class="chb-stars-num prop-number" data-idx="${i}" min="0" max="5" value="${starsVal}" ${hasStars ? '' : 'readonly aria-disabled="true" title="«별점» 을 켜면 점수를 고칠 수 있어요"'} style="width:48px">
           <span class="chb-stars-preview" data-idx="${i}" style="color:${STAR_FILL_ON};letter-spacing:1px;${hasStars ? '' : 'opacity:0.3'}">${starsPreview}</span>
         </div>`;
@@ -121,7 +121,7 @@ export function showChatProperties(block) {
             style="width:28px;height:28px;border-radius:50%;background:${pImg ? `url('${pImg}') center/cover` : 'linear-gradient(135deg,#666,#888)'};border:1px solid #444;cursor:pointer;flex-shrink:0"></div>
           <input type="text" class="chb-profile-name-input" data-idx="${i}" placeholder="프로필 이름"
             style="flex:1;min-width:0;width:auto;max-width:none;min-height:24px;background:#1c1c1c;border:1px solid #2a2a2a;border-radius:3px;color:#ccc;font-size:11px;padding:2px 6px">
-          ${checkHTML({ label: '숨김', checked: hideThisProfile, cls: 'chb-hide-profile', attrs: `data-idx="${i}" title="이 메시지만 프로필 숨김(공간 유지 → 들여쓰기 효과)"` })}
+          ${checkHTML({ label: 'Hide profile', checked: hideThisProfile, cls: 'chb-hide-profile', attrs: `data-idx="${i}" title="이 메시지만 프로필 숨김(공간 유지 → 들여쓰기 효과)"` })}
           <input type="file" class="chb-profile-file" data-idx="${i}" accept="image/*" style="display:none">
         </div>` : '';
       return `
@@ -132,7 +132,7 @@ export function showChatProperties(block) {
             <button class="prop-align-btn chb-align-btn ${isLeft ? 'active' : ''}" data-idx="${i}" data-dir="left" title="좌측 정렬"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><line x1="1" y1="3" x2="13" y2="3"/><line x1="1" y1="6" x2="9" y2="6"/><line x1="1" y1="9" x2="11" y2="9"/><line x1="1" y1="12" x2="7" y2="12"/></svg></button>
             <button class="prop-align-btn chb-align-btn ${!isLeft ? 'active' : ''}" data-idx="${i}" data-dir="right" title="우측 정렬"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><line x1="1" y1="3" x2="13" y2="3"/><line x1="5" y1="6" x2="13" y2="6"/><line x1="3" y1="9" x2="13" y2="9"/><line x1="7" y1="12" x2="13" y2="12"/></svg></button>
           </div>
-          <span style="flex:1;font-size:10px;color:#666">메시지 ${i + 1}</span>
+          <span style="flex:1;font-size:10px;color:#666">Message ${i + 1}</span>
           <button type="button" class="prop-icon-btn chb-del-btn" data-idx="${i}" title="삭제" aria-label="삭제">−</button>
         </div>
         ${profileFieldsHtml}
@@ -166,19 +166,19 @@ export function showChatProperties(block) {
     sections: [
       sec('content', `
       <div class="prop-row" style="gap:12px;flex-wrap:wrap">
-        ${checkHTML({ id: 'chb-show-profile', label: '프로필 이미지', checked: showProfile })}   <!-- 현빈 261123 «온/오프 = 체크» -->
-        ${checkHTML({ id: 'chb-show-name', label: '이름 표시' })}   <!-- 켬 여부는 배선이 .checked 로(이름 축 철자 dataset.showName 을 템플릿에 안 둠 · name-axes X5) -->
+        ${checkHTML({ id: 'chb-show-profile', label: 'Profile image', checked: showProfile })}   <!-- 현빈 261123 «온/오프 = 체크» -->
+        ${checkHTML({ id: 'chb-show-name', label: 'Show name' })}   <!-- 켬 여부는 배선이 .checked 로(이름 축 철자 dataset.showName 을 템플릿에 안 둠 · name-axes X5) -->
       </div>
       <div id="chb-msg-list">${msgListHtml()}</div>
-      <button class="prop-btn-full" id="chb-add-msg" style="margin-top:6px">+ 대화 추가하기</button>`),
+      <button class="prop-btn-full" id="chb-add-msg" style="margin-top:6px">+ Add message</button>`),
       sec('position', `${positionSectionHTML({ prefix: 'chb', flowAlign6: compTabInScope(block), posEl: block })}
 `, { headTools: positionHeadToolsHTML({ prefix: 'chb', ialId: 'chb-float-toggle', ialOn: isFloat(block), rotCan: false }) }),
       /* ★표준 Layout L2~L4(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 옛 *-range 슬라이더 여섯 걷음 · 숫자 칸 id·키·범위(CHAT_NUM_BOUNDS) 무변
          최대폭·꼬리·프로필·프로필 간격·말풍선 패딩 = 블럭 슬롯 숫자(layoutSlotNumberHTML) · 패딩 = 네 면 한 값(allId) · 간격(chb-gap) = 표준 Gap 슬롯 */
       /* 미카사 20판 B 곁 — «말풍선 최대폭» 이 라벨 칸에서 잘림 → 짧은 낱말 «최대폭» + title 툴팁 · 읽기 이름(aria-label)은 온 낱말 그대로 · 부품(_layout-section) 손 0 */
-      sec('size', `${layoutSlotNumberHTML({ id: 'chb-bubble-maxw-val', label: '최대폭', min: B.bubbleMaxW.min, max: B.bubbleMaxW.max, value: bubbleMaxW }).replace('<span class="prop-label">최대폭</span>', '<span class="prop-label" title="말풍선 최대폭(%)">최대폭</span>').replace('aria-label="최대폭"', 'aria-label="말풍선 최대폭"')}${layoutSlotNumberHTML({ id: 'chb-tail-val', label: '꼬리 크기', min: B.tailScale.min, max: B.tailScale.max, value: tailScale })}${layoutSlotNumberHTML({ id: 'chb-profile-size-num', label: '프로필', min: B.profileSize.min, max: B.profileSize.max, value: profileSize })}`),
-      sec('layout', `${layoutGapSlotHTML({ id: 'chb-gap', value: gap, min: B.gap.min, max: B.gap.max })}${layoutSlotNumberHTML({ id: 'chb-profile-gap-num', label: '프로필 간격', min: B.profileGap.min, max: B.profileGap.max, value: profileGap })}<div data-own="layout">${layoutSlotNumberHTML({ id: 'chb-profile-y-num', label: '프로필 위치', min: B.profileOffsetY.min, max: B.profileOffsetY.max, value: profileOffsetY })}</div>`),   /* 표준 128 — 프로필 Y(말풍선 옆 프로필 세로 어긋남)는 블럭 위치가 아니다 → Position 에서 Layout 으로 · 슬라이더 걷음 · data-own = id 의 y 단어가 Position 으로 끄는 것을 막는다 */
-      sec('padding', `${layoutPadSlotHTML({ allId: 'chb-padding-val', all: padding, min: B.padding.min, max: B.padding.max })}${layoutSlotNumberHTML({ id: 'chb-bubble-padding-val', label: '말풍선 패딩', min: B.bubblePadding.min, max: B.bubblePadding.max, value: bubblePadding })}${/* C8 A(13320) — 패딩 제외 = 공용 체크 줄(id·키·배선 무변) */ layoutPadExcludeClipHTML({ exclude: { id: 'chb-fullbleed-toggle', checked: fullBleed } })}
+      sec('size', `${layoutSlotNumberHTML({ id: 'chb-bubble-maxw-val', label: 'Max width', min: B.bubbleMaxW.min, max: B.bubbleMaxW.max, value: bubbleMaxW }).replace('<span class="prop-label">Max width</span>', '<span class="prop-label" title="말풍선 최대폭(%)">Max width</span>').replace('aria-label="Max width"', 'aria-label="말풍선 최대폭"')}${layoutSlotNumberHTML({ id: 'chb-tail-val', label: 'Tail size', min: B.tailScale.min, max: B.tailScale.max, value: tailScale })}${layoutSlotNumberHTML({ id: 'chb-profile-size-num', label: 'Profile', min: B.profileSize.min, max: B.profileSize.max, value: profileSize })}`),
+      sec('layout', `${layoutGapSlotHTML({ id: 'chb-gap', value: gap, min: B.gap.min, max: B.gap.max })}${layoutSlotNumberHTML({ id: 'chb-profile-gap-num', label: 'Profile gap', min: B.profileGap.min, max: B.profileGap.max, value: profileGap })}<div data-own="layout">${layoutSlotNumberHTML({ id: 'chb-profile-y-num', label: 'Profile position', min: B.profileOffsetY.min, max: B.profileOffsetY.max, value: profileOffsetY })}</div>`),   /* 표준 128 — 프로필 Y(말풍선 옆 프로필 세로 어긋남)는 블럭 위치가 아니다 → Position 에서 Layout 으로 · 슬라이더 걷음 · data-own = id 의 y 단어가 Position 으로 끄는 것을 막는다 */
+      sec('padding', `${layoutPadSlotHTML({ allId: 'chb-padding-val', all: padding, min: B.padding.min, max: B.padding.max })}${layoutSlotNumberHTML({ id: 'chb-bubble-padding-val', label: 'Bubble padding', min: B.bubblePadding.min, max: B.bubblePadding.max, value: bubblePadding })}${/* C8 A(13320) — 패딩 제외 = 공용 체크 줄(id·키·배선 무변) */ layoutPadExcludeClipHTML({ exclude: { id: 'chb-fullbleed-toggle', checked: fullBleed } })}
 `),
       sec('appearance', `
       ${appearanceSectionHTML({ prefix: 'chb', std366: _f6, op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'chb-radius', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: radius, min: B.radius.min, max: B.radius.max } })}   <!-- ★표준 Appearance A2 — 말풍선 곡률 = 표준 R(시안 #mkp-appstd ②) · id chb-radius·dataset.radius·B.radius 무변 -->
@@ -204,14 +204,14 @@ export function showChatProperties(block) {
     }))}`), _fd),   /* 미카사 F6-ⓐ(실앱채점2) — Typography 두 번 = 위 라벨(g4 #6)이 앞에 붙어 _bodyOnly 의 ^ 닻이 빗나가 공용 절 껍데기(제목 Typography)가 절 안에 한 번 더 · f6 = 공용 출력만 벗김 · 끔 = 옛 바이트 */
       /* 미카사 18판 220 — 몸 색(좌측 배경) = 표준 칠 줄(눈·−) · 눈 = 숨김 키 data-fill-hidden(157 · 숨길 때만) · 나머지 셋 = 부위 색 줄 그대로 */
       sec('fill', `
-      <span class="prop-field-label">좌측 배경</span>
+      <span class="prop-field-label">Left fill</span>
       ${fillSectionHTML({ prefix: 'chb-fill', hiddenWhy: '', hidden: fillHiddenOf(block), kind: fillKindOfCss(_gradOf(bgLeft)), colorHtml: colorFieldHTML({ idPrefix: 'chb-bg-left', hex: _gradOf(bgLeft) ? '#e5e5ea' : bgLeft, alpha: bgLeftAlpha, gradientCss: _gradOf(bgLeft) }) })}
-      <span class="prop-field-label">우측 배경</span>${/* rpqa g4 #10 — 부위 색 줄(키·id·자리 그대로 · 지디 판정) · 라벨 자리만 첫 겹과 같은 «위» 꼴 · 눈·− 없음(숨김 키 없음) */ ''}
+      <span class="prop-field-label">Right fill</span>${/* rpqa g4 #10 — 부위 색 줄(키·id·자리 그대로 · 지디 판정) · 라벨 자리만 첫 겹과 같은 «위» 꼴 · 눈·− 없음(숨김 키 없음) */ ''}
       <div class="prop-color-row">${colorFieldHTML({ idPrefix: 'chb-bg-right', hex: _gradOf(bgRight) ? '#1888fe' : bgRight, alpha: bgRightAlpha, gradientCss: _gradOf(bgRight) })}</div>`, _fd),
       /* 공용 S14(RPQA-G1-BUBBLE-01) — 좌측/우측 글자 = 글 부위 색 둘 → Fill 밖 «Selection Colors»(칸·id·배선 그대로) */
       sec(_f6 ? 'special' : 'selection', selectionColorsSectionHTML([
-        { label: '좌측 글자', html: colorFieldHTML({ idPrefix: 'chb-color-left', hex: colorLeft, alpha: parseAlphaFromColor(colorLeft) }) },
-        { label: '우측 글자', html: colorFieldHTML({ idPrefix: 'chb-color-right', hex: colorRight, alpha: parseAlphaFromColor(colorRight) }) },
+        { label: 'Left text color', html: colorFieldHTML({ idPrefix: 'chb-color-left', hex: colorLeft, alpha: parseAlphaFromColor(colorLeft) }) },
+        { label: 'Right text color', html: colorFieldHTML({ idPrefix: 'chb-color-right', hex: colorRight, alpha: parseAlphaFromColor(colorRight) }) },
       ], { own: _f6 ? 'special:Chat' : 'selection' }), _f6 ? { title: 'Chat' } : {}),   // F6-d — 글 부위 색 둘 → 깃발 켬 = Component «Chat»(13590 · id·배선 무변)
     ],
   });

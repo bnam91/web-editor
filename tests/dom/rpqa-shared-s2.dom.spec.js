@@ -28,7 +28,7 @@ test('S2 grid 위아래 여백 = 표준 패딩 슬롯(상하만)', async ({ page
   expect(r.sec).toBe('padding');
   expect(r.slot, '표준 패딩 슬롯').toBe('pad');
   expect(r.grip, '↕ 끌기 손잡이').toBe(true);
-  expect(r.title, '긴 뜻 title').toMatch(/위·아래 여백/);
+  expect(r.title, '긴 뜻 title').toMatch(/^Vertical padding — /);   // ★기대 바뀜(aaf5e5601 P13 공용 낱말 영어 · 뜻 같음 = 위·아래 여백)
   expect(errs, errs.join('\n')).toEqual([]);
 });
 

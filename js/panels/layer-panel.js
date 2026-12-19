@@ -393,6 +393,8 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
       .filter(c => c !== sectionInner && c.nodeType === 1 && c.classList
         && [...c.classList].some(cn => cn.endsWith('-block')))
       .reverse()   // ★306 — 섹션 직속 떠 있는 토막 = 자유 층 · 위 줄 = 위에 그려짐(DOM 뒤)
+      .map((c, i) => [c, i, parseInt(getComputedStyle(c).zIndex, 10) || 0])
+      .sort((a, b) => b[2] - a[2] || a[1] - b[1]).map(([c]) => c)   // #297 ② — 층(z)이 다르면 그린 차례가 먼저(떠 있는 80 · 스티커 55 · 그라데이션 2/⌘] 79) · 같은 층은 DOM 뒤가 위
       .forEach(fc => {
         if (fc.dataset.overlayBlock === 'true') _ovRowAt.set(fc, children.childElementCount);
         if (fc.classList.contains('frame-block') && fc.dataset.textFrame === 'true') {
