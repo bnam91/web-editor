@@ -47,7 +47,7 @@ const nApp = await imp(NEW_DIR, '_appearance-section.js');
 /* ───────── O1 typo dimWhy ───────── */
 const TB = { p: 'txt', font: 'Pretendard', weight: '700', size: 24, lh: 1.4, ls: 0, showDots: true, showGlow: true, showUnderline: true, showHighlight: true };
 const TKEYS = ['font', 'weight', 'size', 'lineHeight', 'letterSpacing', 'style'];
-const oldTypo = oTypo.buildTypographySectionHtml(TB);
+const oldTypo = oTypo.buildTypographySectionHtml(TB).replace('placeholder="폰트 검색..."', 'placeholder="Search fonts…"');   // ★기대 바뀜(#427 FNT3 · f9 34729c8cc): 찾기 칸 placeholder 낱말만 영어 — 옛 바이트의 그 한 자리만 갈아 견줌
 test('O1 typo — dimWhy 안 넘김 · {} · 빈 까닭 = 옛 바이트', () => {
   assert.equal(nTypo.buildTypographySectionHtml(TB), oldTypo);
   assert.equal(nTypo.buildTypographySectionHtml({ ...TB, dimWhy: {} }), oldTypo);
