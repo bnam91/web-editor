@@ -106,7 +106,8 @@ function _syncPanelCrumb() {
   const el = id && document.getElementById(id), c = document.querySelector('#panel-right .prop-breadcrumb');
   if (!el || !c || !window.getBlockBreadcrumb) return;
   const v = window.getBlockBreadcrumb(el);
-  if (c.innerHTML !== v) c.innerHTML = v;
+  // 샤샤 리뷰: 표 칸(행·열)·카드(Card n)·이름 바꾼 섹션 등 다른 crumb 은 손 0 — getBlockBreadcrumb 꼴(Section N…)일 때만 갈음
+  if (/^Section \d+(\s|$)/.test(c.textContent) && c.innerHTML !== v) c.innerHTML = v;
 }
 
 /* ★IAL-05(0.9.13 189행 · 현빈 261122 · 시안 8910 «ial» 열 레이어 띠) — Ignore Auto Layout 켠 블럭·프레임의 레이어 아이콘 = 그 아이콘 + 네 모서리 괄호(Figma «#» ↔ «# + 괄호»).
