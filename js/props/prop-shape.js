@@ -670,7 +670,7 @@ export function showShapeProperties(block) {
       const _cur = block.querySelector(':scope > .shape-img-fill')?.style;   // #375 지금 그림 칠 — 맞춤 안 보내면(fit 없음) 그 맞춤 그대로(지디 가)
       const _fit = d.fit ?? (_cur ? bgSizeToPickerFit(_cur.backgroundSize) || 'fill' : undefined);
       if (d.fitOnly) { const f = pickerFitToBgSize(d.fit), u = _cur && /url\(["']?(.*?)["']?\)/.exec(_cur.backgroundImage); if (u && !(f.size === _cur.backgroundSize && (f.size === 'cover' || f.repeat === getComputedStyle(block.querySelector(':scope > .shape-img-fill')).backgroundRepeat.split(',').pop().trim()))) {   /* 같은 맞춤 = 손 0 · 반복 = 보이는 값(인라인 없는 옛 도형 = CSS 기본) · cover = 타일 안 보임 */ _applyShapeImage(block, u[1], d.fit); window.pushHistory?.(); window.scheduleAutoSave?.(); } return; }
-      if (d.src) _applyShapeImage(block, d.src, _fit);
+      if (d.src) { _applyShapeImage(block, d.src, _fit); shapeColorInput.dataset.cpImageFit = bgSizeToPickerFit(block.querySelector(':scope > .shape-img-fill')?.style.backgroundSize) || 'fill'; }   // #375 ◑ — 올린 뒤 표식(패널 안 다시 그림 = 그릴 때만 받던 것) · 같은 열림·다시 열기 둘 다 fitOnly
       else _enterShapeChecker(block);
       shapeColorInput.dataset.cpFill = 'image';
       const sw = shapeColorInput.closest('.prop-color-swatch');

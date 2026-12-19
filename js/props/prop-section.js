@@ -939,6 +939,7 @@ async function showSectionProperties(sec) {
     _applySectionBg(sec);
     window.pushHistory?.('섹션 배경 이미지 적용');   // 끝 표본 — «이미지 선택» 길과 같은 까닭(위 [R1-업로드])
     window.scheduleAutoSave?.();
+    e.currentTarget.dataset.cpImageFit = bgSizeToPickerFit(sec.dataset.bgSize || 'cover') || 'fill';   // #375 ◑ — 고르개는 이 (곧 떨어질) 칸을 잡고 있다 · 올린 그 열림에서 맞춤만 바꿔도 fitOnly 가 가게 표식(다시 그린 칸은 그릴 때 받음)
     showSectionProperties(sec);
   });
   { const h = document.getElementById('sec-bg-hex'), k = fillKindOfCss(bgGradCss); if (k !== 'solid') { setFillKindName(h, 'solid'); setFillKindName(h, k); } }   // 시드가 HEX 칸을 첫 정지점으로 덮어 이름칸이 사라진다 → 이름 다시(data-fill-hex = 첫 정지점)
