@@ -249,24 +249,21 @@ function _classifyDrop(clientX, clientY) {
   /* #406(지디 (ㄱ) 261219) — 점 아래 칸이 없는 틀: 그리드 호스트·블럭 배경 틀(거터·패딩) = 가장 가까운 칸 · 맨 사용자 틀 빈 곳 = 그 틀 자식(자유 배치면 놓은 점 · commit insert at 갈래)
      옛: 아래 케이스 B(rowLike .frame-block → 섹션 몸 사이) · 겉 틀(글 틀·도형 래퍼)은 건너 바깥 틀 · 섹션 직속 글 틀처럼 바깥이 섹션이면 옛 길 */
   if (!fgCell) {
-    /* R5 버즈 실측: 섹션이 골라진 채면 속 틀이 포인터를 안 받아 hit = section-inner → 거기서도 같은 내려감(속 틀 0 이면 옛 길) */
-    let f0 = hit.closest('.frame-block') || (hit.classList.contains('section-inner') ? hit : null);
+    let f0 = hit.closest('.frame-block');
     /* #406 R4(245 · 지디 «가장 안쪽 틀») — 안 고른 틀은 속이 포인터를 안 받아 hit = 바깥 틀 → 점 든·보이는 자식 틀로 내려감(z 큰 쪽 · 같으면 DOM 뒤 · _topBlockAt 잣대) · 그리드 호스트에서 멈춤(칸 길 그대로) */
     while (f0 && !_gridHostOf(f0)) {
       let nx = null, nz = -Infinity;
       for (const k of f0.querySelectorAll('.frame-block')) {
-        if (k.parentElement.closest('.frame-block, .section-inner') !== f0 || !(_userFrame(k) || _wrapFrame(k) || _gridHostOf(k)) || !_inR(k.getBoundingClientRect(), clientX, clientY) || !_shownAt(k, f0, clientX, clientY)) continue;   /* 샤샤: 부품 틀(배너·버즈·묶음 등)은 안 내려감 → 그 위 틀에서 멈춤 */
+        if (k.parentElement.closest('.frame-block') !== f0 || !(_userFrame(k) || _wrapFrame(k) || _gridHostOf(k)) || !_inR(k.getBoundingClientRect(), clientX, clientY) || !_shownAt(k, f0, clientX, clientY)) continue;   /* 샤샤: 부품 틀(배너·버즈·묶음 등)은 안 내려감 → 그 위 틀에서 멈춤 */
         const z = _zIn(k, f0); if (z >= nz) { nx = k; nz = z; }
       }
       if (!nx) break; f0 = nx;
     }
-    if (f0 && !f0.classList.contains('frame-block')) f0 = null;
     if (f0 && f0.closest('#canvas-scaler')) {
       const gh = _gridHostOf(f0);
       if (gh) { const d = _cellInsert(_nearestCell(gh, clientX, clientY), clientY); if (d) return d; }
       let pf = f0;
-      /* R5 버즈 실측: 점이 부품 속 글(버즈 글은 제 상자 밖으로 넘침) 위면 f0 = 그 글 틀 → 겉 틀·부품 틀(배너·버즈·묶음 등)은 건너 맨 사용자 틀까지(#373 «부품 = 부모로» 잣대) */
-      while (pf && (_wrapFrame(pf) || !_userFrame(pf))) pf = pf.parentElement?.closest('.frame-block');
+      while (pf && _wrapFrame(pf)) pf = pf.parentElement?.closest('.frame-block');
       const psec = pf?.closest('.section-block');
       if (pf && psec && _userFrame(pf)) return { kind: 'insert', sec: psec, inner: pf, after: window.getDragAfterElement?.(pf, clientY) ?? null, at: [clientX, clientY] };
     }
