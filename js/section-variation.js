@@ -285,6 +285,20 @@ function resolveVariation(sec) {
   if (window.buildLayerPanel) window.buildLayerPanel();
 }
 
+/* #386 — 제 섹션 콘텐츠가 도구줄 자리로 넘치면(IAL·자름 끔) 그 자리 클릭은 콘텐츠가 받음(Figma = 위 콘텐츠) · 도구줄 pointer-events 만 잠깐 끔(그림 무변) */
+let _stYield = null;
+document.addEventListener('mousemove', (e) => {
+  if (_stYield) { _stYield.style.pointerEvents = ''; _stYield = null; }
+  for (const tb of document.querySelectorAll('.section-block.selected > .section-toolbar')) {
+    const r = tb.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) continue;
+    const sec = tb.parentElement;
+    const under = document.elementsFromPoint(e.clientX, e.clientY).find((el) => !tb.contains(el));
+    if (under && sec.contains(under) && under.closest(window.SECTION_BLOCK_TYPE_SEL || '.text-block')) { tb.style.pointerEvents = 'none'; _stYield = tb; }
+    return;
+  }
+}, true);
+
 export { bindVariationToolbarBtn, createVariation, toggleVariation, addVariation, resolveVariation };
 
 window.bindVariationToolbarBtn = bindVariationToolbarBtn;

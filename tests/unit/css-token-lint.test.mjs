@@ -240,7 +240,7 @@ test('산 레포에서도 돈다 — 명부가 비거나 표가 비면 HARNESS �
  */
 const SUBSTITUTIONS = [
   { file: 'css/editor-blocks.css', token: '--ui-fs-20', was: '20px', what: '#grd-plus-layer > .grd-add-btn font-size' },
-  { file: 'css/editor-graph.css', token: '--ui-row-gap', was: '4px', what: '.grb-data-item gap' },
+  { file: 'css/editor-graph.css', token: '--ui-space-1', was: '4px', what: '.grb-data-item gap' },   // ★기대 바뀜(#180 · f8): 줄 안 gap 은 --ui-space-1 로 옮김(값 4 그대로) · --ui-row-gap = 줄 사이 6
   { file: 'css/editor-panels.css', token: '--ui-radius-md', was: '6px', what: '#rp-height-total border-radius' },
   { file: 'css/editor-props.css', token: '--ui-fs-9', was: '9px', what: '.fxpart-chip-del font-size' },
   /* ★이 자가 ★처음 찾아낸 제품 결함을 고친 자리 — `var(--ui-fs-11, 11px)` ★8곳.
@@ -379,7 +379,7 @@ test('게이트 전제 ⑴b — ★이 판에서 ★파생된 기준판으로 �
     t.skip(`안 쟀다: ${pre.reason}`);
     return;
   }
-  assert.match(pre.reason, /^base=v[0-9][0-9.]* [0-9a-f]{12} · merge-base [0-9a-f]{12}$/,
+  assert.match(pre.reason, /^base=v[0-9][0-9.]*(?:-[0-9A-Za-z.]+)? [0-9a-f]{12} · merge-base [0-9a-f]{12}$/,
     `전제 문구가 «어느 판으로 쟀나»를 안 말한다: ${pre.reason}`);
 });
 
@@ -468,6 +468,14 @@ test('기준판 ⒞ — 못 뽑는 세 갈래가 ★전부 {ok:false} ＋ ★까
 });
 
 test('② --rev — ★체크아웃 없이 ref 를 잰다 · ⛔빈 블롭을 「0건」으로 접지 않는다', (t) => {
+  /* ★261219 전제(탑·현빈 GO) — 닻(417d220e133f · v0.9.6 · v0.9.14 ffb3db99346d)이 이 clone 에 없으면 안 쟀다 = SKIP(까닭 글) · ⛔조용한 통과 금지 */
+  const shallow = G('rev-parse', '--is-shallow-repository').stdout.trim() === 'true';
+  const miss = ['417d220e133f', 'ffb3db99346d', 'v0.9.6'].filter((r) => G('cat-file', '-e', `${r}^{commit}`).status !== 0);
+  if (shallow || miss.length) {
+    const why = `CI 얕은 clone: 닻 ${miss.join('·') || '(얕음)'} 없음 — 로컬(깊은 clone)에서 돎`;
+    process.stdout.write(`\n⚠️ ★SKIP — ★안 쟀다(통과가 ★아니다): ${why}\n`);
+    t.skip(why); return;
+  }
   const r = cp.spawnSync(process.execPath, [path.join(REPO, 'tools/css-token-lint.mjs'), '--rev', 'HEAD'],
     { encoding: 'utf8', cwd: REPO });
   assert.notEqual(r.status, 3, `--rev HEAD 가 HARNESS_ERROR 를 냈다\n${r.stdout}${r.stderr}`);
@@ -496,14 +504,18 @@ test('② --rev — ★체크아웃 없이 ref 를 잰다 · ⛔빈 블롭을 �
     [path.join(REPO, 'tools/css-token-lint.mjs'), '--base', ANCHOR_BASE, '--rev', rev],
     { encoding: 'utf8', cwd: REPO });
   const atRef = L2(PRE_FIX);
-  const atWt  = L2('HEAD');
+  /* ★261219 — «0건» 쪽도 ★고정 커밋에 묶는다. HEAD 는 움직인다: #180(4fcb3db77)이 --ui-row-gap=6px 로 정하자
+     v0.9.6..HEAD 창의 `gap: 6px` 14줄이 적발돼 이 칸이 ★모든 가지에서 빨이 됐다(얕은 clone 탓 아님 · 실측 c2ad9aff0).
+     POST_FIX = v0.9.14 릴리스 커밋(공개 main · 불변 · 실측 적발 0건). 물음은 그대로 「--rev 가 ref 를 읽나 = 2 ↔ 0」. */
+  const POST_FIX = 'ffb3db99346d';      // v0.9.14
+  const atWt  = L2(POST_FIX);
   assert.notEqual(atRef.status, 3, `--rev ${PRE_FIX} 가 HARNESS_ERROR\n${atRef.stdout}${atRef.stderr}`);
-  assert.notEqual(atWt.status, 3, `--rev HEAD 가 HARNESS_ERROR\n${atWt.stdout}${atWt.stderr}`);
+  assert.notEqual(atWt.status, 3, `--rev ${POST_FIX} 가 HARNESS_ERROR\n${atWt.stdout}${atWt.stderr}`);
   const n = (out) => { const m = /적발 (\d+)건/.exec(out); return m ? Number(m[1]) : (/적발 0건\./.test(out) ? 0 : null); };
   assert.equal(n(atRef.stdout), 2,
     `--base ${ANCHOR_BASE} --rev ${PRE_FIX} 에서 2건이 아니다 — --rev 가 ref 를 ★안 읽고 작업트리를 재는 것일 수 있다\n${atRef.stdout}`);
   assert.equal(n(atWt.stdout), 0,
-    `--base ${ANCHOR_BASE} --rev HEAD 가 0건이 아니다 — 두 수가 같으면 --rev 를 ★못 믿는다\n${atWt.stdout}`);
+    `--base ${ANCHOR_BASE} --rev ${POST_FIX}(v0.9.14) 가 0건이 아니다 — 두 수가 같으면 --rev 를 ★못 믿는다\n${atWt.stdout}`);
   assert.match(atRef.stdout, /editor-panels\.css:140/, '기대한 자리가 안 나온다');
   assert.match(atRef.stdout, /editor-props\.css:626/, '기대한 자리가 안 나온다');
 

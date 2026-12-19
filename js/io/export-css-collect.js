@@ -124,6 +124,8 @@ function rootCustomProps(rule) {
 }
 
 const ROOT_SEL = /^(?::root|html)(?:\s*,\s*(?::root|html))*$/i;
+/* #197 — #canvas 인라인에서 내보낼 «내용» 변수 이름표(살릴 것만 · UI 전용 0) · 늘면 여기 한 곳 */
+export const EXPORT_CANVAS_VARS = Object.freeze(['--page-pady']);
 
 /* ── 빈 이미지 칸 «체커보드»는 배송본에 실리지 않는다 ───────────────────────────
  * ★2026-09-21 EVAL medium — 이 파일이 앱 CSS 를 싣기 «시작»하면서, 이전엔 우연히 안 나가던
@@ -289,6 +291,10 @@ export function collectCanvasCss(scopeEl, doc) {
     if (new RegExp('(^|[\\s:,])' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([\\s;,}]|$)').test(body)) used.push(text);
   }
 
+  /* #197 회귀(지디 판 · f5 빨 8bb5c9874) — 편집기가 #canvas «인라인»에 심는 «내용» 변수는 스타일시트가 아니라 위 :root 수집 눈 밖 → 내보낸 파일 정의 0(Page 상하 패딩 0/0)
+     ⇒ 살릴 이름표만 #canvas 인라인에서 덧(뒤에 붙어 같은 이름이면 이김) · ⛔UI 전용(--inv-zoom · --scratch-inv-zoom · --ui-scale · --panel-left-w · --gdt-*)은 이름표 밖 = 안 실음(f5 훑기: 내용 변수 빠진 것 = --page-pady 하나) */
+  const cv = d.getElementById && d.getElementById('canvas');
+  for (const name of EXPORT_CANVAS_VARS) { const v = cv && cv.style.getPropertyValue(name); if (v && v.trim()) rootVars.push(`${name}:${v.trim()}`); }
   const varsBlock = rootVars.length ? `:root{${rootVars.join(';')}}\n` : '';
   const css = varsBlock + body + (used.length ? '\n' + used.join('\n') : '');
   // 진단용(회귀 스펙이 읽는다) — «몇 개 중 몇 개를 담았나».

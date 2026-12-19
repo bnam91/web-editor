@@ -26,6 +26,11 @@ export function wirePositionSection({ tb }) {
     window.pushHistory?.('부모 기준 정렬');   // 한 클릭 = ⌘Z 한 칸(push-after)
     window.scheduleAutoSave?.();
   }));
+  /* #274 — Hug(글에 꽉 맞춤) 켬/끔 · 키 = 블럭 data-hug(없음 = 옛 바이트) · 그림 = CSS(editor-blocks .text-block[data-hug]) · 이력 한 칸(적용 뒤) */
+  document.getElementById('txt-ratio')?.addEventListener('click', () => {
+    if (tb.dataset.hug === 'true') delete tb.dataset.hug; else tb.dataset.hug = 'true';
+    window.pushHistory?.('텍스트 Hug'); window.scheduleAutoSave?.(); window.showTextProperties?.(tb);
+  });
   const wNumber = document.getElementById('txt-width-number');
   if (wNumber) {
     const isItb = tb.classList.contains('icon-text-block');

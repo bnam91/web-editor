@@ -694,6 +694,7 @@ export function showAssetProperties(ab) {
   _aRotN?.addEventListener('input', () => window.applyRotationDeg?.(ab, _aRotN.value));
   _aRotN?.addEventListener('change', () => window.pushHistory?.());
 
+  window.shapeQuadPanel?.(ab);   // 331행 모양 바꾸기 — 편집 중·사변형 줄 + 둥글기 막힘(shape-quad.js)
   if (showCollab) wireCollabSection(ab);
 }
 

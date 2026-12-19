@@ -217,7 +217,8 @@ function _bgImageStyles(block, { layer = false } = {}) {
   /* ★10171a5 — 회전·색보정이 있으면 그림은 ★레이어(js/bg-layer.js)가 그린다 ⇒ 모달 자신은 ★안 그린다(이중 그림 0).
      ★섹션·프레임과 ★같은 규약(js/image-handling.js syncBg 「레이어가 그리는 동안 host 자신의 그림은 비운다」). */
   if (layer) return '';
-  return `background-image:url("${img}");background-size:${frameBgSize(block)};background-position:${frameBgPos(block)};`;
+  const rep = block.dataset.bgRepeat === 'repeat' ? 'repeat' : frameBgSize(block) === 'contain' ? 'no-repeat' : '';   // 391행 — 프레임 syncFrameBgRepeat 와 같은 뜻(Tile = 키 · Contain = 하나 · 그 밖 = 옛 바이트)
+  return `background-image:url("${img}");background-size:${frameBgSize(block)};background-position:${frameBgPos(block)};` + (rep ? `background-repeat:${rep};` : '');
 }
 
 /** 꼬리 + 테이프 마크업. 둘 다 없으면 ''(기존 모달의 innerHTML 이 한 글자도 안 달라진다).

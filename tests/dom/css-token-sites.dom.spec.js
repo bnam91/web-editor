@@ -2,7 +2,7 @@
  *
  * ══ 무엇을 ★단언하나 — ⛔「돈다」가 아니라 ★«이 property 가 ★이 값이다» ═══════════
  *   #rp-height-total            ★borderTopLeftRadius ＝ ★6px   (토큰 --ui-radius-md)
- *   .grb-data-item              ★rowGap              ＝ ★4px   (토큰 --ui-row-gap)
+ *   .grb-data-item              ★rowGap              ＝ ★4px   (토큰 --ui-space-1 · #180 전 --ui-row-gap)
  *   .fxpart-chip-del            ★fontSize            ＝ ★9px   (토큰 --ui-fs-9)
  *   #grd-plus-layer>.grd-add-btn ★fontSize           ＝ ★20px  (토큰 --ui-fs-20)
  *   ＋ `css/report-modal.css` 가 쓰는 ★--ui-fs-base  ＝ ★11px  (옛 `var(--ui-fs-11, 11px)` 8곳)
@@ -40,7 +40,7 @@ const { bootApp } = require('./_root-harness.js');
 /* ★want 는 ★«바꾸기 전 리터럴»이다 — ⛔토큰 값을 ★되받지 않는다(그러면 항등식). */
 const SITES = [
   { sel: '#rp-height-total', prop: 'borderTopLeftRadius', want: '6px', token: '--ui-radius-md' },
-  { sel: '.grb-data-item', prop: 'rowGap', want: '4px', token: '--ui-row-gap' },
+  { sel: '.grb-data-item', prop: 'rowGap', want: '4px', token: '--ui-space-1' },   // ★기대 바뀜(#180 · f8): 줄 안 gap 은 --ui-space-1(값 4 그대로) · --ui-row-gap = 줄 사이 6
   { sel: '.fxpart-chip-del', prop: 'fontSize', want: '9px', token: '--ui-fs-9' },
   { sel: '#grd-plus-layer > .grd-add-btn', prop: 'fontSize', want: '20px', token: '--ui-fs-20' },
 ];
