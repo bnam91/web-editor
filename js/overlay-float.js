@@ -175,7 +175,7 @@ function _reanchor(u, sec, ovs) {
 export function applySectionLayers(sec) {
   if (!sec?.classList?.contains('section-block')) return;
   const ovs = _ovsOf(sec), inner = sec.querySelector(':scope > .section-inner');
-  const lifted = inner ? [...inner.querySelectorAll(':scope > [data-z-layer]')] : [];
+  const lifted = [...(inner ? inner.querySelectorAll(':scope > [data-z-layer]') : []), ...sec.querySelectorAll(':scope > .gradient-block[data-z-layer]')];   // #297 — 섹션 직속 그라데이션도 같은 닻 층(gradient-select.js gradientLayerOrder)
   lifted.forEach((u) => { const a = _reanchor(u, sec, ovs); if (!a) _dropLayer(u); else if (u.dataset.zLayer !== _ensureId(a)) u.dataset.zLayer = a.id; });   // 리뷰 r2 N1 같은 값은 안 쓴다(변이 0 · 130 값싼 문) · N5 id 없는 닻
   const live = lifted.filter((u) => flowLayerK(u) > 0);
   live.forEach((u) => _homeOf.set(u, sec));
@@ -191,7 +191,7 @@ export function reconcileLayers() {
   if (typeof document === 'undefined') return;
   const secs = new Set(), cv = document.getElementById('canvas'); if (!cv) return;   // r3 F5(416) — 캔버스만: 스크래치 칸 등 밖 단위의 키를 안 지운다(밖 변이 = 편집 세대 0)
   cv.querySelectorAll('[data-z-layer]').forEach((u) => {
-    if (!u.parentElement?.matches('.section-block > .section-inner')) _dropLayer(u); else secs.add(u.closest('.section-block'));
+    if (!u.parentElement?.matches('.section-block > .section-inner') && !u.matches('.section-block > .gradient-block')) _dropLayer(u); else secs.add(u.closest('.section-block'));   // #297 섹션 직속 그라데이션 층은 산다
   });
   cv.querySelectorAll('.section-block > [data-overlay-block][style*="--ovz"]').forEach((o) => secs.add(o.parentElement));
   secs.forEach(applySectionLayers);
