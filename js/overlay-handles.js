@@ -235,11 +235,12 @@ function _stackBarOk(ss) {
   return !window.isFrameGridHost?.(ss) && !ss.querySelector(':scope > .shape-block') && ss.dataset.textFrame !== 'true' && ss.dataset.freeLayout !== 'true';
 }
 /* 바 자리(화면) — 아래 변 가운데 · #395(지디) 섹션 바 띠(섹션 바닥 ±4 화면)와 겹치면 바 위 반쪽만 · 겹친 줄 = 섹션 바가 받음 */
+const STACK_BAR_W = 32;   // 잡는 폭(화면 px · 248 그대로 · 높이 = _stackBarPlace h)
 function _stackBarPlace(ss) {
   const a = _cornerScreen(ss, 'sw', 0), b = _cornerScreen(ss, 'se', 0);
   const y = (a.y + b.y) / 2, sb = ss.closest('.section-block')?.getBoundingClientRect().bottom;
   const cut = sb != null && y + 4 > sb - 4 && y - 4 < sb + 4;
-  return { h: cut ? 4 : 8, top: cut ? Math.min(y, sb - 4) - 4 : y - 4, left: (a.x + b.x) / 2 - 16 };
+  return { h: cut ? 4 : 8, top: cut ? Math.min(y, sb - 4) - 4 : y - 4, left: (a.x + b.x) / 2 - STACK_BAR_W / 2 };
 }
 /* 423(지디 · 현빈 QA) — 섹션 막대처럼 «안 고른» 스택 프레임 hover 에도 바가 보임(.35 · 바 hover .9) · 끌기 = 같은 _onStackBarDown
    shortcut: 자리는 mousemove 때만 다시 잼(굴림·배율 바뀌면 걷음) — 움직임 없이 프레임이 움직이는 꼴이 나오면 rAF 로 넓힌다 */
@@ -260,7 +261,7 @@ function _stackHoverSync(e) {
   }
   _hoverBar._f = f;
   const q = _stackBarPlace(f);
-  Object.assign(_hoverBar.style, { height: q.h + 'px', top: q.top + 'px', left: q.left + 'px' });
+  Object.assign(_hoverBar.style, { width: STACK_BAR_W + 'px', height: q.h + 'px', top: q.top + 'px', left: q.left + 'px' });
 }
 document.addEventListener('mousemove', _stackHoverSync, { passive: true });
 document.addEventListener('scroll', () => { _hoverBar?.remove(); _hoverBar = null; }, { capture: true, passive: true });
@@ -411,7 +412,7 @@ function _updateHandlePositions() {
     if (!h.classList.contains('ss-sel')) return;   // 423 hover 바 = 제 자리(_stackHoverSync)
     h.style.display = _overlayFrame.dataset.freeLayout === 'true' ? 'none' : '';
     const q = _stackBarPlace(_overlayFrame);
-    h.style.height = q.h + 'px';
+    h.style.height = q.h + 'px'; h.style.width = STACK_BAR_W + 'px';
     writes.push([h, q.top, q.left]);
   });
   for (const [h, top, left] of writes) {
