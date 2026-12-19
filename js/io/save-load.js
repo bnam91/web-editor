@@ -741,7 +741,7 @@ async function goHome() {
      편집이나 대체를 잃었다(RENDERER-LOAD-SAVE-ROUNDTRIP-FIVE-LEFT-01). */
   const _lineEnd = Date.now() + 60000;
   while ((_isSavingToFile || _pendingSaves.size) && Date.now() < _lineEnd) await new Promise(r => setTimeout(r, 25));
-  window.saveTabState();
+  window.saveTabState({ home: true });   // #368 — 홈에 있음 = activeId null
   if (warnedPendingVideo) await new Promise(r => setTimeout(r, 900));
   window.location.href = 'pages/projects.html';
 }
@@ -1610,7 +1610,7 @@ function rebindAll(opts = {}) {
       sec.style.backgroundImage = `url(${sec.dataset.bgImg})`;
       sec.style.backgroundSize = sec.dataset.bgSize || 'cover';
       sec.style.backgroundPosition = sec.dataset.bgPos || 'center';
-      sec.style.backgroundRepeat = 'no-repeat';
+      sec.style.backgroundRepeat = sec.dataset.bgRepeat || 'no-repeat';   // #374
     }
     if (!sec._secClickBound) {
       sec._secClickBound = true;
@@ -1689,7 +1689,7 @@ function rebindAll(opts = {}) {
   // 말풍선 SVG 말꼬리 마이그레이션 (구버전 저장 파일 대응)
   canvasEl.querySelectorAll('.speech-bubble-block').forEach(sb => {
     const tail = sb.dataset.tail || 'left';
-    const correctSVG = window.getBubbleTailSVG ? window.getBubbleTailSVG(tail)
+    const correctSVG = window.getBubbleTailSVG ? window.getBubbleTailSVG(tail, sb)   /* 240 — 꼬리 키 셋 있으면 그 꼴 */
       : `<svg class="tb-bubble-tail" viewBox="0 0 18 16" xmlns="http://www.w3.org/2000/svg" width="18" height="16"><path d="M18 0 C14 4 7 8 0 16 C5 9 10 4 18 0Z"/></svg>`;
     const existingTail = sb.querySelector('.tb-bubble-tail');
     if (!existingTail) {
