@@ -33,6 +33,7 @@ import { pickerFitToBgSize, bgSizeToPickerFit } from '../frame-bg.js';   // #374
      autoSave 디바운스가 1500ms 라 400ms 청소가 «먼저» 끝난다.
 ═══════════════════════════════════ */
 let _padHintTimer = null;
+let _padHintHeld = false;   // #396 끌개를 누른 «동안» = 띠 거두기 미룸(상한에서 값 무변 → input 0 이라도) · 놓을 때 거둠
 /* ★띠를 거두는 «문»은 하나다 — 좌우(_showPadXHint)와 아래(_showPadBHint)가 ★같이 쓴다.
    ⚠️★타이머도 한 벌이어야 한다: 좌우를 만지다 아래를 만지면 ★뒤 타이머가 앞을 이어받는다.
      따로 두면 앞 타이머가 «둘 다»의 클래스(gdt-pad-on)를 먼저 꺼서 ★뒤 띠가 사라진다.
@@ -41,6 +42,7 @@ let _padHintTimer = null;
      (prop-page.js 그 함수 머리말 — 요소 명부도 같이 없앤 까닭이 적혀 있다). */
 function _schedulePadHintClear() {
   clearTimeout(_padHintTimer);
+  if (_padHintHeld) return;
   _padHintTimer = setTimeout(() => {
     document.body.classList.remove('gdt-pad-on');
     sweepPadHintVars();
@@ -866,6 +868,9 @@ async function showSectionProperties(sec) {
       });
     };
     wireLayoutSection({ commit: () => pushHistory(), w: { numberId: 'sec-padx-number', max: 100, apply: applyPadX, read: () => parseInt(inner.dataset.paddingX) || parseInt(inner.style.paddingLeft) || 0 } });
+    const padXScrub = document.getElementById('sec-padx-number-scrub');
+    padXScrub?.addEventListener('pointerdown', (e) => { if (padXScrub.hasPointerCapture(e.pointerId)) _padHintHeld = true; });   // 공용 wireNumberScrub 이 잡은 뒤(막힌 칸 = 잡음 0 = 미룸 0)
+    padXScrub?.addEventListener('lostpointercapture', () => { _padHintHeld = false; _schedulePadHintClear(); });
   }
 
   // 아래 여백 이벤트 — 같은 배선
