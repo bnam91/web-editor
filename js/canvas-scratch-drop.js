@@ -211,10 +211,11 @@ function _classifyDrop(clientX, clientY) {
            도형 래퍼 판정 = shape-frame.js isShapeFrame 과 같은 잣대(이 파일은 유닛이 홀로 떼어 읽어 import 0) */
         /* 샤샤 ② — 겹친 것이 «맨 사용자 틀» 자체(빈 곳)면 그 틀 안 · 부품 틀(그리드 호스트·칸 · 블럭 배경 틀 · *Preset 키 · 묶음)은 옛처럼 부모로(샤샤 다시) */
         const _userFrame = (f) => f.classList.contains('frame-block') && f.dataset.gridCell !== 'true' && f.dataset.group !== 'true' && !window.isFrameGridHost?.(f) && !window.isGridBbgWrap?.(f) && !Object.keys(f.dataset).some((k) => k.endsWith('Preset'));
-        /* 지디 #406 (ㄱ) 261219 — 겹친 것이 새 그리드 호스트(거터·패딩 빈 곳)면 가장 가까운 칸 안(Figma · 점~칸 상자 거리 최소 · 같으면 위 행·왼 열 앞) */
-        if (window.isFrameGridHost?.(over)) {
+        /* 지디 #406 (ㄱ) 261219 — 겹친 것이 새 그리드 호스트(거터·패딩 빈 곳) 또는 그 호스트를 감싼 블럭 배경 틀(패딩)이면 그 그리드의 가장 가까운 칸 안(Figma · 점~칸 상자 거리 최소 · 같으면 위 행·왼 열 앞) */
+        const _gh = window.isFrameGridHost?.(over) ? over : window.isGridBbgWrap?.(over) ? [...over.children].find((k) => window.isFrameGridHost?.(k)) : null;
+        if (_gh) {
           let best = null, bd = Infinity;
-          for (const k of over.children) {
+          for (const k of _gh.children) {
             if (!window.isFrameGridCell?.(k)) continue;
             const r = k.getBoundingClientRect(), dx = Math.max(r.left - clientX, 0, clientX - r.right), dy = Math.max(r.top - clientY, 0, clientY - r.bottom), d = dx * dx + dy * dy;
             if (d < bd || (d === bd && best && (+k.dataset.gr < +best.dataset.gr || (+k.dataset.gr === +best.dataset.gr && +k.dataset.gc < +best.dataset.gc)))) { best = k; bd = d; }
