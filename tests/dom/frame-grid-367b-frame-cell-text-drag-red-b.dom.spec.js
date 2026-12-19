@@ -46,12 +46,21 @@ const order = (page, s) => page.evaluate((s) => { const unit = document.getEleme
   const tag = (k) => (k.contains(unit) ? 'unit' : k.contains(b) ? 'below' : null);
   return kids.map(tag).filter(Boolean).join('>'); }, s);
 async function point(page) {
-  await waitStableRect(page, '#t367b');
+  /* 놓는 점 = 놓을 자리 블럭(아래 글) rect 아래쪽 · 창 안 [전제](옛 ty = bottom+12 가 창 밖 → drop 0 헛빨 · s0pos 0a07ffb9a 판) — 아래 글을 창 안으로 굴린 뒤 누르기 직전 두 점 다시 셈 */
+  /* 누를 글을 창 25% 높이로 — 실제 굴림 그릇(overflow auto/scroll 조상)을 잰 만큼 굴림(scrollIntoView end 는 창보다 큰 그릇 밑에 맞춰 창 밖) */
+  await page.evaluate((([press, drop]) => { const P = document.querySelector(press), D = document.querySelector(drop); let c = D.parentElement;
+  while (c && !(c.scrollHeight > c.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(c).overflowY))) c = c.parentElement;
+  const dy = P.getBoundingClientRect().top - window.innerHeight * 0.25; if (c) c.scrollTop += dy; else window.scrollBy(0, dy); return c ? c.id || c.className.split(' ')[0] : 'window'; }), ['#t367b', '#tBelow']);
+  /* 굴림 없는 자리 굳음 — rect 두 프레임 같을 때까지(waitStableRect 는 가운데로 굴려 맞춘 화면을 되돌림) */
+  for (const sel of ['#tBelow', '#t367b']) await expect.poll(() => page.evaluate(async (sel) => { const q = () => JSON.stringify(document.querySelector(sel)?.getBoundingClientRect()); const a = q();
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return a === q(); }, sel), { timeout: 3000 }).toBe(true);
   const r = await page.evaluate(() => { const t = document.getElementById('t367b'), q = (t.querySelector('[class^="tb-"]') || t).getBoundingClientRect(), R = t.getBoundingClientRect();
     const x = Math.round(q.left + Math.min(30, q.width / 2)), y = Math.round(q.top + q.height / 2), e = document.elementFromPoint(x, y);
-    const B = document.getElementById('tBelow').getBoundingClientRect();
-    return { x, y, inText: x > R.left && x < R.right && y > R.top && y < R.bottom, top: e && t.contains(e) ? 'TEXT' : e ? (e.id || String(e.className).split(' ')[0]) : 'none', ty: Math.round(B.bottom + 12) }; });
-  expect(r.inText, `[전제] 점 = 칸 B 글 사각형 안(맨 위 ${r.top})`).toBe(true);
+    const B = document.getElementById('tBelow').getBoundingClientRect(), ty = Math.round(B.top + B.height * 0.75), d = document.elementFromPoint(x, ty);
+    return { x, y, inText: x > R.left && x < R.right && y > R.top && y < R.bottom, top: e && t.contains(e) ? 'TEXT' : e ? (e.id || String(e.className).split(' ')[0]) : 'none',
+      ty, dropIn: ty > 0 && ty < window.innerHeight, dropOwn: !!d?.closest('#tBelow'), dropWho: d ? String(d.id || d.className).slice(0, 40) : null }; });
+  expect({ inText: r.inText, inView: r.y > 0 && r.y < (await page.evaluate(() => window.innerHeight)) }, `[전제] 점 = 칸 B 글 사각형 안 · 창 안(y ${r.y} · 맨 위 ${r.top})`).toEqual({ inText: true, inView: true });
+  expect({ inView: r.dropIn, own: r.dropOwn }, `[전제] 놓는 점 = 아래 글 안 · 창 안(y ${r.ty} · 임자 ${r.dropWho})`).toEqual({ inView: true, own: true });
   return r;
 }
 async function drag(page, p) {
