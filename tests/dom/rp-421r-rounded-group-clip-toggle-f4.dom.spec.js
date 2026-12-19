@@ -72,7 +72,8 @@ test('K0 [축 명부 끔 칸] 반경 그룹 키 false = 안 자름', async ({ pa
 /* ── 덧(탑 · f7 까닭 = 패널 낡은 값 · 바탕 train fe2276c40) ──
  *   R5 반경 0 키 없는 그룹을 고름(R1 과 같은 고르기 길 · 단추 꺼짐 전제) → 고른 채 패널 Radius 칸(#ss-radius-num)에 진짜 입력 20 + Enter(다시 고름 없이)
  *      → 그림 = 자름(전제) · 단추 = 켬 표시 기대(낡은 값이면 꺼짐 = 빨) → 이어 단추 클릭 = 끔(false·visible) → ⌘Z 한 칸 = 키 없음·자름·켬
- *   R6 [지킴] 같은 장면 · 모서리 따로(#ss-corners 진짜 클릭 → #ss-radius-num-tl 20) → 단추 표시 = 그려진 값(지금 둘 다 안 자름·꺼짐)
+ *   (R7 캔버스 반경 손잡이 끌기 = 헤드리스에서 손잡이를 맞혀도 data-radius 가 안 바뀜(끄는 동안 0 · 실측) → 빈 전제 = 빼고 미카사3 실앱 대본이 근거)
+ *   R6 같은 장면 · 모서리 따로(#ss-corners 진짜 클릭 → #ss-radius-num-tl 20) → 한 반경과 같게 자름 + 단추 켬 · 끔 클릭 = false·안 자름(지디 뜻 바뀜 · 옛 지킴 «안 자름» 갈음)
  *      (모서리 손잡이 끌기는 그룹에서 반경을 안 바꿈 = 헤드리스 실측 · 손잡이 길은 빼고 corners 길로) */
 async function pickByClick(page) {
   /* 고름 = R1 과 같은 길(.selected + showFrameProperties) — 헤드리스에서 그룹 진짜 클릭은 그룹/섹션이 번갈아 골라짐(같은 좌표 실측) · selectBlock 은 그룹을 못 찾음 = 이 빨의 뜻(고른 뒤 낡은 패널) 밖이라 고르기만 앱 함수 · 반경 넣기·손잡이 끌기·단추·⌘Z 는 진짜 입력 */
@@ -101,17 +102,19 @@ test('R5 고른 채 패널 Radius 20 진짜 입력 → 단추 켬 표시 · 끔 
   expect({ key: s2.key, clips: CLIPS.includes(s2.ov), on: on2 }, 'R5 ★⌘Z 한 칸 = 키 없음·자름·켬').toEqual({ key: null, clips: true, on: true });
   expect(errs).toEqual([]);
 });
-test('R6 [지킴] 고른 채 모서리 따로(corners) 왼위 20 진짜 입력 → 단추 표시 = 그려진 값', async ({ page }) => {
+test('R6 고른 채 모서리 따로(corners) 왼위 20 진짜 입력 → 한 반경과 같게 자름·켬 · 끔 클릭 = false·안 자름', async ({ page }) => {
   const errs = await scene(page, 0);
   const p0 = await pickByClick(page);
   expect(p0, '[전제] 그룹 고름 · 꺼짐').toEqual({ sel: true, on: false });
   const cb = page.locator('#ss-corners'); await cb.scrollIntoViewIfNeeded(); await cb.click(); await raf(page);
   const tl = page.locator('#ss-radius-num-tl'); await tl.click(); await page.keyboard.press('Meta+a'); await page.keyboard.type('20'); await page.keyboard.press('Enter'); await raf(page);
-  const s0 = await st(page); const ds = await page.evaluate(() => { const g = document.getElementById('GR'); return { r: g.dataset.radius ?? null, tl: getComputedStyle(g).borderTopLeftRadius, keys: Object.keys(g.dataset).filter((k) => /radius/i.test(k)) }; }); const on0 = await onNow(page);
-  console.log('[R6]', JSON.stringify({ ds, s0, on0 }));
+  const s0 = await st(page); const ds = await page.evaluate(() => { const g = document.getElementById('GR'); return { r: g.dataset.radius ?? null, tl: getComputedStyle(g).borderTopLeftRadius }; }); const on0 = await onNow(page);
+  console.log('[R6a]', JSON.stringify({ ds, s0, on0 }));
   expect(ds.tl, '[전제] 모서리 따로 입력 먹음(왼위 20px)').toBe('20px');
-  /* 실측(fe2276c40): 모서리 따로만(data-radius 0 · radius-tl 20) = 그림 안 자름(CSS 모서리 규칙 키 = data-radius 만) · 단추 꺼짐 = 둘이 같음.
-     «모서리 따로 둥근 그룹도 잘라야 하나» 는 판 거리(탑에 한 줄) — 여기선 ★단추 표시 = 그려진 값(낡은 값 0)만 지킴 */
-  expect(on0, `R6 ★고른 채 모서리 따로 넣음 = 단추 표시가 그려진 값과 같음(overflow ${s0.ov})`).toBe(CLIPS.includes(s0.ov));
+  expect({ key: s0.key, clips: CLIPS.includes(s0.ov), on: on0 }, `R6 ★모서리 따로 둥근 키 없는 그룹 = 한 반경과 같게 자름 + 단추 켬(지디 · overflow ${s0.ov})`).toEqual({ key: null, clips: true, on: true });
+  const lab = page.locator('label:has(#ss-clip-toggle)'); await lab.scrollIntoViewIfNeeded(); await lab.click(); await raf(page);
+  const s1 = await st(page); const on1 = await onNow(page);
+  console.log('[R6b]', JSON.stringify({ s1, on1 }));
+  expect({ key: s1.key, ov: s1.ov, on: on1 }, 'R6 ★끔 클릭 = 키 false · 안 자름 · 꺼짐').toEqual({ key: 'false', ov: 'visible', on: false });
   expect(errs).toEqual([]);
 });
