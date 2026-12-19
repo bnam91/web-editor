@@ -16,7 +16,7 @@
  * ⚠️_systemFontsList 는 «모듈 수준» 캐시다 — 이 파일을 import 한 모든 패널이 공유한다.
  *   queryLocalFonts 는 퍼미션 프롬프트를 띄울 수 있어서 한 번만 부르는 게 맞다.
  */
-import { _pushRecentFont, _fontDisplayName, _fontKey, fontChain } from './prop-text-utils.js';
+import { _pushRecentFont, _fontDisplayName, _fontKey, fontChain, FONT_DEFAULT_LABEL } from './prop-text-utils.js';
 import { escHtml } from './_helpers.js';
 
 let _systemFontsList = [];
@@ -52,7 +52,7 @@ export function wireFontPicker({ root, p, getCurrent, onPick }) {
   //   OS 기본 글꼴로 떨어지는 걸 막는다. serif 2종(Noto Serif KR·Playfair)은 제외(sans로 뒤집히니까).
   //   generic 3종과 '기본 (시스템)'은 사용자가 «시스템 글꼴»을 고른 것이므로 손대지 않는다.
   const _FP_STATIC = [
-    { value: '', label: '기본 (시스템)', group: 'base' },
+    { value: '', label: FONT_DEFAULT_LABEL, group: 'base' },
     { value: fontChain('Pretendard'),      label: 'Pretendard',       group: 'korean' },
     { value: fontChain('Noto Sans KR'),    label: 'Noto Sans KR',     group: 'korean' },
     { value: fontChain('Noto Serif KR'),   label: 'Noto Serif KR',    group: 'korean' },
@@ -191,7 +191,7 @@ export function wireFontPicker({ root, p, getCurrent, onPick }) {
       onPick(rawVal);
       _pushRecentFont(rawVal);
       window.pushHistory?.();   // push-after(0.9.14 97행) — onPick 이 기록을 안 하는 배선(txt)도 이 한 번으로 칸을 갖는다
-      _fpNameEl.textContent = rawVal ? _fontDisplayName(rawVal) : '기본 (시스템)';
+      _fpNameEl.textContent = rawVal ? _fontDisplayName(rawVal) : FONT_DEFAULT_LABEL;
       _fpClose();
     }
   });
