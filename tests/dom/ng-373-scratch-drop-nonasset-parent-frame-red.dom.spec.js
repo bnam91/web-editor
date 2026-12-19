@@ -92,7 +92,7 @@ async function scene(page, kind) {
 async function realDrop(page, s) {
   await page.mouse.move(s.ix, s.iy); await page.mouse.down();
   await page.mouse.move(s.ix - 10, s.iy + 6, { steps: 3 });
-  await page.mouse.move(s.x, s.y, { steps: 20 }); await page.mouse.move(s.x + 1, s.y);
+  await page.mouse.move(s.x, s.y, { steps: 20 }); await page.mouse.move(s.x, s.y + 1); await page.mouse.move(s.x, s.y);   /* 흔들기 = y 축만 · 놓는 점 = 정확히 그 점(옛 x+1 = 거터 가운데 1px 비낌 · ngopen 짚음 261219) */
   /* 장면 고침 6: 끌기 놓기는 «같은 타깃 위 머묾(아밍)» 뒤에만 커밋 — 빠른 끌기는 아밍 전 놓아 새 에셋 0(R1 3번 중 1 · 진단: 놓기 전 결정 = insert) → 가이드 뜰 때까지 기다린 뒤 놓음(고정 대기 0) */
   await expect.poll(() => page.evaluate(() => !!document.querySelector('.sp2c-insert-indicator, .sp2c-replace-target, .sp2c-section-target')), { message: '[전제] 놓기 전 가이드 뜸(아밍)', timeout: 5000 }).toBe(true);
   await page.mouse.up();
@@ -158,8 +158,8 @@ for (const kind of ['gridhost', 'bbg']) {
       expect({ inPad: p.inPad, onB: p.onB, topInG: p.topInG }, `[전제] 점 = 블럭 배경 틀 왼 패딩(호스트 왼쪽) · 칸 B 안 · 맨 위 = G 안 (${JSON.stringify(p)})`).toEqual({ inPad: true, onB: true, topInG: true });
       s.x = p.x; s.y = p.y;
     } else {
-      const g = await page.evaluate(({ oid, x, y }) => { const ks = [...document.getElementById(oid).children].filter((k) => window.isFrameGridCell(k)); return { inCell: ks.some((k) => { const b = k.getBoundingClientRect(); return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom; }), n: ks.length }; }, s);
-      expect(g, '[전제] 점 = 호스트 거터(칸 밖)').toEqual({ inCell: false, n: 2 });
+      const g = await page.evaluate(({ oid, x, y }) => { const ks = [...document.getElementById(oid).children].filter((k) => window.isFrameGridCell(k)).sort((a, b) => a.dataset.gc - b.dataset.gc), d = (k) => { const b = k.getBoundingClientRect(); return Math.hypot(Math.max(b.left - x, 0, x - b.right), Math.max(b.top - y, 0, y - b.bottom)); }; return { same: ks.length === 2 && Math.abs(d(ks[0]) - d(ks[1])) < 1, d0: d(ks[0]), d1: d(ks[1]), inCell: ks.some((k) => { const b = k.getBoundingClientRect(); return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom; }), n: ks.length }; }, s);
+      expect({ inCell: g.inCell, n: g.n, same: g.same }, `[전제] 점 = 호스트 거터(칸 밖) · 왼·오른 칸 거리 같음 (${g.d0} / ${g.d1})`).toEqual({ inCell: false, n: 2, same: true });
     }
     await markPre(page);
     await realDrop(page, s);
