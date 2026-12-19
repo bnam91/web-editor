@@ -296,6 +296,9 @@ const c206CardTypo = (pin, bad) => { if (pin.split(T206.old).length === 1 && pin
 /* ★표 덧(#409 · f4 0e0c8ba66 · f9 6e6ccee27 · 지디 «핀 표 덧 꼴» · f3 261220): 글꼴 고르개 빈 값 이름 «Default (system)» → «Default» — 10 txt-font-name · 31 cvb-title-font-name 핀 쪽 그 글만 옮김(그 밖 바이트 그대로)
    덤프 견줌(아이맥 ~/.gd-work/f3-0915-keep/g409/all.json · f9 bc0513c33) = 그 둘 + 59 sticker stk-xy-y(111↔223 · ×3 세 판 다 같음 = 흔들림 · 머지 탓 0)뿐 */
 const F409 = /(class="font-picker-current" id="(?:txt-font-name|cvb-title-font-name)">)Default \(system\)</;
+/* ★표 덧(#430 · f7 1cb07025f · 탑 261220 · f3): 31 card-cvb «Image ratio» 칸 인라인 font-size·height(var) 걷음(토큰 규칙 · 뜻 바뀜) — 핀 쪽 그 칸 style 만 옮김 */
+const F430 = /(id="cvb-img-ratio"[^>]*style="flex:1 1 0;min-width:0;)font-size:var\(--ui-fs-base\);height:var\(--ui-input-h\);"/;
+const c430Ratio = (nn, pin, bad) => { if (nn !== '31') return pin; if (!F430.test(pin)) { bad.push('31 #430 Image ratio 칸 옛 style 핀에 없음'); return pin; } return pin.replace(F430, (m, h) => `${h}"`); };
 const c409Default = (nn, pin) => (['10', '31'].includes(nn) ? pin.replace(F409, (m, h) => `${h}Default<`) : pin);   // 핀이 이미 «Default» 면 그대로
 const c5JokerRot = (pin, bad) => { if (pin.split(C5_ROT[0]).length === 1 && pin.split(C5_ROT[1]).length === 2) return pin;   // ★다시 핀 d1b34a78f — 핀이 이미 #176 readonly 꼴(한 번)이면 그대로 견줌
   const n = pin.split(C5_ROT[0]).length - 1; if (n !== 1) { bad.push(`56 C5 회전 짝 핀에 ${n} 번(1 이어야)`); return pin; } return pin.replace(C5_ROT[0], C5_ROT[1]); };
@@ -312,7 +315,7 @@ test('G2 기본 바이트 같음 — 범위 밖 · 409④ 셋 · Fill 없는 범
     }
     else if (CHG12777.includes(nn)) { const os = c409Default(nn, r.o.secs.join('\n')); if (r.a.secs.join('\n') !== os) bad.push(`${nn} 12777 밖 절 ${at(r.a.secs.join('\n'), os)}`); }   // #409 표 덧 = 10 글꼴 이름(위 c409Default)
     else if (FILL_SEC.includes(nn)) { if (r.a.outside !== r.o.outside) bad.push(`${nn} Fill 절 밖 ${at(r.a.outside, r.o.outside)}`); }
-    else { const o = c409Default(nn, nn === '56' ? c5JokerRot(r.o.panel, bad) : nn === '31' ? c206CardTypo(r.o.panel, bad) : r.o.panel); if (r.a.panel !== o) bad.push(`${nn} ${r.name} 패널 ${at(r.a.panel, o)}`); } }
+    else { const o = c430Ratio(nn, c409Default(nn, nn === '56' ? c5JokerRot(r.o.panel, bad) : nn === '31' ? c206CardTypo(r.o.panel, bad) : r.o.panel), bad); if (r.a.panel !== o) bad.push(`${nn} ${r.name} 패널 ${at(r.a.panel, o)}`); } }
   bad.forEach((x) => console.log('  [G2] ' + x));
   expect(bad, '[지킴] 옵트인 밖 바이트').toEqual([]);
 });
