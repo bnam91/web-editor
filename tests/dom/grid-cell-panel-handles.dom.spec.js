@@ -1582,7 +1582,8 @@ test('G1 ★기준선 골든이 있고, 그 골든이 «이 나무의 기준선�
 /* ★기대 바뀜(0.9.14.1 · 현빈 15545~15551 · 지디 G2 판 · 탑 261214) — Position «안의 블럭 기준» 정렬 6 + «글자 정렬도 같이» → «나/자식» 토글 둘 + «Also align text»(정렬 줄 하나)
  *   = 패널 −77px · 컨트롤 112→108 · 근거 srv SHARD1-RECHECK-cf09badea-f6.md G2 절(인텔 g2ids-ffb3db993/cf09badea · aria·title 1:1) · 골든(grid-panel-golden.json) 손 0
  *   양성대조 훅(시험용 · 평소 무관): HF_G2_MUT=dropToggle → «안의 블럭 정렬» 토글 하나 뺀 판 = 빨 */
-const HF0914_G2 = { shrink: '줄었다(-77px) · 컨트롤 112→108', pos: ["Ignore Auto Layout","Collapse position","Left — section","Center — section","Right — section","Top — section","Middle — section","Bottom — section","Align this block within the section","Align child blocks inside","Also align text","X position","Y position"] };   // ★기대 바뀜(hf→train 9253677cf · 탑 261215 · f4) — 같은 13 칸 같은 차례 · 글만 train 영어(P13 c36ed65dc) + 토글 TV32·TV33 · 옛 목록 = git 9253677cf
+/* ★기대 바뀜(#302 · 머지 dbfc17612 · typo 275c69dc5 · 탑 261219 · f7 전수 가름) — 정렬 대상 «나/자식» 단추 둘 → 자식 단추 하나 on/off = 컨트롤 −1(108→107) · 높이 −77px 그대로 */
+const HF0914_G2 = { shrink: '줄었다(-77px) · 컨트롤 112→107', pos: ["Ignore Auto Layout","Collapse position","Left — section","Center — section","Right — section","Top — section","Middle — section","Bottom — section","Align child blocks inside","Also align text","X position","Y position"] };   // ★기대 바뀜(hf→train 9253677cf · 탑 261215 · f4) — 같은 13 칸 같은 차례 · 글만 train 영어(P13 c36ed65dc) + 토글 TV32·TV33 · 옛 목록 = git 9253677cf
 test('G2 ★델타 — 순증·줄바 밀림·가로 잘림·색칸 폭이 기준선보다 나빠지지 않았다', async ({ page }) => {
   test.skip(!fs.existsSync(GOLDEN_PATH), '골든이 아직 없다 — G1 을 먼저 돌려라');
   const errs = await boot(page);
@@ -1607,7 +1608,7 @@ test('G2 ★델타 — 순증·줄바 밀림·가로 잘림·색칸 폭이 기�
   expect(d('scrollHeight') < 0 ? `줄었다(${d('scrollHeight')}px) · 컨트롤 ${g.controlN}→${now.controlN}` : '',
     `★패널이 «줄었다». 좋아진 게 아니라 «절이 하나 안 떴을» 수 있다 — 무엇이 빠졌는지 먼저 세라.\n${report}`).toBe(HF0914_G2.shrink);   // ★기대 바뀜(0.9.14.1) — 옛 ''(줄음 0) → 정렬 줄 합침 몫만(−77px · −4)
   const pos = await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-section[data-sec="position"] :is(input,select,textarea,button)')].map((e) => e.getAttribute('aria-label') || e.getAttribute('title') || ''));
-  expect(pos, '★Position 칸 글 = 0.9.14.1 꼴(섹션 기준 6 그대로 + «나/자식» 토글 둘 + «Also align text» · 그 밖 무변)').toEqual(HF0914_G2.pos);
+  expect(pos, '★Position 칸 글 = 0.9.14.1 꼴(섹션 기준 6 그대로 + #302 «안의 블럭 정렬» 토글 하나(옛 나/자식 둘) + «Also align text» · 그 밖 무변)').toEqual(HF0914_G2.pos);
 
   /* ⑴-전 ★못 잰 것이 «통과»로 새지 않게. 오늘 이 자가 정확히 그렇게 거짓 통과했다.
      닻이 사라지면 Δ 가 «-829» 같은 큰 음수가 되어 「안 밀렸다」를 공짜로 만족시킨다. */
