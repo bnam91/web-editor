@@ -13,6 +13,7 @@ async function bytesSame(page) {
   await raf(page);
   return page.evaluate((a) => { window.deselectAll(); return a === window.serializeProject(); }, s0);
 }
+test.use({ deviceScaleFactor: 2 });   /* v5(261219): 미카사 = 레티나(dpr 2) 191% · 헤드리스 dpr 1 = 맞닿는 줄 231 고름(v4 판 rise 0) */
 test('#239 말풍선 줌 191% — 꼬리·몸 맞닿는 줄 밝은 실금 0', async ({ page }) => {
   const errs = await openBlock(page, "addSpeechBubbleBlock('left')", 'text-block'); await raf(page);
   await page.evaluate(() => window.applyZoom(100)); await waitZoomSettled(page, 100).catch(() => {});   /* v3(261219 · 인텔 바탕 판 바이트 빨): 처음 줌이 100 아니면 저장 비교가 줌 탓으로 갈림 → 같은 줌에서 앞뒤 잼 */
@@ -29,11 +30,11 @@ test('#239 말풍선 줌 191% — 꼬리·몸 맞닿는 줄 밝은 실금 0', as
      잼 = 꼬리 가운데 열 · 몸 아래 끝 ↔ 꼬리 윗변 맞닿는 줄(±2) 밝기 최대가 위(몸)·아래(꼬리) 3줄 떨어진 밝기보다 큼 = 실금 · [대조] 몸 안 한 열(같은 높이 띠)은 고름 */
   const geo = await page.evaluate(() => { const b = window.__gT, t = b.querySelector('.tb-bubble-tail').getBoundingClientRect(), y = b.querySelector('.tb-bubble').getBoundingClientRect();
     const seam = Math.abs(t.top - y.bottom) < Math.abs(t.bottom - y.top) ? y.bottom : y.top;   /* 꼬리가 몸 아래(보통) or 위 */
-    return { tx: t.left + t.width / 2, bx: y.left + Math.min(8, y.width / 4), seam, dpr: window.devicePixelRatio || 1 }; });
+    return { tx: t.left + t.width / 2, bx: y.left + 6, by: y.top + y.height / 2, seam, dpr: window.devicePixelRatio || 1 }; });
   const lum = async (x, yc) => { const clip = { x: Math.round(x), y: Math.round(yc) - 8, width: 1, height: 16 }; const buf = await page.screenshot({ clip });
     return page.evaluate(async (b64) => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
       const d = g.getImageData(Math.floor(im.width / 2), 0, 1, im.height).data, out = []; for (let k = 0; k < im.height; k++) out.push(Math.round((d[k * 4] + d[k * 4 + 1] + d[k * 4 + 2]) / 3)); return out; }, buf.toString('base64')); };
-  const col = await lum(geo.tx, geo.seam), ctl = await lum(geo.bx, geo.seam - 12);
+  const col = await lum(geo.tx, geo.seam), ctl = await lum(geo.bx, geo.by);   /* v5: [대조] 몸 왼 안쪽 6px · 높이 가운데 열(글 없음 · v4 = 왼끝+8 · 맞닿는 줄 −12 → 몸 밖 흰 바탕 섞임 = 대조 빨) */
   const mid = Math.round(col.length / 2), win = [mid - 2 * geo.dpr, mid + 2 * geo.dpr].map(Math.round);
   let pk = win[0]; for (let k = win[0]; k <= win[1]; k++) if (col[k] > col[pk]) pk = k;
   const off = Math.round(3 * geo.dpr), up = col[Math.max(0, pk - off)], dn = col[Math.min(col.length - 1, pk + off)];
