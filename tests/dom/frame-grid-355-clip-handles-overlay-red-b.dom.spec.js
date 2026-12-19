@@ -147,9 +147,9 @@ test('K2 [대조] 자름 끔 · 넘친 에셋 고름 = 넘친 몫 보임 · 손�
   expect({ overflowVisible: /visible/.test(o.overflow), handlesAll: h.n >= 4 && h.seen === h.n }, `K2 (틀 overflow ${o.overflow} · 맨 위 ${o.who} = 기록만)`).toEqual({ overflowVisible: true, handlesAll: true });
   expect(s.errs).toEqual([]);
 });
-/* #355 덧(탑-b 판 261219 · #110 켬 칸도 같은 꼴 · intel-탑-b-ngopen · 고침 9860486dc · 바탕 8bbddb73b 에서 빨)
- *   R2 블럭 배경 없음 · 칸 Clip content 켬(data-clip-content true) · 칸보다 넓은 에셋 고른 동안 = 칸 자름 그대로 · 크기 손잡이 전부 보임 · 고름 테두리 = overlay 상자 */
-test('R2 ★#110 켬 칸 · 넘친 에셋 고른 동안 = 칸 자름 그대로 · 손잡이 전부 보임 · 고름 테두리 overlay', async ({ page }) => {
+/* #355 덧(탑-b 판 261219 · #110 켬 칸도 같은 꼴 · intel-탑-b-ngopen) — ★지킴(빨 아님): 8bbddb73b 에서도 초 · 고름 테두리 = 원래 overlay svg.ss-sel-layer(50c67427e 까닭)
+ *   K3 블럭 배경 없음 · 칸 Clip content 켬(data-clip-content true) · 칸보다 넓은 에셋 고른 동안 = 칸 자름 그대로 · 크기 손잡이 전부 보임 · 고름 테두리 = overlay 상자 */
+test('K3 [지킴] #110 켬 칸 · 넘친 에셋 고른 동안 = 칸 자름 그대로 · 손잡이 전부 보임 · 고름 테두리 overlay', async ({ page }) => {
   const s = await scene(page);
   await page.evaluate(() => { const a = document.getElementById('aEdge'), k = a.closest('[data-grid-cell]'); k.dataset.clipContent = 'true'; a.style.maxWidth = 'none'; a.style.width = Math.round(k.offsetWidth + 120) + 'px'; window.clearHistory?.(); window.pushHistory?.(); });
   await settle(page);
@@ -157,6 +157,6 @@ test('R2 ★#110 켬 칸 · 넘친 에셋 고른 동안 = 칸 자름 그대로 �
   await pickEdge(page);
   const ov = await page.evaluate(() => getComputedStyle(document.getElementById('aEdge').closest('[data-grid-cell]')).overflowX);
   const h = await handles(page), box = await ovBox(page);
-  expect({ clipped: ov !== 'visible', handlesAll: h.n >= 4 && h.seen === h.n, overlayBox: box }, `★R2 (칸 overflow ${ov})`).toEqual({ clipped: true, handlesAll: true, overlayBox: true });
+  expect({ clipped: ov !== 'visible', handlesAll: h.n >= 4 && h.seen === h.n, overlayBox: box }, `K3 (칸 overflow ${ov})`).toEqual({ clipped: true, handlesAll: true, overlayBox: true });
   expect(s.errs).toEqual([]);
 });
