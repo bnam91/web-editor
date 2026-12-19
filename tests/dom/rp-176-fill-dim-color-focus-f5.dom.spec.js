@@ -189,7 +189,8 @@ test('#176 ⑦ 단순 카드 아이콘 Fill hex(Transparent = 흐림)', async ({
   const id = await card(page, ICON);
   await toTabOf(page, '#cvb-iconbg-transparent-btn'); await page.locator('#cvb-iconbg-transparent-btn').click(); await raf(page);
   expect(await page.evaluate(() => document.getElementById('cvb-iconbg-hex')?.getAttribute('aria-disabled')), '[전제] ⑦ Transparent 누름 = hex 흐림').toBe('true');
-  await dimCheck(page, '⑦', '#cvb-iconbg-hex', () => page.evaluate((i) => JSON.stringify({ ...document.getElementById(i).dataset }), id), typed('#12ab34'));
+  /* #293 지디 ⓑ(탑 판 261219): ⑦ 도 흐린 글 칸 = noFocus 꼴 · ★값 무변(칸·블럭) 단언은 그대로 = #402 빨(앞서 누른 Transparent 단추 초점 + Enter = 값 샘) */
+  await dimCheck(page, '⑦', '#cvb-iconbg-hex', () => page.evaluate((i) => JSON.stringify({ ...document.getElementById(i).dataset }), id), typed('#12ab34'), undefined, { noFocus: true });
   expect.soft(errs, errs.join(' | ')).toEqual([]);
 });
 
