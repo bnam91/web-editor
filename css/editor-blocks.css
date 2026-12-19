@@ -184,12 +184,7 @@
 .frame-block:has(> .sec-bg-proxy) {
   overflow: visible !important;
 }
-/* 255b 고침(지디 판 «편집 UI 는 잘리면 안 됨» · 티켓 번호 앞 샵 기호 뺌 = 토큰 래칫이 4자리 16진으로 색이라 셈) — 블럭 배경 틀(data-grid-bbg)이 자름 켜도 그 안 칸의 블럭을 고른 동안만 푼다(위 sec-bg-proxy 와 같은 길 · 같은 까닭:
-   블럭 크기 손잡이·고름 테두리가 블럭 «안»에 그려져 틀 밖으로 나간 만큼 잘림). 고름 풀면 다시 자름(내용만). 호스트·칸 고름은 안 풂 = 오버레이 상자(frame-grid.js _clipSelBoxes).
-   ⛔위 «켬» 규칙(!important · 같은 무게)보다 뒤에 둘 것. */
-.frame-block[data-grid-bbg="1"]:has([data-grid-cell] .selected) {
-  overflow: visible !important;
-}
+/* 355(지디 범위 · Figma 꼴 · 번호 앞 샵 뺌 = 토큰 래칫 색 셈) — 옛 255b «블럭 배경 틀 안 블럭 고른 동안 자름 풂» 규칙 걷음: 고른 동안도 내용은 잘린 채 · 손잡이·고름 테두리만 overlay(frame-grid.js _clipSelBoxes · 칸 안 블럭까지) */
 /* ★오버레이(플로팅) 텍스트 z-index(2026-09-16, 현빈 실측 — "오버레이 텍스트를 클릭하려고
    해도 쉽게 잘 안 된다"). position:absolute만 있고 z-index가 없어(기본 auto) 섹션 본문
    흐름 콘텐츠(.tb-body 등)와 겹치면 DOM 순서에 따라 오버레이가 «아래로» 깔릴 수 있었다 —

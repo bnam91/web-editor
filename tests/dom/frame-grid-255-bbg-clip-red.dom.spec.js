@@ -3,7 +3,7 @@
  *   지디 판: #255 = 그리드 크기 손잡이로 넓힐 때 · #326 옵션 = 바깥 틀(data-grid-bbg) 표준 Clip content(data-clip-content) 다시 씀 · 새 저장 키 0
  *   지금: 켤 때 틀 clipContent 'false'(frame-grid.js:573 · 호스트 넘친 글 안 자르게) → 넓힌 그리드가 배경 밖으로 그대로 나감
  *   엔드슬롯 찾기 = #ss-grid-bbg-toggle 와 같은 줄(.prop-row) 안 켜기·끄기 단추 말고 다른 누를 것([aria-pressed] · 체크칸 · 단추) — 글·모양은 안 잼(지디 판: 꼴 = 앱 엔드슬롯 꼴)
- *   K1 [대조 · 현상] 블럭 배경 켬(진짜 클릭) → 그리드 오른 변 손잡이(.ss-resize-handle.e) 진짜 끌기 +240 = 그리드 오른끝 > 배경 오른끝(#255 현상이 장면에서 남)
+ *   (장면 고침 · #252 뒤 = 틀을 px 로 좁힌 꼴로 차림 · widen 머리말) K1 [대조 · 현상] 블럭 배경 켬(진짜 클릭) → 그리드 오른 변 손잡이(.ss-resize-handle.e) 진짜 끌기 +240 = 그리드 오른끝 > 배경 오른끝(#255 현상이 장면에서 남)
  *   R1 켬 뒤 Component «블럭 배경» 줄에 엔드슬롯 있음 · 진짜 누름 = 틀 data-clip-content 'true'(새 키 0) · ⌘Z 한 번 = 'false'
  *   R2 엔드슬롯 켠 채 같은 끌기 = 배경 밖 그리드 안 보임(틀 overflow 자름 · 배경 오른끝 +8px 점 = 그리드 아님)
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 tests/dom/frame-grid-255-bbg-clip-red.dom.spec.js */
@@ -57,6 +57,10 @@ async function regrid(page, s) {
   expect(await page.evaluate((h) => window._activeFrame?.id === h, s.host), '[전제] 그리드 고름(손잡이 = 그리드 것)').toBe(true);
 }
 async function widen(page, s, dx = 240) {
+  /* 장면 고침(ng d69a96863 #252 뒤): 틀 안 그리드 손잡이 상한 = 틀 «부모» 안쪽 − 틀 패딩 → 틀이 제 자리 폭이면 그리드 못 넘음(첫 판 949 < 964).
+     #252 shortcut 이 남긴 넘는 꼴 «틀 폭을 px 로 좁힌 꼴» 로 차림 = 틀 style.width = 지금 폭 − 240(레이아웃 px · 앱 함수 차림) · 끌기는 그대로 진짜 손잡이 */
+  await page.evaluate((h) => { const w = document.getElementById(h).parentElement; w.style.width = (w.offsetWidth - 240) + 'px'; window.rebindAll?.({ preserveHistory: true }); }, s.host);
+  await settle(page);
   await regrid(page, s);
   const h = await waitStableRect(page, '#ss-handles-overlay .ss-resize-handle.e');
   await page.mouse.move(h.cx, h.cy); await page.mouse.down(); await page.mouse.move(h.cx + dx / 2, h.cy, { steps: 5 }); await page.mouse.move(h.cx + dx, h.cy, { steps: 8 }); await page.mouse.up(); await frames2(page); await settle(page);

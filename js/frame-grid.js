@@ -1071,7 +1071,8 @@ export function frameGridHandlesPosition(overlay, host) {
 
 /* #255b(지디 판 · 자름 = 내용만) — 블럭 배경 틀이 자르면 그 안 고름 테두리(호스트·칸 .selected · 고른 칸 PICK = 제 outline)가 틀 밖에서 잘린다
    → 틀 밖으로 나간 것만 같은 꼴 테두리를 오버레이 층(.fg-clip-sel)에 그림 · 틀 안이면 제 outline 그대로(겹침 0) · 새 키 0
-   shortcut: 호스트 고름 때 칸 경계 점선(12690)·칸 안 블럭 고름 테두리는 안 옮김 — 잘림 보이면 같은 길로 넓힘 */
+   shortcut: 호스트 고름 때 칸 경계 점선(12690)은 안 옮김 — 잘림 보이면 같은 길로 넓힘
+   355 — 칸 안 «블럭» 고름 테두리는 여기 몫 아님: 오버레이 svg.ss-sel-layer(path.ss-sel-path)가 이미 그림(틀·칸 자름에 안 잘림 · 헤드리스 실측 261219) */
 function _clipSelBoxes(overlay, host) {
   overlay.querySelectorAll('.fg-clip-sel').forEach((e) => e.remove());
   const w = host.parentElement;

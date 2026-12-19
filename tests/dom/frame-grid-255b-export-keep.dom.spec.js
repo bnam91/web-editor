@@ -1,5 +1,5 @@
 /* frame-grid-255b-export-keep.dom.spec.js — #255b 지킴(지디 261217 · intel-탑-b-245 · 앱 고침 css :has 고름 풂 뒤)
- *   G1 자름 켬 · 칸 안 에셋 고른 «동안» = 캔버스 틀 overflow visible(편집 UI) 이지만
+ *   G1 자름 켬 · 칸 안 에셋 고른 «동안» = 캔버스 틀 overflow clip(기대 바뀜 · #355 뜻 · 옛 visible) 이고
  *      저장(serializeProject) · Figma JSON(buildFigmaExportJSON · meta.exportedAt 만 뺌) = 고름 풂 뒤와 바이트 같음 · 저장 글에 data-clip-content="true" · PNG 클론 틀 overflow = clip(고름 클래스 안 남음)
  *   K1 [대조] 자름 끔 = 고른 동안·푼 뒤 둘 다 data-clip-content false · computed visible(frame-clip-axis-roster R2 끔 쪽 칸)
  *   장면·고름 = frame-grid-255b-clip-handles-red 그대로(진짜 클릭) · 고정 대기 0
@@ -54,11 +54,6 @@ async function regrid(page, s) {
   for (let n = 0; n < 3; n++) { if (await page.evaluate((h) => window._activeFrame?.id === h, s.host)) break; await page.mouse.click(k.cx, k.cy); await frames2(page); }
   expect(await page.evaluate((h) => window._activeFrame?.id === h, s.host), '[전제] 그리드 고름(손잡이 = 그리드 것)').toBe(true);
 }
-async function widen(page, s, dx = 240) {
-  await regrid(page, s);
-  const h = await waitStableRect(page, '#ss-handles-overlay .ss-resize-handle.e');
-  await page.mouse.move(h.cx, h.cy); await page.mouse.down(); await page.mouse.move(h.cx + dx / 2, h.cy, { steps: 5 }); await page.mouse.move(h.cx + dx, h.cy, { steps: 8 }); await page.mouse.up(); await frames2(page); await settle(page);
-}
 const geo = (page, s, wid) => page.evaluate(({ host, wid }) => { const h = document.getElementById(host).getBoundingClientRect(), w = document.getElementById(wid), wr = w.getBoundingClientRect();
   const x = wr.right + 8, y = h.top + h.height / 2, at = document.elementFromPoint(x, y);
   return { hostR: h.right, wrapR: wr.right, clip: w.dataset.clipContent, overflow: getComputedStyle(w).overflowX, seenOutside: !!(at && document.getElementById(host).contains(at)) }; }, { host: s.host, wid });
@@ -75,16 +70,19 @@ async function build(page, clipOn) {
     await compClick(page, endslot(page).first());
     expect(await page.evaluate((w) => document.getElementById(w).dataset.clipContent, wid), '[전제] 자름 켬').toBe('true');
   }
-  await widen(page, s, 60);
+  /* 넘침 차림(장면 고침 · ng d69a96863 #252 뒤 = 틀 안 그리드 손잡이 넓히기는 틀 안쪽 폭 상한 → 틀 못 넘음 · 옛 widen +60 꼴 945 < 964 로 전제 빨)
+     = 에셋 폭 제 칸 + 120(앱 손잡이와 같은 키 style.width px) · frame-grid-355-clip-handles-overlay-red-b 장면 그대로 */
+  await page.evaluate(() => { const a = document.getElementById('aEdge'), k = a.closest('[data-grid-cell]'); a.style.maxWidth = 'none'; a.style.width = Math.round(k.getBoundingClientRect().width / (() => { const sc = document.getElementById('canvas-scaler'); return sc ? sc.getBoundingClientRect().width / sc.offsetWidth : 1; })() + 120) + 'px'; window.rebindAll?.({ preserveHistory: true }); });
+  await settle(page);
   const edge = await page.evaluate((w) => { const a = document.getElementById('aEdge').getBoundingClientRect(), r = document.getElementById(w).getBoundingClientRect(); return { aR: a.right, wR: r.right }; }, wid);
-  expect(edge.aR >= edge.wR - 2, `[전제] aEdge 오른끝 ${edge.aR} 이 틀 오른끝 ${edge.wR} 에 닿음/넘음`).toBe(true);
+  expect(edge.aR > edge.wR + 8, `[전제] aEdge 오른끝 ${edge.aR} 이 틀 오른끝 ${edge.wR} 밖으로 넘침(>8)`).toBe(true);
   return { s, wid };
 }
 async function pickEdge(page) {
   await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; }); await frames2(page);
   for (let n = 0; n < 4; n++) {
     if (await page.evaluate(() => document.getElementById('aEdge').classList.contains('selected'))) break;
-    const p = await page.evaluate(() => { const r = document.getElementById('aEdge').getBoundingClientRect(); return { x: r.left + 20, y: r.top + r.height / 2 }; });   // 왼쪽 안(틀 안에 보이는 몫)
+    const p = await page.evaluate(() => { const a = document.getElementById('aEdge'), r = a.getBoundingClientRect(), k = a.closest('[data-grid-cell]').getBoundingClientRect(); return { x: Math.max(r.left, k.left) + 20, y: r.top + r.height / 2 }; });   // 칸 안에 보이는 에셋 몫(넓힌 에셋 = 칸 밖으로 넘침 · 355 꼴)   // 왼쪽 안(틀 안에 보이는 몫)
     await page.mouse.click(p.x, p.y); await frames2(page);
   }
   expect(await page.evaluate(() => document.getElementById('aEdge').classList.contains('selected')), '[전제] aEdge 고름(진짜 클릭)').toBe(true);
@@ -132,6 +130,6 @@ test('G1 ★자름 켬 · 칸 안 블럭 고른 동안 = 저장·Figma·PNG 클�
   const clipKey = /data-clip-content=\\"true\\"/.test(a.sv);
   console.log('#255b G1', JSON.stringify({ live: [a.live, b.live], png: [a.ov, a.sel], sv: a.sv === b.sv, fj: a.fj === b.fj, clipKey }));
   expect({ liveSel: a.live, liveOff: b.live, sv: a.sv === b.sv, fj: a.fj === b.fj, clipKey, pngOv: a.ov, pngSel: a.sel }, 'G1')
-    .toEqual({ liveSel: 'visible', liveOff: 'clip', sv: true, fj: true, clipKey: true, pngOv: 'clip', pngSel: 0 });
+    .toEqual({ liveSel: 'clip', liveOff: 'clip',   /* 기대 바뀜 · #355 뜻(고른 동안도 자름 · 옛 visible) */ sv: true, fj: true, clipKey: true, pngOv: 'clip', pngSel: 0 });
   expect(s.errs).toEqual([]);
 });
