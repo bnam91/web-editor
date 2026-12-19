@@ -2192,7 +2192,7 @@ function _insertPastedSection(el, refSection) {
   bindSectionOrder(el);
   bindSectionDrag(el);
   bindSectionDropZone(el);
-  window._ensureMemoButton?.(el); window._ensureProtectionButton?.(el);   // OTHER-SINKS-01 — 정리기가 걷은 툴바 onclick 다시 걸기(rebindAll 처럼)
+  window._ensureMemoButton?.(el); window._ensureProtectionButton?.(el); window.bindVariationToolbarBtn?.(el);   // #324 회귀 — 툴바가 저장·클립보드 글에 안 실리므로 A/B 단추도 여기서 다시 세움(rebindAll·section-merge 와 같은 차례)   // OTHER-SINKS-01 — 정리기가 걷은 툴바 onclick 다시 걸기(rebindAll 처럼)
   _bindPastedEl(el);
   el.addEventListener('click', e2 => { e2.stopPropagation(); selectSectionWithModifier(el, e2); });
   return { el, spl: _spl };
