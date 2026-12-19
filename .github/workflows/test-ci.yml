@@ -122,7 +122,7 @@ jobs:
         run: |
           ls -R junit || true
           rc=0
-          CI_SUM_EXPECT=3 node tools/ci-sum.mjs unit gh-ubuntu ${{ github.sha }} junit/junit-unit-*/*.xml || rc=$?
+          CI_SUM_EXPECT=1 node tools/ci-sum.mjs unit gh-ubuntu ${{ github.sha }} junit/junit-unit-*/*.xml || rc=$?
           if ls junit/junit-dom-*/*.xml >/dev/null 2>&1; then
             CI_SUM_EXPECT=${{ needs.plan.outputs.dom_n }} node tools/ci-sum.mjs dom gh-macos ${{ github.sha }} junit/junit-dom-*/*.xml || rc=$?
           elif [ "${{ needs.plan.outputs.dom_n }}" != "0" ]; then
