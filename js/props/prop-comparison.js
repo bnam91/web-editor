@@ -164,7 +164,7 @@ export function showComparisonProperties(block) {
       <div id="cmp-cell-section">
         <div class="prop-row"><span class="prop-label">${_cellRows.length === 1 ? 'Cell' : 'Cells'} · ${_cellRows.length}</span></div>
         <div class="prop-row"><button id="cmp-cell-img-add" class="prop-btn-full">${_allImg && _cellRows.length === 1 ? 'Replace image…' : _cellRows.length === 1 ? 'Add image…' : 'Make image cells'}</button></div>
-        <div class="prop-row"><button id="cmp-cell-img-del" class="prop-btn-full"${_anyImg ? '' : ' disabled'}>Remove image</button></div>
+        <div class="prop-row"><button id="cmp-cell-img-del" class="prop-btn-full"${_anyImg ? '' : ' disabled'}>${_cellRows.length === 1 ? 'Make text cell' : 'Make text cells'}</button></div>
         ${_capOk ? '<div class="prop-row"><button id="cmp-cell-cap" class="prop-btn-full">Add caption</button></div>' : ''}
       </div>` : '';
   /* ══ B안 B2 — 칸 판(고른 칸 1개 이상): Typography·Fill 절 «내용»을 칸 판으로(절 순서·이름 무변 · 블럭만 고름 = 지금 패널 그대로).
