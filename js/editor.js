@@ -3657,6 +3657,7 @@ document.addEventListener('keydown', e => {
             m.style.top  = ny + 'px';
             m.dataset.offsetX = String(nx);
             m.dataset.offsetY = String(ny);
+            if (m.dataset.overlayBlock === 'true') window._overlaySecClip?.(m);   // 419행 — 떠 있는 것만 섹션 밖 크롭 다시(끌기 길과 같은 문 · 스티커는 제 --sec-clip 이라 거름)
           });
           const _m0 = _movers[0];
           /* 192 ⑤(미카사 9판) — 떠 있는 것은 패널 X/Y 를 공용 한 길로(도형·에셋·아이콘·벡터·프레임·표… · 옛 판은 txt-/lg- 칸만 고쳐 다시 골라야 바뀜) */

@@ -86,6 +86,7 @@ export function wirePositionSection({ tb }) {
       const el = tb.closest('.frame-block[data-text-frame="true"]') || tb;
       el.style.left = (parseInt(xNumber.value) || 0) + 'px';
       el.dataset.offsetX = xNumber.value;
+      window._overlaySecClip?.(el);   // 419행 — 떠 있는 글 섹션 밖 크롭도 새 자리로(끌기 길 _applyOverlayPos 와 같은 문 · 떠 있지 않으면 무동작)
       window.scheduleAutoSave?.();
     });
     xNumber.addEventListener('change', () => window.pushHistory?.());
@@ -95,6 +96,7 @@ export function wirePositionSection({ tb }) {
       const el = tb.closest('.frame-block[data-text-frame="true"]') || tb;
       el.style.top = (parseInt(yNumber.value) || 0) + 'px';
       el.dataset.offsetY = yNumber.value;
+      window._overlaySecClip?.(el);   // 419행 — 떠 있는 글 섹션 밖 크롭도 새 자리로(끌기 길 _applyOverlayPos 와 같은 문 · 떠 있지 않으면 무동작)
       window.scheduleAutoSave?.();
     });
     yNumber.addEventListener('change', () => window.pushHistory?.());
