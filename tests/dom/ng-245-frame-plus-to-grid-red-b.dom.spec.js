@@ -2,10 +2,23 @@
  *   원문: «스택모드에서 +버튼 누르면 새그리드 블럭 한 칸으로 처리해 새그리드화 · 프레임=1*1 시작 · 스택되면 +버튼 위아래 · 누르면 새그리드 2*1/2*2»
  *   시안 hub-0915/frame-stack-plus-ce05a5801.tgz(typo) — ＋ 꼴 = 앱 그리드 ＋ 그대로 · 자리 = 블럭 위·아래 끝
  *   ＋ 찾기 = 꼴 무관: 고른 프레임 가로 폭 안 · 위 끝 위(60px 안) / 아래 끝 아래(60px 안)에 보이는 «＋/+» 글 또는 .ln-add-btn·.fg-add·[aria-label*=추가] 누름 칸
- *   R1 Stack(흐름) 프레임(글·에셋 든) 고름 → 위·아래 ＋ 보임(title 에 «칸») → 아래 ＋ 진짜 누름 → 같은 자리 새 그리드 호스트 2×1(칸 1 = 원래 글·에셋 그대로 · 칸 2 빈)
+ *   R1 Stack(흐름) 프레임(글·에셋 든) 고름 → 위·아래 ＋ 보임(title 에 «칸») → 아래 ＋ 진짜 누름 → 같은 자리 새 그리드 호스트 2×1(칸 1 = 원래 글·에셋 그대로 · 칸 2 = 사본 ← 덧 ⑤)
  *   R2 그 뒤 새 그리드 제 ＋(.fg-add 행) 진짜 누름 = 칸 셋
- *   R3 Free(자유배치) 프레임 ＋(title 에 «그리드») → 원래 내용 통째 칸 1 안(칸 안 자리 그대로) + 빈 칸 하나
+ *   R3 Free(자유배치) 프레임 ＋(title 에 «그리드») → 원래 내용 통째 칸 1 안(칸 안 자리 그대로) + 칸 2 = 사본(덧 ⑤) → 덧 ⑥ 칸 1 = 내용 바로 · 화면 자리
  *   R4 R1 뒤 ⌘Z 한 번 = 바뀌기 전 저장본 바이트 같음 · R5 저장 → 다시 열기 = 새 그리드 호스트 꼴 · 새 data 키 0(새 그리드·옛 프레임 키 합 안)
+ *   ★현빈 피드백(탑-b 261220 · 뜻 바뀜): ＋ = 아래 + 우측 · 위 ＋ 없음 · 프레임 고른 순간부터 둘 다 보임 → 옛 «위 ＋ 보임» 단언 걷음(plusDown)
+ *   R6 Stack 프레임 고름 = 아래·우측 ＋ 둘 보임 · 위 ＋ 0
+ *   R7 Stack 프레임 우측 ＋ 진짜 클릭 = 같은 자리 새 그리드 1×2(칸 1 = 원래 내용 · 칸 2 = 사본 · 덧 ⑤) · ⌘Z 한 번 = 처음
+ *   R8 Free 프레임 우측 ＋ = 칸 1 감싼 틀 하나 · 칸 2 = 사본(오른쪽 · 덧 ⑤) · ⌘Z 한 번 = 처음(저장본 바이트 · draggable 뺌)
+ *   ★현빈 덧 ⑤(탑-b 261220 · 뜻 바뀜): ＋ = 빈 칸 아님 · 새 그리드 제 ＋ 처럼 옆 줄 복제(잣대 frame-grid.js _copyPrevTrack = 꾸밈 + 블럭 cloneNode · id 새로)
+ *     아래 ＋ = 2×1 칸 2 = 칸 1 사본 · 우측 ＋ = 1×2 칸 2 = 사본 · 사본 id 새로(원본과 겹침 0) · ⌘Z 한 번 = 처음 · 저장→다시 열기 그대로 → R1·R3·R7·R8 «빈 칸» 단언 걷고 «사본» 으로
+ *   ★현빈 덧 ⑥(탑-b 261220 · 뜻 바뀜): Free·Stack 출발 둘 다 ＋ 뒤 칸 1 깊이 같음(칸 → 내용 바로 · 투명 감싼 틀 0) · Free 자식 화면 자리 그대로 · ⌘Z 한 번 = 처음
+ *     → 옛 R3·R8 «칸 1 = 감싼 것 하나» 걷음 · 칸이 free 를 품는 꼴 이름은 ngopen 답 뒤(지금 = 깊이·화면 자리·⌘Z 만)
+ *   ★현빈 덧 ⑦(탑-b 261220): 두 출발(Free·Stack) × 아래·우측 ＋ — ＋ 앞 프레임 data-bg = ＋ 뒤 호스트 data-bg · 칸 둘 = 칠 없음(data-bg 없음/transparent) · 호스트 computed 배경색 앞·뒤 같음
+ *   R9 위 넷(Stack 아래 · Stack 우측 · Free 아래 · Free 우측) — 지금 Stack 출발 = 칸 둘에 #efefef 옮겨감(빨 기대)
+ *   ★지디 덧 ⑥b(탑-b 261220): Free 출발 ＋ 뒤 칸 free 행 = 옛 안 높이 px 고정
+ *   R10 Free 아래 ＋ 뒤 행 1 = 옛 안 높이 px · 그 행 손잡이(fg-gutter row 0) 진짜 끌기 +60 = 칸 높이 = 새 행 높이 · 자식 절대 좌표(style left/top) 그대로
+ *   R11 Free 아래 ＋ 로 복제된 행 2 = 행 1 과 같은 px
  *   대조(초) K1 ＋ 안 누름 = 옛 프레임 그대로(저장본 같음 · 새 그리드 아님) · K2 글 블럭 고름 = 그 블럭 위·아래 ＋ 0 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
@@ -21,14 +34,20 @@ async function scene(page, free) {   // 섹션 = [프레임(글 + 에셋)] · fr
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
     await window.addSection(); const sec = c.querySelector('.section-block'); window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
     window.addFrameBlock(free ? {} : { fullWidth: true }); const f = [...sec.querySelectorAll('.frame-block')].pop(); f.id = f.id || 'F245';
-    window.deselectAll(); window.selectSection(sec); f.classList.add('selected'); window._activeFrame = f;
+    window.deselectAll(); window.selectSection(sec); f.classList.add('selected'); window._activeFrame = f; window._enteredFrame = f;
+    const b0 = new Set(sec.querySelectorAll('.text-block, .asset-block'));
     window.addTextBlock('body'); window.addAssetBlock('small');
-    const kids = [...f.querySelectorAll(':scope > .text-block, :scope > .asset-block')]; kids.forEach((k, i) => { k.id = k.id || ('K245_' + i); });
+    /* 오브젝트로 고른 프레임 = 새 블럭이 «다음 형제»로 들어갈 수 있음(addTextBlock · #399 K2 같은 꼴) → 프레임 밖에 난 것은 단위째 프레임 안으로 · Free 장면이 빈 프레임이던 것 고침(×1: Free kids []) */
+    [...sec.querySelectorAll('.text-block, .asset-block')].filter((e) => !b0.has(e) && !f.contains(e)).forEach((e) => { let u = e; while (u.parentElement && u.parentElement !== f.parentElement) u = u.parentElement; if (u !== f) f.appendChild(u); });
+    if (free) { let y = 20; [...f.children].filter((k) => /-block\b/.test(k.className)).forEach((k) => { if (k.style.position !== 'absolute') { k.style.position = 'absolute'; k.style.left = '24px'; k.style.top = y + 'px'; } y += 120; }); }
+    window.rebindAll?.({ preserveHistory: true });
+    const kids = [...f.children].filter((k) => /-block\b/.test(k.className) && !k.classList.contains('frame-resize-handle')); kids.forEach((k, i) => { k.id = k.id || ('K245_' + i); });
     window.deselectAll(); window._activeFrame = null; window.clearHistory?.(); window.pushHistory?.();
     f.scrollIntoView({ block: 'center', behavior: 'instant' });
     return { f: f.id, kids: kids.map((k) => k.id), free: f.dataset.freeLayout === 'true' };
   }, free);
   await frames2(page);
+  expect(ids.kids.length, `[전제] 프레임 안 자식 있음(${free ? 'Free' : 'Stack'})`).toBeGreaterThan(0);
   return { errs, ...ids };
 }
 async function pick(page, id) {   // 진짜 클릭 — 안 고른 프레임 안 자식 누름 = 바깥 프레임부터 고름(피그마식) · 자식이 골라지면 Esc = 부모로 · 그다음 빈 구석
@@ -47,18 +66,28 @@ async function pick(page, id) {   // 진짜 클릭 — 안 고른 프레임 안 
   }
   expect(await sel(), `[전제] ${id} 고름`).toBe(true);
 }
-const plusNear = (page, id) => page.evaluate((id) => { const el = document.getElementById(id), R = el.getBoundingClientRect(), out = { top: [], bottom: [] };
+const plusNear = (page, id) => page.evaluate((id) => { const el = document.getElementById(id), R = el.getBoundingClientRect(), out = { top: [], bottom: [], right: [] };
   const cand = [...document.querySelectorAll('body *')].filter((e) => !el.contains(e) && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).pointerEvents !== 'none'
     && (e.matches('.ln-add-btn, .fg-add, [aria-label*="추가"]') || (e.children.length === 0 && /^[＋+]$/.test(e.textContent.trim()))));
   for (const e of cand) { const b = e.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2;
-    if (cx < R.left || cx > R.right) continue;
     const t = (e.closest('[title]')?.getAttribute('title') || e.getAttribute('aria-label') || '');
+    if (cy > R.top && cy < R.bottom && cx > R.right && cx < R.right + 60) { out.right.push({ x: cx, y: cy, title: t }); continue; }   // 현빈 피드백 — 우측 ＋
+    if (cx < R.left || cx > R.right) continue;
     if (cy < R.top && cy > R.top - 60) out.top.push({ x: cx, y: cy, title: t }); else if (cy > R.bottom && cy < R.bottom + 60) out.bottom.push({ x: cx, y: cy, title: t }); }
   return out; }, id);
 const hostAt = (page, secSel = '#canvas .section-block') => page.evaluate((s) => { const h = document.querySelector(s + ' .frame-block[data-layout="grid"]:not([data-grid-cell="true"])'); if (!h || !window.isFrameGridHost(h)) return null;
   const g = window.readFrameGrid(h); return { id: h.id, rows: g.rows.length, cols: g.cols.length, cells: g.cells.map((k) => ({ r: k.r, c: k.c, kids: [...k.el.children].filter((x) => /-block\b/.test(x.className)).map((x) => x.id) })).sort((a, b) => (a.r - b.r) || (a.c - b.c)) }; }, secSel);
 
-async function plusDown(page, s, want = '칸') {
+/* 칸 (r,c) 블럭 — 꼴(…-block)·글·id · 사본 견줌 = 꼴·글 같음 · id 겹침 0 · 빈 id 0 */
+const cellKids = (page, host, r, c) => page.evaluate(({ host, r, c }) => { const g = window.readFrameGrid(document.getElementById(host)), k = g.cells.find((x) => x.r === r && x.c === c);
+  return k ? [...k.el.children].filter((x) => /-block\b/.test(x.className)).map((x) => ({ id: x.id, type: (x.className.match(/\b[\w-]+-block\b/) || [''])[0], text: x.textContent.replace(/\s+/g, ' ').trim().slice(0, 40), ids: [x.id, ...[...x.querySelectorAll('[id]')].map((e) => e.id)] })) : null; }, { host, r, c });
+async function expectCopy(page, host, src, dst, what) {
+  const a = await cellKids(page, host, ...src), b = await cellKids(page, host, ...dst);
+  const ia = new Set((a || []).flatMap((x) => x.ids)), clash = (b || []).flatMap((x) => x.ids).filter((i) => !i || ia.has(i));
+  expect({ n: (b || []).length, same: JSON.stringify((b || []).map((x) => [x.type, x.text])) === JSON.stringify((a || []).map((x) => [x.type, x.text])), clash }, `★${what} 칸 2 = 칸 1 사본(꼴·글 같음 · id 새로) ${JSON.stringify({ a, b })}`)
+    .toEqual({ n: (a || []).length, same: true, clash: [] });
+}
+async function plusDown(page, s, want = '칸', which = 'bottom') {
   await pick(page, s.f);
   /* R3 흔들림 1/5(인텔 lb-245g): Free 프레임(높이 520) 아래 ＋ = y 1133(창 1200 · 아래 떠 있는 도구 줄 자리) → 누름이 ＋ 에 안 닿음 = 그리드 안 됨
      → 프레임 아래 끝을 창 60% 로 실제 굴림 그릇을 잰 만큼 굴림 · 굴림 없는 자리 굳음 · ＋ 다시 잼 · [전제] 누를 점 임자 = 그 ＋ */
@@ -69,17 +98,21 @@ async function plusDown(page, s, want = '칸') {
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return a === q(); }, s.f), { timeout: 3000 }).toBe(true);
   const p = await plusNear(page, s.f);
   console.log('#245 plus', s.f, JSON.stringify(p));
-  expect({ top: p.top.length > 0, bottom: p.bottom.length > 0, title: p.bottom.some((x) => x.title.includes(want)) }, `★고른 ${s.free ? 'Free' : 'Stack'} 프레임 위·아래 ＋ 보임 · title 에 «${want}»`).toEqual({ top: true, bottom: true, title: true });
-  const own = await page.evaluate(({ x, y, title }) => { const e = document.elementFromPoint(x, y); return { ok: !!e && (e.matches('.ln-add-btn, .fg-add, [aria-label*="추가"]') || e.closest('.ln-add-btn, .fg-add, [aria-label*="추가"]') != null || (e.closest('[title]')?.getAttribute('title') || '') === title), at: e ? String(e.id || e.className).slice(0, 40) : null }; }, p.bottom[0]);
-  expect(own.ok, `[전제] 아래 ＋ 누를 점 임자 = 그 ＋(${own.at} · y ${Math.round(p.bottom[0].y)})`).toBe(true);
-  await page.mouse.click(p.bottom[0].x, p.bottom[0].y); await frames2(page);
+  /* 위 ＋ 단언 걷음(현빈 피드백 · 위 ＋ 없음 = R6) — 누를 ＋(아래 · 우측) 보임만 */
+  if (which === 'bottom') expect({ bottom: p.bottom.length > 0, title: p.bottom.some((x) => x.title.includes(want)) }, `★고른 ${s.free ? 'Free' : 'Stack'} 프레임 아래 ＋ 보임 · title 에 «${want}»`).toEqual({ bottom: true, title: true });
+  else expect(p.right.length > 0, `★고른 ${s.free ? 'Free' : 'Stack'} 프레임 우측 ＋ 보임 ${JSON.stringify(p)}`).toBe(true);
+  const B = p[which][0];
+  const own = await page.evaluate(({ x, y, title }) => { const e = document.elementFromPoint(x, y); return { ok: !!e && (e.matches('.ln-add-btn, .fg-add, [aria-label*="추가"]') || e.closest('.ln-add-btn, .fg-add, [aria-label*="추가"]') != null || (e.closest('[title]')?.getAttribute('title') || '') === title), at: e ? String(e.id || e.className).slice(0, 40) : null }; }, B);
+  expect(own.ok, `[전제] ${which} ＋ 누를 점 임자 = 그 ＋(${own.at} · ${Math.round(B.x)},${Math.round(B.y)})`).toBe(true);
+  await page.mouse.click(B.x, B.y); await frames2(page);
 }
-test('R1 ★Stack 프레임(글·에셋) 아래 ＋ = 새 그리드 2×1 · 칸 1 = 원래 내용 · 칸 2 빈', async ({ page }) => {
+test('R1 ★Stack 프레임(글·에셋) 아래 ＋ = 새 그리드 2×1 · 칸 1 = 원래 내용 · 칸 2 = 사본', async ({ page }) => {
   const s = await scene(page, false);
   expect(s.free, '[전제] Stack(흐름) 프레임').toBe(false);
   await plusDown(page, s);
   const h = await hostAt(page);
-  expect(h && { rows: h.rows, cols: h.cols, cells: h.cells }, '★R1 = 2×1 · 칸 1 원래 글·에셋 · 칸 2 빈').toEqual({ rows: 2, cols: 1, cells: [{ r: 0, c: 0, kids: s.kids }, { r: 1, c: 0, kids: [] }] });
+  expect(h && { rows: h.rows, cols: h.cols, c1: h.cells.find((k) => k.r === 0 && k.c === 0)?.kids }, '★R1 = 2×1 · 칸 1 원래 글·에셋').toEqual({ rows: 2, cols: 1, c1: s.kids });
+  await expectCopy(page, h.id, [0, 0], [1, 0], 'R1 아래 ＋');   // 옛 «칸 2 빈» 걷음(현빈 덧 ⑤)
   expect(s.errs).toEqual([]);
 });
 test('R2 ★R1 뒤 새 그리드 제 ＋(.fg-add 행) 진짜 누름 = 칸 셋', async ({ page }) => {
@@ -94,15 +127,21 @@ test('R2 ★R1 뒤 새 그리드 제 ＋(.fg-add 행) 진짜 누름 = 칸 셋', 
   expect((await hostAt(page)).cells.length, '★R2 칸 셋').toBe(3);
   expect(s.errs).toEqual([]);
 });
-test('R3 ★Free 프레임 ＋(title «그리드») = 원래 내용 통째 칸 1 안 · 칸 안 자리 그대로 + 빈 칸 하나', async ({ page }) => {
+test('R3 ★Free 프레임 ＋(title «그리드») = 칸 1 → 원래 내용 바로(감싼 틀 0) · 화면 자리 그대로 · 칸 2 = 사본 · ⌘Z 한 번 = 처음', async ({ page }) => {
   const s = await scene(page, true);
   expect(s.free, '[전제] Free(자유배치) 프레임').toBe(true);
-  const pos0 = await page.evaluate(({ f, kids }) => { const F = document.getElementById(f).getBoundingClientRect(); return kids.map((id) => { const b = document.getElementById(id).getBoundingClientRect(); return [Math.round(b.left - F.left), Math.round(b.top - F.top)]; }); }, s);
+  const sv0 = await saved(page);
   await plusDown(page, s, '그리드');
-  const h = await hostAt(page);
-  expect(h && { n: h.cells.length, c1: h.cells[0].kids.length === 1 && h.cells[0].kids[0], empty: h.cells.filter((k) => !k.kids.length).length }, '★R3 칸 둘 · 칸 1 = 감싼 것 하나 · 빈 칸 하나').toMatchObject({ n: 2, empty: 1 });
-  const pos1 = await page.evaluate(({ c1, kids }) => { const C = document.getElementById(c1).getBoundingClientRect(); return kids.map((id) => { const b = document.getElementById(id).getBoundingClientRect(); return [Math.round(b.left - C.left), Math.round(b.top - C.top)]; }); }, { c1: h.cells[0].kids[0], kids: s.kids });
-  expect(pos1, '★R3 칸 1 안 자리 = 옛 프레임 안 자리').toEqual(pos0);
+  /* 화면 자리 = ＋ 누르기 직전(굴림 뒤) 자리 — plusDown 안 굴림 뒤 ＋ 누름 바로 앞에 잴 수 없어 누른 뒤 ⌘Z 로 되돌린 자리와도 견줌 */
+  const h = await hostAt(page); console.log('#245 R3', JSON.stringify(h));
+  expect(h && { n: h.cells.length, c1: h.cells.find((k) => k.r === 0 && k.c === 0)?.kids }, '★R3 칸 둘 · 칸 1 = 원래 내용 바로(감싼 틀 0 · 덧 ⑥)').toEqual({ n: 2, c1: s.kids });
+  const pos1 = await page.evaluate((kids) => kids.map((id) => { const b = document.getElementById(id).getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top)]; }), s.kids);
+  await expectCopy(page, h.id, [0, 0], [1, 0], 'R3 Free 아래 ＋');
+  await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z'); await frames2(page);
+  const noDrag = (t) => t.replace(/\sdraggable=\\?"[^"\\]*\\?"/g, '');
+  expect(noDrag(await saved(page)) === noDrag(sv0), '★R3 ⌘Z 한 번 = 옛 Free 프레임 바이트(draggable 뺌)').toBe(true);
+  const pos0 = await page.evaluate((kids) => kids.map((id) => { const b = document.getElementById(id).getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top)]; }), s.kids);
+  expect(pos1.map((p, i) => [Math.abs(p[0] - pos0[i][0]) <= 1, Math.abs(p[1] - pos0[i][1]) <= 1]), `★R3 Free 자식 화면 자리 그대로(＋ 뒤 ${JSON.stringify(pos1)} · 처음 ${JSON.stringify(pos0)})`).toEqual(s.kids.map(() => [true, true]));
   expect(s.errs).toEqual([]);
 });
 test('R4 ★R1 뒤 ⌘Z 한 번 = 바뀌기 전 저장본(바이트 같음)', async ({ page }) => {
@@ -122,11 +161,123 @@ test('R5 ★R1 뒤 저장 → 다시 열기 = 새 그리드 호스트 꼴 · 새
   expect(await hostAt(page), '★R5 앞 R1 = 새 그리드 됨').toBeTruthy();
   const ref = await page.evaluate(async () => { const sec = document.querySelector('#canvas .section-block'); window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
     const h = document.getElementById(window.addFrameGrid({ cols: 1, rows: 2 })); const k = new Set([...Object.keys(h.dataset), ...[...h.children].flatMap((c) => Object.keys(c.dataset))]); h.remove(); return [...k]; });
+  const before = await hostAt(page);
   await page.evaluate(async () => { window.deselectAll(); window._activeFrame = null; const o = window.serializeProject(); document.getElementById('canvas').innerHTML = ''; await window.applyProjectData(JSON.parse(o)); }); await frames2(page);
   const h = await hostAt(page);
+  expect(h && h.cells, '★R5 다시 열기 = 칸·사본 id 그대로(현빈 덧 ⑤)').toEqual(before.cells);
   const keys = h && await page.evaluate((id) => { const e = document.getElementById(id); return [...new Set([...Object.keys(e.dataset), ...[...e.children].flatMap((c) => Object.keys(c.dataset || {}))])]; }, h.id);
   const extra = keys ? keys.filter((k) => !ref.includes(k) && !k0.includes(k)) : null;
   expect({ host: !!h, extra }, `★R5 다시 열기 = 새 그리드 · 새 키 0(남는 키 ${JSON.stringify(extra)})`).toEqual({ host: true, extra: [] });
+  expect(s.errs).toEqual([]);
+});
+test('R6 ★Stack 프레임 고른 순간 = 아래·우측 ＋ 둘 보임 · 위 ＋ 0(현빈 피드백)', async ({ page }) => {
+  const s = await scene(page, false);
+  await pick(page, s.f);
+  const p = await plusNear(page, s.f); console.log('#245 R6 plus', JSON.stringify(p));
+  expect({ bottom: p.bottom.length > 0, right: p.right.length > 0, top: p.top.length }, `★R6 고른 순간 ＋ = 아래·우측 · 위 0 ${JSON.stringify(p)}`).toEqual({ bottom: true, right: true, top: 0 });
+  expect(s.errs).toEqual([]);
+});
+test('R7 ★Stack 프레임 우측 ＋ 진짜 클릭 = 같은 자리 새 그리드 1×2 · 칸 1 = 원래 내용 · 칸 2 = 사본 · ⌘Z 한 번 = 처음', async ({ page }) => {
+  const s = await scene(page, false);
+  await plusDown(page, s, '칸', 'right');
+  const h = await hostAt(page); console.log('#245 R7', JSON.stringify(h));
+  expect(h && { rows: h.rows, cols: h.cols, c1: h.cells.find((k) => k.r === 0 && k.c === 0)?.kids }, '★R7 = 1×2 · 칸 1 원래 글·에셋').toEqual({ rows: 1, cols: 2, c1: s.kids });
+  await expectCopy(page, h.id, [0, 0], [0, 1], 'R7 우측 ＋');
+  await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z'); await frames2(page);
+  expect(await hostAt(page), '★R7 ⌘Z 한 번 = 처음(새 그리드 아님)').toBeNull();
+  expect(s.errs).toEqual([]);
+});
+test('R8 ★Free 프레임 우측 ＋ = 칸 1 → 내용 바로 · 화면 자리 그대로 · 칸 2 = 사본 · ⌘Z 한 번 = 처음', async ({ page }) => {
+  const s = await scene(page, true);
+  expect(s.free, '[전제] Free(자유배치) 프레임').toBe(true);
+  const sv0 = await saved(page);
+  await plusDown(page, s, '', 'right');
+  const h = await hostAt(page); console.log('#245 R8', JSON.stringify(h));
+  expect(h && { rows: h.rows, cols: h.cols, c1: h.cells.find((k) => k.r === 0 && k.c === 0)?.kids }, '★R8 1×2 · 칸 1 = 원래 내용 바로(감싼 틀 0 · 덧 ⑥)').toEqual({ rows: 1, cols: 2, c1: s.kids });
+  const pos1 = await page.evaluate((kids) => kids.map((id) => { const b = document.getElementById(id).getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top)]; }), s.kids);
+  await expectCopy(page, h.id, [0, 0], [0, 1], 'R8 Free 우측 ＋');
+  await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z'); await frames2(page);
+  const noDrag = (t) => t.replace(/\sdraggable=\\?"[^"\\]*\\?"/g, '');
+  expect(noDrag(await saved(page)) === noDrag(sv0), '★R8 ⌘Z 한 번 = 옛 Free 프레임 바이트(draggable 뺌)').toBe(true);
+  const pos0 = await page.evaluate((kids) => kids.map((id) => { const b = document.getElementById(id).getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top)]; }), s.kids);
+  expect(pos1.map((p, i) => [Math.abs(p[0] - pos0[i][0]) <= 1, Math.abs(p[1] - pos0[i][1]) <= 1]), `★R8 Free 자식 화면 자리 그대로(＋ 뒤 ${JSON.stringify(pos1)} · 처음 ${JSON.stringify(pos0)})`).toEqual(s.kids.map(() => [true, true]));
+  expect(s.errs).toEqual([]);
+});
+const { rpTab, showComp } = require('./_comp-tab.js');
+async function paintPanel(page, id, hex) {
+  await pick(page, id); await rpTab(page, 'design');
+  const loc = page.locator('#panel-right #ss-bg-hex').first(); await loc.scrollIntoViewIfNeeded();
+  const b = await loc.boundingBox(); expect(b, '[전제] Fill 헥스 칸 보임').toBeTruthy();
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await page.keyboard.press('Meta+a'); await page.keyboard.type(hex); await page.keyboard.press('Enter'); await frames2(page);
+  const got = await page.evaluate((id) => { const e = document.getElementById(id); return { bg: e.dataset.bg ?? null, css: getComputedStyle(e).backgroundColor, inl: e.style.backgroundColor }; }, id);
+  expect(got.css, `[전제] 패널로 칠함 = 화면 색 #${hex}(${JSON.stringify(got)})`).toBe('rgb(239, 239, 239)');
+  await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; }); await frames2(page);
+}
+for (const [free, which] of [[false, 'bottom'], [false, 'right'], [true, 'bottom'], [true, 'right']]) {
+  test(`R9 ★${free ? 'Free' : 'Stack'} 프레임 ${which === 'bottom' ? '아래' : '우측'} ＋ = 프레임 칠(data-bg) → 호스트 · 칸 둘 칠 없음 · 화면 색 같음(덧 ⑦)`, async ({ page }) => {
+    const s = await scene(page, free);
+    /* 칠 = 실앱처럼 오른 패널 Fill 헥스 칸(#ss-bg-hex) 진짜 클릭 + 타자 «EFEFEF» Enter(applyBgSolid = style.backgroundColor + data-bg) — data-bg 만 박으면 인라인 style·키가 실앱과 다름(탑-b 261220 · 현빈 실측 rgfb16c) */
+    await paintPanel(page, s.f, 'EFEFEF');
+    const c0 = await page.evaluate((f) => { const e = document.getElementById(f); return { bg: e.dataset.bg ?? null, css: getComputedStyle(e).backgroundColor }; }, s.f);
+    expect(c0.bg, '[전제] ＋ 앞 프레임 data-bg 있음').toBeTruthy();
+    await plusDown(page, s, free ? '그리드' : '칸', which);
+    const h = await hostAt(page); expect(h, '[전제] ＋ 뒤 새 그리드 호스트').toBeTruthy();
+    const c1 = await page.evaluate((id) => { const e = document.getElementById(id), g = window.readFrameGrid(e);
+      return { bg: e.dataset.bg ?? null, css: getComputedStyle(e).backgroundColor, cells: g.cells.map((k) => ({ bg: k.el.dataset.bg ?? null, css: getComputedStyle(k.el).backgroundColor })) }; }, h.id);
+    console.log(`#245 R9 ${free ? 'free' : 'stack'} ${which}`, JSON.stringify({ c0, c1 }));
+    const clear = (c) => (c.bg == null || /^transparent$/i.test(c.bg)) && /rgba\(0, 0, 0, 0\)|transparent/.test(c.css);
+    expect({ hostBg: (c1.bg || '').toLowerCase(), hostCss: c1.css, cellsClear: c1.cells.map(clear) }, '★R9 호스트 칠 = 옛 프레임 칠 · 칸 둘 칠 없음 · 화면 색 같음')
+      .toEqual({ hostBg: c0.bg.toLowerCase(), hostCss: c0.css, cellsClear: c1.cells.map(() => true) });
+    expect(s.errs).toEqual([]);
+  });
+}
+test('R9m ★Free 프레임 → Component 탭 Stack 전환(진짜 클릭) 뒤 패널 칠 · 아래 ＋ = 칠 → 호스트 · 칸 둘 칠 없음(덧 ⑦ · 현빈 rgfb16c 꼴)', async ({ page }) => {
+  const s = await scene(page, true);
+  /* 장면: 자식을 위아래로 떼어 둠(나란히/겹친 행이면 _convertFreeLayoutToStack 이 거절 토스트 · ×1 [전제] 거짓) */
+  await page.evaluate(({ kids }) => { let y = 20; kids.forEach((id) => { const k = document.getElementById(id); k.style.left = '24px'; k.style.top = y + 'px'; y += Math.ceil(k.getBoundingClientRect().height) + 40; }); }, s);
+  await pick(page, s.f);
+  const btn = await showComp(page, '#ss-to-stack-btn', { what: 'Stack 전환' }); const bb = await btn.boundingBox(); expect(bb, '[전제] Stack 전환 단추 보임').toBeTruthy();
+  await page.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); await frames2(page);
+  const sw = await page.evaluate((f) => ({ stack: document.getElementById(f).dataset.freeLayout !== 'true', toast: [...document.querySelectorAll('.toast, [class*="toast"]')].map((t) => t.textContent.trim()).filter(Boolean).slice(-1)[0] || null }), s.f);
+  expect(sw.stack, `[전제] Stack 으로 바뀜(토스트 ${sw.toast})`).toBe(true);
+  await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; }); await frames2(page);
+  await paintPanel(page, s.f, 'EFEFEF');
+  const c0 = await page.evaluate((f) => { const e = document.getElementById(f); return { bg: e.dataset.bg ?? null, css: getComputedStyle(e).backgroundColor }; }, s.f);
+  await plusDown(page, { ...s, free: false }, '칸', 'bottom');
+  const h = await hostAt(page); expect(h, '[전제] ＋ 뒤 새 그리드 호스트').toBeTruthy();
+  const c1 = await page.evaluate((id) => { const e = document.getElementById(id), g = window.readFrameGrid(e);
+    return { bg: e.dataset.bg ?? null, css: getComputedStyle(e).backgroundColor, cells: g.cells.map((k) => ({ bg: k.el.dataset.bg ?? null, css: getComputedStyle(k.el).backgroundColor })) }; }, h.id);
+  console.log('#245 R9m', JSON.stringify({ c0, c1 }));
+  const clear = (c) => (c.bg == null || /^transparent$/i.test(c.bg)) && /rgba\(0, 0, 0, 0\)|transparent/.test(c.css);
+  expect({ hostBg: (c1.bg || '').toLowerCase(), hostCss: c1.css, cellsClear: c1.cells.map(clear) }, '★R9m 호스트 칠 = 옛 프레임 칠 · 칸 둘 칠 없음 · 화면 색 같음')
+    .toEqual({ hostBg: (c0.bg || '').toLowerCase(), hostCss: c0.css, cellsClear: c1.cells.map(() => true) });
+  expect(s.errs).toEqual([]);
+});
+const freeRows = (page, id) => page.evaluate((id) => { const h = document.getElementById(id); let rows = []; try { rows = JSON.parse(h.dataset.gridRows || '[]').map((r) => r.s); } catch (e) {} return rows; }, id);
+test('R10 ★Free 아래 ＋ 뒤 행 1 = 옛 안 높이 px · 행 손잡이 진짜 끌기 +60 = 칸 높이 따라감 · 자식 절대 좌표 그대로(덧 ⑥b)', async ({ page }) => {
+  const s = await scene(page, true);
+  const f0 = await page.evaluate(({ f, kids }) => { const e = document.getElementById(f); return { h: Math.round(parseFloat(e.dataset.height || e.getBoundingClientRect().height)), xy: kids.map((id) => { const k = document.getElementById(id); return [k.style.left, k.style.top]; }) }; }, s);
+  await plusDown(page, s, '그리드');
+  const h = await hostAt(page); expect(h, '[전제] ＋ 뒤 새 그리드 호스트').toBeTruthy();
+  const rows = await freeRows(page, h.id); console.log('#245 R10 rows', JSON.stringify({ f0, rows }));
+  expect(rows[0], `★R10 행 1 = 옛 안 높이 px(${f0.h}px)`).toBe(`${f0.h}px`);
+  await page.evaluate((id) => { const k = document.getElementById(id); window.deselectAll(); k.classList.add('selected'); window._activeFrame = k; window.showFrameProperties(k); window.showFrameHandles?.(k); }, h.id); await frames2(page);
+  const g = await page.evaluate(() => { const e = document.querySelector('#ss-handles-overlay .fg-gutter[data-axis="row"][data-i="0"]:not(.fg-gutter-end)'); if (!e || !e.getClientRects().length) return null; const r = e.getBoundingClientRect(); const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2); return { x, y, own: document.elementFromPoint(x, y) === e }; });
+  expect(g && g.own, `[전제] 행 1 손잡이 보임 · 점 임자 = 그 손잡이 ${JSON.stringify(g)}`).toBe(true);
+  await page.mouse.move(g.x, g.y); await page.mouse.down(); await page.mouse.move(g.x, g.y + 30, { steps: 4 }); await page.mouse.move(g.x, g.y + 60, { steps: 4 }); await page.mouse.up(); await frames2(page);
+  const after = await page.evaluate(({ host, kids }) => { const e = document.getElementById(host), gg = window.readFrameGrid(e), k = gg.cells.find((x) => x.r === 0 && x.c === 0);
+    return { row0: (JSON.parse(e.dataset.gridRows || '[]')[0] || {}).s, cellH: Math.round(k.el.getBoundingClientRect().height / ((window.getZoom?.() || 100) / 100)), xy: kids.map((id) => { const b = document.getElementById(id); return [b.style.left, b.style.top]; }) }; }, { host: h.id, kids: s.kids });
+  console.log('#245 R10 after', JSON.stringify(after));
+  const px = parseFloat(after.row0);
+  expect({ grew: px > f0.h + 30, cellFollows: Math.abs(after.cellH - px) <= 2, xy: after.xy }, '★R10 행 높이 바뀜 · 칸 높이 = 새 행 높이 · 자식 절대 좌표 그대로').toEqual({ grew: true, cellFollows: true, xy: f0.xy });
+  expect(s.errs).toEqual([]);
+});
+test('R11 ★Free 아래 ＋ 로 복제된 행 2 = 행 1 과 같은 px(덧 ⑥b)', async ({ page }) => {
+  const s = await scene(page, true);
+  await plusDown(page, s, '그리드');
+  const h = await hostAt(page); expect(h, '[전제] ＋ 뒤 새 그리드 호스트').toBeTruthy();
+  const rows = await freeRows(page, h.id); console.log('#245 R11 rows', JSON.stringify(rows));
+  expect({ px: /^\d+(\.\d+)?px$/.test(rows[0] || ''), same: rows[1] === rows[0] }, `★R11 행 2 = 행 1 같은 px ${JSON.stringify(rows)}`).toEqual({ px: true, same: true });
   expect(s.errs).toEqual([]);
 });
 test('K1 [대조] Stack 프레임 고르고 ＋ 안 누름 = 옛 프레임 그대로', async ({ page }) => {
