@@ -2138,9 +2138,14 @@ function _panelFollowsPasted(roots) {
      화면 밖일 때만 가운데로 · 이미 보이면 손 0 · 사람이 손대면(누름·휠·키) 또는 다음 붙이기에서 끊음(기다림 고리 0) */
   _pasteFollowRO?.disconnect(); _pasteFollowRO = null;
   if (_first) {
+    let tgt = _first;
     const follow = () => {
-      const w = document.getElementById('canvas-wrap'); if (!_first.isConnected || !w) return;
-      const r = _first.getBoundingClientRect(), v = w.getBoundingClientRect();
+      const w = document.getElementById('canvas-wrap'); if (!w) return;
+      if (!tgt.isConnected) {   // 붙인 뒤 다시 그림이 같은 id 새 요소로 갈아 끼우면 그것을 따라감
+        const nx = tgt.id && document.getElementById(tgt.id); if (!nx) return;
+        tgt = nx; ro.observe(tgt); const ns = tgt.closest('.section-block'); if (ns) ro.observe(ns);
+      }
+      const r = tgt.getBoundingClientRect(), v = w.getBoundingClientRect();
       if (r.bottom <= v.top || r.top >= v.bottom || r.right <= v.left || r.left >= v.right) {
         // #canvas-wrap 만 가운데로(rect 차) — scrollIntoView 는 자름(overflow hidden) 프레임 조상까지 굴려 그 안 내용을 민다(샤샤 리뷰)
         w.scrollTop += (r.top + r.bottom - v.top - v.bottom) / 2;
@@ -2149,6 +2154,7 @@ function _panelFollowsPasted(roots) {
     };
     const ro = new ResizeObserver(follow);   // 처음 observe 때 한 번 부르고(= 옛 rAF 자리) 뒤 밀림마다 다시
     ro.observe(_first.closest('.section-block') || _first); ro.observe(_first);
+    const _cv = document.getElementById('canvas'); if (_cv) ro.observe(_cv);   // 위쪽 섹션이 늘어도(지연 그림 등) 캔버스 높이가 바뀌니 다시 잼
     _pasteFollowRO = ro;
     const stop = () => { ro.disconnect(); if (_pasteFollowRO === ro) _pasteFollowRO = null; ['pointerdown', 'wheel', 'keydown'].forEach(t => window.removeEventListener(t, stop, true)); };
     ['pointerdown', 'wheel', 'keydown'].forEach(t => window.addEventListener(t, stop, { capture: true, passive: true }));
