@@ -4,7 +4,7 @@
  * 결정: 흐름(absolute 아님) 대상이 섞이면 손잡이 «없음»(안내 글 없음) — ⌘G 의 흐름 자식 ×8 흠을 안 물려받는다.
  * 양성대조: js/selection-overlay.js·css/editor-blocks.css 를 c3a25f598 로 돌리면 S(하나) 칸·흐름 칸 말고 빨강. */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect, waitStableRectOrNull } = require('./_root-harness.js');
 
 const OWNER = ['ss-resize-handle', 'ss-radius-handle', 'ss-rotate-handle', 'asset-overlay-handle', 'asset-radius-handle', 'mdl-overlay-handle', 'mdl-radius-handle',
   'cpn-overlay-handle', 'icb-overlay-handle', 'canvas-overlay-handle', 'canvas-radius-handle', 'vector-overlay-handle', 'grd-overlay-handle', 'grd-img-overlay-handle',
@@ -43,7 +43,7 @@ async function scene(page) {
   await raf(page);
   return errs;
 }
-const mid = (page, sel) => page.evaluate((s) => { const q = document.querySelector(s).getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2]; }, sel);
+const mid = async (page, sel) => { const q = await waitStableRect(page, sel, { center: true }); return [q.cx, q.cy]; };   // #39 누름 자리 = waitStableRect(center)
 async function pick(page, sels, mod = 'Shift') {
   let [x, y] = await mid(page, sels[0]); await page.mouse.click(x, y);
   await page.keyboard.down(mod);
@@ -107,8 +107,8 @@ test('A ★⇧클릭 · 선택상자 · 레이어 패널 ⇧클릭 — 둘 이�
   expect(await look(page), '선택상자').toEqual({ union: 1, multi: true, uh: 8, owner: 0 });
   await page.evaluate(() => window.deselectAll()); await raf(page);
   await page.evaluate(() => window.buildLayerPanel?.());
-  const li = (id) => page.evaluate((id) => { const b = document.getElementById(id); const i = [...document.querySelectorAll('#layer-panel-body .layer-item')].findIndex((it) => it._dragTarget === b || it._dragTarget === b.closest('.frame-block'));
-    if (i < 0) return null; const it = document.querySelectorAll('#layer-panel-body .layer-item')[i]; it.scrollIntoView({ block: 'center' }); const r = it.getBoundingClientRect(); return r.width ? [r.left + r.width / 2, r.top + r.height / 2] : null; }, id);
+  const li = async (id) => { const i = await page.evaluate((id) => { const b = document.getElementById(id); return [...document.querySelectorAll('#layer-panel-body .layer-item')].findIndex((it) => it._dragTarget === b || it._dragTarget === b.closest('.frame-block')); }, id);
+    if (i < 0) return null; const r = await waitStableRectOrNull(page, '#layer-panel-body .layer-item', { center: true, index: i }); return r && r.width ? [r.cx, r.cy] : null; };
   const p1 = await li('sh1'), p2 = await li('sh2');
   expect(p1 && p2, '[전제] 레이어 패널 행 둘이 보인다').toBeTruthy();
   await page.mouse.click(...p1); await page.keyboard.down('Shift'); await page.mouse.click(...(await li('sh2'))); await page.keyboard.up('Shift'); await raf(page);

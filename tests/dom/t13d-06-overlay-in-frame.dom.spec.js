@@ -12,10 +12,11 @@
  * 양성대조: _patches/t13d-06-CTL.patch(overlay-float.js 주인 = 늘 섹션 · floatHostOf 없음) → G1~G6 전부 빨강 · _patches/t13d-06-CTL-paste.patch(editor.js 붙이기 오버레이 갈래·방향키 주인 되돌림) → G4 만 빨강.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled, settledRect } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, settledRect, waitStableRect } = require('./_root-harness.js');
 
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-const rect = (page, sel) => page.evaluate((s) => { const q = document.querySelector(s).getBoundingClientRect(); return [q.left, q.top, q.width, q.height].map(Math.round); }, sel);
+// #39 누름 자리 = waitStableRect · center 는 앞서 잰 화면 자리(st x/y · G7 섹션 start 스크롤)와 견주지 않는 자리에서만(G4·G8) — 나머지는 멈춤만(스크롤하면 견줌이 틀어진다)
+const rect = async (page, sel, center = false) => { const q = await waitStableRect(page, sel, { center }); return [q.left, q.top, q.width, q.height]; };
 
 async function scene(page) {
   await page.setViewportSize({ width: 1600, height: 1300 });
@@ -114,13 +115,13 @@ test('G3 프레임을 띄워 끌면 프레임 안 오버레이 글도 같이(상
 
 test('G4 섹션 오버레이를 잘라 프레임에 들어가 붙이면 = 그 프레임 안 오버레이 · 프레임 안에 보임', async ({ page }) => {
   const errs = await scene(page);
-  const [sx, sy, sw, sh] = await rect(page, '#tfS .text-block');
+  const [sx, sy, sw, sh] = await rect(page, '#tfS .text-block', true);
   await page.mouse.click(sx + sw / 2, sy + sh / 2); await raf(page);
   expect(await page.evaluate(() => !!document.querySelector('#tfS .text-block.selected')), '[전제] 섹션 오버레이 고름').toBe(true);
   await page.evaluate(() => window.copySelected());   // 사본 만드는 함수만 직접(⌘X 실키 금지) — 지우기는 아래 ⌫
   await page.keyboard.press('Backspace'); await raf(page);
   expect(await page.evaluate(() => !document.getElementById('tfS')), '[전제] 잘라냄(원본 지워짐)').toBe(true);
-  const [x, y, w, h] = await rect(page, '#frV');
+  const [x, y, w, h] = await rect(page, '#frV', true);
   await page.mouse.dblclick(x + w - 30, y + h - 30); await raf(page);   // 여백 두 번 클릭 = 프레임에 들어감(drag-utils.js _enteredFrame)
   expect(await page.evaluate(() => window._enteredFrame?.id), '[전제] 프레임에 들어갔다').toBe('frV');
   const before = await page.evaluate(() => [...document.querySelectorAll('#frV > .frame-block[data-text-frame]')].map((e) => e.id));
@@ -194,7 +195,7 @@ test('G7 프레임 안 오버레이를 다른 섹션 위에서 놓음 → 그 �
   await raf(page);
   await pickKid(page); await toggleTxt(page);
   const [tx, ty, , th] = await rect(page, '#tfK .text-block');
-  const [qx, qy] = await page.evaluate(() => { const r = document.getElementById('sW2').getBoundingClientRect(); return [r.left + 200, r.top + 60]; });
+  const q2 = await waitStableRect(page, '#sW2'), [qx, qy] = [q2.left + 200, q2.top + 60];
   const vh = await page.evaluate(() => window.innerHeight);
   const gx = tx + 6, gy = ty + th / 2;
   await page.mouse.move(gx, gy); await page.mouse.down(); await page.mouse.move((gx + qx) / 2, (gy + qy) / 2, { steps: 10 }); await page.mouse.move(qx, qy, { steps: 10 });
@@ -216,7 +217,7 @@ const menuCut = (page) => page.evaluate(() => { const ev = new ClipboardEvent('c
 const menuPaste = (page) => page.evaluate(() => { document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: new DataTransfer(), bubbles: true, cancelable: true })); });
 test('G8 (157) 메뉴 오려두기 = 잘라냄 · ⌘Z 한 칸 · 프레임에 들어가 메뉴 붙여넣기 = 그 프레임 안 오버레이 · [지킴] ⌘X 한 번만', async ({ page }) => {
   const errs = await scene(page);
-  const pick = async () => { const [sx, sy, sw, sh] = await rect(page, '#tfS .text-block'); await page.mouse.click(sx + sw / 2, sy + sh / 2); await raf(page);
+  const pick = async () => { const [sx, sy, sw, sh] = await rect(page, '#tfS .text-block', true); await page.mouse.click(sx + sw / 2, sy + sh / 2); await raf(page);
     expect(await page.evaluate(() => !!document.querySelector('#tfS .text-block.selected')), '[전제] 섹션 오버레이 고름').toBe(true); await page.evaluate(() => document.activeElement?.blur?.()); };
   await pick();
   const tip0 = await page.evaluate(() => window.getHistoryTip?.()?.pos ?? null);
@@ -230,7 +231,7 @@ test('G8 (157) 메뉴 오려두기 = 잘라냄 · ⌘Z 한 칸 · 프레임에 �
   expect(back, '★⌘Z 한 번 = 제자리').toBe(true);
   await pick(); await menuCut(page); await raf(page);
   expect(await page.evaluate(() => !document.getElementById('tfS')), '[전제] 다시 잘라냄').toBe(true);
-  const [x, y, w, h] = await rect(page, '#frV');
+  const [x, y, w, h] = await rect(page, '#frV', true);
   await page.mouse.dblclick(x + w - 30, y + h - 30); await raf(page);
   expect(await page.evaluate(() => window._enteredFrame?.id), '[전제] 프레임에 들어갔다').toBe('frV');
   const before = await page.evaluate(() => [...document.querySelectorAll('#frV > .frame-block[data-text-frame]')].map((e) => e.id));
@@ -240,7 +241,7 @@ test('G8 (157) 메뉴 오려두기 = 잘라냄 · ⌘Z 한 칸 · 프레임에 �
   const r = await page.evaluate((before) => { const n = [...document.querySelectorAll('#frV > .frame-block[data-text-frame]')].find((e) => !before.includes(e.id)); return { txt: n.querySelector('[class^="tb-"]').textContent, ov: n.dataset.overlayBlock || null, host: window.OverlayFloat.floatHostOf(n)?.id }; }, before);
   expect(r, '★메뉴 붙여넣기 = 그 프레임 안 오버레이(잘라낸 글)').toEqual({ txt: '섹션 오버레이', ov: 'true', host: 'frV' });
   // [지킴] ⌘X 키 길 — 한 번만(키 길 뒤 네이티브 cut 이 와도 두 번 안 지움)
-  await page.evaluate(() => { window.deselectAll(); }); const [ax, ay, aw, ah] = await rect(page, '#tfA .text-block'); await page.mouse.click(ax + aw / 2, ay + ah / 2); await raf(page);
+  await page.evaluate(() => { window.deselectAll(); }); const [ax, ay, aw, ah] = await rect(page, '#tfA .text-block', true); await page.mouse.click(ax + aw / 2, ay + ah / 2); await raf(page);
   await page.evaluate(() => document.activeElement?.blur?.());
   const n0 = await page.evaluate(() => document.querySelectorAll('#sV .frame-block[data-text-frame]').length);
   await page.keyboard.press('Meta+x'); await menuCut(page); await raf(page);

@@ -10,8 +10,8 @@ const SHAPE = { key: 'special', title: 'Shape' };
 goldenBlock('shape-rectangle 22', { add: "addShapeBlock('rectangle')", cls: 'shape-block', blockTitle: 'Shape',
   rows: [
     { line: 23, f: 'shape-offset-d', sec: OFFSET, ord: 4, ids: ['shape-offset-d'], labels: ['Distance'], title: 'Distance (px · negative = inside)', endSlot: false, dim: false, parity: false },
-    { line: 24, f: 'shape-offset-join', sec: OFFSET, ord: 2, ids: ['shape-offset-join'], labels: ['Join'], title: 'Distance (px · negative = inside)', endSlot: false, dim: false, parity: false },
-    { line: 25, f: 'shape-offset-apply', sec: OFFSET, ord: 7, ids: ['shape-offset-apply'], labels: [], endSlot: true, title: 'Create shape', dim: true, parity: false },
+    { line: 24, f: 'shape-offset-join', sec: OFFSET, ord: 2, ids: ['shape-offset-join'], labels: ['Join'], title: null, endSlot: false, dim: false, parity: false },   // #398 지디 — 옛 기대 title = Distance 글 복붙(데이터 탓) → 사각 Join = title 없음(앱 그대로)
+    { line: 25, f: 'shape-offset-apply', sec: OFFSET, ord: 7, ids: ['shape-offset-apply'], labels: [], endSlot: true, title: 'Create shape', dim: false, parity: false },   // ★뜻 바뀜(#259 5b470d661 · 흐름 직속 도형도 새 도형 만들기 = 안 흐림 · 탑 261219 · f9 전수 가름) 옛 dim: true
   ] });
 
 /* ctgt 25 shape-ellipse — Shape «Count» + Offset Path 셋(타원 = 모서리 고르개 막힘 + 까닭) */
@@ -19,8 +19,8 @@ goldenBlock('shape-ellipse 25', { add: "addShapeBlock('ellipse')", cls: 'shape-b
   rows: [
     { line: 23, f: 'shape-ellipse-count-num', sec: SHAPE, ord: 1, ids: ['shape-ellipse-count-num'], labels: ['Count'], title: 'Count', endSlot: false, dim: false, parity: false },
     { line: 24, f: 'shape-offset-d', sec: OFFSET, ord: 4, ids: ['shape-offset-d'], labels: ['Distance'], title: 'Distance (px · negative = inside)', endSlot: false, dim: false, parity: false },
-    { line: 25, f: 'shape-offset-join', sec: OFFSET, ord: 2, ids: ['shape-offset-join'], labels: ['Join'], title: 'Distance (px · negative = inside)', endSlot: false, dim: true, parity: false },
-    { line: 26, f: 'shape-offset-apply', sec: OFFSET, ord: 7, ids: ['shape-offset-apply'], labels: [], endSlot: true, title: 'Create shape', dim: true, parity: false },
+    { line: 25, f: 'shape-offset-join', sec: OFFSET, ord: 2, ids: ['shape-offset-join'], labels: ['Join'], title: 'Circles have no corners', endSlot: false, dim: true, parity: false },   // #398 지디 — 옛 기대 = Distance 글 복붙 → 원 Join = 흐림 까닭(golden0915-f4-shape-words W25c 와 같은 글)
+    { line: 26, f: 'shape-offset-apply', sec: OFFSET, ord: 7, ids: ['shape-offset-apply'], labels: [], endSlot: true, title: 'Create shape', dim: false, parity: false },   // ★뜻 바뀜(#259 5b470d661 · 흐름 직속 도형도 새 도형 만들기 = 안 흐림 · 탑 261219 · f9 전수 가름) 옛 dim: true
   ] });
 
 /* ctgt 27 shape-star — Shape 숫자 넷(Points · Star count · Ratio · Point radius) + content «Rating»(켬+아래 · 꺼짐 = 숫자 막힘 + 까닭 STAR_OFF_WHY) */

@@ -2,7 +2,7 @@
    PROP-FRAME — Frame 속성 패널 (frame-block)
 ══════════════════════════════════════ */
 import { propPanel } from '../globals.js';
-import { syncFrameBgVars, frameBgSize, applyFrameBgImageInline, setFrameBgOpacity, syncFrameBgRepeat } from '../frame-bg.js';
+import { syncFrameBgVars, frameBgSize, applyFrameBgImageInline, setFrameBgOpacity, syncFrameBgRepeat, pickerFitToBgSize, bgSizeToPickerFit } from '../frame-bg.js';
 import { clipsContent, clipKeyOn } from '../clip-content.js';   /* ★★켬 판정의 ★단 한 자리(2026-10-10 c2 · 지디 ㉠) */   /* ★프레임 배경 ★먹이는 한 자리(2026-10-10 ③) */
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 import { strokeSectionHTML, strokeHeadToolsHTML, wireStrokeSection, STROKE_STYLES_CSS, STROKE_POP_WHY } from './_stroke-section.js';
@@ -14,13 +14,14 @@ import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection }
 const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
 const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
 const writeStyleCorners = (...a) => globalThis.cornerRadii?.writeStyleCorners(...a);
-import { bindSlider, alignBtn, blockHeaderHTML, overlayToggleBtnHTML, wireRotRow, wireCheck, sliderRowHTML, animGifBtnHTML, wireAnimGifBtn, buildGridPicker, foldToggleHTML, RESET_ICON_SVG } from './_helpers.js';   // 뒤 다섯 = 9470 새 그리드(간격 줄·GIF·칸 수 피커·접기 · C7c merge) · checkHTML 은 S0 가 걷음(패딩 제외·Clip = layoutPadExcludeClipHTML)
+import { bindSlider, alignBtn, blockHeaderHTML, overlayToggleBtnHTML, wireRotRow, wireCheck, sliderRowHTML, animGifBtnHTML, wireAnimGifBtn, discSecOpen, discSecToggle, RESET_ICON_SVG } from './_helpers.js';   // 뒤 = 9470 새 그리드(간격 줄·GIF · C7c merge) · 칸 수 피커 접기 기억(#198) · checkHTML 은 S0 가 걷음(패딩 제외·Clip = layoutPadExcludeClipHTML)
+import { gridPickerHeadHTML, wireGridPicker } from './_grid-picker.js';   // #198 공용 Grid picker 부품
 import { positionSectionHTML, positionHeadToolsHTML, wirePositionSection } from './_position-section.js';   // 표준 Position 절(0.9.14 73행 P3)
 import { applyFrameTransform, frameAlignOffset, framePadding, applyFrameHAlignToChild } from '../frame-geometry.js';
 import { isShapeFrame as _isShapeFrameEl } from '../shape-frame.js';
 /* 버즈(1012t1Z5) — 버즈 표식 프레임이면 머리 바로 뒤에 「Buzz」 절을 그린다(절의 마크업 · 배선은 그 파일의 것). */
 import { isBuzzFrame, buzzIconSvg } from '../blocks/buzz-mark.js';
-import { buzzSectionHTML, wireBuzzSection, refitBuzzOnResize } from './prop-frame-buzz.js';
+import { buzzSectionHTML, buzzKindRowHTML, wireBuzzSection, refitBuzzOnResize } from './prop-frame-buzz.js';
 /* ★window.* 가 아니라 «import» 로 잡는다 — 로드 순서가 바뀌어도 토글이 조용히 사라지지 않는다. */
 import { effectiveSectionPadX, applyBlockFullBleed, clearBlockFullBleed, framePadXData, isInlineAbsolute } from '../drag-utils.js';
 import { panelRenderedPx } from './_panel-rendered.js';
@@ -445,14 +446,7 @@ function _renderAutoPanel(ss) {
       <div class="prop-row"><button type="button" class="prop-action-btn secondary" id="ss-grid-bbg-off-self" style="flex:1 1 0;" title="바깥 프레임만 걷고 그리드·안 블럭은 제자리로(이 틀을 지우면 그리드까지 지워져요)">블럭 배경 끄기</button></div>` : '';
   /* C7c merge · 탑 판정(13427 ③ «남는 차이 = Component 탭» · 13108 G1 표준 L4 «Dimensions > Padding > 그리드 피커 > Gap») — 칸 수 피커·칸 간격 = Layout(Padding 절 아래) · 그 밖(블럭 배경·칸 합치기·열 비율·행 높이·칸 선·머리띠 판) = Component(special) · 마크업·id·배선 무변 */
   const _gridLayoutHtml = _gm && !_band ? `
-      <div class="ui-layout" data-part="layout">   <!-- M1(지디 · 현빈 13671 Grid picker 부품) — 머리 줄 = «Grid picker» 열·행 숫자 + 끝 슬롯 접기 · 몸 = 8×8 고르개 · 꼴 = _layout-section ui-s2-main/ui-s2-cell/prop-icon-input · 접기 = _helpers foldToggleHTML(wireFolds 메모리 유지 · 저장 0) · id·배선 무변 -->
-        <div class="ui-s2-main prop-row">
-          <div class="ui-s2-cell"><span>Grid picker</span><div class="prop-icon-input" data-part="number"><span class="prop-xy-label">열</span><input type="number" class="prop-number" id="ss-grid-cols" min="1" max="8" value="${_gm.cols.length}" aria-label="열"></div></div>
-          <div class="ui-s2-cell"><span>&#8203;</span><div class="prop-icon-input" data-part="number"><span class="prop-xy-label">행</span><input type="number" class="prop-number" id="ss-grid-rows" min="1" max="8" value="${_gm.rows.length}" aria-label="행"></div></div>
-          ${foldToggleHTML({ forId: 'ss-grid-picker-fold', title: '', open: true })}
-        </div>
-        <div id="ss-grid-picker-fold"><div class="grid-picker" id="ss-grid-picker"></div></div>
-      </div>
+      ${gridPickerHeadHTML({ id: 'ss-grid', cols: _gm.cols.length, rows: _gm.rows.length, open: discSecOpen(ss, 'gridpicker', true) })}   <!-- #198 — 공용 Grid picker 부품(_grid-picker.js · PART-grid-picker-13671) · id ss-grid-cols/rows/picker 무변 · 접기 기억 = discSec(저장 0) -->
       ${sliderRowHTML('열 간격', 'ss-grid-colgap-slider', 'ss-grid-colgap', { min: -50, max: 200, step: 2, value: _gm.colGap })}
       ${sliderRowHTML('행 간격', 'ss-grid-rowgap-slider', 'ss-grid-rowgap', { min: -50, max: 200, step: 2, value: _gm.rowGap })}
 ` : '';
@@ -662,13 +656,13 @@ function _renderAutoPanel(ss) {
   renderPanel(ss, {
     header: _headerHTML(ss, 'auto'),
     sections: _forCell([
-      sec('kind', (isBuzzFrame(ss) ? (_std28 ? `
+      sec('kind', (isBuzzFrame(ss) ? buzzKindRowHTML(ss) + (_std28 ? `
       <div class="prop-type-group" id="ss-layout-mode" role="group" aria-label="Layout mode" title="${_BUZZ_KIND_WHY}">${/* ① 39(깃발 f1 뒤만 · 끔 = 옛 '') — 못 받는 칸 = 숨기지 말고 흐림 + 까닭(11848·12108) · id 없는 칩 = :688 변환 배선 안 붙음 */ ''}
-        <button type="button" class="prop-type-btn active" aria-pressed="true" disabled aria-disabled="true" title="${_BUZZ_KIND_WHY}">Free</button>
+        <button type="button" class="prop-type-btn active" aria-pressed="true" disabled aria-disabled="true" title="${_BUZZ_KIND_WHY}">Freeform</button>
         <button type="button" class="prop-type-btn" aria-pressed="false" disabled aria-disabled="true" title="${_BUZZ_KIND_WHY}">Stack</button>
       </div>` : '') : _gm || _gcell ? '' : `   <!-- 9470 — 그리드 호스트·칸은 Free/Stack 고름 없음(칸을 깨는 길 · 옛 Layout 갈래와 같은 가름 · C7c merge) -->
       <div class="prop-type-group" id="ss-layout-mode" role="group" aria-label="Layout mode">${/* A3(지디 261128 · g3#13) — 고르는 줄 = Type 띠 맨 위 · 칩 한 줄(Free | Stack) · 옛 «상태 글 + 반대 이름 단추»(Layout) 걷음 · 누를 수 있는 칩만 옛 id(ss-to-stack-btn · ss-to-free-btn) = 배선·뜻 그대로 */ ''}
-        <button type="button" class="prop-type-btn${isFreeLayout ? ' active' : ''}"${isFreeLayout ? ' aria-pressed="true"' : ' id="ss-to-free-btn" aria-pressed="false"'} title="Free — 자식을 자유 자리에 둔다">Free</button>
+        <button type="button" class="prop-type-btn${isFreeLayout ? ' active' : ''}"${isFreeLayout ? ' aria-pressed="true"' : ' id="ss-to-free-btn" aria-pressed="false"'} title="Freeform — 자식을 자유 자리에 둔다">Freeform</button>
         <button type="button" class="prop-type-btn${isFreeLayout ? '' : ' active'}"${isFreeLayout ? ' id="ss-to-stack-btn" aria-pressed="false"' : ' aria-pressed="true"'} title="Stack — 자식을 위에서 아래로 쌓는다">Stack</button>
       </div>`) + (isBanner ? `
       <select class="prop-select" id="ss-banner-preset" style="width:100%;height:28px;background:#1a1a1a;color:#e5e5e5;border:1px solid #333;border-radius:4px;padding:0 8px;font-size:11px;">
@@ -695,7 +689,7 @@ function _renderAutoPanel(ss) {
       ${_gridLayoutHtml}   <!-- C7c merge · 탑 판정(13108 G1 L4) — 새 그리드 칸 수 피커·간격 = Padding 아래 -->
 `),
       sec('appearance', `
-      ${appearanceSectionHTML({ prefix: 'ss', op: { value: window.readBlockOpacity?.(ss) ?? 100 }, radius: { numberId: 'ss-radius-num', value: radius, max: _rMax(), corners: readCorners(ss.dataset, 'radius', radius) }, std366: compTabInScope(ss) })}   <!-- ★표준 Appearance A1(현빈 261124 · 시안 #mkp-appstd) — 옛 «코너» 슬라이더 걷음 · 숫자 칸 id·dataset.radius 무변 -->
+      ${appearanceSectionHTML({ prefix: 'ss', op: { value: window.readBlockOpacity?.(ss) ?? 100 }, radius: { numberId: 'ss-radius-num', value: radius, max: ss.dataset.sldCell === '1' ? 80 : Infinity, corners: readCorners(ss.dataset, 'radius', radius) }, std366: compTabInScope(ss) })}   <!-- ★표준 Appearance A1(현빈 261124 · 시안 #mkp-appstd) — 옛 «코너» 슬라이더 걷음 · 숫자 칸 id·dataset.radius 무변 -->
       <!-- ★327 — 내용 자르기 줄은 Padding 절 맨 아래로(켬 판정 참값 = js/clip-content.js 술어 하나 · 기본 = 자름 · 현빈 1009t3-②) -->
 `, { fold: compTabInScope(ss) ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'ss' }) }),
       sec('fill', `
@@ -907,11 +901,9 @@ function _renderAutoPanel(ss) {
       const r = window.frameGridResize?.(ss, C, R);
       if (r && r.lost) window.showToast?.(`칸 ${r.lost}개의 내용이 지워졌어요 — ⌘Z 로 되돌릴 수 있어요`);
     });
-    document.getElementById('ss-grid-cols')?.addEventListener('change', (e) => { _resize(parseInt(e.target.value), window.readFrameGrid(ss).rows.length); _after(); });   // T2④(0.9.15 120행) — 피커 길과 같은 뒷정리: 머리띠·손잡이 다시(옛: 칸 수만 바뀌고 머리띠 낡음)
     /* 12818 ⓐ 옛 피커(prop-grid.js:4205 buildGridPicker 같은 부품) · 바꾼 뒤 = [+] 와 같은 뒷정리(손잡이 다시 · 패널 다시) */
     const _after = () => { const ov = document.getElementById('ss-handles-overlay'); if (ov) { window.frameGridHandlesRemove?.(ov); window.frameGridHandlesCreate?.(ov, ss); window.frameGridHandlesPosition?.(ov, ss); } showFrameProperties(ss); };
-    buildGridPicker(document.getElementById('ss-grid-picker'), null, (C, R) => { _resize(C, R); _after(); },
-      { max: 8, maxRows: 8, minCols: 1, minRows: 1, cur: { cols: _gm.cols.length, rows: _gm.rows.length } });
+    wireGridPicker({ id: 'ss-grid', onPick: (C, R) => { _resize(C, R); _after(); }, onToggle: () => discSecToggle(ss, 'gridpicker', true) });   // #198 숫자 칸 두 개·고르개·접기 = 부품 배선 한 벌(옛 cols/rows change 두 줄 걷음)
     /* 12818 ⓑ 균등(옛 #grd-col-ratio-reset) */
     /* 104·105 블럭 배경 — 켬 = 바깥 프레임(감쌈) · 켠 뒤 고름·패널 = 바깥 프레임(Fill·Padding·Appearance·Effects·Stroke) · 이력 한 칸 */
     document.getElementById('ss-grid-bbg-toggle')?.addEventListener('click', () => {
@@ -939,7 +931,6 @@ function _renderAutoPanel(ss) {
       if (_band && Number.isFinite(v) && v > 0) { w[_band.i] = v; window.frameGridSetColRatio?.(ss, w.join(':')); }
     }));
     document.getElementById('ss-grid-band-rowh')?.addEventListener('change', (e) => _commit('그리드 행 높이', () => { if (_band) window.frameGridSetRowHeight?.(ss, _band.i, e.target.value); }));
-    document.getElementById('ss-grid-rows')?.addEventListener('change', (e) => { _resize(window.readFrameGrid(ss).cols.length, parseInt(e.target.value)); _after(); });   // T2④(0.9.15 120행) — 피커 길과 같은 뒷정리: 머리띠·손잡이 다시(옛: 칸 수만 바뀌고 머리띠 낡음)
     document.getElementById('ss-grid-ratio')?.addEventListener('change', (e) => _commit('그리드 열 비율', () => {
       if (!window.frameGridSetColRatio?.(ss, e.target.value)) { e.target.value = window.readFrameGrid(ss).cols.map((t) => (/fr$/.test(t) ? parseFloat(t) : t)).join(':'); window.showToast?.('열 비율은 열 수만큼 «1:2:1» 꼴로 적어 주세요'); }
     }));
@@ -1098,7 +1089,12 @@ function _renderAutoPanel(ss) {
     reader.readAsDataURL(file);
   });
   /* 12777 R9 — 28: 색 칩 고르개 이미지 탭 켬 · 올림(src) = 위 _putBgImg(src 는 고르개가 grdAssetSrcFor 로 이미 받음) · 탭만 누름(src 없음) = 손 0(모달 꼴) · ⛔wireColorField 보다 먼저 */
-  if (_std28) { const ci = document.getElementById('ss-bg-color'); if (ci) { ci.dataset.cpModes = 'solid,gradient,image'; ci.addEventListener('goya-cp:image', (e) => { const d = e.detail || {}; if (!d.src) return; if (!ss.isConnected) { window.showToast?.('⚠️ 화면이 바뀌어 그림을 넣지 못했습니다 — 다시 넣어 주세요'); return; } _putBgImg(d.src); }); } }   // 고르개는 칸(입력)만 grdAssetSrcFor 로 봄 — 저장 기다리는 사이 프레임이 떨어지면 옛 파일 칸 길(grdAssetSrcFor(ss))처럼 안 씀·말함
+  if (_std28) { const ci = document.getElementById('ss-bg-color'); if (ci) { ci.dataset.cpModes = 'solid,gradient,image'; if (ss.dataset.bgImg) ci.dataset.cpImageFit = bgSizeToPickerFit(frameBgSize(ss)) || 'fill';   /* #375 덧(지디 (가)) — 그림 든 프레임 = 지금 맞춤 표식(고르개 fitOnly 문) */
+    ci.addEventListener('goya-cp:image', (e) => { const d = e.detail || {};
+    if (d.fitOnly) { if (!ss.dataset.bgImg || !ss.isConnected) return; const f = pickerFitToBgSize(d.fit); if (f.size === frameBgSize(ss) && (f.size === 'cover' || f.repeat === (ss.dataset.bgRepeat === 'repeat' ? 'repeat' : getComputedStyle(ss).backgroundRepeat.split(',').pop().trim()))) return;   /* 같은 맞춤 = 손 0(칸 #370 과 같은 셈) */
+      ss.dataset.bgSize = f.size; if (f.repeat === 'repeat') ss.dataset.bgRepeat = 'repeat'; else delete ss.dataset.bgRepeat; delete ss.dataset.bgPos;
+      ss.style.backgroundSize = frameBgSize(ss); syncFrameBgRepeat(ss); _syncFrameBgVars(); applyFrameBgImageInline(ss); window.pushHistory?.('프레임 배경 맞춤'); window.scheduleAutoSave?.(); return; }   /* #375 덧 — 맞춤만 · 그림 그대로 · !d.src 앞 */
+    if (!d.src) return; if (!ss.isConnected) { window.showToast?.('⚠️ 화면이 바뀌어 그림을 넣지 못했습니다 — 다시 넣어 주세요'); return; } if (d.fit) { const f = pickerFitToBgSize(d.fit); ss.dataset.bgSize = f.size; if (f.repeat === 'repeat') ss.dataset.bgRepeat = 'repeat'; else delete ss.dataset.bgRepeat; delete ss.dataset.bgPos; } e.currentTarget.dataset.cpImageFit = bgSizeToPickerFit(frameBgSize(ss)) || 'fill'; _putBgImg(d.src); }); }   /* #375 ◑ 덧 — 올린 그 열림 표식(_putBgImg 가 28 에선 패널 다시 그림 = 고르개가 잡은 칸이 떨어짐) */ }   /* #374 — 고르개 맞춤 = 칸·프레임도 같은 값 표 · fit 없음(맞춤 안 건드림) = 지금 값 */   // 고르개는 칸(입력)만 grdAssetSrcFor 로 봄 — 저장 기다리는 사이 프레임이 떨어지면 옛 파일 칸 길(grdAssetSrcFor(ss))처럼 안 씀·말함
 
   /* FRAME-BG-CHECKER-OPTIONS-01 — 섹션 sec-bg-img-empty·sec-checker-tone 배선과 같은 동작(js/props/prop-section.js).
      ★기록 순서만 섹션과 다르다 — 섹션은 «찍고 나서 바꾸는» 옛 꼴이다. 패널 규약 = 적용 먼저 · pushHistory 나중
@@ -1125,7 +1121,7 @@ function _renderAutoPanel(ss) {
        ⛔이 한 줄을 ★빼면 ★「Cover 로 바꿨는데 ★그림이 ★엉뚱한 자리」가 된다(섹션이 ★먼저 겪은 사고). */
   const bgSizeSel = document.getElementById('ss-bg-size');
   if (bgSizeSel) bgSizeSel.addEventListener('change', () => {
-    ss.dataset.bgSize = bgSizeSel.value;
+    ss.dataset.bgSize = bgSizeSel.value; delete ss.dataset.bgRepeat;   // #374 — Size 고르기 = 옛 꼴
     if (!/px/.test(bgSizeSel.value)) delete ss.dataset.bgPos;
     _syncFrameBgVars();                 /* ::before 경로 */
     applyFrameBgImageInline(ss);        /* 본체 경로 */
@@ -1191,7 +1187,8 @@ function _renderAutoPanel(ss) {
       sides: { read: () => (hasSides(ss.dataset) ? readSides(ss.dataset, _borderW) : null), write: (o) => { writeSides(ss.dataset, o, _borderW); applyBorder(); }, std: () => _borderW } } });
 
   // 코너
-  wireAppearanceSection({ radius: { numberId: 'ss-radius-num', max: _rMax, apply: (v) => { ss.dataset.radius = v; ss.style.borderRadius = v + 'px'; },
+  wireAppearanceSection({ radius: { numberId: 'ss-radius-num', max: ss.dataset.sldCell === '1' ? 80 : Infinity, scrubMax: ss.dataset.sldCell === '1' ? 80 : _rMax,   // 지디 ⓒ(#307↔#246) — 쳐 넣는 값·저장 = 상한 없음(#307 · Figma · 그림은 CSS 가 짧은 변 반에서 멈춤) · 끌기(문지르기·캔버스 손잡이) 끝 = _rMax(#246 · 에셋과 같은 자) · 슬라이드 칸만 옛 80
+ apply: (v) => { ss.dataset.radius = v; ss.style.borderRadius = v + 'px'; },
       corners: { read: () => readCorners(ss.dataset, 'radius', ss.dataset.radius), apply: (a) => { writeCorners(ss.dataset, 'radius', a); writeStyleCorners(ss, a, parseInt(ss.dataset.radius) || 0); } } },   // style = 넷 다를 때만 네 값(인라인 없던 프레임에 새로 안 씀)
     op: { numberId: 'ss-opacity', apply: (v) => window.setBlockOpacity?.(ss, v) } });   // A4 Opacity — 계약(갈래 E) 없으면 그리기 0
 

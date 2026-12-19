@@ -55,6 +55,7 @@ function hexFromHsv(h, s, v) {
 let _pop      = null;  // popover element
 let _state    = null;  // active picker state
 let _targetInput = null;  // native <input type="color"> being proxied
+let _imgFitTouched = false;   // #374 — 이번 열림에 맞춤 셀렉트를 바꿨나(열 때 걷음)
 let _outsideHandler = null;
 let _els      = null;  // cached [data-el="*"] refs (rebuilt once with popover)
 let _isDragging = false;  // true while user is mid-drag on solid spectrum/hue/alpha
@@ -558,6 +559,11 @@ function _wireEvents(pop) {
   });
 
   /* Image upload */
+  pop.querySelector('[data-el="imgFit"]')?.addEventListener('change', (e) => {
+    _imgFitTouched = true;
+    /* #375 — 그림 든 칸(cpImageFit 표식 있음)이면 맞춤만 바꿈 = 한 번 알림 · 그림(src)은 안 실음(받이가 지금 그림 그대로 둠) */
+    if (_targetInput && 'cpImageFit' in _targetInput.dataset) { for (const t of new Set([_targetInput, _targetInput.id && document.getElementById(_targetInput.id)])) if (t) t.dataset.cpImageFit = e.target.value; _targetInput.dispatchEvent(new CustomEvent('goya-cp:image', { bubbles: true, detail: { fit: e.target.value, fitOnly: true, commit: true } })); }   // #375 ① 탑 판 — 표식 = 고른 맞춤(다시 열면 그 값 · crop 도 crop) · 패널 다시 그릴 때만 bgSize 에서 · 올림이 패널을 다시 그렸으면(섹션·28·칸) 잡은 칸 = 떨어진 옛 칸 → 같은 id 새 칸에도
+  });
   const imgZone = pop.querySelector('[data-el="imgZone"]');
   /* 254 — 고름(click)·끌어놓기(drop) 한 길: 같은 읽기 → 같은 goya-cp:image(commit 1회 = ⌘Z 한 걸음) */
   const readImgFile = (file) => {
@@ -574,7 +580,7 @@ function _wireEvents(pop) {
         }
         // target 입력이 image 모드를 지원하는 필드(dataset.cpModes 에 image)면 받는다 — 업로드 = 확정 1회
         target?.dispatchEvent(new CustomEvent('goya-cp:image', {
-          bubbles: true, detail: { src, fit: pop.querySelector('[data-el="imgFit"]').value, commit: true }
+          bubbles: true, detail: { src, fit: _imgFitTouched ? pop.querySelector('[data-el="imgFit"]').value : undefined, commit: true }   // #374 지디 (가) — 맞춤 안 건드리면 fit 없음 = 받는 칸 지금 값
         }));
       };
       reader.readAsDataURL(file);
@@ -1041,6 +1047,8 @@ function openPicker(swatch) {
 
   _flushColorHistory();   // 다른 스와치로 «바로» 넘어가며 열린 경우 — 앞 열림의 확정을 잃지 않게
   _targetInput = nativeInp;
+  _imgFitTouched = false;
+  { const fs = _pop?.querySelector('[data-el="imgFit"]'), cf = nativeInp.dataset.cpImageFit; if (fs && cf) fs.value = cf; }   // #375 지디 (가) — 처음 값 = 받는 칸 지금 맞춤('' = 그대로)
   const currentHex = nativeInp.value || '#000000';
   _sessionStartHex = currentHex;
   const { r, g, b } = hexToRgb(currentHex);

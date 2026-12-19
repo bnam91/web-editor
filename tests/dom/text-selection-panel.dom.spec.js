@@ -13,7 +13,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { addFx } = require('./_fx-add.js');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const { showAny } = require('./_grid-comp.js');   // ② f2 켬: 그 칸이 보이는 탭을 DOM 탐침으로 가려 보이게(Component·Grid 절로 옮긴 칸 · 기대만 바꿈)
 const { openPos } = require('./_root-harness.js');   // ★366 P — 접기 단추 누름(사람처럼)
 
@@ -57,7 +57,7 @@ const insert = (page, kind) => page.evaluate((kind) => {
 async function center(page, sel) {
   await showAny(page, sel);
   await page.locator(sel).first().scrollIntoViewIfNeeded();
-  const b = await page.locator(sel).first().boundingBox();
+  const b = await waitStableRect(page, sel, { center: true }).then((r) => ({ x: r.left, y: r.top, width: r.width, height: r.height }));   // #39 누름 자리 = waitStableRect(center)
   if (!b) throw new Error('no box: ' + sel);
   return { x: b.x + b.width / 2, y: b.y + b.height / 2, b };
 }

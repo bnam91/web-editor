@@ -10,7 +10,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js t5-15-grid-plus-copy
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect, waitStableRectOrNull } = require('./_root-harness.js');
 
 const SEC = `<div class="section-block" id="sG" data-section="1" data-name="sG"><div class="section-hitzone"></div><div class="section-inner" id="innerG">
   <div class="gap-block" data-type="gap" style="height:60px"></div>
@@ -49,10 +49,9 @@ async function setup(page, rows) {
 const model = (page, id) => page.evaluate((id) => JSON.parse(JSON.stringify(window.getGridModel(document.getElementById(id)))), id);
 
 async function plus(page, id, axis) {
-  const [x, y] = await page.evaluate((id) => {
-    const g = document.getElementById(id); g.scrollIntoView({ block: 'center' });
-    const r = (g.querySelector(':scope > .grd-inner') || g).getBoundingClientRect(); return [r.left + r.width * 0.25, r.top + r.height / 2];
-  }, id);
+  /* #39 누름 자리 = waitStableRect(center) — .grd-inner 없으면 그리드 자체(옛 셈 그대로) */
+  const r = (await waitStableRectOrNull(page, `#${id} > .grd-inner`, { center: true })) || (await waitStableRect(page, '#' + id, { center: true }));
+  const [x, y] = [r.left + r.width * 0.25, r.cy];
   await page.mouse.click(x, y);
   await page.waitForFunction((id) => document.querySelectorAll(`#grd-plus-layer > .grd-add-btn[data-grd-for="${id}"]`).length === 2, id, { timeout: 3000 });
   /* 고른 뒤 패널이 열리며 캔버스가 다시 놓인다 — ＋ 자리가 두 프레임 내리 같을 때 누른다(고정 대기 대신) */

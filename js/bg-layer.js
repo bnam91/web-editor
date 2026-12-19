@@ -93,7 +93,7 @@ const _PX2 = (v) => { const m = String(v || '').trim().match(/^(-?[\d.]+)px\s+(-
 function paintBgLayer(host, img, rot) {
   const src = host.dataset.bgImg || '';
   img.style.backgroundImage = src ? `url(${src})` : 'none';
-  img.style.backgroundRepeat = 'no-repeat';
+  img.style.backgroundRepeat = host.dataset.bgRepeat || 'no-repeat';   // #374 새 키(없음 = 옛 꼴)
   const r = parseFloat(rot ?? host.dataset.bgRotate ?? 0) || 0;
   const sz = _PX2(host.dataset.bgSize), ps = _PX2(host.dataset.bgPos);
   if (r && sz && ps) {

@@ -31,7 +31,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js text-style-recent
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const SEC = '<div class="section-block" id="sA" data-section="1" data-name="sA" style="background-color:#ffffff;padding:80px 0 0 80px"><div class="section-hitzone"></div><div class="section-inner" id="inA"></div></div>';
 const HL_A = '#ffd400';   // 글자(#555)·흰 배경과 안 섞이는 두 색 — 그림에서 획만 골라 센다
@@ -65,9 +65,9 @@ const openPanel = async (page, id) => {
 async function clickSel(page, sel) {
   /* ★기대 바뀜(P-2 SECTION_ORDER v1 · 탑 통합 261125) — Typography 가 패널 아래로 내려가 1000px 창에서 화면 밖(실측 y 1018) → 누르기 전 스크롤 */
   await page.locator(sel).first().scrollIntoViewIfNeeded();
-  const b = await page.locator(sel).first().boundingBox();
+  const b = await waitStableRect(page, sel, { center: true });   // #39 누름 자리 = waitStableRect(center)
   if (!b) throw new Error('no box: ' + sel);
-  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.click(b.cx, b.cy);
   await page.waitForTimeout(220);
 }
 async function typeField(page, sel, v) {

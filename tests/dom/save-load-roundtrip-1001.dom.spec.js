@@ -6,7 +6,7 @@
  * ★양성대조 판 7699ea33: R1 R2 R3 은 기능 자체가 없어 «전제에서 진다»(약한 빨강) — 이 파일은 «왕복이 깨지지 않는가»를 재는 지킴 시험이다.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const PX = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
 const SECS = `
@@ -64,9 +64,10 @@ const SEC = `
 
 
 async function rclickMenu(page, blockId, itemId) {
-  const [x, y] = await page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, blockId);
-  await page.mouse.click(x, y, { button: 'right' });
-  const it = await page.evaluate((id) => { const el = document.getElementById(id); const r = el.getBoundingClientRect(); return { vis: getComputedStyle(el).display, xy: [r.left + 20, r.top + r.height / 2] }; }, itemId);
+  const b = await waitStableRect(page, '#' + blockId, { center: true });   // #39 누름 자리 = waitStableRect(center)
+  await page.mouse.click(b.cx, b.cy, { button: 'right' });
+  const r = await waitStableRect(page, '#' + itemId, { center: true });
+  const it = { vis: await page.evaluate((id) => getComputedStyle(document.getElementById(id)).display, itemId), xy: [r.left + 20, r.cy] };
   return it;
 }
 

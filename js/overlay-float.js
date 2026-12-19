@@ -83,7 +83,9 @@ export function _applyOverlayPos(posEl, x, y) {
 
 /* ★현빈 261123(t13E-07) — 섹션 직속 떠 있는 단위의 섹션 밖 크롭 값(--sec-clip)을 적는다. 식은 스티커와 한 벌(sticker-block.js _updateStickerSecClip).
    적는 때 = 움직임(_applyOverlayPos) · 크기 바뀜(아래 RO · bindFloatMoveDrag 에서 붙임) · 섹션 크기 바뀜(section-height.js). 켜고 끄기는 CSS(섹션 밖 보이기 · editor-blocks.css).
-   shortcut: 회전한 떠 있는 단위는 회전 전 상자로 inset 을 낸다(스티커만 polygon) — 회전 오버레이가 섹션 경계에 걸치면 선이 어긋날 수 있다 · 문제 되면 sticker 식을 넓힌다. */
+   ★#267·#268(T3-15590-04·05) — 돌린(transform 있는) 단위는 inset 이 아니라 polygon: clip-path 는 요소의 «돌기 전» 좌표에 걸려 같이 돈다 ⇒
+     섹션 사각형 네 귀를 요소 좌표로 옮겨(계산된 transform 의 역 · transform-origin 둘레) 그 꼴로 자른다(스티커 1013t2C2 와 같은 생각 · 회전만 아니라 아무 transform).
+     옛 «회전 전 상자 inset» = 섹션 밖 점은 남고(#267) 안쪽 점은 깎였다(#268). */
 function _secClip(posEl) {
   const sec = posEl?.parentElement;
   if (posEl?.dataset?.overlayBlock !== 'true' || !sec?.classList?.contains('section-block')) { posEl?.style?.removeProperty?.('--sec-clip'); return; }
@@ -91,8 +93,18 @@ function _secClip(posEl) {
      섹션 안에서 잘랐다 — 스티커는 고르면 크롭을 풀지만 오버레이는 고른 채로도 자른다(위 CSS). 안쪽 변은 음수 inset = 섹션 경계까지 넓힘.
      (열차 train/0913-a 전수 ft-overlay-corner-123 C·D · cmp-overlay F4 · w2c-1020t2 · scratch-layer-order L9b) */
   const x = posEl.offsetLeft, y = posEl.offsetTop, w = posEl.offsetWidth, h = posEl.offsetHeight, SW = sec.clientWidth, SH = sec.clientHeight;
-  if (!w || !h || (x >= 0 && y >= 0 && x + w <= SW && y + h <= SH)) { posEl.style.removeProperty('--sec-clip'); return; }
-  const v = `inset(${Math.round(-y)}px ${Math.round(x + w - SW)}px ${Math.round(y + h - SH)}px ${Math.round(-x)}px)`;
+  const cs = getComputedStyle(posEl), m = cs.transform && cs.transform !== 'none' ? new DOMMatrix(cs.transform) : null;
+  let v;
+  if (w && h && m && !m.isIdentity) {
+    const [ox, oy] = cs.transformOrigin.split(' ').map(parseFloat), inv = m.inverse(), r1 = (n) => Math.round(n * 10) / 10;
+    const box = [[0, 0], [w, 0], [w, h], [0, h]].map(([a, b]) => m.transformPoint(new DOMPoint(a - ox, b - oy))).map((p) => [p.x + ox + x, p.y + oy + y]);   // 보이는 네 귀(섹션 좌표)
+    if (box.every(([X, Y]) => X >= 0 && Y >= 0 && X <= SW && Y <= SH)) { posEl.style.removeProperty('--sec-clip'); return; }
+    const pt = (X, Y) => { const p = inv.transformPoint(new DOMPoint(X - x - ox, Y - y - oy)); return `${r1(p.x + ox)}px ${r1(p.y + oy)}px`; };   // 섹션 좌표 → 요소 좌표
+    v = `polygon(${pt(0, 0)}, ${pt(SW, 0)}, ${pt(SW, SH)}, ${pt(0, SH)})`;
+  } else {
+    if (!w || !h || (x >= 0 && y >= 0 && x + w <= SW && y + h <= SH)) { posEl.style.removeProperty('--sec-clip'); return; }
+    v = `inset(${Math.round(-y)}px ${Math.round(x + w - SW)}px ${Math.round(y + h - SH)}px ${Math.round(-x)}px)`;
+  }
   if (posEl.style.getPropertyValue('--sec-clip') !== v) posEl.style.setProperty('--sec-clip', v);   // 같은 값이면 안 씀(섹션 감시자 헛쓰기 → 자동저장 안 깨움 · 스티커 식과 같은 규약)
 }
 if (typeof window !== 'undefined') window._overlaySecClip = _secClip;   // section-height.js 섹션 크기 바뀜 때(스티커 식 아님 — 섹션 사각형으로 자름)
@@ -1010,6 +1022,8 @@ export function bindFloatMoveDrag(posEl) {
       }
       /* ★«시작 표본» — 첫 실제 이동 직전 1회. 인자는 «캔버스 좌표» 델타다(규약 ⑴).
          ⛔반환값으로 아래 쓰기를 막지 마라(규약 ⑵). */
+      /* #301(범위 · 실앱 계측 미카사 t301-instr) — 이 끌기는 mousedown 기본을 안 막아(click 살림) 브라우저 글 선택이 mousemove 마다 넓어졌다(selectionchange 가 mousemove 바로 뒤 · 8→18→6→39자 · 놓은 뒤 남음) → 문턱 넘은 틱마다 걷음 · 편집 중 글(isContentEditable) 손 0 = 지킴 */
+      if (!document.activeElement?.isContentEditable) window.getSelection()?.removeAllRanges();
       _hist?.arm((ev.clientX - e.clientX) / zoom, (ev.clientY - e.clientY) / zoom);
       // ★2026-09-16k — ⌘ 드래그 = «저항 없는» 완전 자유 이동(하드 클램프였던 옛 뜻과 달리,
       //   기본 드래그도 이제 섹션 밖으로 나간다 — 다만 탄성 저항이 걸린다. ⌘는 그 저항마저
@@ -1132,6 +1146,7 @@ export function bindFloatMoveDrag(posEl) {
         if ((floatHostOf(posEl) || sec) !== host0 || _peerRehosted) window.buildLayerPanel?.();   // S5-2 «레이어 패널 갱신 안 됨»
         /* ★«끝 표본» — 시작 표본(_hist.arm)과 짝이다. 둘 다 있어야 앞뒤 어느 이웃
            (push-before 삽입 · push-after 패널)을 만나도 표본이 빈 칸 없이 이어진다. */
+        window.syncSelectedSectionTo?.(posEl);   // #385 — 섹션 넘어 놓았으면 고른 섹션도 따라감(block-drag.js)
         window.pushHistory?.('Ignore Auto Layout 이동');
         window.triggerAutoSave?.();
         /* ★끌고 난 «뒤»의 합성 click 을 삼킨다 (2026-09-21 수리공 유닛 ②)
@@ -1338,12 +1353,22 @@ function _alignTextOf(tb, align) {
   if (tb.classList.contains('icon-text-block')) return;   // shortcut: 아이콘 텍스트 = 제 정렬 길(applyIconTextAlign) · 요청 나오면 그 문으로
   const c = tb.querySelector('[contenteditable]') || tb.querySelector(_TXT_SEL); if (!c) return;
   if (c.classList.contains('tb-label')) tb.style.textAlign = align; else window.applyTextAlignToBlock?.(tb, c, align);
+  /* #304(범위 T ◑ · 이어받음 f7) — 패널이 이 글이면 Text align 켜진 단추도 같이(단추 제 클릭 배선과 같은 칠 · 옛 = 다시 골라야 갱신) */
+  if (_panelBlock() === tb) document.querySelectorAll('#panel-right #txt-align-group .prop-align-btn[data-align]').forEach((b) => {
+    const on = b.dataset.align === align; b.classList.toggle('active', on); if (b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', String(on));
+  });
 }
 if (typeof window !== 'undefined') window.__alignTextOf = _alignTextOf;   // 대성 T9 — 같은 함수 밖 문(옛 부름 그대로)
 const _INNER_TARGET = { frame: { l: '#ss-align-left', c: '#ss-align-hcenter', r: '#ss-align-right', t: '#ss-align-top', m: '#ss-align-vcenter', b: '#ss-align-bottom' },
   grid: { l: '#grd-halign-group [data-ha="left"]', c: '#grd-halign-group [data-ha="center"]', r: '#grd-halign-group [data-ha="right"]', t: '#grd-valign-group [data-va="top"]', m: '#grd-valign-group [data-va="middle"]', b: '#grd-valign-group [data-va="bottom"]' } };
 /* ★0.9.14.1 «나/자식» 토글(_helpers.js alignTargetRowHTML) — 줄 하나 · 다른 모드 줄은 <template> 에서 맞바꿈(노드째 = 배선 산 채) */
-const _paintChain = () => document.querySelectorAll('#panel-right [data-align-text-chain]').forEach((x) => { const on = !!window.ALIGN_TEXT_CHAIN?.on; x.classList.toggle('active', on); x.setAttribute('aria-pressed', String(on)); });
+/* 사슬이 글에 닿는 블럭 = 누름 길(아래 click)과 같은 조건 — 자식 줄 = 담는 블럭 직속 글 · 그 밖 줄 = 고른 블럭이 글 */
+const _chainTexts = (blk) => [...blk.querySelectorAll('.text-block')].filter((t) => { const f = t.parentElement?.closest('.frame-block:not([data-text-frame="true"]), .grid-block'); return f === blk || (f?.dataset.gridCell === 'true' && f.parentElement === blk); });   /* #310 — 새 그리드 호스트 = 칸 안 글도(칸 = 호스트의 담는 칸) · train→ng 합침 */   /* 글 프레임(글 감싸개 frame-block)은 담는 블럭 아님 — C7 P6 */
+const _chainHasText = (blk, row) => !!blk && (blk.classList.contains('section-block') ? [...blk.querySelectorAll('.text-block')].some((t) => !blk.contains(t.parentElement?.closest('.frame-block:not([data-text-frame])') || null)) : row === 'child' ? _chainTexts(blk).length > 0 : blk.classList.contains('text-block') || blk.classList.contains('icon-text-block'));   /* 자식 줄 = 직속 글만 셈(지디 판 «#287 직계만» · 누름 길과 같은 셈) · 섹션 = 직계 글(prop-section.js 누름 길 directText · 범위T 308 같은 셈) */
+/* #289(176 규약) — 글 없는 블럭 = 사슬 aria-disabled + 까닭 · 이미 다른 까닭으로 막힌 사슬(«나» 모드 · 그리드 대상)은 손 0 · 부르는 곳 = 패널 그린 뒤(renderPanel) · 모드 맞바꿈 */
+const _paintChain = () => { const blk = _panelBlock(); document.querySelectorAll('#panel-right [data-align-text-chain]').forEach((x) => { const on = !!window.ALIGN_TEXT_CHAIN?.on; x.classList.toggle('active', on); x.setAttribute('aria-pressed', String(on));
+  if (!x.hasAttribute('aria-disabled') && !_chainHasText(blk, x.closest('[data-float-align-row]')?.dataset.floatAlignRow)) { x.setAttribute('aria-disabled', 'true'); x.title = window.ALIGN_TEXT_NOTEXT_WHY; } }); };
+if (typeof window !== 'undefined') window.paintAlignTextChain = _paintChain;
 function _setAlignTarget(child) {
   const box = document.querySelector('#panel-right [data-align-target-box]'), wait = box?.querySelector(':scope > template'); if (!wait) return null;
   if (!!box.querySelector(':scope > [data-float-align-row="child"]') !== child) {
@@ -1380,12 +1405,12 @@ if (typeof document !== 'undefined') {
     if (chain) { const st = window.ALIGN_TEXT_CHAIN; if (!st || chain.getAttribute('aria-disabled') === 'true') return; st.on = !st.on;
       _paintChain(); return; }
     const tv = e.target?.closest?.('#panel-right [data-align-target-v]');
-    if (tv) { if (tv.getAttribute('aria-disabled') !== 'true') _setAlignTarget(tv.dataset.alignTargetV === 'child')?.querySelector(`[data-align-target-v="${tv.dataset.alignTargetV}"]`)?.focus({ preventScroll: true }); return; }
+    if (tv) { if (tv.getAttribute('aria-disabled') !== 'true') _setAlignTarget(tv.getAttribute('aria-pressed') !== 'true')?.querySelector('[data-align-target-v]')?.focus({ preventScroll: true }); return; }
     const b = e.target?.closest?.('#panel-right [data-float-align-row] [data-float-align]'); if (!b || b.disabled) return;
     const k = b.dataset.floatAlign, row = b.closest('[data-float-align-row]').dataset.floatAlignRow, blk = _panelBlock();
     const align = { l: 'left', c: 'center', r: 'right' }[k];
     if (align && window.ALIGN_TEXT_CHAIN?.on && blk) {
-      if (row === 'child') [...blk.querySelectorAll('.text-block')].filter((t) => { const f = t.parentElement?.closest('.frame-block:not([data-text-frame="true"]), .grid-block'); return f === blk || (f?.dataset.gridCell === 'true' && f.parentElement === blk); })   /* #310 — 새 그리드 호스트 = 칸 안 글도(칸 = 호스트의 담는 칸) */   /* 글 프레임(글 감싸개 frame-block)은 담는 블럭 아님 — C7 P6 */.forEach((t) => _alignTextOf(t, align));
+      if (row === 'child') _chainTexts(blk).forEach((t) => _alignTextOf(t, align));
       else if (blk.classList.contains('text-block') || blk.classList.contains('icon-text-block')) _alignTextOf(blk, align);
     }
     if (row === 'child') {

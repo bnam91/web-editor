@@ -62,3 +62,21 @@ for (const type of ['body', 'h2', 'label', 'bullet']) {
     expect.soft(errs, errs.join(' | ')).toEqual([]);
   });
 }
+
+/* ── 범위 T ◑(intel-미카사3 실앱 t304b·c · 탑 261217 · f5 덧): 캔버스 글 정렬은 따라가나 ★패널 Text align 켜진 단추가 늦게 갱신(누른 직후 옛 left) — 다시 골라야 right
+ *   ★사슬 켬 + Alignment 오른쪽 누름 → 다음 프레임 안(이중 rAF) 패널 #txt-align-group 켜진 단추 = right · 캔버스 글 정렬 = right
+ *   [대조] 블럭 다시 고름(selectBlock) 뒤 = right(실앱 «다시 고르면 right») */
+const panelTA = (page) => page.evaluate(() => [...document.querySelectorAll('#panel-right #txt-align-group .prop-align-btn.active')].map((b) => b.dataset.align));
+test('#304 ★사슬 켬 + Alignment 오른쪽 = 누른 직후 패널 Text align 켜진 단추 right(늦은 갱신 0)', async ({ page }) => {
+  const errs = await bootApp(page);
+  await page.evaluate(() => { window.addSection(); });
+  const id = await addText(page, 'body');
+  expect(await setChain(page, true), '[전제] 사슬 켬').toBe(true);
+  expect(await panelTA(page), '[전제] 처음 패널 Text align = left').toEqual(['left']);
+  expect(await alignRight(page), '[전제] Alignment 오른쪽 단추').toBe(true);
+  expect((await state(page, id)).ta, '[전제] 캔버스 글 정렬 = right(따라감)').toBe('right');
+  expect.soft(await panelTA(page), '★누른 직후 패널 Text align 켜진 단추 = right').toEqual(['right']);
+  await page.evaluate((i) => { window.deselectAll(); window.selectBlock?.(i); }, id); await raf(page); await rpTab(page, 'design');
+  expect(await panelTA(page), '[대조] 다시 고른 뒤 = right').toEqual(['right']);
+  expect.soft(errs, errs.join(' | ')).toEqual([]);
+});

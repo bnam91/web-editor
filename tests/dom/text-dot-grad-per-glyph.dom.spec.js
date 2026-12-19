@@ -13,7 +13,7 @@
  *   js/props/text-block-color.js 의 --tb-grad-fb 쓰기를 되살리면 P1 빨강(오른쪽 파랑 0).
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const SEC = '<div class="section-block" id="sA" data-section="1" data-name="sA" style="background-color:#ffffff;padding:80px 0 0 80px"><div class="section-hitzone"></div><div class="section-inner" id="inA"></div></div>';
 const GRAD = 'linear-gradient(90deg, #00aa55 0%, #3300ff 100%)';
@@ -44,8 +44,8 @@ const dotOn = async (page, id) => {
   await page.evaluate((i) => window.showTextProperties(document.getElementById(i)), id);
   /* ★기대 바뀜(P-2 SECTION_ORDER v1 · 탑 통합 261125) — Typography 가 패널 아래로 내려가 1000px 창에서 화면 밖(실측 y 1018) → 누르기 전 스크롤 */
   await page.locator('#txt-dot-btn').first().scrollIntoViewIfNeeded();
-  const b = await page.locator('#txt-dot-btn').first().boundingBox();
-  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  const b = await waitStableRect(page, '#txt-dot-btn', { center: true });   // #39 누름 자리 = waitStableRect(center)
+  await page.mouse.click(b.cx, b.cy);
   await page.waitForFunction(([i, n]) => document.getElementById(i).querySelectorAll('span.tb-dot').length === n, [id, WORD.length]);
   /* 점을 빨강·10px 로 — 글자 픽셀(초록·파랑)과 안 섞이게 */
   await page.evaluate((i) => { const tb = document.getElementById(i); tb.style.setProperty('--tb-dot-color', '#ff0000'); tb.style.setProperty('--tb-dot-size', '10px'); }, id);

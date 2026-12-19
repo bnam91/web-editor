@@ -2,7 +2,7 @@
  * 자: 섹션 안 형제 순서 · drop 수 · 놓는 점 임자 · 안내선 수 · 끌기 상태. 화면 px 를 숫자와 견주지 않는다.
  * S3 실측: 놓는 점 임자가 topbar 면 drop 이 안 온다(36/36 일치). 그건 결함이 아니라 맞는 동작이고, 놓인 자리가 없으니 블럭은 제자리다. */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const J = require('./_frame-judge-294.js');
 const FR = '.frame-block:not([data-text-frame])';
 
@@ -27,9 +27,9 @@ async function scene(page) {
 }
 const box = (page, sel) => page.evaluate((sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, top: r.top, bottom: r.bottom }; }, sel);
 const order = (page, sec) => page.evaluate((sec) => [...document.getElementById(sec).querySelector('.section-inner').children].map((c) => (c.querySelector?.('[data-ld]') || c.dataset?.ld ? 'X' : c.id || c.className)).join(), sec);
-async function pick(page) { for (let i = 0; i < 6; i++) { if (await page.evaluate(() => document.querySelector('[data-ld]').classList.contains('selected'))) return true; const b = await box(page, '[data-ld]'); await page.mouse.click(b.x, b.y); await J.settle(page); } return false; }
+async function pick(page) { for (let i = 0; i < 6; i++) { if (await page.evaluate(() => document.querySelector('[data-ld]').classList.contains('selected'))) return true; const b = await waitStableRect(page, '[data-ld]', { center: true }); await page.mouse.click(b.cx, b.cy);   /* #39 누름 자리 = waitStableRect(center) */ await J.settle(page); } return false; }
 async function dragTo(page, to) {
-  const f = await box(page, '[data-ld]');
+  const fr = await waitStableRect(page, '[data-ld]'), f = { x: fr.cx, y: fr.cy };   // #39 — center 안 함: 부른 쪽이 미리 잰 놓을 자리(to)가 스크롤로 낡는다
   await page.mouse.move(f.x, f.y); await page.mouse.down(); await page.mouse.move(to[0], to[1], { steps: 20 }); await J.settle(page);
   await page.mouse.move(to[0] + 0.5, to[1]); await J.settle(page); await page.mouse.move(to[0], to[1]); await J.settle(page);
   const owner = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('#topbar, .topbar') ? 'topbar' : 'canvas', to);

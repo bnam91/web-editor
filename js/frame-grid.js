@@ -1419,7 +1419,8 @@ function _onPanelBubble(e) {
 }
 /* 미카사 79(C8b ⓑ 뒤 · 지디 판 = 새 그리드 쪽) — ⌘Z 뒤 새 그리드 칸·호스트 고름이 풀리던 것: history.js 고름 찍기는 블럭 목록(CANVAS_SEL_BLOCKS · .frame-block 없음)만 봐 칸·호스트는 안 찍혔다
    ⇒ history.js 확장 문 두 개(탑 요청 · 블럭 고름 0 일 때만 부름)에 칸·호스트 고름(+ 여러 칸 PICK id)을 담고 되살림 · 꼴 = { blockIds:[id] } 그대로(C8b ⓑ 차례·live 판정·stampTopSelection 이 같이 씀) */
-const _selExtraOk = (f) => !!f && (isFrameGridCell(f) || isFrameGridHost(f));
+/* #284·#285(인텔 f9 · 탑 261217) — 일반 프레임(버즈 39·배너 48·자유)도: 고른 프레임은 CANVAS_SEL_BLOCKS 밖이라 표본 고름 0 → ⌘Z 뒤 고름·패널 풀림(#228 꼴) · 복원 = 프레임 클릭 길(block-drag _isInsideUnselectedFrame 갈래)과 같은 한 벌 · 글 감싸개·그룹(제 패널 길) 빼고 */
+const _selExtraOk = (f) => !!f && (isFrameGridCell(f) || isFrameGridHost(f) || (f.classList.contains('frame-block') && f.dataset.textFrame !== 'true' && f.dataset.group !== 'true'));
 function _captureSelectionExtra() {
   const f = window._activeFrame;
   if (!_selExtraOk(f) || !f.classList.contains('selected') || !f.id || f.querySelector('.selected')) return null;

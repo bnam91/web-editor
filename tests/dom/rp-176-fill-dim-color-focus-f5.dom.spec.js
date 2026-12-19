@@ -39,7 +39,8 @@ const valOf = (page, sel) => page.evaluate((s) => document.querySelector(s)?.val
 const nBlocks = (page) => page.evaluate(() => document.querySelectorAll('#canvas .text-block, #canvas .gap-block').length);
 
 /* 흐린 칸 검사 한 벌 — state = 블럭 값 읽기(문자열) · keys = 값 넣어 보기(글 칸 = 글 + Enter · select = ArrowDown) */
-async function dimCheck(page, tag, sel, state, keys, clickSel = sel) {
+/* #293 지디 ⓑ(261219 · 뜻 바뀜): 흐린 글·숫자 칸(①②③④⑥)은 눌러도 초점 0 → noFocus = 옛 «포커스 받음·칸이 v·t 받음·포커스 자리 aria» 갈음 = 초점 안 감 + 맨 글자 단축키 안 샘(블럭 수·블럭 값 무변) + 칸 자기 aria-disabled · 값 무변 그대로 */
+async function dimCheck(page, tag, sel, state, keys, clickSel = sel, { noFocus = false } = {}) {
   const tab = await toTabOf(page, sel);
   const cbox = await page.locator(clickSel).first().boundingBox().catch(() => null);
   const pre = await page.evaluate((s) => { const e = document.querySelector(s); if (!e) return null;
@@ -62,11 +63,18 @@ async function dimCheck(page, tag, sel, state, keys, clickSel = sel) {
   await raf(page);
   const v1 = await valOf(page, sel), s1 = await state();
   console.log(`${tag} DIM`, JSON.stringify({ hit, foc, kt, n0, n1, v0, v1, same: s0 === s1 }));
-  expect.soft(foc.on, `★${tag} 흐린 칸 누름 = 포커스 받음(지금 ${foc.active})`).toBe(true);
   const fieldId = /^#[\w-]+$/.test(sel) ? sel.slice(1) : '';   // 긴 선택자(④)면 태그만 봄
+  if (noFocus) {
+    expect.soft(foc.on, `★${tag} 흐린 글·숫자 칸 누름 = 초점 안 감(#293 지디 ⓑ · 지금 ${foc.active})`).toBe(false);
+    expect.soft(kt.every((k) => !/^(INPUT|SELECT|TEXTAREA)#/.test(k) || (fieldId && !k.endsWith('#' + fieldId))), `★${tag} 흐린 칸 누른 뒤 v·t = 그 칸이 안 받음(초점 0 · 받은 쪽 ${JSON.stringify(kt)})`).toBe(true);
+    expect.soft(n1, `★${tag} v·t 맨 글자 단축키 안 샘 = 블럭 수 그대로 ${n0}(#293)`).toBe(n0);
+    expect.soft(pre.aria, `★${tag} 흐린 칸 aria-disabled=true(자기·조상)`).toBe('true');
+  } else {
+  expect.soft(foc.on, `★${tag} 흐린 칸 누름 = 포커스 받음(지금 ${foc.active})`).toBe(true);
   expect.soft(kt.length === 2 && kt.every((k) => /^(INPUT|SELECT|TEXTAREA)#/.test(k) && (!fieldId || k.endsWith('#' + fieldId))), `★${tag} 흐린 칸에서 v·t = 칸이 받음(단축키 안 탐 · 받은 쪽 ${JSON.stringify(kt)})`).toBe(true);
   expect.soft(n1, `[지킴] ${tag} v·t 뒤 블럭 수 그대로 ${n0}`).toBe(n0);
   expect.soft(foc.on && foc.aria, `★${tag} 포커스 자리 aria-disabled=true(자기·조상)`).toBe(true);
+  }
   expect.soft(hit.title.length > 0, `★${tag} 누른 자리(${hit.at}) = 까닭 title 보임`).toBe(true);
   expect.soft(v1, `[지킴] ${tag} 칸 값 안 바뀜`).toBe(v0);
   expect.soft(s1, `[지킴] ${tag} 블럭 값 안 바뀜`).toBe(s0);
@@ -107,7 +115,7 @@ test('#176 ① Fill 색 칸(여러 고름 그라데이션 섞임)', async ({ pag
   await liveCheck(page, '①', '#msp-fill-hex', st(live), typed('12ab34'));
   const ids = await mk(true); await raf(page);
   expect(await page.evaluate(() => document.querySelector('#panel-right .prop-section[data-sec="fill"] .prop-color-field')?.getAttribute('aria-disabled')), '[전제] ① 그라데이션 섞임 = 색 칸 흐림').toBe('true');
-  await dimCheck(page, '①', '#msp-fill-hex', st(ids), typed('12ab34'));
+  await dimCheck(page, '①', '#msp-fill-hex', st(ids), typed('12ab34'), undefined, { noFocus: true });
   expect.soft(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -117,7 +125,7 @@ test('#176 ② 도형 원 갯수 칸(가림막 = disabled)', async ({ page }) =>
   const live = await add(page, "window.addShapeBlock('ellipse')", '.shape-block');
   await liveCheck(page, '②', '#shape-ellipse-count-num', st(live), typed('3'));
   const id = await add(page, "window.addShapeBlock('ellipse')", '.shape-block', "b.dataset.shapeRedact = 'true';");
-  await dimCheck(page, '②', '#shape-ellipse-count-num', st(id), typed('3'));
+  await dimCheck(page, '②', '#shape-ellipse-count-num', st(id), typed('3'), undefined, { noFocus: true });
   expect.soft(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -128,7 +136,7 @@ test('#176 ③ 아이콘 텍스트 아이콘 색(자리표 = disabled)', async (
   const live = await add(page, 'window.addIconTextBlock()', '.icon-text-block', `window.updateIconTextBlock?.(b.id, { imgSrc: ${JSON.stringify(SVG)} });`);
   await liveCheck(page, '③', '#itb-icon-color-hex', st(live), typed('12ab34'));
   const id = await add(page, 'window.addIconTextBlock()', '.icon-text-block');
-  await dimCheck(page, '③', '#itb-icon-color-hex', st(id), typed('12ab34'));
+  await dimCheck(page, '③', '#itb-icon-color-hex', st(id), typed('12ab34'), undefined, { noFocus: true });
   expect.soft(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -140,7 +148,7 @@ test('#176 ④ 태그 묶음 못 쓰는 칸(Typography = disabled)', async ({ pa
   await liveCheck(page, '④', SEL, stLive, typed('31'));
   const id = await add(page, 'window.addLabelGroupBlock()', '.label-group-block, [data-type="label-group"]');
   const st = () => page.evaluate((i) => document.getElementById(i).outerHTML, id);
-  await dimCheck(page, '④', SEL, st, typed('31'));
+  await dimCheck(page, '④', SEL, st, typed('31'), undefined, { noFocus: true });
   expect.soft(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -169,7 +177,7 @@ test('#176 ⑥ 단순 카드 고른 카드 Typography 크기(cvbsel-size · 늘 
   const live = await card(page);
   await liveCheck(page, '⑥', '#cvb-title-number', () => cardState(live)(page), typed('33'));
   const id = await card(page); await pickOne(page, id);
-  await dimCheck(page, '⑥', '#cvbsel-size', () => cardState(id)(page), typed('33'));
+  await dimCheck(page, '⑥', '#cvbsel-size', () => cardState(id)(page), typed('33'), undefined, { noFocus: true });
   expect.soft(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -181,7 +189,8 @@ test('#176 ⑦ 단순 카드 아이콘 Fill hex(Transparent = 흐림)', async ({
   const id = await card(page, ICON);
   await toTabOf(page, '#cvb-iconbg-transparent-btn'); await page.locator('#cvb-iconbg-transparent-btn').click(); await raf(page);
   expect(await page.evaluate(() => document.getElementById('cvb-iconbg-hex')?.getAttribute('aria-disabled')), '[전제] ⑦ Transparent 누름 = hex 흐림').toBe('true');
-  await dimCheck(page, '⑦', '#cvb-iconbg-hex', () => page.evaluate((i) => JSON.stringify({ ...document.getElementById(i).dataset }), id), typed('#12ab34'));
+  /* #293 지디 ⓑ(탑 판 261219): ⑦ 도 흐린 글 칸 = noFocus 꼴 · ★값 무변(칸·블럭) 단언은 그대로 = #402 빨(앞서 누른 Transparent 단추 초점 + Enter = 값 샘) */
+  await dimCheck(page, '⑦', '#cvb-iconbg-hex', () => page.evaluate((i) => JSON.stringify({ ...document.getElementById(i).dataset }), id), typed('#12ab34'), undefined, { noFocus: true });
   expect.soft(errs, errs.join(' | ')).toEqual([]);
 });
 

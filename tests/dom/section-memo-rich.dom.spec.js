@@ -50,6 +50,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { hitAt } = require('./_click-at.js');
+const { waitStableRect, waitStableRectOrNull } = require('./_root-harness.js');   // #39 누름 자리 = waitStableRect(center)
 const fs = require('fs');
 const path = require('path');
 
@@ -1441,12 +1442,13 @@ test('P12 그림을 누르면 손잡이가 뜨고, 끌면 너비가 바뀌어 �
   const gripNow = async (which) => {
     /* 이 대기는 시트 330(스크롤 직후 한 프레임 동안 smp-img-grip 이 옛 자리 · revealCorner → placeGrip 순서)을 피한다. 330 이 닫히면 이 줄을 빼라. 값: 이 줄 없이 ×12 에서 3/12 빨강(261031 수지). */
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));   // scroll 이벤트(placeGrip)가 지나간 뒤에 뜬다 — 그 전엔 scrollTop 만 새 값이고 손잡이는 옛 자리다(J324 ×12 실측 3/12)
+    const r = await waitStableRectOrNull(page, '.smp-img-grip', { center: true });
     const p = await page.evaluate(() => {
       const el = document.querySelector('.smp-img-grip');
       if (!el) return { connected: false };
-      const r = el.getBoundingClientRect();
-      return { connected: el.isConnected, display: getComputedStyle(el).display, cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
+      return { connected: el.isConnected, display: getComputedStyle(el).display };
     });
+    if (r) Object.assign(p, { cx: r.cx, cy: r.cy });
     expect(p.connected, `장면 미성립: ${which} — 손잡이가 문서에 없다`).toBe(true);
     expect(p.display, `장면 미성립: ${which} — 손잡이가 감춰져 있다`).not.toBe('none');
     return p;
@@ -1534,7 +1536,7 @@ test('P12b 손잡이는 그림 밖을 누르거나 글을 치면 거둔다 — �
   await page.locator('.smp-editor img.smp-img').click();
   await expect(page.locator('.smp-img-grip')).toHaveCount(1);
   expect(await page.evaluate(() => !!document.querySelector('.smp-editor .smp-img-grip')), '손잡이는 편집 칸 «밖»에 산다').toBe(false);
-  const ed = await page.evaluate(() => { const r = document.querySelector('.smp-editor').getBoundingClientRect(); return { x: r.right - 20, y: r.bottom - 20 }; });
+  const er = await waitStableRect(page, '.smp-editor', { center: true }), ed = { x: er.left + er.width - 20, y: er.top + er.height - 20 };
   await page.mouse.click(ed.x, ed.y);
   await expect(page.locator('.smp-img-grip')).toHaveCount(0);
   await page.locator('.smp-editor img.smp-img').click();

@@ -178,7 +178,8 @@ for (const [name, scene, sel] of SCENES) {
   });
 }
 
-/* ⓐ' 타자 무변(S1 ④ · 지디 조건 ③ⓑ): 흐린 글·숫자 칸(readonly + aria-disabled)은 눌러 초점이 가도 «9» 를 쳐서 값이 안 바뀐다 · 블럭 수 무변 */
+/* ⓐ' 타자 무변(S1 ④ · 지디 조건 ③ⓑ): 흐린 글·숫자 칸(readonly + aria-disabled)은 «9» 를 쳐서 값이 안 바뀐다 · 블럭 수 무변
+   #293 지디 ⓑ(261219 · 뜻 바뀜): 흐린 글·숫자 칸은 눌러도 초점 0 → 옛 «누르면 그 칸에 초점» 갈음 = 초점 안 감 + 맨 글자 단축키(F·D·T) 안 샘 + 값 무변 그대로 */
 for (const [name, scene, sel] of SCENES.filter(([n]) => /^(LY|CH|GI|SH|SC3) /.test(n))) {
   test(`A9 ${name} — 흐린 글·숫자 칸 누름 → «9» → 값 무변`, async ({ page }) => {
     const errs = await base(page);
@@ -191,8 +192,11 @@ for (const [name, scene, sel] of SCENES.filter(([n]) => /^(LY|CH|GI|SH|SC3) /.te
     await page.keyboard.type('9'); await page.keyboard.press('Backspace'); await page.keyboard.type('9'); await raf(page, 3);   // 고정 대기 0(dom-fixed-wait-census)
     const after = await snap(page);
     console.log(`DK9 ${name.split(' ')[0]} focus=${ae} before=${JSON.stringify(before)} after=${JSON.stringify(after)}`);
-    expect(ae, `★${name} — 누르면 그 칸에 초점(맨 글자 단축키 안 샘)`).toBe(true);
+    expect(ae, `★${name} — 누르면 그 칸에 초점 안 감(#293 지디 ⓑ · 흐린 글·숫자 칸 초점 0)`).toBe(false);
     expect(after, `★${name} — «9» 쳐도 칸 값·블럭 수 무변`).toEqual(before);
+    for (const k of ['f', 'd', 't']) { await page.keyboard.press(k); await raf(page); }
+    await raf(page, 3);
+    expect(await snap(page), `★${name} — 누른 뒤 F·D·T 맨 글자 단축키 안 샘(블럭·칸 값 무변 · #293)`).toEqual(before);
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }
