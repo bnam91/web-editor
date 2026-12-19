@@ -3,7 +3,7 @@
  *   장면: 글 블럭 진짜 클릭 고름 · Layout(공용 _layout-section) — 높이 = Hug(#txt-height-number readonly aria-disabled) · 사슬 #txt-ratio(막힘이면 aria-disabled)
  *   F1 [빨] #txt-height-number(aria-disabled) 진짜 누름 = activeElement 그대로
  *   ★지디 판 ⓑ(261219): 글·숫자 칸만 흐릴 때 초점 0(누름 = 아무 일 0 · 호버 까닭 title 삶) · 단추·select·색 칸 = #176(현빈 OK)대로 초점
- *   F1 [빨] 위 + 그 칸 title(까닭) 있음 · F2 [지킴] 막힌 사슬 단추 #txt-ratio(aria-disabled) 누름 = 초점 들어감(#176)
+ *   F1 [빨] 위 + 그 칸 title(까닭) 있음 · F2 [지킴] 막힌 사슬 단추 #txt-corners(aria-disabled · 옛 #txt-ratio = #274 로 풀림) 누름 = 초점 들어감(#176)
  *   FC [대조] 켜진 칸(#txt-width-number · aria-disabled 아님) 누름 = 그 칸에 초점 — 지금 초
  *   고정 대기 0(rAF)
  */
@@ -41,10 +41,11 @@ for (const [id, sel] of [['F1', '#txt-height-number']]) {   // 글·숫자 칸 =
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }
-test('F2 [지킴] #293 막힌 사슬 단추 #txt-ratio 누름 = 초점 들어감(#176 · 지디 ⓑ)', async ({ page }) => {
-  const errs = await scene(page, '#txt-ratio');
-  const r = await press(page, '#txt-ratio');
-  expect(r && r.aria, `[전제] #txt-ratio aria-disabled="true"(${JSON.stringify(r)})`).toBe('true');
+// ★자 갈음(f3 전수 가름 261219) — #274(9073c5acf) 가 #txt-ratio 막힘을 걷어(Hug 켬/끔) [전제] 가 깨짐 → 아직 막힌 사슬 단추 #txt-corners(모서리 · «이 블럭은 이 칸을 받지 않아요») 로 · 뜻(#176 막힌 단추 누름 = 초점) 그대로 · 단언 지움 0
+test('F2 [지킴] #293 막힌 사슬 단추 #txt-corners 누름 = 초점 들어감(#176 · 지디 ⓑ)', async ({ page }) => {
+  const errs = await scene(page, '#txt-corners');
+  const r = await press(page, '#txt-corners');
+  expect(r && r.aria, `[전제] #txt-corners aria-disabled="true"(${JSON.stringify(r)})`).toBe('true');
   expect(r.after.isIt, `F2 누른 뒤 activeElement = ${r.after.id}`).toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
