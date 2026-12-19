@@ -6294,8 +6294,8 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
       it.innerHTML = `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">${svgInner}</svg>${label}`;
       return it;
     };
-    const copyIt  = mk('bcm-style-copy',  '<path d="M3 2.5h6M6 2.5v7"/><path d="M8.5 9.5h2.5M8.5 7.5h2.5"/>', '스타일 복사 (⌥⌘C)');
-    const pasteIt = mk('bcm-style-paste', '<path d="M3 2.5h6M6 2.5v7"/><path d="M8 8.5l1.5 1.5 2-2.5"/>', '스타일 붙여넣기 (⌥⌘V)');
+    const copyIt  = mk('bcm-style-copy',  '<path d="M3 2.5h6M6 2.5v7"/><path d="M8.5 9.5h2.5M8.5 7.5h2.5"/>', 'Copy style (⌥⌘C)');
+    const pasteIt = mk('bcm-style-paste', '<path d="M3 2.5h6M6 2.5v7"/><path d="M8 8.5l1.5 1.5 2-2.5"/>', 'Paste style (⌥⌘V)');
     const anchor = document.getElementById('bcm-insert-gap');
     if (anchor && anchor.parentElement === menu) { anchor.after(copyIt); copyIt.after(pasteIt); }
     else { menu.prepend(pasteIt); menu.prepend(copyIt); }
