@@ -429,17 +429,30 @@ function gradientLayerOrder(direction) {
   if (!sel.every(g => g.parentElement === sec)) return true;          // 섹션이 섞였으면 키만 먹고 아무것도 안 한다
   const sibs = [...sec.children].filter(c => c.classList.contains('section-inner') || c.classList.contains('gradient-block'));
   sel.sort((a, b) => sibs.indexOf(a) - sibs.indexOf(b));
-  if (direction === 'up') {
+  /* #297 T5-15628-11 — 떠 있는 것(z 80)과의 층 = 371 닻 길(overlay-float.js planFlowLayer·setFlowLayer · 흐름 단위와 같은 규약).
+     ⌘[ = 올린 층이 있으면 먼저 내림 · ⌘] = 형제 맨 앞에 닿은 뒤 겹친 떠 있는 것 위로. 없으면 아래 옛 DOM 갈래. */
+  const OF = window.OverlayFloat, lifted = sel.some(g => g.dataset.zLayer);
+  const atFront = sibs.indexOf(sel[sel.length - 1]) >= sibs.length - 1;
+  if (OF?.planFlowLayer && (direction === 'up' ? lifted : atFront)) {
+    const plans = sel.map(g => [g, OF.planFlowLayer(g, direction, false)]);
+    const go = plans.filter(([, p]) => p != null && p !== 'end');
+    if (!go.length) return true;                                       // 이미 맨 앞 — 키는 가져간다
+    window.ensureHistoryCheckpoint?.('이동 전');
+    go.forEach(([g, p]) => OF.setFlowLayer(g, p));
+  } else if (direction === 'up') {
     const i0 = sibs.indexOf(sel[0]);
     if (i0 <= 0) return true;                                          // 이미 맨 뒤 — 키는 가져간다
     window.ensureHistoryCheckpoint?.('이동 전');
     sibs[i0 - 1].before(...sel);
   } else {
     const i1 = sibs.indexOf(sel[sel.length - 1]);
-    if (i1 >= sibs.length - 1) return true;                            // 이미 맨 앞
+    if (i1 >= sibs.length - 1) return true;                            // 이미 맨 앞(층 길 없음)
     window.ensureHistoryCheckpoint?.('이동 전');
     sibs[i1 + 1].after(...sel);
   }
+  /* #297 — 본문 앞이면 «아래» 키(CSS z 0 · 본문 에셋 아래) · 뒤면 걷음. 옮긴 것만 쓴다(손 안 댄 옛 문서 = 키 0 = 그대로 z 2) */
+  const inner = sec.querySelector(':scope > .section-inner');
+  sel.forEach(g => { if (inner && (g.compareDocumentPosition(inner) & Node.DOCUMENT_POSITION_FOLLOWING)) g.dataset.gradUnder = '1'; else delete g.dataset.gradUnder; });
   window.pushHistory?.(direction === 'up' ? '뒤로 보내기' : '앞으로 가져오기');
   window.buildLayerPanel?.();
   sel.forEach(g => g.classList.add('selected'));
