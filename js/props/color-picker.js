@@ -562,7 +562,7 @@ function _wireEvents(pop) {
   pop.querySelector('[data-el="imgFit"]')?.addEventListener('change', (e) => {
     _imgFitTouched = true;
     /* #375 — 그림 든 칸(cpImageFit 표식 있음)이면 맞춤만 바꿈 = 한 번 알림 · 그림(src)은 안 실음(받이가 지금 그림 그대로 둠) */
-    if (_targetInput && 'cpImageFit' in _targetInput.dataset) { _targetInput.dataset.cpImageFit = e.target.value; _targetInput.dispatchEvent(new CustomEvent('goya-cp:image', { bubbles: true, detail: { fit: e.target.value, fitOnly: true, commit: true } })); }   // #375 ① 탑 판 — 표식 = 고른 맞춤(다시 열면 그 값 · crop 도 crop) · 패널 다시 그릴 때만 bgSize 에서
+    if (_targetInput && 'cpImageFit' in _targetInput.dataset) { for (const t of new Set([_targetInput, _targetInput.id && document.getElementById(_targetInput.id)])) if (t) t.dataset.cpImageFit = e.target.value; _targetInput.dispatchEvent(new CustomEvent('goya-cp:image', { bubbles: true, detail: { fit: e.target.value, fitOnly: true, commit: true } })); }   // #375 ① 탑 판 — 표식 = 고른 맞춤(다시 열면 그 값 · crop 도 crop) · 패널 다시 그릴 때만 bgSize 에서 · 올림이 패널을 다시 그렸으면(섹션·28·칸) 잡은 칸 = 떨어진 옛 칸 → 같은 id 새 칸에도
   });
   const imgZone = pop.querySelector('[data-el="imgZone"]');
   /* 254 — 고름(click)·끌어놓기(drop) 한 길: 같은 읽기 → 같은 goya-cp:image(commit 1회 = ⌘Z 한 걸음) */
