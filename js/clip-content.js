@@ -143,6 +143,9 @@ export function clipsContentFor(fam, v) {
   return CLIP_DEFAULTS[fam];
 }
 
+/** 110(지디) — 새 그리드 칸 패널 체크 = «사람이 켰나»만(키 'true') · 키 없으면 끔(칸 기본 = 안 자름+줄임 · 계열 표·다른 프레임 무변) */
+export const clipKeyOn = (el) => clipsContentFor('textFrame', el?.dataset?.clipContent) === true;   /* textFrame 기본 false = «키 있을 때만 켬» 꼴을 표에서 빌림(새 계열 0) */
+
 /** ★★«이 블럭은 ★내용을 ★자르나» — ★★속성이 ★있으면 ★그것이, ★없으면 ★계열 기본값이 ★이긴다.
  *  @returns {boolean|null} ★계열을 ★모르면 ★`null`(⛔`false` 가 ★아니다 — ★「영은 답이 아니다」) */
 export function clipsContent(el) {

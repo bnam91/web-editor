@@ -3,7 +3,7 @@
 ══════════════════════════════════════ */
 import { propPanel } from '../globals.js';
 import { syncFrameBgVars, frameBgSize, applyFrameBgImageInline, setFrameBgOpacity, syncFrameBgRepeat } from '../frame-bg.js';
-import { clipsContent } from '../clip-content.js';   /* ★★켬 판정의 ★단 한 자리(2026-10-10 c2 · 지디 ㉠) */   /* ★프레임 배경 ★먹이는 한 자리(2026-10-10 ③) */
+import { clipsContent, clipKeyOn } from '../clip-content.js';   /* ★★켬 판정의 ★단 한 자리(2026-10-10 c2 · 지디 ㉠) */   /* ★프레임 배경 ★먹이는 한 자리(2026-10-10 ③) */
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 import { strokeSectionHTML, strokeHeadToolsHTML, wireStrokeSection, STROKE_STYLES_CSS, STROKE_POP_WHY } from './_stroke-section.js';
 import { fillSectionHTML, fillHeadToolsHTML, checkerToneEndSlotHTML, wireFillSection, setFillKindName, fillLast, fillKindOfCss, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';
@@ -691,7 +691,7 @@ function _renderAutoPanel(ss) {
       ${/* ★표준 Layout L3 — 패딩 슬롯(좌우 ↔ 0~100 · 상하 ↕ 0~200) · 슬라이더 걷음 · 숫자 칸 id·dataset.padX/padY 무변 */ layoutPadSlotHTML({ xId: 'ss-padx-num', yId: 'ss-pady-num', x: padX, y: padY, xMax: 100, yMax: 200 , indivNA: '프레임은 왼·오른·위·아래 패딩을 따로 못 정해요' })}${_cellParts ? '' : `
       <div hidden>${_align6}</div>` + layoutPadExcludeClipHTML({   /* ★C8 A(13320) — 패딩 제외·Clip = 공용 체크 줄 · 막힘 = aria-disabled + 까닭 title(태양 §2c · 흐림 = 공용 css · 옛 줄 opacity .55 걷음) · id·키 무변 · 옛 까닭 줄(prop-hint) 걷음 B10 */
         exclude: { id: 'ss-fullbleed-toggle', checked: isFullBleed, blockedWhy: canFullBleed ? '' : String(_fbWhy || '지금은 패딩 제외를 쓸 수 없습니다') },
-        clip: { id: 'ss-clip-toggle', checked: clipsContent(ss) } })}   <!-- ★327 — 내용 자르기 = Padding 절 맨 아래 «Clip content»(키 data-clip-content 그대로) -->
+        clip: { id: 'ss-clip-toggle', checked: _gridCellPanel ? clipKeyOn(ss) : clipsContent(ss) } })}   <!-- #110(지디) 새 그리드 칸 = 키 있을 때만 켬(기본 안 자름+줄임) -->   <!-- ★327 — 내용 자르기 = Padding 절 맨 아래 «Clip content»(키 data-clip-content 그대로) -->
       ${_gridLayoutHtml}   <!-- C7c merge · 탑 판정(13108 G1 L4) — 새 그리드 칸 수 피커·간격 = Padding 아래 -->
 `),
       sec('appearance', `
@@ -1364,6 +1364,7 @@ function _renderAutoPanel(ss) {
        ★판정:     ★★`js/clip-content.js` ★`clipsContent` (★계열 기본값 ＋ ★속성이 ★있을 때만 ★이긴다)
                   — ★셋이 ★한 쌍이다. ★★2026-10-10 ㈄ 에 ★`frame-geometry.js` ★`frameClipsPaint` 를 ★거기로 ★합쳤다. */
     if (e.target.checked) ss.dataset.clipContent = 'true';
+    else if (_gridCellPanel) delete ss.dataset.clipContent;   /* #110 — 칸 끔 = 키 지움(옛 칸 바이트 = 줄임) */
     else ss.dataset.clipContent = 'false';
     window.pushHistory?.('프레임 내용 자르기');
     window.scheduleAutoSave?.();
