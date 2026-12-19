@@ -43,7 +43,7 @@ active_dimensions: [color, typo, component, spacing, states, icon, motion, a11y-
 ## ⭐ 정본 토큰 (GATE 기준 — 신규 UI는 반드시 이걸 사용. 2026-06-11/12 FIX 반영)
 editor-base.css :root에 신설·확정된 표준. 새 컴포넌트는 raw px/hex 금지, 아래 토큰 사용:
 - **색**: `--ui-accent-primary` #2d6fe8(파랑 정본 — #6fa3f7/#6cf/#6a9fd8 등 우회 폐기), `--ui-danger{,-bg,-border,-hover}`(삭제 = fill-alpha 정석), `--ui-text-dim/muted` #969696/#9e9e9e(AA 통과값), `--ui-divider` #555(비텍스트 보더/장식점)
-- **치수**: `--ui-btn-h`24 · `--ui-input-h`24 · `--ui-radius-sm/md/lg`4/6/10 · `--ui-form-label-w`56 · `--ui-row-gap`4 · `--ui-pad-panel`8 · `--ui-disabled-opacity`0.5
+- **치수**: `--ui-btn-h`24 · `--ui-input-h`24 · `--ui-radius-sm/md/lg`4/6/10 · `--ui-form-label-w`56 · `--ui-row-gap`6(줄 사이) · `--ui-pad-panel`8 · `--ui-disabled-opacity`0.5
 - **컴포넌트 표준**: 슬라이더행 = `.prop-slider` + `.prop-number`(편집가능). 위험버튼 = `.prop-action-btn.danger`(블록) / `.prop-btn.prop-btn-danger`(항목✕). focus = 공용 `:focus-visible` 규칙.
 
 ## FIX 반영 현황 — ★2026-09-04 v0.9.0 기준 «재측정» (6월 표기는 낡아서 폐기)

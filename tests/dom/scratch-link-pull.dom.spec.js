@@ -29,6 +29,7 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
+const { waitStableRect } = require('./_root-harness.js');   // #39 누름 자리 = waitStableRect(center)
 
 const REPO = path.join(__dirname, '..', '..');
 const ORIGIN = 'http://goditor.dom.test';
@@ -204,10 +205,7 @@ test('P3 ⛔남의 더블클릭을 훔치지 않는다 — 선에서 먼 곳·�
   const far = await page.evaluate(() => window.__moves.length);
   // ㈏ 블록 «위» — 선이 섹션 오른쪽 변에서 출발하므로 블록 내부를 지나지는 않지만,
   //    그 위에서의 더블클릭이 당기기로 새지 않는다는 것을 못박는다(글자 인라인 편집의 자리다).
-  const blk = await page.evaluate(() => {
-    const b = document.getElementById('blk1').getBoundingClientRect();
-    return { x: b.left + b.width / 2, y: b.top + b.height / 2 };
-  });
+  const br = await waitStableRect(page, '#blk1', { center: true }), blk = { x: br.cx, y: br.cy };
   await page.mouse.dblclick(blk.x, blk.y);
   const onBlock = await page.evaluate(() => window.__moves.length);
   expect(errs).toEqual([]);

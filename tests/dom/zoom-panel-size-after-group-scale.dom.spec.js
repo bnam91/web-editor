@@ -6,10 +6,10 @@
  * 양성대조: prop-zoom.js 의 `st.w ?? st.size` 를 `st.size` 로 되돌리면 ZS1 빨강(260), ZS0 초록.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 
 const HANDLE = (d) => `#ss-handles-overlay .ss-resize-handle.${d}`;
-const mid = (page, sel) => page.evaluate((s) => { const q = document.querySelector(s).getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2]; }, sel);
+const mid = async (page, sel) => { const q = await waitStableRect(page, sel, { center: true }); return [q.cx, q.cy]; }; // #39 누름 자리 = waitStableRect(center)
 
 async function grouped(page) {
   await page.setViewportSize({ width: 1600, height: 1300 });

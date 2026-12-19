@@ -1,6 +1,7 @@
 import { propPanel } from '../globals.js';
 import { checkerBgBigColors, checkerSvgFills } from '../checker-tokens.js';
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
+import { pickerFitToBgSize, bgSizeToPickerFit } from '../frame-bg.js';
 import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, setFillKindName, fillLast, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';
 import { strokeSectionHTML, strokeHeadToolsHTML, wireStrokeSection, STROKE_POP_WHY, STROKE_STYLES_SVG, endsSlotHTML, wireEnds } from './_stroke-section.js';
 import { readLook, writeLook, svgLook, derivedDash, hasSides, readSides, writeSides, sidesMixed } from '../stroke-look.js';
@@ -169,7 +170,7 @@ export function showShapeProperties(block) {
   const floatPosEl     = posElOf(block);
   const isFloatOverlay = floatPosEl?.dataset.overlayBlock === 'true';
   /* QA ④ c11 — Offset «새 도형 만들기» = 떠 있는 도형만(js/offset-path.js _isPositioned 와 같은 판정 · 같은 까닭 글) · 흐름 안 = 흐림+까닭(누른 뒤 알림만 → 누르기 전 title) */
-  const _offsetWhy = (isFloatOverlay || (floatPosEl?.parentElement?.matches?.('.frame-block[data-free-layout="true"]') && getComputedStyle(floatPosEl).position === 'absolute')) ? '' : '흐름 안 도형이에요 — 먼저 Ignore Auto Layout 으로 띄운 뒤 다시 해 주세요';
+  const _offsetWhy = window.offsetPathWhy ? window.offsetPathWhy(block) : ((isFloatOverlay || (floatPosEl?.parentElement?.matches?.('.frame-block[data-free-layout="true"]') && getComputedStyle(floatPosEl).position === 'absolute')) ? '' : "This shape is in auto layout — use Ignore Auto Layout first");   // #259 — 흐름 직속 도형도 됨(offset-path.js 한 판정)
 
   /* ★Effects 절 — 효과 목록 그리개(js/effects-registry.js)는 한 벌. 틀 절의 몸통(카드 목록)·머리 손잡이(추가 목록)로 받는다. */
   /* ★A5(현빈 261124 7-4) — 옛 Appearance 절의 «가림막»(블러로 가리기·방식·강도) 마크업을 Effects 절 맨 앞으로 그대로 옮긴다(id·키·배선 무변) */
@@ -302,14 +303,14 @@ export function showShapeProperties(block) {
       /* 효과 목록(Effects) — ★t13B-05 W4: 원의 옛 «Inner shadow» 토글·세기는 그림자 카드(Inner 줄)로 흡수(현빈 D1) ·
          옛 문서의 dataset.ellipseShadow 는 카드가 «읽기만» 새 꼴로 보이고 고칠 때 배열로 옮긴다(js/effects-shadow.js W4 머리말 · ⛔이 파일은 특정 효과 이름을 안 적는다 = effects-registry A0) */
       sec('effects', `${canRedact ? SHAPE_REDACT_HTML : ''}${canRedact ? (_fx?.body || '') : (_fx?.body || '').replace(/(id="[^"]*-fx-add"[^>]*?\stitle=")([^"]*)"/, '$1$2 · 블러로 가리기는 사각형·원(1개)만"')}`, { fold: std366InScope(block) ? 'open' : undefined, headTools: _fx?.headTools || '', id: _fx?.id }),   // g2#24 — 같은 도형인데 효과 목록이 다른 까닭 · ★332 ＋ 단추 title
-      /* ★0.9.13 77 t13B-04 Offset Path 1차(현빈 261119 ⓑ 일러 꼴 · 지디 261125 R2·R3) — 사각·원 · 거리(±px · 음수 = 안쪽) · 모서리 Round/Miter · «만들기» = 새 도형(원본 무변 · 한 층 아래) · 몸 = js/offset-path.js */
-      sec('special', (shapeType === 'rectangle' || shapeType === 'ellipse') && !isRedact ? `
+      /* ★0.9.13 77 t13B-04 Offset Path 1차(현빈 261119 ⓑ 일러 꼴 · 지디 261125 R2·R3) — 사각·원(#259 별·다각형 = 제 윤곽) · 거리(±px · 음수 = 안쪽) · 모서리 Round/Miter · «만들기» = 새 도형(원본 무변 · 한 층 아래) · 몸 = js/offset-path.js */
+      sec('special', /^(rectangle|ellipse|star|polygon)$/.test(shapeType) && !isRedact ? `
         <div class="prop-row">
-          <span class="prop-label">거리</span>
-          <input type="number" class="prop-number" id="shape-offset-d" value="10" step="1" min="-500" max="500" aria-label="Offset 거리(px · 음수 = 안쪽)" title="px · 음수 = 안쪽">
-          <select class="prop-select" id="shape-offset-join" aria-label="모서리"${shapeType === 'ellipse' ? ' disabled title="원은 모서리 종류가 없어요"' : ''}><option value="round">Round</option><option value="miter">Miter</option></select>
+          <span class="prop-label">Distance</span>
+          <input type="number" class="prop-number" id="shape-offset-d" value="10" step="1" min="-500" max="500" aria-label="Offset distance (px · negative = inside)" title="Distance (px · negative = inside)">
+          <select class="prop-select" id="shape-offset-join" aria-label="Join"${shapeType === 'ellipse' ? ' aria-disabled="true" title="Circles have no corners"' : ''}><option value="round">Round</option><option value="miter" selected>Miter</option></select>
         </div>
-        <div class="prop-row"><button type="button" class="prop-btn" id="shape-offset-apply" style="width:100%"${_offsetWhy ? ` disabled aria-disabled="true" title="${_offsetWhy}"` : ' title="원본은 그대로 두고 그 둘레(또는 안쪽)에 새 도형을 만들어요"'}>새 도형 만들기</button></div>` : '', { title: 'Offset Path' }),
+        <div class="prop-row"><button type="button" class="prop-btn" id="shape-offset-apply" style="width:100%"${_offsetWhy ? ` disabled aria-disabled="true" title="${_offsetWhy}"` : ' title="Create shape"'}>Create shape</button></div>` : '', { title: 'Offset Path' }),
     ],
   });
   /* 막 생긴 «추가 줄»이 Fill 절에 떨어지면(별 하나 고름 → 「N번 별」 색 · 별점 켬 → 두 색 · 원 2개 이상 → 원마다 색) 접혀 있던 Fill 을 연다.
@@ -570,6 +571,7 @@ export function showShapeProperties(block) {
       const hasFace = !!SHAPE_FACE_TYPES[shapeType] && !(shapeType === 'star' && starCount > 1)
         && !(isEllipse && ellCount > 1);   // 1013t2A1 — 원 여러 개도 clip 하나로는 못 자른다(별과 같은 까닭)
       inp.dataset.cpModes = hasFace ? 'solid,gradient,image' : 'solid,gradient';
+      { const im = block.querySelector(':scope > .shape-img-fill'); if (im) inp.dataset.cpImageFit = bgSizeToPickerFit(im.style.backgroundSize) || 'fill'; else delete inp.dataset.cpImageFit; }   // #375 그림 칠 도형 = 지금 맞춤 내놓음
       if (shapeType === 'star' && starCount > 1) inp.dataset.cpModesNote = '별이 여러 개면 이미지 채우기를 쓸 수 없습니다.';
       else if (isEllipse && ellCount > 1) inp.dataset.cpModesNote = '원이 여러 개면 이미지 채우기를 쓸 수 없습니다.';
       else delete inp.dataset.cpModesNote;
@@ -610,7 +612,7 @@ export function showShapeProperties(block) {
   /* ★77 Offset Path — 만들기 = js/offset-path.js applyOffsetPath(이력·고름·패널 다시 그리기는 그쪽) · 못 하면 까닭 알림 */
   document.getElementById('shape-offset-apply')?.addEventListener('click', () => {
     const d = Number(document.getElementById('shape-offset-d')?.value);
-    const r = window.applyOffsetPath?.(block, Number.isFinite(d) ? d : 0, document.getElementById('shape-offset-join')?.value || 'round');
+    const r = window.applyOffsetPath?.(block, Number.isFinite(d) ? d : 0, document.getElementById('shape-offset-join')?.value || 'miter');   // #259 지디 — 기본 = 일러 Miter(한도 4 · 넘으면 Bevel)
     if (r && !r.ok) window.showToast?.(r.why);
   });
   wireStrokeSection({ prefix: 'shape-stroke', alpha: strokeColorAlpha, maxWidth: 20,
@@ -665,7 +667,10 @@ export function showShapeProperties(block) {
       }
       if (block.dataset.shapeGradient) { _clearShapeGradient(block); window.hideGradientLine?.(block); }
       delete shapeColorInput.dataset.cpGradient;
-      if (d.src) _applyShapeImage(block, d.src, d.fit);
+      const _cur = block.querySelector(':scope > .shape-img-fill')?.style;   // #375 지금 그림 칠 — 맞춤 안 보내면(fit 없음) 그 맞춤 그대로(지디 가)
+      const _fit = d.fit ?? (_cur ? bgSizeToPickerFit(_cur.backgroundSize) || 'fill' : undefined);
+      if (d.fitOnly) { const f = pickerFitToBgSize(d.fit), u = _cur && /url\(["']?(.*?)["']?\)/.exec(_cur.backgroundImage); if (u && !(f.size === _cur.backgroundSize && (f.size === 'cover' || f.repeat === getComputedStyle(block.querySelector(':scope > .shape-img-fill')).backgroundRepeat.split(',').pop().trim()))) {   /* 같은 맞춤 = 손 0 · 반복 = 보이는 값(인라인 없는 옛 도형 = CSS 기본) · cover = 타일 안 보임 */ _applyShapeImage(block, u[1], d.fit); window.pushHistory?.(); window.scheduleAutoSave?.(); } return; }
+      if (d.src) { _applyShapeImage(block, d.src, _fit); shapeColorInput.dataset.cpImageFit = bgSizeToPickerFit(block.querySelector(':scope > .shape-img-fill')?.style.backgroundSize) || 'fill'; }   // #375 ◑ — 올린 뒤 표식(패널 안 다시 그림 = 그릴 때만 받던 것) · 같은 열림·다시 열기 둘 다 fitOnly
       else _enterShapeChecker(block);
       shapeColorInput.dataset.cpFill = 'image';
       const sw = shapeColorInput.closest('.prop-color-swatch');
@@ -1133,6 +1138,7 @@ export function showShapeProperties(block) {
   });
   /* 떠 있을 때만 나오는 X/Y 두 칸 — 텍스트 Position 절과 «같은 규약»(overlay-float.js). */
   wireFloatPosition({ block, xId: 'shape-x-number', yId: 'shape-y-number' });
+  window.shapeQuadPanel?.(block);   // 331행 모양 바꾸기 — 편집 중·사변형 줄 + 둥글기 막힘(shape-quad.js)
 }
 
 window.showShapeProperties = showShapeProperties;
@@ -1480,8 +1486,7 @@ function _applyShapeImage(block, src, fit) {
   const img = document.createElement('div');
   img.className = 'shape-img-fill';
   img.setAttribute('aria-hidden', 'true');
-  const size = fit === 'fit' ? 'contain' : fit === 'tile' ? 'auto' : 'cover';
-  const repeat = fit === 'tile' ? 'repeat' : 'no-repeat';
+  const { size, repeat } = pickerFitToBgSize(fit);   // #374 공용 값 표(뜻 무변)
   img.style.cssText = `position:absolute;inset:0;pointer-events:none;z-index:0;background-image:url("${src}");background-size:${size};background-position:center;background-repeat:${repeat};`;
   block.insertBefore(img, block.firstChild);
   _syncShapeImageClip(block);

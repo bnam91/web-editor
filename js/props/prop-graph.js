@@ -1137,7 +1137,8 @@ ${pieTagTypoRowsHTML(block)}
       dflt: !block.dataset.vlabelColor && !block.dataset.xlabelColor,   // 진짜 섞임(값·카테고리 색을 따로 고름) = Mix 그대로
       initialAlpha: labelAlpha,
       onApply: (c) => { block.dataset.labelColor = c; window.renderGraph(block); },
-      onCommit: () => window.pushHistory(),
+      /* #187 — 색 확정 뒤 − 가 그릴 때 막힌 채(Already default · 배선 0)면 패널 다시 그림 → − 산 단추(아래 none 갈래와 같은 꼴 · 0.9.14 «색 고른 뒤 − = 지워짐») */
+      onCommit: () => { window.pushHistory(); if (block.dataset.labelColor && document.getElementById('grb-fillsec-remove')?.getAttribute('aria-disabled') === 'true') showGraphProperties(block); },
     });
   }
 

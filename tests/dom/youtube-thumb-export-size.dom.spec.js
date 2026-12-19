@@ -161,7 +161,7 @@ test('Y4 «1280px (유튜브)» 는 썸네일 섹션 칸에만 — 고르면 128
     return { label: opt && opt.textContent.trim(), calls, plainOpts };
   });
   expect(r.plainOpts, '★보통 섹션 칸에 1280 이 있다').toEqual(['860', '780', '1000']);
-  expect(r.label).toBe('1280px (유튜브)');
+  expect(r.label).toBe('1280px (YouTube)');   // ★기대 바뀜(#323 뜻 바뀜 · 탑 판 261219 · 옛 = 1280px (유튜브))
   expect(r.calls, '클릭이 동기로 exportSection 을 부른다(첫 await 전)').toEqual([1280]);
   expect(errs, errs.join('\n')).toEqual([]);
 });

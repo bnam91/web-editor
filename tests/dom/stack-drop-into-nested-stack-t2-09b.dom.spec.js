@@ -4,7 +4,7 @@
  * 끌기는 진짜 마우스 HTML5 끌기(frame-drop-keeps-block-365 와 같은 꼴 · B안: 스택 안 블럭은 스택 클릭 → 블럭 더블클릭으로 고른다).
  * 양성대조: js/block-drag.js 를 e7d97f1ec 판으로 돌리면 T1 빨강(블럭이 P 직속). */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const FR = '.frame-block:not([data-text-frame])';
 
@@ -23,11 +23,13 @@ const scene = (page) => page.evaluate(async (FR) => {
   window.deselectAll(); window._activeFrame = null; window.clearHistory?.(); P.scrollIntoView({ block: 'center' });
   return { blk: blk.id, S: S.id, P: P.id, N: N.id, nInP: N.parentElement === P, nAbs: N.style.position, nH: N.offsetHeight };
 }, FR);
-const center = (page, id) => page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id);
+// #39 누름 자리 = waitStableRect(center) · 놓을 자리(c=false)는 가운데 맞추기 없이(잡은 자리가 안 밀리게)
+const sr = (page, id, c = true) => waitStableRect(page, `[id="${id}"]`, { center: c });
+const center = async (page, id, c = true) => { const r = await sr(page, id, c); return [r.cx, r.cy]; };
 const STEPS = 12;
 async function dragTo(page, from, to) { await page.mouse.move(from[0], from[1]); await page.mouse.down(); for (let i = 1; i <= STEPS; i++) { await page.mouse.move(from[0] + (to[0] - from[0]) * i / STEPS, from[1] + (to[1] - from[1]) * i / STEPS); await raf(page); } await page.mouse.up(); await raf(page); }
 async function pickInStack(page, s) {
-  const r = await page.evaluate((a) => { const b = document.getElementById(a).getBoundingClientRect(); return [b.left + 6, b.top + 6]; }, s.S);
+  const b = await sr(page, s.S); const r = [b.left + 6, b.top + 6];
   await page.mouse.click(r[0], r[1]); await raf(page);
   const from = await center(page, s.blk); await page.mouse.dblclick(from[0], from[1]); await raf(page);
 }
@@ -40,14 +42,14 @@ test('T1 ★스택 안 블럭 → 자유 프레임 P 안 스택 N 에 놓으면 
   expect(s.nH, '전제: N 에 높이가 있다').toBeGreaterThan(20);
   await pickInStack(page, s);
   expect(await page.evaluate((id) => document.getElementById(id).classList.contains('selected'), s.blk), '전제: 블럭이 골라졌다').toBe(true);
-  await dragTo(page, await center(page, s.blk), await center(page, s.N));
+  await dragTo(page, await center(page, s.blk), await center(page, s.N, false));
   expect(await host(page, s), '놓인 프레임').toBe('N');
 });
 test('T2 대조 — P 의 N 밖 자리에 놓으면 종전대로 P 에 든다', async ({ page }) => {
   await open(page);
   const s = await scene(page); await raf(page);
   await pickInStack(page, s);
-  const to = await page.evaluate(({ P, N }) => { const p = document.getElementById(P).getBoundingClientRect(), n = document.getElementById(N).getBoundingClientRect(); return [p.left + (p.width) / 2, Math.max(n.bottom + 20, p.bottom - 30)]; }, s);
-  await dragTo(page, await center(page, s.blk), to);
+  const from = await center(page, s.blk); const p = await sr(page, s.P, false), n = await sr(page, s.N, false); const to = [p.cx, Math.max(n.top + n.height + 20, p.top + p.height - 30)];   // 잡을 자리를 먼저 가운데로 잰 뒤 놓을 자리
+  await dragTo(page, from, to);
   expect(await host(page, s), '놓인 프레임').toBe('P');
 });

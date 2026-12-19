@@ -5,7 +5,7 @@
  * 음성대조: 같은 칸을 ⌘ 로 — 결과가 같다(⌘ 는 그대로 산다). 진짜 마우스 · 장면 준비만 evaluate.
  * 양성대조: 블럭 click 의 ⇧ 갈래를 옛 rangeSelectBlocks 로 되돌리면 «b 안 골라짐»·«b 안 움직임» 칸이 빨강(재현 프로브 hotfix-mark zz-probe-mark-multisel). */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
 const SEC = `<div class="section-block" id="sA" data-section="1" data-name="sA" data-bg="#fff" style="background:#fff;">
@@ -45,10 +45,11 @@ async function freeKids(page) {
   await page.evaluate(() => document.getElementById('F').scrollIntoView({ block: 'center' })); await raf(page);
 }
 const sel = (page, ids) => page.evaluate((ids) => ids.filter((i) => document.getElementById(i).classList.contains('selected')), ids);
-const center = (page, id) => page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id);
+/* #39 누름 자리 = waitStableRect(center) · drag 는 center 안 함 — 끌기 앞에 잰 xy(p0)가 스크롤로 낡아 «안 움직인 b» 가 움직인 걸로 보인다 */
+const center = async (page, id, center = true) => { const r = await waitStableRect(page, '#' + id, { center }); return [r.cx, r.cy]; };
 const xy = (page, ids) => page.evaluate((ids) => ids.map((i) => { const r = document.getElementById(i).getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; }), ids);
 async function clickOn(page, id, { mod, dbl } = {}) { const [x, y] = await center(page, id); if (mod) await page.keyboard.down(mod); if (dbl) await page.mouse.dblclick(x, y); else await page.mouse.click(x, y); if (mod) await page.keyboard.up(mod); await raf(page); }
-async function drag(page, id, dx, dy) { const [x, y] = await center(page, id); await page.mouse.move(x, y); await page.mouse.down();
+async function drag(page, id, dx, dy) { const [x, y] = await center(page, id, false); await page.mouse.move(x, y); await page.mouse.down();
   for (let s = 1; s <= 10; s++) { await page.mouse.move(x + dx * s / 10, y + dy * s / 10); await raf(page); } await page.mouse.up(); await raf(page); }
 const movedOf = (a, b) => ['a', 'b', 'c'].filter((_, i) => a[i][0] !== b[i][0] || a[i][1] !== b[i][1]).join('');
 

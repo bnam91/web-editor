@@ -63,7 +63,7 @@ test('[판정] 바탕 대조 — 단계마다 expect.soft(빨강 하나가 뒤 �
 const ADD = Object.fromEntries(STATES.map((s) => [s[0], [s[1], s[2]]]));
 const TYPO = (ids) => { const S = document.querySelector('#panel-right .prop-section[data-sec="typography"]');
   return ids.map((id) => { const e = document.getElementById(id); return { id, inTypo: !!S && !!e && S.contains(e), std: !!e && e.matches('.prop-number-select, select, button'), pos: e && S ? [...S.querySelectorAll('input, select, button')].indexOf(e) : -1 }; }).concat([{ range: S ? S.querySelectorAll('input[type=range]').length : -1 }]); };
-for (const [n, size, font] of [['31', 'cvb-title-number', null], ['30', 'tbl-size-number', 'tbl-font-family']]) {
+for (const [n, size, font] of [['31', 'cvb-title-number', null], ['30', 'tbl-size-number', 'tbl-font-trigger']]) {
   test(`P1 ${n} 크기${font ? '·글꼴' : ''} = 표준 Typography 자리(숫자 칸 = prop-number-select · 슬라이더 0) · 바꾸면 블럭 글 computed 바뀜`, async ({ page }) => {
     const errs = await openBlock(page, ...ADD[n]);
     const ids = [size, font].filter(Boolean);
@@ -75,8 +75,13 @@ for (const [n, size, font] of [['31', 'cvb-title-number', null], ['30', 'tbl-siz
     expect.soft(r[r.length - 1].range, '★Typography 슬라이더 0').toBe(0);
     for (const [id, v] of [[size, 33], ...(font ? [[font, null]] : [])]) {
       const a = await fontPrint(page);
-      const val = v ?? (await page.locator('#' + id).evaluate((e) => [...e.options].map((o) => o.value).find((x) => x && x !== e.value)));
-      await setVal(page, id, val);
+      if (/-font-trigger$/.test(id)) {   /* ★기대 바뀜(#213 f3 공용 Font 피커 · 옛 표 전용 select #tbl-font-family 걷음) — 글꼴 칸 = 피커 트리거(button) · 바꾸기 = 피커 열어 지금과 다른 글꼴 줄 진짜 누름 */
+        const p = id.replace(/-trigger$/, ''); await page.locator('#' + id).click();
+        await page.locator(`#${p}-list .font-item`).filter({ has: page.locator('.font-item-name') }).filter({ hasNotText: await page.locator('#' + id).innerText() }).first().click();
+      } else {
+        const val = v ?? (await page.locator('#' + id).evaluate((e) => [...e.options].map((o) => o.value).find((x) => x && x !== e.value)));
+        await setVal(page, id, val);
+      }
       await expect.poll(() => fontPrint(page), { message: `[지킴] ${id} 바꾸면 블럭 글 computed 바뀜(렌더러 읽음)` }).not.toBe(a);
     }
     expect.soft(errs, errs.join(' | ')).toEqual([]);

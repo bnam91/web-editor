@@ -12,7 +12,7 @@
  * 안 잰 것: 툴바 단추 누르기(API 로 넣음) · 둘째 끌기(미카사: 조금만 움직임) · 칸 밖으로 꺼내기 · 실앱(일렉트론).
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 
 const STEPS = 15;
 const DRAG = [0, 115];   // 미카사 끌기 2 와 같은 화면 px
@@ -34,7 +34,7 @@ async function scene(page, enter) {
     [...document.querySelectorAll('.slide-block')].find((e) => !before.has(e)).dataset.t608 = 'slide';
   });
   await waitZoomSettled(page, 100);
-  const pt = await page.evaluate(() => { const sl = document.querySelector('[data-t608="slide"]'); sl.scrollIntoView({ block: 'center' }); const r = sl.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  const sr = await waitStableRect(page, '[data-t608="slide"]', { center: true }), pt = [sr.cx, sr.cy];   // #39 누름 자리 = waitStableRect(center)
   await waitZoomSettled(page, 100);
   await page.mouse.dblclick(pt[0], pt[1]);
   await until(page, () => document.querySelector('[data-t608="slide"]')?.classList.contains('selected'));
@@ -56,6 +56,7 @@ const textAt = (page) => page.evaluate(() => { const r = document.querySelector(
 for (const [id, enter, note] of [['E1', true, '지금 빨'], ['E2', false, '대조']]) {
   test(`${id} 슬라이드 ${enter ? '칸 진입 뒤' : '진입 없이'} 처음 넣은 글 끌기 0,+115 = 움직임${enter ? ' · 이력 +1' : '(이력 안 잼)'} (${note})`, async ({ page }) => {
     const errs = await scene(page, enter);
+    await waitStableRect(page, '[data-t608="text"]', { center: true });   // 멈춘 뒤 · 가운데 — a 는 textAt 끝수 그대로(top 을 b 와 견준다)
     const a = await textAt(page);
     await page.mouse.move(a.x, a.y); await page.mouse.down();
     for (let i = 1; i <= STEPS; i++) await page.mouse.move(a.x + DRAG[0] * i / STEPS, a.y + DRAG[1] * i / STEPS);

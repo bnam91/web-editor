@@ -5,7 +5,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('http');
 const srv = require('../../main/claude-pm/mcp-server.js');
-const { _freePortIn, assertOutsideBand } = require('./_mcp-harness.js');   // #339 네갭 — 고정 포트 대신 띠 안 빈 포트(나란히 돌아도 strict 충돌 0)
+const { _freePortIn, assertOutsideBand, startOnFreePort } = require('./_mcp-harness.js');   // #339 네갭 — 고정 포트 대신 띠 안 빈 포트(나란히 돌아도 strict 충돌 0)
 
 srv.setAuthProbe(() => ({ authed: true }));                 // 로그인 게이트는 이 검사의 대상이 아니다
 srv.setProjectsRoot(() => require('os').tmpdir());
@@ -19,7 +19,7 @@ srv.setProjectOps({
 });
 
 test.before(async () => {
-  const r = await srv.startMcpServer({ strictPort: true, port: await _freePortIn(), onActiveProject: () => _active });
+  const r = await startOnFreePort(srv, { onActiveProject: () => _active });
   assertOutsideBand(r.port);
   PORT = r.port; TOKEN = srv.getToken();
 });

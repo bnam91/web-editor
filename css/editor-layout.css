@@ -160,7 +160,7 @@
   position: relative;
   width: 1.1em;
   height: 1.1em;
-  margin-right: var(--ui-row-gap);
+  margin-right: var(--ui-space-1);
   border: 1px solid var(--ui-text-muted);
   border-radius: 50%;
   vertical-align: -0.18em;
@@ -200,7 +200,7 @@
   max-height: 320px;
   width: auto;
   height: auto;
-  margin: var(--ui-row-gap) 0;
+  margin: var(--ui-space-1) 0;
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-md);
   cursor: default;
@@ -787,6 +787,14 @@
   flex-shrink: 0;
 }
 .label-item.label-circle .label-item-text { white-space: normal; text-align: center; }
+/* 233번 탕후루 — 태그 상자는 비우고(바탕·테두리·좌우 패딩 0) 알이 모양을 그림 · 알 = 원(높이 2em · 너비 × Oval%) · 모양만 기욺(글자 수평) · 뒤 알이 위(DOM 차례) · 새 px 0 */
+.label-item.label-tanghulu { background: none !important; border-width: 0 !important; padding-left: 0; padding-right: 0; }
+.label-tanghulu .label-item-text { display: inline-flex; align-items: center; min-width: 0; }
+.lg-bead { position: relative; display: inline-flex; align-items: center; justify-content: center; height: 2em; min-width: calc(2em * var(--lg-tg-oval, 100) / 100); }
+.lg-bead + .lg-bead { margin-left: var(--lg-tg-ov, 0); }
+.lg-bead--whole { padding-inline: 0.75em; }
+.lg-bead-shape { position: absolute; inset: 0; border-radius: 50%; background: var(--lg-tg-bg); transform: rotate(var(--lg-tg-tilt, 0deg)); pointer-events: none; }   /* 꾸밈 알(aria-hidden) = 누름 안 받음 → 겹친 곳 = 뒤 알(글자) */
+.lg-bead-ch { position: relative; font-weight: inherit; }
 
 .label-group-add-btn {
   position: absolute;
@@ -1056,3 +1064,8 @@
   color: #fff;
 }
 
+/* 274 Hug(글에 꽉 맞춤 · 키 data-hug) — 블럭 폭 = 글 폭 · 높이 = 줄 수 × 지금 줄 간격(지디 (가) · line-height 손 0) · 끄면(키 없음) 옛 그대로 */
+.text-block[data-hug="true"] { width: fit-content !important; max-width: 100%; }   /* !important = IAL 띄움이 얼린 인라인 폭(overlay-float _freezeWidth) 위에서도 · 인라인 값은 그대로 두어 Hug 끄면 되돌아감 */
+/* 274 네갭 — Hug 로 폭이 줄면 .row(flex column)의 시작(왼쪽)에 붙음 → 글 정렬(인라인 text-align · 라벨은 블럭 자신) 따라 블럭 자리를 가운데·오른쪽으로 */
+.text-block[data-hug="true"]:is([style*="text-align: center"], :has(> [style*="text-align: center"])) { margin-inline: auto; align-self: center; }
+.text-block[data-hug="true"]:is([style*="text-align: right"], :has(> [style*="text-align: right"])) { margin-inline: auto 0; align-self: flex-end; }

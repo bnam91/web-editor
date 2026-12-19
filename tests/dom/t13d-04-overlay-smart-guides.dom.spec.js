@@ -6,7 +6,7 @@
  * 양성대조: _patches/t13d-04-CTL.patch(overlay-float.js 의 자석·가이드 줄 걷음) → S1·S2 빨강 · S3 초록.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const guides = (page) => page.evaluate(() => [...document.querySelectorAll('#ss-handles-overlay .smart-guide')].filter((g) => g.getBoundingClientRect().width > 0 || g.getBoundingClientRect().height > 0).map((g) => (g.classList.contains('vertical') ? 'v' : 'h')));
@@ -38,7 +38,7 @@ const st = (page) => page.evaluate(() => { const a = document.getElementById('tf
   return { aL: parseFloat(a.style.left), aT: parseFloat(a.style.top), aW: a.offsetWidth, bT: parseFloat(b.style.top), secW: s.offsetWidth }; });
 /* A 를 골라 놓고(클릭) 진짜 마우스로 (dx, dy) 만큼 끈다 — 놓기 전 재기(mid)를 돌려준다 */
 async function drag(page, dx, dy, { meta = false, mid } = {}) {
-  const p = await page.evaluate(() => { const r = document.getElementById('tfA').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  const q = await waitStableRect(page, '#tfA', { center: true }), p = [q.cx, q.cy];   // #39 누름 자리 = waitStableRect(center)
   await page.mouse.click(p[0], p[1]); await raf(page);
   await page.mouse.move(p[0], p[1]); await page.mouse.down();
   if (meta) await page.keyboard.down('Meta');   // 누른 «뒤»에 ⌘ — ⌘클릭(복수 선택)과 안 섞이게 · 끌기 중 ⌘ 는 onMove 가 ev.metaKey 로 읽는다

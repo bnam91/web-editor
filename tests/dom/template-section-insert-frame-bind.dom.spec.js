@@ -14,6 +14,7 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
+const { waitStableRect } = require('./_root-harness.js');
 
 const REPO = path.join(__dirname, '..', '..');
 const ORIGIN = 'http://goditor.dom.test';
@@ -118,7 +119,7 @@ test('R7a ★섹션 템플릿으로 넣은 섹션의 프레임이 «전부» 바
 test('R7b ★넣은 섹션의 오버레이 그룹을 끌면 움직인다', async ({ page }) => {
   await boot(page);
   const r = await insertSection(page);
-  const c = await page.evaluate((id) => { const b = document.getElementById(id).getBoundingClientRect(); return { x: Math.round(b.x + 60), y: Math.round(b.y + 60) }; }, r.grpId);
+  const c = await waitStableRect(page, `[id="${r.grpId}"]`, { center: true }).then((b) => ({ x: Math.round(b.left + 60), y: Math.round(b.top + 60) }));   // #39 누름 자리 = waitStableRect(center)
   await page.mouse.move(c.x, c.y);
   await page.mouse.down();
   await page.mouse.move(c.x + 20, c.y + 10);

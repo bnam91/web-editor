@@ -16,7 +16,7 @@
  * ★양성(S5 261029 · git worktree 사본 · 1/1): drag-utils.js:463 «unit.after(el)» → «frame.appendChild(el)» ⇒ C1·C2·C3b·C4 ✘ ⑵ 4/4 · C3 는 못 가름(⒞)
  * ★×3(원 판 3ea20db3 · S5 261029): C1 3/3 · C2 2/2 · C3b 3/3 · C4 3/3 · C3 «G 안» 2/2 */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const FR = '.frame-block:not([data-text-frame])';
 
@@ -53,12 +53,12 @@ const shape = (page, secId) => page.evaluate(({ secId, FR }) => {
 async function pick(page, id, depth, mode = 'dbl') {
   /* ★넷째 벌 고침(C2 전제 흔들림): 안 고른 프레임의 자식은 pointer-events none 이라 elementFromPoint 로는 안쪽을 못 집는다 ⇒
      «기하»로 고른다 — 후보(가운데·안쪽 네 구석) 중 «그 프레임 상자 안 ∧ 그 프레임의 조상 아닌 다른 프레임 상자 밖» 인 첫 점 */
-  const pt = (target) => page.evaluate((id) => { const o = document.getElementById(id); o.scrollIntoView({ block: 'center' }); const r = o.getBoundingClientRect();
+  const pt = async (target) => (await waitStableRect(page, '#' + target, { center: true }), page.evaluate((id) => { const o = document.getElementById(id);   /* #39 누름 자리 = waitStableRect(center) 로 멈춘 뒤 같은 기하 셈 */ o.scrollIntoView({ block: 'center' }); const r = o.getBoundingClientRect();
     const others = [...document.querySelectorAll('#canvas .frame-block:not([data-text-frame])')].filter((f) => f !== o && !f.contains(o)).map((f) => f.getBoundingClientRect());
     const inR = (x, y, b) => x > b.left && x < b.right && y > b.top && y < b.bottom;
     for (const [x, y] of [[r.left + r.width / 2, r.top + r.height / 2], [r.right - 6, r.bottom - 6], [r.left + 6, r.bottom - 6], [r.right - 6, r.top + 6], [r.left + 6, r.top + 6]])
       if (inR(x, y, r) && !others.some((b) => inR(x, y, b))) return { x, y, ok: true };
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2, ok: false }; }, target);
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, ok: false }; }, target));
   const q = await pt(id);
   if (depth === 0) await page.mouse.click(q.x, q.y);
   else if (mode === 'dbl') for (let i = 0; i < depth; i++) await page.mouse.dblclick(q.x, q.y);

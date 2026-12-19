@@ -259,6 +259,10 @@
         }
       }
     }
+    if (!tlCell.querySelector(':scope > .tbl-img-cell')) {   // #20 — 좌상 그림 0 이면 차례 첫 칸 그림을 옮김(둘 다 그림 = 좌상 우선 · 지금 꼴)
+      const src = [...anchors].find((c) => c !== tlCell && c.querySelector(':scope > .tbl-img-cell'));
+      if (src) { tlCell.insertBefore(src.querySelector(':scope > .tbl-img-cell'), tlCell.firstChild); tlCell.dataset.cellImg = 'true'; delete tlCell.dataset.isPlaceholder; }
+    }
     anchors.forEach(cell => { if (cell !== tlCell) cell.remove(); });
     const rspan = r1 - r0 + 1, cspan = c1 - c0 + 1;
     if (rspan > 1) tlCell.setAttribute('rowspan', String(rspan)); else tlCell.removeAttribute('rowspan');
