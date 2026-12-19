@@ -347,7 +347,7 @@ function makeTableBlock() {
   tb.dataset.showOuterY = 'true';
   tb.dataset.outerWidth = '1';
   tb.dataset.rowH = '0';
-  tb.dataset.tablePadX = '0';
+  tb.dataset.tablePadX = '8';   // 377행 지디 (다) — 새 표 키 = 그려진 CSS .table-block 8px(칸·그림·키 한 값) · 옛 '0' 저장본 무변
   const _tblTok = (name, fallback) => {
     if (typeof getComputedStyle !== 'function') return fallback;
     const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
