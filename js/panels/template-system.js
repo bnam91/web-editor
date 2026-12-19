@@ -777,7 +777,7 @@ async function insertTemplate(tpl, opts = {}) {
   bindSectionDrag(sec);
   bindSectionDropZone(sec);
   /* OTHER-SINKS-01 — 정리기가 툴바 단추 onclick 속성을 걷는다 ⇒ rebindAll 처럼 다시 건다(📝·🔒) */
-  window._ensureMemoButton?.(sec); window._ensureProtectionButton?.(sec);
+  window._ensureMemoButton?.(sec); window._ensureProtectionButton?.(sec); window.bindVariationToolbarBtn?.(sec);   // #324 회귀 — 툴바가 저장·클립보드 글에 안 실리므로 A/B 단추도 여기서 다시 세움(rebindAll·section-merge 와 같은 차례)
   // ★rebindAll 비경유 문 — 승격을 직접 한다(2026-09-05 개명).
   window.migrateGridIdentity?.(sec);
   /* ★R7b(2026-10-05 lane-drag · 지디 ⒜) — 손 명부(15 종 · 도형·스텝·챗·목업·확대 등 14 종 빠짐) 대신 정본 명부(js/block-bind-kinds.js).
