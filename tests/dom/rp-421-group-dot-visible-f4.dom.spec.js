@@ -1,7 +1,8 @@
 /* rp-421-group-dot-visible-f4.dom.spec.js — #421 ①(지디 OK · 탑 261220 · 고칠 손 f7 · 바탕 train 5a326bd4e · 앱 0)
  *   현빈 사본의 사본 꼴: 그룹(«Group 1») 안 글 블럭 · 점 효과(.tb-dot) · --tb-dot-y −4px → 점이 글자 상자 위(= 그룹 위변 밖)에 그려짐
  *   R1 [빨] 그룹 안 글의 점 = 고르지 않아도 3개 보임(그룹 자름이 점을 안 자름) — 글 프레임 단독 규칙(editor-blocks.css :has(.tb-dot))과 같은 뜻
- *   K1 [대조] 「Clip content」 켠 그룹(data-clip-content="true") = 자름 유지(점 0)
+ *   K1 [대조] 「Clip content」 켠 그룹(data-clip-content="true") = 자름 유지(점 0) · [전제] computed overflow clip·hidden
+ *   K1off [대조] Clip content 끈 그룹(clipContent='false') = 점 3 · [전제] computed overflow visible(축 명부 frame-clip-axis-roster R2·R4)
  *   K2 [대조] 둥근 그룹(data-radius 12) = 자름 이김(점 0)
  *   K0 [전제] 그룹 밖 같은 글 = 점 3(장면·자가 점을 셀 수 있음)
  * 자 = text-dot-over paintedDots(그려서 셈 · 편집 표시 걷고 찍음) 꼴 + «온 점»만 셈(8px 점이 ≥7×7 로 그려짐) — 탐침(5a326bd4e): 그룹 안 점 = 6×3(그룹 위변 overflow:clip 에 잘림) · 그룹 밖 = 온 점.
@@ -118,10 +119,21 @@ for (const [k, attr, val, what] of [['K1', 'data-clip-content', 'true', 'Clip co
     expect(await groupIt(page, id), '[전제] 그룹 안').toBe(true);
     await page.evaluate(([a, v]) => document.querySelector('[data-r421-g]').setAttribute(a, v), [attr, val]);
     await settle(page);
+    if (k === 'K1') expect(['clip', 'hidden'], '[전제] Clip content 켬 = 그룹 computed overflow 자름(clip·hidden)').toContain(await page.evaluate(() => getComputedStyle(document.querySelector('[data-r421-g]')).overflow));   // 축 명부 R4(frame-clip-axis-roster)
     expect(whole(await paintedDots(page, BOX)), `${k} ★${what}(온 점 0)`).toBe(0);
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }
+
+test('K1off [대조] Clip content 끈 그룹(clipContent=false) = 점 3 · computed overflow visible(축 명부 R2·R4 · 끔 쪽 칸)', async ({ page }) => {
+  const errs = await setup(page); const id = await insertText(page); await dotsOn(page, id);
+  expect(await groupIt(page, id), '[전제] 그룹 안').toBe(true);
+  await page.evaluate(() => { document.querySelector('[data-r421-g]').dataset.clipContent = 'false'; });
+  await settle(page);
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('[data-r421-g]')).overflow), '[전제] Clip content 끔 = 그룹 computed overflow').toBe('visible');
+  expect(whole(await paintedDots(page, BOX)), 'K1off ★끈 그룹 = 온 점 3').toBe(3);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
 
 /* ── ② Selection Colors(지디 덧 · 공수 작음 = 0.9.15) — 그룹 고름 = 자식 글 색 줄 · 고치면 그룹 안 글 색 · ⌘Z 한 칸 · 대조 = 섹션 고름 그대로 */
 const K3_SHA = '2d5cb7d0d204f6d3';   // 첫 판(train 5a326bd4e)에서 뜬 값(공백 접은 outerHTML sha256 앞 16)
