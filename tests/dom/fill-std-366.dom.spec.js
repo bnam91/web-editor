@@ -191,6 +191,7 @@ test.beforeAll(async ({ browser }) => {
   for (const st of STATES) {
     try {
       const o = await runState(old, st); const a = await runState(page, st);
+      c427Search(o);   // ★표 덧(#427 FNT3 · f9 34729c8cc · f4 ab3754309 · 탑 261220 · f3): 글꼴 고르개 찾기 칸 placeholder «폰트 검색...» → «Search fonts…» — 핀 쪽 그 속성만 옮김(글꼴 고르개 든 패널 전부)
       ROWS[st[0]] = { name: st[1], a, o, probe: FILL.includes(st[0]) ? await foldProbe(page, st[0]) : (ASSET.includes(st[0]) ? await assetProbe(page) : null) };
     } catch (e) { errs.push(st[0] + ' ' + st[1] + ': ' + String(e.message).slice(0, 200)); }
   }
@@ -299,6 +300,10 @@ const c206CardTypo = (pin, bad) => { if (pin.split(T206.old).length === 1 && pin
 /* ★표 덧(#409 · f4 0e0c8ba66 · f9 6e6ccee27 · 지디 «핀 표 덧 꼴» · f3 261220): 글꼴 고르개 빈 값 이름 «Default (system)» → «Default» — 10 txt-font-name · 31 cvb-title-font-name 핀 쪽 그 글만 옮김(그 밖 바이트 그대로)
    덤프 견줌(아이맥 ~/.gd-work/f3-0915-keep/g409/all.json · f9 bc0513c33) = 그 둘 + 59 sticker stk-xy-y(111↔223 · ×3 세 판 다 같음 = 흔들림 · 머지 탓 0)뿐 */
 const F409 = /(class="font-picker-current" id="(?:txt-font-name|cvb-title-font-name)">)Default \(system\)</;
+const P427 = ['class="font-picker-search"', 'placeholder="폰트 검색..."', 'placeholder="Search fonts…"'];
+for (const k of ['old', 'new']) T206[k] = T206[k].split(P427[1]).join(P427[2]);   // #206 덩이 고정물도 같은 placeholder 옮김(그 덩이 안 글꼴 고르개)
+const c427Search = (o) => { const f = (x) => (typeof x === 'string' && x.includes(P427[0]) ? x.split(P427[1]).join(P427[2]) : x);
+  for (const k of ['panel', 'outside']) o[k] = f(o[k]); if (Array.isArray(o.secs)) o.secs = o.secs.map(f); };
 /* ★표 덧(#428 · f4 e53060b74 · f9 51a3d8a50 · 탑 261220 · f3): 75 no-selection «Reference images» 라벨 = prop-label--auto 덧 + 접기·펼치기 글 단추 → 아이콘 단추(뜻 바뀜) — 핀 쪽 그 두 덩이만 옮김 */
 const F428 = '<span class="prop-label">Reference images</span>';
 const OLD428 = /<div class="prop-type-group">\s*<button class="prop-type-btn" id="spl-collapse-all"([^>]*)>Collapse<\/button>\s*<button class="prop-type-btn" id="spl-expand-all"([^>]*)>Expand<\/button>\s*<\/div>/;
