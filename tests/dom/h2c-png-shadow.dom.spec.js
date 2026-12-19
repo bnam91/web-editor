@@ -125,6 +125,9 @@ test('A3 ★투명 그룹 그림자 = 자식 모양 — 자식 옆 틈(그룹 �
 
 test('A7 ★⒞ 칠 있는 자르기 프레임 그림자 = 상자 «밖»에 보임(오른쪽·아래 띠 빨강 > 0 · 상자 안 0) — 인텔 탐침: h2c 1.4.1 이 그림자 상자 box-shadow 를 제 상자 안에만 그려 칠에 덮임(밖 0 · 안 0)', async ({ page }) => {
   const errs = await groupScene(page);
+  /* ★축 명부(frame-clip-axis-roster R2·R4) — 같은 장면 끔 다리: 키 false = computed overflow visible 전제 → 아래 키 true = clip 전제(capGroup ov) */
+  const ovOff = await page.evaluate(() => { const g = document.getElementById('GP'); g.dataset.clipContent = 'false'; return getComputedStyle(g).overflow; });
+  expect(ovOff, '[전제] 끔 다리 — GP 키 false = computed overflow').toBe('visible');
   await page.evaluate(() => { const g = document.getElementById('GP'); g.dataset.clipContent = 'true'; /* ★기대 바뀜(#421 지디 (가) · 4e1ce763d): 키 없는 그룹 = 안 자름 → 자르기 프레임 전제 = 키 true 로 박음 */ g.style.background = '#eeeeee'; g.style.marginBottom = '80px'; });
   const r = await capGroup(page, { frame: true });
   expect({ ov: r.ov, boxes: r.boxes }, `[전제] 자르기 프레임 → ⒞ 그림자 상자 · ${JSON.stringify(r)}`).toEqual({ ov: 'clip', boxes: 1 });
