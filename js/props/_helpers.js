@@ -851,7 +851,11 @@ export function setFieldOff(el, on) {
 /* #293(지디 판 ⓑ) — 흐린 글·숫자 칸(readOnly + aria-disabled · 위 setFieldOff 와 HTML 그대로 꼴 둘 다)은 누름에 초점이 들어갔다(native disabled 와 다름) → 문서 한 곳에서 누름 기본만 막음 = 초점 0 · title 호버 살음 · 단추·select·색(아래 #176 = 누름 초점) 손 0 */
 if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') document.addEventListener('mousedown', (e) => {
   const el = e.target;
-  if (el?.getAttribute?.('aria-disabled') === 'true' && ((el.tagName === 'INPUT' && _TEXTLIKE.test(el.type)) || el.tagName === 'TEXTAREA')) e.preventDefault();
+  if (el?.getAttribute?.('aria-disabled') === 'true' && ((el.tagName === 'INPUT' && _TEXTLIKE.test(el.type)) || el.tagName === 'TEXTAREA')) {
+    e.preventDefault();
+    /* #176 ⑦ — 초점은 안 들이되 앞서 누른 단추·토글(예 단순 카드 Transparent)에 남겨 두지도 않음: 남으면 뒤 Enter·Space 가 그 단추를 눌러 값이 바뀜 · 맨 글자는 editor.js _dimPressed 가 막음 */
+    const a = document.activeElement; if (a && a !== document.body && a !== el) a.blur?.();
+  }
 }, true);
 /** #176(현빈 OK · 0.9.15 · C5 꼴) — 단추·select·color 흐림 = native disabled 0 · aria-disabled + 까닭 title · 누름 = 초점만(단축키 안 샘) · 키 = Tab 만 · 값 바꿈 0. 끄면 aria 만 걷음(막이는 aria 를 보고 쉼). */
 const _ctlOffWired = new WeakSet();
