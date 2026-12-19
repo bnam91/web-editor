@@ -59,6 +59,7 @@ jobs:
         run: |
           git log --oneline -1; git rev-parse --short=12 origin/main; git describe --tags --abbrev=0 origin/main || true
           node --version
+          node .github/ci-probe/p410.mjs || true   # 임시 #410(지디 261220 · 한 판 뒤 걷음)
           npm test
       - if: always()
         uses: actions/upload-artifact@v4
