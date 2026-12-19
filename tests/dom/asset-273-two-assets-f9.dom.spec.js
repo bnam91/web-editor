@@ -43,10 +43,11 @@ async function select(page, id) {
   await expect.poll(() => page.evaluate((id) => document.getElementById(id)?.classList.contains('selected') && !!document.querySelector('.asset-overlay-handle.se'), id), { message: '[전제] 고르면 SE 손잡이' }).toBe(true);
   await f2(page);
 }
+const STEPS = 10;   // 끌기 마디 수(화면 px 아님 · census Z3)
 async function dragSE(page, dx, dy) {
   const h = await page.evaluate(() => { const r = document.querySelector('.asset-overlay-handle.se').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   await page.mouse.move(h[0], h[1]); await page.mouse.down();
-  for (let k = 1; k <= 10; k++) await page.mouse.move(h[0] + dx * k / 10, h[1] + dy * k / 10);
+  for (let k = 1; k <= STEPS; k++) await page.mouse.move(h[0] + dx * k / STEPS, h[1] + dy * k / STEPS);
   await page.mouse.up(); await f2(page);
 }
 const covers = (g) => g.ix <= 1 && g.iy <= 1 && g.ix + g.iw >= g.fw - 1 && g.iy + g.ih >= g.fh - 1;
