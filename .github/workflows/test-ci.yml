@@ -59,6 +59,7 @@ jobs:
         run: |
           git log --oneline -1; git rev-parse --short=12 origin/main; git describe --tags --abbrev=0 origin/main || true
           node --version
+          { echo "TMP-410 git: $(git --version) · versionsort.suffix=[$(git config --get-all versionsort.suffix | tr '\n' ' ')]"; echo "TMP-410 describe: $(git describe --tags --abbrev=0 --match 'v[0-9]*' origin/main 2>&1)"; echo "TMP-410 merged: $(git tag --list 'v[0-9]*' --merged origin/main --sort=-v:refname | head -3 | tr '\n' ' ')"; node -e "import('./tools/css-token-lint.mjs').then(m=>console.log('TMP-410 derive', JSON.stringify(m.deriveBase())))"; } || true   # 임시 #410(지디 261220 · 한 판 뒤 걷음)
           npm test
       - if: always()
         uses: actions/upload-artifact@v4
