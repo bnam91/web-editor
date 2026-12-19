@@ -150,13 +150,12 @@ export function planFlowLayer(unit, dir, toEnd) {
   else { const j = [...ov].reverse().find((i) => i <= k); nk = j == null ? undefined : j - 1; }
   return (nk == null || nk === k) ? 'end' : nk;
 }
-/** #297 ① — 떠 있는 것 ov 를 ⌘](down)·⌘[(up) 할 때 «바로 위/아래 층에 올린 흐름·그라데이션»(겹친 것)을 먼저 지난다 = 그 단위의 층을 한 칸 옮김. 돌려줌 [단위, 새 층] 목록(빈 목록 = 옛 길) */
+/** #297 ① — 떠 있는 것 ov 를 ⌘](down)·⌘[(up) 할 때 «바로 위/아래 층에 올린 그라데이션»(겹친 것)을 먼저 지난다 = 그 단위의 층을 한 칸 옮김. 돌려줌 [단위, 새 층] 목록(빈 목록 = 옛 길) */
 export function liftedPastPlan(ov, dir) {
   const sec = ov?.parentElement; if (!sec?.classList?.contains('section-block')) return [];
   const i = _ovsOf(sec).indexOf(ov) + 1, want = dir === 'down' ? i : i - 1;
   if (!i || want < 1) return [];
-  const inner = sec.querySelector(':scope > .section-inner');
-  const lifted = [...(inner ? inner.querySelectorAll(':scope > [data-z-layer]') : []), ...sec.querySelectorAll(':scope > .gradient-block[data-z-layer]')];
+  const lifted = [...sec.querySelectorAll(':scope > .gradient-block[data-z-layer]')];   // 그라데이션만 — 흐름 단위(371)는 떠 있는 것 ⌘] 가 안 지남(zorder-flow-over-float-371 Z14 «손 안 댄 S2 는 T 위 그대로»)
   return lifted.filter((u) => flowLayerK(u) === want && flowOverlaps(u).includes(i)).map((u) => [u, dir === 'down' ? i - 1 : i]);
 }
 const _dropLayer = (u) => { delete u.dataset.zLayer; u.style.removeProperty('--flz'); };
