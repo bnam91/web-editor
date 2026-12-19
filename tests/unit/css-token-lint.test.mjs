@@ -468,6 +468,14 @@ test('기준판 ⒞ — 못 뽑는 세 갈래가 ★전부 {ok:false} ＋ ★까
 });
 
 test('② --rev — ★체크아웃 없이 ref 를 잰다 · ⛔빈 블롭을 「0건」으로 접지 않는다', (t) => {
+  /* ★261219 전제(탑·현빈 GO) — 닻(417d220e133f · v0.9.6 · v0.9.14 ffb3db99346d)이 이 clone 에 없으면 안 쟀다 = SKIP(까닭 글) · ⛔조용한 통과 금지 */
+  const shallow = G('rev-parse', '--is-shallow-repository').stdout.trim() === 'true';
+  const miss = ['417d220e133f', 'ffb3db99346d', 'v0.9.6'].filter((r) => G('cat-file', '-e', `${r}^{commit}`).status !== 0);
+  if (shallow || miss.length) {
+    const why = `CI 얕은 clone: 닻 ${miss.join('·') || '(얕음)'} 없음 — 로컬(깊은 clone)에서 돎`;
+    process.stdout.write(`\n⚠️ ★SKIP — ★안 쟀다(통과가 ★아니다): ${why}\n`);
+    t.skip(why); return;
+  }
   const r = cp.spawnSync(process.execPath, [path.join(REPO, 'tools/css-token-lint.mjs'), '--rev', 'HEAD'],
     { encoding: 'utf8', cwd: REPO });
   assert.notEqual(r.status, 3, `--rev HEAD 가 HARNESS_ERROR 를 냈다\n${r.stdout}${r.stderr}`);
