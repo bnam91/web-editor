@@ -242,6 +242,12 @@ ${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세�
         <span class="prop-label">배경색</span>
         ${bubbleBgColorHtml || ''}
       </div>`;
+  /* 238 — 말풍선 radius 새 키 = 블럭 인라인 --bubble-r · 없으면 지금 값 22 */
+  const _bubbleR = isSpeechBubble ? (parseInt(tb?.style?.getPropertyValue?.('--bubble-r'), 10) || 22) : 0;
+  /* 240 — 꼬리 새 키 셋(data-bubble-tail-shape/-w/-arc) · 없으면 지금 값(곡선 · 19 · 0) */
+  const _tailShape = tb?.dataset?.bubbleTailShape === 'triangle' ? 'triangle' : 'curve';
+  const _tailW = parseInt(tb?.dataset?.bubbleTailW, 10) || (currentTail === 'center' ? 18 : 19),   // center 꼬리 = 18 폭(getBubbleTailSVG 와 같음 · 샤샤 리뷰)
+    _tailArc = parseInt(tb?.dataset?.bubbleTailArc, 10) || 0;
   const _bubble = !isSpeechBubble ? '' : `
       <div id="bubble-style-section">
         <div class="prop-row">
@@ -260,6 +266,16 @@ ${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세�
             <button class="prop-align-btn ${currentTail==='right'?'active':''}" id="bubble-tail-right" title="오른쪽 말꼬리">→</button>
           </div>
         </div>
+        <!-- 240(지디 ⓐ 새 키 셋 · 브릿지 Tail 꼴 · 라벨 영어 LABEL-DISAMBIG-0915-EN) — 꼬리 모양·너비·곡률 · 키 없는 옛 문서 = 지금 꼴(기본값 = 지금 값) -->
+        <div class="prop-row">
+          <span class="prop-label">Tail shape</span>
+          <select class="prop-select" id="bubble-tail-shape" style="flex:1">
+            <option value="curve"${_tailShape === 'curve' ? ' selected' : ''}>Curve</option>
+            <option value="triangle"${_tailShape === 'triangle' ? ' selected' : ''}>Right triangle</option>
+          </select>
+        </div>
+        ${layoutSlotNumberHTML({ id: 'bubble-tail-w-number', label: 'Width', value: _tailW, min: 8, max: 120, step: 1 })}
+        ${layoutSlotNumberHTML({ id: 'bubble-tail-arc-number', label: 'Curvature', value: _tailArc, min: -100, max: 100, step: 1 })}
         <!-- ★1017t1m3 크기 — 「자동」= 글 길이 따라 · 「고정」= 너비 고정 + 높이 최소 · ★L4b(현빈 L-2) 옛 자동/고정 세그먼트 → 표준 W/H 줄 + 모드 드롭다운(이미 있는 두 모드만 · 한 키 bubbleSize 라 칸 하나) · id·범위 무변 -->
         <div data-own="special:Bubble">${layoutSizeRowHTML({ prefix: 'bubble', chain: { on: false, blocked: '말풍선 높이는 «최소» 높이라 비율을 묶을 수 없어요' },
           w: { id: 'bubble-w-number', min: 60, max: 860, value: bubbleW || '', auto: !bubbleSizeFixed },
@@ -309,7 +325,7 @@ ${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세�
       sec('padding', _paddingHtml),
       sec('appearance', (compTabInScope(tb) && isLabel   /* 12777 R3c — 06 태그 = Opacity | Corner radius 한 줄(옛 두 줄 · id txt-opacity·label-radius-number·label-corners 그대로) */
         ? appearanceSectionHTML({ prefix: 'label', op: { value: window.readBlockOpacity?.(tb) ?? 100, id: 'txt-opacity' }, radius: { numberId: 'label-radius-number', value: currentRadius, max: 40, corners: labelCorners }, std366: true })
-        : appearanceSectionHTML({ prefix: 'txt', op: { value: window.readBlockOpacity?.(tb) ?? 100 }, std366: compTabInScope(tb) }) + _tagRadius), { fold: compTabInScope(tb) ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: _tagRadius ? 'label' : 'txt' }) }),   /* rpqa g1 #12 — 머리 눈(보류 표식) 글 전부 · 태그 = 옛 id */   /* A4 Opacity(블럭 · C3) — 배선 = prop-text-wireup-align.js */
+        : appearanceSectionHTML({ prefix: 'txt', op: { value: window.readBlockOpacity?.(tb) ?? 100 }, ...(isSpeechBubble ? { radius: { numberId: 'bubble-radius-number', value: _bubbleR, max: 100 } } : {}), std366: compTabInScope(tb) }) + _tagRadius), { fold: compTabInScope(tb) ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: _tagRadius ? 'label' : 'txt' }) }),   /* rpqa g1 #12 — 머리 눈(보류 표식) 글 전부 · 태그 = 옛 id */   /* A4 Opacity(블럭 · C3) — 배선 = prop-text-wireup-align.js */
       sec('typography', _typo + (std366 ? _alignStd : _alignBtns), { std: true, ...(std366 ? { fold: 'open' } : {}) }),   // 366 T — 처음 열림(typography_v1.10)   // 409 ⑤ — 라이너 Size·Spacing 은 liner-transform.js 가 이 몸에 꽂음(손 0)
       sec('fill', _fill + (std366 ? '' : _itbIconColor), { std: true, ...(std366 ? { headTools: fillHeadToolsHTML({ prefix: 'txt-fill', on: true, std: true }) } : {}) }),   // 366 F ② 409④ 머리 토글 · 범위 = std366(끔 = data-fill-hidden · 배선 prop-text.js wireFillSection hide) —   // 표준 Fill F4 — 태그 배경 = Fill 슬롯(below · tag-bg) · 쓰는 자리에서 감쌈(_tagBg 줄 무변 = dev «체크» 이관 b74749fbc 와 안 겹침 · 탑 261124)
       /* ★1012t1E1/E1 — Stroke(글자 윤곽선 — §8 「Stroke 절 안 행」) · Effects. 대상 밖 = 말풍선·아이콘텍스트(+liner 는 Stroke 만). 13264 C7 ⑤ — 태그(06)는 8910 stroke_v1.11 꼴로 Stroke 절 넣음(04 와 같은 절 · 배선 prop-text.js wireStrokeSection 그대로). */

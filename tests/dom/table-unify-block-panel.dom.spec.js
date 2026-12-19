@@ -27,7 +27,7 @@ test('B1 Content 그리드 피커 → 4×5 · ± 줄 없음 · ⌘Z 한 번 = 3�
   await rpTabFor(page, '#tbl-grid-picker', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await page.locator('#tbl-grid-picker .grid-picker-cell[data-r="5"][data-c="4"]').click();
   expect(await size(page)).toEqual([4, 5, 4]);
-  await expect(page.locator('#tbl-grid-picker-title')).toHaveText('Table (4×5)');
+  expect(await page.evaluate(() => [document.getElementById('tbl-grid-cols')?.value, document.getElementById('tbl-grid-rows')?.value]), '★기대 바뀜(#214 f3 82663bbe6 · 공용 Grid picker 부품 PART-grid-picker-13671) — 옛 제목 «Table (4×5)»(#tbl-grid-picker-title) → 부품 머리 줄 열·행 숫자 칸 4·5').toEqual(['4', '5']);
   await page.evaluate(() => document.activeElement?.blur());
   await page.keyboard.press('ControlOrMeta+z');
   expect(await size(page)).toEqual([3, 4, 3]);

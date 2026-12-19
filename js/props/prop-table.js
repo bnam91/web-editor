@@ -2,7 +2,8 @@ import { propPanel, state } from '../globals.js';
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 import { fillSectionHTML } from './_fill-section.js';   // C7 13320 — 표준 Fill 공용
 import { strokeSectionHTML, wireStrokeSection, STROKE_POP_WHY, edgeSelectHTML, wireEdgeSelect } from './_stroke-section.js';
-import { parseRatio, parseRatioStrict, noticeRatioRejected, blockHeaderHTML, disclosureSectionHtml, discSecOpen, discSecToggle, checkHTML, buildGridPicker, alignBtn } from './_helpers.js';
+import { parseRatio, parseRatioStrict, noticeRatioRejected, blockHeaderHTML, disclosureSectionHtml, discSecOpen, discSecToggle, checkHTML, alignBtn } from './_helpers.js';
+import { gridPickerHeadHTML, wireGridPicker } from './_grid-picker.js';   // #214 공용 Grid picker 부품
 import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
 import { withTextSelection, spanExactlyCovering } from './_text-selection.js';
 import { panelRenderedPx } from './_panel-rendered.js';
@@ -144,7 +145,7 @@ function _convertTableRowToImg(tr) {
   const xBtn = document.createElement('button');
   xBtn.className = 'tbl-row-img-x';
   xBtn.textContent = '×';
-  xBtn.title = '이미지 row 해제';
+  xBtn.title = 'Remove image row';
   xBtn.style.cssText = 'position:absolute;top:4px;right:4px;width:20px;height:20px;border:none;background:rgba(0,0,0,0.6);color:#fff;border-radius:50%;cursor:pointer;font-size:14px;line-height:1;z-index:2;padding:0;';
   tr.firstElementChild.appendChild(xBtn);
   _bindTableRowImg(tr);
@@ -378,16 +379,16 @@ export function showTableProperties(block) {
     const items = rows.map((tr, ri) => {
       const h = parseInt(tr.style.height) || 0;
       return `<div class="tbl-rowh-item-row" style="display:flex;align-items:center;gap:6px;">
-        <span class="prop-sublabel" style="width:40px;font-size:11px;color:#888;">행 ${ri + 1}</span>
+        <span class="prop-sublabel" style="width:40px;font-size:11px;color:#888;">Row ${ri + 1}</span>
         <input type="number" class="prop-number tbl-row-h-item" data-ri="${ri}" min="0" max="400"
-               placeholder="${curRowH || 'auto'}" value="${h > 0 ? h : ''}" title="이 행 높이(px). 비우면 자동" style="width:60px;">
+               placeholder="${curRowH || 'auto'}" value="${h > 0 ? h : ''}" title="Row height (px, empty = auto)" aria-label="Row ${ri + 1} height" style="width:60px;">
       </div>`;
     }).join('');
     // ③ 행이 많으면 이 목록만으로 패널이 길어진다 → 기본 «접힘», 필요할 때 펼친다(2026-09-03 현빈).
     //    ⚠️hidden 속성 대신 style.display 를 쓴다 — hidden 은 display 클래스에 진다(MEMORY).
     //    ★머리 = 공용 접이 머리 disclosureSectionHtml(3인자 · 쉐브론 한 벌 · right-panel-unify U5 — 옛 자작 머리를 걷었다).
     const _open = discSecOpen(block, 'tbl-rowh');
-    return `${disclosureSectionHtml('tbl-rowh-toggle', `행별 높이 · ${rows.length}행`, _open)}
+    return `${disclosureSectionHtml('tbl-rowh-toggle', `Row heights · ${rows.length}`, _open)}
       <div id="tbl-rowh-body" style="display:${_open ? 'block' : 'none'};">
         <div class="prop-row" style="align-items:flex-start;">
           <div class="tbl-rowh-list" style="display:flex;flex-direction:column;gap:4px;flex:1;">${items}</div>
@@ -450,47 +451,45 @@ export function showTableProperties(block) {
       sec('position', positionSectionHTML({ prefix: 'tbl', flowAlign6: compTabInScope(block), posEl: block }), { headTools: positionHeadToolsHTML({ prefix: 'tbl', ialId: 'tbl-float-toggle', ialOn: block.dataset.overlayBlock === 'true', rotCan: false }) }),
       sec('kind', `
       <div class="prop-row">
-        <span class="prop-label">테마</span>
+        <span class="prop-label">Theme</span>
         <select class="prop-select" id="tbl-style-select">
-          <option value="first-col-bold" ${curStyle==='first-col-bold'?'selected':''}>첫 칼럼 볼드</option>
-          <option value="default"    ${curStyle==='default'   ?'selected':''}>기본</option>
-          <option value="stripe"     ${curStyle==='stripe'    ?'selected':''}>스트라이프</option>
-          <option value="borderless" ${curStyle==='borderless'?'selected':''}>보더리스</option>
-          <option value="colored"    ${curStyle==='colored'   ?'selected':''}>컬럼별 컬러</option>
+          <option value="first-col-bold" ${curStyle==='first-col-bold'?'selected':''}>First column bold</option>
+          <option value="default"    ${curStyle==='default'   ?'selected':''}>Default</option>
+          <option value="stripe"     ${curStyle==='stripe'    ?'selected':''}>Striped rows</option>
+          <option value="borderless" ${curStyle==='borderless'?'selected':''}>No stroke</option>
+          <option value="colored"    ${curStyle==='colored'   ?'selected':''}>Fill by column</option>
         </select>
       </div>
 `),
       sec('content', `
       <div class="prop-row">
-        ${checkHTML({ id: 'tbl-show-header', label: '헤더', checked: curShowHeader })}
+        ${checkHTML({ id: 'tbl-show-header', label: 'Header', checked: curShowHeader })}
       </div>
-      <div class="prop-row"><span class="prop-label prop-label--auto" id="tbl-grid-picker-title" title="셀을 더블클릭하면 텍스트를 편집할 수 있습니다.">Table (${colCount}×${rowCount})</span></div>
-      <div class="grid-picker" id="tbl-grid-picker" title="8×8 넘는 표는 캔버스 ＋ 로 한 줄씩 · 줄이면 잘린 칸 글은 사라진다(⌘Z 복원)"></div>
-      <div class="grid-picker-label" id="tbl-grid-picker-label">—</div>
+      ${gridPickerHeadHTML({ id: 'tbl-grid', cols: colCount, rows: rowCount, open: discSecOpen(block, 'gridpicker', true) })}   <!-- #214 — 공용 Grid picker 부품(PART-grid-picker-13671 · 옛 «Table (c×r)» 제목·손 라벨 걷음) · id tbl-grid-picker 무변 -->
       <div class="prop-row">
-        <span class="prop-label">비율</span>
-        <input type="text" class="prop-input" id="tbl-col-ratio" title="예: 1:1:2 → 25/25/50%" placeholder="1:1:1" value="${curColRatio}" style="flex:1 1 0;min-width:0;font-size:11px;height:24px;background:#1a1a1a;color:#e5e5e5;border:1px solid #333;border-radius:4px;padding:0 8px;">
-        <button id="tbl-col-ratio-reset" style="height:24px;flex:0 0 auto;padding:0 10px;font-size:11px;white-space:nowrap;background:#262626;color:#e5e5e5;border:1px solid #333;border-radius:4px;cursor:pointer;line-height:1;box-sizing:border-box;">균등</button>
+        <span class="prop-label" title="Column ratio">Ratio</span>
+        <input type="text" class="prop-input" id="tbl-col-ratio" title="e.g. 1:1:2 → 25/25/50%" aria-label="Column ratio" placeholder="1:1:1" value="${curColRatio}" style="flex:1 1 0;min-width:0;font-size:11px;height:24px;background:#1a1a1a;color:#e5e5e5;border:1px solid #333;border-radius:4px;padding:0 8px;">
+        <button id="tbl-col-ratio-reset" style="height:24px;flex:0 0 auto;padding:0 10px;font-size:11px;white-space:nowrap;background:#262626;color:#e5e5e5;border:1px solid #333;border-radius:4px;cursor:pointer;line-height:1;box-sizing:border-box;">Equal</button>
       </div>
       <div class="prop-row">
-        <span class="prop-label">병합</span>
-        <input type="text" class="prop-input" id="tbl-merge-headers" placeholder="0:2,3:2" value="${curMergesStr}" title="헤더 가로 병합 (start:span, 0-base) · 쉼표구분. 예) 0:2,3:2 = 첫 2칸 + 4~5칸 그룹(col0~1, col3~4)" style="flex:1 1 0;min-width:0;font-size:11px;height:24px;background:#1a1a1a;color:#e5e5e5;border:1px solid #333;border-radius:4px;padding:0 8px;">
+        <span class="prop-label" title="Merge header">Merge</span>
+        <input type="text" class="prop-input" id="tbl-merge-headers" aria-label="Merge header" placeholder="0:2,3:2" value="${curMergesStr}" title="Merge header (start:span, 0-based, comma-separated)" style="flex:1 1 0;min-width:0;font-size:11px;height:24px;background:#1a1a1a;color:#e5e5e5;border:1px solid #333;border-radius:4px;padding:0 8px;">
       </div>
       <div class="prop-row">
-        <span class="prop-label">정렬</span>
+        <span class="prop-label" title="Text align">Align</span>
         <div class="prop-align-group" id="tbl-align-group">
-          ${[['left', '왼쪽 정렬'], ['center', '가운데 정렬'], ['right', '오른쪽 정렬']].map(([k, lab]) => alignBtn('text', k, { label: lab, active: curAlign === k, attrs: { 'data-align': k } })).join('')}
+          ${[['left', 'Align left'], ['center', 'Align center'], ['right', 'Align right']].map(([k, lab]) => alignBtn('text', k, { label: lab, active: curAlign === k, attrs: { 'data-align': k } })).join('')}
         </div>
       </div>
       <div class="prop-row">
-        <span class="prop-label">세로 정렬</span>
+        <span class="prop-label" title="Text vertical align">Vertical</span>
         <div class="prop-align-group" id="tbl-valign-group">
-          ${['top', 'middle', 'bottom'].map((k, i) => alignBtn('object-v', k, { label: ['위쪽 정렬', '가운데 정렬 (수직)', '아래쪽 정렬'][i], title: ['위쪽 정렬', '가운데 정렬 (수직)', '아래쪽 정렬'][i], active: (block.dataset.cellVAlign || 'middle') === k, attrs: { type: 'button', 'data-va': k } })).join('')}
+          ${['top', 'middle', 'bottom'].map((k, i) => alignBtn('object-v', k, { label: ['Align top', 'Align middle', 'Align bottom'][i], title: ['Align top', 'Align middle', 'Align bottom'][i], active: (block.dataset.cellVAlign || 'middle') === k, attrs: { type: 'button', 'data-va': k } })).join('')}
         </div>
       </div>
-      ${layoutSlotNumberHTML({ id: 'tbl-col-gap', label: '열 간격', min: 0, max: 40, value: parseInt(block.dataset.colGap) || 0 })}
-      ${layoutSlotNumberHTML({ id: 'tbl-row-gap', label: '행 간격', min: 0, max: 40, value: parseInt(block.dataset.rowGap) || 0 })}
-      ${layoutSlotNumberHTML({ id: 'tbl-rowh-number', label: '행 높이', min: 0, max: 160, value: curRowH })}
+      ${layoutSlotNumberHTML({ id: 'tbl-col-gap', label: 'Column gap', min: 0, max: 40, value: parseInt(block.dataset.colGap) || 0 })}
+      ${layoutSlotNumberHTML({ id: 'tbl-row-gap', label: 'Row gap', min: 0, max: 40, value: parseInt(block.dataset.rowGap) || 0 })}
+      ${layoutSlotNumberHTML({ id: 'tbl-rowh-number', label: 'Row height', min: 0, max: 160, value: curRowH })}
       ${_perRowHeightHTML()}`),
       /* ★표준 Layout L2~L4(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 옛 tbl-img-h/rowh/pad/padx 슬라이더 걷음 · 숫자 칸 id·키·범위 무변
          이미지 행·행 높이·셀 패딩(상하) = 블럭 슬롯 숫자(layoutSlotNumberHTML) · 좌우패딩 = 패딩 슬롯 x 만 */
@@ -502,14 +501,14 @@ export function showTableProperties(block) {
         ${imgRows.map((tr, i) => {
           const curH = parseInt(tr.dataset.imgH) || 0;
           return `
-          ${layoutSlotNumberHTML({ id: `tbl-img-h-num-${i}`, label: `이미지 행 ${i + 1}`, min: 0, max: 600, value: curH })}`;   /* 0 = 정사각형 자동 */
+          ${layoutSlotNumberHTML({ id: `tbl-img-h-num-${i}`, label: `Image row ${i + 1}`, min: 0, max: 600, value: curH })}`;   /* 0 = 정사각형 자동 */
         }).join('')}
       </div>`;
     })()}
 `),
       /* ★C8 A(현빈 13108 L4 · 13077 · 12829) — 옛 Layout 몸(비율·병합·글 정렬·세로 정렬·열/행 간격·행 높이) = 표 전용 칸 → Component Content 끝(id·키·배선 무변 · 자리만) · 표 Layout 절 없음 */
 
-      sec('padding', `${layoutSlotNumberHTML({ id: 'tbl-pad-number', label: '셀 패딩', min: 0, max: 40, value: curPad })}${layoutPadSlotHTML({ xId: 'tbl-padx-number', x: curTablePadX, max: 120 })}`),
+      sec('padding', `${layoutSlotNumberHTML({ id: 'tbl-pad-number', label: 'Cell padding', min: 0, max: 40, value: curPad })}${layoutPadSlotHTML({ xId: 'tbl-padx-number', x: curTablePadX, max: 120 })}`),
       sec('appearance', appearanceSectionHTML({ prefix: 'tbl', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: _f6 }), { fold: _f6 ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'tbl' }) }),   // A4 Opacity 만 · F6-a 깃발 = 모서리 칸 흐림+까닭(표는 반지름 키 없음 · 새 키 0)
       sec('typography', `
       ${buildTypographySectionHtml({
@@ -523,23 +522,23 @@ export function showTableProperties(block) {
       sec('fill', fillSectionHTML({ prefix: 'tbl-fill', std: true, removeWhy: '글자가 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'tbl-text', hex: _rgbToHex(curTextColor), alpha: curTextAlpha }),
         slotsBelow: `<div class="ui-fill-slot tbl-header-ctl" data-slot="below" data-slot-kind="header-bg" style="display:${curShowHeader ? '' : 'none'}">
         <div class="prop-color-row">
-          <span class="prop-label">헤더 배경</span>
+          <span class="prop-label">Header fill</span>
           ${colorFieldHTML({ idPrefix: 'tbl-header-bg', hex: _rgbToHex(curHeaderBg), alpha: curHeaderAlpha })}
         </div>
       </div>` }), { std: true, fold: _f6 ? 'open' : undefined }),   // F6-a 128 — 머리 공용 접기(fill_v1.11)
-      sec('special', `    <div class="tbl-header-ctl" style="display:${curShowHeader ? '' : 'none'}" title="0 = 본문 크기 상속">${layoutSlotNumberHTML({ id: 'tbl-header-size-number', label: '헤더 크기', min: 0, max: 60, value: curHeaderSize })}</div>   <!-- C7 13320·13073 T1 — 둘째 글 크기 = Component · id·범위·키 headerSize 무변 · 헤더 끄면 숨김 그대로 -->
+      sec('special', `    <div class="tbl-header-ctl" style="display:${curShowHeader ? '' : 'none'}" title="0 = inherit body size">${layoutSlotNumberHTML({ id: 'tbl-header-size-number', label: 'Header text size', min: 0, max: 60, value: curHeaderSize }).replace('<span class="prop-label">Header text size</span>', '<span class="prop-label" title="Header text size">Header size</span>')}</div>   <!-- C7 13320·13073 T1 — 둘째 글 크기 = Component · id·범위·키 headerSize 무변 · 헤더 끄면 숨김 그대로 -->
     ${curStyle === 'colored' ? `
       <div id="tbl-col-colors-section">
       ${Array.from({ length: colCount }, (_, i) => `
         <div class="prop-row" style="gap:4px;">
-          <span class="prop-label" style="width:48px;">컬럼 ${i + 1}</span>
+          <span class="prop-label" style="width:48px;">Column ${i + 1}</span>
           <input type="color" class="prop-color-input" id="tbl-col-bg-${i}"
                  value="${curColBgs[i] || _tblTok('--preset-table-col-bg', '#f5f5f5')}"
-                 title="왼쪽: 배경"
+                 title="Column ${i + 1} fill" aria-label="Column ${i + 1} fill"
                  style="width:32px;height:24px;padding:0;border:1px solid #333;background:transparent;cursor:pointer;">
           <input type="color" class="prop-color-input" id="tbl-col-fg-${i}"
                  value="${curColFgs[i] || _tblTok('--preset-table-text', '#222222')}"
-                 title="오른쪽: 글자색"
+                 title="Column ${i + 1} text color" aria-label="Column ${i + 1} text color"
                  style="width:32px;height:24px;padding:0;border:1px solid #333;background:transparent;cursor:pointer;">
         </div>
       `).join('')}
@@ -669,10 +668,10 @@ export function showTableProperties(block) {
     wireLayoutSection({ w: { numberId: `tbl-img-h-num-${i}`, min: 0, max: 600, apply: (n) => { _applyRowImgHeight(tr, n); window.scheduleAutoSave?.(); } } });
   });
 
-  /* 0.9.14 표 7단계 — 칸 수 피커(그리드와 같은 buildGridPicker · 최대 8) */
-  buildGridPicker(document.getElementById('tbl-grid-picker'), document.getElementById('tbl-grid-picker-label'),
-    (nCols, nRows) => { if (_tblResizeTo(block, nCols, nRows)) showTableProperties(block); },
-    { max: 8, cur: { cols: colCount, rows: rowCount } });
+  /* 0.9.14 표 7단계 — 칸 수 피커(#214 = 새 그리드와 같은 공용 Grid picker 부품 · 최대 8) */
+  wireGridPicker({ id: 'tbl-grid', onPick: (nCols, nRows) => { if (_tblResizeTo(block, nCols, nRows)) showTableProperties(block); }, onToggle: () => discSecToggle(block, 'gridpicker', true) });   // #214 공용 부품(최대 8)
+  const _tgp = document.getElementById('tbl-grid-picker'); if (_tgp) _tgp.title = 'Over 8×8: add rows with ＋ on canvas · shrinking drops cut cell text (⌘Z restores)';   // 옛 고르개 까닭 툴팁 그대로(글 = train c0264d9e7 영어)
+  propPanel.querySelector('[data-grid-picker="tbl-grid"] .ui-s2-cell > span')?.setAttribute('title', 'Double-click a cell to edit its text.');   // #215 힌트 줄 뺌 → 뜻 = 그 자리 라벨 title(옛 «Table (c×r)» 라벨 title 자리 · train #215 와 merge)
   /* 세로 정렬 — 새 키 cellVAlign(가운데 = 키 없음 = 옛 CSS 그대로) */
   propPanel.querySelectorAll('#tbl-valign-group [data-va]').forEach(btn => btn.addEventListener('click', () => {
     if (btn.dataset.va === 'middle') delete block.dataset.cellVAlign; else block.dataset.cellVAlign = btn.dataset.va;
@@ -763,7 +762,7 @@ export function showTableProperties(block) {
       const next = discSecToggle(block, 'tbl-rowh');   // 행 추가/삭제·⌘Z 로 패널이 재생성돼도 유지
       body.style.display = next ? 'block' : 'none';
       _rowhToggle.setAttribute('aria-expanded', String(next));
-      _rowhToggle.title = next ? '접기' : '펼치기';
+      _rowhToggle.title = next ? 'Collapse' : 'Expand';
       const sv = _rowhToggle.querySelector('svg');
       /* ⛔각도 식은 disclosureChevronHtml(_helpers.js)과 «같은 값»이어야 한다 — 갈리면 첫 클릭에 그림이 튄다.
          쉐브론이 «아래» 그림이라 접힘 = -90°(오른쪽) · 펼침 = 0°(아래). */
@@ -778,7 +777,7 @@ export function showTableProperties(block) {
   /* 세로선 / 수평선 / 외곽 좌우 / 외곽 상하 토글 */
   /* 단계 4 — 선 켬/끔 = edge-select(옛 bindLineToggle 넷과 같은 쓰기: 'true'/'false' · push-after) */
   wireEdgeSelect({ prefix: 'tbl-stroke', edges: TBL_EDGES, links: TBL_EDGE_LINKS, read: () => new Set(_tblEdgesOn(block)),
-    write: (set) => { for (const [k, e] of TBL_EDGE_KEYS) block.dataset[k] = set.has(e) ? 'true' : 'false'; },   // TABLE-BORDER-PRESET-ALL-OUTER-MISSING-01(지디 ⓑ 넓힘) — 누르면 네 키 다 명시('true'·'false') · 옛 «바뀐 키만»은 키 없는 표(JS = 켬 · css colored = 명시 'true' 만 그림)에서 켬 프리셋이 아무것도 안 써 바깥 선 0 · 안 누른 옛 문서 = 무변
+    write: (set) => { for (const [k, e] of TBL_EDGE_KEYS) block.dataset[k] = set.has(e) ? 'true' : 'false'; block.dataset.tblEdgesV = '2'; },   // 378 표지(지디 판 ◑) — 프리셋 누를 때만 붙음(열기·저장만으론 0) · 표지 있는 표만 css 새 그림(안 세로선만 · colored·stripe 머리줄 밑)   // TABLE-BORDER-PRESET-ALL-OUTER-MISSING-01(지디 ⓑ 넓힘) — 누르면 네 키 다 명시('true'·'false') · 옛 «바뀐 키만»은 키 없는 표(JS = 켬 · css colored = 명시 'true' 만 그림)에서 켬 프리셋이 아무것도 안 써 바깥 선 0 · 안 누른 옛 문서 = 무변
     commit: () => window.pushHistory() });
 
   /* 외곽선 두께 */
@@ -855,12 +854,12 @@ const TBL_EDGES = ['top', 'right', 'bottom', 'left', 'inner-h', 'inner-v'];
 const TBL_EDGE_LINKS = [['left', 'right'], ['top', 'bottom']];
 const TBL_EDGE_KEYS = [['showVLines', 'inner-v'], ['showHLines', 'inner-h'], ['showOuterX', 'left'], ['showOuterY', 'top']];
 /* 378 ⓒ(지디 판) — colored 표는 «키 없음 = 바깥 좌우 끔»(css 가 명시 true 만 그림 · 옛 문서 보임 무변) · 다른 스타일은 옛 뜻(키 없음 = 켬) · Figma export-figma-json.js 표 outer.x 도 같은 뜻 */
-const _tblOuterXOn = (d) => (d.showOuterX == null ? d.style !== 'colored' : d.showOuterX !== 'false');
+const _tblEdgeOn = (d, k) => (d[k] == null ? d.style !== 'colored' : d[k] !== 'false');   // k = showOuterX(좌우 · ⓒ) · showOuterY(위·아래) · showHLines·showVLines(안 선 · 378 ⓐ 지디 판) — css colored 는 넷 다 명시 true 만 그림(칸 border 0 · 머리줄 밑도 h-lines true 의 tr 선뿐)
 function _tblEdgesOn(block) {
   const d = block.dataset, on = [];
-  if (d.showOuterY !== 'false') on.push('top', 'bottom');
-  if (_tblOuterXOn(d)) on.push('left', 'right');
-  if (d.showHLines !== 'false') on.push('inner-h');
-  if (d.showVLines !== 'false') on.push('inner-v');
+  if (_tblEdgeOn(d, 'showOuterY')) on.push('top', 'bottom');
+  if (_tblEdgeOn(d, 'showOuterX') || (d.style === 'colored' && d.tblEdgesV !== '2' && d.showVLines === 'true')) on.push('left', 'right');   // 378 표지(지디 · 미카사3 곁) — 표지 없는 옛 colored + 세로선 켬 = 칸 border 로 바깥 좌우 보임 → 패널도 켬(보이는 대로 · Figma (나) 같은 잣대 · 읽기만 · 키 쓰기 0)
+  if (_tblEdgeOn(d, 'showHLines')) on.push('inner-h');
+  if (_tblEdgeOn(d, 'showVLines')) on.push('inner-v');
   return on;
 }

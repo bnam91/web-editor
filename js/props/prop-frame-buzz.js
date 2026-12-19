@@ -106,6 +106,14 @@ function _profileRows(frame) {
       </div>` : ''}`;
 }
 
+/** #372 — 버즈 Style 고르개 = Component kind 절 맨 앞 한 줄(prop-frame.js sec('kind') · 8910 kindRow) · 옛 자리(Buzz 절 몸통) 0 · id·옵션·배선(wireBuzzSection $('bzf-style'))·저장 키 무변. 버즈 아니면 ''. */
+export function buzzKindRowHTML(frame) {
+  if (!isBuzzFrame(frame)) return '';
+  const style = frame.dataset.buzzStyle || '';
+  return kindSelectRowHTML({ selectId: 'bzf-style', label: 'Style', value: BUZZ_STYLE_KEYS.includes(style) ? style : '',   // #364 공용 kind 줄 · 8910 39 영어
+    options: [...(BUZZ_STYLE_KEYS.includes(style) ? [] : [['', 'Custom']]), ...BUZZ_STYLE_KEYS.map((k) => [k, escHtml(BUZZ_STYLES[k].label)])] });
+}
+
 /** Buzz 절 «몸통» 마크업. 버즈 프레임이 아니면 ''. */
 export function buzzSectionHTML(frame) {
   if (!isBuzzFrame(frame)) return '';
@@ -116,8 +124,6 @@ export function buzzSectionHTML(frame) {
   /* ★U3 — 절 껍데기·제목(Buzz)은 틀이 그린다(prop-frame.js sec('special', …, { title: 'Buzz' })). 여기는 몸통만 — #bzf-section 은 다시 그리기(outerHTML) 자리. */
   /* data-own=special:Buzz — 버즈 묶음의 너비·배경·크기는 «버즈 카드들»의 것이지 프레임의 Size/Fill 이 아니다 */
   return `<div id="bzf-section" data-own="special:Buzz">
-${kindSelectRowHTML({ selectId: 'bzf-style', label: 'Style', value: BUZZ_STYLE_KEYS.includes(style) ? style : '',   // #364 공용 kind 줄 · 8910 39 영어
-        options: [...(BUZZ_STYLE_KEYS.includes(style) ? [] : [['', 'Custom']]), ...BUZZ_STYLE_KEYS.map((k) => [k, escHtml(BUZZ_STYLES[k].label)])] })}
       ${_bgGroup(frame)}
       <div class="prop-row" id="bzf-n-row" title="${squeezed ? SQUEEZE_TEXT : ''}">   <!-- 겹침 안내 = 개수 줄 title(옛 prop-hint #bzf-squeeze · B10 · 0.9.14 std2) -->
         <span class="prop-label">개수</span>
