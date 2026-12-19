@@ -3718,6 +3718,8 @@ document.addEventListener('keydown', e => {
     if (e.code === 'KeyK' && !e.isComposing) {
       if (window.grdAddIconToSelectedCell?.()) { e.preventDefault(); return; }
       if (window.lnAddIconToSelected?.()) { e.preventDefault(); return; }   // ★1013t1B2 C4 — laurel 칸/줄에도(그리드 다음 · T/G 와 같은 꼴)
+      /* #361 — 새 그리드 칸(_activeFrame = 칸)도 옛 K 와 같게 아이콘 고르기 창 · 콜백 없이 열면 툴바 아이콘 길(addIconifyBlock → _insertToFlowFrame = 그 칸 안 새 블럭) */
+      if (window.isFrameGridCell?.(window._activeFrame) && !window._activeFrame.querySelector('.selected') && window.openIconifyModal) { e.preventDefault(); window.openIconifyModal(); return; }   // f8 ✘ — «칸 자체» 고름일 때만(칸 안 블럭을 고른 채면 옛 길 = 텍스트 스케일 등)
       if (!e.altKey && window.textScaleToggle?.()) { e.preventDefault(); return; }   // ★t13A-08 — 아이콘 게이트가 안 먹었고 텍스트 하나면 스케일 모드 켜고/끄기(js/text-scale-tool.js)
     }
     // ★t13A-08 맨 V = 모든 도구 모드 끝(js/tool-modes.js 명부) — 끈 게 있을 때만 키를 먹는다
