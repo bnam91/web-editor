@@ -414,11 +414,12 @@ function _syncOneGroup(liveSec, clone, selector) {
     if (cb.id) { try { live = liveSec.querySelector('#' + CSS.escape(cb.id)); } catch (_) { live = null; } }
     if (!live && sameCount) live = lives[i];
     if (!live) return;
-    const lr = live.getBoundingClientRect();
-    if (!(lr.width > 0) || !(lr.height > 0)) return;
-    const cw = cb.getBoundingClientRect().width;
+    /* #405 — 레이아웃 상자(offset*)로 잰다: getBoundingClientRect 는 돌린 몸의 bbox 라 30° 에셋 700×420 → 816×714 로 읽혀 높이가 +294 부풀었다(돌림 0 이면 두 값 같음) */
+    const lw = live.offsetWidth, lh = live.offsetHeight;
+    if (!(lw > 0) || !(lh > 0)) return;
+    const cw = cb.offsetWidth;
     if (!(cw > 0)) return;
-    const want = cw * (lr.height / lr.width);
+    const want = cw * (lh / lw);
     if (!(want > 0) || Math.abs(want - parseFloat(h)) < 0.5) return;  // 등폭 내보내기는 무변화
     cb.style.height = want + 'px';
     n++;
