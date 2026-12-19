@@ -535,7 +535,8 @@ function enterImageEditMode(ab, opts = {}) {
                             e.target.classList.contains('img-rotate-zone');
     const isColorPanel = !!e.target.closest('#color-adjust-panel'); // 색상 조정 패널 클릭은 편집 모드 유지
     const isKeepAlive  = !!(opts.keepAliveSel && e.target.closest(opts.keepAliveSel));
-    if (!ab.contains(e.target) && !isOverlayHandle && !isColorPanel && !isKeepAlive) exitImageEditMode(ab);
+    const isEditPanel  = !!propPanel?.contains(e.target) && !!propPanel.querySelector('#img-w');   // #388 — 편집 패널(renderImgPanel · X·Y·너비·정렬) 누름 = 편집 그대로(Figma 꼴 · 옛: 칸 누름이 «밖»이라 끝남)
+    if (!ab.contains(e.target) && !isOverlayHandle && !isColorPanel && !isKeepAlive && !isEditPanel) exitImageEditMode(ab);
   };
   ab._exitImgEsc  = e => { if (e.key === 'Escape') exitImageEditMode(ab); };
   setTimeout(() => {
