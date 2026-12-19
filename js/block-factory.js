@@ -3429,7 +3429,30 @@ window.setSectionBgImage = function(sectionEl, src) {
 // ── Speech Bubble Block ───────────────────────────────────────────────────────
 // iMessage 스타일 SVG 말꼬리
 // left/right: 비대칭 (right는 CSS scaleX(-1) 반전), center: 대칭 하향
-function getBubbleTailSVG(tail) {
+/* 240(지디 ⓐ) — 꼬리 새 키 셋(block 의 data-bubble-tail-shape 'curve'|'triangle' · -w px · -arc −100~100) · 셋 다 없으면 옛 SVG 글자 그대로(저장 바이트 0)
+   곡률 = 곡선은 베지어 손잡이를 줄(chord)에서 (1+arc/100)배 · 삼각형은 빗변을 그 줄 법선으로 휨 */
+const _tailR = (n) => Math.round(n * 100) / 100;
+function _tailBend(p0, c1, c2, p1, a) {
+  const at = (t) => [p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t];
+  const f = (c, t) => { const q = at(t); return `${_tailR(q[0] + (c[0] - q[0]) * (1 + a))} ${_tailR(q[1] + (c[1] - q[1]) * (1 + a))}`; };
+  return `C${f(c1, 1 / 3)} ${f(c2, 2 / 3)} ${p1[0]} ${p1[1]}`;
+}
+function _tailQ(p0, p1, a, k = 8) {   // 곧은 변을 법선 쪽으로 휨(a=0 이면 곧은 줄)
+  const dx = p1[0] - p0[0], dy = p1[1] - p0[1], L = Math.hypot(dx, dy) || 1;
+  return `Q${_tailR((p0[0] + p1[0]) / 2 - dy / L * a * k)} ${_tailR((p0[1] + p1[1]) / 2 + dx / L * a * k)} ${p1[0]} ${p1[1]}`;
+}
+function getBubbleTailSVG(tail, block) {
+  const ds = block?.dataset || {};
+  if (ds.bubbleTailShape != null || ds.bubbleTailW != null || ds.bubbleTailArc != null) {
+    const tri = ds.bubbleTailShape === 'triangle', a = Math.max(-100, Math.min(100, parseInt(ds.bubbleTailArc, 10) || 0)) / 100;
+    const w = parseInt(ds.bubbleTailW, 10) || 0, ctr = tail === 'center', vw = ctr ? 18 : 19;
+    let d;
+    if (ctr) d = tri ? `M0 0 ${_tailQ([0, 0], [9, 16], a)} ${_tailQ([9, 16], [18, 0], a)} Z`
+      : `M0 0 ${_tailBend([0, 0], [5, 3], [8, 12], [9, 16], a)} ${_tailBend([9, 16], [10, 12], [13, 3], [18, 0], a)} Z`;
+    else d = tri ? `M0 0 L19 0 L19 16 ${_tailQ([19, 16], [0, 0], a)} Z`   // 역직각삼각형 — 윗변 몸에 붙고 바깥 세로변 · 빗변(곡률)
+      : `M18.3597 14.7395 ${_tailBend([18.3597, 14.7395], [9.25742, 16.3944], [2.32729, 11.6364], [0, 9.05055], a)} L0.258587 1.29294 ${_tailBend([0.258587, 1.29294], [2.75826, 1.81011], [8.17136, 2.27557], [9.82631, 0], a)} ${_tailBend([9.82631, 0], [9.56773, 9.30914], [16.5496, 13.9637], [18.3597, 14.7395], a)} Z`;
+    return `<svg class="tb-bubble-tail" viewBox="0 0 ${vw} 16" xmlns="http://www.w3.org/2000/svg" width="${w || vw}" height="16"${w ? ` preserveAspectRatio="none" style="width:${w}px"` : ''}><path d="${d}"/></svg>`;
+  }
   if (tail === 'center') {
     // 대칭형 — 팁이 정가운데 아래를 향함
     return `<svg class="tb-bubble-tail" viewBox="0 0 18 16" xmlns="http://www.w3.org/2000/svg" width="18" height="16"><path d="M0 0 C5 3 8 12 9 16 C10 12 13 3 18 0 Z"/></svg>`;
@@ -5252,7 +5275,7 @@ function updateSpeechBubbleBlock(blockId, partial = {}, opts = {}) {
     const oldTail = block.querySelector('.tb-bubble-tail');
     if (typeof window.getBubbleTailSVG === 'function') {
       const tmp = document.createElement('div');
-      tmp.innerHTML = window.getBubbleTailSVG(dir);
+      tmp.innerHTML = window.getBubbleTailSVG(dir, block);   // 240 — 꼬리 키 셋 따라감
       const newTail = tmp.firstElementChild;
       if (newTail) {
         if (oldTail) oldTail.replaceWith(newTail);
@@ -6441,7 +6464,9 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
        고침 — 증거 커밋 3f832141: block 갈래가 넣는 블록과 안의 [id] 를 새로 주고 section 갈래와 같은 묶기 도우미(_bindInsertedTree)를 탄다.
        (실앱 왕복 = 프레임 저장 → 넣기 → 클릭·끌기: reports/lane-drag 실앱 표.) */
     const saveTplItem = document.getElementById('bcm-save-template');
-    if (saveTplItem) saveTplItem.style.display = block?.dataset?.gridCell === 'true' ? 'none' : '';   // 그리드 칸 하나는 템플릿 단위가 아니다(호스트 없는 낡은 칸 · P2a L14)
+    /* #199(T1-15360-5-2) — 새 그리드·프레임은 «블록 템플릿으로 저장» 줄 뺌(패널 77d48eb8e 와 같은 판 · «컴포넌트로 저장» 남김) · 글 프레임(data-text-frame)은 글 블럭 몫이라 그대로 보임 */
+    const _noTpl = block?.dataset?.gridCell === 'true' || (block?.classList?.contains('frame-block') && block.dataset.textFrame !== 'true' && !isShapeFrame(block));   // 도형 감싸개 = 도형 몸 우클릭과 같게(네갭 nit)
+    if (saveTplItem) saveTplItem.style.display = _noTpl ? 'none' : '';   // 그리드 칸 하나는 템플릿 단위가 아니다(호스트 없는 낡은 칸 · P2a L14)
 
     /* ★U17② 「바로 아래에 여백 넣기 (G)」 — 블럭·프레임 모두. 자리 = _gapAnchorOf(누른 그것).
        ⛔자유배치 프레임 «안»에선 안 보인다 — 거기 흐름 갭은 좌표 자식들과 겹쳐 y=0 에 선다.

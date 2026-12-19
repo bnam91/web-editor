@@ -375,9 +375,10 @@
   /* #21(지디 ⓑ) — 거터 안 «그냥 클릭»(끌기 임계 못 넘음) = 그 점 아래 칸·블럭이 받은 것처럼: 거터를 잠깐 비켜 그 점 요소를 찾아 같은 누름 사건을 다시 쏨(옛: 거터가 먹어 옆 칸 고름 0) */
   function _gutterTapThrough(st, e0) {
     const g = st.ov.filter((d) => d.classList.contains('tbl-gutter'));
+    const pe = g.map((d) => d.style.pointerEvents);   // 실앱(지디 ◑): '' 로 걷으면 겹층 none 을 물려받아 끌기가 죽음 → 앞 값 그대로 되돌림
     g.forEach((d) => { d.style.pointerEvents = 'none'; });
     const t = document.elementFromPoint(e0.clientX, e0.clientY);
-    g.forEach((d) => { d.style.pointerEvents = ''; });
+    g.forEach((d, i) => { d.style.pointerEvents = pe[i]; });
     if (!t) return;
     const o = { bubbles: true, cancelable: true, view: window, button: 0, clientX: e0.clientX, clientY: e0.clientY, shiftKey: e0.shiftKey, metaKey: e0.metaKey, ctrlKey: e0.ctrlKey, altKey: e0.altKey };
     ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'].forEach((k) => t.dispatchEvent(new (k.startsWith('pointer') && typeof PointerEvent === 'function' ? PointerEvent : MouseEvent)(k, o)));

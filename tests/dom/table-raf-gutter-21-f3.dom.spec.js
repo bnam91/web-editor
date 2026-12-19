@@ -5,6 +5,7 @@
  *   G1 [빨] 줌 100% · 1·2열 경계 +3px(거터 8 과녁 안 · 기하로 잼) 맨 클릭 = 2열 칸 고름(cell-selected) · 1열 아님
  *   G2 [지킴] 줌 100% · 같은 점에서 끌기(문턱 넘음 +40px) = 1열 폭 늘어남(거터 손잡이 산 것)
  *   G3 [빨] · G4 [지킴] = 줌 50% 에서 같은 둘
+ *   G5 [빨] (지디 ◑ · 실앱 intel-미카사3 · hub-in/mikasa3/21-24) 거터 한 번 탭(맨 클릭) 뒤 곧바로 같은 거터 끌기 +40 = 1열 폭 늘어남(탭이 손잡이를 죽이지 않음)
  *   RC [대조] 같은 자로 칸 하나를 손으로 재면 1 로 셈(자 산 것) · GC [대조] 경계 바로 위 점 = 거터(거터 자리 지킴) — 지금 초
  *   고정 대기 0(rAF)
  */
@@ -77,6 +78,19 @@ for (const [zoom, tag] of [[null, '100%'], [50, '50%']]) {
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }
+test('G5 [빨] #21 거터 한 번 탭 뒤 곧바로 같은 거터 끌기 +40 = 1열 폭 늘어남', async ({ page }) => {
+  const errs = await scene(page, null);
+  const p = await gutPt(page);
+  await page.mouse.click(p.x, p.y); await f2(page);   // 탭 = 칸으로 통과(G1)
+  expect(await picked(page), '[전제] 탭 = 2열 칸 고름(G1 길)').toEqual([false, true, false]);
+  const w0 = await col1W(page);
+  await page.mouse.move(p.x, p.y); await page.mouse.down();
+  for (let i = 1; i <= 8; i++) await page.mouse.move(p.x + (40 * i) / 8, p.y);
+  await page.mouse.up(); await f2(page);
+  const w1 = await col1W(page);
+  expect(w1 - w0 > 10, `#21 G5 탭 뒤 끌기 1열 폭(모델 px) ${Math.round(w0)} → ${Math.round(w1)}`).toBe(true);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
 test('GC [대조] 경계 바로 위 점 = 거터', async ({ page }) => {
   const errs = await scene(page);
   const r = await pt(page, 0);
