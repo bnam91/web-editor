@@ -1189,7 +1189,7 @@ function _onAssetResizeHandleMouseDown(e, ab, dir) {
      — 끄는 동안 자석 안 붙은 틱은 옛 손잡이 길(applyAssetWidth = 줄이면 margin 걷음)이 이미 지웠을 수 있어 틱마다 다시 재면 못 지킴 → 쥔 때 한 번 잰다 */
   const _bleed0 = (ab.dataset.usePadx === 'true' || ab.dataset.fullBleed === 'true' || parseFloat(ab.style.marginLeft) < 0 || parseFloat(ab.style.marginRight) < 0) ? { ml: ab.style.marginLeft, mr: ab.style.marginRight } : null;
 
-  // T5-10 — 편집 들어갔던 그림(data-img-*)은 틀 «가로폭» 비율로만 따라감(세로는 그림 비율 · 탑·현빈 (가))
+  // #273(지디 (가)) — 편집 들어갔던 그림(data-img-*)은 k = max(새W/옛W, 새H/옛H) 로 따라감(덮던 그림은 계속 덮음 · 크롭 왼위 시작점 비율 그대로) · 옛 T5-10 = 가로 비율만
   const _img0 = ab.dataset.imgW ? { w: parseFloat(ab.dataset.imgW) || 0, x: parseFloat(ab.dataset.imgX) || 0, y: parseFloat(ab.dataset.imgY) || 0 } : null;
   /* #260 — 그래프도 이 공용 손잡이를 쓴다: 폭 = style.width · 높이 = 차트 높이(dataset.chartHeight · 패널 Height 칸과 같은 키)로 옮긴다(블럭 높이는 그리기가 정함 · 에셋 전용 길 = 패딩 제외·그림·칸 자석 안 탐)
      한도 = 패널 Height 칸(grb-h-number)의 min·max 한 자리를 읽는다. shortcut: 패널이 안 열린 채 끌면 위 한도 없음(그래프 고르면 패널이 늘 열림) — 그래프 한도 상수가 생기면 그걸로 */
@@ -1261,9 +1261,9 @@ function _onAssetResizeHandleMouseDown(e, ab, dir) {
     else if (newW >= 860) window.applyAssetFullBleed?.(ab);
     else { ab.style.width = newW + 'px'; ab.style.marginLeft = ''; ab.style.marginRight = ''; }
     ab.style.height = newH + 'px';
-    if (_img0 && startW > 0) {
-      // 그려진 폭 기준 — 860 캡이면 꽉 참 calc 로 되돌아가 newW(바란 폭)와 어긋남(대성 덧 1) · 숨김(0)이면 옛 길(0 배율로 저장값 덮지 않음)
-      const k = (ab.offsetWidth > 0 ? ab.offsetWidth : newW) / startW;
+    if (_img0 && startW > 0 && startH > 0) {
+      // 그려진 폭·높이 기준 — 860 캡이면 꽉 참 calc 로 되돌아가 newW(바란 폭)와 어긋남(대성 덧 1) · 숨김(0)이면 옛 길(0 배율로 저장값 덮지 않음)
+      const k = Math.max((ab.offsetWidth > 0 ? ab.offsetWidth : newW) / startW, (ab.offsetHeight > 0 ? ab.offsetHeight : newH) / startH);
       ab.dataset.imgW = _img0.w * k; ab.dataset.imgX = _img0.x * k; ab.dataset.imgY = _img0.y * k;
       window.applyImageTransform?.(ab);
     }
