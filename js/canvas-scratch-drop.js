@@ -265,7 +265,8 @@ function _classifyDrop(clientX, clientY) {
       const gh = _gridHostOf(f0);
       if (gh) { const d = _cellInsert(_nearestCell(gh, clientX, clientY), clientY); if (d) return d; }
       let pf = f0;
-      while (pf && _wrapFrame(pf)) pf = pf.parentElement?.closest('.frame-block');
+      /* R5 버즈 실측: 점이 부품 속 글(버즈 글은 제 상자 밖으로 넘침) 위면 f0 = 그 글 틀 → 겉 틀·부품 틀(배너·버즈·묶음 등)은 건너 맨 사용자 틀까지(#373 «부품 = 부모로» 잣대) */
+      while (pf && (_wrapFrame(pf) || !_userFrame(pf))) pf = pf.parentElement?.closest('.frame-block');
       const psec = pf?.closest('.section-block');
       if (pf && psec && _userFrame(pf)) return { kind: 'insert', sec: psec, inner: pf, after: window.getDragAfterElement?.(pf, clientY) ?? null, at: [clientX, clientY] };
     }
