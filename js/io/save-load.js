@@ -1319,6 +1319,9 @@ function applyPageSettings() {
   window.applyPagePadX?.(state.pageSettings.padX);
 }
 
+/* #245 ⌘Z 바이트(미카사 실앱 39fd2bdf4) — 이력 되돌림(rebindAll 이 _historyPaused 중)에선 «자유 배치 직속 text-block → 글 틀» 이주를 안 돈다.
+   ⌥⌘G 가 일부러 그 꼴(새 프레임 직속 글 · shape-frame-wrap-group N1 · ul-groupdup G6)을 만들어 되돌림마다 새 ss_ 글 틀이 씌워져 «처음» 바이트가 깨졌다 · 열기는 그대로 돈다 */
+let _migrateFromHistory = false;
 function migrateColsFromDOM(canvasEl) {
   // ★duo-block → grid-block 셸 승격 (2026-09-05 개명, 구버전 저장 호환) — id 는 안 바꾼다.
   //   아래 sub-section-block → frame-block 과 «같은 층·같은 패턴»이다.
@@ -1401,7 +1404,7 @@ function migrateColsFromDOM(canvasEl) {
 
   // freeLayout frame-block 직속 text-block → frame-block[data-text-frame] > text-block
   // absolute 위치/크기를 text-frame으로 이전, text-block은 flow 자식으로
-  canvasEl.querySelectorAll('.frame-block[data-free-layout="true"] > .text-block, .frame-block[data-freeLayout="true"] > .text-block').forEach(tb => {
+  if (!_migrateFromHistory) canvasEl.querySelectorAll('.frame-block[data-free-layout="true"] > .text-block, .frame-block[data-freeLayout="true"] > .text-block').forEach(tb => {
     const tf = document.createElement('div');
     tf.className = 'frame-block';
     tf.id = 'ss_' + Math.random().toString(36).slice(2, 9);
@@ -1507,7 +1510,7 @@ const _canvasAll = () => canvasEl;
 
 function rebindAll(opts = {}) {
   const canvasEl = _rebindScope(opts.roots);
-  migrateColsFromDOM(canvasEl);
+  _migrateFromHistory = !!window._historyPaused; /* 이력 되돌림(undo/redo 복원 중 = _historyPaused · 아래 clearHistory 가드와 같은 잣대) */ try { migrateColsFromDOM(canvasEl); } finally { _migrateFromHistory = false; }
   // 구버전 마이그레이션: .asset-img-clip 래퍼 없는 경우 추가 (undo/redo 복원 후에도 항상 실행)
   canvasEl.querySelectorAll('.asset-block.has-image > .asset-img').forEach(img => {
     const clip = document.createElement('div');
