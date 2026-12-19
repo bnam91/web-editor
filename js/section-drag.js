@@ -470,7 +470,7 @@ function bindSectionDropZone(sec) {
     {
       const ind = inner.querySelector('.drop-indicator'), src = dragState.dragSrc;
       let unit = src; while (unit && unit.parentElement !== inner) unit = unit.parentElement;
-      if (unit && unit !== src && ind?.parentElement === inner && (ind.nextElementSibling === unit || ind.previousElementSibling === unit)) {
+      if (unit && unit !== src && unit.classList.contains('row') && ind?.parentElement === inner && (ind.nextElementSibling === unit || ind.previousElementSibling === unit)) {
         clearDropIndicators(); dragState.dragSrc = null; return;
       }
       _oldRow = unit && unit !== src && unit.classList.contains('row') ? unit : null;   // 밖 놓기 뒤 빈 채 남으면 걷는다(아래)
