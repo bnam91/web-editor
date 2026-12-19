@@ -753,6 +753,7 @@ function _cvbBeginAdd(block, idx, field, slot) {
   host.dataset.field = field;
   if (slot) host.dataset.slot = slot;
   host.style.cssText = _cvbTextCss(isTitle ? 'title' : 'desc', size, color, align);
+  if (isTitle) _cvbTitleTypo(block, [host]);   // #206 — 임시 칸도 렌더와 같은 꼴
   host._cvbTemp = true;
   if (isTitle) area.insertBefore(host, area.firstChild); else area.appendChild(host);
   _cvbBeginEdit(block, { host, idx, field });
@@ -1184,7 +1185,18 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
 /* 렌더는 흐름 margin 을 '' 로 걷는다(아래 풀블리드 분기 짝) — 흐름 정렬 자리(align-self + margin 짝)는 drag-utils keepFlowAlign 이 되돌린다(return 여럿이라 감쌈) */
 function renderCanvas(block) {
   const _keepAlign = window.keepFlowAlign?.(block);   // 창 이름 = import 줄 바이트 그대로(cvb 유닛이 import 줄을 글자째 맞춤)
-  try { _renderCanvasBody(block); } finally { _keepAlign?.(); }
+  try { _renderCanvasBody(block); _cvbTitleTypo(block); } finally { _keepAlign?.(); }
+}
+/* #206 — 카드 Typography 표준 절(글꼴·굵기) = 카드 전용 키 cvbTitleFont·cvbTitleWeight(공용 titleFont 은 비교표·Figma 내보내기가 «크기»로 읽음) · 없으면 옛 바이트 그대로(Pretendard·600) · 제목만(절이 Title 칸).
+   글꼴은 남의 문서에서 올 수 있는 글이라 ;{}<>\ 가 있으면 안 쓴다(style 탈출 막음) · 굵기 = 100~900 만. */
+const _CVB_FONT_OK = /^[^;{}<>\\]{1,200}$/;
+function _cvbTitleTypo(block, els) {
+  const f = block.dataset.cvbTitleFont, w = block.dataset.cvbTitleWeight;
+  if (!f && !w) return;
+  for (const el of els || block.querySelectorAll('.cvb-card-title')) {
+    if (f && _CVB_FONT_OK.test(f)) el.style.fontFamily = f;
+    if (w && /^[1-9]00$/.test(w)) el.style.fontWeight = w;
+  }
 }
 function _renderCanvasBody(block) {
   const layers   = JSON.parse(block.dataset.layers || '[]');
