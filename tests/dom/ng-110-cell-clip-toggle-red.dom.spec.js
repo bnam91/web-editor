@@ -2,12 +2,15 @@
  *   잣대: 칸 패널에 옛 프레임 패널 꼴 Clip content(#ss-clip-toggle · prop-frame.js layoutPadExcludeClipHTML · 키 data-clip-content · 새 키 0)
  *   칸 기본 = «안 자름 + 줄임»(css max-width:100%) 그대로 · 켜면 그 칸만 자름
  *   장면(ngopen 6df0791a0 장면 빌림) = 2열×1행 새 그리드(행 120 · 칸 패딩 8) · 칸 0 에 에셋 600×60 · 칸 고름 = 진짜 클릭
- *   R1 칸 고름 → Clip content 보임 · 막힘 아님 · 꺼짐
- *   R2 켬 → data-clip-content 'true' · computed overflow ≠ visible · ⌘Z 한 번 = 끔(속성 'true' 아님 · overflow visible)
- *   R2b 켬 → 끔 = 'false' · overflow visible(축 끔 쪽 · frame-clip-axis-roster R2)
- *   R3 켬 → 저장·다시 열기(getSerializedCanvas → restoreSnapshot) = 'true' · overflow ≠ visible · 다시 고름 체크 켬
- *   K1 [지킴] 새 칸 기본 = 속성 없음 · overflow visible · 에셋 줄임(칸 폭 안)
- *   K2 [대조] 일반 프레임 Clip content 단추 옛 그대로(누름 = 뒤집힘 · ⌘Z 한 번 = 앞 값)
+ *   ★탑-b 판 261219(기본 뒤집기 0 · ngopen 4702f65d8 꼴): 보이는 기본 = 안 자름(줄임이라 넘칠 것 없음) · 체크 = 키 'true' 일 때만 켬 · 켜면 줄임 풀고 자름
+ *   뜻 = 꺼짐(키 없음) = 줄여 넣기 ↔ 켬 = 안 줄이고 자르기
+ *   R1 칸 고름 → Clip content 보임 · 막힘 아님 · 기본 꺼짐
+ *   R2 켬 → data-clip-content 'true' · 에셋 600 그대로(줄임 풀림) · 칸 오른끝 +4 점 = 에셋 아님(잘림) · ⌘Z 한 번 = 키 없음
+ *   R4 켬 → 끔 = 키 지움 · 칸 저장 바이트 처음과 같음 · 줄임 돌아옴(탑-b 261219 덧)
+ *   K3 [지킴] 옛 문서 칸(키 없음 · 옛 토글 'false') 저장·다시 열기 = 보임 무변(키·에셋 폭) · 줄임
+ *   R3 켬 → 저장·다시 열기(getSerializedCanvas → restoreSnapshot) = 'true' · 600 · 잘림 · 다시 고름 체크 켬
+ *   K1 [지킴] 새 칸 기본 = 키 없음 · 줄임 그대로 · 저장 바이트에 키 없음(칸 computed overflow 단언 0 · 칸 CSS 기본 clip 그대로)
+ *   K2 [대조] 일반 프레임 Clip content 단추 옛 그대로(누름 = 뒤집힘 · computed overflow clip/visible 전제 · ⌘Z 한 번 = 앞 값)
  *   진짜 마우스·키 · 고정 대기 0 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
@@ -79,27 +82,47 @@ test('R1 칸 고름 → 패널 Clip content 보임 · 막힘 아님 · 꺼짐', 
   expect(await shownClip(page), 'R1 칸 패널 Clip content').toEqual({ has: true, shown: true, blocked: false, checked: false });
   expect(s.errs).toEqual([]);
 });
-test('R2 켬 → 칸 자름(data-clip-content true · overflow ≠ visible) · ⌘Z 한 번 = 끔', async ({ page }) => {
+test('R2 켬 → data-clip-content true · 줄임 풀림 · 칸 밖 잘림 · ⌘Z 한 번 = 키 없음', async ({ page }) => {
   const s = await scene(page);
   await pickBox(page, s);
   await clickClip(page);
-  const on = await ov(page, s);
-  expect({ checked: await checked(page), clip: on.clip, cut: on.ov !== 'visible' }, `R2 켬 (${JSON.stringify(on)})`).toEqual({ checked: true, clip: 'true', cut: true });
+  const g = await look(page, s);
+  expect({ checked: await checked(page), clip: g.clip, aw600: g.aw >= 590, seenOutside: g.seenOutside }, `R2 켬 (${JSON.stringify(g)})`).toEqual({ checked: true, clip: 'true', aw600: true, seenOutside: false });
   await undo(page);
-  const off = await ov(page, s);
-  expect({ notTrue: off.clip !== 'true', ov: off.ov }, `R2 ⌘Z (${JSON.stringify(off)})`).toEqual({ notTrue: true, ov: 'visible' });
+  expect({ clip: await clipVal(page, s), checked: await checked(page) }, 'R2 ⌘Z 한 번 = 키 없음 · 체크 끔').toEqual({ clip: null, checked: false });
   expect(s.errs).toEqual([]);
 });
-test('R2b [지킴] 켬 → 끔 = data-clip-content false · overflow visible', async ({ page }) => {
+test('R4 켬 → 끔 = 키 지움 · 저장 바이트(칸) 처음과 같음 · 줄임 돌아옴', async ({ page }) => {
   const s = await scene(page);
+  const savedCell = () => page.evaluate((id) => new DOMParser().parseFromString(window.getSerializedCanvas(), 'text/html').getElementById(id)?.outerHTML ?? null, s.box);
+  const b0 = await savedCell();
   await pickBox(page, s);
-  if (!(await checked(page))) await clickClip(page);   // 기본 켬/끔 어느 쪽이든 «켬 → 끔» 길만 잼(기본은 R1 몫)
+  if (!(await checked(page))) await clickClip(page);
   expect(await checked(page), '[전제] 켬').toBe(true);
   await clickClip(page);
-  expect(await clipVal(page, s), 'R2b 끔 값').toBe('false');
-  expect((await ov(page, s)).ov, 'R2b 끔 overflow').toBe('visible');
+  const g = await ov(page, s);
+  expect({ checked: await checked(page), clip: g.clip, shrunk: g.aw <= g.cw }, `R4 끔 (${JSON.stringify(g)})`).toEqual({ checked: false, clip: null, shrunk: true });
+  await page.evaluate(() => window.deselectAll()); await settle(page);
+  expect(await savedCell(), 'R4 끔 저장 바이트 = 처음').toBe(b0);
   expect(s.errs).toEqual([]);
 });
+/* K3 옛 문서 칸(키 없음 · 옛 토글이 쓴 'false') 열기 = 보임 무변 — 두 다리 */
+for (const v of [ 'false', null ]) {
+  test(`K3 [지킴] 옛 문서 칸 키 ${v} 열기 = 보임 무변`, async ({ page }) => {
+    const s = await scene(page);
+    const r = await page.evaluate(async ({ id, v }) => {
+      const b = document.getElementById(id), a = () => document.getElementById('aWide');
+      if (v === 'false') b.dataset.clipContent = 'false'; else delete b.dataset.clipContent;
+      const m = () => { const c = document.getElementById(id); return { clip: c.dataset.clipContent ?? null, aw: a().offsetWidth, cw: c.clientWidth }; };
+      const before = m(); const ser = window.getSerializedCanvas(); window.deselectAll(); window.restoreSnapshot({ canvas: ser, settings: {}, selection: null });
+      await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
+      return { before, after: m() };
+    }, { id: s.box, v });
+    expect(r.after, `K3 ${v} (${JSON.stringify(r)})`).toEqual(r.before);
+    expect({ clip: r.after.clip, shrunk: r.after.aw <= r.after.cw }, `K3 ${v} 줄임`).toEqual({ clip: v, shrunk: true });
+    expect(s.errs).toEqual([]);
+  });
+}
 test('R3 켬 → 저장·다시 열기 = 켬 그대로', async ({ page }) => {
   const s = await scene(page);
   await pickBox(page, s);
@@ -107,16 +130,18 @@ test('R3 켬 → 저장·다시 열기 = 켬 그대로', async ({ page }) => {
   expect(await clipVal(page, s), '[전제] 켬').toBe('true');
   await page.evaluate(() => { const ser = window.getSerializedCanvas(); window.deselectAll(); window.restoreSnapshot({ canvas: ser, settings: {}, selection: null }); });
   await settle(page);
-  const r = await ov(page, s);
-  expect({ clip: r.clip, cut: r.ov !== 'visible' }, `R3 다시 열기 (${JSON.stringify(r)})`).toEqual({ clip: 'true', cut: true });
+  const g = await look(page, s);
+  expect({ clip: g.clip, aw600: g.aw >= 590, seenOutside: g.seenOutside }, `R3 다시 열기 (${JSON.stringify(g)})`).toEqual({ clip: 'true', aw600: true, seenOutside: false });
   await pickBox(page, s);
   expect(await checked(page), 'R3 다시 고름 체크 켬').toBe(true);
   expect(s.errs).toEqual([]);
 });
-test('K1 [지킴] 새 칸 기본 = 안 자름 + 줄임(옛 그대로)', async ({ page }) => {
+test('K1 [지킴] 새 칸 기본 = 키 없음 · 줄임(max-width 100%) 그대로 · 저장 바이트에 키 없음', async ({ page }) => {
   const s = await scene(page);
-  const r = await ov(page, s);
-  expect({ clip: r.clip, ov: r.ov, shrunk: r.aw <= r.cw }, `K1 (${JSON.stringify(r)})`).toEqual({ clip: null, ov: 'visible', shrunk: true });
+  const r = await page.evaluate((id) => { const b = document.getElementById(id), a = b.querySelector('#aWide');
+    const d = new DOMParser().parseFromString(window.getSerializedCanvas(), 'text/html'), sb = d.getElementById(id);
+    return { clip: b.dataset.clipContent ?? null, shrunk: a.offsetWidth <= b.clientWidth, saved: !!sb, savedKey: sb?.getAttribute('data-clip-content') ?? null }; }, s.box);
+  expect(r, 'K1').toEqual({ clip: null, shrunk: true, saved: true, savedKey: null });
   expect(s.errs).toEqual([]);
 });
 test('K2 [대조] 일반 프레임 Clip content = 누름 값 뒤집힘 · ⌘Z 한 번 = 앞 값', async ({ page }) => {
@@ -125,6 +150,7 @@ test('K2 [대조] 일반 프레임 Clip content = 누름 값 뒤집힘 · ⌘Z �
   const c0 = await checked(page), v0 = await clipVal(page, s);
   await clickClip(page);
   expect({ checked: await checked(page), v: await clipVal(page, s) }, 'K2 뒤집힘').toEqual({ checked: !c0, v: c0 ? 'false' : 'true' });
+  expect((await ov(page, s)).ov, '[전제] 일반 프레임 축 값 = computed overflow').toBe(c0 ? 'visible' : 'clip');   // 프레임 계열만 · 칸은 CSS 기본 clip 그대로라 ov 단언 0(탑-b 261219)
   await undo(page);
   expect(await clipVal(page, s), 'K2 ⌘Z 한 번').toBe(v0);
   expect(s.errs).toEqual([]);
