@@ -2214,6 +2214,7 @@ function bindBlock(block) {
       span.addEventListener('blur', () => {
         span.contentEditable = 'false';
         block.classList.remove('editing');
+        window.LabelTanghulu?.renderTanghulu(item);   // #233 — 탕후루 태그 = 고친 글로 알 다시 그림(아니면 무동작)
       }, { once: true });
       span.addEventListener('keydown', ev => {
         if (ev.key === 'Enter') { ev.preventDefault(); span.blur(); }

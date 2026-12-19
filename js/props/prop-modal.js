@@ -19,7 +19,7 @@ import { hasSides, readSides, writeSides, sidesMixed } from '../stroke-look.js';
 import { frameBgSize } from '../frame-bg.js';
 import { alignBtn, blockHeaderHTML, escHtml, wireRotRow, checkHTML, wireKindMenu, setFieldOff, kindSelectRowHTML } from './_helpers.js';
 import { positionSectionHTML, positionHeadToolsHTML, wirePositionSection } from './_position-section.js';   // 표준 Position 절(0.9.14 73행 P1 · 첫 소비자)
-import { renderPanel, sec, unwrapSection, expandSection, compTabInScope } from './_panel-frame.js';   /* unwrapSection — _typo-section 빌더가 «절 통째»를 주므로 몸통만(U0c) */
+import { renderPanel, sec, fieldRowHTML, unwrapSection, expandSection, compTabInScope } from './_panel-frame.js';   /* unwrapSection — _typo-section 빌더가 «절 통째»를 주므로 몸통만(U0c) */
 /* ★오버레이(플로팅) — T3(현빈 섹션메모 `sec_3e0suk0` 「모달 오버레이 기능이 안 보인다」 · 2026-10-07).
    ★★진입·이탈·드래그를 ★여기서 짜지 않는다 — `js/overlay-float.js` 가 ★정본이고 ★그 파일이
      「사본을 만들면 ★그 11개(후속 P0 수정)를 ★두 번 더 만든다」고 ★막아 뒀다.
@@ -249,7 +249,7 @@ ${kindSelectRowHTML({ selectId: 'mdl-variant', label: 'Variant', options: Object
       </div><!-- 텍스트 Layout 꼴(.prop-field-label «Alignment» + .prop-align-group · 에셋 Position 과 같은 줄 · std128-w7) -->`, _fd),   // A1(지디 261128 · g3#19) — 글자색(+VAR 칩) = Typography · Fill = 배경·아이콘색만 · id·키 무변(mdl-typo-color · textColor)
       sec('fill', `
       ${fillSectionHTML({ prefix: 'mdl-fill', std: _f6, hiddenWhy: '', hidden: fillHiddenOf(block), on: bg !== 'transparent', kind: fillKindOfCss(_gradOf(bg)), colorHtml: colorFieldHTML({ idPrefix: 'mdl-bg', hex: _gradOf(bg) ? '#f6f7f9' : bg, alpha: parseAlphaFromColor(bg), gradientCss: _gradOf(bg) }) })}
-      <div class="ui-fill-slot" data-slot="below" data-slot-kind="bg-image"><div class="prop-row"><span class="prop-label">이미지</span><button class="prop-action-btn secondary" id="mdl-bg-img-btn" style="flex:1">이미지 선택</button></div>
+      <div class="ui-fill-slot" data-slot="below" data-slot-kind="bg-image">${fieldRowHTML('이미지', '<button class="prop-action-btn secondary" id="mdl-bg-img-btn" style="flex:1">이미지 선택</button>')}
       <input type="file" id="mdl-bg-img-input" accept="image/*" style="display:none">
       ${hasBgImg ? `
         <div class="prop-row">
@@ -261,7 +261,7 @@ ${kindSelectRowHTML({ selectId: 'mdl-variant', label: 'Variant', options: Object
             ${_bgSizeCustom ? `<option value="${_bgSizeNow}" selected>직접 조절</option>` : ''}
           </select>
         </div>
-        <div class="prop-row"><span class="prop-label">위치</span><button class="prop-action-btn secondary" id="mdl-bg-pos-btn" style="flex:1">${block._secBgEditing ? '배경이미지 편집 완료' : '배경이미지 편집'}</button></div>
+        ${fieldRowHTML('위치', `<button class="prop-action-btn secondary" id="mdl-bg-pos-btn" style="flex:1">${block._secBgEditing ? '배경이미지 편집 완료' : '배경이미지 편집'}</button>`)}
         <button class="prop-action-btn danger" id="mdl-bg-img-clear" style="margin-top:4px;">이미지 제거</button>
       ` : ''}</div>
 ` + (isIcon ? `

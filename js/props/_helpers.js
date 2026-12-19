@@ -446,7 +446,7 @@ export const SIDES_ICON = '<svg width="12" height="12" viewBox="0 0 12 12" fill=
 function _alignTargetEndHTML(child) {
   const b = (v, on, name, icon) => `<button type="button" class="prop-chain-btn${on ? ' active' : ''}" data-align-target-v="${v}" aria-pressed="${on}" aria-label="${name}" title="${name}">${icon}</button>`;
   return `<div class="prop-align-group" data-part="end-slot" data-align-target role="group" aria-label="Align" style="flex:0 0 auto;flex-wrap:nowrap">`
-    + b('self', !child, 'Align this block within the section', BORDER_ICONS.all) + b('child', child, 'Align child blocks inside', SIDES_ICON) + `</div>`
+    + b('child', child, 'Align child blocks inside', SIDES_ICON) + `</div>`   // #302 — 나/자식 단추 둘 → 자식 단추 하나 on/off(끄면 나)
     + _alignTextChainHTML(child ? ALSO_ALIGN_TEXT : { label: ALSO_ALIGN_TEXT.label, title: 'Only in Children mode', off: true });
 }
 /* 보이는 줄은 늘 하나 — 다른 모드 줄은 <template> 에서 기다리다 토글 때 맞바뀜. self(끝칸) = 제 자리 정렬 줄 HTML */
@@ -842,6 +842,11 @@ export function setFieldOff(el, on) {
   if ((el.tagName === 'INPUT' && _TEXTLIKE.test(el.type)) || el.tagName === 'TEXTAREA') { el.readOnly = !!on; el.disabled = false; } else el.disabled = !!on;
   if (on) el.setAttribute('aria-disabled', 'true'); else el.removeAttribute('aria-disabled');
 }
+/* #293(지디 판 ⓑ) — 흐린 글·숫자 칸(readOnly + aria-disabled · 위 setFieldOff 와 HTML 그대로 꼴 둘 다)은 누름에 초점이 들어갔다(native disabled 와 다름) → 문서 한 곳에서 누름 기본만 막음 = 초점 0 · title 호버 살음 · 단추·select·색(아래 #176 = 누름 초점) 손 0 */
+if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') document.addEventListener('mousedown', (e) => {
+  const el = e.target;
+  if (el?.getAttribute?.('aria-disabled') === 'true' && ((el.tagName === 'INPUT' && _TEXTLIKE.test(el.type)) || el.tagName === 'TEXTAREA')) e.preventDefault();
+}, true);
 /** #176(현빈 OK · 0.9.15 · C5 꼴) — 단추·select·color 흐림 = native disabled 0 · aria-disabled + 까닭 title · 누름 = 초점만(단축키 안 샘) · 키 = Tab 만 · 값 바꿈 0. 끄면 aria 만 걷음(막이는 aria 를 보고 쉼). */
 const _ctlOffWired = new WeakSet();
 const _ctlOffStop = (e) => {
