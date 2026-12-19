@@ -7,7 +7,7 @@
  *   K1 [대조] 겹침 밖 프레임 바(바 위 끝 +1) 진짜 끌기 +80 = 프레임 minHeight 생김(높이 늘어남)
  *   진짜 마우스 · 고정 대기 0 */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled } = require('./_root-harness.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const D = 80;
 async function scene(page) {
@@ -33,13 +33,16 @@ async function scene(page) {
     sec.scrollIntoView({ block: 'center' });
     return { sec: sec.id, f: f.id };
   });
+  await waitZoomSettled(page, 100);   // 시험 손봄(탑 261219 · 인텔 장면 안 먹음) — 배율 멈춤 뒤 잼 · 뜻 무변
   await raf(page);
   return { errs, ...ids };
 }
 const frameSel = (page, id) => page.evaluate((i) => { const f = document.getElementById(i); window.deselectAll(); f.classList.add('selected'); window._activeFrame = f; window.showFrameProperties(f); window.hideFrameHandles?.(); window.showFrameHandles?.(f); }, id);
 const st = (page, id) => page.evaluate((i) => { const e = document.getElementById(i); return { mh: e.style.minHeight, off: e.offsetHeight }; }, id);
 /* 바 상자 · 섹션 띠(섹션 바닥 ±4) · 겹침 */
-const geo = (page, s) => page.evaluate(({ sec, f }) => {
+/* 시험 손봄(탑 261219) — 상자가 두 rAF 사이 같을 때까지 잼(스크롤·배율 멎음) · 뜻 무변 */
+const geo = async (page, s) => { let a = null; await expect.poll(async () => { const b = await geo1(page, s); const same = JSON.stringify(a) === JSON.stringify(b); a = b; await raf(page); return same; }, { timeout: 3000 }).toBe(true); return a; };
+const geo1 = (page, s) => page.evaluate(({ sec, f }) => {
   const b = document.querySelector('#ss-handles-overlay .ss-stack-bar'), sr = document.getElementById(sec).getBoundingClientRect(), fr = document.getElementById(f).getBoundingClientRect();
   const q = b && b.getBoundingClientRect(), band = [sr.bottom - 4, sr.bottom + 4];
   return { bar: q && q.width > 0 ? { l: q.left, t: q.top, r: q.right, b: q.bottom } : null, band, fBottom: fr.bottom, secBottom: sr.bottom };
@@ -57,7 +60,7 @@ test('R1 겹친 32×4 줄 진짜 끌기 = 섹션 높이 바뀜 · 프레임 무�
   /* 겹침 자리 = 섹션 띠 ∩ 바 원래 꼴(프레임 바닥 ±4 · 고친 뒤 바가 줄어도 같은 자리를 누름) */
   const y0 = Math.max(g.band[0], g.fBottom - 4), y1 = Math.min(g.band[1], g.fBottom + 4);
   expect(y1 - y0, `[전제] 섹션 띠 ∩ 프레임 바 자리 겹침 ≥ 2 (${JSON.stringify(g)})`).toBeGreaterThanOrEqual(2);
-  const p = { x: (g.bar.l + g.bar.r) / 2, y: (y0 + y1) / 2 };
+  const p = { x: Math.round((g.bar.l + g.bar.r) / 2), y: Math.round((y0 + y1) / 2) };   // 시험 손봄 — 정수 점(인텔 소수 좌표 723.4 꼴) · 겹침 ≥ 2 안
   const sec0 = await st(page, s.sec), f0 = await st(page, s.f);
   await realDrag(page, p, D);
   const sec1 = await st(page, s.sec), f1 = await st(page, s.f);
@@ -69,7 +72,7 @@ test('K1 [대조] 겹침 밖 프레임 바(위 끝 +1) 진짜 끌기 = 프레임
   await frameSel(page, s.f); await raf(page);
   const g = await geo(page, s);
   expect(g.bar, '[전제] 프레임 바 보임').not.toBe(null);
-  const p = { x: (g.bar.l + g.bar.r) / 2, y: g.bar.t + 1 };
+  const p = { x: Math.round((g.bar.l + g.bar.r) / 2), y: Math.ceil(g.bar.t) + 1 };   // 시험 손봄 — 정수 점(바 위 끝 올림 +1 · 뜻 = 바 위 끝 +1 그대로)
   expect(p.y < g.band[0], `[전제] 누를 점 = 섹션 띠 밖 (${JSON.stringify(g)})`).toBe(true);
   const own = await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('.ss-stack-bar'), p);
   expect(own, '[전제] 누를 점 임자 = 프레임 바').toBe(true);
