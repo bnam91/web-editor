@@ -2307,6 +2307,16 @@ initSampleProject().then(() => renderGrid()).then(() => refreshTrashCount());
 // 홈 탭바 초기 렌더
 renderHomeTabs();
 
+/* #368(지디 «버그» · 탑 261217) — 앱 켠 뒤 «첫» 홈이면 끌 때 활성 탭(tab-system saveTabState 의 activeId)으로 바로 들어간다(main.js 는 늘 이 화면부터 연다).
+   홈 단추·탭 닫기로 온 홈은 그대로 — 표지 = sessionStorage 한 칸(창 세션 동안만 · 저장본·localStorage 새 키 0 · 편집기 tab-system.js 도 같은 표지를 세운다). 목록에 없는 id 는 홈 그대로. */
+(async () => {
+  try { if (sessionStorage.getItem('gd-home-resumed')) return; sessionStorage.setItem('gd-home-resumed', '1'); } catch { return; }
+  let id = null; try { id = JSON.parse(localStorage.getItem('web-editor-open-tabs'))?.activeId; } catch {}
+  if (!/^proj_\d+$/.test(String(id || ''))) return;
+  const list = await loadProjects().catch(() => []);
+  if ((list || []).some(p => p.id === id)) openProject(id);
+})();
+
 /* 즐겨찾기 — 켜면 목록 맨 위로 온다.
    ★저장 위치는 proj_meta.json — collabRef 와 같은 «이 설치의 상태»다(문서가 아니다).
      projects:save-meta 는 read-merge-write 라 thumbnail·collabRef 를 지우지 않는다. */

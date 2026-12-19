@@ -3,7 +3,7 @@
  * ⛔이 자가 안 재는 것: 렌더러 메모리 · 배경/카드/그리드 칸으로 놓는 갈래(같은 commitScratchDropAt 이지만 여기선 insert 만).
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const CARD = 'sp_goya';
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M/wHwAEBgIApD5fRAAAAABJRU5ErkJggg==', 'base64');
@@ -28,7 +28,7 @@ async function setup(page, saved) {
   await page.evaluate(() => { window.__s = null; });
   await page.waitForFunction((id) => { const cd = document.querySelector(`.scratch-item[data-scratch-id="${id}"]`); const q = cd.getBoundingClientRect(); const top = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); const t = document.querySelector('#canvas .section-inner > .row, #canvas .section-inner > .gap-block'); const r = t.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2 + 2, r.top + r.height / 2 + 1); const key = top?.closest('.scratch-item') && hit && t.contains(hit) ? [q.left, q.top, q.width, r.left, r.top, r.width].map(Math.round).join() : null; const prev = window.__s; window.__s = key; return !!key && key === prev; }, CARD, { polling: 100 });
 }
-const center = (page, sel) => page.evaluate((sel) => { const q = document.querySelector(sel).getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; }, sel);
+const center = async (page, sel) => { const q = await waitStableRect(page, sel, { center: true }); return [q.cx, q.cy]; };   // #39 누름 자리 = waitStableRect(center)
 const CARD_SEL = `.scratch-item[data-scratch-id="${CARD}"]`;
 async function dropOnCanvas(page) {
   const [cx, cy] = await center(page, CARD_SEL);

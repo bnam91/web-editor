@@ -16,7 +16,7 @@
  * 안 잰 것: 흐름(IAL 아님) sticker · ⇧⌘Z · 여럿 같이 끌기 · 실앱(일렉트론).
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 
 const STEPS = 20;
 const PX = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
@@ -67,10 +67,10 @@ const firstUnder = (page, pt) => page.evaluate(([x, y]) => { const e = document.
   return e ? { id: e.id ? '#' + e.id : e.tagName + '.' + String(e.className).slice(0, 30), inSec: !!e.closest('#sM') } : null; }, pt);
 
 async function points(page, where) {
-  await page.evaluate(() => document.querySelector('[data-k319="1"]').scrollIntoView({ block: 'center' }));
   await waitZoomSettled(page, 100);
-  return page.evaluate((where) => {
-    const b = document.querySelector('[data-k319="1"]').getBoundingClientRect(), w = document.getElementById('canvas-wrap').getBoundingClientRect(), s = document.getElementById('sM').getBoundingClientRect();
+  const B = await waitStableRect(page, '[data-k319="1"]', { center: true });   // #39 누름 자리 = waitStableRect(center)
+  return page.evaluate(([where, B]) => {
+    const b = { ...B, right: B.left + B.width }, w = document.getElementById('canvas-wrap').getBoundingClientRect(), s = document.getElementById('sM').getBoundingClientRect();
     const under = (x, y) => document.elementsFromPoint(x, y).find((el) => !el.closest('[data-k319="1"]') && !el.closest('#ss-handles-overlay'));
     let from = [b.left + 4, b.top + 4];   // 테두리 안쪽 4px — 속 글(span)이 잡지 않게
     let to = null;
@@ -93,7 +93,7 @@ async function points(page, where) {
       to = under(t[0], t[1])?.closest('#sM') ? t : null;
     }
     return { from, to, grab: document.elementFromPoint(from[0], from[1])?.closest('[data-k319="1"]') ? 'block' : 'out' };
-  }, where);
+  }, [where, B]);
 }
 
 async function dragDrop(page, kind, where) {

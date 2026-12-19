@@ -1,7 +1,8 @@
 // prop-simple-card.js
 // prop-canvas.js에서 분리: 심플 카드 블록 프로퍼티 패널 (showSimpleCardProperties + _escHtml)
 import { propPanel } from '../globals.js';
-import { blockHeaderHTML, discSecOpen, discSecToggle, wireDisclosureSection, disclosureSectionHtml, checkHTML, wireCheck, setFieldOff, setCtlOff } from './_helpers.js';
+import { blockHeaderHTML, discSecOpen, discSecToggle, wireDisclosureSection, disclosureSectionHtml, checkHTML, wireCheck, setFieldOff, setCtlOff, RESET_ICON_SVG } from './_helpers.js';
+import { gridPickerHeadHTML, wireGridPicker } from './_grid-picker.js';   // #198 공용 Grid picker 부품
 import { renderPanel, sec, expandSection, scopeChipsHTML, hintHTML, selectionColorsSectionHTML, compTabInScope } from './_panel-frame.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A2)
 /* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
@@ -216,7 +217,7 @@ function showSimpleCardProperties(block, expandCardArg) {
   const w         = parseInt(block.dataset.canvasW)  || 360;
   const h         = parseInt(block.dataset.canvasH)  || 480;
   const radius    = parseInt(block.dataset.radius)   || 12;
-  const imgRatio  = parseInt(block.dataset.imgRatio) ?? 76;
+  const imgRatio  = parseInt(block.dataset.imgRatio) || 76;   // #207 샤샤 8 — NaN 이면 글 칸이 «NaN:NaN»
   const textHide   = block.dataset.textHide === 'true';
   const isTextBgTransparent = block.dataset.textBg === 'transparent';
   const textBgLast = block.dataset.textBgLast || '#f5f5f5';
@@ -378,9 +379,8 @@ ${disclosureSectionHtml(`cvb-card-text-head-${i}`, `Text <span class="cvb-card-m
   `;
   }).join('');
 
-  /* ★1017t1d2 — 접힘이 기본(그리드 Grid(N×M) 절과 같은 dflt=false). 상태 집은 js/props/_helpers.js
-     의 공용 WeakMap(블록별로 갈린다 — 그리드 블럭과 섞이지 않는다). */
-  const _cardGridOpen = discSecOpen(block, 'cardgrid', false);
+  /* 카드 수 고르개 접기 상태 = 공용 discSec 'cardgrid'(블록별 · 저장 0) · #198 부터 처음 = 펼침(공용 Grid picker 부품) */
+  const _cardGridOpen = discSecOpen(block, 'cardgrid', true);   // #198 부품 = 처음 펼침(새 그리드와 같음)
 
   /* ★U3(right-panel-unify) — 절은 틀(_panel-frame.js)에 등록. 옛 절(Card Grid·Card Size·아이콘·Text Area·Card Spacing·Cards)은
      속성마다 제 절로 갈랐다: 카드 수 = Layout 안 접이식(공용 discSec) · 라벨 모드/위치·글 세로 위치·정렬 = Layout · 이미지 모양·모서리 = Appearance ·
@@ -421,8 +421,7 @@ ${disclosureSectionHtml(`cvb-card-text-head-${i}`, `Text <span class="cvb-card-m
       /* 0.9.13 234(현빈 00:57 «IAL 은 모든 블럭») — 카드 모드 canvas 의 Position 절 머리 = 공용 IAL 단추 · 떠 있으면 공용 X/Y · 공용 부품은 부르기만 */
       sec('position', positionSectionHTML({ prefix: 'cvb', flowAlign6: compTabInScope(block), posEl: block }), { headTools: positionHeadToolsHTML({ prefix: 'cvb', ialId: 'cvb-float-toggle', ialOn: block.dataset.overlayBlock === 'true', rotCan: false }) }),
       sec('content', `
-      <span class="prop-field-label">Cards ${cards.length}</span>
-      <div class="prop-hint">Add rows with ＋ on the canvas. Double-click to edit.</div>
+      <span class="prop-field-label" title="Add rows with ＋ on the canvas. Double-click to edit.">Cards ${cards.length}</span>   <!-- #205 — 보이는 prop-hint 걷음 · 뜻 = title -->
       <div id="cvb-card-items">${cardItemsHtml}</div>
       <div class="prop-row">
         <span class="prop-label" title="Image shape">Shape</span>
@@ -441,25 +440,17 @@ ${disclosureSectionHtml(`cvb-card-text-head-${i}`, `Text <span class="cvb-card-m
       sec('size', `${layoutSizeRowHTML({ prefix: 'cvb', chain: { on: ratioLockOn(block, false) },
         w: { id: 'cvb-w', min: 100, max: 1200, value: w },
         h: { id: 'cvb-h', min: CVB_H_MIN, max: CVB_H_MAX, value: h } })}
-      ${layoutSlotNumberHTML({ id: 'cvb-img-ratio-number', label: 'Image ratio', value: imgRatio, min: 20, max: 90 })}` + (iconMode ? `
+      <div class="prop-row" style="gap:var(--ui-space-1_5);">
+        <span class="prop-label" title="Image : text">Image ratio</span><input type="text" class="prop-input" id="cvb-img-ratio" placeholder="1:1" title="Image : text — e.g. 1:2 → 33% · outside 20–90% snaps to the nearest end" aria-label="Image ratio" value="${imgRatio}:${100 - imgRatio}" style="flex:1 1 0;min-width:0;font-size:var(--ui-fs-base);height:var(--ui-input-h);">
+      <button type="button" class="prop-icon-btn" data-part="end-slot" id="cvb-img-ratio-reset" title="Even split — image : text 50:50" aria-label="Even split — image : text 50:50">${RESET_ICON_SVG}</button>
+      </div>` + (iconMode ? `
       ${layoutSlotNumberHTML({ id: 'cvb-icon-size-number', label: 'Icon size', value: iconScale, min: 10, max: 90 })}` : '')),
       sec('layout', `
-    <!-- ★1017t1d2 — 「Card Grid」 절을 블럭머리 바로 뒤로(그리드블럭 Grid(N×M) 절과 같은 자리) +
-         접이식(그리드와 같은 부품 — js/props/_helpers.js disclosureSectionHtml/wireDisclosureSection,
-         prop-grid.js 가 2026-09-24 세운 것을 2026-10-17 공용으로 올렸다). ⛔복사본 금지. -->
-${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`, _cardGridOpen)}
-      <div id="cvb-grid-body" style="display:${_cardGridOpen ? 'block' : 'none'};">
-        <div class="grid-picker" id="cvb-grid-picker"></div>
-        <div class="grid-picker-label" id="cvb-grid-picker-label">—</div>
-      </div>
+${gridPickerHeadHTML({ id: 'cvb-grid', cols: gridCols, rows: gridRows, max: 4, open: _cardGridOpen })}   <!-- #198 — 공용 Grid picker 부품(PART-grid-picker-13671 · 옛 Card Grid 접이식 + 4×4 손 고르개 걷음) · 접기 기억 = 옛 discSec 'cardgrid' -->
       <div class="prop-row">
-        ${checkHTML({ id: 'cvb-imgbg-toggle', label: 'Image background', checked: imgBgOn, blockedWhy: imgBgLocked ? (isLandscape ? 'Not supported for landscape cards yet' : 'Hidden mode already fills the card with the image') : '' })}   <!-- 막힘 = aria-disabled + 까닭 툴팁(태양 §2c · 옛 disabled+흐림) -->
+        ${checkHTML({ id: 'cvb-imgbg-toggle', label: 'Image background', checked: imgBgOn, blockedWhy: imgBgLocked ? (isLandscape ? 'Not supported for landscape cards yet' : 'Hidden mode already fills the card with the image') : '', attrs: imgBgLocked ? '' : 'title="Image fills the card, label on top"' })}   <!-- 막힘 = aria-disabled + 까닭 툴팁(태양 §2c · 옛 disabled+흐림) -->
       </div>
-      <div class="prop-hint" style="margin-top:2px;">${
-        isLandscape ? 'Not supported for landscape cards yet'
-      : textHide    ? 'Hidden mode already fills the card with the image'
-      :               'Image fills the card, label on top'
-      }</div>
+      <!-- #205(T1 6-1 · 현빈 15366) — 체크 밑 힌트 걷음 · 뜻 = 체크 title(막힘이면 blockedWhy 까닭) -->
       <span class="prop-field-label">Label mode</span>
       <div class="prop-row">
         <div class="prop-align-group" id="cvb-label-mode-group">
@@ -551,7 +542,7 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
         <button class="prop-align-btn cvb-grad-preset" data-graddir="180" title="Darker at bottom" style="background:linear-gradient(180deg, transparent, rgba(0,0,0,0.85));">↓</button>
         <button class="prop-align-btn cvb-grad-preset" data-graddir="0" title="Darker at top" style="background:linear-gradient(0deg, transparent, rgba(0,0,0,0.85));">↑</button>
         <button class="prop-align-btn cvb-grad-preset" data-graddir="180" data-grad-strong="1" title="Strong at bottom" style="background:linear-gradient(180deg, transparent 30%, rgba(0,0,0,0.95));">⇊</button>
-        <button class="prop-align-btn cvb-grad-preset" data-graddir="" title="Even dark" style="background:rgba(0,0,0,0.5);">半</button>
+        <button class="prop-align-btn cvb-grad-preset" data-graddir="" title="Even dark" style="background:rgba(0,0,0,0.5);">Even</button>
         </div>
       </div>
       <div class="prop-row" id="cvb-grad-op-row" style="display:${isGradient ? 'flex' : 'none'}">
@@ -604,39 +595,8 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
 
   if (window.setRpIdBadge) window.setRpIdBadge(block.id || null);
 
-  // ★1017t1d2 — 접이식 절 배선(그리드 _grdWireDisclosure 와 같은 규칙: 패널을 다시 그리지 않는다).
-  wireDisclosureSection(block, 'cardgrid', 'cvb-grid-toggle', 'cvb-grid-body', false);
-
-  // ── Grid picker ─────────────────────────────────────────────────────────────
-  const picker      = document.getElementById('cvb-grid-picker');
-  const pickerLabel = document.getElementById('cvb-grid-picker-label');
-  const MAX = 4;
-  for (let r = 1; r <= MAX; r++) {
-    for (let c = 1; c <= MAX; c++) {
-      const cell = document.createElement('div');
-      cell.className = 'grid-picker-cell';
-      cell.dataset.r = r; cell.dataset.c = c;
-      picker.appendChild(cell);
-    }
-  }
-  picker.addEventListener('mouseover', e => {
-    const cell = e.target.closest('.grid-picker-cell');
-    if (!cell) return;
-    const r = parseInt(cell.dataset.r), c = parseInt(cell.dataset.c);
-    picker.querySelectorAll('.grid-picker-cell').forEach(cl => {
-      cl.classList.toggle('active', parseInt(cl.dataset.r) <= r && parseInt(cl.dataset.c) <= c);
-    });
-    pickerLabel.textContent = `${c} × ${r}`;
-  });
-  picker.addEventListener('mouseleave', () => {
-    picker.querySelectorAll('.grid-picker-cell').forEach(cl => cl.classList.remove('active'));
-    pickerLabel.textContent = '—';
-  });
-  picker.addEventListener('click', e => {
-    const cell = e.target.closest('.grid-picker-cell');
-    if (!cell) return;
-    const cols  = parseInt(cell.dataset.c);
-    const rows  = parseInt(cell.dataset.r);
+  // ── Grid picker(#198 공용 부품 · 카드 상한 4×4) ─────────────────────────────
+  wireGridPicker({ id: 'cvb-grid', max: 4, onToggle: () => discSecToggle(block, 'cardgrid', true), onPick: (cols, rows) => {
     const total = cols * rows;
     const curCards = JSON.parse(block.dataset.cards || '[]');
     if (curCards.length < total) expandSection('content');   // 카드 줄이 Content 절에 늘어난다 — 접혀 있으면 «아무 일 없는» 것처럼 보인다(U0c expandSection)
@@ -649,7 +609,7 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
     window.pushHistory?.();
     window.scheduleAutoSave?.();
     showSimpleCardProperties(block);
-  });
+  } });
 
   // ── Helpers ──────────────────────────────────────────────────────────────────
   const getCards = () => JSON.parse(block.dataset.cards || '[]');
@@ -952,7 +912,17 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
   }
 
   // ── 이미지 비율 ──────────────────────────────────────────────────────────────
-  wireLayoutSection({ commit: cvbHist, w: { numberId: 'cvb-img-ratio-number', min: 20, max: 90, apply: cvbSet('imgRatio') } });
+  /* #207 — Image ratio = 새 그리드 «열 비율» 줄 꼴(prop-frame ss-grid-ratio · 균등) · 글 «이미지:글»(또는 % 한 수) → imgRatio(%) · 20~90 밖 = 가까운 끝 · 저장 키 그대로 */
+  const _irField = document.getElementById('cvb-img-ratio');
+  const _irSet = (pct) => { const v = Math.min(90, Math.max(20, Math.round(pct))); cvbSet('imgRatio')(String(v)); cvbHist(); if (_irField) _irField.value = `${v}:${100 - v}`; };
+  _irField?.addEventListener('change', () => {
+    const m = _irField.value.trim().match(/^(\d+(?:\.\d+)?)\s*(?::\s*(\d+(?:\.\d+)?)|%?)$/);
+    const a = m ? +m[1] : NaN, b = m && m[2] != null ? +m[2] : NaN;
+    const pct = !m ? NaN : m[2] == null ? a : (a + b > 0 ? a / (a + b) * 100 : NaN);
+    if (Number.isFinite(pct)) _irSet(pct);
+    else { const cur = parseInt(block.dataset.imgRatio) || 76; _irField.value = `${cur}:${100 - cur}`; }   // 못 읽는 글 = 지금 값으로 되돌림
+  });
+  document.getElementById('cvb-img-ratio-reset')?.addEventListener('click', () => _irSet(50));
 
   // ── 모서리 ───────────────────────────────────────────────────────────────────
   wireAppearanceSection({ radius: { numberId: 'cvb-radius-number', corners: { read: () => readCorners(block.dataset, 'radius', block.dataset.radius), apply: (a) => { const w = readCorners(block.dataset, 'radius'); writeCorners(block.dataset, 'radius', a); if (cornersRedraw(w, a)) window.renderCanvas(block); } }, max: 60, apply: (v) => { block.dataset.radius = v; window.renderCanvas(block); } },

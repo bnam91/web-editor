@@ -664,6 +664,17 @@ function bindPlacementDrag(unitEl, block) {
   if (unitEl._html5DragBound) return;
   unitEl._html5DragBound = true;
 
+  /* #320(지디 판 · 미카사 HID 계측 t320-instr) — 편집 중 글 끌기 = 늘 새 고름(Figma 꼴 · 글 끌어 옮기기 없음). 진짜 마우스로 «이미 고른 글 안»을 누르면 브라우저가 고른 글 끌기(dragstart)를 세우고
+     아래 편집 중 막음이 그걸 막아 고름이 0자로 접혔다 ⇒ 누를 때 고름을 그 점 커서로 접어 두면 브라우저가 끌기 대신 새 고름을 시작한다(판정은 mousedown 기본 동작 = 이 듣개 뒤) · 쉬프트·두세 번 누름 손 0 */
+  unitEl.addEventListener('mousedown', e => {
+    if (e.button !== 0 || e.shiftKey || e.detail > 1) return;
+    const ae = document.activeElement;
+    if (!ae?.isContentEditable || !unitEl.contains(ae) || !ae.contains(e.target)) return;
+    const S = window.getSelection();
+    if (!S?.rangeCount || S.isCollapsed || ![...S.getRangeAt(0).getClientRects()].some((r) => e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom)) return;
+    const c = document.caretRangeFromPoint?.(e.clientX, e.clientY);
+    if (c && ae.contains(c.startContainer)) S.collapse(c.startContainer, c.startOffset);
+  }, true);
   unitEl.addEventListener('dragstart', e => {
     // 복수선택 의도(Cmd/Shift/Ctrl + 클릭) 중에는 네이티브 HTML5 드래그를 억제 → 클릭 기반 다중선택이 이기게 한다.
     // (bare draggable 플로우 블록 — 예: 복사된 버블처럼 본체에 draggable=true가 붙은 경우 — 미세이동만으로
@@ -703,6 +714,7 @@ function bindPlacementDrag(unitEl, block) {
   });
   unitEl.addEventListener('dragend', () => {
     document.removeEventListener('dragover', _cellMagnetOver, true);
+    syncSelectedSectionTo(unitEl);   // #385
     /* 13125 — 붙은 정렬 값 저장 · 지디 94 덧(MZ): 끌기(놓기) 이력과 한 칸 = ⌘Z 한 번에 옮김 전 — 끌기 뒤 새 칸이 생겼으면 그 칸을 다시 찍고(85b 와 같은 restampHistoryTop) 없으면 한 칸 쌓음 */
     if (cellMagnet.end()) { const _t = window.getHistoryTip?.()?.seq; if (!(_t != null && _t !== cellMagnet.startSeq && window.restampHistoryTop?.(_t))) window.pushHistory?.('칸 자석'); }
     /* 현빈 13038 85(대성 261207 (가)) — 칸 → 칸 밖에 놓였으면 그 순간 그려진 너비를 px 로(높이는 이미 px) · 칸 안 동안 저장값 손 0(C26·T5)
@@ -844,6 +856,16 @@ function _settleFlowTextFrame(tf, block) {
   return { left, top };
 }
 
+/* #385 — 고른 블럭을 다른 섹션에 놓은 뒤 «고른 섹션» 표시가 옛 섹션에 남아 ⌘D·붙여넣기(getSelectedSection = 첫 .section-block.selected)가 옛 섹션에 사본을 냈다.
+   놓기 끝(흐름 dragend · 떠 있는 끌기 onUp)에 그 블럭 섹션을 고르고, 고른 것이 하나도 안 남은 섹션만 표시를 걷는다(여러 섹션에 걸친 고름은 그대로) */
+export function syncSelectedSectionTo(el) {
+  const sec = el?.isConnected && el.closest('.section-block');
+  if (!sec || !(el.classList.contains('selected') || el.querySelector('.selected'))) return;
+  document.querySelectorAll('#canvas .section-block.selected').forEach((s) => { if (s !== sec && !s.querySelector('.selected')) { s.classList.remove('selected', 'multi-selected'); window.multiSel?.sections?.delete(s); } });   // 네갭 짚음 — 섹션 섞임 고름(multiSel) 모델도 같이
+  sec.classList.add('selected');
+}
+if (typeof window !== 'undefined') window.syncSelectedSectionTo = syncSelectedSectionTo;
+
 function bindBlock(block) {
   if (block._blockBound) return;
   block._blockBound = true;
@@ -922,6 +944,7 @@ function bindBlock(block) {
     // shape/text가 아닌 블록: block 자체가 absolute여야 함
     let dragEl = block;
     let _lazyFlowTf = null;   // 끌기가 시작되면 세울 흐름 글자 프레임(아래 isText 갈래)
+    let _offNativeDrag = null;   // #311 — 이 누름 동안 네이티브 dragstart 막개 떼기(아래 등록 · onUp 에서 부름)
     // B2 — 프레임 안 흐름 row(옛 꼴)를 처음 끌 때 그 자리 그대로 세운다. 까닭: drag-utils.js settleRowInFreeFrame 머리말.
     const _settleOldFlowUnit = () => {
       const _row = block.closest('.row');
@@ -1188,6 +1211,7 @@ function bindBlock(block) {
       document.removeEventListener('mousemove', onMove);
       document.removeEventListener('mouseup', onUp);
       document.removeEventListener('dragend', onUp);
+      _offNativeDrag?.(); _offNativeDrag = null;   // #311 — 누름 동안 막은 네이티브 dragstart 풂
       /* ★★★맨 앞에서 ★떼낸다 — ★아래에 ★갈래가 여럿이라 ★뒤에 두면 ★어떤 길이 ★빠뜨린다.
          ★남으면 ★그 프레임은 ★영구 `overflow: visible` = ★현빈 10-10 이 ★조용히 ★되돌아간다.
          ★지키는 자: tests/dom/frame-clip-drag.dom.spec.js 「놓으면 표식이 떼진다」(돌연변이로 세웠다). */
@@ -1287,6 +1311,13 @@ function bindBlock(block) {
         }   // T2-01-DROP — 놓은 뒤 click 이 하나로 좁히지 않게(누를 때 안 좁혔으니 다시 고를 것 없음)
       }
     }
+    /* #311 T6-15717-08(실앱 Electron 43.8.6/Chrome 150 · dpr 2 · 미카사 계측 t311-instr) — 이 누름은 «우리 끌기»(mousemove)가 맡았다.
+       잔 걸음(1px)이면 브라우저 HTML5 끌기 문턱(기기 px)이 우리 문턱(3 화면 px) «앞»에서 넘어가 바깥 row(슬라이드 블럭 줄 · draggable)의 dragstart 가 안 막힌 채 서고
+       → 브라우저 끌기가 mousemove·mouseup 을 삼켜 우리 끌기가 moved 0 으로 dragend 에 끝남(STUCK Δ0) · 큰 걸음은 우리가 먼저 서서 row dragstart 가 막혔다(MOVED)
+       ⇒ 이 누름 동안 네이티브 dragstart 를 캡처에서 막음(onUp 에서 걷음) = 문턱 차례와 무관하게 큰 걸음 꼴 그대로 · HTML5 위임 갈래(위 return)는 여기 안 옴 */
+    const _noNativeDrag = (ev) => ev.preventDefault();
+    document.addEventListener('dragstart', _noNativeDrag, true);
+    _offNativeDrag = () => document.removeEventListener('dragstart', _noNativeDrag, true);
     document.addEventListener('mousemove', onMove);
     document.addEventListener('mouseup', onUp);
     document.addEventListener('dragend', onUp);
@@ -1542,9 +1573,22 @@ function bindBlock(block) {
       if (!text) return;
       const sel = window.getSelection();
       if (!sel || sel.rangeCount === 0) return;
-      sel.deleteFromDocument();
-      sel.getRangeAt(0).insertNode(document.createTextNode(text));
-      sel.collapseToEnd();
+      if (el.matches('ul.tb-bullet')) {
+        /* #237 불릿 = 네이티브 insertText 한 번 — 줄바꿈마다 Enter 와 같은 문단 나눔(줄마다 li · 빈 줄·끝 줄 = Enter 꼴) · ⌘Z 한 칸(네이티브 되돌리기)
+           ul 에 걸친 선택 끝(자리표시 전체 선택 · ⌘A)은 맞닿은 li 안으로 좁힌다 — 그대로 지우면 li 가 사라져 글이 ul 맨몸에 떨어진다 */
+        const r = sel.getRangeAt(0);
+        if (!r.collapsed) {
+          const a = r.startContainer === el ? el.childNodes[r.startOffset] : null, z = r.endContainer === el ? el.childNodes[r.endOffset - 1] : null;
+          if (a?.tagName === 'LI') r.setStart(a, 0);
+          if (z?.tagName === 'LI') r.setEnd(z, z.childNodes.length);
+          sel.removeAllRanges(); sel.addRange(r);
+        }
+        document.execCommand('insertText', false, text.replace(/\r\n?/g, '\n'));
+      } else {
+        sel.deleteFromDocument();
+        sel.getRangeAt(0).insertNode(document.createTextNode(text));
+        sel.collapseToEnd();
+      }
       // (FIX-5) 붙여넣은 결과에 비공백 문자가 있으면 blank/placeholder 해제
       //          — input 핸들러의 클리어 로직과 동일하게.
       if (el.textContent.trim() !== '') {
@@ -2183,6 +2227,7 @@ function bindBlock(block) {
       span.addEventListener('blur', () => {
         span.contentEditable = 'false';
         block.classList.remove('editing');
+        window.LabelTanghulu?.renderTanghulu(item);   // #233 — 탕후루 태그 = 고친 글로 알 다시 그림(아니면 무동작)
       }, { once: true });
       span.addEventListener('keydown', ev => {
         if (ev.key === 'Enter') { ev.preventDefault(); span.blur(); }
@@ -2551,6 +2596,14 @@ function bindBlock(block) {
       window.setBlockAnchor?.(block);
       window.showIconifyProperties?.(block);
       showIconHandles(block);
+    });
+    /* #258(T2-15510-30) — 더블클릭 = 아이코니파이 패널(인포그래픽 아이콘 고르기와 같은 모듈) · 고른 아이콘 = 이 블럭 갈아끼움(크기·색·회전 그대로 · 이력 = updateIconifyBlock) */
+    block.addEventListener('dblclick', e => {
+      e.stopPropagation();
+      if (typeof window.openIconifyModal !== 'function') return;
+      window.openIconifyModal((picked) => {
+        if (picked?.svg && String(picked.name || '').includes(':')) window.updateIconifyBlock?.(block.id, { iconName: picked.name, svg: picked.svg });
+      }, { hideSize: true, prefix: String(block.dataset.iconName || '').split(':')[0] || undefined });
     });
   }
 
@@ -3676,6 +3729,7 @@ function _hovApply() {
   const t = _hovTarget && _hovTarget.isConnected ? (_hovTarget.nodeType === 1 ? _hovTarget : _hovTarget.parentElement) : null;
   const fr = t?.closest('.frame-block:not([data-text-frame])');
   _hovSwap('gd-hov-frame', fr ? [fr] : []);
+  _frameStripSync(t, fr);   // #249 프레임 위 띠
   const wraps = [];
   for (let p = t?.closest('.text-block')?.parentElement; p; p = p.parentElement) if (p.matches('.row, .frame-block[data-text-frame="true"]')) wraps.push(p);
   _hovSwap('gd-hov-tbwrap', wraps);
@@ -4125,7 +4179,7 @@ function bindFrameDropZone(ss) {
     const _pressedFrame = e.target.closest('.frame-block');
     if (!isInnerBlock && _pressedFrame && _pressedFrame !== ss && _pressedFrame._absCellDrag && _pressedFrame.style.position === 'absolute' && _pressedFrame.dataset.overlayBlock !== 'true' && ss.dataset.group !== 'true') {   // 그룹은 빼다 — 그룹 자식 위 끌기는 그룹을 옮긴다
       ss.setAttribute('draggable', 'false');
-      _onPressEnd(() => ss.setAttribute('draggable', ss.style.position === 'absolute' ? 'false' : 'true'));   // absolute 부모는 HTML5 끌기를 안 쓴다(js/CLAUDE.md)
+      _onPressEnd(() => ss.setAttribute('draggable', ss.style.position === 'absolute' || ss.dataset.sldCell === '1' ? 'false' : 'true'));   // absolute 부모는 HTML5 끌기를 안 쓴다(js/CLAUDE.md) · #320 슬라이드 칸도(_bindFrameOwnDrag 값 · 되켜면 편집 중 글 끌어 고르기가 칸 끌기로 먹혀 고름 접힘)
       return;
     }
     /* 스택 변환이 패딩을 gap 블럭으로 바꿔 프레임 면을 덮는다 ⇒ 고르지 않은 직속 gap 은 프레임 면으로 친다(S6 새 발견 ⑤). gap 자신의 draggable 은 bindBlock 의 gap 갈래 mousedown 이 끈다. */
@@ -4135,7 +4189,7 @@ function bindFrameDropZone(ss) {
     if (isInnerBlock && !_flowShapeWrapper && !_gapAsSurface) {
       // 자식 블록 드래그 중엔 프레임 drag 비활성
       ss.setAttribute('draggable', 'false');
-      _onPressEnd(() => ss.setAttribute('draggable', ss.style.position === 'absolute' ? 'false' : 'true'));   // 위 갈래와 같다
+      _onPressEnd(() => ss.setAttribute('draggable', ss.style.position === 'absolute' || ss.dataset.sldCell === '1' ? 'false' : 'true'));   // 위 갈래와 같다
       return;
     }
     /* ★보조키(⇧/⌘/^)는 «다중선택» 제스처다 — pointerdown 이 손대면 안 된다 (2026-09-21 T-091).
@@ -4210,6 +4264,45 @@ export function selectShapeBlock(block) {
 }
 if (typeof window !== 'undefined') window.selectShapeBlock = selectShapeBlock;
 
+
+/* #249(T2-15510-21 · 지디 ⓑ) — 프레임 위 띠 = 섹션 히트스트립과 같은 뜻 · 같은 값(36 화면px · var(--sel-color-fill) · pointer 커서) · 새 키 0 · 저장 손 0.
+   띠 = 손잡이 고정층(#ss-handles-overlay · 캔버스 밖) 오버레이 하나. ★보일 때만 누름을 받는다 = 맨 윗단 프레임(안 고른 것)을 지나갈 때 서고,
+   그 띠 위로 올라가면 그대로 · 다른 데로 가면 걷힘 ⇒ 위 블럭 아래 36px 를 말없이 빼앗지 않는다(위에서 바로 내려와 누르면 위 블럭 고름).
+   누름 = 그 프레임 click 길(bindFrameDropZone)로 다시 쏨(위 고른 그리드 «내려가기»와 같은 꼴) · 끌기·더블클릭 없음 · 휠 = 걷음(자리 어긋남 막기). */
+const FRAME_STRIP_PX = 36;
+let _fsEl = null, _fsFrame = null;
+function _frameStripHide() { if (_fsEl) _fsEl.style.display = 'none'; _fsFrame = null; }
+function _frameStripSync(t, fr) {
+  if (t && _fsEl && t === _fsEl) return;   // 띠 위 = 그대로
+  let top = fr && fr.closest('#canvas') ? fr : null;
+  for (let p = top?.parentElement?.closest('.frame-block:not([data-text-frame])'); p; p = p.parentElement?.closest('.frame-block:not([data-text-frame])')) top = p;
+  if (!top || top.classList.contains('selected')) { _frameStripHide(); return; }
+  const ov = document.getElementById('ss-handles-overlay'); if (!ov) return;
+  if (!_fsEl || !_fsEl.isConnected) {
+    _fsEl = document.createElement('div');
+    _fsEl.className = 'frame-hitstrip';   // z 0 = 같은 층 손잡이(.ss-resize-handle z 1 · 바 98) «아래» — 고른 블럭 손잡이 자리를 띠가 가로채지 않게(네갭)
+    _fsEl.style.cssText = `position:fixed;height:${FRAME_STRIP_PX}px;z-index:0;pointer-events:auto;cursor:pointer;background:transparent;`;
+    _fsEl.addEventListener('mouseenter', () => { _fsEl.style.background = 'var(--sel-color-fill)'; });
+    _fsEl.addEventListener('mouseleave', () => { _fsEl.style.background = 'transparent'; });
+    _fsEl.addEventListener('mousedown', e => { e.preventDefault(); e.stopPropagation(); });
+    _fsEl.addEventListener('dblclick', e => e.stopPropagation());
+    _fsEl.addEventListener('click', e => {
+      e.stopPropagation();
+      const fr0 = _fsFrame; _frameStripHide();
+      fr0?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY, button: 0, detail: e.detail }));
+    });
+    ov.appendChild(_fsEl);
+  }
+  const r = top.getBoundingClientRect(), y0 = r.top - FRAME_STRIP_PX;
+  /* 손잡이 자리면 띠 안 세움(네갭) — 캔버스 안 블럭 손잡이(.block-resize-handle 등)는 이 층 «아래»라 z 만으로는 못 지킨다 */
+  for (const h of document.querySelectorAll('#canvas [class*="handle"], #ss-handles-overlay [class*="handle"]')) {
+    const hr = h.getBoundingClientRect();
+    if (hr.width && hr.height && hr.right > r.left && hr.left < r.right && hr.bottom > y0 && hr.top < r.top) { _frameStripHide(); return; }
+  }
+  Object.assign(_fsEl.style, { display: '', left: r.left + 'px', top: y0 + 'px', width: r.width + 'px', background: 'transparent' });
+  _fsFrame = top;
+}
+if (typeof document !== 'undefined') document.addEventListener('wheel', _frameStripHide, { capture: true, passive: true });
 
 export {
   bindBlock,

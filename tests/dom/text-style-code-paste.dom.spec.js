@@ -16,7 +16,7 @@
  * ⛔고정 대기 0 — waitForFunction / expect.poll. 전제는 칸 안에서 단언한다.
  * 실행: bash run-test.sh dom tests/dom/text-style-code-paste.dom.spec.js */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const SEC = '<div class="section-block" id="sA" data-section="1" data-name="sA" style="background-color:#ffffff;padding:80px 0 0 80px"><div class="section-hitzone"></div><div class="section-inner" id="inA"></div></div>';
 
@@ -73,9 +73,9 @@ const openPanel = async (page, id) => {
 async function clickSel(page, sel) {
   const loc = page.locator(sel).first();
   await loc.scrollIntoViewIfNeeded();
-  const b = await loc.boundingBox();
+  const b = await waitStableRect(page, sel, { center: true });   // #39 누름 자리 = waitStableRect(center)
   if (!b) throw new Error('no box: ' + sel);
-  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.click(b.cx, b.cy);
 }
 const isOn = (page, id, k) => page.evaluate(([i, kk]) => {
   const ce = document.getElementById(i)?.querySelector('.tb-body');

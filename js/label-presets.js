@@ -118,6 +118,7 @@ export function applyLabelStyleToItem(item, s) {
   }
   if (s.padT != null) item.style.paddingTop = s.padT;
   if (s.padB != null) item.style.paddingBottom = s.padB;
+  renderTanghulu(item);   // #233 네갭 — 탕후루면 알 색(--lg-tg-bg)도 새 dataset.bg 로(아니면 손 0)
 }
 
 /** 블럭 단위 꼴(모양·간격) — 사용자 프리셋에만 있다. */
@@ -126,3 +127,44 @@ export function applyLabelStyleToBlock(block, s) {
   if (s.shape != null) block.dataset.shape = s.shape;
   if (s.gap != null) block.style.gap = s.gap;
 }
+
+/* ── #233 탕후루(현빈 GO · 지디 · 시안 label-tanghulu v2 6bcd07fa3) — 프리셋 select «Tanghulu» 갈래 ──
+ * 태그 하나를 «알»(원·타원) 줄로 그린다: 글자마다(기본) = 한 글자짜리 알 · 통째 = 글 전체가 든 알 하나.
+ * 저장 = 태그 dataset(새 값 넷 · 옛 문서 = 키 없음 = 바이트 무변): tg="1" · tgTilt(°, 0) · tgOval(%, 100) · tgSplit(each|whole, each) · tgOverlap(px ≤ 0, 0)
+ *   겹침 = 알 사이 음수 간격(시안 «gap 음수» 뜻 · CSS gap 은 음수를 못 받아 태그 안 알 사이 margin 으로 그림 → 새 키 tgOverlap)
+ * 그림 = .label-item-text 안 span.lg-bead > i.lg-bead-shape(모양 · 이것만 기욺) + b.lg-bead-ch(글자 · 늘 수평) · 글은 textContent 그대로(내보내기·찾기 손 0)
+ * 뒤 알이 위 = DOM 차례(지디 ⓑ) · 이력·저장 = 부르는 쪽 */
+export const TANGHULU = 'Tanghulu';
+const TG_KEYS = ['tg', 'tgTilt', 'tgOval', 'tgSplit', 'tgOverlap'];
+export const isTanghulu = (item) => item?.dataset?.tg === '1';
+export function renderTanghulu(item) {
+  if (!isTanghulu(item)) return;   // 탕후루 아님 = 손 0 먼저(프리셋 유닛 대역 item 은 DOM 아님 · CI t233m LG1·LG2·L8·L9)
+  const span = item.querySelector(':scope > .label-item-text');
+  if (!span) return;
+  const text = span.textContent, d = item.dataset;
+  item.classList.add('label-tanghulu');
+  item.style.setProperty('--lg-tg-bg', d.bg || 'transparent');
+  item.style.setProperty('--lg-tg-tilt', `${+d.tgTilt || 0}deg`);
+  item.style.setProperty('--lg-tg-oval', String(+d.tgOval || 100));
+  item.style.setProperty('--lg-tg-ov', `${Math.min(0, +d.tgOverlap || 0)}px`);
+  const bead = (t, whole) => { const b = document.createElement('span'); b.className = 'lg-bead' + (whole ? ' lg-bead--whole' : '');
+    const s = document.createElement('i'); s.className = 'lg-bead-shape'; s.setAttribute('aria-hidden', 'true');
+    const c = document.createElement('b'); c.className = 'lg-bead-ch'; c.textContent = t; b.append(s, c); return b; };
+  span.replaceChildren(...(d.tgSplit === 'whole' ? [bead(text, true)] : [...text].map((ch) => bead(ch, false))));
+}
+/** 탕후루 켬 — 옛 태그 = 0°·100%·글자마다·겹침 0 */
+export function enterTanghulu(item) {
+  if (!item) return;
+  const d = item.dataset; d.tg = '1';
+  if (d.tgTilt == null) d.tgTilt = '0'; if (d.tgOval == null) d.tgOval = '100'; if (d.tgSplit == null) d.tgSplit = 'each'; if (d.tgOverlap == null) d.tgOverlap = '0';
+  renderTanghulu(item);
+}
+/** 탕후루 끔 — 글 한 덩이로 되돌리고 키·CSS 변수·class 걷음(다른 프리셋을 고르면) */
+export function clearTanghulu(item) {
+  if (!item || !isTanghulu(item)) return;
+  const span = item.querySelector(':scope > .label-item-text'); if (span) span.textContent = span.textContent;
+  TG_KEYS.forEach((k) => { delete item.dataset[k]; });
+  item.classList.remove('label-tanghulu');
+  ['--lg-tg-bg', '--lg-tg-tilt', '--lg-tg-oval', '--lg-tg-ov'].forEach((v) => item.style.removeProperty(v));
+}
+if (typeof window !== 'undefined') window.LabelTanghulu = { isTanghulu, renderTanghulu };   // 글 고침 뒤 다시 그림(block-drag.js 더블클릭 편집 blur)

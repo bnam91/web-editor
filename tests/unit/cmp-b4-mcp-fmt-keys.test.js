@@ -13,6 +13,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('http');
 const srv = require('../../main/claude-pm/mcp-server.js');
+const { _freePortIn, assertOutsideBand, startOnFreePort } = require('./_mcp-harness.js');   // #339 네갭 — 고정 포트 대신 띠 안 빈 포트(나란히 돌아도 strict 충돌 0)
 srv.setAuthProbe(() => ({ authed: true }));
 
 const KEYS = { fontFamily: "'Noto Sans KR', sans-serif", fontSize: 30, fontWeight: 800, fontStyle: 'italic', textDecoration: 'underline', lineHeight: 1.6, letterSpacing: 2, textAlign: 'left', cellVAlign: 'top', textColor: '#ff0000', cellBg: '#00ff00' };
@@ -33,7 +34,8 @@ test.before(async () => {
   srv.setProjectOps({ list: () => ({ items: [{ id: 'proj_1000000000001', name: 'x', createdAt: 1, updatedAt: 2 }] }),
     open: async ({ projectId }) => ({ ok: true, projectId, activeProjectId: projectId, ready: true, sections: 0, waitedMs: 1 }) });
   srv.setRendererInvoker({ updateComparisonBlock: async (a) => { SEEN.push(a); return { ok: true, blockId: a.blockId }; } });
-  started = await srv.startMcpServer({ port: 9414, onActiveProject: () => 'proj_1000000000001' });
+  started = await startOnFreePort(srv, { onActiveProject: () => 'proj_1000000000001' });
+  assertOutsideBand(started.port);
   assert.equal((await call('open_project', { projectId: 'proj_1000000000001' })).ok, true);
 });
 test.after(async () => { await srv.stopMcpServer(); });

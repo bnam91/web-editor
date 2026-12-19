@@ -41,12 +41,12 @@ test('L1 13544 09 태그 묶음 — 탭 줄 · Design 표준 절 · Layout W·H�
   expect({ w: await visIn(page, `${L} input[id$="width-number"]`), h: await visIn(page, `${L} input[id$="height-number"]:not(#lg-all-height-number):not(#lg-item-height-number)`), ratio: await visIn(page, `${L} .prop-chain-btn[id$="-ratio"]`), pad: await visIn(page, `${L} [data-slot^="pad"], #panel-right .prop-section[data-sec="padding"] input`) },
     '★Layout = W·H + 비율 사슬 + Padding(04 글과 같은 꼴)').toEqual({ w: true, h: true, ratio: true, pad: true });
   expect(await visIn(page, '#panel-right .prop-section[data-sec="layout"] #lg-gap-number'), '★제 Gap = Layout 에 그대로 보임').toBe(true);
-  /* Type 줄 — 글 타입 단추 묶음 안 «Tags» 눌림 */
-  const t = await page.evaluate(() => { const b = [...document.querySelectorAll('#panel-right .prop-type-group button')].find((x) => x.textContent.trim() === 'Tags'); if (!b) return null; b.setAttribute('data-c8b-tags', '');
-    return { on: b.classList.contains('active') || b.getAttribute('aria-pressed') === 'true', sibs: [...b.parentElement.querySelectorAll('button')].map((x) => x.textContent.trim()) }; });
-  expect(t, '★Type 줄에 «Tags» 단추').not.toBe(null);
-  expect(t.on, '★«Tags» 눌림').toBe(true);
-  expect(t.sibs, '★같은 줄 = 글 타입 단추(Body 등)').toEqual(expect.arrayContaining(['Body']));
+  /* Type 줄 — ★낡음 갈음(f3 감사 261219 · 지디 «릴리스 앞 정리») — #344 6cd39aa53 = 칩 묶음 → 공용 kind select 줄(8910 09 kindRow · #lg-kind-group) · 뜻 같음(«Tags» 골라짐 · 같은 줄 = 글 타입(Body 등)) · 옛: .prop-type-group button «Tags» 눌림 */
+  const t = await page.evaluate(() => { const g = document.querySelector('#panel-right #lg-kind-group'); const sel = g && (g.matches('select') ? g : g.querySelector('select')); if (!sel) return null; g.setAttribute('data-c8b-tags', '');
+    return { on: sel.value === 'tags' && sel.selectedOptions[0]?.textContent.trim() === 'Tags', sibs: [...sel.options].map((x) => x.textContent.trim()) }; });
+  expect(t, '★Type 줄(kind select)에 «Tags»').not.toBe(null);
+  expect(t.on, '★«Tags» 골라짐').toBe(true);
+  expect(t.sibs, '★같은 줄 = 글 타입(Body 등)').toEqual(expect.arrayContaining(['Body']));
   await showComp(page, '[data-c8b-tags]', { what: 'Type 줄 «Tags»' });
   await rpTab(page, 'design');
   expect(await missing(page, IDS_BLOCK), '★9cb66a7b9 칸 id 다 있음(Design ∪ Component)').toEqual([]);

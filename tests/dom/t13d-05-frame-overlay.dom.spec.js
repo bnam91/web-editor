@@ -8,7 +8,7 @@
  *          _patches/t13d-05-CTL-drag.patch(overlay-float.js 떠 있는 동안 draggable 끄기 걷음) → F2 빨강(첫 걸음 뒤 네이티브 dragstart 가 가로챔).
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled, settledRect } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, settledRect, waitStableRect } = require('./_root-harness.js');
 
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const rect = (page, sel) => page.evaluate((s) => { const q = document.querySelector(s).getBoundingClientRect(); return [q.left, q.top, q.width, q.height].map(Math.round); }, sel);
@@ -44,7 +44,7 @@ async function scene(page) {
 }
 /* 프레임 고르기 = 사람 길(빈 몸 클릭) · 패널 열림 */
 async function pickFrame(page) {
-  const [x, y, w, h] = await rect(page, '#frO');
+  const { left: x, top: y, width: w, height: h } = await waitStableRect(page, '#frO', { center: true });   // #39 누름 자리 = waitStableRect(center)
   await page.mouse.click(x + w - 30, y + h - 30); await raf(page);
   await page.evaluate(() => { const f = document.getElementById('frO'); if (!f.classList.contains('selected')) { window.selectBlock?.('frO'); } window.showFrameProperties?.(f); window.showHandlesFor?.(f); });
   await raf(page);
@@ -72,7 +72,7 @@ test('F2 떠 있는 프레임을 끌면 자식도 같이 · se 손잡이로 크�
   const errs = await scene(page);
   await pickFrame(page); await toggle(page);
   const a = await state(page);
-  const [x, y, w, h] = await rect(page, '#frO');
+  const { left: x, top: y, width: w, height: h } = await waitStableRect(page, '#frO');   // 멈춤만 — a.f(화면 자리)를 이미 재서 가운데 맞추기(스크롤)하면 끈 만큼 견줌이 틀어진다
   const secB = await page.evaluate(() => Math.round(document.getElementById('sF').getBoundingClientRect().bottom));
   const p = [x + w - 30, Math.min(y + h - 30, secB - 10)];   // ★전제 바뀜(현빈 261123 t13E-07 Clip content 기본 켬) — 떠서 섹션이 줄면 프레임 아래 몸통은 섹션 밖이라 잘려 안 잡힌다(실측 섹션 바닥 159 · 프레임 102~282) ⇒ 보이는 자리를 잡는다 · 끈 만큼 기대 무변
   await page.mouse.move(p[0], p[1]); await page.mouse.down();

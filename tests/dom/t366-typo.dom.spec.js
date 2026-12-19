@@ -6,7 +6,7 @@
  *   D5 간격 px(8910 표준): Font 줄 → 다음 줄 6 · 꾸밈 단추 줄 → Line height 줄 16
  *   (범위 밖 패널 바이트 = comp-tab-scope.dom.spec.js S3 가 잼) */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 test.describe.configure({ mode: 'serial' });
 
 async function clickEl(page, expr) {
@@ -103,7 +103,7 @@ test('D6 72 다중 선택 — 앱 일괄 크기 칸 그대로 · Typography 머�
   await page.evaluate(() => { window.deselectAll?.(); window.addSection(); window.__mBefore = new Set(document.querySelectorAll('.text-block')); window.addTextBlock('h2'); window.addTextBlock('body'); });
   await page.evaluate(() => { const t = [...document.querySelectorAll('.text-block')].filter((e) => !window.__mBefore.has(e)); window.__mA = t[0]; window.__mB = t[t.length - 1]; window.deselectAll?.(); });
   await clickEl(page, 'window.__mA');
-  const p = await page.evaluate(() => { const b = window.__mB.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; });
+  const p = await page.evaluate(() => [...document.querySelectorAll('.text-block')].indexOf(window.__mB)).then((i) => waitStableRect(page, '.text-block', { center: true, index: i })).then((r) => [r.cx, r.cy]);   // #39 누름 자리 = waitStableRect(center)
   await page.keyboard.down('Shift'); await page.mouse.click(p[0], p[1]); await page.keyboard.up('Shift'); await settle(page);
   const r = await page.evaluate(() => { const ty = document.querySelector('#panel-right .prop-section[data-sec="typography"]'); const head = ty && ty.querySelector(':scope > .prop-sec-head');
     const al = ty ? [...ty.querySelectorAll('[data-typo-align] .prop-align-btn')] : [];
