@@ -6,7 +6,7 @@
 ═══════════════════════════════════ */
 
 import { state, BLOCK_DELEGATE_SEL } from './globals.js';
-import { isShapeFrame as _isShapeFrameEl, toFlowUnit, isEmptyShell } from './shape-frame.js';
+import { isShapeFrame as _isShapeFrameEl, toFlowUnit, isEmptyShell, isBlockEl } from './shape-frame.js';
 import { posElOf as _floatPosElOf, bindFloatMoveDrag as _bindFloatMoveDrag, _applyOverlayPos } from './overlay-float.js';
 import {
   clearDropIndicators,
@@ -3199,7 +3199,10 @@ function _bindFrameOwnDrag(ss) {
     if (!ss.classList.contains('selected')) { e.preventDefault(); return; }
     e.stopPropagation();
     _suppressDragSave();
-    dragState.dragSrc = ss;
+    /* #255 곁(지디 OK) — 블럭 배경 틀(data-grid-bbg)은 그리드 부품: 틀 안 블럭이 이 그리드 하나뿐이면 틀째 끈다(빈 틀 띠 남음 0) · 거름 = frameGridBlockBgOff 와 같은 술어 */
+    const _bbg = ss.parentElement?.dataset?.gridBbg === '1' ? ss.parentElement : null;
+    ss._dragUnit = _bbg && ![..._bbg.children].some((c) => c !== ss && !c.classList.contains('frame-resize-handle') && !c.classList.contains('sec-bg-clip') && (isBlockEl(c) || !isEmptyShell(c))) ? _bbg : ss;
+    dragState.dragSrc = ss._dragUnit;
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('text/plain', '');
     const ghost = document.createElement('div');
@@ -3207,16 +3210,17 @@ function _bindFrameOwnDrag(ss) {
     document.body.appendChild(ghost);
     e.dataTransfer.setDragImage(ghost, 0, 0);
     setTimeout(() => ghost.remove(), 0);
-    requestAnimationFrame(() => ss.classList.add('dragging'));
+    requestAnimationFrame(() => { if (dragState.dragSrc === ss._dragUnit) ss._dragUnit.classList.add('dragging'); });
   });
   ss.addEventListener('dragend', (e) => {
     // P1.5 ⑴ — dragstart 와 같은 자: 프레임 «자체» 끌기만. 자식 블럭 끌기의 dragend 가 조상 프레임마다 올라와
     //   buildLayerPanel 을 그 수만큼 돌렸다(그리드 칸 → 호스트 = 2번 · 인텔 trace 90+83ms). 자식 정리는 블럭 dragend·document 캡처가 한다.
     if (e.target !== ss) return;
     _resumeDragSave();
-    ss.classList.remove('dragging');
+    ss.classList.remove('dragging'); ss._dragUnit?.classList.remove('dragging');
     clearDropIndicators();
-    if (dragState.dragSrc === ss) dragState.dragSrc = null;
+    if (dragState.dragSrc === ss || dragState.dragSrc === ss._dragUnit) dragState.dragSrc = null;
+    ss._dragUnit = null;
     window.buildLayerPanel();
     window.triggerAutoSave?.();
   });
