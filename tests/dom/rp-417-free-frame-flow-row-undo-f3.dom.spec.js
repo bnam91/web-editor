@@ -26,9 +26,9 @@ async function scene(page) {
   });
 }
 const box = (page, id) => waitStableRect(page, '#' + id).then((r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }));
-/* 프레임 바이트 — 고름·편집·호버 표지(class selected/editing/gd-* 등 · 들어감 표지)는 «화면 상태»라 뺀다 · 그 밖 1바이트도 견줌 */
+/* 프레임 바이트 — 고름·편집·호버·끌기 표지(class selected/editing/dragging/gd-* 등 · dragging = block-drag.js dragstart rAF 표지 · 직렬화가 벗김 section-serialize.js) · 들어감 표지)는 «화면 상태»라 뺀다 · 그 밖 1바이트도 견줌 */
 const bytes = (page, F) => page.evaluate((F) => { const k = document.getElementById(F).cloneNode(true);
-  [k, ...k.querySelectorAll('*')].forEach((e) => { [...(e.classList || [])].filter((c) => /^gd-/.test(c) || ['selected', 'editing', 'frame-entered', 'entered', 'is-active-frame', 'hover'].includes(c)).forEach((c) => e.classList.remove(c)); /* gd-has-sel·gd-hov-* = 고름·호버 화면 표지 */ if (e.getAttribute?.('class') === '') e.removeAttribute('class'); e.removeAttribute?.('draggable'); });   /* draggable = 앱 끌기 막기가 켜고 끄는 화면 상태(이력 비교도 벗김 · 7008ffa15) — 인텔 f5 C1 빨 = 라벨 draggable="false" 하나뿐 */
+  [k, ...k.querySelectorAll('*')].forEach((e) => { [...(e.classList || [])].filter((c) => /^gd-/.test(c) || ['selected', 'editing', 'dragging', 'frame-entered', 'entered', 'is-active-frame', 'hover'].includes(c)).forEach((c) => e.classList.remove(c)); /* gd-has-sel·gd-hov-* = 고름·호버 화면 표지 */ if (e.getAttribute?.('class') === '') e.removeAttribute('class'); e.removeAttribute?.('draggable'); });   /* draggable = 앱 끌기 막기가 켜고 끄는 화면 상태(이력 비교도 벗김 · 7008ffa15) — 인텔 f5 C1 빨 = 라벨 draggable="false" 하나뿐 */
   return k.outerHTML; }, F);
 async function enterPickDrag(page, id) {
   const g = await box(page, id);
