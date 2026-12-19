@@ -3,6 +3,8 @@
  *   장면 = 섹션 하나 · 칸 없는 자유 배치 프레임 G(꽉 폭 · 높이 400 · 빈) · 스크래치 그림(섹션 오른쪽 빈 데 · 차림만 앱 함수) → G 빈 가운데로 진짜 끌어 놓기
  *     [전제] 놓는 점 맨 위 = G(빈 자리) · 스크래치 그림 누를 수 있음 · 놓기 전 가이드 뜸(아밍)
  *   R1 새 에셋 하나 · 부모 틀 = G(섹션 몸 직속 0)
+ *   R2 (지디 #406 (ㄱ) 261219) 새 그리드 호스트 위 패딩(오른 칸 01 위) 놓기 = 가장 가까운 칸 01 안
+ *   R3 (같은 판) 거터 가운데(두 칸 같은 거리) 놓기 = 앞(왼) 칸 00 안
  *   K1 [대조] 섹션 몸 빈 곳(프레임 밖 · G 아래 글 위) 놓기 = 섹션 흐름(옛 그대로)
  *   진짜 마우스 · 고정 대기 0 */
 const { test, expect } = require('@playwright/test');
@@ -62,5 +64,44 @@ test('K1 [대조] 섹션 몸(프레임 밖 · 아래 글 위) 놓기 = 섹션 �
   await realDrop(page, p);
   await expect.poll(async () => (await fresh(page, s)).length, { message: '[전제] 새 에셋 하나', timeout: 5000 }).toBe(1);
   expect((await fresh(page, s))[0].frame === 'G', 'K1 G 밖').toBe(false);
+  expect(s.errs).toEqual([]);
+});
+/* 지디 #406 (ㄱ) — 거터·패딩 놓기 = 점에서 칸 상자까지 가장 가까운 칸 · 같으면 앞(왼·위) 칸 */
+async function gridScene(page) {
+  const s = await scene(page);
+  const h = await page.evaluate(({ sid, gid }) => {
+    const S = document.getElementById(sid), G = document.getElementById(gid); G.remove();
+    window.deselectAll(); window.selectSection(S); window._activeFrame = null;
+    const host = document.getElementById(window.addFrameGrid({ cols: 2, rows: 1, colGap: 40, rowGap: 16, cellPad: 8 }));
+    host.dataset.gridRows = JSON.stringify([{ s: '120px' }]); host.dataset.padX = '30'; host.dataset.padY = '30'; host.style.padding = '30px';
+    window.applyFrameGrid(host); window.rebindAll({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null;
+    host.scrollIntoView({ block: 'center', behavior: 'instant' }); window.clearHistory?.(); window.pushHistory?.();
+    return host.id;
+  }, s);
+  await settle(page);
+  return { ...s, host: h };
+}
+const cellOfNew = (page, host) => page.evaluate((host) => { const e = [...document.querySelectorAll('#canvas .asset-block')].find((a) => !a.dataset.pre), k = e?.parentElement?.closest('.frame-block');
+  return k && k.dataset.gridCell === 'true' && k.parentElement?.id === host ? `${k.dataset.gr}${k.dataset.gc}` : (k ? k.id : null); }, host);
+const ptGrid = (page, host, where) => page.evaluate(({ host, where }) => { const H = document.getElementById(host), ks = [...H.children].filter((k) => window.isFrameGridCell(k)).sort((a, b) => a.dataset.gc - b.dataset.gc), a = ks[0].getBoundingClientRect(), b = ks[1].getBoundingClientRect(), hr = H.getBoundingClientRect();
+  const p = where === 'pad' ? { x: b.left + b.width / 2, y: (hr.top + a.top) / 2 } : { x: (a.right + b.left) / 2, y: a.top + a.height / 2 };
+  const t = document.elementFromPoint(p.x, p.y);
+  return { ...p, inCell: ks.some((k) => { const r = k.getBoundingClientRect(); return p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom; }), inHost: p.x > hr.left && p.x < hr.right && p.y > hr.top && p.y < hr.bottom, top: !!t && (t === H || H.contains(t)), da: Math.hypot(Math.max(a.left - p.x, 0, p.x - a.right), Math.max(a.top - p.y, 0, p.y - a.bottom)), db: Math.hypot(Math.max(b.left - p.x, 0, p.x - b.right), Math.max(b.top - p.y, 0, p.y - b.bottom)) }; }, { host, where });
+test('R2 ★새 그리드 호스트 위 패딩(오른 칸 위) 놓기 = 가장 가까운 칸 01', async ({ page }) => {
+  const s = await gridScene(page);
+  const p = await ptGrid(page, s.host, 'pad');
+  expect({ inCell: p.inCell, inHost: p.inHost, top: p.top, nearB: p.db < p.da }, `[전제] 점 = 호스트 패딩 · 칸 밖 · 맨 위 = 호스트 · 오른 칸이 더 가까움 ${JSON.stringify(p)}`).toEqual({ inCell: false, inHost: true, top: true, nearB: true });
+  await realDrop(page, p);
+  await expect.poll(async () => (await fresh(page, s)).length, { message: '[전제] 새 에셋 하나', timeout: 5000 }).toBe(1);
+  expect(await cellOfNew(page, s.host), 'R2 가장 가까운 칸').toBe('01');
+  expect(s.errs).toEqual([]);
+});
+test('R3 ★거터 가운데(같은 거리) 놓기 = 앞(왼) 칸 00', async ({ page }) => {
+  const s = await gridScene(page);
+  const p = await ptGrid(page, s.host, 'gutter');
+  expect({ inCell: p.inCell, inHost: p.inHost, top: p.top, same: Math.abs(p.da - p.db) < 1 }, `[전제] 점 = 거터 가운데 · 칸 밖 · 맨 위 = 호스트 · 두 칸 같은 거리 ${JSON.stringify(p)}`).toEqual({ inCell: false, inHost: true, top: true, same: true });
+  await realDrop(page, p);
+  await expect.poll(async () => (await fresh(page, s)).length, { message: '[전제] 새 에셋 하나', timeout: 5000 }).toBe(1);
+  expect(await cellOfNew(page, s.host), 'R3 같은 거리 = 앞 칸').toBe('00');
   expect(s.errs).toEqual([]);
 });
