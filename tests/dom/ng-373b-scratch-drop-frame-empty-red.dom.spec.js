@@ -5,6 +5,7 @@
  *   R1 새 에셋 하나 · 부모 틀 = G(섹션 몸 직속 0)
  *   R2 (지디 #406 (ㄱ) 261219) 새 그리드 호스트 위 패딩(오른 칸 01 위) 놓기 = 가장 가까운 칸 01 안
  *   R3 (같은 판) 거터 가운데(두 칸 같은 거리) 놓기 = 앞(왼) 칸 00 안
+ *   R4 (지디 #406 «가장 안쪽 틀» · 샤샤 가벼움 · 탑-b 261220) 바깥 사용자 틀 G(자유 · 안 고름) 안 안쪽 사용자 틀 I(빈 · 절대 자리) 빈 곳 놓기 = 새 에셋 I 자식(바깥 G 아님 · Figma = 점 아래 가장 안쪽)
  *   K1 [대조] 섹션 몸 빈 곳(프레임 밖 · G 아래 글 위) 놓기 = 섹션 흐름(옛 그대로)
  *   진짜 마우스 · 고정 대기 0 */
 const { test, expect } = require('@playwright/test');
@@ -103,5 +104,29 @@ test('R3 ★거터 가운데(같은 거리) 놓기 = 앞(왼) 칸 00', async ({ 
   await realDrop(page, p);
   await expect.poll(async () => (await fresh(page, s)).length, { message: '[전제] 새 에셋 하나', timeout: 5000 }).toBe(1);
   expect(await cellOfNew(page, s.host), 'R3 같은 거리 = 앞 칸').toBe('00');
+  expect(s.errs).toEqual([]);
+});
+/* R4 — 가장 안쪽 사용자 틀(안 고른 바깥 틀이 속 포인터를 막아도) */
+test('R4 ★바깥 틀 G 안 안쪽 틀 I 빈 곳 놓기 = 새 에셋 I 자식', async ({ page }) => {
+  const s = await scene(page);
+  const iid = await page.evaluate(({ gid, sid }) => {
+    const G = document.getElementById(gid), S = document.getElementById(sid), c = document.getElementById('canvas');
+    const bf = new Set(c.querySelectorAll('.frame-block')); window.deselectAll(); window.selectSection(S); window._activeFrame = null; window.addFrameBlock();
+    const I = [...c.querySelectorAll('.frame-block')].find((e) => !bf.has(e) && !e.dataset.textFrame); I.id = I.id || 'i406';
+    [...I.children].filter((e) => /-block|row/.test(e.className)).forEach((e) => e.remove());
+    let u = I; while (u.parentElement && u.parentElement !== G && !u.parentElement.classList.contains('section-inner')) u = u.parentElement;
+    G.appendChild(I); if (u !== I && !u.querySelector('[class*="-block"]')) u.remove();
+    I.style.position = 'absolute'; I.style.left = '200px'; I.style.top = '100px'; I.style.width = '300px'; I.style.height = '200px';
+    window.rebindAll({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; window._enteredFrame = null; window.clearHistory?.(); window.pushHistory?.();
+    return I.id;
+  }, s);
+  await settle(page);
+  const p = await page.evaluate(({ gid, iid }) => { const G = document.getElementById(gid), I = document.getElementById(iid), r = I.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, t = document.elementFromPoint(x, y);
+    return { x, y, inG: I.parentElement === G, top: t === G ? 'G' : t === I ? 'I' : (t?.id || String(t?.className).split(' ')[0]), empty: !I.querySelector('[class*="-block"]') }; }, { gid: s.gid, iid });
+  expect({ inG: p.inG, empty: p.empty, top: p.top }, `[전제] I = G 직속 · 빈 틀 · 점 맨 위 = G(안 고른 G 가 속 포인터 막음 = 샤샤 꼴) ${JSON.stringify(p)}`).toEqual({ inG: true, empty: true, top: 'G' });
+  await realDrop(page, p);
+  await expect.poll(async () => (await fresh(page, s)).length, { message: '[전제] 새 에셋 하나', timeout: 5000 }).toBe(1);
+  const par = await page.evaluate((iid) => { const e = [...document.querySelectorAll('#canvas .asset-block')].find((a) => !a.dataset.pre), f = e?.parentElement?.closest('.frame-block'); return f?.id === iid ? 'I' : (f?.id || null); }, iid);
+  expect(par, 'R4 가장 안쪽 틀 = I').toBe('I');
   expect(s.errs).toEqual([]);
 });
