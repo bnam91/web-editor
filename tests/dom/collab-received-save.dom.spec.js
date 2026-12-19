@@ -5,6 +5,7 @@
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 
+/* ★기대 바뀜(#324 · 지디 ⓐ · f7 f82f540eb) — 받아 붙인 섹션에 _ensureMemoButton 이 빈 툴바+✨ 단추를 심어 #secX 글이 단추 글까지 품음 → 섹션 글 = .section-inner 글로 좁힘(뜻 = 받은 글 그대로 · 단언 지움 0) */
 async function boot(page) {
   await bootApp(page);
   await page.evaluate(() => {
@@ -94,12 +95,12 @@ test('R4 보류한 패치(만지는 중)가 있으면 그 앞까지만 올리고
     const seq = window.__recv('보류글');
     await window.collabSync.tick();
     await window.__settle();
-    const during = { text: document.querySelector('#secX').textContent, calls: [...window.__seqCalls], saves: window.__saves.length };
+    const during = { text: document.querySelector('#secX .section-inner').textContent, calls: [...window.__seqCalls], saves: window.__saves.length };
     document.querySelectorAll('.selected').forEach(e => e.classList.remove('selected'));
     await window.collabSync.tick();
     await window.__settle();
     await window.__settle();
-    return { seq, during, text: document.querySelector('#secX').textContent, calls: [...window.__seqCalls], savedText: window.__saves.at(-1)?.text.includes('보류글') };
+    return { seq, during, text: document.querySelector('#secX .section-inner').textContent, calls: [...window.__seqCalls], savedText: window.__saves.at(-1)?.text.includes('보류글') };
   });
   expect(r.during.text, '★전제: 보류됐다').toBe('BASE');
   expect(r.during.calls.filter(n => n >= r.seq), '안 붙인 패치를 넘어 진도가 올랐다').toEqual([]);
@@ -123,11 +124,11 @@ test('R5 프로젝트를 읽는 중엔 받은 것을 안 붙이고 안 쓴다 �
     window.electronAPI.collab.pull = async (q) => ({ ...(await pull(q)), sections: [{ pageId: local.pageId, sectionId: local.sectionId, hash: ph }] });
     await window.collabSync.start('proj_x');
     await window.collabSync.tick();
-    const during = { text: document.querySelector('#secX').textContent, saves: window.__saves.length, queue: window.__queue.length };
+    const during = { text: document.querySelector('#secX .section-inner').textContent, saves: window.__saves.length, queue: window.__queue.length };
     window.gdtProjectReady.get = real;
     await window.collabSync.tick();
     await window.__settle();
-    return { during, text: document.querySelector('#secX').textContent, saves: window.__saves.length };
+    return { during, text: document.querySelector('#secX .section-inner').textContent, saves: window.__saves.length };
   });
   expect(r.during).toEqual({ text: 'BASE', saves: 0, queue: 1 });
   expect(r.text).toBe('읽는중글');
@@ -149,7 +150,7 @@ async function resumeScene(page, localEdited) {
     window.__seq = 6;
     window.__queue = [{ pageId, sectionId: 'secX', html: theirs, hash: window.__hash(theirs), actorId: 'aaaa', seq: 6, baseSeq: 5 }];
     await window.collabSync.start('proj_x');
-    return { pushes: [...window.__pushes], text: document.querySelector('#secX').textContent, conflicts: window.collabSync.conflicts().length };
+    return { pushes: [...window.__pushes], text: document.querySelector('#secX .section-inner').textContent, conflicts: window.collabSync.conflicts().length };
   }, localEdited);
 }
 
