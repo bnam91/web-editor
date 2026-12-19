@@ -95,6 +95,9 @@ async function runState(page, [nn, name, add, cls]) {   // comp-tab-scope runSta
   await page.evaluate(() => { window.deselectAll?.(); });
   if (add !== 'SPECIAL') {
     await page.evaluate(() => { window.addSection(); });
+    /* 굳힘(f3 261220 · 59 sticker 기본 y 111↔223 흔들림): 넣기 전 화면(굴림·새 섹션 자리·높이·창 높이·배율) 멎음 = rAF 셋 연달아 같음 — addStickerBlock 등은 «창 가운데» 자리를 잰다(sticker-block.js:908) · 단언·뜻 무변 */
+    await page.waitForFunction(() => { const w = document.getElementById('canvas-wrap'), s = [...document.querySelectorAll('#canvas .section-block')].pop();
+      const q = s?.getBoundingClientRect(), wq = w?.getBoundingClientRect(); const k = `${w?.scrollTop}|${Math.round(q?.top ?? 0)}|${Math.round(q?.height ?? 0)}|${Math.round(wq?.height ?? 0)}|${window.currentZoom}`; window.__f3n = window.__f3k === k ? (window.__f3n || 0) + 1 : 0; window.__f3k = k; return window.__f3n >= 3; }, null, { polling: 'raf', timeout: 10000 });
     await page.evaluate(() => { window.__ccBefore = new Set(document.querySelectorAll('*')); });
     await page.evaluate((a) => { (0, eval)(a); }, add);
     await page.waitForFunction((e) => (0, eval)(e).length > 0, newOf(cls), { timeout: 60000 });
