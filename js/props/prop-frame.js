@@ -703,6 +703,7 @@ function _renderAutoPanel(ss) {
         pop: { styles: STROKE_STYLES_CSS, style: borderStyle, styleId: 'ss-border-style', why: STROKE_POP_WHY.css },
         sides: { w: hasSides(ss.dataset) ? readSides(ss.dataset, borderWidth) : null, std: borderWidth, open: hasSides(ss.dataset), mixed: sidesMixed(ss.dataset, borderWidth) } }),   // 단계 4-2 □ 면별(CSS border-width 4값)   // 단계 3-1: «스타일» = ⫶ 팝오버(옛 id ss-border-style → 옛 change 배선 그대로) · 점(dotted) 유지
         { fold: compTabInScope(ss) ? 'open' : undefined   /* 현빈 13540 ⑨ 절 늘 펼침 */, headTools: strokeHeadToolsHTML({ prefix: 'ss-stroke', on: borderWidth > 0, fold: compTabInScope(ss) }) }),
+      sec('selection', _isGroupFrame ? window.textSelectionColors?.(ss, 'grp-txt')?.html || '' : ''),   // #421 ② 그룹 = 섹션 Selection Colors 한 벌(안 글 종류별 색 · 고치면 그 종류 글 전부)
       sec('effects', _fx.body, { fold: compTabInScope(ss) ? 'open' : undefined, id: _fx.id, headTools: _fx.headTools }),
       sec('special', isBuzzFrame(ss) ? buzzSectionHTML(ss) : '', { title: 'Buzz' }),
       sec('special', isBannerInner ? `<div data-own="special:Banner">
@@ -1170,6 +1171,7 @@ function _renderAutoPanel(ss) {
   };
   borderStyleEl.addEventListener('change', () => { applyBorder(); window.pushHistory?.(); window.scheduleAutoSave?.(); });
   /* 표준 Stroke 부품 배선 — 어댑터 = 위 applyBorder 그대로(저장 키 borderWidth·borderStyle·borderColor 무변) · 없음 = 굵기 0(칸 값은 그대로 → 다시 켜면 지난 굵기) */
+  if (_isGroupFrame) window.textSelectionColors?.(ss, 'grp-txt')?.wire();   // #421 ② 그룹 Selection Colors 배선(섹션과 한 벌)
   wireStrokeSection({ prefix: 'ss-stroke', alpha: borderAlpha, maxWidth: 20, widthId: 'ss-border-w-num', colorId: 'ss-border', onWidth: 1,
     adapter: { color: (c) => { _borderColor = c; applyBorder(); }, width: (v) => { _borderW = v; applyBorder(); }, commit: () => { window.pushHistory?.(); window.scheduleAutoSave?.(); },
       sides: { read: () => (hasSides(ss.dataset) ? readSides(ss.dataset, _borderW) : null), write: (o) => { writeSides(ss.dataset, o, _borderW); applyBorder(); }, std: () => _borderW } } });
