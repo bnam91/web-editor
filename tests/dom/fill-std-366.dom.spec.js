@@ -188,6 +188,7 @@ test.beforeAll(async ({ browser }) => {
   for (const st of STATES) {
     try {
       const o = await runState(old, st); const a = await runState(page, st);
+      c427Search(o);   // ★표 덧(#427 FNT3 · f9 34729c8cc · f4 ab3754309 · 탑 261220 · f3): 글꼴 고르개 찾기 칸 placeholder «폰트 검색...» → «Search fonts…» — 핀 쪽 그 속성만 옮김(글꼴 고르개 든 패널 전부)
       ROWS[st[0]] = { name: st[1], a, o, probe: FILL.includes(st[0]) ? await foldProbe(page, st[0]) : (ASSET.includes(st[0]) ? await assetProbe(page) : null) };
     } catch (e) { errs.push(st[0] + ' ' + st[1] + ': ' + String(e.message).slice(0, 200)); }
   }
@@ -296,6 +297,10 @@ const c206CardTypo = (pin, bad) => { if (pin.split(T206.old).length === 1 && pin
 /* ★표 덧(#409 · f4 0e0c8ba66 · f9 6e6ccee27 · 지디 «핀 표 덧 꼴» · f3 261220): 글꼴 고르개 빈 값 이름 «Default (system)» → «Default» — 10 txt-font-name · 31 cvb-title-font-name 핀 쪽 그 글만 옮김(그 밖 바이트 그대로)
    덤프 견줌(아이맥 ~/.gd-work/f3-0915-keep/g409/all.json · f9 bc0513c33) = 그 둘 + 59 sticker stk-xy-y(111↔223 · ×3 세 판 다 같음 = 흔들림 · 머지 탓 0)뿐 */
 const F409 = /(class="font-picker-current" id="(?:txt-font-name|cvb-title-font-name)">)Default \(system\)</;
+const P427 = ['class="font-picker-search"', 'placeholder="폰트 검색..."', 'placeholder="Search fonts…"'];
+for (const k of ['old', 'new']) T206[k] = T206[k].split(P427[1]).join(P427[2]);   // #206 덩이 고정물도 같은 placeholder 옮김(그 덩이 안 글꼴 고르개)
+const c427Search = (o) => { const f = (x) => (typeof x === 'string' && x.includes(P427[0]) ? x.split(P427[1]).join(P427[2]) : x);
+  for (const k of ['panel', 'outside']) o[k] = f(o[k]); if (Array.isArray(o.secs)) o.secs = o.secs.map(f); };
 const c409Default = (nn, pin) => (['10', '31'].includes(nn) ? pin.replace(F409, (m, h) => `${h}Default<`) : pin);   // 핀이 이미 «Default» 면 그대로
 const c5JokerRot = (pin, bad) => { if (pin.split(C5_ROT[0]).length === 1 && pin.split(C5_ROT[1]).length === 2) return pin;   // ★다시 핀 d1b34a78f — 핀이 이미 #176 readonly 꼴(한 번)이면 그대로 견줌
   const n = pin.split(C5_ROT[0]).length - 1; if (n !== 1) { bad.push(`56 C5 회전 짝 핀에 ${n} 번(1 이어야)`); return pin; } return pin.replace(C5_ROT[0], C5_ROT[1]); };
