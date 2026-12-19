@@ -293,6 +293,10 @@ const C5_ROT = ['disabled="" aria-disabled="true" title="이 블럭은 회전이
 const T206 = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'fixtures', 'fill-std-366-g2-31-206.json'), 'utf8'));
 const c206CardTypo = (pin, bad) => { if (pin.split(T206.old).length === 1 && pin.split(T206.new).length === 2) return pin;   // ★다시 핀 3c6840934 — 핀이 이미 #206 꼴(한 번)이면 그대로 견줌
   const n = pin.split(T206.old).length - 1; if (n !== 1) { bad.push(`31 #206 제목 줄 덩이 핀에 ${n} 번(1 이어야)`); return pin; } return pin.replace(T206.old, () => T206.new); };
+/* ★표 덧(#409 · f4 0e0c8ba66 · f9 6e6ccee27 · 지디 «핀 표 덧 꼴» · f3 261220): 글꼴 고르개 빈 값 이름 «Default (system)» → «Default» — 10 txt-font-name · 31 cvb-title-font-name 핀 쪽 그 글만 옮김(그 밖 바이트 그대로)
+   덤프 견줌(아이맥 ~/.gd-work/f3-0915-keep/g409/all.json · f9 bc0513c33) = 그 둘 + 59 sticker stk-xy-y(111↔223 · ×3 세 판 다 같음 = 흔들림 · 머지 탓 0)뿐 */
+const F409 = /(class="font-picker-current" id="(?:txt-font-name|cvb-title-font-name)">)Default \(system\)</;
+const c409Default = (nn, pin) => (['10', '31'].includes(nn) ? pin.replace(F409, (m, h) => `${h}Default<`) : pin);   // 핀이 이미 «Default» 면 그대로
 const c5JokerRot = (pin, bad) => { if (pin.split(C5_ROT[0]).length === 1 && pin.split(C5_ROT[1]).length === 2) return pin;   // ★다시 핀 d1b34a78f — 핀이 이미 #176 readonly 꼴(한 번)이면 그대로 견줌
   const n = pin.split(C5_ROT[0]).length - 1; if (n !== 1) { bad.push(`56 C5 회전 짝 핀에 ${n} 번(1 이어야)`); return pin; } return pin.replace(C5_ROT[0], C5_ROT[1]); };
 test('G2 기본 바이트 같음 — 범위 밖 · 409④ 셋 · Fill 없는 범위 = 패널 그대로 · 범위 Fill = Fill 절 밖 그대로', () => {
@@ -306,9 +310,9 @@ test('G2 기본 바이트 같음 — 범위 밖 · 409④ 셋 · Fill 없는 범
       if (d.bad.length) bad.push(`${nn} 12777 밖 절 ${d.bad[0]}`);
       if (JSON.stringify(d.used) !== JSON.stringify(ALIGN_ROW_0914[nn])) bad.push(`${nn} 정렬 줄 자리 바뀜 ${JSON.stringify(ALIGN_ROW_0914[nn])} 이어야 · 잰 값 ${JSON.stringify(d.used)}`);
     }
-    else if (CHG12777.includes(nn)) { if (r.a.secs.join('\n') !== r.o.secs.join('\n')) bad.push(`${nn} 12777 밖 절 ${at(r.a.secs.join('\n'), r.o.secs.join('\n'))}`); }
+    else if (CHG12777.includes(nn)) { const os = c409Default(nn, r.o.secs.join('\n')); if (r.a.secs.join('\n') !== os) bad.push(`${nn} 12777 밖 절 ${at(r.a.secs.join('\n'), os)}`); }   // #409 표 덧 = 10 글꼴 이름(위 c409Default)
     else if (FILL_SEC.includes(nn)) { if (r.a.outside !== r.o.outside) bad.push(`${nn} Fill 절 밖 ${at(r.a.outside, r.o.outside)}`); }
-    else { const o = nn === '56' ? c5JokerRot(r.o.panel, bad) : nn === '31' ? c206CardTypo(r.o.panel, bad) : r.o.panel; if (r.a.panel !== o) bad.push(`${nn} ${r.name} 패널 ${at(r.a.panel, o)}`); } }
+    else { const o = c409Default(nn, nn === '56' ? c5JokerRot(r.o.panel, bad) : nn === '31' ? c206CardTypo(r.o.panel, bad) : r.o.panel); if (r.a.panel !== o) bad.push(`${nn} ${r.name} 패널 ${at(r.a.panel, o)}`); } }
   bad.forEach((x) => console.log('  [G2] ' + x));
   expect(bad, '[지킴] 옵트인 밖 바이트').toEqual([]);
 });
