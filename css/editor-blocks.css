@@ -97,6 +97,10 @@
 .frame-block[data-text-frame]:has(.tb-dot) {
   overflow: visible;
 }
+/* 421 ① — ⌘G 그룹도 같은 뜻(그룹 위변 밖 점이 잘렸다 · 6×3) · 같은 자리·같은 명시도 ⇒ 둥근 그룹(아래 :140)·「Clip content」 켬(!important)은 계속 자른다 */
+.frame-block[data-group="true"]:has(.tb-dot) {
+  overflow: visible;
+}
 /* ★1012t1E2 — 범위 글로우(tb-glow)가 든 텍스트 프레임도 같은 까닭으로 안 자른다(빛이 글자 상자 밖 최대 28px 로 번진다).
    점 규칙과 같은 자리·같은 명시도 ⇒ 둥근 프레임·「내용 자르기」 켬은 계속 자른다. ⚠️잘림 자체는 안 쟀다. */
 .frame-block[data-text-frame]:has(.tb-glow) {
