@@ -4171,7 +4171,13 @@ function bindFrameDropZone(ss) {
     /* 76행 뒤(X4·X5 회귀 261127): 그룹 안 도형이 안 눌려(css t13B-03) 누름이 고른 그룹 상자에 닿는다 — 안에 «이미 고른» 프레임을 누른 것이면 바깥이 고름을 뺏지 않는다(FigCraft drag.rs:105-129 대상이 고름 안 = 고름 유지 · 끌기는 overlay-float 캡처 갈래) */
     const _selInside = e.target.closest('.frame-block.selected');
     if (_selInside && ss.contains(_selInside)) return;
-    if (!ss.classList.contains('selected') && !_gapAsSurface) _pickFrameOnPress(ss);
+    if (!ss.classList.contains('selected') && !_gapAsSurface) {
+      _pickFrameOnPress(ss);
+      /* #367·#397(지디 · 9470 ① 맨 바깥 고른 단위) — 고르자마자 안 자식이 눌리게 되어 네이티브 끌기가 «누른 점의 가장 가까운 draggable»(안 그리드 호스트 등 안 고른 프레임)에서 시작 → 그쪽이 취소해 아무것도 안 끌렸다.
+         이 누름 동안만 누른 점 밑 ss 안 draggable 을 끈다 ⇒ 끌기 = 방금 고른 ss 통째 · 누름 끝에 되켬 */
+      const _off = [...ss.querySelectorAll('[draggable="true"]')].filter((el) => { const r = el.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; });   // 누름 «안»엔 자식이 아직 안 눌려 elementFromPoint = ss — 자리로 고른다
+      if (_off.length) { _off.forEach((el) => el.setAttribute('draggable', 'false')); _onPressEnd(() => _off.forEach((el) => el.setAttribute('draggable', 'true'))); }
+    }
   });
 
   // 프레임 자체 hover → 레이어 패널 하이라이트

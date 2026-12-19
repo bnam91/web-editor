@@ -484,6 +484,8 @@ function bindEmptyRow(row) {
   row._dragBound = true;
   row.setAttribute('draggable', 'true');
   row.addEventListener('dragstart', e => {
+    /* #367 — draggable 은 «빈 row» 때 붙은 채 남는다 · 블럭을 품은 row 는 안쪽(칸 글 등)에서 시작한 끌기를 가로채지 않는다(그 끌기는 안 블럭 몫 · 지디 ⓑ) */
+    if (e.target !== row && row.querySelector('[id^="ss_"]')) { e.preventDefault(); return; }
     e.stopPropagation();
     _suppressDragSave();
     dragState.dragSrc = row;
@@ -494,7 +496,7 @@ function bindEmptyRow(row) {
     document.body.appendChild(ghost);
     e.dataTransfer.setDragImage(ghost, 0, 0);
     setTimeout(() => ghost.remove(), 0);
-    requestAnimationFrame(() => row.classList.add('dragging'));
+    requestAnimationFrame(() => { if (dragState.dragSrc === row) row.classList.add('dragging'); });   // #367 — dragend 가 먼저 왔으면 안 붙임(남는 .dragging 0)
   });
   row.addEventListener('dragend', () => {
     _resumeDragSave();
