@@ -11,7 +11,7 @@ const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() 
 const D = 80;
 /* v2(첫 판 261216 22시 · 시험 탓 둘 고침 · 단언 걷음 0): ① 섹션 바 = 고른 섹션에만 보임(css) → selectSection 뒤 .section-bottom-handle 상자 가운데를 끎
    ② selectBlock 은 프레임을 못 고름 → 패널 꼴(selected + _activeFrame + showFrameProperties) + showHandlesFor ③ Free/Stack 칩 = 탭 열어 보이게(frame-inner-valign-stack-6-1 reveal 꼴) */
-const frameSel = (page, id) => page.evaluate((i) => { const f = document.getElementById(i); window.deselectAll(); f.classList.add('selected'); window._activeFrame = f; window.showFrameProperties(f); window.showHandlesFor?.(f); }, id);
+const frameSel = (page, id) => page.evaluate((i) => { const f = document.getElementById(i); window.deselectAll(); f.classList.add('selected'); window._activeFrame = f; window.showFrameProperties(f); window.hideFrameHandles?.(); window.showFrameHandles?.(f); }, id);   /* v5: showHandlesFor = 블럭 손잡이 길(프레임 크기 손잡이 0) → 프레임 손잡이 = showFrameHandles(같은 프레임이면 그냥 돌아가니 먼저 hide) */
 async function clickChip(page, sel, what) {
   const vis = () => page.evaluate((s) => { const e = document.querySelector(s); return !!e && e.checkVisibility({ visibilityProperty: true }) && e.getBoundingClientRect().width > 0; }, sel);
   expect(await page.locator(sel).count(), `[차림:${what}] ${sel} 있음`).toBeGreaterThan(0);
@@ -20,10 +20,17 @@ async function clickChip(page, sel, what) {
   const l = page.locator(sel).first(); await l.scrollIntoViewIfNeeded({ timeout: 5000 }); await l.click(); await raf(page);
 }
 /* v4(261219 · train 3f73f59f1 바탕 ×1 [짝·전제] 빨 = 시험 탓): 섹션 바 = 경계 ±4 화면px 띠(253 ⑬) → sec-band-yield2b-253 G1 꼴 그대로(안 고른 채 · 위에서 여러 걸음 다가가 «경계 밖 2px» 에서 끎) */
+/* v6(261219 · s0fill 탐침 PROBE-248: «경계 밖 2px · 왼쪽 ¼» 점 = 판마다 섹션 띠 or 아래 섹션 갭 블럭 = 장면 흔들림): 띠에 다가가 .section-bottom-handle.sbh-show 뜸을 기다리고 · 누를 점 = 그 손잡이 rect 가운데 · [전제] 그 점 임자 = 그 손잡이(점 옮겨 맞추지 않음) */
 async function dragSecBar(page, secId, dy) {
   await page.evaluate((i) => { const s = document.getElementById(i); s.scrollIntoView({ block: 'center' }); window.deselectAll(); }, secId); await raf(page);
-  const p = await page.evaluate((i) => { const r = document.getElementById(i).getBoundingClientRect(); return { x: r.left + r.width / 4, y: r.bottom + 2 }; }, secId);
-  await page.mouse.move(p.x, p.y - 80); await raf(page); await page.mouse.move(p.x, p.y, { steps: 8 }); await raf(page);
+  const p0 = await page.evaluate((i) => { const r = document.getElementById(i).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.bottom + 2 }; }, secId);
+  await page.mouse.move(p0.x, p0.y - 80); await raf(page); await page.mouse.move(p0.x, p0.y, { steps: 8 }); await raf(page);
+  const sel = `#${secId} > .section-bottom-handle.sbh-show`;
+  await expect.poll(() => page.evaluate((s) => { const h = document.querySelector(s); return !!h && h.getBoundingClientRect().width > 0; }, sel), { message: '[짝·전제] 섹션 띠에 다가가면 아래 손잡이(.sbh-show) 뜸' }).toBe(true);
+  const p = await page.evaluate((s) => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, sel);
+  await page.mouse.move(p.x, p.y); await raf(page);
+  const who = await page.evaluate(([s, x, y]) => { const h = document.querySelector(s), e = document.elementFromPoint(x, y); return { ok: !!h && !!e && (e === h || h.contains(e)), at: e ? `${e.tagName}#${e.id}.${String(e.className).slice(0, 40)}` : null }; }, [sel, p.x, p.y]);
+  expect(who.ok, `[짝·전제] 누를 점 임자 = 섹션 아래 손잡이(지금 ${who.at})`).toBe(true);
   await page.mouse.down(); await page.mouse.move(p.x, p.y + dy, { steps: 10 }); await page.mouse.up(); await raf(page);
 }
 
