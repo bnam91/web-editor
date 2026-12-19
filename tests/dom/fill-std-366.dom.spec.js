@@ -95,6 +95,9 @@ async function runState(page, [nn, name, add, cls]) {   // comp-tab-scope runSta
   await page.evaluate(() => { window.deselectAll?.(); });
   if (add !== 'SPECIAL') {
     await page.evaluate(() => { window.addSection(); });
+    /* 굳힘(f3 261220 · 59 sticker 기본 y 111↔223 흔들림): 넣기 전 화면(굴림·새 섹션 자리·높이·창 높이·배율) 멎음 = rAF 셋 연달아 같음 — addStickerBlock 등은 «창 가운데» 자리를 잰다(sticker-block.js:908) · 단언·뜻 무변 */
+    await page.waitForFunction(() => { const w = document.getElementById('canvas-wrap'), s = [...document.querySelectorAll('#canvas .section-block')].pop();
+      const q = s?.getBoundingClientRect(), wq = w?.getBoundingClientRect(); const k = `${w?.scrollTop}|${Math.round(q?.top ?? 0)}|${Math.round(q?.height ?? 0)}|${Math.round(wq?.height ?? 0)}|${window.currentZoom}`; window.__f3n = window.__f3k === k ? (window.__f3n || 0) + 1 : 0; window.__f3k = k; return window.__f3n >= 3; }, null, { polling: 'raf', timeout: 10000 });
     await page.evaluate(() => { window.__ccBefore = new Set(document.querySelectorAll('*')); });
     await page.evaluate((a) => { (0, eval)(a); }, add);
     await page.waitForFunction((e) => (0, eval)(e).length > 0, newOf(cls), { timeout: 60000 });
@@ -310,6 +313,9 @@ const c428RefLabel = (nn, pin, now, bad) => { if (nn !== '75') return pin;
   for (const [k, old] of [[0, o[1]], [1, o[2]]]) for (const a of ['disabled']) if ((attr(old, a) === null) !== (attr(nb[k], a) === null)) bad.push(`75 #428 단추 ${k} ${a} 뜻 바뀜`);
   if (attr(o[1], 'title') === 'No linked reference images' && attr(nb[0], 'title') !== 'No linked reference images') bad.push('75 #428 흐린 까닭 title 바뀜');
   return pin.replace(OLD428, () => w[0]); };
+/* ★표 덧(#430 · f7 1cb07025f · 탑 261220 · f3): 31 card-cvb «Image ratio» 칸 인라인 font-size·height(var) 걷음(토큰 규칙 · 뜻 바뀜) — 핀 쪽 그 칸 style 만 옮김 */
+const F430 = /(id="cvb-img-ratio"[^>]*style="flex:1 1 0;min-width:0;)font-size:var\(--ui-fs-base\);height:var\(--ui-input-h\);"/;
+const c430Ratio = (nn, pin, bad) => { if (nn !== '31') return pin; if (!F430.test(pin)) { bad.push('31 #430 Image ratio 칸 옛 style 핀에 없음'); return pin; } return pin.replace(F430, (m, h) => `${h}"`); };
 const c409Default = (nn, pin) => (['10', '31'].includes(nn) ? pin.replace(F409, (m, h) => `${h}Default<`) : pin);   // 핀이 이미 «Default» 면 그대로
 const c5JokerRot = (pin, bad) => { if (pin.split(C5_ROT[0]).length === 1 && pin.split(C5_ROT[1]).length === 2) return pin;   // ★다시 핀 d1b34a78f — 핀이 이미 #176 readonly 꼴(한 번)이면 그대로 견줌
   const n = pin.split(C5_ROT[0]).length - 1; if (n !== 1) { bad.push(`56 C5 회전 짝 핀에 ${n} 번(1 이어야)`); return pin; } return pin.replace(C5_ROT[0], C5_ROT[1]); };
@@ -326,7 +332,7 @@ test('G2 기본 바이트 같음 — 범위 밖 · 409④ 셋 · Fill 없는 범
     }
     else if (CHG12777.includes(nn)) { const os = c409Default(nn, r.o.secs.join('\n')); if (r.a.secs.join('\n') !== os) bad.push(`${nn} 12777 밖 절 ${at(r.a.secs.join('\n'), os)}`); }   // #409 표 덧 = 10 글꼴 이름(위 c409Default)
     else if (FILL_SEC.includes(nn)) { if (r.a.outside !== r.o.outside) bad.push(`${nn} Fill 절 밖 ${at(r.a.outside, r.o.outside)}`); }
-    else { const o = c428RefLabel(nn, c409Default(nn, nn === '56' ? c5JokerRot(r.o.panel, bad) : nn === '31' ? c206CardTypo(r.o.panel, bad) : r.o.panel), r.a.panel, bad); if (r.a.panel !== o) bad.push(`${nn} ${r.name} 패널 ${at(r.a.panel, o)}`); } }
+    else { const o = c428RefLabel(nn, c430Ratio(nn, c409Default(nn, nn === '56' ? c5JokerRot(r.o.panel, bad) : nn === '31' ? c206CardTypo(r.o.panel, bad) : r.o.panel), bad), r.a.panel, bad); if (r.a.panel !== o) bad.push(`${nn} ${r.name} 패널 ${at(r.a.panel, o)}`); } }
   bad.forEach((x) => console.log('  [G2] ' + x));
   expect(bad, '[지킴] 옵트인 밖 바이트').toEqual([]);
 });

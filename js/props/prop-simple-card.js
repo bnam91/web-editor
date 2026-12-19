@@ -442,7 +442,7 @@ ${disclosureSectionHtml(`cvb-card-text-head-${i}`, `Text <span class="cvb-card-m
         w: { id: 'cvb-w', min: 100, max: 1200, value: w },
         h: { id: 'cvb-h', min: CVB_H_MIN, max: CVB_H_MAX, value: h } })}
       <div class="prop-row" style="gap:var(--ui-space-1_5);">
-        <span class="prop-label" title="Image : text">Image ratio</span><input type="text" class="prop-input" id="cvb-img-ratio" placeholder="1:1" title="Image : text — e.g. 1:2 → 33% · outside 20–90% snaps to the nearest end" aria-label="Image ratio" value="${imgRatio}:${100 - imgRatio}" style="flex:1 1 0;min-width:0;font-size:var(--ui-fs-base);height:var(--ui-input-h);">
+        <span class="prop-label" title="Image : text">Image ratio</span><input type="text" class="prop-input" id="cvb-img-ratio" placeholder="1:1" title="Image : text — e.g. 1:2 → 33% · outside 20–90% snaps to the nearest end" aria-label="Image ratio" value="${imgRatio}:${100 - imgRatio}" style="flex:1 1 0;min-width:0;">
       <button type="button" class="prop-icon-btn" data-part="end-slot" id="cvb-img-ratio-reset" title="Even split — image : text 50:50" aria-label="Even split — image : text 50:50">${RESET_ICON_SVG}</button>
       </div>` + (iconMode ? `
       ${layoutSlotNumberHTML({ id: 'cvb-icon-size-number', label: 'Icon size', value: iconScale, min: 10, max: 90 })}` : '')),

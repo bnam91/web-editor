@@ -809,6 +809,7 @@ function _onRadiusHandleMouseDown(e, ss, dir) {
   function onUp() {
     document.removeEventListener('mousemove', onMove);
     document.removeEventListener('mouseup', onUp);
+    { const _ct = document.getElementById('ss-clip-toggle'); if (_ct && ss.classList.contains('selected')) _ct.checked = clipsContent(ss); }   // 421 곁 — 반경 끌기 끝 = Clip 단추 그려진 값 다시 잼(고른 패널 열렸을 때만)
     /* ★끝 상태를 찍는다(기존 호출 유지). 시작 상태는 onMove 의 arm() 이 찍는다 —
        드래그는 «양쪽 끝»을 다 남겨야 어느 이웃 규약을 만나도 표본이 안 빈다(js/drag-history.js). */
     window.pushHistory?.();

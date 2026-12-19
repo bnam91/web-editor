@@ -43,7 +43,7 @@ for (const shape of ['circle', 'arc']) {
     expect([g0.pl, g0.pr], 'P 전제: 처음 좌우 padding 0').toEqual([0, 0]);
     /* ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음) — «좌우패딩» 줄(슬라이더＋숫자) → 표준 패딩 슬롯(작은 라벨 «Padding» · 좌우 칸 = 옛 id rdl-padx-number) */
     const num = await page.evaluate(() => {
-      const slot = [...document.querySelectorAll('#panel-right [data-part="layout"][data-slot="pad"]')].find((x) => x.querySelector('[data-field="layout-pad-x"] input[type=number]')?.getAttribute('aria-label') === 'Padding');   /* ★기대 바뀜(S1 덧 · KNOWN:20 · 지디 «Padding 라벨 혼자 줄 걷음»): 패딩 칸 위 보이는 라벨 «Padding» 걷음 · 이름 = input aria «Padding» */
+      const slot = [...document.querySelectorAll('#panel-right [data-part="layout"][data-slot="pad"]')].find((x) => x.querySelector('[data-field="layout-pad-x"] input[type=number]')?.getAttribute('aria-label') === 'Horizontal padding');   /* ★기대 바뀜(S1 덧 · KNOWN:20 · 지디 «Padding 라벨 혼자 줄 걷음»): 패딩 칸 위 보이는 라벨 «Padding» 걷음 · 이름 = input aria «Padding» · ★기대 바뀜(3215969ca _PAD_ARIA · 좌우 칸 aria «Horizontal padding» · 칸·id 그대로) */
       const n = slot?.querySelector('[data-field="layout-pad-x"] input[type=number]');
       if (!n || slot.querySelector('input[type=range]')) return null;
       return '#' + n.id;

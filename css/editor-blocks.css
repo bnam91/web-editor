@@ -145,6 +145,10 @@
 .frame-block[data-radius]:not([data-radius="0"]) {
   overflow: clip;
 }
+/* 421 곁(지디 ①) — 모서리 따로 둥근 ⌘G 그룹(키 없음)도 한 반경과 같게 자름 · 끔(false !important)이 이김 · 옛 문서 모서리 따로+키 없는 그룹 0(copy-t7·fixtures·templates) */
+.frame-block[data-group="true"]:is([data-radius-tl]:not([data-radius-tl="0"]), [data-radius-tr]:not([data-radius-tr="0"]), [data-radius-br]:not([data-radius-br="0"]), [data-radius-bl]:not([data-radius-bl="0"])) {
+  overflow: clip;
+}
 /* ★★2026-10-10 ★2차 — ★★자리와 ★선택자를 ★고쳤다. ★잰 값으로.
    ★★⑴ ★자리: ★위 ★모서리 규칙 ★★«뒤»로 옮겼다. ★명시도가 ★같아져(★속성/의사류 ★둘) ★★나중이 ★이긴다.
      ⛔앞으로 ★되돌리면 ★★둥근 프레임에서 ★「끌 때는 보인다」가 ★★빨강 없이 ★죽는다.
