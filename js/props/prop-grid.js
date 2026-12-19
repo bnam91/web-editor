@@ -382,7 +382,7 @@ function _grdGridHost(block) {
     maxLines: MAX_CELL_LINES,
     limitLabel: '셀당',
     noHitHint: '',   // ★0.9.12 t2-05 — 그리드는 안내 없음(현빈). 빈 값이면 절 통째로 안 그린다
-    head: (r, c, li) => (li === null ? `${r + 1}행 ${c + 1}열 · 빈 칸` : `${r + 1}행 ${c + 1}열 · ${li + 1}번째 줄`),
+    head: (r, c, li) => (li === null ? `Row ${r + 1} · Column ${c + 1} · Empty cell` : `Row ${r + 1} · Column ${c + 1} · Line ${li + 1}`),
     getLines: (r, c) => { try { return getGridModel(block).cells?.[r]?.[c]?.lines || []; } catch (_) { return []; } },
     commitLines: (r, c, lines, opts) => window.updateGridBlock?.(block.id, { patchCell: { r, c, lines } }, opts),
     patchLine: (r, c, li, fields) => window.updateGridBlock?.(block.id, { patchCell: { r, c, lineIndex: li, ...fields } }),
@@ -1600,13 +1600,13 @@ function _grdWireKindSelects(block, r, c, afterLi, host = null) {
  *    그 줄엔 타이포 필드가 뜻이 없다 — 옆 [↺ 기본] 단추가 그래서 disabled 다. 판정은
  *    이미 있던 gridLineHasText 하나로 가른다(새 판정을 만들지 않는다). */
 function _grdSummaryText(r, c, li, line, host = null) {
-  const head = host ? host.head(r, c, li) : `${r + 1}행 ${c + 1}열 · ${li + 1}번째 줄`;
+  const head = host ? host.head(r, c, li) : `Row ${r + 1} · Column ${c + 1} · Line ${li + 1}`;
   if (!gridLineHasText(line)) {
-    const kind = line.type === 'image' ? '그림 줄' : line.type === 'gap' ? '여백 줄' : `${line.type || 'body'} 줄`;
-    return `${head} — ${kind} · 타이포 없음`;
+    const t = line.type || 'body', kind = t === 'image' ? 'Image' : t === 'gap' ? 'Gap' : t.charAt(0).toUpperCase() + t.slice(1);
+    return `${head} — ${kind} line · no typography`;
   }
   const nSet = _GRD_TYPO_FIELDS.filter(k => _grdHas(line, k)).length;
-  return `${head} (${line.type || 'body'}) — 직접 지정 ${nSet} · 역할 기본 ${_GRD_TYPO_FIELDS.length - nSet}`;
+  return `${head} (${line.type || 'body'}) — ${nSet} overridden · ${_GRD_TYPO_FIELDS.length - nSet} from role`;
 }
 
 /* ══ 줄바(line bar) — 요약 + [종류▾] / [+ 줄 추가▾]·[줄 삭제]·[↺ 기본값으로] ══
@@ -2581,7 +2581,7 @@ function _grdCellParts(anyHit, block) {
      ★대신 「이 열에 기본값이 걸려 있나」를 «읽기 전용 한 줄»로 알려 준다 — 비웠는데 색이 남으면
        사용자는 「안 지워졌다」고 읽는다. 그게 왜 그런지 그 자리에서 말해 준다.
      ⛔「열 기본값 손잡이」는 이번에 안 만든다(별건 카드) — 여기선 사실만 적는다. */
-  let title = `칸 꾸미기 · ${r + 1}행 ${c + 1}열`;
+  let title = `Cell style · Row ${r + 1} · Column ${c + 1}`;
   /* 이 열에 기본값(꾸밈)이 하나라도 걸려 있나 — ⛔필드 이름을 손으로 세지 않는다.
      GRID_CELL_FIELDS(정본 명부)에서 내용(lines)과 열 전용(width)을 뺀 것이 곧 «칸 꾸밈»이다.
      ⇒ T-172(테두리) 같은 새 칸 필드가 명부에 생기면 이 줄이 «자동으로» 그것도 본다. */
@@ -2591,7 +2591,7 @@ function _grdCellParts(anyHit, block) {
     colHasDefault = [...GRID_CELL_FIELDS].some(k => k !== 'lines' && col[k] !== undefined && col[k] !== '');
   } catch (_) { colHasDefault = false; }
   /* ★U1(prop-hint ≤2) — 「이 열에 기본값이 걸려 있다 — 비워 두면 그 값이 보인다」 힌트 줄 대신 접기 제목이 말한다. */
-  if (colHasDefault) title += ' · 열 기본값 있음';
+  if (colHasDefault) title += ' · column default set';
   return {
     fill: `
       <div data-scope="cell" title="${title}">
@@ -3904,7 +3904,7 @@ function _grdLineSectionHtml(anyHit, block, host = null) {
   void r; void c;
   return `
     <div class="prop-section" data-scope="line"${open ? '' : ' style="padding-bottom:0;"'}>
-${_grdDisclosureHtml('grd-line-toggle', `줄 꾸미기 · ${(anyHit.np ? Number(anyHit.np.split('.')[1]) : li) + 1}번째 줄`, open)}
+${_grdDisclosureHtml('grd-line-toggle', `Line style · Line ${(anyHit.np ? Number(anyHit.np.split('.')[1]) : li) + 1}`, open)}
       <div id="grd-line-body" style="display:${open ? 'block' : 'none'};">
         <div class="prop-row">
           <span class="prop-label" title="이 줄의 종류를 바꾼다(글자 역할 · 아이콘 · 여백)">Row type</span>
