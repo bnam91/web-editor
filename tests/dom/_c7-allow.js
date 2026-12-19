@@ -388,7 +388,12 @@ ALLOW['31'].texts.push(
   ['id="cvb-imgbg-toggle">', 'id="cvb-imgbg-toggle" title="Image fills the card, label on top">', 's0fill 3fc7e8f9e(#205 · 현빈 15366 6-1)']);
 ALLOW['32'].subs = [DRAG('grb-item-gap-number-scrub', 'Gap'), DRAG('grb-seg-gap-number-scrub', '마디 간격')];
 ALLOW['36'].subs = [DRAG('chb-gap-scrub', 'Gap'), DRAG('chb-profile-gap-num-scrub', '프로필 간격'), DRAG('chb-profile-y-num-scrub', '프로필 위치')];
-ALLOW['43'].subs = [DRAG('cmp-ovl-num-scrub', '겹침'), DRAG('cmp-rowh-num-scrub', '행 높이'), DRAG('cmp-rowgap-num-scrub', 'Gap')];
+/* ★기대 바뀜(#416 · 지디 낱말 261220 · f9 51f852aff · 비교표 패널 영어) — 43 Layout 낱말: 끌기 title 둘 = 낱말까지 영어(31 꼴) · 숫자 칸 aria 둘 · 라벨 글 둘 · 그 밖 43 바이트 rest 'same' 그대로 */
+const W416 = 'f9 51f852aff(#416 · 지디 낱말 261220)';
+ALLOW['43'].subs = [['cmp-ovl-num-scrub', 'title', '겹침 — 좌우로 끌면 바뀐다', 'Overlap · drag to change', W416], ['cmp-rowh-num-scrub', 'title', '행 높이 — 좌우로 끌면 바뀐다', 'Row height · drag to change', W416], DRAG('cmp-rowgap-num-scrub', 'Gap'),
+  ['cmp-ovl-num', 'aria-label', '겹침', 'Overlap', W416], ['cmp-rowh-num', 'aria-label', '행 높이', 'Row height', W416]];
+ALLOW['43'].texts = [['<span class="prop-label">겹침</span>', '<span class="prop-label">Overlap</span>', W416], ['<span class="prop-label">행 높이</span>', '<span class="prop-label">Row height</span>', W416]];
+ALLOW['43'].why += ' · ' + W416;   // 라벨 셈은 texts 갈음 «뒤» 바탕으로 = labelsRemoved/Added 는 [] 그대로
 ALLOW['46'].subs = [DRAG('rdl-radius-number-scrub', '반지름'), DRAG('rdl-start-number-scrub', '시작 각도')];
 /* 29·37·55 옛 그리드 «모든 칸» 줄 라벨 + Grid picker 칸 이름 = P13 c36ed65dc 짧은 라벨(Horizontal·Vertical·Columns·Rows) — 옛 한글 허용 넷을 그 낱말로(칸 id·절·차례 무변) */
 for (const n of ['29', '37', '55']) { ALLOW[n].labelsAdded = ALLOW[n].labelsAdded.map((l) => ({ '가로 정렬 · 모든 칸': 'Horizontal', '세로 정렬 · 모든 칸': 'Vertical', '열': 'Columns', '행': 'Rows' }[l] || l)).sort(); ALLOW[n].why += ' · P13 c36ed65dc 짧은 라벨(c7 #5)'; }

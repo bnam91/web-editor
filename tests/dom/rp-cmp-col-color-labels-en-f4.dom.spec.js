@@ -3,7 +3,8 @@
  *   R2 그 색 줄들(.prop-color-row) 보이는 라벨 한글 0
  *   R3 #416 넓힘(지디) — 칼럼 이름 줄 «칼럼 N» → «Column N» · 헤더 색 «초기화» 단추 글 → «Reset»
  *   R4 #416 넓힘 — 블럭 고른 비교표 패널(Design·Component 두 탭) 보이는 글(라벨·단추 글) 한글 0 · title 은 #393 몫 단언 0
- *   R5 #416 낱말(지디 OK · f9 표) — 칸 고른 패널(글 칸 하나 · 그림 칸 하나 · 글+그림 두 칸) Design·Component 보이는 글 한글 0 + 대표 이름(Text color · Remove image · Fill/Fit)
+ *   R5 #416 낱말(지디 OK · f9 표) — 칸 고른 패널(글 칸 하나 · 그림 칸 하나 · 글+그림 두 칸) Design·Component 보이는 글 한글 0 + 대표 이름(Text color · Make text cell · Fill/Fit)
+ *   R6 #416 덧(탑 판 · 지디 (가)) — 비교 칸 우클릭 넷: 칸 그림 넣기 = Add image · 칸 그림 빼기 = Make text cell · 이미지 교체 = Replace image · 이미지 삭제 = Remove image(id 그대로)
  *   K  칸 id 그대로(cmp-c{i}HdBg·HdText·Bg·Text) — 낱말만 바뀜
  * title «헤더 색 초기화…» = #393 몫 → 단언 0. 바탕 train 365503f41: R1·R2 빨 · K 초. ⛔앱 손 0 */
 const { test, expect } = require('@playwright/test');
@@ -101,7 +102,14 @@ test('R5 #416 칸 고른 패널(글 칸 · 그림 칸 · 두 칸) 보이는 글 
   }
   expect([...new Set(all)], 'R5 ★칸 고른 패널 보이는 글 한글 0').toEqual([]);
   expect(names.textColor, 'R5 ★글 칸 글자색 라벨 = Text color').toBe('Text color');
-  expect(names.del, 'R5 ★그림 칸 «그림 빼기» = Remove image').toBe('Remove image');
+  expect(names.del, 'R5 ★그림 칸 하나 «그림 빼기» = Make text cell(지디 (가) 261220)').toBe('Make text cell');
   expect([...new Set(names.fit)].sort(), 'R5 ★맞춤 단추 = Fill · Fit').toEqual(['Fill', 'Fit']);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('R6 #416 비교 칸 우클릭 넷 = Add image · Make text cell · Replace image · Remove image(id 그대로)', async ({ page }) => {
+  const errs = await scene(page);
+  const m = await page.evaluate(() => Object.fromEntries(['bcm-cmp-img', 'bcm-cmp-text', 'bcm-cmp-img-replace', 'bcm-cmp-img-del'].map((id) => [id, document.getElementById(id)?.textContent.replace(/\s+/g, ' ').trim() ?? null])));
+  expect(m, 'R6 ★우클릭 메뉴 글').toEqual({ 'bcm-cmp-img': 'Add image', 'bcm-cmp-text': 'Make text cell', 'bcm-cmp-img-replace': 'Replace image', 'bcm-cmp-img-del': 'Remove image' });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
