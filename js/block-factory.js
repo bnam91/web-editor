@@ -347,7 +347,7 @@ function makeTableBlock() {
   tb.dataset.showOuterY = 'true';
   tb.dataset.outerWidth = '1';
   tb.dataset.rowH = '0';
-  tb.dataset.tablePadX = '0';
+  tb.dataset.tablePadX = '8';   // 377행 지디 (다) — 새 표 키 = 그려진 CSS .table-block 8px(칸·그림·키 한 값) · 옛 '0' 저장본 무변
   const _tblTok = (name, fallback) => {
     if (typeof getComputedStyle !== 'function') return fallback;
     const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -6516,6 +6516,17 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
       iconStickerItem.style.display = isIcon ? 'flex' : 'none';
     }
 
+    // 331행 모양 바꾸기(꼭짓점 편집) — 에셋·사각형 도형만(판정 = shape-quad.js shapeQuadTarget 한 자리)
+    const shapeEditItem = document.getElementById('bcm-shape-edit');
+    if (shapeEditItem) {
+      shapeEditItem.style.display = window.shapeQuadTarget?.(block) ? 'flex' : 'none';
+      const why = window.shapeQuadBlockedWhy?.(block) || '';   // 돌린 블럭 = 흐림 + 까닭(숨김 0 · 176 규약 · 스타일 붙여넣기와 같은 꼴)
+      shapeEditItem.setAttribute('aria-disabled', why ? 'true' : 'false');
+      shapeEditItem.style.opacity = why ? '0.4' : '';
+      shapeEditItem.style.cursor = why ? 'default' : '';
+      if (why) shapeEditItem.title = why; else shapeEditItem.removeAttribute('title');
+    }
+
     // #5-b: 테이블 바디셀 우클릭 → 셀 병합(사각 선택 2개+) / 병합 해제(병합셀 위)
     _targetCell = block.classList.contains('table-block')
       ? (e.target.closest && e.target.closest('.tb-table tbody td'))
@@ -6700,6 +6711,14 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
       block.closest('.section-block')?.classList.add('selected');
     }
     window.wrapSelectedBlocksInFrame?.();
+  });
+
+  document.getElementById('bcm-shape-edit')?.addEventListener('click', e => {
+    e.stopPropagation();
+    if (e.currentTarget.getAttribute('aria-disabled') === 'true') return;   // 흐린 줄 = 일 0(메뉴도 그대로 · 까닭은 title)
+    const block = _targetBlock;
+    closeMenu();
+    if (block?.isConnected) window.shapeQuadEnter?.(block);
   });
 
   document.getElementById('bcm-insert-gap')?.addEventListener('click', e => {

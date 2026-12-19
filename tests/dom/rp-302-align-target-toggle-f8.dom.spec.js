@@ -19,10 +19,15 @@ async function scene(page) {
     window.rebindAll?.(); window.deselectAll?.(); window.selectSection?.(document.getElementById('s302'));
     window.addFrameBlock?.();
     const f = [...document.querySelectorAll('#s302 .frame-block')].pop(); f.id = 'f302';
-    for (const t of ['하나', '둘']) { window.deselectAll(); f.classList.add('selected'); window._activeFrame = f; window.addTextBlock?.('body', { content: t }); }
+    /* 뜻 바뀜 까닭(261219 · 탑 · 9262fa57e·d1b34a78f 탐침): addTextBlock(_activeFrame=f) 은 글을 f 밖 제 글 래퍼에 넣음(두 커밋 다 f 안 0) → 새 글 래퍼를 f 안으로 옮겨 «글 둘 든 프레임»을 실제로 만든다 */
+    for (const t of ['하나', '둘']) { window.deselectAll(); f.classList.add('selected'); window._activeFrame = f;
+      const b0 = new Set(document.querySelectorAll('#s302 .text-block')); window.addTextBlock?.('body', { content: t });
+      const nt = [...document.querySelectorAll('#s302 .text-block')].find((e) => !b0.has(e)); if (nt && !f.contains(nt)) f.appendChild(nt.closest('[data-text-frame]') || nt); }
+    window.rebindAll?.({ preserveHistory: true });
     window._activeFrame = null; window.deselectAll(); f.classList.add('selected'); window._activeFrame = f; window.showFrameProperties(f);
   });
   await f2(page);
+  expect(await page.evaluate(() => document.querySelectorAll('#f302 .text-block').length), '[전제] 프레임 안 .text-block 2').toBe(2);
   await openPos(page);
   await f2(page);
   return errs;
