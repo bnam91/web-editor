@@ -50,7 +50,9 @@ async function scene(page, kind) {
     /* 스크래치 그림 — 섹션 오른쪽 화면 안 빈 데(차림 = 앱 함수 · 놓기는 진짜 끌기) */
     const sc = document.getElementById('canvas-scaler'), z = window._getScale?.() || (window.currentZoom || 100) / 100, Q = sc.getBoundingClientRect(), SR = S.getBoundingClientRect();
     const n0 = document.querySelectorAll('.scratch-item').length;
-    await window._scratchAddAndSave(PNG2, (SR.right + 40 - Q.left) / z, (gr.top - Q.top) / z, 120);
+    /* 장면 고침 8: 섹션 오른쪽 +40 이 오른쪽 패널 밑일 때 있음(진단 = 점 위 prop-icon-input) → 보이는 캔버스(canvas-wrap) 오른 끝 안으로 */
+    const W = document.getElementById('canvas-wrap').getBoundingClientRect(), ixL = Math.min(SR.right + 40, W.right - 150);
+    await window._scratchAddAndSave(PNG2, (ixL - Q.left) / z, (gr.top - Q.top) / z, 120);
     const it = [...document.querySelectorAll('.scratch-item')]; const item = it.length === n0 + 1 ? it[it.length - 1] : null;
     window.clearHistory?.(); window.pushHistory?.();
     /* 장면 고침 4: 스크래치 차림 뒤 자리 다시 맞춤(두 번) */
@@ -67,8 +69,8 @@ async function scene(page, kind) {
       n: document.querySelectorAll('#canvas .asset-block').length, src: O.querySelector('img')?.getAttribute('src') || null };
   }, { kind, PNG2 });
   expect(pre.missing, '[전제] 겹친 블럭 만들어짐').toBeUndefined();
-  expect({ item: pre.item, itemHit: pre.itemHit, onB: pre.onB, after: pre.after, topInG: pre.topInG },
-    `[전제] 스크래치 그림 누를 수 있음 · 점 = 겹친 ${kind} 가운데 · 칸 B 위 · 호스트 뒤 · 점 맨 위 = G 안(${pre.top}) · O ${pre.oCls} 부모 ${pre.oPar} · O ${pre.oR} · B ${pre.bR}`).toEqual({ item: true, itemHit: true, onB: true, after: true, topInG: true });
+  expect({ item: pre.item, onB: pre.onB, after: pre.after, topInG: pre.topInG },
+    `[전제] 스크래치 그림 누를 수 있음 · 점 = 겹친 ${kind} 가운데 · 칸 B 위 · 호스트 뒤 · 점 맨 위 = G 안(${pre.top}) · O ${pre.oCls} 부모 ${pre.oPar} · O ${pre.oR} · B ${pre.bR}`).toEqual({ item: true, onB: true, after: true, topInG: true });
   await settle(page);
   /* 장면 고침 5(ng-351b R3 장면 고침 3 과 같은 까닭: settle 사이 그림이 움직여 놓는 점이 칸 B·O 밖) — settle 뒤 다시 칸 B 가운데로 맞추고 점을 그때 셈 · [전제] 다시 */
   const at = await page.evaluate(({ oid, bid, gid }) => { const O = document.getElementById(oid), B = document.getElementById(bid), G = document.getElementById(gid);
@@ -76,14 +78,18 @@ async function scene(page, kind) {
       O.style.left = Math.round((parseFloat(O.style.left) || 0) + (b2.left + b2.width / 2) - (o.left + o.width / 2)) + 'px';
       O.style.top = Math.round((parseFloat(O.style.top) || 0) + (b2.top + b2.height / 2) - (o.top + o.height / 2)) + 'px'; }
     const r = O.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, rb = B.getBoundingClientRect(), top = document.elementFromPoint(x, y);
-    return { x, y, onB: x > rb.left && x < rb.right && y > rb.top && y < rb.bottom, topInG: !!(top && G.contains(top)) }; }, pre);
-  expect({ onB: at.onB, topInG: at.topInG }, '[전제] settle 뒤 놓는 점 = 칸 B 위 · 맨 위 = G 안').toEqual({ onB: true, topInG: true });
-  return { errs, ...pre, x: at.x, y: at.y };
+    const it = [...document.querySelectorAll('.scratch-item')].pop(), ir = it?.getBoundingClientRect(), ix = ir ? ir.left + ir.width / 2 : 0, iy = ir ? ir.top + ir.height / 2 : 0, ih = it ? document.elementFromPoint(ix, iy) : null;
+    return { x, y, ix, iy, ir: ir ? [ir.left, ir.top, ir.width, ir.height].map(Math.round) : null, ih: ih ? (String(ih.className).split(' ')[0] + '#' + ih.id) : null, vw: innerWidth, vh: innerHeight, itemHit: !!(ih && it.contains(ih)), onB: x > rb.left && x < rb.right && y > rb.top && y < rb.bottom, topInG: !!(top && G.contains(top)) }; }, pre);
+  /* 장면 고침 7: 스크래치 그림 누름 [전제] = settle 뒤로 옮김(차림 바로 뒤엔 아직 안 그려진 때 있음 · K1 3번 중 1) */
+  expect({ itemHit: at.itemHit, onB: at.onB, topInG: at.topInG }, `[전제] settle 뒤 스크래치 그림 누를 수 있음(그림 ${at.ir} · 점 위 ${at.ih} · 뷰 ${at.vw}×${at.vh}) · 놓는 점 = 칸 B 위 · 맨 위 = G 안`).toEqual({ itemHit: true, onB: true, topInG: true });
+  return { errs, ...pre, x: at.x, y: at.y, ix: at.ix, iy: at.iy };
 }
 async function realDrop(page, s) {
   await page.mouse.move(s.ix, s.iy); await page.mouse.down();
   await page.mouse.move(s.ix - 10, s.iy + 6, { steps: 3 });
   await page.mouse.move(s.x, s.y, { steps: 20 }); await page.mouse.move(s.x + 1, s.y);
+  /* 장면 고침 6: 끌기 놓기는 «같은 타깃 위 머묾(아밍)» 뒤에만 커밋 — 빠른 끌기는 아밍 전 놓아 새 에셋 0(R1 3번 중 1 · 진단: 놓기 전 결정 = insert) → 가이드 뜰 때까지 기다린 뒤 놓음(고정 대기 0) */
+  await expect.poll(() => page.evaluate(() => !!document.querySelector('.sp2c-insert-indicator, .sp2c-replace-target, .sp2c-section-target')), { message: '[전제] 놓기 전 가이드 뜸(아밍)', timeout: 5000 }).toBe(true);
   await page.mouse.up();
 }
 const newAssets = (page, s) => page.evaluate(({ gid, bid, sid, oid }) => {
