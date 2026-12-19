@@ -126,8 +126,11 @@ async function drag120(page, p, dy = 120) {
   return { grabbed, left };
 }
 const { waitStableRect } = require('./_root-harness.js');
-async function pointF(page, s) {
-  await waitStableRect(page, '#t367');   // 점 잴 때 글 자리 굳음(F3-R2 첫 판 = 점이 글 밖 · 자리 덜 섬)
+/* 굴림 없는 자리 굳음 — rect 두 프레임 같을 때까지(waitStableRect 는 가운데로 굴려 앞서 맞춘 화면을 되돌림) */
+const stillRect = (page, sel) => expect.poll(() => page.evaluate(async (sel) => { const q = () => JSON.stringify(document.querySelector(sel)?.getBoundingClientRect()); const a = q();
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return a === q(); }, sel), { timeout: 3000 }).toBe(true);
+async function pointF(page, s, { noScroll = false } = {}) {
+  if (noScroll) await stillRect(page, '#t367'); else await waitStableRect(page, '#t367');   // 점 잴 때 글 자리 굳음(F3-R2 첫 판 = 점이 글 밖 · 자리 덜 섬)
   const p = await ptText(page);
   const top = await page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y), t = document.getElementById('t367'), r = t.getBoundingClientRect();
     return { inText: x > r.left && x < r.right && y > r.top && y < r.bottom, top: e && t.contains(e) ? 'TEXT' : e ? (e.id || String(e.className).split(' ')[0]) : 'none' }; }, p);
@@ -142,8 +145,17 @@ test.describe('F3 row(draggable) > 프레임 > 그리드', () => {
       const kids = [...P.children]; const u = kids.find((k) => k.contains(fr)), w = kids.find((k) => k.contains(b)); return kids.filter((k) => k === u || k === w).map((k) => (k === u ? 'unit' : 'below')).join('>'); }, s.frame);
     const o0 = await order();
     expect(o0, '[전제] 처음 차례 = (row>)프레임 > 아래 글').toBe('unit>below');
-    const { p, top } = await pointF(page, s);
-    const ty = await page.evaluate(() => Math.round(document.getElementById('tBelow367').getBoundingClientRect().bottom + 12));
+    /* 놓는 점 = 놓을 자리 블럭(아래 글) rect 아래쪽 · 창 안 [전제](옛 ty = bottom+12 가 창 밖 1256 > 1100 → drop 0 헛빨 · s0pos 0a07ffb9a 판) — 아래 글을 창 안으로 굴린 뒤 누르기 직전 두 점 다시 셈 */
+    /* 누를 글을 창 25% 높이로 — 실제 굴림 그릇(overflow auto/scroll 조상)을 잰 만큼 굴림(scrollIntoView end 는 창보다 큰 그릇 밑에 맞춰 창 밖 · 앞 판 y 1153~1508) */
+    await page.evaluate((([press, drop]) => { const P = document.querySelector(press), D = document.querySelector(drop); let c = D.parentElement;
+  while (c && !(c.scrollHeight > c.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(c).overflowY))) c = c.parentElement;
+  const dy = P.getBoundingClientRect().top - window.innerHeight * 0.25; if (c) c.scrollTop += dy; else window.scrollBy(0, dy); return c ? c.id || c.className.split(' ')[0] : 'window'; }), ['#t367', '#tBelow367']); await stillRect(page, '#tBelow367');
+    const { p, top } = await pointF(page, s, { noScroll: true });
+    expect(p[1] > 0 && p[1] < (await page.evaluate(() => window.innerHeight)), `[전제] 누르는 점 창 안(y ${p[1]})`).toBe(true);
+    const d = await page.evaluate((x) => { const r = document.getElementById('tBelow367').getBoundingClientRect(); const y = Math.round(r.top + r.height * 0.75), e = document.elementFromPoint(x, y);
+      return { y, inView: y > 0 && y < window.innerHeight, own: !!e?.closest('#tBelow367'), who: e ? String(e.id || e.className).slice(0, 40) : null }; }, p[0]);
+    expect({ inView: d.inView, own: d.own }, `[전제] 놓는 점 = 아래 글 안 · 창 안(y ${d.y} · 임자 ${d.who})`).toEqual({ inView: true, own: true });
+    const ty = d.y;
     const r = await drag120(page, p, ty - p[1]);
     const o1 = await order(); console.log('#367 F3-R1', JSON.stringify({ top, ...r, o0, o1 }));
     expect({ grabbed: r.grabbed, rowDragging: r.grabbed.includes('outer:row'), moved: o1 !== o0 }, `★F3-R1 점 맨 위 ${top} · 차례 ${o0} → ${o1}`).toEqual({ grabbed: ['outer:frame'], rowDragging: false, moved: true });
