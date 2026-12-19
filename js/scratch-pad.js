@@ -1506,9 +1506,9 @@ function _createItem(src, x, y, w = 220, idArg, gArg, linkDyArg, fxArg, ocrArg) 
       else console.warn('[scratch] E95 restore fallback — geomBefore 에 id 없음, 지금 자리로 되살림:', item.id);
       // 이미지 자연 비율 (insert/append 케이스용)
       const imgEl = item.el.querySelector('img');
-      if (imgEl && !imgEl.naturalWidth) await new Promise((res) => { imgEl.addEventListener('load', res, { once: true }); imgEl.addEventListener('error', res, { once: true }); setTimeout(res, 3000); });   // shortcut: 3초 넘게 안 뜨면 옛 꼴(기본 높이)로 놓음, 느린 망 신고 오면 놓은 뒤 다시 가운데로 · decode()·complete 는 붙잡힌 주소에서 «다 됨»처럼 굴었다(R13 진단 complete true · nw 0)   // #245 첫 놓기(미카사3) — 막 보낸 장은 그림 풀기 전이라 0 → 받는 쪽이 기본 높이로 가운데를 셌다(세로 −102)
-      const natW = imgEl?.naturalWidth || 0;
-      const natH = imgEl?.naturalHeight || 0;
+      let natW = imgEl?.naturalWidth || 0;
+      let natH = imgEl?.naturalHeight || 0;
+      if (!natW && item.src) ({ w: natW, h: natH } = await _imgNatSize(item.src));   // #245 첫 놓기(미카사3 · R13) — 장 img 가 아직(또는 못) 풀렸으면 받는 쪽이 기본 높이로 가운데를 셌다(세로 −102) → 장 주소에서 직접 잰다(장 img 의 complete·decode·load 는 믿을 수 없었다)
 
       /* t13A-04 — 스크래치 «펜 항목»(SVG 안 data-goditor-pen · pen-tool 섹션 밖 그리기)을 섹션에 놓으면 그림 에셋이 아니라
          펜 벡터(penNodes 그대로 · 떠 있음 · 놓은 자리 = 그 장의 왼위)로. 이력·스크래치 되살림은 아래 committed 길 그대로(한 칸). */
