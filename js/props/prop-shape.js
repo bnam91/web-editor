@@ -170,7 +170,7 @@ export function showShapeProperties(block) {
   const floatPosEl     = posElOf(block);
   const isFloatOverlay = floatPosEl?.dataset.overlayBlock === 'true';
   /* QA ④ c11 — Offset «새 도형 만들기» = 떠 있는 도형만(js/offset-path.js _isPositioned 와 같은 판정 · 같은 까닭 글) · 흐름 안 = 흐림+까닭(누른 뒤 알림만 → 누르기 전 title) */
-  const _offsetWhy = window.offsetPathWhy ? window.offsetPathWhy(block) : ((isFloatOverlay || (floatPosEl?.parentElement?.matches?.('.frame-block[data-free-layout="true"]') && getComputedStyle(floatPosEl).position === 'absolute')) ? '' : '흐름 안 도형이에요 — 먼저 Ignore Auto Layout 으로 띄운 뒤 다시 해 주세요');   // #259 — 흐름 직속 도형도 됨(offset-path.js 한 판정)
+  const _offsetWhy = window.offsetPathWhy ? window.offsetPathWhy(block) : ((isFloatOverlay || (floatPosEl?.parentElement?.matches?.('.frame-block[data-free-layout="true"]') && getComputedStyle(floatPosEl).position === 'absolute')) ? '' : "This shape is in auto layout — use Ignore Auto Layout first");   // #259 — 흐름 직속 도형도 됨(offset-path.js 한 판정)
 
   /* ★Effects 절 — 효과 목록 그리개(js/effects-registry.js)는 한 벌. 틀 절의 몸통(카드 목록)·머리 손잡이(추가 목록)로 받는다. */
   /* ★A5(현빈 261124 7-4) — 옛 Appearance 절의 «가림막»(블러로 가리기·방식·강도) 마크업을 Effects 절 맨 앞으로 그대로 옮긴다(id·키·배선 무변) */
@@ -306,11 +306,11 @@ export function showShapeProperties(block) {
       /* ★0.9.13 77 t13B-04 Offset Path 1차(현빈 261119 ⓑ 일러 꼴 · 지디 261125 R2·R3) — 사각·원(#259 별·다각형 = 제 윤곽) · 거리(±px · 음수 = 안쪽) · 모서리 Round/Miter · «만들기» = 새 도형(원본 무변 · 한 층 아래) · 몸 = js/offset-path.js */
       sec('special', /^(rectangle|ellipse|star|polygon)$/.test(shapeType) && !isRedact ? `
         <div class="prop-row">
-          <span class="prop-label">거리</span>
-          <input type="number" class="prop-number" id="shape-offset-d" value="10" step="1" min="-500" max="500" aria-label="Offset 거리(px · 음수 = 안쪽)" title="px · 음수 = 안쪽">
-          <select class="prop-select" id="shape-offset-join" aria-label="모서리"${shapeType === 'ellipse' ? ' disabled title="원은 모서리 종류가 없어요"' : ''}><option value="round">Round</option><option value="miter" selected>Miter</option></select>
+          <span class="prop-label">Distance</span>
+          <input type="number" class="prop-number" id="shape-offset-d" value="10" step="1" min="-500" max="500" aria-label="Offset distance (px · negative = inside)" title="Distance (px · negative = inside)">
+          <select class="prop-select" id="shape-offset-join" aria-label="Join"${shapeType === 'ellipse' ? ' aria-disabled="true" title="Circles have no corners"' : ''}><option value="round">Round</option><option value="miter" selected>Miter</option></select>
         </div>
-        <div class="prop-row"><button type="button" class="prop-btn" id="shape-offset-apply" style="width:100%"${_offsetWhy ? ` disabled aria-disabled="true" title="${_offsetWhy}"` : ' title="원본은 그대로 두고 그 둘레(또는 안쪽)에 새 도형을 만들어요"'}>새 도형 만들기</button></div>` : '', { title: 'Offset Path' }),
+        <div class="prop-row"><button type="button" class="prop-btn" id="shape-offset-apply" style="width:100%"${_offsetWhy ? ` disabled aria-disabled="true" title="${_offsetWhy}"` : ' title="Create shape"'}>Create shape</button></div>` : '', { title: 'Offset Path' }),
     ],
   });
   /* 막 생긴 «추가 줄»이 Fill 절에 떨어지면(별 하나 고름 → 「N번 별」 색 · 별점 켬 → 두 색 · 원 2개 이상 → 원마다 색) 접혀 있던 Fill 을 연다.
