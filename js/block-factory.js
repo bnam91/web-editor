@@ -6558,7 +6558,7 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
     if (memoItem) {
       memoItem.style.display = isMemoHost ? 'flex' : 'none';
       const lbl = document.getElementById('bcm-img-memo-label');
-      if (lbl) lbl.textContent = hasMemo ? '메모 고치기' : '이미지 메모 적기';
+      if (lbl) lbl.textContent = hasMemo ? 'Edit memo' : 'Add image memo';
     }
     if (memoDelItem) memoDelItem.style.display = hasMemo ? 'flex' : 'none';
 
@@ -6580,7 +6580,7 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
           const m = window.getGridModel?.(block);
           const last = !m || (row ? m.rows.length : m.cols.length) <= 1;
           const lbl = document.getElementById('bcm-grid-band-del-label');
-          if (lbl) lbl.textContent = row ? `행 ${window.gridRowLabel?.(_targetGridBand.i)} 삭제` : `열 ${window.gridColLabel?.(_targetGridBand.i)} 삭제`;
+          if (lbl) lbl.textContent = row ? `Delete row ${window.gridRowLabel?.(_targetGridBand.i)}` : `Delete column ${window.gridColLabel?.(_targetGridBand.i)}`;
           it.setAttribute('aria-disabled', last ? 'true' : 'false');
           it.style.opacity = last ? '0.4' : '';
           it.style.cursor = last ? 'default' : '';
@@ -6593,7 +6593,7 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
       const tb = block.classList.contains('table-block') ? e.target?.closest?.('.grd-headband[data-tbl-for]') : null;
       _targetTblBand = tb ? { axis: tb.dataset.axis, i: Number(tb.dataset.i) } : (block.classList.contains('table-block') ? (window.tblPickedBand?.(block) || null) : null);
       const col = _targetTblBand?.axis === 'col';
-      [['bcm-tbl-ins-before', col ? '왼쪽에 열 넣기' : '위에 행 넣기'], ['bcm-tbl-ins-after', col ? '오른쪽에 열 넣기' : '아래에 행 넣기']].forEach(([id, t]) => {
+      [['bcm-tbl-ins-before', col ? 'Insert column left' : 'Insert row above'], ['bcm-tbl-ins-after', col ? 'Insert column right' : 'Insert row below']].forEach(([id, t]) => {
         const it = document.getElementById(id);
         if (!it) return;
         it.style.display = _targetTblBand ? 'flex' : 'none';
@@ -6609,7 +6609,7 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
     if (gridImgItem) {
       gridImgItem.style.display = _targetGridAddr ? 'flex' : 'none';
       if (_targetGridAddr && gridImgLabel) {
-        gridImgLabel.textContent = _gridImgLineHit(_targetGridAddr) ? '이미지 교체' : '이미지 추가';
+        gridImgLabel.textContent = _gridImgLineHit(_targetGridAddr) ? 'Replace image' : 'Add image';
       }
     }
     if (gridImgDelItem) {
@@ -6642,7 +6642,7 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
       gridImgCircleItem.style.display = _targetGridAddr ? 'flex' : 'none';
       const lbl = document.getElementById('bcm-grid-img-circle-label');
       const ln = _targetGridAddr ? _gridLineAt(block, _targetGridAddr) : null;
-      if (lbl) lbl.textContent = ln?.type === 'image' ? (ln.imgShape === 'circle' ? '사각으로 바꾸기' : '원형으로 바꾸기') : '원형 이미지 추가';
+      if (lbl) lbl.textContent = ln?.type === 'image' ? (ln.imgShape === 'circle' ? 'Make square' : 'Make circle') : 'Add circle image';
     }
 
     /* ★비교 셀의 «칸 종류» (현빈 2026-10-08) — 그리드가 `_targetGridAddr` 하나로 네 항목을 가르는 ★그 꼴.
