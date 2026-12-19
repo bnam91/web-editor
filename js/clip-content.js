@@ -187,7 +187,8 @@ if (typeof window !== 'undefined') {
   window.applyIcbClip = applyIcbClip;
   window.clipsContent = clipsContent;
   window.clipFamily = clipFamily;
-  window.clipsContentFor = clipsContentFor;   /* ★그리드 렌더러가 ★import 없이 부른다(유닛 하네스 19벌이 grid-block 사본을 tmpdir 로 옮긴다) */
+  window.clipsContentFor = clipsContentFor;
+  window.clipKeyOn = clipKeyOn;   /* 110 — Figma 내보내기(export-figma-json.js)가 켬 칸을 묻는다 */   /* ★그리드 렌더러가 ★import 없이 부른다(유닛 하네스 19벌이 grid-block 사본을 tmpdir 로 옮긴다) */
   window.applyAssetClip = applyAssetClip;
   window.CLIP_DEFAULTS = CLIP_DEFAULTS;
 }

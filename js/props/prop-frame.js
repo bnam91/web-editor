@@ -1364,7 +1364,7 @@ function _renderAutoPanel(ss) {
        ★판정:     ★★`js/clip-content.js` ★`clipsContent` (★계열 기본값 ＋ ★속성이 ★있을 때만 ★이긴다)
                   — ★셋이 ★한 쌍이다. ★★2026-10-10 ㈄ 에 ★`frame-geometry.js` ★`frameClipsPaint` 를 ★거기로 ★합쳤다. */
     if (e.target.checked) ss.dataset.clipContent = 'true';
-    else if (_gridCellPanel) ss.removeAttribute('data-clip-content');   /* 110(지디) — 칸 끔 = 키 지움(끔 = 처음 바이트 · 기본 안 자름+줄임) */
+    else if (_gridCellPanel) { if (ss.dataset.gfCell) ss.dataset.clipContent = 'false'; else ss.removeAttribute('data-clip-content'); }   /* 110(지디 · 샤샤 #9) — 칸 끔 = 켜기 전 값: 옛→새 바꾼 칸(gfCell 표식 · frame-grid-convert.js 가 'false' 와 같이 씀) = 'false' · 새 칸 = 키 지움 */
     else ss.dataset.clipContent = 'false';
     window.pushHistory?.('프레임 내용 자르기');
     window.scheduleAutoSave?.();
