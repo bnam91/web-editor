@@ -861,7 +861,10 @@ function _settleFlowTextFrame(tf, block) {
 export function syncSelectedSectionTo(el) {
   const sec = el?.isConnected && el.closest('.section-block');
   if (!sec || !(el.classList.contains('selected') || el.querySelector('.selected'))) return;
-  document.querySelectorAll('#canvas .section-block.selected').forEach((s) => { if (s !== sec && !s.querySelector('.selected')) { s.classList.remove('selected', 'multi-selected'); window.multiSel?.sections?.delete(s); } });   // 네갭 짚음 — 섹션 섞임 고름(multiSel) 모델도 같이
+  // #418 ③(지디 (가)) — 섹션 바뀔 때만 class 손(옛 섹션에 남은 표시가 있을 때) · 같은 섹션 안 놓기 = 손 0(섹션 서브트리 스타일 패스 0 · p15 P2)
+  const stale = [...document.querySelectorAll('#canvas .section-block.selected')].filter((s) => s !== sec && !s.querySelector('.selected'));
+  if (!stale.length) return;
+  stale.forEach((s) => { s.classList.remove('selected', 'multi-selected'); window.multiSel?.sections?.delete(s); });   // 네갭 짚음 — 섹션 섞임 고름(multiSel) 모델도 같이
   sec.classList.add('selected');
 }
 if (typeof window !== 'undefined') window.syncSelectedSectionTo = syncSelectedSectionTo;

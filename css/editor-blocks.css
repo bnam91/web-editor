@@ -217,6 +217,10 @@
   position: relative;
   z-index: var(--flz, auto) !important;
 }
+/* 297행 T5-15628-11 — 그라데이션(섹션 직속 · 인라인 z 2) 층 둘. 키 없는 옛 문서 = 그대로 z 2(열기만으로 바뀜 0).
+   ⌘[ 로 본문 앞에 놓인 것(data-grad-under) = z 0 → DOM 뒤 본문의 relative 블럭(에셋·행 · z auto)이 위 · ⌘] 맨 앞에서 떠 있는 것 위 = 371 닻 층(--flz · overlay-float.js applySectionLayers) */
+.section-block > .gradient-block[data-grad-under] { z-index: 0 !important; }
+.section-block > .gradient-block[data-z-layer] { z-index: var(--flz, 2) !important; }
 /* ★프라이버시 — «가림막 오버레이»는 다른 오버레이보다 한 층 위다 (2026-09-20, int/0920b QA 반영).
    위 규칙이 «오버레이 전부»를 80 한 층에 모아 놓아서, 같은 층 안에서는 «나중에 띄운 것»
    (=섹션 직속 마지막 자식)이 무조건 이긴다. T-052 로 가림막 도형도 띄울 수 있게 되면서
@@ -4897,6 +4901,13 @@ html.tgs-selecting .tgs:focus-within {
 .section-block[data-overflow-visible="true"] > [data-overlay-block="true"] {
   clip-path: none;
 }
+/* 299행 T5-15628-13 — 글 편집(더블클릭) 동안만 잘린 부분도 보임 · 끝나면 다시 잘림(--sec-clip 값 손 0 · 위 묶음 바이트 손 0 = grad-sec-clip-rail ㉡3) */
+.section-block > [data-overlay-block="true"].editing,
+.section-block > [data-overlay-block="true"]:has(.editing) { clip-path: none; }
+/* 299행 — 섹션은 저마다 z 2 쌓임맥락이라 아래 이웃 섹션이 밖으로 나간 글을 덮는다 ⇒ 편집 동안만 그 섹션 한 칸 위로(슬라이드 펼침 :1768 과 같은 꼴) */
+/*   ⛔:has 안에 :has 0(규격) — 두 갈래로 적는다(틀 자신이 편집 · 틀 안 글이 편집) */
+.section-block:has(> [data-overlay-block="true"].editing),
+.section-block:has(> [data-overlay-block="true"] .editing) { z-index: 3; }
 /* ★오버레이(js/overlay-float.js, dataset.overlayBlock="true") — 현빈 261123 뒤집음: 09-20 「오버레이는 화면에선 섹션 밖까지 나가도 된다」(5c6888d) → «섹션 밖 보이기» 꺼짐(= Clip content 켬)이면
    편집 캔버스에서도 자른다(Figma «Clip content»와 같게 · 스펙 handoff/SPEC-section-clip-like-figma-261123.md 결정 로그 ①) — 위 크롭 묶음·해제 묶음에 넣었다.
    내보내기는 토글과 상관없이 늘 섹션 크기(결정 ② · 09-20 의 «PNG 는 섹션 크기»는 그대로 산다).

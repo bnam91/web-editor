@@ -116,8 +116,8 @@ test('FD3 같은 프레임 안 옛 흐름 row 의 블럭을 HTML5 로 다시 놓
     const fr = document.getElementById(ids.fr);
     fr.insertAdjacentHTML('beforeend', '<div class="row" id="fdOldRow" style="height:60px"><div class="gap-block" id="fdOldGap" data-type="gap" style="height:60px"></div></div>');
     window.rebindAll?.(); window.deselectAll?.(); window._activeFrame = null;
-    window.__fd3 = { ds: [], drop: 0 };
-    document.addEventListener('dragstart', e => window.__fd3.ds.push(e.target.id || ''), true);
+    window.__fd3 = { ds: [], prev: [], drop: 0 };
+    document.addEventListener('dragstart', e => { window.__fd3.ds.push(e.target.id || ''); setTimeout(() => window.__fd3.prev.push(e.defaultPrevented), 0); }, true);   // prev = 모든 capture 처리 뒤 막힘 여부
     fr.addEventListener('drop', () => { window.__fd3.drop++; }, true);
     const r = document.getElementById('fdOldRow');
     return { flow: r.style.position !== 'absolute', parentIsFrame: r.parentElement === fr };
@@ -128,13 +128,20 @@ test('FD3 같은 프레임 안 옛 흐름 row 의 블럭을 HTML5 로 다시 놓
   /* B안(현빈 261107): 안 들어간 프레임의 자식 누름은 프레임째 끌기다(옛: 누르는 순간 프레임이 골라져 덮개가 풀리며 블럭 HTML5 가 났다) — 먼저 더블클릭으로 들어가 그 블럭을 고른다 */
   await page.mouse.dblclick(g.x, g.y);
   await expect.poll(() => page.evaluate(() => document.getElementById('fdOldGap').classList.contains('selected')), { message: '[전제] 더블클릭으로 들어가 그 블럭을 골랐다' }).toBe(true);
-  await page.evaluate(() => { window.__fd3.ds.length = 0; window.__fd3.drop = 0; });
+  await page.evaluate(() => { window.__fd3.ds.length = 0; window.__fd3.prev.length = 0; window.__fd3.drop = 0; });
   await page.mouse.move(g.x, g.y); await page.mouse.down();
   for (let i = 1; i <= 15; i++) await page.mouse.move(g.x + i * 6, g.y + i * 4);
   await page.mouse.up(); await page.waitForTimeout(600);
   const ev = await page.evaluate(() => window.__fd3);
   expect(ev.ds, '[전제] HTML5 dragstart 가 그 블럭에서 났다(이 길을 실제로 탔다)').toContain('fdOldGap');
-  expect(ev.drop, '[전제] drop 이 같은 프레임에 왔다').toBe(1);
+  /* 기대 갈음(f3 261220 · 탑 ⓐ): #317+#311 공용 끌기 막기(1dbe105b3 · s0pos 3dbfa4032)부터 포인터 끌기 무장 중 네이티브 dragstart = preventDefault
+   *   → 같은 프레임 HTML5 다시 놓기 길은 안 생긴다(drop 0) · 이 칸은 «그 길이 막혀 있고, 이미 있던 자리는 그대로» 를 지킨다. bisect 로그 = 아이맥 ~/.gd-work/f3-0915-keep/fd3/out2.log */
+  expect(ev.prev, '[전제] 포인터 끌기 무장 뒤 네이티브 dragstart 가 막혔다(#317 1dbe105b3)').toContain(true);
+  expect(ev.drop, '[전제] 막힌 끌기라 drop 이 같은 프레임에 안 왔다(#317 뜻 · 옛 기대 1)').toBe(0);
+  /* 지디 덧(261220): 옛 FD3 뜻 유지 — 포인터 끌기가 끝까지 가서 끈 블럭은 놓은 자리(마우스 옮긴 만큼 · 실측 90,60 = 줄째 absolute 150,100 @60%) */
+  const g1 = await box(page, 'fdOldGap');
+  const moved = { dx: Math.round(g1.x - g.x), dy: Math.round(g1.y - g.y) };
+  expect(Math.abs(moved.dx - 15 * 6) <= 2 && Math.abs(moved.dy - 15 * 4) <= 2, `끈 블럭이 놓은 자리에 없다 — 옮김 ${moved.dx},${moved.dy} (마우스 ${15 * 6},${15 * 4})`).toBe(true);
   const p1 = await pos(page, ids);
   expect(p1, `이미 있던 블럭이 움직였다 — 라벨 ${p0.lab}→${p1.lab} · 텍스트 ${p0.tu}→${p1.tu}`).toEqual(p0);
 });

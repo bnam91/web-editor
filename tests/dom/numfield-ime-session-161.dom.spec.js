@@ -13,8 +13,9 @@ async function setup(page) {
     await window.addSection(); const sec = [...c.querySelectorAll('.section-block')].pop(); window.selectSection(sec); window.addTableBlock();
     window.__t = sec.querySelector('.table-block');
   });
-  const r = await page.evaluate(() => { const b = window.__t.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; });
-  await page.mouse.click(r[0], r[1]);
+  /* ★갈음(#418 시험 낡음 · 시작 07b5cc46e #21 지디 ⓑ «거터 안 그냥 클릭 = 칸으로 통과») — 옛 «표 한가운데 클릭» = 열 경계 .tbl-gutter 위라 이제 칸 고름(Table · 1 cell)
+     ⇒ 표 고름 = 앱 함수 selectBlock(표 패널 = 블럭 패널) · 조합 IME 단언 무변 */
+  await page.evaluate(() => window.selectBlock(window.__t.id));
   await expect(page.locator('#tbl-pad-number'), '[전제] 표 패널이 열렸다').toBeVisible();
   return { errs, cdp: await page.context().newCDPSession(page) };
 }
