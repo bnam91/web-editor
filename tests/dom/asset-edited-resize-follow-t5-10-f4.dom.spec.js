@@ -5,7 +5,7 @@
  *   A1 새 에셋 → 더블클릭(편집) → Esc → SE 모서리 끌기(틀 비율 그대로 ×1.25) = 그림 w·h 도 ×1.25
  *   ★그림 크기 = «틀 가로폭 비율»로만(현빈 «응» · 지디 · 탑 261215 단언 확정 · «덮는 큰 쪽» 버림)
  *   A2 가로(E 변)만 끌기(SE 를 dy 0 으로 · 에셋엔 E 변 손잡이가 없다) = 그림 가로 = 틀 가로 비율로 · 세로는 그림 가로세로비대로(찌그러짐 0)
- *   A2b 세로(S 변)만 끌기(SE 를 dx 0 으로) = 그림 w·h·x·y 그대로 — 지금도 초록(지킴)
+ *   A2b 세로(S 변)만 끌기(SE 를 dx 0 으로) = 그림 w·h·x·y × k(k = max(새W/옛W, 새H/옛H) = #273 지디 (가) · 갈음 f9 261219 · 옛 기대 «그대로» 걷음)
  *   A3 편집에서 그림을 옮긴 자리(x·y)도 비율로 따라간다
  *   A4 옛 저장본 꼴(data-img-w/x/y + img 인라인 width/left/top 심은 블럭 · 편집 모드 안 거침) 끌기도 따라온다
  *   A5 [대조] 새 에셋(편집 안 함) 끌기 = 지금처럼 그림이 틀을 채운 채 따라온다(지금 초록)
@@ -134,7 +134,7 @@ test('A2 가로만 끌기(SE · dy 0) = 그림 가로 = 틀 가로 비율 · 찌
   expect(errs, errs.join('\n')).toEqual([]);
 });
 
-test('A2b 세로만 끌기(SE · dx 0) = 그림 w·h·x·y 그대로', async ({ page }) => {
+test('A2b 세로만 끌기(SE · dx 0) = 그림 w·h·x·y × k(#273 max)', async ({ page }) => {
   const { errs, id } = await scene(page);
   await editAndEsc(page, id);
   await select(page, id);
@@ -142,7 +142,8 @@ test('A2b 세로만 끌기(SE · dx 0) = 그림 w·h·x·y 그대로', async ({ 
   await dragSE(page, 0, 75);
   const g1 = await geo(page, id);
   expect([g1.fw, g1.fh], '[전제] 틀 400×375(세로만)').toEqual([400, 375]);
-  expect({ iw: near(g1.iw, g0.iw), ih: near(g1.ih, g0.ih), ix: near(g1.ix, g0.ix), iy: near(g1.iy, g0.iy) }, `세로만 끌었는데 그림이 바뀌었다 · 전 ${g0.iw}×${g0.ih} (${g0.ix},${g0.iy}) → 후 ${g1.iw}×${g1.ih} (${g1.ix},${g1.iy})`).toEqual({ iw: true, ih: true, ix: true, iy: true });
+  const k = Math.max(g1.fw / g0.fw, g1.fh / g0.fh);   // #273 지디 (가) — 세로만 = 새H/옛H
+  expect({ iw: near(g1.iw, g0.iw * k), ih: near(g1.ih, g0.ih * k), ix: near(g1.ix, g0.ix * k), iy: near(g1.iy, g0.iy * k) }, `세로만 끌기 = 그림 × k(${k.toFixed(3)}) · 전 ${g0.iw}×${g0.ih} (${g0.ix},${g0.iy}) → 후 ${g1.iw}×${g1.ih} (${g1.ix},${g1.iy})`).toEqual({ iw: true, ih: true, ix: true, iy: true });
   expect(errs, errs.join('\n')).toEqual([]);
 });
 
