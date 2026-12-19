@@ -38,7 +38,7 @@ async function pick(page, id) {   // 진짜 클릭 — 안 고른 프레임 안 
     return [{ x: b.left + b.width / 2, y: b.top + b.height / 2 }, { x: F.right - 4, y: F.bottom - 4 }, { x: F.left + 4, y: F.top + 4 }]; }, id);
   for (const p of spots) {
     if (await sel()) return;
-    await page.waitForTimeout(450); await page.mouse.click(p.x, p.y); await frames2(page);
+    await frames2(page); await frames2(page); await page.mouse.click(p.x, p.y); await frames2(page);   // 고정 대기 0(census · c28eda20a 꼴)
     if (!(await sel()) && await page.evaluate((id) => !!document.getElementById(id).querySelector('.selected'), id)) { await page.keyboard.press('Escape'); await frames2(page); }
   }
   if (!(await sel())) {   // Stack(fullWidth) 프레임은 캔버스 누름으로 안 골라짐(첫 판 [전제] 거짓 3/3 · #252 R2 와 같음) → 앱 프레임 고름 문(패널·손잡이) · 누름이 고른 것 기록
@@ -60,9 +60,18 @@ const hostAt = (page, secSel = '#canvas .section-block') => page.evaluate((s) =>
 
 async function plusDown(page, s, want = '칸') {
   await pick(page, s.f);
+  /* R3 흔들림 1/5(인텔 lb-245g): Free 프레임(높이 520) 아래 ＋ = y 1133(창 1200 · 아래 떠 있는 도구 줄 자리) → 누름이 ＋ 에 안 닿음 = 그리드 안 됨
+     → 프레임 아래 끝을 창 60% 로 실제 굴림 그릇을 잰 만큼 굴림 · 굴림 없는 자리 굳음 · ＋ 다시 잼 · [전제] 누를 점 임자 = 그 ＋ */
+  await page.evaluate((id) => { const f = document.getElementById(id); let c = f.parentElement;
+    while (c && !(c.scrollHeight > c.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(c).overflowY))) c = c.parentElement;
+    const dy = f.getBoundingClientRect().bottom - innerHeight * 0.6; if (c) c.scrollTop += dy; else window.scrollBy(0, dy); }, s.f);
+  await expect.poll(() => page.evaluate(async (id) => { const q = () => JSON.stringify(document.getElementById(id).getBoundingClientRect()); const a = q();
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return a === q(); }, s.f), { timeout: 3000 }).toBe(true);
   const p = await plusNear(page, s.f);
   console.log('#245 plus', s.f, JSON.stringify(p));
   expect({ top: p.top.length > 0, bottom: p.bottom.length > 0, title: p.bottom.some((x) => x.title.includes(want)) }, `★고른 ${s.free ? 'Free' : 'Stack'} 프레임 위·아래 ＋ 보임 · title 에 «${want}»`).toEqual({ top: true, bottom: true, title: true });
+  const own = await page.evaluate(({ x, y, title }) => { const e = document.elementFromPoint(x, y); return { ok: !!e && (e.matches('.ln-add-btn, .fg-add, [aria-label*="추가"]') || e.closest('.ln-add-btn, .fg-add, [aria-label*="추가"]') != null || (e.closest('[title]')?.getAttribute('title') || '') === title), at: e ? String(e.id || e.className).slice(0, 40) : null }; }, p.bottom[0]);
+  expect(own.ok, `[전제] 아래 ＋ 누를 점 임자 = 그 ＋(${own.at} · y ${Math.round(p.bottom[0].y)})`).toBe(true);
   await page.mouse.click(p.bottom[0].x, p.bottom[0].y); await frames2(page);
 }
 test('R1 ★Stack 프레임(글·에셋) 아래 ＋ = 새 그리드 2×1 · 칸 1 = 원래 내용 · 칸 2 빈', async ({ page }) => {
