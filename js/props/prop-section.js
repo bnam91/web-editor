@@ -1236,7 +1236,7 @@ async function showSectionProperties(sec) {
     const tb = document.getElementById('sec-checker-tone-on'); if (tb) { tb.classList.toggle('active', tone === 'dark'); tb.setAttribute('aria-pressed', String(tone === 'dark')); }   // #194
   }
   document.getElementById('sec-bg-chk-light')?.addEventListener('click', () => _chk(false));
-  document.getElementById('sec-bg-img-empty')?.addEventListener('click', () => _chk(false));   // 12777 R8 체커 줄 = [라이트] 단추와 같은 길(켬 = 라이트 · 라이트 켜진 채 = 끔 · 다크 켜짐 = 라이트로)
+  document.getElementById('sec-bg-img-empty')?.addEventListener('click', () => _chk(sec.dataset.checkerTone === 'dark'));   // #394 체커 줄 Show/Hide = 지금 톤 그대로(켜진 채 = 끔·톤 둠 · 꺼진 채 = 그 톤으로 켬 · 프레임 ss-bg-img-empty 꼴) · 12777 R8 라이트 갈래 그대로
   document.getElementById('sec-bg-chk-dark')?.addEventListener('click', () => _chk(true));
   /* #194 톤 엔드슬롯 — 체커 켬 = _chk 다크↔라이트(글 톤 같이) · 꺼진 채 = 톤 키만(체커 안 켬 · 프레임 ss-checker-tone-on 꼴 · 네갭·탑 판) */
   document.getElementById('sec-checker-tone-on')?.addEventListener('click', () => {
