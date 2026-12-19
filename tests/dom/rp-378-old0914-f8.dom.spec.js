@@ -90,3 +90,32 @@ test('K3 ★③ 키 없는 colored 열기·저장 = 표지 안 붙음 · 선 0(�
   expect.soft(N.fig?.outer?.x ?? false, '★③ Figma outer.x 끔').toBe(false);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* K4 ★④(지디 261219 · 마지막) 표지 없는 0.9.14 colored(세로선 켬) 고름 → 패널 변 단추(Top·Right·Bottom·Left·iH·iV) 켜짐 = 캔버스에 그려진 선 · 고름만으로 키 쓰기 0 */
+const drawnEdges = (pg) => pg.evaluate(() => { const B = document.getElementById('tK'), T = B.querySelector('.tb-table') || B.querySelector('table');
+  const w = (e, s) => { if (!e) return false; const c = getComputedStyle(e); return c['border' + s + 'Style'] !== 'none' && parseFloat(c['border' + s + 'Width']) > 0; };
+  const any = (els, s) => els.some((e) => w(e, s));
+  const rows = [...T.querySelectorAll('tr')], first = rows[0], last = rows[rows.length - 1];
+  const cellsOf = (r) => (r ? [...r.children] : []);
+  const leftCells = rows.map((r) => r.firstElementChild), rightCells = rows.map((r) => r.lastElementChild);
+  const innerRows = rows.slice(0, -1);
+  return { top: any([T, first, ...cellsOf(first)], 'Top'), bottom: any([T, last, ...cellsOf(last)], 'Bottom'),
+    left: any([T, ...leftCells], 'Left'), right: any([T, ...rightCells], 'Right'),
+    'inner-h': any([...innerRows, ...innerRows.flatMap(cellsOf)], 'Bottom') || any([...rows.slice(1), ...rows.slice(1).flatMap(cellsOf)], 'Top'),
+    'inner-v': any(rows.flatMap((r) => cellsOf(r).slice(0, -1)), 'Right') || any(rows.flatMap((r) => cellsOf(r).slice(1)), 'Left') }; });
+const dataAttrs = (pg) => pg.evaluate(() => { const B = document.getElementById('tK'); return Object.fromEntries(B.getAttributeNames().filter((a) => a.startsWith('data-')).sort().map((a) => [a, B.getAttribute(a)])); });
+
+test('K4 ★④ 표지 없는 0.9.14 colored 고름 = 변 단추 켜짐이 캔버스 선과 같음 · 고름만으로 키 쓰기 0', async ({ browser, page }) => {
+  const O = await old0914(browser, 'colored');
+  await page.setViewportSize(VP); const errs = await bootApp(page);
+  await open(page, O.html); await raf(page);
+  const drawn = await drawnEdges(page), before = await dataAttrs(page);
+  expect(drawn.left && drawn.right, `[전제] 0.9.14 colored = 캔버스 바깥 좌우 선 보임 ${JSON.stringify(drawn)}`).toBe(true);
+  await pick(page);
+  const pressed = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#panel-right [data-stroke-edge]')].map((b) => [b.dataset.strokeEdge, b.getAttribute('aria-pressed') === 'true'])));
+  expect(Object.keys(pressed).length, `[전제] 변 단추 보임 ${JSON.stringify(pressed)}`).toBeGreaterThan(0);
+  const want = Object.fromEntries(Object.keys(pressed).map((k) => [k, drawn[k]]));
+  expect.soft(pressed, `★④ 변 단추 켜짐 = 캔버스에 그려진 선 (그림 ${JSON.stringify(drawn)})`).toEqual(want);
+  expect.soft(await dataAttrs(page), '★④ 고름만으로 키 쓰기 0(표지·outer·선 키 무변)').toEqual(before);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});

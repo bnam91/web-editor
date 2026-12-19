@@ -859,7 +859,7 @@ const _tblEdgeOn = (d, k) => (d[k] == null ? d.style !== 'colored' : d[k] !== 'f
 function _tblEdgesOn(block) {
   const d = block.dataset, on = [];
   if (_tblEdgeOn(d, 'showOuterY')) on.push('top', 'bottom');
-  if (_tblEdgeOn(d, 'showOuterX')) on.push('left', 'right');
+  if (_tblEdgeOn(d, 'showOuterX') || (d.style === 'colored' && d.tblEdgesV !== '2' && d.showVLines === 'true')) on.push('left', 'right');   // 378 표지(지디 · 미카사3 곁) — 표지 없는 옛 colored + 세로선 켬 = 칸 border 로 바깥 좌우 보임 → 패널도 켬(보이는 대로 · Figma (나) 같은 잣대 · 읽기만 · 키 쓰기 0)
   if (_tblEdgeOn(d, 'showHLines')) on.push('inner-h');
   if (_tblEdgeOn(d, 'showVLines')) on.push('inner-v');
   return on;
