@@ -209,7 +209,7 @@ test('G-NEW-SYMPTOM ★그 라벨이 현빈이 지목한 «그 글자»가 아�
   const { errs, got } = await measureNewPair(page);
   logPair('G-NEW-SYMPTOM', got);
   expect(got.grid.panel, '전제: 그리드 패널에 폰트 줄이 없다').not.toBeNull();
-  expect(got.grid.panel.label, '★그리드 패널이 아직 「기본 (시스템)」이다 — 현빈이 지목한 그 증상 그대로다').not.toBe('기본 (시스템)');
+  expect(got.grid.panel.label, '★그리드 패널이 아직 「기본 (시스템)」이다 — 현빈이 지목한 그 증상 그대로다').not.toBe('Default');
   expect(errs, `pageerror: ${errs[0] || ''}`).toHaveLength(0);
 });
 
@@ -357,7 +357,7 @@ test('G-OLD ★(음성대조) 저장본으로 되살아난 «옛» 줄은 한 �
   expect(got.panel, '전제: 패널에 폰트 줄이 없다').not.toBeNull();
   expect(got.hasKey, '★옛 줄에 fontFamily 가 생겼다 — 되살리는 길이 새 기본값을 박고 있다').toBe(false);
   expect(got.cssHasFont, `★옛 줄에 font-family 선언이 나갔다 — 기존 프로젝트의 화면이 움직인다. inline=${JSON.stringify(got.inline)}`).toBe(false);
-  expect(got.panel.label, `★옛 줄의 패널이 바뀌었다 — 「${got.panel.label}」. 사용자가 고르지 않은 값을 패널이 말하고 있다`).toBe('기본 (시스템)');
+  expect(got.panel.label, `★옛 줄의 패널이 바뀌었다 — 「${got.panel.label}」. 사용자가 고르지 않은 값을 패널이 말하고 있다`).toBe('Default');
   expect(errs, `pageerror: ${errs[0] || ''}`).toHaveLength(0);
 });
 
@@ -465,7 +465,7 @@ test('G-BLOCK-NEW ★새 그리드블럭의 «기본» 줄과 거기 «추가한
   expect(got.base.panel.label, `★패널 라벨이 갈렸다 — 기본 줄 「${got.base.panel.label}」 / 더한 줄 「${got.added.panel.label}」`)
     .toBe(got.added.panel.label);
   /* ★주 단언 ⑵ — ⛔「둘이 같다」만으로는 ★둘이 ★같이 「기본 (시스템)」인 판도 ★초록이다(옛 판이 바로 그랬다). */
-  expect(got.base.panel.label, '★기본 줄이 아직 「기본 (시스템)」이다 — 현빈 GO 가 안 닿았다').not.toBe('기본 (시스템)');
+  expect(got.base.panel.label, '★기본 줄이 아직 「기본 (시스템)」이다 — 현빈 GO 가 안 닿았다').not.toBe('Default');
   expect(errs, `pageerror: ${errs[0] || ''}`).toHaveLength(0);
 });
 
@@ -513,7 +513,7 @@ test('G-FALLBACK ★(음성대조 ×3) `GRID_DEFAULTS.cols` 는 «렌더 폴백�
     expect(r.panel, `전제 #${i + 1}: 패널에 폰트 줄이 없다`).not.toBeNull();
     expect(r.hasKey, `★#${i + 1} 폴백으로 되살아난 줄에 fontFamily 가 생겼다 — GRID_DEFAULTS.cols 에 박혔다(렌더 폴백을 움직였다)`).toBe(false);
     expect(r.cssHasFont, `★#${i + 1} 폴백 줄에 font-family 선언이 나갔다 — 기존 프로젝트의 화면이 움직인다. inline=${JSON.stringify(r.inline)}`).toBe(false);
-    expect(r.panel.label, `★#${i + 1} 폴백 줄의 패널이 바뀌었다 — 「${r.panel.label}」`).toBe('기본 (시스템)');
+    expect(r.panel.label, `★#${i + 1} 폴백 줄의 패널이 바뀌었다 — 「${r.panel.label}」`).toBe('Default');
   });
   expect(errs, `pageerror: ${errs[0] || ''}`).toHaveLength(0);
 });

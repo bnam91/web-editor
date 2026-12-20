@@ -40,10 +40,21 @@ test('빈 show — «Choose image» = onPick · 막힌 − = 부름 0 · 초점�
   expect(ok, '[전제] _img-pick.js import').toBe(true);
   await page.click('#tp-img-pick');
   await expect(page.locator('#tp-img-del'), '[전제] − 막힘').toHaveAttribute('aria-disabled', 'true');
-  await page.click('#tp-img-del');
+  { const r = await page.locator('#tp-img-del').boundingBox(); await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); }   // ★기대 바뀜(탑 GO 261220): 막힌 − = aria-disabled 라 page.click 은 Playwright 가 «not enabled» 로 끝없이 기다림(처음부터 못 돈 꼴) → 진짜 사용자 누름(상자 가운데)
   expect(await page.evaluate(() => document.activeElement?.id), '막힌 − 초점').toBe('tp-img-del');
   await expect(page.locator('#tp-img-del')).toHaveAttribute('title', 'No image yet');
   expect(await calls(page)).toEqual(['pick']);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('빈 show [양성대조] — 막힌 − 가 부름을 내게 흉내(− 에 onPick 덧) = 같은 진짜 누름 자가 잡는다(부름 ≠ [pick])', async ({ page }) => {   // 지디 261220 덧 — 위 «부름 0» 단언이 진짜 누름에서 살아 있다는 첫 근거
+  const { errs, ok } = await mount(page, { delWhy: 'No image yet' });
+  expect(ok, '[전제] _img-pick.js import').toBe(true);
+  await page.click('#tp-img-pick');
+  await expect(page.locator('#tp-img-del'), '[전제] − 막힘').toHaveAttribute('aria-disabled', 'true');
+  await page.evaluate(() => document.getElementById('tp-img-del').addEventListener('click', () => window.__ip.push('pick')));   // 흉내 = 막힌 − 가 onPick 을 부르는 배선 틀림
+  { const r = await page.locator('#tp-img-del').boundingBox(); await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); }
+  expect(await calls(page), '양성대조: 흉내 배선이면 부름이 늘어 위 단언이 빨이 된다').not.toEqual(['pick']);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 

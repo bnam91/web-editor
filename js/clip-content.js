@@ -110,7 +110,7 @@ export function clipFamily(el) {
   const c = el.classList;
   if (c.contains('frame-block')) {
     const ds = el.dataset || {};
-    if (ds.textFrame !== 'true') return 'frame';
+    if (ds.textFrame !== 'true' && ds.group !== 'true') return 'frame';   // 421 ◑ — ⌘G 그룹도 글 프레임처럼 «그려진 값»(키 없음 = 안 자름 · css/editor-blocks.css)
     /* 111 ⓑ — 글 프레임이 «지금 자르나»는 CSS 규칙 여럿(둥근 · 내부 외곽선 · 효과 = 보임 · 켬/끔)이 명시도로 정한다 ⇒ 붙은 요소는 그려진 값(computed)을 읽어 표 = CSS 를 한 자리로 둔다
        (리뷰4 ❶ — JS 로 규칙을 베끼면 명시도가 어긋날 때 술어만 틀린다 · ⑤ data-radius="" 도 CSS 와 같이 읽힌다). 안 붙은 요소(시험·클론 전)는 옛 표식 판정. */
     const cs = (el.isConnected && typeof getComputedStyle === 'function') ? getComputedStyle(el) : null;

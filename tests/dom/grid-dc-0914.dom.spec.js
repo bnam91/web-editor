@@ -63,6 +63,7 @@ test('T1 «대상» 고르개 — 블럭만 = 둘 · 칸 고르면 다섯(처음
 
 /* ── T2·T3 §2 표 — [칸, 산 대상] · B 블럭 A 모든 칸 R 행 C 열 K 칸 · 나머지 대상 = 흐림+까닭(숨김 ✗) ── */
 const T = { B: 'block', A: 'all', R: 'row', C: 'col', K: 'cell' };
+const DIM_EN = { block: 'the grid block', all: 'all cells', row: 'a row', col: 'a column', cell: 'a cell' };   // #322 흐림 글 쪽 정답(제품 _GRD_TARGET_EN 와 따로 적음 = 독립 자)
 const TABLE = [
   ['#grd-float-toggle', 'B'], ['[data-sec="position"] [data-float-align="c"]', 'B'], ['[data-align-text-chain]', 'B'],
   ['#grd-width-mode', 'B'], ['#grd-cellpady-number', 'ARCK'], ['#grd-cellall-padding', 'ARC'], ['#grd-cell-padding', 'K'],
@@ -73,6 +74,8 @@ const TABLE = [
   ['#grd-border-w-number', 'BA'], ['#grd-stroke-on', 'BA'], ['#grd-opacity', 'B'], ['#grd-app-eye', 'BAK'], ['#grd-cellall-radius', 'A'], ['#grd-cell-radius', 'K'],
   ['#grd-typo-size-number', 'K'], ['#grd-line-add-kind', 'K'], ['#blk-tpl-name', 'B'],
 ];
+/* ★기대 바뀜(#289 지디 판 «#287 직계만» · 탑 261219 · s0fill 32c2d14a1 · 직속 글 0 = 사슬 닿을 글 없음) — 대상 = 블럭일 때 사슬 = 산 → 흐림+«글 없음» 까닭: 옛 그리드 칸 글 줄은 .text-block 아님 · 사슬 켜도 꺼도 칸 글 정렬 같음(그리드 제 정렬 · 아이맥 탐 261219) */
+const WHY289 = "Can't change when the block has no text", NOTEXT = (sel, t) => sel === '[data-align-text-chain]' && t === 'block';
 const openFolds = (page) => page.evaluate(() => {
   for (let i = 0; i < 3; i++) document.querySelectorAll('#panel-right [aria-expanded="false"]:not([aria-haspopup]):not(select), #panel-right .prop-section-title[role="button"][title="펼치기"]').forEach((e) => e.click());
 });
@@ -97,13 +100,14 @@ async function judge(page, targets = Object.values(T)) {
       await page.click('#panel-right .prop-panel-tabs [data-rp-tab="design"]');
     }
     const held = (sel, g) => sel === '#grd-app-eye' && g.aria === 'true' && /— on hold · /.test(g.title);   // ★기대 바뀜(train 영어 낱말 빚 · c36ed65dc→226da7816 «블럭 보이기 — 보류…» → «Block visibility — on hold · sections only for now» · 지디 판 · 탑 261215 · 대성 좁힘: 영어 하나만)   // 눈 보류(어느 대상이든 흐림) — 표 밖
-    const nWant = TABLE.filter(([s, live], i) => !held(s, got[i]) && ![...live].some((k) => T[k] === t)).length, nGot = got.filter((g, i) => !held(TABLE[i][0], g) && g.st === '흐림').length;   // 흐린 칸 수 = 표와 같음(지디 09:4x)
+    const nWant = TABLE.filter(([s, live], i) => !held(s, got[i]) && (NOTEXT(s, t) || ![...live].some((k) => T[k] === t))).length, nGot = got.filter((g, i) => !held(TABLE[i][0], g) && g.st === '흐림').length;   // 흐린 칸 수 = 표와 같음(지디 09:4x)
     if (nGot !== nWant) bad.push(`${t} 흐린 칸 수 ${nGot}(기대 ${nWant})`);
     TABLE.forEach(([sel, live], i) => {
       if (held(sel, got[i])) return;
+      if (NOTEXT(sel, t)) { const g = got[i]; if (!(g.st === '흐림' && g.aria === 'true' && g.title === WHY289)) bad.push(`${t} ${sel}: ${g.st}·${g.title}(기대 흐림+«${WHY289}» · #289)`); return; }
       const want = [...live].some((k) => T[k] === t) ? '산' : '흐림', g = got[i];
       if (g.st !== want) bad.push(`${t} ${sel}: ${g.st}(기대 ${want})`);
-      else if (want === '흐림' && !(g.aria === 'true' && (sel === '[data-align-text-chain]' ? /^Can't change when the target is (the grid block|all cells|a row|a column|a cell)$/.test(g.title) : /못 바꿔요(?: — «[^»]+»에서 바꿔요)?$/.test(g.title)) && (g.title.length <= 40 || sel === '#grd-cellpady-number' || sel === '[data-align-text-chain]'))) bad.push(`${t} ${sel}: 흐림 까닭 aria=${g.aria} title=«${g.title}»`);
+      else if (want === '흐림' && !(g.aria === 'true' && g.title === `Locked: target is ${DIM_EN[t]}${sel === '#grd-cellpady-number' && t === 'block' ? ' — set in All cells' : ''}` && (g.title.length <= 40 || sel === '#grd-cellpady-number'))) bad.push(`${t} ${sel}: 흐림 까닭 aria=${g.aria} title=«${g.title}»`);   /* ★기대 바뀜(#322 · f8 · 지디 261217 ⓑ): 칸·절째·사슬 흐림 title = 한 글(_GRD_DIM_WHY) «글자 그대로» 같음 · 40자 한도 그대로(꼬리 칸만 예외 = 옛 그대로) · 한 곳만 바꾸면 빨 */
       else if (want === '산' && g.aria === 'true' && sel !== '#grd-app-eye') bad.push(`${t} ${sel}: 산 칸인데 aria-disabled`);
     });
   }
@@ -334,9 +338,9 @@ test('T8b 대상 = 칸 — 흐름 정렬 6 은 다 흐림(블럭 몫)', async ({
   expect(errs).toEqual([]);
 });
 /* ── T9 ② U9 — 대상이 옮겨 간 칸은 흐림 title 이 «어디서 바꾸나» 를 말한다 ── */
-test('T9 «그리드 블럭» 에서 흐린 위아래 여백 = «모든 칸»에서 바꿔요', async ({ page }) => {
+test('T9 «그리드 블럭» 에서 흐린 위아래 여백 = «All cells» 에서 바꿔요(set in All cells)', async ({ page }) => {
   const errs = await scene(page, { addr: null });
-  await expect(page.locator('#grd-cellpady-number')).toHaveAttribute('title', /«모든 칸»에서 바꿔요/);
+  await expect(page.locator('#grd-cellpady-number')).toHaveAttribute('title', 'Locked: target is the grid block — set in All cells');   // ★기대 바뀜(#322 · f8 · 지디 ⓑ): 글자 그대로
   expect(errs).toEqual([]);
 });
 

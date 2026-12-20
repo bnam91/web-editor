@@ -4,7 +4,7 @@
  *   잰 것: 칠 구간 잼 횟수(Range.getClientRects · 끄는 동안/전체) · longtask(PerformanceObserver · ≥50 / ≥100 개수) · CDP Performance ScriptDuration 증분(끄는 동안 · ms).
  *   전/후 비교는 js/props/text-block-color.js 를 130a18491 판으로 바꿔 같은 스펙을 한 번 더 돌린다(--workers=1). */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 test('PERF t4-02 큰 프레임 끌기 60 걸음 — longtask · 스크립트 ms', async ({ page }) => {
   test.skip(!process.env.T402_PERF, '측정 전용 — T402_PERF=1 로 돌린다');
@@ -51,7 +51,7 @@ test('PERF t4-02 큰 프레임 끌기 60 걸음 — longtask · 스크립트 ms'
   const settle = () => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
   for (let i = 0; i < 5; i++) await settle();
   // 자식 프레임은 부모에 «진입»하기 전엔 덮개 아래라 안 맞는다(css .frame-entered) — 바깥 프레임 빈 자리를 진짜로 더블클릭
-  const po = await page.evaluate(() => { const r = document.getElementById('pOuter').getBoundingClientRect(); return [r.right - 30, r.bottom - 30]; });
+  const po = await waitStableRect(page, '#pOuter', { center: true }).then((r) => [r.left + r.width - 30, r.top + r.height - 30]);   // #39 누름 자리 = waitStableRect(center)
   await page.mouse.dblclick(po[0], po[1]);
   await expect.poll(() => page.evaluate(() => document.getElementById('pOuter').classList.contains('frame-entered')), { message: '[전제] 바깥 프레임에 진입했다' }).toBe(true);
   for (let i = 0; i < 3; i++) await settle();

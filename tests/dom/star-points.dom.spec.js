@@ -42,7 +42,7 @@ test('S0 전제 — 별 패널에 「꼭짓점」 줄이 있고 값은 5, 별이
   const errs = await setup(page);
   expect(errs, errs.join(' | ')).toEqual([]);
   await expect(page.locator('#shape-star-num')).toHaveValue('5');
-  await expect(page.locator('.prop-row:has(#shape-star-num) .prop-label')).toHaveText('꼭짓점');   // ★기대 바뀜(표준 블럭 슬롯 숫자 · 탑 워커 std128-w7 261126)
+  await expect(page.locator('.prop-row:has(#shape-star-num) .prop-label')).toHaveText('Points');   // ★기대 바뀜(#403 뜻 바뀜 · f9 6ef890519 · 옛 = «꼭짓점») · 그 앞 기대 바뀜(표준 블럭 슬롯 숫자 · 탑 워커 std128-w7 261126)
   await page.evaluate((id) => { const b = document.getElementById(id); b.dataset.shapeType = 'polygon'; window.selectBlock(id); }, ID);
   await expect(page.locator('#shape-w-num')).toBeVisible();
   expect(await page.locator('#shape-star-num').count()).toBe(0);

@@ -17,6 +17,7 @@ async function dragTOut(page, s) {
 }
 
 test('G3 진입한 글자를 그룹 밖으로 10번 끌어 놓아도 부모는 늘 그룹', async ({ page }) => {
+  test.setTimeout(90000);   // 옛 빚 10 · OLD-DEBT-10-f5 · 지디 판 261216 — 한 바퀴 ~3.5s × 10 = ~41s > 기본 30s(시간 예산 탓 · 단언 무변)
   const s = await scene(page);
   for (let i = 0; i < 10; i++) {
     await parkT(page, s); await raf(page);   // 장면 되돌리기(시험 대상 아님) — 놓은 자리가 잘려 다음 누름이 빗나가지 않게

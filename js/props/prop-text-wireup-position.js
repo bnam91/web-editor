@@ -26,6 +26,11 @@ export function wirePositionSection({ tb }) {
     window.pushHistory?.('부모 기준 정렬');   // 한 클릭 = ⌘Z 한 칸(push-after)
     window.scheduleAutoSave?.();
   }));
+  /* #274 — Hug(글에 꽉 맞춤) 켬/끔 · 키 = 블럭 data-hug(없음 = 옛 바이트) · 그림 = CSS(editor-blocks .text-block[data-hug]) · 이력 한 칸(적용 뒤) */
+  document.getElementById('txt-ratio')?.addEventListener('click', () => {
+    if (tb.dataset.hug === 'true') delete tb.dataset.hug; else tb.dataset.hug = 'true';
+    window.pushHistory?.('텍스트 Hug'); window.scheduleAutoSave?.(); window.showTextProperties?.(tb);
+  });
   const wNumber = document.getElementById('txt-width-number');
   if (wNumber) {
     const isItb = tb.classList.contains('icon-text-block');
@@ -81,6 +86,7 @@ export function wirePositionSection({ tb }) {
       const el = tb.closest('.frame-block[data-text-frame="true"]') || tb;
       el.style.left = (parseInt(xNumber.value) || 0) + 'px';
       el.dataset.offsetX = xNumber.value;
+      window._overlaySecClip?.(el);   // 419행 — 떠 있는 글 섹션 밖 크롭도 새 자리로(끌기 길 _applyOverlayPos 와 같은 문 · 떠 있지 않으면 무동작)
       window.scheduleAutoSave?.();
     });
     xNumber.addEventListener('change', () => window.pushHistory?.());
@@ -90,6 +96,7 @@ export function wirePositionSection({ tb }) {
       const el = tb.closest('.frame-block[data-text-frame="true"]') || tb;
       el.style.top = (parseInt(yNumber.value) || 0) + 'px';
       el.dataset.offsetY = yNumber.value;
+      window._overlaySecClip?.(el);   // 419행 — 떠 있는 글 섹션 밖 크롭도 새 자리로(끌기 길 _applyOverlayPos 와 같은 문 · 떠 있지 않으면 무동작)
       window.scheduleAutoSave?.();
     });
     yNumber.addEventListener('change', () => window.pushHistory?.());

@@ -89,7 +89,7 @@ test('ⓐ 행 머리띠 우클릭 → 「행 3 삭제」 → 그 행 빠짐 · �
   await setup(page);
   const before = await grid(page);
   await rightBand(page, 'row', 2);
-  await expect(page.locator('#bcm-grid-band-del-label')).toHaveText('행 3 삭제');
+  await expect(page.locator('#bcm-grid-band-del-label')).toHaveText('Delete row 3');   // ★기대 바뀜(#424 우클릭 영어 73a5604be)
   await page.click('#bcm-grid-band-del');
   await expect.poll(async () => (await grid(page)).text).toEqual(['A1,B1,C1', 'A2,B2,C2']);
   await page.keyboard.press('Meta+z');
@@ -99,7 +99,7 @@ test('ⓐ 행 머리띠 우클릭 → 「행 3 삭제」 → 그 행 빠짐 · �
 test('ⓐ 열 머리띠 우클릭 → 「열 A 삭제」 · 칸 우클릭엔 그 항목이 안 보인다', async ({ page }) => {
   await setup(page);
   await rightBand(page, 'col', 0);
-  await expect(page.locator('#bcm-grid-band-del-label')).toHaveText('열 A 삭제');
+  await expect(page.locator('#bcm-grid-band-del-label')).toHaveText('Delete column A');   // ★기대 바뀜(#424 73a5604be)
   await page.click('#bcm-grid-band-del');
   await expect.poll(async () => (await grid(page)).text).toEqual(['B1,C1', 'B2,C2', 'B3,C3']);
   const c = await waitStableRect(page, '#gG .grd-cell[data-r="1"][data-c="0"]');

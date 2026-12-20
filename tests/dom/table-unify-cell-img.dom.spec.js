@@ -4,7 +4,7 @@
  *   우클릭 «칸 그림 넣기» 가 고른 칸 위에서 보인다 · 붙여넣기(TSV)가 칸 그림을 안 지운다.
  * [음성] 그림 행(tr[data-row-img])은 손 0 · TSV 복사 = 그림 칸은 글만. */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const { rpTabFor } = require('./_comp-tab.js');   // ★⑥ ea9db622a f6 켬(0d3262457 · 현빈 13590) — 칸 그림 단추 = prop-table-cell.js special 절 = Component 탭 · FIX-QUEUE ⓐ·S
 
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP8z8DAwMDAxMDAwMDAAAANHQEDasKb6QAAAABJRU5ErkJggg==', 'base64');
@@ -22,7 +22,9 @@ async function setup(page) {
   return errs;
 }
 const td = (page, r, c) => page.locator(`.table-block tbody tr:nth-child(${r}) td:nth-child(${c})`);
-const img = (page) => page.locator('.table-block tbody td[data-cell-img="true"] > .tbl-img-cell');
+const IMG = '.table-block tbody td[data-cell-img="true"] > .tbl-img-cell';
+const img = (page) => page.locator(IMG);
+const imgBox = (page) => waitStableRect(page, IMG, { center: true }).then((r) => ({ x: r.left, y: r.top, width: r.width, height: r.height }));   // #39 누름 자리 = waitStableRect(center)
 async function addImg(page) {
   await td(page, 2, 2).click();
   await page.waitForSelector('#tblc-img-add', { state: 'attached', timeout: 3000 });   // 칸 패널이 그려진 뒤 탭을 고른다
@@ -38,14 +40,16 @@ test('I1 그림 넣기 → td[data-cell-img] .tbl-img-cell 배경 그림 · 글 
   await addImg(page);
   expect(await img(page).evaluate((d) => d.style.backgroundImage)).toMatch(/^url\(/);
   await expect(td(page, 2, 2)).toHaveText('2');
-  await expect(page.locator('#tblc-img-add')).toHaveText('그림 바꾸기…');
+  /* 뜻 바뀜 까닭: 표 패널 영어 머지 97915434e(d461a454f) — 칸 그림 단추 글 «그림 바꾸기…» → «Replace image» · 뜻(그림 든 칸 = 바꾸기) 같음 */
+  await expect(page.locator('#tblc-img-add')).toHaveText('Replace image');
   expect(errs).toEqual([]);
 });
 
 test('I2 끌기 = 위치 · ⌘Z 한 번 = 끌기 전', async ({ page }) => {
   const errs = await setup(page);
   await addImg(page);
-  const b = await img(page).boundingBox();
+  await img(page).scrollIntoViewIfNeeded();   // 옛 빚 10 · OLD-DEBT-10-f5 · 지디 판 261216 — 그림 넣은 뒤 그림 가운데가 창 밖(y 1169 > 1100) → 끌기가 허공(장면 탓)
+  const b = await imgBox(page);
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
   await page.mouse.down();
   await page.mouse.move(b.x + b.width / 2 + 20, b.y + b.height / 2 + 10, { steps: 4 });
@@ -61,11 +65,12 @@ test('I2 끌기 = 위치 · ⌘Z 한 번 = 끌기 전', async ({ page }) => {
 test('I3 휠 = 확대 · 아래 변 끌기 = 높이 · 원형 · 빼기 = 글만', async ({ page }) => {
   const errs = await setup(page);
   await addImg(page);
-  let b = await img(page).boundingBox();
+  await img(page).scrollIntoViewIfNeeded();   // 옛 빚 10 · OLD-DEBT-10-f5 · 지디 판 261216 — 위와 같음(휠이 허공)
+  let b = await imgBox(page);
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
   await page.mouse.wheel(0, -100);
   await expect.poll(() => img(page).evaluate((d) => d.style.backgroundSize)).toBe('110%');
-  b = await img(page).boundingBox();
+  b = await imgBox(page);
   await page.mouse.move(b.x + b.width / 2, b.y + b.height - 2);
   await page.mouse.down();
   await page.mouse.move(b.x + b.width / 2, b.y + b.height + 30, { steps: 3 });

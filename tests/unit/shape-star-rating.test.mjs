@@ -148,7 +148,8 @@ test('R7 ★판정 ⑤ — ★켜면 ★갯수 두 칸이 ★★«보이게» �
      ⇒ 그 한 칸이 평점에서 잠기나 = 막힘 표(id · ratingOn)와 disabled 쓰기 한 줄을 잰다(부품 마크업엔 disabled 칸이 없어 배선에서 단다) */
   assert.match(PANEL, /\['shape-star-count-num', STAR_COUNT_MIN, STAR_COUNT_MAX, ratingOn\]/,
     '★갯수 ★숫자칸이 ★평점에서 ★안 잠긴다(막힘 표에 ratingOn 이 없다)');
-  assert.match(PANEL, /if \(off\) n\.disabled = true;/, '★막힘 표가 disabled 로 안 쓰인다');
+  /* ★기대 바뀜(#176 · s0fill 6f21badfd · 뜻 바뀜): 막힘 쓰기 = native disabled → setFieldOff(readonly + aria-disabled · 누름·초점·까닭 살림) */
+  assert.match(PANEL, /if \(off\) setFieldOff\(n, true\);/, '★막힘 표가 setFieldOff 로 안 쓰인다');
   assert.ok(!/id="shape-star-count-slider"/.test(PANEL), '★갯수 슬라이더가 되살아났다');
   /* ★★★과녁을 ★옮겼다(2026-10-11 · 현빈 「힌트 두 줄 삭제」 · 지디 조건 ⒜) — ⛔단언을 ★지운 것이 ★아니다.
      ★옛 단언 = ★「`shape-star-rating-hint` ★글이 ★있나」

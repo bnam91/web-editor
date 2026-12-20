@@ -540,7 +540,7 @@ transform-origin: left center; /* 또는 맥락에 맞게 */
 --ui-space-1: 4px;  --ui-space-2: 8px;  --ui-space-3: 12px;  --ui-space-4: 16px;
 --ui-radius-sm: 4px; --ui-radius-md: 6px; --ui-radius-lg: 10px;
 ```
-- 의미 별칭은 그대로 둔다: `--ui-row-gap`(=4) · `--ui-pad-panel`(=8). 새 코드는 의미가 있으면 별칭, 없으면 스케일.
+- 의미 별칭은 그대로 둔다: `--ui-row-gap`(=6 · .prop-row 줄 사이 · 줄 안 gap 은 `--ui-space-1`) · `--ui-pad-panel`(=8). 새 코드는 의미가 있으면 별칭, 없으면 스케일.
 - 패널 절 토큰(같은 묶음): `--ui-sec-divider` · `--ui-sec-title-fs` · `--ui-sec-title-color(-hover)` · `--ui-sec-head-py` ·
   `--ui-sec-body-pb` · `--ui-hint-color` · `--ui-chip-h` · `--ui-focus-ring`(공용 `:focus-visible` 링 값의 토큰화).
 - ⚠️옛 기록: 2026-10-11 까지 이 절은 `--space-0..6` 을 «있는 것처럼» 적어 사람을 속였다(정의 0건). 그 제안값 중

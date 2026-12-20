@@ -20,13 +20,15 @@
  * ⛔고정 대기 없음. 하네스 = _root-harness.bootApp · 우클릭·메뉴·키는 진짜 입력.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
+/* #39 누름 자리 = waitStableRect(center) — window.__g = 캔버스 하나뿐인 .grid-block(G) */
+const G = '#canvas .grid-block';
 
 const frames = (page, n = 2) => page.evaluate((n) => new Promise((r) => { let i = 0; const f = () => (++i >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); }), n);
 const shown = (sel) => `(() => { const e = document.querySelector('${sel}'); return !!e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0; })()`;
 async function clickMenu(page, sel) {
   await page.waitForFunction(shown(sel), null, { timeout: 4000 });
-  const p = await page.evaluate((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, sel);
+  const p = await waitStableRect(page, sel, { center: true }).then((r) => [r.cx, r.cy]);
   await page.mouse.click(p[0], p[1]);
 }
 async function setup(page) {
@@ -34,7 +36,7 @@ async function setup(page) {
   const errs = await bootApp(page);
   await page.evaluate(() => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach(s => s.remove()); window.addSection(); const sec = c.querySelector('.section-block'); window.selectSection(sec); window.addGridBlock(); window.__g = sec.querySelector('.grid-block'); window.deselectAll?.(); window.__g.scrollIntoView({ block: 'center' }); });
   await page.evaluate(() => new Promise((done) => { let p = null, n = 0; const t = () => { const r = window.__g.getBoundingClientRect(); const k = [r.left, r.top, r.width].join(); if (k === p) { if (++n >= 2) return done(); } else n = 0; p = k; requestAnimationFrame(t); }; requestAnimationFrame(t); }));
-  const cell = await page.evaluate(() => { const r = window.__g.querySelector('.grd-cell[data-r="0"][data-c="0"]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  const cell = await waitStableRect(page, G + ' .grd-cell[data-r="0"][data-c="0"]', { center: true }).then((r) => [r.cx, r.cy]);
   await page.mouse.click(cell[0], cell[1]); await frames(page, 3);
   await page.mouse.click(cell[0], cell[1], { button: 'right' });
   await clickMenu(page, '#bcm-grid-nested');
@@ -50,7 +52,7 @@ const read = (page) => page.evaluate(() => {
   const k = window.__g.getBoundingClientRect().width / window.__g.offsetWidth;
   return { li, gap: line?.gap ?? null, css: getComputedStyle(nest).columnGap, seam: +((cols[1].getBoundingClientRect().left - cols[0].getBoundingClientRect().right) / k).toFixed(1) };
 });
-const nestPt = (page) => page.evaluate(() => { const r = window.__g.querySelector('.grd-nested[data-line] > .grd-nested-col').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+const nestPt = (page) => waitStableRect(page, G + ' .grd-nested[data-line] > .grd-nested-col', { center: true }).then((r) => [r.cx, r.cy]);
 async function openGap(page) {
   const p = await nestPt(page);
   await page.mouse.click(p[0], p[1], { button: 'right' });
@@ -111,7 +113,7 @@ test('S ★섹션 HTML 왕복 뒤에도 20', async ({ page }) => {
 
 test('N 그 줄 밖(다른 칸) 우클릭이면 안 보인다', async ({ page }) => {
   const errs = await setup(page);
-  const p = await page.evaluate(() => { const r = window.__g.querySelector('.grd-cell[data-r="0"][data-c="1"]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  const p = await waitStableRect(page, G + ' .grd-cell[data-r="0"][data-c="1"]', { center: true }).then((r) => [r.cx, r.cy]);
   await page.mouse.click(p[0], p[1], { button: 'right' });
   await page.waitForFunction(shown('#bcm-grid-nested'), null, { timeout: 4000 });
   expect(await page.evaluate(shown('#bcm-grid-nested-gap'))).toBe(false);

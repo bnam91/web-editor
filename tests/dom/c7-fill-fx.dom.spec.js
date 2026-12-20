@@ -97,7 +97,7 @@ for (const [name, make, cls, P] of [['에셋', "addAssetBlock('standard')", 'ass
 }
 
 /* [지킴] 섹션 Fill = 바탕 바이트(13071) — 섹션 패널 Fill 절 outerHTML(섹션 id 만 고정) SHA-256 · 값 = C6b c9d88cc35 srv 실측 */
-const SEC_FILL_SHA = 'd61e44d7367e0f84e9eacc252b4906e2df261ce308cae3e1c4d33612604642e2';   // C6b c9d88cc35 srv 실측(outerHTML 6658자 · 12:30)
+const SEC_FILL_SHA = 'e90e1f4d1fa1e02c12b6adb7e4d486d93b3b2bf923cd59f5c8746c3c45576efe';   // ★기대 바뀜(#194 뜻 바뀜 · 88a963183 · 탑·지디 261219 · f3): 체커 줄 뒤 #194 톤 끝 슬롯 자리 주석 한 줄(+164자 · 8103→8267 · 장면 = 체커 꺼짐이라 단추는 안 그림) 그 밖 바이트 무변(아이맥 e6d00d235 vs c0264d9e7 Fill 절 HTML diff) · 옛 72fb284d… = 아래   // #342 기대 갈음(f5 · 탑 261216): train a51ef67ad 아이맥 실측(6727자) · 옛 d61e44d7 = C6b c9d88cc35(6658자) · 바뀐 것 = S1 영어 라벨 넷뿐(0959a2eec 접기 aria/title · f61a88347 눈 Hide · ca814dc0f Remove fill · 6def9519a Checker·Show checker·변수 칩 Primary/Secondary/Accent) — 낱말 diff 허브 MEASURE-342-fill-diff-f5.md
 test('F5 [지킴] 섹션 Fill 바이트 = 바탕(13071)', async ({ page }) => {
   const errs = await scene(page, null, null);
   await page.evaluate(() => { window.deselectAll(); window.selectSection(document.getElementById('c7s')); });
@@ -120,7 +120,7 @@ const cellCss = (page) => page.evaluate(() => { const b = document.getElementByI
 const placeOf = (page, id) => page.evaluate((id) => { const n = document.getElementById(id); if (!n) return null; const s = n.closest('.prop-section[data-sec]');
   return { sec: s?.dataset.sec ?? null, state: s?.dataset.secState ?? null, title: (s?.querySelector('.prop-sec-title-text, .prop-section-title')?.textContent || '').trim(), stdRow: !!n.closest('.ui-fill [data-part="fill"], .ui-fill .ui-f-row'), below: !!n.closest('.ui-fill-slot[data-slot="below"]') }; }, id);
 
-test('F6 표 30 — 글자색 = 표준 칠 줄 · 헤더 배경 = 아래 슬롯 · 칼럼 색 = Component «Column Colors» · 칸마다 표 그림 바뀜', async ({ page }) => {
+test('F6 표 30 — 글자색 = 표준 칠 줄 · 헤더 배경 = Component «Header» 절 · 칼럼 색 = Component «Column Colors» · 칸마다 표 그림 바뀜', async ({ page }) => {
   const errs = await scene(page, 'addTableBlock()', 'table-block');
   const t = await placeOf(page, 'tbl-text-hex');
   expect(t && [t.sec, t.stdRow, t.below], `★글자색 = Fill 표준 칠 줄 ${JSON.stringify(t)}`).toEqual(['fill', true, false]);
@@ -129,7 +129,9 @@ test('F6 표 30 — 글자색 = 표준 칠 줄 · 헤더 배경 = 아래 슬롯 
   await setHex(page, 'tbl-text-hex', '#cc2244');
   await expect.poll(() => cellCss(page).then((c) => c.tdColor), { message: '★글자색 → 칸 글자 computed' }).toBe('rgb(204, 34, 68)');
   const h = await placeOf(page, 'tbl-header-bg-hex');
-  expect(h && [h.sec, h.below], `★헤더 배경 = Fill 아래 슬롯 ${JSON.stringify(h)}`).toEqual(['fill', true]);
+  /* #217·#218 갈음(지디 판 261219 · 현빈 T1-15360-7-9 원문 > 8910 v114 30): 헤더 배경 = Component «Header» 절(special) · Fill 아래 슬롯 아님 */
+  expect(h && [h.sec, h.title, h.below], `★헤더 배경 = Component «Header» 절 ${JSON.stringify(h)}`).toEqual(['special', 'Header', false]);
+  await compOrDesign(page, '#tbl-header-bg-hex', '헤더 배경(Header 절 · #217·#218)');
   if (await page.locator('#tbl-header-bg-hex').isVisible()) {
     await setHex(page, 'tbl-header-bg-hex', '#2244cc');
     await expect.poll(() => cellCss(page).then((c) => c.thBg), { message: '★헤더 배경 → 머리 칸 computed' }).toBe('rgb(34, 68, 204)');

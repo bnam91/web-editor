@@ -225,6 +225,7 @@
     const tbody = st && st.tbody;
     if (!tbody || !tbody.isConnected) { window.showToast?.('병합할 셀을 선택하세요'); return; }
     const selected = [...tbody.querySelectorAll('td.cell-selected')];
+    if (selected.length === 1 && (selected[0].colSpan > 1 || selected[0].rowSpan > 1)) { window.unmergeCell?.(selected[0]); return; }   // 15366 7-8 — 합친 칸 하나 + ⌘M = 풀기(우클릭·셀 패널과 같은 토글)
     if (selected.length < 2) { window.showToast?.('병합할 셀을 2개 이상 선택하세요'); return; }
 
     const grid = buildGrid(bodyTrs(tbody));
@@ -257,6 +258,10 @@
           if (t) texts.push(t);
         }
       }
+    }
+    if (!tlCell.querySelector(':scope > .tbl-img-cell')) {   // #20 — 좌상 그림 0 이면 차례 첫 칸 그림을 옮김(둘 다 그림 = 좌상 우선 · 지금 꼴)
+      const src = [...anchors].find((c) => c !== tlCell && c.querySelector(':scope > .tbl-img-cell'));
+      if (src) { tlCell.insertBefore(src.querySelector(':scope > .tbl-img-cell'), tlCell.firstChild); tlCell.dataset.cellImg = 'true'; delete tlCell.dataset.isPlaceholder; }
     }
     anchors.forEach(cell => { if (cell !== tlCell) cell.remove(); });
     const rspan = r1 - r0 + 1, cspan = c1 - c0 + 1;

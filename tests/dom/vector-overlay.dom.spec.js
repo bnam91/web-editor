@@ -5,7 +5,7 @@
  * 양성대조(CTL · _patches/vector-overlay-CTL-no-wire.patch): prop-vector.js 의 wireFloatToggle 줄을 빼면 → V1 빨강(눌러도 안 뜬다) · V0 초록
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 /* 고정 대기 0(dom-fixed-wait-census · cand7 t11) — 요소 상자가 두 rAF 동안 같을 때까지 */
 const stable = (page, sel) => expect.poll(() => page.evaluate(async (sel) => {
@@ -38,7 +38,7 @@ const geo = (page) => page.evaluate(() => {
 });
 const openPos = (page) => page.evaluate(() => { const b = document.querySelector('#panel-right .prop-section[data-sec="position"] > .prop-sec-head > [data-fold-for]'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); });   // ★366 P — Position 처음 접힘(STD_FOLD_366) · 접기 단추로 연다(머리 글자는 안 접음)
 async function openPanel(page) {
-  const [x, y] = await page.evaluate(() => { const r = document.getElementById('vV').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  const { cx: x, cy: y } = await waitStableRect(page, '#vV', { center: true }); // #39 누름 자리 = waitStableRect(center)
   await page.mouse.click(x, y);
   await expect(page.locator('#vb-w')).toBeVisible();   // 전제 — 벡터 패널이 열렸다
 }

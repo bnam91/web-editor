@@ -84,6 +84,11 @@
 .frame-block[data-text-frame] {
   overflow: visible;
 }
+/* 421 ◑(지디 (가) · 0.9.15) — ⌘G 그룹도 키 없으면 «안 자름»(글 프레임 111 ⓑ 와 같은 꼴 · 강조점 예외 :has(.tb-dot) 갈음) · 「Clip content」 켬(true · !important)·둥근 그룹(radius 규칙 명시도 높음)은 자름
+   옛 문서 영향(탐침 · 현빈 사본 copy-t7 그룹 1 · 픽스처·템플릿 그룹 0) = 커밋 글 · 술어 = js/clip-content.js(그룹 = 그려진 값) */
+.frame-block[data-group="true"] {
+  overflow: visible;
+}
 /* ★111 ⓑ 예외 — «내부» 외곽선 글자 프레임은 계속 자른다: 내보내기 클론은 내부(SVG 필터)를 가운데 획으로 근사해 인라인에 쓰고(js/io/capture-safety.js) 바깥 반을 프레임 자름이 가렸다
    (안 자르면 캡처에서 프레임 왼쪽 밖 획 열 5 · t4-01 C1-inside-8 실측).
    ★명시도 (0,2,0) — :has 안을 :where 로 0 으로 만든다(리뷰4 ❶ · 그냥 쓰면 :has 안 속성 둘 = (0,4,0) 이라 점·광·선·모서리·부드러운 그림자·기울임 (0,3,0) 을 이겨 «효과 = 보임»이 깨졌다).
@@ -138,6 +143,10 @@
    ★★`> ` 직속 자식이다 — ★손자까지 열면 ★먼 조상 프레임들이 ★같이 풀린다.
    ★★거는·떼는 자리 = `js/block-drag.js` onMove/onUp ★한 쌍. ⛔onUp 에서 ★안 떼면 ★영구 visible = ★고치기 전과 같다. */
 .frame-block[data-radius]:not([data-radius="0"]) {
+  overflow: clip;
+}
+/* 421 곁(지디 ①) — 모서리 따로 둥근 ⌘G 그룹(키 없음)도 한 반경과 같게 자름 · 끔(false !important)이 이김 · 옛 문서 모서리 따로+키 없는 그룹 0(copy-t7·fixtures·templates) */
+.frame-block[data-group="true"]:is([data-radius-tl]:not([data-radius-tl="0"]), [data-radius-tr]:not([data-radius-tr="0"]), [data-radius-br]:not([data-radius-br="0"]), [data-radius-bl]:not([data-radius-bl="0"])) {
   overflow: clip;
 }
 /* ★★2026-10-10 ★2차 — ★★자리와 ★선택자를 ★고쳤다. ★잰 값으로.
@@ -217,6 +226,10 @@
   position: relative;
   z-index: var(--flz, auto) !important;
 }
+/* 297행 T5-15628-11 — 그라데이션(섹션 직속 · 인라인 z 2) 층 둘. 키 없는 옛 문서 = 그대로 z 2(열기만으로 바뀜 0).
+   ⌘[ 로 본문 앞에 놓인 것(data-grad-under) = z 0 → DOM 뒤 본문의 relative 블럭(에셋·행 · z auto)이 위 · ⌘] 맨 앞에서 떠 있는 것 위 = 371 닻 층(--flz · overlay-float.js applySectionLayers) */
+.section-block > .gradient-block[data-grad-under] { z-index: 0 !important; }
+.section-block > .gradient-block[data-z-layer] { z-index: var(--flz, 2) !important; }
 /* ★프라이버시 — «가림막 오버레이»는 다른 오버레이보다 한 층 위다 (2026-09-20, int/0920b QA 반영).
    위 규칙이 «오버레이 전부»를 80 한 층에 모아 놓아서, 같은 층 안에서는 «나중에 띄운 것»
    (=섹션 직속 마지막 자식)이 무조건 이긴다. T-052 로 가림막 도형도 띄울 수 있게 되면서
@@ -582,7 +595,8 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 .asset-radius-handle,
 .mdl-radius-handle,
 .zm-radius-handle,
-.grd-radius-handle {
+.grd-radius-handle,
+.shape-quad-vertex {
   position: absolute;
   width:  7px;
   height: 7px;
@@ -598,7 +612,8 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 .asset-radius-handle:hover,
 .mdl-radius-handle:hover,
 .zm-radius-handle:hover,
-.grd-radius-handle:hover {
+.grd-radius-handle:hover,
+.shape-quad-vertex:hover {
   transform: scale(1.4);
   background: var(--sel-color);
 }
@@ -865,6 +880,8 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
  *   ★⑵ 경로는 «크기»만 배율에 태우면 절반이 남는다 — 중심 보정(HS)도 같은 축이어야 한다.
  *     2026-09-22(T-110): HS 가 5 로 굳어 있어 중심이 줌40 +1.5 · 줌100 −1.5 · 줌150 −4.0 씩 어긋났다.
  *     ⇒ halfHandle() = 3.5 × invZoom + applyZoom 갈고리(window._syncCircleImgHandles).
+ *   ★2026-12-16(시트 257) — ⑵ 경로는 걷혔다: 원 편집도 ⑴(enterImageEditMode · 고정층 · rAF 루프)을 숙주로 탄다 · 갈고리도 걷음.
+ *     아래 규칙은 «캔버스 안에 붙는 손잡이»가 다시 생길 때의 축 규칙으로 남긴다(H6 이 지킴 · 지금 매칭 0).
  *   회귀: tests/unit/handle-token-parity.test.mjs H6 (소스 «글자» 축)
  *       · tests/dom/handle-size-parity.dom.spec.js B1~B6 (고정층 손잡이의 크기·두께)
  *       · tests/dom/handle-center-icon-circle.dom.spec.js B7·B8·B9
@@ -1442,6 +1459,10 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
   outline: 2px solid transparent;
   
 }
+/* 24 TABLE-BORDER-LINE-COLOR-TOKEN-01(지디 ⓑ) — 선 색 기본 = 스타일마다 토큰(css/editor-base.css --preset-table-line*) · 블럭 lineColor 인라인(--tbl-line-color)이 이김 · 아래 규칙들 폴백 박힌 색 걷음 */
+.table-block { --tbl-line-color: var(--preset-table-line); }
+.table-block[data-style="stripe"] { --tbl-line-color: var(--preset-table-line-stripe); }
+.table-block[data-style="borderless"] { --tbl-line-color: var(--preset-table-line-borderless); }
 .table-block:hover::after   { content:''; position:absolute; inset:0; background:var(--sel-color-fill); pointer-events:none; z-index:0; }
 .table-block.selected { outline: var(--sel-outline-w) solid var(--sel-color); outline-offset: calc(-1 * var(--sel-outline-w)); border-radius: 0; }
 
@@ -1460,7 +1481,7 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 /* 0.9.14 표 S4 — 고른 칸 서식(js/props/prop-table-cell.js · td 인라인 css 변수) · 열 색(_applyColColors 인라인 color/background-color)보다 이긴다 */
 .table-block .tb-table td[style*="--tc-fg"] { color: var(--tc-fg) !important; }
 .table-block .tb-table td[style*="--tc-bg"] { background-color: var(--tc-bg) !important; }
-.table-block .tb-table td[style*="--tc-bd"] { border: var(--tc-bd) solid var(--tbl-line-color, #ccc) !important; }
+.table-block .tb-table td[style*="--tc-bd"] { border: var(--tc-bd) solid var(--tbl-line-color) !important; }
 /* 0.9.14 표 S6 — 칸 그림(js/table-cell-img.js) · 원형 · 고른 칸에선 끌기 = 위치 */
 .table-block .tb-table td[data-cell-img] > .tbl-img-cell.tbl-img-round { border-radius: 50%; }
 .table-block.selected .tb-table td.cell-selected > .tbl-img-cell { cursor: move; }
@@ -1471,11 +1492,12 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
   table-layout: fixed;
   color: #222;
 }
-.tb-table thead th { font-weight: 600; font-size: var(--tbl-header-size, inherit); }
+.tb-table thead th { font-weight: 600; font-size: var(--tbl-header-size, inherit); font-family: var(--tbl-header-font, inherit); }   /* 217 헤더 글꼴(없음 = 표 글꼴 상속 = 옛) */
 /* ★G6(현빈 2026-10-03 「테이블 헤더가 어두워지면 텍스트도 자동으로 밝아지게」) — --tbl-header-fg 는
    js/canvas-contrast.js syncTableHeaderTone 만 쓴다(헤더 배경이 어둡고 글자색이 «미지정»일 때 #f2f2f2, 아니면 걷음).
    없으면 지금과 같은 --tbl-text-color. stripe·borderless 의 thead 규칙도 같은 변수를 먼저 본다. */
-.table-block .tb-table thead th { color: var(--tbl-header-fg, var(--tbl-text-color, inherit)); }
+/* 217 — 사용자 헤더 글자색(--tbl-header-color · 키 headerColor)이 G6 자동 값보다 먼저 · 없으면 옛 그대로 */
+.table-block .tb-table thead th { color: var(--tbl-header-color, var(--tbl-header-fg, var(--tbl-text-color, inherit))); }
 
 /* 기본 스타일 (first-col-bold 프리셋은 기본 룩 + 첫 칼럼만 볼드 — 기본 셀룰 그대로 재사용) */
 .table-block[data-style="default"] .tb-table th,
@@ -1484,7 +1506,7 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 .table-block[data-style="first-col-bold"] .tb-table td,
 .table-block:not([data-style]) .tb-table th,
 .table-block:not([data-style]) .tb-table td {
-  border: 1px solid var(--tbl-line-color, #ccc);
+  border: 1px solid var(--tbl-line-color);
   padding: 10px 16px;
   text-align: center;
   vertical-align: middle;
@@ -1510,23 +1532,32 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 }
 /* 수평선 토글 (data-show-h-lines="true" 시 행 사이 border-bottom 적용) */
 .table-block[data-style="colored"][data-show-h-lines="true"] .tb-table tr {
-  border-bottom: var(--tbl-hline-w, 1px) solid var(--tbl-line-color, #ccc) !important;
+  border-bottom: var(--tbl-hline-w, 1px) solid var(--tbl-line-color) !important;
 }
-/* 수직선 토글 (data-show-v-lines="true") */
-.table-block[data-style="colored"][data-show-v-lines="true"] .tb-table th,
-.table-block[data-style="colored"][data-show-v-lines="true"] .tb-table td {
-  border-left: var(--tbl-vline-w, 1px) solid var(--tbl-line-color, #ccc) !important;
-  border-right: var(--tbl-vline-w, 1px) solid var(--tbl-line-color, #ccc) !important;
+/* 수직선 토글 (data-show-v-lines="true") — 표지 따라 갈림(아래) */
+/* 378 표지(지디 판 ◑) — 표지 없는 표(0.9.14·옛 문서 · 프리셋 안 누름) = 옛 그림: 모든 칸 좌우(바깥 좌우도 칸 몫으로 보임)
+   표지 있는 표(새 판에서 프리셋 누름 · data-tbl-edges-v="2") = 안 세로선만(첫 칸 왼·끝 칸 오른 뺌 · 바깥 좌우 = 표 border data-show-outer-x 몫) */
+.table-block[data-style="colored"][data-show-v-lines="true"]:not([data-tbl-edges-v="2"]) .tb-table th,
+.table-block[data-style="colored"][data-show-v-lines="true"]:not([data-tbl-edges-v="2"]) .tb-table td,
+.table-block[data-style="colored"][data-show-v-lines="true"][data-tbl-edges-v="2"] .tb-table th:not(:first-child),
+.table-block[data-style="colored"][data-show-v-lines="true"][data-tbl-edges-v="2"] .tb-table td:not(:first-child) {
+  border-left: var(--tbl-vline-w, 1px) solid var(--tbl-line-color) !important;
 }
-/* 외곽 좌우 — table 자체 border */
+.table-block[data-style="colored"][data-show-v-lines="true"]:not([data-tbl-edges-v="2"]) .tb-table th,
+.table-block[data-style="colored"][data-show-v-lines="true"]:not([data-tbl-edges-v="2"]) .tb-table td,
+.table-block[data-style="colored"][data-show-v-lines="true"][data-tbl-edges-v="2"] .tb-table th:not(:last-child),
+.table-block[data-style="colored"][data-show-v-lines="true"][data-tbl-edges-v="2"] .tb-table td:not(:last-child) {
+  border-right: var(--tbl-vline-w, 1px) solid var(--tbl-line-color) !important;
+}
+/* 외곽 좌우 — table 자체 border · 명시 "true" 만 그림(378 ⓒ 지디 판 · 옛 문서 무변 이김: colored + 키 없음 = 바깥 좌우 끔 — 패널 _tblEdgesOn·Figma export 도 같은 뜻) */
 .table-block[data-style="colored"][data-show-outer-x="true"] .tb-table {
-  border-left: var(--tbl-outer-w, 1px) solid var(--tbl-line-color, #ccc) !important;
-  border-right: var(--tbl-outer-w, 1px) solid var(--tbl-line-color, #ccc) !important;
+  border-left: var(--tbl-outer-w, 1px) solid var(--tbl-line-color) !important;
+  border-right: var(--tbl-outer-w, 1px) solid var(--tbl-line-color) !important;
 }
 /* 외곽 상하 */
 .table-block[data-style="colored"][data-show-outer-y="true"] .tb-table {
-  border-top: var(--tbl-outer-w, 1px) solid var(--tbl-line-color, #ccc) !important;
-  border-bottom: var(--tbl-outer-w, 1px) solid var(--tbl-line-color, #ccc) !important;
+  border-top: var(--tbl-outer-w, 1px) solid var(--tbl-line-color) !important;
+  border-bottom: var(--tbl-outer-w, 1px) solid var(--tbl-line-color) !important;
 }
 .table-block[data-style="default"] .tb-table thead th,
 .table-block[data-style="first-col-bold"] .tb-table thead th,
@@ -1538,24 +1569,24 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 /* 스트라이프 스타일 */
 .table-block[data-style="stripe"] .tb-table th,
 .table-block[data-style="stripe"] .tb-table td {
-  border: 1px solid var(--tbl-line-color, #ddd);
+  border: 1px solid var(--tbl-line-color);
   padding: 10px 16px;
   text-align: center;
   vertical-align: middle;
 }
-.table-block[data-style="stripe"] .tb-table thead th { background: var(--tbl-header-bg, var(--ui-border)); color: var(--tbl-header-fg, var(--tbl-text-color, #fff)); font-weight: 600; }
+.table-block[data-style="stripe"] .tb-table thead th { background: var(--tbl-header-bg, var(--ui-border)); color: var(--tbl-header-color, var(--tbl-header-fg, var(--tbl-text-color, #fff))); font-weight: 600; }
 .table-block[data-style="stripe"] .tb-table tbody tr:nth-child(even) td { background: #f7f7f7; }
 
 /* 보더리스 스타일 */
 .table-block[data-style="borderless"] .tb-table th,
 .table-block[data-style="borderless"] .tb-table td {
   border: none;
-  border-bottom: 1px solid var(--tbl-line-color, #eee);
+  border-bottom: 1px solid var(--tbl-line-color);
   padding: 10px 16px;
   text-align: center;
   vertical-align: middle;
 }
-.table-block[data-style="borderless"] .tb-table thead th { background: var(--tbl-header-bg, transparent); font-weight: 600; color: var(--tbl-header-fg, var(--tbl-text-color, var(--ui-text-dim))); }
+.table-block[data-style="borderless"] .tb-table thead th { background: var(--tbl-header-bg, transparent); font-weight: 600; color: var(--tbl-header-color, var(--tbl-header-fg, var(--tbl-text-color, var(--ui-text-dim)))); }
 /* 0.9.14 표 7단계 — 블럭 세로 정렬(dataset.cellVAlign · 없으면 위 테마 규칙의 middle 그대로) · 칸 인라인(칸 패널)이 이긴다 */
 .table-block[data-cell-v-align="top"] .tb-table th, .table-block[data-cell-v-align="top"] .tb-table td { vertical-align: top; }
 .table-block[data-cell-v-align="bottom"] .tb-table th, .table-block[data-cell-v-align="bottom"] .tb-table td { vertical-align: bottom; }
@@ -1620,6 +1651,19 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 .table-block[data-show-outer-y="false"] .tb-table tbody > tr:last-child > th,
 .table-block[data-show-outer-y="false"] .tb-table tbody > tr:last-child > td {
   border-bottom: none;
+}
+
+/* 5) 머리줄 밑줄(thead 끝 줄 th 아래 · tbody 첫 줄 td 위) — None(넷 다 끔 · 209) = 모든 스타일에서 지움 · 378(지디 판 ②) = colored·stripe 만 «안 가로선» 몫(h-lines false 면 지움 · 표지 data-tbl-edges-v="2" 있는 표만 — 옛 문서 무변) · default 등 옛 표 무변(알려진 다름: default 는 Outer·Top&bottom 때도 머리줄 밑 남음)
+      Outer·Top&bottom(안 선 0 뜻)도 머리줄 밑 0 · Inner·All = 그대로 · 위 2)는 tr:not(:last/first-child) 라 thead·tbody 갈림 줄을 못 잡는다 · 4)는 그 줄을 «바깥 아님»으로 남긴다(182) */
+.table-block[data-show-h-lines="false"][data-show-v-lines="false"][data-show-outer-x="false"][data-show-outer-y="false"] .tb-table thead > tr:last-child > th,
+.table-block[data-style="colored"][data-tbl-edges-v="2"][data-show-h-lines="false"] .tb-table thead > tr:last-child > th,
+.table-block[data-style="stripe"][data-tbl-edges-v="2"][data-show-h-lines="false"] .tb-table thead > tr:last-child > th {
+  border-bottom: none;
+}
+.table-block[data-show-h-lines="false"][data-show-v-lines="false"][data-show-outer-x="false"][data-show-outer-y="false"] .tb-table thead + tbody > tr:first-child > td,
+.table-block[data-style="colored"][data-tbl-edges-v="2"][data-show-h-lines="false"] .tb-table thead + tbody > tr:first-child > td,
+.table-block[data-style="stripe"][data-tbl-edges-v="2"][data-show-h-lines="false"] .tb-table thead + tbody > tr:first-child > td {
+  border-top: none;
 }
 /* colored 수평선 ON 규칙(621행)이 <tr> 요소 자체에 border-bottom !important 를 박으므로,
    셀(th/td) 제거만으로는 마지막행 하단선이 잔류한다. <tr> 요소 자체의 외곽 상/하 border 도 제거.
@@ -3972,7 +4016,7 @@ textarea.cvb-card-input {
 }
 .speech-bubble-block[data-tail="center"] .tb-bubble-tail {
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate(-50%, -6.25%);   /* 239(지디 GO) — 몸 안으로 한 화소 겹침(꼬리 높이 16 의 1/16) · 맞대기면 확대(191%)에서 두 쪽 테두리 흐림이 겹쳐 밝은 실금 · 꼴·크기 그대로 */
 }
 /* 발신자 이름 레이블 — 버블 텍스트 좌우 패딩(22px)에 맞춰 정렬 */
 .tb-sender-name {
@@ -4022,7 +4066,7 @@ textarea.cvb-card-input {
 .tb-bubble {
   background: var(--bubble-bg);
   color: #1c1c1e;
-  border-radius: 22px;
+  border-radius: var(--bubble-r, 22px);   /* 238 — 블럭 인라인 --bubble-r(Appearance Corner radius · --bubble-bg 와 같은 꼴) · 없으면 옛 값 */
   padding: 14px 22px;
   font-size: 28px;
   line-height: 1.5;
@@ -4044,12 +4088,12 @@ textarea.cvb-card-input {
 }
 .speech-bubble-block[data-tail="left"] .tb-bubble-tail {
   left: 2px;
-  bottom: 10px;
+  bottom: 11px;   /* 239 — 몸 안으로 한 화소 겹침(가운데 꼬리와 같은 뜻) */
   transform: scaleX(-1); /* Figma 원본이 우측 꼬리형 → 좌우 반전으로 좌측 꼬리 */
 }
 .speech-bubble-block[data-tail="right"] .tb-bubble-tail {
   right: 2px;
-  bottom: 10px;
+  bottom: 11px;   /* 239 — 몸 안으로 한 화소 겹침(가운데 꼬리와 같은 뜻) */
 }
 /* 선택 상태 — 버블도 다른 블록과 동일한 표준 처리(풀폭 블록 사각 아웃라인).
    부모 row/text-frame이 outline을 책임지고(상단 .row:has / .frame-block:has 패턴, 버블 제외 해제됨)
@@ -4866,6 +4910,13 @@ html.tgs-selecting .tgs:focus-within {
 .section-block[data-overflow-visible="true"] > [data-overlay-block="true"] {
   clip-path: none;
 }
+/* 299행 T5-15628-13 — 글 편집(더블클릭) 동안만 잘린 부분도 보임 · 끝나면 다시 잘림(--sec-clip 값 손 0 · 위 묶음 바이트 손 0 = grad-sec-clip-rail ㉡3) */
+.section-block > [data-overlay-block="true"].editing,
+.section-block > [data-overlay-block="true"]:has(.editing) { clip-path: none; }
+/* 299행 — 섹션은 저마다 z 2 쌓임맥락이라 아래 이웃 섹션이 밖으로 나간 글을 덮는다 ⇒ 편집 동안만 그 섹션 한 칸 위로(슬라이드 펼침 :1768 과 같은 꼴) */
+/*   ⛔:has 안에 :has 0(규격) — 두 갈래로 적는다(틀 자신이 편집 · 틀 안 글이 편집) */
+.section-block:has(> [data-overlay-block="true"].editing),
+.section-block:has(> [data-overlay-block="true"] .editing) { z-index: 3; }
 /* ★오버레이(js/overlay-float.js, dataset.overlayBlock="true") — 현빈 261123 뒤집음: 09-20 「오버레이는 화면에선 섹션 밖까지 나가도 된다」(5c6888d) → «섹션 밖 보이기» 꺼짐(= Clip content 켬)이면
    편집 캔버스에서도 자른다(Figma «Clip content»와 같게 · 스펙 handoff/SPEC-section-clip-like-figma-261123.md 결정 로그 ①) — 위 크롭 묶음·해제 묶음에 넣었다.
    내보내기는 토글과 상관없이 늘 섹션 크기(결정 ② · 09-20 의 «PNG 는 섹션 크기»는 그대로 산다).
@@ -5128,3 +5179,6 @@ html.tgs-selecting .tgs:focus-within {
 
 /* 인포그래픽 편집 모드(0.9.13 201행 · js/blocks/grid-ifg-edit.js) — 평소 선택 겹(실선 틀·가운데 네모 손잡이·거터)을 숨기고 점선 틀(.ifg-edit-frame)만 보인다(미카사 201 a) */
 body.ifg-edit-on #ss-handles-overlay { display: none !important; }
+
+/* 331행 모양 바꾸기(꼭짓점 편집 · js/shape-quad.js) — 편집 중엔 꼭짓점 손잡이만(크기·반경 손잡이가 같은 모서리에 겹침 · 시안 c21d554fe) */
+body.shape-quad-on #ss-handles-overlay > :not(.shape-quad-vertex) { display: none !important; }

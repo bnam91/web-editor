@@ -2,7 +2,7 @@
  * P1 상하 패딩 슬라이더 끌기(input 여러 번 → change 한 번) = 이력 한 칸 · ⌘Z 한 번 = 끌기 전 값 · 다른 변경(좌우)과 안 섞임
  * 진짜 끌기 손: 슬라이더 손잡이를 마우스로 끈다(input 연발 + 놓을 때 change) */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
 /* ★기대 바뀜(통합 tp/0914-applayout-std × dev 151 만남 · 탑 261126): 표준 Layout 이 패딩 슬라이더를 걷어 숫자칸만 남음 → «끌기» 대신 숫자칸에 쳐서 확정(input 여러 번 → change 한 번) — 재는 것(이력 한 칸 · ⌘Z · 안 섞임)은 그대로 */
@@ -11,7 +11,8 @@ async function typeNum(page, id, v) {
   await page.click('#' + id, { clickCount: 3 }); await page.keyboard.type(String(v)); await page.keyboard.press('Enter'); await raf(page);
 }
 async function dragSlider(page, id, frac) {
-  const b = await page.evaluate((id) => { const e = document.getElementById(id); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left, y: r.top + r.height / 2, w: r.width, v: e.value, min: +e.min, max: +e.max }; }, id);
+  const r = await waitStableRect(page, `[id="${id}"]`, { center: true });   // #39 누름 자리 = waitStableRect(center)
+  const b = { x: r.left, y: r.top + r.height / 2, w: r.width, ...(await page.evaluate((id) => { const e = document.getElementById(id); return { v: e.value, min: +e.min, max: +e.max }; }, id)) };
   const x0 = b.x + b.w * ((+b.v - b.min) / (b.max - b.min));
   await page.mouse.move(x0, b.y); await page.mouse.down();
   await page.mouse.move(b.x + b.w * frac, b.y, { steps: 6 });
