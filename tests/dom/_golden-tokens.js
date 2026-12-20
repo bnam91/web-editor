@@ -46,6 +46,9 @@ const TOKENS = [
   /* ⑷ FRAME_BG (t3-05 397f224ca · 현빈 「섹션 바로 아래 새 프레임 = #D9D9D9」 → 261110 #EFEFEF) — 앱 길로 만든 섹션 직속 새 프레임의 기본 배경. 핀 판엔 #ffffff.
      ★그 프레임 «여는 태그»의 data-bg 와 인라인 background 둘만 되돌린다(프레임 안 자식 = #FFFFFF 는 핀과 같아 손 안 댄다). */
   { name: 'FRAME_BG', re: /(<div class="frame-block"[^>]*? data-bg=")#EFEFEF("[^>]*? style="background: )rgb\(239, 239, 239\)(;)/g, to: (_, a, b, c) => `${a}#ffffff${b}rgb(255, 255, 255)${c}` },
+  /* ⑸ TBL_PADX (#377 지디 (다) · 261219) — 새 표 저장 키 data-table-pad-x '0' → '8'(그려진 CSS .table-block 8px 과 한 값). 핀 판엔 '0'.
+     ★표 «여는 태그»의 그 키 하나만 되돌린다(옛 표 키 '0' 은 무변이라 손 안 댐). */
+  { name: 'TBL_PADX', re: /(<div class="table-block"[^>]*? data-table-pad-x=")8(")/g, to: (_, a, b) => `${a}0${b}` },
 ];
 
 /** 토큰을 옛 꼴로 되돌린다.

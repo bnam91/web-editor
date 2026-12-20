@@ -152,6 +152,7 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
     header.appendChild(nameEl);
     header.appendChild(eyeBtn);
     window.SectionMemoView?.syncLayerHeader(header, sec);   // t3-06 ㉱ 메모 있으면 📝 (눈 단추 앞) — js/section-memo-view.js
+    syncSectionFkeyLayerHeader(header, sec);   // #264 F 핫키 딱지(맨 끝 = 타입 라벨 열) — 아래 한 벌
 
     eyeBtn.addEventListener('click', e => {
       e.stopPropagation();
@@ -392,6 +393,8 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
       .filter(c => c !== sectionInner && c.nodeType === 1 && c.classList
         && [...c.classList].some(cn => cn.endsWith('-block')))
       .reverse()   // ★306 — 섹션 직속 떠 있는 토막 = 자유 층 · 위 줄 = 위에 그려짐(DOM 뒤)
+      .map((c, i) => [c, i, parseInt(getComputedStyle(c).zIndex, 10) || 0])
+      .sort((a, b) => b[2] - a[2] || a[1] - b[1]).map(([c]) => c)   // #297 ② — 층(z)이 다르면 그린 차례가 먼저(떠 있는 80 · 스티커 55 · 그라데이션 2/⌘] 79) · 같은 층은 DOM 뒤가 위
       .forEach(fc => {
         if (fc.dataset.overlayBlock === 'true') _ovRowAt.set(fc, children.childElementCount);
         if (fc.classList.contains('frame-block') && fc.dataset.textFrame === 'true') {
@@ -1033,6 +1036,39 @@ export function refreshLayerFrames(frames) {
 
 // Backward compat
 window.buildLayerPanel = buildLayerPanel;
+
+/* ★#264(현빈 «시안대로 가자» · 지디 · 시안 8910 c21d554fe/91dad2e2a) — 섹션 F 핫키 딱지 한 벌(레이어 섹션 줄 · 우측패널 섹션 머리).
+   읽기만 = 옛 localStorage 'section-fkey-map' 그대로(등록·풀기 = js/editor.js keydown · 지운 섹션 걷기 = editor.js forgetSectionFkeys). */
+function sectionFkeyOf(sec) {
+  if (!sec) return '';
+  if (window.isEasterEggEnabled && !window.isEasterEggEnabled('fkeyHotkeys')) return '';   // (나) 키 기능 끔 = 딱지 0(keydown 과 같은 문)
+  let m = {}; try { m = JSON.parse(localStorage.getItem('section-fkey-map') || '{}') || {}; } catch (_) {}
+  return Object.keys(m).filter((k) => m[k] && (m[k] === sec.id || m[k] === sec.dataset?.name)).sort().map((k) => 'F' + k).join(' ');
+}
+/** 레이어 섹션 줄 머리 하나의 F 딱지(layer-panel.js buildLayerSectionRow 도 이것만 부름 = 한 벌) */
+function syncSectionFkeyLayerHeader(h, sec) {
+  if (!h) return;
+  const fk = sectionFkeyOf(sec);
+  let b = h.querySelector(':scope > [data-sec-fkey]');
+  if (!fk) { b?.remove(); return; }
+  if (!b) { b = document.createElement('span'); b.className = 'layer-item-type'; b.dataset.secFkey = '1'; }   // 다른 줄 타입 라벨(GAP·TEXT)과 같은 꼴·열
+  b.textContent = fk; b.title = fk + ' = 이 섹션으로 이동 · ⇧' + fk.split(' ')[0] + ' 다시 = 풀기';
+  h.appendChild(b);   // 맨 끝 = 라벨 열(눈 단추·메모 앞에 안 낌)
+}
+function syncSectionFkeyBadges() {
+  document.querySelectorAll('.layer-section[data-sec-id] > .layer-section-header').forEach((h) => syncSectionFkeyLayerHeader(h, document.getElementById(h.parentElement.dataset.secId)));
+  const P = document.getElementById('panel-right'), idEl = P?.querySelector('.prop-block-label .prop-block-id[data-copy-id]'), nm = P?.querySelector('.prop-block-label .prop-block-name');
+  if (!nm) return;
+  const sec = idEl && document.getElementById(idEl.dataset.copyId), fk = sec?.classList.contains('section-block') ? sectionFkeyOf(sec) : '';
+  let pb = nm.querySelector(':scope > [data-sec-fkey]');
+  if (!fk) { pb?.remove(); return; }
+  if (!pb) { pb = document.createElement('span'); pb.className = 'tb-badge tb-badge--pill'; pb.dataset.secFkey = '1'; nm.appendChild(pb); }   // 공용 배지(#196 과 같은 꼴)
+  pb.textContent = fk;
+}
+window.syncSectionFkeyBadges = syncSectionFkeyBadges;
+/* 네갭 리뷰(e083b2e77): 설정 창에서 F 핫키 끄고 켜거나 «끔 저장» 사용자가 앱을 열 때 = 다음 다시 그림 기다리지 않고 딱지 맞춤(scratchpad-link.js:859 와 같은 두 줄) */
+window.addEventListener('settings:ready', syncSectionFkeyBadges);
+window.addEventListener('settings:changed', syncSectionFkeyBadges);
 window.refreshLayerFrames = refreshLayerFrames;
 window.appendLayerSection = appendLayerSection;
 window.syncLayerActive = syncLayerActive;

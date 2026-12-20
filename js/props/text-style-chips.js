@@ -64,7 +64,7 @@ export function renderTextStyleChips(row, kind) {
   row.hidden = false;
   const d = kinds.length === 1 ? textStyleKind(kinds[0]) : null;
   const what = kinds.length === 1 ? (d ? d.label : kinds[0]) : '효과';
-  row.innerHTML = `<span class="cv-chips-label" title="최근 ${what} — 누르면 이 글에 그대로 입힌다">최근</span>` + html;
+  row.innerHTML = `<span class="cv-chips-label" title="최근 ${what} — 누르면 이 글에 그대로 입힌다">Recent</span>` + html;
   return row.querySelectorAll('.ts-chip').length;
 }
 

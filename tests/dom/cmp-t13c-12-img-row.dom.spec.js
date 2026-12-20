@@ -72,7 +72,7 @@ test('B1 이미지 행 — 「+ 이미지/교체」 줄과 「꽉 채우기·원
       img: r(img), fits: fits.map(r), edit: r(edit),
     };
   }));
-  expect(geo.map(g => g.label), '전제 — 빈 칸 「+ 이미지」 · 그림 칸 「교체」').toEqual(['+ 이미지', '교체']);
+  expect(geo.map(g => g.label), '전제 — 빈 칸 「Add image」 · 그림 칸 「Replace」').toEqual(['Add image', 'Replace']);
   for (const g of geo) {
     expect(g.nested, `.prop-row 안에 .prop-row 0 (${g.label})`).toEqual([false, false, false]);
     expect(g.fits.length, '꽉 채우기·원본 비율 두 단추').toBe(2);

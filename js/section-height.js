@@ -160,7 +160,7 @@
         v.textContent = txt;
         const c = document.createElement('span');
         c.className = 'rp-ht-count';
-        c.textContent = '섹션 ' + n;
+        c.textContent = n === 1 ? '1 section' : n + ' sections';   // 총높이 줄 개수 꼬리 영어(지디 판 · LABEL-DISAMBIG)
         totalEl.append(k, v, c);
         totalEl.title = 'Total height of all sections — layout px for export (scale-independent)';   // P13(typo #3)
       }

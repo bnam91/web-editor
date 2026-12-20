@@ -282,7 +282,7 @@ test('U7 선택칸 두 곳에 「1000px」 — 고르면 1000 으로 내보낸�
     return { sOpts, pOpts, calls };
   });
   console.log('  U7:', JSON.stringify(r));
-  const WANT = [['860', '860px (기본)'], ['780', '780px (쿠팡)'], ['1000', '1000px']];   // 섹션 선택칸 = 앱 prop-section.js:798 아직 한글(앱 낱말 틈 · 탑에 알림 · 이 줄 무변)
+  const WANT = [['860', '860px (default)'], ['780', '780px (Coupang)'], ['1000', '1000px']];   // ★기대 바뀜(#323 뜻 바뀜 · 섹션 선택칸 영어 = 페이지와 같은 글 · 탑 판 261219 · 옛 = 860px (기본)·780px (쿠팡) · 앱 낱말 틈 빚 갚음)
   const WANT_PAGE = [['860', '860px (default)'], ['780', '780px (Coupang)'], ['1000', '1000px']];   // ★기대 바뀜(train 영어 낱말 빚 · c36ed65dc 공용 P13 낱말 prop-page.js → 226da7816 들임 · 지디 판 · 탑 261215 · 옛 = WANT)
   expect(r.sOpts, '섹션 선택칸(보통 섹션 — 1280 (유튜브) 는 썸네일 섹션에만 · youtube-thumb-export-size Y4)').toEqual(WANT);
   expect(r.pOpts, '페이지 선택칸').toEqual(WANT_PAGE);

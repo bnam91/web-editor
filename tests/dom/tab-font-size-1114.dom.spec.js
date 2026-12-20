@@ -13,7 +13,7 @@
  *   ⑶ _tabToFontSize 의 `!sel[0].classList.contains('text-block')` 삭제 → N3 표 고름 빨강(표 패널엔 칸이 없으면 초록 — 실측 기록)
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const SEC = '<div class="section-block" id="sA" data-section="1" data-name="sA"><div class="section-hitzone"></div><div class="section-inner" id="inA"></div></div>';
 
@@ -40,9 +40,8 @@ async function setup(page) {
 }
 
 async function clickCenter(page, sel) {
-  await page.locator(sel).first().scrollIntoViewIfNeeded();
-  const b = await page.locator(sel).first().boundingBox();
-  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  const b = await waitStableRect(page, sel, { center: true });   // #39 누름 자리 = waitStableRect(center)
+  await page.mouse.click(b.cx, b.cy);
   await page.waitForFunction((sel) => document.querySelector(sel)?.classList.contains('selected'), sel);
 }
 
@@ -85,8 +84,8 @@ test('T2 Tab → «50» → Esc = 크기 무변 · 캔버스로 · 골라진 채
 test('N1 음성 — 글자 편집 중 Tab 은 칸으로 안 간다', async ({ page }) => {
   const { errs, t1 } = await setup(page);
   await clickCenter(page, '#' + t1);
-  const b = await page.locator('#' + t1).boundingBox();
-  await page.mouse.dblclick(b.x + b.width / 2, b.y + b.height / 2);
+  const b = await waitStableRect(page, '#' + t1, { center: true });
+  await page.mouse.dblclick(b.cx, b.cy);
   await page.waitForFunction((id) => document.getElementById(id)?.classList.contains('editing'), t1);
   const s0 = await st(page, t1);
   expect(s0.editing, '[전제] 편집 중').toBe(true);
@@ -100,9 +99,8 @@ test('N1 음성 — 글자 편집 중 Tab 은 칸으로 안 간다', async ({ pa
 test('N2 음성 — 표 칸 편집 중 Tab 은 다음 칸으로(기존)', async ({ page }) => {
   const { errs, tbl } = await setup(page);
   await clickCenter(page, '#' + tbl);
-  const cell = page.locator(`#${tbl} td, #${tbl} th`).first();
-  const b = await cell.boundingBox();
-  await page.mouse.dblclick(b.x + b.width / 2, b.y + b.height / 2);
+  const b = await waitStableRect(page, `#${tbl} td, #${tbl} th`, { center: true });
+  await page.mouse.dblclick(b.cx, b.cy);
   await page.waitForFunction((id) => !!document.activeElement?.closest?.(`#${id} th, #${id} td`), tbl);
   const first = await page.evaluate((id) => { const all = [...document.querySelectorAll(`#${id} th, #${id} td`)]; return all.indexOf(document.activeElement); }, tbl);
   expect(first, '[전제] 칸 편집 중').toBeGreaterThanOrEqual(0);

@@ -145,7 +145,7 @@
 .prop-fx-menu[hidden], .ui-stroke-pop[hidden] { display: none; }   /* ⫶ Stroke 설정 팝오버(§4c ②b) = Effects ＋ 메뉴와 같은 앱 팝오버 꼴 · 자리만 아래(.ui-stroke-pop 덧규칙) */
 .prop-row {
   display: flex; align-items: center; gap: var(--ui-space-1);
-  min-height: 24px; margin-bottom: var(--ui-space-1_5); overflow: hidden;
+  min-height: 24px; margin-bottom: var(--ui-row-gap); overflow: hidden;
 }
 /* A37: 표 속성 선 토글 2×2 그리드 — 4줄→2줄 */
 .ui-check-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; row-gap: 6px; margin-bottom: 6px; }
@@ -374,6 +374,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 /* 헤더 아이콘 크기 통일 — 26패널이 svg width=12/14/16 제각각 → 16px 강제(토큰 --icon-prop-size). 2026-06-11 */
 .prop-block-icon svg { width: 16px; height: 16px; }
 .prop-block-name { font-size: var(--ui-fs-12); font-weight: var(--ui-fw-semibold); color: var(--ui-text-sub); }
+.prop-block-name > .tb-badge[data-sec-fkey] { margin-left: var(--ui-space-1_5); vertical-align: middle; }   /* 264번 섹션 F 핫키 딱지(공용 배지 · 시안 c21d554fe) */
 .prop-breadcrumb { display: none; }
 /* ★117 RP-KIND-CONVERT-MENU-01 — 머리 이름 = 종류 메뉴 단추(⌄ = 앱 select 화살표 토큰) · 메뉴 = 종류 체크 항목(FigCraft menu_check) · 토큰만 */
 .prop-kind-host { position: relative; }
@@ -549,7 +550,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 }
 
 /* 스타일 버튼 그룹 (Bold / Italic) */
-.prop-style-group { display: flex; gap: var(--ui-row-gap); margin-bottom: var(--ui-space-1_5); }   /* 아래 줄과 6 — 모달·인용구 B I S H → Line Height 0 이던 것(QA dev37 묶음 2) */  /* ⑨ 버튼 4개(B/I/S/H) — 인접 .prop-align-group 과 같은 간격 */
+.prop-style-group { display: flex; gap: var(--ui-space-1); margin-bottom: var(--ui-space-1_5); }   /* 아래 줄과 6 — 모달·인용구 B I S H → Line Height 0 이던 것(QA dev37 묶음 2) */  /* ⑨ 버튼 4개(B/I/S/H) — 인접 .prop-align-group 과 같은 간격 */
 .prop-style-btn {
   width: 28px; height: 24px;
   background: var(--ui-bg-input); border: 1px solid var(--ui-border-mid);
@@ -573,11 +574,6 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .prop-type-btn:not(.prop-preset-btn):first-child { border-radius: var(--ui-radius-sm) 0 0 var(--ui-radius-sm); }
 .prop-type-btn:not(.prop-preset-btn):not(:first-child):not(:last-child) { border-radius: 0; border-left: none; }
 .prop-type-btn:not(.prop-preset-btn):last-child { border-radius: 0 var(--ui-radius-sm) var(--ui-radius-sm) 0; border-left: none; }
-/* 텍스트 타입 12칸 = 6 × 2 격자(시안 v10 ① · 위아래 같은 세로 칸 · 칸 폭 = 그 열 글자 폭) — 칸마다 네 테두리·둥근 모서리
-   (위 세그먼트 규칙을 id 로 이긴다 · Quote 왼 테두리 잘림의 원인). 사이 = 가로 2(v9) · 세로 4(v8) · 칸 안 좌우 0(v10) */
-#txt-kind-group { display: grid; grid-template-columns: repeat(6, auto); column-gap: var(--ui-space-0_5); row-gap: var(--ui-space-1); }
-#txt-kind-group > .prop-type-btn { min-width: 0; border-radius: var(--ui-radius-sm); border-left: 1px solid var(--ui-border-mid); padding: 0; }
-#txt-kind-group > .prop-type-btn.active { border-left-color: var(--ui-sel-neutral-on-border); }
 
 /* 1글자 아이콘 prefix 라벨 (W/H/X/Y 등) */
 .prop-icon-label {
@@ -774,6 +770,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
   color: var(--ui-text);
   font-size: var(--ui-fs-10); line-height: 1; cursor: pointer;
   transition: border-color 0.1s, background 0.1s;
+  min-width: 0;   /* 243행 덧(f5 rp-243-panel-row-fits · 1440 창) — 한 줄(시안 v10 ⑤ nowrap) 칩 줄이 넘치면 칩이 줄어 줄 안에(끝 칩 창 밖 1461 → 안) · 이름 = 말줄임 + title */
 }
 .cv-chip:hover { border-color: var(--ui-border-mid); }
 .cv-chip.active {
@@ -785,7 +782,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
   border: 1px solid rgba(0,0,0,0.25);
   flex-shrink: 0;
 }
-.cv-chip-label { white-space: nowrap; }
+.cv-chip-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 /* ── 최근 쓴 색 줄 (현빈 2026-10-02 B안) — 점만, 글자 없음. 기존 .cv-chip-dot(변수 칩)은 무접촉. ──
    ★점 테두리를 밝게: 최근 칩은 알약 테두리 없이 점뿐이라 어두운 색(#1b1b1b 등)이 어두운 패널에 묻힌다(시안에서 눈으로 찾음).
    ⚠️칩 폭(20)·사이(4)를 바꾸면 한 줄 개수가 바뀐다 — design-system.js COLOR_HISTORY_MAX 를 같은 법으로 다시 재라. */
@@ -1006,6 +1003,9 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   transition: border-color 0.1s;
 }
+/* 344 공용 kind 고르개 줄(_helpers kindSelectRowHTML · 8910 06·09 kindRow) — 감싸개 = 줄 남는 폭 · 통째 흐림이면 select 누름 0 · 까닭 title 은 감싸개 호버로 보임 */
+.ui-kind-select { display: flex; flex: 1; min-width: 0; }
+.ui-kind-select[aria-disabled="true"] > .prop-select { pointer-events: none; opacity: var(--ui-disabled-opacity); }
 .prop-select:hover { border-color: var(--ui-border-mid); }
 .prop-select:focus { border-color: var(--ui-accent-primary); }
 
@@ -1435,7 +1435,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 }
 /* 정지점 줄(0.9.14 #75 GRAD-STOPS-LIST-RIGHT-CELL-CLIP-01) — 옛 인라인 gap 6 · 34/48px 칸이 183px 줄을 넘겨 끝 «%»·× 가 잘렸다.
    표준 줄 꼴: 폼 줄 간격 · ×(지우기) = 끝 옵션 칼럼(.prop-chain-btn:last-child 와 같은 자리) · 투명도·위치 = 표준 숫자 칸(.prop-icon-input · «%» = .prop-unit) */
-.grad-stop-row { gap: var(--ui-row-gap); }
+.grad-stop-row { gap: var(--ui-space-1); }
 .prop-section[data-sec] .grad-stop-row { margin-right: calc(-1 * var(--ui-opt-col-w)); }
 .grad-stop-row > .prop-icon-input { height: var(--ui-input-h); }
 .grad-stop-row > .grad-stop-del { flex: 0 0 auto; width: calc(var(--ui-opt-col-w) - var(--ui-space-1_5)); height: var(--ui-input-h); padding: 0; margin-left: calc(var(--ui-space-1_5) - var(--ui-space-1)); }
@@ -1457,7 +1457,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .sec-mesh-stops {
   display: flex;
   align-items: center;
-  gap: var(--ui-row-gap);
+  gap: var(--ui-space-1);
   margin: 2px 0 4px;
 }
 .sec-mesh-stops .sec-mesh-bar {
@@ -1514,7 +1514,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .ui-layout .ui-s2-cell > .prop-icon-input > [data-field="layout-mode-w"] > select { flex: 0 0 auto; width: auto; border: 0; background-color: transparent; }
 .ui-layout .prop-chain-btn[aria-disabled="true"], .ui-layout .prop-number:disabled { opacity: var(--ui-disabled-opacity, 0.5); cursor: default; }
 .ui-layout .ui-s2-main > .prop-chain-btn.active { background: var(--ui-bg-hover); color: var(--ui-accent); }   /* 표준 줄 · 부위 R 슬롯(appearanceSlotNumberHTML) 공용 */
-.prop-chain-btn[aria-disabled="true"].ui-app-eye, [data-float-align-row] .prop-chain-btn[aria-disabled="true"], .ui-appearance .prop-chain-btn[aria-disabled="true"], .prop-fx-add-btn[aria-disabled="true"], .ui-pos-slide[aria-disabled="true"], .prop-align-btn[aria-disabled="true"], .prop-icon-btn:disabled { opacity: var(--ui-disabled-opacity, 0.5); cursor: default; }   /* 332 덧(미카사 58판 🟥) — 막힌 Effects ＋(fxAddOffHTML) · 353 Position 머리 막힌 슬라이드(rotCan false)도 같은 막힘 꼴 */
+.prop-chain-btn[aria-disabled="true"].ui-app-eye, .prop-chain-btn.prop-sec-add[aria-disabled="true"], [data-float-align-row] .prop-chain-btn[aria-disabled="true"], .ui-appearance .prop-chain-btn[aria-disabled="true"], .prop-fx-add-btn[aria-disabled="true"], .ui-pos-slide[aria-disabled="true"], .prop-align-btn[aria-disabled="true"], .prop-icon-btn:disabled, .prop-select[aria-disabled="true"] { opacity: var(--ui-disabled-opacity, 0.5); cursor: default; }   /* row 259(f9 · 지디) aria 흐린 select(setCtlOff · 원 Join · grid Width sizing · label-group) · 175(범위 · f7) — 절 머리 막힌 ＋(스티커 네모 Stroke ＋ #stk-sq-stroke-add · native disabled 걷은 뒤 흐림 꼴 0이던 것) · 332 덧(미카사 58판 🟥) — 막힌 Effects ＋(fxAddOffHTML) · 353 Position 머리 막힌 슬라이드(rotCan false)도 같은 막힘 꼴 */
 /* ⫶ «Stroke 설정» 팝오버 자리 — 표준 줄 아래 폭 그대로(시안 strokestd2 21·22) · 넘치면 위로(wireStrokePopover 가 --up) · 몸 끝 여백 규칙(⑯·부품 끝 줄)에 안 끼게 줄 «안» 절대 자리 */
 .ui-stroke2 .ui-s2-main { position: relative; overflow: visible; }
 .ui-stroke2 .ui-stroke-pop { left: 0; right: 0; min-width: 0; padding: var(--ui-space-2); z-index: 20; }
@@ -1548,7 +1548,6 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .ui-img-pick .ui-img-name { flex: 1 1 auto; min-width: 0; font-size: var(--ui-fs-base); color: var(--ui-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ui-img-pick .prop-chain-btn.ui-img-choose { width: auto; height: auto; flex: 0 0 auto; padding: var(--ui-space-0_5) var(--ui-space-1_5); line-height: var(--ui-lh-normal); white-space: nowrap; font-size: var(--ui-fs-base); }   /* SC1: 고정 높이 풂 = 안 높이 = 한 줄(겉 ≈ 21) */
 .ui-fill .prop-color-field[aria-disabled="true"] { opacity: var(--ui-disabled-opacity); cursor: not-allowed; }   /* F6-3 그라데이션·이미지 섞임 = 색 칸 막힘 · S1(DISABLED-TEXT-INPUT-TO-ARIA-01): 칸째 pointer-events 0 걷음 = 까닭 title 보임 · 누름은 안쪽 칸만 막음 */
-.ui-fill .prop-color-field[aria-disabled="true"] :is(input, button) { pointer-events: none; }
 /* 현빈 QA 1642 ㉑ 슬라이드 모드(js/props/_layout-section.js) — 켰을 때만 DOM 에 선다 · 두 칸 줄 밑 슬라이더 줄은 칸 자리 그대로 · 옛 한 줄은 걷은 슬라이더 자리(prop-row-fill)에 */
 .ui-layout .ui-s2-main:has(> .ui-s2-cell > .ui-lay-slider) { padding-bottom: calc(var(--ui-space-1_5) * 2 + var(--ui-space-0_5)); }   /* 슬라이드 모드 — 칸 밑 슬라이더 자리(줄 맞춤은 숫자칸 그대로 · 끝 슬롯 안 내려감) */
 .ui-layout .ui-s2-cell:has(> .ui-lay-slider) { position: relative; }

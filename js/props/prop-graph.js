@@ -525,7 +525,7 @@ ${_rd ? '' : `      <div class="prop-row">
       </div>
       <button class="prop-btn-full" id="grb-add-item" data-own="content">+ 항목 추가</button>${_bar.typography || ''}`),   // C7 13320 — 둘째 글 크기(grb-pct · 공용 크기 칸 · id·키 무변) = Content 끝   /* data-own: 항목 «추가» 단추 — 바로 앞 형제(항목 목록)에 항목 색 칸이 들어 있어 게이트의 색짝 어림이 Fill 로 끈다(_panel-sections readPanel prev.querySelector) */
       /* ★표준 Layout L2 — 옛 grb-h-slider 걷음 · H 만 = 한 칸(one · 아이콘 ↕) */
-      sec('size', `${layoutSizeRowHTML({ prefix: 'grb-h', one: { id: 'grb-h-number', label: 'Height', icon: 'h', min: 80, max: 2000, value: chartH } })}
+      sec('size', `${layoutSizeRowHTML({ prefix: 'grb', w: { id: 'grb-w-number', min: 80, max: 860, value: Math.round(block.offsetWidth) }, h: { id: 'grb-h-number', min: 80, max: 2000, value: chartH } })}
 ${_bar.size || ''}`),
       sec('layout', _bar.layout || ''),
       sec('padding', `${_bar.padding || ''}
@@ -893,6 +893,8 @@ ${pieTagTypoRowsHTML(block)}
   const lay = (numberId, min, max, apply) => wireLayoutSection({ w: { numberId, min, max, apply: (v) => { apply(v); window.renderGraph(block); } } });
   // 차트 높이
   lay('grb-h-number', 80, 2000, (v) => { block.dataset.chartHeight = v; });
+  // #260 — 폭(W) = 블럭 style.width(에셋 손잡이 끌기와 같은 자리 · 새 저장 키 0)
+  lay('grb-w-number', 80, 860, (v) => { block.style.width = v + 'px'; });
   // 항목 간격 (bar-h·bar-v·bar-pair)
   lay('grb-item-gap-number', 8, 80, (v) => { block.dataset[_vKey('itemGap','vItemGap')] = v; });
   // 1020t2g1ⓐ — 마디 간격(세로 막대). 기본값(SEG_GAP_DEFAULT)과 같으면 키를 지운다(범례 간격 1017t1f1 과 같은 «없음 = 키 없음» — 옛 저장본 바이트 그대로)
@@ -1135,7 +1137,8 @@ ${pieTagTypoRowsHTML(block)}
       dflt: !block.dataset.vlabelColor && !block.dataset.xlabelColor,   // 진짜 섞임(값·카테고리 색을 따로 고름) = Mix 그대로
       initialAlpha: labelAlpha,
       onApply: (c) => { block.dataset.labelColor = c; window.renderGraph(block); },
-      onCommit: () => window.pushHistory(),
+      /* #187 — 색 확정 뒤 − 가 그릴 때 막힌 채(Already default · 배선 0)면 패널 다시 그림 → − 산 단추(아래 none 갈래와 같은 꼴 · 0.9.14 «색 고른 뒤 − = 지워짐») */
+      onCommit: () => { window.pushHistory(); if (block.dataset.labelColor && document.getElementById('grb-fillsec-remove')?.getAttribute('aria-disabled') === 'true') showGraphProperties(block); },
     });
   }
 

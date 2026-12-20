@@ -5,7 +5,7 @@
  * 머리표: [새 것] 고치기 전 빨강 · [지킴] 고치기 전에도 초록. 예측 = reports/esweep/predict-small.md.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const { rpTabFor } = require('./_comp-tab.js');
 test.describe.configure({ timeout: 60000 });
 const SEC = `<div class="section-block" id="sX" data-section="1" data-name="섹션이름X"><div class="section-hitzone"><span class="section-label" draggable="true">섹션이름X</span></div><div class="section-inner" id="sXi"><div class="gap-block" data-type="gap" style="height:40px"></div><div class="gap-block" data-type="gap" style="height:260px"></div></div></div>`;
@@ -17,7 +17,7 @@ async function fresh(page, zoom = 100) {
   return errs;
 }
 const add = (page, call, sel) => page.evaluate(([call, sel]) => { const before = new Set([...document.querySelectorAll(sel)].map(e => e.id)); window.deselectAll?.(); window._activeFrame = null; window.selectSection?.(document.getElementById('sX')); (new Function(call))(); const m = [...document.querySelectorAll(sel)].find(e => !before.has(e.id)); return m ? m.id : null; }, [call, sel]);
-const clickCenter = async (page, sel) => { const p = await page.evaluate((s) => { const e = document.querySelector(s); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, sel); await page.mouse.move(5, 300); await page.mouse.click(p.x, p.y); await page.waitForTimeout(350); };
+const clickCenter = async (page, sel) => { const r = await waitStableRect(page, sel, { center: true }), p = { x: r.cx, y: r.cy }; await page.mouse.move(5, 300); await page.mouse.click(p.x, p.y);   /* #39 누름 자리 = waitStableRect(center) */ await page.waitForTimeout(350); };
 
 /* ── E148 ── */
 test('E148-C1 [새 것] 이미지 편집 중 + 섹션 골라진 채 ⌘C → 클립보드 글자에 안내문·섹션 이름표가 없고 블럭 글자는 있다', async ({ page }) => {
@@ -105,7 +105,8 @@ async function tagScene(page, zoom) {
   const id = await add(page, 'window.addLabelGroupBlock()', '#canvas .label-group-block');
   expect(id, '[전제] 태그블럭').toBeTruthy();
   await clickCenter(page, `#${id}`);
-  const btn = await page.evaluate((id) => { const b = document.querySelector('#' + id + ' .label-group-add-btn'); const r = b.getBoundingClientRect(); return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, w: r.width, pe: getComputedStyle(b).pointerEvents }; }, id);
+  const br = await waitStableRect(page, '#' + id + ' .label-group-add-btn', { center: true });
+  const btn = { ...(await page.evaluate((id) => { const b = document.querySelector('#' + id + ' .label-group-add-btn'); return { w: b.getBoundingClientRect().width, pe: getComputedStyle(b).pointerEvents }; }, id)), cx: br.cx, cy: br.cy };
   expect(btn.pe, '[전제] 고른 태그블럭의 ＋ 가 눌린다').toBe('auto');
   return { errs, id, btn };
 }

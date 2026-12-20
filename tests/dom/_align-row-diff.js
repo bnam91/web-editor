@@ -7,8 +7,12 @@
 const crypto = require('crypto');
 const h16 = (s) => crypto.createHash('sha256').update(s).digest('hex').slice(0, 16);
 /* 새 정렬 줄(A) 바이트 핀 — 수지 f4eb03b23 덤프 r9-39·r9-48·g2-28 셋 다 같은 줄(8739 자 · 블럭 id = ⟦ID⟧ 갈음 뒤) */
-const ALIGN_ROW_0914_SHA = '12b251b907c72c70';   // ★다시 핀(hf→train 9253677cf · 지디 판 · 탑 261215 · f4) — 같은 줄에 train 영어 aria/title + 정렬 단추 aria-pressed(99ee 덤프 줄과 토큰마다 같음) · 토글 낱말 TV31~33 · 옛 핀 아래
+const ALIGN_ROW_0914_SHA = '4790a2f228b47578';   // ★낡음 갈음(f3 감사 261219 · 지디 «릴리스 앞 정리») — #306 4c541af1d 흐름 정렬 줄 켜진 단추 = 블럭 지금 자리(가운데 active · aria-pressed true) · 옛 핀 aeaf2f3a40f274fd(#302) ↓
+// const ALIGN_ROW_0914_SHA = 'aeaf2f3a40f274fd';   // ★#302(잠정 0.9.16 · 뜻 바뀜 · 탑 261219 · f8) — 골든 줄에서 self 단추(나/자식 둘 → 자식 하나 on/off) 만 걷은 줄의 sha · 골든 줄 = 핀 그대로 맞춤 · 옛 = 12b251b907c72c70(아래 줄)
+// const ALIGN_ROW_0914_SHA = '12b251b907c72c70';   // ★다시 핀(hf→train 9253677cf · 지디 판 · 탑 261215 · f4) — 같은 줄에 train 영어 aria/title + 정렬 단추 aria-pressed(99ee 덤프 줄과 토큰마다 같음) · 토글 낱말 TV31~33 · 옛 핀 아래
 // const ALIGN_ROW_0914_SHA = '0b6019031bb73698';
+/* ★키마다 sha(f3 감사 261219 · 탑 GO) — #289 뒤 정렬 줄 사슬 = 블럭마다 다름(#306 켜진 단추 = 블럭 지금 자리 · 28 프레임 왼쪽 ≠ 39 버즈·48 배너 가운데) → 한 값으로 못 묶음 · 없는 키 = ALIGN_ROW_0914_SHA */
+const ALIGN_ROW_SHA_BY_KEY = { 'r9-39': '4790a2f228b47578', 'r9-48': '4790a2f228b47578', 'g2-28': '8f60ef20f9300885' };
 const CHAIN_BTN = /<button[^>]*data-align-text-chain[^>]*>[\s\S]*?<\/button>/;
 const SPACER = '<span class="ui-lay-spacer" aria-hidden="true"></span>';
 const PAIRS = [
@@ -41,7 +45,7 @@ function exactPanelG1(now, key) {
   if (now !== gold) { const N = now.split('\n'), O = gold.split('\n'); let k = 0; while (k < N.length && N[k] === O[k]) k++; bad.push(`${key} 골든과 다름 · 줄 ${k + 1} 지금 «${(N[k] ?? '(끝)').slice(0, 160)}» · 골든 «${(O[k] ?? '(끝)').slice(0, 160)}» · 줄 수 ${N.length}/${O.length}`); }
   const A = now.split('\n').filter((l) => /^\s*<div data-align-target-box="">/.test(l));
   if (A.length !== 1) bad.push(`${key} 정렬 줄 ${A.length} 개(1 이어야)`);
-  else if (h16(A[0]) !== ALIGN_ROW_0914_SHA) bad.push(`${key} 정렬 줄 바이트 핀 다름 · sha ${h16(A[0])} · 핀 ${ALIGN_ROW_0914_SHA}`);
+  else { const want = ALIGN_ROW_SHA_BY_KEY[key] || ALIGN_ROW_0914_SHA; if (h16(A[0]) !== want) bad.push(`${key} 정렬 줄 바이트 핀 다름 · sha ${h16(A[0])} · 핀 ${want}`); }
   return bad;
 }
 module.exports = { alignOnlyDiff, exactPanelG1, ALIGN_ROW_0914_SHA };

@@ -56,7 +56,7 @@ test('B2 prop-comparison:146 — 비교표 그림 칸 가리기 절 라벨 = «�
   const r = await page.evaluate(() => { const n = document.querySelector('#panel-right #cmp-cell-redact-number'); if (!n) return null;
     return n.closest('.prop-row')?.querySelector('.prop-label')?.textContent.trim() ?? ''; });
   expect(r, '[전제] 그림 칸 가리기 칸(#cmp-cell-redact-number) 있음').not.toBeNull();
-  expect(r, '★라벨 = 블러(공용 «강도» 를 이 블럭 말로)').toBe('블러');
+  expect(r, '★라벨 = Blur(공용 «강도» 를 이 블럭 말로)').toBe('Blur');
 });
 
 test('B3 overlay-float:213 — 떠 있는 표 끌어 옮긴 뒤 패널 X/Y = 정본(offsetX/Y)', async ({ page }) => {

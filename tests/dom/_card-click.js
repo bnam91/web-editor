@@ -8,9 +8,15 @@ const { waitStableRect } = require('./_root-harness.js');
 
 async function clickCard(page, id, i, mods = []) {
   const sel = `#${id} [data-cvb-card-idx="${i}"]`;
-  await page.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'center', inline: 'nearest' }), sel);
-  await waitStableRect(page, sel);
-  const p = await page.evaluate((s) => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.bottom - r.height / 8 }; }, sel);
+  /* #349 — 배율 바뀜(applyZoom · #canvas-scaler transform 0.15s)이 아직 도는 중에 가운데로 데리면 작은 배율로 셈 → 다 자란 뒤 카드가 창 아래로 밀림
+     (탐침 s0pos 261219: 0.4 에서 데림 → 1 로 자란 뒤 카드 3 [844,1369] · 창 1200). 멈춘 뒤 카드가 창 안이 아니면 다시 데리고 다시 멈춤 기다림(창 높이 짐작 0 · innerHeight) */
+  let p;
+  for (let t = 0; t < 3; t++) {
+    await page.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'center', inline: 'nearest' }), sel);
+    await waitStableRect(page, sel);
+    p = await page.evaluate((s) => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.bottom - r.height / 8, inView: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth }; }, sel);
+    if (p.inView) break;
+  }
   const on = await page.evaluate(([s, P]) => { const e = document.elementFromPoint(P.x, P.y); return !!e && document.querySelector(s).contains(e); }, [sel, p]);
   expect(on, `누를 점 (${Math.round(p.x)},${Math.round(p.y)}) 이 카드 ${i} 위가 아니다(창 밖·가림)`).toBe(true);
   for (const m of mods || []) await page.keyboard.down(m);

@@ -22,7 +22,10 @@ const { alignOnlyDiff, exactPanelG1 } = require('./_align-row-diff.js');   // �
    옛 핀 ba7c24565 는 L+P·열차 뒤 바뀜(Position 접힘 end-slot · 절 순서 · Layout 슬라이드 단추 · kind data-order 등)을 F 차로 셈 → G2 빨강 26(261207 합본 C 2dad989e1 · F q3).
    ⚠ 핀은 «F 뺀 같은 판»이어야 함 — 열차가 또 패널을 바꾸면 그 F 없는 머리로 옮김.
    옛 핀 둘(4d5fa12d2 + T 상태만 ff1b14a29 · 667e37f6c)은 핀 판마다 상태 일부만 돌아 섹션 번호가 어긋남(G2 «Section 13 · 핀 Section 1») → 판 하나에 모든 상태. */
-const PIN = '99ee2459f';   // ★다시 핀(train 빚 · 지디 판 · 탑 261215 · f4) — 226da7816(공용 P13 앱 c36ed65dc 들임 · 보이는 한글 → 영어: Click to copy · Change type · Slide mode …) 뒤 핀(d25f7ee08)이 옛 한글 판이라 train 99ee2459f 자체가 빨 → 핀 = train 머리 99ee2459f(hf 들이기 앞 · 패널 줄마다 출처 = 99ee 덤프) · 앱 0
+const PIN = '366a5d93c';   // ★다시 핀(f3 261219 · 지디 (가)): 3c6840934 뒤 바뀐 덩이 = G4 저장 #324 fe929e448(섹션 툴바 마크업 걷음 · 상태 37) · G2 패널 #403 6ef890519·0f47bca6b(22·25 가리기 절 영어) · 92b5190ee(27 별 라벨·Point radius 줄) · 25 Count · #243 08b8b9b9f(31 Layout Image background) — 모르는 덩이 0 근거 = ~/.gd-work/f3-0915-keep/g405/all.json
+// const PIN = '3c6840934';   // ★다시 핀(f3 261219 · 탑 · 뜻 바뀐 머지만): d1b34a78f 뒤 G2 바뀐 덩이 = #259/#403 Offset Path 영어 2c893af71(Distance·Join·Create shape · 22·25·26·27) · #259 원 Join 흐림 c9c55893e(25 aria-disabled+까닭) · #323 39961b5bf(70 내보내기 폭·단추 영어) · #404 0b4bf1fcd(10·31 Default (system)) · #206 f109ae4ee(31 Font·Weight) — 덤프 견줌 그 밖 0
+// const PIN = 'd1b34a78f';   // ★다시 핀(f3 감사 261219 · 지디 «ⓑ 낡음 = 시험 갈음» · 탑 GO) — 99ee2459f 뒤 패널 바뀜 = 다 뜻 바뀐 머지(#306·#289·#294·#364·#259·#238/240·#176·#207·#198/#214·#205·0.9.14.1 9253677cf·#264 · AUDIT-0915-261219.md 표) → train d1b34a78f
+// const PIN = '99ee2459f';   // ★다시 핀(train 빚 · 지디 판 · 탑 261215 · f4) — 226da7816(공용 P13 앱 c36ed65dc 들임 · 보이는 한글 → 영어: Click to copy · Change type · Slide mode …) 뒤 핀(d25f7ee08)이 옛 한글 판이라 train 99ee2459f 자체가 빨 → 핀 = train 머리 99ee2459f(hf 들이기 앞 · 패널 줄마다 출처 = 99ee 덤프) · 앱 0
 // const PIN = 'd25f7ee08';   // ★다시 핀(★V · 샤샤 지수 261212 · 지디 G2 가름 법): S1 머리 d25f7ee08(네갭) — 2dbad0e6c 대비 G2 차 = S1-BACKMAP-FILTER-네갭 6c5d4e31 거름(+ 샤샤 덧 넷: innerHTML 꼴 readonly="" · Corner radius 둘째 꼴 · F2 title span · B13 cert 만) 통과 뒤 남는 줄 0 · 양성대조(gap class 하나 심음) = 남는 줄 1 → S1 밖 바이트 0 = 핀 옮김
 // const PIN_prev = '2dbad0e6c';   // ★다시 핀(f4 261212 · 지디 V) — 43f25e044 뒤 패널 바이트를 바꾼 merge = 7dc4c7315(G1 (가) afe9737f7 · 31 card-cvb Selection colors 그릇 data-own selection→special:Card · 38 modal 비 grid 빈 Layout 절 걷음 size-group «size layout padding»→«size padding») 하나뿐 · 2dbad0e6c(_section-spec.js 게이트 표만) 패널 바이트 0 · 재실행 3 G2 빨 = 이 두 줄뿐(rr-2dbad0e6c jihye·noC8) · 옛 핀 줄 = 아래 주석
 // const PIN = '43f25e044';   // ★다시 핀(옛것43 f4 가름 ⓐ·V · 지디 리뷰 대기 · 통합 머리 43f25e044 = 출발 판 1차) — G2 37 패널 전수(OLD-CLOSED-43-G2-CENSUS-f4.md) — 사라진 칸 id 0(절 껍데기 넷만: quote·iconify psec-layout = a0c34359f 13417·b6f696fd0 ③ · card-cvb psec-selection = dd036621f ⑥ f6 special · page-align = 0630088939 12635) · 바뀐 줄 = 13540 ①⑨ cea896474·e69da8188 · 13259 3fb5711f7 · QA34 (가) a824e4382 · 362 87f41a5c3 · 13550 9f68bda8d · 깃발 f1~f7 탭 줄 · 옛 핀 883682df6(C7c 머리)
@@ -81,7 +84,8 @@ const snap = (page) => page.evaluate(() => {
 });
 /* 12777(현빈 12829 · 대성) 기대 바뀜 — R11 10 아이콘 색 = Fill → Content · R9 28 Fill 3줄 + Background 절 · R8 70 Fill 체커 줄 · 이 셋은 G2 를 «절 단위»로(Fill·Background 빼고 · 탭 줄 = comp-tab-scope 몫) */
 const CHG12777 = ['10', '28', '70'];
-const ALIGN_ROW_0914 = { '70': { D: 2, E: 2 } };   // ★기대 바뀜(0.9.14.1 G1 고침 cf09badea · s0pos · 지디·탑 판) — 프레임 Layout 조각 안 냄 · 숨은 정렬 단추 = Padding 조각 끝 — 28(프레임) = 새 골든 정확 비교로 옮김(exactPanelG1) · 70 = 옛 짝 법 그대로   // ★기대 바뀜(0.9.14.1 · 현빈 15545·15546 · 지디 판 · 탑 261214 ② 골든 갈음) — 핀 ↔ 지금 = 정렬 줄 자리만(_align-row-diff.js 허용 짝) · 그 밖 바뀜 0 그대로 — 잰 짝 수(수지 f4eb03b23 덤프)
+const ALIGN_ROW_0914 = { '70': {} };   // ★다시 핀 d1b34a78f(f3 261219) — 핀이 0.9.14.1 정렬 줄 뒤 판이라 70 짝 D·E = 핀에도 있음 → 정렬 줄 «자리 바뀜» 0 이어야(그 밖 바뀜 0 그대로)
+// const ALIGN_ROW_0914 = { '70': { D: 2, E: 2 } };   // ★기대 바뀜(0.9.14.1 G1 고침 cf09badea · s0pos · 지디·탑 판) — 프레임 Layout 조각 안 냄 · 숨은 정렬 단추 = Padding 조각 끝 — 28(프레임) = 새 골든 정확 비교로 옮김(exactPanelG1) · 70 = 옛 짝 법 그대로   // ★기대 바뀜(0.9.14.1 · 현빈 15545·15546 · 지디 판 · 탑 261214 ② 골든 갈음) — 핀 ↔ 지금 = 정렬 줄 자리만(_align-row-diff.js 허용 짝) · 그 밖 바뀜 0 그대로 — 잰 짝 수(수지 f4eb03b23 덤프)
 const MOVED12777 = { '10': ['itb-icon-color-color', 'itb-icon-color-hex'],
   '06': ['label-bg-color', 'label-bg-hex', 'label-bg-none'], '11': ['bubble-bg-color', 'bubble-bg-hex', 'bubble-bg-alpha'],   /* ★기대 바뀜(⑥-d ① 7dc0e6379 · 13590) — 06 태그·11 말풍선 배경색 줄 = Fill → Component(id 그대로 · 패널엔 있어야) */
   '12': ['qt-markcol-color', 'qt-markcol-hex', 'qt-markcol-alpha'] };   // Fill 밖으로 옮긴 id(id 그대로 · 패널엔 있어야) · ★기대 바뀜 현빈 13540 ⑤: 인용구 부호 색 = Component Marks 절(c8b)
@@ -91,6 +95,9 @@ async function runState(page, [nn, name, add, cls]) {   // comp-tab-scope runSta
   await page.evaluate(() => { window.deselectAll?.(); });
   if (add !== 'SPECIAL') {
     await page.evaluate(() => { window.addSection(); });
+    /* 굳힘(f3 261220 · 59 sticker 기본 y 111↔223 흔들림): 넣기 전 화면(굴림·새 섹션 자리·높이·창 높이·배율) 멎음 = rAF 셋 연달아 같음 — addStickerBlock 등은 «창 가운데» 자리를 잰다(sticker-block.js:908) · 단언·뜻 무변 */
+    await page.waitForFunction(() => { const w = document.getElementById('canvas-wrap'), s = [...document.querySelectorAll('#canvas .section-block')].pop();
+      const q = s?.getBoundingClientRect(), wq = w?.getBoundingClientRect(); const k = `${w?.scrollTop}|${Math.round(q?.top ?? 0)}|${Math.round(q?.height ?? 0)}|${Math.round(wq?.height ?? 0)}|${window.currentZoom}`; window.__f3n = window.__f3k === k ? (window.__f3n || 0) + 1 : 0; window.__f3k = k; return window.__f3n >= 3; }, null, { polling: 'raf', timeout: 10000 });
     await page.evaluate(() => { window.__ccBefore = new Set(document.querySelectorAll('*')); });
     await page.evaluate((a) => { (0, eval)(a); }, add);
     await page.waitForFunction((e) => (0, eval)(e).length > 0, newOf(cls), { timeout: 60000 });
@@ -184,6 +191,8 @@ test.beforeAll(async ({ browser }) => {
   for (const st of STATES) {
     try {
       const o = await runState(old, st); const a = await runState(page, st);
+      c432Grid(o);   // #432 표 덧(아래 P432)
+      c427Search(o);   // ★표 덧(#427 FNT3 · f9 34729c8cc · f4 ab3754309 · 탑 261220 · f3): 글꼴 고르개 찾기 칸 placeholder «폰트 검색...» → «Search fonts…» — 핀 쪽 그 속성만 옮김(글꼴 고르개 든 패널 전부)
       ROWS[st[0]] = { name: st[1], a, o, probe: FILL.includes(st[0]) ? await foldProbe(page, st[0]) : (ASSET.includes(st[0]) ? await assetProbe(page) : null) };
     } catch (e) { errs.push(st[0] + ' ' + st[1] + ': ' + String(e.message).slice(0, 200)); }
   }
@@ -281,6 +290,45 @@ test('G1 칸 id 남김 — 핀 Fill 절 id 모두 있음', () => {
   expect(bad, '[지킴] 칸 id').toEqual([]);
 });
 
+/* ★기대 바뀜(train 빨 셋 가름 · f4 261216 · 탑) — C5 59e806e1d(«X/Y·회전 = readonly + aria-disabled + 까닭 title · 공용 흐린 회전 줄이라 조커 각도 칸도 같은 꼴»)
+   = 56 joker 회전 칸 한 곳만 정확한 글 짝으로 핀에 갈아 견줌(핀 99ee2459f 그대로 — 70 정렬 줄 짝 D·E 가 옛 핀을 씀 · 핀 옮기면 70 빨) · 짝이 핀에 꼭 한 번 아니면 빨 */
+const C5_ROT = ['disabled="" aria-disabled="true" title="이 블럭은 회전이 없어요" aria-label="회전 각도 — 이 블럭은 회전이 없어요"', 'readonly="" aria-disabled="true" title="이 블럭은 회전이 없어요" aria-label="회전 각도 — 이 블럭은 회전이 없어요"'];   // 핀 99ee2459f 의 dis = ` disabled aria-disabled title` → C5 = ` readonly aria-disabled title` (disabled 한 낱말만 바뀜)
+/* ★기대 바뀜(#206 s0pos f109ae4ee · 카드 Typography 제목 줄 Font·Weight 덧 · 탑 261219) — 31 card-cvb 만 핀 쪽 제목 줄 덩이를 #206 머리 바이트로 갈아 견줌
+   (핀 d1b34a78f 그대로 · 다른 바이트 = 핀과 같아야 = «바뀐 것 Font·Weight 뿐» 판마다 잼) · 옛 덩이가 핀에 꼭 한 번 아니면 빨 */
+const T206 = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'fixtures', 'fill-std-366-g2-31-206.json'), 'utf8'));
+const c206CardTypo = (pin, bad) => { if (pin.split(T206.old).length === 1 && pin.split(T206.new).length === 2) return pin;   // ★다시 핀 3c6840934 — 핀이 이미 #206 꼴(한 번)이면 그대로 견줌
+  const n = pin.split(T206.old).length - 1; if (n !== 1) { bad.push(`31 #206 제목 줄 덩이 핀에 ${n} 번(1 이어야)`); return pin; } return pin.replace(T206.old, () => T206.new); };
+/* ★표 덧(#409 · f4 0e0c8ba66 · f9 6e6ccee27 · 지디 «핀 표 덧 꼴» · f3 261220): 글꼴 고르개 빈 값 이름 «Default (system)» → «Default» — 10 txt-font-name · 31 cvb-title-font-name 핀 쪽 그 글만 옮김(그 밖 바이트 그대로)
+   덤프 견줌(아이맥 ~/.gd-work/f3-0915-keep/g409/all.json · f9 bc0513c33) = 그 둘 + 59 sticker stk-xy-y(111↔223 · ×3 세 판 다 같음 = 흔들림 · 머지 탓 0)뿐 */
+const F409 = /(class="font-picker-current" id="(?:txt-font-name|cvb-title-font-name)">)Default \(system\)</;
+const P427 = ['class="font-picker-search"', 'placeholder="폰트 검색..."', 'placeholder="Search fonts…"'];
+for (const k of ['old', 'new']) T206[k] = T206[k].split(P427[1]).join(P427[2]);   // #206 덩이 고정물도 같은 placeholder 옮김(그 덩이 안 글꼴 고르개)
+const c427Search = (o) => { const f = (x) => (typeof x === 'string' && x.includes(P427[0]) ? x.split(P427[1]).join(P427[2]) : x);
+  for (const k of ['panel', 'outside']) o[k] = f(o[k]); if (Array.isArray(o.secs)) o.secs = o.secs.map(f); };
+/* ★표 덧(#428 · f4 e53060b74 · f9 51a3d8a50 · 탑 261220 · f3): 75 no-selection «Reference images» 라벨 = prop-label--auto 덧 + 접기·펼치기 글 단추 → 아이콘 단추(뜻 바뀜) — 핀 쪽 그 두 덩이만 옮김 */
+const F428 = '<span class="prop-label">Reference images</span>';
+const OLD428 = /<div class="prop-type-group">\s*<button class="prop-type-btn" id="spl-collapse-all"([^>]*)>Collapse<\/button>\s*<button class="prop-type-btn" id="spl-expand-all"([^>]*)>Expand<\/button>\s*<\/div>/;
+const NEW428 = /<button class="prop-icon-btn" id="spl-collapse-all"[^>]*>[\s\S]*?<\/button>\s*<button class="prop-icon-btn" id="spl-expand-all"[^>]*>[\s\S]*?<\/button>/;
+const attr = (s, k) => (s.match(new RegExp(` ${k}="([^"]*)"`)) || [])[1] ?? null;
+/* 접기·펼치기 단추 = 글 단추 둘(prop-type-group) → 아이콘 단추 둘(prop-icon-btn · aria-pressed) — 핀 쪽 그 덩이를 지금 덩이로 갈되, 단추마다 title·disabled 뜻은 같아야(#428 «이름 = title») */
+const c428RefLabel = (nn, pin, now, bad) => { if (nn !== '75') return pin;
+  const n = pin.split(F428).length - 1; if (n !== 1) { bad.push(`75 #428 라벨 덩이 핀에 ${n} 번(1 이어야)`); return pin; }
+  pin = pin.replace(F428, '<span class="prop-label prop-label--auto">Reference images</span>');
+  const o = pin.match(OLD428), w = now.match(NEW428); if (!o || !w) { bad.push(`75 #428 접기 단추 덩이 ${o ? '' : '핀 옛 꼴 없음 '}${w ? '' : '지금 새 꼴 없음'}`); return pin; }
+  const nb = w[0].split('<button').slice(1);
+  for (const [k, old] of [[0, o[1]], [1, o[2]]]) for (const a of ['disabled']) if ((attr(old, a) === null) !== (attr(nb[k], a) === null)) bad.push(`75 #428 단추 ${k} ${a} 뜻 바뀜`);
+  if (attr(o[1], 'title') === 'No linked reference images' && attr(nb[0], 'title') !== 'No linked reference images') bad.push('75 #428 흐린 까닭 title 바뀜');
+  return pin.replace(OLD428, () => w[0]); };
+/* ★표 덧(#430 · f7 1cb07025f · 탑 261220 · f3): 31 card-cvb «Image ratio» 칸 인라인 font-size·height(var) 걷음(토큰 규칙 · 뜻 바뀜) — 핀 쪽 그 칸 style 만 옮김 */
+const F430 = /(id="cvb-img-ratio"[^>]*style="flex:1 1 0;min-width:0;)font-size:var\(--ui-fs-base\);height:var\(--ui-input-h\);"/;
+const c430Ratio = (nn, pin, bad) => { if (nn !== '31') return pin; if (!F430.test(pin)) { bad.push('31 #430 Image ratio 칸 옛 style 핀에 없음'); return pin; } return pin.replace(F430, (m, h) => `${h}"`); };
+/* ★표 덧(#432 NG5 · s0pos d53339dce · 탑-b · f3 261220): 공용 Grid picker 머리 열/행 → Columns/Rows(글·title·aria-label · 낱말만) — 핀 쪽 그 셋만 옮김(31 카드 등 data-grid-picker 든 패널) */
+const P432 = [['title="열 — ', 'title="Columns — '], ['>열</span>', '>Columns</span>'], ['aria-label="열"', 'aria-label="Columns"'], ['title="행 — ', 'title="Rows — '], ['>행</span>', '>Rows</span>'], ['aria-label="행"', 'aria-label="Rows"']];
+const c432Grid = (o) => { const f = (x) => (typeof x === 'string' && x.includes('data-grid-picker') ? P432.reduce((h, [a, b]) => h.split(a).join(b), x) : x);
+  for (const k of ['panel', 'outside']) o[k] = f(o[k]); if (Array.isArray(o.secs)) o.secs = o.secs.map(f); };
+const c409Default = (nn, pin) => (['10', '31'].includes(nn) ? pin.replace(F409, (m, h) => `${h}Default<`) : pin);   // 핀이 이미 «Default» 면 그대로
+const c5JokerRot = (pin, bad) => { if (pin.split(C5_ROT[0]).length === 1 && pin.split(C5_ROT[1]).length === 2) return pin;   // ★다시 핀 d1b34a78f — 핀이 이미 #176 readonly 꼴(한 번)이면 그대로 견줌
+  const n = pin.split(C5_ROT[0]).length - 1; if (n !== 1) { bad.push(`56 C5 회전 짝 핀에 ${n} 번(1 이어야)`); return pin; } return pin.replace(C5_ROT[0], C5_ROT[1]); };
 test('G2 기본 바이트 같음 — 범위 밖 · 409④ 셋 · Fill 없는 범위 = 패널 그대로 · 범위 Fill = Fill 절 밖 그대로', () => {
   const bad = [];
   /* 다른 첫 줄(구조 단위 — 고정 창 아님 · tests/unit/fixed-window-census W1) */
@@ -292,9 +340,9 @@ test('G2 기본 바이트 같음 — 범위 밖 · 409④ 셋 · Fill 없는 범
       if (d.bad.length) bad.push(`${nn} 12777 밖 절 ${d.bad[0]}`);
       if (JSON.stringify(d.used) !== JSON.stringify(ALIGN_ROW_0914[nn])) bad.push(`${nn} 정렬 줄 자리 바뀜 ${JSON.stringify(ALIGN_ROW_0914[nn])} 이어야 · 잰 값 ${JSON.stringify(d.used)}`);
     }
-    else if (CHG12777.includes(nn)) { if (r.a.secs.join('\n') !== r.o.secs.join('\n')) bad.push(`${nn} 12777 밖 절 ${at(r.a.secs.join('\n'), r.o.secs.join('\n'))}`); }
+    else if (CHG12777.includes(nn)) { const os = c409Default(nn, r.o.secs.join('\n')); if (r.a.secs.join('\n') !== os) bad.push(`${nn} 12777 밖 절 ${at(r.a.secs.join('\n'), os)}`); }   // #409 표 덧 = 10 글꼴 이름(위 c409Default)
     else if (FILL_SEC.includes(nn)) { if (r.a.outside !== r.o.outside) bad.push(`${nn} Fill 절 밖 ${at(r.a.outside, r.o.outside)}`); }
-    else if (r.a.panel !== r.o.panel) bad.push(`${nn} ${r.name} 패널 ${at(r.a.panel, r.o.panel)}`); }
+    else { const o = c428RefLabel(nn, c430Ratio(nn, c409Default(nn, nn === '56' ? c5JokerRot(r.o.panel, bad) : nn === '31' ? c206CardTypo(r.o.panel, bad) : r.o.panel), bad), r.a.panel, bad); if (r.a.panel !== o) bad.push(`${nn} ${r.name} 패널 ${at(r.a.panel, o)}`); } }
   bad.forEach((x) => console.log('  [G2] ' + x));
   expect(bad, '[지킴] 옵트인 밖 바이트').toEqual([]);
 });

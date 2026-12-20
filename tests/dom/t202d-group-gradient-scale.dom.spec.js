@@ -4,11 +4,11 @@
  * 장면: 섹션 · 그라데이션 g1(140,100 300×200) · 떠 있는 사각 도형 160×100(40,40) — 그라데이션이 묶음 원점에서 떨어져 x·y 도 잰다 → 진짜 클릭·⌘클릭 → ⌘G → 손잡이 끌기 → 강제 다시 그리기.
  * 양성대조: 0d552c2f5 의 js 로 돌리면 D1·D2·D3·D4 빨강. 고정 대기 0. */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 const { expectOneUndoStep } = require('./_history-step.js');
 
 const HANDLE = (d) => `#ss-handles-overlay .ss-resize-handle.${d}`;
-const mid = (page, sel) => page.evaluate((s) => { const q = document.querySelector(s).getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2]; }, sel);
+const mid = async (page, sel) => { const q = await waitStableRect(page, sel, { center: true }); return [q.cx, q.cy]; };   // #39 누름 자리 = waitStableRect(center)
 
 async function grouped(page) {
   await page.setViewportSize({ width: 1600, height: 1300 });
