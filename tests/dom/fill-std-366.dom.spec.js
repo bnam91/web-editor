@@ -326,6 +326,13 @@ const c430Ratio = (nn, pin, bad) => { if (nn !== '31') return pin; if (!F430.tes
 const P432 = [['title="열 — ', 'title="Columns — '], ['>열</span>', '>Columns</span>'], ['aria-label="열"', 'aria-label="Columns"'], ['title="행 — ', 'title="Rows — '], ['>행</span>', '>Rows</span>'], ['aria-label="행"', 'aria-label="Rows"']];
 const c432Grid = (o) => { const f = (x) => (typeof x === 'string' && x.includes('data-grid-picker') ? P432.reduce((h, [a, b]) => h.split(a).join(b), x) : x);
   for (const k of ['panel', 'outside']) o[k] = f(o[k]); if (Array.isArray(o.secs)) o.secs = o.secs.map(f); };
+/* ★표 덧(234행+241행 lead-mark · f7 f364d77bb · 탑 261220 · f3): 10 itb · 31 카드 = 머리표 줄(data-lead-row · Lead · Icon/Shape 단추 둘) 7 줄 덧뿐 — 지금 쪽 그 덩이를 핀 같은 자리에 넣음(덩이 꼴·뒤 줄 맞음 확인 · 그 밖 바뀜 = 빨 그대로) */
+const c234Lead = (nn, pin, now, bad) => { if (!['10', '31'].includes(nn)) return pin;
+  const A = now.split('\n'), O = pin.split('\n'), i = A.findIndex((l) => /data-lead-row="/.test(l)); if (i < 0) return pin;
+  const blk = A.slice(i, i + 7); if (!/<span class="prop-label">Lead<\/span>/.test(blk[1]) || !/aria-label="Lead mark"/.test(blk[2]) || !/lead-icon">Icon</.test(blk[3]) || !/lead-shape-btn">Shape</.test(blk[4]) || !/^\s*<\/div>/.test(blk[6])) { bad.push(`${nn} 234행 머리표 덩이 꼴 다름`); return pin; }
+  if (O.some((l) => /data-lead-row="/.test(l))) return pin;   // 핀이 이미 머리표 든 판이면 그대로 견줌
+  if (O[i] !== A[i + 7]) { bad.push(`${nn} 234행 머리표 뒤 줄이 핀과 다름`); return pin; }
+  return [...O.slice(0, i), ...blk, ...O.slice(i)].join('\n'); };
 const c409Default = (nn, pin) => (['10', '31'].includes(nn) ? pin.replace(F409, (m, h) => `${h}Default<`) : pin);   // 핀이 이미 «Default» 면 그대로
 const c5JokerRot = (pin, bad) => { if (pin.split(C5_ROT[0]).length === 1 && pin.split(C5_ROT[1]).length === 2) return pin;   // ★다시 핀 d1b34a78f — 핀이 이미 #176 readonly 꼴(한 번)이면 그대로 견줌
   const n = pin.split(C5_ROT[0]).length - 1; if (n !== 1) { bad.push(`56 C5 회전 짝 핀에 ${n} 번(1 이어야)`); return pin; } return pin.replace(C5_ROT[0], C5_ROT[1]); };
@@ -340,9 +347,9 @@ test('G2 기본 바이트 같음 — 범위 밖 · 409④ 셋 · Fill 없는 범
       if (d.bad.length) bad.push(`${nn} 12777 밖 절 ${d.bad[0]}`);
       if (JSON.stringify(d.used) !== JSON.stringify(ALIGN_ROW_0914[nn])) bad.push(`${nn} 정렬 줄 자리 바뀜 ${JSON.stringify(ALIGN_ROW_0914[nn])} 이어야 · 잰 값 ${JSON.stringify(d.used)}`);
     }
-    else if (CHG12777.includes(nn)) { const os = c409Default(nn, r.o.secs.join('\n')); if (r.a.secs.join('\n') !== os) bad.push(`${nn} 12777 밖 절 ${at(r.a.secs.join('\n'), os)}`); }   // #409 표 덧 = 10 글꼴 이름(위 c409Default)
+    else if (CHG12777.includes(nn)) { const os = c234Lead(nn, c409Default(nn, r.o.secs.join('\n')), r.a.secs.join('\n'), bad); if (r.a.secs.join('\n') !== os) bad.push(`${nn} 12777 밖 절 ${at(r.a.secs.join('\n'), os)}`); }   // #409 표 덧 = 10 글꼴 이름(위 c409Default)
     else if (FILL_SEC.includes(nn)) { if (r.a.outside !== r.o.outside) bad.push(`${nn} Fill 절 밖 ${at(r.a.outside, r.o.outside)}`); }
-    else { const o = c428RefLabel(nn, c430Ratio(nn, c409Default(nn, nn === '56' ? c5JokerRot(r.o.panel, bad) : nn === '31' ? c206CardTypo(r.o.panel, bad) : r.o.panel), bad), r.a.panel, bad); if (r.a.panel !== o) bad.push(`${nn} ${r.name} 패널 ${at(r.a.panel, o)}`); } }
+    else { const o = c234Lead(nn, c428RefLabel(nn, c430Ratio(nn, c409Default(nn, nn === '56' ? c5JokerRot(r.o.panel, bad) : nn === '31' ? c206CardTypo(r.o.panel, bad) : r.o.panel), bad), r.a.panel, bad), r.a.panel, bad); if (r.a.panel !== o) bad.push(`${nn} ${r.name} 패널 ${at(r.a.panel, o)}`); } }
   bad.forEach((x) => console.log('  [G2] ' + x));
   expect(bad, '[지킴] 옵트인 밖 바이트').toEqual([]);
 });
