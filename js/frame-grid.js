@@ -522,7 +522,11 @@ function _copyPrevTrack(host, axis) {
   if (n < 2) return;
   const last = n - 1, prev = n - 2;
   if (row) { const rows = g.rows.slice(); rows[last] = rows[prev]; host.dataset.gridRows = JSON.stringify(rows.map((s) => ({ s }))); }
-  const at = (r, c) => g.cells.find((k) => k.r === r && k.c === c && k.rs === 1 && k.cs === 1)?.el;
+  /* 152행 NEWGRID-ADD-ROW-INHERIT-01 — 앞 줄이 가로로 합친 칸(행 [+] 면 cs>1 · 열 [+] 면 rs>1)이면 새 줄 그 자리도 같은 폭으로 합침(새 줄 칸은 비어 있음 = 잃음 0) · 그 뒤 앵커끼리 베낌 */
+  g.cells.filter((k) => (row ? k.r === prev && k.rs === 1 && k.cs > 1 : k.c === prev && k.cs === 1 && k.rs > 1))
+    .forEach((k) => (row ? frameGridMerge(host, last, k.c, last, k.c + k.cs - 1) : frameGridMerge(host, k.r, last, k.r + k.rs - 1, last)));
+  const g2 = readFrameGrid(host);
+  const at = (r, c) => g2.cells.find((k) => k.r === r && k.c === c && (row ? k.rs === 1 : k.cs === 1))?.el;
   const m = row ? g.cols.length : g.rows.length;
   for (let i = 0; i < m; i++) {
     const src = row ? at(prev, i) : at(i, prev), dst = row ? at(last, i) : at(i, last);
