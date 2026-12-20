@@ -246,7 +246,7 @@ function _stackBarPlace(ss) {
   const inv = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--inv-zoom')) || 1;
   const g = STACK_BAR_GAP / inv, h = 2 * g + 4 / inv, left = (a.x + b.x) / 2 - STACK_BAR_W / 2;   // 캔버스 px → 화면 = ÷ --inv-zoom · 4 = --sbh-bar-h · 막대 = 띠 가운데(css 그대로) ⇒ 막대 위 끝 = 변 + g
   if (sb != null && y + h > sb - 4 && y < sb + 4) return { h: 4, top: Math.min(y, sb - 4) - 4, left };
-  return { h, top: y, left };
+  return { h, top: y, left, ext: Math.max(0, 8 - h) };   // 441 (가) — 잡는 띠 최소 화면 8(섹션 띠와 같음) · 모자란 몫 = 아래 투명 테두리(border-box 라 높이에 더함 · 막대 = 안쪽 상자 가운데 그대로 · 자리 무변)
 }
 /* 423(지디 · 현빈 QA) — 섹션 막대처럼 «안 고른» 스택 프레임 hover 에도 바가 보임(.35 · 바 hover .9) · 끌기 = 같은 _onStackBarDown
    shortcut: 자리는 mousemove 때만 다시 잼(굴림·배율 바뀌면 걷음) — 움직임 없이 프레임이 움직이는 꼴이 나오면 rAF 로 넓힌다 */
@@ -267,7 +267,7 @@ function _stackHoverSync(e) {
   }
   _hoverBar._f = f;
   const q = _stackBarPlace(f);
-  Object.assign(_hoverBar.style, { width: STACK_BAR_W + 'px', height: q.h + 'px', top: q.top + 'px', left: q.left + 'px' });
+  Object.assign(_hoverBar.style, { width: STACK_BAR_W + 'px', height: (q.h + (q.ext || 0)) + 'px', top: q.top + 'px', left: q.left + 'px', borderBottom: q.ext ? q.ext + 'px solid transparent' : '' });
 }
 document.addEventListener('mousemove', _stackHoverSync, { passive: true });
 document.addEventListener('scroll', () => { _hoverBar?.remove(); _hoverBar = null; }, { capture: true, passive: true });
@@ -418,7 +418,7 @@ function _updateHandlePositions() {
     if (!h.classList.contains('ss-sel')) return;   // 423 hover 바 = 제 자리(_stackHoverSync)
     h.style.display = _overlayFrame.dataset.freeLayout === 'true' ? 'none' : '';
     const q = _stackBarPlace(_overlayFrame);
-    h.style.height = q.h + 'px'; h.style.width = STACK_BAR_W + 'px';
+    h.style.height = (q.h + (q.ext || 0)) + 'px'; h.style.width = STACK_BAR_W + 'px'; h.style.borderBottom = q.ext ? q.ext + 'px solid transparent' : '';
     writes.push([h, q.top, q.left]);
   });
   for (const [h, top, left] of writes) {
