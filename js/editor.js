@@ -1702,7 +1702,7 @@ function copySelected() {
   /* ★1109t1C1 — 자유 프레임 안 글자 여럿은 «래퍼째·좌표째» 묶음(frames) 꼴로 담는다. 아래 멀티 갈래는 맨 글자만 담아 사본이 래퍼·absolute 를 잃고 흐름으로 떨어졌다. */
   /* #414(지디 261220) — 자유 프레임 안 프레임 + 블럭 섞어 고름도 한 묶음(좌표째) · 고른 프레임(블럭 고름엔 안 잡힘)을 같이 담는다.
      붙이기 자리 = 묶음에 프레임 하나라도 있으면 통째 +20(서로 자리 그대로) · 프레임 0 = 원 자리 +0(_pastePickedFrames hasFrame) */
-  const _selFr = allSel.length ? _leafSelFrames().filter(f => !window.isFrameGridCell?.(f) && f.dataset.overlayBlock !== 'true') : [];
+  const _selFr = allSel.length ? _leafSelFrames().filter(f => !window.isFrameGridCell?.(f) && f.dataset.overlayBlock !== 'true' && !f.dataset.textFrame && !allSel.some(b => f.contains(b))) : [];   // 고른 블럭을 품은 프레임(들어간 프레임·글자 부모)은 맥락이지 묶음 아님
   const _units = [...new Set([..._selFr, ...allSel.map(b => b.closest('.frame-block[data-text-frame]') || b)])].sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
   if (_units.length > 1 && _units.every(u => u.style.position === 'absolute' && u.parentElement?.matches?.('.frame-block[data-free-layout]'))) {
     clipboard = { type: 'multi-block', frames: true, hasFrame: _selFr.length > 0, items: _units.map(_frameItem) };
