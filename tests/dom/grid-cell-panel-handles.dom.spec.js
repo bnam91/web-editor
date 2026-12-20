@@ -1204,7 +1204,7 @@ test('E15 ★[↺ 기본]이 «줄 꾸미기» 절로 옮겨도 그대로 돈다
   expect(errs).toEqual([]);
   expect(got.found, '★[↺ 기본] 단추가 «어디에도» 없다 — 되돌리기 손잡이가 사라졌다').toBe(true);
   expect(got.inBar, '★줄바에도 [↺ 기본]이 남아 있다 — 같은 단추가 두 벌이면 한쪽만 늙는다').toBe(false);
-  expect(got.secHead, '★[↺ 기본]이 「줄 꾸미기」 절에 없다 — 자리를 옮겼다면 이 단언도 같이 갱신해라').toContain('줄 꾸미기');
+  expect(got.secHead, '★[↺ 기본]이 「줄 꾸미기」 절에 없다 — 자리를 옮겼다면 이 단언도 같이 갱신해라').toContain('Line style');   // ★기대 바뀜(#416 덧 둘째 cff56ff51 · 줄 꾸미기 머리 «Line style · Line N»)
   // 전제 — 지울 것이 실제로 있었다(없으면 아래 「0개」는 「안 재고 있다」다)
   expect(got.before, '★타이포 값을 심지 못했다 — 이 검사의 전제가 무너졌다').toEqual({ fontSize: 44, weight: 700 });
   expect(got.leftovers, '★[↺ 기본]을 눌렀는데 «손으로 준 값»이 남았다 — 단추는 옮겼고 배선은 안 따라왔다').toBe(0);
