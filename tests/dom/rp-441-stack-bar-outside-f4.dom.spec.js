@@ -1,8 +1,10 @@
 /* rp-441-stack-bar-outside-f4.dom.spec.js — #441 FRAME-BOTTOM-BAR-OVERLAPS-OUTLINE-01(지디 · 0.9.15 작은 덧 · 곁 #423·#437 · 바탕 train 9026ea90a · 고칠 손 f7 · 시험만)
- *   기대 = 스택 바의 «보이는 막대»(::after)를 프레임 아래 변 «바깥 아래»로 띄움
- *   R1 배율 40/100/200: 막대 위 끝 ≥ 프레임 아래 변(아웃라인과 안 겹침)
- *   R2 띄움 거리(막대 위 끝 − 프레임 아래 변) = 그 배율의 섹션 막대 ↔ 섹션 아래 변 거리(거울 · 캔버스 px · 배율 따라 · ±0.5 · 지디 #441 (가))
+ *   ★기대 바뀜(현빈 방향 · 지디 261221 · 바탕 train 16d773457): 스택 바 = 프레임 외곽선 ★안쪽 · 꼴·거리·크기 = 섹션 핸들 그대로(섹션 핸들 rect 를 재서 견줌)
+ *   R1 배율 40/100/200: 보이는 막대(::after) = 프레임 아래 변 안쪽(막대 아래 끝 ≤ 프레임 아래 변 · 위 끝 ≥ 프레임 위 변)
+ *   R2 막대 거리(프레임 아래 변 − 막대 아래 끝)·폭·높이 = 그 배율 섹션 막대(섹션 아래 변 − 막대 아래 끝 · 폭 · 높이) ±0.5
+ *   R2b 잡는 띠 세로 자리(띠 위·아래 − 아래 변) = 섹션 띠(.section-bottom-handle rect) 와 같음 ±0.5
  *   G3 [지킴] 프레임 고른 채 바로 아래 블럭 진짜 클릭 = 그 블럭 고름
+ *   R4 [지킴] 안쪽 바가 맨 아래 블럭 누름을 안 먹음: 프레임 고른 채 프레임 맨 아래 블럭(아래 변 2px 위 · 띠 안쪽 반) 진짜 클릭 = 그 블럭 고름(섹션 띠가 비키는 꼴)
  *   R3 배율 40 잡는 띠(.ss-stack-bar rect) 높이 ≥ 화면 8px · 아래 블럭 띠 밖 진짜 클릭 = 그 블럭 고름(지디 (가) 덧)
  *   ④ #395 반쪽 · ⑤ 끌기 = min-height(#423·#437) = rp-395 · rp-248 · rp-423 이웃 ×1 로 지킴
  *   진짜 마우스 · 고정 대기 0 · ⛔앱 손 0 */
@@ -31,19 +33,21 @@ async function scene(page) {
 }
 const frameSel = (page, id) => page.evaluate((i) => { const f = document.getElementById(i); window.deselectAll(); f.classList.add('selected'); window._activeFrame = f; window.showFrameProperties(f); window.hideFrameHandles?.(); window.showFrameHandles?.(f); }, id);
 const zoomTo = async (page, z) => { await page.evaluate((z) => window.applyZoom(z), z); await waitZoomSettled(page, z); await page.evaluate(() => document.getElementById('f423').scrollIntoView({ block: 'center' })); await raf(page); };
-/* 프레임 바: position:fixed(화면 px) · ::after = 가운데(top 50% · translate −50%) · ★자 갈음(f7 a57b0e402 · 띠 최소 8 = 투명 border-bottom): ::after 가운데 = border 뺀 높이의 반 */
-const frameGeo = (page) => page.evaluate(() => { const f = document.getElementById('f423'), bar = document.querySelector('#ss-handles-overlay .ss-stack-bar.ss-sel'); if (!bar || !bar.getClientRects().length) return null;
-  const r = bar.getBoundingClientRect(), a = getComputedStyle(bar, '::after'), h = parseFloat(a.height), cy = r.top + (r.height - (parseFloat(getComputedStyle(bar).borderBottomWidth) || 0)) / 2, fb = f.getBoundingClientRect().bottom;
-  return { frameBottom: +fb.toFixed(2), lookTop: +(cy - h / 2).toFixed(2), lookH: h, gap: +((cy - h / 2) - fb).toFixed(2) }; });
-/* 섹션 막대: 섹션 안(배율 받음) · ::after bottom 값 × 배율 */
-const secGeo = (page) => page.evaluate(() => { const s = document.getElementById('s423'), hd = s.querySelector(':scope > .section-bottom-handle'); if (!hd || !hd.getClientRects().length) return null;
-  const r = hd.getBoundingClientRect(), sc = r.height / (hd.offsetHeight || 1), a = getComputedStyle(hd, '::after'), lookBottom = r.bottom - parseFloat(a.bottom) * sc, sb = s.getBoundingClientRect().bottom;
-  return { secBottom: +sb.toFixed(2), lookBottom: +lookBottom.toFixed(2), gap: +(sb - lookBottom).toFixed(2) }; });
+/* 막대(::after) 자리 = 놓인 상자(padding box) + 계산된 top(쓰인 값 px) + transform ty · 배율 sc = rect 높이 ÷ offsetHeight(섹션 띠 = 배율 · 고정 덮개 바 = 1) — 섹션·프레임 같은 셈 */
+const LOOK = `(el) => { const r = el.getBoundingClientRect(), sc = r.height / (el.offsetHeight || 1), cs = getComputedStyle(el), a = getComputedStyle(el, '::after');
+  const ty = a.transform && a.transform !== 'none' ? new DOMMatrix(a.transform).m42 : 0, top = r.top + (parseFloat(cs.borderTopWidth) || 0) * sc + (parseFloat(a.top) + ty) * sc, h = parseFloat(a.height) * sc;
+  return { band: r, top, bottom: top + h, h, w: parseFloat(a.width) * sc }; }`;
+const frameGeo = (page) => page.evaluate((L) => { const look = eval(L), f = document.getElementById('f423'), bar = [...document.querySelectorAll('#ss-handles-overlay .ss-stack-bar.ss-sel')].find((x) => x.getClientRects().length); if (!bar) return null;
+  const g = look(bar), fr = f.getBoundingClientRect(), fb = fr.bottom;
+  return { edge: +fb.toFixed(2), top: +fr.top.toFixed(2), lookTop: +g.top.toFixed(2), lookBottom: +g.bottom.toFixed(2), gap: +(fb - g.bottom).toFixed(2), w: +g.w.toFixed(2), h: +g.h.toFixed(2), bandTop: +(g.band.top - fb).toFixed(2), bandBottom: +(g.band.bottom - fb).toFixed(2) }; }, LOOK);
+const secGeo = (page) => page.evaluate((L) => { const look = eval(L), s = document.getElementById('s423'), hd = s.querySelector(':scope > .section-bottom-handle'); if (!hd || !hd.getClientRects().length) return null;
+  const g = look(hd), sb = s.getBoundingClientRect().bottom;
+  return { edge: +sb.toFixed(2), lookBottom: +g.bottom.toFixed(2), gap: +(sb - g.bottom).toFixed(2), w: +g.w.toFixed(2), h: +g.h.toFixed(2), bandTop: +(g.band.top - sb).toFixed(2), bandBottom: +(g.band.bottom - sb).toFixed(2) }; }, LOOK);
 async function addBelow(page) { return page.evaluate(() => { const sec = document.getElementById('s423'), f = document.getElementById('f423'); window.deselectAll(); window._activeFrame = null; window.selectSection(sec);
   const pre = new Set(sec.querySelectorAll('.text-block')); window.addTextBlock('body', { content: 'below block' }); const tb = [...sec.querySelectorAll('.text-block')].find((e) => !pre.has(e) && !f.contains(e)); tb.id = 'tBelow';
   let u = f; while (u.parentElement && !u.parentElement.classList.contains('section-inner')) u = u.parentElement; let v = tb; while (v.parentElement && !v.parentElement.classList.contains('section-inner')) v = v.parentElement;
   if (u.nextElementSibling !== v) u.after(v); window.deselectAll(); return tb.id; }); }
-test('R1·R2 #441 스택 바 = 프레임 아래 변 바깥 · 띄움 = 섹션 막대 거울 · 배율 40/100/200 섹션 막대 거울', async ({ page }) => {
+test('R1·R2 #441 스택 바 = 프레임 외곽선 안쪽 · 꼴·거리·크기·띠 = 섹션 핸들 그대로 · 배율 40/100/200', async ({ page }) => {
   const s = await scene(page);
   expect(s.stack, '[전제] 스택 프레임').toBe(true);
   const out = {};
@@ -55,10 +59,12 @@ test('R1·R2 #441 스택 바 = 프레임 아래 변 바깥 · 띄움 = 섹션 �
     out[z] = { F: await frameGeo(page), S };
   }
   console.log('[R]', JSON.stringify(out));
-  for (const z of [40, 100, 200]) expect(out[z].F, `[전제] 배율 ${z} 고른 프레임 바 보임`).not.toBe(null);
-  expect([40, 100, 200].map((z) => out[z].F.gap >= 0), 'R1 ★막대가 프레임 아래 변 바깥(아웃라인과 안 겹침) · 40/100/200').toEqual([true, true, true]);
-  for (const z of [40, 100, 200]) expect(out[z].S, `[전제] 배율 ${z} 섹션 막대 잼`).not.toBe(null);
-  expect([40, 100, 200].map((z) => Math.abs(out[z].F.gap - out[z].S.gap) <= 0.5), `R2 ★띄움 = 배율마다 섹션 막대 간격과 같음(거울 · 캔버스 px · ${[40, 100, 200].map((z) => `${z}: ${out[z].S.gap}`).join(' · ')})`).toEqual([true, true, true]);   // 지디 #441 (가) 261220
+  const Z = [40, 100, 200], near = (a, b) => Math.abs(a - b) <= 0.5;
+  for (const z of Z) expect(out[z].F, `[전제] 배율 ${z} 고른 프레임 바 보임`).not.toBe(null);
+  for (const z of Z) expect(out[z].S, `[전제] 배율 ${z} 섹션 막대 잼`).not.toBe(null);
+  expect(Z.map((z) => out[z].F.lookBottom <= out[z].F.edge && out[z].F.lookTop >= out[z].F.top), 'R1 ★막대 = 프레임 외곽선 안쪽 · 40/100/200').toEqual([true, true, true]);
+  expect(Z.map((z) => near(out[z].F.gap, out[z].S.gap) && near(out[z].F.w, out[z].S.w) && near(out[z].F.h, out[z].S.h)), `R2 ★막대 거리·폭·높이 = 배율마다 섹션 막대(${Z.map((z) => `${z}: 거리 ${out[z].S.gap} · ${out[z].S.w}×${out[z].S.h}`).join(' · ')})`).toEqual([true, true, true]);
+  expect(Z.map((z) => near(out[z].F.bandTop, out[z].S.bandTop) && near(out[z].F.bandBottom, out[z].S.bandBottom)), `R2b ★잡는 띠 세로 자리 = 섹션 띠(${Z.map((z) => `${z}: ${out[z].S.bandTop}~${out[z].S.bandBottom}`).join(' · ')})`).toEqual([true, true, true]);
   expect(s.errs).toEqual([]);
 });
 test('G3 [지킴] 프레임 고른 채 바로 아래 블럭 진짜 클릭 = 그 블럭 고름', async ({ page }) => {
@@ -84,5 +90,18 @@ test('R3 #441 배율 40 — 잡는 띠 높이 ≥ 화면 8px · 아래 블럭 �
   await page.mouse.click(g.cx, y); await raf(page);
   const r = await page.evaluate((id) => ({ below: document.getElementById(id).classList.contains('selected') || !!document.getElementById(id).closest('.selected:not(.section-block)'), frame: document.getElementById('f423').classList.contains('selected') }), id);
   expect(r, 'R3 아래 블럭 띠 밖 클릭 = 그 블럭 고름(프레임 풀림)').toEqual({ below: true, frame: false });
+  expect(s.errs).toEqual([]);
+});
+test('R4 [지킴] 안쪽 바 = 프레임 맨 아래 블럭 누름을 안 먹음 · 아래 변 2px 위 진짜 클릭 = 그 블럭 고름', async ({ page }) => {
+  const s = await scene(page);
+  await page.evaluate(() => { const f = document.getElementById('f423'); f.style.paddingBottom = '0px'; window.rebindAll?.({ preserveHistory: true }); });   // 맨 아래 블럭이 외곽선에 닿게(안쪽 띠 반과 겹침)
+  await raf(page); await frameSel(page, s.f); await raf(page);
+  const g = await page.evaluate((t) => { const f = document.getElementById('f423').getBoundingClientRect(), r = document.getElementById(t).getBoundingClientRect(); return { y: f.bottom - 2, x: r.left + r.width / 2, tTop: r.top, tBottom: r.bottom }; }, s.t);
+  console.log('[R4]', JSON.stringify(g));
+  expect(g.y > g.tTop && g.y < g.tBottom, '[전제] 누를 점 = 맨 아래 블럭 안(외곽선 2px 위)').toBe(true);
+  await page.mouse.move(g.x, g.y - 6); await page.mouse.move(g.x, g.y); await page.mouse.down(); await page.mouse.up(); await raf(page);
+  const r = await page.evaluate((t) => { const tb = document.getElementById(t), f = document.getElementById('f423'), sel = [...document.querySelectorAll('.selected')].filter((e) => e !== f && !e.classList.contains('section-block'));
+    return { block: sel.some((e) => e === tb || (e.contains(tb) && f.contains(e))), frame: f.classList.contains('selected'), h: f.style.minHeight || '' }; }, s.t);
+  expect(r, 'R4 맨 아래 블럭 누름 = 그 블럭 고름(바가 안 먹음 · 끌기 0)').toEqual({ block: true, frame: false, h: '' });
   expect(s.errs).toEqual([]);
 });
