@@ -45,7 +45,7 @@ test('#10 chat Fill — 손짠 줄 0 · 우측 배경 = 라벨 위 · 칸 Fill �
   await page.waitForSelector('#panel-right .prop-section[data-sec="fill"]', { state: 'attached' });
   const r = await page.evaluate(() => {
     const f = document.querySelector('#panel-right .prop-section[data-sec="fill"]');
-    const lab = [...f.querySelectorAll('.prop-field-label')].find((e) => e.textContent.trim() === '우측 배경');
+    const lab = [...f.querySelectorAll('.prop-field-label')].find((e) => e.textContent.trim() === 'Right fill'   /* 426행(8e6fd9413) 낱말 영어 */);
     const hex = document.getElementById('chb-bg-right-hex');
     return {
       rowsNoPart: [...f.querySelectorAll('.prop-row')].filter((row) => row.querySelector(':scope > .prop-label') && !row.closest('[data-part]')).length,
