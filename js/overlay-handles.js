@@ -271,6 +271,21 @@ function _stackHoverSync(e) {
   _hoverBar.style.setProperty('--ssb-bb', q.bb + 'px');
 }
 document.addEventListener('mousemove', _stackHoverSync, { passive: true });
+/* 441 R4 — 섹션 띠 overGrid·onGrip(section-bottom-handle.js · sbh-pass) 뜻 그대로: 포인터가 변 «안»에서 프레임 안 블럭 위면 띠가 그 자리 누름을 안 가져감 ·
+   변 밖(띠 아래 반)·블럭 없는 자리는 그대로 띠 · #395 반쪽 띠(높이 4 · 밖 반 = 섹션 바)는 안 비킴(비키면 못 잡음) · 누르기 전 움직임에서 잼(누름 hit 는 그때 정해짐) */
+function _stackBarPass(e) {
+  if (e.buttons) return;   // 끄는 중 = 그대로
+  document.querySelectorAll('#ss-handles-overlay .ss-stack-bar').forEach((bar) => {
+    const f = bar.classList.contains('ss-sel') ? _overlayFrame : bar._f;
+    const r = bar.getBoundingClientRect();
+    let pass = false;
+    if (f && r.height >= 8 && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom && e.clientY < f.getBoundingClientRect().bottom) {
+      pass = document.elementsFromPoint(e.clientX, e.clientY).some((el) => el !== f && f.contains(el) && !el.closest('#ss-handles-overlay'));
+    }
+    bar.style.pointerEvents = pass ? 'none' : '';
+  });
+}
+document.addEventListener('mousemove', _stackBarPass, { passive: true, capture: true });
 document.addEventListener('scroll', () => { _hoverBar?.remove(); _hoverBar = null; }, { capture: true, passive: true });
 
 /* #248 — 스택 프레임 바 끌기 = 섹션 바(section-bottom-handle.js onDown)와 같은 뜻 · 새 키 0:
