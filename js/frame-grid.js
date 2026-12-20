@@ -1431,6 +1431,7 @@ function _onPanelBubble(e) {
   if (_mx?.ev === e) { const m = _mx; _mx = null; if (m.key === _snapKey(_snapCell(m.cur))) _replayMixed(m, e.target.value); }
   const b = _bulk; if (!b || b.ev !== e) return; _bulk = null;
   _bulkApply(b.cur, b.before, b.others);
+  b.others.forEach((k) => { window.applyFrameBgImageInline?.(k); window.syncFrameBgVars?.(k); window.__gdTextTone?.syncFrameTextTone?.(k); });   // 줄 (1) — 베낀 인라인 뒤 남 칸 제 키(그림·투명도)로 다시 그림 · apply→sync(prop-frame 고르개 길 redraw 와 같은 차례)
   const seq = window.getHistoryTip?.()?.seq;
   if (seq != null && seq !== b.seq && !window.restampHistoryTop?.(seq)) window.pushHistory?.('그리드 칸 일괄');
 }
