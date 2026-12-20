@@ -1475,7 +1475,7 @@ function _pathSegs() {
   const cell = leaf === host ? null : _cellOf(host, leaf);
   const segs = [['section', sec, sec._name || sec.dataset.name || 'Section'], ['grid', host, 'Grid']];   // #380 ① — 첫 마디 = 레이어 패널 섹션 글과 같은 길(layer-panel.js:139) · 이름 없으면 Section   // 미카사 118 ②(샤샤 N90p) — 레이어 이름 Grid(13111 90)와 같게 · '섹션' 은 판정 밖 손 0
   if (cell) segs.push(['cell', cell, frameGridCellLabel(cell)]);
-  if (leaf !== host && leaf !== cell) segs.push(['block', leaf, leaf.dataset.layerName || '블럭']);
+  if (leaf !== host && leaf !== cell) segs.push(['block', leaf, leaf.dataset.layerName || 'Block']);
   return segs;
 }
 let _pathEls = [];
