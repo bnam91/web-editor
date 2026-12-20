@@ -6660,6 +6660,11 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
       window.deselectAll?.(); block.classList.add('selected'); if (_sec) window.syncSection?.(_sec); window.highlightBlock?.(block, block._layerItem);
       window.cmpSetSelCells?.(block, []); window.cmpExtendSel?.(block, _targetCmpAddr, 'toggle');
       window.showComparisonProperties?.(block);
+    } else if (!_targetCmpAddr && block.classList.contains('comparison-block') && (window.cmpGetSelCells?.(block) || []).length) {
+      /* #444 — 칸 고른 채 칸 밖(모서리·머리띠) 우클릭 = 블럭 메뉴 → 블럭 고름으로(칸 고름·표식 걷음 = 그냥 클릭과 같은 deselectAll 길) */
+      const _sec = block.closest('.section-block');
+      window.deselectAll?.(); block.classList.add('selected'); if (_sec) window.syncSection?.(_sec); window.highlightBlock?.(block, block._layerItem);
+      window.showComparisonProperties?.(block);
     }
     {
       const cmpRow = _targetCmpAddr ? _cmpRowAt(block, _targetCmpAddr) : null;
