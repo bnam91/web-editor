@@ -144,7 +144,7 @@ test('H3 중첩 이미지 우클릭 「이미지 삭제」 → src 만 비우고
   const n = (await col1(page, id)).length;
   await rclickOnly(page, NP(id, '1.1'));
   expect(await vis(page, '#bcm-grid-img-del'), '「이미지 삭제」가 보인다').toBe(true);
-  expect(await page.textContent('#bcm-grid-img-label')).toBe('이미지 교체');
+  expect(await page.textContent('#bcm-grid-img-label')).toBe('Replace image');
   await clickAt(page, '#bcm-grid-img-del');
   await expect.poll(async () => (await col1(page, id))[1].imgSrc).toBe('');
   expect((await col1(page, id)).length, '자리(줄)는 남는다').toBe(n);
@@ -157,13 +157,13 @@ test('H4 중첩 이미지 우클릭 「이미지 교체」 → 파일창 → 그
   const { errs, id } = await withPhoto(page);
   const n = (await col1(page, id)).length;
   await rclickOnly(page, NP(id, '1.1'));
-  expect(await page.textContent('#bcm-grid-img-label')).toBe('이미지 교체');
+  expect(await page.textContent('#bcm-grid-img-label')).toBe('Replace image');
   await pickFile(page, '#bcm-grid-img');
   await expect.poll(async () => !!(await col1(page, id))[1].imgSrc).toBe(true);
   expect((await col1(page, id)).length).toBe(n);
   expect((await model(page, id)).length, '바깥 줄 수 그대로').toBe(2);
   await rclickOnly(page, NP(id, '1.0'));
-  expect(await page.textContent('#bcm-grid-img-label')).toBe('이미지 추가');
+  expect(await page.textContent('#bcm-grid-img-label')).toBe('Add image');
   expect(await vis(page, '#bcm-grid-img-del'), '글자 줄엔 「이미지 삭제」 없음').toBe(false);
   expect(errs).toEqual([]);
 });
@@ -173,7 +173,7 @@ test('H5 대조 — 바깥 줄 ⌫ · ⌘↑ · 「이미지 교체」 파일창
   await rclickOnly(page, OUT(id, 0)); await clickAt(page, '#bcm-grid-img');   // 바깥 [body, image(빈), duo] — 현빈 261110 ⓑ 추가 = 빈 슬롯(창 0) · ~~㉠ 창 → 취소~~
   await expect.poll(async () => (await model(page, id)).map(l => l.type)).toEqual(['body', 'image', 'duo']);
   await rclickOnly(page, OUT(id, 1));
-  expect(await page.textContent('#bcm-grid-img-label')).toBe('이미지 교체');
+  expect(await page.textContent('#bcm-grid-img-label')).toBe('Replace image');
   await pickFile(page, '#bcm-grid-img');
   await expect.poll(async () => !!(await model(page, id))[1].imgSrc).toBe(true);
   await pick(page, OUT(id, 1));
