@@ -9,7 +9,7 @@
  *     K1 안 고른 채 = 프레임째 네이티브 끌기(.dragging 1) · 고른 채 끌기(K2 · 걷음) = 떠 있는 이동 길인데 끄는 동안 글 자리 안 따라옴 · 놓은 뒤에만 옮김 ·
  *     끝 토막(아래 섹션 Gap 위) 글 선택 6자·글 블럭 3 = 고침 앞 8591a3c21·고침 뒤 a505f352c 둘 다 같음 → 헤드리스 꼴 짐작(미카사 실앱 #301 ✅) · 빨로 두면 영원 빨이라 커밋 0
  *   K3 [대조 · 잣대 살아 있음] 편집 중(더블클릭) 글 안 가로 끌기 = 글 선택 생김(편집 중 손 0 지킴)
- *   [전제] 누름 점 임자 = tF · 끌기 = 실제로 옮김(tF 자리 바뀜) · 고정 대기 0 */
+ *   [전제] 누름 점 = tF 글 상자 가운데(창 안 · 자리 가라앉은 뒤) · 임자 = tF 또는 frA · 끌기 = 실제로 옮김(tF 자리 바뀜) · 고정 대기 0 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 const f2 = (p) => p.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -47,7 +47,12 @@ const selState = (page) => page.evaluate(() => { const g = getSelection(), t = S
 const where = (page) => page.evaluate(() => { const t = document.getElementById('tF'), r = t.getBoundingClientRect(); return { sec: t.closest('.section-block')?.id, top: Math.round(r.top), left: Math.round(r.left) }; });
 
 async function dragDown(page) {
-  await page.evaluate(() => document.getElementById('tF').scrollIntoView({ block: 'start', behavior: 'instant' })); await f2(page); await f2(page);
+  /* 누름 점 = 글 블럭 tF 글 상자(tb-) 가운데(안 고른 채 = 임자 frA · 프레임째 끌기 · ×20 앎) · 창 가운데로 scrollIntoView 뒤 두 프레임 사이 상자 그대로(자리 가라앉음) · 창 안 — 흔들(f8 ×5 3~4/5 · 누름 y 창 밖 −220) 갚음 */
+  await expect.poll(async () => { const a = await page.evaluate(() => { const t = document.getElementById('tF'); let r = t.getBoundingClientRect();
+      if (r.top < 0 || r.bottom > innerHeight) { t.scrollIntoView({ block: 'center', behavior: 'instant' }); r = t.getBoundingClientRect(); }
+      return [Math.round(r.top), Math.round(r.left), r.top >= 0 && r.bottom <= innerHeight]; });
+    await f2(page); const b = await page.evaluate(() => { const r = document.getElementById('tF').getBoundingClientRect(); return [Math.round(r.top), Math.round(r.left)]; });
+    return a[2] && a[0] === b[0] && a[1] === b[1]; }, { timeout: 5000, message: '[전제] tF 창 안 · 자리 가라앉음' }).toBe(true);
   const p = await page.evaluate(() => { const t = document.getElementById('tF'), q = (t.querySelector('[class^="tb-"]') || t).getBoundingClientRect(), B = document.getElementById('secB').getBoundingClientRect();
     const x = Math.round(q.left + q.width / 2), y = Math.round(q.top + q.height / 2), e = document.elementFromPoint(x, y);
     /* 놓는 점 = 캔버스 위(창 아래 떠 있는 도구 단추 위 = 캔버스 밖 · ×1 인텔: 그 위에서만 글 선택 자람) · 아래에서 20씩 올려 캔버스 안 첫 점 */
@@ -56,7 +61,7 @@ async function dragDown(page) {
     while (ty > y + 60 && !onCv(ty)) ty -= 20;
     return { x, y, ty, onCanvas: onCv(ty), own: !!(e?.closest('#tF') || e?.closest('#frA')), at: e ? String(e.id || e.className).slice(0, 40) : null,
       passed: [...document.querySelectorAll('#canvas .text-block, #canvas .asset-block')].filter((b) => { const r = b.getBoundingClientRect(); return r.top > q.bottom && r.top < B.top + 80 && r.height > 0; }).length }; });
-  expect({ own: p.own, ty: p.ty > p.y + 40, onCanvas: p.onCanvas, passed: p.passed >= 2 }, `[전제] 누름 점 임자 = tF 또는 그 프레임(${p.at}) · 놓는 점 아래·캔버스 위(${p.y}→${p.ty}) · 지나는 블럭 ${p.passed}`).toEqual({ own: true, ty: true, onCanvas: true, passed: true });
+  expect({ own: p.own, ty: p.ty > p.y + 40, onCanvas: p.onCanvas, passed: p.passed >= 2 }, `[전제] 누름 점(tF 글 상자 가운데 ${p.x},${p.y}) 임자 = tF 또는 그 프레임(안 고름 = 프레임이 받음)(${p.at}) · 놓는 점 아래·캔버스 위(${p.y}→${p.ty}) · 지나는 블럭 ${p.passed}`).toEqual({ own: true, ty: true, onCanvas: true, passed: true });
   const w0 = await where(page), mid = [];
   await page.mouse.move(p.x, p.y); await page.mouse.down();
   await page.mouse.move(p.x, p.y + 4, { steps: 2 });
