@@ -191,6 +191,7 @@ test.beforeAll(async ({ browser }) => {
   for (const st of STATES) {
     try {
       const o = await runState(old, st); const a = await runState(page, st);
+      c432Grid(o);   // #432 표 덧(아래 P432)
       c427Search(o);   // ★표 덧(#427 FNT3 · f9 34729c8cc · f4 ab3754309 · 탑 261220 · f3): 글꼴 고르개 찾기 칸 placeholder «폰트 검색...» → «Search fonts…» — 핀 쪽 그 속성만 옮김(글꼴 고르개 든 패널 전부)
       ROWS[st[0]] = { name: st[1], a, o, probe: FILL.includes(st[0]) ? await foldProbe(page, st[0]) : (ASSET.includes(st[0]) ? await assetProbe(page) : null) };
     } catch (e) { errs.push(st[0] + ' ' + st[1] + ': ' + String(e.message).slice(0, 200)); }
@@ -321,6 +322,10 @@ const c428RefLabel = (nn, pin, now, bad) => { if (nn !== '75') return pin;
 /* ★표 덧(#430 · f7 1cb07025f · 탑 261220 · f3): 31 card-cvb «Image ratio» 칸 인라인 font-size·height(var) 걷음(토큰 규칙 · 뜻 바뀜) — 핀 쪽 그 칸 style 만 옮김 */
 const F430 = /(id="cvb-img-ratio"[^>]*style="flex:1 1 0;min-width:0;)font-size:var\(--ui-fs-base\);height:var\(--ui-input-h\);"/;
 const c430Ratio = (nn, pin, bad) => { if (nn !== '31') return pin; if (!F430.test(pin)) { bad.push('31 #430 Image ratio 칸 옛 style 핀에 없음'); return pin; } return pin.replace(F430, (m, h) => `${h}"`); };
+/* ★표 덧(#432 NG5 · s0pos d53339dce · 탑-b · f3 261220): 공용 Grid picker 머리 열/행 → Columns/Rows(글·title·aria-label · 낱말만) — 핀 쪽 그 셋만 옮김(31 카드 등 data-grid-picker 든 패널) */
+const P432 = [['title="열 — ', 'title="Columns — '], ['>열</span>', '>Columns</span>'], ['aria-label="열"', 'aria-label="Columns"'], ['title="행 — ', 'title="Rows — '], ['>행</span>', '>Rows</span>'], ['aria-label="행"', 'aria-label="Rows"']];
+const c432Grid = (o) => { const f = (x) => (typeof x === 'string' && x.includes('data-grid-picker') ? P432.reduce((h, [a, b]) => h.split(a).join(b), x) : x);
+  for (const k of ['panel', 'outside']) o[k] = f(o[k]); if (Array.isArray(o.secs)) o.secs = o.secs.map(f); };
 const c409Default = (nn, pin) => (['10', '31'].includes(nn) ? pin.replace(F409, (m, h) => `${h}Default<`) : pin);   // 핀이 이미 «Default» 면 그대로
 const c5JokerRot = (pin, bad) => { if (pin.split(C5_ROT[0]).length === 1 && pin.split(C5_ROT[1]).length === 2) return pin;   // ★다시 핀 d1b34a78f — 핀이 이미 #176 readonly 꼴(한 번)이면 그대로 견줌
   const n = pin.split(C5_ROT[0]).length - 1; if (n !== 1) { bad.push(`56 C5 회전 짝 핀에 ${n} 번(1 이어야)`); return pin; } return pin.replace(C5_ROT[0], C5_ROT[1]); };
