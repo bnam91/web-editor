@@ -12,7 +12,7 @@
  * 안 잰 것: 툴바 단추 누르기(API 로 넣음) · 둘째 끌기(미카사: 조금만 움직임) · 칸 밖으로 꺼내기 · 실앱(일렉트론).
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect, waitHitRect } = require('./_root-harness.js');
 
 const STEPS = 15;
 const DRAG = [0, 115];   // 미카사 끌기 2 와 같은 화면 px
@@ -88,13 +88,16 @@ test('E3 [대조] 슬라이드 통째 끌기(진입 안 함) = 아래 섹션으�
     const r = sl.getBoundingClientRect(), t = document.querySelector('[data-t608="s2"]').getBoundingClientRect();
     return { a: [r.left + r.width / 2, r.top + r.height / 2], b: [t.left + t.width / 2, Math.min(t.top + t.height / 2, window.innerHeight - 10)] }; });
   await waitZoomSettled(page, 100);
+  /* 흔들림 굳힘(TRIAGE2 E3) — 점은 배율·스크롤이 멎은 «뒤»에 잼 + 누를 점 임자 = 슬라이드 · 고름은 3s 삼킴 대신 [전제] 조건 */
+  { const a = await waitHitRect(page, '[data-t608="slide"]'); await waitStableRect(page, '[data-t608="s2"]');
+    const t = await page.evaluate(() => { const r = document.querySelector('[data-t608="s2"]').getBoundingClientRect(); return [r.left + r.width / 2, Math.min(r.top + r.height / 2, window.innerHeight - 10)]; });
+    p.a = [a.cx, a.cy]; p.b = t; }
   await page.mouse.click(p.a[0], p.a[1]);
-  await until(page, () => document.querySelector('[data-t608="slide"]')?.classList.contains('selected'));
+  await expect.poll(() => page.evaluate(() => !!document.querySelector('[data-t608="slide"]')?.classList.contains('selected')), { message: '[전제] 슬라이드 골라짐' }).toBe(true);
   await page.mouse.move(p.a[0], p.a[1]); await page.mouse.down();
   for (let i = 1; i <= STEPS; i++) await page.mouse.move(p.a[0] + (p.b[0] - p.a[0]) * i / STEPS, p.a[1] + (p.b[1] - p.a[1]) * i / STEPS);
   await page.mouse.up();
-  await until(page, () => document.querySelector('[data-t608="slide"]')?.closest('.section-block')?.dataset.t608 === 's2');
-  expect(await page.evaluate(() => document.querySelector('[data-t608="slide"]')?.closest('.section-block')?.dataset.t608), '슬라이드 통째 끌기 — 아래 섹션으로 안 옮겨짐').toBe('s2');
+  await expect.poll(() => page.evaluate(() => document.querySelector('[data-t608="slide"]')?.closest('.section-block')?.dataset.t608), { message: '슬라이드 통째 끌기 — 아래 섹션으로 안 옮겨짐' }).toBe('s2');
   expect(errs, errs.join('\n')).toEqual([]);
 });
 

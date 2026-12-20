@@ -120,9 +120,12 @@ test('X2 ✕ 뒤 ⌘Z → 1초 안에 파일에 다시 실린다 · X3 ⌘⇧Z �
   const errs = await setup(page);
   await pressX(page, 'sp_0');
   await expect.poll(() => onDisk(page)).toEqual([]);
+  const idle = () => expect.poll(() => page.evaluate(() => !window._isSavingToFile && !window.hasUnsavedChanges?.()), { message: '[전제] 앞 저장 끝남' }).toBe(true);   // 흔들림 굳힘(TRIAGE2 X2·X3) — 잰 «1초»가 앞 저장 꼬리를 안 먹게: 누르기 앞 저장 멎음
+  await idle();
   await page.keyboard.press('Meta+z');
   await expect.poll(() => present(page, 'sp_0'), { message: '[전제] 되살아났다' }).toBe(true);
   expect(await until(page, ['sp_0']), '★X2 ⌘Z 뒤 1초 안 파일에 안 실렸다').toBeLessThan(1000);
+  await idle();
   await page.keyboard.press('Meta+Shift+z');
   await expect.poll(() => present(page, 'sp_0'), { message: '[전제] 다시 지워졌다' }).toBe(false);
   expect(await until(page, []), '★X3 ⌘⇧Z 뒤 1초 안 파일에 남았다').toBeLessThan(1000);

@@ -134,6 +134,19 @@ const waitStableRect = (page, selector, opts) => _stableRect(page, selector, opt
 const waitStableRectOrNull = (page, selector, opts) => _stableRect(page, selector, opts, true);
 module.exports.waitStableRect = waitStableRect;
 module.exports.waitStableRectOrNull = waitStableRectOrNull;
+/* 흔들림 굳힘 둘째(지디 · 탑 261220 · f3 TRIAGE2 ⓑ) — «누를 점 임자» 기다림 한 자리: 사각형이 멎고 + 그 가운데(또는 at 점)의 elementFromPoint 가 그 요소(또는 안)일 때까지.
+   부하에서 손잡이·겹친 층이 rAF 로 늦게 자리 잡거나 막 생긴 층이 덮어 «한 번 잰 점»이 빗나가던 꼴. 누름은 부르는 쪽이 한 번(고리 0). 끝내 안 되면 [전제] 로 빨강. */
+async function waitHitRect(page, selector, { at = null, timeout = 10000, ...o } = {}) {
+  const { expect } = require('@playwright/test');
+  let rc = null;
+  await expect.poll(async () => {
+    rc = await waitStableRect(page, selector, o);
+    const p = at || [rc.cx, rc.cy];
+    return page.evaluate(([x, y, s, i]) => { const e = document.elementFromPoint(x, y), w = document.querySelectorAll(s)[i]; return !!(e && w && (e === w || w.contains(e))); }, [p[0], p[1], selector, o.index || 0]);
+  }, { timeout, message: `[전제] 누를 점 임자 = ${selector}` }).toBe(true);
+  return rc;
+}
+module.exports.waitHitRect = waitHitRect;
 /* 98 — 누름 자리 = 늦은 배치가 멈춘 뒤 · 다시 가운데로 · 다시 멈춘 사각형(c49f1261c 의 settledRect 를 공용으로 · rect 만 다시 잡으면 가운데가 화면 밖일 수 있다 — ce7e28fe3) */
 /* opts.orNull = 없으면 null(waitStableRectOrNull) — scrollIntoView 뒤 «없으면 null» 자리용 */
 async function settledRect(page, selector, opts = {}) {

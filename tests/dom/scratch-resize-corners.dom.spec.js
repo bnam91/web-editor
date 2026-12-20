@@ -4,7 +4,7 @@
  *     C3 안으로 끌면 폭 60 에서 멈춤 · C4 그룹 둘 + nw → 묶음 우하단 고정 · C5 ⌘Z/⌘⇧Z · C6 손잡이를 눌러 세로로 끌어도 그림이 안 움직임 · C7 연결된 장 nw → 다시하기 자리 같음
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitStableRect, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitStableRect, waitZoomSettled, waitHitRect } = require('./_root-harness.js');
 
 const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0)))));
 const frames = async (page) => { for (let i = 0; i < 6; i++) await settle(page); };
@@ -38,7 +38,8 @@ const handle = (page, c, id = 'A') => page.evaluate(([c, id]) => { const r = doc
 async function drag(page, c, dx, dy, id = 'A') {
   const r = await rectOf(page, id);
   await page.mouse.move(r.left + r.width / 2, (r.top + r.bottom) / 2);   // 손을 올린다(사람 길)
-  const h = await handle(page, c, id);
+  const hr = await waitHitRect(page, `[data-scratch-id="${id}"] .scratch-resize--${c}`);   // 흔들림 굳힘(TRIAGE2 C3) — 손을 올린 뒤 손잡이가 점 임자가 될 때까지(옛: 한 번 잰 점)
+  const h = { x: hr.cx, y: hr.cy };
   await page.mouse.move(h.x, h.y);
   await page.mouse.down();
   await page.mouse.move(h.x + dx, h.y + dy, { steps: 6 });

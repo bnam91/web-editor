@@ -7,7 +7,7 @@
  *   X1 패널 X/Y 300/200 → HTML 내보내기 글에 absolute + left 300 / top 200 · Figma JSON 노드 x/y · PNG 캡처 클론의 자리(모델 px)
  * 재현(빨강 기대) = 바탕 885677bf2(단추 없음) · 고정 대기 0(rAF·poll). */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitHitRect, waitStableRect } = require('./_root-harness.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
 const KINDS = [
@@ -38,9 +38,11 @@ const geo = (page, id) => page.evaluate((id) => {
 }, id);
 async function openPanel(page, k, id) {
   /* 누를 점 = 그 블럭이 «맨 위»인 곳(떠 있는 다른 블럭이 덮은 자리 피함) — 왼위 모서리부터 격자로 찾음 */
+  await waitStableRect(page, '#' + id);   // 흔들림 굳힘(TRIAGE2 I1·X1 · 단추 없음) — 줌 60·스크롤이 멎은 뒤 점을 잼(옛: raf 한 번 뒤 · 빗나간 누름 = 패널 안 열림)
   const pt = await page.evaluate((id) => { const el = document.getElementById(id), r = el.getBoundingClientRect();
     for (let fy = 0.05; fy < 1; fy += 0.1) for (let fx = 0.03; fx < 1; fx += 0.1) { const x = r.left + Math.max(6, r.width * fx), y = r.top + Math.max(6, r.height * fy); const h = document.elementFromPoint(x, y); if (h && el.contains(h)) return [x, y]; }
     return [r.left + Math.min(12, r.width / 4), r.top + Math.min(12, r.height / 4)]; }, id);
+  await waitHitRect(page, '#' + id, { at: pt });   // 누를 점 임자 = 그 블럭(누름 한 번)
   await page.mouse.click(pt[0], pt[1]); await raf(page);
   await expect.poll(() => page.evaluate((s) => !!document.querySelector(s), `#${k.p}-float-toggle`), { message: `${k.name} 패널에 IAL 단추(#${k.p}-float-toggle)` }).toBe(true);
 }
