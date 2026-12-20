@@ -16,7 +16,7 @@ async function scene(page) {
     await window.addSection(); const S = [...c.querySelectorAll('.section-block')].pop(); S.id = 'secG'; window.rebindAll?.({ preserveHistory: true }); window.deselectAll(); window.clearHistory?.(); window.pushHistory?.(); });
   await f2(page);
   /* 섹션 고름 = 레이어 패널 섹션 줄 진짜 클릭(캔버스 빈 자리 = 위·아래 틈 블럭 gb_ 과 제목 글이 다 차지 · ×1 앎) */
-  const p = await page.evaluate(() => { const row = document.getElementById('secG')?._layerSectionEl?.querySelector('.layer-section-header');   // 섹션 줄 = layer-panel.js _layerSectionEl 머리 if (!row || !row.isConnected) return { own: false, at: 'no-row' };
+  const p = await page.evaluate(() => { const row = document.getElementById('secG')?._layerSectionEl?.querySelector('.layer-section-header');   /* 섹션 줄 = layer-panel.js _layerSectionEl 머리 */ if (!row || !row.isConnected) return { own: false, at: 'no-row' };
     row.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = row.getBoundingClientRect(), x = Math.round(r.left + Math.min(60, r.width / 2)), y = Math.round(r.top + r.height / 2), e = document.elementFromPoint(x, y);
     return { x, y, own: !!e && (e === row || row.contains(e)), at: e ? String(e.id || e.className).slice(0, 40) : null }; });
   expect(p.own, `[전제] 섹션 레이어 줄 점 임자(${p.at})`).toBe(true);

@@ -3246,8 +3246,10 @@ body.redact-mosaic-off .shape-block.shape-redact[data-shape-redact-mode="mosaic"
    ⚠️그래서 캡처 클론의 «인라인으로 지우기»(neutralizeEmptyImageCheckerForCapture)는 이걸 못 이긴다 —
      클론에서 «클래스를 뗀다»(capture-safety.js stripEditorOnlyForCapture · export-html.js 는 원래 뗀다).
    :not([data-bg*="gradient(" i]) — 그라데이션은 _applySectionBg 가 인라인 background-image 에 그려 이 !important 체커가 덮었다(지디 판 · 451행 칸 규칙과 같은 꼴) → 그라데이션 섹션만 체커 물러남
-     단색은 옛 꼴 그대로 체커(색은 background-color 라 체커 아래) · 섹션은 투명도 층(::before) 이 없어 칸의 :not(.has-bg-opacity) 짝은 안 둠 · 키 bgImgEmpty 손 0 */
-.section-block.sec-bg-empty:not([data-bg*="gradient(" i]) {
+     단색은 옛 꼴 그대로 체커(색은 background-color 라 체커 아래) · 섹션은 투명도 층(::before) 이 없어 칸의 :not(.has-bg-opacity) 짝은 안 둠 · 키 bgImgEmpty 손 0
+   [data-fill-hidden="1"] 짝 — Fill 눈 끔 규칙(아래 data-fill-hidden)은 :not(.sec-bg-empty) 라 체커가 덮어 주리라 믿는다 → 눈 끈 그라데이션 섹션은 체커가 다시 이김(452행 샤샤 ⑧) */
+.section-block.sec-bg-empty:not([data-bg*="gradient(" i]),
+.section-block.sec-bg-empty[data-fill-hidden="1"] {
   background-image: repeating-conic-gradient(var(--goya-checker-secbg-a) 0% 25%, var(--goya-checker-secbg-b) 0% 50%) !important;
   background-size: var(--goya-checker-big-size) var(--goya-checker-big-size) !important;
   background-position: 0 0 !important;
