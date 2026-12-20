@@ -21,7 +21,7 @@ async function scene(page) {
     const f = [...sec.querySelectorAll('.frame-block')].find((e) => !pre.has(e) && !e.dataset.textFrame); f.id = f.id || 'f395';
     window._activeFrame = f; window.addTextBlock('body', { content: 'stack child' });
     const tb = [...sec.querySelectorAll('.text-block')].pop(); const unit = tb.closest('.frame-block[data-text-frame="true"]') || tb; if (!f.contains(unit)) f.appendChild(unit.closest('.row') || unit);
-    if (f.dataset.freeLayout === 'true') window.__convertFreeLayoutToStack?.(f);
+    if (f.dataset.freeLayout === 'true') window.__convertFreeLayoutToStack?.(f); f.style.minHeight = ''; delete f.dataset.height;   /* ★기대 바뀜(#437 · f4 261220): 변환이 이제 Free 높이(520)를 바닥으로 이어받음 → 이 장면 뜻(내용에 맞춘 스택 프레임) 그대로 두려 그 바닥만 걷음 */
     /* 프레임 바닥 = 섹션 바닥(미카사3 «프레임 밑 gap 지워»): 프레임을 담은 줄 뒤 형제 걷음 */
     let top = f; while (top.parentElement && top.parentElement !== sec && !top.parentElement.classList.contains('section-inner')) top = top.parentElement;
     let n = top.nextElementSibling; while (n) { const nx = n.nextElementSibling; if (!n.classList.contains('section-bottom-handle') && !n.classList.contains('section-hitzone')) n.remove(); n = nx; }
