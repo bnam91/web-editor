@@ -1137,6 +1137,7 @@ function _renderAutoPanel(ss) {
     ss.style.backgroundImage = '';
     ss.style.backgroundColor = c;
     ss.dataset.bg = c;
+    if (ss.dataset.bgImg) applyFrameBgImageInline(ss);   // #449 — 위 줄은 그라데이션만 지울 뜻 · 그림 키가 있으면 그림은 색 위에 남김(apply 먼저 → 투명도 칸은 아래 sync 가 본체를 비움)
     _syncFrameBgVars();
     window.scheduleAutoSave?.();
   };
