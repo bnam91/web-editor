@@ -90,7 +90,7 @@ export function buildTextPanelSpec(state) {
   const _loremSec = '';
   /* ★282(지디 261205) — 아이콘 텍스트 «아이콘 바꾸기» = 캔버스 더블클릭과 같은 문(block-drag.js itbOpenIconPick · 앵커 = 이 단추) */
   const _itbPick = !isIconText ? '' : `
-      <div class="prop-row"><button type="button" class="prop-btn-full" id="itb-icon-pick-btn">아이콘 바꾸기</button></div>`;
+      ${tb.dataset.leadKind === 'shape' ? '' : '<div class="prop-row"><button type="button" class="prop-btn-full" id="itb-icon-pick-btn">아이콘 바꾸기</button></div>'}${/* 234 네갭 nit — 도형 머리표면 아이콘 바꾸기 = 안 보이는 아이콘을 바꾸는 헛 단추 → 숨김(Icon 으로 돌리면 다시) */ ''}${window.leadMarkRowHTML?.('itb', tb.dataset) || ''}`;   // #234 앞 머리표(아이콘 | 도형 · js/blocks/lead-mark.js · window 다리 = 템플릿은 import 0 · 하네스 그대로) · 크기 = 아이콘 크기 칸 그대로
   /* ★282 — «아이콘 색» = Fill 아래 슬롯(tag-bg · bubble-bg 꼴) · 막힘 = 흐림(--ui-disabled-opacity) + not-allowed + title 까닭 */
   const _itbIconColor = !isIconText ? '' : `
       <div class="ui-fill-slot" data-slot="below" data-slot-kind="icon-color"${itbIconColorWhy ? ` title="${itbIconColorWhy}" style="opacity:var(--ui-disabled-opacity);cursor:not-allowed"` : ''}>
