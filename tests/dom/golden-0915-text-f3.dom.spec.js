@@ -8,7 +8,7 @@
  *      option value = tb-h1·tb-h2·tb-h3·tb-body·tb-caption·tb-bullet·tb-label · 글 H1·H2·H3·Body·Cap·Bullet·Label · 골라진 = 그 블럭 꼴 · 칩(.prop-type-btn[data-cls]) 0
  *   B  07 글머리(content 절 #bullet-style-section): 단추 6 → «Bullet style» 드롭다운(select.prop-select#txt-bullet-style) · value = disc…upper-alpha · 글 = 글리프 · [data-lst] 단추 0
  *      절 차례(Component) = kind → content
- *   I  10 icon-text(content 절 · Type 띠 없음): 줄 차례 Icon → Icon color → Direction → Icon Y → Icon size
+ *   I  10 icon-text(content 절 · Type 띠 없음): 줄 차례 Direction → Icon → Icon color → Icon Y → Icon size(225행)
  *      Icon = imgPick 한 줄 · #itb-icon-pick-btn = 끝 슬롯(.prop-chain-btn[data-part=end-slot]) · title «Choose icon» · 꽉 찬 단추(.prop-btn-full) 0
  *      Icon color = #itb-icon-color-hex · 못 받을 때 aria-disabled="true" + title(까닭) · 받을 때(svg 아이콘) aria-disabled 아님
  *      Direction = #itb-dir-group 단추 둘(data-dir horizontal·vertical) = 아이콘만(글 0 · svg 있음) · title·aria-label «Horizontal»·«Vertical»
@@ -128,10 +128,10 @@ test('B07 text-bullet-list — 글머리 = «Bullet style» 드롭다운(#txt-bu
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-const ITB_ORDER = ['Icon', 'Icon color', 'Direction', 'Icon Y', 'Icon size'];
-const ITB_IDS = ['#itb-icon-pick-btn', '#itb-icon-color-hex', '#itb-dir-group', '#itb-dy-number', '#itb-icon-size-number'];
+const ITB_ORDER = ['Direction', 'Icon', 'Icon color', 'Icon Y', 'Icon size'];   // ★기대 바뀜(225행 · 현빈 15400 요청 꼴 · 지디 (가) 261220) — Direction = Content 맨 위
+const ITB_IDS = ['#itb-dir-group', '#itb-icon-pick-btn', '#itb-icon-color-hex', '#itb-dy-number', '#itb-icon-size-number'];
 for (const [tag, prep, why] of [['I10a', '', true], ['I10b', `window.updateIconTextBlock(window.__g15, { imgSrc: ${JSON.stringify(SVG)} })`, false]]) {
-  test(`${tag} icon-text — Content 줄 차례 Icon → Icon color → Direction → Icon Y → Icon size · 끝 슬롯 · 아이콘만 방향 · ${why ? '아이콘 없음 = 색 흐림+까닭' : 'svg 아이콘 = 색 산 칸'}`, async ({ page }) => {
+  test(`${tag} icon-text — Content 줄 차례 Direction → Icon → Icon color → Icon Y → Icon size · 끝 슬롯 · 아이콘만 방향 · ${why ? '아이콘 없음 = 색 흐림+까닭' : 'svg 아이콘 = 색 산 칸'}`, async ({ page }) => {
     const errs = await open(page, 'addIconTextBlock()', 'icon-text-block', prep);
     const p = await panel(page);
     expect(p.secs.includes('kind'), '★icon-text = Type 띠 없음').toBe(false);
@@ -139,7 +139,7 @@ for (const [tag, prep, why] of [['I10a', '', true], ['I10b', `window.updateIconT
     const at = await page.evaluate((ids) => ids.map((s) => { const e = document.querySelector('#panel-right ' + s); return e ? { sec: e.closest('.prop-section[data-sec]')?.dataset.sec || null } : null; }), ITB_IDS);
     expect(at.map((x) => x && x.sec), '★칸 다섯 = content 절').toEqual(ITB_IDS.map(() => 'content'));
     const order = await page.evaluate((ids) => { const els = ids.map((s) => document.querySelector('#panel-right ' + s)); return els.every(Boolean) && els.every((e, i) => i === 0 || (els[i - 1].compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING)); }, ITB_IDS);
-    expect(order, '★문서 차례 = Icon → Icon color → Direction → Icon Y → Icon size(ctgt 절 안 줄 차례 1~5)').toBe(true);
+    expect(order, '★문서 차례 = Direction → Icon → Icon color → Icon Y → Icon size(225행 · ctgt 절 안 줄 차례 1~5)').toBe(true);
     expect(await page.evaluate(() => !!document.querySelector('#itb-dir-group [data-dir="horizontal"].active')), '[전제] 가로(기본 · Icon Y 줄은 가로일 때만 · f6 교차 R2)').toBe(true);
     const labs = []; for (const s of ITB_IDS) labs.push(await labelOf(page, s));
     expect(labs, '★줄 라벨 영어(EN 표 · X 판정)').toEqual(ITB_ORDER);
