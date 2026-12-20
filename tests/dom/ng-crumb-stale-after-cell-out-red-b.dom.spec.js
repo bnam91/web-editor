@@ -67,7 +67,7 @@ test('K1 [대조] 뺀 뒤 다시 고르면 빵부스러기에 칸 경로 없음'
   expect(s.errs).toEqual([]);
 });
 
-/* K2 [지킴 · #365 샤샤 리뷰 · 탑-b 261219] 블럭 경로 꼴이 아닌 패널 머리(표 칸 범위 «행 a–b · 열 c–d · Esc = 블럭» · 심플카드 «Card n») = buildLayerPanel 한 번 뒤에도 글 그대로
+/* K2 [지킴 · #365 샤샤 리뷰 · 탑-b 261219] 블럭 경로 꼴이 아닌 패널 머리(표 칸 범위 «Rows a–b · Columns c–d · Esc = block»(6d496f12b 표 패널 영어 낱말 · 옛 «행 · 열 · Esc = 블럭») · 심플카드 «Card n») = buildLayerPanel 한 번 뒤에도 글 그대로
  *   (#365 고침 f8c663adc 은 레이어 다시 그릴 때 머리 경로를 getBlockBreadcrumb 로 덮음 → 이 둘이 «Section 1 …» 로 바뀜 · aa6daa64b = 그 꼴일 때만 갈음)
  *   고름 = 진짜 클릭(블럭 → 칸 · ⇧ 칸) · [전제] 머리 글 꼴 */
 async function sceneBlock(page, make) {
@@ -94,15 +94,15 @@ const ownClick = async (page, p, id, opts = {}) => {
   await page.mouse.click(p.x, p.y, opts); await frames2(page);
 };
 
-test('K2 [지킴] 표 칸 범위 고름 — buildLayerPanel 한 번 뒤 머리 «행 · 열 · Esc = 블럭» 그대로', async ({ page }) => {
+test('K2 [지킴] 표 칸 범위 고름 — buildLayerPanel 한 번 뒤 머리 «Rows · Columns · Esc = block» 그대로', async ({ page }) => {
   const s = await sceneBlock(page, 'table');
   const tdPt = (r, c) => page.evaluate(({ id, r, c }) => { const t = document.querySelector(`[id="${id}"] .tb-table > tbody > tr:nth-child(${r}) > td:nth-child(${c})`).getBoundingClientRect(); return { x: Math.round(t.left + t.width / 2), y: Math.round(t.top + t.height / 2) }; }, { id: s.id, r, c });
   await ownClick(page, await tdPt(1, 1), s.id);
-  if (!(await crumb(page)).startsWith('행 ')) await ownClick(page, await tdPt(1, 1), s.id);   // 첫 클릭 = 블럭 고름일 때 둘째 = 칸
+  if (!(await crumb(page)).startsWith('Rows ')) await ownClick(page, await tdPt(1, 1), s.id);   // 첫 클릭 = 블럭 고름일 때 둘째 = 칸
   await page.keyboard.down('Shift'); await ownClick(page, await tdPt(2, 2), s.id); await page.keyboard.up('Shift');
   const c0 = await crumb(page);
   const n = await page.evaluate((id) => document.querySelectorAll(`[id="${id}"] td.cell-selected`).length, s.id);
-  expect({ n: n >= 2, form: /^행 \d+–\d+ · 열 \d+–\d+ · Esc = 블럭$/.test(c0) }, `[전제] 칸 범위 고름 · 머리 «${c0}»(칸 ${n})`).toEqual({ n: true, form: true });
+  expect({ n: n >= 2, form: /^Rows \d+–\d+ · Columns \d+–\d+ · Esc = block$/.test(c0) }, `[전제] 칸 범위 고름 · 머리 «${c0}»(칸 ${n})`).toEqual({ n: true, form: true });
   await page.evaluate(() => window.buildLayerPanel()); await frames2(page);
   const c1 = await crumb(page); console.log('#365 K2', JSON.stringify({ c0, c1, n }));
   expect(c1, 'K2 buildLayerPanel 뒤 표 칸 머리 그대로').toBe(c0);
