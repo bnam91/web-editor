@@ -60,7 +60,10 @@ async function scene(page) {
 const st = (page, id) => page.evaluate((i) => { const e = document.getElementById(i); return { mh: e.style.minHeight, h: e.style.height, dh: e.dataset.height ?? null, off: e.offsetHeight, free: e.dataset.freeLayout === 'true' }; }, id);
 const nat = (page, id) => page.evaluate((i) => { const e = document.getElementById(i); const a = e.style.minHeight, b = e.style.height; e.style.minHeight = ''; e.style.height = ''; const n = e.offsetHeight; e.style.minHeight = a; e.style.height = b; return n; }, id);
 async function dragBar(page, el, dy) {
-  const p = await page.evaluate((i) => { const e = document.getElementById(i); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.bottom - 2 }; }, el);
+  await page.evaluate((i) => document.getElementById(i).scrollIntoView({ block: 'center' }), el); await raf(page);
+  /* ★누를 점 갈음(#441 · 지디 261220): 잡는 띠 = 프레임 변 밖 막대 쪽만(변 안 2px 안 걸침) → 옛 r.bottom − 2 대신 고른 스택 바 rect 가운데 */
+  const p = await page.evaluate(() => { const b = [...document.querySelectorAll('#ss-handles-overlay .ss-stack-bar.ss-sel')].find((x) => x.getClientRects().length); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  expect(p, '[전제] 고른 스택 바 보임').not.toBe(null);
   await page.mouse.move(p.x, p.y - 1); await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.mouse.move(p.x, p.y + dy, { steps: 10 }); await page.mouse.up(); await raf(page);
 }
 

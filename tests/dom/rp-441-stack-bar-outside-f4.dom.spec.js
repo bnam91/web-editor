@@ -3,6 +3,7 @@
  *   R1 배율 40/100/200: 막대 위 끝 ≥ 프레임 아래 변(아웃라인과 안 겹침)
  *   R2 띄움 거리(막대 위 끝 − 프레임 아래 변) = 그 배율의 섹션 막대 ↔ 섹션 아래 변 거리(거울 · 캔버스 px · 배율 따라 · ±0.5 · 지디 #441 (가))
  *   G3 [지킴] 프레임 고른 채 바로 아래 블럭 진짜 클릭 = 그 블럭 고름
+ *   R3 배율 40 잡는 띠(.ss-stack-bar rect) 높이 ≥ 화면 8px · 아래 블럭 띠 밖 진짜 클릭 = 그 블럭 고름(지디 (가) 덧)
  *   ④ #395 반쪽 · ⑤ 끌기 = min-height(#423·#437) = rp-395 · rp-248 · rp-423 이웃 ×1 로 지킴
  *   진짜 마우스 · 고정 대기 0 · ⛔앱 손 0 */
 const { test, expect } = require('@playwright/test');
@@ -68,5 +69,20 @@ test('G3 [지킴] 프레임 고른 채 바로 아래 블럭 진짜 클릭 = 그 
   const r = await page.evaluate((id) => ({ below: document.getElementById(id).classList.contains('selected') || !!document.getElementById(id).closest('.selected:not(.section-block)'), frame: document.getElementById('f423').classList.contains('selected') }), id);
   console.log('[G3]', JSON.stringify(r));
   expect(r, 'G3 바로 아래 블럭 누름 = 그 블럭 고름(프레임 풀림)').toEqual({ below: true, frame: false });
+  expect(s.errs).toEqual([]);
+});
+test('R3 #441 배율 40 — 잡는 띠 높이 ≥ 화면 8px · 아래 블럭 띠 밖 진짜 클릭 = 그 블럭 고름 그대로', async ({ page }) => {   // 지디 #441 (가) 덧 261220
+  const s = await scene(page); const id = await addBelow(page); await raf(page);
+  await zoomTo(page, 40); await frameSel(page, s.f); await raf(page);
+  const g = await page.evaluate((id) => { const bar = [...document.querySelectorAll('#ss-handles-overlay .ss-stack-bar.ss-sel')].find((x) => x.getClientRects().length); const r = bar?.getBoundingClientRect(), t = document.getElementById(id).getBoundingClientRect();
+    return bar ? { bandTop: r.top, bandBottom: r.bottom, bandH: +r.height.toFixed(2), cx: t.left + t.width / 2, tTop: t.top, tBottom: t.bottom } : null; }, id);
+  console.log('[R3]', JSON.stringify(g));
+  expect(g, '[전제] 배율 40 고른 스택 바 보임').not.toBe(null);
+  expect(g.bandH >= 8, `R3 ★배율 40 잡는 띠 높이 ≥ 화면 8px(지금 ${g?.bandH})`).toBe(true);
+  const y = Math.max(g.bandBottom + 2, g.tTop + 2);
+  expect(y < g.tBottom, '[전제] 띠 밖 점 = 아래 블럭 안').toBe(true);
+  await page.mouse.click(g.cx, y); await raf(page);
+  const r = await page.evaluate((id) => ({ below: document.getElementById(id).classList.contains('selected') || !!document.getElementById(id).closest('.selected:not(.section-block)'), frame: document.getElementById('f423').classList.contains('selected') }), id);
+  expect(r, 'R3 아래 블럭 띠 밖 클릭 = 그 블럭 고름(프레임 풀림)').toEqual({ below: true, frame: false });
   expect(s.errs).toEqual([]);
 });
