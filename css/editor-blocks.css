@@ -3246,8 +3246,9 @@ body.redact-mosaic-off .shape-block.shape-redact[data-shape-redact-mode="mosaic"
 /* 프레임 «체크 배경»(FRAME-BG-CHECKER-OPTIONS-01) — 위 섹션 규칙과 같은 꼴 · 색만 프레임 전용 쌍(editor-base.css).
    같은 클래스라 내보내기 제거(capture-safety·export-html 의 .sec-bg-empty 떼기)를 그대로 탄다.
    :not([data-bg-img]) — 패널 밖 길(MCP·끌어 넣기)로 그림이 들어와도 체커가 그림을 덮지 않는다.
-   :not([data-bg*="gradient(" i]) — 그라데이션도 그림 칸(background-image)에 그려져 !important 체커가 덮었다(새 그리드 줄 (2) · 지디 판) · 단색은 그대로 체커 아래(옛 꼴) · 키 bgImgEmpty 손 0 */
-.frame-block.sec-bg-empty:not([data-bg-img]):not([data-bg*="gradient(" i]) {
+   :not([data-bg*="gradient(" i]:not(.has-bg-opacity)) — 불투명 그라데이션은 본체 그림 칸(background-image)에 그려져 !important 체커가 덮었다(새 그리드 줄 (2) · 지디 판) → 그 칸만 체커 물러남
+     투명도 칸(.has-bg-opacity)은 그라데이션이 ::before 라 본체 체커가 비쳐 보이는 옛 꼴 그대로 · 단색도 옛 꼴 · 키 bgImgEmpty 손 0 */
+.frame-block.sec-bg-empty:not([data-bg-img]):not([data-bg*="gradient(" i]:not(.has-bg-opacity)) {
   background-image: repeating-conic-gradient(var(--goya-checker-frame-a) 0% 25%, var(--goya-checker-frame-b) 0% 50%) !important;
   background-size: var(--goya-checker-big-size) var(--goya-checker-big-size) !important;
   background-position: 0 0 !important;
