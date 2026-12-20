@@ -50,7 +50,7 @@ test('V1 [빨] #221 All cells Vertical top/middle/bottom = 글 세로 자리 바
   if (!(await page.locator('#panel-right .grd-row-h-item[data-ri="0"]').isVisible())) await page.locator('#panel-right #grd-rowh-toggle').click();
   const rh = page.locator('#panel-right .grd-row-h-item[data-ri="0"]'); await rh.fill('400'); await rh.press('Enter'); await f2(page);
   const h0 = await page.evaluate(() => document.querySelector('#gI .grd-cell').offsetHeight);   // 캔버스 px(화면 rect 는 배율 탄 값)
-  console.log('[V1pre]', JSON.stringify(await page.evaluate(() => { const b = document.getElementById('gI'); return { h0: Math.round(b.querySelector('.grd-cell').getBoundingClientRect().height), rows: b.dataset.rows, inp: document.querySelector('#panel-right .grd-row-h-item[data-ri="0"]')?.value, cells: [...b.querySelectorAll('.grd-cell')].slice(0, 4).map((c) => [c.dataset.r, Math.round(c.getBoundingClientRect().height)]) }; })));
+  console.log('[V1pre]', JSON.stringify(await page.evaluate(() => { const b = document.getElementById('gI'); return { h0: Math.round(b.querySelector('.grd-cell').offsetHeight), rows: b.dataset.rows, inp: document.querySelector('#panel-right .grd-row-h-item[data-ri="0"]')?.value, cells: [...b.querySelectorAll('.grd-cell')].slice(0, 4).map((c) => [c.dataset.r, Math.round(c.offsetHeight)]) }; })));
   expect(h0, '[전제] 1행 높이 400 먹음(남는 높이 생김)').toBeGreaterThan(300);
   await rpTab(page, 'design');
   await pick(page, 'grd-target', 'all');
