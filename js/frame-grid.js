@@ -1371,6 +1371,17 @@ function _snapCell(k) {
   const at = {}; for (const a of k.attributes) if (a.name.startsWith('data-') && !_SKIP_DATA.has(a.name)) at[a.name] = a.value;
   return { st, at, cls: new Set([...k.classList].filter(c => !_RUNTIME_CLS.test(c))) };
 }
+/* #104 — 패널 밖 입구(색 고르개 팝업 그림 탭 등)도 고른 칸 범위 일괄: 처음 칸에 fn 이 쓴 «바뀐 것»을 다른 고른 칸에 똑같이 · fn 이 쌓은 이력 꼭대기 다시 찍음(⌘Z 한 번) — 위 shortcut 의 «그 입구에서 같은 _bulkApply» */
+export function frameGridBulkFrom(cur, fn) {
+  const others = isFrameGridCell(cur) && cur.classList.contains(PICK) ? [...cur.parentElement.querySelectorAll(':scope > .' + PICK)].filter((k) => k !== cur) : [];
+  if (!others.length) return fn();
+  const before = _snapCell(cur), seq0 = window.getHistoryTip?.()?.seq;
+  const r = fn();
+  _bulkApply(cur, before, others);
+  const seq = window.getHistoryTip?.()?.seq;
+  if (seq != null && seq !== seq0 && !window.restampHistoryTop?.(seq)) window.pushHistory?.('그리드 칸 일괄');
+  return r;
+}
 export function _bulkApply(primary, before, others) {
   const now = _snapCell(primary);
   for (const k of others) {
@@ -1682,5 +1693,5 @@ if (typeof window !== 'undefined') {
   window.frameGridPickedRange = (host) => { const ks = [...host.querySelectorAll(':scope > .' + PICK)]; if (ks.length < 2) return null; const g = readFrameGrid(host), cs = g.cells.filter((k) => ks.includes(k.el));
     return { r0: Math.min(...cs.map((k) => k.r)), c0: Math.min(...cs.map((k) => k.c)), r1: Math.max(...cs.map((k) => k.r + k.rs - 1)), c1: Math.max(...cs.map((k) => k.c + k.cs - 1)), n: ks.length }; };
   window.frameGridClearPicks = () => { _picks().forEach((k) => k.classList.remove(PICK)); _rangeRectSync(); };
-  Object.assign(window, { frameGridPickAt, frameGridEntryOk, frameGridCopyRow, frameGridNoteCellCopy, frameGridBlockBg, frameGridBlockBgOff, frameGridSetChecker, frameGridBlockBgBlocked, frameGridBbgBleed, isGridBbgWrap, frameGridStripNegGap, frameGridHasMerges, frameGridReflowCells, frameGridHandlesForInner, frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridScaleRows, frameGridEscUp, frameGridBandSel, frameGridCellName, frameGridCellLabel, frameGridCellDisplayName, frameGridCellTextSize, frameGridPickCells, frameGridCreateOk, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge, frameGridHandlesCreate, frameGridHandlesPosition, frameGridHandlesRemove, frameGridMoveTrack, frameGridRemoveTrack, frameGridCopyCells, frameGridPasteCells, frameGridClipInfo, isGridLinesLayer, readFrameGridLines, frameGridSetLines, frameGridLineRects, frameGridLinesSync, frameGridLinesSyncAll, frameGridHtmlSansLines, frameGridPinToggle, frameGridFitPinned, frameGridPinned });
+  Object.assign(window, { frameGridBulkFrom, frameGridPickAt, frameGridEntryOk, frameGridCopyRow, frameGridNoteCellCopy, frameGridBlockBg, frameGridBlockBgOff, frameGridSetChecker, frameGridBlockBgBlocked, frameGridBbgBleed, isGridBbgWrap, frameGridStripNegGap, frameGridHasMerges, frameGridReflowCells, frameGridHandlesForInner, frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridScaleRows, frameGridEscUp, frameGridBandSel, frameGridCellName, frameGridCellLabel, frameGridCellDisplayName, frameGridCellTextSize, frameGridPickCells, frameGridCreateOk, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge, frameGridHandlesCreate, frameGridHandlesPosition, frameGridHandlesRemove, frameGridMoveTrack, frameGridRemoveTrack, frameGridCopyCells, frameGridPasteCells, frameGridClipInfo, isGridLinesLayer, readFrameGridLines, frameGridSetLines, frameGridLineRects, frameGridLinesSync, frameGridLinesSyncAll, frameGridHtmlSansLines, frameGridPinToggle, frameGridFitPinned, frameGridPinned });
 }
