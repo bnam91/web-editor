@@ -99,9 +99,14 @@ test('R4 [지킴] 안쪽 바 = 프레임 맨 아래 블럭 누름을 안 먹음 
   const g = await page.evaluate((t) => { const f = document.getElementById('f423').getBoundingClientRect(), r = document.getElementById(t).getBoundingClientRect(); return { y: Math.min(f.bottom - 2, r.bottom - 1), fb: f.bottom, x: r.left + r.width / 2, tTop: r.top, tBottom: r.bottom }; }, s.t);   // 띠 안쪽 반(변 위 4) ∩ 맨 아래 블럭
   console.log('[R4]', JSON.stringify(g));
   expect(g.y > g.tTop && g.y < g.tBottom && g.y >= g.fb - 4, '[전제] 누를 점 = 맨 아래 블럭 안 · 띠 안쪽 반(외곽선 위 4 안)').toBe(true);
-  await page.mouse.move(g.x, g.y - 6); await page.mouse.move(g.x, g.y); await page.mouse.down(); await page.mouse.up(); await raf(page);
-  const r = await page.evaluate((t) => { const tb = document.getElementById(t), f = document.getElementById('f423'), sel = [...document.querySelectorAll('.selected')].filter((e) => e !== f && !e.classList.contains('section-block'));
-    return { block: sel.some((e) => e === tb || (e.contains(tb) && f.contains(e))), frame: f.classList.contains('selected'), h: f.style.minHeight || '' }; }, s.t);
-  expect(r, 'R4 맨 아래 블럭 누름 = 그 블럭 고름(바가 안 먹음 · 끌기 0)').toEqual({ block: true, frame: false, h: '' });
+  /* 대조 = 같은 블럭 가운데(띠와 먼 점) 누름 뒤 고름 꼴 · 띠 안쪽 반 누름도 그 꼴이어야(바가 안 먹음) — 앱의 «고른 프레임 안 블럭 누름» 뜻은 대조가 정함 */
+  const pick = (t) => page.evaluate((t) => { const tb = document.getElementById(t), f = document.getElementById('f423'); return { sel: [...document.querySelectorAll('.selected')].filter((e) => !e.classList.contains('section-block')).map((e) => (e === f ? 'frame' : e === tb ? 'block' : e.contains(tb) ? 'unit' : 'other')).sort().join(','), h: f.style.minHeight || '' }; }, t);
+  const press = async (y) => { await page.mouse.move(g.x, y - 6); await page.mouse.move(g.x, y); await page.mouse.down(); await page.mouse.up(); await raf(page); };
+  await press((g.tTop + g.tBottom) / 2); const ctl = await pick(s.t);
+  await page.evaluate(() => { window.deselectAll(); document.activeElement?.blur?.(); }); await frameSel(page, s.f); await raf(page);
+  await press(g.y); const r = await pick(s.t);
+  console.log('[R4b]', JSON.stringify({ ctl, r }));
+  expect(ctl.sel, '[전제] 대조 누름 = 프레임 고름 바뀜').not.toBe('frame');
+  expect(r, 'R4 띠 안쪽 반 누름 = 같은 블럭 가운데 누름과 같은 고름(바가 안 먹음 · 끌기 0)').toEqual(ctl);
   expect(s.errs).toEqual([]);
 });
