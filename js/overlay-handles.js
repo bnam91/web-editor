@@ -236,15 +236,15 @@ function _stackBarOk(ss) {
 }
 /* 바 자리(화면) — 아래 변 가운데 · #395(지디) 섹션 바 띠(섹션 바닥 ±4 화면)와 겹치면 바 위 반쪽만 · 겹친 줄 = 섹션 바가 받음 */
 const STACK_BAR_W = 32;   // 잡는 폭(화면 px · 248 그대로 · 높이 = _stackBarPlace h)
-/* 441(지디 · 현빈) — 바 = 프레임 아래 변 «바깥 아래» N 띄움(섹션 막대가 섹션 변 안쪽 3 캔버스 px = 100% 화면 3 의 거울 · 배율 무관 화면 px)
-   잡는 띠 = 변 → 막대 아래 끝(변 안쪽·더 아래 블럭 안 걸침) · 보이는 막대 = 띠 바닥(css .ss-stack-bar::after bottom 0)
+/* 441(지디 · 현빈) — 바 = 프레임 아래 변 «바깥 아래» 띄움(섹션 막대가 섹션 변 안쪽 3 캔버스 px 의 거울)
+   (가 · 지디) 띄움 = 섹션 막대처럼 캔버스 3px(배율 40 1.2 · 100 3 · 200 6 화면) · 잡는 띠 = 변 → 막대 아래 + 같은 띄움(변 안쪽 안 걸침) · 보이는 막대 = 띠 가운데(css 그대로)
    #395 — 그 띠가 섹션 바닥 띠(±4 화면)와 겹치면 옛 반쪽(변 안쪽 위 반 · 겹친 줄 = 섹션 바)으로 */
 const STACK_BAR_GAP = 3;
 function _stackBarPlace(ss) {
   const a = _cornerScreen(ss, 'sw', 0), b = _cornerScreen(ss, 'se', 0);
   const y = (a.y + b.y) / 2, sb = ss.closest('.section-block')?.getBoundingClientRect().bottom;
   const inv = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--inv-zoom')) || 1;
-  const h = STACK_BAR_GAP + 4 / inv, left = (a.x + b.x) / 2 - STACK_BAR_W / 2;   // 4 = --sbh-bar-h(캔버스 px) → 화면 = ÷ --inv-zoom
+  const g = STACK_BAR_GAP / inv, h = 2 * g + 4 / inv, left = (a.x + b.x) / 2 - STACK_BAR_W / 2;   // 캔버스 px → 화면 = ÷ --inv-zoom · 4 = --sbh-bar-h · 막대 = 띠 가운데(css 그대로) ⇒ 막대 위 끝 = 변 + g
   if (sb != null && y + h > sb - 4 && y < sb + 4) return { h: 4, top: Math.min(y, sb - 4) - 4, left };
   return { h, top: y, left };
 }
