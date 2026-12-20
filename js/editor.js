@@ -4947,6 +4947,7 @@ function deselectAll() {
   window.frameGridClearPicks?.();   // 13249 중1 — 고름을 새로 시작하는 길(레이어 맨클릭 등)이면 여러 칸 PICK 도 풂(남으면 다음 패널 입력이 옛 칸들로 퍼짐) · ⌘Z 되살림은 이 뒤 fgPicks 로 다시 붙임
   window._enteredFrame?.classList?.remove('frame-entered');
   window._enteredFrame = null;   // ★프레임 더블클릭 «들어간 프레임» 표시도 같이 푼다(R4 나가기 = 지금 동작 그대로 · drag-utils.js R1 머리말)
+  canvasEl?.querySelectorAll('.frame-block.selected').forEach((f) => { f._ctxFor = null; });   // #365 샤샤 ⑤ — 맥락 표(block-drag.js restoreFrameSelectionFor)는 그 고름 동안만 · 남으면 뒤에 일부러 고른 프레임을 layer-panel.js _syncPanelCrumb 가 걷음
   _lastClickedBlock = null;
   // 텍스트 편집 중인 블록이 있으면 편집 종료 전 현재 상태 히스토리에 저장
   // (입력한 텍스트가 undo 복원 대상이 되도록)

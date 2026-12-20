@@ -635,10 +635,13 @@ function _gridBeginEdit(hit, e) {
  * ⚠️block-drag.js:679 의 `(A || B)(block)` 은 «함수가 존재하면 A만» 부르는 폴백이라
  *   B 가 영원히 안 돌았다 — 커버 범위 폴백이 아니었다. 여기로 모은다. */
 function restoreFrameSelectionFor(block) {
+  const before = new Set(document.querySelectorAll('#canvas .frame-block.selected'));
   window._restoreFreeLayoutFrameSelected?.(block);
   // free-layout 복원이 이 블록을 품는 프레임을 잡았으면 끝. 아니면 «모든 프레임» 판을 돌린다.
   const af = window._activeFrame;
   if (!af || !af.contains(block)) _restoreParentFrameSelected(block);
+  /* #365 R6 — 여기서 «맥락»으로 골라진 프레임에 그 블럭을 적어 둔다 · 블럭이 옮겨 가 그 프레임 밖이 되면 layer-panel.js _syncPanelCrumb 가 걷고 새 자리로 다시 부름(일부러 고른 프레임 = 표 0 = 손 0) */
+  document.querySelectorAll('#canvas .frame-block.selected').forEach((f) => { if (!before.has(f)) f._ctxFor = block; });
 }
 window.restoreFrameSelectionFor = restoreFrameSelectionFor;
 
