@@ -41,7 +41,7 @@ const want = (bg, op) => ({ w: 44, h: 4, r: '2px', bg, op });
 const G_NOW = { sel: ['F', 'T'] };   // train 8eae5b842 에서 뜬 값(글·프레임 둘 다 .selected · 차례 정렬)
 const BAR = '#ss-handles-overlay .ss-stack-bar', SBH = '#s423 > .section-bottom-handle';
 async function hoverEl(page, sel) {   // 띠 위쪽 줄(섹션 안 · 경계 밖 반쪽은 남이 받음) + 임자 확인
-  const b = await page.locator(sel).first().boundingBox(); const p = { x: b.x + b.width / 2, y: b.y + Math.min(2, b.height / 2) };
+  const b = await page.locator(sel).first().boundingBox(); const p = { x: b.x + b.width / 2, y: sel === BAR ? b.y + b.height - 2 : b.y + Math.min(2, b.height / 2) };   // ★기대 바뀜(#441 안쪽 · f7 b1950fd99): 프레임 바 띠 위 반 = 변 안 블럭 위 = 블럭 임자(R4) → 바 hover 점 = 띠 아래 반(변 밖)
   await page.mouse.move(p.x, p.y, { steps: 4 }); await raf(page);
   expect(await page.evaluate(({ x, y, sel }) => !!document.elementFromPoint(x, y)?.closest(sel.split(' ').pop()), { ...p, sel }), `[전제] hover 점 임자 = ${sel}`).toBe(true);
 }

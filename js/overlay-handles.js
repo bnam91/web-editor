@@ -236,17 +236,17 @@ function _stackBarOk(ss) {
 }
 /* 바 자리(화면) — 아래 변 가운데 · #395(지디) 섹션 바 띠(섹션 바닥 ±4 화면)와 겹치면 바 위 반쪽만 · 겹친 줄 = 섹션 바가 받음 */
 const STACK_BAR_W = 32;   // 잡는 폭(화면 px · 248 그대로 · 높이 = _stackBarPlace h)
-/* 441(지디 · 현빈) — 바 = 프레임 아래 변 «바깥 아래» 띄움(섹션 막대가 섹션 변 안쪽 3 캔버스 px 의 거울)
-   (가 · 지디) 띄움 = 섹션 막대처럼 캔버스 3px(배율 40 1.2 · 100 3 · 200 6 화면) · 잡는 띠 = 변 → 막대 아래 + 같은 띄움(변 안쪽 안 걸침) · 보이는 막대 = 띠 가운데(css 그대로)
-   #395 — 그 띠가 섹션 바닥 띠(±4 화면)와 겹치면 옛 반쪽(변 안쪽 위 반 · 겹친 줄 = 섹션 바)으로 */
-const STACK_BAR_GAP = 3;
+/* 441 다시(현빈 «바깥 말고 안쪽 · 섹션 핸들처럼» · 지디) — 섹션 띠 자리 셈 그대로(css/section-bottom-handle.css):
+   잡는 띠 = 변에 걸친 화면 8(안 4 · 밖 4) · 보이는 막대 = 변 안쪽 3 캔버스 px 위(막대 아래 끝 = 변 − 3 ÷ 배율) · bb = 띠 아래 끝 → 막대 아래 끝(화면 px · css --ssb-bb)
+   #395 — 그 띠가 섹션 바닥 띠(±4 화면)와 겹치면 위 반쪽만(겹친 줄 = 섹션 바) · 막대 자리는 그대로 */
+const STACK_BAR_GAP = 3;   // = 섹션 막대 띄움(캔버스 px · section-bottom-handle.css ::after «+ 3px»)
 function _stackBarPlace(ss) {
   const a = _cornerScreen(ss, 'sw', 0), b = _cornerScreen(ss, 'se', 0);
   const y = (a.y + b.y) / 2, sb = ss.closest('.section-block')?.getBoundingClientRect().bottom;
   const inv = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--inv-zoom')) || 1;
-  const g = STACK_BAR_GAP / inv, h = 2 * g + 4 / inv, left = (a.x + b.x) / 2 - STACK_BAR_W / 2;   // 캔버스 px → 화면 = ÷ --inv-zoom · 4 = --sbh-bar-h · 막대 = 띠 가운데(css 그대로) ⇒ 막대 위 끝 = 변 + g
-  if (sb != null && y + h > sb - 4 && y < sb + 4) return { h: 4, top: Math.min(y, sb - 4) - 4, left };
-  return { h, top: y, left, ext: Math.max(0, 8 - h) };   // 441 (가) — 잡는 띠 최소 화면 8(섹션 띠와 같음) · 모자란 몫 = 아래 투명 테두리(border-box 라 높이에 더함 · 막대 = 안쪽 상자 가운데 그대로 · 자리 무변)
+  const g = STACK_BAR_GAP / inv, left = (a.x + b.x) / 2 - STACK_BAR_W / 2;   // 캔버스 px → 화면 = ÷ --inv-zoom
+  if (sb != null && y + 4 > sb - 4 && y - 4 < sb + 4) { const bot = Math.min(y, sb - 4); return { h: 4, top: bot - 4, left, bb: bot - (y - g) }; }
+  return { h: 8, top: y - 4, left, bb: 4 + g };
 }
 /* 423(지디 · 현빈 QA) — 섹션 막대처럼 «안 고른» 스택 프레임 hover 에도 바가 보임(.35 · 바 hover .9) · 끌기 = 같은 _onStackBarDown
    shortcut: 자리는 mousemove 때만 다시 잼(굴림·배율 바뀌면 걷음) — 움직임 없이 프레임이 움직이는 꼴이 나오면 rAF 로 넓힌다 */
@@ -267,9 +267,25 @@ function _stackHoverSync(e) {
   }
   _hoverBar._f = f;
   const q = _stackBarPlace(f);
-  Object.assign(_hoverBar.style, { width: STACK_BAR_W + 'px', height: (q.h + (q.ext || 0)) + 'px', top: q.top + 'px', left: q.left + 'px', borderBottom: q.ext ? q.ext + 'px solid transparent' : '' });
+  Object.assign(_hoverBar.style, { width: STACK_BAR_W + 'px', height: q.h + 'px', top: q.top + 'px', left: q.left + 'px' });
+  _hoverBar.style.setProperty('--ssb-bb', q.bb + 'px');
 }
 document.addEventListener('mousemove', _stackHoverSync, { passive: true });
+/* 441 R4 — 섹션 띠 overGrid·onGrip(section-bottom-handle.js · sbh-pass) 뜻 그대로: 포인터가 변 «안»에서 프레임 안 블럭 위면 띠가 그 자리 누름을 안 가져감 ·
+   변 밖(띠 아래 반)·블럭 없는 자리는 그대로 띠 · #395 반쪽 띠(높이 4 · 밖 반 = 섹션 바)는 안 비킴(비키면 못 잡음) · 누르기 전 움직임에서 잼(누름 hit 는 그때 정해짐) */
+function _stackBarPass(e) {
+  if (e.buttons) return;   // 끄는 중 = 그대로
+  document.querySelectorAll('#ss-handles-overlay .ss-stack-bar').forEach((bar) => {
+    const f = bar.classList.contains('ss-sel') ? _overlayFrame : bar._f;
+    const r = bar.getBoundingClientRect();
+    let pass = false;
+    if (f && r.height >= 8 && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom && e.clientY < f.getBoundingClientRect().bottom) {
+      pass = document.elementsFromPoint(e.clientX, e.clientY).some((el) => el !== f && f.contains(el) && !el.closest('#ss-handles-overlay'));
+    }
+    bar.style.pointerEvents = pass ? 'none' : '';
+  });
+}
+document.addEventListener('mousemove', _stackBarPass, { passive: true, capture: true });
 document.addEventListener('scroll', () => { _hoverBar?.remove(); _hoverBar = null; }, { capture: true, passive: true });
 
 /* #248 — 스택 프레임 바 끌기 = 섹션 바(section-bottom-handle.js onDown)와 같은 뜻 · 새 키 0:
@@ -419,7 +435,7 @@ function _updateHandlePositions() {
     if (!h.classList.contains('ss-sel')) return;   // 423 hover 바 = 제 자리(_stackHoverSync)
     h.style.display = _overlayFrame.dataset.freeLayout === 'true' ? 'none' : '';
     const q = _stackBarPlace(_overlayFrame);
-    h.style.height = (q.h + (q.ext || 0)) + 'px'; h.style.width = STACK_BAR_W + 'px'; h.style.borderBottom = q.ext ? q.ext + 'px solid transparent' : '';
+    h.style.height = q.h + 'px'; h.style.width = STACK_BAR_W + 'px'; h.style.setProperty('--ssb-bb', q.bb + 'px');
     writes.push([h, q.top, q.left]);
   });
   for (const [h, top, left] of writes) {
