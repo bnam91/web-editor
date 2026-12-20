@@ -514,7 +514,8 @@ function _setCellDecoCls(dst, c) {
   dst.classList.toggle('sec-bg-empty', c.empty);
 }
 const _BG_CSS = ['background', 'backgroundColor', 'backgroundImage', 'backgroundSize', 'backgroundPosition', 'backgroundRepeat'], _BG_DS = ['bg', 'bgOpacity', 'bgImg', 'bgImgEmpty', 'bgSize', 'bgPos', 'checkerTone'];   // #245 ② 배경만(꾸밈 중 칠 · 그림 · 체커)
-const _bgSeeThrough = (el) => !el.dataset.bgImg && el.dataset.bgImgEmpty !== '1' && !/gradient/i.test(el.dataset.bg || '') && /^(transparent|rgba\([^)]*,\s*0\))?$/i.test((el.dataset.bg || el.style.backgroundColor || 'transparent').trim());
+const _bgSeeThrough = (el) =>   /* 키 없음·투명·α0 · 그림·체커·그라데이션 0 */
+   !el.dataset.bgImg && el.dataset.bgImgEmpty !== '1' && !/gradient/i.test(el.dataset.bg || '') && /^(transparent|rgba\([^)]*,\s*0\))?$/i.test((el.dataset.bg || el.style.backgroundColor || 'transparent').trim());
 function _copyCellDeco(dst, src) {
   _CELL_DECO_DS.forEach((k) => { if (src.dataset[k] != null) dst.dataset[k] = src.dataset[k]; else delete dst.dataset[k]; });
   _setCellDecoCls(dst, _cellDecoCls(src));
@@ -1713,7 +1714,7 @@ export function frameToGrid(ss, dir) {
   }
   /* #245 현빈 ② (앞 ⑦ «호스트에 남김» 거둠) — 프레임 배경 = 칸으로 옮김(칸 1 ← 호스트 · 칸 2 = 아래 _copyPrevTrack 사본) · 호스트 = 투명(makeFrameBlock bg 꼴) */
   const _bgCss = Object.fromEntries(_BG_CSS.map((k) => [k, ss.style[k]]));   // 먼저 다 읽음 — background 단축을 지우면 긴 이름도 같이 비어 칸에 빈 값이 갔다(R15 칸 rgba0)
-  if (!(window._frameIsSeeThrough ? window._frameIsSeeThrough(ss) : _bgSeeThrough(ss))) {   // K4 — «안 보이는» 배경(투명 · 순백 #FFFFFF = 새 프레임 기본 · 그림·체커 0 · t2-07 판정 한 곳)이면 안 옮김 = 칸 투명(옛 Fill 규약 · 색 칸 0)
+  if (!_bgSeeThrough(ss)) {   // 지디 판(가) — 저장 키 잣대: data-bg 가 있고 투명(α0) 아니면(기본 흰·회색 포함) 또는 그림·체커 = 옮김 · 키 없음/투명 = 안 옮김(칸 투명)
     for (const k of _BG_CSS) { full.style[k] = _bgCss[k]; ss.style[k] = ''; }
     for (const k of _BG_DS) { if (ss.dataset[k] != null) full.dataset[k] = ss.dataset[k]; else delete full.dataset[k]; if (k !== 'bg') delete ss.dataset[k]; }
     _setCellDecoCls(full, _cellDecoCls(ss)); _setCellDecoCls(ss, { op: '', hasOp: false, empty: false });
