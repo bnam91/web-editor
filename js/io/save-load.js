@@ -1401,7 +1401,10 @@ function migrateColsFromDOM(canvasEl) {
 
   // freeLayout frame-block 직속 text-block → frame-block[data-text-frame] > text-block
   // absolute 위치/크기를 text-frame으로 이전, text-block은 flow 자식으로
+  /* #412(지디 · 245 빨) — 옛 꼴만 감쌈: ⌥⌘G 가 일부러 둔 맨 글(data-flow-back 붙음 · ★142 · shape-frame-wrap-group N1)·free 칸 직속 글(#245 ⑥ · 칸 = data-grid-cell)은 새 꼴 → 건너뜀
+     옛 꼴(31b8346a9 구버전 · 글에 절대 자리 cssText·data-width · flow-back 없음)은 한 번 감쌈 그대로(K1) · 건너뜀 = 열기·페이지 바꿈·⌘Z 되살림 등 rebindAll 부르는 모든 길 */
   canvasEl.querySelectorAll('.frame-block[data-free-layout="true"] > .text-block, .frame-block[data-freeLayout="true"] > .text-block').forEach(tb => {
+    if (tb.dataset.flowBack != null || tb.parentElement?.dataset.gridCell === 'true') return;
     const tf = document.createElement('div');
     tf.className = 'frame-block';
     tf.id = 'ss_' + Math.random().toString(36).slice(2, 9);
@@ -1933,7 +1936,7 @@ function rebindAll(opts = {}) {
     ss._subSecBound = false; // rebind 강제
     window.bindFrameDropZone?.(ss);
     // 배경 이미지 복원
-    if (ss.dataset.bgImg && !ss.style.backgroundImage) {
+    if (ss.dataset.bgImg && (!ss.style.backgroundImage || ss.style.backgroundImage === 'initial')) {   // #314 B2 — background 단축만 든 칸은 longhand 가 «initial» = 그림 없음
       ss.style.backgroundImage = `url(${ss.dataset.bgImg})`;
       ss.style.backgroundSize = frameBgSize(ss);   /* ★2026-10-10 ③ — ★:1161(섹션)은 dataset 을 읽는데 ★여기만 상수였다 */
       ss.style.backgroundPosition = ss.dataset.bgPos || 'center';

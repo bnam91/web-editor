@@ -6,7 +6,7 @@
 ═══════════════════════════════════ */
 
 import { state, BLOCK_DELEGATE_SEL } from './globals.js';
-import { isShapeFrame as _isShapeFrameEl, toFlowUnit, isEmptyShell } from './shape-frame.js';
+import { isShapeFrame as _isShapeFrameEl, toFlowUnit, isEmptyShell, isBlockEl } from './shape-frame.js';
 import { posElOf as _floatPosElOf, bindFloatMoveDrag as _bindFloatMoveDrag, _applyOverlayPos } from './overlay-float.js';
 import {
   clearDropIndicators,
@@ -635,10 +635,13 @@ function _gridBeginEdit(hit, e) {
  * ⚠️block-drag.js:679 의 `(A || B)(block)` 은 «함수가 존재하면 A만» 부르는 폴백이라
  *   B 가 영원히 안 돌았다 — 커버 범위 폴백이 아니었다. 여기로 모은다. */
 function restoreFrameSelectionFor(block) {
+  const before = new Set(document.querySelectorAll('#canvas .frame-block.selected'));
   window._restoreFreeLayoutFrameSelected?.(block);
   // free-layout 복원이 이 블록을 품는 프레임을 잡았으면 끝. 아니면 «모든 프레임» 판을 돌린다.
   const af = window._activeFrame;
   if (!af || !af.contains(block)) _restoreParentFrameSelected(block);
+  /* #365 R6 — 여기서 «맥락»으로 골라진 프레임에 그 블럭을 적어 둔다 · 블럭이 옮겨 가 그 프레임 밖이 되면 layer-panel.js _syncPanelCrumb 가 걷고 새 자리로 다시 부름(일부러 고른 프레임 = 표 0 = 손 0) */
+  document.querySelectorAll('#canvas .frame-block.selected').forEach((f) => { if (!before.has(f)) f._ctxFor = block; });
 }
 window.restoreFrameSelectionFor = restoreFrameSelectionFor;
 
@@ -694,6 +697,7 @@ function bindPlacementDrag(unitEl, block) {
     _suppressDragSave();
     dragState.dragSrc = unitEl;
     /* 현빈 13038 85 — 칸 안 에셋의 «지금 그려진» 크기(놓을 때 칸 밖이면 너비를 이 px 로 굳힘 · dragend) */
+    unitEl._fgRatio0 = block.classList.contains('asset-block') && block.offsetHeight ? block.offsetWidth / block.offsetHeight : 0;   // #254 — 📌 칸 맞춤이 쓸 끌기 전 비율
     unitEl._fgCellBox = block.classList.contains('asset-block') && block.closest('[data-grid-cell="true"]') ? { w: block.offsetWidth, seq: window.getHistoryTip?.()?.seq } : null;
     unitEl._bbgW0 = { w: unitEl.style.width, fromWrap: !!unitEl.parentElement?.closest?.('[data-grid-bbg="1"]') };   // 105 ① — 블럭 배경 틀에 넣었다 끌 때 되돌릴 흐름 폭(frame-grid.js frameGridBlockBgOff)
     unitEl._f7Seq = block.classList.contains('text-block') && block.parentElement?.dataset?.gridCell === 'true' ? window.getHistoryTip?.()?.seq : undefined;   // 레드팀 F7 — 칸 안 맨 글 끌기 시작
@@ -727,6 +731,8 @@ function bindPlacementDrag(unitEl, block) {
       const tip = window.getHistoryTip?.()?.seq; if (tip != null && tip !== _cb.seq) window.restampHistoryTop?.(tip);
       window.scheduleAutoSave?.();
     }
+    /* #254 — 📌 칸(또는 📌 호스트)에 놓은 에셋 = 칸 높이에 비율 지켜 맞춤 · 놓기 이력 칸에 같이(위 85 와 같은 restampHistoryTop) */
+    if (block.isConnected && window.frameGridFitPinned?.(block, unitEl._fgRatio0)) { const t = window.getHistoryTip?.()?.seq; if (t != null) window.restampHistoryTop?.(t); window.scheduleAutoSave?.(); }
     /* 레드팀 F7 — 칸 안 맨 글을 칸 밖(흐름)에 놓았으면 글 래퍼로 감쌈 · 놓기 이력이 먼저 쌓였으면 꼭대기 칸 다시 찍음(85b 와 같은 restampHistoryTop) */
     if (unitEl._f7Seq !== undefined) { const s0 = unitEl._f7Seq; unitEl._f7Seq = undefined;
       if (window.ensureTextFrame?.(block)) { const t = window.getHistoryTip?.()?.seq; if (!(t != null && t !== s0 && window.restampHistoryTop?.(t))) window.pushHistory?.('글 래퍼'); window.scheduleAutoSave?.(); } }
@@ -1848,6 +1854,7 @@ function bindBlock(block) {
       window.showAssetProperties(block);
       showAssetRadiusHandles(block);
       showAssetResizeHandles(block);
+      window.revealHandlesAboveFloatingPanel?.('.asset-overlay-handle');   // #328 ⓑ 패널 밑 손잡이 꺼냄
     });
     block.addEventListener('dblclick', e => {
       e.stopPropagation();
@@ -3202,7 +3209,10 @@ function _bindFrameOwnDrag(ss) {
     if (!ss.classList.contains('selected')) { e.preventDefault(); return; }
     e.stopPropagation();
     _suppressDragSave();
-    dragState.dragSrc = ss;
+    /* #255 곁(지디 OK) — 블럭 배경 틀(data-grid-bbg)은 그리드 부품: 틀 안 블럭이 이 그리드 하나뿐이면 틀째 끈다(빈 틀 띠 남음 0) · 거름 = frameGridBlockBgOff 와 같은 술어 */
+    const _bbg = ss.parentElement?.dataset?.gridBbg === '1' ? ss.parentElement : null;
+    ss._dragUnit = _bbg && ![..._bbg.children].some((c) => c !== ss && !c.classList.contains('frame-resize-handle') && !c.classList.contains('sec-bg-clip') && (isBlockEl(c) || !isEmptyShell(c))) ? _bbg : ss;
+    dragState.dragSrc = ss._dragUnit;
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('text/plain', '');
     const ghost = document.createElement('div');
@@ -3210,16 +3220,17 @@ function _bindFrameOwnDrag(ss) {
     document.body.appendChild(ghost);
     e.dataTransfer.setDragImage(ghost, 0, 0);
     setTimeout(() => ghost.remove(), 0);
-    requestAnimationFrame(() => ss.classList.add('dragging'));
+    { const u = ss._dragUnit; requestAnimationFrame(() => { if (u && dragState.dragSrc === u) u.classList.add('dragging'); }); }   // dragend 가 먼저 오면 둘 다 null — 잡아 둔 u 로(샤샤 리뷰)
   });
   ss.addEventListener('dragend', (e) => {
     // P1.5 ⑴ — dragstart 와 같은 자: 프레임 «자체» 끌기만. 자식 블럭 끌기의 dragend 가 조상 프레임마다 올라와
     //   buildLayerPanel 을 그 수만큼 돌렸다(그리드 칸 → 호스트 = 2번 · 인텔 trace 90+83ms). 자식 정리는 블럭 dragend·document 캡처가 한다.
     if (e.target !== ss) return;
     _resumeDragSave();
-    ss.classList.remove('dragging');
+    ss.classList.remove('dragging'); ss._dragUnit?.classList.remove('dragging');
     clearDropIndicators();
-    if (dragState.dragSrc === ss) dragState.dragSrc = null;
+    if (dragState.dragSrc === ss || dragState.dragSrc === ss._dragUnit) dragState.dragSrc = null;
+    ss._dragUnit = null;
     window.buildLayerPanel();
     window.triggerAutoSave?.();
   });
@@ -3887,7 +3898,7 @@ function bindFrameDropZone(ss) {
   ss.addEventListener('contextmenu', e => {
     if (e.target.closest?.('.frame-block:not([data-text-frame])') !== ss) return;
     // «집는다» = 클릭과 같은 단일 선택(위 click 의 일반 갈래와 같은 줄들) — 메뉴가 무엇을 향하는지 화면에 보이게
-    if (!ss.classList.contains('selected')) {
+    if (!ss.classList.contains('selected') && !ss.classList.contains('fg-cell-selected')) {   // #251 — 고른 칸 범위 안 칸 우클릭 = 범위 그대로(Sheets 꼴 · 메뉴가 범위 통째)
       window.deselectAll?.();
       const parentSec = ss.closest('.section-block');
       if (parentSec) { parentSec.classList.add('selected'); window.syncLayerActive?.(parentSec); }
@@ -4186,7 +4197,7 @@ function bindFrameDropZone(ss) {
     const _pressedFrame = e.target.closest('.frame-block');
     if (!isInnerBlock && _pressedFrame && _pressedFrame !== ss && _pressedFrame._absCellDrag && _pressedFrame.style.position === 'absolute' && _pressedFrame.dataset.overlayBlock !== 'true' && ss.dataset.group !== 'true') {   // 그룹은 빼다 — 그룹 자식 위 끌기는 그룹을 옮긴다
       ss.setAttribute('draggable', 'false');
-      _onPressEnd(() => ss.setAttribute('draggable', ss.style.position === 'absolute' || ss.dataset.sldCell === '1' ? 'false' : 'true'));   // absolute 부모는 HTML5 끌기를 안 쓴다(js/CLAUDE.md) · #320 슬라이드 칸도(_bindFrameOwnDrag 값 · 되켜면 편집 중 글 끌어 고르기가 칸 끌기로 먹혀 고름 접힘)
+      _onPressEnd(() => ss.setAttribute('draggable', ss.style.position === 'absolute' || ss.dataset.gridCell === 'true' || ss.dataset.sldCell === '1' ? 'false' : 'true'));   // absolute 부모는 HTML5 끌기를 안 쓴다(js/CLAUDE.md) · #122 새 그리드 칸 = 자리라 늘 false(_bindFrameOwnDrag 설계 · 되켜면 저장본에 샘)   · #320 슬라이드 칸도(편집 중 글 끌어 고르기가 칸 끌기로 먹힘)
       return;
     }
     /* 스택 변환이 패딩을 gap 블럭으로 바꿔 프레임 면을 덮는다 ⇒ 고르지 않은 직속 gap 은 프레임 면으로 친다(S6 새 발견 ⑤). gap 자신의 draggable 은 bindBlock 의 gap 갈래 mousedown 이 끈다. */
@@ -4196,7 +4207,7 @@ function bindFrameDropZone(ss) {
     if (isInnerBlock && !_flowShapeWrapper && !_gapAsSurface) {
       // 자식 블록 드래그 중엔 프레임 drag 비활성
       ss.setAttribute('draggable', 'false');
-      _onPressEnd(() => ss.setAttribute('draggable', ss.style.position === 'absolute' || ss.dataset.sldCell === '1' ? 'false' : 'true'));   // 위 갈래와 같다
+      _onPressEnd(() => ss.setAttribute('draggable', ss.style.position === 'absolute' || ss.dataset.gridCell === 'true' || ss.dataset.sldCell === '1' ? 'false' : 'true'));   // 위 갈래와 같다
       return;
     }
     /* ★보조키(⇧/⌘/^)는 «다중선택» 제스처다 — pointerdown 이 손대면 안 된다 (2026-09-21 T-091).
@@ -4220,7 +4231,13 @@ function bindFrameDropZone(ss) {
     /* 76행 뒤(X4·X5 회귀 261127): 그룹 안 도형이 안 눌려(css t13B-03) 누름이 고른 그룹 상자에 닿는다 — 안에 «이미 고른» 프레임을 누른 것이면 바깥이 고름을 뺏지 않는다(FigCraft drag.rs:105-129 대상이 고름 안 = 고름 유지 · 끌기는 overlay-float 캡처 갈래) */
     const _selInside = e.target.closest('.frame-block.selected');
     if (_selInside && ss.contains(_selInside)) return;
-    if (!ss.classList.contains('selected') && !_gapAsSurface) _pickFrameOnPress(ss);
+    if (!ss.classList.contains('selected') && !_gapAsSurface) {
+      _pickFrameOnPress(ss);
+      /* #367·#397(지디 · 9470 ① 맨 바깥 고른 단위) — 고르자마자 안 자식이 눌리게 되어 네이티브 끌기가 «누른 점의 가장 가까운 draggable»(안 그리드 호스트 등 안 고른 프레임)에서 시작 → 그쪽이 취소해 아무것도 안 끌렸다.
+         이 누름 동안만 누른 점 밑 ss 안 draggable 을 끈다 ⇒ 끌기 = 방금 고른 ss 통째 · 누름 끝에 되켬 */
+      const _off = [...ss.querySelectorAll('[draggable="true"]')].filter((el) => { const r = el.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; });   // 누름 «안»엔 자식이 아직 안 눌려 elementFromPoint = ss — 자리로 고른다
+      if (_off.length) { _off.forEach((el) => el.setAttribute('draggable', 'false')); _onPressEnd(() => _off.forEach((el) => el.setAttribute('draggable', 'true'))); }
+    }
   });
 
   // 프레임 자체 hover → 레이어 패널 하이라이트

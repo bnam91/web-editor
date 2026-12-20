@@ -66,7 +66,7 @@ test('L1 3×3 — 레이어 줄 · 패널 칸 머리 · 경로 · 머리띠 = A�
     return { head: document.getElementById('ss-gcell-at')?.textContent.trim(), path: document.getElementById('gf-path')?.textContent || '',
       bands: [...document.querySelectorAll('#ss-handles-overlay .fg-band')].map((b) => b.textContent) };
   });
-  expect(ui.head, '★패널 칸 머리').toBe(N('C', 2));
+  expect(ui.head, '★패널 칸 머리(#432 «Cell A•2» 꼴)').toBe('Cell ' + N('C', 2));
   expect(ui.path, '★경로 마디').toContain(N('C', 2));
   expect(ui.bands, '머리띠 = 옛 gridColLabel / 행 숫자').toEqual(['A', 'B', 'C', '1', '2', '3']);
   expect(s.errs).toEqual([]);

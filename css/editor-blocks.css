@@ -179,6 +179,9 @@
 .frame-block[data-clip-content="true"] {
   overflow: clip !important;
 }
+/* 254(지디 판 · 시트 번호 · # 없이 = 색 셈 밖) — 📌 켠 새 그리드 호스트·칸 = 섹션 📌 처럼 높이 그대로 · 넘침은 그 상자 안에서 자름(clip-content false 의 !important 보다 한 칸 높은 명시도) */
+.frame-block[data-layout="grid"][data-height-pin="true"],
+.frame-block[data-grid-cell="true"][data-height-pin="true"] { overflow: clip !important; contain: size; }   /* 254b — 📌 칸 내용이 행 크기에 안 들어감(행 = 다른 칸·track 이 정함 · 칸은 늘림으로 따라감) */
 /* ★★배경 «프레임 안 위치·크기» 편집을 켜 둔 동안만 푼다 (2026-10-10 · 현빈 1009t3-③).
    ★까닭 — 그 편집기는 숙주 «안»에 임시 대리 요소를 넣고 그 위에 네 귀·네 변 손잡이를 그린다.
      2026-10-10 부터 프레임의 기본이 «자름»이라, 안 풀면 손잡이가 프레임 밖으로 나간 만큼 잘려
@@ -190,6 +193,7 @@
 .frame-block:has(> .sec-bg-proxy) {
   overflow: visible !important;
 }
+/* 355(지디 범위 · Figma 꼴 · 번호 앞 샵 뺌 = 토큰 래칫 색 셈) — 옛 255b «블럭 배경 틀 안 블럭 고른 동안 자름 풂» 규칙 걷음: 고른 동안도 내용은 잘린 채 · 손잡이·고름 테두리만 overlay(frame-grid.js _clipSelBoxes · 칸 안 블럭까지) */
 /* ★오버레이(플로팅) 텍스트 z-index(2026-09-16, 현빈 실측 — "오버레이 텍스트를 클릭하려고
    해도 쉽게 잘 안 된다"). position:absolute만 있고 z-index가 없어(기본 auto) 섹션 본문
    흐름 콘텐츠(.tb-body 등)와 겹치면 DOM 순서에 따라 오버레이가 «아래로» 깔릴 수 있었다 —
@@ -295,14 +299,14 @@
 }
 /* GRID-FRAME-CELL-ASSET-BLEED-01(현빈 261125 실측) — «패딩 제외(꽉 채움)» 에셋의 음수 마진 + calc(100% + 2·padX)(block-factory.js applyExcludePadX)는
    «섹션» 여백을 먹는 값이다. 칸 안에선 칸 밖 섹션 여백까지 좌우로 넘쳤다 ⇒ 칸 안에서만 마진 0 · 칸 폭을 넘지 않게. 저장값(인라인)은 그대로 — 칸에서 빼면 원래 꽉 채움으로. */
-.frame-block[data-grid-cell] .asset-block {
+.frame-block[data-grid-cell]:not([data-clip-content="true"]) .asset-block {   /* 110(지디 · 번호 앞 샵 뺌 = 토큰 래칫 색 셈) 칸 Clip content 켬 = 안 줄임 + 프레임 자름 */
   margin-left: 0 !important;
   margin-right: 0 !important;
   max-width: 100%;   /* 현빈 13194(지디 96 정리) — 칸 장치 그대로 = 옛 문서 손 0 · 528369f59 «calc 꼴에만» 을 판에서 뺌(되돌림 커밋 아닌 원래 줄 다시 씀) */
 }
 /* GRID-FRAME-CELL-SHAPE-OVERFLOW-01(현빈 261125 실측) — 칸보다 넓은 도형(래퍼 프레임 고정 px)이 칸을 넘쳤다 ⇒ 칸 «바로 아래» 도형 래퍼만 칸 폭에 맞춰 줄이고
    비율은 래퍼 저장값(data-width/data-height)으로 지킨다. 저장값 무변 — 칸에서 빼면 원래 크기. :has 는 «주어 자리 · 칸 직계»만(P1.5 ⓗ 가 걷은 «:has 뒤 자손 조합자» 꼴 아님). */
-.frame-block[data-grid-cell] > .frame-block:has(> .shape-block)[data-width][data-height] {
+.frame-block[data-grid-cell]:not([data-clip-content="true"]) > .frame-block:has(> .shape-block)[data-width][data-height] {
   min-width: 0 !important;   /* 실앱 실측: 래퍼 인라인 max-width:none · min 값이 칸 폭 맞춤을 이겼다(270 > 칸 161) */
   min-height: 0 !important;  /* 인라인 min-height(도형 래퍼 기본 200) 가 aspect-ratio 높이를 이겨 비율이 1.79 로 깨졌다 */
   max-width: 100% !important;
@@ -1179,7 +1183,8 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 }
 .gap-h-label > b { font-weight: var(--ui-fw-medium); opacity: .75; }
 .gap-h-label:not(.is-editing)::after { content: attr(data-h); }
-.gap-h-label:not(.is-editing):hover { background: var(--sel-color-hover); }
+.gap-h-label[role]:not(.is-editing):hover { background: var(--sel-color-hover); }
+.gap-h-label:not([role]) { cursor: default; }   /* 250 덧(네갭 nit · 시트 번호 · # 없이 = 색 셈 정규식 밖) — 칸 라벨(읽기만 · role 0) = 눌리는 척 0 · 갭 라벨(role=button) 무변 */
 .gap-h-label > input { display: none; }
 .gap-h-label.is-editing > input {
   display: block; width: 4.5ch; height: var(--ui-space-4); padding: 0 var(--ui-space-0_5);
