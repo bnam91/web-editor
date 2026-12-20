@@ -44,7 +44,7 @@ async function scene(page, deg) {
   await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('#qB img, #qM img')].every((i) => i.complete && i.naturalWidth > 0)), { message: '[전제] B·M 그림 풀림' }).toBe(true);
   const info = await page.evaluate(() => { const S = document.getElementById('qS').getBoundingClientRect(), B = document.getElementById('qB').getBoundingClientRect(), M = document.getElementById('qM').getBoundingClientRect();
     /* 위 끝 점: 섹션 맨 위 y+4 줄에서 B·M 밖인 점(왼→오) */
-    let top = null; for (let x = S.left + 6; x < S.right - 6; x += 12) { const hit = document.elementsFromPoint(x, S.top + 4)[0]; if (hit && !hit.closest('#qB, #qM')) { top = [x, S.top + 4]; break; } }
+    let top = null; for (let x = S.left + 6; x < S.right - 6; x += 12) { const hit = document.elementsFromPoint(x, S.top + 4)[0]; if (hit && hit.closest('#qS') && !hit.closest('#qB, #qM')) {   /* 흔들림 굳힘(TRIAGE2 R·K 회색 36) — 점 임자 = 섹션 몸(B·M·섹션 위 UI 층 밖) */ top = [x, S.top + 4]; break; } }
     return { S: { l: S.left, t: S.top, w: S.width, h: S.height }, Bh: B.height, Bt: B.top, M: [M.left + M.width / 2, M.top + M.height / 2], top }; });
   return { errs, info };
 }
@@ -73,7 +73,8 @@ async function run(page, deg) {
   const { errs, info } = await scene(page, deg); await installCdpCapture(page);
   expect(info.top, '[전제] 섹션 맨 위 줄에 B·M 밖 점 있음').not.toBeNull();
   if (deg) expect(info.Bt < info.S.t || info.Bh > 420 + 100, `[전제] 돌린 B 가 섹션 위로 넘침(B 위 ${info.Bt} · 섹션 위 ${info.S.t} · B 높이 ${info.Bh})`).toBe(true);
-  const scr = { top: await shotPx(page, ...info.top), mark: await shotPx(page, ...info.M) };
+  let scr = null;
+  await expect.poll(async () => { scr = { top: await shotPx(page, ...info.top), mark: await shotPx(page, ...info.M) }; return near(scr.top, GREEN) && near(scr.mark, RED); }, { timeout: 5000 }).toBe(true).catch(() => {});   // 그려짐 기다림(한 번 찍은 화면 대신) · 끝내 아니면 아래 [전제] 가 그 값으로 빨강
   expect(near(scr.top, GREEN) && near(scr.mark, RED), `[전제] 캔버스 화면 = 위 끝 초록 · 표지 빨강 ${JSON.stringify(scr)}`).toBe(true);
   const out = { cdp: await PNG(page, 'png', false, info), h2c: await PNG(page, 'png', true, info), jpg: await PNG(page, 'jpg', false, info), html: await HTML(page, info) };
   const v = (o, img) => (o.err ? o.err : { 높이: img ? Math.abs(o.h - o.want) <= 2 || `${o.h}≠${o.want}` : Math.abs(o.ratio - o.want) <= 0.01 || `${o.ratio}≠${o.want}`, 위끝초록: near(o.top, GREEN) || String(o.top), 표지빨강: near(o.mark, RED) || String(o.mark) });
