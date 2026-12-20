@@ -548,3 +548,6 @@ ft-restore-remeasures-at-other-width.dom.spec.js:112 X0   빨강 1/1 (u6m 전수
 
 ## 2026-12-21 · DOM tests/dom/ng-110-cell-clip-toggle-red.dom.spec.js — 이름 ＋ 수 (⛔원인 라벨 없이)
 - `ng-110-cell-clip-toggle-red.dom.spec.js:147` K2 «[대조] 일반 프레임 Clip content = 누름 값 뒤집힘 · ⌘Z 한 번 = 앞 값» — rc 0a0eac611 인텔 표적 1/1 빨(짐 많은 자리) · ng eff1226bd 짐 ×20 20/20 초(탑-b · workers 4) · 시험 고칠 것 0
+
+## 2026-12-21 · unit tests/unit/crash-record.test.mjs — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `crash-record.test.mjs:110` U-H2-1 «렌더러가 죽으면 crash-*.json 이 남는다 — 판정기가 PRESENT 라고 말한다» — CI t452b 1/1 빨(2ms) · 혼자 ×20 20/20 초(아이맥 · s0pos 4a5a38cf8 · f8 RUN-u452-crash-record-imac-f8-261221.log) · 시험 굳힘(시험만 · 단언 무변) 뒤 짐 ×20 초

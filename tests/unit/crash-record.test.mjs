@@ -110,7 +110,11 @@ test('U-H2-0 install() 이 네 채널을 «건다» — 목록이 아니라 «�
 test('U-H2-1 렌더러가 죽으면 crash-*.json 이 남는다 — 판정기가 PRESENT 라고 말한다', () => {
   const ud = freshUd('rpg');
   const h = fakeHost();
-  const since = Date.now();
+  /* ★since = 같은 파일 시스템의 시계(표지 파일 mtime) — 판정기는 mtime ≥ sinceMs 로 거른다.
+     Date.now() 로 잡으면 파일 시각이 그보다 몇 ms 뒤처질 수 있다(CI t452b 1/1 빨 · 2ms). 고정 기다림 0 · 단언 무변. */
+  const mark = path.join(ud, 'since.mark');
+  fs.writeFileSync(mark, '');
+  const since = fs.statSync(mark).mtimeMs;
   crash.install({ app: h.app, ipcMain: h.ipcMain, proc: h.proc, console: h.con, getUserDataDir: () => ud });
   h.emit('render-process-gone', {}, { id: 7 }, { reason: 'crashed', exitCode: 133 });
 
