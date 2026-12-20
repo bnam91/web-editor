@@ -74,7 +74,7 @@ export function renderRecentColorChips(row) {
   try { list = window.DesignSystem?.getColorHistory?.() || []; } catch { list = []; }
   if (!list.length) { row.innerHTML = ''; row.hidden = true; return; }
   row.hidden = false;
-  row.innerHTML = `<span class="cv-chips-label cv-recent-label" title="최근 쓴 색 — 클릭하면 그 색을 «고정»으로 넣는다(변수 바인딩 아님)">최근</span>` +
+  row.innerHTML = `<span class="cv-chips-label cv-recent-label" title="최근 쓴 색 — 클릭하면 그 색을 «고정»으로 넣는다(변수 바인딩 아님)">Recent</span>` +
     list.map(_recentChipHtml).join('');
 }
 
