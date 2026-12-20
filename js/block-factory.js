@@ -2900,6 +2900,7 @@ function wrapSelectedBlocksInFrame(opts = {}) {
 }
 
 export {
+  SHAPE_DEFS, _shapeInnerSVG,   // #234·#241 앞 머리표(js/blocks/lead-mark.js)가 쉐이프 그림을 다시 씀(전역 덧 0)
   makeTextBlock,
   makeAssetBlock,
   makeGapBlock,

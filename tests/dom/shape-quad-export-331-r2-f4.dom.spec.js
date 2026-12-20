@@ -8,7 +8,7 @@
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled } = require('./_root-harness.js');
 const f2 = (p) => p.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-const ITEM = '모양 바꾸기(꼭짓점 편집)';
+const ITEM = 'Edit shape (points)'; // ★기대 바뀜(#424 우클릭 메뉴 영어 73a5604be · 낱말만)
 async function scene(page, kind) {
   await page.setViewportSize({ width: 1440, height: 900 });
   const errs = await bootApp(page);

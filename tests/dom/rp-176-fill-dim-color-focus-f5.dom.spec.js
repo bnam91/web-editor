@@ -148,7 +148,9 @@ test('#176 ④ 태그 묶음 못 쓰는 칸(Typography = disabled)', async ({ pa
   await liveCheck(page, '④', SEL, stLive, typed('31'));
   const id = await add(page, 'window.addLabelGroupBlock()', '.label-group-block, [data-type="label-group"]');
   const st = () => page.evaluate((i) => document.getElementById(i).outerHTML, id);
-  await dimCheck(page, '④', SEL, st, typed('31'), undefined, { noFocus: true });
+  /* 124행(c493d6dbe) 뜻 바뀜 — 태그 묶음 Typography 크기·굵기 칸은 산 칸(_lgDimNA keep) → 흐린 칸 고를 때 둘 뺌 */
+  const SEL_DIM = SEL.split(', ').map((s) => s + ':not(#lg-size-number):not(#lg-font-weight)').join(', ');
+  await dimCheck(page, '④', SEL_DIM, st, typed('31'), undefined, { noFocus: true });
   expect.soft(errs, errs.join(' | ')).toEqual([]);
 });
 

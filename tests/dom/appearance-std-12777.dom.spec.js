@@ -9,6 +9,7 @@
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 
+const R_ONLY = ['11'];   // 238행 말풍선 — 반지름 칸만 삶
 const NO_R = ['01', '02', '03', '04', '05', '07', '08', '10', '11', '12', '13', '23', '24', '26', '34', '69'];
 const BLOCKS = [
   ['01', "addTextBlock('h1')", 'text-block'], ['02', "addTextBlock('h2')", 'text-block'], ['03', "addTextBlock('h3')", 'text-block'],
@@ -61,7 +62,9 @@ for (const [nn, add, cls] of BLOCKS) {
     console.log('[A]', nn, JSON.stringify(r));
     expect(r, '★A1 한 줄 안에 Opacity·Corner radius 칸 + 모서리 단추').toEqual(expect.objectContaining({ op: true, rad: true, btn: true, sameRow: true }));
     expect(r.labelAbove, '★A2 칸 = 작은 라벨 위 · 숫자 칸 아래').toBe(true);
-    if (NO_R.includes(nn)) expect({ radDim: r.radDim, btnDim: r.btnDim }, '★A3 반지름 못 받는 블럭 = Corner radius 칸·모서리 단추 흐림(aria-disabled · 까닭)').toEqual({ radDim: true, btnDim: true });
+    /* 238행(c0264d9e7) 뜻 바뀜 — 말풍선(11)은 Corner radius 칸 삶 · 모서리 단추는 흐림 그대로 */
+    if (R_ONLY.includes(nn)) expect({ radDim: r.radDim, btnDim: r.btnDim }, '★A3 말풍선 = Corner radius 칸 삶 · 모서리 단추 흐림(238행)').toEqual({ radDim: false, btnDim: true });
+    else if (NO_R.includes(nn)) expect({ radDim: r.radDim, btnDim: r.btnDim }, '★A3 반지름 못 받는 블럭 = Corner radius 칸·모서리 단추 흐림(aria-disabled · 까닭)').toEqual({ radDim: true, btnDim: true });
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }

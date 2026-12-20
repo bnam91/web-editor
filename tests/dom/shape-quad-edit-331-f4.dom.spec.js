@@ -12,7 +12,7 @@
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled } = require('./_root-harness.js');
 const f2 = (p) => p.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-const ITEM = '모양 바꾸기(꼭짓점 편집)';
+const ITEM = 'Edit shape (points)'; // ★기대 바뀜(#424 우클릭 메뉴 영어 73a5604be · 낱말만)
 async function scene(page, kind) {
   await page.setViewportSize({ width: 1440, height: 900 });
   const errs = await bootApp(page);
@@ -49,7 +49,7 @@ async function dragPt(page, fx, fy, dx, dy, shift = false) {
 for (const kind of ['asset', 'shape']) {
   test(`Q1 [빨] ${kind} 우클릭 메뉴 «${ITEM}» = «프레임으로 감싸기» 바로 다음`, async ({ page }) => {
     const errs = await scene(page, kind); await openMenu(page);
-    const items = await menuItems(page); const i = (items || []).findIndex((t) => t.startsWith('프레임으로 감싸기'));
+    const items = await menuItems(page); const i = (items || []).findIndex((t) => t.startsWith('Wrap in frame'));
     expect(i >= 0, `[전제] 메뉴에 «프레임으로 감싸기»(${JSON.stringify(items)})`).toBe(true);
     expect(items[i + 1] || null, `Q1 ${kind} «프레임으로 감싸기» 다음 줄(${JSON.stringify(items)})`).toBe(ITEM);
     expect(errs, errs.join(' | ')).toEqual([]);
@@ -101,7 +101,7 @@ for (const kind of ['asset', 'shape']) {
   });
   test(`QC [대조] ${kind} 우클릭 메뉴 = «프레임으로 감싸기» 보임`, async ({ page }) => {
     const errs = await scene(page, kind); await openMenu(page);
-    expect((await menuItems(page) || []).some((t) => t.startsWith('프레임으로 감싸기')), '[대조] 메뉴 «프레임으로 감싸기»').toBe(true);
+    expect((await menuItems(page) || []).some((t) => t.startsWith('Wrap in frame')), '[대조] 메뉴 «프레임으로 감싸기»').toBe(true);
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }

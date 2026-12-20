@@ -20,7 +20,11 @@ const alignRow = (page) => page.evaluate(() => { const pr = document.getElementB
   return { rows: rows.length, btns: sect.length, on: sect.filter((b) => b.classList.contains('active') || b.getAttribute('aria-pressed') === 'true').map((b) => b.getAttribute('aria-label') || b.title || '?') }; });
 const KINDS = [['A1', '텍스트', "window.addTextBlock('body', { content: 'align me' })", '#canvas .text-block'], ['A2', '아이콘글', 'window.addIconTextBlock()', '#canvas .icon-text-block'], ['A3', '표', 'window.addTableBlock()', '#canvas .table-block']];
 for (const [tag, name, fn, sel] of KINDS) test(`${tag} [빨] #306 ${name} Position › Alignment 켜진 단추 ≥ 1`, async ({ page }) => {
-  const errs = await boot(page); const id = await add(page, fn, sel); if (tag === 'A2') await openItb(page, id); else await clickId(page, id); await rpTab(page, 'design'); await f2(page);
+  const errs = await boot(page); const id = await add(page, fn, sel); if (tag === 'A2') await openItb(page, id); else await clickId(page, id);
+  /* 21행(07b5cc46e) 뒤 표 몸 칸 진짜 클릭 = 칸 고름(패널 머리 «1 cell … Esc = block») → 사용자 길 Esc 로 블럭 고름 패널(Position 절) — 전제 바로잡음 · 단언 무변 */
+  if (tag === 'A3') { await page.keyboard.press('Escape'); await f2(page);
+    expect(await page.evaluate(() => /Esc = block/.test(document.querySelector('#panel-right .prop-block-label')?.textContent || '')), '[전제] Esc 뒤 표 블럭 패널(칸 고름 아님)').toBe(false); }
+  await rpTab(page, 'design'); await f2(page);
   const a = await alignRow(page);
   expect(a.rows > 0 && a.btns > 0, `[전제] Design «Alignment» 줄·단추 보임(${JSON.stringify(a)})`).toBe(true);
   expect(a.on.length >= 1, `#306 ${name} Alignment 켜진 단추 0(${JSON.stringify(a)})`).toBe(true);
