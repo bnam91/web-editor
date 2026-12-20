@@ -472,9 +472,9 @@ function _renderAutoPanel(ss) {
         <span id="ss-gcell-span" style="font-size:var(--ui-fs-base);color:var(--ui-text-muted);">${_gcell.rs > 1 || _gcell.cs > 1 ? `${_gcell.rs}×${_gcell.cs} merged` : ''}</span>
       </div>
       <div class="prop-row" style="gap:4px;">
-        <button class="prop-action-btn secondary" id="ss-gcell-merge-right" style="height:var(--ui-input-h);padding:0 var(--ui-space-2);font-size:var(--ui-fs-base);flex:1 1 0;"${_gRightNo ? ` disabled${_gRightNo === 'span' ? ' title="크기가 다른 칸과는 합칠 수 없어요"' : ''}` : ''}>Merge right</button>
-        <button class="prop-action-btn secondary" id="ss-gcell-merge-down" style="height:var(--ui-input-h);padding:0 var(--ui-space-2);font-size:var(--ui-fs-base);flex:1 1 0;"${_gDownNo ? ` disabled${_gDownNo === 'span' ? ' title="크기가 다른 칸과는 합칠 수 없어요"' : ''}` : ''}>Merge down</button>
-        <button class="prop-action-btn secondary" id="ss-gcell-unmerge" style="height:var(--ui-input-h);padding:0 var(--ui-space-2);font-size:var(--ui-fs-base);flex:1 1 0;"${_gcell.rs > 1 || _gcell.cs > 1 ? '' : ' disabled'}>Unmerge</button>
+        <button class="prop-action-btn secondary" id="ss-gcell-merge-right" style="height:var(--ui-input-h);padding:0 var(--ui-space-2);font-size:var(--ui-fs-base);flex:1 1 0;"${_gRightNo ? ` disabled title="${_gRightNo === 'span' ? '크기가 다른 칸과는 합칠 수 없어요' : '오른쪽에 합칠 칸이 없어요'}"` : ''}>Merge right</button>
+        <button class="prop-action-btn secondary" id="ss-gcell-merge-down" style="height:var(--ui-input-h);padding:0 var(--ui-space-2);font-size:var(--ui-fs-base);flex:1 1 0;"${_gDownNo ? ` disabled title="${_gDownNo === 'span' ? '크기가 다른 칸과는 합칠 수 없어요' : '아래에 합칠 칸이 없어요'}"` : ''}>Merge down</button>
+        <button class="prop-action-btn secondary" id="ss-gcell-unmerge" style="height:var(--ui-input-h);padding:0 var(--ui-space-2);font-size:var(--ui-fs-base);flex:1 1 0;"${_gcell.rs > 1 || _gcell.cs > 1 ? '' : ' disabled title="합친 칸이 아니라 풀 것이 없어요"'}>Unmerge</button>
       </div>` : '';
   const rawBg  = ss.style.backgroundColor || ss.dataset.bg || '#f5f5f5';
   // T-059 2라운드: 그라데이션 배경이면 rawBg 는 'initial'/그라데이션 문자열 → rgbToHex 가 #ffffff·쓰레기 hex 를 냈다.
