@@ -46,16 +46,23 @@ function matNums(s) {
 
 /** 네 점으로 자유변형을 걸고 ★저장→복원한 뒤 ★전후를 돌려준다. */
 async function run(page, corners, opts = {}) {
-  return await page.evaluate(async ({ corners, stripKey, growText, touched }) => {
+  /* 435행 — 모듈은 evaluate 밖에서 싣는다: evaluate 안 await import() 는 V8 이 기다리던 약속을 GC 해(«Promise was collected»)
+     Playwright 가 «Execution context was destroyed» 로 내던 20~28% 흔들림(CDP 탐침: 문서 이동·문맥 사라짐·crash 0 · 몸은 끝까지 돎).
+     ⇒ 모듈 script 태그 + 폴링 기다림 · 장면 evaluate 는 동기(기다릴 약속 0) */
+  if (!(await page.evaluate(() => !!window.__ftAxMod))) {
+    await page.addScriptTag({ type: 'module', content: "import * as m from '/js/effects-freetransform.js'; window.__ftAxMod = m;" });
+    await page.waitForFunction(() => !!window.__ftAxMod);
+  }
+  return await page.evaluate(({ corners, stripKey, growText, touched }) => {
     for (const k of ['pushHistory', 'markDirty', 'scheduleAutoSave', 'updateLayerPanel', 'buildLayerPanel', 'showToast', 'deselectAll'])
       if (typeof window[k] !== 'function') window[k] = () => {};
-    const ft = await import('/js/effects-freetransform.js');
+    const ft = window.__ftAxMod;
     const canvas = document.getElementById('canvas');
     canvas.querySelectorAll('.section-block').forEach((s) => s.remove());
-    await window.addSection();
+    window.addSection();
     const sec = [...canvas.querySelectorAll('.section-block')].pop();
     window.getSelectedSection = () => sec; window._activeFrame = null;
-    await window.addTextBlock('body');
+    window.addTextBlock('body');
     const tb = [...sec.querySelectorAll('.text-block')].pop();
     tb.id = 'axTb';
     const tf = tb.closest('.frame-block[data-text-frame="true"]');
