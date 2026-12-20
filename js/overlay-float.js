@@ -188,15 +188,19 @@ export function applySectionLayers(sec) {
   const live = lifted.filter((u) => flowLayerK(u) > 0);
   live.forEach((u) => _homeOf.set(u, sec));
   lifted.forEach((u) => { if (!live.includes(u)) _dropLayer(u); });
-  const ks = [...new Set(live.map(flowLayerK))].sort((a, b) => a - b);
-  /* zfront ③ — 같은 칸(k)에 흐름 단위가 여럿이면 DOM 순서대로 한 칸씩 위(새로 넣은 것이 뒤 = 위) · 칸마다 하나면 옛 값 그대로(바이트 무변) */
-  const byK = new Map(ks.map((k) => [k, live.filter((u) => flowLayerK(u) === k)]));
-  const span = ks.reduce((n, k) => n + 1 + byK.get(k).length, 0);
-  const floor = (b) => 80 - span + ks.slice(0, b).reduce((n, k) => n + 1 + byK.get(k).length, 0);   // 칸 b(아래 흐름 층 b 개)의 떠 있는 것 z
+  const ks = [...new Set(live.map(flowLayerK))].sort((a, b) => a - b), base = 80 - 2 * ks.length;
   const band = (i) => ks.filter((k) => k < i).length;   // 떠 있는 것 i 아래에 낀 흐름 층 수
-  ovs.forEach((o, ix) => { const z = floor(band(ix + 1));
+  ovs.forEach((o, ix) => { const z = base + 2 * band(ix + 1);
     if (z === 80) o.style.removeProperty('--ovz'); else if (o.style.getPropertyValue('--ovz') !== String(z)) o.style.setProperty('--ovz', String(z)); });
-  ks.forEach((k) => byK.get(k).forEach((u, i) => { const z = String(floor(band(k)) + 1 + i); if (u.style.getPropertyValue('--flz') !== z) u.style.setProperty('--flz', z); }));   // 떠 있는 것 k(같은 칸) 바로 위 · k+1 아래
+  /* zfront ③(지디 판 · 탑 261220 덧) — 띠는 안 넓힌다(떠 있는 것 값 = 옛 그대로 · 30번 넣어도 띠 밑 무변).
+     맨 위 칸(떠 있는 것 다 위 · k ≥ 떠 있는 것 수)만 단위마다 한 칸씩 위로(79·80·81…) — 차례 = 이미 매긴 --flz 오름 · 새로 든 것(값 0)은 맨 뒤(= 맨 위) · DOM 앞에 넣어도 위.
+     그 밖 칸 = 옛 값 하나(같은 z · DOM 차례) */
+  const topK = ks.length ? ks[ks.length - 1] : -1, flzOf = (u) => parseInt(u.style.getPropertyValue('--flz'), 10) || Infinity;
+  ks.forEach((k) => {
+    const us = live.filter((u) => flowLayerK(u) === k), z0 = base + 2 * band(k) + 1;
+    const ord = k === topK && k >= ovs.length ? us.map((u, i) => [u, i]).sort((a, b) => (flzOf(a[0]) - flzOf(b[0])) || (a[1] - b[1])).map(([u]) => u) : us;
+    ord.forEach((u, i) => { const z = String(k === topK && k >= ovs.length ? z0 + i : z0); if (u.style.getPropertyValue('--flz') !== z) u.style.setProperty('--flz', z); });
+  });
 }
 /** zfront ③(지디 판) — 층 올린 흐름이 있는 섹션에 새로 든 흐름 단위 = 맨 위 칸에 붙여 그 섹션 맨 위로 · 층 표식 없는 섹션은 옛대로(무접촉) */
 export function liftNewFlowUnit(el) {
