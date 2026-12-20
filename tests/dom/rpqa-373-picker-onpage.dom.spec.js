@@ -45,7 +45,7 @@ test('P2 ★색 고르개 맨 아래 [On this page ▾] + 견본 한 줄 = 지�
   const src = await page.evaluate(() => { const s = document.querySelector('.goya-cp-popover [data-el="swSrc"]'); if (!s) return null;
     const pop = document.querySelector('.goya-cp-popover').getBoundingClientRect(), r = s.getBoundingClientRect();
     return { label: s.options[s.selectedIndex].textContent.trim(), opts: [...s.options].map(o => o.textContent.trim()), belowHex: r.top > document.querySelector('.goya-cp-popover [data-el="hex"]').getBoundingClientRect().bottom, inPop: r.bottom <= pop.bottom }; });
-  expect(src, '고르개 [On this page ▾]').toEqual({ label: 'On this page', opts: ['On this page', '최근 사용색'], belowHex: true, inPop: true });
+  expect(src, '고르개 [On this page ▾]').toEqual({ label: 'On this page', opts: ['On this page', 'Recent colors'], belowHex: true, inPop: true });
   const sw = await swatches(page);
   const hexes = sw.map(x => x.hex);
   expect(hexes).toEqual(expect.arrayContaining(['#123456', '#2e8b57']));
@@ -56,7 +56,7 @@ test('P3 ★▾ «최근 사용색» = 최근 색 맨 앞부터 최대 6(저장�
   await setup(page);
   expect(await pre(page), '전제').toEqual({ panelW: 240, color: true, hist: 7 });
   await openPopup(page);
-  await page.selectOption('.goya-cp-popover [data-el="swSrc"]', { label: '최근 사용색' });
+  await page.selectOption('.goya-cp-popover [data-el="swSrc"]', { label: 'Recent colors' });
   const sw = await swatches(page);
   expect(sw && sw.map(x => x.hex)).toEqual(HIST.slice(0, 6));
   expect(new Set(sw.map(x => x.top)).size, '한 줄').toBe(1);
@@ -66,7 +66,7 @@ test('P4 ★견본 누르면 그 색이 «고정 hex»로 들고 고르개 hex �
   await setup(page);
   expect(await pre(page), '전제').toEqual({ panelW: 240, color: true, hist: 7 });
   await openPopup(page);
-  await page.selectOption('.goya-cp-popover [data-el="swSrc"]', { label: '최근 사용색' });
+  await page.selectOption('.goya-cp-popover [data-el="swSrc"]', { label: 'Recent colors' });
   const b = await page.evaluate(() => { const e = document.querySelector('.goya-cp-popover .goya-cp-swatch[data-hex="#a30003"]'); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   expect(b, '#a30003 견본').not.toBeNull();
   await page.mouse.click(b[0], b[1]);
