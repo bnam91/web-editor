@@ -92,7 +92,7 @@ test('R3 [빨] ⌘⌥] 뒤 새로 넣은 흐름 글 = 그 섹션 맨 위(계산 
   await f2(page);
   const r = await page.evaluate(() => { const nw = window.OverlayFloat.posElOf(document.querySelector('[data-zz="nw"]')), sec = document.getElementById('sM');
     const z = (e) => { const v = parseInt(getComputedStyle(e).zIndex, 10); return Number.isFinite(v) ? v : 0; };
-    const units = [...sec.children, ...document.getElementById('sM-in').children].filter((e) => e !== nw && !e.contains(nw) && !e.classList.contains('section-hitzone') && !e.classList.contains('section-inner') && getComputedStyle(e).position !== 'static');
+    const units = [...sec.children, ...document.getElementById('sM-in').children].filter((e) => e !== nw && !e.contains(nw) && !([...e.classList].some((c) => c.startsWith('section-'))) && getComputedStyle(e).position !== 'static');   /* ★자 갈음(f8 탐침 261220): 섹션 UI(.section-toolbar z200 · hitzone · bottom-handle · section-inner 등 section-* 직속)는 셈 밖 = 내용 층 중 맨 위 */
     const others = Math.max(...units.map(z), -Infinity), b = nw.getBoundingClientRect(), e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
     const ab = document.querySelector('[data-zz="ab"]').getBoundingClientRect();
     return { over: b.left < ab.right && b.right > ab.left && b.top < ab.bottom && b.bottom > ab.top, zNew: z(nw), zOthers: others, top: !!e?.closest('[data-zz="nw"]') || nw.contains(e), hit: (e?.className || e?.tagName) + ' ⊂ ' + (e?.closest('[data-zz]')?.dataset.zz || '-') }; });
@@ -102,7 +102,7 @@ test('R3 [빨] ⌘⌥] 뒤 새로 넣은 흐름 글 = 그 섹션 맨 위(계산 
 
 /* ── ③ 덧 넷 ── */
 const LAYERS = `(() => { const sec = document.getElementById('sM'); const z = (e) => { const v = parseInt(getComputedStyle(e).zIndex, 10); return Number.isFinite(v) ? v : 0; };
-  const units = () => [...sec.children, ...document.getElementById('sM-in').children].filter((e) => !e.classList.contains('section-hitzone') && !e.classList.contains('section-inner'));
+  const units = () => [...sec.children, ...document.getElementById('sM-in').children].filter((e) => !([...e.classList].some((c) => c.startsWith('section-'))));   // ★섹션 UI 뺌(f8 탐침 · 내용 층만)
   return { z, units, snap: () => units().map((e) => [e.id || e.className.split(' ')[0], e.dataset.zLayer || '', e.style.getPropertyValue('--flz'), e.style.getPropertyValue('--ovz')].join('|')).join(' ; '),
     maxOther: (el) => Math.max(...units().filter((e) => e !== el && !e.contains(el) && !el.contains(e) && getComputedStyle(e).position !== 'static').map(z), -Infinity) }; })()`;
 /* 새로 넣고 그 «흐름 단위»(row/tf) 를 돌려줌 — 넣기 전 섹션 자식 집합 차 */
