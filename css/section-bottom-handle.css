@@ -23,7 +23,7 @@
 .section-bottom-handle:hover::after, .ss-stack-bar:hover::after{ opacity:.9; }
 /* 423 — 프레임 스택 바(248 · 잡는 범위 32×8 그대로 · 395 겹치면 JS 가 높이 4) = 투명 잡이 + 위 막대 한 벌 · 자리 = 프레임 아래 변 가운데(막대 세로 가운데) */
 .ss-stack-bar{ position:fixed; z-index:98; pointer-events:auto; cursor:ns-resize; }   /* 잡이 크기 = overlay-handles.js(STACK_BAR_W · 높이 8/4) */
-.ss-stack-bar::after{ bottom:auto; top:50%; transform:translate(-50%, -50%); width:calc(var(--sbh-bar-w) / var(--inv-zoom, 1)); height:calc(var(--sbh-bar-h) / var(--inv-zoom, 1)); border-radius:calc(var(--sbh-bar-r) / var(--inv-zoom, 1)); }   /* 막대 = 위 섹션 값(캔버스 px) ÷ --inv-zoom = 덮개(화면 px)에서 섹션과 같은 화면 크기(6f30a4f82 꼴 · 배율 40 = 17.6×1.6) */
+.ss-stack-bar::after{ bottom:0; transform:translateX(-50%); width:calc(var(--sbh-bar-w) / var(--inv-zoom, 1)); height:calc(var(--sbh-bar-h) / var(--inv-zoom, 1)); border-radius:calc(var(--sbh-bar-r) / var(--inv-zoom, 1)); }   /* 막대 = 위 섹션 값(캔버스 px) ÷ --inv-zoom = 덮개(화면 px)에서 섹션과 같은 화면 크기(6f30a4f82 꼴 · 배율 40 = 17.6×1.6) */
 .section-block.section-bottom-dragging{ user-select:none; }
 /* ★326 — 글자·스티커 바닥이 띠에 닿으면 섹션 아래로 비킨다(js/section-bottom-handle.js) */
 .section-bottom-handle.sbh-out{ bottom:calc(-8px * var(--inv-zoom, 1)); }

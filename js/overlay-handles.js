@@ -236,11 +236,17 @@ function _stackBarOk(ss) {
 }
 /* 바 자리(화면) — 아래 변 가운데 · #395(지디) 섹션 바 띠(섹션 바닥 ±4 화면)와 겹치면 바 위 반쪽만 · 겹친 줄 = 섹션 바가 받음 */
 const STACK_BAR_W = 32;   // 잡는 폭(화면 px · 248 그대로 · 높이 = _stackBarPlace h)
+/* 441(지디 · 현빈) — 바 = 프레임 아래 변 «바깥 아래» N 띄움(섹션 막대가 섹션 변 안쪽 3 캔버스 px = 100% 화면 3 의 거울 · 배율 무관 화면 px)
+   잡는 띠 = 변 → 막대 아래 끝(변 안쪽·더 아래 블럭 안 걸침) · 보이는 막대 = 띠 바닥(css .ss-stack-bar::after bottom 0)
+   #395 — 그 띠가 섹션 바닥 띠(±4 화면)와 겹치면 옛 반쪽(변 안쪽 위 반 · 겹친 줄 = 섹션 바)으로 */
+const STACK_BAR_GAP = 3;
 function _stackBarPlace(ss) {
   const a = _cornerScreen(ss, 'sw', 0), b = _cornerScreen(ss, 'se', 0);
   const y = (a.y + b.y) / 2, sb = ss.closest('.section-block')?.getBoundingClientRect().bottom;
-  const cut = sb != null && y + 4 > sb - 4 && y - 4 < sb + 4;
-  return { h: cut ? 4 : 8, top: cut ? Math.min(y, sb - 4) - 4 : y - 4, left: (a.x + b.x) / 2 - STACK_BAR_W / 2 };
+  const inv = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--inv-zoom')) || 1;
+  const h = STACK_BAR_GAP + 4 / inv, left = (a.x + b.x) / 2 - STACK_BAR_W / 2;   // 4 = --sbh-bar-h(캔버스 px) → 화면 = ÷ --inv-zoom
+  if (sb != null && y + h > sb - 4 && y < sb + 4) return { h: 4, top: Math.min(y, sb - 4) - 4, left };
+  return { h, top: y, left };
 }
 /* 423(지디 · 현빈 QA) — 섹션 막대처럼 «안 고른» 스택 프레임 hover 에도 바가 보임(.35 · 바 hover .9) · 끌기 = 같은 _onStackBarDown
    shortcut: 자리는 mousemove 때만 다시 잼(굴림·배율 바뀌면 걷음) — 움직임 없이 프레임이 움직이는 꼴이 나오면 rAF 로 넓힌다 */
