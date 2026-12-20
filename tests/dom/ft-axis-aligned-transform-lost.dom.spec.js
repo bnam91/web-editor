@@ -153,14 +153,7 @@ test('Y1b ★★backward-compat — ★«옛 파일»(키 없음)도 ★★안 �
 });
 
 test('Y2 ★★음성대조 — ★사다리꼴은 ★네 점이 ★유지된다 (★「복원하면 ★늘 잃는다」가 아니다)', async ({ page }) => {
-  /* 흔들림 굳힘(지디 · 탑 261220 · f3 TRIAGE e7104 Y2 «Execution context destroyed(navigation)») — 부팅 «뒤» 페이지가 한 번 더 옮겨 가면 그 사이 evaluate 가 죽음
-     ⇒ 옮김을 이름으로 남기고(뿌리 잼) · run 앞에 «문서 다 섬 + 주소가 한동안 그대로»가 될 때까지 기다림(조건) */
-  const navs = []; page.on('framenavigated', (f) => { if (f === page.mainFrame()) navs.push(f.url()); });
   await bootApp(page);
-  let last = null;
-  await expect.poll(async () => { const u = await page.evaluate(() => document.readyState === 'complete' && location.href); const same = !!u && u === last; last = u; return same; },
-    { intervals: [250, 250, 500], message: '[전제] 부팅 뒤 페이지 멎음' }).toBe(true);
-  if (navs.length > 1) console.log('[Y2-nav]', JSON.stringify(navs));
   const r = await run(page, TRAP);
   expect(r.fail).toBeUndefined();
   console.log('[Y2]', JSON.stringify(r));
