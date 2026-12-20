@@ -2,6 +2,7 @@
  *   «css/editor-blocks.css 표 테두리 var(--tbl-line-color, #ccc/#ddd/#eee…)» — 표 선 색 기본값이 토큰 없이 박혀 있음
  *   T1 [빨] 실린 스타일시트의 .table-block 규칙에 var(--tbl-line-color, #…) 박힌 색 폴백 0
  *   TG [지킴] lineColor 없는 표(옛 문서 꼴 · --tbl-line-color·data-line-color 없음) = 스타일마다 지금 선 색 그대로: 기본 #ccc · stripe #ddd · borderless #eee
+ *   TG 덧(261220 · f8 탐침 꼴): 같은 옛 표 고른 패널 #tbl-line-hex = 캔버스 선 색(CCCCCC/DDDDDD/EEEEEE)
  *   TC [대조] 사용자 lineColor(#ff0000) 넣으면 보이는 선 다 그 색 — 지금 초
  *   고정 대기 0(rAF)
  */
@@ -42,6 +43,12 @@ for (const [style, rgb] of [['default', 'rgb(204, 204, 204)'], ['stripe', 'rgb(2
     const s = await colors(page, id);
     expect(Object.keys(s).length > 0, `[전제] ${style} 보이는 선 있음`).toBe(true);
     expect(Object.keys(s), `${style} 옛 문서 꼴 선 색(${JSON.stringify(s)})`).toEqual([rgb]);
+    /* #24 패널 반(f8 탐침 PROBE-24-panel-line-f8-261220 꼴 · 탑 261220) — 같은 옛 표 고름 → 패널 선 색 칸 #tbl-line-hex = 캔버스 선 색 */
+    const hex = rgb.match(/\d+/g).map((x) => (+x).toString(16).padStart(2, '0')).join('').toUpperCase();
+    const panel = await page.evaluate(async (id) => { window.deselectAll(); window.selectBlock(id); window.showTableProperties?.(document.getElementById(id));
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); const e = document.getElementById('tbl-line-hex'); return e ? e.value : null; }, id);
+    expect(panel, `[전제] ${style} 패널 #tbl-line-hex 있음`).not.toBeNull();
+    expect(String(panel).replace('#', '').toUpperCase().slice(0, 6), `#24 ${style} 옛 표 패널 선 색 칸 = 캔버스 ${hex}`).toBe(hex);
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }
