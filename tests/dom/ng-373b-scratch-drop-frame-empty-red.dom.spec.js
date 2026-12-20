@@ -137,7 +137,7 @@ for (const kind of ['banner', 'buzz']) {
     const s = await scene(page);
     const cid = await page.evaluate(({ gid, sid, kind }) => {
       const G = document.getElementById(gid), S = document.getElementById(sid), c = document.getElementById('canvas');
-      G.style.height = '900px';
+      G.style.height = '900px'; G.dataset.height = '900';   // dataset 도 — 부품 넣은 뒤 다시 그림이 dataset(400)으로 되돌림(ngopen 진단 · 아래 글이 점 밑으로 옴)
       const bf = new Set(c.querySelectorAll('.frame-block')); window.deselectAll(); window.selectSection(S); window._activeFrame = null;
       if (kind === 'banner') window.addBannerBlock('frame_8'); else window.addBuzzBlock();
       const C = [...c.querySelectorAll(kind === 'banner' ? '.frame-block[data-banner-preset]' : '.frame-block[data-buzz="1"]')].find((e) => !bf.has(e)); if (!C) return null; C.id = C.id || `c406${kind}`;
@@ -159,6 +159,8 @@ for (const kind of ['banner', 'buzz']) {
       return { ok: false, innerFrame, inG: C.parentElement === G }; }, { gid: s.gid, cid });
     expect({ ok: p.ok, inG: p.inG, innerFrame: p.innerFrame }, `[전제] 부품 = G 직속 · 빈 곳 점 있음(맨 위 = G) · 속 frame ${kind === 'banner' ? '있음' : '없음'} ${JSON.stringify(p)}`).toEqual({ ok: true, inG: true, innerFrame: kind === 'banner' });
     /* 놓기 = 진짜 끌기 · 가이드(아밍) 뜸은 [전제] 아닌 기대 몫(버즈 빈 곳 = 지금 가이드 0 · 놓아도 아무것도 안 생김 = 빨 꼴 그 자체) */
+    const top2 = await page.evaluate(({ gid, x, y }) => document.elementFromPoint(x, y) === document.getElementById(gid), { gid: s.gid, x: p.x, y: p.y });
+    expect(top2, '[전제] 놓기 직전 점 맨 위 = G 다시').toBe(true);
     const it = await page.evaluate(() => { const e = [...document.querySelectorAll('.scratch-item')].pop(), r = e?.getBoundingClientRect(); if (!r) return null; const x = r.left + r.width / 2, y = r.top + r.height / 2, h = document.elementFromPoint(x, y); return { x, y, ok: !!h && e.contains(h) }; });
     expect(it?.ok, '[전제] 스크래치 그림 누를 수 있음').toBe(true);
     await page.mouse.move(it.x, it.y); await page.mouse.down(); await page.mouse.move(it.x - 10, it.y + 6, { steps: 3 });
