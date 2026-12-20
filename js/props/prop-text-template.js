@@ -171,18 +171,17 @@ ${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세�
       ${/* #181(B8 Q1 · 현빈 12572 · 지디 ⓑ+ⓒ) — 늘 보이는 슬라이더 걷음 · 숫자 칸(아이콘 좌우 끌기) + 절 머리 슬라이드 모드로 슬라이더 · id·범위·0.1 눈금 그대로 */ ''}${layoutSlotNumberHTML({ id: 'itb-dy-number', label: 'Icon Y', value: window.iconTextDyOf?.(tb) ?? 0, min: window.iconTextDyRange?.(tb).min ?? -60, max: window.iconTextDyRange?.(tb).max ?? 60, step: 0.1, slide: true })}`}`;
   const _itbLayout = !isIconText ? '' : `
       ${layoutGapSlotHTML({ id: 'itb-gap-number', value: currentItbGap, max: 80 })}`;   /* ★표준 Layout Gap 슬롯(C3) — 옛 슬라이더 걷음 · id·범위 무변. ⛔아이콘 세로(itb-dy) 슬라이더는 남김 — 0.1 단위(부품 = 정수) */
-  /* ★366 L(현빈 12601 · 지디·탑) — 아이콘글 «방향» = 이 블럭에만 있는 칸 → Component(Content 절 · 아이콘 고르기 아래) · id·배선·저장 그대로 · 자리만 */
+  /* ★366 L(현빈 12601 · 지디·탑) — 아이콘글 «방향» = 이 블럭에만 있는 칸 → Component(Content 절) · id·배선·저장 그대로 · 자리만
+     #223(T2-15400-1-1) — 단추 = 간단 svg 만(보이는 글 «가로/세로» 걷음 · 뜻 = title + aria-label · data-dir·배선 무변) */
   const _itbDir = !isIconText ? '' : `
       <div class="prop-row">
         <span class="prop-label" title="방향">Direction</span>
         <div class="prop-align-group" id="itb-dir-group">
-          <button class="prop-align-btn${!itbVertical?' active':''}" data-dir="horizontal" title="가로 — 아이콘 왼쪽 · 글 오른쪽">
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="1" y1="7" x2="13" y2="7"/></svg>
-            가로
+          <button class="prop-align-btn${!itbVertical?' active':''}" data-dir="horizontal" title="가로 — 아이콘 왼쪽 · 글 오른쪽" aria-label="가로 — 아이콘 왼쪽 · 글 오른쪽">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><line x1="1" y1="7" x2="13" y2="7"/></svg>
           </button>
-          <button class="prop-align-btn${itbVertical?' active':''}" data-dir="vertical" title="세로 — 아이콘 위 · 글 아래">
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="7" y1="1" x2="7" y2="13"/></svg>
-            세로
+          <button class="prop-align-btn${itbVertical?' active':''}" data-dir="vertical" title="세로 — 아이콘 위 · 글 아래" aria-label="세로 — 아이콘 위 · 글 아래">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><line x1="7" y1="1" x2="7" y2="13"/></svg>
           </button>
         </div>
       </div>`;
@@ -196,7 +195,8 @@ ${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세�
 
   /* ★366 L(현빈 12601 지디 덧) — 이 블럭에만 있는 칸 → Component: 태그 높이 = Kind(태그 모양 아래) · 아이콘 크기 = Content(방향 아래 · Icon Y 는 A 갈래 #181 몫이라 Layout 그대로) · id·배선·저장 그대로 · 자리만 */
   const _tagH = !isLabel ? '' : `<div data-own="kind">${layoutSizeRowHTML({ prefix: 'label-pill-h', one: { id: 'label-pill-height-number', label: '태그 높이', icon: 'h', min: 0, max: 120, value: labelPillH } })}</div>`;   // data-own: 칸 낱말 height 라 size 로 읽힘 → 12601 Component(Kind) 자리
-  const _itbSize = !isIconText ? '' : `<div data-own="content">${layoutSizeRowHTML({ prefix: 'itb-icon-size', one: { id: 'itb-icon-size-number', label: '아이콘 크기', icon: 'px', min: window.ITB_ICON_SIZE?.min ?? 16, max: window.ITB_ICON_SIZE?.max ?? 200, value: window.iconTextIconSizeOf?.(tb) ?? 40 } })}</div>`;   // data-own: 칸 낱말 size 라 size 로 읽힘 → 12601 Component(Content) 자리
+  /* #224(T2-15400-1-2) — Icon size 한 줄 = [라벨 | 슬라이더 | 숫자] = 카탈로그 부품 sliderRowHTML 그대로(몸 손 0) · 숫자 칸 id·범위 무변 · 배선 = prop-text-wireup-align.js bindSlider */
+  const _itbSize = !isIconText ? '' : `<div data-own="content">${sliderRowHTML('Icon size', 'itb-icon-size-slider', 'itb-icon-size-number', { min: window.ITB_ICON_SIZE?.min ?? 16, max: window.ITB_ICON_SIZE?.max ?? 200, step: 1, value: window.iconTextIconSizeOf?.(tb) ?? 40 })}</div>`;   // data-own: 칸 낱말 size 라 size 로 읽힘 → 12601 Component(Content) 자리
 
   /* ★현빈 12768 Q4 (나) — 태그 좌우(알약 안쪽 · contentEl padding) = 태그에만 있는 칸 → Component(Kind · 태그 높이 아래 · 12601 길 · f96e6b4d2 꼴) · Design Padding = 블럭 바깥(txt-ph) 그대로
      id·배선(prop-text-wireup-label 117~133 · 타입 바꿈 wireup-type 표시 토글)·저장 그대로 · 자리만 · 늘 그림(태그 아님·원형 = 숨김 → 타입 바꿈이 펴 보임) */
@@ -316,8 +316,9 @@ ${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세�
          ★한 묶음(#txt-kind-group) 안 — Quote 가 묶음 밖 혼자일 때 «마지막 칸 왼 테두리 없음» 규칙(editor-props.css 세그먼트)에 잘렸다. */
       sec('kind', (isLiner || isIconText) ? '' : `
       ${kindSelectRowHTML({ id: 'txt-kind-group', selectId: 'txt-kind', value: _kind, blank: isSpeechBubble })}   <!-- #364 — 8910 06·11 kindRow = 공용 select 줄(옛 칩 7) · 바꿀 수 없는 종류·Quote = 머리 이름 메뉴(★117) -->${_tagShape}${_tagH}${_tagPadX}${_tagBg && `<div data-own="kind">${_tagBg}</div>`}`, { id: 'type-section' }),   /* ★⑥-d ①(지디 판정) — 06 태그 배경색 = 블럭 전용 칸 → Component Type(Tag) · 줄 마크업·id·배선 무변(꼴 손 0) */
+      /* #225(T2-15400-1-3) — 아이콘글 Direction = Content 절 맨 위(_itbDir 를 앞으로 · 아이콘글 아니면 빈 글 = 다른 블럭 차례 무변) */
       /* 12777 R11(현빈 12829 · 대성) — 범위(10 아이콘텍스트)만: «아이콘» 색 슬롯 = Fill → Content 절(Component 열쇠 · 8910 fill 표준에 없는 칸) · 슬롯 마크업·id·배선(prop-text-wireup-align.js:147 #id) 그대로 · 범위 밖 = 옛 Fill 자리 */
-      sec('content', _bulletSec + _loremSec + _itbPick + (std366 && _itbIconColor ? `<div data-own="content">${_itbIconColor}</div>` : '') + _itbDir + _itbIconY + _itbSize, { id: _bulletSec ? 'bullet-style-section' : undefined }),   /* 병합(탑 261122): dev 더미 글(_loremSec) 절 유지 · 불릿이면 옛 id 그대로 */
+      sec('content', _itbDir + _bulletSec + _loremSec + _itbPick + (std366 && _itbIconColor ? `<div data-own="content">${_itbIconColor}</div>` : '') + _itbIconY + _itbSize, { id: _bulletSec ? 'bullet-style-section' : undefined }),   /* 병합(탑 261122): dev 더미 글(_loremSec) 절 유지 · 불릿이면 옛 id 그대로 */
       /* ★2026-09-16g(T-001) — Ignore Auto Layout 토글은 Position «절 머리» 오른쪽 끝(Figma). id·배선 그대로 — 자리 = headTools. */
       sec('position', `${/* 0.9.14 B11 — 정렬 6·X/Y = 부품 몸(overlay-float floatPositionRowHTML · 떠 있음/흐름 disabled 같은 길) · posEl 자리에 값만 넘김(currentX/Y = style.left 우선 · 옛 칸 값 그대로) · 배선 = prop-text-wireup-position.js 그대로 */ ''}
       ${positionSectionHTML({ prefix: 'txt', posEl: { dataset: { overlayBlock: isOverlayBlock ? 'true' : '', offsetX: currentX, offsetY: currentY } }, ...(isOverlayTb ? {} : { flowAlign: flowAlignWhy ? { why: flowAlignWhy } : { key: flowAlignKey } }), rot: { p: 'txt', numberId: 'txt-rot-number', value: currentRotation, flipH: _rotHost?.dataset?.flipH === '1', flipV: _rotHost?.dataset?.flipV === '1' } })}`, { headTools: isOverlayTb ? positionHeadToolsHTML({ prefix: 'txt', rotCan: false }) : positionHeadToolsHTML({ prefix: 'txt', ialId: 'txt-overlay-toggle', ialOn: isOverlayBlock }) }),   // overlay-tb = IAL·회전 배선 없음(옛 그대로) → 슬라이드 disabled
