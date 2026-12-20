@@ -60,7 +60,7 @@ test('T2 그림을 읽는 사이 상대 패치가 붙어도 옛 스냅샷의 그
     release();
     await done;
     await window.collabSync.tick();
-    return { pushed: window.__pushes.slice(before).map(p => p.sectionId), y: document.getElementById('secY').textContent };
+    return { pushed: window.__pushes.slice(before).map(p => p.sectionId), y: document.querySelector('#secY .section-inner').textContent };   /* ★기대 바뀜(#433 · f4 261220): 받은 섹션엔 편집기 툴바(✨ 등)가 다시 심긴다(#324) → 글은 .section-inner 로 잰다 · 뜻 = 받은 글 그대로 */
   });
   expect(r.pushed, `옛 Y 를 되올렸다: ${r.pushed}`).toEqual(['secX']);
   expect(r.y).toBe('상대글');
@@ -105,7 +105,7 @@ test('T3 보류 패치가 진도를 묶어도, 재시작 때 이미 받은 섹�
     document.querySelectorAll('.selected').forEach(e => e.classList.remove('selected'));
     window.__ref = { collabId: 'cb_t', seq: last.seq, role: 'member', hashes: last.hashes };
     await window.collabSync.start('proj_a');
-    return { pushed: window.__pushes.slice(seqBefore).map(p => p.sectionId), d: document.querySelector('#secD').textContent, s: document.querySelector('#secS').textContent };
+    return { pushed: window.__pushes.slice(seqBefore).map(p => p.sectionId), d: document.querySelector('#secD .section-inner').textContent, s: document.querySelector('#secS .section-inner').textContent };   /* ★기대 바뀜(#433 · f4 261220): 받은 섹션엔 편집기 툴바(✨ 등)가 다시 심긴다(#324) → 글은 .section-inner 로 잰다 · 뜻 = 받은 글 그대로 */
   });
   expect(r.pushed, `받은 섹션을 올렸다: ${r.pushed}`).toEqual([]);
   expect(r.d, '보류했던 패치는 다시 받아 붙는다').toBe('D1');
@@ -125,7 +125,7 @@ test('T4 보류가 풀려 붙은 패치를 내 편집으로 안 본다', async (
     const before = window.__pushes.length;
     document.getElementById('canvas').insertAdjacentHTML('beforeend', window.__txt('secN', 'N0'));
     await window.__saved();
-    return { text: document.querySelector('#secD').textContent, pushed: window.__pushes.slice(before).map(p => p.sectionId) };
+    return { text: document.querySelector('#secD .section-inner').textContent, pushed: window.__pushes.slice(before).map(p => p.sectionId) };
   });
   expect(r.text).toBe('D1');
   expect(r.pushed, `붙인 패치를 되올렸다: ${r.pushed}`).toEqual(['secN']);
@@ -259,7 +259,7 @@ test('T2c 받기 전에 찍힌 저장 스냅샷이 받은 뒤 도착해도 옛 �
     window.__other('secY', '상대글');
     await window.collabSync.tick();
     await window.__saved(oldSnap);
-    return { pushed: window.__pushes.slice(before).map(p => p.sectionId), y: document.getElementById('secY').textContent };
+    return { pushed: window.__pushes.slice(before).map(p => p.sectionId), y: document.querySelector('#secY .section-inner').textContent };   /* ★기대 바뀜(#433 · f4 261220): 받은 섹션엔 편집기 툴바(✨ 등)가 다시 심긴다(#324) → 글은 .section-inner 로 잰다 · 뜻 = 받은 글 그대로 */
   });
   expect(r.pushed, `옛 Y 를 되올렸다: ${r.pushed}`).toEqual(['secN']);
   expect(r.y).toBe('상대글');
@@ -419,7 +419,7 @@ test('T12 받은 글의 on* 을 세척하고 붙인다 — onerror 가 안 돈�
     await window.collabSync.tick();
     await new Promise(res => { const i = document.querySelector('#secX img'); if (!i || i.complete) res(); i?.addEventListener('error', res, { once: true }); });
     await new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)));
-    return { pwn: window.__pwn, attrs: document.getElementById('secX').outerHTML.match(/\son\w+=/g), other: /\son\w+=/.test(window.state.pages[1].canvas), text: document.getElementById('secX').textContent };
+    return { pwn: window.__pwn, attrs: (() => { const c = document.getElementById('secX').cloneNode(true); c.querySelectorAll('.section-toolbar').forEach((t) => t.remove()); return c.outerHTML.match(/\son\w+=/g); })(),   /* ★기대 바뀜(#433): 편집기 툴바(#324 다시 심음 · 제 onclick) 뺀 «받은 글» 바이트로 잰다 — 받은 on* 0 뜻 그대로 */ other: /\son\w+=/.test(window.state.pages[1].canvas), text: document.querySelector('#secX .section-inner').textContent };
   });
   expect(r.pwn, 'onerror 가 돌았다').toBe(0);
   expect(r.attrs).toBeNull();
