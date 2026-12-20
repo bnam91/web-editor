@@ -270,11 +270,11 @@ function _convertFreeLayoutToStack(ss) {
   }
   if (a.rows.length === 0) {   // 지디 2-1 ⓑ — 빈 프레임도 모드 값만 바꿈(옛: 토스트로 막음) · 아래 끝 줄과 같은 꼴 · 이력 한 칸(push-after)
     window.pushHistory?.();
+    const h0 = Math.round(ss.offsetHeight);   // 빈 프레임 높이 승계(지디 · 현빈 0.9.15) — 옛 Free 높이 = Stack min-height(스택 바 손잡이 overlay-handles.js _onStackBarDown 과 같은 꼴 · height 비움)
     delete ss.dataset.freeLayout;
-    delete ss.dataset.height;
     ss.dataset.fullWidth = 'true';
     ss.style.height = '';
-    ss.style.minHeight = '';
+    if (h0 > 0) { ss.style.minHeight = h0 + 'px'; ss.dataset.height = String(h0); } else { ss.style.minHeight = ''; delete ss.dataset.height; }
     window.pushHistory?.('stack 으로 전환');
     window.scheduleAutoSave?.();
     window.buildLayerPanel?.();
