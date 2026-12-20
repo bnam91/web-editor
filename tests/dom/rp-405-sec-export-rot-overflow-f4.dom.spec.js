@@ -38,7 +38,7 @@ async function scene(page, deg) {
   });
   await page.evaluate(() => window.applyZoom?.(100)); await waitZoomSettled(page, 100);
   if (deg) await page.evaluate((d) => { const b = document.getElementById('qB'); b.dataset.rotation = String(d); window._applyAbRotation(b); }, deg);
-  await page.evaluate(() => document.getElementById('qS').scrollIntoView({ block: 'start' })); await page.mouse.move(2, 2); await f2(page);
+  await page.evaluate(() => { const s = document.getElementById('qS'); s.scrollIntoView({ block: 'start' }); const w = document.getElementById('canvas-wrap'); if (w) w.scrollTop -= 40; }); await page.mouse.move(2, 2); await f2(page);   // 흔들림 굳힘 — 섹션 맨 위 줄이 창 위 띠(회색 36)에 안 깔리게 40 내려 봄(내보내기는 스크롤 무관)
   /* 흔들림 굳힘(TRIAGE2 R · 위 끝 점이 회색 36) — 고정 두 틀 대신: 섹션·표지 자리가 멎고 두 그림이 다 풀린 뒤 잼 */
   await waitStableRect(page, '#qS'); await waitStableRect(page, '#qM');
   await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('#qB img, #qM img')].every((i) => i.complete && i.naturalWidth > 0)), { message: '[전제] B·M 그림 풀림' }).toBe(true);
