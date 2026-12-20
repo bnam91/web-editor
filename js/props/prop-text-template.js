@@ -1,7 +1,7 @@
 // HTML template extracted from prop-text.js (Phase 2 refactor)
 import { buildTypographySectionHtml, buildFillSectionHtml } from './_typo-section.js';
 import { fillHiddenOf, fillHeadToolsHTML } from './_fill-section.js';
-import { blockHeaderHTML, sliderRowHTML, checkHTML, animGifBtnHTML, ALIGN_ICONS, kindSelectRowHTML } from './_helpers.js';
+import { blockHeaderHTML, sliderRowHTML, SWAP_ICON_SVG, checkHTML, animGifBtnHTML, ALIGN_ICONS, kindSelectRowHTML } from './_helpers.js';
 import { sec, buildPanelHTML, compTabInScope } from './_panel-frame.js';
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222 DS-POSITION-STD-REST-01)
 import { strokeSectionHTML, strokeHeadToolsHTML, STROKE_POP_WHY } from './_stroke-section.js';
@@ -89,9 +89,10 @@ export function buildTextPanelSpec(state) {
   /* ★189(현빈 11577) — 옛 Content 절 «더미 글» 칸(단위·개수·언어·Apply)은 걷음 → Typography 머리 «더미» 켬/끔(prop-text-wireup-lorem.js wireLoremToggle). */
   const _loremSec = '';
   /* 447행(대성 · 지디 261220) — Content 줄 라벨 = 8910 낱말 «Icon» · «Icon color»(라벨만 · 단추 글·꼴 무변) */
+  /* 447행 덧(지디 261221) — 아이콘 바꾸기 = 공용 끝 슬롯 .prop-chain-btn[data-part=end-slot] · 그림 = imgPick ⇄(SWAP_ICON_SVG) · title «Choose icon» · 글 0 · 줄 끝 = margin-left:auto(새 CSS 0) · id·배선 무변 */
   /* ★282(지디 261205) — 아이콘 텍스트 «아이콘 바꾸기» = 캔버스 더블클릭과 같은 문(block-drag.js itbOpenIconPick · 앵커 = 이 단추) */
   const _itbPick = !isIconText ? '' : `
-      ${tb.dataset.leadKind === 'shape' ? '' : '<div class="prop-row"><span class="prop-label">Icon</span><button type="button" class="prop-btn-full" id="itb-icon-pick-btn">아이콘 바꾸기</button></div>'}${/* 234 네갭 nit — 도형 머리표면 아이콘 바꾸기 = 안 보이는 아이콘을 바꾸는 헛 단추 → 숨김(Icon 으로 돌리면 다시) */ ''}${window.leadMarkRowHTML?.('itb', tb.dataset) || ''}`;   // #234 앞 머리표(아이콘 | 도형 · js/blocks/lead-mark.js · window 다리 = 템플릿은 import 0 · 하네스 그대로) · 크기 = 아이콘 크기 칸 그대로
+      ${tb.dataset.leadKind === 'shape' ? '' : '<div class="prop-row"><span class="prop-label">Icon</span><button type="button" class="prop-chain-btn" id="itb-icon-pick-btn" data-part="end-slot" aria-label="Choose icon" title="Choose icon" style="margin-left:auto">' + SWAP_ICON_SVG + '</button></div>'}${/* 234 네갭 nit — 도형 머리표면 아이콘 바꾸기 = 안 보이는 아이콘을 바꾸는 헛 단추 → 숨김(Icon 으로 돌리면 다시) */ ''}${window.leadMarkRowHTML?.('itb', tb.dataset) || ''}`;   // #234 앞 머리표(아이콘 | 도형 · js/blocks/lead-mark.js · window 다리 = 템플릿은 import 0 · 하네스 그대로) · 크기 = 아이콘 크기 칸 그대로
   /* ★282 — «아이콘 색» = Fill 아래 슬롯(tag-bg · bubble-bg 꼴) · 막힘 = 흐림(--ui-disabled-opacity) + not-allowed + title 까닭 */
   const _itbIconColor = !isIconText ? '' : `
       <div class="ui-fill-slot" data-slot="below" data-slot-kind="icon-color"${itbIconColorWhy ? ` title="${itbIconColorWhy}" style="opacity:var(--ui-disabled-opacity);cursor:not-allowed"` : ''}>
