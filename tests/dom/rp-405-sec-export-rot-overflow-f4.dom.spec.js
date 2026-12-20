@@ -9,7 +9,7 @@
  *   K  [양성대조] B 돌림 0(넘침 없음) = 같은 단언 다 초 기대
  *   [전제] 캔버스 화면에서 두 점(초록·빨강)이 실제로 그 색 */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 const f2 = (p) => p.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const GREEN = [30, 160, 60], RED = [220, 30, 30];
 const near = (a, b, t = 40) => Array.isArray(a) && a.every((v, i) => Math.abs(v - b[i]) <= t);
@@ -39,6 +39,9 @@ async function scene(page, deg) {
   await page.evaluate(() => window.applyZoom?.(100)); await waitZoomSettled(page, 100);
   if (deg) await page.evaluate((d) => { const b = document.getElementById('qB'); b.dataset.rotation = String(d); window._applyAbRotation(b); }, deg);
   await page.evaluate(() => document.getElementById('qS').scrollIntoView({ block: 'start' })); await page.mouse.move(2, 2); await f2(page);
+  /* 흔들림 굳힘(TRIAGE2 R · 위 끝 점이 회색 36) — 고정 두 틀 대신: 섹션·표지 자리가 멎고 두 그림이 다 풀린 뒤 잼 */
+  await waitStableRect(page, '#qS'); await waitStableRect(page, '#qM');
+  await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('#qB img, #qM img')].every((i) => i.complete && i.naturalWidth > 0)), { message: '[전제] B·M 그림 풀림' }).toBe(true);
   const info = await page.evaluate(() => { const S = document.getElementById('qS').getBoundingClientRect(), B = document.getElementById('qB').getBoundingClientRect(), M = document.getElementById('qM').getBoundingClientRect();
     /* 위 끝 점: 섹션 맨 위 y+4 줄에서 B·M 밖인 점(왼→오) */
     let top = null; for (let x = S.left + 6; x < S.right - 6; x += 12) { const hit = document.elementsFromPoint(x, S.top + 4)[0]; if (hit && !hit.closest('#qB, #qM')) { top = [x, S.top + 4]; break; } }

@@ -51,6 +51,8 @@ test('L1 [빨] #274 여러 줄 본문 Hug 누름 = 줄 간격 그대로(±1px)',
   const lines = () => page.evaluate(() => { const ed = document.querySelector('#hT .tb-body') || document.querySelector('#hT [contenteditable]'); const r = document.createRange(); r.selectNodeContents(ed);
     const tops = [...new Set([...r.getClientRects()].map((b) => Math.round(b.top * 10) / 10))].sort((a, b) => a - b); return { tops, lh: getComputedStyle(ed).lineHeight }; });
   await page.evaluate(() => document.fonts.ready); await f2(page); await f2(page);   // 글꼴·줄 상자 자리 잡은 뒤 잼(첫 잼이 덜 그려진 판을 읽은 적 있음)
+  /* 흔들림 굳힘(TRIAGE2 L1 · 간격 52.5 vs 57.6) — 고정 두 틀 대신: 글꼴 다 실림 + 줄 자리가 두 번 잇달아 같을 때까지 */
+  { let prev = null; await expect.poll(async () => { const s = JSON.stringify(await page.evaluate(async () => { await document.fonts.ready; return document.fonts.status; }) === 'loaded' && await lines()); const same = s === prev && s !== 'false'; prev = s; return same; }, { intervals: [100, 100, 200], message: '[전제] 글꼴·줄 상자 멎음' }).toBe(true); }
   const a = await lines();
   expect(a.tops.length, `[전제] 세 줄(${JSON.stringify(a)})`).toBe(3);
   // 전제 허용 ±1.5: 줄 상자 top 은 서브픽셀로 반올림돼 간격이 lh 보다 1px 남짓 작게 잡힘(f8 r274d · 56.6 vs 57.6) · 본 단언(앞뒤 간격 같음 ±1)은 그대로
