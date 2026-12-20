@@ -3,7 +3,7 @@
  * + icon-text 블록 전용 gap
  */
 import { wireLayoutSection } from './_layout-section.js';
-import { wireNumberScrub, setFieldOff, setCtlOff } from './_helpers.js';   // #181 아이콘 세로 숫자 칸 끌기
+import { wireNumberScrub, setFieldOff, setCtlOff, bindSlider } from './_helpers.js';   // #181 아이콘 세로 숫자 칸 끌기
 import { wireAppearanceSection } from './_appearance-section.js';
 import { wireLeadMark, applyLeadMark } from '../blocks/lead-mark.js';   // #234 앞 머리표
 import { wireHexText, parseHex6, formatHex6 } from './color-picker.js';   // 282 — 색 코드 칸 배선 한 자리(color-hex-wiring-ssot A)   // A4 Opacity(C3)   // 표준 Layout(C3 · 아이콘 크기 한 칸 · Gap 슬롯)
@@ -181,7 +181,10 @@ export function wireAlignSection({ tb, ctx, propPanel, isIconText }) {
     const num = propPanel.querySelector('#itb-icon-size-number');
     if (num) {
       const live = (v) => { if (window.setIconTextIconSize?.(tb, v)) window.scheduleAutoSave?.(); const n = window.iconTextIconSizeOf?.(tb); if (n != null) num.value = n; };
-      wireLayoutSection({ commit: () => window.pushHistory?.('아이콘 크기'),
+      /* #224 — 한 줄 = sliderRowHTML(슬라이더 + 숫자) → 공용 bindSlider(슬라이더·숫자 맞물림 · 누름·끝 이력 · 숫자 change 이력) · 옛 숫자 칸만이면 슬라이더 null = bindSlider 0 → 옛 배선 */
+      const sl = propPanel.querySelector('#itb-icon-size-slider');
+      if (sl) bindSlider(sl, num, (v) => { live(v); sl.value = num.value; }, { min: window.ITB_ICON_SIZE?.min ?? 16, max: window.ITB_ICON_SIZE?.max ?? 200 });
+      else wireLayoutSection({ commit: () => window.pushHistory?.('아이콘 크기'),
         w: { numberId: 'itb-icon-size-number', min: window.ITB_ICON_SIZE?.min ?? 16, max: window.ITB_ICON_SIZE?.max ?? 200, apply: live } });
     }
     /* ★ICONTEXT-VALIGN-SLIDER-01 — 아이콘 세로 오프셋. 크기 줄과 같은 꼴(적용 먼저 → 끄기 끝 표본 한 번). 옛 valign 블럭은 첫 손에 등가 오프셋으로 옮겨진다(setIconTextDy). */
