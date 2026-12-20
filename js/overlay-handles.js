@@ -289,6 +289,7 @@ function _onStackBarDown(e, ss) {
     ss.style.minHeight = floor ? floor + 'px' : '';
     if (floor) ss.dataset.height = String(floor); else delete ss.dataset.height;
     wrote = true;
+    { const hN = ss.classList.contains('selected') && document.getElementById('ss-height-num'); if (hN) hN.value = String(floor || Math.round(ss.offsetHeight)); }   // 438 — 패널 Height 칸 = 끄는 동안 같이(크기 손잡이 :589 «표준 Layout C4» 와 같은 꼴 · 패널 read = data-height || offsetHeight)
   }
   function onUp() {
     document.removeEventListener('mousemove', onMove);
