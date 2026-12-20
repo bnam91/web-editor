@@ -8,6 +8,7 @@
  *   R2 «오른쪽과 합치기» 단추 진짜 클릭 → 합친 칸 고른 채 두 탭 보이는 글 한글 0 · 머리 «1×2 merged» · «Unmerge»
  *   R3 섹션 밖 그리드(호스트를 섹션 밖 캔버스 바로 아래로) 고름 → 두 탭 보이는 글 한글 0
  *   ★지디 판 덧: 표 밖 낱말 Cell lines · Cell border · Outer border · Top/Right/Bottom/Left · Columns · Rows(R3) · 칸 머리 «Cell A•2» 꼴(R1·R2) · R4 글 고른 빵부스러기 끝 «Block»
+ *   R5(지디 덧 · 바탕 ng d83b419a9) 그리드 고름 → 칸 선 이어짐 select 둘(#ss-gl-col-span·#ss-gl-row-span) = Per cell / Continuous
  *   보이는 글 = #panel-right 안 글 마디 중 그 부모가 화면에 그려진 것(getClientRects · visibility) — title·placeholder 는 #393 몫(안 봄) · 한글 묶음은 로그로 다 찍음 */
 const { test, expect } = require('@playwright/test');
 const { frames2, settle, scene, pickHost, pickCell } = require('./_ng-clip-scene.js');
@@ -82,5 +83,19 @@ test('R4 ★칸 안 글 고름(칸 1·1 가운데 둘째 클릭 = 글) → 빵�
   const t = seen.component.text, i = t.lastIndexOf('›');
   expect(i >= 0 ? t[i + 1] : null, '★R4 빵부스러기 끝 = «Block»').toBe('Block');
   expect(ko, `★R4 글 고른 두 탭 보이는 글 한글 0 ${JSON.stringify(ko)}`).toEqual({ component: [], design: [] });
+  expect(s.errs).toEqual([]);
+});
+/* R5(지디 덧 · 탑-b 261220 · 바탕 ng d83b419a9): 그리드 고름 → Column gap·Row gap 옆 이어짐 select(#ss-gl-col-span · #ss-gl-row-span) 보이는 값·고를 것 = «Per cell / Continuous»(지금 «칸마다 / 이어서») */
+test('R5 ★그리드 고름 → 칸 선 이어짐 select 둘 = Per cell / Continuous(보이는 값·고를 것)', async ({ page }) => {
+  const s = await scene(page);
+  await pickHost(page, s, 2);
+  const read = () => page.evaluate(() => ['ss-gl-col-span', 'ss-gl-row-span'].map((id) => { const e = document.getElementById(id); if (!e) return { id, there: false };
+    return { id, vis: !!e.getClientRects().length, shown: e.options[e.selectedIndex]?.text ?? null, opts: [...e.options].map((o) => o.text) }; }));
+  let got = null;
+  for (const k of ['component', 'design']) { await rpTab(page, k); await settle(page); got = await read(); if (got.every((x) => x.vis)) break; }
+  console.log('#432 R5', JSON.stringify(got));
+  expect(got.map((x) => x.vis), `[전제] 이어짐 select 둘 보임(어느 탭) ${JSON.stringify(got)}`).toEqual([true, true]);
+  expect(got.map((x) => ({ shown: x.shown, opts: x.opts })), '★R5 보이는 값 = Per cell · 고를 것 = Per cell / Continuous')
+    .toEqual([{ shown: 'Per cell', opts: ['Per cell', 'Continuous'] }, { shown: 'Per cell', opts: ['Per cell', 'Continuous'] }]);
   expect(s.errs).toEqual([]);
 });
