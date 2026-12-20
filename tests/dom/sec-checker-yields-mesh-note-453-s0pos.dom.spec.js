@@ -1,9 +1,10 @@
 /* sec-checker-yields-mesh-note-453-s0pos.dom.spec.js — #453 SECTION-CHECKER-YIELDS-TO-MESH-NOTE-PRESET-01 빨(0.9.15_별건 · 지디 판 · 탑 261221 · s0pos · 앱 0 · 바탕 train ccd15fd73)
  *   잣대 «칠한 것 있으면 체커 물러남» — 섹션 체크 배경 켠 채 Effects 메시·노트 켬 = data-bg 가 단색이든 없든 그라데이션이든 체커 물러남(지금: 단색·없음 = 체커가 메시·노트 덮음)
  *   R3 체커 + 단색 FFCC00 + 메시 · R4 체커 + 단색 + 노트 · R5 체커(색 없음) + 메시 · K3 [지킴] 체커 + 그라데이션 + 노트(이미 물러남)
- *   켜기 = 패널 진짜 클릭(#sec-bg-img-empty · #sec-bg-hex 타자 · Fill 칩 Gradient 탭 · Effects #sec-bg-mesh / #sec-bg-note) · 헬퍼 = sec-grad-checker-solid-keep-s0pos 그대로 · 고정 대기 0 */
+ *   켜기 = 패널 진짜 길(#sec-bg-img-empty 클릭 · #sec-bg-hex 타자 · Fill 칩 Gradient 탭 · Effects 드롭다운 secFx) · 헬퍼 = sec-grad-checker-solid-keep-s0pos 그대로 · 고정 대기 0 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { secFx } = require('./_sec-std-paths.js');
 const f2 = (p) => p.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const visAt = (page, sel) => page.evaluate((sel) => { const e = document.querySelector('#panel-right ' + sel); if (!e || !e.getClientRects().length) return null; e.scrollIntoView({ block: 'center' });
   const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, o = document.elementFromPoint(x, y); return { x, y, own: o === e || e.contains(o) }; }, sel);
@@ -51,9 +52,9 @@ async function solid(page) {
   await page.evaluate(() => document.activeElement?.blur?.()); await f2(page);
   expect(await page.evaluate(() => (document.getElementById('secG').dataset.bg || '').toLowerCase()), '[전제] 키 단색 #ffcc00').toBe('#ffcc00');
 }
-async function preset(page, id, key) {
-  const b = await find(page, '#' + id); expect(b && b.own, `[전제] Effects ${id} 보임 · 점 임자`).toBe(true);
-  await page.mouse.click(b.x, b.y); await f2(page);
+async function preset(page, id, key) {   // Effects 드롭다운(#sec-fx-select · 409 ④ · 단추는 숨김) = 공용 secFx 길
+  await expect(page.locator('#panel-right #sec-fx-select'), '[전제] Effects 드롭다운 보임').toBeVisible();
+  await secFx(page, id); await f2(page);
   expect(await page.evaluate((k) => !!document.getElementById('secG').dataset[k], key), `[전제] 키 ${key} 켬`).toBe(true);
 }
 const lookP = (page) => page.evaluate(() => { const s = document.getElementById('secG'), bi = getComputedStyle(s).backgroundImage;
