@@ -52,21 +52,24 @@ const count = (page, sel) => page.evaluate((s) => document.querySelectorAll(s).l
 
 /* 요소 가운데(멈춘 뒤) + «누르는 점이 그 요소 위»라는 전제 단언 */
 async function at(page, sel) {
-  const rc = await waitStableRect(page, sel);
-  const hit = await page.evaluate(([x, y, s]) => {
-    const e = document.elementFromPoint(x, y); const want = document.querySelector(s);
-    return !!(e && want && (e === want || want.contains(e)));
-  }, [rc.cx, rc.cy, sel]);
-  expect(hit, `전제 — (${rc.cx},${rc.cy}) 가 ${sel} 위다`).toBe(true);
+  /* 흔들림 굳힘(지디 · 탑 261220 · f3 TRIAGE e7104 L4) — 한 번 재고 «가림» 단언하던 것 → 누르는 점 임자 = 그 요소가 «될 때까지» 기다림(조건) · 단언 뜻 그대로 */
+  let rc = null;
+  await expect.poll(async () => {
+    rc = await waitStableRect(page, sel);
+    return page.evaluate(([x, y, s]) => {
+      const e = document.elementFromPoint(x, y); const want = document.querySelector(s);
+      return !!(e && want && (e === want || want.contains(e)));
+    }, [rc.cx, rc.cy, sel]);
+  }, { message: `전제 — 누르는 점이 ${sel} 위다` }).toBe(true);
   return rc;
 }
 /* 블럭 고르기(클릭1) → 칸 고르기(클릭2) */
 async function pickCell(page, c, r) {
   const p = await at(page, cellSel(c, r));
   await page.mouse.click(p.cx, p.cy);
-  await page.waitForFunction(() => document.getElementById(window.__bid).classList.contains('selected'), null, { timeout: 3000 });
+  await expect.poll(() => page.evaluate(() => document.getElementById(window.__bid).classList.contains('selected'))).toBe(true);
   await page.mouse.click(p.cx, p.cy);
-  await page.waitForFunction(() => !!document.getElementById('grd-line-add-kind'), null, { timeout: 3000 });
+  await expect.poll(() => page.evaluate(() => !!document.getElementById('grd-line-add-kind'))).toBe(true);
 }
 /* 「+ 줄 추가▾」 — 그리드·버블·챗과 같은 id */
 async function addLine(page, kind) {
@@ -79,10 +82,10 @@ test('L0 전제 — 클릭1 = 블럭만(줄바 0) · 클릭2(글자 칸) = 활�
   const errs = await setup(page);
   const p = await at(page, cellSel(0, 1));
   await page.mouse.click(p.cx, p.cy);
-  await page.waitForFunction(() => document.getElementById(window.__bid).classList.contains('selected'), null, { timeout: 3000 });
+  await expect.poll(() => page.evaluate(() => document.getElementById(window.__bid).classList.contains('selected'))).toBe(true);
   expect(await count(page, '#grd-line-add-kind'), '클릭1 — 줄바 없음').toBe(0);
   await page.mouse.click(p.cx, p.cy);
-  await page.waitForFunction(() => !!document.getElementById('grd-line-add-kind'), null, { timeout: 3000 });
+  await expect.poll(() => page.evaluate(() => !!document.getElementById('grd-line-add-kind'))).toBe(true);
   expect(await page.evaluate(`window.grdGetActiveLine(${blk})`), '활성 = 그 칸(줄 없음)').toEqual({ r: 1, c: 0, li: null });
   expect(await count(page, '#ln-line-panel'), '줄 절 1').toBe(1);
   expect(await count(page, '.cmp-cell-selected'), 'D3 이미지 칸 표시는 안 뜬다').toBe(0);
@@ -167,11 +170,11 @@ test('L4 줄 고른 채 T = 줄 하나 더 · ⌫ = 고른 줄만(블럭 남음)
   /* Esc — 줄 선택만 푼다(블럭 선택은 남는다). ⌘Z 가 DOM 을 갈았으므로 다시 고른다. */
   const q = await at(page, lineSel(0, 0, 0));
   await page.mouse.click(q.cx, q.cy);
-  await page.waitForFunction(() => document.getElementById(window.__bid).classList.contains('selected'), null, { timeout: 3000 });
+  await expect.poll(() => page.evaluate(() => document.getElementById(window.__bid).classList.contains('selected'))).toBe(true);
   await page.mouse.click(q.cx, q.cy);
-  await page.waitForFunction((id) => { const a = window.grdGetActiveLine(document.getElementById(id)); return !!a && a.li === 0; }, await page.evaluate(() => window.__bid), { timeout: 3000 });
+  await expect.poll(() => page.evaluate(() => { const a = window.grdGetActiveLine(document.getElementById(window.__bid)); return !!a && a.li === 0; })).toBe(true);
   await page.keyboard.press('Escape');
-  await page.waitForFunction(() => !window.grdGetActiveLine(document.getElementById(window.__bid)), null, { timeout: 3000 });
+  await expect.poll(() => page.evaluate(() => !window.grdGetActiveLine(document.getElementById(window.__bid)))).toBe(true);
   expect(await page.evaluate(() => document.getElementById(window.__bid).classList.contains('selected')), 'Esc 뒤 블럭 선택 유지').toBe(true);
   expect(errs, errs.join('\n')).toEqual([]);
 });
@@ -311,10 +314,10 @@ async function setupLines(page) {
 async function pickLine(page, c, r, li) {
   const q = await at(page, lineSel(c, r, li));
   await page.mouse.click(q.cx, q.cy);
-  await page.waitForFunction(() => document.getElementById(window.__bid).classList.contains('selected'), null, { timeout: 3000 });
+  await expect.poll(() => page.evaluate(() => document.getElementById(window.__bid).classList.contains('selected'))).toBe(true);
   await page.mouse.click(q.cx, q.cy);
-  await page.waitForFunction(([id, a]) => JSON.stringify(window.grdGetActiveLine(document.getElementById(id))) === JSON.stringify(a),
-    [await page.evaluate(() => window.__bid), { r, c, li }], { timeout: 3000 });
+  await expect.poll(() => page.evaluate((a) => JSON.stringify(window.grdGetActiveLine(document.getElementById(window.__bid))) === JSON.stringify(a), { r, c, li }),
+    { message: `[전제] 활성 줄 = ${JSON.stringify({ r, c, li })}` }).toBe(true);
   await page.evaluate(() => document.activeElement?.blur?.());
 }
 const blockOrder = (page) => page.evaluate(() => [...document.querySelectorAll('#sB .section-inner > *')].map(e =>
