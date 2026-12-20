@@ -143,6 +143,9 @@ export function clipsContentFor(fam, v) {
   return CLIP_DEFAULTS[fam];
 }
 
+/** 110(지디) — 새 그리드 칸 패널 체크 = «사람이 켰나»만(키 'true') · 키 없으면 끔(칸 기본 = 안 자름+줄임 · 계열 표·다른 프레임 무변) */
+export const clipKeyOn = (el) => clipsContentFor('textFrame', el?.dataset?.clipContent) === true;   /* textFrame 기본 false = «키 있을 때만 켬» 꼴을 표에서 빌림(새 계열 0) */
+
 /** ★★«이 블럭은 ★내용을 ★자르나» — ★★속성이 ★있으면 ★그것이, ★없으면 ★계열 기본값이 ★이긴다.
  *  @returns {boolean|null} ★계열을 ★모르면 ★`null`(⛔`false` 가 ★아니다 — ★「영은 답이 아니다」) */
 export function clipsContent(el) {
@@ -184,7 +187,8 @@ if (typeof window !== 'undefined') {
   window.applyIcbClip = applyIcbClip;
   window.clipsContent = clipsContent;
   window.clipFamily = clipFamily;
-  window.clipsContentFor = clipsContentFor;   /* ★그리드 렌더러가 ★import 없이 부른다(유닛 하네스 19벌이 grid-block 사본을 tmpdir 로 옮긴다) */
+  window.clipsContentFor = clipsContentFor;
+  window.clipKeyOn = clipKeyOn;   /* 110 — Figma 내보내기(export-figma-json.js)가 켬 칸을 묻는다 */   /* ★그리드 렌더러가 ★import 없이 부른다(유닛 하네스 19벌이 grid-block 사본을 tmpdir 로 옮긴다) */
   window.applyAssetClip = applyAssetClip;
   window.CLIP_DEFAULTS = CLIP_DEFAULTS;
 }

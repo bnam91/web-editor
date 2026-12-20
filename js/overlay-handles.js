@@ -467,7 +467,12 @@ function _onHandleMouseDown(e, ss, dir) {
   /* ★NEW-현빈QA-NESTED-FRAME-WIDTH-CAP-01 ⒜(현빈 261110) — 상한은 «섹션 직속» 프레임만(섹션 안쪽 폭 · 옛 그대로). 프레임 «안» 프레임은 상한 없음 —
      부모를 넘는 부분은 부모가 자른다(피그마 clip 꼴 · .frame-block overflow:hidden · 부모 크기 무변). CSS max-width:100% 도 아래 onMove 가 그 프레임에서만 푼다. */
   const _nestParent = ss.parentElement?.closest('.frame-block:not([data-text-frame])') || null;
-  const maxW = _nestParent ? Infinity : (secInner ? Math.round(secInner.clientWidth - paddingH) : 860);
+  /* #252 — 블록배경 틀(data-grid-bbg) 안 새 그리드 호스트 = 틀이 제 부모 안쪽 폭일 때 그 안쪽(틀 좌우 패딩 빼고 · 풀블리드 음수 마진 더함)까지 · 틀 밖으로 못 나감(섹션 직속 · stack 프레임 안 같은 자)
+     shortcut: 상한이 틀보다 큰 꼴 셋 = 틀 폭을 px 로 좁힌 꼴 · 가로 stack 부모(형제와 나눠 씀) · hug 부모(부모 안쪽이 내용을 따라감) — 그 꼴이 줄로 오면 틀 폭 기준으로 */
+  const _bwEl = ss.parentElement?.dataset?.gridBbg === '1' ? ss.parentElement : null;
+  const _bwP = _bwEl?.parentElement, _bw = _bwP ? getComputedStyle(_bwEl) : null, _bwPcs = _bwP ? getComputedStyle(_bwP) : null;
+  const maxW = _bw ? Math.round(_bwP.clientWidth - parseFloat(_bwPcs.paddingLeft) - parseFloat(_bwPcs.paddingRight) - parseFloat(_bw.paddingLeft) - parseFloat(_bw.paddingRight) - parseFloat(_bw.marginLeft) - parseFloat(_bw.marginRight))
+    : _nestParent ? Infinity : (secInner ? Math.round(secInner.clientWidth - paddingH) : 860);
 
   // fullWidth 프레임(stack 모드, 자동 높이)은 핸들로 높이 조절 안 함 — 자식이 결정.
   const isFullWidth = ss.dataset.fullWidth === 'true';

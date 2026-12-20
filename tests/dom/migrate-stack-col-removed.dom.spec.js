@@ -131,7 +131,9 @@ test('M2 ★★음성대조 — ★`migrateColsFromDOM` 을 ★안 부르면 ★
   ).toBe(before.cols);
 });
 
-test('M3 ★★★`migrateColsFromDOM` 의 ★★«크기»를 수로 박는다 — ★호출 ★32 · 줄 ★161 (★`…SWEEP-01`)', () => {
+test('M3 ★★★`migrateColsFromDOM` 의 ★★«크기»를 수로 박는다 — ★호출 ★32 · 줄 ★164 (★`…SWEEP-01`)', () => {
+  /* ★#412(8e1c2a068 · 261220) — 161→164 · 호출 32 그대로. 늘어난 셋 = «free 직속 글 → 글 틀» 이주 앞 주석 둘 + 건너뜀 한 줄(글 data-flow-back = ⌥⌘G 새 꼴 · 부모 = 그리드 칸)
+       → 구조 바꾸는 갈래가 아니라 옛 꼴만 가려 감쌈 = 새 구조 오인 자리를 줄임. 다른 변화 0(node 실측 · 이 칸과 같은 자). */
   /* ★0.9.13 MOTION(63a1f5058 슬라이드 블럭) — 31→32 · 160→161. 늘어난 하나 = RERENDER_KINDS 의 window.renderSlideBlock?.(b) 한 칸:
        인증서 ⑴ 과 같은 꼴(dataset 에서 첫 장면을 다시 그리기만 · 구조 판정·row/col 손댐 없음) → 새 구조 오인 자리 아님. 다른 변화 0(node 실측 · 이 칸과 같은 자). */
   /* ★DEV-BASELINE-RED-4-01(261117 재기) — 29→31 · 151→160. 늘어난 둘을 아래 지시대로 «새 구조를 오인하나» 봤다:
@@ -178,12 +180,12 @@ test('M3 ★★★`migrateColsFromDOM` 의 ★★«크기»를 수로 박는다 
      ⇒ ★줄었으면 ★어느 갈래가 ★죽었나 보라(★죽은 갈래는 ★무해하지만 ★주석이 ★거짓이 된다). */
   expect(touches.length,
     `★호출 수가 ★32 가 아니다 (${touches.length}) — ★늘었으면 ★★「그것도 ★새 구조를 ★오인하나」를 재고 ★이 수를 고쳐라` +
-    `\n  ★줄 수 ${body.split('\n').length} (★261025 실측 151 · 261117 160 · 261118 161)\n  ` + touches.slice(0, 12).join('\n  ')
+    `\n  ★줄 수 ${body.split('\n').length} (★261025 실측 151 · 261117 160 · 261118 161 · 261220 164)\n  ` + touches.slice(0, 12).join('\n  ')
   ).toBe(32);
   /* ★★줄 수도 ★같이 — ★호출 수는 ★같은데 ★몸통만 자라는 꼴을 ★잡는다 */
   expect(body.split('\n').length,
-    `★줄 수가 ★161 이 아니다 (${body.split('\n').length}) — ★그 함수가 ★자랐다(또는 줄었다)`
-  ).toBe(161);
+    `★줄 수가 ★164 이 아니다 (${body.split('\n').length}) — ★그 함수가 ★자랐다(또는 줄었다)`
+  ).toBe(164);
   /* ★★그리고 ★★«오늘 고친 둘»이 ★이 함수 ★안에 있나 — ★★한 자리에 ★모여 있음을 ★못박는다 */
   expect(/migrateLegacyGradientBlocks/.test(src),
     '★`migrateLegacyGradientBlocks` 호출이 사라졌다 — GRAD-GROUP 고침의 자리가 바뀌었나').toBe(true);

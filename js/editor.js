@@ -2362,6 +2362,7 @@ function _copyGridImgLineAsAsset() {
    글 고침·입력칸·글 선택(네이티브 글 복사)은 손 안 댐. */
 let _keyCopyAt = 0, _keyPasteAt = 0, _keyCutAt = 0;
 function _appCopy() {
+  if (window.frameGridCopyRow?.()) return;   // #277 — 새 그리드 행 머리띠 고름 = 행 복사(frame-grid.js)
   if (window.frameGridCopyCells?.()) return;   // 프레임 그리드 칸 범위(frame-grid.js · P2 B4b) — 칸만 골라졌을 때만 참(9470 · C7c merge 로 옮겨 심음)
   if (window.cvbCopyCards?.()) return;   // 0.9.14 카드 C3 — 고른 카드가 있을 때만 참(canvas-block.js · TSV + 장 사본)
   if (window.grdCopyRange?.()) return;   // ★t3-04 U2b — 칸 범위가 있을 때만 참(prop-grid.js)
@@ -2371,11 +2372,13 @@ function _appCopy() {
   if (window.grdCopySelectedLines?.()) return;
   copySelected();
   _markImgEditCopy();
+  window.frameGridNoteCellCopy?.();   // #253 — 새 그리드 칸 고름이면 칸 사본도(섹션에 붙이면 칸 통째 프레임 · frame-grid.js)
 }
 /* ★157 t13D-06 마감 ◑(지디 261125 · 아이맥 GRADE-0913close-4 CUT · 판 dev 1cd189937) — 메뉴 «편집›오려두기»(Electron role cut = 네이티브 cut 사건만)가 캔버스 블럭에서 무반응
    (받는 곳 0 — 위 copy/paste 만 살렸다). ⌘X 키 길과 «같은 함수 한 벌»: 잘라내기 = 복사 + 지우기(deleteSelectedFromCanvas isCut · ⌘Z 한 칸 = 키 길과 같음).
    양보(스크래치 아이템 · 칸 범위)는 두 길이 각자 먼저 묻는다(키 길 = keydown 자리 · 메뉴 길 = cut 처리기). */
 function _appCut() {
+  if (window.frameGridCopyRow?.({ cut: true })) return;   // #277 — 행 머리띠 고름 = 행 잘라내기(복사 + 그 행 지움 · ⌘Z 한 칸)
   if (!_copyGridImgLineAsAsset()) copySelected();   // ★t13A-01 — 그림 줄이면 그림만 담고, 지우기는 아래 줄 지우기 그대로
   deleteSelectedFromCanvas({ isCut: true });   // [#16-DEL] ⌘X=이동 ⇒ ⛔스크래치를 안 건드린다
 }
@@ -2802,6 +2805,11 @@ function alignSelectedToParent(dir, only = null) {   // only = 이 블럭들만(
    ⇒ 섹션 아닌 .selected 가 하나라도 있으면 「섹션을 고른 것」이 아니다. */
 /* 13249 ⑤ — 끌어 고른 새 그리드 칸(.fg-cell-selected)의 호스트 · 없으면 null(frameGridPickedRange 는 null 호스트에서 던짐) */
 const _fgPickHost = () => document.querySelector('#canvas .fg-cell-selected')?.parentElement || null;
+/* #276 — 고른 새 그리드 칸 하나가 합친 칸(rs·cs > 1)이면 그 칸 · 아니면 null */
+const _fgMergedPick = () => { const k = window._activeFrame; return k?.isConnected && k.classList.contains('selected') && window.isFrameGridCell?.(k) && ((+k.dataset.grs || 1) > 1 || (+k.dataset.gcs || 1) > 1) ? k : null; };
+/* #276 덧(지디 판) — ⌘M 새 그리드 갈래가 다룰 호스트 · 고른 것 중 그 그리드 밖(호스트·칸 안도, 감싼 조상도 아닌) .selected 하나라도 있으면 = 섞어 고름 */
+const _fgMixedOut = () => { const p = _fgPickHost(), h = p && window.frameGridPickedRange?.(p) ? p : _fgMergedPick()?.parentElement; return h ? [...document.querySelectorAll('#canvas .selected')].filter((el) => !h.contains(el) && !el.contains(h)) : []; };   // #276c — 섞인 «밖» 것들
+const _fgMixedSel = () => _fgMixedOut().length > 0;
 function _sectionOnlySelection() {
   const sec = document.querySelector('.section-block.selected');
   if (!sec) return false;
@@ -3142,12 +3150,22 @@ document.addEventListener('keydown', e => {
       const g = document.querySelector('#canvas .grid-block.selected');
       if (window.grdMergeAction?.(g)) window.grdMergeToggle?.(g);
       else window.showToast?.('합칠 칸 범위가 없어요 — 칸을 끌어 두 칸 이상 골라 주세요');
+    } else if (_fgMixedSel()) {
+      /* #276 덧 — 새 그리드 칸 + 그리드 밖 블럭 섞어 고름 = 합치기·풀기 둘 다 0 · 이력 0 */
+      /* #276c(지디 판) — 밖에 «섹션»(⇧ 로 고른 = multi-selected)이 섞였으면 옛 섹션 갈래(아래 A1)와 같은 글로 까닭 알림 · 블럭만 섞이면 그대로 조용 */
+      if (_fgMixedOut().some((el) => el.classList.contains('section-block') && el.classList.contains('multi-selected'))) window.showToast?.('섹션과 블럭이 같이 골라져 있어 합칠 수 없어요 — 섹션만 골라 주세요');   // 샤샤 REVIEW-4d499caae 가벼움 1 — 섹션 «고름» = 옛 A1 과 같은 multi-selected(자유배치 래퍼 ⌘클릭이 거는 맥락 .selected 는 셈 밖)
     } else if (_fgPickHost() && window.frameGridPickedRange?.(_fgPickHost())) {
       /* 13249 ⑤ — 새 그리드 칸 범위(2칸+) = 범위 통째 병합 · 패널 «칸 합치기»(prop-frame.js:936)와 같은 문 · 이력 한 칸 */
       const h = _fgPickHost(), R = window.frameGridPickedRange(h);
       window.ensureHistoryCheckpoint?.('칸 합치기 전'); window.frameGridMerge?.(h, R.r0, R.c0, R.r1, R.c1); window.frameGridClearPicks?.(); window.pushHistory?.('칸 합치기');
       const ov = document.getElementById('ss-handles-overlay'); if (ov) { window.frameGridHandlesRemove?.(ov); window.frameGridHandlesCreate?.(ov, h); window.frameGridHandlesPosition?.(ov, h); }
       window.showFrameProperties?.(h);
+    } else if (_fgMergedPick()) {
+      /* #276(지디 판 · Google Sheets 꼴) — 합친 새 그리드 칸 «하나» 고른 채 ⌘M = 풀기 · 패널 «풀기»(prop-frame.js ss-gcell-unmerge)와 같은 문 · 이력 한 칸 */
+      const k = _fgMergedPick(), h = k.parentElement;
+      window.ensureHistoryCheckpoint?.('칸 풀기 전'); window.frameGridUnmerge?.(k); window.pushHistory?.('칸 풀기');
+      const ov = document.getElementById('ss-handles-overlay'); if (ov) { window.frameGridHandlesRemove?.(ov); window.frameGridHandlesCreate?.(ov, h); window.frameGridHandlesPosition?.(ov, h); }
+      window.showFrameProperties?.(k);
     } else if (_sectionOnlySelection()) {
       /* 섹션 합치기 (section-merge.js) — 「바로 위 섹션과 하나로」 */
       window.mergeSelectedSectionUp?.();
@@ -3768,6 +3786,8 @@ document.addEventListener('keydown', e => {
     if (e.code === 'KeyK' && !e.isComposing) {
       if (window.grdAddIconToSelectedCell?.()) { e.preventDefault(); return; }
       if (window.lnAddIconToSelected?.()) { e.preventDefault(); return; }   // ★1013t1B2 C4 — laurel 칸/줄에도(그리드 다음 · T/G 와 같은 꼴)
+      /* #361 — 새 그리드 칸(_activeFrame = 칸)도 옛 K 와 같게 아이콘 고르기 창 · 콜백 없이 열면 툴바 아이콘 길(addIconifyBlock → _insertToFlowFrame = 그 칸 안 새 블럭) */
+      if (window.isFrameGridCell?.(window._activeFrame) && !window._activeFrame.querySelector('.selected') && window.openIconifyModal) { e.preventDefault(); window.openIconifyModal(); return; }   // f8 ✘ — «칸 자체» 고름일 때만(칸 안 블럭을 고른 채면 옛 길 = 텍스트 스케일 등)
       if (!e.altKey && window.textScaleToggle?.()) { e.preventDefault(); return; }   // ★t13A-08 — 아이콘 게이트가 안 먹었고 텍스트 하나면 스케일 모드 켜고/끄기(js/text-scale-tool.js)
     }
     // ★t13A-08 맨 V = 모든 도구 모드 끝(js/tool-modes.js 명부) — 끈 게 있을 때만 키를 먹는다
@@ -4925,6 +4945,20 @@ function clearSelectionMarks(root) {
 }
 window.clearSelectionMarks = clearSelectionMarks;
 
+/* #320(지디 261215 · 기준 Figma) — 편집 중 글 «안»에서 누르고 글 틀 «밖»에서 놓은 끌기(글자 고르기)의 click 은 고름 바꾸기로 안 쓴다.
+   그 click 은 누름·놓음 공통 조상(.sld-cell · .section-inner …)에 떨어져 그쪽 click 처리기(block-drag.js 칸 click 등)가 deselectAll → 편집이 풀렸다(칸 안·밖 공통 꼴).
+   document 캡처 = 요소에 건 앱 click 처리기보다 먼저(⛔window 로 걸지 마라 — tests/unit/pan-native-scroll P-R2 가 editor.js 첫 window click 캡처를 팬 삼키기로 읽는다) · 누름마다 새로 · 누른 글 «안» click(보통 클릭)은 그대로. 시험: tests/dom/slide-cell-text-gap-press-320-f3.dom.spec.js */
+let _editPressFrom = null;
+document.addEventListener('mousedown', (e) => {
+  const ce = e.button === 0 ? e.target.closest?.('[contenteditable="true"]') : null;
+  _editPressFrom = ce && ce.closest('.editing') ? ce : null;
+}, true);
+document.addEventListener('click', (e) => {
+  const from = _editPressFrom; _editPressFrom = null;
+  if (!from || !from.isConnected || !from.isContentEditable || from.contains(e.target)) return;
+  e.stopPropagation();
+}, true);
+
 function deselectAll() {
   /* #352 A — 앱 고름을 풀 때 브라우저 글자 선택(파란 칠)도 접는다 · 글 편집·입력칸에 초점이면 손 0(그 안 선택은 그 칸 것) */
   { const ae = document.activeElement; if (!(ae && (ae.isContentEditable || ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA'))) window.getSelection?.()?.removeAllRanges(); }
@@ -5255,6 +5289,7 @@ function bindSectionHitzone(sec) {
   // 기존 리스너 중복 방지: 새 노드로 교체 후 바인딩
   const fresh = hz.cloneNode(true);
   hz.replaceWith(fresh);
+  fresh.classList.remove('hz-pass');   // #193③ 표식이 저장본에 실려 왔으면 걷음
   fresh.addEventListener('click', e => {
     e.stopPropagation();
     selectSectionWithModifier(sec, e);
@@ -5271,6 +5306,29 @@ function bindSectionHitzone(sec) {
   });
 }
 
+
+/* #193③(지디 판) — 섹션 머리띠(.section-hitzone · z8 · 섹션 위로 화면 36)가 위 섹션 블럭에 겹친 자리는 «블럭이 이긴다».
+   포인터 밑(띠 아래)에 다른 섹션의 블럭이 있으면 그 띠에 hz-pass(css pointer-events:none) → 누름·커서가 블럭으로.
+   블럭 없는 띠 자리(inner·row·col·간격 블럭)는 그대로 손 커서 · 섹션 고름. 셈 = pointermove·pointerdown 한 벌(section-bottom-handle.js syncBand 꼴). */
+let _hzYield = null;
+function syncHitzoneOverBlock(ev) {
+  let hit = null;
+  for (const hz of document.querySelectorAll('#canvas .section-block > .section-hitzone')) {
+    const r = hz.getBoundingClientRect();
+    if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) continue;
+    const own = hz.parentElement;
+    const under = document.elementsFromPoint(ev.clientX, ev.clientY).find((e) => !hz.contains(e) && e !== own);
+    const inner = under?.closest?.('.section-inner');
+    if (inner && !inner.closest('.section-block')?.isSameNode(own) && !under.matches('.section-inner, .row, .col, .gap-block')) hit = hz;
+    break;
+  }
+  if (hit === _hzYield) return;
+  _hzYield?.classList.remove('hz-pass');
+  hit?.classList.add('hz-pass');
+  _hzYield = hit;
+}
+document.addEventListener('pointermove', syncHitzoneOverBlock, true);
+document.addEventListener('pointerdown', syncHitzoneOverBlock, true);
 
 /* row 빈 여백(자식 콘텐츠 수평 범위 밖) 클릭 판정 — fix(section-select)
    row는 width:100%라 블록 정렬/폭과 무관하게 히트박스가 콘텐츠 전폭을 덮음.
@@ -5613,13 +5671,10 @@ function toggleFpDropdown(id) {
 }
 /* 관리자만 보이는 입구 — t13C-05 쿠폰 «넣기» · t13F-01 무료 이미지 플러그인. 판정은 feature-flags.js animGifVisible 한 자리(서버 role ∨ 앱 관리자 · 모르면 «아님»).
    공개 범위일 뿐 접근통제 아님 — 저장본의 쿠폰은 누구나 열고 고친다(입구만 가린다) · 무료 이미지는 openFreeImageModal 첫 줄도 같은 판정으로 막는다. */
-/* 13579 — 툴바 «그리드(새)» = 관리자만(같은 술어 · 처음 «아님» = 숨김 → 서버 상태·앱 관리자 IPC 답 뒤 다시 잼)
-   shortcut: IPC 답 알림 사건이 없어 로드 뒤(바로·1.5초)·settings:ready 에 다시 잼 — 그보다 늦게 오면 숨김 그대로(좁은 쪽) · 늦게 오는 판이 보이면 그때 사건 하나 */
+/* 13579 풂(현빈 · 지디 261219) — 툴바 «그리드(새)» = 누구나(입구 술어 frameGridEntryOk · 관리자 판정 0) · index.html 의 display:none 은 이 문이 엶 */
 if (typeof window !== 'undefined') {
-  const _ngGate = () => _applyAdminEntryGate('fp-newgrid-btn', true);
+  const _ngGate = () => { const it = document.getElementById('fp-newgrid-btn'); if (it) it.style.display = (window.frameGridEntryOk?.() ?? true) ? '' : 'none'; };   // frame-grid.js 가 아직 안 올라왔으면 = 입구 술어 몸(늘 참)
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _ngGate); else _ngGate();
-  window.addEventListener('settings:ready', _ngGate); setTimeout(_ngGate, 1500);
-  window.addEventListener('admin:state', () => _applyAdminEntryGate('fp-newgrid-btn', false));   // ⑦ r1 L2 — 로그인·로그아웃·계정 바뀜 = 관리자 여부 바뀜 사건(settings-admin.js)
 }
 function _applyAdminEntryGate(id, pull) {
   const it = document.getElementById(id);
@@ -5874,6 +5929,22 @@ const FP_FIXED_POPUPS = ['#fp-plugin-panel'];
     window.syncFloatingPanelCenter = syncFloatingPanelCenter;   // 테스트/프로브용
   }
 }
+
+/* #328 ⓑ(지디 판) — 고른 블럭 손잡이가 하단 플로팅 바(#floating-panel) 밑에 깔리면 캔버스를 그만큼 올려 손잡이를 꺼낸다.
+   손잡이 그리기·자리 계산(overlay-handles.js)은 손 0 — 그 rect 만 읽는다. 자리는 다음 rAF 에 손잡이 루프가 따라 옮긴다.
+   shortcut: 캔버스가 더 못 내려가면(맨 끝) 그대로 깔림 — 그때 꼬리 여백(setCanvasTail)을 더할 것. */
+function revealHandlesAboveFloatingPanel(sel) {
+  const fp = document.getElementById('floating-panel'), w = document.getElementById('canvas-wrap');
+  if (!fp || !w || !fp.getClientRects().length) return;
+  const pr = fp.getBoundingClientRect();
+  let need = 0;
+  document.querySelectorAll(sel).forEach((h) => {
+    const r = h.getBoundingClientRect();
+    if (r.width && r.right > pr.left && r.left < pr.right && r.bottom > pr.top && r.top < pr.bottom) need = Math.max(need, r.bottom - pr.top + r.height);   // 손잡이 한 칸만큼 띄움
+  });
+  if (need) w.scrollTop += need;
+}
+window.revealHandlesAboveFloatingPanel = revealHandlesAboveFloatingPanel;
 
 /* ═══════════════════════════════════
    CENTER NOTCH BAR

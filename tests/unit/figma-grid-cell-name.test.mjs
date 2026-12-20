@@ -41,3 +41,11 @@ test('G2 [지킴] name 없는 프레임 = frame_<id> 그대로', () => {
   const names = frames(cmdsOf(HOST([cell('K1')])));
   assert.ok(names.includes('frame_H') && names.includes('frame_K1'), JSON.stringify(names));
 });
+/* 110(샤샤 리뷰 #10 · intel-탑-b-ngopen) — 칸 Clip content 켬(보내는 쪽 clip:true) = noClip 이어도 clipsContent 키 0(Figma 기본 자름) · 안 켠 칸 = false 그대로 */
+test('G3 ★켬 칸(noClip + clip:true) = clipsContent false 안 보냄 · [지킴] 안 켠 칸 = false', () => {
+  const on = { ...cell('K1', 'A•1') }; on.block = { ...on.block, clip: true };
+  const c = cmdsOf(HOST([on, cell('K2', 'A•2')])).filter((x) => x.cmd === 'create_frame');
+  const p = (n) => c.find((x) => x.params.name === n)?.params;
+  assert.equal(p('A•1')?.clipsContent, undefined, JSON.stringify(p('A•1')));
+  assert.equal(p('A•2')?.clipsContent, false, JSON.stringify(p('A•2')));
+});

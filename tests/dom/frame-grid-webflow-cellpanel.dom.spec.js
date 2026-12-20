@@ -75,7 +75,7 @@ test('C2 빈 칸 · 글 든 칸 · 합친 칸 = 칸 절 같은 자리 · 셋 다
 test('C3 [지킴] 합치기·풀기 단추 그대로 · 칸 절 안 숫자 칸 0', async ({ page }) => {
   const s = await scene(page); await pickCell(page, s.c[0]);
   const a = await cellSec(page);
-  expect(a.btns).toEqual(['오른쪽과 합치기', '아래와 합치기', '풀기']);
+  expect(a.btns).toEqual(['Merge right', 'Merge down', 'Unmerge']);   // #432 낱말만(옛 오른쪽과 합치기·아래와 합치기·풀기)
   expect(a.nums, 'span 숫자 칸 ⛔').toBe(0);
   expect(s.errs).toEqual([]);
 });

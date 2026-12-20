@@ -214,7 +214,7 @@ test('C4b 톤 속성 이름 — CSS 선택자와 JS 가 거는 dataset 이 «같
   assert.doesNotMatch(ajs, /name="[^"]*" id="asset-checker-tone-on"/, '에셋 체커 톤이 다시 라디오가 됐다');
   /* 프레임(FRAME-BG-CHECKER-OPTIONS-01) — 같은 글자 대조 · 라디오 name 이 섹션·에셋과 다르다 */
   const fjs = fs.readFileSync(path.join(ROOT, 'js', 'props', 'prop-frame.js'), 'utf8');
-  const fm = fjs.match(/ss\.dataset\.([A-Za-z0-9]+)\s*=\s*'dark'/);
+  const fm = fjs.match(/\b[A-Za-z_]\w*\.dataset\.([A-Za-z0-9]+)\s*=\s*'dark'/);   // #280 — 켜는 줄이 대상 칸 돌기(t.dataset.… = 'dark')로 바뀜 · 뜻 그대로 · 변수 이름만 넓힘
   assert.ok(fm, "js/props/prop-frame.js 에 ss.dataset.<이름> = 'dark' 가 없다 — 프레임 켜는 문이 사라졌다");
   assert.equal(`.frame-block[data-${fm[1].replace(/[A-Z]/g, c => '-' + c.toLowerCase())}="dark"]`, FRAME_TONE_SEL);
   assert.ok(stripCss(fs.readFileSync(path.join(ROOT, TOKEN_HOME), 'utf8')).includes(FRAME_TONE_SEL), '정본 CSS 에 프레임 톤 선택자가 없다');
