@@ -2276,7 +2276,7 @@ function _pastePickedFrames(t) {
     const inFree = !!el.parentElement?.closest('.frame-block[data-free-layout]');
     if (inFree && (targetSec || into)) {
       if (first) toAbs(el, (parseInt(first.style.left) || 0) + item.at[0] - firstItem.at[0], (parseInt(first.style.top) || 0) + item.at[1] - firstItem.at[1]);
-      else { toAbs(el, parseInt(el.style.left) || 0, parseInt(el.style.top) || 0); if (item.absAt) _stepPastedFreeChild(el); }   // 첫째 자리는 넣는 문이 정했다(단건과 같다)
+      else { toAbs(el, parseInt(el.style.left) || 0, parseInt(el.style.top) || 0); if (item.absAt && clipboard.hasFrame !== false) _stepPastedFreeChild(el); }   // #414 — 블럭만 묶음 = 계단 0(원 자리 · 단건 #300 과 같음)   // 첫째 자리는 넣는 문이 정했다(단건과 같다)
     } else if (inFree && item.absAt) {
       const d = clipboard.hasFrame === false ? 0 : 20;   // #414 — 블럭만 묶음 = 원 자리(+0) · 프레임 낀 묶음·옛 클립보드 = +20
       toAbs(el, item.absAt[0] + d, item.absAt[1] + d);
