@@ -31,9 +31,9 @@ async function scene(page) {
 }
 const frameSel = (page, id) => page.evaluate((i) => { const f = document.getElementById(i); window.deselectAll(); f.classList.add('selected'); window._activeFrame = f; window.showFrameProperties(f); window.hideFrameHandles?.(); window.showFrameHandles?.(f); }, id);
 const zoomTo = async (page, z) => { await page.evaluate((z) => window.applyZoom(z), z); await waitZoomSettled(page, z); await page.evaluate(() => document.getElementById('f423').scrollIntoView({ block: 'center' })); await raf(page); };
-/* 프레임 바: position:fixed(화면 px) · ::after = 가운데(top 50% · translate −50%) */
+/* 프레임 바: position:fixed(화면 px) · ::after = 가운데(top 50% · translate −50%) · ★자 갈음(f7 a57b0e402 · 띠 최소 8 = 투명 border-bottom): ::after 가운데 = border 뺀 높이의 반 */
 const frameGeo = (page) => page.evaluate(() => { const f = document.getElementById('f423'), bar = document.querySelector('#ss-handles-overlay .ss-stack-bar.ss-sel'); if (!bar || !bar.getClientRects().length) return null;
-  const r = bar.getBoundingClientRect(), a = getComputedStyle(bar, '::after'), h = parseFloat(a.height), cy = r.top + r.height / 2, fb = f.getBoundingClientRect().bottom;
+  const r = bar.getBoundingClientRect(), a = getComputedStyle(bar, '::after'), h = parseFloat(a.height), cy = r.top + (r.height - (parseFloat(getComputedStyle(bar).borderBottomWidth) || 0)) / 2, fb = f.getBoundingClientRect().bottom;
   return { frameBottom: +fb.toFixed(2), lookTop: +(cy - h / 2).toFixed(2), lookH: h, gap: +((cy - h / 2) - fb).toFixed(2) }; });
 /* 섹션 막대: 섹션 안(배율 받음) · ::after bottom 값 × 배율 */
 const secGeo = (page) => page.evaluate(() => { const s = document.getElementById('s423'), hd = s.querySelector(':scope > .section-bottom-handle'); if (!hd || !hd.getClientRects().length) return null;
