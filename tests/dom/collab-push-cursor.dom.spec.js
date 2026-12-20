@@ -51,11 +51,11 @@ test('S1 상대가 먼저 올린 패치를 내 push 뒤에도 받는다', async 
     await window.__save();
     const afterPush = window.collabSync.status().seq;
     await window.collabSync.tick();
-    return { cursor, afterPush, got: document.getElementById('secB')?.textContent, lastPull: window.__pulls.at(-1), status: window.collabSync.status().seq, server: window.__server };
+    return { cursor, afterPush, got: document.querySelector('#secB .section-inner')?.textContent, lastPull: window.__pulls.at(-1), status: window.collabSync.status().seq, server: window.__server };
   });
   expect(r.afterPush, 'push 답이 커서를 넘겼다').toBe(r.cursor);
   expect(r.lastPull).toBe(r.cursor);
-  expect(r.got, '안 받은 상대 패치를 놓쳤다').toBe('상대글');
+  expect(r.got, '안 받은 상대 패치를 놓쳤다').toBe('상대글');   /* ★기대 바뀜(#433 · f4 261220): 받은 섹션엔 편집기 툴바(✨ 등)가 다시 심긴다(#324) → 글은 .section-inner 로 잰다 · 뜻 = 받은 글 그대로 */
   expect(r.status, 'pull 뒤엔 서버까지 온다').toBe(r.server);
 });
 

@@ -75,7 +75,7 @@ for (const [name, scene] of KINDS) {
     expect({ sec: r.sec, hLabel: r.hLabel, cellAlignLabels: r.cellAlignLabels }, JSON.stringify(r)).toEqual({ sec: ['content', 'layout'], hLabel: 'Alignment', cellAlignLabels: 0 });
     expect(r.scope, '묶음 범위 — 가로 col · 세로 block').toEqual(['col', 'block']);
     expect(r.title[0], '가로 묶음 title').toMatch(/Horizontal alignment.*all columns/);
-    expect(r.title[1], '세로 묶음 title').toMatch(/세로.*블록/);
+    expect(r.title[1], '세로 묶음 title').toMatch(/Vertical align.*block/);   // ★낡음 갈음(f3 감사 261219) — c36ed65dc 공용 P13 낱말 영어(«세로 정렬 · 블록» → «Vertical align · block») · 뜻 같음 · 옛 /세로.*블록/
     expect(errs).toEqual([]);
   });
 }
@@ -147,7 +147,7 @@ for (const [name, scene] of KINDS) {
       await page.selectOption('#grd-target', t); await expect(page.locator('#grd-target')).toHaveValue(t); await rpTab(page, 'design');
       await expect(page.locator('#panel-right [data-float-align-row="child"]'), `[전제] ${t} 자식 모드 줄 그대로 보임`).toBeVisible();
       const b1 = await blocked(page);
-      expect(b1.length, `[전제] 잰 칸 수(자식 6 · 토글 2 · 사슬 1) ${b1}`).toBe(9);
+      expect(b1.length, `[전제] 잰 칸 수(자식 6 · 토글 1 · 사슬 1 · #302 뜻 바뀜: 옛 토글 2 = 9) ${b1}`).toBe(8);
       expect(b1.filter((x) => !x.endsWith('막힘')), `★${name} 대상 ${t} 자식 모드 = 다 막힘(disabled/aria-disabled + title)`).toEqual([]);
       const v0 = await vOf(page);
       await mouseAt(page, '#panel-right [data-float-align-row="child"] [data-float-align="b"]');
@@ -155,7 +155,7 @@ for (const [name, scene] of KINDS) {
       /* ② 나 모드 — 새 장면 */
       await scene(page); expect(await pickLine(page), '[전제] 글자 줄을 골랐다(②)').toBe(true);
       await page.selectOption('#grd-target', t); await expect(page.locator('#grd-target')).toHaveValue(t); await rpTab(page, 'design');
-      await expect(page.locator('#panel-right [data-align-target-v="self"]'), `[전제] ${t} 나 모드 토글 있음`).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.locator('#panel-right [data-align-target-v="child"]'), `[전제] ${t} 나 모드 = 토글 끔(#302 뜻 바뀜 · 옛 = self 켜짐)`).toHaveAttribute('aria-pressed', 'false');
       const w0 = await vOf(page);
       await mouseAt(page, '#panel-right [data-align-target-v="child"]');
       expect(await page.locator('#panel-right [data-float-align-row="child"]').count(), `★${name} 대상 ${t} 나 모드 토글 «자식» 눌러도 줄 안 바뀜`).toBe(0);

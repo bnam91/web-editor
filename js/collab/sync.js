@@ -596,7 +596,7 @@
       const pkey = p.pageId + '::' + p.sectionId, pmine = _lastPushedSeq[pkey], ppseq = Number.isFinite(+p.seq) ? +p.seq : null;
       if (target && pmine != null && ppseq != null && ppseq <= pmine) {
         _conflicts.set(pkey, { mode: 'kept', key: pkey, pageId: p.pageId, sectionId: p.sectionId,
-          mineHtml: target.outerHTML, theirsHtml: p.html, theirs: { actorId: p.actorId, email: p.actorEmail || '', seq: ppseq } });
+          mineHtml: window.serializeSectionClone(target), theirsHtml: p.html, theirs: { actorId: p.actorId, email: p.actorEmail || '', seq: ppseq } });
         emit({ type: 'conflict_kept', key: pkey, sectionId: p.sectionId, theirsSeq: ppseq, mineSeq: pmine });
         return 'kept';
       }
@@ -632,7 +632,7 @@
     if (el && mine != null && pseq != null && pseq <= mine) {
       _deferred.delete(p.sectionId);
       _conflicts.set(ckey, { mode: 'kept', key: ckey, pageId: p.pageId, sectionId: p.sectionId,
-        mineHtml: el.outerHTML, theirsHtml: p.html, theirs: { actorId: p.actorId, email: p.actorEmail || '', seq: pseq } });
+        mineHtml: window.serializeSectionClone(el), theirsHtml: p.html, theirs: { actorId: p.actorId, email: p.actorEmail || '', seq: pseq } });
       emit({ type: 'conflict_kept', key: ckey, sectionId: p.sectionId, theirsSeq: pseq, mineSeq: mine });
       return 'kept';
     }
@@ -641,7 +641,7 @@
     /* 리뷰 2 #3(옛 결함) — 내 push 가 실패·천장 초과로 못 올라간 판(_localSnap ≠ _sent)이 덮이면 토스트만 나고 되살릴 판이 없었다 ⇒ 그 판도 남긴다 */
     /* 리뷰 3 — _localSnap 이 «받은 패치가 덮은 판»이면(연달아 두 상대 패치) 내 못 올라간 글이 아니다 — 거짓 replaced(되살리기로 상대 새 글을 되돌림)를 막는다 */
     const unpushedMine = !!(_localSnap[ckey] && _localSnap[ckey] !== _sent[ckey] && _localSnap[ckey] !== p.hash && _localSnap[ckey] !== (_replaced[ckey] && _replaced[ckey].h));
-    const replacedMine = (el && ((mine != null && Number.isFinite(+p.baseSeq) && +p.baseSeq < mine) || saveFailed || unpushedMine)) ? el.outerHTML : null;
+    const replacedMine = (el && ((mine != null && Number.isFinite(+p.baseSeq) && +p.baseSeq < mine) || saveFailed || unpushedMine)) ? window.serializeSectionClone(el) : null;   // 433 — 내 판 사본 = 저장·보냄과 같은 공용 정리(툴바·onclick 0)
 
     /* ⚠️★덮어쓰기 경고 — 이쪽이 더 위험한 쪽이다.
      *   충돌을 «올린 사람»은 서버 응답으로 알게 되지만, «덮이는 사람»은 자기 화면의 글이

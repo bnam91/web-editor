@@ -123,10 +123,12 @@ function renderGradientBlock(block, hint) {
   }
 
   // absolute floating overlay — 블록 자체는 배경 없음 (선택 outline + 핸들을 유지하기 위해)
+  const _flz = block.style.getPropertyValue('--flz');   // #297 ③ — 층 값(overlay-float applySectionLayers)은 cssText 통째 대입에 안 지워짐(⇧⌘Z·끌기 다시 그리기)
   block.style.cssText = `position:absolute;left:${x}px;top:${y}px;`
     + `width:${width}px;height:${height}px;`
     + `user-select:none;cursor:move;z-index:2;pointer-events:auto;`
     + `box-sizing:border-box;`;
+  if (_flz) block.style.setProperty('--flz', _flz);
 
   // 그라데이션 fill은 별도 inner div에 적용 — 섹션 박스로 클리핑 가능하게 분리
   let gradFill = block.querySelector(':scope > .grad-fill');

@@ -159,6 +159,7 @@ test('LC6 shape 별 갯수·간격 = 블럭 슬롯 숫자 + 간격 슬롯(옛 id
   expect(o).toEqual({ sl: [false, false], count: true, gap: true, scrub: [true, true] });
   await rpTabFor(page, '#shape-star-rating-toggle', 'component');   // ★f4 켬 13590
   await page.click('#shape-star-rating-toggle');
-  await expect.poll(() => page.evaluate(() => document.getElementById('shape-star-count-num')?.disabled)).toBe(true);
+  /* ★기대 바뀜(#176 · s0fill 6f21badfd · 뜻 바뀜): 평점 켬 = 갯수 칸 잠김 꼴 native disabled → readonly + aria-disabled(setFieldOff) */
+  await expect.poll(() => page.evaluate(() => { const e = document.getElementById('shape-star-count-num'); return !!e && e.readOnly && e.getAttribute('aria-disabled') === 'true'; })).toBe(true);
   expect(errs).toEqual([]);
 });

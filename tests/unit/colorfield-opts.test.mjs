@@ -61,7 +61,7 @@ const CELLS = [
   ['C5 grid 구분선 색', G, /colorFieldHTML\(\{ idPrefix: 'grd-divider'/],
   ['C6 grid 알약 배경', G, /colorFieldHTML\(\{ idPrefix: 'grd-badge'/],
   ['C7 text 태그 배경', code('props/prop-text.js'), /colorFieldHTML\(\{ idPrefix: 'label-bg', [^\n]*alpha: false/],
-  ['C8 section 글 색', code('props/prop-section.js'), /colorFieldHTML\(\{ idPrefix: `sec-txt-\$\{t\}`, ids: \{ color: `sec-txt-\$\{t\}` \}[^\n]*alpha: false/],
+  ['C8 section 글 색', code('props/text-selection-colors.js'), /colorFieldHTML\(\{ idPrefix: `\$\{prefix\}-\$\{t\}`, ids: \{ color: `\$\{prefix\}-\$\{t\}` \}[^\n]*alpha: false/],   // #421 ② 섹션 글 색 줄 = 공용 도우미(섹션 'sec-txt' · 그룹 'grp-txt')
 ];
 for (const [name, s, re] of CELLS) test(`${name} = 부품(옛 id)`, () => assert.match(s, re));
 

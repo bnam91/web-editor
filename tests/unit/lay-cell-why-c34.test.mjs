@@ -85,6 +85,7 @@ test('W2 why 없음 = 바탕 1bc0f0c98 와 바이트 같음', { skip: !BASE && '
   const s1n = (h) => h.replace(/ (?:·|—) (?:drag to change|좌우로 끌면 바뀐다)"/g, ' §DRAG"').replace(/(title|aria-label)="(?:Padding|Horizontal padding|Vertical padding|Left padding|Right padding|Top padding|Bottom padding|[LRTB]|layout-pad-[a-z]+)( §DRAG)?"/g, '$1="§PAD$2"').replace(/title="(?:Horizontal padding|Vertical padding) — /g, 'title="');   // ★기대 바뀜(S1-add · 지디 실클릭 ①②): 끌기 title «X · drag to change» 한 꼴 · 패딩 칸 이름 Horizontal/Vertical padding(옛 칸 키 샘 걷음) — 그 값만 두 쪽 같은 자리표로 접고 그 밖 바이트 같음
   for (const o of PAD) assert.equal(s1n(back(p13back(NOW.layoutPadSlotHTML(o)))), s1n(BASE.layoutPadSlotHTML(o).replace(/<span>Padding<\/span>/g, '<span></span>')), JSON.stringify(o));
   const hugBack = (h) => h.replace(/ readonly aria-disabled="true" title="높이는 내용이 정해요\(Hug\) — 비율 사슬 막힘"/g, ' disabled title="높이는 내용이 정해요(Hug) — 비율 사슬 막힘"');   // ★기대 바뀜(S1 덧 · DISABLED-TEXT-INPUT-TO-ARIA-01): Hug 칸 = readonly + aria-disabled · 그 한 자리만 되돌리면 바탕 바이트
-  for (const o of SIZE) assert.equal(s1n(hugBack(p13back(NOW.layoutSizeRowHTML(o)))), s1n(BASE.layoutSizeRowHTML(o)), o.prefix);
+  const noMaxUndef = (h) => h.replace(/ max="undefined"/g, '');   // ★기대 바뀜(#294 · f4 빨 db8009bf9): max 없는 칸 = max 속성 없음(바탕의 «undefined» 글자만 걷어 견줌)
+  for (const o of SIZE) assert.equal(s1n(hugBack(p13back(NOW.layoutSizeRowHTML(o)))), s1n(noMaxUndef(BASE.layoutSizeRowHTML(o))), o.prefix);
   for (const o of GAP) assert.equal(s1n(p13back(NOW.layoutGapSlotHTML(o))), s1n(BASE.layoutGapSlotHTML(o)), JSON.stringify(o));
 });

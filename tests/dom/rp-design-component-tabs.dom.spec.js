@@ -1,7 +1,7 @@
 /* rp-design-component-tabs.dom.spec.js — 우측 패널 Design / Component 탭 틀(STD-SECTION-SHARED-PARTS-01 ② · 지디 12455 · 꼴 = 시안 a1828b8 #comptab).
  * ★고친 자리 = js/props/_panel-frame.js renderPanel → mountPanelTabs(모든 블럭 패널이 renderPanel 을 탄다).
  *   T1 패널에 탭 둘(Design · Component · role=tab) — 블럭 이름표(.prop-block-label) 바로 아래 · 처음 = Design
- *   T2 Component 칸 0 블럭(다각형) = Component 탭 흐림 · disabled · aria-disabled · title «이 블럭은 Component 칸이 없어요» · 몸통 글 0
+ *   T2 Component 칸 0 블럭(화살표 · #259 뒤 다각형 = Offset Path 있음) = Component 탭 흐림 · disabled · aria-disabled · title «이 블럭은 Component 칸이 없어요» · 몸통 글 0
  *   T3 탭 바꿔도 문서 불변(캔버스 HTML · localStorage 같음) · Component = Design 절 안 보임 · Design 으로 돌아오면 그대로
  *   T4 블럭 바꾸면 Design · 같은 블럭 다시 그리면 고른 탭 유지(저장 0 · UI 만)
  *   T5 Design = 탭 넣기 전 패널 그대로 — 그린 바로 뒤 기록 = 탭 줄 넣기 하나뿐(Component 몸은 고를 때만) · 끝 절 :last-child 그대로 · Design 일 때 패널 속성 0
@@ -21,7 +21,7 @@ async function scene(page) {
     const S = document.getElementById('sS');
     window.selectSection(S); window.addTextBlock('h1');
     window.selectSection(S); window.addTextBlock('body');
-    window.selectSection(S); window.addShapeBlock('polygon');
+    window.selectSection(S); window.addShapeBlock('arrow');   // ★기대 바뀜(#259 뜻 바뀜 · 5b470d661) — 다각형·별에 Offset Path(special = Component 절)가 열려 다각형은 «Component 칸 0 블럭» 아님 → 칸 0 인 화살표로 갈음(T2 전제 단언)
     const tb = [...S.querySelectorAll('.text-block')]; tb[0].id = 'tA'; tb[1].id = 'tB';
     [...S.querySelectorAll('.shape-block')].pop().id = 'sP';
     window.deselectAll?.();
@@ -58,6 +58,12 @@ test('T1 탭 둘 · 이름표 아래 · 처음 Design', async ({ page }) => {
 test('T2 Component 칸 0 블럭 = 흐림 · disabled · title · 몸통 글 0', async ({ page }) => {
   const errs = await scene(page);
   await show(page, 'sP');
+  const pre = await page.evaluate(() => {   // 전제: sP = Component 절 0 블럭(#259 뒤 다각형 아님 · 5b470d661)
+    const p = document.querySelector('#panel-right .panel-body');
+    const isComp = (k) => (k === 'content' || k === 'kind' || k.startsWith('special:')) && k !== 'special:GIF' && k !== 'special:Layout Guide';
+    return { shape: document.getElementById('sP').dataset.shape || document.getElementById('sP').getAttribute('data-shape-type') || '', comp: [...p.querySelectorAll('.prop-section[data-sec-state]')].filter((s) => isComp(s.getAttribute('data-sec-state') || '')).length };
+  });
+  expect(pre.comp, `전제: sP(${pre.shape}) Component 절 0`).toBe(0);
   const r = await tabsOf(page);
   expect(r.component.dis).toBe(true);
   expect(r.component.adis).toBe('true');

@@ -2,7 +2,7 @@
  * ⌘·⇧ 클릭 · 선택상자 · ⌘Z 한 걸음 · 저장 왕복 · 섹션 넘기 · 섞인 선택(흐름 블럭은 좌표가 없어 제자리).
  * 음성: 하나만 고름 · 안 골라진 것을 끌면 옛 선택은 풀리고 그것만 움직임. 진짜 마우스 · 고정 대기 0. */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 const { expectOneUndoStep } = require('./_history-step.js');
 
 const SEC = (id, n) => `<div class="section-block" id="${id}" data-section="${n}" data-name="${id}" data-bg="#fff" style="background:#fff;">
@@ -28,8 +28,10 @@ const pos = (page, ids = ['m1', 'm2', 'm3']) => page.evaluate((ids) => Object.fr
   return [i, { x: +e.dataset.x, y: +e.dataset.y, left: parseInt(e.style.left), top: parseInt(e.style.top), sec: e.parentElement.id, sx: Math.round(r.left), sy: Math.round(r.top) }]; })), ids);
 const sel = (page) => page.evaluate(() => [...document.querySelectorAll('#canvas .selected')].filter(e => !e.classList.contains('section-block')).map(e => e.id).sort());
 const center = (page, id) => page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id);
-async function clickOn(page, id, mod) { const [x, y] = await center(page, id); if (mod) await page.keyboard.down(mod); await page.mouse.click(x, y); if (mod) await page.keyboard.up(mod); }
-async function drag(page, id, dx, dy) { const [x, y] = await center(page, id); await page.mouse.move(x, y); await page.mouse.down();
+// #39 누름 자리 = waitStableRect(center) · 끌기는 가운데 맞추기 없이 멈춤만(끌기 앞뒤 pos() 의 화면 sx/sy·tbsA 화면 자리를 견주므로 스크롤하면 안 된다)
+const at = async (page, id, center) => { const r = await waitStableRect(page, `[id="${id}"]`, { center }); return [r.cx, r.cy]; };
+async function clickOn(page, id, mod) { const [x, y] = await at(page, id, true); if (mod) await page.keyboard.down(mod); await page.mouse.click(x, y); if (mod) await page.keyboard.up(mod); }
+async function drag(page, id, dx, dy) { const [x, y] = await at(page, id, false); await page.mouse.move(x, y); await page.mouse.down();
   for (let s = 1; s <= 6; s++) await page.mouse.move(x + dx * s / 6, y + dy * s / 6); await page.mouse.up(); }
 const moved = (a, b, id) => [b[id].x - a[id].x, b[id].y - a[id].y];
 

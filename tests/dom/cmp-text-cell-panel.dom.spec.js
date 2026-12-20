@@ -50,20 +50,23 @@ const model = (page) => page.evaluate(`window.getComparisonCols(${blk}.dataset)`
 const count = (page, sel) => page.evaluate((s) => document.querySelectorAll(s).length, sel);
 
 async function at(page, sel) {
-  const rc = await waitStableRect(page, sel);
-  const hit = await page.evaluate(([x, y, s]) => {
-    const e = document.elementFromPoint(x, y); const want = document.querySelector(s);
-    return !!(e && want && (e === want || want.contains(e)));
-  }, [rc.cx, rc.cy, sel]);
-  expect(hit, `전제 — (${rc.cx},${rc.cy}) 가 ${sel} 위다`).toBe(true);
+  /* 흔들림 굳힘(지디 · 탑 261220 · f3 TRIAGE e7104 L4) — 한 번 재고 «가림» 단언하던 것 → 누르는 점 임자 = 그 요소가 «될 때까지» 기다림(조건) · 단언 뜻 그대로 */
+  let rc = null;
+  await expect.poll(async () => {
+    rc = await waitStableRect(page, sel);
+    return page.evaluate(([x, y, s]) => {
+      const e = document.elementFromPoint(x, y); const want = document.querySelector(s);
+      return !!(e && want && (e === want || want.contains(e)));
+    }, [rc.cx, rc.cy, sel]);
+  }, { message: `전제 — 누르는 점이 ${sel} 위다` }).toBe(true);
   return rc;
 }
 async function pickCell(page, c, r) {
   const p = await at(page, cellSel(c, r));
   await page.mouse.click(p.cx, p.cy);
-  await page.waitForFunction(() => document.getElementById(window.__bid).classList.contains('selected'), null, { timeout: 3000 });
+  await expect.poll(() => page.evaluate(() => document.getElementById(window.__bid).classList.contains('selected'))).toBe(true);
   await page.mouse.click(p.cx, p.cy);
-  await page.waitForFunction(() => !!document.getElementById('grd-line-add-kind') || document.querySelectorAll('.cmp-cell-selected').length > 0, null, { timeout: 3000 });
+  await expect.poll(() => page.evaluate(() => !!document.getElementById('grd-line-add-kind') || document.querySelectorAll('.cmp-cell-selected').length > 0)).toBe(true);
 }
 
 /* ★t4-06 — 옛 A1(textarea 로 고침)을 캔버스로 옮겼다.
@@ -122,7 +125,7 @@ test('A2 블럭만 고른 상태(클릭1) → #cmp-text-section 0 · 글자 입�
   const errs = await setup(page);
   const p = await at(page, cellSel(0, 1));
   await page.mouse.click(p.cx, p.cy);
-  await page.waitForFunction(() => document.getElementById(window.__bid).classList.contains('selected'), null, { timeout: 3000 });
+  await expect.poll(() => page.evaluate(() => document.getElementById(window.__bid).classList.contains('selected'))).toBe(true);
   expect(await count(page, '#cmp-text-section'), '클릭1 — 절 없음').toBe(0);
   expect(await count(page, '.cmp-row-input'), '글자 입력칸 0').toBe(0);
   expect(await count(page, '.cmp-col-title'), '제목 입력칸 0').toBe(0);

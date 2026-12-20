@@ -246,7 +246,7 @@ test('K4 패널 — Image 절 아래 블러 절 · 슬라이더 → 모델 · un
   expect(p.imgSec, '그림 고르기는 Content 절').toBe('content');
   expect(p.redSec, '블러는 Appearance 절').toBe('appearance');
   expect(p.nested, '옛 절 껍데기(prop-section·제목)가 남았다 — 절 안에 절').toBe(0);
-  expect(p.label).toBe('블러');
+  expect(p.label).toBe('Blur');
   expect(p.range).toEqual(['range', '0', '100']);
   expect(p.inlineStyles, '인라인 style 이 생겼다(디자인시스템)').toBe(0);
   await page.evaluate(() => window.pushHistory?.('K4 기준'));

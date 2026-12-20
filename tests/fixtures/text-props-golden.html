@@ -15,16 +15,10 @@
       </div>
       <div class="prop-section prop-kind-band" data-sec="kind" data-sec-state="kind" data-title="Type" data-order="text" id="type-section">
       <div class="prop-sec-body" id="type-section-body">
-      <div class="prop-type-group" id="txt-kind-group">
-        <button class="prop-type-btn " data-cls="tb-h1">H1</button>
-        <button class="prop-type-btn " data-cls="tb-h2">H2</button>
-        <button class="prop-type-btn " data-cls="tb-h3">H3</button>
-        <button class="prop-type-btn active" data-cls="tb-body">Body</button>
-        <button class="prop-type-btn " data-cls="tb-caption">Cap</button>
-        <button class="prop-type-btn " data-cls="tb-bullet">Bullet</button>
-        <button class="prop-type-btn " data-cls="tb-label">Label</button>
-        <!-- ★117 — 바꿀 수 없는 종류 disabled 넷(Tags·Icon·Bubble·Liner) 걷음(FigCraft :556) · «Quote» = 머리 이름 메뉴로(시안 22) · 띠 = 글 타입만 -->
-      </div>
+      
+      <div class="prop-row"><span class="prop-label">Text style</span>
+        <div class="ui-kind-select" id="txt-kind-group"><select class="prop-select" id="txt-kind" aria-label="Text style"><option value="tb-h1">H1</option><option value="tb-h2">H2</option><option value="tb-h3">H3</option><option value="tb-body" selected>Body</option><option value="tb-caption">Cap</option><option value="tb-bullet">Bullet</option><option value="tb-label">Label</option></select></div>
+      </div>   <!-- #364 — 8910 06·11 kindRow = 공용 select 줄(옛 칩 7) · 바꿀 수 없는 종류·Quote = 머리 이름 메뉴(★117) -->
       <div id="txt-label-padx-wrap" data-own="kind" style="display:none">   <!-- data-own: 칸 낱말 pad 라 padding 으로 읽힘 → 12768 Component(Kind) 자리 -->
       
       <div class="ui-layout" data-part="layout">
@@ -67,8 +61,8 @@
       <div class="prop-section prop-sec-part" data-sec="size" data-sec-state="size" data-title="Size" data-std-form="" data-order="text" id="psec-size">
       <div class="prop-sec-body" id="psec-size-body">
       <div class="ui-layout" data-part="layout" data-std-form="">
-        <div class="ui-s2-main prop-row"><div class="ui-s2-cell"><span>Dimensions</span><div class="prop-icon-input" data-part="number" data-field="layout-w"><span class="prop-xy-label ui-app-scrub" id="txt-width-number-scrub" title="Dimensions · drag to change"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 6h9M3 4 1.5 6 3 8M9 4l1.5 2L9 8"/></svg></span><input type="number" class="prop-number" id="txt-width-number" min="80" max="860" step="1" value="300" aria-label="Width"></div></div><div class="ui-s2-cell"><span></span><div class="prop-icon-input" data-part="number" data-field="layout-h"><span class="prop-xy-label ui-app-scrub" id="txt-height-number-scrub" title="layout-h · drag to change"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 1.5v9M4 3 6 1.5 8 3M4 9l2 1.5L8 9"/></svg></span><input type="number" class="prop-number" id="txt-height-number" min="0" max="undefined" step="1" value="" placeholder="Hug" data-empty="invalid" readonly aria-disabled="true" title="높이는 내용이 정해요(Hug) — 비율 사슬 막힘" aria-label="Height"></div></div>
-          <button type="button" class="prop-chain-btn" id="txt-ratio" data-part="end-slot" aria-pressed="false" aria-disabled="true" aria-label="높이는 내용이 정해요(Hug) — 비율 사슬 막힘" title="높이는 내용이 정해요(Hug) — 비율 사슬 막힘"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7 7 5M4.2 5.6 3 6.8a1.7 1.7 0 0 0 2.4 2.4L6.6 8M7.8 6.4 9 5.2A1.7 1.7 0 0 0 6.6 2.8L5.4 4"/></svg></button>
+        <div class="ui-s2-main prop-row"><div class="ui-s2-cell"><span>Dimensions</span><div class="prop-icon-input" data-part="number" data-field="layout-w"><span class="prop-xy-label ui-app-scrub" id="txt-width-number-scrub" title="Dimensions · drag to change"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 6h9M3 4 1.5 6 3 8M9 4l1.5 2L9 8"/></svg></span><input type="number" class="prop-number" id="txt-width-number" min="80" max="860" step="1" value="300" aria-label="Width"></div></div><div class="ui-s2-cell"><span></span><div class="prop-icon-input" data-part="number" data-field="layout-h"><span class="prop-xy-label ui-app-scrub" id="txt-height-number-scrub" title="layout-h · drag to change"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 1.5v9M4 3 6 1.5 8 3M4 9l2 1.5L8 9"/></svg></span><input type="number" class="prop-number" id="txt-height-number" min="0" step="1" value="" placeholder="Hug" data-empty="invalid" readonly aria-disabled="true" title="높이는 내용이 정해요(Hug) — 비율 사슬 막힘" aria-label="Height"></div></div>
+          <button type="button" class="prop-chain-btn" id="txt-ratio" data-part="end-slot" aria-pressed="false" aria-label="Hug contents" title="Hug contents"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7 7 5M4.2 5.6 3 6.8a1.7 1.7 0 0 0 2.4 2.4L6.6 8M7.8 6.4 9 5.2A1.7 1.7 0 0 0 6.6 2.8L5.4 4"/></svg></button>
         </div>
       </div>
       </div>
@@ -133,7 +127,7 @@
           <svg width="10" height="6" viewBox="0 0 10 6" fill="none" style="flex-shrink:0"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>
         </button>
         <div class="font-picker-dropdown" id="txt-font-dropdown" style="display:none">
-          <input class="font-picker-search" id="txt-font-search" type="text" placeholder="폰트 검색..." autocomplete="off" spellcheck="false">
+          <input class="font-picker-search" id="txt-font-search" type="text" placeholder="Search fonts…" autocomplete="off" spellcheck="false">
           <div class="font-picker-list" id="txt-font-list"></div>
           <button class="font-picker-noonnu" id="txt-font-noonnu" type="button">🔗 눈누에서 폰트 더 받기</button>
         </div>

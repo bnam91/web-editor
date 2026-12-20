@@ -8,7 +8,7 @@
  * 양성대조: _patches/t13d-03-CTL.patch(alt-click-layer-select.js 의 복제 갈래 걷음 · 종전 = 바로 드릴) → D1·D2·D3 빨강 · D4 초록.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
@@ -47,9 +47,11 @@ async function scene(page) {
   return errs;
 }
 const mid = (page, sel) => page.evaluate((s) => { const q = document.querySelector(s).getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; }, sel);
+// #39 누름 자리 = waitStableRect(center) · ⌥끌기는 가운데 맞추기 없이 멈춤만(absCase 가 끌기 앞뒤 snap 화면 x/y 를 견주므로 스크롤하면 안 된다)
+const at = async (page, sel, center) => { const r = await waitStableRect(page, sel, { center }); return [r.cx, r.cy]; };
 /* 고르고(⌥ 없이 · 프레임 안 글자는 두 번 눌러 들어가 고름 = 사람 길) → ⌥ 누른 채 진짜 마우스로 (dx, dy) */
 async function altDrag(page, sel, dx, dy, { dbl = false } = {}) {
-  const [x, y] = await mid(page, sel);
+  const [x, y] = await at(page, sel, false);
   if (dbl) await page.mouse.dblclick(x, y); else await page.mouse.click(x, y); await raf(page);
   expect(await page.evaluate((s) => !!document.querySelector(s.replace(/ \.text-block$/, '') + ' .text-block.selected'), sel), `[전제] ${sel} 를 골랐다`).toBe(true);
   await page.keyboard.down('Alt');
@@ -108,7 +110,7 @@ test('D3 흐름 글자 ⌥끌어 둘째 아래로 → 제자리에 하나 남고
 test('D4 ⌥ 누르고 안 움직이고 놓으면 복제 없음(종전 드릴)', async ({ page }) => {
   const errs = await scene(page);
   const n0 = await page.evaluate(() => document.querySelectorAll('#canvas .frame-block[data-text-frame]').length);
-  const [x, y] = await mid(page, '#tfF .text-block');
+  const [x, y] = await at(page, '#tfF .text-block', true);
   await page.mouse.dblclick(x, y); await raf(page);
   expect(await page.evaluate(() => !!document.querySelector('#tfF .text-block.selected')), '[전제] 프레임 안 글자를 골랐다').toBe(true);
   await page.keyboard.down('Alt'); await page.mouse.click(x, y); await page.keyboard.up('Alt'); await raf(page);

@@ -106,6 +106,8 @@ test('L3 재생 중 블럭 클릭 → 골라짐 · 선택 테두리가 덮개 �
   const g3 = await geo(page);   // 누르기 직전에 다시 잰다(재생 시작·선택 해제 사이 캔버스가 움직였을 수 있다)
   await page.mouse.click(g3.cx, g3.cy);
   await expect.poll(() => page.evaluate(() => window.__tb.classList.contains('selected')), { message: `★재생 중 클릭으로 블럭이 안 골라진다 — 누른 곳 ${g3.cx.toFixed(1)},${g3.cy.toFixed(1)}` }).toBe(true);
+  /* #290 — 선택 테두리는 MO → 다음 rAF 에 집합을 다시 잡는다(selection-overlay.js _frame · 대상 = 글 래퍼 text-frame) · .selected 직후 같은 틱에 재면 targets 0(홀로 ×20 17 빨) ⇒ 그려질 때까지 기다림 */
+  await expect.poll(() => page.evaluate(() => (window.__selOverlay?.targets() || []).length), { message: '[전제] 선택 테두리 대상이 잡힘(다음 rAF)' }).toBeGreaterThan(0);
   const order = await page.evaluate(([x, y]) => {
     const cv = document.getElementById('anim-canvas-play'), ov = document.getElementById('ss-handles-overlay');
     const k1 = cv.style.pointerEvents, k2 = ov.style.pointerEvents;

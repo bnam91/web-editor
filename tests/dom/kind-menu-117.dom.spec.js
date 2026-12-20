@@ -40,8 +40,8 @@ test('117 K1 텍스트 — 머리 이름 메뉴 = Text ✓ · Quote · 띠의 Qu
   expect(items, '★머리 메뉴 항목').toEqual([{ k: 'text', label: 'Text', on: true }, { k: 'quote', label: 'Quote', on: false }]);
   const band = await page.evaluate(() => { const s = document.getElementById('type-section');
     return { quoteBtn: !!document.getElementById('txt-to-quote'), disabled: s ? s.querySelectorAll('button.prop-type-btn[disabled]').length : -1,
-      types: s ? [...s.querySelectorAll('button.prop-type-btn[data-cls]')].map((b) => b.textContent.trim()) : [], name: document.querySelector('#panel-right .prop-block-name')?.textContent.trim() }; });
-  expect(band, '★띠 = 글 타입 단추만(Quote·disabled 0) · 머리 이름 글 그대로').toEqual({ quoteBtn: false, disabled: 0, types: ['H1', 'H2', 'H3', 'Body', 'Cap', 'Bullet', 'Label'], name: name0 });
+      types: s ? [...s.querySelectorAll('select#txt-kind option')].map((o) => o.textContent.trim()) : [], name: document.querySelector('#panel-right .prop-block-name')?.textContent.trim() }; });
+  expect(band, '★띠 = 글 꼴 «Text style» 고르개 option 7(Quote·disabled 0 · #364 칩 → select · 헬퍼 안 씀) · 머리 이름 글 그대로').toEqual({ quoteBtn: false, disabled: 0, types: ['H1', 'H2', 'H3', 'Body', 'Cap', 'Bullet', 'Label'], name: name0 });
   await page.keyboard.press('Escape');
   await expect(page.locator('#panel-right .prop-kind-menu'), 'Esc = 메뉴 닫힘').toBeHidden();
   expect(errs, errs.join(' | ')).toEqual([]);

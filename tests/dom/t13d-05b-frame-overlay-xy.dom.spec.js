@@ -8,7 +8,7 @@
  * 양성대조: _patches/t13d-05b-CTL-xy.patch(prop-frame.js·overlay-float.js 고침 걷음) → X1·X2·X3 빨강 · X4 초록.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled, settledRect } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, settledRect, waitStableRect } = require('./_root-harness.js');
 const { openPos } = require('./_root-harness.js');   // ★366 P — 접기 단추 누름(사람처럼)
 
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -33,8 +33,10 @@ async function scene(page) {
   await raf(page);
   return errs;
 }
+// #39 누름 자리 = waitStableRect(center)
+const frPt = async (page) => { const q = await waitStableRect(page, '#frO', { center: true }); return [q.left + q.width - 30, q.top + q.height - 30]; };
 async function pickFrame(page) {
-  const r = await page.evaluate(() => { const q = document.getElementById('frO').getBoundingClientRect(); return [q.right - 30, q.bottom - 30]; });
+  const r = await frPt(page);
   await page.mouse.click(r[0], r[1]); await raf(page);
   await page.evaluate(() => { const f = document.getElementById('frO'); if (!f.classList.contains('selected')) window.selectBlock?.('frO'); window.showFrameProperties?.(f); window.showHandlesFor?.(f); });
   await raf(page);
@@ -64,7 +66,7 @@ test('X2 끌면 X/Y 칸이 새 화면 좌표를 따라옴', async ({ page }) => 
   const errs = await scene(page);
   await pickFrame(page); await toggle(page); await pickFrame(page);
   const a = await xy(page);
-  const p = await page.evaluate(() => { const q = document.getElementById('frO').getBoundingClientRect(); return [q.right - 30, q.bottom - 30]; });
+  const p = await frPt(page);
   await page.mouse.move(p[0], p[1]); await page.mouse.down();
   await page.mouse.move(p[0] + 140, p[1] + 70, { steps: 10 });
   await page.mouse.up(); await raf(page);

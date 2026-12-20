@@ -401,7 +401,11 @@ export function syncImageBoxesToCaptureWidth(liveSec, clone) {
 
 /* 한 명부(selector)만 맞춘다 — 명부끼리 «수»가 갈려도 서로를 죽이지 않게 갈라 둔다
    (한 벌로 묶어 세면 그리드 한 줄이 스트립에 빠질 때 에셋까지 통째로 손을 놓는다). */
+/* #405 — 돌린 상자는 getBoundingClientRect 가 «돌린 몸의 bbox»를 준다(30° 에셋 700×420 → 816×714 → 높이 +294 부풂) ⇒ 그때만 계산값 폭·높이(소수 · 돌림 무관).
+   안 돌린 상자 = rect 그대로(옛 바이트 · 줌 배율은 비율에서 약분) · offset* 은 정수 반올림이라 안 쓴다(S-5). */
 function _syncOneGroup(liveSec, clone, selector) {
+  const _boxOf = (el) => { const cs = getComputedStyle(el);
+    return !cs.transform || cs.transform === 'none' ? el.getBoundingClientRect() : { width: parseFloat(cs.width) || 0, height: parseFloat(cs.height) || 0 }; };
   const lives  = Array.from(liveSec.querySelectorAll(selector));
   const clones = Array.from(clone.querySelectorAll(selector));
   // 짝짓기: id 우선, 없으면 «수가 같을 때만» 자리번호로(스트립이 블록을 지운 경우 손대지 않는다)
@@ -414,9 +418,9 @@ function _syncOneGroup(liveSec, clone, selector) {
     if (cb.id) { try { live = liveSec.querySelector('#' + CSS.escape(cb.id)); } catch (_) { live = null; } }
     if (!live && sameCount) live = lives[i];
     if (!live) return;
-    const lr = live.getBoundingClientRect();
+    const lr = _boxOf(live);
     if (!(lr.width > 0) || !(lr.height > 0)) return;
-    const cw = cb.getBoundingClientRect().width;
+    const cw = _boxOf(cb).width;
     if (!(cw > 0)) return;
     const want = cw * (lr.height / lr.width);
     if (!(want > 0) || Math.abs(want - parseFloat(h)) < 0.5) return;  // 등폭 내보내기는 무변화
@@ -468,6 +472,26 @@ export function renderComponentsInClone(clone) {
       나왔다. 표시는 맞았고 타이밍이 틀렸던 자리다.) 멱등이라 두 번 돌아도 결과가 같다. */
   hidePlaceholderTextForCapture(clone);
   clone.getBoundingClientRect();
+}
+
+/* 331 R2 — html2canvas 갈래 사변형 굽기: full = 몸 그대로 찍은 판 · render = 같은 옵션으로 다시 찍기.
+   몸(사변형)만 opacity 0 으로 찍은 밑판 위에 full 을 몸 상자 × polygon % 로 잘라 얹는다(몸 위에 겹친 것도 full 에 이미 있음). */
+async function _bakeQuadClipsH2C(clone, quads, full, k, render) {
+  const C = clone.getBoundingClientRect();
+  /* #340 — 네 점 = 손잡이와 같은 셈(shape-quad.js frameOf · 돌린 몸이면 돌린 점) */
+  const boxes = quads.map((e) => (window.shapeQuadScreenPts?.(e) || []).map(([x, y]) => [(x - C.left) * k, (y - C.top) * k]));
+  const prev = quads.map((e) => [e.style.getPropertyValue('opacity'), e.style.getPropertyPriority('opacity')]);
+  quads.forEach((e) => e.style.setProperty('opacity', '0', 'important'));
+  let base;
+  try { base = await render(); } finally { quads.forEach((e, i) => { if (prev[i][0]) e.style.setProperty('opacity', prev[i][0], prev[i][1]); else e.style.removeProperty('opacity'); }); }
+  const g = base.getContext('2d');
+  for (const b of boxes) {
+    if (b.length < 3) continue;
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.beginPath();   // html2canvas 가 남긴 변환(클론 top:-99999 옮김·배율)을 걷고 캔버스 px 로
+    b.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y));
+    g.closePath(); g.clip(); g.drawImage(full, 0, 0); g.restore();
+  }
+  return base;
 }
 
 /** export/truth 공용 — 이 클론이 native(CDP) 캡처 대상인가. */
@@ -566,7 +590,7 @@ export async function captureCloneToCanvas(clone, w, bgColor, useNative, liveSec
     try { prepFxShadowsForH2C(clone); } catch (e) { console.warn('[export] 배열 그림자 손질 실패:', e); }   /* t13B-05 — Inner inset·도형 Drop 밖 */
     const _to2 = await _waitImagesReady(clone);
     const _miss2 = await _countMissingImages(clone);
-    const _h2c = await html2canvas(clone, {
+    const _h2cOpts = {
       scale: k,
       useCORS: true,
       backgroundColor: bgColor,
@@ -574,7 +598,12 @@ export async function captureCloneToCanvas(clone, w, bgColor, useNative, liveSec
       /* 227 — html2canvas 는 문서 «전체»를 iframe 에 복제한다(아이맥 섹션 9 장면: 복제 1.86~1.89초 = 찍기의 98%). 썸네일 _skipOutsideClone(save-load · J159C)과 같은 규칙:
          body 바로 밑은 찍을 클론(이 든 갈래)만 · ⛔STYLE·LINK 는 남긴다 ⇒ 복제 ≈0.22초. */
       ...(opts?.skipOutside ? { ignoreElements: (el) => el.parentElement === document.body && el !== clone && !el.contains(clone) && el.tagName !== 'STYLE' && el.tagName !== 'LINK' } : {}),
-    });
+    };
+    let _h2c = await html2canvas(clone, _h2cOpts);
+    /* 331 R2 — 모양 바꾼(사변형) 몸 = 인라인 clip-path polygon 인데 html2canvas 는 clip-path 를 «무시»(위 슬라이드 134 와 같은 병) → 네모로 찍힌다.
+       ⇒ 사변형이 있을 때만: 그 몸들을 opacity 0 으로 한 판 더 찍고(밑바탕), 그 위에 첫 판을 사변형 꼴로 잘라 얹는다 = 화면과 같음. 없으면 옛 길 그대로(판 하나). */
+    const _quads = [...clone.querySelectorAll('.asset-block, .shape-block')].filter((e) => /^polygon\(/.test(e.style.clipPath || ''));
+    if (_quads.length) _h2c = await _bakeQuadClipsH2C(clone, _quads, _h2c, k, () => html2canvas(clone, _h2cOpts));
     return { canvas: _lockYtThumb(_h2c, w, bgColor, clone), imgTimedOut: _to2, native: false, imgMissing: _miss2 };
 }
 
@@ -602,6 +631,40 @@ export function sectionBgColor(sec) {
      html2canvas 는 문서를 복제해 캡처하므로 body 클래스도 따라간다. ⇒ 캡처 «동안»만 끈다.
    ⛔가장 안쪽인 이 함수에 둔다. 전체 내보내기(exportAllSections)도 여길 지나므로
      경로가 늘어도 새지 않는다 — 바깥에 두면 새 경로가 생길 때마다 빠뜨린다. */
+/* #338 — 캔버스 PNG 엔 색 꼬리표가 없다(JPG 는 Chromium 이 sRGB ICC 를 담는다 · 색값은 둘 다 sRGB).
+   sRGB ICC 바이트(상수)를 iCCP 로 IHDR 뒤에 넣는다 — 픽셀 바이트 손 0 · 이미 꼬리표가 있거나 못 하면 원본 그대로(콘솔 경고 한 줄).
+   ★옛 «1×1 JPG APP2 에서 캐기» 걷음(지디 261217): 실앱 일렉트론 43 의 jpeg 인코더는 APP2 를 안 담아 조용히 빈손이었다(미카사 실앱 ✘ 2/2).
+   출처: https://github.com/saucecontrol/Compact-ICC-Profiles — profiles/sRGB-v4.icc(480 B · sha256 c56e1685d888f5ed…) · 라이선스 CC0 1.0 Universal(퍼블릭 도메인). */
+const _SRGB_ICC_B64 = 'AAAB4GxjbXMEIAAAbW50clJHQiBYWVogB+IAAwAUAAkADgAdYWNzcE1TRlQAAAAAc2F3c2N0cmwAAAAAAAAAAAAAAAAAAPbWAAEAAAAA0y1oYW5keem/Vlo+AbaDI4VVRvdPqgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKZGVzYwAAAPwAAAAkY3BydAAAASAAAAAid3RwdAAAAUQAAAAUY2hhZAAAAVgAAAAsclhZWgAAAYQAAAAUZ1hZWgAAAZgAAAAUYlhZWgAAAawAAAAUclRSQwAAAcAAAAAgZ1RSQwAAAcAAAAAgYlRSQwAAAcAAAAAgbWx1YwAAAAAAAAABAAAADGVuVVMAAAAIAAAAHABzAFIARwBCbWx1YwAAAAAAAAABAAAADGVuVVMAAAAGAAAAHABDAEMAMAAAWFlaIAAAAAAAAPbWAAEAAAAA0y1zZjMyAAAAAAABDD8AAAXd///zJgAAB5AAAP2S///7of///aIAAAPcAADAcVhZWiAAAAAAAABvoAAAOPIAAAOPWFlaIAAAAAAAAGKWAAC3iQAAGNpYWVogAAAAAAAAJKAAAA+FAAC2xHBhcmEAAAAAAAMAAAACZmkAAPKnAAANWQAAE9AAAApb';
+let _srgbIccU = null;
+function _srgbIcc() {
+  return (_srgbIccU ||= Uint8Array.from(atob(_SRGB_ICC_B64), (ch) => ch.charCodeAt(0)));
+}
+function _crc32(bytes) {
+  let c = ~0;
+  for (const b of bytes) { c ^= b; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xEDB88320 & -(c & 1)); }
+  return ~c >>> 0;
+}
+async function withSrgbIccp(blob) {
+  try {
+    const u = new Uint8Array(await blob.arrayBuffer());
+    for (let o = 8; o + 8 <= u.length;) {   // 이미 iCCP·sRGB 있으면 그대로(화면 P3 꼬리표 = main capture 가 옮겨 단 것)
+      const n = new DataView(u.buffer, o, 4).getUint32(0), t = String.fromCharCode(...u.subarray(o + 4, o + 8));
+      if (t === 'iCCP' || t === 'sRGB') return blob;
+      if (t === 'IDAT') break;
+      o += 12 + n;
+    }
+    const icc = _srgbIcc();
+    if (!icc?.length) { console.warn('[export] PNG sRGB 꼬리표 못 넣음 — ICC 바이트 없음 · 원본 그대로'); return blob; }   // 조용히 빈손 0(지디 261217)
+    const z = new Uint8Array(await new Response(new Blob([icc]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());   // deflate = zlib 꼴(PNG 압축법 0)
+    const body = new Uint8Array(4 + 4 + 2 + z.length);   // 'iCCP' + 'sRGB' + \0 + 압축법 0 + zlib
+    body.set([0x69, 0x43, 0x43, 0x50, 0x73, 0x52, 0x47, 0x42, 0, 0]); body.set(z, 10);
+    const chunk = new Uint8Array(12 + body.length - 4), dv = new DataView(chunk.buffer);
+    dv.setUint32(0, body.length - 4); chunk.set(body, 4); dv.setUint32(chunk.length - 4, _crc32(body));
+    return new Blob([u.subarray(0, 33), chunk, u.subarray(33)], { type: blob.type });   // 33 = 서명 8 + IHDR 25
+  } catch (e) { console.warn('[export] PNG sRGB 꼬리표 못 넣음 — 원본 그대로:', e?.message); return blob; }
+}
+
 async function exportSection(sec, format, width, opts) {
   window.certOutputNotice?.(sec);   // Documents 빈 용지 — 내보내기 직전 비차단 알림(현빈 R1 · 전체 내보내기는 3초 안 중복 생략)
   /* ★가드 몸은 «한 벌» — capture-safety.js withGuideOff(썸네일도 같은 함수를 부른다, L1). */
@@ -950,6 +1013,7 @@ async function _exportSectionInner(sec, format, width, opts) {
         if (blob && ytThumb && blob.size > YT_JPG_LIMIT) window.showToast?.('⚠️ 2MB 를 넘습니다 — 유튜브 썸네일은 JPG 를 권장합니다');
       }
       if (!blob) throw new Error('toBlob failed');
+      if (mime === exportMimeOf('png')) blob = await withSrgbIccp(blob);   // #338
       triggerDownload(blob, ext);
       // ★파일은 «이미» 나갔다(B안 «주고 알린다»). 검사는 여기서부터고, 결과는 모달로만 간다.
       //   ⚠️A안(막기)으로 바꿀 자리는 «한 곳» — 위 triggerDownload 호출을 검사 «뒤»로 옮기면 된다.

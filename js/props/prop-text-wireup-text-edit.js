@@ -66,7 +66,8 @@ document.addEventListener('gradient-line:change', (e) => {
 function _flattenAncestorWithPropIn(newSpan, prop, host) {
   let cur = newSpan.parentNode;
   while (cur && cur !== host && cur.nodeType === 1) {
-    if (cur.tagName === 'SPAN' && cur.style && cur.style[prop]) {
+    /* #282 — 조상이 새 span «밖» 글도 품으면 손 0(안쪽 span 이 이긴다) · 걷으면 고르지 않은 나머지 글이 그 색을 잃었다(줄 초록 span 안 «3분» 만 흰 → «훑어보기» 까지 흰) */
+    if (cur.tagName === 'SPAN' && cur.style && cur.style[prop] && cur.textContent === newSpan.textContent) {
       cur.style[prop] = '';
       const styleStr = cur.getAttribute('style') || '';
       if (!styleStr.replace(/;|\s/g, '')) {
@@ -84,6 +85,12 @@ function _flattenAncestorWithPropIn(newSpan, prop, host) {
 // 선택 없음: host(contentEl or 셀) 전체에 색 일괄 — 내부 color span 정리 후 host.style.color
 function _applyColorWholeEditable(color, host) {
   if (!host) return;
+  /* #265(지디 ⓐ) — 옛 execCommand 꼴 <font color> 싸개(붙여넣기·옛 문서)도 아래 span 과 같게 다 색 걷음(글 전체 = 한 색 · 부분 색도 span·font 가리지 않음) ·
+     빈 싸개 = 풂 · face·size 가 남으면 싸개는 그대로(색만). 안 걷으면 그 색이 블럭 색을 가려 우측 색이 안 보였다. */
+  host.querySelectorAll('font[color]').forEach(f => {
+    f.removeAttribute('color');
+    if (!f.attributes.length) { const p = f.parentNode; while (f.firstChild) p.insertBefore(f.firstChild, f); p.removeChild(f); }
+  });
   // 0918r2 textgrad: 단색 전체 적용 = 글자 그라데이션 해제(안 풀면 그라데이션이 새 단색을 가린다)
   clearTextGradient(host);
   host.querySelectorAll('span[style*="color"]').forEach(s => {
@@ -126,6 +133,11 @@ function _applyColorSpanToRange(color, host, savedRange, prevSpan) {
         parent.removeChild(s);
       }
     }
+  });
+  /* #265(지디 · 범위 안 글자 = 새 색) — 범위 안 옛 execCommand 꼴 <font color> 도 위 span 처럼 색 걷음 · 빈 싸개 풂(범위 밖 글자는 손 0) */
+  frag.querySelectorAll('font[color]').forEach(f => {
+    f.removeAttribute('color');
+    if (!f.attributes.length) { const p = f.parentNode; while (f.firstChild) p.insertBefore(f.firstChild, f); p.removeChild(f); }
   });
   const span = document.createElement('span');
   span.style.color = color;

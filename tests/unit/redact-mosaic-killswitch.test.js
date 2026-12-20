@@ -53,7 +53,7 @@ test('U2 ★패널이 스위치를 읽고, 모자이크 버튼은 «지워지지
   assert.ok(m, 'data-mode="mosaic" 버튼을 못 찾았다 — ⛔버튼을 지우면 안 된다(현빈: 「기능은 막아둘 것」)');
   assert.match(m[0], /\$\{mosaicOK \? '' : ' disabled/,
     `모자이크 버튼에 조건부 disabled 가 없다: ${m[0]}`);
-  assert.match(m[0], /일시적으로 꺼져 있습니다/, '왜 못 누르는지 알려주는 title 이 없다');
+  assert.match(m[0], /Pixelate is temporarily off/, '왜 못 누르는지 알려주는 title 이 없다');   // ★기대 바뀜(#403 단추 title 영어 · 지디 판 · f9 013d57d75 바이트 · 옛 = «일시적으로 꺼져 있습니다»)
   // blur 버튼은 «절대» 비활성이 아니다 — 블러만 남기는 게 이 유닛의 전부다.
   const mb = SHAPE.match(/<button\b[^>]*data-mode="blur"[^>]*>/);
   assert.ok(mb, 'data-mode="blur" 버튼이 없다');

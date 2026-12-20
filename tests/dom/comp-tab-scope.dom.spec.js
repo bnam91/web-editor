@@ -130,7 +130,8 @@ async function runState(page, [nn, name, add, cls]) {
         await page.keyboard.down('Shift'); await page.mouse.click(p[0], p[1]); await page.keyboard.up('Shift');
       } else if (nn === '73') {
         await page.evaluate(() => { window.__ccBefore = new Set(document.querySelectorAll('*')); window.addSection(); });   // ★«전» 표를 먼저(지디 C91 1차: 뒤에 떠서 새 섹션이 «새 것»이 아니었다 → no target __ccS)
-        await page.evaluate((e) => { window.__ccS = (0, eval)(e).pop(); window.deselectAll?.(); window.toggleCountStickerMode(); }, newOf('section-block'));
+        await page.evaluate((e) => { window.__ccS = (0, eval)(e).pop(); window.deselectAll?.(); (window.enterCountStickerMode || window.toggleCountStickerMode)(); }, newOf('section-block'));   // #312 굳힘(f7): toggle = 앞 상태가 켜 둔 채면 꺼짐 → 스티커 0 · 30s 시한(9파일 판만) ⇒ 켬은 멱등 enter
+        await expect.poll(() => page.evaluate(() => document.body.classList.contains('count-stk-mode')), '[전제] 73 마킹 모드 켜짐').toBe(true);
         await page.evaluate(() => { window.__ccBefore = new Set(document.querySelectorAll('*')); });   // 마킹 스티커만 «새 것»으로
         /* ★마킹 도구는 캔버스 «진짜 누름»(좌표)만 받는다 — 사건 직접 쏘기(clickEl)로는 안 생겨 40분 매달렸다(srv cf99f3e20) ⇒ 이 장면만 실마우스 · 빈 섹션 가운데라 겹칠 것 없음 */
         /* ★누를 점 = 그 섹션이 «주인»인 점(capture.js 71 처럼 훑음) — 가운데엔 앞 상태의 떠 있는 스티커가 겹쳐 그걸 눌렀다(srv d7fc87442 30초 시한) */

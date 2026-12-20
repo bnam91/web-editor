@@ -24,7 +24,7 @@ const ROWS = [
    {
     "id": "ss-layout-mode",
     "words": [
-     "Free",
+     "Freeform",
      "Stack"
     ]
    }
@@ -42,6 +42,7 @@ const ROWS = [
   "endSlot": false,
   "dimIds": [],
   "part": "kindRow",
+  "note": "★39 kind 절 단언(#bzf-style = kind 절 안 · ②) = #372 몫(지디 ⓒ2 261217 · 대성 · 탑 261219 · 고칠 손 f7 · 빨 rp-372-buzz-style-in-kind-f8) — 이제 켬: #372 고침 뒤 ② 초록이어야 · #364 몫 = 낱말·꼴(Style · 영어 여섯)만",
   "values": [
    {
     "id": "bzf-style",

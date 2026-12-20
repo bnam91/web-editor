@@ -150,8 +150,8 @@ const snap = (page) => page.evaluate(() => {
     polys: [...svg.querySelectorAll('polygon')].map(p => p.getAttribute('points')),
     fills: [...svg.querySelectorAll('polygon')].map(p => p.getAttribute('fill')),
     frameW: Math.round(parseFloat(frame?.style.width) || parseFloat(frame?.dataset.width) || 0),
-    cntDisabled: !!document.getElementById('shape-star-count-num')?.disabled,
-    cntSliderDisabled: !!document.getElementById('shape-star-count-num')?.disabled,   // ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음) — 슬라이더 없음 · 같은 칸 = 숫자 칸(막힘 둘 다 잼 → 하나)
+    cntDisabled: document.getElementById('shape-star-count-num')?.getAttribute('aria-disabled') === 'true',   // ★기대 바뀜(#176 6f21badfd · 현빈 OK 0.9.15): 흐린 칸 = readonly + aria-disabled(native disabled 0) · 옛 .disabled
+    cntSliderDisabled: document.getElementById('shape-star-count-num')?.readOnly === true,   // ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음) — 슬라이더 없음 · 같은 칸 = 숫자 칸(막힘 둘 다 잼 → 하나)
     ratingHint: document.getElementById('shape-star-rating-hint')?.textContent.trim() || null,
     ratingPreview: document.getElementById('shape-star-rating-preview')?.textContent || null,
   };
@@ -265,8 +265,8 @@ test('D3 ★b3 — ★평점을 켜면 ★칠이 ★두 색으로 갈리고 ★�
      ⇒ ★★여기선 ★★«글 대신 ★무엇이 ★말해 주나»만 ★더한다: ★★흐림·커서(★계산된 값). */
   const dim = await page.evaluate(() => {
     const n = document.getElementById('shape-star-count-num');
-    const cs = n && getComputedStyle(n);
-    return { opacity: cs?.opacity ?? null, cursor: cs?.cursor ?? null };
+    const cs = n && getComputedStyle(n), w = n?.closest('.prop-icon-input');   // ★기대 바뀜(301138ad3 · 12-12 흐린 칸 aria-disabled): 공용 흐림 = 감싸개 .prop-icon-input opacity(editor-props.css «.prop-icon-input:has(> input[aria-disabled])») · 칸은 cursor 만
+    return { opacity: w ? getComputedStyle(w).opacity : (cs?.opacity ?? null), cursor: cs?.cursor ?? null };
   });
   expect(Number(dim.opacity), `★흐려지지 ★않았다 — ★글을 지웠는데 ★«막혔다»가 ★안 보인다 (잰 값: ${JSON.stringify(dim)})`)
     .toBeLessThan(1);

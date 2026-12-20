@@ -10,8 +10,8 @@
   const selTds = (block) => [...block.querySelectorAll('.tb-table tbody td.cell-selected')].filter((t) => t.closest('tr')?.dataset.rowImg !== 'true');
   const refresh = (block) => { if (block.classList.contains('selected')) window.showTableProperties?.(block); };
 
-  function setImg(block, src) {
-    const tds = selTds(block);
+  function setImg(block, src, picked) {
+    const tds = picked ? (block.isConnected ? picked.filter((td) => td.isConnected && block.contains(td)) : []) : selTds(block);   // #20 — 고르는 사이 표·칸이 지워지면 떨어진 노드에 안 씀(기록 0)
     if (!tds.length || !src) return false;
     tds.forEach((td) => {
       let d = imgOf(td);
@@ -35,8 +35,9 @@
   }
   window.tblCellImgSet = setImg;
   window.tblCellImgPick = (block) => {
-    if (!selTds(block).length) { window.showToast?.('그림 넣을 칸을 고르세요'); return; }
-    window.grdPickImageFile?.((src) => setImg(block, src));
+    const tds = selTds(block);
+    if (!tds.length) { window.showToast?.('그림 넣을 칸을 고르세요'); return; }
+    window.grdPickImageFile?.((src) => setImg(block, src, tds));   // #20 — 누를 때 칸 = 넣을 칸
   };
   window.tblCellImgRemove = (block) => {
     const tds = selTds(block).filter(imgOf);
