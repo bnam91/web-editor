@@ -147,7 +147,7 @@ for (const [tag, prep, why] of [['I10a', '', true], ['I10b', `window.updateIconT
     const one = await page.evaluate(() => { const P = document.getElementById('panel-right'), vis = (e) => e.getClientRects().length > 0;
       const lab = (t) => [...P.querySelectorAll('.prop-label, .prop-field-label, .ui-s2-cell > span')].filter((l) => vis(l) && l.textContent.trim() === t).length;
       return { h: P.querySelectorAll('[data-dir="horizontal"]').length, v: P.querySelectorAll('[data-dir="vertical"]').length, dirLab: lab('Direction'), dy: P.querySelectorAll('#itb-dy-number').length, yLab: lab('Icon Y'),
-        slider: [...P.querySelectorAll('input[type="range"]')].filter((e) => vis(e) && (e.id === 'itb-dy-slider' || e.closest('.prop-section[data-sec="content"]'))).length }; });
+        slider: [...P.querySelectorAll('input[type="range"]')].filter((e) => vis(e) && e.id !== 'itb-icon-size-slider' && (e.id === 'itb-dy-slider' || e.closest('.prop-section[data-sec="content"]'))).length /* ★기대 바뀜(224행 · 현빈 15400 요청 꼴 · 지디 (가)): Icon size = [라벨|슬라이더|숫자] 늘 보이는 슬라이더 = 뜻한 꼴 → 셈에서 뺌 · Icon Y 슬라이더 0 그대로 */ }; });
     expect(one, '★한 줄씩 = 방향 단추 한 벌 · Direction 라벨 하나 · Icon Y 칸·라벨 하나 · 늘 보이는 슬라이더 0(슬라이드 모드 끔)').toEqual({ h: 1, v: 1, dirLab: 1, dy: 1, yLab: 1, slider: 0 });
     /* Icon = imgPick 한 줄 · 바꾸기 = 끝 슬롯 */
     const pick = await page.evaluate(() => { const b = document.getElementById('itb-icon-pick-btn'); return b && { chain: b.classList.contains('prop-chain-btn'), part: b.dataset.part || null, title: b.getAttribute('title'), full: !!document.querySelector('#panel-right .prop-btn-full#itb-icon-pick-btn, #panel-right .prop-section[data-sec="content"] .prop-btn-full'), text: b.textContent.trim() }; });
