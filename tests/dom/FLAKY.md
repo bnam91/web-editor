@@ -539,3 +539,12 @@ ft-restore-remeasures-at-other-width.dom.spec.js:112 X0   빨강 1/1 (u6m 전수
 
 ## 2026-12-19 · DOM tests/dom/pen-outside-section.dom.spec.js — 이름 ＋ 수 (⛔원인 라벨 없이)
 - `pen-outside-section.dom.spec.js` S2·S4·S6 [전제] «놓을 자리 안내(아밍)» · «그림 갈래(grdAssetSrcOf)를 탔다» 5초 넘김 — 아이맥 ×1 w2: #336 고침 b29d4e38f 두 줄 동시 3/6 빨(S2·S4·S6) · 홀로(두 자리 쥠) 고침 b29d4e38f 1/6 빨(S4) · 바탕 train aece5f46a(#336 고침 0) 1/6 빨(S6) · 본 단언 전 전제 단계만 · ×20 아직 0
+
+## 2026-12-21 · DOM tests/dom/train-382-drag-no-text-selection-b.dom.spec.js — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `train-382-drag-no-text-selection-b.dom.spec.js:71` K1 «안 고른 채 자유배치 프레임 안 글 끌어 아래로 = 글 선택 0 · 지나간 블럭 고름 0» — 앞 ×5 3~4/5 빨(train·ng·rc 어디나 · [전제] 누름 점 임자 null/topbar = 장면 짜임 · f8 RUN-qrc5-imac-f8-261221.log) → 갈래 B ng 563bebd0b 장면 고침 뒤 ×20 20/20 초
+
+## 2026-12-21 · DOM tests/dom/rp-secclip-float-move-paths-f4.dom.spec.js — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `rp-secclip-float-move-paths-f4.dom.spec.js:90` R5 «⌘Z → 넘친 자리로 돌아옴 = --sec-clip 그 자리 값» — ×20 머리 e2c1d8fb8 19/20 초 · 바탕 41f2bde97 19/20 초 = 옛 흔들 1/20(머리 탓 아님)
+
+## 2026-12-21 · DOM tests/dom/ng-110-cell-clip-toggle-red.dom.spec.js — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `ng-110-cell-clip-toggle-red.dom.spec.js:147` K2 «[대조] 일반 프레임 Clip content = 누름 값 뒤집힘 · ⌘Z 한 번 = 앞 값» — rc 0a0eac611 인텔 표적 1/1 빨(짐 많은 자리) · ng eff1226bd 짐 ×20 20/20 초(탑-b · workers 4) · 시험 고칠 것 0
