@@ -10,6 +10,8 @@ import { isGoyaAssetUrl, parseGoyaAssetUrl, makeElectronAssetReader } from './io
 import { findTextSlot, readTextSlot, writeTextSlot, writeFilledText as _writeFilledText } from './ai-text-slots.js';
 /* ★242(+243) — 미리보기에 모델 글을 심을 때 쓰는 이스케이프. ⛔새로 짓지 않는다 — 패널들이 이미 쓰는 정본(js/props/_helpers.js · 다섯 글자 & < > " ') */
 import { escHtml } from './props/_helpers.js';
+/** #436 — 섹션 툴바 AI 단추 아이콘 한 벌(처음 그림 block-factory · 다시 세움 _ensureAIFillButton 둘 다 이것) */
+export const AI_FILL_ICON_SVG = '<svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M6 1.2 L7 4.6 L10.4 5.6 L7 6.6 L6 10 L5 6.6 L1.6 5.6 L5 4.6 Z"/><path d="M10 1.2 L10 2.8 M9.2 2 L10.8 2"/></svg>';
 
 /* ── 스크래치 토큰(#sp_xxxxxx) 첨부 시 goya-asset:// → base64 data URL 재인라인 ──
  * 왜 필요한가 — 「저장 전엔 되고 저장 후엔 안 됐다」:
@@ -956,7 +958,7 @@ function _ensureAIFillButton(sec) {
     btn = document.createElement('button');
     btn.className = 'st-btn st-ai-fill-btn';
     btn.title = 'AI로 섹션 텍스트 채우기';
-    btn.textContent = '✨';
+    btn.innerHTML = AI_FILL_ICON_SVG;
   }
   // ⚠️ onclick 인라인 핸들러는 로드 시 보안 소독(GAP-006, 비신뢰 HTML)이 제거한다 →
   //   저장·재로드된 버튼은 onclick=null이 되어 실클릭 무반응(현빈). 기존 코드는 신규 생성 시만
