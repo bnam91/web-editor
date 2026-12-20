@@ -14,7 +14,7 @@ async function scene(page) {
   return errs;
 }
 const read = (page) => page.evaluate(() => { const b = document.querySelector('#sA > .section-toolbar .st-ai-fill-btn'); return b ? { cls: b.className, title: b.title, html: b.innerHTML.replace(/\s+/g, ' ').trim(), svg: !!b.querySelector('svg'), emoji: b.textContent.includes('✨') } : null; });
-const settle = (page) => page.waitForTimeout(1800);   // ai-section-fill.js 하이드레이터 setTimeout 1500 까지
+const settle = (page) => page.waitForFunction(() => { const b = document.querySelector('#sA > .section-toolbar .st-ai-fill-btn'); return !!b && !!(b.querySelector('svg') || b.textContent.trim()); }, null, { timeout: 5000 }).catch(() => {});   // 다시 선 툴바에 AI 단추가 설 때까지(고정 대기 0 · dom-fixed-wait-census)
 test('R1 저장 → 다시 열기 뒤 AI 단추 = 처음(SVG · ✨ 0)', async ({ page }) => {
   await scene(page);
   const A0 = await read(page);
