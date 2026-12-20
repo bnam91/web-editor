@@ -1,7 +1,7 @@
 /* rp-free2stack-empty-h-f4.dom.spec.js — 빈 Freeform 프레임 → Stack 변환이 높이 520 을 지킨다(지디 · 현빈 · 0.9.15 작음 · 바탕 train 41f2bde97 · 고칠 손 f7 · 시험만)
  *   장면 = 빈 Freeform 프레임(자식 0 · style height 520 · min-height 520 · data-height 520) · 변환 = Mode «Stack» 칩 진짜 누름(#ss-to-stack-btn → prop-frame.js _convertFreeLayoutToStack)
  *   R1 [빨] 변환 뒤 style.minHeight 520px · data-height 520 · style.height 비움 · 그려진 높이 ≥ 520(지금 = 셋 다 지움 → 붕괴)
- *   R2 [빨] ⌘Z 한 번 = Free 520 처음 그대로(free · height · minHeight · data-height)
+ *   R2 [지킴] ⌘Z 한 번 = Free 520 처음 그대로(free · height · minHeight · data-height)
  *   R3 [빨] 변환 뒤 스택 바(.ss-stack-bar) 진짜 끌기 +80(캔버스 px) = min-height 600px
  *   K  [지킴] 콘텐츠 든 Free 프레임 변환 = 지금 꼴 그대로(프레임 style·data 키 + 자식 style — train 값 박음) */
 const { test, expect } = require('@playwright/test');
@@ -27,6 +27,9 @@ async function scene(page, { content = false } = {}) {
   await f2(page);
   return errs;
 }
+const frameSel = (page, id) => page.evaluate((i) => { const f = document.getElementById(i); window.deselectAll(); f.classList.add('selected'); window._activeFrame = f; window.showFrameProperties(f); window.hideFrameHandles?.(); window.showFrameHandles?.(f); }, id);   /* v5: showHandlesFor = 블럭 손잡이 길(프레임 크기 손잡이 0) → 프레임 손잡이 = showFrameHandles(같은 프레임이면 그냥 돌아가니 먼저 hide) */   // rp-248 frameSel 꼴(selectBlock 은 프레임 못 고름)
+const dragBar = async (page, dy) => { const p = await page.evaluate(() => { const e = document.getElementById('mF'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.bottom - 2 }; });
+  await page.mouse.move(p.x, p.y - 1); await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.mouse.move(p.x, p.y + dy, { steps: 10 }); await page.mouse.up(); await f2(page); };   // rp-248 dragBar 꼴(프레임 아래 변 −2px)
 const st = (page) => page.evaluate(() => { const f = document.getElementById('mF'); return { free: f.dataset.freeLayout === 'true', height: f.style.height, minHeight: f.style.minHeight, dataH: f.dataset.height ?? null, drawn: f.offsetHeight }; });
 const toStack = async (page) => { await (await showComp(page, '#ss-to-stack-btn', { what: 'Stack 칩' })).click(); await f2(page); await rpTab(page, 'design'); };
 test('R1 [빨] 빈 Freeform 520 → Stack = min-height 520 · data-height 520 · height 비움 · 안 무너짐', async ({ page }) => {
@@ -40,7 +43,7 @@ test('R1 [빨] 빈 Freeform 520 → Stack = min-height 520 · data-height 520 ·
   expect({ minHeight: s1.minHeight, dataH: s1.dataH, height: s1.height, keep: s1.drawn >= 520 }, 'R1 ★변환 뒤 높이 520 유지').toEqual({ minHeight: '520px', dataH: '520', height: '', keep: true });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
-test('R2 [빨] ⌘Z 한 번 = Free 520 처음 그대로', async ({ page }) => {
+test('R2 [지킴] ⌘Z 한 번 = Free 520 처음 그대로', async ({ page }) => {
   await scene(page);
   const s0 = await st(page);
   await toStack(page);
@@ -53,15 +56,9 @@ test('R2 [빨] ⌘Z 한 번 = Free 520 처음 그대로', async ({ page }) => {
 test('R3 [빨] 변환 뒤 스택 바 진짜 끌기 +80 = min-height 600px', async ({ page }) => {
   await scene(page);
   await toStack(page);
-  await page.evaluate(() => { window.deselectAll(); window.selectBlock?.('mF'); window.showFrameProperties?.(document.getElementById('mF')); });
-  await f2(page);
-  const bar = page.locator('.ss-stack-bar.ss-sel').first();
-  await expect(bar, '[전제] 고른 스택 프레임 바').toBeVisible();
+  await frameSel(page, 'mF'); await f2(page);
   const z = await page.evaluate(() => { const f = document.getElementById('mF'); return f.getBoundingClientRect().height / f.offsetHeight; });
-  const bb = await bar.boundingBox(); const x = bb.x + bb.width / 2, y = bb.y + bb.height / 2;
-  await page.mouse.move(x, y); await page.mouse.down();
-  for (let i = 1; i <= 8; i++) await page.mouse.move(x, y + (80 * z * i) / 8);
-  await page.mouse.up(); await f2(page);
+  await dragBar(page, 80 * z);
   const s3 = await st(page);
   console.log('[R3]', JSON.stringify({ z, s3 }));
   expect(s3.minHeight, 'R3 ★바 +80 = 600').toBe('600px');
@@ -76,4 +73,4 @@ test('K [지킴] 콘텐츠 든 Free 프레임 변환 = 지금 꼴 그대로', as
   console.log('[K]', JSON.stringify(k));
   expect(k, 'K ★콘텐츠 든 프레임 변환 꼴 바뀜').toEqual(K_WANT);
 });
-const K_WANT = null;   // ← train 41f2bde97 값 박음(첫 판)
+const K_WANT = { style: "background: rgb(239, 239, 239); padding: 0px; width: 860px; max-width: 100%; margin: 0px auto;", keys: ["bg=#EFEFEF", "fullWidth=true", "padY=0", "width=860"], kids: ["height: 231px;", "background: transparent; width: 339px; box-sizing: border-box; flex-shrink: 0; align-self: center;", "height: 231px;"] };   // train 41f2bde97 값(인텔 첫 판 · 갭 231·자식·남은 높이 231)
