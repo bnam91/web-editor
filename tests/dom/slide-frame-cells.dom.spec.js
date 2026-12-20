@@ -613,9 +613,12 @@ test('H1 높이 손잡이 — 공용 모서리 넷 · 끌기 = 블럭 높이 · 
   expect(await page.locator('#canvas .sld-overlay-handle, .sld-h-handle').count(), '손잡이는 #canvas 밖 · 옛 .sld-h-handle 0').toBe(0);
   const z = await page.evaluate(() => (window.currentZoom || 40) / 100);
   /* ★손잡이 자리는 rAF 가 맞춘다 — 손잡이 가운데 = 블럭 그 모서리가 될 때까지(조건 대기) */
-  const corner = (d) => page.evaluate(([id, d]) => { const r = document.getElementById(id).getBoundingClientRect(), h = document.querySelector(`#ss-handles-overlay .sld-overlay-handle.${d}`).getBoundingClientRect(); return Math.abs((h.left + h.right) / 2 - (d[1] === 'w' ? r.left : r.right)) + Math.abs((h.top + h.bottom) / 2 - (d[0] === 'n' ? r.top : r.bottom)); }, [id, d]);
+  const corner = (d) => page.evaluate(([id, d]) => { const r = document.getElementById(id).getBoundingClientRect(); const hh = document.querySelector(`#ss-handles-overlay .sld-overlay-handle.${d}`); if (!hh) return Infinity; const h = hh.getBoundingClientRect(); return Math.abs((h.left + h.right) / 2 - (d[1] === 'w' ? r.left : r.right)) + Math.abs((h.top + h.bottom) / 2 - (d[0] === 'n' ? r.top : r.bottom)); }, [id, d]);
   for (const d of ['nw', 'ne', 'sw', 'se']) await expect.poll(() => corner(d), `[전제] ${d} 손잡이가 블럭 모서리에`).toBeLessThanOrEqual(1.5);
-  const drag = async (d, dy) => { const bx = await page.locator(`#ss-handles-overlay .sld-overlay-handle.${d}`).boundingBox(), x = bx.x + bx.width / 2, y = bx.y + bx.height / 2; await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y + dy * z, { steps: 6 }); await page.mouse.up(); };
+  /* #263 굳힘(f7 · ×20 2/20 = boundingBox null reading 'x') — ⌘Z 가 손잡이 겹을 다시 그려 corner 가 맞은 바로 뒤 손잡이가 빠졌다 들어옴 → 누르기 전 = 보임 + 상자 rAF 두 번 같음(같은 점 · 단언 무변) */
+  const steady = (d) => expect.poll(() => page.evaluate((d) => new Promise((res) => { const q = () => document.querySelector(`#ss-handles-overlay .sld-overlay-handle.${d}`)?.getBoundingClientRect(); const a = q();
+    requestAnimationFrame(() => requestAnimationFrame(() => { const b = q(); res(!!a && !!b && a.width > 0 && JSON.stringify(a) === JSON.stringify(b)); })); }), d), `[전제] ${d} 손잡이 보임·멎음`).toBe(true);
+  const drag = async (d, dy) => { await steady(d); const bx = await page.locator(`#ss-handles-overlay .sld-overlay-handle.${d}`).boundingBox(), x = bx.x + bx.width / 2, y = bx.y + bx.height / 2; await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y + dy * z, { steps: 6 }); await page.mouse.up(); };
   await drag('se', 60);
   const r = await page.evaluate((id) => { const b = document.getElementById(id); return { h: window.readSlideState(b).layout.h, ok: [...b.querySelectorAll('.sld-cell')].every((c) => Math.abs(c.offsetHeight - b.clientHeight) <= 1) }; }, id);
   expect(r, '★높이 360 → 420 · 칸 따라감').toEqual({ h: 420, ok: true });

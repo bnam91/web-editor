@@ -31,7 +31,7 @@ function _polyOffset(block, w, h, d, join) {
   return { box: { w: bw, h: bh, r: 0, dx: k(x0), dy: k(y0) }, polys: outs.map((o) => o.map(([x, y]) => `${k(x - x0)},${k(y - y0)}`).join(' ')) };
 }
 
-const _FLOW_WHY = '흐름 안 도형이에요 — 먼저 Ignore Auto Layout 으로 띄운 뒤 다시 해 주세요';
+const _FLOW_WHY = 'This shape is in auto layout — use Ignore Auto Layout first';
 /* #259(T2-15510-31 · f3 빨) — 섹션 흐름 직속 도형도 된다: 새 도형 = 그 자리에서 띄운 사본(흐름 자리 안 밀림) · 섹션 떠 있는 것 맨 아래 · 원본 흐름 단위는 층 키(data-z-layer · 371 옛 키)로 그 위 = 원본 «바로 위» 그대로 */
 const _isFlowUnit = (unit) => !!unit && flowLayerUnitOf(unit) === unit;
 /** 패널 단추 막음 까닭 — '' = 됨 */
@@ -40,10 +40,10 @@ if (typeof window !== 'undefined') window.offsetPathWhy = offsetPathWhy;
 
 /** @returns {{ok:true, block:Element}|{ok:false, why:string}} */
 export function applyOffsetPath(block, d, join = 'miter') {   // #259 지디 — 기본 = 일러 Miter
-  if (!block?.classList?.contains('shape-block')) return { ok: false, why: '도형이 아니에요' };
+  if (!block?.classList?.contains('shape-block')) return { ok: false, why: 'Not a shape' };
   const type = block.dataset.shapeType || 'rectangle';
   const poly = type === 'star' || type === 'polygon';   // #259 별·다각형 = 제 윤곽(Round·Miter) · 사각·원 = 옛 상자 셈 그대로
-  if (type !== 'rectangle' && type !== 'ellipse' && !poly) return { ok: false, why: 'Offset Path 는 사각·원·별·다각형만 돼요' };
+  if (type !== 'rectangle' && type !== 'ellipse' && !poly) return { ok: false, why: 'Offset Path works on rectangles, circles, stars and polygons only' };
   const unit = posElOf(block) || _wrapOf(block);
   const flow = !_isPositioned(unit) && _isFlowUnit(unit);
   if (!_isPositioned(unit) && !flow) return { ok: false, why: _FLOW_WHY };
@@ -53,12 +53,12 @@ export function applyOffsetPath(block, d, join = 'miter') {   // #259 지디 —
   const w = unit.offsetWidth, h = unit.offsetHeight, r = parseFloat(own ? block.dataset.shapeRadius : unit.dataset.radius) || 0;
   const pb = poly ? _polyOffset(block, w, h, Number(d), join) : null;
   const box = poly ? pb?.box : offsetBox({ type, w, h, r, d: Number(d), join });
-  if (!box) return { ok: false, why: '안쪽으로 그만큼 줄이면 도형이 없어져요' };
+  if (!box) return { ok: false, why: 'That inset would make the shape disappear' };
   let x0 = Number(unit.dataset.offsetX ?? parseFloat(unit.style.left)) || 0, y0 = Number(unit.dataset.offsetY ?? parseFloat(unit.style.top)) || 0;
   const c = window.duplicateUnitBefore?.(unit);   // editor.js — 새 id · 원본 «바로 앞»(= 아래 층) · 고름 없음
-  if (!c) return { ok: false, why: '복제에 실패했어요' };
+  if (!c) return { ok: false, why: 'Could not copy the shape' };
   if (flow) {   // #259 — 사본이 원본 자리에 선 채 띄움(enterFloat = 그려진 자리 그대로) → 원본은 제 흐름 자리로 돌아옴 · 사본 = 섹션 떠 있는 것 맨 아래 · 원본 층 = 그 위
-    if (!enterFloat(c)) { c.remove(); return { ok: false, why: '복제에 실패했어요' }; }
+    if (!enterFloat(c)) { c.remove(); return { ok: false, why: 'Could not copy the shape' }; }
     const sec = c.parentElement, first = [...sec.children].find((o) => o !== c && o.dataset?.overlayBlock === 'true');
     if (first) sec.insertBefore(c, first);
     if (!flowLayerK(unit)) setFlowLayer(unit, 1);

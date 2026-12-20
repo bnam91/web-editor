@@ -194,7 +194,7 @@ test('B9 ★★버튼 이름이 ★「배경이미지 편집」이다 (현빈 20
   const per = {};
   for (const f of LABEL_SITES) {
     const c = stripCommentsTA(read(f));
-    const n = (c.match(/>\s*배경이미지 편집[^<]*<|'배경이미지 편집[^']*'/g) || []).length;
+    const n = (c.match(/>\s*(?:배경이미지 편집|Edit background image)[^<]*<|'(?:배경이미지 편집|Edit background image)[^']*'/g) || []).length;   // #432 NG3 — 프레임 패널 라벨 영어(낱말만 · 셈 그대로)
     per[f.split('/').pop()] = n; newLabels += n;
     /* ★옛 라벨이 ★★«버튼 글자»로 ★남아 있나 — ★`>위치 편집<` 또는 ★따옴표로 감싼 것 */
     for (const m of c.matchAll(/>\s*위치 편집[^<]*<|'위치 편집[^']*'/g)) bad.push(`${f}: ${m[0].slice(0, 40)}`);

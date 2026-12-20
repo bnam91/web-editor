@@ -465,7 +465,7 @@ test('G20-7 ★「사각으로 바꾸기」가 색·글자를 ★안 뗀다 — 
     });
   };
   let m = await menu();
-  expect(m, '[전제] 우클릭 메뉴가 「사각으로 바꾸기」를 보인다').toMatchObject({ vis: 'flex', label: '사각으로 바꾸기' });
+  expect(m, '[전제] 우클릭 메뉴가 「사각으로 바꾸기」를 보인다').toMatchObject({ vis: 'flex', label: 'Make square' });   // ★기대 바뀜(#424 우클릭 영어 73a5604be)
   await page.mouse.click(m.xy[0], m.xy[1]); await page.waitForTimeout(250);
   const sqKeys = await page.evaluate(() => Object.keys(JSON.parse(document.getElementById('gG').dataset.cols)[0].lines[0]));
   expect(sqKeys, '★grid-img-circle C4 와 같은 사실 — imgShape 키는 «빠진다»').not.toContain('imgShape');
@@ -474,7 +474,7 @@ test('G20-7 ★「사각으로 바꾸기」가 색·글자를 ★안 뗀다 — 
   expect(await page.evaluate(() => !!document.querySelector('#gG .grd-img-circle-text')), '사각 줄에 글자칸이 그려졌다').toBe(false);
   // 다시 원으로
   m = await menu();
-  expect(m.label).toBe('원형으로 바꾸기');
+  expect(m.label).toBe('Make circle');
   await page.mouse.click(m.xy[0], m.xy[1]); await page.waitForTimeout(250);
   const back = await circ(page);
   expect(back, '★다시 원으로 바꿨는데 색·글자가 안 돌아왔다').toMatchObject({ bg: 'rgb(255, 0, 255)', text: '안뗀다', radius: '50%' });

@@ -84,6 +84,11 @@
 .frame-block[data-text-frame] {
   overflow: visible;
 }
+/* 421 ◑(지디 (가) · 0.9.15) — ⌘G 그룹도 키 없으면 «안 자름»(글 프레임 111 ⓑ 와 같은 꼴 · 강조점 예외 :has(.tb-dot) 갈음) · 「Clip content」 켬(true · !important)·둥근 그룹(radius 규칙 명시도 높음)은 자름
+   옛 문서 영향(탐침 · 현빈 사본 copy-t7 그룹 1 · 픽스처·템플릿 그룹 0) = 커밋 글 · 술어 = js/clip-content.js(그룹 = 그려진 값) */
+.frame-block[data-group="true"] {
+  overflow: visible;
+}
 /* ★111 ⓑ 예외 — «내부» 외곽선 글자 프레임은 계속 자른다: 내보내기 클론은 내부(SVG 필터)를 가운데 획으로 근사해 인라인에 쓰고(js/io/capture-safety.js) 바깥 반을 프레임 자름이 가렸다
    (안 자르면 캡처에서 프레임 왼쪽 밖 획 열 5 · t4-01 C1-inside-8 실측).
    ★명시도 (0,2,0) — :has 안을 :where 로 0 으로 만든다(리뷰4 ❶ · 그냥 쓰면 :has 안 속성 둘 = (0,4,0) 이라 점·광·선·모서리·부드러운 그림자·기울임 (0,3,0) 을 이겨 «효과 = 보임»이 깨졌다).
@@ -138,6 +143,10 @@
    ★★`> ` 직속 자식이다 — ★손자까지 열면 ★먼 조상 프레임들이 ★같이 풀린다.
    ★★거는·떼는 자리 = `js/block-drag.js` onMove/onUp ★한 쌍. ⛔onUp 에서 ★안 떼면 ★영구 visible = ★고치기 전과 같다. */
 .frame-block[data-radius]:not([data-radius="0"]) {
+  overflow: clip;
+}
+/* 421 곁(지디 ①) — 모서리 따로 둥근 ⌘G 그룹(키 없음)도 한 반경과 같게 자름 · 끔(false !important)이 이김 · 옛 문서 모서리 따로+키 없는 그룹 0(copy-t7·fixtures·templates) */
+.frame-block[data-group="true"]:is([data-radius-tl]:not([data-radius-tl="0"]), [data-radius-tr]:not([data-radius-tr="0"]), [data-radius-br]:not([data-radius-br="0"]), [data-radius-bl]:not([data-radius-bl="0"])) {
   overflow: clip;
 }
 /* ★★2026-10-10 ★2차 — ★★자리와 ★선택자를 ★고쳤다. ★잰 값으로.
@@ -217,6 +226,10 @@
   position: relative;
   z-index: var(--flz, auto) !important;
 }
+/* 297행 T5-15628-11 — 그라데이션(섹션 직속 · 인라인 z 2) 층 둘. 키 없는 옛 문서 = 그대로 z 2(열기만으로 바뀜 0).
+   ⌘[ 로 본문 앞에 놓인 것(data-grad-under) = z 0 → DOM 뒤 본문의 relative 블럭(에셋·행 · z auto)이 위 · ⌘] 맨 앞에서 떠 있는 것 위 = 371 닻 층(--flz · overlay-float.js applySectionLayers) */
+.section-block > .gradient-block[data-grad-under] { z-index: 0 !important; }
+.section-block > .gradient-block[data-z-layer] { z-index: var(--flz, 2) !important; }
 /* ★프라이버시 — «가림막 오버레이»는 다른 오버레이보다 한 층 위다 (2026-09-20, int/0920b QA 반영).
    위 규칙이 «오버레이 전부»를 80 한 층에 모아 놓아서, 같은 층 안에서는 «나중에 띄운 것»
    (=섹션 직속 마지막 자식)이 무조건 이긴다. T-052 로 가림막 도형도 띄울 수 있게 되면서
@@ -4897,6 +4910,13 @@ html.tgs-selecting .tgs:focus-within {
 .section-block[data-overflow-visible="true"] > [data-overlay-block="true"] {
   clip-path: none;
 }
+/* 299행 T5-15628-13 — 글 편집(더블클릭) 동안만 잘린 부분도 보임 · 끝나면 다시 잘림(--sec-clip 값 손 0 · 위 묶음 바이트 손 0 = grad-sec-clip-rail ㉡3) */
+.section-block > [data-overlay-block="true"].editing,
+.section-block > [data-overlay-block="true"]:has(.editing) { clip-path: none; }
+/* 299행 — 섹션은 저마다 z 2 쌓임맥락이라 아래 이웃 섹션이 밖으로 나간 글을 덮는다 ⇒ 편집 동안만 그 섹션 한 칸 위로(슬라이드 펼침 :1768 과 같은 꼴) */
+/*   ⛔:has 안에 :has 0(규격) — 두 갈래로 적는다(틀 자신이 편집 · 틀 안 글이 편집) */
+.section-block:has(> [data-overlay-block="true"].editing),
+.section-block:has(> [data-overlay-block="true"] .editing) { z-index: 3; }
 /* ★오버레이(js/overlay-float.js, dataset.overlayBlock="true") — 현빈 261123 뒤집음: 09-20 「오버레이는 화면에선 섹션 밖까지 나가도 된다」(5c6888d) → «섹션 밖 보이기» 꺼짐(= Clip content 켬)이면
    편집 캔버스에서도 자른다(Figma «Clip content»와 같게 · 스펙 handoff/SPEC-section-clip-like-figma-261123.md 결정 로그 ①) — 위 크롭 묶음·해제 묶음에 넣었다.
    내보내기는 토글과 상관없이 늘 섹션 크기(결정 ② · 09-20 의 «PNG 는 섹션 크기»는 그대로 산다).

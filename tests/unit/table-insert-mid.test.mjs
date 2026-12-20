@@ -212,6 +212,7 @@ test('W1 배선 — window.tblInsertAxis 노출 · 머리띠 우클릭 = 블럭 
   const html = read('index.html');
   assert.match(html, /id="bcm-tbl-ins-before"/);
   assert.match(html, /id="bcm-tbl-ins-after"/);
-  for (const t of ['왼쪽에 열 넣기', '오른쪽에 열 넣기', '위에 행 넣기', '아래에 행 넣기']) assert.ok(BF.includes(t), t);
+  for (const t of ['Insert column left', 'Insert column right', 'Insert row above', 'Insert row below'])   // ★낱말 갈음(#424 BCM2 · 89c151baa)
+    assert.ok(BF.includes(t), t);
   assert.match(BF, /tblInsertAxis\?\.\(/);
 });

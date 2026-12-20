@@ -205,7 +205,7 @@ function _ensurePopover() {
       <div class="goya-cp-swatches">
         <select class="goya-cp-swatch-src" data-el="swSrc" aria-label="견본 출처">
           <option value="page">On this page</option>
-          <option value="recent">최근 사용색</option>
+          <option value="recent">Recent colors</option>
         </select>
         <div class="goya-cp-swatch-row" data-el="swRow"></div>
       </div>

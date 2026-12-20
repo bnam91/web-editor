@@ -24,7 +24,7 @@ import { typoAlignOffRowHTML } from './prop-text-template.js';
 
 /* ★C8b 09 — 태그 묶음에 저장 키가 없는 표준 칸 = 흐림 + 까닭(새 키 0) · 절 key → 까닭 · 그린 뒤 _lgDimNA 가 그 절 칸을 막는다 */
 const LG_NA = {
-  typography: '태그 글꼴은 아직 저장 안 됨',
+  typography: '태그 글꼴은 크기·굵기만 저장돼요',   // #124 — 크기·굵기 = 태그 style.fontSize/fontWeight(새 키 · 없으면 CSS 26px/700 그대로)
   strokeAlign: '태그 테두리는 안쪽에만 그려져요(CSS border) — 위치는 못 바꿔요',
   gif: '태그 묶음은 아직 GIF 를 못 만들어요',
   fillBound: '모양 변수를 쓰는 중 — 끊으면 색을 고칠 수 있어요(Appearance)',
@@ -33,8 +33,8 @@ const LG_NA = {
   width: '흐름 안 태그 묶음은 줄 폭을 채워요',
   padX: '태그 좌우 안쪽 여백은 저장 칸이 없어요(CSS 고정)',
 };
-function _lgDimNA(root, q, why) {
-  root.querySelectorAll?.(`${q} :is(input, select, button, textarea):not([data-fold-for])`).forEach((el) => { if (el.matches('input:not([type]), input[type="text"], input[type="number"], textarea')) { setFieldOff(el, true); el.title = why; } else setCtlOff(el, true, why); });   // #176 disabled 0
+function _lgDimNA(root, q, why, keep = '') {
+  root.querySelectorAll?.(`${q} :is(input, select, button, textarea):not([data-fold-for])${keep}`).forEach((el) => { if (el.matches('input:not([type]), input[type="text"], input[type="number"], textarea')) { setFieldOff(el, true); el.title = why; } else setCtlOff(el, true, why); });   // #176 disabled 0
 }
 
 /** 단일 label-item에 스타일 프리셋 적용 — 기본 4종 또는 'user:<id>'(t3-01 내 프리셋) */
@@ -183,7 +183,7 @@ ${_tg ? `
     panel: 'itext',   // ★C8b 09 — Layout 묶음 차례 = 아이콘글과 같은 Dimensions → Padding → 고유 줄(Gap) · 틀이 +std 붙임
   });
   /* ★C8b 09 — 키 없는 표준 칸 = 흐림 + 까닭 */
-  _lgDimNA(propPanel, '[data-sec="typography"]', LG_NA.typography);
+  _lgDimNA(propPanel, '[data-sec="typography"]', LG_NA.typography, ':not(#lg-size-number):not(#lg-font-weight)');   // #124 크기·굵기 = 산 칸
   _lgDimNA(propPanel, '[data-sec="gif"]', LG_NA.gif);
   _lgDimNA(propPanel, '.prop-rot-row', LG_NA.rot);
   if (selectedItem && boundName) _lgDimNA(propPanel, '[data-sec="fill"]', LG_NA.fillBound);
@@ -285,6 +285,10 @@ ${_tg ? `
     onGradient: (css, commit) => { _paintBg(css); setFillKindName(document.getElementById('lg-fill-hex'), fillKindOfCss(css)); if (commit) window.pushHistory?.(); },
     onCommit: () => window.pushHistory?.(),
   });
+  /* #124 TAG-GROUP-TYPO-SAVE-KEY-01 — 크기·굵기 = 안의 태그 전부 style.fontSize/fontWeight(저장 = 캔버스 HTML 그대로 · 옛 문서 = 키 없음 → CSS 값 · 열 때 고치기 0) */
+  const _typoCommit = () => { window.pushHistory?.(); window.scheduleAutoSave?.(); };
+  wireLayoutSection({ w: { numberId: 'lg-size-number', min: 8, max: 200, apply: (v) => _items.forEach((it) => { it.style.fontSize = v + 'px'; }) }, commit: _typoCommit });
+  document.getElementById('lg-font-weight')?.addEventListener('change', (e) => { _items.forEach((it) => { it.style.fontWeight = e.target.value; }); _typoCommit(); });
   wireLayoutSection({ w: { numberId: 'lg-pady-number', max: 60, apply: (v) => _items.forEach((it) => { it.style.paddingTop = v + 'px'; it.style.paddingBottom = v + 'px'; }) } });
 
   wireAppearanceSection({ op: { numberId: 'lg-opacity', apply: (v) => window.setBlockOpacity?.(block, v), commit: () => { window.pushHistory?.(); window.scheduleAutoSave?.(); } } });   // A4 — ★태그 안 골라도 블럭 칸(아래 «태그 없으면 return» 앞)

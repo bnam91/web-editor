@@ -401,7 +401,11 @@ export function syncImageBoxesToCaptureWidth(liveSec, clone) {
 
 /* 한 명부(selector)만 맞춘다 — 명부끼리 «수»가 갈려도 서로를 죽이지 않게 갈라 둔다
    (한 벌로 묶어 세면 그리드 한 줄이 스트립에 빠질 때 에셋까지 통째로 손을 놓는다). */
+/* #405 — 돌린 상자는 getBoundingClientRect 가 «돌린 몸의 bbox»를 준다(30° 에셋 700×420 → 816×714 → 높이 +294 부풂) ⇒ 그때만 계산값 폭·높이(소수 · 돌림 무관).
+   안 돌린 상자 = rect 그대로(옛 바이트 · 줌 배율은 비율에서 약분) · offset* 은 정수 반올림이라 안 쓴다(S-5). */
 function _syncOneGroup(liveSec, clone, selector) {
+  const _boxOf = (el) => { const cs = getComputedStyle(el);
+    return !cs.transform || cs.transform === 'none' ? el.getBoundingClientRect() : { width: parseFloat(cs.width) || 0, height: parseFloat(cs.height) || 0 }; };
   const lives  = Array.from(liveSec.querySelectorAll(selector));
   const clones = Array.from(clone.querySelectorAll(selector));
   // 짝짓기: id 우선, 없으면 «수가 같을 때만» 자리번호로(스트립이 블록을 지운 경우 손대지 않는다)
@@ -414,9 +418,9 @@ function _syncOneGroup(liveSec, clone, selector) {
     if (cb.id) { try { live = liveSec.querySelector('#' + CSS.escape(cb.id)); } catch (_) { live = null; } }
     if (!live && sameCount) live = lives[i];
     if (!live) return;
-    const lr = live.getBoundingClientRect();
+    const lr = _boxOf(live);
     if (!(lr.width > 0) || !(lr.height > 0)) return;
-    const cw = cb.getBoundingClientRect().width;
+    const cw = _boxOf(cb).width;
     if (!(cw > 0)) return;
     const want = cw * (lr.height / lr.width);
     if (!(want > 0) || Math.abs(want - parseFloat(h)) < 0.5) return;  // 등폭 내보내기는 무변화
@@ -474,18 +478,17 @@ export function renderComponentsInClone(clone) {
    몸(사변형)만 opacity 0 으로 찍은 밑판 위에 full 을 몸 상자 × polygon % 로 잘라 얹는다(몸 위에 겹친 것도 full 에 이미 있음). */
 async function _bakeQuadClipsH2C(clone, quads, full, k, render) {
   const C = clone.getBoundingClientRect();
-  const boxes = quads.map((e) => { const r = e.getBoundingClientRect();
-    return { x: (r.left - C.left) * k, y: (r.top - C.top) * k, w: r.width * k, h: r.height * k,
-      q: [...e.style.clipPath.matchAll(/(-?[\d.]+)%\s+(-?[\d.]+)%/g)].map((m) => [+m[1] / 100, +m[2] / 100]) }; });
+  /* #340 — 네 점 = 손잡이와 같은 셈(shape-quad.js frameOf · 돌린 몸이면 돌린 점) */
+  const boxes = quads.map((e) => (window.shapeQuadScreenPts?.(e) || []).map(([x, y]) => [(x - C.left) * k, (y - C.top) * k]));
   const prev = quads.map((e) => [e.style.getPropertyValue('opacity'), e.style.getPropertyPriority('opacity')]);
   quads.forEach((e) => e.style.setProperty('opacity', '0', 'important'));
   let base;
   try { base = await render(); } finally { quads.forEach((e, i) => { if (prev[i][0]) e.style.setProperty('opacity', prev[i][0], prev[i][1]); else e.style.removeProperty('opacity'); }); }
   const g = base.getContext('2d');
   for (const b of boxes) {
-    if (b.q.length < 3) continue;
+    if (b.length < 3) continue;
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.beginPath();   // html2canvas 가 남긴 변환(클론 top:-99999 옮김·배율)을 걷고 캔버스 px 로
-    b.q.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](b.x + x * b.w, b.y + y * b.h));
+    b.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y));
     g.closePath(); g.clip(); g.drawImage(full, 0, 0); g.restore();
   }
   return base;

@@ -67,16 +67,16 @@ test('⌘X(글자) → 다른 자유 프레임을 밖에서 클릭 → ⌘V 는 
   await page.keyboard.press('Meta+z'); await raf(page);
   expect(await nextOf(page, s, cls), '⌘Z 한 번에 빠진다').toBe(false);
 });
-test('⌘X → 아무것도 안 고름 → ⌘V 는 원래 부모 안 원본 옆 +20 · 다시 ⌘V 는 또 +20', async ({ page }) => {
+test('⌘X → 아무것도 안 고름 → ⌘V 는 원래 부모 안 원 x,y(#300 · 17500f829) · 다시 ⌘V 도 원 자리(겹침)', async ({ page }) => {
   await open(page); const [cls, entry] = KINDS[0]; const s = await scene(page, cls, entry); await raf(page);
   await pick(page, s); await page.keyboard.press('Meta+x'); await raf(page);
   await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; document.querySelectorAll('#canvas .section-block.selected').forEach((x) => x.classList.remove('selected')); }); await raf(page);
   await paste(page, cls);
   const at = () => page.evaluate((A) => [...document.getElementById(A).querySelectorAll('.frame-block[data-text-frame]')].map((w) => [w.style.left, w.style.top]), s.A);
-  expect(await at()).toEqual([['60px', '70px']]);
+  expect(await at()).toEqual([['40px', '50px']]);   // #408 — #300 Figma 한 규칙: 보이면 원 x,y · 옛 원본+20 낡음(지디 ② 거둠 · 이 칸 갈음 OK)
   await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; document.querySelectorAll('#canvas .section-block.selected').forEach((x) => x.classList.remove('selected')); }); await raf(page);
   await paste(page, cls);
-  expect(await at(), '둘째는 겹치지 않는다').toEqual([['60px', '70px'], ['80px', '90px']]);
+  expect(await at(), '둘째도 원 자리(#300 · 같은 부모 = 겹침)').toEqual([['40px', '50px'], ['40px', '50px']]);
 });
 test('⌘X → 빈 스택 프레임에 «들어가» ⌘V 는 그 안 흐름으로(㉠ — 옛: 클릭만 해도 안 = ⒜)', async ({ page }) => {
   await open(page); const [cls, entry] = KINDS[1]; const s = await scene(page, cls, entry); await raf(page);
@@ -94,12 +94,12 @@ test('⌘X → 다른 섹션 → ⌘V 는 그 섹션', async ({ page }) => {
   await paste(page, cls);
   expect(await home(page, s, cls)).toEqual({ A: 0, B: 0, C: 0, S2: 1 });
 });
-test('음성 — 고른 채 ⌘C ⌘V ⌘V 는 같은 부모 안 서로 다른 자리 · ⌘D 도 그 안', async ({ page }) => {
+test('음성 — 고른 채 ⌘C ⌘V ⌘V 는 같은 부모 안 원 자리 세 겹(#300 · 17500f829) · ⌘D 도 그 안', async ({ page }) => {
   await open(page); const [cls, entry] = KINDS[0]; const s = await scene(page, cls, entry); await raf(page);
   await pick(page, s); await page.keyboard.press('Meta+c'); await raf(page);
   await paste(page, cls); await paste(page, cls);
   const pos = await page.evaluate((A) => [...document.getElementById(A).querySelectorAll('.frame-block[data-text-frame]')].map((w) => w.style.left + ',' + w.style.top), s.A);
-  expect(new Set(pos).size, pos.join(' | ')).toBe(3);
+  expect(pos, pos.join(' | ')).toEqual(['40px,50px', '40px,50px', '40px,50px']);   // #408 — #300 Figma 한 규칙: 보이면 원 x,y(같은 부모 = 겹침 · 미카사3 실앱 ③ ✓) · 옛 «서로 다른 자리» 낡음
   await pick(page, s); await page.keyboard.press('Meta+d'); await page.waitForFunction(([A]) => document.getElementById(A).querySelectorAll('.frame-block[data-text-frame]').length === 4, [s.A]);
   expect(await page.evaluate((A) => document.getElementById(A).querySelectorAll('.frame-block[data-text-frame]').length, s.A)).toBe(4);
 });

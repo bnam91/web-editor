@@ -4,14 +4,16 @@
  * 양성대조: prop-laurel.js 일괄 줄 이름표를 옛 꼴(「잎 간격」 등 · data-scope 없음)으로 되돌리면 S1 빨강.
  * ★RP-LAUREL-SCOPE-LABEL-TRUNCATED-01(현빈 ⓑ 261117) — 이름표 = «일괄 크기·간격·채움·색상»(56px 에서 안 잘림) · 전문은 title. 일괄 줄은 이름이 아니라 title 머리로 찾는다.
  *   옛 단언 «이름표 ⊃ 모든 칸» → 새 단언 «이름표 = 일괄 X» + ★«안 잘림(scrollWidth ≤ clientWidth)» — 잘림을 로그에서 단언으로 올림(U6 꼴 «잎 X · 모든 칸» 으로 되돌리면 cut 빨강). */
-const SHORT = { '잎 간격': '일괄 간격', '잎 크기': '일괄 크기', '잎 채움': '일괄 채움', '잎 색상': '일괄 색상' };
+/* ★낱말 갈음(#426 LRL1 · f9 dcfd38792) — 보이는 이름표만 영어 · 뜻 그대로. title(«잎 X · 모든 칸(일괄)»)은 #393 몫 = 한글 그대로라 일괄 줄 찾기·title 단언은 무변 */
+const SHORT = { '잎 간격': 'All gaps', '잎 크기': 'All sizes', '잎 채움': 'All fills', '잎 색상': 'All colors' };
+const CARD = { '잎 간격': 'Leaf gap', '잎 크기': 'Leaf size', '잎 채움': 'Leaf fill', '잎 색상': 'Leaf color' };
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 
 test('S1 일괄 줄과 칸 카드의 같은 속성이 서로 다른 범위로 읽힌다', async ({ page }) => {
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
-  const r = await page.evaluate(async () => {
+  const r = await page.evaluate(async (CARD) => {
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
     await window.addSection(); const sec = c.querySelector('.section-block'); window.deselectAll?.(); window.selectSection(sec);
     const before = new Set(sec.querySelectorAll('.laurel-block')); window.addLaurelBlock?.();
@@ -23,10 +25,10 @@ test('S1 일괄 줄과 칸 카드의 같은 속성이 서로 다른 범위로 �
     const bulk = [...rowsOf('size'), ...rowsOf('layout'), ...rowsOf('fill')];
     const out = {};
     for (const name of ['잎 간격', '잎 크기', '잎 채움', '잎 색상']) {
-      out[name] = { card: content.find((x) => x.t.startsWith(name))?.t ?? null, bulk: bulk.find((x) => x.scope === 'all' && x.title.startsWith(name)) ?? null };
+      out[name] = { card: content.find((x) => x.t.startsWith(CARD[name]))?.t ?? null, bulk: bulk.find((x) => x.scope === 'all' && x.title.startsWith(name)) ?? null };
     }
     return { out };
-  });
+  }, CARD);
   expect(r.err, String(r.err)).toBeUndefined();
   console.log('[S1] ' + JSON.stringify(r.out));
   for (const [name, o] of Object.entries(r.out)) {

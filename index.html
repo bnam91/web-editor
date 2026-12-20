@@ -1888,7 +1888,7 @@
       <line x1="3" y1="4" x2="9" y2="4"/>
       <line x1="3" y1="6.5" x2="7" y2="6.5"/>
     </svg>
-    블록 템플릿으로 저장
+    Save as block template
   </div>
   <!-- ★U17②(2026-10-05 지디) — 누른 블럭·프레임 «바로 아래»에 여백. G 키와 같은 일을 «우클릭한 그것» 기준으로 한다(선택과 무관).
        길은 editor.js insertGapAfterBlock 한 벌(MCP insert_gap_after_block 과 같은 함수). 보이는 조건 = block-factory.js openMenu. -->
@@ -1898,19 +1898,19 @@
       <path d="M2 8h8" stroke-dasharray="1.5 1.5"/>
       <path d="M6 6.5v4M4.5 9l1.5 1.5L7.5 9"/>
     </svg>
-    바로 아래에 여백 넣기 (G)
+    Insert gap below (G)
   </div>
   <!-- ★207행 BLOCK-CONVERT ⓐ(현빈 GO 261123) — Figma «Frame selection ⌥⌘G» = 감싸기(새 빈 프레임이 감쌈 · 바뀌지 않음). 길 = ⌥⌘G 와 같은 wrapSelectedBlocksInFrame 한 벌(⌘Z 한 칸). 누른 블럭이 안 골라져 있으면 그것만 골라서. -->
   <div class="bcm-item" id="bcm-wrap-frame">
     <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1" y="1" width="10" height="10" rx="1.5" stroke-dasharray="2 1.5"/><rect x="3.5" y="3.5" width="5" height="5" rx="0.8"/></svg>
-    프레임으로 감싸기 <span style="margin-left:auto;opacity:.6;padding-left:12px">⌥⌘G</span>
+    Wrap in frame <span style="margin-left:auto;opacity:.6;padding-left:12px">⌥⌘G</span>
   </div>
   <div class="bcm-item" id="bcm-send-to-scratch" style="display:none;">
     <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3">
       <rect x="1.5" y="2" width="9" height="8" rx="1"/>
       <path d="M4 5l2 2 2-2"/>
     </svg>
-    스크래치로 보내기
+    Send to scratch
   </div>
   <!-- ★C2(2026-10-01) — 「스크래치패드를 섹션 배경으로 넣는 길이 없어서」 에셋을 «경유»하는 길. 복사다(블럭은 남는다). -->
   <div class="bcm-item" id="bcm-asset-to-secbg" style="display:none;">
@@ -1918,18 +1918,18 @@
       <rect x="1" y="1" width="10" height="10" rx="1.5"/>
       <path d="M1.5 8.5l3-3 2.5 2.5 1.5-1.5 2 2"/>
     </svg>
-    이 섹션 배경으로 (블럭은 남습니다)
+    Use as section background (block stays)
   </div>
   <div class="bcm-item" id="bcm-icon-to-sticker" style="display:none;">
     <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.0" stroke-linejoin="round">
       <polygon points="6,1 7.25,4.3 10.8,4.45 8,6.75 8.95,10.3 6,8.35 3.05,10.3 4,6.75 1.2,4.45 4.75,4.3"/>
     </svg>
-    스티커로 변환
+    Convert to sticker
   </div>
   <!-- 331행 모양 바꾸기(현빈 GO · 시안 design/0915 c21d554fe) — 에셋·사각형 도형에서만(보임 = block-factory.js openMenu) · 길 = js/shape-quad.js · 보이는 차례 «프레임으로 감싸기» 다음 -->
   <div class="bcm-item" id="bcm-shape-edit" style="display:none;">
     <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><polygon points="1.5,2 10.5,1 9,10.5 2.5,9"/></svg>
-    모양 바꾸기(꼭짓점 편집)
+    Edit shape (points)
   </div>
   <!-- ★이미지 메모 (2026-09-30) — 에셋 블럭에서만 보인다. 누르면 «그 자리»에서 적는다(창·모달 없음).
        메모가 있으면 「메모 고치기」 + 「메모 지우기」. 정본 = js/image-memo.js 머리말. -->
@@ -1940,29 +1940,29 @@
       <line x1="4.5" y1="7.5" x2="9.5" y2="7.5"/>
       <line x1="4.5" y1="9.8" x2="8" y2="9.8"/>
     </svg>
-    <span id="bcm-img-memo-label">이미지 메모 적기</span>
+    <span id="bcm-img-memo-label">Add image memo</span>
   </div>
   <div class="bcm-item" id="bcm-img-memo-del" style="display:none;">
     <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
       <path d="M2.5 3.5h7M4.5 3.5v-1a1 1 0 011-1h1a1 1 0 011 1v1M3.5 3.5l.5 6.5a1 1 0 001 1h2a1 1 0 001-1l.5-6.5"/>
     </svg>
-    메모 지우기
+    Delete memo
   </div>
   <!-- 308 TABLE-INSERT-COL-MIDDLE-01 — 표 머리띠 우클릭(또는 띠 고른 채 블럭 우클릭)에서만 · 글은 축 따라 block-factory 가 바꾼다(열 = 왼쪽/오른쪽 · 행 = 위/아래). -->
   <div class="bcm-item" id="bcm-tbl-ins-before" style="display:none;">
     <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M6 2.5v7M2.5 6h7"/></svg>
-    <span id="bcm-tbl-ins-before-label">왼쪽에 열 넣기</span>
+    <span id="bcm-tbl-ins-before-label">Insert column left</span>
   </div>
   <div class="bcm-item" id="bcm-tbl-ins-after" style="display:none;">
     <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M6 2.5v7M2.5 6h7"/></svg>
-    <span id="bcm-tbl-ins-after-label">오른쪽에 열 넣기</span>
+    <span id="bcm-tbl-ins-after-label">Insert column right</span>
   </div>
   <!-- ★GRID-RIGHTCLICK-DELETE-ROW-COL-01 ⓐ — 행/열 머리띠 우클릭에서만 보인다(block-factory.js _targetGridBand). 그림 = 바로 아래 「이미지 삭제」와 같은 휴지통. -->
   <div class="bcm-item" id="bcm-grid-band-del" style="display:none;">
     <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
       <path d="M2.5 3.5h7M4.5 3.5v-1a1 1 0 011-1h1a1 1 0 011 1v1M3.5 3.5l.5 6.5a1 1 0 001 1h2a1 1 0 001-1l.5-6.5"/>
     </svg>
-    <span id="bcm-grid-band-del-label">행 삭제</span>
+    <span id="bcm-grid-band-del-label">Delete row</span>
   </div>
   <div class="bcm-item" id="bcm-grid-img" style="display:none;">
     <svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
@@ -1970,19 +1970,19 @@
       <circle cx="5" cy="5.5" r="1"/>
       <path d="M12.5 9L9.5 6.5 4 11.5"/>
     </svg>
-    <span id="bcm-grid-img-label">이미지 추가</span>
+    <span id="bcm-grid-img-label">Add image</span>
   </div>
   <!-- ★원형 이미지 줄 (현빈 2026-10-01) — 「이미지 추가」와 같은 판정(_targetGridAddr)으로 보인다. 늘 «새 줄»을 넣는다. -->
   <div class="bcm-item" id="bcm-grid-img-circle" style="display:none;">
     <!-- 그림은 js/blocks/grid-circle-icon.js 한 벌 — block-factory.js 가 부팅 때 이 svg 안을 채운다(사본 없음) -->
     <svg id="bcm-grid-img-circle-icon" width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></svg>
-    <span id="bcm-grid-img-circle-label">원형 이미지 추가</span>
+    <span id="bcm-grid-img-circle-label">Add circle image</span>
   </div>
   <div class="bcm-item" id="bcm-grid-img-del" style="display:none;">
     <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
       <path d="M2.5 3.5h7M4.5 3.5v-1a1 1 0 011-1h1a1 1 0 011 1v1M3.5 3.5l.5 6.5a1 1 0 001 1h2a1 1 0 001-1l.5-6.5"/>
     </svg>
-    이미지 삭제
+    Remove image
   </div>
   <!-- ★비교(comparison) 셀의 «칸 종류» (현빈 2026-10-08 — 「컴패리전 셀에 텍스트/이미지를 우클릭으로 선택 입력」)
        ★바로 위 bcm-grid-img 계열을 ★그대로 베꼈다(그림·이름·display:none 시작). 보이는 조건 = block-factory.js openMenu
@@ -1996,7 +1996,7 @@
       <circle cx="5" cy="5.5" r="1"/>
       <path d="M12.5 9L9.5 6.5 4 11.5"/>
     </svg>
-    칸 그림 넣기
+    Add image
   </div>
   <!-- ★1012t1D3 「이미지 교체」 — 그림이 든 칸에서만 보인다. 그림·글자 = 바로 위 bcm-grid-img 와 같은 꼴. 파일 고르기는 comparison-block.js cmpPickRowImage 한 벌. -->
   <div class="bcm-item" id="bcm-cmp-img-replace" style="display:none;">
@@ -2005,19 +2005,19 @@
       <circle cx="5" cy="5.5" r="1"/>
       <path d="M12.5 9L9.5 6.5 4 11.5"/>
     </svg>
-    이미지 교체
+    Replace image
   </div>
   <div class="bcm-item" id="bcm-cmp-text" style="display:none;">
     <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
       <path d="M2 2.5h8M6 2.5v7M4 9.5h4"/>
     </svg>
-    칸 그림 빼기
+    Make text cell
   </div>
   <div class="bcm-item" id="bcm-cmp-img-del" style="display:none;">
     <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
       <path d="M2.5 3.5h7M4.5 3.5v-1a1 1 0 011-1h1a1 1 0 011 1v1M3.5 3.5l.5 6.5a1 1 0 001 1h2a1 1 0 001-1l.5-6.5"/>
     </svg>
-    이미지 삭제
+    Remove image
   </div>
   <!-- ★그리드 칸 «안»을 열로 나눈다 (T-221, 2026-09-27 · 현빈 「내가 만들려면 어떻게?」)
        ⛔우측 패널 「+ 줄 추가」 select 에 두지 «마라» — 검사 E12·E13 이 막는다(까닭은 prop-grid.js
@@ -2027,7 +2027,7 @@
       <rect x="1" y="2" width="10" height="8" rx="1"/>
       <path d="M6 2v8"/>
     </svg>
-    나란히 두 칸으로 나누기
+    Split into two cells
   </div>
   <!-- ★t6-04㉡(현빈 「캔버스에서 추가한 두칸(칼럼)의 간격 조절 가능하게」 · 지디 GO ㈐) — 그 줄을 만든 입구 «옆»에 「칸 사이 간격…」.
        보임 = 우클릭한 자리가 «나란히 두 칸» 줄 안일 때만(block-factory.js _targetGridNest). 입력 = 섹션 메모 팝오버 꼴을 빌림. -->
@@ -2036,7 +2036,7 @@
       <rect x="1" y="2" width="4" height="8" rx="1"/><rect x="7" y="2" width="4" height="8" rx="1"/>
       <path d="M5.5 6h1"/>
     </svg>
-    칸 사이 간격…
+    Cell gap…
   </div>
   <!-- ★1020t2i1 카드블럭 «줄» 우클릭 추가 — 보임 판정·동작 = line-host.js lnCtxAddAddr / lnAddLineAt(T 와 한 길) -->
   <div class="bcm-item" id="bcm-ln-add" style="display:none;">
@@ -2044,14 +2044,14 @@
       <path d="M2 3h8M2 6h5"/>
       <path d="M9 7.5v3.5M7.25 9.25h3.5"/>
     </svg>
-    아래에 줄 추가 (T)
+    Add line below (T)
   </div>
   <div class="bcm-item" id="bcm-cell-merge" style="display:none;">
     <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3">
       <rect x="1" y="1" width="10" height="10" rx="1"/>
       <path d="M4 4h4v4H4z" fill="currentColor" stroke="none"/>
     </svg>
-    셀 병합
+    Merge cells
   </div>
   <div class="bcm-item" id="bcm-cell-unmerge" style="display:none;">
     <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3">
@@ -2059,14 +2059,14 @@
       <line x1="6" y1="1" x2="6" y2="11"/>
       <line x1="1" y1="6" x2="11" y2="6"/>
     </svg>
-    병합 해제
+    Unmerge
   </div>
   <div class="bcm-item" id="bcm-cell-img" style="display:none;">
     <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3">
       <rect x="1" y="1" width="10" height="10" rx="1"/>
       <path d="M2 9l3-3 2 2 1.5-1.5L10 9"/>
     </svg>
-    칸 그림 넣기
+    Add image
   </div>
   <!-- ★섹션 분리(D1, 2026-10-01) — 누른 블럭이 «합쳐 넣은 상자»(.section-merged-part) 안일 때만. ⌘⇧M 과 같은 일. -->
   <div class="bcm-item" id="bcm-section-split" style="display:none;">
@@ -2074,7 +2074,7 @@
       <rect x="1" y="1" width="10" height="4" rx="1"/>
       <rect x="1" y="7" width="10" height="4" rx="1"/>
     </svg>
-    섹션 분리
+    Split section
   </div>
   <div id="bcm-name-row" style="display:none;padding:6px 8px;flex-direction:column;gap:4px;border-top:1px solid #2a2a2a;">
     <input id="bcm-name-input" type="text" placeholder="템플릿 이름..." style="width:100%;box-sizing:border-box;background:#2a2a2a;border:1px solid #444;border-radius:4px;color:#ccc;font-size:11px;padding:4px 6px;outline:none;">

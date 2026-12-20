@@ -676,6 +676,7 @@ function bindPlacementDrag(unitEl, block) {
     if (c && ae.contains(c.startContainer)) S.collapse(c.startContainer, c.startOffset);
   }, true);
   unitEl.addEventListener('dragstart', e => {
+    if (e.defaultPrevented) return;   // 422행 — 포인터 끌기 무장 뒤 막개(drag-history.js guardNativeDrag)가 취소한 끌기 = dragend 안 옴 ⇒ dragSrc·dragging 을 세우지 않는다(남아 gap 못 고름)
     // 복수선택 의도(Cmd/Shift/Ctrl + 클릭) 중에는 네이티브 HTML5 드래그를 억제 → 클릭 기반 다중선택이 이기게 한다.
     // (bare draggable 플로우 블록 — 예: 복사된 버블처럼 본체에 draggable=true가 붙은 경우 — 미세이동만으로
     //  dragstart가 발화해 modifier+클릭 선택을 가로채던 버그. 모든 블록/프레임 타입에 균일 적용.)
@@ -861,7 +862,10 @@ function _settleFlowTextFrame(tf, block) {
 export function syncSelectedSectionTo(el) {
   const sec = el?.isConnected && el.closest('.section-block');
   if (!sec || !(el.classList.contains('selected') || el.querySelector('.selected'))) return;
-  document.querySelectorAll('#canvas .section-block.selected').forEach((s) => { if (s !== sec && !s.querySelector('.selected')) { s.classList.remove('selected', 'multi-selected'); window.multiSel?.sections?.delete(s); } });   // 네갭 짚음 — 섹션 섞임 고름(multiSel) 모델도 같이
+  // #418 ③(지디 (가)) — 섹션 바뀔 때만 class 손(옛 섹션에 남은 표시가 있을 때) · 같은 섹션 안 놓기 = 손 0(섹션 서브트리 스타일 패스 0 · p15 P2)
+  const stale = [...document.querySelectorAll('#canvas .section-block.selected')].filter((s) => s !== sec && !s.querySelector('.selected'));
+  if (!stale.length) return;
+  stale.forEach((s) => { s.classList.remove('selected', 'multi-selected'); window.multiSel?.sections?.delete(s); });   // 네갭 짚음 — 섹션 섞임 고름(multiSel) 모델도 같이
   sec.classList.add('selected');
 }
 if (typeof window !== 'undefined') window.syncSelectedSectionTo = syncSelectedSectionTo;
@@ -944,13 +948,14 @@ function bindBlock(block) {
     // shape/text가 아닌 블록: block 자체가 absolute여야 함
     let dragEl = block;
     let _lazyFlowTf = null;   // 끌기가 시작되면 세울 흐름 글자 프레임(아래 isText 갈래)
+    let _preSampled = false;   // 417행 — B2 세우기 «전»에 시작 표본을 찍었나(아래 _hist 가 또 안 찍게)
     let _offNativeDrag = null;   // #311 — 이 누름 동안 네이티브 dragstart 막개 떼기(아래 등록 · onUp 에서 부름)
     // B2 — 프레임 안 흐름 row(옛 꼴)를 처음 끌 때 그 자리 그대로 세운다. 까닭: drag-utils.js settleRowInFreeFrame 머리말.
     const _settleOldFlowUnit = () => {
       const _row = block.closest('.row');
       const unit = (_row && _row.parentElement?.dataset?.freeLayout === 'true') ? _row
                  : (block.parentElement?.dataset?.freeLayout === 'true' ? block : null);
-      if (unit && unit.style.position !== 'absolute') window.settleRowInFreeFrame?.(unit.parentElement, unit, 'inplace');
+      if (unit && unit.style.position !== 'absolute') { window.pushHistoryStartSample?.('블록 이동'); _preSampled = true; window.settleRowInFreeFrame?.(unit.parentElement, unit, 'inplace'); }   // 417행 — 흐름→absolute 바꿈 «전» 바이트를 시작 표본으로(⌘Z = 흐름 복귀)
       return (unit && unit.style.position === 'absolute') ? unit : null;
     };
     if (isShape) {
@@ -1057,6 +1062,7 @@ function bindBlock(block) {
        ★null = 「못 구했다」(퇴화 변환 등) ⇒ 아래에서 ★옛 식(`/ scale`)으로 떨어진다. */
     const _localBasis = measureLocalBasis(dragEl);
     const _hist = window.beginDragHistory?.('블록 이동');
+    if (_hist && _preSampled) _hist.sampled = true;   // 417행 — 시작 표본은 세우기 «전»에 이미 찍음
     function onMove(ev) {
       const dx = ev.clientX - startX, dy = ev.clientY - startY;
       if (!moved && Math.abs(dx) < 3 && Math.abs(dy) < 3) return;

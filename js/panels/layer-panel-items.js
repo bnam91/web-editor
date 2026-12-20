@@ -381,16 +381,7 @@ function makeLayerBlockItem(block, dragTarget, sec, depth = 1) {
     e.stopPropagation();
     if (!_asTok || _asTok.released) { _asTok = window.AutoSaveSuppress.begin('layer-drag', { longLived: true }); window.AutoSaveSuppress.endOnNextGesture(_asTok); }
     window.layerDragSrc = item;
-    // 다중선택 드래그: 이 아이템이 active 상태이고 다른 active 아이템도 있으면 함께 이동
-    if (item.classList.contains('active')) {
-      const panel = document.getElementById('layer-panel-body');
-      const allActive = panel ? [...panel.querySelectorAll('.layer-item.active')] : [];
-      /* 레드팀 F1 — 칸(빈 칸 줄 = .layer-item)은 다중 끌기에 안 싣는다 · 실으면 칸째 그리드 밖으로 나가 구멍(단일 끌기 dragstart 가 칸을 막는 것과 같은 규약) */
-      const tgs = allActive.map(el => el._dragTarget).filter(t => t && t.dataset?.gridCell !== 'true');
-      window.layerMultiDragTargets = tgs.length > 1 ? tgs : null;
-    } else {
-      window.layerMultiDragTargets = null;
-    }
+    _armLayerMultiDrag(item);
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('text/plain', '');
     requestAnimationFrame(() => item.classList.add('layer-dragging'));
@@ -406,6 +397,16 @@ function makeLayerBlockItem(block, dragTarget, sec, depth = 1) {
   block._layerItem = item;
 
   return item;
+}
+
+/* 다중선택 드래그: 끄는 줄이 active 이고 다른 active 줄도 있으면 함께 이동 — 블럭 줄·프레임 줄(#359 · 머리 줄 .layer-row-header 도) 같은 한 벌 */
+function _armLayerMultiDrag(row) {
+  if (!row.classList.contains('active')) { window.layerMultiDragTargets = null; return; }
+  const panel = document.getElementById('layer-panel-body');
+  const allActive = panel ? [...panel.querySelectorAll('.layer-item.active, .layer-row-header.active')] : [];
+  /* 레드팀 F1 — 칸(빈 칸 줄 = .layer-item)은 다중 끌기에 안 싣는다 · 실으면 칸째 그리드 밖으로 나가 구멍(단일 끌기 dragstart 가 칸을 막는 것과 같은 규약) */
+  const tgs = [...new Set(allActive.map(el => el._dragTarget || el.parentElement?._dragTarget))].filter(t => t && t.dataset?.gridCell !== 'true');
+  window.layerMultiDragTargets = tgs.length > 1 ? tgs : null;
 }
 
 /* 레이어 Group 아이템 생성 (group-block용) */
@@ -908,7 +909,7 @@ function _bindGridCellDrop(cell, rowEl, listEl) {
 function _layerIntoSrc(ssEl, kidsBox = false) {
   if (!ssEl._acceptIntoFrame) return null;
   const multi = window.layerMultiDragTargets?.length > 1 ? window.layerMultiDragTargets : null;
-  if (multi && !(kidsBox && ssEl.dataset.freeLayout === 'true')) return null;   // #25 범위 = «자유 프레임 줄 사이»만 · 머리 가운데·흐름 프레임 다중 = 옛 거절(L5f · L5f2 지킴 = 옛 섹션 다중 옮기기)
+  if (multi && ssEl.dataset.freeLayout !== 'true') return null;   // #25 ◑(지디 261217 · f4 L5p) — 다중 = «자유» 프레임 자식 칸·머리 가운데 둘 다 안으로(Figma) · 흐름 프레임 다중 = 옛 거절(L5f · L5f2 지킴 = 옛 섹션 다중 옮기기)
   const list = multi ? layerPanelOrder(multi) : [window.layerDragSrc?._dragTarget];   // #25·#359 지디 ⓐ — 고른 것끼리 원래 레이어 차례(끈 줄 특별 대우 0)
   return list.every((src) => _layerIntoOk(ssEl, src, kidsBox)) ? list : null;
 }
@@ -963,6 +964,11 @@ function _bindLayerInto(zone, ssEl, box, mark = zone) {
     if (srcs.length > 1) {   // #25 — 여럿: 고른 것 다 그 자리(before 앞)로 · 자유 = 목록 뒤집힘(306)이라 거꾸로 넣어 레이어 줄 차례 그대로 · ⌘Z 한 칸(ai-section-fill.js:453 꼴 — 넣는 동안 pushHistory 잠시 0)
       window.layerMultiDragTargets = null;
       while (before && srcs.includes(before)) before = before.nextElementSibling;   // 기준 줄도 옮기는 것이면 DOM 다음 «안 움직이는» 형제 = 같은 자리(옛 null = 레이어 맨 위로 튐 · 네갭 nit ①)
+      if (free() && srcs.every((s) => s.parentElement === ssEl)) {   // #359 — 그 자유 프레임 자식끼리 = 차례만 다 같이(고른 것끼리 원래 쌓임 · 지디 ⓐ) · 넣기 아님 → 이력 «레이어 차례 바꾸기» 한 칸(push-after)
+        orderForInsert(srcs, ssEl).forEach((s) => ssEl.insertBefore(s, before));
+        window.buildLayerPanel?.(); window.pushHistory?.('레이어 차례 바꾸기');
+        return;
+      }
       const push = window.pushHistory; push?.('프레임에 넣기');
       window.pushHistory = () => {};
       try { for (const src of orderForInsert(srcs, ssEl)) { if (free() && src.parentElement === ssEl) ssEl.insertBefore(src, before); else ssEl._acceptIntoFrame(src, before); } }
@@ -1066,6 +1072,7 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
     e.stopPropagation();
     if (ssEl.dataset.gridCell === 'true' && window.frameGridHasMerges?.(ssEl.parentElement)) { e.preventDefault(); return; }   // 13141 100 — 칸 줄 끌기 = 자리 다시 채움 · 합친 칸 그리드만 막음(옛 P2a H2 = 늘 막음)
     window.layerDragSrc = wrapper;
+    _armLayerMultiDrag(wrapper);   // #359 — 프레임 줄도 고른 것 다 같이(옛: 목록 안 만듦 = 늘 혼자)
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('text/plain', '');
     requestAnimationFrame(() => wrapper.classList.add('layer-dragging'));
@@ -1074,6 +1081,7 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
     wrapper.classList.remove('layer-dragging');
     window.clearLayerIndicators?.();
     window.layerDragSrc = null;
+    window.layerMultiDragTargets = null;
   });
   ssEl._layerItem = wrapper;
   ssEl._layerDepth = depth;   // P1.5 ㉯ refreshLayerFrames — 같은 깊이로 다시 짓기
@@ -1160,6 +1168,7 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
       e.stopPropagation();
       if (ssEl.dataset.gridCell === 'true' && window.frameGridHasMerges?.(ssEl.parentElement)) { e.preventDefault(); return; }   // 13141 100(위와 같은 까닭)
       window.layerDragSrc = group;
+      _armLayerMultiDrag(header);   // #359 — 자식 있는 프레임·그룹 머리 줄도 같은 한 벌
       e.dataTransfer.effectAllowed = 'move';
       e.dataTransfer.setData('text/plain', '');
       requestAnimationFrame(() => group.classList.add('layer-dragging'));
@@ -1168,6 +1177,7 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
       group.classList.remove('layer-dragging');
       window.clearLayerIndicators?.();
       window.layerDragSrc = null;
+      window.layerMultiDragTargets = null;
     });
 
     group.appendChild(header);

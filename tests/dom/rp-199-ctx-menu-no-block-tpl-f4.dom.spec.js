@@ -42,6 +42,6 @@ for (const [nm, id] of [['R28 28 프레임', 'F28'], ['RG 새 그리드 호스�
 }
 test('K [대조] 04 글 · 14 에셋 우클릭 메뉴 = «블록 템플릿으로 저장» 보임', async ({ page }) => {
   const errs = await scene(page);
-  for (const id of ['T4', 'A14']) { const r = await menuFor(page, id); expect([r.open, r.save, r.text], `[대조] ${id}`).toEqual([true, true, '블록 템플릿으로 저장']); }
+  for (const id of ['T4', 'A14']) { const r = await menuFor(page, id); expect([r.open, r.save, r.text], `[대조] ${id}`).toEqual([true, true, 'Save as block template']); /* ★낱말 갈음(#424 BCM1 · 89c151baa) */ }
   expect(errs, errs.join(' | ')).toEqual([]);
 });

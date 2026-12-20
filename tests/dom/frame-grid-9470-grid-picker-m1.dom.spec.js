@@ -64,7 +64,7 @@ test('G1 머리 줄 = .ui-s2-main.prop-row [칸 «Grid picker» 열 N | 칸 행 
   const s = await scene(page);
   const h = await head(page);
   expect(h, `G1 머리 줄 꼴(부품 13671 · 받은 ${JSON.stringify(h)})`).toEqual({ row: true, kinds: ['cell', 'cell', 'end'],
-    c1: { label: 'Grid picker', xy: '열', id: 'ss-grid-cols', val: '2' }, c2: { label: '', xy: '행', id: 'ss-grid-rows', val: '2' }, aria: 'true', inLayout: true });   // 처음 = 펼침(대성 판정 · 8910 grid-v1 실물 aria-expanded="true" title «접기»)
+    c1: { label: 'Grid picker', xy: 'Columns', id: 'ss-grid-cols', val: '2' }, c2: { label: '', xy: 'Rows', id: 'ss-grid-rows', val: '2' }, aria: 'true', inLayout: true });   // 처음 = 펼침(대성 판정 · 8910 grid-v1 실물 aria-expanded="true" title «접기»)
   expect(s.errs).toEqual([]);
 });
 test('G2 끝 슬롯 진짜 클릭 = 피커 몸 접힘/펼침 · aria-expanded 따라감 · 두 번 = 처음', async ({ page }) => {

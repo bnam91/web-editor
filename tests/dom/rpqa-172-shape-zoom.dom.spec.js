@@ -36,8 +36,8 @@ test('A20 별 꼭짓점 둥글기 라벨 잘림 0 · title', async ({ page }) =>
     return { text: l.textContent.trim(), title: l.getAttribute('title') || '', sw: l.scrollWidth, cw: l.clientWidth, aria: n.getAttribute('aria-label') }; });
   console.log('A20', JSON.stringify(r));
   expect(r.sw, `라벨 잘림 ${r.sw}/${r.cw}`).toBeLessThanOrEqual(r.cw + 1);
-  expect(r.title).toContain('꼭짓점 둥글기');
-  expect(r.aria).toContain('꼭짓점 둥글기');
+  expect(r.title).toContain('Point radius');   // ★기대 바뀜(#403 뜻 바뀜 · f9 6ef890519 · 옛 = «꼭짓점 둥글기»)
+  expect(r.aria).toContain('Point radius');   // ★기대 바뀜(#403 뜻 바뀜 · f9 6ef890519 · 옛 = «꼭짓점 둥글기»)
   expect(errs, errs.join('\n')).toEqual([]);
 });
 
@@ -55,7 +55,7 @@ for (const kind of ['star', 'ellipse']) {
     const errs = await shape(page, kind);
     const l = await labels(page);
     console.log('A22', kind, JSON.stringify(l));
-    expect(l).toContain('개수');
+    expect(l).toContain(kind === 'star' ? 'Star count' : 'Count');   // ★기대 바뀜(#403 뜻 바뀜 · f9 6ef890519 · 옛 = «개수» · 별 = Star count · 원 = Count · LABEL-DISAMBIG)
     expect(l).not.toContain('갯수');
     expect(errs, errs.join('\n')).toEqual([]);
   });
