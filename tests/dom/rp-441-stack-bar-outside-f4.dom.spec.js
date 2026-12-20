@@ -92,13 +92,13 @@ test('R3 #441 배율 40 — 잡는 띠 높이 ≥ 화면 8px · 아래 블럭 �
   expect(r, 'R3 아래 블럭 띠 밖 클릭 = 그 블럭 고름(프레임 풀림)').toEqual({ below: true, frame: false });
   expect(s.errs).toEqual([]);
 });
-test('R4 [지킴] 안쪽 바 = 프레임 맨 아래 블럭 누름을 안 먹음 · 아래 변 2px 위 진짜 클릭 = 그 블럭 고름', async ({ page }) => {
+test('R4 [지킴] 안쪽 바 = 프레임 맨 아래 블럭 누름을 안 먹음 · 띠 안쪽 반 진짜 클릭 = 그 블럭 고름', async ({ page }) => {
   const s = await scene(page);
   await page.evaluate(() => { const f = document.getElementById('f423'); f.style.paddingBottom = '0px'; window.rebindAll?.({ preserveHistory: true }); });   // 맨 아래 블럭이 외곽선에 닿게(안쪽 띠 반과 겹침)
   await raf(page); await frameSel(page, s.f); await raf(page);
-  const g = await page.evaluate((t) => { const f = document.getElementById('f423').getBoundingClientRect(), r = document.getElementById(t).getBoundingClientRect(); return { y: f.bottom - 2, x: r.left + r.width / 2, tTop: r.top, tBottom: r.bottom }; }, s.t);
+  const g = await page.evaluate((t) => { const f = document.getElementById('f423').getBoundingClientRect(), r = document.getElementById(t).getBoundingClientRect(); return { y: Math.min(f.bottom - 2, r.bottom - 1), fb: f.bottom, x: r.left + r.width / 2, tTop: r.top, tBottom: r.bottom }; }, s.t);   // 띠 안쪽 반(변 위 4) ∩ 맨 아래 블럭
   console.log('[R4]', JSON.stringify(g));
-  expect(g.y > g.tTop && g.y < g.tBottom, '[전제] 누를 점 = 맨 아래 블럭 안(외곽선 2px 위)').toBe(true);
+  expect(g.y > g.tTop && g.y < g.tBottom && g.y >= g.fb - 4, '[전제] 누를 점 = 맨 아래 블럭 안 · 띠 안쪽 반(외곽선 위 4 안)').toBe(true);
   await page.mouse.move(g.x, g.y - 6); await page.mouse.move(g.x, g.y); await page.mouse.down(); await page.mouse.up(); await raf(page);
   const r = await page.evaluate((t) => { const tb = document.getElementById(t), f = document.getElementById('f423'), sel = [...document.querySelectorAll('.selected')].filter((e) => e !== f && !e.classList.contains('section-block'));
     return { block: sel.some((e) => e === tb || (e.contains(tb) && f.contains(e))), frame: f.classList.contains('selected'), h: f.style.minHeight || '' }; }, s.t);
