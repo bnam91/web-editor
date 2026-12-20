@@ -20,7 +20,7 @@ async function scene(page) {
     const f = [...sec.querySelectorAll('.frame-block')].find((e) => !pre.has(e) && !e.dataset.textFrame); f.id = 'f423';
     window._activeFrame = f; window.addTextBlock('body', { content: 'stack child' });
     const tb = [...sec.querySelectorAll('.text-block')].pop(); tb.id = tb.id || 't423'; const unit = tb.closest('.frame-block[data-text-frame="true"]') || tb; if (!f.contains(unit)) f.appendChild(unit.closest('.row') || unit);
-    if (f.dataset.freeLayout === 'true') window.__convertFreeLayoutToStack?.(f);
+    if (f.dataset.freeLayout === 'true') window.__convertFreeLayoutToStack?.(f); f.style.minHeight = ''; delete f.dataset.height;   /* ★기대 바뀜(#437 · f4 261220 · f5 bisect): 변환이 Free 높이(520)를 바닥으로 이어받음 → 내용에 맞춘 스택 프레임 장면 그대로 두려 그 바닥만 걷음(rp-248·395·423 와 같은 한 줄) */
     const inner = sec.querySelector('.section-inner'); if (inner) inner.style.paddingBottom = '160px';   // 프레임 바 ≠ 섹션 띠(#395 겹침 밖)
     window.deselectAll(); window.applyZoom?.(100); window.rebindAll?.({ preserveHistory: true }); window.clearHistory?.(); window.pushHistory?.();
     sec.scrollIntoView({ block: 'center' });
