@@ -24,7 +24,7 @@ const _gpCell = (label, field, id, head, value, min, max) =>
 export function gridPickerHeadHTML({ id, cols, rows, max = 8, maxRows, minCols = 1, minRows = 1, open = true, label = 'Grid picker' }) {
   return `
       <div class="ui-layout" data-part="layout" data-grid-picker="${id}">
-        <div class="ui-s2-main prop-row">${_gpCell(label, 'grid-cols', `${id}-cols`, '열', cols, minCols, max)}${_gpCell('&#8203;', 'grid-rows', `${id}-rows`, '행', rows, minRows, maxRows ?? max)}<button type="button" class="prop-chain-btn" id="${id}-fold" data-part="end-slot" aria-expanded="${!!open}" aria-controls="${id}-body" aria-label="${_gpFoldTitle(open)}" title="${_gpFoldTitle(open)}">${_GP_FOLD_ICON(open)}</button></div>
+        <div class="ui-s2-main prop-row">${_gpCell(label, 'grid-cols', `${id}-cols`, 'Columns', cols, minCols, max)}${_gpCell('&#8203;', 'grid-rows', `${id}-rows`, 'Rows', rows, minRows, maxRows ?? max)}<button type="button" class="prop-chain-btn" id="${id}-fold" data-part="end-slot" aria-expanded="${!!open}" aria-controls="${id}-body" aria-label="${_gpFoldTitle(open)}" title="${_gpFoldTitle(open)}">${_GP_FOLD_ICON(open)}</button></div>
         <div id="${id}-body" data-part="grid-picker-body"${open ? '' : ' hidden'}><div class="grid-picker" id="${id}-picker"></div></div>
       </div>`;
 }

@@ -347,7 +347,7 @@ function makeTableBlock() {
   tb.dataset.showOuterY = 'true';
   tb.dataset.outerWidth = '1';
   tb.dataset.rowH = '0';
-  tb.dataset.tablePadX = '0';
+  tb.dataset.tablePadX = '8';   // 377행 지디 (다) — 새 표 키 = 그려진 CSS .table-block 8px(칸·그림·키 한 값) · 옛 '0' 저장본 무변
   const _tblTok = (name, fallback) => {
     if (typeof getComputedStyle !== 'function') return fallback;
     const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -6294,8 +6294,8 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
       it.innerHTML = `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">${svgInner}</svg>${label}`;
       return it;
     };
-    const copyIt  = mk('bcm-style-copy',  '<path d="M3 2.5h6M6 2.5v7"/><path d="M8.5 9.5h2.5M8.5 7.5h2.5"/>', '스타일 복사 (⌥⌘C)');
-    const pasteIt = mk('bcm-style-paste', '<path d="M3 2.5h6M6 2.5v7"/><path d="M8 8.5l1.5 1.5 2-2.5"/>', '스타일 붙여넣기 (⌥⌘V)');
+    const copyIt  = mk('bcm-style-copy',  '<path d="M3 2.5h6M6 2.5v7"/><path d="M8.5 9.5h2.5M8.5 7.5h2.5"/>', 'Copy style (⌥⌘C)');
+    const pasteIt = mk('bcm-style-paste', '<path d="M3 2.5h6M6 2.5v7"/><path d="M8 8.5l1.5 1.5 2-2.5"/>', 'Paste style (⌥⌘V)');
     const anchor = document.getElementById('bcm-insert-gap');
     if (anchor && anchor.parentElement === menu) { anchor.after(copyIt); copyIt.after(pasteIt); }
     else { menu.prepend(pasteIt); menu.prepend(copyIt); }
@@ -6516,6 +6516,12 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
       iconStickerItem.style.display = isIcon ? 'flex' : 'none';
     }
 
+    // 331행 모양 바꾸기(꼭짓점 편집) — 에셋·사각형 도형만(판정 = shape-quad.js shapeQuadTarget 한 자리)
+    const shapeEditItem = document.getElementById('bcm-shape-edit');
+    if (shapeEditItem) {
+      shapeEditItem.style.display = window.shapeQuadTarget?.(block) ? 'flex' : 'none';   // #340(현빈) 돌린 몸도 산 줄
+    }
+
     // #5-b: 테이블 바디셀 우클릭 → 셀 병합(사각 선택 2개+) / 병합 해제(병합셀 위)
     _targetCell = block.classList.contains('table-block')
       ? (e.target.closest && e.target.closest('.tb-table tbody td'))
@@ -6552,7 +6558,7 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
     if (memoItem) {
       memoItem.style.display = isMemoHost ? 'flex' : 'none';
       const lbl = document.getElementById('bcm-img-memo-label');
-      if (lbl) lbl.textContent = hasMemo ? '메모 고치기' : '이미지 메모 적기';
+      if (lbl) lbl.textContent = hasMemo ? 'Edit memo' : 'Add image memo';
     }
     if (memoDelItem) memoDelItem.style.display = hasMemo ? 'flex' : 'none';
 
@@ -6574,7 +6580,7 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
           const m = window.getGridModel?.(block);
           const last = !m || (row ? m.rows.length : m.cols.length) <= 1;
           const lbl = document.getElementById('bcm-grid-band-del-label');
-          if (lbl) lbl.textContent = row ? `행 ${window.gridRowLabel?.(_targetGridBand.i)} 삭제` : `열 ${window.gridColLabel?.(_targetGridBand.i)} 삭제`;
+          if (lbl) lbl.textContent = row ? `Delete row ${window.gridRowLabel?.(_targetGridBand.i)}` : `Delete column ${window.gridColLabel?.(_targetGridBand.i)}`;
           it.setAttribute('aria-disabled', last ? 'true' : 'false');
           it.style.opacity = last ? '0.4' : '';
           it.style.cursor = last ? 'default' : '';
@@ -6587,7 +6593,7 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
       const tb = block.classList.contains('table-block') ? e.target?.closest?.('.grd-headband[data-tbl-for]') : null;
       _targetTblBand = tb ? { axis: tb.dataset.axis, i: Number(tb.dataset.i) } : (block.classList.contains('table-block') ? (window.tblPickedBand?.(block) || null) : null);
       const col = _targetTblBand?.axis === 'col';
-      [['bcm-tbl-ins-before', col ? '왼쪽에 열 넣기' : '위에 행 넣기'], ['bcm-tbl-ins-after', col ? '오른쪽에 열 넣기' : '아래에 행 넣기']].forEach(([id, t]) => {
+      [['bcm-tbl-ins-before', col ? 'Insert column left' : 'Insert row above'], ['bcm-tbl-ins-after', col ? 'Insert column right' : 'Insert row below']].forEach(([id, t]) => {
         const it = document.getElementById(id);
         if (!it) return;
         it.style.display = _targetTblBand ? 'flex' : 'none';
@@ -6603,7 +6609,7 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
     if (gridImgItem) {
       gridImgItem.style.display = _targetGridAddr ? 'flex' : 'none';
       if (_targetGridAddr && gridImgLabel) {
-        gridImgLabel.textContent = _gridImgLineHit(_targetGridAddr) ? '이미지 교체' : '이미지 추가';
+        gridImgLabel.textContent = _gridImgLineHit(_targetGridAddr) ? 'Replace image' : 'Add image';
       }
     }
     if (gridImgDelItem) {
@@ -6636,7 +6642,7 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
       gridImgCircleItem.style.display = _targetGridAddr ? 'flex' : 'none';
       const lbl = document.getElementById('bcm-grid-img-circle-label');
       const ln = _targetGridAddr ? _gridLineAt(block, _targetGridAddr) : null;
-      if (lbl) lbl.textContent = ln?.type === 'image' ? (ln.imgShape === 'circle' ? '사각으로 바꾸기' : '원형으로 바꾸기') : '원형 이미지 추가';
+      if (lbl) lbl.textContent = ln?.type === 'image' ? (ln.imgShape === 'circle' ? 'Make square' : 'Make circle') : 'Add circle image';
     }
 
     /* ★비교 셀의 «칸 종류» (현빈 2026-10-08) — 그리드가 `_targetGridAddr` 하나로 네 항목을 가르는 ★그 꼴.
@@ -6645,6 +6651,14 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
          · 그림 행을 눌렀다 → 「칸 그림 빼기」(옛 「텍스트 칸으로」) ＋ 그림이 ★있으면 「이미지 삭제」
        ⛔헤더·카드 여백에선 `_cmpCellAddrAt` 이 null 이라 ★셋 다 숨는다(검사 R5·R7). */
     _targetCmpAddr = block.classList.contains('comparison-block') ? _cmpCellAddrAt(e, block) : null;
+    /* 425행(지디 (가)) — 칸 위 우클릭 = 그 칸을 고른 뒤 칸 메뉴(그냥 클릭 «한 칸» 길과 같게: 블럭 고름 · cmpExtendSel 한 칸 · 패널 = 칸).
+       이미 고른 칸 안이면 고름 무변(여럿 그대로) · 칸 밖(머리·여백)은 _targetCmpAddr null = 블럭 메뉴. */
+    if (_targetCmpAddr && !(window.cmpGetSelCells?.(block) || []).some(c => c.colIdx === _targetCmpAddr.colIdx && c.rowIdx === _targetCmpAddr.rowIdx)) {
+      const _sec = block.closest('.section-block');
+      window.deselectAll?.(); block.classList.add('selected'); if (_sec) window.syncSection?.(_sec); window.highlightBlock?.(block, block._layerItem);
+      window.cmpSetSelCells?.(block, []); window.cmpExtendSel?.(block, _targetCmpAddr, 'toggle');
+      window.showComparisonProperties?.(block);
+    }
     {
       const cmpRow = _targetCmpAddr ? _cmpRowAt(block, _targetCmpAddr) : null;
       const isImg = !!cmpRow && cmpRow.type === 'image';
@@ -6700,6 +6714,13 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
       block.closest('.section-block')?.classList.add('selected');
     }
     window.wrapSelectedBlocksInFrame?.();
+  });
+
+  document.getElementById('bcm-shape-edit')?.addEventListener('click', e => {
+    e.stopPropagation();
+    const block = _targetBlock;
+    closeMenu();
+    if (block?.isConnected) window.shapeQuadEnter?.(block);
   });
 
   document.getElementById('bcm-insert-gap')?.addEventListener('click', e => {

@@ -401,7 +401,11 @@ export function syncImageBoxesToCaptureWidth(liveSec, clone) {
 
 /* 한 명부(selector)만 맞춘다 — 명부끼리 «수»가 갈려도 서로를 죽이지 않게 갈라 둔다
    (한 벌로 묶어 세면 그리드 한 줄이 스트립에 빠질 때 에셋까지 통째로 손을 놓는다). */
+/* #405 — 돌린 상자는 getBoundingClientRect 가 «돌린 몸의 bbox»를 준다(30° 에셋 700×420 → 816×714 → 높이 +294 부풂) ⇒ 그때만 계산값 폭·높이(소수 · 돌림 무관).
+   안 돌린 상자 = rect 그대로(옛 바이트 · 줌 배율은 비율에서 약분) · offset* 은 정수 반올림이라 안 쓴다(S-5). */
 function _syncOneGroup(liveSec, clone, selector) {
+  const _boxOf = (el) => { const cs = getComputedStyle(el);
+    return !cs.transform || cs.transform === 'none' ? el.getBoundingClientRect() : { width: parseFloat(cs.width) || 0, height: parseFloat(cs.height) || 0 }; };
   const lives  = Array.from(liveSec.querySelectorAll(selector));
   const clones = Array.from(clone.querySelectorAll(selector));
   // 짝짓기: id 우선, 없으면 «수가 같을 때만» 자리번호로(스트립이 블록을 지운 경우 손대지 않는다)
@@ -414,9 +418,9 @@ function _syncOneGroup(liveSec, clone, selector) {
     if (cb.id) { try { live = liveSec.querySelector('#' + CSS.escape(cb.id)); } catch (_) { live = null; } }
     if (!live && sameCount) live = lives[i];
     if (!live) return;
-    const lr = live.getBoundingClientRect();
+    const lr = _boxOf(live);
     if (!(lr.width > 0) || !(lr.height > 0)) return;
-    const cw = cb.getBoundingClientRect().width;
+    const cw = _boxOf(cb).width;
     if (!(cw > 0)) return;
     const want = cw * (lr.height / lr.width);
     if (!(want > 0) || Math.abs(want - parseFloat(h)) < 0.5) return;  // 등폭 내보내기는 무변화
@@ -468,6 +472,26 @@ export function renderComponentsInClone(clone) {
       나왔다. 표시는 맞았고 타이밍이 틀렸던 자리다.) 멱등이라 두 번 돌아도 결과가 같다. */
   hidePlaceholderTextForCapture(clone);
   clone.getBoundingClientRect();
+}
+
+/* 331 R2 — html2canvas 갈래 사변형 굽기: full = 몸 그대로 찍은 판 · render = 같은 옵션으로 다시 찍기.
+   몸(사변형)만 opacity 0 으로 찍은 밑판 위에 full 을 몸 상자 × polygon % 로 잘라 얹는다(몸 위에 겹친 것도 full 에 이미 있음). */
+async function _bakeQuadClipsH2C(clone, quads, full, k, render) {
+  const C = clone.getBoundingClientRect();
+  /* #340 — 네 점 = 손잡이와 같은 셈(shape-quad.js frameOf · 돌린 몸이면 돌린 점) */
+  const boxes = quads.map((e) => (window.shapeQuadScreenPts?.(e) || []).map(([x, y]) => [(x - C.left) * k, (y - C.top) * k]));
+  const prev = quads.map((e) => [e.style.getPropertyValue('opacity'), e.style.getPropertyPriority('opacity')]);
+  quads.forEach((e) => e.style.setProperty('opacity', '0', 'important'));
+  let base;
+  try { base = await render(); } finally { quads.forEach((e, i) => { if (prev[i][0]) e.style.setProperty('opacity', prev[i][0], prev[i][1]); else e.style.removeProperty('opacity'); }); }
+  const g = base.getContext('2d');
+  for (const b of boxes) {
+    if (b.length < 3) continue;
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.beginPath();   // html2canvas 가 남긴 변환(클론 top:-99999 옮김·배율)을 걷고 캔버스 px 로
+    b.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y));
+    g.closePath(); g.clip(); g.drawImage(full, 0, 0); g.restore();
+  }
+  return base;
 }
 
 /** export/truth 공용 — 이 클론이 native(CDP) 캡처 대상인가. */
@@ -566,7 +590,7 @@ export async function captureCloneToCanvas(clone, w, bgColor, useNative, liveSec
     try { prepFxShadowsForH2C(clone); } catch (e) { console.warn('[export] 배열 그림자 손질 실패:', e); }   /* t13B-05 — Inner inset·도형 Drop 밖 */
     const _to2 = await _waitImagesReady(clone);
     const _miss2 = await _countMissingImages(clone);
-    const _h2c = await html2canvas(clone, {
+    const _h2cOpts = {
       scale: k,
       useCORS: true,
       backgroundColor: bgColor,
@@ -574,7 +598,12 @@ export async function captureCloneToCanvas(clone, w, bgColor, useNative, liveSec
       /* 227 — html2canvas 는 문서 «전체»를 iframe 에 복제한다(아이맥 섹션 9 장면: 복제 1.86~1.89초 = 찍기의 98%). 썸네일 _skipOutsideClone(save-load · J159C)과 같은 규칙:
          body 바로 밑은 찍을 클론(이 든 갈래)만 · ⛔STYLE·LINK 는 남긴다 ⇒ 복제 ≈0.22초. */
       ...(opts?.skipOutside ? { ignoreElements: (el) => el.parentElement === document.body && el !== clone && !el.contains(clone) && el.tagName !== 'STYLE' && el.tagName !== 'LINK' } : {}),
-    });
+    };
+    let _h2c = await html2canvas(clone, _h2cOpts);
+    /* 331 R2 — 모양 바꾼(사변형) 몸 = 인라인 clip-path polygon 인데 html2canvas 는 clip-path 를 «무시»(위 슬라이드 134 와 같은 병) → 네모로 찍힌다.
+       ⇒ 사변형이 있을 때만: 그 몸들을 opacity 0 으로 한 판 더 찍고(밑바탕), 그 위에 첫 판을 사변형 꼴로 잘라 얹는다 = 화면과 같음. 없으면 옛 길 그대로(판 하나). */
+    const _quads = [...clone.querySelectorAll('.asset-block, .shape-block')].filter((e) => /^polygon\(/.test(e.style.clipPath || ''));
+    if (_quads.length) _h2c = await _bakeQuadClipsH2C(clone, _quads, _h2c, k, () => html2canvas(clone, _h2cOpts));
     return { canvas: _lockYtThumb(_h2c, w, bgColor, clone), imgTimedOut: _to2, native: false, imgMissing: _miss2 };
 }
 

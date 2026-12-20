@@ -239,7 +239,7 @@ test('C1·C2 ★최근 줄 — 0건이면 없고, 쌓이면 열리고, 누르면
   expect(c2.hidden, '★쌓였는데 ★줄이 ★안 열렸다').toBe(false);
   expect(c2.chips, `★칩 수가 ${c2.chips} 다 — 큐 ${list.length}건과 ★같아야 한다`).toBe(list.length);
   expect(c2.prevCls.every(c => c.includes('tb-hl')), `★미리보기가 ★제품 클래스를 ★안 입었다. 잰 값 ${JSON.stringify(c2.prevCls)}`).toBe(true);
-  expect(c2.label, '★라벨이 ★「최근」이 아니다').toBe('최근');
+  expect(c2.label, '★라벨이 ★「Recent」이 아니다').toBe('Recent');   // ★기대 바뀜(FNT4 3ee1ed623 · 지디 «Recent»)
   expect(errs, `★페이지 오류: ${errs.join(' | ')}`).toEqual([]);
 });
 

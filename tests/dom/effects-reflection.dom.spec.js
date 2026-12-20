@@ -99,7 +99,8 @@ const ds = (page, id) => page.evaluate((id) => Object.fromEntries(Object.entries
 test('P0 전제 — 패널 부품(.prop-cell-card·.prop-section-title-row·.prop-icon-btn·.prop-icon-input·.prop-select) · ★따른 선례가 아직 있다', async ({ page }) => {
   const errs = await setup(page);
   const css = fs.readFileSync(path.join(ROOT, 'css/editor-props.css'), 'utf8');
-  for (const sel of ['.prop-cell-card {', '.prop-cell-card-header {', '.prop-icon-btn {', '.prop-icon-input {', '.prop-select {']) expect(css.includes(sel), sel).toBe(true);
+  expect(/^\.prop-cell-card(\s*,[^{]*)?\s*\{/m.test(css), '.prop-cell-card 규칙(셀렉터 목록 맨 앞)').toBe(true);   /* 낡음 갈음(f3 261220 · #418 · 뜻 유지): f85d328c0·C1b 가 같은 규칙에 셀렉터 덧(.prop-cell-card { → .prop-cell-card, .ui-item-group > .ui-item, … {) · 규칙 있음 그대로 잼 */
+  for (const sel of ['.prop-cell-card-header {', '.prop-icon-btn {', '.prop-icon-input {', '.prop-select {']) expect(css.includes(sel), sel).toBe(true);
   /* ★U2 — 텍스트 패널의 절 머리줄은 틀(_panel-frame.js)이 그린다(prop-text-template.js 엔 0곳) */
   expect(fs.readFileSync(path.join(ROOT, 'js/props/_panel-frame.js'), 'utf8').includes('prop-section-title-row'), 'Shadow 절 머리 꼴이 있다(틀)').toBe(true);
   /* ★2026-10-06 — 추가 손잡이가 ＋단추(PLUS_ICON_SVG)에서 «고르는 목록»(.prop-select)으로 바뀌었다(현빈 「바로 적용되는 것이 아니라」).
@@ -168,7 +169,8 @@ test('R2 ★옛 문서 바이트 동일 — 같은 장면을 «핀 6119145c 파�
   const pinned = pinnedBoot(PIN);   // 핀 «내용»을 원 레포 git 에서 꺼내 «내용이 다른» 파일만 덮는다(_root-harness.js)
   const shot = async (pg, sel) => pg.evaluate((sel) => {
     for (const [id, fn] of [['eT', 'showTextProperties'], ['eSh', 'showShapeProperties'], ['eA', 'showAssetProperties']]) { try { window[fn]?.(document.getElementById(id)); } catch (_) {} }
-    const s = document.getElementById('eS'); s.querySelectorAll('[id]').forEach(e => { if (!/^e/.test(e.id)) e.removeAttribute('id'); });
+    const s = document.getElementById('eS'); s.querySelectorAll('.section-toolbar').forEach((e) => e.remove());   /* 낡음 갈음(f3 261220 · #418): #324 b101cc95f·928cb6e55 빈 툴바 세우기 = 화면 UI(저장본엔 0) · 두 쪽 다 걷음 */
+    s.querySelectorAll('[id]').forEach(e => { if (!/^e/.test(e.id)) e.removeAttribute('id'); });
     return window.__fxStripUi(s, sel); }, sel);
   await setup(page);
   const sel = await page.evaluate(() => window.NON_CONTENT_UI_SELECTOR);
@@ -183,7 +185,10 @@ test('R2 ★옛 문서 바이트 동일 — 같은 장면을 «핀 6119145c 파�
   const ONERROR = ` onerror="this.style.opacity='0.3';this.alt='이미지 로드 실패'"`;
   expect(pinHtml.split(ONERROR).length - 1, '전제 — 핀 판의 그림 칸 하나에 그 속성이 있다').toBe(1);
   expect(nowHtml, '지금 판 그림 칸엔 인라인 onerror 가 없다').not.toContain('onerror=');
-  expect(nowHtml, '★효과 없는 장면 + 패널 셋을 연 뒤 — 지금 판 바이트 = 핀 바이트(위 속성 하나만 뺌)').toBe(pinHtml.replace(ONERROR, ''));
+  /* 낡음 갈음(f3 261220 · #418): 핀 «이미지 제거» = 지금 «Remove image»(c36ed65dc 공용 P13 낱말 · 뜻 같음) — 그 title 하나만 옮겨 견줌 */
+  const WORD = ['title="이미지 제거"', 'title="Remove image"'];
+  expect(pinHtml.split(WORD[0]).length - 1, '전제 — 핀 판 그림 지우개 title 이 옛 낱말').toBe(1);
+  expect(nowHtml, '★효과 없는 장면 + 패널 셋을 연 뒤 — 지금 판 바이트 = 핀 바이트(위 속성 하나만 뺌 · 낱말 하나 옮김)').toBe(pinHtml.replace(ONERROR, '').replace(WORD[0], WORD[1]));
 });
 
 test('R3 ★자리(D2 ㉠) — 끄면 섹션 높이 변화 0 · 켜면 «간격 + 높이×길이%» 만큼 늘고 아래 블럭이 그만큼 밀린다(텍스트·에셋·도형 래퍼)', async ({ page }) => {

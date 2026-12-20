@@ -171,7 +171,7 @@ test.describe('T-168 — 우클릭 이미지의 표적은 «누른 줄»이다',
     expect(m.err, m.err || '').toBeUndefined();
     expect(m.addShown).toBe(true);
     // ⛔고치기 «전»엔 '이미지 교체' 다 — 안 누른 그림 줄을 집어 오기 때문이다.
-    expect(m.label).toBe('이미지 추가');
+    expect(m.label).toBe('Add image');   // ★낱말 갈음(#424 BCM2 · 89c151baa)
     // ⛔고치기 «전»엔 true 다 — 글자 줄엔 지울 그림이 없는데도 떴다.
     expect(m.delShown).toBe(false);
     expect(errs).toEqual([]);
@@ -198,7 +198,7 @@ test.describe('T-168 — 우클릭 이미지의 표적은 «누른 줄»이다',
     await build(page, RED);
     const m = await openMenuOnLine(page, 0, 1, 0);
     expect(m.err, m.err || '').toBeUndefined();
-    expect(m.label).toBe('이미지 추가');
+    expect(m.label).toBe('Add image');   // ★낱말 갈음(#424 BCM2 · 89c151baa)
     expect(m.delShown).toBe(false);
     const dialogs = await pickImage(page, BLUE);
     expect(dialogs, '★그림 줄이 없는 칸에서도 같은 한 문 — 현빈 261110 ⓑ 빈 줄만(창 0)').toBe(0);
@@ -211,7 +211,7 @@ test.describe('T-168 — 우클릭 이미지의 표적은 «누른 줄»이다',
     await build(page, RED);
     const m = await openMenuOnLine(page, 0, 0, 1);
     expect(m.err, m.err || '').toBeUndefined();
-    expect(m.label).toBe('이미지 교체');
+    expect(m.label).toBe('Replace image');   // ★낱말 갈음(#424 · 89c151baa)
     expect(m.delShown).toBe(true);
     const dialogs = await pickImage(page, BLUE);
     /* ★★이 한 줄이 2026-09-26 «반대 축»의 파수꾼이다 — 「추가」에서 창을 없애면서 「교체」의

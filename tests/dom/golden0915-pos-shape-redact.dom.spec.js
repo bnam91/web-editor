@@ -34,7 +34,7 @@ for (const [nn, type] of [['22', 'rectangle'], ['25', 'ellipse']]) {
       expect.soft(f0[id]?.sec, `★#${id} 절 = effects(Design 표준 절)`).toBe('effects');
       expect.soft(await vis(page, id), `★#${id} Design 탭에서 보임`).toBe(true);
     }
-    expect.soft(f0['shape-redact-toggle']?.checkLabel, '★켬 체크 라벨 = Design 부품 글 그대로').toBe('블러로 가리기');
+    expect.soft(f0['shape-redact-toggle']?.checkLabel, '★켬 체크 라벨 = Design 부품 글 그대로').toBe('Obscure');   // ★기대 바뀜(#403 뜻 바뀜 · f9 6ef890519 · 옛 = «블러로 가리기»)
     expect.soft(f0['shape-redact-toggle']?.nativeDisabled, '★켬 체크 native disabled 0').toBe(false);
     await page.locator('#shape-redact-toggle').click();
     await expect.poll(() => vis(page, 'shape-redact-blur-num'), { message: '★켬 → 강도 칸(shape-redact-blur-num) 보임' }).toBe(true);

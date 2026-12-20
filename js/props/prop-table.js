@@ -522,13 +522,12 @@ export function showTableProperties(block) {
          칼럼 색(colored 표 전용 · 사본에만 있던 칸) = Component(special 「Column Colors」 · id tbl-col-bg/fg-N·배선 무변 · 자리만) */
       sec('fill', fillSectionHTML({ prefix: 'tbl-fill', std: true, removeWhy: '글자가 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'tbl-text', hex: _rgbToHex(curTextColor), alpha: curTextAlpha }),
         }), { std: true, fold: _f6 ? 'open' : undefined }),   // F6-a 128 — 머리 공용 접기(fill_v1.11)
-      /* #217+#218 T1-15360-7-9·7-10(COMP-T1-TRIAGE · 브릿지 Tail 꼴) — 헤더 칸을 한 절 «Header» 로: 크기 · Header fill(Fill 절 밑 슬롯에서 옮김 · id·키 무변) · 글자색 · 글꼴 · 밑줄 · 헤더 끄면 절 안 칸 숨김 그대로 */
+      /* #217+#218 T1-15360-7-9·7-10(COMP-T1-TRIAGE · 브릿지 Tail 꼴) — 헤더 칸을 한 절 «Header» 로: 크기 · Header fill(Fill 절 밑 슬롯에서 옮김 · id·키 무변) · 글자색 · 글꼴(밑줄 칸 걷음 · 지디) · 헤더 끄면 절 안 칸 숨김 그대로 */
       sec('special', `<div class="tbl-header-ctl" style="display:${curShowHeader ? '' : 'none'}">
     <div class="tbl-header-ctl" style="display:${curShowHeader ? '' : 'none'}" title="0 = inherit body size">${layoutSlotNumberHTML({ id: 'tbl-header-size-number', label: 'Header text size', min: 0, max: 60, value: curHeaderSize }).replace('<span class="prop-label">Header text size</span>', '<span class="prop-label" title="Header text size">Header size</span>')}</div>
     <div class="prop-color-row"><span class="prop-label">Header fill</span>${colorFieldHTML({ idPrefix: 'tbl-header-bg', hex: _rgbToHex(curHeaderBg), alpha: curHeaderAlpha })}</div>
     <div class="prop-color-row"><span class="prop-label">Text color</span>${colorFieldHTML({ idPrefix: 'tbl-header-text', hex: _rgbToHex(curHeaderColor), alpha: parseAlphaFromColor(curHeaderColor) })}</div>
     <div class="prop-row"><span class="prop-label">Font</span><select class="prop-select" id="tbl-header-font">${TBL_FONTS.map(([v, n]) => `<option value="${v}"${(block.dataset.headerFont || '') === v ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
-    <label class="ui-check"><input type="checkbox" id="tbl-header-line"${block.dataset.headerLine === 'false' ? '' : ' checked'}><span>Underline</span></label>
   </div>`, { title: 'Header' }),
       ...(curStyle === 'colored' ? [sec('special', `
       <div id="tbl-col-colors-section">
@@ -839,7 +838,7 @@ export function showTableProperties(block) {
     },
   });
 
-  /* #217+#218 — 헤더 글자색 · 글꼴 · 밑줄 = 헤더(thead)만(키 headerColor·headerFont·headerLine · 변수 --tbl-header-color·--tbl-header-font · 기본 = 없음 = 옛 바이트) */
+  /* #217+#218 — 헤더 글자색 · 글꼴 = 헤더(thead)만(키 headerColor·headerFont · 밑줄 칸은 걷음 = 머리줄 밑 선은 #209·#378 안 가로선 프리셋 몫 · 지디 · 변수 --tbl-header-color·--tbl-header-font · 기본 = 없음 = 옛 바이트) */
   wireColorField('tbl-header-text', {
     initialAlpha: parseAlphaFromColor(curHeaderColor),
     onApply: (c) => { block.dataset.headerColor = c; block.style.setProperty('--tbl-header-color', c); },
@@ -849,10 +848,6 @@ export function showTableProperties(block) {
     const v = e.target.value || '';
     if (v) { block.dataset.headerFont = v; block.style.setProperty('--tbl-header-font', v); }
     else { delete block.dataset.headerFont; block.style.removeProperty('--tbl-header-font'); }
-    window.pushHistory?.();
-  });
-  document.getElementById('tbl-header-line').addEventListener('change', e => {
-    if (e.target.checked) delete block.dataset.headerLine; else block.dataset.headerLine = 'false';
     window.pushHistory?.();
   });
   /* 폰트 — CSS var --tbl-font-family */

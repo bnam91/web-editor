@@ -245,6 +245,7 @@ function showSimpleCardProperties(block, expandCardArg) {
   //   · :580 overlay-* 분기 → fullImg 가 position:absolute;inset:0 (셀 전체를 덮음)
   //   · :519 textHide=true  → imgH = designH (텍스트 밴드 없이 셀 전체)
   // ⇒ 켜짐 = overlay || textHide. 끄면 '분리'(imgRatio 밴드)로 돌아간다.
+  const _IMGBG_WHY = 'Image background color — fills the space around a fitted image (none = transparent)';   // #243 샤샤 판 ② — «Image background» 줄 끝 칸 하나(라벨 하나 · 새 낱말 0)
   const cardOrient  = block.dataset.cardOrient || 'portrait';
   const isLandscape = cardOrient === 'landscape';
   const imgBgOn     = isOverlay || textHide;
@@ -441,7 +442,7 @@ ${disclosureSectionHtml(`cvb-card-text-head-${i}`, `Text <span class="cvb-card-m
         w: { id: 'cvb-w', min: 100, max: 1200, value: w },
         h: { id: 'cvb-h', min: CVB_H_MIN, max: CVB_H_MAX, value: h } })}
       <div class="prop-row" style="gap:var(--ui-space-1_5);">
-        <span class="prop-label" title="Image : text">Image ratio</span><input type="text" class="prop-input" id="cvb-img-ratio" placeholder="1:1" title="Image : text — e.g. 1:2 → 33% · outside 20–90% snaps to the nearest end" aria-label="Image ratio" value="${imgRatio}:${100 - imgRatio}" style="flex:1 1 0;min-width:0;font-size:var(--ui-fs-base);height:var(--ui-input-h);">
+        <span class="prop-label" title="Image : text">Image ratio</span><input type="text" class="prop-input" id="cvb-img-ratio" placeholder="1:1" title="Image : text — e.g. 1:2 → 33% · outside 20–90% snaps to the nearest end" aria-label="Image ratio" value="${imgRatio}:${100 - imgRatio}" style="flex:1 1 0;min-width:0;">
       <button type="button" class="prop-icon-btn" data-part="end-slot" id="cvb-img-ratio-reset" title="Even split — image : text 50:50" aria-label="Even split — image : text 50:50">${RESET_ICON_SVG}</button>
       </div>` + (iconMode ? `
       ${layoutSlotNumberHTML({ id: 'cvb-icon-size-number', label: 'Icon size', value: iconScale, min: 10, max: 90 })}` : '')),
@@ -449,6 +450,7 @@ ${disclosureSectionHtml(`cvb-card-text-head-${i}`, `Text <span class="cvb-card-m
 ${gridPickerHeadHTML({ id: 'cvb-grid', cols: gridCols, rows: gridRows, max: 4, open: _cardGridOpen })}   <!-- #198 — 공용 Grid picker 부품(PART-grid-picker-13671 · 옛 Card Grid 접이식 + 4×4 손 고르개 걷음) · 접기 기억 = 옛 discSec 'cardgrid' -->
       <div class="prop-row">
         ${checkHTML({ id: 'cvb-imgbg-toggle', label: 'Image background', checked: imgBgOn, blockedWhy: imgBgLocked ? (isLandscape ? 'Not supported for landscape cards yet' : 'Hidden mode already fills the card with the image') : '', attrs: imgBgLocked ? '' : 'title="Image fills the card, label on top"' })}   <!-- 막힘 = aria-disabled + 까닭 툴팁(태양 §2c · 옛 disabled+흐림) -->
+        <div class="prop-color-swatch${block.dataset.imgBg ? '' : ' swatch-none'}" data-part="end-slot" title="${_IMGBG_WHY}" style="margin-left:auto;${block.dataset.imgBg && CSS.supports('color', block.dataset.imgBg) ? `background:${_escHtml(block.dataset.imgBg)}` : ''}"><input type="color" id="cvb-imgbg-color" aria-label="Image background color" value="${/^#[0-9a-f]{6}$/i.test(block.dataset.imgBg || '') ? block.dataset.imgBg : '#ffffff'}"></div>${block.dataset.imgBg ? `<button type="button" class="prop-align-btn prop-align-btn--aux" id="cvb-imgbg-clear" title="No color (transparent)" aria-label="Clear image background color">✕</button>` : ''}
       </div>
       <!-- #205(T1 6-1 · 현빈 15366) — 체크 밑 힌트 걷음 · 뜻 = 체크 title(막힘이면 blockedWhy 까닭) -->
       <span class="prop-field-label">Label mode</span>
@@ -529,7 +531,8 @@ ${gridPickerHeadHTML({ id: 'cvb-grid', cols: gridCols, rows: gridRows, max: 4, o
       <div class="cvb-text-area-dim" style="${_taDim}">
       <span class="prop-field-label">Title</span>${buildTypographySectionHtml({
         p: 'cvb-title', bare: true, size: titleSize, sizeMin: 12, sizeMax: 80,
-        showFont: false, showWeight: false, showStyleGroup: false,
+        font: block.dataset.cvbTitleFont || '', weight: block.dataset.cvbTitleWeight || '600',   // #206 — 표준 글꼴·굵기(그리개 canvas-block.js _cvbTitleTypo · 없으면 옛 600)
+        showStyleGroup: false,
         showLetterSpacing: false, showLineHeight: false, showHighlight: false,
         omitHidden: true,
       }).replace('id="cvb-title-size-number"', 'id="cvb-title-number"')}
@@ -1138,6 +1141,12 @@ ${gridPickerHeadHTML({ id: 'cvb-grid', cols: gridCols, rows: gridRows, max: 4, o
     });
   };
   bindTextColor('cvb-title-color-pick', 'cvb-title-color-hex', 'titleColor');
+  /* #243 — 그림 칸 뒷배경 색(키 imgBg · 없음 = 키 없음) */
+  const _imgBgSet = (v) => { if (v) block.dataset.imgBg = v; else delete block.dataset.imgBg; window.renderCanvas(block); };
+  const _ibPick = document.getElementById('cvb-imgbg-color');
+  _ibPick?.addEventListener('input', () => { _imgBgSet(_ibPick.value); const sw = _ibPick.closest('.prop-color-swatch'); sw?.classList.remove('swatch-none'); if (sw) sw.style.background = _ibPick.value; });
+  _ibPick?.addEventListener('change', () => { showSimpleCardProperties(block); window.pushHistory?.(); });   // PA-1 — 다시 그림 먼저 · 이력 나중
+  document.getElementById('cvb-imgbg-clear')?.addEventListener('click', () => { _imgBgSet(''); showSimpleCardProperties(block); window.pushHistory?.(); });
   bindTextColor('cvb-desc-color-pick',  'cvb-desc-color-hex',  'descColor');
 
   // ── 제목 크기 ────────────────────────────────────────────────────────────────
@@ -1149,6 +1158,15 @@ ${gridPickerHeadHTML({ id: 'cvb-grid', cols: gridCols, rows: gridRows, max: 4, o
     titleNumber.value = v;
   };
   titleNumber.addEventListener('change', () => { applyTitleSize(parseInt(titleNumber.value)); window.pushHistory?.(); });   // C7 13320 — 슬라이더 걷음(숫자칸 · 키 titleSize 무변)
+  /* #206 — 제목 글꼴·굵기(표준 Typography 절 공용 부품 · 카드 전용 키 cvbTitleFont·cvbTitleWeight) · 글꼴 고르개가 pushHistory 를 한다(push-after)
+     늦은 import — cvb-card-inline 유닛 하네스가 이 파일의 상대 import 를 줄마다 더블로 갈아 끼운다(정적 import 를 더하면 그 파일 통째 빨강)
+     트리거를 지금 잡아 둔다 — import 가 풀릴 때 패널이 다시 그려졌거나 다른 패널이면 붙지 않는다(옛 트리거 = TypeError · 새 트리거에 두 번 = 열자마자 닫힘) */
+  const _titleFontTrig = document.getElementById('cvb-title-font-trigger');
+  import('./_font-picker.js').then(({ wireFontPicker }) => { if (!_titleFontTrig?.isConnected) return;
+    wireFontPicker({ root: _titleFontTrig.closest('.font-picker').parentElement, p: 'cvb-title', getCurrent: () => block.dataset.cvbTitleFont || '',
+      onPick: (v) => { if (v) block.dataset.cvbTitleFont = v; else delete block.dataset.cvbTitleFont; window.renderCanvas(block); } }); });
+  document.getElementById('cvb-title-font-weight')?.addEventListener('change', (e) => {
+    block.dataset.cvbTitleWeight = e.target.value; window.renderCanvas(block); window.pushHistory?.(); });
 
   // ── 설명 크기 ────────────────────────────────────────────────────────────────
   const descNumber = document.getElementById('cvb-desc-number');

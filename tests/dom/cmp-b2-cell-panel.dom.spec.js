@@ -127,8 +127,9 @@ test('P7 글 칸 + 그림 칸 섞임 → 칸 판 = 공통(Fill)만 + «글 칸 n
   const r = await page.evaluate(() => ({ typo: !!document.getElementById('cmpc-size-number'), bg: !!document.getElementById('cmpc-bg-hex'), line: document.getElementById('cmpc-kinds')?.textContent?.trim() ?? null }));
   expect(r.typo, '섞임 = 글 서식 칸 없음').toBe(false);
   expect(r.bg, '공통 = Fill(칸 바탕)').toBe(true);
-  expect(r.line).toContain('글 칸 1');
-  expect(r.line).toContain('그림 칸 1');
+  /* ★기대 바뀜(#416 · 지디 낱말 · f9 51f852aff) — 옛 «글 칸 1 · 그림 칸 1» → «Text cells 1 · Image cells 1» */
+  expect(r.line).toContain('Text cells 1');
+  expect(r.line).toContain('Image cells 1');
   expect(errs).toEqual([]);
 });
 
