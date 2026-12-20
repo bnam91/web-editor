@@ -15,8 +15,9 @@
  *   ★현빈 덧 ⑥(탑-b 261220 · 뜻 바뀜): Free·Stack 출발 둘 다 ＋ 뒤 칸 1 깊이 같음(칸 → 내용 바로 · 투명 감싼 틀 0) · Free 자식 화면 자리 그대로 · ⌘Z 한 번 = 처음
  *     → 옛 R3·R8 «칸 1 = 감싼 것 하나» 걷음 · 칸이 free 를 품는 꼴 이름은 ngopen 답 뒤(지금 = 깊이·화면 자리·⌘Z 만)
  *   ★현빈 덧 ⑦(탑-b 261220): 두 출발(Free·Stack) × 아래·우측 ＋ — ＋ 앞 프레임 data-bg = ＋ 뒤 호스트 data-bg · 칸 둘 = 칠 없음(data-bg 없음/transparent) · 호스트 computed 배경색 앞·뒤 같음
- *   R9 위 넷(Stack 아래 · Stack 우측 · Free 아래 · Free 우측) — 지금 Stack 출발 = 칸 둘에 #efefef 옮겨감(빨 기대)
+ *   (옛 R9·R9m «호스트 = 프레임 칠 · 칸 둘 투명» = 걷음 · ★현빈 확정 261220 뒤집음 = R15 «칸 둘 = 프레임 칠 · 호스트 투명 · ⌘Z 한 번 = 처음»)
  *   ★지디 덧 ⑥b(탑-b 261220): Free 출발 ＋ 뒤 칸 free 행 = 옛 안 높이 px 고정
+ *   R14 칠한 프레임 ＋ 뒤 칸 고름 → Fill 색 칸 · 칠 = 그 칸 data-bg · K4 투명 ＋ 칸 = Fill ＋ 만 · R15 = 옛 R9 뒤집음 · R15b 그림 배경(아래 주석)
  *   R10 Free 아래 ＋ 뒤 행 1 = 옛 안 높이 px · 그 행 손잡이(fg-gutter row 0) 진짜 끌기 +60 = 칸 높이 = 새 행 높이 · 자식 절대 좌표(style left/top) 그대로
  *   R11 Free 아래 ＋ 로 복제된 행 2 = 행 1 과 같은 px
  *   ★현빈 덧 ⑤b(미카사 실앱 ✘ · 탑-b 261220): Free 출발 칸 1(data-free-layout) 빈 자리에 에셋 놓기 = 놓은 점 자리(absolute · 가운데 ±4) · R12a 캔버스 에셋 진짜 끌기 · R12b 스크래치 놓기
@@ -216,27 +217,39 @@ async function paintPanel(page, id, hex) {
   expect(got.css, `[전제] 패널로 칠함 = 화면 색 #${hex}(${JSON.stringify(got)})`).toBe('rgb(239, 239, 239)');
   await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; }); await frames2(page);
 }
+/* ★R15(현빈 확정 · 탑-b 261220 · 뜻 바뀜): 옛 R9·R9m «＋ 뒤 호스트 = 프레임 칠 · 칸 둘 투명» 단언 걷음 → 배경 방향 뒤집음
+   = 프레임 칠(#EFEFEF · 패널 진짜) → 아래/우측 ＋ = 칸 둘 다 #efefef(복제 칸 2 도) · 그리드 호스트 = 투명 · ⌘Z 한 번 = 처음(프레임 칠 #efefef 그대로)
+   Free·Stack 출발 × 아래·우측 ＋ 넷 + R15m(Free → Component 탭 Stack 전환 뒤 칠 · 현빈 rgfb16c 꼴) */
+const clearBg = (c) => (c.bg == null || /^transparent$/i.test(c.bg)) && /rgba\(0, 0, 0, 0\)|transparent/.test(c.css);
+const bgOf = (page, id) => page.evaluate((id) => { const e = document.getElementById(id), g = window.isFrameGridHost?.(e) ? window.readFrameGrid(e) : null;
+  const one = (x) => ({ bg: x.dataset.bg ?? null, css: getComputedStyle(x).backgroundColor });
+  return { ...one(e), cells: g ? g.cells.sort((a, b) => (a.r - b.r) || (a.c - b.c)).map((k) => one(k.el)) : null }; }, id);
+async function r15(page, s, f, which, tag) {
+  await paintPanel(page, f, 'EFEFEF');
+  const c0 = await bgOf(page, f);
+  expect(c0.bg, '[전제] ＋ 앞 프레임 data-bg 있음').toBeTruthy();
+  const sv0 = await saved(page);
+  await plusDown(page, s, s.free ? '그리드' : '칸', which);
+  const h = await hostAt(page); expect(h, '[전제] ＋ 뒤 새 그리드 호스트').toBeTruthy();
+  const c1 = await bgOf(page, h.id); console.log(`#245 ${tag}`, JSON.stringify({ c0, c1 }));
+  expect({ host: clearBg(c1), cells: c1.cells.map((k) => (k.bg || '').toLowerCase()), cellCss: c1.cells.map((k) => k.css) }, `★${tag} 칸 둘 = 프레임 칠 #efefef(복제 칸 2 도) · 호스트 = 투명 ${JSON.stringify(c1)}`)
+    .toEqual({ host: true, cells: c1.cells.map(() => '#efefef'), cellCss: c1.cells.map(() => c0.css) });
+  await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z'); await frames2(page);
+  const noDrag = (t) => t.replace(/\sdraggable=\\?"[^"\\]*\\?"/g, '');
+  const back = await page.evaluate((f) => { const e = document.getElementById(f); return e ? { bg: (e.dataset.bg || '').toLowerCase(), css: getComputedStyle(e).backgroundColor } : null; }, f);
+  expect({ host: await hostAt(page), frame: back, bytes: noDrag(await saved(page)) === noDrag(sv0) }, `★${tag} ⌘Z 한 번 = 처음(프레임 칠 #efefef 그대로)`)
+    .toEqual({ host: null, frame: { bg: '#efefef', css: c0.css }, bytes: true });
+}
 for (const [free, which] of [[false, 'bottom'], [false, 'right'], [true, 'bottom'], [true, 'right']]) {
-  test(`R9 ★${free ? 'Free' : 'Stack'} 프레임 ${which === 'bottom' ? '아래' : '우측'} ＋ = 프레임 칠(data-bg) → 호스트 · 칸 둘 칠 없음 · 화면 색 같음(덧 ⑦)`, async ({ page }) => {
+  test(`R15 ★${free ? 'Free' : 'Stack'} 프레임 칠 → ${which === 'bottom' ? '아래' : '우측'} ＋ = 칸 둘 #efefef · 호스트 투명 · ⌘Z 한 번 = 처음(현빈 확정 · 옛 R9 뒤집음)`, async ({ page }) => {
     const s = await scene(page, free);
-    /* 칠 = 실앱처럼 오른 패널 Fill 헥스 칸(#ss-bg-hex) 진짜 클릭 + 타자 «EFEFEF» Enter(applyBgSolid = style.backgroundColor + data-bg) — data-bg 만 박으면 인라인 style·키가 실앱과 다름(탑-b 261220 · 현빈 실측 rgfb16c) */
-    await paintPanel(page, s.f, 'EFEFEF');
-    const c0 = await page.evaluate((f) => { const e = document.getElementById(f); return { bg: e.dataset.bg ?? null, css: getComputedStyle(e).backgroundColor }; }, s.f);
-    expect(c0.bg, '[전제] ＋ 앞 프레임 data-bg 있음').toBeTruthy();
-    await plusDown(page, s, free ? '그리드' : '칸', which);
-    const h = await hostAt(page); expect(h, '[전제] ＋ 뒤 새 그리드 호스트').toBeTruthy();
-    const c1 = await page.evaluate((id) => { const e = document.getElementById(id), g = window.readFrameGrid(e);
-      return { bg: e.dataset.bg ?? null, css: getComputedStyle(e).backgroundColor, cells: g.cells.map((k) => ({ bg: k.el.dataset.bg ?? null, css: getComputedStyle(k.el).backgroundColor })) }; }, h.id);
-    console.log(`#245 R9 ${free ? 'free' : 'stack'} ${which}`, JSON.stringify({ c0, c1 }));
-    const clear = (c) => (c.bg == null || /^transparent$/i.test(c.bg)) && /rgba\(0, 0, 0, 0\)|transparent/.test(c.css);
-    expect({ hostBg: (c1.bg || '').toLowerCase(), hostCss: c1.css, cellsClear: c1.cells.map(clear) }, '★R9 호스트 칠 = 옛 프레임 칠 · 칸 둘 칠 없음 · 화면 색 같음')
-      .toEqual({ hostBg: c0.bg.toLowerCase(), hostCss: c0.css, cellsClear: c1.cells.map(() => true) });
+    await r15(page, s, s.f, which, `R15 ${free ? 'free' : 'stack'} ${which}`);
     expect(s.errs).toEqual([]);
   });
 }
-test('R9m ★Free 프레임 → Component 탭 Stack 전환(진짜 클릭) 뒤 패널 칠 · 아래 ＋ = 칠 → 호스트 · 칸 둘 칠 없음(덧 ⑦ · 현빈 rgfb16c 꼴)', async ({ page }) => {
+test('R15m ★Free 프레임 → Component 탭 Stack 전환(진짜 클릭) 뒤 패널 칠 · 아래 ＋ = 칸 둘 #efefef · 호스트 투명 · ⌘Z 한 번 = 처음(현빈 rgfb16c 꼴)', async ({ page }) => {
   const s = await scene(page, true);
-  /* 장면: 자식을 위아래로 떼어 둠(나란히/겹친 행이면 _convertFreeLayoutToStack 이 거절 토스트 · ×1 [전제] 거짓) */
+  /* 장면: 자식을 위아래로 떼어 둠(나란히/겹친 행이면 _convertFreeLayoutToStack 이 거절 토스트) */
   await page.evaluate(({ kids }) => { let y = 20; kids.forEach((id) => { const k = document.getElementById(id); k.style.left = '24px'; k.style.top = y + 'px'; y += Math.ceil(k.getBoundingClientRect().height) + 40; }); }, s);
   await pick(page, s.f);
   const btn = await showComp(page, '#ss-to-stack-btn', { what: 'Stack 전환' }); const bb = await btn.boundingBox(); expect(bb, '[전제] Stack 전환 단추 보임').toBeTruthy();
@@ -244,16 +257,7 @@ test('R9m ★Free 프레임 → Component 탭 Stack 전환(진짜 클릭) 뒤 �
   const sw = await page.evaluate((f) => ({ stack: document.getElementById(f).dataset.freeLayout !== 'true', toast: [...document.querySelectorAll('.toast, [class*="toast"]')].map((t) => t.textContent.trim()).filter(Boolean).slice(-1)[0] || null }), s.f);
   expect(sw.stack, `[전제] Stack 으로 바뀜(토스트 ${sw.toast})`).toBe(true);
   await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; }); await frames2(page);
-  await paintPanel(page, s.f, 'EFEFEF');
-  const c0 = await page.evaluate((f) => { const e = document.getElementById(f); return { bg: e.dataset.bg ?? null, css: getComputedStyle(e).backgroundColor }; }, s.f);
-  await plusDown(page, { ...s, free: false }, '칸', 'bottom');
-  const h = await hostAt(page); expect(h, '[전제] ＋ 뒤 새 그리드 호스트').toBeTruthy();
-  const c1 = await page.evaluate((id) => { const e = document.getElementById(id), g = window.readFrameGrid(e);
-    return { bg: e.dataset.bg ?? null, css: getComputedStyle(e).backgroundColor, cells: g.cells.map((k) => ({ bg: k.el.dataset.bg ?? null, css: getComputedStyle(k.el).backgroundColor })) }; }, h.id);
-  console.log('#245 R9m', JSON.stringify({ c0, c1 }));
-  const clear = (c) => (c.bg == null || /^transparent$/i.test(c.bg)) && /rgba\(0, 0, 0, 0\)|transparent/.test(c.css);
-  expect({ hostBg: (c1.bg || '').toLowerCase(), hostCss: c1.css, cellsClear: c1.cells.map(clear) }, '★R9m 호스트 칠 = 옛 프레임 칠 · 칸 둘 칠 없음 · 화면 색 같음')
-    .toEqual({ hostBg: (c0.bg || '').toLowerCase(), hostCss: c0.css, cellsClear: c1.cells.map(() => true) });
+  await r15(page, { ...s, free: false }, s.f, 'bottom', 'R15m');
   expect(s.errs).toEqual([]);
 });
 const freeRows = (page, id) => page.evaluate((id) => { const h = document.getElementById(id); let rows = []; try { rows = JSON.parse(h.dataset.gridRows || '[]').map((r) => r.s); } catch (e) {} return rows; }, id);
@@ -478,4 +482,75 @@ test('K2 [대조] 글 블럭 고름 = 그 블럭 위·아래 ＋ 0', async ({ pa
   const p = await plusNear(page, id);
   expect({ top: p.top.length, bottom: p.bottom.length }, `K2 글 블럭 ＋ 0 ${JSON.stringify(p)}`).toEqual({ top: 0, bottom: 0 });
   expect(errs).toEqual([]);
+});
+/* ★R14(현빈 확정 · 탑-b 261220 · ngopen 6e603c06c 짚음): 칸 Fill 색 칸 = 칸에 칠이 있을 때(옛 Fill 규약 «투명 = ＋ 만») → ② 뒤엔 ＋ 칸이 프레임 칠을 받아 색 칸 보임 = 같은 뿌리
+   언제부터(×1 인텔): 맨 새 그리드 투명 칸 = ng d395b56bb·e1b1f3b33 둘 다 Fill 절 = ＋ 만(색 칸 0) = #245 전부터의 옛 규약 · #245 탓 아님
+   R14 = 칠한 프레임(#EFEFEF · 패널 진짜) 아래 ＋ → 칸 1 진짜 클릭 고름(그리드 → 같은 칸 빈 자리) → Fill 색 칸(#ss-bg-hex) 보임 → 그 칸으로 #DDDDDD = 그 칸 data-bg 만 바뀜
+   K4(지킴) = 칠 없는 프레임 ＋ → 칸 고름 → Fill = ＋ 만(색 칸 0 · 옛 규약) */
+async function pickPlusCell(page, host, cell) {
+  const p = await emptyIn(page, cell, host); expect(p, '[전제] 칸 빈 자리 점(창 안 · 임자 = 그 그리드)').toBeTruthy();
+  for (let i = 0; i < 3; i++) {
+    const at = await page.evaluate(() => window._activeFrame?.id || null); if (at === cell) break;
+    await page.mouse.click(p.x, p.y); await frames2(page); await frames2(page);
+  }
+  expect(await page.evaluate(() => window._activeFrame?.id || null), '[전제] 칸 고름(그리드 → 같은 칸 둘째 진짜 클릭 · ≤3)').toBe(cell);
+}
+const hexField = (page) => page.evaluate(() => { const e = document.querySelector('#panel-right #ss-bg-hex'); if (!e || !e.getClientRects().length) return null; e.scrollIntoView({ block: 'center' });
+  const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, o = document.elementFromPoint(x, y); return { x, y, own: o === e || e.contains(o) }; });
+async function cellHex(page) { let h = null; for (const k of ['design', 'component']) { await rpTab(page, k); await frames2(page); h = await hexField(page); if (h) break; } return h; }
+async function plusCell(page, paint) {
+  const s = await scene(page, false);
+  if (paint) await paintPanel(page, s.f, 'EFEFEF');
+  await plusDown(page, s, '칸', 'bottom');
+  const h = await hostAt(page); expect(h, '[전제] ＋ 뒤 새 그리드 호스트').toBeTruthy();
+  const cell = await page.evaluate((id) => { const k = window.readFrameGrid(document.getElementById(id)).cells.find((x) => x.r === 0 && x.c === 0).el; k.id = k.id || 'C245_14'; return k.id; }, h.id);
+  await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; }); await frames2(page);
+  await pickPlusCell(page, h.id, cell);
+  return { s, h, cell };
+}
+test('R14 ★칠한 프레임 아래 ＋ 뒤 칸 고름 → Fill 색 칸 보임 · 그 칸으로 칠 = 그 칸 data-bg 만 바뀜', async ({ page }) => {
+  const { s, h, cell } = await plusCell(page, true);
+  const hex = await cellHex(page);
+  const fill = await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-section')].filter((x) => x.getClientRects().length).map((x) => x.dataset.title || x.dataset.sec).join(','));
+  console.log('#245 R14', JSON.stringify({ hex, fill }));
+  expect(hex && hex.own, `★R14 칸 Fill 색 칸(#ss-bg-hex) 보임 · 점 임자 = 그 칸(보이는 절 ${fill})`).toBe(true);
+  await page.mouse.click(hex.x, hex.y); await page.keyboard.press('Meta+a'); await page.keyboard.type('DDDDDD'); await page.keyboard.press('Enter'); await frames2(page);
+  const got = await bgOf(page, h.id); console.log('#245 R14 after', JSON.stringify(got));
+  const mine = await page.evaluate((id) => { const e = document.getElementById(id); return { bg: (e.dataset.bg || '').toLowerCase(), css: getComputedStyle(e).backgroundColor }; }, cell);
+  expect({ mine, others: got.cells.filter((_, i) => i > 0).map((k) => (k.bg || '').toLowerCase()) }, '★R14 그 칸 data-bg = #dddddd · 다른 칸 그대로(#efefef)')
+    .toEqual({ mine: { bg: '#dddddd', css: 'rgb(221, 221, 221)' }, others: got.cells.slice(1).map(() => '#efefef') });
+  expect(s.errs).toEqual([]);
+});
+test('K4 ★칠 없는(투명) 프레임 ＋ 뒤 칸 고름 → Fill = ＋ 만(색 칸 0 · 옛 Fill 규약 지킴)', async ({ page }) => {
+  const { s } = await plusCell(page, false);
+  const hex = await cellHex(page); console.log('#245 K4', JSON.stringify({ hex }));
+  expect(hex, '★K4 투명 칸 Fill 색 칸 안 보임(＋ 만)').toBeNull();
+  expect(s.errs).toEqual([]);
+});
+/* ★R15b(ngopen 6e603c06c 짚음 · 탑-b 261220): 프레임 ★그림 배경(Fill 칩 고르개 Image 탭 · 파일 고르기 진짜 · 시험 그림) → 아래 ＋ = 칸 둘 다 그 그림 보임 · 호스트 그림 0 · ⌘Z 한 번 = 처음 */
+const PNG8 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEklEQVR4nGP4z8CAFWEXHbQSACj/P8Fu7N9hAAAAAElFTkSuQmCC', 'base64');
+test('R15b ★그림 배경 프레임 아래 ＋ = 칸 둘 다 그 그림 · 호스트 그림 0 · ⌘Z 한 번 = 처음', async ({ page }) => {
+  const s = await scene(page, false);
+  await pick(page, s.f); await rpTab(page, 'design');
+  const sw = page.locator('#panel-right #ss-bg-color').locator('xpath=..'); await sw.scrollIntoViewIfNeeded(); await sw.click();
+  await expect(page.locator('.goya-cp-popover'), '[전제] Fill 칩 고르개 열림').toBeVisible();
+  await page.locator('.goya-cp-tab[data-tab="image"]').click();
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('[data-el="imgZone"]')]);
+  await chooser.setFiles({ name: 'r245.png', mimeType: 'image/png', buffer: PNG8 });
+  await page.waitForFunction((f) => !!document.getElementById(f).dataset.bgImg, s.f);
+  await page.keyboard.press('Escape'); await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; }); await frames2(page);
+  const img0 = await page.evaluate((f) => document.getElementById(f).dataset.bgImg, s.f);
+  const sv0 = await saved(page);
+  await plusDown(page, s, '칸', 'bottom');
+  const h = await hostAt(page); expect(h, '[전제] ＋ 뒤 새 그리드 호스트').toBeTruthy();
+  const st = await page.evaluate(({ id, img0 }) => { const e = document.getElementById(id), g = window.readFrameGrid(e);
+    const one = (x) => ({ key: x.dataset.bgImg === img0, css: /url\(/.test(getComputedStyle(x).backgroundImage), layer: !!x.querySelector(':scope > .sec-bg-clip') });
+    return { host: one(e), cells: g.cells.sort((a, b) => (a.r - b.r) || (a.c - b.c)).map((k) => one(k.el)) }; }, { id: h.id, img0 });
+  console.log('#245 R15b', JSON.stringify(st));
+  expect({ host: st.host.key || st.host.css, cells: st.cells.map((k) => k.key && k.css) }, `★R15b 칸 둘 다 그 그림(키·화면) · 호스트 그림 0 ${JSON.stringify(st)}`).toEqual({ host: false, cells: st.cells.map(() => true) });
+  await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z'); await frames2(page);
+  const noDrag = (t) => t.replace(/\sdraggable=\\?"[^"\\]*\\?"/g, '');
+  expect({ host: await hostAt(page), img: await page.evaluate((f) => document.getElementById(f)?.dataset.bgImg === undefined ? null : true, s.f), bytes: noDrag(await saved(page)) === noDrag(sv0) }, '★R15b ⌘Z 한 번 = 처음(프레임 그림 그대로)')
+    .toEqual({ host: null, img: true, bytes: true });
+  expect(s.errs).toEqual([]);
 });
