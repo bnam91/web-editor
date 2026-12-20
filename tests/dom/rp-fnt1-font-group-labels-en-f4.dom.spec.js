@@ -3,6 +3,7 @@
  *   R5 최근 쓴 글꼴 있을 때(글 블럭 · 앱 길 _pushRecentFont 와 같은 키 goditor_font_recent) 첫 묶음 = «Recent»(지금 «최근 사용»)
  *   #427 덧(지디 낱말): R6 핀 고정 글꼴 있음 → 묶음 Pinned · Recent · Default · Korean · English · System(+ 설치 폰트 있으면 Installed) · 한글 0
  *                      R7 찾기에 없는 글 침(진짜 키) → 그 줄 «No results»(지금 «결과 없음»)
+ *   R8 FNT3 찾기 칸 placeholder «Search fonts…»(지금 «폰트 검색...» · 바탕 train 0c9465ff6)
  *   장면·손 = rp-409-font-default-word-f4 그대로 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
@@ -67,5 +68,13 @@ test('R7 #427 찾기에 없는 글 → «No results»', async ({ page }) => {
   console.log('[R7]', JSON.stringify({ g, items }));
   expect(items, '[전제] 찾은 글꼴 0').toBe(0);
   expect(g, 'R7 ★찾기 없음 줄').toEqual(['No results']);
+  expect(errs).toEqual([]);
+});
+test('R8 FNT3 글꼴 찾기 칸 placeholder = «Search fonts…»', async ({ page }) => {
+  const { errs, p } = await scene(page, 'text', false);
+  const ph = await page.evaluate((p) => document.getElementById(`${p}-font-search`)?.getAttribute('placeholder') ?? null, p);
+  console.log('[R8]', JSON.stringify(ph));
+  expect(ph, '[전제] 찾기 칸 있음').not.toBeNull();
+  expect(ph, 'R8 ★찾기 칸 placeholder(LABEL-DISAMBIG FNT3)').toBe('Search fonts…');
   expect(errs).toEqual([]);
 });
