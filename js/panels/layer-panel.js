@@ -104,7 +104,7 @@ export function buildLayerPanel() {
 function _syncPanelCrumb() {
   /* #365 R6(샤샤) — 고른 블럭을 다른 칸·섹션으로 옮기면 옛 칸 «맥락 .selected» 가 남아 #gf-path 끝이 둘(숨김)·_activeFrame = 옛 칸 → 그 블럭이 떠난 맥락 프레임만 걷고 새 자리 맥락으로 */
   const left = new Set();
-  document.querySelectorAll('#canvas .frame-block.selected').forEach((f) => { const b = f._ctxFor; if (b?.isConnected && b.classList.contains('selected') && !f.contains(b)) { f.classList.remove('selected'); f._ctxFor = null; left.add(b); } });
+  document.querySelectorAll('#canvas .frame-block.selected').forEach((f) => { const b = f._ctxFor; if (b?.isConnected && b.classList.contains('selected') && !f.contains(b)) { f.classList.remove('selected'); f._ctxFor = null; if (window._activeFrame === f) window._activeFrame = null; left.add(b); } });   // 샤샤 ④ — 새 자리가 섹션 바로 밑이면 restore 가 _activeFrame 을 안 씀 → 고름 풀린 옛 칸이 남지 않게
   left.forEach((b) => window.restoreFrameSelectionFor?.(b));
   window.frameGridRenderPath?.();   // #365 지디 ❌ — 보이는 그리드 머리 경로(#gf-path)도 지금 자리로(숨은 .prop-breadcrumb 만 고치던 것)
   const id = document.querySelector('#panel-right .prop-block-id[data-copy-id]')?.dataset.copyId;
