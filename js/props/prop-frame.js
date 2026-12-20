@@ -1137,6 +1137,7 @@ function _renderAutoPanel(ss) {
     ss.style.backgroundImage = '';
     ss.style.backgroundColor = c;
     ss.dataset.bg = c;
+    if (ss.dataset.bgImg) applyFrameBgImageInline(ss);   // #449 — 위 줄은 그라데이션만 지울 뜻 · 그림 키가 있으면 그림은 색 위에 남김(apply 먼저 → 투명도 칸은 아래 sync 가 본체를 비움)
     _syncFrameBgVars();
     window.scheduleAutoSave?.();
   };
@@ -1165,7 +1166,7 @@ function _renderAutoPanel(ss) {
   /* 표준 Fill F2 — − = 'transparent'(옛 단색 쓰기 길 그대로 = 그라데이션도 걷힘 · 이미지 = 슬롯이라 그대로) · ＋ = 지난 색 · 없으면 #FFFFFF(Figma 프레임 기본) */
   wireFillSection({ prefix: 'ss-fill', adapter: {
     hide: (on) => { setFillHiddenKey(ss, on); window.__gdTextTone?.syncFrameTextTone?.(ss); window.scheduleAutoSave?.(); },   // ⓐ — 칠 숨김도 바탕 바뀜   // F6-2b 숨김 — 키만(그리기 = css/editor-blocks.css 규칙 한 벌)
-    none: () => { fillLast.set(ss.id, bgGradCss || hexBg); applyBgSolid('transparent'); if (ss.dataset.bgImg) applyFrameBgImageInline?.(ss); showFrameProperties(ss); },
+    none: () => { fillLast.set(ss.id, bgGradCss || hexBg); applyBgSolid('transparent'); showFrameProperties(ss); },   // 그림 다시 그림 = applyBgSolid 안(#449)
     add: () => { const c = fillLast.get(ss.id, '#ffffff'); if (/gradient\s*\(/i.test(c)) { ss.style.backgroundColor = ''; ss.style.background = c; ss.dataset.bg = c; _syncFrameBgVars(); window.scheduleAutoSave?.(); } else applyBgSolid(c); showFrameProperties(ss); },
     commit: () => window.pushHistory?.() } });
 
