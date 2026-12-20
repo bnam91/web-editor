@@ -420,7 +420,7 @@ function _renderAutoPanel(ss) {
         ${extra}
       </div>`;
     const sty = (k, v) => `<select class="prop-select" id="ss-gl-${k}-style" title="종류" style="height:var(--ui-input-h);font-size:var(--ui-fs-base);">${['solid', 'dashed', 'dotted'].map(o => `<option value="${o}"${(v || 'solid') === o ? ' selected' : ''}>${o}</option>`).join('')}</select>`;
-    const rule = (k, a) => `<input type="number" class="prop-number" id="ss-gl-${k}-inset" min="0" max="400" value="${a?.inset || 0}" title="들임(px)" style="width:calc(var(--ui-input-h) + var(--ui-space-4) + var(--ui-space-1));"><select class="prop-select" id="ss-gl-${k}-span" title="이어짐" style="height:var(--ui-input-h);font-size:var(--ui-fs-base);"><option value="cell"${a?.span !== 'through' ? ' selected' : ''}>칸마다</option><option value="through"${a?.span === 'through' ? ' selected' : ''}>이어서</option></select>`;
+    const rule = (k, a) => `<input type="number" class="prop-number" id="ss-gl-${k}-inset" min="0" max="400" value="${a?.inset || 0}" title="들임(px)" style="width:calc(var(--ui-input-h) + var(--ui-space-4) + var(--ui-space-1));"><select class="prop-select" id="ss-gl-${k}-span" title="이어짐" style="height:var(--ui-input-h);font-size:var(--ui-fs-base);"><option value="cell"${a?.span !== 'through' ? ' selected' : ''}>Per cell</option><option value="through"${a?.span === 'through' ? ' selected' : ''}>Continuous</option></select>`;
     const sd = m.outer?.sides || [true, true, true, true];
     return `<div class="prop-sub-label" style="margin-top:var(--ui-space-1_5);font-size:var(--ui-fs-base);color:var(--ui-text-muted);">Cell lines</div>`
       + row('box', 'Cell border', m.box, sty('box', m.box?.style))
