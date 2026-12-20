@@ -18,7 +18,9 @@ async function scene(page) {
 }
 const frameSel = (page, id) => page.evaluate((i) => { const f = document.getElementById(i); window.deselectAll(); f.classList.add('selected'); window._activeFrame = f; window.showFrameProperties(f); window.hideFrameHandles?.(); window.showFrameHandles?.(f); }, id);   /* v5: showHandlesFor = 블럭 손잡이 길(프레임 크기 손잡이 0) → 프레임 손잡이 = showFrameHandles(같은 프레임이면 그냥 돌아가니 먼저 hide) */   // rp-248 frameSel 꼴
 const selFrame = async (page) => { await frameSel(page, 'mF'); await f2(page); };
-const dragBar = async (page, dy) => { const p = await page.evaluate(() => { const e = document.getElementById('mF'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.bottom - 2 }; });
+const dragBar = async (page, dy) => { await page.evaluate(() => document.getElementById('mF').scrollIntoView({ block: 'center' })); await f2(page);   // 고정 바 = 스크롤 뒤 다음 그림에 자리 맞춤
+  const p = await page.evaluate(() => { const b = [...document.querySelectorAll('#ss-handles-overlay .ss-stack-bar.ss-sel')].find((x) => x.getClientRects().length); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });   /* ★기대 바뀜(#441 · f4 261220): 바가 프레임 아래 변 바깥 → 누를 점 = 고른 스택 바 rect 가운데(rp-248 14adc02b7 꼴) */
+  expect(p, '[전제] 고른 스택 프레임 아래 바 보임').not.toBeNull();
   await page.mouse.move(p.x, p.y - 1); await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.mouse.move(p.x, p.y + dy, { steps: 10 }); await page.mouse.up(); await f2(page); };   // rp-248 dragBar 꼴(프레임 아래 변 −2px)
 const raf = f2;
 async function dragSecBar(page, secId, dy) {
