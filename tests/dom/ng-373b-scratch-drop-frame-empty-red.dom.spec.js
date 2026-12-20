@@ -155,16 +155,28 @@ for (const kind of ['banner', 'buzz']) {
       const innerFrame = !!C.querySelector('.frame-block:not([data-banner-preset]):not([data-buzz]):not([data-group])');
       for (let j = 1; j < 8; j++) for (let i = 1; i < 8; i++) { const x = r.left + r.width * i / 8, y = r.top + r.height * j / 8;
         if (kids.some((k) => k.width && x >= k.left - 2 && x <= k.right + 2 && y >= k.top - 2 && y <= k.bottom + 2)) continue;
-        const t = document.elementFromPoint(x, y); if (t === G) return { x, y, ok: true, innerFrame, inG: C.parentElement === G }; }
+        const t = document.elementFromPoint(x, y); if (t === G) return { x, y, ok: true, innerFrame, inG: C.parentElement === G, r: { left: r.left, top: r.top, width: r.width, height: r.height } }; }
       return { ok: false, innerFrame, inG: C.parentElement === G }; }, { gid: s.gid, cid });
     expect({ ok: p.ok, inG: p.inG, innerFrame: p.innerFrame }, `[전제] 부품 = G 직속 · 빈 곳 점 있음(맨 위 = G) · 속 frame ${kind === 'banner' ? '있음' : '없음'} ${JSON.stringify(p)}`).toEqual({ ok: true, inG: true, innerFrame: kind === 'banner' });
     /* 놓기 = 진짜 끌기 · 가이드(아밍) 뜸은 [전제] 아닌 기대 몫(버즈 빈 곳 = 지금 가이드 0 · 놓아도 아무것도 안 생김 = 빨 꼴 그 자체) */
+    /* ngopen 진단(탑-b 261220) — 버즈 판만 끌기 중 캔버스 자동 굴림(+815) → 놓을 점이 G 밖 · 고침 = 놓을 점을 창 가운데 띠로 굴리고 스크래치 장도 같은 높이에 새로 둠 · 끌기 중 scrollTop 무변 [전제] */
+    const sp = await page.evaluate(async ({ cid, PNG2, rx, ry }) => { const C = document.getElementById(cid); let sc = C.parentElement; while (sc && !(sc.scrollHeight > sc.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
+      let r = C.getBoundingClientRect(); const y0 = r.top + r.height * ry; if (sc) sc.scrollTop += y0 - innerHeight / 2;
+      await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      r = C.getBoundingClientRect(); const x = r.left + r.width * rx, y = r.top + r.height * ry;
+      const S = C.closest('.section-block'), Q = document.getElementById('canvas-scaler').getBoundingClientRect(), z = window._getScale?.() || 1, SR = S.getBoundingClientRect(), W = document.getElementById('canvas-wrap').getBoundingClientRect();
+      await window._scratchAddAndSave(PNG2, (Math.min(SR.right + 40, W.right - 150) - Q.left) / z, (y - 40 - Q.top) / z, 120);
+      return { x, y, st: sc ? sc.scrollTop : null, sel: sc ? (sc.id || sc.className) : null }; }, { cid, PNG2, rx: (p.x - p.r.left) / p.r.width, ry: (p.y - p.r.top) / p.r.height });
+    await settle(page);
+    p.x = sp.x; p.y = sp.y;
+    const stNow = () => page.evaluate((sel) => { let e = document.getElementById(sel) || document.querySelector('.' + String(sel).split(' ')[0]); return e ? e.scrollTop : null; }, sp.sel);
     const top2 = await page.evaluate(({ gid, x, y }) => document.elementFromPoint(x, y) === document.getElementById(gid), { gid: s.gid, x: p.x, y: p.y });
     expect(top2, '[전제] 놓기 직전 점 맨 위 = G 다시').toBe(true);
     const it = await page.evaluate(() => { const e = [...document.querySelectorAll('.scratch-item')].pop(), r = e?.getBoundingClientRect(); if (!r) return null; const x = r.left + r.width / 2, y = r.top + r.height / 2, h = document.elementFromPoint(x, y); return { x, y, ok: !!h && e.contains(h) }; });
     expect(it?.ok, '[전제] 스크래치 그림 누를 수 있음').toBe(true);
     await page.mouse.move(it.x, it.y); await page.mouse.down(); await page.mouse.move(it.x - 10, it.y + 6, { steps: 3 });
     await page.mouse.move(p.x, p.y, { steps: 20 }); await page.mouse.move(p.x, p.y + 1); await page.mouse.move(p.x, p.y);
+    expect(await stNow(), '[전제] 끌기 중 캔버스 굴림 무변').toBe(sp.st);
     const armed = await expect.poll(() => page.evaluate(() => !!document.querySelector('.sp2c-insert-indicator, .sp2c-replace-target, .sp2c-section-target')), { timeout: 3000 }).toBe(true).then(() => true, () => false);
     await page.mouse.up();
     if (armed) await expect.poll(async () => (await fresh(page, s)).length, { message: '[전제] 가이드 뜬 놓기 = 새 에셋 하나', timeout: 5000 }).toBe(1);
