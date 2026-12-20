@@ -17,7 +17,7 @@
  *   ★현빈 덧 ⑦(탑-b 261220): 두 출발(Free·Stack) × 아래·우측 ＋ — ＋ 앞 프레임 data-bg = ＋ 뒤 호스트 data-bg · 칸 둘 = 칠 없음(data-bg 없음/transparent) · 호스트 computed 배경색 앞·뒤 같음
  *   (옛 R9·R9m «호스트 = 프레임 칠 · 칸 둘 투명» = 걷음 · ★현빈 확정 261220 뒤집음 = R15 «칸 둘 = 프레임 칠 · 호스트 투명 · ⌘Z 한 번 = 처음»)
  *   ★지디 덧 ⑥b(탑-b 261220): Free 출발 ＋ 뒤 칸 free 행 = 옛 안 높이 px 고정
- *   R14 칠한 프레임 ＋ 뒤 칸 고름 → Fill 색 칸 · 칠 = 그 칸 data-bg · K4 투명 ＋ 칸 = Fill ＋ 만 · R15 = 옛 R9 뒤집음 · R15b 그림 배경(아래 주석)
+ *   R14 칠한 프레임 ＋ 뒤 칸 고름 → Fill 색 칸 · 칠 = 그 칸 · R15 = 옛 R9 뒤집음 · R15b 그림 배경 · R16 진짜 투명 칸 Fill = ＋ 만(투명 프레임 실측 꼴) · R17/R17b 흰 키 = 칸으로(지디 (가) · K4·K5 걷음)
  *   R10 Free 아래 ＋ 뒤 행 1 = 옛 안 높이 px · 그 행 손잡이(fg-gutter row 0) 진짜 끌기 +60 = 칸 높이 = 새 행 높이 · 자식 절대 좌표(style left/top) 그대로
  *   R11 Free 아래 ＋ 로 복제된 행 2 = 행 1 과 같은 px
  *   ★현빈 덧 ⑤b(미카사 실앱 ✘ · 탑-b 261220): Free 출발 칸 1(data-free-layout) 빈 자리에 에셋 놓기 = 놓은 점 자리(absolute · 가운데 ±4) · R12a 캔버스 에셋 진짜 끌기 · R12b 스크래치 놓기
@@ -521,10 +521,65 @@ test('R14 ★칠한 프레임 아래 ＋ 뒤 칸 고름 → Fill 색 칸 보임 
     .toEqual({ mine: { bg: '#dddddd', css: 'rgb(221, 221, 221)' }, others: got.cells.slice(1).map(() => '#efefef') });
   expect(s.errs).toEqual([]);
 });
-test('K4 ★칠 없는(투명) 프레임 ＋ 뒤 칸 고름 → Fill = ＋ 만(색 칸 0 · 옛 Fill 규약 지킴)', async ({ page }) => {
-  const { s } = await plusCell(page, false);
-  const hex = await cellHex(page); console.log('#245 K4', JSON.stringify({ hex }));
-  expect(hex, '★K4 투명 칸 Fill 색 칸 안 보임(＋ 만)').toBeNull();
+/* ★지디 판 (가) 261220(뜻 바뀜): ② data-bg 키 있으면 다 칸으로(기본 흰·회색 포함) · ① 투명 Fill = 공용 «＋» 꼴 그대로
+   → 옛 K4 «투명 ＋ 칸 = Fill ＋ 만»·초안 K5 «안 보이는 배경 안 옮김» 걷음
+   R16 진짜 투명 칸(새 그리드 맨 칸 · data-bg 키 없음/transparent) = Fill 머리 ＋ 만 · 잣대 = 같은 페이지 투명 프레임 Fill 실측 꼴과 같음
+   R17 기본 흰 새 프레임(칠 안 함 · makeFrameBlock 기본 #ffffff 키) 아래 ＋ = 칸 둘 #ffffff · 호스트 투명 · 칸 고름 = Fill 색 칸 보임 · R17b 손 흰 칠(Fill hex FFFFFF)도 같음 */
+const NG = require('./_ng-clip-scene.js');   // R16 맨 새 그리드 장면
+const fillSig = async (page) => { for (const k of ['design', 'component']) { await rpTab(page, k); await frames2(page);
+  const g = await page.evaluate(() => { const vis = (q) => { const e = document.querySelector('#panel-right ' + q); return !!e && !!e.getClientRects().length; };
+    const add = document.querySelector('#panel-right #ss-fill-add'); if (!vis('#ss-fill-add') && !vis('#ss-bg-hex')) return null;
+    return { add: vis('#ss-fill-add') ? add.getAttribute('aria-label') : null, hex: vis('#ss-bg-hex'), toggle: vis('#ss-fill-toggle') }; });
+  if (g) return { tab: k, ...g }; } return null; };
+async function refFrameSig(page) {   // 잣대 = 투명 프레임(data-bg transparent) Fill 절 · 고름·투명 만들기는 앱 문(잣대 잼일 뿐 · 본 단언 아님)
+  const ref = await page.evaluate(() => { const sec = document.querySelector('#canvas .section-block'); window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
+    window.addFrameBlock({}); const f = [...sec.querySelectorAll('.frame-block')].filter((x) => !x.closest('[data-layout="grid"]') && !x.dataset.gridCell).pop(); f.id = 'F245_ref';
+    f.dataset.bg = 'transparent'; f.style.backgroundColor = 'transparent';
+    window.deselectAll(); f.classList.add('selected'); window._activeFrame = f; window.showFrameProperties(f); return { id: f.id, bg: f.dataset.bg, css: getComputedStyle(f).backgroundColor }; });
+  await frames2(page);
+  const sig = await fillSig(page);
+  await page.evaluate((id) => { document.getElementById(id).remove(); window.deselectAll(); window._activeFrame = null; window.clearHistory?.(); window.pushHistory?.(); }, ref.id); await frames2(page);
+  return { ref, sig };
+}
+test('R16 ★진짜 투명 칸(새 그리드 맨 칸) 고름 → Fill 머리 ＋ 만 = 투명 프레임 Fill 과 같은 공용 꼴', async ({ page }) => {
+  const s = await NG.scene(page);
+  const r = await refFrameSig(page); console.log('#245 R16 ref', JSON.stringify(r));
+  expect(r.sig && { add: !!r.sig.add, hex: r.sig.hex }, `[전제] 투명 프레임 Fill = 머리 ＋ 만(실측 ${JSON.stringify(r)})`).toEqual({ add: true, hex: false });
+  const k0 = await page.evaluate((c) => document.getElementById(c).dataset.bg ?? null, s.cells[2]);
+  expect(k0 == null || /^transparent$/i.test(k0), `[전제] 칸 2·1 칠 키 없음/transparent(${k0})`).toBe(true);
+  await NG.pickCell(page, s, 2);
+  const sig = await fillSig(page); console.log('#245 R16 cell', JSON.stringify(sig));
+  expect(sig && { add: sig.add, hex: sig.hex, toggle: sig.toggle }, `★R16 투명 칸 Fill = 투명 프레임 Fill 꼴(머리 ＋ 만) ${JSON.stringify({ ref: r.sig, cell: sig })}`).toEqual({ add: r.sig.add, hex: r.sig.hex, toggle: r.sig.toggle });
+  expect(s.errs).toEqual([]);
+});
+async function r17(page, s, tag) {
+  const k0 = await page.evaluate((f) => (document.getElementById(f).dataset.bg ?? null), s.f);
+  expect((k0 || '').toLowerCase(), `[전제] 프레임 data-bg 키 = #ffffff(${k0})`).toBe('#ffffff');
+  await plusDown(page, s, '칸', 'bottom');
+  const h = await hostAt(page); expect(h, '[전제] ＋ 뒤 새 그리드 호스트').toBeTruthy();
+  const c1 = await bgOf(page, h.id); console.log(`#245 ${tag}`, JSON.stringify(c1));
+  expect({ host: clearBg(c1), cells: c1.cells.map((k) => (k.bg || '').toLowerCase()) }, `★${tag} 칸 둘 #ffffff 키 · 호스트 투명 ${JSON.stringify(c1)}`).toEqual({ host: true, cells: c1.cells.map(() => '#ffffff') });
+  const cell = await page.evaluate((id) => { const k = window.readFrameGrid(document.getElementById(id)).cells.find((x) => x.r === 0 && x.c === 0).el; k.id = k.id || 'C245_17'; return k.id; }, h.id);
+  await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; }); await frames2(page);
+  await pickPlusCell(page, h.id, cell);
+  const hx = await cellHex(page); console.log(`#245 ${tag} hex`, JSON.stringify(hx));
+  expect(!!(hx && hx.own), `★${tag} 칸 고름 = Fill 색 칸 보임`).toBe(true);
+}
+test('R17 ★기본 흰 새 프레임(칠 안 함 · 기본 #ffffff 키) 아래 ＋ = 칸 둘 #ffffff · 호스트 투명 · 칸 Fill 색 칸 보임', async ({ page }) => {
+  const s = await scene(page, false);
+  await r17(page, s, 'R17');
+  expect(s.errs).toEqual([]);
+});
+test('R17b ★손으로 흰 칠(Fill hex FFFFFF) 프레임 아래 ＋ = 칸 둘 #ffffff · 호스트 투명 · 칸 Fill 색 칸 보임', async ({ page }) => {
+  const s = await scene(page, false);
+  await pick(page, s.f); await rpTab(page, 'design');
+  let hx = await hexField(page);
+  if (!hx) { const b = await page.evaluate(() => { const e = document.querySelector('#panel-right #ss-fill-add'); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+    expect(b, '[전제] 프레임 Fill ＋ 있음').toBeTruthy(); await page.mouse.click(b.x, b.y); await frames2(page); hx = await hexField(page); }
+  expect(hx && hx.own, '[전제] 프레임 Fill 색 칸 보임').toBe(true);
+  await page.mouse.click(hx.x, hx.y); await page.keyboard.press('Meta+a'); await page.keyboard.type('FFFFFF'); await page.keyboard.press('Enter'); await frames2(page);
+  await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; }); await frames2(page);
+  await r17(page, s, 'R17b');
   expect(s.errs).toEqual([]);
 });
 /* ★R15b(ngopen 6e603c06c 짚음 · 탑-b 261220): 프레임 ★그림 배경(Fill 칩 고르개 Image 탭 · 파일 고르기 진짜 · 시험 그림) → 아래 ＋ = 칸 둘 다 그 그림 보임 · 호스트 그림 0 · ⌘Z 한 번 = 처음 */
