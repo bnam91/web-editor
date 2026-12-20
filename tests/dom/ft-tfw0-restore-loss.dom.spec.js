@@ -38,18 +38,24 @@ const { ROOT, bootApp } = require('./_root-harness.js');
 
 /** 경로 하나를 돌린다 — `setW`(패널로 폭을 정했나) × `restore`(저장→다시 열기를 했나). */
 async function run(page, setW, restore, corners) {
-  return await page.evaluate(async ({ setW, restore, corners }) => {
+  /* 435행 — ft-axis 와 같은 뿌리: evaluate 안 await import() 약속 GC → «Execution context destroyed» 흔들림.
+     모듈은 evaluate 밖 module script 태그 + 폴링으로 싣고 장면 evaluate 는 동기 */
+  if (!(await page.evaluate(() => !!window.__ftAxMod))) {
+    await page.addScriptTag({ type: 'module', content: "import * as m from '/js/effects-freetransform.js'; window.__ftAxMod = m;" });
+    await page.waitForFunction(() => !!window.__ftAxMod);
+  }
+  return await page.evaluate(({ setW, restore, corners }) => {
     for (const k of ['pushHistory', 'markDirty', 'scheduleAutoSave', 'updateLayerPanel', 'buildLayerPanel', 'showToast', 'deselectAll'])
       if (typeof window[k] !== 'function') window[k] = () => {};
-    const ft = await import('/js/effects-freetransform.js');
+    const ft = window.__ftAxMod;
     const canvas = document.getElementById('canvas');
     const cw = (el) => Math.round(parseFloat(getComputedStyle(el).width));
 
     canvas.querySelectorAll('.section-block').forEach((s) => s.remove());
-    await window.addSection();
+    window.addSection();
     const sec = [...canvas.querySelectorAll('.section-block')].pop();
     window.getSelectedSection = () => sec; window._activeFrame = null;
-    await window.addTextBlock('body');
+    window.addTextBlock('body');
     const tb = [...sec.querySelectorAll('.text-block')].pop();
     tb.id = 'tfwTb';
     const tf = tb.closest('.frame-block[data-text-frame="true"]');
