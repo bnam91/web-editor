@@ -29,7 +29,7 @@ test('K1 [대조] 행 1 머리띠 왼클릭 = 범위 상자 + 패널 «1행 높�
   await pickHost(page, s); await tapBand(page, 'row', 0);
   await rpTab(page, 'design');
   expect(await page.evaluate(() => ({ rect: !!document.querySelector('#ss-handles-overlay > .grd-range-rect'), lab: document.getElementById('ss-grid-band-lab')?.textContent.trim() || null, inp: !!document.getElementById('ss-grid-band-rowh') })),
-    'K1').toEqual({ rect: true, lab: '1행 높이', inp: true });
+    'K1').toEqual({ rect: true, lab: 'Row 1 height', inp: true });
   expect(s.errs).toEqual([]);
 });
 test('K2 [대조] 빈 칸 둘(10·11) 범위(⇧클릭) 고른 뒤 copy 사건 합성 = 칸 범위 클립 1×2(R2 가 읽는 자 · 칸 범위 복사 길)', async ({ page }) => {
@@ -65,6 +65,6 @@ test('R3 머리띠 메뉴 «행 높이…» = 패널 1행 높이 칸에 초점 �
   expect(rh, 'R3 메뉴 «행 높이…» 없음').toBeTruthy();
   await page.mouse.click(rh.x, rh.y); await frames2(page); await frames2(page);
   expect(await page.evaluate(() => ({ focus: document.activeElement?.id || null, lab: document.getElementById('ss-grid-band-lab')?.textContent.trim() || null,
-    menu: [...document.querySelectorAll('#block-context-menu, [role="menu"]')].some((m) => m.getClientRects().length) })), 'R3').toEqual({ focus: 'ss-grid-band-rowh', lab: '1행 높이', menu: false });
+    menu: [...document.querySelectorAll('#block-context-menu, [role="menu"]')].some((m) => m.getClientRects().length) })), 'R3').toEqual({ focus: 'ss-grid-band-rowh', lab: 'Row 1 height', menu: false });
   expect(s.errs).toEqual([]);
 });
