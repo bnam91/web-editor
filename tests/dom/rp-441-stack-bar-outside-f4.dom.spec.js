@@ -1,7 +1,7 @@
 /* rp-441-stack-bar-outside-f4.dom.spec.js — #441 FRAME-BOTTOM-BAR-OVERLAPS-OUTLINE-01(지디 · 0.9.15 작은 덧 · 곁 #423·#437 · 바탕 train 9026ea90a · 고칠 손 f7 · 시험만)
  *   기대 = 스택 바의 «보이는 막대»(::after)를 프레임 아래 변 «바깥 아래»로 띄움
  *   R1 배율 40/100/200: 막대 위 끝 ≥ 프레임 아래 변(아웃라인과 안 겹침)
- *   R2 띄움 거리(막대 위 끝 − 프레임 아래 변) = 섹션 막대가 섹션 아래 변에서 떨어진 화면 거리(100 · 거울) · 세 배율 같은 화면 px(±0.5)
+ *   R2 띄움 거리(막대 위 끝 − 프레임 아래 변) = 그 배율의 섹션 막대 ↔ 섹션 아래 변 거리(거울 · 캔버스 px · 배율 따라 · ±0.5 · 지디 #441 (가))
  *   G3 [지킴] 프레임 고른 채 바로 아래 블럭 진짜 클릭 = 그 블럭 고름
  *   ④ #395 반쪽 · ⑤ 끌기 = min-height(#423·#437) = rp-395 · rp-248 · rp-423 이웃 ×1 로 지킴
  *   진짜 마우스 · 고정 대기 0 · ⛔앱 손 0 */
@@ -42,7 +42,7 @@ async function addBelow(page) { return page.evaluate(() => { const sec = documen
   const pre = new Set(sec.querySelectorAll('.text-block')); window.addTextBlock('body', { content: 'below block' }); const tb = [...sec.querySelectorAll('.text-block')].find((e) => !pre.has(e) && !f.contains(e)); tb.id = 'tBelow';
   let u = f; while (u.parentElement && !u.parentElement.classList.contains('section-inner')) u = u.parentElement; let v = tb; while (v.parentElement && !v.parentElement.classList.contains('section-inner')) v = v.parentElement;
   if (u.nextElementSibling !== v) u.after(v); window.deselectAll(); return tb.id; }); }
-test('R1·R2 #441 스택 바 = 프레임 아래 변 바깥 · 띄움 = 섹션 막대 거울 · 배율 40/100/200 같은 화면 px', async ({ page }) => {
+test('R1·R2 #441 스택 바 = 프레임 아래 변 바깥 · 띄움 = 섹션 막대 거울 · 배율 40/100/200 섹션 막대 거울', async ({ page }) => {
   const s = await scene(page);
   expect(s.stack, '[전제] 스택 프레임').toBe(true);
   const out = {};
@@ -56,8 +56,8 @@ test('R1·R2 #441 스택 바 = 프레임 아래 변 바깥 · 띄움 = 섹션 �
   console.log('[R]', JSON.stringify(out));
   for (const z of [40, 100, 200]) expect(out[z].F, `[전제] 배율 ${z} 고른 프레임 바 보임`).not.toBe(null);
   expect([40, 100, 200].map((z) => out[z].F.gap >= 0), 'R1 ★막대가 프레임 아래 변 바깥(아웃라인과 안 겹침) · 40/100/200').toEqual([true, true, true]);
-  const want = out[100].S ? out[100].S.gap : 4;
-  expect([40, 100, 200].map((z) => Math.abs(out[z].F.gap - want) <= 0.5), `R2 ★띄움 = 섹션 막대 거울 ${want}px · 세 배율 같은 화면 px`).toEqual([true, true, true]);
+  for (const z of [40, 100, 200]) expect(out[z].S, `[전제] 배율 ${z} 섹션 막대 잼`).not.toBe(null);
+  expect([40, 100, 200].map((z) => Math.abs(out[z].F.gap - out[z].S.gap) <= 0.5), `R2 ★띄움 = 배율마다 섹션 막대 간격과 같음(거울 · 캔버스 px · ${[40, 100, 200].map((z) => `${z}: ${out[z].S.gap}`).join(' · ')})`).toEqual([true, true, true]);   // 지디 #441 (가) 261220
   expect(s.errs).toEqual([]);
 });
 test('G3 [지킴] 프레임 고른 채 바로 아래 블럭 진짜 클릭 = 그 블럭 고름', async ({ page }) => {
