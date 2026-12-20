@@ -2284,6 +2284,10 @@ function mdlReadText(host) {
   return out.replace(/\n+$/, '');
 }
 
+/* zfront ③(지디 판) — 밖으로 내보내는 삽입 문 둘은 넣은 뒤 ⌘⌥] 로 층 올린 섹션이면 새 흐름 단위도 맨 위로(overlay-float.js liftNewFlowUnit · 층 표식 없는 섹션 무접촉) */
+function _insertAfterSelectedLifted(section, el) { insertAfterSelected(section, el); window.OverlayFloat?.liftNewFlowUnit?.(el); }
+function _insertAfterSelectedAsSiblingLifted(section, el) { insertAfterSelectedAsSibling(section, el); window.OverlayFloat?.liftNewFlowUnit?.(el); }
+
 export {
   keepFreePos,
   keepFlowAlign,
@@ -2295,8 +2299,8 @@ export {
   clearLayerSectionIndicators,
   makeLabelItem,
   insertBeforeBottomGap,
-  insertAfterSelected,
-  insertAfterSelectedAsSibling,
+  _insertAfterSelectedLifted as insertAfterSelected,
+  _insertAfterSelectedAsSiblingLifted as insertAfterSelectedAsSibling,
   frameSelectedAsObject,
   settleRowInFreeFrame,
   effectiveSectionPadX,
@@ -2333,9 +2337,9 @@ window.clearSectionIndicators     = clearSectionIndicators;
 window.clearLayerSectionIndicators= clearLayerSectionIndicators;
 window.makeLabelItem              = makeLabelItem;
 window.insertBeforeBottomGap      = insertBeforeBottomGap;
-window.insertAfterSelected        = insertAfterSelected;
+window.insertAfterSelected        = _insertAfterSelectedLifted;
 window.frameSelectedAsObject      = frameSelectedAsObject;
-window.insertAfterSelectedAsSibling = insertAfterSelectedAsSibling;
+window.insertAfterSelectedAsSibling = _insertAfterSelectedAsSiblingLifted;
 window.keepFlowAlign = keepFlowAlign;   // canvas-block renderCanvas 가 부름(import 줄 무변)
 window.settleRowInFreeFrame       = settleRowInFreeFrame;
 window.effectiveSectionPadX       = effectiveSectionPadX;
