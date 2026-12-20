@@ -128,6 +128,22 @@ function _topBlockAt(cell, x, y) {
   return best;
 }
 
+/* #373·#406 한 벌 — 맨 사용자 틀 · 겉 틀 · 가까운 칸(지디 (ㄱ) · Figma · 점~칸 상자 거리 최소 · 같으면 위 행·왼 열 앞)
+   부품 틀(칸 · 그리드 호스트 · 블럭 배경 틀 · *Preset · 묶음 · 버즈)은 «맨 사용자 틀» 아님 · 겉 틀 = 글 틀·도형 래퍼(shape-frame.js isShapeFrame 잣대 · 이 파일 import 0) */
+const _userFrame = (f) => f.classList.contains('frame-block') && f.dataset.gridCell !== 'true' && f.dataset.group !== 'true' && f.dataset.buzz !== '1' && !window.isFrameGridHost?.(f) && !window.isGridBbgWrap?.(f) && !Object.keys(f.dataset).some((k) => k.endsWith('Preset'));
+const _wrapFrame = (f) => f.dataset.textFrame === 'true' || (!f.dataset.group && !f.dataset.bannerPreset && !!f.querySelector(':scope > .shape-block'));
+const _gridHostOf = (f) => (window.isFrameGridHost?.(f) ? f : window.isGridBbgWrap?.(f) ? [...f.children].find((k) => window.isFrameGridHost?.(k)) || null : null);
+function _nearestCell(host, x, y) {
+  let best = null, bd = Infinity;
+  for (const k of host.children) {
+    if (!window.isFrameGridCell?.(k)) continue;
+    const r = k.getBoundingClientRect(), dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom), d = dx * dx + dy * dy;
+    if (d < bd || (d === bd && best && (+k.dataset.gr < +best.dataset.gr || (+k.dataset.gr === +best.dataset.gr && +k.dataset.gc < +best.dataset.gc)))) { best = k; bd = d; }
+  }
+  return best;
+}
+const _cellInsert = (k, y, x) => { const ks = k?.closest('.section-block'); return ks && k.closest('#canvas-scaler') ? { kind: 'insert', sec: ks, inner: k, after: window.getDragAfterElement?.(k, y) ?? null, ...(x != null ? { at: [x, y] } : {}) } : null; };   // #245 ⑤ — at = 놓은 점(자유 칸이면 그 점 · 보통 칸은 안 씀) · #406 _cellInsert 와 합침
+
 function _classifyDrop(clientX, clientY) {
   const hit = document.elementFromPoint(clientX, clientY);
   if (!hit) return { kind: 'none' };
@@ -210,21 +226,11 @@ function _classifyDrop(clientX, clientY) {
         /* #373 덧(intel-탑-b-ngopen) — 글·도형은 늘 제 겉 틀(텍스트 프레임·도형 래퍼) 안이라 바로 위 frame = 그 블럭 «제 상자»(거기 넣으면 글 틀 안 새 에셋) → 겉 틀은 건너 그 바깥 틀
            도형 래퍼 판정 = shape-frame.js isShapeFrame 과 같은 잣대(이 파일은 유닛이 홀로 떼어 읽어 import 0) */
         /* 샤샤 ② — 겹친 것이 «맨 사용자 틀» 자체(빈 곳)면 그 틀 안 · 부품 틀(그리드 호스트·칸 · 블럭 배경 틀 · *Preset 키 · 묶음 · 버즈 data-buzz)은 옛처럼 부모로(샤샤 다시) */
-        const _userFrame = (f) => f.classList.contains('frame-block') && f.dataset.gridCell !== 'true' && f.dataset.group !== 'true' && f.dataset.buzz !== '1' && !window.isFrameGridHost?.(f) && !window.isGridBbgWrap?.(f) && !Object.keys(f.dataset).some((k) => k.endsWith('Preset'));
         /* 지디 #406 (ㄱ) 261219 — 겹친 것이 새 그리드 호스트(거터·패딩 빈 곳) 또는 그 호스트를 감싼 블럭 배경 틀(패딩)이면 그 그리드의 가장 가까운 칸 안(Figma · 점~칸 상자 거리 최소 · 같으면 위 행·왼 열 앞) */
-        const _gh = window.isFrameGridHost?.(over) ? over : window.isGridBbgWrap?.(over) ? [...over.children].find((k) => window.isFrameGridHost?.(k)) : null;
-        if (_gh) {
-          let best = null, bd = Infinity;
-          for (const k of _gh.children) {
-            if (!window.isFrameGridCell?.(k)) continue;
-            const r = k.getBoundingClientRect(), dx = Math.max(r.left - clientX, 0, clientX - r.right), dy = Math.max(r.top - clientY, 0, clientY - r.bottom), d = dx * dx + dy * dy;
-            if (d < bd || (d === bd && best && (+k.dataset.gr < +best.dataset.gr || (+k.dataset.gr === +best.dataset.gr && +k.dataset.gc < +best.dataset.gc)))) { best = k; bd = d; }
-          }
-          const ksec = best?.closest('.section-block');
-          if (ksec && best.closest('#canvas-scaler')) return { kind: 'insert', sec: ksec, inner: best, after: window.getDragAfterElement?.(best, clientY) ?? null , at: [clientX, clientY] };   // #245 ⑤ — 자유 칸이면 놓은 점(아래 _free) · 보통 칸은 at 안 씀
-        }
+        const _gh = _gridHostOf(over);
+        if (_gh) { const d = _cellInsert(_nearestCell(_gh, clientX, clientY), clientY, clientX); if (d) return d; }
         let pf = (_userFrame(over) || window.isFrameGridCell?.(over)) ? over : over.parentElement?.closest('.frame-block');   /* 겉 틀(텍스트 프레임·도형 래퍼)이면 아래서 건넘 · 샤샤 마지막 ① 다른 그리드의 칸 자체 = 그 칸 안(호스트 직속 row 0) */
-        while (pf && (pf.dataset.textFrame === 'true' || (!pf.dataset.group && !pf.dataset.bannerPreset && pf.querySelector(':scope > .shape-block')))) pf = pf.parentElement?.closest('.frame-block');
+        while (pf && _wrapFrame(pf)) pf = pf.parentElement?.closest('.frame-block');
         const psec = pf?.closest('.section-block');
         if (pf && psec && pf.closest('#canvas-scaler')) return { kind: 'insert', sec: psec, inner: pf, after: window.getDragAfterElement?.(pf, clientY) ?? null, at: [clientX, clientY] };
         fgCell = null;
@@ -238,6 +244,29 @@ function _classifyDrop(clientX, clientY) {
     if (top && top.classList.contains('asset-block')) return { kind: 'replace', ab: top };
     const cellSec = fgCell.closest('.section-block');
     if (cellSec) return { kind: 'insert', sec: cellSec, inner: fgCell, after: window.getDragAfterElement?.(fgCell, clientY) ?? null , at: [clientX, clientY] };   // #245 ⑤ — 자유 칸이면 놓은 점(아래 _free) · 보통 칸은 at 안 씀
+  }
+
+  /* #406(지디 (ㄱ) 261219) — 점 아래 칸이 없는 틀: 그리드 호스트·블럭 배경 틀(거터·패딩) = 가장 가까운 칸 · 맨 사용자 틀 빈 곳 = 그 틀 자식(자유 배치면 놓은 점 · commit insert at 갈래)
+     옛: 아래 케이스 B(rowLike .frame-block → 섹션 몸 사이) · 겉 틀(글 틀·도형 래퍼)은 건너 바깥 틀 · 섹션 직속 글 틀처럼 바깥이 섹션이면 옛 길 */
+  if (!fgCell) {
+    let f0 = hit.closest('.frame-block');
+    /* #406 R4(245 · 지디 «가장 안쪽 틀») — 안 고른 틀은 속이 포인터를 안 받아 hit = 바깥 틀 → 점 든·보이는 자식 틀로 내려감(z 큰 쪽 · 같으면 DOM 뒤 · _topBlockAt 잣대) · 그리드 호스트에서 멈춤(칸 길 그대로) */
+    while (f0 && !_gridHostOf(f0)) {
+      let nx = null, nz = -Infinity;
+      for (const k of f0.querySelectorAll('.frame-block')) {
+        if (k.parentElement.closest('.frame-block') !== f0 || !(_userFrame(k) || _wrapFrame(k) || _gridHostOf(k)) || !_inR(k.getBoundingClientRect(), clientX, clientY) || !_shownAt(k, f0, clientX, clientY)) continue;   /* 샤샤: 부품 틀(배너·버즈·묶음 등)은 안 내려감 → 그 위 틀에서 멈춤 */
+        const z = _zIn(k, f0); if (z >= nz) { nx = k; nz = z; }
+      }
+      if (!nx) break; f0 = nx;
+    }
+    if (f0 && f0.closest('#canvas-scaler')) {
+      const gh = _gridHostOf(f0);
+      if (gh) { const d = _cellInsert(_nearestCell(gh, clientX, clientY), clientY, clientX); if (d) return d; }
+      let pf = f0;
+      while (pf && _wrapFrame(pf)) pf = pf.parentElement?.closest('.frame-block');
+      const psec = pf?.closest('.section-block');
+      if (pf && psec && _userFrame(pf)) return { kind: 'insert', sec: psec, inner: pf, after: window.getDragAfterElement?.(pf, clientY) ?? null, at: [clientX, clientY] };
+    }
   }
 
   // 섹션 안에 있는가
