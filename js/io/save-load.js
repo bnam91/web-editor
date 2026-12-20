@@ -2043,7 +2043,8 @@ function rebindAll(opts = {}) {
     }
     // 테이블 좌우 패딩 복원
     const tablePadX = parseInt(block.dataset.tablePadX);
-    if (!isNaN(tablePadX) && tablePadX > 0) {
+    // 434행(377행 뒤) — 새 표 키 8 = CSS 가 이미 그린 값 → 인라인 안 덧씀(⌘Z·열기 뒤 바이트 = 처음 그대로)
+    if (!isNaN(tablePadX) && tablePadX > 0 && getComputedStyle(block).paddingLeft !== tablePadX + 'px') {
       block.style.paddingLeft  = tablePadX + 'px';
       block.style.paddingRight = tablePadX + 'px';
     }
