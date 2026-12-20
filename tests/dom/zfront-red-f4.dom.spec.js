@@ -131,7 +131,7 @@ test('R3c ⌘⌥] 뒤 넣고 ⌘Z 한 번 = 층 값·DOM 바이트 전 그대로
   await until(page, () => !document.querySelector('[data-zz-new]'));
   const s1 = await page.evaluate((L) => { const T = eval(L); return { layers: T.snap(), html: document.getElementById('sM').outerHTML.replace(/ class="[^"]*"/g, '') }; }, LAYERS);
   const at = (() => { let i = 0; while (i < s0.html.length && s0.html[i] === s1.html[i]) i++; return i; })();
-  expect({ layers: s1.layers === s0.layers, html: s1.html === s0.html }, `R3c 넣고 ⌘Z 한 번 — 층 값 ${s1.layers === s0.layers ? '같음' : s0.layers + ' → ' + s1.layers} · DOM ${s1.html === s0.html ? '같음' : `다름 @${at} «${s0.html.slice(Math.max(0, at - 50), at + 60)}» vs «${s1.html.slice(Math.max(0, at - 50), at + 60)}»`}`).toEqual({ layers: true, html: true });
+  expect({ layers: s1.layers === s0.layers, html: s1.html === s0.html }, `R3c 넣고 ⌘Z 한 번 — 층 값 ${s1.layers === s0.layers ? '같음' : s0.layers + ' → ' + s1.layers} · DOM ${s1.html === s0.html ? '같음' : `다름 @${at} «${s0.html.slice(Math.max(0, at - 50)).slice(0, 110)}» vs «${s1.html.slice(Math.max(0, at - 50)).slice(0, 110)}»`}`).toEqual({ layers: true, html: true });
   expect(errs, errs.join('\n')).toEqual([]);
 });
 test('R3d ⌘⌥] 뒤 같은 섹션 30번 넣기 = 층 값 띠 안(올린 흐름 --flz > 2 · 떠 있는 것 --ovz > 55)', async ({ page }) => {
