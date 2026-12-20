@@ -60,7 +60,7 @@ test('C2 chat 프로필 Y — Position 밖 · Layout 숫자 슬롯 «프로필 �
     inPos: !!document.querySelector(`${P} .prop-section[data-sec="position"] #chb-profile-y-num`),
     inLay: !!document.querySelector(`${P} .prop-section[data-sec="layout"] [data-slot="number"] #chb-profile-y-num`),
     label: document.querySelector('#chb-profile-y-num')?.getAttribute('aria-label') || '' }), P);
-  expect(o, '슬라이더 0 · Position 밖 · Layout 슬롯').toEqual({ range: false, inPos: false, inLay: true, label: '프로필 위치' });
+  expect(o, '슬라이더 0 · Position 밖 · Layout 슬롯').toEqual({ range: false, inPos: false, inLay: true, label: 'Profile position' });   // ★기대 바뀜(#426 8e6fd9413 · 낱말만)
   const before = await ds(page, 'chB', 'profileOffsetY');
   await typeNum(page, '#chb-profile-y-num', 10);
   await expect.poll(() => ds(page, 'chB', 'profileOffsetY'), '숫자 + Enter → profileOffsetY').toBe('10');
