@@ -1713,7 +1713,7 @@ export function frameToGrid(ss, dir) {
   }
   /* #245 현빈 ② (앞 ⑦ «호스트에 남김» 거둠) — 프레임 배경 = 칸으로 옮김(칸 1 ← 호스트 · 칸 2 = 아래 _copyPrevTrack 사본) · 호스트 = 투명(makeFrameBlock bg 꼴) */
   const _bgCss = Object.fromEntries(_BG_CSS.map((k) => [k, ss.style[k]]));   // 먼저 다 읽음 — background 단축을 지우면 긴 이름도 같이 비어 칸에 빈 값이 갔다(R15 칸 rgba0)
-  if (!_bgSeeThrough(ss)) {   // K4 — 원래 투명(칠 0 · 그림 0)이면 안 옮김 = 칸 투명 그대로(옛 Fill 규약 · 색 칸 0)
+  if (!(window._frameIsSeeThrough ? window._frameIsSeeThrough(ss) : _bgSeeThrough(ss))) {   // K4 — «안 보이는» 배경(투명 · 순백 #FFFFFF = 새 프레임 기본 · 그림·체커 0 · t2-07 판정 한 곳)이면 안 옮김 = 칸 투명(옛 Fill 규약 · 색 칸 0)
     for (const k of _BG_CSS) { full.style[k] = _bgCss[k]; ss.style[k] = ''; }
     for (const k of _BG_DS) { if (ss.dataset[k] != null) full.dataset[k] = ss.dataset[k]; else delete full.dataset[k]; if (k !== 'bg') delete ss.dataset[k]; }
     _setCellDecoCls(full, _cellDecoCls(ss)); _setCellDecoCls(ss, { op: '', hasOp: false, empty: false });
