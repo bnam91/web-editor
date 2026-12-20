@@ -2,7 +2,7 @@
  *   원문(채점): 여러 칸 고른 채 배경 그림 일괄 넣기 = 첫 칸만 그림 · 근거 미카사2 실앱(허브 mikasa2/Q5011 · r104b/c.py)
  *   범위 차림 = _ng-clip-scene 2×2 · 칸 A•1 진짜 클릭 고름(그리드 → 칸 빈 자리) → B•1 ⇧진짜 클릭 = 범위 둘 · 패널 = 칸 A•1
  *   R1 같은 범위로 Fill 고르개 Image 탭 그림 올림(Fill ＋ → 칩 → Image 탭 → 파일 고르기 진짜 · 시험 그림 8×8) = 두 칸 다 그림(키 + 화면) · 다른 칸·호스트 0 · ⌘Z 한 번 = 둘 다 처음
- *   R2(샤샤) B•1 배경 투명도 50 먼저 → 범위 그림 = 두 칸 다 · B 투명도 50 그대로 보임 · ⌘Z 한 번 = 둘 다 처음
+ *   R2(샤샤) B•1 배경 투명도 50 먼저 → 범위 그림 = 두 칸 다 · B 투명도 50 그대로 보임(본체 backgroundImage none · 그림 ::before 만 · opacity 0.5) · ⌘Z 한 번 = 둘 다 처음
  *   R3(샤샤 둘째) B•1 에 제 그림 + Size «Contain» 먼저 → 범위 새 그림 = 두 칸 다 새 그림 · B 키 contain + 보임 background-size contain(A 의 cover 안 덮임) · ⌘Z 한 번 = A 그림 0 · B 옛 그림 contain
  *   K1 [지킴] 같은 범위 Fill 배경색 일괄(#DDDDDD) = 두 칸 다(이미 됨)
  *   (끌어 고른 범위 = 패널 «Grid» → 그림 = 그리드 호스트 · 실앱 «첫 칸만» 꼴 아님 = 이 빨 밖)
@@ -102,6 +102,8 @@ test('R2 ★B•1 배경 투명도 50 둔 뒤 A•1 + ⇧B•1 범위 그림 올
   await page.keyboard.press('Escape'); await frames2(page); await frames2(page);
   const a1 = await bgLook(page, s.cells[0]), b1 = await bgLook(page, s.cells[1]); console.log('#104 R2', JSON.stringify({ how, b0, a1, b1 }));
   expect({ a: a1.img && a1.url, b: b1.img && b1.url, bKey: b1.key, bOpa: b1.opa }, `★R2 두 칸 다 그림 · B 투명도 50 그대로(키·보임) ${JSON.stringify({ a1, b1 })}`).toEqual({ a: true, b: true, bKey: b0.key, bOpa: 0.5 });
+  const lay = await page.evaluate((id) => { const e = document.getElementById(id), bf = getComputedStyle(e, '::before'); return { body: getComputedStyle(e).backgroundImage, before: /url\(/.test(bf.backgroundImage), beforeOpa: +bf.opacity }; }, s.cells[1]);
+  expect(lay, `★R2 B•1 그림 = ::before 만(본체 backgroundImage none) · ::before 그림 · opacity 0.5 ${JSON.stringify(lay)}`).toEqual({ body: 'none', before: true, beforeOpa: 0.5 });
   await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z'); await frames2(page);
   const a2 = await bgLook(page, s.cells[0]), b2 = await bgLook(page, s.cells[1]); console.log('#104 R2 undo', JSON.stringify({ a2, b2 }));
   expect({ a: a2.img || a2.url, b: b2.img || b2.url, bKey: b2.key }, '★R2 ⌘Z 한 번 = 둘 다 처음(그림 0 · B 투명도 50 남음)').toEqual({ a: false, b: false, bKey: b0.key });
