@@ -350,9 +350,11 @@ const ALLOW = {
 /* ★기대 바뀜(c7 #5 ⓐ · f3 · 지디 판 261213 «블럭+칸 정확 이름만» · 네갭 C7-LAYOUT-49-RCA · 바탕 train 31dc20995 덤프 대조) — 줄마다 승인 바뀜 + sha
  *   subs = [칸 id, 속성, 옛 글, 새 글, 근거] — 바탕 Layout 에서 «그 id 를 가진 여는 태그 하나»의 «그 속성 값 하나»만 갈아 끼운 뒤 견준다(못 찾으면 빨 · 와일드카드 0)
  *   끌기 title «X — 좌우로 끌면 바뀐다» → «X · drag to change» = S1-add 5f70f23e0(지디 «하나 꼴») · P13 c36ed65dc · 접기 title «펼치기» → «Expand» = S1-add 6def9519a(X15) */
+const W426 = '#426 8e6fd9413(f9 dcfd38792 · 챗·월계관 패널 영어 · 지디 261220)';   // #426 c7-layout 낱말 갈음 근거(36·44)
 const DRAG = (id, x) => [id, 'title', `${x} — 좌우로 끌면 바뀐다`, `${x} · drag to change`, 'S1-add 5f70f23e0 · P13 c36ed65dc'];
 ALLOW['10'] = { why: 'S1-add 5f70f23e0 끌기 title(c7 #5)', removed: [], added: [], labelsRemoved: [], labelsAdded: [], dataOrder: null, slot: null, idOrder: null, rest: 'same', layoutGone: false, subs: [DRAG('itb-gap-number-scrub', 'Gap')] };
-ALLOW['44'] = { why: 'S1-add 5f70f23e0 끌기 title(c7 #5) · padBeforeLayout(0706da557)', removed: [], added: [], labelsRemoved: [], labelsAdded: [], dataOrder: 'padBeforeLayout', slot: null, idOrder: null, rest: 'same', layoutGone: false, subs: [DRAG('lrl-all-gap-num-scrub', '일괄 간격')] };
+ALLOW['44'] = { why: 'S1-add 5f70f23e0 끌기 title(c7 #5) · padBeforeLayout(0706da557)', removed: [], added: [], labelsRemoved: [], labelsAdded: [], dataOrder: 'padBeforeLayout', slot: null, idOrder: null, rest: 'same', layoutGone: false, subs: [['lrl-all-gap-num-scrub', 'title', '일괄 간격 — 좌우로 끌면 바뀐다', 'All gaps · drag to change', W426], ['lrl-all-gap-num', 'aria-label', '일괄 간격', 'All gaps', W426]],   /* ★기대 바뀜(#426 · f4 261220 · 낱말만) */
+  texts: [['<span class="prop-label">일괄 간격</span>', '<span class="prop-label">All gaps</span>', W426]] };
 ALLOW['31'].subs = [['cvb-grid-toggle', 'title', '펼치기', 'Expand', 'S1-add 6def9519a(X15 접기 title)'], /* ★기대 바뀜(s0pos b821793ff(심플카드 낱말 영어 · 지디 OK 261213 · 31.tsv)) — 끌기 title 셋은 낱말까지 영어: DRAG(옛 한글 · drag to change) → 정확한 영어 글 */
   ['cvb-overlay-h-number-scrub', 'title', '오버레이 높이 — 좌우로 끌면 바뀐다', 'Overlay height · drag to change', 's0pos b821793ff(심플카드 낱말 영어 · 지디 OK 261213 · 31.tsv)'],
   ['cvb-overlay-w-number-scrub', 'title', '오버레이 너비 — 좌우로 끌면 바뀐다', 'Overlay width · drag to change', 's0pos b821793ff(심플카드 낱말 영어 · 지디 OK 261213 · 31.tsv)'],
@@ -391,7 +393,9 @@ ALLOW['31'].texts.push(
   ['<div class="prop-hint" style="margin-top:2px;">Image fills the card, label on top</div>', '', 's0fill 3fc7e8f9e(#205 · 현빈 15366 6-1)'],
   ['id="cvb-imgbg-toggle">', 'id="cvb-imgbg-toggle" title="Image fills the card, label on top">', 's0fill 3fc7e8f9e(#205 · 현빈 15366 6-1)']);
 ALLOW['32'].subs = [DRAG('grb-item-gap-number-scrub', 'Gap'), DRAG('grb-seg-gap-number-scrub', '마디 간격')];
-ALLOW['36'].subs = [DRAG('chb-gap-scrub', 'Gap'), DRAG('chb-profile-gap-num-scrub', '프로필 간격'), DRAG('chb-profile-y-num-scrub', '프로필 위치')];
+ALLOW['36'].subs = [DRAG('chb-gap-scrub', 'Gap'), ['chb-profile-gap-num-scrub', 'title', '프로필 간격 — 좌우로 끌면 바뀐다', 'Profile gap · drag to change', W426], ['chb-profile-y-num-scrub', 'title', '프로필 위치 — 좌우로 끌면 바뀐다', 'Profile position · drag to change', W426],   /* ★기대 바뀜(#426 · f4 261220 · 낱말만): 끌기 title·aria·라벨 영어 */
+  ['chb-profile-gap-num', 'aria-label', '프로필 간격', 'Profile gap', W426], ['chb-profile-y-num', 'aria-label', '프로필 위치', 'Profile position', W426]];
+ALLOW['36'].texts = [['<span class="prop-label">프로필 간격</span>', '<span class="prop-label">Profile gap</span>', W426], ['<span class="prop-label">프로필 위치</span>', '<span class="prop-label">Profile position</span>', W426]];
 /* ★기대 바뀜(#416 · 지디 낱말 261220 · f9 51f852aff · 비교표 패널 영어) — 43 Layout 낱말: 끌기 title 둘 = 낱말까지 영어(31 꼴) · 숫자 칸 aria 둘 · 라벨 글 둘 · 그 밖 43 바이트 rest 'same' 그대로 */
 const W416 = 'f9 51f852aff(#416 · 지디 낱말 261220)';
 ALLOW['43'].subs = [['cmp-ovl-num-scrub', 'title', '겹침 — 좌우로 끌면 바뀐다', 'Overlap · drag to change', W416], ['cmp-rowh-num-scrub', 'title', '행 높이 — 좌우로 끌면 바뀐다', 'Row height · drag to change', W416], DRAG('cmp-rowgap-num-scrub', 'Gap'),
