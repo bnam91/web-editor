@@ -536,3 +536,6 @@ ft-restore-remeasures-at-other-width.dom.spec.js:112 X0   빨강 1/1 (u6m 전수
 
 ## 2026-12-19 · DOM tests/dom/rp-246-frame-corner-drag-f5.dom.spec.js — 이름 ＋ 수 (⛔원인 라벨 없이)
 - `rp-246-frame-corner-drag-f5.dom.spec.js:52` [대조] «모서리 따로 끔 = nw 손잡이 끌기 → 넷 같이» — train 88e9ab515: f8 ×20 w1 6/20 빨 · w2 13/20 빨 · 인텔 ×20 w1 20/20 빨 · 시험 고침 457aa03b8(시험만) 인텔 ×20 w1 0/20 빨 · 파일 ×3 9/9 초
+
+## 2026-12-19 · DOM tests/dom/pen-outside-section.dom.spec.js — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `pen-outside-section.dom.spec.js` S2·S4·S6 [전제] «놓을 자리 안내(아밍)» · «그림 갈래(grdAssetSrcOf)를 탔다» 5초 넘김 — 아이맥 ×1 w2: #336 고침 b29d4e38f 두 줄 동시 3/6 빨(S2·S4·S6) · 홀로(두 자리 쥠) 고침 b29d4e38f 1/6 빨(S4) · 바탕 train aece5f46a(#336 고침 0) 1/6 빨(S6) · 본 단언 전 전제 단계만 · ×20 아직 0

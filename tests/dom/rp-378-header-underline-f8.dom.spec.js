@@ -91,3 +91,76 @@ for (const style of ['stripe', 'colored']) {
     });
   }
 }
+
+/* ── O3(지디 #378 ① 갈음 ⓒ · 261219 · 탑 → f8 · 바탕 train 89397a554 = 빨) — colored 표 «키 없음 = 바깥 좌우 끔» 한 뜻: CSS · 패널 · Figma 셋 다
+ *   옛 colored(선 키 없음) 열기 = 표 바깥 좌우 computed 0 · Figma JSON outer.x 끔(outer 없음 또는 x false) · 고른 뒤 패널 left/right aria-pressed false · 선 키 0 그대로
+ *   프리셋 All 누른 뒤만 = 좌우 선(>0) · 패널 left/right 켬 · Figma outer.x true
+ *   옛 = 66b46eb34 전 CSS 는 명시 "true" 만 그림(키 없는 옛 colored 표 = 좌우 없음) · 2af58607a «없음 = 켬» = 옛 문서 보임 바뀜 */
+const outerX = (page) => page.evaluate(() => { const T = document.querySelector('#tP .tb-table') || document.querySelector('#tP table'), c = getComputedStyle(T);
+  const w = (s) => (c['border' + s + 'Style'] === 'none' ? 0 : parseFloat(c['border' + s + 'Width']) || 0);
+  let fig = 'no-node'; const walk = (n) => { if (!n || typeof n !== 'object') return; if (n.type === 'table' && n.id === 'tP') { fig = n.outer ? !!n.outer.x : false; return; } Object.values(n).forEach(walk); };
+  walk(window.buildFigmaExportJSON(null));
+  return { left: w('Left'), right: w('Right'), fig }; });
+const panelLR = (page) => page.evaluate(() => ['left', 'right'].map((e) => document.querySelector(`#panel-right [data-stroke-edge="${e}"]`)?.getAttribute('aria-pressed') ?? 'none'));
+test('O3 ★#378 ⓒ 옛 colored(키 없음) 열기 = 바깥 좌우 끔(보임·패널·Figma) · All 누른 뒤만 켬', async ({ page }) => {
+  const errs = await scene(page, 'colored', true);
+  expect(await lineKeys(page), '[전제] 선 키 없는 옛 colored 표').toEqual([]);
+  expect(await outerX(page), '★O3 열기 = 바깥 좌우 0 · Figma outer.x 끔').toEqual({ left: 0, right: 0, fig: false });
+  const td = await page.evaluate(() => { const r = document.querySelector('#tP tbody td').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  await page.mouse.click(td[0], td[1]); await f2(page); await rpTab(page, 'design'); await f2(page);
+  expect(await panelLR(page), '★O3 패널 바깥 좌우 «끔» 표시').toEqual(['false', 'false']);
+  expect({ keys: await lineKeys(page), o: await outerX(page) }, '★O3 고름·패널 열기만 = 키 0 · 보임 무변').toEqual({ keys: [], o: { left: 0, right: 0, fig: false } });
+  await preset(page, 'all');
+  const o = await outerX(page);
+  expect({ left: o.left > 0, right: o.right > 0, fig: o.fig, panel: await panelLR(page) }, 'O3 All 누른 뒤 = 좌우 켬 · Figma 켬 · 패널 켬').toEqual({ left: true, right: true, fig: true, panel: ['true', 'true'] });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+/* ── O4(지디 ⓐ · 261219 · 탑 → f8 · 바탕 train 34e92c8ac = 빨) — O3 의 위·아래 짝: colored «키 없음 = 바깥 위·아래 끔» CSS · 패널 · Figma 한 뜻
+ *   옛 colored(선 키 없음) 열기 = 표 위·아래 바깥 선 0(표 border-top/bottom · 첫 머리 칸 위 · 끝 줄 칸 아래) · Figma outer.y 끔 · 고른 뒤 패널 top/bottom aria-pressed false · 키 0
+ *   프리셋 All 누른 뒤만 = 위·아래 선(>0) · 패널 켬 · Figma outer.y true */
+const outerY = (page) => page.evaluate(() => { const T = document.querySelector('#tP .tb-table') || document.querySelector('#tP table');
+  const w = (e, s) => { if (!e) return 0; const c = getComputedStyle(e); return c['border' + s + 'Style'] === 'none' ? 0 : parseFloat(c['border' + s + 'Width']) || 0; };
+  const first = T.querySelector('thead tr:first-child > th') || T.querySelector('tbody tr:first-child > td'), last = T.querySelector('tbody tr:last-child > td');
+  let fig = 'no-node'; const walk = (n) => { if (!n || typeof n !== 'object') return; if (n.type === 'table' && n.id === 'tP') { fig = n.outer ? !!n.outer.y : false; return; } Object.values(n).forEach(walk); };
+  walk(window.buildFigmaExportJSON(null));
+  return { top: Math.max(w(T, 'Top'), w(first, 'Top')), bottom: Math.max(w(T, 'Bottom'), w(last, 'Bottom')), fig }; });
+const panelTB = (page) => page.evaluate(() => ['top', 'bottom'].map((e) => document.querySelector(`#panel-right [data-stroke-edge="${e}"]`)?.getAttribute('aria-pressed') ?? 'none'));
+test('O4 ★#378 ⓐ 옛 colored(키 없음) 열기 = 바깥 위·아래 끔(보임·패널·Figma) · All 누른 뒤만 켬', async ({ page }) => {
+  const errs = await scene(page, 'colored', true);
+  expect(await lineKeys(page), '[전제] 선 키 없는 옛 colored 표').toEqual([]);
+  expect(await outerY(page), '★O4 열기 = 바깥 위·아래 0 · Figma outer.y 끔').toEqual({ top: 0, bottom: 0, fig: false });
+  const td = await page.evaluate(() => { const r = document.querySelector('#tP tbody td').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  await page.mouse.click(td[0], td[1]); await f2(page); await rpTab(page, 'design'); await f2(page);
+  expect(await panelTB(page), '★O4 패널 바깥 위·아래 «끔» 표시').toEqual(['false', 'false']);
+  expect({ keys: await lineKeys(page), o: await outerY(page) }, '★O4 고름·패널 열기만 = 키 0 · 보임 무변').toEqual({ keys: [], o: { top: 0, bottom: 0, fig: false } });
+  await preset(page, 'all');
+  const o = await outerY(page);
+  expect({ top: o.top > 0, bottom: o.bottom > 0, fig: o.fig, panel: await panelTB(page) }, 'O4 All 누른 뒤 = 위·아래 켬 · Figma 켬 · 패널 켬').toEqual({ top: true, bottom: true, fig: true, panel: ['true', 'true'] });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+/* ── O5(지디 #378 안 선 ⓐ · 261219 · 탑 → f8 · 바탕 train 34e92c8ac = 빨) — 안 선(inner-h · inner-v)도 colored «키 없음 = 끔» CSS · 패널 · Figma 한 뜻
+ *   옛 colored(선 키 없음) 열기 → 고름 = 패널 top · bottom · inner-h · inner-v 넷 다 aria-pressed false = 그려진 안 선 0(OLD colored 꼴 · O1 이 잼)과 같음
+ *   Figma showHLines · showVLines 끔 · 키 0 · 프리셋 All 누른 뒤만 = 넷 다 켬 · 안 선 그려짐(>0) · Figma 켬 */
+const inner = (page) => page.evaluate(() => { const T = document.querySelector('#tP .tb-table') || document.querySelector('#tP table');
+  const w = (e, s) => { if (!e) return 0; const c = getComputedStyle(e); return c['border' + s + 'Style'] === 'none' ? 0 : parseFloat(c['border' + s + 'Width']) || 0; };
+  const r1 = T.querySelectorAll('tbody tr:first-child > td'), r2 = T.querySelectorAll('tbody tr:nth-child(2) > td');
+  let fig = 'no-node'; const walk = (n) => { if (!n || typeof n !== 'object') return; if (n.type === 'table' && n.id === 'tP') { fig = { h: n.showHLines, v: n.showVLines }; return; } Object.values(n).forEach(walk); };
+  walk(window.buildFigmaExportJSON(null));
+  /* pos 짚음(261219): colored 안 가로선 = tr border-bottom(editor-blocks.css [data-show-h-lines=true] .tb-table tr · border-collapse) · td = 0 고정 → 첫 tbody tr 도 잼 · 세로선 v = td 그대로 */
+  return { h: Math.max(w(T.querySelector('tbody tr:first-child'), 'Bottom'), w(r1[1], 'Bottom'), w(r2[1], 'Top')), v: Math.max(w(r1[0], 'Right'), w(r1[1], 'Left')), fig }; });
+const panel4 = (page) => page.evaluate(() => ['top', 'bottom', 'inner-h', 'inner-v'].map((e) => document.querySelector(`#panel-right [data-stroke-edge="${e}"]`)?.getAttribute('aria-pressed') ?? 'none'));
+test('O5 ★#378 ⓐ 옛 colored(키 없음) = 패널 위·아래·안 가로·안 세로 넷 다 끔 = 그려진 선 0 · Figma 같은 뜻 · All 누른 뒤만 켬', async ({ page }) => {
+  const errs = await scene(page, 'colored', true);
+  expect(await lineKeys(page), '[전제] 선 키 없는 옛 colored 표').toEqual([]);
+  expect(await inner(page), '★O5 열기 = 안 선 0 · Figma showHLines·showVLines 끔').toEqual({ h: 0, v: 0, fig: { h: false, v: false } });
+  const td = await page.evaluate(() => { const r = document.querySelector('#tP tbody td').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  await page.mouse.click(td[0], td[1]); await f2(page); await rpTab(page, 'design'); await f2(page);
+  expect(await panel4(page), '★O5 패널 top·bottom·inner-h·inner-v 다 «끔»(= 그려진 선 0)').toEqual(['false', 'false', 'false', 'false']);
+  expect({ keys: await lineKeys(page), i: await inner(page) }, '★O5 고름·패널 열기만 = 키 0 · 보임 무변').toEqual({ keys: [], i: { h: 0, v: 0, fig: { h: false, v: false } } });
+  await preset(page, 'all');
+  const i = await inner(page);
+  expect({ h: i.h > 0, v: i.v > 0, fig: i.fig, panel: await panel4(page) }, 'O5 All 누른 뒤 = 안 선 켬 · Figma 켬 · 패널 넷 켬').toEqual({ h: true, v: true, fig: { h: true, v: true }, panel: ['true', 'true', 'true', 'true'] });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});

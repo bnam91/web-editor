@@ -63,8 +63,11 @@ export function noticeRatioRejected(raw, count) {
 export function bindSlider(slider, number, applyFn, opts = {}) {
   if (!slider || !number) return;
   const { min = 0, max = Infinity, autosave = true, history = true, allowEmpty = false } = opts;
+  /* #292 소수 step(0.1 등) = 그 자리까지 반올림(step 단위) — parseInt 는 28.1 → 28 로 잘랐다 · 정수 step·step 없음 = 옛 parseInt 그대로 */
+  const step = parseFloat(slider.step);
+  const dec = Number.isFinite(step) && step > 0 ? (String(slider.step).split('.')[1] || '').length : 0;
   const clamp = (raw) => {
-    const v = parseInt(raw);
+    const v = dec ? Number((Math.round(parseFloat(raw) / step) * step).toFixed(dec)) : parseInt(raw);
     if (Number.isNaN(v)) return min;
     return Math.min(max, Math.max(min, v));
   };
@@ -434,6 +437,9 @@ export const ALIGN_TEXT_CHAIN = { on: true };
 if (typeof window !== 'undefined') window.ALIGN_TEXT_CHAIN = ALIGN_TEXT_CHAIN;   // overlay-float 위임이 읽고 씀(그 파일은 window 로)
 /* 0.9.14.1(현빈 15545) — 담는 블럭·섹션 정렬 줄 끝 사슬 이름 · off = «나» 모드 흐림 */
 export const ALSO_ALIGN_TEXT = { label: 'Also align text', title: 'Also align text — horizontal align also sets Text alignment on text blocks (vertical stays separate)' };
+/* 289행(지디 판 · LABEL-DISAMBIG TV37) — 글 없는 블럭 사슬 흐림 까닭 한 자리 · 칠하기 = overlay-float.js _paintChain(그린 뒤 한 곳) */
+export const ALIGN_TEXT_NOTEXT_WHY = "Can't change when the block has no text";
+if (typeof window !== 'undefined') window.ALIGN_TEXT_NOTEXT_WHY = ALIGN_TEXT_NOTEXT_WHY;
 export function _alignTextChainHTML({ label = ALSO_ALIGN_TEXT.label, title = ALSO_ALIGN_TEXT.title, off = false } = {}) {   // 대성 T8 · 0.9.14.1 이름 넘김 · 기본 = train P13 영어(c36ed65dc 바이트 그대로)
   const on = ALIGN_TEXT_CHAIN.on;
   return `<button type="button" class="prop-chain-btn${on ? ' active' : ''}" data-part="end-slot" data-align-text-chain aria-pressed="${on}"${off ? ' aria-disabled="true"' : ''} aria-label="${label}" title="${title}">${ALIGN_TEXT_CHAIN_ICON}</button>`;
@@ -446,7 +452,7 @@ export const SIDES_ICON = '<svg width="12" height="12" viewBox="0 0 12 12" fill=
 function _alignTargetEndHTML(child) {
   const b = (v, on, name, icon) => `<button type="button" class="prop-chain-btn${on ? ' active' : ''}" data-align-target-v="${v}" aria-pressed="${on}" aria-label="${name}" title="${name}">${icon}</button>`;
   return `<div class="prop-align-group" data-part="end-slot" data-align-target role="group" aria-label="Align" style="flex:0 0 auto;flex-wrap:nowrap">`
-    + b('self', !child, 'Align this block within the section', BORDER_ICONS.all) + b('child', child, 'Align child blocks inside', SIDES_ICON) + `</div>`
+    + b('child', child, 'Align child blocks inside', SIDES_ICON) + `</div>`   // #302 — 나/자식 단추 둘 → 자식 단추 하나 on/off(끄면 나)
     + _alignTextChainHTML(child ? ALSO_ALIGN_TEXT : { label: ALSO_ALIGN_TEXT.label, title: 'Only in Children mode', off: true });
 }
 /* 보이는 줄은 늘 하나 — 다른 모드 줄은 <template> 에서 기다리다 토글 때 맞바뀜. self(끝칸) = 제 자리 정렬 줄 HTML */
@@ -739,7 +745,7 @@ export function sliderRowHTML(label, sliderId, numberId, { min, max, step, value
   return `<div class="prop-row">
         <span class="prop-label">${label}</span>
         <input type="range" class="prop-slider" id="${sliderId}" min="${min}" max="${max}" step="${step}" value="${value}">
-        <input type="number" class="prop-number" id="${numberId}" min="${min}" max="${max}" value="${value}">
+        <input type="number" class="prop-number" id="${numberId}" min="${min}" max="${max}" step="${step}" value="${value}">
       </div>`;
 }
 
@@ -842,6 +848,15 @@ export function setFieldOff(el, on) {
   if ((el.tagName === 'INPUT' && _TEXTLIKE.test(el.type)) || el.tagName === 'TEXTAREA') { el.readOnly = !!on; el.disabled = false; } else el.disabled = !!on;
   if (on) el.setAttribute('aria-disabled', 'true'); else el.removeAttribute('aria-disabled');
 }
+/* #293(지디 판 ⓑ) — 흐린 글·숫자 칸(readOnly + aria-disabled · 위 setFieldOff 와 HTML 그대로 꼴 둘 다)은 누름에 초점이 들어갔다(native disabled 와 다름) → 문서 한 곳에서 누름 기본만 막음 = 초점 0 · title 호버 살음 · 단추·select·색(아래 #176 = 누름 초점) 손 0 */
+if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') document.addEventListener('mousedown', (e) => {
+  const el = e.target;
+  if (el?.getAttribute?.('aria-disabled') === 'true' && ((el.tagName === 'INPUT' && _TEXTLIKE.test(el.type)) || el.tagName === 'TEXTAREA')) {
+    e.preventDefault();
+    /* #176 ⑦ — 초점은 안 들이되 앞서 누른 단추·토글(예 단순 카드 Transparent)에 남겨 두지도 않음: 남으면 뒤 Enter·Space 가 그 단추를 눌러 값이 바뀜 · 맨 글자는 editor.js _dimPressed 가 막음 */
+    const a = document.activeElement; if (a && a !== document.body && a !== el) a.blur?.();
+  }
+}, true);
 /** #176(현빈 OK · 0.9.15 · C5 꼴) — 단추·select·color 흐림 = native disabled 0 · aria-disabled + 까닭 title · 누름 = 초점만(단축키 안 샘) · 키 = Tab 만 · 값 바꿈 0. 끄면 aria 만 걷음(막이는 aria 를 보고 쉼). */
 const _ctlOffWired = new WeakSet();
 const _ctlOffStop = (e) => {

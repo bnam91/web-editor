@@ -9,13 +9,14 @@ import { panelRenderedPx } from './_panel-rendered.js';
 import {
   LABEL_BUILTIN_PRESETS, LABEL_USER_PREFIX, listLabelUserPresets, addLabelUserPreset, updateLabelUserPreset, removeLabelUserPreset,
   resolveLabelPreset, readLabelStyle, applyLabelStyleToItem, applyLabelStyleToBlock,
+  TANGHULU, isTanghulu, enterTanghulu, clearTanghulu, renderTanghulu,   // #233 탕후루
 } from '../label-presets.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A3)
 /* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
 const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
 const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
 const writeStyleCorners = (...a) => globalThis.cornerRadii?.writeStyleCorners(...a);
-import { layoutSizeRowHTML, layoutGapSlotHTML, layoutPadSlotHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2~L4 · C3)
+import { layoutSizeRowHTML, layoutGapSlotHTML, layoutPadSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2~L4 · C3)
 import { buildTypographySectionHtml } from './_typo-section.js';   // ★C8b 09(현빈 13544) — 04 글 블럭 절 꼴(8910 8de8ac0f5) · 못 받는 칸 = 흐림 + 까닭
 import { strokeSectionHTML, strokeHeadToolsHTML, wireStrokeSection } from './_stroke-section.js';
 import { fxAddOffHTML } from '../effects-registry.js';
@@ -23,7 +24,7 @@ import { typoAlignOffRowHTML } from './prop-text-template.js';
 
 /* ★C8b 09 — 태그 묶음에 저장 키가 없는 표준 칸 = 흐림 + 까닭(새 키 0) · 절 key → 까닭 · 그린 뒤 _lgDimNA 가 그 절 칸을 막는다 */
 const LG_NA = {
-  typography: '태그 글꼴은 아직 저장 안 됨',
+  typography: '태그 글꼴은 크기·굵기만 저장돼요',   // #124 — 크기·굵기 = 태그 style.fontSize/fontWeight(새 키 · 없으면 CSS 26px/700 그대로)
   strokeAlign: '태그 테두리는 안쪽에만 그려져요(CSS border) — 위치는 못 바꿔요',
   gif: '태그 묶음은 아직 GIF 를 못 만들어요',
   fillBound: '모양 변수를 쓰는 중 — 끊으면 색을 고칠 수 있어요(Appearance)',
@@ -32,8 +33,8 @@ const LG_NA = {
   width: '흐름 안 태그 묶음은 줄 폭을 채워요',
   padX: '태그 좌우 안쪽 여백은 저장 칸이 없어요(CSS 고정)',
 };
-function _lgDimNA(root, q, why) {
-  root.querySelectorAll?.(`${q} :is(input, select, button, textarea):not([data-fold-for])`).forEach((el) => { if (el.matches('input:not([type]), input[type="text"], input[type="number"], textarea')) { setFieldOff(el, true); el.title = why; } else setCtlOff(el, true, why); });   // #176 disabled 0
+function _lgDimNA(root, q, why, keep = '') {
+  root.querySelectorAll?.(`${q} :is(input, select, button, textarea):not([data-fold-for])${keep}`).forEach((el) => { if (el.matches('input:not([type]), input[type="text"], input[type="number"], textarea')) { setFieldOff(el, true); el.title = why; } else setCtlOff(el, true, why); });   // #176 disabled 0
 }
 
 /** 단일 label-item에 스타일 프리셋 적용 — 기본 4종 또는 'user:<id>'(t3-01 내 프리셋) */
@@ -89,6 +90,7 @@ function showLabelGroupProperties(block, selectedItem) {
   const boundName  = selectedItem?.dataset.labelShape && _shapes[selectedItem.dataset.labelShape] ? selectedItem.dataset.labelShape : null;
   const _shapeOpts = (cur) => _shapeNames.map((n) => `<option value="${escHtml(n)}"${n === cur ? ' selected' : ''}>${escHtml(n)}</option>`).join('');
   const userPresets = listLabelUserPresets();
+  const _tg = !!selectedItem && isTanghulu(selectedItem);   // #233 — 고른 태그가 탕후루면 프리셋 select = 탕후루 · 아래 줄 넷
 
   /* ★U2(right-panel-unify) — 절은 틀이 그린다. 옛 「Selected Tag」 한 절을 소유대로 갈랐다(고른 태그 배경·글자 = Fill ·
      모서리 = Appearance · 높이 = Size) — 라벨에 「태그」를 붙여 «전체» 높이와 가른다. id 는 그대로. */
@@ -111,12 +113,20 @@ ${kindSelectRowHTML({ id: 'lg-kind-group', value: 'tags', extra: [['tags', 'Tags
         <select class="prop-select" id="lg-style-select"${selectedItem ? '' : ' title="태그를 눌러 고르면 그 태그에 바로 입힙니다 · 색은 태그를 고른 뒤 Fill 에서"'}>
           <optgroup label="기본">${Object.keys(LABEL_BUILTIN_PRESETS).map((k) => `
             <option value="${k}">${k}</option>`).join('')}
-          </optgroup>${userPresets.length ? `
+          </optgroup>
+          <option value="${TANGHULU}"${_tg ? ' selected' : ''}>탕후루</option>${userPresets.length ? `
           <optgroup label="내 프리셋">${userPresets.map((p) => `
             <option value="${LABEL_USER_PREFIX}${escHtml(p.id)}">★ ${escHtml(p.name)}</option>`).join('')}
           </optgroup>` : ''}
         </select>
       </div>
+${_tg ? `
+      <div data-lg-tanghulu>   <!-- #233 탕후루 줄 = 고른 태그가 탕후루일 때만(다른 프리셋 = 없음) · 시안 label-tanghulu v2 -->
+      ${layoutSlotNumberHTML({ id: 'lg-overlap-number', label: '겹침', value: +selectedItem.dataset.tgOverlap || 0, min: -40, max: 0 })}
+      ${layoutSlotNumberHTML({ id: 'lg-tilt-number', label: 'Tilt', value: +selectedItem.dataset.tgTilt || 0, min: -45, max: 45, unit: '°' })}
+      ${layoutSlotNumberHTML({ id: 'lg-oval-number', label: 'Oval', value: +selectedItem.dataset.tgOval || 100, min: 50, max: 150, unit: '%' })}
+      <div class="prop-row"><span class="prop-label">나눔</span><div class="prop-align-group" id="lg-tg-split" role="group" aria-label="나눔">${[['each', '글자마다'], ['whole', '통째']].map(([v, t]) => `<button type="button" class="prop-align-btn${(selectedItem.dataset.tgSplit || 'each') === v ? ' active' : ''}" data-tg-split="${v}" aria-pressed="${(selectedItem.dataset.tgSplit || 'each') === v}">${t}</button>`).join('')}</div></div>
+      </div>` : ''}
       <div class="prop-row">
         <button class="prop-action-btn primary" id="lg-apply-all-btn">전체 적용</button>
         <button class="prop-action-btn secondary" id="lg-preset-save-btn" title="고른 태그(없으면 첫 태그)의 꼴을 내 프리셋으로 저장">현재 꼴 저장</button>
@@ -173,7 +183,7 @@ ${kindSelectRowHTML({ id: 'lg-kind-group', value: 'tags', extra: [['tags', 'Tags
     panel: 'itext',   // ★C8b 09 — Layout 묶음 차례 = 아이콘글과 같은 Dimensions → Padding → 고유 줄(Gap) · 틀이 +std 붙임
   });
   /* ★C8b 09 — 키 없는 표준 칸 = 흐림 + 까닭 */
-  _lgDimNA(propPanel, '[data-sec="typography"]', LG_NA.typography);
+  _lgDimNA(propPanel, '[data-sec="typography"]', LG_NA.typography, ':not(#lg-size-number):not(#lg-font-weight)');   // #124 크기·굵기 = 산 칸
   _lgDimNA(propPanel, '[data-sec="gif"]', LG_NA.gif);
   _lgDimNA(propPanel, '.prop-rot-row', LG_NA.rot);
   if (selectedItem && boundName) _lgDimNA(propPanel, '[data-sec="fill"]', LG_NA.fillBound);
@@ -211,8 +221,10 @@ ${kindSelectRowHTML({ id: 'lg-kind-group', value: 'tags', extra: [['tags', 'Tags
   // 드롭다운 변경 시 선택된 태그에만 즉시 적용
   styleSelect?.addEventListener('change', () => {
     if (!selectedItem) return;
-    _applyPresetToItem(selectedItem, styleSelect.value);
+    const wasTg = isTanghulu(selectedItem), toTg = styleSelect.value === TANGHULU;   // #233 — 탕후루 = 프리셋 select 갈래(색·테두리 프리셋 아님)
+    if (toTg) enterTanghulu(selectedItem); else { clearTanghulu(selectedItem); _applyPresetToItem(selectedItem, styleSelect.value); }
     window.pushHistory?.();
+    if (wasTg !== toTg) { window.showLabelGroupProperties(block, selectedItem); return; }   // 탕후루 줄 넷 = 보이기/숨기기(다시 그림)
     // 컬러 픽커 동기화
     const bgPicker2 = document.getElementById('lg-item-bg-color');
     const bgHex2    = document.getElementById('lg-item-bg-hex');
@@ -234,7 +246,7 @@ ${kindSelectRowHTML({ id: 'lg-kind-group', value: 'tags', extra: [['tags', 'Tags
     const presetName = styleSelect?.value || 'Default';
     const canvas = document.getElementById('canvas') || document.querySelector('.canvas-area') || document.body;
     canvas.querySelectorAll('.label-group-block .label-item').forEach(item => {
-      _applyPresetToItem(item, presetName);
+      if (presetName === TANGHULU) enterTanghulu(item); else { clearTanghulu(item); _applyPresetToItem(item, presetName); }   // #233
     });
     // t3-01 내 프리셋은 블럭 꼴(모양·간격)까지 — 기본 4종엔 그 키가 없어 무동작
     const userStyle = presetName.startsWith(LABEL_USER_PREFIX) ? resolveLabelPreset(presetName) : null;
@@ -265,7 +277,7 @@ ${kindSelectRowHTML({ id: 'lg-kind-group', value: 'tags', extra: [['tags', 'Tags
     commit: () => { window.pushHistory?.(); window.scheduleAutoSave?.(); },
   } });
   /* ★C8b 09(지디) — Fill = 고른 태그 없을 때 안의 태그 전부(lg-item-bg 배선과 같은 키 · background + dataset.bg) */
-  const _paintBg = (c) => _items.forEach((it) => { _lgUnbindShape(it); it.style.background = c; it.dataset.bg = c; });
+  const _paintBg = (c) => _items.forEach((it) => { _lgUnbindShape(it); it.style.background = c; it.dataset.bg = c; renderTanghulu(it); });   // #233 네갭 — 탕후루 알 색(--lg-tg-bg)도 같이(탕후루 아니면 손 0)
   if (!selectedItem) wireColorField('lg-fill', {
     initialAlpha: parseAlphaFromColor(allBg),
     gradientValue: allBgGrad,
@@ -273,18 +285,36 @@ ${kindSelectRowHTML({ id: 'lg-kind-group', value: 'tags', extra: [['tags', 'Tags
     onGradient: (css, commit) => { _paintBg(css); setFillKindName(document.getElementById('lg-fill-hex'), fillKindOfCss(css)); if (commit) window.pushHistory?.(); },
     onCommit: () => window.pushHistory?.(),
   });
+  /* #124 TAG-GROUP-TYPO-SAVE-KEY-01 — 크기·굵기 = 안의 태그 전부 style.fontSize/fontWeight(저장 = 캔버스 HTML 그대로 · 옛 문서 = 키 없음 → CSS 값 · 열 때 고치기 0) */
+  const _typoCommit = () => { window.pushHistory?.(); window.scheduleAutoSave?.(); };
+  wireLayoutSection({ w: { numberId: 'lg-size-number', min: 8, max: 200, apply: (v) => _items.forEach((it) => { it.style.fontSize = v + 'px'; }) }, commit: _typoCommit });
+  document.getElementById('lg-font-weight')?.addEventListener('change', (e) => { _items.forEach((it) => { it.style.fontWeight = e.target.value; }); _typoCommit(); });
   wireLayoutSection({ w: { numberId: 'lg-pady-number', max: 60, apply: (v) => _items.forEach((it) => { it.style.paddingTop = v + 'px'; it.style.paddingBottom = v + 'px'; }) } });
 
   wireAppearanceSection({ op: { numberId: 'lg-opacity', apply: (v) => window.setBlockOpacity?.(block, v), commit: () => { window.pushHistory?.(); window.scheduleAutoSave?.(); } } });   // A4 — ★태그 안 골라도 블럭 칸(아래 «태그 없으면 return» 앞)
   if (!selectedItem) return;
 
+  /* #233 탕후루 줄 — 값 = 고른 태그 dataset · 그림 = renderTanghulu · 이력 = 칸 change 한 칸(push-after · 프리셋 고름과 같은 길) */
+  if (isTanghulu(selectedItem)) {
+    const tgSet = (k) => (v) => { selectedItem.dataset[k] = String(v); renderTanghulu(selectedItem); };
+    const tgCommit = () => { window.pushHistory?.(); window.scheduleAutoSave?.(); };
+    wireLayoutSection({ w: { numberId: 'lg-overlap-number', min: -40, max: 0, apply: tgSet('tgOverlap') }, commit: tgCommit });
+    wireLayoutSection({ w: { numberId: 'lg-tilt-number', min: -45, max: 45, apply: tgSet('tgTilt') }, commit: tgCommit });
+    wireLayoutSection({ w: { numberId: 'lg-oval-number', min: 50, max: 150, apply: tgSet('tgOval') }, commit: tgCommit });
+    document.getElementById('lg-tg-split')?.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-tg-split]'); if (!b || selectedItem.dataset.tgSplit === b.dataset.tgSplit) return;
+      selectedItem.dataset.tgSplit = b.dataset.tgSplit; renderTanghulu(selectedItem); tgCommit();
+      window.showLabelGroupProperties(block, selectedItem);
+    });
+  }
+
   // 아이템 배경색
   wireColorField('lg-item-bg', {
     initialAlpha: itemBgAlpha,
     gradientValue: itemBgGrad,   // grad 2/5 — 재오픈 = 그라데이션 탭·스탑
-    onApply: (c) => { selectedItem.style.background = c; selectedItem.dataset.bg = c; setFillKindName(document.getElementById('lg-item-bg-hex'), 'solid'); },
+    onApply: (c) => { selectedItem.style.background = c; selectedItem.dataset.bg = c; renderTanghulu(selectedItem); setFillKindName(document.getElementById('lg-item-bg-hex'), 'solid'); },   // #233 네갭 — 알 색
     onGradient: (css, commit) => {
-      selectedItem.style.background = css; selectedItem.dataset.bg = css;   // background — backgroundColor 는 그라데이션을 버린다
+      selectedItem.style.background = css; selectedItem.dataset.bg = css; renderTanghulu(selectedItem);   // background — backgroundColor 는 그라데이션을 버린다 · #233 네갭 — 알 색
       setFillKindName(document.getElementById('lg-item-bg-hex'), fillKindOfCss(css));
       if (commit) window.pushHistory?.();
     },
@@ -344,7 +374,9 @@ function _wireLabelUserPresets(block, selectedItem, styleSelect) {
   const userRow = $('lg-preset-user-row'), nameRow = $('lg-preset-name-row'), nameInput = $('lg-preset-name-input');
   const delBtn = $('lg-preset-delete-btn');
   if (!styleSelect || !userRow || !nameRow || !nameInput) return;
-  if ([...styleSelect.options].some((o) => o.value === _lgLastPreset)) styleSelect.value = _lgLastPreset;
+  /* #233 ◑(지디) — 기억한 프리셋이 고른 태그 꼴을 덮지 않게: 탕후루 태그 = 탕후루 · 보통 태그 = 기억값이 탕후루면 안 되살림(맨 앞 기본) */
+  const _want = isTanghulu(selectedItem) ? TANGHULU : (_lgLastPreset === TANGHULU ? null : _lgLastPreset);
+  if (_want && [...styleSelect.options].some((o) => o.value === _want)) styleSelect.value = _want;
   const curUserId = () => (styleSelect.value.startsWith(LABEL_USER_PREFIX) ? styleSelect.value.slice(LABEL_USER_PREFIX.length) : null);
   const syncUserRow = () => {
     userRow.style.display = curUserId() ? '' : 'none';

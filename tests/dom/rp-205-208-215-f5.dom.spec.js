@@ -24,11 +24,11 @@ test('#205 6-1 31 카드 — «이미지 배경» 체크 밑 힌트 0 · 뜻 = �
 
 test('#215 7-7 30 표 — 셀 더블클릭·비율 예 힌트 0 · 비율 뜻 = #tbl-col-ratio title', async ({ page }) => {
   await openBlock(page, 'addTableBlock()', 'table-block'); await raf(page);
-  const r = await page.evaluate(() => { const P = document.getElementById('panel-right'), lab = P.querySelector('#tbl-grid-picker-label'), ratio = P.querySelector('#tbl-col-ratio');
+  const r = await page.evaluate(() => { const P = document.getElementById('panel-right'), lab = P.querySelector('[data-grid-picker="tbl-grid"]'), ratio = P.querySelector('#tbl-col-ratio');
     if (!lab || !ratio) return null;
     const nextHint = (e) => (e && e.nextElementSibling?.matches('.prop-hint') ? e.nextElementSibling.textContent.trim() : null);
     return { afterPicker: nextHint(lab), afterRatio: nextHint(ratio.closest('.prop-row')), ratioTitle: ratio.getAttribute('title') || '' }; });
-  expect(r, '[전제] 30 표 그리드피커 라벨·비율 칸 있음').not.toBeNull();
+  expect(r, '[전제] 30 표 그리드피커(공용 부품 머리 [data-grid-picker=tbl-grid])·비율 칸 있음').not.toBeNull();   /* ★기대 바뀜(#214 공용 Grid picker · f3 82663bbe6) — 옛 #tbl-grid-picker-label 걷힘 → 피커 뒤 힌트 자리 = 부품 그릇 바로 뒤(뜻 같음 · 단언 수 그대로) */
   expect.soft({ afterPicker: r.afterPicker, afterRatio: r.afterRatio }, '★표 힌트 둘 뺌(현빈 15366 · 7-7)').toEqual({ afterPicker: null, afterRatio: null });
   expect.soft(r.ratioTitle, '★비율 뜻 = #tbl-col-ratio title(1:1:2 예)').toContain('1:1:2');
   expect.soft(await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-hint')].filter((h) => h.getClientRects().length).map((h) => h.textContent.trim())), '★#215 표 패널 보이는 prop-hint 0(모든 곳 · 뜻 = 그 칸 title)').toEqual([]);

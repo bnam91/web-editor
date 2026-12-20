@@ -276,7 +276,17 @@ test('T6 그리드 패널 — 상태 7가지의 우측 패널 HTML 이 핀과 �
       /* ★기대 바뀜(T6 명부 덧 · s0fill f1f0e3cfe · 낱말 표 W38 Ratio · X10 Target) */ 'grd-col-ratio': 'Ratio', 'grd-target': 'Target' },
     /* ★기대 바뀜(T6 명부 덧 · s0fill f1f0e3cfe) — 하위 제목 둘 영어(⑤ 이름만 · 컨트롤 ③ 그대로) · ⚠ 낱말 표에 «Block Outline»·«Cell Lines» 줄 없음(aria 는 Outer stroke·Cell lines) = 지디 판정 거리 */
     /* ★기대 바뀜(지디·탑 261213 · s0fill) — 하위 제목 = 사전 L861 Y2 «Outer stroke»·«Cell lines»(aria 와 한 낱말) · 핀(f1f0 판)의 «Block Outline»·«Cell Lines» 도 같은 자리로 접음 */
-    TITLE_TO: { '블럭 외곽선': 'Outer stroke', '칸 사이 줄': 'Cell lines', 'Block Outline': 'Outer stroke', 'Cell Lines': 'Cell lines' },
+    TITLE_TO: { '블럭 외곽선': 'Outer stroke', '칸 사이 줄': 'Cell lines', 'Block Outline': 'Outer stroke', 'Cell Lines': 'Cell lines',
+      /* ★기대 바뀜(T6 명부 덧 · #416 덧 둘째 · f9 077334098 · 지디 CMP19·20) — 줄 꾸미기 절 머리 영어(⑤ 이름만 · 컨트롤 ③ 그대로) */
+      '줄 꾸미기 · 1번째 줄': 'Line style · Line 1', '줄 꾸미기 · 2번째 줄': 'Line style · Line 2', '줄 꾸미기 · 3번째 줄': 'Line style · Line 3', '줄 꾸미기 · 4번째 줄': 'Line style · Line 4', '줄 꾸미기 · 5번째 줄': 'Line style · Line 5', '줄 꾸미기 · 6번째 줄': 'Line style · Line 6' },
+    /* ★기대 바뀜(T6 명부 덧 · #416 덧 둘째 · f9 077334098) — 줄바 요약 힌트 영어 = 옛 → 새 «한 쌍씩» 같은 자리(⑥ 글만 · 개수·자리 그대로) */
+    HINT_TO: { '1행 1열 · 1번째 줄 (h2) — 직접 지정 0 · 역할 기본 8': 'Row 1 · Column 1 · Line 1 (h2) — 0 overridden · 8 from role',
+      '1행 1열 · 2번째 줄 (body) — 직접 지정 2 · 역할 기본 6': 'Row 1 · Column 1 · Line 2 (body) — 2 overridden · 6 from role',
+      '1행 1열 · 3번째 줄 — 여백 줄 · 타이포 없음': 'Row 1 · Column 1 · Line 3 — Gap line · no typography',
+      '1행 1열 · 4번째 줄 — divider 줄 · 타이포 없음': 'Row 1 · Column 1 · Line 4 — Divider line · no typography',
+      '1행 1열 · 5번째 줄 — 그림 줄 · 타이포 없음': 'Row 1 · Column 1 · Line 5 — Image line · no typography',
+      '1행 1열 · 6번째 줄 (label) — 직접 지정 0 · 역할 기본 8': 'Row 1 · Column 1 · Line 6 (label) — 0 overridden · 8 from role',
+      '1행 2열 · 빈 칸': 'Row 1 · Column 2 · Empty cell' },
     /* ★기대 바뀜(T6 명부 덧 · S1 301138ad3 DISABLED-TEXT-INPUT-TO-ARIA-01) — 그림 줄 높이 칸 = 막힘 표시만 native disabled → readonly + aria-disabled=true(같은 id·값·title · 누락 자 7fd2c491 0.9.14↔f9dd 97 칸 같음 · 둘 다 흐림) · 이 id 하나만 */
     s1AriaDis: { ids: ['grd-img-height'] },
     HINT_GONE: ['^가로×세로 칸 수를 고른다$', '^줄이면 잘린 칸 내용은 사라진다', '^예: 1:1:2', '^행/열 사이 간격', '^격자와 아래 블럭 사이', '^칸 하나만 바꾸려면', '^이 칸에만 적용된다', '^칸과 칸 «사이»', '^자르기 전에는', '^그림 폭이 100%', '^비우면 자동', '행을 열 \\d+개의', '^이 열에 기본값이 걸려'],   // 마지막 = 칸 꾸미기 접기 제목 「· 열 기본값 있음」으로(M4 예산)
@@ -343,7 +353,7 @@ test('T6 그리드 패널 — 상태 7가지의 우측 패널 HTML 이 핀과 �
         const tb = subTitles(b).map(t => t.text).sort();
         if (JSON.stringify(ta) !== JSON.stringify(tb)) out.push(`${k} ⑤ 하위 제목 ${JSON.stringify(ta)} → ${JSON.stringify(tb)}`);
         // ⑥ 힌트
-        const ha = [...a.querySelectorAll('.prop-hint')].map(h => h.textContent.trim()), hb = [...b.querySelectorAll('.prop-hint')].map(h => h.textContent.trim());
+        const ha = [...a.querySelectorAll('.prop-hint')].map(h => h.textContent.trim()).map(h => S.HINT_TO[h] || h), hb = [...b.querySelectorAll('.prop-hint')].map(h => h.textContent.trim());
         hb.filter(h => !ha.includes(h)).forEach(h => out.push(`${k} ⑥ 새 힌트 ${h}`));
         ha.filter(h => !hb.includes(h) && !S.HINT_GONE.some(re => new RegExp(re).test(h))).forEach(h => out.push(`${k} ⑥ 명부 밖 힌트가 빠졌다 ${h}`));
         if (hb.length > 2) out.push(`${k} ⑥ prop-hint ${hb.length} > 2`);

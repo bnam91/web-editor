@@ -20,6 +20,10 @@ const frameRect = async (page, F) => { const q = await waitStableRect(page, '#' 
 const dg = (page, F) => page.evaluate((F) => document.getElementById(F).getAttribute('draggable'), F);
 const live = (page) => page.evaluate(() => new Promise((r) => setTimeout(() => r(window.__live.splice(0)), 0)));
 async function drag(page, x, y, dx, dy) { await page.mouse.move(x, y); await page.mouse.down(); for (let i = 1; i <= STEPS; i++) { await page.mouse.move(x + dx * i / STEPS, y + dy * i / STEPS); await raf(page); } await page.mouse.up(); await raf(page); }
+/* 프레임 «몸» 누를 점 — #248(4cb889b3e) 아래 변 가운데 .ss-stack-bar(높이 끌기)가 고른 프레임 위에 뜬다 → 그 점·자식 블럭을 비켜 elementFromPoint 임자가 프레임 자신인 점(아래 변부터 위로 · 가운데·양옆) */
+const facePoint = (page, F) => page.evaluate((F) => { const f = document.getElementById(F), q = f.getBoundingClientRect();
+  for (let dy = 4; dy < q.height / 2; dy += 4) for (const dx of [0, -q.width / 4, q.width / 4, -q.width / 2 + 6, q.width / 2 - 6]) { const x = q.left + q.width / 2 + dx, y = q.bottom - dy; if (document.elementFromPoint(x, y) === f) return { x, y }; }
+  return null; }, F);
 const ASSET = '#canvas .asset-block';
 async function pickAsset(page) { for (let i = 0; i < 4; i++) { const w = await rect(page, ASSET); if (w.sel) return true; await page.mouse.dblclick(w.x, w.y);  /* B안(현빈 261107): 자식은 더블클릭으로 진입해야 잡힌다 — 한 번 클릭은 바깥 프레임 */ await raf(page); } return (await rect(page, ASSET)).sel; }
 
@@ -39,7 +43,9 @@ test('음성 — 블럭 안 끌고 프레임 면을 끌면 프레임이 끌린�
   const { errs, F } = await scene(page);
   const f = await frameRect(page, F);
   await page.mouse.click(f.x, f.b - 4); await raf(page);
-  await drag(page, f.x, f.b - 4, 0, 40);
+  const p = await facePoint(page, F);   // 고른 뒤 = 바가 떴음 · 시험 갚음(#248 뜻대로 · 앱 0)
+  expect(p, '[전제] 누를 점 임자 = 프레임 몸(바·자식 아님)').not.toBeNull();
+  await drag(page, p.x, p.y, 0, 40);
   expect(await live(page)).toContain(F);
   expect(errs, errs.join(' | ')).toEqual([]);
 });

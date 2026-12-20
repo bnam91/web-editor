@@ -214,10 +214,94 @@ function showFrameHandles(ss) {
     });
   }
 
+  /* #248(T2-15510-20 · 지디 (가)) — 스택 프레임 = 아래 변 가운데 바 하나(섹션 바 section-bottom-handle 과 같은 뜻: 끌기 = 바닥 minHeight · 내용이 넘으면 늘어남) */
+  if (!cellOnly && _stackBarOk(ss)) {
+    const b = document.createElement('div');
+    b.className = 'ss-stack-bar ss-sel';   // 423 — ss-sel = 고른 프레임 바(섹션 «고름» 불투명 .6 · hover 해도 .6)
+    b.title = '끌어서 프레임 높이를 맞춥니다 — 내용이 넘으면 늘어납니다';
+    /* 423 — 꼴 = css/section-bottom-handle.css .ss-stack-bar(섹션 띠와 같은 막대 한 벌) · 인라인 0 */
+    overlay.appendChild(b);
+    b.addEventListener('mousedown', e => _onStackBarDown(e, ss));
+  }
+
   window.frameGridHandlesCreate?.(overlay, ss);   // 그리드 호스트면 경계 손잡이·끝 ＋(frame-grid.js · P2 B3) — 아니면 아무것도 안 한다
   window.frameGridHandlesForInner?.(overlay, ss);   // 12895 ② 칸 안 프레임을 골라도 그 그리드 손잡이 유지
   _updateHandlePositions();
   _startHandleRaf();
+}
+
+/* #248 스택 바가 서는 프레임(고름·hover 같은 잣대) — 그리드 호스트·도형 래퍼·글 래퍼·Free 아님 · 칸(슬라이드·그리드)은 부르는 쪽이 거름 */
+function _stackBarOk(ss) {
+  return !window.isFrameGridHost?.(ss) && !ss.querySelector(':scope > .shape-block') && ss.dataset.textFrame !== 'true' && ss.dataset.freeLayout !== 'true';
+}
+/* 바 자리(화면) — 아래 변 가운데 · #395(지디) 섹션 바 띠(섹션 바닥 ±4 화면)와 겹치면 바 위 반쪽만 · 겹친 줄 = 섹션 바가 받음 */
+const STACK_BAR_W = 32;   // 잡는 폭(화면 px · 248 그대로 · 높이 = _stackBarPlace h)
+function _stackBarPlace(ss) {
+  const a = _cornerScreen(ss, 'sw', 0), b = _cornerScreen(ss, 'se', 0);
+  const y = (a.y + b.y) / 2, sb = ss.closest('.section-block')?.getBoundingClientRect().bottom;
+  const cut = sb != null && y + 4 > sb - 4 && y - 4 < sb + 4;
+  return { h: cut ? 4 : 8, top: cut ? Math.min(y, sb - 4) - 4 : y - 4, left: (a.x + b.x) / 2 - STACK_BAR_W / 2 };
+}
+/* 423(지디 · 현빈 QA) — 섹션 막대처럼 «안 고른» 스택 프레임 hover 에도 바가 보임(.35 · 바 hover .9) · 끌기 = 같은 _onStackBarDown
+   shortcut: 자리는 mousemove 때만 다시 잼(굴림·배율 바뀌면 걷음) — 움직임 없이 프레임이 움직이는 꼴이 나오면 rAF 로 넓힌다 */
+let _hoverBar = null;
+function _stackHoverSync(e) {
+  if (_hoverBar && (e.target === _hoverBar || e.buttons)) return;   // 바 위·끄는 중 = 그대로
+  const cv = document.getElementById('canvas');
+  let f = e.target?.closest?.('.frame-block');
+  while (f && !(cv?.contains(f) && f.dataset.sldCell !== '1' && f.dataset.gridCell !== 'true' && _stackBarOk(f))) f = f.parentElement?.closest('.frame-block');
+  if (!f || f.classList.contains('selected')) { _hoverBar?.remove(); _hoverBar = null; return; }
+  const overlay = _getOverlay(); if (!overlay) return;
+  if (!_hoverBar || !_hoverBar.isConnected) {
+    _hoverBar = document.createElement('div');
+    _hoverBar.className = 'ss-stack-bar';
+    _hoverBar.title = '끌어서 프레임 높이를 맞춥니다 — 내용이 넘으면 늘어납니다';
+    _hoverBar.addEventListener('mousedown', (ev) => { const t = _hoverBar?._f; if (t) _onStackBarDown(ev, t); });
+    overlay.appendChild(_hoverBar);
+  }
+  _hoverBar._f = f;
+  const q = _stackBarPlace(f);
+  Object.assign(_hoverBar.style, { width: STACK_BAR_W + 'px', height: q.h + 'px', top: q.top + 'px', left: q.left + 'px' });
+}
+document.addEventListener('mousemove', _stackHoverSync, { passive: true });
+document.addEventListener('scroll', () => { _hoverBar?.remove(); _hoverBar = null; }, { capture: true, passive: true });
+
+/* #248 — 스택 프레임 바 끌기 = 섹션 바(section-bottom-handle.js onDown)와 같은 뜻 · 새 키 0:
+   바닥 = style.minHeight + dataset.height(같은 값 · save-load _legacyFloor = 다시 열어도 바닥) · style.height 0(내용이 넘으면 늘어남)
+   줄이기 하한 = 내용 높이(끝까지 줄이면 바닥을 없앰) · 이력 양쪽 끝(beginDragHistory · onUp pushHistory) · 끈 뒤 click 삼킴(선택 유지) */
+function _onStackBarDown(e, ss) {
+  if (e.button !== 0 || ss.dataset.freeLayout === 'true') return;
+  e.stopPropagation(); e.preventDefault();
+  const y0 = e.clientY, mh0 = ss.style.minHeight, ht0 = ss.style.height, dh0 = ss.dataset.height;
+  ss.style.minHeight = ''; ss.style.height = '';
+  const nat = ss.offsetHeight;
+  ss.style.minHeight = mh0; ss.style.height = ht0;
+  const h0 = ss.offsetHeight;
+  const _hist = window.beginDragHistory?.('프레임 높이');
+  let wrote = false;
+  function onMove(ev) {
+    const dy = (ev.clientY - y0) / _canvasScaleNow();
+    if (dy === 0 && !wrote) return;
+    const v = Math.round(h0 + dy), floor = v > nat ? v : 0;
+    if ((floor ? floor + 'px' : '') === ss.style.minHeight && !ss.style.height) return;
+    _hist?.arm(0, dy);
+    ss.style.height = '';
+    ss.style.minHeight = floor ? floor + 'px' : '';
+    if (floor) ss.dataset.height = String(floor); else delete ss.dataset.height;
+    wrote = true;
+  }
+  function onUp() {
+    document.removeEventListener('mousemove', onMove);
+    document.removeEventListener('mouseup', onUp);
+    if (!wrote) return;
+    window.swallowNextClick?.({ on: document });
+    if (ss.style.minHeight !== mh0 || ss.style.height !== ht0 || ss.dataset.height !== dh0) {
+      window.pushHistory?.('프레임 높이');
+      window.scheduleAutoSave?.();
+    }
+  }
+  document.addEventListener('mousemove', onMove);
+  document.addEventListener('mouseup', onUp);
 }
 
 function hideFrameHandles() {
@@ -225,7 +309,7 @@ function hideFrameHandles() {
   _overlayFrame = null;
   const overlay = _getOverlay();
   if (overlay) {
-    overlay.querySelectorAll('.ss-resize-handle, .ss-radius-handle, .ss-rotate-handle').forEach(h => h.remove());
+    overlay.querySelectorAll('.ss-resize-handle, .ss-radius-handle, .ss-rotate-handle, .ss-stack-bar').forEach(h => h.remove());
     window.frameGridHandlesRemove?.(overlay);   // 그리드 경계 손잡이·끝 ＋(P2 B3)
   }
 }
@@ -323,6 +407,13 @@ function _updateHandlePositions() {
   const ROT_HALF = 10; // 20px 핫존 중앙 정렬
   overlay.querySelectorAll('.ss-rotate-handle').forEach(h => {
     place(h, _cornerScreen(_overlayFrame, h.dataset.rotDir, -ROT_OUT), ROT_HALF); // 음수 inset = 바깥
+  });
+  overlay.querySelectorAll('.ss-stack-bar').forEach(h => {   // #248 — 아래 변 가운데 · Free 로 바뀌면 숨김(끌기도 막힘)
+    if (!h.classList.contains('ss-sel')) return;   // 423 hover 바 = 제 자리(_stackHoverSync)
+    h.style.display = _overlayFrame.dataset.freeLayout === 'true' ? 'none' : '';
+    const q = _stackBarPlace(_overlayFrame);
+    h.style.height = q.h + 'px'; h.style.width = STACK_BAR_W + 'px';
+    writes.push([h, q.top, q.left]);
   });
   for (const [h, top, left] of writes) {
     h.style.top = top + 'px';
@@ -718,6 +809,7 @@ function _onRadiusHandleMouseDown(e, ss, dir) {
   function onUp() {
     document.removeEventListener('mousemove', onMove);
     document.removeEventListener('mouseup', onUp);
+    { const _ct = document.getElementById('ss-clip-toggle'); if (_ct && ss.classList.contains('selected')) _ct.checked = clipsContent(ss); }   // 421 곁 — 반경 끌기 끝 = Clip 단추 그려진 값 다시 잼(고른 패널 열렸을 때만)
     /* ★끝 상태를 찍는다(기존 호출 유지). 시작 상태는 onMove 의 arm() 이 찍는다 —
        드래그는 «양쪽 끝»을 다 남겨야 어느 이웃 규약을 만나도 표본이 안 빈다(js/drag-history.js). */
     window.pushHistory?.();
@@ -1136,7 +1228,7 @@ function _onAssetResizeHandleMouseDown(e, ab, dir) {
      — 끄는 동안 자석 안 붙은 틱은 옛 손잡이 길(applyAssetWidth = 줄이면 margin 걷음)이 이미 지웠을 수 있어 틱마다 다시 재면 못 지킴 → 쥔 때 한 번 잰다 */
   const _bleed0 = (ab.dataset.usePadx === 'true' || ab.dataset.fullBleed === 'true' || parseFloat(ab.style.marginLeft) < 0 || parseFloat(ab.style.marginRight) < 0) ? { ml: ab.style.marginLeft, mr: ab.style.marginRight } : null;
 
-  // T5-10 — 편집 들어갔던 그림(data-img-*)은 틀 «가로폭» 비율로만 따라감(세로는 그림 비율 · 탑·현빈 (가))
+  // #273(지디 (가)) — 편집 들어갔던 그림(data-img-*)은 k = max(새W/옛W, 새H/옛H) 로 따라감(덮던 그림은 계속 덮음 · 크롭 왼위 시작점 비율 그대로) · 옛 T5-10 = 가로 비율만
   const _img0 = ab.dataset.imgW ? { w: parseFloat(ab.dataset.imgW) || 0, x: parseFloat(ab.dataset.imgX) || 0, y: parseFloat(ab.dataset.imgY) || 0 } : null;
   /* #260 — 그래프도 이 공용 손잡이를 쓴다: 폭 = style.width · 높이 = 차트 높이(dataset.chartHeight · 패널 Height 칸과 같은 키)로 옮긴다(블럭 높이는 그리기가 정함 · 에셋 전용 길 = 패딩 제외·그림·칸 자석 안 탐)
      한도 = 패널 Height 칸(grb-h-number)의 min·max 한 자리를 읽는다. shortcut: 패널이 안 열린 채 끌면 위 한도 없음(그래프 고르면 패널이 늘 열림) — 그래프 한도 상수가 생기면 그걸로 */
@@ -1208,9 +1300,9 @@ function _onAssetResizeHandleMouseDown(e, ab, dir) {
     else if (newW >= 860) window.applyAssetFullBleed?.(ab);
     else { ab.style.width = newW + 'px'; ab.style.marginLeft = ''; ab.style.marginRight = ''; }
     ab.style.height = newH + 'px';
-    if (_img0 && startW > 0) {
-      // 그려진 폭 기준 — 860 캡이면 꽉 참 calc 로 되돌아가 newW(바란 폭)와 어긋남(대성 덧 1) · 숨김(0)이면 옛 길(0 배율로 저장값 덮지 않음)
-      const k = (ab.offsetWidth > 0 ? ab.offsetWidth : newW) / startW;
+    if (_img0 && startW > 0 && startH > 0) {
+      // 그려진 폭·높이 기준 — 860 캡이면 꽉 참 calc 로 되돌아가 newW(바란 폭)와 어긋남(대성 덧 1) · 숨김(0)이면 옛 길(0 배율로 저장값 덮지 않음)
+      const k = Math.max((ab.offsetWidth > 0 ? ab.offsetWidth : newW) / startW, (ab.offsetHeight > 0 ? ab.offsetHeight : newH) / startH);
       ab.dataset.imgW = _img0.w * k; ab.dataset.imgX = _img0.x * k; ab.dataset.imgY = _img0.y * k;
       window.applyImageTransform?.(ab);
     }

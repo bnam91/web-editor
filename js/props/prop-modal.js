@@ -16,10 +16,10 @@ const _gradOf = (c) => (fillKindOfCss(c) === 'solid' ? '' : c);   // grad 패널
 
 import { hasSides, readSides, writeSides, sidesMixed } from '../stroke-look.js';
 /* ★1017a5 — ★배경 크기 칸의 ★현재값·기본값은 js/frame-bg.js 가 정본(⛔사본 금지 · 그 머리말 :22). */
-import { frameBgSize } from '../frame-bg.js';
+import { frameBgSize, pickerFitToBgSize, bgSizeToPickerFit } from '../frame-bg.js';
 import { alignBtn, blockHeaderHTML, escHtml, wireRotRow, checkHTML, wireKindMenu, setFieldOff, kindSelectRowHTML } from './_helpers.js';
 import { positionSectionHTML, positionHeadToolsHTML, wirePositionSection } from './_position-section.js';   // 표준 Position 절(0.9.14 73행 P1 · 첫 소비자)
-import { renderPanel, sec, unwrapSection, expandSection, compTabInScope } from './_panel-frame.js';   /* unwrapSection — _typo-section 빌더가 «절 통째»를 주므로 몸통만(U0c) */
+import { renderPanel, sec, fieldRowHTML, unwrapSection, expandSection, compTabInScope } from './_panel-frame.js';   /* unwrapSection — _typo-section 빌더가 «절 통째»를 주므로 몸통만(U0c) */
 /* ★오버레이(플로팅) — T3(현빈 섹션메모 `sec_3e0suk0` 「모달 오버레이 기능이 안 보인다」 · 2026-10-07).
    ★★진입·이탈·드래그를 ★여기서 짜지 않는다 — `js/overlay-float.js` 가 ★정본이고 ★그 파일이
      「사본을 만들면 ★그 11개(후속 P0 수정)를 ★두 번 더 만든다」고 ★막아 뒀다.
@@ -249,7 +249,7 @@ ${kindSelectRowHTML({ selectId: 'mdl-variant', label: 'Variant', options: Object
       </div><!-- 텍스트 Layout 꼴(.prop-field-label «Alignment» + .prop-align-group · 에셋 Position 과 같은 줄 · std128-w7) -->`, _fd),   // A1(지디 261128 · g3#19) — 글자색(+VAR 칩) = Typography · Fill = 배경·아이콘색만 · id·키 무변(mdl-typo-color · textColor)
       sec('fill', `
       ${fillSectionHTML({ prefix: 'mdl-fill', std: _f6, hiddenWhy: '', hidden: fillHiddenOf(block), on: bg !== 'transparent', kind: fillKindOfCss(_gradOf(bg)), colorHtml: colorFieldHTML({ idPrefix: 'mdl-bg', hex: _gradOf(bg) ? '#f6f7f9' : bg, alpha: parseAlphaFromColor(bg), gradientCss: _gradOf(bg) }) })}
-      <div class="ui-fill-slot" data-slot="below" data-slot-kind="bg-image"><div class="prop-row"><span class="prop-label">이미지</span><button class="prop-action-btn secondary" id="mdl-bg-img-btn" style="flex:1">이미지 선택</button></div>
+      <div class="ui-fill-slot" data-slot="below" data-slot-kind="bg-image">${fieldRowHTML('이미지', '<button class="prop-action-btn secondary" id="mdl-bg-img-btn" style="flex:1">이미지 선택</button>')}
       <input type="file" id="mdl-bg-img-input" accept="image/*" style="display:none">
       ${hasBgImg ? `
         <div class="prop-row">
@@ -261,7 +261,7 @@ ${kindSelectRowHTML({ selectId: 'mdl-variant', label: 'Variant', options: Object
             ${_bgSizeCustom ? `<option value="${_bgSizeNow}" selected>직접 조절</option>` : ''}
           </select>
         </div>
-        <div class="prop-row"><span class="prop-label">위치</span><button class="prop-action-btn secondary" id="mdl-bg-pos-btn" style="flex:1">${block._secBgEditing ? '배경이미지 편집 완료' : '배경이미지 편집'}</button></div>
+        ${fieldRowHTML('위치', `<button class="prop-action-btn secondary" id="mdl-bg-pos-btn" style="flex:1">${block._secBgEditing ? '배경이미지 편집 완료' : '배경이미지 편집'}</button>`)}
         <button class="prop-action-btn danger" id="mdl-bg-img-clear" style="margin-top:4px;">이미지 제거</button>
       ` : ''}</div>
 ` + (isIcon ? `
@@ -332,7 +332,7 @@ ${kindSelectRowHTML({ selectId: 'mdl-variant', label: 'Variant', options: Object
   };
   /* grad 4/5 — 배경만 그라데이션 탭(몸 background + 꼬리 data:svg 가 받는다) · 옛 wireColor 와 같은 쓰기 */
   /* 409①(지디 12455 · 38 모달) — 배경 색 칸 고르개 이미지 탭 켬 · 받는 길 = 아래 goya-cp:image → «이미지 선택» 단추와 같은 키(dataset.bgImg) · ⛔wireColorField 보다 먼저(섹션 :897 과 같은 꼴) */
-  { const ci = document.getElementById('mdl-bg-color'); if (ci) ci.dataset.cpModes = 'solid,gradient,image'; }
+  { const ci = document.getElementById('mdl-bg-color'); if (ci) { ci.dataset.cpModes = 'solid,gradient,image'; if (block.dataset.bgImg) ci.dataset.cpImageFit = bgSizeToPickerFit(frameBgSize(block)) || 'fill'; } }   // 391행 — 그림 든 모달 = 지금 맞춤 표식(#375 프레임 꼴 · 고르개 처음 값 = 지금 값)
   if (document.getElementById('mdl-bg-color')) wireColorField('mdl-bg', {
     initialAlpha: parseAlphaFromColor(block.dataset.bg || ''),
     gradientValue: _gradOf(bg),
@@ -361,8 +361,14 @@ ${kindSelectRowHTML({ selectId: 'mdl-variant', label: 'Variant', options: Object
   bgImgBtn?.addEventListener('click', () => bgImgInput.click());
   /* 409① — 고르개 이미지 올림 = 위 «이미지 선택»(bgImgInput change)과 같은 저장 길(src 는 고르개가 grdAssetSrcFor 로 이미 받음) · 패널은 다시 안 그림(섹션 254 와 같은 까닭) · 탭만 누름(src 없음) = 모달엔 체크 자리표시가 없어 손 0 */
   document.getElementById('mdl-bg-color')?.addEventListener('goya-cp:image', (e) => {
-    const d = e.detail || {}; if (!d.src) return;
+    const d = e.detail || {}, ci = e.currentTarget;
+    const putFit = (fit) => { const f = pickerFitToBgSize(fit); block.dataset.bgSize = f.size; if (f.repeat === 'repeat') block.dataset.bgRepeat = 'repeat'; else delete block.dataset.bgRepeat; delete block.dataset.bgPos; };
+    if (d.fitOnly) { if (!block.dataset.bgImg || !block.isConnected) return; const f = pickerFitToBgSize(d.fit);   // 391행 — 맞춤만(그림 그대로 · !d.src 앞 · #375 프레임 꼴) · 같은 맞춤 = 손 0
+      if (f.size === frameBgSize(block) && (f.repeat === 'repeat') === (block.dataset.bgRepeat === 'repeat')) return; putFit(d.fit); rerender(); commit(); return; }
+    if (!d.src) return;
     block.dataset.bgImg = d.src;
+    if (d.fit) putFit(d.fit);   // 391행 — 올릴 때 고른 맞춤 읽음
+    ci.dataset.cpImageFit = bgSizeToPickerFit(frameBgSize(block)) || 'fill';   // 패널 안 다시 그림 → 이 칸에 표식(같은 열림 맞춤만 바꿈이 받이에 닿게)
     rerender();
     commit();
   });

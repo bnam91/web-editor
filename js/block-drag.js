@@ -664,7 +664,19 @@ function bindPlacementDrag(unitEl, block) {
   if (unitEl._html5DragBound) return;
   unitEl._html5DragBound = true;
 
+  /* #320(지디 판 · 미카사 HID 계측 t320-instr) — 편집 중 글 끌기 = 늘 새 고름(Figma 꼴 · 글 끌어 옮기기 없음). 진짜 마우스로 «이미 고른 글 안»을 누르면 브라우저가 고른 글 끌기(dragstart)를 세우고
+     아래 편집 중 막음이 그걸 막아 고름이 0자로 접혔다 ⇒ 누를 때 고름을 그 점 커서로 접어 두면 브라우저가 끌기 대신 새 고름을 시작한다(판정은 mousedown 기본 동작 = 이 듣개 뒤) · 쉬프트·두세 번 누름 손 0 */
+  unitEl.addEventListener('mousedown', e => {
+    if (e.button !== 0 || e.shiftKey || e.detail > 1) return;
+    const ae = document.activeElement;
+    if (!ae?.isContentEditable || !unitEl.contains(ae) || !ae.contains(e.target)) return;
+    const S = window.getSelection();
+    if (!S?.rangeCount || S.isCollapsed || ![...S.getRangeAt(0).getClientRects()].some((r) => e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom)) return;
+    const c = document.caretRangeFromPoint?.(e.clientX, e.clientY);
+    if (c && ae.contains(c.startContainer)) S.collapse(c.startContainer, c.startOffset);
+  }, true);
   unitEl.addEventListener('dragstart', e => {
+    if (e.defaultPrevented) return;   // 422행 — 포인터 끌기 무장 뒤 막개(drag-history.js guardNativeDrag)가 취소한 끌기 = dragend 안 옴 ⇒ dragSrc·dragging 을 세우지 않는다(남아 gap 못 고름)
     // 복수선택 의도(Cmd/Shift/Ctrl + 클릭) 중에는 네이티브 HTML5 드래그를 억제 → 클릭 기반 다중선택이 이기게 한다.
     // (bare draggable 플로우 블록 — 예: 복사된 버블처럼 본체에 draggable=true가 붙은 경우 — 미세이동만으로
     //  dragstart가 발화해 modifier+클릭 선택을 가로채던 버그. 모든 블록/프레임 타입에 균일 적용.)
@@ -850,7 +862,10 @@ function _settleFlowTextFrame(tf, block) {
 export function syncSelectedSectionTo(el) {
   const sec = el?.isConnected && el.closest('.section-block');
   if (!sec || !(el.classList.contains('selected') || el.querySelector('.selected'))) return;
-  document.querySelectorAll('#canvas .section-block.selected').forEach((s) => { if (s !== sec && !s.querySelector('.selected')) { s.classList.remove('selected', 'multi-selected'); window.multiSel?.sections?.delete(s); } });   // 네갭 짚음 — 섹션 섞임 고름(multiSel) 모델도 같이
+  // #418 ③(지디 (가)) — 섹션 바뀔 때만 class 손(옛 섹션에 남은 표시가 있을 때) · 같은 섹션 안 놓기 = 손 0(섹션 서브트리 스타일 패스 0 · p15 P2)
+  const stale = [...document.querySelectorAll('#canvas .section-block.selected')].filter((s) => s !== sec && !s.querySelector('.selected'));
+  if (!stale.length) return;
+  stale.forEach((s) => { s.classList.remove('selected', 'multi-selected'); window.multiSel?.sections?.delete(s); });   // 네갭 짚음 — 섹션 섞임 고름(multiSel) 모델도 같이
   sec.classList.add('selected');
 }
 if (typeof window !== 'undefined') window.syncSelectedSectionTo = syncSelectedSectionTo;
@@ -933,13 +948,14 @@ function bindBlock(block) {
     // shape/text가 아닌 블록: block 자체가 absolute여야 함
     let dragEl = block;
     let _lazyFlowTf = null;   // 끌기가 시작되면 세울 흐름 글자 프레임(아래 isText 갈래)
+    let _preSampled = false;   // 417행 — B2 세우기 «전»에 시작 표본을 찍었나(아래 _hist 가 또 안 찍게)
     let _offNativeDrag = null;   // #311 — 이 누름 동안 네이티브 dragstart 막개 떼기(아래 등록 · onUp 에서 부름)
     // B2 — 프레임 안 흐름 row(옛 꼴)를 처음 끌 때 그 자리 그대로 세운다. 까닭: drag-utils.js settleRowInFreeFrame 머리말.
     const _settleOldFlowUnit = () => {
       const _row = block.closest('.row');
       const unit = (_row && _row.parentElement?.dataset?.freeLayout === 'true') ? _row
                  : (block.parentElement?.dataset?.freeLayout === 'true' ? block : null);
-      if (unit && unit.style.position !== 'absolute') window.settleRowInFreeFrame?.(unit.parentElement, unit, 'inplace');
+      if (unit && unit.style.position !== 'absolute') { window.pushHistoryStartSample?.('블록 이동'); _preSampled = true; window.settleRowInFreeFrame?.(unit.parentElement, unit, 'inplace'); }   // 417행 — 흐름→absolute 바꿈 «전» 바이트를 시작 표본으로(⌘Z = 흐름 복귀)
       return (unit && unit.style.position === 'absolute') ? unit : null;
     };
     if (isShape) {
@@ -1046,6 +1062,7 @@ function bindBlock(block) {
        ★null = 「못 구했다」(퇴화 변환 등) ⇒ 아래에서 ★옛 식(`/ scale`)으로 떨어진다. */
     const _localBasis = measureLocalBasis(dragEl);
     const _hist = window.beginDragHistory?.('블록 이동');
+    if (_hist && _preSampled) _hist.sampled = true;   // 417행 — 시작 표본은 세우기 «전»에 이미 찍음
     function onMove(ev) {
       const dx = ev.clientX - startX, dy = ev.clientY - startY;
       if (!moved && Math.abs(dx) < 3 && Math.abs(dy) < 3) return;
@@ -1562,9 +1579,22 @@ function bindBlock(block) {
       if (!text) return;
       const sel = window.getSelection();
       if (!sel || sel.rangeCount === 0) return;
-      sel.deleteFromDocument();
-      sel.getRangeAt(0).insertNode(document.createTextNode(text));
-      sel.collapseToEnd();
+      if (el.matches('ul.tb-bullet')) {
+        /* #237 불릿 = 네이티브 insertText 한 번 — 줄바꿈마다 Enter 와 같은 문단 나눔(줄마다 li · 빈 줄·끝 줄 = Enter 꼴) · ⌘Z 한 칸(네이티브 되돌리기)
+           ul 에 걸친 선택 끝(자리표시 전체 선택 · ⌘A)은 맞닿은 li 안으로 좁힌다 — 그대로 지우면 li 가 사라져 글이 ul 맨몸에 떨어진다 */
+        const r = sel.getRangeAt(0);
+        if (!r.collapsed) {
+          const a = r.startContainer === el ? el.childNodes[r.startOffset] : null, z = r.endContainer === el ? el.childNodes[r.endOffset - 1] : null;
+          if (a?.tagName === 'LI') r.setStart(a, 0);
+          if (z?.tagName === 'LI') r.setEnd(z, z.childNodes.length);
+          sel.removeAllRanges(); sel.addRange(r);
+        }
+        document.execCommand('insertText', false, text.replace(/\r\n?/g, '\n'));
+      } else {
+        sel.deleteFromDocument();
+        sel.getRangeAt(0).insertNode(document.createTextNode(text));
+        sel.collapseToEnd();
+      }
       // (FIX-5) 붙여넣은 결과에 비공백 문자가 있으면 blank/placeholder 해제
       //          — input 핸들러의 클리어 로직과 동일하게.
       if (el.textContent.trim() !== '') {
@@ -2203,6 +2233,7 @@ function bindBlock(block) {
       span.addEventListener('blur', () => {
         span.contentEditable = 'false';
         block.classList.remove('editing');
+        window.LabelTanghulu?.renderTanghulu(item);   // #233 — 탕후루 태그 = 고친 글로 알 다시 그림(아니면 무동작)
       }, { once: true });
       span.addEventListener('keydown', ev => {
         if (ev.key === 'Enter') { ev.preventDefault(); span.blur(); }
@@ -4155,7 +4186,7 @@ function bindFrameDropZone(ss) {
     const _pressedFrame = e.target.closest('.frame-block');
     if (!isInnerBlock && _pressedFrame && _pressedFrame !== ss && _pressedFrame._absCellDrag && _pressedFrame.style.position === 'absolute' && _pressedFrame.dataset.overlayBlock !== 'true' && ss.dataset.group !== 'true') {   // 그룹은 빼다 — 그룹 자식 위 끌기는 그룹을 옮긴다
       ss.setAttribute('draggable', 'false');
-      _onPressEnd(() => ss.setAttribute('draggable', ss.style.position === 'absolute' ? 'false' : 'true'));   // absolute 부모는 HTML5 끌기를 안 쓴다(js/CLAUDE.md)
+      _onPressEnd(() => ss.setAttribute('draggable', ss.style.position === 'absolute' || ss.dataset.sldCell === '1' ? 'false' : 'true'));   // absolute 부모는 HTML5 끌기를 안 쓴다(js/CLAUDE.md) · #320 슬라이드 칸도(_bindFrameOwnDrag 값 · 되켜면 편집 중 글 끌어 고르기가 칸 끌기로 먹혀 고름 접힘)
       return;
     }
     /* 스택 변환이 패딩을 gap 블럭으로 바꿔 프레임 면을 덮는다 ⇒ 고르지 않은 직속 gap 은 프레임 면으로 친다(S6 새 발견 ⑤). gap 자신의 draggable 은 bindBlock 의 gap 갈래 mousedown 이 끈다. */
@@ -4165,7 +4196,7 @@ function bindFrameDropZone(ss) {
     if (isInnerBlock && !_flowShapeWrapper && !_gapAsSurface) {
       // 자식 블록 드래그 중엔 프레임 drag 비활성
       ss.setAttribute('draggable', 'false');
-      _onPressEnd(() => ss.setAttribute('draggable', ss.style.position === 'absolute' ? 'false' : 'true'));   // 위 갈래와 같다
+      _onPressEnd(() => ss.setAttribute('draggable', ss.style.position === 'absolute' || ss.dataset.sldCell === '1' ? 'false' : 'true'));   // 위 갈래와 같다
       return;
     }
     /* ★보조키(⇧/⌘/^)는 «다중선택» 제스처다 — pointerdown 이 손대면 안 된다 (2026-09-21 T-091).

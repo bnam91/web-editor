@@ -40,7 +40,8 @@ test('I1 그림 넣기 → td[data-cell-img] .tbl-img-cell 배경 그림 · 글 
   await addImg(page);
   expect(await img(page).evaluate((d) => d.style.backgroundImage)).toMatch(/^url\(/);
   await expect(td(page, 2, 2)).toHaveText('2');
-  await expect(page.locator('#tblc-img-add')).toHaveText('그림 바꾸기…');
+  /* 뜻 바뀜 까닭: 표 패널 영어 머지 97915434e(d461a454f) — 칸 그림 단추 글 «그림 바꾸기…» → «Replace image» · 뜻(그림 든 칸 = 바꾸기) 같음 */
+  await expect(page.locator('#tblc-img-add')).toHaveText('Replace image');
   expect(errs).toEqual([]);
 });
 

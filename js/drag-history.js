@@ -124,14 +124,16 @@
       if (minPx > 0 && Math.sqrt(x * x + y * y) < minPx) return false;
       armed = true;
       guardNativeDrag();
-      pushStartSample(label);
+      if (!api.sampled) pushStartSample(label);   // 417행 — sampled = 부르는 쪽이 누름 때 «바꾸기 전»을 이미 찍었다(block-drag.js B2 흐름 row 세우기) · 또 찍으면 세운 뒤가 시작이 된다
       return true;
     }
 
-    return {
+    var api = {
       arm: arm,
       get armed() { return armed; },
+      sampled: !!o.sampled,
     };
+    return api;
   }
 
   if (typeof window !== 'undefined') {

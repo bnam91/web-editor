@@ -573,7 +573,7 @@ const _cn = (r, c) => (typeof globalThis.frameGridCellName === 'function' ? glob
       it.innerHTML = `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1.5" y="1.5" width="9" height="9" rx="1"/><path d="M6 1.5v9M1.5 6h9"/></svg>${label}`;
       return it;
     };
-    const toFrame = mk('bcm-gf-to-frame', '프레임 그리드로');   // 15366 5-3(현빈) — «옛 그리드로»(bcm-gf-to-grid) 메뉴 줄 뺌 · 변환 함수 convertFrameToGrid·gfConvertFrameToGrid 남김
+    const toFrame = mk('bcm-gf-to-frame', 'Convert to frame grid');   // 15366 5-3(현빈) — «옛 그리드로»(bcm-gf-to-grid) 메뉴 줄 뺌 · 변환 함수 convertFrameToGrid·gfConvertFrameToGrid 남김
     const anchor = document.getElementById('bcm-style-paste') || document.getElementById('bcm-insert-gap');
     if (anchor && anchor.parentElement === menu) { anchor.after(toFrame); } else { menu.append(toFrame); }
     let target = null;

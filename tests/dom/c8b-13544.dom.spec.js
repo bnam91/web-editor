@@ -1,6 +1,6 @@
 /* c8b-13544.dom.spec.js — 현빈 13544 «09 태그 묶음(lg_ · label-group)에 디자인탭·컴퍼넌트탭 적용» · 정본 = 8910 8de8ac0f5 · 04 글 블럭과 같은 표준 패널
  *   L1 블럭 고름: Design/Component 탭 줄 · Design 절 = position·typography·fill·stroke·appearance·effects 보임 · Layout = W·H + 비율 사슬 + Padding · 제 Gap 은 Layout 에 그대로
- *      Type 줄(글 타입 단추 · «Tags» 눌림) = Component(Design 숨음 · Component 보임·눌림) · 옛 칸 id 다 있음(9cb66a7b9 실측 집합) · Typography = 흐림 + 까닭(지디 (나) · 글꼴 키 0.9.15)
+ *      Type 줄(글 타입 단추 · «Tags» 눌림) = Component(Design 숨음 · Component 보임·눌림) · 옛 칸 id 다 있음(9cb66a7b9 실측 집합) · Typography = 크기·굵기 살아 있음(#124 · 0.9.15 새 저장 키) · 남은 흐린 칸 = 까닭
  *   L3 Stroke 굵기 · Padding 상하 · Fill = 모든 태그에(옛 키 style.border · paddingTop/Bottom · background) · 태그마다 다르면 Mixed
  *   L2 태그 고름(showLabelGroupProperties(block, item)): 옛 칸 id 다 있음(9cb66a7b9 실측 집합 · Design ∪ Component)
  * 바탕 9cb66a7b9 실측(탐색): 탭 줄 0 · 절 = kind·position·size·layout·appearance·template · 태그 글자 26px. ⛔앱 손 0 · 기다림 = 값·요소 조건 */
@@ -41,22 +41,24 @@ test('L1 13544 09 태그 묶음 — 탭 줄 · Design 표준 절 · Layout W·H�
   expect({ w: await visIn(page, `${L} input[id$="width-number"]`), h: await visIn(page, `${L} input[id$="height-number"]:not(#lg-all-height-number):not(#lg-item-height-number)`), ratio: await visIn(page, `${L} .prop-chain-btn[id$="-ratio"]`), pad: await visIn(page, `${L} [data-slot^="pad"], #panel-right .prop-section[data-sec="padding"] input`) },
     '★Layout = W·H + 비율 사슬 + Padding(04 글과 같은 꼴)').toEqual({ w: true, h: true, ratio: true, pad: true });
   expect(await visIn(page, '#panel-right .prop-section[data-sec="layout"] #lg-gap-number'), '★제 Gap = Layout 에 그대로 보임').toBe(true);
-  /* Type 줄 — 글 타입 단추 묶음 안 «Tags» 눌림 */
-  const t = await page.evaluate(() => { const b = [...document.querySelectorAll('#panel-right .prop-type-group button')].find((x) => x.textContent.trim() === 'Tags'); if (!b) return null; b.setAttribute('data-c8b-tags', '');
-    return { on: b.classList.contains('active') || b.getAttribute('aria-pressed') === 'true', sibs: [...b.parentElement.querySelectorAll('button')].map((x) => x.textContent.trim()) }; });
-  expect(t, '★Type 줄에 «Tags» 단추').not.toBe(null);
-  expect(t.on, '★«Tags» 눌림').toBe(true);
-  expect(t.sibs, '★같은 줄 = 글 타입 단추(Body 등)').toEqual(expect.arrayContaining(['Body']));
+  /* Type 줄 — ★낡음 갈음(f3 감사 261219 · 지디 «릴리스 앞 정리») — #344 6cd39aa53 = 칩 묶음 → 공용 kind select 줄(8910 09 kindRow · #lg-kind-group) · 뜻 같음(«Tags» 골라짐 · 같은 줄 = 글 타입(Body 등)) · 옛: .prop-type-group button «Tags» 눌림 */
+  const t = await page.evaluate(() => { const g = document.querySelector('#panel-right #lg-kind-group'); const sel = g && (g.matches('select') ? g : g.querySelector('select')); if (!sel) return null; g.setAttribute('data-c8b-tags', '');
+    return { on: sel.value === 'tags' && sel.selectedOptions[0]?.textContent.trim() === 'Tags', sibs: [...sel.options].map((x) => x.textContent.trim()) }; });
+  expect(t, '★Type 줄(kind select)에 «Tags»').not.toBe(null);
+  expect(t.on, '★«Tags» 골라짐').toBe(true);
+  expect(t.sibs, '★같은 줄 = 글 타입(Body 등)').toEqual(expect.arrayContaining(['Body']));
   await showComp(page, '[data-c8b-tags]', { what: 'Type 줄 «Tags»' });
   await rpTab(page, 'design');
   expect(await missing(page, IDS_BLOCK), '★9cb66a7b9 칸 id 다 있음(Design ∪ Component)').toEqual([]);
   /* 지디 판정(나) — Typography 칸 = 그대로 보이되 흐림 + 까닭(태그엔 글꼴 저장 키 0 · 새 키 = 0.9.15) · 옛 «크기 → 태그 글자» 단언 걷음 */
   const ty = await page.evaluate(() => { const s = document.querySelector('#panel-right .prop-section[data-sec="typography"]'); if (!s || !s.getClientRects().length) return null;
     const f = [...s.querySelectorAll(':scope > .prop-sec-body :is(input, select, button, textarea)')].filter((e) => !e.matches('[data-fold-for]'));
-    return { n: f.length, live: f.filter((e) => !e.disabled && e.getAttribute('aria-disabled') !== 'true').map((e) => e.id || e.outerHTML.slice(0, 60)), noWhy: f.filter((e) => !(e.title || e.closest('[title]')?.title || '').trim()).map((e) => e.id || e.outerHTML.slice(0, 60)) }; });
+    const _live = (e) => !e.disabled && e.getAttribute('aria-disabled') !== 'true';
+    return { n: f.length, live: f.filter(_live).map((e) => e.id || e.outerHTML.slice(0, 60)), noWhy: f.filter((e) => !_live(e) && !(e.title || e.closest('[title]')?.title || '').trim()).map((e) => e.id || e.outerHTML.slice(0, 60)) }; });
   expect(ty, '★Typography 절 Design 에서 보임').not.toBe(null);
   expect(ty.n, '★Typography 칸 있음(흐림이어도 그대로)').toBeGreaterThan(0);
-  expect(ty.live, '★Typography 칸 = 모두 흐림(태그 글꼴 키 0)').toEqual([]);
+  /* ★기대 바뀜(#124 · 현빈 13587 (가) 0.9.15 — 태그 글자 새 저장 키) — 옛 «Typography 칸 = 모두 흐림(태그 글꼴 키 0)» → 크기·굵기 칸 살아 있음 · 남은 흐린 칸은 까닭 그대로 */
+  expect(ty.live, '★Typography 크기·굵기 칸 살아 있음(#124 새 저장 키)').toEqual(expect.arrayContaining(['lg-size-number', 'lg-font-weight']));
   expect(ty.noWhy, '★흐린 칸마다 까닭(title)').toEqual([]);
   expect(errs, errs.join(' | ')).toEqual([]);
 });

@@ -150,6 +150,14 @@ export function planFlowLayer(unit, dir, toEnd) {
   else { const j = [...ov].reverse().find((i) => i <= k); nk = j == null ? undefined : j - 1; }
   return (nk == null || nk === k) ? 'end' : nk;
 }
+/** #297 ① — 떠 있는 것 ov 를 ⌘](down)·⌘[(up) 할 때 «바로 위/아래 층에 올린 그라데이션»(겹친 것)을 먼저 지난다 = 그 단위의 층을 한 칸 옮김. 돌려줌 [단위, 새 층] 목록(빈 목록 = 옛 길) */
+export function liftedPastPlan(ov, dir) {
+  const sec = ov?.parentElement; if (!sec?.classList?.contains('section-block')) return [];
+  const i = _ovsOf(sec).indexOf(ov) + 1, want = dir === 'down' ? i : i - 1;
+  if (!i || want < 1) return [];
+  const lifted = [...sec.querySelectorAll(':scope > .gradient-block[data-z-layer]')];   // 그라데이션만 — 흐름 단위(371)는 떠 있는 것 ⌘] 가 안 지남(zorder-flow-over-float-371 Z14 «손 안 댄 S2 는 T 위 그대로»)
+  return lifted.filter((u) => flowLayerK(u) === want && flowOverlaps(u).includes(i)).map((u) => [u, dir === 'down' ? i - 1 : i]);
+}
 const _dropLayer = (u) => { delete u.dataset.zLayer; u.style.removeProperty('--flz'); };
 export function setFlowLayer(unit, nk) {
   const sec = unit.closest('.section-block');
@@ -175,7 +183,7 @@ function _reanchor(u, sec, ovs) {
 export function applySectionLayers(sec) {
   if (!sec?.classList?.contains('section-block')) return;
   const ovs = _ovsOf(sec), inner = sec.querySelector(':scope > .section-inner');
-  const lifted = inner ? [...inner.querySelectorAll(':scope > [data-z-layer]')] : [];
+  const lifted = [...(inner ? inner.querySelectorAll(':scope > [data-z-layer]') : []), ...sec.querySelectorAll(':scope > .gradient-block[data-z-layer]')];   // #297 — 섹션 직속 그라데이션도 같은 닻 층(gradient-select.js gradientLayerOrder)
   lifted.forEach((u) => { const a = _reanchor(u, sec, ovs); if (!a) _dropLayer(u); else if (u.dataset.zLayer !== _ensureId(a)) u.dataset.zLayer = a.id; });   // 리뷰 r2 N1 같은 값은 안 쓴다(변이 0 · 130 값싼 문) · N5 id 없는 닻
   const live = lifted.filter((u) => flowLayerK(u) > 0);
   live.forEach((u) => _homeOf.set(u, sec));
@@ -191,7 +199,7 @@ export function reconcileLayers() {
   if (typeof document === 'undefined') return;
   const secs = new Set(), cv = document.getElementById('canvas'); if (!cv) return;   // r3 F5(416) — 캔버스만: 스크래치 칸 등 밖 단위의 키를 안 지운다(밖 변이 = 편집 세대 0)
   cv.querySelectorAll('[data-z-layer]').forEach((u) => {
-    if (!u.parentElement?.matches('.section-block > .section-inner')) _dropLayer(u); else secs.add(u.closest('.section-block'));
+    if (!u.parentElement?.matches('.section-block > .section-inner') && !u.matches('.section-block > .gradient-block')) _dropLayer(u); else secs.add(u.closest('.section-block'));   // #297 섹션 직속 그라데이션 층은 산다
   });
   cv.querySelectorAll('.section-block > [data-overlay-block][style*="--ovz"]').forEach((o) => secs.add(o.parentElement));
   secs.forEach(applySectionLayers);
@@ -1362,7 +1370,13 @@ if (typeof window !== 'undefined') window.__alignTextOf = _alignTextOf;   // 대
 const _INNER_TARGET = { frame: { l: '#ss-align-left', c: '#ss-align-hcenter', r: '#ss-align-right', t: '#ss-align-top', m: '#ss-align-vcenter', b: '#ss-align-bottom' },
   grid: { l: '#grd-halign-group [data-ha="left"]', c: '#grd-halign-group [data-ha="center"]', r: '#grd-halign-group [data-ha="right"]', t: '#grd-valign-group [data-va="top"]', m: '#grd-valign-group [data-va="middle"]', b: '#grd-valign-group [data-va="bottom"]' } };
 /* ★0.9.14.1 «나/자식» 토글(_helpers.js alignTargetRowHTML) — 줄 하나 · 다른 모드 줄은 <template> 에서 맞바꿈(노드째 = 배선 산 채) */
-const _paintChain = () => document.querySelectorAll('#panel-right [data-align-text-chain]').forEach((x) => { const on = !!window.ALIGN_TEXT_CHAIN?.on; x.classList.toggle('active', on); x.setAttribute('aria-pressed', String(on)); });
+/* 사슬이 글에 닿는 블럭 = 누름 길(아래 click)과 같은 조건 — 자식 줄 = 담는 블럭 직속 글 · 그 밖 줄 = 고른 블럭이 글 */
+const _chainTexts = (blk) => [...blk.querySelectorAll('.text-block')].filter((t) => t.parentElement?.closest('.frame-block:not([data-text-frame="true"]), .grid-block') === blk);   /* 글 프레임(글 감싸개 frame-block)은 담는 블럭 아님 — C7 P6 */
+const _chainHasText = (blk, row) => !!blk && (blk.classList.contains('section-block') ? [...blk.querySelectorAll('.text-block')].some((t) => !blk.contains(t.parentElement?.closest('.frame-block:not([data-text-frame])') || null)) : row === 'child' ? _chainTexts(blk).length > 0 : blk.classList.contains('text-block') || blk.classList.contains('icon-text-block'));   /* 자식 줄 = 직속 글만 셈(지디 판 «#287 직계만» · 누름 길과 같은 셈) · 섹션 = 직계 글(prop-section.js 누름 길 directText · 범위T 308 같은 셈) */
+/* #289(176 규약) — 글 없는 블럭 = 사슬 aria-disabled + 까닭 · 이미 다른 까닭으로 막힌 사슬(«나» 모드 · 그리드 대상)은 손 0 · 부르는 곳 = 패널 그린 뒤(renderPanel) · 모드 맞바꿈 */
+const _paintChain = () => { const blk = _panelBlock(); document.querySelectorAll('#panel-right [data-align-text-chain]').forEach((x) => { const on = !!window.ALIGN_TEXT_CHAIN?.on; x.classList.toggle('active', on); x.setAttribute('aria-pressed', String(on));
+  if (!x.hasAttribute('aria-disabled') && !_chainHasText(blk, x.closest('[data-float-align-row]')?.dataset.floatAlignRow)) { x.setAttribute('aria-disabled', 'true'); x.title = window.ALIGN_TEXT_NOTEXT_WHY; } }); };
+if (typeof window !== 'undefined') window.paintAlignTextChain = _paintChain;
 function _setAlignTarget(child) {
   const box = document.querySelector('#panel-right [data-align-target-box]'), wait = box?.querySelector(':scope > template'); if (!wait) return null;
   if (!!box.querySelector(':scope > [data-float-align-row="child"]') !== child) {
@@ -1399,12 +1413,12 @@ if (typeof document !== 'undefined') {
     if (chain) { const st = window.ALIGN_TEXT_CHAIN; if (!st || chain.getAttribute('aria-disabled') === 'true') return; st.on = !st.on;
       _paintChain(); return; }
     const tv = e.target?.closest?.('#panel-right [data-align-target-v]');
-    if (tv) { if (tv.getAttribute('aria-disabled') !== 'true') _setAlignTarget(tv.dataset.alignTargetV === 'child')?.querySelector(`[data-align-target-v="${tv.dataset.alignTargetV}"]`)?.focus({ preventScroll: true }); return; }
+    if (tv) { if (tv.getAttribute('aria-disabled') !== 'true') _setAlignTarget(tv.getAttribute('aria-pressed') !== 'true')?.querySelector('[data-align-target-v]')?.focus({ preventScroll: true }); return; }
     const b = e.target?.closest?.('#panel-right [data-float-align-row] [data-float-align]'); if (!b || b.disabled) return;
     const k = b.dataset.floatAlign, row = b.closest('[data-float-align-row]').dataset.floatAlignRow, blk = _panelBlock();
     const align = { l: 'left', c: 'center', r: 'right' }[k];
     if (align && window.ALIGN_TEXT_CHAIN?.on && blk) {
-      if (row === 'child') [...blk.querySelectorAll('.text-block')].filter((t) => t.parentElement?.closest('.frame-block:not([data-text-frame="true"]), .grid-block') === blk)   /* 글 프레임(글 감싸개 frame-block)은 담는 블럭 아님 — C7 P6 */.forEach((t) => _alignTextOf(t, align));
+      if (row === 'child') _chainTexts(blk).forEach((t) => _alignTextOf(t, align));
       else if (blk.classList.contains('text-block') || blk.classList.contains('icon-text-block')) _alignTextOf(blk, align);
     }
     if (row === 'child') {
@@ -1417,7 +1431,7 @@ if (typeof document !== 'undefined') {
 /* classic script / 타 모듈용 전역 — 이름은 «옛 이름 그대로» 유지한다(block-drag.js 가 부른다). */
 if (typeof window !== 'undefined') {
   window._bindOverlayMoveDrag = bindFloatMoveDrag;
-  window.OverlayFloat = { flowLayerUnitOf, flowLayerK, flowOverlaps, planFlowLayer, setFlowLayer, applySectionLayers, reconcileLayers, holdLayerAnchors, passLayerAnchor, posElOf, isFloat, floatHostOf, rehomeStrayFloat, syncPanelXY: _syncPanelXY, foldEmptyReturnRow, enterFloat, exitFloat, bindFloatMoveDrag, wireFloatToggle, wireFloatPosition, wireFloatAlign, floatPositionRowHTML };
+  window.OverlayFloat = { flowLayerUnitOf, flowLayerK, flowOverlaps, planFlowLayer, liftedPastPlan, setFlowLayer, applySectionLayers, reconcileLayers, holdLayerAnchors, passLayerAnchor, posElOf, isFloat, floatHostOf, rehomeStrayFloat, syncPanelXY: _syncPanelXY, foldEmptyReturnRow, enterFloat, exitFloat, bindFloatMoveDrag, wireFloatToggle, wireFloatPosition, wireFloatAlign, floatPositionRowHTML };
   /* ★1020t2f3 — 스티커 끌기(classic script js/sticker-select.js)가 오버레이와 «같은 탄성 곡선»을 쓰게 낸다.
      ⛔사본을 만들지 않는다 — 곡선이 둘이면 손맛이 조용히 갈라진다(T-068 이 이동·크기조절을 한 벌로 묶은 까닭과 같다). */
   window.OverlayFloat.elastic = { clamp: _elasticClampToSection, axisInverse: _elasticAxisInverse, zoneScreenPx: OVERLAY_RESIST_ZONE_SCREEN_PX };

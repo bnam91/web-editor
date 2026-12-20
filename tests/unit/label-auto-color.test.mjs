@@ -89,7 +89,7 @@ test('U7 ★소스 가드: 라벨 «텍스트» 프리셋은 제 색에 표식�
 test('U8 ★소스 가드: 글자색을 직접 정하는 3자리가 라벨 표식을 폐기한다(0920r5 QA 지적)', () => {
   // 세 곳 모두 «단색을 쓰는 경로» — 여기서 표식을 안 버리면 그 색이 «라벨이 넣은 색»으로 오인돼 타입 전환 때 걷힌다.
   const sites = [
-    ['js/props/prop-section.js',   /contentEl\.style\.color = val;\s*\n\s*forgetLabelAutoColor\(contentEl\)/,        '섹션 일괄 글자색'],
+    ['js/props/text-selection-colors.js',   /contentEl\.style\.color = val;\s*\n\s*forgetLabelAutoColor\(contentEl\)/,        '섹션 일괄 글자색'],
     ['js/variable-binding.js',     /contentEl\.style\.color = val;\s*\n\s*window\.forgetLabelAutoColor\?\.\(contentEl\)/, '색 변수 바인딩'],
     ['js/block-edit.js',           /contentEl\.style\.color = opts\.color;\s*\n\s*window\.forgetLabelAutoColor\?\.\(contentEl\)/, 'MCP update_block'],
   ];

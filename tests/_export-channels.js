@@ -394,6 +394,7 @@ function editorNodeCanon(root) {
    ★정본 «밖»이라도 'no' 의 보기는 여기 둔다(.annotation-block — 저장은 안 지우고 캡처는 지금 지운다 · 결정은 «남는다»). */
 const _Y = (why) => ({ v: 'yes', why });
 const CAPTURE_VERDICT = {
+  '.section-toolbar':     _Y('섹션 툴바(📝·🔒·✨) — 편집 UI · #324 로 저장도 걷음(section-serialize.js serializeCleanRoot) · 캡처 공용 겹 capture-safety.js:563 · 썸네일 :760 이 이미 지운다'),
   '.img-corner-handle':   _Y('이미지 편집 손잡이 — export-html 제 손 명부가 이미 지운다(js/io/export-html.js:130)'),
   '.img-edge-handle':     _Y('이미지 편집 손잡이 — export-html:130 이 이미 지운다'),
   '.img-edit-hint':       _Y('이미지 편집 안내 — 캡처 공용 겹이 이미 지운다'),

@@ -3,7 +3,7 @@
  * O2 ⌘Z 한 번 = 새 도형만 사라짐(원본 그대로)
  * O3 Miter = 반경 0(뾰족 그대로) · 원 = 상자 ±2d
  * O4 [양성] 거리 20 = 상자가 O1 보다 20 더 큼(시험이 거리를 실제로 읽는 증명)
- * O5 흐름 안 도형 = 새 도형 0 · «먼저 Ignore Auto Layout» 알림 */
+ * O5 흐름 안 도형도 새 도형 하나(잣대 바꿈 · 지디 261219 #259 «흐름 도형도 됨» · 옛 = 막힘·알림) */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled } = require('./_root-harness.js');
 const { rpTabFor } = require('./_comp-tab.js');   // ★④ f4 켬(COMP_TAB_FAMILY.f4 · 현빈 13590): 도형 Offset Path 절(Special) = Component 탭
@@ -78,17 +78,16 @@ test('O4 [양성] 거리 20 = 상자가 거리 10 보다 20 더 큼', async ({ p
   expect([b.n.w - a.o.w, b.n.h - a.o.h], '★거리를 실제로 읽음(+40)').toEqual([40, 40]);
 });
 
-test('O5 흐름 안 도형 = 단추 막힘 + 까닭 title «먼저 Ignore Auto Layout» · 눌러도 새 도형 0', async ({ page }) => {
-  /* ★기대 바뀜(d46ccadf7 · ④ QA c16·c11 12-09 · prop-shape.js:172·312): 흐름 안 도형은 «새 도형 만들기»(#shape-offset-apply)가 disabled + title 까닭 — 옛 «눌러서 토스트 알림» 길 걷음(막힌 단추는 눌러도 안 돎) */
+test('O5 흐름 안 도형 = 단추 살아 있음 · 누르면 새 도형 하나(잣대 바꿈 · 지디 261219 «흐름 도형도 됨»)', async ({ page }) => {
+  /* 잣대 바꿈 까닭: #259 지디 판 «흐름 도형도 됨» — 옛 기대(d46ccadf7 막힘 + 까닭 title «먼저 Ignore Auto Layout» · 새 도형 0)와 정반대 → 같은 자리 재되 뜻 뒤집음 */
   const errs = await scene(page, { float: false });
   await page.waitForSelector('#shape-offset-apply', { state: 'attached' });
   await rpTabFor(page, '#shape-offset-apply', 'component');
   const btn = page.locator('#shape-offset-apply');
-  await expect(btn, '★막힘(disabled)').toBeDisabled();
-  await expect(btn, '★까닭 title').toHaveAttribute('title', /Ignore Auto Layout/);
-  await btn.click({ force: true }); await raf(page);   // 막힌 단추 — 눌러도 아무 일 없음(force = 막힘 가드를 건너 실제 클릭 좌표만 누름)
-  const b = await st(page);
-  expect(b.count, '★새 도형 없음').toBe(1);
+  await expect(btn, '★살아 있음(막힘 0)').toBeEnabled();
+  await expect(btn, '★옛 막힘 까닭 title 없음').not.toHaveAttribute('title', /Ignore Auto Layout/);
+  await btn.click(); await raf(page);
+  await expect.poll(() => st(page).then((b) => b.count), { message: '★새 도형 하나 늘어남' }).toBe(2);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 /* 미카사 19판 곁 — «새 도형 만들기» 단추가 .prop-btn(24px 아이콘 폭)이라 두 줄로 잘렸다(«형만»이 아랫줄) · 같은 꼴 단추들(prop-slide·prop-cert) = .prop-btn + width:100% */
