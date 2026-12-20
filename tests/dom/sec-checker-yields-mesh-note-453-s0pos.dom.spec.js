@@ -58,7 +58,7 @@ async function preset(page, id, key) {   // Effects 드롭다운(#sec-fx-select 
   expect(await page.evaluate((k) => !!document.getElementById('secG').dataset[k], key), `[전제] 키 ${key} 켬`).toBe(true);
 }
 const lookP = (page) => page.evaluate(() => { const s = document.getElementById('secG'), bi = getComputedStyle(s).backgroundImage;
-  return { bg: s.dataset.bg ?? null, mesh: !!s.dataset.bgMesh, note: !!s.dataset.bgNote, cls: s.classList.contains('sec-bg-empty'), inline: s.style.backgroundImage.slice(0, 80), bi: bi.slice(0, 160), checker: /repeating-conic-gradient/.test(bi), painted: bi !== 'none' && !/^repeating-conic-gradient/.test(bi) }; });
+  return { bg: s.dataset.bg ?? null, mesh: !!s.dataset.bgMesh, note: !!s.dataset.bgNote, cls: s.classList.contains('sec-bg-empty'), inline: s.style.backgroundImage.slice(0, 80), bi: bi.slice(0, 160), checker: /repeating-conic-gradient/.test(bi), painted: bi !== 'none' && !/^repeating-conic-gradient/.test(bi) && (() => { const iv = s.style.backgroundImage, head = iv.slice(0, iv.indexOf(')') + 1); return !!head && bi.startsWith(head); })() }; });   // painted = 보임 첫 겹이 인라인 메시·노트 첫 겹과 같은 머리(b-빨 가벼움 · 체커 아닌 아무 그림 ≠ 초)
 const CASES = [
   ['R3 ★체커 + 단색 FFCC00 + 메시 켬 = 체커 물러남 · 메시 보임', solid, 'sec-bg-mesh', 'bgMesh'],
   ['R4 ★체커 + 단색 FFCC00 + 노트 켬 = 체커 물러남 · 노트 보임', solid, 'sec-bg-note', 'bgNote'],
