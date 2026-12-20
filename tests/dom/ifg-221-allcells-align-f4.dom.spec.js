@@ -1,7 +1,7 @@
 /* ifg-221-allcells-align-f4 — #221 T1-495-37-INFOG-HV-ALLCELLS-ALIGN-01 인포그래픽 Layout all cells 정렬 = 동작 버그(탑 261216 · 지디 판 · 고칠 손 jihye-탑-h · 앱 0 · 바탕 train 9074159cd)
  *   재현 표 = srv REPRO-221-9074159cd-f4.md · 장면 = 섹션 + addInfographicBlock(3×3) · 블럭만 고름 · Target(#grd-target) 진짜 «All cells»
  *   글 자리 = 첫 칸 첫 글 노드 Range 사각(블럭 기준 · 화면 px 아님 = 블럭 왼위 뺀 차)
- *   G0 [지킴] 기본 대상 «Grid block» = Horizontal·Vertical 고르개 disabled + title «대상이 «Grid block»이면 못 바꿔요»
+ *   G0 [지킴] 기본 대상 «Grid block» = Horizontal·Vertical 고르개 disabled + title «Locked: target is the grid block»(★기대 바뀜 #322 영어화 · prop-grid.js:4171 _GRD_DIM_WHY)
  *   H1 [빨] Horizontal left/center/right = 칸 글 computed text-align 이 그 값 · 글 가로 자리 left < center < right
  *   V1 [빨] Vertical top/middle/bottom = 글 세로 자리 top < middle < bottom
  *   U1 [지킴 · 바탕 초 — 첫 고름 +2 는 저장 파일 아닌 고름 순서 탓일 수 · 따로 안 잡음] 고름 한 번 = 이력 한 칸(+1) · ⌘Z 한 번 = 고르기 전(데이터·글 자리 같음)
@@ -30,7 +30,7 @@ const pick = async (page, id, v) => { await page.locator('#panel-right #' + id).
 test('G0 [지킴] #221 기본 대상 Grid block = 두 고르개 막힘 + 까닭', async ({ page }) => {
   const errs = await scene(page, false);
   expect(await page.evaluate(() => ['grd-cellall-align', 'grd-cellall-valign'].map((id) => { const e = document.getElementById(id); return [e.disabled, e.getAttribute('aria-disabled'), e.title]; })), '[지킴] Grid block 대상 막힘')
-    .toEqual([[true, 'true', '대상이 «Grid block»이면 못 바꿔요'], [true, 'true', '대상이 «Grid block»이면 못 바꿔요']]);
+    .toEqual([[true, 'true', 'Locked: target is the grid block'], [true, 'true', 'Locked: target is the grid block']]);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 test('H1 [빨] #221 All cells Horizontal left/center/right = 칸 글 text-align · 가로 자리 바뀜', async ({ page }) => {
