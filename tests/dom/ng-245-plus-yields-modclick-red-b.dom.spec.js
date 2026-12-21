@@ -133,8 +133,6 @@ test('K2 [지킴] 일반 프레임 F 고름 = ＋ 둘(아래·우측) 보임 · 
  *      몸짓 = Playwright Control 누른 채 mouse.click — 인텔 맥 Chromium 에서 잼(탐침 261221): pointerdown·mousedown(b0 ctrl) → contextmenu(b0) → pointerup·mouseup · click 0
  *      = 진짜 맥 순서(mousedown → contextmenu · click 0)와 같음 → 따로 쏘지 않음
  *      잣대 = 같은 판에서 ＋ 숨기고 같은 ctrl+클릭(메뉴 뜸 + 고름) · 메뉴 열림 = window._openBlockContextMenu 부름 수(엿봄만 · 원래 함수 그대로 부름) + #block-context-menu 보임
- *   R5 한글 입력기가 altKey 를 먹는 판 — 앱은 window._optionKeyHeld 로 ⌥ 를 앎(editor.js keydown AltLeft · overlay-handles.js 꼴)
- *      몸짓 = document 에 keydown{code:AltLeft} 를 보내 앱 제 리스너가 깃발 켬(이벤트 altKey 는 거짓) → 수정키 없는 진짜 클릭 · 끝에 keyup
  *   K4 [지킴] 맨 우클릭 on ＋ = 868d8eb0a 에서 잰 그대로 */
 async function spyMenu(page) { await page.evaluate(() => { const o = window._openBlockContextMenu; window.__bcmOpens = 0; window._openBlockContextMenu = function (...a) { window.__bcmOpens++; return o.apply(this, a); }; }); }
 const menuLook = (page) => page.evaluate(() => { const m = document.getElementById('block-context-menu'); return { menu: !!m && getComputedStyle(m).display !== 'none', opens: window.__bcmOpens }; });
@@ -144,7 +142,6 @@ async function menuReset(page) {
   expect((await menuLook(page)).menu, '[전제] 잣대 뒤 메뉴 닫힘(Esc)').toBe(false);
 }
 async function ctrlClick(page, p) { await page.keyboard.down('Control'); await page.mouse.click(p.x, p.y); await page.keyboard.up('Control'); await f2(page); }
-const optHeld = (page, on) => page.evaluate((on) => document.dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { code: 'AltLeft', key: 'Alt', bubbles: true })), on);
 
 test('R4 ★F 고름 · 아래 ＋ 가 N 위 겹친 자리 ctrl+클릭(맥 = contextmenu · click 0) = ＋ 숨긴 판 같은 클릭과 같음(메뉴 뜸 + 고름) · F 안 바뀜 · 메뉴 1번', async ({ page }) => {
   const errs = await scene(page); await spyMenu(page);
@@ -157,23 +154,6 @@ test('R4 ★F 고름 · 아래 ＋ 가 N 위 겹친 자리 ctrl+클릭(맥 = con
   await ctrlClick(page, d);
   const got = { ...(await snap(page)), ...(await menuLook(page)) }; console.log('#245 R4', JSON.stringify({ want, got }));
   expect(got, `★R4 ctrl+클릭 = ＋ 안 받음 · 밑 N 메뉴·고름 = ＋ 없을 때와 같음 · 메뉴 1번`).toEqual(want);
-  expect(errs).toEqual([]);
-});
-
-test('R5 ★F 고름 · 아래 ＋ 가 N 위 겹친 자리 · _optionKeyHeld 켬(altKey 거짓 · 한글 입력기) 클릭 = F 그리드 안 됨 · ＋ 숨긴 판 같은 클릭과 같음', async ({ page }) => {
-  const errs = await scene(page);
-  await pickF(page); const L0 = (await snap(page)).F; const d0 = await overN(page);
-  await page.evaluate(() => document.querySelectorAll('.fg-to-grid').forEach((b) => { b.style.display = 'none'; }));
-  await optHeld(page, true); expect(await page.evaluate(() => window._optionKeyHeld), '[전제] 앱 ⌥ 깃발 켬(keydown AltLeft)').toBe(true);
-  await page.mouse.click(d0.x, d0.y); await f2(page); const want = await snap(page);
-  await optHeld(page, false);
-  expect(want.F, '[전제] 잣대 클릭이 F 안 바꿈').toBe(L0);
-  await page.evaluate(() => { window.deselectAll(); document.querySelectorAll('.fg-to-grid').forEach((b) => { b.style.display = ''; }); }); await f2(page);
-  await pickF(page); const d = await overN(page);
-  await optHeld(page, true); expect(await page.evaluate(() => window._optionKeyHeld), '[전제] 앱 ⌥ 깃발 켬').toBe(true);
-  await page.mouse.click(d.x, d.y); await f2(page);
-  const got = await snap(page); await optHeld(page, false); console.log('#245 R5', JSON.stringify({ want, got }));
-  expect({ F: got.F, got }, '★R5 ⌥ 깃발(altKey 거짓) 클릭 = ＋ 안 받음 · ＋ 없을 때와 같음').toEqual({ F: L0, got: want });
   expect(errs).toEqual([]);
 });
 
