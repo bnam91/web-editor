@@ -1751,11 +1751,12 @@ function _toGridBtns(overlay, ss) {
     b.innerHTML = '<svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>';
     b.addEventListener('mousedown', (e) => { e.stopPropagation(); if (_mod(e)) _passUnder(e, ['pointerdown', 'mousedown']); });
     b.addEventListener('click', (e) => { e.stopPropagation(); if (_mod(e)) _passUnder(e, ['click']); else frameToGrid(ss, dir); });
+    b.addEventListener('contextmenu', (e) => { if (!_mod(e)) return; e.preventDefault(); e.stopPropagation(); _passUnder(e, ['contextmenu']); });   // 맥 ctrl+클릭 = contextmenu 만 옴 · 맨 우클릭은 옛대로
     overlay.appendChild(b);
   }
 }
 /* #245 지디 판 — ⇧·⌘·ctrl·⌥ 누름은 ＋ 가 안 받고 그 점 밑 요소로 넘긴다(⇧클릭 다중고름이 밑 블럭에 닿게 · 맨 클릭만 ＋) */
-const _mod = (e) => e.shiftKey || e.metaKey || e.ctrlKey || e.altKey;
+const _mod = (e) => e.shiftKey || e.metaKey || e.ctrlKey || e.altKey || window._optionKeyHeld === true;   // 한글 입력기 판 ⌥ = altKey 안 옴(editor.js 꼴)
 function _passUnder(e, types) {
   const bs = [...document.querySelectorAll('.fg-to-grid')]; bs.forEach((b) => { b.style.pointerEvents = 'none'; });
   const under = document.elementFromPoint(e.clientX, e.clientY); bs.forEach((b) => { b.style.pointerEvents = 'auto'; });
