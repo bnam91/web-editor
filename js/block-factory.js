@@ -6303,8 +6303,8 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
     else { menu.prepend(pasteIt); menu.prepend(copyIt); }
     /* #251 T2-15510-23(지디 판) — 새 그리드 칸 우클릭 «체크 배경으로 두기» · 보이기·글 = openMenu · 누름 = 아래 배선 */
     /* #251b(지디 판) — 칸 범위 «칸 복사»(#278 머리띠 «복사» 와 가름 · 지디 261217) · 차례 = 메뉴 복사 줄 맨 앞(Sheets) */
-    copyIt.before(mk('bcm-fg-cell-copy', '<rect x="4" y="4" width="7" height="7" rx="1"/><path d="M8 4V2.5a1 1 0 0 0-1-1H2.5a1 1 0 0 0-1 1V7a1 1 0 0 0 1 1H4"/>', '칸 복사'));   // «스타일 복사» 보다 위(Sheets 복사 맨 앞)
-    pasteIt.after(mk('bcm-fg-cell-checker', '<rect x="1.5" y="1.5" width="9" height="9" rx="1"/><path d="M1.5 6h9M6 1.5v9"/>', '체크 배경으로 두기'));
+    copyIt.before(mk('bcm-fg-cell-copy', '<rect x="4" y="4" width="7" height="7" rx="1"/><path d="M8 4V2.5a1 1 0 0 0-1-1H2.5a1 1 0 0 0-1 1V7a1 1 0 0 0 1 1H4"/>', 'Copy cell'));   // «스타일 복사» 보다 위(Sheets 복사 맨 앞)
+    pasteIt.after(mk('bcm-fg-cell-checker', '<rect x="1.5" y="1.5" width="9" height="9" rx="1"/><path d="M1.5 6h9M6 1.5v9"/>', 'Set as checker background'));
   })();
 
   let _targetBlock = null;
@@ -6482,7 +6482,7 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
     { const fgCp = document.getElementById('bcm-fg-cell-copy'); if (fgCp) fgCp.style.display = _targetFgCells ? '' : 'none'; }
     if (fgCk) {
       fgCk.style.display = _targetFgCells ? '' : 'none';
-      if (_targetFgCells) fgCk.lastChild.textContent = _targetFgCells.every((k) => k.dataset.bgImgEmpty === '1') ? '체크 배경 끄기' : '체크 배경으로 두기';
+      if (_targetFgCells) fgCk.lastChild.textContent = _targetFgCells.every((k) => k.dataset.bgImgEmpty === '1') ? 'Turn off checker background' : 'Set as checker background';
     }
     const saveTplItem = document.getElementById('bcm-save-template');
     /* #199(T1-15360-5-2) — 새 그리드·프레임은 «블록 템플릿으로 저장» 줄 뺌(패널 77d48eb8e 와 같은 판 · «컴포넌트로 저장» 남김) · 글 프레임(data-text-frame)은 글 블럭 몫이라 그대로 보임 */
