@@ -44,6 +44,8 @@ const ROSTER = {
   'js/section-bottom-handle.js': ['섹션 높이'],
   'js/block-drag.js': ['도형 크기', '블록 이동', '블록 이동', '블록 이동'],
   'js/overlay-handles.js': [
+    /* 248행(261219 · s0fill) — 스택 프레임 아래 바(.ss-stack-bar · _onStackBarDown) 높이 끌기. 처음부터 양쪽 끝 규약(beginDragHistory → arm → onUp pushHistory) · 소스 등장 순서로 맨 앞 · 끝 표본 = tests/dom/rp-248-frame-stack-bottom-bar-f5 */
+    '프레임 높이',
     '프레임 회전', '프레임 크기',
     /* t2-02b(태양) — ⌘G 묶음·복수 선택 «전체 상자» 손잡이(.ss-union-handle)로 여럿을 한 번에 줄이고 늘림. 양쪽 끝 규약(beginDragHistory → onUp).
        자리 = 소스 등장 순서(프레임 크기 핸들러 바로 뒤). 끝 표본은 tests/dom 의 t2-02b spec 이 잰다. */
@@ -95,6 +97,7 @@ const ROSTER = {
   'js/props/asset-video-trim.js': ['영상 트림 구간 조절'],
   'js/image-handling.js': ['이미지 위치 조절', '배경 위치 조절'],
   'js/frame-grid.js': ['그리드 경계'],   // P2 B3 그리드 호스트 열·행 경계 끌기(frame-grid.js _onGutterDown)
+  'js/shape-quad.js': ['모양 꼭짓점'],   // 331행 모양 바꾸기 꼭짓점 끌기(양쪽 끝 · 끝 표본 = tests/dom/shape-quad-edit-331-f4 Q4 ⌘Z)
 };
 
 test('★제스처마다 beginDragHistory 가 «하나»다 — 0이면 규약 밖, 2+면 항목이 두 개 쌓인다', () => {

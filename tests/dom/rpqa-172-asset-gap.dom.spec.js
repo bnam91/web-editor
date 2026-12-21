@@ -4,7 +4,7 @@
  *   B29 g1#29 디바이더 Type 단추 낱말 = 영어(Horizontal · Vertical — 에셋·글 Type 꼴)
  *   B31 g1#31 Gap Height 칸 단위(px) · 프리셋 칩 단위 title · 칩 줄 폭 = Height 줄 폭
  * 실행(인텔 자물쇠): npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 --reporter=line tests/dom/rpqa-172-asset-gap.dom.spec.js */
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('@playwright/test');   const { installDimField } = require('./_dim-field.js'); test.beforeEach(async ({ page }) => { await installDimField(page); });   // S1 ④ 흐림 읽기 한 벌(지디 조건 ③ · 줄 번호 안 밀게 한 줄)
 const { bootApp } = require('./_root-harness.js');
 
 async function open(page, add, cls, openFn) {
@@ -23,7 +23,7 @@ const logo = (page) => open(page, "window.addAssetBlock('logo')", 'asset-block',
 
 test('B26 로고 Width 막힘 까닭', async ({ page }) => {
   const errs = await logo(page);
-  const r = await page.evaluate(() => { const n = document.getElementById('asset-w-number'); return { dis: n.disabled, title: n.title }; });
+  const r = await page.evaluate(() => { const n = document.getElementById('asset-w-number'); return { dis: window.__dimState(n), title: n.title }; });   /* ★기대 바뀜(S1 덧 · DISABLED-TEXT-INPUT-TO-ARIA-01): 숫자 칸 흐림 = readonly + aria-disabled → _dim-field.js __dimState */
   console.log('B26', JSON.stringify(r));
   expect(r.dis).toBe(true);
   expect(r.title, '막힌 W 칸 까닭').not.toBe('');

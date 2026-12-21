@@ -43,7 +43,7 @@ test('I1 아이콘 크기 — 원 지름 그대로 그림만 줄어듦 · Figma 
   const field = page.locator('#grd-ifg-icon-scale');
   await expect(field).toHaveValue('100');
   /* 지디 실앱 채점 ◑: 라벨 «아이콘 크기(%)» 가 56px 고정 폭에 «아이콘 크…» 로 잘렸다 → 다른 패널과 같은 이름 «아이콘 크기» + .prop-label--auto(내용폭 · editor-props.css 변형) */
-  expect(await page.evaluate(() => { const l = document.getElementById('grd-ifg-icon-scale')?.closest('.prop-row')?.querySelector('.prop-label'); return l ? { t: l.textContent.trim(), cut: l.scrollWidth > l.clientWidth + 0.5 } : null; }), '★아이콘 크기 라벨 글귀 잘림 0').toEqual({ t: '아이콘 크기', cut: false });
+  expect(await page.evaluate(() => { const l = document.getElementById('grd-ifg-icon-scale')?.closest('.prop-row')?.querySelector('.prop-label'); return l ? { t: l.textContent.trim(), cut: l.scrollWidth > l.clientWidth + 0.5 } : null; }), '★아이콘 크기 라벨 글귀 잘림 0').toEqual({ t: 'Icon size', cut: false });   // ★기대 바뀜(s0pos e8513a0e3 · 옛 그리드 패널 낱말 영어 · 지디 15:1x · 단언 수 같음)
   await field.fill('60');
   await field.dispatchEvent('change');
   await expect.poll(async () => (await circles(page, id)).map(c => c.ratio)).toEqual(Array(9).fill(0.6));

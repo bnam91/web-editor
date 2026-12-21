@@ -7,9 +7,9 @@
  *   L6 그 밖 블럭(12·14~19·25·27·69 빼고) Layout 절 바이트 = 바탕 · L7 칸 id 다중집합 ⊇ 바탕
  *   (유닛 기대 바뀜 t366-typo S14 «Layout 정렬 슬롯엔 세로만» → 걷힘 = 같은 빨강 커밋)
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 --reporter=line tests/dom/c7-layout-rpqa.dom.spec.js */
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('@playwright/test');   const { installDimField } = require('./_dim-field.js'); test.beforeEach(async ({ page }) => { await installDimField(page); });   // S1 ④ 흐림 읽기 한 벌(지디 조건 ③ · 줄 번호 안 밀게 한 줄)
 const { NN, scenes, base, lostIds, openBlock } = require('./_c7-scene.js');
-const { judgeAll, lostBad } = require('./_c7-allow.js');
+const { judgeAll, lostBad, ALLOW } = require('./_c7-allow.js');
 
 const ASSET = ['14', '15', '16', '17', '18', '19'], SHAPE = ['25', '27'];
 const R = {};
@@ -31,7 +31,7 @@ const QUOTE = () => {
   const byText = (t) => [...P.querySelectorAll('*')].filter((e) => own(e) === t && e.getClientRects().length);
   const pos = (t) => { const e = byText(t)[0]; return e ? [...P.querySelectorAll('*')].indexOf(e) : -1; };
   return { layLabels: L.flatMap(lab).concat(L.flatMap((s) => [...s.querySelectorAll('*')].filter((e) => own(e) === 'Gap').map(() => 'Gap'))).filter((x, i, a) => x !== 'Gap' || a.indexOf('Gap') === i), vg: vg.length, vInLayout: L.some((s) => s.contains(v)), vComp: !!vs && isComp(vs), vSec: vs ? vs.getAttribute('data-sec-state') : null,
-    afterKkol: !!kkol && !!v && !!(kkol.compareDocumentPosition(v) & Node.DOCUMENT_POSITION_FOLLOWING), iPad: pos('Padding'), iGap: (() => { const e = [...P.querySelectorAll('*')].find((x) => own(x) === 'Gap'); return e ? [...P.querySelectorAll('*')].indexOf(e) : -1; })(), gapSec: (() => { const g = [...P.querySelectorAll('*')].find((e) => own(e) === 'Gap'); const sc = g && g.closest('.prop-section[data-sec]'); return sc ? sc.getAttribute('data-sec-state') : null; })(), all };
+    afterKkol: !!kkol && !!v && !!(kkol.compareDocumentPosition(v) & Node.DOCUMENT_POSITION_FOLLOWING), iPad: [...P.querySelectorAll('*')].indexOf(document.getElementById('qt-padx-number')), iGap: [...P.querySelectorAll('*')].indexOf(document.getElementById('qt-gap-number')), gapSec: (() => { const sc = document.getElementById('qt-gap-number')?.closest('.prop-section[data-sec]'); return sc ? sc.getAttribute('data-sec-state') : null; })(), all };   /* ★기대 바뀜(c7 #5 ⓑ · 지디 판 261213 · 네갭 C7-LAYOUT-49-RCA) — 글(«Gap»·«Padding»)로 찾기 → 칸 id 로(#qt-gap-number · #qt-padx-number · prop-quote.js:283·226): S1-cmp af7e41b14 Stroke 팝오버 «Gap» 이 먼저 잡히고 · S1 0630a41da 가 «Padding» 혼자 라벨을 걷어 글로는 못 찾음 · 단언(Gap = Marks · Padding → Gap 차례) 그대로 */
 };
 const ASSETM = () => {
   const P = document.getElementById('panel-right');
@@ -40,7 +40,7 @@ const ASSETM = () => {
   const inp = (re) => [...P.querySelectorAll('input')].filter((e) => re.test(e.id));
   const cb = (re) => { const row = [...P.querySelectorAll('.prop-row, label')].find((r) => re.test(r.textContent) && r.querySelector('input[type=checkbox]')); const c = row && row.querySelector('input[type=checkbox]'); return c ? (c.disabled ? 'dis' : 'ok') : 'none'; };
   const secIn = (k) => [...P.querySelectorAll(`.prop-section[data-sec="${k}"] input:not([type=checkbox])`)].filter((e) => e.type === 'number' || e.type === 'text');
-  return { lay: true, wh: secIn('size').slice(0, 2).map((e) => (e.id || e.getAttribute('aria-label') || '?') + (e.disabled ? '[dis]' : '')), pad: secIn('padding').map((e) => (e.id || e.getAttribute('aria-label') || '?') + (e.disabled || e.getAttribute('aria-disabled') === 'true' ? '[dis]' : '')), padEx: cb(/패딩 제외/), clip: cb(/Clip content/) };
+  return { lay: true, wh: secIn('size').slice(0, 2).map((e) => (e.id || e.getAttribute('aria-label') || '?') + window.__dimMark(e)), pad: secIn('padding').map((e) => (e.id || e.getAttribute('aria-label') || '?') + window.__dimMark(e)), padEx: cb(/Exclude padding/), clip: cb(/Clip content/) };   /* ★기대 바뀜(S1 · DISABLED-TEXT-INPUT-TO-ARIA-01): 흐림 = _dim-field.js __dimMark(글·숫자 칸 = readonly + aria-disabled 셋 다 · 단추 = disabled) · 줄 «패딩 제외» → «Exclude padding»(S1 ③) */
 };
 
 test.describe.serial('C7 장면 · 판정(장면 R 공유 = 한 일꾼 · 판정은 expect.soft = 빨강 하나가 뒤 판정을 안 가림)', () => {
@@ -90,8 +90,21 @@ test('[양성] 허용 목록 밖 바뀜 하나 심으면 잡힌다 · 목록 밖
   expect(lostBad(lostNow), '대조: 심기 전 사라진 id = 허용 안').toEqual([]);
   const R5 = JSON.parse(JSON.stringify(R)); R5['31'].ids = R5['31'].ids.slice(1);
   expect(lostBad(lostIds(R5, B, NN)).join('|'), '허용 밖 사라진 id 는 잡힘').toContain('31:');
+  /* ★c7 #5 양성대조(지디 261213) — 허용 갈음(subs) 칸의 글을 «승인 밖» 글로 바꾼 사본 = 빨 · 허용 줄 없는 칸 title 하나 바꾼 사본 = 빨 */
+  const R6 = JSON.parse(JSON.stringify(R)); R6['31'].sec.layout = R6['31'].sec.layout.replace('title="Gap · drag to change"', 'title="Gap · zz"');
+  expect(R6['31'].sec.layout, '전제: 31 에 바꿀 글 있음').toContain('title="Gap · zz"');
+  expect(judgeAll(R6, B, NN, skip).join('|'), '허용 갈음 칸의 승인 밖 글이 잡힘').toContain('31:');
+  const R7 = JSON.parse(JSON.stringify(R)); R7['44'].sec.layout = R7['44'].sec.layout.replace(/(<span[^>]*class="prop-label"[^>]*>)([^<]+)/, '$1$2 zz');
+  expect(R7['44'].sec.layout, '전제: 44 라벨 바꿈').not.toBe(R['44'].sec.layout);
+  expect(judgeAll(R7, B, NN, skip).join('|'), '허용 줄 밖 라벨 바뀜(44)이 잡힘').toContain('44:');
   const R4 = JSON.parse(JSON.stringify(R)); R4['09'].sec.layout = R4['09'].sec.layout.replace(/data-order="[^"]*"/, 'data-order="itext"');
   expect(judgeAll(R4, B, NN, skip).join('|'), '허용된 블럭이라도 허용 값 밖(09 data-order)은 잡힘').toContain('09:');
+  /* ★심플카드 texts 양성대조(f4 · s0pos b821793ff) — 허용 글 자리(31 Above)에 승인 밖 글 = 빨 · 바탕에 없는 옛 글을 허용 줄에 둔 목록 = 빨(자리 0곳) */
+  const R8 = JSON.parse(JSON.stringify(R)); R8['31'].sec.layout = R8['31'].sec.layout.replace('title="Above"', 'title="Above zz"');
+  expect(R8['31'].sec.layout, '전제: 31 에 Above 글 있음').toContain('title="Above zz"');
+  expect(judgeAll(R8, B, NN, skip).join('|'), '허용 글 자리의 승인 밖 글이 잡힘').toContain('31:');
+  const A9 = { ...ALLOW, '31': { ...ALLOW['31'], texts: [...ALLOW['31'].texts, ['zz-not-in-base', 'zz', 'f4 대조']] } };
+  expect(judgeAll(R, B, NN, skip, A9).join('|'), '바탕에 없는 허용 글 = 빨(자리 0곳)').toContain('31: 허용 글 갈음 자리 0곳');
 });
 });
 

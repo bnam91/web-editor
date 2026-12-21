@@ -16,7 +16,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const rd = (f) => fs.readFileSync(path.join(ROOT, 'js', 'props', f), 'utf8');
 const strip = (s) => s.replace(/^import[^\n]*\n/gm, '').replace(/^export\s+/gm, '');
-const F = vm.runInNewContext(`${strip(rd('_fill-section.js'))}\n({ fillSectionHTML, fillHeadToolsHTML })`, {});
+/* S1(0.9.15): − 아이콘 = _helpers.js MINUS_ICON_SVG(공용 한 곳 · import 는 벗겨지므로 그 상수만 곁들임) */
+const F = vm.runInNewContext(`${(/^export const MINUS_ICON_SVG = [^\n]*$/m.exec(rd('_helpers.js')) || [''])[0].replace(/^export /, '')}\n;${strip(rd('_fill-section.js'))}\n({ fillSectionHTML, fillHeadToolsHTML })`, {});
 const L = vm.runInNewContext(`const wireNumberScrub = () => {};\n${strip(rd('_layout-section.js'))}\n({ layoutSizeRowHTML, layoutPadSlotHTML, layoutGapSlotHTML, layoutAlignHTML })`, {});
 const P = vm.runInNewContext(`${strip(rd('_helpers.js'))}\n;\n${strip(rd('_section-spec.js'))}\n;\n${strip(rd('_panel-frame.js'))}\n({ selectionColorsSectionHTML, sec, buildPanelHTML })`, { console, propPanel: { innerHTML: '' } });
 

@@ -11,7 +11,9 @@ const { bootApp, pinnedBoot } = require('./_root-harness.js');
 const { exactPanelG1 } = require('./_align-row-diff.js');   // ★기대 바뀜(0.9.14.1 · 현빈 15545·15546 · 지디 판 · 탑 261214 ② 골든 갈음) — 핀 ↔ 지금 = 정렬 줄 자리만(_align-row-diff.js 허용 짝) · 그 밖 바뀜 0 그대로
 /* ★기대 바뀜(366 C 차례 5 · Component 몸 ③~⑥ · 현빈 13086 짝 빨강 · 근거 _panel-frame.js:150 · 지디 12455 · 현빈 12829) — comp 절(content·kind·special) 칸은 Component 탭에서만 보임 ⇒ 누르기 전 탭을 연다 */
 const compTab = async (page) => { await page.locator('#panel-right .prop-panel-tabs [data-rp-tab="component"]').click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); };
-const PIN = '43f25e044';   // ★다시 핀(옛것43 f4 가름 ⓐ·V · 지디 리뷰 대기 · 통합 머리 43f25e044 = 출발 판 1차) — R9 39·48 = ef35df7d2(① _std28 = 탭 줄 범위 · 39 Buzz·48 Banner 깃발 f1 뒤 Fill 머리 토글·칩 이미지 탭·Background 절 같이) + 27fbc486b(f1 켬 · 지디 261209 «예») → 옛 핀 대비 ss-bg-img-btn/-input 사라짐·탭 줄 = 뜻한 바 · 옛 핀 883682df6(C7c 머리)
+const PIN = '99ee2459f';   // ★다시 핀(train 빚 · 지디 판 · 탑 261215 · f4) — 226da7816(공용 P13 앱 c36ed65dc 들임 · 보이는 한글 → 영어: Click to copy · Change type · Slide mode …) 뒤 핀(cea6430bc)이 옛 한글 판이라 train 99ee2459f 자체가 빨 → 핀 = train 머리 99ee2459f(hf 들이기 앞 · 패널 줄마다 출처 = 99ee 덤프) · 앱 0
+// const PIN = 'cea6430bc';   // ★다시 핀(V · S1-add 앱 머리 · 지디 REVIEW) — 43f25e044 와 차 = S1-add 낱말 거름(R9X 열 꼴: drag to change · Collapse/Expand · Custom · Checker · Primary/Secondary/Accent · Reflection · Horizontal/Vertical padding · pady 끌기 이름) 뒤 남는 줄 0 · 심은 한 바이트 = 1(인텔)
+// const PIN_prev = '43f25e044';   // ★다시 핀(옛것43 f4 가름 ⓐ·V · 지디 리뷰 대기 · 통합 머리 43f25e044 = 출발 판 1차) — R9 39·48 = ef35df7d2(① _std28 = 탭 줄 범위 · 39 Buzz·48 Banner 깃발 f1 뒤 Fill 머리 토글·칩 이미지 탭·Background 절 같이) + 27fbc486b(f1 켬 · 지디 261209 «예») → 옛 핀 대비 ss-bg-img-btn/-input 사라짐·탭 줄 = 뜻한 바 · 옛 핀 883682df6(C7c 머리)
 // const PIN = '883682df6';   // ★다시 핀(C7c 머리 · 지디 판정 · 탑 261208) — 옛 e50baa5b2(C3 − F 기준판) ·   // 탑 덧(C3 abab2480a 빨강 = 핀이 F 단독 판이라 A·L+P 차가 남음) → G2 와 같은 «C3 − F» 기준판 · ⛔merge 0 · sha 글자만 · 옛 5ae6b2a4a = 위 주석
 const R9_CHEV_UP = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 7.5 6 4.5l3 3"></path></svg>';   // 8910 fill_v1.15 MKPART.fold 켬(innerHTML 꼴 = <path></path>)
 const R9_OLD_MINUS = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 6h8"></path></svg>';   // 핀(C3−F) 옛 켬 그림
@@ -54,7 +56,7 @@ test('R6 에셋 14 — 칠 없음 머리 = 접힌 토글 꼴 · 켬 = 칠 생김
     const bs = h ? [...h.querySelectorAll('button')].map((b) => ({ id: b.id, cls: b.className, exp: b.getAttribute('aria-expanded'), lab: b.getAttribute('aria-label') })) : null;
     return { bs, key: window.__ccT.dataset.bgColor ?? null, hid: window.__ccT.getAttribute('data-fill-hidden') }; });
   const s0 = await head(); console.log('DBG R6 s0 ' + JSON.stringify(s0));
-  expect(s0, '★칠 없음 머리 = «어두운 막» 엔드슬롯 + 접힌 토글 하나(＋ 꼴 아님 · id 남김)').toEqual({ bs: [{ id: 'asset-overlay-toggle', cls: 'prop-chain-btn', exp: null, lab: '어두운 막' }, { id: 'asset-fill-add', cls: 'prop-chain-btn', exp: 'false', lab: 'Fill 펼치기' }], key: null, hid: null });   // ★기대 바뀜(C7 ④ · 현빈 13121·13123·13320 · comp2) — 어두운 막 = Fill 머리 접기 토글 옆(13123)
+  expect(s0, '★칠 없음 머리 = «어두운 막» 엔드슬롯 + 접힌 토글 하나(＋ 꼴 아님 · id 남김)').toEqual({ bs: [{ id: 'asset-overlay-toggle', cls: 'prop-chain-btn', exp: null, lab: 'Dark overlay' }, { id: 'asset-fill-add', cls: 'prop-chain-btn', exp: 'false', lab: 'Expand fill' }], key: null, hid: null });   // ★기대 바뀜(C7 ④ · 현빈 13121·13123·13320 · comp2) — 어두운 막 = Fill 머리 접기 토글 옆(13123)   /* ★기대 바뀜(S1 덧 · 지디 X7): 칠 접힌 토글 aria «Fill 펼치기» → «Expand fill» */   /* ★기대 바뀜(S1 덧 · 지디): 어두운 막 엔드슬롯 aria «Dark overlay» */
   expect(await rowH(page, 'asset-checker-tone-on'), '★체커 줄 높이(표준 24)').toBe(24);
   await clickEl(page, "document.getElementById('asset-fill-add')"); await settle(page, '14');
   const s1 = await head(); console.log('DBG R6 s1 ' + JSON.stringify(s1));
@@ -86,14 +88,14 @@ for (const [nn, add] of [['70', 'window.addSection()'], ['74', 'window.addYoutub
         h: Math.round(rb.height * 10) / 10, gapFx: fx ? Math.round((fx.getBoundingClientRect().top - rb.bottom) * 10) / 10 : 'no-fx', text: b.textContent.trim(), primary: b.classList.contains('primary'),
         key: window.__ccT.dataset.bgImgEmpty ?? null, tone: window.__ccT.dataset.checkerTone ?? null }; });
     const s0 = await q(); console.log(`DBG R8 ${nn} s0 ${JSON.stringify(s0)}`);
-    expect(s0, '★체커 줄(꼴 · 자리 · 높이 · 틈)').toEqual({ has: true, inFill: true, label: '체커', afterColor: true, beforeFx: s0.beforeFx === 'no-fx' ? 'no-fx' : true, h: 24,
-      gapFx: s0.gapFx === 'no-fx' ? 'no-fx' : 6, text: '체크 배경으로 두기', primary: false, key: null, tone: null });
+    expect(s0, '★체커 줄(꼴 · 자리 · 높이 · 틈)').toEqual({ has: true, inFill: true, label: 'Checker', afterColor: true, beforeFx: s0.beforeFx === 'no-fx' ? 'no-fx' : true, h: 24,   /* ★기대 바뀜(S1-add ④·② · 지디): 체커 줄 «Checker» · «Show checker / Hide checker» · Effects 고르개 값 영어 */
+      gapFx: s0.gapFx === 'no-fx' ? 'no-fx' : 6, text: 'Show checker', primary: false, key: null, tone: null });   /* ★기대 바뀜(S1-add ④·② · 지디): 체커 줄 «Checker» · «Show checker / Hide checker» · Effects 고르개 값 영어 */
     await clickEl(page, "document.getElementById('sec-bg-img-empty')"); await settle(page, nn);
     const s1 = await q();
-    expect([s1.key, s1.tone, s1.text, s1.primary], '★누름 = 체크 배경 라이트 켬(옛 키 bgImgEmpty)').toEqual(['1', null, '체크 배경 끄기', true]);
+    expect([s1.key, s1.tone, s1.text, s1.primary], '★누름 = 체크 배경 라이트 켬(옛 키 bgImgEmpty)').toEqual(['1', null, 'Hide checker', true]);   /* ★기대 바뀜(S1-add ④·② · 지디): 체커 줄 «Checker» · «Show checker / Hide checker» · Effects 고르개 값 영어 */
     await clickEl(page, "document.getElementById('sec-bg-img-empty')"); await settle(page, nn);
     const s2 = await q();
-    expect([s2.key, s2.text], '★다시 누름 = 끔').toEqual([null, '체크 배경으로 두기']);
+    expect([s2.key, s2.text], '★다시 누름 = 끔').toEqual([null, 'Show checker']);   /* ★기대 바뀜(S1-add ④·② · 지디): 체커 줄 «Checker» · «Show checker / Hide checker» · Effects 고르개 값 영어 */
     expect(errs).toEqual([]);
   });
 }

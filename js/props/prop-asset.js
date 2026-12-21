@@ -3,7 +3,7 @@ import { colorFieldHTML, wireColorField, parseAlphaFromColor, swatchHex } from '
 import { strokeSectionHTML, strokeHeadToolsHTML, wireStrokeSection, STROKE_POP_WHY } from './_stroke-section.js';
 import { fillSectionHTML, fillHeadToolsHTML, checkerToneEndSlotHTML, wireFillSection, setFillKindName, fillLast, fillKindOfCss, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';
 import { hasSides, readSides, writeSides, cssSideWidths, sidesMixed } from '../stroke-look.js';
-import { alignBtn, blockHeaderHTML, animGifBtnHTML, wireAnimGifBtn, checkHTML, wireNumberScrub, wireRotRow, FLOW_ALIGN_KEY } from './_helpers.js';
+import { alignBtn, blockHeaderHTML, animGifBtnHTML, wireAnimGifBtn, checkHTML, wireNumberScrub, wireRotRow, FLOW_ALIGN_KEY, setFieldOff } from './_helpers.js';
 import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
 import { posElOf, wireFloatToggle, wireFloatPosition } from '../overlay-float.js';
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222) — 몸 = flowAlign:false(흐름 정렬 = 제 3칸)
@@ -98,7 +98,8 @@ export function showAssetProperties(ab) {
 
   /* C7 ④(현빈 13121 · 13123 · 8910 fill_v1.17) — 0.9.11 «어두운 막»(aded4a28a #asset-overlay-toggle · data-overlay · .asset-overlay) = Fill 머리 접기 토글 옆 엔드슬롯 켬/끔 · 슬라이더 0 · 세기 = css 기본 0.35(저장본 ovOpacity 는 그대로 그림) */
   const _ovOn = ab.dataset.overlay === 'true';
-  const _ovBtn = `<button type="button" class="prop-chain-btn${_ovOn ? ' active' : ''}" id="asset-overlay-toggle" data-part="end-slot" aria-pressed="${_ovOn}" aria-label="어두운 막" title="어두운 막 — 이미지 위에 어두운 막을 깔기 켬/끔(세기 고정)"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1.5" y="1.5" width="9" height="9" rx="1"/><path d="M1.5 6.5h9v3a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1z" fill="currentColor"/></svg></button>`;
+  // S1 덧(지디 · 0959a2eec 위): 어두운 막 엔드슬롯 = aria «Dark overlay» · title «Overlay»(그림 단추 · 보이는 글 0)
+  const _ovBtn = `<button type="button" class="prop-chain-btn${_ovOn ? ' active' : ''}" id="asset-overlay-toggle" data-part="end-slot" aria-pressed="${_ovOn}" aria-label="Dark overlay" title="Overlay"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1.5" y="1.5" width="9" height="9" rx="1"/><path d="M1.5 6.5h9v3a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1z" fill="currentColor"/></svg></button>`;
   const currentBgColor = ab.dataset.bgColor || '#a0a0a0';
   /* ★t4-15 에셋 체커 톤 — 정본은 이 dataset 하나(섹션 sec.dataset.checkerTone 과 같은 이름 · 다른 요소).
      키가 없으면 라이트 = 지금까지 저장된 프로젝트는 픽셀 동일(마이그레이션 0). ⛔전역 보기설정을 되살리지 마라. */
@@ -122,23 +123,23 @@ export function showAssetProperties(ab) {
    *  칩 = 그림 교체(triggerAssetUpload · Content «이미지 교체»와 같은 길) · − = 그림 제거(clearAssetImage) · 눈·% = 키 없음 → 흐림 + 까닭 · 이름칸 = 읽기만
    *  shortcut: 영상(video-pending)은 줄 없음(칩에 그릴 그림 없음) — 영상 칠 이름이 정해지면 같은 줄로 */
   const _imgSrc = hasImage && !isVideo ? (ab.dataset.imgSrc || ab.querySelector('.asset-img')?.getAttribute('src') || '') : '';
-  const imgFillRow = !_imgSrc ? '' : fillSectionHTML({ prefix: 'asset-img-fill', kind: 'image', hiddenWhy: '이미지 숨기기는 다음 판', std: true, varChips: '그림 칠엔 색 변수가 없어요',   /* QA34 3-3 — 8910 Fill VAR 줄 = 막힌 줄 + 까닭(S0-4 옵트인 · 새 키 0) */
+  const imgFillRow = !_imgSrc ? '' : fillSectionHTML({ prefix: 'asset-img-fill', kind: 'image', hiddenWhy: 'Hiding images comes later', std: true, varChips: '그림 칠엔 색 변수가 없어요',   /* QA34 3-3 — 8910 Fill VAR 줄 = 막힌 줄 + 까닭(S0-4 옵트인 · 새 키 0) */
     colorHtml: colorFieldHTML({ idPrefix: 'asset-img', hex: '#a0a0a0', alpha: 100, gradientCss: `url("${_imgSrc.replace(/["\\]/g, encodeURIComponent)}") center / cover` })
       .replace(/<input type="color"[^>]*>/, '')   // 칩 누름 = 색 고르개가 아니라 그림 교체(델리게이션은 input[type=color] 있을 때만 엶)
       .replace('class="prop-color-swatch"', 'class="prop-color-swatch" id="asset-img-swatch" role="button" tabindex="0" title="이미지 교체"')
       .replace('class="prop-color-field"', 'class="prop-color-field" title="그림 칠은 색 값이 없어요"')   // QA34 덧(지디) — 감싸개 title(C34 꼴 · 칩·% 는 제 title 이 이김)
       .replace('class="prop-color-hex"', 'class="prop-color-hex" readonly aria-disabled="true" title="그림 칠은 색 값이 없어요" style="opacity:var(--ui-disabled-opacity)"')   // 이름 «Image» 그대로(_fill-section focusin 이 aria-disabled 는 안 바꿈) · 흐림 = 기존 토큰
       .replace('id="asset-img-alpha"', 'id="asset-img-alpha" disabled aria-disabled="true" title="그림 투명도는 Appearance Opacity 로 고쳐요"') })
-    .replace('aria-label="칠 지우기" title="칠 지우기"', 'aria-label="이미지 제거" title="이미지 제거"')
-    .replace(/<button type="button" class="prop-icon-btn ui-fill-btn" id="asset-img-fill-eye"[\s\S]*?<\/button>/, (b) => `<span title="이미지 숨기기는 다음 판" style="display:inline-flex">${b.replace(' aria-disabled="true"', ' aria-disabled="true" style="opacity:var(--ui-disabled-opacity)"')}</span>`);   // QA34 3-2(지디 확정) — 눈 = 눌리는데 안 먹는 칸 금지 → aria-disabled(⛔disabled = 맥 따라 호버 title 안 뜸 · C34·281 F2) + 흐림 토큰 + 감싸개 title · 누름 = 아래 처리기 첫 줄 가드
+    .replace(/(id="asset-img-fill-remove") aria-label="[^"]*" title="[^"]*"/, '$1 aria-label="Remove image" title="Remove image"')   // FIND-BY-TEXT B: 공용 − 글 대신 id
+    .replace(/<button type="button" class="prop-icon-btn ui-fill-btn" id="asset-img-fill-eye"[\s\S]*?<\/button>/, (b) => `<span title="Hiding images comes later" style="display:inline-flex">${b.replace(' aria-disabled="true"', ' aria-disabled="true" style="opacity:var(--ui-disabled-opacity)"')}</span>`);   // QA34 3-2(지디 확정) — 눈 = 눌리는데 안 먹는 칸 금지 → aria-disabled(⛔disabled = 맥 따라 호버 title 안 뜸 · C34·281 F2) + 흐림 토큰 + 감싸개 title · 누름 = 아래 처리기 첫 줄 가드
   const bgSection = `
       <!-- ★207행 BLOCK-CONVERT ⓐ(지디 Q1 = 가) — 칠 종류: 이미지(지금 = 에셋) · 단색 = 사각형으로 바꿈(그림은 사각형 이미지 칠로 · 확인창 없이 · ⌘Z 한 칸) -->
       ${fillOn || hasImage ? `<!-- A7(지디 261129 · g1#25) — 칠 있을 때만(«칠 없음»과 같이 서지 않게 · 화면만) · 그림이 있으면 그림이 곧 칠(이미지 → 단색 바꿈 207 길 유지) -->
       <div class="prop-row"${hasImage && currentFit === 'cover' ? ' title="꽉 채우기에서는 배경이 이미지 뒤에 가려집니다 — 원본 비율에서 보입니다."' : ''}><!-- 옛 prop-hint → title(B9 · std128-w7) -->
-        <span class="prop-label">칠 종류</span>
-        <select class="prop-select" id="asset-fill-kind" aria-label="칠 종류">
-          <option value="image" selected>이미지</option>
-          <option value="solid">단색 — 사각형으로</option>
+        <span class="prop-label">Fill type</span>
+        <select class="prop-select" id="asset-fill-kind" aria-label="Fill type">
+          <option value="image" selected>Image</option>
+          <option value="solid">Solid — convert to rectangle</option>
         </select>
       </div>` : ''}${imgFillRow}
       ${fillSectionHTML({ prefix: 'asset-fill', hiddenWhy: '', hidden: fillHiddenOf(ab), on: fillOn || imgRow, kind: imgRow ? 'image' : fillKindOfCss(assetBgGrad), colorHtml: colorFieldHTML({ idPrefix: 'asset-bg', hex: assetBgGrad || imgRow ? '#a0a0a0' : currentBgColor, alpha: imgRow ? 100 : currentBgAlpha, gradientCss: imgRow ? 'repeating-conic-gradient(var(--goya-checker-asset-a) 0% 25%, var(--goya-checker-asset-b) 0% 50%) 0 0 / var(--goya-checker-small-size) var(--goya-checker-small-size)' : assetBgGrad }), std: true, ...(hasImage ? {} : { varChips: imgRow ? '그림 칠엔 색 변수가 없어요' : '에셋 칠은 색 변수 묶기가 아직 없어요' }) /* QA34 3-3(지디 확정) — 빈 에셋 Fill VAR = 막힌 줄 + 까닭(S0-4 · 그림 든 에셋 imgFillRow 와 같은 꼴) · 체커(Image) 줄 = 판정 글 그대로 · 단색 칠 = 도형 :260 꼴 글(판정·8910 에 단색 글 없음) · 새 키 0 */ })}
@@ -149,7 +150,7 @@ export function showAssetProperties(ab) {
            (옛 라디오 name 함정은 체크박스가 되며 사라졌다 — 1120b A5) -->
       <div class="ui-fill-slot" data-slot="below" data-slot-kind="checker"><div id="asset-bg-empty-box"><div class="prop-row">
         <!-- C7 ④(현빈 13121 · 8910 fill_v1.17 · 탑 ⓑ) — 섹션·프레임 꼴 [체커 | 체크 배경으로 두기] + 톤 엔드슬롯 · 빈 에셋은 늘 체커 = «두기» 막힘 + 까닭 · 톤 = id asset-checker-tone-on·키 checkerTone 그대로(켬 = 'dark' · 끔 = 키 지움) -->
-        <span class="prop-label">체커</span><button type="button" class="prop-action-btn secondary" id="asset-bg-img-empty" style="flex:1" disabled aria-disabled="true" title="빈 에셋은 늘 체크 배경이에요 — 이미지를 넣으면 사라져요">체크 배경으로 두기</button>${checkerToneEndSlotHTML({ id: 'asset-checker-tone-on', dark: _ckTone === 'dark', title: '이 에셋블럭의 체크무늬만 어둡게 합니다 — 흰 그림이 체커 위에서 보이게. 내보내기에는 체커가 나가지 않습니다.' })}
+        <span class="prop-label">Checker</span><button type="button" class="prop-action-btn secondary" id="asset-bg-img-empty" style="flex:1" disabled aria-disabled="true" title="빈 에셋은 늘 체크 배경이에요 — 이미지를 넣으면 사라져요">Show checker</button>${checkerToneEndSlotHTML({ id: 'asset-checker-tone-on', dark: _ckTone === 'dark', title: '이 에셋블럭의 체크무늬만 어둡게 합니다 — 흰 그림이 체커 위에서 보이게. 내보내기에는 체커가 나가지 않습니다.' })}
       </div></div></div>`}
   `;
   const imageSection = hasImage ? `
@@ -187,7 +188,7 @@ export function showAssetProperties(ab) {
       <div class="prop-row">
         ${checkHTML({ id: 'asset-collab-toggle', label: '콜라보', checked: collabOn })}
       </div>
-      ${layoutSlotNumberHTML({ id: 'asset-collab-count-num', label: '개수', value: cp.n, min: COLLAB_MIN, max: COLLAB_MAX }).replace('<div class="prop-row ui-lay-slot-num"', `<div class="prop-row ui-lay-slot-num"${collabOn ? '' : ` title="${COLLAB_OFF_WHY}"`}`).replace('id="asset-collab-count-num"', `id="asset-collab-count-num"${collabOn ? '' : ` disabled title="${COLLAB_OFF_WHY}"`}`)}${/* 219 RPQA-G1-COLLAB-01 — 콜라보 꺼짐 = 개수 칸 흐림(disabled) + 까닭 title · 켜는 길 = 위 체크 하나(shape-star-rating-num 꼴) */ ''}${/* g1#27 — 표준어 «개수» · 꺼짐일 때 이 줄이 켜는 길 */ ''}<!-- 표준 블럭 슬롯 숫자(std128-w7 · 슬라이더 셋 걷음 · id·키·범위 무변) -->
+      ${layoutSlotNumberHTML({ id: 'asset-collab-count-num', label: '개수', value: cp.n, min: COLLAB_MIN, max: COLLAB_MAX }).replace('<div class="prop-row ui-lay-slot-num"', `<div class="prop-row ui-lay-slot-num"${collabOn ? '' : ` title="${COLLAB_OFF_WHY}"`}`).replace('id="asset-collab-count-num"', `id="asset-collab-count-num"${collabOn ? '' : ` readonly aria-disabled="true" title="${COLLAB_OFF_WHY}"`}`)}${/* 219 RPQA-G1-COLLAB-01 — 콜라보 꺼짐 = 개수 칸 흐림(disabled) + 까닭 title · 켜는 길 = 위 체크 하나(shape-star-rating-num 꼴) */ ''}${/* g1#27 — 표준어 «개수» · 꺼짐일 때 이 줄이 켜는 길 */ ''}<!-- 표준 블럭 슬롯 숫자(std128-w7 · 슬라이더 셋 걷음 · id·키·범위 무변) -->
       ${collabOn ? `
       ${layoutSlotNumberHTML({ id: 'asset-collab-gap-num', label: '간격', value: cp.gap, min: COLLAB_GAP_MIN, max: COLLAB_GAP_MAX })}
       ${layoutSlotNumberHTML({ id: 'asset-collab-xsize-num', label: 'X 크기', value: cp.x, min: COLLAB_X_MIN, max: COLLAB_X_MAX })}
@@ -375,7 +376,7 @@ export function showAssetProperties(ab) {
       blocked: () => (readW() >= 860 ? LAY_FULLW_WHY : null) } });   // 꽉참 = applyW 의 «v >= 860 → 풀블리드» 와 같은 셈(readW) · 고정 폭으로 돌아오면 다시 묶인다
 
   const setWSliderDisabled = disabled => {
-    wNumber.disabled = disabled;
+    setFieldOff(wNumber, disabled);   // S1(DISABLED-TEXT-INPUT-TO-ARIA-01): 숫자 칸 흐림 = readonly + aria-disabled
     wNumber.style.opacity = disabled ? 'var(--ui-disabled-opacity)' : '';
     wNumber.title = disabled ? (ab.dataset.collab ? '콜라보 폭은 로고 개수가 정한다' : '로고 프리셋은 폭을 프리셋이 정한다 — 다른 프리셋을 고르면 칠 수 있다') : '';   // g1#26 — 막힘 까닭
   };
@@ -693,6 +694,7 @@ export function showAssetProperties(ab) {
   _aRotN?.addEventListener('input', () => window.applyRotationDeg?.(ab, _aRotN.value));
   _aRotN?.addEventListener('change', () => window.pushHistory?.());
 
+  window.shapeQuadPanel?.(ab);   // 331행 모양 바꾸기 — 편집 중·사변형 줄 + 둥글기 막힘(shape-quad.js)
   if (showCollab) wireCollabSection(ab);
 }
 

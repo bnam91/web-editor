@@ -107,7 +107,16 @@ module.exports.bootApp = bootApp;
  *   ⛔★새 자를 ★따로 ★짓지 ★않았다 — ★그러면 ★«재는 자»가 ★둘이 된다.
  *   ★기본값 0 이라 ★기존 호출(★선택자 ★하나)은 ★★한 글자도 ★안 바뀐다. */
 /* 98 셋째 — orNull = 잴 때 요소가 없으면 그 자리에서 null(«없으면 null» 분기 자리용). 멈춤 판정은 한 정의(아래 고리)를 같이 쓴다. */
-async function _stableRect(page, selector, { interval = 150, tries = 40, index = 0 } = {}, orNull) {
+/* ★`center` 는 2026-12-17 에 더했다(#39 DOM-RECT-NO-STABLE-WAIT · 탑-b «공용 헬퍼 옵션 하나») — 늦은 배치 꼴(ce7e28fe3·c49f1261c):
+ *   멈춘 뒤 «다시 가운데로»(scrollIntoView center) · «다시 멈춘» 사각형. 멈춘 자리가 화면 밖일 수 있어서(지혜맥 y −2402).
+ *   기본 false = 기존 호출 한 글자도 안 바뀜. orNull 이면 첫 잼에서 없을 때 null(가운데 맞추기 0). */
+async function _stableRect(page, selector, { center = false, ...o } = {}, orNull) {
+  const r = await _stableRectOnce(page, selector, o, orNull);
+  if (!center || !r) return r;
+  await page.evaluate(([sel, idx]) => document.querySelectorAll(sel)[idx]?.scrollIntoView({ block: 'center' }), [selector, o.index || 0]);
+  return _stableRectOnce(page, selector, o, orNull);
+}
+async function _stableRectOnce(page, selector, { interval = 150, tries = 40, index = 0 } = {}, orNull) {
   let prev = null;
   for (let i = 0; i < tries; i++) {
     const r = await page.evaluate(([sel, idx]) => { const e = document.querySelectorAll(sel)[idx]; if (!e) return null; const b = e.getBoundingClientRect();
@@ -125,6 +134,19 @@ const waitStableRect = (page, selector, opts) => _stableRect(page, selector, opt
 const waitStableRectOrNull = (page, selector, opts) => _stableRect(page, selector, opts, true);
 module.exports.waitStableRect = waitStableRect;
 module.exports.waitStableRectOrNull = waitStableRectOrNull;
+/* 흔들림 굳힘 둘째(지디 · 탑 261220 · f3 TRIAGE2 ⓑ) — «누를 점 임자» 기다림 한 자리: 사각형이 멎고 + 그 가운데(또는 at 점)의 elementFromPoint 가 그 요소(또는 안)일 때까지.
+   부하에서 손잡이·겹친 층이 rAF 로 늦게 자리 잡거나 막 생긴 층이 덮어 «한 번 잰 점»이 빗나가던 꼴. 누름은 부르는 쪽이 한 번(고리 0). 끝내 안 되면 [전제] 로 빨강. */
+async function waitHitRect(page, selector, { at = null, timeout = 10000, ...o } = {}) {
+  const { expect } = require('@playwright/test');
+  let rc = null;
+  await expect.poll(async () => {
+    rc = await waitStableRect(page, selector, o);
+    const p = at || [rc.cx, rc.cy];
+    return page.evaluate(([x, y, s, i]) => { const e = document.elementFromPoint(x, y), w = document.querySelectorAll(s)[i]; return !!(e && w && (e === w || w.contains(e))); }, [p[0], p[1], selector, o.index || 0]);
+  }, { timeout, message: `[전제] 누를 점 임자 = ${selector}` }).toBe(true);
+  return rc;
+}
+module.exports.waitHitRect = waitHitRect;
 /* 98 — 누름 자리 = 늦은 배치가 멈춘 뒤 · 다시 가운데로 · 다시 멈춘 사각형(c49f1261c 의 settledRect 를 공용으로 · rect 만 다시 잡으면 가운데가 화면 밖일 수 있다 — ce7e28fe3) */
 /* opts.orNull = 없으면 null(waitStableRectOrNull) — scrollIntoView 뒤 «없으면 null» 자리용 */
 async function settledRect(page, selector, opts = {}) {

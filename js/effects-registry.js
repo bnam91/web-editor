@@ -76,7 +76,7 @@ export const fxSetCardOpen = (el, k, v) => _openCards.set(el, { ...(_openCards.g
      (2026-10-04 지디 승인분). 말줄임만 붙였다. ★이 한 자리만 바꾸면 글이 바뀐다.
    ★승인됨(지디 2026-10-06) — 후보 셋(⒜「효과 추가…」 ⒝「＋ 효과 추가…」 ⒞「+ 효과 추가…」)을 올렸고 ★⒜ 로 정해졌다.
      까닭(지디) = 「★목록 ★안의 머리글이다 — ＋ 는 단추가 이미 말한다. 또 붙이면 ★겹친다」. */
-export const FX_ADD_HEAD_LABEL = '효과 추가…';
+export const FX_ADD_HEAD_LABEL = 'Add effect…';   // S1(DESIGN-LABEL-WORDS-UNIFY-01): 보이는 글·aria 영어
 const FX_PLUS_SVG = '<svg fill="none" height="12" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" viewBox="0 0 12 12" width="12"><path d="M6 2v8M2 6h8"/></svg>';
 
 /* ── 절 그리기 ───────────────────────────────────────────────────── */
@@ -94,14 +94,14 @@ export function fxSectionParts(el, prefix, { plus = true, only = null } = {}) { 
   /* plus = 표준 Effects(8910 effects_v1.5 · 현빈 13108 E1 «엔드슬롯 [+] 말고 토글 열면 이펙트 드랍다운») — 머리 [+]·메뉴 걷음 → 몸 맨 위 고르개 하나(첫 칸 «+ 효과 추가…» · 항목 = 같은 «아직 없는» 종류 · 고름 = 아래 옛 select 와 같은 배선 #P-fx-add) · 몸 안이라 머리 접기 토글이 같이 접고 폄 */
   if (plus) return { headTools: '',
     body: (missing.length ? `
-      <select class="prop-select" id="${P}-fx-add" style="width:100%" title="고른 효과가 추가된다" aria-label="효과 추가">
+      <select class="prop-select" id="${P}-fx-add" style="width:100%" title="Add the selected effect" aria-label="Add effect">
         <option value="">+ ${FX_ADD_HEAD_LABEL}</option>${missing.map(t => `<option value="${t.key}">${t.label}</option>`).join('')}
       </select>` : '') + (present.length ? `
       <div id="${P}-fx-list">${present.map(t => t.card(el, P)).join('')}
       </div>` : ''), id: `${P}-fx-section` };
   const head = `
         <select class="prop-select" id="${P}-fx-add" style="flex:0 1 104px;min-width:0;width:auto;"
-                title="고른 효과가 추가된다" aria-label="효과 추가">
+                title="Add the selected effect" aria-label="Add effect">
           <option value="">${FX_ADD_HEAD_LABEL}</option>`;
   const headTools = missing.length ? `${head}
           ${missing.map(t => `<option value="${t.key}">${t.label}</option>`).join('')}
@@ -116,7 +116,7 @@ export function fxSectionParts(el, prefix, { plus = true, only = null } = {}) { 
  *  ★224(탑 261127) — 몸·머리 둘 다 비면 틀이 절을 버려 패널에 Effects 가 안 뜬다 ⇒ 절은 늘 서고, 못 붙임은 비활성으로 말한다. */
 export function fxAddOffHTML(prefix, why) {   // ★332 — 막힌 ＋(머리 ＋ 꼴과 같은 자리 · 까닭 = title)
   return `
-        <button type="button" class="prop-chain-btn prop-fx-add-btn" id="${prefix}-fx-add-btn" disabled aria-disabled="true" title="${why}" aria-label="효과 추가">${FX_PLUS_SVG}</button>`;
+        <button type="button" class="prop-chain-btn prop-fx-add-btn" id="${prefix}-fx-add-btn" disabled aria-disabled="true" title="${why}" aria-label="Add effect">${FX_PLUS_SVG}</button>`;
 }
 
 /** 옛 꼴 그대로의 절 한 벌 — 아직 틀로 안 옮긴 패널용. ⛔산출 바이트 불변(tests/unit/fx-section-parts.test.mjs 골든). */

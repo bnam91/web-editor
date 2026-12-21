@@ -29,10 +29,10 @@ async function scene(page) {
 /* 잘림 = 라벨 scrollWidth > clientWidth · select 는 고른 글 폭(캔버스 measureText) > 글 칸 폭(안 여백·화살표 14 뺌) */
 const cut = (page) => page.evaluate(() => {
   const ctx = document.createElement('canvas').getContext('2d');
-  const sel = [...document.querySelectorAll('#liner-controls-section select')].filter((e) => e.offsetParent).filter((e) => {
+  const sel = [...document.querySelectorAll('#panel-right .prop-section[data-sec="special"] select')]   /* ★기대 바뀜(13 앱 반영 · Preset 이 Curve → 새 절 Liner · 두 special 절 다 잼 · 빈 단언 막음) */.filter((e) => e.offsetParent).filter((e) => {
     const cs = getComputedStyle(e); ctx.font = `${cs.fontSize} ${cs.fontFamily}`;
     return ctx.measureText(e.selectedOptions[0]?.textContent.trim() || '').width > e.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 14; });
-  return [...document.querySelectorAll('#liner-controls-section .prop-label, #liner-controls-section .ui-check-label')]
+  return [...document.querySelectorAll('#panel-right .prop-section[data-sec="special"] .prop-label, #panel-right .prop-section[data-sec="special"] .ui-check-label')]
     .filter((e) => e.offsetParent && e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 0.5).concat(sel)
     .map((e) => (e.tagName === 'SELECT' ? e.selectedOptions[0].textContent : e.textContent).trim()); });
 

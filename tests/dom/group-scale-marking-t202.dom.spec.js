@@ -5,7 +5,7 @@
  * 장면: 섹션 · 번호 마킹 m1(120,120) m2(120,300) 60 · 떠 있는 사각 도형 160×100 · 떠 있는 글자 프레임 300 → 진짜 마우스 클릭·⌘클릭 → ⌘G → 손잡이 끌기.
  * 양성대조: 바닥(v0.9.10) js 두 파일로 돌리면 T1·T3·T4 빨강. 고정 대기 0(⌘Z 한 걸음은 공용 헬퍼 _history-step 이 잰다). */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitHitRect } = require('./_root-harness.js');
 const { expectOneUndoStep } = require('./_history-step.js');
 const { clickAt, freePointOn } = require('./_click-at.js');
 
@@ -57,7 +57,7 @@ async function grouped(page, opts = {}) {
   return errs;
 }
 async function drag(page, sel, dx, dy) {
-  const [x, y] = await mid(page, sel);
+  const { cx: x, cy: y } = await waitHitRect(page, sel);   // 흔들림 굳힘(TRIAGE2 T1) — 손잡이 자리가 rAF 로 잡히고 그 점 임자가 손잡이일 때까지(옛: 한 번 잰 점)
   await page.mouse.move(x, y); await page.mouse.down();
   await page.mouse.move(x + dx, y + dy, { steps: 6 });
   await page.mouse.up();

@@ -15,7 +15,7 @@
  * 장면 준비만 evaluate — 끌기는 진짜 마우스. ⛔waitForTimeout 0.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const DIRS = ['nw', 'ne', 'sw', 'se'];
 const OPP = { nw: 'se', ne: 'sw', sw: 'ne', se: 'nw' };
@@ -143,9 +143,10 @@ async function prep(page, place, kind, dir, opt) {
   const pre = await scene(page, place, kind, opt);
   await settle(page, place);
   await select(page, kind);
+  await page.evaluate(() => document.querySelector('[data-t308="tgt"]')?.scrollIntoView({ block: 'center', inline: 'center' })); await raf(page);   // 옛 빚 10 · OLD-DEBT-10-f5 · 지디 판 261216 — 손잡이 자리가 하단 플로팅(#floating-panel .fp-btn) 밑(장면 탓) · 잼 = 상대값
   const hs = handleSel(kind, dir, place);
   await expect.poll(() => visibleHandle(page, hs), `[전제] ${kind}@${place} ${dir} 핸들 보임`).not.toBeNull();
-  const H = await visibleHandle(page, hs);
+  const H = await page.evaluate((s) => [...document.querySelectorAll(s)].findIndex((x) => x.getBoundingClientRect().width > 0), hs).then((i) => waitStableRect(page, hs, { center: true, index: i })).then((r) => [r.cx, r.cy]);   // #39 누름 자리 = waitStableRect(center) · 보이는 첫 손잡이
   const hit = await page.evaluate(([x, y, s]) => { const e = document.elementFromPoint(x, y); return !!e && e.matches(s); }, [H[0], H[1], hs]);
   return { pre, H, hit };
 }

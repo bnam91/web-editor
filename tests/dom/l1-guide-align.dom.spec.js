@@ -55,7 +55,10 @@ async function scan(page, innerSel) {
              y: r.top + Math.min(40 * k, r.height / 2), x0: r.left - 2, x1: r.right + 2, padL: parseFloat(cs.paddingLeft), padR: parseFloat(cs.paddingRight) };
   }, innerSel);
   if (!box || box.hidden) return { box, missing: true };
+  /* 324행(fe929e448) 뒤 변형 섹션 A/B 표지(.variation-badge 주황)가 훑는 줄에 걸려 칼럼색으로 셈(배율 40 · 13/12 · 왼끝 −31) → 찍는 동안만 숨김(칼럼 잼 무변) */
+  await page.evaluate(() => document.querySelectorAll('.variation-badge').forEach((e) => { e.dataset.f3Vis = e.style.visibility; e.style.visibility = 'hidden'; }));
   const buf = await page.screenshot();
+  await page.evaluate(() => document.querySelectorAll('.variation-badge').forEach((e) => { e.style.visibility = e.dataset.f3Vis || ''; delete e.dataset.f3Vis; }));
   const runs = await page.evaluate(async ([b64, box]) => {
     const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
     const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0);

@@ -1387,7 +1387,7 @@ test('K1 그림자 — Shadow 절의 없음/부드럽게/강하게가 svg 에 �
   expect(await filterOf(page, id), '전제: 그림자 없음').toBe('none');
   const html0 = await htmlOf(page, id);
   await openPanel(page, id);
-  expect(await dropGroup(page), 'Shadow 절 — 세 단계 · 「없음」이 켜져 있다').toEqual({ title: 'effects', btns: [['none', '없음'], ['soft', '부드럽게'], ['strong', '강하게']], active: ['none'] });
+  expect(await dropGroup(page), 'Shadow 절 — 세 단계 · 「없음」이 켜져 있다').toEqual({ title: 'effects', btns: [['none', 'None'], ['soft', 'Soft'], ['strong', 'Strong']], active: ['none'] });   /* ★기대 바뀜(S1 덧 · 지디 261212): 그림자 세기 값 영어 None · Soft · Strong(cert SHADOW_LABEL 과 같은 낱말 · 값 none/soft/strong 무변) */
   await page.locator('#grb-drop-group .prop-align-btn[data-val="soft"]').click();
   await expect.poll(() => ds(page, id, 'dropShadow')).toBe('soft');
   const fSoft = await filterOf(page, id);
@@ -1465,7 +1465,7 @@ test('K3 쓰레기 dropShadow 값(abc)에서 「없음」을 누르면 키가 �
   expect((await dropGroup(page)).active, '전제: 패널은 「없음」을 보인다').toEqual(['none']);
   const row = await page.evaluate(() => { const g = document.getElementById('grb-drop-group'); const r = g.closest('.prop-row'); const nb = document.getElementById('grb-pie-rank-toggle').closest('.prop-row');
     return { label: r.querySelector(':scope > .prop-label')?.textContent.trim() ?? null, first: r.firstElementChild.className, nbFirst: nb.firstElementChild.className }; });
-  expect(row.label, 'Shadow 줄에 prop-label').toBe('그림자');
+  expect(row.label, 'Shadow 줄에 prop-label').toBe('Shadow');   /* ★기대 바뀜(S1 덧 · 지디 X8): 줄 라벨 영어 */
   /* ★기대 바뀜(현빈 261123 «온/오프 = 체크») — 이웃 «순위 표시»는 이제 «☐ 이름» 체크 줄(첫 칸 = label.ui-check)이라 대조가 못 된다 ⇒ Shadow 줄 첫 칸이 «이름표»인지 직접 잰다 */
   expect(row.first, '줄의 첫 칸 = 이름표(prop-label)').toMatch(/^prop-label\b/);
   expect(row.nbFirst, '[전제] 이웃 순위 표시 = 체크 줄').toMatch(/^ui-check\b/);

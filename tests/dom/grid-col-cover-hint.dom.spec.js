@@ -40,11 +40,11 @@ const grp = (page, anchorSel) => page.evaluate((sel) => {
   const a = document.querySelector(sel); const g = a && a.closest('[data-scope]'); if (!g) return null;
   const els = [...g.querySelectorAll('input, select, button, textarea')].filter((e) => !e.closest('.prop-panel-tabs') && e.type !== 'hidden');
   const own = (e) => e.title || e.closest('[title]')?.title || '';
-  return { n: els.length, off: els.filter((e) => e.disabled).length,
-    allReason: els.every((e) => e.disabled && own(e).includes('이 열은 칸마다 값이 있어요') && own(e).includes('칸·행 대상으로 바꾸세요')),
+  return { n: els.length, off: els.filter((e) => (e.disabled || e.getAttribute('aria-disabled') === 'true')).length,
+    allReason: els.every((e) => (e.disabled || e.getAttribute('aria-disabled') === 'true') && own(e).includes('이 열은 칸마다 값이 있어요') && own(e).includes('칸·행 대상으로 바꾸세요')),
     anyReason: els.some((e) => own(e).includes('이 열은 칸마다 값이 있어요')),
-    many: els.filter((e) => e.placeholder === '여러 값').map((e) => ({ id: e.id, off: e.disabled, title: own(e) })),
-    main: (() => { const m = a.matches('input,select') ? a : a.querySelector('input'); return m ? { id: m.id, off: m.disabled, value: m.value, ph: m.placeholder, title: own(m) } : null; })() };
+    many: els.filter((e) => e.placeholder === '여러 값').map((e) => ({ id: e.id, off: (e.disabled || e.getAttribute('aria-disabled') === 'true'), title: own(e) })),
+    main: (() => { const m = a.matches('input,select') ? a : a.querySelector('input'); return m ? { id: m.id, off: (m.disabled || m.getAttribute('aria-disabled') === 'true'), value: m.value, ph: m.placeholder, title: own(m) } : null; })() };
 }, anchorSel);
 /* ★모서리(grd-cellall-radius)는 뺀다(쟝 짚음) — 칸 = data-scope «all» 뿐이라 대상 «열» 이면 지금도 «대상이 «열»이면 못 바꿔요» 흐림(_grdApplyTarget) = 덮임 표시 몫 아님 → 아래 [지킴] 으로 «열 대상 흐림 그대로» 만 잼 */
 const FIELDS = [['Fill', '#grd-cellall-bg'], ['패딩', '#grd-cellall-padding']];
@@ -119,10 +119,10 @@ for (const [name, cells, colDef] of [['A 전부 덮임', ALL_DIFF, COL_DEF], ['C
   test(`[지킴] 모서리 · ${name} · 대상 «열» = 지금도 흐림(대상이 «열»이면 못 바꿔요) · 덮임 까닭 0`, async ({ page }) => {
     const errs = await scene(page, cells, colDef);
     await openTarget(page, 'col');
-    const r = await page.evaluate(() => { const e = document.getElementById('grd-cellall-radius'); return e && { off: e.disabled, title: e.title || e.closest('[title]')?.title || '' }; });
+    const r = await page.evaluate(() => { const e = document.getElementById('grd-cellall-radius'); return e && { off: (e.disabled || e.getAttribute('aria-disabled') === 'true'), title: e.title || e.closest('[title]')?.title || '' }; });   // ★기대 바뀜(301138ad3 S1 ③④ 흐린 글·숫자 칸 = readOnly + aria-disabled · isFieldOff 꼴 · 지디 판 · 탑 261215)
     expect(r, '[전제] 모서리 칸 있음').not.toBeNull();
     expect(r.off, '열 대상 = 흐림').toBe(true);
-    expect(r.title, '일반 까닭 그대로').toContain('대상이 «열»이면 못 바꿔요');
+    expect(r.title, '일반 까닭 그대로').toContain("Locked: target is a column");   // ★기대 바뀜(#322 · f8): 흐림 글 영어
     expect(r.title.includes('이 열은 칸마다 값이 있어요'), '덮임 까닭 아님').toBe(false);
     expect(errs, errs.join('\n')).toEqual([]);
   });

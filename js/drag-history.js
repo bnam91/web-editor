@@ -86,6 +86,21 @@
     else window.pushHistory();
   }
 
+  /* 무장된 포인터 끌기 동안 네이티브 dragstart 막기(T6-08 · #317 · #319 K3). 누름에 preventDefault 가 없으면(글 커서·선택)
+     브라우저가 누른 점 밑 draggable(흐름 .row·gap)을 네이티브로 끌어 move·mouseup 을 먹었다. 손 놓기·취소·창 blur 때 뗀다. */
+  var GUARD_OFF = ['mouseup', 'pointerup', 'pointercancel', 'blur'];
+  function guardNativeDrag() {
+    if (typeof document === 'undefined' || typeof document.addEventListener !== 'function' || typeof window.addEventListener !== 'function') return;   // 유닛 가짜 창
+    function stop(e) { e.preventDefault(); }
+    function off(e) {
+      if (e && e.type === 'blur' && e.target !== window) return;   // 글 칸 blur 도 창 capture 로 온다 — 창 blur 만
+      document.removeEventListener('dragstart', stop, true);
+      GUARD_OFF.forEach(function (t) { window.removeEventListener(t, off, true); });
+    }
+    document.addEventListener('dragstart', stop, true);
+    GUARD_OFF.forEach(function (t) { window.addEventListener(t, off, true); });
+  }
+
   /**
    * 드래그 제스처 하나에 붙는 «시작 상태» 적재기를 만든다.
    * @param {string} [label] 이 드래그의 이름(onUp 의 pushHistory 라벨과 같은 값을 준다)
@@ -108,14 +123,17 @@
       if (x === 0 && y === 0) return false;
       if (minPx > 0 && Math.sqrt(x * x + y * y) < minPx) return false;
       armed = true;
-      pushStartSample(label);
+      guardNativeDrag();
+      if (!api.sampled) pushStartSample(label);   // 417행 — sampled = 부르는 쪽이 누름 때 «바꾸기 전»을 이미 찍었다(block-drag.js B2 흐름 row 세우기) · 또 찍으면 세운 뒤가 시작이 된다
       return true;
     }
 
-    return {
+    var api = {
       arm: arm,
       get armed() { return armed; },
+      sampled: !!o.sampled,
     };
+    return api;
   }
 
   if (typeof window !== 'undefined') {

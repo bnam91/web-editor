@@ -47,7 +47,7 @@ const nApp = await imp(NEW_DIR, '_appearance-section.js');
 /* ───────── O1 typo dimWhy ───────── */
 const TB = { p: 'txt', font: 'Pretendard', weight: '700', size: 24, lh: 1.4, ls: 0, showDots: true, showGlow: true, showUnderline: true, showHighlight: true };
 const TKEYS = ['font', 'weight', 'size', 'lineHeight', 'letterSpacing', 'style'];
-const oldTypo = oTypo.buildTypographySectionHtml(TB);
+const oldTypo = oTypo.buildTypographySectionHtml(TB).replace('placeholder="폰트 검색..."', 'placeholder="Search fonts…"');   // ★기대 바뀜(#427 FNT3 · f9 34729c8cc): 찾기 칸 placeholder 낱말만 영어 — 옛 바이트의 그 한 자리만 갈아 견줌
 test('O1 typo — dimWhy 안 넘김 · {} · 빈 까닭 = 옛 바이트', () => {
   assert.equal(nTypo.buildTypographySectionHtml(TB), oldTypo);
   assert.equal(nTypo.buildTypographySectionHtml({ ...TB, dimWhy: {} }), oldTypo);
@@ -77,22 +77,25 @@ const SZ_VARIANTS = [SZ(), SZ({ dims: true }), SZ({ std: true, dims: true }), SZ
 const tagOf = (h, id) => { const i = h.indexOf(`id="${id}"`); assert.ok(i > 0, `${id} 없음`); return h.slice(h.lastIndexOf('<', i), h.indexOf('>', i) + 1); };
 test('O2 size — whHead·a11yTip 안 넘김/false = 옛 바이트', () => {
   for (const a of SZ_VARIANTS) {
+    const dr = (h) => h.replace(/ · drag to change"/g, ' — 좌우로 끌면 바뀐다"');   // ★기대 바뀜(S1-add · 지디 실클릭 ①): 끌기 title 꼬리 «— 좌우로 끌면 바뀐다» → «· drag to change» 만 되돌리면 옛 바이트
     const o = oLay.layoutSizeRowHTML(a);
-    assert.equal(nLay.layoutSizeRowHTML(a), o);
-    assert.equal(nLay.layoutSizeRowHTML({ ...a, whHead: false, a11yTip: false }), o);
+    assert.equal(dr(nLay.layoutSizeRowHTML(a)), o);
+    assert.equal(dr(nLay.layoutSizeRowHTML({ ...a, whHead: false, a11yTip: false })), o);
   }
 });
 test('O2 size — w.why = W 칸만 흐림 · 사슬 aria-disabled + title 까닭 · H 칸 그대로', () => {
   const a = SZ({ w: { id: 'zz-w', value: 100, max: 2000, why: '너비 까닭' } });
   const h = nLay.layoutSizeRowHTML(a);
-  assert.match(tagOf(h, 'zz-w'), /disabled title="너비 까닭"/);
+  assert.match(tagOf(h, 'zz-w'), /readonly aria-disabled="true" title="너비 까닭"/);   // ★기대 바뀜(S1 ④ · DISABLED-TEXT-INPUT-TO-ARIA-01): 흐린 글·숫자 칸 = readonly + aria-disabled + title(native disabled 0)
+  assert.doesNotMatch(tagOf(h, 'zz-w'), / disabled[\s>=]/, '★native disabled 가 남았다(S1 ④)');
   assert.doesNotMatch(tagOf(h, 'zz-h'), /disabled/);
   assert.match(tagOf(h, 'zz-ratio'), /aria-disabled="true"[^>]*title="너비 까닭"/);
   assert.doesNotMatch(tagOf(oLay.layoutSizeRowHTML(a), 'zz-ratio'), /aria-disabled/, '양성대조 — 옛 사슬은 안 막혔다');
 });
 test('O2 size — h.why = H 칸만 흐림 · 사슬 막힘', () => {
   const h = nLay.layoutSizeRowHTML(SZ({ h: { id: 'zz-h', value: 50, max: 2000, why: '높이 까닭' } }));
-  assert.match(tagOf(h, 'zz-h'), /disabled title="높이 까닭"/);
+  assert.match(tagOf(h, 'zz-h'), /readonly aria-disabled="true" title="높이 까닭"/);   // ★기대 바뀜(S1 ④ · DISABLED-TEXT-INPUT-TO-ARIA-01): 흐린 글·숫자 칸 = readonly + aria-disabled + title(native disabled 0)
+  assert.doesNotMatch(tagOf(h, 'zz-h'), / disabled[\s>=]/, '★native disabled 가 남았다(S1 ④)');
   assert.doesNotMatch(tagOf(h, 'zz-w'), /disabled/);
   assert.match(tagOf(h, 'zz-ratio'), /aria-disabled="true"[^>]*title="높이 까닭"/);
 });
@@ -108,8 +111,8 @@ test('O2 size — a11yTip = 끌기 title 이 칸 aria(Dimensions 줄: Width/Heig
   const o = oLay.layoutSizeRowHTML(SZ({ dims: true }));
   const h = nLay.layoutSizeRowHTML(SZ({ dims: true, a11yTip: true }));
   assert.match(o, /id="zz-h-scrub" title="layout-h — /);
-  assert.match(h, /id="zz-w-scrub" title="Width — /);
-  assert.match(h, /id="zz-h-scrub" title="Height — /);
+  assert.match(h, /id="zz-w-scrub" title="Width · drag to change"/);   // ★기대 바뀜(S1-add ①): 끌기 title 한 꼴
+  assert.match(h, /id="zz-h-scrub" title="Height · drag to change"/);
   assert.doesNotMatch(h, /title="layout-h/);
 });
 
@@ -118,10 +121,11 @@ const SPACER = '<span class="ui-lay-spacer" aria-hidden="true"></span>';
 const GAPS = [{ id: 'gg', value: 8, max: 100 }, { xId: 'gx', yId: 'gy', x: 4, y: 6, max: 100 }, { id: 'gg', value: 8, max: 100, std: true, vertical: true }];
 test('O3 gap — fit 안 넘김/false = 옛 바이트 · fit = spacer 한 개만 빠짐', () => {
   for (const a of GAPS) {
-    const o = oLay.layoutGapSlotHTML(a);
-    assert.equal(nLay.layoutGapSlotHTML(a), o);
-    assert.equal(nLay.layoutGapSlotHTML({ ...a, fit: false }), o);
-    const f = nLay.layoutGapSlotHTML({ ...a, fit: true });
+    const s1n = (h) => h.replace(/ (?:·|—) (?:drag to change|좌우로 끌면 바뀐다)"/g, ' §DRAG"').replace(/(title|aria-label)="(?:Padding|Horizontal padding|Vertical padding|Left padding|Right padding|Top padding|Bottom padding|[LRTB]|layout-pad-[a-z]+)( §DRAG)?"/g, '$1="§PAD$2"').replace(/title="(?:Horizontal padding|Vertical padding) — /g, 'title="');   // ★기대 바뀜(S1-add 지디 실클릭 ①②): 끌기 title 한 꼴 · 패딩 칸 이름 — 그 값만 두 쪽 같은 자리표로 접음
+    const o = s1n(oLay.layoutGapSlotHTML(a));
+    assert.equal(s1n(nLay.layoutGapSlotHTML(a)), o);
+    assert.equal(s1n(nLay.layoutGapSlotHTML({ ...a, fit: false })), o);
+    const f = s1n(nLay.layoutGapSlotHTML({ ...a, fit: true }));
     assert.ok(o.includes(SPACER), '양성대조 — 옛엔 spacer 가 있다');
     assert.notEqual(f, o);
     assert.equal(f, o.replace(SPACER, ''));
@@ -137,14 +141,19 @@ const PADS = [
 test('O4 pad — a11yTip 안 넘김/false = 옛 바이트 · 켬 = 끌기 title 만 바뀜', () => {
   const strip = (s) => s.replace(/(class="prop-xy-label ui-app-scrub" id="[^"]*" title=")[^"]*(")/g, '$1$2');
   for (const a of PADS) {
-    const o = oLay.layoutPadSlotHTML(a);
-    assert.equal(nLay.layoutPadSlotHTML(a), o);
-    assert.equal(nLay.layoutPadSlotHTML({ ...a, a11yTip: false }), o);
-    assert.equal(strip(nLay.layoutPadSlotHTML({ ...a, a11yTip: true })), strip(o), '끌기 title 밖은 한 글자도 안 바뀐다');
+    /* ★기대 바뀜(S1 덧 · KNOWN:20 · 지디): 패딩 칸 위 «Padding» 글 걷음 · 풂 왼 칸 끌기 이름 «Left padding» — 그 둘만 되돌리면 옛 바이트 */
+    const o = oLay.layoutPadSlotHTML(a).replace(/<span>Padding<\/span>/g, '<span></span>')
+      .replace(/ max="undefined"/g, '');   // ★기대 바뀜(#294 뜻 바뀜 · 36f9160b1 · s0pos): 옛 _layCell 이 max 안 받은 칸(개별 패딩 pbm 등)에 찍던 max="undefined" — 그 속성만 빠짐(title·툴팁·aria·라벨 무변)
+    const pb = (h) => h.replace(/title="Left padding — 좌우로 끌면 바뀐다"/g, 'title="Padding — 좌우로 끌면 바뀐다"');
+    const s1n = (h) => h.replace(/ (?:·|—) (?:drag to change|좌우로 끌면 바뀐다)"/g, ' §DRAG"').replace(/(title|aria-label)="(?:Padding|Horizontal padding|Vertical padding|Left padding|Right padding|Top padding|Bottom padding|[LRTB]|layout-pad-[a-z]+)( §DRAG)?"/g, '$1="§PAD$2"').replace(/title="(?:Horizontal padding|Vertical padding) — /g, 'title="');   // ★기대 바뀜(S1-add 지디 실클릭 ①②): 끌기 title 한 꼴 · 패딩 칸 이름 — 그 값만 두 쪽 같은 자리표로 접음
+    assert.equal(s1n(pb(nLay.layoutPadSlotHTML(a))), s1n(o));
+    assert.equal(s1n(pb(nLay.layoutPadSlotHTML({ ...a, a11yTip: false }))), s1n(o));
+    assert.equal(s1n(strip(nLay.layoutPadSlotHTML({ ...a, a11yTip: true }))), s1n(strip(o)), '끌기 title 밖은 한 글자도 안 바뀐다');
   }
   const t = nLay.layoutPadSlotHTML({ ...PADS[2], a11yTip: true });
   assert.notEqual(t, oLay.layoutPadSlotHTML(PADS[2]), '양성대조 — 개별 패딩 줄은 title 이 바뀐다');
-  assert.match(t, /title="(Left|Right|Top|Bottom) padding — /);
+  assert.match(t, /title="Padding · drag to change"/);   // ★기대 바뀜(S1-add · 지디 실클릭 ① «하나 꼴»): 패딩 칸 끌기 title = «Padding · drag to change» 하나
+  assert.match(t, /aria-label="(Left|Right|Top|Bottom) padding"/, '칸 이름(aria)은 변마다 그대로');
 });
 
 /* ───────── O5 COMP_TAB_FAMILY ───────── */
@@ -234,7 +243,11 @@ test('O5 compTabInScope — 다 켬 = 옛 ∪ 가족 · 선(line)은 f4 켜야 �
 /* ───────── O6 section order grid ───────── */
 test('O6 SECTION_ORDER_EXCEPT.grid — padding 이 layout 앞 · 새 키 = grid(+liner) · liner+std = text+std(11972/11977) · 다른 패널 순서 무변', () => {
   const added = Object.keys(nSpec.SECTION_ORDER_EXCEPT).filter((k) => !(k in oSpec.SECTION_ORDER_EXCEPT));
-  assert.ok(added.includes('grid') && added.every((k) => ['grid', 'liner'].includes(k)), `새 키 = grid(S0) (+ liner 남았으면 그것만) ${added}`);   // ★기대 바뀜(현빈 11972/11977 · 8910 live 13 · 지디 정정 261209 · pos 5b8469271): stdKeep 걷음 — liner 항목이 걷혔든 남았든 «liner+std = text+std» 로 잼(옛 ['grid','liner'] 정확)
+  assert.ok(added.includes('grid') && added.every((k) => ['grid', 'liner', 'padBeforeLayout'].includes(k)), `새 키 = grid(S0) (+ liner · padBeforeLayout 만) ${added}`);   // ★기대 바뀜(s0pos 0706da557 · 지디 (가) 261213 · 31·41·44·46 padding 을 layout 앞 = grid 와 같은 규칙 · 이름 붙인 키)
+  if (added.includes('padBeforeLayout')) {   // 그 키 = grid 와 같은 차례(옛 그리드 무변 · 같은 규칙 가리킴)
+    assert.deepEqual([...nSpec.sectionOrderFor('padBeforeLayout')], [...nSpec.sectionOrderFor('grid')], 'padBeforeLayout = grid 차례');
+    assert.deepEqual([...nSpec.sectionOrderFor('padBeforeLayout+std')], [...nSpec.sectionOrderFor('grid+std')], 'padBeforeLayout+std = grid+std 차례');
+  }   // ★기대 바뀜(현빈 11972/11977 · 8910 live 13 · 지디 정정 261209 · pos 5b8469271): stdKeep 걷음 — liner 항목이 걷혔든 남았든 «liner+std = text+std» 로 잼(옛 ['grid','liner'] 정확)
   /* ★현빈 11972/11977 · 8910 live 13 · 지디 정정 261209 — 라이너 표준 차례 = 글 표준 차례(… position › layout › size › padding › typography › fill › stroke › appearance …) · 옛 132 ② «stdKeep · layout 이 size 앞» 갈음 */
   const lnStd = [...nSpec.sectionOrderFor('liner+std')], txStd = [...nSpec.sectionOrderFor('text+std')];
   assert.deepEqual(lnStd, txStd, 'liner+std = text+std(현빈 11972/11977 · 지디 정정 261209)');   // ★현빈 11972/11977 · 8910 live 13
@@ -254,7 +267,7 @@ test('O7 362 — 모서리 네 칸 = 라벨 글 0 · aria-label·title 유지 ·
   for (const l of ['Top left', 'Top right', 'Bottom left', 'Bottom right']) {
     assert.ok(!grp.includes(`<span>${l}</span>`), `라벨 글 ${l} 가 남았다`);
     assert.ok(grp.includes(`aria-label="${l}"`), `aria-label ${l}`);
-    assert.ok(grp.includes(`title="${l} — `), `title ${l}`);
+    assert.ok(grp.includes(`title="${l} · drag to change"`), `title ${l}`);   // ★기대 바뀜(승인 낱말 S1-add «X · drag to change» · P13 앱 c36ed65dc _appearance-section.js:27 · 지디 판 261213)
   }
   const rot = (t) => { const i = grp.indexOf(`id="zz-r-${t}-scrub"`); const s = grp.slice(i, grp.indexOf('</span>', i)); return /rotate\((\d+) 6 6\)/.exec(s)?.[1] ?? 'none'; };
   assert.deepEqual(['tl', 'tr', 'bl', 'br'].map(rot), ['none', '90', '270', '180']);

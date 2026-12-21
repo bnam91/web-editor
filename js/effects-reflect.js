@@ -174,7 +174,7 @@ function _reflectCardHtml(el, P) {
       <div class="prop-cell-card${open ? ' expanded' : ''}" id="${P}-fx-card" data-fx-type="reflect">
         <div class="prop-cell-card-header" id="${P}-fx-head">
           <button class="prop-icon-btn" id="${P}-fx-eye" title="${fx.state === 'off' ? '효과 켜기' : '효과 끄기'}" aria-label="효과 켜기/끄기" aria-pressed="${fx.state === 'on'}">${eye}</button>
-          <span class="prop-cell-card-title" style="flex:1;${fx.state === 'off' ? 'text-decoration:line-through;opacity:.6;' : ''}">반사</span>
+          <span class="prop-cell-card-title" style="flex:1;${fx.state === 'off' ? 'text-decoration:line-through;opacity:.6;' : ''}">Reflection</span>
           <button class="prop-icon-btn" id="${P}-fx-del" title="삭제" aria-label="삭제">−</button>
         </div>
         <div class="prop-cell-card-body" id="${P}-fx-body"${open ? '' : ' hidden'}>
@@ -211,7 +211,7 @@ function _wireReflectCard(el, P, again) {
      말풍선·라벨·아이콘텍스트에선 절 자체를 안 그린다). */
 registerFxType({
   key: 'reflect',
-  label: '반사',
+  label: 'Reflection',   // S1-add ✗16(지디): Effects 고르개 값 영어(8910 effects 낱말 · 표에 없는 것 = 같은 꼴 영어 이름)
   /* ★GRID-BG-RADIUS-SHADOW-01 — 그리드 Effects 절은 «배경 상자 그림자» 하나만(현빈 범위). 반사는 그리드에 안 뜬다. */
   supports: (el) => !(el && el.classList && el.classList.contains('grid-block')),
   has:  (el) => fxReflectOf(el).state !== 'none',

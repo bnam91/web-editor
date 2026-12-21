@@ -22,7 +22,7 @@ function _hex(c) {
 
 /* 479 VECTOR-MULTICOLOR-FILL-ROWS-SAME-FORM-01(8910 fill_v1.14 · fill-479-rows) — 두 색 이상 SVG Fill = 색마다 첫 줄과 같은 칠 줄(.ui-fill-layer · Figma Selection colors 꼴)
  *  «색 N» 글 0(이름 = hex aria-label «색 K») · 칸 id vb-gK-color·-hex·-alpha 무변 · 줄 단추(눈 · −) = 첫 줄 꼴(막힘) · 단추 id 는 첫 줄만 · 한 색 SVG = 옛 바이트 */
-const _vbLayerHTML = (k, g) => fillSectionHTML({ prefix: 'vb-fill', std: true, removeWhy: _VB_RM_WHY, colorHtml: colorFieldHTML({ idPrefix: `vb-g${k}`, hex: _hex(g.color), alpha: parseAlphaFromColor(g.color) }).replace('aria-label="Color"', `aria-label="색 ${k + 1}"`) });
+const _vbLayerHTML = (k, g) => fillSectionHTML({ prefix: 'vb-fill', std: true, removeWhy: _VB_RM_WHY, colorHtml: colorFieldHTML({ idPrefix: `vb-g${k}`, hex: _hex(g.color), alpha: parseAlphaFromColor(g.color), label: `색 ${k + 1}` }) });   // hex aria = label 옵션으로(글로 찾기 0 · FIND-BY-TEXT ①)
 export function _vbMultiFill(groups) {
   const first = _vbLayerHTML(0, groups[0]), end = first.lastIndexOf('</div>');
   const rest = groups.slice(1).map((g, i) => { const h = _vbLayerHTML(i + 1, g);
@@ -97,11 +97,11 @@ export function showVectorProperties(block) {
          ⫶ 설정 = 끝모양(늘 보임) · 선 꼴(옛 값 solid/dash/dot · 옛 id vb-stroke-dash) · 꼭짓점·점선 길이 = 막힘(렌더 고정 round · 길이 = 굵기 파생) · 옛 id vb-stroke-w-num */
       sec('stroke', stroke.has ? strokeSectionHTML({ prefix: 'vb-stroke', color, alpha: colorAlpha, colorId: 'vb', noColor: !hasPen, noAlign: true, width: stroke.width, minWidth: 0.5, maxWidth: 40, step: 0.5, widthId: 'vb-stroke-w-num',
         pop: { styles: [['solid', '— 실선'], ['dash', '- - 대시'], ['dot', '· · 점']], style: stroke.dash, styleId: 'vb-stroke-dash', live: { cap: true }, look: { cap: ({ butt: 'none', round: 'round', square: 'square' })[stroke.cap] || 'round' },
-          capAlways: true, capLabel: '끝모양', why: STROKE_POP_WHY.soon } })
+          capAlways: true, capLabel: 'Cap', why: STROKE_POP_WHY.soon } })
         : outlineMode ? strokeSectionHTML({ prefix: 'vb-stroke', on: olOn, color: _hex(olColor), alpha: parseAlphaFromColor(olColor), width: olW, minWidth: 0.5, maxWidth: olCap, step: 0.5,
             canAlign: false, alignWhy: 'SVG 선은 가운데만 그려요' }) : '',
         { std: true, fold: outlineMode && !olWhy && compTabInScope(block) ? 'open' : undefined, headTools: !outlineMode ? '' : olWhy   // 12384④ stroke_v1.9 — 외곽선 머리 = 공용 접기 토글(열림 = 켜짐 · 처음 = 저장 상태 · 0ea47e216 꼴) · olWhy 막힘 = 흐린 ＋ 그대로(막힌 칸 안 살림) · 펜/선 있는 벡터 = 머리 빈 칸 그대로
-          ? strokeHeadToolsHTML({ prefix: 'vb-stroke', on: false }).replace('title="Stroke 추가"', `title="${olWhy}" aria-disabled="true" style="opacity:.4"`).replace('<input type="checkbox"', '<input type="checkbox" disabled')
+          ? strokeHeadToolsHTML({ prefix: 'vb-stroke', on: false }).replace(/(<label class="prop-chain-btn prop-sec-add") title="[^"]*"/, `$1 title="${olWhy}" aria-disabled="true" style="opacity:.4"`).replace('<input type="checkbox"', '<input type="checkbox" disabled')   // 글 대신 class 로 찾음(FIND-BY-TEXT · 부품 title 낱말이 바뀌어도 안 끊김)
           : strokeHeadToolsHTML({ prefix: 'vb-stroke', on: olOn, fold: compTabInScope(block) }) }),
       sec('effects', _fx?.body || '', { fold: compTabInScope(block) ? 'open' : undefined, headTools: _fx?.headTools || '', id: _fx?.id, std: true }),   // 284 RPQA-NEW-VECTOR-STROKE-FX-01 ⓐ — 표준 Effects(그림자·반사) · 366 A 접기
       sec('position', positionSectionHTML({ prefix: 'vb', flowAlign6: compTabInScope(block), posEl: floatPosEl, xy: true, rot: { numberId: 'vb-rotate-deg', value: rotateDeg, min: -360, max: 360, flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1', ids: { r90: 'vb-rotate-90', fh: 'vb-flip-h', fv: 'vb-flip-v' } } }),

@@ -7,7 +7,7 @@
   overflow-y: hidden;
 }
 
-.ck-progress-wrap { display: flex; flex-direction: column; gap: var(--ui-row-gap); margin-bottom: 4px; }
+.ck-progress-wrap { display: flex; flex-direction: column; gap: var(--ui-space-1); margin-bottom: 4px; }
 .ck-progress-label {
   display: flex; justify-content: space-between;
   font-size: var(--ui-fs-10); color: var(--ui-text-dim);
@@ -189,7 +189,7 @@
 
 /* ── 섹션 헤더 ────────────────────────────────────────────────────────────── */
 .ck-section-header {
-  display: flex; align-items: center; gap: var(--ui-row-gap);
+  display: flex; align-items: center; gap: var(--ui-space-1);
   padding: 5px 4px 3px;
   margin-top: 4px;
   border-radius: var(--ui-radius-sm);
@@ -328,7 +328,7 @@
   background: var(--bg-input, var(--ui-bg-input));
   outline: 1px solid var(--color-focus, var(--ui-accent-primary));
 }
-.todo-pin-popup-actions { display: flex; gap: var(--ui-row-gap); justify-content: flex-end; }
+.todo-pin-popup-actions { display: flex; gap: var(--ui-space-1); justify-content: flex-end; }
 .todo-pin-popup-btn {
   display: inline-flex; align-items: center; justify-content: center;
   width: 24px; height: 24px; padding: 0;
@@ -412,7 +412,7 @@
 #ai-fill-panel-prompt:focus, #ai-fill-panel-image:focus {
   border-color: var(--ui-sel-ai);
 }
-.ai-fill-panel-chips { display: flex; flex-wrap: wrap; gap: var(--ui-row-gap); }
+.ai-fill-panel-chips { display: flex; flex-wrap: wrap; gap: var(--ui-space-1); }
 .ai-fill-panel-chip {
   background: var(--ui-bg-input); border: 1px solid var(--ui-border-strong); color: #ccc;
   border-radius: 12px; padding: 3px 10px; font-size: var(--ui-fs-10);
@@ -454,14 +454,14 @@
   font-size: var(--ui-fs-10); font-weight: var(--ui-fw-semibold); letter-spacing: 0.4px;
 }
 .ai-fill-panel-scope {
-  display: flex; flex-direction: column; gap: var(--ui-row-gap);
+  display: flex; flex-direction: column; gap: var(--ui-space-1);
   padding: 6px 8px;
   background: #232323; border: 1px solid var(--ui-bg-hover); border-radius: var(--ui-radius-md);
 }
 .ai-fill-panel-scope > .ai-fill-panel-mode { font-size: var(--ui-fs-base); color: #ccc; }
-.ai-fill-panel-scope-ids { display: flex; flex-direction: column; gap: var(--ui-row-gap); margin-top: 4px; }
+.ai-fill-panel-scope-ids { display: flex; flex-direction: column; gap: var(--ui-space-1); margin-top: 4px; }
 .ai-fill-panel-scope-ids.hidden { display: none; }
-.ai-fill-panel-id-row { display: flex; gap: var(--ui-row-gap); align-items: center; }
+.ai-fill-panel-id-row { display: flex; gap: var(--ui-space-1); align-items: center; }
 .ai-fill-panel-id-input {
   flex: 1; box-sizing: border-box;
   background: var(--ui-bg-input); border: 1px solid var(--ui-border-strong); color: #eee;
@@ -576,7 +576,7 @@
 .insp-color-item.insp-jump { cursor: pointer; }
 .insp-color-item.insp-jump:hover .insp-color-swatch { outline: 2px solid var(--ui-accent-primary, #2d6fe8); outline-offset: 1px; }
 /* Design System 절 접기 — 라벨을 눌러 각 절을 개별로 접는다(2026-08-28 현빈) */
-.ds-section-label.ds-section-toggle { cursor: pointer; user-select: none; display: flex; align-items: center; gap: var(--ui-row-gap); }
+.ds-section-label.ds-section-toggle { cursor: pointer; user-select: none; display: flex; align-items: center; gap: var(--ui-space-1); }
 .ds-section-label.ds-section-toggle::before {
   content: '▾'; font-size: var(--ui-fs-9); line-height: 1; opacity: 0.7;
   transition: transform 0.12s; transform-origin: center;
@@ -632,7 +632,7 @@
   flex-shrink: 0; font-size: var(--ui-fs-9); font-weight: var(--ui-fw-bold); color: #000;
   background: #f59e0b; border-radius: 7px; padding: 0 5px; line-height: 13px; font-variant-numeric: tabular-nums;
 }
-.smemo-ctrls { display: flex; gap: var(--ui-row-gap); padding: 2px 0 4px; }
+.smemo-ctrls { display: flex; gap: var(--ui-space-1); padding: 2px 0 4px; }
 .smemo-seg { display: inline-flex; border: 1px solid var(--ui-border-mid); border-radius: var(--ui-radius-sm); overflow: hidden; }
 .smemo-seg button {
   background: var(--ui-bg-hover); border: none; border-left: 1px solid var(--ui-border-mid);

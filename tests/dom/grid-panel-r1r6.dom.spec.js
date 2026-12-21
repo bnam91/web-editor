@@ -121,6 +121,24 @@ test('R1 ★56px 고정 라벨에 «반도 못 읽히는» 말이 갇혀 있지 
     'css/editor-props.css 의 .prop-label--auto 나 .prop-hint 로 옮겨라').toEqual([]);
 });
 
+/* ── R1b ── ★기대 바뀜(s0pos P13 R1 고침 · 지디 판 · 탑 261213): 모든 칸 정렬 두 줄 = 짧은 라벨 «Horizontal»·«Vertical»(56px 안 읽힘)
+ *   + 온 이름은 고르개 aria(늘) · title(흐림 아닐 때 · 흐림이면 까닭 title = 셈 밖) «Horizontal align · all cells»·«Vertical align · all cells» — 라벨 줄여도 이름은 잃지 않음 */
+test('R1b ★모든 칸 정렬 = 짧은 라벨 Horizontal·Vertical + 온 이름 title·aria', async ({ page }) => {
+  const errs = await boot(page);
+  const got = await page.evaluate((fx) => {
+    window.__mount(fx, null);
+    const one = (id) => { const s = document.querySelector('#panel-right #' + id); if (!s) return null;
+      const lab = s.closest('.prop-row')?.querySelector('.prop-label'); const off = s.disabled || s.getAttribute('aria-disabled') === 'true' || !!s.closest('[aria-disabled="true"]');
+      return [lab?.textContent.trim() ?? null, off ? '(흐림 · 까닭 title 셈 밖)' : s.getAttribute('title'), s.getAttribute('aria-label')]; };
+    return { h: one('grd-cellall-align'), v: one('grd-cellall-valign') };
+  }, FIX);
+  expect(errs).toEqual([]);
+  expect(got.h, '[전제] #grd-cellall-align 있음(모든 칸)').not.toBeNull();
+  expect(got.v, '[전제] #grd-cellall-valign 있음(모든 칸)').not.toBeNull();
+  expect.soft(got.h, '★가로 = 라벨 «Horizontal» · title·aria 온 이름').toEqual(['Horizontal', got.h[1] === '(흐림 · 까닭 title 셈 밖)' ? got.h[1] : 'Horizontal align · all cells', 'Horizontal align · all cells']);   // 흐린 칸 = title 이 까닭(셈 밖) · 아니면 title = 온 이름
+  expect.soft(got.v, '★세로 = 라벨 «Vertical» · title·aria 온 이름').toEqual(['Vertical', got.v[1] === '(흐림 · 까닭 title 셈 밖)' ? got.v[1] : 'Vertical align · all cells', 'Vertical align · all cells']);   // 흐린 칸 = title 이 까닭(셈 밖) · 아니면 title = 온 이름
+});
+
 /* ── R2 ────────────────────────────────────────────────────────────────────
  * 깨뜨리면 빨개지는 것: _borderSectionHtml 에서 .prop-section-title 을 지우면.
  * 왜 재나 — 그 슬라이더는 «블록의 모든 칸»에 걸리는데, 바로 아래 「칸 꾸미기 · N행 M열」 절은
@@ -143,7 +161,7 @@ test('R2 ★칸 테두리 절이 «범위(모든 칸)»를 말하는 제목을 �
   expect(got.hasSection, '★칸 테두리 슬라이더(#grd-border-w-slider)가 절 안에 없다 — 자가 눈이 멀었다').toBe(true);
   expect(got.title, '★테두리 절에 제목이 없다 — 「모든 칸에 걸린다」가 화면에 한 글자도 없으면 ' +
     '바로 아래 「이 칸에만 적용된다」와 같은 축으로 읽힌다').not.toBeNull();
-  expect(got.title, `★테두리 절 제목이 «범위»를 말하지 않는다 (지금: ${got.title})`).toMatch(/모든/);
+  expect(got.title, `★테두리 절 제목이 «범위»를 말하지 않는다 (지금: ${got.title})`).toMatch(/All cells/);   // ★기대 바뀜(공용 P13 · f4 COMMON-P13-WORDS cd139c32 · 네갭 c36ed65dc): «모든 칸» → «All cells»
 });
 
 /* ── R3 ────────────────────────────────────────────────────────────────────
@@ -208,12 +226,12 @@ test('R4 ★글자 아닌 줄의 요약이 «타이포 수»를 세지 않는다
     return R;
   }, FIX);
   expect(errs).toEqual([]);
-  expect(got.text, '★글자 줄의 요약이 바뀌었다 — 이 고침은 «글자 아닌 줄»만 건드린다').toMatch(/직접 지정 \d+ · 역할 기본 \d+/);
+  expect(got.text, '★글자 줄의 요약이 바뀌었다 — 이 고침은 «글자 아닌 줄»만 건드린다').toMatch(/\d+ overridden · \d+ from role/);   // ★낱말 갈음(#416 CMP19·20 · 077334098) — 뜻 그대로
   expect(got.imageResetDisabled, '★[↺ 기본]이 이미지 줄에서 안 꺼져 있다 — 자가 보는 전제가 무너졌다').toBe(true);
-  expect(got.image, `★이미지 줄 요약이 타이포 수를 센다 (${got.image})`).not.toMatch(/직접 지정|역할 기본/);
-  expect(got.gap, `★갭 줄 요약이 타이포 수를 센다 (${got.gap})`).not.toMatch(/직접 지정|역할 기본/);
-  expect(got.image, '★이미지 줄이라는 말이 요약에 없다').toMatch(/그림 줄/);
-  expect(got.gap, '★갭 줄이라는 말이 요약에 없다').toMatch(/여백 줄/);
+  expect(got.image, `★이미지 줄 요약이 타이포 수를 센다 (${got.image})`).not.toMatch(/overridden|from role/);
+  expect(got.gap, `★갭 줄 요약이 타이포 수를 센다 (${got.gap})`).not.toMatch(/overridden|from role/);
+  expect(got.image, '★이미지 줄이라는 말이 요약에 없다').toMatch(/Image line/);   // ★낱말 갈음(#416 · 077334098)
+  expect(got.gap, '★갭 줄이라는 말이 요약에 없다').toMatch(/Gap line/);   // ★낱말 갈음(#416 · 077334098)
   /* ⚠️«제자리 갱신»(_grdRefreshSummary)은 모듈 밖에서 못 부른다 — export 가 아니다.
      ⛔그래서 여기서 그것을 «부른 척»하지 않는다(안 재고 초록인 문장은 검사가 아니다).
        그 경로는 아래 R4-src 가 «문구 조립 자리가 하나인가»로 대신 못박는다. */
@@ -223,7 +241,7 @@ test('R4-src ★요약 문구가 «한 곳»에서만 온다 (두 벌이면 새�
   const src = fs.readFileSync(path.join(REPO, 'js/props/prop-grid.js'), 'utf8');
   /* 「직접 지정 … 역할 기본」 템플릿 리터럴이 «몇 군데»서 조립되나.
      고치기 전엔 둘이었다 — _grdLineBarHtml 과 _grdRefreshSummary. */
-  const n = (src.match(/직접 지정 \$\{/g) || []).length;
+  const n = (src.match(/\} overridden · \$\{/g) || []).length;   // ★낱말 갈음(#416 · 077334098): 옛 «직접 지정 ${» 조립 → «${n} overridden · ${m} from role» 조립 자리 수
   expect(n, `★요약 문구를 조립하는 자리가 ${n}곳이다 — 한 곳(_grdSummaryText)이어야 한다. ` +
     '두 벌이면 한쪽만 고쳐도 검사가 초록이고, 타이포를 만지는 순간 옛 문구가 돌아온다').toBe(1);
   expect(/function _grdSummaryText\(/.test(src), '★_grdSummaryText 가 없다').toBe(true);

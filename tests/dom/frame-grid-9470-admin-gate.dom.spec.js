@@ -4,13 +4,14 @@
  *   관리자 켬/끔 = window.__admin._forceState({ ok:true, isAdmin:true|false })(C7c block-opacity.dom.spec.js:88 꼴) · 단추 다시 그림 = settings:ready 사건(설계 ⓒ 의 다시 부르는 자리 하나)
  *   ⌘D = 진짜 키 Meta+d(editor.js:3210 keydown → duplicateSelected · 모듈 안 함수라 window 에 없음 — 지혜맥 0a2de03a0 «window.duplicateSelected is not a function» = 시험 탓 고침)
  *   ⌘C/V = window.copySelected / window.pasteClipboard(editor.js:5840-5841 · OS 클립보드 키는 하네스가 못 재 함수 길)
- *   AG1 비admin = 툴바 «그리드(새)»(#fp-newgrid-btn) 안 보임(빨강 기대)
- *   AG2 비admin = addFrameGrid()·addFrameGrid(opts) 둘 다 null · 새 그리드 0 · 이력 길이 그대로 · 거절 토스트 0(빨강 기대)
+ * ★기대 바뀜(현빈 13579 풂 · 지디 261219): 새 그리드 «새로 만드는 입구»(툴바 단추 · addFrameGrid) = 누구나(입구 술어 frameGridEntryOk) → AG1·AG2·AG7 뒤집음 · AG3~AG6 그대로 · 옛→새 변환 메뉴·⌥L(frameGridCreateOk) = 관리자 그대로
+ *   AG1 비admin = 툴바 «그리드(새)»(#fp-newgrid-btn) 보임(13579 풂)
+ *   AG2 비admin = addFrameGrid()·addFrameGrid(opts) 둘 다 새 그리드 id · 새 그리드 +2 · 거절 토스트 0(13579 풂)
  *   AG3 [지킴] admin = 단추 보임 · 진짜 클릭 = 새 그리드 1(9470 그대로)
  *   AG4 [지킴] 비admin 이 있는 새 그리드 베낌 = ⌘D(duplicateSelected) · ⌘C/V(copySelected/pasteClipboard) · A/B 시안(createVariation) · 템플릿 넣기(insertTemplate) → 새 그리드 그대로 늘어남 · 거절 토스트 0
  *   AG5 [지킴] admin 이 만든 저장본을 비admin 으로 열기 = 저장 바이트 같음 · ⌘M(범위 합치기) 됨 · 칸 안 글 편집 됨 · ★M3(⑦ 관리자 문 리뷰 r1 · 대성 261210) 원본 파일 ↔ 열고 저장(관리자/비관리자) · 두 번 열어 고정점
  *   AG6 (리뷰 r1 M4 · 빨강 기대) 2×2 통째 합친 칸 가운데 글 = 클릭 한 겹씩 고름 · 더블클릭 편집(열·행 띠 .fg-gutter 가 클릭 안 먹음) · 비admin
- *   AG7 (리뷰 r1 L2 · 빨강 기대) 계정 바뀜(관리자 → 비관리자) 뒤 __admin.refresh() 답 = 툴바 «그리드(새)» 다시 잼(숨음) · 반대도(보임) · settings:ready 없이
+ *   AG7 계정 바뀜(관리자 → 비관리자 → 관리자) 뒤 __admin.refresh() 답 = 툴바 «그리드(새)» 늘 보임(13579 풂 · 계정 무관)
  * ⛔고정 대기 0 · 인텔 = 문법만 · 판은 자물쇠(대성) */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
@@ -74,18 +75,19 @@ async function editText(page, id, text, label) {
 }
 const pickHost = (page, id) => page.evaluate((id) => { const h = document.getElementById(id); window.deselectAll(); h.closest('.section-block')?.classList.add('selected'); h.classList.add('selected'); window._activeFrame = h; }, id);
 
-test('AG1 비admin = 툴바 «그리드(새)» 안 보임', async ({ page }) => {
+test('AG1 비admin = 툴바 «그리드(새)» 보임(13579 풂)', async ({ page }) => {
   const s = await boot(page, false);
   const st = await page.evaluate(() => { const b = document.getElementById('fp-newgrid-btn'); return { have: !!b, vis: !!b && b.getClientRects().length > 0 && getComputedStyle(b).visibility !== 'hidden' }; });
-  expect(st, 'AG1 비admin 툴바 새 그리드 단추').toEqual({ have: st.have, vis: false });
+  expect(st, 'AG1 비admin 툴바 새 그리드 단추').toEqual({ have: true, vis: true });
   expect(s.errs).toEqual([]);
 });
-test('AG2 비admin = addFrameGrid() · addFrameGrid(opts) 둘 다 null · 새 그리드 0 · 이력 그대로 · 거절 토스트 0', async ({ page }) => {
+test('AG2 비admin = addFrameGrid() · addFrameGrid(opts) 둘 다 새 그리드 · +2 · 거절 토스트 0(13579 풂)', async ({ page }) => {
   const s = await boot(page, false); await spyToast(page);
   const g0 = await grids(page), h0 = await histLen(page);
   const r = await page.evaluate((sec) => { const S = document.getElementById(sec); window.deselectAll(); window.selectSection(S); window._activeFrame = null;
     const a = window.addFrameGrid(); window.deselectAll(); window.selectSection(S); const b = window.addFrameGrid({ cols: 2, rows: 1 }); return { a: a ?? null, b: b ?? null }; }, s.sec);
-  expect({ ...r, grids: await grids(page), hist: await histLen(page), toast: (await toasts(page)).filter((t) => NG_TOAST.test(t)) }, 'AG2 비admin 새로 만들기 0').toEqual({ a: null, b: null, grids: g0, hist: h0, toast: [] });
+  void h0;   // 13579 풂 — 만들기가 이력을 남기는 몫은 AG3(관리자 길)과 같음 · 여기선 안 셈
+  expect({ a: typeof r.a === 'string' && !!r.a, b: typeof r.b === 'string' && !!r.b, grids: await grids(page), toast: (await toasts(page)).filter((t) => NG_TOAST.test(t)) }, 'AG2 비admin 새로 만들기 됨').toEqual({ a: true, b: true, grids: g0 + 2, toast: [] });
   expect(s.errs).toEqual([]);
 });
 test('AG3 [지킴] admin = 툴바 단추 보임 · 진짜 클릭 = 새 그리드 1', async ({ page }) => {
@@ -184,7 +186,7 @@ test('AG6 2×2 통째 합친 칸 가운데 글 = 고름·편집 됨(열·행 띠
   expect(await editText(page, id, '합친 칸 고침', '비admin 합친 칸'), 'AG6 합친 칸 가운데 글 편집 됨').toBe('합친 칸 고침');
   expect(s.errs).toEqual([]);
 });
-test('AG7 계정 바뀜 뒤 __admin.refresh() 답 = 툴바 «그리드(새)» 다시 잼(관리자→비관리자 숨음 · 비관리자→관리자 보임)', async ({ page }) => {
+test('AG7 계정 바뀜 뒤 __admin.refresh() 답 = 툴바 «그리드(새)» 늘 보임(13579 풂)', async ({ page }) => {
   const s = await boot(page, true);
   const vis = () => page.evaluate(() => { const b = document.getElementById('fp-newgrid-btn'); return !!b && b.getClientRects().length > 0 && getComputedStyle(b).visibility !== 'hidden'; });
   expect(await vis(), '[전제] 관리자 = 단추 보임').toBe(true);
@@ -193,6 +195,6 @@ test('AG7 계정 바뀜 뒤 __admin.refresh() 답 = 툴바 «그리드(새)» �
   const off = await vis();
   await page.evaluate(async () => { window.__admin._forceState({ ok: true, isAdmin: true }); await window.__admin.refresh(); }); await frames2(page);
   const on = await vis();
-  expect({ off, on }, 'AG7 refresh 답 뒤 문 다시 잼').toEqual({ off: false, on: true });
+  expect({ off, on }, 'AG7 refresh 답 뒤 문 다시 잼').toEqual({ off: true, on: true });
   expect(s.errs).toEqual([]);
 });

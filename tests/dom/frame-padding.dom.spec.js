@@ -51,7 +51,7 @@ test('A1 ★패널에 「좌우 패딩」 줄이 있고 섹션 줄과 같은 꼴
              sliders: !!document.getElementById('ss-padx-slider') || !!document.getElementById('ss-pady-slider'),
              rowH: Math.round(document.getElementById('ss-padx-num')?.closest('.prop-icon-input')?.getBoundingClientRect().height || 0) };
   });
-  expect(r).toEqual({ label: 'Padding', same: true, fields: ['layout-pad-x', 'layout-pad-y'], sliders: false, rowH: 24 });
+  expect(r).toEqual({ label: '', same: true, fields: ['layout-pad-x', 'layout-pad-y'], sliders: false, rowH: 24 });   /* ★기대 바뀜(S1 덧 · KNOWN:20 · 지디 «Padding 라벨 혼자 줄 걷음»): 패딩 칸 위 보이는 라벨 «Padding» 걷음 · 이름 = input aria «Padding» */
 });
 
 test('A2 ★스택 프레임: 좌우 패딩 40 → 자식(왼쪽 정렬)이 여백만큼 안쪽, 가운데 정렬은 안쪽 상자 기준', async ({ page }) => {

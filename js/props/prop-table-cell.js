@@ -56,20 +56,20 @@ export function showTableCellProperties(block, tds) {
   renderPanel(block, {
     header: blockHeaderHTML({
       icon: `          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#888" stroke-width="1.3"><rect x="1" y="1" width="10" height="10" rx="1"/><rect x="4" y="4" width="4" height="4"/></svg>`,
-      name: `${block.dataset.layerName || 'Table'} · 칸 ${tds.length}개`,
-      crumb: `행 ${pos.r0 + 1}–${pos.r1 + 1} · 열 ${pos.c0 + 1}–${pos.c1 + 1} · Esc = 블럭`,
+      name: `${block.dataset.layerName || 'Table'} · ${tds.length} cell${tds.length === 1 ? '' : 's'}`,
+      crumb: `Rows ${pos.r0 + 1}–${pos.r1 + 1} · Columns ${pos.c0 + 1}–${pos.c1 + 1} · Esc = block`,
       id: block.id,
     }),
     sections: [
       sec('layout', `
-      <div class="prop-row"><span class="prop-label">가로 정렬</span>
-        <div class="prop-align-group" id="tblc-halign-group">${hBtn('left', '왼쪽 정렬')}${hBtn('center', '가운데 정렬')}${hBtn('right', '오른쪽 정렬')}</div></div>
-      <div class="prop-row"><span class="prop-label">세로 정렬</span>
-        <div class="prop-align-group" id="tblc-valign-group">${vBtn('top', '위쪽 정렬')}${vBtn('middle', '가운데 정렬 (수직)')}${vBtn('bottom', '아래쪽 정렬')}</div></div>`),
+      <div class="prop-row"><span class="prop-label" title="Horizontal align">Horizontal</span>
+        <div class="prop-align-group" id="tblc-halign-group">${hBtn('left', 'Align left')}${hBtn('center', 'Align center')}${hBtn('right', 'Align right')}</div></div>
+      <div class="prop-row"><span class="prop-label" title="Vertical align">Vertical</span>
+        <div class="prop-align-group" id="tblc-valign-group">${vBtn('top', 'Align top')}${vBtn('middle', 'Align middle')}${vBtn('bottom', 'Align bottom')}</div></div>`),
       sec('fill', `${buildFillSectionHtml({ p: P, colorHex: fg || '#000000', alpha: 100, colorHexVal: fg ? fg.slice(1).toUpperCase() : '', mix, bare: true })}
-      <div class="prop-color-row" title="칸 배경"><span class="prop-label">칸 배경</span>
-        ${colorFieldHTML({ idPrefix: 'tblc-bg', hex: bgSet || '#ffffff', placeholder: bgSet === null ? 'Mix' : (bgSet ? '' : '없음') })}
-        <button type="button" class="prop-icon-btn" id="tblc-bg-clear" title="칸 배경 지우기" aria-label="칸 배경 지우기">−</button></div>`, _fd),
+      <div class="prop-color-row" title="Cell fill"><span class="prop-label">Cell fill</span>
+        ${colorFieldHTML({ idPrefix: 'tblc-bg', hex: bgSet || '#ffffff', placeholder: bgSet === null ? 'Mix' : (bgSet ? '' : 'None') })}
+        <button type="button" class="prop-icon-btn" id="tblc-bg-clear" title="Clear" aria-label="Clear cell fill">−</button></div>`, _fd),
       /* 13320 C7(현빈 · 지디) — 표준 Stroke = 공용 strokeSectionHTML(쓰는 칸 = 굵기만 · 색·위치 없음) · id tblc-bd-number·키 --tc-bd·배선 무변 · 옛 슬라이더 = 표준 꼴 숫자칸만(std128 «슬라이더 0» · 탑 판정) → 걷음 */
       sec('stroke', strokeSectionHTML({ prefix: 'tblc-bd', noColor: true, noAlign: true, width: bdSet ?? 0, maxWidth: 12, widthId: 'tblc-bd-number', mixed: bdSet === null }), _fd),
       sec('typography', buildTypographySectionHtml({
@@ -77,10 +77,10 @@ export function showTableCellProperties(block, tds) {
         lh: lhRaw ? parseFloat(lhRaw) : '', ls: lsRaw ? parseFloat(lsRaw) : '', sizeMin: 8, sizeMax: 200, showHighlight: false, mix, bare: true,
       }), _fd),
       sec('special', `
-      <button type="button" class="prop-btn-full" id="tblc-img-add">${hasImg ? '그림 바꾸기…' : '그림 넣기…'}</button>
-      <div class="prop-row">${checkHTML({ id: 'tblc-img-round', label: '원형 그림', checked: hasImg && tds.every((t) => t.querySelector(':scope > .tbl-img-cell.tbl-img-round')), blockedWhy: hasImg ? '' : '그림이 있는 칸에서만' })}</div>
-      <button type="button" class="prop-btn-full" id="tblc-img-del"${hasImg ? '' : ' disabled'}>그림 빼기</button>
-      <button type="button" class="prop-btn-full" id="tblc-merge">${merged ? '병합 풀기 (⌘M)' : '칸 합치기 (⌘M)'}</button>`, { title: 'Cell' }),
+      <button type="button" class="prop-btn-full" id="tblc-img-add">${hasImg ? 'Replace image' : 'Choose image'}</button>
+      <div class="prop-row">${checkHTML({ id: 'tblc-img-round', label: 'Circle image', checked: hasImg && tds.every((t) => t.querySelector(':scope > .tbl-img-cell.tbl-img-round')), blockedWhy: hasImg ? '' : 'Only for cells with an image' })}</div>
+      <button type="button" class="prop-btn-full" id="tblc-img-del"${hasImg ? '' : ' disabled'}>Remove image</button>
+      <button type="button" class="prop-btn-full" id="tblc-merge">${merged ? 'Unmerge cells (⌘M)' : 'Merge cells (⌘M)'}</button>`, { title: 'Cell' }),
     ],
   });
   if (window.setRpIdBadge) window.setRpIdBadge(block.id || null);

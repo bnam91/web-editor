@@ -171,10 +171,10 @@ test('R8 아치 반지름 49 + 안쪽 뒤집기 — 윗변 겹침 수 · 안내 
   if (process.env.SHOT_LINER) await page.locator('#lnL').screenshot({ path: process.env.SHOT_LINER });
   console.log(`[R8 겹침 수] 반지름 49 · 글자 ${flip.fs}px · 윗변 겹침 합 — 바로 ${plain.sum}px · 뒤집기 ${flip.sum}px (글자 ${flip.n})`);
   expect(flip.sum <= 5, `★뒤집기 윗변 겹침 ${flip.sum}px(바로 ${plain.sum}px)`).toBe(true);   // ★기대 바뀜(미카사 재채점 261122 (나)): 95 → 5 — 뒤집기 자간 보탬으로 0.1px(CTL liner-flip-spacing 79px · 겹침 셈은 잉크 폭 기준으로 고침)
-  expect(await page.evaluate(() => { const h = document.getElementById('lnr-radius-hint'); return [h?.hidden, h?.querySelector('.lnr-hint-auto')?.hidden, /반원/.test(h?.textContent || '')]; }), '아치(반지름 모드) = 반원·한 바퀴 수만 · «비우면 글 길이 기준» 숨김').toEqual([false, true, true]);   // ★기대 바뀜(미카사 재채점 261122 (가)): 반지름 칸 안내에 «반원/한 바퀴» 수 — 반지름 모드 아치에도 뜬다 · 둥글게 전용 문장은 여전히 숨김
+  expect(await page.evaluate(() => { const h = document.getElementById('lnr-radius-hint'); return [h?.hidden, !!h?.querySelector('.lnr-hint-auto'), /half circle/.test(h?.textContent || '')]; }), '아치(반지름 모드) = half circle·full circle 수만 · «비우면» 줄 0(뜻 = 반지름 칸 title)').toEqual([false, false, true]);   /* ★기대 바뀜(s0pos 11f171aca · 지디 판 261214 · LABEL-DISAMBIG TV13) — 안내 = «Now ≈ N° · half circle ≈ A · full circle ≈ B» · .lnr-hint-auto 줄 걷음 */   // ★기대 바뀜(미카사 재채점 261122 (가)): 반지름 칸 안내에 «반원/한 바퀴» 수 — 반지름 모드 아치에도 뜬다 · 둥글게 전용 문장은 여전히 숨김
   await page.selectOption('#lnr-preset', 'round'); await raf(page);
-  await expect(page.locator('#lnr-radius-hint'), '둥글게 = «글 길이 기준» 안내').toBeVisible();
-  await expect(page.locator('#lnr-radius-hint')).toContainText('글 길이 기준');
+  await expect(page.locator('#lnr-radius-hint'), '둥글게 = 안내 보임').toBeVisible();
+  await expect(page.locator('#lnr-radius'), '둥글게 = «비우면 글 길이 기준» 뜻 = 반지름 칸 title «Empty = fits text»').toHaveAttribute('title', 'Empty = fits text');   /* ★기대 바뀜(s0pos 11f171aca · 지디 판 261214 · LABEL-DISAMBIG TV13) — «글 길이 기준» 글 → 칸 title */
   expect(errs).toEqual([]);
 });
 
@@ -198,6 +198,6 @@ test('R9 뒤집기 + 반지름 27→49 — 꼴이 반지름을 따른다 · 윗�
   expect(f27.turn / f49.turn > 1.5, `★(다) 뒤집기에서 반지름 27→49 가 꼴을 바꾼다(49/27=1.81) ${t(f27)}° → ${t(f49)}°`).toBe(true);
   expect(Math.abs(f27.turn / p27.turn - 1) < 0.15 && Math.abs(f49.turn / p49.turn - 1) < 0.15, `★뒤집기는 돈 각을 안 바꾼다(안쪽만 향함) r27 ${t(p27)}→${t(f27)} · r49 ${t(p49)}→${t(f49)}`).toBe(true);
   expect(o27.sum <= 2 && o49.sum <= 2, `★(나) 뒤집기 윗변 안 맞닿음 r27 ${o27.sum}px · r49 ${o49.sum}px`).toBe(true);
-  expect(!!h27 && /반원/.test(h27) && /한 바퀴/.test(h27) && h27 !== h49, `★(가) 안내에 반원·한 바퀴 수 · 반지름 따라 바뀜 «${h27}» «${h49}»`).toBe(true);
+  expect(!!h27 && /half circle/.test(h27) && /full circle/.test(h27) && h27 !== h49, `★(가) 안내에 half circle·full circle 수 · 반지름 따라 바뀜 «${h27}» «${h49}»`).toBe(true);   /* ★기대 바뀜(s0pos 11f171aca · 지디 판 261214 · LABEL-DISAMBIG TV13) — 반원·한 바퀴 → half circle·full circle */
   expect(errs).toEqual([]);
 });

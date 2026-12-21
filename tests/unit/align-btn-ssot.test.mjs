@@ -281,7 +281,7 @@ const OBJ_CALLS = 42;   // 42 = 45 − C7 ③ 에셋 흐름 정렬 제 단추 3(
 
 /* ★이름 «여섯». 이 벌을 고른 이유는 다수결이 아니라 «애매함이 없어서»다 —
  *   전에는 「중앙 정렬」이 파일마다 가로/세로로 갈렸다. (수평)·(수직)이 그걸 없앤다. */
-const OBJ_NAMES = ['왼쪽 정렬', '가운데 정렬 (수평)', '오른쪽 정렬', '위쪽 정렬', '가운데 정렬 (수직)', '아래쪽 정렬'];
+const OBJ_NAMES = ['Align left', 'Align center', 'Align right', 'Align top', 'Align middle', 'Align bottom'];   // ★기대 바뀜(공용 P13 · f4 COMMON-P13-WORDS ⑧ «위쪽 정렬 → Align top» 등 · 한 벌 그대로 영어로 · 집합 완전 일치 단언 그대로)
 
 /* ★「이 리터럴 버튼이 정렬 버튼인가」의 판정 —
  *   .prop-align-btn 은 정렬 전용이 아니다(모양·회전·플립도 쓴다). 그래서 클래스로는 못 가른다.
@@ -352,7 +352,7 @@ test('C3 ★이름이 «정확히» 그 6개다 — 집합 완전 일치 (여분
 const TEXT_ALIGN_KEPT = [
   ['js/props/prop-iconify.js', ['좌측 정렬', '중앙 정렬', '우측 정렬']],
   ['js/props/prop-chat.js',    ['좌측 정렬', '우측 정렬']],
-  ['js/props/prop-sticker.js', ['왼쪽', '가운데', '오른쪽']],
+  ['js/props/prop-sticker.js', ['Align left', 'Align center', 'Align right']],   // ★기대 바뀜(s0pos 741b78aa1 SP · 스티커 낱말 영어 · 지디 15:1x · 단언 수 같음)
 ];
 
 test('C4 ★텍스트정렬 이름은 «안 건드렸다»', () => {

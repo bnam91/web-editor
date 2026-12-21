@@ -334,6 +334,7 @@ body.scratch-yield-drag .scratch-resize-sel { display: none; }
   display: flex;
   flex-direction: column;
   gap: 20px;
+  padding-block: var(--page-pady);   /* 197번 — Page 상하 패딩 = 첫 섹션 위·끝 섹션 아래 바깥 여백(미리보기 preview.js 와 같은 뜻) */
 }
 
 /* ═══════════════════════════════════
@@ -565,7 +566,8 @@ body.gdt-grid-on .section-inner {
      js/props/prop-page.js applyPadHintColor 가 documentElement 인라인으로 ★덮는다(인라인 > :root). */
 body.gdt-pad-on .section-inner { position: relative; }
 body.gdt-pad-on .section-inner::before,
-body.gdt-pad-on .frame-block:not(.has-bg-opacity)[style*="--gdt-pad-l"]::before {
+body.gdt-pad-on .frame-block:not(.has-bg-opacity)[style*="--gdt-pad-l"]::before,
+body.gdt-pad-on .table-block[style*="--gdt-pad-l"]::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -617,6 +619,8 @@ body.gdt-pad-on .frame-block:not(.has-bg-opacity)[style*="--gdt-pad-l"]::before 
      js/io/capture-safety.js withGuideOff 가 이미 «같이» 끈다(새 가드를 만들지 마라).
    ═══════════════════════════════════════════════════════════ */
 /* 13249 ③ — 프레임(새 그리드 칸·블럭 배경 감싼 틀) 상하 패딩 띠 · 좌우 규칙과 같은 ::before 에 위·아래 테두리만 더함(둘 다 만지면 네 변 한 상자) */
+body.gdt-pad-on #canvas[style*="--gdt-pad-t"] { position: relative; }   /* 197번 — Page 상하 패딩 띠(캔버스 위·아래 바깥 여백 · _showPadTHint 가 canvas 에 박음) = 아래 프레임 상하 규칙 한 벌 */
+body.gdt-pad-on #canvas[style*="--gdt-pad-t"]::before,
 body.gdt-pad-on .frame-block:not(.has-bg-opacity)[style*="--gdt-pad-t"]::before {
   content: ''; position: absolute; inset: 0; box-sizing: border-box; pointer-events: none; z-index: 1;
   border-top: var(--gdt-pad-t) solid var(--gdt-padhint-color);

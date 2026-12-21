@@ -3,7 +3,7 @@
  * 원칙: 텍스트 블럭(text-h1) 패널 부품을 다른 패널이 그대로 쓴다. 항목 = F1 · F3 · A1 · A2 · A3 · A4 · A6 · B1 · B3 · B4 · R1 · R2 · P1 · P2 · P3 · P4.
  * 양성대조(CTL): _patches/1120b-<항목>-CTL.patch 를 적용하면 그 항목 시험이 빨강(제품 변경만 되돌린다).
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js panel-1120b --workers=2 */
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('@playwright/test');   const { installDimField } = require('./_dim-field.js'); test.beforeEach(async ({ page }) => { await installDimField(page); });   // S1 ④ 흐림 읽기 한 벌(지디 조건 ③ · 줄 번호 안 밀게 한 줄)
 const { bootApp } = require('./_root-harness.js');
 
 /* 빈 섹션 하나 + 고른 상태 — kind 별로 블럭을 넣고 그 패널을 연다. window.__b = 그 블럭 */
@@ -113,7 +113,7 @@ test('A6 Asset — 배경 「초기화」(#asset-bg-clear) 없음 · 배경색 �
 test('B1 Bubble — 힌트 «줄 없음 — 줄을 더하면…» · #txt-pv-bubble-hint 없음(상하패딩 칸은 막힘 그대로)', async ({ page }) => {
   const errs = await open(page, 'bubble');
   const r = await page.evaluate(() => ({ hint: !!document.getElementById('txt-pv-bubble-hint'),
-    lineHint: /줄 없음 — 줄을 더하면/.test(document.querySelector('#panel-right').textContent), pvDisabled: document.getElementById('txt-pv-number')?.disabled }));
+    lineHint: /줄 없음 — 줄을 더하면/.test(document.querySelector('#panel-right').textContent), pvDisabled: window.__dimState(document.getElementById('txt-pv-number')) }));   /* ★기대 바뀜(S1 덧 · DISABLED-TEXT-INPUT-TO-ARIA-01): 흐린 숫자 칸 = readonly + aria-disabled → _dim-field.js __dimState(true = 그 칸 꼴대로 흐림) */
   expect(r).toEqual({ hint: false, lineHint: false, pvDisabled: true });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
@@ -206,7 +206,7 @@ test('A5 Asset — «체커 어둡게» = 「내용 자르기」와 같은 토�
     t.click(); const off = window.__b.dataset.checkerTone ?? null; const pOff = t.getAttribute('aria-pressed');
     return { form, radios: document.querySelectorAll('#panel-right input[name="asset-checker-tone"]').length, on, off, pOn, pOff };
   });
-  expect(r).toEqual({ form: 'BUTTON:체커', radios: 0, on: 'dark', off: null, pOn: 'true', pOff: 'false' });
+  expect(r).toEqual({ form: 'BUTTON:Checker', radios: 0, on: 'dark', off: null, pOn: 'true', pOff: 'false' });   // #343 기대 갈음(지디 · 탑 261216): 라벨 영어 = 6def9519a(S1-add 지디 판정 · 패널 라벨 영어) · 뜻 무변(켬 dark · 끔 키 없음)
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 

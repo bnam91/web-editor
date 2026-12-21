@@ -232,7 +232,7 @@ test('S6b table — 머리 없음 · 선 토글 넷 = 슬롯 · 굵기 = 외곽�
   const errs = await bootApp(page);
   const id = await openNew(page, 'window.addTableBlock()', '.table-block', 'showTableProperties');
   await page.waitForSelector('#tbl-outerw-number', { state: 'attached' });
-  const r = await page.evaluate(() => ({ head: !!document.getElementById('tbl-stroke-on'), toggles: [...document.querySelectorAll('#panel-right [data-slot-kind="edge-select"] .ui-edge-btn')].length === 10 ? [true, true, true, true] : [false]   /* ★기대 바뀜(단계 4 · 시안 12): 옛 토글 넷 → edge-select 단추 10(묶음 4 + 변 6) */, align: [document.getElementById('tbl-stroke-align').value, document.getElementById('tbl-stroke-align').getAttribute('aria-disabled')] }));
+  const r = await page.evaluate(() => ({ head: !!document.getElementById('tbl-stroke-on'), toggles: [...document.querySelectorAll('#panel-right [data-slot-kind="edge-select"] .ui-edge-btn')].length === 11 ? [true, true, true, true] : [false]   /* ★기대 바뀜(#210 T1-15360-7-2 jihye 10e394c97 · 표 «위·아래만» 프리셋 outer-y 덧 = edge-select 단추 10 → 11) */   /* ★기대 바뀜(단계 4 · 시안 12): 옛 토글 넷 → edge-select 단추 10(묶음 4 + 변 6) */, align: [document.getElementById('tbl-stroke-align').value, document.getElementById('tbl-stroke-align').getAttribute('aria-disabled')] }));
   await fillChange(page, '#tbl-outerw-number', '4');
   const w4 = await page.evaluate((id) => [document.getElementById(id).dataset.outerWidth, document.getElementById(id).style.getPropertyValue('--tbl-outer-w')], id);
   await fillChange(page, '#tbl-outerw-number', '0');
@@ -264,7 +264,7 @@ test('S7a frame — ⫶ 열면 스타일 = 실선·점선·점(값 그대로) ·
   await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z');
   const sU = await page.evaluate((id) => document.getElementById(id).dataset.borderStyle, id);
   console.log('[S7a 실측]', JSON.stringify({ p0, p1, f, s1, p2, p3, sU }));
-  expect(p0, '★⫶ 단추 aria · 처음 닫힘').toEqual({ btn: ['dialog', 'false'], open: false, role: 'dialog', label: 'Stroke 설정' });
+  expect(p0, '★⫶ 단추 aria · 처음 닫힘').toEqual({ btn: ['dialog', 'false'], open: false, role: 'dialog', label: 'Stroke settings' });   /* ★기대 바뀜(S1 덧 · 지디 XREVIEW-QA-S1) */
   expect([p1.open, p1.btn[1]], '★⫶ = 열림 · aria-expanded').toEqual([true, 'true']);
   expect(f, '★스타일 = 옛 id · 실선·점선·점 · 수치·끝·꼭짓점 = 막힘(CSS 까닭)').toEqual({ selId: 'ss-border-style', opts: ['solid', 'dashed', 'dotted'], dis: Array(5).fill('이 블럭은 아직 점선 길이를 못 그려요') });
   expect(s1, '★점 = 옛 키 dotted · CSS dotted · 점선 칸 보임').toEqual({ key: 'dotted', css: 'dotted', dashRows: [false, false, false] });

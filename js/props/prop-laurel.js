@@ -44,12 +44,12 @@ function _cellInnerHtml(cell, cellIdx) {
   /* ★1013t1B2 C2 — 칸 카드의 Lines 묶음(줄 카드·↑·×·「+ 줄 추가」)을 걷었다. 줄은 캔버스에서 칸/줄을 고르면 헤더 아래에 뜨는
      공용 줄 절(line-host lnAugmentLaurelPanel — 그리드·버블·챗·비교와 같은 함수·같은 id)로 더하고 고친다. 잎 설정은 여기 남는다(결정 B2-7). */
   return `
-    ${_cellNum(cellIdx, 'gap', '잎 간격', gap, 0, 2000)}
-    ${_cellNum(cellIdx, 'height', '잎 크기', height, 20, 600)}
+    ${_cellNum(cellIdx, 'gap', 'Leaf gap', gap, 0, 2000)}
+    ${_cellNum(cellIdx, 'height', 'Leaf size', height, 20, 600)}
     <div class="prop-row">
-      <span class="prop-label">잎 채움</span>
+      <span class="prop-label">Leaf fill</span>
       <select class="prop-select lrl-cell-fill" data-cell="${cellIdx}">
-        <option value="solid"          ${(cell.leafFill || 'solid') === 'solid'          ? 'selected' : ''}>Solid · 단색</option>
+        <option value="solid"          ${(cell.leafFill || 'solid') === 'solid'          ? 'selected' : ''}>Solid</option>
         <optgroup label="Classic">
           <option value="gold"         ${cell.leafFill === 'gold'         ? 'selected' : ''}>Gold</option>
           <option value="silver"       ${cell.leafFill === 'silver'       ? 'selected' : ''}>Silver</option>
@@ -63,17 +63,17 @@ function _cellInnerHtml(cell, cellIdx) {
           <option value="appleMidnight"  ${cell.leafFill === 'appleMidnight'  ? 'selected' : ''}>Midnight</option>
           <option value="appleStarlight" ${cell.leafFill === 'appleStarlight' ? 'selected' : ''}>Starlight</option>
         </optgroup>
-        <optgroup label="Multi-stop · 광택">
+        <optgroup label="Multi-stop · Gloss">
           <option value="polishedGold"  ${cell.leafFill === 'polishedGold'  ? 'selected' : ''}>Polished Gold</option>
           <option value="mirrorSilver"  ${cell.leafFill === 'mirrorSilver'  ? 'selected' : ''}>Mirror Silver</option>
           <option value="champagne"     ${cell.leafFill === 'champagne'     ? 'selected' : ''}>Champagne Sparkle</option>
           <option value="emeraldMetal"  ${cell.leafFill === 'emeraldMetal'  ? 'selected' : ''}>Emerald Metal</option>
-          <option value="iridescent"    ${cell.leafFill === 'iridescent'    ? 'selected' : ''}>Iridescent · 홀로</option>
+          <option value="iridescent"    ${cell.leafFill === 'iridescent'    ? 'selected' : ''}>Iridescent</option>
         </optgroup>
       </select>
     </div>
     <div class="prop-color-row" data-solid-only style="${(cell.leafFill && cell.leafFill !== 'solid') ? 'opacity:0.4;pointer-events:none;' : ''}">
-      <span class="prop-label">잎 색상</span>
+      <span class="prop-label">Leaf color</span>
       ${colorFieldHTML({ idPrefix: `lrl-cell-leaf-${cellIdx}`, hex: _gradOf(leafColor) ? '#1a1a1a' : leafColor, alpha: leafAlpha, gradientCss: _gradOf(leafColor) })}
     </div>`;
 }
@@ -117,6 +117,7 @@ export function showLaurelProperties(block) {
      「일괄」 값은 그 속성의 절(간격=Layout · 잎 크기=Size · 잎 채움/색=Fill)에, 칸 카드(per-cell)는 Content 한 절 안(§3-2 반복 항목). */
   const _f6 = compTabInScope(block), _fd = _f6 ? { fold: 'open' } : {};   // ⑥ F6-c — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 부위 색 = Component) · 끔 = 옛 바이트
   renderPanel(block, {
+    panel: 'padBeforeLayout',
     header: blockHeaderHTML({
       icon: `          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#888" stroke-width="1.3">
             <path d="M3 10c0-3 0-6 3-8M9 10c0-3 0-6-3-8" stroke-linecap="round"/>
@@ -133,29 +134,29 @@ export function showLaurelProperties(block) {
 `),
       /* ★표준 Layout(C2) — 옛 슬라이더 lrl-all-height 걷음 · 숫자 칸 id·범위 무변(잎 크기 · 모든 칸 일괄) */
       /*   이름표 = «일괄 크기·일괄 간격»(현빈 ⓑ 261117 RP-LAUREL-SCOPE-LABEL-TRUNCATED-01 · 56px 안 잘림) · 전문 = 줄 title */
-      sec('size', `<div data-scope="all" title="잎 크기 · 모든 칸(일괄)">${layoutSlotNumberHTML({ id: 'lrl-all-height-num', label: '일괄 크기', min: 20, max: 600, value: parseInt(cells[0]?.height) > 0 ? parseInt(cells[0].height) : 140 })}</div>`),
+      sec('size', `<div data-scope="all" title="잎 크기 · 모든 칸(일괄)">${layoutSlotNumberHTML({ id: 'lrl-all-height-num', label: 'All sizes', min: 20, max: 600, value: parseInt(cells[0]?.height) > 0 ? parseInt(cells[0].height) : 140 })}</div>`),
       sec('appearance', appearanceSectionHTML({ prefix: 'lrl', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: _f6 }), { ..._fd, headTools: appearanceHeadToolsHTML({ prefix: 'lrl' }) }),   // ★표준 Appearance A4(C2) — Opacity 만
       sec('layout', `
       <div class="grid-picker" id="lrl-grid-picker"></div>
       <div class="grid-picker-label" id="lrl-grid-picker-label">${cols} × ${rows}</div>
       <!-- ★표준 Layout(C2) — 옛 슬라이더 lrl-all-gap · lrl-grid-col-gap · lrl-grid-row-gap 걷음 · 숫자 칸 id·범위 무변 · 셀 간격 칸은 열/줄이 둘 이상일 때만(옛과 같음) -->
-      <div data-scope="all" title="잎 간격 · 모든 칸(일괄)">${layoutSlotNumberHTML({ id: 'lrl-all-gap-num', label: '일괄 간격', value: cells[0]?.gap ?? 24, max: 2000 })}</div>
+      <div data-scope="all" title="잎 간격 · 모든 칸(일괄)">${layoutSlotNumberHTML({ id: 'lrl-all-gap-num', label: 'All gaps', value: cells[0]?.gap ?? 24, max: 2000 })}</div>
       ${cols > 1 || rows > 1 ? layoutGapSlotHTML({ label: 'Cell gap', max: 400,
         xId: cols > 1 ? 'lrl-grid-col-gap-num' : null, x: gridNumOr(parseInt(block.dataset.gridColGap), 32),
         yId: rows > 1 ? 'lrl-grid-row-gap-num' : null, y: gridNumOr(parseInt(block.dataset.gridRowGap), 24) }) : ''}
 `),
       sec('padding', _lrlCanFB ? layoutPadExcludeClipHTML({ exclude: { id: 'lrl-fullbleed-toggle', checked: block.dataset.fullBleed === 'true' } }) : ''),   // C8 A(13320) — 패딩 제외 = 공용 체크 줄(id·키·배선 무변)
       sec('fill', `
-      <div data-scope="all" title="잎 색상 · 모든 칸(일괄)"><span class="prop-label" title="잎 색상 · 모든 칸(일괄)">일괄 색상</span>${fillSectionHTML({ prefix: 'lrl-fill', removeWhy: '잎이 안 보이게 되는 길이라 지금은 못 지워요',
+      <div data-scope="all" title="잎 색상 · 모든 칸(일괄)"><span class="prop-label" title="잎 색상 · 모든 칸(일괄)">All colors</span>${fillSectionHTML({ prefix: 'lrl-fill', removeWhy: '잎이 안 보이게 되는 길이라 지금은 못 지워요',
         /* 단색일 때만 = 색 칸만 흐림(data-solid-only) — 프리셋 슬롯은 안 흐린다(단색으로 되돌아오는 길) */
         colorHtml: colorFieldHTML({ idPrefix: 'lrl-all-leaf', hex: _gradOf(cells[0]?.leafColor) ? '#1a1a1a' : (cells[0]?.leafColor || '#1a1a1a'), alpha: parseAlphaFromColor(cells[0]?.leafColor || '#1a1a1a'), gradientCss: _gradOf(cells[0]?.leafColor) })
           .replace('<div class="prop-color-field">', `<div class="prop-color-field" data-solid-only style="${(cells[0]?.leafFill && cells[0].leafFill !== 'solid') ? 'opacity:0.4;pointer-events:none;' : ''}">`),
         slotsBelow: `
       <div class="ui-fill-slot" data-slot="below" data-slot-kind="leaf-fill-preset">
       <div class="prop-row" data-scope="all">
-        <span class="prop-label" title="잎 채움 · 모든 칸(일괄)">일괄 채움</span>
+        <span class="prop-label" title="잎 채움 · 모든 칸(일괄)">All fills</span>
         <select class="prop-select" id="lrl-all-fill">
-          <option value="solid"          ${(cells[0]?.leafFill || 'solid') === 'solid' ? 'selected' : ''}>Solid · 단색</option>
+          <option value="solid"          ${(cells[0]?.leafFill || 'solid') === 'solid' ? 'selected' : ''}>Solid</option>
           <optgroup label="Classic">
             <option value="gold"         ${cells[0]?.leafFill === 'gold'         ? 'selected' : ''}>Gold</option>
             <option value="silver"       ${cells[0]?.leafFill === 'silver'       ? 'selected' : ''}>Silver</option>
@@ -169,12 +170,12 @@ export function showLaurelProperties(block) {
             <option value="appleMidnight"  ${cells[0]?.leafFill === 'appleMidnight'  ? 'selected' : ''}>Midnight</option>
             <option value="appleStarlight" ${cells[0]?.leafFill === 'appleStarlight' ? 'selected' : ''}>Starlight</option>
           </optgroup>
-          <optgroup label="Multi-stop · 광택">
+          <optgroup label="Multi-stop · Gloss">
             <option value="polishedGold" ${cells[0]?.leafFill === 'polishedGold' ? 'selected' : ''}>Polished Gold</option>
             <option value="mirrorSilver" ${cells[0]?.leafFill === 'mirrorSilver' ? 'selected' : ''}>Mirror Silver</option>
             <option value="champagne"    ${cells[0]?.leafFill === 'champagne'    ? 'selected' : ''}>Champagne Sparkle</option>
             <option value="emeraldMetal" ${cells[0]?.leafFill === 'emeraldMetal' ? 'selected' : ''}>Emerald Metal</option>
-            <option value="iridescent"   ${cells[0]?.leafFill === 'iridescent'   ? 'selected' : ''}>Iridescent · 홀로</option>
+            <option value="iridescent"   ${cells[0]?.leafFill === 'iridescent'   ? 'selected' : ''}>Iridescent</option>
           </optgroup>
         </select>
       </div>

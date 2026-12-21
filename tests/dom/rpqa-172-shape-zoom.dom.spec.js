@@ -7,7 +7,7 @@
  *   A28 g2#28 줌 «최대 농도%» → 라벨 «최대 농도» + 단위 칸(%) · 벌림 px · 농도 곡선 %
  *   A29 g2#29 줌 Handles 늘 보이는 설명 문장 0(되돌리기 단추 title 로) · 막힌 되돌리기 = 까닭 title · 손 닿음
  * 실행(인텔 자물쇠): npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 --reporter=line tests/dom/rpqa-172-shape-zoom.dom.spec.js */
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('@playwright/test');   const { installDimField } = require('./_dim-field.js'); test.beforeEach(async ({ page }) => { await installDimField(page); });   // S1 ④ 흐림 읽기 한 벌(지디 조건 ③ · 줄 번호 안 밀게 한 줄)
 const { bootApp } = require('./_root-harness.js');
 const { rpTab, rpTabFor } = require('./_comp-tab.js');   // ★④ f4 켬(COMP_TAB_FAMILY.f4 · 현빈 13590): 도형 Kind·Content 칸(개수 · 꼭짓점 …)은 Component 탭 — 라벨 읽기는 두 탭을 다 훑는다
 
@@ -36,14 +36,14 @@ test('A20 별 꼭짓점 둥글기 라벨 잘림 0 · title', async ({ page }) =>
     return { text: l.textContent.trim(), title: l.getAttribute('title') || '', sw: l.scrollWidth, cw: l.clientWidth, aria: n.getAttribute('aria-label') }; });
   console.log('A20', JSON.stringify(r));
   expect(r.sw, `라벨 잘림 ${r.sw}/${r.cw}`).toBeLessThanOrEqual(r.cw + 1);
-  expect(r.title).toContain('꼭짓점 둥글기');
-  expect(r.aria).toContain('꼭짓점 둥글기');
+  expect(r.title).toContain('Point radius');   // ★기대 바뀜(#403 뜻 바뀜 · f9 6ef890519 · 옛 = «꼭짓점 둥글기»)
+  expect(r.aria).toContain('Point radius');   // ★기대 바뀜(#403 뜻 바뀜 · f9 6ef890519 · 옛 = «꼭짓점 둥글기»)
   expect(errs, errs.join('\n')).toEqual([]);
 });
 
 test('A21 별점 숫자 칸 막힘 까닭', async ({ page }) => {
   const errs = await shape(page, 'star');
-  const r = await page.evaluate(() => { const n = document.getElementById('shape-star-rating-num'); return { dis: n.disabled, title: n.title }; });
+  const r = await page.evaluate(() => { const n = document.getElementById('shape-star-rating-num'); return { dis: window.__dimState(n), title: n.title }; });   /* ★기대 바뀜(S1 0.9.15 · DISABLED-TEXT-INPUT-TO-ARIA-01): 글·숫자 칸 흐림 = readonly + aria-disabled(native disabled 0) — 흐림 = _dim-field.js __dimState(셋 다 · 반쪽 = mixed) */
   console.log('A21', JSON.stringify(r));
   expect(r.dis).toBe(true);
   expect(r.title, '막힌 별점 칸 까닭').toMatch(/별점/);
@@ -55,7 +55,7 @@ for (const kind of ['star', 'ellipse']) {
     const errs = await shape(page, kind);
     const l = await labels(page);
     console.log('A22', kind, JSON.stringify(l));
-    expect(l).toContain('개수');
+    expect(l).toContain(kind === 'star' ? 'Star count' : 'Count');   // ★기대 바뀜(#403 뜻 바뀜 · f9 6ef890519 · 옛 = «개수» · 별 = Star count · 원 = Count · LABEL-DISAMBIG)
     expect(l).not.toContain('갯수');
     expect(errs, errs.join('\n')).toEqual([]);
   });

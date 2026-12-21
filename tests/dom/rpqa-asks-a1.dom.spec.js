@@ -29,9 +29,9 @@ test('A1 T1 모달 글자색 = Typography · Fill 엔 없음', async ({ page }) 
 
 const STK = (shape, extra = '') => `window.addStickerBlock({ shape: '${shape}' }); const b = [...document.querySelectorAll('#canvas .sticker-block')].pop(); ${extra} window.renderStickerBlock?.(b); window.selectBlock?.(b.id); window.showStickerProperties(b);`;
 for (const [name, mk, id, label] of [
-  ['원 스티커', STK('circle'), 'stk-txt-color', '글자 색'],
-  ['글 스티커', STK('text'), 'stk-t-color-color', '글자 색'],
-  ['카운트 스티커', STK('circle', "b.dataset.count = '1';"), 'stk-clabel-color', '라벨 색'],
+  ['원 스티커', STK('circle'), 'stk-txt-color', 'Text color'],   // ★기대 바뀜(s0pos 741b78aa1 SP · 스티커 낱말 영어 · 지디 15:1x · 단언 수 같음)
+  ['글 스티커', STK('text'), 'stk-t-color-color', 'Text color'],   // ★기대 바뀜(s0pos 741b78aa1 SP · 스티커 낱말 영어 · 지디 15:1x · 단언 수 같음)
+  ['카운트 스티커', STK('circle', "b.dataset.count = '1';"), 'stk-clabel-color', 'Label color'],   // ★기대 바뀜(s0pos 741b78aa1 SP · 스티커 낱말 영어 · 지디 15:1x · 단언 수 같음)
 ]) {
   test(`A1 T2 ${name} — 글자색 = Typography · «${label}»`, async ({ page }) => {
     const errs = await scene(page, mk);

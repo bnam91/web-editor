@@ -95,7 +95,7 @@ test('GC0+GC1 [전제·새 것] 크롭 줄 — 기본은 자르고, 패널 토�
   expect(p0.hit, '[회귀 지킴] 켬(기본)인데 틀 밖에 그림이 잡힌다').toBe(false);
   const t0 = await toggle(page);
   expect(t0, '[새 것] 그리드 크롭 줄 패널에 「내용 자르기」 토글이 없다').not.toBe(null);
-  expect(t0).toMatchObject({ shown: true, checked: true, disabled: false, label: '내용 자르기', hint: null });
+  expect(t0).toMatchObject({ shown: true, checked: true, disabled: false, label: 'Clip content', hint: null });   // ★기대 바뀜(s0pos e8513a0e3 · 옛 그리드 패널 낱말 영어 · 지디 15:1x · 단언 수 같음)
 
   /* GC1 [새 것] 토글을 «클릭» ⇒ 모델 false · 표식 · visible · 밖 점에 그림 · 높이 그대로 */
   await clickToggle(page);

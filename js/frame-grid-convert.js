@@ -573,18 +573,16 @@ const _cn = (r, c) => (typeof globalThis.frameGridCellName === 'function' ? glob
       it.innerHTML = `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1.5" y="1.5" width="9" height="9" rx="1"/><path d="M6 1.5v9M1.5 6h9"/></svg>${label}`;
       return it;
     };
-    const toFrame = mk('bcm-gf-to-frame', '프레임 그리드로'), toGrid = mk('bcm-gf-to-grid', '옛 그리드로');
+    const toFrame = mk('bcm-gf-to-frame', 'Convert to frame grid');   // 15366 5-3(현빈) — «옛 그리드로»(bcm-gf-to-grid) 메뉴 줄 뺌 · 변환 함수 convertFrameToGrid·gfConvertFrameToGrid 남김
     const anchor = document.getElementById('bcm-style-paste') || document.getElementById('bcm-insert-gap');
-    if (anchor && anchor.parentElement === menu) { anchor.after(toFrame); toFrame.after(toGrid); } else { menu.append(toFrame, toGrid); }
+    if (anchor && anchor.parentElement === menu) { anchor.after(toFrame); } else { menu.append(toFrame); }
     let target = null;
-    const isHost = (b) => !!b && b.classList.contains('frame-block') && b.dataset.layout === 'grid' && b.dataset.gridCell !== 'true';
     const orig = root._openBlockContextMenu;
     root._openBlockContextMenu = function (e, block) {
       const r = orig.apply(this, arguments);
       const admin = !!root.frameGridCreateOk?.();   // ⑦ r1 L3(지디) — 새 그리드 문 술어 한 벌(frame-grid.js frameGridCreateOk = 툴바·addFrameGrid 와 같음 · 옛: GIF 깃발 ANIM_GIF_ENABLED 를 인자로 받아 깃발 끈 판에서 관리자도 메뉴 잃음) · 술어 없으면(모듈 전) 숨김
       target = block;
       toFrame.style.display = admin && block && block.classList.contains('grid-block') ? 'flex' : 'none';
-      toGrid.style.display = admin && isHost(block) ? 'flex' : 'none';
       return r;
     };
     const run = (fn) => (e) => {
@@ -597,7 +595,6 @@ const _cn = (r, c) => (typeof globalThis.frameGridCellName === 'function' ? glob
       if (!res.ok) root.showToast?.(`바꾸지 않았어요 — ${res.why.join(' · ')}`);
     };
     toFrame.addEventListener('click', run(convertGridToFrame));
-    toGrid.addEventListener('click', run(convertFrameToGrid));
     return true;
   }
   if (root && typeof document !== 'undefined') {

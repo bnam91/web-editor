@@ -75,7 +75,7 @@ test('3 그림 든 에셋 Image 줄 눈 = aria-disabled + «이미지 숨기기�
   await rpTabFor(page, '#asset-img-fill-eye', 'design'); await panelStill(page);
   const r = await page.evaluate(() => { const e = document.getElementById('asset-img-fill-eye'); return e && { aria: e.getAttribute('aria-disabled'), t: e.title, wT: e.parentElement.title, wTag: e.parentElement.tagName, pressed: e.getAttribute('aria-pressed') }; });
   expect(r, '#asset-img-fill-eye 없음').toBeTruthy();
-  expect([r.aria, r.t, r.wT, r.wTag]).toEqual(['true', '이미지 숨기기는 다음 판', '이미지 숨기기는 다음 판', 'SPAN']);
+  expect([r.aria, r.t, r.wT, r.wTag]).toEqual(['true', 'Hiding images comes later', 'Hiding images comes later', 'SPAN']);
   const before = await page.evaluate(() => document.getElementById('qa34aB').outerHTML), h0 = await tip(page);
   const c = await center(page, '#asset-img-fill-eye'); await page.mouse.click(c.x, c.y); await panelStill(page);
   const a = await page.evaluate(() => { const b = document.getElementById('qa34aB'), i = b.querySelector('img.asset-img'); return { html: b.outerHTML, src: !!b.dataset.imgSrc, painted: !!i && getComputedStyle(i).display !== 'none' && getComputedStyle(i).visibility !== 'hidden', hid: b.hasAttribute('data-fill-hidden') || b.hasAttribute('data-img-hidden'), pressed: document.getElementById('asset-img-fill-eye').getAttribute('aria-pressed') }; });
@@ -96,8 +96,12 @@ test('4 그림 든 에셋 Image 줄 hex 칸 = readonly + aria-disabled + title(�
   expect([r.v, r.ro, r.aria, r.t, r.wT], '칸 값 · readonly · aria-disabled · 칸 title · 감싸개 title').toEqual(['Image', true, 'true', WHY, WHY]);
   const before = await page.evaluate(() => document.getElementById('qa34aB').outerHTML), h0 = await tip(page);
   const c = await center(page, '#asset-img-hex'); await page.mouse.click(c.x, c.y);
-  expect(await page.evaluate(() => document.activeElement?.id), '진짜 누름이 칸에 닿음').toBe('asset-img-hex');
+  /* #293 지디 ⓑ(261219 · 뜻 바뀜): 흐린 글·숫자 칸 = 눌러도 초점 0 → 옛 «진짜 누름이 칸에 닿음(초점)» 갈음 = 초점 안 감 + 맨 글자 단축키(F·D·T) 안 샘(블럭 바이트·이력 무변 = 아래 그대로) */
+  expect(await page.evaluate(() => document.activeElement?.id), '진짜 누름 = 흐린 칸에 초점 안 감(#293 지디 ⓑ)').not.toBe('asset-img-hex');
   expect(await page.evaluate(() => document.getElementById('asset-img-hex').value), '누른 채: A0A0A0 로 안 바뀜').toBe('Image');
+  for (const k of ['f', 'd', 't']) await page.keyboard.press(k);
+  await panelStill(page);
+  expect(await page.evaluate(() => document.getElementById('qa34aB').outerHTML), '누른 뒤 F·D·T 맨 글자 단축키 안 샘(블럭 바이트 무변 · #293)').toBe(before);
   await page.keyboard.press('Tab');
   expect(await page.evaluate(() => document.activeElement?.id), '칸을 떠남').not.toBe('asset-img-hex');
   expect(await page.evaluate(() => document.getElementById('asset-img-hex').value), '블러 뒤').toBe('Image');

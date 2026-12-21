@@ -47,7 +47,8 @@ test('A#14 머리 이름 — Icon Text · Bubble · Liner(이름 없을 때) · 
 
 test('A#16 말풍선 상하패딩 막힘 칸에 title 까닭', () => {
   const tag = build({ isSpeechBubble: true }).match(/<input[^>]*id="txt-pv-number"[^>]*>/)[0];
-  assert.match(tag, / disabled/);
+  assert.match(tag, / readonly aria-disabled="true"/);   // ★기대 바뀜(S1 ④ · DISABLED-TEXT-INPUT-TO-ARIA-01): 흐린 글·숫자 칸 = readonly + aria-disabled + title(native disabled 0)
+  assert.doesNotMatch(tag, / disabled[\s>=]/, '★native disabled 가 남았다(S1 ④)');
   assert.match(tag, / title="[^"]+"/);
 });
 

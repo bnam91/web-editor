@@ -54,6 +54,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { pickTextKind } = require('./_text-kind.js');   // #364 ⓑ — 글 꼴 바꾸기 손(칩 누름 | select 고름 · f7 머지 뒤 칩 갈래 지움)
 /* ★기대 바뀜(366 C 차례 5 · Component 몸 ③~⑥ · 현빈 13086 짝 빨강 · 근거 _panel-frame.js:150 · 지디 12455 · 현빈 12829) — comp 절(content·kind·special) 칸은 Component 탭에서만 보임 ⇒ 누르기 전 탭을 연다 */
 const compTab = async (page) => { await page.locator('#panel-right .prop-panel-tabs [data-rp-tab="component"]').click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); };
 
@@ -244,7 +245,7 @@ test('B6 ★지키는 자 — 모양을 고른 뒤 ★타입을 바꿔도 깨지
   await clickLst(page, 'square');
   expect((await ulState(page)).listStyleType, '[전제] square 를 세웠다').toBe('square');
   /* ★Body 로 — 타입 전환이 ★노드를 갈아끼운다(ul → div). ★타입 클래스가 살아야 한다 */
-  await page.click('#type-section [data-cls="tb-body"]');
+  await pickTextKind(page, 'tb-body', { via: 'plain', back: null });
   await page.waitForTimeout(380);
   const asBody = await page.evaluate(() => {
     const el = document.querySelector('#bS .text-block > *');
@@ -253,7 +254,7 @@ test('B6 ★지키는 자 — 모양을 고른 뒤 ★타입을 바꿔도 깨지
   expect(asBody.tag, '★타입 전환이 div 를 안 만들었다').toBe('DIV');
   expect(asBody.cls, '★★타입 클래스가 지워졌다 — 내 단추가 wireTypeSection 에 물렸다는 신호다').toContain('tb-body');
   /* ★다시 List 로 — ★인라인 선언이 속성 복사로 따라왔으므로 ★그 모양이 되살아난다(의도) */
-  await page.click('#type-section [data-cls="tb-bullet"]');
+  await pickTextKind(page, 'tb-bullet', { via: 'plain', back: null });
   await page.waitForTimeout(400);
   const back = await ulState(page);
   expect(back, '★다시 List 로 왔는데 ul 이 아니다').toMatchObject({ tag: 'UL' });

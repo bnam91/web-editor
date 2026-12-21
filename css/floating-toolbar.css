@@ -8,7 +8,7 @@
   background: transparent; border: 1px solid transparent;
   border-radius: 7px; color: var(--ui-text-muted);
   cursor: pointer;
-  display: flex; align-items: center; justify-content: center; gap: var(--ui-row-gap);
+  display: flex; align-items: center; justify-content: center; gap: var(--ui-space-1);
   transition: all 0.15s;
 }
 .fp-btn:hover { background: var(--ui-bg-input); border-color: var(--ui-border-mid); color: var(--ui-text); }

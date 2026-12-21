@@ -22,7 +22,7 @@ const type = (page, sel, v) => page.evaluate(([sel, v]) => { const i = document.
 const posBody = (page, xId) => page.evaluate((xId) => {
   const sec = document.querySelector('#panel-right .prop-section[data-sec="position"]'), x = document.getElementById(xId);
   return { inPos: !!(sec && x && sec.contains(x)), xyLabel: [...(sec?.querySelectorAll('.prop-field-label[data-pos-xy]') || [])].some((l) => l.textContent.trim() === 'Position'),   // ★기대 바뀜(323 POSITION-XY-LABEL-RENAME-01 · 현빈 11577 — 옛 «X / Y»)
-    flowRow: !!x?.closest('[data-pos-flow="1"]'), disabled: !!x?.disabled, tip: x?.title || '', value: x?.value ?? null };
+    flowRow: !!x?.closest('[data-pos-flow="1"]'), disabled: !!x && (x.disabled || x.getAttribute('aria-disabled') === 'true'), tip: x?.title || '', value: x?.value ?? null };
 }, xId);
 
 async function addText(page) {

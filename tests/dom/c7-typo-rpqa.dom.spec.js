@@ -8,6 +8,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 --reporter=line tests/dom/c7-typo-rpqa.dom.spec.js */
 const { test, expect } = require('@playwright/test');
 const { NN, STATES, scenes, base, lostIds, openBlock, fontPrint, setVal } = require('./_c7-scene.js');
+const { lostBad, judgeSec } = require('./_c7-allow.js');   // 옛 빚 10 — LOST_ALLOW 판정 한 벌 · C7 바이트 = SEC_ALLOW(지디 판 261216)
 const { showComp } = require('./_comp-tab.js');
 
 /* 8910 8df11c7a #stdview typography_v1.13 그 블럭 열 Typography 절 칸 꼬리(srv 엿보기 261208 · 시안이 바뀌면 다시 재서 바꿀 것) */
@@ -41,15 +42,17 @@ test('[판정] 바탕 대조 — 단계마다 expect.soft(빨강 하나가 뒤 �
   expect.soft(r.filter((x) => x.design !== 0 || x.comp !== 1).map((x) => `${x.n}(${x.id} Design${x.design} Comp${x.comp})`), '★둘째 크기 칸 Component 1 · Design 0').toEqual([]);
   });
   await test.step('T3 01~11 · T4 그 밖 블럭 Typography 바이트 = 바탕', async () => {
-  const B = base(), diff = (n) => (R[n].sec.typography || '') !== (B[n].sec.typography || '');
-  const t3 = NN.filter((n) => +n <= 11 && diff(n)), t4 = NN.filter((n) => (+n > 13 || n === '13') && !SN.includes(n) && diff(n));
+  /* ★기대 바뀜(C7 근거표 C7-STROKE-TYPO-BASIS-f5.md · 지디 판 261216) — 바탕 핀 그대로 · 바뀜은 _c7-allow.js SEC_ALLOW.typography(블럭×갈래×sha) 안에서만 · 그 밖 바이트 = 바탕 */
+  const B = base(), diff = (n) => judgeSec('typography', n, B[n].sec.typography, R[n].sec.typography);
+  const t3 = NN.filter((n) => +n <= 11).flatMap(diff), t4 = NN.filter((n) => (+n > 13 || n === '13') && !SN.includes(n)).flatMap(diff);
   console.log('T3', t3.join(',') || '0', 'T4', t4.join(',') || '0');
   expect.soft(t3, '★01~11 Typography 바이트 = 바탕').toEqual([]);
   expect.soft(t4, '★그 밖 블럭(13 라이너 R14 포함) Typography 바이트 = 바탕').toEqual([]);
   });
   await test.step('T5 칸 id 다중집합 ⊇ 바탕(사라짐 0)', async () => {
   const lost = lostIds(R, base(), NN);
-  expect.soft(lost.map(([n, l]) => `${n}(${l.slice(0, 5).join('/')})`), '★칸 id 사라짐 0').toEqual([]);
+  /* ★기대 바뀜(옛 빚 10 · OLD-DEBT-10-f5 · 지디 판 261216) — 사라진 칸 id = _c7-allow.js LOST_ALLOW(지디 12-12 승인 · c7-layout L7 과 같은 문) 밖 0 · 바이트 판정(위 단계)은 손 0 */
+  expect.soft(lostBad(lost), '★칸 id 사라짐 = 허용 목록 밖 0').toEqual([]);
   });
 });
 });
@@ -60,7 +63,7 @@ test('[판정] 바탕 대조 — 단계마다 expect.soft(빨강 하나가 뒤 �
 const ADD = Object.fromEntries(STATES.map((s) => [s[0], [s[1], s[2]]]));
 const TYPO = (ids) => { const S = document.querySelector('#panel-right .prop-section[data-sec="typography"]');
   return ids.map((id) => { const e = document.getElementById(id); return { id, inTypo: !!S && !!e && S.contains(e), std: !!e && e.matches('.prop-number-select, select, button'), pos: e && S ? [...S.querySelectorAll('input, select, button')].indexOf(e) : -1 }; }).concat([{ range: S ? S.querySelectorAll('input[type=range]').length : -1 }]); };
-for (const [n, size, font] of [['31', 'cvb-title-number', null], ['30', 'tbl-size-number', 'tbl-font-family']]) {
+for (const [n, size, font] of [['31', 'cvb-title-number', null], ['30', 'tbl-size-number', 'tbl-font-trigger']]) {
   test(`P1 ${n} 크기${font ? '·글꼴' : ''} = 표준 Typography 자리(숫자 칸 = prop-number-select · 슬라이더 0) · 바꾸면 블럭 글 computed 바뀜`, async ({ page }) => {
     const errs = await openBlock(page, ...ADD[n]);
     const ids = [size, font].filter(Boolean);
@@ -72,8 +75,13 @@ for (const [n, size, font] of [['31', 'cvb-title-number', null], ['30', 'tbl-siz
     expect.soft(r[r.length - 1].range, '★Typography 슬라이더 0').toBe(0);
     for (const [id, v] of [[size, 33], ...(font ? [[font, null]] : [])]) {
       const a = await fontPrint(page);
-      const val = v ?? (await page.locator('#' + id).evaluate((e) => [...e.options].map((o) => o.value).find((x) => x && x !== e.value)));
-      await setVal(page, id, val);
+      if (/-font-trigger$/.test(id)) {   /* ★기대 바뀜(#213 f3 공용 Font 피커 · 옛 표 전용 select #tbl-font-family 걷음) — 글꼴 칸 = 피커 트리거(button) · 바꾸기 = 피커 열어 지금과 다른 글꼴 줄 진짜 누름 */
+        const p = id.replace(/-trigger$/, ''); await page.locator('#' + id).click();
+        await page.locator(`#${p}-list .font-item`).filter({ has: page.locator('.font-item-name') }).filter({ hasNotText: await page.locator('#' + id).innerText() }).first().click();
+      } else {
+        const val = v ?? (await page.locator('#' + id).evaluate((e) => [...e.options].map((o) => o.value).find((x) => x && x !== e.value)));
+        await setVal(page, id, val);
+      }
       await expect.poll(() => fontPrint(page), { message: `[지킴] ${id} 바꾸면 블럭 글 computed 바뀜(렌더러 읽음)` }).not.toBe(a);
     }
     expect.soft(errs, errs.join(' | ')).toEqual([]);

@@ -62,7 +62,7 @@ test('A-H2 [지킴] 안 띄운 서클 손잡이 = --sel-color(파랑) 그대로'
 
 /* ── B ── */
 const pvState = (page) => page.evaluate(() => { const n = document.getElementById('txt-pv-number'), sl = null /* ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음) — 상하 슬라이더 없음 · 칸(num)만 잰다 */; const hint = [...document.querySelectorAll('#panel-right .prop-hint, .panel-body .prop-hint')].find(h => /꼬리/.test(h.textContent) && h.getBoundingClientRect().height > 0);
-  return { num: n ? n.disabled : null, slider: sl ? sl.disabled : null, hint: hint ? hint.textContent.trim() : null }; });
+  return { num: n ? (n.disabled || n.getAttribute('aria-disabled') === 'true') : null, slider: sl ? sl.disabled : null, hint: hint ? hint.textContent.trim() : null }; });
 test('B1 [새 것] 말풍선 — 상하 칸 둘 disabled · 안내 줄 없음(현빈 261120 B1 걷음)', async ({ page }) => {
   await fresh(page);
   const id = await addInSection(page, "window.addSpeechBubbleBlock('left')", '#canvas .speech-bubble-block');

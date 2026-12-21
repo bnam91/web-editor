@@ -166,14 +166,15 @@ test('F6 절 머리 = 제목 글자만 · 몸 hidden 없음 · renderPanel 은 p
 
 test('F7 disclosureSectionHtml(하위 접기) = 바이트 그대로 · 4번째 인자는 무시(틀 판 갈래 걷음)', () => {
   const F = loadFrame();
-  /* ★3인자 골든 — 판 2852c9f44 의 산출(그리드 6절·카드가 쓰는 꼴). ⛔한 자도 고치지 마라(bt2-grid-panel-golden.json 이 같은 바이트를 품는다) */
+  /* ★3인자 골든 — 판 2852c9f44 의 산출(그리드 6절·카드가 쓰는 꼴). ⛔한 자도 고치지 마라(bt2-grid-panel-golden.json 이 같은 바이트를 품는다)
+     ★기대 바뀜(S1-add X15 · 지디): title «접기/펼치기» → «Collapse/Expand» 낱말만(foldToggleHTML 과 같은 짧은 동사) */
   const chev = (open) => F.disclosureChevronHtml(open);   // 쉐브론 바이트는 disclosure-chevron-ssot 가 따로 잠근다
   for (const open of [true, false]) {
     const three = F.disclosureSectionHtml('h', 'T', open);
     assert.equal(three, `
       <div class="prop-section-title" id="h" role="button" tabindex="0"
            style="display:flex;align-items:center;gap:6px;cursor:pointer;"
-           title="${open ? '접기' : '펼치기'}">
+           title="${open ? 'Collapse' : 'Expand'}">
         ${chev(open)}
         <span style="flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">T</span>
       </div>`, '★3인자 산출이 바뀌었다 — 그리드 골든이 깨진다');
@@ -268,7 +269,7 @@ test('F12 소유 규칙 ownerOf/controlIdent — 컨트롤 식별 → 있어야 
     'stk-t-fill-color color': 'fill', 'stk-color color': 'fill', 'stk-x': 'position',   // ★함정: 첫 단어 stk(스티커 접두)는 stroke 가 아니다
     /* U0c ① 글 부위 단어 바로 뒤 size = 글자 크기 · 표 글자 크기는 id 줄기 · 그냥 블록 size-w/h 는 Size */
     'stb-title-size-slider': 'typography', 'stb-desc-size-number': 'content' /* ★기대 바뀜(C7 13320 · 13073 T1 둘째 크기 = Component Content · 6c7ecad10 · comp3 61db2ed03 표) · 옛 typography */, 'chb-typo-size-number': 'typography',
-    'tbl-header-size-slider': 'special:Column Colors' /* ★기대 바뀜(C7 13320 · 2dea6bdaa · comp3 61db2ed03 표) · 옛 typography */, 'grb-pct-size-number': 'content' /* ★기대 바뀜(C7 13320 · c638f8012 · comp3 61db2ed03 표) · 옛 typography */, 'cpn-slot-size-slider': 'typography',
+    'tbl-header-size-slider': 'special:Header' /* ★기대 바뀜(#217·#218 Header 절 · f8 EST-G1 · 지디 261220) · 옛 special:Column Colors(C7 13320 · 2dea6bdaa) · 그 앞 typography */, 'grb-pct-size-number': 'content' /* ★기대 바뀜(C7 13320 · c638f8012 · comp3 61db2ed03 표) · 옛 typography */, 'cpn-slot-size-slider': 'typography',
     'tbl-size-slider': 'typography', 'tbl-size-number': 'typography', 'stb-size-w': 'size', 'mck-size-h': 'size', 'tbl-sizer-w': null,   // 줄기 tbl-size 는 「tbl-size」·「tbl-size-」만 — tbl-sizer 는 아니다
     'stb-title-gap-size': 'size',   // title 바로 뒤가 size 가 아니다(인접 규칙)
     /* U0c ⑪ 공용 Typography 빌더(_typo-section)의 글자 크기 칸 — 접두만 다르고 typo-size 꼴 하나 ⇒ 같은 규칙(그리드 제외 없이) */
@@ -440,12 +441,12 @@ test('F17 Type 띠 — kind 는 머리 없이 이름표 상자 안 .prop-section
   assert.doesNotMatch(html, />Type<\/span>/, '★Type 머리가 남았다');
 });
 
-test('F18 Layout 묶음 — 머리 «Layout» 하나 · 몸 = 옛 절(.prop-section[data-sec] · id · 몸 id) · 작은 제목은 둘 이상일 때 Size·Padding 만', () => {
+test('F18 Layout 묶음 — 머리 «Layout» 하나 · 몸 = 옛 절(.prop-section[data-sec] · id · 몸 id) · 작은 제목은 둘 이상일 때 Size 만(Padding = S1 걷음)', () => {
   const F = loadFrame();
   const three = F.buildPanelHTML({ sections: [F.sec('padding', 'P'), F.sec('size', 'S'), F.sec('layout', 'L'), F.sec('fill', 'f')] });
   assert.equal((three.match(/prop-sec-title-text">Layout</g) || []).length, 1);
   assert.doesNotMatch(three, /prop-sec-title-text">(?:Size|Padding)</, '★Size/Padding 이 머리로 남았다');
-  assert.match(three, /<div class="prop-section prop-sec-group" data-sec-group="size layout padding" id="psec-size-group">[\s\S]*id="psec-size-head"[\s\S]*<div class="prop-section prop-sec-part" data-sec="size" data-sec-state="size" data-title="Size" id="psec-size">\s*<div class="prop-sec-sub-row"><span class="prop-field-label prop-sec-sub">Size<\/span><\/div>\s*<div class="prop-sec-body" id="psec-size-body">S[\s\S]*data-sec="layout" data-sec-state="layout" data-title="Layout" id="psec-layout">\s*<div class="prop-sec-body" id="psec-layout-body">L[\s\S]*data-sec="padding"[^>]*id="psec-padding">\s*<div class="prop-sec-sub-row"><span class="prop-field-label prop-sec-sub">Padding/);
+  assert.match(three, /<div class="prop-section prop-sec-group" data-sec-group="size layout padding" id="psec-size-group">[\s\S]*id="psec-size-head"[\s\S]*<div class="prop-section prop-sec-part" data-sec="size" data-sec-state="size" data-title="Size" id="psec-size">\s*<div class="prop-sec-sub-row"><span class="prop-field-label prop-sec-sub">Size<\/span><\/div>\s*<div class="prop-sec-body" id="psec-size-body">S[\s\S]*data-sec="layout" data-sec-state="layout" data-title="Layout" id="psec-layout">\s*<div class="prop-sec-body" id="psec-layout-body">L[\s\S]*data-sec="padding"[^>]*id="psec-padding">\s*<div class="prop-sec-body" id="psec-padding-body">P/);   // ★기대 바뀜(S1 · DESIGN-LABEL-WORDS-UNIFY-01 · 지디 261212): Padding 작은 제목 줄 걷음(라벨 혼자 줄) · Size 작은 제목 그대로
   assert.deepEqual(secsOf(three), ['size', 'layout', 'padding', 'fill'], '★겉이 key 를 가로챘다(겉은 data-sec 없음)');
   const one = F.buildPanelHTML({ sections: [F.sec('size', 'S')] });
   assert.match(one, /prop-sec-title-text">Layout<[\s\S]*id="psec-size">\s*<div class="prop-sec-body" id="psec-size-body">S/);
@@ -458,18 +459,28 @@ test('F15 Design / Component 탭 — Component 절 가름 · 0 블럭 = disabled
   const F = loadFrame();
   assert.equal(typeof F.panelTabsHTML, 'function', 'panelTabsHTML 없음');
   assert.equal(typeof F.panelHasComp, 'function', 'panelHasComp 없음');
-  assert.equal(F.COMP_NONE_WHY, '이 블럭은 Component 칸이 없어요');
+  assert.equal(F.COMP_NONE_WHY, 'This block has no Component settings');   // ★기대 바뀜(공용 P13 · typo #4)
   const S = (k, h, t) => F.sec(k, h, t ? { title: t } : {});
   assert.equal(F.panelHasComp([S('kind', 'k'), S('fill', 'f')]), true, 'kind = Component');
   assert.equal(F.panelHasComp([S('content', 'c')]), true, 'content = Component');
   assert.equal(F.panelHasComp([S('special', 'x', 'Grid')]), true, 'special:* = Component');
-  assert.equal(F.panelHasComp([S('special', 'g', 'GIF'), S('special', 'l', 'Layout Guide'), S('fill', 'f')]), false, 'GIF · Layout Guide = Design(12407)');
+  assert.equal(F.panelHasComp([F.sec('special', 'l', { title: 'Layout Guide', tab: 'design' }), S('fill', 'f')]), false, 'Layout Guide = Design(12407)');   // ★기대 바뀜(N3 글로 찾기 · s0pos · 지디 최종): 절이 제 탭을 말함(tab:\'design\') · 제목 글 가름 걷음 · special GIF = 부르는 곳 0 이라 걷음
   assert.equal(F.panelHasComp([S('kind', '  '), S('position', 'p')]), false, '빈 절은 절 아님(틀이 안 그림)');
   assert.equal(F.panelHasComp([null, '', S('fill', 'f')]), false);
+  /* ★GIF 줄 갈음(지디 «단언 지움 0»): 옛 «special 절 title GIF = Design» 단언 → «special GIF 절을 부르는 곳 0» 단언(근거 git grep 17cf3f7bf: js 안 title 'GIF' 절 0 · GIF 절 = 제 키 'gif'(_section-spec.js:75) · special 아님)
+   *   누가 special GIF 절을 다시 만들면 = 탭 가름(tab:'design') 없이 Component 로 넘어가니 빨 */
+  const titled = (re) => { const out = []; for (const d of ['js', 'js/props', 'js/blocks']) for (const f of fs.readdirSync(path.join(ROOT, d)).filter((x) => x.endsWith('.js')))
+    if (re.test(fs.readFileSync(path.join(ROOT, d, f), 'utf8'))) out.push(`${d}/${f}`); return out; };
+  assert.ok(titled(/title:\s*['"]Layout Guide['"]/).includes('js/props/prop-page.js'), '[양성대조] 같은 훑기가 Layout Guide 절(prop-page)은 찾는다');
+  assert.deepEqual(titled(/title:\s*['"]GIF['"]/), [], '★절 title «GIF» 부르는 곳 0(GIF = 제 키 gif · special 아님)');
+  /* ★N3(글로 찾기 · _panel-frame:182 · s0pos · 지디 최종) — 제목 글이 바뀌어도 Design 몫 그대로 = 탭은 절 인자가 말함 · 옛(제목 글 가름) = 빨 */
+  const G = F.sec('special', 'x', { title: 'Renamed Guide', tab: 'design' });
+  assert.equal(F.panelHasComp([G, S('fill', 'f')]), false, '★N3 제목 바뀐 Design 절 = Component 아님(tab:design)');
+  assert.match(F.buildPanelHTML({ sections: [G, S('fill', 'f')] }), /data-sec="special"[^>]*data-sec-tab="design"|data-sec-tab="design"[^>]*data-sec="special"/, '★N3 틀이 data-sec-tab="design" 을 적음');
   const off = F.panelTabsHTML(false, 'design');
   assert.match(off, /role="tablist"/);
   assert.match(off, /data-rp-tab="design"[^>]*aria-selected="true"/);
-  assert.match(off, /data-rp-tab="component"[^>]*disabled[^>]*aria-disabled="true"[^>]*title="이 블럭은 Component 칸이 없어요"/);
+  assert.match(off, /data-rp-tab="component"[^>]*disabled[^>]*aria-disabled="true"[^>]*title="This block has no Component settings"/);   // ★기대 바뀜(공용 P13 · typo #4)
   const on = F.panelTabsHTML(true, 'component');
   assert.match(on, /data-rp-tab="component"[^>]*aria-selected="true"/);
   assert.doesNotMatch(on, /disabled|title=/, 'Component 있는 블럭 = 막힘·title 0');

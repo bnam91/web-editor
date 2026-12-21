@@ -4,7 +4,7 @@
  *   F1 프레임 = Layout 묶음 맨 위 «Alignment» 라벨 + 정렬 6 한 줄(ss-align-* id 그대로) · 그 다음 Dimensions · 패딩 = Individual 엔드슬롯 흐림(누르면 칸 숨김 = 동작 사라짐 막음)
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --retries=0 tests/dom/layout-qt-frame-366.dom.spec.js
  */
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('@playwright/test');   const { installDimField } = require('./_dim-field.js'); test.beforeEach(async ({ page }) => { await installDimField(page); });   // S1 ④ 흐림 읽기 한 벌(지디 조건 ③ · 줄 번호 안 밀게 한 줄)
 const { bootApp } = require('./_root-harness.js');
 const { toChild } = require('./_align-child.js');   // 0.9.14.1 길만 갈음(현빈 15545·15546 · 지디 판 · 탑) — 옛 숨은 정렬 단추 대신 줄 끝 토글 «안의 블럭 정렬» → [data-float-align-row="child"] 진짜 누름(_align-child.js) · 재는 것 무변
 
@@ -30,9 +30,9 @@ test('Q1 인용구 = 맨 위 Alignment + 정렬 줄 · 패딩 씀 + Individual �
   console.log('[Q1 실측]', JSON.stringify(t));
   expect([t && t.part, t && t.first], '★Layout 묶음 맨 위 = Dimensions(현빈 13417 · 지디 · a0c34359f · 다른 글 블럭과 같이 W·H Hug)').toEqual(['size', 'Dimensions']);   // ★기대 바뀜(V · C8 A comp3 a0c34359f): 옛 = padding «Padding»(C7 13262)   // ★기대 바뀜(C7 ② 13262·13108 · comp3 084f3e101): 인용구 Layout = Gap 만 · 세로 정렬 = Component Marks · 옛 = layout «Alignment»
   expect(await page.evaluate(() => [!!document.getElementById('qt-align-group'), !!document.getElementById('qt-valign-group')]), '정렬 줄 id 그대로').toEqual([true, true]);
-  expect(await page.evaluate(() => [document.getElementById('qt-padx-number')?.disabled, document.getElementById('qt-pady-number')?.disabled]), '[지킴] 패딩 칸 씀').toEqual([false, false]);
+  expect(await page.evaluate(() => [window.__dimState(document.getElementById('qt-padx-number')), window.__dimState(document.getElementById('qt-pady-number'))]), '[지킴] 패딩 칸 씀').toEqual([false, false]);   /* ★기대 바뀜(S1 · DISABLED-TEXT-INPUT-TO-ARIA-01): 흐림 = _dim-field.js __dimState(글·숫자 칸 = readonly + aria-disabled 셋 다 · 그 밖 = disabled · 반쪽 = mixed) */
   expect(await indivBtn(page, 'qt-padx-number'), '★Individual padding 엔드슬롯 흐림 · title 한 줄').toEqual({ label: 'Individual padding', dis: true, title: true });
-  expect(await page.evaluate(() => ['qt-width-number', 'qt-height-number'].map((id) => { const e = document.getElementById(id); return e ? { dis: e.disabled, shown: e.getClientRects().length > 0 } : null; })), '★W·H 칸 = 있음 · 막힘(Hug · 자연 폭 = 저장 키 없음)').toEqual([{ dis: true, shown: true }, { dis: true, shown: true }]);   // ★기대 바뀜(V · 현빈 13417 · 지디 · a0c34359f): 옛 «W·H 칸 없음(지디 확정 · 표준과 다름)» 을 같은 손이 뒤집음
+  expect(await page.evaluate(() => ['qt-width-number', 'qt-height-number'].map((id) => { const e = document.getElementById(id); return e ? { dis: window.__dimState(e), shown: e.getClientRects().length > 0 } : null; })), '★W·H 칸 = 있음 · 막힘(Hug · 자연 폭 = 저장 키 없음)').toEqual([{ dis: true, shown: true }, { dis: true, shown: true }]);   // ★기대 바뀜(V · 현빈 13417 · 지디 · a0c34359f): 옛 «W·H 칸 없음(지디 확정 · 표준과 다름)» 을 같은 손이 뒤집음   /* ★기대 바뀜(S1 · DISABLED-TEXT-INPUT-TO-ARIA-01): 흐림 = _dim-field.js __dimState(글·숫자 칸 = readonly + aria-disabled 셋 다 · 그 밖 = disabled · 반쪽 = mixed) */
   expect(await page.evaluate(() => [!!document.getElementById('qt-gap-number'), !!document.getElementById('qt-layout-group')]), '[Q4] Gap·꼴 남김').toEqual([true, true]);
   expect(errs, errs.join(' | ')).toEqual([]);
 });

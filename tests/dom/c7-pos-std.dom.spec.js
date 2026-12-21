@@ -106,7 +106,7 @@ test('P5 글 — ④ 정렬 줄 끝 사슬 «글자 정렬도 같이» · 켬 + 
   const chain = pos(page).locator('[data-align-text-chain]');
   await expect(chain, '★사슬 하나').toHaveCount(1);
   await expect(chain, '★사슬 = Position 에서 보임').toBeVisible();
-  expect(await chain.evaluate((b) => [b.classList.contains('prop-chain-btn'), b.classList.contains('active'), b.getAttribute('aria-pressed'), b.getAttribute('aria-label')]), '★켬 기본 · 꼴').toEqual([true, true, 'true', '글자 정렬도 같이']);
+  expect(await chain.evaluate((b) => [b.classList.contains('prop-chain-btn'), b.classList.contains('active'), b.getAttribute('aria-pressed'), b.getAttribute('aria-label')]), '★켬 기본 · 꼴').toEqual([true, true, 'true', 'Also align text']);   // ★기대 바뀜(공용 P13 · f4 COMMON-P13-WORDS cd139c32 · 네갭 c36ed65dc): «글자 정렬도 같이» → «Also align text»
   const t0 = await textAlignOf(page, 'c7b');
   await pos(page).locator('[data-float-align-row^="flow"] [data-float-align="r"]').click();
   await expect.poll(() => textAlignOf(page, 'c7b'), { message: '★켬 + 가로 r = 글자 정렬 right' }).toBe('right');
@@ -128,7 +128,7 @@ test('P6 프레임 28 — ⑤ 정렬 6(row inner · «안의 블럭 기준») �
   await toChild(page);   // 0.9.14.1 길만 갈음(현빈 15545 · 지디 판 · 탑) — 옛 숨은 정렬 단추 대신 줄 끝 토글 «안의 블럭 정렬» → [data-float-align-row="child"] 진짜 누름(_align-child.js) · 재는 것 무변
   const row = pos(page).locator('[data-float-align-row="child"]');
   await expect(row, '★Position 정렬 줄 = inner').toHaveCount(1);
-  expect(await row.evaluate((r) => `${r.getAttribute('title') || ''} ${r.getAttribute('aria-label') || ''} ${[...r.querySelectorAll('[aria-label]')].map((x) => x.getAttribute('aria-label')).join(' ')}`), '★«안의 블럭 기준»').toMatch(/안의 블럭 기준/);
+  expect(await row.evaluate((r) => `${r.getAttribute('title') || ''} ${r.getAttribute('aria-label') || ''} ${[...r.querySelectorAll('[aria-label]')].map((x) => x.getAttribute('aria-label')).join(' ')}`), '★«안의 블럭 기준» → «— children»').toMatch(/Horizontal align \(children\)/);   // ★기대 바뀜(공용 P13 · f4 COMMON-P13-WORDS cd139c32 · 네갭 c36ed65dc): «안의 블럭 기준» → «(children)»
   expect(await row.locator('[data-float-align]').count(), '★정렬 6').toBe(6);
   /* 통합 줄 ① merge(0abc24218 · S0 liveXY six) 뒤: 섹션 바로 아래 프레임 = Position 에 flow 줄도 제 사슬(탐침 zz-f1probe2 · f1 켬/끔 같음) → «inner 줄» 사슬 하나 · 켬 */
   await expect(pos(page).locator('[data-float-align-row="child"] [data-align-text-chain]'), '★inner 줄 사슬 하나 · 켬').toHaveAttribute('aria-pressed', 'true');

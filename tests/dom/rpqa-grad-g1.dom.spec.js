@@ -7,7 +7,7 @@
  *   #31 cert 효과 «회전° · 기울기°» 라벨에 단위
  *   #33 banner02 이름 없는 «추가» 단추(이미지) · #35 banner02 이름표 아이콘 없음
  */
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('@playwright/test');   const { installDimField } = require('./_dim-field.js'); test.beforeEach(async ({ page }) => { await installDimField(page); });   // S1 ④ 흐림 읽기 한 벌(지디 조건 ③ · 줄 번호 안 밀게 한 줄)
 const { rpTabFor } = require('./_comp-tab.js');
 const { bootApp } = require('./_root-harness.js');
 
@@ -31,8 +31,8 @@ test('G#6·#26 chat — Typography 크기 칸 라벨 · 별점 막힘 칸 title'
   const r = await page.evaluate(() => {
     const t = document.querySelector('#panel-right .prop-section[data-sec="typography"] .prop-sec-body');
     return { label: (t?.querySelector('.prop-field-label')?.textContent || '').trim(),
-      offNoWhy: [...document.querySelectorAll('#panel-right .chb-stars-num')].filter((n) => n.disabled && !n.title).length,
-      off: [...document.querySelectorAll('#panel-right .chb-stars-num')].filter((n) => n.disabled).length };
+      offNoWhy: [...document.querySelectorAll('#panel-right .chb-stars-num')].filter((n) => window.__dimState(n) === true && !n.title).length,   /* ★기대 바뀜(S1 0.9.15 · DISABLED-TEXT-INPUT-TO-ARIA-01): 글·숫자 칸 흐림 = readonly + aria-disabled(native disabled 0) — 흐림 = _dim-field.js __dimState(셋 다 · 반쪽 = mixed) */
+      off: [...document.querySelectorAll('#panel-right .chb-stars-num')].filter((n) => window.__dimState(n) === true).length };   /* ★기대 바뀜(S1 0.9.15 · DISABLED-TEXT-INPUT-TO-ARIA-01): 글·숫자 칸 흐림 = readonly + aria-disabled(native disabled 0) — 흐림 = _dim-field.js __dimState(셋 다 · 반쪽 = mixed) */
   });
   expect(r.off, '[전제] 막힌 별점 칸').toBeGreaterThan(0);
   expect(r.label, 'Typography 라벨').not.toBe('');

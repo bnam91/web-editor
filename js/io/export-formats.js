@@ -24,8 +24,8 @@ export const EXPORT_FORMATS = Object.freeze([
        ★jpg 를 ★빼라는 말은 ★어디에도 ★없다 ⇒ ★그대로 둔다. ★틀렸으면 `WEBP-ORDER-OMITS-JPG-01`. */
   Object.freeze({ id: 'webp',     label: 'WebP',             short: 'WebP', mime: 'image/webp', ext: 'webp' }),
   /* ★`short` = ★결과 모달의 ★뱃지에 쓰는 ★짧은 이름 — ★GIF 둘은 ★같은 'GIF' 로 묶인다(★그 자리의 옛 규약 그대로). */
-  Object.freeze({ id: 'gif',      label: 'GIF (정적)',       short: 'GIF',  gif: true }),
-  Object.freeze({ id: 'gif-anim', label: 'GIF (애니메이션)', short: 'GIF',  gif: true, anim: true }),
+  Object.freeze({ id: 'gif',      label: 'GIF (static)',       short: 'GIF',  gif: true }),
+  Object.freeze({ id: 'gif-anim', label: 'GIF (animated)', short: 'GIF',  gif: true, anim: true }),
 ]);
 
 /** 꼴 id → 정의. ★모르는 id 는 ★첫 꼴(png)로 떨어진다 — ⛔그 폴백을 ★판정에 쓰지 마라. */

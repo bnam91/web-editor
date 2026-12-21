@@ -70,7 +70,7 @@ for (const [nn, add, cls] of OTHERS) {
     await page.waitForFunction(() => !!document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="component"]'), null, { timeout: 10000 }); await raf(page);
     const s = await tabState(page);
     expect({ nn, disabled: s.disabled, aria: s.aria, title: s.title }, 'comp 절 = ' + s.comp.join(',')).toEqual(s.comp.length
-      ? { nn, disabled: false, aria: null, title: null } : { nn, disabled: true, aria: 'true', title: '이 블럭은 Component 칸이 없어요' });
+      ? { nn, disabled: false, aria: null, title: null } : { nn, disabled: true, aria: 'true', title: 'This block has no Component settings' });   // ★기대 바뀜(train 영어 낱말 빚 · c36ed65dc → 226da7816 · 지디 판 · 탑 261215 · 옛 «이 블럭은 Component 칸이 없어요»)
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }

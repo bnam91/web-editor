@@ -10,7 +10,7 @@ import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
 import { wireFloatToggle, wireFloatPosition, posElOf, isFloat } from '../overlay-float.js';
 import { colorFieldHTML, wireColorField } from './color-picker.js';
 import { readCertState, setCertList, CERT_SHADOWS } from '../blocks/cert-block.js';
-const SHADOW_LABEL = { none: '없음', soft: '부드럽게', strong: '강하게' };   // 197 RPQA-CROSS-EFFECTS-01 — 그림자 세기 낱말 = 모달·목업·그래프·이너카드와 한 이름(보이는 글만 · 키 soft/strong 그대로)
+const SHADOW_LABEL = { none: 'None', soft: 'Soft', strong: 'Strong' };   // S1 덧(지디 261212): 그림자 세기 값 영어 · 모달·목업·그래프·이너카드 같은 낱말   // 197 RPQA-CROSS-EFFECTS-01 — 그림자 세기 낱말 = 모달·목업·그래프·이너카드와 한 이름(보이는 글만 · 키 soft/strong 그대로)
 const MODE_LABEL = { stack: '스택(겹침)', grid: '격자(A4 칸)' };
 import { CERT_PRESET_NAMES, CERT_MAX_SHEETS, CERT_MAX_GRID, CERT_SHEET_H } from '../blocks/cert-layout.js';
 import { layoutGapSlotHTML, layoutSlotNumberHTML, layoutPadExcludeClipHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(C2)
@@ -52,6 +52,7 @@ export function showCertProperties(block) {
        Effects = 이펙트(id crt-fx-section) · special «Callouts» = 지시선 글 토글 + 크기·색(⑰ⓓ 맨 아래 한 절 · id crt-callouts-section). */
   const isGrid = st.mode === 'grid';
   renderPanel(block, {
+    panel: 'padBeforeLayout',
     header: blockHeaderHTML({ icon: _ICON, name: block.dataset.layerName, defaultName: 'Documents', crumb: window.getBlockBreadcrumb ? window.getBlockBreadcrumb(block) : '', id: block.id }),
     sections: [
       sec('kind', `
@@ -85,14 +86,14 @@ export function showCertProperties(block) {
       ${effectRowHTML({ id: 'crt-fx-tf', label: '회전·기울기', body: `
       ${layoutSlotNumberHTML({ id: 'crt-fx-rot-number', label: '회전', value: Math.round(fx.rot), min: -30, max: 30 })}
       ${layoutSlotNumberHTML({ id: 'crt-fx-tilt-number', label: '기울기', value: Math.round(fx.tilt), min: -40, max: 40 })}` })}
-      ${effectRowHTML({ id: 'crt-fx-sh', label: '그림자', body: `
-      <div class="prop-row"><span class="prop-label">그림자</span><select class="prop-select" id="crt-fx-shadow">
+      ${effectRowHTML({ id: 'crt-fx-sh', label: 'Drop shadow', body: `
+      <div class="prop-row"><span class="prop-label">Shadow</span><select class="prop-select" id="crt-fx-shadow">
         ${Object.keys(CERT_SHADOWS).map((k) => `<option value="${k}"${k === fx.shadow ? ' selected' : ''}>${SHADOW_LABEL[k]}</option>`).join('')}</select></div>` })}`, { id: 'crt-fx-section', headTools: fxAddOffHTML('crt', '효과(회전·기울기 · 그림자)는 늘 다 있다 — 더 붙일 효과가 없다') }),
       /* ⑰ⓓ «지시선 글» 토글 = 패널 맨 아래 절 첫 줄 · 켜면 그 바로 아래에 크기·색 — 색 줄은 data-own 으로 이 절 소유(현빈 ⑰ⓓ «같은 절 바로 아래» · 색 단어 규칙은 Fill/Stroke 로 보냄) */
       sec('special', `
       ${calloutsRow}
-      ${withCallouts ? layoutSlotNumberHTML({ id: 'crt-titlesize-number', label: '제목 크기', value: st.titleSize, min: 10, max: 48 })
-        + layoutSlotNumberHTML({ id: 'crt-descsize-number', label: '설명 크기', value: st.descSize, min: 9, max: 32 })
+      ${withCallouts ? layoutSlotNumberHTML({ id: 'crt-titlesize-number', label: 'Title size', value: st.titleSize, min: 10, max: 48 })
+        + layoutSlotNumberHTML({ id: 'crt-descsize-number', label: 'Description size', value: st.descSize, min: 9, max: 32 })
         + _colorRow('crt-title', '제목색', st.titleColor) + _colorRow('crt-desc', '설명색', st.descColor) + _colorRow('crt-line', '지시선색', st.lineColor) : ''}`, { title: 'Callouts', id: 'crt-callouts-section' }),
     ],
   });

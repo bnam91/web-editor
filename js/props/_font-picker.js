@@ -16,7 +16,7 @@
  * ⚠️_systemFontsList 는 «모듈 수준» 캐시다 — 이 파일을 import 한 모든 패널이 공유한다.
  *   queryLocalFonts 는 퍼미션 프롬프트를 띄울 수 있어서 한 번만 부르는 게 맞다.
  */
-import { _pushRecentFont, _fontDisplayName, _fontKey, fontChain } from './prop-text-utils.js';
+import { _pushRecentFont, _fontDisplayName, _fontKey, fontChain, FONT_DEFAULT_LABEL, FONT_DEFAULT_TITLE } from './prop-text-utils.js';
 import { escHtml } from './_helpers.js';
 
 let _systemFontsList = [];
@@ -52,7 +52,7 @@ export function wireFontPicker({ root, p, getCurrent, onPick }) {
   //   OS 기본 글꼴로 떨어지는 걸 막는다. serif 2종(Noto Serif KR·Playfair)은 제외(sans로 뒤집히니까).
   //   generic 3종과 '기본 (시스템)'은 사용자가 «시스템 글꼴»을 고른 것이므로 손대지 않는다.
   const _FP_STATIC = [
-    { value: '', label: '기본 (시스템)', group: 'base' },
+    { value: '', label: FONT_DEFAULT_LABEL, group: 'base' },
     { value: fontChain('Pretendard'),      label: 'Pretendard',       group: 'korean' },
     { value: fontChain('Noto Sans KR'),    label: 'Noto Sans KR',     group: 'korean' },
     { value: fontChain('Noto Serif KR'),   label: 'Noto Serif KR',    group: 'korean' },
@@ -76,7 +76,7 @@ export function wireFontPicker({ root, p, getCurrent, onPick }) {
        옛 판은 value 의 큰따옴표만 덮었다(앰퍼샌드 미포함 = 반쪽). 공용 한 벌로 다섯 글자를 다 덮는다.
        ⇒ dataset 으로 되읽을 때 브라우저가 풀어 주므로 값은 그대로다. */
     const v = escHtml(f.value);
-    return `<div class="font-item${isSel ? ' selected' : ''}" data-value="${v}">
+    return `<div class="font-item${isSel ? ' selected' : ''}" data-value="${v}"${f.value === '' ? ` title="${FONT_DEFAULT_TITLE}"` : ''}>
       <span class="font-item-name">${escHtml(f.label)}</span>
       <button class="font-item-pin${isPinned ? ' pinned' : ''}" data-pin-value="${v}" title="${isPinned ? '핀 제거' : '핀 고정'}">⭐</button>
     </div>`;
@@ -102,23 +102,23 @@ export function wireFontPicker({ root, p, getCurrent, onPick }) {
     let html = '';
     if (term) {
       const hits = all.filter(f => f.label.toLowerCase().includes(term));
-      if (!hits.length) { html = '<div class="font-group-label">결과 없음</div>'; }
+      if (!hits.length) { html = '<div class="font-group-label">No results</div>'; }
       else hits.forEach(f => { html += _fpItemHtml(f, isPin(f.value), isSel(f.value)); });
     } else {
       // Pinned
       const pinnedFonts = pins.map(v => resolve(v, 'pinned'));
       if (pinnedFonts.length) {
-        html += '<div class="font-group-label">핀 고정</div>';
+        html += '<div class="font-group-label">Pinned</div>';
         pinnedFonts.forEach(f => { html += _fpItemHtml(f, true, isSel(f.value)); });
       }
       // Recent (not pinned)
       const recentFonts = recent.filter(v => !isPin(v)).map(v => resolve(v, 'recent'));
       if (recentFonts.length) {
-        html += '<div class="font-group-label">최근 사용</div>';
+        html += '<div class="font-group-label">Recent</div>';
         recentFonts.forEach(f => { html += _fpItemHtml(f, false, isSel(f.value)); });
       }
       // Static groups
-      [['base','기본'],['korean','한글'],['latin','영문'],['system','시스템'],['installed','설치 폰트']].forEach(([g, lbl]) => {
+      [['base','Default'],['korean','Korean'],['latin','English'],['system','System'],['installed','Installed']].forEach(([g, lbl]) => {
         const items = all.filter(f => f.group === g);
         if (!items.length) return;
         html += `<div class="font-group-label">${lbl}</div>`;
@@ -191,7 +191,7 @@ export function wireFontPicker({ root, p, getCurrent, onPick }) {
       onPick(rawVal);
       _pushRecentFont(rawVal);
       window.pushHistory?.();   // push-after(0.9.14 97행) — onPick 이 기록을 안 하는 배선(txt)도 이 한 번으로 칸을 갖는다
-      _fpNameEl.textContent = rawVal ? _fontDisplayName(rawVal) : '기본 (시스템)';
+      _fpNameEl.textContent = rawVal ? _fontDisplayName(rawVal) : FONT_DEFAULT_LABEL;
       _fpClose();
     }
   });

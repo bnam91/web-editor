@@ -9,7 +9,7 @@
  * 양성대조(CTL · _patches/vector-stretch-CTL-no-flag.patch): overlay-handles 의 `vb.dataset.stretch = '1'` 줄을 빼면 → S1 빨강(그린 폭이 안 따라감) · S0 초록
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 /* 고정 대기 0(dom-fixed-wait-census · cand7 t11) — 요소 상자가 두 rAF 동안 같을 때까지 */
 const stable = (page, sel) => expect.poll(() => page.evaluate(async (sel) => {
@@ -48,14 +48,14 @@ const look = (page) => page.evaluate(() => {
     pathW: Math.round(pr.width / k), strokePx: Math.round((ve === 'non-scaling-stroke' ? sw : sw * meet) * 10) / 10, w: b.dataset.w, h: b.dataset.h };
 });
 async function select(page) {
-  const [x, y] = await page.evaluate(() => { const r = document.getElementById('sV').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  const { cx: x, cy: y } = await waitStableRect(page, '#sV', { center: true }); // #39 누름 자리 = waitStableRect(center)
   await page.mouse.click(x, y);
   await expect(page.locator('.vector-overlay-handle.se')).toHaveCount(1);   // 전제 — 손잡이가 떴다
   await stable(page, '.vector-overlay-handle.se');
 }
 async function dragSe(page, dx, dy, shift = false, dir = 'se') {
-  const h = await page.locator(`.vector-overlay-handle.${dir}`).boundingBox();
-  const x = h.x + h.width / 2, y = h.y + h.height / 2;
+  const h = await waitStableRect(page, `.vector-overlay-handle.${dir}`, { center: true });
+  const x = h.cx, y = h.cy;
   if (shift) await page.keyboard.down('Shift');
   await page.mouse.move(x, y); await page.mouse.down();
   for (let i = 1; i <= 5; i++) await page.mouse.move(x + (dx * i) / 5, y + (dy * i) / 5);

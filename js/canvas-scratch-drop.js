@@ -109,6 +109,41 @@ function _addBadge(host, label, posBottom) {
    { kind:'append', sec, inner }   — C
    { kind:'none' }                 — D
 */
+/* #351 #143c — 칸 안 점 (x,y) 아래 «맨 위에 보이는» 블럭(없으면 null). 안 고른 프레임 속은 포인터를 안 받아 elementsFromPoint 로 못 집으니 사각형 + 그리는 차례로 잰다:
+   블럭(이름 끝 -block · 담는 틀 frame-block 제외)마다 칸까지 올라가며 처음 만나는 «자리 잡힌(position ≠ static)·z 숫자» 조상의 z → 큰 쪽이 위 · 같으면 DOM 뒤 것이 위(나중에 그림).
+   shortcut: 칸 안 z 쌓임 맥락이 여러 겹이면 근사(가장 가까운 z 하나만 봄) — 겹겹 z 장면이 나오면 쌓임 맥락 사슬 비교로. */
+const _zIn = (el, root) => { for (let e = el; e && e !== root; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.position !== 'static' && cs.zIndex !== 'auto') return parseInt(cs.zIndex, 10) || 0; } return 0; };
+const _inR = (r, x, y) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+/* 점이 el 에서 «보이나» — root 까지(포함) 자르는(overflow ≠ visible) 조상 사각형 밖이면 안 보임(#351 TOPMOST-HIT · 샤샤 가벼움 ②) */
+const _shownAt = (el, root, x, y) => { for (let e = el.parentElement; e; e = e.parentElement) { if (getComputedStyle(e).overflow !== 'visible' && !_inR(e.getBoundingClientRect(), x, y)) return false; if (e === root) break; } return true; };
+function _topBlockAt(cell, x, y) {
+  const zOf = (el) => _zIn(el, cell);
+  let best = null, bestZ = -Infinity;
+  for (const b of cell.querySelectorAll('[class*="-block"]:not(.frame-block)')) {
+    const r = b.getBoundingClientRect();
+    if (!r.width || !r.height || x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
+    const z = zOf(b);
+    if (z >= bestZ) { best = b; bestZ = z; }   // >= : 같은 z 면 DOM 뒤 것(querySelectorAll = 문서 차례)
+  }
+  return best;
+}
+
+/* #373·#406 한 벌 — 맨 사용자 틀 · 겉 틀 · 가까운 칸(지디 (ㄱ) · Figma · 점~칸 상자 거리 최소 · 같으면 위 행·왼 열 앞)
+   부품 틀(칸 · 그리드 호스트 · 블럭 배경 틀 · *Preset · 묶음 · 버즈)은 «맨 사용자 틀» 아님 · 겉 틀 = 글 틀·도형 래퍼(shape-frame.js isShapeFrame 잣대 · 이 파일 import 0) */
+const _userFrame = (f) => f.classList.contains('frame-block') && f.dataset.gridCell !== 'true' && f.dataset.group !== 'true' && f.dataset.buzz !== '1' && !window.isFrameGridHost?.(f) && !window.isGridBbgWrap?.(f) && !Object.keys(f.dataset).some((k) => k.endsWith('Preset'));
+const _wrapFrame = (f) => f.dataset.textFrame === 'true' || (!f.dataset.group && !f.dataset.bannerPreset && !!f.querySelector(':scope > .shape-block'));
+const _gridHostOf = (f) => (window.isFrameGridHost?.(f) ? f : window.isGridBbgWrap?.(f) ? [...f.children].find((k) => window.isFrameGridHost?.(k)) || null : null);
+function _nearestCell(host, x, y) {
+  let best = null, bd = Infinity;
+  for (const k of host.children) {
+    if (!window.isFrameGridCell?.(k)) continue;
+    const r = k.getBoundingClientRect(), dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom), d = dx * dx + dy * dy;
+    if (d < bd || (d === bd && best && (+k.dataset.gr < +best.dataset.gr || (+k.dataset.gr === +best.dataset.gr && +k.dataset.gc < +best.dataset.gc)))) { best = k; bd = d; }
+  }
+  return best;
+}
+const _cellInsert = (k, y) => { const ks = k?.closest('.section-block'); return ks && k.closest('#canvas-scaler') ? { kind: 'insert', sec: ks, inner: k, after: window.getDragAfterElement?.(k, y) ?? null } : null; };
+
 function _classifyDrop(clientX, clientY) {
   const hit = document.elementFromPoint(clientX, clientY);
   if (!hit) return { kind: 'none' };
@@ -165,6 +200,73 @@ function _classifyDrop(clientX, clientY) {
       return cell && sld.contains(cell) ? { kind: 'slidecell', block: sld, cell } : { kind: 'none' };
     }
     return { kind: 'slide', block: sld };
+  }
+
+  /* #143 NEWGRID-PARITY-SCRATCH-DROP-01(PARITY 53) — 새 그리드 칸 위 = 그 칸 «안» 놓은 자리에(옛 그리드 결).
+     아래 rowLike 보다 먼저 — 칸도 .frame-block 이라 거기 걸리면 «섹션 몸 사이»(칸 밖)로 들어갔다. 칸 안 블럭 위면 가장 안쪽 칸.
+     ★안 고른 프레임은 속이 포인터를 안 받아(.frame-block:not(.selected) *) elementFromPoint 가 호스트를 집는다 → 칸 사각형으로 찾는다(위 슬라이드 칸과 같은 꼴) · 칸 사이 틈 = 칸 0 → 옛 길 */
+  let fgCell = hit.closest('.frame-block[data-grid-cell="true"]');
+  if (!window.isFrameGridCell?.(fgCell)) {
+    /* #143 덧·#351 덧 — 그리드가 부모 frame·블럭 배경 틀(data-grid-bbg) 안이면 안 고른 그 틀이 속 포인터를 다 막아 hit = 그 틀(그리드 호스트의 «조상»)
+       → 위로만 찾던 closest 가 칸을 못 봐 섹션 몸 새 에셋으로 갔다. 점을 품은 가장 가까운 frame 아래 칸 중 점 품은 가장 안쪽(문서 뒤 것) 칸. */
+    const fgFrame = hit.closest('.frame-block');
+    fgCell = fgFrame ? [...fgFrame.querySelectorAll('.frame-block[data-grid-cell="true"]')].filter((k) => window.isFrameGridCell?.(k) && _inR(k.getBoundingClientRect(), clientX, clientY) && _shownAt(k, fgFrame, clientX, clientY)).pop() ?? null : null;
+    /* 칸보다 위에 그려진 겹친 블럭(자유 배치 등 · z 크거나 같으면 DOM 뒤)이 점을 덮으면 그 블럭이 맨 위 — 에셋이면 교체 · 아니면 칸 아님(옛 길) */
+    if (fgCell) {
+      let over = null, oz = _zIn(fgCell, fgFrame);
+      for (const e of fgFrame.querySelectorAll('[class*="-block"]')) {
+        if (e === fgCell || e.contains(fgCell) || fgCell.contains(e) || !_inR(e.getBoundingClientRect(), clientX, clientY) || !_shownAt(e, fgFrame, clientX, clientY)) continue;
+        const z = _zIn(e, fgFrame), after = !!((over || fgCell).compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING);
+        if (z > oz || (z === oz && after)) { over = e; oz = z; }
+      }
+      if (over) {
+        if (over.classList.contains('asset-block') && over.closest('#canvas-scaler')) return { kind: 'replace', ab: over }; /* 다른 갈래와 같은 #canvas-scaler 지킴(샤샤) */
+        /* #373 NEWGRID-SCRATCH-DROP-ON-NONASSET-TO-PARENT-FRAME-01(지디 잣대) — 겹친 «에셋 아닌» 맨 위 블럭 = 그 블럭의 부모 틀 안(옛: fgCell = null → 아래 섹션 몸 길) · 부모 틀 없으면 옛 길
+           자유 배치 틀이면 놓은 점 자리(at · 아래 commit insert 갈래 · 샤샤 ①) */
+        /* #373 덧(intel-탑-b-ngopen) — 글·도형은 늘 제 겉 틀(텍스트 프레임·도형 래퍼) 안이라 바로 위 frame = 그 블럭 «제 상자»(거기 넣으면 글 틀 안 새 에셋) → 겉 틀은 건너 그 바깥 틀
+           도형 래퍼 판정 = shape-frame.js isShapeFrame 과 같은 잣대(이 파일은 유닛이 홀로 떼어 읽어 import 0) */
+        /* 샤샤 ② — 겹친 것이 «맨 사용자 틀» 자체(빈 곳)면 그 틀 안 · 부품 틀(그리드 호스트·칸 · 블럭 배경 틀 · *Preset 키 · 묶음 · 버즈 data-buzz)은 옛처럼 부모로(샤샤 다시) */
+        /* 지디 #406 (ㄱ) 261219 — 겹친 것이 새 그리드 호스트(거터·패딩 빈 곳) 또는 그 호스트를 감싼 블럭 배경 틀(패딩)이면 그 그리드의 가장 가까운 칸 안(Figma · 점~칸 상자 거리 최소 · 같으면 위 행·왼 열 앞) */
+        const _gh = _gridHostOf(over);
+        if (_gh) { const d = _cellInsert(_nearestCell(_gh, clientX, clientY), clientY); if (d) return d; }
+        let pf = (_userFrame(over) || window.isFrameGridCell?.(over)) ? over : over.parentElement?.closest('.frame-block');   /* 겉 틀(텍스트 프레임·도형 래퍼)이면 아래서 건넘 · 샤샤 마지막 ① 다른 그리드의 칸 자체 = 그 칸 안(호스트 직속 row 0) */
+        while (pf && _wrapFrame(pf)) pf = pf.parentElement?.closest('.frame-block');
+        const psec = pf?.closest('.section-block');
+        if (pf && psec && pf.closest('#canvas-scaler')) return { kind: 'insert', sec: psec, inner: pf, after: window.getDragAfterElement?.(pf, clientY) ?? null, at: [clientX, clientY] };
+        fgCell = null;
+      }
+    }
+  }
+  if (fgCell && fgCell.closest('#canvas-scaler')) {
+    /* #143b(지디 판) — 칸 안 «에셋 위» = 그 에셋 그림 바꿈(케이스 A 와 같은 replace · 테두리 포함) · 칸 속도 포인터를 안 받아(칸 안 고름) 케이스 A 가 못 봤다 · 고름 상관 0
+       #351 #143c(지디 잣대 «놓는 점에서 맨 위에 보이는 것이 정함(z 차례)») — 점 아래 칸 안 블럭 중 맨 위(_topBlockAt)가 에셋이면 교체 · 글 등 다른 블럭이면 빈 자리 꼴(아래 insert = 새 에셋) */
+    const top = _topBlockAt(fgCell, clientX, clientY);
+    if (top && top.classList.contains('asset-block')) return { kind: 'replace', ab: top };
+    const cellSec = fgCell.closest('.section-block');
+    if (cellSec) return { kind: 'insert', sec: cellSec, inner: fgCell, after: window.getDragAfterElement?.(fgCell, clientY) ?? null };
+  }
+
+  /* #406(지디 (ㄱ) 261219) — 점 아래 칸이 없는 틀: 그리드 호스트·블럭 배경 틀(거터·패딩) = 가장 가까운 칸 · 맨 사용자 틀 빈 곳 = 그 틀 자식(자유 배치면 놓은 점 · commit insert at 갈래)
+     옛: 아래 케이스 B(rowLike .frame-block → 섹션 몸 사이) · 겉 틀(글 틀·도형 래퍼)은 건너 바깥 틀 · 섹션 직속 글 틀처럼 바깥이 섹션이면 옛 길 */
+  if (!fgCell) {
+    let f0 = hit.closest('.frame-block');
+    /* #406 R4(245 · 지디 «가장 안쪽 틀») — 안 고른 틀은 속이 포인터를 안 받아 hit = 바깥 틀 → 점 든·보이는 자식 틀로 내려감(z 큰 쪽 · 같으면 DOM 뒤 · _topBlockAt 잣대) · 그리드 호스트에서 멈춤(칸 길 그대로) */
+    while (f0 && !_gridHostOf(f0)) {
+      let nx = null, nz = -Infinity;
+      for (const k of f0.querySelectorAll('.frame-block')) {
+        if (k.parentElement.closest('.frame-block') !== f0 || !(_userFrame(k) || _wrapFrame(k) || _gridHostOf(k)) || !_inR(k.getBoundingClientRect(), clientX, clientY) || !_shownAt(k, f0, clientX, clientY)) continue;   /* 샤샤: 부품 틀(배너·버즈·묶음 등)은 안 내려감 → 그 위 틀에서 멈춤 */
+        const z = _zIn(k, f0); if (z >= nz) { nx = k; nz = z; }
+      }
+      if (!nx) break; f0 = nx;
+    }
+    if (f0 && f0.closest('#canvas-scaler')) {
+      const gh = _gridHostOf(f0);
+      if (gh) { const d = _cellInsert(_nearestCell(gh, clientX, clientY), clientY); if (d) return d; }
+      let pf = f0;
+      while (pf && _wrapFrame(pf)) pf = pf.parentElement?.closest('.frame-block');
+      const psec = pf?.closest('.section-block');
+      if (pf && psec && _userFrame(pf)) return { kind: 'insert', sec: psec, inner: pf, after: window.getDragAfterElement?.(pf, clientY) ?? null, at: [clientX, clientY] };
+    }
   }
 
   // 섹션 안에 있는가
@@ -554,16 +656,26 @@ function commitScratchDropAt(clientX, clientY, src, opts = {}) {
       return false;
     }
     const { row, block } = window.makeAssetBlock();
-    // after가 inner의 직속 자식이 아닐 수 있음 (race / nested 등) — 안전 가드
-    if (decision.after && decision.inner.contains(decision.after) && decision.after.parentNode === decision.inner) {
+    /* #373 샤샤 ① — 자유 배치 틀(놓은 점을 아는 #373 갈래)이면 흐름 끝 대신 놓은 점 자리 · 에셋은 블럭째 absolute(block-drag 자유 프레임 끌기와 같은 꼴) */
+    const _free = !!(decision.at && decision.inner.dataset.freeLayout === 'true');
+    if (_free) decision.inner.appendChild(block);
+    else if (decision.after && decision.inner.contains(decision.after) && decision.after.parentNode === decision.inner) {
       decision.inner.insertBefore(row, decision.after);
     } else {
       decision.inner.appendChild(row);
     }
     // 풀-블리드 width 먼저 적용 → 그 다음 aspect 비율로 height 계산해야 정확
-    reapplyPadX(decision.inner);
+    reapplyPadX(decision.inner.closest('.section-merged-part, .section-inner') || decision.sec);   // #143 — inner 가 새 그리드 칸이면 칸에 padX 를 박지 않고 그 섹션 몸 것만(replace 갈래와 같은 꼴)
     applyScratchWidth(block);   // ★스크래치 표시폭(옵트인) — 반드시 applyAspectSync 앞
     applyAspectSync(block);
+    if (_free) {   /* block-drag _placeInFreeFrame 셈 그대로: 가운데 = 놓은 점 · 틀 왼쪽·위로 안 삐짐 (그 함수는 모듈 안이라 못 부름)
+         shortcut: 회전한 틀 안은 화면 좌표(AABB)라 안 맞춤(원본도 같은 shortcut), 회전 놓기 요구가 오면 measureLocalBasis 로 */
+      if (block.dataset.fbW) { block.style.width = block.dataset.fbW + 'px'; block.style.marginLeft = ''; block.style.marginRight = ''; }   // ★330 — 원본과 같은 한 줄(Fixed 폭 px 그대로 · 온 폭 마진 걷기)
+      const fr = decision.inner, r = fr.getBoundingClientRect(), sc = fr.offsetWidth ? (r.width / fr.offsetWidth) || 1 : 1;
+      const left = Math.max(0, Math.round((decision.at[0] - r.left) / sc - block.offsetWidth / 2)), top = Math.max(0, Math.round((decision.at[1] - r.top) / sc - block.offsetHeight / 2));
+      block.style.position = 'absolute'; block.style.left = left + 'px'; block.style.top = top + 'px';
+      block.dataset.offsetX = String(left); block.dataset.offsetY = String(top);
+    }
     window.bindBlock?.(block);
     /* C1 — 스크래치 항목이 «효과»(fx)를 들고 왔으면(에셋을 밖으로 빼서 만든 항목) 효과째 되얹는다. */
     if (opts.fx && window.setAssetImageWithFx) window.setAssetImageWithFx(block, src, opts.fx);

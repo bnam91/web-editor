@@ -12,7 +12,7 @@
  * 양성대조: GD1001_ROOT=<5e4256d1 사본> ⇒ GH·IH 빨강.
  * 줄 고르기·입력은 진짜 마우스·키(grid-gap-line-height.dom.spec.js 와 같은 손). */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 const { showAny } = require('./_grid-comp.js');   // ② f2 켬: 그 칸이 보이는 탭을 DOM 탐침으로 가려 보이게(Component·Grid 절로 옮긴 칸 · 기대만 바꿈)
 const PX = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
@@ -33,14 +33,14 @@ async function setup(page, lines) {
 }
 const lineOf = (page, li) => page.evaluate((li) => window.getGridModel(document.getElementById('gG')).cells[0][0].lines[li], li);
 async function selectLine(page, sel) {
-  const [x, y] = await page.evaluate((sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, sel);
+  const [x, y] = await waitStableRect(page, sel, { center: true }).then((r) => [r.cx, r.cy]);   // #39 누름 자리 = waitStableRect(center)
   await page.mouse.click(x, y); await frames(page, 3);
   await page.mouse.click(x, y); await frames(page, 3);
 }
 async function typeInto(page, id, v) {
   await showAny(page, '#' + id);
-  await page.waitForFunction((id) => { const e = document.getElementById(id); return !!e && !e.disabled && e.getBoundingClientRect().width > 0; }, id, { timeout: 4000 });
-  const box = await page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id);
+  await page.waitForFunction((id) => { const e = document.getElementById(id); return !!e && !(e.disabled || e.getAttribute('aria-disabled') === 'true') && e.getBoundingClientRect().width > 0; }, id, { timeout: 4000 });
+  const box = await waitStableRect(page, '#' + id, { center: true }).then((r) => [r.cx, r.cy]);
   await page.mouse.click(box[0], box[1]);
   await page.keyboard.press('Meta+a'); await page.keyboard.type(String(v)); await page.keyboard.press('Enter');
   await frames(page, 3);

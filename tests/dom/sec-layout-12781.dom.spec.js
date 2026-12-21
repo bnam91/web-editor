@@ -10,7 +10,7 @@
  *   E8 12777 R4(탑 (가)) Layout 칸 라벨→칸 = --ui-space-1 · 글 블럭 줄 38→40 · Stroke·Appearance 손 0
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --retries=0 tests/dom/sec-layout-12781.dom.spec.js
  */
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('@playwright/test');   const { installDimField } = require('./_dim-field.js'); test.beforeEach(async ({ page }) => { await installDimField(page); });   // S1 ④ 흐림 읽기 한 벌(지디 조건 ③ · 줄 번호 안 밀게 한 줄)
 const { bootApp } = require('./_root-harness.js');
 
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -43,7 +43,7 @@ test('E1 Alignment = 가로 3 옛 단추 · 활성 3 만(13540 ⑩)', async ({ p
 test('E2 Padding 두 칸 + Individual — 켬 = 네 칸 · 아래 = sec-padb · 따로 Bottom 줄 0', async ({ page }) => {
   const errs = await scene(page);
   const cells = () => page.evaluate(() => { const slot = document.getElementById('sec-padx-number')?.closest('.ui-lay-slot'); if (!slot) return null;
-    return { kind: slot.dataset.slot, shown: [...slot.querySelectorAll('input[type="number"]')].filter((n) => n.getClientRects().length).map((n) => ({ id: n.id || null, dis: n.disabled, why: n.disabled ? n.title : '' })),
+    return { kind: slot.dataset.slot, shown: [...slot.querySelectorAll('input[type="number"]')].filter((n) => n.getClientRects().length).map((n) => ({ id: n.id || null, dis: window.__dimState(n), why: window.__dimState(n) ? n.title : '' })),   /* ★기대 바뀜(S1 · DISABLED-TEXT-INPUT-TO-ARIA-01): 흐림 = _dim-field.js __dimState(글·숫자 칸 = readonly + aria-disabled 셋 다 · 그 밖 = disabled · 반쪽 = mixed) */
       btn: slot.querySelector('[data-indiv-btn]')?.getAttribute('aria-label') ?? null, padbIn: slot.contains(document.getElementById('sec-padb-number')),
       padbRows: document.querySelectorAll('#panel-right #sec-padb-number').length }; });
   const a = await cells();
@@ -77,7 +77,7 @@ test('E4 Dimensions 끝 = 📌(sec-pin-btn · 현빈 12942 · 12198 layout_v1.18
   expect([r.end, r.ratio], '★Dimensions 끝 = 📌 하나(사슬 없음)').toEqual([['sec-pin-btn'], false]);
   expect(r.hidRow, '★숨은 블럭 줄 = Dimensions 바로 밑(Size 절 · layout_v1.10)').toBe(true);
   expect(r.comp, '★섹션 Content·kind 절 0(현빈 12939)').toBe(0);
-  expect(r.tab, '★Component 탭 = 비어 막힘(현빈 12944 · Component 없는 다른 블럭과 같은 꼴 = disabled + COMP_NONE_WHY)').toEqual({ dis: true, why: '이 블럭은 Component 칸이 없어요' });
+  expect(r.tab, '★Component 탭 = 비어 막힘(현빈 12944 · Component 없는 다른 블럭과 같은 꼴 = disabled + COMP_NONE_WHY)').toEqual({ dis: true, why: 'This block has no Component settings' });   // ★기대 바뀜(train 영어 낱말 빚 · c36ed65dc → 226da7816 · 지디 판 · 탑 261215 · 옛 «이 블럭은 Component 칸이 없어요»)
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 

@@ -37,7 +37,7 @@ test('281-2b 말풍선 «안쪽» 목록 글 = 까닭 붙임(미카사 281 ◑ �
   const SS = code('props/_stroke-section.js');
   const aligns = Function(`return ${SS.match(/STROKE_ALIGNS = Object\.freeze\((\[[^\n]*?\])\);/)[1]}`)();
   const align = 'outside';
-  const body = `<select class="prop-select" id="txt-stroke-align" data-part="select" data-field="stroke-align" aria-label="위치">${aligns.map(([v, t]) => `<option value="${v}"${v === align ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
+  const body = `<select class="prop-select" id="txt-stroke-align" data-part="select" data-field="stroke-align" aria-label="Position">${aligns.map(([v, t]) => `<option value="${v}"${v === align ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
   const expr = TPL.match(/sec\('stroke', noInside \? (body\.replace[^\n]*?) : body, \{/)[1];
   const WHY = TPL.match(/STROKE_NO_INSIDE_WHY = '([^']*)'/)[1];
   const LABEL = TPL.match(/STROKE_NO_INSIDE_LABEL = '([^']*)'/)[1];
@@ -45,17 +45,17 @@ test('281-2b 말풍선 «안쪽» 목록 글 = 까닭 붙임(미카사 281 ◑ �
   const opts = [...out.matchAll(/<option value="(\w+)"([^>]*)>([^<]*)<\/option>/g)].map(([, v, attrs, text]) => ({ v, attrs, text }));
   assert.deepEqual(opts.map((o) => o.v), ['inside', 'center', 'outside']);
   const inside = opts[0];
-  assert.equal(inside.text, '안쪽 — 말풍선은 못 써요', '안쪽 옵션 글 = 정확히 «안쪽 — 말풍선은 못 써요»');
+  assert.equal(inside.text, 'Inside — 말풍선은 못 써요', '안쪽 옵션 글 = 정확히 «Inside — 말풍선은 못 써요»');   // ★기대 바뀜(S1-cmp · 지디 Stroke 값 영어): 값 낱말만 · 까닭 꼬리 그대로
   assert.match(inside.attrs, /aria-disabled="true"/, '막음 표지 그대로');
   assert.ok(inside.attrs.includes(`title="${WHY}"`), '까닭 title 그대로');
   for (const o of opts.slice(1)) {
     assert.equal(o.text, Object.fromEntries(aligns)[o.v], `${o.v} 글 그대로`);
     assert.doesNotMatch(o.attrs, /aria-disabled|title=/, `${o.v} 막음·까닭 없음`);
   }
-  assert.ok(out.includes(`aria-label="위치" title="${WHY}"`), '고르개 까닭 title 그대로');
+  assert.ok(out.includes(`aria-label="Position" title="${WHY}"`), '고르개 까닭 title 그대로');
   /* 양성대조: 안 넘기면(비말풍선) 옛 바이트 — 식이 noInside 갈래에만 있다 */
   assert.match(TPL, /noInside \? body\.replace[^\n]*? : body, \{/);
-  assert.ok(body.includes('>안쪽</option>') && !body.includes('못 써요'), '비말풍선 원본 목록 = 옛 글');
+  assert.ok(body.includes('>Inside</option>') && !body.includes('못 써요'), '비말풍선 원본 목록 = 옛 글');   // ★기대 바뀜(S1-cmp): 값 낱말 Inside
 });
 
 test('281-3 새 키 이름 0 — 글자칸 키 한 벌만 · data-stroke-width 손 0', () => {

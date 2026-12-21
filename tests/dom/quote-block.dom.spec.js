@@ -2066,7 +2066,7 @@ test('Q23 ★1013t2A5 새 블럭(진짜 메뉴 클릭) = Pretendard · 36 · 안
   expect(m.inlineFamily, '★그 값이 글 줄에 인라인으로 선언됐다(_QT_FONT_RE 검문 통과)').not.toBe('');
   expect(/^["']?Pretendard/.test(m.cssFamily || ''), `★그려진 글꼴이 Pretendard 로 시작. 잰 값 「${m.cssFamily}」`).toBe(true);
   expect(m.panelFont, '★★패널 라벨 = 「Pretendard」').toBe('Pretendard');
-  expect(m.panelFont, '★★증상 라벨 「기본 (시스템)」이 아니다').not.toBe('기본 (시스템)');
+  expect(m.panelFont, '★★증상 라벨 「기본 (시스템)」이 아니다').not.toBe('Default');
   expect(pick.selName, '★피커 목록에서도 Pretendard 가 선택 표시').toBe('Pretendard');
 
   /* ㉡ 크기 36 */
@@ -2120,7 +2120,7 @@ test('Q24 ★1013t2A5 옛 저장본(fontFamily 키 없음 · 21)은 안 움직�
       return m;
     };
     const m = await checkOld('로드');
-    expect(m.panelFont, `★★${id} 패널 라벨 = 「기본 (시스템)」 그대로`).toBe('기본 (시스템)');
+    expect(m.panelFont, `★★${id} 패널 라벨 = 「기본 (시스템)」 그대로`).toBe('Default');
     expect(m.panelSize, `★${id} 패널 크기 = 21`).toBe('21');
     if (id === 'qtOldEmpty') {
       /* ★결정(계획 §3) — 안내문구는 저장하지 않는 값이라 옛 «빈» 인용구도 새 문구를 그린다 */
@@ -2148,7 +2148,7 @@ test('Q25 ★1013t2A5 새 블럭에서도 「기본 (시스템)」을 고를 수
   /* ⚠️고르기는 mousedown 이다(Q18 의 그 경로) — 진짜 마우스로 누른다 */
   const sys = await page.evaluate(() => {
     const el = [...document.querySelectorAll('#qt-typo-font-dropdown .font-item')]
-      .find(e => (e.querySelector('.font-item-name')?.textContent || '').trim() === '기본 (시스템)');
+      .find(e => (e.querySelector('.font-item-name')?.textContent || '').trim() === 'Default');
     if (!el) return null;
     el.scrollIntoView({ block: 'nearest' });
     const r = el.getBoundingClientRect();
@@ -2161,7 +2161,7 @@ test('Q25 ★1013t2A5 새 블럭에서도 「기본 (시스템)」을 고를 수
     .catch(() => { throw new Error('★「기본 (시스템)」을 골랐는데 dataset.fontFamily 가 안 지워졌다'); });
   const after = await page.evaluate(QT_READ);
   expect(after.inlineFamily, `★★인라인 font-family 선언이 없다(렌더 폴백 '' 로 떨어짐). 잰 값 ${JSON.stringify(after)}`).toBe('');
-  expect(after.panelFont, '★라벨 = 「기본 (시스템)」').toBe('기본 (시스템)');
+  expect(after.panelFont, '★라벨 = 「기본 (시스템)」').toBe('Default');
 
   await roundTrip(page);
   const rt = await page.evaluate(QT_READ);

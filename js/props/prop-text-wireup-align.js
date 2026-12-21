@@ -3,8 +3,9 @@
  * + icon-text 블록 전용 gap
  */
 import { wireLayoutSection } from './_layout-section.js';
-import { wireNumberScrub } from './_helpers.js';   // #181 아이콘 세로 숫자 칸 끌기
+import { wireNumberScrub, setFieldOff, setCtlOff, bindSlider } from './_helpers.js';   // #181 아이콘 세로 숫자 칸 끌기
 import { wireAppearanceSection } from './_appearance-section.js';
+import { wireLeadMark, applyLeadMark } from '../blocks/lead-mark.js';   // #234 앞 머리표
 import { wireHexText, parseHex6, formatHex6 } from './color-picker.js';   // 282 — 색 코드 칸 배선 한 자리(color-hex-wiring-ssot A)   // A4 Opacity(C3)   // 표준 Layout(C3 · 아이콘 크기 한 칸 · Gap 슬롯)
 
 /** ★가로 정렬 낱말 → 세로 flex 자식의 align-self — ★★이 사상표의 ★유일한 자리 (t7-03 · 2026-10-26 S3 · 지디 처방 ⒝).
@@ -137,6 +138,12 @@ export function wireAlignSection({ tb, ctx, propPanel, isIconText }) {
   /* ★S3V — 「방향」 가로/세로. 쓰기 = js/block-factory.js setIconTextDirection «한 곳»(MCP 와 같은 길).
      ★적용 «먼저» → pushHistory(이 파일 정렬 단추와 같은 순서 — tests/unit/prop-push-after PA-1). 같은 방향이면 false = 이력 칸 0.
      패널을 다시 그린다 — 정렬 단추 active 는 방향마다 읽는 키가 다르다(prop-text.js currentAlign). */
+  /* #234 — 앞 머리표(아이콘 | 도형) · 키 = 블럭 data-lead-*(없음 = 옛) · 이력 = 적용 뒤 한 칸 */
+  if (isIconText) wireLeadMark('itb', {
+    set: (patch) => { for (const [k, v] of Object.entries(patch)) { if (v == null) delete tb.dataset[k]; else tb.dataset[k] = v; } applyLeadMark(tb); },
+    commit: () => { window.pushHistory?.('Icon Text 머리표'); window.scheduleAutoSave?.(); },
+    rerender: () => window.showTextProperties?.(tb),
+  });
   if (isIconText) {
     propPanel.querySelectorAll('#itb-dir-group .prop-align-btn[data-dir]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -155,7 +162,7 @@ export function wireAlignSection({ tb, ctx, propPanel, isIconText }) {
     const cPick = propPanel.querySelector('#itb-icon-color-color');
     const cHex = propPanel.querySelector('#itb-icon-color-hex');
     const slot = propPanel.querySelector('[data-slot-kind="icon-color"]');
-    if (slot && slot.hasAttribute('title')) { [cPick, cHex].forEach((el) => { if (el) { el.disabled = true; el.style.cursor = 'not-allowed'; } }); }
+    if (slot && slot.hasAttribute('title')) { setCtlOff(cPick, true, slot.title); setFieldOff(cHex, true); if (cHex) cHex.title = slot.title; [cPick, cHex].forEach((el) => { if (el) el.style.cursor = 'not-allowed'; }); }   // #176 C5 꼴
     else if (cPick && cHex) {
       const svgOf = () => { const m = /^data:image\/svg\+xml;base64,(.*)$/.exec(tb.dataset.imgSrc || ''); if (!m) return ''; try { return new TextDecoder().decode(Uint8Array.from(atob(m[1]), (c) => c.charCodeAt(0))); } catch { return ''; } };
       const paint = (hex) => { const v = String(hex || '').toLowerCase(); if (!/^#[0-9a-f]{6}$/.test(v)) return;
@@ -174,14 +181,17 @@ export function wireAlignSection({ tb, ctx, propPanel, isIconText }) {
     const num = propPanel.querySelector('#itb-icon-size-number');
     if (num) {
       const live = (v) => { if (window.setIconTextIconSize?.(tb, v)) window.scheduleAutoSave?.(); const n = window.iconTextIconSizeOf?.(tb); if (n != null) num.value = n; };
-      wireLayoutSection({ commit: () => window.pushHistory?.('아이콘 크기'),
+      /* #224 — 한 줄 = sliderRowHTML(슬라이더 + 숫자) → 공용 bindSlider(슬라이더·숫자 맞물림 · 누름·끝 이력 · 숫자 change 이력) · 옛 숫자 칸만이면 슬라이더 null = bindSlider 0 → 옛 배선 */
+      const sl = propPanel.querySelector('#itb-icon-size-slider');
+      if (sl) bindSlider(sl, num, (v) => { live(v); sl.value = num.value; }, { min: window.ITB_ICON_SIZE?.min ?? 16, max: window.ITB_ICON_SIZE?.max ?? 200 });
+      else wireLayoutSection({ commit: () => window.pushHistory?.('아이콘 크기'),
         w: { numberId: 'itb-icon-size-number', min: window.ITB_ICON_SIZE?.min ?? 16, max: window.ITB_ICON_SIZE?.max ?? 200, apply: live } });
     }
     /* ★ICONTEXT-VALIGN-SLIDER-01 — 아이콘 세로 오프셋. 크기 줄과 같은 꼴(적용 먼저 → 끄기 끝 표본 한 번). 옛 valign 블럭은 첫 손에 등가 오프셋으로 옮겨진다(setIconTextDy). */
     const dsl = propPanel.querySelector('#itb-dy-slider');   // #181 — 늘 보이는 슬라이더 걷음(없음 · 옛 마크업이면 그대로 배선)
     const dnum = propPanel.querySelector('#itb-dy-number');
     if (dnum) {
-      const liveDy = (v) => { if (window.setIconTextDy?.(tb, v)) window.scheduleAutoSave?.(); const n = window.iconTextDyOf?.(tb); if (dsl) dsl.value = n; dnum.value = n; };
+      const liveDy = (v, snap = true) => { if (window.setIconTextDy?.(tb, v, { snap })) window.scheduleAutoSave?.(); const n = window.iconTextDyOf?.(tb); if (dsl) dsl.value = n; dnum.value = n; };
       /* 손이 닿는 «그 순간» 화면 자리를 다시 잰다 — 글 높이는 패널을 그린 뒤에도 바뀐다(서체 로드·다시 감기 · 실측 154→205px).
          옛 valign 블럭은 이 값이 «등가 오프셋»이라, 첫 손이 이 값에서 출발해야 안 튄다(V2). */
       const fresh = () => { const r = window.iconTextDyRange?.(tb); if (r) { if (dsl) { dsl.min = r.min; dsl.max = r.max; } dnum.min = r.min; dnum.max = r.max; } const n = window.iconTextDyOf?.(tb); if (n != null) { if (dsl) dsl.value = n; dnum.value = n; } };
@@ -189,9 +199,16 @@ export function wireAlignSection({ tb, ctx, propPanel, isIconText }) {
       dnum.addEventListener('focus', fresh);
       dsl?.addEventListener('input', () => liveDy(dsl.value));
       dsl?.addEventListener('change', () => window.pushHistory?.('아이콘 세로'));   // 끄기 끝 표본 한 번
-      dnum.addEventListener('change', () => { liveDy(dnum.value); window.pushHistory?.('아이콘 세로'); });
+      /* #235 — 자석(±3 → 0)은 끌기·슬라이드 몫 · 손으로 친 값은 그대로. 친 값의 커밋은 공용 번호칸 지킴(prop-number-commit-guard commitTyping)이
+         change 잡기 단계에서 «합성 input» 으로 먼저 쏜다 ⇒ 합성 input 만으로는 끌기와 못 가른다 → 이 칸에 진짜 글쇠가 눌렸는지(typed)로 가른다 · blur 에 풂(change 뒤). */
+      let typed = false;
+      dnum.addEventListener('keydown', (e) => { if (e.isTrusted && ((e.key.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey) || e.key === 'Backspace' || e.key === 'Delete' || e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.isComposing || e.keyCode === 229)) typed = true; });   // 지킴의 isEdit 와 같은 꼴 + ↑↓ 스텝(지디 ⓑ · 칸으로 넣은 값)
+      dnum.addEventListener('paste', () => { typed = true; });
+      dnum.addEventListener('input', (e) => { if (e.isTrusted && e.inputType) typed = true; });   // #379 — 글쇠 없이 들어온 진짜 입력(insertText·IME·받아쓰기 = inputType 있음)도 친 값 · 끌기·슬라이드 = 합성 input(isTrusted 0)이라 안 섞임
+      dnum.addEventListener('blur', () => { typed = false; });
+      dnum.addEventListener('change', () => { liveDy(dnum.value, !typed); typed = false; window.pushHistory?.('아이콘 세로'); });
       /* #181(B8 Q1 · 지디 ⓑ+ⓒ) — 끌기(아이콘)·슬라이드 모드 슬라이더가 쏘는 input(사람이 친 글자 아님 = isTrusted false) = 그때그때 적용 · 끝 change 한 번 = 이력 한 칸 · 손으로 치는 중엔 옛처럼 change 때 */
-      dnum.addEventListener('input', (e) => { if (!e.isTrusted) liveDy(dnum.value); });
+      dnum.addEventListener('input', (e) => { if (!e.isTrusted) liveDy(dnum.value, !typed); });
       const scr = propPanel.querySelector('#itb-dy-number-scrub');
       scr?.addEventListener('pointerdown', fresh, true);
       wireNumberScrub(scr, dnum, { min: window.iconTextDyRange?.(tb).min ?? -60, max: window.iconTextDyRange?.(tb).max ?? 60 });

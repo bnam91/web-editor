@@ -21,9 +21,9 @@ export function getColorVars() {
 
 // 사람이 읽기 좋은 라벨(없으면 변수명 그대로). 기본 3종만 한글 매핑.
 const VAR_LABELS = {
-  primary:   '메인',
-  secondary: '보조',
-  accent:    '강조',
+  primary:   'Primary',     // S1-add ④(지디): VAR 칩 이름 영어
+  secondary: 'Secondary',
+  accent:    'Accent',
 };
 
 /** CSS 값에서 var(--color-<name>) 의 name을 추출. 아니면 null. */
@@ -74,7 +74,7 @@ export function renderRecentColorChips(row) {
   try { list = window.DesignSystem?.getColorHistory?.() || []; } catch { list = []; }
   if (!list.length) { row.innerHTML = ''; row.hidden = true; return; }
   row.hidden = false;
-  row.innerHTML = `<span class="cv-chips-label cv-recent-label" title="최근 쓴 색 — 클릭하면 그 색을 «고정»으로 넣는다(변수 바인딩 아님)">최근</span>` +
+  row.innerHTML = `<span class="cv-chips-label cv-recent-label" title="최근 쓴 색 — 클릭하면 그 색을 «고정»으로 넣는다(변수 바인딩 아님)">Recent</span>` +
     list.map(_recentChipHtml).join('');
 }
 

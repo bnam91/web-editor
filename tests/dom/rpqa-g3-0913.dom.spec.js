@@ -10,7 +10,7 @@
  *   R24 g3#24 slide Size·Layout 칸 이름 = 영어 칸 이름(Card width · Height · Gap) · 단위는 칸 이름에 없음
  *   R27 g3#27 infocard(countup) Typography 크기 칸에 라벨
  * 실행(인텔 자물쇠): npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 --reporter=line tests/dom/rpqa-g3-0913.dom.spec.js */
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('@playwright/test');   const { installDimField } = require('./_dim-field.js'); test.beforeEach(async ({ page }) => { await installDimField(page); });   // S1 ④ 흐림 읽기 한 벌(지디 조건 ③ · 줄 번호 안 밀게 한 줄)
 const { rpTabFor, rpTab } = require('./_comp-tab.js');   // ★③ f3 켬(COMP_TAB_FAMILY.f3 · 현빈 13590): 목업 섹션 ID 칸(#mkp-sec-id-input · Content 절) = Component 탭 — Design 보기에선 숨음(폭 0) → 폭을 «재는» 시험은 탭을 연 뒤에 잰다(안 열면 «글자 49px > 칸 −28px» 처럼 숨은 칸을 재다 빨강)
 const kindPick = async (page, k) => { await page.click('.prop-kind-trigger'); await page.click(`.prop-kind-item[data-kind="${k}"]`); };   // ★기대 바뀜(117 RP-KIND-CONVERT-MENU-01 · 시안 22 — 종류 바꾸기 = 머리 이름 메뉴 종류 체크 항목 · 몸(바꾸기 함수) 그대로)
 const { bootApp } = require('./_root-harness.js');
@@ -43,9 +43,9 @@ for (const [name, add] of [['grid', 'window.addGridBlock()'], ['duo', 'window.ad
       return { label: l ? { text: l.textContent.trim(), clip: l.scrollWidth > l.clientWidth + 1, sw: l.scrollWidth, cw: l.clientWidth } : null,
         ht: document.getElementById('grd-halign-group')?.getAttribute('title') || '', vt: document.getElementById('grd-valign-group')?.getAttribute('title') ?? null }; });
     console.log('R1', name, JSON.stringify(r));
-    expect(r.label?.text, '정렬 줄 라벨').toBe('가로 정렬');
+    expect(r.label?.text, '정렬 줄 라벨').toBe('Alignment');
     expect(r.label.clip, `정렬 라벨 잘림 ${r.label.sw}/${r.label.cw}`).toBe(false);
-    expect(r.ht, '가로 묶음 title = 긴 이름').toContain('모든 열');
+    expect(r.ht, '가로 묶음 title = 긴 이름').toContain('all columns');
     if (r.vt !== null) expect(r.vt, '세로 묶음 title = 긴 이름').toContain('블록');
     expect(errs, errs.join('\n')).toEqual([]);
   });
@@ -90,7 +90,7 @@ test('R12 frame Fill 절 줄 틈 고르게', async ({ page }) => {
 
 test('R15 modal Width 막힘 까닭 title', async ({ page }) => {
   const errs = await open(page, 'window.addModalBlock()', 'modal-block', 'showModalProperties');
-  const r = await page.evaluate(() => { const n = document.getElementById('mdl-w-number'); return { dis: n.disabled, title: n.title }; });
+  const r = await page.evaluate(() => { const n = document.getElementById('mdl-w-number'); return { dis: window.__dimState(n), title: n.title }; });   /* ★기대 바뀜(S1 덧 · DISABLED-TEXT-INPUT-TO-ARIA-01): 숫자 칸 흐림 = readonly + aria-disabled → _dim-field.js __dimState */
   console.log('R15', JSON.stringify(r));
   expect(r.dis).toBe(true);
   expect(r.title, '막힌 W 칸 까닭').not.toBe('');

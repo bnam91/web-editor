@@ -9,6 +9,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --retries=0 tests/dom/tag-pad-12768.dom.spec.js
  */
 const { test, expect } = require('@playwright/test');
+const { pickTextKind } = require('./_text-kind.js');   // #364 ⓑ — 글 꼴 바꾸기 손(칩 누름 | select 고름 · f7 머지 뒤 칩 갈래 지움)
 const { bootApp } = require('./_root-harness.js');
 const { rpTab, showComp } = require('./_comp-tab.js');   // 차례 5 Component 틀 공용 도우미(Design 숨음 + Component 보이고 눌림 · 지디 C7 조건)
 /* ★기대 바뀜(차례 5 · pos ad894f04b — Type 띠(kind) = Design 숨김 · Component 에서만): 타입 단추 = «Design 숨음 + Component 보이고 눌림» 단언 뒤 누름 → Design 으로 돌아옴(뒤 칸은 옛 길 그대로) */
@@ -69,7 +70,7 @@ test('G3 [지킴] 옛 저장본 열기 — 두 칸 값 그대로 · 저장 바�
 test('G4 타입 바꿈 Body → Label — Padding 가로 칸 보임 그대로', async ({ page }) => {
   const { errs } = await scene(page, '');
   expect((await where(page, 'txt-ph-number')).shown, '[전제] 본문 = 보임').toBe(true);
-  await typeClick(page, '#txt-kind-group [data-cls="tb-label"]'); await raf(page);
+  await pickTextKind(page, 'tb-label'); await raf(page);
   expect(await page.evaluate(() => [...document.querySelectorAll('#sG .text-block')].pop().dataset.type), '[전제] 태그로 바뀜').toBe('label');
   expect((await where(page, 'txt-ph-number')).shown, '★타입 바꿈으로 태그가 되니 Padding 가로 칸이 숨었다(옛 A8)').toBe(true);
   await showComp(page, '#txt-label-padx-number', { what: '태그 좌우(kind 띠 · ad894f04b)' });   // ★기대 바뀜(차례 5) — Component 에서 보임

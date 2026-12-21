@@ -515,3 +515,39 @@ ft-restore-remeasures-at-other-width.dom.spec.js:112 X0   빨강 1/1 (u6m 전수
 
 ## 2026-12-12 · 유닛 tests/unit/figma-fill-hidden-f7.test.mjs R2·R5(srv 부하 판) — 이름 ＋ 수 ＋ 근거(부하 · 지디 판정)
 - `figma-fill-hidden-f7.test.mjs:118` R2 · `:393` R5 — srv 유닛 판(load 5~6)에서 한 칸 45~100 s(시간 한도 가까이) · 같은 파일 홀로 44/44 초 · 19 s ⇒ 부하 의존 · 내용 결함 아님. 시험 손 0(단언·시간 한도 그대로 · 이 줄만). 근거 출처 = 탑 261212(지디 판정) · 판 시각은 그 보고.
+
+## 2026-12-13 · 유닛 tests/unit/sec-figma-relay-origin.test.js WP — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `sec-figma-relay-origin.test.js:112` WP «[양성대조] 검사 줄만 뺀 사본 중계엔 W1~W3 Origin 이 붙는다» — 아이맥 유닛 전수(npm test · 정답지 가지 tp/0915-golden-f3-trunc-32a0 · 시험 파일만 바뀐 판) 1/4 빨강(«W1 검사 없이도 막혔다 … {"ok":false,"status":404}») · 같은 판 그 파일 홀로 ×2 0/2(9/9 초). 시험 손 0(이 줄만 · imac-탑-f3 · 탑 261213 04:2x).
+
+## 2026-12-15 · DOM comp-tab-scope S-10(73 sticker-count-marking) — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `comp-tab-scope.dom.spec.js:164` S-10 «탭 줄 범위 — 상태 73~75» — 아이맥 9파일 표적 한 판(dbc37ab12) 1/1 빨강(«못 연 상태 — 장면 문제» · «73 sticker-count-marking: page.waitForFunction: Timeout 30000ms exceeded.») · 파일 통째 ×5 99ee2459f 0/5 · dbc37ab12 0/5 · S-10 홀로 0/2(99ee · dbc 하나씩). 근거 srv goditor-0915-comp/FLAKE-comp-tab-S10-99ee-vs-dbc-f4.md · 시험 손 0(이 줄만 · imac-탑-f4 · 탑 261215).
+
+## 2026-12-15 · DOM slide-cell-first-text-drag-t6-08-f4 E3 — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `slide-cell-first-text-drag-t6-08-f4.dom.spec.js:71` E3 «[대조] 슬라이드 통째 끌기(진입 안 함) = 아래 섹션으로 옮겨짐» — s0pos ×30 에서 1/30 빨(«s1» = 슬라이드가 아래 섹션으로 안 옮겨짐) · 고침 2ace36f93 앞뒤 같음 · 까닭 짐작 모름 · f4 ×3 판은 3/3 초. 시험 손 0(단언 그대로 · 탑·지디 판 261215).
+
+## 2026-12-15 · DOM table-bs-scope ④ — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `table-bs-scope.dom.spec.js:61` ④ «모달(role=dialog · aria-modal) 안 포커스 ⌫ = 행·표 지움 0» — 아이맥 표적 판(train 1dbe105b3) 1/23 빨 · TimeoutError page.waitForFunction 3000ms(장면 기다림) · 같은 판 ×20 = 20/20 초 · 바탕 8e79f0b3d 1/1 초. 시험 손 0.
+
+## 2026-12-16 · 유닛 tests/unit/mcp-health-origin.test.js — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `mcp-health-origin.test.js` — srv 유닛 판 1/1 빨 «[mcp-harness] 테스트 서버가 OWN_FORBID(tests/e2e/run-app.sh)의 포트 9381 를 잡았다. 중단한다.» · 아이맥 홀로(node --test 그 파일 · ng 8f521ecea) ×20 = 0/20 빨 · 합 1/21. 시험 손 0.
+
+## 2026-12-17 · DOM tests/dom/rp-301-drag-no-text-select-f5.dom.spec.js — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `rp-301-drag-no-text-select-f5.dom.spec.js` [지킴] «편집 안 드래그 = 글 선택» — 아이맥 ×20: 바탕 5d61296fe 11/20 빨 · 고침 2decbfce8 8/20 빨 · 주 단언(끌기 뒤 글 선택 0)은 바탕에서도 초(헤드리스 재현 0) → 지디 261217 ⓐ: train 에 안 들임 · #301 지킴 = 실앱 대본(허브 mikasa/t301-t311-fix2/ + t311-tinystep/instrument-301.js) + #320 spec(편집 중 글 고름 · ng) · 빚 = 대성 새 줄(헤드리스 지킴 세우기)
+
+## 2026-12-19 · DOM tests/dom/rp-246-frame-corner-drag-f5.dom.spec.js — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `rp-246-frame-corner-drag-f5.dom.spec.js:52` [대조] «모서리 따로 끔 = nw 손잡이 끌기 → 넷 같이» — train 88e9ab515: f8 ×20 w1 6/20 빨 · w2 13/20 빨 · 인텔 ×20 w1 20/20 빨 · 시험 고침 457aa03b8(시험만) 인텔 ×20 w1 0/20 빨 · 파일 ×3 9/9 초
+
+## 2026-12-19 · DOM tests/dom/pen-outside-section.dom.spec.js — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `pen-outside-section.dom.spec.js` S2·S4·S6 [전제] «놓을 자리 안내(아밍)» · «그림 갈래(grdAssetSrcOf)를 탔다» 5초 넘김 — 아이맥 ×1 w2: #336 고침 b29d4e38f 두 줄 동시 3/6 빨(S2·S4·S6) · 홀로(두 자리 쥠) 고침 b29d4e38f 1/6 빨(S4) · 바탕 train aece5f46a(#336 고침 0) 1/6 빨(S6) · 본 단언 전 전제 단계만 · ×20 아직 0
+
+## 2026-12-21 · DOM tests/dom/train-382-drag-no-text-selection-b.dom.spec.js — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `train-382-drag-no-text-selection-b.dom.spec.js:71` K1 «안 고른 채 자유배치 프레임 안 글 끌어 아래로 = 글 선택 0 · 지나간 블럭 고름 0» — 앞 ×5 3~4/5 빨(train·ng·rc 어디나 · [전제] 누름 점 임자 null/topbar = 장면 짜임 · f8 RUN-qrc5-imac-f8-261221.log) → 갈래 B ng 563bebd0b 장면 고침 뒤 ×20 20/20 초
+
+## 2026-12-21 · DOM tests/dom/rp-secclip-float-move-paths-f4.dom.spec.js — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `rp-secclip-float-move-paths-f4.dom.spec.js:90` R5 «⌘Z → 넘친 자리로 돌아옴 = --sec-clip 그 자리 값» — ×20 머리 e2c1d8fb8 19/20 초 · 바탕 41f2bde97 19/20 초 = 옛 흔들 1/20(머리 탓 아님)
+
+## 2026-12-21 · DOM tests/dom/ng-110-cell-clip-toggle-red.dom.spec.js — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `ng-110-cell-clip-toggle-red.dom.spec.js:147` K2 «[대조] 일반 프레임 Clip content = 누름 값 뒤집힘 · ⌘Z 한 번 = 앞 값» — rc 0a0eac611 인텔 표적 1/1 빨(짐 많은 자리) · ng eff1226bd 짐 ×20 20/20 초(탑-b · workers 4) · 시험 고칠 것 0
+
+## 2026-12-21 · unit tests/unit/crash-record.test.mjs — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `crash-record.test.mjs:110` U-H2-1 «렌더러가 죽으면 crash-*.json 이 남는다 — 판정기가 PRESENT 라고 말한다» — CI t452b 1/1 빨(2ms) · 혼자 ×20 20/20 초(아이맥 · s0pos 4a5a38cf8 · f8 RUN-u452-crash-record-imac-f8-261221.log) · 시험 굳힘(시험만 · 단언 무변) 뒤 짐 ×20 초

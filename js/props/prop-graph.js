@@ -104,10 +104,10 @@ function itemColorFieldHTML(item, i, { solidOnly = false, idPrefix = 'grb-data-c
 /* E149 — 그래프 색 칸 배선 한 자리. 칸이 «정해지지 않음»(Mix · 그려진 색을 못 읽음)이면 hex 를 비우고 안내(Mix/—)를 보이며,
  * «투명도만» 고친 입력은 색을 안 쓴다(어느 색에 투명도를 줄지 없다 — Mix 에서 한 색으로 덮으면 파란 값 라벨이 회색이 되는 같은 병).
  * hex·피커로 색을 고르는 순간 정해진다. ⛔칸마다 따로 짜지 않는다. */
-function _wireGraphColor(prefix, { unset = false, mixed = false, ...opts } = {}) {
+function _wireGraphColor(prefix, { unset = false, mixed = false, dflt = false, ...opts } = {}) {   // dflt = 키 없는 기본(두 기본색 달라도 «Default» · 지디 07:4x)
   const hex = document.getElementById(prefix + '-hex'), alpha = document.getElementById(prefix + '-alpha');
   let pending = unset, alphaEvt = false;
-  if (unset && hex) { hex.value = ''; hex.placeholder = mixed ? 'Mix' : '—'; }
+  if (unset && hex) { hex.value = ''; hex.placeholder = mixed ? (dflt ? 'Default' : 'Mix') : '—'; }
   /* wireColorField 의 alpha 리스너보다 «먼저» 건다(같은 이벤트 안에서 이 깃발을 보고 onApply 가 갈린다).
      ⚠️내리기는 setTimeout — 사용자 이벤트는 «리스너 사이»에 마이크로태스크가 돈다(queueMicrotask 면 다음 리스너 전에 내려가 투명도만이 색을 썼다 · C3 실측). */
   alpha?.addEventListener('input', () => { alphaEvt = true; setTimeout(() => { alphaEvt = false; }, 0); });
@@ -162,7 +162,7 @@ function pieSliceRowsHTML(item) {   // 조각별 설정 줄 — 줄을 더하면
 }
 /* 1013t1C7 — Shadow 절(원형 전용): 없음 / 부드럽게 / 강하게. 모달(prop-modal.js mdl-drop-group)·확대블럭과 같은 꼴 · 같은 키(dataset.dropShadow).
  *   칠하는 일은 CSS 가 한다(css/editor-graph.css `.graph-block[data-drop-shadow] .grb-pie-svg`) — 여기는 키만 쓴다. 없음 = 키 삭제(안 만진 블럭과 같은 꼴). */
-const PIE_DROP_OPTS = [['none', '없음'], ['soft', '부드럽게'], ['strong', '강하게']];
+const PIE_DROP_OPTS = [['none', 'None'], ['soft', 'Soft'], ['strong', 'Strong']];   // S1 덧(지디): 그림자 세기 값 = cert SHADOW_LABEL 과 같은 영어
 const _pieDropOf = (ds) => (ds.dropShadow === 'soft' || ds.dropShadow === 'strong') ? ds.dropShadow : 'none';
 /* 1017t1f4 — 그림자 세기(soft/strong) 위에 x/y/blur/색상을 더 얹는다. x/y/blur 값·범위 = js/effects-shadow.js FX_SHADOW_DEFAULTS/RANGES 그대로(⛔새 수 0).
    색상은 colorFieldHTML/wireColorField(알파 내장 — 새 「불투명도」 글자 0) 로 배선한다 — 키가 없을 때 보일 기본값은 지금 켠 세기의 틴트
@@ -187,7 +187,7 @@ function pieShadowSectionHTML(ds) {
   const sh = _pieShOf(ds);
   return `
       <div class="prop-row">
-        <span class="prop-label">그림자</span>
+        <span class="prop-label">Shadow</span>   <!-- S1 덧(지디 · 범위 빠짐): 줄 라벨 영어 · cert 와 같은 꼴 -->
         <div class="prop-align-group" id="grb-drop-group">
           ${PIE_DROP_OPTS.map(([v, label]) => `<button class="prop-align-btn${cur === v ? ' active' : ''}" data-val="${v}">${label}</button>`).join('\n          ')}
         </div>
@@ -196,7 +196,7 @@ function pieShadowSectionHTML(ds) {
       ${_numSlot({ id: 'grb-pie-sh-y-number', label: 'Y', min: _pieShR().y[0], max: _pieShR().y[1], value: sh.y })}
       ${_numSlot({ id: 'grb-pie-sh-blur-number', label: 'Blur', min: _pieShR().blur[0], max: _pieShR().blur[1], value: sh.blur })}
       <div class="prop-row">
-        <span class="prop-label">색상</span>
+        <span class="prop-label">Color</span>
         ${colorFieldHTML({ idPrefix: 'grb-pie-sh', hex: sh.color, alpha: sh.alpha })}
       </div>` : ''}`;   // Effects 절 몸통(right-panel-unify U5) — 절 껍데기는 renderPanel
 }
@@ -474,9 +474,7 @@ export function showGraphProperties(block) {
   /* 프로토 Z6-B — 방사형 절은 js/graph-radial.js 가 «옛 꼴»(prop-section + 제목)로 낸다 — 껍데기만 벗겨 special 몸통으로(그 파일은 안 건드린다). */
   const _radial = chartType === 'radial' ? (window.graphRadialSectionHTML?.(block) || '')
     .replace('<div class="prop-section" id="grb-radial-section">', '<div id="grb-radial-section">')
-    .replace(/\s*<div class="prop-section-title">Radial Settings<\/div>/, '')
-    // 반지름 줄 = 방사형 «배치 반지름»(스테이지 대비 %)이지 모서리(radius → Appearance)가 아니다 ⇒ 소유를 이 절로 못 박는다
-    .replace('<div class="prop-row" title="스테이지 한 변 대비 %', '<div class="prop-row" data-own="special:Radial" title="스테이지 한 변 대비 %') : '';
+    .replace(/\s*<div class="prop-section-title">Radial Settings<\/div>/, '') : '';
   const _f6 = compTabInScope(block), _fd = _f6 ? { fold: 'open' } : {};   // ⑥ F6-c — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 부위 색 = Component) · 끔 = 옛 바이트
   renderPanel(block, {
     header: blockHeaderHTML({
@@ -527,7 +525,7 @@ ${_rd ? '' : `      <div class="prop-row">
       </div>
       <button class="prop-btn-full" id="grb-add-item" data-own="content">+ 항목 추가</button>${_bar.typography || ''}`),   // C7 13320 — 둘째 글 크기(grb-pct · 공용 크기 칸 · id·키 무변) = Content 끝   /* data-own: 항목 «추가» 단추 — 바로 앞 형제(항목 목록)에 항목 색 칸이 들어 있어 게이트의 색짝 어림이 Fill 로 끈다(_panel-sections readPanel prev.querySelector) */
       /* ★표준 Layout L2 — 옛 grb-h-slider 걷음 · H 만 = 한 칸(one · 아이콘 ↕) */
-      sec('size', `${layoutSizeRowHTML({ prefix: 'grb-h', one: { id: 'grb-h-number', label: 'Height', icon: 'h', min: 80, max: 2000, value: chartH } })}
+      sec('size', `${layoutSizeRowHTML({ prefix: 'grb', w: { id: 'grb-w-number', min: 80, max: 860, value: Math.round(block.offsetWidth) }, h: { id: 'grb-h-number', min: 80, max: 2000, value: chartH } })}
 ${_bar.size || ''}`),
       sec('layout', _bar.layout || ''),
       sec('padding', `${_bar.padding || ''}
@@ -544,7 +542,7 @@ ${_bar.size || ''}`),
       /* 미카사 18판 220 — 라벨 색상 = 표준 칠 줄(눈·−) · 눈 = 숨김 키 data-fill-hidden(157 · 숨길 때만) · 아래 부위 색 줄 그대로 */
       sec('fill', `
       <span class="prop-field-label" title="값 라벨(숫자) + 카테고리 라벨 둘 다 일괄 적용. 아래 항목별로 따로 설정 가능">라벨 색상</span>
-      ${fillSectionHTML({ prefix: 'grb-fillsec', hiddenWhy: '', hidden: fillHiddenOf(block), colorHtml: colorFieldHTML({ idPrefix: 'grb-label', hex: labelColor, alpha: labelAlpha }) })}
+      ${fillSectionHTML({ prefix: 'grb-fillsec', hiddenWhy: '', hidden: fillHiddenOf(block), removeWhy: block.dataset.labelColor ? '' : 'Already default', colorHtml: colorFieldHTML({ idPrefix: 'grb-label', hex: labelColor, alpha: labelAlpha }) })}
 ${_bar.fill || ''}
     ${chartType === 'bar-pair' ? `
       <div class="prop-row">
@@ -573,7 +571,7 @@ ${_bar.fill || ''}
       sec('appearance', appearanceSectionHTML({ prefix: 'grb', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: _f6 }), { ..._fd, headTools: appearanceHeadToolsHTML({ prefix: 'grb' }) }),   // A4 Opacity 만(모서리 없음)
       sec('stroke', chartType === 'line' ? strokeSectionHTML({ prefix: 'grb-stroke', noColor: true, noAlign: true, width: strokeWidth, minWidth: 1, maxWidth: 12, widthId: 'grb-stroke-number' })
         : (_rd ? (window.graphRadialStrokeHTML?.(block) || '') : ''), _fd),   // ★0.9.14 168 방사형 연결선 = 표준 Stroke(몸·배선 = js/graph-radial.js · 새 키 radialLine* 비면 CSS 겉)
-      sec('effects', _isPie ? effectRowHTML({ id: 'grb-fx-shadow', label: '그림자', body: pieShadowSectionHTML(block.dataset) }) : '', { ..._fd, headTools: _isPie ? '' : fxAddOffHTML('grb', '이 그래프 유형에 붙일 효과가 없다 — 그림자는 원(파이) 그래프만') }),   // 224 — 빈 절도 머리(비활성 «효과 추가…»)로 선다
+      sec('effects', _isPie ? effectRowHTML({ id: 'grb-fx-shadow', label: 'Drop shadow', body: pieShadowSectionHTML(block.dataset) }) : '', { ..._fd, headTools: _isPie ? '' : fxAddOffHTML('grb', '이 그래프 유형에 붙일 효과가 없다 — 그림자는 원(파이) 그래프만') }),   // 224 — 빈 절도 머리(비활성 «효과 추가…»)로 선다
       /* rpqa g4 #39(탑 판정 0.9.14) — 실루엣 고르기·파일·최대값 = 막대 고유 설정 → Type 띠에서 빼 special «Shape»(원형 «Pie»·꺾은선 «Line» 과 같은 자리 · Type 띠 높이 변형마다 같음) · id·배선 그대로 */
       sec('special', _shape.kind || '', { title: 'Shape' }),
       sec('special', chartType === 'line' ? `
@@ -895,6 +893,8 @@ ${pieTagTypoRowsHTML(block)}
   const lay = (numberId, min, max, apply) => wireLayoutSection({ w: { numberId, min, max, apply: (v) => { apply(v); window.renderGraph(block); } } });
   // 차트 높이
   lay('grb-h-number', 80, 2000, (v) => { block.dataset.chartHeight = v; });
+  // #260 — 폭(W) = 블럭 style.width(에셋 손잡이 끌기와 같은 자리 · 새 저장 키 0)
+  lay('grb-w-number', 80, 860, (v) => { block.style.width = v + 'px'; });
   // 항목 간격 (bar-h·bar-v·bar-pair)
   lay('grb-item-gap-number', 8, 80, (v) => { block.dataset[_vKey('itemGap','vItemGap')] = v; });
   // 1020t2g1ⓐ — 마디 간격(세로 막대). 기본값(SEG_GAP_DEFAULT)과 같으면 키를 지운다(범례 간격 1017t1f1 과 같은 «없음 = 키 없음» — 옛 저장본 바이트 그대로)
@@ -1134,9 +1134,11 @@ ${pieTagTypoRowsHTML(block)}
   }
   if (document.getElementById('grb-label-color')) {
     _wireGraphColor('grb-label', { unset: _labelUnset, mixed: _lblShown.mixed && !block.dataset.labelColor,
+      dflt: !block.dataset.vlabelColor && !block.dataset.xlabelColor,   // 진짜 섞임(값·카테고리 색을 따로 고름) = Mix 그대로
       initialAlpha: labelAlpha,
       onApply: (c) => { block.dataset.labelColor = c; window.renderGraph(block); },
-      onCommit: () => window.pushHistory(),
+      /* #187 — 색 확정 뒤 − 가 그릴 때 막힌 채(Already default · 배선 0)면 패널 다시 그림 → − 산 단추(아래 none 갈래와 같은 꼴 · 0.9.14 «색 고른 뒤 − = 지워짐») */
+      onCommit: () => { window.pushHistory(); if (block.dataset.labelColor && document.getElementById('grb-fillsec-remove')?.getAttribute('aria-disabled') === 'true') showGraphProperties(block); },
     });
   }
 

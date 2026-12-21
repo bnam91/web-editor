@@ -314,11 +314,13 @@ function _unknownArgKeys(name, args) {
   const schema = toolSchemas.get(name);
   const declared = _declaredArgKeys(name);
   if (!declared || !args || typeof args !== 'object') return [];
+  // 98-b: 게이트 대상 도구의 expectedProject 는 _projectGate 가 먹는다 — 도구 스키마에 없어도 «효과 없음»이 아니다
+  const gateEaten = (k) => k === 'expectedProject' && !_TARGET_FREE.has(name);
   try {
     const { normalizeArgs } = require('./mcp-block-tools');
-    if (typeof normalizeArgs === 'function') return normalizeArgs(schema, args).unknown || [];
+    if (typeof normalizeArgs === 'function') return (normalizeArgs(schema, args).unknown || []).filter(k => !gateEaten(k));
   } catch (_) { /* 별칭 해소기를 못 부르면 아래 보수적 대조로 떨어진다 */ }
-  return Object.keys(args).filter(k => !declared.includes(k));
+  return Object.keys(args).filter(k => !declared.includes(k) && !gateEaten(k));
 }
 
 /** ★거절은 곧 «안내»여야 한다 — 3단(넣을 수 있는 것 / 받았는데 안 쓰는 것 / 아예 안 되는 것). */
@@ -3951,6 +3953,7 @@ function _registerDefaultTools() {
           labelPos:   { type: 'string', enum: ['top','bottom','both'], description: '[simple,portrait] 텍스트 위치. default bottom' },
           textHide:   { description: '[simple] 텍스트 영역 숨김. boolean 또는 "true"/"false"', oneOf: [{ type: 'boolean' }, { type: 'string', enum: ['true','false'] }] },
           textBg:     { type: 'string', description: '[simple] 텍스트 영역 기본 배경색. default #f5f5f5' },
+          imgBg:      { type: 'string', description: '[simple] 그림 칸 뒷배경 색(contain 여백) — #hex | rgb(a)/hsl(a)() · "transparent" = 없음(지움). default 없음' },
           titleSize:  { type: 'integer', description: '[simple] 카드 제목 px (4~400). default 20' },
           descSize:   { type: 'integer', description: '[simple] 카드 설명 px (4~400). default 14' },
           textAlign:  { type: 'string', enum: ['left','center','right'], description: '[simple] 텍스트 정렬. default left' },
@@ -4034,6 +4037,7 @@ function _registerDefaultTools() {
           labelPos:   { type: 'string', enum: ['top','bottom','both'] },
           textHide:   { description: 'boolean 또는 "true"/"false"', oneOf: [{ type: 'boolean' }, { type: 'string', enum: ['true','false'] }] },
           textBg:     { type: 'string' },
+          imgBg:      { type: 'string', description: '[simple] 그림 칸 뒷배경 색(contain 여백) — #hex | rgb(a)/hsl(a)() · "transparent" = 없음(지움). default 없음' },
           titleSize:  { type: 'integer', description: '(4~400)' },
           descSize:   { type: 'integer', description: '(4~400)' },
           textAlign:  { type: 'string', enum: ['left','center','right'] },
@@ -5522,6 +5526,7 @@ function _registerDefaultTools() {
           },
           featured:  { type: 'integer', description: '강조 칼럼 인덱스 (0~cols.length-1). 기본은 마지막 칼럼.' },
           featScale: { type: 'number',  description: '강조 칼럼 스케일 (1.0~1.5, default 1.2)' },
+          imgBg:     { type: 'string',  description: '그림 칸 뒷배경 색(contain 여백) — #hex | rgb(a)/hsl(a)() · "transparent" = 없음(지움). default 없음' },
           compW:     { type: 'integer', description: '디자인 폭 (120~4000, default 720)' },
           overlap:   { type: 'integer', description: '인접 칼럼 겹침 px (0~400, default 32)' },
           radius:    { type: 'integer', description: '카드 모서리 반경 px (0~400, default 20)' },
@@ -5590,6 +5595,7 @@ function _registerDefaultTools() {
           },
           featured:  { type: 'integer' },
           featScale: { type: 'number' },
+          imgBg:     { type: 'string',  description: '그림 칸 뒷배경 색 · "transparent" = 지움' },
           compW:     { type: 'integer' },
           overlap:   { type: 'integer' },
           radius:    { type: 'integer' },
@@ -6291,6 +6297,7 @@ function _validateCanvasOpts(args, { mode } = {}) {
   _enum('labelPos', ['top','bottom','both']);
   _boolStr('textHide');
   _color('textBg');
+  _color('imgBg');   // #243
   _int('titleSize', 4, 400);
   _int('descSize',  4, 400);
   _enum('textAlign', ['left','center','right']);
@@ -8387,6 +8394,7 @@ function _validateComparisonOpts(args, { mode } = {}) {
   _str('layerName', 100);
   _int('compW',     120, 4000);
   _num('featScale', 1.0, 1.5);
+  _str('imgBg', 64);   // #243 — 색 검사 = updateComparisonBlock
   _int('overlap',   0,   400);
   _int('radius',    0,   400);
   _int('padX',      0,   400);
@@ -9113,7 +9121,7 @@ function _createServer() {
 // ─────────────────────────────────────────────
 // Public API
 // ─────────────────────────────────────────────
-function startMcpServer({ port = 9345, onActiveProject } = {}) {
+function startMcpServer({ port = 9345, onActiveProject, strictPort = false } = {}) {   // strictPort = 받은 포트만(막히면 실패 · +1 0) — 시험 하네스 몫 · 앱 기본 = +1 그대로
   if (server) {
     return Promise.resolve({ port: currentPort, alreadyRunning: true });
   }
@@ -9126,6 +9134,7 @@ function startMcpServer({ port = 9345, onActiveProject } = {}) {
     const tryListen = (p) => {
       const srv = _createServer();
       srv.once('error', (err) => {
+        if (err.code === 'EADDRINUSE' && strictPort) { srv.close(); return reject(err); }   // 남의 자리(현빈 창 9392 · 261216)로 올라가지 않음
         if (err.code === 'EADDRINUSE') {
           // ⚠️이 대역(9345~)은 사내 CDP(원격디버깅) 포트 관행과 «겹친다».
           //   여기서 밀려난 포트가 남의 chrome-devtools MCP 포트를 먹을 수 있고, 그러면

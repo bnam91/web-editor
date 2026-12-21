@@ -37,7 +37,7 @@ test('F1 프레임 28 — 체커 줄 = [체커 | 체크 배경…] + 톤 엔드�
   const errs = await scene(page, 'addFrameBlock()', 'frame-block');
   await page.evaluate(() => document.getElementById('ss-bg-img-empty')?.click());   // 체크 배경 켬(톤 줄은 켰을 때만)
   await expect(page.locator('#ss-checker-tone-on'), '[전제] 톤 칸').toHaveCount(1);
-  expect(await toneRow(page, 'ss-checker-tone-on'), '★섹션 꼴 한 줄 · 끝 = 엔드슬롯 단추').toEqual(expect.objectContaining({ tag: 'BUTTON', part: 'end-slot', pressed: 'false', label: '체커', last: true, radios: 0 }));
+  expect(await toneRow(page, 'ss-checker-tone-on'), '★섹션 꼴 한 줄 · 끝 = 엔드슬롯 단추').toEqual(expect.objectContaining({ tag: 'BUTTON', part: 'end-slot', pressed: 'false', label: 'Checker', last: true, radios: 0 }));   /* ★기대 바뀜(S1-add ④·② · 지디): 체커 줄 «Checker» · «Show checker / Hide checker» · Effects 고르개 값 영어 */
   await expect(page.locator('#ss-checker-tone-off'), '★옛 끔 라디오 0').toHaveCount(0);
   await expect(page.locator('#ss-checker-tone-on'), '★톤 엔드슬롯 보임').toBeVisible();
   await page.locator('#ss-checker-tone-on').click();
@@ -52,8 +52,8 @@ test('F2 에셋 14 — 체커 줄 = [체커 | 체크 배경으로 두기] + 톤 
   const errs = await scene(page, "addAssetBlock('standard')", 'asset-block');
   await expect(page.locator('#asset-checker-tone-on'), '[전제] 톤 칸(빈 에셋)').toHaveCount(1);
   const r = await toneRow(page, 'asset-checker-tone-on');
-  expect(r, '★섹션 꼴 한 줄 · 끝 = 엔드슬롯 단추').toEqual(expect.objectContaining({ tag: 'BUTTON', part: 'end-slot', pressed: 'false', label: '체커', last: true, radios: 0 }));
-  expect(r.btn, '★가운데 단추 = «체크 배경으로 두기»').toEqual(['체크 배경으로 두기']);
+  expect(r, '★섹션 꼴 한 줄 · 끝 = 엔드슬롯 단추').toEqual(expect.objectContaining({ tag: 'BUTTON', part: 'end-slot', pressed: 'false', label: 'Checker', last: true, radios: 0 }));   /* ★기대 바뀜(S1-add ④·② · 지디): 체커 줄 «Checker» · «Show checker / Hide checker» · Effects 고르개 값 영어 */
+  expect(r.btn, '★가운데 단추 = «체크 배경으로 두기»').toEqual(['Show checker']);   /* ★기대 바뀜(S1-add ④·② · 지디): 체커 줄 «Checker» · «Show checker / Hide checker» · Effects 고르개 값 영어 */
   await expect(page.locator('#asset-checker-tone-on'), '★톤 엔드슬롯 보임').toBeVisible();
   await page.locator('#asset-checker-tone-on').click();
   await expect.poll(() => ds(page, 'checkerTone'), { message: '★켬 = dark' }).toBe('dark');
@@ -65,13 +65,13 @@ test('F2 에셋 14 — 체커 줄 = [체커 | 체크 배경으로 두기] + 톤 
 test('F3 에셋 — Fill 머리 접기 토글 옆 «어두운 막» 켬/끔 · data-overlay · .asset-overlay · 슬라이더 0', async ({ page }) => {
   const errs = await scene(page, "addAssetBlock('standard')", 'asset-block');
   const head = fillSec(page).locator(':scope > .prop-sec-head');
-  const ov = head.locator('button[aria-label="어두운 막"]');
+  const ov = head.locator('button[aria-label="Dark overlay"]');   /* ★기대 바뀜(S1 덧 · 지디): 어두운 막 엔드슬롯 aria «Dark overlay» */
   await expect(ov, '★Fill 머리 «어두운 막» 단추 하나').toHaveCount(1);
   await expect(ov, '★보임').toBeVisible();
   expect(await ov.evaluate((b) => [b.dataset.part, b.getAttribute('aria-pressed'), [...b.parentElement.querySelectorAll('button, label.prop-chain-btn')].some((x) => x !== b && x.getClientRects().length)]), '★엔드슬롯 · 끔 기본 · 머리 다른 단추(접기/켬 토글) 옆').toEqual(['end-slot', 'false', true]);
   await ov.click();
   await expect.poll(() => page.evaluate(() => { const b = document.getElementById('c7b'); return [b.dataset.overlay ?? null, !!b.querySelector(':scope > .asset-overlay')]; }), { message: '★켬 = data-overlay true · 막 요소' }).toEqual(['true', true]);
-  await fillSec(page).locator(':scope > .prop-sec-head button[aria-label="어두운 막"]').click();
+  await fillSec(page).locator(':scope > .prop-sec-head button[aria-label="Dark overlay"]').click();   /* ★기대 바뀜(S1 덧 · 지디): 어두운 막 엔드슬롯 aria «Dark overlay» */
   await expect.poll(() => ds(page, 'overlay'), { message: '★끔 = false' }).toBe('false');
   expect(await page.locator('#panel-right input[type="range"][id*="overlay"]').count(), '★어두운 막 슬라이더 0').toBe(0);
   expect(errs, errs.join(' | ')).toEqual([]);
@@ -97,7 +97,7 @@ for (const [name, make, cls, P] of [['에셋', "addAssetBlock('standard')", 'ass
 }
 
 /* [지킴] 섹션 Fill = 바탕 바이트(13071) — 섹션 패널 Fill 절 outerHTML(섹션 id 만 고정) SHA-256 · 값 = C6b c9d88cc35 srv 실측 */
-const SEC_FILL_SHA = 'd61e44d7367e0f84e9eacc252b4906e2df261ce308cae3e1c4d33612604642e2';   // C6b c9d88cc35 srv 실측(outerHTML 6658자 · 12:30)
+const SEC_FILL_SHA = 'e90e1f4d1fa1e02c12b6adb7e4d486d93b3b2bf923cd59f5c8746c3c45576efe';   // ★기대 바뀜(#194 뜻 바뀜 · 88a963183 · 탑·지디 261219 · f3): 체커 줄 뒤 #194 톤 끝 슬롯 자리 주석 한 줄(+164자 · 8103→8267 · 장면 = 체커 꺼짐이라 단추는 안 그림) 그 밖 바이트 무변(아이맥 e6d00d235 vs c0264d9e7 Fill 절 HTML diff) · 옛 72fb284d… = 아래   // #342 기대 갈음(f5 · 탑 261216): train a51ef67ad 아이맥 실측(6727자) · 옛 d61e44d7 = C6b c9d88cc35(6658자) · 바뀐 것 = S1 영어 라벨 넷뿐(0959a2eec 접기 aria/title · f61a88347 눈 Hide · ca814dc0f Remove fill · 6def9519a Checker·Show checker·변수 칩 Primary/Secondary/Accent) — 낱말 diff 허브 MEASURE-342-fill-diff-f5.md
 test('F5 [지킴] 섹션 Fill 바이트 = 바탕(13071)', async ({ page }) => {
   const errs = await scene(page, null, null);
   await page.evaluate(() => { window.deselectAll(); window.selectSection(document.getElementById('c7s')); });
@@ -120,7 +120,7 @@ const cellCss = (page) => page.evaluate(() => { const b = document.getElementByI
 const placeOf = (page, id) => page.evaluate((id) => { const n = document.getElementById(id); if (!n) return null; const s = n.closest('.prop-section[data-sec]');
   return { sec: s?.dataset.sec ?? null, state: s?.dataset.secState ?? null, title: (s?.querySelector('.prop-sec-title-text, .prop-section-title')?.textContent || '').trim(), stdRow: !!n.closest('.ui-fill [data-part="fill"], .ui-fill .ui-f-row'), below: !!n.closest('.ui-fill-slot[data-slot="below"]') }; }, id);
 
-test('F6 표 30 — 글자색 = 표준 칠 줄 · 헤더 배경 = 아래 슬롯 · 칼럼 색 = Component «Column Colors» · 칸마다 표 그림 바뀜', async ({ page }) => {
+test('F6 표 30 — 글자색 = 표준 칠 줄 · 헤더 배경 = Component «Header» 절 · 칼럼 색 = Component «Column Colors» · 칸마다 표 그림 바뀜', async ({ page }) => {
   const errs = await scene(page, 'addTableBlock()', 'table-block');
   const t = await placeOf(page, 'tbl-text-hex');
   expect(t && [t.sec, t.stdRow, t.below], `★글자색 = Fill 표준 칠 줄 ${JSON.stringify(t)}`).toEqual(['fill', true, false]);
@@ -129,7 +129,9 @@ test('F6 표 30 — 글자색 = 표준 칠 줄 · 헤더 배경 = 아래 슬롯 
   await setHex(page, 'tbl-text-hex', '#cc2244');
   await expect.poll(() => cellCss(page).then((c) => c.tdColor), { message: '★글자색 → 칸 글자 computed' }).toBe('rgb(204, 34, 68)');
   const h = await placeOf(page, 'tbl-header-bg-hex');
-  expect(h && [h.sec, h.below], `★헤더 배경 = Fill 아래 슬롯 ${JSON.stringify(h)}`).toEqual(['fill', true]);
+  /* #217·#218 갈음(지디 판 261219 · 현빈 T1-15360-7-9 원문 > 8910 v114 30): 헤더 배경 = Component «Header» 절(special) · Fill 아래 슬롯 아님 */
+  expect(h && [h.sec, h.title, h.below], `★헤더 배경 = Component «Header» 절 ${JSON.stringify(h)}`).toEqual(['special', 'Header', false]);
+  await compOrDesign(page, '#tbl-header-bg-hex', '헤더 배경(Header 절 · #217·#218)');
   if (await page.locator('#tbl-header-bg-hex').isVisible()) {
     await setHex(page, 'tbl-header-bg-hex', '#2244cc');
     await expect.poll(() => cellCss(page).then((c) => c.thBg), { message: '★헤더 배경 → 머리 칸 computed' }).toBe('rgb(34, 68, 204)');

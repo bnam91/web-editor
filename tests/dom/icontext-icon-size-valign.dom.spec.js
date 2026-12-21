@@ -57,13 +57,15 @@ test('I1 패널 — 아이콘 크기·세로 줄 · 기존 클래스·폭 · 옛
   const p = await page.evaluate((gapW) => {
     const w = (sel) => Math.round(document.querySelector(sel)?.getBoundingClientRect().width ?? -1);
     /* ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음 · C3): 아이콘 크기·간격 = 표준 Layout 칸(슬라이더 없음) — 크기 칸이 부품 안 · 폭 = 숫자 칸끼리(세로 dy 는 0.1 단위라 슬라이더 남음) */
-    return { sPart: !!document.getElementById('itb-icon-size-number').closest('[data-part="layout"]'), nCls: document.getElementById('itb-icon-size-number').className,
-      sameW: w('#itb-icon-size-number') === gapW && gapW > 0,   // ★기대 바뀜(366 C 차례 5) — 두 칸이 다른 탭이라 각자 보이는 탭에서 잰 폭끼리
+    /* ★기대 바뀜(224행 · 현빈 15400 요청 꼴 · 지디 (가) 261220): 옛 «부품 칸 안 · 간격 칸과 같은 폭» → Icon size 한 줄 = [라벨 «Icon size» | 슬라이더 | 숫자](카탈로그 sliderRowHTML) */
+    const n = document.getElementById('itb-icon-size-number'), row = n.closest('.prop-row'), kids = row ? [...row.children] : [];
+    return { sRow: kids.length === 3 && kids[0].matches('.prop-label') && kids[0].textContent.trim() === 'Icon size' && kids[1].id === 'itb-icon-size-slider' && kids[1].type === 'range' && kids[2] === n, nCls: n.className,
+      sameW: w('#itb-icon-size-slider') > 0,   // 슬라이더 보임(늘 · 슬라이드 모드 아님)
       dyCls: [document.getElementById('itb-dy-number-scrub') ? 'scrub' : null, document.getElementById('itb-dy-number')?.className], /* 기대 바뀜(#181 · 현빈 12572 · 지디 ⓑ+ⓒ) — 늘 보이는 itb-dy 슬라이더 걷음 → 숫자 칸(끌기 손잡이 · 슬라이드 모드는 묶음 머리 단추) · 같은 뜻(값·범위·이력)은 숫자 칸으로 잼 */
       /* dySameW 걷음(탑 통합 · 실측 false): 옛 기준 = «형제 슬라이더 줄(gap)과 같은 폭» — gap 이 부품 칸이 돼 dy 와 같은 꼴의 형제 줄이 없다 */
       dyVal: document.getElementById('itb-dy-number')?.value, oldGroup: !!document.getElementById('itb-valign-group'), val: document.getElementById('itb-icon-size-number').value };
    }, gapW);
-  expect(p).toEqual({ sPart: true, nCls: 'prop-number', sameW: true, dyCls: ['scrub', 'prop-number'], dyVal: '0', oldGroup: false, val: '40' });
+  expect(p).toEqual({ sRow: true, nCls: 'prop-number', sameW: true, dyCls: ['scrub', 'prop-number'], dyVal: '0', oldGroup: false, val: '40' });
 });
 
 test('I2 크기 80 → 80×80 · ⌘Z 한 번 = 40', async ({ page }) => {

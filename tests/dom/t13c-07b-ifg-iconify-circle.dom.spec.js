@@ -61,7 +61,7 @@ test('C2 원 줄 패널 «아이콘 교체…» → Iconify 모달(파일 창 �
   await pickCircleLine(page, id);
   await showAny(page, '#grd-img-pick-btn');
   const btn = page.locator('#grd-img-pick-btn');
-  await expect(btn, '★원 줄 단추 낱말').toHaveText('아이콘 교체…');
+  await expect(btn, '★원 줄 단추 낱말').toHaveText('Replace icon');   // ★기대 바뀜(s0pos e8513a0e3 · 옛 그리드 패널 낱말 영어 · 지디 15:1x · 단언 수 같음)
   let chooser = false;
   page.on('filechooser', () => { chooser = true; });
   await page.evaluate(() => { window.__fileInputs = 0; const ce = document.createElement.bind(document); document.createElement = (t, ...r) => { const e = ce(t, ...r); if (String(t).toLowerCase() === 'input') window.__fileInputs++; return e; }; });
@@ -71,7 +71,7 @@ test('C2 원 줄 패널 «아이콘 교체…» → Iconify 모달(파일 창 �
   await insertViaModal(page);   // 콜백 길도 같은 원으로
   await expect.poll(() => iconBlocks(page), '★아이콘 블럭 0').toBe(0);
   await page.evaluate((id) => { window.selectBlock(id); window.grdSetActiveLine(document.getElementById(id), null); window.showGridProperties(document.getElementById(id)); }, id);
-  expect(await page.evaluate(() => { const l = document.getElementById('grd-ifg-icon-scale')?.closest('.prop-row')?.querySelector('.prop-label'); return l ? { t: l.textContent.trim(), cut: l.scrollWidth > l.clientWidth + 0.5 } : null; }), '곁 ★아이콘 크기 라벨 잘림 0').toEqual({ t: '아이콘 크기', cut: false });
+  expect(await page.evaluate(() => { const l = document.getElementById('grd-ifg-icon-scale')?.closest('.prop-row')?.querySelector('.prop-label'); return l ? { t: l.textContent.trim(), cut: l.scrollWidth > l.clientWidth + 0.5 } : null; }), '곁 ★아이콘 크기 라벨 잘림 0').toEqual({ t: 'Icon size', cut: false });   // ★기대 바뀜(s0pos e8513a0e3 · 옛 그리드 패널 낱말 영어 · 지디 15:1x · 단언 수 같음)
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 

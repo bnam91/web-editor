@@ -105,7 +105,7 @@ test('H1 패딩 0 섹션 흐름 그리드 — 뺄 패딩이 없다: 스위치 �
   await expect(page.locator('#grd-use-padx'), '★기대 바뀜(V · C8 A 13320 0e74265ab): 뺄 패딩 0 = 줄째 안 냄(옛 1 + display:none)').toHaveCount(0);
   await expect(page.locator('#grd-float-toggle'), '[전제] 그리드 패널 그려짐(같은 Padding·Position 묶음의 다른 칸 있음 = 0 개가 «패널 없음» 아님)').toHaveCount(1);
   expect(await shown(page), '★뺄 패딩 0 인데 스위치가 보인다').toBe(false);
-  expect(await page.evaluate(() => [...document.querySelectorAll('#panel-right .ui-check-label')].filter((l) => l.textContent.trim() === '패딩 제외' && l.getClientRects().length).length), '이름표(체크 옆 글 «패딩 제외»)도 같이 숨는다').toBe(0);
+  expect(await page.evaluate(() => [...document.querySelectorAll('#panel-right .ui-check-label')].filter((l) => l.textContent.trim() === 'Exclude padding' && l.getClientRects().length).length), '이름표(체크 옆 글 «패딩 제외»)도 같이 숨는다').toBe(0);   /* ★기대 바뀜(S1 0.9.15 · DESIGN-LABEL-WORDS-UNIFY-01 · 지디 261212): 공용 라벨 영어 */
 });
 
 test('P1 ⓐ PNG 내보내기 클론도 프레임 폭 — 화면과 같다', async ({ page }) => {

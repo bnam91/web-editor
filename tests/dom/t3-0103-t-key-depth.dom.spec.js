@@ -6,7 +6,7 @@
  * 머리표: t3-01 d1·d2 = [새 것] e7d97f1ec(v0.9.10)에서 빨강 3/3(빈 새 프레임 «안»에 섬) · 나머지 8 = [회귀 지킴] 그 판에서 초록 3/3.
  * 기록: 각 장면이 `T3MEAS {...}` 한 줄을 찍는다(부모 · 프레임 안인가 · 앞 형제) — 계획서 표의 근거. */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { bootApp, waitStableRect, waitHitRect } = require('./_root-harness.js');
 const { clickAt } = require('./_click-at.js');
 
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -136,6 +136,7 @@ for (const kind of ['free', 'flow']) {
     const p = await emptyPt(page, 'FR'); expect(p).toBeTruthy();
     await page.mouse.dblclick(...p); await raf(page);
     await expect.poll(() => state(page, 'FR'), { message: '[전제] FR 오브젝트 선택' }).toMatchObject({ sel: true, selKids: 0 });
+    await waitHitRect(page, '#FR', { at: p });   // 흔들림 굳힘(TRIAGE2 t3-03) — 고른 뒤 손잡이·띠 층이 자리 잡고 그 점 임자가 FR 일 때 둘째 더블클릭
     await page.mouse.dblclick(...p); await raf(page);
     await expect.poll(() => state(page, 'FR'), { message: '[전제] FR 진입' }).toMatchObject({ ent: 'FR' });
     await measure(page, `t3-03-d2-${kind}`, 'FR', 'inside', await state(page, 'FR'));

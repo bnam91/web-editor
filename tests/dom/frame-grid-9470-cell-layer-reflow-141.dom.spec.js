@@ -68,6 +68,26 @@ test('R2 R1 뒤 D 칸 줄 → 맨 위 진짜 끌기 = 캔버스 D B/C A', async 
   expect(await canvas(page, s.host), 'R2 D 맨 위 = D B/C A').toBe('DBCA');
   expect(s.errs).toEqual([]);
 });
+test('R2b 칸 줄 끌기 도중 레이어 목록 밀림 0 — 끌기 내내 칸 줄 A•1 top 그대로(드롭 표시 = 줄 흐름 밖 · pos R2-PLAN H2 · 5px = .layer-drop-indicator 높이 3 + 위아래 1)', async ({ page }) => {
+  const s = await scene(page);
+  const a = await cellRowOf(page, 'A'), c = await cellRowOf(page, 'C');
+  await dragRow(page, a, { x: c.x, y: c.bottom - 3 });
+  expect(await canvas(page, s.host), '[전제] R1 결과 B C/A D').toBe('BCAD');
+  const d = await cellRowOf(page, 'D'), top = await cellRowOf(page, 'B');
+  const rowTop = () => page.evaluate(() => { const k = document.getElementById('tB').closest('[data-grid-cell="true"]'); return Math.round(k._layerItem.getBoundingClientRect().top); });
+  const t0 = await rowTop();
+  const gridTop = await page.evaluate((h) => Math.round(document.getElementById(h)._layerItem.getBoundingClientRect().top), s.host);
+  await page.mouse.move(d.x, d.y); await page.mouse.down(); await page.mouse.move(d.x + 4, d.y + 6, { steps: 3 });
+  const seen = [];
+  for (let y = d.y; y >= gridTop; y -= 2) {   // 진짜 마우스로 D 줄에서 그리드 머리까지 2px 씩 — 줄·틈·머리 다 지남
+    await page.mouse.move(d.x, y); await frames2(page);
+    const r = await page.evaluate(() => ({ ind: document.querySelectorAll('#layer-panel-body .layer-drop-indicator').length }));
+    const tt = await rowTop(); if (tt !== t0) seen.push(`y${y}:${tt - t0}px(ind ${r.ind})`);
+  }
+  await page.mouse.move(top.x, top.top + 3); await frames2(page); await page.mouse.up(); await frames2(page);
+  expect(seen, `끌기 도중 맨 위 칸 줄(B) 밀림 — 처음 top ${t0}`).toEqual([]);
+  expect(s.errs).toEqual([]);
+});
 test('R3 합친 칸 그리드 = 칸 줄 진짜 끌기 막힘(자리 그대로) · 칸 줄 title «합친 칸이 있으면 핸들로 옮겨요»', async ({ page }) => {
   const s = await scene(page, { merge: true });
   const before = await canvas(page, s.host), a = await cellRowOf(page, 'A'), b = await cellRowOf(page, 'B');

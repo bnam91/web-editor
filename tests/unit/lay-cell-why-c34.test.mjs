@@ -3,6 +3,7 @@
  *   W2 why 없음 = 바탕 1bc0f0c98 산출과 바이트 같음(패딩·크기·간격 슬롯 옛 꼴 조합)
  * 소스를 vm 에 올려 «진짜로» 부름(layout-size-row-inline-bytes 와 같은 꼴) · 끌기 막힘 = wireNumberScrub 의 input.disabled 거름(_helpers) */
 import test from 'node:test';
+import { p13back } from './_p13-back.mjs';   // ★기대 바뀜(공용 P13 · f4 COMMON-P13-WORDS cd139c32): 일부러 바꾼 낱말만 옛 글로 되돌려 견줌(그 밖 바이트 = 한 글자도 같아야)
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,7 +19,8 @@ try { BASE = load(execFileSync('git', ['show', '1bc0f0c98:js/props/_layout-secti
 
 const WHY = '말풍선 꼬리가 몸통에서 떨어져 상하 패딩은 막혀 있어요';
 const cellsOf = (h) => h.split('<div class="ui-s2-cell"').slice(1);
-const dimmed = (h) => cellsOf(h).filter((c) => /<input[^>]* disabled title="/.test(c));
+const dimmed = (h) => cellsOf(h).filter((c) => /<input[^>]* readonly aria-disabled="true" title="/.test(c));   // ★기대 바뀜(S1 · DISABLED-TEXT-INPUT-TO-ARIA-01): 흐린 칸 = readonly + aria-disabled(native disabled 0)
+assert.ok(!/<input[^>]* disabled title="/.test(NOW.layoutPadSlotHTML({ xId: 'a', yId: 'b', x: 1, y: 2, max: 9, yWhy: 'w' })), '★흐린 칸에 native disabled 가 남았다(S1)');
 
 // 실제 세 소비자 꼴(아이콘 원 · 라벨 묶음 · 말풍선) + 공용 na 꼴
 const WHY_CASES = {
@@ -51,15 +53,16 @@ test('W1 흐린 칸 = 감싸개·라벨·손잡이 모두 까닭 · «끌면 바
 test('W1b 말풍선 상하 칸(라벨 없음) — 손잡이 이름 = 까닭(옛 «layout-pad-y»)', () => {
   const c = dimmed(NOW.layoutPadSlotHTML(WHY_CASES.bubbleNoIndiv));
   assert.equal(c.length, 1);
-  assert.match(c[0], new RegExp(`id="txt-pv-number-scrub" title="${WHY}"`));
-  assert.match(c[0], new RegExp(`aria-label="${WHY}"`));
+  assert.match(c[0], new RegExp(`id="txt-pv-number-scrub" title="Vertical padding — ${WHY}"`));   // ★기대 바뀜(S1-add · 지디 실클릭 ②): 세로 칸 이름 = «Vertical padding»(옛 칸 키 «layout-pad-y» 샘 0) · 손잡이 = 이름 — 까닭
+  assert.match(c[0], /aria-label="Vertical padding"/);
+  assert.doesNotMatch(c[0], /aria-label="layout-pad-/, '★칸 키가 이름으로 샜다');
 });
 
 test('W1c 안 흐린 칸은 그대로(«끌면 바뀐다» · 감싸개 title 없음)', () => {
   const h = NOW.layoutPadSlotHTML(WHY_CASES.bubbleNoIndiv);
   const x = cellsOf(h).find((c) => c.includes('txt-ph-number'));
-  assert.ok(x.startsWith('><span>Padding</span>'));
-  assert.match(x, /title="Padding — 좌우로 끌면 바뀐다"/);
+  assert.ok(x.startsWith('><span></span>'));   // ★기대 바뀜(S1 덧 · KNOWN:20 · 지디): Padding 칸 위 보이는 라벨 걷음 · 이름 = aria «Padding»
+  assert.match(x, /title="Padding · drag to change"/);   // ★기대 바뀜(S1-add · 지디 실클릭 ①): 끌기 title 한 꼴 «Padding · drag to change»
 });
 
 // why 없는 옛 꼴(빈 문자열 why 포함 — 말풍선 아닌 글)
@@ -76,7 +79,13 @@ const SIZE = [
 const GAP = [{ id: 'g', value: 1, max: 9, tip: '사이' }, { xId: 'gx', yId: 'gy', x: 1, y: 2, max: 9 }, { id: 'g', value: 1, max: 9, vertical: true, mixed: true }];
 
 test('W2 why 없음 = 바탕 1bc0f0c98 와 바이트 같음', { skip: !BASE && '바탕 객체 없음' }, () => {
-  for (const o of PAD) assert.equal(NOW.layoutPadSlotHTML(o), BASE.layoutPadSlotHTML(o), JSON.stringify(o));
-  for (const o of SIZE) assert.equal(NOW.layoutSizeRowHTML(o), BASE.layoutSizeRowHTML(o), o.prefix);
-  for (const o of GAP) assert.equal(NOW.layoutGapSlotHTML(o), BASE.layoutGapSlotHTML(o), JSON.stringify(o));
+  /* ★기대 바뀜(S1 덧 · KNOWN:20 · 지디 «Padding 라벨 혼자 줄 걷음»): 패딩 칸 위 보이는 «Padding» 글만 빈 span · 풂 왼 칸 끌기 이름 = aria «Left padding»(칸 키·옛 라벨 대신)
+     그 두 낱말만 바탕 꼴로 되돌리면 바탕 바이트와 같음 = 그 밖 바이트 무변 */
+  const back = (h) => h.replace(/title="Left padding — 좌우로 끌면 바뀐다"/g, 'title="Padding — 좌우로 끌면 바뀐다"');
+  const s1n = (h) => h.replace(/ (?:·|—) (?:drag to change|좌우로 끌면 바뀐다)"/g, ' §DRAG"').replace(/(title|aria-label)="(?:Padding|Horizontal padding|Vertical padding|Left padding|Right padding|Top padding|Bottom padding|[LRTB]|layout-pad-[a-z]+)( §DRAG)?"/g, '$1="§PAD$2"').replace(/title="(?:Horizontal padding|Vertical padding) — /g, 'title="');   // ★기대 바뀜(S1-add · 지디 실클릭 ①②): 끌기 title «X · drag to change» 한 꼴 · 패딩 칸 이름 Horizontal/Vertical padding(옛 칸 키 샘 걷음) — 그 값만 두 쪽 같은 자리표로 접고 그 밖 바이트 같음
+  for (const o of PAD) assert.equal(s1n(back(p13back(NOW.layoutPadSlotHTML(o)))), s1n(BASE.layoutPadSlotHTML(o).replace(/<span>Padding<\/span>/g, '<span></span>')), JSON.stringify(o));
+  const hugBack = (h) => h.replace(/ readonly aria-disabled="true" title="높이는 내용이 정해요\(Hug\) — 비율 사슬 막힘"/g, ' disabled title="높이는 내용이 정해요(Hug) — 비율 사슬 막힘"');   // ★기대 바뀜(S1 덧 · DISABLED-TEXT-INPUT-TO-ARIA-01): Hug 칸 = readonly + aria-disabled · 그 한 자리만 되돌리면 바탕 바이트
+  const noMaxUndef = (h) => h.replace(/ max="undefined"/g, '');   // ★기대 바뀜(#294 · f4 빨 db8009bf9): max 없는 칸 = max 속성 없음(바탕의 «undefined» 글자만 걷어 견줌)
+  for (const o of SIZE) assert.equal(s1n(hugBack(p13back(NOW.layoutSizeRowHTML(o)))), s1n(noMaxUndef(BASE.layoutSizeRowHTML(o))), o.prefix);
+  for (const o of GAP) assert.equal(s1n(p13back(NOW.layoutGapSlotHTML(o))), s1n(BASE.layoutGapSlotHTML(o)), JSON.stringify(o));
 });

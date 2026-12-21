@@ -18,6 +18,7 @@ export const SECTION_ORDER = Object.freeze([
 /** 절 정렬 수 — 틀 정렬·게이트 판정이 이 한 자리를 쓴다(부르는 쪽 시그니처 그대로).
  *  ★정본 v1.2(지디 120+333 판정 ⓐ 261201): … Effects → [Special] → Templates → Export(GIF 단추 포함) — 옛 v1/v1.1 «special:GIF = Effects 바로 뒤» 예외 걷음(GIF 가 Export 절로 감) */
 export function sectionRank(order, key, title) { return order.indexOf(key); }   // title = 옛 부르는 쪽 시그니처(안 씀)
+const PAD_BEFORE_LAYOUT = Object.freeze({ before: Object.freeze([Object.freeze(['padding', 'layout'])]), why: 'Layout 묶음 = Dimensions → Padding → 고유 줄 → Gap(layout_v1.31 L4)' });
 /** 패널별 순서 예외 — { 패널 이름: { first: [맨 앞으로 올릴 key…], why } }. ⛔드물게 · 예외는 «이 표 한 자리»
  *  (renderPanel({ panel }) 와 시험 _panel-sections.js 가 sectionOrderFor 로 읽는다 — 렌더러·시험에 순서를 따로 박지 마라).
  *  section = Layout 묶음 안 Alignment 가 Size 위(텍스트와 같은 꼴) — ★11-18 D5 «섹션만 Fill 맨 앞»은 현빈 261123 «섹션도 예외없이 일단 layout 다음 fill»로 걷었다. */
@@ -27,7 +28,8 @@ export const SECTION_ORDER_EXCEPT = Object.freeze({
   text: Object.freeze({ before: Object.freeze([Object.freeze(['layout', 'size'])]), why: '현빈 261120(재설계 v5 · Q21 텍스트만) — 가로 정렬(Layout)이 Size 위' }),
   frame: Object.freeze({ before: Object.freeze([Object.freeze(['layout', 'size'])]), why: '366 L(탑 판정 ㉡ · ④ · 표준절 live 58224a7 상태 28) — 프레임 Layout 묶음 = Alignment(layout) → Dimensions(size) · prop-frame panel(옛 lead 와 같은 차례)' }),
   itext: Object.freeze({ before: Object.freeze([Object.freeze(['padding', 'layout'])]), why: '366 T(탑 정함 · 8910 표준 덤프) — 아이콘텍스트 Layout 묶음 = Dimensions → Padding → 고유 줄(방향·아이콘 Y·간격) · 범위 옵트인(itext+std)에서만 부름' }),
-  grid: Object.freeze({ before: Object.freeze([Object.freeze(['padding', 'layout'])]), why: 'layout_v1.31 L4(대성 DESIGN-②-grid §5 · D8) — 옛 그리드 Layout 묶음 = Dimensions → Padding → 피커 → Gap · prop-grid 가 panel: \'grid\' 넘길 때만(그 전 손 0)' }),
+  grid: PAD_BEFORE_LAYOUT,   // layout_v1.31 L4(대성 DESIGN-②-grid §5 · D8) — 옛 그리드 Layout 묶음 = Dimensions → Padding → 피커 → Gap · prop-grid 가 panel: 'grid' 넘길 때만(그 전 손 0)
+  padBeforeLayout: PAD_BEFORE_LAYOUT,   // 31 카드 · 41 문서 · 44 월계수 · 46 방사형 — «Exclude padding» 이 Layout 묶음 맨 끝에 서던 것(495 · 지디 261213)
   liner: Object.freeze({ before: Object.freeze([Object.freeze(['layout', 'size'])]), why: '★정정(지디 261209 · 현빈 11972/11977 «Typography 만 Fill 위로» · 8910 live 13) — 라이너 = Position › Layout › Typography › Fill › Stroke › Appearance › Effects = 텍스트와 같은 표 + 표준 +std(typography→fill 앞) · 옛 132 stdKeep(정본 v1.2 그대로) 걷음 · 덧붙는 Curve·Stroke 절 = placeTextPanelSection 이 그려진 판 data-order 로 끼움' }),
   page: Object.freeze({ before: Object.freeze([Object.freeze(['special', 'export'])]), why: '현빈 16:42 ⑧ 섹션 Export 와 같은 자리 = 레이아웃 가이드 아래' }),   // 탑 261126 공용 물음 ⑧ 답 OK(이 한 줄만 · W4 손)
 });
@@ -94,7 +96,7 @@ export function isValidSectionTitle(t) {
  * ⛔애매한 컨트롤은 표를 비틀지 말고 OWNERSHIP_EXEMPT(id) 또는 OWNERSHIP_EXEMPT_SCOPES(그릇 id — 그 «안»만)에 까닭과 함께 뺀다. */
 export const OWNERSHIP = Object.freeze([
   [['export'], 'export'],   // 내보내기 설정(sec-export-width · page-export-width) — 폭·색 단어보다 먼저
-  [['border+color', 'stroke+color', '*rule', 'line+color', 'line+width'], 'stroke'],   // *rule = 그리드 「칸 사이 줄」 · line+color/width = 선 색·두께(rdl-line-* · tbl-line-*)
+  [['border+color', 'stroke+color', '*rule', 'line+color', 'line+width', 'edge+preset'], 'stroke'],   // edge+preset = 표 변 고르개 단추(data-edge-preset «outer-y» · _stroke-section.js:227) — 낱말 y 로 position 오판 막음(f8 EST-G1 · 지디 261220)   // *rule = 그리드 「칸 사이 줄」 · line+color/width = 선 색·두께(rdl-line-* · tbl-line-*)
   // ⚠️그리드 「줄」(글줄)도 line 이지만 #grd-line-body 그릇 안이라 판정 밖(OWNERSHIP_EXEMPT_SCOPES) — 글줄 색이 stroke 로 오판되지 않는다
   [['radius'], 'appearance'],
   [['pad*'], 'padding'],
@@ -122,7 +124,12 @@ export const OWNERSHIP_ID_STEM = Object.freeze({
   'cmp-tfont-size': ['typography', '비교표 제목 글자 크기(std128 W5 dd689d78f · 공용 Typography 빌더 · 키 titleFont) — 부위 단어 tfont 가 «font» 낱말과 안 맞아 «블록 크기»로 읽혔다'],
   'cmp-rfont-size': ['content', '비교표 행(둘째) 글자 크기 = Component Content 끝(C7 13320 · 13073 T1 · 9fcb70dfa · 옛 std128 W5 dd689d78f = typography) — 부위 단어 rfont 가 «font» 낱말과 안 맞아 «블록 크기»로 읽혔다'],
   /* ★C7 13320(현빈 «블럭 전용 칸 = Component» · 지디) — 옮긴 칸 = 지금 자리(칸 id·키 무변 · fill G1 33 줄 · /tmp/탑-fill-g1-violations.txt) */
-  'tbl-header-size': ['special:Column Colors', '표 헤더(둘째) 글자 크기 = Component(C7 13320 · 13073 T1 · 2dea6bdaa)'],
+  'tbl-header-size': ['special:Header', '표 헤더(둘째) 글자 크기 = Component special «Header»(217행·218행 Header 절로 옮김 · 옛 C7 13320 Column Colors · 2dea6bdaa)'],
+  /* ★217행·218행(지디 판 · prop-table.js Header 절) — 머리줄 배경·글자 색·글꼴 = 그 절 · 색 칸이라 꼴로는 fill · font 는 typography 로 읽힌다(f8 EST-G1 · 지디 261220) */
+  'tbl-header-bg': ['special:Header', '표 머리줄 배경색(-color·-hex·-alpha) = special «Header»(217행·218행)'],
+  'tbl-header-text': ['special:Header', '표 머리줄 글자색(-color·-hex·-alpha) = special «Header»(217행·218행)'],
+  'tbl-header-font': ['special:Header', '표 머리줄 글꼴 = special «Header»(217행·218행)'],
+  'cvb-imgbg': ['layout', '카드 «Image background» 줄 끝 견본(cvb-imgbg-color · 243행) = Layout 줄 끝(지디·샤샤 261216 · rp-243-img-backdrop-color ①) — 색 칸이라 꼴로는 fill'],
   'grb-pct-size': ['content', '그래프 숫자(둘째) 글자 크기 = Component Content 끝(C7 13320 · 13073 T1 · c638f8012)'],
   'stb-desc-size': ['content', '스텝 설명(둘째) 글자 크기 = Component Content 끝(C7 13320 · 13073 T1 · 6c7ecad10)'],
   'cvb-text-bg': ['special:Label', '카드 «라벨 배경»·«상단 라벨 배경»(cvb-text-bg-* · -top-*) = Component(C7 13320 · ac7fb0178)'],

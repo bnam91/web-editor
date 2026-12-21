@@ -214,7 +214,7 @@ test('U4 메뉴 배선: index #bcm-ln-add · openMenu 표시 조건 · 클릭 �
   assert.equal((menu.match(/id="bcm-ln-add"/g) || []).length, 1, '메뉴 안 #bcm-ln-add 1개');
   assert.equal((HTML.match(/id="bcm-ln-add"/g) || []).length, 1, '문서 전체 1개');
   const item = menu.slice(menu.indexOf('id="bcm-ln-add"'), menu.indexOf('</div>', menu.indexOf('id="bcm-ln-add"')));
-  assert.match(item, /아래에 줄 추가 \(T\)/, '라벨');
+  assert.match(item, /Add line below \(T\)/, '라벨');   // ★낱말 갈음(#424 BCM2 · 89c151baa)
   assert.match(item, /style="display:none;"/, '처음엔 숨김');
   const om = stripComments(sliceBlock(BF_SRC, 'function openMenu('));
   assert.match(om, /_targetLnAddr = window\.lnCtxAddAddr\?\.\(block, e\) \|\| null;/, '판정 = lnCtxAddAddr');

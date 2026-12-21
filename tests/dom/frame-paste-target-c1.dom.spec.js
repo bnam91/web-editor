@@ -106,19 +106,26 @@ const intoEnd = (free) => async (f, { orig, last0, tag, H }) => {
   if (f[1]) expect(f[1].prev, `${tag} 순서 유지`).toBe(f[0].id);
   if (free) {
     expect(f.map((u) => u.pos), `${tag} 좌표째`).toEqual(f.map(() => 'absolute'));
-    expect([f[0].x, f[0].y], `${tag} 첫째 = 원본+20`).toEqual([orig[0][0] + 20, orig[0][1] + 20]);
+    const keep = H === 'F';   // #408 — #300(17500f829): 자유 프레임 안 글자 하나 = 보이면 원 x,y · ★#414(지디 261220): 글자 여럿(프레임 0 묶음)도 원 자리 +0 · 안쪽 프레임 = +20 그대로
+    expect([f[0].x, f[0].y], `${tag} 첫째 = ${keep ? '원 x,y(#300)' : '원본+20'}`).toEqual(keep ? [orig[0][0], orig[0][1]] : [orig[0][0] + 20, orig[0][1] + 20]);
     if (f[1]) expect([f[1].x - f[0].x, f[1].y - f[0].y], `${tag} 간격 유지`).toEqual([orig[1][0] - orig[0][0], orig[1][1] - orig[0][1]]);
     if (H === 'F') expect(f.every((u) => u.wrap), `${tag} 글자 래퍼째`).toBe(true);
   } else expect(f.map((u) => u.pos), `${tag} 흐름`).toEqual(f.map(() => ''));
 };
-const secEnd = async (f, { s, tag }) => {
+const secEnd = async (f, { s, orig, tag, H }) => {
+  if (H === 'F' && !f[1]) {   // #408 — #300(17500f829 «떠 있던 블럭은 어느 섹션에도 떠 있게»): 자유 글자 하나 + 섹션만 고름 = S1 에 떠 있음(section-block 직속 · 원 x,y · 미카사3 실앱 ④ ✓)
+    expect(f.map((u) => u.par.split(' ')[0]), `${tag} 섹션 S1 직속(떠 있음)`).toEqual(f.map(() => 'section-block'));
+    expect(f.map((u) => [u.pos, u.x, u.y]), `${tag} 떠 있음 · 원 x,y`).toEqual(orig.map(([x, y]) => ['absolute', x, y]));
+  } else {
   expect(f.map((u) => u.par), `${tag} 섹션 S1 직속`).toEqual(f.map(() => 'inner:' + s.S1));
   expect(f.map((u) => u.pos), `${tag} 흐름`).toEqual(f.map(() => ''));
+  }
   expect(f.map((u) => u.afterAll), `${tag} 섹션 끝(F·K·G 뒤)`).toEqual(f.map(() => true));
 };
 const homeStep = (H) => async (f, { orig, tag }) => {
   expect(f.map((u) => u.par), `${tag} 원래 부모`).toEqual(f.map(() => H));
-  expect(f.map((u) => [u.pos, u.x, u.y]), `${tag} 원본 옆 +20`).toEqual(orig.map(([x, y]) => ['absolute', x + 20, y + 20]));
+  const keep = H === 'F';   // #408 — #300(17500f829): 자유 글자 하나 = 보이면 원 x,y(원본 위 겹침) · ★#414(지디 261220): 글자 여럿(프레임 0)도 원 자리 +0 · 안쪽 프레임 = +20 그대로
+  expect(f.map((u) => [u.pos, u.x, u.y]), `${tag} ${keep ? '원 x,y(#300)' : '원본 옆 +20'}`).toEqual(orig.map(([x, y]) => ['absolute', keep ? x : x + 20, keep ? y : y + 20]));
 };
 const afterChildFree = (src) => async (f, { orig, tag, H }) => {
   expect(f.map((u) => u.par), `${tag} 같은 프레임`).toEqual(f.map(() => H));
@@ -162,7 +169,7 @@ for (const [name, src, tgt, check] of ROWS) {
   });
 }
 
-test('㉤ ⌘X ⌘V ⌘Z ⌘V — 두 번 다 원래 부모 안 원본 옆 +20', async ({ page }) => {
+test('㉤ ⌘X ⌘V ⌘Z ⌘V — 두 번 다 원래 부모 안 원 자리(글자 = #300·#414 +0)', async ({ page }) => {
   const errs = await open(page);
   for (const n of [1, 2]) {
     await scene(page); await raf(page); const orig = await unitsAt(page, 'a', n);
@@ -197,7 +204,7 @@ test('㉠ 안쪽(깊이 2) 프레임을 오브젝트로 고름 — ⌘V 는 그 
 });
 
 /* 옛 버그(1109t1C1 범위) — 자유 프레임 안 글자 여럿 ⌘C⌘V 는 래퍼·absolute 를 잃고 흐름으로 떨어졌다(copySelected 멀티 갈래가 맨 글자만 담음). */
-test('자유 프레임 안 글자 둘·셋 ⌘C⌘V — 글자 래퍼째 · absolute · 원본 옆 +20 · 대조: 흐름 글자 둘은 흐름', async ({ page }) => {
+test('자유 프레임 안 글자 둘·셋 ⌘C⌘V — 글자 래퍼째 · absolute · 원 자리 +0(#414 블럭만 묶음) · 대조: 흐름 글자 둘은 흐름', async ({ page }) => {
   const errs = await open(page);
   for (const n of [2, 3]) {
     await scene(page); await raf(page); const orig = await unitsAt(page, 'a', n);
@@ -205,7 +212,7 @@ test('자유 프레임 안 글자 둘·셋 ⌘C⌘V — 글자 래퍼째 · abso
     await page.keyboard.press('Meta+c'); await raf(page); await mark(page); await paste(page);
     const f = await fresh(page);
     expect(f.length, '단위 수').toBe(n);
-    expect(f.map((u) => [u.par, u.wrap, u.pos, u.x, u.y]), `글자 ${n}`).toEqual(orig.map(([x, y]) => ['F', true, 'absolute', x + 20, y + 20]));
+    expect(f.map((u) => [u.par, u.wrap, u.pos, u.x, u.y]), `글자 ${n}`).toEqual(orig.map(([x, y]) => ['F', true, 'absolute', x, y]));   // ★#414(지디 261220): 프레임 0 묶음 = 원 자리 +0(옛 +20)
   }
   await scene(page); await raf(page);
   await pickSrc(page, 'k', 2); await page.keyboard.press('Meta+c'); await raf(page); await mark(page); await paste(page);

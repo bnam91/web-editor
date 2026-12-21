@@ -57,6 +57,8 @@ async function caretBox(page, sel) {
   const rc = await page.evaluate((s) => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }, sel);
   let out = null;
   const grab = async () => {
+    /* 흔들림 굳힘(K2) — 깜박임 «꺼진 틈»에 찍힐 운에 맡기지 않음: 같은 자리 선택을 다시 걸면 Chromium 캐럿 깜박임이 «켜짐»에서 다시 시작 → 바로 찍음(자리 무변) */
+    await page.evaluate(() => { const g = getSelection(); if (g.rangeCount) { const r = g.getRangeAt(0); g.removeAllRanges(); g.addRange(r); } });
     const png = await page.screenshot({ clip: { x: rc.x - PAD, y: rc.y - PAD, width: rc.w + 2 * PAD, height: rc.h + 2 * PAD }, caret: 'initial' });
     const box = await page.evaluate(async (b64) => {
       const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
@@ -73,9 +75,16 @@ async function caretBox(page, sel) {
   return out;
 }
 async function editAt(page, sel) {
-  const rc = await waitStableRect(page, sel);
+  /* 흔들림 굳힘(지디 · 탑 261220 · f3 TRIAGE e7104 K2·K3) — 고정 3s 상한 → 조건 둘: ① 누르기 앞 = 누르는 점 임자가 그 칸이 될 때까지 ② 더블클릭 한 번 뒤 = 편집·포커스·선택이 그 칸 안이 될 때까지 */
+  let rc = null;
+  await expect.poll(async () => {
+    rc = await waitStableRect(page, sel);
+    return page.evaluate(([x, y, s]) => { const e = document.elementFromPoint(x, y), w = document.querySelector(s); return !!(e && w && (e === w || w.contains(e))); }, [rc.cx, rc.cy, sel]);
+  }, { message: `[전제] 누르는 점이 ${sel} 위다` }).toBe(true);
   await page.mouse.dblclick(rc.cx, rc.cy);
-  await page.waitForFunction((s) => { const e = document.querySelector(s); return e?.getAttribute('contenteditable') === 'true' && document.activeElement === e; }, sel, { timeout: 3000 });
+  await expect.poll(() => page.evaluate((s) => { const e = document.querySelector(s), g = getSelection();
+    return e?.getAttribute('contenteditable') === 'true' && document.activeElement === e && g.rangeCount > 0 && e.contains(g.anchorNode); }, sel),
+  { message: `[전제] ${sel} 편집 중 · 캐럿이 그 칸 안` }).toBe(true);
 }
 async function expectCentered(page, sel, label) {
   await editAt(page, sel);

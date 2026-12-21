@@ -365,7 +365,7 @@ for (const [what, act] of [
     await open(page, { r: 0, c: 1, li: 2 });        // 뱃지 줄 — 갈래를 일부러 어려운 쪽으로
 
     const before = await page.evaluate(() => document.getElementById('grd-line-summary')?.textContent || '');
-    expect(before, 'Typography 요약이 안 떴다 — 이 검사가 아무것도 안 본다').toContain('3번째 줄');
+    expect(before, 'Typography 요약이 안 떴다 — 이 검사가 아무것도 안 본다').toContain('Line 3');
 
     await page.evaluate((code) => eval(code), act);
     await page.waitForTimeout(50);
@@ -380,7 +380,7 @@ for (const [what, act] of [
     });
     expect(after.key, `★«${what}» 뒤 선택이 첫 줄로 튀었다 — 자기재귀 호출에 주소를 안 넘겼다`).toBe('(0,1,2)');
     expect(after.n).toBe(1);
-    expect(after.summary, '패널의 Typography 절이 다른 줄을 보고 있다').toContain('3번째 줄');
+    expect(after.summary, '패널의 Typography 절이 다른 줄을 보고 있다').toContain('Line 3');
     expect(errs).toEqual([]);
   });
 }
@@ -402,7 +402,7 @@ test('D6 ★updateGridBlock 이 «1-인자»로 패널을 다시 그려도 선�
   await open(page, { r: 0, c: 1, li: 2 });          // 뱃지 줄
 
   const before = await page.evaluate(() => document.getElementById('grd-line-summary')?.textContent || '');
-  expect(before, 'Typography 요약이 안 떴다').toContain('3번째 줄');
+  expect(before, 'Typography 요약이 안 떴다').toContain('Line 3');
 
   // ★패널을 «거치지 않고» 모델만 바꾼다 — updateGridBlock 이 스스로 패널을 다시 그린다.
   const ok = await page.evaluate(() => window.updateGridBlock(window.__block.id,
@@ -420,7 +420,7 @@ test('D6 ★updateGridBlock 이 «1-인자»로 패널을 다시 그려도 선�
   expect(after.key, '★updateGridBlock 의 패널 재표시에서 선택이 «날아갔다» — ' +
     '그 자리엔 넘길 주소가 없다. 패널이 선택을 기억해야 한다(WeakMap).').toBe('(0,1,2)');
   expect(after.n, '마커가 여러 개거나 0개다').toBe(1);
-  expect(after.summary, '패널이 다른 줄을 보고 있다').toContain('3번째 줄');
+  expect(after.summary, '패널이 다른 줄을 보고 있다').toContain('Line 3');
   expect(errs).toEqual([]);
 });
 

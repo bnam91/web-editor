@@ -28,15 +28,15 @@ const STATES = [
     /* ★기대 바뀜(12777 R9 · 현빈 12311·12829 · 대성 ⓑ) — 잃는 셋(투명도·사이즈·위치) = 28 special «Background» 절(Component · 표식 아님 = content 와 같은 판정)
          · 이미지 줄 둘(라벨 «이미지» · ss-bg-img-btn) 걷음 → 색 칩 고르개 이미지 탭 하나(ss-bg-color data-cp-modes image) = 칸 72 → 71 */
     ['비율 사슬', '#ss-ratio', 'layout'], ['배경 투명도', '#ss-bgopa-num', 'bg28'], ['칩 이미지 탭', '#ss-bg-color[data-cp-modes*="image"]', 'fill'],
-    ['bg-img-empty', '#ss-bg-img-empty', 'fill'], ['label:사이즈', { css: '.prop-label', text: '사이즈' }, 'bg28'],
-    ['bg-size', '#ss-bg-size', 'bg28'], ['label:위치', { css: '.prop-label', text: '위치' }, 'bg28'], ['bg-pos-btn', '#ss-bg-pos-btn', 'bg28'],
+    ['bg-img-empty', '#ss-bg-img-empty', 'fill'], ['label:Size', { css: '.prop-label', text: 'Size' }, 'bg28'],
+    ['bg-size', '#ss-bg-size', 'bg28'], ['label:Position', { css: '.prop-label', text: 'Position' }, 'bg28'], ['bg-pos-btn', '#ss-bg-pos-btn', 'bg28'],
     ['tpl-folder', '#ss-tpl-folder', 'template'], ['tpl-cat', '#ss-tpl-cat', 'template'], ['컴포넌트 이름', '#ss-tpl-name', 'template'], ['tpl-save-btn', '#ss-tpl-save-btn', 'template'] ]],
   ['75', 'no-selection', { page: true }, [
     ['Gap', '#section-gap-number', 'layout'], ['padx-asset', '#page-padx-asset', 'layout'],   /* ★기대 바뀜(지디 확정 · 현빈 OK live 75 · 12601 «Padding = Design») — f96e6b4d2 의 content 되돌림 · ★기대 바뀜(PAGE-BULK-ALIGN-REMOVE-01 · 현빈 12635) — «가운데 정렬»(page-align-center) 걷음 */
     ['grid-on', '#page-grid-on', 'layoutguide'], ['Opacity(그리드)', '#page-grid-alpha', 'layoutguide'], ['Opacity(패딩 힌트)', '#page-pad-hint-alpha', 'layoutguide'],
-    ['label:칼럼', { css: '#page-grid-opts .prop-label', text: '칼럼' }, 'layoutguide'], ['6', '#page-grid-col-presets [data-cols="6"]', 'layoutguide'],
+    ['label:칼럼', { css: '#page-grid-opts .prop-label', text: 'Columns' }, 'layoutguide'], ['6', '#page-grid-col-presets [data-cols="6"]', 'layoutguide'],
     ['12', '#page-grid-col-presets [data-cols="12"]', 'layoutguide'], ['칼럼 수', '#page-grid-cols', 'layoutguide'],
-    ['label:거터', { css: '#page-grid-opts .prop-label', text: '거터' }, 'layoutguide'], ['거터 px', '#page-grid-gut', 'layoutguide'], ['pad-hint-on', '#page-pad-hint-on', 'layoutguide'] ]] ];
+    ['label:거터', { css: '#page-grid-opts .prop-label', text: 'Gutter' }, 'layoutguide'], ['거터 px', '#page-grid-gut', 'layoutguide'], ['pad-hint-on', '#page-pad-hint-on', 'layoutguide'] ]] ];
 
 test('[전제] 칸 70 = ⑨ 표 72 − 1(12777 R9 28 이미지 줄 둘 → 칩 이미지 탭 하나) − 1(PAGE-BULK-ALIGN-REMOVE-01 75 가운데 정렬 걷음)', () => { expect(STATES.reduce((a, s) => a + s[3].length, 0)).toBe(70); });
 

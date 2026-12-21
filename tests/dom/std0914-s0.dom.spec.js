@@ -192,7 +192,7 @@ test('G3 362 — 모서리 따로 켠 프레임: 네 칸 · 라벨 글 0 · aria
   expect(o.spans, '라벨 글(span) 0').toEqual([null, null, null, null]);
   for (const t of ['Top left', 'Top right', 'Bottom left', 'Bottom right']) expect(o.text, `화면 글에 «${t}» 없음`).not.toContain(t);
   expect([...o.aria].sort(), 'aria-label 4개 유지').toEqual(['Bottom left', 'Bottom right', 'Top left', 'Top right']);
-  expect(o.grip.every((t) => /^(Top|Bottom) (left|right) — /.test(t)), `끌기 title 이름 유지 ${o.grip}`).toBe(true);
+  expect(o.grip.every((t) => /^(Top|Bottom) (left|right) · drag to change$/.test(t)), `끌기 title 이름 유지 ${o.grip}`).toBe(true);   // ★기대 바뀜(P13 c36ed65dc 끌기 title «X · drag to change» · f3 BISECT 08997ab8 · «X — » → «X · drag to change»)
   expect(o.rot, '╭ 0(없음) · ╮ 90 · ╰ 270 · ╯ 180').toEqual(['none', '90', '270', '180']);
   expect(o.svgs, '칸마다 아이콘 하나').toEqual([1, 1, 1, 1]);
   const on = await single();

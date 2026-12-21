@@ -18,11 +18,13 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
  * ★prop-table.js `_applyColRatio`의 인라인 파서를 그대로 뽑아온 것(2026-09-04 P0) — 동작 무변경.
  *   테이블·그리드 블록 둘 다 이걸 쓴다(복붙 금지).
  */
-export function parseRatio(raw, count) {
+export function parseRatio(raw, count, padAvg = false) {
   /* ★Number.isFinite 로 거른다 — !isNaN(Infinity) 는 true 라 «1e999» 같은 입력이 그대로 통과했고,
    *   그 값이 dataset 에 들어가면 JSON 직렬화에서 null 이 돼 «비율이 사라진다». */
   let parts = String(raw || '').split(/[:,\s]+/).filter(Boolean).map(Number).filter(n => Number.isFinite(n) && n > 0);
-  while (parts.length < count) parts.push(1);
+  /* padAvg — 모자란 열 = 있는 열 평균(표 새 열 · 끌기가 무게를 px 로 남겨도 새 열 ≈ 0 안 됨 · 새 그리드 frame-grid.js 평균 규칙 · 15366 7-3) */
+  const pad = padAvg && parts.length ? Math.round(parts.reduce((a, b) => a + b, 0) / parts.length * 10) / 10 : 1;
+  while (parts.length < count) parts.push(pad);
   parts = parts.slice(0, count);
   return parts;
 }
@@ -61,8 +63,11 @@ export function noticeRatioRejected(raw, count) {
 export function bindSlider(slider, number, applyFn, opts = {}) {
   if (!slider || !number) return;
   const { min = 0, max = Infinity, autosave = true, history = true, allowEmpty = false } = opts;
+  /* #292 소수 step(0.1 등) = 그 자리까지 반올림(step 단위) — parseInt 는 28.1 → 28 로 잘랐다 · 정수 step·step 없음 = 옛 parseInt 그대로 */
+  const step = parseFloat(slider.step);
+  const dec = Number.isFinite(step) && step > 0 ? (String(slider.step).split('.')[1] || '').length : 0;
   const clamp = (raw) => {
-    const v = parseInt(raw);
+    const v = dec ? Number((Math.round(parseFloat(raw) / step) * step).toFixed(dec)) : parseInt(raw);
     if (Number.isNaN(v)) return min;
     return Math.min(max, Math.max(min, v));
   };
@@ -292,6 +297,22 @@ const _BORDER_BOX = '<rect x="2.5" y="2.5" width="11" height="11" fill="none" st
  *     tmp 로 복사해 import 줄을 글자로 갈아 끼운다(grid-block.js replaceShellKeepChildren 머리말). 그래서 window 로 건넨다. */
 export const PLUS_ICON_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M8 3v10M3 8h10"/></svg>';
 if (typeof window !== 'undefined') window.PLUS_ICON_SVG = PLUS_ICON_SVG;
+/* S1 공용 아이콘(0.9.15 · 지디 14955 · 탑 261212) — 블럭 파일 안 정의 0 · 여기 한 곳 export
+ * 옛 자리 상수(_fill-section MINUS · _stroke-section MORE_ICON·SWAP_ICON)는 이 export 를 import(복사 0 · 그림 그대로)
+ * 새 그림 일곱 = srv NEW-ICON-SVG-pos-0915.html(a2209629) 그대로 · Design 단추 아이콘 꼴(16 viewBox · stroke 1.4 · round) · 라벨 위치 넷 = 보류(현빈 14866 ⓑ 미정 · 넣지 않음) */
+export const MINUS_ICON_SVG = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 6h8"/></svg>';
+export const MORE_ICON_SVG = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M3 1.5v9M9 1.5v9"/><circle cx="3" cy="4" r="1.3" fill="currentColor"/><circle cx="9" cy="8" r="1.3" fill="currentColor"/></svg>';
+export const SWAP_ICON_SVG = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h8M8 2l2 2-2 2M10 8H2M4 6L2 8l2 2"/></svg>';
+const _ico = (body) => '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + body + '</svg>';
+const _F = 'fill="currentColor" stroke="none"';
+export const DICE_ICON_SVG = _ico(`<rect x="2.5" y="2.5" width="11" height="11" rx="2.5"/><circle cx="5.6" cy="5.6" r="1.1" ${_F}/><circle cx="8" cy="8" r="1.1" ${_F}/><circle cx="10.4" cy="10.4" r="1.1" ${_F}/>`);   // #5 다시 뿌리기
+export const REDRAW_ICON_SVG = _ico('<path d="M13 8a5 5 0 1 1-1.6-3.7"/><polyline points="11.8,1.8 11.6,4.5 8.9,4.4"/>');   // #6 ↻ 같은 번호로 다시 그리기
+export const RESET_ICON_SVG = _ico('<path d="M3 8a5 5 0 1 0 1.6-3.7"/><polyline points="4.2,1.8 4.4,4.5 7.1,4.4"/>');   // #7 ↺ 기본값으로(↻ 와 뜻 다름 · 따로)
+/* ▲▼ 위로·아래로 = std v1.3 TRI 채운 삼각 하나(지디 261212 · 한 뜻 한 아이콘 · 항목 머리·슬라이드 칸 같이 · S1 MOVE_UP/DOWN 화살 걷음) */
+export const TRI_UP_ICON_SVG = '<svg fill="currentColor" width="10" height="10" viewBox="0 0 10 10" stroke="none" aria-hidden="true" focusable="false"><path d="M2 6.5 5 3 8 6.5Z"/></svg>';
+export const TRI_DOWN_ICON_SVG = '<svg fill="currentColor" width="10" height="10" viewBox="0 0 10 10" stroke="none" aria-hidden="true" focusable="false"><path d="M2 3.5 5 7 8 3.5Z"/></svg>';
+export const END_BAR_ICON_SVG = _ico('<path d="M2 8h9.5"/><path d="M12.5 3.5v9"/>');   // #14 선 끝 Bar
+export const END_SLASH_ICON_SVG = _ico('<path d="M2 8h9"/><path d="M10 12.5 14 3.5"/>');   // #15 선 끝 Slash
 /* ★눈(보임/숨김) 아이콘 (E1 Effects 2026-10-04) — 레이어 패널 섹션 눈(js/panels/layer-panel.js 의 두 svg)과 «같은 그림»을 이름으로 둔다.
  *   ⛔레이어 패널 쪽은 이번에 안 옮겼다(그 자리를 바꾸는 시험 위험) — 다음에 옮길 때 여기서 가져간다(두 벌 → 한 벌).
  *   effects-reflect.js 는 import 없이 window 다리로 받는다(PLUS_ICON_SVG 와 같은 까닭). */
@@ -359,7 +380,47 @@ export function alignBtn(family, key, o = {}) {
    *   `←` 만 든 버튼이 있고, 스크린리더가 그걸 「왼쪽 화살표」라고 읽는다. 옵셔널로 두면
    *   급한 호출부가 빠뜨리고, 그 순간 이 작업의 값이 0 이 된다. 그래서 throw 다. */
   if (!o.label) throw new Error(`alignBtn(${family}, ${key}): label 은 필수다 — aria-label 이 없으면 스크린리더가 그림/문자를 그대로 읽는다`);
-  return _iconBtnHtml(icon, o);
+  /* 0.9.15 공용 덧(지디 · 정답지 216dba60b 09): «고르는» 정렬 단추(active 를 넘긴 호출) = aria-pressed 같이 · 눌림 = active · 동작 단추(active 안 넘김) = 그대로.
+     눌린 뒤 바뀜 = 아래 _ALIGN_PRESSED_SYNC 가 class active ↔ aria-pressed 를 맞춤(블럭 배선 손 0) */
+  return _iconBtnHtml(icon, 'active' in o ? { ...o, attrs: { ...(o.attrs || {}), 'aria-pressed': String(!!o.active) } } : o);
+}
+/* 정렬 단추 눌림 맞춤 한 곳 — aria-pressed 를 가진 .prop-align-btn 의 class 가 바뀌면 aria-pressed = active 로(블럭 배선 20여 곳이 class 만 고쳐도 같이 감)
+   보는 범위 = 오른쪽 패널 뿌리 #panel-right 하나(지디 리뷰 · 캔버스 끌기·고르기·자동저장 class 바뀜엔 콜백 0) · 뿌리가 아직 없으면 DOMContentLoaded 에 한 번 붙임 */
+function _alignPressedSync(root) {
+  new MutationObserver((ms) => {
+    for (const m of ms) {
+      const b = m.target;
+      if (!b.classList?.contains('prop-align-btn') || !b.hasAttribute('aria-pressed')) continue;
+      const on = String(b.classList.contains('active'));
+      if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on);
+    }
+  }).observe(root, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(() => _flowAlignNowSync(root)).observe(root, { subtree: true, childList: true });   // #306 — 패널이 새로 그려질 때
+}
+/* #306 T6-15717-03(탑 · 공용 한 곳) — 흐름 안 정렬 줄(«… — section» 단추 · flow / flow-live)이 켜진 단추 0 으로 그려지면 = 고른 블럭의 «지금» 자리를 읽어 그 단추를 켬(class active → 위 맞춤이 aria-pressed)
+   읽기 = 블럭 사각형 ↔ 부모 안쪽 상자(패딩 뺀) · 부모 축 flowCrossAxis: 'h' = 왼·가운데·오른 · 'v' = 위·가운데·아래 · 꽉 참(양쪽 다 붙음) = 시작(왼/위) · 저장 키 0 · 표시만
+   저장된 키가 있어 이미 켜진 줄(에셋 · 텍스트 data-align)은 손 0 */
+function _flowAlignNowSync(root) {
+  const rows = root.querySelectorAll('[data-float-align-row="flow"], [data-float-align-row="flow-live"]'); if (!rows.length) return;
+  const id = root.querySelector('.prop-block-id[data-copy-id]')?.getAttribute('data-copy-id'), el = id && document.getElementById(id), p = el?.parentElement;
+  if (!p || !el.getClientRects().length) return;
+  const axis = flowCrossAxis(el), r = el.getBoundingClientRect(), q = p.getBoundingClientRect(), cs = getComputedStyle(p), k = q.width / (p.offsetWidth || 1) || 1;
+  const a0 = axis === 'v' ? q.top + (parseFloat(cs.borderTopWidth) + parseFloat(cs.paddingTop)) * k : q.left + (parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft)) * k;
+  const a1 = axis === 'v' ? q.bottom - (parseFloat(cs.borderBottomWidth) + parseFloat(cs.paddingBottom)) * k : q.right - (parseFloat(cs.borderRightWidth) + parseFloat(cs.paddingRight)) * k;
+  const d0 = (axis === 'v' ? r.top : r.left) - a0, d1 = a1 - (axis === 'v' ? r.bottom : r.right);
+  const at = Math.abs(d0) <= 1 ? 0 : Math.abs(d1) <= 1 ? 2 : Math.abs(d0 - d1) <= 1 ? 1 : -1;
+  if (at < 0) return;
+  const key = (axis === 'v' ? 'tmb' : 'lcr')[at];
+  rows.forEach((row) => {
+    const sect = [...row.querySelectorAll('.prop-align-btn[data-float-align]')].filter((b) => /— section$/.test(b.getAttribute('aria-label') || ''));
+    if (!sect.length || sect.some((b) => b.classList.contains('active'))) return;
+    sect.find((b) => b.dataset.floatAlign === key)?.classList.add('active');
+  });
+}
+if (typeof document !== 'undefined' && typeof MutationObserver === 'function' && typeof document.getElementById === 'function') {
+  const _pr = document.getElementById('panel-right');
+  if (_pr) _alignPressedSync(_pr);
+  else document.addEventListener?.('DOMContentLoaded', () => { const r = document.getElementById('panel-right'); if (r) _alignPressedSync(r); }, { once: true });
 }
 
 /**
@@ -376,7 +437,10 @@ export const ALIGN_TEXT_CHAIN = { on: true };
 if (typeof window !== 'undefined') window.ALIGN_TEXT_CHAIN = ALIGN_TEXT_CHAIN;   // overlay-float 위임이 읽고 씀(그 파일은 window 로)
 /* 0.9.14.1(현빈 15545) — 담는 블럭·섹션 정렬 줄 끝 사슬 이름 · off = «나» 모드 흐림 */
 export const ALSO_ALIGN_TEXT = { label: 'Also align text', title: 'Also align text — horizontal align also sets Text alignment on text blocks (vertical stays separate)' };
-export function _alignTextChainHTML({ label = '글자 정렬도 같이', title = '글자 정렬도 같이 — 켜면 가로 정렬(왼 · 가운데 · 오른)을 누를 때 글 블럭의 Text alignment 도 같이 · 세로는 따로', off = false } = {}) {   // 대성 T8 — 안 넘기면 같은 바이트(이름·출력 무변)
+/* 289행(지디 판 · LABEL-DISAMBIG TV37) — 글 없는 블럭 사슬 흐림 까닭 한 자리 · 칠하기 = overlay-float.js _paintChain(그린 뒤 한 곳) */
+export const ALIGN_TEXT_NOTEXT_WHY = "Can't change when the block has no text";
+if (typeof window !== 'undefined') window.ALIGN_TEXT_NOTEXT_WHY = ALIGN_TEXT_NOTEXT_WHY;
+export function _alignTextChainHTML({ label = ALSO_ALIGN_TEXT.label, title = ALSO_ALIGN_TEXT.title, off = false } = {}) {   // 대성 T8 · 0.9.14.1 이름 넘김 · 기본 = train P13 영어(c36ed65dc 바이트 그대로)
   const on = ALIGN_TEXT_CHAIN.on;
   return `<button type="button" class="prop-chain-btn${on ? ' active' : ''}" data-part="end-slot" data-align-text-chain aria-pressed="${on}"${off ? ' aria-disabled="true"' : ''} aria-label="${label}" title="${title}">${ALIGN_TEXT_CHAIN_ICON}</button>`;
 }
@@ -387,9 +451,9 @@ if (typeof window !== 'undefined') window.ALIGN_TARGET = ALIGN_TARGET;
 export const SIDES_ICON = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1.5" y="1.5" width="9" height="9"/><rect x="4" y="4" width="4" height="4" stroke-opacity=".5"/></svg>';   // 겹친 네모 — Stroke 변 단추(_stroke-section)와 한 벌
 function _alignTargetEndHTML(child) {
   const b = (v, on, name, icon) => `<button type="button" class="prop-chain-btn${on ? ' active' : ''}" data-align-target-v="${v}" aria-pressed="${on}" aria-label="${name}" title="${name}">${icon}</button>`;
-  return `<div class="prop-align-group" data-part="end-slot" data-align-target role="group" aria-label="정렬 대상" style="flex:0 0 auto;flex-wrap:nowrap">`
-    + b('self', !child, '나 정렬 — 섹션 기준', BORDER_ICONS.all) + b('child', child, '안의 블럭 정렬', SIDES_ICON) + `</div>`
-    + _alignTextChainHTML(child ? ALSO_ALIGN_TEXT : { label: ALSO_ALIGN_TEXT.label, title: '«안의 블럭 정렬»일 때만 써요', off: true });
+  return `<div class="prop-align-group" data-part="end-slot" data-align-target role="group" aria-label="Align" style="flex:0 0 auto;flex-wrap:nowrap">`
+    + b('child', child, 'Align child blocks inside', SIDES_ICON) + `</div>`   // #302 — 나/자식 단추 둘 → 자식 단추 하나 on/off(끄면 나)
+    + _alignTextChainHTML(child ? ALSO_ALIGN_TEXT : { label: ALSO_ALIGN_TEXT.label, title: 'Only in Children mode', off: true });
 }
 /* 보이는 줄은 늘 하나 — 다른 모드 줄은 <template> 에서 기다리다 토글 때 맞바뀜. self(끝칸) = 제 자리 정렬 줄 HTML */
 export function alignTargetRowHTML({ id = '', self, noSelf = false }) {
@@ -403,13 +467,13 @@ export function alignTargetRowHTML({ id = '', self, noSelf = false }) {
 if (typeof window !== 'undefined') window.alignTargetRowHTML = alignTargetRowHTML;   // overlay-float.js 가 window 로 부름
 export function floatAlignRowHTML({ vertical = true, active = '', inner = false, hId = '', vWhy = '', hWhy = '', chain = true } = {}) {   // chain:false = 사슬 뺌(떠 있는 담는 블럭 = 제 자리 6 + 안의 블럭 6 두 줄에 사슬 한 벌 · 대성 ② 5-6 · 지디)   // vWhy·hWhy = S0-5 세로·가로 셋 흐림 까닭(흐름 안 정렬 6 · 부모 축에 따라 한쪽) · 안 넘기면 옛 바이트   // hId = 가로 묶음 id(13320 에셋 옛 #asset-align-group 지킴)   // 326 — vertical:false = 가로 셋만(흐름 안 · flowAlignDisabledHTML) · active = 눌린 칸(l·c·r · 326 덧 흐름 산 단추) · inner = C7 담는 블럭(같은 단추 = 안의 블럭 정렬)
   const st = 'flex:1 1 0;min-width:0;padding:0';
-  const base = inner ? '안의 블럭' : '섹션';
-  const b = (fam, key, k, lab) => alignBtn(fam, key, { label: `${lab} — ${base} 기준`, title: inner ? `${lab} — 안의 블럭 기준으로 맞춤` : `${lab} — 섹션(부모) 기준으로 맞춤 · 하나만 골랐을 때`, attrs: { type: 'button', 'data-float-align': k }, style: st, active: active === k });
+  const base = inner ? 'children' : 'section';   // P13(f4 COMMON-P13-WORDS ⑧): 낱말 = «<Lab> — <base>» · title «Align <w> to section (single selection)» / «Align children <w>»
+  const b = (fam, key, k, lab) => alignBtn(fam, key, { label: `${lab} — ${base}`, title: inner ? `Align children ${lab.toLowerCase()}` : `Align ${lab.toLowerCase()} to section (single selection)`, attrs: { type: 'button', 'data-float-align': k }, style: st, active: active === k });
   const grp = (lab, inner, id = '') => `<div class="prop-align-group"${id ? ` id="${id}"` : ''} role="group" aria-label="${lab}" style="flex:1 1 0;flex-wrap:nowrap;min-width:0">${inner}</div>`;
-  return `<span class="prop-field-label" title="${inner ? '안의 블럭을 이 블럭 안에서 맞춤' : '하나만 골랐을 때 = 섹션(부모) 기준 · 여럿 고르면 고른 것끼리'}">Alignment</span>`
+  return `<span class="prop-field-label" title="${inner ? 'Align children inside this block' : 'One selected = align to section · several = align to each other'}">Alignment</span>`
     + `<div class="prop-row" data-float-align-row="${inner ? 'inner' : 'parent'}" style="gap:var(--ui-space-1_5);flex-wrap:nowrap">`
-    + grp(`가로 정렬(${base} 기준)`, hWhy ? _disBtns(b('object-h', 'left', 'l', '왼쪽') + b('object-h', 'center', 'c', '가로 가운데') + b('object-h', 'right', 'r', '오른쪽'), hWhy) : b('object-h', 'left', 'l', '왼쪽') + b('object-h', 'center', 'c', '가로 가운데') + b('object-h', 'right', 'r', '오른쪽'), hId)
-    + (vertical ? grp(`세로 정렬(${base} 기준)`, vWhy ? _disBtns(b('object-v', 'top', 't', '위') + b('object-v', 'middle', 'm', '세로 가운데') + b('object-v', 'bottom', 'b', '아래'), vWhy) : b('object-v', 'top', 't', '위') + b('object-v', 'middle', 'm', '세로 가운데') + b('object-v', 'bottom', 'b', '아래')) : '')
+    + grp(`Horizontal align (${base})`, hWhy ? _disBtns(b('object-h', 'left', 'l', 'Left') + b('object-h', 'center', 'c', 'Center') + b('object-h', 'right', 'r', 'Right'), hWhy) : b('object-h', 'left', 'l', 'Left') + b('object-h', 'center', 'c', 'Center') + b('object-h', 'right', 'r', 'Right'), hId)
+    + (vertical ? grp(`Vertical align (${base})`, vWhy ? _disBtns(b('object-v', 'top', 't', 'Top') + b('object-v', 'middle', 'm', 'Middle') + b('object-v', 'bottom', 'b', 'Bottom'), vWhy) : b('object-v', 'top', 't', 'Top') + b('object-v', 'middle', 'm', 'Middle') + b('object-v', 'bottom', 'b', 'Bottom')) : '')
     + (chain === true ? _alignTextChainHTML() : chain || '')   // 글 = 끝칸 통째(0.9.14.1 토글 + 사슬)
     + `</div>`;
 }
@@ -488,7 +552,7 @@ export function borderBtn(key, o = {}) {
      들여쓰기·줄바꿈까지 그대로 유지할 것(호출부는 8칸 들여쓰기 자리에 놓는다).
 ═══════════════════════════════════════════════════════════════════════════ */
 /* ★IAL-01(0.9.13 186행 · 현빈 승인 261122 · 시안 8910 «ial» 열) — 이름·아이콘 = Figma «Ignore Auto Layout»(네 모서리 괄호 + 작은 네모) · 옛 «오버레이»(네모 둘 겹침) */
-export const IAL_TITLE = 'Ignore Auto Layout — 자동배치에서 빼서 그 자리에 둔다(옛 «오버레이»). 다시 누르면 원래 자리로 돌아간다.';
+export const IAL_TITLE = 'Ignore Auto Layout — take it out of auto layout and keep it in place. Click again to put it back.';   // P13(f4 ⑧ 제안)
 export function overlayToggleBtnHTML({ id, active = false, title } = {}) {
   const t = title || IAL_TITLE;
   return `
@@ -584,7 +648,7 @@ function _wireBlockIdCopy() {
    kinds = [{ k, label, on }] — 둘 이상이면 머리 이름(.prop-block-name · 글 그대로)이 메뉴 단추(⌄)가 되고 아래 role=menu 에 종류 체크 항목(지금 것 aria-checked=true)
    kinds 없거나 하나면 옛 바이트 그대로(span) · 배선 = wireKindMenu(propPanel, onPick) */
 function _kindMenuHTML(shown, kinds) {
-  return `<button type="button" class="prop-block-name prop-kind-trigger" aria-haspopup="menu" aria-expanded="false" title="종류 바꾸기">${escHtml(shown)}</button>
+  return `<button type="button" class="prop-block-name prop-kind-trigger" aria-haspopup="menu" aria-expanded="false" title="Change type">${escHtml(shown)}</button>
           <div class="prop-kind-menu" role="menu" hidden>${kinds.map(({ k, label, on }) =>
     `<button type="button" class="prop-kind-item" role="menuitemcheckbox" aria-checked="${on ? 'true' : 'false'}" data-kind="${escHtml(k)}"><span class="prop-kind-check" aria-hidden="true">${on ? '✓' : ''}</span>${escHtml(label)}</button>`).join('')}</div>`;
 }
@@ -595,10 +659,11 @@ function _kindMenuHTML(shown, kinds) {
 /* ★현빈 12777(지디 · 탑) — 공용 접기 그림 = 셰브론(8910 MKPART.fold = 그리드 피커 v1.1 · prop-grid.js _GRD_FOLD_DN/UP 와 같은 바이트) · 접힘 = 아래 · 펼침 = 위 · 옛 ＋/− 걷음(Stroke·Effects «더하기 ＋» 는 더하기라 손 0) */
 const _FOLD_P = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 4.5 6 7.5l3-3"/></svg>';   // 접힘(펼치기) = 아래
 const _FOLD_M = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 7.5 6 4.5l3 3"/></svg>';   // 펼침(접기) = 위
-const _foldTip = (title, open) => `${title ? title + ' ' : ''}${open ? '접기' : '펼치기'}`;   // 빈 제목(새 그리드 M1 Grid picker 접기 끝 슬롯) = «접기»/«펼치기»만 · 제목 있으면 옛 바이트
+const _foldTip = (title, open) => `${open ? 'Collapse' : 'Expand'}${title ? ' ' + String(title).toLowerCase() : ''}`;   // S1-add ③(지디): aria = 동사+대상(«Collapse position») · 빈 제목 = 동사만
+const _foldTitle = (open) => (open ? 'Collapse' : 'Expand');   // title = 짧은 동사(X7 공통 법)
 export function foldToggleHTML({ forId, title, open }) {
   const t = escHtml(_foldTip(title, open));
-  return `<button type="button" class="prop-chain-btn ui-fold" data-part="end-slot" data-fold-for="${escHtml(forId)}" data-fold-title="${escHtml(title)}" aria-expanded="${open ? 'true' : 'false'}" aria-label="${t}" title="${t}">${open ? _FOLD_M : _FOLD_P}</button>`;
+  return `<button type="button" class="prop-chain-btn ui-fold" data-part="end-slot" data-fold-for="${escHtml(forId)}" data-fold-title="${escHtml(title)}" aria-expanded="${open ? 'true' : 'false'}" aria-label="${t}" title="${_foldTitle(open)}">${open ? _FOLD_M : _FOLD_P}</button>`;
 }
 const _foldMemo = new Map();
 /** 그린 뒤 한 번 — 상자(data-fold-for 의 id) 안 머리 밖 몸들을 hidden 으로 접고 편다 · blockKey 있으면 그 블럭 열림 상태를 기억(저장 0) */
@@ -610,7 +675,7 @@ export function wireFolds(root, blockKey = '') {
     const set = (open) => {
       for (const b of box.children) if (!b.classList.contains('prop-sec-head')) b.hidden = !open;
       btn.setAttribute('aria-expanded', String(open)); btn.innerHTML = open ? _FOLD_M : _FOLD_P;
-      const t = _foldTip(title, open); btn.title = t; btn.setAttribute('aria-label', t);
+      const t = _foldTip(title, open); btn.title = _foldTitle(open); btn.setAttribute('aria-label', t);
     };
     if (key && _foldMemo.has(key)) set(_foldMemo.get(key));
     btn.addEventListener('click', () => { const open = btn.getAttribute('aria-expanded') !== 'true'; set(open); if (key) _foldMemo.set(key, open); });
@@ -628,7 +693,7 @@ ${icon}
           ${menu ? _kindMenuHTML(shown, kinds) : `<span class="prop-block-name">${escHtml(shown)}</span>`}${crumb === undefined ? '' : `
           <span class="prop-breadcrumb">${crumb}</span>`}
         </div>
-        ${id ? `<span class="prop-block-id" title="클릭하여 복사" data-copy-id="${escHtml(id)}">${escHtml(id)}</span>` : ''}
+        ${id ? `<span class="prop-block-id" title="Click to copy" data-copy-id="${escHtml(id)}">${escHtml(id)}</span>` : ''}
       </div>`;
 }
 
@@ -680,7 +745,7 @@ export function sliderRowHTML(label, sliderId, numberId, { min, max, step, value
   return `<div class="prop-row">
         <span class="prop-label">${label}</span>
         <input type="range" class="prop-slider" id="${sliderId}" min="${min}" max="${max}" step="${step}" value="${value}">
-        <input type="number" class="prop-number" id="${numberId}" min="${min}" max="${max}" value="${value}">
+        <input type="number" class="prop-number" id="${numberId}" min="${min}" max="${max}" step="${step}" value="${value}">
       </div>`;
 }
 
@@ -716,7 +781,7 @@ function _rotRowOffHTML({ p, numberId, value, ids, min, max, why }) {
   const btn = (k) => `<button type="button" class="prop-align-btn" id="${id[k]}"${dis} aria-label="${_ROT_BTN[k][0]} — ${why}"${k === 'r90' ? '' : ' aria-pressed="false"'}>${_ROT_BTN[k][1]}</button>`;
   return `
       <div class="prop-row prop-rot-row" data-rot-off title="${why}">
-        <div class="prop-icon-input"><span class="prop-rot-scrub" id="${numberId}-scrub" aria-disabled="true" title="${why}">${_ROT_ICON}</span><input type="number" class="prop-number" id="${numberId}" min="${min}" max="${max}" step="1" value="${value}"${dis} aria-label="회전 각도 — ${why}"><span class="prop-unit">°</span></div>
+        <div class="prop-icon-input"><span class="prop-rot-scrub" id="${numberId}-scrub" aria-disabled="true" title="${why}">${_ROT_ICON}</span><input type="number" class="prop-number" id="${numberId}" min="${min}" max="${max}" step="1" value="${value}" readonly aria-disabled="true" title="${why}" aria-label="회전 각도 — ${why}"><span class="prop-unit">°</span></div>
         <div class="prop-align-group prop-rot-btns">${btn('r90')}${btn('fh')}${btn('fv')}</div>
       </div>`;
 }
@@ -748,7 +813,7 @@ export function wireRotRow({ p, numberId, host, ids = {}, scrubOnly = false } = 
   }
   const sc = document.getElementById(`${numberId}-scrub`);
   sc?.addEventListener('pointerdown', (e) => {
-    if (e.button || n.disabled) return;   // S0-2 흐림 줄 = 끌기 0
+    if (e.button || isFieldOff(n)) return;   // S0-2 흐림 줄 = 끌기 0(S1: readOnly·aria-disabled 도)
     const x0 = e.clientX, v0 = parseInt(n.value) || 0;
     const move = (ev) => set(v0 + Math.round(ev.clientX - x0), false);
     sc.setPointerCapture(e.pointerId);
@@ -758,12 +823,58 @@ export function wireRotRow({ p, numberId, host, ids = {}, scrubOnly = false } = 
   });
 }
 
+/** 공용 kind 고르개 줄(8910 06·09 kindRow 한 꼴 · 골든 06/09/11/38/39 목표) — 라벨 «Text style» + 글 꼴 7(+ extra 갈래) select.
+ *  id = 줄 안 감싸개(골든 칸 id) · selectId = select 자체 id(06 = txt-kind) · value = 고른 갈래 값.
+ *  why = 통째 흐림: 감싸개·select 둘 다 aria-disabled + title(맥 호버 까닭 · native disabled 0) · select 는 tabindex -1 + CSS 누름 0(.ui-kind-select).
+ *  blank = 첫 칸 «—»(빈 값 · disabled = 다시 못 고름 · 지디 ⓑ 말풍선 «글 꼴 켜진 칸 0» 현빈 261120).
+ *  why 는 부르는 쪽 상수(LG_NA.kind 등)만 — 사용자 글 넣지 말 것. 붙인 곳 = 09 라벨 묶음(#344) · 06·11·38·39 = STD-MIGRATE-KIND-ROW-01. */
+export const KIND_TEXT_STYLES = [['tb-h1', 'H1'], ['tb-h2', 'H2'], ['tb-h3', 'H3'], ['tb-body', 'Body'], ['tb-caption', 'Cap'], ['tb-bullet', 'Bullet'], ['tb-label', 'Label']];
+export function kindSelectRowHTML({ id = '', selectId = '', label = 'Text style', options = KIND_TEXT_STYLES, value = '', extra = [], why = '', blank = false }) {   // label·options = 38 Variant·39 Style 등(#364) · 기본 = 09 바이트 그대로
+  const dim = why ? ` aria-disabled="true" title="${why}"` : '';
+  const opts = (blank ? `<option value="" disabled${value ? '' : ' selected'}>—</option>` : '') + [...options, ...extra].map(([v, t]) => `<option value="${v}"${v === value ? ' selected' : ''}>${t}</option>`).join('');
+  return `
+      <div class="prop-row"><span class="prop-label">${label}</span>
+        <div class="ui-kind-select"${id ? ` id="${id}"` : ''}${dim}><select class="prop-select"${selectId ? ` id="${selectId}"` : ''} aria-label="${label}"${dim}${why ? ' tabindex="-1"' : ''}>${opts}</select></div>
+      </div>`;
+}
+
 /** 라벨 끌기(숫자 칸 옆 아이콘을 좌우로 끌면 값이 바뀐다 · 슬라이더 대신 — 표준 Appearance·Layout 공용).
  *  끄는 동안 = input(그리기만) · 놓을 때 = change 한 번(이력·저장은 그 칸의 change 배선이 한다) · 1px = 1 · min/max 로 자름. */
+/** 흐린 칸 규약(DISABLED-TEXT-INPUT-TO-ARIA-01 · S1 0.9.15) — 글·숫자 칸 = native disabled 0 · readOnly + aria-disabled(맥 호버 title 살림) · 그 밖(select·button·color) = disabled 그대로. */
+const _TEXTLIKE = /^(text|number|search|tel|url|email|)$/;
+export function isFieldOff(el) { return !!el && (el.disabled || el.readOnly || el.getAttribute?.('aria-disabled') === 'true'); }
+export function setFieldOff(el, on) {
+  if (!el) return;
+  if ((el.tagName === 'INPUT' && _TEXTLIKE.test(el.type)) || el.tagName === 'TEXTAREA') { el.readOnly = !!on; el.disabled = false; } else el.disabled = !!on;
+  if (on) el.setAttribute('aria-disabled', 'true'); else el.removeAttribute('aria-disabled');
+}
+/* #293(지디 판 ⓑ) — 흐린 글·숫자 칸(readOnly + aria-disabled · 위 setFieldOff 와 HTML 그대로 꼴 둘 다)은 누름에 초점이 들어갔다(native disabled 와 다름) → 문서 한 곳에서 누름 기본만 막음 = 초점 0 · title 호버 살음 · 단추·select·색(아래 #176 = 누름 초점) 손 0 */
+if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') document.addEventListener('mousedown', (e) => {
+  const el = e.target;
+  if (el?.getAttribute?.('aria-disabled') === 'true' && ((el.tagName === 'INPUT' && _TEXTLIKE.test(el.type)) || el.tagName === 'TEXTAREA')) {
+    e.preventDefault();
+    /* #176 ⑦ — 초점은 안 들이되 앞서 누른 단추·토글(예 단순 카드 Transparent)에 남겨 두지도 않음: 남으면 뒤 Enter·Space 가 그 단추를 눌러 값이 바뀜 · 맨 글자는 editor.js _dimPressed 가 막음 */
+    const a = document.activeElement; if (a && a !== document.body && a !== el) a.blur?.();
+  }
+}, true);
+/** #176(현빈 OK · 0.9.15 · C5 꼴) — 단추·select·color 흐림 = native disabled 0 · aria-disabled + 까닭 title · 누름 = 초점만(단축키 안 샘) · 키 = Tab 만 · 값 바꿈 0. 끄면 aria 만 걷음(막이는 aria 를 보고 쉼). */
+const _ctlOffWired = new WeakSet();
+const _ctlOffStop = (e) => {
+  const el = e.currentTarget;
+  if (el.getAttribute('aria-disabled') !== 'true' || (e.type === 'keydown' && (e.key === 'Tab' || e.key === 'Escape' || e.metaKey || e.ctrlKey))) return;   // 전역 ⌘Z·⌘S·⌘=·Esc 살림(맨 글자는 막음 · _dimPressed)
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (e.type === 'mousedown') el.focus();
+};
+export function setCtlOff(el, on, why) {
+  if (!el) return;
+  el.disabled = false;
+  if (on) { el.setAttribute('aria-disabled', 'true'); if (why) el.title = why; } else el.removeAttribute('aria-disabled');
+  if (!_ctlOffWired.has(el)) { _ctlOffWired.add(el); ['mousedown', 'click', 'keydown'].forEach((t) => el.addEventListener(t, _ctlOffStop, true)); }
+}
 export function wireNumberScrub(handle, input, { min = -Infinity, max = Infinity } = {}) {
   if (!handle || !input) return;
   handle.addEventListener('pointerdown', (e) => {
-    if (e.button || input.disabled) return;   // 막힌 칸(로고 폭 등)은 끌기도 막힘
+    if (e.button || isFieldOff(input)) return;   // 막힌 칸(로고 폭 등)은 끌기도 막힘(S1: readOnly·aria-disabled 도)
     const x0 = e.clientX, v0 = parseFloat(input.value) || 0;
     let moved = false;
     const move = (ev) => {
@@ -812,7 +923,7 @@ export function disclosureSectionHtml(id, title, open) {
   return `
       <div class="prop-section-title" id="${id}" role="button" tabindex="0"
            style="display:flex;align-items:center;gap:6px;cursor:pointer;"
-           title="${open ? '접기' : '펼치기'}">
+           title="${open ? 'Collapse' : 'Expand'}">
         ${disclosureChevronHtml(open)}
         <span style="flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${title}</span>
       </div>`;
@@ -827,7 +938,7 @@ export function wireDisclosureSection(block, key, headId, bodyId, dflt = false) 
     const open = discSecToggle(block, key, dflt);
     if (body) body.style.display = open ? 'block' : 'none';
     if (arrow) arrow.style.transform = `rotate(${open ? 0 : -90}deg)`;
-    head.title = open ? '접기' : '펼치기';
+    head.title = open ? 'Collapse' : 'Expand';   // S1-add X15(지디): foldToggleHTML 과 같은 짧은 동사
   });
 }
 

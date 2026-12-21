@@ -56,7 +56,7 @@
 }
 #cm-commit-btn:hover { background: #3a7ef5; }
 .cm-filter-tabs {
-  display: flex; gap: var(--ui-row-gap); flex-wrap: wrap;
+  display: flex; gap: var(--ui-space-1); flex-wrap: wrap;
 }
 .cm-filter-tab {
   height: 24px; padding: 0 10px;
@@ -457,7 +457,7 @@
 .tpl-edit-folder:focus, .tpl-edit-cat:focus { border-color: var(--ui-accent-primary); }
 .tpl-edit-actions {
   display: flex;
-  gap: var(--ui-row-gap);
+  gap: var(--ui-space-1);
 }
 .tpl-edit-save, .tpl-edit-cancel, .tpl-edit-overwrite {
   flex: 1;
@@ -494,7 +494,7 @@
 .tpl-name-input::placeholder { color: var(--ui-border-strong); }
 
 /* ── File Page Items ── */
-#page-props-in-file { display: flex; flex-direction: column; gap: var(--ui-row-gap); padding: 4px 0 8px; }
+#page-props-in-file { display: flex; flex-direction: column; gap: var(--ui-space-1); padding: 4px 0 8px; }
 
 .file-page-item {
   display: flex; align-items: center; gap: var(--ui-space-1_5);
@@ -654,7 +654,7 @@
 }
 
 /* ── Panel Tabs ── */
-.panel-tabs {
+.panel-tabs, .ui-item-tabs {   /* S1b ◑ 탭 가로 한 줄(항목 탭 = 패널 탭과 같은 줄 꼴) */
   display: flex; flex-shrink: 0;
   border-bottom: 1px solid var(--ui-bg-hover);
   background: var(--ui-bg-base);
@@ -785,7 +785,7 @@ body.hide-gap-layers .layer-item[data-layer-type="gap"] { display: none !importa
 }
 
 /* ── Branch Panel ── */
-.branch-list { display: flex; flex-direction: column; gap: var(--ui-row-gap); padding: 4px 0; }
+.branch-list { display: flex; flex-direction: column; gap: var(--ui-space-1); padding: 4px 0; }
 .branch-item {
   display: flex; align-items: center; gap: 6px;
   padding: 5px 8px; border-radius: var(--ui-radius-sm);
@@ -803,7 +803,7 @@ body.hide-gap-layers .layer-item[data-layer-type="gap"] { display: none !importa
   padding: 2px 5px; border-radius: 3px;
   background: var(--ui-accent-primary); color: #fff;
 }
-.branch-item-actions { display: flex; gap: var(--ui-row-gap); opacity: 0; transition: opacity 0.1s; }
+.branch-item-actions { display: flex; gap: var(--ui-space-1); opacity: 0; transition: opacity 0.1s; }
 .branch-item:hover .branch-item-actions { opacity: 1; }
 .branch-action-btn {
   height: 20px; padding: 0 6px;
@@ -843,7 +843,7 @@ body.hide-gap-layers .layer-item[data-layer-type="gap"] { display: none !importa
 
 /* ── Branch Scope (feature branch 섹션 목록) ── */
 .branch-scope-list {
-  display: flex; flex-wrap: wrap; gap: var(--ui-row-gap);
+  display: flex; flex-wrap: wrap; gap: var(--ui-space-1);
   padding: 4px 0 6px 20px;
 }
 .branch-scope-tag {

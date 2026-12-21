@@ -56,7 +56,7 @@ const FIVE = { headers: ['A', 'B', 'C', 'D', 'E'], rows: [['a', 'b', 'c', 'd', '
 test('IM1 열 띠 B 우클릭 → «오른쪽에 열 넣기» = B 와 C 사이 새 열 · ⌘Z 한 번 = 전', async ({ page }) => {
   const errs = await setup(page, FIVE);
   await bandMenu(page, 'col', 1);
-  expect([await label(page, 'bcm-tbl-ins-before'), await label(page, 'bcm-tbl-ins-after')].map((s) => s.trim())).toEqual(['왼쪽에 열 넣기', '오른쪽에 열 넣기']);
+  expect([await label(page, 'bcm-tbl-ins-before'), await label(page, 'bcm-tbl-ins-after')].map((s) => s.trim())).toEqual(['Insert column left', 'Insert column right']);   // ★낱말 갈음(#424 BCM2 · 89c151baa)
   await page.locator('#bcm-tbl-ins-after').click();
   await expect.poll(() => head(page)).toEqual([['A', 1], ['B', 1], ['항목', 1], ['C', 1], ['D', 1], ['E', 1]]);
   expect(await body(page)).toEqual([['a', 'b', '', 'c', 'd', 'e'], ['f', 'g', '', 'h', 'i', 'j']]);
@@ -69,7 +69,7 @@ test('IM1 열 띠 B 우클릭 → «오른쪽에 열 넣기» = B 와 C 사이 �
 test('IM2 행 띠 2 우클릭 → «위에 행 넣기» = 행 1 앞 빈 행 · ⌘Z 한 번 = 전', async ({ page }) => {
   const errs = await setup(page, FIVE);
   await bandMenu(page, 'row', 1);
-  expect([await label(page, 'bcm-tbl-ins-before'), await label(page, 'bcm-tbl-ins-after')].map((s) => s.trim())).toEqual(['위에 행 넣기', '아래에 행 넣기']);
+  expect([await label(page, 'bcm-tbl-ins-before'), await label(page, 'bcm-tbl-ins-after')].map((s) => s.trim())).toEqual(['Insert row above', 'Insert row below']);   // ★낱말 갈음(#424 · 89c151baa)
   await page.locator('#bcm-tbl-ins-before').click();
   await expect.poll(() => body(page)).toEqual([FIVE.rows[0], ['', '', '', '', ''], FIVE.rows[1]]);
   await undo(page);

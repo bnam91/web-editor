@@ -20,8 +20,8 @@ const APP_RADIUS_ICON = _appIcon('<path d="M1.5 10.5V6a4.5 4.5 0 0 1 4.5-4.5h4.5
 /* 362(현빈 11941·11958) — 모서리 칸 아이콘 = 자리마다 돌림(╭ 0 · ╮ 90 · ╯ 180 · ╰ 270 · Figma UI3) */
 const _APP_CORNER_ICON = (deg) => (deg ? _appIcon(`<path transform="rotate(${deg} 6 6)" d="M1.5 10.5V6a4.5 4.5 0 0 1 4.5-4.5h4.5"/>`) : APP_RADIUS_ICON);
 const APP_CORNERS_ICON = _appIcon('<path d="M1.5 4.5V2.5a1 1 0 0 1 1-1h2M7.5 1.5h2a1 1 0 0 1 1 1v2M10.5 7.5v2a1 1 0 0 1-1 1h-2M4.5 10.5h-2a1 1 0 0 1-1-1v-2"/>');
-export const APP_EYE_WHY = '블럭 보이기 — 보류(7-2 · 현빈 261124 10:59) · 지금은 섹션만';
-export const APP_CORNERS_WHY = 'Individual corners(모서리 따로) — 보류(7-3 · 현빈 261124 14:39)';
+export const APP_EYE_WHY = 'Block visibility — on hold · sections only for now';   // P13(f4 ⑧ 제안)
+export const APP_CORNERS_WHY = 'Individual corners — on hold';   // P13 덧(APP_EYE_WHY 꼴 · f4 빨 32785971b) · 보류 근거 = 7-3 · 현빈 261124 14:39
 export const APP_CORNERS_LIVE = 'Individual corners — 모서리 따로';
 export const APP_RADIUS_DIM_WHY = '이 블럭은 이 칸을 받지 않아요';   // 12777 R3 — 표준 appearance_v1 «못 받는 칸 = 흐림»(현빈 11848) · 시안 dimWhy 글 그대로
 const _CORNER_CELLS = [['tl', 'Top left', 0, 0], ['tr', 'Top right', 1, 90], ['bl', 'Bottom left', 3, 270], ['br', 'Bottom right', 2, 180]];   // [id 꼬리, 라벨, 배열 자리, 아이콘 돌림°]
@@ -33,7 +33,7 @@ export function appearanceHeadToolsHTML({ prefix }) {
 
 /* 칸 하나(작은 라벨 + [아이콘(끌기) 숫자 (단위)]) — Mixed = 빈 값 + placeholder + data-empty="invalid"(N9) */
 const _appCell = ({ label, field, id, icon, value, min, max, mixed, unit = '', bare = false }) =>   // bare = 라벨 글 없이 아이콘만(362 모서리 네 칸 · 이름 = aria-label·title)
-  `<div class="ui-s2-cell">${bare ? '' : `<span>${label}</span>`}<div class="prop-icon-input" data-part="number" data-field="${field}"><span class="prop-xy-label ui-app-scrub" id="${id}-scrub" title="${label} — 좌우로 끌면 바뀐다">${icon}</span><input type="number" class="prop-number" id="${id}" min="${min}" max="${max}" step="1" value="${mixed ? '' : value}"${mixed ? ' placeholder="Mixed" data-empty="invalid"' : ''} aria-label="${label}">${unit ? `<span class="ui-app-unit">${unit}</span>` : ''}</div></div>`;
+  `<div class="ui-s2-cell">${bare ? '' : `<span>${label}</span>`}<div class="prop-icon-input" data-part="number" data-field="${field}"><span class="prop-xy-label ui-app-scrub" id="${id}-scrub" title="${label} · drag to change">${icon}</span><input type="number" class="prop-number" id="${id}" min="${min}" max="${max}" step="1" value="${mixed ? '' : value}"${mixed ? ' placeholder="Mixed" data-empty="invalid"' : ''} aria-label="${label}">${unit ? `<span class="ui-app-unit">${unit}</span>` : ''}</div></div>`;
 
 /**
  * @param {object} o
@@ -63,7 +63,7 @@ export function appearanceSectionHTML({ prefix, op = null, radius: r = null, std
           ${op ? _appCell({ label: 'Opacity', field: 'appearance-opacity', id: op.id || `${prefix}-opacity`, icon: APP_OP_ICON, value: op.value, min: 0, max: 100, mixed: op.mixed, unit: '%' }) : ''}${r ? `
           ${_appCell({ label: 'Corner radius', field: 'appearance-radius', id: r.numberId, icon: on ? APP_CORNERS_ICON : APP_RADIUS_ICON, value: one.value, min: r.min ?? 0, max: r.max, mixed: one.mixed }).replace(`id="${r.numberId}" `, live ? `id="${r.numberId}" data-single="${r.mixed ? '' : r.value ?? ''}" ` : `id="${r.numberId}" `)}
           ${btn}` : std366 ? `
-          <div class="ui-s2-cell" aria-disabled="true" title="${APP_RADIUS_DIM_WHY}"><span>Corner radius</span><div class="prop-icon-input" data-part="number"><span class="prop-xy-label">${APP_RADIUS_ICON}</span><input type="number" class="prop-number" disabled aria-disabled="true" aria-label="Corner radius — ${APP_RADIUS_DIM_WHY}" title="${APP_RADIUS_DIM_WHY}"></div></div>
+          <div class="ui-s2-cell" aria-disabled="true" title="${APP_RADIUS_DIM_WHY}"><span>Corner radius</span><div class="prop-icon-input" data-part="number"><span class="prop-xy-label">${APP_RADIUS_ICON}</span><input type="number" class="prop-number" readonly aria-disabled="true" aria-label="Corner radius — ${APP_RADIUS_DIM_WHY}" title="${APP_RADIUS_DIM_WHY}"></div></div>
           <button type="button" class="prop-chain-btn" id="${prefix}-corners" data-part="end-slot" aria-pressed="false" aria-disabled="true" aria-label="${APP_RADIUS_DIM_WHY}" title="${APP_RADIUS_DIM_WHY}">${APP_CORNERS_ICON}</button>` : ''}
         </div>${rows}
       </div>`;
@@ -74,12 +74,12 @@ export function appearanceSlotNumberHTML({ id, label, value, min = 0, max, kind 
   return `
       <div class="prop-row ui-app-slot" data-slot="below" data-slot-kind="${kind}">
         <span class="prop-label">${label}</span>
-        <div class="prop-icon-input" data-part="number"><span class="prop-xy-label ui-app-scrub" id="${id}-scrub" title="${label} — 좌우로 끌면 바뀐다">${APP_RADIUS_ICON}</span><input type="number" class="prop-number" id="${id}" min="${min}" max="${max}" step="1" value="${value}" aria-label="${label}"></div>
+        <div class="prop-icon-input" data-part="number"><span class="prop-xy-label ui-app-scrub" id="${id}-scrub" title="${label} · drag to change">${APP_RADIUS_ICON}</span><input type="number" class="prop-number" id="${id}" min="${min}" max="${max}" step="1" value="${value}" aria-label="${label}"></div>
       </div>`;
 }
 
 /* 숫자 칸 하나 배선 — 옛 bindSlider 의 숫자 칸 몫 그대로(input = 잘라 적용 · change = 먹은 값 보이기 + 이력 + 저장 한 번) + 라벨 끌기 */
-function _appWireNum(id, { min = 0, max, apply, commit }) {
+function _appWireNum(id, { min = 0, max, scrubMax, apply, commit }) {   // scrubMax = 끌기만의 끝(없으면 max · 지디 ⓒ 프레임 반경 = 칸은 상한 없음 · 끌기는 짧은 변 반)
   const n = document.getElementById(id);
   if (!n) return;
   const clamp = (v) => Math.min(typeof max === 'function' ? max() : max, Math.max(min, v));   // max = 수 또는 함수(칠 때 다시 재는 상한 · 에셋 모서리 = 지금 짧은 변 절반 — 0.9.13 179)
@@ -97,7 +97,8 @@ function _appWireNum(id, { min = 0, max, apply, commit }) {
     }
     n.value = clamp(v); apply(clamp(v)); shown = n.value; dirty = false; done();
   });
-  wireNumberScrub(document.getElementById(`${id}-scrub`), n, { min, max: typeof max === 'function' ? max() : max });   // 문지르기 범위 = 그릴 때 값 · 실제 자르기는 위 input 의 clamp(칠 때 다시 잼)
+  const _sm = scrubMax ?? max;
+  wireNumberScrub(document.getElementById(`${id}-scrub`), n, { min, max: typeof _sm === 'function' ? _sm() : _sm });   // 문지르기 범위 = 그릴 때 값 · 실제 자르기는 위 input 의 clamp(칠 때 다시 잼)
 }
 
 /** 배선 — radius:{ numberId, min?, max, apply(v), commit? } · op:{ numberId, apply(v 0~100), commit? }(A4) — 둘 다 고를 수 있다 */
@@ -132,7 +133,7 @@ function _appWireCorners(r) {
   /* 한 값 칸 — 꺼짐 = 옛 길 그대로 · 켬 = 넷 다 그 값(한 값 키도 같이) */
   _appWireNum(r.numberId, { ...r, apply: (v) => { r.apply(v); one.dataset.single = String(v); if (on) { C.apply([v, v, v, v]); show([v, v, v, v]); } } });
   /* 모서리 칸 — 바탕 = 지금 네 값(Mixed 칸은 null = 자식마다 제 값) · 없으면 지금 한 값 넷(0 아님 · 리뷰 ❸) */
-  _CORNER_CELLS.forEach(([t, , k]) => _appWireNum(`${r.numberId}-${t}`, { min, max: r.max, commit: r.commit,
+  _CORNER_CELLS.forEach(([t, , k]) => _appWireNum(`${r.numberId}-${t}`, { min, max: r.max, scrubMax: r.scrubMax, commit: r.commit,
     apply: (v) => { const a = (C.read() || seed()).slice(); a[k] = v; C.apply(a); show(C.read() || a); } }));
   btn?.addEventListener('click', () => {
     if (on) {

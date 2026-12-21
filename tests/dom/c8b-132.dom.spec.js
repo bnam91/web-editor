@@ -141,6 +141,8 @@ test('T1v 132 ⑧ⓑ 아이콘텍스트 세로 쌓기 + 아이콘 align-self:cen
   });
   /* ★자 고침(pos Intel: 첫 그림이 덜 멈춘 채 «앞»을 읽어 글 상자 x 99→95 · ⌘Z 10px 헛빨강) — 두 틀 연달아 같은 값이 될 때까지 기다린 뒤 읽음(c7b-ial-undo settled 꼴 · 고정 sleep 0) */
   const settled = async () => { let prev = null; await expect.poll(async () => { const s = JSON.stringify(await g()); const same = prev === s; prev = s; return same; }, { intervals: [50, 50, 100, 100, 200] }).toBe(true); return JSON.parse(prev); };
+  /* 흔들림 굳힘(지디 · 탑 261220 · f3 TRIAGE e7104 T1v · ⌘Z 뒤 글 x 4px) — 앞 꼴을 재기 전 웹 글꼴 다 실림(document.fonts) 기다림: 짐 아래 글꼴이 늦게 실리면 «앞» 값이 대체 글꼴 폭 */
+  await expect.poll(() => page.evaluate(async () => { await document.fonts.ready; return document.fonts.status; }), { message: '[전제] 글꼴 다 실림' }).toBe('loaded');
   const g0 = await settled();
   expect([g0.dir, g0.iconAS, g0.textAS], '[전제] 세로 쌓기 · 아이콘 인라인 align-self center · 글 인라인 align-self 없음').toEqual(['v', 'center', '']);
   const on = (s, k) => (k === 'l' ? Math.abs(s.fl) <= 1 : k === 'r' ? Math.abs(s.fr) <= 1 : Math.abs(s.fl - s.fr) <= 2);
@@ -188,11 +190,11 @@ for (const [name, make, cls, eyeId, ready] of [['글 body', "addTextBlock('body'
       return { title: e.getAttribute('title') ?? '', aria: e.getAttribute('aria-label'), dis: e.getAttribute('aria-disabled'), hidden: b.getAttribute('data-fill-hidden') }; }, eyeId);
     const e0 = await eye();
     expect(e0.dis, `[전제] ${name} 눈 = 산 단추(막힘 아님)`).not.toBe('true');
-    expect([e0.hidden, e0.aria, e0.title], `★처음(보임) = aria-label «숨기기» · title 없음(지디 261209)`).toEqual([null, '숨기기', '']);
+    expect([e0.hidden, e0.aria, e0.title], `★처음(보임) = aria-label «숨기기» · title 없음(지디 261209)`).toEqual([null, 'Hide', '']);   /* ★기대 바뀜(S1 덧 · 지디 XREVIEW-QA-S1): 눈 aria 영어 Hide/Show */
     await page.locator(`#${eyeId}`).click();
-    await expect.poll(eye, { message: `★누름(숨김) = aria-label «보이기» · title 없음` }).toEqual(expect.objectContaining({ hidden: '1', aria: '보이기', title: '' }));
+    await expect.poll(eye, { message: `★누름(숨김) = aria-label «보이기» · title 없음` }).toEqual(expect.objectContaining({ hidden: '1', aria: 'Show', title: '' }));
     await page.locator(`#${eyeId}`).click();
-    await expect.poll(eye, { message: `★다시(보임) = aria-label «숨기기» · title 없음` }).toEqual(expect.objectContaining({ hidden: null, aria: '숨기기', title: '' }));
+    await expect.poll(eye, { message: `★다시(보임) = aria-label «숨기기» · title 없음` }).toEqual(expect.objectContaining({ hidden: null, aria: 'Hide', title: '' }));
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }

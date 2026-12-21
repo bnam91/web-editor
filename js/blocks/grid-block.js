@@ -920,6 +920,12 @@ function applyGridOwnWidth(block, px) {
  *  ⛔폭은 모델 키(data-grid-width) «하나»로만 준다 — style.width 를 따로 박지 않는다(다음 렌더가 지운다).
  *  부르는 입구 셋: drag-utils settleRowInFreeFrame · block-drag 드롭 makeAbsolute · block-factory _insertToFlowFrame. */
 export const GRID_FREE_FRAME_FILL = 0.8;
+/** 자유 프레임 안 «자동 폭» px — 옛 그리드와 프레임 그리드(PARITY 5 · block-drag.js)가 같이 쓰는 셈. 잴 수 없거나(레이아웃 전) 줄일 수 없으면(아주 작은 프레임) null. */
+function freeFrameAutoWidth(frame) {
+  const fw = frame.clientWidth || 0;
+  const w = Math.round(fw * GRID_FREE_FRAME_FILL);
+  return w < fw && _gridValidateWidth(w) !== null ? w : null;
+}
 /* ★출처 표시(F3 후속, 2026-10-03 적대QA) — `data-grid-width-auto="1"` = 「지금 키 값은 입구가 «자동으로» 넣었다」.
  *  ⛔폭 값은 여전히 data-grid-width «하나»다. 이 표시는 값을 안 담는다(출처만).
  *  무엇이 났나: 자동 폭이 키에 «남아» 프레임을 떠나도 좁은 채였고, 더 작은 프레임을 거치면 더 줄고 다시 안 커졌다
@@ -940,12 +946,10 @@ function fitGridWidthToFreeFrame(block, frame, want) {
     renderGridBlock(block);
     return true;
   }
-  const fw = frame.clientWidth || 0;
-  if (!fw) return false;                                             // 아직 레이아웃 전 — 잴 수 없으면 안 건드린다
+  const w = freeFrameAutoWidth(frame);
+  if (w === null) return false;
   const auto = block.dataset.gridWidthAuto === '1';
   const cur = getGridWidth(block);
-  const w = Math.round(fw * GRID_FREE_FRAME_FILL);
-  if (_gridValidateWidth(w) === null || w >= fw) return false;      // 아주 작은 프레임(<50px) — 줄일 수 없다
   if (!auto && cur !== null) return false;                           // ⛔사용자 폭(프레임 이상)도 덮지 않는다 — 출처가 사람이다
   if (auto && cur === w) return false;                               // 이미 이 프레임 기준 — 다시 그리지 않는다
   block.dataset.gridWidth = String(w);
@@ -4914,6 +4918,7 @@ window.gridTrackMin = gridTrackMin;
 window.gridRowFullH = gridRowFullH; window.gridRowStoredH = gridRowStoredH;   // ★⑦-A 패널 환산(보이는 높이 ↔ 저장)                     // ★한 식(진단·시험용 읽기)
 window.syncAutoGridWidth = syncAutoGridWidth;   // F3 후속 — 옮긴 뒤 자동 폭을 새 자리에 맞춘다(떠나면 100%)
 window.fitGridWidthToFreeFrame = fitGridWidthToFreeFrame;   // F3 — 자유배치 프레임 입구 셋이 부른다(drag-utils·block-drag 는 이 파일을 import 안 함)
+window.freeFrameAutoWidth = freeFrameAutoWidth;   // PARITY 5 — 프레임 그리드도 같은 셈(block-drag.js _fitFrameGridToFreeFrame)
 window.fitKeylessFreeFrameGridsOnOpen = fitKeylessFreeFrameGridsOnOpen;   // E129 — 열기 길 셋(save-load.js)이 applyPageSettings 뒤에 부른다
 
 // ★deprecated 별칭 — 2026-09-05 개명 이전 이름. scripts/goditor_runner.js 와 외부 스킬 md·

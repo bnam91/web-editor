@@ -115,7 +115,8 @@ test('E2 사용자가 변환 글 색을 고치면 표식 둘 다 걷힘 → 섹�
   expect(s.errs).toEqual([]);
 });
 
-test('E3 [지킴] 사용자 색 뒤 «옛 그리드로» = «꼴을 바꾼 줄» 토스트 거절 · 문서 무변 · 이력 0', async ({ page }) => {
+/* ★기대 바뀜(현빈 15366 5-3 · f3 ed14436d5 · «옛 그리드로» 메뉴 줄 뺌 · 변환 함수 gfConvertFrameToGrid 남김 · 지디 OK) — 메뉴 줄 누름(토스트) → 남은 변환 함수 바로(거절 까닭 «꼴을 바꾼 줄» = 같은 why · 문서 무변 · 이력 0 그대로) */
+test('E3 [지킴] 사용자 색 뒤 옛 그리드 변환 = «꼴을 바꾼 줄» 거절 · 문서 무변 · 이력 0', async ({ page }) => {
   const s = await scene(page);
   const hid = await page.evaluate((id) => {
     window.__admin = { ...(window.__admin || {}), state: () => ({ isAdmin: true }) };
@@ -136,9 +137,10 @@ test('E3 [지킴] 사용자 색 뒤 «옛 그리드로» = «꼴을 바꾼 줄»
   expect(before.sel, '[전제] 호스트 골라짐').toBe(true);
   const r = await page.evaluate((hid) => { const b = document.getElementById(hid).getBoundingClientRect(); return { x: b.left + 6, y: b.top + 6 }; }, hid);
   await page.mouse.click(r.x, r.y, { button: 'right' });
-  await expect.poll(() => page.evaluate(() => { const e = document.getElementById('bcm-gf-to-grid'); return !!e && getComputedStyle(e).display !== 'none'; })).toBe(true);
-  await page.click('#bcm-gf-to-grid');
-  await expect.poll(() => page.evaluate(() => window.__toasts.join(' | '))).toContain('꼴을 바꾼 줄');
+  expect(await page.evaluate(() => document.querySelectorAll('#bcm-gf-to-grid').length), '«옛 그리드로» 메뉴 줄 없음(5-3)').toBe(0);
+  await page.keyboard.press('Escape');
+  const res = await page.evaluate((hid) => { const x = window.gfConvertFrameToGrid(document.getElementById(hid)); return { ok: x.ok, why: (x.why || []).join(' · ') }; }, hid);
+  expect(res.why, '거절 까닭 = «꼴을 바꾼 줄»(메뉴 토스트 «바꾸지 않았어요 — …» 의 같은 글)').toContain('꼴을 바꾼 줄');
   const after = await page.evaluate(() => { const t = window.getHistoryTip?.(); return { html: window.__doc(), seq: t && t.seq, grids: document.querySelectorAll('#canvas .grid-block').length }; });
   expect(after.grids).toBe(0);
   expect(after.seq).toBe(before.seq);

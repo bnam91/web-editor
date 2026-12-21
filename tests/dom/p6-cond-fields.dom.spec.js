@@ -11,8 +11,8 @@ const { rpTabFor } = require('./_comp-tab.js');
 const RPTF_TAB = { "#cvb-desc-color-hex": 'component', "#cvb-text-bg-top-raw": 'component', "#ifc-accent-hex": 'component' };   // ② 변수 셀렉터 기대 탭(규칙 = 절 이름 · 녹음 612edbddf) · 없는 셀렉터 = undefined → 빨강
 
 const ACC_WHY = '가격·리뷰 꼴에서만 써요';
-const TOP_WHY = '라벨이 위·아래일 때만 써요';
-const DESC_WHY = '설명이 있는 카드에서만 써요';
+const TOP_WHY = 'Only when the label is above or below';   // ★기대 바뀜(s0pos b821793ff · 심플카드 까닭 영어 · 지디 · 단언 수 같음)
+const DESC_WHY = 'Only for cards with a description';   // ★기대 바뀜(s0pos b821793ff · 심플카드 까닭 영어 · 지디 · 단언 수 같음)
 const RED = 'rgb(255, 0, 0)';
 const SEC = `<div class="section-block" id="sCF" data-section="1" data-name="sCF"><div class="section-hitzone"></div><div class="section-inner" id="innerCF">
   <div id="slotCF"></div></div></div>`;

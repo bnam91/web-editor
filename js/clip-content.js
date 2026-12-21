@@ -110,7 +110,7 @@ export function clipFamily(el) {
   const c = el.classList;
   if (c.contains('frame-block')) {
     const ds = el.dataset || {};
-    if (ds.textFrame !== 'true') return 'frame';
+    if (ds.textFrame !== 'true' && ds.group !== 'true') return 'frame';   // 421 ◑ — ⌘G 그룹도 글 프레임처럼 «그려진 값»(키 없음 = 안 자름 · css/editor-blocks.css)
     /* 111 ⓑ — 글 프레임이 «지금 자르나»는 CSS 규칙 여럿(둥근 · 내부 외곽선 · 효과 = 보임 · 켬/끔)이 명시도로 정한다 ⇒ 붙은 요소는 그려진 값(computed)을 읽어 표 = CSS 를 한 자리로 둔다
        (리뷰4 ❶ — JS 로 규칙을 베끼면 명시도가 어긋날 때 술어만 틀린다 · ⑤ data-radius="" 도 CSS 와 같이 읽힌다). 안 붙은 요소(시험·클론 전)는 옛 표식 판정. */
     const cs = (el.isConnected && typeof getComputedStyle === 'function') ? getComputedStyle(el) : null;
@@ -142,6 +142,9 @@ export function clipsContentFor(fam, v) {
   if (v === 'false' || v === false) return false;
   return CLIP_DEFAULTS[fam];
 }
+
+/** 110(지디) — 새 그리드 칸 패널 체크 = «사람이 켰나»만(키 'true') · 키 없으면 끔(칸 기본 = 안 자름+줄임 · 계열 표·다른 프레임 무변) */
+export const clipKeyOn = (el) => clipsContentFor('textFrame', el?.dataset?.clipContent) === true;   /* textFrame 기본 false = «키 있을 때만 켬» 꼴을 표에서 빌림(새 계열 0) */
 
 /** ★★«이 블럭은 ★내용을 ★자르나» — ★★속성이 ★있으면 ★그것이, ★없으면 ★계열 기본값이 ★이긴다.
  *  @returns {boolean|null} ★계열을 ★모르면 ★`null`(⛔`false` 가 ★아니다 — ★「영은 답이 아니다」) */
@@ -184,7 +187,8 @@ if (typeof window !== 'undefined') {
   window.applyIcbClip = applyIcbClip;
   window.clipsContent = clipsContent;
   window.clipFamily = clipFamily;
-  window.clipsContentFor = clipsContentFor;   /* ★그리드 렌더러가 ★import 없이 부른다(유닛 하네스 19벌이 grid-block 사본을 tmpdir 로 옮긴다) */
+  window.clipsContentFor = clipsContentFor;
+  window.clipKeyOn = clipKeyOn;   /* 110 — Figma 내보내기(export-figma-json.js)가 켬 칸을 묻는다 */   /* ★그리드 렌더러가 ★import 없이 부른다(유닛 하네스 19벌이 grid-block 사본을 tmpdir 로 옮긴다) */
   window.applyAssetClip = applyAssetClip;
   window.CLIP_DEFAULTS = CLIP_DEFAULTS;
 }

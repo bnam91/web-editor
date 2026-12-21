@@ -170,6 +170,7 @@ export function showRadialProperties(block, idx) {
      힌트는 패널당 ≤2(게이트) — 설명 글은 그 컨트롤의 title 로 옮겼다. 남는 힌트 = 배경 투명 안내 · SVG 거부 사유(그때만). */
   const _f6 = compTabInScope(block), _fd = _f6 ? { fold: 'open' } : {};   // ⑥ F6-c — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 부위 색 = Component) · 끔 = 옛 바이트
   renderPanel(block, {
+    panel: 'padBeforeLayout',
     header: blockHeaderHTML({
       icon: _ICON,
       name: block.dataset.layerName,
@@ -601,6 +602,6 @@ function _rdlWriteLook(block, isArc, next) {
   if (next.style === 'custom') { ds.strokeDashLen = String(Math.max(0, Number(next.dash) || 0)); ds.strokeGapLen = String(Math.max(0, Number(next.gap) || 0)); }
 }
 function _rdlPop(block, isArc, line) {
-  return { styles: [...STROKE_STYLES_SVG, ['custom', '사용자']], style: _rdlLook(block, isArc).style, styleId: 'rdl-line-style',
+  return { styles: [...STROKE_STYLES_SVG, ['custom', 'Custom']], style: _rdlLook(block, isArc).style, styleId: 'rdl-line-style',
     live: { dash: true, cap: true, join: line === 'outline' }, look: _rdlLook(block, isArc), joinWhy: STROKE_POP_WHY.noCorner };
 }
