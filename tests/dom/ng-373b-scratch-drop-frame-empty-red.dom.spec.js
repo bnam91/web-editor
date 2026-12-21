@@ -7,6 +7,7 @@
  *   R3 (같은 판) 거터 가운데(두 칸 같은 거리) 놓기 = 앞(왼) 칸 00 안
  *   R4 (지디 #406 «가장 안쪽 틀» · 샤샤 가벼움 · 탑-b 261220) 바깥 사용자 틀 G(자유 · 안 고름) 안 안쪽 사용자 틀 I(빈 · 절대 자리) 빈 곳 놓기 = 새 에셋 I 자식(바깥 G 아님 · Figma = 점 아래 가장 안쪽)
  *   R5 (샤샤 · 탑-b 261220) 안 고른 바깥 사용자 틀 G 안 «부품 틀» 빈 곳 놓기 = 새 에셋 G 자식(부품 속 0 · G 밖 0) — ① 배너 프리셋 frame_8(속에 표식 없는 frame 있음) ② 버즈(속 틀 없음)
+ *   R6 (미카사3 실앱 · 탑-b 261220) G 안 버즈(부품) 위 놓기 = 새 에셋 가운데 = 놓은 점 ±4(지금 윗변 = 점 · 50px 아래)
  *   K1 [대조] 섹션 몸 빈 곳(프레임 밖 · G 아래 글 위) 놓기 = 섹션 흐름(옛 그대로)
  *   진짜 마우스 · 고정 대기 0 */
 const { test, expect } = require('@playwright/test');
@@ -132,8 +133,7 @@ test('R4 ★바깥 틀 G 안 안쪽 틀 I 빈 곳 놓기 = 새 에셋 I 자식',
   expect(s.errs).toEqual([]);
 });
 /* R5 — 부품 틀(배너 프리셋 · 버즈) 빈 곳 = 바깥 사용자 틀 G 자식 */
-for (const kind of ['banner', 'buzz']) {
-  test(`R5 ★G 안 ${kind === 'banner' ? '배너 프리셋(속 표식 없는 frame 있음)' : '버즈(속 틀 없음)'} 빈 곳 놓기 = 새 에셋 G 자식`, async ({ page }) => {
+async function partDrop(page, kind, opt = {}) {   // R5·R6 한 몸 — 부품(배너/버즈) 빈 곳 진짜 놓기 · 돌려줌 = 장면·점·결과
     const s = await scene(page);
     const cid = await page.evaluate(({ gid, sid, kind }) => {
       const G = document.getElementById(gid), S = document.getElementById(sid), c = document.getElementById('canvas');
@@ -160,14 +160,15 @@ for (const kind of ['banner', 'buzz']) {
     expect({ ok: p.ok, inG: p.inG, innerFrame: p.innerFrame }, `[전제] 부품 = G 직속 · 빈 곳 점 있음(맨 위 = G) · 속 frame ${kind === 'banner' ? '있음' : '없음'} ${JSON.stringify(p)}`).toEqual({ ok: true, inG: true, innerFrame: kind === 'banner' });
     /* 놓기 = 진짜 끌기 · 가이드(아밍) 뜸은 [전제] 아닌 기대 몫(버즈 빈 곳 = 지금 가이드 0 · 놓아도 아무것도 안 생김 = 빨 꼴 그 자체) */
     /* ngopen 진단(탑-b 261220) — 버즈 판만 끌기 중 캔버스 자동 굴림(+815) → 놓을 점이 G 밖 · 고침 = 놓을 점을 창 가운데 띠로 굴리고 스크래치 장도 같은 높이에 새로 둠 · 끌기 중 scrollTop 무변 [전제] */
-    const sp = await page.evaluate(async ({ cid, PNG2, rx, ry }) => { const C = document.getElementById(cid); let sc = C.parentElement; while (sc && !(sc.scrollHeight > sc.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
+    const sp = await page.evaluate(async ({ cid, SRC, rx, ry }) => { const C = document.getElementById(cid); let sc = C.parentElement; while (sc && !(sc.scrollHeight > sc.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
       let r = C.getBoundingClientRect(); const y0 = r.top + r.height * ry; if (sc) sc.scrollTop += y0 - innerHeight / 2;
       await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
       r = C.getBoundingClientRect(); const x = r.left + r.width * rx, y = r.top + r.height * ry;
       const S = C.closest('.section-block'), Q = document.getElementById('canvas-scaler').getBoundingClientRect(), z = window._getScale?.() || 1, SR = S.getBoundingClientRect(), W = document.getElementById('canvas-wrap').getBoundingClientRect();
-      await window._scratchAddAndSave(PNG2, (Math.min(SR.right + 40, W.right - 150) - Q.left) / z, (y - 40 - Q.top) / z, 120);
-      return { x, y, st: sc ? sc.scrollTop : null, sel: sc ? (sc.id || sc.className) : null }; }, { cid, PNG2, rx: (p.x - p.r.left) / p.r.width, ry: (p.y - p.r.top) / p.r.height });
+      await window._scratchAddAndSave(SRC, (Math.min(SR.right + 40, W.right - 150) - Q.left) / z, (y - 40 - Q.top) / z, 120);
+      return { x, y, st: sc ? sc.scrollTop : null, sel: sc ? (sc.id || sc.className) : null }; }, { cid, SRC: opt.png || PNG2, rx: (p.x - p.r.left) / p.r.width, ry: (p.y - p.r.top) / p.r.height });
     await settle(page);
+    if (opt.held) await page.evaluate((u) => { [...document.querySelectorAll('.scratch-item')].pop().querySelector('img').src = u; }, opt.held);   // R6 — 장 img 를 붙잡은 주소로(놓기 뒤 답 · #245 R13 꼴)
     p.x = sp.x; p.y = sp.y;
     const stNow = () => page.evaluate((sel) => { let e = document.getElementById(sel) || document.querySelector('.' + String(sel).split(' ')[0]); return e ? e.scrollTop : null; }, sp.sel);
     const top2 = await page.evaluate(({ gid, x, y }) => document.elementFromPoint(x, y) === document.getElementById(gid), { gid: s.gid, x: p.x, y: p.y });
@@ -178,10 +179,39 @@ for (const kind of ['banner', 'buzz']) {
     await page.mouse.move(p.x, p.y, { steps: 20 }); await page.mouse.move(p.x, p.y + 1); await page.mouse.move(p.x, p.y);
     expect(await stNow(), '[전제] 끌기 중 캔버스 굴림 무변').toBe(sp.st);
     const armed = await expect.poll(() => page.evaluate(() => !!document.querySelector('.sp2c-insert-indicator, .sp2c-replace-target, .sp2c-section-target')), { timeout: 3000 }).toBe(true).then(() => true, () => false);
+    const pre = opt.beforeUp ? await opt.beforeUp() : null;
     await page.mouse.up();
+    if (opt.afterUp) await opt.afterUp();
     if (armed) await expect.poll(async () => (await fresh(page, s)).length, { message: '[전제] 가이드 뜬 놓기 = 새 에셋 하나', timeout: 5000 }).toBe(1);
     const at = await page.evaluate(({ gid, cid }) => { const e = [...document.querySelectorAll('#canvas .asset-block')].find((a) => !a.dataset.pre), f = e?.parentElement?.closest('.frame-block'); return { par: f?.id === gid ? 'G' : (f?.id || null), inC: !!e && document.getElementById(cid).contains(e) }; }, { gid: s.gid, cid });
+    return { s, p, armed, at, pre };
+}
+for (const kind of ['banner', 'buzz']) {
+  test(`R5 ★G 안 ${kind === 'banner' ? '배너 프리셋(속 표식 없는 frame 있음)' : '버즈(속 틀 없음)'} 빈 곳 놓기 = 새 에셋 G 자식`, async ({ page }) => {
+    const { s, armed, at } = await partDrop(page, kind);
     expect({ armed, ...at }, `R5 ${kind}`).toEqual({ armed: true, par: 'G', inC: false });
     expect(s.errs).toEqual([]);
   });
 }
+/* R6(미카사3 실앱 · 탑-b 261220 판 ⓑ · #406 곁): G 안 버즈(부품) 위 놓기 = 새 에셋 G 자식(맞음) 이나 자리 = 윗변이 놓은 점(가운데보다 50px 아래 · 틀 바닥 넘침)
+   짐작(탑-b) = #245 R13 꼴 «첫 놓기 장 그림 안 풀림(naturalWidth 0 → 기본 높이로 가운데 셈)» · 그 고침(#245 f2dc034bb)은 #245 머지 전이라 ng 에 없음
+   장면 = R5 버즈 그대로 + 장 그림 = 새 400×250 PNG · 장 img 를 붙잡은 주소(page.route 가 놓기 뒤에야 답)로 → [전제] 놓는 순간 naturalWidth 0 · 그림 뜬 뒤 가운데 = 놓은 점 ±4 */
+const HELD = 'http://held-406.test/img/';
+const freshPng = (page) => page.evaluate(() => { const c = document.createElement('canvas'); c.width = 400; c.height = 250; const g = c.getContext('2d');
+  g.fillStyle = `hsl(${Math.floor(Math.random() * 360)},70%,50%)`; g.fillRect(0, 0, 400, 250); return c.toDataURL('image/png'); });
+test('R6 ★G 안 버즈(부품) 위 첫 놓기(장 그림 안 풀림) = 그림 뜬 뒤 새 에셋 가운데 = 놓은 점 ±4', async ({ page }) => {
+  const held = []; await page.route(HELD + '**', (r) => { held.push(r); });
+  const url = await freshPng(page);   // 첫 빈 쪽(about:blank)에서 그림 만듦 — 앱 열기 전
+  const { s, p, armed, at, pre } = await partDrop(page, 'buzz', {
+    png: url, held: HELD + 'a.png',
+    beforeUp: () => page.evaluate(() => [...document.querySelectorAll('.scratch-item')].pop()?.querySelector('img')?.naturalWidth ?? -1),
+    afterUp: async () => { held.forEach((r) => r.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from(url.split(',')[1], 'base64') })); held.length = 0; },
+  });
+  expect({ armed, par: at.par, nw0: pre }, '[전제] 가이드 뜬 놓기 · 새 에셋 G 자식 · 놓는 순간 장 img naturalWidth 0').toEqual({ armed: true, par: 'G', nw0: 0 });
+  const box = async () => page.evaluate(() => { const e = [...document.querySelectorAll('#canvas .asset-block')].find((a) => !a.dataset.pre); const img = e?.querySelector('img');
+    const r = e.getBoundingClientRect(); return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, w: r.width, h: r.height, done: !img || (img.complete && img.naturalWidth > 0), top: e.style.top, left: e.style.left }; });
+  await expect.poll(async () => { const a = await box(); await settle(page); const b = await box(); return a.done && a.cx === b.cx && a.cy === b.cy && a.h === b.h; }, { message: '[전제] 그림 뜬 뒤 새 에셋 자리 굳음', timeout: 5000 }).toBe(true);
+  const g = await box(); const d = { dx: Math.round(g.cx - p.x), dy: Math.round(g.cy - p.y) }; console.log('#406 R6', JSON.stringify({ p: { x: p.x, y: p.y }, g, d }));
+  expect(Math.abs(d.dx) <= 4 && Math.abs(d.dy) <= 4, `★R6 그림 뜬 뒤 새 에셋 가운데 = 놓은 점 ±4 ${JSON.stringify({ d, g })}`).toBe(true);
+  expect(s.errs).toEqual([]);
+});
