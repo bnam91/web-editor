@@ -33,8 +33,8 @@ test('R1 [빨] #251 새 그리드 칸 우클릭 메뉴 «체크 배경으로 두
   await ctx(page);
   const items = await page.evaluate(() => { const m = document.getElementById('block-context-menu'); return m && m.getClientRects().length ? [...m.children].filter((e) => e.getClientRects().length).map((e) => e.textContent.replace(/\s+/g, ' ').trim()) : null; });   // 둘째 판: 잎 글만 읽어 단축키 붙은 줄이 빠짐 → 메뉴 줄 통째
   expect(items, '[전제] 칸 우클릭 = 블럭 메뉴 열림').not.toBeNull();
-  expect(items.some((t) => t.startsWith('체크 배경으로 두기')), `#251 R1 칸 우클릭 메뉴에 «체크 배경으로 두기» 없음(보이는 줄 ${JSON.stringify(items)})`).toBe(true);
-  await page.locator('#block-context-menu', { hasText: '체크 배경으로 두기' }).getByText('체크 배경으로 두기', { exact: true }).click(); await f2(page);
+  expect(items.some((t) => t.startsWith('Set as checker background')), `#251 R1 칸 우클릭 메뉴에 «체크 배경으로 두기» 없음(보이는 줄 ${JSON.stringify(items)})`).toBe(true);
+  await page.locator('#block-context-menu', { hasText: 'Set as checker background' }).getByText('Set as checker background', { exact: true }).click(); await f2(page);
   expect(await state(page), '#251 R1 누른 뒤 = 그 칸(c1)만 체크(K = bgImgEmpty · k = sec-bg-empty)').toBe(WANT);
   await page.keyboard.press('Meta+z'); await f2(page);
   expect(await state(page), '#251 R1 ⌘Z 한 번 = 체크 꺼짐').toBe('-- -- -- --');
@@ -65,8 +65,8 @@ async function ctxPick(page, r, c) {
   await page.mouse.click(p[0], p[1], { button: 'right' }); await f2(page);
   const items = await page.evaluate(() => { const m = document.getElementById('block-context-menu'); return m && m.getClientRects().length ? [...m.children].filter((e) => e.getClientRects().length).map((e) => e.textContent.replace(/\s+/g, ' ').trim()) : null; });
   expect(items, '[전제] 우클릭 = 블럭 메뉴 열림').not.toBeNull();
-  expect(items.some((t) => t.startsWith('체크 배경으로 두기')), `#251 메뉴에 «체크 배경으로 두기» 없음(보이는 줄 ${JSON.stringify(items)})`).toBe(true);
-  await page.locator('#block-context-menu', { hasText: '체크 배경으로 두기' }).getByText('체크 배경으로 두기', { exact: true }).click(); await f2(page);
+  expect(items.some((t) => t.startsWith('Set as checker background')), `#251 메뉴에 «체크 배경으로 두기» 없음(보이는 줄 ${JSON.stringify(items)})`).toBe(true);
+  await page.locator('#block-context-menu', { hasText: 'Set as checker background' }).getByText('Set as checker background', { exact: true }).click(); await f2(page);
 }
 test('R2 [빨] 칸 둘 범위(⇧클릭) 고른 채 그 안 칸 우클릭 «체크 배경으로 두기» = 두 칸 다 체크 · ⌘Z 한 번 = 둘 다 꺼짐(이력 한 칸)', async ({ page }) => {
   const errs = await scene(page);

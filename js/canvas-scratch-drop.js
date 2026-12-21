@@ -142,7 +142,7 @@ function _nearestCell(host, x, y) {
   }
   return best;
 }
-const _cellInsert = (k, y) => { const ks = k?.closest('.section-block'); return ks && k.closest('#canvas-scaler') ? { kind: 'insert', sec: ks, inner: k, after: window.getDragAfterElement?.(k, y) ?? null } : null; };
+const _cellInsert = (k, y, x) => { const ks = k?.closest('.section-block'); return ks && k.closest('#canvas-scaler') ? { kind: 'insert', sec: ks, inner: k, after: window.getDragAfterElement?.(k, y) ?? null, ...(x != null ? { at: [x, y] } : {}) } : null; };   // #245 ⑤ — at = 놓은 점(자유 칸이면 그 점 · 보통 칸은 안 씀) · #406 _cellInsert 와 합침
 
 function _classifyDrop(clientX, clientY) {
   const hit = document.elementFromPoint(clientX, clientY);
@@ -228,7 +228,7 @@ function _classifyDrop(clientX, clientY) {
         /* 샤샤 ② — 겹친 것이 «맨 사용자 틀» 자체(빈 곳)면 그 틀 안 · 부품 틀(그리드 호스트·칸 · 블럭 배경 틀 · *Preset 키 · 묶음 · 버즈 data-buzz)은 옛처럼 부모로(샤샤 다시) */
         /* 지디 #406 (ㄱ) 261219 — 겹친 것이 새 그리드 호스트(거터·패딩 빈 곳) 또는 그 호스트를 감싼 블럭 배경 틀(패딩)이면 그 그리드의 가장 가까운 칸 안(Figma · 점~칸 상자 거리 최소 · 같으면 위 행·왼 열 앞) */
         const _gh = _gridHostOf(over);
-        if (_gh) { const d = _cellInsert(_nearestCell(_gh, clientX, clientY), clientY); if (d) return d; }
+        if (_gh) { const d = _cellInsert(_nearestCell(_gh, clientX, clientY), clientY, clientX); if (d) return d; }
         let pf = (_userFrame(over) || window.isFrameGridCell?.(over)) ? over : over.parentElement?.closest('.frame-block');   /* 겉 틀(텍스트 프레임·도형 래퍼)이면 아래서 건넘 · 샤샤 마지막 ① 다른 그리드의 칸 자체 = 그 칸 안(호스트 직속 row 0) */
         while (pf && _wrapFrame(pf)) pf = pf.parentElement?.closest('.frame-block');
         const psec = pf?.closest('.section-block');
@@ -243,7 +243,7 @@ function _classifyDrop(clientX, clientY) {
     const top = _topBlockAt(fgCell, clientX, clientY);
     if (top && top.classList.contains('asset-block')) return { kind: 'replace', ab: top };
     const cellSec = fgCell.closest('.section-block');
-    if (cellSec) return { kind: 'insert', sec: cellSec, inner: fgCell, after: window.getDragAfterElement?.(fgCell, clientY) ?? null };
+    if (cellSec) return { kind: 'insert', sec: cellSec, inner: fgCell, after: window.getDragAfterElement?.(fgCell, clientY) ?? null , at: [clientX, clientY] };   // #245 ⑤ — 자유 칸이면 놓은 점(아래 _free) · 보통 칸은 at 안 씀
   }
 
   /* #406(지디 (ㄱ) 261219) — 점 아래 칸이 없는 틀: 그리드 호스트·블럭 배경 틀(거터·패딩) = 가장 가까운 칸 · 맨 사용자 틀 빈 곳 = 그 틀 자식(자유 배치면 놓은 점 · commit insert at 갈래)
@@ -261,7 +261,7 @@ function _classifyDrop(clientX, clientY) {
     }
     if (f0 && f0.closest('#canvas-scaler')) {
       const gh = _gridHostOf(f0);
-      if (gh) { const d = _cellInsert(_nearestCell(gh, clientX, clientY), clientY); if (d) return d; }
+      if (gh) { const d = _cellInsert(_nearestCell(gh, clientX, clientY), clientY, clientX); if (d) return d; }
       let pf = f0;
       while (pf && _wrapFrame(pf)) pf = pf.parentElement?.closest('.frame-block');
       const psec = pf?.closest('.section-block');
