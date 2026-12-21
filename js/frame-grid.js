@@ -1756,7 +1756,7 @@ function _toGridBtns(overlay, ss) {
   }
 }
 /* #245 지디 판 — ⇧·⌘·ctrl·⌥ 누름은 ＋ 가 안 받고 그 점 밑 요소로 넘긴다(⇧클릭 다중고름이 밑 블럭에 닿게 · 맨 클릭만 ＋) */
-const _mod = (e) => e.shiftKey || e.metaKey || e.ctrlKey || e.altKey || window._optionKeyHeld === true;   // 한글 입력기 판 ⌥ = altKey 안 옴(editor.js 꼴)
+const _mod = (e) => e.shiftKey || e.metaKey || e.ctrlKey || e.altKey;
 function _passUnder(e, types) {
   const bs = [...document.querySelectorAll('.fg-to-grid')]; bs.forEach((b) => { b.style.pointerEvents = 'none'; });
   const under = document.elementFromPoint(e.clientX, e.clientY); bs.forEach((b) => { b.style.pointerEvents = 'auto'; });
