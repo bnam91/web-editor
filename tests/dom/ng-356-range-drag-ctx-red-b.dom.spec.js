@@ -36,7 +36,7 @@ test('R1 ★끌어 고른 범위 안 칸 빈 곳(r1c1) 우클릭 = 범위 그대
   expect(o.ok, `[전제] 우클릭 점 임자 = 칸 r1c1/그리드(${o.at})`).toBe(true);
   const items = await rightAt(page, p);
   const after = await picks(page, s.host); console.log('#356 R1', JSON.stringify({ at: o.at, after, items }));
-  expect({ range: after, cellCopy: items.some((t) => /^칸 복사/.test(t)) }, `★R1 보이는 줄 ${JSON.stringify(items)}`).toEqual({ range: ['00', '01', '10', '11'], cellCopy: true });
+  expect({ range: after, cellCopy: items.some((t) => /^Copy cell/.test(t)) }, `★R1 보이는 줄 ${JSON.stringify(items)}`).toEqual({ range: ['00', '01', '10', '11'], cellCopy: true });
   expect(s.errs).toEqual([]);
 });
 test('R2 ★끌어 고른 범위 안 칸 속 글(tB) 우클릭 = 범위 그대로 · 메뉴 «칸 복사»', async ({ page }) => {
@@ -46,7 +46,7 @@ test('R2 ★끌어 고른 범위 안 칸 속 글(tB) 우클릭 = 범위 그대�
   expect(o.ok, `[전제] 우클릭 점 임자 = 글 tB 또는 그 칸/그리드(${o.at})`).toBe(true);
   const items = await rightAt(page, p);
   const after = await picks(page, s.host); console.log('#356 R2', JSON.stringify({ at: o.at, after, items }));
-  expect({ range: after, cellCopy: items.some((t) => /^칸 복사/.test(t)) }, `★R2 보이는 줄 ${JSON.stringify(items)}`).toEqual({ range: ['00', '01', '10', '11'], cellCopy: true });
+  expect({ range: after, cellCopy: items.some((t) => /^Copy cell/.test(t)) }, `★R2 보이는 줄 ${JSON.stringify(items)}`).toEqual({ range: ['00', '01', '10', '11'], cellCopy: true });
   expect(s.errs).toEqual([]);
 });
 test('K1 [대조] 범위 밖 블럭(tSec) 우클릭 = 범위 풀림 · 블럭 메뉴(«칸 복사» 0)', async ({ page }) => {
@@ -57,6 +57,6 @@ test('K1 [대조] 범위 밖 블럭(tSec) 우클릭 = 범위 풀림 · 블럭 �
   expect(o.ok, `[전제] 우클릭 점 임자 = tSec(${o.at})`).toBe(true);
   const items = await rightAt(page, p);
   const after = await picks(page, s.host); console.log('#356 K1', JSON.stringify({ after, items }));
-  expect({ range: after, menu: items.length > 0, cellCopy: items.some((t) => /^칸 복사/.test(t)) }, `K1 보이는 줄 ${JSON.stringify(items)}`).toEqual({ range: [], menu: true, cellCopy: false });
+  expect({ range: after, menu: items.length > 0, cellCopy: items.some((t) => /^Copy cell/.test(t)) }, `K1 보이는 줄 ${JSON.stringify(items)}`).toEqual({ range: [], menu: true, cellCopy: false });
   expect(s.errs).toEqual([]);
 });

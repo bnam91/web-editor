@@ -51,8 +51,8 @@ test('K1 [대조] 범위 없이 칸 r1c1 우클릭 «체크 배경으로 두기�
   const errs = await scene(page);
   let p = await ptCell(page, 1, 1); await page.mouse.click(p[0], p[1]); await f2(page); p = await ptCell(page, 1, 1); await page.mouse.click(p[0], p[1]); await f2(page);
   const items = await menuAt(page, await ptCell(page, 1, 1));
-  expect(items?.some((t) => t.startsWith('체크 배경으로 두기')), `[전제] 메뉴 줄(${JSON.stringify(items)})`).toBe(true);
-  await clickItem(page, '체크 배경으로 두기');
+  expect(items?.some((t) => t.startsWith('Set as checker background')), `[전제] 메뉴 줄(${JSON.stringify(items)})`).toBe(true);
+  await clickItem(page, 'Set as checker background');
   expect(await st2(page), 'K1 그 칸만').toBe('---K');
   expect(errs, errs.join(' | ')).toEqual([]);
 });
@@ -62,8 +62,8 @@ test('R1 범위 보이는 채 범위 안 칸 «속 글» 우클릭 «체크 배�
   const items = await menuAt(page, await ptText(page, 0, 1));
   expect(await rangeNow(page), '[전제] 우클릭 뒤에도 범위 보임').toEqual(['00', '01']);
   expect(items, '[전제] 메뉴 열림').not.toBeNull();
-  expect(items.some((t) => t.startsWith('체크 배경으로 두기')), `R1 속 글 우클릭 메뉴에 «체크 배경으로 두기» 없음(보이는 줄 ${JSON.stringify(items)})`).toBe(true);
-  await clickItem(page, '체크 배경으로 두기');
+  expect(items.some((t) => t.startsWith('Set as checker background')), `R1 속 글 우클릭 메뉴에 «체크 배경으로 두기» 없음(보이는 줄 ${JSON.stringify(items)})`).toBe(true);
+  await clickItem(page, 'Set as checker background');
   expect(await st2(page), 'R1 범위 두 칸 다').toBe('KK--');
   expect(errs, errs.join(' | ')).toEqual([]);
 });
@@ -72,7 +72,7 @@ test('R2 범위 보이는 채 범위 안 칸 «속 글» 우클릭 «복사» = 
   await pickRange(page);
   const items = await menuAt(page, await ptText(page, 0, 1));
   expect(items, '[전제] 메뉴 열림').not.toBeNull();
-  const copy = items.find((t) => /^칸 복사(\s|\(|$)/.test(t));
+  const copy = items.find((t) => /^Copy cell(\s|\(|$)/.test(t));
   expect(!!copy, `R2 메뉴에 «칸 복사» 없음(보이는 줄 ${JSON.stringify(items)})`).toBe(true);
   await clickItem(page, copy);
   expect(await page.evaluate(() => window.frameGridClipInfo?.() ?? null), 'R2 클립 = 범위 1×2 최신').toEqual({ h: 1, w: 2, fresh: true });
@@ -83,7 +83,7 @@ test('R3 범위 보이는 채 범위 안 칸 «속 글» 우클릭 = 블럭 줄 
   await pickRange(page);
   const items = await menuAt(page, await ptText(page, 0, 1));
   expect(items, '[전제] 메뉴 열림').not.toBeNull();
-  expect({ block: items.filter((t) => /^(블록 템플릿으로 저장|바로 아래에 여백 넣기|프레임으로 감싸기|스타일 복사|스타일 붙여넣기|스크래치로 보내기)/.test(t)), cellCopy: items.some((t) => /^칸 복사/.test(t)) }, `R3 보이는 줄 ${JSON.stringify(items)}`)
+  expect({ block: items.filter((t) => /^(블록 템플릿으로 저장|바로 아래에 여백 넣기|프레임으로 감싸기|스타일 복사|스타일 붙여넣기|스크래치로 보내기)/.test(t)), cellCopy: items.some((t) => /^Copy cell/.test(t)) }, `R3 보이는 줄 ${JSON.stringify(items)}`)
     .toEqual({ block: [], cellCopy: true });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
