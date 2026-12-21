@@ -1770,12 +1770,29 @@ function _passUnder(e, types) {
   const o = { bubbles: true, cancelable: true, view: window, clientX: e.clientX, clientY: e.clientY, screenX: e.screenX, screenY: e.screenY, button: e.button, buttons: e.buttons, detail: e.detail, shiftKey: e.shiftKey, metaKey: e.metaKey, ctrlKey: e.ctrlKey, altKey: e.altKey };
   for (const t of types) under.dispatchEvent(t.startsWith('pointer') ? new PointerEvent(t, { ...o, pointerId: 1, pointerType: 'mouse', isPrimary: true }) : new MouseEvent(t, o));
 }
+/* #245 — 아래 ＋ 상자(x·y·D 화면 px)가 섹션 안 다른 블럭의 «가운데»를 덮나 = 그 블럭을 누르려다 그리드가 되는 자리(갭 = 빈 자리라 안 셈)
+   문서 차례 아니라 좌표로 봄 — 떠 있는 것은 .section-inner 밖(섹션 직속)이고 자유 배치·가로 줄은 차례 ≠ 자리
+   블럭 아닌 그릇(.row·.col·합친 몸)과 ss 를 품은 블럭은 안으로 · 상자와 안 겹친 가지는 안 들어감(rAF 마다 돎) · ss 위 끝부터 선 것 = 뒤 배경판이라 안 셈
+   shortcut: 다음 섹션의 블럭은 안 봄 — 붙은 섹션에서 같은 말이 나오면 다음 섹션까지 넓힘 */
+function _plusCoversBlock(ss, r, x, y, D) {
+  const covers = (n) => {
+    if (n === ss || n.classList.contains('gap-block')) return false;
+    const q = n.getBoundingClientRect();
+    if (q.right < x || q.left > x + D || q.bottom < y || q.top > y + D) return false;
+    if (!isBlockEl(n) || n.contains(ss)) return [...n.children].some(covers);
+    const cx = q.left + q.width / 2, cy = q.top + q.height / 2;
+    return q.width > 0 && q.height > 0 && q.top > r.top && cx >= x && cx <= x + D && cy >= y && cy <= y + D;
+  };
+  return [...(ss.closest('.section-block')?.children || [])].some(covers);
+}
 function _toGridBtnsPosition(overlay, ss) {
-  const r = ss.getBoundingClientRect(), D = 18;
+  const r = ss.getBoundingClientRect(), D = 18, down = overlay.querySelector(':scope > .fg-to-grid[data-dir="down"]');
+  const hide = !!down && _plusCoversBlock(ss, r, r.left + r.width / 2 - D / 2, r.bottom + 6, D);   // 재기 먼저 · 쓰기는 아래
   overlay.querySelectorAll(':scope > .fg-to-grid').forEach((b) => {
     Object.assign(b.style, { position: 'fixed', zIndex: '98', pointerEvents: 'auto', width: D + 'px', height: D + 'px', borderRadius: '50%', cursor: 'pointer', userSelect: 'none',
       left: (b.dataset.dir === 'right' ? r.right + 6 : r.left + r.width / 2 - D / 2) + 'px', top: (b.dataset.dir === 'right' ? r.top + r.height / 2 - D / 2 : r.bottom + 6) + 'px' });
   });
+  if (down) down.style.visibility = hide ? 'hidden' : '';   // display 아님 — 보이는데 안 잡히는 ＋ 0 · 가운데가 비면 다음 rAF 에 다시 뜸
 }
 
 if (typeof window !== 'undefined') {
