@@ -513,7 +513,7 @@ function _setCellDecoCls(dst, c) {
   dst.style.setProperty('--frame-bg-opacity', c.op); dst.classList.toggle('has-bg-opacity', c.hasOp); if (dst.classList.contains('has-bg-opacity')) window.syncFrameBgVars?.(dst);
   dst.classList.toggle('sec-bg-empty', c.empty);
 }
-const _BG_CSS = ['background', 'backgroundColor', 'backgroundImage', 'backgroundSize', 'backgroundPosition', 'backgroundRepeat'], _BG_DS = ['bg', 'bgOpacity', 'bgImg', 'bgImgEmpty', 'bgSize', 'bgPos', 'checkerTone'];   // #245 ② 배경만(꾸밈 중 칠 · 그림 · 체커)
+const _BG_CSS = ['background', 'backgroundColor', 'backgroundImage', 'backgroundSize', 'backgroundPosition', 'backgroundRepeat'], _BG_DS = ['bg', 'bgOpacity', 'bgImg', 'bgImgEmpty', 'bgSize', 'bgPos', 'bgRepeat', 'checkerTone'];   // #245 ② 배경만(꾸밈 중 칠 · 그림 · 체커)
 const _bgSeeThrough = (el) =>   /* 키 없음·투명·α0 · 그림·체커·그라데이션 0 */
    !el.dataset.bgImg && el.dataset.bgImgEmpty !== '1' && !/gradient/i.test(el.dataset.bg || '') && /^(transparent|rgba\([^)]*,\s*0\))?$/i.test((el.dataset.bg || el.style.backgroundColor || 'transparent').trim());
 function _copyCellDeco(dst, src) {
@@ -1732,13 +1732,13 @@ export function frameToGrid(ss, dir) {
   }
   /* #245 현빈 ② (앞 ⑦ «호스트에 남김» 거둠) — 프레임 배경 = 칸으로 옮김(칸 1 ← 호스트 · 칸 2 = 아래 _copyPrevTrack 사본) · 호스트 = 투명(makeFrameBlock bg 꼴) */
   const _bgCss = Object.fromEntries(_BG_CSS.map((k) => [k, ss.style[k]]));   // 먼저 다 읽음 — background 단축을 지우면 긴 이름도 같이 비어 칸에 빈 값이 갔다(R15 칸 rgba0)
+  const rot = ss.dataset.bgRotate, lay = ss.querySelector(':scope > .sec-bg-clip');   // 회전 키 · 그림 층(색보정 filter + data-adj-* 를 든 유일한 자리) — 아래 두 칸으로
   if (!_bgSeeThrough(ss)) {   // 지디 판(가) — 저장 키 잣대: data-bg 가 있고 투명(α0) 아니면(기본 흰·회색 포함) 또는 그림·체커 = 옮김 · 키 없음/투명 = 안 옮김(칸 투명)
     for (const k of _BG_CSS) { full.style[k] = _bgCss[k]; ss.style[k] = ''; }
     for (const k of _BG_DS) { if (ss.dataset[k] != null) full.dataset[k] = ss.dataset[k]; else delete full.dataset[k]; if (k !== 'bg') delete ss.dataset[k]; }
     _setCellDecoCls(full, _cellDecoCls(ss)); _setCellDecoCls(ss, { op: '', hasOp: false, empty: false });
     ss.dataset.bg = 'transparent'; ss.style.background = 'transparent';
-    window.removeBgLayer?.(ss);   // 호스트 그림 층(needsBgLayer 꼴) — 그림이 칸으로 감
-    if (full.dataset.bgImg) window.applyFrameBgImageInline?.(full);   // R15b — 그림 = dataset 으로 칸에 인라인 다시 그림(#314 꼴)
+    window.removeBgLayer?.(ss); delete ss.dataset.bgRotate;   // 그림이 칸으로 감 — 호스트에 층·회전 0
   }
   /* #245 현빈 피드백 ⑤ — 새 꼴 짜지 않고 새 그리드 제 ＋ 길 그대로: 1×1 호스트 → frameGridResize + _copyPrevTrack(아래 = 행 · 우측 = 열 · 칸 2 = 칸 1 사본 · id 새로) */
   ss.dataset.layout = 'grid';
@@ -1752,7 +1752,13 @@ export function frameToGrid(ss, dir) {
   const cell2 = readFrameGrid(ss).cells.find((k) => k.r === (right ? 0 : 1) && k.c === (right ? 1 : 0))?.el;
   if (free && cell2) cell2.dataset.freeLayout = 'true';   // ⑥ 사본 칸도 자유 배치(베낀 자식 = 절대 좌표) · 칸 꾸밈 복제(_CELL_DECO_DS)엔 이 키가 없어 여기서
   _copyPrevTrack(ss, right ? 'col' : 'row');   // ② 칸 2 = 칸 1 꾸밈 사본(옮겨 온 배경 포함)
-  if (cell2?.dataset.bgImg) window.applyFrameBgImageInline?.(cell2);   // 그림 층이면 사본 칸도 제 층
+  /* 그림 다시 그림(R15b · #314 꼴) — 회전·층은 꼭 _copyPrevTrack «뒤»: 먼저 두면 회전+투명도 칸 2 에 층이 먼저 서서 «빈 칸 아님» → 내용을 안 베낌
+     sync = 투명도 칸은 본체를 비워 ::before 만(이중 배경 0) · 층이 필요 없으면 apply 가 치움(판정 = needsBgLayer 한 자리) */
+  for (const k of [full, cell2]) if (k?.dataset.bgImg) {
+    if (rot) k.dataset.bgRotate = rot;
+    if (lay) k.prepend(lay.cloneNode(true));
+    window.applyFrameBgImageInline?.(k); window.syncFrameBgVars?.(k);
+  }
   window.pushHistory?.('그리드로');
   window.hideFrameHandles?.(); window.showFrameHandles?.(ss);
   window.showFrameProperties?.(ss);
