@@ -1690,7 +1690,7 @@ export function addFrameGrid(opts) {
 const _STACK_FLOW_KEYS = ['alignItems', 'justifyContent', 'gap'];
 export function frameToGridOk(ss) {
   return !!(ss && ss.classList && ss.classList.contains('frame-block') && frameLayoutOf(ss) !== 'grid'
-    && ss.dataset.gridCell !== 'true' && ss.dataset.sldCell !== '1' && ss.dataset.textFrame !== 'true'
+    && ss.dataset.gridCell !== 'true' && ss.dataset.sldCell !== '1' && ss.dataset.textFrame !== 'true' && ss.dataset.group !== 'true'   /* #245 지디 판 — 그룹 = ＋ 0 · 변환 0 */
     && !ss.querySelector(':scope > .shape-block') && !Object.keys(ss.dataset).some((k) => /Preset$/.test(k))
     && !ss.parentElement?.closest('[data-grid-cell="true"]') && frameGridEntryOk());   // 13579 일반 공개: 새 그리드 넣기 입구 = frameGridEntryOk(변환 메뉴만 관리자)
 }
@@ -1749,10 +1749,19 @@ function _toGridBtns(overlay, ss) {
     b.className = 'fg-add fg-to-grid'; b.dataset.dir = dir;   // data-axis 없음 = 그리드 호스트 열/행 ＋ 와 갈림
     b.title = `칸 추가 — ${dir === 'right' ? '우측' : '아래'}에 같은 칸(새 그리드로)`;
     b.innerHTML = '<svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>';
-    b.addEventListener('mousedown', (e) => e.stopPropagation());
-    b.addEventListener('click', (e) => { e.stopPropagation(); frameToGrid(ss, dir); });
+    b.addEventListener('mousedown', (e) => { e.stopPropagation(); if (_mod(e)) _passUnder(e, ['pointerdown', 'mousedown']); });
+    b.addEventListener('click', (e) => { e.stopPropagation(); if (_mod(e)) _passUnder(e, ['click']); else frameToGrid(ss, dir); });
     overlay.appendChild(b);
   }
+}
+/* #245 지디 판 — ⇧·⌘·ctrl·⌥ 누름은 ＋ 가 안 받고 그 점 밑 요소로 넘긴다(⇧클릭 다중고름이 밑 블럭에 닿게 · 맨 클릭만 ＋) */
+const _mod = (e) => e.shiftKey || e.metaKey || e.ctrlKey || e.altKey;
+function _passUnder(e, types) {
+  const bs = [...document.querySelectorAll('.fg-to-grid')]; bs.forEach((b) => { b.style.pointerEvents = 'none'; });
+  const under = document.elementFromPoint(e.clientX, e.clientY); bs.forEach((b) => { b.style.pointerEvents = 'auto'; });
+  if (!under) return;
+  const o = { bubbles: true, cancelable: true, view: window, clientX: e.clientX, clientY: e.clientY, screenX: e.screenX, screenY: e.screenY, button: 0, buttons: types[0] === 'click' ? 0 : 1, detail: e.detail, shiftKey: e.shiftKey, metaKey: e.metaKey, ctrlKey: e.ctrlKey, altKey: e.altKey };
+  for (const t of types) under.dispatchEvent(t.startsWith('pointer') ? new PointerEvent(t, { ...o, pointerId: 1, pointerType: 'mouse', isPrimary: true }) : new MouseEvent(t, o));
 }
 function _toGridBtnsPosition(overlay, ss) {
   const r = ss.getBoundingClientRect(), D = 18;
