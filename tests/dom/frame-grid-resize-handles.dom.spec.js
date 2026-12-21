@@ -119,6 +119,7 @@ test('H4 [지킴] 자유배치 프레임 안 새 그리드 — w 끌기 = 오른
   });
   expect(id, '전제: 자유배치 프레임 직속 · absolute').toMatchObject({ free: 'true', pos: 'absolute', inFr: true });
   await waitZoomSettled(page, 100);
+  await expect.poll(() => page.evaluate(() => Math.abs(document.querySelector('#canvas .section-block').getBoundingClientRect().top - document.getElementById('canvas-wrap').getBoundingClientRect().top)), { message: '[전제] 캔버스 스크롤 닿음 — addSection 의 부드러운 scrollIntoView(block start)가 늦게 끝나면 b0 이 어긋남' }).toBeLessThanOrEqual(1);
   const box = () => page.evaluate((gid) => { const r = document.getElementById(gid).getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; }, id.gid);
   const b0 = await box();
   await drag(page, 'w', -60, 0);

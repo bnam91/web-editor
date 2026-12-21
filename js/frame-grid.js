@@ -513,6 +513,9 @@ function _setCellDecoCls(dst, c) {
   dst.style.setProperty('--frame-bg-opacity', c.op); dst.classList.toggle('has-bg-opacity', c.hasOp); if (dst.classList.contains('has-bg-opacity')) window.syncFrameBgVars?.(dst);
   dst.classList.toggle('sec-bg-empty', c.empty);
 }
+const _BG_CSS = ['background', 'backgroundColor', 'backgroundImage', 'backgroundSize', 'backgroundPosition', 'backgroundRepeat'], _BG_DS = ['bg', 'bgOpacity', 'bgImg', 'bgImgEmpty', 'bgSize', 'bgPos', 'checkerTone'];   // #245 ② 배경만(꾸밈 중 칠 · 그림 · 체커)
+const _bgSeeThrough = (el) =>   /* 키 없음·투명·α0 · 그림·체커·그라데이션 0 */
+   !el.dataset.bgImg && el.dataset.bgImgEmpty !== '1' && !/gradient/i.test(el.dataset.bg || '') && /^(transparent|rgba\([^)]*,\s*0\))?$/i.test((el.dataset.bg || el.style.backgroundColor || 'transparent').trim());
 function _copyCellDeco(dst, src) {
   _CELL_DECO_DS.forEach((k) => { if (src.dataset[k] != null) dst.dataset[k] = src.dataset[k]; else delete dst.dataset[k]; });
   _setCellDecoCls(dst, _cellDecoCls(src));
@@ -928,6 +931,7 @@ const _edgeAt = (sizes, gap, i) => sizes.slice(0, i + 1).reduce((a, b) => a + b,
 
 export function frameGridHandlesCreate(overlay, host) {
   if (isFrameGridCell(host)) host = host.parentElement;   // 12690 — 칸을 골라도 그 그리드 거터(칸 고름 = ss 가 칸 · 옛: 호스트만 → 거터 0)
+  if (overlay && !isFrameGridHost(host) && frameToGridOk(host)) { _toGridBtns(overlay, host); return; }   // #245 Stack·Free 위·아래 ＋
   if (!overlay || !isFrameGridHost(host)) return;
   const g = readFrameGrid(host);
   const mk = (cls, axis, i, title) => { const e = document.createElement('div'); e.className = cls; e.dataset.axis = axis; if (i != null) e.dataset.i = String(i); e.title = title; if (cls === 'fg-gutter') e._fgHost = host; overlay.appendChild(e); return e; };   // _fgHost = 칸 사이 거터 → 그 그리드(끌기 표시 _onGridDragOver · 12248 ⓓ D4)
@@ -1005,6 +1009,7 @@ function _gutterClip(e, t, axis, i, len) {
 }
 export function frameGridHandlesPosition(overlay, host) {
   if (isFrameGridCell(host)) host = host.parentElement;   // 12690 — 칸을 골라도 그 그리드 거터(칸 고름 = ss 가 칸 · 옛: 호스트만 → 거터 0)
+  if (overlay && !isFrameGridHost(host)) { _toGridBtnsPosition(overlay, host); return; }   // #245
   if (!overlay || !isFrameGridHost(host)) return;
   const t = _trackGeom(host);
   const ox = t.r.left + (t.bl + t.pl) * t.k, oy = t.r.top + (t.bt + t.pt) * t.k;
@@ -1696,9 +1701,98 @@ export function addFrameGrid(opts) {
   return host.id;
 }
 
+/* #245(현빈 GO · 지디 판) — Stack·Free 프레임 위·아래 ＋ → 그 프레임을 «제자리» 새 그리드 1열 2행으로(id·이름·자리·크기·꾸밈 그대로 · 블럭 복제 0)
+   칸 1 = 옛 자식 통째(Stack = 칸이 흐름 정렬·간격 이어받음 · Free = 칸이 자유 배치 + 자식 좌표 그대로 + 행 = 옛 안 높이) · 칸 2 = 빈 칸(위 ＋ = 빈 칸이 행 0)
+   저장 = 새 그리드 호스트 꼴 그대로(새 키 0) · ⌘Z 한 번 = 옛 프레임(체크포인트 + 표본 · 열/행 ＋ 와 같은 짝) · 문 = 새로 만드는 문(frameGridCreateOk)과 같음
+   빼는 것 = 그리드 칸·칸 안 프레임(그리드 속 그리드 = 따로 정할 일) · 글/도형 래퍼 · 슬라이드 칸 · 컴포넌트 preset 꼴 */
+const _STACK_FLOW_KEYS = ['alignItems', 'justifyContent', 'gap'];
+export function frameToGridOk(ss) {
+  return !!(ss && ss.classList && ss.classList.contains('frame-block') && frameLayoutOf(ss) !== 'grid'
+    && ss.dataset.gridCell !== 'true' && ss.dataset.sldCell !== '1' && ss.dataset.textFrame !== 'true' && ss.dataset.group !== 'true'   /* #245 지디 판 — 그룹 = ＋ 0 · 변환 0 */
+    && !ss.querySelector(':scope > .shape-block') && !Object.keys(ss.dataset).some((k) => /Preset$/.test(k))
+    && !ss.parentElement?.closest('[data-grid-cell="true"]') && frameGridEntryOk());   // 13579 일반 공개: 새 그리드 넣기 입구 = frameGridEntryOk(변환 메뉴만 관리자)
+}
+export function frameToGrid(ss, dir) {
+  if (!frameToGridOk(ss)) return false;
+  const free = ss.dataset.freeLayout === 'true', right = dir === 'right';   /* #245 현빈 피드백 — ＋ = 아래(행) · 우측(열) · 위 ＋ 걷음 */
+  const cs = getComputedStyle(ss);
+  const innerH = Math.max(FRAME_GRID_CELL_MIN_H, Math.round(ss.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)));
+  window.ensureHistoryCheckpoint?.('그리드로 전');
+  /* 옮길 자식 = 블럭만(frameGridBlockBgOff 거름과 같은 술어) — 배경 층·리사이즈 손잡이는 호스트에 남음 */
+  const kids = [...ss.children].filter((c) => !c.classList.contains('frame-resize-handle') && !c.classList.contains('sec-bg-clip') && (isBlockEl(c) || !isEmptyShell(c)));
+  const full = _makeCell(0, 0, 1, 1, {});
+  /* #245 ⑥(현빈 · 지디) — Free = 칸 1 이 곧 자유 배치 칸(칸 data-free-layout · 자식 절대 좌표 그대로 · 감싼 틀 0 = Stack 출발과 같은 «칸 → 내용 바로»)
+     절대 자식은 높이를 안 줘 행 auto 면 칸이 0 으로 접힘 → 그 행 = 옛 안 높이 px(아래 gridRows)
+     shortcut: Free 호스트 패딩이 있으면 자식이 그만큼 안으로 밀림(Free 기본 패딩 0) — 패딩 든 Free 가 보이면 패딩만큼 좌표 보정 */
+  full.append(...kids);
+  if (free) { full.dataset.freeLayout = 'true'; delete ss.dataset.freeLayout; }
+  if (!free) for (const k of _STACK_FLOW_KEYS) {   // 호스트에 남으면 grid 칸 자리(align-items 등)를 흔든다 → 칸 1 로
+    if (ss.style[k]) { full.style[k] = ss.style[k]; ss.style[k] = ''; }
+    if (ss.dataset[k] !== undefined) { full.dataset[k] = ss.dataset[k]; delete ss.dataset[k]; }
+  }
+  /* #245 현빈 ② (앞 ⑦ «호스트에 남김» 거둠) — 프레임 배경 = 칸으로 옮김(칸 1 ← 호스트 · 칸 2 = 아래 _copyPrevTrack 사본) · 호스트 = 투명(makeFrameBlock bg 꼴) */
+  const _bgCss = Object.fromEntries(_BG_CSS.map((k) => [k, ss.style[k]]));   // 먼저 다 읽음 — background 단축을 지우면 긴 이름도 같이 비어 칸에 빈 값이 갔다(R15 칸 rgba0)
+  if (!_bgSeeThrough(ss)) {   // 지디 판(가) — 저장 키 잣대: data-bg 가 있고 투명(α0) 아니면(기본 흰·회색 포함) 또는 그림·체커 = 옮김 · 키 없음/투명 = 안 옮김(칸 투명)
+    for (const k of _BG_CSS) { full.style[k] = _bgCss[k]; ss.style[k] = ''; }
+    for (const k of _BG_DS) { if (ss.dataset[k] != null) full.dataset[k] = ss.dataset[k]; else delete full.dataset[k]; if (k !== 'bg') delete ss.dataset[k]; }
+    _setCellDecoCls(full, _cellDecoCls(ss)); _setCellDecoCls(ss, { op: '', hasOp: false, empty: false });
+    ss.dataset.bg = 'transparent'; ss.style.background = 'transparent';
+    window.removeBgLayer?.(ss);   // 호스트 그림 층(needsBgLayer 꼴) — 그림이 칸으로 감
+    if (full.dataset.bgImg) window.applyFrameBgImageInline?.(full);   // R15b — 그림 = dataset 으로 칸에 인라인 다시 그림(#314 꼴)
+  }
+  /* #245 현빈 피드백 ⑤ — 새 꼴 짜지 않고 새 그리드 제 ＋ 길 그대로: 1×1 호스트 → frameGridResize + _copyPrevTrack(아래 = 행 · 우측 = 열 · 칸 2 = 칸 1 사본 · id 새로) */
+  ss.dataset.layout = 'grid';
+  ss.dataset.gridCols = JSON.stringify([{ s: '1fr' }]);
+  ss.dataset.gridRows = JSON.stringify([{ s: free ? innerH + 'px' : 'auto' }]);
+  ss.dataset.gridColGap = String(FRAME_GRID_NEW_GAP); ss.dataset.gridRowGap = String(FRAME_GRID_NEW_GAP);
+  ss.append(full);
+  applyFrameGrid(ss);
+  window.bindFrameDropZone?.(full);
+  frameGridResize(ss, right ? 2 : 1, right ? 1 : 2);
+  const cell2 = readFrameGrid(ss).cells.find((k) => k.r === (right ? 0 : 1) && k.c === (right ? 1 : 0))?.el;
+  if (free && cell2) cell2.dataset.freeLayout = 'true';   // ⑥ 사본 칸도 자유 배치(베낀 자식 = 절대 좌표) · 칸 꾸밈 복제(_CELL_DECO_DS)엔 이 키가 없어 여기서
+  _copyPrevTrack(ss, right ? 'col' : 'row');   // ② 칸 2 = 칸 1 꾸밈 사본(옮겨 온 배경 포함)
+  if (cell2?.dataset.bgImg) window.applyFrameBgImageInline?.(cell2);   // 그림 층이면 사본 칸도 제 층
+  window.pushHistory?.('그리드로');
+  window.hideFrameHandles?.(); window.showFrameHandles?.(ss);
+  window.showFrameProperties?.(ss);
+  window.buildLayerPanel?.();
+  window.scheduleAutoSave?.();
+  return true;
+}
+function _toGridBtns(overlay, ss) {
+  const free = ss.dataset.freeLayout === 'true';
+  for (const dir of ['down', 'right']) {
+    const b = document.createElement('div');
+    b.className = 'fg-add fg-to-grid'; b.dataset.dir = dir;   // data-axis 없음 = 그리드 호스트 열/행 ＋ 와 갈림
+    b.title = `칸 추가 — ${dir === 'right' ? '우측' : '아래'}에 같은 칸(새 그리드로)`;
+    b.innerHTML = '<svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>';
+    b.addEventListener('mousedown', (e) => { e.stopPropagation(); if (_mod(e)) _passUnder(e, ['pointerdown', 'mousedown']); });
+    b.addEventListener('click', (e) => { e.stopPropagation(); if (_mod(e)) _passUnder(e, ['click']); else frameToGrid(ss, dir); });
+    b.addEventListener('contextmenu', (e) => { if (!_mod(e)) return; e.preventDefault(); e.stopPropagation(); _passUnder(e, ['contextmenu']); });   // 맥 ctrl+클릭 = contextmenu 만 옴 · 맨 우클릭은 옛대로
+    overlay.appendChild(b);
+  }
+}
+/* #245 지디 판 — ⇧·⌘·ctrl·⌥ 누름은 ＋ 가 안 받고 그 점 밑 요소로 넘긴다(⇧클릭 다중고름이 밑 블럭에 닿게 · 맨 클릭만 ＋) */
+const _mod = (e) => e.shiftKey || e.metaKey || e.ctrlKey || e.altKey;
+function _passUnder(e, types) {
+  const bs = [...document.querySelectorAll('.fg-to-grid')]; bs.forEach((b) => { b.style.pointerEvents = 'none'; });
+  const under = document.elementFromPoint(e.clientX, e.clientY); bs.forEach((b) => { b.style.pointerEvents = 'auto'; });
+  if (!under) return;
+  const o = { bubbles: true, cancelable: true, view: window, clientX: e.clientX, clientY: e.clientY, screenX: e.screenX, screenY: e.screenY, button: e.button, buttons: e.buttons, detail: e.detail, shiftKey: e.shiftKey, metaKey: e.metaKey, ctrlKey: e.ctrlKey, altKey: e.altKey };
+  for (const t of types) under.dispatchEvent(t.startsWith('pointer') ? new PointerEvent(t, { ...o, pointerId: 1, pointerType: 'mouse', isPrimary: true }) : new MouseEvent(t, o));
+}
+function _toGridBtnsPosition(overlay, ss) {
+  const r = ss.getBoundingClientRect(), D = 18;
+  overlay.querySelectorAll(':scope > .fg-to-grid').forEach((b) => {
+    Object.assign(b.style, { position: 'fixed', zIndex: '98', pointerEvents: 'auto', width: D + 'px', height: D + 'px', borderRadius: '50%', cursor: 'pointer', userSelect: 'none',
+      left: (b.dataset.dir === 'right' ? r.right + 6 : r.left + r.width / 2 - D / 2) + 'px', top: (b.dataset.dir === 'right' ? r.top + r.height / 2 - D / 2 : r.bottom + 6) + 'px' });
+  });
+}
+
 if (typeof window !== 'undefined') {
   window.frameGridPickedRange = (host) => { const ks = [...host.querySelectorAll(':scope > .' + PICK)]; if (ks.length < 2) return null; const g = readFrameGrid(host), cs = g.cells.filter((k) => ks.includes(k.el));
     return { r0: Math.min(...cs.map((k) => k.r)), c0: Math.min(...cs.map((k) => k.c)), r1: Math.max(...cs.map((k) => k.r + k.rs - 1)), c1: Math.max(...cs.map((k) => k.c + k.cs - 1)), n: ks.length }; };
   window.frameGridClearPicks = () => { _picks().forEach((k) => k.classList.remove(PICK)); _rangeRectSync(); };
-  Object.assign(window, { frameGridRenderPath, frameGridBulkFrom, frameGridPickAt, frameGridEntryOk, frameGridCopyRow, frameGridNoteCellCopy, frameGridBlockBg, frameGridBlockBgOff, frameGridSetChecker, frameGridBlockBgBlocked, frameGridBbgBleed, isGridBbgWrap, frameGridStripNegGap, frameGridHasMerges, frameGridReflowCells, frameGridHandlesForInner, frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridScaleRows, frameGridEscUp, frameGridBandSel, frameGridCellName, frameGridCellLabel, frameGridCellDisplayName, frameGridCellTextSize, frameGridPickCells, frameGridCreateOk, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge, frameGridHandlesCreate, frameGridHandlesPosition, frameGridHandlesRemove, frameGridMoveTrack, frameGridRemoveTrack, frameGridCopyCells, frameGridPasteCells, frameGridClipInfo, isGridLinesLayer, readFrameGridLines, frameGridSetLines, frameGridLineRects, frameGridLinesSync, frameGridLinesSyncAll, frameGridHtmlSansLines, frameGridPinToggle, frameGridFitPinned, frameGridPinned });
+  Object.assign(window, { frameGridRenderPath, frameGridBulkFrom, frameGridPickAt, frameGridEntryOk, frameGridCopyRow, frameGridNoteCellCopy, frameGridBlockBg, frameGridBlockBgOff, frameGridSetChecker, frameGridBlockBgBlocked, frameGridBbgBleed, isGridBbgWrap, frameGridStripNegGap, frameGridHasMerges, frameGridReflowCells, frameGridHandlesForInner, frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridScaleRows, frameGridEscUp, frameGridBandSel, frameGridCellName, frameGridCellLabel, frameGridCellDisplayName, frameGridCellTextSize, frameGridPickCells, frameGridCreateOk, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge, frameGridHandlesCreate, frameGridHandlesPosition, frameGridHandlesRemove, frameToGrid, frameToGridOk, frameGridMoveTrack, frameGridRemoveTrack, frameGridCopyCells, frameGridPasteCells, frameGridClipInfo, isGridLinesLayer, readFrameGridLines, frameGridSetLines, frameGridLineRects, frameGridLinesSync, frameGridLinesSyncAll, frameGridHtmlSansLines, frameGridPinToggle, frameGridFitPinned, frameGridPinned });
 }
