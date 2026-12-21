@@ -551,3 +551,6 @@ ft-restore-remeasures-at-other-width.dom.spec.js:112 X0   빨강 1/1 (u6m 전수
 
 ## 2026-12-21 · unit tests/unit/crash-record.test.mjs — 이름 ＋ 수 (⛔원인 라벨 없이)
 - `crash-record.test.mjs:110` U-H2-1 «렌더러가 죽으면 crash-*.json 이 남는다 — 판정기가 PRESENT 라고 말한다» — CI t452b 1/1 빨(2ms) · 혼자 ×20 20/20 초(아이맥 · s0pos 4a5a38cf8 · f8 RUN-u452-crash-record-imac-f8-261221.log) · 시험 굳힘(시험만 · 단언 무변) 뒤 짐 ×20 초
+
+## 2026-12-21 · DOM tests/dom/ng-crumb-stale-after-cell-out-red-b.dom.spec.js — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `ng-crumb-stale-after-cell-out-red-b.dom.spec.js:97` K2 «[지킴] 표 칸 범위 고름 — buildLayerPanel 한 번 뒤 머리 «Rows · Columns · Esc = block» 그대로» — rc-4 이웃 ×20: 머리 fda413c79 20/20 초 · 바탕 b12dcb503 19/20 초
