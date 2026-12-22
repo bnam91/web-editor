@@ -37,7 +37,7 @@ async function boot(page, admin) {
     window.__fake = fake;
     Object.defineProperty(window, 'electronAPI', { configurable: true, get: () => new Proxy(fake, { get: (t, k) => (k in t ? t[k] : () => Promise.resolve(null)) }), set: () => {} });
   }, admin);
-  const errs = await bootApp(page);
+  const errs = await bootApp(page, { gridVia: false });   // 일반계정 막힘을 잼 → 하네스 «스크립트 길» 감쌈 끔(지디 261222)
   await page.waitForFunction((admin) => window.animGifVisible?.(true, null) === admin, admin);
   return errs;
 }
