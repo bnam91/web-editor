@@ -9,6 +9,9 @@
  * I3 칸마다(프레임 안): 계정머리 글(에셋 위) · 에셋(그림) · 새 그리드 로우(에셋 아래 · 칸 3 이상 = 하트·저장·특수기능 버튼) · 하트·저장 아이콘 이름
  * I4 넘김 = 슬라이드 블럭 GIF — 효과 = 한 장씩 넘김 갈래(가로 넘김·제자리·가운데 · 흐름 아님) · slidePlan 이 칸 수대로 그림 계획(길이 > 0)
  * I5 하트(또는 저장) 특수기능 켬(진짜 클릭: 아이콘 → 안 바뀌면 오른 패널의 하트/저장/특수기능 단추) → 앱 undo() 한 번 = 켜기 «전» 꼴(아이콘 이름·색 다 옛것) · redo() = 켠 꼴 다시(지디 261223 · 진짜 ⌘키 0 = 앱 함수)
+ * I6 프리셋 하트·저장 아이콘 고름 → 패널의 옛 «채움/선»(Material Symbols [data-ms-fill] 줄) 안 보임 = computed display none·visibility hidden·크기 0(hidden 속성만으론 판정 안 함) · 없음도 안 보임
+ * I6K 지킴 — 같은 판 프리셋 아닌 보통 material 아이콘(addIconifyBlock 'material-symbols:favorite') 고름 → 그 줄 보임(바탕부터 초)
+ * I7 프리셋 하트 아이콘 고름 → 패널 특수기능(하트/저장) 줄이 제 절(.prop-section)에 있고 그 절 제목 = «Instagram»
  * 관리자 켬(_ng-admin.js · 슬라이드 입구가 관리자에게만) · ⌘ 키 0 · 고정 대기 0 */
 const { test, expect } = require('@playwright/test');
 require('./_ng-admin.js');
@@ -164,5 +167,78 @@ test('I5 하트(또는 저장) 특수기능 켬 → undo 한 번 = 켜기 전 �
   await expect.poll(() => iconLook(page, id), { message: `★undo 한 번 = 켜기 전 꼴(이름·색) ${JSON.stringify(S0)}` }).toEqual(S0);
   await page.evaluate(() => window.redo());
   await expect.poll(() => iconLook(page, id), { message: `★redo = 켠 꼴 다시 ${JSON.stringify(S1)}` }).toEqual(S1);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+/* 진짜 클릭으로 프리셋 아이콘 고름 — 한 번 = 블럭·칸 고름일 수 있어 아이콘(또는 그 블럭)이 «가장 안쪽 고름» 될 때까지 최대 3번 */
+async function pickIcon(page, id, src) {
+  const trail = [];
+  for (let i = 0; i < 3; i++) {
+    const st = await page.evaluate(({ id, src }) => {
+      const re = new RegExp(src, 'i'), vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; };
+      const nm = (x) => ['data-icon-name', 'data-layer-name', 'aria-label', 'title', 'alt'].map((a) => x.getAttribute(a) || '').join(' ');
+      let e = document.querySelector('[data-insta-icon="1"]');
+      if (!e || !vis(e)) { document.querySelectorAll('[data-insta-icon]').forEach((x) => x.removeAttribute('data-insta-icon')); e = [...document.getElementById(id).querySelectorAll('*')].find((x) => vis(x) && re.test(nm(x))); if (e) e.dataset.instaIcon = '1'; }
+      if (!e) return { found: false };
+      const sel = e.closest('.selected');
+      return { found: true, picked: !!sel && !sel.querySelector('.asset-block') && !sel.classList.contains('slide-block') };   // 가장 안쪽 = 사진·슬라이드 통째 아님
+    }, { id, src });
+    trail.push(JSON.stringify(st));
+    if (!st.found || st.picked) return { ...st, trail };
+    await page.click('[data-insta-icon="1"]'); await raf2(page);
+  }
+  const last = await page.evaluate(() => { const e = document.querySelector('[data-insta-icon="1"]'), sel = e && e.closest('.selected'); return !!sel && !sel.querySelector('.asset-block') && !sel.classList.contains('slide-block'); });
+  return { found: true, picked: last, trail };
+}
+/* 보임 = 저와 조상 모두 display none·visibility hidden 아님 + 크기 > 0 (hidden 속성 하나로 판정 안 함) */
+const msFillRowShown = (page) => page.evaluate(() => {
+  const btns = [...document.querySelectorAll('#panel-right [data-ms-fill]')];
+  const shown = (e) => { for (let x = e; x; x = x.parentElement) { const c = getComputedStyle(x); if (c.display === 'none' || c.visibility === 'hidden') return false; } const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+  return { n: btns.length, shown: btns.some(shown), txt: btns.map((b) => (b.textContent || '').trim()) };
+});
+
+test('I6 프리셋 하트·저장 아이콘 고름 → 옛 «채움/선» 줄 안 보임', async ({ page }) => {
+  const errs = await scene(page);
+  const { id } = await makeInsta(page);
+  for (const [nm, re] of [['heart', HEART_RE], ['save', SAVE_RE]]) {
+    await page.evaluate(() => document.querySelectorAll('[data-insta-icon]').forEach((x) => x.removeAttribute('data-insta-icon')));
+    const p = await pickIcon(page, id, re.source);
+    expect(p.found && p.picked, `[전제] ${nm} 아이콘 고름(진짜 클릭) ${p.trail.join(' → ')}`).toBe(true);
+    const r = await msFillRowShown(page);
+    expect(r.shown, `★${nm} 프리셋 아이콘인데 옛 채움/선 줄 보임 ${JSON.stringify(r)}`).toBe(false);
+  }
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('I6K 지킴 — 같은 판 보통 material 아이콘 고름 → 채움/선 줄 그대로 보임', async ({ page }) => {
+  const errs = await scene(page);
+  await makeInsta(page);
+  const mid = await page.evaluate(() => {
+    window.selectSection(document.querySelector('#canvas .section-block'));
+    const r = window.addIconifyBlock('material-symbols:favorite', '<svg viewBox="0 0 24 24"><path d="M2 2h20v20H2z"/></svg>', 64);
+    return r && r.block ? r.block.id : null;
+  });
+  expect(mid, '[전제] 보통 material 아이콘 넣음').not.toBeNull();
+  const loc = page.locator('#' + mid);
+  await loc.scrollIntoViewIfNeeded();
+  for (let i = 0; i < 3 && !(await page.evaluate((m) => document.getElementById(m).classList.contains('selected'), mid)); i++) { await loc.click(); await raf2(page); }
+  expect(await page.evaluate((m) => document.getElementById(m).classList.contains('selected'), mid), '[전제] 보통 아이콘 고름(진짜 클릭)').toBe(true);
+  await expect.poll(() => msFillRowShown(page).then((r) => r.shown), { message: '보통 material 아이콘 = 채움/선 줄 보임' }).toBe(true);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('I7 프리셋 하트 아이콘 고름 → 특수기능(하트/저장) 줄 = 제 절 · 절 제목 «Instagram»', async ({ page }) => {
+  const errs = await scene(page);
+  const { id } = await makeInsta(page);
+  const p = await pickIcon(page, id, HEART_RE.source);
+  expect(p.found && p.picked, `[전제] 하트 아이콘 고름(진짜 클릭) ${p.trail.join(' → ')}`).toBe(true);
+  const r = await page.evaluate((src) => {
+    const re = new RegExp(src, 'i'), vis = (e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+    const ctl = [...document.querySelectorAll('#panel-right button, #panel-right [role="button"], #panel-right input, #panel-right select, #panel-right label')]
+      .filter((e) => vis(e) && re.test((e.textContent || '') + ' ' + (e.title || '') + ' ' + (e.getAttribute('aria-label') || '') + ' ' + (e.closest('.prop-row')?.textContent || '')));
+    return ctl.map((e) => { const s = e.closest('.prop-section'); return { txt: (e.textContent || e.title || '').trim().slice(0, 30), sec: s ? ((s.querySelector('.prop-sec-title-text')?.textContent || s.dataset.title || '').trim()) : null }; });
+  }, FX_RE.source);
+  expect(r.length > 0, `★패널에 특수기능(하트/저장) 줄 없음 ${p.trail.join(' → ')}`).toBe(true);
+  expect(r.some((x) => x.sec === 'Instagram'), `★특수기능 줄이 «Instagram» 절에 없음 ${JSON.stringify(r)}`).toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
