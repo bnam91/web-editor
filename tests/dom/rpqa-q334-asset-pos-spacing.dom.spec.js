@@ -18,8 +18,9 @@ async function scene(page) {
 const geo = (page, btnSel) => page.evaluate((btnSel) => {
   const sec = document.querySelector('#panel-right .prop-section[data-sec="position"]');
   const btns = [...sec.querySelectorAll(btnSel)];
-  const row = btns[0].closest('.prop-row');
-  const next = [...sec.querySelectorAll('.prop-field-label')].find((l) => l.compareDocumentPosition(btns[0]) & Node.DOCUMENT_POSITION_PRECEDING);
+  /* ★기대 바뀜(dstd 표준 절 켬 85aabc7a7): 줄 = 표준 .lrow · 다음 줄 윗라벨 = .toplab(옛 .prop-row · .prop-field-label 도 셈) */
+  const row = btns[0].closest('.prop-row, .lrow');
+  const next = [...sec.querySelectorAll('.prop-field-label, .toplab')].find((l) => l.compareDocumentPosition(btns[0]) & Node.DOCUMENT_POSITION_PRECEDING);
   const r = (row || btns[0]).getBoundingClientRect(), n = next.getBoundingClientRect(), b = btns[0].getBoundingClientRect();
   /* FIXQ-0914 ⓐ·V — 칸 수·줄 폭·틈: 줄(.prop-row) 안 정렬 칸 전부(에셋 = 산 셋 #asset-align-group + 흐린 셋 = 6 · 글 = 3) · 폭 = 첫 칸 왼끝 → 끝 칸 오른끝 · 틈 = 칸 사이 합 */
   const cells = [...(row || btns[0].parentElement).querySelectorAll('[data-float-align]')].map((x) => x.getBoundingClientRect()).sort((p, q) => p.left - q.left);
