@@ -1232,11 +1232,11 @@ function _onBandCtx(e, host, axis, i) {
     if (dis) it.setAttribute('aria-disabled', 'true');
     it.addEventListener('mousedown', (ev) => ev.stopPropagation());   // 머리띠 고름 풀기(_onAnyDown)·바깥 닫기 전에
     it.addEventListener('click', (ev) => { ev.stopPropagation(); if (dis) return; _closeBandMenu(); fn(); }); m.appendChild(it); };
-  item('복사', () => frameGridCopyRow({ band }));
-  item('위에 행 넣기', () => _insertRowAt(host, i));
-  item('아래에 행 넣기', () => _insertRowAt(host, i + 1));
-  item('행 삭제', () => _removeRowAt(host, i), R <= 1);
-  item('행 높이…', () => _focusRowH(host, i));
+  item('Copy', () => frameGridCopyRow({ band }));
+  item('Insert row above', () => _insertRowAt(host, i));
+  item('Insert row below', () => _insertRowAt(host, i + 1));
+  item('Delete row', () => _removeRowAt(host, i), R <= 1);
+  item('Row height…', () => _focusRowH(host, i));
   document.body.appendChild(m); _bandMenu = m;
   document.addEventListener('mousedown', _bandMenuAway, true); document.addEventListener('keydown', _bandMenuKey, true);
 }
