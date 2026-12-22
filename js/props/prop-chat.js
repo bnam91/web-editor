@@ -171,7 +171,7 @@ export function showChatProperties(block) {
       </div>
       <div id="chb-msg-list">${msgListHtml()}</div>
       <button class="prop-btn-full" id="chb-add-msg" style="margin-top:6px">+ Add message</button>`),
-      sec('position', `${positionSectionHTML({ prefix: 'chb', flowAlign6: compTabInScope(block), posEl: block })}
+      sec('position', `${positionSectionHTML({ prefix: 'chb', flowAlign6: compTabInScope(block), posEl: block }).replace('<div class="prop-row" data-float-align-row=', '<div class="prop-row" id="chb-align-row" data-float-align-row=')}
 `, { headTools: positionHeadToolsHTML({ prefix: 'chb', ialId: 'chb-float-toggle', ialOn: isFloat(block), rotCan: false }) }),
       /* ★표준 Layout L2~L4(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 옛 *-range 슬라이더 여섯 걷음 · 숫자 칸 id·키·범위(CHAT_NUM_BOUNDS) 무변
          최대폭·꼬리·프로필·프로필 간격·말풍선 패딩 = 블럭 슬롯 숫자(layoutSlotNumberHTML) · 패딩 = 네 면 한 값(allId) · 간격(chb-gap) = 표준 Gap 슬롯 */
@@ -181,7 +181,7 @@ export function showChatProperties(block) {
       sec('padding', `${layoutPadSlotHTML({ allId: 'chb-padding-val', all: padding, min: B.padding.min, max: B.padding.max })}${layoutSlotNumberHTML({ id: 'chb-bubble-padding-val', label: 'Bubble padding', min: B.bubblePadding.min, max: B.bubblePadding.max, value: bubblePadding })}${/* C8 A(13320) — 패딩 제외 = 공용 체크 줄(id·키·배선 무변) */ layoutPadExcludeClipHTML({ exclude: { id: 'chb-fullbleed-toggle', checked: fullBleed } })}
 `),
       sec('appearance', `
-      ${appearanceSectionHTML({ prefix: 'chb', std366: _f6, op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'chb-radius', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: radius, min: B.radius.min, max: B.radius.max } })}   <!-- ★표준 Appearance A2 — 말풍선 곡률 = 표준 R(시안 #mkp-appstd ②) · id chb-radius·dataset.radius·B.radius 무변 -->
+      ${appearanceSectionHTML({ prefix: 'chb', std366: _f6, op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'chb-radius', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: radius, min: B.radius.min, max: B.radius.max } }).replace('<div class="ui-appearance"', '<div class="ui-appearance" id="chb-app-box"')}   <!-- ★표준 Appearance A2 — 말풍선 곡률 = 표준 R(시안 #mkp-appstd ②) · id chb-radius·dataset.radius·B.radius 무변 -->
 `, { ..._fd, headTools: appearanceHeadToolsHTML({ prefix: 'chb' }) }),
       /* ★⒝(2026-10-06 · 지디 GO) — 「폰트 크기」가 여기 «손으로 만든 숫자칸»이었다(min 10 · max 60).
           ⛔그게 ㉡ 복사본이었다: 절의 정본은 _typo-section.js 하나이고 텍스트·모달·그리드가 그걸 쓴다.
@@ -205,13 +205,13 @@ export function showChatProperties(block) {
       /* 미카사 18판 220 — 몸 색(좌측 배경) = 표준 칠 줄(눈·−) · 눈 = 숨김 키 data-fill-hidden(157 · 숨길 때만) · 나머지 셋 = 부위 색 줄 그대로 */
       sec('fill', `
       <span class="prop-field-label">Left fill</span>
-      ${fillSectionHTML({ prefix: 'chb-fill', hiddenWhy: '', hidden: fillHiddenOf(block), kind: fillKindOfCss(_gradOf(bgLeft)), colorHtml: colorFieldHTML({ idPrefix: 'chb-bg-left', hex: _gradOf(bgLeft) ? '#e5e5ea' : bgLeft, alpha: bgLeftAlpha, gradientCss: _gradOf(bgLeft) }) })}
+      ${fillSectionHTML({ prefix: 'chb-fill', hiddenWhy: '', hidden: fillHiddenOf(block), kind: fillKindOfCss(_gradOf(bgLeft)), colorHtml: colorFieldHTML({ idPrefix: 'chb-bg-left', hex: _gradOf(bgLeft) ? '#e5e5ea' : bgLeft, alpha: bgLeftAlpha, gradientCss: _gradOf(bgLeft) }) }).replace('<div class="ui-fill" ', '<div class="ui-fill" id="chb-fill-box" ')}
       <span class="prop-field-label">Right fill</span>${/* rpqa g4 #10 — 부위 색 줄(키·id·자리 그대로 · 지디 판정) · 라벨 자리만 첫 겹과 같은 «위» 꼴 · 눈·− 없음(숨김 키 없음) */ ''}
       <div class="prop-color-row">${colorFieldHTML({ idPrefix: 'chb-bg-right', hex: _gradOf(bgRight) ? '#1888fe' : bgRight, alpha: bgRightAlpha, gradientCss: _gradOf(bgRight) })}</div>`, _fd),
       /* 공용 S14(RPQA-G1-BUBBLE-01) — 좌측/우측 글자 = 글 부위 색 둘 → Fill 밖 «Selection Colors»(칸·id·배선 그대로) */
       sec(_f6 ? 'special' : 'selection', selectionColorsSectionHTML([
-        { label: 'Left text color', html: colorFieldHTML({ idPrefix: 'chb-color-left', hex: colorLeft, alpha: parseAlphaFromColor(colorLeft) }) },
-        { label: 'Right text color', html: colorFieldHTML({ idPrefix: 'chb-color-right', hex: colorRight, alpha: parseAlphaFromColor(colorRight) }) },
+        { label: 'Left text color', html: colorFieldHTML({ idPrefix: 'chb-color-left', hex: colorLeft, alpha: parseAlphaFromColor(colorLeft) }).replace('<div class="prop-color-field"', '<div class="prop-color-field" id="chb-color-left-field"') },
+        { label: 'Right text color', html: colorFieldHTML({ idPrefix: 'chb-color-right', hex: colorRight, alpha: parseAlphaFromColor(colorRight) }).replace('<div class="prop-color-field"', '<div class="prop-color-field" id="chb-color-right-field"') },
       ], { own: _f6 ? 'special:Chat' : 'selection' }), _f6 ? { title: 'Chat' } : {}),   // F6-d — 글 부위 색 둘 → 깃발 켬 = Component «Chat»(13590 · id·배선 무변)
     ],
   });
