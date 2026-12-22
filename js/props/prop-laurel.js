@@ -147,7 +147,7 @@ export function showLaurelProperties(block) {
 `),
       sec('padding', _lrlCanFB ? layoutPadExcludeClipHTML({ exclude: { id: 'lrl-fullbleed-toggle', checked: block.dataset.fullBleed === 'true' } }) : ''),   // C8 A(13320) — 패딩 제외 = 공용 체크 줄(id·키·배선 무변)
       sec('fill', `
-      <div data-scope="all" title="잎 색상 · 모든 칸(일괄)"><span class="prop-label" title="잎 색상 · 모든 칸(일괄)">All colors</span>${fillSectionHTML({ prefix: 'lrl-fill', removeWhy: '잎이 안 보이게 되는 길이라 지금은 못 지워요',
+      <div data-scope="all" id="lrl-all-color-row" title="잎 색상 · 모든 칸(일괄)"><span class="prop-label" title="잎 색상 · 모든 칸(일괄)">All colors</span>${fillSectionHTML({ prefix: 'lrl-fill', removeWhy: '잎이 안 보이게 되는 길이라 지금은 못 지워요',
         /* 단색일 때만 = 색 칸만 흐림(data-solid-only) — 프리셋 슬롯은 안 흐린다(단색으로 되돌아오는 길) */
         colorHtml: colorFieldHTML({ idPrefix: 'lrl-all-leaf', hex: _gradOf(cells[0]?.leafColor) ? '#1a1a1a' : (cells[0]?.leafColor || '#1a1a1a'), alpha: parseAlphaFromColor(cells[0]?.leafColor || '#1a1a1a'), gradientCss: _gradOf(cells[0]?.leafColor) })
           .replace('<div class="prop-color-field">', `<div class="prop-color-field" data-solid-only style="${(cells[0]?.leafFill && cells[0].leafFill !== 'solid') ? 'opacity:0.4;pointer-events:none;' : ''}">`),
