@@ -1,11 +1,13 @@
-/* df-key-create — T307(현빈 261109): 맨 D = 그리드 블록 · 맨 F = 프레임 블록 (T 와 같은 가드 · 같은 넣는 자리).
+/* df-key-create — T307(현빈 261109): 맨 D = 그리드 블록(기대 바뀜 = 현빈 261222 D=새 그리드 · NG) · 맨 F = 프레임 블록 (T 와 같은 가드 · 같은 넣는 자리).
  * 팀장 결정: Q1 F F = 형제 · Q2 프레임 오브젝트 선택 → 다음 형제 / 들어간 상태 → 안(고른 자식 다음, 없으면 끝) · Q3 하드코딩 · Q4 그리드 칸 골라 D → 그 그리드 다음 형제.
  * 하네스 = bootApp(앱 통째) · 키는 진짜 keyboard.press · 고르기는 진짜 클릭/더블클릭(t-key-repeat-after-frame 꼴) · 대기는 rAF·expect.poll. */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+require('./_ng-admin.js');   // 0916 옛 그리드 문(현빈 261222) = 관리자만 — 장면이 addGridBlock() 직접 부름 · 차림만 «관리자로»
 
 const FR_SEL = '.frame-block:not([data-text-frame])';
-const KIND = { d: '.grid-block', f: FR_SEL };
+const NG = '.frame-block[data-layout="grid"]';   // 기대 바뀜 = 현빈 261222 D=새 그리드(옛 '.grid-block')
+const KIND = { d: NG, f: FR_SEL };
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const TXT = (id, t) => `<div class="text-block" id="${id}" data-type="body"><div class="tb-body" contenteditable="false">${t}</div></div>`;
 const SCENE = `<div class="section-block" id="sH" data-section="1"><div class="section-hitzone"></div><div class="section-inner" id="inH" style="padding-left: 32px; padding-right: 32px;">
@@ -110,10 +112,10 @@ test('Q4 — 그리드 칸 골라 D → 그 그리드 다음 형제(섹션 직�
   await scrollTo(page, gid);
   await until(page, () => page.evaluate((g) => document.getElementById(g).classList.contains('selected'), gid),
     async () => { await scrollTo(page, gid); await waitStableRect(page, '#' + gid); const p = await page.evaluate((g) => { const c = document.getElementById(g).querySelector('[class*="grd-cell"]') || document.getElementById(g); const r = c.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, gid); await page.mouse.click(...p); });
-  const before = await ids(page, '.grid-block');
-  await press(page, 'd', '.grid-block', before);
+  const before = await ids(page, NG);
+  await press(page, 'd', NG, before);
   const gUnit = await page.evaluate((g) => { let u = document.getElementById(g); while (u.parentElement.id !== 'inH') u = u.parentElement; return u.id; }, gid);
-  const r = await placeOf(page, '.grid-block', before, 'inH');
+  const r = await placeOf(page, NG, before, 'inH');
   expect(r, JSON.stringify(r)).toMatchObject({ inHost: true, prev: gUnit });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
@@ -137,7 +139,7 @@ for (const k of ['t', 'd']) test(`F 직후 ${k.toUpperCase()} → 새 프레임 
   const b0 = await ids(page, FR_SEL);
   await press(page, 'f', FR_SEL, b0);
   const a = (await ids(page, FR_SEL)).find((x) => !b0.includes(x));
-  const sel = k === 't' ? '.text-block' : '.grid-block';
+  const sel = k === 't' ? '.text-block' : NG;
   const b1 = await ids(page, sel);
   await press(page, k, sel, b1);
   const r = await placeOf(page, sel, b1, 'inH');
@@ -151,7 +153,7 @@ for (const k of ['t', 'd', 'f', 'Frame 추가']) test(`빈 프레임 더블클�
   const errs = await scene(page);
   await scrollTo(page, 'EF');
   await until(page, () => page.evaluate(() => window._enteredFrame?.id === 'EF'), async () => { const p = await center(page, 'EF'); await page.mouse.dblclick(...p); });
-  const sel = k === 't' ? '.text-block' : k === 'd' ? '.grid-block' : FR_SEL;
+  const sel = k === 't' ? '.text-block' : k === 'd' ? NG : FR_SEL;
   const before = await ids(page, sel);
   if (k === 'Frame 추가') { await FRAME_BTN.go(page); await expect.poll(async () => (await ids(page, sel)).length - before.length).toBe(1); }
   else await press(page, k, sel, before);
@@ -253,7 +255,7 @@ test('저장 왕복 — D·F 로 만든 구조가 직렬 → 다시 열기 뒤 �
   await CTX.frameSelected.go(page);
   await press(page, 'f', FR_SEL, await ids(page, FR_SEL));
   await CTX.enteredChildFlow.go(page);
-  await press(page, 'd', '.grid-block', await ids(page, '.grid-block'));
+  await press(page, 'd', NG, await ids(page, NG));
   const shape = () => page.evaluate(() => [...document.querySelectorAll('#canvas .grid-block, #canvas .frame-block:not([data-text-frame])')]
     .map((e) => `${e.id}<${e.parentElement.closest('.frame-block:not([data-text-frame]), .section-inner')?.id}#${[...e.parentElement.children].indexOf(e)}`));
   const s0 = await shape();
