@@ -17,6 +17,7 @@ import { grdPickImageFile } from './prop-grid.js';
 import { syncFrameBgVars } from '../frame-bg.js';
 import { readSlideState, setSlideList, setSlideLayout, isFrameSlide, slideCells, addSlideCell, renderSlideBlock, convertSlideToFrames, setSlideScrollFix } from '../blocks/slide-block.js';
 import { SLIDE_MAX, slideAxis } from '../fx/slide-motion.js';
+import { applyInstaPreset } from '../blocks/slide-insta.js';   // SLIDE-BLOCK-PRESET-INSTA-01 — 빈 칸마다 게시물 프레임(이력 = 아래 commit 한 칸)
 
 const _ICON = `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#888" stroke-width="1.3"><rect x="1" y="3" width="6" height="6" rx="0.5"/><path d="M8.5 3.5v5M10.5 4.5v3"/></svg>`;
 
@@ -134,7 +135,10 @@ export function showSlideProperties(block, opts = {}) {
       sec('size', `
       ${layoutSizeRowHTML({ prefix: 'sld-cardw', one: { id: 'sld-cardw-number', label: slideAxis(st.fx) === 'y' ? 'Card height' : 'Card width', icon: slideAxis(st.fx) === 'y' ? 'h' : 'w', min: 20, max: 100, value: st.layout.cardW } })}
       ${layoutSizeRowHTML({ prefix: 'sld-h', one: { id: 'sld-h-number', label: 'Height', icon: 'h', min: 120, max: 1200, value: st.layout.h } })}`),   /* ★표준 Layout(C3) — 슬라이더 둘 걷음 · 카드 %는 블럭 높이와 짝이 아니라 한 칸씩 */
-      sec('layout', `
+      sec('layout', `${frame ? `
+      <div class="prop-row"><span class="prop-label">Preset</span><select class="prop-select" id="sld-preset-select" aria-label="Preset">
+        <option value="" selected>—</option><option value="instagram">Instagram</option>
+      </select></div>` : ''}
       <div class="prop-row"><span class="prop-label">레이아웃</span><select class="prop-select" id="sld-mode">
         ${[['row', '기본'], ['center', '가운데 캐러셀'], ['single', '단일 컷']].map(([v, t]) => `<option value="${v}"${st.layout.mode === v ? ' selected' : ''}>${t}</option>`).join('')}
       </select></div>
@@ -193,6 +197,8 @@ export function showSlideProperties(block, opts = {}) {
     window.renderSlideBlock(block); commit();
   });
 
+  /* SLIDE-BLOCK-PRESET-INSTA-01 — 프리셋(프레임 모드만) · 고른 뒤 select 는 «—»로(값은 남기지 않음) · 지은 칸 0 = 이력 0 */
+  $('sld-preset-select')?.addEventListener('change', (e) => { const v = e.target.value; e.target.value = ''; if (v === 'instagram' && applyInstaPreset(block)) { commit(); reopen(null); } });
   /* SLIDE-LAYOUT-STATIC-MODES-01 — 정지 꼴(캔버스·PNG 그대로 · GIF 효과와 별개) */
   $('sld-mode')?.addEventListener('change', (e) => { setSlideLayout(block, { mode: e.target.value }); commit(); });
   /* SLIDE-TEMP-HSCROLL-FIX-EXPORT-01 — 켜면 캔버스 임시 가로 자리(막대)를 data-scroll-x 로 굳혀 내보내기가 그 자리 · 끄면 키 지움(흔적 0) */
