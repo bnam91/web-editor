@@ -1,42 +1,102 @@
-/* 생성 = tools/dstd-gen.mjs(조사 g1~g8.json) · 손으로 고치지 마 · 꼴 = js/dstd/bridge.js · exceptions.js 머리말 */
+/* 묶음 sticker 다리(계약 v2 · 손으로 지음 261223 · 근거 = 조사 g1~g7.json 판정 a 칸 + js/props/prop-sticker*.js · prop-annotation.js id)
+ * 묶음 공통 sec = 모든 블럭에 같은 Templates 칸만 · 블럭마다 다른 것 = byBlock(좁은 선택자 먼저 · 기본 모양 = 맨 끝)
+ * 줄 통째 '<rid>' = 그 줄 기능을 담은 앱 바깥 노드 하나(id 는 패널 파일에 «id 하나 달기»로 붙임: *-fill-box · stk-app · stk-t-app · *-stroke) */
+const POS_XY = { 'position:0-0': 'stk-xy-x', 'position:0-1': 'stk-xy-y' };
+const ROT = { 'rotation:0-0': '{p}-rot-num', 'rotation:0-1': '{p}-rot-90', 'rotation:0-2': '{p}-flip-h', 'rotation:0-3': '{p}-flip-v' };
+const BASIC_TYPO = { 'weight-size:0-0': 'stk-typo-font-weight', 'weight-size:0-1': 'stk-typo-size-number', 'text-style': 'stk-typo-style-group' };
+const APP = { corners: 'stk-app' };
+
 export default {
- "p": "stk",
- "blocks": [
-  "63",
-  "64",
-  "59",
-  "65",
-  "73",
-  "60",
-  "x:showAnnotationProperties",
-  "61",
-  "62",
-  "66"
+ p: 'stk',
+ sec: {
+  template: {
+   'template-name:0-0': 'blk-tpl-name',
+   'folder:0-0': 'blk-tpl-folder',
+   'tags-comma:0-0': 'blk-tpl-tags',
+   'save:0-0': 'blk-tpl-save',
+  },
+ },
+ byBlock: [
+  { sel: '.sticker-block[data-shape="highlightB"]', block: '63', p: 'stk',
+    sec: { fill: { color: 'stk-hlb-fill-box' }, appearance: APP },
+    exc: {
+     position: { skip: ['*'] }, typography: { skip: ['*'] }, stroke: { skip: ['*'] }, effects: { skip: ['*'] },
+     fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요' } },
+    } },
+  { sel: '.sticker-block[data-shape="highlight"]', block: '64', p: 'stk',
+    sec: { fill: { color: 'stk-hl-fill-box' }, appearance: APP },
+    exc: {
+     position: { skip: ['*'] }, typography: { skip: ['*'] }, stroke: { skip: ['*'] }, effects: { skip: ['*'] },
+     fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요' } },
+    } },
+  { sel: '.sticker-block[data-shape="arrow"]', block: '65', p: 'stk',
+    sec: { fill: { color: 'stk-arrow-fill-box' }, stroke: { 'stroke-sides': 'stk-arrow-stroke-box' }, appearance: APP },
+    exc: {
+     position: { skip: ['*'] }, typography: { skip: ['*'] }, effects: { skip: ['*'] },
+     fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요' } },
+    } },
+  { sel: '.sticker-block[data-shape="text"]', block: '60', p: 'stk-t',
+    sec: {
+     position: { ...POS_XY, rotation: 'stk-text-rot-section' },
+     typography: { 'font:0-0': 'stk-typo-font-picker', 'weight-size:0-0': 'stk-typo-font-weight', 'weight-size:0-1': 'stk-typo-size-number', 'text-style': 'stk-typo-style-group', 'line-height:0-1': 'stk-typo-ls-col', 'text-alignment:0-0': 'stk-t-align-group' },
+     fill: { color: 'stk-text-colors-section' },
+     stroke: { 'stroke-sides': 'stk-text-stroke-section' },
+     appearance: { corners: 'stk-t-app' },
+     effects: { effects: 'stk-t-fx-shadow' },
+    },
+    exc: {
+     position: { dim: { 'alignment:0-0': '이 블럭은 이 칸을 받지 않아요', 'alignment:end': '이 블럭은 이 칸을 받지 않아요', 'position:0-0': '스티커 자리는 캔버스에서 끌어 옮겨요 — X/Y 칸은 곧 지원', 'position:0-1': '스티커 자리는 캔버스에서 끌어 옮겨요 — X/Y 칸은 곧 지원' } },
+     typography: { dim: { 'line-height:0-0': '이 블럭은 줄간격을 받지 않아요' } },
+     fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요' } },
+    } },
+  { sel: '.sticker-block[data-shape="icon"]', block: '61', p: 'stk-icon',
+    sec: { position: ROT, fill: { color: 'stk-icon-fill-box' }, appearance: APP },
+    exc: {
+     typography: { skip: ['*'] }, stroke: { skip: ['*'] }, effects: { skip: ['*'] },
+     position: { dim: { 'alignment:0-0': '이 블럭은 이 칸을 받지 않아요', 'alignment:end': '이 블럭은 이 칸을 받지 않아요', 'position:0-0': '이 블럭은 이 칸을 받지 않아요', 'position:0-1': '이 블럭은 이 칸을 받지 않아요' } },
+     fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요' } },
+    } },
+  { sel: '.sticker-block[data-shape="coin"]', block: '62', p: 'stk',
+    sec: { position: { position: 'stk-coin-pos-section', ...ROT }, appearance: APP },
+    exc: {
+     typography: { skip: ['*'] }, fill: { skip: ['*'] }, stroke: { skip: ['*'] }, effects: { skip: ['*'] },
+     position: { dim: { 'alignment:0-0': '이 블럭은 이 칸을 받지 않아요' } },
+    } },
+  { sel: '.sticker-block[data-shape="glow"]', block: '66', p: 'stk',
+    sec: { position: { ...POS_XY, ...ROT }, appearance: APP, effects: { effects: 'stk-fx-glow' } },
+    exc: {
+     typography: { skip: ['*'] }, fill: { skip: ['*'] }, stroke: { skip: ['*'] },
+     position: { dim: { 'alignment:0-0': '이 블럭은 이 칸을 받지 않아요', 'alignment:end': '이 블럭은 이 칸을 받지 않아요', 'position:0-0': '스티커 자리는 캔버스에서 끌어 옮겨요 — X/Y 칸은 곧 지원', 'position:0-1': '스티커 자리는 캔버스에서 끌어 옮겨요 — X/Y 칸은 곧 지원' } },
+    } },
+  { sel: '.sticker-block[data-count]:not([data-count=""])', block: '73', p: 'stk',
+    sec: { position: { ...POS_XY, ...ROT }, typography: BASIC_TYPO, fill: { color: 'stk-colors-section' }, appearance: APP },
+    exc: {
+     stroke: { skip: ['*'] }, effects: { skip: ['*'] },
+     position: { dim: { 'alignment:0-0': '이 블럭은 이 칸을 받지 않아요', 'alignment:end': '이 블럭은 이 칸을 받지 않아요', 'position:0-0': '스티커 자리는 캔버스에서 끌어 옮겨요 — X/Y 칸은 곧 지원', 'position:0-1': '스티커 자리는 캔버스에서 끌어 옮겨요 — X/Y 칸은 곧 지원' } },
+     typography: { dim: { 'font:0-0': '이 블럭은 폰트를 받지 않아요', 'line-height:0-0': '이 블럭은 줄간격을 받지 않아요', 'line-height:0-1': '이 블럭은 자간을 받지 않아요', 'text-alignment:0-0': '이 블럭은 글 정렬을 받지 않아요' } },
+     fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요' } },
+    } },
+  { sel: '.annotation-block', block: 'x:showAnnotationProperties', p: 'annot',
+    sec: {
+     position: { 'position:0-0': 'annot-x-number', 'position:0-1': 'annot-y-number' },
+     typography: { 'weight-size:0-1': 'annot-typo-size-number' },
+     fill: { color: 'annot-fill-box' },
+     stroke: { 'stroke-sides': 'annot-line-stroke' },
+     appearance: { corners: 'annot-label-app' },
+    },
+    exc: {
+     effects: { skip: ['*'] }, template: { skip: ['*'] },
+     position: { dim: { 'alignment:end': '이 블럭은 이 칸을 받지 않아요', 'rotation:0-0': '주석은 회전이 없어요 — 끝 방향은 두 끝점이 정해요', 'rotation:0-1': '주석은 회전이 없어요 — 끝 방향은 두 끝점이 정해요', 'rotation:0-2': '주석은 회전이 없어요 — 끝 방향은 두 끝점이 정해요', 'rotation:0-3': '주석은 회전이 없어요 — 끝 방향은 두 끝점이 정해요' } },
+     typography: { dim: { 'font:0-0': '이 블럭은 폰트를 받지 않아요', 'weight-size:0-0': '이 블럭은 굵기를 받지 않아요', 'text-style:0-0': '이 블럭은 글 꾸밈을 받지 않아요', 'line-height:0-0': '이 블럭은 줄간격을 받지 않아요', 'line-height:0-1': '이 블럭은 자간을 받지 않아요', 'text-alignment:0-0': '이 블럭은 글 정렬을 받지 않아요' } },
+     fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요' } },
+    } },
+  { sel: '.sticker-block', block: '59', p: 'stk',
+    sec: { position: { ...POS_XY, ...ROT }, typography: BASIC_TYPO, fill: { color: 'stk-colors-section' }, stroke: { 'stroke-sides': 'stk-ring-stroke' }, appearance: APP },
+    exc: {
+     effects: { skip: ['*'] },
+     position: { dim: { 'alignment:0-0': '이 블럭은 이 칸을 받지 않아요', 'alignment:end': '이 블럭은 이 칸을 받지 않아요', 'position:0-0': '스티커 자리는 캔버스에서 끌어 옮겨요 — X/Y 칸은 곧 지원', 'position:0-1': '스티커 자리는 캔버스에서 끌어 옮겨요 — X/Y 칸은 곧 지원' } },
+     typography: { dim: { 'font:0-0': '이 블럭은 폰트를 받지 않아요', 'line-height:0-0': '이 블럭은 줄간격을 받지 않아요', 'line-height:0-1': '이 블럭은 자간을 받지 않아요', 'text-alignment:0-0': '이 블럭은 글 정렬을 받지 않아요' } },
+     fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요' } },
+    } },
  ],
- "sec": {
-  "fill": {
-   "color:0-0": "{p}-hl-color"
-  },
-  "template": {
-   "template-name:0-0": "blk-tpl-name",
-   "folder:0-0": "blk-tpl-folder",
-   "tags-comma:0-0": "blk-tpl-tags",
-   "save:0-0": "blk-tpl-save",
-   "head:end-0": "blk-tpl-toggle"
-  },
-  "position": {
-   "rotation:0-0": "{p}-rot-num",
-   "rotation:0-1": "{p}-icon-rot-90-h",
-   "rotation:0-2": "{p}-icon-rot-flip-h",
-   "rotation:0-3": "flip-v",
-   "position:0-1": "{p}-coin-x-coin-y"
-  },
-  "typography": {
-   "weight-size:0-0": "{p}-typo-font-weight",
-   "weight-size:0-1": "{p}-typo-size-number",
-   "font:0-0": "{p}-typo-font-trigger",
-   "line-height:0-1": "{p}-typo-ls-number",
-   "text-alignment:0-0": "{p}-t-align-group"
-  }
- }
 };

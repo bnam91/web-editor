@@ -452,7 +452,7 @@ export function showAnnotationProperties(block) {
       sec('padding', layoutPadSlotHTML({ allId: 'annot-label-pad-num', all: st.labelPad ?? 8, max: 24 })),
       // 모서리(radius)는 어디서나 Appearance(§8 Q2) — 라벨 이미지 라운드 · 치수선 라벨 모서리
       /* ★표준 Appearance A3(지디 261124 (가)) — 표준 R = 치수선 라벨 모서리(부품 · 치수선만) · 라벨 그림 라운드 = 아래 슬롯 «숫자 + 라벨 끌기» 한 줄(부위 R · 끝 단추 없음) · 옛 슬라이더 둘 걷음 · id·키·0~50 무변 */
-      sec('appearance', `${appearanceSectionHTML({ prefix: 'annot-label', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: st.annotKind === 'dim' ? { numberId: 'annot-label-radius-num', value: st.labelRadius ?? 4, max: 50, corners: readCorners(block.dataset, 'labelRadius', st.labelRadius ?? 4) } : null })}${st.labelMode === 'text' ? '' : appearanceSlotNumberHTML({ id: 'annot-img-radius-num', label: '그림 라운드', value: st.labelImageRadius, max: 50, kind: 'image-radius' })}`, { headTools: appearanceHeadToolsHTML({ prefix: 'annot' }) }),
+      sec('appearance', `${appearanceSectionHTML({ prefix: 'annot-label', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: st.annotKind === 'dim' ? { numberId: 'annot-label-radius-num', value: st.labelRadius ?? 4, max: 50, corners: readCorners(block.dataset, 'labelRadius', st.labelRadius ?? 4) } : null }).replace('class="ui-appearance"', 'class="ui-appearance" id="annot-label-app"')}${st.labelMode === 'text' ? '' : appearanceSlotNumberHTML({ id: 'annot-img-radius-num', label: '그림 라운드', value: st.labelImageRadius, max: 50, kind: 'image-radius' })}`, { headTools: appearanceHeadToolsHTML({ prefix: 'annot' }) }),
       sec('typography', st.labelMode === 'text' ? buildTypographySectionHtml({
         p: 'annot-typo', bare: true, size: st.labelFontSize, sizeMin: 8, sizeMax: 48,
         showFont: false, showWeight: false, showStyleGroup: false,
@@ -465,11 +465,11 @@ export function showAnnotationProperties(block) {
       <div class="prop-color-row">
         <span class="prop-label">글자색</span>
         ${colorFieldHTML({ idPrefix: 'annot-label-color', hex: _hex(st.labelColor), alpha: labelColorAlpha })}
-      </div>` : '' })}`, { headTools: fillHeadToolsHTML({ prefix: 'annot-fill', on: st.labelBg !== 'transparent' }) }),   /* 331 덧(미카사 52판 B1) — labelBg 'transparent'(− 의 값 · 치수선 기본) = 빈 칠: 칠 줄 0 · 머리 ＋ */   // std128 W8 — 글자색 = 부품 slotsBelow   // 표준 Fill(DS-FILL-STD-REST-01) — 라벨 배경(늘 섬) = 겹 줄 · 글자색(글 모드) = 부위 줄 · 없음 = 옛 그대로 알파 0(체커 견본)
+      </div>` : '' }).replace('class="ui-fill"', 'class="ui-fill" id="annot-fill-box"')}`, { headTools: fillHeadToolsHTML({ prefix: 'annot-fill', on: st.labelBg !== 'transparent' }) }),   /* 331 덧(미카사 52판 B1) — labelBg 'transparent'(− 의 값 · 치수선 기본) = 빈 칠: 칠 줄 0 · 머리 ＋ */   // std128 W8 — 글자색 = 부품 slotsBelow   // 표준 Fill(DS-FILL-STD-REST-01) — 라벨 배경(늘 섬) = 겹 줄 · 글자색(글 모드) = 부위 줄 · 없음 = 옛 그대로 알파 0(체커 견본)
       // 옛 「선」 + 라벨 테두리
       /* ★표준 Stroke 2-5(현빈 261124 ⓑ · 8910 #mkp-linestroke) — 주석 선: 색 + 굵기 · ＋/− · 위치 없음(선 = 가운데 고정) · ⫶ = 선 꼴(209 마감 ◑ 261125) · 옛 id annot-stroke(색) · annot-stroke-w-num
          «Label border» = 표준 ＋/− 있는 절(없음 = 굵기 0 · 색 알파 0 은 색의 일 — 지디에 갈림 줄 올림) · 선 꼴 = ⫶ 팝오버(실선·대시·점 · 옛 값) · 옛 id annot-label-border(색 · placeholder 없음) · annot-border-w-num */
-      sec('stroke', strokeSectionHTML({ prefix: 'annot-line', noAlign: true, colorId: 'annot-stroke', color: _hex(st.strokeColor), alpha: strokeAlpha, width: st.strokeWidth, minWidth: 0.5, maxWidth: 8, step: 0.5, widthId: 'annot-stroke-w-num',
+      sec('stroke', strokeSectionHTML({ prefix: 'annot-line', bodyId: 'annot-line-stroke', noAlign: true, colorId: 'annot-stroke', color: _hex(st.strokeColor), alpha: strokeAlpha, width: st.strokeWidth, minWidth: 0.5, maxWidth: 8, step: 0.5, widthId: 'annot-stroke-w-num',
         /* ★0.9.13 209 마감 ◑(지디 261125 · 현빈 ⓑ «끝 모양/선 꼴 = ⫶ 설정») — 주석 선 ⫶ = 선 꼴 셋(실선·대시·점 · 키 lineStyle · 실선 = 키 없음) · 끝 모양은 «Endpoints» 절이 맡는다 · 점선 수치·꼭짓점 = 곧 지원 */
         pop: { styles: [['solid', '— 실선'], ['dashed', '- - 대시'], ['dotted', '· · 점']], style: st.lineStyle || 'solid', styleId: 'annot-line-style' } })),
       sec('special', `<div data-own="special:Label Border">${strokeSectionHTML({ prefix: 'annot-lb',   /* 패널 틀 규칙 = stroke 절은 한 번만 → 블럭 고유 «Label Border» = special(제목 붙은 절 · 머리 ＋/− 그대로) · data-own = 칸 소유를 이 절로(Endpoints 선례) */ noAlign: true, colorId: 'annot-label-border', colorHtml: colorFieldHTML({ idPrefix: 'annot-label-border', hex: _hex(st.labelBorderColor), alpha: labelBorderAlpha, placeholder: '없음' }),

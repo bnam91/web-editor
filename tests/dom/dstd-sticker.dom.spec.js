@@ -1,0 +1,115 @@
+/* dstd-sticker — 묶음 sticker 다리(js/dstd/bridge/sticker.js byBlock · 계약 v2) 블럭당 시험 하나
+ * D1 끔 = 옛 바이트(패널 html · serializeProject) · 켬 = [data-std-doc] ≥ 1(양성대조)
+ * D2 판정 a 칸 절마다 하나 → 블럭 반영(기대값 = 조사 g*.json 의 저장 키 · 넣은 값 그대로) → ⌘Z 로 되돌아옴
+ * D3 흐림 칸 = 안 컨트롤 disabled · title = 까닭 · 눌러도 블럭 무변
+ * D4 .prop-std-rest 자식 수 = 조사 판정 c 칸 수(61 = 1 · 73 = 3 · 그 밖 0) — 다르면 빨강(남은 id 를 글로 보임)
+ * 블럭 넣기 = 펜 메뉴(index.html fp-pen-dropdown)가 부르는 addStickerBlock(opts) 그대로 · 마킹 = 같은 함수 count 옵션 · 주석 = 도구가 쓰는 makeAnnotationBlock(끌기 도구라 메뉴 단추 없음) */
+const { test, expect } = require('@playwright/test');
+const { bootApp } = require('./_root-harness.js');
+
+const PANEL = '#panel-right .panel-body';
+const RED = (v) => /^#ff0000/i.test(v || '') || /255,\s*0,\s*0/.test(v || '');
+const op = (id) => ({ id, val: '40', read: 'window.readBlockOpacity(b)', want: 40 });
+const rot = (id) => ({ id, val: '30', read: 'b.dataset.rotation', want: '30' });
+const hex = (id, key) => ({ id, val: 'FF0000', read: `b.dataset.${key}`, red: true });
+const BLOCKS = [
+  { n: '63 형광 B', add: { shape: 'highlightB' }, c: 0, d2: [hex('stk-hlb-color-hex', 'hlColor'), op('stk-opacity')] },
+  { n: '64 형광', add: { shape: 'highlight' }, c: 0, d2: [hex('stk-hl-color-hex', 'hlColor'), op('stk-opacity')] },
+  { n: '59 기본', add: { shape: 'circle' }, c: 0, d2: [rot('stk-rot-num'), { id: 'stk-typo-size-number', val: '40', read: 'b.dataset.fontSize', want: '40' }, hex('stk-bg-hex', 'bgColor'), { id: 'stk-ring-bw-num', val: '3', read: 'b.dataset.ringBorderW', want: '3' }, op('stk-opacity')] },
+  { n: '65 화살표', add: { shape: 'arrow' }, c: 0, d2: [hex('stk-arrow-color-hex', 'arrowColor'), { id: 'stk-arrow-thick-num', val: '6', read: 'b.dataset.thickness', want: '6' }, op('stk-opacity')] },
+  { n: '73 마킹', add: { shape: 'circle', count: '1' }, c: 3, d2: [rot('stk-rot-num'), { id: 'stk-typo-size-number', val: '40', read: 'b.dataset.fontSize', want: '40' }, hex('stk-bg-hex', 'bgColor'), op('stk-opacity')] },
+  { n: '60 글', add: { shape: 'text' }, c: 0, d2: [rot('stk-t-rot-num'), { id: 'stk-typo-size-number', val: '40', read: 'b.dataset.fontSize', want: '40' }, hex('stk-t-bg-hex', 'bgColor'), { id: 'stk-t-stk-w-num', val: '2', read: 'b.dataset.strokeWidth', want: '2' }, op('stk-t-opacity')] },
+  { n: '주석', annot: true, c: 0, d2: [{ id: 'annot-typo-size-number', val: '20', read: 'window.annotPropsFromDataset(b).labelFontSize', want: 20 }, { id: 'annot-stroke-w-num', val: '2', read: 'window.annotPropsFromDataset(b).strokeWidth', want: 2 }, op('annot-label-opacity')] },
+  { n: '61 아이콘', add: { shape: 'icon', iconName: 'mdi:star', svg: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M2 2h20v20H2z"/></svg>', size: 48 }, c: 1, d2: [rot('stk-icon-rot-num'), hex('stk-icon-color-hex', 'iconColor'), op('stk-opacity')] },
+  { n: '62 코인', add: { shape: 'coin' }, c: 0, d2: [rot('stk-rot-num'), op('stk-opacity')] },
+  { n: '66 글로우', add: { shape: 'glow' }, c: 0, d2: [rot('stk-rot-num'), { id: 'stk-glow-int-num', val: '50', read: 'b.dataset.intensity', want: '50' }, op('stk-opacity')] },
+];
+
+const snap = (page, id) => page.evaluate(({ id, PANEL }) => {
+  const b = document.getElementById(id); window.openPanelForBlock(b);
+  const p = document.querySelector(PANEL);
+  return { html: p.innerHTML, std: p.querySelectorAll('[data-std-doc]').length, proj: JSON.stringify(window.serializeProject()) };
+}, { id, PANEL });
+
+test.describe('dstd sticker 다리', () => {
+  for (const B of BLOCKS) {
+    test(`${B.n} — D1 옛 바이트 · D2 산 칸 · D3 흐림 · D4 rest`, async ({ page }) => {
+      const errs = await bootApp(page);
+      await page.waitForFunction(() => typeof window.dstdApply === 'function', null, { timeout: 20000 });
+      const id = await page.evaluate(async (B) => {
+        await window.addSection(); const s = [...document.querySelectorAll('#canvas .section-block')].pop(); window.selectSection(s);
+        const sel = B.annot ? '.annotation-block' : '.sticker-block';
+        const ids0 = [...document.querySelectorAll('#canvas ' + sel)].map((e) => e.id);
+        if (B.annot) { const a = window.makeAnnotationBlock({ points: [[20, 20], [160, 90]], text: 'M' }); a.id = a.id || 'dstdAnnot'; s.appendChild(a); window.bindAnnotationSelect?.(a); }
+        else window.addStickerBlock(B.add);
+        return [...document.querySelectorAll('#canvas ' + sel)].map((e) => e.id).find((x) => !ids0.includes(x)) || null;
+      }, B);
+      expect(id, '새 블럭').toBeTruthy();
+
+      /* D1 */
+      const off1 = await snap(page, id);
+      expect(off1.std, '끔 = [data-std-doc] 0').toBe(0);
+      await page.evaluate(() => { window.__dstdF = window.dstdApply; window.dstdApply = undefined; });
+      const bare = await snap(page, id);
+      await page.evaluate(() => { window.dstdApply = window.__dstdF; });
+      expect(off1.html, '끔 = dstdApply 지운 판과 html 같음').toBe(bare.html);
+      expect(off1.proj, '저장 바이트 같음').toBe(bare.proj);
+      await page.evaluate(() => { window.dstdApply.FAMILY.sticker = true; });
+      try {
+        const on = await snap(page, id);
+        expect(on.std, '켬 = [data-std-doc] ≥ 1').toBeGreaterThanOrEqual(1);
+        expect(on.html, '켬 = html 달라짐').not.toBe(off1.html);
+
+        /* D2 */
+        for (const c of B.d2) {
+          const r = await page.evaluate(({ id, c, PANEL }) => {
+            const b = document.getElementById(id); window.openPanelForBlock(b);
+            const el = document.querySelector(PANEL).querySelector('#' + c.id);
+            if (!el) return { miss: true };
+            const inStd = !!el.closest('.prop-std') && !el.closest('.prop-std-rest');
+            const get = () => { const b = document.getElementById(id); return Function('b', 'return ' + c.read)(b); };
+            const before = get();
+            el.focus(); el.value = c.val;
+            el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
+            el.blur();
+            return { inStd, before, after: get() };
+          }, { id, c, PANEL });
+          expect(r.miss, `D2 ${c.id} 패널에 있음`).toBeFalsy();
+          expect(r.inStd, `D2 ${c.id} 표준 틀 안(rest 아님)`).toBe(true);
+          if (c.red) expect(RED(String(r.after)), `D2 ${c.id} → ${c.read} 빨강 (${r.after})`).toBe(true);
+          else expect(r.after, `D2 ${c.id} → ${c.read}`).toBe(c.want);
+          await page.evaluate(() => document.activeElement?.blur?.());
+          await page.keyboard.press('ControlOrMeta+z');
+          await expect.poll(() => page.evaluate(({ id, c }) => String(Function('b', 'return ' + c.read)(document.getElementById(id))), { id, c }), `D2 ${c.id} ⌘Z 되돌림`).toBe(String(r.before));
+        }
+
+        /* D3 */
+        const d3 = await page.evaluate(({ id, PANEL }) => {
+          const b = document.getElementById(id); window.openPanelForBlock(b);
+          const p = document.querySelector(PANEL), out = [];
+          for (const s of p.querySelectorAll('[data-std-dim]')) {
+            const why = s.dataset.stdDim, bad = [];
+            for (const x of s.querySelectorAll('input,select,button,textarea,[contenteditable]')) {
+              if (!x.disabled || x.title !== why) bad.push(x.id || x.tagName);
+              const h0 = document.getElementById(id).outerHTML; x.click();
+              if (document.getElementById(id).outerHTML !== h0) bad.push('바뀜:' + (x.id || x.tagName));
+            }
+            out.push({ k: s.dataset.k, why, bad });
+          }
+          return out;
+        }, { id, PANEL });
+        for (const s of d3) { expect(s.why, `D3 ${s.k} 까닭`).toBeTruthy(); expect(s.bad, `D3 ${s.k}`).toEqual([]); }
+
+        /* D4 */
+        const rest = await page.evaluate(({ id, PANEL }) => {
+          window.openPanelForBlock(document.getElementById(id));
+          return [...document.querySelector(PANEL).querySelectorAll('.prop-std-rest > *')].map((e) => `${e.closest('[data-sec]')?.dataset.sec}:${e.id || e.querySelector('[id]')?.id || e.className}`);
+        }, { id, PANEL });
+        expect(rest.length, `D4 rest = 조사 c ${B.c} · 남은 것 ${JSON.stringify(rest)}`).toBe(B.c);
+      } finally {
+        await page.evaluate(() => { window.dstdApply.FAMILY.sticker = false; });
+      }
+      expect(errs, 'pageerror 0').toEqual([]);
+    });
+  }
+});

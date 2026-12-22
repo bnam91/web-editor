@@ -1,10 +1,6 @@
-/* 생성 = tools/dstd-gen.mjs(조사 g1~g8.json) · 손으로 고치지 마 · 꼴 = js/dstd/bridge.js · exceptions.js 머리말 */
+/* 묶음 sticker 공통 예외 — 블럭마다 다른 skip·dim 은 bridge/sticker.js byBlock[].exc 로 옮김(계약 v2 · 261223) · 여기 = 기록(notes)만 · apply 는 notes 안 읽음 */
 export default {
  "fill": {
-  "dim": {
-   "head:end-0": "이 블럭은 이 칸을 받지 않아요",
-   "head:end-1": "이 블럭은 이 칸을 받지 않아요"
-  },
   "notes": [
    {
     "block": "63",
@@ -78,6 +74,11 @@ export default {
     "rule": "눈 = «곧 지원» 막힘",
     "src": "js/props/_fill-section.js:55",
     "keep": "흐림"
+   },
+   {
+    "block": "x:showAnnotationProperties",
+    "rule": "판정 대기 · 추천 ② — 글자색(annot-label-color)은 Fill 색 줄 통째(annot-fill-box) 안에 같이 감",
+    "src": "js/props/prop-annotation.js:463"
    }
   ]
  },
@@ -155,10 +156,7 @@ export default {
     "src": "js/props/prop-sticker.js:444",
     "keep": "표준 바꿀 때 Corner radius 흐림+까닭 새로"
    }
-  ],
-  "dim": {
-   "head:end-0": "이 블럭은 이 칸을 받지 않아요"
-  }
+  ]
  },
  "template": {
   "notes": [
@@ -232,17 +230,16 @@ export default {
     "rule": "추정: 앱은 std(f5) 범위라 Layout 절(stk-na 흐린 W/H · «크기는 캔버스에서»)도 그림 — groups.json secs 에 layout 없음",
     "src": "js/props/prop-sticker.js:455-458",
     "keep": "8910 대조 필요"
+   },
+   {
+    "block": "*",
+    "rule": "판정 대기 · 추천 ⑤ a — 새 폴더 이름(blk-tpl-folder-new)은 폴더 고르기 줄 통째로 가야 하나 둘을 담는 노드에 id 없음(_panel-frame.js #blk-tpl-form 안) → 지금은 rest",
+    "src": "js/props/_panel-frame.js:243-244",
+    "keep": "공용 파일 고침 필요"
    }
   ]
  },
  "position": {
-  "dim": {
-   "position:0-0": "«X/Y 칸은 곧 지원» · 키 dataset.x/y",
-   "head:end-1": "이 블럭은 이 칸을 받지 않아요",
-   "head:end-0": "이 블럭은 이 칸을 받지 않아요",
-   "alignment:end": "이 블럭은 이 칸을 받지 않아요",
-   "head:end-2": "이 블럭은 이 칸을 받지 않아요"
-  },
   "notes": [
    {
     "block": "59",
@@ -326,10 +323,12 @@ export default {
     "rule": "std = compTabInScope(block) 일 때만 흐림 덧 · 밖 = 옛 바이트",
     "src": "props/prop-sticker.js:154",
     "keep": "옵트인 조건"
+   },
+   {
+    "block": "x:showAnnotationProperties",
+    "rule": "판정 대기 · 추천 ⑩ dim — 주석 회전 줄 = 흐림(까닭: 두 끝점이 방향)",
+    "src": "js/props/prop-annotation.js:401"
    }
-  ],
-  "rest": [
-   "stk-icon-rot-slide"
   ]
  },
  "typography": {
@@ -369,17 +368,7 @@ export default {
     "src": "js/props/prop-annotation.js:456-460",
     "keep": "못 받는 칸 = 흐림으로 (지금은 안 그림)"
    }
-  ],
-  "rest": [
-   "stk-count-label-size-num",
-   "stk-count-label-weight",
-   "stk-clabel"
-  ],
-  "dim": {
-   "head:end-0": "이 블럭은 이 칸을 받지 않아요",
-   "head:end-1": "이 블럭은 이 칸을 받지 않아요",
-   "head:end-2": "이 블럭은 이 칸을 받지 않아요"
-  }
+  ]
  },
  "stroke": {
   "notes": [
@@ -418,10 +407,7 @@ export default {
     "src": "js/props/prop-annotation.js:473,480-492",
     "keep": "Stroke 로 흡수 말 것"
    }
-  ],
-  "dim": {
-   "head:end-0": "이 블럭은 이 칸을 받지 않아요"
-  }
+  ]
  },
  "effects": {
   "notes": [
