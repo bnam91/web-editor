@@ -2,7 +2,7 @@
  * 블럭은 넣기 메뉴가 부르는 add 함수로 새로 넣음 · 시험 안에서만 dstdApply.FAMILY.shape = true(끝에 끔)
  * D1 끔 = dstdApply 지운 판과 패널 html·저장 바이트 같음 · 켬 = [data-std-doc] ≥ 1(양성대조)
  * D2 판정 a 칸 하나(Opacity 는 11 블럭 모두 a · 조사 g1~g8 appearance) 값 넣기 → 블럭 반영(원문 뜻: Opacity 50 = readBlockOpacity 50) → ⌘Z 로 옛 값
- * D3 흐림 칸 = disabled · title = 까닭 · 눌러도 블럭 무변
+ * D3 흐림 칸 = disabled 또는 readOnly 또는 aria-disabled · title = 까닭 · 눌러도 블럭 무변
  * D4 rest 안에 a 칸 id 0 · 끔 판 패널에 있던 a 칸은 모두 .prop-std 안 · c 칸은 rest 에 있어도 없어도 됨(첫 판 = 지금 자리)
  * template·export 절 = 첫 판 옛 몸 · Selection 색 = 판정 ① 대기 → 기대 안 함 */
 const { test, expect } = require('@playwright/test');
@@ -85,13 +85,14 @@ test.describe('dstd 묶음 shape', () => {
           const slots = [...document.querySelectorAll(`${PANEL} [data-std-dim]`)];
           for (const s of slots) {
             for (const c of s.querySelectorAll('input,select,button,textarea')) {
-              if (!c.disabled || c.title !== s.dataset.stdDim) bad.push(`${c.id || c.tagName}:${c.disabled}:${c.title}`);
+              const dim = c.disabled || c.readOnly || c.getAttribute('aria-disabled') === 'true';
+              if (!dim || c.title !== s.dataset.stdDim) bad.push(`${c.id || c.tagName}:${dim}:${c.title}`);
               c.click();
             }
           }
           return { n: slots.length, bad, same: b.outerHTML === before };
         }, { id, PANEL });
-        expect(d3.bad, 'D3 흐림 = disabled + title 까닭').toEqual([]);
+        expect(d3.bad, 'D3 흐림 = disabled|readOnly|aria-disabled + title 까닭').toEqual([]);
         expect(d3.same, 'D3 눌러도 블럭 무변').toBe(true);
 
         /* D4 */
