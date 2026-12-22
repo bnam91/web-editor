@@ -62,7 +62,7 @@ function dim(slot, why) {
  * 열쇠 "<rid>:<줄>-<칸>" = 칸 하나 · "<rid>" = 줄 통째 · 값 = 앱 id 꼴 "{p}-…" 또는 선택자("." "[" 로 시작 · 패널 안 첫 맞음)
  * v2.1(묶음 8 보고 · 261223): A Layout 묶음(size·layout·padding) = 한 절 · B 노드 찾기 = 패널 전체 · C 선택자 값 · D 감싸개째(숫자·색 칸) · E 줄 통째도 흐림 · F 접는 폼 절(template·export) = 첫 판 옛 몸 그대로 */
 const pick = (br, block) => (br.byBlock || []).find((e) => e.sel && block?.matches?.(e.sel)) || null;
-const mergeX = (a = {}, b = {}) => ({ skip: [...(a.skip || []), ...(b.skip || [])], comp: [...(a.comp || []), ...(b.comp || [])], dim: { ...(a.dim || {}), ...(b.dim || {}) }, mean: { ...(a.mean || {}), ...(b.mean || {}) } });
+const mergeX = (a = {}, b = {}) => ({ keepOld: [...(a.keepOld || []), ...(b.keepOld || [])], skip: [...(a.skip || []), ...(b.skip || [])], comp: [...(a.comp || []), ...(b.comp || [])], dim: { ...(a.dim || {}), ...(b.dim || {}) }, mean: { ...(a.mean || {}), ...(b.mean || {}) } });
 const DOC_OF = { size: 'layout', padding: 'layout' };
 const SKIP_SECS = new Set(['template', 'export']);
 const WRAP = '.prop-icon-input, .prop-color-field, .ui-check';   /* .ui-check = 체크 + 라벨 글째(261223 · Clip content 등 라벨 떨어짐) */
@@ -89,6 +89,12 @@ function applyDoc(K, secs, fam, st, block, panel) {
   for (const row of std.querySelectorAll('[data-rid]')) {
     const rid = row.dataset.rid;
     if (X.skip.includes(rid)) { row.remove(); continue; }
+    if (X.keepOld.includes(rid)) {   /* 옛 몸 그대로(판정 대기 등 · 지디 261223 ⓑ) — 그 줄 다리 칸의 옛 덩어리(라벨째)를 줄 자리에 통째 */
+      const k0 = Object.keys(map).find((k) => k.startsWith(rid + ':')); const L0 = k0 && live(k0); const look = row.querySelector('.look') || row;
+      const T0 = L0 ? topOf(L0.n) : null, labs = [];   /* 바로 앞 «라벨만» 형제(부위 라벨 등 · 칸 0)도 같이 — 옛 몸 꼴 그대로 */
+      for (let p = T0?.previousElementSibling; p && !p.matches(CTRL) && !p.querySelector(CTRL) && p.textContent.trim(); p = p.previousElementSibling) labs.unshift(p);
+      look.replaceChildren(...labs, ...(T0 ? [T0] : [])); row.dataset.stdKeepOld = ''; continue;
+    }
     if (map[rid] !== undefined) {
       const W = live(rid), look = row.querySelector('.look') || row;
       look.replaceChildren(...(W ? [topOf(W.n)] : []));
