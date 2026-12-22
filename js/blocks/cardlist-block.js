@@ -11,7 +11,7 @@
    ★대상 카드 = 호스트 고름 → 모든 카드 · 칸 여러 개 고름(fg-cell-selected) → 고른 카드 · 칸 하나 → 그 카드
 ═══════════════════════════════════════════════════════════════════════════ */
 import { sec } from '../props/_panel-frame.js';
-import { colorFieldHTML, wireColorField } from '../props/color-picker.js';
+import { buildTypographySectionHtml, buildFillSectionHtml } from '../props/_typo-section.js';   // 지디 판 261222 — Typography 공용 부품 그대로(닮은 꼴 새로 만들기 0)
 import { isFrameGridHost, isFrameGridCell, readFrameGrid, frameGridCellTextSize, FRAME_GRID_NEW_GAP } from '../frame-grid.js';
 import { makeAssetBlock, makeTextBlock } from '../block-factory.js';
 
@@ -20,7 +20,7 @@ export const CARD_RATIOS = Object.freeze({ '1:1': 1, '4:3': 3 / 4, '3:4': 4 / 3,
 const CARD_RATIO_DEFAULT = '1:1';
 const PICK = 'fg-cell-selected';   // frame-grid.js 칸 고름 클래스(같은 이름)
 const TEXT_SEL = '.tb-h1, .tb-h2, .tb-h3, .tb-body, .tb-caption, .tb-label';
-const WEIGHTS = [['300', 'Light'], ['400', 'Regular'], ['500', 'Medium'], ['600', 'Semibold'], ['700', 'Bold'], ['800', 'Extrabold']];
+const WEIGHTS = ['100', '200', '300', '400', '500', '600', '700', '800', '900'];   // 공용 굵기 select 와 같은 값
 
 export const isCardListHost = (el) => !!el?.classList?.contains(CARDLIST_CLS) && isFrameGridHost(el);
 export const cardListHostOf = (el) => (isCardListHost(el) ? el : isFrameGridCell(el) && isCardListHost(el.parentElement) ? el.parentElement : null);
@@ -97,21 +97,18 @@ function _textVals(cards, role) {
   const cs = els.map((e) => getComputedStyle(e));
   return { n: els.length, size: _same(cs.map((s) => String(Math.round(parseFloat(s.fontSize))))), color: _same(cs.map((s) => _hex(s.color))), weight: _same(cs.map((s) => String(parseInt(s.fontWeight, 10) || 400))) };
 }
-const _numRow = (label, key, v, n) => `
-      <div class="prop-row">
-        <span class="prop-label">${label}</span>
-        <input type="number" class="prop-number" data-cdl="${key}" min="1" max="800" value="${v ?? ''}" placeholder="${v == null && n > 1 ? 'Mixed' : 'px'}"${v == null ? ' data-empty="invalid"' : ''} aria-label="${label}">
-      </div>`;
 const _selRow = (label, key, opts, v, n) => `
       <div class="prop-row">
         <span class="prop-label">${label}</span>
-        <select class="prop-select" data-cdl="${key}" aria-label="${label}">${v == null && n > 1 ? '<option value="" selected disabled>Mixed</option>' : ''}${opts.map(([val, t]) => `<option value="${val}"${val === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
+        <select class="prop-select" data-cdl="${key}" aria-label="${label}">${v == null && n > 1 ? '<option value="" selected disabled>Mix</option>' : ''}${opts.map(([val, t]) => `<option value="${val}"${val === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
       </div>`;
+/* Title·Body = 공용 Typography(크기·굵기 · id cdl-<role>-size-number · -font-weight) + 공용 글자색(buildFillSectionHtml · id cdl-<role>-color · -color-hex) · 섞임 = 공용 Mix 꼴 */
 function _textSecHTML(cards, role) {
   const v = _textVals(cards, role); if (!v.n) return '';
-  return _numRow('Size', `${role}:size`, v.size, v.n)
-    + `<div class="prop-row">${colorFieldHTML({ idPrefix: `cdl-${role}`, hex: v.color || '#000000', alpha: false, mixed: v.color == null && v.n > 1 })}</div>`
-    + _selRow('Weight', `${role}:weight`, WEIGHTS, v.weight, v.n);
+  const p = `cdl-${role}`, mix = { fontSize: { mixed: v.size == null }, fontWeight: { mixed: v.weight == null }, color: { mixed: v.color == null } };
+  return buildTypographySectionHtml({ p, bare: true, size: v.size ?? '', weight: v.weight ?? '', sizeMin: 1, sizeMax: 800, mix,
+    showFont: false, showStyleGroup: false, showLetterSpacing: false, showLineHeight: false, showHighlight: false, omitHidden: true })
+    + buildFillSectionHtml({ p, bare: true, colorHex: v.color || '#000000', alpha: 100, mix });
 }
 function _imgSecHTML(host, cards) {
   const imgs = cards.map((k) => _role(k, 'img')).filter(Boolean); if (!imgs.length) return '';
@@ -119,11 +116,17 @@ function _imgSecHTML(host, cards) {
   return _selRow('Ratio', 'img:ratio', Object.keys(CARD_RATIOS).map((k) => [k, k]), _ratioKey(host), 1)
     + `<div class="prop-row"><span class="prop-label">Fit</span><div class="prop-align-group">${[['cover', 'Fill'], ['contain', 'Fit']].map(([f, t]) => `<button type="button" class="prop-align-btn${fit === f ? ' active' : ''}" data-cdl="img:fit" data-fit="${f}" title="${t}">${t}</button>`).join('')}</div></div>`;
 }
+/** 카드 목록 «안»(호스트 고름 포함)에 넣으려는가 — 그리드 속 그리드·카드 목록 속 카드 목록 막음(frame-grid.js addFrameGrid 가 부름 · 설계 v3 C16) */
+const _inCardList = (el) => !!el?.closest?.('.cardlist-block');
+export const cardListInsertBlocked = () => _inCardList(window._activeFrame) || _inCardList(window._enteredFrame) || !!document.querySelector('#canvas .cardlist-block.selected, #canvas .cardlist-block .selected');   // 넣기 자리 = drag-utils insertAfterSelected 가 보는 _activeFrame·_enteredFrame + 고름(deselectAll 이 둘 다 비움)
+/* 카드 = 칸 하나(합치기 0 · frameGridMerge 가 거절) → 패널의 합치기 줄 둘(칸 · 범위)도 안 보이게 */
+const _MERGE_ROW_IDS = ['ss-gcell-merge-right', 'ss-grid-merge-range'];
+const _hideMergeRows = () => _MERGE_ROW_IDS.forEach((id) => document.getElementById(id)?.closest('.prop-row')?.remove());
 /** 절 목록(한 절) — 카드 목록이 아니면 [] */
 export function cardListSections(ss) {
   const host = cardListHostOf(ss); if (!host) return [];
   const cards = cardTargets(ss);
-  queueMicrotask(() => _wireColors(ss));   // shortcut: 색 칸 배선 = 패널 그린 뒤(prop-frame 은 한 줄만 손댐) · prop-frame 이 절 배선 문을 열어 주면 그쪽으로
+  queueMicrotask(_hideMergeRows);   // shortcut: 합치기 줄은 prop-frame.js 가 그림(그 파일 손 = 한 줄) → 패널 그린 뒤 걷음 · prop-frame 에 «카드 목록이면 안 그림» 갈래가 생기면 그쪽으로
   /* 지디 판 261222 — [Special] 자리 한 절 «Card»(Effects 뒤 · Templates 앞) 안 세 줄묶음 · 새 Cards 절 0 · 피커 = Layout 절 그대로 */
   const grp = (label, html) => (html ? `<span class="prop-field-label" data-cdl-group="${label.toLowerCase()}">${label}</span>${html}` : '');
   return [sec('special', grp('Title', _textSecHTML(cards, 'title')) + grp('Body', _textSecHTML(cards, 'body')) + grp('Image', _imgSecHTML(host, cards)), { title: 'Card' })];
@@ -149,34 +152,42 @@ export function cardListApply(ss, key, v) {
     cards.forEach((k) => { const a = _role(k, 'img'); if (!a) return; a.dataset.fit = v; const im = a.querySelector('.asset-img'); if (im) im.style.objectFit = v; n++; });
   } else {
     const prop = { size: 'fontSize', color: 'color', weight: 'fontWeight' }[what];
-    const val = what === 'size' ? (Number.isFinite(+v) && +v >= 1 && +v <= 800 ? `${Math.round(+v)}px` : null) : what === 'color' ? (/^#[0-9a-f]{6}$/i.test(v) ? v : null) : (WEIGHTS.some(([w]) => w === v) ? v : null);
+    const val = what === 'size' ? (Number.isFinite(+v) && +v >= 1 && +v <= 800 ? `${Math.round(+v)}px` : null) : what === 'color' ? (/^#?[0-9a-f]{6}$/i.test(v) ? `#${v.replace('#', '').toLowerCase()}` : null) : (WEIGHTS.includes(v) ? v : null);
     if (!prop || !val) return 0;
     cards.forEach((k) => { const el = _textEl(_role(k, role)); if (el) { _setText(el, prop, val); n++; } });
   }
   if (n) { window.pushHistory?.('카드 일괄'); window.scheduleAutoSave?.(); }
   return n;
 }
-function _wireColors(ss) {
-  for (const role of ['title', 'body']) {
-    const hex = document.getElementById(`cdl-${role}-hex`);
-    if (!hex || hex.dataset.cdlWired) continue;
-    hex.dataset.cdlWired = '1';
-    const picker = document.getElementById(`cdl-${role}-color`);
-    wireColorField(`cdl-${role}`, { onApply: () => {}, onCommit: () => { if (cardListApply(window._activeFrame || ss, `${role}:color`, picker?.value || '')) window.showFrameProperties?.(window._activeFrame || ss); } });   // 끌기 중 미리보기 0 · 놓을 때 한 번(⌘Z 한 칸)
-  }
+/* 공용 부품 id → 일괄 키(배선만 얹음 · 마크업은 공용 그대로) */
+const _ID_KEY = { 'size-number': 'size', 'font-weight': 'weight', color: 'color', 'color-hex': 'color' };
+function _keyOf(t) {
+  if (t.dataset.cdl) return t.dataset.cdl;
+  const m = /^cdl-(title|body)-(size-number|font-weight|color-hex|color)$/.exec(t.id || '');
+  return m ? `${m[1]}:${_ID_KEY[m[2]]}` : null;
 }
 function _onPanel(e) {
-  const t = e.target?.closest?.('#panel-right [data-cdl]'); if (!t) return;
+  const t = e.target?.closest?.('#panel-right [data-cdl], #panel-right [id^="cdl-"]'); if (!t) return;
   const ss = window._activeFrame; if (!cardListHostOf(ss)) return;
-  const key = t.dataset.cdl;
+  const key = _keyOf(t); if (!key) return;
   if (e.type === 'click') { if (key !== 'img:fit') return; cardListApply(ss, key, t.dataset.fit); }
   else if (e.type === 'change') { if (key === 'img:fit') return; if (!t.value) return; cardListApply(ss, key, t.value); }
   else return;
   window.showFrameProperties?.(ss);   // 값·Mixed 다시 읽음
 }
 export { addCardListBlock };
+/* 패널 Width 칸(prop-frame.js #ss-width-num · 그 파일 배선이 먼저 그리고 change 에 이력) 뒤 = 그림 비율 다시 맞춤 · change 면 방금 쌓인 꼭대기를 다시 찍음(⌘Z 한 칸 · frameGridBulkFrom 꼴)
+   shortcut: 캔버스 손잡이로 폭을 끄는 길은 안 잡음 — 그 길도 맞추려면 overlay-handles 끝에서 cardListFit 를 부를 것 */
+function _onWidth(e) {
+  if (e.target?.id !== 'ss-width-num') return;
+  const host = window._activeFrame; if (!isCardListHost(host)) return;
+  cardListFit(host);
+  if (e.type === 'change') { const t = window.getHistoryTip?.(); if (t?.seq != null) window.restampHistoryTop?.(t.seq); }
+}
 if (typeof window !== 'undefined') {
+  document.addEventListener('input', _onWidth);
+  document.addEventListener('change', _onWidth);
   document.addEventListener('change', _onPanel);
   document.addEventListener('click', _onPanel);
-  Object.assign(window, { addCardListBlock, isCardListHost, cardListHostOf, cardListSections, cardListFit, cardListFillEmpty, cardListApply, cardNumberOf });
+  Object.assign(window, { addCardListBlock, cardListInsertBlocked, isCardListHost, cardListHostOf, cardListSections, cardListFit, cardListFillEmpty, cardListApply, cardNumberOf });
 }

@@ -1676,6 +1676,7 @@ export function addFrameGrid(opts) {
   if (!frameGridEntryOk()) return null;
   const sec = window.getSelectedSection?.();
   if (!sec) { window.showNoSelectionHint?.(); return null; }
+  if (window.cardListInsertBlocked?.()) { window.showToast?.('카드 목록 안에는 그리드·카드 목록을 넣을 수 없어요 — 카드 목록 밖을 고르세요'); return null; }   // 0.9.16 카드 목록 C16
   const fresh = opts == null;   // 단추(처음 넣기) — opts 준 호출(시험·MCP·변환)은 바이트 0
   const host = makeFrameGrid(fresh ? { colGap: FRAME_GRID_NEW_GAP, rowGap: FRAME_GRID_NEW_GAP, rows: [FRAME_GRID_NEW_ROW_H] } : opts);   // 잘못된 크기는 여기서 던진다 — pushHistory 전에
   window.pushHistory?.();
