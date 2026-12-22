@@ -163,7 +163,8 @@ export function showAssetProperties(ab) {
       </div>
       ${(isVideo || ab.dataset.collab) ? '' : '<button class="prop-action-btn secondary" id="asset-pos-btn">이미지 위치 조절</button>'}<!-- ★1013t2A2 콜라보면 숨김 — 위치 조절 틀이 블록 전체 폭을 잰다 -->
       <button class="prop-action-btn secondary" id="asset-replace-btn">${isVideo ? '영상' : '이미지'} 교체</button>
-      <button class="prop-action-btn danger"    id="asset-remove-btn">${isVideo ? '영상' : '이미지'} 제거</button>` : '';   /* 1120b A3(현빈 261120) — 빈 에셋의 Content 절(안내 + 「이미지 선택...」 #asset-upload-btn) 걷음: 이미지는 캔버스에서 넣는다(더블클릭·끌어 놓기) ⇒ 빈 에셋엔 psec-content 가 없다 */
+      <button class="prop-action-btn danger"    id="asset-remove-btn">${isVideo ? '영상' : '이미지'} 제거</button>` : (ab.dataset.cardRole === 'img' ? '<button class="prop-action-btn secondary" id="asset-card-choose-btn">Choose image</button>' : '');   // 0.9.16 카드 목록 — 카드 빈 그림 칸만 넣기 단추(옛 카드 «Choose» · 보통 빈 에셋은 1120b A3 그대로 Content 0)
+    /* 1120b A3(현빈 261120) — 빈 에셋의 Content 절(안내 + 「이미지 선택...」 #asset-upload-btn) 걷음: 이미지는 캔버스에서 넣는다(더블클릭·끌어 놓기) ⇒ 빈 에셋엔 psec-content 가 없다 */
 
   /* ★1013t2A2 「Collab」 절 — 로고 블록(켜짐 ∪ data-preset=logo ∪ 200×64)에만. 꼴 = 별 「갯수」(prop-shape.js) 그대로. */
   const showCollab = isLogoBlock(ab);
@@ -592,6 +593,7 @@ export function showAssetProperties(ab) {
   wireStrokeSection({ prefix: 'asset-stroke', alpha: currentStrokeAlpha, maxWidth: 20, widthId: 'asset-stroke-num', onWidth: 2,
     adapter: { color: (c) => applyAssetStrokeColor(c), width: (v) => applyAssetBorder(v), commit: () => window.pushHistory?.() , sides: { read: () => { const sd = parseInt(ab.dataset.strokeWidth) || 0; return hasSides(ab.dataset) ? readSides(ab.dataset, sd) : null; }, write: (o) => { writeSides(ab.dataset, o, parseInt(ab.dataset.strokeWidth) || 0); applyAssetBorder(parseInt(ab.dataset.strokeWidth) || 0); }, std: () => parseInt(ab.dataset.strokeWidth) || 0 } } });
 
+  document.getElementById('asset-card-choose-btn')?.addEventListener('click', () => window.triggerAssetUpload(ab));   // 0.9.16 카드 빈 그림 칸 넣기(교체와 같은 길 · 빈 칸일 때만 그려짐)
   if (hasImage) {
     document.getElementById('asset-fit-group').addEventListener('click', e => {
       const btn = e.target.closest('[data-fit]');
