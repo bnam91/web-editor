@@ -66,8 +66,9 @@ function _fitPct(card, pct) {
    호스트 키: data-card-label-pos = top|bottom(기본)|overlay-top|overlay-bottom|overlay-center · data-card-label-hide = true
    겹침 = 칸을 한 칸 grid 로 겹쳐 그림(그림·라벨 같은 자리 · 라벨 align-self) — absolute 0(절대배치 프레임 끌기 길 안 탐)
    칠 = 라벨 프레임 칠(모든 카드) · 머리표 = 카드 칸 dataset(lead-mark 키 이름 그대로) → 제목 글 앞 svg
-   shortcut: 옛 «Above and below»(위·아래 두 라벨 따로 글) 없음 — 라벨이 하나라 · 쓰면 그때 라벨 둘로 */
-export const LABEL_POS = Object.freeze(['top', 'bottom', 'overlay-top', 'overlay-bottom', 'overlay-center']);
+   both(옛 «Above and below») = 그림 위에 둘째 라벨(data-card-role=label-top · 처음 = 아래 라벨 사본 · 글은 따로) · 다른 위치로 가면 둘째 라벨 걷음(⌘Z 로 돌아옴)
+   shortcut: 역할 일괄(Title·Body 크기·색·굵기)은 아래 라벨 글만 — 위 라벨 글도 같이 바꿔 달라는 줄이 오면 _role 을 둘로 */
+export const LABEL_POS = Object.freeze(['top', 'bottom', 'both', 'overlay-top', 'overlay-bottom', 'overlay-center']);
 const _labelPos = (host) => (LABEL_POS.includes(host.dataset.cardLabelPos) ? host.dataset.cardLabelPos : 'bottom');
 const _labelHide = (host) => host.dataset.cardLabelHide === 'true';
 const _ALIGN = { 'overlay-top': 'start', 'overlay-bottom': 'end', 'overlay-center': 'center' };
@@ -76,6 +77,15 @@ function _applyLabel(host) {
   for (const k of _cards(host)) {
     const lab = k.querySelector(':scope > [data-card-role="label"]'), img = _role(k, 'img');
     if (!lab) continue;
+    let lt = k.querySelector(':scope > [data-card-role="label-top"]');
+    if (pos === 'both' && !lt && img) {
+      lt = lab.cloneNode(true); lt.dataset.cardRole = 'label-top'; lt.dataset.layerName = 'Label top';
+      [lt, ...lt.querySelectorAll('[id]')].forEach((e) => { if (e.id) e.id = _freshId(e.id); }); lt.classList.remove('selected'); lt.querySelectorAll('.selected').forEach((e) => e.classList.remove('selected'));
+      k.insertBefore(lt, img);
+      lt.querySelectorAll('.text-block, .asset-block').forEach((b) => { b._blockBound = false; window.bindBlock?.(b); });
+      lt._subSecBound = false; window.bindFrameDropZone?.(lt);
+    } else if (pos !== 'both' && lt) { lt.remove(); lt = null; }
+    if (lt) lt.style.display = hide ? 'none' : '';
     lab.style.display = hide ? 'none' : '';
     if (img) { if (pos === 'top') k.insertBefore(lab, img); else if (lab.nextElementSibling === img || lab.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_FOLLOWING) img.after(lab); }
     k.style.display = ov ? 'grid' : ''; k.style.gridTemplate = ov ? '1fr / 1fr' : '';
@@ -84,10 +94,12 @@ function _applyLabel(host) {
     _applyLead(k);
   }
 }
-function _applyLead(card) {
-  const el = _textEl(_role(card, 'title')); if (!el) return;
-  el.querySelector(':scope > .lead-mark')?.remove();
-  if (card.dataset.leadKind === 'shape') { el.insertAdjacentHTML('afterbegin', leadMarkSVG(card.dataset, { inline: true })); el.firstElementChild.setAttribute('contenteditable', 'false'); }
+function _applyLead(card) {   // 위·아래 라벨 제목 둘 다(옛 카드 슬롯마다 머리표)
+  card.querySelectorAll(':scope > [data-card-role^="label"] > [data-card-role="title"]').forEach((t) => {
+    const el = _textEl(t); if (!el) return;
+    el.querySelector(':scope > .lead-mark')?.remove();
+    if (card.dataset.leadKind === 'shape') { el.insertAdjacentHTML('afterbegin', leadMarkSVG(card.dataset, { inline: true })); el.firstElementChild.setAttribute('contenteditable', 'false'); }
+  });
 }
 const _LEAD_KEYS = ['leadKind', 'leadShape', 'leadColor', 'leadStarN', 'leadStarInner'];
 function _wireLead(ss) {
@@ -109,7 +121,7 @@ function _labelSecHTML(host, cards) {
       <span class="prop-field-label">Label mode</span>
       <div class="prop-row"><div class="prop-align-group">${[['separate', 'Separate'], ['overlay', 'Overlay'], ['hide', 'Hidden']].map(([m, t]) => `<button type="button" class="prop-align-btn${mode === m ? ' active' : ''}" data-cdl="label:mode" data-mode="${m}" title="${t}">${t}</button>`).join('')}</div></div>
       <div class="prop-row"><span class="prop-label" title="Label position">Label position</span><div class="prop-align-group">${!ov
-        ? _posBtn('top', 'Above', '<rect x="2" y="2" width="12" height="3.5" fill="currentColor"/><rect x="2" y="6.5" width="12" height="7.5"/>', pos) + _posBtn('bottom', 'Below', '<rect x="2" y="2" width="12" height="7.5"/><rect x="2" y="10.5" width="12" height="3.5" fill="currentColor"/>', pos)
+        ? _posBtn('top', 'Above', '<rect x="2" y="2" width="12" height="3.5" fill="currentColor"/><rect x="2" y="6.5" width="12" height="7.5"/>', pos) + _posBtn('bottom', 'Below', '<rect x="2" y="2" width="12" height="7.5"/><rect x="2" y="10.5" width="12" height="3.5" fill="currentColor"/>', pos) + _posBtn('both', 'Above and below', '<rect x="2" y="2" width="12" height="2.5" fill="currentColor"/><rect x="2" y="5.5" width="12" height="5"/><rect x="2" y="11.5" width="12" height="2.5" fill="currentColor"/>', pos)
         : _posBtn('overlay-top', 'Overlay top', '<rect x="2" y="2" width="12" height="12"/><rect x="2" y="2" width="12" height="3.5" fill="currentColor" opacity="0.7"/>', pos) + _posBtn('overlay-bottom', 'Overlay bottom', '<rect x="2" y="2" width="12" height="12"/><rect x="2" y="10.5" width="12" height="3.5" fill="currentColor" opacity="0.7"/>', pos) + _posBtn('overlay-center', 'Overlay center', '<rect x="2" y="2" width="12" height="12"/><rect x="2" y="6.5" width="12" height="3" fill="currentColor" opacity="0.7"/>', pos)}</div></div>
       <div class="prop-row"><span class="prop-label" title="Label fill for all cards">Fill (all cards)</span></div>
       ${buildFillSectionHtml({ p: 'cdl-label', bare: true, colorHex: fill || '#ffffff', alpha: 100, mix: { color: { mixed: fill == null } } })}
@@ -232,13 +244,13 @@ export function cardListApply(ss, key, v) {
     if (!['separate', 'overlay', 'hide'].includes(v)) return 0;
     const cur = _labelPos(host), wasOv = cur.startsWith('overlay-');   // 옛 _applyCvbLabelMode 매핑 그대로
     if (v === 'hide') host.dataset.cardLabelHide = 'true';
-    else { delete host.dataset.cardLabelHide; if (v === 'overlay' && !wasOv) host.dataset.cardLabelPos = `overlay-${cur}`; else if (v === 'separate' && wasOv) host.dataset.cardLabelPos = cur.replace('overlay-', '').replace('center', 'bottom'); }
+    else { delete host.dataset.cardLabelHide; if (v === 'overlay' && !wasOv) host.dataset.cardLabelPos = `overlay-${cur === 'both' ? 'bottom' : cur}`; else if (v === 'separate' && wasOv) host.dataset.cardLabelPos = cur.replace('overlay-', '').replace('center', 'bottom'); }
     cardListFit(host); n = 1;
   } else if (role === 'label' && what === 'pos') { if (!LABEL_POS.includes(v)) return 0; host.dataset.cardLabelPos = v; cardListFit(host); n = 1; }
   else if (role === 'label' && what === 'color') {   // Fill (all cards) — 고름과 상관없이 모든 카드(옛 꼴)
     if (!/^#?[0-9a-f]{6}$/i.test(v)) return 0;
     const c = `#${v.replace('#', '').toLowerCase()}`, paint = FILL_KINDS.find((k) => k.kind === 'frame').paint;
-    _cards(host).forEach((k) => { const lab = k.querySelector(':scope > [data-card-role="label"]'); if (lab) { paint(lab, c); n++; } });
+    _cards(host).forEach((k) => k.querySelectorAll(':scope > [data-card-role="label"], :scope > [data-card-role="label-top"]').forEach((lab) => { paint(lab, c); n++; }));   // 위·아래 라벨 같은 칠(옛 textBg)
   }
   else if (role === 'img' && what === 'pct') {
     const p = parseInt(String(v), 10); if (!Number.isFinite(p)) return 0;   // «50» · «50:50» 둘 다 앞 수
