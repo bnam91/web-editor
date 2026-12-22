@@ -16,7 +16,8 @@ import { isFrameGridHost, isFrameGridCell, readFrameGrid, frameGridCellTextSize,
 import { makeAssetBlock, makeTextBlock } from '../block-factory.js';
 import { FILL_KINDS } from '../props/_fill-section.js';   // 라벨 칠 = 프레임 칠 한 자리(frame.paint)
 import { leadMarkRowHTML, leadMarkSVG, wireLeadMark } from './lead-mark.js';
-import { wireHexText, parseHex6, formatHex6 } from '../props/color-picker.js';   // 색 코드 칸 배선 한 자리(color-hex-wiring-ssot · 입력 = 적용 · Enter/change = 커밋)   // 라벨 앞 머리표 = 옛 카드·아이콘 텍스트와 같은 부품
+import { wireHexText, parseHex6, formatHex6 } from '../props/color-picker.js';
+import { CARD_DEFAULT_OPTS } from './canvas-block.js';   // r8 — 라벨 처음 칠·제목 크기 = 옛 카드(cvb) 처음 값 그대로(새 값 0)   // 색 코드 칸 배선 한 자리(color-hex-wiring-ssot · 입력 = 적용 · Enter/change = 커밋)   // 라벨 앞 머리표 = 옛 카드·아이콘 텍스트와 같은 부품
 
 export const CARDLIST_CLS = 'cardlist-block';
 export const CARD_RATIOS = Object.freeze({ '1:1': 1, '4:3': 3 / 4, '3:4': 4 / 3, '16:9': 9 / 16 });   // 키 = 가로:세로 · 값 = 높이/너비
@@ -92,6 +93,7 @@ function _applyLabel(host) {
     k.style.display = ov ? 'grid' : ''; k.style.gridTemplate = ov ? '1fr / 1fr' : '';
     for (const c of [img, lab]) if (c) c.style.gridArea = ov ? '1 / 1' : '';
     lab.style.alignSelf = ov ? _ALIGN[pos] : '';
+    if (img) img.style.alignSelf = ov ? _ALIGN[pos] : ({ left: 'flex-start', right: 'flex-end' }[img.dataset.align] || 'center');   // r8 ⓔ 겹침 = 그림도 띠 쪽에 붙음(옆 카드 글이 길어 칸이 그림보다 클 때 띠 밑 = 그림 밑) · 풀면 prop-asset 정렬 꼴 그대로
     _applyLead(k);
   }
 }
@@ -147,12 +149,13 @@ function _seedCard(cell) {
   const { block: img } = makeAssetBlock();
   img.dataset.cardRole = 'img'; img.dataset.layerName = 'Image';
   cell.appendChild(img);
-  const lab = window.makeFrameBlock({ fullWidth: true, bg: 'transparent' });   // 라벨(옛 카드 글 칸) = 흐름 프레임 하나 · 위치·겹침·숨김·칠이 이 하나에
+  const lab = window.makeFrameBlock({ fullWidth: true, bg: CARD_DEFAULT_OPTS.textBg });   // 라벨(옛 카드 글 칸) = 흐름 프레임 하나 · 위치·겹침·숨김·칠이 이 하나에
   lab.dataset.cardRole = 'label'; lab.dataset.layerName = 'Label';
   for (const [role, type, name] of [['title', 'h3', 'Title'], ['body', 'body', 'Body']]) {
     const { block } = makeTextBlock(type);
     block.dataset.cardRole = role; block.dataset.layerName = name;
-    frameGridCellTextSize(cell, _textEl(block), `tb-${type}`);   // 새 그리드 칸 글 크기 그대로(28 · 24)
+    if (role === 'title') _textEl(block).style.fontSize = `${CARD_DEFAULT_OPTS.titleSize}px`;   // r8 ⓔ 제목 = 옛 카드 40
+    else frameGridCellTextSize(cell, _textEl(block), `tb-${type}`);   // 설명 = 새 그리드 칸 글 크기 그대로(24)
     lab.appendChild(block);
   }
   cell.appendChild(lab);
@@ -319,7 +322,16 @@ const _labelHit = (e) => {   // 안 고른 Label 자신에 떨어진 맨 누름/
 };
 function _onLabelPress(e) {   // 고른 카드 안 Label 누름 = 누를 때 고르기(block-drag _pickFrameOnPress)를 안 탐 → 뒤 클릭이 그 점 블럭으로
   if (e.button !== 0) return;
-  const card = _labelHit(e); if (card?.classList.contains('selected')) e.stopImmediatePropagation();
+  if (_labelHit(e)) e.stopImmediatePropagation();   // r8 S3 — 다른 카드를 고른 채 눌러도(그 카드 안 고름) Label 이 먼저 골라지지 않게
+}
+/* r8 B1 — 머리표는 제목 글 칸 안(옛 카드 꼴) · 더블클릭 고름 뒤 지우기가 같이 지움 ⇒ 글 바뀌면 다시 앞에(옛 cvb 편집 되돌림 #241 과 같은 뜻) */
+function _onTitleInput(e) {
+  const t = e.target?.closest?.('[data-card-role="title"]'), lab = t?.parentElement, card = lab?.parentElement;
+  if (!_isLabel(lab) || !isFrameGridCell(card) || !cardListHostOf(card) || card.dataset.leadKind !== 'shape') return;
+  const el = _textEl(t); if (!el || el.querySelector(':scope > .lead-mark')) return;
+  const s = getSelection(), atStart = s.rangeCount && s.isCollapsed && s.anchorNode === el && s.anchorOffset === 0;
+  _applyLead(card);
+  if (atStart) s.collapse(el, 1);   // 글이 머리표 뒤로
 }
 function _onLabelClick(e) {   // click · dblclick — 그 점이 Label 안 블럭이면 그 블럭으로(블럭 쪽은 Label 을 투명으로 봄 · block-drag _isInsideUnselectedFrame · _restoreParentFrameSelected)
   if (e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -337,6 +349,7 @@ if (typeof window !== 'undefined') {
   for (const t of ['click', 'dblclick']) document.addEventListener(t, _onLabelClick, true);
   for (const t of ['pointerdown', 'mousedown']) document.addEventListener(t, _onLabelPress, true);
   document.addEventListener('input', _onWidth);
+  document.addEventListener('input', _onTitleInput, true);
   document.addEventListener('change', _onWidth);
   document.addEventListener('change', _onPanel);
   document.addEventListener('click', _onPanel);

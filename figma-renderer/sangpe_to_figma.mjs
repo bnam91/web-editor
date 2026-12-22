@@ -300,7 +300,7 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
     }
     const frame = run('create_frame', wrap
       ? { x: 0, y: pad, width: fw, height: fh, name: `frame_${block.id || ''}`, parentId: wrap.id, clipsContent: false }
-      : { x: fx, y, width: fw, height: fh, name: (block.noClip && block.name) || `frame_${block.id || ''}`, parentId, ...(((block.noClip && block.clip !== true) || block.clip === false) ? { clipsContent: false } : {}) });   /* 110 — 켬 칸(clip:true) = 키 0(Figma 기본 자름) */   // 12800 — 그리드 칸만 보내는 쪽 이름(A•1 · 사용자 이름) · 그리드 칸(noClip) · 110 보내는 쪽 clip:false(그림자 도형 껍데기) · 둘 다 아니면 키 0
+      : { x: fx, y, width: fw, height: fh, name: ((block.noClip || block.id) && block.name) || `frame_${block.id || ''}`, parentId, ...(((block.noClip && block.clip !== true) || block.clip === false) ? { clipsContent: false } : {}) });   /* 110 — 켬 칸(clip:true) = 키 0(Figma 기본 자름) */   // 12800 — 그리드 칸만 보내는 쪽 이름(A•1 · 사용자 이름) · 그리드 칸(noClip) · 110 보내는 쪽 clip:false(그림자 도형 껍데기) · 둘 다 아니면 키 0
     if (!frame) return fh;
     applyBorder(frame.id, block.border);   // 표준 Stroke 4-3 — 프레임 테두리(없으면 옛 명령 그대로)
     /* 슬라이드 칸 그림자(block.shadow) + 블럭 그림자(block.effects · FIGMA-EXPORT-SHADOW-REFLECTION-SHAPES-01)를 한 번에(set_effects 는 덮어쓰기라 두 번 ⛔) */
@@ -592,7 +592,7 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
       x, y,
       width: availableWidth,
       height: totalH,
-      name: `${block.variant || 'text'}_${block.id}`,
+      name: block.name || `${block.variant || 'text'}_${block.id}`,
       parentId,
       clipsContent: false,   // 68 FIGMA-TEXT-BOX-CLIP-DEFAULT-01 — 꼭 맞는 글 상자가 Figma 에서 글을 늘릴 때 자르지 않게 · 늘 명시(Figma 기본값 true 에 기대지 않는다 · :792 image_ 꼴)
     });
@@ -614,7 +614,7 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
       textAlignHorizontal: toFigmaAlign(s.textAlign),
       width:               textWrapW,
       textAutoResize:      'HEIGHT',
-      name: `text_${block.id}`,
+      name: block.name || `text_${block.id}`,
       parentId: frame.id,
     });
 
@@ -874,7 +874,7 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
       x: imgX, y,
       width:  imgW,
       height: imgH,
-      name: `image_${block.id}`,
+      name: block.name || `image_${block.id}`,
       parentId,
       clipsContent: block.clip !== false,   // ★FIGMA-ASSET-CLIP-OFF-AND-CROP-MISMATCH-01 — «내용 자르기» 끔 = false · 늘 명시(Figma 기본값 true 에 기대지 않는다)
     });
