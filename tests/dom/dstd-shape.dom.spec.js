@@ -59,6 +59,9 @@ test.describe('dstd 묶음 shape', () => {
       const aHave = await page.evaluate(({ aIds, PANEL }) => { const p = document.querySelector(PANEL); return aIds.filter((x) => p.querySelector('#' + CSS.escape(x))); }, { aIds, PANEL });
       expect(aHave, '끔 판 패널에 a 칸 있음(양성대조)').toContain(`${B.p}-opacity`);
 
+      /* 지디 261223 판 ⓑ · 다른 손 검토 반영 — 끔 판 옛 부위 라벨 = 칸 품은 .prop-sec-body 맨 윗단 덩어리 앞 형제 거슬러 첫 .prop-field-label */
+      const offLbl = (B.no === '46') ? await page.evaluate(({ x, PANEL }) => { const el = document.querySelector(PANEL)?.querySelector('#' + CSS.escape(x)); let top = el; while (top?.parentElement && !top.parentElement.matches('.prop-sec-body')) top = top.parentElement; if (!top?.parentElement) return ''; for (let s = top.previousElementSibling; s; s = s.previousElementSibling) { const l = s.matches('.prop-field-label') ? s : [...s.querySelectorAll('.prop-field-label')].pop(); if (l) return l.textContent.trim(); } return ''; }, { x: 'rdl-typo-size-number', PANEL }) : '';
+      if (B.no === '46') expect(offLbl, '지디 261223 판 ⓑ 끔 판 옛 부위 라벨 있음(빈 글 = 빨강)').not.toBe('');
       await page.evaluate(() => { window.dstdApply.FAMILY.shape = true; });
       try {
         const on = await snap();
@@ -107,7 +110,7 @@ test.describe('dstd 묶음 shape', () => {
         }, { aHave, PANEL });
         expect(d4.inRest, 'D4 rest 안에 a 칸 0').toEqual([]);
         expect(d4.outStd, 'D4 a 칸 모두 .prop-std 안').toEqual([]);
-        if (B.no === '46') expect(await page.evaluate(({ x, PANEL }) => { const el = document.querySelector(PANEL)?.querySelector('#' + CSS.escape(x)); return { vis: !!el?.offsetParent, lbl: !!el?.closest('[data-std-keep-old]')?.querySelector('.prop-field-label, .prop-label')?.textContent.trim(), rest: !!el?.closest('.prop-std-rest') }; }, { x: 'rdl-typo-size-number', PANEL }), '지디 261223 판 ⓑ 크기 칸 = 옛 부위 라벨과 함께 보임(rest 아님 · 옛 몸 자리)').toEqual({ vis: true, lbl: true, rest: false });
+        if (B.no === '46') expect(await page.evaluate(({ x, PANEL, offLbl }) => { const el = document.querySelector(PANEL)?.querySelector('#' + CSS.escape(x)); const l = [...(el?.closest('[data-std-keep-old]')?.querySelectorAll('.prop-field-label') || [])].find((n) => n.textContent.trim() === offLbl); return { vis: !!el?.offsetParent, lbl: l ? offLbl : null, lblVis: !!l?.offsetParent, rest: !!el?.closest('.prop-std-rest') }; }, { x: 'rdl-typo-size-number', PANEL, offLbl }), '지디 261223 판 ⓑ 크기 칸 = 끔 판 옛 부위 라벨(같은 글·보임)과 함께 보임(rest 아님 · 옛 몸 자리)').toEqual({ vis: true, lbl: offLbl, lblVis: true, rest: false });
 
         /* D5 묶음 데이터 결함(tfix 261223) — Appearance = 앱 .ui-appearance 덩어리째 corners 줄 하나 · 패딩 칸 = indiv-pad 줄(rest 0) */
         const d5 = await page.evaluate(({ pad, PANEL }) => {
