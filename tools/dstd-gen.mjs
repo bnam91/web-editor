@@ -217,6 +217,8 @@ export function write(B, out = OUT) {
     const exc = prune(X.exc);
     for (const [dir, obj] of [['bridge', bridge], ['exceptions', exc]]) {
       const f = path.join(out, 'js', 'dstd', dir, `${n}.js`);
+      // 손 파일(머리가 생성 표지 HEAD 가 아님)은 덮지 않음
+      if (fs.existsSync(f) && !fs.readFileSync(f, 'utf8').startsWith(HEAD)) { console.log(`손 파일 건너뜀 ${path.relative(out, f)}`); continue; }
       fs.mkdirSync(path.dirname(f), { recursive: true });
       fs.writeFileSync(f, HEAD + 'export default ' + JSON.stringify(obj, null, 1) + ';\n');
       files.push(f);
