@@ -41,7 +41,8 @@ const groups = (page) => page.evaluate(() => {
   const groupOf = (el) => {
     if (!el) return undefined;
     let n = el;
-    while (n.parentElement && !n.parentElement.classList.contains('prop-section') && !n.parentElement.classList.contains('prop-sec-body')) n = n.parentElement;
+    while (n.parentElement && !n.parentElement.classList.contains('prop-section') && !n.parentElement.classList.contains('prop-sec-body') && !n.parentElement.classList.contains('prop-std-rest')) n = n.parentElement;   /* ★기대 바뀜(dstd 켬 · 다리 밖 칸 = .prop-std-rest 에 옛 차례 그대로) */
+   
     for (let p = n.previousElementSibling; p; p = p.previousElementSibling) { if (p.classList.contains('prop-field-label')) return p.textContent.trim(); if (p.id === 'sec-fx-row') return p.querySelector('.prop-label')?.textContent.trim(); }   // ★409 ④(0b45e11bf · 현빈 12381 · fill_v1.10) 묶음 머리 = 소제목 줄 → 한 줄 [Effects | 드롭다운]의 라벨
     return null;
   };
