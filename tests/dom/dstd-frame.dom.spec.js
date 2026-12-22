@@ -1,8 +1,9 @@
 /* dstd-frame — frame 묶음 다리(js/dstd/bridge/frame.js byBlock) · 블럭 10(70·71 = 같은 섹션 패널 한 판)
  * 블럭당 시험 하나: D1 끔 = 옛 바이트(패널 html · serializeProject) · 켬 = [data-std-doc] ≥ 1(양성대조)
- *   D2 살아 있음 = 다리로 옮긴 칸에 값 → 블럭 반영(기대값 = 패널 배선 원문의 저장 키) → ⌘Z 되돌림 · 섹션·슬라이드 = 다리 칸이 값 칸 아님 → 옮긴 노드가 같은 id 하나인지만
+ *   D2 살아 있음 = 다리로 옮긴 칸에 값 → 블럭 반영(기대값 = 패널 배선 원문의 저장 키) → window.undo() 되돌림(포커스 남은 ⌘Z = 입력칸 글 되돌림) · 섹션·슬라이드 = 다리 칸이 값 칸 아님 → 옮긴 노드가 같은 id 하나인지만
  *   D3 흐림 = [data-std-dim] 칸마다 컨트롤 disabled · title = 까닭 · 눌러도 저장 바이트 무변 · 열쇠 ⊆ 기대 목록
- *   D4 rest = .prop-std-rest 바로 밑 노드 수 = 조사 json 판정 c 개수(g2~g8 · 다르면 빨강)
+ *   D4 rest = 다리에 놓은 a 칸 id(a 목록 = bridge/frame.js 값) 가 .prop-std-rest 안에 0 · 패널에 있는 것은 모두 .prop-std 안 · c 칸 자리는 안 잼(통과조건 = 원문·카탈로그 main 만)
+ *   template·export 절 = 첫 판 옛 몸(다리·기대 0) · Selection = 판정 ① 대기(기대 0)
  * 블럭 = 넣기 메뉴가 부르는 add 함수 · 깃발 dstdApply.FAMILY.frame = 시험 안에서만 켜고 끝에 끔 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
@@ -10,26 +11,30 @@ const { bootApp } = require('./_root-harness.js');
 const PANEL = '#panel-right .panel-body';
 const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
-/* c = 조사 g*.json 판정 c 개수 · dim = 조사 b·std_missing 칸(그 블럭 패널에 그 절이 있을 때만 그려짐) · d2 = [칸 id, 넣을 값, 저장 키, 기대값] */
+/* a = 다리 값 id · dim = 조사 b·std_missing 칸(그 블럭 패널에 그 절이 있을 때만 그려짐) · d2 = [칸 id, 넣을 값, 저장 키, 기대값] */
 const ROT = ['rotation:0-0', 'rotation:0-1', 'rotation:0-2', 'rotation:0-3'];
+const A_FRAME = ['ss-pos-x', 'ss-pos-y', 'ss-rotate-deg', 'ss-rotate-90', 'ss-flip-h', 'ss-flip-v', 'ss-bg-color', 'ss-fill-color-chips', 'ss-stroke-body', 'ss-radius-num', 'ss-fx-list'];
+const A_SEC = ['sec-bg-color', 'sec-bg-chips'];
 const CASES = [
-  { b: '28', sel: '.frame-block', add: 'addFrameBlock()', c: 5, dim: ['tags-comma:0-0'], d2: ['ss-rotate-deg', '15', 'rotateDeg', '15'] },
-  { b: '39', sel: '.frame-block[data-buzz="1"]', add: 'addBuzzBlock()', c: 1, dim: ['tags-comma:0-0'], d2: ['ss-rotate-deg', '15', 'rotateDeg', '15'] },
-  { b: '48', sel: '.frame-block[data-banner-preset]', add: "addBannerBlock('frame_8')", c: 2, dim: ['tags-comma:0-0'], d2: ['ss-rotate-deg', '15', 'rotateDeg', '15'] },
-  { b: '42', sel: '.slide-block', add: 'addSlideBlock()', c: 5, dim: [...ROT, 'dimensions:end', 'clip-content:0-0', 'indiv-pad:0-0', 'corners:0-0'], live: 'open-anim-btn' },
-  { b: '38', sel: '.modal-block', add: 'addModalBlock()', c: 7, dim: ['dimensions:end', 'indiv-pad:0-0', 'exclude-padding:0-0', 'clip-content:0-0', 'cvar:0-0', 'effects:0-0'], d2: ['mdl-rot-number', '15', 'rotation', '15'] },
-  { b: '47', sel: '.banner02-block', add: 'addBanner02Block()', c: 3, dim: ['alignment:0-0', 'alignment:end', ...ROT, 'text-style:0-0', 'line-height:0-0', 'cvar:0-0'], d2: ['bn2-tx', '40', 'textX', '40'] },
-  { b: '68', sel: '.zoom-block', add: 'addZoomBlock()', c: 2, dim: ['alignment:0-0', 'alignment:end', 'position:0-0', 'position:0-1', 'font:0-0', 'weight-size:0-0', 'text-style:0-0', 'line-height:0-0', 'line-height:0-1', 'cvar:0-0', 'corners:0-0', 'effects:0-0'], d2: ['zm-rot-num', '15', 'rot', '15'] },
-  { b: '70', sel: '.section-block:not([data-thumb])', add: 'addSection()', c: 6, dim: ['exclude-padding:0-0'], live: 'sec-export-format', section: true },
-  { b: '74', sel: '.section-block[data-thumb="youtube"]', add: 'addYoutubeThumbSection()', c: 5, dim: ['exclude-padding:0-0'], live: 'sec-export-format', section: true },
+  { b: '28', sel: '.frame-block', add: 'addFrameBlock()', a: A_FRAME, dim: [], d2: ['ss-rotate-deg', '15', 'rotateDeg', '15'] },
+  { b: '39', sel: '.frame-block[data-buzz="1"]', add: 'addBuzzBlock()', a: A_FRAME, dim: [], d2: ['ss-rotate-deg', '15', 'rotateDeg', '15'] },
+  { b: '48', sel: '.frame-block[data-banner-preset]', add: "addBannerBlock('frame_8')", a: A_FRAME, dim: [], d2: ['ss-rotate-deg', '15', 'rotateDeg', '15'] },
+  { b: '42', sel: '.slide-block', add: 'addSlideBlock()', a: ['sld-x-number', 'sld-y-number', 'sld-fullbleed', 'open-anim-btn'], dim: [...ROT, 'dimensions:end', 'clip-content:0-0', 'indiv-pad:0-0', 'corners:0-0'], live: 'open-anim-btn' },
+  { b: '38', sel: '.modal-block', add: 'addModalBlock()', a: ['mdl-x-number', 'mdl-y-number', 'mdl-rot-number', 'mdl-rot-90', 'mdl-flip-h', 'mdl-flip-v', 'mdl-typo-font-picker', 'mdl-typo-font-weight', 'mdl-typo-size-number', 'mdl-typo-style-group', 'mdl-typo-lh-number', 'mdl-typo-ls-number', 'mdl-text-align-group', 'mdl-bg-color', 'mdl-stroke-body', 'mdl-radius-number'], dim: ['dimensions:end', 'indiv-pad:0-0', 'exclude-padding:0-0', 'clip-content:0-0', 'cvar:0-0', 'effects:0-0'], d2: ['mdl-rot-number', '15', 'rotation', '15'] },
+  { b: '47', sel: '.banner02-block', add: 'addBanner02Block()', a: ['bn2-tx', 'bn2-ty', 'bn2-line-0-typo-font-picker', 'bn2-line-0-typo-font-weight', 'bn2-line-0-typo-size-number', 'bn2-line-0-typo-ls-number', 'bn2-align-group', 'bn2-bg-color', 'bn2-radius-num'], dim: ['alignment:0-0', 'alignment:end', ...ROT, 'text-style:0-0', 'line-height:0-0', 'cvar:0-0'], d2: ['bn2-tx', '40', 'textX', '40'] },
+  { b: '68', sel: '.zoom-block', add: 'addZoomBlock()', a: ['zm-rot-num', 'zm-rot-90', 'zm-flip-h', 'zm-flip-v', 'zm-typo-size-number', 'zm-txa-group', 'zm-fill-color', 'zm-bd-fields'], dim: ['alignment:0-0', 'alignment:end', 'position:0-0', 'position:0-1', 'font:0-0', 'weight-size:0-0', 'text-style:0-0', 'line-height:0-0', 'line-height:0-1', 'cvar:0-0', 'corners:0-0', 'effects:0-0'], d2: ['zm-rot-num', '15', 'rot', '15'] },
+  { b: '70', sel: '.section-block:not([data-thumb])', add: 'addSection()', a: A_SEC, dim: ['exclude-padding:0-0'], live: 'sec-bg-color', section: true },
+  { b: '74', sel: '.section-block[data-thumb="youtube"]', add: 'addYoutubeThumbSection()', a: A_SEC, dim: ['exclude-padding:0-0'], live: 'sec-bg-color', section: true },
 ];
 
 const snap = (page, id, section) => page.evaluate(async ({ id, PANEL, section }) => {
   const b = document.getElementById(id);
-  if (section) await window.showSectionProperties(b); else window.openPanelForBlock(b);
+  const warn = console.warn, warns = [];
+  console.warn = (...a) => { warns.push(a.map((x) => (x && x.stack) || String(x)).join(' ')); warn.apply(console, a); };
+  try { if (section) await window.showSectionProperties(b); else window.openPanelForBlock(b); } finally { console.warn = warn; }
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   const p = document.querySelector(PANEL);
-  return { html: p.innerHTML, std: p.querySelectorAll('[data-std-doc]').length, proj: JSON.stringify(window.serializeProject()) };
+  return { html: p.innerHTML, std: p.querySelectorAll('[data-std-doc]').length, proj: JSON.stringify(window.serializeProject()), warns };
 }, { id, PANEL, section });
 
 test.describe('dstd frame 묶음 다리', () => {
@@ -57,12 +62,18 @@ test.describe('dstd frame 묶음 다리', () => {
         expect(on.proj, 'D1 저장 바이트 같음').toBe(off.proj);
         await page.evaluate(() => { window.dstdApply.FAMILY.frame = true; });
         const ctl = await snap(page, id, C.section);
-        expect(ctl.std, 'D1 양성대조 켬 = [data-std-doc] ≥ 1').toBeGreaterThanOrEqual(1);
+        expect(ctl.std, `D1 양성대조 켬 = [data-std-doc] ≥ 1 · warn: ${ctl.warns.join(' | ')}`).toBeGreaterThanOrEqual(1);
         expect(ctl.proj, 'D1 켬도 저장 바이트 같음').toBe(on.proj);
 
         /* D4 */
-        const rest = await page.evaluate((PANEL) => document.querySelectorAll(`${PANEL} .prop-std-rest > *`).length, PANEL);
-        expect(rest, `D4 rest = 조사 판정 c ${C.c}`).toBe(C.c);
+        const d4 = await page.evaluate(({ PANEL, a }) => {
+          const p = document.querySelector(PANEL), inRest = [], outStd = [];
+          for (const id of a) { const n = p.querySelector('#' + CSS.escape(id)); if (!n) continue;
+            if (n.closest('.prop-std-rest')) inRest.push(id); else if (!n.closest('.prop-std')) outStd.push(id); }
+          return { inRest, outStd };
+        }, { PANEL, a: C.a });
+        expect(d4.inRest, 'D4 rest 안에 다리 a 칸 0').toEqual([]);
+        expect(d4.outStd, 'D4 다리 a 칸 = 모두 .prop-std 안').toEqual([]);
 
         /* D3 */
         const d3 = await page.evaluate(async (PANEL) => {
@@ -81,7 +92,7 @@ test.describe('dstd frame 묶음 다리', () => {
         }, PANEL);
         expect(d3.bad, 'D3 흐림 칸 = disabled + title 까닭').toEqual([]);
         expect(d3.same, 'D3 눌러도 블럭 무변').toBe(true);
-        expect(d3.keys.length, 'D3 흐림 칸 ≥ 1').toBeGreaterThanOrEqual(1);
+        if (C.dim.length) expect(d3.keys.length, 'D3 흐림 칸 ≥ 1').toBeGreaterThanOrEqual(1);
         expect(d3.keys.filter((k) => !C.dim.includes(k)), 'D3 흐림 열쇠 ⊆ 조사 b·std_missing').toEqual([]);
 
         /* D2 */
@@ -98,11 +109,10 @@ test.describe('dstd frame 묶음 다리', () => {
           }, { PANEL, nid, val, key, id });
           expect(r.moved, `D2 ${nid} = 표준 틀 안`).toBe(true);
           expect(r.now, `D2 ${nid} → dataset.${key}`).toBe(want);
-          await page.evaluate(() => document.activeElement?.blur?.());
-          await page.keyboard.press('Meta+z');
+          await page.evaluate(() => { document.activeElement?.blur?.(); window.undo(); });
           await settle(page);
           const back = await page.evaluate(({ id, key }) => document.getElementById(id)?.dataset[key], { id, key });
-          expect(back, 'D2 ⌘Z 되돌림').toBe(r.was);
+          expect(back, 'D2 되돌림(window.undo · 입력칸 포커스 뺀 뒤)').toBe(r.was);
         } else {
           const n = await page.evaluate(({ PANEL, live }) => ({ one: document.querySelectorAll(`#${live}`).length, inStd: !!document.querySelector(`${PANEL} [data-std-doc] .prop-std #${live}`) }), { PANEL, live: C.live });
           expect(n, `D2 ${C.live} = 같은 id 하나가 표준 틀 안`).toEqual({ one: 1, inStd: true });
