@@ -3,7 +3,7 @@
  * D1 끔 = dstdApply 지운 판과 패널 html·serializeProject 같음 · 켬(FAMILY.asset) = [data-std-doc] ≥ 1 (양성대조) · 끝에 끔
  * D2 산 칸 = 숫자 칸에 값(입력 이벤트 input+change · position-std PS4 setNum 꼴) → 블럭 저장 키(prop-asset·mockup·icon-circle·iconify = dataset.rotation · prop-vector = dataset.rotateDeg · 67 Position 절 없음 = Size W grad-width-num → dataset.gradWidth)
  *    → blur 뒤 Meta+z = 처음 값(되돌리기는 블럭 DOM 을 새로 그림 → id 로 다시 집음 · 1차 빨강 «undo = 처음 값 30» 의 뿌리 = 옛 노드를 읽음)
- * D3 흐림 = 다리 표 dim 열쇠마다 [data-std-dim] 칸 · 칸 안 컨트롤 disabled · title = 까닭 · 눌러도 블럭 outerHTML 같음
+ * D3 흐림 = 다리 표 dim 열쇠마다 [data-std-dim] 칸 · 칸 안 컨트롤 disabled(글·숫자 칸 = readOnly · 바탕 #176 꼴) + aria-disabled · title = 까닭 · 눌러도 블럭 outerHTML 같음
  * D4 자리(2차 · 지디 «통과조건은 원문·카탈로그 main 에서만») = 다리에 놓은 a 칸 id 가 .prop-std-rest 안에 0 · 모두 .prop-std 안 · c 칸은 rest 든 아니든 셈 안 함
  *    template·export 절 = 첫 판 옛 몸(계약 v2.1 F) → 기대 0 · 앱에 그 절이 없거나 줄을 skip 한 열쇠·dim 열쇠의 빈 칸은 셈 밖 */
 const { test, expect } = require('@playwright/test');
@@ -85,7 +85,7 @@ for (const [nn, add, cls, numId, key, val] of CASES) {
           const [rid, k] = key.split(':');
           const slot = [...sec.querySelectorAll(`[data-rid="${rid}"] .slot[data-k]`)].find((s) => s.dataset.k.split(':').pop() === k);
           const ctrls = slot ? [...slot.querySelectorAll('input,select,button,textarea')] : [];
-          dims.push({ key: `${K} ${key}`, has: !!slot, dim: slot?.dataset.stdDim === why, off: ctrls.every((c) => c.disabled && c.title === why) });
+          dims.push({ key: `${K} ${key}`, has: !!slot, dim: slot?.dataset.stdDim === why, off: ctrls.every((c) => (c.disabled || c.readOnly) && c.getAttribute('aria-disabled') === 'true' && c.title === why) });
         }
         const DOC_OF = { size: 'layout', padding: 'layout' }, SKIP = new Set(['template', 'export']);
         const pre = ent?.p ?? BR.p ?? '', bad = [];

@@ -5,6 +5,7 @@
  * 절 key = 앱 data-sec(sec) · exc 열쇠 = 문서 절(size·padding → layout · apply DOC_OF)
  * 모듈 줄(stroke-sides·corners·indiv-pad·effects) 못 받음 = skip '<rid>'(apply 가 줄 통째 dim 을 안 받음 · 까닭은 note)
  * 판정 대기(현빈 답 전 · 추천값) = note 에 «판정 대기 · 추천»
+ * 3차: effects 줄 = 효과 고르개 #<p>-fx-add(새 블럭엔 #<p>-fx-list 없음 · 고르개+목록 감싼 상자는 공용 fxSectionParts 에 없음 → 목록은 rest)
  * v2.1(2차): exc size·padding → layout 한 열쇠 · template 다리 걷음 · Selection 색(판정 ① 대기) = Component 탭(special) 색 칸은 다리 안 걸고 그대로 — 이 묶음 special 에 색 칸 없음 */
 
 const WHY = {
@@ -36,7 +37,7 @@ const ASSET_SEC = {
   fill: { 'color:0-0': 'asset-bg-hex' },
   stroke: { 'stroke-sides': 'asset-stroke-controls' },
   appearance: { corners: 'asset-r-number' },
-  effects: { effects: 'asset-fx-list' },
+  effects: { effects: 'asset-fx-add' },
   gif: { 'create-gif:0-0': 'open-anim-btn' },
 };
 const ASSET_EXC = {
@@ -92,7 +93,7 @@ export default {
         position: pos('vb', { rot: 'vb-rotate-deg', r90: 'vb-rotate-90' }),
         fill: { 'color:0-0': 'vb-hex' },
         size: { 'dimensions:0-0': 'vb-w', 'dimensions:0-1': 'vb-h' },
-        effects: { effects: 'vb-fx-list' },
+        effects: { effects: 'vb-fx-add' },
       },
       exc: {
         position: posX(),
