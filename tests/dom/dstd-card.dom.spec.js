@@ -1,46 +1,44 @@
 /* dstd-card — card 묶음 다리(js/dstd/bridge/card.js · exceptions/card.js) 블럭 열둘 · 꼴 = dstd-base.dom.spec.js
  * 블럭마다 시험 하나: D1 끔 = 옛 바이트(패널 html · serializeProject) · 켬 = [data-std-doc] ≥ 1
- *   D2 판정 a 칸(절마다 하나) 값 넣기 → 블럭 키(원문 기대값) → ⌘Z 로 옛 값 · D3 dim 칸 = 까닭 · 칸 disabled · 눌러도 블럭 무변
- *   D4 rest = 조사 json(g1~g8) 판정 c 칸 수 — 보이는 c 칸은 모두 .prop-std-rest 안 · 수 다르면 빨강(soft)
+ *   D2 판정 a 칸(절마다 하나) 값 넣기 → 블럭 키(원문 기대값) → blur + window.undo() 로 옛 값 · D3 dim 칸 = 까닭 · 칸 disabled · 눌러도 블럭 무변
+ *   D4 = 이 블럭 다리에 놓은 a 칸 id 가 .prop-std-rest 안에 0 · 보이는 a 칸은 모두 .prop-std 안 (c 칸 자리는 안 봄 · 첫 판 = 지금 자리)
+ *   Selection 색(판정 ① 대기) · template·export 절(첫 판 옛 몸) = 기대 없음
  * 넣기 = 넣기 메뉴가 부르는 add 함수(쿠폰·QA 는 메뉴가 숨어 함수만) · FAMILY.card 는 시험 안에서만 켬 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const fs = require('fs');
+const path = require('path');
+/* 다리 파일 = 앱 ESM · 머리 주석 떼고 객체만 읽음 */
+const BR = new Function(`return ${fs.readFileSync(path.join(__dirname, '../../js/dstd/bridge/card.js'), 'utf8').replace(/^[\s\S]*?export default/, '')}`)();
 
 const PANEL = '#panel-right .panel-body';
-const UNDO = process.platform === 'darwin' ? 'Meta+z' : 'Control+z';
 const RED = /ff0000|255,\s*0,\s*0/i;
 const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
 /* D2 꼴: pos = IAL 켜고 X 37 → posEl dataset.offsetX · op = 불투명도 40 · num/color = [절, 칸 id, 값, 블럭 dataset 키, 기대] · add = 칠이 없으면 먼저 누를 머리 ＋
- * c = 조사 json 판정 c 칸(칸마다 선택자 하나 · 둘 이상 id = 쉼표) — 근거 = docs/dstd g1~g8.json(판정 대기 ① 로 다리 놓은 Selection c 는 뺌) */
+ */
 const POS = { pos: true }, OP = { op: true };
 const B = [
-  { blk: '41', cls: 'cert-block', p: 'crt', add: () => window.addCertBlock(), d2: [POS, OP],
-    c: ['#crt-sheetw-number', '#crt-sheeth-number', '#crt-gapx-number,#crt-gapy-number', '#crt-overlap', '#crt-jitter-number,#crt-reshuffle', '#crt-fx-target', '#crt-fx-rot-number,#crt-fx-tilt-number'] },
-  { blk: '49', cls: 'infocard-block', p: 'ifc', add: () => { const b = window.addInfoCardBlock(); delete b.dataset.variant; return b; },
-    d2: [POS, OP, { num: ['typography', 'ifc-typo-size-number', '120', 'numSize', '120'] }, { color: ['fill', 'ifc-bg', 'bg'], add: 'ifc-fill-add' }, { color: ['selection', 'ifc-text', 'textColor'] }], c: [] },
-  { blk: '50', cls: 'innercard-block', p: 'icd', add: () => window.addInnerCardBlock(), d2: [POS, OP, { color: ['fill', 'icd-bg', 'bg'], add: 'icd-fill-add' }], c: [] },
+  { blk: '41', cls: 'cert-block', p: 'crt', add: () => window.addCertBlock(), d2: [POS, OP] },
+  { blk: '49', cls: 'infocard-block', p: 'ifc', add: () => { const b = window.addInfoCardBlock().block; delete b.dataset.variant; return b; },
+    d2: [POS, OP, { num: ['typography', 'ifc-typo-size-number', '120', 'numSize', '120'] }, { color: ['fill', 'ifc-bg', 'bg'], add: 'ifc-fill-add' }] },
+  { blk: '50', cls: 'innercard-block', p: 'icd', add: () => window.addInnerCardBlock(), d2: [POS, OP, { color: ['fill', 'icd-bg', 'bg'], add: 'icd-fill-add' }] },
   { blk: '35', cls: 'step-block', p: 'stb', add: () => window.addStepBlock(),
-    d2: [POS, OP, { num: ['typography', 'stb-title-size-number', '40', 'titleSize', '40'] }, { color: ['selection', 'stb-title-color', 'titleColor'] }],
-    c: ['#stb-num-size-number', '#stb-gap-number', '#stb-badge-gap-number', '#stb-connector', '#stb-connector-style-select', '#stb-desc-size-number'] },
+    d2: [POS, OP, { num: ['typography', 'stb-title-size-number', '40', 'titleSize', '40'] }] },
   { blk: '43', cls: 'comparison-block', p: 'cmp', add: () => window.addComparisonBlock(),
-    d2: [POS, OP, { num: ['typography', 'cmp-tfont-size-number', '30', 'titleFont', '30'] }],
-    c: ['#cmp-ovl-num', '#cmp-rowh-num', '#cmp-rowgap-num', '#cmp-imgbg-color,#cmp-imgbg-color-clear', '#cmp-cell-redact-slider'] },
+    d2: [POS, OP, { num: ['typography', 'cmp-tfont-size-number', '30', 'titleFont', '30'] }] },
   { blk: '51', cls: 'infocard-block', p: 'ifc', add: () => window.addInfoCardBlock({ variant: 'price' }),
-    d2: [POS, OP, { color: ['fill', 'ifc-bg', 'bg'], add: 'ifc-fill-add' }, { color: ['selection', 'ifc-accent', 'accentColor'] }], c: [] },
+    d2: [POS, OP, { color: ['fill', 'ifc-bg', 'bg'], add: 'ifc-fill-add' }] },
   { blk: '36', cls: 'chat-block', p: 'chb', add: () => window.addChatBlock(),
-    d2: [POS, OP, { num: ['typography', 'chb-typo-size-number', '22', 'fontSize', '22'] }, { color: ['fill', 'chb-bg-left', 'bgLeft'] }, { color: ['selection', 'chb-color-left', 'colorLeft'] }],
-    c: ['#chb-bubble-maxw-val', '#chb-tail-val', '#chb-profile-size-num', '#chb-gap', '#chb-profile-gap-num', '#chb-profile-y-num'] },
+    d2: [POS, OP, { num: ['typography', 'chb-typo-size-number', '22', 'fontSize', '22'] }, { color: ['fill', 'chb-bg-left', 'bgLeft'] }] },
   { blk: '52', cls: 'infocard-block', p: 'ifc', add: () => window.addInfoCardBlock({ variant: 'review' }),
-    d2: [POS, OP, { color: ['fill', 'ifc-bg', 'bg'], add: 'ifc-fill-add' }, { color: ['selection', 'ifc-sub', 'subColor'] }], c: [] },
+    d2: [POS, OP, { color: ['fill', 'ifc-bg', 'bg'], add: 'ifc-fill-add' }] },
   { blk: '53', cls: 'infocard-block', p: 'ifc', add: () => window.addInfoCardBlock({ variant: 'countup' }),
-    d2: [POS, OP, { num: ['typography', 'ifc-typo-size-number', '150', 'numSize', '150'] }, { color: ['selection', 'ifc-text', 'textColor'] }], c: ['#ifc-rot-slide'] },
-  { blk: '54', cls: 'qa-block', p: 'qa', add: () => window.addQABlock(), d2: [POS], c: [] },
+    d2: [POS, OP, { num: ['typography', 'ifc-typo-size-number', '150', 'numSize', '150'] }] },
+  { blk: '54', cls: 'qa-block', p: 'qa', add: () => window.addQABlock(), d2: [POS] },
   { blk: '31', cls: 'canvas-block', p: 'cvb', add: () => window.addCanvasBlock(),
-    d2: [POS, OP, { num: ['typography', 'cvb-title-number', '33', 'titleSize', '33'] }],
-    c: ['#cvb-img-ratio', '#cvb-icon-size-number', '#cvb-grid', '#cvb-imgbg-toggle,#cvb-imgbg-color', '#cvb-label-mode-group', '#cvb-label-pos-group', '#cvb-overlay-h-number,#cvb-overlay-w-number', '#cvb-tvoffset-number', '#cvb-gap-number',
-      '#cvb-desc-number', '.cvb-grad-preset', '#cvb-grad-op-number,#cvb-grad-op-slider', '#cvb-grad-stop-number,#cvb-grad-stop-slider', '[id^="cvb-icon-color"],[id^="cvb-icon-bg"]'] },
-  { blk: '40', cls: 'coupon-block', p: 'cpn', add: () => window.addCouponBlock(), d2: [POS, OP, { color: ['fill', 'cpn-body', 'bodyCol'], add: 'cpn-fill-add' }], c: [] },
+    d2: [POS, OP, { num: ['typography', 'cvb-title-number', '33', 'titleSize', '33'] }] },
+  { blk: '40', cls: 'coupon-block', p: 'cpn', add: () => window.addCouponBlock(), d2: [POS, OP, { color: ['fill', 'cpn-body', 'bodyCol'], add: 'cpn-fill-add' }] },
 ];
 
 const snap = (page, id) => page.evaluate(({ id, PANEL }) => {
@@ -49,7 +47,8 @@ const snap = (page, id) => page.evaluate(({ id, PANEL }) => {
   return { html: p.innerHTML, std: p.querySelectorAll('[data-std-doc]').length, proj: JSON.stringify(window.serializeProject()) };
 }, { id, PANEL });
 const reopen = (page, id) => page.evaluate((id) => { window.openPanelForBlock(document.getElementById(id)); }, id);
-const undo = async (page) => { await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press(UNDO); await settle(page); };
+/* 꼴 = c8-layout-std.dom.spec.js — 포커스가 칸에 남으면 ⌘Z 가 입력칸 글 되돌리기로 감 */
+const undo = async (page) => { await page.evaluate(() => { document.activeElement?.blur?.(); window.undo(); }); await settle(page); };
 /* 칸이 표준 틀 안(다리)인지 · 옛 자리(rest)가 아닌지 */
 const inStd = (page, sel) => page.evaluate((sel) => { const n = document.querySelector(sel); return !!(n && n.closest('[data-std-doc] .prop-std') && !n.closest('.prop-std-rest')); }, sel);
 const setVal = (page, sel, v) => page.evaluate(({ sel, v }) => { const n = document.querySelector(sel); n.value = v; n.dispatchEvent(new Event('input', { bubbles: true })); n.dispatchEvent(new Event('change', { bubbles: true })); }, { sel, v });
@@ -132,11 +131,20 @@ test.describe('dstd card 묶음', () => {
           expect(await page.evaluate((id) => document.getElementById(id).outerHTML, id), `${d.k} 눌러도 블럭 무변`).toBe(b0);
         }
 
-        /* D4 */
+        /* D4 — 다리에 놓은 a 칸 id(이 블럭 byBlock + 묶음 공통 · skip * 절·template·export 뺌) */
         await reopen(page, id);
-        const r = await page.evaluate(({ PANEL, c }) => c.map((sel) => { const n = document.querySelector(PANEL).querySelector(sel); return n ? (n.closest('.prop-std-rest') ? 'rest' : 'out') : 'none'; }), { PANEL, c: T.c });
-        T.c.forEach((sel, i) => { if (r[i] !== 'none') expect(r[i], `c 칸 ${sel} = rest`).toBe('rest'); });
-        expect.soft(r.filter((x) => x === 'rest').length, `rest 안 c 칸 수 = 조사 json c ${T.c.length}`).toBe(T.c.length);
+        const r = await page.evaluate(({ PANEL, BR, id }) => {
+          const b = document.getElementById(id), P = document.querySelector(PANEL);
+          const ent = BR.byBlock.find((e) => b.matches(e.sel)) || {}, p = ent.p ?? BR.p;
+          const ids = [];
+          for (const src of [BR.sec || {}, ent.sec || {}]) for (const [K, m] of Object.entries(src)) {
+            if (['template', 'export'].includes(K) || ent.exc?.[K]?.skip?.includes('*')) continue;
+            for (const v of Object.values(m)) ids.push(v.replace('{p}', p));
+          }
+          return ids.map((q) => { const n = /^[.\[]/.test(q) ? P.querySelector(q) : P.querySelector('#' + CSS.escape(q)); return [q, !n ? 'none' : n.closest('.prop-std-rest') ? 'rest' : n.closest('.prop-std') ? 'std' : 'out']; });
+        }, { PANEL, BR, id });
+        for (const [q, w] of r) if (w !== 'none') expect(w, `a 칸 ${q} = .prop-std 안(rest 아님)`).toBe('std');
+        expect(r.some(([, w]) => w === 'std'), 'a 칸 ≥ 1 이 .prop-std 안').toBe(true);
       } finally {
         await page.evaluate(() => { window.dstdApply.FAMILY.card = false; });
       }

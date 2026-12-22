@@ -1,5 +1,6 @@
 /* card 묶음 다리(계약 v2 · 손으로 씀 · 근거 = 카탈로그 docs/dstd g1~g8.json 판정 a) — 꼴 = js/dstd/bridge.js 머리말
- * 묶음 공통 sec = 열두 블럭 모두 같은 것만({p} = 블럭 접두어): 정렬 줄 · X/Y · Appearance 통째 · Template 폼 칸
+ * 묶음 공통 sec = 열두 블럭 모두 같은 것만({p} = 블럭 접두어): 정렬 줄 · X/Y · Appearance 통째 · template·export 절 = 계약 v2.1 첫 판 옛 몸(다리 없음)
+ * Selection 색 = 판정 ① 대기 — 깃발 f6 켬이면 이미 Component(special)에 있어 다리 없이 그대로 · selection skip *
  * 정렬 줄(<p>-align-row) · Appearance 통째(<p>-app-box) · 칠 통째(<p>-fill-box) · 색 칸(<id>-field) = 이 묶음 패널 파일이 단 id
  * 49(인포카드)와 53(카운트업)은 앱에서 같은 블럭(infocard countup) — 53 이 앞이라 49 줄은 variant 없는 옛 블럭만 받음 */
 export default {
@@ -11,37 +12,28 @@ export default {
       'position:0-1': '{p}-y-number',
     },
     appearance: { corners: '{p}-app-box' },
-    template: {
-      'template-name:0-0': 'blk-tpl-name',
-      folder: 'blk-tpl-folder',
-      'tags-comma:0-0': 'blk-tpl-tags',
-      'save:0-0': 'blk-tpl-save',
-    },
   },
   byBlock: [
     { sel: '.infocard-block[data-variant="price"]', p: 'ifc', blk: '51',
       sec: {
         fill: { 'color:0-0': 'ifc-fill-box' },
-        selection: { 'accent:0-0': 'ifc-accent-field', 'text-color:0-0': 'ifc-text-field', 'secondary:0-0': 'ifc-sub-field' },
       },
       exc: {
         fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요' } },
-        layout: { skip: ['*'] }, typography: { skip: ['*'] }, effects: { skip: ['*'] },
+        layout: { skip: ['*'] }, typography: { skip: ['*'] }, effects: { skip: ['*'] }, selection: { skip: ['*'] },
       } },
     { sel: '.infocard-block[data-variant="review"]', p: 'ifc', blk: '52',
       sec: {
         fill: { 'color:0-0': 'ifc-fill-box' },
-        selection: { 'accent:0-0': 'ifc-accent-field', 'text-color:0-0': 'ifc-text-field', 'secondary:0-0': 'ifc-sub-field' },
       },
       exc: {
         fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요' } },
-        layout: { skip: ['*'] }, typography: { skip: ['*'] }, effects: { skip: ['*'] },
+        layout: { skip: ['*'] }, typography: { skip: ['*'] }, effects: { skip: ['*'] }, selection: { skip: ['*'] },
       } },
     { sel: '.infocard-block[data-variant="countup"]', p: 'ifc', blk: '53',
       sec: {
         typography: { 'weight-size:0-1': 'ifc-typo-size-number' },
         fill: { 'color:0-0': 'ifc-fill-box' },
-        selection: { 'accent:0-0': 'ifc-accent-field', 'text-color:0-0': 'ifc-text-field', 'secondary:0-0': 'ifc-sub-field' },
       },
       exc: {
         typography: { dim: {
@@ -53,14 +45,12 @@ export default {
           'text-alignment:0-0': '숫자 크기만 받아요 — 그리개가 numSize 하나만 읽어요',
         } },
         fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요' } },
-        selection: { dim: { 'accent:0-0': '가격·리뷰 꼴에서만 써요' } },
-        layout: { skip: ['*'] }, effects: { skip: ['*'] },
+        layout: { skip: ['*'] }, effects: { skip: ['*'] }, selection: { skip: ['*'] },
       } },
     { sel: '.infocard-block', p: 'ifc', blk: '49',
       sec: {
         typography: { 'weight-size:0-1': 'ifc-typo-size-number' },
         fill: { 'color:0-0': 'ifc-fill-box' },
-        selection: { 'accent:0-0': 'ifc-accent-field', 'text-color:0-0': 'ifc-text-field', 'secondary:0-0': 'ifc-sub-field' },
       },
       exc: {
         typography: { dim: {
@@ -72,8 +62,7 @@ export default {
           'text-alignment:0-0': '숫자 크기만 받아요 — 그리개가 numSize 하나만 읽어요',
         } },
         fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요' } },
-        selection: { dim: { 'accent:0-0': '가격·리뷰 꼴에서만 써요' } },
-        layout: { skip: ['*'] }, effects: { skip: ['*'] },
+        layout: { skip: ['*'] }, effects: { skip: ['*'] }, selection: { skip: ['*'] },
       } },
     { sel: '.cert-block', p: 'crt', blk: '41',
       sec: {},
@@ -99,7 +88,6 @@ export default {
       sec: {
         typography: { 'weight-size:0-1': 'stb-title-size-number' },
         fill: { 'color:0-0': 'stb-card-bg-row' },
-        selection: { 'accent:0-0': 'stb-num-color-field', 'text-color:0-0': 'stb-title-color-field', 'secondary:0-0': 'stb-desc-color-field' },
       },
       exc: {
         layout: { dim: {
@@ -118,7 +106,7 @@ export default {
           'text-alignment:0-0': '크기만 받아요 — 그리개가 titleSize 하나만 읽어요',
         } },
         fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요' } },
-        effects: { skip: ['*'] },
+        effects: { skip: ['*'] }, selection: { skip: ['*'] },
       } },
     { sel: '.comparison-block', p: 'cmp', blk: '43',
       sec: { typography: { 'weight-size:0-1': 'cmp-tfont-size-number' } },
@@ -149,7 +137,6 @@ export default {
       sec: {
         typography: { 'weight-size:0-1': 'chb-typo-size-number' },
         fill: { 'color:0-0': 'chb-fill-box' },
-        selection: { 'text-color:0-0': 'chb-color-left-field', 'secondary:0-0': 'chb-color-right-field' },
       },
       exc: {
         layout: { dim: {
@@ -167,8 +154,7 @@ export default {
           'text-alignment:0-0': '글자 크기만 받아요 — 그리개가 fontSize 하나만 읽어요',
         } },
         fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요' } },
-        selection: { dim: { 'accent:0-0': '이 블럭은 이 칸을 받지 않아요' } },
-        effects: { skip: ['*'] },
+        effects: { skip: ['*'] }, selection: { skip: ['*'] },
       } },
     { sel: '.qa-block', p: 'qa', blk: '54',
       sec: {},
@@ -180,7 +166,6 @@ export default {
       sec: {
         typography: { 'font:0-0': 'cvb-title-font-picker', 'weight-size:0-0': 'cvb-title-font-weight', 'weight-size:0-1': 'cvb-title-number' },
         fill: { 'color:0-0': 'cvb-text-area-controls' },
-        selection: { 'accent:0-0': 'cvb-title-color-field', 'text-color:0-0': 'cvb-desc-color-field' },
       },
       exc: {
         layout: { dim: {
@@ -193,8 +178,7 @@ export default {
           'line-height:0-1': '그리개가 제목 글꼴·굵기·크기만 읽어요',
         } },
         fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요' } },
-        selection: { dim: { 'secondary:0-0': '이 블럭은 이 칸을 받지 않아요' } },
-        effects: { skip: ['*'] },
+        effects: { skip: ['*'] }, selection: { skip: ['*'] },
       } },
     { sel: '.coupon-block', p: 'cpn', blk: '40',
       sec: { fill: { 'color:0-0': 'cpn-fill-box' } },
