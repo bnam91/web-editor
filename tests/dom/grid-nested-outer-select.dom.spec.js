@@ -9,6 +9,7 @@
  * 실행: tests/dom/playwright.dom.config.js grid-nested-outer-select */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+require('./_ng-admin.js');   // 0916 옛 그리드 문(현빈 261222) = 툴바 Grid·addGridBlock 관리자만 — 장면 차림만 «관리자로»(단언 무변)
 const { rpTabFor } = require('./_comp-tab.js');   // 0.9.14 ② 탭 이사(e02ef0d47) — 줄 꾸미기·중첩 칸 = Component Content · 칸 보이기·잼 전에 그 탭
 
 const COND_MS = 15000;

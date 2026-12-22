@@ -86,7 +86,7 @@ async function loadGrid(src = RAW) {
   const alias = path.join(os.tmpdir(), `grid-ic-${tag}.mjs`);
   fs.writeFileSync(alias, src);
   globalThis.document = makeFakeDom();
-  globalThis.window = {};
+  globalThis.window = { animGifVisible: () => true };   // 0916 옛 그리드 문(현빈 261222) = 관리자만 — 장면 차림만 «관리자로»(단언 무변)
   const mod = await import(pathToFileURL(alias).href);
   fs.unlinkSync(alias); fs.unlinkSync(gcrAlias); fs.unlinkSync(srtAlias);
   return mod;
@@ -595,6 +595,7 @@ function withSection(fn) {
   globalThis.window = {
     getSelectedSection: () => ({ dummy: 1 }), pushHistory() {}, buildLayerPanel() {},
     selectBlock() {}, triggerAutoSave() {}, showNoSelectionHint() {},
+    animGifVisible: () => true,   // 0916 옛 그리드 문(현빈 261222) = 관리자만 — 장면 차림만 «관리자로»(단언 무변)
   };
   try { return fn(); } finally { globalThis.window = saved; }
 }

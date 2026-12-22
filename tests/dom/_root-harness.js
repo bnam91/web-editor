@@ -81,6 +81,16 @@ async function bootApp(page, opts) {
      ⇒ 「한 환경에서만 참인 검사」. 실앱과 같은 꼴로 던지게 해 그 거짓 초록을 없앤다.
      (alert·confirm 은 Electron 에서도 동기 대화창으로 «동작»하므로 그대로 둔다 — Playwright 가 alert=확인·confirm=취소로 닫는다.) */
   await page.addInitScript(() => { window.prompt = () => { throw new Error('prompt() is not supported.'); }; });
+  /* 0916 옛 그리드 문(현빈 261222 · 지디 판 «좁게»): 앱은 맨 addGridBlock() 을 관리자만 받고 via 'infographic'·'mcp'·'script' 는 누구나 받는다.
+     시험이 맨 addGridBlock/addDuoBlock(같은 함수) 을 부르면 «스크립트 길»(via:'script' · 앱이 이미 허락하는 길)로 얹는다 — via 없을 때만 · 넘긴 via 는 그대로.
+     관리자 통째 켬 ⛔(관리자 전용 패널·GIF 도 같이 바뀜). 일반계정 막힘을 재는 시험 = bootApp(page, { gridVia: false }) 한 줄로 끔. */
+  if (!(opts && opts.gridVia === false)) await page.addInitScript(() => {
+    for (const k of ['addGridBlock', 'addDuoBlock']) {
+      let v;
+      Object.defineProperty(window, k, { configurable: true, get: () => v,
+        set: (f) => { v = typeof f !== 'function' ? f : function (o) { return f.call(this, o && o.via !== undefined ? o : { ...(o || {}), via: 'script' }); }; } });
+    }
+  });
   await page.route(`${ORIGIN}/**`, async (r) => {
     const u = new URL(r.request().url());
     const f = path.join(ROOT, decodeURIComponent(u.pathname));

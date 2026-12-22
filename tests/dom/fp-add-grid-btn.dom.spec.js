@@ -4,6 +4,7 @@
  * ★양성대조: 단추를 지우면 T0·T1 빨강 · 메뉴 항목을 되살리면 T0 빨강. */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+require('./_ng-admin.js');   // 0916 옛 그리드 문(현빈 261222) = 툴바 Grid·addGridBlock 관리자만 — 장면 차림만 «관리자로»(단언 무변)
 
 test('T0 프레임 옆 같은 크기 Grid 단추 · 메뉴 Grid 없음', async ({ page }) => {
   await bootApp(page);
