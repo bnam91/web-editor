@@ -1,4 +1,4 @@
-/* 생성 = tools/dstd-gen.mjs(조사 g1~g8.json) · 손으로 고치지 마 · 꼴 = js/dstd/bridge.js · exceptions.js 머리말 */
+/* 묶음 chart 덮개 — 첫 판 = tools/dstd-gen.mjs · 공통 dim 뺌(블럭마다 다름 → bridge/chart.js byBlock.exc) · rest·notes = 기록만 */
 export default {
  "position": {
   "rest": [
@@ -59,11 +59,7 @@ export default {
     "src": "js/props/_position-section.js:41",
     "keep": "표준 꼴은 흐림+까닭으로(조커 56 꼴)"
    }
-  ],
-  "dim": {
-   "head:end-0": "이 블럭은 이 칸을 받지 않아요",
-   "alignment:end": "이 블럭은 이 칸을 받지 않아요"
-  }
+  ]
  },
  "layout": {
   "rest": [
@@ -204,9 +200,6 @@ export default {
     "keep": "표준 Fill(블럭 칠) 뜻과 다름 — 판정 필요"
    }
   ],
-  "dim": {
-   "head:end-0": "이 블럭은 이 칸을 받지 않아요"
-  },
   "rest": [
    "grb-bar",
    "격자 색",
@@ -444,11 +437,7 @@ export default {
   ],
   "rest": [
    "grb-pct-size-number"
-  ],
-  "dim": {
-   "head:end-0": "이 블럭은 이 칸을 받지 않아요",
-   "head:end-1": "이 블럭은 이 칸을 받지 않아요"
-  }
+  ]
  },
  "selection": {
   "rest": [

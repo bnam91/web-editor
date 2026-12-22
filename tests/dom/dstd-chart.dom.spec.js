@@ -1,0 +1,86 @@
+/* dstd-chart — 묶음 chart(29 그리드 · 37 인포그래픽 · 30 표 · 55 듀오 · 32 그래프) 다리 · 덮개(js/dstd/bridge/chart.js byBlock)
+ * 블럭당 시험 하나: 넣기 메뉴가 부르는 add 함수로 새로 넣음 → FAMILY.chart 켬/끔
+ * D1 끔 = dstdApply 지운 판과 패널 html·serializeProject 같음 · 켬 = [data-std-doc] ≥ 1(양성대조)
+ * D2 살아 있음 = 판정 a 칸 값 넣기 → 블럭 반영(원문 배선 기준 기대값) → ⌘Z 로 되돌아옴
+ * D3 흐림 = [data-std-dim] 칸 ≥ 1 · 칸 안 컨트롤 disabled · title = 까닭 · 눌러도 블럭 outerHTML 무변
+ * D4 rest = .prop-std-rest 바로 아래 노드 수 = 조사 json 판정 c 개수(g5 29=7 · 37=8 · g6 30=2 · g7 55=8 · g8 32=10)
+ * 기대값 근거: grd-width-number change → updateGridBlock width → data-grid-width(prop-grid.js _grdWireWidth)
+ *   tbl-size-number change → data-font-size(prop-table.js applySize) · grb-label-size-number change → data-label-size(prop-graph.js applyLabelSize) */
+const { test, expect } = require('@playwright/test');
+const { bootApp } = require('./_root-harness.js');
+
+const PANEL = '#panel-right .panel-body';
+const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+const snap = (page, id) => page.evaluate(({ id, PANEL }) => {
+  const b = document.getElementById(id); window.openPanelForBlock(b);
+  const p = document.querySelector(PANEL);
+  return { html: p.innerHTML, std: p.querySelectorAll('[data-std-doc]').length, proj: JSON.stringify(window.serializeProject()) };
+}, { id, PANEL });
+
+const BLOCKS = [
+  { n: '29', cls: 'grid-block', add: () => window.addGridBlock({ via: 'script' }), d2: { id: 'grd-width-number', v: '400', key: 'gridWidth' }, c: 7 },
+  { n: '37', cls: 'grid-block', add: () => window.addInfographicBlock(), d2: { id: 'grd-width-number', v: '400', key: 'gridWidth' }, c: 8 },
+  { n: '30', cls: 'table-block', add: () => window.addTableBlock(), d2: { id: 'tbl-size-number', v: '20', key: 'fontSize' }, c: 2 },
+  { n: '55', cls: 'grid-block', add: () => window.addDuoBlock({ via: 'script' }), d2: { id: 'grd-width-number', v: '400', key: 'gridWidth' }, c: 8 },
+  { n: '32', cls: 'graph-block', add: () => window.addGraphBlock(), d2: { id: 'grb-label-size-number', v: '20', key: 'labelSize' }, c: 10 },
+];
+
+test.describe('dstd 묶음 chart D1~D4', () => {
+  for (const B of BLOCKS) {
+    test(`chart ${B.n} — 끔 옛 바이트 · 켬 다리·흐림·rest`, async ({ page }) => {
+      const errs = await bootApp(page);
+      await page.waitForFunction(() => typeof window.dstdApply === 'function', null, { timeout: 20000 });
+      const ids0 = await page.evaluate(async (cls) => { await window.addSection(); const s = [...document.querySelectorAll('#canvas .section-block')].pop(); window.selectSection(s); return [...document.querySelectorAll('#canvas .' + cls)].map((e) => e.id); }, B.cls);
+      await page.evaluate(`(${B.add.toString()})()`);
+      await settle(page);
+      const id = await page.evaluate(({ ids0, cls }) => [...document.querySelectorAll('#canvas .' + cls)].map((e) => e.id).find((x) => !ids0.includes(x)), { ids0, cls: B.cls });
+      expect(id, '새 블럭').toBeTruthy();
+      try {
+        const on = await snap(page, id);
+        expect(on.std, 'D1 끔 = [data-std-doc] 0').toBe(0);
+        await page.evaluate(() => { window.__dstdF = window.dstdApply; window.dstdApply = undefined; });
+        const off = await snap(page, id);
+        await page.evaluate(() => { window.dstdApply = window.__dstdF; });
+        expect(on.html, 'D1 끔 = 지운 판 html 같음').toBe(off.html);
+        expect(on.proj, 'D1 저장 바이트 같음').toBe(off.proj);
+
+        await page.evaluate(() => { window.dstdApply.FAMILY.chart = true; });
+        const ctl = await snap(page, id);
+        expect(ctl.std, 'D1 켬 = [data-std-doc] ≥ 1').toBeGreaterThanOrEqual(1);
+
+        const d2 = await page.evaluate(({ id, d }) => {
+          const b = document.getElementById(id), el = document.getElementById(d.id);
+          if (!el) return { miss: true };
+          const before = b.dataset[d.key];
+          el.value = d.v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
+          document.activeElement?.blur?.();
+          return { before, after: document.getElementById(id).dataset[d.key] };
+        }, { id, d: B.d2 });
+        expect(d2.miss, `D2 ${B.d2.id} 있음`).toBeFalsy();
+        expect(d2.after, `D2 ${B.d2.id} → data-${B.d2.key}`).toBe(B.d2.v);
+        await page.keyboard.press('Meta+z');
+        await settle(page);
+        expect(await page.evaluate(({ id, k }) => document.getElementById(id)?.dataset[k], { id, k: B.d2.key }), 'D2 ⌘Z 되돌림').toBe(d2.before);
+
+        const d3 = await page.evaluate(({ id, PANEL }) => {
+          const b = document.getElementById(id); window.openPanelForBlock(b);
+          const p = document.querySelector(PANEL), bad = [];
+          const slots = [...p.querySelectorAll('[data-std-dim]')];
+          const html0 = document.getElementById(id).outerHTML;
+          for (const s of slots) for (const c of s.querySelectorAll('input,select,button,textarea')) {
+            if (!c.disabled || c.title !== s.dataset.stdDim) bad.push(c.id || c.outerHTML.slice(0, 60));
+            c.click();
+          }
+          return { n: slots.length, bad, same: document.getElementById(id).outerHTML === html0, rest: [...p.querySelectorAll('.prop-std-rest')].reduce((a, r) => a + r.children.length, 0) };
+        }, { id, PANEL });
+        expect(d3.n, 'D3 흐림 칸 ≥ 1').toBeGreaterThanOrEqual(1);
+        expect(d3.bad, 'D3 disabled · title = 까닭').toEqual([]);
+        expect(d3.same, 'D3 눌러도 블럭 무변').toBe(true);
+        expect(d3.rest, `D4 rest = 판정 c ${B.c}`).toBe(B.c);
+        expect(errs, 'pageerror 0').toEqual([]);
+      } finally {
+        await page.evaluate(() => { if (window.dstdApply) window.dstdApply.FAMILY.chart = false; });
+      }
+    });
+  }
+});
