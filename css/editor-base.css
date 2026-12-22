@@ -97,6 +97,11 @@
   --ui-accent-primary-hover: #3a7df0; /* 주요 액션 hover */
   --ui-highlight: #ffeb3b; /* 형광펜(텍스트 배경칠) 정본 — prop-text의 기존 highlightColor 기본값과 동일 값 */
   --ui-accent-text:    #6fa3f7;  /* 다크배경 활성 텍스트 전용 액센트 (accent-primary는 텍스트로 쓰면 3.3:1 AA미달 → 6.8:1 가독판) */
+  /* 슬라이드 인스타 프리셋(SLIDE-BLOCK-PRESET-INSTA-01 · 지디 261222 판 D) — 캔버스 «내용» 색(편집기 UI 색 아님) · JS 가 읽어 아이콘·글·점 키에 hex 로 굳혀 쓴다 */
+  --ui-ig-like:    #ff3040;   /* 켜진 하트 */
+  --ui-ig-dot-on:  #0095f6;   /* 켜진 점 */
+  --ui-ig-dot-off: #a8a8a8;   /* 꺼진 점 */
+  --ui-ig-ink:     #000000;   /* 게시물 글·아이콘·켜진 저장 */
 
   /* ── 드롭다운(select) 화살표 정본 (T-196, 2026-09-27) ──
      ⛔맥/윈도가 그려 주는 «기본» 화살표는 author 가 모양을 못 정한다 — appearance:auto 로 두면
