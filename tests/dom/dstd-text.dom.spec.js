@@ -4,6 +4,7 @@
  * D3 흐림: 그려진 절의 dim 열쇠마다 slot[data-std-dim] = 까닭 · 칸 꺼짐(disabled 또는 readOnly/aria-disabled · 앱 #176) · title = 까닭 · 눌러도 serializeProject 무변
  * D4(통과조건 = 원문·카탈로그 main 만): 다리에 놓은 판정 a 칸(패널에 있는 것) = 모두 .prop-std 안 · .prop-std-rest 안엔 하나도 없음 · c 칸 자리는 안 봄
  * template·export 절 = 첫 판 옛 몸(다리·기대 0)
+ * D5(tfix 261223 · 결과 표 appear R2·c78 D5·D7): 고칠 칸이 원문 자리 표준 줄 안(.prop-std · rest 0) — 다리 값과 따로 적은 선택자라 다리가 놓쳐도 빨강
  * 블럭 = 넣기 메뉴가 부르는 add 함수(addTextBlock·addBlankTextBlock·addLabelGroupBlock·addIconTextBlock·addSpeechBubbleBlock·addQuoteBlock·addLinerBlock) */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
@@ -31,6 +32,10 @@ const BLOCKS = [
   { id: '12', add: 'addQuoteBlock()', sel: '.quote-block', c: 0, d2: [SIZE('qt-typo'), HEX('qt-textcol-hex')] },
   { id: '13', add: 'addLinerBlock()', sel: '.liner-block', c: 1, d2: [ROT, HEX('txt-color-hex')] },
 ];
+
+/* D5 — 블럭마다 [선택자, 까닭] · Appearance 덩어리 = 줄 통째(Opacity 칸째) · 12 인용구 = Appearance 절 없음 */
+const APP = ['.prop-section[data-sec="appearance"] .ui-appearance', 'Appearance 덩어리째 corners 줄'];
+const D5 = { '09': [APP, ['#lg-pady-number', '태그 묶음 패딩 상하 = Layout indiv-pad 줄']], '12': [], '13': [APP, ['#lnr-fontsize', '라이너 크기 = Typography 크기 칸']] };
 
 const open = (page, id) => page.evaluate(({ id, PANEL }) => {
   window.openPanelForBlock(document.getElementById(id));
@@ -119,6 +124,12 @@ test.describe('dstd text 묶음', () => {
         }, { id, PANEL });
         expect(d4.bad, 'D4 다리 a 칸 = .prop-std 안 · rest 0').toEqual([]);
         expect(d4.n, 'D4 잰 a 칸 ≥ 1(양성대조)').toBeGreaterThan(0);
+
+        /* D5 */
+        for (const [q, why] of D5[B.id] ?? [APP]) {
+          const w = await page.evaluate(({ q, PANEL }) => { const e = document.querySelector(PANEL)?.querySelector(q); return e ? !!e.closest('.prop-std') && !e.closest('.prop-std-rest') : 'none'; }, { q, PANEL });
+          expect(w, `D5 ${why} (${q}) = .prop-std 안 · rest 0`).toBe(true);
+        }
 
         /* D2 */
         for (const [K, cid, v, kind] of B.d2) {
