@@ -6,6 +6,7 @@
  * 모듈 줄(stroke-sides·corners·indiv-pad·effects) 못 받음 = skip '<rid>'(apply 가 줄 통째 dim 을 안 받음 · 까닭은 note)
  * 판정 대기(현빈 답 전 · 추천값) = note 에 «판정 대기 · 추천»
  * 3차: effects 줄 = 효과 고르개 #<p>-fx-add(새 블럭엔 #<p>-fx-list 없음 · 고르개+목록 감싼 상자는 공용 fxSectionParts 에 없음 → 목록은 rest)
+ * 4차(261223): Appearance corners 줄 통째 = 앱 .ui-appearance 덩어리(Opacity·Radius·모서리 한 덩이 · 옛 asset-r-number 감싸개만 / 나머지 skip → Opacity 가 rest 로 갈라짐)
  * v2.1(2차): exc size·padding → layout 한 열쇠 · template 다리 걷음 · Selection 색(판정 ① 대기) = Component 탭(special) 색 칸은 다리 안 걸고 그대로 — 이 묶음 special 에 색 칸 없음 */
 
 const WHY = {
@@ -28,6 +29,7 @@ const pos = (p, extra = {}) => ({
   'rotation:0-3': extra.fv || `${p}-flip-v`,
   ...(extra.align ? { 'alignment:0-0': extra.align } : {}),
 });
+const APPEAR = { corners: '.ui-appearance' };
 const posX = (more = {}) => ({ dim: { 'alignment:end': WHY.alignText, ...more } });
 
 const ASSET_SEC = {
@@ -36,7 +38,7 @@ const ASSET_SEC = {
   padding: { 'exclude-padding:0-0': 'asset-padx-toggle', 'clip-content:0-0': 'asset-clip-toggle' },
   fill: { 'color:0-0': 'asset-bg-hex' },
   stroke: { 'stroke-sides': 'asset-stroke-controls' },
-  appearance: { corners: 'asset-r-number' },
+  appearance: { corners: '.ui-appearance' },
   effects: { effects: 'asset-fx-add' },
   gif: { 'create-gif:0-0': 'open-anim-btn' },
 };
@@ -65,11 +67,11 @@ export default {
       sec: {
         position: pos('mkp'),
         size: { 'dimensions:0-0': 'mkp-width-number' },
+        appearance: APPEAR,
       },
       exc: {
         position: posX(),
         layout: { skip: ['indiv-pad', 'exclude-padding', 'clip-content'], dim: { 'dimensions:0-1': WHY.mkpH, 'dimensions:end': WHY.pin } },
-        appearance: { skip: ['corners'] },
         effects: { skip: ['effects'] },
       },
       note: ['그림자 3단(mkp-fx-shadow) = 판정 대기 ④ · 추천 b dim — 모듈 줄이라 dim 못 함 → rest', '정렬 6 = id 없음(공용 flowAlignLiveHTML) → rest'],
@@ -79,11 +81,11 @@ export default {
       sec: {
         fill: { 'color:0-0': 'grad-fill-hex' },
         size: { 'dimensions:0-0': 'grad-width-num', 'dimensions:0-1': 'grad-height-num' },
+        appearance: APPEAR,
       },
       exc: {
         fill: { dim: { 'cvar:0-0': WHY.cvar } },
         layout: { skip: ['indiv-pad', 'exclude-padding', 'clip-content'], dim: { 'dimensions:end': WHY.pin } },
-        appearance: { skip: ['corners'] },
       },
       note: ['Position 절 없음(늘 떠 있음 · 일부러) — 앱에 절 자체가 없어 skip 불필요'],
     },
@@ -93,6 +95,7 @@ export default {
         position: pos('vb', { rot: 'vb-rotate-deg', r90: 'vb-rotate-90' }),
         fill: { 'color:0-0': 'vb-hex' },
         size: { 'dimensions:0-0': 'vb-w', 'dimensions:0-1': 'vb-h' },
+        appearance: APPEAR,
         effects: { effects: 'vb-fx-add' },
       },
       exc: {
@@ -100,7 +103,6 @@ export default {
         fill: { dim: { 'cvar:0-0': WHY.cvar } },
         layout: { skip: ['indiv-pad', 'exclude-padding', 'clip-content'], dim: { 'dimensions:end': WHY.pin } },
         stroke: { skip: ['stroke-sides'] },
-        appearance: { skip: ['corners'] },
       },
       note: ['69m 다색 = 색 줄 vb-g<k>-* → rest(vb-hex 없음)', '면별 굵기 = 판정 대기 ⑧ · 추천 c(rest) — 선 몸 감싼 id 없음 → 선 절 통째 rest', '정렬 6 = id 없음 → rest'],
     },
@@ -110,13 +112,13 @@ export default {
         position: pos('icb'),
         fill: { 'color:0-0': 'icb-bg-hex' },
         size: { 'dimensions:0-0': 'icb-size-number' },
+        appearance: APPEAR,
       },
       exc: {
         position: posX(),
         fill: { dim: { 'cvar:0-0': WHY.cvar } },
         layout: { skip: ['indiv-pad'], dim: { 'dimensions:0-1': WHY.oneSize, 'dimensions:end': WHY.pin, 'exclude-padding:0-0': WHY.none, 'clip-content:0-0': '내용 자르기는 Content 절(icb-clip-toggle)에 있어요' } },
         stroke: { skip: ['stroke-sides'] },
-        appearance: { skip: ['corners'] },
       },
       note: ['선 몸 감싼 id 없음(bodyId 안 줌) → 선 절 rest', '정렬 6 = id 없음 → rest'],
     },
@@ -126,6 +128,7 @@ export default {
         position: pos('icn', { align: 'icn-align-group' }),
         fill: { 'color:0-0': 'icn-color-hex' },
         size: { 'dimensions:0-0': 'icn-size-number' },
+        appearance: APPEAR,
       },
       exc: {
         position: posX(),
@@ -133,7 +136,6 @@ export default {
         layout: { skip: ['indiv-pad'], dim: { 'dimensions:0-1': WHY.oneSize, 'dimensions:end': WHY.pin, 'exclude-padding:0-0': WHY.noPad, 'clip-content:0-0': WHY.none } },
         effects: { skip: ['*'] },
         stroke: { skip: ['stroke-sides'] },
-        appearance: { skip: ['corners'] },
       },
       note: ['Fill = 아이콘 색(icn-color) = 판정 대기 ② · 추천 표준 Fill 색 줄 다리', 'effects = 판정 대기 ⑥ · 추천 skip * · 옛 layout 절(흐름 정렬) = v2.1 A 로 Layout 한 절에 묶여 몸은 rest', '선 몸 감싼 id 없음 → rest'],
     },

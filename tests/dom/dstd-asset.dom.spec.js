@@ -1,4 +1,5 @@
 /* dstd-asset — asset 묶음 다리(js/dstd/bridge/asset.js · 계약 v2) 블럭당 시험 하나(D1~D4 묶음 · 인텔 줄 짧게)
+ * D5 Appearance = .ui-appearance 통째가 표준 [data-rid=corners] 줄 안(옛 꼴 = 반지름 칸만 옮김 · 다른 블럭 corners skip → Opacity rest = 빨강)
  * 블럭 넣기 = 넣기 메뉴가 부르는 add 함수(index.html fp-asset-dropdown · tests/dom/_c7-scene.js STATES 와 같은 식)
  * D1 끔 = dstdApply 지운 판과 패널 html·serializeProject 같음 · 켬(FAMILY.asset) = [data-std-doc] ≥ 1 (양성대조) · 끝에 끔
  * D2 산 칸 = 숫자 칸에 값(입력 이벤트 input+change · position-std PS4 setNum 꼴) → 블럭 저장 키(prop-asset·mockup·icon-circle·iconify = dataset.rotation · prop-vector = dataset.rotateDeg · 67 Position 절 없음 = Size W grad-width-num → dataset.gradWidth)
@@ -102,7 +103,9 @@ for (const [nn, add, cls, numId, key, val] of CASES) {
             else if (!n.closest('.prop-std')) bad.push(`${sk} ${rk} → ${q} 표준 틀 밖`);
           }
         }
-        return { sel: ent?.sel, dims, bad, miss };
+        const ap = P.querySelector('.ui-appearance');
+        const appear = !!ap?.closest('.prop-std [data-rid="corners"]') && !P.querySelector(`.prop-std-rest #${CSS.escape(pre + '-opacity')}`);
+        return { sel: ent?.sel, dims, bad, miss, appear };
       }, PANEL);
       expect(r.sel, '다리 항목 고름').toBeTruthy();
       for (const d of r.dims) expect([d.key, d.dim, d.off], `${d.key} 흐림 + 까닭`).toEqual([d.key, true, true]);
@@ -111,6 +114,7 @@ for (const [nn, add, cls, numId, key, val] of CASES) {
       await settle(page);
       expect(await page.evaluate(() => window.__dsT.outerHTML), 'D3 흐림 눌러도 블럭 같음').toBe(before3);
       expect(r.bad, 'D4 다리 a 칸 = 모두 .prop-std 안 · rest 0').toEqual([]);
+      expect(r.appear, 'D5 Appearance 덩어리(.ui-appearance · Opacity째) = 표준 corners 줄 안 · rest 에 Opacity 0').toBe(true);
     } finally {
       await setFam(page, false);
     }
