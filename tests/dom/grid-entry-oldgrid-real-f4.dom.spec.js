@@ -62,6 +62,7 @@ test('R1 진짜 옛 프로젝트 · 일반 계정 · 옛 그리드 하나 칸 �
   const before = await census(page, ORIG);
   expect({ grids: Object.keys(before.grids).length, img: before.img, here: await page.locator(`#canvas #${GRID}`).count() }, '[전제] 옛 그리드 7 · img 61 · 고칠 그리드가 이 쪽에').toEqual({ grids: 7, img: 61, here: 1 });
   await page.waitForFunction(() => !window.hasUnsavedChanges());
+  await expect.poll(() => page.evaluate((P) => !!localStorage.getItem('web-editor-branches-' + P) && !document.getElementById('canvas-wrap')?.classList.contains('main-locked'), P), '[전제] 브랜치 저장소 섬 · main 잠금 아님(열고 100ms 뒤 잠금 판정이 저장소보다 먼저 오면 main 으로 잠김 — 그 경합이 풀릴 때까지)').toBe(true);
 
   /* 진짜 문서는 열 때 글꼴 대체 창(#fsub-overlay)이 뜰 수 있다 — 사람처럼 «나중에»(문서 손 0) */
   if (await page.locator('#fsub-overlay').isVisible()) { await page.locator('#fsub-later').click(); await raf(page); }

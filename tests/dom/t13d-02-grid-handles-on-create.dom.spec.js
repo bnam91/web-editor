@@ -9,6 +9,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+require('./_ng-admin.js');   // 0916 옛 그리드 문(현빈 261222) = 툴바 Grid·addGridBlock 관리자만 — 장면 차림만 «관리자로»(단언 무변)
 
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const handles = (page) => page.evaluate(() => [...document.querySelectorAll('#ss-handles-overlay [data-grd-resize-dir]')]

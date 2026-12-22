@@ -214,8 +214,9 @@ test('IME 조합 중(isComposing) D·F → 블록 0 · 같은 dispatch 에 isCom
   const c0 = await counts(page);
   await fire('KeyD', true); await fire('KeyF', true); await raf(page);
   expect(await counts(page)).toEqual(c0);
+  const ng0 = await page.evaluate((s) => document.querySelectorAll('#canvas ' + s).length, NG);
   await fire('KeyD', false);
-  await expect.poll(() => counts(page)).toEqual({ g: c0.g + 1, f: c0.f });
+  await expect.poll(() => page.evaluate((s) => document.querySelectorAll('#canvas ' + s).length, NG)).toBe(ng0 + 1);   // 기대 바뀜 = 현빈 261222 D=새 그리드(옛: g +1)
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 test('⌘D = 복제만 · ⌥D = 우정렬만 · ⇧D·⇧F·⌘F·⌘T = 블록 0', async ({ page }) => {
