@@ -107,7 +107,7 @@ test.describe('dstd 묶음 shape', () => {
         }, { aHave, PANEL });
         expect(d4.inRest, 'D4 rest 안에 a 칸 0').toEqual([]);
         expect(d4.outStd, 'D4 a 칸 모두 .prop-std 안').toEqual([]);
-        if (B.no === '46') expect(await page.evaluate(({ x, PANEL }) => { const el = document.querySelector(PANEL)?.querySelector('#' + CSS.escape(x)); return { vis: !!el?.offsetParent, lbl: !!(el?.closest('.prop-row') || el?.parentElement)?.querySelector('.prop-label')?.textContent.trim(), rest: !!el?.closest('.prop-std-rest') }; }, { x: 'rdl-typo-size-number', PANEL }), '지디 261223 판 ⓑ 크기 칸 = 옛 부위 라벨과 함께 보임(rest 아님 · 옛 몸 자리)').toEqual({ vis: true, lbl: true, rest: false });
+        if (B.no === '46') expect(await page.evaluate(({ x, PANEL }) => { const el = document.querySelector(PANEL)?.querySelector('#' + CSS.escape(x)); return { vis: !!el?.offsetParent, lbl: !!el?.closest('[data-std-keep-old]')?.querySelector('.prop-field-label, .prop-label')?.textContent.trim(), rest: !!el?.closest('.prop-std-rest') }; }, { x: 'rdl-typo-size-number', PANEL }), '지디 261223 판 ⓑ 크기 칸 = 옛 부위 라벨과 함께 보임(rest 아님 · 옛 몸 자리)').toEqual({ vis: true, lbl: true, rest: false });
 
         /* D5 묶음 데이터 결함(tfix 261223) — Appearance = 앱 .ui-appearance 덩어리째 corners 줄 하나 · 패딩 칸 = indiv-pad 줄(rest 0) */
         const d5 = await page.evaluate(({ pad, PANEL }) => {
