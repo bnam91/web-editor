@@ -53,7 +53,8 @@ try {
 } catch (e) { console.warn('[dstd] atomsx 실패:', e); }
 
 function dim(slot, why) {
-  slot.querySelectorAll(CTRL).forEach((c) => { c.disabled = true; c.setAttribute('aria-disabled', 'true'); c.title = why; });
+  /* 앱 #176 규칙 = 글·숫자 칸은 readOnly + aria-disabled(진짜 disabled 0) · 단추·고르기·체크는 disabled */
+  slot.querySelectorAll(CTRL).forEach((c) => { const txt = c.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),textarea'); if (txt) c.readOnly = true; else c.disabled = true; c.setAttribute('aria-disabled', 'true'); c.title = why; });
   slot.dataset.stdDim = why;
 }
 
@@ -121,7 +122,7 @@ export function dstdApply(panel, block) {
   ASM.setLabels(LBL, st.lang);
   const G = {};
   panel.querySelectorAll('.prop-section[data-sec]').forEach((sec) => { const K = DOC_OF[sec.dataset.sec] || sec.dataset.sec; (G[K] ||= []).push(sec); });
-  for (const [K, secs] of Object.entries(G)) applyDoc(K, secs, fam, st, block, panel);
+  for (const [K, secs] of Object.entries(G)) { try { applyDoc(K, secs, fam, st, block, panel); } catch (e) { console.warn('[dstd] 절 표준 그리기 실패 — 옛 몸 그대로', K, e); } }   /* 절 하나가 깨져도 패널은 열림 */
   globalThis.refreshPanelTabs?.(panel);
 }
 dstdApply.FAMILY = FAMILY;
