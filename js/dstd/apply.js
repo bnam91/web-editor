@@ -65,7 +65,10 @@ const pick = (br, block) => (br.byBlock || []).find((e) => e.sel && block?.match
 const mergeX = (a = {}, b = {}) => ({ skip: [...(a.skip || []), ...(b.skip || [])], comp: [...(a.comp || []), ...(b.comp || [])], dim: { ...(a.dim || {}), ...(b.dim || {}) }, mean: { ...(a.mean || {}), ...(b.mean || {}) } });
 const DOC_OF = { size: 'layout', padding: 'layout' };
 const SKIP_SECS = new Set(['template', 'export']);
-const WRAP = '.prop-icon-input, .prop-color-field';
+const WRAP = '.prop-icon-input, .prop-color-field, .ui-check';   /* .ui-check = 체크 + 라벨 글째(261223 · Clip content 등 라벨 떨어짐) */
+/* 배선 조상 껍데기(261223 · 흐름 X/Y [data-pos-flow] · 흐름 정렬 .prop-row[data-float-align-row] 등 closest() 로 잡는 배선) — 옮긴 칸을 옛 조상들의 얕은 복제(id 뺌 · display:contents)로 감쌈 = 배치 무변 · closest 그대로 */
+const shellWrap = (n, stop) => { let cur = n; for (let a = n.parentElement; a && a !== stop && !a.matches('.prop-sec-body, .prop-section'); a = a.parentElement) { const sh = a.cloneNode(false); sh.removeAttribute('id'); sh.removeAttribute('hidden'); sh.style.display = 'contents'; sh.dataset.stdShell = ''; sh.appendChild(cur === n ? n : cur); cur = sh; } return cur; };
+const topOf = (n) => { let t = n; while (t.parentElement && !t.parentElement.matches('.prop-sec-body')) t = t.parentElement; return t.parentElement ? t : n; };   /* 줄 통째 = 옛 몸 바로 아래 덩어리째(모듈 줄 · 앱엔 모듈 그리개 0) */
 function applyDoc(K, secs, fam, st, block, panel) {
   const doc = SEC_DOC(K);
   const main = secs.find((s) => s.dataset.sec === K) || secs[0];
@@ -77,6 +80,7 @@ function applyDoc(K, secs, fam, st, block, panel) {
   for (const s of secs) { const k = s.dataset.sec; if (k === K) continue; Object.assign(map, br.sec?.[k] || {}, ent?.sec?.[k] || {}); Object.assign(X.dim, ent?.exc?.[k]?.dim || {}); X.skip.push(...(ent?.exc?.[k]?.skip || []).filter((x) => x !== '*')); }   /* 묶음 갈래(size·padding) 이름으로 적은 다리·덮개도 합침(대표 절이 size 여도) */
   const find = (v) => { if (!v) return null; const q = v.replace('{p}', P); const n = /^[.\[]/.test(q) ? panel.querySelector(q) : panel.querySelector('#' + CSS.escape(q)); return n ? { n: n.closest(WRAP) && !n.matches(WRAP) && n.closest('.prop-std') == null ? n.closest(WRAP) : n, id: q } : null; };
   const live = (key) => find(map[X.mean[key] ?? key]);
+  const place = (L) => { const body0 = L.n.closest('.prop-sec-body'); const sh = shellWrap(L.n, body0); return sh; };
   const rows0 = doc.rows.filter((r) => r.kind !== 'sec');
   const rows = st.form === 'asis' ? rows0 : rows0.map((r) => (r.mod ? r : { ...r, label: st.form }));
   const std = document.createElement('div');
@@ -87,7 +91,7 @@ function applyDoc(K, secs, fam, st, block, panel) {
     if (X.skip.includes(rid)) { row.remove(); continue; }
     if (map[rid] !== undefined) {
       const W = live(rid), look = row.querySelector('.look') || row;
-      look.replaceChildren(...(W ? [W.n] : []));
+      look.replaceChildren(...(W ? [topOf(W.n)] : []));
       row.dataset.stdWhole = '';
       if (X.dim[rid]) dim(row, X.dim[rid]);
       if (!W) row.dataset.stdEmpty = '';
@@ -98,7 +102,7 @@ function applyDoc(K, secs, fam, st, block, panel) {
       slot.replaceChildren();
       if (X.skip.includes(key)) continue;
       const L = live(key);
-      if (L) { slot.appendChild(L.n); if (X.comp.includes(L.id.slice(P.length + 1))) slot.dataset.stdComp = ''; }
+      if (L) { slot.appendChild(place(L)); if (X.comp.includes(L.id.slice(P.length + 1))) slot.dataset.stdComp = ''; }
       if (X.dim[key]) dim(slot, X.dim[key]);
       if (!slot.firstChild) slot.dataset.stdEmpty = '';
     }
