@@ -36,7 +36,7 @@ export default {
         fill: { 'color:0-0': 'ifc-fill-box' },
       },
       exc: {
-        typography: { dim: {
+        typography: { skip: ['weight-size'], notes: ['판정 대기 · 지디 261223 ⓑ · 부위 라벨(지디 판정 A4 261128 · rpqa g4#8) 유지 — 크기 줄(weight-size)만 옛 몸 그대로'], dim: {
           'font:0-0': '숫자 크기만 받아요 — 그리개가 numSize 하나만 읽어요',
           'weight-size:0-0': '숫자 크기만 받아요 — 그리개가 numSize 하나만 읽어요',
           'text-style:0-0': '숫자 크기만 받아요 — 그리개가 numSize 하나만 읽어요',
@@ -97,7 +97,7 @@ export default {
           'exclude-padding:0-0': '이 블럭은 이 칸을 받지 않아요',
           'clip-content:0-0': '이 블럭은 이 칸을 받지 않아요',
         } },
-        typography: { dim: {
+        typography: { skip: ['weight-size'], notes: ['판정 대기 · 지디 261223 ⓑ · 부위 라벨(지디 판정 A4 261128 · rpqa g4#8) 유지 — 크기 줄(weight-size)만 옛 몸 그대로'], dim: {
           'font:0-0': '크기만 받아요 — 그리개가 titleSize 하나만 읽어요',
           'weight-size:0-0': '크기만 받아요 — 그리개가 titleSize 하나만 읽어요',
           'text-style:0-0': '크기만 받아요 — 그리개가 titleSize 하나만 읽어요',
@@ -146,7 +146,7 @@ export default {
           'dimensions:end': '이 블럭은 이 칸을 받지 않아요',
           'clip-content:0-0': '이 블럭은 이 칸을 받지 않아요',
         } },
-        typography: { dim: {
+        typography: { skip: ['weight-size'], notes: ['판정 대기 · 지디 261223 ⓑ · 부위 라벨(지디 판정 A4 261128 · rpqa g4#8) 유지 — 크기 줄(weight-size)만 옛 몸 그대로'], dim: {
           'font:0-0': '글자 크기만 받아요 — 그리개가 fontSize 하나만 읽어요',
           'weight-size:0-0': '글자 크기만 받아요 — 그리개가 fontSize 하나만 읽어요',
           'text-style:0-0': '글자 크기만 받아요 — 그리개가 fontSize 하나만 읽어요',

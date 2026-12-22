@@ -3,7 +3,8 @@
  *   D2 판정 a 칸(절마다 하나) 값 넣기 → 블럭 키(원문 기대값) → blur + window.undo() 로 옛 값 · D3 dim 칸 = 까닭 · 칸 disabled · 눌러도 블럭 무변
  *   D4 = 이 블럭 다리에 놓은 a 칸 id 가 .prop-std-rest 안에 0 · 보이는 a 칸은 모두 .prop-std 안 (c 칸 자리는 안 봄 · 첫 판 = 지금 자리)
  *   Selection 색(판정 ① 대기) · template·export 절(첫 판 옛 몸) = 기대 없음
- * 넣기 = 넣기 메뉴가 부르는 add 함수(쿠폰·QA 는 메뉴가 숨어 함수만) · FAMILY.card 는 시험 안에서만 켬 */
+ * 넣기 = 넣기 메뉴가 부르는 add 함수(쿠폰·QA 는 메뉴가 숨어 함수만) · FAMILY.card 는 시험 안에서만 켬
+ * 지디 261223 판 ⓑ(현빈 답 대기 t2738) — 35 스텝 · 53 카운트업 · 36 챗 크기 칸 = 옛 부위 라벨과 함께 보임 · 표준 틀 밖 rest 아님 = 옛 몸 자리(bridge exc.typography.skip 'weight-size') */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 const fs = require('fs');
@@ -152,6 +153,7 @@ test.describe('dstd card 묶음', () => {
         }, { PANEL, BR, id });
         for (const [q, w] of r) if (w !== 'none') expect(w, `a 칸 ${q} = .prop-std 안(rest 아님)`).toBe('std');
         expect(r.some(([, w]) => w === 'std'), 'a 칸 ≥ 1 이 .prop-std 안').toBe(true);
+        if ({ 35: 1, 53: 1, 36: 1 }[T.blk]) expect(await page.evaluate(({ x, PANEL }) => { const el = document.querySelector(PANEL)?.querySelector('#' + CSS.escape(x)); return { vis: !!el?.offsetParent, lbl: !!(el?.closest('.prop-row') || el?.parentElement)?.querySelector('.prop-label')?.textContent.trim(), rest: !!el?.closest('.prop-std-rest') }; }, { x: `${T.p}-${T.blk === '35' ? 'title' : 'typo'}-size-number`, PANEL }), '지디 261223 판 ⓑ 크기 칸 = 옛 부위 라벨과 함께 보임(rest 아님 · 옛 몸 자리)').toEqual({ vis: true, lbl: true, rest: false });
       } finally {
         await page.evaluate(() => { window.dstdApply.FAMILY.card = false; });
       }
