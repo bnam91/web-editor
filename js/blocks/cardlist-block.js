@@ -15,7 +15,8 @@ import { buildTypographySectionHtml, buildFillSectionHtml } from '../props/_typo
 import { isFrameGridHost, isFrameGridCell, readFrameGrid, frameGridCellTextSize, FRAME_GRID_NEW_GAP } from '../frame-grid.js';
 import { makeAssetBlock, makeTextBlock } from '../block-factory.js';
 import { FILL_KINDS } from '../props/_fill-section.js';   // 라벨 칠 = 프레임 칠 한 자리(frame.paint)
-import { leadMarkRowHTML, leadMarkSVG, wireLeadMark } from './lead-mark.js';   // 라벨 앞 머리표 = 옛 카드·아이콘 텍스트와 같은 부품
+import { leadMarkRowHTML, leadMarkSVG, wireLeadMark } from './lead-mark.js';
+import { wireHexText, parseHex6, formatHex6 } from '../props/color-picker.js';   // 색 코드 칸 배선 한 자리(color-hex-wiring-ssot · 입력 = 적용 · Enter/change = 커밋)   // 라벨 앞 머리표 = 옛 카드·아이콘 텍스트와 같은 부품
 
 export const CARDLIST_CLS = 'cardlist-block';
 export const CARD_RATIOS = Object.freeze({ '1:1': 1, '4:3': 3 / 4, '3:4': 4 / 3, '16:9': 9 / 16 });   // 키 = 가로:세로 · 값 = 높이/너비
@@ -219,7 +220,7 @@ const _hideMergeRows = () => _MERGE_ROW_IDS.forEach((id) => document.getElementB
 export function cardListSections(ss) {
   const host = cardListHostOf(ss); if (!host) return [];
   const cards = cardTargets(ss);
-  queueMicrotask(() => { _hideMergeRows(); _wireLead(ss); });   // shortcut: 합치기 줄은 prop-frame.js 가 그림(그 파일 손 = 한 줄) → 패널 그린 뒤 걷음 · prop-frame 에 «카드 목록이면 안 그림» 갈래가 생기면 그쪽으로
+  queueMicrotask(() => { _hideMergeRows(); _wireLead(ss); _wireHex(ss); });   // shortcut: 합치기 줄은 prop-frame.js 가 그림(그 파일 손 = 한 줄) → 패널 그린 뒤 걷음 · prop-frame 에 «카드 목록이면 안 그림» 갈래가 생기면 그쪽으로
   /* 지디 판 261222 — [Special] 자리 한 절 «Card»(Effects 뒤 · Templates 앞) 안 세 줄묶음 · 새 Cards 절 0 · 피커 = Layout 절 그대로 */
   const grp = (label, html) => (html ? `<span class="prop-field-label" data-cdl-group="${label.toLowerCase()}">${label}</span>${html}` : '');
   return [sec('special', grp('Title', _textSecHTML(cards, 'title')) + grp('Body', _textSecHTML(cards, 'body')) + grp('Image', _imgSecHTML(host, cards)) + grp('Label', _labelSecHTML(host, cards)), { title: 'Card' })];
@@ -232,10 +233,10 @@ function _setText(el, prop, v) {
   if (prop === 'color') delete el.dataset.toneAuto;   // 손으로 고른 색 = 자동 글색 표지 뗌
 }
 let _lastApply = '';   // frame-grid.js 의 Mixed 다시 쏘기(칸마다 패널을 다시 그려 change)가 같은 값을 또 넣는 것 막음
-export function cardListApply(ss, key, v) {
+export function cardListApply(ss, key, v, { hist = true } = {}) {   // hist false = 색 칸 입력 중 미리 적용(이력·중복막이 0 · 커밋이 한 번 찍음)
   const host = cardListHostOf(ss); if (!host) return 0;
-  const sig = `${host.id}|${key}|${v}`; if (sig === _lastApply) return 0;
-  _lastApply = sig; queueMicrotask(() => { _lastApply = ''; });
+  const sig = `${host.id}|${key}|${v}`; if (hist && sig === _lastApply) return 0;
+  if (hist) { _lastApply = sig; queueMicrotask(() => { _lastApply = ''; }); }
   const cards = cardTargets(ss);
   const [role, what] = key.split(':');
   let n = 0;
@@ -266,7 +267,7 @@ export function cardListApply(ss, key, v) {
     cards.forEach((k) => { const el = _textEl(_role(k, role)); if (el) { _setText(el, prop, val); n++; } });
     if (n && _imgPct(host)) cardListFit(host);   // 그림:글 몫은 글 높이를 따라감
   }
-  if (n) { window.pushHistory?.('카드 일괄'); window.scheduleAutoSave?.(); }
+  if (n && hist) { window.pushHistory?.('카드 일괄'); window.scheduleAutoSave?.(); }
   return n;
 }
 /* 공용 부품 id → 일괄 키(배선만 얹음 · 마크업은 공용 그대로) */
@@ -276,8 +277,19 @@ function _keyOf(t) {
   const m = /^cdl-(title|body|label)-(size-number|font-weight|color-hex|color)$/.exec(t.id || '');
   return m ? `${m[1]}:${_ID_KEY[m[2]]}` : null;
 }
+/* Card 절 색 코드 칸 셋(Title · Body · Label) = 공용 wireHexText(다른 패널 색 코드 칸과 같은 배선) */
+function _wireHex(ss) {
+  for (const role of ['title', 'body', 'label']) {
+    const el = document.getElementById(`cdl-${role}-color-hex`); if (!el) continue;
+    const v0 = parseHex6(el.value);
+    wireHexText(el, { parse: parseHex6, format: formatHex6, getCurrent: () => v0,
+      onApply: (v) => { if (v) cardListApply(ss, `${role}:color`, v, { hist: false }); },
+      onCommit: (v) => { if (v && cardListApply(ss, `${role}:color`, v)) window.showFrameProperties?.(ss); } });
+  }
+}
 function _onPanel(e) {
   const t = e.target?.closest?.('#panel-right [data-cdl], #panel-right [id^="cdl-"]'); if (!t) return;
+  if (/-color-hex$/.test(t.id)) return;   // 색 코드 칸 = _wireHex(공용 배선)
   const ss = window._activeFrame; if (!cardListHostOf(ss)) return;
   const key = _keyOf(t); if (!key) return;
   if (e.type === 'click') { if (key === 'img:fit') cardListApply(ss, key, t.dataset.fit); else if (key === 'label:mode') cardListApply(ss, key, t.dataset.mode); else if (key === 'label:pos') cardListApply(ss, key, t.dataset.pos); else return; }
