@@ -1553,3 +1553,13 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .ui-layout .ui-s2-cell:has(> .ui-lay-slider) { position: relative; }
 .ui-layout .ui-s2-cell > .ui-lay-slider { position: absolute; left: 0; right: 0; top: calc(100% + var(--ui-space-1_5)); width: 100%; margin: 0; }
 .prop-row > .ui-lay-slider { flex: 1; min-width: 0; }
+
+/* dstd 바탕 고리(P4 · js/dstd/apply.js) — 카탈로그 catalog.css .look/.slot/.lrow 격자만 토큰으로 · 끔(기본)이면 .prop-std 0 = 손 0 */
+.prop-std .lrow { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; }
+.prop-std .lrow + .lrow { margin-top: var(--ui-row-gap); }
+.prop-std .look { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)) var(--ui-input-h); gap: var(--ui-space-1) var(--ui-space-1_5); align-items: center; }
+.prop-std .look .lb, .prop-std .toplab { color: var(--ui-text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.prop-std .look .slot { display: flex; align-items: center; min-width: 0; min-height: var(--ui-input-h); }
+.prop-std .look .slot > * { min-width: 0; width: 100%; }
+.prop-std .look .slot[data-std-empty] { visibility: hidden; }
+.prop-std-rest { margin-top: var(--ui-row-gap); }
