@@ -5,7 +5,7 @@
  *   아이콘 = 그 요소·조상의 이름 글(data-icon-name · data-layer-name · aria-label · title · alt)에 /heart|하트|like|좋아요/ · /bookmark|save|저장|북마크/
  *   새 그리드 = 칸 안 [data-grid-cell] 칸들(새 그리드 칸 표 · 바탕부터 있는 것)
  * I1 입구 진짜 클릭 = 슬라이드 블럭(프레임 칸 · 칸 2 이상 = 넘길 것) · 오류 0
- * I2 4:5 — 칸(카드) 폭:높이 = 4:5(±1%) · 한 장씩 보임(첫 칸 폭 = 블럭 폭 ±1px)
+ * I2 4:5 = 게시물 «사진»(칸 안 에셋) 비율 — 에셋 높이/폭 = 1.25(±1%) · 칸 전체는 4:5 아님(계정머리+사진+단추 줄+글 세로 꼴 · 탑-b 바로잡음 261223) · 칸 폭 꽉 채움 단언 0(원문 밖)
  * I3 칸마다(프레임 안): 계정머리 글(에셋 위) · 에셋(그림) · 새 그리드 로우(에셋 아래 · 칸 3 이상 = 하트·저장·특수기능 버튼) · 하트·저장 아이콘 이름
  * I4 넘김 = 슬라이드 블럭 GIF — 효과 = 한 장씩 넘김 갈래(가로 넘김·제자리·가운데 · 흐름 아님) · slidePlan 이 칸 수대로 그림 계획(길이 > 0)
  * 관리자 켬(_ng-admin.js · 슬라이드 입구가 관리자에게만) · ⌘ 키 0 · 고정 대기 0 */
@@ -17,8 +17,7 @@ const ENTRY_RE = /인스타|insta/i;
 const HEART_RE = /heart|하트|like|좋아요/i;
 const SAVE_RE = /bookmark|save|저장|북마크/i;
 const STEP_FX = ['slide-swipe', 'slide-fade', 'slide-cut', 'slide-center', 'slide-trail'];   // 한 장씩 넘김 갈래(slide-motion _stepping 의 가로·제자리) — 흐름(flow)·세로·여러 줄 아님
-const RATIO = 4 / 5, RATIO_TOL = 0.01;   // 4:5 = 0.8 · 1% = 정수 px 반올림 품(카드 수백 px 에서 1~3px)
-const PX = 1;   // 한 장 폭 = 블럭 폭 — 경계선·반올림 1px
+const RATIO = 5 / 4, RATIO_TOL = 0.01;   // 사진 4:5 = 높이/폭 1.25 · 1% = 정수 px 반올림 품(사진 수백 px 에서 1~3px)
 
 const raf2 = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 async function scene(page) {
@@ -80,7 +79,7 @@ const look = (page, id) => page.evaluate(({ id, H, S }) => {
       const texts = [...c.querySelectorAll('.text-block')].map((t) => R(t));
       const gcells = [...c.querySelectorAll('[data-grid-cell]')], gr = gcells.length ? gcells.map(R) : [];
       const icons = [...c.querySelectorAll('*')].map(names).filter(Boolean);
-      return { w: cr.width, h: cr.height, asset: !!asset, headAbove: !!ar && texts.some((t) => t.bottom <= ar.top + 1),
+      return { w: cr.width, h: cr.height, asset: !!asset, aw: ar ? ar.width : 0, ah: ar ? ar.height : 0, headAbove: !!ar && texts.some((t) => t.bottom <= ar.top + 1),
         gridCells: gcells.length, gridBelow: !!ar && gr.length > 0 && Math.min(...gr.map((g) => g.top)) >= ar.bottom - 1,
         heart: icons.some((t) => heart.test(t)), save: icons.some((t) => save.test(t)) };
     }) };
@@ -94,14 +93,13 @@ test('I1 인스타 프리셋 입구 진짜 클릭 = 슬라이드 블럭(프레�
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('I2 4:5 — 칸 폭:높이 = 4:5(±1%) · 한 장씩(첫 칸 폭 = 블럭 폭 ±1px)', async ({ page }) => {
+test('I2 4:5 — 칸 안 사진(에셋) 높이/폭 = 1.25(±1%)', async ({ page }) => {
   const errs = await scene(page);
   const { id } = await makeInsta(page);
   const L = await look(page, id);
   expect(L && L.n > 0, '[전제] 칸 있음').toBe(true);
-  const r = L.cells.map((c) => +(c.w / c.h).toFixed(3));
-  expect(r.every((x) => Math.abs(x - RATIO) <= RATIO * RATIO_TOL), `★칸 비율 4:5 아님 ${JSON.stringify(r)}`).toBe(true);
-  expect(Math.abs(L.cells[0].w - L.blockW), `★한 장씩 아님(첫 칸 ${L.cells[0].w} · 블럭 ${L.blockW})`).toBeLessThanOrEqual(PX);
+  const r = L.cells.map((c) => (c.asset && c.aw > 0 ? +(c.ah / c.aw).toFixed(3) : null));
+  expect(r.every((x) => x !== null && Math.abs(x - RATIO) <= RATIO * RATIO_TOL), `★사진 비율 4:5(높이/폭 1.25) 아님 ${JSON.stringify(r)}`).toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
