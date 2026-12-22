@@ -65,7 +65,7 @@ export function showQAProperties(block) {
       sec('special', itemsHtml, { title: 'Checklist' }),
       sec('special', feedback.trim() ? `
       <p class="prop-value-text" style="white-space:normal; word-break:break-word;">${_esc(feedback)}</p>` : '', { title: 'Feedback' }),
-      sec('position', positionSectionHTML({ prefix: 'qa', flowAlign6: compTabInScope(block), posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'qa', ialId: 'qa-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추
+      sec('position', positionSectionHTML({ prefix: 'qa', flowAlign6: compTabInScope(block), posEl: posElOf(block) }).replace('<div class="prop-row" data-float-align-row=', '<div class="prop-row" id="qa-align-row" data-float-align-row='), { headTools: positionHeadToolsHTML({ prefix: 'qa', ialId: 'qa-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추
     ],
   });
 
