@@ -57,18 +57,25 @@ function dim(slot, why) {
   slot.dataset.stdDim = why;
 }
 
-/* 계약 v2(대성 261223) — 묶음 파일 = { p, sec, byBlock: [{ sel, p, sec, exc }] } · 블럭 선택자 맞는 byBlock 이 묶음 공통 위에 덮임(블럭마다 id 다름)
- * 열쇠 "<rid>:<줄>-<칸>" = 칸 하나 · "<rid>" = 줄 통째(모듈 줄 · 앱 노드 하나를 그 줄 자리에) · 절 머리 = 앱 머리 그대로(틀은 머리 줄 안 그림) */
+/* 계약 v2(대성 261223) — 묶음 파일 = { p, sec, byBlock: [{ sel, p, sec, exc }] } · byBlock 이 묶음 공통 위에 덮임
+ * 열쇠 "<rid>:<줄>-<칸>" = 칸 하나 · "<rid>" = 줄 통째 · 값 = 앱 id 꼴 "{p}-…" 또는 선택자("." "[" 로 시작 · 패널 안 첫 맞음)
+ * v2.1(묶음 8 보고 · 261223): A Layout 묶음(size·layout·padding) = 한 절 · B 노드 찾기 = 패널 전체 · C 선택자 값 · D 감싸개째(숫자·색 칸) · E 줄 통째도 흐림 · F 접는 폼 절(template·export) = 첫 판 옛 몸 그대로 */
 const pick = (br, block) => (br.byBlock || []).find((e) => e.sel && block?.matches?.(e.sel)) || null;
 const mergeX = (a = {}, b = {}) => ({ skip: [...(a.skip || []), ...(b.skip || [])], comp: [...(a.comp || []), ...(b.comp || [])], dim: { ...(a.dim || {}), ...(b.dim || {}) }, mean: { ...(a.mean || {}), ...(b.mean || {}) } });
-function applySection(sec, fam, st, block) {
-  const K = sec.dataset.sec, doc = SEC_DOC(K);
-  const body = sec.querySelector(':scope > .prop-sec-body');
+const DOC_OF = { size: 'layout', padding: 'layout' };
+const SKIP_SECS = new Set(['template', 'export']);
+const WRAP = '.prop-icon-input, .prop-color-field';
+function applyDoc(K, secs, fam, st, block, panel) {
+  const doc = SEC_DOC(K);
+  const main = secs.find((s) => s.dataset.sec === K) || secs[0];
+  const body = main.querySelector(':scope > .prop-sec-body');
   const br = BRIDGE[fam] || {}, ent = pick(br, block);
   const X = mergeX(EXC.blocks?.[fam]?.[K], ent?.exc?.[K]);
-  if (!doc?.rows || !body || X.skip.includes('*')) return;
+  if (!doc?.rows || !body || X.skip.includes('*') || SKIP_SECS.has(K)) return;
   const map = { ...(br.sec?.[K] || {}), ...(ent?.sec?.[K] || {}) }, P = ent?.p ?? br.p ?? '';
-  const live = (key) => { const tm = map[X.mean[key] ?? key]; const id = tm && tm.replace('{p}', P); const n = id && sec.querySelector('#' + CSS.escape(id)); return n ? { n: n.matches('input[type="number"]') ? n.closest('.prop-icon-input') || n : n, id } : null; };
+  for (const s of secs) { const e = ent?.sec?.[s.dataset.sec]; if (e && s !== main) Object.assign(map, e); }
+  const find = (v) => { if (!v) return null; const q = v.replace('{p}', P); const n = /^[.\[]/.test(q) ? panel.querySelector(q) : panel.querySelector('#' + CSS.escape(q)); return n ? { n: n.closest(WRAP) && !n.matches(WRAP) && n.closest('.prop-std') == null ? n.closest(WRAP) : n, id: q } : null; };
+  const live = (key) => find(map[X.mean[key] ?? key]);
   const rows0 = doc.rows.filter((r) => r.kind !== 'sec');
   const rows = st.form === 'asis' ? rows0 : rows0.map((r) => (r.mod ? r : { ...r, label: st.form }));
   const std = document.createElement('div');
@@ -77,10 +84,16 @@ function applySection(sec, fam, st, block) {
   for (const row of std.querySelectorAll('[data-rid]')) {
     const rid = row.dataset.rid;
     if (X.skip.includes(rid)) { row.remove(); continue; }
-    const whole = map[rid] !== undefined ? live(rid) : null;
-    if (whole) { const look = row.querySelector('.look') || row; look.replaceChildren(whole.n); row.dataset.stdWhole = ''; continue; }
+    if (map[rid] !== undefined) {
+      const W = live(rid), look = row.querySelector('.look') || row;
+      look.replaceChildren(...(W ? [W.n] : []));
+      row.dataset.stdWhole = '';
+      if (X.dim[rid]) dim(row, X.dim[rid]);
+      if (!W) row.dataset.stdEmpty = '';
+      continue;
+    }
     for (const slot of row.querySelectorAll('.slot[data-k]')) {
-      const key = `${rid}:${slot.dataset.k.split(':').pop()}`;   /* 짧은 라벨로 쪼갠 줄 = rid "<rid>-1" 그대로 */
+      const key = `${rid}:${slot.dataset.k.split(':').pop()}`;
       slot.replaceChildren();
       if (X.skip.includes(key)) continue;
       const L = live(key);
@@ -89,14 +102,16 @@ function applySection(sec, fam, st, block) {
       if (!slot.firstChild) slot.dataset.stdEmpty = '';
     }
   }
-  /* 못 옮긴 옛 노드 = rest(칸·id 를 품은 것만 · 빈 껍데기는 버림) */
+  /* 못 옮긴 옛 노드 = rest(칸·id 를 품은 것만 · 빈 껍데기는 버림) · 묶음 다른 절 몸도 모아 옴 */
   const rest = document.createElement('div');
   rest.className = 'prop-std-rest';
-  [...body.children].forEach((c) => { if (c.matches(CTRL + ',[id]') || c.querySelector(CTRL + ',[id]')) rest.appendChild(c); else c.remove(); });
+  for (const s of secs) { const b = s.querySelector(':scope > .prop-sec-body'); if (!b) continue;
+    [...b.children].forEach((c) => { if (c.matches(CTRL + ',[id]') || c.querySelector(CTRL + ',[id]')) rest.appendChild(c); else c.remove(); });
+    if (s !== main) { s.hidden = true; s.dataset.stdMerged = K; } }
   body.replaceChildren(std);
   if (rest.firstChild) body.appendChild(rest);
-  sec.dataset.stdDoc = doc.id || `section-${K}@main`;
-  sec.dataset.stdForm = st.form;
+  main.dataset.stdDoc = doc.id || `section-${K}@main`;
+  main.dataset.stdForm = st.form;
 }
 
 export function dstdApply(panel, block) {
@@ -104,7 +119,9 @@ export function dstdApply(panel, block) {
   if (!fam || !panel?.querySelectorAll) return;
   const st = labelStyle();
   ASM.setLabels(LBL, st.lang);
-  panel.querySelectorAll('.prop-section[data-sec]').forEach((sec) => applySection(sec, fam, st, block));
+  const G = {};
+  panel.querySelectorAll('.prop-section[data-sec]').forEach((sec) => { const K = DOC_OF[sec.dataset.sec] || sec.dataset.sec; (G[K] ||= []).push(sec); });
+  for (const [K, secs] of Object.entries(G)) applyDoc(K, secs, fam, st, block, panel);
   globalThis.refreshPanelTabs?.(panel);
 }
 dstdApply.FAMILY = FAMILY;
