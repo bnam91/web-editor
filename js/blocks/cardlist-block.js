@@ -14,6 +14,8 @@ import { sec } from '../props/_panel-frame.js';
 import { buildTypographySectionHtml, buildFillSectionHtml } from '../props/_typo-section.js';   // 지디 판 261222 — Typography 공용 부품 그대로(닮은 꼴 새로 만들기 0)
 import { isFrameGridHost, isFrameGridCell, readFrameGrid, frameGridCellTextSize, FRAME_GRID_NEW_GAP } from '../frame-grid.js';
 import { makeAssetBlock, makeTextBlock } from '../block-factory.js';
+import { FILL_KINDS } from '../props/_fill-section.js';   // 라벨 칠 = 프레임 칠 한 자리(frame.paint)
+import { leadMarkRowHTML, leadMarkSVG, wireLeadMark } from './lead-mark.js';   // 라벨 앞 머리표 = 옛 카드·아이콘 텍스트와 같은 부품
 
 export const CARDLIST_CLS = 'cardlist-block';
 export const CARD_RATIOS = Object.freeze({ '1:1': 1, '4:3': 3 / 4, '3:4': 4 / 3, '16:9': 9 / 16 });   // 키 = 가로:세로 · 값 = 높이/너비
@@ -35,12 +37,13 @@ export function cardTargets(ss) {
   const picks = ss.classList.contains(PICK) ? [...host.querySelectorAll(`:scope > .${PICK}`)] : [];
   return picks.length > 1 ? picks : [ss];
 }
-const _role = (card, role) => card.querySelector(`:scope > [data-card-role="${role}"]`);
+const _role = (card, role) => card.querySelector(`:scope > [data-card-role="${role}"], :scope > [data-card-role="label"] > [data-card-role="${role}"]`);   // 제목·설명 = 라벨 안
 const _textEl = (b) => b?.querySelector(TEXT_SEL) || null;
 
 /** 그림 비율 다시 맞춤 — 열 수·열 비율이 바뀐 뒤(frame-grid.js 가 부름) · 넣을 때 · 비율 바꿀 때 */
 export function cardListFit(host) {
   if (!isCardListHost(host)) return;
+  _applyLabel(host);
   const pct = _imgPct(host);
   if (pct) { _cards(host).forEach((k) => _fitPct(k, pct)); return; }
   const r = CARD_RATIOS[_ratioKey(host)];
@@ -58,6 +61,60 @@ function _fitPct(card, pct) {
     + kids.filter((c) => c !== a).reduce((n, c) => n + c.offsetHeight, 0);
   window.frameGridFitAsset?.(a, (rest * pct) / (100 - pct) / a.offsetWidth);
 }
+
+/* ── 라벨(현빈 261223 «옛 카드 라벨 기능 전부») — 옛 canvas-block labelPos/textHide/textBg/lead 의 뜻 그대로 ──
+   호스트 키: data-card-label-pos = top|bottom(기본)|overlay-top|overlay-bottom|overlay-center · data-card-label-hide = true
+   겹침 = 칸을 한 칸 grid 로 겹쳐 그림(그림·라벨 같은 자리 · 라벨 align-self) — absolute 0(절대배치 프레임 끌기 길 안 탐)
+   칠 = 라벨 프레임 칠(모든 카드) · 머리표 = 카드 칸 dataset(lead-mark 키 이름 그대로) → 제목 글 앞 svg
+   shortcut: 옛 «Above and below»(위·아래 두 라벨 따로 글) 없음 — 라벨이 하나라 · 쓰면 그때 라벨 둘로 */
+export const LABEL_POS = Object.freeze(['top', 'bottom', 'overlay-top', 'overlay-bottom', 'overlay-center']);
+const _labelPos = (host) => (LABEL_POS.includes(host.dataset.cardLabelPos) ? host.dataset.cardLabelPos : 'bottom');
+const _labelHide = (host) => host.dataset.cardLabelHide === 'true';
+const _ALIGN = { 'overlay-top': 'start', 'overlay-bottom': 'end', 'overlay-center': 'center' };
+function _applyLabel(host) {
+  const pos = _labelPos(host), hide = _labelHide(host), ov = pos.startsWith('overlay-');
+  for (const k of _cards(host)) {
+    const lab = k.querySelector(':scope > [data-card-role="label"]'), img = _role(k, 'img');
+    if (!lab) continue;
+    lab.style.display = hide ? 'none' : '';
+    if (img) { if (pos === 'top') k.insertBefore(lab, img); else if (lab.nextElementSibling === img || lab.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_FOLLOWING) img.after(lab); }
+    k.style.display = ov ? 'grid' : ''; k.style.gridTemplate = ov ? '1fr / 1fr' : '';
+    for (const c of [img, lab]) if (c) c.style.gridArea = ov ? '1 / 1' : '';
+    lab.style.alignSelf = ov ? _ALIGN[pos] : '';
+    _applyLead(k);
+  }
+}
+function _applyLead(card) {
+  const el = _textEl(_role(card, 'title')); if (!el) return;
+  el.querySelector(':scope > .lead-mark')?.remove();
+  if (card.dataset.leadKind === 'shape') { el.insertAdjacentHTML('afterbegin', leadMarkSVG(card.dataset, { inline: true })); el.firstElementChild.setAttribute('contenteditable', 'false'); }
+}
+const _LEAD_KEYS = ['leadKind', 'leadShape', 'leadColor', 'leadStarN', 'leadStarInner'];
+function _wireLead(ss) {
+  const cards = cardTargets(ss);
+  wireLeadMark('cdl', {   // id = cdl-lead-*(부품이 -lead- 를 붙임)
+    set: (patch) => cards.forEach((k) => { for (const [d, v] of Object.entries(patch)) { if (v == null) delete k.dataset[d]; else k.dataset[d] = v; } _applyLead(k); }),
+    commit: () => { window.pushHistory?.('카드 머리표'); window.scheduleAutoSave?.(); },
+    rerender: () => window.showFrameProperties?.(ss),
+  });
+}
+const _posBtn = (p, t, svg, cur) => `<button type="button" class="prop-align-btn${cur === p ? ' active' : ''}" data-cdl="label:pos" data-pos="${p}" title="${t}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3">${svg}</svg></button>`;
+function _labelSecHTML(host, cards) {
+  if (!cards.some((k) => k.querySelector(':scope > [data-card-role="label"]'))) return '';
+  const pos = _labelPos(host), hide = _labelHide(host), ov = pos.startsWith('overlay-');
+  const mode = hide ? 'hide' : ov ? 'overlay' : 'separate';
+  const fill = _same(_cards(host).map((k) => { const v = k.querySelector(':scope > [data-card-role="label"]')?.dataset.bg || ''; return /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : ''; }));   // 칠 키(dataset.bg) 정본 · 투명 = ''
+  const L = (k) => Object.fromEntries(_LEAD_KEYS.filter((d) => k.dataset[d] != null).map((d) => [d, k.dataset[d]]));
+  return `
+      <span class="prop-field-label">Label mode</span>
+      <div class="prop-row"><div class="prop-align-group">${[['separate', 'Separate'], ['overlay', 'Overlay'], ['hide', 'Hidden']].map(([m, t]) => `<button type="button" class="prop-align-btn${mode === m ? ' active' : ''}" data-cdl="label:mode" data-mode="${m}" title="${t}">${t}</button>`).join('')}</div></div>
+      <div class="prop-row"><span class="prop-label" title="Label position">Label position</span><div class="prop-align-group">${!ov
+        ? _posBtn('top', 'Above', '<rect x="2" y="2" width="12" height="3.5" fill="currentColor"/><rect x="2" y="6.5" width="12" height="7.5"/>', pos) + _posBtn('bottom', 'Below', '<rect x="2" y="2" width="12" height="7.5"/><rect x="2" y="10.5" width="12" height="3.5" fill="currentColor"/>', pos)
+        : _posBtn('overlay-top', 'Overlay top', '<rect x="2" y="2" width="12" height="12"/><rect x="2" y="2" width="12" height="3.5" fill="currentColor" opacity="0.7"/>', pos) + _posBtn('overlay-bottom', 'Overlay bottom', '<rect x="2" y="2" width="12" height="12"/><rect x="2" y="10.5" width="12" height="3.5" fill="currentColor" opacity="0.7"/>', pos) + _posBtn('overlay-center', 'Overlay center', '<rect x="2" y="2" width="12" height="12"/><rect x="2" y="6.5" width="12" height="3" fill="currentColor" opacity="0.7"/>', pos)}</div></div>
+      <div class="prop-row"><span class="prop-label" title="Label fill for all cards">Fill (all cards)</span></div>
+      ${buildFillSectionHtml({ p: 'cdl-label', bare: true, colorHex: fill || '#ffffff', alpha: 100, mix: { color: { mixed: fill == null } } })}
+      ${leadMarkRowHTML('cdl', L(cards[0]))}`;
+}
 const _freshId = (old) => `${String(old).split('_')[0] || 'id'}_${Math.random().toString(36).slice(2, 9)}`;
 /** 열·행을 늘려 생긴 빈 카드 = 읽는 차례로 바로 앞 카드 내용 사본(설계 v3 ① «패널 피커로 늘림») */
 export function cardListFillEmpty(host) {
@@ -67,6 +124,8 @@ export function cardListFillEmpty(host) {
     if (k.children.length || !prev) { if (k.children.length) prev = k; continue; }
     [...prev.children].forEach((ch) => { const cl = ch.cloneNode(true); if (cl.id) cl.id = _freshId(cl.id); cl.querySelectorAll('[id]').forEach((e) => { e.id = _freshId(e.id); }); cl.classList.remove('selected'); k.appendChild(cl); });
     k.querySelectorAll(window.SECTION_BLOCK_TYPE_SEL || '.text-block, .asset-block').forEach((b) => { b._blockBound = false; window.bindBlock?.(b); });
+    k.querySelectorAll('.frame-block').forEach((f) => { f._subSecBound = false; window.bindFrameDropZone?.(f); });   // 라벨 프레임
+    ['leadKind', 'leadShape', 'leadColor', 'leadStarN', 'leadStarInner'].forEach((d) => { if (prev.dataset[d] != null) k.dataset[d] = prev.dataset[d]; });   // 머리표도 앞 카드 따라
     prev = k; n++;
   }
   return n;
@@ -75,13 +134,17 @@ function _seedCard(cell) {
   const { block: img } = makeAssetBlock();
   img.dataset.cardRole = 'img'; img.dataset.layerName = 'Image';
   cell.appendChild(img);
+  const lab = window.makeFrameBlock({ fullWidth: true, bg: 'transparent' });   // 라벨(옛 카드 글 칸) = 흐름 프레임 하나 · 위치·겹침·숨김·칠이 이 하나에
+  lab.dataset.cardRole = 'label'; lab.dataset.layerName = 'Label';
   for (const [role, type, name] of [['title', 'h3', 'Title'], ['body', 'body', 'Body']]) {
     const { block } = makeTextBlock(type);
     block.dataset.cardRole = role; block.dataset.layerName = name;
     frameGridCellTextSize(cell, _textEl(block), `tb-${type}`);   // 새 그리드 칸 글 크기 그대로(28 · 24)
-    cell.appendChild(block);
+    lab.appendChild(block);
   }
-  cell.querySelectorAll(':scope > .text-block, :scope > .asset-block').forEach((b) => window.bindBlock?.(b));
+  cell.appendChild(lab);
+  lab._subSecBound = false; window.bindFrameDropZone?.(lab);
+  cell.querySelectorAll('.text-block, .asset-block').forEach((b) => window.bindBlock?.(b));
 }
 /** 넣기 입구 — 메뉴 «Card List». 이름이 add…Block 이라 insert-history.js 가 저절로 감쌈(안쪽 addFrameGrid 는 깊이 2 = 바깥 한 번만 찍힘 · ⌘Z 한 번) */
 function addCardListBlock() {
@@ -144,10 +207,10 @@ const _hideMergeRows = () => _MERGE_ROW_IDS.forEach((id) => document.getElementB
 export function cardListSections(ss) {
   const host = cardListHostOf(ss); if (!host) return [];
   const cards = cardTargets(ss);
-  queueMicrotask(_hideMergeRows);   // shortcut: 합치기 줄은 prop-frame.js 가 그림(그 파일 손 = 한 줄) → 패널 그린 뒤 걷음 · prop-frame 에 «카드 목록이면 안 그림» 갈래가 생기면 그쪽으로
+  queueMicrotask(() => { _hideMergeRows(); _wireLead(ss); });   // shortcut: 합치기 줄은 prop-frame.js 가 그림(그 파일 손 = 한 줄) → 패널 그린 뒤 걷음 · prop-frame 에 «카드 목록이면 안 그림» 갈래가 생기면 그쪽으로
   /* 지디 판 261222 — [Special] 자리 한 절 «Card»(Effects 뒤 · Templates 앞) 안 세 줄묶음 · 새 Cards 절 0 · 피커 = Layout 절 그대로 */
   const grp = (label, html) => (html ? `<span class="prop-field-label" data-cdl-group="${label.toLowerCase()}">${label}</span>${html}` : '');
-  return [sec('special', grp('Title', _textSecHTML(cards, 'title')) + grp('Body', _textSecHTML(cards, 'body')) + grp('Image', _imgSecHTML(host, cards)), { title: 'Card' })];
+  return [sec('special', grp('Title', _textSecHTML(cards, 'title')) + grp('Body', _textSecHTML(cards, 'body')) + grp('Image', _imgSecHTML(host, cards)) + grp('Label', _labelSecHTML(host, cards)), { title: 'Card' })];
 }
 
 /* ── 일괄 쓰기 — 한 번 = pushHistory 한 번 ── */
@@ -165,6 +228,18 @@ export function cardListApply(ss, key, v) {
   const [role, what] = key.split(':');
   let n = 0;
   if (role === 'img' && what === 'ratio') { if (!(v in CARD_RATIOS)) return 0; host.dataset.cardRatio = v; delete host.dataset.cardImgPct; cardListFit(host); n = 1; }
+  else if (role === 'label' && what === 'mode') {
+    if (!['separate', 'overlay', 'hide'].includes(v)) return 0;
+    const cur = _labelPos(host), wasOv = cur.startsWith('overlay-');   // 옛 _applyCvbLabelMode 매핑 그대로
+    if (v === 'hide') host.dataset.cardLabelHide = 'true';
+    else { delete host.dataset.cardLabelHide; if (v === 'overlay' && !wasOv) host.dataset.cardLabelPos = `overlay-${cur}`; else if (v === 'separate' && wasOv) host.dataset.cardLabelPos = cur.replace('overlay-', '').replace('center', 'bottom'); }
+    cardListFit(host); n = 1;
+  } else if (role === 'label' && what === 'pos') { if (!LABEL_POS.includes(v)) return 0; host.dataset.cardLabelPos = v; cardListFit(host); n = 1; }
+  else if (role === 'label' && what === 'color') {   // Fill (all cards) — 고름과 상관없이 모든 카드(옛 꼴)
+    if (!/^#?[0-9a-f]{6}$/i.test(v)) return 0;
+    const c = `#${v.replace('#', '').toLowerCase()}`, paint = FILL_KINDS.find((k) => k.kind === 'frame').paint;
+    _cards(host).forEach((k) => { const lab = k.querySelector(':scope > [data-card-role="label"]'); if (lab) { paint(lab, c); n++; } });
+  }
   else if (role === 'img' && what === 'pct') {
     const p = parseInt(String(v), 10); if (!Number.isFinite(p)) return 0;   // «50» · «50:50» 둘 다 앞 수
     host.dataset.cardImgPct = String(Math.min(IMG_PCT_MAX, Math.max(IMG_PCT_MIN, p))); cardListFit(host); n = 1;
@@ -186,15 +261,15 @@ export function cardListApply(ss, key, v) {
 const _ID_KEY = { 'size-number': 'size', 'font-weight': 'weight', color: 'color', 'color-hex': 'color' };
 function _keyOf(t) {
   if (t.dataset.cdl) return t.dataset.cdl;
-  const m = /^cdl-(title|body)-(size-number|font-weight|color-hex|color)$/.exec(t.id || '');
+  const m = /^cdl-(title|body|label)-(size-number|font-weight|color-hex|color)$/.exec(t.id || '');
   return m ? `${m[1]}:${_ID_KEY[m[2]]}` : null;
 }
 function _onPanel(e) {
   const t = e.target?.closest?.('#panel-right [data-cdl], #panel-right [id^="cdl-"]'); if (!t) return;
   const ss = window._activeFrame; if (!cardListHostOf(ss)) return;
   const key = _keyOf(t); if (!key) return;
-  if (e.type === 'click') { if (key !== 'img:fit') return; cardListApply(ss, key, t.dataset.fit); }
-  else if (e.type === 'change') { if (key === 'img:fit') return; if (!t.value) return; cardListApply(ss, key, t.value); }
+  if (e.type === 'click') { if (key === 'img:fit') cardListApply(ss, key, t.dataset.fit); else if (key === 'label:mode') cardListApply(ss, key, t.dataset.mode); else if (key === 'label:pos') cardListApply(ss, key, t.dataset.pos); else return; }
+  else if (e.type === 'change') { if (key === 'img:fit' || key === 'label:mode' || key === 'label:pos') return; if (!t.value) return; cardListApply(ss, key, t.value); }
   else return;
   window.showFrameProperties?.(ss);   // 값·Mixed 다시 읽음
 }
