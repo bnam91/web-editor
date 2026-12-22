@@ -19,7 +19,7 @@ async function insert(page, entry, arg) {
 test('S6 quote Fill 슬롯 VAR 칩 한 줄', async ({ page }) => {
   const errs = await insert(page, 'addQuoteBlock');
   const r = await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-section[data-sec="fill"] .cv-chips')].filter((c) => c.offsetParent)
-    .map((c) => ({ inSlot: !!c.closest('.ui-fill'), tops: [...new Set([...c.children].filter((k) => k.offsetParent).map((k) => { const r = k.getBoundingClientRect(); return Math.round((r.top + r.bottom) / 2); }))].length   /* 줄 = 가운데 높이(VAR 라벨은 칩보다 낮아 top 이 달라도 같은 줄) */, n: c.children.length, w: Math.round(c.getBoundingClientRect().width), pw: Math.round(c.parentElement.getBoundingClientRect().width), pd: getComputedStyle(c.parentElement).display + '/' + getComputedStyle(c.parentElement).flexDirection, kids: [...c.children].map((k) => Math.round(k.getBoundingClientRect().width)) })));
+    .map((c) => ({ inSlot: !!c.closest('.ui-fill, .prop-std .slot'), tops: [...new Set([...c.children].filter((k) => k.offsetParent).map((k) => { const r = k.getBoundingClientRect(); return Math.round((r.top + r.bottom) / 2); }))].length   /* 줄 = 가운데 높이(VAR 라벨은 칩보다 낮아 top 이 달라도 같은 줄) */, n: c.children.length, w: Math.round(c.getBoundingClientRect().width), pw: Math.round(c.parentElement.getBoundingClientRect().width), pd: getComputedStyle(c.parentElement).display + '/' + getComputedStyle(c.parentElement).flexDirection, kids: [...c.children].map((k) => Math.round(k.getBoundingClientRect().width)) })));
   console.log('S6', JSON.stringify(r));
   expect(r.filter((c) => c.inSlot).length, '[전제] Fill 부품 안 칩 줄').toBeGreaterThan(0);
   for (const c of r) expect(c.tops, '칩 줄 수').toBe(1);
