@@ -8,7 +8,7 @@ const path = require('path');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const PROJ = '/private/tmp/claude-501/-Users-a1-wt-srv/15280401-eb92-4115-a360-02f2d224e5e9/scratchpad/t306-proj/proj.json';
-const HAS_F = /KeyD'\) window\.addGridBlock\?\.\(\); else window\.addFrameBlock/.test(fs.readFileSync(path.join(__dirname, '../../js/editor.js'), 'utf8'));
+const HAS_F = /KeyD'\) window\.(?:addGridBlock|addFrameGrid)\?\.\(\); else window\.addFrameBlock/.test(fs.readFileSync(path.join(__dirname, '../../js/editor.js'), 'utf8'));   // 0916 D=새 그리드(현빈 261222 · f3 editor.js:3786 addFrameGrid) — 옛 꼴만 보면 F 줄이 «없음» 으로 조용히 건너뜀(인텔 이웃 판 머리 5 건너뜀)
 const FR = '.frame-block:not([data-text-frame])';
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
