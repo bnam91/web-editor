@@ -177,7 +177,7 @@ function _onPanel(e) {
 }
 export { addCardListBlock };
 /* 패널 Width 칸(prop-frame.js #ss-width-num · 그 파일 배선이 먼저 그리고 change 에 이력) 뒤 = 그림 비율 다시 맞춤 · change 면 방금 쌓인 꼭대기를 다시 찍음(⌘Z 한 칸 · frameGridBulkFrom 꼴)
-   shortcut: 캔버스 손잡이로 폭을 끄는 길은 안 잡음 — 그 길도 맞추려면 overlay-handles 끝에서 cardListFit 를 부를 것 */
+   캔버스 손잡이로 폭을 끄는 길 = overlay-handles.js 끌기 끝(onUp)이 같은 cardListFit 를 부름(지디 판 261222) */
 function _onWidth(e) {
   if (e.target?.id !== 'ss-width-num') return;
   const host = window._activeFrame; if (!isCardListHost(host)) return;

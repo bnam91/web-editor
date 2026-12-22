@@ -673,6 +673,7 @@ function _onHandleMouseDown(e, ss, dir) {
     window.refitBuzzOnResize?.(ss);
     window.linerFitOnResize?.(ss);   // ★현빈 13540 ⑦ — 글 프레임 안 라이너 = 새 폭으로 다시 그림 + 반지름 모드는 글 크기 지키게 반지름 낮춤(끝 표본 «앞» = 폭·반지름 한 칸)
     _rekeepCoins(groupSnap);   // t2-02 — 코인 마킹은 줄어든 뒤 다시 가둔다(단일 모서리 끌기와 같게)
+    window.cardListFit?.(ss);   // 0.9.16 카드 목록 — 폭을 끈 뒤 그림 비율 다시 맞춤(패널 Width 칸과 같은 함수 · 끝 표본 «앞» = 끌기 한 번 ⌘Z 한 칸 · 카드 목록 아니면 손 0)
     window.pushHistory?.();
     window.resumeAutoSave?.();   // ★250B ① — 미룬 동안 들어온 예약을 «한 번» 다시 건다(끝 표본 뒤)
     /* FRAME-RESIZE-PANEL-WIDTH-STALE-01 — 패널 너비·높이 칸이 손잡이 값을 알게(그리드 손잡이 onUp 과 같은 꼴). 프레임 패널이 떠 있을 때만(여럿 고름 패널은 안 덮는다). */
