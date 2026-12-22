@@ -74,7 +74,7 @@ function applyDoc(K, secs, fam, st, block, panel) {
   const X = mergeX(EXC.blocks?.[fam]?.[K], ent?.exc?.[K]);
   if (!doc?.rows || !body || X.skip.includes('*') || SKIP_SECS.has(K)) return;
   const map = { ...(br.sec?.[K] || {}), ...(ent?.sec?.[K] || {}) }, P = ent?.p ?? br.p ?? '';
-  for (const s of secs) { const e = ent?.sec?.[s.dataset.sec]; if (e && s !== main) Object.assign(map, e); }
+  for (const s of secs) { const k = s.dataset.sec; if (k === K) continue; Object.assign(map, br.sec?.[k] || {}, ent?.sec?.[k] || {}); Object.assign(X.dim, ent?.exc?.[k]?.dim || {}); X.skip.push(...(ent?.exc?.[k]?.skip || []).filter((x) => x !== '*')); }   /* 묶음 갈래(size·padding) 이름으로 적은 다리·덮개도 합침(대표 절이 size 여도) */
   const find = (v) => { if (!v) return null; const q = v.replace('{p}', P); const n = /^[.\[]/.test(q) ? panel.querySelector(q) : panel.querySelector('#' + CSS.escape(q)); return n ? { n: n.closest(WRAP) && !n.matches(WRAP) && n.closest('.prop-std') == null ? n.closest(WRAP) : n, id: q } : null; };
   const live = (key) => find(map[X.mean[key] ?? key]);
   const rows0 = doc.rows.filter((r) => r.kind !== 'sec');
