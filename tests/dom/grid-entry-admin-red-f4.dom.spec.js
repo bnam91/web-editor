@@ -17,9 +17,12 @@
 const fs = require('fs'), path = require('path');
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
-const { sliceBlock } = require('../unit/_slice-block.js');
+const { sliceBlock, assertDepsProvided } = require('../unit/_slice-block.js');
 /* MCP 다리 = main.js 원문 그 함수(잘라 냄 · 고치면 시험도 따라감) · mainWindow 가짜는 executeJavaScript 를 page 로 넘김 */
-const BRIDGE_SRC = sliceBlock(fs.readFileSync(path.join(__dirname, '..', '..', 'main.js'), 'utf8').replace(/\r\n/g, '\n'), 'async function _invokeRendererAddGridBlock(', 'MCP 다리(f3 표 4)');
+const MAIN_SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'main.js'), 'utf8').replace(/\r\n/g, '\n');
+const BRIDGE_SRC = sliceBlock(MAIN_SRC, 'async function _invokeRendererAddGridBlock(', 'MCP 다리(f3 표 4)');
+/* 외부 이름 가드 — 감싸개(new Function · mainWindow 가짜)는 mainWindow 밖 이름을 하나도 안 줌 → 조각이 main.js import 이름을 부르면 여기서 먼저 던짐 */
+assertDepsProvided(BRIDGE_SRC, MAIN_SRC, '', 'grid-entry-admin-red-f4 MCP 다리');
 const bridge = (page) => new Function('mainWindow', `${BRIDGE_SRC}\nreturn _invokeRendererAddGridBlock;`)({ isDestroyed: () => false, isMinimized: () => false, webContents: { executeJavaScript: (js) => page.evaluate(js) } });
 
 const FIX = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'old-grid-project-7c819c7c7.json'), 'utf8')).project;
