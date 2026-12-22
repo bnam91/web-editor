@@ -74,6 +74,9 @@ function _gridRow(cols, colGap, kids) {
   return host;
 }
 
+/* 글 블록은 글 프레임에 싸서 둔다(좋아요·글귀와 같은 꼴 · 샤샤 리뷰 ⓐ) */
+function _framed(tb) { const f = window._makeTextFrame(); f.appendChild(tb); return f; }
+
 /** 게시물 프레임 하나(DOM 만 · 붙이지 않음) — 위→아래: 머리 · 사진 · 단추 · 좋아요 · 글귀 */
 export function makeInstaPost() {
   const post = window.makeFrameBlock({ fullWidth: true });
@@ -81,11 +84,11 @@ export function makeInstaPost() {
   Object.assign(post.dataset, { padX: '0', padY: '0', gap: '0' });
   Object.assign(post.style, { width: `${IG_POST_W}px`, padding: '0px', gap: '0px', minHeight: '0px' });
   const avatar = _asset(32, 32, 16);
-  post.appendChild(_gridRow(['32px', '1fr', '24px'], 10, [avatar, _text('username', { bold: true }), _icon('material-symbols:more-horiz')]));
+  post.appendChild(_gridRow(['32px', '1fr', '24px'], 10, [avatar, _framed(_text('username', { bold: true })), _icon('material-symbols:more-horiz')]));
   post.appendChild(_asset(IG_POST_W, IG_PHOTO_H).row);
   post.appendChild(_gridRow(['24px', '24px', '24px', '1fr', '24px'], 14, [
     _icon(IG_BTN.heart.off, 'heart'), _icon('material-symbols:chat-bubble-outline'), _icon('material-symbols:send-outline'), null, _icon(IG_BTN.save.off, 'save')]));
-  const likes = window._makeTextFrame(); likes.appendChild(_text('좋아요 0개', { bold: true, pad: 12 })); post.appendChild(likes);
+  post.appendChild(_framed(_text('좋아요 0개', { bold: true, pad: 12 })));
   const cap = window._makeTextFrame(); const capTb = _text('username 글귀를 입력하세요', { pad: 12, wrap: true }); capTb.style.paddingBottom = '12px'; cap.appendChild(capTb); post.appendChild(cap);
   return post;
 }

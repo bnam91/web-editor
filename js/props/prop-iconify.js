@@ -116,9 +116,10 @@ export function showIconifyProperties(block, { noAlign = false, headTop = '' } =
           <button class="prop-align-btn${fillState === 'outline' ? ' active' : ''}" data-ms-fill="outline" title="선 모양(Material Symbols)">선</button>
         </div>
       </div></div>` : '' })}`, std && !isRaster ? { headTools: fillHeadToolsHTML({ prefix: 'icn-fill', on: true, std: true }), std: true } : undefined),   // F3-b — 범위 안 = 409④ 머리 접기 토글   // 표준 Fill F5-1b — 아이콘 색 = 표준 줄(− 막힘 = 아이콘이 안 보임 · 사실) · «채움/선»(Material Symbols) = 슬롯(ms-fill) · 이미지 아이콘 = 옛 까닭 줄 그대로(막힘)
+      _igBtn ? sec('special', `
+      <div class="prop-row">${checkHTML({ id: 'icn-ig-on', label: _igBtn === 'heart' ? 'Liked' : 'Saved', checked: !!window.igBtnOn?.(block) })}</div>`, { title: 'Instagram' }) : '',   // 슬라이드 인스타 단추(data-ig-btn) 제 절 · 제목은 지디 판 오면 바꿈
       // 옛 「내 SVG 프리셋」 — 내 라이브러리(저장·불러오기). 블록 고유 절
-      sec('special', `${_igBtn ? `
-      <div class="prop-row">${checkHTML({ id: 'icn-ig-on', label: _igBtn === 'heart' ? 'Liked' : 'Saved', checked: !!window.igBtnOn?.(block) })}</div>` : ''}
+      sec('special', `
       <div class="prop-row" style="gap:4px;">
         <span class="prop-label">카테고리</span>
         <select id="icn-preset-cat" class="prop-number" style="flex:1;width:auto;text-align:left;padding:0 6px;">
