@@ -1,15 +1,18 @@
-/* 생성 = tools/dstd-gen.mjs(조사 g1~g8.json) · 손으로 고치지 마 · 꼴 = js/dstd/bridge.js · exceptions.js 머리말 */
+/* 처음 = tools/dstd-gen.mjs 초안 · 손 고침(Generator misc 261223) — 묶음 공통 dim 걷음(72 만의 까닭이라 bridge/misc.js byBlock 으로) · rest·notes = 기록만
+ * 판정 대기(현빈 답 전 · 추천값으로 지음): ③ Gap = c(rest) · ⑥ 72 조사 밖 절(appearance·position·fill) = skip '*' · ⑦ 75 Dimensions = dim */
 export default {
  "layout": {
-  "dim": {
-   "dimensions:end": "'여러 블럭 — 비율 사슬 없음'"
-  },
   "rest": [
    "msp-gap",
    "[B] 가로/세로 균등",
    "[C] 세로 균등",
    "section-gap-number",
    "page-padx-asset"
+  ],
+  "pending": [
+   { "block": "72", "q": "③ Gap", "note": "판정 대기 · 추천 = c(rest)" },
+   { "block": "72", "q": "⑥ 조사 밖 절 appearance·position·fill", "note": "판정 대기 · 추천 = skip '*'" },
+   { "block": "75", "q": "⑩/⑦ Dimensions 칸", "note": "판정 대기 · 추천 = dim(까닭)" }
   ],
   "notes": [
    {
