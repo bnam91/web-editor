@@ -4,6 +4,16 @@
  *   mean: { '<열쇠>': '<다른 열쇠>' },    — 이 묶음에선 칸 뜻이 다름(다리 값을 다른 열쇠 것으로)
  *   comp: ['<앱 id 끝말>'],               — 옮긴 뒤 그 칸 줄을 Component 몫으로 표(data-std-comp)
  *   dim: { '<열쇠>': '<까닭 한 줄>' },    — 흐림(disabled + aria-disabled + title + data-std-dim)
- * } } } } · 열쇠 = bridge.js 와 같은 "<rid>:<줄>-<칸>" */
-export const EXCEPTIONS = { v: 1, blocks: {} };
+ *   rest: ['<앱 id>'] · notes: [{ block, rule, src, keep }] — 기록만(apply 는 안 읽음 · 다리에 없으면 저절로 rest)
+ * } } } } · 열쇠 = bridge.js 와 같은 "<rid>:<줄>-<칸>" · 묶음 내용 = exceptions/<묶음>.js(생성 = tools/dstd-gen.mjs) · next 는 안 합침 */
+import text from './exceptions/text.js';
+import asset from './exceptions/asset.js';
+import shape from './exceptions/shape.js';
+import frame from './exceptions/frame.js';
+import card from './exceptions/card.js';
+import sticker from './exceptions/sticker.js';
+import chart from './exceptions/chart.js';
+import misc from './exceptions/misc.js';
+
+export const EXCEPTIONS = { v: 1, blocks: { text, asset, shape, frame, card, sticker, chart, misc } };
 export default EXCEPTIONS;
