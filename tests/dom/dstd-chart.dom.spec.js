@@ -4,8 +4,10 @@
  * D2 살아 있음 = 판정 a 칸 값 넣기 → 블럭 반영(원문 배선 기준 기대값) → window.undo() 로 되돌아옴(입력칸 포커스 ⌘Z 는 글 되돌리기로 샘)
  * D3 흐림 = [data-std-dim] 칸 ≥ 1 · 칸 안 컨트롤 disabled · title = 까닭 · 눌러도 블럭 outerHTML 무변
  * D4 = 다리에 놓은 a 칸 id(B.a · bridge/chart.js byBlock) 가 .prop-std-rest 안에 0 · 모두 .prop-std 안(c 칸 자리는 안 잼)
+ * D4 칠 겹 = 색 칸·눈·− 한 줄 통째(fill color) · Appearance = 블럭 .ui-appearance 덩어리 통째(corners → {p}-opacity) — rpqa graph fill 겹 쪼개짐
  * 기대값 근거: grd-width-number change → updateGridBlock width → data-grid-width(prop-grid.js _grdWireWidth)
- *   tbl-size-number change → data-font-size(prop-table.js applySize) · grb-label-size-number change → data-label-size(prop-graph.js applyLabelSize) */
+ *   tbl-size-number change → data-font-size(prop-table.js applySize) · grb-label-size-number change → data-label-size(prop-graph.js applyLabelSize)
+ * 지디 261223 판 ⓑ(현빈 답 대기 t2738) — 32 그래프 크기 칸 = 옛 부위 라벨과 함께 보임 · 표준 틀 밖 rest 아님 = 옛 몸 자리(bridge exc.typography.skip 'weight-size') */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 
@@ -17,13 +19,13 @@ const snap = (page, id) => page.evaluate(({ id, PANEL }) => {
   return { html: p.innerHTML, std: p.querySelectorAll('[data-std-doc]').length, proj: JSON.stringify(window.serializeProject()) };
 }, { id, PANEL });
 
-const GRD = ['grd-x-number', 'grd-y-number', 'grd-width-number', 'grd-ratio', 'grd-cellpady-number', 'grd-use-padx', 'grd-cellall-bg-hex', 'grd-stroke-body', 'grd-cellall-radius', 'open-anim-btn'];
+const GRD = ['grd-x-number', 'grd-y-number', 'grd-width-number', 'grd-ratio', 'grd-cellpady-number', 'grd-use-padx', 'grd-cellall-bg-hex', 'grd-stroke-body', 'grd-opacity', 'open-anim-btn'];
 const BLOCKS = [
   { n: '29', cls: 'grid-block', add: () => window.addGridBlock({ via: 'script' }), d2: { id: 'grd-width-number', v: '400', key: 'gridWidth' }, a: GRD },
   { n: '37', cls: 'grid-block', add: () => window.addInfographicBlock(), d2: { id: 'grd-width-number', v: '400', key: 'gridWidth' }, a: GRD },
-  { n: '30', cls: 'table-block', add: () => window.addTableBlock(), d2: { id: 'tbl-size-number', v: '20', key: 'fontSize' }, a: ['tbl-x-number', 'tbl-y-number', 'tbl-pad-number', 'tbl-font-picker', 'tbl-size-number', 'tbl-text-hex', 'tbl-stroke-body'] },
+  { n: '30', cls: 'table-block', add: () => window.addTableBlock(), d2: { id: 'tbl-size-number', v: '20', key: 'fontSize' }, a: ['tbl-x-number', 'tbl-y-number', 'tbl-pad-number', 'tbl-font-picker', 'tbl-size-number', 'tbl-text-hex', 'tbl-fill-eye', 'tbl-fill-remove', 'tbl-opacity', 'tbl-stroke-body'] },
   { n: '55', cls: 'grid-block', add: () => window.addDuoBlock({ via: 'script' }), d2: { id: 'grd-width-number', v: '400', key: 'gridWidth' }, a: GRD },
-  { n: '32', cls: 'graph-block', add: () => window.addGraphBlock(), d2: { id: 'grb-label-size-number', v: '20', key: 'labelSize' }, a: ['grb-x-number', 'grb-y-number', 'grb-w-number', 'grb-h-number', 'grb-ratio', 'grb-label-size-number', 'grb-label-hex', 'grb-fx-shadow'] },
+  { n: '32', cls: 'graph-block', add: () => window.addGraphBlock(), d2: { id: 'grb-label-size-number', v: '20', key: 'labelSize' }, a: ['grb-x-number', 'grb-y-number', 'grb-w-number', 'grb-h-number', 'grb-ratio', 'grb-label-size-number', 'grb-label-hex', 'grb-fillsec-eye', 'grb-fillsec-remove', 'grb-opacity', 'grb-fx-shadow'] },
 ];
 
 test.describe('dstd 묶음 chart D1~D4', () => {
@@ -79,6 +81,7 @@ test.describe('dstd 묶음 chart D1~D4', () => {
         expect(d3.same, 'D3 눌러도 블럭 무변').toBe(true);
         expect(d3.inRest, 'D4 rest 안 a 칸 0').toEqual([]);
         expect(d3.notStd, 'D4 a 칸 모두 .prop-std 안').toEqual([]);
+        if (B.n === '32') expect(await page.evaluate(({ x, PANEL }) => { const el = document.querySelector(PANEL)?.querySelector('#' + CSS.escape(x)); return { vis: !!el?.offsetParent, lbl: !!(el?.closest('.prop-row') || el?.parentElement)?.querySelector('.prop-label')?.textContent.trim(), rest: !!el?.closest('.prop-std-rest') }; }, { x: 'grb-label-size-number', PANEL }), '지디 261223 판 ⓑ 크기 칸 = 옛 부위 라벨과 함께 보임(rest 아님 · 옛 몸 자리)').toEqual({ vis: true, lbl: true, rest: false });
         expect(d3.miss, 'D4 a 칸 id 패널에 있음(동적 id = prefix 붙임)').not.toContain(B.d2.id);
         expect(errs, 'pageerror 0').toEqual([]);
       } finally {
