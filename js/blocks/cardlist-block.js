@@ -220,7 +220,7 @@ const _hideMergeRows = () => _MERGE_ROW_IDS.forEach((id) => document.getElementB
 export function cardListSections(ss) {
   const host = cardListHostOf(ss); if (!host) return [];
   const cards = cardTargets(ss);
-  queueMicrotask(() => { _hideMergeRows(); _wireLead(ss); _wireHex(ss); });   // shortcut: 합치기 줄은 prop-frame.js 가 그림(그 파일 손 = 한 줄) → 패널 그린 뒤 걷음 · prop-frame 에 «카드 목록이면 안 그림» 갈래가 생기면 그쪽으로
+  queueMicrotask(() => { _hideMergeRows(); _wireLead(ss); _wireHex(); });   // shortcut: 합치기 줄은 prop-frame.js 가 그림(그 파일 손 = 한 줄) → 패널 그린 뒤 걷음 · prop-frame 에 «카드 목록이면 안 그림» 갈래가 생기면 그쪽으로
   /* 지디 판 261222 — [Special] 자리 한 절 «Card»(Effects 뒤 · Templates 앞) 안 세 줄묶음 · 새 Cards 절 0 · 피커 = Layout 절 그대로 */
   const grp = (label, html) => (html ? `<span class="prop-field-label" data-cdl-group="${label.toLowerCase()}">${label}</span>${html}` : '');
   return [sec('special', grp('Title', _textSecHTML(cards, 'title')) + grp('Body', _textSecHTML(cards, 'body')) + grp('Image', _imgSecHTML(host, cards)) + grp('Label', _labelSecHTML(host, cards)), { title: 'Card' })];
@@ -278,13 +278,14 @@ function _keyOf(t) {
   return m ? `${m[1]}:${_ID_KEY[m[2]]}` : null;
 }
 /* Card 절 색 코드 칸 셋(Title · Body · Label) = 공용 wireHexText(다른 패널 색 코드 칸과 같은 배선) */
-function _wireHex(ss) {
+function _wireHex() {   // 칸 여러 고름 패널은 칸마다 한 번씩 그려짐(frame-grid _pickPanel) → 칸 하나에 배선 한 번 · 대상 = 그때의 고름(_activeFrame)
   for (const role of ['title', 'body', 'label']) {
-    const el = document.getElementById(`cdl-${role}-color-hex`); if (!el) continue;
-    const v0 = parseHex6(el.value);
+    const el = document.getElementById(`cdl-${role}-color-hex`); if (!el || el._cdlHex) continue;
+    el._cdlHex = true;
+    const v0 = parseHex6(el.value), ss = () => window._activeFrame;
     wireHexText(el, { parse: parseHex6, format: formatHex6, getCurrent: () => v0,
-      onApply: (v) => { if (v) cardListApply(ss, `${role}:color`, v, { hist: false }); },
-      onCommit: (v) => { if (v && cardListApply(ss, `${role}:color`, v)) window.showFrameProperties?.(ss); } });
+      onApply: (v) => { if (v) cardListApply(ss(), `${role}:color`, v, { hist: false }); },
+      onCommit: (v) => { const f = ss(); if (v && cardListApply(f, `${role}:color`, v)) window.showFrameProperties?.(f); } });
   }
 }
 function _onPanel(e) {
@@ -306,7 +307,35 @@ function _onWidth(e) {
   cardListFit(host);
   if (e.type === 'change') { const t = window.getHistoryTip?.(); if (t?.seq != null) window.restampHistoryTop?.(t.seq); }
 }
+/* C9(f4 r6 · 지디 판) — 클릭 길에서 Label 묶음 틀 건너뜀: 호스트 → 카드 → 제목/설명(옛 카드·r3 꼴) · 레이어 줄로 고른 Label(.selected)은 그대로
+   까닭: 덮개 규칙(css/editor-blocks.css «진입해야 풀림»)이 칸(data-grid-cell)은 빼지만 Label 은 안 뺌 → 고른 호스트·카드의 «그 점 맨 위» = Label → Label 이 골라짐
+   고침 = Label 자신에 떨어진 클릭·더블클릭만 받아 그 점 Label 안 블럭으로(덮개 잠깐 걷고 잼 · 호스트 내려가기와 같은 꼴 · 빈 곳 = 카드) · 고른 카드 안 Label 누름은 누를 때 고르기 안 탐 · ⌘/⇧ 는 손 0
+   ⇒ r3(제목이 칸 바로 아래) 꼴: 호스트 → 카드+제목 · 더블클릭 = 제목 편집 */
+const _isLabel = (el) => /^label(-top)?$/.test(el?.dataset?.cardRole || '');
+const _labelHit = (e) => {   // 안 고른 Label 자신에 떨어진 맨 누름/클릭 → 그 카드
+  const lab = e.target;
+  if (!_isLabel(lab) || lab.classList.contains('selected') || e.metaKey || e.ctrlKey || e.shiftKey) return null;
+  const card = lab.parentElement; return isFrameGridCell(card) && cardListHostOf(card) ? card : null;
+};
+function _onLabelPress(e) {   // 고른 카드 안 Label 누름 = 누를 때 고르기(block-drag _pickFrameOnPress)를 안 탐 → 뒤 클릭이 그 점 블럭으로
+  if (e.button !== 0) return;
+  const card = _labelHit(e); if (card?.classList.contains('selected')) e.stopImmediatePropagation();
+}
+function _onLabelClick(e) {   // click · dblclick — 그 점이 Label 안 블럭이면 그 블럭으로(블럭 쪽은 Label 을 투명으로 봄 · block-drag _isInsideUnselectedFrame · _restoreParentFrameSelected)
+  if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+  const tg = e.target;
+  const card = _labelHit(e) || (isFrameGridCell(tg) && cardListHostOf(tg) && !tg.classList.contains('selected') ? tg : null);   // 호스트 내려가기가 넘긴 카드 클릭도
+  if (!card) return;
+  const labs = [...card.children].filter(_isLabel), open = [card.parentElement, ...labs].filter((f) => !f.classList.contains('frame-entered'));   // 덮개 잠깐 걷음(호스트·Label)
+  open.forEach((f) => f.classList.add('frame-entered')); const p = document.elementFromPoint(e.clientX, e.clientY); open.forEach((f) => f.classList.remove('frame-entered'));
+  const t = p && labs.some((l) => l !== p && l.contains(p)) ? p : null;
+  if (!t) { if (tg === card) return; }   // 카드 빈 곳 = 카드 길 그대로
+  e.stopImmediatePropagation(); e.preventDefault();
+  (t || card).dispatchEvent(new MouseEvent(e.type, { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY, button: 0, detail: e.detail }));
+}
 if (typeof window !== 'undefined') {
+  for (const t of ['click', 'dblclick']) document.addEventListener(t, _onLabelClick, true);
+  for (const t of ['pointerdown', 'mousedown']) document.addEventListener(t, _onLabelPress, true);
   document.addEventListener('input', _onWidth);
   document.addEventListener('change', _onWidth);
   document.addEventListener('change', _onPanel);
