@@ -146,6 +146,10 @@ async function openOld(page) {
   await raf(page);
   await page.waitForFunction(() => !window.hasUnsavedChanges());
   const lockInfo = () => page.evaluate(() => ({ locked: !!document.getElementById('canvas-wrap')?.classList.contains('main-locked'), branch: window.getCurrentBranch?.() ?? null, keys: Object.keys(localStorage).filter((k) => k.includes('branches')), banner: !!document.getElementById('main-lock-banner') }));
+  /* 하네스는 window.activeProjectId 만 바꿈 — 브랜치 모듈은 제 id 를 읽어 부트 때 일반 키(main)가 남으면 main 잠금 배너가 선다(시험 차림 틈 · 잴 것 밖)
+     → 사람처럼 배너 «임시 잠금 해제» 진짜 클릭 + confirm 받음 */
+  const unlock = page.locator('#main-lock-banner .main-lock-unlock');
+  if (await unlock.waitFor({ state: 'visible', timeout: 2000 }).then(() => true, () => false)) { page.once('dialog', (d) => d.accept()); await unlock.click(); }   // 잠금 판정 = 열고 100ms 뒤 타이머 — 배너가 서면 바로 감
   await expect.poll(async () => (await lockInfo()).locked, { message: '[전제] main 잠금 아님(열고 100ms 뒤 잠금 판정 경합이 풀릴 때까지)' }).toBe(false).catch(async (e) => { throw new Error(`${e.message} · 잠금 상태 ${JSON.stringify(await lockInfo())}`); });
 }
 const look = (page) => page.evaluate(() => { const g = document.querySelector('#canvas .grid-block'); if (!g) return null; const h = g.outerHTML;
