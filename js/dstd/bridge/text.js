@@ -6,6 +6,8 @@ const WAIT = '판정 대기 · 추천';
 const NA = '이 블럭은 이 칸을 받지 않아요';
 /* 09 글꼴·줄간격 = 앱 prop-label-group.js LG_NA.typography 가 그린 뒤 title 을 덮음 → 같은 글 · GIF 흐림은 앱 wireAnimGifBtn 몫(다리 안 걺)
  * Selection(판정 ① 대기 · 현빈 답 전) = 이미 Component 탭 색 칸 → 다리 0 · 절 통째 skip(옛 몸 그대로) · template·export = 첫 판 옛 몸(다리 0) */
+/* Appearance 줄 통째 = 앱 Appearance 덩어리(.ui-appearance · Opacity·반경·모서리 단추·네 칸 한 몸) — 단추 id 만 걸면 그 id 가 없는 판(태그 묶음 태그 안 고름 = lg-corners)에 덩어리째 rest 로 감 */
+const APP = '.prop-section[data-sec="appearance"] .ui-appearance';
 const LG_TYPO = '태그 글꼴은 크기·굵기만 저장돼요';
 
 const txtSec = (o = {}) => ({
@@ -21,7 +23,7 @@ const txtSec = (o = {}) => ({
   },
   fill: { 'color:0-0': '{p}-color-hex', 'cvar:0-0': '{p}-color-chips' },
   stroke: { 'stroke-sides': '{p}-stroke-controls' },
-  appearance: { corners: '{p}-corners' },
+  appearance: { corners: APP },
   effects: { effects: '{p}-fx-list' },
   ...o,
 });
@@ -47,9 +49,9 @@ export default {
     /* 08 빈 글 = 보통 글 + data-blank — 04 와 같은 길 · 좁은 선택자라 맨 앞 */
     txt('.text-block[data-blank="true"]'),
     /* 11 말풍선 — 모서리 = 말풍선 반경(산 칸) · Stroke 절 없음 */
-    txt('.speech-bubble-block', { sec: { appearance: { corners: 'bubble-radius-number' } }, exc: { stroke: { skip: ['*'] } } }),
-    /* 13 곡선 글 — Layout 절 없음(⑥) · 꾸밈·줄간격 = liner-transform 이 흐림 */
-    txt('.liner-block', { exc: { layout: { skip: ['*'] }, typography: { dim: { 'line-height:0-0': '곡선 글은 줄간격을 못 바꿔요' } } } }),
+    txt('.speech-bubble-block', { exc: { stroke: { skip: ['*'] } } }),
+    /* 13 곡선 글 — Layout 절 없음(⑥) · 꾸밈·줄간격 = liner-transform 이 흐림 · 크기 = 산 칸 lnr-fontsize(txt 크기 칸은 라이너면 꺼짐 · typography_v1.13) */
+    txt('.liner-block', { sec: { typography: { ...txtSec().typography, 'weight-size:0-1': 'lnr-fontsize' } }, exc: { layout: { skip: ['*'] }, typography: { dim: { 'line-height:0-0': '곡선 글은 줄간격을 못 바꿔요' } } } }),
     /* 10 아이콘 텍스트 — Layout 몸 = 방향·Gap(③ c → rest) · Stroke 절 없음 */
     { sel: '.icon-text-block', p: 'txt', sec: txtSec(), exc: txtExc({ stroke: { skip: ['*'] } }) },
     /* 09 태그 묶음 — 접두어 lg · 회전 없음(⑩) · 글꼴·줄간격·정렬 = 키 없음 흐림 · 효과 몸 0(⑥) · Selection = 고른 태그 글자색(①) */
@@ -57,11 +59,11 @@ export default {
       sel: '.label-group-block', p: 'lg',
       sec: {
         position: { 'position:0-0': '{p}-x-number', 'position:0-1': '{p}-y-number', 'rotation:0-0': '{p}-rot-number' },
-        layout: { 'dimensions:0-0': '{p}-width-number', 'dimensions:0-1': '{p}-height-number' },
+        layout: { 'dimensions:0-0': '{p}-width-number', 'dimensions:0-1': '{p}-height-number', 'indiv-pad': 'lg-pady-number' },
         typography: { 'font:0-0': '{p}-font-picker', 'weight-size:0-0': '{p}-font-weight', 'weight-size:0-1': '{p}-size-number', 'text-style': '{p}-style-group', 'line-height:0-0': '{p}-lh-number', 'line-height:0-1': '{p}-ls-col' },
         fill: { 'color:0-0': 'lg-fill-hex' },
         stroke: { 'stroke-sides': 'lg-stroke-controls' },
-        appearance: { corners: 'lg-item-corners' },
+        appearance: { corners: APP },
       },
       exc: {
         position: { dim: { 'rotation:0-0': '태그 묶음은 회전·반전이 없어요', 'rotation:0-1': '태그 묶음은 회전·반전이 없어요', 'rotation:0-2': '태그 묶음은 회전·반전이 없어요', 'rotation:0-3': '태그 묶음은 회전·반전이 없어요' } },
@@ -89,7 +91,7 @@ export default {
       },
     },
     /* 06 태그 글 — 모서리 = label 접두어(산 칸) */
-    txt('.text-block:has(.tb-label)', { sec: { appearance: { corners: 'label-radius-number' } } }),
+    txt('.text-block:has(.tb-label)'),
     txt('.text-block:has(.tb-h1)'),
     txt('.text-block:has(.tb-h2)'),
     txt('.text-block:has(.tb-h3)'),
