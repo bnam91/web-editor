@@ -4,7 +4,7 @@
  *   T2 Component 칸 0 블럭(화살표 · #259 뒤 다각형 = Offset Path 있음) = Component 탭 흐림 · disabled · aria-disabled · title «이 블럭은 Component 칸이 없어요» · 몸통 글 0
  *   T3 탭 바꿔도 문서 불변(캔버스 HTML · localStorage 같음) · Component = Design 절 안 보임 · Design 으로 돌아오면 그대로
  *   T4 블럭 바꾸면 Design · 같은 블럭 다시 그리면 고른 탭 유지(저장 0 · UI 만)
- *   T5 Design = 탭 넣기 전 패널 그대로 — 그린 바로 뒤 기록 = 탭 줄 넣기 하나뿐(Component 몸은 고를 때만) · 끝 절 :last-child 그대로 · Design 일 때 패널 속성 0
+ *   T5 (지디 261223 판 ⓐ: 깃발 끔만 · 켬 = T5b) Design = 탭 넣기 전 패널 그대로 — 그린 바로 뒤 기록 = 탭 줄 넣기 하나뿐(Component 몸은 고를 때만) · 끝 절 :last-child 그대로 · Design 일 때 패널 속성 0
  * 양성대조: renderPanel 의 mountPanelTabs 부르기를 지우면 T1~T5 빨강(탭 없음).
  */
 const { test, expect } = require('@playwright/test');
@@ -106,8 +106,35 @@ test('T4 블럭 바꾸면 Design · 같은 블럭 다시 그리면 유지', asyn
   expect(errs).toEqual([]);
 });
 
-test('T5 Design = 탭 넣기 전 패널 그대로(탭 줄 넣기 말고 손 0)', async ({ page }) => {
+/* 지디 261223 판 ⓐ: 현빈 261223 «디자인탭 = 카탈로그 표준 절» 이 «몸 손 0» 보다 앞섬 → 깃발(dstdApply.FAMILY text·shape) 끔 = 옛 단언 그대로 · 켬 = 다시 그림 받고 T5b(같은 id 칸 값 → 블럭 반영 + 이력 +1)로 갈음 */
+const T5_ON = [['tA', 'txt-rot-number', '15'], ['sP', 'shape-rot-num', '15']];
+const setFam = (page, v) => page.evaluate((v) => { window.dstdApply.FAMILY.text = v; window.dstdApply.FAMILY.shape = v; }, v);
+
+test('T5b 지디 261223 판 ⓐ 깃발 켬 = 다시 그린 패널의 같은 id 칸이 살아 있음(블럭 반영 + 이력 +1)', async ({ page }) => {
   const errs = await scene(page);
+  await page.waitForFunction(() => typeof window.dstdApply === 'function', null, { timeout: 20000 });
+  await setFam(page, true);
+  for (const [id, ctl, v] of T5_ON) {
+    const r = await page.evaluate(({ id, ctl, v }) => {
+      const b = document.getElementById(id); if (b.classList.contains('text-block')) window.showTextProperties(b); else window.showShapeProperties(b);
+      const el = document.getElementById(ctl); if (!el) return { miss: true };
+      const html0 = b.outerHTML, h0 = (window.historyStack || []).length;
+      el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
+      document.activeElement?.blur?.();
+      return { changed: document.getElementById(id).outerHTML !== html0, h0 };
+    }, { id, ctl, v });
+    expect(r.miss, `${id}: ${ctl} 있음`).toBeFalsy();
+    expect(r.changed, `${id}: ${ctl} 값 → 블럭 반영`).toBe(true);
+    await page.evaluate(() => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res))));
+    expect(await page.evaluate(() => (window.historyStack || []).length), `${id}: 이력 +1`).toBe(r.h0 + 1);
+  }
+  expect(errs).toEqual([]);
+});
+
+test('T5 Design = 탭 넣기 전 패널 그대로(탭 줄 넣기 말고 손 0) · 지디 261223 판 ⓐ 깃발 끔에서만', async ({ page }) => {
+  const errs = await scene(page);
+  await page.waitForFunction(() => typeof window.dstdApply === 'function', null, { timeout: 20000 });
+  await setFam(page, false);
   for (const id of ['tA', 'sP']) {
     const r = await page.evaluate((id) => {
       const p = document.querySelector('#panel-right .panel-body'), recs = [];
