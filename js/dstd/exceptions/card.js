@@ -14,7 +14,7 @@ export default {
     notes: [{ block: '41,50', rule: '④ 그림자 3단 → b dim(effects:0-0) · 앱 효과 줄은 rest', src: 'prop-cert.js:82 · prop-innercard.js:54', keep: '판정 대기 · 추천' }],
   },
   selection: {
-    notes: [{ block: '35,36', rule: '① 깃발로 Component 에 간 Selection 색 → 표준 Selection 다리(색 칸 id) · 깃발 f6 끔일 때만 data-sec=selection', src: 'prop-step.js:180 · prop-chat.js:212', keep: '판정 대기 · 추천' }],
+    notes: [{ block: '35,36', rule: '① Selection 색 = 이미 Component(special)에 있으면 다리 없이 그대로 · 블럭마다 selection skip * · 시험 기대 없음', src: 'prop-step.js:180 · prop-chat.js:212', keep: '판정 ① 대기' }],
   },
   layout: {
     notes: [
@@ -24,7 +24,7 @@ export default {
     ],
   },
   template: {
-    notes: [{ block: '*', rule: '⑤ 새 폴더 → a(폴더 줄 통째 folder) — 새 폴더 칸(blk-tpl-folder-new)은 공용 폼 안이라 따라오지 않음', src: 'js/props/_panel-frame.js:241', keep: '판정 대기 · 추천' }],
+    notes: [{ block: '*', rule: '⑤ template 절 = 계약 v2.1 첫 판 옛 몸 그대로(다리 없음) · 새 폴더 판정은 다음 판', src: 'js/props/_panel-frame.js:241', keep: '판정 대기 · 추천' }],
   },
   fill: {
     notes: [{ block: '*', rule: '② Fill = 글자색 블럭 → 표준 Fill 색 줄 다리 — 이 묶음엔 해당 없음(비교표 칸 글자색은 칸 고름 때만)', src: 'prop-comparison.js:223', keep: '판정 대기 · 추천' }],
