@@ -18,6 +18,7 @@ import { makeAssetBlock, makeTextBlock } from '../block-factory.js';
 export const CARDLIST_CLS = 'cardlist-block';
 export const CARD_RATIOS = Object.freeze({ '1:1': 1, '4:3': 3 / 4, '3:4': 4 / 3, '16:9': 9 / 16 });   // 키 = 가로:세로 · 값 = 높이/너비
 const CARD_RATIO_DEFAULT = '1:1';
+const CARDLIST_NEW_W = 360;   // 옛 카드 처음 폭(canvas-block 360×480 · 레드팀 F01)
 const PICK = 'fg-cell-selected';   // frame-grid.js 칸 고름 클래스(같은 이름)
 const TEXT_SEL = '.tb-h1, .tb-h2, .tb-h3, .tb-body, .tb-caption, .tb-label';
 const WEIGHTS = ['100', '200', '300', '400', '500', '600', '700', '800', '900'];   // 공용 굵기 select 와 같은 값
@@ -40,8 +41,22 @@ const _textEl = (b) => b?.querySelector(TEXT_SEL) || null;
 /** 그림 비율 다시 맞춤 — 열 수·열 비율이 바뀐 뒤(frame-grid.js 가 부름) · 넣을 때 · 비율 바꿀 때 */
 export function cardListFit(host) {
   if (!isCardListHost(host)) return;
+  const pct = _imgPct(host);
+  if (pct) { _cards(host).forEach((k) => _fitPct(k, pct)); return; }
   const r = CARD_RATIOS[_ratioKey(host)];
   _cards(host).forEach((k) => { const a = _role(k, 'img'); if (a) window.frameGridFitAsset?.(a, r); });
+}
+/* F07(레드팀 · 옛 카드 «Image ratio» 그림:글) — data-card-img-pct = 카드 높이 중 그림 몫(%) · 있으면 가로:세로 비율 대신 이것
+   그림 높이 = 나머지(글·사이·안 여백) × p/(100−p) → 그림 / 카드 = p%
+   shortcut: 한 행 안 카드 글 길이가 다르면 칸이 가장 긴 카드 높이로 늘어 짧은 카드는 p% 보다 작게 보임 — 카드마다 다른 글이 잦으면 행 높이째 맞춤으로 */
+const IMG_PCT_MIN = 20, IMG_PCT_MAX = 90;   // 옛 #cvb-img-ratio 와 같은 범위(그 밖 = 가까운 끝)
+const _imgPct = (host) => { const v = parseInt(host.dataset.cardImgPct, 10); return v >= IMG_PCT_MIN && v <= IMG_PCT_MAX ? v : 0; };
+function _fitPct(card, pct) {
+  const a = _role(card, 'img'); if (!a || !a.offsetWidth) return;
+  const cs = getComputedStyle(card), kids = [...card.children].filter((c) => c.offsetParent !== null || c.offsetHeight);
+  const rest = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0) + (parseFloat(cs.rowGap) || 0) * Math.max(0, kids.length - 1)
+    + kids.filter((c) => c !== a).reduce((n, c) => n + c.offsetHeight, 0);
+  window.frameGridFitAsset?.(a, (rest * pct) / (100 - pct) / a.offsetWidth);
 }
 const _freshId = (old) => `${String(old).split('_')[0] || 'id'}_${Math.random().toString(36).slice(2, 9)}`;
 /** 열·행을 늘려 생긴 빈 카드 = 읽는 차례로 바로 앞 카드 내용 사본(설계 v3 ① «패널 피커로 늘림») */
@@ -77,6 +92,7 @@ function addCardListBlock() {
   host.classList.add(CARDLIST_CLS);
   host.dataset.layerName = 'Cards';
   host.dataset.cardRatio = CARD_RATIO_DEFAULT;
+  host.dataset.width = String(CARDLIST_NEW_W); host.style.width = `${CARDLIST_NEW_W}px`;   // 0.9.16 레드팀 — 처음 폭 = 옛 카드(addCanvasBlock) 처음 폭 · 쓰는 꼴 = prop-frame.js applyWidth 와 같음
   _cards(host).forEach(_seedCard);
   cardListFit(host);
   const sec_ = host.closest('.section-block');
@@ -113,7 +129,9 @@ function _textSecHTML(cards, role) {
 function _imgSecHTML(host, cards) {
   const imgs = cards.map((k) => _role(k, 'img')).filter(Boolean); if (!imgs.length) return '';
   const fit = _same(imgs.map((a) => a.dataset.fit || 'cover'));
-  return _selRow('Ratio', 'img:ratio', Object.keys(CARD_RATIOS).map((k) => [k, k]), _ratioKey(host), 1)
+  const pct = _imgPct(host);
+  return `<div class="prop-row"><span class="prop-label" title="Image : text">Image ratio</span><input type="text" class="prop-input" data-cdl="img:pct" aria-label="Image ratio" title="Image : text — e.g. 50 → 50:50 · outside ${IMG_PCT_MIN}–${IMG_PCT_MAX}% snaps to the nearest end" placeholder="Auto" value="${pct ? `${pct}:${100 - pct}` : ''}"></div>`
+    + _selRow('Ratio', 'img:ratio', Object.keys(CARD_RATIOS).map((k) => [k, k]), _ratioKey(host), 1)
     + `<div class="prop-row"><span class="prop-label">Fit</span><div class="prop-align-group">${[['cover', 'Fill'], ['contain', 'Fit']].map(([f, t]) => `<button type="button" class="prop-align-btn${fit === f ? ' active' : ''}" data-cdl="img:fit" data-fit="${f}" title="${t}">${t}</button>`).join('')}</div></div>`;
 }
 /** 카드 목록 «안»(호스트 고름 포함)에 넣으려는가 — 그리드 속 그리드·카드 목록 속 카드 목록 막음(frame-grid.js addFrameGrid 가 부름 · 설계 v3 C16) */
@@ -146,7 +164,11 @@ export function cardListApply(ss, key, v) {
   const cards = cardTargets(ss);
   const [role, what] = key.split(':');
   let n = 0;
-  if (role === 'img' && what === 'ratio') { if (!(v in CARD_RATIOS)) return 0; host.dataset.cardRatio = v; cardListFit(host); n = 1; }
+  if (role === 'img' && what === 'ratio') { if (!(v in CARD_RATIOS)) return 0; host.dataset.cardRatio = v; delete host.dataset.cardImgPct; cardListFit(host); n = 1; }
+  else if (role === 'img' && what === 'pct') {
+    const p = parseInt(String(v), 10); if (!Number.isFinite(p)) return 0;   // «50» · «50:50» 둘 다 앞 수
+    host.dataset.cardImgPct = String(Math.min(IMG_PCT_MAX, Math.max(IMG_PCT_MIN, p))); cardListFit(host); n = 1;
+  }
   else if (role === 'img' && what === 'fit') {
     if (v !== 'cover' && v !== 'contain') return 0;
     cards.forEach((k) => { const a = _role(k, 'img'); if (!a) return; a.dataset.fit = v; const im = a.querySelector('.asset-img'); if (im) im.style.objectFit = v; n++; });
@@ -155,6 +177,7 @@ export function cardListApply(ss, key, v) {
     const val = what === 'size' ? (Number.isFinite(+v) && +v >= 1 && +v <= 800 ? `${Math.round(+v)}px` : null) : what === 'color' ? (/^#?[0-9a-f]{6}$/i.test(v) ? `#${v.replace('#', '').toLowerCase()}` : null) : (WEIGHTS.includes(v) ? v : null);
     if (!prop || !val) return 0;
     cards.forEach((k) => { const el = _textEl(_role(k, role)); if (el) { _setText(el, prop, val); n++; } });
+    if (n && _imgPct(host)) cardListFit(host);   // 그림:글 몫은 글 높이를 따라감
   }
   if (n) { window.pushHistory?.('카드 일괄'); window.scheduleAutoSave?.(); }
   return n;
