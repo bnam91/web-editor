@@ -36,7 +36,7 @@ export default {
         fill: { 'color:0-0': 'ifc-fill-box' },
       },
       exc: {
-        typography: { dim: {
+        typography: { keepOld: ['weight-size'], notes: ['판정 대기 · 지디 261223 ⓑ · 부위 라벨(지디 판정 A4 261128 · rpqa g4#8) 유지 — 크기 줄(weight-size)만 옛 몸 그대로'], dim: {
           'font:0-0': '숫자 크기만 받아요 — 그리개가 numSize 하나만 읽어요',
           'weight-size:0-0': '숫자 크기만 받아요 — 그리개가 numSize 하나만 읽어요',
           'text-style:0-0': '숫자 크기만 받아요 — 그리개가 numSize 하나만 읽어요',
@@ -97,7 +97,7 @@ export default {
           'exclude-padding:0-0': '이 블럭은 이 칸을 받지 않아요',
           'clip-content:0-0': '이 블럭은 이 칸을 받지 않아요',
         } },
-        typography: { dim: {
+        typography: { keepOld: ['weight-size'], notes: ['판정 대기 · 지디 261223 ⓑ · 부위 라벨(지디 판정 A4 261128 · rpqa g4#8) 유지 — 크기 줄(weight-size)만 옛 몸 그대로'], dim: {
           'font:0-0': '크기만 받아요 — 그리개가 titleSize 하나만 읽어요',
           'weight-size:0-0': '크기만 받아요 — 그리개가 titleSize 하나만 읽어요',
           'text-style:0-0': '크기만 받아요 — 그리개가 titleSize 하나만 읽어요',
@@ -135,6 +135,7 @@ export default {
       } },
     { sel: '.chat-block', p: 'chb', blk: '36',
       sec: {
+        layout: { 'exclude-padding:0-0': 'chb-fullbleed-toggle' },
         typography: { 'weight-size:0-1': 'chb-typo-size-number' },
         fill: { 'color:0-0': 'chb-fill-box' },
       },
@@ -145,7 +146,7 @@ export default {
           'dimensions:end': '이 블럭은 이 칸을 받지 않아요',
           'clip-content:0-0': '이 블럭은 이 칸을 받지 않아요',
         } },
-        typography: { dim: {
+        typography: { keepOld: ['weight-size'], notes: ['판정 대기 · 지디 261223 ⓑ · 부위 라벨(지디 판정 A4 261128 · rpqa g4#8) 유지 — 크기 줄(weight-size)만 옛 몸 그대로'], dim: {
           'font:0-0': '글자 크기만 받아요 — 그리개가 fontSize 하나만 읽어요',
           'weight-size:0-0': '글자 크기만 받아요 — 그리개가 fontSize 하나만 읽어요',
           'text-style:0-0': '글자 크기만 받아요 — 그리개가 fontSize 하나만 읽어요',
@@ -164,6 +165,7 @@ export default {
       } },
     { sel: '.canvas-block', p: 'cvb', blk: '31',
       sec: {
+        layout: { 'exclude-padding:0-0': 'cvb-fullbleed-toggle' },
         typography: { 'font:0-0': 'cvb-title-font-picker', 'weight-size:0-0': 'cvb-title-font-weight', 'weight-size:0-1': 'cvb-title-number' },
         fill: { 'color:0-0': 'cvb-text-area-controls' },
       },

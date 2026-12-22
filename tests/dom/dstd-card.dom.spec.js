@@ -3,7 +3,8 @@
  *   D2 판정 a 칸(절마다 하나) 값 넣기 → 블럭 키(원문 기대값) → blur + window.undo() 로 옛 값 · D3 dim 칸 = 까닭 · 칸 disabled · 눌러도 블럭 무변
  *   D4 = 이 블럭 다리에 놓은 a 칸 id 가 .prop-std-rest 안에 0 · 보이는 a 칸은 모두 .prop-std 안 (c 칸 자리는 안 봄 · 첫 판 = 지금 자리)
  *   Selection 색(판정 ① 대기) · template·export 절(첫 판 옛 몸) = 기대 없음
- * 넣기 = 넣기 메뉴가 부르는 add 함수(쿠폰·QA 는 메뉴가 숨어 함수만) · FAMILY.card 는 시험 안에서만 켬 */
+ * 넣기 = 넣기 메뉴가 부르는 add 함수(쿠폰·QA 는 메뉴가 숨어 함수만) · FAMILY.card 는 시험 안에서만 켬
+ * 지디 261223 판 ⓑ(현빈 답 대기 t2738) — 35 스텝 · 53 카운트업 · 36 챗 크기 칸 = 옛 부위 라벨과 함께 보임 · 표준 틀 밖 rest 아님 = 옛 몸 자리(bridge exc.typography.skip 'weight-size') */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 const fs = require('fs');
@@ -30,14 +31,14 @@ const B = [
   { blk: '51', cls: 'infocard-block', p: 'ifc', add: () => window.addInfoCardBlock({ variant: 'price' }),
     d2: [POS, OP, { color: ['fill', 'ifc-bg', 'bg'], add: 'ifc-fill-add' }] },
   { blk: '36', cls: 'chat-block', p: 'chb', add: () => window.addChatBlock(),
-    d2: [POS, OP, { num: ['typography', 'chb-typo-size-number', '22', 'fontSize', '22'] }, { color: ['fill', 'chb-bg-left', 'bgLeft'] }] },
+    d2: [POS, OP, { num: ['typography', 'chb-typo-size-number', '22', 'fontSize', '22'] }, { color: ['fill', 'chb-bg-left', 'bgLeft'] }], live: ['#chb-fullbleed-toggle'] },
   { blk: '52', cls: 'infocard-block', p: 'ifc', add: () => window.addInfoCardBlock({ variant: 'review' }),
     d2: [POS, OP, { color: ['fill', 'ifc-bg', 'bg'], add: 'ifc-fill-add' }] },
   { blk: '53', cls: 'infocard-block', p: 'ifc', add: () => window.addInfoCardBlock({ variant: 'countup' }),
     d2: [POS, OP, { num: ['typography', 'ifc-typo-size-number', '150', 'numSize', '150'] }] },
   { blk: '54', cls: 'qa-block', p: 'qa', add: () => window.addQABlock(), d2: [POS] },
   { blk: '31', cls: 'canvas-block', p: 'cvb', add: () => window.addCanvasBlock(),
-    d2: [POS, OP, { num: ['typography', 'cvb-title-number', '33', 'titleSize', '33'] }] },
+    d2: [POS, OP, { num: ['typography', 'cvb-title-number', '33', 'titleSize', '33'] }], live: ['#cvb-fullbleed-toggle'] },
   { blk: '40', cls: 'coupon-block', p: 'cpn', add: () => window.addCouponBlock(), d2: [POS, OP, { color: ['fill', 'cpn-body', 'bodyCol'], add: 'cpn-fill-add' }] },
 ];
 
@@ -119,6 +120,13 @@ test.describe('dstd card 묶음', () => {
           expect(await page.evaluate(({ id, key }) => document.getElementById(id)?.dataset[key] ?? '', { id, key }), `⌘Z → 옛 ${key}`).toBe(was);
         }
 
+        /* D5 — 다리 빠짐 결함(c78 D4 · 패딩 제외 체크가 rest 에 있던 꼴) = 표준 줄 안 · 산 칸 */
+        await reopen(page, id);
+        for (const sel of T.live || []) {
+          expect(await inStd(page, sel), `${sel} = 표준 줄(rest 아님)`).toBe(true);
+          expect(await page.evaluate((sel) => !document.querySelector(sel).disabled && !document.querySelector(sel).closest('[data-std-dim]'), sel), `${sel} 살아 있음`).toBe(true);
+        }
+
         /* D3 */
         await reopen(page, id);
         const dims = await page.evaluate((PANEL) => [...document.querySelectorAll(`${PANEL} [data-std-dim]`)].map((s, i) => { s.dataset.d3 = String(i); return { i, why: s.dataset.stdDim, k: s.dataset.k, ctl: [...s.querySelectorAll('input,select,button,textarea')].map((c) => c.disabled && c.title === s.dataset.stdDim) }; }), PANEL);
@@ -145,6 +153,7 @@ test.describe('dstd card 묶음', () => {
         }, { PANEL, BR, id });
         for (const [q, w] of r) if (w !== 'none') expect(w, `a 칸 ${q} = .prop-std 안(rest 아님)`).toBe('std');
         expect(r.some(([, w]) => w === 'std'), 'a 칸 ≥ 1 이 .prop-std 안').toBe(true);
+        if ({ 35: 1, 53: 1, 36: 1 }[T.blk]) expect(await page.evaluate(({ x, PANEL }) => { const el = document.querySelector(PANEL)?.querySelector('#' + CSS.escape(x)); return { vis: !!el?.offsetParent, lbl: !!(el?.closest('.prop-row') || el?.parentElement)?.querySelector('.prop-label')?.textContent.trim(), rest: !!el?.closest('.prop-std-rest') }; }, { x: `${T.p}-${T.blk === '35' ? 'title' : 'typo'}-size-number`, PANEL }), '지디 261223 판 ⓑ 크기 칸 = 옛 부위 라벨과 함께 보임(rest 아님 · 옛 몸 자리)').toEqual({ vis: true, lbl: true, rest: false });
       } finally {
         await page.evaluate(() => { window.dstdApply.FAMILY.card = false; });
       }
