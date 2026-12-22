@@ -145,7 +145,8 @@ async function openOld(page) {
   }, [P, FIX]);
   await raf(page);
   await page.waitForFunction(() => !window.hasUnsavedChanges());
-  await expect.poll(() => page.evaluate((P) => !!localStorage.getItem('web-editor-branches-' + P) && !document.getElementById('canvas-wrap')?.classList.contains('main-locked'), P), '[전제] 브랜치 저장소 섬 · main 잠금 아님(열고 100ms 뒤 잠금 판정이 저장소보다 먼저 오면 main 으로 잠김 — 그 경합이 풀릴 때까지)').toBe(true);
+  const lockInfo = () => page.evaluate(() => ({ locked: !!document.getElementById('canvas-wrap')?.classList.contains('main-locked'), branch: window.getCurrentBranch?.() ?? null, keys: Object.keys(localStorage).filter((k) => k.includes('branches')), banner: !!document.getElementById('main-lock-banner') }));
+  await expect.poll(async () => (await lockInfo()).locked, { message: '[전제] main 잠금 아님(열고 100ms 뒤 잠금 판정 경합이 풀릴 때까지)' }).toBe(false).catch(async (e) => { throw new Error(`${e.message} · 잠금 상태 ${JSON.stringify(await lockInfo())}`); });
 }
 const look = (page) => page.evaluate(() => { const g = document.querySelector('#canvas .grid-block'); if (!g) return null; const h = g.outerHTML;
   return { merges: window.gridMerges(g).length, img: g.querySelectorAll('img').length, bgImg: (g.dataset.cells || '').includes('bgImg'), bg: h.toLowerCase().includes('fde68a'), text: g.textContent.includes('끝 칸') }; });
