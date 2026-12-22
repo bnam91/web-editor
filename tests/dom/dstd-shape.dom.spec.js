@@ -4,7 +4,8 @@
  * D2 판정 a 칸 하나(Opacity 는 11 블럭 모두 a · 조사 g1~g8 appearance) 값 넣기 → 블럭 반영(원문 뜻: Opacity 50 = readBlockOpacity 50) → ⌘Z 로 옛 값
  * D3 흐림 칸 = disabled 또는 readOnly 또는 aria-disabled · title = 까닭 · 눌러도 블럭 무변
  * D4 rest 안에 a 칸 id 0 · 끔 판 패널에 있던 a 칸은 모두 .prop-std 안 · c 칸은 rest 에 있어도 없어도 됨(첫 판 = 지금 자리)
- * template·export 절 = 첫 판 옛 몸 · Selection 색 = 판정 ① 대기 → 기대 안 함 */
+ * template·export 절 = 첫 판 옛 몸 · Selection 색 = 판정 ① 대기 → 기대 안 함
+ * 지디 261223 판 ⓑ(현빈 답 대기 t2738) — 46 방사형 크기 칸 = 옛 부위 라벨과 함께 보임 · 표준 틀 밖 rest 아님 = 옛 몸 자리(bridge exc.typography.skip 'weight-size') */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 
@@ -105,6 +106,7 @@ test.describe('dstd 묶음 shape', () => {
         }, { aHave, PANEL });
         expect(d4.inRest, 'D4 rest 안에 a 칸 0').toEqual([]);
         expect(d4.outStd, 'D4 a 칸 모두 .prop-std 안').toEqual([]);
+        if (B.no === '46') expect(await page.evaluate(({ x, PANEL }) => { const el = document.querySelector(PANEL)?.querySelector('#' + CSS.escape(x)); return { vis: !!el?.offsetParent, lbl: !!(el?.closest('.prop-row') || el?.parentElement)?.querySelector('.prop-label')?.textContent.trim(), rest: !!el?.closest('.prop-std-rest') }; }, { x: 'rdl-typo-size-number', PANEL }), '지디 261223 판 ⓑ 크기 칸 = 옛 부위 라벨과 함께 보임(rest 아님 · 옛 몸 자리)').toEqual({ vis: true, lbl: true, rest: false });
 
         /* D5 묶음 데이터 결함(tfix 261223) — Appearance = 앱 .ui-appearance 덩어리째 corners 줄 하나 · 패딩 칸 = indiv-pad 줄(rest 0) */
         const d5 = await page.evaluate(({ pad, PANEL }) => {
