@@ -40,6 +40,11 @@ const ASSETM = () => {
   const inp = (re) => [...P.querySelectorAll('input')].filter((e) => re.test(e.id));
   const cb = (re) => { const row = [...P.querySelectorAll('.prop-row, label')].find((r) => re.test(r.textContent) && r.querySelector('input[type=checkbox]')); const c = row && row.querySelector('input[type=checkbox]'); return c ? (c.disabled ? 'dis' : 'ok') : 'none'; };
   const secIn = (k) => [...P.querySelectorAll(`.prop-section[data-sec="${k}"] input:not([type=checkbox])`)].filter((e) => e.type === 'number' || e.type === 'text');
+  if (P.querySelector('.prop-section[data-std-doc="section-layout@main"]')) {   /* ★기대 바뀜(dstd 켬 85aabc7a7): Layout 묶음 = 표준 절 한 절(size·padding 절은 hidden 빈 껍데기) → 칸은 id 로 · 패딩 칸 = W·H·체크 밖 숫자 칸(표준 줄 skip 이면 0 = 못 씀) */
+    const one = (id) => { const e = document.getElementById(id); return e ? (e.disabled ? 'dis' : 'ok') : 'none'; };
+    const all = Ls.flatMap((x) => [...x.querySelectorAll('input')]).filter((e) => (e.type === 'number' || e.type === 'text') && !/-(w|h)-number$/.test(e.id) && e.getClientRects().length);
+    return { lay: true, std: true, wh: ['asset-w-number', 'asset-h-number'].filter((id) => document.getElementById(id)).map((id) => id + window.__dimMark(document.getElementById(id))), pad: all.map((e) => (e.id || e.getAttribute('aria-label') || '?') + window.__dimMark(e)), padEx: one('asset-padx-toggle'), clip: one('asset-clip-toggle') };
+  }
   return { lay: true, wh: secIn('size').slice(0, 2).map((e) => (e.id || e.getAttribute('aria-label') || '?') + window.__dimMark(e)), pad: secIn('padding').map((e) => (e.id || e.getAttribute('aria-label') || '?') + window.__dimMark(e)), padEx: cb(/Exclude padding/), clip: cb(/Clip content/) };   /* ★기대 바뀜(S1 · DISABLED-TEXT-INPUT-TO-ARIA-01): 흐림 = _dim-field.js __dimMark(글·숫자 칸 = readonly + aria-disabled 셋 다 · 단추 = disabled) · 줄 «패딩 제외» → «Exclude padding»(S1 ③) */
 };
 
@@ -124,7 +129,7 @@ for (const [n, add] of ASSET.map((n, i) => [n, ["addAssetBlock('standard')", "ad
     console.log('L4', n, JSON.stringify(r));
     expect.soft(r.lay, '★Layout 절 있음').toBe(true);
     const whOk = n === '19' ? r.wh.length === 2 && !/\[dis\]/.test(r.wh[1]) : r.wh.length === 2 && r.wh.every((s) => !/\[dis\]/.test(s));   // ★기대(탑 261208): 19 로고 W = 바탕부터 disabled(로고 너비 잠금) → H 만 살아 있음
-    expect.soft({ wh: whOk, pad: r.pad.length > 0 && r.pad.every((s) => /\[dis\]/.test(s)), padEx: r.padEx, clip: r.clip }, '★W·H 살아 · Padding 전부 disabled · 패딩 제외·Clip 살아').toEqual({ wh: true, pad: true, padEx: 'ok', clip: 'ok' });
+    expect.soft({ wh: whOk, pad: (r.std || r.pad.length > 0) && r.pad.every((s) => /\[dis\]/.test(s)), padEx: r.padEx, clip: r.clip }, '★W·H 살아 · Padding 전부 disabled · 패딩 제외·Clip 살아').toEqual({ wh: true, pad: true, padEx: 'ok', clip: 'ok' });
     expect.soft(errs, errs.join(' | ')).toEqual([]);
   });
 }
