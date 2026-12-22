@@ -854,6 +854,7 @@ function _fillCell(el, it) {
     _DECO_DS.forEach((d) => { if (it.ds[d] != null) el.dataset[d] = it.ds[d]; else delete el.dataset[d]; });
     _DECO_DS_ADD.forEach((d) => { if (it.ds[d] === undefined) return; if (it.ds[d] === null) delete el.dataset[d]; else el.dataset[d] = it.ds[d]; });   // undefined = 키 없음 = 손 0(오늘과 같음)
     _DECO_ST.forEach((p) => { el.style[p] = it.st[p] || ''; });
+    if (it.ds.bg && !el.style.backgroundColor && !/gradient/i.test(it.ds.bg)) el.style.backgroundColor = it.ds.bg;   // 0.9.15 rc-6 — 칠은 backgroundColor 만 써서 위 background 단축이 빈 값 · data-bg 로 다시 칠함(열기 복원 save-load.js 칸 꼴 · 배경색만)
     if (it.cls) _setCellDecoCls(el, it.cls);   // style 뒤 — syncFrameBgVars 가 본체 배경을 비우는 길이라
     if (it.ds.bgImg !== undefined && !el.classList.contains('has-bg-opacity')) window.applyFrameBgImageInline?.(el);   // #314 — 그림 = dataset 으로 인라인 다시 그림(위 background 단축이 지운 것 · 불투명 칸은 위 syncFrameBgVars 가 ::before 로) · 옛 꾸러미(키 없음) 손 0
 }
