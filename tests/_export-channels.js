@@ -207,6 +207,8 @@ const CHANNELS = [
     why: '복사 묶음 html 에서 칸 선 층(파생)만 걷는 클론(frameGridHtmlSansLines · P2 D4) — 옛 outerHTML 복사와 같은 내용 · 붙이면 라이브 캔버스로 들어간다' },
   { file: 'js/block-factory.js', kind: 'transient', axes: ['marker'], strips: null,
     why: '히트존 노드 교체(리스너 초기화) — 내용 클론이 아니다' },
+  { file: 'js/blocks/cardlist-block.js', kind: 'transient', axes: ['marker'], strips: null,
+    why: '0.9.16 카드 목록 — 열·행을 늘려 생긴 빈 카드에 앞 카드 블럭을 베낌(cardListFillEmpty · 새 id · selected 뗌) · 라이브 캔버스로 들어가고 저장은 그 뒤 serializeCleanRoot 를 탐(frame-grid.js _copyPrevTrack 과 같은 꼴)' },
   { file: 'js/branch-system.js', kind: 'transient', axes: ['marker'], strips: null,
     why: '브랜치 캔버스 간 섹션 «이식» — 라이브 DOM 이고, 저장은 그 뒤 serializeCleanRoot 를 탄다' },
   { file: 'js/section-variation.js', kind: 'transient', axes: ['marker'], strips: null,

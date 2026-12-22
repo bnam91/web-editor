@@ -67,6 +67,7 @@ const SRC_FILES = [
   'js/blocks/radial-block.js',   // 2026-10-13 프로토 Z6-A 방사형 블럭 — addRadialBlock 이 showNoSelectionHint 를 쓴다
   'js/blocks/buzz-frame.js',     // 1012t1Z5 버즈 — addBuzzBlock 이 showNoSelectionHint 를 쓴다
   'js/blocks/grid-infographic.js',   // 1013t2F 인포그래픽 — addInfographicBlock 이 showNoSelectionHint 를 쓴다
+  'js/blocks/cardlist-block.js',     // 0.9.16 카드 목록 — addCardListBlock 이 showNoSelectionHint 를 쓴다
 ].map(p => ({ p, src: readSrc(REPO, p) }));
 
 /** 함수 «구역»을 잘라낸다 — 정의 줄부터 «다음 최상위 선언» 직전까지.

@@ -372,6 +372,7 @@ export function frameGridResize(host, nCols, nRows) {
   ensureFrameGridCells(host);
   seed.copy(); _newColCopy(host, g, C);
   _settleCells(host); applyFrameGrid(host);
+  window.cardListFillEmpty?.(host); window.cardListFit?.(host);   // 0.9.16 카드 목록 — 새 카드 = 앞 카드 내용 · 그림 비율 다시 맞춤(카드 목록 아니면 손 0)
   window.buildLayerPanel?.();
   window.scheduleAutoSave?.();
   return { ok: true, removed, lost };
@@ -395,6 +396,7 @@ export function frameGridSetColRatio(host, text) {
   if (n.length !== readFrameGrid(host).cols.length || !n.every(v => Number.isFinite(v) && v > 0)) return false;
   host.dataset.gridCols = JSON.stringify(n.map(v => ({ s: `${v}fr` })));
   _settleCells(host); applyFrameGrid(host);
+  window.cardListFit?.(host);   // 0.9.16 카드 목록 — 열 폭이 바뀌면 그림 비율 다시 맞춤
   window.scheduleAutoSave?.();
   return true;
 }
@@ -454,6 +456,7 @@ export function frameGridScaleRows(host, rows0, dH) {
  *  반환 = { ok, anchor, lost: 내용이 있던 빠진 칸 수 } | { ok:false }. ⌘Z 는 부르는 쪽(패널)이 «전·뒤»를 찍는다. */
 export function frameGridMerge(host, r0, c0, r1, c1) {
   if (!isFrameGridHost(host)) return { ok: false };
+  if (host.classList.contains('cardlist-block')) return { ok: false };   // 0.9.16 카드 목록 = 카드 한 장 = 칸 하나(합치면 카드 번호·순서 끌기가 막힘 · 설계 v3 ①)
   const g0 = readFrameGrid(host), R = g0.rows.length, C = g0.cols.length;
   const box = { r0: Math.min(r0, r1), c0: Math.min(c0, c1), r1: Math.max(r0, r1), c1: Math.max(c0, c1) };
   if (box.r0 < 0 || box.c0 < 0 || box.r1 >= R || box.c1 >= C || (box.r0 === box.r1 && box.c0 === box.c1)) return { ok: false };
@@ -1473,7 +1476,7 @@ if (typeof window !== 'undefined') {
    ★보일 때만 — data-layer-name·주소(data-gr/gc)·저장 키 무변 · 저장 이름이 자동 꼴(«칸 r·c» · 없음)이면 새 이름 · 사용자가 바꾼 이름은 그대로 */
 export const FRAME_GRID_CELL_NAME_SEP = '•';
 export const frameGridCellName = (r, c) => `${window.gridColLabel?.(c) ?? ''}${FRAME_GRID_CELL_NAME_SEP}${window.gridRowLabel?.(r) ?? ''}`;
-export const frameGridCellLabel = (k) => frameGridCellName(+k.dataset.gr || 0, +k.dataset.gc || 0);
+export const frameGridCellLabel = (k) => (k.parentElement?.classList.contains('cardlist-block') && window.cardNumberOf ? `Card ${window.cardNumberOf(k)}` : frameGridCellName(+k.dataset.gr || 0, +k.dataset.gc || 0));   // 0.9.16 카드 목록 칸 = Card N(읽는 차례)
 /** ctx 가 진짜 칸(isFrameGridCell) 안이면 contentEl 에 칸 글 크기(FRAME_GRID_CELL_TEXT_PX[cls])를 인라인으로 · 썼으면 true. 칸 밖·표 밖 타입 = 손 0 */
 export function frameGridCellTextSize(ctx, contentEl, cls) {
   const px = FRAME_GRID_CELL_TEXT_PX[cls]; if (!px || !contentEl?.style) return false;
@@ -1491,7 +1494,7 @@ function _pathSegs() {
   const sec = host?.closest('.section-block');
   if (!sec) return [];
   const cell = leaf === host ? null : _cellOf(host, leaf);
-  const segs = [['section', sec, sec._name || sec.dataset.name || 'Section'], ['grid', host, 'Grid']];   // #380 ① — 첫 마디 = 레이어 패널 섹션 글과 같은 길(layer-panel.js:139) · 이름 없으면 Section   // 미카사 118 ②(샤샤 N90p) — 레이어 이름 Grid(13111 90)와 같게 · '섹션' 은 판정 밖 손 0
+  const segs = [['section', sec, sec._name || sec.dataset.name || 'Section'], ['grid', host, host.classList.contains('cardlist-block') ? 'Cards' : 'Grid']];   // #380 ① — 첫 마디 = 레이어 패널 섹션 글과 같은 길(layer-panel.js:139) · 이름 없으면 Section   // 미카사 118 ②(샤샤 N90p) — 레이어 이름 Grid(13111 90)와 같게 · '섹션' 은 판정 밖 손 0
   if (cell) segs.push(['cell', cell, frameGridCellLabel(cell)]);
   if (leaf !== host && leaf !== cell) segs.push(['block', leaf, leaf.dataset.layerName || 'Block']);
   return segs;
