@@ -30,14 +30,14 @@ const B = [
   { blk: '51', cls: 'infocard-block', p: 'ifc', add: () => window.addInfoCardBlock({ variant: 'price' }),
     d2: [POS, OP, { color: ['fill', 'ifc-bg', 'bg'], add: 'ifc-fill-add' }] },
   { blk: '36', cls: 'chat-block', p: 'chb', add: () => window.addChatBlock(),
-    d2: [POS, OP, { num: ['typography', 'chb-typo-size-number', '22', 'fontSize', '22'] }, { color: ['fill', 'chb-bg-left', 'bgLeft'] }] },
+    d2: [POS, OP, { num: ['typography', 'chb-typo-size-number', '22', 'fontSize', '22'] }, { color: ['fill', 'chb-bg-left', 'bgLeft'] }], live: ['#chb-fullbleed-toggle'] },
   { blk: '52', cls: 'infocard-block', p: 'ifc', add: () => window.addInfoCardBlock({ variant: 'review' }),
     d2: [POS, OP, { color: ['fill', 'ifc-bg', 'bg'], add: 'ifc-fill-add' }] },
   { blk: '53', cls: 'infocard-block', p: 'ifc', add: () => window.addInfoCardBlock({ variant: 'countup' }),
     d2: [POS, OP, { num: ['typography', 'ifc-typo-size-number', '150', 'numSize', '150'] }] },
   { blk: '54', cls: 'qa-block', p: 'qa', add: () => window.addQABlock(), d2: [POS] },
   { blk: '31', cls: 'canvas-block', p: 'cvb', add: () => window.addCanvasBlock(),
-    d2: [POS, OP, { num: ['typography', 'cvb-title-number', '33', 'titleSize', '33'] }] },
+    d2: [POS, OP, { num: ['typography', 'cvb-title-number', '33', 'titleSize', '33'] }], live: ['#cvb-fullbleed-toggle'] },
   { blk: '40', cls: 'coupon-block', p: 'cpn', add: () => window.addCouponBlock(), d2: [POS, OP, { color: ['fill', 'cpn-body', 'bodyCol'], add: 'cpn-fill-add' }] },
 ];
 
@@ -117,6 +117,13 @@ test.describe('dstd card 묶음', () => {
           if (want instanceof RegExp) expect(got, `${key} ← ${v}`).toMatch(want); else expect(got, `${key} ← ${v}`).toBe(want);
           await undo(page);
           expect(await page.evaluate(({ id, key }) => document.getElementById(id)?.dataset[key] ?? '', { id, key }), `⌘Z → 옛 ${key}`).toBe(was);
+        }
+
+        /* D5 — 다리 빠짐 결함(c78 D4 · 패딩 제외 체크가 rest 에 있던 꼴) = 표준 줄 안 · 산 칸 */
+        await reopen(page, id);
+        for (const sel of T.live || []) {
+          expect(await inStd(page, sel), `${sel} = 표준 줄(rest 아님)`).toBe(true);
+          expect(await page.evaluate((sel) => !document.querySelector(sel).disabled && !document.querySelector(sel).closest('[data-std-dim]'), sel), `${sel} 살아 있음`).toBe(true);
         }
 
         /* D3 */

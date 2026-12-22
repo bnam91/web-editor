@@ -135,6 +135,7 @@ export default {
       } },
     { sel: '.chat-block', p: 'chb', blk: '36',
       sec: {
+        layout: { 'exclude-padding:0-0': 'chb-fullbleed-toggle' },
         typography: { 'weight-size:0-1': 'chb-typo-size-number' },
         fill: { 'color:0-0': 'chb-fill-box' },
       },
@@ -164,6 +165,7 @@ export default {
       } },
     { sel: '.canvas-block', p: 'cvb', blk: '31',
       sec: {
+        layout: { 'exclude-padding:0-0': 'cvb-fullbleed-toggle' },
         typography: { 'font:0-0': 'cvb-title-font-picker', 'weight-size:0-0': 'cvb-title-font-weight', 'weight-size:0-1': 'cvb-title-number' },
         fill: { 'color:0-0': 'cvb-text-area-controls' },
       },
