@@ -2,7 +2,7 @@
  *   근거 = 미카사 실앱 hub-0915/mikasa/QA-half10-7c81/ 253-P4-frame.png · 277-P1.png · m277diag.log
  *     «붙은 칸 data-bg #ffcc00 · 계산 배경 rgba(0, 0, 0, 0) · 인라인 background 없음»
  *   ★배경색만 잼(자름·테두리·그림자 = #39 · 0.9.16 · 이 판 밖)
- *   차림 = _ng-clip-scene 2×2(행 1 = 칸 A·B 글 · 행 2 빈) → 칸 A 진짜 클릭 둘(그리드 → 칸) → Fill hex 진짜 타자 FFCC00 Enter(#449 와 같은 길)
+ *   차림 = _ng-clip-scene 2×2(행 1 = 칸 A·B 글 · 행 2 빈) → 칸 A 진짜 클릭 둘(그리드 → 칸 빈 자리 · #449 길) → Fill hex 진짜 타자 FFCC00 Enter(#449 와 같은 길)
  *   복사·붙이기 = ClipboardEvent 합성(_ng-clip-scene · 진짜 키 0 · 시스템 클립보드 0) · 행 고름 = 행 머리띠 진짜 클릭 · 섹션 고름 = selectSection
  *   다시 열기 = serializeProject → 캔버스 비움 → applyProjectData(열기 길) · 붙인 것 찾기 = 꼴로(id 안 믿음)
  *   R1 칸 A copy → 섹션 paste = 그리드 밖 새 프레임(칸 A 글) 계산 배경 #ffcc00 · 다시 열기 뒤도
@@ -12,7 +12,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 tests/dom/ng-cell-fill-paste-bg-red-f8.dom.spec.js */
 const { test, expect } = require('@playwright/test');
 require('./_ng-admin.js');
-const { frames2, settle, scene, clip, pickHost, pickCell, tapBand } = require('./_ng-clip-scene.js');
+const { frames2, settle, scene, clip, pickHost, tapBand } = require('./_ng-clip-scene.js');
 
 const Y = 'rgb(255, 204, 0)';
 const visAt = (page, sel) => page.evaluate((sel) => { const e = document.querySelector('#panel-right ' + sel); if (!e || !e.getClientRects().length) return null; e.scrollIntoView({ block: 'center' });
@@ -24,6 +24,16 @@ async function typeHex(page, hex) {   // #449 typeHex 와 같은 길 — 투명 
     if (f) break; }
   expect(f && f.own, '[전제] Fill hex 칸 보임 · 점 임자').toBe(true);
   await page.mouse.click(f.x, f.y); await page.keyboard.press('Meta+a'); await page.keyboard.type(hex); await page.keyboard.press('Enter'); await frames2(page);
+}
+/* 칸 고름 = #449 pickCell 길: 그리드 → 칸 «빈 자리»(85%·80%) 둘째 진짜 클릭 — 가운데 점은 칸 안 글(tA)을 고름(첫 ×3 에서 앎: 패널 = Text Block · Fill hex 0) */
+const ptCellEmpty = (page, id) => page.evaluate((id) => { const R = document.getElementById(id).getBoundingClientRect(); return { x: Math.round(R.left + R.width * 0.85), y: Math.round(R.top + R.height * 0.8) }; }, id);
+async function pickCell(page, s, k) {
+  await pickHost(page, s, k);
+  const p = await ptCellEmpty(page, s.cells[k]);
+  const o = await page.evaluate(({ p, ids }) => { const e = document.elementFromPoint(p.x, p.y); return { ok: !!e && !e.closest('.text-block') && ids.some((i) => { const t = document.getElementById(i); return t && (t === e || t.contains(e)); }), at: e ? (e.id || String(e.className).slice(0, 40)) : null }; }, { p, ids: [s.cells[k], s.host] });
+  expect(o.ok, `[전제] 칸 빈 자리 점 임자(${o.at})`).toBe(true);
+  await page.mouse.click(p.x, p.y); await frames2(page);
+  expect(await page.evaluate((c) => window._activeFrame?.id === c && !document.querySelector('#canvas .text-block.selected'), s.cells[k]), '[전제] 칸 고름(둘째 진짜 클릭 · 글 안 고름)').toBe(true);
 }
 const unpick = async (page) => { await page.evaluate(() => { document.activeElement?.blur?.(); window.deselectAll(); window._activeFrame = null; }); await frames2(page); };
 const pickSec = async (page, s) => { await page.evaluate((sec) => { window.deselectAll(); window._activeFrame = null; window.selectSection(document.getElementById(sec)); }, s.sec); await frames2(page); };
