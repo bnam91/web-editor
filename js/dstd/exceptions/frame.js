@@ -1,4 +1,4 @@
-/* 생성 = tools/dstd-gen.mjs(조사 g1~g8.json) · 손으로 고치지 마 · 꼴 = js/dstd/bridge.js · exceptions.js 머리말 */
+/* 묶음 공통 덮개 = 비움(블럭마다 다름 → bridge/frame.js byBlock[].exc) · 남긴 것 = 조사 notes 기록만(apply 는 안 읽음) · 첫 생성 = tools/dstd-gen.mjs */
 export default {
  "position": {
   "notes": [
@@ -86,11 +86,7 @@ export default {
     "src": "js/props/prop-zoom.js:137-141",
     "keep": "id zm-rot-num 지킴"
    }
-  ],
-  "dim": {
-   "alignment:end": "이 블럭은 이 칸을 받지 않아요",
-   "head:end-2": "이 블럭은 이 칸을 받지 않아요"
-  }
+  ]
  },
  "layout": {
   "rest": [
@@ -264,11 +260,7 @@ export default {
     "src": "js/props/_section-spec.js:33",
     "keep": "표준 Layout 한 절 차례 확인"
    }
-  ],
-  "dim": {
-   "head:end-0": "이 블럭은 이 칸을 받지 않아요",
-   "head:end-1": "이 블럭은 이 칸을 받지 않아요"
-  }
+  ]
  },
  "appearance": {
   "notes": [
@@ -758,10 +750,6 @@ export default {
   "rest": [
    "줄 라벨(종류 #n)",
    "zm-tx-on"
-  ],
-  "dim": {
-   "head:end-0": "이 블럭은 이 칸을 받지 않아요",
-   "head:end-1": "이 블럭은 이 칸을 받지 않아요"
-  }
+  ]
  }
 };
