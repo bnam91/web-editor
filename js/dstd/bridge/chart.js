@@ -79,7 +79,7 @@ export default {
       exc: {
         position: { dim: ROT, notes: [ROT_NOTE] },
         layout: { dim: { 'indiv-pad:0-0': '좌우 여백만 있어요', 'exclude-padding:0-0': NO, 'clip-content:0-0': NO }, notes: ['판정 대기 · 추천 ③ Gap = c(rest)'] },
-        typography: { dim: { 'font:0-0': NO, 'weight-size:0-0': NO, 'text-style:0-0': NO, 'line-height:0-0': NO, 'line-height:0-1': NO, 'text-alignment:0-0': NO } },
+        typography: { skip: ['weight-size'], notes: ['판정 대기 · 지디 261223 ⓑ · 부위 라벨(지디 판정 A4 261128 · rpqa g4#8) 유지 — 크기 줄(weight-size)만 옛 몸 그대로'], dim: { 'font:0-0': NO, 'weight-size:0-0': NO, 'text-style:0-0': NO, 'line-height:0-0': NO, 'line-height:0-1': NO, 'text-alignment:0-0': NO } },
         fill: { dim: { 'cvar:0-0': NO } },
         selection: { skip: ['*'], notes: ['판정 ① 대기 · 값·카테고리 색은 Component 탭(special) 그대로 · 다리 안 검'] },
         stroke: SKIP,
