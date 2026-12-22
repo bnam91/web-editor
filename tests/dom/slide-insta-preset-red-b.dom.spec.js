@@ -8,6 +8,7 @@
  * I2 4:5 = 게시물 «사진»(칸 안 에셋) 비율 — 에셋 높이/폭 = 1.25(±1%) · 칸 전체는 4:5 아님(계정머리+사진+단추 줄+글 세로 꼴 · 탑-b 바로잡음 261223) · 칸 폭 꽉 채움 단언 0(원문 밖)
  * I3 칸마다(프레임 안): 계정머리 글(에셋 위) · 에셋(그림) · 새 그리드 로우(에셋 아래 · 칸 3 이상 = 하트·저장·특수기능 버튼) · 하트·저장 아이콘 이름
  * I4 넘김 = 슬라이드 블럭 GIF — 효과 = 한 장씩 넘김 갈래(가로 넘김·제자리·가운데 · 흐름 아님) · slidePlan 이 칸 수대로 그림 계획(길이 > 0)
+ * I5 하트(또는 저장) 특수기능 켬(진짜 클릭: 아이콘 → 안 바뀌면 오른 패널의 하트/저장/특수기능 단추) → 앱 undo() 한 번 = 켜기 «전» 꼴(아이콘 이름·색 다 옛것) · redo() = 켠 꼴 다시(지디 261223 · 진짜 ⌘키 0 = 앱 함수)
  * 관리자 켬(_ng-admin.js · 슬라이드 입구가 관리자에게만) · ⌘ 키 0 · 고정 대기 0 */
 const { test, expect } = require('@playwright/test');
 require('./_ng-admin.js');
@@ -19,6 +20,7 @@ const SAVE_RE = /bookmark|save|저장|북마크/i;
 const STEP_FX = ['slide-swipe', 'slide-fade', 'slide-cut', 'slide-center', 'slide-trail'];   // 한 장씩 넘김 갈래(slide-motion _stepping 의 가로·제자리) — 흐름(flow)·세로·여러 줄 아님
 const RATIO = 5 / 4, RATIO_TOL = 0.01;   // 사진 4:5 = 높이/폭 1.25 · 1% = 정수 px 반올림 품(사진 수백 px 에서 1~3px)
 
+const FX_RE = /특수|special|heart|하트|좋아요/i;   // 오른 패널 켜기 단추 글 — 저장/save 뺌(템플릿 저장 등 남의 단추 오클릭 막음) · like 뺌(“likely” 같은 낱말 걸림)
 const raf2 = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 async function scene(page) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -121,5 +123,46 @@ test('I4 넘김 = 슬라이드 블럭 GIF — 한 장씩 넘김 효과 · GIF �
   expect(STEP_FX.includes(L.fx), `★넘김 효과 아님(${L.fx})`).toBe(true);
   const plan = await page.evaluate((id) => { const p = window.slidePlan?.(document.getElementById(id)); return p ? { ms: p.duration, fx: p.fx } : null; }, id);
   expect({ plan: !!plan && plan.ms > 0, fx: plan && plan.fx }, `★GIF 계획 ${JSON.stringify(plan)}`).toEqual({ plan: true, fx: L.fx });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+/* 아이콘 꼴 = 하트·저장 이름 붙은 요소마다 {이름 글 · 색·채움·선 · 안 svg 채움/선} — 이름·색 다 봄 */
+const iconLook = (page, id) => page.evaluate(({ id, H, S }) => {
+  const b = document.getElementById(id); if (!b) return null;
+  const re = new RegExp(H + '|' + S, 'i'), own = (e) => ['data-icon-name', 'data-layer-name', 'aria-label', 'title', 'alt'].map((a) => e.getAttribute(a) || '').join(' ').trim();
+  const paint = (e) => { const c = getComputedStyle(e); return [c.color, c.fill, c.stroke, c.backgroundColor].join(','); };
+  return [...b.querySelectorAll('*')].filter((e) => re.test(own(e))).map((e) => ({ name: own(e), paint: paint(e),
+    inner: [...e.querySelectorAll('svg, path, use, circle, rect, polygon')].map((x) => paint(x) + '|' + (x.getAttribute('fill') || '') + '|' + (x.getAttribute('stroke') || '') + '|' + (x.getAttribute('href') || x.getAttribute('xlink:href') || '')).join(';'),
+    html: e.innerHTML.length }));
+}, { id, H: HEART_RE.source, S: SAVE_RE.source });
+
+test('I5 하트(또는 저장) 특수기능 켬 → undo 한 번 = 켜기 전 꼴 · redo = 켠 꼴', async ({ page }) => {
+  const errs = await scene(page);
+  const { id } = await makeInsta(page);
+  const S0 = await iconLook(page, id);
+  expect(S0 && S0.length > 0, '[전제] 하트·저장 아이콘 있음').toBe(true);
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const trail = [];
+  for (let i = 0; i < 2 && same(await iconLook(page, id), S0); i++) {   // 한 번 = 블럭 고름일 수 있음 → 한 번 더 파고듦
+    const hit = await page.evaluate(({ id, H }) => {
+      const re = new RegExp(H, 'i'), vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; };
+      document.querySelectorAll('[data-insta-icon]').forEach((e) => e.removeAttribute('data-insta-icon'));
+      const e = [...document.getElementById(id).querySelectorAll('*')].find((x) => vis(x) && re.test(['data-icon-name', 'data-layer-name', 'aria-label', 'title', 'alt'].map((a) => x.getAttribute(a) || '').join(' ')));
+      if (!e) return false; e.dataset.instaIcon = '1'; return true;
+    }, { id, H: HEART_RE.source + '|' + SAVE_RE.source });
+    trail.push('icon:' + hit);
+    if (!hit) break;
+    await page.click('[data-insta-icon="1"]'); await raf2(page);
+    if (!same(await iconLook(page, id), S0)) break;
+    const btn = await visBtn(page, '#panel-right', FX_RE);
+    trail.push('panel:' + JSON.stringify(btn));
+    if (btn && btn.select === undefined) { await page.click('#panel-right [data-insta-probe="1"]'); await raf2(page); }
+  }
+  const S1 = await iconLook(page, id);
+  expect(same(S1, S0), `★특수기능 켬 = 아이콘 꼴 바뀜 ${JSON.stringify({ trail, S0 })}`).toBe(false);
+  await page.evaluate(() => window.undo());
+  await expect.poll(() => iconLook(page, id), { message: `★undo 한 번 = 켜기 전 꼴(이름·색) ${JSON.stringify(S0)}` }).toEqual(S0);
+  await page.evaluate(() => window.redo());
+  await expect.poll(() => iconLook(page, id), { message: `★redo = 켠 꼴 다시 ${JSON.stringify(S1)}` }).toEqual(S1);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
