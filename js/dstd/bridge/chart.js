@@ -1,5 +1,5 @@
 /* 묶음 chart 다리(계약 v2) — 첫 판 = tools/dstd-gen.mjs 초안 · 이 판 = Generator 손(조사 g5·g6·g7·g8 · 블럭 29·37·30·55·32)
- * 묶음 공통 sec = 다섯 블럭 모두 같은 Template 절만 · 나머지는 byBlock · 판정 대기 줄 = exc notes «판정 대기 · 추천»
+ * 묶음 공통 sec = 없음(template·export 절 = 첫 판 옛 몸 · 계약 v2.1) · 모두 byBlock · 판정 대기 줄 = exc notes «판정 대기 · 추천»
  * 55 듀오 = 옛 저장본 .duo-block(읽을 때 .grid-block 으로 승격) — 새로 넣은 듀오는 29 항목을 탄다(DOM 으로 못 가름) */
 const ROT = { 'rotation:0-0': '이 블럭은 회전이 없어요', 'rotation:0-1': '이 블럭은 회전이 없어요', 'rotation:0-2': '이 블럭은 회전이 없어요', 'rotation:0-3': '이 블럭은 회전이 없어요' };
 const ROT_NOTE = '판정 대기 · 추천 ⑩ 회전 없는 블럭 회전 줄 = dim(까닭)';
@@ -25,9 +25,7 @@ const gridExc = {
 export default {
   p: 'grd',
   blocks: ['29', '37', '30', '55', '32'],
-  sec: {
-    template: { 'template-name:0-0': 'blk-tpl-name', folder: 'blk-tpl-folder', 'tags-comma:0-0': 'blk-tpl-tags', 'save:0-0': 'blk-tpl-save' },
-  },
+  sec: {},
   byBlock: [
     { sel: '.grid-block[data-ifg-preset]', p: 'grd', sec: gridSec, exc: gridExc },
     { sel: '.grid-block', p: 'grd', sec: gridSec, exc: gridExc },
@@ -75,7 +73,6 @@ export default {
         layout: { 'dimensions:0-0': '{p}-w-number', 'dimensions:0-1': '{p}-h-number', 'dimensions:end': '{p}-ratio' },
         typography: { 'weight-size:0-1': '{p}-label-size-number' },
         fill: { 'color:0-0': '{p}-label-hex' },
-        selection: { 'accent:0-0': '{p}-vlabel-hex', 'text-color:0-0': '{p}-xlabel-hex' },
         effects: { effects: '{p}-fx-shadow' },
       },
       exc: {
@@ -84,7 +81,7 @@ export default {
         typography: { dim: { 'font:0-0': NO, 'weight-size:0-0': NO, 'text-style:0-0': NO, 'line-height:0-0': NO, 'line-height:0-1': NO, 'text-alignment:0-0': NO } },
         fill: { dim: { 'cvar:0-0': NO } },
         appearance: { dim: { 'corners:0-0': '그래프는 모서리가 없어요' } },
-        selection: { dim: { 'secondary:0-0': NO }, notes: ['판정 대기 · 추천 ① 깃발로 Component 에 간 값·카테고리 색 → 표준 Selection 다리'] },
+        selection: { skip: ['*'], notes: ['판정 ① 대기 · 값·카테고리 색은 Component 탭(special) 그대로 · 다리 안 검'] },
         stroke: SKIP,
         gif: SKIP,
       },
