@@ -22,11 +22,11 @@ const BLOCKS = [
   { no: '27', sel: '.shape-block[data-shape-type="star"]', add: "window.addShapeBlock('star')", p: 'shape', a: [...A_SHAPE, 'shape-fill-row'], c: [['별 간격', '#shape-star-gap-num'], ['별점', '#shape-star-fill-on', '#shape-star-fill-off']] },
   { no: '23', sel: '.shape-block[data-shape-type="line"]', add: "window.addShapeBlock('line')", p: 'shape', a: A_SHAPE, c: [['Ends', '#shape-stroke-start', '#shape-stroke-end']] },
   { no: '24', sel: '.shape-block[data-shape-type="arrow"]', add: "window.addShapeBlock('arrow')", p: 'shape', a: A_SHAPE, c: [['끝점', '#shape-stroke-start', '#shape-stroke-end']] },
-  { no: '33', sel: '.divider-block', add: 'window.addDividerBlock()', p: 'dvd', a: [...A_XY, 'dvd-width-number', 'dvd-length-number'], c: [] },
+  { no: '33', sel: '.divider-block', add: 'window.addDividerBlock()', p: 'dvd', pad: 'dvd-padx-number', a: [...A_XY, 'dvd-width-number', 'dvd-length-number'], c: [] },
   { no: '34', sel: '.gap-block', add: 'window.addGapBlock()', p: 'gap', a: ['gap-w-number', 'gap-number', 'gap-ratio', '{p}-opacity'], c: [['높이 프리셋', '.gap-preset-btn[data-h]']] },
   { no: '44', sel: '.laurel-block', add: 'window.addLaurelBlock()', p: 'lrl', a: [...A_XY, 'lrl-fullbleed-toggle', 'lrl-all-color-row'], c: [['All sizes', '#lrl-all-height-num'], ['그리드 피커', '#lrl-grid-picker'], ['All gaps', '#lrl-all-gap-num'], ['Cell gap', '#lrl-grid-col-gap-num', '#lrl-grid-row-gap-num'], ['All fills', '#lrl-all-fill']] },
   { no: '45', sel: '.bridge-block', add: 'window.addBridgeBlock()', p: 'brg', a: A_XY, c: [['회전 슬라이드', '#brg-rot-slide']] },
-  { no: '46', sel: '.radial-block', add: 'window.addRadialBlock()', p: 'rdl', a: [...A_XY, 'rdl-fullbleed-toggle', 'rdl-clip-toggle', 'rdl-typo-font-weight', 'rdl-typo-size-number', 'rdl-stroke-body'], c: [['점 크기·아이콘', '#rdl-dot', '#rdl-icon'], ['칸 크기', '#rdl-cell'], ['반지름', '#rdl-radius'], ['시작 각도', '#rdl-start'], ['끝 각도·중심·되돌리기', '#rdl-end', '#rdl-cx', '#rdl-angle-reset'], ['라벨 부위 글귀', '[data-sec="typography"] .prop-field-label'], ['점 색·칸 채움', '#rdl-dotcolor', '#rdl-cellfill'], ['가운데 배경·글자', '#rdl-center-bg', '#rdl-center-color'], ['라벨 색', '#rdl-labelcolor'], ['연결선 종류', '#rdl-line-select'], ['선 연장', '#rdl-lineext-number']] },
+  { no: '46', sel: '.radial-block', add: 'window.addRadialBlock()', p: 'rdl', pad: 'rdl-padx-number', a: [...A_XY, 'rdl-fullbleed-toggle', 'rdl-clip-toggle', 'rdl-typo-font-weight', 'rdl-typo-size-number', 'rdl-stroke-body'], c: [['점 크기·아이콘', '#rdl-dot', '#rdl-icon'], ['칸 크기', '#rdl-cell'], ['반지름', '#rdl-radius'], ['시작 각도', '#rdl-start'], ['끝 각도·중심·되돌리기', '#rdl-end', '#rdl-cx', '#rdl-angle-reset'], ['라벨 부위 글귀', '[data-sec="typography"] .prop-field-label'], ['점 색·칸 채움', '#rdl-dotcolor', '#rdl-cellfill'], ['가운데 배경·글자', '#rdl-center-bg', '#rdl-center-color'], ['라벨 색', '#rdl-labelcolor'], ['연결선 종류', '#rdl-line-select'], ['선 연장', '#rdl-lineext-number']] },
 ];
 
 test.describe('dstd 묶음 shape', () => {
@@ -105,6 +105,15 @@ test.describe('dstd 묶음 shape', () => {
         }, { aHave, PANEL });
         expect(d4.inRest, 'D4 rest 안에 a 칸 0').toEqual([]);
         expect(d4.outStd, 'D4 a 칸 모두 .prop-std 안').toEqual([]);
+
+        /* D5 묶음 데이터 결함(tfix 261223) — Appearance = 앱 .ui-appearance 덩어리째 corners 줄 하나 · 패딩 칸 = indiv-pad 줄(rest 0) */
+        const d5 = await page.evaluate(({ pad, PANEL }) => {
+          const p = document.querySelector(PANEL);
+          return { app: !!p.querySelector('.prop-std [data-rid="corners"] .ui-appearance'), appRest: !!p.querySelector('.prop-std-rest .ui-appearance'), pad: pad ? !!p.querySelector(`.prop-std [data-rid="indiv-pad"] #${pad}`) : true };
+        }, { pad: B.pad, PANEL });
+        expect(d5.app, 'D5 Appearance 덩어리 = corners 줄').toBe(true);
+        expect(d5.appRest, 'D5 Appearance 덩어리 rest 0').toBe(false);
+        expect(d5.pad, `D5 #${B.pad} = indiv-pad 줄`).toBe(true);
       } finally {
         await page.evaluate(() => { window.dstdApply.FAMILY.shape = false; });
       }
