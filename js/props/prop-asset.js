@@ -606,12 +606,13 @@ export function showAssetProperties(ab) {
     });
     document.getElementById('asset-pos-btn')?.addEventListener('click', () => window.enterPosDragMode(ab));
     document.getElementById('asset-replace-btn').addEventListener('click', () => window.triggerAssetUpload(ab));
-    document.getElementById('asset-remove-btn').addEventListener('click', () => window.clearAssetImage(ab));
+    const _clearImg = () => { window.clearAssetImage(ab); window.pushHistory?.('이미지 제거'); };   // 0.9.16 F06 — clearAssetImage 는 push-before(바꾸기 앞만 찍음 · 앞 표본과 같으면 버려짐) → 끝 표본 하나 더(js/CLAUDE.md «양쪽 끝» · insert-history 와 같은 꼴) = 제거 한 번 = ⌘Z 한 칸
+    document.getElementById('asset-remove-btn').addEventListener('click', _clearImg);
     /* 118 — Fill Image 줄: 칩 = 교체 · − = 제거(위 두 단추와 같은 함수) */
     const imgSw = document.getElementById('asset-img-swatch');
     imgSw?.addEventListener('click', () => window.triggerAssetUpload(ab));
     imgSw?.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); window.triggerAssetUpload(ab); } });
-    document.getElementById('asset-img-fill-remove')?.addEventListener('click', () => window.clearAssetImage(ab));
+    document.getElementById('asset-img-fill-remove')?.addEventListener('click', _clearImg);
     document.getElementById('asset-img-fill-eye')?.addEventListener('click', (e) => { if (e.currentTarget.getAttribute('aria-disabled') === 'true') { e.preventDefault(); return; } });   // QA34 3-2 — 막힌 눈 = 첫 줄 가드(눌러도 바뀜 0 · 숨기기가 생기면 이 줄 아래에)
     if (isVideo) wireVideoTrim(ab);
   }
