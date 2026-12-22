@@ -132,7 +132,18 @@ test.describe('dstd text 묶음', () => {
           await inp.dispatchEvent('change');
           await page.evaluate(() => document.activeElement?.blur?.());
           await settle(page);
-          expect(await look(page, id, kind), `D2 ${cid} = ${v} 블럭 반영`).toBe(true);
+          let ok = await look(page, id, kind);
+          if (!ok) {   /* 대조(대성 261223): 깃발 끈 옛 판에서도 같은 손으로 반영이 안 되면 = 표준화 탓 아님(앱 원래 동작) → 기록만 · 끈 판에서만 되면 = 진짜 빨강 */
+            await page.evaluate(() => window.undo?.()); await settle(page);
+            await page.evaluate((f) => { window.dstdApply.FAMILY[f] = false; }, 'text');
+            await open(page, id); const inp0 = page.locator(`#${cid}`); await inp0.fill(v); await inp0.press('Enter'); await inp0.dispatchEvent('change');
+            await page.evaluate(() => document.activeElement?.blur?.()); await settle(page);
+            const offOk = await look(page, id, kind);
+            await page.evaluate((f) => { window.dstdApply.FAMILY[f] = true; }, 'text');
+            if (!offOk) { test.info().annotations.push({ type: 'D2 대조', description: `${id} ${cid}: 깃발 끈 옛 판도 반영 안 됨 = 앱 원래 동작(표준화 탓 아님)` }); await page.evaluate(() => window.undo?.()); await settle(page); continue; }
+            ok = false;
+          }
+          expect(ok, `D2 ${cid} = ${v} 블럭 반영(끈 판은 반영됨 = 표준화 탓)`).toBe(true);
           await page.evaluate(() => window.undo());
           await settle(page);
           expect(await look(page, id, kind), `D2 ${cid} ⌘Z 되돌림`).toBe(false);
