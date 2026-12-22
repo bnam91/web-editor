@@ -11,7 +11,7 @@ const gridSec = {
   layout: { 'dimensions:0-0': '{p}-width-number', 'dimensions:end': '{p}-ratio', 'indiv-pad': '{p}-cellpady-number', 'exclude-padding:0-0': '{p}-use-padx' },
   fill: { 'color:0-0': '{p}-cellall-bg-hex' },
   stroke: { 'stroke-sides': '{p}-stroke-body' },
-  appearance: { corners: '{p}-cellall-radius' },
+  appearance: { corners: '{p}-opacity' },
   gif: { 'create-gif:0-0': 'open-anim-btn' },
 };
 const gridExc = {
@@ -51,7 +51,8 @@ export default {
         position: { 'position:0-0': '{p}-x-number', 'position:0-1': '{p}-y-number' },
         layout: { 'indiv-pad': '{p}-pad-number' },
         typography: { 'font:0-0': '{p}-font-picker', 'weight-size:0-1': '{p}-size-number' },
-        fill: { 'color:0-0': '{p}-text-hex' },
+        fill: { color: '{p}-text-hex' },
+        appearance: { corners: '{p}-opacity' },
         stroke: { 'stroke-sides': '{p}-stroke-body' },
       },
       exc: {
@@ -60,7 +61,6 @@ export default {
         typography: { dim: { 'weight-size:0-0': NO, 'text-style:0-0': NO, 'line-height:0-0': NO, 'line-height:0-1': NO, 'text-alignment:0-0': NO } },
         fill: { dim: { 'cvar:0-0': NO }, notes: ['판정 대기 · 추천 ② Fill = 글자색 블럭 → 표준 Fill 색 줄 다리(tbl-text)'] },
         stroke: { notes: ['판정 대기 · 추천 ⑧ 면별 굵기 = c(rest) · 변 고르개는 stroke 몸(tbl-stroke-body) 안에 같이 감'] },
-        appearance: { dim: { 'corners:0-0': '표는 반지름 키가 없어요' } },
         effects: SKIP,
         gif: SKIP,
         selection: SKIP,
@@ -72,7 +72,8 @@ export default {
         position: { 'position:0-0': '{p}-x-number', 'position:0-1': '{p}-y-number' },
         layout: { 'dimensions:0-0': '{p}-w-number', 'dimensions:0-1': '{p}-h-number', 'dimensions:end': '{p}-ratio' },
         typography: { 'weight-size:0-1': '{p}-label-size-number' },
-        fill: { 'color:0-0': '{p}-label-hex' },
+        fill: { color: '{p}-label-hex' },
+        appearance: { corners: '{p}-opacity' },
         effects: { effects: '{p}-fx-shadow' },
       },
       exc: {
@@ -80,7 +81,6 @@ export default {
         layout: { dim: { 'indiv-pad:0-0': '좌우 여백만 있어요', 'exclude-padding:0-0': NO, 'clip-content:0-0': NO }, notes: ['판정 대기 · 추천 ③ Gap = c(rest)'] },
         typography: { dim: { 'font:0-0': NO, 'weight-size:0-0': NO, 'text-style:0-0': NO, 'line-height:0-0': NO, 'line-height:0-1': NO, 'text-alignment:0-0': NO } },
         fill: { dim: { 'cvar:0-0': NO } },
-        appearance: { dim: { 'corners:0-0': '그래프는 모서리가 없어요' } },
         selection: { skip: ['*'], notes: ['판정 ① 대기 · 값·카테고리 색은 Component 탭(special) 그대로 · 다리 안 검'] },
         stroke: SKIP,
         gif: SKIP,
