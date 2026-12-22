@@ -45,7 +45,7 @@ for (const [name, add, pick, show, pfx] of BLOCKS) {
     const o = await page.evaluate((pfx) => {
       const n = document.getElementById(`${pfx}-opacity`);
       return {
-        field: !!n?.closest('.prop-section[data-sec="appearance"] [data-part="appearance"] [data-field="appearance-opacity"]'),
+        field: !!(n?.closest('.prop-section[data-sec="appearance"]') && n.closest('[data-field="appearance-opacity"]')),   /* ★기대 바뀜(dstd 표준 절 켬 85aabc7a7) — 옛 부품(data-part) 꼴 대신 Appearance 절 안 Opacity 칸 */
         v: n?.value ?? null,
         eye: document.querySelector(`#panel-right .prop-sec-head #${pfx}-app-eye`)?.getAttribute('aria-disabled') ?? null,
         scrub: !!document.getElementById(`${pfx}-opacity-scrub`),
