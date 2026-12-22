@@ -11,6 +11,11 @@ const { test, expect } = require('@playwright/test');   const { installDimField 
 const { NN, scenes, base, lostIds, openBlock } = require('./_c7-scene.js');
 const { judgeAll, lostBad, ALLOW } = require('./_c7-allow.js');
 
+/* 지디 261223 판 ⓒ — dstd 깃발 켬(장면 R 에 data-std-doc)이면 바탕 대조 줄을 fixtures/dstd-layout-allow.json 줄(블럭·칸id·차꼴·근거)로만 더 허용 · 끔이면 옛 판정 그대로 */
+const DSTD_ALLOW = require('./fixtures/dstd-layout-allow.json').rows.filter((x) => x && x.블럭 && x.칸id && x.차꼴 && x.근거);
+const dstdOn = (R0) => Object.values(R0).some((x) => x && x.sec && Object.values(x.sec).some((h) => typeof h === 'string' && h.includes('data-std-doc')));
+const dstdHit = (line, rows) => rows.find((a) => a.차꼴 === 'L7 사라짐' ? line === `${a.블럭}:${a.칸id}` : line.startsWith(`${a.블럭}:`) && line.includes(a.칸id) && line.includes(a.차꼴));
+const dstdKeep = (lines, R0, rows = DSTD_ALLOW) => dstdOn(R0) ? lines.filter((l) => !dstdHit(l, rows)) : lines;
 const ASSET = ['14', '15', '16', '17', '18', '19'], SHAPE = ['25', '27'];
 const R = {};
 /* 그 블럭을 다시 넣고 골라 DOM 을 직접 잰다(L1·L2·L4) — 장면 R 은 문자열만 */
@@ -40,6 +45,11 @@ const ASSETM = () => {
   const inp = (re) => [...P.querySelectorAll('input')].filter((e) => re.test(e.id));
   const cb = (re) => { const row = [...P.querySelectorAll('.prop-row, label')].find((r) => re.test(r.textContent) && r.querySelector('input[type=checkbox]')); const c = row && row.querySelector('input[type=checkbox]'); return c ? (c.disabled ? 'dis' : 'ok') : 'none'; };
   const secIn = (k) => [...P.querySelectorAll(`.prop-section[data-sec="${k}"] input:not([type=checkbox])`)].filter((e) => e.type === 'number' || e.type === 'text');
+  if (P.querySelector('.prop-section[data-std-doc="section-layout@main"]')) {   /* ★기대 바뀜(dstd 켬 85aabc7a7): Layout 묶음 = 표준 절 한 절(size·padding 절은 hidden 빈 껍데기) → 칸은 id 로 · 패딩 칸 = W·H·체크 밖 숫자 칸(표준 줄 skip 이면 0 = 못 씀) */
+    const one = (id) => { const e = document.getElementById(id); return e ? (e.disabled ? 'dis' : 'ok') : 'none'; };
+    const all = Ls.flatMap((x) => [...x.querySelectorAll('input')]).filter((e) => (e.type === 'number' || e.type === 'text') && !/-(w|h)-number$/.test(e.id) && e.getClientRects().length);
+    return { lay: true, std: true, wh: ['asset-w-number', 'asset-h-number'].filter((id) => document.getElementById(id)).map((id) => id + window.__dimMark(document.getElementById(id))), pad: all.map((e) => (e.id || e.getAttribute('aria-label') || '?') + window.__dimMark(e)), padEx: one('asset-padx-toggle'), clip: one('asset-clip-toggle') };
+  }
   return { lay: true, wh: secIn('size').slice(0, 2).map((e) => (e.id || e.getAttribute('aria-label') || '?') + window.__dimMark(e)), pad: secIn('padding').map((e) => (e.id || e.getAttribute('aria-label') || '?') + window.__dimMark(e)), padEx: cb(/Exclude padding/), clip: cb(/Clip content/) };   /* ★기대 바뀜(S1 · DISABLED-TEXT-INPUT-TO-ARIA-01): 흐림 = _dim-field.js __dimMark(글·숫자 칸 = readonly + aria-disabled 셋 다 · 단추 = disabled) · 줄 «패딩 제외» → «Exclude padding»(S1 ③) */
 };
 
@@ -62,12 +72,12 @@ test('[판정] 바탕 대조 — 단계마다 expect.soft(빨강 하나가 뒤 �
   const B = base(), skip = ['12', ...ASSET, ...SHAPE, '69'];
   /* ★기대 바뀜(②시험 · 지디 판정 12-12 · C7-BASE-DIFF-0914) — 「바탕과 바이트 같음」 → 「허용 변화 목록(_c7-allow.js: 블럭 × 칸 id × 커밋 sha·현빈 번호) 밖 바뀜 0」
    *  (C8 A 정렬 이사 13077 · f6 켬 13590 · Grid picker 13671 …로 18 블럭 Layout 이 일부러 바뀜 · 스냅샷 c7-base.json 손 0 · 블럭·절 통째 허용 0) */
-  const d = judgeAll(R, B, NN, skip);
+  const d = dstdKeep(judgeAll(R, B, NN, skip), R);   /* 지디 261223 판 ⓒ — 켬 = 허용 파일 줄 밖 0 · 끔 = 옛 판정 */
   console.log('L6', d.length ? d.join(' | ') : '0');
   expect.soft(d, '★그 밖 블럭 Layout = 바탕 + 허용 변화 목록(블럭×칸 id×갈래)뿐').toEqual([]);
   const lost = lostIds(R, B, NN);
   /* ★기대 바뀜(②시험 · 지디 12-12) — 사라진 칸 id = 허용 목록(_c7-allow.js LOST_ALLOW: 블럭 × id × 갈래 sha) 밖 0 — ② U2·U4 · R9 칩 고르개 · F5-a */
-  expect.soft(lostBad(lost), '★칸 id 사라짐 = 허용 목록 밖 0').toEqual([]);
+  expect.soft(dstdKeep(lostBad(lost), R), '★칸 id 사라짐 = 허용 목록 밖 0(지디 261223 판 ⓒ 켬 = 허용 파일 덧)').toEqual([]);
   });
 });
 /* 양성 대조 — 허용 목록이 «진짜 밖 바뀜»을 잡는지(목록 밖 한 칸 심은 사본 빨 · 안 심은 R 은 허용 안에서 0) */
@@ -105,6 +115,14 @@ test('[양성] 허용 목록 밖 바뀜 하나 심으면 잡힌다 · 목록 밖
   expect(judgeAll(R8, B, NN, skip).join('|'), '허용 글 자리의 승인 밖 글이 잡힘').toContain('31:');
   const A9 = { ...ALLOW, '31': { ...ALLOW['31'], texts: [...ALLOW['31'].texts, ['zz-not-in-base', 'zz', 'f4 대조']] } };
   expect(judgeAll(R, B, NN, skip, A9).join('|'), '바탕에 없는 허용 글 = 빨(자리 0곳)').toContain('31: 허용 글 갈음 자리 0곳');
+  /* 지디 261223 판 ⓒ 양성대조 — 켬 꼴 R 에서 허용 파일 줄 하나 = 그 줄만 걷힘 · 근거 칸 빈 줄은 읽을 때 버려짐 · 끔 꼴 R 은 걷힘 0 */
+  const ON = { zz: { sec: { layout: '<div data-std-doc="section-layout@main"></div>' } } }, OFF = { zz: { sec: { layout: '<div></div>' } } };
+  const LINES = ['33: 사라진 칸 id ["zz-a"] ≠ 허용 []', '33: 새 칸 id ["zz-b"] ≠ 허용 []', '33:zz-a'];
+  const ROW = [{ 블럭: '33', 칸id: 'zz-a', 차꼴: '사라진 칸 id', 근거: '대조' }];
+  expect(dstdKeep(LINES, ON, ROW), '켬 = 허용 줄(블럭·칸id·차꼴)만 걷힘').toEqual(LINES.slice(1));
+  expect(dstdKeep(LINES, ON, [{ ...ROW[0], 차꼴: 'L7 사라짐' }]), '켬 = L7 줄은 «블럭:칸id» 같을 때만').toEqual(LINES.slice(0, 2));
+  expect(dstdKeep(LINES, OFF, ROW), '끔 = 옛 판정 그대로').toEqual(LINES);
+  expect(DSTD_ALLOW.every((x) => String(x.근거).trim()), '허용 파일 줄 = 근거 있음').toBe(true);
 });
 });
 
@@ -124,7 +142,7 @@ for (const [n, add] of ASSET.map((n, i) => [n, ["addAssetBlock('standard')", "ad
     console.log('L4', n, JSON.stringify(r));
     expect.soft(r.lay, '★Layout 절 있음').toBe(true);
     const whOk = n === '19' ? r.wh.length === 2 && !/\[dis\]/.test(r.wh[1]) : r.wh.length === 2 && r.wh.every((s) => !/\[dis\]/.test(s));   // ★기대(탑 261208): 19 로고 W = 바탕부터 disabled(로고 너비 잠금) → H 만 살아 있음
-    expect.soft({ wh: whOk, pad: r.pad.length > 0 && r.pad.every((s) => /\[dis\]/.test(s)), padEx: r.padEx, clip: r.clip }, '★W·H 살아 · Padding 전부 disabled · 패딩 제외·Clip 살아').toEqual({ wh: true, pad: true, padEx: 'ok', clip: 'ok' });
+    expect.soft({ wh: whOk, pad: (r.std || r.pad.length > 0) && r.pad.every((s) => /\[dis\]/.test(s)), padEx: r.padEx, clip: r.clip }, '★W·H 살아 · Padding 전부 disabled · 패딩 제외·Clip 살아').toEqual({ wh: true, pad: true, padEx: 'ok', clip: 'ok' });
     expect.soft(errs, errs.join(' | ')).toEqual([]);
   });
 }
