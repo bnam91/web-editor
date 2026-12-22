@@ -53,7 +53,8 @@ try {
 } catch (e) { console.warn('[dstd] atomsx 실패:', e); }
 
 function dim(slot, why) {
-  slot.querySelectorAll(CTRL).forEach((c) => { c.disabled = true; c.setAttribute('aria-disabled', 'true'); c.title = why; });
+  /* 앱 #176 규칙 = 글·숫자 칸은 readOnly + aria-disabled(진짜 disabled 0) · 단추·고르기·체크는 disabled */
+  slot.querySelectorAll(CTRL).forEach((c) => { const txt = c.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),textarea'); if (txt) c.readOnly = true; else c.disabled = true; c.setAttribute('aria-disabled', 'true'); c.title = why; });
   slot.dataset.stdDim = why;
 }
 
@@ -73,7 +74,7 @@ function applyDoc(K, secs, fam, st, block, panel) {
   const X = mergeX(EXC.blocks?.[fam]?.[K], ent?.exc?.[K]);
   if (!doc?.rows || !body || X.skip.includes('*') || SKIP_SECS.has(K)) return;
   const map = { ...(br.sec?.[K] || {}), ...(ent?.sec?.[K] || {}) }, P = ent?.p ?? br.p ?? '';
-  for (const s of secs) { const e = ent?.sec?.[s.dataset.sec]; if (e && s !== main) Object.assign(map, e); }
+  for (const s of secs) { const k = s.dataset.sec; if (k === K) continue; Object.assign(map, br.sec?.[k] || {}, ent?.sec?.[k] || {}); Object.assign(X.dim, ent?.exc?.[k]?.dim || {}); X.skip.push(...(ent?.exc?.[k]?.skip || []).filter((x) => x !== '*')); }   /* 묶음 갈래(size·padding) 이름으로 적은 다리·덮개도 합침(대표 절이 size 여도) */
   const find = (v) => { if (!v) return null; const q = v.replace('{p}', P); const n = /^[.\[]/.test(q) ? panel.querySelector(q) : panel.querySelector('#' + CSS.escape(q)); return n ? { n: n.closest(WRAP) && !n.matches(WRAP) && n.closest('.prop-std') == null ? n.closest(WRAP) : n, id: q } : null; };
   const live = (key) => find(map[X.mean[key] ?? key]);
   const rows0 = doc.rows.filter((r) => r.kind !== 'sec');
@@ -121,7 +122,7 @@ export function dstdApply(panel, block) {
   ASM.setLabels(LBL, st.lang);
   const G = {};
   panel.querySelectorAll('.prop-section[data-sec]').forEach((sec) => { const K = DOC_OF[sec.dataset.sec] || sec.dataset.sec; (G[K] ||= []).push(sec); });
-  for (const [K, secs] of Object.entries(G)) applyDoc(K, secs, fam, st, block, panel);
+  for (const [K, secs] of Object.entries(G)) { try { applyDoc(K, secs, fam, st, block, panel); } catch (e) { console.warn('[dstd] 절 표준 그리기 실패 — 옛 몸 그대로', K, e); } }   /* 절 하나가 깨져도 패널은 열림 */
   globalThis.refreshPanelTabs?.(panel);
 }
 dstdApply.FAMILY = FAMILY;
