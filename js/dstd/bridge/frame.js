@@ -1,6 +1,7 @@
 /* frame 묶음 다리 — 계약 v2(js/dstd/apply.js · bridge.js 머리말) · 블럭 10(42·70·71·28·74·38·39·47·48·68) · 근거 = 조사 g2~g8.json + 그 패널 코드
  * 묶음 공통 sec = 비움(블럭마다 접두어·id 다름) · byBlock 차례 = 좁은 선택자 먼저(74 → 70/71 · 39·48 → 28)
  * template·export 절 = 다리 0(계약 v2.1 F 첫 판 옛 몸) · Selection = 다리 0(판정 ① 대기 · 색 칸은 Component 탭 special 에 그대로)
+ * Appearance 모서리 줄 = 줄 통째 '.ui-appearance'(Opacity·Radius·모서리 단추·네 칸 한 덩이 · 261223 tfix) · 프레임 Layout = 패딩 제외·Clip 체크 다리(tfix appear D3)
  * 값 = 앱 id 그대로(글자 그대로 · {p} 안 씀) · 판정 c = 다리 안 놓음(rest) · 판정 대기 10 = 추천값 + exc 절 note */
 const NA = '이 블럭은 이 칸을 받지 않아요';
 const STD = ['position', 'layout', 'typography', 'fill', 'stroke', 'appearance', 'effects', 'gif', 'template', 'selection', 'export'];
@@ -14,9 +15,10 @@ const ROT_NOTE = '판정 대기 ⑩ · 추천 dim';
 /* 프레임 패널 한 벌(prop-frame.js renderPanel) — 28 · 39 · 48 */
 const FRAME_SEC = {
   position: { 'position:0-0': 'ss-pos-x', 'position:0-1': 'ss-pos-y', ...rot('ss-rotate-deg', 'ss-rotate-90', 'ss-flip-h', 'ss-flip-v') },
+  layout: { 'exclude-padding:0-0': 'ss-fullbleed-toggle', 'clip-content:0-0': 'ss-clip-toggle' },
   fill: { 'color:0-0': 'ss-bg-color', 'cvar:0-0': 'ss-fill-color-chips' },
   stroke: { 'stroke-sides': 'ss-stroke-body' },
-  appearance: { corners: 'ss-radius-num' },
+  appearance: { corners: '.ui-appearance' },
   effects: { effects: 'ss-fx-list' },
 };
 const FRAME_EXC = (has) => ({
@@ -67,7 +69,7 @@ export default {
         typography: { 'font:0-0': 'mdl-typo-font-picker', 'weight-size:0-0': 'mdl-typo-font-weight', 'weight-size:0-1': 'mdl-typo-size-number', 'text-style': 'mdl-typo-style-group', 'line-height:0-0': 'mdl-typo-lh-number', 'line-height:0-1': 'mdl-typo-ls-number', 'text-alignment:0-0': 'mdl-text-align-group' },
         fill: { 'color:0-0': 'mdl-bg-color' },
         stroke: { 'stroke-sides': 'mdl-stroke-body' },
-        appearance: { corners: 'mdl-radius-number' },
+        appearance: { corners: '.ui-appearance' },
       },
       exc: {
         ...skipBut(['position', 'layout', 'typography', 'fill', 'stroke', 'appearance', 'effects', 'template']),
@@ -83,7 +85,7 @@ export default {
         position: { 'position:0-0': 'bn2-tx', 'position:0-1': 'bn2-ty' },
         typography: { 'font:0-0': 'bn2-line-0-typo-font-picker', 'weight-size:0-0': 'bn2-line-0-typo-font-weight', 'weight-size:0-1': 'bn2-line-0-typo-size-number', 'line-height:0-1': 'bn2-line-0-typo-ls-number', 'text-alignment:0-0': 'bn2-align-group' },
         fill: { 'color:0-0': 'bn2-bg-color' },
-        appearance: { corners: 'bn2-radius-num' },
+        appearance: { corners: '.ui-appearance' },
       },
       exc: {
         ...skipBut(['position', 'layout', 'typography', 'fill', 'appearance', 'template']),
