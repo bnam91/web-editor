@@ -2,9 +2,10 @@
  * 근거 = 조사 /Users/a1/rp-serve/catalog/docs/dstd/g1~g8.json(블럭 → 절 → fields verdict a|b|c · std_missing) + 패널 코드 id(js/props/prop-*.js · _*-section.js)
  * 블럭 갈래: 14~19 = 에셋 패널 한 벌(prop-asset.js) — 14~18 은 DOM 으로 못 가름(style 크기만 다름) → 한 항목 · 19 로고 = data-preset="logo"
  *            57·58 = 목업 한 벌 · 69·69m = 벡터 한 벌(다색 = 색 줄 vb-g<k> → rest) · 67 그라데이션 · 20 원 아이콘 · 21 Iconify
- * 절 key = 앱 data-sec · size·padding = 앱 Layout 묶음 몸(LAYOUT_GROUP) — SECTIONS 에 section-size/padding 없음 → apply 별칭 전엔 안 돎(보고 줄)
+ * 절 key = 앱 data-sec(sec) · exc 열쇠 = 문서 절(size·padding → layout · apply DOC_OF)
  * 모듈 줄(stroke-sides·corners·indiv-pad·effects) 못 받음 = skip '<rid>'(apply 가 줄 통째 dim 을 안 받음 · 까닭은 note)
- * 판정 대기(현빈 답 전 · 추천값) = note 에 «판정 대기 · 추천» */
+ * 판정 대기(현빈 답 전 · 추천값) = note 에 «판정 대기 · 추천»
+ * v2.1(2차): exc size·padding → layout 한 열쇠 · template 다리 걷음 · Selection 색(판정 ① 대기) = Component 탭(special) 색 칸은 다리 안 걸고 그대로 — 이 묶음 special 에 색 칸 없음 */
 
 const WHY = {
   none: '이 블럭은 이 칸을 받지 않아요',
@@ -40,27 +41,19 @@ const ASSET_SEC = {
 };
 const ASSET_EXC = {
   position: posX({ 'rotation:0-2': WHY.flip, 'rotation:0-3': WHY.flip }),
-  size: { skip: ['indiv-pad', 'exclude-padding', 'clip-content'], dim: { 'dimensions:end': WHY.pin } },
-  padding: { skip: ['dimensions', 'indiv-pad'] },
+  layout: { skip: ['indiv-pad'], dim: { 'dimensions:end': WHY.pin } },
   fill: { dim: { 'cvar:0-0': WHY.cvar } },
 };
 
 export default {
   p: 'asset',
   blocks: ['17', '57', '67', '69', '18', '58', '69m', '19', '20', '21', '14', '15', '16'],
-  /* 묶음 공통 = 블럭 Template 절(_panel-frame.js blockTemplateSection · 모든 블럭 같은 id) */
-  sec: {
-    template: {
-      'template-name:0-0': 'blk-tpl-name',
-      folder: 'blk-tpl-folder',
-      'tags-comma:0-0': 'blk-tpl-tags',
-      'save:0-0': 'blk-tpl-save',
-    },
-  },
+  /* 묶음 공통 비움 — template·export 절 = 첫 판 옛 몸(계약 v2.1 F · 다리 안 걸림) */
+  sec: {},
   byBlock: [
     {
       sel: '.asset-block[data-preset="logo"]', blocks: ['19'], p: 'asset', sec: ASSET_SEC, exc: ASSET_EXC,
-      note: ['folder 줄 통째 = 판정 대기 ⑤ · 추천 a(blk-tpl-folder 만 · 새 폴더 칸 blk-tpl-folder-new 는 감싼 id 없어 rest)'],
+      note: ['template 절 = 첫 판 옛 몸(v2.1 F) · 옛 folder 판정 ⑤ 다리 걷음'],
     },
     {
       sel: '.asset-block', blocks: ['14', '15', '16', '17', '18'], p: 'asset', sec: ASSET_SEC, exc: ASSET_EXC,
@@ -74,7 +67,7 @@ export default {
       },
       exc: {
         position: posX(),
-        size: { skip: ['indiv-pad', 'exclude-padding', 'clip-content'], dim: { 'dimensions:0-1': WHY.mkpH, 'dimensions:end': WHY.pin } },
+        layout: { skip: ['indiv-pad', 'exclude-padding', 'clip-content'], dim: { 'dimensions:0-1': WHY.mkpH, 'dimensions:end': WHY.pin } },
         appearance: { skip: ['corners'] },
         effects: { skip: ['effects'] },
       },
@@ -88,7 +81,7 @@ export default {
       },
       exc: {
         fill: { dim: { 'cvar:0-0': WHY.cvar } },
-        size: { skip: ['indiv-pad', 'exclude-padding', 'clip-content'], dim: { 'dimensions:end': WHY.pin } },
+        layout: { skip: ['indiv-pad', 'exclude-padding', 'clip-content'], dim: { 'dimensions:end': WHY.pin } },
         appearance: { skip: ['corners'] },
       },
       note: ['Position 절 없음(늘 떠 있음 · 일부러) — 앱에 절 자체가 없어 skip 불필요'],
@@ -104,7 +97,7 @@ export default {
       exc: {
         position: posX(),
         fill: { dim: { 'cvar:0-0': WHY.cvar } },
-        size: { skip: ['indiv-pad', 'exclude-padding', 'clip-content'], dim: { 'dimensions:end': WHY.pin } },
+        layout: { skip: ['indiv-pad', 'exclude-padding', 'clip-content'], dim: { 'dimensions:end': WHY.pin } },
         stroke: { skip: ['stroke-sides'] },
         appearance: { skip: ['corners'] },
       },
@@ -120,8 +113,7 @@ export default {
       exc: {
         position: posX(),
         fill: { dim: { 'cvar:0-0': WHY.cvar } },
-        size: { skip: ['indiv-pad', 'exclude-padding', 'clip-content'], dim: { 'dimensions:0-1': WHY.oneSize, 'dimensions:end': WHY.pin } },
-        padding: { skip: ['dimensions', 'indiv-pad'], dim: { 'exclude-padding:0-0': WHY.none, 'clip-content:0-0': '내용 자르기는 Content 절(icb-clip-toggle)에 있어요' } },
+        layout: { skip: ['indiv-pad'], dim: { 'dimensions:0-1': WHY.oneSize, 'dimensions:end': WHY.pin, 'exclude-padding:0-0': WHY.none, 'clip-content:0-0': '내용 자르기는 Content 절(icb-clip-toggle)에 있어요' } },
         stroke: { skip: ['stroke-sides'] },
         appearance: { skip: ['corners'] },
       },
@@ -137,14 +129,12 @@ export default {
       exc: {
         position: posX(),
         fill: { dim: { 'cvar:0-0': WHY.cvar } },
-        size: { skip: ['indiv-pad', 'exclude-padding', 'clip-content'], dim: { 'dimensions:0-1': WHY.oneSize, 'dimensions:end': WHY.pin } },
-        padding: { skip: ['dimensions', 'indiv-pad'], dim: { 'exclude-padding:0-0': WHY.noPad, 'clip-content:0-0': WHY.none } },
-        layout: { skip: ['*'] },
+        layout: { skip: ['indiv-pad'], dim: { 'dimensions:0-1': WHY.oneSize, 'dimensions:end': WHY.pin, 'exclude-padding:0-0': WHY.noPad, 'clip-content:0-0': WHY.none } },
         effects: { skip: ['*'] },
         stroke: { skip: ['stroke-sides'] },
         appearance: { skip: ['corners'] },
       },
-      note: ['Fill = 아이콘 색(icn-color) = 판정 대기 ② · 추천 표준 Fill 색 줄 다리', 'effects·옛 layout 절 = 판정 대기 ⑥ · 추천 skip *', '선 몸 감싼 id 없음 → rest'],
+      note: ['Fill = 아이콘 색(icn-color) = 판정 대기 ② · 추천 표준 Fill 색 줄 다리', 'effects = 판정 대기 ⑥ · 추천 skip * · 옛 layout 절(흐름 정렬) = v2.1 A 로 Layout 한 절에 묶여 몸은 rest', '선 몸 감싼 id 없음 → rest'],
     },
   ],
 };
