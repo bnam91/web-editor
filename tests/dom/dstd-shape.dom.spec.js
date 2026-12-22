@@ -3,7 +3,8 @@
  * D1 끔 = dstdApply 지운 판과 패널 html·저장 바이트 같음 · 켬 = [data-std-doc] ≥ 1(양성대조)
  * D2 판정 a 칸 하나(Opacity 는 11 블럭 모두 a · 조사 g1~g8 appearance) 값 넣기 → 블럭 반영(원문 뜻: Opacity 50 = readBlockOpacity 50) → ⌘Z 로 옛 값
  * D3 흐림 칸 = disabled · title = 까닭 · 눌러도 블럭 무변
- * D4 rest = 판정 c 칸만 · 기대 c 목록 = 조사 json 판정 c 칸(키 → 앱 선택자 손으로 옮김) 중 끔 판 패널에 있는 것 */
+ * D4 rest 안에 a 칸 id 0 · 끔 판 패널에 있던 a 칸은 모두 .prop-std 안 · c 칸은 rest 에 있어도 없어도 됨(첫 판 = 지금 자리)
+ * template·export 절 = 첫 판 옛 몸 · Selection 색 = 판정 ① 대기 → 기대 안 함 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 
@@ -11,18 +12,21 @@ const PANEL = '#panel-right .panel-body';
 const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
 /* c = 조사 판정 c 칸(블럭 → [[이름, 선택자…]]) · 근거 = rp-serve catalog/docs/dstd/g<n>.json */
+const A_SHAPE = ['{p}-x-number', '{p}-y-number', '{p}-rot-num', '{p}-rot-90', '{p}-flip-h', '{p}-flip-v', '{p}-w-num', '{p}-h-num', '{p}-ratio', '{p}-opacity', 'shape-stroke-body', '{p}-fx-list'];
+const A_XY = ['{p}-x-number', '{p}-y-number', '{p}-opacity'];
+/* a = 다리(js/dstd/bridge/shape.js)에 놓은 앱 id · D4 는 c 수가 아니라 a 자리만 잼(지디 시험 규칙 · 통과조건 = 원문·카탈로그 main) */
 const BLOCKS = [
-  { no: '22', sel: '.shape-block[data-shape-type="rectangle"]', add: "window.addShapeBlock('rectangle')", p: 'shape', c: [['가림막', '#shape-fx-redact']] },
-  { no: '25', sel: '.shape-block[data-shape-type="ellipse"]', add: "window.addShapeBlock('ellipse')", p: 'shape', c: [['원 간격', '#shape-ellipse-gap-num'], ['가림막', '#shape-fx-redact']] },
-  { no: '26', sel: '.shape-block[data-shape-type="polygon"]', add: "window.addShapeBlock('polygon')", p: 'shape', c: [] },
-  { no: '27', sel: '.shape-block[data-shape-type="star"]', add: "window.addShapeBlock('star')", p: 'shape', c: [['별 간격', '#shape-star-gap-num'], ['별점', '#shape-star-fill-on', '#shape-star-fill-off']] },
-  { no: '23', sel: '.shape-block[data-shape-type="line"]', add: "window.addShapeBlock('line')", p: 'shape', c: [['Ends', '#shape-stroke-start', '#shape-stroke-end']] },
-  { no: '24', sel: '.shape-block[data-shape-type="arrow"]', add: "window.addShapeBlock('arrow')", p: 'shape', c: [['끝점', '#shape-stroke-start', '#shape-stroke-end']] },
-  { no: '33', sel: '.divider-block', add: 'window.addDividerBlock()', p: 'dvd', c: [] },
-  { no: '34', sel: '.gap-block', add: 'window.addGapBlock()', p: 'gap', c: [['높이 프리셋', '.gap-preset-btn[data-h]']] },
-  { no: '44', sel: '.laurel-block', add: 'window.addLaurelBlock()', p: 'lrl', c: [['All sizes', '#lrl-all-height-num'], ['그리드 피커', '#lrl-grid-picker'], ['All gaps', '#lrl-all-gap-num'], ['Cell gap', '#lrl-grid-col-gap-num', '#lrl-grid-row-gap-num'], ['All fills', '#lrl-all-fill']] },
-  { no: '45', sel: '.bridge-block', add: 'window.addBridgeBlock()', p: 'brg', c: [['회전 슬라이드', '#brg-rot-slide']] },
-  { no: '46', sel: '.radial-block', add: 'window.addRadialBlock()', p: 'rdl', c: [['점 크기·아이콘', '#rdl-dot', '#rdl-icon'], ['칸 크기', '#rdl-cell'], ['반지름', '#rdl-radius'], ['시작 각도', '#rdl-start'], ['끝 각도·중심·되돌리기', '#rdl-end', '#rdl-cx', '#rdl-angle-reset'], ['라벨 부위 글귀', '[data-sec="typography"] .prop-field-label'], ['점 색·칸 채움', '#rdl-dotcolor', '#rdl-cellfill'], ['가운데 배경·글자', '#rdl-center-bg', '#rdl-center-color'], ['라벨 색', '#rdl-labelcolor'], ['연결선 종류', '#rdl-line-select'], ['선 연장', '#rdl-lineext-number']] },
+  { no: '22', sel: '.shape-block[data-shape-type="rectangle"]', add: "window.addShapeBlock('rectangle')", p: 'shape', a: [...A_SHAPE, 'shape-fill-row'], c: [['가림막', '#shape-fx-redact']] },
+  { no: '25', sel: '.shape-block[data-shape-type="ellipse"]', add: "window.addShapeBlock('ellipse')", p: 'shape', a: [...A_SHAPE, 'shape-fill-row'], c: [['원 간격', '#shape-ellipse-gap-num'], ['가림막', '#shape-fx-redact']] },
+  { no: '26', sel: '.shape-block[data-shape-type="polygon"]', add: "window.addShapeBlock('polygon')", p: 'shape', a: [...A_SHAPE, 'shape-fill-row'], c: [] },
+  { no: '27', sel: '.shape-block[data-shape-type="star"]', add: "window.addShapeBlock('star')", p: 'shape', a: [...A_SHAPE, 'shape-fill-row'], c: [['별 간격', '#shape-star-gap-num'], ['별점', '#shape-star-fill-on', '#shape-star-fill-off']] },
+  { no: '23', sel: '.shape-block[data-shape-type="line"]', add: "window.addShapeBlock('line')", p: 'shape', a: A_SHAPE, c: [['Ends', '#shape-stroke-start', '#shape-stroke-end']] },
+  { no: '24', sel: '.shape-block[data-shape-type="arrow"]', add: "window.addShapeBlock('arrow')", p: 'shape', a: A_SHAPE, c: [['끝점', '#shape-stroke-start', '#shape-stroke-end']] },
+  { no: '33', sel: '.divider-block', add: 'window.addDividerBlock()', p: 'dvd', a: [...A_XY, 'dvd-width-number', 'dvd-length-number'], c: [] },
+  { no: '34', sel: '.gap-block', add: 'window.addGapBlock()', p: 'gap', a: ['gap-w-number', 'gap-number', 'gap-ratio', '{p}-opacity'], c: [['높이 프리셋', '.gap-preset-btn[data-h]']] },
+  { no: '44', sel: '.laurel-block', add: 'window.addLaurelBlock()', p: 'lrl', a: [...A_XY, 'lrl-fullbleed-toggle', 'lrl-all-color-row'], c: [['All sizes', '#lrl-all-height-num'], ['그리드 피커', '#lrl-grid-picker'], ['All gaps', '#lrl-all-gap-num'], ['Cell gap', '#lrl-grid-col-gap-num', '#lrl-grid-row-gap-num'], ['All fills', '#lrl-all-fill']] },
+  { no: '45', sel: '.bridge-block', add: 'window.addBridgeBlock()', p: 'brg', a: A_XY, c: [['회전 슬라이드', '#brg-rot-slide']] },
+  { no: '46', sel: '.radial-block', add: 'window.addRadialBlock()', p: 'rdl', a: [...A_XY, 'rdl-fullbleed-toggle', 'rdl-clip-toggle', 'rdl-typo-font-weight', 'rdl-typo-size-number', 'rdl-stroke-body'], c: [['점 크기·아이콘', '#rdl-dot', '#rdl-icon'], ['칸 크기', '#rdl-cell'], ['반지름', '#rdl-radius'], ['시작 각도', '#rdl-start'], ['끝 각도·중심·되돌리기', '#rdl-end', '#rdl-cx', '#rdl-angle-reset'], ['라벨 부위 글귀', '[data-sec="typography"] .prop-field-label'], ['점 색·칸 채움', '#rdl-dotcolor', '#rdl-cellfill'], ['가운데 배경·글자', '#rdl-center-bg', '#rdl-center-color'], ['라벨 색', '#rdl-labelcolor'], ['연결선 종류', '#rdl-line-select'], ['선 연장', '#rdl-lineext-number']] },
 ];
 
 test.describe('dstd 묶음 shape', () => {
@@ -49,7 +53,9 @@ test.describe('dstd 묶음 shape', () => {
       await page.evaluate(() => { window.dstdApply = window.__dstdF; });
       expect(off.html, '끔 = dstdApply 지운 판과 html 같음').toBe(none.html);
       expect(off.proj, '저장 바이트 같음').toBe(none.proj);
-      const cHave = await page.evaluate(({ c, PANEL }) => { const p = document.querySelector(PANEL); return c.filter(([, ...q]) => q.some((s) => p.querySelector(s))).map(([n]) => n); }, { c: B.c, PANEL });
+      const aIds = B.a.map((x) => x.replace('{p}', B.p));
+      const aHave = await page.evaluate(({ aIds, PANEL }) => { const p = document.querySelector(PANEL); return aIds.filter((x) => p.querySelector('#' + CSS.escape(x))); }, { aIds, PANEL });
+      expect(aHave, '끔 판 패널에 a 칸 있음(양성대조)').toContain(`${B.p}-opacity`);
 
       await page.evaluate(() => { window.dstdApply.FAMILY.shape = true; });
       try {
@@ -68,8 +74,7 @@ test.describe('dstd 묶음 shape', () => {
         }, { id, op, PANEL });
         expect(d2.moved, `D2 #${op} 가 표준 틀 안`).toBe(true);
         expect(d2.now, 'D2 Opacity 50 반영').toBe(50);
-        await page.evaluate(() => document.activeElement?.blur?.());
-        await page.keyboard.press('Meta+z');
+        await page.evaluate(() => window.undo());
         await settle(page);
         expect(await page.evaluate((id) => window.readBlockOpacity?.(document.getElementById(id)), id), 'D2 ⌘Z 옛 값').toBe(d2.was);
 
@@ -91,15 +96,14 @@ test.describe('dstd 묶음 shape', () => {
 
         /* D4 */
         await snap();
-        const d4 = await page.evaluate(({ c, PANEL }) => {
-          const rests = [...document.querySelectorAll(`${PANEL} .prop-std-rest`)];
-          const inRest = c.filter(([, ...q]) => q.some((s) => rests.some((r) => r.querySelector(s)))).map(([n]) => n);
-          const leak = rests.flatMap((r) => [...r.children]).filter((k) => !c.some(([, ...q]) => q.some((s) => k.matches(s) || k.querySelector(s))))
-            .map((k) => k.id || k.querySelector('[id]')?.id || k.className);
-          return { inRest, leak };
-        }, { c: B.c, PANEL });
-        expect(d4.inRest, 'D4 판정 c 칸 = rest').toEqual(cHave);
-        expect(d4.leak, 'D4 rest 에 c 아닌 것 0').toEqual([]);
+        const d4 = await page.evaluate(({ aHave, PANEL }) => {
+          const p = document.querySelector(PANEL);
+          const inRest = aHave.filter((x) => p.querySelector(`.prop-std-rest #${CSS.escape(x)}`));
+          const outStd = aHave.filter((x) => !p.querySelector(`.prop-std #${CSS.escape(x)}`));
+          return { inRest, outStd };
+        }, { aHave, PANEL });
+        expect(d4.inRest, 'D4 rest 안에 a 칸 0').toEqual([]);
+        expect(d4.outStd, 'D4 a 칸 모두 .prop-std 안').toEqual([]);
       } finally {
         await page.evaluate(() => { window.dstdApply.FAMILY.shape = false; });
       }

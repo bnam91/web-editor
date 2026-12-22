@@ -28,10 +28,9 @@ const shape = (type, fill = true) => ({ sel: `.shape-block[data-shape-type="${ty
 
 export default {
   p: 'shape',
-  /* 템플릿 = 11 블럭 모두 같은 공용 폼(_panel-frame.js blockTemplateSection · 판정 a) */
-  sec: {
-    template: { 'template-name:0-0': 'blk-tpl-name', 'folder:0-0': 'blk-tpl-folder', 'tags-comma:0-0': 'blk-tpl-tags', 'save:0-0': 'blk-tpl-save' },
-  },
+  /* template·export 절 = 첫 판 옛 몸(계약 v2.1 F) → 다리 안 걸음
+   * Selection 색 = 판정 ① 대기 · 이미 Component 탭(special) 칸이라 다리 안 걸고 그대로 둠 */
+  sec: {},
   byBlock: [
     shape('rectangle'),
     shape('ellipse'),
@@ -44,7 +43,7 @@ export default {
       exc: { position: { dim: ROT_DIM }, layout: { dim: { 'exclude-padding:0-0': NO, 'clip-content:0-0': NO } }, fill: SKIP, stroke: SKIP, effects: SKIP, typography: SKIP } },
     { sel: '.gap-block', p: 'gap',
       sec: { layout: { 'dimensions:0-0': 'gap-w-number', 'dimensions:0-1': 'gap-number', 'dimensions:end': 'gap-ratio' }, appearance: APP },
-      exc: { position: SKIP, typography: SKIP, fill: SKIP, stroke: SKIP, selection: SKIP, effects: SKIP, layoutguide: SKIP, gif: SKIP, export: SKIP,
+      exc: { position: SKIP, typography: SKIP, fill: SKIP, stroke: SKIP, selection: SKIP, effects: SKIP, layoutguide: SKIP, gif: SKIP,
         layout: { dim: { 'dimensions:0-0': '간격은 줄 폭을 따라요 — 높이만 정해요', 'dimensions:end': '간격은 줄 폭을 따라요 — 높이만 정해요', 'indiv-pad:0-0': '간격은 패딩 칸이 없어요 — 높이로 정해요', 'exclude-padding:0-0': NO, 'clip-content:0-0': NO } } } },
     { sel: '.laurel-block', p: 'lrl',
       sec: { position: XY, layout: { 'exclude-padding:0-0': 'lrl-fullbleed-toggle' }, fill: { color: 'lrl-all-color-row' }, appearance: APP },
