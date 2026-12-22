@@ -51,7 +51,7 @@ export default {
     /* 11 말풍선 — 모서리 = 말풍선 반경(산 칸) · Stroke 절 없음 */
     txt('.speech-bubble-block', { exc: { stroke: { skip: ['*'] } } }),
     /* 13 곡선 글 — Layout 절 없음(⑥) · 꾸밈·줄간격 = liner-transform 이 흐림 · 크기 = 산 칸 lnr-fontsize(txt 크기 칸은 라이너면 꺼짐 · typography_v1.13) */
-    txt('.liner-block', { sec: { typography: { ...txtSec().typography, 'weight-size:0-1': 'lnr-fontsize' } }, exc: { layout: { skip: ['*'] }, typography: { keepOld: ['line-height'] }   /* 라이너 = liner-transform 이 그린 뒤 이 줄에 자간 칸을 꽂고 제 흐림·까닭을 담 → 옛 몸 그대로(대성 261223 · D3 겹침) */ } }),
+    txt('.liner-block', { sec: { typography: { ...txtSec().typography, 'weight-size:0-1': 'lnr-fontsize' } }, exc: { layout: { skip: ['*'] }, typography: { keepOld: ['line-height', 'weight-size'] }   /* 라이너 = liner-transform 이 그린 뒤 이 줄에 자간 칸을 꽂고 제 흐림·까닭을 담 → 옛 몸 그대로(대성 261223 · D3 겹침) */ } }),
     /* 10 아이콘 텍스트 — Layout 몸 = 방향·Gap(③ c → rest) · Stroke 절 없음 */
     { sel: '.icon-text-block', p: 'txt', sec: txtSec(), exc: txtExc({ stroke: { skip: ['*'] } }) },
     /* 09 태그 묶음 — 접두어 lg · 회전 없음(⑩) · 글꼴·줄간격·정렬 = 키 없음 흐림 · 효과 몸 0(⑥) · Selection = 고른 태그 글자색(①) */
