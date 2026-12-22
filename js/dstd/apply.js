@@ -28,7 +28,7 @@ import * as M14 from '../props/_grid-picker.js';
 const APP = Object.assign({}, M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14);
 
 /* 묶음 깃발 — 꼴 = _panel-frame.js COMP_TAB_FAMILY · 켤 때는 그 묶음 다리·시험과 같은 커밋 */
-export const FAMILY = { text: false, asset: false, shape: false, frame: false, card: false, sticker: false, chart: false, misc: false };
+export const FAMILY = { text: true, asset: true, shape: true, frame: true, card: true, sticker: true, chart: true, misc: false };   /* 첫 판 켬 = 7 묶음(묶음 표적 초록 · 합본 8f435586b) · misc(72 여럿 고름 · 75 Page) = 다음 판 */
 export const FAMILY_SEL = {
   text: ['.text-block', '.icon-text-block', '.label-group-block', '.quote-block'],
   asset: ['.asset-block', '.mockup-block', '.icon-circle-block', '.icon-block', '.vector-block', '.gradient-block'],
