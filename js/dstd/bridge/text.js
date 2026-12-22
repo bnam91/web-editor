@@ -4,6 +4,9 @@
  * «판정 대기 · 추천» = 현빈 답 전 추천값(③ Gap c · ⑦ Hug c · ⑧ 면별 굵기 c · ⑨ 밑줄 c · ⑤ 폴더 = 고르기 칸) */
 const WAIT = '판정 대기 · 추천';
 const NA = '이 블럭은 이 칸을 받지 않아요';
+/* 09 글꼴·줄간격 = 앱 prop-label-group.js LG_NA.typography 가 그린 뒤 title 을 덮음 → 같은 글 · GIF 흐림은 앱 wireAnimGifBtn 몫(다리 안 걺)
+ * Selection(판정 ① 대기 · 현빈 답 전) = 이미 Component 탭 색 칸 → 다리 0 · 절 통째 skip(옛 몸 그대로) · template·export = 첫 판 옛 몸(다리 0) */
+const LG_TYPO = '태그 글꼴은 크기·굵기만 저장돼요';
 
 const txtSec = (o = {}) => ({
   position: {
@@ -39,7 +42,6 @@ export default {
   blocks: ['01', '09', '10', '02', '11', '03', '12', '04', '13', '05', '06', '07', '08'],
   sec: {
     gif: { 'create-gif:0-0': 'open-anim-btn' },
-    template: { 'template-name:0-0': 'blk-tpl-name', 'folder:0-0': 'blk-tpl-folder', 'tags-comma:0-0': 'blk-tpl-tags', 'save:0-0': 'blk-tpl-save' },
   },
   byBlock: [
     /* 08 빈 글 = 보통 글 + data-blank — 04 와 같은 길 · 좁은 선택자라 맨 앞 */
@@ -58,17 +60,15 @@ export default {
         layout: { 'dimensions:0-0': '{p}-width-number', 'dimensions:0-1': '{p}-height-number' },
         typography: { 'font:0-0': '{p}-font-picker', 'weight-size:0-0': '{p}-font-weight', 'weight-size:0-1': '{p}-size-number', 'text-style': '{p}-style-group', 'line-height:0-0': '{p}-lh-number', 'line-height:0-1': '{p}-ls-col' },
         fill: { 'color:0-0': 'lg-fill-hex' },
-        selection: { 'text-color:0-0': 'lg-item-color-hex' },
         stroke: { 'stroke-sides': 'lg-stroke-controls' },
         appearance: { corners: 'lg-item-corners' },
       },
       exc: {
         position: { dim: { 'rotation:0-0': '태그 묶음은 회전·반전이 없어요', 'rotation:0-1': '태그 묶음은 회전·반전이 없어요', 'rotation:0-2': '태그 묶음은 회전·반전이 없어요', 'rotation:0-3': '태그 묶음은 회전·반전이 없어요' } },
         layout: { dim: { 'dimensions:0-1': '태그 묶음 높이 = 내용(Hug)', 'exclude-padding:0-0': NA, 'clip-content:0-0': NA } },
-        typography: { dim: { 'font:0-0': '태그 묶음은 크기·굵기만 저장해요', 'line-height:0-0': '태그 묶음은 크기·굵기만 저장해요', 'line-height:0-1': '태그 묶음은 크기·굵기만 저장해요', 'text-alignment:0-0': '태그 묶음은 크기·굵기만 저장해요' } },
-        selection: { skip: ['accent', 'secondary'] },
+        typography: { dim: { 'font:0-0': LG_TYPO, 'line-height:0-0': LG_TYPO, 'line-height:0-1': LG_TYPO, 'text-alignment:0-0': '태그 묶음은 크기·굵기만 저장해요' } },
+        selection: { skip: ['*'] },
         effects: { skip: ['*'] },
-        gif: { dim: { 'create-gif:0-0': '태그 묶음은 아직 GIF 를 못 만들어요' } },
       },
     },
     /* 12 인용구 — 접두어 qt(글 = qt-typo · 글자색 = qt-textcol) · 회전 없음(⑩) · 모서리 없음 · Effects·GIF 절 없음(⑥) */
