@@ -12,7 +12,8 @@ const where = (page, id) => page.evaluate((id) => { const e = document.querySele
   const s = e.closest('.prop-section[data-sec]'); return { sec: s?.dataset.sec ?? null, state: s?.dataset.secState ?? null, vis: !!s?.getClientRects().length }; }, id);
 
 for (const [name, add, cls, id, sec, tab] of [
-  ['① 09 label-group 전체 높이', 'addLabelGroupBlock()', 'label-group-block', 'lg-all-height-number', 'size', 'design'],
+  ['① 09 label-group 전체 높이', 'addLabelGroupBlock()', 'label-group-block', 'lg-all-height-number', 'layout', 'design'],   /* ★기대 바뀜(dstd 켬 · size 절 = Layout 한 절로 합침) */
+ 
   ['③ 47 banner02 좌우 바꾸기', 'addBanner02Block()', 'banner02-block', 'bn2-swap', 'special', 'component'],
 ]) {
   test(`T ${name} — #${id} = ${tab === 'design' ? 'Design' : 'Component'} ${sec} 절`, async ({ page }) => {

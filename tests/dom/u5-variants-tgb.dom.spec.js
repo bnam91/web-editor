@@ -132,7 +132,8 @@ test('L 월계관 — 패딩 제외 줄 없음 · 있음', async ({ page }) => {
   expect(await page.evaluate((id) => JSON.parse(document.getElementById(id).dataset.cells || '[]')[0]?.gap, id)).toBe(40);
   // L2 있음 — 켜진 블럭은 늘 보인다
   await page.evaluate((id) => { window.effectiveSectionPadX = window.__u5PadX; const b = document.getElementById(id); b.dataset.fullBleed = 'true'; window.showLaurelProperties(b); }, id);
-  expect(await page.locator('#panel-right .prop-section[data-sec="padding"] #lrl-fullbleed-toggle').count(), 'L2: Padding 절 안에 토글').toBe(1);
+  expect(await page.locator('#panel-right .prop-section[data-sec="layout"] #lrl-fullbleed-toggle').count(), 'L2: Layout 절(padding 합침) 안에 토글')   /* ★기대 바뀜(dstd 켬 · padding 절 = Layout 한 절로 합침) */
+ .toBe(1);
   expect(await put(page, '#lrl-fullbleed-toggle'), 'L2: 토글 끄기').toBe(true);
   expect(await ds(page, id, 'fullBleed'), 'L2: fullBleed 지움').toBeNull();
   expect(errs).toEqual([]);

@@ -37,7 +37,8 @@ const OLD = '<div class="text-block" id="tbOld" data-type="label" style="padding
 
 test('G1 태그 고름 — Padding 가로 칸 보임 · 태그 좌우 = Component(kind) 칸', async ({ page }) => {
   const { errs } = await scene(page);
-  expect(await where(page, 'txt-ph-number'), '★태그인데 Design Padding 가로 칸(블럭 바깥)이 안 보인다(옛 A8 숨김)').toEqual({ sec: 'padding', shown: true });
+  expect(await where(page, 'txt-ph-number'), '★태그인데 Design Padding 가로 칸(블럭 바깥)이 안 보인다(옛 A8 숨김)').toEqual({ sec: 'layout', shown: true });   /* ★기대 바뀜(dstd 켬 · padding 절 = Layout 한 절로 합침 · 보임 그대로 잼) */
+ 
   await showComp(page, '#txt-label-padx-number', { what: '태그 좌우(kind 띠 · ad894f04b)' });   // ★기대 바뀜(차례 5) — kind 칸 = Design 숨음 + Component 보이고 눌림
   expect(await where(page, 'txt-label-padx-number'), '★태그 좌우(알약 안쪽) = Component 태그 전용 칸(kind 절)이 아니다').toEqual({ sec: 'kind', shown: true });
   expect(await page.evaluate(() => document.querySelectorAll('#panel-right .prop-section[data-sec="padding"] #txt-label-padx-number').length), '★Padding 절에 태그 좌우가 남음').toBe(0);

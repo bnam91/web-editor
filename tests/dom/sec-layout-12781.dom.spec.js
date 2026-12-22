@@ -71,7 +71,8 @@ test('E3 [지킴] 옮긴 아래 칸 · 좌우 칸 = 옛 배선', async ({ page }
 test('E4 Dimensions 끝 = 📌(sec-pin-btn · 현빈 12942 · 12198 layout_v1.18) · 섹션 Content 절 0(12939)', async ({ page }) => {
   const errs = await scene(page);
   const r = await page.evaluate(() => { const row = document.getElementById('sec-height-value').closest('.ui-s2-main');
-    return { end: [...row.querySelectorAll(':scope > button')].map((b) => b.id), ratio: !!document.getElementById('sec-ratio'), hidRow: !!document.getElementById('sec-pin-hidden-row')?.closest('.prop-section[data-sec="size"]'),
+    return { end: [...row.querySelectorAll(':scope > button')].map((b) => b.id), ratio: !!document.getElementById('sec-ratio'), hidRow: !!document.getElementById('sec-pin-hidden-row')?.closest('.prop-section:is([data-sec="size"],[data-sec="layout"])'),   /* ★기대 바뀜(dstd 켬 · size 절 = Layout 한 절로 합침) */
+     
       comp: [...document.querySelectorAll('#panel-right .prop-section[data-sec="content"], #panel-right .prop-section[data-sec="kind"]')].length,
       tab: (() => { const b = document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="component"]'); return b ? { dis: b.disabled, why: b.title } : null; })() }; });
   expect([r.end, r.ratio], '★Dimensions 끝 = 📌 하나(사슬 없음)').toEqual([['sec-pin-btn'], false]);
@@ -92,7 +93,8 @@ test('E5 Layout 머리 엔드슬롯 = 슬라이드 모드 · 접기', async ({ p
 test('E6 [지킴] Clip content 그대로 · 패딩 제외 0', async ({ page }) => {
   const errs = await scene(page);
   const r = await page.evaluate(() => ({ clip: document.getElementById('sec-clip-content')?.closest('.prop-section[data-sec]')?.dataset.sec ?? null, fb: document.querySelectorAll('#panel-right [id$="-fullbleed-toggle"]').length }));
-  expect(r).toEqual({ clip: 'padding', fb: 0 });
+  expect(r).toEqual({ clip: 'layout', fb: 0 });   /* ★기대 바뀜(dstd 켬 · padding 절 = Layout 한 절로 합침) */
+ 
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 

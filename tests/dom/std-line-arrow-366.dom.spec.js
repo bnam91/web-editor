@@ -10,7 +10,7 @@ const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() 
 async function panel(page, type) {
   return page.evaluate(async (type) => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
     const s = await window.addSection(); window.selectSection(s); window.addShapeBlock(type); const b = [...document.querySelectorAll('#canvas .shape-block')].pop(); window.deselectAll(); window.selectBlock?.(b.id); window.showShapeProperties(b);
-    const f = (sel) => document.querySelector(`#panel-right ${sel} > .prop-sec-head > .ui-fold`); const lab = (id) => document.getElementById(id)?.closest('.ui-s2-cell')?.querySelector(':scope > span')?.textContent ?? null;
+    const f = (sel) => document.querySelector(`#panel-right ${sel} > .prop-sec-head > .ui-fold`); const lab = (id) => { const e = document.getElementById(id), r = e?.closest('.lrow[data-rid]'); if (!r) return e?.closest('.ui-s2-cell')?.querySelector(':scope > span')?.textContent ?? null; return id === 'shape-w-num' ? (r.querySelector('.toplab .labtxt')?.textContent.trim() ?? '') : (e.closest('.slot')?.querySelector('.labtxt')?.textContent.trim() ?? ''); };   /* ★기대 바뀜(dstd 켬 · section-layout@main dimensions 줄 위 라벨 @lbl-dimensions · H 칸 제 라벨 0) */
     return { pos: f('.prop-section[data-sec="position"]')?.getAttribute('aria-expanded') ?? null, lay: f('.prop-sec-group')?.getAttribute('aria-expanded') ?? null, w: lab('shape-w-num'), h: lab('shape-h-num') }; }, type);
 }
 
