@@ -1,0 +1,127 @@
+/* slide-insta-preset-red-b — 0.9.16 32행 SLIDE-BLOCK-PRESET-INSTA-01 빨(현빈 GO · 지디 261223 · 탑-b · imac-탑-b-빨 · 앱 0 · 바탕 rc-6 c65dc8d3b)
+ *   원문 D «슬라이드 블럭에 인스타 프리셋» · G «4:5 · 계정머리·하트 흉내 · 넘김 = 슬라이드블럭 gif · 이번엔 인스타 프리셋만(프레임 안 에셋·텍스트·새그리드 로우 + 하트·저장 아이콘·특수기능 버튼)»
+ * ★설계 안 받음(시험 손 ≠ 짓는 손) — 원문 겉 행동만 · 이름을 박지 않는다:
+ *   입구 = 보이는 글 /인스타|insta/ 고르기(컴포넌트 추가 메뉴 항목 → 없으면 슬라이드 블럭 오른 패널의 단추·고르개) · 진짜 클릭
+ *   아이콘 = 그 요소·조상의 이름 글(data-icon-name · data-layer-name · aria-label · title · alt)에 /heart|하트|like|좋아요/ · /bookmark|save|저장|북마크/
+ *   새 그리드 = 칸 안 [data-grid-cell] 칸들(새 그리드 칸 표 · 바탕부터 있는 것)
+ * I1 입구 진짜 클릭 = 슬라이드 블럭(프레임 칸 · 칸 2 이상 = 넘길 것) · 오류 0
+ * I2 4:5 — 칸(카드) 폭:높이 = 4:5(±1%) · 한 장씩 보임(첫 칸 폭 = 블럭 폭 ±1px)
+ * I3 칸마다(프레임 안): 계정머리 글(에셋 위) · 에셋(그림) · 새 그리드 로우(에셋 아래 · 칸 3 이상 = 하트·저장·특수기능 버튼) · 하트·저장 아이콘 이름
+ * I4 넘김 = 슬라이드 블럭 GIF — 효과 = 한 장씩 넘김 갈래(가로 넘김·제자리·가운데 · 흐름 아님) · slidePlan 이 칸 수대로 그림 계획(길이 > 0)
+ * 관리자 켬(_ng-admin.js · 슬라이드 입구가 관리자에게만) · ⌘ 키 0 · 고정 대기 0 */
+const { test, expect } = require('@playwright/test');
+require('./_ng-admin.js');
+const { bootApp } = require('./_root-harness.js');
+
+const ENTRY_RE = /인스타|insta/i;
+const HEART_RE = /heart|하트|like|좋아요/i;
+const SAVE_RE = /bookmark|save|저장|북마크/i;
+const STEP_FX = ['slide-swipe', 'slide-fade', 'slide-cut', 'slide-center', 'slide-trail'];   // 한 장씩 넘김 갈래(slide-motion _stepping 의 가로·제자리) — 흐름(flow)·세로·여러 줄 아님
+const RATIO = 4 / 5, RATIO_TOL = 0.01;   // 4:5 = 0.8 · 1% = 정수 px 반올림 품(카드 수백 px 에서 1~3px)
+const PX = 1;   // 한 장 폭 = 블럭 폭 — 경계선·반올림 1px
+
+const raf2 = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+async function scene(page) {
+  await page.setViewportSize({ width: 1500, height: 1100 });
+  const errs = await bootApp(page);
+  await page.evaluate(async () => {
+    window.applyZoom?.(100);
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+    await window.addSection();
+    window.selectSection(c.querySelector('.section-block'));
+  });
+  return errs;
+}
+const visBtn = (page, scope, re) => page.evaluate(({ scope, src }) => {
+  const re = new RegExp(src, 'i'), vis = (e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+  const root = document.querySelector(scope); if (!root) return null;
+  for (const e of root.querySelectorAll('button, [role="button"], [role="menuitem"], .fp-menu-item, li, a')) {
+    if (vis(e) && !e.disabled && re.test((e.textContent || '') + ' ' + (e.title || '') + ' ' + (e.getAttribute('aria-label') || ''))) { e.dataset.instaProbe = '1'; return (e.textContent || '').trim().slice(0, 40); }
+  }
+  for (const s of root.querySelectorAll('select')) {
+    const o = [...s.options].find((x) => re.test(x.textContent || ''));
+    if (o && vis(s)) { s.dataset.instaProbe = 'sel'; return { select: o.value }; }
+  }
+  return null;
+}, { scope, src: re.source });
+/* 입구 — 컴포넌트 추가 메뉴 → 없으면 Slides 추가 뒤 오른 패널. 길 기록 */
+async function makeInsta(page) {
+  const trail = [];
+  const before = await page.evaluate(() => document.querySelectorAll('#canvas .slide-block').length);
+  await page.click('#fp-component-dropdown .fp-dropdown-trigger'); await raf2(page);
+  let hit = await visBtn(page, '#fp-component-dropdown', ENTRY_RE);
+  if (hit) { trail.push('menu:' + hit); await page.click('[data-insta-probe="1"]'); }
+  else {
+    trail.push('menu:없음');
+    const slides = page.locator('#fp-add-slide');
+    await expect(slides, '[전제] 추가 메뉴 Slides(관리자) 보임').toBeVisible();
+    await slides.click(); await raf2(page);
+    await expect.poll(() => page.evaluate(() => document.querySelectorAll('#canvas .slide-block').length), { message: '[전제] Slides 추가 = 슬라이드 블럭 +1' }).toBe(before + 1);
+    hit = await visBtn(page, '#panel-right', ENTRY_RE);
+    trail.push('panel:' + JSON.stringify(hit));
+    expect(hit, `★인스타 프리셋 입구 없음(추가 메뉴·슬라이드 패널 · 길 ${trail.join(' → ')})`).not.toBeNull();
+    if (hit.select !== undefined) await page.locator('[data-insta-probe="sel"]').selectOption(hit.select);
+    else await page.click('#panel-right [data-insta-probe="1"]');
+  }
+  await raf2(page);
+  await expect.poll(() => page.evaluate(() => document.querySelectorAll('#canvas .slide-block').length), { message: '★인스타 고름 = 슬라이드 블럭 있음' }).toBeGreaterThanOrEqual(before + 1);   // 메뉴 길 = 새 블럭 · 패널 길 = Slides 로 이미 +1
+  const id = await page.evaluate(() => [...document.querySelectorAll('#canvas .slide-block')].pop()?.id || null);
+  return { id, trail };
+}
+const look = (page, id) => page.evaluate(({ id, H, S }) => {
+  const b = document.getElementById(id); if (!b) return null;
+  const heart = new RegExp(H, 'i'), save = new RegExp(S, 'i');
+  const names = (e) => { const out = []; for (let x = e; x && x !== b; x = x.parentElement) for (const a of ['data-icon-name', 'data-layer-name', 'aria-label', 'title', 'alt']) { const v = x.getAttribute?.(a); if (v) out.push(v); } return out.join(' '); };
+  const cells = [...b.querySelectorAll('.sld-track > *')].filter((c) => c.getClientRects().length || c.classList.contains('frame-block'));
+  const R = (e) => e.getBoundingClientRect(), br = R(b);
+  return { frame: b.dataset.cellMode === 'frame', fx: b.dataset.animFx || null, blockW: br.width, n: cells.length,
+    cells: cells.map((c) => {
+      const cr = R(c), asset = c.querySelector('.asset-block'), ar = asset ? R(asset) : null;
+      const texts = [...c.querySelectorAll('.text-block')].map((t) => R(t));
+      const gcells = [...c.querySelectorAll('[data-grid-cell]')], gr = gcells.length ? gcells.map(R) : [];
+      const icons = [...c.querySelectorAll('*')].map(names).filter(Boolean);
+      return { w: cr.width, h: cr.height, asset: !!asset, headAbove: !!ar && texts.some((t) => t.bottom <= ar.top + 1),
+        gridCells: gcells.length, gridBelow: !!ar && gr.length > 0 && Math.min(...gr.map((g) => g.top)) >= ar.bottom - 1,
+        heart: icons.some((t) => heart.test(t)), save: icons.some((t) => save.test(t)) };
+    }) };
+}, { id, H: HEART_RE.source, S: SAVE_RE.source });
+
+test('I1 인스타 프리셋 입구 진짜 클릭 = 슬라이드 블럭(프레임 칸 · 칸 2 이상)', async ({ page }) => {
+  const errs = await scene(page);
+  const { id, trail } = await makeInsta(page);
+  const L = await look(page, id); console.log('#insta I1', JSON.stringify({ trail, L }));
+  expect({ block: !!L, frame: L && L.frame, many: !!L && L.n >= 2 }, `★슬라이드 블럭 · 프레임 칸 · 넘길 칸 2 이상 ${JSON.stringify({ trail, n: L && L.n })}`).toEqual({ block: true, frame: true, many: true });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('I2 4:5 — 칸 폭:높이 = 4:5(±1%) · 한 장씩(첫 칸 폭 = 블럭 폭 ±1px)', async ({ page }) => {
+  const errs = await scene(page);
+  const { id } = await makeInsta(page);
+  const L = await look(page, id);
+  expect(L && L.n > 0, '[전제] 칸 있음').toBe(true);
+  const r = L.cells.map((c) => +(c.w / c.h).toFixed(3));
+  expect(r.every((x) => Math.abs(x - RATIO) <= RATIO * RATIO_TOL), `★칸 비율 4:5 아님 ${JSON.stringify(r)}`).toBe(true);
+  expect(Math.abs(L.cells[0].w - L.blockW), `★한 장씩 아님(첫 칸 ${L.cells[0].w} · 블럭 ${L.blockW})`).toBeLessThanOrEqual(PX);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('I3 칸마다 — 계정머리 글(에셋 위) · 에셋 · 새 그리드 로우(에셋 아래 · 칸 3+) · 하트·저장 아이콘', async ({ page }) => {
+  const errs = await scene(page);
+  const { id } = await makeInsta(page);
+  const L = await look(page, id);
+  expect(L && L.n > 0, '[전제] 칸 있음').toBe(true);
+  const got = L.cells.map((c) => ({ asset: c.asset, head: c.headAbove, row: c.gridCells >= 3 && c.gridBelow, heart: c.heart, save: c.save }));
+  expect(got, `★칸 안 꼴 ${JSON.stringify(L.cells)}`).toEqual(L.cells.map(() => ({ asset: true, head: true, row: true, heart: true, save: true })));
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('I4 넘김 = 슬라이드 블럭 GIF — 한 장씩 넘김 효과 · GIF 계획(칸 수 · 길이 > 0)', async ({ page }) => {
+  const errs = await scene(page);
+  const { id } = await makeInsta(page);
+  const L = await look(page, id);
+  expect(L, '[전제] 블럭').not.toBeNull();
+  expect(STEP_FX.includes(L.fx), `★넘김 효과 아님(${L.fx})`).toBe(true);
+  const plan = await page.evaluate((id) => { const p = window.slidePlan?.(document.getElementById(id)); return p ? { ms: p.duration, fx: p.fx } : null; }, id);
+  expect({ plan: !!plan && plan.ms > 0, fx: plan && plan.fx }, `★GIF 계획 ${JSON.stringify(plan)}`).toEqual({ plan: true, fx: L.fx });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
