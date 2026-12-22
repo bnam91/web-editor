@@ -3363,7 +3363,18 @@ function makeGridBlock(opts = {}, drops = []) {
   return { row, block };
 }
 
+/* 0916(현빈 · 지디 261222) — 옛 그리드 «새로 만드는» 유일한 문 = 기본 막음 + 허락 명부. 화면 범위 문 · 보안 문 아님(13579 꼴).
+   명부(opts.via) = infographic(grid-infographic.js) · mcp(main.js 다리) · script(goditor_runner) — 그 밖 직접 부름(툴바·콘솔)은 관리자만.
+   새 사람 입구는 명부에 안 넣는 한 막힌다(그게 이 꼴의 뜻) · 있는 옛 그리드 열기·고치기·복사·붙여넣기·변환은 이 문을 안 지난다. */
+const GRID_ADD_VIA = ['infographic', 'mcp', 'script'];
 function addGridBlock(opts = {}) {
+  const { via, ...rest } = opts || {};
+  opts = rest;
+  if (!GRID_ADD_VIA.includes(via) && !window.animGifVisible?.(true, window.__admin?.state?.() ?? null)) {
+    const message = 'The old grid is admin-only — press D for the new grid.';
+    window.showToast?.(message);
+    return { ok: false, code: 'ADMIN_ONLY', message };
+  }
   /* ★자원 가드는 «만드는 문»에도 건다 (2026-09-24 T-170).
    *   ⛔고치는 문 넷만 막으면 `add_grid_block` 으로 20만 자를 «처음부터» 심을 수 있다 —
    *     그 프로젝트는 무거워져 결국 사람 쪽으로 온다(이 카드가 「사람 쪽으로 온다」고 적은 자리).

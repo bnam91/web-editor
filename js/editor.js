@@ -3779,11 +3779,11 @@ document.addEventListener('keydown', e => {
        그 밖은 penEditFromContext 가 false → 아래 에셋 메뉴 그대로. 그리드 우선(T/G/K)과 같은 «문맥 먼저» 꼴 · 설정에서 addAsset 을 바꿔도 펜 A 는 A. */
     if (e.code === 'KeyA' && !e.altKey && !e.isComposing && window.penEditFromContext?.()) { e.preventDefault(); return; }
     if (_isAddAsset) { e.preventDefault(); window.toggleFpDropdown?.('fp-asset-dropdown'); return; }
-    /* ★T307(현빈 261109) — 맨 D = 그리드 · 맨 F = 프레임. 하드코딩(K 선례 · 설정 레지스트리 밖). 가드는 T 와 같은 것(편집 중·입력칸·⌘^⇧ 위에서 빠짐).
+    /* ★T307(현빈 261109) — 맨 D = 그리드(0916 부터 새 그리드) · 맨 F = 프레임. 하드코딩(K 선례 · 설정 레지스트리 밖). 가드는 T 와 같은 것(편집 중·입력칸·⌘^⇧ 위에서 빠짐).
        ⌥D(우정렬)는 위에서 먼저 return · 여기 !altKey 는 그 순서에 기대지 않으려는 것. _isAdd* «다음»이라 사용자가 T/G/A 를 D/F 로 바꿔 두면 그쪽이 이긴다. */
     if (!e.altKey && !e.isComposing && (e.code === 'KeyD' || e.code === 'KeyF')) {
       e.preventDefault();
-      if (e.code === 'KeyD') window.addGridBlock?.(); else window.addFrameBlock?.();
+      if (e.code === 'KeyD') window.addFrameGrid?.(); else window.addFrameBlock?.();   // 0916(현빈 · 지디 261222) — D = 새 그리드(툴바 «그리드(새)» 와 같은 함수 · 누구나)
       return;
     }
     // ★아이콘 새 줄(K) — 그리드 전용, 하드코딩(설정 리매핑 레지스트리는 이번 범위 밖).
@@ -5680,6 +5680,14 @@ function toggleFpDropdown(id) {
 if (typeof window !== 'undefined') {
   const _ngGate = () => { const it = document.getElementById('fp-newgrid-btn'); if (it) it.style.display = (window.frameGridEntryOk?.() ?? true) ? '' : 'none'; };   // frame-grid.js 가 아직 안 올라왔으면 = 입구 술어 몸(늘 참)
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _ngGate); else _ngGate();
+}
+/* 0916(현빈 · 지디 261222) — 옛 그리드 «새로 넣기» 툴바 단추 = 관리자만(쿠폰 입구와 같은 문) · 있는 옛 그리드 열기·고치기·저장은 누구나 그대로.
+   다시 재는 때 = 로드 · 앱 관리자 IPC 도착(feature-flags 캐시가 그 뒤에 참) · admin:state(로그인·로그아웃) */
+if (typeof window !== 'undefined') {
+  const _oldGridGate = () => _applyAdminEntryGate('fp-grid-btn', true);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _oldGridGate); else _oldGridGate();
+  window.addEventListener('admin:state', () => _applyAdminEntryGate('fp-grid-btn', false));
+  Promise.resolve(window.electronAPI?.isAdmin?.()).then(() => _applyAdminEntryGate('fp-grid-btn', false), () => {});
 }
 function _applyAdminEntryGate(id, pull) {
   const it = document.getElementById(id);
