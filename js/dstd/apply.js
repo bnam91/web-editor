@@ -7,6 +7,7 @@ import LABELS from './labels.js';
 import * as AX from './atomsx/index.js';
 import BRIDGE from './bridge.js';
 import EXC from './exceptions.js';
+import { redrawFor } from './redraw.js';
 import { propPanel } from '../globals.js';
 /* APP = 카탈로그 embed.js APP_MODS 와 같은 목록(앱 안 경로) */
 import * as M1 from '../props/_helpers.js';
@@ -27,8 +28,17 @@ import * as M14 from '../props/_grid-picker.js';
 const APP = Object.assign({}, M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14);
 
 /* 묶음 깃발 — 꼴 = _panel-frame.js COMP_TAB_FAMILY · 켤 때는 그 묶음 다리·시험과 같은 커밋 */
-export const FAMILY = { text: false };
-export const FAMILY_SEL = { text: ['.text-block'] };
+export const FAMILY = { text: false, asset: false, shape: false, frame: false, card: false, sticker: false, chart: false, misc: false };
+export const FAMILY_SEL = {
+  text: ['.text-block', '.icon-text-block', '.label-group-block', '.quote-block'],
+  asset: ['.asset-block', '.mockup-block', '.icon-circle-block', '.icon-block', '.vector-block', '.gradient-block'],
+  shape: ['.shape-block', '.divider-block', '.gap-block', '.laurel-block', '.radial-block', '.bridge-block'],
+  frame: ['.frame-block', '.section-block', '.banner02-block', '.slide-block', '.zoom-block', '.modal-block'],
+  card: ['.infocard-block', '.innercard-block', '.canvas-block', '.cert-block', '.coupon-block', '.comparison-block', '.qa-block', '.step-block', '.chat-block'],
+  sticker: ['.sticker-block', '.annotation-block'],
+  chart: ['.graph-block', '.grid-block', '.table-block'],
+  misc: [],
+};
 
 const famOf = (block) => Object.keys(FAMILY).find((f) => FAMILY[f] && FAMILY_SEL[f].some((q) => block?.matches?.(q)));
 const SEC_DOC = (k) => SECTIONS[`section-${k}@main`];
@@ -92,13 +102,13 @@ export function dstdApply(panel, block) {
 dstdApply.FAMILY = FAMILY;
 globalThis.dstdApply = dstdApply;
 
-/* 톱니 panelLabelStyle 바뀜 → 열린 dstd 패널만 다시 그림 · 입구 = panel-dispatch.js openPanelForBlock(고른 블럭) */
+/* 톱니 panelLabelStyle 바뀜 → 열린 dstd 패널만 다시 그림 · 입구 = redraw.js 표 → 없으면 panel-dispatch.js openPanelForBlock(고른 블럭) */
 let lastStyle = JSON.stringify(labelStyle());
 globalThis.addEventListener?.('settings:changed', () => {
   const now = JSON.stringify(labelStyle());
   if (now === lastStyle) return;
   lastStyle = now;
   if (!propPanel?.querySelector('[data-std-doc]')) return;
-  const b = [...document.querySelectorAll('#canvas .selected')].find((e) => globalThis.hasPanelForBlock?.(e));
-  if (b) globalThis.openPanelForBlock?.(b);
+  const b = [...document.querySelectorAll('#canvas .selected')].find((e) => redrawFor(e) || globalThis.hasPanelForBlock?.(e));
+  if (b) (redrawFor(b) || (() => globalThis.openPanelForBlock?.(b)))();
 });
