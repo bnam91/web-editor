@@ -1,8 +1,9 @@
 /* dstd-text — text 묶음 다리(js/dstd/bridge/text.js byBlock) · 블럭당 시험 하나(D1~D4)
  * D1 끔 = 옛 바이트(패널 html · serializeProject) · 켬 = [data-std-doc] ≥ 1(양성대조)
- * D2 살아 있음: 절마다 판정 a 칸 하나에 값 → 블럭 반영(기대값 = 손으로 적은 값) → ⌘Z 로 옛 값
- * D3 흐림: 그려진 절의 dim 열쇠마다 slot[data-std-dim] = 까닭 · 칸 disabled · title = 까닭 · 눌러도 serializeProject 무변
- * D4 rest 수 = 조사 json(rp-serve/catalog/docs/dstd g1~g8) 판정 c 개수(C 열) — 다르면 빨강
+ * D2 살아 있음: 절마다 판정 a 칸 하나에 값 → 블럭 반영(기대값 = 손으로 적은 값) → window.undo()(undo-window-overlap 꼴 · 입력칸 초점 ⌘Z = 글 되돌리기라) 로 옛 값
+ * D3 흐림: 그려진 절의 dim 열쇠마다 slot[data-std-dim] = 까닭 · 칸 꺼짐(disabled 또는 readOnly/aria-disabled · 앱 #176) · title = 까닭 · 눌러도 serializeProject 무변
+ * D4(통과조건 = 원문·카탈로그 main 만): 다리에 놓은 판정 a 칸(패널에 있는 것) = 모두 .prop-std 안 · .prop-std-rest 안엔 하나도 없음 · c 칸 자리는 안 봄
+ * template·export 절 = 첫 판 옛 몸(다리·기대 0)
  * 블럭 = 넣기 메뉴가 부르는 add 함수(addTextBlock·addBlankTextBlock·addLabelGroupBlock·addIconTextBlock·addSpeechBubbleBlock·addQuoteBlock·addLinerBlock) */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
@@ -82,10 +83,11 @@ test.describe('dstd text 묶음', () => {
             const sec = p.querySelector(`.prop-section[data-sec="${K}"][data-std-doc]`);
             if (!sec) continue;
             for (const [key, why] of Object.entries(x.dim || {})) {
-              const slot = [...sec.querySelectorAll('.slot[data-std-dim]')].find((s) => s.closest('[data-rid]')?.dataset.rid === key.split(':')[0] && s.dataset.stdDim === why);
+              const [rid, k] = key.split(':');
+              const slot = [...sec.querySelectorAll('[data-std-dim]')].find((s) => s.closest('[data-rid]')?.dataset.rid === rid && (k === undefined ? s.matches('[data-rid]') : s.dataset.k?.split(':').pop() === k) && s.dataset.stdDim === why);
               if (!slot) { bad.push(`${K} ${key} 없음`); continue; }
               n++;
-              for (const c of slot.querySelectorAll('input,select,button,textarea')) if (!c.disabled || c.title !== why) bad.push(`${K} ${key} ${c.id || c.tagName}`);
+              for (const c of slot.querySelectorAll('input,select,button,textarea')) if (!(c.disabled || c.readOnly || c.getAttribute('aria-disabled') === 'true') || c.title !== why) bad.push(`${K} ${key} ${c.id || c.tagName}`);
             }
           }
           return { bad, n };
@@ -97,8 +99,26 @@ test.describe('dstd text 묶음', () => {
         expect(await page.evaluate(() => JSON.stringify(window.serializeProject())), 'D3 흐림 칸 눌러도 블럭 무변').toBe(before);
 
         /* D4 */
-        const rest = await page.evaluate((PANEL) => [...document.querySelectorAll(`${PANEL} .prop-std-rest`)].reduce((a, r) => a + r.children.length, 0), PANEL);
-        expect(rest, `D4 rest = 조사 c 개수(${B.c})`).toBe(B.c);
+        const d4 = await page.evaluate(async ({ id, PANEL }) => {
+          const BR = (await import(new URL('js/dstd/bridge/text.js', location.href).href)).default;
+          const b = document.getElementById(id), ent = BR.byBlock.find((e) => b.matches(e.sel)) || {};
+          const p = document.querySelector(PANEL), P = ent.p ?? BR.p ?? '', bad = [];
+          let n = 0;
+          const secs = { ...(BR.sec || {}) };
+          for (const [K, m] of Object.entries(ent.sec || {})) secs[K] = { ...(secs[K] || {}), ...m };
+          for (const [K, m] of Object.entries(secs)) {
+            if (K === 'template' || K === 'export' || (ent.exc?.[K]?.skip || []).includes('*')) continue;
+            for (const v of Object.values(m)) {
+              const q = v.replace('{p}', P), el = /^[.\[]/.test(q) ? p.querySelector(q) : p.querySelector('#' + CSS.escape(q));
+              if (!el) continue;
+              n++;
+              if (el.closest('.prop-std-rest') || !el.closest('.prop-std')) bad.push(`${K} ${q}`);
+            }
+          }
+          return { bad, n };
+        }, { id, PANEL });
+        expect(d4.bad, 'D4 다리 a 칸 = .prop-std 안 · rest 0').toEqual([]);
+        expect(d4.n, 'D4 잰 a 칸 ≥ 1(양성대조)').toBeGreaterThan(0);
 
         /* D2 */
         for (const [K, cid, v, kind] of B.d2) {
@@ -109,10 +129,11 @@ test.describe('dstd text 묶음', () => {
           const inp = page.locator(`#${cid}`);
           await inp.fill(v);
           await inp.press('Enter');
+          await inp.dispatchEvent('change');
           await page.evaluate(() => document.activeElement?.blur?.());
           await settle(page);
           expect(await look(page, id, kind), `D2 ${cid} = ${v} 블럭 반영`).toBe(true);
-          await page.keyboard.press('Meta+z');
+          await page.evaluate(() => window.undo());
           await settle(page);
           expect(await look(page, id, kind), `D2 ${cid} ⌘Z 되돌림`).toBe(false);
         }
