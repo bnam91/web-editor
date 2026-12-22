@@ -59,6 +59,7 @@ test.describe('dstd card 묶음', () => {
     test(`card ${T.blk} ${T.cls} — D1 옛 바이트 · D2 다리 · D3 흐림 · D4 rest`, async ({ page }) => {
       const errs = await bootApp(page);
       await page.waitForFunction(() => typeof window.dstdApply === 'function', null, { timeout: 20000 });
+      await page.evaluate(() => { const F = window.dstdApply.FAMILY; Object.keys(F).forEach((k) => { F[k] = false; }); });   /* 켬 판(합본 2 · 기본 켬)에서도 시작 = 깃발 모두 끔 · 켬 대조는 시험 안에서 켬(대성 261223) */
       const id = await page.evaluate(async (src) => {
         await window.addSection(); const s = [...document.querySelectorAll('#canvas .section-block')].pop(); window.selectSection(s);
         const before = new Set([...document.querySelectorAll('#canvas [id]')].map((e) => e.id));

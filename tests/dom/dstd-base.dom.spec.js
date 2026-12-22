@@ -18,6 +18,7 @@ test.describe('dstd 바탕 고리 D1', () => {
     test(`D1 ${kind} — 끔 = 옛 바이트 · 켬 대조`, async ({ page }) => {
       const errs = await bootApp(page);
       await page.waitForFunction(() => typeof window.dstdApply === 'function', null, { timeout: 20000 });
+      await page.evaluate(() => { const F = window.dstdApply.FAMILY; Object.keys(F).forEach((k) => { F[k] = false; }); });   /* 켬 판(합본 2 · 기본 켬)에서도 시작 = 깃발 모두 끔 · 켬 대조는 시험 안에서 켬(대성 261223) */
       const ids0 = await page.evaluate(async () => { await window.addSection(); const s = [...document.querySelectorAll('#canvas .section-block')].pop(); window.selectSection(s); return [...document.querySelectorAll('#canvas .text-block')].map((e) => e.id); });
       if (kind === 'h1') await page.evaluate(() => window.addTextBlock('h1'));
       else { await page.click('#fp-text-dropdown .fp-dropdown-trigger'); await page.click('#fp-text-menu .fp-menu-item:text-is("Body")'); }

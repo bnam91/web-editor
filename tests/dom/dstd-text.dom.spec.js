@@ -59,6 +59,7 @@ test.describe('dstd text 묶음', () => {
     test(`${B.id} — D1 끔 바이트 · D2 산 칸 · D3 흐림 · D4 rest`, async ({ page }) => {
       const errs = await bootApp(page);
       await page.waitForFunction(() => typeof window.dstdApply === 'function', null, { timeout: 20000 });
+      await page.evaluate(() => { const F = window.dstdApply.FAMILY; Object.keys(F).forEach((k) => { F[k] = false; }); });   /* 켬 판(합본 2 · 기본 켬)에서도 시작 = 깃발 모두 끔 · 켬 대조는 시험 안에서 켬(대성 261223) */
       const ids0 = await page.evaluate(async (sel) => { await window.addSection(); const s = [...document.querySelectorAll('#canvas .section-block')].pop(); window.selectSection(s); return [...document.querySelectorAll(`#canvas ${sel}`)].map((e) => e.id); }, B.sel);
       await page.evaluate((add) => new Function(`return window.${add}`)(), B.add);
       await settle(page);

@@ -42,6 +42,7 @@ for (const [nn, add, cls, numId, key, val] of CASES) {
     test.setTimeout(90000);
     const errs = await bootApp(page);
     await page.waitForFunction(() => typeof window.dstdApply === 'function', null, { timeout: 20000 });
+    await page.evaluate(() => { const F = window.dstdApply.FAMILY; Object.keys(F).forEach((k) => { F[k] = false; }); });   /* 켬 판(합본 2 · 기본 켬)에서도 시작 = 깃발 모두 끔 · 켬 대조는 시험 안에서 켬(대성 261223) */
     await page.evaluate(async (cls) => { await window.addSection(); window.__dsBefore = new Set(document.querySelectorAll('.' + cls)); }, cls);
     await page.evaluate((a) => { (0, eval)(a); }, add);
     await page.waitForFunction((cls) => [...document.querySelectorAll('#canvas .' + cls)].some((e) => !window.__dsBefore.has(e)), cls, { timeout: 30000 });
