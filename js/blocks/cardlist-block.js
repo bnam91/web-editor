@@ -140,8 +140,9 @@ function _applyLabel(host) {   // 위치 = 안쪽 그리드 줄 차례 · 숨김
 function _moveImg(card, toBg) {
   const med = _gc(card, 'media'); if (!med) return;
   const a = med.querySelector(':scope > [data-card-role="img"]');
+  const src = a && (a.dataset.imgSrc || a.querySelector('img.asset-img')?.getAttribute('src') || '');   // r9q f4 값 ① — 그림 넣는 길마다 키가 달라(dataset.imgSrc 없이 img src 만) 빈 그림으로 셈 → 둘 다 봄
   if (toBg && a) {
-    if (a.dataset.imgSrc) { card.dataset.bgImg = a.dataset.imgSrc; card.dataset.bgSize = a.dataset.fit === 'contain' ? 'contain' : 'cover'; window.applyFrameBgImageInline?.(card); }
+    if (src) { card.dataset.bgImg = src; card.dataset.bgSize = a.dataset.fit === 'contain' ? 'contain' : 'cover'; window.applyFrameBgImageInline?.(card); }
     else { card.dataset.bgImgEmpty = '1'; card.classList.add('sec-bg-empty'); }
     a.remove();
   } else if (!toBg && !a && (card.dataset.bgImg || card.dataset.bgImgEmpty === '1')) {
@@ -201,7 +202,7 @@ export function cardListFillEmpty(host) {
     k.querySelectorAll(window.SECTION_BLOCK_TYPE_SEL || '.text-block, .asset-block').forEach((b) => { b._blockBound = false; window.bindBlock?.(b); });
     k.querySelectorAll('.frame-block').forEach((f) => { f._subSecBound = false; window.bindFrameDropZone?.(f); });   // 라벨 프레임
     ['leadKind', 'leadShape', 'leadColor', 'leadStarN', 'leadStarInner'].forEach((d) => { if (prev.dataset[d] != null) k.dataset[d] = prev.dataset[d]; });   // 머리표도 앞 카드 따라
-    if (_lastW.has(prev)) _lastW.set(k, _lastW.get(prev));
+    _cardTexts(k).forEach((el) => frameGridCellTextSize(_gc(k, 'label'), el, _clsOf(el))); _lastW.set(k, k.offsetWidth);   // r9q f4 값 ③ — 새 카드 글 = 그 카드 폭 자동 크기(앞 카드 손 크기 안 베낌 · 손 크기는 그 카드만)
     if (prev.dataset.radius) { k.dataset.radius = prev.dataset.radius; k.style.borderRadius = prev.style.borderRadius; k.dataset.clipContent = 'true'; }   // ⑤ 새 카드도 같은 모서리   // 사본 글 = 앞 카드의 직전 폭 자동 값
     prev = k; n++;
   }
