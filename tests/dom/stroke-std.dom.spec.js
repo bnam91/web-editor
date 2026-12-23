@@ -599,13 +599,15 @@ test('S11b 모달·에셋 — 사용자 굵기 넷 = 렌더 border-width 4값(�
   for (const [k, make, selq, show, pfx, sel] of [['modal', 'window.addModalBlock()', '.modal-block', 'showModalProperties', 'mdl-stroke', (id) => `#${id} .modal-box, #${id} > div`], ['asset', 'window.addAssetBlock()', '.asset-block', 'showAssetProperties', 'asset-stroke', (id) => `#${id}`]]) {
     const id = await openNew(page, make, selq, show);
     await fillChange(page, k === 'asset' ? '#asset-stroke-num' : '#mdl-bw-number', '2');   // 현빈 13540 ⑨ — 에셋·모달(⑥ f6 켬 cb3cdca50 · 범위 안) = 굵기 칸 > 0 으로 켬(＋ 숨김 · 접기 토글은 접기만 · MISSING-⑥:12 #mdl-stroke-on 뜻대로) · FIXQ-0914 ⓐ·S
+    /* 판정 10 의 8 (가) «면별 굵기 같이 걷음»(rp-serve/catalog/docs/dstd/DECISIONS-10-261223.md · 예외 장부 drop) — 에셋 묶음 깃발 켬 = 면별 단추가 숨은 보관함(.prop-std-drop)에 감 → 사람이 못 누름 · 끔 = 옛 면별 길 */
+    if (k === 'asset' && await page.evaluate(() => !!window.dstdApply?.FAMILY?.asset)) { out[k] = await page.evaluate((pfx) => { const b = document.getElementById(`${pfx}-sides-btn`); return { sidesBtn: !b ? 'none' : (b.closest('.prop-std-drop') || !b.getClientRects().length) ? 'hidden' : 'shown' }; }, pfx); continue; }
     await page.click(`#${pfx}-sides-btn`); await page.click(`#${pfx}-sides-edges [data-edge-preset="custom"]`);
     for (const [s, v] of [['top', '5'], ['right', '0'], ['bottom', '2'], ['left', '0']]) { await page.fill(`#${pfx}-w-${s}`, v); await page.locator(`#${pfx}-w-${s}`).dispatchEvent('change'); }
     out[k] = await page.evaluate(([id, k]) => { const b = document.getElementById(id); const el = k === 'modal' ? ([...b.querySelectorAll('*')].find((e) => parseFloat(getComputedStyle(e).borderTopWidth) === 5) || b) : b; const cs = getComputedStyle(el); return { keys: ['strokeWidthTop', 'strokeWidthRight', 'strokeWidthBottom', 'strokeWidthLeft'].map((x) => b.dataset[x] ?? null), css: [cs.borderTopWidth, cs.borderRightWidth, cs.borderBottomWidth, cs.borderLeftWidth] }; }, [id, k]);
   }
   console.log('[S11b 실측]', JSON.stringify(out));
   expect(out.modal, '★모달 사용자 5 0 2 0').toEqual({ keys: ['5', '0', '2', '0'], css: ['5px', '0px', '2px', '0px'] });
-  expect(out.asset, '★에셋 사용자 5 0 2 0').toEqual({ keys: ['5', '0', '2', '0'], css: ['5px', '0px', '2px', '0px'] });
+  expect(out.asset, '★에셋 사용자 5 0 2 0(깃발 켬 = 판정 8 (가) 면별 단추 없음/숨김)').toEqual(out.asset?.sidesBtn ? { sidesBtn: expect.stringMatching(/^(none|hidden)$/) } : { keys: ['5', '0', '2', '0'], css: ['5px', '0px', '2px', '0px'] });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -629,6 +631,15 @@ test('S11c 프레임 면별 — 저장 → 다시 열기(applyProjectData · sav
 /* S12 단계 4-2b — 도형 사각형 면별(변마다 선 · block-factory _shapeInnerSVG opts.sides) · 원·선 등은 □ 없음 */
 test('S12 도형 사각형 — 사용자 6 0 3 0 = 선 둘(위 6 · 아래 3) + 면 · PNG 위 변 어둡고 왼 변 밝음 · 저장→다시 열기 그대로 · 원엔 □ 없음', async ({ page }) => {
   const { errs, id } = await shapeScene(page);
+  /* 판정 10 의 8 (가) «면별 굵기 같이 걷음»(DECISIONS-10-261223.md · exceptions/shape.js notes_dstd8 drop) — 도형 묶음 깃발 켬 = 사각형·원 둘 다 면별 단추 없음/숨김 · 끔 = 아래 옛 면별 단언 */
+  if (await page.evaluate(() => !!window.dstdApply?.FAMILY?.shape)) {
+    const gone = () => page.evaluate(() => { const b = document.getElementById('shape-stroke-sides-btn'); return !b || !!b.closest('.prop-std-drop') || !b.getClientRects().length; });
+    expect(await gone(), '★사각형 = 면별 단추 없음/숨김(판정 8 (가))').toBe(true);
+    await shapeScene(page, 'ellipse');
+    expect(await gone(), '★원 = □ 없음').toBe(true);
+    expect(errs, errs.join(' | ')).toEqual([]);
+    return;
+  }
   await installCdpCapture(page);
   await page.click('#shape-stroke-sides-btn'); await page.click('#shape-stroke-sides-edges [data-edge-preset="custom"]');
   for (const [s, v] of [['top', '6'], ['right', '0'], ['bottom', '3'], ['left', '0']]) { await page.fill(`#shape-stroke-w-${s}`, v); await page.locator(`#shape-stroke-w-${s}`).dispatchEvent('change'); }
