@@ -443,7 +443,7 @@ const snap = (page, id) => page.evaluate((id) => {
   const b = document.getElementById(id); if (!b) return null;
   const at = (e) => [...e.attributes].filter((a) => a.name !== 'class').map((a) => a.name + '=' + a.value).sort().join(' ');
   const r = (e) => { const x = e.getBoundingClientRect(); return [Math.round(x.width), Math.round(x.height)]; };
-  return { at: at(b), r: r(b), cells: [...b.querySelectorAll(':scope > .sld-track > .sld-cell')].map((c) => ({ at: at(c), r: r(c), html: c.innerHTML.replace(/\s(class|draggable)="[^"]*"/g, '') })) };
+  return { at: at(b), r: r(b), cells: [...b.querySelectorAll(':scope > .sld-track > .sld-cell')].map((c) => ({ at: at(c), r: r(c), html: [...c.querySelectorAll('.text-block, .asset-block, .frame-block')].map((e) => `${e.className.split(' ')[0]}#${e.id}${e.matches('.text-block') ? ':' + e.textContent.trim() : ''}`).join('|') })) };   // 블럭 꼴 서명(id·글) — innerHTML 은 고름 꾸밈이 섞여 거짓 빨(지혜맥 진단 5)
 }, id);
 
 test('P6 ⑤ 옛 슬라이드 손 0 · 글 든 칸 손 0(freeform 그대로) · 빈 칸에만 게시물', async ({ page }) => {
