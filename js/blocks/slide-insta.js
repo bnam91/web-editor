@@ -117,6 +117,7 @@ export function applyInstaPreset(block) {
    * shortcut: 새 블럭 기본(SLIDE_FX[0] 흐름)과 사용자가 일부러 고른 흐름은 못 가름 → 흐름이면 덮음, 가를 키가 생기면 그걸로 */
   if (!SLIDE_FX.includes(block.dataset.animFx) || block.dataset.animFx === SLIDE_FX[0]) block.dataset.animFx = 'slide-swipe';
   block.style.width = `${IG_POST_W}px`;   // 블럭 폭 = 420(인라인만 · 새 키 0 · 슬라이드 블럭엔 따로 폭 설정 길이 없음)
+  block.style.marginLeft = 'auto'; block.style.marginRight = 'auto';   // 섹션 안 가운데 = 카드 1×1 꼴(.canvas-block margin 0 auto · 지디 261223) · 정렬 단추는 _alignByMarginIfStuck 이 이 짝을 다룸
   setSlideLayout(block, { mode: 'single', gap: 0, dots: 'bottom', ...Object.fromEntries(Object.entries(dot).filter(([, v]) => v)) });
   let H = 0;
   for (const c of empty) {
