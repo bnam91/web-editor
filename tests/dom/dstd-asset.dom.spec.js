@@ -97,7 +97,8 @@ for (const [nn, add, cls, numId, key, val] of CASES) {
           if ((X.skip || []).includes('*')) continue;
           for (const [rk, v] of Object.entries(m)) {
             if ((X.skip || []).includes(rk) || (X.skip || []).includes(rk.split(':')[0])) continue;
-            const q = v.replace('{p}', pre);
+            /* 앱 apply.js find() 와 같은 규칙 — 다리 값의 {p} 전부 갈음(replaceAll · 한 값에 {p} 둘 = text 흐름 정렬 줄째 다리) */
+            const q = v.replaceAll('{p}', pre);
             const n = /^[.\[]/.test(q) ? P.querySelector(q) : P.querySelector('#' + CSS.escape(q));
             if (!n) { if (!(X.dim || {})[rk]) miss.push(`${sk} ${rk} → ${q}`); continue; }   /* 상태 따라 없는 칸(칠 꺼진 빈 원 · 다색 벡터) = 빨강 아님 · 기록만(대성 261223) */
             if (n.closest('.prop-std-rest')) bad.push(`${sk} ${rk} → ${q} rest 안`);
