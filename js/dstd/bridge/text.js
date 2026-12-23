@@ -1,8 +1,8 @@
 /* text 묶음 다리(계약 v2 · apply.js) — 블럭마다 byBlock 한 항목 · 근거 = rp-serve/catalog/docs/dstd g1~g8.json(판정 a 만 다리 · c = 다리 안 놓음 → rest)
  * 열쇠 "<rid>:<줄>-<칸>" = 칸 · "<rid>" = 모듈 줄 통째(stroke-sides·corners·text-style·effects) · 절 머리 줄은 다리 밖
  * 못 닿는 절: size·padding 은 앱이 Layout 묶음의 다른 몸(data-sec=size|padding)이라 layout 문서가 못 찾음 — 다리는 적어 둠(apply 쪽 판정 대기)
- * «판정 대기 · 추천» = 현빈 답 전 추천값(③ Gap c · ⑦ Hug c · ⑧ 면별 굵기 c · ⑨ 밑줄 c · ⑤ 폴더 = 고르기 칸) */
-const WAIT = '판정 대기 · 추천';
+ * «현빈 261223 확정(추천대로)» = 현빈 답 전 추천값(③ Gap c · ⑦ Hug c · ⑧ 면별 굵기 c · ⑨ 밑줄 c · ⑤ 폴더 = 고르기 칸) */
+const WAIT = '현빈 261223 확정(추천대로)';
 const NA = '이 블럭은 이 칸을 받지 않아요';
 /* 09 글꼴·줄간격 = 앱 prop-label-group.js LG_NA.typography 가 그린 뒤 title 을 덮음 → 같은 글 · GIF 흐림은 앱 wireAnimGifBtn 몫(다리 안 걺)
  * Selection(판정 ① 대기 · 현빈 답 전) = 이미 Component 탭 색 칸 → 다리 0 · 절 통째 skip(옛 몸 그대로) · template·export = 첫 판 옛 몸(다리 0) */
