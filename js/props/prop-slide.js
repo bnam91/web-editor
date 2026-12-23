@@ -16,7 +16,7 @@ import { effectRowHTML } from './_effects-section.js';   // 13320 C8 표준 Effe
 import { grdPickImageFile } from './prop-grid.js';
 import { syncFrameBgVars } from '../frame-bg.js';
 import { readSlideState, setSlideList, setSlideLayout, isFrameSlide, slideCells, addSlideCell, renderSlideBlock, convertSlideToFrames, setSlideScrollFix } from '../blocks/slide-block.js';
-import { SLIDE_MAX, slideAxis, normCardW } from '../fx/slide-motion.js';
+import { SLIDE_MAX, slideAxis, normCardW, normCardH } from '../fx/slide-motion.js';
 
 const _ICON = `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#888" stroke-width="1.3"><rect x="1" y="3" width="6" height="6" rx="0.5"/><path d="M8.5 3.5v5M10.5 4.5v3"/></svg>`;
 
@@ -47,7 +47,7 @@ function _cellPartsHTML(c, k, st) {
   const vert = slideAxis(st.fx) === 'y';
   /* ★표준 Layout(C3 · 현빈 261124 L-4/7) — 칸 폭%·높이% 슬라이더 걷음 → 한 칸씩(% 축이라 사슬 없음) · id·키·범위 무변 */
   return `${layoutSizeRowHTML({ prefix: 'sld-cell-w', one: { id: 'sld-cell-w-number', label: vert ? '높이' : '폭', icon: vert ? 'h' : 'w', ..._sldPxRange(_sldLen(c.closest('.slide-block'), st)), value: _sldPx(normCardW(c.dataset.w) ?? st.layout.cardW, _sldLen(c.closest('.slide-block'), st)) } })}${vert ? '' : `
-      ${layoutSizeRowHTML({ prefix: 'sld-cell-h', one: { id: 'sld-cell-h-number', label: '높이 %', icon: 'h', min: 20, max: 100, value: c.dataset.h ?? 100 } })}`}
+      ${layoutSizeRowHTML({ prefix: 'sld-cell-h', one: { id: 'sld-cell-h-number', label: '높이', icon: 'h', ..._sldPxRange(_sldCross(c.closest('.slide-block'))), value: _sldPx(normCardH(c.dataset.h) ?? 100, _sldCross(c.closest('.slide-block'))) } })}`}
       <div class="prop-row">${checkHTML({ id: 'sld-cell-bg-on', label: '배경', checked: _cellBgOn(c), attrs: `aria-label="칸 ${k + 1} 배경"` })}</div>
       <div class="prop-row"><button class="prop-btn" id="sld-cell-back" style="width:100%">슬라이드 전체 설정</button></div>`;
 }
@@ -93,12 +93,12 @@ function _wireCellSection(block, st, selCell) {
   });
   /* SLIDE-CELL-FRAME-HANDLES-RADIUS-SHADOW-01 — 고른 칸 모서리(px)·그림자(이펙트) · 0/없음 = 키 지움 */
   /* 135 — 고른 칸 슬라이더 줄(같은 키 · 숫자칸 change = 옛 길 그대로) */
-  const cellNum = (v, lo, hi, dflt) => Math.max(lo, Math.min(hi, Math.round(+v || dflt)));
   const _cL = _sldLen(block, st);
   const setCellW = (v) => { const c = selCell; if (!c) return; c.dataset.w = String(_sldPct(Number.isFinite(+v) && +v ? +v : _sldPx(st.layout.cardW, _cL), _cL)); renderSlideBlock(block); };   // 지디 판 — 친 px → %(소수 셋)
-  const setCellH = (v) => { const c = selCell; if (!c) return; const h = cellNum(v, 20, 100, 100); if (h === 100) delete c.dataset.h; else c.dataset.h = String(h); renderSlideBlock(block); };
+  const _hL = _sldCross(block);
+  const setCellH = (v) => { const c = selCell; if (!c) return; const h = _sldPct(Number.isFinite(+v) && +v ? +v : _hL, _hL); if (h >= 100) delete c.dataset.h; else c.dataset.h = String(h); renderSlideBlock(block); };   // 지디 판 덧 — 친 px → %(100% = 키 지움 · 옛 뜻)
   wireLayoutSection({ commit, w: { numberId: 'sld-cell-w-number', ..._sldPxRange(_cL), apply: setCellW } });   // 지디 판 px
-  wireLayoutSection({ commit, w: { numberId: 'sld-cell-h-number', min: 20, max: 100, apply: setCellH } });   // C3 — 슬라이더 걷음
+  wireLayoutSection({ commit, w: { numberId: 'sld-cell-h-number', ..._sldPxRange(_hL), apply: setCellH } });   // C3 — 슬라이더 걷음
   $('sld-cell-bg-on')?.addEventListener('change', (e) => { const c = selCell; if (!c) return; _setCellBg(c, e.target.checked ? '#ffffff' : 'transparent'); commit(); reopen(); });
   $('sld-cell-shadow')?.addEventListener('change', (e) => { const c = selCell; if (!c) return; if (e.target.value) c.dataset.shadow = e.target.value; else delete c.dataset.shadow; renderSlideBlock(block); commit(); });
   $('sld-cell-back')?.addEventListener('click', () => { window.deselectAll?.(); window.selectBlock?.(block.id); showSlideProperties(block); });   // 142 칸 패널 → 슬라이드 전체 설정
@@ -107,6 +107,7 @@ function _wireCellSection(block, st, selCell) {
 /* 카드 크기 px 보임(지디 판 · 탑-b 261223) — 저장 = 트랙 주축 길이의 %(cardW · 칸 data-w) 그대로 · 보임 = % × 그 길이 / 100 정수(표준 W 칸 꼴 · 단위 글 없음)
    · 친 px → % (소수 셋) · 안 고치면 change 없음 = 무변 · 범위 20~100% 를 그 블럭 px 로 · 블럭 폭(세로 꼴은 높이) 바뀌면 보인 px 도 따라감 */
 const _sldLen = (block, st) => { const t = block.querySelector(':scope > .sld-track'), y = slideAxis(st.fx) === 'y'; return (t && (y ? t.clientHeight : t.clientWidth)) || (y ? st.layout.h : block.clientWidth) || 1; };
+const _sldCross = (block) => block.querySelector(':scope > .sld-track')?.clientHeight || 1;   // 칸 패널 교차축 높이(가로 꼴만 · 트랙 높이 %) — 지디 판 덧 «% 저장 칸 다 px 보임»
 const _sldPx = (pct, L) => Math.round(pct * L / 100);
 const _sldPct = (px, L) => Math.round(Math.max(20, Math.min(100, px * 100 / L)) * 1000) / 1000;
 const _sldPxRange = (L) => ({ min: Math.ceil(L * 0.2), max: Math.floor(L) });
