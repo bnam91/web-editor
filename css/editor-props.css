@@ -1559,6 +1559,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .prop-std .lrow + .lrow { margin-top: var(--ui-row-gap); }
 .prop-std .idline { display: none; }   /* 카탈로그 부품 ID 줄(asm.js idline) = 카탈로그 보기 전용 · 앱 패널엔 안 보임(t2738 캡처에서 샘 · 파일럿 막음) */
 .prop-std .look { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)) var(--ui-input-h); gap: var(--ui-space-1) var(--ui-space-1_5); align-items: center; }
+.prop-std [data-std-whole] .look, .prop-std [data-std-keep-old] .look { display: block; }   /* 줄 통째 다리(모듈 줄 stroke-sides·indiv-pad·corners 등) = 옛 덩어리가 줄 폭 전부 · 격자 첫 칸(1fr)에 끼면 48px 로 짓눌려 ⫶ 단추를 위치 select 가 덮음(stroke-std S7~S12 · stroke-endcol · rpqa-shared-s1) */
 .prop-std .look .lb, .prop-std .toplab { color: var(--ui-text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .prop-std .look .slot { display: flex; align-items: center; min-width: 0; min-height: var(--ui-input-h); }
 .prop-std .look .slot > * { min-width: 0; width: 100%; }

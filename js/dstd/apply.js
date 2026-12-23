@@ -79,7 +79,7 @@ function applyDoc(K, secs, fam, st, block, panel) {
   if (!doc?.rows || !body || X.skip.includes('*') || SKIP_SECS.has(K) || (K === 'template' && !ent?.sec?.template)) return;
   const map = { ...(br.sec?.[K] || {}), ...(ent?.sec?.[K] || {}) }, P = ent?.p ?? br.p ?? '';
   for (const s of secs) { const k = s.dataset.sec; if (k === K) continue; Object.assign(map, br.sec?.[k] || {}, ent?.sec?.[k] || {}); Object.assign(X.dim, ent?.exc?.[k]?.dim || {}); Object.assign(X.dimIfMissing, ent?.exc?.[k]?.dimIfMissing || {}); X.skip.push(...(ent?.exc?.[k]?.skip || []).filter((x) => x !== '*')); }   /* 묶음 갈래(size·padding) 이름으로 적은 다리·덮개도 합침(대표 절이 size 여도) */
-  const find = (v) => { if (!v) return null; const q = v.replace('{p}', P); const n = /^[.\[]/.test(q) ? panel.querySelector(q) : panel.querySelector('#' + CSS.escape(q)); return n ? { n: n.closest(WRAP) && !n.matches(WRAP) && n.closest('.prop-std') == null ? n.closest(WRAP) : n, id: q } : null; };
+  const find = (v) => { if (!v) return null; const q = v.replaceAll('{p}', P); const n = /^[.\[]/.test(q) ? panel.querySelector(q) : panel.querySelector('#' + CSS.escape(q)); return n ? { n: n.closest(WRAP) && !n.matches(WRAP) && n.closest('.prop-std') == null ? n.closest(WRAP) : n, id: q } : null; };
   /* 값 = 문자열 하나 또는 배열(판정 ⑨⑧ · 한 줄 안 여러 앱 덩이를 차례로) */
   const lives = (key) => [].concat(map[X.mean[key] ?? key] ?? []).map(find).filter(Boolean);
   const live = (key) => lives(key)[0] || null;
@@ -92,6 +92,7 @@ function applyDoc(K, secs, fam, st, block, panel) {
   const std = document.createElement('div');
   std.className = 'prop-std';
   std.innerHTML = ASM.sectionLook(APP, rows);
+  std.querySelectorAll('.idline').forEach((e) => e.remove());   /* 카탈로그 부품 ID 줄 = 앱 패널엔 노드째 0(css 숨김만으론 textContent 에 «ctrl-…» 샘 · layout-qt-frame-366 Q1) */
   for (const row of std.querySelectorAll('[data-rid]')) {
     const rid = row.dataset.rid;
     if (row.dataset.mod && map[rid] === undefined && !row.querySelector('[data-rid]')) {   /* 모듈 그리개 0(앱) = 빈 틀 · '<모듈 rid>/…' 다리 덩이를 열쇠 차례로 통째 */
