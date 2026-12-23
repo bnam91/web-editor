@@ -195,6 +195,8 @@ const _scrollMax = (block) => { const t = block.querySelector(':scope > .sld-tra
   /* 가운데 꼴(지디 판 ② · 현빈 «손잡이 가운데») = 진짜 끝(마지막 카드 오른끝 = 블럭 오른끝 · 첫 장면 밀림 _shift0 셈) → 첫 장면 손잡이 = 가운데 카드 자리 · 기본·단일 꼴 = 옛 식 그대로 */
   const sh = readSlideState(block).layout.mode === 'center' ? _shift0(block) : 0;
   return Math.max(0, Math.round(last.offsetLeft + last.offsetWidth + sh - block.clientWidth)); };
+/** 임시 밀기(_sldX · 저장 0) 를 0 으로 — 꼴 바꿀 때(샤샤 REVIEW 덧 261224 ② · 꼴마다 0 자리가 달라 옛 임시 값이 .sld-hs translate 로 더 얹힘). */
+export function resetSlideHScroll(block) { if (!block) return; _setHScroll(block, 0); if (_sldS?.block === block) _sldS.el.value = String(_fixedX(block)); }   // 막대 손잡이도 바로(다음 다시 그리기 전 옛 자리에 남지 않게)
 /** 고정 켜기(지금 임시 자리를 굳힘)/끄기 — 이력은 부르는 쪽. */
 export function setSlideScrollFix(block, on) {
   if (!block) return;

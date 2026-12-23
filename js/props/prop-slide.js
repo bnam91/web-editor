@@ -15,7 +15,7 @@ import { colorFieldHTML, wireColorField } from './color-picker.js';
 import { effectRowHTML } from './_effects-section.js';   // 13320 C8 표준 Effects 줄
 import { grdPickImageFile } from './prop-grid.js';
 import { syncFrameBgVars } from '../frame-bg.js';
-import { readSlideState, setSlideList, setSlideLayout, isFrameSlide, slideCells, addSlideCell, renderSlideBlock, convertSlideToFrames, setSlideScrollFix } from '../blocks/slide-block.js';
+import { readSlideState, setSlideList, setSlideLayout, isFrameSlide, slideCells, addSlideCell, renderSlideBlock, convertSlideToFrames, setSlideScrollFix, resetSlideHScroll } from '../blocks/slide-block.js';
 import { SLIDE_MAX, slideAxis, normCardW, normCardH } from '../fx/slide-motion.js';
 
 const _ICON = `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#888" stroke-width="1.3"><rect x="1" y="3" width="6" height="6" rx="0.5"/><path d="M8.5 3.5v5M10.5 4.5v3"/></svg>`;
@@ -205,7 +205,7 @@ export function showSlideProperties(block, opts = {}) {
   });
 
   /* SLIDE-LAYOUT-STATIC-MODES-01 — 정지 꼴(캔버스·PNG 그대로 · GIF 효과와 별개) */
-  $('sld-mode')?.addEventListener('change', (e) => { delete block.dataset.scrollX; const fx = $('sld-scroll-fix'); if (fx) fx.checked = false; setSlideLayout(block, { mode: e.target.value }); commit(); });   // 샤샤 REVIEW-6ac7a6c8f ① — 모드 바꾸면 «스크롤 고정» 지움(꼴마다 0 자리가 달라 옛 값이 엉뚱한 자리 · 같은 이력 칸)
+  $('sld-mode')?.addEventListener('change', (e) => { delete block.dataset.scrollX; resetSlideHScroll(block); const fx = $('sld-scroll-fix'); if (fx) fx.checked = false; setSlideLayout(block, { mode: e.target.value }); commit(); });   // 샤샤 REVIEW-6ac7a6c8f ① — 모드 바꾸면 «스크롤 고정» 지움(꼴마다 0 자리가 달라 옛 값이 엉뚱한 자리 · 같은 이력 칸)
   /* SLIDE-TEMP-HSCROLL-FIX-EXPORT-01 — 켜면 캔버스 임시 가로 자리(막대)를 data-scroll-x 로 굳혀 내보내기가 그 자리 · 끄면 키 지움(흔적 0) */
   $('sld-scroll-fix')?.addEventListener('change', (e) => { setSlideScrollFix(block, e.target.checked); commit(); });
   /* SLIDE-INDICATOR-DOTS-01 — 점 표시(가로 효과만 · 세로면 줄 없음) */
