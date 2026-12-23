@@ -528,7 +528,8 @@ test('P7K 지킴 — 보통 슬라이드 칸 · 인스타 아닌 프리셋(하�
 });
 
 /* P8a~P8d 현빈 답(지디 원문 261223) «가운데 · 왼쪽 캐러셀 둘 다 넣고 우측 패널에서 고름» — 옛 P8(첫 칸 게시물 가운데 단언)은 이 넷으로 갈음(이름 표)
- *   고르는 칸 = 우측 패널에서 글이 /center|가운데/ · /left|왼쪽/ 인 고를 거리(select option 또는 단추) — 이름 박지 않음
+ *   고르는 칸 = 우측 패널 줄 글 «레이아웃 | Layout mode» select 안 option 글(가운데 = /center|가운데/ · 왼쪽 = /left|왼쪽/ — «기본» 은 왼쪽으로 안 받음 · 탑-b 판 261223: 현빈이 못 찾은 결함 · 공용 가지가 Left carousel 로) 또는 단추 — id 안 박음
+ *   이름 표(탑-b 판 261223): P8a 고르개 찾기 = 사람 글 «레이아웃|Layout mode» 로 고침(옵션 «가운데 캐러셀» 있으니 초) · P8b~d 는 인스타 가지에서 정직한 빨(공용 가지 merge 뒤 초)
  *   가운데 = 지금 꼴(53466bb3d): 둘째 카드(칸 1) 가운데 = 섹션 가운데 · 왼쪽 = 첫 카드 왼끝 = 블럭(트랙) 왼끝 */
 async function pickCarousel(page, id, mode) {
   await selectSlide(page, id);
@@ -537,6 +538,8 @@ async function pickCarousel(page, id, mode) {
     const tab = page.locator(`#panel-right .prop-panel-tabs [data-rp-tab="${t}"]`); if (await tab.count()) { await tab.click(); await raf2(page); }
     const got = await page.evaluate((src) => {
       const re = new RegExp(`^\\s*(${src})`, 'i'), vis = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
+      /* 고르개 = 사람이 보는 줄 글 «레이아웃 | Layout mode» 인 select(탑-b 판 261223 · id 안 박음) → 그 안에서 고를 꼴의 option 글 · 왼쪽 꼴 글은 /left|왼쪽/ 만(«기본» 은 왼쪽으로 안 읽음 = 현빈 못 찾은 결함 · 공용 가지가 «Left carousel» 로 바꿈) */
+      for (const sel of document.querySelectorAll('#panel-right select')) { if (!vis(sel)) continue; const lab = ((sel.closest('.prop-row')?.querySelector('.prop-label, label')?.textContent || '') + ' ' + (sel.getAttribute('aria-label') || '')).trim(); if (!/레이아웃|layout\s*mode/i.test(lab)) continue; const o = [...sel.options].find((x) => re.test(x.textContent.trim())); if (o) { sel.dataset.instaCarousel = 'sel'; return { kind: 'select', v: o.value }; } }
       for (const sel of document.querySelectorAll('#panel-right select')) { if (!vis(sel)) continue; const opts = [...sel.options]; if (opts.some((o) => /center|가운데/i.test(o.textContent)) && opts.some((o) => /left|왼쪽/i.test(o.textContent))) { const o = opts.find((x) => re.test(x.textContent.trim())); if (o) { sel.dataset.instaCarousel = 'sel'; return { kind: 'select', v: o.value }; } } }
       for (const b of document.querySelectorAll('#panel-right button, #panel-right [role="radio"]')) { if (!vis(b)) continue; const t = ((b.textContent || '') + ' ' + (b.title || '') + ' ' + (b.getAttribute('aria-label') || '')).trim(); if (re.test(t) && /carousel|캐러셀|슬라이드|정렬|align|layout/i.test((b.closest('.prop-row, .prop-section')?.textContent || ''))) { b.dataset.instaCarousel = 'btn'; return { kind: 'btn' }; } }
       return null;
