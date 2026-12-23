@@ -102,7 +102,7 @@ function _wireCellSection(block, st, selCell) {
   $('sld-cell-back')?.addEventListener('click', () => { window.deselectAll?.(); window.selectBlock?.(block.id); showSlideProperties(block); });   // 142 칸 패널 → 슬라이드 전체 설정
 }
 
-const SLD_PAD_NA_WHY = '슬라이드는 패딩 값이 없어요 — 사진 사이는 Gap · 카드 크기는 Size 로';
+const SLD_PAD_NA_WHY = 'Slides have no padding — use Gap for space between photos, Size for card size';   // 지디 판 Layout 절 영어(b-빨 77cba2f52 · 탑-b 261223) — 옛: «슬라이드는 패딩 값이 없어요 — 사진 사이는 Gap · 카드 크기는 Size 로»
 export function showSlideProperties(block, opts = {}) {
   if (!block) return;
   const st = readSlideState(block);
