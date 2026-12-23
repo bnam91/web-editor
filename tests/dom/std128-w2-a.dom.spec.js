@@ -91,7 +91,8 @@ test('L2 label-group Component(Kind 끝) — 정렬 = alignBtn(aria-label) 셋 �
 
 test('L3 label-group — 태그 글자 = Selection Colors 절(Fill 밖)', async ({ page }) => {   // ★기대 바뀜(309 LABELGROUP-TAG-TEXT-COLOR-IN-FILL-01 · 지디 판정 · S14 규칙 — 옛 «Fill 부품 slotsBelow 안» → Selection Colors 절)
   const errs = await tags(page, true);
-  const inPart = await page.evaluate((P) => !!document.querySelector(`${P} .prop-section[data-sec="selection"] [data-own="selection"] #lg-item-color-hex`) && !document.querySelector(`${P} .prop-section[data-sec="fill"] #lg-item-color-hex`), P);
+  /* 판정 10 의 2(현빈 261223 고쳐 씀 · 라벨 색 줄) · 표준(카탈로그 sections/section-fill@main.json) 이 그렇게 정함 — 절 Fill · 행 rid color-text · 글 묶음 깃발 켬 = 태그 글자 = Fill 절 그 줄(Selection 밖) · 끔 = 옛 Selection Colors 절(Fill 밖) */
+  const inPart = await page.evaluate((P) => window.dstdApply?.FAMILY?.text ? !!document.querySelector(`${P} .prop-section[data-sec="fill"] .prop-std [data-rid="color-text"] #lg-item-color-hex`) && !document.querySelector(`${P} .prop-section[data-sec="selection"] #lg-item-color-hex`) : !!document.querySelector(`${P} .prop-section[data-sec="selection"] [data-own="selection"] #lg-item-color-hex`) && !document.querySelector(`${P} .prop-section[data-sec="fill"] #lg-item-color-hex`), P);
   expect(inPart).toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
