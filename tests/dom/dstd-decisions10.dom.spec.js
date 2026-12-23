@@ -56,7 +56,18 @@ test.describe('dstd 판정 10 화면', () => {
     const card = await addBlock(page, 'addInfoCardBlock()', '.infocard-block');
     await onOff(page, card, 'card', m, { ids: ['ifc-accent-hex', 'ifc-text-hex', 'ifc-sub-hex'] }, 'infocard 강조·글자·보조 = 표준 Selection .prop-std');
     const graph = await addBlock(page, 'addGraphBlock()', '.graph-block');
-    await onOff(page, graph, 'chart', m, { ids: ['grb-label-hex', 'grb-vlabel-hex', 'grb-xlabel-hex'] }, '그래프 글 부위 색 = 표준 Selection .prop-std');
+    /* 지디 261223 판정 2 라벨 줄이 판정 1 보다 앞섬(그래프) */
+    const g = ({ PANEL }) => {
+      const p = document.querySelector(PANEL);
+      const e = p.querySelector('#grb-label-hex');
+      const inFill = !!e && !!e.closest('.prop-section[data-sec="fill"][data-std-doc] [data-rid="color-text"]') && !e.closest('.prop-std-rest');
+      const row = p.querySelector('.prop-section[data-sec="selection"][data-std-doc] [data-rid="secondary"]');
+      const cs = row ? [...row.querySelectorAll('input,select,button,textarea')] : [];
+      const dim = (c) => c.disabled || c.readOnly || c.getAttribute('aria-disabled') === 'true';
+      const secDim = cs.length > 0 && cs.every((c) => dim(c) && /in Fill/.test(c.title));
+      return { ok: inFill && secDim, inFill, secDim, t: cs.map((c) => `${c.id}:${dim(c)}:${c.title}`).join(' ') };
+    };
+    await onOff(page, graph, 'chart', g, {}, '그래프 #grb-label-hex = 표준 Fill color-text 줄 · Selection secondary 흐림 + title «in Fill»');
     expect(errs, 'pageerror 0').toEqual([]);
   });
 
