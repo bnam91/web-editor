@@ -134,7 +134,7 @@ export default {
       },
       exc: {
         position: posX(),
-        fill: { dim: { 'cvar:0-0': WHY.cvar } },
+        fill: { dim: { 'cvar:0-0': WHY.cvar }, dimIfMissing: { 'color:0-0': '채움이 꺼져 있어요 — 머리 ＋ 로 켜요' } },   /* 빈 원(채움 끔 = icb-bg-hex 없음) = 표준 색 줄 흐림 + 머리 ＋ 길 그대로(8910 blk 20 · W4 K11) */
         layout: { skip: ['indiv-pad'], dim: { 'dimensions:0-1': WHY.oneSize, 'dimensions:end': WHY.pin, 'exclude-padding:0-0': WHY.none, 'clip-content:0-0': '내용 자르기는 Content 절(icb-clip-toggle)에 있어요', ...GAP }, dimIfMissing: GAP_MISS },
         stroke: { skip: ['stroke-sides'] },
       },
