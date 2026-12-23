@@ -241,7 +241,7 @@ export function blockTemplateSection(block, sections = [], opts = {}) {
       <div class="prop-tpl-form" id="blk-tpl-form" hidden>
         <input type="text" class="tpl-name-input" id="blk-tpl-name" placeholder="템플릿 이름" aria-label="템플릿 이름">
         <select class="prop-select prop-tpl-folder" id="blk-tpl-folder" aria-label="폴더"></select>
-        <input type="text" class="tpl-name-input" id="blk-tpl-folder-new" placeholder="새 폴더 이름..." aria-label="새 폴더 이름" hidden>
+        <div id="blk-tpl-folder-new-wrap" style="display:contents"><input type="text" class="tpl-name-input" id="blk-tpl-folder-new" placeholder="새 폴더 이름..." aria-label="새 폴더 이름" hidden></div>
         <input type="text" class="tpl-name-input" id="blk-tpl-tags" placeholder="태그 (쉼표 구분)" aria-label="태그">
         <button type="button" class="prop-action-btn primary" id="blk-tpl-save">Save as block template</button>
       </div>`, tog = `
