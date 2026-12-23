@@ -19,6 +19,7 @@
  * 이름 표(현빈 QA 261223): P2 4:5(×1.25) → 정사각 · P5 420×525 → 420×420 · 새 P9·P10 · 블럭 높이 = 게시물 + 점 띠(P3 식)는 그대로(744 숫자 단언 0)
  * P6 ⑤ 옛 보통 슬라이드 A 무변 · B 의 글 든 칸 = 그 글 그대로 · 게시물 0 · freeform 그대로 · B 의 빈 칸에만 게시물
  * P8 (지디 판 덧 261223 · 지시 바뀜 QA3) 인스타 카드(첫 칸 게시물) = 섹션 가로 가운데(±1) · 프리셋 안 건 보통 슬라이드 = 옛 자리·폭 그대로
+ * P11~P14 현빈 QA5(바탕 53466bb3d · «늘었다»만 · 견줄 앞 값 = 그 판 실측): P11 ① 카드 간격 > 16 · P12 ③ 캡션 블럭 + 두 줄 넣어도 카드 = 내용 합 ±1 · 사진 420×420 · P13 ④ 카드 안 위·아래 여백 > 10·0 · P14 ⑤ Liked 켬 = 하트 칠 = --ui-ig-like · 끔 = 옛 꼴 · (② 날짜 = 실측만 · 빨 0)
  * P7K 지킴 — 프리셋 안 넣은 칸 = freeform: 갈래 ㉮ 인스타 아닌 프리셋 있으면 그것 넣은 칸 · ㉯ 늘 = 인스타 넣은 뒤 앞·뒤 보통 슬라이드 칸 (갈래는 #insta P7K 줄에)
  * I3 칸마다(프레임 안): 계정머리 글(에셋 위) · 에셋(그림) · 새 그리드 로우(에셋 아래 · 칸 3 이상 = 하트·저장·특수기능 버튼) · 하트·저장 아이콘 이름
  * I4 넘김 = 슬라이드 블럭 GIF(탑-b 답 261223 · 지디 판 ② 조임): 프리셋 넣으면 효과 = slide-swipe · 보통 슬라이드 블럭이 이미 받는 효과 · GIF 판 = 칸 찍기(slidePrepare)가 칸마다 그림 · 그 판(slidePlan draw t 0→1)이 칸 1→2→3 게시물을 차례로 담음
@@ -592,5 +593,81 @@ test('P10 게시물 안 구성 = 카드 높이 꽉 맞춤(내용 합 ±1 · 넘�
   console.log('#insta P10', JSON.stringify(fit));
   expect(fit.length > 0 && fit.every((f) => f.post), '[전제] 칸마다 게시물').toBe(true);
   expect(fit.map((f) => ({ fill: Math.abs(f.sum - f.ch) <= 1, over: f.over <= 1, deep: f.deep <= 1 })), `★카드 맞춤 ${JSON.stringify(fit)}`).toEqual(fit.map(() => ({ fill: true, over: true, deep: true })));
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+/* ── 현빈 QA5(9503 · 원문 그대로 · 탑-b 261223 · 바탕 53466bb3d) — 값 크기는 단언 0 · «늘었다»만(견줄 앞 값 = 53466bb3d 실측 · 값은 짓는 손 근거) ── */
+const QA5_BASE = { gap: 16, padTop: 10, padBot: 0 };   // 53466bb3d 지혜맥 실측 261223: 카드 사이 16 · 카드 안 위 여백 10(머리 그리드 안쪽) · 아래 0
+const cardGeo = (page, id) => page.evaluate((id) => {
+  const R = (e) => e.getBoundingClientRect(), cells = [...document.querySelectorAll(`#${id} > .sld-track > .sld-cell`)];
+  return { gaps: cells.slice(1).map((c, i) => Math.round((R(c).left - R(cells[i]).right) * 10) / 10), cards: cells.map((c) => {
+    const post = [...c.children].find((k) => k.querySelector('.asset-block')); if (!post) return null;
+    const kids = [...post.children].filter((k) => k.getClientRects().length), pr = R(post), f = kids[0], l = kids.at(-1);
+    const top = (R(f).top - pr.top) + (parseFloat(getComputedStyle(f).paddingTop) || 0);   // 게시물 안쪽(제 padding 은 첫 자식 자리에 이미 듦) + 첫 줄 제 위 안쪽
+    const bot = (pr.bottom - R(l).bottom) + (parseFloat(getComputedStyle(l).paddingBottom) || 0);
+    return { padTop: Math.round(top * 10) / 10, padBot: Math.round(bot * 10) / 10 };
+  }) };
+}, id);
+test('P11 QA5 ① 카드끼리 간격 > 앞 값(16)', async ({ page }) => {
+  const errs = await scene(page);
+  const { id } = await makeInsta(page); await raf2(page); await settle(page, id);
+  const g = await cardGeo(page, id); console.log('#insta P11', JSON.stringify(g));
+  expect(g.gaps.length > 0, '[전제] 카드 둘 이상').toBe(true);
+  expect(g.gaps.every((x) => x > QA5_BASE.gap), `★카드 간격 ${JSON.stringify(g.gaps)} — ${QA5_BASE.gap} 보다 넓어야`).toBe(true);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+test('P12 QA5 ③ 캡션 글 블럭 있음 · 두 줄 넣으면 카드 높이 = 내용 합 ±1 · 넘침 0 · 사진 420×420 그대로', async ({ page }) => {
+  const errs = await scene(page);
+  const { id } = await makeInsta(page); await raf2(page); await settle(page, id);
+  const cap = await page.evaluate((id) => {
+    const c = document.querySelector(`#${id} > .sld-track > .sld-cell`), R = (e) => e.getBoundingClientRect();
+    const photo = [...c.querySelectorAll('.asset-block')].sort((x, y) => R(y).width * R(y).height - R(x).width * R(x).height)[0];
+    const below = [...c.querySelectorAll('.text-block')].filter((t) => R(t).top >= R(photo).bottom - 1 && !/좋아요|like/i.test(t.textContent));
+    const t = below.at(-1); if (!t) return null; t.dataset.instaCap = '1';
+    (t.querySelector('[contenteditable]') || t.querySelector('.tb-body') || t).innerHTML = 'username 첫째 줄 캡션 글귀<br>둘째 줄 캡션 글귀';   // [전제] 캡션 두 줄(사람 입력 대신 차림)
+    return t.textContent.trim();
+  }, id);
+  expect(cap, '★카드 안 사진 아래 캡션 글 블럭 없음').not.toBeNull();
+  await raf2(page); await settle(page, id);
+  const fit = await page.evaluate((id) => {
+    const c = document.querySelector(`#${id} > .sld-track > .sld-cell`), R = (e) => e.getBoundingClientRect();
+    const post = [...c.children].find((k) => k.querySelector('.asset-block')), kids = [...post.children].filter((k) => k.getClientRects().length);
+    const cs = getComputedStyle(post), pad = ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'].reduce((n, k) => n + (parseFloat(cs[k]) || 0), 0);
+    const sum = kids.reduce((n, k) => n + k.offsetHeight + (parseFloat(getComputedStyle(k).marginTop) || 0) + (parseFloat(getComputedStyle(k).marginBottom) || 0), 0) + pad + (parseFloat(cs.rowGap) || 0) * Math.max(0, kids.length - 1);
+    const photo = [...c.querySelectorAll('.asset-block')].sort((x, y) => R(y).width * R(y).height - R(x).width * R(x).height)[0];
+    const cb = R(c).bottom, deep = Math.max(...[...c.querySelectorAll('*')].filter((e) => e.getClientRects().length).map((e) => R(e).bottom)) - cb;
+    return { ch: c.offsetHeight, sum: Math.round(sum), over: c.scrollHeight - c.clientHeight, deep: Math.round(deep * 10) / 10, aw: Math.round(R(photo).width), ah: Math.round(R(photo).height), capLines: Math.round(R(document.querySelector('[data-insta-cap="1"]')).height) };
+  }, id);
+  console.log('#insta P12', JSON.stringify({ cap, fit }));
+  expect({ fill: Math.abs(fit.sum - fit.ch) <= 1, over: fit.over <= 1, deep: fit.deep <= 1, photo: near(fit.aw, 420) && near(fit.ah, 420) }, `★캡션 두 줄 ${JSON.stringify(fit)}`).toEqual({ fill: true, over: true, deep: true, photo: true });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+test('P13 QA5 ④ 카드 안 위·아래 여백 > 앞 값(위 10 · 아래 0)', async ({ page }) => {
+  const errs = await scene(page);
+  const { id } = await makeInsta(page); await raf2(page); await settle(page, id);
+  const g = await cardGeo(page, id); console.log('#insta P13', JSON.stringify(g));
+  expect(g.cards.length > 0 && g.cards.every(Boolean), '[전제] 카드마다 게시물').toBe(true);
+  expect(g.cards.map((c) => ({ top: c.padTop > QA5_BASE.padTop, bot: c.padBot > QA5_BASE.padBot })), `★위·아래 여백 ${JSON.stringify(g.cards)}`).toEqual(g.cards.map(() => ({ top: true, bot: true })));
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+test('P14 QA5 ⑤ 우측 패널 Liked 켬 → 그 하트 칠 = 토큰 --ui-ig-like 값 · 끔 → 옛 꼴', async ({ page }) => {
+  const errs = await scene(page);
+  const { id } = await makeInsta(page);
+  const S0 = await iconLook(page, id);
+  const p = await pickIcon(page, id, HEART_RE.source);
+  expect(p.found && p.picked, '[전제] 하트 아이콘 고름').toBe(true);
+  await openComponentTab(page);
+  const chk = await findFxCheck(page);
+  expect(chk, '★우측 패널 하트 켜기 칸(Liked) 없음').not.toBeNull();
+  await page.click('[data-insta-probe="chk"]'); await raf2(page);
+  const tok = await page.evaluate(() => { const v = getComputedStyle(document.documentElement).getPropertyValue('--ui-ig-like').trim(); const e = document.createElement('span'); e.style.color = v; document.body.appendChild(e); const c = getComputedStyle(e).color; e.remove(); return { v, c }; });
+  const S1 = await iconLook(page, id);
+  const lit = S1.filter((x, i) => HEART_RE.test(x.name) && JSON.stringify(x) !== JSON.stringify(S0[i]));
+  expect(await findFxCheck(page), '[전제] 켠 뒤 패널이 다시 그려져도 Liked 칸 다시 찾음').not.toBeNull();   // 켬 = 패널 다시 그림 → 앞 표식 사라짐
+  await page.click('[data-insta-probe="chk"]'); await raf2(page);
+  const S2 = await iconLook(page, id);
+  console.log('#insta P14', JSON.stringify({ tok, lit: lit.map((x) => [x.name, x.paint]) }));
+  expect({ tok: !!tok.v, one: lit.length >= 1, color: lit.length >= 1 && lit.every((x) => x.paint.split(',')[0].trim() === tok.c || x.paint.replace(/\s/g, '').includes(tok.c.replace(/\s/g, ''))), off: JSON.stringify(S2) === JSON.stringify(S0) },
+    `★하트 색 온오프 ${JSON.stringify({ tok, lit, S2eq: JSON.stringify(S2) === JSON.stringify(S0) })}`).toEqual({ tok: true, one: true, color: true, off: true });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
