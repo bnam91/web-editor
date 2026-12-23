@@ -566,7 +566,8 @@ test('P17d 프레임 회전 줄 — 옛 id(ss-rotate-deg · ss-rotate-90 · ss-f
   const r0 = await addKind(page, kind);
   await page.evaluate(selFrame, r0.id);
   /* ★기대 바뀜(dstd 표준 절 켬) — 옛 줄 .prop-rot-row → 표준 rotation 줄([data-rid=rotation]) · 옛 id·차례·° 그대로 */
-  const g = await page.evaluate(() => { const row = document.getElementById('ss-rotate-deg')?.closest('.prop-std [data-rid="rotation"]');
+  /* 근거 = js/dstd/apply.js FAMILY(파일럿 글·에셋·도형만 켬 · 현빈 261223) — frame 켬 = 표준 section-position@main rid rotation 줄 · 끔 = 옛 줄 .prop-rot-row(켬 시절 전 단언) */
+  const g = await page.evaluate(() => { const row = document.getElementById('ss-rotate-deg')?.closest(window.dstdApply?.FAMILY?.frame ? '.prop-std [data-rid="rotation"]' : '.prop-rot-row');
     return { row: !!row, ids: row ? [...row.querySelectorAll('button')].map((b) => b.id) : [], unit: row?.querySelector('.prop-unit')?.textContent }; });
   expect(g).toEqual({ row: true, ids: ['ss-rotate-90', 'ss-flip-h', 'ss-flip-v'], unit: '°' });
   expect(errs, errs.join(' | ')).toEqual([]);
