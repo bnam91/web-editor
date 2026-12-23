@@ -196,7 +196,8 @@ test('P1 양성대조 — 28·39 Template 머리 여닫이 지우면 heads 0', a
   test.setTimeout(180000); await page.setViewportSize({ width: 1500, height: 1100 }); await bootApp(page);
   for (const st of pickStates(['28', '39'])) {
     const r = await runState(page, st);
-    expect(r.template && r.template.heads, `P1 ${r.nn} 지우기 전 = 1(자 기준)`).toBe(1);
+    /* 8910 live(w4-8910-verdict · section-template@main · 블럭 04 · 절 Templates) = 접기 토글 없음(A2 와 같은 근거) — 표준 꼴(tplStd)이면 «지우기 전» = 0 · 양성대조 블럭 28 프레임·39 buzz = 파일럿 끔 묶음(frame · js/dstd/apply.js FAMILY)이라 옛 꼴 1 로 뜻 그대로 */
+    expect(r.template && r.template.heads, `P1 ${r.nn} 지우기 전 = 1(자 기준 · 표준 꼴 = 0)`).toBe(r.tplStd ? 0 : 1);
     await page.evaluate(() => { const s = document.querySelector('#panel-right .prop-section[data-sec="template"]:not(.prop-sec-part)'); s.querySelectorAll(':scope > .prop-sec-head button[aria-expanded]').forEach((b) => b.remove()); });
     const z = await probe(page);
     console.log('[P1]', r.nn, 'before', r.template.heads, 'after', z.template && z.template.heads);
