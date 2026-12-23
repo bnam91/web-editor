@@ -142,7 +142,7 @@ test.describe('dstd card 묶음', () => {
           expect(await page.evaluate((id) => document.getElementById(id).outerHTML, id), `${d.k} 눌러도 블럭 무변`).toBe(b0);
         }
 
-        /* D4 — 다리에 놓은 a 칸 id(이 블럭 byBlock + 묶음 공통 · skip * 절·template·export 뺌) */
+        /* D4 — 다리에 놓은 a 칸 id(이 블럭 byBlock + 묶음 공통 · skip * 절·template·export 뺌) · 판정 1·4 (가) 반영 중 · 시험 전: 깃발 f6 켬이라 selection 절이 없으면 뺌 · shadow-preset 은 바탕 rows 줄 생길 때까지 뺌 */
         await reopen(page, id);
         const r = await page.evaluate(({ PANEL, BR, id }) => {
           const b = document.getElementById(id), P = document.querySelector(PANEL);
@@ -150,7 +150,8 @@ test.describe('dstd card 묶음', () => {
           const ids = [];
           for (const src of [BR.sec || {}, ent.sec || {}]) for (const [K, m] of Object.entries(src)) {
             if (['template', 'export'].includes(K) || ent.exc?.[K]?.skip?.includes('*')) continue;
-            for (const v of Object.values(m)) ids.push(v.replace('{p}', p));
+            if (K === 'selection' && !P.querySelector('[data-sec="selection"]')) continue;
+            for (const [k, v] of Object.entries(m)) if (k !== 'shadow-preset') ids.push(v.replace('{p}', p));
           }
           return ids.map((q) => { const n = /^[.\[]/.test(q) ? P.querySelector(q) : P.querySelector('#' + CSS.escape(q)); return [q, !n ? 'none' : n.closest('.prop-std-rest') ? 'rest' : n.closest('.prop-std') ? 'std' : 'out']; });
         }, { PANEL, BR, id });

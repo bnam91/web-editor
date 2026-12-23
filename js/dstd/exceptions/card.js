@@ -11,20 +11,20 @@ export default {
     ],
   },
   effects: {
-    notes: [{ block: '41,50', rule: '④ 그림자 3단 → b dim(effects:0-0) · 앱 효과 줄은 rest', src: 'prop-cert.js:82 · prop-innercard.js:54', keep: '현빈 261223 확정(추천대로)' }],
+    notes: [{ block: '41,50', rule: '④ 그림자 3단 → Drop shadow 카드 shadow-preset 줄 다리(None·Soft·Strong = 앱 3단 · 41 crt-fx-shadow · 50 icd-fx-shadow) · 옛 dim 걷음 · 바탕 필요: sections effects rows 에 shadow-preset 줄 없음 → 그 전엔 rest', src: 'prop-cert.js:90 · prop-innercard.js:54', keep: '판정 4 (가) 반영 중 · 시험 전' }],
   },
   selection: {
-    notes: [{ block: '35,36', rule: '① Selection 색 = 이미 Component(special)에 있으면 다리 없이 그대로 · 블럭마다 selection skip * · 시험 기대 없음', src: 'prop-step.js:180 · prop-chat.js:212', keep: '판정 ① 대기' }],
+    notes: [{ block: '49,51,52,53,35,36', rule: '① Selection 색 → 표준 Selection 다리(인포카드 ifc-accent/text/sub-field · 스텝 stb-num/title/desc-color-field · 챗 text-color=chb-color-left-field · secondary=chb-color-right-field · accent dim) · 그 밖 블럭 skip * · 바탕 필요: 깃발 f6 켬이면 절이 special 로 가서 selection 절이 없음', src: 'prop-infocard.js:76 · prop-step.js:181 · prop-chat.js:212', keep: '판정 1 (가) 반영 중 · 시험 전' }],
   },
   layout: {
     notes: [
-      { block: '35,36,43,31', rule: '③ Gap → c(rest)', src: 'layoutGapSlotHTML', keep: '현빈 261223 확정(추천대로)' },
-      { block: '*', rule: '⑦ 글 블럭 Dimensions 끝 Hug → c · 끝 칸 📌 dim(dimensions:end)', src: '', keep: '현빈 261223 확정(추천대로)' },
-      { block: '*', rule: '⑧ 면별 굵기 · ⑨ 밑줄 → c(rest) — 이 묶음엔 해당 칸 없음', src: '', keep: '현빈 261223 확정(추천대로)' },
+      { block: '41,35,43,36,31', rule: '③ Gap → 표준 Layout gap 줄(41 = 줄 통째 crt-gapx·gapy 한 덩이 · 35 stb-gap-number · 43 cmp-rowgap-num · 36 chb-gap · 31 cvb-gap-number) · 자식 없는 블럭 = layout skip * 라 해당 없음 · Component 후보 = 36 chb-profile-gap-num(프로필 간격 · 자리 그대로 rest)', src: 'layoutGapSlotHTML', keep: '판정 3 (가) 반영 중 · 시험 전' },
+      { block: '*', rule: '⑦ Hug = 글 블럭만 · 이 묶음엔 해당 없음', src: '', keep: '판정 7 (가)' },
+      { block: '*', rule: '⑧ 면별 굵기 · ⑨ 밑줄 — 이 묶음엔 해당 칸 없음(Stroke 절 없음 · 글 꾸밈 줄 dim)', src: '', keep: '판정 8·9 (가)' },
     ],
   },
   template: {
-    notes: [{ block: '*', rule: '⑤ template 절 = 계약 v2.1 첫 판 옛 몸 그대로(다리 없음) · 새 폴더 판정은 다음 판', src: 'js/props/_panel-frame.js:241', keep: '현빈 261223 확정(추천대로)' }],
+    notes: [{ block: '*', rule: '⑤ template 다리 표(준비만 · 바탕 필요: apply.js SKIP_SECS 에서 template 뺌 + #blk-tpl-form 새 폴더 감싸개 id) — template-name = blk-tpl-name · folder = blk-tpl-folder · folder-new = blk-tpl-folder-new · tags-comma = blk-tpl-tags · save = blk-tpl-save', src: 'js/props/_panel-frame.js:241', keep: '판정 5 (가) 반영 중 · 시험 전' }],
   },
   fill: {
     notes: [{ block: '*', rule: '② Fill = 글자색 블럭 → 표준 Fill 색 줄 다리 — 이 묶음엔 해당 없음(비교표 칸 글자색은 칸 고름 때만)', src: 'prop-comparison.js:223', keep: '현빈 261223 확정(추천대로)' }],
