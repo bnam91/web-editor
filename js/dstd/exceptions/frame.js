@@ -322,9 +322,9 @@ export default {
   "notes": [
    {
     "block": "28,39,48,38,42,47,68",
-    "rule": "판정 5 (가) 반영 중 · 시험 전 — 다리 표(바탕이 template 을 SKIP_SECS 에서 빼면): template-name → blk-tpl-name · folder → blk-tpl-folder · folder-new → blk-tpl-folder-new · tags-comma → blk-tpl-tags · save → blk-tpl-save",
+    "rule": "판정 5 (가) 반영 중 · 시험 전 — 다리 표(bridge/frame.js TPL_SEC · 줄 통째): template-name → blk-tpl-name · folder → blk-tpl-folder · folder-new → blk-tpl-folder-new-wrap(새 폴더 감싸개) · tags-comma → blk-tpl-tags · save → blk-tpl-save",
     "src": "js/dstd/sections.js section-template@main",
-    "keep": "바탕 필요: apply.js SKIP_SECS 에서 template 뺌 + #blk-tpl-form 새 폴더 감싸개 id · 섹션 70·71·74 = sec-tpl-* 제 폼(따로)"
+    "keep": "바탕 05fb17bbb 로 풀림(apply = byBlock sec.template 있을 때만 표준 틀) · 섹션 70·71·74 = sec-tpl-* 제 폼(따로)"
    },
    {
     "block": "42",
