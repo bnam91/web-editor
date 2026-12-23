@@ -52,10 +52,11 @@ try {
   ASM.addSlotParts(L.filter((x) => x.atom).map((x) => x.atom));
 } catch (e) { console.warn('[dstd] atomsx 실패:', e); }
 
-function dim(slot, why) {
-  /* 앱 #176 규칙 = 글·숫자 칸은 readOnly + aria-disabled(진짜 disabled 0) · 단추·고르기·체크는 disabled */
-  slot.querySelectorAll(CTRL).forEach((c) => { const txt = c.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),textarea'); if (txt) c.readOnly = true; else c.disabled = true; c.setAttribute('aria-disabled', 'true'); c.title = why; });
+function dim(slot, why, skel = 'stdSkel' in slot.dataset) {
+  /* 앱 #176 규칙 = 글·숫자 칸은 readOnly + aria-disabled(진짜 disabled 0) · 단추·고르기·체크는 disabled · 카탈로그 뼈대 칸(skel · 배선·값 0)은 글칸도 disabled */
+  slot.querySelectorAll(CTRL).forEach((c) => { const txt = c.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),textarea'); if (txt) c.readOnly = true; if (!txt || skel) c.disabled = true; c.setAttribute('aria-disabled', 'true'); c.title = why; });
   slot.dataset.stdDim = why;
+  if (skel) slot.dataset.stdSkel = '';
 }
 
 /* 계약 v2(대성 261223) — 묶음 파일 = { p, sec, byBlock: [{ sel, p, sec, exc }] } · byBlock 이 묶음 공통 위에 덮임
@@ -123,7 +124,7 @@ function applyDoc(K, secs, fam, st, block, panel) {
       /* 판정 10 (가) «숨기지 말고 흐림» — 앱 칸 없는 흐림 칸은 카탈로그 뼈대 칸(uid id · 배선 0)을 남겨 흐림 · 그 밖은 비우고 앱 칸 */
       if (Ls.length || !why) slot.replaceChildren();
       for (const L of Ls) { slot.appendChild(place(L)); if (X.comp.includes(L.id.slice(P.length + 1))) slot.dataset.stdComp = ''; }
-      if (why) dim(slot, why);
+      if (why) dim(slot, why, !Ls.length);
       if (!Ls.length) slot.dataset.stdEmpty = '';
     }
   }
@@ -160,6 +161,8 @@ export function dstdApply(panel, block) {
   }
   for (const [K, secs] of Object.entries(G)) { try { applyDoc(K, secs, fam, st, block, panel); } catch (e) { console.warn('[dstd] 절 표준 그리기 실패 — 옛 몸 그대로', K, e); } }   /* 절 하나가 깨져도 패널은 열림 */
   globalThis.refreshPanelTabs?.(panel);
+  /* 그린 뒤 같은 틱의 앱 손(paintAlignTextChain·패널 배선)이 흐림 칸 disabled·title 을 되돌림 → 틱 끝에 한 번 더 막음(같은 값 · 산 칸 무변) */
+  queueMicrotask(() => panel.querySelectorAll('.prop-std [data-std-dim]').forEach((s) => dim(s, s.dataset.stdDim)));
 }
 dstdApply.FAMILY = FAMILY;
 globalThis.dstdApply = dstdApply;
