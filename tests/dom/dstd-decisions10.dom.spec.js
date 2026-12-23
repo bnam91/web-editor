@@ -28,14 +28,16 @@ async function addBlock(page, add, sel) {
 
 const fam = (page, f, v) => page.evaluate(({ f, v }) => { window.dstdApply.FAMILY[f] = v; }, { f, v });
 const open = async (page, id) => { await page.evaluate((id) => window.openPanelForBlock(document.getElementById(id)), id); await settle(page); };
+/* 프레임 = panel-dispatch 표에 없음(openPanelForBlock → false) → dstd-frame 꼴대로 showFrameProperties 로 엶 */
+const openFrame = async (page, id) => { await page.evaluate((id) => { const b = document.getElementById(id); if (!window.openPanelForBlock(b)) window.showFrameProperties(b); }, id); await settle(page); };
 
 /* 켬 판 잼 = true · 끔 판 같은 잼 = false(양성대조) · 잼 함수 = 브라우저에서 도는 (arg) => 결과 */
-async function onOff(page, id, f, m, arg, what) {
+async function onOff(page, id, f, m, arg, what, opener = open) {
   await fam(page, f, true);
   let on;
-  try { await open(page, id); on = await page.evaluate(m, { PANEL, ...arg }); }
+  try { await opener(page, id); on = await page.evaluate(m, { PANEL, ...arg }); }
   finally { await fam(page, f, false); }
-  await open(page, id);
+  await opener(page, id);
   const off = await page.evaluate(m, { PANEL, ...arg });
   expect(on, `${what} — 켬`).toEqual(expect.objectContaining({ ok: true }));
   expect(off.ok, `${what} — 끔 대조(그 꼴 아님)`).toBe(false);
@@ -110,9 +112,9 @@ test.describe('dstd 판정 10 화면', () => {
       return { ok: cs.every((c) => dim(c) && !!c.title && (!want.startsWith('dim-stack') || /applies to stack/i.test(c.title))), why: cs.map((c) => `${c.id}:${dim(c)}:${c.title}`).join(' ') };
     };
     const frame = await addBlock(page, 'addFrameBlock()', '.frame-block');
-    await onOff(page, frame, 'frame', m, { want: 'dim-stack' }, '일반 프레임 = Gap 두 칸 흐림 + title «applies to stack»');
+    await onOff(page, frame, 'frame', m, { want: 'dim-stack' }, '일반 프레임 = Gap 두 칸 흐림 + title «applies to stack»', openFrame);
     const stack = await addBlock(page, 'addFrameBlock({ fullWidth: true })', '.frame-block[data-full-width="true"]');
-    await onOff(page, stack, 'frame', m, { want: 'live' }, '스택 프레임 = Gap 줄 보이고 산 간격 칸');
+    await onOff(page, stack, 'frame', m, { want: 'live' }, '스택 프레임 = Gap 줄 보이고 산 간격 칸', openFrame);
     const txt = await addBlock(page, "addTextBlock('body')", '.text-block');
     await onOff(page, txt, 'text', m, { want: 'dim' }, '글 블럭 = Gap 줄 칸 흐림 + title 까닭');
     expect(errs, 'pageerror 0').toEqual([]);
