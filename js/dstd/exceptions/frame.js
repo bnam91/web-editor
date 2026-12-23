@@ -321,6 +321,12 @@ export default {
  "template": {
   "notes": [
    {
+    "block": "28,39,48,38,42,47,68",
+    "rule": "판정 5 (가) 반영 중 · 시험 전 — 다리 표(바탕이 template 을 SKIP_SECS 에서 빼면): template-name → blk-tpl-name · folder → blk-tpl-folder · folder-new → blk-tpl-folder-new · tags-comma → blk-tpl-tags · save → blk-tpl-save",
+    "src": "js/dstd/sections.js section-template@main",
+    "keep": "바탕 필요: apply.js SKIP_SECS 에서 template 뺌 + #blk-tpl-form 새 폴더 감싸개 id · 섹션 70·71·74 = sec-tpl-* 제 폼(따로)"
+   },
+   {
     "block": "42",
     "rule": "절 자체가 공용 blockTemplateSection 이 덧붙임 — 블럭 패널이 sec('template') 안 부름 · 조건 = window.SECTION_BLOCK_TYPE_SEL 에 블럭 class 있음",
     "src": "js/props/_panel-frame.js:235-237 · js/editor.js:59-73",
