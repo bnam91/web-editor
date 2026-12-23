@@ -54,7 +54,7 @@
         </div>
       </div>`;
     document.body.appendChild(ov);
-    ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
+    /* 바깥(캔버스·패널 자리) 눌러도 안 닫힘 — × · 닫기 · Esc 로만(현빈 0916 ⑤) */
     _el('ytp-close').addEventListener('click', close);
     _el('ytp-done').addEventListener('click', close);
     _el('ytp-title-in').addEventListener('input', _syncTitle);
@@ -85,7 +85,11 @@
     const ov = _ensure();
     ov.style.display = 'flex';
     _syncTitle(); setTheme('dark');
-    _escKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(); } };
+    _escKey = (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(); return; }
+      /* 지움 키는 패널 안에서만 — 입력 칸 밖이면 캔버스 지우기(editor.js isDelete)로 안 넘긴다(현빈 0916 ⑤ · 빈 곳·단추 포커스) */
+      if ((e.key === 'Backspace' || e.key === 'Delete') && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName) && !e.target.isContentEditable) { e.preventDefault(); e.stopImmediatePropagation(); }
+    };
     document.addEventListener('keydown', _escKey, true);
     _el('ytp-title-in').focus();
     const status = ov.querySelector('.ytp-status');
