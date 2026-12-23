@@ -252,22 +252,29 @@ test.describe('dstd 판정 10 화면', () => {
     test(`D10-2b — ${B.n} 옛 Fill «−» 결과 = color-text 줄 끝 눈 끔 결과`, async ({ page }) => {
       const errs = await start(page);
       /* 원천: 지디 261223 «바탕색 끄기는 끝 칸 눈이 맡음 = Figma 꼴 · «−» 가 하던 일이 눈 끔과 결과가 같은지(값·저장 바이트)» · 깃발 켬 판만 */
-      const id = await addBlock(page, B.add, B.sel);
-      const snap = () => page.evaluate((id) => { const b = document.getElementById(id); return { proj: JSON.stringify(window.serializeProject()), look: [b, ...b.querySelectorAll('*')].map((e) => { const s = getComputedStyle(e); return `${s.color}|${s.backgroundColor}`; }).join(';') }; }, id);
+      /* 거름 규칙: 블럭 안 모든 id(블럭 자신 + 자손)를 문서 순서대로 @0·@1… 로 바꿈 · 앞 블럭 A 는 찍은 뒤 DOM 에서 떼어 B 가 같은 자리에 섬(좌표 같음) */
+      const snap = (id) => page.evaluate((id) => { const b = document.getElementById(id); const ids = [b, ...b.querySelectorAll('[id]')].map((e) => e.id).filter(Boolean); let proj = JSON.stringify(window.serializeProject()); let html = b.outerHTML; ids.forEach((x, k) => { proj = proj.split(x).join('@' + k); html = html.split(x).join('@' + k); }); return { ids: ids.length, proj, html, look: [b, ...b.querySelectorAll('*')].map((e) => { const s = getComputedStyle(e); return `${s.color}|${s.backgroundColor}`; }).join(';') }; }, id);
       const press = (q) => page.evaluate(({ PANEL, q }) => { const e = document.querySelector(PANEL)?.querySelector(q); if (!e) return false; e.click(); return true; }, { PANEL, q });
       await fam(page, 'chart', true);
       try {
-        await open(page, id);
+        const idA = await addBlock(page, B.add, B.sel);
+        const a0 = await snap(idA);
+        await open(page, idA);
         expect(await press('#' + B.rm), `«−» #${B.rm} 있음`).toBe(true);
         await settle(page);
-        const a = await snap();
-        await page.evaluate(() => window.undo());
+        const a = await snap(idA);
+        expect(a.html, `${B.n} «−» 가 블럭을 바꿈(양성대조)`).not.toBe(a0.html);
+        await page.evaluate((id) => document.getElementById(id).remove(), idA);
         await settle(page);
-        await open(page, id);
+        const idB = await addBlock(page, B.add, B.sel);
+        expect(idB, '블럭 B = A 와 다른 새 블럭').not.toBe(idA);
+        await open(page, idB);
         expect(await press(`.prop-section[data-sec="fill"][data-std-doc] .lrow[data-rid="color-text"] #${B.eye}`), `눈 #${B.eye} = Fill color-text 줄 안`).toBe(true);
         await settle(page);
-        const b = await snap();
+        const b = await snap(idB);
+        expect(b.ids, `${B.n} 거른 id 수 A = B`).toBe(a.ids);
         expect(b.look, `${B.n} 겉 칠(글자색·배경) «−» = 눈 끔`).toBe(a.look);
+        expect(b.html, `${B.n} 블럭 바이트 «−» = 눈 끔`).toBe(a.html);
         expect(b.proj, `${B.n} 저장 바이트 «−» = 눈 끔`).toBe(a.proj);
       } finally { await fam(page, 'chart', false); }
       expect(errs, 'pageerror 0').toEqual([]);
