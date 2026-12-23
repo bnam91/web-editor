@@ -123,7 +123,8 @@ export function applyInstaPreset(block) {
    * «Exclude padding» 켬(dataset.fullBleed · 블럭 = 섹션 패딩까지 꽉 · 렌더 applyBlockFullBleed) · 옆 칸과 간격 16 · 카드 폭 = 420px 가 되게 cardW %(그려진 블럭 폭에서 셈) · 새 키 0.
    * 앞 판(블럭 폭 420 인라인 · 가운데 auto · 단일 컷 · 간격 0)은 걷음 */
   block.dataset.fullBleed = 'true';
-  setSlideLayout(block, { mode: 'row', gap: 16, dots: 'bottom', ...Object.fromEntries(Object.entries(dot).filter(([, v]) => v)) });
+  /* 카드 가운데(지디 판 «가운데» 지킴 · 7aedd86eb 빨 P8) = 있는 정지 꼴 «가운데 캐러셀»(mode center · 둘째 카드가 가운데 · 양옆 카드 보임 · 현빈 사본 인스타 슬라이드도 이 꼴) · 새 키 0 */
+  setSlideLayout(block, { mode: 'center', gap: 16, dots: 'bottom', ...Object.fromEntries(Object.entries(dot).filter(([, v]) => v)) });
   const bw = block.clientWidth;
   if (bw > 0) setSlideLayout(block, { cardW: Math.min(100, +(IG_POST_W / bw * 100).toFixed(3)) });   // shortcut: 카드 폭 % 라 뒤에 섹션 폭·패딩이 바뀌면 420 에서 벗어남 — px 카드 폭 키가 생기면 그걸로
   let H = 0;
