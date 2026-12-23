@@ -1637,6 +1637,7 @@ function _onGutterDown(e, host, axis, i) {
       /* 레드팀 교차점(RF19) — 열·행 경계가 겹친 자리를 잡아 옆으로만 끌면 d=0 에도 auto 행이 지금 px 로 굳었다 → 세로 0 이면 누를 때 행 글자로 */
       if (Math.round(d) === 0) { if (host.dataset.gridRows !== rows0) { if (rows0 === undefined) delete host.dataset.gridRows; else host.dataset.gridRows = rows0; applyFrameGrid(host); } }
       else frameGridSetRowHeight(host, i, Math.max(rowFloor, Math.round(sizes[i] + d)));   // F5 바닥 = 내용 최소
+      window.cardListRowDrag?.(host, i);   // 0.9.16 카드 목록 9499 — 카드 안쪽 그리드면 끈 비율 = 모든 카드(Image ratio %) · 아니면 손 0
     }
     const ov = document.getElementById('ss-handles-overlay');
     if (ov) frameGridHandlesPosition(ov, host);
@@ -1650,6 +1651,7 @@ function _onGutterDown(e, host, axis, i) {
     window.pushHistory?.('그리드 경계');
     window.scheduleAutoSave?.();
     if (host.classList.contains('selected')) window.showFrameProperties?.(host);   // 패널 숫자(비율·행 높이)를 새 값으로
+    else if (host.closest('.cardlist-block') && window._activeFrame?.isConnected) window.showFrameProperties?.(window._activeFrame);   // 0.9.16 카드 목록 9499 — 고른 카드·호스트 패널 Image ratio 도 끈 값으로
   };
   document.addEventListener('mousemove', onMove);
   document.addEventListener('mouseup', onUp);

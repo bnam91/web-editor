@@ -76,6 +76,21 @@ function _fitText(host) {
     _lastW.set(k, w);
   }
 }
+/** 9499 — 카드 안쪽 그리드 줄 경계 끌기(frame-grid.js _onGutterDown 이 틱마다 부름) → 끈 그림 줄 ÷ 카드 높이 = 호스트 Image ratio(%) → 모든 카드 같이(가로:세로 고름이면 % 꼴로 넘어감) · 이력 = 그 끌기 한 칸(⌘Z = 옛 Ratio 꼴까지) */
+export function cardListRowDrag(g, i) {
+  const card = g?.parentElement, host = isFrameGridCell(card) ? cardListHostOf(card) : null;
+  if (!host || _grid(card) !== g) return false;
+  const rows = readFrameGrid(g).rows, med = _gc(card, 'media'), px = (c) => parseFloat(rows[+c.dataset.gr || 0]) || c.offsetHeight;
+  const labs = _labs(card).filter((l) => l.style.display !== 'none'); if (!med || !labs.length || !card.offsetWidth) return false;
+  /* 지디 판 — 카드 높이 고정 · 그림 줄이 먹고 라벨 줄이 내줌 · 라벨은 글 최소(Label 프레임 높이)까지만 */
+  const H = Math.floor(card.offsetWidth * CARD_H_RATIO);
+  const labMin = labs.reduce((n, l) => n + (l.querySelector(':scope > [data-card-role="label-box"]')?.offsetHeight || 0), 0);
+  const dragged = +med.dataset.gr === i ? px(med) : H - labs.reduce((n, l) => n + px(l), 0);   // 끈 줄 = 그림 줄이면 그 값 · 라벨 줄이면 나머지
+  const a1 = Math.max(0, Math.min(H - labMin, dragged));
+  host.dataset.cardImgPct = String(Math.min(IMG_PCT_MAX, Math.max(IMG_PCT_MIN, Math.round((a1 * 1000) / H) / 10)));
+  cardListFit(host);
+  return true;
+}
 /** r9 ⓑ 열 «+»(frame-grid.js 가 부름) — 옛 카드 «+» 꼴: 폭 = 100%(가운데) */
 export function cardListAfterAddCol(host) {
   if (!isCardListHost(host)) return;
@@ -87,13 +102,13 @@ export function cardListAfterAddCol(host) {
    그림 높이 = 나머지(글·사이·안 여백) × p/(100−p) → 그림 / 카드 = p%
    shortcut: 한 행 안 카드 글 길이가 다르면 칸이 가장 긴 카드 높이로 늘어 짧은 카드는 p% 보다 작게 보임 — 카드마다 다른 글이 잦으면 행 높이째 맞춤으로 */
 const IMG_PCT_MIN = 20, IMG_PCT_MAX = 90;   // 옛 #cvb-img-ratio 와 같은 범위(그 밖 = 가까운 끝)
-const _imgPct = (host) => { const v = parseInt(host.dataset.cardImgPct, 10); return v >= IMG_PCT_MIN && v <= IMG_PCT_MAX ? v : 0; };
+const _imgPct = (host) => { const v = parseFloat(host.dataset.cardImgPct); return v >= IMG_PCT_MIN && v <= IMG_PCT_MAX ? v : 0; };   // 9499 줄 끌기 = 소수 하나(끈 px 그대로 · 패널 칸·옛 정수 값은 그대로 읽힘)
 const CARD_H_RATIO = CARD_DEFAULT_OPTS.height / CARD_DEFAULT_OPTS.width;   // 보완 ① 카드 = 옛 360×480 꼴(폭 따라)
 function _fitMedia(card, pct, r, pos = 'bottom') {   // 줄 px — a1 = 카드 높이 × p% · 라벨 = 나머지(둘이면 반씩) · 비율(Ratio) 고름 = a1 폭×비 · 라벨 auto · 숨김 = a1 = 카드 높이
   const g = _grid(card), med = _gc(card, 'media'), a = _role(card, 'img'); if (!g || !med || !card.offsetWidth) return;
   const w = card.offsetWidth, labs = _labs(card).filter((l) => l.style.display !== 'none');
   const H = Math.floor(w * CARD_H_RATIO);   // 내림 = 옛 «+» 실측(391×522 · 그림 397 · 띠 125)과 같은 꼴
-  const a1 = !labs.length ? H : pct ? Math.round((H * pct) / 100) : Math.round(w * r), rest = pct ? H - a1 : 0;
+  const a1 = !labs.length ? H : pct ? Math.round((H * pct) / 100) : Math.round(w * r), rest = pct ? H - a1 : 0;   // 카드 높이 = 폭 따라 고정(지디 판 · 줄 끌기도 라벨이 내줌)
   const mid = pos === 'overlay-center' && labs.length ? Math.floor(a1 / 2) : 0;   // 겹침 가운데 = 위 반 줄 + 띠 + 아래 반(안쪽 그리드 아래 여백 · 칸 겹치기 0)
   g.style.paddingBottom = mid ? `${a1 - mid}px` : '';
   const rows = readFrameGrid(g).rows; rows[+med.dataset.gr || 0] = `${mid || a1}px`;
@@ -289,7 +304,7 @@ function _imgSecHTML(host, cards) {
   const imgs = cards.map((k) => _role(k, 'img')).filter(Boolean); if (!imgs.length) return '';
   const fit = _same(imgs.map((a) => a.dataset.fit || 'cover'));
   const pct = _imgPct(host);
-  return `<div class="prop-row"><span class="prop-label" title="Image : text">Image ratio</span><input type="text" class="prop-input" data-cdl="img:pct" aria-label="Image ratio" title="Image : text — e.g. 50 → 50:50 · outside ${IMG_PCT_MIN}–${IMG_PCT_MAX}% snaps to the nearest end" placeholder="Auto" value="${pct ? `${pct}:${100 - pct}` : ''}"></div>`
+  return `<div class="prop-row"><span class="prop-label" title="Image : text">Image ratio</span><input type="text" class="prop-input" data-cdl="img:pct" aria-label="Image ratio" title="Image : text — e.g. 50 → 50:50 · outside ${IMG_PCT_MIN}–${IMG_PCT_MAX}% snaps to the nearest end" placeholder="Auto" value="${pct ? `${pct}:${Math.round((100 - pct) * 10) / 10}` : ''}"></div>`
     + _selRow('Ratio', 'img:ratio', Object.keys(CARD_RATIOS).map((k) => [k, k]), _ratioKey(host), 1)
     + `<div class="prop-row"><span class="prop-label">Fit</span><div class="prop-align-group">${[['cover', 'Fill'], ['contain', 'Fit']].map(([f, t]) => `<button type="button" class="prop-align-btn${fit === f ? ' active' : ''}" data-cdl="img:fit" data-fit="${f}" title="${t}">${t}</button>`).join('')}</div></div>`;
 }
@@ -455,5 +470,5 @@ if (typeof window !== 'undefined') {
   document.addEventListener('change', _onRadius);
   document.addEventListener('change', _onPanel);
   document.addEventListener('click', _onPanel);
-  Object.assign(window, { addCardListBlock, cardListInsertBlocked, isCardListHost, cardListHostOf, cardListSections, cardListFit, cardListFillEmpty, cardListApply, cardNumberOf, cardListTextPx, cardListAfterAddCol, cardListTypeChanged });
+  Object.assign(window, { addCardListBlock, cardListInsertBlocked, isCardListHost, cardListHostOf, cardListSections, cardListFit, cardListFillEmpty, cardListApply, cardNumberOf, cardListTextPx, cardListAfterAddCol, cardListTypeChanged, cardListRowDrag });
 }
