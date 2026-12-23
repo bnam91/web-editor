@@ -552,8 +552,8 @@ const excludePad = (page) => page.evaluate(() => {
 });
 async function selectSlide(page, id) {
   await page.evaluate(() => window.deselectAll?.()); await raf2(page);
-  const r = await page.locator(`#${id} > .sld-track`).boundingBox();
-  await page.mouse.click(r.x + 20, r.y + 20); await raf2(page);
+  const r = await page.locator(`#${id}`).boundingBox();   // 블럭 가운데 누름 — 가운데 캐러셀 꼴(53466bb3d)에선 트랙 왼끝이 섹션 밖(x 104)이라 왼위 모서리 누름이 빗나감
+  await page.mouse.click(r.x + r.width / 2, r.y + 20); await raf2(page);
   await expect.poll(() => page.evaluate((id) => document.getElementById(id).classList.contains('selected'), id), { message: '[전제] 슬라이드 고름' }).toBe(true);
   const d = page.locator('#panel-right .prop-panel-tabs [data-rp-tab="design"]');
   if (await d.count()) { await d.click(); await raf2(page); }
