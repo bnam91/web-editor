@@ -654,6 +654,7 @@ test('S12 도형 사각형 — 사용자 6 0 3 0 = 선 둘(위 6 · 아래 3) + 
     console.log('[S12 켬 실측]', JSON.stringify({ w1, px1, w2 }));
     expect(w1, '★선 = 표준 굵기 한 값 6(옛 키 shapeStrokeWidth · svg stroke-width)').toEqual({ ds: '6', svg: '6' });
     expect(px1.top, '★PNG 위 변 어둡다(선 그려짐)').toBe('dark');
+    /* S12 왼변 연함 = 판정 8(현빈 261223 (가)) 로 면별 바꿀 곳 없어짐 · 옛 면별 문서 그대로 그려짐은 S12x 깃발 끔 판 면별 굵기 문서 → 켬으로 불러옴 이 지킴 */
     expect(w2, '★다시 열어도 같은 선').toEqual(w1);
     await shapeScene(page, 'ellipse');
     expect(await gone(), '★원 = □ 없음').toBe(true);
@@ -923,3 +924,44 @@ for (const [kind, make, sel, show, w] of [['icon-circle', 'window.addIconCircleB
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }
+
+/* S12x 면별 옛 문서 지킴(지디 261224 · 판정 8 (가) 그대로) — 깃발 끔 판에서 넣은 면별 굵기(에셋 5 0 2 0 · 도형 사각 6 0 3 0) 저장 → 깃발 켬(파일럿)으로 불러옴
+ *   ㉠ 그림(에셋 border 4값 · 도형 svg 선) = 끔 판과 같음 ㉡ 패널 열고 닫기만 = serializeProject 바이트 무변 ㉢ 양성대조(의도된 덮음): 표준 굵기 칸 3 = 넷 다 3
+ *   깃발 = js/dstd/apply.js FAMILY(내보낸 객체 · window.dstdApply.FAMILY) 를 판 안에서 바꿈 · 끝에 되돌림 */
+test('S12x 깃발 끔 판 면별 굵기 문서 → 켬으로 불러옴 = 그림 같음 · 패널 열고 닫기 바이트 무변 · 표준 굵기 칸 = 넷 다 덮음', async ({ page }) => {
+  const { errs, id: sid } = await shapeScene(page);
+  const fam = (on) => page.evaluate((on) => { const F = window.dstdApply?.FAMILY; if (F) { F.asset = on; F.shape = on; } return !!F; }, on);
+  expect(await fam(false), '[전제] 깃발 객체 있음').toBe(true);
+  await page.evaluate((id) => { const b = document.getElementById(id); window.deselectAll(); window.selectBlock(id); window.showShapeProperties?.(b); }, sid);
+  await page.click('#shape-stroke-sides-btn'); await page.click('#shape-stroke-sides-edges [data-edge-preset="custom"]');
+  for (const [s, v] of [['top', '6'], ['right', '0'], ['bottom', '3'], ['left', '0']]) { await page.fill(`#shape-stroke-w-${s}`, v); await page.locator(`#shape-stroke-w-${s}`).dispatchEvent('change'); }
+  const aid = await page.evaluate(() => { const sec = document.getElementById('sS8'), before = new Set(sec.querySelectorAll('.asset-block')); window.deselectAll(); window.selectSection(sec); window.addAssetBlock(); const b = [...sec.querySelectorAll('.asset-block')].find((x) => !before.has(x)); b.id = b.id || 'kS12x'; window.deselectAll(); window.selectBlock(b.id); window.showAssetProperties?.(b); return b.id; });
+  await fillChange(page, '#asset-stroke-num', '2');
+  await page.click('#asset-stroke-sides-btn'); await page.click('#asset-stroke-sides-edges [data-edge-preset="custom"]');
+  for (const [s, v] of [['top', '5'], ['right', '0'], ['bottom', '2'], ['left', '0']]) { await page.fill(`#asset-stroke-w-${s}`, v); await page.locator(`#asset-stroke-w-${s}`).dispatchEvent('change'); }
+  const look = () => page.evaluate(([sid, aid]) => { const a = document.getElementById(aid), cs = getComputedStyle(a);
+    return { lines: [...document.querySelectorAll(`#${sid} svg line`)].map((l) => `${l.getAttribute('y1')}:${l.getAttribute('stroke-width')}`), asset: [cs.borderTopWidth, cs.borderRightWidth, cs.borderBottomWidth, cs.borderLeftWidth] }; }, [sid, aid]);
+  const off = await look();
+  expect(off, '[전제] 끔 판 면별 그림 = 도형 선 둘(위 6 · 아래 3) · 에셋 5 0 2 0').toEqual({ lines: ['3:6', '98.5:3'], asset: ['5px', '0px', '2px', '0px'] });
+  const snap = await page.evaluate(() => { const s = window.serializeProject(); return typeof s === 'string' ? s : JSON.stringify(s); });
+  await fam(true);
+  await page.evaluate(async (snap) => { window.deselectAll(); await window.applyProjectData(JSON.parse(snap)); }, snap);
+  await page.waitForFunction(([sid, aid]) => !!document.getElementById(sid) && !!document.getElementById(aid), [sid, aid]);
+  expect(await look(), '★㉠ 켬으로 불러온 그림 = 끔 판과 같음').toEqual(off);
+  const ser = () => page.evaluate(() => { const s = window.serializeProject(); return typeof s === 'string' ? s : JSON.stringify(s); });
+  const s0 = await ser();
+  await page.evaluate(([sid, aid]) => { for (const [id, show] of [[sid, 'showShapeProperties'], [aid, 'showAssetProperties']]) { window.deselectAll(); window.selectBlock(id); window[show]?.(document.getElementById(id)); } window.deselectAll(); }, [sid, aid]);
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  expect(await ser() === s0, '★㉡ 켬 판 패널 열고 닫기만 = 바이트 무변').toBe(true);
+  /* ㉢ 양성대조(의도된 덮음) — 표준 Stroke 굵기 한 칸(section-stroke@main · 행 rid stroke-sides) = 넷 다 같은 값 */
+  await page.evaluate((aid) => { window.deselectAll(); window.selectBlock(aid); window.showAssetProperties?.(document.getElementById(aid)); }, aid);
+  await fillChange(page, '#asset-stroke-num', '3');
+  await page.evaluate((sid) => { window.deselectAll(); window.selectBlock(sid); window.showShapeProperties?.(document.getElementById(sid)); }, sid);
+  await fillChange(page, '#shape-stroke-width', '3');
+  const over = await page.evaluate(([sid, aid]) => { const a = document.getElementById(aid), s = document.getElementById(sid), cs = getComputedStyle(a);
+    return { asset: [cs.borderTopWidth, cs.borderRightWidth, cs.borderBottomWidth, cs.borderLeftWidth], lines: s.querySelectorAll('svg line').length, svg: s.querySelector('svg')?.style.strokeWidth ?? null }; }, [sid, aid]);
+  console.log('[S12x 실측]', JSON.stringify({ off, over }));
+  expect(over, '★㉢ 표준 굵기 칸 3 = 넷 다 3(에셋 border 4값 · 도형 면별 선 0 · svg 3)').toEqual({ asset: ['3px', '3px', '3px', '3px'], lines: 0, svg: '3' });
+  await fam(true);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
