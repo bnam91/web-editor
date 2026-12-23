@@ -14,6 +14,7 @@
  * P4 저장 → 다시 열기 뒤 크기 같음(±1) · P1~P3 그대로
  * P5 블럭 폭 420 · 칸 420 · 게시물 420 · 사진 420×525(±1)
  * P6 ⑤ 옛 보통 슬라이드 A 무변 · B 의 글 든 칸 = 그 글 그대로 · 게시물 0 · freeform 그대로 · B 의 빈 칸에만 게시물
+ * P8 (지디 판 덧 261223) 인스타 프리셋 블럭 = 섹션 안 가로 가운데(±1) · 프리셋 안 건 보통 슬라이드 = 옛 자리·폭 그대로
  * P7K 지킴 — 프리셋 안 넣은 칸 = freeform: 갈래 ㉮ 인스타 아닌 프리셋 있으면 그것 넣은 칸 · ㉯ 늘 = 인스타 넣은 뒤 앞·뒤 보통 슬라이드 칸 (갈래는 #insta P7K 줄에)
  * I3 칸마다(프레임 안): 계정머리 글(에셋 위) · 에셋(그림) · 새 그리드 로우(에셋 아래 · 칸 3 이상 = 하트·저장·특수기능 버튼) · 하트·저장 아이콘 이름
  * I4 넘김 = 슬라이드 블럭 GIF(탑-b 답 261223 · 지디 판 ② 조임): 프리셋 넣으면 효과 = slide-swipe · 보통 슬라이드 블럭이 이미 받는 효과 · GIF 판 = 칸 찍기(slidePrepare)가 칸마다 그림 · 그 판(slidePlan draw t 0→1)이 칸 1→2→3 게시물을 차례로 담음
@@ -506,5 +507,20 @@ test('P7K 지킴 — 보통 슬라이드 칸 · 인스타 아닌 프리셋(하�
   got['plainAfter'] = await freeOf(page, c);
   console.log('#insta P7K 갈래', opts.length ? '㉮ 다른 프리셋 ' + opts.length + ' + ㉯' : '㉯ 다른 프리셋 0 → 보통 칸만', JSON.stringify(got));
   expect(Object.values(got).every((f) => f.length > 0 && f.every(Boolean)), `★프리셋 아닌 칸 freeform ${JSON.stringify(got)}`).toBe(true);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+/* P8 지디 판 덧 261223 원문 «블럭 가운데 = 인스타 프리셋 걸 때만 섹션 안 가운데»: 프리셋 뒤 블럭 rect 가로 가운데 = 섹션 가로 가운데(±1) · 프리셋 안 건 보통 슬라이드 = 옛 자리·폭 그대로 */
+test('P8 인스타 프리셋 블럭 = 섹션 안 가로 가운데(±1) · 프리셋 안 건 보통 슬라이드 = 옛 자리 그대로', async ({ page }) => {
+  const errs = await scene(page);
+  const rect = (id) => page.evaluate((id) => { const e = document.getElementById(id); if (!e) return null; const r = e.getBoundingClientRect(); return { l: Math.round(r.left * 10) / 10, w: Math.round(r.width * 10) / 10, cx: Math.round((r.left + r.width / 2) * 10) / 10 }; }, id);
+  const a = await addPlainSlide(page);
+  const A0 = await rect(a);
+  const { id } = await makeInsta(page); await raf2(page);
+  const B = await rect(id), A1 = await rect(a);
+  const secCx = await page.evaluate((id) => { const r = document.getElementById(id).closest('.section-block').getBoundingClientRect(); return Math.round((r.left + r.width / 2) * 10) / 10; }, id);
+  console.log('#insta P8', JSON.stringify({ A0, A1, B, secCx }));
+  expect({ centered: !!B && Math.abs(B.cx - secCx) <= 1, plainSame: !!A0 && !!A1 && near(A0.l, A1.l) && near(A0.w, A1.w) },
+    `★가운데 ${JSON.stringify({ B, secCx, A0, A1 })}`).toEqual({ centered: true, plainSame: true });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
