@@ -426,13 +426,21 @@ function _rowContentMins(host, n) {
 }
 /** 크기 손잡이(대조표 #1 · overlay-handles.js) — 쥔 때 그려진 행 높이 rows0(px)를 합이 +dH 가 되게 비례로 px track 에 쓴다(행마다 칸 최소 높이~상한).
  *  호스트 height 는 안 쓴다 — 높이는 행이 정한다(update_frame_block 거절과 같은 뜻). ⌘Z 는 부르는 쪽(손잡이 arm·pushHistory). */
-export function frameGridScaleRows(host, rows0, dH) {
+/*  mode = 높이 나눔 갈래 한 곳(지디 261223) — 'ratio'(기본 · 비례) | 행 번호 n(그 행 하나가 dH 를 다 먹고 나머지 행 그대로 = 카드 «그림 칸이 먹음» 자리 · 부르는 쪽 아직 0)
+ *  shortcut: n 갈래는 그 행 바닥에서 멈춤(남은 몫을 다른 행에 안 넘김) — 카드가 쓰기로 정해지면 그때 넘김 규칙. */
+export function frameGridScaleRows(host, rows0, dH, mode = 'ratio') {
   if (!isFrameGridHost(host) || !Array.isArray(rows0) || rows0.length !== readFrameGrid(host).rows.length) return null;
   const sum = rows0.reduce((a, b) => a + b, 0);
   /* T5-01 #275 — 바닥 = min(칸 최소, 그 행 쥔 때 값): 쥔 때 이미 최소보다 낮던 행(옛 문서 21px 등)이 첫 끌기에 최소로 뛰지 않고 비율대로만 */
   let lo = rows0.map((t) => Math.min(FRAME_GRID_CELL_MIN_H, Math.round(t)));
   /* #316(갈래 D) — 줄일 때 행 바닥 = 그 행 내용 최소(track 은 minmax(px, auto) 라 내용보다 낮게 써도 안 줆) · 쥔 때 값은 안 넘음 */
   if (dH < 0) { const cm = _rowContentMins(host, rows0.length); lo = lo.map((l, i) => Math.min(Math.round(rows0[i]), Math.max(l, cm[i] || 0))); }
+  if (Number.isInteger(mode) && mode >= 0 && mode < rows0.length) {
+    const rows = rows0.map((t, i) => `${Math.min(FRAME_GRID_ROW_H_MAX, i === mode ? Math.max(lo[i], Math.round(t + dH)) : Math.round(t))}px`);
+    host.dataset.gridRows = JSON.stringify(rows.map(s => ({ s })));
+    _settleCells(host); applyFrameGrid(host);
+    return rows;
+  }
   /* 비례 · 바닥에 닿은 행은 바닥에 묶고 남은 몫을 나머지 행이 비례로(합 = 쥔 합 + dH · 다 묶이면 바닥 합) — #316 «끈 만큼 줆» */
   const T = Math.max(0, sum + dH), fixed = new Set();
   let f = 1;
