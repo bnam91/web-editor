@@ -286,22 +286,23 @@ test.describe('dstd 판정 10 화면', () => {
       expect(errs, 'pageerror 0').toEqual([]);
     });
   }
-  test('D10-2b — 30 표 «−» 막힘 · 눈 끔 = 블럭 바뀜', async ({ page }) => {
+  test('D10-2b — 30 표 «−» 막힘 · 눈 막힘(곧 지원)', async ({ page }) => {
     const errs = await start(page);
     /* 지디 261223 판정 2 표 30 «−» 는 설계상 막힘 */
     const id = await addBlock(page, 'addTableBlock()', '.table-block');
-    const html = () => page.evaluate((id) => document.getElementById(id).outerHTML, id);
-    await fam(page, 'chart', true);
+        await fam(page, 'chart', true);
     try {
       await open(page, id);
-      const rm = await page.evaluate((PANEL) => { const e = document.querySelector(PANEL)?.querySelector('#tbl-fill-remove'); return e ? { blocked: e.disabled || e.getAttribute('aria-disabled') === 'true', title: (e.title || '').trim() } : null; }, PANEL);
+      const st = (q) => page.evaluate(({ PANEL, q }) => { const e = document.querySelector(PANEL)?.querySelector(q); return e ? { blocked: e.disabled || e.getAttribute('aria-disabled') === 'true', title: (e.title || '').trim() } : null; }, { PANEL, q });
+      const rm = await st('#tbl-fill-remove');
       expect(rm, '#tbl-fill-remove 있음').toBeTruthy();
       expect(rm.blocked, '#tbl-fill-remove 막힘(aria-disabled=true 또는 disabled)').toBe(true);
       expect(rm.title.length, '#tbl-fill-remove title 까닭 글').toBeGreaterThan(0);
-      const h0 = await html();
-      expect(await page.evaluate((PANEL) => { const e = document.querySelector(PANEL)?.querySelector('#tbl-fill-eye'); if (!e) return false; e.click(); return true; }, PANEL), '#tbl-fill-eye 있음').toBe(true);
-      await settle(page);
-      expect(await html(), '#tbl-fill-eye 눌러 끔 → 블럭 바뀜(양성대조)').not.toBe(h0);
+      /* 지디 261223 표 글 숨기기 = 0.9.16 TABLE-FILL-EYE-HIDE-TEXT-01 */
+      const eye = await st('#tbl-fill-eye');
+      expect(eye, '#tbl-fill-eye 있음').toBeTruthy();
+      expect(eye.blocked, '#tbl-fill-eye 막힘(aria-disabled=true 또는 disabled)').toBe(true);
+      expect(eye.title, '#tbl-fill-eye title 에 «곧 지원»').toContain('곧 지원');
     } finally { await fam(page, 'chart', false); }
     expect(errs, 'pageerror 0').toEqual([]);
   });
