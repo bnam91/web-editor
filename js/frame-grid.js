@@ -1021,13 +1021,14 @@ export function frameGridHandlesPosition(overlay, host) {
     const i = +e.dataset.i, s = e.style;
     s.position = 'fixed'; s.zIndex = '97'; s.pointerEvents = 'auto';
     if (e.dataset.axis === 'col') {
-      const x = ox + _edgeAt(t.cols, t.cg, i) * t.k;
-      Object.assign(s, { left: (x - HIT / 2) + 'px', top: oy + 'px', width: HIT + 'px', height: innerH * t.k + 'px', cursor: 'col-resize' });
+      const x = ox + _edgeAt(t.cols, t.cg, i) * t.k, w = Math.max(HIT, t.cg * t.k);   // 0916 ②(현빈 9499) — 잡는 띠 = 간격 통째(좁으면 8) · 간격 안이라 칸 누름은 안 덮음
+      Object.assign(s, { left: (x - w / 2) + 'px', top: oy + 'px', width: w + 'px', height: innerH * t.k + 'px', cursor: 'col-resize' });
       _gutterClip(e, t, 'col', i, innerH);
     } else {
       const last = e.classList.contains('fg-gutter-end');
-      const y = oy + (last ? (innerH + Math.max(0, t.rg) / 2) : _edgeAt(t.rows, t.rg, i)) * t.k;   // 13407 T2 — 음수 행 간격(13160 · −50)이면 끝 손잡이가 칸 안으로 −25 들어와 1×1 칸 가운데를 덮었다(아이맥 I75 elementFromPoint = .fg-gutter-end) → 끝 손잡이는 간격 0 아래로 안 올림
-      Object.assign(s, { left: ox + 'px', top: (y - HIT / 2) + 'px', width: innerW * t.k + 'px', height: HIT + 'px', cursor: 'row-resize' });
+      const y = oy + (last ? (innerH + Math.max(0, t.rg) / 2) : _edgeAt(t.rows, t.rg, i)) * t.k;
+      const h = last ? HIT : Math.max(HIT, t.rg * t.k);   // 0916 ② — 칸 사이 띠 = 간격 통째 · 끝 손잡이는 옛 8   // 13407 T2 — 음수 행 간격(13160 · −50)이면 끝 손잡이가 칸 안으로 −25 들어와 1×1 칸 가운데를 덮었다(아이맥 I75 elementFromPoint = .fg-gutter-end) → 끝 손잡이는 간격 0 아래로 안 올림
+      Object.assign(s, { left: ox + 'px', top: (y - h / 2) + 'px', width: innerW * t.k + 'px', height: h + 'px', cursor: 'row-resize' });
       if (!last) _gutterClip(e, t, 'row', i, innerW);
     }
   });

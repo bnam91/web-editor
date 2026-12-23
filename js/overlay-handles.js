@@ -606,8 +606,8 @@ function _onHandleMouseDown(e, ss, dir) {
     if (_fgRows0 && /[ns]/.test(_dirL)) {   // 그리드 호스트(전폭 여부 무관) = 행 track · 지디 98 다시
       /* 98 2차 덧(KN1): data-height(최소) 가 있으면 내용 높이(stretch 뺀 행 합 _fgContentH) 위에선 data-height 만 옮김(행 px 안 굳음) · 그 밑으로 줄일 때만 행을 stretch 뺀 track(_fgRowsNat)에서 줄임 */
       if (+ss.dataset.height > 0 && _fgRowsNat) {
-        if (newH >= _fgContentH) { ss.dataset.height = String(Math.round(newH)); window.applyFrameGrid?.(ss); }
-        else { ss.dataset.height = String(Math.max(0, Math.round(newH))); window.frameGridScaleRows?.(ss, _fgRowsNat, newH - _fgContentH); }
+        /* 0916 새 그리드 ③(현빈 9499 · 지디 261223 ⓐ) — 내용 위로 늘릴 때도 행 px 비례(옛 그리드·카드처럼 안쪽 줄이 따라 큼) · 옛: data-height 만 옮겨 남는 높이를 stretch 가 행마다 같은 몫으로 나눔 */
+        ss.dataset.height = String(Math.max(0, Math.round(newH))); window.frameGridScaleRows?.(ss, _fgRowsNat, newH - _fgContentH);
       } else window.frameGridScaleRows?.(ss, _fgRows0, newH - startH);
     } else if (!isFullWidth && !_fgRows0) {
       ss.style.height = `${newH}px`; ss.style.minHeight = `${newH}px`; ss.dataset.height = String(newH);
