@@ -7,7 +7,7 @@
  * I1 입구 진짜 클릭 = 슬라이드 블럭(프레임 칸 · 칸 2 이상 = 넘길 것) · 오류 0
  * I2 4:5 = 게시물 «사진»(칸 안 에셋) 비율 — 에셋 높이/폭 = 1.25(±1%) · 칸 전체는 4:5 아님(계정머리+사진+단추 줄+글 세로 꼴 · 탑-b 바로잡음 261223) · 칸 폭 꽉 채움 단언 0(원문 밖)
  * I3 칸마다(프레임 안): 계정머리 글(에셋 위) · 에셋(그림) · 새 그리드 로우(에셋 아래 · 칸 3 이상 = 하트·저장·특수기능 버튼) · 하트·저장 아이콘 이름
- * I4 넘김 = 슬라이드 블럭 GIF — 효과 = 한 장씩 넘김 갈래(가로 넘김·제자리·가운데 · 흐름 아님) · slidePlan 이 칸 수대로 그림 계획(길이 > 0)
+ * I4 넘김 = 슬라이드 블럭 GIF(탑-b 답 261223): 효과 = 보통 슬라이드 블럭이 이미 받는 효과 하나(이름 단언 0 · flow 포함) · GIF 판 = 칸 찍기(slidePrepare)가 칸마다 그림 · 그 판(slidePlan draw t 0→1)이 칸 1→2→3 게시물을 차례로 담음
  * I5 하트(또는 저장) 특수기능 켬(진짜 클릭: 아이콘 → 안 바뀌면 오른 패널의 하트/저장/특수기능 단추) → 앱 undo() 한 번 = 켜기 «전» 꼴(아이콘 이름·색 다 옛것) · redo() = 켠 꼴 다시(지디 261223 · 진짜 ⌘키 0 = 앱 함수)
  * I6 프리셋 하트·저장 아이콘 고름 → 패널의 옛 «채움/선»(Material Symbols [data-ms-fill] 줄) 안 보임 = computed display none·visibility hidden·크기 0(hidden 속성만으론 판정 안 함) · 없음도 안 보임
  * I6K 지킴 — 같은 판 프리셋 아닌 보통 material 아이콘(addIconifyBlock 'material-symbols:favorite') 고름 → 그 줄 보임(바탕부터 초)
@@ -20,7 +20,6 @@ const { bootApp } = require('./_root-harness.js');
 const ENTRY_RE = /인스타|insta/i;
 const HEART_RE = /heart|하트|like|좋아요|favorite/i;   // favorite = Material Symbols 의 하트 이름(조각 1 지혜맥: 하트 0 · 저장만 걸림)
 const SAVE_RE = /bookmark|save|저장|북마크/i;
-const STEP_FX = ['slide-swipe', 'slide-fade', 'slide-cut', 'slide-center', 'slide-trail'];   // 한 장씩 넘김 갈래(slide-motion _stepping 의 가로·제자리) — 흐름(flow)·세로·여러 줄 아님
 const RATIO = 5 / 4, RATIO_TOL = 0.01;   // 사진 4:5 = 높이/폭 1.25 · 1% = 정수 px 반올림 품(사진 수백 px 에서 1~3px)
 
 const FX_RE = /특수|special|heart|하트|좋아요/i;   // 오른 패널 켜기 단추 글 — 저장/save 뺌(템플릿 저장 등 남의 단추 오클릭 막음) · like 뺌(“likely” 같은 낱말 걸림)
@@ -118,14 +117,48 @@ test('I3 칸마다 — 계정머리 글(에셋 위) · 에셋 · 새 그리드 �
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('I4 넘김 = 슬라이드 블럭 GIF — 한 장씩 넘김 효과 · GIF 계획(칸 수 · 길이 > 0)', async ({ page }) => {
+test('I4 넘김 = 슬라이드 블럭 GIF — 기존 효과 하나 · GIF 판이 칸 1→2→3 게시물을 차례로 담음', async ({ page }) => {
   const errs = await scene(page);
   const { id } = await makeInsta(page);
   const L = await look(page, id);
-  expect(L, '[전제] 블럭').not.toBeNull();
-  expect(STEP_FX.includes(L.fx), `★넘김 효과 아님(${L.fx})`).toBe(true);
-  const plan = await page.evaluate((id) => { const p = window.slidePlan?.(document.getElementById(id)); return p ? { ms: p.duration, fx: p.fx } : null; }, id);
-  expect({ plan: !!plan && plan.ms > 0, fx: plan && plan.fx }, `★GIF 계획 ${JSON.stringify(plan)}`).toEqual({ plan: true, fx: L.fx });
+  expect(L && L.n >= 2, '[전제] 칸 2 이상').toBe(true);
+  /* 기존 명부 = 프리셋 아닌 보통 슬라이드 블럭이 그 효과를 받는가(slidePlan 셋째 인자 = 명부 안이면 그대로 · 밖이면 블럭 제 효과로 떨어짐) — 이름 박지 않음 */
+  const known = await page.evaluate((fx) => {
+    window.selectSection(document.querySelector('#canvas .section-block'));
+    const before = new Set([...document.querySelectorAll('#canvas .slide-block')]);
+    window.addSlideBlock?.();
+    const plain = [...document.querySelectorAll('#canvas .slide-block')].find((b) => !before.has(b));
+    if (!plain) return { plain: false };
+    const other = plain.dataset.animFx === fx ? null : plain.dataset.animFx;
+    const r = { plain: true, fx, takes: window.slidePlan(plain, undefined, fx).fx === fx, same: !other };
+    plain.closest('.row')?.remove(); plain.remove();
+    return r;
+  }, L.fx);
+  expect(known.plain, '[전제] 보통 슬라이드 블럭 만듦').toBe(true);
+  expect(known.takes, `★효과 ${L.fx} = 보통 슬라이드 블럭 기존 효과 명부 밖(프리셋이 새 움직임 들임)`).toBe(true);
+  /* GIF 판: 칸 찍기 뒤 칸 그림 n 장 · 칸 i 그림을 i 번째 단색으로 바꿔 끼우고(찍기 성공 확인 뒤 · 칸들이 같은 틀이라 실제 그림으론 어느 칸인지 못 가름) t 0→1 60 장면 중 가장 넓은 색 = 보이는 칸 → 처음 보인 차례 */
+  const g = await page.evaluate(async (id) => {
+    const b = document.getElementById(id);
+    const imgs = await window.slidePrepare(b);
+    const shot = { n: imgs ? imgs.length : 0, ok: !!imgs && imgs.every((c) => c && c.width > 0 && c.height > 0), err: b._sldImgs?.err || null };
+    if (!shot.ok) return { shot };
+    const COL = [[255, 0, 0], [0, 200, 0], [0, 0, 255], [255, 200, 0], [200, 0, 200], [0, 200, 200], [120, 60, 0], [0, 0, 0]];
+    b._sldImgs.imgs = imgs.map((c, i) => { const k = document.createElement('canvas'); k.width = c.width; k.height = c.height; const x = k.getContext('2d'); x.fillStyle = `rgb(${COL[i % COL.length].join(',')})`; x.fillRect(0, 0, k.width, k.height); return k; });
+    const plan = window.slidePlan(b), W = Math.max(1, Math.round(b.offsetWidth)), H = Math.max(1, Math.round(b.offsetHeight));
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
+    const seq = [];
+    for (let f = 0; f < 60; f++) {
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+      plan.draw(ctx, W, H, null, f / 60);
+      const d = ctx.getImageData(0, 0, W, H).data, cnt = new Array(imgs.length).fill(0);
+      for (let p = 0; p < d.length; p += 16) for (let i = 0; i < imgs.length; i++) { const c = COL[i % COL.length]; if (Math.abs(d[p] - c[0]) < 20 && Math.abs(d[p + 1] - c[1]) < 20 && Math.abs(d[p + 2] - c[2]) < 20) { cnt[i]++; break; } }
+      const top = cnt.indexOf(Math.max(...cnt)); seq.push(cnt[top] > 0 ? top : -1);
+    }
+    const first = []; for (const i of seq) if (i >= 0 && !first.includes(i)) first.push(i);
+    return { shot, ms: plan.duration, first, seq: seq.join('') };
+  }, id);
+  expect(g.shot && g.shot.ok && g.shot.n === L.n, `★칸 찍기 = 칸마다 그림 ${JSON.stringify(g.shot)}`).toBe(true);
+  expect({ ms: g.ms > 0, first: g.first }, `★GIF 판이 칸 1→2→3 차례로 담음 ${JSON.stringify(g)}`).toEqual({ ms: true, first: [...Array(L.n).keys()] });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
