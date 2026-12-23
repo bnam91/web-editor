@@ -15,6 +15,8 @@ const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimation
 /* c = 조사 판정 c 칸(블럭 → [[이름, 선택자…]]) · 근거 = rp-serve catalog/docs/dstd/g<n>.json */
 const A_SHAPE = ['{p}-x-number', '{p}-y-number', '{p}-rot-num', '{p}-rot-90', '{p}-flip-h', '{p}-flip-v', '{p}-w-num', '{p}-h-num', '{p}-ratio', '{p}-opacity', 'shape-stroke-body', '{p}-fx-list'];
 const A_XY = ['{p}-x-number', '{p}-y-number', '{p}-opacity'];
+/* Templates 표준 틀(판정 4 (가) 반영 중 · 시험 전) — 블럭 11 모두 bridge sec.template */
+const A_TPL = ['blk-tpl-name', 'blk-tpl-folder', 'blk-tpl-folder-new-wrap', 'blk-tpl-tags', 'blk-tpl-save'];
 /* a = 다리(js/dstd/bridge/shape.js)에 놓은 앱 id · D4 는 c 수가 아니라 a 자리만 잼(지디 시험 규칙 · 통과조건 = 원문·카탈로그 main) */
 const BLOCKS = [
   { no: '22', sel: '.shape-block[data-shape-type="rectangle"]', add: "window.addShapeBlock('rectangle')", p: 'shape', a: [...A_SHAPE, 'shape-fill-row'], c: [['가림막', '#shape-fx-redact']] },
@@ -25,7 +27,7 @@ const BLOCKS = [
   { no: '24', sel: '.shape-block[data-shape-type="arrow"]', add: "window.addShapeBlock('arrow')", p: 'shape', a: A_SHAPE, c: [['끝점', '#shape-stroke-start', '#shape-stroke-end']] },
   { no: '33', sel: '.divider-block', add: 'window.addDividerBlock()', p: 'dvd', pad: 'dvd-padx-number', a: [...A_XY, 'dvd-width-number', 'dvd-length-number'], c: [] },
   { no: '34', sel: '.gap-block', add: 'window.addGapBlock()', p: 'gap', a: ['gap-w-number', 'gap-number', 'gap-ratio', '{p}-opacity'], c: [['높이 프리셋', '.gap-preset-btn[data-h]']] },
-  { no: '44', sel: '.laurel-block', add: 'window.addLaurelBlock()', p: 'lrl', a: [...A_XY, 'lrl-fullbleed-toggle', 'lrl-all-color-row', 'lrl-all-gap-num'], c: [['All sizes', '#lrl-all-height-num'], ['그리드 피커', '#lrl-grid-picker'], ['Cell gap', '#lrl-grid-col-gap-num', '#lrl-grid-row-gap-num'], ['All fills', '#lrl-all-fill']] },
+  { no: '44', sel: '.laurel-block', add: 'window.addLaurelBlock()', p: 'lrl', a: [...A_XY, 'lrl-fullbleed-toggle', 'lrl-all-color-row', 'lrl-grid-col-gap-num', 'lrl-grid-row-gap-num'], c: [['All sizes', '#lrl-all-height-num'], ['그리드 피커', '#lrl-grid-picker'], ['All gaps', '#lrl-all-gap-num'], ['All fills', '#lrl-all-fill']] },
   { no: '45', sel: '.bridge-block', add: 'window.addBridgeBlock()', p: 'brg', a: A_XY, c: [['회전 슬라이드', '#brg-rot-slide']] },
   { no: '46', sel: '.radial-block', add: 'window.addRadialBlock()', p: 'rdl', pad: 'rdl-padx-number', a: [...A_XY, 'rdl-fullbleed-toggle', 'rdl-clip-toggle', 'rdl-typo-font-weight', 'rdl-typo-size-number', 'rdl-stroke-body'], c: [['점 크기·아이콘', '#rdl-dot', '#rdl-icon'], ['칸 크기', '#rdl-cell'], ['반지름', '#rdl-radius'], ['시작 각도', '#rdl-start'], ['끝 각도·중심·되돌리기', '#rdl-end', '#rdl-cx', '#rdl-angle-reset'], ['라벨 부위 글귀', '[data-sec="typography"] .prop-field-label'], ['점 색·칸 채움', '#rdl-dotcolor', '#rdl-cellfill'], ['가운데 배경·글자', '#rdl-center-bg', '#rdl-center-color'], ['라벨 색', '#rdl-labelcolor'], ['연결선 종류', '#rdl-line-select'], ['선 연장', '#rdl-lineext-number']] },
 ];
@@ -54,7 +56,7 @@ test.describe('dstd 묶음 shape', () => {
       await page.evaluate(() => { window.dstdApply = window.__dstdF; });
       expect(off.html, '끔 = dstdApply 지운 판과 html 같음').toBe(none.html);
       expect(off.proj, '저장 바이트 같음').toBe(none.proj);
-      const aIds = B.a.map((x) => x.replace('{p}', B.p));
+      const aIds = [...B.a, ...A_TPL].map((x) => x.replace('{p}', B.p));
       const aHave = await page.evaluate(({ aIds, PANEL }) => { const p = document.querySelector(PANEL); return aIds.filter((x) => p.querySelector('#' + CSS.escape(x))); }, { aIds, PANEL });
       expect(aHave, '끔 판 패널에 a 칸 있음(양성대조)').toContain(`${B.p}-opacity`);
 

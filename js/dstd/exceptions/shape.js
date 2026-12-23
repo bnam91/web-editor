@@ -83,8 +83,7 @@ export default {
    "lrl-all-height-num",
    "lrl-grid-picker",
    "layout-gap-x",
-   "lrl-grid-col-gap-num",
-   "lrl-grid-row-gap-num",
+   "lrl-all-gap-num",
    "rdl-dot",
    "rdl-icon",
    "rdl-cell",
@@ -320,7 +319,7 @@ export default {
   ]
  },
  "stroke": {
-  "notes_dstd8": "판정 8 (가) 반영 중 · 시험 전 — 면별 굵기 걷음 · 바탕 필요: _stroke-section.js sides 덩이 id · 그때 블럭 exc.stroke skip ['stroke-sides'] (지금 shape-stroke-body 가 몸째라 skip 하면 Stroke 통째 rest)",
+  "notes_dstd8": "판정 8 (가) 반영 중 · 시험 전 — 면별 굵기 걷음 · 덩이 id = shape-stroke-sides({p}-stroke-sides · sidesSlotHTML · 사각형만) · 카탈로그 stroke 절 줄 = head·stroke-sides(모듈 통째)뿐이라 skip 하면 Stroke 통째 빠짐 · 바탕 필요: drop(exc.stroke.drop ['{p}-stroke-sides'] = 틀 밖·rest 에도 안 둠 · 2차 261223)",
   "notes": [
    {
     "block": "25",
@@ -540,8 +539,8 @@ export default {
   "notes": [
    {
     "block": "*",
-    "rule": "판정 5 (가) 반영 중 · 시험 전 — 다리 표 template-name → blk-tpl-name · folder → blk-tpl-folder · folder-new → blk-tpl-folder-new · tags-comma → blk-tpl-tags · save → blk-tpl-save",
-    "keep": "바탕 필요: apply.js SKIP_SECS 에서 template 뺌 + #blk-tpl-form 새 폴더 감싸개 id"
+    "rule": "판정 5 (가) 반영 중 · 시험 전 — 다리 = bridge sec.template(TPL) template-name → blk-tpl-name · folder → blk-tpl-folder · folder-new → blk-tpl-folder-new-wrap · tags-comma → blk-tpl-tags · save → blk-tpl-save",
+    "keep": "바탕 05fb17bbb(byBlock sec.template 있을 때만 표준 틀)"
    },
    {
     "block": "25",
