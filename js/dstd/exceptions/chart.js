@@ -66,8 +66,6 @@ export default {
    "grd-width-mode",
    "grd-size-toggle",
    "grd-grid-picker",
-   "grd-col-gap-number",
-   "grd-row-gap-number",
    "자식 간격",
    "grd-flatten-cols",
    "tbl-img-h-num-<i>",
@@ -76,7 +74,6 @@ export default {
    "Child gap",
    "Nested column v-align",
    "grb-bar-thickness-number",
-   "grb-item-gap-number",
    "grb-seg-gap-number",
    "grb-seg-wave-toggle"
   ],
@@ -375,6 +372,8 @@ export default {
   ]
  },
  "template": {
+  "bridge": { "template-name": "blk-tpl-name", "folder": "blk-tpl-folder", "folder-new": "blk-tpl-folder-new", "tags-comma": "blk-tpl-tags", "save": "blk-tpl-save" },
+  "bridgeNote": "판정 5 (가) 반영 중 · 시험 전 · 바탕 필요: apply.js SKIP_SECS 에서 template 뺌 + #blk-tpl-form 새 폴더 감싸개 id",
   "notes": [
    {
     "block": "29",
@@ -440,10 +439,6 @@ export default {
   ]
  },
  "selection": {
-  "rest": [
-   "grb-vlabel",
-   "grb-xlabel"
-  ],
   "notes": [
    {
     "block": "32",
