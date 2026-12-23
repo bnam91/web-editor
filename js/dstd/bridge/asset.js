@@ -59,7 +59,7 @@ const ASSET_EXC = {
   position: posX({ 'rotation:0-2': WHY.flip, 'rotation:0-3': WHY.flip }),
   layout: { skip: ['indiv-pad'], dim: { 'dimensions:end': WHY.pin, ...GAP }, dimIfMissing: GAP_MISS },
   fill: { dim: { 'cvar:0-0': WHY.cvar } },
-  stroke: { skip: ['stroke-sides'] },
+  stroke: { drop: ['{p}-stroke-sides'] },
 };
 
 export default {
@@ -70,7 +70,7 @@ export default {
   byBlock: [
     {
       sel: '.asset-block[data-preset="logo"]', blocks: ['19'], p: 'asset', sec: ASSET_SEC, exc: ASSET_EXC,
-      note: ['Templates = 판정 5 (가) 반영 중 · 시험 전 — 표준 틀(TPL)', 'Gap = 판정 3 (가) 반영 중 · 시험 전 — 0-0 dim · 0-1 dimIfMissing', '면별 굵기 = 판정 8 (가) 반영 중 · 시험 전 — stroke-sides skip(14~19 · 덩이 asset-stroke-sides) · 선 몸은 rest · 같이 걷음 = 바탕 필요: drop'],
+      note: ['Templates = 판정 5 (가) 반영 중 · 시험 전 — 표준 틀(TPL)', 'Gap = 판정 3 (가) 반영 중 · 시험 전 — 0-0 dim · 0-1 dimIfMissing', '면별 굵기 = 판정 8 (가) 반영 중 · 시험 전 — 선 몸(asset-stroke-controls) 다리 · 덩이 asset-stroke-sides = drop(hidden + data-std-drop)'],
     },
     {
       sel: '.asset-block', blocks: ['14', '15', '16', '17', '18'], p: 'asset', sec: ASSET_SEC, exc: ASSET_EXC,

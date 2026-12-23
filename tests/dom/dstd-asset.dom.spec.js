@@ -114,6 +114,7 @@ for (const [nn, add, cls, numId, key, val] of CASES) {
       await settle(page);
       expect(await page.evaluate(() => window.__dsT.outerHTML), 'D3 흐림 눌러도 블럭 같음').toBe(before3);
       expect(r.bad, 'D4 다리 a 칸 = 모두 .prop-std 안 · rest 0').toEqual([]);
+      if (cls === 'asset-block') expect(await page.evaluate((PANEL) => { const n = document.querySelector(PANEL + ' #asset-stroke-sides'); return !!n && n.hidden && n.hasAttribute('data-std-drop'); }, PANEL), 'D4 drop 면별 굵기 = hidden + data-std-drop(판정 8 (가) 반영 중 · 시험 전 · 표준 안·rest 0 셈 밖)').toBe(true);
       expect(r.appear, 'D5 Appearance 덩어리(.ui-appearance · Opacity째) = 표준 corners 줄 안 · rest 에 Opacity 0').toBe(true);
     } finally {
       await setFam(page, false);
