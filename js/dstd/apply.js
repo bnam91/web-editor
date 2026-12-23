@@ -140,11 +140,12 @@ function applyDoc(K, secs, fam, st, block, panel) {
   body.replaceChildren(std);
   if (rest.firstChild) body.appendChild(rest);
   /* 합친 절(size·padding → layout 등) = 표준엔 없는 절(8910 · 판정 6) — 빈 머리 껍데기를 패널 몸에 안 남기고 숨은 보관함으로(노드·hidden·data-std-merged 그대로 · 게이트 «빈 머리 절» P4·P15·P16·V7) */
+  if (merged.length) main.dataset.stdHas = merged.map((s) => s.dataset.sec).join(' ');   /* 보관함으로 간 절 키 — expandPanelSection(키)가 주 절(묶음)을 찾게(fold-expand-366 E2) */
   for (const s of merged) holdOf(panel).appendChild(s);
   /* Templates 표준 = 폼 늘 펼침 · 접기 토글 없음(8910 section-template · W4 P18) — 칸은 표준 줄로 옮겼으니 여닫이 단추·빈 폼 틀은 보관함으로(노드·배선 남김) */
   if (K === 'template') { const tog = panel.querySelector('#blk-tpl-toggle'), form = panel.querySelector('#blk-tpl-form');
     if (tog) { tog.hidden = true; holdOf(panel).appendChild(tog); }
-    if (form) { if (form.querySelector(CTRL)) form.hidden = false; else { form.hidden = true; holdOf(panel).appendChild(form); } } }   /* 표준 줄이 못 받은 칸이 남은 블럭(gap 등)은 폼째 펼쳐 rest 에 둠 — 토글 걷고 칸까지 숨기면 저장 길이 사라짐(게이트 «빈 머리 절: template») */
+    if (form) { form.hidden = false; if (!form.querySelector(CTRL)) { std.replaceWith(form); form.appendChild(std); } } }   /* 빈 폼 틀 = 표준 줄을 감싸 늘 보임(#blk-tpl-form 보임 · P18b) · 칸 남은 폼은 rest 에서 펼침 */   /* 표준 줄이 못 받은 칸이 남은 블럭(gap 등)은 폼째 펼쳐 rest 에 둠 — 토글 걷고 칸까지 숨기면 저장 길이 사라짐(게이트 «빈 머리 절: template») */
   /* drop = 판정이 «같이 걷음»(⑧ 면별 굵기) — 절 밖 숨은 보관함으로 옮김(노드·배선 남김 · 끔 판 무변) · 덩이를 여는 단추(aria-controls)도 같이 · std 가 패널에 붙은 뒤에 찾음(전엔 떨어진 std 안이라 못 찾음) */
   for (const v of X.drop) { const q = v.replace('{p}', P); const n = /^[.\[]/.test(q) ? panel.querySelector(q) : panel.querySelector('#' + CSS.escape(q)); if (!n) continue;
     const hold = holdOf(panel);

@@ -117,7 +117,7 @@ export function expandSection(key) {
   for (const btn of document.querySelectorAll('[data-fold-for]')) {
     if (btn.getAttribute('aria-expanded') === 'true') continue;
     const box = document.getElementById(btn.dataset.foldFor);
-    if (box && (box.dataset.sec === key || box.querySelector(`[data-sec="${key}"]`))) btn.click();
+    if (box && (box.dataset.sec === key || box.querySelector(`[data-sec="${key}"]`) || box.matches(`[data-std-has~="${key}"]`) || box.querySelector(`[data-std-has~="${key}"]`))) btn.click();   /* data-std-has = dstd 가 보관함으로 옮긴 합친 절 키(깃발 끔 = 속성 0) */
   }
 }
 if (typeof window !== 'undefined') window.expandPanelSection = expandSection;
