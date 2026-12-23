@@ -18,7 +18,7 @@ const LG_TYPO = '태그 글꼴은 크기·굵기만 저장돼요';
 
 const txtSec = (o = {}) => ({
   position: {
-    'alignment:0-0': '{p}-flow-align-group',
+    'alignment:0-0': '[data-float-align-row]:has(> #{p}-flow-align-group), #{p}-flow-align-group:not([data-float-align-row] > *)',   /* 줄째(가로 셋 + 세로 셋 + 사슬 · S0-5 여섯) — 가로 묶음 id 만 걸면 세로 셋이 rest 로 떨어짐(flowalign6-3456 · rpqa-q334 B1) */
     'position:0-0': '{p}-x-number', 'position:0-1': '{p}-y-number',
     'rotation:0-0': '{p}-rot-number', 'rotation:0-1': '{p}-rot-90', 'rotation:0-2': '{p}-flip-h', 'rotation:0-3': '{p}-flip-v',
   },
