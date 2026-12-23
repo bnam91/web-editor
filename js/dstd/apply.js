@@ -150,13 +150,13 @@ export function dstdApply(panel, block) {
   ASM.setLabels(LBL, st.lang);
   const G = {};
   panel.querySelectorAll('.prop-section[data-sec]').forEach((sec) => { const K = DOC_OF[sec.dataset.sec] || sec.dataset.sec; (G[K] ||= []).push(sec); });
-  /* f6 = Selection 색을 special 절이 그림(card 35·36 · 판정 ①) — selection 머리가 없으면 selection 다리 노드를 품은 special 절을 표준 Selection 절로 끌어옴 */
+  /* f6 = Selection 색을 special 절이 그림(card 35·36 · 판정 ①) — selection 머리가 없으면 selection 다리 노드를 품은 special 절을 표준 Selection 절로 끌어옴 · Design 탭 몫(data-sec-tab · 안 주면 Component 탭 절이라 Design 보기에서 display:none) */
   if (!G.selection && G.special) {
     const br = BRIDGE[fam] || {}, ent = pick(br, block), P = ent?.p ?? br.p ?? '';
     const vals = Object.values({ ...(br.sec?.selection || {}), ...(ent?.sec?.selection || {}) }).flat().map((v) => v.replace('{p}', P));
     const has = (s) => vals.some((q) => { try { return s.querySelector(/^[.\[]/.test(q) ? q : '#' + CSS.escape(q)); } catch { return false; } });
     const got = G.special.filter(has);
-    if (got.length) { got.forEach((s) => { s.dataset.stdWasSec = s.dataset.sec; s.dataset.sec = 'selection'; }); G.selection = got; G.special = G.special.filter((s) => !got.includes(s)); if (!G.special.length) delete G.special; }
+    if (got.length) { got.forEach((s) => { s.dataset.stdWasSec = s.dataset.sec; s.dataset.sec = 'selection'; s.dataset.secTab = 'design'; }); G.selection = got; G.special = G.special.filter((s) => !got.includes(s)); if (!G.special.length) delete G.special; }
   }
   for (const [K, secs] of Object.entries(G)) { try { applyDoc(K, secs, fam, st, block, panel); } catch (e) { console.warn('[dstd] 절 표준 그리기 실패 — 옛 몸 그대로', K, e); } }   /* 절 하나가 깨져도 패널은 열림 */
   globalThis.refreshPanelTabs?.(panel);
