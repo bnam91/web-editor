@@ -184,8 +184,7 @@ const iconLook = (page, id) => page.evaluate(({ id, H, S }) => {
   const re = new RegExp(H + '|' + S, 'i'), own = (e) => ['data-icon-name', 'data-layer-name', 'aria-label', 'title', 'alt'].map((a) => e.getAttribute(a) || '').join(' ').trim();
   const paint = (e) => { const c = getComputedStyle(e); return [c.color, c.fill, c.stroke, c.backgroundColor].join(','); };
   return [...b.querySelectorAll('*')].filter((e) => re.test(own(e))).map((e) => ({ name: own(e), paint: paint(e),
-    inner: [...e.querySelectorAll('svg, path, use, circle, rect, polygon')].map((x) => paint(x) + '|' + (x.getAttribute('fill') || '') + '|' + (x.getAttribute('stroke') || '') + '|' + (x.getAttribute('href') || x.getAttribute('xlink:href') || '')).join(';'),
-    html: e.innerHTML.length }));
+    inner: [...e.querySelectorAll('svg, path, use, circle, rect, polygon')].map((x) => paint(x) + '|' + (x.getAttribute('fill') || '') + '|' + (x.getAttribute('stroke') || '') + '|' + (x.getAttribute('href') || x.getAttribute('xlink:href') || '') + '|' + (x.getAttribute('d') || '')).join(';') }));   // 모양 = path d · innerHTML 길이는 뺌(고르면 손잡이 등 고름 장식이 안에 붙어 3724↔596 · 지혜맥 1e)
 }, { id, H: HEART_RE.source, S: SAVE_RE.source });
 
 test('I5 하트(또는 저장) 특수기능 켬 → undo 한 번 = 켜기 전 꼴 · redo = 켠 꼴', async ({ page }) => {
@@ -284,7 +283,8 @@ test('I7 프리셋 하트 아이콘 고름 → 특수기능(하트/저장) 줄 =
       .filter((e) => vis(e) && re.test((e.textContent || '') + ' ' + (e.title || '') + ' ' + (e.getAttribute('aria-label') || '') + ' ' + (e.closest('.prop-row')?.textContent || '')));
     return ctl.map((e) => { const s = e.closest('.prop-section'); return { txt: (e.textContent || e.title || '').trim().slice(0, 30), sec: s ? ((s.querySelector('.prop-sec-title-text')?.textContent || s.dataset.title || '').trim()) : null }; });
   }, FX_RE.source);
-  expect(r.length > 0, `★패널에 특수기능(하트/저장) 줄 없음 ${p.trail.join(' → ')}`).toBe(true);
+  const secs = await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-section')].filter((x) => x.getClientRects().length).map((x) => (x.querySelector('.prop-sec-title-text')?.textContent || x.dataset.title || '?').trim() + ':' + [...x.querySelectorAll('button, label, select')].filter((e) => e.getClientRects().length).map((e) => (e.textContent || e.title || '').trim().slice(0, 14)).filter(Boolean).slice(0, 6).join('/')));
+  expect(r.length > 0, `★패널에 특수기능(하트/저장) 줄 없음 ${p.trail.join(' → ')} · 보이는 절 ${JSON.stringify(secs)}`).toBe(true);
   expect(r.some((x) => x.sec === 'Instagram'), `★특수기능 줄이 «Instagram» 절에 없음 ${JSON.stringify(r)}`).toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
