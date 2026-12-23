@@ -5,7 +5,16 @@
  *   아이콘 = 그 요소·조상의 이름 글(data-icon-name · data-layer-name · aria-label · title · alt)에 /heart|하트|like|좋아요/ · /bookmark|save|저장|북마크/
  *   새 그리드 = 칸 안 [data-grid-cell] 칸들(새 그리드 칸 표 · 바탕부터 있는 것)
  * I1 입구 진짜 클릭 = 슬라이드 블럭(프레임 칸 · 칸 2 이상 = 넘길 것) · 오류 0
- * I2 4:5 = 게시물 «사진»(칸 안 에셋) 비율 — 에셋 높이/폭 = 1.25(±1%) · 칸 전체는 4:5 아님(계정머리+사진+단추 줄+글 세로 꼴 · 탑-b 바로잡음 261223) · 칸 폭 꽉 채움 단언 0(원문 밖)
+ * (I2 → P2 로 갈음) 크기 = 현빈 피드백·확정 261223 원문: «프리셋 넣을 때 ① 칸 stack(세로 · 자유 아님) ② 게시물 = 칸 폭 꽉(fill · 절대 자리·offset 0) · 높이 hug ③ 사진 4:5 = 칸 폭 기준 ④ 블럭 높이 = 게시물 높이 + 점 띠 ⑤ 다른 칸·옛 슬라이드 손 0 · 빈 칸에만»
+ *   + «인스타그램 프리셋을 사용했을경우에만 자동으로 stack모드로 … 게시물이 슬라이드 칸을 꽉 … 슬라이드 블럭 자체의 폭도 420» · «블럭 폭 바꾸면 따라감» 은 뺌(원문 밖 · 탑-b)
+ *   칸 = .sld-track > .sld-cell · 자유 표식 = 칸 속성 이름에 free 또는 값 free · 게시물 = 칸 바로 아래 자식 중 사진을 품은 것 · 사진 = 칸 안 가장 큰 에셋 · 점 띠 = 블럭 안 .sld-dots
+ * P1 ①② 칸 자유 표식 0 · 게시물 rect = 칸 rect(자리·폭·높이 ±1) · 게시물 높이 = 제 내용 높이(hug ±1)
+ * P2 ③ 사진 폭 = 칸 폭(±1) · 사진 높이 = 폭 × 1.25(±1)
+ * P3 ④ 블럭 높이 = 게시물 높이 + 점 띠 높이(±1) · 칸·게시물 크기 칸마다 같음
+ * P4 저장 → 다시 열기 뒤 크기 같음(±1) · P1~P3 그대로
+ * P5 블럭 폭 420 · 칸 420 · 게시물 420 · 사진 420×525(±1)
+ * P6 ⑤ 옛 보통 슬라이드 A 무변 · B 의 글 든 칸 = 그 글 그대로 · 게시물 0 · freeform 그대로 · B 의 빈 칸에만 게시물
+ * P7K 지킴 — 프리셋 안 넣은 칸 = freeform: 갈래 ㉮ 인스타 아닌 프리셋 있으면 그것 넣은 칸 · ㉯ 늘 = 인스타 넣은 뒤 앞·뒤 보통 슬라이드 칸 (갈래는 #insta P7K 줄에)
  * I3 칸마다(프레임 안): 계정머리 글(에셋 위) · 에셋(그림) · 새 그리드 로우(에셋 아래 · 칸 3 이상 = 하트·저장·특수기능 버튼) · 하트·저장 아이콘 이름
  * I4 넘김 = 슬라이드 블럭 GIF(탑-b 답 261223 · 지디 판 ② 조임): 프리셋 넣으면 효과 = slide-swipe · 보통 슬라이드 블럭이 이미 받는 효과 · GIF 판 = 칸 찍기(slidePrepare)가 칸마다 그림 · 그 판(slidePlan draw t 0→1)이 칸 1→2→3 게시물을 차례로 담음
  * I5 하트(또는 저장) 특수기능 켬(진짜 손: 아이콘 고름(펼침 두 번 누름 → 클릭 파고듦) → 오른 패널 Component 탭 → 이름표 Liked/Saved 체크 · 캔버스 아이콘 다시 누름은 고름만) → 앱 undo() 한 번 = 켜기 «전» 꼴(아이콘 이름·색 다 옛것) · redo() = 켠 꼴 다시(지디 261223 · 진짜 ⌘키 0 = 앱 함수)
@@ -129,16 +138,6 @@ test('I1 인스타 프리셋 입구 진짜 클릭 = 슬라이드 블럭(프레�
   const { id, trail } = await makeInsta(page);
   const L = await look(page, id); console.log('#insta I1', JSON.stringify({ trail, L }));
   expect({ block: !!L, frame: L && L.frame, many: !!L && L.n >= 2 }, `★슬라이드 블럭 · 프레임 칸 · 넘길 칸 2 이상 ${JSON.stringify({ trail, n: L && L.n })}`).toEqual({ block: true, frame: true, many: true });
-  expect(errs, errs.join(' | ')).toEqual([]);
-});
-
-test('I2 4:5 — 칸 안 사진(에셋) 높이/폭 = 1.25(±1%)', async ({ page }) => {
-  const errs = await scene(page);
-  const { id } = await makeInsta(page);
-  const L = await look(page, id);
-  expect(L && L.n > 0, '[전제] 칸 있음').toBe(true);
-  const r = L.cells.map((c) => (c.asset && c.aw > 0 ? +(c.ah / c.aw).toFixed(3) : null));
-  expect(r.every((x) => x !== null && Math.abs(x - RATIO) <= RATIO * RATIO_TOL), `★사진 비율 4:5(높이/폭 1.25) 아님 ${JSON.stringify(r)}`).toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -334,5 +333,178 @@ test('I7 프리셋 하트 아이콘 고름 → 특수기능(하트/저장) 줄 =
   const secs = await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-section')].filter((x) => x.getClientRects().length).map((x) => (x.querySelector('.prop-sec-title-text')?.textContent || x.dataset.title || '?').trim() + ':' + [...x.querySelectorAll('button, label, select')].filter((e) => e.getClientRects().length).map((e) => (e.textContent || e.title || '').trim().slice(0, 14)).filter(Boolean).slice(0, 6).join('/')));
   expect(r.length > 0, `★패널에 특수기능(하트/저장) 줄 없음 ${p.trail.join(' → ')} · 보이는 절 ${JSON.stringify(secs)}`).toBe(true);
   expect(r.some((x) => x.sec === 'Instagram'), `★특수기능 줄이 «Instagram» 절에 없음 ${JSON.stringify(r)}`).toBe(true);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+/* ───────── P · 크기(현빈 피드백 261223) ───────── */
+const PX = 1;   // ±1px = 정수 px 반올림 품
+const near = (a, b, t = PX) => a !== null && b !== null && Math.abs(a - b) <= t;
+const size = (page, id) => page.evaluate((id) => {
+  const b = document.getElementById(id); if (!b) return null;
+  const R = (e) => e.getBoundingClientRect(), br = R(b);
+  const dots = b.querySelector(':scope > .sld-dots'), dr = dots && dots.getClientRects().length ? R(dots) : null;
+  const cells = [...b.querySelectorAll(':scope > .sld-track > .sld-cell')];
+  const r1 = (v) => Math.round(v * 10) / 10;
+  return { bw: r1(br.width), bh: r1(br.height), dotsH: dr ? r1(dr.height) : 0, cells: cells.map((c) => {
+    const cr = R(c);
+    const photo = [...c.querySelectorAll('.asset-block')].sort((x, y) => R(y).width * R(y).height - R(x).width * R(x).height)[0] || null;
+    const post = photo ? [...c.children].find((k) => k.contains(photo)) || null : null;
+    const pr = post ? R(post) : null, ar = photo ? R(photo) : null;
+    const kids = post ? [...post.children].filter((k) => k.getClientRects().length) : [];
+    const cs = post ? getComputedStyle(post) : null;
+    const padV = cs ? ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'].reduce((n, k) => n + (parseFloat(cs[k]) || 0), 0) : 0;
+    const hug = kids.length ? Math.max(...kids.map((k) => R(k).bottom)) - Math.min(...kids.map((k) => R(k).top)) + padV : null;
+    return { cw: r1(cr.width), ch: r1(cr.height), post: !!post, px: pr ? r1(pr.left - cr.left) : null, py: pr ? r1(pr.top - cr.top) : null, pw: pr ? r1(pr.width) : null, ph: pr ? r1(pr.height) : null,
+      hug: hug === null ? null : r1(hug), aw: ar ? r1(ar.width) : null, ah: ar ? r1(ar.height) : null,
+      free: [...c.attributes].filter((a) => /free/i.test(a.name) || /^free$/i.test(a.value)).map((a) => a.name + '=' + a.value) };
+  }) };
+}, id);
+/* 원문 ①②③④ 판정 — 칸마다 · 어긋난 것만 이름으로 */
+const sizeBad = (S) => {
+  const bad = [];
+  if (!S || !S.cells.length) return ['칸 0'];
+  S.cells.forEach((c, i) => {
+    if (c.free.length) bad.push(`칸${i} 자유 표식 ${c.free.join(',')}`);
+    if (!c.post) { bad.push(`칸${i} 게시물 0`); return; }
+    if (!near(c.px, 0) || !near(c.py, 0)) bad.push(`칸${i} 게시물 자리 ${c.px},${c.py}`);
+    if (!near(c.pw, c.cw)) bad.push(`칸${i} 게시물 폭 ${c.pw} ≠ 칸 ${c.cw}`);
+    if (!near(c.ph, c.ch)) bad.push(`칸${i} 게시물 높이 ${c.ph} ≠ 칸 ${c.ch}`);
+    if (!near(c.ph, c.hug)) bad.push(`칸${i} 게시물 높이 ${c.ph} ≠ 내용 ${c.hug}(hug)`);
+    if (!near(c.aw, c.cw)) bad.push(`칸${i} 사진 폭 ${c.aw} ≠ 칸 ${c.cw}`);
+    if (!near(c.ah, c.aw * RATIO)) bad.push(`칸${i} 사진 높이 ${c.ah} ≠ 폭×1.25 ${c.aw === null ? null : c.aw * RATIO}`);
+  });
+  const c0 = S.cells[0];
+  if (c0.post && !near(S.bh, c0.ph + S.dotsH)) bad.push(`블럭 높이 ${S.bh} ≠ 게시물 ${c0.ph} + 점 띠 ${S.dotsH}`);
+  S.cells.forEach((c, i) => { if (!near(c.cw, c0.cw) || !near(c.ch, c0.ch)) bad.push(`칸${i} 크기 ${c.cw}×${c.ch} ≠ 칸0 ${c0.cw}×${c0.ch}`); });
+  return bad;
+};
+const pick = (bad, re) => bad.filter((t) => re.test(t));
+
+test('P1 ①② 칸 = stack(자유 표식 0) · 게시물 = 칸 폭 꽉·자리 0 · 높이 = 칸 = 내용(hug)', async ({ page }) => {
+  const errs = await scene(page);
+  const { id } = await makeInsta(page); await raf2(page);
+  const S = await size(page, id); console.log('#insta P1', JSON.stringify(S));
+  expect(S && S.cells.length > 0, '[전제] 칸 있음').toBe(true);
+  expect(pick(sizeBad(S), /자유 표식|게시물 (0|자리|폭|높이)/), `★칸·게시물 ${JSON.stringify(S.cells)}`).toEqual([]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('P2 ③ 사진 4:5 = 칸 폭 기준 — 사진 폭 = 칸 폭 · 높이 = 폭 × 1.25 (I2 갈음 · 420×525 는 P5)', async ({ page }) => {
+  const errs = await scene(page);
+  const { id } = await makeInsta(page); await raf2(page);
+  const S = await size(page, id);
+  expect(S && S.cells.length > 0, '[전제] 칸 있음').toBe(true);
+  expect(pick(sizeBad(S), /사진|게시물 0/), `★사진 ${JSON.stringify(S.cells.map((c) => ({ cw: c.cw, aw: c.aw, ah: c.ah })))}`).toEqual([]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('P3 ④ 블럭 높이 = 게시물 높이 + 점 띠 · 칸·게시물 크기 칸마다 같음', async ({ page }) => {
+  const errs = await scene(page);
+  const { id } = await makeInsta(page); await raf2(page);
+  const S = await size(page, id);
+  expect(S && S.cells.length > 0, '[전제] 칸 있음').toBe(true);
+  expect(pick(sizeBad(S), /블럭 높이|크기|게시물 (0|높이)/), `★블럭 ${JSON.stringify({ bh: S.bh, dotsH: S.dotsH, cells: S.cells.map((c) => [c.cw, c.ch, c.ph]) })}`).toEqual([]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('P4 저장 → 다시 열기 뒤 = 같은 크기 · ①~④ 그대로', async ({ page }) => {
+  const errs = await scene(page);
+  const { id } = await makeInsta(page); await raf2(page);
+  const A = await size(page, id);
+  await page.evaluate(async () => { const d = JSON.parse(window.serializeProject()); document.getElementById('canvas').innerHTML = ''; await window.applyProjectData(d); window.clearHistory?.(); });
+  await expect.poll(() => page.evaluate((id) => !!document.getElementById(id), id), { message: '[전제] 다시 열기 = 그 블럭 있음' }).toBe(true);
+  await raf2(page); await raf2(page);
+  const B = await size(page, id); console.log('#insta P4', JSON.stringify({ A, B }));
+  const same = (x, y) => x.cells.length === y.cells.length && near(x.bw, y.bw) && near(x.bh, y.bh) && x.cells.every((c, i) => ['cw', 'ch', 'pw', 'ph', 'aw', 'ah'].every((k) => near(c[k], y.cells[i][k])));
+  expect({ same: same(A, B), bad: sizeBad(B) }, `★다시 연 뒤 ${JSON.stringify(B)}`).toEqual({ same: true, bad: [] });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+const IG_W = 420, IG_H = 525;   // 현빈 확정 261223: 슬라이드 블럭 폭 420 · 칸 420 · 게시물 420 · 사진 4:5 = 420×525
+test('P5 블럭 폭 420 · 칸 420 · 게시물 420 · 사진 420×525', async ({ page }) => {
+  const errs = await scene(page);
+  const { id } = await makeInsta(page); await raf2(page);
+  const S = await size(page, id); console.log('#insta P5', JSON.stringify(S));
+  expect(S && S.cells.length > 0, '[전제] 칸 있음').toBe(true);
+  expect({ bw: near(S.bw, IG_W), cells: S.cells.map((c) => near(c.cw, IG_W) && near(c.pw, IG_W) && near(c.aw, IG_W) && near(c.ah, IG_H)) },
+    `★420 ${JSON.stringify({ bw: S.bw, cells: S.cells.map((c) => [c.cw, c.pw, c.aw, c.ah]) })}`).toEqual({ bw: true, cells: S.cells.map(() => true) });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+/* 보통 슬라이드 블럭 하나 — 추가 메뉴 Slides 진짜 클릭 */
+async function addPlainSlide(page) {
+  const before = await page.evaluate(() => document.querySelectorAll('#canvas .slide-block').length);
+  await page.click('#fp-component-dropdown .fp-dropdown-trigger'); await raf2(page);
+  await page.locator('#fp-add-slide').click(); await raf2(page);
+  await expect.poll(() => page.evaluate(() => document.querySelectorAll('#canvas .slide-block').length), { message: '[전제] Slides 추가 = +1' }).toBe(before + 1);
+  return page.evaluate(() => [...document.querySelectorAll('#canvas .slide-block')].pop().id);
+}
+const snap = (page, id) => page.evaluate((id) => {
+  const b = document.getElementById(id); if (!b) return null;
+  const at = (e) => [...e.attributes].filter((a) => a.name !== 'class').map((a) => a.name + '=' + a.value).sort().join(' ');
+  const r = (e) => { const x = e.getBoundingClientRect(); return [Math.round(x.width), Math.round(x.height)]; };
+  return { at: at(b), r: r(b), cells: [...b.querySelectorAll(':scope > .sld-track > .sld-cell')].map((c) => ({ at: at(c), r: r(c), html: c.innerHTML.replace(/\s(class|draggable)="[^"]*"/g, '') })) };
+}, id);
+
+test('P6 ⑤ 옛 슬라이드 손 0 · 글 든 칸 손 0(freeform 그대로) · 빈 칸에만 게시물', async ({ page }) => {
+  const errs = await scene(page);
+  const a = await addPlainSlide(page);
+  const A0 = await snap(page, a);
+  const b = await addPlainSlide(page);
+  /* [전제] B 의 둘째 칸에 글 하나(칸 = 넣을 프레임 · 앱 추가 함수 · 사람 손 대신 차림) */
+  const txt = await page.evaluate((b) => { const c = document.querySelectorAll(`#${b} > .sld-track > .sld-cell`)[1]; if (!c) return null; window._activeFrame = c; window.addTextBlock?.('body'); const t = c.querySelector('.text-block'); return t ? t.textContent.trim() : null; }, b);
+  expect(txt !== null, '[전제] B 둘째 칸에 글 있음').toBe(true);
+  const B0 = await snap(page, b);
+  /* B 고름(진짜 클릭 · 이미 골랐으면 그대로) → 오른 패널 입구 */
+  if (!(await page.evaluate((b) => document.getElementById(b).classList.contains('selected'), b))) {
+    const r = await page.locator(`#${b} > .sld-track`).boundingBox(); await page.mouse.click(r.x + 20, r.y + 20);
+  }
+  await expect.poll(() => page.evaluate((b) => document.getElementById(b).classList.contains('selected'), b), { message: '[전제] B 고름' }).toBe(true);
+  const hit = await visBtn(page, '#panel-right', ENTRY_RE);
+  expect(hit, '★B 패널에 인스타 프리셋 입구 없음').not.toBeNull();
+  if (hit.select !== undefined) await page.locator('[data-insta-probe="sel"]').selectOption(hit.select);
+  else await page.click('#panel-right [data-insta-probe="1"]');
+  await expect.poll(async () => (await size(page, b))?.cells.some((c) => c.post), { message: '[전제] 프리셋 들어감(어느 칸이든 게시물)' }).toBe(true);
+  await raf2(page);
+  const S = await size(page, b), A1 = await snap(page, a), B1 = await snap(page, b);
+  const out = { oldSame: JSON.stringify(A1) === JSON.stringify(A0), textCellKept: !!B1.cells[1] && B1.cells[1].html === B0.cells[1].html && !S.cells[1].post,
+    emptyGot: S.cells.every((c, i) => i === 1 || c.post), cells: S.cells.length === B0.cells.length, textCellFree: !!S.cells[1] && S.cells[1].free.length > 0 };
+  console.log('#insta P6', JSON.stringify({ out, n0: B0.cells.length, n1: S.cells.length }));
+  expect(out, `★⑤ ${JSON.stringify({ A0: A0.at, A1: A1.at, cell1: [B0.cells[1]?.html.length, B1.cells[1]?.html.length] })}`).toEqual({ oldSame: true, textCellKept: true, emptyGot: true, cells: true, textCellFree: true });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+/* 손으로 만든 칸·다른 프리셋 = freeform 그대로(현빈 확정 «인스타그램 프리셋을 사용했을경우에만» stack) */
+const freeOf = (page, id) => page.evaluate((id) => [...document.querySelectorAll(`#${id} > .sld-track > .sld-cell`)].map((c) => [...c.attributes].some((a) => /free/i.test(a.name) || /^free$/i.test(a.value))), id);
+test('P7K 지킴 — 보통 슬라이드 칸 · 인스타 아닌 프리셋(하나 이상) 넣은 칸 = freeform 그대로', async ({ page }) => {
+  const errs = await scene(page);
+  const a = await addPlainSlide(page);
+  const plain = await freeOf(page, a);
+  expect(plain.length > 0 && plain.every(Boolean), `★손으로 만든 칸 freeform ${JSON.stringify(plain)}`).toBe(true);
+  /* 다른 프리셋 = 인스타 입구가 든 고르개의 다른 값(빈 값 뺌) */
+  const opts = await page.evaluate((src) => {
+    const re = new RegExp(src, 'i'), vis = (e) => e.getClientRects().length > 0;
+    const s = [...document.querySelectorAll('#panel-right select')].find((x) => vis(x) && [...x.options].some((o) => re.test(o.textContent || '')));
+    if (!s) return null; s.dataset.presetProbe = '1';
+    return [...s.options].filter((o) => o.value && !re.test(o.textContent || '')).map((o) => o.value);
+  }, ENTRY_RE.source);
+  expect(opts !== null, '[전제] 슬라이드 패널 Preset 고르개(인스타 든 것) 보임').toBe(true);
+  const got = {};
+  if (opts.length) {   // 갈래 ㉮ 다른 프리셋 있음 → 그 프리셋 넣은 칸 freeform
+    for (const v of opts.slice(0, 3)) {
+      const b = await addPlainSlide(page);
+      await expect.poll(() => page.evaluate((b) => document.getElementById(b).classList.contains('selected'), b), { message: '[전제] 새 블럭 고름' }).toBe(true);
+      await page.evaluate((src) => { const re = new RegExp(src, 'i'); const s = [...document.querySelectorAll('#panel-right select')].find((x) => x.getClientRects().length && [...x.options].some((o) => re.test(o.textContent || ''))); if (s) s.dataset.presetProbe = '1'; }, ENTRY_RE.source);
+      await page.locator('#panel-right select[data-preset-probe="1"]').selectOption(v); await raf2(page); await raf2(page);
+      got['preset:' + v] = await freeOf(page, b);
+    }
+  }
+  /* 갈래 ㉯(다른 프리셋 0 · 탑-b 덧 261223) 및 늘: 인스타 넣은 뒤에도 프리셋 안 넣은 보통 슬라이드 칸 = freeform — 앞 블럭 A · 뒤에 새로 만든 C (같은 블럭 다른 칸 = P6 의 글 든 칸) */
+  await makeInsta(page); await raf2(page);
+  got['plainBefore'] = await freeOf(page, a);
+  const c = await addPlainSlide(page);
+  got['plainAfter'] = await freeOf(page, c);
+  console.log('#insta P7K 갈래', opts.length ? '㉮ 다른 프리셋 ' + opts.length + ' + ㉯' : '㉯ 다른 프리셋 0 → 보통 칸만', JSON.stringify(got));
+  expect(Object.values(got).every((f) => f.length > 0 && f.every(Boolean)), `★프리셋 아닌 칸 freeform ${JSON.stringify(got)}`).toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
