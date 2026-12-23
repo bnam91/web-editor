@@ -397,9 +397,12 @@ const eyeClick = async (page) => { await rpTabFor(page, '#icb-fill-eye', 'design
 test('K11 ★빈 원 패널 = 「채움 끔」(E48 — 지금은 E8E8E8 100% 로 거짓) · 켜면 색이 칠해지고 눈으로 숨기면 안 칠해진다(색 키 그대로) · ⌘Z 한 칸', async ({ page }) => {
   const { errs, id } = await setup(page);
   expect(await selectCircle(page, id)).toBe(true);
-  const t0 = await page.evaluate(() => { const f = document.querySelector('#panel-right .prop-section[data-sec="fill"] [data-part="fill"]'); return f ? { checked: !document.getElementById('icb-fill-add') } : null; });   // ★전제(표준 Fill F2-3 · 지디 261124): 옛 «채움» 토글 → 머리 ＋ / 줄 − · 켬 = ＋ 없음
+  /* 8910 live(w4-8910-verdict · section-fill@main · 블럭 20 원 · 절 Fill · 행 color·color-text·color-bg·cvar · data-part 없음) — 에셋 깃발 켬 판 = 표준 Fill 행 [data-rid="color"](빈 원 = 그 행 흐림 + title 까닭) · 끔 판 옛 [data-part="fill"] 그대로 · 머리 ＋ 로 켜는 길은 둘 다 그대로 */
+  const icbStd = await page.evaluate(() => !!window.dstdApply?.FAMILY?.asset);
+  const t0 = await page.evaluate((std) => { const f = document.querySelector(std ? '#panel-right .prop-section[data-sec="fill"] .prop-std [data-rid="color"]' : '#panel-right .prop-section[data-sec="fill"] [data-part="fill"]'); return f ? { checked: !document.getElementById('icb-fill-add'), dim: std ? !!(f.dataset.stdDim || f.querySelector('[data-std-dim]')) && !!(f.dataset.stdDim || f.querySelector('[data-std-dim]')?.dataset.stdDim || '').trim() : null } : null; }, icbStd);   // ★전제(표준 Fill F2-3 · 지디 261124): 옛 «채움» 토글 → 머리 ＋ / 줄 − · 켬 = ＋ 없음
   expect(t0, '패널에 표준 Fill 절(옛 채움 토글 자리)').not.toBeNull();
   expect(t0.checked, '빈 원 = 채움 끔').toBe(false);
+  if (icbStd) expect(t0.dim, '★켬 = 빈 원 표준 color 행 흐림 + title 까닭(8910 블럭 20 Fill)').toBe(true);
   const tg = await page.evaluate(() => { const l = document.getElementById('icb-fill-add'); l.scrollIntoView({ block: 'center' }); const r = l.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });   // ★전제: 켜기 = 머리 ＋
   await page.mouse.click(tg[0], tg[1]);
   await waitCirclePaint(page, id, 'rgb(232, 232, 232)');   // 켜면 색이 칠해진다(상태 조건 — 고정 대기 아님)
