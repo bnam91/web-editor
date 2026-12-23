@@ -18,7 +18,7 @@ require('./_ng-admin.js');
 const { bootApp } = require('./_root-harness.js');
 
 const ENTRY_RE = /인스타|insta/i;
-const HEART_RE = /heart|하트|like|좋아요/i;
+const HEART_RE = /heart|하트|like|좋아요|favorite/i;   // favorite = Material Symbols 의 하트 이름(조각 1 지혜맥: 하트 0 · 저장만 걸림)
 const SAVE_RE = /bookmark|save|저장|북마크/i;
 const STEP_FX = ['slide-swipe', 'slide-fade', 'slide-cut', 'slide-center', 'slide-trail'];   // 한 장씩 넘김 갈래(slide-motion _stepping 의 가로·제자리) — 흐름(flow)·세로·여러 줄 아님
 const RATIO = 5 / 4, RATIO_TOL = 0.01;   // 사진 4:5 = 높이/폭 1.25 · 1% = 정수 px 반올림 품(사진 수백 px 에서 1~3px)
@@ -80,13 +80,13 @@ const look = (page, id) => page.evaluate(({ id, H, S }) => {
   const R = (e) => e.getBoundingClientRect(), br = R(b);
   return { frame: b.dataset.cellMode === 'frame', fx: b.dataset.animFx || null, blockW: br.width, n: cells.length,
     cells: cells.map((c) => {
-      const cr = R(c), asset = c.querySelector('.asset-block'), ar = asset ? R(asset) : null;
+      const cr = R(c), assets = [...c.querySelectorAll('.asset-block')], asset = assets.sort((x, y) => R(y).width * R(y).height - R(x).width * R(x).height)[0] || null, ar = asset ? R(asset) : null;   // 사진 = 칸 안 가장 큰 에셋(계정머리 아바타 32px 도 에셋 · 조각 1)
       const texts = [...c.querySelectorAll('.text-block')].map((t) => R(t));
       const gcells = [...c.querySelectorAll('[data-grid-cell]')], gr = gcells.length ? gcells.map(R) : [];
       const icons = [...c.querySelectorAll('*')].map(names).filter(Boolean);
       return { w: cr.width, h: cr.height, asset: !!asset, aw: ar ? ar.width : 0, ah: ar ? ar.height : 0, headAbove: !!ar && texts.some((t) => t.bottom <= ar.top + 1),
-        gridCells: gcells.length, gridBelow: !!ar && gr.length > 0 && Math.min(...gr.map((g) => g.top)) >= ar.bottom - 1,
-        heart: icons.some((t) => heart.test(t)), save: icons.some((t) => save.test(t)) };
+        gridCells: ar ? gr.filter((g) => g.top >= ar.bottom - 1).length : 0, gridBelow: !!ar && gr.some((g) => g.top >= ar.bottom - 1),   // 사진 아래 새 그리드 칸 수(머리 줄 그리드는 사진 위라 뺌)
+        heart: icons.some((t) => heart.test(t)), save: icons.some((t) => save.test(t)), names: [...new Set(icons)].slice(0, 12) };
     }) };
 }, { id, H: HEART_RE.source, S: SAVE_RE.source });
 
@@ -212,7 +212,7 @@ test('I6 프리셋 하트·저장 아이콘 고름 → 옛 «채움/선» 줄 �
 
 test('I6K 지킴 — 같은 판 보통 material 아이콘 고름 → 채움/선 줄 그대로 보임', async ({ page }) => {
   const errs = await scene(page);
-  await makeInsta(page);
+  await makeInsta(page).catch((e) => console.log('#insta I6K 프리셋 없음(바탕) — 보통 아이콘만 봄', String(e.message).slice(0, 80)));   // 지킴은 바탕에서도 초여야 — 프리셋 입구 없음은 이 시험 뜻 밖
   const mid = await page.evaluate(() => {
     window.selectSection(document.querySelector('#canvas .section-block'));
     const r = window.addIconifyBlock('material-symbols:favorite', '<svg viewBox="0 0 24 24"><path d="M2 2h20v20H2z"/></svg>', 64);
