@@ -166,7 +166,8 @@ export default {
     "block": "30",
     "rule": "Fill 뜻 = 글자색(배경 아님)",
     "src": "js/props/prop-table.js:521-524",
-    "keep": "표준 Fill 어댑터가 tbl-text 로"
+    "keep": "표준 Fill 어댑터가 tbl-text 로",
+    "note": "라벨 색 줄(판정 2 고쳐 씀)"
    },
    {
     "block": "30",
