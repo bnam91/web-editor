@@ -20,6 +20,7 @@
  * P6 ⑤ 옛 보통 슬라이드 A 무변 · B 의 글 든 칸 = 그 글 그대로 · 게시물 0 · freeform 그대로 · B 의 빈 칸에만 게시물
  * P8 (지디 판 덧 261223 · 지시 바뀜 QA3) 인스타 카드(첫 칸 게시물) = 섹션 가로 가운데(±1) · 프리셋 안 건 보통 슬라이드 = 옛 자리·폭 그대로
  * P11~P14 현빈 QA5(바탕 53466bb3d · «늘었다»만 · 견줄 앞 값 = 그 판 실측): P11 ① 카드 간격 > 16 · P12 ③ 캡션 블럭 + 두 줄 넣어도 카드 = 내용 합 ±1 · 사진 420×420 · P13 ④ 카드 안 위·아래 여백 > 10·0 · P14 ⑤ Liked 켬 = 하트 칠 = --ui-ig-like · 끔 = 옛 꼴 · (② 날짜 = 실측만 · 빨 0)
+ * P15 (현빈 QA · 지디 값 30) 카드 아래끝 ↔ 점 인디케이터 위끝 = 30 ±1(바탕 bdd53aab0 = 8)
  * P7K 지킴 — 프리셋 안 넣은 칸 = freeform: 갈래 ㉮ 인스타 아닌 프리셋 있으면 그것 넣은 칸 · ㉯ 늘 = 인스타 넣은 뒤 앞·뒤 보통 슬라이드 칸 (갈래는 #insta P7K 줄에)
  * I3 칸마다(프레임 안): 계정머리 글(에셋 위) · 에셋(그림) · 새 그리드 로우(에셋 아래 · 칸 3 이상 = 하트·저장·특수기능 버튼) · 하트·저장 아이콘 이름
  * I4 넘김 = 슬라이드 블럭 GIF(탑-b 답 261223 · 지디 판 ② 조임): 프리셋 넣으면 효과 = slide-swipe · 보통 슬라이드 블럭이 이미 받는 효과 · GIF 판 = 칸 찍기(slidePrepare)가 칸마다 그림 · 그 판(slidePlan draw t 0→1)이 칸 1→2→3 게시물을 차례로 담음
@@ -669,5 +670,25 @@ test('P14 QA5 ⑤ 우측 패널 Liked 켬 → 그 하트 칠 = 토큰 --ui-ig-li
   console.log('#insta P14', JSON.stringify({ tok, lit: lit.map((x) => [x.name, x.paint]) }));
   expect({ tok: !!tok.v, one: lit.length >= 1, color: lit.length >= 1 && lit.every((x) => x.paint.split(',')[0].trim() === tok.c || x.paint.replace(/\s/g, '').includes(tok.c.replace(/\s/g, ''))), off: JSON.stringify(S2) === JSON.stringify(S0) },
     `★하트 색 온오프 ${JSON.stringify({ tok, lit, S2eq: JSON.stringify(S2) === JSON.stringify(S0) })}`).toEqual({ tok: true, one: true, color: true, off: true });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+/* P15 현빈 QA(지디 원문 · 탑-b 261223) «칸↔점 갭(카드와 점 인디케이터 사이) 지금 8은 너무 적다 → 30 내외» · 지디 값 = 30 고정
+ *   잼 = 카드(첫 칸 게시물) 아래끝 ↔ 점 띠 안 «보이는 점» 위끝 · 30 ±1 · 바탕 bdd53aab0 실측 8 */
+const DOT_GAP = 30;
+test('P15 카드 아래끝 ↔ 점 인디케이터 위끝 = 30(±1)', async ({ page }) => {
+  const errs = await scene(page);
+  const { id } = await makeInsta(page); await raf2(page); await settle(page, id);
+  const g = await page.evaluate((id) => {
+    const b = document.getElementById(id), R = (e) => e.getBoundingClientRect();
+    const c = b.querySelector(':scope > .sld-track > .sld-cell'), post = c && [...c.children].find((k) => k.querySelector('.asset-block'));
+    const dots = [...(b.querySelector(':scope > .sld-dots')?.children || [])].filter((d) => d.getClientRects().length && R(d).height > 0);
+    if (!post || !dots.length) return { post: !!post, dots: dots.length };
+    const top = Math.min(...dots.map((d) => R(d).top));
+    return { post: true, dots: dots.length, cardBottom: Math.round(R(post).bottom * 10) / 10, dotTop: Math.round(top * 10) / 10, gap: Math.round((top - R(post).bottom) * 10) / 10 };
+  }, id);
+  console.log('#insta P15', JSON.stringify(g));
+  expect(g.post && g.dots > 0, `[전제] 카드·점 있음 ${JSON.stringify(g)}`).toBe(true);
+  expect(Math.abs(g.gap - DOT_GAP) <= 1, `★카드↔점 갭 ${g.gap} ≠ ${DOT_GAP}(±1)`).toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
