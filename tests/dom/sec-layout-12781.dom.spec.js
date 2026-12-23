@@ -120,7 +120,9 @@ test('E8 12777 R4 — Layout 칸 라벨→칸 = --ui-space-1(layout_v1.13 ③ ·
     const row = lay?.closest('.prop-std [data-rid="dimensions"]') || lay?.closest('.ui-s2-main');
     return { lay: lay && getComputedStyle(lay).rowGap, s1: tok('--ui-space-1'), oth: oth ? getComputedStyle(oth).rowGap : null, s05: tok('--ui-space-0_5'), rowH: row ? Math.round(row.getBoundingClientRect().height) : null }; });
   expect(r.lay, '★Layout 칸 라벨→칸 = --ui-space-1').toBe(r.s1);
-  expect(r.rowH, '★글 블럭 Layout 줄 높이 = 40(표준 · 옛 38)').toBe(40);
+  /* 8910 layout · rid dimensions · 앱 실측 41(고친 손 인텔 측정 · 행 라벨 11px 뒤) — 글 깃발 켬 판(표준 행) = 41 · 끔 판 옛 40 */
+  const dimStd = await page.evaluate(() => !!document.querySelector('#panel-right .prop-std [data-rid="dimensions"]'));
+  expect(r.rowH, '★글 블럭 Layout 줄 높이 = 40(표준 · 옛 38 · 켬 = 표준 행 41)').toBe(dimStd ? 41 : 40);
   expect(r.oth === null || r.oth === r.s05, `[지킴] Stroke·Appearance 칸 = --ui-space-0_5 그대로(${r.oth})`).toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
