@@ -115,7 +115,8 @@ test.describe('dstd text 묶음', () => {
           for (const [K, m] of Object.entries(secs)) {
             if (K === 'export' || (ent.exc?.[K]?.skip || []).includes('*')) continue;
             for (const v of Object.values(m).flat()) {
-              const q = v.replace('{p}', P), el = /^[.\[]/.test(q) ? p.querySelector(q) : p.querySelector('#' + CSS.escape(q));
+              /* 앱 apply.js find() 와 같은 규칙 — 다리 값의 {p} 전부 갈음(replaceAll · 한 값에 {p} 둘 = text 흐름 정렬 줄째 다리) */
+              const q = v.replaceAll('{p}', P), el = /^[.\[]/.test(q) ? p.querySelector(q) : p.querySelector('#' + CSS.escape(q));
               if (!el) continue;
               n++;
               if (el.closest('.prop-std-rest') || !el.closest('.prop-std')) bad.push(`${K} ${q}`);
