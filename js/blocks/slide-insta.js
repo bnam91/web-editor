@@ -179,6 +179,27 @@ if (typeof document !== 'undefined') document.addEventListener('input', (e) => {
   if (block) requestAnimationFrame(() => igFitHeight(block));
 }, true);
 
+/* 캡션 손 편집(현빈 추가 · b-빨 8c50cdd96 실앱 «두 번 눌러도 편집 0» · 탑-b 261223) — 옛: 펼침 → 두 번 누름(글 프레임이 «파고듦»으로 먹음) → 또 두 번 누름 = 편집(3 단)
+ * 게다가 같은 자리 거듭 누름은 클릭 수 3·4… 로 세어 dblclick 이 안 떠 다음 단으로 못 감. ⇒ 펼친 슬라이드의 인스타 게시물 글 위 «두 번 이상 누름»(dblclick · 클릭 수 ≥3)은
+ * 그 글 블럭 제 dblclick(앱 편집 길 · block-drag)로 곧장 — 글 프레임 파고듦·«빈 곳 두 번 = 나옴»엔 안 감. 이미 편집 중이면 손 0(낱말 고르기 등 브라우저 몫). 공용 손 0 · 새 키 0 */
+function _igTextDbl(e) {
+  if (!e.isTrusted || (e.type === 'click' && e.detail < 3)) return;   // 제가 쏜 dblclick(아래)은 document capture 에도 오므로 거름 — 안 거르면 그걸 또 막고 또 쏨(실측)
+  /* 펼친 칸 안 글 블럭·글 프레임은 골라지기 전엔 pointer-events none(파고듦 꼴 · 실측: 눌린 것 = 게시물 프레임) → 눌린 곳의 인스타 게시물에서 점을 품은 글 블럭을 잡음 */
+  const post = e.target?.closest?.('.slide-block.sld-unfold > .sld-track > .sld-cell > [data-layer-name="Instagram"]');
+  const tb = post && [...post.querySelectorAll('.text-block')].find((t) => { const r = t.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; });
+  if (!tb || tb.classList.contains('editing')) return;
+  e.stopPropagation();
+  tb.dispatchEvent(new MouseEvent('dblclick', { bubbles: false, cancelable: true, clientX: e.clientX, clientY: e.clientY, detail: 2 }));
+  /* 클릭 수 3·4 = 브라우저가 이미 문단 통째를 (편집 전 글 밖까지) 골라 둠 → 친 글이 안 들어감(실측) · 고름이 글 밖이면 누른 자리에 커서 */
+  const sel = window.getSelection?.(), ce = tb.querySelector('[contenteditable="true"]');
+  if (ce && sel && !(sel.rangeCount && ce.contains(sel.getRangeAt(0).startContainer) && ce.contains(sel.getRangeAt(0).endContainer))) {
+    const r = document.caretRangeFromPoint?.(e.clientX, e.clientY);
+    sel.removeAllRanges();
+    if (r && ce.contains(r.startContainer)) sel.addRange(r); else { const q = document.createRange(); q.selectNodeContents(ce); q.collapse(false); sel.addRange(q); }
+  }
+}
+if (typeof document !== 'undefined') { document.addEventListener('dblclick', _igTextDbl, true); document.addEventListener('click', _igTextDbl, true); }
+
 window.applyInstaPreset = applyInstaPreset;
 window.igBtnOn = igBtnOn;
 window.igBtnSet = igBtnSet;
