@@ -24,6 +24,7 @@
  * P15 (현빈 QA · 지디 값 30) 카드 아래끝 ↔ 점 인디케이터 위끝 = 30 ±1(바탕 bdd53aab0 = 8)
  * P16 (지디 판 ⓒ) 슬라이드 고름 = 우측 패널 «Instagram» 절 Liked·Saved 표준 체크 · 켬 = 하트 색(--ui-ig-like)·저장 채움 · 끔 = 옛 꼴 · 저장→다시 열기
  * P17 (지디 판 · 대조표 결함) 캡션 글 진짜 누름으로 편집 들어감(8 손 안) · 글 침(새 줄) = 카드 높이 따라감 ±1 · 넘침 0
+ * P18a~P18c (지디 원문 261224 · 공용 L10a·L10b 이름 맞춤) 인스타 + Left + Exclude 켬 = 첫 카드 +32(다시 열기·끝까지 밀면 마지막 카드 섹션 오른끝·PNG +32) · 지킴: 인스타 아닌 켬 0 · Exclude 끔 32
  * P7K 지킴 — 프리셋 안 넣은 칸 = freeform: 갈래 ㉮ 인스타 아닌 프리셋 있으면 그것 넣은 칸 · ㉯ 늘 = 인스타 넣은 뒤 앞·뒤 보통 슬라이드 칸 (갈래는 #insta P7K 줄에)
  * I3 칸마다(프레임 안): 계정머리 글(에셋 위) · 에셋(그림) · 새 그리드 로우(에셋 아래 · 칸 3 이상 = 하트·저장·특수기능 버튼) · 하트·저장 아이콘 이름
  * I4 넘김 = 슬라이드 블럭 GIF(탑-b 답 261223 · 지디 판 ② 조임): 프리셋 넣으면 효과 = slide-swipe · 보통 슬라이드 블럭이 이미 받는 효과 · GIF 판 = 칸 찍기(slidePrepare)가 칸마다 그림 · 그 판(slidePlan draw t 0→1)이 칸 1→2→3 게시물을 차례로 담음
@@ -838,3 +839,56 @@ test('P17 캡션 글 진짜 두 번 누름 = 편집 들어감 · 글 침(새 줄
   expect({ typed: fit.txt, fill: Math.abs(fit.sum - fit.ch) <= 1, over: fit.over <= 1 }, `★캡션 친 뒤 ${JSON.stringify(fit)}`).toEqual({ typed: true, fill: true, over: true });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* P18a~P18c 지디 원문(261224 · 공용 L10a·L10b 와 이름 맞춤): «인스타 프리셋 + Left carousel + Exclude padding 켬 일 때만 첫 카드 시작 = 32 안(밀기 시작 자리 · 끝까지 밀면 가장자리) · 인스타 아닌 옛 슬라이드는 그림 무변»
+ *   P18a 인스타 + Left + Exclude 켬 = 첫 카드 왼끝 = 섹션 왼끝 +32(±1) · 저장→다시 열기 같음 · 막대 끝까지 = 마지막 카드 오른끝 = 섹션 오른끝(±1) · 내보낸 PNG 첫 장면도 +32(±2)
+ *   P18b [지킴] 인스타 아닌 Left + Exclude 켬 = +0 그대로 · P18c [지킴] Left + Exclude 끔 = +32 그대로 */
+const secCards = (page, id) => page.evaluate((id) => { const b = document.getElementById(id), s = b.closest('.section-block'), R = (e) => e.getBoundingClientRect(), sr = R(s); return { sw: Math.round(sr.width * 10) / 10, cards: [...b.querySelectorAll(':scope > .sld-track > .sld-cell, :scope > .sld-track > *')].filter((c, i, a) => a.indexOf(c) === i).map((c) => ({ l: Math.round((R(c).left - sr.left) * 10) / 10, r: Math.round((R(c).right - sr.left) * 10) / 10 })) }; }, id);
+const exBox = (page) => page.evaluate(() => { for (const i of document.querySelectorAll('#panel-right input[type="checkbox"]')) { if (!i.getClientRects().length) continue; const row = i.closest('.prop-row, label, .prop-section'); if (row && /exclude\s*padding/i.test(row.textContent || '')) { i.dataset.insEx = '1'; return i.checked; } } return null; });
+async function setExIns(page, id, want) { await selectSlide(page, id); const d = page.locator('#panel-right .prop-panel-tabs [data-rp-tab="design"]'); if (await d.count()) { await d.click(); await raf2(page); } const ex = await exBox(page); expect(ex, '[전제] Exclude padding 칸').not.toBeNull(); if (ex !== want) { await page.click('[data-ins-ex="1"]'); await raf2(page); await settle(page, id); } }
+async function pushEnd(page, id) { await selectSlide(page, id); const r = page.locator('input[type="range"].sld-hscroll:visible').first(); if (!(await r.count())) return false; await r.focus(); for (let i = 0; i < 3; i++) await page.keyboard.press('End'); for (let i = 0; i < 40; i++) await page.keyboard.press('ArrowRight'); await raf2(page); return true; }
+const reopenIns = async (page, id) => { await page.evaluate(async () => { window.deselectAll?.(); const d = JSON.parse(window.serializeProject()); document.getElementById('canvas').innerHTML = ''; await window.applyProjectData(d); window.clearHistory?.(); }); await expect.poll(() => page.evaluate((id) => !!document.getElementById(id), id), { message: '[전제] 다시 연 문서' }).toBe(true); await settle(page, id); };
+test('P18a 인스타 프리셋 + Left carousel + Exclude 켬 = 첫 카드 섹션 +32 · 다시 열기 같음 · 끝까지 밀면 마지막 카드 오른끝 = 섹션 오른끝 · PNG 첫 장면 +32', async ({ page }) => {
+  const errs = await scene(page);
+  const { id } = await makeInsta(page); await raf2(page); await settle(page, id);
+  expect(await pickCarousel(page, id, 'left'), '[전제] Left carousel 고를 거리').toBe(true);
+  await setExIns(page, id, true);
+  await page.evaluate(() => window.deselectAll?.()); await raf2(page);
+  const g0 = await secCards(page, id);
+  /* PNG 첫 장면 — 섹션 어둡게(흰 카드 가장자리 찾기) */
+  await page.evaluate((id) => { document.getElementById(id).closest('.section-block').style.background = 'rgb(30, 30, 30)'; }, id);
+  const pngL = await page.evaluate(async (id) => {
+    const b = document.getElementById(id), sec = b.closest('.section-block'), R = (e) => e.getBoundingClientRect(), c = b.querySelector(':scope > .sld-track > *'), head = [...c.querySelectorAll('.text-block')][0] || c;
+    const yRel = (R(head).top + R(head).height * 0.2 - R(sec).top) / R(sec).height;
+    const url = await window.exportSection(sec, 'png', 860, { returnDataUrl: true });
+    const img = new Image(); await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = typeof url === 'string' ? url : url?.dataUrl; });
+    const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; const x = cv.getContext('2d'); x.drawImage(img, 0, 0);
+    const y = Math.round(yRel * (img.height - 1)), d = x.getImageData(0, y, img.width, 1).data, k = img.width / R(sec).width;
+    for (let i = 0; i < img.width; i++) if (d[i * 4] > 200 && d[i * 4 + 1] > 200 && d[i * 4 + 2] > 200) return Math.round(i / k * 10) / 10;
+    return null;
+  }, id);
+  await reopenIns(page, id);
+  const g1 = await secCards(page, id);
+  const pushed = await pushEnd(page, id); await page.evaluate(() => window.deselectAll?.()); await raf2(page);
+  const g2 = await secCards(page, id);
+  console.log('#insta P18a', JSON.stringify({ g0: g0.cards.map((c) => c.l), pngL, g1: g1.cards.map((c) => c.l), pushed, last: g2.cards.at(-1), sw: g2.sw }));
+  expect({ first: Math.abs(g0.cards[0].l - 32) <= 1, reopen: Math.abs(g1.cards[0].l - 32) <= 1, endEdge: pushed && Math.abs(g2.cards.at(-1).r - g2.sw) <= 1, png: pngL !== null && Math.abs(pngL - 32) <= 2 },
+    `★인스타 첫 카드 32 ${JSON.stringify({ g0: g0.cards[0], g1: g1.cards[0], last: g2.cards.at(-1), sw: g2.sw, pngL })}`).toEqual({ first: true, reopen: true, endEdge: true, png: true });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+for (const [name, insta, ex, want] of [['P18b [지킴] 인스타 아닌 Left carousel + Exclude 켬 = 첫 카드 섹션 +0 그대로', false, true, 0], ['P18c [지킴] 인스타 Left carousel + Exclude 끔 = 첫 카드 섹션 +32 그대로', true, false, 32]]) {
+  test(name, async ({ page }) => {
+    const errs = await scene(page);
+    const id = insta ? (await makeInsta(page)).id : await addPlainSlide(page);
+    await raf2(page); await settle(page, id);
+    expect(await pickCarousel(page, id, 'left'), '[전제] Left carousel 고를 거리').toBe(true);
+    await setExIns(page, id, ex);
+    await page.evaluate(() => window.deselectAll?.()); await raf2(page);
+    const g0 = await secCards(page, id);
+    await reopenIns(page, id);
+    const g1 = await secCards(page, id);
+    console.log(`#insta ${name.slice(0, 4)}`, JSON.stringify({ g0: g0.cards[0], g1: g1.cards[0] }));
+    expect({ now: Math.abs(g0.cards[0].l - want) <= 1, reopen: Math.abs(g1.cards[0].l - want) <= 1 }, `★첫 카드 ${g0.cards[0].l} → ${g1.cards[0].l} ≠ ${want}`).toEqual({ now: true, reopen: true });
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}
