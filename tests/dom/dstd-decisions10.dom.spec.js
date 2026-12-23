@@ -267,7 +267,8 @@ test.describe('dstd 판정 10 화면', () => {
         await settle(page);
         const a = await snap(idA);
         expect(a.html, `${B.n} «−» 가 블럭을 바꿈(양성대조)`).not.toBe(a0.html);
-        await page.evaluate((id) => document.getElementById(id).remove(), idA);
+        await page.evaluate((id) => { const b = document.getElementById(id); window.__d10sec = b.closest('.section-block'); b.remove(); }, idA);
+        await page.evaluate(() => window.selectSection(window.__d10sec));
         await settle(page);
         const idB = await addBlock(page, B.add, B.sel);
         expect(idB, '블럭 B = A 와 다른 새 블럭').not.toBe(idA);
