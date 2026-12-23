@@ -13,12 +13,12 @@
  * P2 ③ 사진 폭 = 칸 폭(±1) · 사진 정사각(높이 = 폭 ±1) — 현빈 QA 9503 261223 «처음엔 정사각형으로(420×420 · 앞 4:5 는 걷음)»
  * P3 ④ 블럭 높이 = 게시물 높이 + 점 띠 높이(±1) · 칸·게시물 크기 칸마다 같음
  * P4 저장 → 다시 열기 뒤 크기 같음(±1) · P1~P3 그대로
- * P5 블럭 폭 420 · 칸 420 · 게시물 420 · 사진 420×420(±1)
+ * P5 카드(칸·게시물) 폭 420 · 사진 420×420(±1) — 블럭 폭 420 단언 걷음(지시 바뀜 · 지디 원문 QA3 ① «카드 폭 420 + Exclude padding 켬 = 블럭 섹션 패딩까지 꽉»)
  * P9 (현빈 QA ①) 프리셋 뒤 슬라이드 패널 «Exclude padding» 켜짐 · 프리셋 안 건 보통 슬라이드 = 옛 그대로
  * P10 (현빈 QA ②) 게시물 안 구성(머리·사진·단추·글)이 카드(칸) 높이를 꽉 맞춤 — 내용 합 = 카드 높이 ±1 · 넘침 0(어느 자손도 칸 아래로 안 나감 · scrollHeight ≤ 높이) · 빈칸 0
  * 이름 표(현빈 QA 261223): P2 4:5(×1.25) → 정사각 · P5 420×525 → 420×420 · 새 P9·P10 · 블럭 높이 = 게시물 + 점 띠(P3 식)는 그대로(744 숫자 단언 0)
  * P6 ⑤ 옛 보통 슬라이드 A 무변 · B 의 글 든 칸 = 그 글 그대로 · 게시물 0 · freeform 그대로 · B 의 빈 칸에만 게시물
- * P8 (지디 판 덧 261223) 인스타 프리셋 블럭 = 섹션 안 가로 가운데(±1) · 프리셋 안 건 보통 슬라이드 = 옛 자리·폭 그대로
+ * P8 (지디 판 덧 261223 · 지시 바뀜 QA3) 인스타 카드(첫 칸 게시물) = 섹션 가로 가운데(±1) · 프리셋 안 건 보통 슬라이드 = 옛 자리·폭 그대로
  * P7K 지킴 — 프리셋 안 넣은 칸 = freeform: 갈래 ㉮ 인스타 아닌 프리셋 있으면 그것 넣은 칸 · ㉯ 늘 = 인스타 넣은 뒤 앞·뒤 보통 슬라이드 칸 (갈래는 #insta P7K 줄에)
  * I3 칸마다(프레임 안): 계정머리 글(에셋 위) · 에셋(그림) · 새 그리드 로우(에셋 아래 · 칸 3 이상 = 하트·저장·특수기능 버튼) · 하트·저장 아이콘 이름
  * I4 넘김 = 슬라이드 블럭 GIF(탑-b 답 261223 · 지디 판 ② 조임): 프리셋 넣으면 효과 = slide-swipe · 보통 슬라이드 블럭이 이미 받는 효과 · GIF 판 = 칸 찍기(slidePrepare)가 칸마다 그림 · 그 판(slidePlan draw t 0→1)이 칸 1→2→3 게시물을 차례로 담음
@@ -430,13 +430,14 @@ test('P4 저장 → 다시 열기 뒤 = 같은 크기 · ①~④ 그대로', asy
 });
 
 const IG_W = 420, IG_H = 420;   // 현빈 확정 261223: 슬라이드 블럭 폭 420 · 칸 420 · 게시물 420 · 사진 정사각 420×420(현빈 QA · 앞 420×525 걷음)
-test('P5 블럭 폭 420 · 칸 420 · 게시물 420 · 사진 420×420', async ({ page }) => {
+test('P5 카드(칸·게시물) 폭 420 · 사진 420×420 (블럭 폭 단언 0 · 지시 바뀜)', async ({ page }) => {
   const errs = await scene(page);
   const { id } = await makeInsta(page); await raf2(page);
   const S = await size(page, id); console.log('#insta P5', JSON.stringify(S));
   expect(S && S.cells.length > 0, '[전제] 칸 있음').toBe(true);
-  expect({ bw: near(S.bw, IG_W), cells: S.cells.map((c) => near(c.cw, IG_W) && near(c.pw, IG_W) && near(c.aw, IG_W) && near(c.ah, IG_H)) },
-    `★420 ${JSON.stringify({ bw: S.bw, cells: S.cells.map((c) => [c.cw, c.pw, c.aw, c.ah]) })}`).toEqual({ bw: true, cells: S.cells.map(() => true) });
+  /* 지시 바뀜(지디 원문 QA3 ① · 탑-b 261223): 블럭 폭 420 단언 걷음 — 블럭 = Exclude padding 켬으로 섹션 패딩까지 꽉(P9) · 420 = 카드(칸·게시물) */
+  expect({ cells: S.cells.map((c) => near(c.cw, IG_W) && near(c.pw, IG_W) && near(c.aw, IG_W) && near(c.ah, IG_H)) },
+    `★카드 420 · 사진 420×420 ${JSON.stringify({ bw: S.bw, cells: S.cells.map((c) => [c.cw, c.pw, c.aw, c.ah]) })}`).toEqual({ cells: S.cells.map(() => true) });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -522,7 +523,7 @@ test('P7K 지킴 — 보통 슬라이드 칸 · 인스타 아닌 프리셋(하�
 });
 
 /* P8 지디 판 덧 261223 원문 «블럭 가운데 = 인스타 프리셋 걸 때만 섹션 안 가운데»: 프리셋 뒤 블럭 rect 가로 가운데 = 섹션 가로 가운데(±1) · 프리셋 안 건 보통 슬라이드 = 옛 자리·폭 그대로 */
-test('P8 인스타 프리셋 블럭 = 섹션 안 가로 가운데(±1) · 프리셋 안 건 보통 슬라이드 = 옛 자리 그대로', async ({ page }) => {
+test('P8 인스타 카드(첫 칸 게시물) = 섹션 가로 가운데(±1) · 프리셋 안 건 보통 슬라이드 = 옛 자리 그대로', async ({ page }) => {
   const errs = await scene(page);
   const rect = (id) => page.evaluate((id) => { const e = document.getElementById(id); if (!e) return null; const r = e.getBoundingClientRect(); return { l: Math.round(r.left * 10) / 10, w: Math.round(r.width * 10) / 10, cx: Math.round((r.left + r.width / 2) * 10) / 10 }; }, id);
   const a = await addPlainSlide(page);
@@ -530,10 +531,12 @@ test('P8 인스타 프리셋 블럭 = 섹션 안 가로 가운데(±1) · 프리
   const { id } = await makeInsta(page); await raf2(page);
   await settle(page, a); await settle(page, id);
   const B = await rect(id), A1 = await rect(a);
+  /* 지시 바뀜(지디 원문 QA3 · 탑-b 261223): 가운데 = 카드(첫 칸의 게시물)가 섹션 가운데 — 블럭은 섹션 패딩까지 꽉(P9) */
+  const card = await page.evaluate((id) => { const c = document.querySelector(`#${id} > .sld-track > .sld-cell`); const post = c && [...c.children].find((k) => k.querySelector('.asset-block')); if (!post) return null; const r = post.getBoundingClientRect(); return { l: Math.round(r.left * 10) / 10, w: Math.round(r.width * 10) / 10, cx: Math.round((r.left + r.width / 2) * 10) / 10 }; }, id);
   const secCx = await page.evaluate((id) => { const r = document.getElementById(id).closest('.section-block').getBoundingClientRect(); return Math.round((r.left + r.width / 2) * 10) / 10; }, id);
-  console.log('#insta P8', JSON.stringify({ A0, A1, B, secCx }));
-  expect({ centered: !!B && Math.abs(B.cx - secCx) <= 1, plainSame: !!A0 && !!A1 && near(A0.l, A1.l) && near(A0.w, A1.w) },
-    `★가운데 ${JSON.stringify({ B, secCx, A0, A1 })}`).toEqual({ centered: true, plainSame: true });
+  console.log('#insta P8', JSON.stringify({ A0, A1, B, card, secCx }));
+  expect({ centered: !!card && Math.abs(card.cx - secCx) <= 1, plainSame: !!A0 && !!A1 && near(A0.l, A1.l) && near(A0.w, A1.w) },
+    `★가운데 ${JSON.stringify({ card, B, secCx, A0, A1 })}`).toEqual({ centered: true, plainSame: true });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
