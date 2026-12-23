@@ -10,9 +10,9 @@ export default {
    "page-padx-asset"
   ],
   "pending": [
-   { "block": "72", "q": "③ Gap", "note": "판정 대기 · 추천 = c(rest)" },
-   { "block": "72", "q": "⑥ 조사 밖 절 appearance·position·fill", "note": "판정 대기 · 추천 = skip '*'" },
-   { "block": "75", "q": "⑩/⑦ Dimensions 칸", "note": "판정 대기 · 추천 = dim(까닭)" }
+   { "block": "72", "q": "③ Gap", "note": "현빈 261223 확정(추천대로) = c(rest)" },
+   { "block": "72", "q": "⑥ 조사 밖 절 appearance·position·fill", "note": "현빈 261223 확정(추천대로) = skip '*'" },
+   { "block": "75", "q": "⑩/⑦ Dimensions 칸", "note": "현빈 261223 확정(추천대로) = dim(까닭)" }
   ],
   "notes": [
    {
