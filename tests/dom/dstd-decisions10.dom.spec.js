@@ -89,7 +89,7 @@ test.describe('dstd 판정 10 화면', () => {
     const errs = await start(page);
     /* 원문: «(가) 표준 Layout 에 Gap 줄을 더하고 자식 없는 블럭은 흐림» · 카탈로그 rid gap(@lbl-gap) */
     const m = ({ PANEL, want }) => {
-      const sec = document.querySelector(PANEL)?.querySelector('.prop-section[data-sec="layout"][data-std-doc]');
+      const sec = document.querySelector(PANEL)?.querySelector('.prop-section[data-std-doc="section-layout@main"]');
       const row = sec?.querySelector('.prop-std .lrow[data-rid="gap"]');
       if (!row || row.offsetParent === null) return { ok: false, why: 'gap 줄 안 보임' };
       const cs = [...row.querySelectorAll('input,select,button,textarea')];
@@ -120,9 +120,16 @@ test.describe('dstd 판정 10 화면', () => {
     try {
       await open(page, id);
       const before = await shadow(id);
-      await page.locator(`${PANEL} .prop-section[data-sec="effects"][data-std-doc] .prop-std button`, { hasText: /^Soft$/ }).first().click();
+      const chip = (n) => page.locator(`${PANEL} .prop-section[data-sec="effects"][data-std-doc] .prop-std button`, { hasText: new RegExp(`^${n}$`) }).first();
+      await chip('Strong').click();
       await settle(page);
-      expect(await shadow(id), 'Soft 누름 → 블럭 그림자 바뀜').not.toBe(before);
+      const strong = await shadow(id);
+      expect(strong, 'Strong 누름 → 블럭 그림자 바뀜(기본 Soft 와 다름)').not.toBe(before);
+      await chip('None').click();
+      await settle(page);
+      const none = await shadow(id);
+      expect(none, 'None 누름 → 블럭 그림자 바뀜(Strong 과 다름)').not.toBe(strong);
+      expect(none, 'None 그림자 ≠ 기본 Soft 그림자').not.toBe(before);
     } finally { await fam(page, 'asset', false); }
     expect(errs, 'pageerror 0').toEqual([]);
   });
@@ -166,7 +173,7 @@ test.describe('dstd 판정 10 화면', () => {
     const id = await addBlock(page, "addTextBlock('body')", '.text-block');
     const m = ({ PANEL }) => {
       const p = document.querySelector(PANEL);
-      const row = p.querySelector('.prop-section[data-sec="layout"][data-std-doc] .prop-std .lrow[data-rid="dimensions"]');
+      const row = p.querySelector('.prop-section[data-std-doc="section-layout@main"] .prop-std .lrow[data-rid="dimensions"]');
       if (!row) return { ok: false, why: 'dimensions 줄 0' };
       const hug = p.querySelector('#txt-ratio');
       const pin = row.querySelector('[data-std-dim]');
@@ -198,7 +205,7 @@ test.describe('dstd 판정 10 화면', () => {
     const id = await addBlock(page, "addTextBlock('body')", '.text-block');
     const m = ({ PANEL }) => {
       const p = document.querySelector(PANEL);
-      const w = ['txt-ul-color-row', 'txt-ul-thick', 'txt-ul-offset'].map((q) => { const e = p.querySelector('#' + q); return !!e && e.offsetParent !== null && !!e.closest('.prop-section[data-sec="typography"][data-std-doc] .lrow[data-rid="text-style"]') && !e.closest('.prop-std-rest'); });
+      const w = ['txt-ul-color-row', 'txt-ul-thick', 'txt-ul-offset'].map((q) => { const e = p.querySelector('#' + q); return !!e && e.offsetParent !== null && !!e.closest('.prop-section[data-sec="typography"][data-std-doc] [data-rid="text-style"]') && !e.closest('.prop-std-rest'); });
       return { ok: w.every(Boolean), w };
     };
     await fam(page, 'text', true);
