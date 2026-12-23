@@ -152,7 +152,8 @@ test.describe('dstd card 묶음', () => {
           for (const src of [BR.sec || {}, ent.sec || {}]) for (const [K, m] of Object.entries(src)) {
             if (K === 'export' || ent.exc?.[K]?.skip?.includes('*')) continue;
             if (K === 'selection' && !P.querySelector('[data-sec="selection"]') && !['35', '36'].includes(ent.blk)) continue;
-            for (const v of Object.values(m)) for (const x of [].concat(v)) ids.push(x.replace('{p}', p));
+            /* 앱 apply.js find() 와 같은 규칙 — 다리 값의 {p} 전부 갈음(replaceAll · 한 값에 {p} 둘 = text 흐름 정렬 줄째 다리) */
+            for (const v of Object.values(m)) for (const x of [].concat(v)) ids.push(x.replaceAll('{p}', p));
           }
           return ids.map((q) => { const n = /^[.\[]/.test(q) ? P.querySelector(q) : P.querySelector('#' + CSS.escape(q)); return [q, !n ? 'none' : n.closest('.prop-std-rest') ? 'rest' : n.closest('.prop-std') ? 'std' : 'out']; });
         }, { PANEL, BR, id });
