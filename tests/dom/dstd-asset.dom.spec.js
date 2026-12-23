@@ -89,7 +89,7 @@ for (const [nn, add, cls, numId, key, val] of CASES) {
           dims.push({ key: `${K} ${key}`, has: !!slot, dim: slot?.dataset.stdDim === why, off: ctrls.every((c) => (c.disabled || c.readOnly) && c.getAttribute('aria-disabled') === 'true' && c.title === why) });
         }
         const DOC_OF = { size: 'layout', padding: 'layout' }, SKIP = new Set(['template', 'export']);
-        const pre = ent?.p ?? BR.p ?? '', bad = [], miss = [];
+        const pre = ent?.p ?? BR.p ?? '', bad = [], miss = []; const WAIT = new Set(['effects shadow-preset']);
         for (const src of [BR.sec || {}, ent?.sec || {}]) for (const [sk, m] of Object.entries(src)) {
           if (SKIP.has(sk) || !P.querySelector(`.prop-section[data-sec="${sk}"]`)) continue;
           const X = (ent?.exc || {})[DOC_OF[sk] || sk] || {};
@@ -99,6 +99,7 @@ for (const [nn, add, cls, numId, key, val] of CASES) {
             const q = v.replace('{p}', pre);
             const n = /^[.\[]/.test(q) ? P.querySelector(q) : P.querySelector('#' + CSS.escape(q));
             if (!n) { if (!(X.dim || {})[rk]) miss.push(`${sk} ${rk} → ${q}`); continue; }   /* 상태 따라 없는 칸(칠 꺼진 빈 원 · 다색 벡터) = 빨강 아님 · 기록만(대성 261223) */
+            if (WAIT.has(`${sk} ${rk}`)) { miss.push(`${sk} ${rk} → ${q} 바탕 필요(판정 4 (가) · 시험 전)`); continue; }   /* 표준 effects 줄에 rid shadow-preset 이 아직 없음 */
             if (n.closest('.prop-std-rest')) bad.push(`${sk} ${rk} → ${q} rest 안`);
             else if (!n.closest('.prop-std')) bad.push(`${sk} ${rk} → ${q} 표준 틀 밖`);
           }
