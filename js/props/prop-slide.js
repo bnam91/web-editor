@@ -47,15 +47,15 @@ function _cellPartsHTML(c, k, st) {
   /* 142(ⓐ) — 코너·배경색·투명도·이미지·테두리·정렬·간격·패딩은 «칸의 프레임 패널»이 일반 프레임 부품 그대로 맡는다 ⇒ 여기는 칸만의 넷: 폭%·높이%(트랙 몫) · 배경 켜기(102 원문) · 슬라이드로 */
   const vert = slideAxis(st.fx) === 'y';
   /* ★표준 Layout(C3 · 현빈 261124 L-4/7) — 칸 폭%·높이% 슬라이더 걷음 → 한 칸씩(% 축이라 사슬 없음) · id·키·범위 무변 */
-  return `${layoutSizeRowHTML({ prefix: 'sld-cell-w', one: { id: 'sld-cell-w-number', label: vert ? '높이' : '폭', icon: vert ? 'h' : 'w', ..._sldPxRange(_sldLen(c.closest('.slide-block'), st)), value: _sldPx(normCardW(c.dataset.w) ?? st.layout.cardW, _sldLen(c.closest('.slide-block'), st)) } })}${vert ? '' : `
-      ${layoutSizeRowHTML({ prefix: 'sld-cell-h', one: { id: 'sld-cell-h-number', label: '높이', icon: 'h', ..._sldPxRange(_sldCross(c.closest('.slide-block'), st)), value: _sldPx(normCardH(c.dataset.h) ?? 100, _sldCross(c.closest('.slide-block'), st)) } })}`}
+  return `${layoutSizeRowHTML({ prefix: 'sld-cell-w', one: { id: 'sld-cell-w-number', label: vert ? 'Cell height' : 'Cell width', icon: vert ? 'h' : 'w', ..._sldPxRange(_sldLen(c.closest('.slide-block'), st)), value: _sldPx(normCardW(c.dataset.w) ?? st.layout.cardW, _sldLen(c.closest('.slide-block'), st)) } })}${vert ? '' : `
+      ${layoutSizeRowHTML({ prefix: 'sld-cell-h', one: { id: 'sld-cell-h-number', label: 'Cell height', icon: 'h', ..._sldPxRange(_sldCross(c.closest('.slide-block'), st)), value: _sldPx(normCardH(c.dataset.h) ?? 100, _sldCross(c.closest('.slide-block'), st)) } })}`}
       <div class="prop-row">${checkHTML({ id: 'sld-cell-bg-on', label: 'Background', checked: _cellBgOn(c), attrs: `aria-label="Cell ${k + 1} background"` })}</div>
-      <div class="prop-row"><button class="prop-btn" id="sld-cell-back" style="width:100%">슬라이드 전체 설정</button></div>`;
+      <div class="prop-row"><button class="prop-btn" id="sld-cell-back" style="width:100%">Slide settings</button></div>`;
 }
 /* 그림자 = Effects 절(일반 프레임과 같은 절 이름) · 저장 키 dataset.shadow 그대로(GIF deco·103 기본값이 읽는다) */
-function _cellShadowHTML(c) {   /* 13320 C8 D(현빈 · 지디) — 표준 Effects 줄 = 공용 effectRowHTML 껍데기(이름 «그림자» · 몸 = 옛 select #sld-cell-shadow 바이트 그대로 · 키 dataset.shadow·배선 무변) */
-  return effectRowHTML({ id: 'sld-cell-fx-shadow', label: '그림자', body: `<div class="prop-row"><span class="prop-label">그림자</span><select class="prop-select" id="sld-cell-shadow">
-        ${[['', '없음'], ['soft', '부드럽게'], ['strong', '강하게']].map(([v, t]) => `<option value="${v}"${(c.dataset.shadow || '') === v ? ' selected' : ''}>${t}</option>`).join('')}
+function _cellShadowHTML(c) {   /* 지디 판 261224 — 이름 «Drop shadow»(8910 Effects 낱말) · 옵션 None/Soft/Strong · 13320 C8 D(현빈 · 지디) — 표준 Effects 줄 = 공용 effectRowHTML 껍데기(이름 «그림자» · 몸 = 옛 select #sld-cell-shadow 바이트 그대로 · 키 dataset.shadow·배선 무변) */
+  return effectRowHTML({ id: 'sld-cell-fx-shadow', label: 'Drop shadow', body: `<div class="prop-row"><span class="prop-label">Drop shadow</span><select class="prop-select" id="sld-cell-shadow">
+        ${[['', 'None'], ['soft', 'Soft'], ['strong', 'Strong']].map(([v, t]) => `<option value="${v}"${(c.dataset.shadow || '') === v ? ' selected' : ''}>${t}</option>`).join('')}
       </select></div>` });
 }
 
