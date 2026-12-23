@@ -77,7 +77,7 @@ export default {
    },
    {
     "block": "x:showAnnotationProperties",
-    "rule": "판정 대기 · 추천 ② — 글자색(annot-label-color)은 Fill 색 줄 통째(annot-fill-box) 안에 같이 감",
+    "rule": "현빈 261223 확정(추천대로) ② — 글자색(annot-label-color)은 Fill 색 줄 통째(annot-fill-box) 안에 같이 감",
     "src": "js/props/prop-annotation.js:463"
    }
   ]
@@ -233,7 +233,7 @@ export default {
    },
    {
     "block": "*",
-    "rule": "판정 대기 · 추천 ⑤ a — 새 폴더 이름(blk-tpl-folder-new)은 폴더 고르기 줄 통째로 가야 하나 둘을 담는 노드에 id 없음(_panel-frame.js #blk-tpl-form 안) → 지금은 rest",
+    "rule": "현빈 261223 확정(추천대로) ⑤ a — 새 폴더 이름(blk-tpl-folder-new)은 폴더 고르기 줄 통째로 가야 하나 둘을 담는 노드에 id 없음(_panel-frame.js #blk-tpl-form 안) → 지금은 rest",
     "src": "js/props/_panel-frame.js:243-244",
     "keep": "공용 파일 고침 필요"
    }
@@ -326,7 +326,7 @@ export default {
    },
    {
     "block": "x:showAnnotationProperties",
-    "rule": "판정 대기 · 추천 ⑩ dim — 주석 회전 줄 = 흐림(까닭: 두 끝점이 방향)",
+    "rule": "현빈 261223 확정(추천대로) ⑩ dim — 주석 회전 줄 = 흐림(까닭: 두 끝점이 방향)",
     "src": "js/props/prop-annotation.js:401"
    }
   ]
