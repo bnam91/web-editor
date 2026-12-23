@@ -891,7 +891,8 @@ test('Q14 ★★⒜ 패널 «정렬» 칸 — ★서 있고(명부) ★닿고(�
   /* ㉡ ★자 ㉢ «닿나» — Q6 과 ★같은 자(기하 ＋ elementFromPoint). ⛔「있다」≠「닿는다」 */
   const reach = await page.evaluate(() => {
     const g = document.getElementById('qt-align-group');
-    const row = g.closest('.prop-row, .lrow');
+    /* 표준(카탈로그 sections/section-typography@main.json) 이 그렇게 정함 — 절 Typography · 행 rid text-alignment · 깃발 켬 판 옛 .prop-row 는 display:contents 껍데기(data-std-shell · 상자 0) → 줄 상자 = 표준 행 .lrow · 끔 판 옛 .prop-row 그대로 */
+    const row = g.closest('.prop-row:not([data-std-shell]), .lrow');
     const rowR = row.getBoundingClientRect();
     return [...g.querySelectorAll('[data-al]')].map(btn => {
       const r = btn.getBoundingClientRect();
