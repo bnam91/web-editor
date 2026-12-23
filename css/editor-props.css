@@ -1557,6 +1557,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 /* dstd 바탕 고리(P4 · js/dstd/apply.js) — 카탈로그 catalog.css .look/.slot/.lrow 격자만 토큰으로 · 끔(기본)이면 .prop-std 0 = 손 0 */
 .prop-std .lrow { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; }
 .prop-std .lrow + .lrow { margin-top: var(--ui-row-gap); }
+.prop-std .idline { display: none; }   /* 카탈로그 부품 ID 줄(asm.js idline) = 카탈로그 보기 전용 · 앱 패널엔 안 보임(t2738 캡처에서 샘 · 파일럿 막음) */
 .prop-std .look { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)) var(--ui-input-h); gap: var(--ui-space-1) var(--ui-space-1_5); align-items: center; }
 .prop-std .look .lb, .prop-std .toplab { color: var(--ui-text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .prop-std .look .slot { display: flex; align-items: center; min-width: 0; min-height: var(--ui-input-h); }
