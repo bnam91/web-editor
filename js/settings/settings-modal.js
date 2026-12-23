@@ -309,6 +309,20 @@
     });
   }
 
+  /* 0.9.16 줄 81 SETTINGS-SHORTCUTS-FULL-LIST-01 — 바꿀 수 있는 8개 아래 «바꿀 수 없는 단축키» 읽기 전용 표(데이터 = js/settings/shortcut-catalog.js · 꼴 = 위 줄과 같은 settings-shortcut-row) */
+  function _fixedShortcutsHTML() {
+    const rows = window.GD_FIXED_SHORTCUTS || [];
+    if (!rows.length) return '';
+    const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const key = (sp) => (window.gdFixedShortcutLabel ? window.gdFixedShortcutLabel(sp) : sp);
+    return `
+      <div class="settings-section-title settings-shortcut-fixed-title">Shortcuts you can't change</div>
+      <div class="settings-help">Every other shortcut in the app, for reference.</div>
+      <div class="settings-shortcut-list settings-shortcut-fixed" role="table" aria-label="Shortcuts you can't change: keys, action, when">
+        ${rows.map((r) => `<div class="settings-shortcut-row" role="row" data-fixed-spec="${esc(r.spec)}"><div class="settings-shortcut-badge" role="cell">${esc(key(r.spec))}</div><div class="settings-shortcut-label" role="cell">${esc(r.action)}</div><div class="settings-shortcut-when" role="cell">${esc(r.when || 'Anywhere')}</div></div>`).join('')}
+      </div>`;
+  }
+
   function renderShortcutsPane() {
     const pane = document.querySelector('.settings-pane-shortcuts');
     if (!pane) return;
@@ -325,6 +339,7 @@
         `).join('')}
       </div>
       <div class="settings-shortcut-capture-hint" id="shortcut-capture-hint">변경할 키를 누르세요... (Esc 취소)</div>
+      ${_fixedShortcutsHTML()}
     `;
 
     refreshShortcutBadges();

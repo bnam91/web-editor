@@ -19,6 +19,7 @@
   border: 1px solid #333;
   border-radius: 10px;
   width: 640px;
+  max-width: 100%;   /* 0.9.16 줄 81 — 좁은 창에서 모달 잘림 0 */
   max-height: 540px;
   display: flex;
   flex-direction: column;
@@ -224,6 +225,20 @@
   color: var(--ui-accent, #7cb8ff);
   border-color: var(--ui-accent-primary, #2d6fe8);
   background: rgba(45, 111, 232, 0.08);
+}
+
+/* 0.9.16 줄 81 — «바꿀 수 없는 단축키» 읽기 전용 표(위 줄 꼴 그대로 · 칸 하나 덧 = When) · 좁은 창 = 줄바꿈(넘침·잘림 0) */
+.settings-shortcut-fixed-title { margin-top: var(--ui-space-4); }
+.settings-shortcut-fixed .settings-shortcut-row { flex-wrap: wrap; }
+.settings-shortcut-fixed .settings-shortcut-badge { flex: none; white-space: nowrap; }
+.settings-shortcut-fixed .settings-shortcut-label { min-width: 0; overflow-wrap: anywhere; }
+.settings-shortcut-when {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--ui-fs-10);
+  color: var(--ui-text-muted);
+  text-align: right;
 }
 
 /* ── Footer ── */
