@@ -23,6 +23,8 @@ const SAVE_RE = /bookmark|save|저장|북마크/i;
 const RATIO = 5 / 4, RATIO_TOL = 0.01;   // 사진 4:5 = 높이/폭 1.25 · 1% = 정수 px 반올림 품(사진 수백 px 에서 1~3px)
 
 const FX_RE = /특수|special|heart|하트|좋아요/i;   // 오른 패널 켜기 단추 글 — 저장/save 뺌(템플릿 저장 등 남의 단추 오클릭 막음) · like 뺌(“likely” 같은 낱말 걸림)
+/* 진짜 마우스를 그 아이콘 가운데에 — 앞 클릭은 슬라이드 트랙이 받고(블럭 고름) 다음 클릭이 안으로 파고드는 앱 꼴이라 locator.click(받는 요소 = 그것이어야 함) 대신 자리 클릭(지혜맥 조각 1c: sld-track intercepts) */
+const clickAt = async (page, sel) => { const r = await page.locator(sel).boundingBox(); await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); };
 const raf2 = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 async function scene(page) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -179,7 +181,7 @@ test('I5 하트(또는 저장) 특수기능 켬 → undo 한 번 = 켜기 전 �
   expect(S0 && S0.length > 0, '[전제] 하트·저장 아이콘 있음').toBe(true);
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const trail = [];
-  for (let i = 0; i < 2 && same(await iconLook(page, id), S0); i++) {   // 한 번 = 블럭 고름일 수 있음 → 한 번 더 파고듦
+  for (let i = 0; i < 4 && same(await iconLook(page, id), S0); i++) {   // 앞 클릭 = 블럭·칸·그리드 고름일 수 있음 → 최대 4번 파고듦(슬라이드 > 칸 > 그리드 > 아이콘)
     const hit = await page.evaluate(({ id, H }) => {
       const re = new RegExp(H, 'i'), vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; };
       document.querySelectorAll('[data-insta-icon]').forEach((e) => e.removeAttribute('data-insta-icon'));
@@ -188,7 +190,7 @@ test('I5 하트(또는 저장) 특수기능 켬 → undo 한 번 = 켜기 전 �
     }, { id, H: HEART_RE.source + '|' + SAVE_RE.source });
     trail.push('icon:' + hit);
     if (!hit) break;
-    await page.click('[data-insta-icon="1"]'); await raf2(page);
+    await clickAt(page, '[data-insta-icon="1"]'); await raf2(page);
     if (!same(await iconLook(page, id), S0)) break;
     const btn = await visBtn(page, '#panel-right', FX_RE);
     trail.push('panel:' + JSON.stringify(btn));
@@ -203,10 +205,10 @@ test('I5 하트(또는 저장) 특수기능 켬 → undo 한 번 = 켜기 전 �
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-/* 진짜 클릭으로 프리셋 아이콘 고름 — 한 번 = 블럭·칸 고름일 수 있어 아이콘(또는 그 블럭)이 «가장 안쪽 고름» 될 때까지 최대 3번 */
+/* 진짜 클릭으로 프리셋 아이콘 고름 — 한 번 = 블럭·칸 고름일 수 있어 아이콘(또는 그 블럭)이 «가장 안쪽 고름» 될 때까지 최대 5번(슬라이드 > 칸 > 그리드 > 칸 > 아이콘) */
 async function pickIcon(page, id, src) {
   const trail = [];
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 5; i++) {
     const st = await page.evaluate(({ id, src }) => {
       const re = new RegExp(src, 'i'), vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; };
       const nm = (x) => ['data-icon-name', 'data-layer-name', 'aria-label', 'title', 'alt'].map((a) => x.getAttribute(a) || '').join(' ');
@@ -218,7 +220,7 @@ async function pickIcon(page, id, src) {
     }, { id, src });
     trail.push(JSON.stringify(st));
     if (!st.found || st.picked) return { ...st, trail };
-    await page.click('[data-insta-icon="1"]'); await raf2(page);
+    await clickAt(page, '[data-insta-icon="1"]'); await raf2(page);
   }
   const last = await page.evaluate(() => { const e = document.querySelector('[data-insta-icon="1"]'), sel = e && e.closest('.selected'); return !!sel && !sel.querySelector('.asset-block') && !sel.classList.contains('slide-block'); });
   return { found: true, picked: last, trail };
