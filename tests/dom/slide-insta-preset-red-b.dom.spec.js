@@ -445,7 +445,10 @@ async function addPlainSlide(page) {
   await expect.poll(() => page.evaluate(() => document.querySelectorAll('#canvas .slide-block').length), { message: '[전제] Slides 추가 = +1' }).toBe(before + 1);
   return page.evaluate(() => [...document.querySelectorAll('#canvas .slide-block')].pop().id);
 }
-const snap = (page, id) => page.evaluate((id) => {
+/* 자리 잼은 그 블럭 레이아웃 px(offset* · 배율 무관)가 두 장면 연달아 같을 때(넣은 직후 배치가 덜 앉음 · 0e4a8740f 실측 793→796) */
+async function settle(page, id) { let a = null; for (let i = 0; i < 30; i++) { const b = await page.evaluate((id) => { const e = document.getElementById(id); return e ? [e.offsetLeft, e.offsetTop, e.offsetWidth, e.offsetHeight] : null; }, id); if (a && JSON.stringify(a) === JSON.stringify(b)) return; a = b; await raf2(page); } }
+const snap = async (page, id) => { await settle(page, id); return snap0(page, id); };
+const snap0 = (page, id) => page.evaluate((id) => {
   const b = document.getElementById(id); if (!b) return null;
   const at = (e) => [...e.attributes].filter((a) => a.name !== 'class').map((a) => a.name + '=' + a.value).sort().join(' ');
   const r = (e) => { const x = e.getBoundingClientRect(); return [Math.round(x.width), Math.round(x.height)]; };
@@ -520,8 +523,9 @@ test('P8 인스타 프리셋 블럭 = 섹션 안 가로 가운데(±1) · 프리
   const errs = await scene(page);
   const rect = (id) => page.evaluate((id) => { const e = document.getElementById(id); if (!e) return null; const r = e.getBoundingClientRect(); return { l: Math.round(r.left * 10) / 10, w: Math.round(r.width * 10) / 10, cx: Math.round((r.left + r.width / 2) * 10) / 10 }; }, id);
   const a = await addPlainSlide(page);
-  const A0 = await rect(a);
+  await settle(page, a); const A0 = await rect(a);
   const { id } = await makeInsta(page); await raf2(page);
+  await settle(page, a); await settle(page, id);
   const B = await rect(id), A1 = await rect(a);
   const secCx = await page.evaluate((id) => { const r = document.getElementById(id).closest('.section-block').getBoundingClientRect(); return Math.round((r.left + r.width / 2) * 10) / 10; }, id);
   console.log('#insta P8', JSON.stringify({ A0, A1, B, secCx }));
