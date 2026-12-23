@@ -643,7 +643,7 @@ function _renderAutoPanel(ss) {
   /* ⑦(goal ⑦ · DESIGN-⑦ Q2·Q3 · 지디) — 칸 = 못 받는 Position·Size·Template·회전을 «숨김» 대신 흐림 + 까닭(같은 id · 값 손 0 · 막힌 칸은 배선이 안 씀) */
   const _CELL_WHY = { xy: '칸 자리는 그리드 열·행이 정해요', size: '칸 크기는 열 너비·행 높이로 정해요', rot: '칸은 돌릴 수 없어요 — 그리드가 깨져요', tpl: _CELL_TPL_WHY };
   const _forCell = (list) => _gridCellPanel ? list : !_cellParts ? list
-    : [sec('content', _cellParts.content), ...list.filter((x) => !['position', 'size', 'template', 'effects', 'content'].includes(x.key)), sec('effects', _cellParts.effects)];
+    : [sec('content', _cellParts.content), ...list.filter((x) => !['position', 'size', 'template', 'effects', 'content'].includes(x.key)), sec('effects', _cellParts.effects), ...(_cellParts.special || [])];   // special = 슬라이드 칸 인스타 하트·저장(prop-slide igSection · 없으면 빈 배열)
   /* 0.9.14.1 — 보이는 자리 = Position 정렬 줄 «자식» · 단추는 Padding 칸 줄과 «패딩 제외» 줄 사이에 숨은 채(Clip content = 절 맨 아래 줄 지킴 · 그 줄이 이것을 누름 · 제 절로 두면 빈 Layout 절 = 게이트 G1 빨) · 슬라이드 칸 = Position 절이 없어(_forCell) Layout 절에 그대로 보임 */
   const _align6 = layoutAlignHTML({ six: { id: 'ss-align-group', html: [   /* ★C8 A(layout_v1.29·v1.30 · 현빈 13077·13320) — 담는 블럭 정렬 = 공용 한 줄 6 · «Alignment» 라벨 걷음 · id·배선 무변 */
         alignBtn('object-h', 'left', { label: 'Align left', title: 'Align left', attrs: { id: 'ss-align-left' } }),

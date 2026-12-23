@@ -17,7 +17,7 @@ import { grdPickImageFile } from './prop-grid.js';
 import { syncFrameBgVars } from '../frame-bg.js';
 import { readSlideState, setSlideList, setSlideLayout, isFrameSlide, slideCells, addSlideCell, renderSlideBlock, convertSlideToFrames, setSlideScrollFix } from '../blocks/slide-block.js';
 import { SLIDE_MAX, slideAxis } from '../fx/slide-motion.js';
-import { applyInstaPreset } from '../blocks/slide-insta.js';   // SLIDE-BLOCK-PRESET-INSTA-01 — 빈 칸마다 게시물 프레임(이력 = 아래 commit 한 칸)
+import { applyInstaPreset, igBtnOn, igBtnSet } from '../blocks/slide-insta.js';   // SLIDE-BLOCK-PRESET-INSTA-01 — 빈 칸마다 게시물 프레임(이력 = 아래 commit 한 칸)
 
 const _ICON = `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#888" stroke-width="1.3"><rect x="1" y="3" width="6" height="6" rx="0.5"/><path d="M8.5 3.5v5M10.5 4.5v3"/></svg>`;
 
@@ -103,6 +103,29 @@ function _wireCellSection(block, st, selCell) {
   $('sld-cell-back')?.addEventListener('click', () => { window.deselectAll?.(); window.selectBlock?.(block.id); showSlideProperties(block); });   // 142 칸 패널 → 슬라이드 전체 설정
 }
 
+/* 현빈 추가 ③(지디 261223 GO) — 인스타 하트·저장 켬/끔을 우측 패널에(옛 길 = 펼침 → 아이콘까지 파고듦 → Component 탭 = 못 찾음)
+ * 대상 = 고른 칸 카드(칸 패널) · 없으면 앞 카드(슬라이드 패널: 가운데 꼴 = 둘째 · 그 밖 = 첫째) · 표준 check(8910) · Design 탭(패널이 여는 탭) · 이력 한 칸 · 새 키 0(igBtnSet)
+ * shortcut: 앞 카드 = 첫 장면 기준(가로 밀기·스크롤 고정 자리는 안 봄) — 밀린 자리를 따라야 하면 _syncHScrollDots 의 활성 칸 셈을 같이 씀 */
+const _igBtns = (cell) => ({ heart: cell?.querySelector(':scope > [data-layer-name="Instagram"] [data-ig-btn="heart"]') || null, save: cell?.querySelector(':scope > [data-layer-name="Instagram"] [data-ig-btn="save"]') || null });
+function _igFrontCell(block) {
+  const cells = slideCells(block);
+  return cells[readSlideState(block).layout.mode === 'center' && cells.length > 1 ? 1 : 0] || null;
+}
+function _igSectionHTML(cell) {
+  const b = _igBtns(cell);
+  if (!b.heart && !b.save) return '';
+  const k = slideCells(cell.closest('.slide-block')).indexOf(cell) + 1;
+  return `${b.heart ? `<div class="prop-row">${checkHTML({ id: 'sld-ig-liked', label: 'Liked', checked: igBtnOn(b.heart), attrs: `aria-label="카드 ${k} Liked"` })}</div>` : ''}
+      ${b.save ? `<div class="prop-row">${checkHTML({ id: 'sld-ig-saved', label: 'Saved', checked: igBtnOn(b.save), attrs: `aria-label="카드 ${k} Saved"` })}</div>` : ''}`;
+}
+function _wireIgSection(cell) {
+  const b = _igBtns(cell);
+  for (const [id, icn] of [['sld-ig-liked', b.heart], ['sld-ig-saved', b.save]]) {
+    document.getElementById(id)?.addEventListener('change', (e) => { if (icn && igBtnSet(icn, e.target.checked)) { window.pushHistory?.(); window.scheduleAutoSave?.(); } });
+  }
+}
+const igSection = (cell) => { const h = _igSectionHTML(cell); return h ? [sec('special', h, { title: 'Instagram', tab: 'design' })] : []; };
+
 const SLD_PAD_NA_WHY = '슬라이드는 패딩 값이 없어요 — 사진 사이는 Gap · 카드 크기는 Size 로';
 export function showSlideProperties(block, opts = {}) {
   if (!block) return;
@@ -149,7 +172,8 @@ export function showSlideProperties(block, opts = {}) {
       </div>`}${/* g3#26(지디 · layout_v1.4 2군) — «패딩 제외» = Layout 맨 아래 · 같은 줄·부품·id · 체크 하나뿐이던 Padding 절 걷음 */ canFB ? layoutPadExcludeClipHTML({ exclude: { id: 'sld-fullbleed', checked: block.dataset.fullBleed === 'true' } }) : ''}`),   // C8 A(13320) — 공용 체크 줄
       sec('padding', compTabInScope(block) ? layoutPadSlotHTML({ na: SLD_PAD_NA_WHY }) : ''),   // 242 RPQA-G3-PADDING-01 ⑥ — 슬라이드는 패딩 값이 없다 = 흐림 + 까닭(id 없는 칸 · 새 키 0 · 깃발 f6 뒤 · 끄면 절 0 = 옛 바이트)
       sec('appearance', appearanceSectionHTML({ prefix: 'sld', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: compTabInScope(block) }), { fold: compTabInScope(block) ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'sld' }) }),   // 0.9.14 F6-e — 깃발 f6 켜면 Design 표준 한 줄·접기   // A4 Opacity(블럭) · B13 머리 눈 = 표준 보류 표식(다른 A4 블럭과 같게)
-      sec('gif', animGifBtnHTML(), { id: 'sld-anim-section', fold: 'closed' }),   // 현빈 12765 Q2 — Export → 표준 GIF 절(첫 접힘)
+      sec('gif', animGifBtnHTML(), { id: 'sld-anim-section', fold: 'closed' }),
+      ...(frame ? igSection(_igFrontCell(block)) : []),   // 현빈 추가 ③ — 앞 카드 하트·저장   // 현빈 12765 Q2 — Export → 표준 GIF 절(첫 접힘)
       sec('position', positionSectionHTML({ prefix: 'sld', flowAlign6: compTabInScope(block), posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'sld', ialId: 'sld-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추
     ],
   });
@@ -158,6 +182,7 @@ export function showSlideProperties(block, opts = {}) {
   wireFloatToggle({ block: block, buttonId: 'sld-float-toggle', rerender: () => { showSlideProperties(block); window.showHandlesFor?.(block); } });   // 234 IAL
   wireFloatPosition({ block: block, xId: 'sld-x-number', yId: 'sld-y-number' });
   window.kickSlidePlus?.();   // 캔버스 ＋ 깨우기(패널이 열림 = 슬라이드·칸이 골라짐)
+  if (frame) _wireIgSection(_igFrontCell(block));
   const commit = () => { window.pushHistory?.(); window.scheduleAutoSave?.(); };
   const reopen = (cell = selCell) => showSlideProperties(block, { cell });
   const $ = (id) => document.getElementById(id);
@@ -248,6 +273,6 @@ export function slideCellPanelParts(cell) {
   const block = cell?.closest?.('.slide-block');
   if (!block || !isFrameSlide(block) || !slideCells(block).includes(cell)) return null;
   const st = readSlideState(block);
-  return { content: _cellRowsHTML(block, st, cell), effects: _cellShadowHTML(cell), wire: () => _wireCellSection(block, st, cell) };
+  return { content: _cellRowsHTML(block, st, cell), effects: _cellShadowHTML(cell), special: igSection(cell), wire: () => { _wireCellSection(block, st, cell); _wireIgSection(cell); } };   // special = 현빈 추가 ③ 고른 칸 카드 하트·저장
 }
 window.slideCellPanelParts = slideCellPanelParts;
