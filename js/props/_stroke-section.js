@@ -311,7 +311,7 @@ export function wireSides({ prefix, adapter, widthId = '' }) {
     i.addEventListener('change', () => put(val()));
   }
   /* 표준 «굵기» 칸에 치면 넷 다 그 값(면별 키 지움) — 표준 칸 input 보다 «먼저»(capture) · 같은 칸 change 의 commit 이 한 칸으로 묶는다 */
-  wIn?.addEventListener('input', () => { if (S.read() && wIn.value !== '') { S.write(null); paint(); } }, true);
+  wIn?.addEventListener('input', () => { if (S.read() && wIn.value !== '') { const v = wIn.value; S.write(null); paint(); wIn.value = v; } }, true);   /* paint 는 칸에 포커스 없으면 옛 표준 값을 다시 씀 → 친 값 되돌려 놓고 뒤 input 손이 넷 다 그 값으로(포커스 있는 손 입력 = 옛과 같은 바이트) */
   wIn?.addEventListener('change', () => paint());
 }
 
