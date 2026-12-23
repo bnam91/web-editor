@@ -145,6 +145,16 @@
     ['Space', 'Pan (hold)', 'In horizontal preview'],
     ['Escape', 'Exit preview', 'In preview'],
     ['Delete', 'Delete assets', 'While assets are selected in the panel'],
+    // ── f4 빨 덧(261223 · 요소에 붙은 입력칸 키 포함) ──
+    ['Backspace', 'Delete empty line', 'While editing an empty banner line'],   // js/blocks/banner02-block.js:222
+    ['Mod+Enter', 'Submit prompt', 'In AI prompt'],   // js/ai-prompt.js:91
+    ['Mod+Enter', 'Commit', 'In commit message'],   // js/commit-system.js:189
+    ['Mod+Enter', 'Finish text edit', 'While editing card, step, circle, graph or annotation text'],   // canvas-block.js:432 · step-block.js:67 · block-drag.js:547 · drag-utils.js:1035 · annotation-select.js:867
+    ['Mod+KeyU', 'Underline', 'While editing sticker text'],   // js/sticker-select.js:896
+    ['Mod+Shift+KeyB', 'Bold', 'While editing sticker text'],   // sticker-select.js:896(Shift 안 봄)
+    ['Mod+Shift+KeyI', 'Italic', 'While editing sticker text'],
+    ['Mod+Shift+KeyU', 'Underline', 'While editing sticker text'],
+    ['Ctrl+Shift+KeyI', 'Developer tools', 'View menu (Windows, admin builds)'],   // main/devtools-gate.js:107
     ['Escape', 'Close dialog, menu or popover', 'In dialogs, menus and popovers'],
   ];
   const freeze = (r) => Object.freeze({ spec: r[0], action: r[1], when: r[2] });
