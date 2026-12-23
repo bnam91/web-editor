@@ -1068,7 +1068,7 @@ function addIconCircleBlock(opts = {}) {
 
 /* 0916 44행(현빈 (나) · 지디 261223) — 고른 에셋 하나를 숫자 키 꼴로(editor.js 1~8).
    standard·square·tall·wide·logo = 패널 프리셋 단추 길 그대로(같은 블럭 · 그 단추가 이력 한 칸) · small(Object) = 넣기 꼴 크기(같은 블럭)
-   circle·icon = 블럭 종류가 달라 그 자리 새 블럭으로 갈음(같은 폭 · 이력 한 칸 · ⌘Z = 원래 에셋) · 사용자 그림 든 에셋은 갈음 0(그림 잃음 0) + 토스트. 먹으면 true. */
+   circle·icon = 블럭 종류가 달라 그 자리 새 블럭으로 갈음(넣기 기본 크기 · 이력 한 칸 · ⌘Z = 원래 에셋) · 사용자 그림 든 에셋은 갈음 0(그림 잃음 0) + 토스트. 먹으면 true. */
 const _ASSET_PANEL_PRESET = { standard: 'Standard', square: 'Square', tall: 'Tall', wide: 'Wide', logo: 'Logo' };
 function assetToKind(ab, kind) {
   if (!ab?.isConnected || !kind) return false;
@@ -1097,14 +1097,9 @@ function assetToKind(ab, kind) {
     window.showToast?.(`Remove the image first to turn it into ${kind === 'circle' ? 'a circle' : 'an icon'}`);
     return true;
   }
-  const w = Math.round(ab.offsetWidth) || 0;
-  const made = kind === 'circle' ? makeIconCircleBlock() : window.makeIconifyBlock?.('', '', w >= 16 && w <= window.ICON_SIZE_MAX ? w : undefined);
+  const made = kind === 'circle' ? makeIconCircleBlock() : window.makeIconifyBlock?.();   // 크기 = 드롭다운 그 항목이 새로 넣는 기본(지디 261223 · «그 꼴로 바뀜»)
   if (!made) return false;
   const nb = made.block;
-  if (kind === 'circle' && w > 0) {
-    nb.dataset.size = String(w);
-    const c = nb.querySelector('.icb-circle'); if (c) { c.style.width = w + 'px'; c.style.height = w + 'px'; }
-  }
   window.pushHistory();
   const row = ab.parentElement;
   if (row?.classList.contains('row') && row.children.length === 1) row.replaceWith(made.row);
