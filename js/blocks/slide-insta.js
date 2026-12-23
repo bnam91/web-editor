@@ -6,6 +6,7 @@
  *   아이콘 SVG = 아래 상수(오프라인 · 받기 0) · 칠 = currentColor.
  */
 import { isFrameSlide, slideCells, setSlideLayout } from './slide-block.js';
+import { SLIDE_FX } from '../fx/slide-motion.js';
 import { isBlockEl } from '../shape-frame.js';
 import { makeFrameGrid } from '../frame-grid.js';
 import { bindBlock } from '../drag-drop.js';
@@ -110,6 +111,9 @@ export function applyInstaPreset(block) {
   const toast = instaToastText(empty.length, cells.length - empty.length);
   if (!empty.length) { window.showToast?.(toast); return 0; }
   const dot = { dotOn: igToken('--ui-ig-dot-on'), dotOff: igToken('--ui-ig-dot-off') };
+  /* 넘김 = 스와이프(지디 261223 ②) · 사용자가 GIF 패널에서 고른 값이면 손 0.
+   * shortcut: 새 블럭 기본(SLIDE_FX[0] 흐름)과 사용자가 일부러 고른 흐름은 못 가름 → 흐름이면 덮음, 가를 키가 생기면 그걸로 */
+  if (!SLIDE_FX.includes(block.dataset.animFx) || block.dataset.animFx === SLIDE_FX[0]) block.dataset.animFx = 'slide-swipe';
   setSlideLayout(block, { mode: 'single', gap: 0, dots: 'bottom', ...Object.fromEntries(Object.entries(dot).filter(([, v]) => v)) });
   let H = 0;
   for (const c of empty) {
