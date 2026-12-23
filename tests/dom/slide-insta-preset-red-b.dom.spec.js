@@ -7,7 +7,8 @@
  * I1 입구 진짜 클릭 = 슬라이드 블럭(프레임 칸 · 칸 2 이상 = 넘길 것) · 오류 0
  * (I2 → P2 로 갈음) 크기 = 현빈 피드백·확정 261223 원문: «프리셋 넣을 때 ① 칸 stack(세로 · 자유 아님) ② 게시물 = 칸 폭 꽉(fill · 절대 자리·offset 0) · 높이 hug ③ 사진 4:5 = 칸 폭 기준 ④ 블럭 높이 = 게시물 높이 + 점 띠 ⑤ 다른 칸·옛 슬라이드 손 0 · 빈 칸에만»
  *   + «인스타그램 프리셋을 사용했을경우에만 자동으로 stack모드로 … 게시물이 슬라이드 칸을 꽉 … 슬라이드 블럭 자체의 폭도 420» · «블럭 폭 바꾸면 따라감» 은 뺌(원문 밖 · 탑-b)
- *   칸 = .sld-track > .sld-cell · 자유 표식 = 칸 속성 이름에 free 또는 값 free · 게시물 = 칸 바로 아래 자식 중 사진을 품은 것 · 사진 = 칸 안 가장 큰 에셋 · 점 띠 = 블럭 안 .sld-dots
+ *   칸 = .sld-track > .sld-cell · stack 판정 = 앱이 읽는 것(지디 판 261223): data-free-layout 없음 · 칸 세로 흐름(block 또는 flex column) · 게시물 position static/relative·offset 0
+ *     (이름 표: P1·P4 의 data-cell-layout=free 단언 → 읽히는 키로 · data-cell-layout 은 읽는 곳 0 · 지디 판) · 게시물 = 칸 바로 아래 자식 중 사진을 품은 것 · 사진 = 칸 안 가장 큰 에셋 · 점 띠 = 블럭 안 .sld-dots
  * P1 ①② 칸 자유 표식 0 · 게시물 rect = 칸 rect(자리·폭·높이 ±1) · 게시물 높이 = 제 내용 높이(hug ±1)
  * P2 ③ 사진 폭 = 칸 폭(±1) · 사진 높이 = 폭 × 1.25(±1)
  * P3 ④ 블럭 높이 = 게시물 높이 + 점 띠 높이(±1) · 칸·게시물 크기 칸마다 같음
@@ -357,7 +358,9 @@ const size = (page, id) => page.evaluate((id) => {
     const hug = kids.length ? Math.max(...kids.map((k) => R(k).bottom)) - Math.min(...kids.map((k) => R(k).top)) + padV : null;
     return { cw: r1(cr.width), ch: r1(cr.height), post: !!post, px: pr ? r1(pr.left - cr.left) : null, py: pr ? r1(pr.top - cr.top) : null, pw: pr ? r1(pr.width) : null, ph: pr ? r1(pr.height) : null,
       hug: hug === null ? null : r1(hug), aw: ar ? r1(ar.width) : null, ah: ar ? r1(ar.height) : null,
-      free: [...c.attributes].filter((a) => /free/i.test(a.name) || /^free$/i.test(a.value)).map((a) => a.name + '=' + a.value) };
+      free: [...c.attributes].filter((a) => a.name === 'data-free-layout').map((a) => a.name + '=' + a.value),   // 앱이 읽는 자유 표식만(지디 판 261223 · data-cell-layout 은 읽는 곳 0 → 단언 0)
+      pos: post ? getComputedStyle(post).position : null,
+      flow: (() => { const cs = getComputedStyle(c); return cs.display === 'block' || cs.display === 'flow-root' || (/flex/.test(cs.display) && /^column/.test(cs.flexDirection)); })() };
   }) };
 }, id);
 /* 원문 ①②③④ 판정 — 칸마다 · 어긋난 것만 이름으로 */
@@ -366,6 +369,8 @@ const sizeBad = (S) => {
   if (!S || !S.cells.length) return ['칸 0'];
   S.cells.forEach((c, i) => {
     if (c.free.length) bad.push(`칸${i} 자유 표식 ${c.free.join(',')}`);
+    if (!c.flow) bad.push(`칸${i} 세로 흐름 아님`);
+    if (c.pos === 'absolute' || c.pos === 'fixed') bad.push(`칸${i} 게시물 자리 ${c.pos}(흐름 배치 아님)`);
     if (!c.post) { bad.push(`칸${i} 게시물 0`); return; }
     if (!near(c.px, 0) || !near(c.py, 0)) bad.push(`칸${i} 게시물 자리 ${c.px},${c.py}`);
     if (!near(c.pw, c.cw)) bad.push(`칸${i} 게시물 폭 ${c.pw} ≠ 칸 ${c.cw}`);
