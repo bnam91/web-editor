@@ -64,7 +64,7 @@ function _renderDots(block, n, pos, active = 0, layout = readSlideState(block).l
   }
   delete el.dataset.shape;
   el.replaceChildren(...Array.from({ length: n }, (_, i) => { const d = document.createElement('span'); d.style.cssText = `width:${DOT_D}px;height:${DOT_D}px;border-radius:50%;background:${i === active ? o.on : o.off};`; return d; }));
-  if (_hsX(block) > 0) _syncHScrollDots(block);   // 138 — 밀린 채 다시 그리면 점 표식을 다시 씌움
+  if (_hsX(block) !== 0) _syncHScrollDots(block);   // 138 — 밀린 채 다시 그리면 점 표식을 다시 씌움
 }
 /** 저장 꼴 한 장 — {src} + (칸별 폭이 있으면) w(% · SLIDE-CELL-SIZE-EACH-01). */
 const _slideOut = (s) => { const w = normCardW(s.w); return w === undefined ? { src: s.src } : { src: s.src, w }; };
@@ -186,12 +186,16 @@ const _pickedCell = (block) => slideCells(block).find((c) => c.classList.contain
    ★임시 = 슬라이드 블럭의 scrollLeft(overflow hidden 이어도 JS 로 민다) — scrollLeft 는 outerHTML·클론에 안 실린다 ⇒ 저장·PNG·HTML·Figma 흔적 0(지우는 일 없이).
    ★고정 = data-scroll-x(px · 블럭 기준) → 첫 장면 트랙 translateX(−x) ⇒ 저장·캡처 클론·Figma(살아 있는 칸 자리)가 그 자리를 찍는다 · 고정 끄면 키 지움.
    막대 = ＋ 층의 가로 range(고른 슬라이드 · 트랙이 블럭보다 넓고 접혔을 때) · 정적 꼴(가운데 캐러셀·제자리·전후 비교·격자·세로)엔 안 씀. */
-const _fixedX = (block) => { const v = Math.round(+block.dataset.scrollX); return Number.isFinite(v) && v > 0 ? v : 0; };
+const _fixedX = (block) => { const v = Math.round(+block.dataset.scrollX); return Number.isFinite(v) ? v : 0; };   // 음수 = 왼쪽으로 민 자리(가운데 꼴 · 탑-b 261223 ②)
+/* ② 왼쪽 스크롤(지디·탑-b 261223) — 막대 min = 첫 칸이 창 왼끝 밖에 걸린 만큼(음수 · 가운데 꼴 첫 장면 −232 등) · 기본·단일 꼴은 첫 칸 왼끝 = 0 이라 min 0 = 옛 그대로.
+   _shift0 = 밀기 0 일 때 트랙이 놓인 px(가운데 꼴 translate) — 지금 그려진 첫 칸 자리 + 지금 민 값 − offsetLeft. */
+const _shift0 = (block) => { const f = block.querySelector(':scope > .sld-track')?.firstElementChild; if (!f) return 0; const z = (window.currentZoom || 40) / 100; return (f.getBoundingClientRect().left - block.getBoundingClientRect().left) / z - block.clientLeft + (_fixedX(block) || _hsX(block)) - f.offsetLeft; };
+const _scrollMin = (block) => Math.min(0, Math.round(_shift0(block)));
 const _scrollMax = (block) => { const t = block.querySelector(':scope > .sld-track'); if (!t) return 0; const last = t.lastElementChild; return last ? Math.max(0, Math.round(last.offsetLeft + last.offsetWidth - block.clientWidth)) : 0; };
 /** 고정 켜기(지금 임시 자리를 굳힘)/끄기 — 이력은 부르는 쪽. */
 export function setSlideScrollFix(block, on) {
   if (!block) return;
-  if (on) { const x = _fixedX(block) || _hsX(block); _setHScroll(block, 0); if (x > 0) block.dataset.scrollX = String(x); else delete block.dataset.scrollX; }
+  if (on) { const x = _fixedX(block) || _hsX(block); _setHScroll(block, 0); if (x) block.dataset.scrollX = String(x); else delete block.dataset.scrollX; }
   else { const x = _fixedX(block); delete block.dataset.scrollX; renderSlideBlock(block); _setHScroll(block, x); return; }
   renderSlideBlock(block);
 }
@@ -201,20 +205,23 @@ export function setSlideScrollFix(block, on) {
 /* SLIDE-CELL-SHADOW-CLIP-01(134 · 현빈 «중간») — 임시 가로 밀기는 scrollLeft(스크롤 상자 = overflow hidden 필요)가 아니라 «값 + CSS translate»:
    블럭 ._sldX(편집 값 · 저장 0) → 인라인 --sld-hs-x + 표식 .sld-hs ⇒ css .sld-hs > .sld-track { translate } · 표식은 저장·캡처 명부가 걷어 산출물 = 첫 장면.
    그래서 블럭은 overflow visible + clip-path(가로만 자르고 위아래는 그림자만큼 엶) — 칸 그림자가 위아래로 보이고 블럭·칸 크기 무변. */
-const _hsX = (block) => Math.max(0, Math.round(+block?._sldX || 0));
-function _setHScroll(block, x) { block._sldX = Math.max(0, Math.round(+x || 0)); _syncHScrollDots(block); }
+const _hsX = (block) => Math.round(+block?._sldX || 0) || 0;   // 음수 = 왼쪽(② · 막대 min 이 자름)
+function _setHScroll(block, x) { block._sldX = Math.round(+x || 0) || 0; _syncHScrollDots(block); }
 function _syncHScrollDots(block) {
   const x = _hsX(block), dots = block.querySelector(':scope > .sld-dots');
-  block.classList.toggle('sld-hs', x > 0);   // 표식 = 트랙 translate + 점 활성(산출물엔 안 감)
-  if (x <= 0) block.style.removeProperty('--sld-hs-x'); else block.style.setProperty('--sld-hs-x', `${x}px`);
+  block.classList.toggle('sld-hs', x !== 0);   // 표식 = 트랙 translate + 점 활성(산출물엔 안 감)
+  if (x === 0) block.style.removeProperty('--sld-hs-x'); else block.style.setProperty('--sld-hs-x', `${x}px`);
   dots?.querySelectorAll('.sld-dot-hs-on').forEach((d) => d.classList.remove('sld-dot-hs-on'));
-  if (x <= 0 || !dots || dots.dataset.shape === 'bar') return;   // 진행바 = 위 _renderDots shortcut(임시 밀기 중 채움 안 따라감)
+  if (x === 0 || !dots || dots.dataset.shape === 'bar') return;   // 진행바 = 위 _renderDots shortcut(임시 밀기 중 채움 안 따라감)
   let k = 0;
   const cells = [...(block.querySelector(':scope > .sld-track')?.children || [])];
-  cells.forEach((c, i) => { if (c.offsetLeft <= x + 1) k = i; });
+  const sh = Math.round(_shift0(block));
+  /* ② 가운데 꼴(첫 장면이 밀려 있음 · sh ≠ 0) = 창 가운데에 가장 가까운 칸 · 기본 꼴(sh 0) = 옛 규칙 «왼끝 ≤ 창 왼끝» 그대로 */
+  if (sh) { const mid = block.clientWidth / 2; let best = Infinity; cells.forEach((c, i) => { const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 + sh - x - mid); if (d < best) { best = d; k = i; } }); }
+  else cells.forEach((c, i) => { if (c.offsetLeft <= x + 1) k = i; });
   /* 끝까지 밀었으면(막대 max = _scrollMax) 마지막 칸이 다 보인다 — 그 칸 왼끝은 창 왼끝보다 오른쪽이라 위 «왼끝 ≤ 창 왼끝» 규칙으로는 영영 못 고른다
      (dev 9a724fb78 실앱 채점: 끝 605 에서도 활성 점 2 · 셋째 칸 다 보임). ⇒ 끝 = 마지막 칸. */
-  if (cells.length && x >= _scrollMax(block) - 1) k = cells.length - 1;
+  if (!sh && cells.length && x >= _scrollMax(block) - 1) k = cells.length - 1;
   dots.children[k]?.classList.add('sld-dot-hs-on');
 }
 let _sldS = null;
@@ -233,7 +240,7 @@ function _makeScrollBar(block) {
     let v = +r.value;
     const z = (window.currentZoom || 40) / 100, br = block.getBoundingClientRect(), bc = (br.left + br.right) / 2, x0 = _fixedX(block) || _hsX(block);
     const near = [...(block.querySelector(':scope > .sld-track')?.children || [])].map((c) => { const cr = c.getBoundingClientRect(); return Math.round(x0 + ((cr.left + cr.right) / 2 - bc) / z); })
-      .filter((t) => t >= 0 && t <= +r.max).sort((a, b) => Math.abs(a - v) - Math.abs(b - v))[0];
+      .filter((t) => t >= +r.min && t <= +r.max).sort((a, b) => Math.abs(a - v) - Math.abs(b - v))[0];
     if (near !== undefined && Math.abs(near - v) * z <= SLIDE_SNAP_PX) { v = near; r.value = String(v); showLineGuide('vertical', bc, br.top, br.height); guide = true; }
     else r._sldGuideOff();
     if (_fixedX(block)) { block.dataset.scrollX = String(v); renderSlideBlock(block); }   // 고정 중 = 고정 값을 옮김
@@ -382,12 +389,12 @@ function _syncSlidePlus() {
   if (sel) window.showSlideResizeHandles?.(sel);
   _syncOutCells(sel && !sel.classList.contains('sld-unfold') ? sel : null, L);   // 269 ⓑ — 펼친 동안은 칸이 다 보이니 0   // 267 — 블럭 높이 = 공용 모서리 손잡이 넷(overlay-handles · 옛 .sld-h-handle 갈음 · 숨김은 그쪽 rAF)
   /* 임시 가로 막대 — 고른 슬라이드(접힘)이고 트랙이 블럭보다 넓을 때 · 블럭 바로 아래 */
-  const sb = sel && !sel.classList.contains('sld-unfold') && _scrollMax(sel) > 0 && !slideCentered(readSlideState(sel).fx) ? sel : null;
+  const sb = sel && !sel.classList.contains('sld-unfold') && (_scrollMax(sel) > 0 || _scrollMin(sel) < 0) && !slideCentered(readSlideState(sel).fx) ? sel : null;
   if (!sb || !L) { if (_sldS) { _sldS.el._sldGuideOff?.(); _sldS.el.remove(); _sldS = null; } }
   else {
     if (!_sldS || _sldS.block !== sb || !_sldS.el.isConnected) { _sldS?.el._sldGuideOff?.(); _sldS?.el.remove(); _sldS = { block: sb, el: _makeScrollBar(sb) }; L.appendChild(_sldS.el); }
     const r = sb.getBoundingClientRect(), sr = L.parentElement.getBoundingClientRect(), z = (window.currentZoom || 40) / 100, el = _sldS.el;
-    el.max = String(_scrollMax(sb));
+    el.min = String(_scrollMin(sb)); el.max = String(_scrollMax(sb));
     if (document.activeElement !== el) el.value = String(_fixedX(sb) || _hsX(sb));
     Object.assign(el.style, { left: `${(r.left - sr.left) / z}px`, top: `${(r.bottom - sr.top) / z + 18}px`, width: `${r.width / z}px` });
   }
@@ -459,7 +466,7 @@ function _renderFrameCells(block, layout, vert, inPlace = false, center = false,
   const g = inPlace ? 0 : layout.gap, neg = g < 0 ? g : 0;   // 음수 간격 = flex gap 0 + 둘째부터 음수 margin(겹침 · 뒤 칸이 위)
   track.style.cssText = lanes ? _laneTrackCss(vert, layout, lanes) : `display:flex;${vert ? 'flex-direction:column;' : ''}gap:${Math.max(0, g)}px;width:100%;${_trackBox(pos, layout)}${wipe ? 'position:relative;' : ''}`;   // ③ 여러 줄 = 격자
   _renderDots(block, slideCells(block).length, pos, center && slideCells(block).length > 1 ? 1 : 0);
-  if (center) track.style.transform = `translateX(${centerTrackShift(slideCells(block).map((c) => normCardW(c.dataset.w) ?? layout.cardW), layout.gap)})`;   // 가운데 캐러셀 첫 장면(스타일만)
+  if (center) { const sh = centerTrackShift(slideCells(block).map((c) => normCardW(c.dataset.w) ?? layout.cardW), layout.gap), fx0 = layout.mode === 'center' && !slideCentered(readSlideState(block).fx) ? _fixedX(block) : 0; track.style.transform = `translateX(${fx0 ? `calc(${sh} - ${fx0}px)` : sh})`; }   // ② 고정 0 = 옛 바이트   // 가운데 캐러셀 첫 장면(스타일만)
   else if (!inPlace && !wipe && !vert && !lanes && _fixedX(block)) track.style.transform = `translateX(${-_fixedX(block)}px)`;   // SLIDE-TEMP-HSCROLL-FIX-EXPORT-01 «스크롤 고정» 자리
   slideCells(block).forEach((c, i) => {
     c.dataset.idx = String(i);
@@ -503,7 +510,7 @@ export function renderSlideBlock(block) {
   const lanes = !inPlace && layout.mode === 'row' ? slideLanes(fx) : 0;   // ③ 여러 줄 = 격자(정지 꼴 «기본 줄»일 때만 · 정지 꼴이 효과보다 앞)
   track.style.cssText = lanes ? _laneTrackCss(vert, layout, lanes) : `display:flex;${vert ? 'flex-direction:column;' : ''}gap:${Math.max(0, g)}px;width:100%;${_trackBox(pos, layout)}${slideWipe(fx) ? 'position:relative;' : ''}`;
   const cards = slides.length ? slides : [null, null, null];
-  if (slideCentered(fx) || layout.mode === 'center') track.style.transform = `translateX(${centerTrackShift(cards.map((s) => s?.w ?? layout.cardW), layout.gap)})`;   // 가운데 캐러셀 첫 장면 · 정지 꼴 «가운데 캐러셀»
+  if (slideCentered(fx) || layout.mode === 'center') { const sh = centerTrackShift(cards.map((s) => s?.w ?? layout.cardW), layout.gap), fx0 = slideCentered(fx) ? 0 : _fixedX(block); track.style.transform = `translateX(${fx0 ? `calc(${sh} - ${fx0}px)` : sh})`; }   // ② 정지 가운데 꼴 + 고정 = 민 자리 · 고정 0 = 옛 바이트   // 가운데 캐러셀 첫 장면 · 정지 꼴 «가운데 캐러셀»
   else if (!inPlace && !slideWipe(fx) && !slideGridZoom(fx) && !vert && !lanes && _fixedX(block)) track.style.transform = `translateX(${-_fixedX(block)}px)`;   // «스크롤 고정» 자리
   cards.forEach((s, i) => {
     const c = document.createElement('div');
