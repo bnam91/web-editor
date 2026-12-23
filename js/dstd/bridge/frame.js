@@ -15,6 +15,8 @@ const GAP_NOTE = '판정 3 (가) 반영 중 · 시험 전';
 const SIDES_NOTE = '판정 8 (가) 반영 중 · 시험 전 — 면별 굵기 같이 걷음 · 덩이 id = {접두}-sides(sidesSlotHTML · ss-stroke-sides · mdl-stroke-sides) = drop(hidden + data-std-drop · 몸은 다리) · 줌(zm-bd)은 sides 안 넘김 = 해당 없음';
 const GAP_ONE = '이 블럭은 간격이 하나예요';
 const GAP_DIMS = { 'gap:0-0': GAP_NONE, 'gap:0-1': GAP_NONE };
+/* 지디 261223 — 일반(비스택) 프레임 Gap 흐림 까닭 = 영어 한 줄(모달 등 다른 블럭 GAP_DIMS 는 그대로) */
+const FRAME_GAP_DIMS = { 'gap:0-0': 'Gap applies to stack layouts', 'gap:0-1': 'Gap applies to stack layouts' };
 /* 판정 5 (가) — Templates 표준 틀(바탕 apply = byBlock 에 sec.template 있을 때만 · id = _panel-frame.js blockTemplateSection) */
 const TPL_SEC = { 'template-name': 'blk-tpl-name', folder: 'blk-tpl-folder', 'folder-new': 'blk-tpl-folder-new-wrap', 'tags-comma': 'blk-tpl-tags', save: 'blk-tpl-save' };
 /* 판정 9 (가) — 배너 줄마다 Typography 한 벌(bn2-line-<n>-typo · 최대 20줄) = 한 칸에 차례로 */
@@ -33,7 +35,7 @@ const FRAME_SEC = {
 };
 const FRAME_EXC = (has, gap = true) => ({
   ...skipBut(has),
-  layout: gap ? { dimIfMissing: { 'gap:0-0': '머리띠 판 그리드는 칸 간격이 없어요', 'gap:0-1': '머리띠 판 그리드는 칸 간격이 없어요' }, note: GAP_NOTE } : { dim: GAP_DIMS, note: GAP_NOTE },
+  layout: gap ? { dimIfMissing: { 'gap:0-0': '머리띠 판 그리드는 칸 간격이 없어요', 'gap:0-1': '머리띠 판 그리드는 칸 간격이 없어요' }, note: GAP_NOTE } : { dim: FRAME_GAP_DIMS, note: GAP_NOTE },
   stroke: { drop: ['{p}-stroke-sides'], note: SIDES_NOTE },
   template: { note: '판정 5 (가) 반영 중 · 시험 전 — 표준 틀(TPL_SEC)' },
 });
