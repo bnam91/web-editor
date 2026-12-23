@@ -111,7 +111,8 @@ test.describe('dstd sticker 다리', () => {
           const vals = [BR.sec, ent.sec].flatMap((S) => Object.entries(S || {}).filter(([k]) => k !== 'template' && k !== 'export').flatMap(([, m]) => Object.values(m)));
           const out = { miss: [], inRest: [], outStd: [] };
           for (const v of new Set(vals)) {
-            const q = v.replace('{p}', P), n = /^[.\[]/.test(q) ? p.querySelector(q) : p.querySelector('#' + CSS.escape(q));
+            /* 앱 apply.js find() 와 같은 규칙 — 다리 값의 {p} 전부 갈음(replaceAll · 한 값에 {p} 둘 = text 흐름 정렬 줄째 다리) */
+            const q = v.replaceAll('{p}', P), n = /^[.\[]/.test(q) ? p.querySelector(q) : p.querySelector('#' + CSS.escape(q));
             if (!n) out.miss.push(q); else if (n.closest('.prop-std-rest')) out.inRest.push(q); else if (!n.closest('.prop-std')) out.outStd.push(q);
           }
           return out;
