@@ -132,7 +132,7 @@ export function showSlideProperties(block, opts = {}) {
       <div class="prop-row"><button class="prop-btn" id="sld-add" style="width:100%"${full ? ' disabled' : ''} title="${full ? `최대 ${SLIDE_MAX}장` : '사진 파일 고르기'}">+ 사진 넣기 (${st.slides.length}/${SLIDE_MAX})</button></div>
       `),
       sec('size', `
-      ${layoutSizeRowHTML({ prefix: 'sld-cardw', one: { id: 'sld-cardw-number', label: slideAxis(st.fx) === 'y' ? 'Card height' : 'Card width', icon: slideAxis(st.fx) === 'y' ? 'h' : 'w', min: 20, max: 100, value: st.layout.cardW } })}
+      ${layoutSizeRowHTML({ prefix: 'sld-cardw', one: { id: 'sld-cardw-number', label: slideAxis(st.fx) === 'y' ? 'Card height' : 'Card width', icon: slideAxis(st.fx) === 'y' ? 'h' : 'w', min: 20, max: 100, step: 0.1, unit: '%', value: Math.round(st.layout.cardW * 10) / 10 } })}${/* 지디·탑-b 261223 — 카드 폭 = 블럭 폭 % 인데 단위 없고 소수 셋(48.837)이라 px 로 읽힘 → «%» + 보임 소수 하나(저장 값 그대로 · 안 고치고 나가면 change 없음 = 그대로 · 친 값은 step 0.1 로 소수째 저장) */ ''}
       ${layoutSizeRowHTML({ prefix: 'sld-h', one: { id: 'sld-h-number', label: 'Height', icon: 'h', min: 120, max: 1200, value: st.layout.h } })}`),   /* ★표준 Layout(C3) — 슬라이더 둘 걷음 · 카드 %는 블럭 높이와 짝이 아니라 한 칸씩 */
       sec('layout', `
       <div class="prop-row"><span class="prop-label">Layout mode</span><select class="prop-select" id="sld-mode" aria-label="Layout mode">${/* 현빈 추가 ①(지디·탑-b 261223) — «기본» 이 «왼쪽부터»로 안 읽혀 못 찾음 → 화면 글 영어 규칙 · 값(row·center·single) 그대로 · 새 키 0 */ ''}
@@ -182,7 +182,7 @@ export function showSlideProperties(block, opts = {}) {
   /* 프레임 모드 칸 줄 — 순서·빼기 = 칸 요소째 옮김/뺌(자식 통째 · ⌘Z 가 DOM 표본으로 되돌림) · 폭 = 칸 data-w(%) */
   if (frame) _wireCellSection(block, st, selCell);
   for (const [id, key, min, max] of [['sld-cardw', 'cardW', 20, 100], ['sld-gap', 'gap', -80, 80], ['sld-h', 'h', 120, 1200]]) {
-    wireLayoutSection({ commit, w: { numberId: `${id}-number`, min, max, apply: (v) => setSlideLayout(block, { [key]: v }) } });   // C3 — 슬라이더 걷음
+    wireLayoutSection({ commit, w: { numberId: `${id}-number`, min, max, ...(key === 'cardW' ? { step: 0.1 } : {}), apply: (v) => setSlideLayout(block, { [key]: v }) } });   // C3 — 슬라이더 걷음 · cardW step 0.1 = 친 소수 그대로(num 이 parseInt 로 자르지 않게)
   }
   wireAppearanceSection({ op: { numberId: 'sld-opacity', apply: (v) => window.setBlockOpacity?.(block, v), commit } });
 
