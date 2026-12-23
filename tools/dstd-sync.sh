@@ -14,7 +14,7 @@ const rd = (p) => fs.readFileSync(path.join(CAT, p), 'utf8');
 const wr = (p, s) => fs.writeFileSync(path.join(OUT, p), HEAD + s);
 const ledger = JSON.parse(rd('sections-ledger.json')).sections;
 const secs = {};
-for (const f of fs.readdirSync(path.join(CAT, 'sections')).filter((f) => f.endsWith('.json')).sort()) {
+for (const f of fs.readdirSync(path.join(CAT, 'sections')).filter((f) => f.endsWith('@main.json')).sort())   /* 앱 사본 = main 만(dev = 카탈로그 시안 · 대성 261223) */ {
   const k = f.slice(0, -5), d = JSON.parse(rd('sections/' + f));
   if (!(k in ledger)) throw new Error('ledger 에 없는 절: ' + k);
   const bad = (d.rows || []).filter((r) => !r.rid);
