@@ -33,7 +33,8 @@ const clickAt = async (page, sel, trail) => {
 const hands = (trail) => trail.reduce((n, t) => n + (t === 'dbl' ? 2 : t === 'click' || t === 'panel-click' || t === 'tab-click' || t === 'chk-click' ? 1 : 0), 0);
 /* 오른 패널 «Component» 탭 진짜 클릭(이름표로) — 블럭 고유 절(special)은 Component 탭에 그려짐(탑-b 261223 · 진단 2: Design 탭엔 없음) · 이미 켜져 있거나 탭이 없으면 그대로 */
 async function openComponentTab(page) {
-  const tab = page.locator('#panel-right').getByRole('button', { name: /^\s*component\s*$/i }).first();
+  const P = page.locator('#panel-right'), name = /^\s*component\s*$/i;
+  const tab = P.getByRole('tab', { name }).or(P.getByRole('button', { name })).first();   // 탭은 role=tab 단추(1g: button 역할로만 찾아 못 누름)
   if (!(await tab.isVisible().catch(() => false))) return false;
   await tab.click(); await raf2(page); return true;
 }
