@@ -84,11 +84,16 @@ async function bootApp(page, opts) {
   /* 0916 옛 그리드 문(현빈 261222 · 지디 판 «좁게»): 앱은 맨 addGridBlock() 을 관리자만 받고 via 'infographic'·'mcp'·'script' 는 누구나 받는다.
      시험이 맨 addGridBlock/addDuoBlock(같은 함수) 을 부르면 «스크립트 길»(via:'script' · 앱이 이미 허락하는 길)로 얹는다 — via 없을 때만 · 넘긴 via 는 그대로.
      관리자 통째 켬 ⛔(관리자 전용 패널·GIF 도 같이 바뀜). 일반계정 막힘을 재는 시험 = bootApp(page, { gridVia: false }) 한 줄로 끔. */
+  /* ★감쌈 = 앱이 쓰는 같은 부름에 via 만 얹는 겉 한 겹(지디 261223 · rc-6 c8b S2 ⌘Z 가 간격 말고 섹션을 되돌린 까닭 · f5 잼):
+     앱 js/insert-history.js 의 install() 은 Object.keys(window) 로 «넣기 입구»를 모아 이력 겹(seamWrapped · 「블럭 추가」)을 씌우고
+     js/insert-select.js 가 그 명부로 고름 겹(selectWrapped)을 씌운다. 옛 감쌈은 enumerable 없는 접근자라 Object.keys 에서 빠져
+     두 겹이 안 씌워졌다(이력 끝 = 「섹션 추가」 그대로 · 인텔 실측 c65dc8d3b).
+     ⇒ enumerable 접근자 · 넣은 함수마다 via 겹 하나(그 함수 f 를 부름 · 앱 겹은 그 안에 그대로) · 앱 겹 표지(__insertSeamWrapped 등)는 겉 겹에 옮겨 두 번 씌움 0. */
   if (!(opts && opts.gridVia === false)) await page.addInitScript(() => {
     for (const k of ['addGridBlock', 'addDuoBlock']) {
-      let v;
-      Object.defineProperty(window, k, { configurable: true, get: () => v,
-        set: (f) => { v = typeof f !== 'function' ? f : function (o) { return f.call(this, o && o.via !== undefined ? o : { ...(o || {}), via: 'script' }); }; } });
+      let w;
+      Object.defineProperty(window, k, { configurable: true, enumerable: true, get: () => w,
+        set: (f) => { w = typeof f !== 'function' ? f : Object.assign(function (o) { return f.call(this, o && o.via !== undefined ? o : { ...(o || {}), via: 'script' }); }, f); } });
     }
   });
   await page.route(`${ORIGIN}/**`, async (r) => {
