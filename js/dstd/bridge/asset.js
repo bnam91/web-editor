@@ -32,7 +32,17 @@ const pos = (p, extra = {}) => ({
 });
 const APPEAR = { corners: '.ui-appearance' };
 const posX = (more = {}) => ({ dim: { 'alignment:end': WHY.alignText, ...more } });
+/* 판정 3 (가) 반영 중 · 시험 전 — Gap 두 칸(열·줄) · 이 묶음은 안에 든 것이 없어 둘 다 흐림 · 0-1 = 다리 노드 없을 때만(판정 ③ dimIfMissing) */
 const GAP = { 'gap:0-0': WHY.noGap };
+const GAP_MISS = { 'gap:0-1': WHY.noGap };
+/* 판정 5 (가) 반영 중 · 시험 전 — Templates 표준 틀(바탕 05fb17bbb · byBlock sec.template 있을 때만) */
+const TPL = {
+  'template-name:0-0': 'blk-tpl-name',
+  'folder:0-0': 'blk-tpl-folder',
+  'folder-new:0-0': 'blk-tpl-folder-new-wrap',
+  'tags-comma:0-0': 'blk-tpl-tags',
+  'save:0-0': 'blk-tpl-save',
+};
 
 const ASSET_SEC = {
   position: { ...pos('asset', { align: 'asset-align-group' }) },
@@ -43,11 +53,13 @@ const ASSET_SEC = {
   appearance: { corners: '.ui-appearance' },
   effects: { effects: 'asset-fx-add' },
   gif: { 'create-gif:0-0': 'open-anim-btn' },
+  template: TPL,
 };
 const ASSET_EXC = {
   position: posX({ 'rotation:0-2': WHY.flip, 'rotation:0-3': WHY.flip }),
-  layout: { skip: ['indiv-pad'], dim: { 'dimensions:end': WHY.pin, ...GAP } },
+  layout: { skip: ['indiv-pad'], dim: { 'dimensions:end': WHY.pin, ...GAP }, dimIfMissing: GAP_MISS },
   fill: { dim: { 'cvar:0-0': WHY.cvar } },
+  stroke: { skip: ['stroke-sides'] },
 };
 
 export default {
@@ -58,7 +70,7 @@ export default {
   byBlock: [
     {
       sel: '.asset-block[data-preset="logo"]', blocks: ['19'], p: 'asset', sec: ASSET_SEC, exc: ASSET_EXC,
-      note: ['template 절 = 첫 판 옛 몸(v2.1 F · apply SKIP_SECS) · 판정 5 (가) 반영 중 · 시험 전 — 다리 표는 exceptions/asset.js TEMPLATE_BRIDGE(바탕 필요)', 'Gap = 판정 3 (가) 반영 중 · 시험 전 — 자식 없음 dim', '면별 굵기 = 판정 8 (가) 반영 중 · 시험 전 — stroke-sides 가 선 몸째(asset-stroke-controls) · sides 덩이 id 없음(바탕 필요) → 걷음 skip 보류'],
+      note: ['Templates = 판정 5 (가) 반영 중 · 시험 전 — 표준 틀(TPL)', 'Gap = 판정 3 (가) 반영 중 · 시험 전 — 0-0 dim · 0-1 dimIfMissing', '면별 굵기 = 판정 8 (가) 반영 중 · 시험 전 — stroke-sides skip(14~19 · 덩이 asset-stroke-sides) · 선 몸은 rest · 같이 걷음 = 바탕 필요: drop'],
     },
     {
       sel: '.asset-block', blocks: ['14', '15', '16', '17', '18'], p: 'asset', sec: ASSET_SEC, exc: ASSET_EXC,
@@ -70,24 +82,26 @@ export default {
         position: pos('mkp'),
         size: { 'dimensions:0-0': 'mkp-width-number' },
         appearance: APPEAR,
-        effects: { 'shadow-preset': 'mkp-shadow-group' },
+        effects: { 'effects/shadow-preset': 'mkp-shadow-group' },
+        template: TPL,
       },
       exc: {
         position: posX(),
-        layout: { skip: ['indiv-pad', 'exclude-padding', 'clip-content'], dim: { 'dimensions:0-1': WHY.mkpH, 'dimensions:end': WHY.pin, ...GAP } },
+        layout: { skip: ['indiv-pad', 'exclude-padding', 'clip-content'], dim: { 'dimensions:0-1': WHY.mkpH, 'dimensions:end': WHY.pin, ...GAP }, dimIfMissing: GAP_MISS },
       },
-      note: ['그림자 3단 = 판정 4 (가) 반영 중 · 시험 전 — Drop shadow 카드 shadow-preset 줄 = #mkp-shadow-group(None·Soft·Strong) · 옛 effects skip 걷음', 'Gap = 판정 3 (가) 반영 중 · 시험 전 — 자식 없음 dim', '정렬 6 = id 없음(공용 flowAlignLiveHTML) → rest'],
+      note: ['그림자 3단 = 판정 4 (가) 반영 중 · 시험 전 — 모듈 안 줄 effects/shadow-preset = #mkp-shadow-group(None·Soft·Strong)', 'Gap = 판정 3 (가) 반영 중 · 시험 전 — 자식 없음 dim', '정렬 6 = id 없음(공용 flowAlignLiveHTML) → rest'],
     },
     {
       sel: '.gradient-block', blocks: ['67'], p: 'grad',
       sec: {
         fill: { 'color:0-0': 'grad-fill-hex' },
+        template: TPL,
         size: { 'dimensions:0-0': 'grad-width-num', 'dimensions:0-1': 'grad-height-num' },
         appearance: APPEAR,
       },
       exc: {
         fill: { dim: { 'cvar:0-0': WHY.cvar } },
-        layout: { skip: ['indiv-pad', 'exclude-padding', 'clip-content'], dim: { 'dimensions:end': WHY.pin, ...GAP } },
+        layout: { skip: ['indiv-pad', 'exclude-padding', 'clip-content'], dim: { 'dimensions:end': WHY.pin, ...GAP }, dimIfMissing: GAP_MISS },
       },
       note: ['Gap = 판정 3 (가) 반영 중 · 시험 전 — 자식 없음 dim', 'Position 절 없음(늘 떠 있음 · 일부러) — 앱에 절 자체가 없어 skip 불필요'],
     },
@@ -99,11 +113,12 @@ export default {
         size: { 'dimensions:0-0': 'vb-w', 'dimensions:0-1': 'vb-h' },
         appearance: APPEAR,
         effects: { effects: 'vb-fx-add' },
+        template: TPL,
       },
       exc: {
         position: posX(),
         fill: { dim: { 'cvar:0-0': WHY.cvar } },
-        layout: { skip: ['indiv-pad', 'exclude-padding', 'clip-content'], dim: { 'dimensions:end': WHY.pin, ...GAP } },
+        layout: { skip: ['indiv-pad', 'exclude-padding', 'clip-content'], dim: { 'dimensions:end': WHY.pin, ...GAP }, dimIfMissing: GAP_MISS },
         stroke: { skip: ['stroke-sides'] },
       },
       note: ['69m 다색 = 색 줄 vb-g<k>-* → rest(vb-hex 없음)', '면별 굵기 = 판정 8 (가) 반영 중 · 시험 전 — stroke-sides skip · 선 몸 감싼 id 없음 → 선 절 통째 rest(바탕 필요: sides 덩이 id)', 'Gap = 판정 3 (가) 반영 중 · 시험 전 — 자식 없음 dim', '정렬 6 = id 없음 → rest'],
@@ -114,12 +129,13 @@ export default {
         position: pos('icb'),
         fill: { 'color:0-0': 'icb-bg-hex' },
         size: { 'dimensions:0-0': 'icb-size-number' },
+        template: TPL,
         appearance: APPEAR,
       },
       exc: {
         position: posX(),
         fill: { dim: { 'cvar:0-0': WHY.cvar } },
-        layout: { skip: ['indiv-pad'], dim: { 'dimensions:0-1': WHY.oneSize, 'dimensions:end': WHY.pin, 'exclude-padding:0-0': WHY.none, 'clip-content:0-0': '내용 자르기는 Content 절(icb-clip-toggle)에 있어요', ...GAP } },
+        layout: { skip: ['indiv-pad'], dim: { 'dimensions:0-1': WHY.oneSize, 'dimensions:end': WHY.pin, 'exclude-padding:0-0': WHY.none, 'clip-content:0-0': '내용 자르기는 Content 절(icb-clip-toggle)에 있어요', ...GAP }, dimIfMissing: GAP_MISS },
         stroke: { skip: ['stroke-sides'] },
       },
       note: ['선 몸 감싼 id 없음(bodyId 안 줌) → 선 절 rest · 면별 굵기 = 판정 8 (가) 반영 중 · 시험 전 — stroke-sides skip', 'Gap = 판정 3 (가) 반영 중 · 시험 전 — 자식 없음 dim', '정렬 6 = id 없음 → rest'],
@@ -130,12 +146,13 @@ export default {
         position: pos('icn', { align: 'icn-align-group' }),
         fill: { 'color:0-0': 'icn-color-hex' },
         size: { 'dimensions:0-0': 'icn-size-number' },
+        template: TPL,
         appearance: APPEAR,
       },
       exc: {
         position: posX(),
         fill: { dim: { 'cvar:0-0': WHY.cvar } },
-        layout: { skip: ['indiv-pad'], dim: { 'dimensions:0-1': WHY.oneSize, 'dimensions:end': WHY.pin, 'exclude-padding:0-0': WHY.noPad, 'clip-content:0-0': WHY.none, ...GAP } },
+        layout: { skip: ['indiv-pad'], dim: { 'dimensions:0-1': WHY.oneSize, 'dimensions:end': WHY.pin, 'exclude-padding:0-0': WHY.noPad, 'clip-content:0-0': WHY.none, ...GAP }, dimIfMissing: GAP_MISS },
         effects: { skip: ['*'] },
         stroke: { skip: ['stroke-sides'] },
       },

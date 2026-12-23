@@ -6,7 +6,7 @@
  *    → blur 뒤 Meta+z = 처음 값(되돌리기는 블럭 DOM 을 새로 그림 → id 로 다시 집음 · 1차 빨강 «undo = 처음 값 30» 의 뿌리 = 옛 노드를 읽음)
  * D3 흐림 = 다리 표 dim 열쇠마다 [data-std-dim] 칸 · 칸 안 컨트롤 disabled(글·숫자 칸 = readOnly · 바탕 #176 꼴) + aria-disabled · title = 까닭 · 눌러도 블럭 outerHTML 같음
  * D4 자리(2차 · 지디 «통과조건은 원문·카탈로그 main 에서만») = 다리에 놓은 a 칸 id 가 .prop-std-rest 안에 0 · 모두 .prop-std 안 · c 칸은 rest 든 아니든 셈 안 함
- *    template·export 절 = 첫 판 옛 몸(계약 v2.1 F) → 기대 0 · 앱에 그 절이 없거나 줄을 skip 한 열쇠·dim 열쇠의 빈 칸은 셈 밖 */
+ *    export 절 = 첫 판 옛 몸 → 기대 0 · template = 판정 5 (가) 반영 중 · 시험 전 — 표준 틀 안 기대 · effects/shadow-preset = 판정 4 (가) 반영 중 · 시험 전 — WAIT 뺌 · 앱에 그 절이 없거나 줄을 skip 한 열쇠·dim 열쇠의 빈 칸은 셈 밖 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 
@@ -88,8 +88,8 @@ for (const [nn, add, cls, numId, key, val] of CASES) {
           const ctrls = slot ? [...slot.querySelectorAll('input,select,button,textarea')] : [];
           dims.push({ key: `${K} ${key}`, has: !!slot, dim: slot?.dataset.stdDim === why, off: ctrls.every((c) => (c.disabled || c.readOnly) && c.getAttribute('aria-disabled') === 'true' && c.title === why) });
         }
-        const DOC_OF = { size: 'layout', padding: 'layout' }, SKIP = new Set(['template', 'export']);
-        const pre = ent?.p ?? BR.p ?? '', bad = [], miss = []; const WAIT = new Set(['effects shadow-preset']);
+        const DOC_OF = { size: 'layout', padding: 'layout' }, SKIP = new Set(['export']);
+        const pre = ent?.p ?? BR.p ?? '', bad = [], miss = [];
         for (const src of [BR.sec || {}, ent?.sec || {}]) for (const [sk, m] of Object.entries(src)) {
           if (SKIP.has(sk) || !P.querySelector(`.prop-section[data-sec="${sk}"]`)) continue;
           const X = (ent?.exc || {})[DOC_OF[sk] || sk] || {};
@@ -99,7 +99,6 @@ for (const [nn, add, cls, numId, key, val] of CASES) {
             const q = v.replace('{p}', pre);
             const n = /^[.\[]/.test(q) ? P.querySelector(q) : P.querySelector('#' + CSS.escape(q));
             if (!n) { if (!(X.dim || {})[rk]) miss.push(`${sk} ${rk} → ${q}`); continue; }   /* 상태 따라 없는 칸(칠 꺼진 빈 원 · 다색 벡터) = 빨강 아님 · 기록만(대성 261223) */
-            if (WAIT.has(`${sk} ${rk}`)) { miss.push(`${sk} ${rk} → ${q} 바탕 필요(판정 4 (가) · 시험 전)`); continue; }   /* 표준 effects 줄에 rid shadow-preset 이 아직 없음 */
             if (n.closest('.prop-std-rest')) bad.push(`${sk} ${rk} → ${q} rest 안`);
             else if (!n.closest('.prop-std')) bad.push(`${sk} ${rk} → ${q} 표준 틀 밖`);
           }
