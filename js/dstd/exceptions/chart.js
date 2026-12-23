@@ -192,6 +192,11 @@ export default {
     "rule": "Fill 몸 = 글 라벨 색(블럭 면 색 아님)",
     "src": "js/props/prop-graph.js:540-545",
     "keep": "표준 Fill(블럭 칠) 뜻과 다름 — 판정 필요"
+   },
+   {
+    "block": "32",
+    "rule": "graph: 글 색 = Fill Text(현빈 판정 2 라벨 줄 · 판정 1 보다 앞섬 · 지디 261223)",
+    "keep": "grb-label-hex = Fill color-text:0-0 · Selection secondary 흐림 «Text color is in Fill»"
    }
   ],
   "rest": [
