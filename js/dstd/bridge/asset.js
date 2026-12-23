@@ -28,7 +28,7 @@ const pos = (p, extra = {}) => ({
   'rotation:0-1': extra.r90 || `${p}-rot-90`,
   'rotation:0-2': extra.fh || `${p}-flip-h`,
   'rotation:0-3': extra.fv || `${p}-flip-v`,
-  ...(extra.align ? { 'alignment:0-0': extra.align } : {}),
+  ...(extra.align ? { 'alignment:0-0': `[data-float-align-row]:has(> #${extra.align}), #${extra.align}:not([data-float-align-row] > *)` } : {}),
 });
 const APPEAR = { corners: '.ui-appearance' };
 const posX = (more = {}) => ({ dim: { 'alignment:end': WHY.alignText, ...more } });
