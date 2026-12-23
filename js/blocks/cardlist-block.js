@@ -12,7 +12,7 @@
 ═══════════════════════════════════════════════════════════════════════════ */
 import { sec } from '../props/_panel-frame.js';
 import { buildTypographySectionHtml, buildFillSectionHtml } from '../props/_typo-section.js';   // 지디 판 261222 — Typography 공용 부품 그대로(닮은 꼴 새로 만들기 0)
-import { isFrameGridHost, isFrameGridCell, readFrameGrid, frameGridCellTextSize, makeFrameGrid, applyFrameGrid, FRAME_GRID_NEW_GAP, FRAME_GRID_CELL_TEXT_PX } from '../frame-grid.js';
+import { isFrameGridHost, isFrameGridCell, readFrameGrid, frameGridCellTextSize, makeFrameGrid, applyFrameGrid, FRAME_GRID_CELL_TEXT_PX } from '../frame-grid.js';
 import { makeAssetBlock, makeTextBlock } from '../block-factory.js';
 import { FILL_KINDS } from '../props/_fill-section.js';   // 라벨 칠 = 프레임 칠 한 자리(frame.paint)
 import { leadMarkRowHTML, leadMarkSVG, wireLeadMark } from './lead-mark.js';
@@ -41,11 +41,11 @@ export function cardTargets(ss) {
 }
 /* r9(현빈 설계 · 지디 갈음) 카드 = 바깥 칸 > 안쪽 새 그리드 1×2(data-card-role=grid · Grid) > a1 칸(media · 그림) · a2 칸(label · Title·Body) · 줄 간격 0
    a1 줄 = px(그림 높이) · a2 줄 = auto(글 높이) · 그림:글 = data-card-img-pct(처음 76 = 옛 카드 imgRatio) — 새 그리드 줄은 auto|px 만 받음(fr 0) ⇒ a1 = a2 높이 × p/(100−p) */
-const _SKIP = /^(grid|media|label(-top)?)$/;   // 카드 안 묶음 층(안쪽 그리드·칸) — 클릭 길에서 투명
+const _SKIP = /^(grid|media|label(-top|-box)?)$/;   // 카드 안 묶음 층(안쪽 그리드·칸·a2 안 Label 프레임) — 클릭 길에서 투명
 const _grid = (card) => card?.querySelector?.(':scope > [data-card-role="grid"]') || null;
 const _gc = (card, role) => _grid(card)?.querySelector(`:scope > [data-card-role="${role}"]`) || null;
 const _labs = (card) => [...(_grid(card)?.querySelectorAll(':scope > [data-card-role^="label"]') || [])];
-const _role = (card, role) => (role === 'img' ? _gc(card, 'media')?.querySelector(':scope > [data-card-role="img"]') : _gc(card, 'label')?.querySelector(`:scope > [data-card-role="${role}"]`)) || null;
+const _role = (card, role) => (role === 'img' ? _gc(card, 'media')?.querySelector(':scope > [data-card-role="img"]') : _gc(card, 'label')?.querySelector(`:scope > [data-card-role="label-box"] > [data-card-role="${role}"]`)) || null;   // 보완 ③ a2 › Label › Title·Body
 /** el 을 품은 카드(카드 목록 호스트 바로 아래 칸) · 없으면 null */
 const _cardOf = (el) => { for (let k = el?.closest?.('[data-grid-cell="true"]'); k; k = k.parentElement?.closest('[data-grid-cell="true"]')) if (isCardListHost(k.parentElement)) return k; return null; };
 const _textEl = (b) => b?.querySelector(TEXT_SEL) || null;
@@ -68,7 +68,7 @@ const _autoPx = (cls, w) => (_H_BASE[cls] ? Math.min(_H_BASE[cls], Math.max(_H_F
 export const cardListTextPx = (cell, cls) => { const k = _cardOf(cell); return k?.offsetWidth ? _autoPx(cls, k.offsetWidth) : 0; };
 const _lastW = new WeakMap();
 const _seedW = (host) => _cards(host).forEach((k) => { if (!_lastW.has(k) && k.offsetWidth) _lastW.set(k, k.offsetWidth); });
-const _cardTexts = (k) => _labs(k).flatMap((l) => [...l.querySelectorAll(':scope > .text-block')]).map(_textEl).filter(Boolean);
+const _cardTexts = (k) => _labs(k).flatMap((l) => [...l.querySelectorAll(':scope > [data-card-role="label-box"] > .text-block')]).map(_textEl).filter(Boolean);
 function _fitText(host) {
   for (const k of _cards(host)) {
     const w = k.offsetWidth, prev = _lastW.get(k); if (!w) continue;
@@ -88,13 +88,16 @@ export function cardListAfterAddCol(host) {
    shortcut: 한 행 안 카드 글 길이가 다르면 칸이 가장 긴 카드 높이로 늘어 짧은 카드는 p% 보다 작게 보임 — 카드마다 다른 글이 잦으면 행 높이째 맞춤으로 */
 const IMG_PCT_MIN = 20, IMG_PCT_MAX = 90;   // 옛 #cvb-img-ratio 와 같은 범위(그 밖 = 가까운 끝)
 const _imgPct = (host) => { const v = parseInt(host.dataset.cardImgPct, 10); return v >= IMG_PCT_MIN && v <= IMG_PCT_MAX ? v : 0; };
-function _fitMedia(card, pct, r) {   // a1 줄 = 그림 높이(px) · 그림 = a1 꽉
-  const g = _grid(card), med = _gc(card, 'media'), a = _role(card, 'img'); if (!g || !med || !med.offsetWidth) return;
-  const labH = _labs(card).reduce((n, l) => n + l.offsetHeight, 0);   // 숨김 = 0
-  const h = Math.max(1, Math.round(pct && labH ? (labH * pct) / (100 - pct) : med.offsetWidth * r));
-  const rows = readFrameGrid(g).rows; rows[+med.dataset.gr || 0] = `${h}px`;
+const CARD_H_RATIO = CARD_DEFAULT_OPTS.height / CARD_DEFAULT_OPTS.width;   // 보완 ① 카드 = 옛 360×480 꼴(폭 따라)
+function _fitMedia(card, pct, r) {   // 줄 px — a1 = 카드 높이 × p% · 라벨 = 나머지(둘이면 반씩) · 비율(Ratio) 고름 = a1 폭×비 · 라벨 auto · 숨김 = a1 = 카드 높이
+  const g = _grid(card), med = _gc(card, 'media'), a = _role(card, 'img'); if (!g || !med || !card.offsetWidth) return;
+  const w = card.offsetWidth, labs = _labs(card).filter((l) => l.style.display !== 'none');
+  const H = Math.floor(w * CARD_H_RATIO);   // 내림 = 옛 «+» 실측(391×522 · 그림 397 · 띠 125)과 같은 꼴
+  const a1 = !labs.length ? H : pct ? Math.round((H * pct) / 100) : Math.round(w * r), rest = pct ? H - a1 : 0;
+  const rows = readFrameGrid(g).rows; rows[+med.dataset.gr || 0] = `${a1}px`;
+  labs.forEach((l, i) => { const each = Math.floor(rest / labs.length); rows[+l.dataset.gr || 0] = rest ? `${i === labs.length - 1 ? rest - each * (labs.length - 1) : each}px` : 'auto'; });
   g.dataset.gridRows = JSON.stringify(rows.map((t) => ({ s: t }))); applyFrameGrid(g);
-  if (a?.offsetWidth) window.frameGridFitAsset?.(a, h / a.offsetWidth);
+  if (a?.offsetWidth) window.frameGridFitAsset?.(a, a1 / a.offsetWidth);
 }
 
 /* ── 라벨(현빈 261223 «옛 카드 라벨 기능 전부») — 옛 canvas-block labelPos/textHide/textBg/lead 의 뜻 그대로 ──
@@ -116,7 +119,7 @@ function _applyLabel(host) {   // 위치 = 안쪽 그리드 줄 차례 · 숨김
       [lt, ...lt.querySelectorAll('[id]')].forEach((e) => { if (e.id) e.id = _freshId(e.id); }); lt.classList.remove('selected'); lt.querySelectorAll('.selected').forEach((e) => e.classList.remove('selected'));
       g.appendChild(lt);
       lt.querySelectorAll('.text-block, .asset-block').forEach((b) => { b._blockBound = false; window.bindBlock?.(b); });
-      lt._subSecBound = false; window.bindFrameDropZone?.(lt);
+      [lt, ...lt.querySelectorAll('.frame-block')].forEach((f) => { f._subSecBound = false; window.bindFrameDropZone?.(f); });
     } else if (pos !== 'both' && lt) { lt.remove(); lt = null; }
     const mt = readFrameGrid(g).rows[+med.dataset.gr || 0] || 'auto';
     const order = pos === 'top' || pos === 'overlay-top' ? [lab, med] : pos === 'both' ? [lt, med, lab] : [med, lab];
@@ -128,7 +131,7 @@ function _applyLabel(host) {   // 위치 = 안쪽 그리드 줄 차례 · 숨김
   }
 }
 function _applyLead(card) {   // 위·아래 라벨 제목 둘 다(옛 카드 슬롯마다 머리표)
-  _labs(card).flatMap((l) => [...l.querySelectorAll(':scope > [data-card-role="title"]')]).forEach((t) => {
+  _labs(card).flatMap((l) => [...l.querySelectorAll(':scope > [data-card-role="label-box"] > [data-card-role="title"]')]).forEach((t) => {
     const el = _textEl(t); if (!el) return;
     el.querySelector(':scope > .lead-mark')?.remove();
     if (card.dataset.leadKind === 'shape') { el.insertAdjacentHTML('afterbegin', leadMarkSVG(card.dataset, { inline: true })); el.firstElementChild.setAttribute('contenteditable', 'false'); }
@@ -176,6 +179,14 @@ export function cardListFillEmpty(host) {
   }
   return n;
 }
+const CARD_PH = Object.freeze({ title: '제목', body: '설명' });   // 보완 ④ 카드 안 자리글(지디 판 · 카드 밖 = 공용 긴 꼴)
+/** Type 바꿈 뒤(editor.js 숫자 키가 부름) — 카드 안 제목·설명이면 짧은 자리글 유지 + 머리표 다시 · 카드 밖 = 손 0 */
+export function cardListTypeChanged(tb, ce, wasPh) {
+  const role = tb?.dataset?.cardRole, card = _cardOf(tb); if (!card || !CARD_PH[role] || !ce) return;
+  ce.dataset.placeholder = CARD_PH[role];
+  if (wasPh) { ce.textContent = CARD_PH[role]; ce.dataset.isPlaceholder = 'true'; }
+  _applyLead(card);
+}
 function _seedCard(cell) {
   const g = makeFrameGrid({ cols: 1, rows: ['auto', 'auto'], colGap: 0, rowGap: 0 });   // 설계 = 1×2 · 줄 간격 0
   g.dataset.cardRole = 'grid';
@@ -185,20 +196,25 @@ function _seedCard(cell) {
   img.dataset.cardRole = 'img'; img.dataset.layerName = 'Image';
   med.appendChild(img);
   FILL_KINDS.find((f) => f.kind === 'frame').paint(lab, CARD_DEFAULT_OPTS.textBg);   // r8 F10 라벨 처음 칠 = 옛 카드
+  lab.style.justifyContent = 'center'; lab.dataset.justifyContent = 'center';   // 글 = a2 세로 가운데(새 그리드 새 칸 꼴 · frame-grid addFrameGrid)
+  const box = window.makeFrameBlock({ fullWidth: true, bg: 'transparent' });   // 보완 ③ a2 › Label 프레임 하나 › Title·Body
+  box.dataset.cardRole = 'label-box'; box.dataset.layerName = 'Label';
+  lab.appendChild(box);
   for (const [role, type, name] of [['title', 'h1', 'Title'], ['body', 'body', 'Body']]) {   // r9 — 처음 제목 = H1(넣을 때 1×1 360 = 40 · 옛 카드)
     const { block } = makeTextBlock(type);
     block.dataset.cardRole = role; block.dataset.layerName = name;
-    lab.appendChild(block);
+    const ce = _textEl(block); ce.dataset.placeholder = ce.textContent = CARD_PH[role]; ce.style.textAlign = CARD_DEFAULT_OPTS.textAlign;   // 보완 ② 가운데(옛 textAlign) · ④ 짧은 자리글(지디 판)
+    box.appendChild(block);
   }
   cell.appendChild(g);
   _cardTexts(cell).forEach((el) => frameGridCellTextSize(lab, el, _clsOf(el)));   // r9 ⓓ 칸 안에 든 뒤 = 카드 폭으로 잼
-  [g, med, lab].forEach((f) => { f._subSecBound = false; window.bindFrameDropZone?.(f); });
+  [g, med, lab, box].forEach((f) => { f._subSecBound = false; window.bindFrameDropZone?.(f); });
   cell.querySelectorAll('.text-block, .asset-block').forEach((b) => window.bindBlock?.(b));
 }
 /** 넣기 입구 — 메뉴 «Card List». 이름이 add…Block 이라 insert-history.js 가 저절로 감쌈(안쪽 addFrameGrid 는 깊이 2 = 바깥 한 번만 찍힘 · ⌘Z 한 번) */
 function addCardListBlock() {
   if (!window.getSelectedSection?.()) { window.showNoSelectionHint?.(); return null; }   // 안내 한 벌(block-add-noselection-hint) · addFrameGrid 도 같은 문을 봄
-  const id = window.addFrameGrid?.({ cols: 1, rows: ['auto'], colGap: FRAME_GRID_NEW_GAP, rowGap: FRAME_GRID_NEW_GAP });   // r9 ⓐ 처음 = 1×1(옛 카드 한 장)
+  const id = window.addFrameGrid?.({ cols: 1, rows: ['auto'], colGap: CARD_DEFAULT_OPTS.cardGap, rowGap: CARD_DEFAULT_OPTS.cardGap });   // 보완 ① 카드 사이 = 옛 cardGap(«+» 뒤 카드 폭 = 옛 실측 꼴)   // r9 ⓐ 처음 = 1×1(옛 카드 한 장)
   const host = id && document.getElementById(id);
   if (!host) return null;
   host.classList.add(CARDLIST_CLS);
@@ -362,7 +378,7 @@ function _onLabelPress(e) {   // 고른 카드 안 Label 누름 = 누를 때 고
 /* r8 B1 — 머리표는 제목 글 칸 안(옛 카드 꼴) · 더블클릭 고름 뒤 지우기가 같이 지움 ⇒ 글 바뀌면 다시 앞에(옛 cvb 편집 되돌림 #241 과 같은 뜻) */
 function _onTitleInput(e) {
   const t = e.target?.closest?.('[data-card-role="title"]'), card = _cardOf(t);
-  if (!card || !_labs(card).includes(t.parentElement) || card.dataset.leadKind !== 'shape') return;
+  if (!card || !_labs(card).includes(t.parentElement?.parentElement) || card.dataset.leadKind !== 'shape') return;
   const el = _textEl(t); if (!el || el.querySelector(':scope > .lead-mark')) return;
   const s = getSelection(), atStart = s.rangeCount && s.isCollapsed && s.anchorNode === el && s.anchorOffset === 0;
   _applyLead(card);
@@ -373,7 +389,7 @@ function _onLabelClick(e) {   // click · dblclick — 그 점이 Label 안 블�
   const tg = e.target;
   const card = _labelHit(e) || (isFrameGridCell(tg) && cardListHostOf(tg) && !tg.classList.contains('selected') ? tg : null);   // 호스트 내려가기가 넘긴 카드 클릭도
   if (!card) return;
-  const g = _grid(card), open = [card.parentElement, g, ...(g ? [...g.children].filter(_isSkip) : [])].filter((f) => f && !f.classList.contains('frame-entered'));   // 덮개 잠깐 걷음(호스트·안쪽 그리드·a1·a2)
+  const g = _grid(card), open = [card.parentElement, ...card.querySelectorAll('[data-card-role]')].filter((f) => (f === card.parentElement || _isSkip(f)) && !f.classList.contains('frame-entered'));   // 덮개 잠깐 걷음(호스트·안쪽 그리드·a1·a2·Label)
   open.forEach((f) => f.classList.add('frame-entered')); const p = document.elementFromPoint(e.clientX, e.clientY); open.forEach((f) => f.classList.remove('frame-entered'));
   const t = p && g?.contains(p) && !_isSkip(p) ? p : null;
   if (!t) { if (tg === card) return; }   // 카드 빈 곳 = 카드 길 그대로
@@ -388,5 +404,5 @@ if (typeof window !== 'undefined') {
   document.addEventListener('change', _onWidth);
   document.addEventListener('change', _onPanel);
   document.addEventListener('click', _onPanel);
-  Object.assign(window, { addCardListBlock, cardListInsertBlocked, isCardListHost, cardListHostOf, cardListSections, cardListFit, cardListFillEmpty, cardListApply, cardNumberOf, cardListTextPx, cardListAfterAddCol });
+  Object.assign(window, { addCardListBlock, cardListInsertBlocked, isCardListHost, cardListHostOf, cardListSections, cardListFit, cardListFillEmpty, cardListApply, cardNumberOf, cardListTextPx, cardListAfterAddCol, cardListTypeChanged });
 }
