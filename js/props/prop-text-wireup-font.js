@@ -43,6 +43,7 @@ export function wireFontSection({ propPanel, ctx }) {
     root: propPanel,
     p: 'txt',
     getCurrent: () => ctx.contentEl.dataset.rawFont || ctx.contentEl.style.fontFamily || '',
+    getDefaultEl: () => ctx.contentEl,   // [404] 값 '' = 내용 요소 인라인 없음 → 역할 CSS(토큰·카드 규칙)가 그림
     onPick: (rawVal) => {
       ctx.contentEl.style.fontFamily = rawVal;
       ctx.contentEl.dataset.rawFont  = rawVal;

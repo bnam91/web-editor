@@ -21,6 +21,26 @@ import { escHtml } from './_helpers.js';
 
 let _systemFontsList = [];
 
+/* [404](현빈 · 지디 판 (나)) — 값 '' 일 때 그 자리가 «실제로» 그리는 첫 글꼴 이름 · 블럭 DOM 손 0(인라인을 잠깐 빼면 autoSave 가 편집으로 셈)
+   → 캔버스 밖 숨은 탐침에 조상 줄(#canvas 밑부터)을 얕게 베끼고 맨 끝(그 자리)의 인라인 font-family 만 빼서 잼 · 디자인 토큰은 :root 라 그대로 닿음
+   shortcut: #canvas id·형제·:has 로 건 글꼴 규칙은 못 따라옴(지금 0) — 그런 규칙이 생기면 그때 */
+export function drawnDefaultFont(el) {
+  if (!el?.isConnected || !el.closest('#canvas')) return '';
+  const chain = [];
+  for (let n = el; n && n.id !== 'canvas'; n = n.parentElement) chain.unshift(n);
+  const box = document.createElement('div');
+  box.setAttribute('aria-hidden', 'true');
+  box.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;width:0;height:0;overflow:hidden';
+  let at = box;
+  chain.forEach((n) => { const c = n.cloneNode(false); c.removeAttribute('id'); c.style.removeProperty('background-image'); at.appendChild(c); at = c; });   // 배경 그림 = 탐침이 다시 불러오지 않게
+  at.style.removeProperty('font-family');
+  document.body.appendChild(box);
+  const ff = getComputedStyle(at).fontFamily;
+  box.remove();
+  /* 요구 «system» 낱말 0 — -apple-system·system-ui 같은 이름은 건너 다음 이름 */
+  return String(ff || '').split(',').map((x) => x.trim().replace(/^["']|["']$/g, '')).find((x) => x && !/system/i.test(x)) || '';
+}
+
 /* ── 시스템 설치 폰트 동적 로드 (모듈 수준 캐시) ── */
 async function _loadSystemFonts() {
   if (_systemFontsList.length > 0 || !window.queryLocalFonts) return;
@@ -39,7 +59,7 @@ async function _loadSystemFonts() {
  * @param {Function} o.getCurrent  () => string — 현재 폰트 값(체인 문자열). 선택 표시에 쓴다.
  * @param {Function} o.onPick      (rawVal) => void — 고른 값을 «적용»한다. 이 함수가 유일한 갈림길이다.
  */
-export function wireFontPicker({ root, p, getCurrent, onPick }) {
+export function wireFontPicker({ root, p, getCurrent, onPick, getDefaultEl }) {   // getDefaultEl(선택 · [404]) = () => 값 '' 이 글꼴을 그릴 요소 · 안 넘기면 첫 줄 = 옛 «Default»
   /* ── Custom Font Picker ── */
   const _fpTrigger  = root.querySelector(`#${p}-font-trigger`);
   const _fpDropdown = root.querySelector(`#${p}-font-dropdown`);
@@ -65,8 +85,9 @@ export function wireFontPicker({ root, p, getCurrent, onPick }) {
   ];
 
   function _fpAllFonts() {
+    const dn = getDefaultEl ? drawnDefaultFont(getDefaultEl()) : '';
     return [
-      ..._FP_STATIC,
+      ...(dn ? _FP_STATIC.map((f) => (f.value === '' ? { ...f, label: `${FONT_DEFAULT_LABEL} (${dn})` } : f)) : _FP_STATIC),
       ..._systemFontsList.map(fam => ({ value: fontChain(fam), label: fam, group: 'installed' })),
     ];
   }

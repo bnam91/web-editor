@@ -441,6 +441,7 @@ ${kindSelectRowHTML({ selectId: 'mdl-variant', label: 'Variant', options: Object
     root: propPanel,
     p: 'mdl-typo',
     getCurrent: () => block.dataset.fontFamily || '',
+    getDefaultEl: () => block,   // [404] 값 '' = 뿌리 인라인 font-family 안 냄(_typoStyles) → 물려받는 글꼴
     onPick: (rawVal) => { setDs('fontFamily', rawVal); commit(); },
   });
 

@@ -345,6 +345,7 @@ ${layoutSlotNumberHTML({ id: 'qt-markdy-number', label: '부호 위치', value: 
     root: propPanel,
     p: 'qt-typo',
     getCurrent: () => block.dataset.fontFamily || '',
+    getDefaultEl: () => block.querySelector('.tb-qt-line') || block,   // [404] 값 '' = 줄 인라인 font-family 안 냄(_qtTypoCss)
     onPick: (rawVal) => { setDs('fontFamily', rawVal); commit(); },
   });
 
