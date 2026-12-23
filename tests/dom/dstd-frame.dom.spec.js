@@ -84,6 +84,7 @@ test.describe('dstd frame 묶음 다리', () => {
         }, { PANEL, a: C.a });
         expect(d4.inRest, 'D4 rest 안에 다리 a 칸 0').toEqual([]);
         expect(d4.outStd, 'D4 다리 a 칸 = 모두 .prop-std 안').toEqual([]);
+        if (/^(ss|mdl)-/.test(C.a[0])) expect(await page.evaluate(({ PANEL, q }) => { const n = document.querySelector(PANEL + ' #' + q); return !!n && n.hidden && n.hasAttribute('data-std-drop'); }, { PANEL, q: C.a[0].split('-')[0] + '-stroke-sides' }), 'D4 drop 면별 굵기 = hidden + data-std-drop(판정 8 (가) 반영 중 · 시험 전 · 표준 안·rest 0 셈 밖)').toBe(true);
 
         /* D5 Appearance 모서리 줄 통째 = 반지름·모서리 단추·네 칸이 한 [data-rid=corners] 줄 안(고치기 전 = 단추·네 칸 rest) */
         if (C.corners) {

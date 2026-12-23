@@ -12,7 +12,7 @@ const rot = (n, r90, fh, fv) => ({ 'rotation:0-0': n, 'rotation:0-1': r90, 'rota
 const FX_NOTE = '판정 4 (가) 반영 중 · 시험 전 — 그림자 3단 = 표준 Drop shadow 카드 shadow-preset 줄(None·Soft·Strong = 앱 3단 단추 그대로)';
 const GAP_NONE = '이 블럭은 안에 든 것이 없어 간격이 없어요';
 const GAP_NOTE = '판정 3 (가) 반영 중 · 시험 전';
-const SIDES_NOTE = '판정 8 (가) 반영 중 · 시험 전 — 면별 굵기 걷음 · 덩이 id = {접두}-sides(sidesSlotHTML · ss-stroke-sides · mdl-stroke-sides · zm-bd-sides) · 바탕 필요: drop(카탈로그 stroke 줄 = stroke-sides 하나뿐 = 몸 통째라 skip 은 Stroke 전부를 걷음) · 지금은 몸과 한 덩이';
+const SIDES_NOTE = '판정 8 (가) 반영 중 · 시험 전 — 면별 굵기 같이 걷음 · 덩이 id = {접두}-sides(sidesSlotHTML · ss-stroke-sides · mdl-stroke-sides) = drop(hidden + data-std-drop · 몸은 다리) · 줌(zm-bd)은 sides 안 넘김 = 해당 없음';
 const GAP_ONE = '이 블럭은 간격이 하나예요';
 const GAP_DIMS = { 'gap:0-0': GAP_NONE, 'gap:0-1': GAP_NONE };
 /* 판정 5 (가) — Templates 표준 틀(바탕 apply = byBlock 에 sec.template 있을 때만 · id = _panel-frame.js blockTemplateSection) */
@@ -34,7 +34,7 @@ const FRAME_SEC = {
 const FRAME_EXC = (has, gap = true) => ({
   ...skipBut(has),
   layout: gap ? { dimIfMissing: { 'gap:0-0': '머리띠 판 그리드는 칸 간격이 없어요', 'gap:0-1': '머리띠 판 그리드는 칸 간격이 없어요' }, note: GAP_NOTE } : { dim: GAP_DIMS, note: GAP_NOTE },
-  stroke: { skipReady: ['stroke-sides'], note: SIDES_NOTE },
+  stroke: { drop: ['{p}-stroke-sides'], note: SIDES_NOTE },
   template: { note: '판정 5 (가) 반영 중 · 시험 전 — 표준 틀(TPL_SEC)' },
 });
 /* 새 그리드 프레임(28 · data-layout=grid) = 열·행 간격 다리 */
@@ -64,7 +64,7 @@ const MODAL_EXC = (grid) => ({
   ...skipBut(['position', 'layout', 'typography', 'fill', 'stroke', 'appearance', 'effects', 'template']),
   layout: { dim: { ...dims(['dimensions:end', 'indiv-pad:0-0', 'exclude-padding:0-0', 'clip-content:0-0']), ...(grid ? { 'gap:0-1': GAP_ONE } : GAP_DIMS) }, note: GAP_NOTE },
   fill: { dim: dims(['cvar:0-0']) },
-  stroke: { skipReady: ['stroke-sides'], note: SIDES_NOTE },
+  stroke: { drop: ['{p}-stroke-sides'], note: SIDES_NOTE },
   effects: { note: FX_NOTE },
 });
 
