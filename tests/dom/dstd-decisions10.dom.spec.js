@@ -109,12 +109,12 @@ test.describe('dstd 판정 10 화면', () => {
       if (!cs.length) return { ok: false, why: '칸 0' };
       const dim = (c) => c.disabled || c.readOnly || c.getAttribute('aria-disabled') === 'true';
       if (want === 'live') return { ok: cs.some((c) => !dim(c)) && !row.querySelector('[data-std-dim]'), why: 'live' };
-      return { ok: cs.every((c) => dim(c) && !!c.title && (!want.startsWith('dim-stack') || /applies to stack/i.test(c.title))), why: cs.map((c) => `${c.id}:${dim(c)}:${c.title}`).join(' ') };
+      return { ok: cs.every((c) => dim(c) && !!c.title && (want !== 'dim-stack' || /applies to stack/i.test(c.title)) && (want !== 'dim-grid' || /grid layout/i.test(c.title))), why: cs.map((c) => `${c.id}:${dim(c)}:${c.title}`).join(' ') };
     };
     const frame = await addBlock(page, 'addFrameBlock()', '.frame-block');
     await onOff(page, frame, 'frame', m, { want: 'dim-stack' }, '일반 프레임 = Gap 두 칸 흐림 + title «applies to stack»', openFrame);
     const stack = await addBlock(page, 'addFrameBlock({ fullWidth: true })', '.frame-block[data-full-width="true"]');
-    await onOff(page, stack, 'frame', m, { want: 'live' }, '스택 프레임 = Gap 줄 보이고 산 간격 칸', openFrame);
+    await onOff(page, stack, 'frame', m, { want: 'dim-grid' }, '스택 프레임 = Gap 칸 흐림 + title «grid layout»', openFrame);
     const txt = await addBlock(page, "addTextBlock('body')", '.text-block');
     await onOff(page, txt, 'text', m, { want: 'dim' }, '글 블럭 = Gap 줄 칸 흐림 + title 까닭');
     expect(errs, 'pageerror 0').toEqual([]);
@@ -248,18 +248,21 @@ test.describe('dstd 판정 10 화면', () => {
     expect(errs, 'pageerror 0').toEqual([]);
   });
 
-  for (const B of [{ n: '32 그래프', add: 'addGraphBlock()', sel: '.graph-block', rm: 'grb-fillsec-remove', eye: 'grb-fillsec-eye' }, { n: '30 표', add: 'addTableBlock()', sel: '.table-block', rm: 'tbl-fill-remove', eye: 'tbl-fill-eye' }]) {
+  for (const B of [{ n: '32 그래프', add: 'addGraphBlock()', sel: '.graph-block', rm: 'grb-fillsec-remove', eye: 'grb-fillsec-eye' }]) {
     test(`D10-2b — ${B.n} 옛 Fill «−» 결과 = color-text 줄 끝 눈 끔 결과`, async ({ page }) => {
       const errs = await start(page);
       /* 원천: 지디 261223 «바탕색 끄기는 끝 칸 눈이 맡음 = Figma 꼴 · «−» 가 하던 일이 눈 끔과 결과가 같은지(값·저장 바이트)» · 깃발 켬 판만 */
       /* 거름 규칙: 블럭 안 모든 id(블럭 자신 + 자손)를 문서 순서대로 @0·@1… 로 바꿈 · 앞 블럭 A 는 찍은 뒤 DOM 에서 떼어 B 가 같은 자리에 섬(좌표 같음) */
       const snap = (id) => page.evaluate((id) => { const b = document.getElementById(id); const ids = [b, ...b.querySelectorAll('[id]')].map((e) => e.id).filter(Boolean); let proj = JSON.stringify(window.serializeProject()); let html = b.outerHTML; ids.forEach((x, k) => { proj = proj.split(x).join('@' + k); html = html.split(x).join('@' + k); }); return { ids: ids.length, proj, html, look: [b, ...b.querySelectorAll('*')].map((e) => { const s = getComputedStyle(e); return `${s.color}|${s.backgroundColor}`; }).join(';') }; }, id);
       const press = (q) => page.evaluate(({ PANEL, q }) => { const e = document.querySelector(PANEL)?.querySelector(q); if (!e) return false; e.click(); return true; }, { PANEL, q });
+      const FILL_HEX = `${PANEL} .prop-section[data-sec="fill"][data-std-doc] [data-rid="color-text"] .prop-color-hex`;
+      const recolor = async (id) => { const l0 = (await snap(id)).look; const f = page.locator(FILL_HEX).first(); await f.fill('FF0000'); await f.press('Enter'); await f.blur(); await settle(page); return (await snap(id)).look !== l0 && (await snap(id)).look.includes('rgb(255, 0, 0)'); };
       await fam(page, 'chart', true);
       try {
         const idA = await addBlock(page, B.add, B.sel);
-        const a0 = await snap(idA);
         await open(page, idA);
+        expect(await recolor(idA), `${B.n} A 글색 #ff0000 으로 바뀜`).toBe(true);
+        const a0 = await snap(idA);
         expect(await press('#' + B.rm), `«−» #${B.rm} 있음`).toBe(true);
         await settle(page);
         const a = await snap(idA);
@@ -268,6 +271,8 @@ test.describe('dstd 판정 10 화면', () => {
         await settle(page);
         const idB = await addBlock(page, B.add, B.sel);
         expect(idB, '블럭 B = A 와 다른 새 블럭').not.toBe(idA);
+        await open(page, idB);
+        expect(await recolor(idB), `${B.n} B 글색 #ff0000 으로 바뀜`).toBe(true);
         await open(page, idB);
         expect(await press(`.prop-section[data-sec="fill"][data-std-doc] .lrow[data-rid="color-text"] #${B.eye}`), `눈 #${B.eye} = Fill color-text 줄 안`).toBe(true);
         await settle(page);
@@ -280,4 +285,24 @@ test.describe('dstd 판정 10 화면', () => {
       expect(errs, 'pageerror 0').toEqual([]);
     });
   }
+  test('D10-2b — 30 표 «−» 막힘 · 눈 끔 = 블럭 바뀜', async ({ page }) => {
+    const errs = await start(page);
+    /* 지디 261223 판정 2 표 30 «−» 는 설계상 막힘 */
+    const id = await addBlock(page, 'addTableBlock()', '.table-block');
+    const html = () => page.evaluate((id) => document.getElementById(id).outerHTML, id);
+    await fam(page, 'chart', true);
+    try {
+      await open(page, id);
+      const rm = await page.evaluate((PANEL) => { const e = document.querySelector(PANEL)?.querySelector('#tbl-fill-remove'); return e ? { blocked: e.disabled || e.getAttribute('aria-disabled') === 'true', title: (e.title || '').trim() } : null; }, PANEL);
+      expect(rm, '#tbl-fill-remove 있음').toBeTruthy();
+      expect(rm.blocked, '#tbl-fill-remove 막힘(aria-disabled=true 또는 disabled)').toBe(true);
+      expect(rm.title.length, '#tbl-fill-remove title 까닭 글').toBeGreaterThan(0);
+      const h0 = await html();
+      expect(await page.evaluate((PANEL) => { const e = document.querySelector(PANEL)?.querySelector('#tbl-fill-eye'); if (!e) return false; e.click(); return true; }, PANEL), '#tbl-fill-eye 있음').toBe(true);
+      await settle(page);
+      expect(await html(), '#tbl-fill-eye 눌러 끔 → 블럭 바뀜(양성대조)').not.toBe(h0);
+    } finally { await fam(page, 'chart', false); }
+    expect(errs, 'pageerror 0').toEqual([]);
+  });
+
 });
