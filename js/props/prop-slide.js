@@ -47,7 +47,7 @@ function _cellPartsHTML(c, k, st) {
   const vert = slideAxis(st.fx) === 'y';
   /* ★표준 Layout(C3 · 현빈 261124 L-4/7) — 칸 폭%·높이% 슬라이더 걷음 → 한 칸씩(% 축이라 사슬 없음) · id·키·범위 무변 */
   return `${layoutSizeRowHTML({ prefix: 'sld-cell-w', one: { id: 'sld-cell-w-number', label: vert ? '높이' : '폭', icon: vert ? 'h' : 'w', ..._sldPxRange(_sldLen(c.closest('.slide-block'), st)), value: _sldPx(normCardW(c.dataset.w) ?? st.layout.cardW, _sldLen(c.closest('.slide-block'), st)) } })}${vert ? '' : `
-      ${layoutSizeRowHTML({ prefix: 'sld-cell-h', one: { id: 'sld-cell-h-number', label: '높이', icon: 'h', ..._sldPxRange(_sldCross(c.closest('.slide-block'))), value: _sldPx(normCardH(c.dataset.h) ?? 100, _sldCross(c.closest('.slide-block'))) } })}`}
+      ${layoutSizeRowHTML({ prefix: 'sld-cell-h', one: { id: 'sld-cell-h-number', label: '높이', icon: 'h', ..._sldPxRange(_sldCross(c.closest('.slide-block'), st)), value: _sldPx(normCardH(c.dataset.h) ?? 100, _sldCross(c.closest('.slide-block'), st)) } })}`}
       <div class="prop-row">${checkHTML({ id: 'sld-cell-bg-on', label: '배경', checked: _cellBgOn(c), attrs: `aria-label="칸 ${k + 1} 배경"` })}</div>
       <div class="prop-row"><button class="prop-btn" id="sld-cell-back" style="width:100%">슬라이드 전체 설정</button></div>`;
 }
@@ -95,7 +95,7 @@ function _wireCellSection(block, st, selCell) {
   /* 135 — 고른 칸 슬라이더 줄(같은 키 · 숫자칸 change = 옛 길 그대로) */
   const _cL = _sldLen(block, st);
   const setCellW = (v) => { const c = selCell; if (!c) return; c.dataset.w = String(_sldPct(Number.isFinite(+v) && +v ? +v : _sldPx(st.layout.cardW, _cL), _cL)); renderSlideBlock(block); };   // 지디 판 — 친 px → %(소수 셋)
-  const _hL = _sldCross(block);
+  const _hL = _sldCross(block, st);
   const setCellH = (v) => { const c = selCell; if (!c) return; const h = _sldPct(Number.isFinite(+v) && +v ? +v : _hL, _hL); if (h >= 100) delete c.dataset.h; else c.dataset.h = String(h); renderSlideBlock(block); };   // 지디 판 덧 — 친 px → %(100% = 키 지움 · 옛 뜻)
   wireLayoutSection({ commit, w: { numberId: 'sld-cell-w-number', ..._sldPxRange(_cL), apply: setCellW } });   // 지디 판 px
   wireLayoutSection({ commit, w: { numberId: 'sld-cell-h-number', ..._sldPxRange(_hL), apply: setCellH } });   // C3 — 슬라이더 걷음
@@ -107,7 +107,7 @@ function _wireCellSection(block, st, selCell) {
 /* 카드 크기 px 보임(지디 판 · 탑-b 261223) — 저장 = 트랙 주축 길이의 %(cardW · 칸 data-w) 그대로 · 보임 = % × 그 길이 / 100 정수(표준 W 칸 꼴 · 단위 글 없음)
    · 친 px → % (소수 셋) · 안 고치면 change 없음 = 무변 · 범위 20~100% 를 그 블럭 px 로 · 블럭 폭(세로 꼴은 높이) 바뀌면 보인 px 도 따라감 */
 const _sldLen = (block, st) => { const t = block.querySelector(':scope > .sld-track'), y = slideAxis(st.fx) === 'y'; return (t && (y ? t.clientHeight : t.clientWidth)) || (y ? st.layout.h : block.clientWidth) || 1; };
-const _sldCross = (block) => block.querySelector(':scope > .sld-track')?.clientHeight || 1;   // 칸 패널 교차축 높이(가로 꼴만 · 트랙 높이 %) — 지디 판 덧 «% 저장 칸 다 px 보임»
+const _sldCross = (block, st) => block.querySelector(':scope > .sld-track')?.clientHeight || st.layout.h;   // 트랙 0(안 그려짐)이면 블럭 높이(샤샤 리뷰)   // 칸 패널 교차축 높이(가로 꼴만 · 트랙 높이 %) — 지디 판 덧 «% 저장 칸 다 px 보임»
 const _sldPx = (pct, L) => Math.round(pct * L / 100);
 const _sldPct = (px, L) => Math.round(Math.max(20, Math.min(100, px * 100 / L)) * 1000) / 1000;
 const _sldPxRange = (L) => ({ min: Math.ceil(L * 0.2), max: Math.floor(L) });
@@ -205,7 +205,7 @@ export function showSlideProperties(block, opts = {}) {
   });
 
   /* SLIDE-LAYOUT-STATIC-MODES-01 — 정지 꼴(캔버스·PNG 그대로 · GIF 효과와 별개) */
-  $('sld-mode')?.addEventListener('change', (e) => { setSlideLayout(block, { mode: e.target.value }); commit(); });
+  $('sld-mode')?.addEventListener('change', (e) => { delete block.dataset.scrollX; const fx = $('sld-scroll-fix'); if (fx) fx.checked = false; setSlideLayout(block, { mode: e.target.value }); commit(); });   // 샤샤 REVIEW-6ac7a6c8f ① — 모드 바꾸면 «스크롤 고정» 지움(꼴마다 0 자리가 달라 옛 값이 엉뚱한 자리 · 같은 이력 칸)
   /* SLIDE-TEMP-HSCROLL-FIX-EXPORT-01 — 켜면 캔버스 임시 가로 자리(막대)를 data-scroll-x 로 굳혀 내보내기가 그 자리 · 끄면 키 지움(흔적 0) */
   $('sld-scroll-fix')?.addEventListener('change', (e) => { setSlideScrollFix(block, e.target.checked); commit(); });
   /* SLIDE-INDICATOR-DOTS-01 — 점 표시(가로 효과만 · 세로면 줄 없음) */
