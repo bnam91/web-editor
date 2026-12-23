@@ -57,7 +57,8 @@ test.describe('dstd 묶음 shape', () => {
       await page.evaluate(() => { window.dstdApply = window.__dstdF; });
       expect(off.html, '끔 = dstdApply 지운 판과 html 같음').toBe(none.html);
       expect(off.proj, '저장 바이트 같음').toBe(none.proj);
-      const aIds = [...B.a, ...A_TPL].map((x) => x.replace('{p}', B.p));
+      /* 앱 apply.js find() 와 같은 규칙 — 다리 값의 {p} 전부 갈음(replaceAll · 한 값에 {p} 둘 = text 흐름 정렬 줄째 다리) */
+      const aIds = [...B.a, ...A_TPL].map((x) => x.replaceAll('{p}', B.p));
       const aHave = await page.evaluate(({ aIds, PANEL }) => { const p = document.querySelector(PANEL); return aIds.filter((x) => p.querySelector('#' + CSS.escape(x))); }, { aIds, PANEL });
       expect(aHave, '끔 판 패널에 a 칸 있음(양성대조)').toContain(`${B.p}-opacity`);
 
