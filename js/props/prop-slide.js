@@ -16,7 +16,7 @@ import { effectRowHTML } from './_effects-section.js';   // 13320 C8 표준 Effe
 import { grdPickImageFile } from './prop-grid.js';
 import { syncFrameBgVars } from '../frame-bg.js';
 import { readSlideState, setSlideList, setSlideLayout, isFrameSlide, slideCells, addSlideCell, renderSlideBlock, convertSlideToFrames, setSlideScrollFix } from '../blocks/slide-block.js';
-import { SLIDE_MAX, slideAxis } from '../fx/slide-motion.js';
+import { SLIDE_MAX, slideAxis, normCardW } from '../fx/slide-motion.js';
 
 const _ICON = `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#888" stroke-width="1.3"><rect x="1" y="3" width="6" height="6" rx="0.5"/><path d="M8.5 3.5v5M10.5 4.5v3"/></svg>`;
 
@@ -46,7 +46,7 @@ function _cellPartsHTML(c, k, st) {
   /* 142(ⓐ) — 코너·배경색·투명도·이미지·테두리·정렬·간격·패딩은 «칸의 프레임 패널»이 일반 프레임 부품 그대로 맡는다 ⇒ 여기는 칸만의 넷: 폭%·높이%(트랙 몫) · 배경 켜기(102 원문) · 슬라이드로 */
   const vert = slideAxis(st.fx) === 'y';
   /* ★표준 Layout(C3 · 현빈 261124 L-4/7) — 칸 폭%·높이% 슬라이더 걷음 → 한 칸씩(% 축이라 사슬 없음) · id·키·범위 무변 */
-  return `${layoutSizeRowHTML({ prefix: 'sld-cell-w', one: { id: 'sld-cell-w-number', label: vert ? '높이 %' : '폭 %', icon: vert ? 'h' : 'w', min: 20, max: 100, value: c.dataset.w ?? st.layout.cardW } })}${vert ? '' : `
+  return `${layoutSizeRowHTML({ prefix: 'sld-cell-w', one: { id: 'sld-cell-w-number', label: vert ? '높이' : '폭', icon: vert ? 'h' : 'w', ..._sldPxRange(_sldLen(c.closest('.slide-block'), st)), value: _sldPx(normCardW(c.dataset.w) ?? st.layout.cardW, _sldLen(c.closest('.slide-block'), st)) } })}${vert ? '' : `
       ${layoutSizeRowHTML({ prefix: 'sld-cell-h', one: { id: 'sld-cell-h-number', label: '높이 %', icon: 'h', min: 20, max: 100, value: c.dataset.h ?? 100 } })}`}
       <div class="prop-row">${checkHTML({ id: 'sld-cell-bg-on', label: '배경', checked: _cellBgOn(c), attrs: `aria-label="칸 ${k + 1} 배경"` })}</div>
       <div class="prop-row"><button class="prop-btn" id="sld-cell-back" style="width:100%">슬라이드 전체 설정</button></div>`;
@@ -94,14 +94,22 @@ function _wireCellSection(block, st, selCell) {
   /* SLIDE-CELL-FRAME-HANDLES-RADIUS-SHADOW-01 — 고른 칸 모서리(px)·그림자(이펙트) · 0/없음 = 키 지움 */
   /* 135 — 고른 칸 슬라이더 줄(같은 키 · 숫자칸 change = 옛 길 그대로) */
   const cellNum = (v, lo, hi, dflt) => Math.max(lo, Math.min(hi, Math.round(+v || dflt)));
-  const setCellW = (v) => { const c = selCell; if (!c) return; c.dataset.w = String(cellNum(v, 20, 100, st.layout.cardW)); renderSlideBlock(block); };
+  const _cL = _sldLen(block, st);
+  const setCellW = (v) => { const c = selCell; if (!c) return; c.dataset.w = String(_sldPct(Number.isFinite(+v) && +v ? +v : _sldPx(st.layout.cardW, _cL), _cL)); renderSlideBlock(block); };   // 지디 판 — 친 px → %(소수 셋)
   const setCellH = (v) => { const c = selCell; if (!c) return; const h = cellNum(v, 20, 100, 100); if (h === 100) delete c.dataset.h; else c.dataset.h = String(h); renderSlideBlock(block); };
-  for (const [nid, fn] of [['sld-cell-w-number', setCellW], ['sld-cell-h-number', setCellH]]) wireLayoutSection({ commit, w: { numberId: nid, min: 20, max: 100, apply: fn } });   // C3 — 슬라이더 걷음
+  wireLayoutSection({ commit, w: { numberId: 'sld-cell-w-number', ..._sldPxRange(_cL), apply: setCellW } });   // 지디 판 px
+  wireLayoutSection({ commit, w: { numberId: 'sld-cell-h-number', min: 20, max: 100, apply: setCellH } });   // C3 — 슬라이더 걷음
   $('sld-cell-bg-on')?.addEventListener('change', (e) => { const c = selCell; if (!c) return; _setCellBg(c, e.target.checked ? '#ffffff' : 'transparent'); commit(); reopen(); });
   $('sld-cell-shadow')?.addEventListener('change', (e) => { const c = selCell; if (!c) return; if (e.target.value) c.dataset.shadow = e.target.value; else delete c.dataset.shadow; renderSlideBlock(block); commit(); });
   $('sld-cell-back')?.addEventListener('click', () => { window.deselectAll?.(); window.selectBlock?.(block.id); showSlideProperties(block); });   // 142 칸 패널 → 슬라이드 전체 설정
 }
 
+/* 카드 크기 px 보임(지디 판 · 탑-b 261223) — 저장 = 트랙 주축 길이의 %(cardW · 칸 data-w) 그대로 · 보임 = % × 그 길이 / 100 정수(표준 W 칸 꼴 · 단위 글 없음)
+   · 친 px → % (소수 셋) · 안 고치면 change 없음 = 무변 · 범위 20~100% 를 그 블럭 px 로 · 블럭 폭(세로 꼴은 높이) 바뀌면 보인 px 도 따라감 */
+const _sldLen = (block, st) => { const t = block.querySelector(':scope > .sld-track'), y = slideAxis(st.fx) === 'y'; return (t && (y ? t.clientHeight : t.clientWidth)) || (y ? st.layout.h : block.clientWidth) || 1; };
+const _sldPx = (pct, L) => Math.round(pct * L / 100);
+const _sldPct = (px, L) => Math.round(Math.max(20, Math.min(100, px * 100 / L)) * 1000) / 1000;
+const _sldPxRange = (L) => ({ min: Math.ceil(L * 0.2), max: Math.floor(L) });
 const SLD_PAD_NA_WHY = 'Slides have no padding — use Gap for space between photos, Size for card size';   // 지디 판 Layout 절 영어(b-빨 77cba2f52 · 탑-b 261223) — 옛: «슬라이드는 패딩 값이 없어요 — 사진 사이는 Gap · 카드 크기는 Size 로»
 export function showSlideProperties(block, opts = {}) {
   if (!block) return;
@@ -132,7 +140,7 @@ export function showSlideProperties(block, opts = {}) {
       <div class="prop-row"><button class="prop-btn" id="sld-add" style="width:100%"${full ? ' disabled' : ''} title="${full ? `최대 ${SLIDE_MAX}장` : '사진 파일 고르기'}">+ 사진 넣기 (${st.slides.length}/${SLIDE_MAX})</button></div>
       `),
       sec('size', `
-      ${layoutSizeRowHTML({ prefix: 'sld-cardw', one: { id: 'sld-cardw-number', label: slideAxis(st.fx) === 'y' ? 'Card height' : 'Card width', icon: slideAxis(st.fx) === 'y' ? 'h' : 'w', min: 20, max: 100, step: 0.1, unit: '%', value: Math.round(st.layout.cardW * 10) / 10 } })}${/* 지디·탑-b 261223 — 카드 폭 = 블럭 폭 % 인데 단위 없고 소수 셋(48.837)이라 px 로 읽힘 → «%» + 보임 소수 하나(저장 값 그대로 · 안 고치고 나가면 change 없음 = 그대로 · 친 값은 step 0.1 로 소수째 저장) */ ''}
+      ${layoutSizeRowHTML({ prefix: 'sld-cardw', one: { id: 'sld-cardw-number', label: slideAxis(st.fx) === 'y' ? 'Card height' : 'Card width', icon: slideAxis(st.fx) === 'y' ? 'h' : 'w', ..._sldPxRange(_sldLen(block, st)), value: _sldPx(st.layout.cardW, _sldLen(block, st)) } })}${/* 지디 판 261223 — px 보임 · 저장 % 그대로(위 _sldLen) */ ''}
       ${layoutSizeRowHTML({ prefix: 'sld-h', one: { id: 'sld-h-number', label: 'Height', icon: 'h', min: 120, max: 1200, value: st.layout.h } })}`),   /* ★표준 Layout(C3) — 슬라이더 둘 걷음 · 카드 %는 블럭 높이와 짝이 아니라 한 칸씩 */
       sec('layout', `
       <div class="prop-row"><span class="prop-label">Layout mode</span><select class="prop-select" id="sld-mode" aria-label="Layout mode">${/* 현빈 추가 ①(지디·탑-b 261223) — «기본» 이 «왼쪽부터»로 안 읽혀 못 찾음 → 화면 글 영어 규칙 · 값(row·center·single) 그대로 · 새 키 0 */ ''}
@@ -181,8 +189,10 @@ export function showSlideProperties(block, opts = {}) {
   wireKindMenu(propPanel, (k) => { if (k === 'frame' && convertSlideToFrames(block)) { commit(); reopen(null); } });   // ★117 — 누르는 자리 = 머리 이름 메뉴 «Frame»(몸 그대로)
   /* 프레임 모드 칸 줄 — 순서·빼기 = 칸 요소째 옮김/뺌(자식 통째 · ⌘Z 가 DOM 표본으로 되돌림) · 폭 = 칸 data-w(%) */
   if (frame) _wireCellSection(block, st, selCell);
-  for (const [id, key, min, max] of [['sld-cardw', 'cardW', 20, 100], ['sld-gap', 'gap', -80, 80], ['sld-h', 'h', 120, 1200]]) {
-    wireLayoutSection({ commit, w: { numberId: `${id}-number`, min, max, ...(key === 'cardW' ? { step: 0.1 } : {}), apply: (v) => setSlideLayout(block, { [key]: v }) } });   // C3 — 슬라이더 걷음 · cardW step 0.1 = 친 소수 그대로(num 이 parseInt 로 자르지 않게)
+  const _L = _sldLen(block, st);
+  wireLayoutSection({ commit, w: { numberId: 'sld-cardw-number', ..._sldPxRange(_L), apply: (v) => setSlideLayout(block, { cardW: _sldPct(v, _L) }) } });   // 지디 판 — 친 px → %
+  for (const [id, key, min, max] of [['sld-gap', 'gap', -80, 80], ['sld-h', 'h', 120, 1200]]) {
+    wireLayoutSection({ commit, w: { numberId: `${id}-number`, min, max, apply: (v) => setSlideLayout(block, { [key]: v }) } });   // C3 — 슬라이더 걷음
   }
   wireAppearanceSection({ op: { numberId: 'sld-opacity', apply: (v) => window.setBlockOpacity?.(block, v), commit } });
 
