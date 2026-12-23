@@ -117,17 +117,16 @@ function applyDoc(K, secs, fam, st, block, panel) {
     }
     for (const slot of row.querySelectorAll('.slot[data-k]')) {
       const key = kOf(row, `${rid}:${slot.dataset.k.split(':').pop()}`);
-      slot.replaceChildren();
-      if (X.skip.includes(key)) continue;
+      if (X.skip.includes(key)) { slot.replaceChildren(); continue; }
       const Ls = lives(key);
-      for (const L of Ls) { slot.appendChild(place(L)); if (X.comp.includes(L.id.slice(P.length + 1))) slot.dataset.stdComp = ''; }
       const why = X.dim[key] || (!Ls.length && X.dimIfMissing[key]);   /* dimIfMissing = 다리 노드가 패널에 없을 때만(판정 ③) */
+      /* 판정 10 (가) «숨기지 말고 흐림» — 앱 칸 없는 흐림 칸은 카탈로그 뼈대 칸(uid id · 배선 0)을 남겨 흐림 · 그 밖은 비우고 앱 칸 */
+      if (Ls.length || !why) slot.replaceChildren();
+      for (const L of Ls) { slot.appendChild(place(L)); if (X.comp.includes(L.id.slice(P.length + 1))) slot.dataset.stdComp = ''; }
       if (why) dim(slot, why);
-      if (!slot.firstChild) slot.dataset.stdEmpty = '';
+      if (!Ls.length) slot.dataset.stdEmpty = '';
     }
   }
-  /* drop = 판정이 «같이 걷음»(⑧ 면별 굵기) — 표준에도 rest 에도 안 보이게 숨김만(노드·배선은 남김 · 끔 판 무변) */
-  for (const v of X.drop) { const q = v.replace('{p}', P); const n = /^[.\[]/.test(q) ? panel.querySelector(q) : panel.querySelector('#' + CSS.escape(q)); if (n) { n.hidden = true; n.dataset.stdDrop = ''; } }
   /* 못 옮긴 옛 노드 = rest(칸·id 를 품은 것만 · 빈 껍데기는 버림) · 묶음 다른 절 몸도 모아 옴 */
   const rest = document.createElement('div');
   rest.className = 'prop-std-rest';
@@ -136,6 +135,10 @@ function applyDoc(K, secs, fam, st, block, panel) {
     if (s !== main) { s.hidden = true; s.dataset.stdMerged = K; } }
   body.replaceChildren(std);
   if (rest.firstChild) body.appendChild(rest);
+  /* drop = 판정이 «같이 걷음»(⑧ 면별 굵기) — 절 밖 숨은 보관함으로 옮김(노드·배선 남김 · 끔 판 무변) · 덩이를 여는 단추(aria-controls)도 같이 · std 가 패널에 붙은 뒤에 찾음(전엔 떨어진 std 안이라 못 찾음) */
+  for (const v of X.drop) { const q = v.replace('{p}', P); const n = /^[.\[]/.test(q) ? panel.querySelector(q) : panel.querySelector('#' + CSS.escape(q)); if (!n) continue;
+    let hold = panel.querySelector(':scope > .prop-std-drop'); if (!hold) { hold = document.createElement('div'); hold.className = 'prop-std-drop'; hold.hidden = true; panel.appendChild(hold); }
+    for (const d of [n, ...(n.id ? panel.querySelectorAll(`[aria-controls="${CSS.escape(n.id)}"]`) : [])]) { d.hidden = true; d.dataset.stdDrop = ''; hold.appendChild(d); } }
   main.dataset.stdDoc = doc.id || `section-${K}@main`;
   main.dataset.stdForm = st.form;
 }
@@ -147,13 +150,13 @@ export function dstdApply(panel, block) {
   ASM.setLabels(LBL, st.lang);
   const G = {};
   panel.querySelectorAll('.prop-section[data-sec]').forEach((sec) => { const K = DOC_OF[sec.dataset.sec] || sec.dataset.sec; (G[K] ||= []).push(sec); });
-  /* f6 = Selection 색을 special 절이 그림(card 35·36 · 판정 ①) — selection 머리가 없으면 selection 다리 노드를 품은 special 절을 표준 Selection 절로 끌어옴 */
+  /* f6 = Selection 색을 special 절이 그림(card 35·36 · 판정 ①) — selection 머리가 없으면 selection 다리 노드를 품은 special 절을 표준 Selection 절로 끌어옴 · Design 탭 몫(data-sec-tab · 안 주면 Component 탭 절이라 Design 보기에서 display:none) */
   if (!G.selection && G.special) {
     const br = BRIDGE[fam] || {}, ent = pick(br, block), P = ent?.p ?? br.p ?? '';
     const vals = Object.values({ ...(br.sec?.selection || {}), ...(ent?.sec?.selection || {}) }).flat().map((v) => v.replace('{p}', P));
     const has = (s) => vals.some((q) => { try { return s.querySelector(/^[.\[]/.test(q) ? q : '#' + CSS.escape(q)); } catch { return false; } });
     const got = G.special.filter(has);
-    if (got.length) { G.selection = got; G.special = G.special.filter((s) => !got.includes(s)); if (!G.special.length) delete G.special; }
+    if (got.length) { got.forEach((s) => { s.dataset.stdWasSec = s.dataset.sec; s.dataset.sec = 'selection'; s.dataset.secTab = 'design'; }); G.selection = got; G.special = G.special.filter((s) => !got.includes(s)); if (!G.special.length) delete G.special; }
   }
   for (const [K, secs] of Object.entries(G)) { try { applyDoc(K, secs, fam, st, block, panel); } catch (e) { console.warn('[dstd] 절 표준 그리기 실패 — 옛 몸 그대로', K, e); } }   /* 절 하나가 깨져도 패널은 열림 */
   globalThis.refreshPanelTabs?.(panel);
