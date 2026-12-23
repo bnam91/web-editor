@@ -5,7 +5,7 @@
  *   색 = editor-base.css :root 의 --ui-ig-* 토큰을 읽은 값(소스에 박힌 색 0 · 폴백 색 0 — 빈 값이면 색을 안 바꾸고 경고 한 줄).
  *   아이콘 SVG = 아래 상수(오프라인 · 받기 0) · 칠 = currentColor.
  */
-import { isFrameSlide, slideCells, setSlideLayout } from './slide-block.js';
+import { isFrameSlide, slideCells, setSlideLayout, readSlideState } from './slide-block.js';
 import { SLIDE_FX } from '../fx/slide-motion.js';
 import { isBlockEl } from '../shape-frame.js';
 import { makeFrameGrid } from '../frame-grid.js';
@@ -30,7 +30,10 @@ const IG_BTN = Object.freeze({
   save:  { off: 'material-symbols:bookmark-outline', on: 'material-symbols:bookmark', onTok: '--ui-ig-ink' },
 });
 /* 판 Ⓑ(게시물 420 absolute 가운데) 폐기 — 현빈 확정 261223 + QA3: 블럭 = Exclude padding 꽉 · 카드(칸) 폭 420 · 칸 = stack · 게시물 = 칸 폭 꽉 · 사진 정사각 = 칸 폭 기준 */
+/* 카드 간격 32 = 섹션 좌우 패딩(32)과 같은 숨 — QA5 ① «16 보다 더» · Instagram 피드 캐러셀은 간격 0(한 장씩)·슬라이드 기본 16 이라 둘 다 근거 못 됨 */
+export const IG_CARD_GAP = 32;
 export const IG_POST_W = 420;          // 카드(칸) 폭 = 게시물 폭(QA3)
+export const IG_POST_PAD_Y = 12;      // 카드 위·아래 패딩(QA5 ④)
 export const IG_PHOTO_RATIO = 1;      // 정사각(현빈 QA3 · 지디 261223 ③ · 4:5 걷음) = 높이/폭
 const IG_POST_W_FALLBACK = IG_POST_W; // 칸 폭을 못 잴 때만(붙기 전 DOM)
 
@@ -84,8 +87,9 @@ function _framed(tb) { const f = window._makeTextFrame(); f.appendChild(tb); ret
 export function makeInstaPost(w = IG_POST_W_FALLBACK) {
   const post = window.makeFrameBlock({ fullWidth: true });
   post.dataset.layerName = 'Instagram';
-  Object.assign(post.dataset, { padX: '0', padY: '0', gap: '0' });
-  Object.assign(post.style, { width: '100%', flexShrink: '0', padding: '0px', gap: '0px', minHeight: '0px' });
+  /* 카드 위·아래 패딩 = 프레임 padY 키(QA5 ④ · 머리 줄 위 10·글 아래 0 이던 것 → +12) · 좌우 0 = 사진이 카드 폭 꽉 */
+  Object.assign(post.dataset, { padX: '0', padY: String(IG_POST_PAD_Y), gap: '0' });
+  Object.assign(post.style, { width: '100%', flexShrink: '0', padding: `${IG_POST_PAD_Y}px 0px`, gap: '0px', minHeight: '0px' });
   const avatar = _asset(32, 32, 16);
   post.appendChild(_gridRow(['32px', '1fr', '24px'], 10, [avatar, _framed(_text('username', { bold: true })), _icon('material-symbols:more-horiz')]));
   post.appendChild(_asset(w, Math.round(w * IG_PHOTO_RATIO)).row);   // shortcut: 사진 폭 = 넣을 때 칸 폭 px(비율 사슬 기본 켬 = 손잡이로 바꿔도 같은 비율) · 뒤에 슬라이드 폭이 바뀌면 사진은 안 따라감 — 따라가야 하면 에셋 폭 % 꼴이 생길 때
@@ -95,7 +99,8 @@ export function makeInstaPost(w = IG_POST_W_FALLBACK) {
   post.appendChild(_gridRow(['24px', '24px', '24px', '1fr'], 14, [
     _icon(IG_BTN.heart.off, 'heart'), _icon('material-symbols:chat-bubble-outline'), _icon('material-symbols:send-outline'), save]));
   post.appendChild(_framed(_text('좋아요 0개', { bold: true, pad: 12 })));
-  const cap = window._makeTextFrame(); const capTb = _text('username 글귀를 입력하세요', { pad: 12, wrap: true }); capTb.style.paddingBottom = '12px'; cap.appendChild(capTb); post.appendChild(cap);
+  /* 캡션 = 따로 본문 블럭(QA5 ③ · 현빈 «본문 블럭 없음» — 옛 판은 «username 글귀…» 한 덩이라 본문으로 안 보였음) · 두 줄 · 늘면 카드 높이가 따라감(igFitHeight) */
+  post.appendChild(_framed(_text('글귀를 입력하세요\n두 번째 줄', { pad: 12, wrap: true })));
   return post;
 }
 
@@ -124,10 +129,9 @@ export function applyInstaPreset(block) {
    * 앞 판(블럭 폭 420 인라인 · 가운데 auto · 단일 컷 · 간격 0)은 걷음 */
   block.dataset.fullBleed = 'true';
   /* 카드 가운데(지디 판 «가운데» 지킴 · 7aedd86eb 빨 P8) = 있는 정지 꼴 «가운데 캐러셀»(mode center · 둘째 카드가 가운데 · 양옆 카드 보임 · 현빈 사본 인스타 슬라이드도 이 꼴) · 새 키 0 */
-  setSlideLayout(block, { mode: 'center', gap: 16, dots: 'bottom', ...Object.fromEntries(Object.entries(dot).filter(([, v]) => v)) });
+  setSlideLayout(block, { mode: 'center', gap: IG_CARD_GAP, dots: 'bottom', ...Object.fromEntries(Object.entries(dot).filter(([, v]) => v)) });
   const bw = block.clientWidth;
   if (bw > 0) setSlideLayout(block, { cardW: Math.min(100, +(IG_POST_W / bw * 100).toFixed(3)) });   // shortcut: 카드 폭 % 라 뒤에 섹션 폭·패딩이 바뀌면 420 에서 벗어남 — px 카드 폭 키가 생기면 그걸로
-  let H = 0;
   for (const c of empty) {
     /* 칸 = stack(세로 흐름) — prop-frame _convertFreeLayoutToStack 의 «빈 프레임» 갈래와 같은 키(빈 칸만 오므로 자식 옮김 0) · 그 함수는 이력 두 칸·패널 다시 그림을 해서 프리셋 한 칸을 깬다 → 키만 같게 */
     delete c.dataset.freeLayout; delete c.dataset.height; c.dataset.fullWidth = 'true';
@@ -136,9 +140,8 @@ export function applyInstaPreset(block) {
     [post, ...post.querySelectorAll('.frame-block')].forEach((f) => window.bindFrameDropZone?.(f));
     post.querySelectorAll('.text-block, .asset-block, .icon-block').forEach((b) => bindBlock(b));
     bindBlock(post); post.setAttribute('draggable', 'false');
-    H = Math.max(H, post.offsetHeight);
   }
-  if (H) setSlideLayout(block, { h: Math.min(1200, Math.max(120, H)) });   // 칸 높이 = 잰 게시물 높이(눈대중 상수 0 · 지디 261223 · 못 재면 높이 손 0) · 1200 = normLayout 공용 상한(올리지 않음)
+  igFitHeight(block);
   window.buildLayerPanel?.();
   if (toast) window.showToast?.(toast);
   return empty.length;
@@ -156,6 +159,24 @@ export function igBtnSet(icn, on) {
   _paintIcon(icn, igToken(on ? spec.onTok : '--ui-ig-ink'));
   return true;
 }
+
+/** 칸 높이 = 블럭 안 인스타 게시물 중 가장 큰 잰 높이(눈대중 상수 0 · 지디 261223) · 못 재면·같으면 손 0 · 1200 = normLayout 공용 상한(올리지 않음).
+ *  프리셋 넣을 때 + 게시물 안 글을 칠 때(QA5 ③ 캡션이 늘면 카드가 따라감 · 줄면 줄어듦). 바뀌었으면 true. 이력 = 글 입력 쪽 그대로(새 칸 0). */
+export function igFitHeight(block) {
+  const posts = [...block.querySelectorAll(':scope > .sld-track > .sld-cell > [data-layer-name="Instagram"]')];
+  const H = Math.max(0, ...posts.map((p) => p.offsetHeight));
+  if (!H) return false;
+  const h = Math.min(1200, Math.max(120, H));
+  if (readSlideState(block).layout.h === h) return false;
+  setSlideLayout(block, { h });
+  return true;
+}
+/* shortcut: 게시물 판별 = 레이어 이름 «Instagram» — 사용자가 이름을 바꾸면 그 카드는 안 따라감 · 따로 표식 키가 생기면 그걸로 */
+if (typeof document !== 'undefined') document.addEventListener('input', (e) => {
+  const post = e.target?.closest?.('.sld-cell > [data-layer-name="Instagram"]');
+  const block = post?.closest('.slide-block');
+  if (block) requestAnimationFrame(() => igFitHeight(block));
+}, true);
 
 window.applyInstaPreset = applyInstaPreset;
 window.igBtnOn = igBtnOn;
