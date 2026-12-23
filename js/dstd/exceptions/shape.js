@@ -79,12 +79,9 @@ export default {
  },
  "layout": {
   "rest": [
-   "shape-ellipse-gap-num",
    "높이 프리셋 칩 8(20~280)",
-   "shape-star-gap-num",
    "lrl-all-height-num",
    "lrl-grid-picker",
-   "lrl-all-gap-num",
    "layout-gap-x",
    "lrl-grid-col-gap-num",
    "lrl-grid-row-gap-num",
@@ -323,6 +320,7 @@ export default {
   ]
  },
  "stroke": {
+  "notes_dstd8": "판정 8 (가) 반영 중 · 시험 전 — 면별 굵기 걷음 · 바탕 필요: _stroke-section.js sides 덩이 id · 그때 블럭 exc.stroke skip ['stroke-sides'] (지금 shape-stroke-body 가 몸째라 skip 하면 Stroke 통째 rest)",
   "notes": [
    {
     "block": "25",
@@ -540,6 +538,11 @@ export default {
  },
  "template": {
   "notes": [
+   {
+    "block": "*",
+    "rule": "판정 5 (가) 반영 중 · 시험 전 — 다리 표 template-name → blk-tpl-name · folder → blk-tpl-folder · folder-new → blk-tpl-folder-new · tags-comma → blk-tpl-tags · save → blk-tpl-save",
+    "keep": "바탕 필요: apply.js SKIP_SECS 에서 template 뺌 + #blk-tpl-form 새 폴더 감싸개 id"
+   },
    {
     "block": "25",
     "rule": "머리 = 펼침 셰브론 단추(blk-tpl-toggle) + 폼 hidden(표준 = end-slot-fold 접기)",

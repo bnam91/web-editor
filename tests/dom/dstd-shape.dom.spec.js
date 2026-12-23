@@ -4,7 +4,7 @@
  * D2 판정 a 칸 하나(Opacity 는 11 블럭 모두 a · 조사 g1~g8 appearance) 값 넣기 → 블럭 반영(원문 뜻: Opacity 50 = readBlockOpacity 50) → ⌘Z 로 옛 값
  * D3 흐림 칸 = disabled 또는 readOnly 또는 aria-disabled · title = 까닭 · 눌러도 블럭 무변
  * D4 rest 안에 a 칸 id 0 · 끔 판 패널에 있던 a 칸은 모두 .prop-std 안 · c 칸은 rest 에 있어도 없어도 됨(첫 판 = 지금 자리)
- * template·export 절 = 첫 판 옛 몸 · Selection 색 = 판정 ① 대기 → 기대 안 함
+ * template·export 절 = 첫 판 옛 몸 · Selection 색 = 판정 ① (가) 는 card·chart 몫 → 기대 안 함
  * 지디 261223 판 ⓑ(현빈 답 대기 t2738) — 46 방사형 크기 칸 = 옛 부위 라벨과 함께 보임 · 표준 틀 밖 rest 아님 = 옛 몸 자리(bridge exc.typography.skip 'weight-size') */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
@@ -18,14 +18,14 @@ const A_XY = ['{p}-x-number', '{p}-y-number', '{p}-opacity'];
 /* a = 다리(js/dstd/bridge/shape.js)에 놓은 앱 id · D4 는 c 수가 아니라 a 자리만 잼(지디 시험 규칙 · 통과조건 = 원문·카탈로그 main) */
 const BLOCKS = [
   { no: '22', sel: '.shape-block[data-shape-type="rectangle"]', add: "window.addShapeBlock('rectangle')", p: 'shape', a: [...A_SHAPE, 'shape-fill-row'], c: [['가림막', '#shape-fx-redact']] },
-  { no: '25', sel: '.shape-block[data-shape-type="ellipse"]', add: "window.addShapeBlock('ellipse')", p: 'shape', a: [...A_SHAPE, 'shape-fill-row'], c: [['원 간격', '#shape-ellipse-gap-num'], ['가림막', '#shape-fx-redact']] },
+  { no: '25', sel: '.shape-block[data-shape-type="ellipse"]', add: "window.addShapeBlock('ellipse')", p: 'shape', a: [...A_SHAPE, 'shape-fill-row', 'shape-ellipse-gap-num'], c: [['가림막', '#shape-fx-redact']] },
   { no: '26', sel: '.shape-block[data-shape-type="polygon"]', add: "window.addShapeBlock('polygon')", p: 'shape', a: [...A_SHAPE, 'shape-fill-row'], c: [] },
-  { no: '27', sel: '.shape-block[data-shape-type="star"]', add: "window.addShapeBlock('star')", p: 'shape', a: [...A_SHAPE, 'shape-fill-row'], c: [['별 간격', '#shape-star-gap-num'], ['별점', '#shape-star-fill-on', '#shape-star-fill-off']] },
+  { no: '27', sel: '.shape-block[data-shape-type="star"]', add: "window.addShapeBlock('star')", p: 'shape', a: [...A_SHAPE, 'shape-fill-row', 'shape-star-gap-num'], c: [['별점', '#shape-star-fill-on', '#shape-star-fill-off']] },
   { no: '23', sel: '.shape-block[data-shape-type="line"]', add: "window.addShapeBlock('line')", p: 'shape', a: A_SHAPE, c: [['Ends', '#shape-stroke-start', '#shape-stroke-end']] },
   { no: '24', sel: '.shape-block[data-shape-type="arrow"]', add: "window.addShapeBlock('arrow')", p: 'shape', a: A_SHAPE, c: [['끝점', '#shape-stroke-start', '#shape-stroke-end']] },
   { no: '33', sel: '.divider-block', add: 'window.addDividerBlock()', p: 'dvd', pad: 'dvd-padx-number', a: [...A_XY, 'dvd-width-number', 'dvd-length-number'], c: [] },
   { no: '34', sel: '.gap-block', add: 'window.addGapBlock()', p: 'gap', a: ['gap-w-number', 'gap-number', 'gap-ratio', '{p}-opacity'], c: [['높이 프리셋', '.gap-preset-btn[data-h]']] },
-  { no: '44', sel: '.laurel-block', add: 'window.addLaurelBlock()', p: 'lrl', a: [...A_XY, 'lrl-fullbleed-toggle', 'lrl-all-color-row'], c: [['All sizes', '#lrl-all-height-num'], ['그리드 피커', '#lrl-grid-picker'], ['All gaps', '#lrl-all-gap-num'], ['Cell gap', '#lrl-grid-col-gap-num', '#lrl-grid-row-gap-num'], ['All fills', '#lrl-all-fill']] },
+  { no: '44', sel: '.laurel-block', add: 'window.addLaurelBlock()', p: 'lrl', a: [...A_XY, 'lrl-fullbleed-toggle', 'lrl-all-color-row', 'lrl-all-gap-num'], c: [['All sizes', '#lrl-all-height-num'], ['그리드 피커', '#lrl-grid-picker'], ['Cell gap', '#lrl-grid-col-gap-num', '#lrl-grid-row-gap-num'], ['All fills', '#lrl-all-fill']] },
   { no: '45', sel: '.bridge-block', add: 'window.addBridgeBlock()', p: 'brg', a: A_XY, c: [['회전 슬라이드', '#brg-rot-slide']] },
   { no: '46', sel: '.radial-block', add: 'window.addRadialBlock()', p: 'rdl', pad: 'rdl-padx-number', a: [...A_XY, 'rdl-fullbleed-toggle', 'rdl-clip-toggle', 'rdl-typo-font-weight', 'rdl-typo-size-number', 'rdl-stroke-body'], c: [['점 크기·아이콘', '#rdl-dot', '#rdl-icon'], ['칸 크기', '#rdl-cell'], ['반지름', '#rdl-radius'], ['시작 각도', '#rdl-start'], ['끝 각도·중심·되돌리기', '#rdl-end', '#rdl-cx', '#rdl-angle-reset'], ['라벨 부위 글귀', '[data-sec="typography"] .prop-field-label'], ['점 색·칸 채움', '#rdl-dotcolor', '#rdl-cellfill'], ['가운데 배경·글자', '#rdl-center-bg', '#rdl-center-color'], ['라벨 색', '#rdl-labelcolor'], ['연결선 종류', '#rdl-line-select'], ['선 연장', '#rdl-lineext-number']] },
 ];
