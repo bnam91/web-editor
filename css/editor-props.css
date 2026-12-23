@@ -1561,5 +1561,5 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .prop-std .look .lb, .prop-std .toplab { color: var(--ui-text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .prop-std .look .slot { display: flex; align-items: center; min-width: 0; min-height: var(--ui-input-h); }
 .prop-std .look .slot > * { min-width: 0; width: 100%; }
-.prop-std .look .slot[data-std-empty] { visibility: hidden; }
+.prop-std .look .slot[data-std-empty]:not([data-std-dim]) { visibility: hidden; }
 .prop-std-rest { margin-top: var(--ui-row-gap); }
