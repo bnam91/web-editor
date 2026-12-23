@@ -83,7 +83,10 @@ const KNOWN = {
                                 `if (document.querySelector('.text-block.editing, .label-group-block.editing')) return false;` 한 줄.
                                 files 는 9 그대로(이미 명부에 있는 파일). 받침 = 아래 `js/editor.js` 칸 — Tab 갈래는 keydown 핸들러 첫 문장(B1) «뒤»라
                                 편집 중(contentEditable 초점)의 Tab(⌘ 없음)은 B1 이 먼저 막고, 함수 첫 줄이 activeElement 일반검사(INPUT·TEXTAREA·SELECT·캔버스 밖)다. */
-  sites: 48,   // +1 t13G-01(탑 261124) — editor.js _nativeClipSkip: 메뉴 «편집›복사/붙여넣기» 네이티브 사건 길도 ⌘C/⌘V keydown 과 같은 «글 고침 중이면 손 안 댐» 관문(같은 파일 · 같은 합집합)
+                             /* ★48 → 49 (261223 · imac-탑-f3 · 0916 44행 번호 1~8 · dfdea198a 위) — js/editor.js 의 «에셋 하나 고른 채 1~8» 갈래에
+                                `!document.querySelector('.text-block.editing') && !e.target.isContentEditable` 한 줄. files 는 9 그대로(이미 명부에 있는 파일 · 합집합 무변).
+                                받침 = 아래 `js/editor.js` 칸(같은 줄 isContentEditable 일반검사 · 핸들러 첫 문장 B1) ＋ DOM 시험 asset-a-object-numbers-44-f8 의 N1~N8 · Z6·Z8 · P6·P8 · T1~T5. */
+  sites: 49,   // +1 0916 44행(261223) — 에셋 번호 1~8 갈래 · +1 t13G-01(탑 261124) — editor.js _nativeClipSkip: 메뉴 «편집›복사/붙여넣기» 네이티브 사건 길도 ⌘C/⌘V keydown 과 같은 «글 고침 중이면 손 안 댐» 관문(같은 파일 · 같은 합집합)
   files: 9,
   union: ['asset', 'grid', 'icon-text', 'label-group', 'liner', 'modal', 'quote', 'text'],
 };
@@ -103,7 +106,10 @@ const KNOWN_GAPS = {
         + ' ⇒ 타입 이름이 빠져도 받는다.'
         + ' ★261115 추가(워커2) — Tab→글자 크기 `_tabToFontSize` 의 `.text-block.editing, .label-group-block.editing` 줄도 그 꼴이다:'
         + ' Tab 갈래가 핸들러 첫 문장(B1) 뒤라 편집 중(⌘ 없는 Tab)은 B1 이 먼저 막고, 함수 첫 줄이 activeElement 일반검사(입력칸·캔버스 밖이면 false)다'
-        + ' ⇒ 타입 이름이 빠져도 받는다.',
+        + ' ⇒ 타입 이름이 빠져도 받는다.'
+        + ' ★261223 추가(imac-탑-f3 · 0916 44행) — «에셋 하나 고른 채 1~8» 갈래의 `.text-block.editing` 줄도 그 꼴이다:'
+        + ' 같은 줄에 `!e.target.isContentEditable` 일반검사가 붙고, 숫자 키(⌘ 없음)는 핸들러 첫 문장(B1)이 편집 중에 먼저 막는다'
+        + ' ⇒ 타입 이름이 빠져도 받는다. 동작 받침 = DOM 시험 asset-a-object-numbers-44-f8 의 N1~N8 · Z6·Z8 · P6·P8 · T1~T5.',
     구분: '㉠', 까닭: 'B1 일반 관문(keydown 첫 문장)이 타입 명부보다 먼저 막는다 ⇒ 이름을 더해도 그 키들에 닿지 않는다 — B1 이 사는 동안 영구',
     근거: ['js/editor.js', 'if (document.activeElement?.isContentEditable && !e.metaKey && !e.ctrlKey) return;'],
   },
