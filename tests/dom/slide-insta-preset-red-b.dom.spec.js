@@ -8,7 +8,7 @@
  * I2 4:5 = 게시물 «사진»(칸 안 에셋) 비율 — 에셋 높이/폭 = 1.25(±1%) · 칸 전체는 4:5 아님(계정머리+사진+단추 줄+글 세로 꼴 · 탑-b 바로잡음 261223) · 칸 폭 꽉 채움 단언 0(원문 밖)
  * I3 칸마다(프레임 안): 계정머리 글(에셋 위) · 에셋(그림) · 새 그리드 로우(에셋 아래 · 칸 3 이상 = 하트·저장·특수기능 버튼) · 하트·저장 아이콘 이름
  * I4 넘김 = 슬라이드 블럭 GIF(탑-b 답 261223): 효과 = 보통 슬라이드 블럭이 이미 받는 효과 하나(이름 단언 0 · flow 포함) · GIF 판 = 칸 찍기(slidePrepare)가 칸마다 그림 · 그 판(slidePlan draw t 0→1)이 칸 1→2→3 게시물을 차례로 담음
- * I5 하트(또는 저장) 특수기능 켬(진짜 클릭: 아이콘 → 안 바뀌면 오른 패널의 하트/저장/특수기능 단추) → 앱 undo() 한 번 = 켜기 «전» 꼴(아이콘 이름·색 다 옛것) · redo() = 켠 꼴 다시(지디 261223 · 진짜 ⌘키 0 = 앱 함수)
+ * I5 하트(또는 저장) 특수기능 켬(진짜 손: 아이콘 고름(펼침 두 번 누름 → 클릭 파고듦) → 안 바뀌면 오른 패널 하트/특수기능 단추 → 아니면 아이콘 한 번 더) → 앱 undo() 한 번 = 켜기 «전» 꼴(아이콘 이름·색 다 옛것) · redo() = 켠 꼴 다시(지디 261223 · 진짜 ⌘키 0 = 앱 함수)
  * I6 프리셋 하트·저장 아이콘 고름 → 패널의 옛 «채움/선»(Material Symbols [data-ms-fill] 줄) 안 보임 = computed display none·visibility hidden·크기 0(hidden 속성만으론 판정 안 함) · 없음도 안 보임
  * I6K 지킴 — 같은 판 프리셋 아닌 보통 material 아이콘(addIconifyBlock 'material-symbols:favorite') 고름 → 그 줄 보임(바탕부터 초)
  * I7 프리셋 하트 아이콘 고름 → 패널 특수기능(하트/저장) 줄이 제 절(.prop-section)에 있고 그 절 제목 = «Instagram»
@@ -23,12 +23,26 @@ const SAVE_RE = /bookmark|save|저장|북마크/i;
 const RATIO = 5 / 4, RATIO_TOL = 0.01;   // 사진 4:5 = 높이/폭 1.25 · 1% = 정수 px 반올림 품(사진 수백 px 에서 1~3px)
 
 const FX_RE = /특수|special|heart|하트|좋아요/i;   // 오른 패널 켜기 단추 글 — 저장/save 뺌(템플릿 저장 등 남의 단추 오클릭 막음) · like 뺌(“likely” 같은 낱말 걸림)
-/* 진짜 마우스를 그 아이콘 가운데에 — 앞 클릭은 슬라이드 트랙이 받고(블럭 고름) 다음 클릭이 안으로 파고드는 앱 꼴이라 locator.click(받는 요소 = 그것이어야 함) 대신 자리 클릭(지혜맥 조각 1c: sld-track intercepts) */
-const clickAt = async (page, sel) => { const r = await page.locator(sel).boundingBox(); await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); };
+/* 진짜 마우스를 그 아이콘 가운데에 — 접힌 프레임 슬라이드는 칸이 포인터를 안 받아 트랙이 받음(지혜맥 1c) · 앱 꼴(SLIDE-CLICK-SELECT-DBL-UNFOLD-01) = 고른 슬라이드 위 두 번 누름 = 펼침 → 그 뒤 클릭이 칸 안으로
+   접힌 채 고른 슬라이드면 dblclick, 아니면 click · 누른 꼴을 trail 에 'dbl'·'click' 으로(사람 손 수 = dbl 2 + click 1) */
+const clickAt = async (page, sel, trail) => {
+  const r = await page.locator(sel).boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+  const folded = await page.evaluate((sel) => { const b = document.querySelector(sel)?.closest('.slide-block'); return !!b && b.classList.contains('selected') && !b.classList.contains('sld-unfold'); }, sel);
+  if (folded) { await page.mouse.dblclick(x, y); trail?.push('dbl'); } else { await page.mouse.click(x, y); trail?.push('click'); }
+};
+const hands = (trail) => trail.reduce((n, t) => n + (t === 'dbl' ? 2 : t === 'click' || t === 'panel-click' ? 1 : 0), 0);
 const raf2 = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 async function scene(page) {
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
+  /* 실앱 칸 찍기 = main.js 'capture-section-cdp'(네이티브) — 하네스 가짜는 null 을 줘 slidePrepare 가 «그림 읽기 실패»(지혜맥 1d) → youtube-thumb-export-size installCdpCapture 와 같은 손 */
+  const cdp = await page.context().newCDPSession(page);
+  await page.exposeFunction('__cdpShot', async ({ x = 0, y = 0, width, height, scale = 1 }) => {
+    const s = Number(scale); const clipScale = (s > 0 && s <= 4) ? s : 1;   // main.js 와 같은 막기
+    const r = await cdp.send('Page.captureScreenshot', { format: 'png', clip: { x: Math.round(x), y: Math.round(y), width: Math.ceil(width), height: Math.ceil(height), scale: clipScale }, captureBeyondViewport: true, fromSurface: true });
+    return r.data;
+  });
+  await page.evaluate(() => { const old = window.electronAPI; window.electronAPI = new Proxy({}, { get: (t, k) => (k === 'captureSectionCdp' ? (o) => window.__cdpShot(o) : old[k]) }); });
   await page.evaluate(async () => {
     window.applyZoom?.(100);
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
@@ -180,22 +194,17 @@ test('I5 하트(또는 저장) 특수기능 켬 → undo 한 번 = 켜기 전 �
   const S0 = await iconLook(page, id);
   expect(S0 && S0.length > 0, '[전제] 하트·저장 아이콘 있음').toBe(true);
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-  const trail = [];
-  for (let i = 0; i < 4 && same(await iconLook(page, id), S0); i++) {   // 앞 클릭 = 블럭·칸·그리드 고름일 수 있음 → 최대 4번 파고듦(슬라이드 > 칸 > 그리드 > 아이콘)
-    const hit = await page.evaluate(({ id, H }) => {
-      const re = new RegExp(H, 'i'), vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; };
-      document.querySelectorAll('[data-insta-icon]').forEach((e) => e.removeAttribute('data-insta-icon'));
-      const e = [...document.getElementById(id).querySelectorAll('*')].find((x) => vis(x) && re.test(['data-icon-name', 'data-layer-name', 'aria-label', 'title', 'alt'].map((a) => x.getAttribute(a) || '').join(' ')));
-      if (!e) return false; e.dataset.instaIcon = '1'; return true;
-    }, { id, H: HEART_RE.source + '|' + SAVE_RE.source });
-    trail.push('icon:' + hit);
-    if (!hit) break;
-    await clickAt(page, '[data-insta-icon="1"]'); await raf2(page);
-    if (!same(await iconLook(page, id), S0)) break;
+  const p = await pickIcon(page, id, HEART_RE.source + '|' + SAVE_RE.source);
+  expect(p.found && p.picked, `[전제] 하트(또는 저장) 아이콘 고름 ${JSON.stringify(p.trail)}`).toBe(true);
+  const trail = [...p.trail];
+  /* 켬 = 고른 아이콘 꼴이 바뀔 때까지: 이미 바뀌었으면 끝 · 아니면 오른 패널 하트/특수기능 단추 → 그래도 아니면 아이콘 한 번 더 */
+  if (same(await iconLook(page, id), S0)) {
     const btn = await visBtn(page, '#panel-right', FX_RE);
     trail.push('panel:' + JSON.stringify(btn));
-    if (btn && btn.select === undefined) { await page.click('#panel-right [data-insta-probe="1"]'); await raf2(page); }
+    if (btn && btn.select === undefined) { await page.click('#panel-right [data-insta-probe="1"]'); await raf2(page); trail.push('panel-click'); }
   }
+  if (same(await iconLook(page, id), S0)) { await clickAt(page, '[data-insta-icon="1"]', trail); await raf2(page); }
+  console.log(`#insta clicks I5 = 고름 ${p.clicks} · 켬까지 ${hands(trail)} (${trail.filter((t) => !t.startsWith('{')).join(' ')})`);
   const S1 = await iconLook(page, id);
   expect(same(S1, S0), `★특수기능 켬 = 아이콘 꼴 바뀜 ${JSON.stringify({ trail, S0 })}`).toBe(false);
   await page.evaluate(() => window.undo());
@@ -208,22 +217,22 @@ test('I5 하트(또는 저장) 특수기능 켬 → undo 한 번 = 켜기 전 �
 /* 진짜 클릭으로 프리셋 아이콘 고름 — 한 번 = 블럭·칸 고름일 수 있어 아이콘(또는 그 블럭)이 «가장 안쪽 고름» 될 때까지 최대 5번(슬라이드 > 칸 > 그리드 > 칸 > 아이콘) */
 async function pickIcon(page, id, src) {
   const trail = [];
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 6; i++) {   // 최대 6 걸음(펼침 dbl 1 + 칸 > 그리드 > 칸 > 아이콘 · 여유 1)
     const st = await page.evaluate(({ id, src }) => {
-      const re = new RegExp(src, 'i'), vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; };
+      const B = document.getElementById(id).getBoundingClientRect();   // 블럭 상자 안(트랙이 밀어 블럭 밖에 잘린 칸의 아이콘은 안 봄)
+      const re = new RegExp(src, 'i'), vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.top >= B.top - 1 && r.bottom <= B.bottom + 1 && r.left >= B.left - 1 && r.right <= B.right + 1 && r.bottom > 0 && r.top < innerHeight; };
       const nm = (x) => ['data-icon-name', 'data-layer-name', 'aria-label', 'title', 'alt'].map((a) => x.getAttribute(a) || '').join(' ');
       let e = document.querySelector('[data-insta-icon="1"]');
       if (!e || !vis(e)) { document.querySelectorAll('[data-insta-icon]').forEach((x) => x.removeAttribute('data-insta-icon')); e = [...document.getElementById(id).querySelectorAll('*')].find((x) => vis(x) && re.test(nm(x))); if (e) e.dataset.instaIcon = '1'; }
       if (!e) return { found: false };
       const sel = e.closest('.selected');
-      return { found: true, picked: !!sel && !sel.querySelector('.asset-block') && !sel.classList.contains('slide-block') };   // 가장 안쪽 = 사진·슬라이드 통째 아님
+      return { found: true, picked: !!sel && sel === (e.closest('.icon-block') || e) };   // 닿음 = 고른 것이 바로 그 아이콘(블럭·칸·그리드 줄 고름은 아직)
     }, { id, src });
-    trail.push(JSON.stringify(st));
-    if (!st.found || st.picked) return { ...st, trail };
-    await clickAt(page, '[data-insta-icon="1"]'); await raf2(page);
+    if (!st.found || st.picked) return { ...st, trail, clicks: hands(trail) };   // clicks = 아이콘에 닿기까지 사람 손 누름 수(두 번 누름 = 2 · 지디 판 거리 · 탑-b 261223)
+    await clickAt(page, '[data-insta-icon="1"]', trail); await raf2(page);
   }
-  const last = await page.evaluate(() => { const e = document.querySelector('[data-insta-icon="1"]'), sel = e && e.closest('.selected'); return !!sel && !sel.querySelector('.asset-block') && !sel.classList.contains('slide-block'); });
-  return { found: true, picked: last, trail };
+  const last = await page.evaluate(() => { const e = document.querySelector('[data-insta-icon="1"]'), sel = e && e.closest('.selected'); return !!sel && sel === (e.closest('.icon-block') || e); });
+  return { found: true, picked: last, trail, clicks: hands(trail) };
 }
 /* 보임 = 저와 조상 모두 display none·visibility hidden 아님 + 크기 > 0 (hidden 속성 하나로 판정 안 함) */
 const msFillRowShown = (page) => page.evaluate(() => {
@@ -238,6 +247,7 @@ test('I6 프리셋 하트·저장 아이콘 고름 → 옛 «채움/선» 줄 �
   for (const [nm, re] of [['heart', HEART_RE], ['save', SAVE_RE]]) {
     await page.evaluate(() => document.querySelectorAll('[data-insta-icon]').forEach((x) => x.removeAttribute('data-insta-icon')));
     const p = await pickIcon(page, id, re.source);
+    console.log(`#insta clicks I6 ${nm} = ${p.clicks}`);
     expect(p.found && p.picked, `[전제] ${nm} 아이콘 고름(진짜 클릭) ${p.trail.join(' → ')}`).toBe(true);
     const r = await msFillRowShown(page);
     expect(r.shown, `★${nm} 프리셋 아이콘인데 옛 채움/선 줄 보임 ${JSON.stringify(r)}`).toBe(false);
@@ -266,6 +276,7 @@ test('I7 프리셋 하트 아이콘 고름 → 특수기능(하트/저장) 줄 =
   const errs = await scene(page);
   const { id } = await makeInsta(page);
   const p = await pickIcon(page, id, HEART_RE.source);
+  console.log(`#insta clicks I7 heart = ${p.clicks}`);
   expect(p.found && p.picked, `[전제] 하트 아이콘 고름(진짜 클릭) ${p.trail.join(' → ')}`).toBe(true);
   const r = await page.evaluate((src) => {
     const re = new RegExp(src, 'i'), vis = (e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
