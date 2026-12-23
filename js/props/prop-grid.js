@@ -3703,6 +3703,7 @@ function _grdWireTypo(block, addr, host = null) {
   wireFontPicker({
     root: propPanel, p: 'grd-typo',
     getCurrent: () => H.line(addr)?.fontFamily || '',
+    getDefaultEl: () => block.querySelector(`[data-r="${addr.r}"][data-c="${addr.c}"][data-line="${addr.li}"]`) || block,   // [404] 값 '' = 그 줄 인라인 글꼴 없음
     onPick: (rawVal) => commit({ fontFamily: rawVal || undefined }),
   });
 

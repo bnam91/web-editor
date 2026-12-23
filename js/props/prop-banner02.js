@@ -414,6 +414,7 @@ export function showBanner02Properties(block, activeIdxArg) {
     // 글꼴·굵기·자간 — 표준 Typography 칸(B7) · 키·범위 옛 그대로
     const tp = `bn2-line-${idx}-typo`;   // 칩으로 안 연 줄은 칸이 없다 ⇒ 고르개는 있을 때만(위젯이 빈 칸에 걸면 던진다)
     if (propPanel.querySelector(`#${tp}-font-trigger`)) wireFontPicker({ root: propPanel, p: tp, getCurrent: () => window._bn2Lines.read(block)[idx]?.fontFamily || '',
+      getDefaultEl: () => block.querySelector('.bn2-text')?.children[idx] || block,   // [404] 값 '' = 그 줄 인라인 글꼴 없음
       onPick: (raw) => { mutLines(arr => { if (arr[idx]) arr[idx].fontFamily = raw; }); commit(); } });
     const wSel = propPanel.querySelector(`#${tp}-font-weight`);
     wSel?.addEventListener('change', () => {

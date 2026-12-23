@@ -84,10 +84,15 @@ export function wireFontPicker({ root, p, getCurrent, onPick, getDefaultEl }) { 
     { value: 'monospace',    label: 'Monospace',   group: 'system' },
   ];
 
+  /* [404] 값 '' 의 보이는 이름 한 곳 — 첫 줄 글 = 닫힌 칸 글 · getDefaultEl 안 넘김·못 잼 = 옛 «Default» */
+  const _defLabel = () => { const dn = getDefaultEl ? drawnDefaultFont(getDefaultEl()) : ''; return dn ? `${FONT_DEFAULT_LABEL} (${dn})` : FONT_DEFAULT_LABEL; };
+  /* 닫힌 칸 — 처음 그린 패널 HTML(골든 맞댐)은 블럭을 몰라 «Default» · 붙을 때 고쳐 씀 */
+  if (getDefaultEl && _fpNameEl && !(getCurrent() || '')) _fpNameEl.textContent = _defLabel();
+
   function _fpAllFonts() {
-    const dn = getDefaultEl ? drawnDefaultFont(getDefaultEl()) : '';
+    const dl = _defLabel();
     return [
-      ...(dn ? _FP_STATIC.map((f) => (f.value === '' ? { ...f, label: `${FONT_DEFAULT_LABEL} (${dn})` } : f)) : _FP_STATIC),
+      ...(dl !== FONT_DEFAULT_LABEL ? _FP_STATIC.map((f) => (f.value === '' ? { ...f, label: dl } : f)) : _FP_STATIC),
       ..._systemFontsList.map(fam => ({ value: fontChain(fam), label: fam, group: 'installed' })),
     ];
   }
@@ -212,7 +217,7 @@ export function wireFontPicker({ root, p, getCurrent, onPick, getDefaultEl }) { 
       onPick(rawVal);
       _pushRecentFont(rawVal);
       window.pushHistory?.();   // push-after(0.9.14 97행) — onPick 이 기록을 안 하는 배선(txt)도 이 한 번으로 칸을 갖는다
-      _fpNameEl.textContent = rawVal ? _fontDisplayName(rawVal) : FONT_DEFAULT_LABEL;
+      _fpNameEl.textContent = rawVal ? _fontDisplayName(rawVal) : _defLabel();
       _fpClose();
     }
   });
