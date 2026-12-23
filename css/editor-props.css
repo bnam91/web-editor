@@ -1564,9 +1564,11 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .prop-std [data-rid="cvar"] .look { margin-right: calc(-1 * var(--ui-opt-col-w)); }
 .prop-std [data-rid="cvar"] .look > div { grid-column: 1 / -1 !important; }   /* asm 인라인 1 / 7(끝 칸 비움)을 넘어 끝 칸까지 */   /* VAR 칩 줄 = 끝 칼럼까지 전폭 한 줄(8910 section-fill cvar · 옛 절 몸 직속 .cv-chips 규칙과 같은 -칼럼 · W4 P14) */
 .prop-std .cv-chips { flex-wrap: nowrap; }
-.prop-std .cv-chips-label { font-size: 0; margin: 0; letter-spacing: 0; }   /* 표준 칩 줄 = VAR 라벨 없음(8910) · 막힘 까닭은 줄 title */
+.prop-std .cv-chips-label { visibility: hidden; width: 0; margin: 0; overflow: hidden; }   /* 줄 높이 안에 남김(0 높이 상자면 칩과 안 겹쳐 «두 줄»로 잼 · W4 P14) */   /* 표준 칩 줄 = VAR 라벨 없음(8910) · 막힘 까닭은 줄 title */
 .prop-section[data-std-doc]:last-child { padding-bottom: var(--ui-sec-body-pb); }   /* 끝 절(Templates 등)도 다른 절과 같은 절 끝(8910 = 끝 절 따로 없음 · 옛 :last-child space-2 · W4 B1) */
 .prop-std .look .slot { display: flex; align-items: center; min-width: 0; min-height: var(--ui-input-h); }
 .prop-std .look .slot > * { min-width: 0; width: 100%; }
 .prop-std .look .slot[data-std-empty]:not([data-std-dim]) { visibility: hidden; }
 .prop-std-rest { margin-top: var(--ui-row-gap); }
+.prop-std-rest:not(:has(> :not([hidden]))) { margin-top: 0; }   /* 숨은 노드만 든 rest = 절 끝에 줄 틈 6 을 더함(Templates 끝 22 = 16 + 6 · W4 B1) */
+.prop-std .toplab { grid-column: 1 / 7; }   /* 줄 위 라벨 = 6 칸 전폭(8910 catalog.css .cat-asm .toplab 1 / 7 · «Dimensions» 178/178 안 잘림) · 짧은 라벨은 asm 인라인 1 / span 2 그대로 */
