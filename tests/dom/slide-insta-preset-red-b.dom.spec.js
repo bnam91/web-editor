@@ -18,9 +18,11 @@
  * P10 (현빈 QA ②) 게시물 안 구성(머리·사진·단추·글)이 카드(칸) 높이를 꽉 맞춤 — 내용 합 = 카드 높이 ±1 · 넘침 0(어느 자손도 칸 아래로 안 나감 · scrollHeight ≤ 높이) · 빈칸 0
  * 이름 표(현빈 QA 261223): P2 4:5(×1.25) → 정사각 · P5 420×525 → 420×420 · 새 P9·P10 · 블럭 높이 = 게시물 + 점 띠(P3 식)는 그대로(744 숫자 단언 0)
  * P6 ⑤ 옛 보통 슬라이드 A 무변 · B 의 글 든 칸 = 그 글 그대로 · 게시물 0 · freeform 그대로 · B 의 빈 칸에만 게시물
- * P8 (지디 판 덧 261223 · 지시 바뀜 QA3) 인스타 카드(첫 칸 게시물) = 섹션 가로 가운데(±1) · 프리셋 안 건 보통 슬라이드 = 옛 자리·폭 그대로
+ * P8a~P8d (현빈 답 261223 «가운데 · 왼쪽 캐러셀 둘 다 · 우측 패널에서 고름» — 옛 P8 «첫 칸 게시물 가운데» 갈음 · 이름 표) P8a 가운데 고름 = 둘째 카드 가운데 · P8b 왼쪽 고름 = 첫 카드 왼끝 = 블럭 왼끝 · 보통 슬라이드 무변 · P8c 저장→다시 열기 · P8d 내보내기 PNG 꼴 = 캔버스
+ *   (옛 P8 줄:) 인스타 카드(첫 칸 게시물) = 섹션 가로 가운데(±1) · 프리셋 안 건 보통 슬라이드 = 옛 자리·폭 그대로
  * P11~P14 현빈 QA5(바탕 53466bb3d · «늘었다»만 · 견줄 앞 값 = 그 판 실측): P11 ① 카드 간격 > 16 · P12 ③ 캡션 블럭 + 두 줄 넣어도 카드 = 내용 합 ±1 · 사진 420×420 · P13 ④ 카드 안 위·아래 여백 > 10·0 · P14 ⑤ Liked 켬 = 하트 칠 = --ui-ig-like · 끔 = 옛 꼴 · (② 날짜 = 실측만 · 빨 0)
  * P15 (현빈 QA · 지디 값 30) 카드 아래끝 ↔ 점 인디케이터 위끝 = 30 ±1(바탕 bdd53aab0 = 8)
+ * P16 (지디 판 ⓒ) 슬라이드 고름 = 우측 패널 «Instagram» 절 Liked·Saved 표준 체크 · 켬 = 하트 색(--ui-ig-like)·저장 채움 · 끔 = 옛 꼴 · 저장→다시 열기
  * P7K 지킴 — 프리셋 안 넣은 칸 = freeform: 갈래 ㉮ 인스타 아닌 프리셋 있으면 그것 넣은 칸 · ㉯ 늘 = 인스타 넣은 뒤 앞·뒤 보통 슬라이드 칸 (갈래는 #insta P7K 줄에)
  * I3 칸마다(프레임 안): 계정머리 글(에셋 위) · 에셋(그림) · 새 그리드 로우(에셋 아래 · 칸 3 이상 = 하트·저장·특수기능 버튼) · 하트·저장 아이콘 이름
  * I4 넘김 = 슬라이드 블럭 GIF(탑-b 답 261223 · 지디 판 ② 조임): 프리셋 넣으면 효과 = slide-swipe · 보통 슬라이드 블럭이 이미 받는 효과 · GIF 판 = 칸 찍기(slidePrepare)가 칸마다 그림 · 그 판(slidePlan draw t 0→1)이 칸 1→2→3 게시물을 차례로 담음
@@ -524,21 +526,84 @@ test('P7K 지킴 — 보통 슬라이드 칸 · 인스타 아닌 프리셋(하�
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-/* P8 지디 판 덧 261223 원문 «블럭 가운데 = 인스타 프리셋 걸 때만 섹션 안 가운데»: 프리셋 뒤 블럭 rect 가로 가운데 = 섹션 가로 가운데(±1) · 프리셋 안 건 보통 슬라이드 = 옛 자리·폭 그대로 */
-test('P8 인스타 카드(첫 칸 게시물) = 섹션 가로 가운데(±1) · 프리셋 안 건 보통 슬라이드 = 옛 자리 그대로', async ({ page }) => {
+/* P8a~P8d 현빈 답(지디 원문 261223) «가운데 · 왼쪽 캐러셀 둘 다 넣고 우측 패널에서 고름» — 옛 P8(첫 칸 게시물 가운데 단언)은 이 넷으로 갈음(이름 표)
+ *   고르는 칸 = 우측 패널에서 글이 /center|가운데/ · /left|왼쪽/ 인 고를 거리(select option 또는 단추) — 이름 박지 않음
+ *   가운데 = 지금 꼴(53466bb3d): 둘째 카드(칸 1) 가운데 = 섹션 가운데 · 왼쪽 = 첫 카드 왼끝 = 블럭(트랙) 왼끝 */
+async function pickCarousel(page, id, mode) {
+  await selectSlide(page, id);
+  const re = mode === 'left' ? 'left|왼쪽' : 'center|centre|가운데';
+  for (const t of ['design', 'component']) {
+    const tab = page.locator(`#panel-right .prop-panel-tabs [data-rp-tab="${t}"]`); if (await tab.count()) { await tab.click(); await raf2(page); }
+    const got = await page.evaluate((src) => {
+      const re = new RegExp(`^\\s*(${src})`, 'i'), vis = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
+      for (const sel of document.querySelectorAll('#panel-right select')) { if (!vis(sel)) continue; const opts = [...sel.options]; if (opts.some((o) => /center|가운데/i.test(o.textContent)) && opts.some((o) => /left|왼쪽/i.test(o.textContent))) { const o = opts.find((x) => re.test(x.textContent.trim())); if (o) { sel.dataset.instaCarousel = 'sel'; return { kind: 'select', v: o.value }; } } }
+      for (const b of document.querySelectorAll('#panel-right button, #panel-right [role="radio"]')) { if (!vis(b)) continue; const t = ((b.textContent || '') + ' ' + (b.title || '') + ' ' + (b.getAttribute('aria-label') || '')).trim(); if (re.test(t) && /carousel|캐러셀|슬라이드|정렬|align|layout/i.test((b.closest('.prop-row, .prop-section')?.textContent || ''))) { b.dataset.instaCarousel = 'btn'; return { kind: 'btn' }; } }
+      return null;
+    }, re);
+    if (got) { if (got.kind === 'select') await page.locator('[data-insta-carousel="sel"]').selectOption(got.v); else await page.click('[data-insta-carousel="btn"]'); await raf2(page); await settle(page, id); return true; }
+  }
+  return false;
+}
+const cardsRel = (page, id) => page.evaluate((id) => { const b = document.getElementById(id), sec = b.closest('.section-block'), R = (e) => e.getBoundingClientRect(), sl = R(sec).left, tl = R(b.querySelector(':scope > .sld-track')).left;
+  return { secCx: Math.round(R(sec).width / 2 * 10) / 10, trackL: Math.round((R(b).left - sl) * 10) / 10, cards: [...b.querySelectorAll(':scope > .sld-track > .sld-cell')].map((c) => { const post = [...c.children].find((k) => k.querySelector('.asset-block')) || c; const r = R(post); return { l: Math.round((r.left - sl) * 10) / 10, cx: Math.round((r.left + r.width / 2 - sl) * 10) / 10, w: Math.round(r.width) }; }) }; }, id);
+test('P8a 우측 패널 «가운데» 캐러셀 고름 = 둘째 카드 가운데 = 섹션 가운데(±1)', async ({ page }) => {
   const errs = await scene(page);
-  const rect = (id) => page.evaluate((id) => { const e = document.getElementById(id); if (!e) return null; const r = e.getBoundingClientRect(); return { l: Math.round(r.left * 10) / 10, w: Math.round(r.width * 10) / 10, cx: Math.round((r.left + r.width / 2) * 10) / 10 }; }, id);
-  const a = await addPlainSlide(page);
-  await settle(page, a); const A0 = await rect(a);
-  const { id } = await makeInsta(page); await raf2(page);
-  await settle(page, a); await settle(page, id);
-  const B = await rect(id), A1 = await rect(a);
-  /* 지시 바뀜(지디 원문 QA3 · 탑-b 261223): 가운데 = 카드(첫 칸의 게시물)가 섹션 가운데 — 블럭은 섹션 패딩까지 꽉(P9) */
-  const card = await page.evaluate((id) => { const c = document.querySelector(`#${id} > .sld-track > .sld-cell`); const post = c && [...c.children].find((k) => k.querySelector('.asset-block')); if (!post) return null; const r = post.getBoundingClientRect(); return { l: Math.round(r.left * 10) / 10, w: Math.round(r.width * 10) / 10, cx: Math.round((r.left + r.width / 2) * 10) / 10 }; }, id);
-  const secCx = await page.evaluate((id) => { const r = document.getElementById(id).closest('.section-block').getBoundingClientRect(); return Math.round((r.left + r.width / 2) * 10) / 10; }, id);
-  console.log('#insta P8', JSON.stringify({ A0, A1, B, card, secCx }));
-  expect({ centered: !!card && Math.abs(card.cx - secCx) <= 1, plainSame: !!A0 && !!A1 && near(A0.l, A1.l) && near(A0.w, A1.w) },
-    `★가운데 ${JSON.stringify({ card, B, secCx, A0, A1 })}`).toEqual({ centered: true, plainSame: true });
+  const { id } = await makeInsta(page); await raf2(page); await settle(page, id);
+  expect(await pickCarousel(page, id, 'center'), '★우측 패널에 «가운데» 캐러셀 고를 거리 없음').toBe(true);
+  const g = await cardsRel(page, id); console.log('#insta P8a', JSON.stringify(g));
+  expect(g.cards.length >= 2 && Math.abs(g.cards[1].cx - g.secCx) <= 1, `★가운데 꼴 ${JSON.stringify(g)}`).toBe(true);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+test('P8b 우측 패널 «왼쪽» 캐러셀 고름 = 첫 카드 왼끝 = 블럭 왼끝(±1) · 프리셋 안 건 보통 슬라이드 무변', async ({ page }) => {
+  const errs = await scene(page);
+  const a = await addPlainSlide(page); await settle(page, a);
+  const A0 = await page.evaluate((a) => { const e = document.getElementById(a); return [e.offsetLeft, e.offsetWidth]; }, a);
+  const { id } = await makeInsta(page); await raf2(page); await settle(page, id);
+  expect(await pickCarousel(page, id, 'left'), '★우측 패널에 «왼쪽» 캐러셀 고를 거리 없음').toBe(true);
+  const g = await cardsRel(page, id); console.log('#insta P8b', JSON.stringify(g));
+  await settle(page, a);
+  const A1 = await page.evaluate((a) => { const e = document.getElementById(a); return [e.offsetLeft, e.offsetWidth]; }, a);
+  expect({ left: g.cards.length > 0 && Math.abs(g.cards[0].l - g.trackL) <= 1, plain: JSON.stringify(A0) === JSON.stringify(A1) }, `★왼쪽 꼴 ${JSON.stringify({ g, A0, A1 })}`).toEqual({ left: true, plain: true });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+test('P8c 고른 캐러셀 꼴(왼쪽) = 저장 → 다시 열기 뒤 그대로', async ({ page }) => {
+  const errs = await scene(page);
+  const { id } = await makeInsta(page); await raf2(page); await settle(page, id);
+  expect(await pickCarousel(page, id, 'left'), '★우측 패널에 «왼쪽» 캐러셀 고를 거리 없음').toBe(true);
+  const g0 = await cardsRel(page, id);
+  await page.evaluate(async () => { const d = JSON.parse(window.serializeProject()); document.getElementById('canvas').innerHTML = ''; await window.applyProjectData(d); window.clearHistory?.(); });
+  await expect.poll(() => page.evaluate((id) => !!document.getElementById(id), id), { message: '[전제] 다시 연 문서에 그 블럭' }).toBe(true);
+  await settle(page, id);
+  const g1 = await cardsRel(page, id); console.log('#insta P8c', JSON.stringify({ g0, g1 }));
+  expect(g1.cards.map((c) => c.l), '★다시 연 뒤 카드 자리').toEqual(g0.cards.map((c) => c.l));
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+test('P8d 내보내기 PNG 꼴 = 캔버스 꼴(가운데·왼쪽 둘 다 · 보이는 카드 왼끝 ±2)', async ({ page }) => {
+  const errs = await scene(page);
+  const { id } = await makeInsta(page); await raf2(page); await settle(page, id);
+  await page.evaluate((id) => { document.getElementById(id).closest('.section-block').style.background = 'rgb(30, 30, 30)'; }, id);   // [전제] 섹션을 어둡게 = 흰 카드 가장자리를 PNG 에서 찾기 쉽게
+  const out = {};
+  for (const mode of ['center', 'left']) {
+    expect(await pickCarousel(page, id, mode), `★우측 패널에 «${mode}» 캐러셀 고를 거리 없음`).toBe(true);
+    await page.evaluate(() => window.deselectAll?.()); await raf2(page);
+    const g = await cardsRel(page, id);
+    const png = await page.evaluate(async (id) => {
+      const b = document.getElementById(id), sec = b.closest('.section-block'), R = (e) => e.getBoundingClientRect();
+      const c = b.querySelector(':scope > .sld-track > .sld-cell'), head = [...c.querySelectorAll('.text-block')][0] || c;
+      const yRel = (R(head).top + R(head).height * 0.2 - R(sec).top) / R(sec).height;
+      const url = await window.exportSection(sec, 'png', 860, { returnDataUrl: true });
+      const img = new Image(); await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = typeof url === 'string' ? url : url?.dataUrl; });
+      const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; const x = cv.getContext('2d'); x.drawImage(img, 0, 0);
+      const y = Math.round(yRel * (img.height - 1)), d = x.getImageData(0, y, img.width, 1).data, k = img.width / R(sec).width;
+      const starts = []; let inW = false; for (let i = 0; i < img.width; i++) { const w = d[i * 4] > 200 && d[i * 4 + 1] > 200 && d[i * 4 + 2] > 200; if (w && !inW) starts.push(Math.round(i / k * 10) / 10); inW = w; }
+      return { w: img.width, k, y, starts: starts.slice(0, 4) };
+    }, id);
+    const want = g.cards.map((c) => Math.max(0, c.l)).filter((v) => v < g.secCx * 2).slice(0, 2);
+    out[mode] = { want, got: png.starts.slice(0, want.length), png };
+  }
+  console.log('#insta P8d', JSON.stringify(out));
+  const ok = (m) => out[m].want.length > 0 && out[m].want.every((v, i) => out[m].got[i] !== undefined && Math.abs(out[m].got[i] - v) <= 2);
+  expect({ center: ok('center'), left: ok('left') }, `★PNG ≠ 캔버스 ${JSON.stringify(out)}`).toEqual({ center: true, left: true });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -690,5 +755,48 @@ test('P15 카드 아래끝 ↔ 점 인디케이터 위끝 = 30(±1)', async ({ p
   console.log('#insta P15', JSON.stringify(g));
   expect(g.post && g.dots > 0, `[전제] 카드·점 있음 ${JSON.stringify(g)}`).toBe(true);
   expect(Math.abs(g.gap - DOT_GAP) <= 1, `★카드↔점 갭 ${g.gap} ≠ ${DOT_GAP}(±1)`).toBe(true);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+/* P16 지디 판 ⓒ(현빈 «하트 켜고 끄기가 우측 패널에 안 보임») — 슬라이드(블럭) 고르면 우측 패널에 «Instagram» 절 · 표준 체크 Liked·Saved(아이콘 따로 안 고름)
+ *   켬 → 하트 칠 = --ui-ig-like · 저장 아이콘 채움(이름 outline → 채운 이름) · 끔 → 옛 꼴 · 저장 → 다시 열기 그대로 */
+const igChecks = (page) => page.evaluate(() => {
+  const vis = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
+  const sec = [...document.querySelectorAll('#panel-right .prop-section')].find((x) => vis(x) && /^\s*instagram/i.test((x.querySelector('.prop-section-title, .prop-section-header, h4')?.textContent || '')));
+  if (!sec) return null;
+  const out = {};
+  for (const [k, re] of [['liked', /liked/i], ['saved', /saved/i]]) {
+    const lab = [...sec.querySelectorAll('label, .prop-row')].find((l) => vis(l) && re.test(l.textContent || ''));
+    const i = lab && (lab.querySelector('input[type="checkbox"]') || (lab.htmlFor && document.getElementById(lab.htmlFor)));
+    if (i && vis(i)) { i.dataset.igChk = k; out[k] = i.checked; }
+  }
+  return out;
+});
+const igIcons = (page, id) => page.evaluate((id) => { const c = document.querySelector(`#${id} > .sld-track > .sld-cell`); return [...c.querySelectorAll('[data-icon-name]')].filter((e) => /favorite|heart|bookmark/i.test(e.getAttribute('data-icon-name'))).map((e) => [e.getAttribute('data-icon-name'), getComputedStyle(e).color]); }, id);
+test('P16 슬라이드 고름 = 우측 패널 «Instagram» 절 Liked·Saved 표준 체크 · 켬 = 하트 색·저장 채움 · 끔 = 옛 꼴 · 저장→다시 열기', async ({ page }) => {
+  const errs = await scene(page);
+  const { id } = await makeInsta(page); await raf2(page); await settle(page, id);
+  const I0 = await igIcons(page, id);
+  await selectSlide(page, id);
+  let ch = null;
+  for (const t of ['design', 'component']) { const tab = page.locator(`#panel-right .prop-panel-tabs [data-rp-tab="${t}"]`); if (await tab.count()) { await tab.click(); await raf2(page); } ch = await igChecks(page); if (ch && 'liked' in ch && 'saved' in ch) break; }
+  expect(ch, '★슬라이드 고름 = 우측 패널 «Instagram» 절 없음').not.toBeNull();
+  expect({ liked: 'liked' in ch, saved: 'saved' in ch }, `★Instagram 절 체크 ${JSON.stringify(ch)}`).toEqual({ liked: true, saved: true });
+  const tok = await page.evaluate(() => { const v = getComputedStyle(document.documentElement).getPropertyValue('--ui-ig-like').trim(); const e = document.createElement('span'); e.style.color = v; document.body.appendChild(e); const c = getComputedStyle(e).color; e.remove(); return c; });
+  await page.click('[data-ig-chk="liked"]'); await raf2(page); await igChecks(page);
+  await page.click('[data-ig-chk="saved"]'); await raf2(page);
+  const I1 = await igIcons(page, id);
+  const heartOn = I1.some(([n, c]) => /favorite|heart/i.test(n) && !/outline|border/i.test(n) && c === tok);
+  const saveOn = I1.some(([n]) => /bookmark/i.test(n) && !/outline|border/i.test(n));
+  await page.evaluate(async () => { const d = JSON.parse(window.serializeProject()); document.getElementById('canvas').innerHTML = ''; await window.applyProjectData(d); window.clearHistory?.(); });
+  await expect.poll(() => page.evaluate((id) => !!document.getElementById(id), id), { message: '[전제] 다시 연 문서에 그 블럭' }).toBe(true);
+  const I2 = await igIcons(page, id);
+  await selectSlide(page, id);
+  for (const t of ['design', 'component']) { const tab = page.locator(`#panel-right .prop-panel-tabs [data-rp-tab="${t}"]`); if (await tab.count()) { await tab.click(); await raf2(page); } ch = await igChecks(page); if (ch && 'liked' in ch) break; }
+  await page.click('[data-ig-chk="liked"]'); await raf2(page); await igChecks(page);
+  await page.click('[data-ig-chk="saved"]'); await raf2(page);
+  const I3 = await igIcons(page, id);
+  console.log('#insta P16', JSON.stringify({ I0, I1, I2, I3, tok }));
+  expect({ heartOn, saveOn, reopen: JSON.stringify(I2) === JSON.stringify(I1), off: JSON.stringify(I3) === JSON.stringify(I0) }, '★하트·저장 켜고 끄기').toEqual({ heartOn: true, saveOn: true, reopen: true, off: true });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
