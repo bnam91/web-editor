@@ -189,11 +189,15 @@ const _pickedCell = (block) => slideCells(block).find((c) => c.classList.contain
 const _fixedX = (block) => { const v = Math.round(+block.dataset.scrollX); return Number.isFinite(v) ? v : 0; };   // 음수 = 왼쪽으로 민 자리(가운데 꼴 · 탑-b 261223 ②)
 /* ② 왼쪽 스크롤(지디·탑-b 261223) — 막대 min = 첫 칸이 창 왼끝 밖에 걸린 만큼(음수 · 가운데 꼴 첫 장면 −232 등) · 기본·단일 꼴은 첫 칸 왼끝 = 0 이라 min 0 = 옛 그대로.
    _shift0 = 밀기 0 일 때 트랙이 놓인 px(가운데 꼴 translate) — 지금 그려진 첫 칸 자리 + 지금 민 값 − offsetLeft. */
+/* 인스타 왼쪽 꼴 첫 카드 32 안(현빈 확정 · 지디 판 ① (라) · 탑-b 261224) — 칸 안 [data-ig-btn](인스타 프리셋 표지 · 280bed60c 부터 저장 · 사람 손 못 바꿈) + Left carousel(mode row) + Exclude padding(data-full-bleed) 켬일 때만 · 새 키 0
+   = 첫 장면 트랙 translateX(+32)(밀기 시작 자리) · 막대 max 에 +32(끝까지 밀면 마지막 카드 오른끝 = 블럭 오른끝) · GIF 위상 +32 · Figma 누적합 +32 · 그 밖 옛 슬라이드 그림 무변 */
+export const SLIDE_IG_START_PAD = 32;
+export const slideIgPad = (block, layout = readSlideState(block).layout) => (layout.mode === 'row' && block?.dataset.fullBleed === 'true' && block.dataset.cellMode === 'frame' && block.querySelector(':scope > .sld-track > .sld-cell [data-ig-btn]') ? SLIDE_IG_START_PAD : 0);
 const _shift0 = (block) => { const f = block.querySelector(':scope > .sld-track')?.firstElementChild; if (!f) return 0; const z = (window.currentZoom || 40) / 100; return (f.getBoundingClientRect().left - block.getBoundingClientRect().left) / z - block.clientLeft + (_fixedX(block) || _hsX(block)) - f.offsetLeft; };
 const _scrollMin = (block) => Math.min(0, Math.round(_shift0(block)));
 const _scrollMax = (block) => { const t = block.querySelector(':scope > .sld-track'); if (!t) return 0; const last = t.lastElementChild; if (!last) return 0;
   /* 가운데 꼴(지디 판 ② · 현빈 «손잡이 가운데») = 진짜 끝(마지막 카드 오른끝 = 블럭 오른끝 · 첫 장면 밀림 _shift0 셈) → 첫 장면 손잡이 = 가운데 카드 자리 · 기본·단일 꼴 = 옛 식 그대로 */
-  const sh = readSlideState(block).layout.mode === 'center' ? _shift0(block) : 0;
+  const L0 = readSlideState(block).layout, sh = L0.mode === 'center' || slideIgPad(block, L0) ? _shift0(block) : 0;   // 인스타 왼쪽 꼴 = +32(첫 장면 밀림)
   return Math.max(0, Math.round(last.offsetLeft + last.offsetWidth + sh - block.clientWidth)); };
 /** 임시 밀기(_sldX · 저장 0) 를 0 으로 — 꼴 바꿀 때(샤샤 REVIEW 덧 261224 ② · 꼴마다 0 자리가 달라 옛 임시 값이 .sld-hs translate 로 더 얹힘). */
 export function resetSlideHScroll(block) { if (!block) return; _setHScroll(block, 0); if (_sldS?.block === block) _sldS.el.value = String(_fixedX(block)); }   // 막대 손잡이도 바로(다음 다시 그리기 전 옛 자리에 남지 않게)
@@ -220,13 +224,13 @@ function _syncHScrollDots(block) {
   if (x === 0 || !dots || dots.dataset.shape === 'bar') return;   // 진행바 = 위 _renderDots shortcut(임시 밀기 중 채움 안 따라감)
   let k = 0;
   const cells = [...(block.querySelector(':scope > .sld-track')?.children || [])];
-  const sh = Math.round(_shift0(block));
+  const sh = Math.round(_shift0(block)), center = readSlideState(block).layout.mode === 'center';   // sh = 첫 장면 밀림(가운데 꼴 · 인스타 왼쪽 꼴 +32 · 그 밖 0)
   /* ② 가운데 꼴(첫 장면이 밀려 있음 · sh ≠ 0) = 창 가운데에 가장 가까운 칸 · 기본 꼴(sh 0) = 옛 규칙 «왼끝 ≤ 창 왼끝» 그대로 */
-  if (sh) { const mid = block.clientWidth / 2; let best = Infinity; cells.forEach((c, i) => { const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 + sh - x - mid); if (d < best) { best = d; k = i; } }); }
-  else cells.forEach((c, i) => { if (c.offsetLeft <= x + 1) k = i; });
+  if (center) { const mid = block.clientWidth / 2; let best = Infinity; cells.forEach((c, i) => { const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 + sh - x - mid); if (d < best) { best = d; k = i; } }); }
+  else cells.forEach((c, i) => { if (c.offsetLeft + sh <= x + 1) k = i; });   // 기본 꼴(sh 0) = 옛 규칙 그대로 · 인스타 왼쪽 꼴 = 밀림만큼
   /* 끝까지 밀었으면(막대 max = _scrollMax) 마지막 칸이 다 보인다 — 그 칸 왼끝은 창 왼끝보다 오른쪽이라 위 «왼끝 ≤ 창 왼끝» 규칙으로는 영영 못 고른다
      (dev 9a724fb78 실앱 채점: 끝 605 에서도 활성 점 2 · 셋째 칸 다 보임). ⇒ 끝 = 마지막 칸. */
-  if (!sh && cells.length && x >= _scrollMax(block) - 1) k = cells.length - 1;
+  if (!center && cells.length && x >= _scrollMax(block) - 1) k = cells.length - 1;
   dots.children[k]?.classList.add('sld-dot-hs-on');
 }
 let _sldS = null;
@@ -472,7 +476,7 @@ function _renderFrameCells(block, layout, vert, inPlace = false, center = false,
   track.style.cssText = lanes ? _laneTrackCss(vert, layout, lanes) : `display:flex;${vert ? 'flex-direction:column;' : ''}gap:${Math.max(0, g)}px;width:100%;${_trackBox(pos, layout)}${wipe ? 'position:relative;' : ''}`;   // ③ 여러 줄 = 격자
   _renderDots(block, slideCells(block).length, pos, center && slideCells(block).length > 1 ? 1 : 0);
   if (center) { const sh = centerTrackShift(slideCells(block).map((c) => normCardW(c.dataset.w) ?? layout.cardW), layout.gap), fx0 = layout.mode === 'center' && !slideCentered(readSlideState(block).fx) ? _fixedX(block) : 0; track.style.transform = `translateX(${fx0 ? `calc(${sh} - ${fx0}px)` : sh})`; }   // ② 고정 0 = 옛 바이트   // 가운데 캐러셀 첫 장면(스타일만)
-  else if (!inPlace && !wipe && !vert && !lanes && _fixedX(block)) track.style.transform = `translateX(${-_fixedX(block)}px)`;   // SLIDE-TEMP-HSCROLL-FIX-EXPORT-01 «스크롤 고정» 자리
+  else if (!inPlace && !wipe && !vert && !lanes && (_fixedX(block) || slideIgPad(block, layout))) track.style.transform = `translateX(${slideIgPad(block, layout) - _fixedX(block)}px)`;   // 인스타 왼쪽 꼴 +32(그 밖 0 = 옛 바이트)   // SLIDE-TEMP-HSCROLL-FIX-EXPORT-01 «스크롤 고정» 자리
   slideCells(block).forEach((c, i) => {
     c.dataset.idx = String(i);
     const w = inPlace ? 100 : (normCardW(c.dataset.w) ?? layout.cardW);   // 제자리 효과 = 칸이 블럭 꽉(칸별 폭은 그 효과 동안 안 씀 · 값은 그대로)
@@ -691,8 +695,8 @@ export function slidePlan(block, anim, fxOverride) {
         if (pos) drawDots(ctx, W, H, geom.n, cs.active, pos, k, _dotOpt(st.layout));
         return;
       }
-      const s = slideOffset(fx, geom, A, t);
-      const ghosts = trailGhosts(fx, geom, A, t, sec);   // 스와이프 잔상 — 넘기는 동안만 · 세기 = A.trail(83 · 패널 «잔상 세기»)
+      const igp = axis === 'x' && frame ? slideIgPad(block, st.layout) : 0, _s = slideOffset(fx, geom, A, t), s = _s - (A.dir === 'right' ? -igp : igp);   // 인스타 왼쪽 꼴 = 위상 +32(첫 장면과 같은 자리 · 그 밖 0 = 옛 그대로)
+      const ghosts = trailGhosts(fx, geom, A, t, sec).map(([sj, a]) => [sj - (_s - s), a]);   // 잔상도 같은 위상(인스타 왼쪽 꼴 · 그 밖 _s = s)   // 스와이프 잔상 — 넘기는 동안만 · 세기 = A.trail(83 · 패널 «잔상 세기»)
       const paint = (H2) => {   // 잔상(옅게) 먼저 → 지금 자리
         for (const [sj, a] of ghosts) { ctx.save(); ctx.globalAlpha = a; drawSlides(ctx, W, H2, block._sldImgs?.imgs || [], geom, sj, A.dir, k, undefined, axis); ctx.restore(); }
         drawSlides(ctx, W, H2, block._sldImgs?.imgs || [], geom, s, A.dir, k, undefined, axis);
@@ -702,7 +706,7 @@ export function slidePlan(block, anim, fxOverride) {
       ctx.save(); if (pos === 'top') ctx.translate(0, band);
       paint(H - band);
       ctx.restore();
-      drawDots(ctx, W, H, geom.n, slideActiveIndex(geom, A.dir === 'right' ? (geom.period - s) % geom.period : s), pos, k, _dotOpt(st.layout));
+      drawDots(ctx, W, H, geom.n, slideActiveIndex(geom, A.dir === 'right' ? (geom.period - _s) % geom.period : _s), pos, k, _dotOpt(st.layout));
     },
   };
 }
@@ -784,6 +788,7 @@ window.appendSlideCellImage = appendSlideCellImage;
 window.duplicateSlideCell = duplicateSlideCell;
 window.kickSlidePlus = kickSlidePlus;
 window.unfoldSlide = unfoldSlide;
+window.slideIgPad = slideIgPad;   // export-figma-json 누적합(인스타 왼쪽 꼴 32)
 Object.assign(window, { moveSlideCell, moveSelectedSlideCell, slideCellsOf: slideCells, slideHScroll: (b, x) => (x === undefined ? _hsX(b) : _setHScroll(b, x)) });   // 141 — editor.js ⌘←/→ · overlay-handles 칸 띠(import 안 늘림)
 window.setSlideScrollFix = setSlideScrollFix;
 window.setSlideLayout = setSlideLayout;   // 검사·클래식 스크립트용(패널은 import)

@@ -1257,7 +1257,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
         const bw = Math.round((_ls && _ls.offsetWidth) || el.offsetWidth || w || 0), bh = Math.round(layout.h);
         const L = _v ? bh : bw;
         const br = _ls?.getBoundingClientRect(), k = br && _ls.offsetWidth ? br.width / _ls.offsetWidth : 1;
-        let acc = 0;
+        let acc = (!_v && window.slideIgPad?.(el, layout)) || 0;   // 인스타 왼쪽 꼴 첫 카드 32 안(살아 있는 칸 사각형이 없을 때만 쓰는 누적합 · 그 밖 0 = 옛 그대로)
         const children = [...el.querySelectorAll(':scope > .sld-track > .sld-cell')].map((c) => {
           const lc = c.id ? document.getElementById(c.id) : null;
           let x, y, cw, ch;
