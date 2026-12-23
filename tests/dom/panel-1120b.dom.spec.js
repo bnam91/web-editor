@@ -190,8 +190,10 @@ test('P4 Frame — X/Y = 텍스트 Position 두 칸(prop-lhls-row > .prop-icon-i
   /* ★기대 바뀜(dstd 표준 절 켬): 옛 줄 .prop-lhls-row → 표준 position 줄 칸(.prop-std [data-rid=position] .slot) · 숫자 칸 감싸개·X/Y 글자·프레임 반영은 그대로 */
   const errs = await open(page, 'frame');
   const r = await page.evaluate(() => {
+    /* 근거 = js/dstd/apply.js FAMILY(파일럿 글·에셋·도형만 켬 · 현빈 261223) — frame 켬 = 표준 section-position@main rid position 칸 · 끔 = 옛 줄 .prop-lhls-row(켬 시절 전 단언) */
+    const ROW = window.dstdApply?.FAMILY?.frame ? '.prop-std [data-rid="position"] .slot' : '.prop-lhls-row';
     const shape = ['ss-pos-x', 'ss-pos-y'].map((id) => { const e = document.getElementById(id);
-      return `${!!e?.closest('.prop-std [data-rid="position"] .slot')}:${!!e?.closest('.prop-icon-input')}:${e?.parentElement.querySelector('.prop-xy-label')?.textContent}`; });
+      return `${!!e?.closest(ROW)}:${!!e?.closest('.prop-icon-input')}:${e?.parentElement.querySelector('.prop-xy-label')?.textContent}`; });
     const x = document.getElementById('ss-pos-x'); x.value = '12'; x.dispatchEvent(new Event('input', { bubbles: true }));
     return { shape, tx: window.__b.dataset.translateX };
   });
