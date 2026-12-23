@@ -4,7 +4,7 @@
  *            57·58 = 목업 한 벌 · 69·69m = 벡터 한 벌(다색 = 색 줄 vb-g<k> → rest) · 67 그라데이션 · 20 원 아이콘 · 21 Iconify
  * 절 key = 앱 data-sec(sec) · exc 열쇠 = 문서 절(size·padding → layout · apply DOC_OF)
  * 모듈 줄(stroke-sides·corners·indiv-pad·effects) 못 받음 = skip '<rid>'(apply 가 줄 통째 dim 을 안 받음 · 까닭은 note)
- * 판정 대기(현빈 답 전 · 추천값) = note 에 «판정 대기 · 추천»
+ * 판정 대기(현빈 답 전 · 추천값) = note 에 «현빈 261223 확정(추천대로)»
  * 3차: effects 줄 = 효과 고르개 #<p>-fx-add(새 블럭엔 #<p>-fx-list 없음 · 고르개+목록 감싼 상자는 공용 fxSectionParts 에 없음 → 목록은 rest)
  * 4차(261223): Appearance corners 줄 통째 = 앱 .ui-appearance 덩어리(Opacity·Radius·모서리 한 덩이 · 옛 asset-r-number 감싸개만 / 나머지 skip → Opacity 가 rest 로 갈라짐)
  * v2.1(2차): exc size·padding → layout 한 열쇠 · template 다리 걷음 · Selection 색(판정 ① 대기) = Component 탭(special) 색 칸은 다리 안 걸고 그대로 — 이 묶음 special 에 색 칸 없음 */
