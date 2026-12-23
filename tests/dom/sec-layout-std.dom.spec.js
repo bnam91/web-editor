@@ -33,7 +33,9 @@ test('L1 섹션 Layout · Padding 절 = 표준 꼴 표식(data-std-form)', async
   expect(p && p.std, '★Padding 절 data-std-form').toBe(true);
   /* ★기대 바뀜(dstd 켬 85aabc7a7 · Layout 묶음 = 한 절 · padding 절 = hidden + data-std-merged · 몸은 대표 layout 절로) */
   const m = await page.evaluate(() => { const s = document.querySelector('#panel-right .prop-section[data-sec="padding"]'); return { hidden: !!s?.hidden, merged: s?.dataset.stdMerged ?? null, doc: document.querySelector('#panel-right .prop-section[data-sec="layout"]')?.dataset.stdDoc ?? null }; });
-  expect(m, '★Padding 절 = Layout 절로 합침(표준 section-layout@main)').toEqual({ hidden: true, merged: 'layout', doc: 'section-layout@main' });
+  /* 근거 = js/dstd/apply.js FAMILY(파일럿 글·에셋·도형만 켬 · 현빈 261223) — frame 켬 = 표준 section-layout@main 한 절로 합침 · 끔 = 옛 Padding 몸 부품 data-std-form(켬 시절 전 단언 b32a933d1^) */
+  if (await page.evaluate(() => !!window.dstdApply?.FAMILY?.frame)) expect(m, '★Padding 절 = Layout 절로 합침(표준 section-layout@main)').toEqual({ hidden: true, merged: 'layout', doc: 'section-layout@main' });
+  else expect(p.partStd, '★Padding 몸 부품(layout 슬롯) data-std-form').toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
