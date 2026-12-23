@@ -72,7 +72,9 @@ test('B1b ★내장 양성대조 — Effects 카드 꼬리에 margin 을 심으�
   await openText(page);
   await addFx(page, 'txt', 'reflect');   // ★기대 바뀜(C7 넓은 판 · 13108 E1 — Effects 머리 [+] 걷음 → 몸 드롭다운 · grad _fx-add addFx/openFxBody · 탑 261208) — 옛 = #txt-fx-add-btn → [data-fx=reflect]
   await expect(page.locator('#txt-fx-list')).toBeAttached();
-  await page.evaluate(() => { const l = document.getElementById('txt-fx-list'); const last = l.lastElementChild || l; last.style.marginBottom = '17px'; });
+  /* 8910 live(w4-8910-verdict · section-effects@main · 블럭 04 · 절 Effects · 행 rid effects) — 깃발 켬 판 Effects 몸 마지막 보이는 것 = 효과 드롭다운 줄(.prop-std-rest) → 심는 자리 = 그 몸의 마지막 보이는 요소 · 끔 판 옛 #txt-fx-list 꼬리 그대로 */
+  await page.evaluate(() => { const l = document.getElementById('txt-fx-list'), body = l.closest('.prop-sec-body'), std = body?.querySelector(':scope > .prop-std');
+    const last = std ? [...body.children].filter((e) => e.getClientRects().length).pop() : (l.lastElementChild || l); last.style.marginBottom = '17px'; });
   expect(judgeGaps(await readGaps(page)).join(' | '), '★꼬리 margin 을 못 잡는다 — B1 은 공짜 초록이다').toContain('effects=');
 });
 
