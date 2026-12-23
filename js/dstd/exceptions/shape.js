@@ -79,15 +79,11 @@ export default {
  },
  "layout": {
   "rest": [
-   "shape-ellipse-gap-num",
    "높이 프리셋 칩 8(20~280)",
-   "shape-star-gap-num",
    "lrl-all-height-num",
    "lrl-grid-picker",
-   "lrl-all-gap-num",
    "layout-gap-x",
-   "lrl-grid-col-gap-num",
-   "lrl-grid-row-gap-num",
+   "lrl-all-gap-num",
    "rdl-dot",
    "rdl-icon",
    "rdl-cell",
@@ -323,6 +319,7 @@ export default {
   ]
  },
  "stroke": {
+  "notes_dstd8": "판정 8 (가) 반영 중 · 시험 전 — 면별 굵기 걷음 · 덩이 id = shape-stroke-sides({p}-stroke-sides · sidesSlotHTML · 사각형만) · 카탈로그 stroke 절 줄 = head·stroke-sides(모듈 통째)뿐이라 skip 하면 Stroke 통째 빠짐 · 바탕 필요: drop(exc.stroke.drop ['{p}-stroke-sides'] = 틀 밖·rest 에도 안 둠 · 2차 261223)",
   "notes": [
    {
     "block": "25",
@@ -540,6 +537,11 @@ export default {
  },
  "template": {
   "notes": [
+   {
+    "block": "*",
+    "rule": "판정 5 (가) 반영 중 · 시험 전 — 다리 = bridge sec.template(TPL) template-name → blk-tpl-name · folder → blk-tpl-folder · folder-new → blk-tpl-folder-new-wrap · tags-comma → blk-tpl-tags · save → blk-tpl-save",
+    "keep": "바탕 05fb17bbb(byBlock sec.template 있을 때만 표준 틀)"
+   },
    {
     "block": "25",
     "rule": "머리 = 펼침 셰브론 단추(blk-tpl-toggle) + 폼 hidden(표준 = end-slot-fold 접기)",
