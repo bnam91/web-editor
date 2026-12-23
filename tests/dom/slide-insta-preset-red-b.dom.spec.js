@@ -8,7 +8,7 @@
  * I2 4:5 = 게시물 «사진»(칸 안 에셋) 비율 — 에셋 높이/폭 = 1.25(±1%) · 칸 전체는 4:5 아님(계정머리+사진+단추 줄+글 세로 꼴 · 탑-b 바로잡음 261223) · 칸 폭 꽉 채움 단언 0(원문 밖)
  * I3 칸마다(프레임 안): 계정머리 글(에셋 위) · 에셋(그림) · 새 그리드 로우(에셋 아래 · 칸 3 이상 = 하트·저장·특수기능 버튼) · 하트·저장 아이콘 이름
  * I4 넘김 = 슬라이드 블럭 GIF(탑-b 답 261223): 효과 = 보통 슬라이드 블럭이 이미 받는 효과 하나(이름 단언 0 · flow 포함) · GIF 판 = 칸 찍기(slidePrepare)가 칸마다 그림 · 그 판(slidePlan draw t 0→1)이 칸 1→2→3 게시물을 차례로 담음
- * I5 하트(또는 저장) 특수기능 켬(진짜 손: 아이콘 고름(펼침 두 번 누름 → 클릭 파고듦) → 안 바뀌면 오른 패널 하트/특수기능 단추 → 아니면 아이콘 한 번 더) → 앱 undo() 한 번 = 켜기 «전» 꼴(아이콘 이름·색 다 옛것) · redo() = 켠 꼴 다시(지디 261223 · 진짜 ⌘키 0 = 앱 함수)
+ * I5 하트(또는 저장) 특수기능 켬(진짜 손: 아이콘 고름(펼침 두 번 누름 → 클릭 파고듦) → 오른 패널 Component 탭 → 이름표 Liked/Saved 체크 · 캔버스 아이콘 다시 누름은 고름만) → 앱 undo() 한 번 = 켜기 «전» 꼴(아이콘 이름·색 다 옛것) · redo() = 켠 꼴 다시(지디 261223 · 진짜 ⌘키 0 = 앱 함수)
  * I6 프리셋 하트·저장 아이콘 고름 → 패널의 옛 «채움/선»(Material Symbols [data-ms-fill] 줄) 안 보임 = computed display none·visibility hidden·크기 0(hidden 속성만으론 판정 안 함) · 없음도 안 보임
  * I6K 지킴 — 같은 판 프리셋 아닌 보통 material 아이콘(addIconifyBlock 'material-symbols:favorite') 고름 → 그 줄 보임(바탕부터 초)
  * I7 프리셋 하트 아이콘 고름 → 패널 특수기능(하트/저장) 줄이 제 절(.prop-section)에 있고 그 절 제목 = «Instagram»
@@ -22,7 +22,7 @@ const HEART_RE = /heart|하트|like|좋아요|favorite/i;   // favorite = Materi
 const SAVE_RE = /bookmark|save|저장|북마크/i;
 const RATIO = 5 / 4, RATIO_TOL = 0.01;   // 사진 4:5 = 높이/폭 1.25 · 1% = 정수 px 반올림 품(사진 수백 px 에서 1~3px)
 
-const FX_RE = /특수|special|heart|하트|좋아요/i;   // 오른 패널 켜기 단추 글 — 저장/save 뺌(템플릿 저장 등 남의 단추 오클릭 막음) · like 뺌(“likely” 같은 낱말 걸림)
+const FX_RE = /특수|special|heart|하트|좋아요|liked|saved/i;   // 오른 패널 켜기 단추 글 — 저장/save 뺌(템플릿 저장 등 남의 단추 오클릭 막음) · like 뺌(“likely” 같은 낱말 걸림)
 /* 진짜 마우스를 그 아이콘 가운데에 — 접힌 프레임 슬라이드는 칸이 포인터를 안 받아 트랙이 받음(지혜맥 1c) · 앱 꼴(SLIDE-CLICK-SELECT-DBL-UNFOLD-01) = 고른 슬라이드 위 두 번 누름 = 펼침 → 그 뒤 클릭이 칸 안으로
    접힌 채 고른 슬라이드면 dblclick, 아니면 click · 누른 꼴을 trail 에 'dbl'·'click' 으로(사람 손 수 = dbl 2 + click 1) */
 const clickAt = async (page, sel, trail) => {
@@ -30,7 +30,25 @@ const clickAt = async (page, sel, trail) => {
   const folded = await page.evaluate((sel) => { const b = document.querySelector(sel)?.closest('.slide-block'); return !!b && b.classList.contains('selected') && !b.classList.contains('sld-unfold'); }, sel);
   if (folded) { await page.mouse.dblclick(x, y); trail?.push('dbl'); } else { await page.mouse.click(x, y); trail?.push('click'); }
 };
-const hands = (trail) => trail.reduce((n, t) => n + (t === 'dbl' ? 2 : t === 'click' || t === 'panel-click' ? 1 : 0), 0);
+const hands = (trail) => trail.reduce((n, t) => n + (t === 'dbl' ? 2 : t === 'click' || t === 'panel-click' || t === 'tab-click' || t === 'chk-click' ? 1 : 0), 0);
+/* 오른 패널 «Component» 탭 진짜 클릭(이름표로) — 블럭 고유 절(special)은 Component 탭에 그려짐(탑-b 261223 · 진단 2: Design 탭엔 없음) · 이미 켜져 있거나 탭이 없으면 그대로 */
+async function openComponentTab(page) {
+  const tab = page.locator('#panel-right').getByRole('button', { name: /^\s*component\s*$/i }).first();
+  if (!(await tab.isVisible().catch(() => false))) return false;
+  await tab.click(); await raf2(page); return true;
+}
+/* 켜기 체크 = Component 탭 안 이름표 /liked|saved|좋아요|저장됨/ 체크칸 — 진짜 클릭(이름표 있으면 이름표) · 앱 뜻: 캔버스 아이콘 다시 누름 = 고름만(켬 아님) */
+const FXCHK_RE = /liked|saved|좋아요|저장됨/i;
+const findFxCheck = (page) => page.evaluate((src) => {
+  const re = new RegExp(src, 'i');
+  document.querySelectorAll('[data-insta-probe="chk"]').forEach((e) => e.removeAttribute('data-insta-probe'));
+  for (const e of document.querySelectorAll('#panel-right input[type="checkbox"], #panel-right [role="checkbox"], #panel-right [role="switch"]')) {
+    const lab = e.closest('label'), txt = (lab?.textContent || e.getAttribute('aria-label') || e.closest('.prop-row')?.textContent || '').trim();
+    const hit = lab && lab.getClientRects().length ? lab : e;
+    if (re.test(txt) && hit.getClientRects().length) { hit.dataset.instaProbe = 'chk'; return { label: txt.replace(/\s+/g, ' ').slice(0, 30), checked: !!e.checked || e.getAttribute('aria-checked') === 'true', sec: (e.closest('.prop-section')?.querySelector('.prop-sec-title-text')?.textContent || '').trim() }; }
+  }
+  return null;
+}, FXCHK_RE.source);
 const raf2 = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 async function scene(page) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -196,13 +214,11 @@ test('I5 하트(또는 저장) 특수기능 켬 → undo 한 번 = 켜기 전 �
   const p = await pickIcon(page, id, HEART_RE.source + '|' + SAVE_RE.source);
   expect(p.found && p.picked, `[전제] 하트(또는 저장) 아이콘 고름 ${JSON.stringify(p.trail)}`).toBe(true);
   const trail = [...p.trail];
-  /* 켬 = 고른 아이콘 꼴이 바뀔 때까지: 이미 바뀌었으면 끝 · 아니면 오른 패널 하트/특수기능 단추 → 그래도 아니면 아이콘 한 번 더 */
-  if (same(await iconLook(page, id), S0)) {
-    const btn = await visBtn(page, '#panel-right', FX_RE);
-    trail.push('panel:' + JSON.stringify(btn));
-    if (btn && btn.select === undefined) { await page.click('#panel-right [data-insta-probe="1"]'); await raf2(page); trail.push('panel-click'); }
-  }
-  if (same(await iconLook(page, id), S0)) { await clickAt(page, '[data-insta-icon="1"]', trail); await raf2(page); }
+  /* 켬 = Component 탭 → 이름표 Liked/Saved 체크 진짜 클릭(켜는 길은 패널 체크뿐 · 탑-b 261223) */
+  if (await openComponentTab(page)) trail.push('tab-click');
+  const chk = await findFxCheck(page);
+  trail.push('chk:' + JSON.stringify(chk));
+  if (chk) { await page.click('[data-insta-probe="chk"]'); await raf2(page); trail.push('chk-click'); }
   console.log(`#insta clicks I5 = 고름 ${p.clicks} · 켬까지 ${hands(trail)} (${trail.filter((t) => !t.startsWith('{')).join(' ')})`);
   const S1 = await iconLook(page, id);
   expect(same(S1, S0), `★특수기능 켬 = 아이콘 꼴 바뀜 ${JSON.stringify({ trail, S0 })}`).toBe(false);
@@ -277,9 +293,11 @@ test('I7 프리셋 하트 아이콘 고름 → 특수기능(하트/저장) 줄 =
   const p = await pickIcon(page, id, HEART_RE.source);
   console.log(`#insta clicks I7 heart = ${p.clicks}`);
   expect(p.found && p.picked, `[전제] 하트 아이콘 고름(진짜 클릭) ${p.trail.join(' → ')}`).toBe(true);
+  const tabbed = await openComponentTab(page);
+  console.log(`#insta clicks I7 = 고름 ${p.clicks} + Component 탭 ${tabbed ? 1 : 0}`);
   const r = await page.evaluate((src) => {
     const re = new RegExp(src, 'i'), vis = (e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
-    const ctl = [...document.querySelectorAll('#panel-right button, #panel-right [role="button"], #panel-right input, #panel-right select, #panel-right label')]
+    const ctl = [...document.querySelectorAll('#panel-right button, #panel-right [role="button"], #panel-right input, #panel-right select, #panel-right label')].filter((e) => !(e.closest('label') && e.tagName === 'INPUT'))
       .filter((e) => vis(e) && re.test((e.textContent || '') + ' ' + (e.title || '') + ' ' + (e.getAttribute('aria-label') || '') + ' ' + (e.closest('.prop-row')?.textContent || '')));
     return ctl.map((e) => { const s = e.closest('.prop-section'); return { txt: (e.textContent || e.title || '').trim().slice(0, 30), sec: s ? ((s.querySelector('.prop-sec-title-text')?.textContent || s.dataset.title || '').trim()) : null }; });
   }, FX_RE.source);
