@@ -1560,7 +1560,12 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .prop-std .idline { display: none; }   /* 카탈로그 부품 ID 줄(asm.js idline) = 카탈로그 보기 전용 · 앱 패널엔 안 보임(t2738 캡처에서 샘 · 파일럿 막음) */
 .prop-std .look { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)) var(--ui-input-h); gap: var(--ui-space-1) var(--ui-space-1_5); align-items: center; }
 .prop-std [data-std-whole] .look, .prop-std [data-std-keep-old] .look { display: block; }   /* 줄 통째 다리(모듈 줄 stroke-sides·indiv-pad·corners 등) = 옛 덩어리가 줄 폭 전부 · 격자 첫 칸(1fr)에 끼면 48px 로 짓눌려 ⫶ 단추를 위치 select 가 덮음(stroke-std S7~S12 · stroke-endcol · rpqa-shared-s1) */
-.prop-std .look .lb, .prop-std .toplab { color: var(--ui-text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.prop-std .look .lb, .prop-std .toplab { font-size: var(--ui-fs-base); color: var(--ui-text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }   /* 글씨 = .prop-label 크기(물려받은 큰 글씨면 «D…» «A…» 로 잘려 줄이 높아짐 · W4 E8) */
+.prop-std [data-rid="cvar"] .look { margin-right: calc(-1 * var(--ui-opt-col-w)); }
+.prop-std [data-rid="cvar"] .look > div { grid-column: 1 / -1 !important; }   /* asm 인라인 1 / 7(끝 칸 비움)을 넘어 끝 칸까지 */   /* VAR 칩 줄 = 끝 칼럼까지 전폭 한 줄(8910 section-fill cvar · 옛 절 몸 직속 .cv-chips 규칙과 같은 -칼럼 · W4 P14) */
+.prop-std .cv-chips { flex-wrap: nowrap; }
+.prop-std .cv-chips-label { font-size: 0; margin: 0; letter-spacing: 0; }   /* 표준 칩 줄 = VAR 라벨 없음(8910) · 막힘 까닭은 줄 title */
+.prop-section[data-std-doc]:last-child { padding-bottom: var(--ui-sec-body-pb); }   /* 끝 절(Templates 등)도 다른 절과 같은 절 끝(8910 = 끝 절 따로 없음 · 옛 :last-child space-2 · W4 B1) */
 .prop-std .look .slot { display: flex; align-items: center; min-width: 0; min-height: var(--ui-input-h); }
 .prop-std .look .slot > * { min-width: 0; width: 100%; }
 .prop-std .look .slot[data-std-empty]:not([data-std-dim]) { visibility: hidden; }

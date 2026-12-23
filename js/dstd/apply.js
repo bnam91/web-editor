@@ -70,6 +70,7 @@ const WRAP = '.prop-icon-input, .prop-color-field, .ui-check';   /* .ui-check = 
 /* 배선 조상 껍데기(261223 · 흐름 X/Y [data-pos-flow] · 흐름 정렬 .prop-row[data-float-align-row] 등 closest() 로 잡는 배선) — 옮긴 칸을 옛 조상들의 얕은 복제(id 뺌 · display:contents)로 감쌈 = 배치 무변 · closest 그대로 */
 const shellWrap = (n, stop) => { let cur = n; for (let a = n.parentElement; a && a !== stop && !a.matches('.prop-sec-body, .prop-section'); a = a.parentElement) { const sh = a.cloneNode(false); sh.removeAttribute('id'); sh.removeAttribute('hidden'); sh.style.display = 'contents'; sh.dataset.stdShell = ''; sh.appendChild(cur === n ? n : cur); cur = sh; } return cur; };
 const topOf = (n) => { let t = n; while (t.parentElement && !t.parentElement.matches('.prop-sec-body')) t = t.parentElement; return t.parentElement ? t : n; };   /* 줄 통째 = 옛 몸 바로 아래 덩어리째(모듈 줄 · 앱엔 모듈 그리개 0) */
+const holdOf = (panel) => { let h = panel.querySelector(':scope > .prop-std-drop'); if (!h) { h = document.createElement('div'); h.className = 'prop-std-drop'; h.hidden = true; panel.appendChild(h); } return h; };
 function applyDoc(K, secs, fam, st, block, panel) {
   const doc = SEC_DOC(K);
   const main = secs.find((s) => s.dataset.sec === K) || secs[0];
@@ -132,14 +133,21 @@ function applyDoc(K, secs, fam, st, block, panel) {
   /* 못 옮긴 옛 노드 = rest(칸·id 를 품은 것만 · 빈 껍데기는 버림) · 묶음 다른 절 몸도 모아 옴 */
   const rest = document.createElement('div');
   rest.className = 'prop-std-rest';
+  const merged = [];
   for (const s of secs) { const b = s.querySelector(':scope > .prop-sec-body'); if (!b) continue;
     [...b.children].forEach((c) => { if (c.matches(CTRL + ',[id]') || c.querySelector(CTRL + ',[id]')) rest.appendChild(c); else c.remove(); });
-    if (s !== main) { s.hidden = true; s.dataset.stdMerged = K; } }
+    if (s !== main) { s.hidden = true; s.dataset.stdMerged = K; merged.push(s); } }
   body.replaceChildren(std);
   if (rest.firstChild) body.appendChild(rest);
+  /* 합친 절(size·padding → layout 등) = 표준엔 없는 절(8910 · 판정 6) — 빈 머리 껍데기를 패널 몸에 안 남기고 숨은 보관함으로(노드·hidden·data-std-merged 그대로 · 게이트 «빈 머리 절» P4·P15·P16·V7) */
+  for (const s of merged) holdOf(panel).appendChild(s);
+  /* Templates 표준 = 폼 늘 펼침 · 접기 토글 없음(8910 section-template · W4 P18) — 칸은 표준 줄로 옮겼으니 여닫이 단추·빈 폼 틀은 보관함으로(노드·배선 남김) */
+  if (K === 'template') { const tog = panel.querySelector('#blk-tpl-toggle'), form = panel.querySelector('#blk-tpl-form');
+    if (tog) { tog.hidden = true; holdOf(panel).appendChild(tog); }
+    if (form) { if (form.querySelector(CTRL)) form.hidden = false; else { form.hidden = true; holdOf(panel).appendChild(form); } } }   /* 표준 줄이 못 받은 칸이 남은 블럭(gap 등)은 폼째 펼쳐 rest 에 둠 — 토글 걷고 칸까지 숨기면 저장 길이 사라짐(게이트 «빈 머리 절: template») */
   /* drop = 판정이 «같이 걷음»(⑧ 면별 굵기) — 절 밖 숨은 보관함으로 옮김(노드·배선 남김 · 끔 판 무변) · 덩이를 여는 단추(aria-controls)도 같이 · std 가 패널에 붙은 뒤에 찾음(전엔 떨어진 std 안이라 못 찾음) */
   for (const v of X.drop) { const q = v.replace('{p}', P); const n = /^[.\[]/.test(q) ? panel.querySelector(q) : panel.querySelector('#' + CSS.escape(q)); if (!n) continue;
-    let hold = panel.querySelector(':scope > .prop-std-drop'); if (!hold) { hold = document.createElement('div'); hold.className = 'prop-std-drop'; hold.hidden = true; panel.appendChild(hold); }
+    const hold = holdOf(panel);
     for (const d of [n, ...(n.id ? panel.querySelectorAll(`[aria-controls="${CSS.escape(n.id)}"]`) : [])]) { d.hidden = true; d.dataset.stdDrop = ''; hold.appendChild(d); } }
   main.dataset.stdDoc = doc.id || `section-${K}@main`;
   main.dataset.stdForm = st.form;
