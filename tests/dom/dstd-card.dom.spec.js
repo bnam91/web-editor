@@ -133,11 +133,11 @@ test.describe('dstd card 묶음', () => {
 
         /* D3 */
         await reopen(page, id);
-        const dims = await page.evaluate((PANEL) => [...document.querySelectorAll(`${PANEL} [data-std-dim]`)].map((s, i) => { s.dataset.d3 = String(i); return { i, why: s.dataset.stdDim, k: s.dataset.k, ctl: [...s.querySelectorAll('input,select,button,textarea')].map((c) => c.disabled && c.title === s.dataset.stdDim) }; }), PANEL);
+        const dims = await page.evaluate((PANEL) => [...document.querySelectorAll(`${PANEL} [data-std-dim]`)].map((s, i) => { s.dataset.d3 = String(i); return { i, why: s.dataset.stdDim, k: s.dataset.k, ctl: [...s.querySelectorAll('input,select,button,textarea')].map((c) => (c.disabled || (c.getAttribute('aria-disabled') === 'true' && c.readOnly)) && c.title === s.dataset.stdDim) }; }), PANEL);
         expect(dims.length, '흐림 칸 ≥ 1').toBeGreaterThanOrEqual(T.blk === '54' ? 4 : 5);
         for (const d of dims) {
           expect(d.why, `${d.k} 까닭`).toBeTruthy();
-          expect(d.ctl.every(Boolean), `${d.k} 칸 disabled + title=까닭`).toBe(true);
+          expect(d.ctl.every(Boolean), `${d.k} 칸 disabled 또는 aria-disabled+readOnly(#176) + title=까닭`).toBe(true);
           const b0 = await page.evaluate((id) => document.getElementById(id).outerHTML, id);
           await page.click(`[data-d3="${d.i}"]`, { force: true });
           expect(await page.evaluate((id) => document.getElementById(id).outerHTML, id), `${d.k} 눌러도 블럭 무변`).toBe(b0);

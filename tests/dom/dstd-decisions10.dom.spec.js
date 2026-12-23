@@ -96,10 +96,12 @@ test.describe('dstd 판정 10 화면', () => {
       if (!cs.length) return { ok: false, why: '칸 0' };
       const dim = (c) => c.disabled || c.readOnly || c.getAttribute('aria-disabled') === 'true';
       if (want === 'live') return { ok: cs.some((c) => !dim(c)) && !row.querySelector('[data-std-dim]'), why: 'live' };
-      return { ok: cs.every((c) => dim(c) && !!c.title), why: cs.map((c) => `${c.id}:${dim(c)}:${c.title}`).join(' ') };
+      return { ok: cs.every((c) => dim(c) && !!c.title && (!want.startsWith('dim-stack') || /applies to stack/i.test(c.title))), why: cs.map((c) => `${c.id}:${dim(c)}:${c.title}`).join(' ') };
     };
     const frame = await addBlock(page, 'addFrameBlock()', '.frame-block');
-    await onOff(page, frame, 'frame', m, { want: 'live' }, '프레임 = Gap 줄 보이고 산 간격 칸');
+    await onOff(page, frame, 'frame', m, { want: 'dim-stack' }, '일반 프레임 = Gap 두 칸 흐림 + title «applies to stack»');
+    const stack = await addBlock(page, 'addFrameBlock({ fullWidth: true })', '.frame-block[data-full-width="true"]');
+    await onOff(page, stack, 'frame', m, { want: 'live' }, '스택 프레임 = Gap 줄 보이고 산 간격 칸');
     const txt = await addBlock(page, "addTextBlock('body')", '.text-block');
     await onOff(page, txt, 'text', m, { want: 'dim' }, '글 블럭 = Gap 줄 칸 흐림 + title 까닭');
     expect(errs, 'pageerror 0').toEqual([]);
