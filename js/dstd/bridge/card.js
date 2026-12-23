@@ -1,9 +1,11 @@
 /* card 묶음 다리(계약 v2 · 손으로 씀 · 근거 = 카탈로그 docs/dstd g1~g8.json 판정 a) — 꼴 = js/dstd/bridge.js 머리말
- * 묶음 공통 sec = 열두 블럭 모두 같은 것만({p} = 블럭 접두어): 정렬 줄 · X/Y · Appearance 통째 · template·export 절 = 계약 v2.1 첫 판 옛 몸(다리 없음)
+ * 묶음 공통 sec = 열두 블럭 모두 같은 것만({p} = 블럭 접두어): 정렬 줄 · X/Y · Appearance 통째 · export 절 = 첫 판 옛 몸(다리 없음) · template = 블럭마다 TPL(판정 5 (가) 반영 중 · 시험 전)
  * Selection 색 = 판정 1 (가) 반영 중 · 시험 전 — 인포카드 4·스텝·챗 = 표준 Selection 다리(accent·text-color·secondary) · 그 밖 selection skip *
- * Gap = 판정 3 (가) 반영 중 · 시험 전 · 그림자 3단 = 판정 4 (가) 반영 중 · 시험 전(shadow-preset 다리 · 바탕 rows 에 줄 생기기 전엔 rest)
+ * Gap = 판정 3 (가) 반영 중 · 시험 전 · Gap 두 칸(0-0 열 · 0-1 줄 · 값 하나 블럭 = 0-1 흐림) · 그림자 3단 = 판정 4 (가) 반영 중 · 시험 전(모듈 안 줄 열쇠 effects/shadow-preset)
  * 정렬 줄(<p>-align-row) · Appearance 통째(<p>-app-box) · 칠 통째(<p>-fill-box) · 색 칸(<id>-field) = 이 묶음 패널 파일이 단 id
  * 49(인포카드)와 53(카운트업)은 앱에서 같은 블럭(infocard countup) — 53 이 앞이라 49 줄은 variant 없는 옛 블럭만 받음 */
+/* 판정 5 (가) 반영 중 · 시험 전 — Templates 표준 틀(블럭마다 sec.template 가 있을 때만 바탕이 그림) · id = js/props/_panel-frame.js blockTemplateSection */
+const TPL = { 'template-name:0-0': 'blk-tpl-name', 'folder:0-0': 'blk-tpl-folder', 'folder-new:0-0': 'blk-tpl-folder-new-wrap', 'tags-comma:0-0': 'blk-tpl-tags', 'save:0-0': 'blk-tpl-save' };
 export default {
   p: 'blk',
   sec: {
@@ -16,7 +18,7 @@ export default {
   },
   byBlock: [
     { sel: '.infocard-block[data-variant="price"]', p: 'ifc', blk: '51',
-      sec: {
+      sec: { template: TPL,
         fill: { 'color:0-0': 'ifc-fill-box' },
         selection: { 'accent:0-0': 'ifc-accent-field', 'text-color:0-0': 'ifc-text-field', 'secondary:0-0': 'ifc-sub-field' },
       },
@@ -25,7 +27,7 @@ export default {
         layout: { skip: ['*'] }, typography: { skip: ['*'] }, effects: { skip: ['*'] },
       } },
     { sel: '.infocard-block[data-variant="review"]', p: 'ifc', blk: '52',
-      sec: {
+      sec: { template: TPL,
         fill: { 'color:0-0': 'ifc-fill-box' },
         selection: { 'accent:0-0': 'ifc-accent-field', 'text-color:0-0': 'ifc-text-field', 'secondary:0-0': 'ifc-sub-field' },
       },
@@ -34,7 +36,7 @@ export default {
         layout: { skip: ['*'] }, typography: { skip: ['*'] }, effects: { skip: ['*'] },
       } },
     { sel: '.infocard-block[data-variant="countup"]', p: 'ifc', blk: '53',
-      sec: {
+      sec: { template: TPL,
         typography: { 'weight-size:0-1': 'ifc-typo-size-number' },
         fill: { 'color:0-0': 'ifc-fill-box' },
         selection: { 'accent:0-0': 'ifc-accent-field', 'text-color:0-0': 'ifc-text-field', 'secondary:0-0': 'ifc-sub-field' },
@@ -52,7 +54,7 @@ export default {
         layout: { skip: ['*'] }, effects: { skip: ['*'] },
       } },
     { sel: '.infocard-block', p: 'ifc', blk: '49',
-      sec: {
+      sec: { template: TPL,
         typography: { 'weight-size:0-1': 'ifc-typo-size-number' },
         fill: { 'color:0-0': 'ifc-fill-box' },
         selection: { 'accent:0-0': 'ifc-accent-field', 'text-color:0-0': 'ifc-text-field', 'secondary:0-0': 'ifc-sub-field' },
@@ -71,8 +73,9 @@ export default {
       } },
     { sel: '.cert-block', p: 'crt', blk: '41',
       sec: {
-        layout: { gap: 'crt-gapx-number' },
-        effects: { 'shadow-preset': 'crt-fx-shadow' },
+        layout: { 'gap:0-0': 'crt-gapx-number', 'gap:0-1': 'crt-gapy-number' },
+        effects: { 'effects/shadow-preset': 'crt-fx-sh' },
+        template: TPL,
       },
       exc: {
         layout: { dim: {
@@ -85,13 +88,13 @@ export default {
         typography: { skip: ['*'] }, fill: { skip: ['*'] }, selection: { skip: ['*'] },
       } },
     { sel: '.innercard-block', p: 'icd', blk: '50',
-      sec: { fill: { 'color:0-0': 'icd-fill-box' }, effects: { 'shadow-preset': 'icd-fx-shadow' } },
+      sec: { fill: { 'color:0-0': 'icd-fill-box' }, effects: { 'effects/shadow-preset': 'icd-fx-shadow' }, template: TPL },
       exc: {
         fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요' } },
         layout: { skip: ['*'] }, typography: { skip: ['*'] }, selection: { skip: ['*'] },
       } },
     { sel: '.step-block', p: 'stb', blk: '35',
-      sec: {
+      sec: { template: TPL,
         typography: { 'weight-size:0-1': 'stb-title-size-number' },
         fill: { 'color:0-0': 'stb-card-bg-row' },
         layout: { 'gap:0-0': 'stb-gap-number' },
@@ -99,6 +102,7 @@ export default {
       },
       exc: {
         layout: { dim: {
+          'gap:0-1': '이 블럭은 간격이 하나예요',
           'dimensions:0-0': '이 블럭은 이 칸을 받지 않아요',
           'dimensions:0-1': '이 블럭은 이 칸을 받지 않아요',
           'dimensions:end': '이 블럭은 이 칸을 받지 않아요',
@@ -117,9 +121,10 @@ export default {
         effects: { skip: ['*'] },
       } },
     { sel: '.comparison-block', p: 'cmp', blk: '43',
-      sec: { typography: { 'weight-size:0-1': 'cmp-tfont-size-number' }, layout: { 'gap:0-0': 'cmp-rowgap-num' } },
+      sec: { template: TPL, typography: { 'weight-size:0-1': 'cmp-tfont-size-number' }, layout: { 'gap:0-0': 'cmp-rowgap-num' } },
       exc: {
         layout: { dim: {
+          'gap:0-1': '이 블럭은 간격이 하나예요',
           'dimensions:0-0': '이 블럭은 이 칸을 받지 않아요',
           'dimensions:0-1': '이 블럭은 이 칸을 받지 않아요',
           'dimensions:end': '이 블럭은 이 칸을 받지 않아요',
@@ -142,7 +147,7 @@ export default {
         effects: { skip: ['*'] }, selection: { skip: ['*'] },
       } },
     { sel: '.chat-block', p: 'chb', blk: '36',
-      sec: {
+      sec: { template: TPL,
         layout: { 'exclude-padding:0-0': 'chb-fullbleed-toggle', 'gap:0-0': 'chb-gap' },
         selection: { 'text-color:0-0': 'chb-color-left-field', 'secondary:0-0': 'chb-color-right-field' },
         typography: { 'weight-size:0-1': 'chb-typo-size-number' },
@@ -150,6 +155,7 @@ export default {
       },
       exc: {
         layout: { dim: {
+          'gap:0-1': '이 블럭은 간격이 하나예요',
           'dimensions:0-0': '이 블럭은 이 칸을 받지 않아요',
           'dimensions:0-1': '이 블럭은 이 칸을 받지 않아요',
           'dimensions:end': '이 블럭은 이 칸을 받지 않아요',
@@ -167,19 +173,20 @@ export default {
         effects: { skip: ['*'] }, selection: { dim: { 'accent:0-0': '이 블럭은 강조색이 없어요 — 왼쪽·오른쪽 글자색만 있어요' } },
       } },
     { sel: '.qa-block', p: 'qa', blk: '54',
-      sec: {},
+      sec: { template: TPL },
       exc: {
         layout: { skip: ['*'] }, typography: { skip: ['*'] }, fill: { skip: ['*'] },
         appearance: { skip: ['*'] }, effects: { skip: ['*'] }, selection: { skip: ['*'] },
       } },
     { sel: '.canvas-block', p: 'cvb', blk: '31',
-      sec: {
+      sec: { template: TPL,
         layout: { 'exclude-padding:0-0': 'cvb-fullbleed-toggle', 'gap:0-0': 'cvb-gap-number' },
         typography: { 'font:0-0': 'cvb-title-font-picker', 'weight-size:0-0': 'cvb-title-font-weight', 'weight-size:0-1': 'cvb-title-number' },
         fill: { 'color:0-0': 'cvb-text-area-controls' },
       },
       exc: {
         layout: { dim: {
+          'gap:0-1': '이 블럭은 간격이 하나예요',
           'dimensions:end': '이 블럭은 이 칸을 받지 않아요',
           'clip-content:0-0': '이 블럭은 이 칸을 받지 않아요',
         } },
@@ -192,7 +199,7 @@ export default {
         effects: { skip: ['*'] }, selection: { skip: ['*'] },
       } },
     { sel: '.coupon-block', p: 'cpn', blk: '40',
-      sec: { fill: { 'color:0-0': 'cpn-fill-box' } },
+      sec: { template: TPL, fill: { 'color:0-0': 'cpn-fill-box' } },
       exc: {
         fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요' } },
         layout: { skip: ['*'] }, typography: { skip: ['*'] }, effects: { skip: ['*'] }, selection: { skip: ['*'] },

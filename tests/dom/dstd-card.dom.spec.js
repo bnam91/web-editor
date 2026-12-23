@@ -2,15 +2,15 @@
  * 블럭마다 시험 하나: D1 끔 = 옛 바이트(패널 html · serializeProject) · 켬 = [data-std-doc] ≥ 1
  *   D2 판정 a 칸(절마다 하나) 값 넣기 → 블럭 키(원문 기대값) → blur + window.undo() 로 옛 값 · D3 dim 칸 = 까닭 · 칸 disabled · 눌러도 블럭 무변
  *   D4 = 이 블럭 다리에 놓은 a 칸 id 가 .prop-std-rest 안에 0 · 보이는 a 칸은 모두 .prop-std 안 (c 칸 자리는 안 봄 · 첫 판 = 지금 자리)
- *   Selection 색(판정 ① 대기) · template·export 절(첫 판 옛 몸) = 기대 없음
+ *   export 절(첫 판 옛 몸) = 기대 없음 · template = TPL 다리(판정 5 (가) 반영 중 · 시험 전)
  * 넣기 = 넣기 메뉴가 부르는 add 함수(쿠폰·QA 는 메뉴가 숨어 함수만) · FAMILY.card 는 시험 안에서만 켬
  * 지디 261223 판 ⓑ(현빈 답 대기 t2738) — 35 스텝 · 36 챗(53 카운트업 = 지디 261223 (가) 뺌 · 옛 몸에도 부위 라벨 없음 → 크기 줄 표준 · 사람 눈 «크기 칸 보임·값 반영» = D2 num ifc-typo-size-number 로 갈음) 크기 칸 = 옛 부위 라벨과 함께 보임 · 표준 틀 밖 rest 아님 = 옛 몸 자리(bridge exc.typography.skip 'weight-size') */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 const fs = require('fs');
 const path = require('path');
-/* 다리 파일 = 앱 ESM · 머리 주석 떼고 객체만 읽음 */
-const BR = new Function(`return ${fs.readFileSync(path.join(__dirname, '../../js/dstd/bridge/card.js'), 'utf8').replace(/^[\s\S]*?export default/, '')}`)();
+/* 다리 파일 = 앱 ESM · export default → return(머리 const TPL 도 같이 읽음) */
+const BR = new Function(fs.readFileSync(path.join(__dirname, '../../js/dstd/bridge/card.js'), 'utf8').replace('export default', 'return'))();
 
 const PANEL = '#panel-right .panel-body';
 const RED = /ff0000|255,\s*0,\s*0/i;
@@ -142,16 +142,16 @@ test.describe('dstd card 묶음', () => {
           expect(await page.evaluate((id) => document.getElementById(id).outerHTML, id), `${d.k} 눌러도 블럭 무변`).toBe(b0);
         }
 
-        /* D4 — 다리에 놓은 a 칸 id(이 블럭 byBlock + 묶음 공통 · skip * 절·template·export 뺌) · 판정 1·4 (가) 반영 중 · 시험 전: 깃발 f6 켬이라 selection 절이 없으면 뺌 · shadow-preset 은 바탕 rows 줄 생길 때까지 뺌 */
+        /* D4 — 다리에 놓은 a 칸 id(이 블럭 byBlock + 묶음 공통 · skip * 절·export 뺌) · 판정 1·4·5 (가) 반영 중 · 시험 전: selection 절이 없으면 35·36(special 끌어옴) 말고는 뺌 · effects/shadow-preset 넣음 */
         await reopen(page, id);
         const r = await page.evaluate(({ PANEL, BR, id }) => {
           const b = document.getElementById(id), P = document.querySelector(PANEL);
           const ent = BR.byBlock.find((e) => b.matches(e.sel)) || {}, p = ent.p ?? BR.p;
           const ids = [];
           for (const src of [BR.sec || {}, ent.sec || {}]) for (const [K, m] of Object.entries(src)) {
-            if (['template', 'export'].includes(K) || ent.exc?.[K]?.skip?.includes('*')) continue;
-            if (K === 'selection' && !P.querySelector('[data-sec="selection"]')) continue;
-            for (const [k, v] of Object.entries(m)) if (k !== 'shadow-preset') ids.push(v.replace('{p}', p));
+            if (K === 'export' || ent.exc?.[K]?.skip?.includes('*')) continue;
+            if (K === 'selection' && !P.querySelector('[data-sec="selection"]') && !['35', '36'].includes(ent.blk)) continue;
+            for (const v of Object.values(m)) for (const x of [].concat(v)) ids.push(x.replace('{p}', p));
           }
           return ids.map((q) => { const n = /^[.\[]/.test(q) ? P.querySelector(q) : P.querySelector('#' + CSS.escape(q)); return [q, !n ? 'none' : n.closest('.prop-std-rest') ? 'rest' : n.closest('.prop-std') ? 'std' : 'out']; });
         }, { PANEL, BR, id });
