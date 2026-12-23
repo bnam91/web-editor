@@ -225,4 +225,30 @@ test.describe('dstd 판정 10 화면', () => {
     await onOff(page, id, 'text', m, {}, '인용구 Rotation 줄 보임 · 칸 흐림 + title 까닭');
     expect(errs, 'pageerror 0').toEqual([]);
   });
+
+  for (const B of [{ n: '32 그래프', add: 'addGraphBlock()', sel: '.graph-block', rm: 'grb-fillsec-remove', eye: 'grb-fillsec-eye' }, { n: '30 표', add: 'addTableBlock()', sel: '.table-block', rm: 'tbl-fill-remove', eye: 'tbl-fill-eye' }]) {
+    test(`D10-2b — ${B.n} 옛 Fill «−» 결과 = color-text 줄 끝 눈 끔 결과`, async ({ page }) => {
+      const errs = await start(page);
+      /* 원천: 지디 261223 «바탕색 끄기는 끝 칸 눈이 맡음 = Figma 꼴 · «−» 가 하던 일이 눈 끔과 결과가 같은지(값·저장 바이트)» · 깃발 켬 판만 */
+      const id = await addBlock(page, B.add, B.sel);
+      const snap = () => page.evaluate((id) => { const b = document.getElementById(id); return { proj: JSON.stringify(window.serializeProject()), look: [b, ...b.querySelectorAll('*')].map((e) => { const s = getComputedStyle(e); return `${s.color}|${s.backgroundColor}`; }).join(';') }; }, id);
+      const press = (q) => page.evaluate(({ PANEL, q }) => { const e = document.querySelector(PANEL)?.querySelector(q); if (!e) return false; e.click(); return true; }, { PANEL, q });
+      await fam(page, 'chart', true);
+      try {
+        await open(page, id);
+        expect(await press('#' + B.rm), `«−» #${B.rm} 있음`).toBe(true);
+        await settle(page);
+        const a = await snap();
+        await page.evaluate(() => window.undo());
+        await settle(page);
+        await open(page, id);
+        expect(await press(`.prop-section[data-sec="fill"][data-std-doc] .lrow[data-rid="color-text"] #${B.eye}`), `눈 #${B.eye} = Fill color-text 줄 안`).toBe(true);
+        await settle(page);
+        const b = await snap();
+        expect(b.look, `${B.n} 겉 칠(글자색·배경) «−» = 눈 끔`).toBe(a.look);
+        expect(b.proj, `${B.n} 저장 바이트 «−» = 눈 끔`).toBe(a.proj);
+      } finally { await fam(page, 'chart', false); }
+      expect(errs, 'pageerror 0').toEqual([]);
+    });
+  }
 });
