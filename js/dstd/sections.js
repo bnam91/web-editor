@@ -127,7 +127,7 @@ export default {
     "rid": "effects"
    }
   ],
-  "ids": "8910 Effects v1.13 꼴(#15 · 261222)\n설명 · 줄 = 라벨 중립 분자 + 라벨(현빈 261222 넓힘 · 그림 같음 확인) · 분자로 못 바꾼 줄 = 옛 꼴 그대로 · 라벨 = 낱말 변수 @lbl-…(labels.json · 한/영 · 261222) · 줄 = 원자·분자·모듈 임포트 · 없는 것 = 빈칸(스켈레톤 · 261223)\n절 «Effects» · 끝=end-slot-fold@main(머리 ＋ 없음 = effects_v1.5 뒤)\n모듈 mod-effects@main · 라벨 없음\n줄 이름(rid · 앱 다리 열쇠 · 바뀌지 않음 · 261223) = head · effects"
+  "ids": "8910 Effects v1.13 꼴(#15 · 261222)\n설명 · 줄 = 라벨 중립 분자 + 라벨(현빈 261222 넓힘 · 그림 같음 확인) · 분자로 못 바꾼 줄 = 옛 꼴 그대로 · 라벨 = 낱말 변수 @lbl-…(labels.json · 한/영 · 261222) · 줄 = 원자·분자·모듈 임포트 · 없는 것 = 빈칸(스켈레톤 · 261223)\n절 «Effects» · 끝=end-slot-fold@main(머리 ＋ 없음 = effects_v1.5 뒤)\n모듈 mod-effects@main · 라벨 없음\n프리셋(판정 4 (가) · 261223) = mod-effects Drop shadow 카드 «@lbl-preset» 줄(mol-seg1 · rid shadow-preset) None·Soft·Strong · 값 표 X·Y·블러·퍼짐·불투명도 = None 없음 · Soft 0·20·60·0·25% · Strong 0·30·80·0·55%(모달·목업·줌) · 이너카드 Soft 0·4·16·0·8% Strong 0·8·32·0·18% · 인증서 Soft 0·6·18·0·18% Strong 0·14·32·0·32%\n줄 이름(rid · 앱 다리 열쇠 · 바뀌지 않음 · 261223) = head · effects"
  },
  "section-export@main": {
   "id": "section-export@main",
@@ -187,12 +187,24 @@ export default {
     "rid": "color"
    },
    {
+    "mol": "mol-fill",
+    "label": "short",
+    "lab": "@lbl-text",
+    "rid": "color-text"
+   },
+   {
+    "mol": "mol-fill",
+    "label": "short",
+    "lab": "@lbl-background",
+    "rid": "color-bg"
+   },
+   {
     "mol": "mol-cvar",
     "label": "none",
     "rid": "cvar"
    }
   ],
-  "ids": "절 «Fill» · 끝=end-slot-checker@main,end-slot-fold@main\n설명 · 출처 = 현빈 파일럿 Fill 꼴(8910 fill 끝 판과 다를 수 있음) · 결정 = 절 = 토글식 · 머리 끝 Darken checker + 접기 · 줄 = 라벨 중립 분자 + 라벨(파일럿) · 앱과 다른 점 = 앱 Fill 은 색 줄이 칠 겹마다(눈·−) · 빈칸 = 겹 더하기 ＋ · 줄 = 라벨 중립 분자 + 라벨(현빈 261222 넓힘 · 그림 같음 확인) · 라벨 = 낱말 변수 @lbl-…(labels.json · 한/영 · 261222)\n분자 mol-color@main(색 칸 한 줄) · 짧은 라벨 «Color»\n분자 mol-cvar@main(색 변수 칩 · 원자 ctrl-color-var-chips) · 라벨 없음 · 261223\n줄 이름(rid · 앱 다리 열쇠 · 바뀌지 않음 · 261223) = head · color · cvar"
+  "ids": "절 «Fill» · 끝=end-slot-checker@main,end-slot-fold@main\n설명 · 출처 = 현빈 파일럿 Fill 꼴(8910 fill 끝 판과 다를 수 있음) · 결정 = 절 = 토글식 · 머리 끝 Darken checker + 접기 · 줄 = 라벨 중립 분자 + 라벨(파일럿) · 앱과 다른 점 = 앱 Fill 은 색 줄이 칠 겹마다(눈·−) · 빈칸 = 겹 더하기 ＋ · 줄 = 라벨 중립 분자 + 라벨(현빈 261222 넓힘 · 그림 같음 확인) · 라벨 = 낱말 변수 @lbl-…(labels.json · 한/영 · 261222)\n분자 mol-color@main(색 칸 한 줄) · 짧은 라벨 «Color»\n분자 mol-cvar@main(색 변수 칩 · 원자 ctrl-color-var-chips) · 라벨 없음 · 261223\n분자 mol-fill@main(pat-b-4 꼴 · 짧은 라벨 + 색 칸 «3B82F6 80» + 끝 end-slot-eye) · 라벨 «Text»·«Background» · 판정 2 (고쳐 씀 · 현빈 261223) 반영 중 · 시험 전 · 이 두 줄은 Fill 이 블럭 칠이 아닌 블럭(표·태그·그래프·표 칸)만 그림 · 보통 블럭은 기본 color 줄만\n줄 이름(rid · 앱 다리 열쇠 · 바뀌지 않음 · 261223) = head · color · color-text · color-bg · cvar"
  },
  "section-gif@main": {
   "id": "section-gif@main",
@@ -249,6 +261,18 @@ export default {
     "rid": "indiv-pad"
    },
    {
+    "mol": "mol-pad2",
+    "label": "top",
+    "lab": "@lbl-column-gap|@lbl-row-gap",
+    "val": {
+     "0-0": "ico:gap|8",
+     "0-1": "ico:gap-y|8"
+    },
+    "end": "",
+    "shortLab": "@lbl-gap",
+    "rid": "gap"
+   },
+   {
     "mol": "mol-check",
     "val": {
      "0-0": "@lbl-exclude-padding"
@@ -263,7 +287,7 @@ export default {
     "rid": "clip-content"
    }
   ],
-  "ids": "8910 Layout v1.45 꼴(#15 · 261222)\n설명 · 출처 = 8910 layout_v1.45 · 결정 = 절 = 토글식(끝 접기) · 머리 끝 Slide mode · 줄 = 라벨 중립 분자 + 라벨(파일럿 · 현빈 261222 ⓐ) · 앱과 다른 점 = 앱은 Exclude padding·Clip content 를 한 함수(layoutPadExcludeClipHTML)로 그림 · 빈칸 = 없음 · 줄 = 라벨 중립 분자 + 라벨(현빈 261222 넓힘 · 그림 같음 확인) · 분자로 못 바꾼 줄 = 옛 꼴 그대로 · 라벨 = 낱말 변수 @lbl-…(labels.json · 한/영 · 261222) · 줄 = 원자·분자·모듈 임포트 · 없는 것 = 빈칸(스켈레톤 · 261223)\n절 «Layout» · 끝=end-slot-slide@main,end-slot-fold@main\n분자 mol-wh@main(W·H + 사슬) · 줄 위 라벨 «@lbl-dimensions» · 끝=end-slot-pin@main(높이 고정 📌 · 261223)\n모듈 mod-indiv-pad@main · 줄 위 라벨\n분자 mol-check@main(체크 줄) · 라벨 없음 · 값 @lbl-exclude-padding\n분자 mol-check@main(체크 줄) · 라벨 없음 · 값 @lbl-clip-content|on\n줄 이름(rid · 앱 다리 열쇠 · 바뀌지 않음 · 261223) = head · dimensions · indiv-pad · exclude-padding · clip-content"
+  "ids": "8910 Layout v1.45 꼴(#15 · 261222)\n설명 · 출처 = 8910 layout_v1.45 · 결정 = 절 = 토글식(끝 접기) · 머리 끝 Slide mode · 줄 = 라벨 중립 분자 + 라벨(파일럿 · 현빈 261222 ⓐ) · 앱과 다른 점 = 앱은 Exclude padding·Clip content 를 한 함수(layoutPadExcludeClipHTML)로 그림 · 빈칸 = 없음 · 줄 = 라벨 중립 분자 + 라벨(현빈 261222 넓힘 · 그림 같음 확인) · 분자로 못 바꾼 줄 = 옛 꼴 그대로 · 라벨 = 낱말 변수 @lbl-…(labels.json · 한/영 · 261222) · 줄 = 원자·분자·모듈 임포트 · 없는 것 = 빈칸(스켈레톤 · 261223)\n절 «Layout» · 끝=end-slot-slide@main,end-slot-fold@main\n분자 mol-wh@main(W·H + 사슬) · 줄 위 라벨 «@lbl-dimensions» · 끝=end-slot-pin@main(높이 고정 📌 · 261223)\n모듈 mod-indiv-pad@main · 줄 위 라벨\n분자 mol-pad2@main(숫자 둘 · Column gap·Row gap · 끝 없음) · 줄 위 라벨 «@lbl-column-gap|@lbl-row-gap» · 값 ico:gap|8 · ico:gap-y|8 · 짧은 라벨 = 한 줄 «@lbl-gap» + 2칸(Typography line-height 줄 같은 꼴) · 한 값 블럭 = 둘째 칸 흐림(판정 3 (가) 반영 중 · 시험 전 · 261223)\n분자 mol-check@main(체크 줄) · 라벨 없음 · 값 @lbl-exclude-padding\n분자 mol-check@main(체크 줄) · 라벨 없음 · 값 @lbl-clip-content|on\n줄 이름(rid · 앱 다리 열쇠 · 바뀌지 않음 · 261223) = head · dimensions · indiv-pad · gap · exclude-padding · clip-content"
  },
  "section-layoutguide@main": {
   "id": "section-layoutguide@main",
@@ -452,6 +476,14 @@ export default {
     "mol": "mol-text",
     "label": "none",
     "val": {
+     "0-0": "tpl:@lbl-folder-new"
+    },
+    "rid": "folder-new"
+   },
+   {
+    "mol": "mol-text",
+    "label": "none",
+    "val": {
      "0-0": "tpl:@lbl-tags-comma"
     },
     "rid": "tags-comma"
@@ -465,7 +497,7 @@ export default {
     "rid": "save"
    }
   ],
-  "ids": "8910 Templates v1.12 꼴(#15 · 261222)\n설명 · 줄 = 라벨 중립 분자 + 라벨(현빈 261222 넓힘 · 그림 같음 확인) · 분자로 못 바꾼 줄 = 옛 꼴 그대로 · 라벨 = 낱말 변수 @lbl-…(labels.json · 한/영 · 261222)\n절 «Templates» · 끝=end-slot-fold@main(블럭 꼴 · 섹션 꼴 = 폴더·역할·추천 태그 칩)\n분자 mol-text@main(글 칸 한 줄) · 라벨 없음 · 값 tpl:@lbl-template-name\n분자 mol-select@main(고르기 한 칸) · 라벨 없음 · 값 Block\n분자 mol-text@main(글 칸 한 줄) · 라벨 없음 · 값 tpl:@lbl-tags-comma\n분자 mol-sbtn@main(특수 버튼 · 원자 ctrl-special-btn) · 라벨 없음 · 값 «Save as block template»(261223)\n줄 이름(rid · 앱 다리 열쇠 · 바뀌지 않음 · 261223) = head · template-name · folder · tags-comma · save"
+  "ids": "8910 Templates v1.12 꼴(#15 · 261222)\n설명 · 줄 = 라벨 중립 분자 + 라벨(현빈 261222 넓힘 · 그림 같음 확인) · 분자로 못 바꾼 줄 = 옛 꼴 그대로 · 라벨 = 낱말 변수 @lbl-…(labels.json · 한/영 · 261222)\n절 «Templates» · 끝=end-slot-fold@main(블럭 꼴 · 섹션 꼴 = 폴더·역할·추천 태그 칩)\n분자 mol-text@main(글 칸 한 줄) · 라벨 없음 · 값 tpl:@lbl-template-name\n분자 mol-select@main(고르기 한 칸) · 라벨 없음 · 값 Block\n분자 mol-text@main(글 칸 한 줄) · 라벨 없음 · 값 tpl:@lbl-folder-new(폴더 «New folder…» 고를 때만 보임 · 앱 #blk-tpl-folder-new · 판정 5 (가) · 261223)\n분자 mol-text@main(글 칸 한 줄) · 라벨 없음 · 값 tpl:@lbl-tags-comma\n분자 mol-sbtn@main(특수 버튼 · 원자 ctrl-special-btn) · 라벨 없음 · 값 «Save as block template»(261223)\n줄 이름(rid · 앱 다리 열쇠 · 바뀌지 않음 · 261223) = head · template-name · folder · folder-new · tags-comma · save"
  },
  "section-typography@main": {
   "id": "section-typography@main",
