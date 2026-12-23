@@ -418,10 +418,11 @@ export function frameGridSetRowHeight(host, r, v) {
 
 /* #316 — 행마다 내용 최소 높이(px): 행 track 을 잠깐 다 auto · 호스트 min-height 0 으로 두고 그려진 track 을 잼(경계 끌기 rowFloor 와 같은 잼 · 되돌림) */
 function _rowContentMins(host, n) {
-  const tpl = host.style.gridTemplateRows, mh = host.style.minHeight;
-  host.style.gridTemplateRows = Array(n).fill('auto').join(' '); host.style.minHeight = '0px';
+  const tpl = host.style.gridTemplateRows, mh = host.style.getPropertyValue('min-height'), mp = host.style.getPropertyPriority('min-height');
+  /* f8 H2(지디 261223 ⓐ) — data-height 호스트 = CSS min-height: attr() !important 라 인라인 '0px' 이 짐 → 늘어난 몫까지 «내용 최소»로 잼(138/238 → 바닥 188) · important 로 풂 */
+  host.style.gridTemplateRows = Array(n).fill('auto').join(' '); host.style.setProperty('min-height', '0px', 'important');
   const v = _px(getComputedStyle(host).gridTemplateRows);
-  host.style.gridTemplateRows = tpl; host.style.minHeight = mh;
+  host.style.gridTemplateRows = tpl; host.style.setProperty('min-height', mh, mp);
   return v;
 }
 /** 크기 손잡이(대조표 #1 · overlay-handles.js) — 쥔 때 그려진 행 높이 rows0(px)를 합이 +dH 가 되게 비례로 px track 에 쓴다(행마다 칸 최소 높이~상한).
