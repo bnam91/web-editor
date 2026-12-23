@@ -1174,6 +1174,7 @@ ${gridPickerHeadHTML({ id: 'cvb-grid', cols: gridCols, rows: gridRows, max: 4, o
   const _titleFontTrig = document.getElementById('cvb-title-font-trigger');
   import('./_font-picker.js').then(({ wireFontPicker }) => { if (!_titleFontTrig?.isConnected) return;
     wireFontPicker({ root: _titleFontTrig.closest('.font-picker').parentElement, p: 'cvb-title', getCurrent: () => block.dataset.cvbTitleFont || '',
+      getDefaultEl: () => block.querySelector('.cvb-card-title') || block,   // [404] 값 '' = 제목 인라인 font-family 안 냄(_cvbTitleTypo) → 카드 CSS(Pretendard)
       onPick: (v) => { if (v) block.dataset.cvbTitleFont = v; else delete block.dataset.cvbTitleFont; window.renderCanvas(block); } }); });
   document.getElementById('cvb-title-font-weight')?.addEventListener('change', (e) => {
     block.dataset.cvbTitleWeight = e.target.value; window.renderCanvas(block); window.pushHistory?.(); });
