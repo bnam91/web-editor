@@ -23,6 +23,7 @@
  * P11~P14 현빈 QA5(바탕 53466bb3d · «늘었다»만 · 견줄 앞 값 = 그 판 실측): P11 ① 카드 간격 > 16 · P12 ③ 캡션 블럭 + 두 줄 넣어도 카드 = 내용 합 ±1 · 사진 420×420 · P13 ④ 카드 안 위·아래 여백 > 10·0 · P14 ⑤ Liked 켬 = 하트 칠 = --ui-ig-like · 끔 = 옛 꼴 · (② 날짜 = 실측만 · 빨 0)
  * P15 (현빈 QA · 지디 값 30) 카드 아래끝 ↔ 점 인디케이터 위끝 = 30 ±1(바탕 bdd53aab0 = 8)
  * P16 (지디 판 ⓒ) 슬라이드 고름 = 우측 패널 «Instagram» 절 Liked·Saved 표준 체크 · 켬 = 하트 색(--ui-ig-like)·저장 채움 · 끔 = 옛 꼴 · 저장→다시 열기
+ * P17 (지디 판 · 대조표 결함) 캡션 글 진짜 누름으로 편집 들어감(8 손 안) · 글 침(새 줄) = 카드 높이 따라감 ±1 · 넘침 0
  * P7K 지킴 — 프리셋 안 넣은 칸 = freeform: 갈래 ㉮ 인스타 아닌 프리셋 있으면 그것 넣은 칸 · ㉯ 늘 = 인스타 넣은 뒤 앞·뒤 보통 슬라이드 칸 (갈래는 #insta P7K 줄에)
  * I3 칸마다(프레임 안): 계정머리 글(에셋 위) · 에셋(그림) · 새 그리드 로우(에셋 아래 · 칸 3 이상 = 하트·저장·특수기능 버튼) · 하트·저장 아이콘 이름
  * I4 넘김 = 슬라이드 블럭 GIF(탑-b 답 261223 · 지디 판 ② 조임): 프리셋 넣으면 효과 = slide-swipe · 보통 슬라이드 블럭이 이미 받는 효과 · GIF 판 = 칸 찍기(slidePrepare)가 칸마다 그림 · 그 판(slidePlan draw t 0→1)이 칸 1→2→3 게시물을 차례로 담음
@@ -798,5 +799,38 @@ test('P16 슬라이드 고름 = 우측 패널 «Instagram» 절 Liked·Saved 표
   const I3 = await igIcons(page, id);
   console.log('#insta P16', JSON.stringify({ I0, I1, I2, I3, tok }));
   expect({ heartOn, saveOn, reopen: JSON.stringify(I2) === JSON.stringify(I1), off: JSON.stringify(I3) === JSON.stringify(I0) }, '★하트·저장 켜고 끄기').toEqual({ heartOn: true, saveOn: true, reopen: true, off: true });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+/* P17 지디 판(대조표 · 캡션 손 입력 = 결함) — 실앱처럼 캡션 글 진짜 누름(펼침 두 번 누름 · 파고듦 · 글 두 번 누름)으로 편집 들어감 → 글 침(Enter 로 새 줄) → 카드 높이 = 내용 합(±1) · 넘침 0 · 친 글 들어감
+ *   누름 셈 = 사람 손(두 번 누름 2 · 누름 1) · 8 손 안에 편집 못 들어가면 빨 */
+test('P17 캡션 글 진짜 두 번 누름 = 편집 들어감 · 글 침(새 줄) = 카드 높이 따라감(±1) · 넘침 0', async ({ page }) => {
+  const errs = await scene(page);
+  const { id } = await makeInsta(page); await raf2(page); await settle(page, id);
+  const capState = () => page.evaluate((id) => {
+    const b = document.getElementById(id), c = b.querySelector(':scope > .sld-track > .sld-cell'), R = (e) => e.getBoundingClientRect();
+    const photo = [...c.querySelectorAll('.asset-block')].sort((x, y) => R(y).width * R(y).height - R(x).width * R(x).height)[0];
+    const t = [...c.querySelectorAll('.text-block')].filter((x) => R(x).top >= R(photo).bottom - 1 && !/좋아요|like/i.test(x.textContent)).at(-1);
+    if (!t) return null; const r = R(t);
+    const ed = t.querySelector('[contenteditable="true"]') || (t.isContentEditable ? t : null);
+    return { x: r.left + Math.min(40, r.width / 2), y: r.top + r.height / 2, folded: b.classList.contains('selected') && !b.classList.contains('sld-unfold'), sel: !!t.closest('.selected') && t.closest('.selected') === t, editing: !!ed && (document.activeElement === ed || ed.contains(document.activeElement)), txt: t.textContent };
+  }, id);
+  let st = await capState(); let hands = 0;
+  expect(st, '[전제] 카드 안 캡션 글 블럭').not.toBeNull();
+  for (let i = 0; i < 8 && !st.editing; i++) {
+    if (st.folded || st.sel) { await page.mouse.dblclick(st.x, st.y); hands += 2; } else { await page.mouse.click(st.x, st.y); hands += 1; }
+    await raf2(page); st = await capState();
+  }
+  console.log('#insta P17 hands', hands, 'editing', st.editing);
+  expect(st.editing, `★캡션 글 진짜 누름 ${hands} 손에도 편집 안 들어감`).toBe(true);
+  await page.keyboard.press('End'); await page.keyboard.press('Enter'); await page.keyboard.type('셋째 줄 캡션'); await page.keyboard.press('Escape'); await raf2(page); await settle(page, id);
+  const fit = await page.evaluate((id) => {
+    const c = document.querySelector(`#${id} > .sld-track > .sld-cell`), post = [...c.children].find((k) => k.querySelector('.asset-block')), kids = [...post.children].filter((k) => k.getClientRects().length);
+    const cs = getComputedStyle(post), pad = ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'].reduce((n, k) => n + (parseFloat(cs[k]) || 0), 0);
+    const sum = kids.reduce((n, k) => n + k.offsetHeight + (parseFloat(getComputedStyle(k).marginTop) || 0) + (parseFloat(getComputedStyle(k).marginBottom) || 0), 0) + pad + (parseFloat(cs.rowGap) || 0) * Math.max(0, kids.length - 1);
+    return { ch: c.offsetHeight, sum: Math.round(sum), over: c.scrollHeight - c.clientHeight, txt: c.textContent.includes('셋째 줄 캡션') };
+  }, id);
+  console.log('#insta P17', JSON.stringify(fit));
+  expect({ typed: fit.txt, fill: Math.abs(fit.sum - fit.ch) <= 1, over: fit.over <= 1 }, `★캡션 친 뒤 ${JSON.stringify(fit)}`).toEqual({ typed: true, fill: true, over: true });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
