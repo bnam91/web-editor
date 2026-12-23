@@ -191,7 +191,10 @@ const _fixedX = (block) => { const v = Math.round(+block.dataset.scrollX); retur
    _shift0 = 밀기 0 일 때 트랙이 놓인 px(가운데 꼴 translate) — 지금 그려진 첫 칸 자리 + 지금 민 값 − offsetLeft. */
 const _shift0 = (block) => { const f = block.querySelector(':scope > .sld-track')?.firstElementChild; if (!f) return 0; const z = (window.currentZoom || 40) / 100; return (f.getBoundingClientRect().left - block.getBoundingClientRect().left) / z - block.clientLeft + (_fixedX(block) || _hsX(block)) - f.offsetLeft; };
 const _scrollMin = (block) => Math.min(0, Math.round(_shift0(block)));
-const _scrollMax = (block) => { const t = block.querySelector(':scope > .sld-track'); if (!t) return 0; const last = t.lastElementChild; return last ? Math.max(0, Math.round(last.offsetLeft + last.offsetWidth - block.clientWidth)) : 0; };
+const _scrollMax = (block) => { const t = block.querySelector(':scope > .sld-track'); if (!t) return 0; const last = t.lastElementChild; if (!last) return 0;
+  /* 가운데 꼴(지디 판 ② · 현빈 «손잡이 가운데») = 진짜 끝(마지막 카드 오른끝 = 블럭 오른끝 · 첫 장면 밀림 _shift0 셈) → 첫 장면 손잡이 = 가운데 카드 자리 · 기본·단일 꼴 = 옛 식 그대로 */
+  const sh = readSlideState(block).layout.mode === 'center' ? _shift0(block) : 0;
+  return Math.max(0, Math.round(last.offsetLeft + last.offsetWidth + sh - block.clientWidth)); };
 /** 고정 켜기(지금 임시 자리를 굳힘)/끄기 — 이력은 부르는 쪽. */
 export function setSlideScrollFix(block, on) {
   if (!block) return;
