@@ -135,8 +135,8 @@ export function showSlideProperties(block, opts = {}) {
       ${layoutSizeRowHTML({ prefix: 'sld-cardw', one: { id: 'sld-cardw-number', label: slideAxis(st.fx) === 'y' ? 'Card height' : 'Card width', icon: slideAxis(st.fx) === 'y' ? 'h' : 'w', min: 20, max: 100, value: st.layout.cardW } })}
       ${layoutSizeRowHTML({ prefix: 'sld-h', one: { id: 'sld-h-number', label: 'Height', icon: 'h', min: 120, max: 1200, value: st.layout.h } })}`),   /* ★표준 Layout(C3) — 슬라이더 둘 걷음 · 카드 %는 블럭 높이와 짝이 아니라 한 칸씩 */
       sec('layout', `
-      <div class="prop-row"><span class="prop-label">레이아웃</span><select class="prop-select" id="sld-mode">
-        ${[['row', '기본'], ['center', '가운데 캐러셀'], ['single', '단일 컷']].map(([v, t]) => `<option value="${v}"${st.layout.mode === v ? ' selected' : ''}>${t}</option>`).join('')}
+      <div class="prop-row"><span class="prop-label">Layout mode</span><select class="prop-select" id="sld-mode" aria-label="Layout mode">${/* 현빈 추가 ①(지디·탑-b 261223) — «기본» 이 «왼쪽부터»로 안 읽혀 못 찾음 → 화면 글 영어 규칙 · 값(row·center·single) 그대로 · 새 키 0 */ ''}
+        ${[['row', 'Left carousel'], ['center', 'Center carousel'], ['single', 'Single']].map(([v, t]) => `<option value="${v}"${st.layout.mode === v ? ' selected' : ''}>${t}</option>`).join('')}
       </select></div>
       ${layoutGapSlotHTML({ id: 'sld-gap-number', value: st.layout.gap, min: -80, max: 80 })}${slideAxis(st.fx) === 'y' ? '' : `
       ${_dotsRowsHTML(st.layout)}
