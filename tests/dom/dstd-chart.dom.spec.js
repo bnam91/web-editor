@@ -19,13 +19,13 @@ const snap = (page, id) => page.evaluate(({ id, PANEL }) => {
   return { html: p.innerHTML, std: p.querySelectorAll('[data-std-doc]').length, proj: JSON.stringify(window.serializeProject()) };
 }, { id, PANEL });
 
-const GRD = ['grd-x-number', 'grd-y-number', 'grd-width-number', 'grd-ratio', 'grd-cellpady-number', 'grd-use-padx', 'grd-cellall-bg-hex', 'grd-stroke-body', 'grd-opacity', 'open-anim-btn', 'grd-col-gap-number', 'grd-row-gap-number'];
+const GRD = ['grd-x-number', 'grd-y-number', 'grd-width-number', 'grd-ratio', 'grd-cellpady-number', 'grd-use-padx', 'grd-cellall-bg-hex', 'grd-stroke-body', 'grd-opacity', 'open-anim-btn', 'grd-col-gap-number', 'grd-row-gap-number', 'grd-child-gap-number'];
 const BLOCKS = [
   { n: '29', cls: 'grid-block', add: () => window.addGridBlock({ via: 'script' }), d2: { id: 'grd-width-number', v: '400', key: 'gridWidth' }, a: GRD },
   { n: '37', cls: 'grid-block', add: () => window.addInfographicBlock(), d2: { id: 'grd-width-number', v: '400', key: 'gridWidth' }, a: GRD },
   { n: '30', cls: 'table-block', add: () => window.addTableBlock(), d2: { id: 'tbl-size-number', v: '20', key: 'fontSize' }, a: ['tbl-x-number', 'tbl-y-number', 'tbl-pad-number', 'tbl-font-picker', 'tbl-size-number', 'tbl-text-hex', 'tbl-fill-eye', 'tbl-fill-remove', 'tbl-opacity', 'tbl-stroke-body'] },
   { n: '55', cls: 'grid-block', add: () => window.addDuoBlock({ via: 'script' }), d2: { id: 'grd-width-number', v: '400', key: 'gridWidth' }, a: GRD },
-  { n: '32', cls: 'graph-block', add: () => window.addGraphBlock(), d2: { id: 'grb-label-size-number', v: '20', key: 'labelSize' }, a: ['grb-x-number', 'grb-y-number', 'grb-w-number', 'grb-h-number', 'grb-ratio', 'grb-label-size-number', 'grb-label-hex', 'grb-fillsec-eye', 'grb-fillsec-remove', 'grb-opacity', 'grb-fx-shadow', 'grb-item-gap-number', 'grb-xlabel-hex'] },
+  { n: '32', cls: 'graph-block', add: () => window.addGraphBlock(), d2: { id: 'grb-label-size-number', v: '20', key: 'labelSize' }, a: ['grb-x-number', 'grb-y-number', 'grb-w-number', 'grb-h-number', 'grb-ratio', 'grb-label-size-number', 'grb-label-hex', 'grb-fillsec-eye', 'grb-fillsec-remove', 'grb-opacity', 'grb-fx-shadow', 'grb-item-gap-number', 'grb-seg-gap-number', 'grb-xlabel-hex'] },
 ];
 
 test.describe('dstd 묶음 chart D1~D4', () => {

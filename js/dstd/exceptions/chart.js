@@ -66,15 +66,11 @@ export default {
    "grd-width-mode",
    "grd-size-toggle",
    "grd-grid-picker",
-   "자식 간격",
    "grd-flatten-cols",
    "tbl-img-h-num-<i>",
    "Flatten row",
-   "Column/Row gap",
-   "Child gap",
    "Nested column v-align",
    "grb-bar-thickness-number",
-   "grb-seg-gap-number",
    "grb-seg-wave-toggle"
   ],
   "notes": [
