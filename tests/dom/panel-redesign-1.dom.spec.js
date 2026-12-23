@@ -579,10 +579,12 @@ test('P18 Template 절 — 텍스트 패널: ＋ 펼침 · 저장하면 블록 �
   const errs = await scene(page);
   const id = await open(page, 'text-block', 'addTextBlock');
   await expect(page.locator('#blk-tpl-section'), '★Template 절이 없다').toBeAttached();
-  await expect(page.locator('#blk-tpl-form')).toBeHidden();
-  await page.click('#blk-tpl-toggle');
+  /* 8910 live(w4-8910-verdict · section-template@main · 블럭 04 · 절 Templates) = 폼 늘 펼침 · 접기 토글 없음 — 글 깃발 켬 판 = «토글 없음 + 폼 보임» · 끔 판 옛 ＋ 펼침 흐름 그대로 */
+  const tplStd = await page.evaluate(() => !!window.dstdApply?.FAMILY?.text);
+  if (tplStd) await expect(page.locator('#blk-tpl-form'), '★켬 = 폼 늘 펼침').toBeVisible(); else await expect(page.locator('#blk-tpl-form')).toBeHidden();
+  if (!tplStd) await page.click('#blk-tpl-toggle');
   await expect(page.locator('#blk-tpl-form')).toBeVisible();
-  await expect(page.locator('#blk-tpl-toggle')).toHaveAttribute('aria-expanded', 'true');
+  if (tplStd) await expect(page.locator('#blk-tpl-toggle'), '★켬 = 접기 토글 없음').toBeHidden(); else await expect(page.locator('#blk-tpl-toggle')).toHaveAttribute('aria-expanded', 'true');
   await page.fill('#blk-tpl-name', 'prd1-p18');
   await page.fill('#blk-tpl-tags', 'a, b');
   const before = await page.evaluate(() => (window.loadTemplates?.() || []).length);
@@ -708,7 +710,9 @@ for (const [cls, entry, num] of [['text-block', 'addTextBlock', 'txt-rot-number'
 test('P18b Template 절 — 저장 두 번 눌러도 한 개 · 새 폴더가 목록에 바로', async ({ page }) => {
   const errs = await scene(page);
   await open(page, 'text-block', 'addTextBlock');
-  await page.click('#blk-tpl-toggle');
+  /* 8910 live(w4-8910-verdict · section-template@main · 블럭 04 · 절 Templates) = 폼 늘 펼침 · 접기 토글 없음 — 글 깃발 켬 판 = 토글 없음 + 폼 보임 · 끔 판 옛 누름 */
+  if (await page.evaluate(() => !!window.dstdApply?.FAMILY?.text)) { await expect(page.locator('#blk-tpl-toggle'), '★켬 = 접기 토글 없음').toBeHidden(); await expect(page.locator('#blk-tpl-form'), '★켬 = 폼 늘 펼침').toBeVisible(); }
+  else await page.click('#blk-tpl-toggle');
   await page.fill('#blk-tpl-name', 'prd1-p18b');
   await page.selectOption('#blk-tpl-folder', '__new__');
   await page.fill('#blk-tpl-folder-new', 'P18B폴더');
