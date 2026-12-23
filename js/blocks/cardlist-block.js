@@ -136,18 +136,19 @@ function _applyLabel(host) {   // 위치 = 안쪽 그리드 줄 차례 · 숨김
   }
 }
 /* ④ 겹침(현빈 9499 · 지디 설계) — 그림을 a1 에서 바깥 칸(카드) 배경 그림으로 옮김 · 풀면 되돌림 · 한 번 = cardListApply 이력 한 칸(⌘Z = 통째 표본)
-   shortcut: 빈 그림(자리표시)은 안 옮김(a1 에 그대로 · 띠만 겹침 자리) — 빈 카드 겹침 꼴이 필요하면 카드 배경 자리표시로 */
+   빈 그림(자리표시) = 카드 배경 자리표시(체크 무늬 · bgImgEmpty + sec-bg-empty = 칸 «Show checker» 와 같은 키)로 옮김 → 빈 카드도 카드 통째 위에 띠 */
 function _moveImg(card, toBg) {
   const med = _gc(card, 'media'); if (!med) return;
   const a = med.querySelector(':scope > [data-card-role="img"]');
-  if (toBg && a?.dataset.imgSrc) {
-    card.dataset.bgImg = a.dataset.imgSrc; card.dataset.bgSize = a.dataset.fit === 'contain' ? 'contain' : 'cover';
-    a.remove(); window.applyFrameBgImageInline?.(card);
-  } else if (!toBg && !a && card.dataset.bgImg) {
+  if (toBg && a) {
+    if (a.dataset.imgSrc) { card.dataset.bgImg = a.dataset.imgSrc; card.dataset.bgSize = a.dataset.fit === 'contain' ? 'contain' : 'cover'; window.applyFrameBgImageInline?.(card); }
+    else { card.dataset.bgImgEmpty = '1'; card.classList.add('sec-bg-empty'); }
+    a.remove();
+  } else if (!toBg && !a && (card.dataset.bgImg || card.dataset.bgImgEmpty === '1')) {
     const { block } = makeAssetBlock(); block.dataset.cardRole = 'img'; block.dataset.layerName = 'Image';
     if (card.dataset.bgSize === 'contain') block.dataset.fit = 'contain';
-    med.appendChild(block); window.setAssetImageFromSrc?.(block, card.dataset.bgImg); window.bindBlock?.(block);
-    delete card.dataset.bgImg; delete card.dataset.bgSize;
+    med.appendChild(block); if (card.dataset.bgImg) window.setAssetImageFromSrc?.(block, card.dataset.bgImg); window.bindBlock?.(block);
+    delete card.dataset.bgImg; delete card.dataset.bgSize; delete card.dataset.bgImgEmpty; card.classList.remove('sec-bg-empty');
     for (const p of ['backgroundImage', 'backgroundSize', 'backgroundPosition', 'backgroundRepeat']) card.style[p] = '';
   }
 }
