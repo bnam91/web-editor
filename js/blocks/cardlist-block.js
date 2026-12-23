@@ -312,7 +312,7 @@ function _imgSecHTML(host, cards) {
   const imgs = cards.map((k) => _role(k, 'img')).filter(Boolean); if (!imgs.length) return '';
   const fit = _same(imgs.map((a) => a.dataset.fit || 'cover'));
   const pct = _imgPct(host);
-  return `<div class="prop-row"><span class="prop-label" title="Image : text">Image ratio</span><input type="text" class="prop-input" data-cdl="img:pct" aria-label="Image ratio" title="Image : text — e.g. 50 → 50:50 · outside ${IMG_PCT_MIN}–${IMG_PCT_MAX}% snaps to the nearest end" placeholder="Auto" value="${pct ? `${pct}:${Math.round((100 - pct) * 10) / 10}` : ''}"></div>`
+  return `<div class="prop-row"><span class="prop-label" title="Image : text">Image ratio</span><input type="text" class="prop-input" data-cdl="img:pct" aria-label="Image ratio" title="Image : text — e.g. 50 → 50:50 · outside ${IMG_PCT_MIN}–${IMG_PCT_MAX}% snaps to the nearest end" placeholder="Auto" value="${pct ? `${Math.round(pct)}:${100 - Math.round(pct)}` : ''}"></div>`
     + _selRow('Ratio', 'img:ratio', Object.keys(CARD_RATIOS).map((k) => [k, k]), _ratioKey(host), 1)
     + `<div class="prop-row"><span class="prop-label">Fit</span><div class="prop-align-group">${[['cover', 'Fill'], ['contain', 'Fit']].map(([f, t]) => `<button type="button" class="prop-align-btn${fit === f ? ' active' : ''}" data-cdl="img:fit" data-fit="${f}" title="${t}">${t}</button>`).join('')}</div></div>`;
 }
