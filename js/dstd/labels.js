@@ -6959,6 +6959,13 @@ export default {
    "ko": "참고 이미지",
    "short_en": "",
    "src": "Layout guide 끝 줄 · 261223"
+  },
+  {
+   "id": "lbl-folder-new",
+   "en": "New folder name...",
+   "ko": "새 폴더 이름...",
+   "short_en": "",
+   "src": "Templates 절 folder-new 줄 · 앱 _panel-frame.js #blk-tpl-folder-new placeholder · 261223"
   }
  ]
 };
