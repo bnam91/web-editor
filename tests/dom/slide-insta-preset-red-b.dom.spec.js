@@ -7,7 +7,7 @@
  * I1 입구 진짜 클릭 = 슬라이드 블럭(프레임 칸 · 칸 2 이상 = 넘길 것) · 오류 0
  * I2 4:5 = 게시물 «사진»(칸 안 에셋) 비율 — 에셋 높이/폭 = 1.25(±1%) · 칸 전체는 4:5 아님(계정머리+사진+단추 줄+글 세로 꼴 · 탑-b 바로잡음 261223) · 칸 폭 꽉 채움 단언 0(원문 밖)
  * I3 칸마다(프레임 안): 계정머리 글(에셋 위) · 에셋(그림) · 새 그리드 로우(에셋 아래 · 칸 3 이상 = 하트·저장·특수기능 버튼) · 하트·저장 아이콘 이름
- * I4 넘김 = 슬라이드 블럭 GIF(탑-b 답 261223): 효과 = 보통 슬라이드 블럭이 이미 받는 효과 하나(이름 단언 0 · flow 포함) · GIF 판 = 칸 찍기(slidePrepare)가 칸마다 그림 · 그 판(slidePlan draw t 0→1)이 칸 1→2→3 게시물을 차례로 담음
+ * I4 넘김 = 슬라이드 블럭 GIF(탑-b 답 261223 · 지디 판 ② 조임): 프리셋 넣으면 효과 = slide-swipe · 보통 슬라이드 블럭이 이미 받는 효과 · GIF 판 = 칸 찍기(slidePrepare)가 칸마다 그림 · 그 판(slidePlan draw t 0→1)이 칸 1→2→3 게시물을 차례로 담음
  * I5 하트(또는 저장) 특수기능 켬(진짜 손: 아이콘 고름(펼침 두 번 누름 → 클릭 파고듦) → 오른 패널 Component 탭 → 이름표 Liked/Saved 체크 · 캔버스 아이콘 다시 누름은 고름만) → 앱 undo() 한 번 = 켜기 «전» 꼴(아이콘 이름·색 다 옛것) · redo() = 켠 꼴 다시(지디 261223 · 진짜 ⌘키 0 = 앱 함수)
  * I6 프리셋 하트·저장 아이콘 고름 → 패널의 옛 «채움/선»(Material Symbols [data-ms-fill] 줄) 안 보임 = computed display none·visibility hidden·크기 0(hidden 속성만으론 판정 안 함) · 없음도 안 보임
  * I6K 지킴 — 같은 판 프리셋 아닌 보통 material 아이콘(addIconifyBlock 'material-symbols:favorite') 고름 → 그 줄 보임(바탕부터 초)
@@ -170,6 +170,7 @@ test('I4 넘김 = 슬라이드 블럭 GIF — 기존 효과 하나 · GIF 판이
     return r;
   }, L.fx);
   expect(known.plain, '[전제] 보통 슬라이드 블럭 만듦').toBe(true);
+  expect(L.fx, '★프리셋 넣은 직후 넘김 효과 = swipe(지디 판 ②)').toBe('slide-swipe');
   expect(known.takes, `★효과 ${L.fx} = 보통 슬라이드 블럭 기존 효과 명부 밖(프리셋이 새 움직임 들임)`).toBe(true);
   /* GIF 판: 칸 찍기 뒤 칸 그림 n 장 · 칸 i 그림을 i 번째 단색으로 바꿔 끼우고(찍기 성공 확인 뒤 · 칸들이 같은 틀이라 실제 그림으론 어느 칸인지 못 가름) t 0→1 60 장면 중 가장 넓은 색 = 보이는 칸 → 처음 보인 차례 */
   const g = await page.evaluate(async (id) => {
@@ -194,6 +195,30 @@ test('I4 넘김 = 슬라이드 블럭 GIF — 기존 효과 하나 · GIF 판이
   }, id);
   expect(g.shot && g.shot.ok && g.shot.n === L.n, `★칸 찍기 = 칸마다 그림 ${JSON.stringify(g.shot)}`).toBe(true);
   expect({ ms: g.ms > 0, first: g.first }, `★GIF 판이 칸 1→2→3 차례로 담음 ${JSON.stringify(g)}`).toEqual({ ms: true, first: [...Array(L.n).keys()] });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+/* I4b 지디 판 ② — 사용자가 GIF 패널에서 효과를 바꾸면 그 값 그대로(프리셋 뒤 바꿈이 남음): 슬라이드 고름 → «애니메이션 GIF 만들기» 진짜 클릭 → 목록에서 지금과 다른 첫 효과 진짜 클릭 → 닫음
+ *   → 블럭 효과·GIF 계획 = 고른 값 · 고름 풀고 다시 고름 + 다시 그림 뒤에도 그 값(프리셋이 swipe 로 되돌리지 않음) · 이름은 목록 차례로 고름(박지 않음) */
+test('I4b 프리셋 뒤 GIF 패널에서 바꾼 넘김 효과 = 그대로 남음', async ({ page }) => {
+  const errs = await scene(page);
+  const { id } = await makeInsta(page);
+  const fx0 = await page.evaluate((id) => document.getElementById(id).dataset.animFx || null, id);
+  await page.evaluate((id) => { window.deselectAll?.(); window.selectBlock?.(id); }, id);
+  const gifBtn = page.locator('#panel-right').getByRole('button', { name: /애니메이션 GIF|GIF/ }).first();
+  await expect(gifBtn, '[전제] 슬라이드 패널 GIF 단추').toBeVisible();
+  await gifBtn.click();
+  const items = page.locator('#anim-list .anim-item');
+  await expect.poll(() => items.count(), { message: '[전제] GIF 패널 효과 목록' }).toBeGreaterThan(1);
+  const pick = await page.evaluate((fx0) => { const el = [...document.querySelectorAll('#anim-list .anim-item')].find((e) => e.dataset.id !== fx0); if (!el) return null; el.dataset.instaFx = '1'; return el.dataset.id; }, fx0);
+  expect(pick, '[전제] 지금과 다른 효과 있음').not.toBeNull();
+  await page.click('#anim-list .anim-item[data-insta-fx="1"]');
+  await page.evaluate(() => { window.closeAnimModal?.(); document.activeElement?.blur?.(); });
+  const read = () => page.evaluate((id) => { const b = document.getElementById(id); return { fx: b.dataset.animFx || null, plan: window.slidePlan?.(b)?.fx || null }; }, id);
+  await expect.poll(read, { message: `★GIF 패널에서 고른 ${pick} 이 블럭에 남음(전 ${fx0})` }).toEqual({ fx: pick, plan: pick });
+  await page.evaluate((id) => { window.deselectAll?.(); window.selectBlock?.(id); window.renderSlideBlock?.(document.getElementById(id)); }, id);
+  await raf2(page);
+  expect(await read(), `★고름 풀고 다시 고름 + 다시 그림 뒤에도 ${pick}(프리셋이 되돌리지 않음)`).toEqual({ fx: pick, plan: pick });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
