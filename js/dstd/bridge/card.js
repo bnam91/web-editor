@@ -36,7 +36,7 @@ export default {
         fill: { 'color:0-0': 'ifc-fill-box' },
       },
       exc: {
-        typography: { keepOld: ['weight-size'], notes: ['판정 대기 · 지디 261223 ⓑ · 부위 라벨(지디 판정 A4 261128 · rpqa g4#8) 유지 — 크기 줄(weight-size)만 옛 몸 그대로'], dim: {
+        typography: { dim: {
           'font:0-0': '숫자 크기만 받아요 — 그리개가 numSize 하나만 읽어요',
           'weight-size:0-0': '숫자 크기만 받아요 — 그리개가 numSize 하나만 읽어요',
           'text-style:0-0': '숫자 크기만 받아요 — 그리개가 numSize 하나만 읽어요',
