@@ -32,6 +32,7 @@ const IG_BTN = Object.freeze({
 /* 판 Ⓑ(게시물 420 absolute 가운데) 폐기 — 현빈 확정 261223 + QA3: 블럭 = Exclude padding 꽉 · 카드(칸) 폭 420 · 칸 = stack · 게시물 = 칸 폭 꽉 · 사진 정사각 = 칸 폭 기준 */
 /* 카드 간격 32 = 섹션 좌우 패딩(32)과 같은 숨 — QA5 ① «16 보다 더» · Instagram 피드 캐러셀은 간격 0(한 장씩)·슬라이드 기본 16 이라 둘 다 근거 못 됨 */
 export const IG_CARD_GAP = 32;
+export const IG_DOT_GAP = 30;   // 카드↔점 갭(현빈 QA ① 지디 «8 은 너무 적다 → 30 고정») = 있는 슬라이드 키 dotGap(패널 «칸↔점 갭» · 0~40) · 새 키 0
 export const IG_POST_W = 420;          // 카드(칸) 폭 = 게시물 폭(QA3)
 export const IG_POST_PAD_Y = 12;      // 카드 위·아래 패딩(QA5 ④)
 export const IG_PHOTO_RATIO = 1;      // 정사각(현빈 QA3 · 지디 261223 ③ · 4:5 걷음) = 높이/폭
@@ -129,7 +130,7 @@ export function applyInstaPreset(block) {
    * 앞 판(블럭 폭 420 인라인 · 가운데 auto · 단일 컷 · 간격 0)은 걷음 */
   block.dataset.fullBleed = 'true';
   /* 카드 가운데(지디 판 «가운데» 지킴 · 7aedd86eb 빨 P8) = 있는 정지 꼴 «가운데 캐러셀»(mode center · 둘째 카드가 가운데 · 양옆 카드 보임 · 현빈 사본 인스타 슬라이드도 이 꼴) · 새 키 0 */
-  setSlideLayout(block, { mode: 'center', gap: IG_CARD_GAP, dots: 'bottom', ...Object.fromEntries(Object.entries(dot).filter(([, v]) => v)) });
+  setSlideLayout(block, { mode: 'center', gap: IG_CARD_GAP, dots: 'bottom', dotGap: IG_DOT_GAP, ...Object.fromEntries(Object.entries(dot).filter(([, v]) => v)) });
   const bw = block.clientWidth;
   if (bw > 0) setSlideLayout(block, { cardW: Math.min(100, +(IG_POST_W / bw * 100).toFixed(3)) });   // shortcut: 카드 폭 % 라 뒤에 섹션 폭·패딩이 바뀌면 420 에서 벗어남 — px 카드 폭 키가 생기면 그걸로
   for (const c of empty) {
