@@ -30,12 +30,12 @@ function _setCellBg(c, v) { c.style.backgroundImage = ''; c.style.backgroundColo
 function _cellRowsHTML(block, st, selCell) {
   const cells = slideCells(block), n = cells.length;
   const rows = cells.map((c, i) => `<div class="prop-row prop-row--wide sld-cell-row${c === selCell ? ' active' : ''}" data-idx="${i}">
-        <span class="prop-label">칸 ${i + 1}</span>
-        <input type="number" class="prop-number sld-cw" min="20" max="100" step="1" value="${c.dataset.w ?? st.layout.cardW}" aria-label="칸 ${i + 1} ${slideAxis(st.fx) === 'y' ? '높이' : '폭'} %" title="이 칸 ${slideAxis(st.fx) === 'y' ? '높이' : '폭'}(%, 20~100)">${slideAxis(st.fx) === 'y' ? '' : `
-        <input type="number" class="prop-number sld-ch" min="20" max="100" step="1" value="${c.dataset.h ?? 100}" aria-label="칸 ${i + 1} 높이 %" title="이 칸 높이(%, 20~100)">`}
-        <button class="prop-btn sld-cell-up" title="${i === 0 ? '맨 앞 칸이라 더 앞으로 못 간다' : '앞으로'}"${i === 0 ? ' disabled' : ''}>${TRI_UP_ICON_SVG}</button>
-        <button class="prop-btn sld-cell-down" title="${i === n - 1 ? '맨 뒤 칸이라 더 뒤로 못 간다' : '뒤로'}"${i === n - 1 ? ' disabled' : ''}>${TRI_DOWN_ICON_SVG}</button>
-        <button type="button" class="prop-icon-btn sld-cell-del" title="${n <= 1 ? '칸이 하나뿐이라 못 뺀다' : '삭제'}" aria-label="삭제"${n <= 1 ? ' disabled' : ''}>−</button>
+        <span class="prop-label">Cell ${i + 1}</span>
+        <input type="number" class="prop-number sld-cw" min="20" max="100" step="1" value="${c.dataset.w ?? st.layout.cardW}" aria-label="Cell ${i + 1} ${slideAxis(st.fx) === 'y' ? 'height' : 'width'} %" title="This cell ${slideAxis(st.fx) === 'y' ? 'height' : 'width'} (%, 20–100)">${slideAxis(st.fx) === 'y' ? '' : `
+        <input type="number" class="prop-number sld-ch" min="20" max="100" step="1" value="${c.dataset.h ?? 100}" aria-label="Cell ${i + 1} height %" title="This cell height (%, 20–100)">`}
+        <button class="prop-btn sld-cell-up" title="${i === 0 ? 'Already first' : 'Move up'}"${i === 0 ? ' disabled' : ''}>${TRI_UP_ICON_SVG}</button>
+        <button class="prop-btn sld-cell-down" title="${i === n - 1 ? 'Already last' : 'Move down'}"${i === n - 1 ? ' disabled' : ''}>${TRI_DOWN_ICON_SVG}</button>
+        <button type="button" class="prop-icon-btn sld-cell-del" title="${n <= 1 ? 'Only one cell — cannot delete' : 'Delete'}" aria-label="Delete"${n <= 1 ? ' disabled' : ''}>−</button>
       </div>`).join('');
   const k = selCell ? cells.indexOf(selCell) : -1;
   return `${rows}
@@ -49,7 +49,7 @@ function _cellPartsHTML(c, k, st) {
   /* ★표준 Layout(C3 · 현빈 261124 L-4/7) — 칸 폭%·높이% 슬라이더 걷음 → 한 칸씩(% 축이라 사슬 없음) · id·키·범위 무변 */
   return `${layoutSizeRowHTML({ prefix: 'sld-cell-w', one: { id: 'sld-cell-w-number', label: vert ? '높이' : '폭', icon: vert ? 'h' : 'w', ..._sldPxRange(_sldLen(c.closest('.slide-block'), st)), value: _sldPx(normCardW(c.dataset.w) ?? st.layout.cardW, _sldLen(c.closest('.slide-block'), st)) } })}${vert ? '' : `
       ${layoutSizeRowHTML({ prefix: 'sld-cell-h', one: { id: 'sld-cell-h-number', label: '높이', icon: 'h', ..._sldPxRange(_sldCross(c.closest('.slide-block'), st)), value: _sldPx(normCardH(c.dataset.h) ?? 100, _sldCross(c.closest('.slide-block'), st)) } })}`}
-      <div class="prop-row">${checkHTML({ id: 'sld-cell-bg-on', label: '배경', checked: _cellBgOn(c), attrs: `aria-label="칸 ${k + 1} 배경"` })}</div>
+      <div class="prop-row">${checkHTML({ id: 'sld-cell-bg-on', label: 'Background', checked: _cellBgOn(c), attrs: `aria-label="Cell ${k + 1} background"` })}</div>
       <div class="prop-row"><button class="prop-btn" id="sld-cell-back" style="width:100%">슬라이드 전체 설정</button></div>`;
 }
 /* 그림자 = Effects 절(일반 프레임과 같은 절 이름) · 저장 키 dataset.shadow 그대로(GIF deco·103 기본값이 읽는다) */
