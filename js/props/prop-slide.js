@@ -141,7 +141,7 @@ export function showSlideProperties(block, opts = {}) {
       ${layoutGapSlotHTML({ id: 'sld-gap-number', value: st.layout.gap, min: -80, max: 80 })}${slideAxis(st.fx) === 'y' ? '' : `
       ${_dotsRowsHTML(st.layout)}
       <div class="prop-row">
-        ${checkHTML({ id: 'sld-scroll-fix', label: '스크롤 고정', checked: block.dataset.scrollX })}
+        ${checkHTML({ id: 'sld-scroll-fix', label: 'Lock scroll', checked: block.dataset.scrollX })}
       </div>`}${/* g3#26(지디 · layout_v1.4 2군) — «패딩 제외» = Layout 맨 아래 · 같은 줄·부품·id · 체크 하나뿐이던 Padding 절 걷음 */ canFB ? layoutPadExcludeClipHTML({ exclude: { id: 'sld-fullbleed', checked: block.dataset.fullBleed === 'true' } }) : ''}`),   // C8 A(13320) — 공용 체크 줄
       sec('padding', compTabInScope(block) ? layoutPadSlotHTML({ na: SLD_PAD_NA_WHY }) : ''),   // 242 RPQA-G3-PADDING-01 ⑥ — 슬라이드는 패딩 값이 없다 = 흐림 + 까닭(id 없는 칸 · 새 키 0 · 깃발 f6 뒤 · 끄면 절 0 = 옛 바이트)
       sec('appearance', appearanceSectionHTML({ prefix: 'sld', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: compTabInScope(block) }), { fold: compTabInScope(block) ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'sld' }) }),   // 0.9.14 F6-e — 깃발 f6 켜면 Design 표준 한 줄·접기   // A4 Opacity(블럭) · B13 머리 눈 = 표준 보류 표식(다른 A4 블럭과 같게)
@@ -217,24 +217,25 @@ window.showSlideProperties = showSlideProperties;
    · 아래 줄: 점 = 칸↔점 갭 · 점 간격 · 켜진/꺼진 점 / 진행바 = 칸↔바 갭 · 바 두께 · 채운/빈 색(갭·색 = 점과 같은 키 — 모양을 바꿔도 유지) */
 const _SB_UP = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 1.5h8M6 10.5V4.5M3.5 7L6 4.5 8.5 7"/></svg>';
 const _SB_DN = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10.5h8M6 1.5v6M3.5 5L6 7.5 8.5 5"/></svg>';
+/* 화면 글 영어(지디·탑-b 261223 «Layout 절 한글 라벨 다 영어») — 라벨·옵션 글만 · 키·값·id 무변 */
 function _dotsRowsHTML(L) {
   const kind = L.dots === 'none' ? 'none' : L.dotShape, top = L.dots === 'top';
-  const posT = `점 표시 위치: ${top ? '위' : '아래'} — 누르면 ${top ? '아래' : '위'}`;
+  const posT = `Indicator position: ${top ? 'Top' : 'Bottom'} — click for ${top ? 'Bottom' : 'Top'}`;
   const head = `
-      <div class="prop-row"><span class="prop-label">점 표시</span><select class="prop-select" id="sld-dots-kind" aria-label="표시 모양" title="표시 모양 — 없음 · 점 · 진행바" style="flex:1 1 0;min-width:0">
-        ${[['none', '없음'], ['dots', '점'], ['bar', '진행바']].map(([v, t]) => `<option value="${v}"${kind === v ? ' selected' : ''}>${t}</option>`).join('')}
+      <div class="prop-row"><span class="prop-label">Indicator</span><select class="prop-select" id="sld-dots-kind" aria-label="Indicator" title="Indicator — None · Dots · Progress bar" style="flex:1 1 0;min-width:0">
+        ${[['none', 'None'], ['dots', 'Dots'], ['bar', 'Progress bar']].map(([v, t]) => `<option value="${v}"${kind === v ? ' selected' : ''}>${t}</option>`).join('')}
       </select>${kind === 'none' ? '' : `<button type="button" class="prop-chain-btn" id="sld-dots-pos" data-pos="${top ? 'top' : 'bottom'}" aria-label="${posT}" title="${posT}">${top ? _SB_UP : _SB_DN}</button>`}</div>`;
   if (kind === 'none') return head;
   if (kind === 'bar') return head + `
-      ${layoutSlotNumberHTML({ id: 'sld-bargap-number', label: '칸↔바 갭', value: L.dotGap, min: 0, max: 40 })}
-      ${layoutSlotNumberHTML({ id: 'sld-barh-number', label: '바 두께', value: L.barThick, min: 1, max: 12 })}
-      <div class="prop-row"><span class="prop-label">채운 색</span>${colorFieldHTML({ idPrefix: 'sld-bon', hex: L.dotOn })}</div>
-      <div class="prop-row"><span class="prop-label">빈 색</span>${colorFieldHTML({ idPrefix: 'sld-boff', hex: L.dotOff })}</div>`;
+      ${layoutSlotNumberHTML({ id: 'sld-bargap-number', label: 'Gap to bar', value: L.dotGap, min: 0, max: 40 })}
+      ${layoutSlotNumberHTML({ id: 'sld-barh-number', label: 'Bar thickness', value: L.barThick, min: 1, max: 12 })}
+      <div class="prop-row"><span class="prop-label">Filled color</span>${colorFieldHTML({ idPrefix: 'sld-bon', hex: L.dotOn })}</div>
+      <div class="prop-row"><span class="prop-label">Empty color</span>${colorFieldHTML({ idPrefix: 'sld-boff', hex: L.dotOff })}</div>`;
   return head + `
-      ${layoutSlotNumberHTML({ id: 'sld-dotgap-number', label: '칸↔점 갭', value: L.dotGap, min: 0, max: 40 })}
-      ${layoutSlotNumberHTML({ id: 'sld-dotspace-number', label: '점 간격', value: L.dotSpace, min: 2, max: 40 })}
-      <div class="prop-row"><span class="prop-label">켜진 점</span>${colorFieldHTML({ idPrefix: 'sld-don', hex: L.dotOn })}</div>
-      <div class="prop-row"><span class="prop-label">꺼진 점</span>${colorFieldHTML({ idPrefix: 'sld-doff', hex: L.dotOff })}</div>`;
+      ${layoutSlotNumberHTML({ id: 'sld-dotgap-number', label: 'Gap to dots', value: L.dotGap, min: 0, max: 40 })}
+      ${layoutSlotNumberHTML({ id: 'sld-dotspace-number', label: 'Dot spacing', value: L.dotSpace, min: 2, max: 40 })}
+      <div class="prop-row"><span class="prop-label">Active dot</span>${colorFieldHTML({ idPrefix: 'sld-don', hex: L.dotOn })}</div>
+      <div class="prop-row"><span class="prop-label">Inactive dot</span>${colorFieldHTML({ idPrefix: 'sld-doff', hex: L.dotOff })}</div>`;
 }
 
 /** 142 — 칸의 프레임 패널(prop-frame)이 부르는 «슬라이드 칸» 조각: content = 칸 줄 + 고른 칸 넷 · effects = 그림자 3단(Q4) · wire = 배선 한 벌 */
