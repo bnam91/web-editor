@@ -1,0 +1,228 @@
+/* dstd-decisions10 — 판정 10(현빈 261223 확정 · 10 다 (가)) 화면 시험 · 판정마다 test 하나(D10-1 … D10-10)
+ * 통과조건 원천 = rp-serve/catalog/docs/dstd/DECISIONS-10-261223.md 의 (가) 글 + catalog sections/*.json 줄 rid
+ * 꼴 = dstd-text.dom.spec.js(앱 띄움 · 넣기 메뉴 add 함수로 새 블럭 · openPanelForBlock · window.dstdApply.FAMILY 켬)
+ * 양성대조 = 같은 잼을 깃발 끔 판에서도 돌려 «거짓» 이어야 함(켬일 때만 초 = 표준화가 만든 꼴)
+ * 시험만 쓴 손(다리 짓지 않음) · 다리·예외 파일 안 읽음 · 칸 id = 앱 js/props 에서 */
+const { test, expect } = require('@playwright/test');
+const { bootApp } = require('./_root-harness.js');
+
+const PANEL = '#panel-right .panel-body';
+const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+
+async function start(page) {
+  const errs = await bootApp(page);
+  await page.waitForFunction(() => typeof window.dstdApply === 'function', null, { timeout: 20000 });
+  await page.evaluate(() => { const F = window.dstdApply.FAMILY; Object.keys(F).forEach((k) => { F[k] = false; }); });
+  await page.evaluate(async () => { await window.addSection(); const s = [...document.querySelectorAll('#canvas .section-block')].pop(); window.selectSection(s); });
+  return errs;
+}
+
+async function addBlock(page, add, sel) {
+  const ids0 = await page.evaluate((sel) => [...document.querySelectorAll(`#canvas ${sel}`)].map((e) => e.id), sel);
+  await page.evaluate((add) => new Function(`return window.${add}`)(), add);
+  await settle(page);
+  const id = await page.evaluate(({ sel, ids0 }) => [...document.querySelectorAll(`#canvas ${sel}`)].map((e) => e.id).find((x) => x && !ids0.includes(x)), { sel, ids0 });
+  expect(id, `새 블럭 ${add}`).toBeTruthy();
+  return id;
+}
+
+const fam = (page, f, v) => page.evaluate(({ f, v }) => { window.dstdApply.FAMILY[f] = v; }, { f, v });
+const open = async (page, id) => { await page.evaluate((id) => window.openPanelForBlock(document.getElementById(id)), id); await settle(page); };
+
+/* 켬 판 잼 = true · 끔 판 같은 잼 = false(양성대조) · 잼 함수 = 브라우저에서 도는 (arg) => 결과 */
+async function onOff(page, id, f, m, arg, what) {
+  await fam(page, f, true);
+  let on;
+  try { await open(page, id); on = await page.evaluate(m, { PANEL, ...arg }); }
+  finally { await fam(page, f, false); }
+  await open(page, id);
+  const off = await page.evaluate(m, { PANEL, ...arg });
+  expect(on, `${what} — 켬`).toEqual(expect.objectContaining({ ok: true }));
+  expect(off.ok, `${what} — 끔 대조(그 꼴 아님)`).toBe(false);
+  return on;
+}
+
+
+test.describe('dstd 판정 10 화면', () => {
+  test('D10-1 — card·chart Selection 색이 표준 Selection 절에', async ({ page }) => {
+    const errs = await start(page);
+    /* 원문: «(가) 표준 Selection 절로 되돌림» · 카탈로그 rid accent·text-color·secondary */
+    const m = ({ PANEL, ids }) => {
+      const p = document.querySelector(PANEL);
+      const sec = p.querySelector('.prop-section[data-sec="selection"][data-std-doc]');
+      const where = ids.map((q) => { const e = p.querySelector('#' + q); return e ? (sec?.contains(e) && !!e.closest('.prop-std') && !e.closest('.prop-std-rest')) : 'none'; });
+      return { ok: !!sec && where.some((w) => w === true) && where.every((w) => w === true || w === 'none'), where };
+    };
+    const card = await addBlock(page, 'addInfoCardBlock()', '.infocard-block');
+    await onOff(page, card, 'card', m, { ids: ['ifc-accent-hex', 'ifc-text-hex', 'ifc-sub-hex'] }, 'infocard 강조·글자·보조 = 표준 Selection .prop-std');
+    const graph = await addBlock(page, 'addGraphBlock()', '.graph-block');
+    await onOff(page, graph, 'chart', m, { ids: ['grb-label-hex', 'grb-vlabel-hex', 'grb-xlabel-hex'] }, '그래프 글 부위 색 = 표준 Selection .prop-std');
+    expect(errs, 'pageerror 0').toEqual([]);
+  });
+
+  test('D10-2 — 표 Fill 색 줄 = 글자색', async ({ page }) => {
+    const errs = await start(page);
+    /* 원문: «(가) 표준 Fill 색 줄 = 그 블럭의 «주 색»(글자색)으로 받고 예외 장부에 적음» · 카탈로그 rid color */
+    const id = await addBlock(page, 'addTableBlock()', '.table-block');
+    const m = ({ PANEL }) => {
+      const e = document.querySelector(PANEL)?.querySelector('#tbl-text-hex');
+      return { ok: !!e && !!e.closest('.prop-section[data-sec="fill"][data-std-doc] .prop-std') && !e.closest('.prop-std-rest') };
+    };
+    await onOff(page, id, 'chart', m, {}, '표 글자색 칸 = 표준 Fill .prop-std');
+    const red = (id) => page.evaluate((id) => [...document.getElementById(id).querySelectorAll('*')].some((e) => getComputedStyle(e).color === 'rgb(255, 0, 0)'), id);
+    await fam(page, 'chart', true);
+    try {
+      await open(page, id);
+      expect(await red(id), '바꾸기 전 빨강 글자 0').toBe(false);
+      const inp = page.locator('#tbl-text-hex');
+      await inp.fill('#FF0000');
+      await inp.press('Enter');
+      await inp.dispatchEvent('change');
+      await page.evaluate(() => document.activeElement?.blur?.());
+      await settle(page);
+      expect(await red(id), 'Fill 색 줄 #FF0000 → 표 글자색 빨강').toBe(true);
+    } finally { await fam(page, 'chart', false); }
+    expect(errs, 'pageerror 0').toEqual([]);
+  });
+
+  test('D10-3 — 표준 Layout Gap 줄 · 자식 없는 글 블럭은 흐림', async ({ page }) => {
+    const errs = await start(page);
+    /* 원문: «(가) 표준 Layout 에 Gap 줄을 더하고 자식 없는 블럭은 흐림» · 카탈로그 rid gap(@lbl-gap) */
+    const m = ({ PANEL, want }) => {
+      const sec = document.querySelector(PANEL)?.querySelector('.prop-section[data-sec="layout"][data-std-doc]');
+      const row = sec?.querySelector('.prop-std .lrow[data-rid="gap"]');
+      if (!row || row.offsetParent === null) return { ok: false, why: 'gap 줄 안 보임' };
+      const cs = [...row.querySelectorAll('input,select,button,textarea')];
+      if (!cs.length) return { ok: false, why: '칸 0' };
+      const dim = (c) => c.disabled || c.readOnly || c.getAttribute('aria-disabled') === 'true';
+      if (want === 'live') return { ok: cs.some((c) => !dim(c)) && !row.querySelector('[data-std-dim]'), why: 'live' };
+      return { ok: cs.every((c) => dim(c) && !!c.title), why: cs.map((c) => `${c.id}:${dim(c)}:${c.title}`).join(' ') };
+    };
+    const frame = await addBlock(page, 'addFrameBlock()', '.frame-block');
+    await onOff(page, frame, 'frame', m, { want: 'live' }, '프레임 = Gap 줄 보이고 산 간격 칸');
+    const txt = await addBlock(page, "addTextBlock('body')", '.text-block');
+    await onOff(page, txt, 'text', m, { want: 'dim' }, '글 블럭 = Gap 줄 칸 흐림 + title 까닭');
+    expect(errs, 'pageerror 0').toEqual([]);
+  });
+
+  test('D10-4 — 그림자 3단 = 표준 Drop shadow 카드 프리셋', async ({ page }) => {
+    const errs = await start(page);
+    /* 원문: «(가) 표준 Drop shadow 카드로 갈음 · 3단은 프리셋 값» · 카탈로그 effects «rid shadow-preset · None·Soft·Strong» */
+    const id = await addBlock(page, 'addMockupBlock()', '.mockup-block');
+    const m = ({ PANEL }) => {
+      const std = document.querySelector(PANEL)?.querySelector('.prop-section[data-sec="effects"][data-std-doc] .prop-std');
+      const names = std ? [...std.querySelectorAll('button')].filter((b) => !b.closest('.prop-std-rest') && b.offsetParent !== null).map((b) => b.textContent.trim()) : [];
+      return { ok: ['None', 'Soft', 'Strong'].every((n) => names.includes(n)), names };
+    };
+    await onOff(page, id, 'asset', m, {}, '목업 Effects 표준 카드에 None·Soft·Strong 칩');
+    const shadow = (id) => page.evaluate((id) => { const b = document.getElementById(id); return [b, ...b.querySelectorAll('*')].map((e) => { const s = getComputedStyle(e); return `${s.boxShadow}|${s.filter}`; }).join(';'); }, id);
+    await fam(page, 'asset', true);
+    try {
+      await open(page, id);
+      const before = await shadow(id);
+      await page.locator(`${PANEL} .prop-section[data-sec="effects"][data-std-doc] .prop-std button`, { hasText: /^Soft$/ }).first().click();
+      await settle(page);
+      expect(await shadow(id), 'Soft 누름 → 블럭 그림자 바뀜').not.toBe(before);
+    } finally { await fam(page, 'asset', false); }
+    expect(errs, 'pageerror 0').toEqual([]);
+  });
+
+  test('D10-5 — Templates 절 표준 틀 · folder-new 줄', async ({ page }) => {
+    const errs = await start(page);
+    /* 원문: «(가) 표준 Templates 절에 더함» · 카탈로그 rid folder-new(앱 #blk-tpl-folder-new) */
+    const id = await addBlock(page, "addTextBlock('body')", '.text-block');
+    const m = ({ PANEL }) => {
+      const sec = document.querySelector(PANEL)?.querySelector('.prop-section[data-sec="template"][data-std-doc]');
+      const row = sec?.querySelector('.lrow[data-rid="folder-new"]');
+      return { ok: !!row && !!row.querySelector('#blk-tpl-folder-new') && !row.closest('.prop-std-rest') };
+    };
+    await onOff(page, id, 'text', m, {}, 'Templates = data-std-doc + folder-new 줄에 새 폴더 칸');
+    expect(errs, 'pageerror 0').toEqual([]);
+  });
+
+  test('D10-6 — 안 그리는 절은 아예 없음(흐린 절 0)', async ({ page }) => {
+    const errs = await start(page);
+    /* 원문: «(가) 아예 안 그림» · 예 34 간격(gap-block) */
+    const id = await addBlock(page, 'addGapBlock(undefined,{asSibling:true})', '.gap-block');
+    const secs = ({ PANEL }) => [...document.querySelector(PANEL).querySelectorAll('.prop-section[data-sec]')].filter((s) => !s.hidden && s.offsetParent !== null).map((s) => s.dataset.sec);
+    await open(page, id);
+    const off = await page.evaluate(secs, { PANEL });
+    const m = ({ PANEL, off }) => {
+      const p = document.querySelector(PANEL);
+      const vis = [...p.querySelectorAll('.prop-section[data-sec]')].filter((s) => !s.hidden && s.offsetParent !== null);
+      const dim = (c) => c.disabled || c.readOnly || c.getAttribute('aria-disabled') === 'true';
+      const dead = vis.filter((s) => { if (s.matches('[data-std-dim]')) return true; const cs = [...s.querySelectorAll(':scope > .prop-sec-body input, :scope > .prop-sec-body select, :scope > .prop-sec-body button, :scope > .prop-sec-body textarea')]; return cs.length > 0 && cs.every(dim); }).map((s) => s.dataset.sec);
+      const added = vis.map((s) => s.dataset.sec).filter((k) => !off.includes(k));
+      const std = p.querySelectorAll('[data-std-doc]').length;
+      return { ok: std >= 1 && dead.length === 0 && added.length === 0, dead, added, std };
+    };
+    await onOff(page, id, 'shape', m, { off }, '간격 블럭 = 표준 절 그림 · 흐린 절 0 · 없던 절 더함 0');
+    expect(errs, 'pageerror 0').toEqual([]);
+  });
+
+  test('D10-7 — 글 블럭 Hug 는 Design 표준 틀 밖 · 끝 칸 📌 흐림', async ({ page }) => {
+    const errs = await start(page);
+    /* 원문: «(가) 글 블럭은 Hug 를 Component 탭(첫 판은 지금 자리 그대로) · 끝 칸 📌 은 흐림» · 카탈로그 dimensions end = end-slot-pin */
+    const id = await addBlock(page, "addTextBlock('body')", '.text-block');
+    const m = ({ PANEL }) => {
+      const p = document.querySelector(PANEL);
+      const row = p.querySelector('.prop-section[data-sec="layout"][data-std-doc] .prop-std .lrow[data-rid="dimensions"]');
+      if (!row) return { ok: false, why: 'dimensions 줄 0' };
+      const hug = p.querySelector('#txt-ratio');
+      const pin = row.querySelector('[data-std-dim]');
+      const cs = pin ? [...pin.querySelectorAll('input,select,button,textarea')] : [];
+      const dim = (c) => c.disabled || c.readOnly || c.getAttribute('aria-disabled') === 'true';
+      return { ok: (!hug || !hug.closest('.prop-std')) && !!pin && !!pin.dataset.stdDim && cs.every((c) => dim(c) && !!c.title), hugInStd: !!hug?.closest('.prop-std'), pin: !!pin };
+    };
+    await onOff(page, id, 'text', m, {}, 'Hug(#txt-ratio) = .prop-std 밖 · dimensions 끝 칸 흐림+까닭');
+    expect(errs, 'pageerror 0').toEqual([]);
+  });
+
+  test('D10-8 — Stroke 절에 면별 굵기 칸 없음', async ({ page }) => {
+    const errs = await start(page);
+    /* 원문: «(가) 같이 걷음»(Per side 를 뺀 결정과 같게) · 카탈로그 stroke rid stroke-sides */
+    const id = await addBlock(page, "addAssetBlock('standard')", '.asset-block');
+    const m = ({ PANEL }) => {
+      const p = document.querySelector(PANEL);
+      const secs = [...p.querySelectorAll('.prop-section[data-sec="stroke"]')];
+      const per = secs.flatMap((s) => [...s.querySelectorAll('.ui-side-widths, .ui-stroke-sides-btn, [id$="-sides-btn"], [id$="-sides"]')]).map((e) => e.id || e.className);
+      return { ok: secs.some((s) => s.matches('[data-std-doc]')) && per.length === 0, per };
+    };
+    await onOff(page, id, 'asset', m, {}, '에셋 Stroke = 표준 · 면별 굵기 칸 0');
+    expect(errs, 'pageerror 0').toEqual([]);
+  });
+
+  test('D10-9 — 밑줄 카드(색·두께·위치)가 text-style 줄 안', async ({ page }) => {
+    const errs = await start(page);
+    /* 원문: «(가) 표준 글 꾸밈 모듈에 밑줄 카드를 더함» · 카탈로그 typography rid text-style */
+    const id = await addBlock(page, "addTextBlock('body')", '.text-block');
+    const m = ({ PANEL }) => {
+      const p = document.querySelector(PANEL);
+      const w = ['txt-ul-color-row', 'txt-ul-thick', 'txt-ul-offset'].map((q) => { const e = p.querySelector('#' + q); return !!e && e.offsetParent !== null && !!e.closest('.prop-section[data-sec="typography"][data-std-doc] .lrow[data-rid="text-style"]') && !e.closest('.prop-std-rest'); });
+      return { ok: w.every(Boolean), w };
+    };
+    await fam(page, 'text', true);
+    try {
+      await open(page, id);
+      await page.locator('#txt-underline-btn').click();
+      await settle(page);
+    } finally { await fam(page, 'text', false); }
+    await onOff(page, id, 'text', m, {}, '밑줄 누름 → 밑줄 색·두께·위치 = text-style 줄 안(rest 0)');
+    expect(errs, 'pageerror 0').toEqual([]);
+  });
+
+  test('D10-10 — 회전 없는 블럭 Rotation 줄 흐림 + 까닭', async ({ page }) => {
+    const errs = await start(page);
+    /* 원문: «(가) 흐림 + 까닭 글»(못 받는 칸 = 숨기지 말고 흐림) · 카탈로그 position rid rotation */
+    const id = await addBlock(page, 'addQuoteBlock()', '.quote-block');
+    const m = ({ PANEL }) => {
+      const row = document.querySelector(PANEL)?.querySelector('.prop-section[data-sec="position"][data-std-doc] .prop-std .lrow[data-rid="rotation"]');
+      if (!row || row.offsetParent === null) return { ok: false, why: 'rotation 줄 안 보임' };
+      const cs = [...row.querySelectorAll('input,select,button,textarea')];
+      const dim = (c) => c.disabled || c.readOnly || c.getAttribute('aria-disabled') === 'true';
+      return { ok: cs.length > 0 && cs.every((c) => dim(c) && !!c.title), cs: cs.map((c) => `${c.id}:${dim(c)}:${c.title}`) };
+    };
+    await onOff(page, id, 'text', m, {}, '인용구 Rotation 줄 보임 · 칸 흐림 + title 까닭');
+    expect(errs, 'pageerror 0').toEqual([]);
+  });
+});
