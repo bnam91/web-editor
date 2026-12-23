@@ -99,7 +99,7 @@ function _isInsideUnselectedFrame(block) {
   if (ss.dataset.textFrame === 'true') return false;
   // 12248 ⓐ 판정 ①(지디 261204) — 프레임 그리드 칸도 투명: 칸 직속 이미지·아이콘 첫 클릭 = 그 블럭(글의 text-frame 예외와 같은 꼴)
   if (ss.dataset.gridCell === 'true') return false;
-  if (/^label(-top)?$/.test(ss.dataset.cardRole || '') && ss.parentElement?.dataset.gridCell === 'true') return false;   // 0.9.16 카드 목록 C9 — 카드 Label 묶음 틀도 투명(호스트 → 카드 → 제목/설명)
+  if (/^(grid|media|label(-top)?)$/.test(ss.dataset.cardRole || '') && ss.closest('.cardlist-block')) return false;   // 0.9.16 카드 목록 C9 · r9 — 카드 안 묶음 층(안쪽 그리드·a1·a2)도 투명(호스트 → 카드 → 제목/설명)
   return !(ss.classList.contains('selected') && window._activeFrame === ss);
 }
 
@@ -225,7 +225,7 @@ function _restoreParentFrameSelected(block) {
   let realFrame = pf.dataset.textFrame === 'true'
     ? pf.closest('.frame-block:not([data-text-frame])') // 상위 real frame (없으면 null)
     : pf;
-  if (realFrame && /^label(-top)?$/.test(realFrame.dataset.cardRole || '') && realFrame.parentElement?.dataset.gridCell === 'true') realFrame = realFrame.parentElement;   // 0.9.16 카드 목록 C9 — Label 묶음 틀 건너뜀 = 그 카드(r3 꼴)
+  while (realFrame && /^(grid|media|label(-top)?)$/.test(realFrame.dataset.cardRole || '') && realFrame.closest('.cardlist-block')) realFrame = realFrame.parentElement;   // 0.9.16 카드 목록 C9 · r9 — 묶음 층 건너뜀 = 그 카드(r3 꼴)
   if (realFrame) {
     realFrame.classList.add('selected');
     window._activeFrame = realFrame;

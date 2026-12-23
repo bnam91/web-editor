@@ -954,6 +954,7 @@ export function frameGridHandlesCreate(overlay, host) {
       window.ensureHistoryCheckpoint?.('그리드 칸 수 전');
       frameGridResize(host, C, R);
       _copyPrevTrack(host, axis);   // 현빈 13168 106 ③ — [+] = 앞 줄(앞 열) 베끼기(옛 그리드 꼴)
+      if (axis === 'col') window.cardListAfterAddCol?.(host);   // 0.9.16 카드 목록 r9 ⓑ — 옛 카드 «+» = 폭 100%(카드 목록 아니면 손 0)
       window.pushHistory?.('그리드 칸 수');
       frameGridHandlesRemove(overlay); frameGridHandlesCreate(overlay, host); frameGridHandlesPosition(overlay, host);
       window.showFrameProperties?.(host);
@@ -1481,7 +1482,7 @@ export const frameGridCellLabel = (k) => (k.parentElement?.classList.contains('c
 export function frameGridCellTextSize(ctx, contentEl, cls) {
   const px = FRAME_GRID_CELL_TEXT_PX[cls]; if (!px || !contentEl?.style) return false;
   for (let f = ctx?.closest?.('[data-grid-cell="true"]'); f; f = f.parentElement?.closest('[data-grid-cell="true"]')) {
-    if (isFrameGridCell(f)) { contentEl.style.fontSize = px + 'px'; return true; }
+    if (isFrameGridCell(f)) { contentEl.style.fontSize = (window.cardListTextPx?.(f, cls) || px) + 'px'; return true; }   // 0.9.16 카드 목록 칸 = 카드 폭 따라(cardlist-block.js · 지디 판 r9 ⓓ)
   }
   return false;
 }
