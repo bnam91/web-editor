@@ -29,8 +29,10 @@ const IG_BTN = Object.freeze({
   heart: { off: 'material-symbols:favorite-outline', on: 'material-symbols:favorite', onTok: '--ui-ig-like' },
   save:  { off: 'material-symbols:bookmark-outline', on: 'material-symbols:bookmark', onTok: '--ui-ig-ink' },
 });
-export const IG_POST_W = 420;                 // 판 Ⓑ — 게시물 폭 고정(폰 화면 폭 느낌) · 칸 가운데
-const IG_PHOTO_H = Math.round(IG_POST_W * 1.25);   // 4:5
+/* 판 Ⓑ(게시물 420 absolute 가운데) 폐기 — 현빈 확정 261223: 슬라이드 블럭 폭 = 420 · 칸 = stack · 게시물 = 칸 폭 꽉 · 사진 4:5 = 칸 폭 기준 */
+export const IG_POST_W = 420;          // 블럭 폭(= 칸 = 게시물)
+export const IG_PHOTO_RATIO = 1.25;   // 4:5 = 높이/폭
+const IG_POST_W_FALLBACK = IG_POST_W; // 칸 폭을 못 잴 때만(붙기 전 DOM)
 
 /** 토큰 읽기 — 빈 값이면 '' (부르는 쪽이 색을 안 바꾼다 · 폴백 색 0) */
 export function igToken(name) {
@@ -79,14 +81,14 @@ function _gridRow(cols, colGap, kids) {
 function _framed(tb) { const f = window._makeTextFrame(); f.appendChild(tb); return f; }
 
 /** 게시물 프레임 하나(DOM 만 · 붙이지 않음) — 위→아래: 머리 · 사진 · 단추 · 좋아요 · 글귀 */
-export function makeInstaPost() {
+export function makeInstaPost(w = IG_POST_W_FALLBACK) {
   const post = window.makeFrameBlock({ fullWidth: true });
   post.dataset.layerName = 'Instagram';
   Object.assign(post.dataset, { padX: '0', padY: '0', gap: '0' });
-  Object.assign(post.style, { width: `${IG_POST_W}px`, padding: '0px', gap: '0px', minHeight: '0px' });
+  Object.assign(post.style, { width: '100%', flexShrink: '0', padding: '0px', gap: '0px', minHeight: '0px' });
   const avatar = _asset(32, 32, 16);
   post.appendChild(_gridRow(['32px', '1fr', '24px'], 10, [avatar, _framed(_text('username', { bold: true })), _icon('material-symbols:more-horiz')]));
-  post.appendChild(_asset(IG_POST_W, IG_PHOTO_H).row);
+  post.appendChild(_asset(w, Math.round(w * IG_PHOTO_RATIO)).row);   // shortcut: 사진 폭 = 넣을 때 칸 폭 px(비율 사슬 기본 켬 = 손잡이로 바꿔도 4:5) · 뒤에 슬라이드 폭이 바뀌면 사진은 안 따라감 — 따라가야 하면 에셋 폭 % 꼴이 생길 때
   post.appendChild(_gridRow(['24px', '24px', '24px', '1fr', '24px'], 14, [
     _icon(IG_BTN.heart.off, 'heart'), _icon('material-symbols:chat-bubble-outline'), _icon('material-symbols:send-outline'), null, _icon(IG_BTN.save.off, 'save')]));
   post.appendChild(_framed(_text('좋아요 0개', { bold: true, pad: 12 })));
@@ -114,19 +116,20 @@ export function applyInstaPreset(block) {
   /* 넘김 = 스와이프(지디 261223 ②) · 사용자가 GIF 패널에서 고른 값이면 손 0.
    * shortcut: 새 블럭 기본(SLIDE_FX[0] 흐름)과 사용자가 일부러 고른 흐름은 못 가름 → 흐름이면 덮음, 가를 키가 생기면 그걸로 */
   if (!SLIDE_FX.includes(block.dataset.animFx) || block.dataset.animFx === SLIDE_FX[0]) block.dataset.animFx = 'slide-swipe';
+  block.style.width = `${IG_POST_W}px`;   // 블럭 폭 = 420(인라인만 · 새 키 0 · 슬라이드 블럭엔 따로 폭 설정 길이 없음)
   setSlideLayout(block, { mode: 'single', gap: 0, dots: 'bottom', ...Object.fromEntries(Object.entries(dot).filter(([, v]) => v)) });
   let H = 0;
   for (const c of empty) {
-    const post = makeInstaPost();
-    Object.assign(post.style, { position: 'absolute', top: '0px', left: `${Math.max(0, Math.round((c.clientWidth - IG_POST_W) / 2))}px` });
-    Object.assign(post.dataset, { offsetX: post.style.left.replace('px', ''), offsetY: '0' });
+    /* 칸 = stack(세로 흐름) — prop-frame _convertFreeLayoutToStack 의 «빈 프레임» 갈래와 같은 키(빈 칸만 오므로 자식 옮김 0) · 그 함수는 이력 두 칸·패널 다시 그림을 해서 프리셋 한 칸을 깬다 → 키만 같게 */
+    delete c.dataset.freeLayout; delete c.dataset.height; c.dataset.fullWidth = 'true';
+    const post = makeInstaPost(c.clientWidth || IG_POST_W_FALLBACK);
     c.appendChild(post);
     [post, ...post.querySelectorAll('.frame-block')].forEach((f) => window.bindFrameDropZone?.(f));
     post.querySelectorAll('.text-block, .asset-block, .icon-block').forEach((b) => bindBlock(b));
     bindBlock(post); post.setAttribute('draggable', 'false');
     H = Math.max(H, post.offsetHeight);
   }
-  setSlideLayout(block, { h: Math.min(1200, Math.max(120, H || IG_PHOTO_H + 168)) });   // 168 = 머리·단추·좋아요·글귀 눈대중(잴 수 없을 때만)
+  setSlideLayout(block, { h: Math.min(1200, Math.max(120, H || Math.round(IG_POST_W_FALLBACK * IG_PHOTO_RATIO) + 168)) });   // 칸 높이 = 게시물 높이 · 168 = 머리·단추·좋아요·글귀 눈대중(잴 수 없을 때만) · 1200 = normLayout 공용 상한(올리지 않음 · 지디 261223)
   window.buildLayerPanel?.();
   if (toast) window.showToast?.(toast);
   return empty.length;
