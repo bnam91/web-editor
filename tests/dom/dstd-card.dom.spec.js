@@ -4,7 +4,7 @@
  *   D4 = 이 블럭 다리에 놓은 a 칸 id 가 .prop-std-rest 안에 0 · 보이는 a 칸은 모두 .prop-std 안 (c 칸 자리는 안 봄 · 첫 판 = 지금 자리)
  *   Selection 색(판정 ① 대기) · template·export 절(첫 판 옛 몸) = 기대 없음
  * 넣기 = 넣기 메뉴가 부르는 add 함수(쿠폰·QA 는 메뉴가 숨어 함수만) · FAMILY.card 는 시험 안에서만 켬
- * 지디 261223 판 ⓑ(현빈 답 대기 t2738) — 35 스텝 · 53 카운트업 · 36 챗 크기 칸 = 옛 부위 라벨과 함께 보임 · 표준 틀 밖 rest 아님 = 옛 몸 자리(bridge exc.typography.skip 'weight-size') */
+ * 지디 261223 판 ⓑ(현빈 답 대기 t2738) — 35 스텝 · 36 챗(53 카운트업 = 지디 261223 (가) 뺌 · 옛 몸에도 부위 라벨 없음 → 크기 줄 표준 · 사람 눈 «크기 칸 보임·값 반영» = D2 num ifc-typo-size-number 로 갈음) 크기 칸 = 옛 부위 라벨과 함께 보임 · 표준 틀 밖 rest 아님 = 옛 몸 자리(bridge exc.typography.skip 'weight-size') */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 const fs = require('fs');
@@ -79,8 +79,8 @@ test.describe('dstd card 묶음', () => {
       expect(off.html, '끔 = dstdApply 지운 판과 html 같음').toBe(none.html);
       expect(off.proj, '끔 = 저장 바이트 같음').toBe(none.proj);
       /* 지디 261223 판 ⓑ · 다른 손 검토 반영 — 끔 판 옛 부위 라벨 = 칸 품은 .prop-sec-body 맨 윗단 덩어리 앞 형제 거슬러 첫 .prop-field-label */
-      const offLbl = ({ 35: 1, 53: 1, 36: 1 }[T.blk]) ? await page.evaluate(({ x, PANEL }) => { const el = document.querySelector(PANEL)?.querySelector('#' + CSS.escape(x)); let top = el; while (top?.parentElement && !top.parentElement.matches('.prop-sec-body')) top = top.parentElement; if (!top?.parentElement) return ''; for (let s = top.previousElementSibling; s; s = s.previousElementSibling) { const l = s.matches('.prop-field-label') ? s : [...s.querySelectorAll('.prop-field-label')].pop(); if (l) return l.textContent.trim(); } return ''; }, { x: `${T.p}-${T.blk === '35' ? 'title' : 'typo'}-size-number`, PANEL }) : '';
-      if ({ 35: 1, 53: 1, 36: 1 }[T.blk]) expect(offLbl, '지디 261223 판 ⓑ 끔 판 옛 부위 라벨 있음(빈 글 = 빨강)').not.toBe('');
+      const offLbl = ({ 35: 1, 36: 1 }[T.blk]) ? await page.evaluate(({ x, PANEL }) => { const el = document.querySelector(PANEL)?.querySelector('#' + CSS.escape(x)); let top = el; while (top?.parentElement && !top.parentElement.matches('.prop-sec-body')) top = top.parentElement; if (!top?.parentElement) return ''; for (let s = top.previousElementSibling; s; s = s.previousElementSibling) { const l = s.matches('.prop-field-label') ? s : [...s.querySelectorAll('.prop-field-label')].pop(); if (l) return l.textContent.trim(); } return ''; }, { x: `${T.p}-${T.blk === '35' ? 'title' : 'typo'}-size-number`, PANEL }) : '';
+      if ({ 35: 1, 36: 1 }[T.blk]) expect(offLbl, '지디 261223 판 ⓑ 끔 판 옛 부위 라벨 있음(빈 글 = 빨강)').not.toBe('');
       await page.evaluate(() => { window.dstdApply.FAMILY.card = true; });
       try {
         const on = await snap(page, id);
@@ -156,7 +156,7 @@ test.describe('dstd card 묶음', () => {
         }, { PANEL, BR, id });
         for (const [q, w] of r) if (w !== 'none') expect(w, `a 칸 ${q} = .prop-std 안(rest 아님)`).toBe('std');
         expect(r.some(([, w]) => w === 'std'), 'a 칸 ≥ 1 이 .prop-std 안').toBe(true);
-        if ({ 35: 1, 53: 1, 36: 1 }[T.blk]) expect(await page.evaluate(({ x, PANEL, offLbl }) => { const el = document.querySelector(PANEL)?.querySelector('#' + CSS.escape(x)); const l = [...(el?.closest('[data-std-keep-old]')?.querySelectorAll('.prop-field-label') || [])].find((n) => n.textContent.trim() === offLbl); return { vis: !!el?.offsetParent, lbl: l ? offLbl : null, lblVis: !!l?.offsetParent, rest: !!el?.closest('.prop-std-rest') }; }, { x: `${T.p}-${T.blk === '35' ? 'title' : 'typo'}-size-number`, PANEL, offLbl }), '지디 261223 판 ⓑ 크기 칸 = 끔 판 옛 부위 라벨(같은 글·보임)과 함께 보임(rest 아님 · 옛 몸 자리)').toEqual({ vis: true, lbl: offLbl, lblVis: true, rest: false });
+        if ({ 35: 1, 36: 1 }[T.blk]) expect(await page.evaluate(({ x, PANEL, offLbl }) => { const el = document.querySelector(PANEL)?.querySelector('#' + CSS.escape(x)); const l = [...(el?.closest('[data-std-keep-old]')?.querySelectorAll('.prop-field-label') || [])].find((n) => n.textContent.trim() === offLbl); return { vis: !!el?.offsetParent, lbl: l ? offLbl : null, lblVis: !!l?.offsetParent, rest: !!el?.closest('.prop-std-rest') }; }, { x: `${T.p}-${T.blk === '35' ? 'title' : 'typo'}-size-number`, PANEL, offLbl }), '지디 261223 판 ⓑ 크기 칸 = 끔 판 옛 부위 라벨(같은 글·보임)과 함께 보임(rest 아님 · 옛 몸 자리)').toEqual({ vis: true, lbl: offLbl, lblVis: true, rest: false });
       } finally {
         await page.evaluate(() => { window.dstdApply.FAMILY.card = false; });
       }
