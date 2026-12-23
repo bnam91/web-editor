@@ -33,7 +33,7 @@ const shapeExc = (fill, gap) => ({
   ...(fill ? { fill: { dim: { 'cvar:0-0': '도형 칠은 색 변수 묶기가 아직 없어요' } } } : { fill: SKIP }),
   typography: SKIP,
 });
-const shape = (type, fill = true, gap = '') => ({ sel: `.shape-block[data-shape-type="${type}"]`, p: 'shape', sec: shapeSec(fill, gap), exc: shapeExc(fill, gap) });
+const shape = (type, fill = true, gap = '') => ({ sel: `.shape-block[data-shape-type="${type}"]`, p: 'shape', sec: shapeSec(fill, gap), exc: { ...shapeExc(fill, gap), ...(type === 'rectangle' ? { stroke: { drop: ['{p}-stroke-sides'], note: '판정 8 (가) 반영 중 · 시험 전 — 면별 굵기 덩이(사각형만 그림) = drop' } } : {}) } });
 
 export default {
   p: 'shape',

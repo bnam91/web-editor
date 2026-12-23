@@ -111,6 +111,7 @@ test.describe('dstd 묶음 shape', () => {
         }, { aHave, PANEL });
         expect(d4.inRest, 'D4 rest 안에 a 칸 0').toEqual([]);
         expect(d4.outStd, 'D4 a 칸 모두 .prop-std 안').toEqual([]);
+        if (B.no === '22') expect(await page.evaluate((PANEL) => { const n = document.querySelector(PANEL + ' #shape-stroke-sides'); return !!n && n.hidden && n.hasAttribute('data-std-drop'); }, PANEL), 'D4 drop 면별 굵기 = hidden + data-std-drop(판정 8 (가) 반영 중 · 시험 전 · 표준 안·rest 0 셈 밖)').toBe(true);
         if (B.no === '46') expect(await page.evaluate(({ x, PANEL, offLbl }) => { const el = document.querySelector(PANEL)?.querySelector('#' + CSS.escape(x)); const l = [...(el?.closest('[data-std-keep-old]')?.querySelectorAll('.prop-field-label') || [])].find((n) => n.textContent.trim() === offLbl); return { vis: !!el?.offsetParent, lbl: l ? offLbl : null, lblVis: !!l?.offsetParent, rest: !!el?.closest('.prop-std-rest') }; }, { x: 'rdl-typo-size-number', PANEL, offLbl }), '지디 261223 판 ⓑ 크기 칸 = 끔 판 옛 부위 라벨(같은 글·보임)과 함께 보임(rest 아님 · 옛 몸 자리)').toEqual({ vis: true, lbl: offLbl, lblVis: true, rest: false });
 
         /* D5 묶음 데이터 결함(tfix 261223) — Appearance = 앱 .ui-appearance 덩어리째 corners 줄 하나 · 패딩 칸 = indiv-pad 줄(rest 0) */
