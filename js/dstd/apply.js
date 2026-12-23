@@ -62,7 +62,7 @@ function dim(slot, why) {
  * 열쇠 "<rid>:<줄>-<칸>" = 칸 하나 · "<rid>" = 줄 통째 · 값 = 앱 id 꼴 "{p}-…" 또는 선택자("." "[" 로 시작 · 패널 안 첫 맞음)
  * v2.1(묶음 8 보고 · 261223): A Layout 묶음(size·layout·padding) = 한 절 · B 노드 찾기 = 패널 전체 · C 선택자 값 · D 감싸개째(숫자·색 칸) · E 줄 통째도 흐림 · F 접는 폼 절(template·export) = 첫 판 옛 몸 그대로 */
 const pick = (br, block) => (br.byBlock || []).find((e) => e.sel && block?.matches?.(e.sel)) || null;
-const mergeX = (a = {}, b = {}) => ({ keepOld: [...(a.keepOld || []), ...(b.keepOld || [])], skip: [...(a.skip || []), ...(b.skip || [])], comp: [...(a.comp || []), ...(b.comp || [])], dim: { ...(a.dim || {}), ...(b.dim || {}) }, dimIfMissing: { ...(a.dimIfMissing || {}), ...(b.dimIfMissing || {}) }, mean: { ...(a.mean || {}), ...(b.mean || {}) } });
+const mergeX = (a = {}, b = {}) => ({ keepOld: [...(a.keepOld || []), ...(b.keepOld || [])], skip: [...(a.skip || []), ...(b.skip || [])], comp: [...(a.comp || []), ...(b.comp || [])], dim: { ...(a.dim || {}), ...(b.dim || {}) }, dimIfMissing: { ...(a.dimIfMissing || {}), ...(b.dimIfMissing || {}) }, mean: { ...(a.mean || {}), ...(b.mean || {}) }, drop: [...(a.drop || []), ...(b.drop || [])] });
 const DOC_OF = { size: 'layout', padding: 'layout' };
 const SKIP_SECS = new Set(['export']);   /* template = 그 블럭 byBlock 에 template 다리 있을 때만(판정 ⑤ · 없으면 옛 몸 그대로) */
 const WRAP = '.prop-icon-input, .prop-color-field, .ui-check';   /* .ui-check = 체크 + 라벨 글째(261223 · Clip content 등 라벨 떨어짐) */
@@ -126,6 +126,8 @@ function applyDoc(K, secs, fam, st, block, panel) {
       if (!slot.firstChild) slot.dataset.stdEmpty = '';
     }
   }
+  /* drop = 판정이 «같이 걷음»(⑧ 면별 굵기) — 표준에도 rest 에도 안 보이게 숨김만(노드·배선은 남김 · 끔 판 무변) */
+  for (const v of X.drop) { const q = v.replace('{p}', P); const n = /^[.\[]/.test(q) ? panel.querySelector(q) : panel.querySelector('#' + CSS.escape(q)); if (n) { n.hidden = true; n.dataset.stdDrop = ''; } }
   /* 못 옮긴 옛 노드 = rest(칸·id 를 품은 것만 · 빈 껍데기는 버림) · 묶음 다른 절 몸도 모아 옴 */
   const rest = document.createElement('div');
   rest.className = 'prop-std-rest';
