@@ -118,6 +118,7 @@ const probe = (page) => page.evaluate(() => {
     out[k] = { fold: t.length, open: t[0] ? t[0].getAttribute('aria-expanded') : null, heads: s.querySelectorAll(':scope > .prop-sec-head button[aria-expanded]').length };   // heads = 머리 여닫이 단추 수(블록 #blk-tpl-toggle · 프레임 #ss-tpl-toggle · 공용 접기 다 셈)
   }
   out.oldTpl = !!document.getElementById('blk-tpl-toggle');
+  out.tplStd = !!pr.querySelector('.prop-section[data-sec="template"] .prop-std');
   return out;
 });
 const IN = ['04', '12', '14', '22', '26', '28', '69', ...(F1ON ? ['39'] : [])], OUT = ['29', ...(F1ON ? [] : ['39'])];   // ★① f1 켬 = 39 buzz 범위 안(접기 토글 생김 = A1·A2 쪽 · 탐침 zz-f1probe 끔 판 = 토글 0 · 켬 판 = position·stroke·appearance·effects 토글)   // ★기대 바뀜(④ F4 깃발 켬 · MERGE-PLAN · 통합 줄 2f8f3f3cc): 22 사각형 = 탭 줄 범위 안 → 표준 접기 토글 생김 = A1·A2 쪽으로(옛 OUT)
@@ -129,7 +130,8 @@ test('A1·A2 범위 안 — appearance·effects 머리 접기 토글(처음 펼�
     console.log('[A]', r.nn, r.name, JSON.stringify({ a: r.appearance, e: r.effects, t: r.template, oldTpl: r.oldTpl }));
     for (const k of ['appearance', 'effects']) if (r[k]) { expect.soft(r[k].fold, `★A1 ${r.nn} ${r.name} ${k} 머리 접기 토글 ${r[k].fold} ≠ 1`).toBe(1); expect.soft(r[k].open, `★A1 ${r.nn} ${k} 처음 펼침`).toBe('true'); }
     /* A2(고침 판단 · 탑-grad): template_v1.6 «머리 토글 하나 · 누르면 폼» = 앱 #blk-tpl-toggle 이 이미 그 꼴(＋/− · 공용 접기 토글과 같은 그림) → 토글 하나·처음 접힘만 잼 */
-    if (r.template) expect.soft(r.template.heads, `★A2 ${r.nn} template 머리 여닫이 하나`).toBe(1);   // 첫 판(27c228dd0) 바로잡음: 프레임 Template = #ss-tpl-toggle(컴포넌트로 저장)이라 #blk-tpl-toggle 만 세면 0
+    /* 8910 live(w4-8910-verdict · section-template@main · 블럭 04 · 절 Templates) = 폼 늘 펼침 · 접기 토글 없음(P18 과 같은 근거) — 깃발 켬 판(표준 template 절) = 머리 여닫이 0 · 끔 판 옛 하나 */
+    if (r.template) expect.soft(r.template.heads, `★A2 ${r.nn} template 머리 여닫이 하나(켬 = 0)`).toBe(r.tplStd ? 0 : 1);   // 첫 판(27c228dd0) 바로잡음: 프레임 Template = #ss-tpl-toggle(컴포넌트로 저장)이라 #blk-tpl-toggle 만 세면 0
   }
 });
 test('A3 [지킴] 범위 밖 — 접기 토글 0 · #blk-tpl-toggle 그대로', async ({ page }) => {
