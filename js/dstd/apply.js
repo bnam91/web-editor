@@ -117,13 +117,14 @@ function applyDoc(K, secs, fam, st, block, panel) {
     }
     for (const slot of row.querySelectorAll('.slot[data-k]')) {
       const key = kOf(row, `${rid}:${slot.dataset.k.split(':').pop()}`);
-      slot.replaceChildren();
-      if (X.skip.includes(key)) continue;
+      if (X.skip.includes(key)) { slot.replaceChildren(); continue; }
       const Ls = lives(key);
-      for (const L of Ls) { slot.appendChild(place(L)); if (X.comp.includes(L.id.slice(P.length + 1))) slot.dataset.stdComp = ''; }
       const why = X.dim[key] || (!Ls.length && X.dimIfMissing[key]);   /* dimIfMissing = 다리 노드가 패널에 없을 때만(판정 ③) */
+      /* 판정 10 (가) «숨기지 말고 흐림» — 앱 칸 없는 흐림 칸은 카탈로그 뼈대 칸(uid id · 배선 0)을 남겨 흐림 · 그 밖은 비우고 앱 칸 */
+      if (Ls.length || !why) slot.replaceChildren();
+      for (const L of Ls) { slot.appendChild(place(L)); if (X.comp.includes(L.id.slice(P.length + 1))) slot.dataset.stdComp = ''; }
       if (why) dim(slot, why);
-      if (!slot.firstChild) slot.dataset.stdEmpty = '';
+      if (!Ls.length) slot.dataset.stdEmpty = '';
     }
   }
   /* 못 옮긴 옛 노드 = rest(칸·id 를 품은 것만 · 빈 껍데기는 버림) · 묶음 다른 절 몸도 모아 옴 */
@@ -155,7 +156,7 @@ export function dstdApply(panel, block) {
     const vals = Object.values({ ...(br.sec?.selection || {}), ...(ent?.sec?.selection || {}) }).flat().map((v) => v.replace('{p}', P));
     const has = (s) => vals.some((q) => { try { return s.querySelector(/^[.\[]/.test(q) ? q : '#' + CSS.escape(q)); } catch { return false; } });
     const got = G.special.filter(has);
-    if (got.length) { G.selection = got; G.special = G.special.filter((s) => !got.includes(s)); if (!G.special.length) delete G.special; }
+    if (got.length) { got.forEach((s) => { s.dataset.stdWasSec = s.dataset.sec; s.dataset.sec = 'selection'; }); G.selection = got; G.special = G.special.filter((s) => !got.includes(s)); if (!G.special.length) delete G.special; }
   }
   for (const [K, secs] of Object.entries(G)) { try { applyDoc(K, secs, fam, st, block, panel); } catch (e) { console.warn('[dstd] 절 표준 그리기 실패 — 옛 몸 그대로', K, e); } }   /* 절 하나가 깨져도 패널은 열림 */
   globalThis.refreshPanelTabs?.(panel);
