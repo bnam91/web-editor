@@ -559,7 +559,7 @@ test('P8a 우측 패널 «가운데» 캐러셀 고름 = 둘째 카드 가운데
   expect(g.cards.length >= 2 && Math.abs(g.cards[1].cx - g.secCx) <= 1, `★가운데 꼴 ${JSON.stringify(g)}`).toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
-test('P8b 우측 패널 «왼쪽» 캐러셀 고름 = 첫 카드 왼끝 = 블럭 왼끝(±1) · 프리셋 안 건 보통 슬라이드 무변', async ({ page }) => {
+test('P8b 우측 패널 «왼쪽» 캐러셀 고름 = 첫 카드 왼끝 = 섹션 왼끝 + 32(±1 · 지디 32 판) · 프리셋 안 건 보통 슬라이드 무변', async ({ page }) => {
   const errs = await scene(page);
   const a = await addPlainSlide(page); await settle(page, a);
   const A0 = await page.evaluate((a) => { const e = document.getElementById(a); return [e.offsetLeft, e.offsetWidth]; }, a);
@@ -568,7 +568,8 @@ test('P8b 우측 패널 «왼쪽» 캐러셀 고름 = 첫 카드 왼끝 = 블럭
   const g = await cardsRel(page, id); console.log('#insta P8b', JSON.stringify(g));
   await settle(page, a);
   const A1 = await page.evaluate((a) => { const e = document.getElementById(a); return [e.offsetLeft, e.offsetWidth]; }, a);
-  expect({ left: g.cards.length > 0 && Math.abs(g.cards[0].l - g.trackL) <= 1, plain: JSON.stringify(A0) === JSON.stringify(A1) }, `★왼쪽 꼴 ${JSON.stringify({ g, A0, A1 })}`).toEqual({ left: true, plain: true });
+  /* ★기대 바뀜(지디 원문 261224 «인스타 프리셋 + Left carousel + Exclude 켬 = 첫 카드 32 안» · P18a 와 같은 자 · 이름 표: P8b 첫 카드 = 블럭 왼끝 → 섹션 왼끝 + 32) — 인스타 프리셋은 Exclude 켬으로 넣음(P9) */
+  expect({ left: g.cards.length > 0 && Math.abs(g.cards[0].l - 32) <= 1, plain: JSON.stringify(A0) === JSON.stringify(A1) }, `★왼쪽 꼴 첫 카드 섹션 +32 ${JSON.stringify({ g, A0, A1 })}`).toEqual({ left: true, plain: true });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 test('P8c 고른 캐러셀 꼴(왼쪽) = 저장 → 다시 열기 뒤 그대로', async ({ page }) => {
