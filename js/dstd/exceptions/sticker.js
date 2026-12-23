@@ -233,9 +233,9 @@ export default {
    },
    {
     "block": "*",
-    "rule": "현빈 261223 확정(추천대로) ⑤ a — 새 폴더 이름(blk-tpl-folder-new)은 폴더 고르기 줄 통째로 가야 하나 둘을 담는 노드에 id 없음(_panel-frame.js #blk-tpl-form 안) → 지금은 rest",
-    "src": "js/props/_panel-frame.js:243-244",
-    "keep": "공용 파일 고침 필요"
+    "rule": "판정 ⑤ (가) 반영 중 · 시험 전 — 다리 표: template-name → blk-tpl-name · folder → blk-tpl-folder · folder-new → blk-tpl-folder-new(폴더 고르기 줄 통째 · 둘을 담는 노드 id 없음) · tags-comma → blk-tpl-tags · save → blk-tpl-save · 지금 apply.js SKIP_SECS 가 template 통째 옛 몸이라 다리 안 걸림",
+    "src": "js/props/_panel-frame.js:243-244 · js/dstd/apply.js:67",
+    "keep": "바탕 필요: SKIP_SECS 에서 template 뺌 + #blk-tpl-form 안 새 폴더 감싸개 id"
    }
   ]
  },
