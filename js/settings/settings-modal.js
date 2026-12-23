@@ -313,13 +313,12 @@
   function _fixedShortcutsHTML() {
     const rows = window.GD_FIXED_SHORTCUTS || [];
     if (!rows.length) return '';
-    const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const key = (sp) => (window.gdFixedShortcutLabel ? window.gdFixedShortcutLabel(sp) : sp);
     return `
       <div class="settings-section-title settings-shortcut-fixed-title">Shortcuts you can't change</div>
       <div class="settings-help">Every other shortcut in the app, for reference.</div>
       <div class="settings-shortcut-list settings-shortcut-fixed" role="table" aria-label="Shortcuts you can't change: keys, action, when">
-        ${rows.map((r) => `<div class="settings-shortcut-row" role="row" data-fixed-spec="${esc(r.spec)}"><div class="settings-shortcut-badge" role="cell">${esc(key(r.spec))}</div><div class="settings-shortcut-label" role="cell">${esc(r.action)}</div><div class="settings-shortcut-when" role="cell">${esc(r.when || 'Anywhere')}</div></div>`).join('')}
+        ${rows.map((r) => `<div class="settings-shortcut-row" role="row" data-fixed-spec="${_escapeHtml(r.spec)}"><div class="settings-shortcut-badge" role="cell">${_escapeHtml(key(r.spec))}</div><div class="settings-shortcut-label" role="cell">${_escapeHtml(r.action)}</div><div class="settings-shortcut-when" role="cell">${_escapeHtml(r.when || 'Anywhere')}</div></div>`).join('')}
       </div>`;
   }
 
