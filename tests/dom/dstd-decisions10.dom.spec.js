@@ -249,43 +249,56 @@ test.describe('dstd 판정 10 화면', () => {
   });
 
   for (const B of [{ n: '32 그래프', add: 'addGraphBlock()', sel: '.graph-block', rm: 'grb-fillsec-remove', eye: 'grb-fillsec-eye' }]) {
-    test(`D10-2b — ${B.n} 옛 Fill «−» 결과 = color-text 줄 끝 눈 끔 결과`, async ({ page }) => {
+    test(`D10-2b — ${B.n} 글색 뒤 «−» = 기본 색 · 눈 끔 = 글 숨김`, async ({ page }) => {
       const errs = await start(page);
-      /* 원천: 지디 261223 «바탕색 끄기는 끝 칸 눈이 맡음 = Figma 꼴 · «−» 가 하던 일이 눈 끔과 결과가 같은지(값·저장 바이트)» · 깃발 켬 판만 */
-      /* 거름 규칙: 블럭 안 모든 id(블럭 자신 + 자손)를 문서 순서대로 @0·@1… 로 바꿈 · 앞 블럭 A 는 찍은 뒤 DOM 에서 떼어 B 가 같은 자리에 섬(좌표 같음) */
-      const snap = (id) => page.evaluate((id) => { const b = document.getElementById(id); const ids = [b, ...b.querySelectorAll('[id]')].map((e) => e.id).filter(Boolean); let proj = JSON.stringify(window.serializeProject()); let html = b.outerHTML; ids.forEach((x, k) => { proj = proj.split(x).join('@' + k); html = html.split(x).join('@' + k); }); return { ids: ids.length, proj, html, look: [b, ...b.querySelectorAll('*')].map((e) => { const s = getComputedStyle(e); return `${s.color}|${s.backgroundColor}`; }).join(';') }; }, id);
+      /* 지디 261223: − = 기본으로, 눈 = 숨김 — 다른 뜻(int14 실측) */
+      /* 글 부위 = 블럭 안에서 제 글 마디(빈 글 아님)를 가진 요소 · 기본 색은 상수 아님 = 깃발 끔 판 같은 흐름 «−» 결과에서 잼 */
+      const RED = 'rgb(255, 0, 0)';
+      const txt = (id) => page.evaluate((id) => { const b = document.getElementById(id); return [b, ...b.querySelectorAll('*')].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).map((e) => { const s = getComputedStyle(e); const hidden = s.display === 'none' || s.visibility === 'hidden' || s.opacity === '0' || s.color === 'rgba(0, 0, 0, 0)' || s.color === 'transparent' || e.offsetParent === null; return { c: s.color, f: s.fill, hidden }; }); }, id);
+      const html = (id) => page.evaluate((id) => document.getElementById(id).outerHTML, id);
       const press = (q) => page.evaluate(({ PANEL, q }) => { const e = document.querySelector(PANEL)?.querySelector(q); if (!e) return false; e.click(); return true; }, { PANEL, q });
-      const FILL_HEX = `${PANEL} .prop-section[data-sec="fill"][data-std-doc] [data-rid="color-text"] .prop-color-hex`;
-      const recolor = async (id) => { const l0 = (await snap(id)).look; const f = page.locator(FILL_HEX).first(); await f.fill('FF0000'); await f.press('Enter'); await f.blur(); await settle(page); return (await snap(id)).look !== l0 && (await snap(id)).look.includes('rgb(255, 0, 0)'); };
+      const recolor = async (id) => { const f = page.locator(`${PANEL} #grb-label-hex`).first(); await f.fill('FF0000'); await f.press('Enter'); await f.blur(); await settle(page); return (await txt(id)).some((t) => t.c === RED || t.f === RED); };
+      const drop = async (id) => { await page.evaluate((id) => { const b = document.getElementById(id); window.__d10sec = b.closest('.section-block'); b.remove(); }, id); await page.evaluate(() => window.selectSection(window.__d10sec)); await settle(page); };
+      const idR = await addBlock(page, B.add, B.sel);
+      await open(page, idR);
+      expect(await recolor(idR), `${B.n} 끔 판 글색 #ff0000 으로 바뀜`).toBe(true);
+      expect(await press('#' + B.rm), `끔 판 «−» #${B.rm} 있음`).toBe(true);
+      await settle(page);
+      const ref = (await txt(idR)).map((t) => t.c);
+      expect(ref.length, '끔 판 글 부위 ≥ 1').toBeGreaterThan(0);
+      expect(ref.includes(RED), '끔 판 «−» 뒤 글색 빨강 아님').toBe(false);
+      await drop(idR);
       await fam(page, 'chart', true);
       try {
         const idA = await addBlock(page, B.add, B.sel);
         await open(page, idA);
         expect(await recolor(idA), `${B.n} A 글색 #ff0000 으로 바뀜`).toBe(true);
-        const a0 = await snap(idA);
+        const a0 = await html(idA);
         expect(await press('#' + B.rm), `«−» #${B.rm} 있음`).toBe(true);
         await settle(page);
-        const a = await snap(idA);
-        expect(a.html, `${B.n} «−» 가 블럭을 바꿈(양성대조)`).not.toBe(a0.html);
-        await page.evaluate((id) => { const b = document.getElementById(id); window.__d10sec = b.closest('.section-block'); b.remove(); }, idA);
-        await page.evaluate(() => window.selectSection(window.__d10sec));
-        await settle(page);
+        expect(await html(idA), `${B.n} «−» 가 블럭을 바꿈(양성대조)`).not.toBe(a0);
+        const a = await txt(idA);
+        expect(a.map((t) => t.c), `${B.n} A «−» 뒤 글 부위 색 = 끔 판 «−» 결과 색(기본)`).toEqual(ref);
+        expect(a.some((t) => t.c === RED || t.f === RED), `${B.n} A «−» 뒤 빨강 아님`).toBe(false);
+        await drop(idA);
         const idB = await addBlock(page, B.add, B.sel);
         expect(idB, '블럭 B = A 와 다른 새 블럭').not.toBe(idA);
         await open(page, idB);
         expect(await recolor(idB), `${B.n} B 글색 #ff0000 으로 바뀜`).toBe(true);
         await open(page, idB);
+        const b0 = await html(idB);
         expect(await press(`.prop-section[data-sec="fill"][data-std-doc] .lrow[data-rid="color-text"] #${B.eye}`), `눈 #${B.eye} = Fill color-text 줄 안`).toBe(true);
         await settle(page);
-        const b = await snap(idB);
-        expect(b.ids, `${B.n} 거른 id 수 A = B`).toBe(a.ids);
-        expect(b.look, `${B.n} 겉 칠(글자색·배경) «−» = 눈 끔`).toBe(a.look);
-        expect(b.html, `${B.n} 블럭 바이트 «−» = 눈 끔`).toBe(a.html);
-        expect(b.proj, `${B.n} 저장 바이트 «−» = 눈 끔`).toBe(a.proj);
+        expect(await html(idB), `${B.n} 눈 끔이 블럭을 바꿈(양성대조)`).not.toBe(b0);
+        const bt = await txt(idB);
+        expect(bt.length, `${B.n} B 글 부위 ≥ 1`).toBeGreaterThan(0);
+        expect(bt.every((t) => t.hidden), `${B.n} B 눈 끔 뒤 글 부위 숨김(투명 또는 숨김)`).toBe(true);
+        expect(bt.some((t) => !t.hidden && (t.c === RED || t.f === RED)), `${B.n} B 눈 끔 뒤 보이는 빨강 없음`).toBe(false);
       } finally { await fam(page, 'chart', false); }
       expect(errs, 'pageerror 0').toEqual([]);
     });
   }
+
   test('D10-2b — 30 표 «−» 막힘 · 눈 막힘(곧 지원)', async ({ page }) => {
     const errs = await start(page);
     /* 지디 261223 판정 2 표 30 «−» 는 설계상 막힘 */
