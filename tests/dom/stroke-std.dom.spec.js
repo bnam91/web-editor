@@ -635,6 +635,26 @@ test('S12 도형 사각형 — 사용자 6 0 3 0 = 선 둘(위 6 · 아래 3) + 
   if (await page.evaluate(() => !!window.dstdApply?.FAMILY?.shape)) {
     const gone = () => page.evaluate(() => { const b = document.getElementById('shape-stroke-sides-btn'); return !b || !!b.closest('.prop-std-drop') || !b.getClientRects().length; });
     expect(await gone(), '★사각형 = 면별 단추 없음/숨김(판정 8 (가))').toBe(true);
+    /* 같은 뜻(선 그려짐·PNG·다시 열기) = 면별 대신 표준 Stroke 굵기 한 값(section-stroke@main · 행 rid stroke-sides · 굵기 칸 #shape-stroke-width 옛 키 shapeStrokeWidth) */
+    await installCdpCapture(page);
+    await fillChange(page, '#shape-stroke-width', '6');
+    const one = () => page.evaluate((id) => { const b = document.getElementById(id); return { ds: b.dataset.shapeStrokeWidth ?? null, svg: b.querySelector('svg')?.style.strokeWidth ?? null }; }, id);
+    const w1 = await one();
+    const px1 = await page.evaluate(async (id) => {
+      const sec = document.getElementById('sS8'), b = document.getElementById(id);
+      const url = await window.exportSection(sec, 'png', 860, { returnDataUrl: true }); const i = new Image(); i.src = url; await i.decode();
+      const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0);
+      const sr = sec.getBoundingClientRect(), br = b.querySelector('svg').getBoundingClientRect(), k = i.width / sr.width;
+      const at = (x, y) => { const d = g.getImageData(Math.round((x - sr.left) * k), Math.round((y - sr.top) * k), 1, 1).data; return d[0] < 80 ? 'dark' : 'light'; };
+      return { top: at(br.left + br.width / 2, br.top + 1.5 * br.height / 100), mid: at(br.left + br.width / 2, br.top + br.height / 2) };
+    }, id);
+    await page.evaluate(async () => { const snap = window.serializeProject(); await window.applyProjectData(typeof snap === 'string' ? JSON.parse(snap) : snap); });
+    await page.waitForFunction((id) => !!document.getElementById(id), id);
+    const w2 = await one();
+    console.log('[S12 켬 실측]', JSON.stringify({ w1, px1, w2 }));
+    expect(w1, '★선 = 표준 굵기 한 값 6(옛 키 shapeStrokeWidth · svg stroke-width)').toEqual({ ds: '6', svg: '6' });
+    expect(px1.top, '★PNG 위 변 어둡다(선 그려짐)').toBe('dark');
+    expect(w2, '★다시 열어도 같은 선').toEqual(w1);
     await shapeScene(page, 'ellipse');
     expect(await gone(), '★원 = □ 없음').toBe(true);
     expect(errs, errs.join(' | ')).toEqual([]);
