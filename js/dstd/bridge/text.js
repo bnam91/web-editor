@@ -12,6 +12,8 @@ const UL = (p) => [`${p}-style-group`, `${p}-ul-color-row`, `${p}-ul-row`];
  * Selection(판정 ① 대기 · 현빈 답 전) = 이미 Component 탭 색 칸 → 다리 0 · 절 통째 skip(옛 몸 그대로) · export = 첫 판 옛 몸(다리 0) */
 /* Appearance 줄 통째 = 앱 Appearance 덩어리(.ui-appearance · Opacity·반경·모서리 단추·네 칸 한 몸) — 단추 id 만 걸면 그 id 가 없는 판(태그 묶음 태그 안 고름 = lg-corners)에 덩어리째 rest 로 감 */
 const APP = '.prop-section[data-sec="appearance"] .ui-appearance';
+/* 판정 2 (고쳐 씀 · 현빈 261223) 반영 중 · 시험 전 — Fill 이 블럭 칠이 아닌 블럭 = 라벨 색 줄(color-text 글자색 · color-bg 바탕색) · 기본 color 줄은 흐림 */
+const LBLCOL = '이 블럭은 글자색·바탕색 줄에서 바꿔요';
 const LG_TYPO = '태그 글꼴은 크기·굵기만 저장돼요';
 
 const txtSec = (o = {}) => ({
@@ -59,14 +61,14 @@ export default {
     txt('.liner-block', { sec: { typography: { ...txtSec().typography, 'weight-size:0-1': 'lnr-fontsize' } }, exc: { layout: { skip: ['*'] }, typography: { keepOld: ['line-height', 'weight-size'] }   /* 라이너 = liner-transform 이 그린 뒤 이 줄에 자간 칸을 꽂고 제 흐림·까닭을 담 → 옛 몸 그대로(대성 261223 · D3 겹침) */ } }),
     /* 10 아이콘 텍스트 — Gap = Layout gap 줄(판정 3 (가) 반영 중 · 시험 전) · 방향 = rest · Stroke 절 없음 */
     { sel: '.icon-text-block', p: 'txt', sec: txtSec({ layout: { ...txtSec().layout, 'gap:0-0': 'itb-gap-number' } }), exc: txtExc({ layout: { dim: { ...(({ 'gap:0-0': _g, ...d }) => d)(txtExc().layout.dim), 'gap:0-1': ONEGAP }, comp: ['ratio'] }, stroke: { skip: ['*'] } }) },
-    /* 09 태그 묶음 — 접두어 lg · 회전 없음(⑩) · 글꼴·줄간격·정렬 = 키 없음 흐림 · 효과 몸 0(⑥) · Selection = 고른 태그 글자색(①) */
+    /* 09 태그 묶음 — 접두어 lg · 회전 없음(⑩) · 글꼴·줄간격·정렬 = 키 없음 흐림 · 효과 몸 0(⑥) · Fill = 라벨 색 줄(글자 = lg-item-color 고른 태그만 · 바탕 = lg-fill 전부 / lg-item-bg 고른 태그) */
     {
       sel: '.label-group-block', p: 'lg',
       sec: {
         position: { 'position:0-0': '{p}-x-number', 'position:0-1': '{p}-y-number', 'rotation:0-0': '{p}-rot-number' },
         layout: { 'dimensions:0-0': '{p}-width-number', 'dimensions:0-1': '{p}-height-number', 'indiv-pad': 'lg-pady-number', 'gap:0-0': 'lg-gap-number' },
         typography: { 'font:0-0': '{p}-font-picker', 'weight-size:0-0': '{p}-font-weight', 'weight-size:0-1': '{p}-size-number', 'text-style': UL('{p}'), 'line-height:0-0': '{p}-lh-number', 'line-height:0-1': '{p}-ls-col' },
-        fill: { 'color:0-0': 'lg-fill-hex' },
+        fill: { 'color-text:0-0': 'lg-item-color-hex', 'color-bg:0-0': ['lg-fill-hex', 'lg-item-bg-hex'] },
         stroke: { 'stroke-sides': 'lg-stroke-controls' },
         appearance: { corners: APP },
         template: TPL,
@@ -75,6 +77,7 @@ export default {
         position: { dim: { 'rotation:0-0': '태그 묶음은 회전·반전이 없어요', 'rotation:0-1': '태그 묶음은 회전·반전이 없어요', 'rotation:0-2': '태그 묶음은 회전·반전이 없어요', 'rotation:0-3': '태그 묶음은 회전·반전이 없어요' } },
         layout: { dim: { 'dimensions:0-1': '태그 묶음 높이 = 내용(Hug)', 'exclude-padding:0-0': NA, 'clip-content:0-0': NA, 'gap:0-1': ONEGAP } },
         typography: { dim: { 'font:0-0': LG_TYPO, 'line-height:0-0': LG_TYPO, 'line-height:0-1': LG_TYPO, 'text-alignment:0-0': '태그 묶음은 크기·굵기만 저장해요' } },
+        fill: { dim: { 'color:0-0': LBLCOL }, dimIfMissing: { 'color-text:0-0': '태그를 고르면 그 태그 글자색을 바꿀 수 있어요' } },
         selection: { skip: ['*'] },
         effects: { skip: ['*'] },
       },
