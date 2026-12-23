@@ -2,7 +2,7 @@ import './block-flip.js';     // side-effect import — window.applyFlip/toggleF
 import { AI_FILL_ICON_SVG } from './ai-section-fill.js';   // #436 AI 단추 아이콘 한 벌
 import './graph-limits.js';   // side-effect import — window.GRAPH_LIMITS 를 «이 모듈보다 먼저» 싣는다(하네스·앱 같은 길, 로드 순서 의존 없음)
 import { syncFrameBgVars, frameBgSize, syncFrameBgRepeat } from './frame-bg.js';   /* ★프레임 배경 ★먹이는 한 자리(2026-10-10 ③) */
-import { state } from './globals.js';
+import { state, propPanel } from './globals.js';
 import {
   genId,
   showNoSelectionHint,
@@ -30,6 +30,7 @@ import { frameAlignOffset, cascadeIfOccupied, applyFrameTransform,
 import { getGridModel, gridPreviewLine, GRID_NESTED_LINE_TYPE, GRID_NESTED_GAP, GRID_IMG_CIRCLE_D } from './blocks/grid-block.js';
 import { grdAddLine, grdToastImgFail, grdImageFileOk, grdOpenNestGapPopover } from './props/prop-grid.js';
 import { GRID_CIRCLE_ICON_INNER, GRID_CIRCLE_ICON_STROKE_WIDTH } from './blocks/grid-circle-icon.js';
+import { disableCollab } from './blocks/logo-collab.js';   // 0916 44행 assetToKind(small) — 패널 프리셋과 같게 콜라보 먼저 끔
 import { isImageMemoHost, getImageMemo, setImageMemo, openImageMemoEditor } from './image-memo.js';
 import { isShapeFrame, shapeFrameOf, resolveInsertFrame, topLevelBlocksOf, isEmptyShell } from './shape-frame.js';
 import { ellipseInnerSVG, ellipseViewBox, ellipseFilterId } from './shape-ellipse.js';   /* 1013t2A1 원 N개·개별 색·이너 그림자 */
@@ -1063,6 +1064,59 @@ function addIconCircleBlock(opts = {}) {
   bindBlock(block);
   window.buildLayerPanel();
   window.selectSection(sec);
+}
+
+/* 0916 44행(현빈 (나) · 지디 261223) — 고른 에셋 하나를 숫자 키 꼴로(editor.js 1~8).
+   standard·square·tall·wide·logo = 패널 프리셋 단추 길 그대로(같은 블럭 · 그 단추가 이력 한 칸) · small(Object) = 넣기 꼴 크기(같은 블럭)
+   circle·icon = 블럭 종류가 달라 그 자리 새 블럭으로 갈음(같은 폭 · 이력 한 칸 · ⌘Z = 원래 에셋) · 사용자 그림 든 에셋은 갈음 0(그림 잃음 0) + 토스트. 먹으면 true. */
+const _ASSET_PANEL_PRESET = { standard: 'Standard', square: 'Square', tall: 'Tall', wide: 'Wide', logo: 'Logo' };
+function assetToKind(ab, kind) {
+  if (!ab?.isConnected || !kind) return false;
+  if (_ASSET_PANEL_PRESET[kind]) {
+    window.showAssetProperties?.(ab);
+    const btn = [...propPanel.querySelectorAll('.prop-preset-btn')].find((b) => b.textContent.trim() === _ASSET_PANEL_PRESET[kind]);
+    if (!btn) return false;
+    btn.click();
+    return true;
+  }
+  if (kind === 'small') {
+    const P = ASSET_PRESETS.small;
+    if (ab.dataset.collab) disableCollab(ab);
+    delete ab.dataset.preset;
+    ab.dataset.size = '100';
+    ab.dataset.baseHeight = String(P.height);
+    ab.style.marginLeft = ''; ab.style.marginRight = '';
+    ab.style.width = P.width + 'px'; ab.style.height = P.height + 'px';
+    window.frameGridFitAsset?.(ab, P.height / P.width);
+    window.pushHistory();
+    window.showAssetProperties?.(ab);
+    return true;
+  }
+  if (kind !== 'circle' && kind !== 'icon') return false;
+  if (ab.classList.contains('has-image')) {
+    window.showToast?.(`Remove the image first to turn it into ${kind === 'circle' ? 'a circle' : 'an icon'}`);
+    return true;
+  }
+  const w = Math.round(ab.offsetWidth) || 0;
+  const made = kind === 'circle' ? makeIconCircleBlock() : window.makeIconifyBlock?.('', '', w >= 16 && w <= window.ICON_SIZE_MAX ? w : undefined);
+  if (!made) return false;
+  const nb = made.block;
+  if (kind === 'circle' && w > 0) {
+    nb.dataset.size = String(w);
+    const c = nb.querySelector('.icb-circle'); if (c) { c.style.width = w + 'px'; c.style.height = w + 'px'; }
+  }
+  window.pushHistory();
+  const row = ab.parentElement;
+  if (row?.classList.contains('row') && row.children.length === 1) row.replaceWith(made.row);
+  else {
+    for (const k of ['position', 'left', 'top']) nb.style[k] = ab.style[k];   // 자유 배치 칸 = 같은 자리
+    ab.replaceWith(nb);
+  }
+  bindBlock(nb);
+  window.pushHistory();
+  window.buildLayerPanel?.();
+  window.selectBlock?.(nb.id);
+  return true;
 }
 
 // ── 테이블 U3 헬퍼 (BL-CDD-05·BL-CDZ-04) ──────────────────────────────
@@ -6179,6 +6233,7 @@ window.makeTextBlock        = makeTextBlock;
 window.makeAssetBlock       = makeAssetBlock;
 window.makeGapBlock         = makeGapBlock;
 window.makeIconCircleBlock  = makeIconCircleBlock;
+window.assetToKind          = assetToKind;
 window.makeLabelGroupBlock  = makeLabelGroupBlock;
 window.addLabelGroupBlock   = addLabelGroupBlock;
 window.makeIconTextBlock    = makeIconTextBlock;

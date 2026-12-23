@@ -10,6 +10,8 @@ import { bindBlock } from '../drag-drop.js';
 import { applyIconStroke } from './icon-variant.js';
 import { sanitizeIconMarkup } from '../util/sanitize-svg.js';   // OTHER-SINKS-01 — 온라인·MCP 로 온 아이콘 글은 그리기 전 세척   // ICON-FEATHER-MATERIAL — 다시 그린 뒤에도 저장된 선 두께(data-icon-stroke)를 입힌다
 
+const ICON_SIZE_MIN = 16, ICON_SIZE_MAX = 512;   // update_iconify_block 받는 크기 칸(옛 값 그대로 · 이름만)
+window.ICON_SIZE_MAX = ICON_SIZE_MAX;
 function makeIconifyBlock(iconName = '', svgContent = '', size = 64) {
   const row   = document.createElement('div');
   row.className = 'row'; row.id = genId('row'); row.dataset.layout = 'stack';
@@ -148,7 +150,7 @@ function updateIconifyBlock(blockId, partial = {}) {
   if (partial.size !== undefined && partial.size !== null) {
     const n = Number(partial.size);
     if (!Number.isFinite(n)) return { ok: false, code: 'INVALID', message: 'size must be number' };
-    if (n < 16 || n > 512)   return { ok: false, code: 'INVALID', message: 'size out of range [16,512]' };
+    if (n < ICON_SIZE_MIN || n > ICON_SIZE_MAX)   return { ok: false, code: 'INVALID', message: `size out of range [${ICON_SIZE_MIN},${ICON_SIZE_MAX}]` };
     nextSize = Math.round(n);
   }
 

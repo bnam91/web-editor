@@ -3807,6 +3807,12 @@ document.addEventListener('keydown', e => {
       }
     }
 
+    /* 0916 44행(현빈 (나) · 지디 261223) — 에셋 하나만 고른 채 1~8 = 넣기 드롭다운 차례 그 꼴(standard·square·tall·wide·object·circle·logo·icon) · 갭·글 숫자보다 먼저(고른 게 에셋일 때만 먹음 → 글 1~5 무변) */
+    if (!e.altKey && !e.isComposing && /^Digit[1-8]$/.test(e.code) && !document.querySelector('.text-block.editing') && !e.target.isContentEditable) {
+      const _sel = document.querySelectorAll('#canvas .selected:not(.section-block)');
+      if (_sel.length === 1 && _sel[0].classList.contains('asset-block') && window.assetToKind?.(_sel[0], ['standard', 'square', 'tall', 'wide', 'small', 'circle', 'logo', 'icon'][e.code.slice(5) - 1])) { e.preventDefault(); return; }
+    }
+
     // 갭 블록 프리셋: 1=20, 2=40, 3=80, 4=120, 5=160, 6=200, 7=240, 8=280 (텍스트 편집 중이면 무시)
     // !e.altKey 가드(유지): 정렬이 ⌥+a/s/d로 이전됐어도 ⌥+숫자는 «inert»로 둔다(Option+digit 특수문자·오발동 방지). plain 숫자는 정상.
     if (!e.altKey && ['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8'].includes(e.code)) {
