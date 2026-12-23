@@ -972,6 +972,9 @@ export function frameGridHandlesCreate(overlay, host) {
   const band = (axis, i, title, lab) => { const e = mk('fg-band grd-headband', axis, i, title); e.textContent = lab; e.addEventListener('mousedown', (ev) => _onBandDown(ev, host, axis, i)); e.addEventListener('contextmenu', (ev) => _onBandCtx(ev, host, axis, i)); };
   g.cols.forEach((_, i) => band('col', i, `${i + 1}열 — 끌어서 옮기기 · 눌러 고른 뒤 ⌫ 지우기`, window.gridColLabel?.(i) ?? String(i + 1)));   // 12800 — 옛 gridColLabel(Z 다음 AA)
   g.rows.forEach((_, i) => band('row', i, `${i + 1}행 — 끌어서 옮기기 · 눌러 고른 뒤 ⌫ 지우기`, String(i + 1)));
+  /* 0916 ②(현빈 9509 «핸들 사이 잡고 비율» · f8 K1·K2) — 머리띠와 머리띠 사이(경계) = 칸 사이 거터와 같은 _onGutterDown · 띠 자체 누름(옮기기·고름)은 그대로 */
+  for (let i = 0; i < g.cols.length - 1; i++) mk('fg-band-gap', 'col', i, '끌어서 열 너비').addEventListener('mousedown', (e) => _onGutterDown(e, host, 'col', i));
+  for (let i = 0; i < g.rows.length - 1; i++) mk('fg-band-gap', 'row', i, '끌어서 행 높이').addEventListener('mousedown', (e) => _onGutterDown(e, host, 'row', i));
 }
 
 /* 12895 ②(현빈 · 대성 261207) — 칸 안 콘텐츠(글·에셋·사각형·안 프레임)를 골라도 그 그리드 열·행 손잡이 유지(옛 그리드: 줄을 골라도 그리드 블럭이 고름이라
@@ -984,7 +987,7 @@ export function frameGridHandlesForInner(overlay, block) {
   if (!isFrameGridCell(cell)) return;
   const host = cell.parentElement;
   frameGridHandlesRemove(overlay); frameGridHandlesCreate(overlay, host); frameGridHandlesPosition(overlay, host);
-  const mine = [...overlay.querySelectorAll('.fg-gutter, .fg-add, .fg-band')]; mine.forEach((e) => { e._fgInner = block; });
+  const mine = [...overlay.querySelectorAll('.fg-gutter, .fg-add, .fg-band, .fg-band-gap')]; mine.forEach((e) => { e._fgInner = block; });
   cancelAnimationFrame(_innerRaf);
   const tick = () => {
     if (!mine.some((e) => e.isConnected)) { _innerRaf = 0; return; }
@@ -1050,6 +1053,13 @@ export function frameGridHandlesPosition(overlay, host) {
     if (col) Object.assign(s, { left: (ox + start) + 'px', top: (t.r.top - BG - BT) + 'px', width: (sizes[i] * t.k) + 'px', height: BT + 'px' });
     else Object.assign(s, { left: (t.r.left - BG - BT) + 'px', top: (oy + start) + 'px', width: BT + 'px', height: (sizes[i] * t.k) + 'px' });
   });
+  /* 0916 ② 머리띠 사이 잡기 — 경계 가운데 · 폭 = 간격 통째(좁으면 HIT) · z 98 = 이웃 머리띠(z97) 위 */
+  overlay.querySelectorAll('.fg-band-gap').forEach((e) => {
+    const col = e.dataset.axis === 'col', c = (col ? ox + _edgeAt(t.cols, t.cg, +e.dataset.i) * t.k : oy + _edgeAt(t.rows, t.rg, +e.dataset.i) * t.k), w = Math.max(HIT, (col ? t.cg : t.rg) * t.k);
+    Object.assign(e.style, { position: 'fixed', zIndex: '98', pointerEvents: 'auto', cursor: col ? 'col-resize' : 'row-resize' }, col
+      ? { left: (c - w / 2) + 'px', top: (t.r.top - BG - BT) + 'px', width: w + 'px', height: BT + 'px' }
+      : { left: (t.r.left - BG - BT) + 'px', top: (c - w / 2) + 'px', width: BT + 'px', height: w + 'px' });
+  });
   /* 12795(현빈 · 지디 261207) — 고른 머리띠 = 옛 범위 꼴: 그 행/열 칸 전부를 감싼 실선 상자(.grd-range-rect 옛 토큰 · overlay-handles.js:2957 _updateGridRangeRect) · 머리띠 자신은 그대로 */
   let rr = overlay.querySelector(':scope > .fg-range');
   const bs = _bandSel && _bandSel.host === host ? _bandSel : null;
@@ -1108,14 +1118,14 @@ function _clipSelBoxes(overlay, host) {
   }
 }
 export function frameGridHandlesRemove(overlay) {
-  overlay?.querySelectorAll('.fg-gutter, .fg-add, .fg-band, .fg-range, .fg-clip-sel, .grd-headband-drop.fg-drop').forEach((e) => e.remove());
+  overlay?.querySelectorAll('.fg-gutter, .fg-add, .fg-band, .fg-band-gap, .fg-range, .fg-clip-sel, .grd-headband-drop.fg-drop').forEach((e) => e.remove());
   _bandSel = null;
 }
 function _refreshHandles(host) {
   const ov = document.getElementById('ss-handles-overlay');
   if (!ov) return;
   const keep = _bandSel;
-  ov.querySelectorAll('.fg-gutter, .fg-add, .fg-band, .fg-range').forEach((e) => e.remove());
+  ov.querySelectorAll('.fg-gutter, .fg-add, .fg-band, .fg-band-gap, .fg-range').forEach((e) => e.remove());
   _bandSel = keep && keep.host === host ? keep : null;
   frameGridHandlesCreate(ov, host); frameGridHandlesPosition(ov, host);
 }
