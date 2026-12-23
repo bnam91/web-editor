@@ -3,7 +3,7 @@
  * D2 살아 있음: 절마다 판정 a 칸 하나에 값 → 블럭 반영(기대값 = 손으로 적은 값) → window.undo()(undo-window-overlap 꼴 · 입력칸 초점 ⌘Z = 글 되돌리기라) 로 옛 값
  * D3 흐림: 그려진 절의 dim 열쇠마다 slot[data-std-dim] = 까닭 · 칸 꺼짐(disabled 또는 readOnly/aria-disabled · 앱 #176) · title = 까닭 · 눌러도 serializeProject 무변
  * D4(통과조건 = 원문·카탈로그 main 만): 다리에 놓은 판정 a 칸(패널에 있는 것) = 모두 .prop-std 안 · .prop-std-rest 안엔 하나도 없음 · c 칸 자리는 안 봄
- * template·export 절 = 첫 판 옛 몸(다리·기대 0)
+ * export 절 = 첫 판 옛 몸(다리·기대 0) · template = 표준 틀(판정 5 (가) 반영 중 · 시험 전) · 값 배열(text-style 밑줄 덩이) = 덩이마다 셈
  * D5(tfix 261223 · 결과 표 appear R2·c78 D5·D7): 고칠 칸이 원문 자리 표준 줄 안(.prop-std · rest 0) — 다리 값과 따로 적은 선택자라 다리가 놓쳐도 빨강
  * 블럭 = 넣기 메뉴가 부르는 add 함수(addTextBlock·addBlankTextBlock·addLabelGroupBlock·addIconTextBlock·addSpeechBubbleBlock·addQuoteBlock·addLinerBlock) */
 const { test, expect } = require('@playwright/test');
@@ -113,8 +113,8 @@ test.describe('dstd text 묶음', () => {
           const secs = { ...(BR.sec || {}) };
           for (const [K, m] of Object.entries(ent.sec || {})) secs[K] = { ...(secs[K] || {}), ...m };
           for (const [K, m] of Object.entries(secs)) {
-            if (K === 'template' || K === 'export' || (ent.exc?.[K]?.skip || []).includes('*')) continue;
-            for (const v of Object.values(m)) {
+            if (K === 'export' || (ent.exc?.[K]?.skip || []).includes('*')) continue;
+            for (const v of Object.values(m).flat()) {
               const q = v.replace('{p}', P), el = /^[.\[]/.test(q) ? p.querySelector(q) : p.querySelector('#' + CSS.escape(q));
               if (!el) continue;
               n++;
