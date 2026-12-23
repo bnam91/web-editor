@@ -205,7 +205,11 @@ test('I4b 프리셋 뒤 GIF 패널에서 바꾼 넘김 효과 = 그대로 남음
   const { id } = await makeInsta(page);
   const fx0 = await page.evaluate((id) => document.getElementById(id).dataset.animFx || null, id);
   await page.evaluate((id) => { window.deselectAll?.(); window.selectBlock?.(id); }, id);
-  const gifBtn = page.locator('#panel-right').getByRole('button', { name: /애니메이션 GIF|GIF/ }).first();
+  const gifBtn = page.locator('#panel-right').getByRole('button', { name: /애니메이션 GIF/ }).first();
+  if (!(await gifBtn.isVisible().catch(() => false))) {   // GIF 절은 첫 접힘(prop-slide fold closed) — 사람처럼 그 절 «Expand» 진짜 클릭(절 제목 글로 찾음)
+    const gifSec = page.locator('#panel-right .prop-section').filter({ has: page.locator('.prop-sec-title-text', { hasText: /^\s*GIF\s*$/ }) }).first();
+    await gifSec.getByRole('button', { name: /expand|펼치/i }).first().click(); await raf2(page);
+  }
   await expect(gifBtn, '[전제] 슬라이드 패널 GIF 단추').toBeVisible();
   await gifBtn.click();
   const items = page.locator('#anim-list .anim-item');
