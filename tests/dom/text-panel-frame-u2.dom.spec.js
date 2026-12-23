@@ -49,10 +49,11 @@ const readGaps = (page) => page.evaluate(() => {
     out.push({ sec: s.dataset.sec || 'layout-group', last: i === secs.length - 1, gap: Math.round((s.getBoundingClientRect().bottom - maxB) * 100) / 100 });
   });
   const css = getComputedStyle(document.documentElement);
-  return { gaps: out, tok: parseFloat(css.getPropertyValue('--ui-sec-body-pb')), tokLast: parseFloat(css.getPropertyValue('--ui-space-2')) };
+  return { gaps: out, tok: parseFloat(css.getPropertyValue('--ui-sec-body-pb')), tokLast: parseFloat(css.getPropertyValue('--ui-space-2')), std: !!document.querySelector('#panel-right .prop-std') };
 });
 /* 맨 끝 절은 틀이 패널 끝 여백(--ui-space-2)을 따로 준다 — 그 절도 «꼬리 margin 0 + 토큰» 이어야 한다 */
-const judgeGaps = ({ gaps, tok, tokLast }) => gaps.filter((g) => Math.abs(g.gap - (g.last ? tokLast : tok)) > 0.5).map((g) => `${g.sec}=${g.gap}`);
+/* 8910 live(w4-8910-verdict · 블럭 04 · 13 절 다 · 끝 Templates 도) = 모든 절 끝 같음 · «끝 절 = --ui-space-2» 규칙은 표준에 없음 — 깃발 켬 판(.prop-std) 기대 = 모든 절 끝 --ui-sec-body-pb(16) · 끔 판 옛 끝 절 규칙 그대로 */
+const judgeGaps = ({ gaps, tok, tokLast, std }) => gaps.filter((g) => Math.abs(g.gap - (g.last && !std ? tokLast : tok)) > 0.5).map((g) => `${g.sec}=${g.gap}`);
 
 test('B1 ★펼친 절 아래 여백이 전부 --ui-sec-body-pb — Effects(카드 있음)도 다른 절과 같다', async ({ page }) => {
   const errs = await scene(page);
