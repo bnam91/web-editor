@@ -93,7 +93,9 @@ test('E5 Layout 머리 엔드슬롯 = 슬라이드 모드 · 접기', async ({ p
 test('E6 [지킴] Clip content 그대로 · 패딩 제외 0', async ({ page }) => {
   const errs = await scene(page);
   const r = await page.evaluate(() => ({ clip: document.getElementById('sec-clip-content')?.closest('.prop-section[data-sec]')?.dataset.sec ?? null, fb: document.querySelectorAll('#panel-right [id$="-fullbleed-toggle"]').length }));
-  expect(r).toEqual({ clip: 'layout', fb: 0 });   /* ★기대 바뀜(dstd 켬 · padding 절 = Layout 한 절로 합침) */
+  /* 근거 = js/dstd/apply.js FAMILY(파일럿 글·에셋·도형만 켬 · 현빈 261223) — frame(섹션) 켬 = padding 절이 Layout 한 절로 합침(clip = layout) · 끔 = 옛 padding 절(켬 시절 전 b32a933d1^) */
+  const fOn = await page.evaluate(() => !!window.dstdApply?.FAMILY?.frame);
+  expect(r).toEqual({ clip: fOn ? 'layout' : 'padding', fb: 0 });
  
   expect(errs, errs.join(' | ')).toEqual([]);
 });
