@@ -776,7 +776,7 @@ const igChecks = (page) => page.evaluate(() => {
   }
   return out;
 });
-const igIcons = (page, id) => page.evaluate((id) => { const c = document.querySelector(`#${id} > .sld-track > .sld-cell`); return [...c.querySelectorAll('[data-icon-name]')].filter((e) => /favorite|heart|bookmark/i.test(e.getAttribute('data-icon-name'))).map((e) => [e.getAttribute('data-icon-name'), getComputedStyle(e).color]); }, id);
+const igIcons = (page, id) => page.evaluate((id) => { return [...document.querySelectorAll(`#${id} > .sld-track > .sld-cell [data-icon-name]`)].filter((e) => /favorite|heart|bookmark/i.test(e.getAttribute('data-icon-name'))).map((e) => [e.getAttribute('data-icon-name'), getComputedStyle(e).color]); }, id);   // 카드 모두(가운데 캐러셀은 가운데 카드가 지금 카드)
 test('P16 슬라이드 고름 = 우측 패널 «Instagram» 절 Liked·Saved 표준 체크 · 켬 = 하트 색·저장 채움 · 끔 = 옛 꼴 · 저장→다시 열기', async ({ page }) => {
   const errs = await scene(page);
   const { id } = await makeInsta(page); await raf2(page); await settle(page, id);
@@ -811,7 +811,8 @@ test('P17 캡션 글 진짜 두 번 누름 = 편집 들어감 · 글 침(새 줄
   const errs = await scene(page);
   const { id } = await makeInsta(page); await raf2(page); await settle(page, id);
   const capState = () => page.evaluate((id) => {
-    const b = document.getElementById(id), c = b.querySelector(':scope > .sld-track > .sld-cell'), R = (e) => e.getBoundingClientRect();
+    const b = document.getElementById(id), R = (e) => e.getBoundingClientRect(), sec = b.closest('.section-block'), sx = R(sec).left + R(sec).width / 2;
+    const c = [...b.querySelectorAll(':scope > .sld-track > .sld-cell')].sort((x, y) => Math.abs(R(x).left + R(x).width / 2 - sx) - Math.abs(R(y).left + R(y).width / 2 - sx))[0];   // 지금 카드 = 섹션 가운데에 가장 가까운 카드(가운데 캐러셀 첫 카드는 섹션 밖)
     const photo = [...c.querySelectorAll('.asset-block')].sort((x, y) => R(y).width * R(y).height - R(x).width * R(x).height)[0];
     const t = [...c.querySelectorAll('.text-block')].filter((x) => R(x).top >= R(photo).bottom - 1 && !/좋아요|like/i.test(x.textContent)).at(-1);
     if (!t) return null; const r = R(t);
@@ -828,10 +829,10 @@ test('P17 캡션 글 진짜 두 번 누름 = 편집 들어감 · 글 침(새 줄
   expect(st.editing, `★캡션 글 진짜 누름 ${hands} 손에도 편집 안 들어감`).toBe(true);
   await page.keyboard.press('End'); await page.keyboard.press('Enter'); await page.keyboard.type('셋째 줄 캡션'); await page.keyboard.press('Escape'); await raf2(page); await settle(page, id);
   const fit = await page.evaluate((id) => {
-    const c = document.querySelector(`#${id} > .sld-track > .sld-cell`), post = [...c.children].find((k) => k.querySelector('.asset-block')), kids = [...post.children].filter((k) => k.getClientRects().length);
+    const cells = [...document.querySelectorAll(`#${id} > .sld-track > .sld-cell`)], c = cells.find((x) => x.textContent.includes('셋째 줄 캡션')) || cells[0], post = [...c.children].find((k) => k.querySelector('.asset-block')), kids = [...post.children].filter((k) => k.getClientRects().length);
     const cs = getComputedStyle(post), pad = ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'].reduce((n, k) => n + (parseFloat(cs[k]) || 0), 0);
     const sum = kids.reduce((n, k) => n + k.offsetHeight + (parseFloat(getComputedStyle(k).marginTop) || 0) + (parseFloat(getComputedStyle(k).marginBottom) || 0), 0) + pad + (parseFloat(cs.rowGap) || 0) * Math.max(0, kids.length - 1);
-    return { ch: c.offsetHeight, sum: Math.round(sum), over: c.scrollHeight - c.clientHeight, txt: c.textContent.includes('셋째 줄 캡션') };
+    return { ch: c.offsetHeight, sum: Math.round(sum), over: c.scrollHeight - c.clientHeight, txt: cells.some((x) => x.textContent.includes('셋째 줄 캡션')) };
   }, id);
   console.log('#insta P17', JSON.stringify(fit));
   expect({ typed: fit.txt, fill: Math.abs(fit.sum - fit.ch) <= 1, over: fit.over <= 1 }, `★캡션 친 뒤 ${JSON.stringify(fit)}`).toEqual({ typed: true, fill: true, over: true });
