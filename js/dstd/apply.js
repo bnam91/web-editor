@@ -28,7 +28,7 @@ import * as M14 from '../props/_grid-picker.js';
 const APP = Object.assign({}, M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14);
 
 /* 묶음 깃발 — 꼴 = _panel-frame.js COMP_TAB_FAMILY · 켤 때는 그 묶음 다리·시험과 같은 커밋 */
-export const FAMILY = { text: true, asset: true, shape: true, frame: true, card: true, sticker: true, chart: true, misc: false };   /* 첫 판 켬 = 7 묶음(묶음 표적 초록 · 합본 8f435586b) · misc(72 여럿 고름 · 75 Page) = 다음 판 */
+export const FAMILY = { text: true, asset: true, shape: true, frame: false, card: false, sticker: false, chart: false, misc: false };   /* 파일럿 = 글·에셋·도형 3 묶음만 켬(현빈 261223 «첫 출시 아니고 파일럿») · 나머지 5 = 끔(옛 패널) · 몸은 합본에 다 있음 */
 export const FAMILY_SEL = {
   text: ['.text-block', '.icon-text-block', '.label-group-block', '.quote-block'],
   asset: ['.asset-block', '.mockup-block', '.icon-circle-block', '.icon-block', '.vector-block', '.gradient-block'],
