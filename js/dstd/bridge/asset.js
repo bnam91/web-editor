@@ -55,6 +55,22 @@ const ASSET_SEC = {
   gif: { 'create-gif:0-0': 'open-anim-btn' },
   template: TPL,
 };
+/* Component 절(카탈로그 section-component-NN@main · 머리 줄 state = 앱 data-sec-state) — 다리 = 앱 id(노드째) · 덮개 = 문서 줄 rid */
+const COLLAB_OFF = '콜라보를 켜면 고칠 수 있어요';
+const NO_IMG = '이미지를 넣으면 고칠 수 있어요';
+const LOGO_COMP = {
+  kind: { 'prop-type-group:0-0': '[data-sec-state="kind"] .prop-type-group' },
+  content: { 'asset-fit-group:0-0': 'asset-fit-group', 'asset-pos-btn:0-0': 'asset-pos-btn', 'asset-upload-btn:0-0': ['asset-upload-btn', 'asset-replace-btn'], 'asset-upload-btn:end': 'asset-remove-btn' },
+  'special:Trim': { 'vtrim-range:0-0': 'vtrim-range' },
+  'special:Collab': {
+    'asset-collab-toggle:0-0': 'asset-collab-toggle', 'asset-collab-count-num:0-0': 'asset-collab-count-num', 'asset-collab-xcolor-color:0-0': 'asset-collab-xcolor-hex',
+    'asset-collab-xsize-num:0-0': 'asset-collab-xsize-num', 'asset-collab-gap-num:0-0': 'asset-collab-gap-num',
+  },
+};
+const LOGO_COMP_EXC = {
+  'special:Trim': { keepOld: ['vtrim-range'] },
+  'special:Collab': { dimIfMissing: { 'asset-collab-xcolor-color:0-0': COLLAB_OFF, 'asset-collab-xsize-num:0-0': COLLAB_OFF, 'asset-collab-gap-num:0-0': COLLAB_OFF } },
+};
 const ASSET_EXC = {
   position: posX({ 'rotation:0-2': WHY.flip, 'rotation:0-3': WHY.flip }),
   layout: { skip: ['indiv-pad'], dim: { 'dimensions:end': WHY.pin, ...GAP }, dimIfMissing: GAP_MISS },
@@ -69,7 +85,7 @@ export default {
   sec: {},
   byBlock: [
     {
-      sel: '.asset-block[data-preset="logo"]', blocks: ['19'], p: 'asset', sec: ASSET_SEC, exc: ASSET_EXC,
+      sel: '.asset-block[data-preset="logo"]', blocks: ['19'], p: 'asset', compDoc: 'section-component-19@main', sec: { ...ASSET_SEC, ...LOGO_COMP }, exc: { ...ASSET_EXC, ...LOGO_COMP_EXC },
       note: ['Templates = 판정 5 (가) 반영 중 · 시험 전 — 표준 틀(TPL)', 'Gap = 판정 3 (가) 반영 중 · 시험 전 — 0-0 dim · 0-1 dimIfMissing', '면별 굵기 = 판정 8 (가) 반영 중 · 시험 전 — 선 몸(asset-stroke-controls) 다리 · 덩이 asset-stroke-sides = drop(hidden + data-std-drop)'],
     },
     {
@@ -77,8 +93,10 @@ export default {
       note: ['14~18 = 같은 패널 · DOM 가름 없음(크기만) — 조사 c 수가 블럭마다 달라도 다리는 한 벌'],
     },
     {
-      sel: '.mockup-block', blocks: ['57', '58'], p: 'mkp',
+      sel: '.mockup-block', blocks: ['57', '58'], p: 'mkp', compDoc: 'section-component-57@main',
       sec: {
+        kind: { 'mkp-device-select:0-0': 'mkp-device-select' },
+        content: { 'mkp-sec-id-input:0-0': 'mkp-sec-id-input', 'mkp-capture-btn:0-0': 'mkp-capture-btn', 'mkp-toggle-sec-btn:0-0': 'mkp-toggle-sec-btn' },
         position: pos('mkp'),
         size: { 'dimensions:0-0': 'mkp-width-number' },
         appearance: APPEAR,
@@ -88,12 +106,15 @@ export default {
       exc: {
         position: posX(),
         layout: { skip: ['indiv-pad', 'exclude-padding', 'clip-content'], dim: { 'dimensions:0-1': WHY.mkpH, 'dimensions:end': WHY.pin, ...GAP }, dimIfMissing: GAP_MISS },
+        content: { dimIfMissing: { 'mkp-toggle-sec-btn:0-0': '섹션을 가져오면 써요' } },
       },
       note: ['그림자 3단 = 판정 4 (가) 반영 중 · 시험 전 — 모듈 안 줄 effects/shadow-preset = #mkp-shadow-group(None·Soft·Strong)', 'Gap = 판정 3 (가) 반영 중 · 시험 전 — 자식 없음 dim', '정렬 6 = id 없음(공용 flowAlignLiveHTML) → rest'],
     },
     {
-      sel: '.gradient-block', blocks: ['67'], p: 'grad',
+      sel: '.gradient-block', blocks: ['67'], p: 'grad', compDoc: 'section-component-67@main',
       sec: {
+        kind: { 'grad-style:0-0': 'grad-style' },
+        'special:Gradient': { 'grad-direction': 'grad-dir-row' },
         fill: { 'color:0-0': 'grad-fill-hex' },
         template: TPL,
         size: { 'dimensions:0-0': 'grad-width-num', 'dimensions:0-1': 'grad-height-num' },
@@ -124,8 +145,9 @@ export default {
       note: ['69m 다색 = 색 줄 vb-g<k>-* → rest(vb-hex 없음)', '면별 굵기 = 판정 8 (가) 반영 중 · 시험 전 — stroke-sides skip · 선 몸 감싼 id 없음 → 선 절 통째 rest(바탕 필요: sides 덩이 id)', 'Gap = 판정 3 (가) 반영 중 · 시험 전 — 자식 없음 dim', '정렬 6 = id 없음 → rest'],
     },
     {
-      sel: '.icon-circle-block', blocks: ['20'], p: 'icb',
+      sel: '.icon-circle-block', blocks: ['20'], p: 'icb', compDoc: 'section-component-20@main',
       sec: {
+        content: { 'icb-upload-btn:0-0': ['icb-upload-btn', 'icb-replace-btn'], 'icb-upload-btn:end': 'icb-remove-btn', 'icb-pos-btn:0-0': 'icb-pos-btn', 'icb-clip-toggle:0-0': 'icb-clip-toggle', 'icb-kid-add-kind:0-0': 'icb-kid-add-kind' },
         position: pos('icb'),
         fill: { 'color:0-0': 'icb-bg-hex' },
         size: { 'dimensions:0-0': 'icb-size-number' },
@@ -134,6 +156,7 @@ export default {
       },
       exc: {
         position: posX(),
+        content: { dimIfMissing: { 'icb-pos-btn:0-0': NO_IMG }, drop: ['icb-kids-section'] },
         fill: { dim: { 'cvar:0-0': WHY.cvar }, dimIfMissing: { 'color:0-0': '채움이 꺼져 있어요 — 머리 ＋ 로 켜요' } },   /* 빈 원(채움 끔 = icb-bg-hex 없음) = 표준 색 줄 흐림 + 머리 ＋ 길 그대로(8910 blk 20 · W4 K11) */
         layout: { skip: ['indiv-pad'], dim: { 'dimensions:0-1': WHY.oneSize, 'dimensions:end': WHY.pin, 'exclude-padding:0-0': WHY.none, 'clip-content:0-0': '내용 자르기는 Content 절(icb-clip-toggle)에 있어요', ...GAP }, dimIfMissing: GAP_MISS },
         stroke: { skip: ['stroke-sides'] },
@@ -141,8 +164,13 @@ export default {
       note: ['선 몸 감싼 id 없음(bodyId 안 줌) → 선 절 rest · 면별 굵기 = 판정 8 (가) 반영 중 · 시험 전 — stroke-sides skip', 'Gap = 판정 3 (가) 반영 중 · 시험 전 — 자식 없음 dim', '정렬 6 = id 없음 → rest'],
     },
     {
-      sel: '.icon-block', blocks: ['21'], p: 'icn',
+      sel: '.icon-block', blocks: ['21'], p: 'icn', compDoc: 'section-component-21@main',
       sec: {
+        content: { 'icn-replace-btn:0-0': 'icn-replace-btn', 'icn-svg-file-btn:0-0': ['icn-svg-file-btn', 'icn-svg-file-input'], 'icn-name-label:0-0': 'icn-name-label' },
+        'special:Library': {
+          'icn-preset-cat:0-0': 'icn-preset-cat', 'icn-preset-new-cat-btn:end': 'icn-preset-new-cat-btn', 'icn-preset-newcat-input': 'icn-preset-newcat-row',
+          'icn-preset-grid:0-0': 'icn-preset-grid', 'icn-preset-save-btn:0-0': 'icn-preset-save-btn', 'icn-preset-save-input': 'icn-preset-save-row',
+        },
         position: pos('icn', { align: 'icn-align-group' }),
         fill: { 'color:0-0': 'icn-color-hex' },
         size: { 'dimensions:0-0': 'icn-size-number' },
@@ -155,6 +183,7 @@ export default {
         layout: { skip: ['indiv-pad'], dim: { 'dimensions:0-1': WHY.oneSize, 'dimensions:end': WHY.pin, 'exclude-padding:0-0': WHY.noPad, 'clip-content:0-0': WHY.none, ...GAP }, dimIfMissing: GAP_MISS },
         effects: { skip: ['*'] },
         stroke: { skip: ['stroke-sides'] },
+        'special:Library': { keepOld: ['icn-preset-grid'], skip: ['icn-preset-newcat-cancel', 'icn-preset-save-cancel'] },   /* 글 칸·✕ = 한 줄(#icn-preset-*-row · 배선이 줄째 display 를 켜고 끔) → 글 칸 줄 통째 · ✕ 줄 = 문서만(catfix) */
       },
       note: ['Fill = 아이콘 색(icn-color-hex) = 판정 2 (가) 반영 중 · 시험 전 — 표준 Fill 색 줄 = 주 색 다리', 'effects = 판정 6 (가) 반영 중 · 시험 전 — skip * · 옛 layout 절(흐름 정렬) = v2.1 A 로 Layout 한 절에 묶여 몸은 rest', '선 몸 감싼 id 없음 → rest · 면별 굵기 = 판정 8 (가) 반영 중 · 시험 전 — stroke-sides skip', 'Gap = 판정 3 (가) 반영 중 · 시험 전 — 자식 없음 dim'],
     },
