@@ -249,3 +249,57 @@ for (const [nm, withImg] of [['빈 그림', false], ['든 그림', true]]) {
     expect(s.errs).toEqual([]);
   });
 }
+
+/* ★O3R 미카사3 숫자 장면(지디 판 261224 «하네스 83 ↔ 실앱 113 = 같은 걸 안 잼» · 미카사3 표 RT-cardlist-handle2-fd7889130-261224.md md5 f1fd3473)
+   장면 = 3 열 · 카드 폭 112 · 겹침(overlay-bottom) · 카드 2 = 그림 든(분리에서 setAssetImageFromSrc → 겹침 = 카드 배경) · 카드 1·3 = 빈
+   길 = 처음 1:1(≈186 = 112/74) → 카드 안 손잡이 아래로 끌어 ≈277 → 위로 끝 · 실앱 = 113(그림 줄 39 + 라벨 74) 에서 멈춤
+   기대 = 위로 끝 = 라벨 상자 + 안 여백(±8 · «라벨 다 보이는 바닥») · 그 아래 안 감 */
+async function sceneM3R(page) {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  const errs = await bootApp(page);
+  const id = await page.evaluate(async (PNG1) => {
+    window.applyZoom?.(100);
+    document.querySelectorAll('#canvas .section-block').forEach((s) => s.remove()); await window.addSection();
+    window.selectSection(document.querySelector('#canvas .section-block'));
+    const id = window.addCardListBlock(); const h = document.getElementById(id);
+    window.frameGridResize(h, 3, 1); window.cardListAfterAddCol?.(h);
+    const g = window.readFrameGrid(h).colGap || 0, W = 112 * 3 + g * 2;
+    h.dataset.width = String(W); h.style.width = `${W}px`; h.style.margin = '0 auto'; h.style.alignSelf = 'center'; window.applyFrameGrid(h);
+    window.cardListApply(h, 'img:ratio', '1:1');   // 처음 1:1(실앱 186 = 112/74)
+    const cs = [...h.children].filter((c) => window.isFrameGridCell(c)).sort((a, b) => +a.dataset.gc - +b.dataset.gc);
+    const a2 = cs[1]?.querySelector('[data-card-role="img"]'); if (a2) window.setAssetImageFromSrc(a2, PNG1);   // 카드 2 = 분리에서 그림 넣음
+    window.cardListApply(h, 'label:mode', 'overlay');
+    window.deselectAll(); window._activeFrame = null; window.clearHistory?.(); window.pushHistory?.();
+    h.scrollIntoView({ block: 'center', behavior: 'instant' });
+    return id;
+  }, PNG1);
+  await waitZoomSettled(page, 100); await f2(page);
+  return { errs, id };
+}
+test('O3R 카드 오버레이 손잡이 ③ 미카사3 숫자 장면(3 열 · 폭 112 · 빈·든 섞음 · ≈277 에서 위로) — 위로 끝 = 라벨 상자 + 안 여백 · 그 아래 안 감', async ({ page }) => {
+  const s = await sceneM3R(page);
+  const c0 = await cards(page, s.id);
+  console.log('[O3R 처음]', JSON.stringify(c0.map((k) => ({ w: k.w, h: k.h, box: k.box?.h, bg: k.bg }))));
+  expect({ n: c0.length, w: c0.every((k) => Math.abs(k.w - 112) <= 2) }, '[전제] 3 열 · 카드 폭 112').toEqual({ n: 3, w: true });
+  const c = await enterCard(page, s.id); const hd = await innerHandle(page, c.id);
+  expect(hd, '★카드 오버레이 손잡이 — 카드 안 손잡이 있음').not.toBeNull();
+  await dragAt(page, hd.x, hd.y, 0, 277 - c0[0].h + 12);   // ≈277 로(첫 움직임 버림 몫 덧 · 아래 실측 로그)
+  const cA = await cards(page, s.id);
+  console.log('[O3R 아래로 끈 뒤]', JSON.stringify(cA.map((k) => k.h)), 'h-ratio', (await hostKeys(page, s.id)).hr);
+  expect(Math.abs(cA[0].h - 277) <= 15, `[전제] ≈277 에 닿음(${cA[0].h})`).toBe(true);
+  const hd1 = await innerHandle(page, c.id); expect(hd1, '[전제] 끈 뒤 손잡이 그대로').not.toBeNull();
+  await dragAt(page, hd1.x, hd1.y, 0, -400);
+  const c1 = await cards(page, s.id);
+  const mins = await page.evaluate((id) => [...document.getElementById(id).children].filter((x) => window.isFrameGridCell(x)).map((x) => {
+    const lab = x.querySelector('[data-card-role="label"]'), box = lab?.querySelector(':scope > [data-card-role="label-box"]'), g = x.querySelector(':scope > [data-layout="grid"]'), med = x.querySelector('[data-card-role="media"]');
+    const pv = (e) => { if (!e) return 0; const cs = getComputedStyle(e); return (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0); };
+    return { box: box?.offsetHeight || 0, pad: pv(lab) + pv(x) + pv(g), med: med?.offsetHeight ?? null, rows: g?.dataset.gridRows };
+  }), s.id);
+  console.log('[O3R 위로 끝]', JSON.stringify({ h: c1.map((k) => k.h), mins }));
+  c1.forEach((k, i) => { const want = mins[i].box + mins[i].pad;
+    expect(Math.abs(k.h - want) <= 8, `★위로 끝 = 라벨 상자 + 안 여백 — 카드 ${k.h} · 기대 ${want}(상자 ${mins[i].box} + 여백 ${mins[i].pad}) · 그림 줄 ${mins[i].med}`).toBe(true); });
+  const hd2 = await innerHandle(page, c.id); expect(hd2, '[전제] 위로 끈 뒤 손잡이 그대로').not.toBeNull();
+  await dragAt(page, hd2.x, hd2.y, 0, -300);
+  expect((await cards(page, s.id)).map((k) => k.h), '★그 아래 안 감(한 번 더 위로)').toEqual(c1.map((k) => k.h));
+  expect(s.errs).toEqual([]);
+});
