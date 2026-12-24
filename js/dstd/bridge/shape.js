@@ -15,6 +15,7 @@ const GAP_DIM = { 'gap:0-0': NO_GAP, 'gap:0-1': NO_GAP };
 const TPL = { 'template-name': 'blk-tpl-name', folder: 'blk-tpl-folder', 'folder-new': 'blk-tpl-folder-new-wrap', 'tags-comma': 'blk-tpl-tags', save: 'blk-tpl-save' };
 const SKIP = { skip: ['*'] };
 const V_ONLY = '꼬리가 V 모양일 때 써요';
+const WAVE_ONLY = '꼬리가 물결 모양일 때 써요';
 const CENTER_ON = '가운데를 켜면 써요';
 const CENTER_IMG = '가운데가 이미지일 때 써요';
 const XY = { 'position:0-0': '{p}-x-number', 'position:0-1': '{p}-y-number' };
@@ -41,7 +42,7 @@ const OFFSET = { 'special:Offset Path': { 'shape-offset-d:0-0': 'shape-offset-d'
 const SHAPE_COMP = {
   rectangle: { doc: '22', sec: OFFSET },
   ellipse: { doc: '25', sec: { ...OFFSET, kind: { 'shape-ellipse-count-num:0-0': 'shape-ellipse-count-num' } } },   /* 판 ⓐ — 문서 special:Shape 줄 = 앱 kind 절(다음 카탈로그 묶음 state) */
-  star: { doc: '27', sec: { kind: { 'shape-star-num:0-0': 'shape-star-num', 'shape-star-count-num:0-0': 'shape-star-count-num', 'shape-star-inner-num:0-0': 'shape-star-inner-num', 'shape-star-round-num:0-0': 'shape-star-round-num' }, content: { 'shape-star-rating-row:0-0': 'shape-star-rating-row' } },
+  star: { doc: '27', sec: { ...OFFSET, kind: { 'shape-star-num:0-0': 'shape-star-num', 'shape-star-count-num:0-0': 'shape-star-count-num', 'shape-star-inner-num:0-0': 'shape-star-inner-num', 'shape-star-round-num:0-0': 'shape-star-round-num' }, content: { 'shape-star-rating-row:0-0': 'shape-star-rating-row' } },
     exc: { content: { keepOld: ['shape-star-rating-row'] } } },
 };
 const shape = (type, fill = true, gap = '') => { const C = SHAPE_COMP[type]; return { sel: `.shape-block[data-shape-type="${type}"]`, p: 'shape', ...(C ? { compDoc: `section-component-${C.doc}@main` } : {}), sec: { ...shapeSec(fill, gap), ...(C?.sec || {}) }, exc: { ...shapeExc(fill, gap), ...(type === 'rectangle' ? { stroke: { drop: ['{p}-stroke-sides'], note: '판정 8 (가) 반영 중 · 시험 전 — 면별 굵기 덩이(사각형만 그림) = drop' } } : {}), ...(C?.exc || {}) } }; };
@@ -75,15 +76,16 @@ export default {
         layout: { dim: { 'dimensions:0-0': NO, 'dimensions:0-1': NO, 'dimensions:end': NO, 'indiv-pad:0-0': NO, 'clip-content:0-0': NO }, dimIfMissing: { 'gap:0-0': '열이 하나라 칸 사이 간격이 없어요', 'gap:0-1': '줄이 하나라 칸 사이 간격이 없어요' } },
         fill: { dim: { 'cvar:0-0': NO } } } },
     { sel: '.bridge-block', p: 'brg', compDoc: 'section-component-45@main',
-      sec: { 'special:Tail': { 'brg-shape:0-0': 'brg-shape', 'brg-w-number:0-0': 'brg-w-number', 'brg-d-number:0-0': 'brg-d-number', 'brg-a-number:0-0': 'brg-a-number' },
+      sec: { 'special:Tail': { 'brg-shape:0-0': 'brg-shape', 'brg-w-number:0-0': 'brg-w-number', 'brg-d-number:0-0': 'brg-d-number', 'brg-a-number:0-0': 'brg-a-number',
+        'brg-wa-number:0-0': 'brg-wa-number', 'brg-wn-number:0-0': 'brg-wn-number', 'brg-wp:0-0': 'brg-wp' },   /* 물결 셋 = 판 ⓒ(8910 표에 없음 · 잃지 않게) */
         position: XY, appearance: APP, template: TPL },
-      exc: { 'special:Tail': { dimIfMissing: { 'brg-w-number:0-0': V_ONLY, 'brg-d-number:0-0': V_ONLY, 'brg-a-number:0-0': V_ONLY } },
+      exc: { 'special:Tail': { dimIfMissing: { 'brg-w-number:0-0': V_ONLY, 'brg-d-number:0-0': V_ONLY, 'brg-a-number:0-0': V_ONLY, 'brg-wa-number:0-0': WAVE_ONLY, 'brg-wn-number:0-0': WAVE_ONLY, 'brg-wp:0-0': WAVE_ONLY } },
         position: { dim: ROT_DIM }, layout: SKIP, stroke: SKIP, effects: SKIP, typography: SKIP, fill: { dim: { 'cvar:0-0': NO } } } },
     { sel: '.radial-block', p: 'rdl', compDoc: 'section-component-46@main',
       sec: {
         kind: { 'rdl-shape:0-0': 'rdl-shape', 'rdl-count-minus:0-0': ['rdl-count-minus', 'rdl-count-val', 'rdl-count-plus'], 'rdl-marker:0-0': 'rdl-marker', 'rdl-cellshape:0-0': 'rdl-cellshape', 'rdl-reset-all:0-0': 'rdl-reset-all' },
         content: { 'rdl-item-which:0-0': 'rdl-item-which', 'rdl-item-label:0-0': 'rdl-item-label', 'rdl-item-deg:0-0': 'rdl-item-deg', 'rdl-item-dx:0-0': 'rdl-item-dx', 'rdl-item-dy:0-0': 'rdl-item-dy', 'rdl-item-reset:0-0': 'rdl-item-reset',
-          'rdl-item-samples:0-0': ['[id="rdl-item-section"] > .prop-row[title="샘플 고르기"]', 'rdl-item-samples'], 'rdl-item-svg:0-0': 'rdl-item-svg', 'rdl-item-svg-apply:0-0': 'rdl-item-svg-apply', 'rdl-item-svg-msg:0-0': 'rdl-item-svg-msg' },
+          'rdl-item-samples:0-0': 'rdl-item-samples', 'rdl-item-svg:0-0': 'rdl-item-svg', 'rdl-item-svg-apply:0-0': 'rdl-item-svg-apply', 'rdl-item-svg-msg:0-0': 'rdl-item-svg-msg' },
         'special:Center': { 'rdl-center-none:0-0': '.prop-type-group:has(> #rdl-center-none)', 'rdl-center-number:0-0': 'rdl-center-number', 'rdl-centerdx-number:0-0': 'rdl-centerdx-number',
           'rdl-centerclip-circle:0-0': '.prop-type-group:has(> #rdl-centerclip-circle)', 'rdl-center-samples:0-0': 'rdl-center-samples' },
         'special:Label': { 'rdl-label-outside:0-0': '.prop-type-group:has(> #rdl-label-outside)', 'rdl-labelgap-number:0-0': 'rdl-labelgap-number', 'rdl-labelwidth-number:0-0': 'rdl-labelwidth-number' },
@@ -91,7 +93,7 @@ export default {
         typography: { 'weight-size:0-0': 'rdl-typo-font-weight', 'weight-size:0-1': 'rdl-typo-size-number' },
         stroke: { 'stroke-sides': 'rdl-stroke-body' }, appearance: APP, template: TPL },
       exc: { position: { dim: ROT_DIM }, effects: SKIP,
-        content: { drop: ['rdl-item-section'] },   /* 항목 샘플 = 칸에 옛 줄째(라벨 줄 + 견본 덩이) · keepOld 는 topOf 가 감싸개 #rdl-item-section 통째를 떼어 뒤 줄(SVG 셋)이 못 찾음 · 빈 감싸개 = 보관함 */
+        content: { body: '#rdl-item-section', keepOld: ['rdl-item-samples'] },   /* 몸 = 앱 감싸개 #rdl-item-section(apply 13cc9fa8f) — topOf 가 감싸개에서 멈춰 항목 견본 keepOld = 라벨 줄 + 견본 줄만 */
         'special:Center': { keepOld: ['rdl-center-samples'], dimIfMissing: { 'rdl-center-number:0-0': CENTER_ON, 'rdl-centerdx-number:0-0': CENTER_ON, 'rdl-centerclip-circle:0-0': CENTER_IMG } },
         'special:Label': { dimIfMissing: { 'rdl-labelgap-number:0-0': '라벨이 바깥·아래일 때 써요', 'rdl-labelwidth-number:0-0': '라벨이 바깥일 때 써요' } },
         layout: { dim: { 'dimensions:0-0': NO, 'dimensions:0-1': NO, 'dimensions:end': NO } },

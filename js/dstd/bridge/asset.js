@@ -100,7 +100,7 @@ export default {
       sel: '.mockup-block', blocks: ['57', '58'], p: 'mkp', compDoc: 'section-component-57@main',
       sec: {
         kind: { 'mkp-device-select:0-0': 'mkp-device-select' },
-        content: { 'mkp-sec-id-input:0-0': 'mkp-sec-id-input', 'mkp-capture-btn:0-0': 'mkp-capture-btn', 'mkp-toggle-sec-btn:0-0': 'mkp-toggle-sec-btn' },
+        content: { 'mkp-sec-id-input:0-0': 'mkp-sec-id-input', 'mkp-capture-btn:0-0': 'mkp-capture-btn', 'mkp-toggle-sec-btn:0-0': 'mkp-toggle-sec-btn', 'mkp-upload-btn:0-0': 'mkp-upload-btn' },   /* upload = 판 ⓒ(8910 표에 없음 · 잃지 않게) */
         position: pos('mkp'),
         size: { 'dimensions:0-0': 'mkp-width-number' },
         appearance: APPEAR,
@@ -173,6 +173,7 @@ export default {
         'special:Library': {
           'icn-preset-cat:0-0': 'icn-preset-cat', 'icn-preset-new-cat-btn:end': 'icn-preset-new-cat-btn', 'icn-preset-newcat-input': 'icn-preset-newcat-row',
           'icn-preset-grid:0-0': 'icn-preset-grid', 'icn-preset-save-btn:0-0': 'icn-preset-save-btn', 'icn-preset-save-input': 'icn-preset-save-row',
+          'icn-open-modal-btn:0-0': 'icn-open-modal-btn',   /* 판 ⓒ — 8910 표에 없음 · 잃지 않게(Iconify 창 = 교체와 다른 길) */
         },
         position: pos('icn', { align: 'icn-align-group' }),
         fill: { 'color:0-0': 'icn-color-hex' },
