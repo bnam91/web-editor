@@ -380,7 +380,7 @@ function _wireLabelUserPresets(block, selectedItem, styleSelect) {
   const curUserId = () => (styleSelect.value.startsWith(LABEL_USER_PREFIX) ? styleSelect.value.slice(LABEL_USER_PREFIX.length) : null);
   const syncUserRow = () => {
     userRow.style.display = curUserId() ? '' : 'none';
-    if (delBtn) { delBtn.textContent = '삭제'; delBtn.dataset.armed = ''; }
+    if (delBtn) { delBtn.textContent = 'Remove'; delBtn.dataset.armed = ''; }
   };
   syncUserRow();
   styleSelect.addEventListener('change', () => { _lgLastPreset = styleSelect.value; syncUserRow(); });
@@ -429,7 +429,7 @@ function _wireLabelUserPresets(block, selectedItem, styleSelect) {
   delBtn?.addEventListener('click', () => {
     const id = curUserId();
     if (!id) return;
-    if (delBtn.dataset.armed !== '1') { delBtn.dataset.armed = '1'; delBtn.textContent = '삭제?'; return; }
+    if (delBtn.dataset.armed !== '1') { delBtn.dataset.armed = '1'; delBtn.textContent = 'Remove?'; return; }
     if (!removeLabelUserPreset(id)) { failToast(); return; }
     rerender('Default');
   });
