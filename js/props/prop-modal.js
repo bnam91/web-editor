@@ -201,7 +201,7 @@ ${kindSelectRowHTML({ selectId: 'mdl-variant', label: 'Variant', options: Object
            칸만 보이면 «화면이 거짓말하는» 자리가 된다(이 파일 그림자·표 밖 값 주석의 그 까닭).
          ★없는 칸 — 꼴(원형/네모/둥근네모)과 이모지 크기 갈래는 ★현빈 미결이라 안 놓았다(⛔지어내지 말 것 · 근거는 modal-block.js 프로필 머리말 ②). -->
       <span class="prop-field-label">Profile</span>
-      <button class="prop-action-btn secondary" id="mdl-pf-img-btn">이미지 선택</button>
+      <button class="prop-action-btn secondary" id="mdl-pf-img-btn">Choose image</button>
       <input type="file" id="mdl-pf-img-input" accept="image/*" style="display:none">
       <div class="prop-row">
         <span class="prop-label">이모지</span>
@@ -249,7 +249,7 @@ ${kindSelectRowHTML({ selectId: 'mdl-variant', label: 'Variant', options: Object
       </div><!-- 텍스트 Layout 꼴(.prop-field-label «Alignment» + .prop-align-group · 에셋 Position 과 같은 줄 · std128-w7) -->`, _fd),   // A1(지디 261128 · g3#19) — 글자색(+VAR 칩) = Typography · Fill = 배경·아이콘색만 · id·키 무변(mdl-typo-color · textColor)
       sec('fill', `
       ${fillSectionHTML({ prefix: 'mdl-fill', std: _f6, hiddenWhy: '', hidden: fillHiddenOf(block), on: bg !== 'transparent', kind: fillKindOfCss(_gradOf(bg)), colorHtml: colorFieldHTML({ idPrefix: 'mdl-bg', hex: _gradOf(bg) ? '#f6f7f9' : bg, alpha: parseAlphaFromColor(bg), gradientCss: _gradOf(bg) }) })}
-      <div class="ui-fill-slot" data-slot="below" data-slot-kind="bg-image">${fieldRowHTML('이미지', '<button class="prop-action-btn secondary" id="mdl-bg-img-btn" style="flex:1">이미지 선택</button>')}
+      <div class="ui-fill-slot" data-slot="below" data-slot-kind="bg-image">${fieldRowHTML('이미지', '<button class="prop-action-btn secondary" id="mdl-bg-img-btn" style="flex:1">Choose image</button>')}
       <input type="file" id="mdl-bg-img-input" accept="image/*" style="display:none">
       ${hasBgImg ? `
         <div class="prop-row">

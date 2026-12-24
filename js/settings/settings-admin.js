@@ -110,7 +110,7 @@
     const btn = d.createElement('button');
     btn.className = 'settings-tab';
     btn.dataset.tab = TAB;
-    btn.textContent = '공지';
+    btn.textContent = 'Notices';
 
     const pane = d.createElement('div');
     pane.className = 'settings-pane settings-pane-notice';

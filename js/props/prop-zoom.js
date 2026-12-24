@@ -119,19 +119,19 @@ export function showZoomProperties(block) {
       sec('kind', `
       <div class="prop-row">
         <span class="prop-label">모양</span>
-        <select class="prop-select" id="zm-shape">${[['rect', '사각형'], ['circle', '원'], ['square', '정사각형'], ['a4', 'A4 (세로)']].map(([v, t]) => `<option value="${v}"${st.shape === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
+        <select class="prop-select" id="zm-shape">${[['rect', '사각형'], ['circle', 'Circle'], ['square', '정사각형'], ['a4', 'A4 (세로)']].map(([v, t]) => `<option value="${v}"${st.shape === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
       </div>`),
       sec('content', `
       <div id="zm-img-drop" title="${hasImg ? '이미지 — 도형 «안»에 담긴다(모양·기하는 안 바뀐다)' : '이미지를 넣으면 도형 안을 채운다'}" style="border:2px dashed var(--ui-border-mid, #444);border-radius:6px;padding:18px 10px;text-align:center;color:var(--ui-text-muted);font-size:11px;cursor:pointer;background:var(--ui-bg-input);">
         ${hasImg ? `<img src="${_esc(st.imgSrc)}" style="max-width:80px;max-height:80px;object-fit:contain;display:block;margin:0 auto 6px;">` : ''}
-        <div>이미지 드래그앤드롭<br>또는 클릭해서 선택</div>
+        <div>Drop image here<br>or click to choose</div>
       </div>
       <!-- ★버튼은 «추가»지 «교체»가 아니다 — 현빈 2026-09-08 「버튼으로 해도되지않을까
            다른 에셋블럭들처럼?」. 어휘는 prop-asset.js 의 prop-action-btn secondary
            («이미지 선택...») 를 그대로 빌린다 — 새 클래스를 만들지 않는다.
            ⛔위 드롭존은 «남긴다». 드래그앤드롭은 지금도 되는 길이라 버튼을 붙였다고
              막으면 기능이 하나 사라진다. 둘은 같은 _applyZoomImage 로 모인다. -->
-      <button class="prop-action-btn secondary" id="zm-img-btn" style="width:100%;margin-top:6px;">이미지 선택...</button>
+      <button class="prop-action-btn secondary" id="zm-img-btn" style="width:100%;margin-top:6px;">Choose image</button>
       ${hasImg ? `<div class="prop-row"><button class="prop-action-btn" id="zm-img-clear" style="width:100%;">이미지 제거</button></div>` : ''}`),
       sec('position', `
       <!-- ★현빈 2026-09-09 «회전 슬라이드«로만» 하니까 고쳐줘» = 고칠 대상은 «로만» — 캔버스 코너 바깥 회전 핫존(.zm-rotate-handle)이 그 답.

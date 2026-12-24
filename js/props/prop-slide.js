@@ -38,7 +38,7 @@ function _cellRowsHTML(block, st, selCell) {
       </div>`).join('');
   const k = selCell ? cells.indexOf(selCell) : -1;
   return `${rows}
-      <div class="prop-row prop-row--wide"><button class="prop-btn" id="sld-add-cell" style="width:100%"${n >= SLIDE_MAX ? ' disabled' : ''}>+ 프레임 추가하기 (${n}/${SLIDE_MAX})</button></div>
+      <div class="prop-row prop-row--wide"><button class="prop-btn" id="sld-add-cell" style="width:100%"${n >= SLIDE_MAX ? ' disabled' : ''}>Add cell (${n}/${SLIDE_MAX})</button></div>
       ${k >= 0 ? _cellPartsHTML(selCell, k, st) : ''}`;
 }
 /* SLIDE-CELL-PANEL-PARITY-01(135)→02(142) — 고른 칸 부품(대조표 handoff/TABLE-slide-cell-vs-frame-panel-261119.md) · 142 부터 코너·배경색·투명도는 칸의 프레임 패널 몫. */

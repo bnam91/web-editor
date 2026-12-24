@@ -900,7 +900,7 @@ function _renderAutoPanel(ss) {
     document.querySelectorAll('[id^="ss-gl-"]').forEach(el => el.addEventListener('change', () => _commit('그리드 칸 선', () => window.frameGridSetLines?.(ss, _glRead()))));
     const _resize = (C, R) => _commit('그리드 칸 수', () => {
       const r = window.frameGridResize?.(ss, C, R);
-      if (r && r.lost) window.showToast?.(`칸 ${r.lost}개의 내용이 지워졌어요 — ⌘Z 로 되돌릴 수 있어요`);
+      if (r && r.lost) window.showToast?.(`Cleared ${r.lost} ${r.lost === 1 ? 'cell' : 'cells'} — ⌘Z to undo`);
     });
     /* 12818 ⓐ 옛 피커(prop-grid.js:4205 buildGridPicker 같은 부품) · 바꾼 뒤 = [+] 와 같은 뒷정리(손잡이 다시 · 패널 다시) */
     const _after = () => { const ov = document.getElementById('ss-handles-overlay'); if (ov) { window.frameGridHandlesRemove?.(ov); window.frameGridHandlesCreate?.(ov, ss); window.frameGridHandlesPosition?.(ov, ss); } showFrameProperties(ss); };

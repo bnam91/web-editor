@@ -49,8 +49,8 @@ export function showBridgeProperties(block) {
         <span class="prop-label">모양</span>
         <select class="prop-select" id="brg-shape" style="flex:1">
           <option value="v"${shape === 'v' ? ' selected' : ''}>V</option>
-          <option value="round"${shape === 'round' ? ' selected' : ''}>둥근 물결</option>
-          <option value="sharp"${shape === 'sharp' ? ' selected' : ''}>뾰족 물결</option>
+          <option value="round"${shape === 'round' ? ' selected' : ''}>Round wave</option>
+          <option value="sharp"${shape === 'sharp' ? ' selected' : ''}>Sharp wave</option>
         </select>
       </div>` + (shape !== 'v' ? `
       ${layoutSlotNumberHTML({ id: 'brg-wa-number', label: '높이', value: wAmp, min: 4, max: 80, step: 1 })}

@@ -25,10 +25,10 @@ const LAY_W_HEAD = 'W', LAY_H_HEAD = 'H';
 const LAY_MODE_ICON = _layIcon('<path d="M1.5 6h9M1.5 3.5v5M10.5 3.5v5"/>');
 /* 표준 꼴 갈래 자리(409 ⑩ⓐ · 지디) — 부르는 쪽이 { std: true } 를 넘긴 부품만 뿌리에 data-std-form 표(참 true 만) · 새 동작 0 · ③·④ 고침이 이 표 위에 얹는다 */
 const _layStdMark = (std) => (std === true ? ' data-std-form=""' : '');
-export const LAY_CHAIN_WHY = '비율 사슬 — 켜면 W 를 바꿀 때 H 가 비율대로(H 도 같다)';
+export const LAY_CHAIN_WHY = 'Constrain proportions — W and H change together';
 export const LAY_AUTO_WHY = 'Height follows content (Hug) — ratio lock unavailable';   // P13(f4 ⑧ 제안)   // 모드 낱말만 영어(현빈 261125 17:36 · FigCraft Hug)
 /** 너비 = 줄 폭(100% · 꽉참) 블럭의 사슬 막힘 까닭(지디 261125 ⒜) — 소비자는 chain.blocked 에 이 말(또는 제 까닭)을 준다 */
-export const LAY_FULLW_WHY = '너비가 줄 폭에 맞춰져 있어 비율을 묶을 수 없어요';
+export const LAY_FULLW_WHY = "Width follows the row, so proportions can't be locked";
 /* 사슬 단추 상태 — 막힘(까닭 있음)이면 aria-disabled + 까닭 툴팁 · 켬 표시 끔(저장 키는 안 건드린다) */
 const _layChainState = (on, why) => ({ pressed: !!on && !why, title: why || LAY_CHAIN_WHY });
 
@@ -107,7 +107,7 @@ const _layOwnChain = (id, on, title, icon = LAY_CHAIN_ICON) => (id ? `<button ty
  *   chainIcon = 블럭 옛 사슬 그림(잠금/풂 따라 · 없으면 공용 사슬) · rowId·rowHidden = 줄 id·숨김(블럭 배선이 그 id 로 켬/끔) · yWhy = 상하 칸 막힘 까닭(disabled + title)
  *   축마다 범위 = xMin/xMax · yMin/yMax(없으면 min/max) — 배선(wireLayoutSection)에도 축마다 그 수를 넘긴다.
  */
-export function layoutPadSlotHTML({ xId, yId, allId, lId, rId, x, y, all, l, r, min = 0, max, xMin, xMax, yMin, yMax, mixed = false, chainId, chainOn = false, chainWhy = '좌우 같이', chainIcon, rowId, rowHidden = false, xHide = false, xWhy, yWhy, rCellId, std, indiv, indivNA, na, a11yTip = false }) {   // a11yTip = S0-A ③ 옵트인 — 끌기 title = 칸 aria(«Left/Top/Right/Bottom padding — …»)   // na = C7 ② 13320(현빈 13108 L5a) — 그 블럭이 패딩을 못 받음: 좌우·상하·Individual 통째 흐림(id 없는 칸 · 끌기 없음 · disabled + 까닭 title) · 안 넘기면 옛 바이트 그대로   // indivNA = 366 L — 좌우·상하 두 칸 줄 끝에 Individual padding 흐림(disabled · title = 까닭 한 줄 · 옵트인)
+export function layoutPadSlotHTML({ xId, yId, allId, lId, rId, x, y, all, l, r, min = 0, max, xMin, xMax, yMin, yMax, mixed = false, chainId, chainOn = false, chainWhy = 'Link left and right', chainIcon, rowId, rowHidden = false, xHide = false, xWhy, yWhy, rCellId, std, indiv, indivNA, na, a11yTip = false }) {   // a11yTip = S0-A ③ 옵트인 — 끌기 title = 칸 aria(«Left/Top/Right/Bottom padding — …»)   // na = C7 ② 13320(현빈 13108 L5a) — 그 블럭이 패딩을 못 받음: 좌우·상하·Individual 통째 흐림(id 없는 칸 · 끌기 없음 · disabled + 까닭 title) · 안 넘기면 옛 바이트 그대로   // indivNA = 366 L — 좌우·상하 두 칸 줄 끝에 Individual padding 흐림(disabled · title = 까닭 한 줄 · 옵트인)
   const X = { min: xMin ?? min, max: xMax ?? max, mixed, why: xWhy, ...(a11yTip && { a11yTip }) }, Y = { min: yMin ?? min, max: yMax ?? max, mixed, why: yWhy, ...(a11yTip && { a11yTip }) };
   if (indiv) return _layPadIndivHTML({ xId, yId, x, y, X, Y, indiv, std });
   let cells, kind;
@@ -283,7 +283,7 @@ function _addSlider(n) {
   const s = document.createElement('input');
   s.type = 'range'; s.className = 'prop-slider ui-lay-slider'; s.dataset.layFor = n.id;
   s.min = n.min; s.max = n.max; s.step = n.step || '1'; s.value = n.value || n.min;   // 빈 칸(Mixed 등) = 슬라이더만 맨 앞 — 칸 값은 안 건드린다
-  s.setAttribute('aria-label', `${n.getAttribute('aria-label') || n.id}(슬라이더)`);
+  s.setAttribute('aria-label', `${n.getAttribute('aria-label') || n.id} (slider)`);
   const drive = (type) => { n.value = s.value; n.dispatchEvent(new Event(type, { bubbles: true })); };
   s.addEventListener('input', () => drive('input'));
   s.addEventListener('change', () => drive('change'));
@@ -320,7 +320,7 @@ function _installLaySlide(panel) {
     if (!rows.length) continue;
     const head = sec.querySelector(':scope > .prop-sec-head');
     const fold = head?.querySelector(':scope > .ui-fold');   // 공용 접기 토글 있으면 그 왼쪽(Layout 묶음 v1.20 · 위 묶음 머리와 같은 규칙)
-    if (head && !head.querySelector('.ui-lay-slide')) (fold || head).insertAdjacentHTML(fold ? 'beforebegin' : 'beforeend', `<button type="button" class="prop-chain-btn ui-lay-slide${on ? ' active' : ''}" data-part="end-slot" aria-pressed="${on}" title="슬라이드 모드 — 숫자 칸을 슬라이더로(다시 누르면 숫자 칸만)">${LAY_SLIDE_ICON}</button>`);
+    if (head && !head.querySelector('.ui-lay-slide')) (fold || head).insertAdjacentHTML(fold ? 'beforebegin' : 'beforeend', `<button type="button" class="prop-chain-btn ui-lay-slide${on ? ' active' : ''}" data-part="end-slot" aria-pressed="${on}" title="Slider mode — show fields as sliders (click again for fields only)">${LAY_SLIDE_ICON}</button>`);
     if (on) rows.forEach((r) => _slideTargets(r).forEach(_addSlider));
   }
 }

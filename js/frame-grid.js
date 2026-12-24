@@ -765,7 +765,7 @@ export function frameGridCopyCells(cells = null) {   // #251b cells = 메뉴가 
   if (window.claimInternalClipboard) window.claimInternalClipboard(tsv.replace(/[\t\n]/g, '') ? tsv : `고디터 그리드 칸 ${_fgClip.w}×${_fgClip.h}`);
   else window._internalClipboardTime = Date.now();
   _fgClipAt = window._internalClipboardTime;
-  window.showToast?.(`칸 ${_fgClip.w}×${_fgClip.h} 복사했어요`);
+  window.showToast?.(`Copied ${_fgClip.w}×${_fgClip.h} cells`);
   return true;
 }
 /* ══ #277 T5-15628-03(지디 판 ⑤) — 행 머리띠 고름 = 행 통째 복사·잘라내기 · 붙이기 = 고른 행 «아래» 새 행 · 섹션만 고름 = 새 그리드(1행)
@@ -790,7 +790,7 @@ export function frameGridCopyRow({ cut = false, band = null } = {}) {   // band 
     const r = frameGridRemoveTrack(host, 'row', i);
     if (r.ok) { _bandSel = null; _refreshHandles(host); window.pushHistory?.('행 잘라내기'); }
     else window.showToast?.('마지막 행은 잘라낼 수 없어 복사만 했어요');
-  } else window.showToast?.(`행 ${_fgClip.w}칸 복사했어요`);
+  } else window.showToast?.(`Copied a row of ${_fgClip.w} cells`);
   return true;
 }
 function _pasteRow() {
@@ -948,7 +948,7 @@ export function frameGridHandlesCreate(overlay, host) {
       e.stopPropagation();
       const cur = readFrameGrid(host);
       const C = cur.cols.length + (axis === 'col' ? 1 : 0), R = cur.rows.length + (axis === 'row' ? 1 : 0);
-      if (C > FRAME_GRID_MAX || R > FRAME_GRID_MAX) { window.showToast?.(`그리드는 ${FRAME_GRID_MAX}×${FRAME_GRID_MAX} 까지예요`); return; }
+      if (C > FRAME_GRID_MAX || R > FRAME_GRID_MAX) { window.showToast?.(`Grids go up to ${FRAME_GRID_MAX}×${FRAME_GRID_MAX}`); return; }
       window.ensureHistoryCheckpoint?.('그리드 칸 수 전');
       frameGridResize(host, C, R);
       _copyPrevTrack(host, axis);   // 현빈 13168 106 ③ — [+] = 앞 줄(앞 열) 베끼기(옛 그리드 꼴)
@@ -1181,12 +1181,12 @@ function _onBandKey(e) {
   if (cut || copy) { window.showToast?.(cut ? '칸 범위 지우기·잘라내기는 아직 안 돼요' : '행·열 복사는 아직 안 돼요 — 칸을 골라 ⌘C 해 주세요'); return; }
   if (esc) { _bandSel = null; _refreshHandles(host); if (host.classList.contains('selected')) window.showFrameProperties?.(host); return; }
   const n = (axis === 'col' ? readFrameGrid(host).cols : readFrameGrid(host).rows).length;
-  if (n <= 1) { window.showToast?.(axis === 'col' ? '마지막 열은 지울 수 없어요' : '마지막 행은 지울 수 없어요'); return; }
+  if (n <= 1) { window.showToast?.(axis === 'col' ? "Can't delete the last column" : "Can't delete the last row"); return; }
   window.ensureHistoryCheckpoint?.('그리드 행·열 지우기 전');
   const r = frameGridRemoveTrack(host, axis, i);
   if (!r.ok) return;
   window.pushHistory?.('그리드 행·열 지우기');
-  if (r.lost) window.showToast?.(`칸 ${r.lost}개의 내용이 지워졌어요 — ⌘Z 로 되돌릴 수 있어요`);
+  if (r.lost) window.showToast?.(`Cleared ${r.lost} ${r.lost === 1 ? 'cell' : 'cells'} — ⌘Z to undo`);
   _bandSel = null; _refreshHandles(host);
   if (host.classList.contains('selected')) window.showFrameProperties?.(host);
 }
@@ -1210,7 +1210,7 @@ function _removeRowAt(host, i) {
   window.ensureHistoryCheckpoint?.('그리드 행·열 지우기 전');
   const r = frameGridRemoveTrack(host, 'row', i); if (!r.ok) return;
   window.pushHistory?.('그리드 행·열 지우기');
-  if (r.lost) window.showToast?.(`칸 ${r.lost}개의 내용이 지워졌어요 — ⌘Z 로 되돌릴 수 있어요`);
+  if (r.lost) window.showToast?.(`Cleared ${r.lost} ${r.lost === 1 ? 'cell' : 'cells'} — ⌘Z to undo`);
   _bandAfter(host);
 }
 function _focusRowH(host, i) {

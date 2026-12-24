@@ -694,7 +694,7 @@ async function showSectionProperties(sec) {
   ` : `
     <!-- ★16:42 ⑩(현빈 QA · 261126) — 「이미지 선택 · 체크 배경 라이트/다크」 = Background Image 라벨 아래 «한 줄»(옛 두 줄 · 옛 «체크 배경» 라벨 걷음 · 뜻은 무리 aria-label·title 에) · id·배선·저장 키 그대로 -->
     <div class="prop-row" id="sec-bg-img-row" hidden>   <!-- 409 ④(현빈 12313 · fill_v1.11) — 이 줄 = 고르개 이미지 탭으로(409①) · id·배선 남김 -->
-      <button class="prop-action-btn secondary" id="sec-bg-img-btn" style="flex:1 1 0;min-width:0;margin-top:0">이미지 선택</button>
+      <button class="prop-action-btn secondary" id="sec-bg-img-btn" style="flex:1 1 0;min-width:0;margin-top:0">Choose image</button>
       <input type="file" id="sec-bg-img-input" accept="image/*" style="display:none">
       <!-- ★체크 배경(현빈 2026-09-28 「이미지 없이 체크배경으로」 · ⛔새 무늬 0 — .asset-block 72px 정본) · PRS-04(현빈 GO 261122) — [라이트 | 다크] 세그먼트 둘:
            누르면 그 톤으로 켬 · 켜진 쪽을 다시 누르면 끔. 저장 키 그대로(dataset.bgImgEmpty · checkerTone) · 내보내기엔 무늬 안 나감 -->

@@ -27,14 +27,14 @@
   var GRAPH_SHAPE_PRESETS = Object.freeze({
     /* 사람 — 1012t1G2(10-25 현빈 「화장실픽토그램 같아 짜쳐 보인다 → 이쁜 걸로」): 직각 어깨·떨어진 팔·곧은 다리를 걷고
        둥근 머리(목 틈 6) + 둥근 어깨에서 발목까지 부드럽게 좁아지는 몸통 한 path + 아래쪽 가는 다리 틈. 키 person · viewBox 76×240 은 그대로(옛 저장 · 상자 비). */
-    person: Object.freeze({ label: '사람', svg: _svg(76, 240,
+    person: Object.freeze({ label: 'Person', svg: _svg(76, 240,
       '<circle cx="38" cy="20" r="20"/>'
       + '<path d="M22 46H54C68 46 76 56 76 70C76 120 66 158 63 226C63 234 58 240 51 240H46C43 240 41 238 41 235V164C41 160 35 160 35 164V235C35 238 33 240 30 240H25C18 240 13 234 13 226C10 158 0 120 0 70C0 56 8 46 22 46Z"/>') }),
-    bottle: Object.freeze({ label: '약통', svg: _svg(120, 200,
+    bottle: Object.freeze({ label: 'Pill bottle', svg: _svg(120, 200,
       '<path d="M29 0H91Q98 0 98 7V40H22V7Q22 0 29 0Z"/>'   // 뚜껑 — 위 모서리만 둥글다(아래가 둥글면 마디 경계가 그 근처일 때 아래 색이 실처럼 비친다) · 높이 = 전체의 1/5
       + '<rect x="30" y="38" width="60" height="22"/>'
       + '<rect x="0" y="52" width="120" height="148" rx="30"/>') }),
-    drop: Object.freeze({ label: '물방울', svg: _svg(100, 140,
+    drop: Object.freeze({ label: 'Drop', svg: _svg(100, 140,
       '<path d="M50 0C64 24 100 60 100 90A50 50 0 0 1 50 140A50 50 0 0 1 0 90C0 60 36 24 50 0Z"/>') }),
   });
 

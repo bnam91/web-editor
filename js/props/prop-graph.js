@@ -273,7 +273,7 @@ function shapeSectionHTML(block) {
       <div class="prop-row" title="막대를 실루엣으로 바꾼다. 값만큼 아래부터 차오른다">
         <span class="prop-label">모양</span>
         <select class="prop-select" id="grb-shape-select">
-          ${opt('', '기본 막대')}${Object.keys(presets).map(k => opt(k, presets[k].label)).join('')}${opt('custom', '사용자 SVG')}
+          ${opt('', 'Basic bar')}${Object.keys(presets).map(k => opt(k, presets[k].label)).join('')}${opt('custom', 'Custom SVG')}
         </select>
       </div>
       <div class="prop-row" title="SVG 파일을 실루엣으로 쓴다(색은 그래프 색을 따른다)">

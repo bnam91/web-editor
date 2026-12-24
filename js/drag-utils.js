@@ -751,8 +751,8 @@ function showNoSelectionHint() {
                   ＋ N3 짝 검사(섹션이 있으면 여전히 「선택」을 가리킨다). */
   const 섹션있나 = !!document.querySelector('.section-block');
   showToast(섹션있나
-    ? '⚠️ 섹션 또는 블록을 먼저 선택하세요'
-    : '⚠️ 먼저 ＋ 새 섹션을 추가하세요');
+    ? '⚠️ Select a section or block first'
+    : '⚠️ Add a section first (＋)');
 }
 
 function showToast(msg) {

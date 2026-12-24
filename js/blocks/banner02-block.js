@@ -11,14 +11,14 @@ const cornersCss = (a, s) => globalThis.cornerRadii?.cornersCss(a, s) ?? `${s}px
 // 기존 BANNER_PRESETS 디자인을 variant로 포팅 (런타임 의존 없이 값 복사 — 두 시스템 분리)
 const BANNER02_VARIANTS = {
   frame_8: {
-    label: '가로 배너',
+    label: 'Horizontal banner',
     width: 780, height: 260, radius: 20, bg: '#f3f4f6',
     textX: 36, textY: 35, textW: 358,
     labelSize: 24, titleSize: 42, subSize: 16, gap1: 5, gap2: 10,
     imgX: 494, imgY: 5, imgW: 250, imgH: 250,
   },
   wide_4x1: {
-    label: '와이드 4:1',
+    label: 'Wide banner 4:1',
     width: 800, height: 200, radius: 16, bg: '#f3f4f6',
     textX: 28, textY: 28, textW: 380,
     labelSize: 20, titleSize: 32, subSize: 14, gap1: 4, gap2: 6,

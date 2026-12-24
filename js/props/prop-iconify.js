@@ -234,7 +234,7 @@ export function showIconifyProperties(block, { noAlign = false, headTop = '' } =
     const res = await api?.();
     if (!res?.ok) {
       /* rpqa g1#39 — 저장소 길이 아예 없으면(브라우저·하네스) «실패»가 아니라 «앱에서만» · 길이 있는데 못 읽었을 때만 실패 */
-      presetCatSelect.innerHTML = api ? '<option value="">(불러오기 실패)</option>' : '<option value="">(앱에서만)</option>';
+      presetCatSelect.innerHTML = api ? '<option value="">(불러오기 실패)</option>' : '<option value="">(Desktop app only)</option>';
       presetCatSelect.title = api ? (res?.error || '') : '내 라이브러리는 데스크톱 앱에서만 열린다';
       return;
     }

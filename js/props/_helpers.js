@@ -480,11 +480,11 @@ export function floatAlignRowHTML({ vertical = true, active = '', inner = false,
 if (typeof window !== 'undefined') window.floatAlignRowHTML = floatAlignRowHTML;   // overlay-float.js floatPositionRowHTML 이 window 로 부른다
 /* ★표준 Position 6-2(현빈 확정 261124 · 0.9.14 73행 P2) — 흐름 안 블럭 = 같은 정렬 6칸을 disabled + 툴팁(숨김 아님) · 까닭 글 한 벌.
    여기(순수 모듈)에 두는 까닭: overlay-float.js 는 window 로 부르고 · 텍스트 패널·골든 하네스(vm)는 이 파일을 직접 싣는다. */
-export const POS_FLOW_WHY = '흐름 안 블럭은 자리가 흐름으로 정해져요 — 괄호 단추(Ignore Auto Layout)를 켜면 써요';
+export const POS_FLOW_WHY = 'Blocks in auto layout are placed by the flow — turn on Ignore Auto Layout to set a position';
 /* ★S0-5(199·490 · 지디 판정 · 현빈 13547·13121 P2·11848 · 8910 position v1.6) — 흐름 안 정렬 «6 꼴» 옵트인 · 움직이는 것 = 부모 흐름의 가로지르는 축만(align-self · alignSelectedToParent 한 문 · IAL 안 켬 · 새 키 0):
    ⓐ 부모 세로 쌓기 = 가로 셋 산 · 세로 셋 흐림+까닭  ⓑ 부모 가로 줄 = 세로 셋 산 · 가로 셋 흐림+까닭 — 부모 축 판정 = flowCrossAxis 한 곳 · six 안 넘기면 옛 바이트(가로 셋) */
-export const POS_FLOW_V_WHY = '세로 자리는 흐름 차례가 정해요';
-export const POS_FLOW_H_WHY = '가로 자리는 흐름 차례가 정해요';
+export const POS_FLOW_V_WHY = 'Vertical position follows the flow order';
+export const POS_FLOW_H_WHY = 'Horizontal position follows the flow order';
 /** 흐름 블럭이 움직일 수 있는 축(부모 흐름의 가로지르는 축) — 'v' = 부모 가로 줄(flex row) · 'h' = 그 밖(세로 쌓기 · 섹션·세로 스택 프레임) · shortcut: grid 부모(.row[data-layout=grid])도 'h', 그리드 줄 정렬 요청 나오면 여기서 */
 export function flowCrossAxis(el) {
   const p = el?.parentElement, cs = p && typeof getComputedStyle === 'function' ? getComputedStyle(p) : null;
@@ -757,9 +757,9 @@ export function sliderRowHTML(label, sliderId, numberId, { min, max, step, value
  *   이미 제 단추가 있는 블럭(프레임 ss-* · 벡터 vb-*)은 ids 로 옛 id 를 넘기고 wire 는 부르지 않는다(옛 배선 그대로). */
 const _ROT_ICON = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M2 2v8h8"/><path d="M2 6a4 4 0 0 1 4 4"/></svg>';
 const _ROT_BTN = {
-  r90: ['90° 시계 방향 회전', '<svg fill="none" height="16" viewBox="0 0 16 16" width="16"><path d="M11.5 4.5A5 5 0 1 0 13 8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4"/><polyline points="9,2 12,4.5 9.5,7.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4"/></svg>'],
-  fh: ['좌우 반전', '<svg fill="none" height="16" viewBox="0 0 16 16" width="16"><path d="M8 2v12M4 4l-2 4 2 4M12 4l2 4-2 4" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"/><path d="M8 5v6l-4-3z" fill="currentColor" opacity=".35"/></svg>'],
-  fv: ['상하 반전', '<svg fill="none" height="16" viewBox="0 0 16 16" width="16"><path d="M2 8h12M4 4l4-2 4 2M4 12l4 2 4-2" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"/><path d="M5 8h6l-3 4z" fill="currentColor" opacity=".35"/></svg>'],
+  r90: ['Rotate 90° clockwise', '<svg fill="none" height="16" viewBox="0 0 16 16" width="16"><path d="M11.5 4.5A5 5 0 1 0 13 8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4"/><polyline points="9,2 12,4.5 9.5,7.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4"/></svg>'],
+  fh: ['Flip horizontal', '<svg fill="none" height="16" viewBox="0 0 16 16" width="16"><path d="M8 2v12M4 4l-2 4 2 4M12 4l2 4-2 4" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"/><path d="M8 5v6l-4-3z" fill="currentColor" opacity=".35"/></svg>'],
+  fv: ['Flip vertical', '<svg fill="none" height="16" viewBox="0 0 16 16" width="16"><path d="M2 8h12M4 4l4-2 4 2M4 12l4 2 4-2" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"/><path d="M5 8h6l-3 4z" fill="currentColor" opacity=".35"/></svg>'],
 };
 /** p = id 접두(기본 단추 id `${p}-rot-90` · `${p}-flip-h` · `${p}-flip-v`) · numberId = 옛 각도 숫자 칸 id · ids 로 단추 id 를 바꿔 줄 수 있다 */
 export function rotRowHTML({ p, numberId, value = 0, flipH = false, flipV = false, ids = {}, min = -180, max = 180, flipWhy = '', why = '' } = {}) {   // flipWhy = 반전 막힘 까닭(C7 에셋 · 새 저장 키 0) · why = S0-2 줄 통째 흐림 까닭(199·490 회전 못 받는 블럭) · 안 넘기면 옛 바이트
@@ -770,7 +770,7 @@ export function rotRowHTML({ p, numberId, value = 0, flipH = false, flipV = fals
     : `<button type="button" class="prop-align-btn${on ? ' active' : ''}" id="${id[k]}" title="${_ROT_BTN[k][0]}" aria-label="${_ROT_BTN[k][0]}"${k === 'r90' ? '' : ` aria-pressed="${on}"`}>${_ROT_BTN[k][1]}</button>`;
   return `
       <div class="prop-row prop-rot-row">
-        <div class="prop-icon-input"><span class="prop-rot-scrub" id="${numberId}-scrub" title="좌우로 끌면 각도가 바뀐다">${_ROT_ICON}</span><input type="number" class="prop-number" id="${numberId}" min="${min}" max="${max}" step="1" value="${value}" aria-label="회전 각도"><span class="prop-unit">°</span></div>
+        <div class="prop-icon-input"><span class="prop-rot-scrub" id="${numberId}-scrub" title="Drag left or right to change the angle">${_ROT_ICON}</span><input type="number" class="prop-number" id="${numberId}" min="${min}" max="${max}" step="1" value="${value}" aria-label="Rotation angle"><span class="prop-unit">°</span></div>
         <div class="prop-align-group prop-rot-btns">${btn('r90', false)}${btn('fh', flipH)}${btn('fv', flipV)}</div>
       </div>`;
 }
@@ -781,7 +781,7 @@ function _rotRowOffHTML({ p, numberId, value, ids, min, max, why }) {
   const btn = (k) => `<button type="button" class="prop-align-btn" id="${id[k]}"${dis} aria-label="${_ROT_BTN[k][0]} — ${why}"${k === 'r90' ? '' : ' aria-pressed="false"'}>${_ROT_BTN[k][1]}</button>`;
   return `
       <div class="prop-row prop-rot-row" data-rot-off title="${why}">
-        <div class="prop-icon-input"><span class="prop-rot-scrub" id="${numberId}-scrub" aria-disabled="true" title="${why}">${_ROT_ICON}</span><input type="number" class="prop-number" id="${numberId}" min="${min}" max="${max}" step="1" value="${value}" readonly aria-disabled="true" title="${why}" aria-label="회전 각도 — ${why}"><span class="prop-unit">°</span></div>
+        <div class="prop-icon-input"><span class="prop-rot-scrub" id="${numberId}-scrub" aria-disabled="true" title="${why}">${_ROT_ICON}</span><input type="number" class="prop-number" id="${numberId}" min="${min}" max="${max}" step="1" value="${value}" readonly aria-disabled="true" title="${why}" aria-label="Rotation angle — ${why}"><span class="prop-unit">°</span></div>
         <div class="prop-align-group prop-rot-btns">${btn('r90')}${btn('fh')}${btn('fv')}</div>
       </div>`;
 }

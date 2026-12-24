@@ -76,10 +76,10 @@ export function showDividerProperties(block) {
       <div class="prop-row">
         <span class="prop-label">스타일</span>
         <select class="prop-select" id="dvd-style">
-          <option value="solid"  ${lineStyle==='solid'  ?'selected':''}>실선</option>
-          <option value="dashed" ${lineStyle==='dashed' ?'selected':''}>파선</option>
-          <option value="dotted" ${lineStyle==='dotted' ?'selected':''}>점선</option>
-          <option value="tick"   ${lineStyle==='tick'   ?'selected':''}>눈금(레일)</option>
+          <option value="solid"  ${lineStyle==='solid'  ?'selected':''}>Solid</option>
+          <option value="dashed" ${lineStyle==='dashed' ?'selected':''}>Dashed</option>
+          <option value="dotted" ${lineStyle==='dotted' ?'selected':''}>Dotted</option>
+          <option value="tick"   ${lineStyle==='tick'   ?'selected':''}>Tick</option>
         </select>
       </div>
       <div class="prop-row">

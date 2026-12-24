@@ -22,8 +22,8 @@ const _APP_CORNER_ICON = (deg) => (deg ? _appIcon(`<path transform="rotate(${deg
 const APP_CORNERS_ICON = _appIcon('<path d="M1.5 4.5V2.5a1 1 0 0 1 1-1h2M7.5 1.5h2a1 1 0 0 1 1 1v2M10.5 7.5v2a1 1 0 0 1-1 1h-2M4.5 10.5h-2a1 1 0 0 1-1-1v-2"/>');
 export const APP_EYE_WHY = 'Block visibility — on hold · sections only for now';   // P13(f4 ⑧ 제안)
 export const APP_CORNERS_WHY = 'Individual corners — on hold';   // P13 덧(APP_EYE_WHY 꼴 · f4 빨 32785971b) · 보류 근거 = 7-3 · 현빈 261124 14:39
-export const APP_CORNERS_LIVE = 'Individual corners — 모서리 따로';
-export const APP_RADIUS_DIM_WHY = '이 블럭은 이 칸을 받지 않아요';   // 12777 R3 — 표준 appearance_v1 «못 받는 칸 = 흐림»(현빈 11848) · 시안 dimWhy 글 그대로
+export const APP_CORNERS_LIVE = 'Individual corners';
+export const APP_RADIUS_DIM_WHY = "This block doesn't use this field";   // 12777 R3 — 표준 appearance_v1 «못 받는 칸 = 흐림»(현빈 11848) · 시안 dimWhy 글 그대로
 const _CORNER_CELLS = [['tl', 'Top left', 0, 0], ['tr', 'Top right', 1, 90], ['bl', 'Bottom left', 3, 270], ['br', 'Bottom right', 2, 180]];   // [id 꼬리, 라벨, 배열 자리, 아이콘 돌림°]
 
 /** 머리 엔드슬롯 [눈] — 보류 표식 · id = `${prefix}-app-eye` */

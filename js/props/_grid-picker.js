@@ -7,9 +7,9 @@
 import { buildGridPicker, wireNumberScrub } from './_helpers.js';
 
 const _GP_FOLD_ICON = (open) => `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${open ? 'M3 7.5 6 4.5l3 3' : 'M3 4.5 6 7.5l3-3'}"/></svg>`;
-const _gpFoldTitle = (open) => (open ? '접기' : '펼치기');
+const _gpFoldTitle = (open) => (open ? 'Collapse' : 'Expand');
 const _gpCell = (label, field, id, head, value, min, max) =>
-  `<div class="ui-s2-cell"><span>${label}</span><div class="prop-icon-input" data-part="number" data-field="${field}"><span class="prop-xy-label ui-app-scrub" id="${id}-scrub" title="${head} — 좌우로 끌면 바뀐다">${head}</span><input type="number" class="prop-number" id="${id}" min="${min}" max="${max}" step="1" value="${value}" aria-label="${head}"></div></div>`;
+  `<div class="ui-s2-cell"><span>${label}</span><div class="prop-icon-input" data-part="number" data-field="${field}"><span class="prop-xy-label ui-app-scrub" id="${id}-scrub" title="${head} — drag left or right to change">${head}</span><input type="number" class="prop-number" id="${id}" min="${min}" max="${max}" step="1" value="${value}" aria-label="${head}"></div></div>`;
 
 /**
  * Grid picker 머리 줄 + 접히는 칸 고르개(HTML).

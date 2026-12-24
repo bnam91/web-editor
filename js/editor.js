@@ -2457,7 +2457,7 @@ document.addEventListener('paste', (e) => {
 });
 function pasteClipboard() {
   const _dup = _copyForDuplicate; _copyForDuplicate = false;
-  if (!clipboard) { window.showToast?.('복사한 것이 없어요'); return; }
+  if (!clipboard) { window.showToast?.('Nothing copied yet'); return; }
   if (clipboard.type === 'img-edit') { _pasteImgEditToScratch(clipboard); return; }
   /* ★0918r2 T-058 — 붙여넣으면 선택이 «블럭 단위»로 바뀐다(사본이 selected 로 들어와 원본과 함께 잡힌다).
      그리드 줄 선택(활성줄+마커)을 남기면 [원본(줄)+사본] 상태의 ⌫ 가 원본의 줄로 샜다. */

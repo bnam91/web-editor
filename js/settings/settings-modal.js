@@ -81,22 +81,22 @@
     modal.className = 'settings-modal-overlay';
     modal.style.display = 'none';
     modal.innerHTML = `
-      <div class="settings-modal-shell" role="dialog" aria-label="환경설정">
+      <div class="settings-modal-shell" role="dialog" aria-label="Settings">
         <div class="settings-modal-header">
-          <div class="settings-modal-title">환경설정</div>
+          <div class="settings-modal-title">Settings</div>
           <button class="settings-modal-close" id="settings-close-btn" title="닫기 (Esc)">×</button>
         </div>
         <div class="settings-modal-body">
           <div class="settings-tabs" role="tablist">
-            <button class="settings-tab active" data-tab="api">API 토큰</button>
-            <button class="settings-tab" data-tab="shortcuts">단축키</button>
-            <button class="settings-tab" data-tab="easter">이스터에그</button>
-            <button class="settings-tab" data-tab="perf">성능</button>
-            <button class="settings-tab" data-tab="version">버전 기록</button>
-            ${window.MARKET_ENABLED ? '<button class="settings-tab" data-tab="market">마켓</button>' : ''}
-            ${window.COLLAB_ENABLED ? '<button class="settings-tab" data-tab="collab">협업</button>' : ''}
-            <button class="settings-tab" data-tab="dev">개발자</button>
-            <button class="settings-tab" data-tab="debug">디버깅</button>
+            <button class="settings-tab active" data-tab="api">API keys</button>
+            <button class="settings-tab" data-tab="shortcuts">Shortcuts</button>
+            <button class="settings-tab" data-tab="easter">Easter eggs</button>
+            <button class="settings-tab" data-tab="perf">Performance</button>
+            <button class="settings-tab" data-tab="version">Version history</button>
+            ${window.MARKET_ENABLED ? '<button class="settings-tab" data-tab="market">Market</button>' : ''}
+            ${window.COLLAB_ENABLED ? '<button class="settings-tab" data-tab="collab">Collaboration</button>' : ''}
+            <button class="settings-tab" data-tab="dev">Developer</button>
+            <button class="settings-tab" data-tab="debug">Debug</button>
           </div>
           <div class="settings-content">
             <div class="settings-pane settings-pane-api" data-pane="api"></div>
@@ -111,10 +111,10 @@
           </div>
         </div>
         <div class="settings-modal-footer">
-          <button class="settings-btn settings-btn-secondary" id="settings-reset-btn">기본값 복원</button>
+          <button class="settings-btn settings-btn-secondary" id="settings-reset-btn">Reset to defaults</button>
           <div style="flex:1"></div>
-          <button class="settings-btn settings-btn-secondary" id="settings-cancel-btn">취소</button>
-          <button class="settings-btn settings-btn-primary" id="settings-save-btn">저장</button>
+          <button class="settings-btn settings-btn-secondary" id="settings-cancel-btn">Cancel</button>
+          <button class="settings-btn settings-btn-primary" id="settings-save-btn">Save</button>
         </div>
       </div>
     `;

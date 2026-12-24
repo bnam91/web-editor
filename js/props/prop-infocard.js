@@ -12,9 +12,9 @@ import { layoutPadSlotHTML, wireLayoutSection } from './_layout-section.js';   /
 
 const ACCENT_WHY = '가격·리뷰 꼴에서만 써요';
 const _VARIANTS = [
-  { id: 'countup', label: '스탯' },
-  { id: 'price',   label: '가격' },
-  { id: 'review',  label: '리뷰' },
+  { id: 'countup', label: 'Stat' },
+  { id: 'price',   label: 'Price' },
+  { id: 'review',  label: 'Review' },
 ];
 // variant별 텍스트 필드 정의 (data 키 → 라벨). countup의 stats 배열(N개 가로)은 API 영역.
 const _FIELDS = {

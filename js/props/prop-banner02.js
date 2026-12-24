@@ -189,7 +189,7 @@ export function showBanner02Properties(block, activeIdxArg) {
             return `<button class="prop-align-btn${activeIdx === i ? ' active' : ''}" data-line-chip="${i}" style="flex:0 1 auto;min-width:0;font-size:11px;padding:2px 8px;white-space:nowrap;" title="${(l.text || '').replace(/"/g, '&quot;').slice(0, 40) || '(빈 줄)'}">${lbl}</button>`;
           }).join('');
         })()}
-        <button class="prop-align-btn${activeIdx === null ? ' active' : ''}" data-line-chip="all" style="flex:0 1 auto;min-width:0;font-size:11px;padding:2px 8px;white-space:nowrap;" title="모든 줄을 한꺼번에 펼칩니다">전체</button>
+        <button class="prop-align-btn${activeIdx === null ? ' active' : ''}" data-line-chip="all" style="flex:0 1 auto;min-width:0;font-size:11px;padding:2px 8px;white-space:nowrap;" title="모든 줄을 한꺼번에 펼칩니다">All</button>
       </div>` : '';
 
   const linesHTML = chipStrip + lines.map((l, i) => (activeIdx === null || activeIdx === i) ? lineRow(l, i) : '').join('') + `
@@ -217,8 +217,8 @@ export function showBanner02Properties(block, activeIdxArg) {
         ${d.imgSrc ? '<button class="prop-btn prop-btn-danger" id="bn2-img-clear" style="flex:1;">제거</button>' : ''}
       </div>
       <div class="prop-align-group" id="bn2-fit-group" style="display:flex;gap:4px;margin-top:4px;">
-        <button class="prop-align-btn${(d.imgFit || 'cover') === 'cover' ? ' active' : ''}" data-fit="cover" style="flex:1;font-size:11px;">꽉 채우기</button>
-        <button class="prop-align-btn${d.imgFit === 'contain' ? ' active' : ''}" data-fit="contain" style="flex:1;font-size:11px;">원본 비율</button>
+        <button class="prop-align-btn${(d.imgFit || 'cover') === 'cover' ? ' active' : ''}" data-fit="cover" style="flex:1;font-size:11px;">Fill</button>
+        <button class="prop-align-btn${d.imgFit === 'contain' ? ' active' : ''}" data-fit="contain" style="flex:1;font-size:11px;">Fit</button>
       </div>`),
       /* ★표준 Typography(B7) — 열린 줄(칩 scope · 위 lineRow 와 같은 규칙)마다 부품 한 벌 · 접두 bn2-line-<n>-typo.
          줄 크기 칸은 옛 표식 data-line-size-num 을 그대로 단다(옛 spec·배선이 그것으로 찾는다) · 저장 키 fontFamily/fontWeight/size/letterSpacing 무변.
@@ -248,7 +248,7 @@ export function showBanner02Properties(block, activeIdxArg) {
         <span class="prop-hint" id="bn2-hint"></span>
       </div>`),
       sec('special', `
-      <div class="prop-row"><button class="prop-btn" id="bn2-swap" style="width:100%;">↔ 이미지·텍스트 좌우 바꾸기</button></div>`, { title: 'Banner' }),   // 탭 이사(지디 갈림 판정 · f4 5d4171189): 좌우 바꾸기 = 블럭만의 손잡이 → Component special:Banner · 단추 꼴·id·배선 그대로(Layout 절 = 이 줄뿐이라 비면 안 그림)
+      <div class="prop-row"><button class="prop-btn" id="bn2-swap" style="width:100%;">Swap sides</button></div>`, { title: 'Banner' }),   // 탭 이사(지디 갈림 판정 · f4 5d4171189): 좌우 바꾸기 = 블럭만의 손잡이 → Component special:Banner · 단추 꼴·id·배선 그대로(Layout 절 = 이 줄뿐이라 비면 안 그림)
       sec('padding', _bn2CanFullBleed ? layoutPadExcludeClipHTML({ exclude: { id: 'bn2-fullbleed-toggle', checked: _bn2IsFullBleed } }) : ''),   // C8 A(13320) — 공용 체크 줄
       sec('appearance', `
       ${appearanceSectionHTML({ prefix: 'bn2', std366: _f6, op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'bn2-radius-num', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: parseInt(d.radius) || 0, max: 60 } })}   <!-- ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 -->`, { ..._fd, headTools: appearanceHeadToolsHTML({ prefix: 'bn2' }) }),

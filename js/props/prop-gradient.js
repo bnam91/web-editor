@@ -19,10 +19,10 @@ import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection }
 import { layoutSizeRowHTML, wireLayoutSection, ratioLockOn, setRatioLock } from './_layout-section.js';   // 표준 Layout L2
 
 const DIRS = [
-  { v: 'to bottom',       label: '↓ 위→아래' },
-  { v: 'to top',          label: '↑ 아래→위' },
-  { v: 'to right',        label: '→ 좌→우' },
-  { v: 'to left',         label: '← 우→좌' },
+  { v: 'to bottom',       label: 'Top to bottom' },
+  { v: 'to top',          label: 'Bottom to top' },
+  { v: 'to right',        label: 'Left to right' },
+  { v: 'to left',         label: 'Right to left' },
   { v: 'to bottom right', label: '↘ ↖→↘' },
   { v: 'to bottom left',  label: '↙ ↗→↙' },
   { v: 'to top right',    label: '↗ ↙→↗' },
