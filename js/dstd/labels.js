@@ -6994,6 +6994,473 @@ export default {
    "ko": "Fixed",
    "short_en": "",
    "src": "앱 _layout-section.js:61 LAY_SIZING fixed 글(en) · ko = 앱 글 그대로 · 261223 mod-size-row"
+  },
+  {
+   "id": "lbl-column-vertical-align",
+   "en": "Column vertical align",
+   "seen": [
+    "Column vertical align"
+   ],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:prop-grid.js:1645"
+   ],
+   "en_src": "app 화면 글(지디 261225 ①)"
+  },
+  {
+   "id": "lbl-line-weight",
+   "en": "Line weight",
+   "seen": [
+    "Line weight"
+   ],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:prop-grid.js:3220"
+   ],
+   "en_src": "app 화면 글(지디 261225 ①)"
+  },
+  {
+   "id": "lbl-inset",
+   "en": "Inset",
+   "seen": [
+    "Inset"
+   ],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:prop-grid.js:3220"
+   ],
+   "en_src": "app 화면 글(지디 261225 ①)"
+  },
+  {
+   "id": "lbl-span",
+   "en": "Span",
+   "seen": [
+    "Span"
+   ],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:prop-grid.js:3225"
+   ],
+   "en_src": "app 화면 글(지디 261225 ①)"
+  },
+  {
+   "id": "lbl-number",
+   "en": "Number",
+   "seen": [
+    "Number",
+    "숫자"
+   ],
+   "ko": "숫자",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:prop-graph.js"
+   ],
+   "en_src": "8910 A 한→영 사전(index.html «숫자» → «Number» · 지디 261225 대조)"
+  },
+  {
+   "id": "lbl-point-size",
+   "en": "Point size",
+   "seen": [
+    "Point size"
+   ],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:prop-graph.js"
+   ],
+   "en_src": "app 화면 글(지디 261225 ①)"
+  },
+  {
+   "id": "lbl-point-style",
+   "en": "Point style",
+   "seen": [
+    "Point style"
+   ],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:prop-graph.js"
+   ],
+   "en_src": "app 화면 글(지디 261225 ①)"
+  },
+  {
+   "id": "lbl-pull",
+   "en": "Pull",
+   "seen": [
+    "Pull"
+   ],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:prop-graph.js"
+   ],
+   "en_src": "app 화면 글(지디 261225 ①)"
+  },
+  {
+   "id": "lbl-marker",
+   "en": "Marker",
+   "seen": [
+    "Marker"
+   ],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:prop-graph.js"
+   ],
+   "en_src": "app 화면 글(지디 261225 ①)"
+  },
+  {
+   "id": "lbl-marker-size",
+   "en": "Marker size",
+   "seen": [
+    "Marker size"
+   ],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:prop-graph.js"
+   ],
+   "en_src": "app 화면 글(지디 261225 ①)"
+  },
+  {
+   "id": "lbl-image-position",
+   "en": "Image position",
+   "seen": [
+    "Image position"
+   ],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:b2 catfix"
+   ],
+   "en_src": "app 화면 글(지디 261225 ①)"
+  },
+  {
+   "id": "lbl-replace-image",
+   "en": "Replace image",
+   "seen": [
+    "Replace image"
+   ],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:b2 catfix"
+   ],
+   "en_src": "app 화면 글(지디 261225 ①)"
+  },
+  {
+   "id": "lbl-image-file",
+   "en": "Image file",
+   "seen": [
+    "Image file"
+   ],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:b2 catfix"
+   ],
+   "en_src": "app 화면 글(지디 261225 ①)"
+  },
+  {
+   "id": "lbl-new-category",
+   "en": "New category",
+   "seen": [
+    "New category"
+   ],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:b2 catfix"
+   ],
+   "en_src": "app 화면 글(지디 261225 ①)"
+  },
+  {
+   "id": "lbl-name",
+   "en": "Name",
+   "seen": [
+    "Name"
+   ],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:b2 catfix"
+   ],
+   "en_src": "app 화면 글(지디 261225 ①)"
+  },
+  {
+   "id": "lbl-import",
+   "en": "Import",
+   "seen": [
+    "Import"
+   ],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:b2 catfix"
+   ],
+   "en_src": "app 화면 글(지디 261225 ①)"
+  },
+  {
+   "id": "lbl-curve",
+   "en": "Curve",
+   "seen": [
+    "Curve"
+   ],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:b2 catfix"
+   ],
+   "en_src": "app 화면 글(지디 261225 ①)"
+  },
+  {
+   "id": "lbl-cell-shape",
+   "en": "Cell shape",
+   "seen": [
+    "Cell shape"
+   ],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:b2 catfix"
+   ],
+   "en_src": "app 화면 글(지디 261225 ①)"
+  },
+  {
+   "id": "lbl-label-offset-x",
+   "en": "Label offset X",
+   "seen": [
+    "Label offset X"
+   ],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:b2 catfix"
+   ],
+   "en_src": "app 화면 글(지디 261225 ①)"
+  },
+  {
+   "id": "lbl-label-offset-y",
+   "en": "Label offset Y",
+   "seen": [
+    "Label offset Y"
+   ],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:b2 catfix"
+   ],
+   "en_src": "app 화면 글(지디 261225 ①)"
+  },
+  {
+   "id": "lbl-svg",
+   "en": "SVG",
+   "seen": [
+    "SVG"
+   ],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:b2 catfix"
+   ],
+   "en_src": "app 화면 글(지디 261225 ①)"
+  },
+  {
+   "id": "lbl-center-x",
+   "en": "Center X",
+   "seen": [
+    "Center X",
+    "가로 밀기"
+   ],
+   "ko": "가로 밀기",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:b2 catfix"
+   ],
+   "en_src": "8910 A 한→영 사전(index.html «가로 밀기» → «Center X» · 지디 261225 대조)"
+  },
+  {
+   "id": "lbl-clip",
+   "en": "Clip",
+   "seen": [
+    "Clip"
+   ],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:b2 catfix"
+   ],
+   "en_src": "app 화면 글(지디 261225 ①)"
+  },
+  {
+   "id": "lbl-width-pct",
+   "en": "Width %",
+   "seen": [
+    "Width %",
+    "너비 %"
+   ],
+   "ko": "너비 %",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:prop-divider (b2 catfix 33 dvd-wpct-slider)"
+   ],
+   "en_src": "app 화면 글(지디 261225 ①) · 슬러그가 lbl-width 와 겹쳐 따로 열쇠"
+  },
+  {
+   "id": "lbl-content-text-size",
+   "en": "Content text size",
+   "seen": [
+    "Content text size"
+   ],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:b4 catfix"
+   ],
+   "en_src": "app 화면 글(지디 261225 ①)"
+  },
+  {
+   "id": "lbl-card-fill",
+   "en": "Card fill",
+   "seen": [
+    "Card fill"
+   ],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:b4 catfix"
+   ],
+   "en_src": "app 화면 글(지디 261225 ①)"
+  },
+  {
+   "id": "lbl-side",
+   "en": "Side",
+   "seen": [
+    "Side"
+   ],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:b3 catfix"
+   ],
+   "en_src": "app 화면 글(지디 261225 ①)"
+  },
+  {
+   "id": "lbl-kind",
+   "en": "Kind",
+   "seen": [
+    "Kind"
+   ],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:b1 catfix"
+   ],
+   "en_src": "app 화면 글(지디 261225 ①)"
+  },
+  {
+   "id": "lbl-bullet",
+   "en": "Bullet",
+   "seen": [
+    "Bullet"
+   ],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:b1 catfix"
+   ],
+   "en_src": "app 화면 글(지디 261225 ①)"
   }
  ]
 };
