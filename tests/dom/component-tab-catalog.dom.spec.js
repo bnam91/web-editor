@@ -43,6 +43,8 @@ const MOVE = [
   /* 현빈 18961 범위 밖 — 37·55 단언 걷음(지디 허락 · 이번만) */
   ['29', 'grd-child-gap-number', KID],
   ['29', 'grd-img-clip-toggle', IMGKID],
+  /* 현빈 18966 범위 안 — 55 되살림 */
+  ['55', 'grd-child-gap-number', KID], ['55', 'grd-flatten-cols', KID + ';window.__rows2=true'], ['55', 'grd-nest-valign-group', KID], ['55', 'grd-img-clip-toggle', IMGKID],
   ['69m', 'vb-g0-hex'], ['22', 'shape-fx-redact'], ['25', 'shape-fx-redact'],
   ['18', 'asset-img-alpha'], ['15', 'asset-img-fill-color-chips'], ['16', 'asset-img-fill-color-chips'],
   ['46', 'rdl-dotcolor', "b.dataset.marker='dot'"], ['46', 'rdl-center-color'],
@@ -61,6 +63,9 @@ const LABEL = [
   ['25', 'effects 가림막', /가림막|블러로 가리기|Redact|Blur cover|Obscure/i], ['22', 'effects 가림막', /가림막|블러로 가리기|Redact|Blur cover|Obscure/i],
   ['69m', 'fill 색 무리별', /색 ?2|Color 2|색 무리|^%$/],   /* id vb-g1-color 초 · 라벨 실측 = 색 줄마다 «%»(Component Fill) */
   ['29', 'layout 자식 간격', /자식 간격|Child gap|블럭 간격/i], ['29', 'appearance 그림 자르기', /그림 자르기|Image clip|Clip/i],
+  /* 현빈 18966 범위 안 — 55 되살림 */
+  ['55', 'Flatten row', /Flatten row|Flatten columns|열 묶음|평평/i], ['55', 'Child gap', /Child gap|자식 간격|블럭 간격/i],
+  ['55', 'Nested column v-align', /Nested column|중첩 열|세로 정렬 · 이 열/i], ['55', 'Image clip of hit line', /Image clip|그림 자르기|Clip content/i],
   ['47', 'typography 줄 라벨', /줄 라벨|Row label|Line label/i],
   /* 현빈 18961 범위 밖 — 37·55 단언 걷음(지디 허락 · 이번만) */
   ['32', 'fill 격자 색', /격자 ?선? ?색|Grid color/i], ['32', 'fill 모양 칠', /모양 칠|Shape fill|도형 채움|트랙 색/i],
@@ -115,6 +120,7 @@ async function openAndLocate(page, nn, cond, sels, labels = []) {
     window.deselectAll?.();
     if (cls === 'section-block') window.selectSection(b); else if (window.__addr && cls === 'grid-block') window.showGridProperties(b, window.__addr); else if (add === 'NG') { b.classList.add('selected'); window._activeFrame = b; window.showFrameProperties(b); } else window.openPanelForBlock(b);
     await raf(); await raf();
+    if (window.__rows2) { window.__rows2 = false; const i = document.querySelector('#panel-right #grd-rows-number'); if (i) { i.value = '2'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); await raf(); b = [...document.querySelectorAll('#canvas .grid-block')].pop(); window.deselectAll?.(); window.showGridProperties(b); await raf(); await raf(); } }
     const tabOf = (c) => { const key = c.dataset.sec, t = c.querySelector(':scope > .prop-sec-head .prop-sec-title-text')?.textContent.trim();
       return key === 'content' || key === 'kind' || (key === 'special' && t !== 'GIF' && t !== 'Layout Guide') ? 'component' : 'design'; };
     const secs = [...document.querySelectorAll('#panel-right .prop-section[data-sec]')];
@@ -167,7 +173,7 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
     }
   });
   /* ① 그리드 피커 = Design Layout 그대로(지디 판 · 8910) — 옮길 몫 아님 */
-  for (const nn of ['29']) {   /* 현빈 18961 범위 밖 — 37·55 단언 걷음(지디 허락 · 이번만) */
+  for (const nn of ['29', '55']) {   /* 현빈 18961 37 범위 밖 · 현빈 18966 55 범위 안(되살림) */
     test(`ⓐ′ ${nn} #grd-grid-picker — Design 에 있음(옮기지 않음)`, async ({ page }) => {
       await boot(page, true);
       const r = await openAndLocate(page, nn, '', ['[id^="grd-grid-picker"]']);
@@ -188,7 +194,7 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
   /* ⓒ 끝 칸 — 기준 = 절 오른끝 − 8(안쪽) · 끝 칸 폭 = --ui-opt-col-w */
   const ENDCOL = [
     ['10', 'btn', '#itb-icon-pick-btn'], ['11', 'btn', '#bubble-ratio'], ['30', 'btn', '#tbl-grid-fold'],
-    ['42', 'empty', 'SLIDE'], ['29', 'empty', 'Ratio'],   /* 현빈 18961 범위 밖 — 37·55 단언 걷음(지디 허락 · 이번만) */
+    ['42', 'empty', 'SLIDE'], ['29', 'empty', 'Ratio'], ['55', 'empty', 'Ratio'],   /* 현빈 18966 범위 안 — 55 되살림 */ /* 현빈 18961 범위 밖 — 37·55 단언 걷음(지디 허락 · 이번만) */
   ];
   for (const [nn, kind, sel] of ENDCOL) {
     test(`ⓒ ${nn} ${sel} — 끝 칸 ${kind === 'btn' ? '단추 하나' : '비움(36px 틈)'}`, async ({ page }) => {
@@ -222,7 +228,7 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
   }
 
   /* 29·37·55 Design Layout 줄 차례 = 8910 live(srv 헤드리스 node 단발 · v11.7 · 261224 읽음): 너비 › 비율 › 열 간격(37 = › 행 간격) › 가로 정렬 › 세로 정렬 › Padding(위아래 › 좌우 패딩 제외) */
-  for (const nn of ['29']) {   /* 현빈 18961 범위 밖 — 37·55 단언 걷음(지디 허락 · 이번만) */
+  for (const nn of ['29', '55']) {   /* 현빈 18961 37 범위 밖 · 현빈 18966 55 범위 안(되살림) */
     test(`ⓒ′ ${nn} Design Layout 줄 차례 = 8910(너비 › 비율 › 간격 › 정렬 › Padding)`, async ({ page }) => {
       await boot(page, true);
       const r = await openAndLocate(page, nn, '', []);
@@ -271,27 +277,14 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
   });
 
   /* 현빈 18961 — 37·55 = 범위 밖 · 다리 없음 ⇒ chart 깃발 켬/끔 패널 innerHTML 같아야(다른 깃발은 다 켬) */
-  for (const nn of ['37', '55']) {
+  for (const nn of ['37']) {   /* 현빈 18966 — ⓕ = 인포 37 만(55 는 29 와 같이 바뀜 · 옛 .duo-block 갈래 걷음) */
     test(`ⓕ ${nn} 범위 밖 — chart 켬 판 패널 innerHTML = 끔 판(Design·Component 둘 다)`, async ({ page }) => {
       await boot(page, true);
       const r = await openAndLocate(page, nn, '', []);
       expect(r.err, '상태 세움').toBeUndefined();
-      /* 55 = 옛 .duo-block 문서(불러온 것)만 ⓕ 대상 — 새로 넣은 듀오(addDuoBlock = addGridBlock)는 그리드와 같은 블럭이라 29 바꿈 받음(지디 261224 (가)) */
-      if (nn === '55') {
-        const ok = await page.evaluate(async () => {
-          const raf = () => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
-          const g = [...document.querySelectorAll('#canvas .grid-block')].pop(), id = g.id;
-          const txt = JSON.stringify(window.serializeProject()).split('class=\\"grid-block').join('class=\\"duo-block');
-          await window.applyProjectData(JSON.parse(txt)); await raf();
-          const b = document.getElementById(id); if (!b) return 'no block';
-          b.classList.add('selected'); window.deselectAll?.(); window.openPanelForBlock(b); await raf();
-          return b.matches('.duo-block') ? 'ok' : 'class ' + b.className.slice(0, 60);
-        });
-        expect(ok, '[자 빨 · 듀오 판정 0] 옛 .duo-block 문서 불러옴').toBe('ok');
-      }
       const snap = (chart) => page.evaluate(async (chart) => {
         window.dstdApply.FAMILY.chart = chart;
-        const b = document.querySelector('#canvas .duo-block') || document.querySelector('#canvas .grid-block.selected') || [...document.querySelectorAll('#canvas .grid-block')].pop();
+        const b = document.querySelector('#canvas .grid-block.selected') || [...document.querySelectorAll('#canvas .grid-block')].pop();
         window.deselectAll?.(); window.openPanelForBlock(b);
         await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
         /* 거름: 매번 달라지는 것 — 5자리 넘는 숫자(만든 id·시각) · data-*(seed|time|ts|nonce|uid|rand) 값 */
