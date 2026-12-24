@@ -131,11 +131,14 @@ function applyDoc(K, secs, fam, st, block, panel) {
     }
   }
   /* 못 옮긴 옛 노드 = rest(칸·id 를 품은 것만 · 빈 껍데기는 버림) · 묶음 다른 절 몸도 모아 옴 */
+  /* comp 선택자에 걸린 칸 0 덩이(47 줄 라벨 «#n» 등)는 버리지 않고 rest 로 — moveComp 가 Component 로 옮김 */
+  const compQ = X.comp.filter((v) => /^[.#\[]/.test(v)).map((v) => v.replaceAll('{p}', P));
+  const keepComp = (c) => compQ.some((q) => { try { return c.matches(q) && ((c.dataset.stdCompKeep = K), true); } catch (e) { return false; } });
   const rest = document.createElement('div');
   rest.className = 'prop-std-rest';
   const merged = [];
   for (const s of secs) { const b = s.querySelector(':scope > .prop-sec-body'); if (!b) continue;
-    [...b.children].forEach((c) => { if (c.matches(CTRL + ',[id]') || c.querySelector(CTRL + ',[id]')) rest.appendChild(c); else c.remove(); });
+    [...b.children].forEach((c) => { if (c.matches(CTRL + ',[id]') || c.querySelector(CTRL + ',[id]') || keepComp(c)) rest.appendChild(c); else c.remove(); });
     if (s !== main) { s.hidden = true; s.dataset.stdMerged = K; merged.push(s); } }
   body.replaceChildren(std);
   if (rest.firstChild) body.appendChild(rest);
@@ -176,6 +179,7 @@ function compBody(panel, title) {
 }
 function moveComp(panel, block, fam) {
   const br = BRIDGE[fam] || {}, ent = pick(br, block), P = ent?.p ?? br.p ?? '';
+  for (const n of panel.querySelectorAll('[data-std-comp-keep]')) { const k = n.dataset.stdCompKeep, title = APP.SECTION_TITLE?.[DOC_OF[k] || k]; if (title && !n.closest(COMP_SEC)) compBody(panel, title).appendChild(n); }   /* applyDoc 가 표시한 칸 0 comp 덩이(형제 짝이 표준 줄로 떠난 뒤라 선택자로 다시 못 찾음) */
   const E0 = EXC.blocks?.[fam] || {}, E1 = ent?.exc || {};
   for (const k of new Set([...Object.keys(E0), ...Object.keys(E1)])) {
     const list = [...(E0[k]?.comp || []), ...(E1[k]?.comp || [])];
