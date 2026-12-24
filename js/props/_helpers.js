@@ -964,7 +964,7 @@ export function wireAnimGifBtn(btn, block) {
     btn.onclick = visible ? () => window.openAnimModal(block) : null;
     if (visible) { btn.removeAttribute('aria-disabled'); btn.style.opacity = ''; btn.style.cursor = ''; btn.title = ''; return; }
     btn.setAttribute('aria-disabled', 'true'); btn.style.opacity = '0.4'; btn.style.cursor = 'default';
-    btn.title = window.ANIM_GIF_ENABLED === true ? '어드민 계정에서만 사용할 수 있습니다' : '이번 버전에서는 사용할 수 없습니다';
+    btn.title = window.ANIM_GIF_ENABLED === true ? 'Available for admin accounts only' : 'Not available in this version';
   };
   gate();
   if (window.ANIM_GIF_ENABLED === true && !adminState() && window.__admin && typeof window.__admin.refresh === 'function') {

@@ -204,7 +204,7 @@ ${kindSelectRowHTML({ selectId: 'mdl-variant', label: 'Variant', options: Object
       <button class="prop-action-btn secondary" id="mdl-pf-img-btn">Choose image</button>
       <input type="file" id="mdl-pf-img-input" accept="image/*" style="display:none">
       <div class="prop-row">
-        <span class="prop-label">이모지</span>
+        <span class="prop-label">Emoji</span>
         <input type="text" class="prop-input" id="mdl-pf-emoji" maxlength="8" style="flex:1;min-width:0"
                value="${escHtml(block.dataset.profileEmoji || '')}" placeholder="예: 😊" aria-label="이모지">
       </div>
@@ -301,13 +301,13 @@ ${kindSelectRowHTML({ selectId: 'mdl-variant', label: 'Variant', options: Object
       ${effectRowHTML({ id: 'mdl-fx-deco', label: 'Decoration', body: `
       <span class="prop-field-label">꼬리</span>
       <div class="prop-align-group" id="mdl-deco-tail-group">
-        <button class="prop-align-btn${decoTail === 'none'  ? ' active' : ''}" data-tail="none">없음</button>
+        <button class="prop-align-btn${decoTail === 'none'  ? ' active' : ''}" data-tail="none">None</button>
         <button class="prop-align-btn${decoTail === 'left'  ? ' active' : ''}" data-tail="left">왼쪽</button>
         <button class="prop-align-btn${decoTail === 'right' ? ' active' : ''}" data-tail="right">오른쪽</button>
       </div>
       <span class="prop-field-label">테이프</span>
       <div class="prop-align-group" id="mdl-deco-tape-group">
-        <button class="prop-align-btn${decoTape === 'none'   ? ' active' : ''}" data-tape="none">없음</button>
+        <button class="prop-align-btn${decoTape === 'none'   ? ' active' : ''}" data-tape="none">None</button>
         <button class="prop-align-btn${decoTape === 'left'   ? ' active' : ''}" data-tape="left">왼쪽</button>
         <button class="prop-align-btn${decoTape === 'center' ? ' active' : ''}" data-tape="center">가운데</button>
         <button class="prop-align-btn${decoTape === 'right'  ? ' active' : ''}" data-tape="right">오른쪽</button>

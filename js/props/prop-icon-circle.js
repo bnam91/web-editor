@@ -69,12 +69,12 @@ export function showIconCircleProperties(block) {
       <button class="prop-action-btn danger"    id="icb-remove-btn">이미지 제거</button>
       ${window.circleSampleRowHTML?.(block) || ''}
       <div class="prop-row">
-        ${checkHTML({ id: 'icb-clip-toggle', label: '내용 자르기', checked: window.clipsContent?.(block) !== false })}
+        ${checkHTML({ id: 'icb-clip-toggle', label: 'Clip content', checked: window.clipsContent?.(block) !== false })}
       </div>` : `
       <button class="prop-action-btn secondary" id="icb-upload-btn" title="또는 블록에 파일을 드래그">Choose image</button><!-- 옛 prop-hint → title(B9 · std128-w7) -->
       ${window.circleSampleRowHTML?.(block) || ''}
       <div class="prop-row">
-        ${checkHTML({ id: 'icb-clip-toggle', label: '내용 자르기', checked: window.clipsContent?.(block) !== false })}
+        ${checkHTML({ id: 'icb-clip-toggle', label: 'Clip content', checked: window.clipsContent?.(block) !== false })}
       </div>`}
       <div id="icb-kids-section">
       <div class="prop-row" style="align-items:center;gap:6px;">

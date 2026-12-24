@@ -34,9 +34,9 @@ const _numSlot = (o, title = '') => { const h = layoutSlotNumberHTML(o); return 
 /* GR2·GR3 — bar-v 전용 토글 셋(현빈 「눈금과 가로 격자선은 따로」 + 꺾은선 별도). 묶지 않는다.
  * 켜면 dataset 키 '1', 끄면 키를 «지운다» — 셋 다 꺼진 블럭은 한 번도 안 건드린 블럭과 같은 꼴(렌더 바이트 동일 · GR-W0). */
 const GR_OVERLAY_TOGGLES = [
-  { key: 'showAxis', id: 'grb-show-axis', label: '축 보이기',     title: '왼쪽 눈금(0~깔끔한 상한, 1·2·5 간격)' },
-  { key: 'showGrid', id: 'grb-show-grid', label: '격자선 보이기', title: '눈금 높이마다 옅은 가로선' },
-  { key: 'showLine', id: 'grb-show-line', label: '꺾은선 얹기',   title: '막대 꼭대기를 잇는 선·점(막대와 같은 값)' },
+  { key: 'showAxis', id: 'grb-show-axis', label: 'Show axis',     title: '왼쪽 눈금(0~깔끔한 상한, 1·2·5 간격)' },
+  { key: 'showGrid', id: 'grb-show-grid', label: 'Show grid', title: '눈금 높이마다 옅은 가로선' },
+  { key: 'showLine', id: 'grb-show-line', label: 'Show line overlay',   title: '막대 꼭대기를 잇는 선·점(막대와 같은 값)' },
 ];
 function overlayTogglesHTML(block) {
   return GR_OVERLAY_TOGGLES.map(t => `
@@ -75,7 +75,7 @@ function barSettingsHTML({ chartType, barThickness, thicknessMax = BAR_THICKNESS
         ${checkHTML({ id: 'grb-seg-wave-toggle', label: '경계 물결', checked: segWave })}
       </div>`}
 `,
-    typography: _typoSize('grb-pct', '숫자', pctSize, pctMin, 120),   // 접두 grb-pct ⇒ 숫자칸 id grb-pct-size-number 옛 그대로 · 옛 슬라이더 걷음
+    typography: _typoSize('grb-pct', 'Number', pctSize, pctMin, 120),   // 접두 grb-pct ⇒ 숫자칸 id grb-pct-size-number 옛 그대로 · 옛 슬라이더 걷음
 
     fill: chartType === 'bar-pair' ? '' : `
       <div class="prop-row">
@@ -122,7 +122,7 @@ const GRAPH_TYPES = [
   { type: 'bar-h',    id: 'grb-type-h',     label: '가로 막대' },
   { type: 'line',     id: 'grb-type-line',  label: '꺾은선' },
   { type: 'bar-pair', id: 'grb-type-pair',  label: '비교 막대' },
-  { type: 'pie',      id: 'grb-type-pie',   label: '원형' },
+  { type: 'pie',      id: 'grb-type-pie',   label: 'Circle' },
   { type: 'radial',   id: 'grb-type-radial', label: '방사형' },   // 프로토 Z6-B — 그리는 것 · 패널 절은 js/graph-radial.js
 ];
 /* 1013t1C1 — 유형 버튼은 ★여섯(「원형」 하나 ＋ ★261020 `b8055ada` 방사형 이식으로 +1). 도넛은 Pie Settings 의 「도너츠」 토글(dataset.pieDonut '1' · 끄면 키 삭제)이다.
@@ -271,7 +271,7 @@ function shapeSectionHTML(block) {
   /* right-panel-unify U5 — 실루엣 고르기·파일·최대값 = Type 절 · 트랙 색 = Fill 절 */
   return { kind: `
       <div class="prop-row" title="막대를 실루엣으로 바꾼다. 값만큼 아래부터 차오른다">
-        <span class="prop-label">모양</span>
+        <span class="prop-label">Shape</span>
         <select class="prop-select" id="grb-shape-select">
           ${opt('', 'Basic bar')}${Object.keys(presets).map(k => opt(k, presets[k].label)).join('')}${opt('custom', 'Custom SVG')}
         </select>
@@ -496,10 +496,10 @@ export function showGraphProperties(block) {
       </div>`),
       sec('content', `
 ${_rd ? '' : `      <div class="prop-row">
-        ${checkHTML({ id: 'grb-show-vlabel', label: '값 표시', checked: showVLabel })}
+        ${checkHTML({ id: 'grb-show-vlabel', label: 'Show values', checked: showVLabel })}
       </div>`}
       <div class="prop-row">
-        ${checkHTML({ id: 'grb-show-xlabel', label: '카테고리 표시', checked: showXLabel })}
+        ${checkHTML({ id: 'grb-show-xlabel', label: 'Show categories', checked: showXLabel })}
       </div>${chartType === 'bar-v' ? overlayTogglesHTML(block) : ''}
     ${chartType === 'bar-pair' ? `
       <div class="prop-row">

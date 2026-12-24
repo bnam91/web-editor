@@ -54,7 +54,7 @@ export function showInfoCardProperties(block) {
     sections: [
       sec('kind', `
       <div class="prop-row">
-        <span class="prop-label">변형</span>
+        <span class="prop-label">Variant</span>
         <select class="prop-select" id="ifc-variant">${_VARIANTS.map(v => `<option value="${v.id}"${variant === v.id ? ' selected' : ''}>${v.label}</option>`).join('')}</select>
       </div>`),
       sec('content', (_FIELDS[variant] || []).map(([key, label, why]) => `
@@ -69,7 +69,7 @@ export function showInfoCardProperties(block) {
         showFont: false, showWeight: false, showStyleGroup: false,
         showLetterSpacing: false, showLineHeight: false, showHighlight: false,
         omitHidden: true,   // 배선은 크기칸(#ifc-typo-size-number) 하나만 찾는다 · 옛 슬라이더 ifc-num-slider 걷음 · 저장 키 numSize 그대로
-      }).replace('<input type="number" class="prop-number prop-number-select" id="ifc-typo-size-number"', '<span class="prop-label" title="숫자 글자 크기(px)">크기</span><input type="number" class="prop-number prop-number-select" id="ifc-typo-size-number" aria-label="숫자 글자 크기"') : '', _fd),   // g3#27 — 글꼴·굵기 줄 없이 크기 칸만 남아 무슨 크기인지 모름 → 라벨(부품 손 0)
+      }).replace('<input type="number" class="prop-number prop-number-select" id="ifc-typo-size-number"', '<span class="prop-label" title="숫자 글자 크기(px)">Size</span><input type="number" class="prop-number prop-number-select" id="ifc-typo-size-number" aria-label="숫자 글자 크기"') : '', _fd),   // g3#27 — 글꼴·굵기 줄 없이 크기 칸만 남아 무슨 크기인지 모름 → 라벨(부품 손 0)
       /* A11(지디 261129) — 카드 배경 = 표준 Fill 겹 on 기존 bg 키(빈 = 칠 없음 = 옛 모습) · 부위 색 셋 = Selection Colors(R-2 «Fill 아래» 자리 바꿈 · 되돌리기 = 아래 sec('selection' → sec('fill' 한 줄) */
       sec('fill', fillSectionHTML({ prefix: 'ifc-fill', std: _f6, ...(_f6 ? { hiddenWhy: '', hidden: fillHiddenOf(block) } : {}), on: !!bgc, colorHtml: colorFieldHTML({ idPrefix: 'ifc-bg', hex: bgc || '#ffffff', alpha: parseAlphaFromColor(bgc) }) }), { headTools: fillHeadToolsHTML({ prefix: 'ifc-fill', std: _f6, on: !!bgc }) }),   // F6-b — 깃발 켬 = 머리 접기 토글(fill_v1.11)
       sec(_f6 ? 'special' : 'selection', `

@@ -136,7 +136,7 @@ export function showSlideProperties(block, opts = {}) {
       ${layoutSizeRowHTML({ prefix: 'sld-h', one: { id: 'sld-h-number', label: 'Height', icon: 'h', min: 120, max: 1200, value: st.layout.h } })}`),   /* ★표준 Layout(C3) — 슬라이더 둘 걷음 · 카드 %는 블럭 높이와 짝이 아니라 한 칸씩 */
       sec('layout', `
       <div class="prop-row"><span class="prop-label">레이아웃</span><select class="prop-select" id="sld-mode">
-        ${[['row', '기본'], ['center', '가운데 캐러셀'], ['single', '단일 컷']].map(([v, t]) => `<option value="${v}"${st.layout.mode === v ? ' selected' : ''}>${t}</option>`).join('')}
+        ${[['row', 'Default'], ['center', '가운데 캐러셀'], ['single', '단일 컷']].map(([v, t]) => `<option value="${v}"${st.layout.mode === v ? ' selected' : ''}>${t}</option>`).join('')}
       </select></div>
       ${layoutGapSlotHTML({ id: 'sld-gap-number', value: st.layout.gap, min: -80, max: 80 })}${slideAxis(st.fx) === 'y' ? '' : `
       ${_dotsRowsHTML(st.layout)}
@@ -222,7 +222,7 @@ function _dotsRowsHTML(L) {
   const posT = `점 표시 위치: ${top ? '위' : '아래'} — 누르면 ${top ? '아래' : '위'}`;
   const head = `
       <div class="prop-row"><span class="prop-label">점 표시</span><select class="prop-select" id="sld-dots-kind" aria-label="표시 모양" title="표시 모양 — 없음 · 점 · 진행바" style="flex:1 1 0;min-width:0">
-        ${[['none', '없음'], ['dots', '점'], ['bar', '진행바']].map(([v, t]) => `<option value="${v}"${kind === v ? ' selected' : ''}>${t}</option>`).join('')}
+        ${[['none', 'None'], ['dots', '점'], ['bar', '진행바']].map(([v, t]) => `<option value="${v}"${kind === v ? ' selected' : ''}>${t}</option>`).join('')}
       </select>${kind === 'none' ? '' : `<button type="button" class="prop-chain-btn" id="sld-dots-pos" data-pos="${top ? 'top' : 'bottom'}" aria-label="${posT}" title="${posT}">${top ? _SB_UP : _SB_DN}</button>`}</div>`;
   if (kind === 'none') return head;
   if (kind === 'bar') return head + `

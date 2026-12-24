@@ -204,7 +204,7 @@ ${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세�
      id·배선(prop-text-wireup-label 117~133 · 타입 바꿈 wireup-type 표시 토글)·저장 그대로 · 자리만 · 늘 그림(태그 아님·원형 = 숨김 → 타입 바꿈이 펴 보임) */
   const _tagPadX = isOverlayTb ? '' : `
       <div id="txt-label-padx-wrap" data-own="kind" style="display:${isLabel && !labelIsCircle ? 'block' : 'none'}">   <!-- data-own: 칸 낱말 pad 라 padding 으로 읽힘 → 12768 Component(Kind) 자리 -->
-      ${layoutSizeRowHTML({ prefix: 'txt-label-padx', one: { id: 'txt-label-padx-number', label: '태그 좌우', min: 0, max: 100, value: labelPadX } })}
+      ${layoutSizeRowHTML({ prefix: 'txt-label-padx', one: { id: 'txt-label-padx-number', label: 'Tag padding', min: 0, max: 100, value: labelPadX } })}
       </div>`;
   const _paddingHtml = isOverlayTb ? '' : `
       ${/* 공용 S15(g1#24 · S2 와 같은 뿌리) — 손짠 상하·좌우·좌측·우측 줄 넷 → 표준 패딩 슬롯 세 줄(asks A8 그릇 때문에 한 줄 대신 세 줄 · id·키·배선 그대로)
@@ -242,7 +242,7 @@ ${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세�
        줄 모드(line-host _hideBlockTypo)는 Fill 절에서 «글자색 칸만» 숨긴다 · id·값(--bubble-bg) 그대로. */
   const _bubbleBg = !isSpeechBubble ? '' : `
       <div class="prop-color-row">
-        <span class="prop-label">배경색</span>
+        <span class="prop-label">Tag fill</span>
         ${bubbleBgColorHtml || ''}
       </div>`;
   /* 238 — 말풍선 radius 새 키 = 블럭 인라인 --bubble-r · 없으면 지금 값 22 */
@@ -254,7 +254,7 @@ ${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세�
   const _bubble = !isSpeechBubble ? '' : `
       <div id="bubble-style-section">
         <div class="prop-row">
-          <span class="prop-label">스타일</span>
+          <span class="prop-label">Preset</span>
           <select class="prop-select" id="bubble-style-select">
             <option value="default" ${currentBubbleStyle==='default'||!currentBubbleStyle?'selected':''}>Default</option>
             <option value="imessage" ${currentBubbleStyle==='imessage'?'selected':''}>iMessage</option>
@@ -285,7 +285,7 @@ ${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세�
           h: { id: 'bubble-h-number', min: 40, max: 2000, value: bubbleH || '', auto: !bubbleSizeFixed },
           mode: { w: { id: 'bubble-size-mode', value: bubbleSizeFixed ? 'fixed' : 'auto', options: [['fixed', ...LAY_SIZING.fixed], ['auto', ...LAY_SIZING.hug]] } } })}</div>   <!-- data-own: 모드 칸 id 의 «size» 낱말이 Size 절로 오판되지 않게(배경색 줄과 같은 까닭 · 말풍선 크기는 Bubble 절) -->
         <div class="prop-row" title="발신자 이름 표시 — 이름은 캔버스에서 더블클릭해 고친다">
-        ${checkHTML({ id: 'bubble-show-sender', label: '발신자 이름', checked: showSender })}
+        ${checkHTML({ id: 'bubble-show-sender', label: 'Sender name', checked: showSender })}
       </div>
       </div>`;
 

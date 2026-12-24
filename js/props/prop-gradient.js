@@ -71,14 +71,14 @@ export function showGradientProperties(block) {
     sections: [
       sec('kind', `
       <div class="prop-row">
-        <span class="prop-label">타입</span>
+        <span class="prop-label">Style</span>
         <select class="prop-select" id="grad-style" style="flex:1">
           <option value="linear" ${style==='linear'?'selected':''}>Linear</option>
           <option value="radial" ${style==='radial'?'selected':''}>Radial</option>   <!-- std128 W1(MATRIX ③ Gradient 76-77 괄호 낱말 걷음 · 뜻 = 값 이름 · 비네트 = 방향 줄이 숨는 것으로 보인다) -->
         </select>
       </div>
       <div class="prop-row" id="grad-dir-row" style="${style==='radial'?'display:none':''}">
-        <span class="prop-label">방향</span>
+        <span class="prop-label">Direction</span>
         <select class="prop-select" id="grad-direction" style="flex:1">
           ${DIRS.map(d => `<option value="${d.v}" ${direction===d.v?'selected':''}>${d.label}</option>`).join('')}
         </select>

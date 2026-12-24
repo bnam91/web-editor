@@ -35,9 +35,9 @@ const _ICON = `          <svg width="16" height="16" viewBox="0 0 16 16" fill="c
             <circle cx="8" cy="13.5" r="1.5"/><circle cx="3.2" cy="10.75" r="1.5"/><circle cx="3.2" cy="5.25" r="1.5"/>
           </svg>`;
 
-const _LINE_OPTS = [['none', '없음'], ['orbit', '궤도 (원)'], ['outline', '외곽선 (다각형)'], ['spoke', '중심선 (바큇살)']];
-const _LABEL_OPTS = [['outside', '바깥'], ['below', '아래'], ['inside', '안'], ['none', '없음']];
-const _CENTER_OPTS = [['none', '없음'], ['image', '이미지'], ['text', '텍스트']];
+const _LINE_OPTS = [['none', 'None'], ['orbit', '궤도 (원)'], ['outline', '외곽선 (다각형)'], ['spoke', '중심선 (바큇살)']];
+const _LABEL_OPTS = [['outside', '바깥'], ['below', '아래'], ['inside', '안'], ['none', 'None']];
+const _CENTER_OPTS = [['none', 'None'], ['image', '이미지'], ['text', 'Text']];
 
 let _lastBlock = null;
 
@@ -155,7 +155,7 @@ export function showRadialProperties(block, idx) {
   block._rdlLastCenterHit = undefined;
 
   const isPoly = st.shape === 'poly', isArc = st.shape === 'arc', isDot = st.marker === 'dot';
-  const lineOpts = isArc ? [['none', '없음'], ['orbit', '호'], ['spoke', '중심선 (바큇살)']] : _LINE_OPTS;
+  const lineOpts = isArc ? [['none', 'None'], ['orbit', '호'], ['spoke', '중심선 (바큇살)']] : _LINE_OPTS;
   const lineCur = (isArc && st.line === 'outline') ? 'orbit' : st.line;
   const selItem = sel >= 0 ? st.items[sel] : null;
   const anyManual = st.items.some(radialItemIsManual);
@@ -181,8 +181,8 @@ export function showRadialProperties(block, idx) {
     sections: [
       sec('kind', `
       <div class="prop-row">
-        <span class="prop-label">모양</span>
-        <select class="prop-select" id="rdl-shape">${[['circle', '원'], ['arc', '호'], ...[3, 4, 5, 6, 7, 8].map((n) => [String(n), `${n}각`])].map(([v, t]) => `<option value="${v}"${(isPoly ? String(st.count) : st.shape) === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
+        <span class="prop-label">Shape</span>
+        <select class="prop-select" id="rdl-shape">${[['circle', 'Circle'], ['arc', '호'], ...[3, 4, 5, 6, 7, 8].map((n) => [String(n), `${n}각`])].map(([v, t]) => `<option value="${v}"${(isPoly ? String(st.count) : st.shape) === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
       </div>
       <div class="prop-row"${isPoly ? ' title="다각형은 항목 수가 꼭짓점 수로 고정됩니다 — 위에서 각 수를 고르세요."' : ''}>
         <span class="prop-label">항목 수</span>
@@ -192,7 +192,7 @@ export function showRadialProperties(block, idx) {
       </div>
       <button class="prop-btn-full" id="rdl-reset-all" style="margin-top:6px"${anyManual ? '' : ' disabled title="손으로 옮긴 항목이 없어요 — 항목을 끌어 옮기면 켜져요"'}>전체 자동 배치로 되돌리기</button>
       ${_selRow('마커', 'rdl-marker', [['cell', '그림 칸'], ['dot', '점']], st.marker)}
-      ${isDot ? '' : _selRow('칸 모양', 'rdl-cellshape', [['circle', '원'], ['round', '둥근사각']], st.cellShape)}`),
+      ${isDot ? '' : _selRow('칸 모양', 'rdl-cellshape', [['circle', 'Circle'], ['round', '둥근사각']], st.cellShape)}`),
       sec('content', selItem ? `
     <div id="rdl-item-section">
       <div class="prop-row" id="rdl-item-which" title="캔버스에서 끌면 호(원)를 따라 움직입니다. 라벨만 옮기려면 Alt+끌기 또는 라벨 옆 파란 손잡이를 끄세요.">
@@ -226,7 +226,7 @@ export function showRadialProperties(block, idx) {
       ${_slotNum('rdl-icon', '아이콘', st.iconSize, L.iconSize).replace('data-slot="number"', 'data-slot="number" title="점 마커에서는 항목의 샘플 그림이 라벨 위 아이콘으로 섭니다."')}` : `
       ${_slotNum('rdl-cell', '칸 크기', st.cellSize, L.cellSize)}`),
       sec('layout', `
-      ${/* data-own: 원 배치의 반지름(항목이 도는 원) — 모서리 radius 가 아니라 Layout */ _slotNum('rdl-radius', '반지름', st.radius, L.radius).replace('data-slot="number"', 'data-slot="number" data-own="layout"')}
+      ${/* data-own: 원 배치의 반지름(항목이 도는 원) — 모서리 radius 가 아니라 Layout */ _slotNum('rdl-radius', 'Radius', st.radius, L.radius).replace('data-slot="number"', 'data-slot="number" data-own="layout"')}
       ${_slotNum('rdl-start', '시작 각도', st.startDeg, L.startDeg)}
       ${isArc ? `
       ${_slotNum('rdl-end', '끝 각도', st.endDeg, L.endDeg)}
@@ -273,7 +273,7 @@ export function showRadialProperties(block, idx) {
         slotsBelow: isArc && lineCur === 'orbit' ? `<div class="ui-stroke-slot" data-slot="below" data-slot-kind="radial-line-extend">${_numRow('rdl-lineext-number', '선 연장°', st.lineExtend, L.lineExtend)}</div>` : '' })}`, _fd),   // F6-c 196 — 머리 = 접기만(＋/− 없음 · 켬/끔 = 연결선 select 그대로)
       sec('special', `
       ${_typeRow('가운데', 'rdl-center', _CENTER_OPTS, st.centerMode)}
-      ${st.centerMode === 'none' ? '' : _slotNum('rdl-center', '크기', st.centerSize, L.centerSize)}
+      ${st.centerMode === 'none' ? '' : _slotNum('rdl-center', 'Size', st.centerSize, L.centerSize)}
       ${st.centerMode === 'none' ? '' : _slotNum('rdl-centerdx', '가로 밀기', st.centerDx, L.centerDx)}
       ${st.centerMode === 'image' ? `
       ${_typeRow('자르기', 'rdl-centerclip', [['circle', '원형'], ['none', '없음 (네모)']], st.centerClip)}

@@ -46,7 +46,7 @@ export function showBridgeProperties(block) {
       // 옛 제목 「꼬리 (V홈)」 — 절 제목 규칙(영어 Title Case · 괄호 금지)으로 «Tail». V홈 모양 세 손잡이(너비·깊이·곡률)
       sec('special', `
       <div class="prop-row">
-        <span class="prop-label">모양</span>
+        <span class="prop-label">Shape</span>
         <select class="prop-select" id="brg-shape" style="flex:1">
           <option value="v"${shape === 'v' ? ' selected' : ''}>V</option>
           <option value="round"${shape === 'round' ? ' selected' : ''}>Round wave</option>
@@ -62,9 +62,9 @@ export function showBridgeProperties(block) {
           <option value="trough"${wPhase === 'trough' ? ' selected' : ''}>골로 시작</option>
         </select>
       </div>` : `
-      ${layoutSlotNumberHTML({ id: 'brg-w-number', label: '너비', value: width, min: 30, max: 860, step: 2 })}
-      ${layoutSlotNumberHTML({ id: 'brg-d-number', label: '깊이', value: depth, min: 8, max: 90, step: 1 })}
-      ${layoutSlotNumberHTML({ id: 'brg-a-number', label: '곡률', value: arc, min: -200, max: 100, step: 1 })}`), { title: 'Tail' }),
+      ${layoutSlotNumberHTML({ id: 'brg-w-number', label: 'Tail width', value: width, min: 30, max: 860, step: 2 })}
+      ${layoutSlotNumberHTML({ id: 'brg-d-number', label: 'Tail depth', value: depth, min: 8, max: 90, step: 1 })}
+      ${layoutSlotNumberHTML({ id: 'brg-a-number', label: 'Tail curve', value: arc, min: -200, max: 100, step: 1 })}`), { title: 'Tail' }),
       sec('position', positionSectionHTML({ prefix: 'brg', flowAlign6: compTabInScope(block), posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'brg', ialId: 'brg-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추
     ],
   });

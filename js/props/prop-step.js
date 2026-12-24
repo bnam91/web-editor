@@ -53,7 +53,7 @@ export function showStepProperties(block, activeIdxArg) {
   const chipStrip = steps.length ? `
     <div class="prop-align-group" id="stb-step-chips" style="flex-wrap:wrap;margin-bottom:6px;">
       ${steps.map((s, i) => `<button class="prop-align-btn${activeIdx === i ? ' active' : ''}" data-step-chip="${i}" style="flex:0 1 auto;min-width:0;font-size:11px;padding:2px 8px;white-space:nowrap;" title="${(s.title || '').replace(/"/g, '&quot;').slice(0, 40) || '(빈 스텝)'}">스텝 ${i + 1}</button>`).join('')}
-      <button class="prop-align-btn${activeIdx === null ? ' active' : ''}" data-step-chip="all" style="flex:0 1 auto;min-width:0;font-size:11px;padding:2px 8px;white-space:nowrap;" title="모든 스텝을 한꺼번에 펼칩니다">전체</button>
+      <button class="prop-align-btn${activeIdx === null ? ' active' : ''}" data-step-chip="all" style="flex:0 1 auto;min-width:0;font-size:11px;padding:2px 8px;white-space:nowrap;" title="모든 스텝을 한꺼번에 펼칩니다">All</button>
     </div>` : '';
 
   function stepsHtml() {
@@ -115,12 +115,12 @@ export function showStepProperties(block, activeIdxArg) {
       sec('position', positionSectionHTML({ prefix: 'stb', flowAlign6: compTabInScope(block), posEl: block }), { headTools: positionHeadToolsHTML({ ialId: 'stb-float-toggle', ialOn: isFloat(block) }) }),   // 234 IAL — 흐름 = X/Y disabled · 떠 있음 = 정렬·X/Y
       sec('kind', `
       <div class="prop-row">
-        <span class="prop-label">방향</span>
+        <span class="prop-label">Direction</span>
         <select class="prop-select" id="stb-orient">${[['vertical', '세로'], ['horizontal', '가로']].map(([v, t]) => `<option value="${v}"${stepOrient === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
       </div>
       <div class="prop-row">
-        <span class="prop-label">스타일</span>
-        <select class="prop-select" id="stb-style">${[['default', '기본'], ['card', '카드'], ['circle', '원형'], ['number', '번호']].map(([v, t]) => `<option value="${v}"${stepStyle === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
+        <span class="prop-label">Preset</span>
+        <select class="prop-select" id="stb-style">${[['default', 'Default'], ['card', '카드'], ['circle', 'Circle'], ['number', '번호']].map(([v, t]) => `<option value="${v}"${stepStyle === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
       </div>
       <div class="prop-row">   <!-- ★C8 A(layout_v1.29 · 현빈 13077 · 12829) — 스텝 배치(왼·가운데·오른·세로 쌓기) = 블럭 전용 칸 → Component Type 끝 · Layout «Alignment» 걷음 · id·data-align·배선 무변 -->
         <span class="prop-label">정렬</span>
@@ -152,7 +152,7 @@ export function showStepProperties(block, activeIdxArg) {
         ${checkHTML({ id: 'stb-connector', label: '연결선', checked: connector })}
       </div>
       <div class="prop-row" id="stb-connector-style-row" style="display:${connector ? 'flex' : 'none'}">
-        <span class="prop-label">스타일</span>
+        <span class="prop-label">Preset</span>
         <select id="stb-connector-style-select" class="prop-select" style="flex:1">
           <option value="line"    ${connectorStyle === 'line'    ? 'selected' : ''}>선</option>
           <option value="arrow"   ${connectorStyle === 'arrow'   ? 'selected' : ''}>화살표</option>

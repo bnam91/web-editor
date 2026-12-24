@@ -79,7 +79,7 @@ const sl = (text, size, weight, color, on = true) => Object.freeze({ text, size,
 export const CPN_PRESETS = Object.freeze({
   /* ① 시안 :1156 — 세로 절취선 ＋ 노란 본체. ★순서가 `t-b-n`(윗줄→아랫줄→숫자)인 ★유일한 칸이다. */
   leisure: Object.freeze({
-    label: '① 점선 · 세로',
+    label: 'Perforated',
     v: Object.freeze({
       cw: 470, ch: 264, radius: 10, nR: 13, nPos: 50,
       perfOn: true, perfDir: 'v', perfPos: 80, perfDash: 4, perfGap: 5, perfW: 2, perfCol: '#8A6D00', perfEnd: true,
@@ -207,7 +207,7 @@ export function couponPresetChipsHTML(block) {
   }).join('');
   return `
       <div class="prop-row" style="align-items:flex-start">
-        <span class="prop-label" style="line-height:24px">프리셋</span>
+        <span class="prop-label" style="line-height:24px">Preset</span>
         <div class="prop-align-group" id="cpn-presets" role="group" aria-label="쿠폰 프리셋">${chips}
         </div>
       </div>

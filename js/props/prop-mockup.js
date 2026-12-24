@@ -49,7 +49,7 @@ export function showMockupProperties(block) {
       sec('content', `
       <!-- std128 W1 Mockup content(MATRIX ③ Mockup 47-67) — 세로 손짠 줄 → 라벨 + 값 한 줄(prop-row) · 입력칸 = prop-input · 단추 = prop-action-btn(인라인 색 걷음) · id 무변 -->
         <div class="prop-row">
-          <span class="prop-label">섹션</span>
+          <span class="prop-label">Section</span>
           <input type="text" class="prop-input" id="mkp-sec-id-input" placeholder="sec_xxx" aria-label="섹션 ID" value="${sourceSec}" style="flex:1;min-width:0;">
           <button class="prop-action-btn secondary" id="mkp-capture-btn" style="width:auto;flex:0 0 auto;padding:0 var(--ui-space-2);">Capture</button>${/* g3#20 — 단추 width:100% 가 칸을 짜부라뜨림 → 글자 폭만 */ ''}
         </div>
@@ -63,7 +63,7 @@ export function showMockupProperties(block) {
         <button class="prop-btn-full" id="mkp-upload-btn">${imgSrc ? '이미지 바꾸기' : '이미지 파일 업로드'}</button>   <!-- 옛 «이미지 등록됨 ✓» 날 글자 = 단추 낱말(에셋 «이미지 바꾸기» 꼴) -->`),
       sec('appearance', appearanceSectionHTML({ prefix: 'mkp', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: std }), { fold: std ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'mkp' }) }),   // std128 W1(MATRIX ③ Mockup 70) — 머리 눈 = 표준 보류 표식(다른 A4 블럭과 같게)   // A4 Opacity
       // 그림자
-      sec('effects', effectRowHTML({ id: 'mkp-fx-shadow', label: '그림자', body: `
+      sec('effects', effectRowHTML({ id: 'mkp-fx-shadow', label: 'Shadow', body: `
       <div class="prop-align-group" id="mkp-shadow-group">
         <button class="prop-align-btn${shadow === 'none'  ? ' active' : ''}" data-val="none">None</button>
         <button class="prop-align-btn${shadow === 'soft'  ? ' active' : ''}" data-val="soft">Soft</button>

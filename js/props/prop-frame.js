@@ -415,12 +415,12 @@ function _renderAutoPanel(ss) {
     const row = (k, label, a, extra) => `
       <div class="prop-row" style="gap:var(--ui-space-1);flex-wrap:wrap;">
         <span class="prop-label">${label}</span>
-        <input type="number" class="prop-number" id="ss-gl-${k}-w" min="0" max="20" value="${a?.w || 0}" title="${label} 굵기(px · 0 = 끔)" style="width:calc(var(--ui-input-h) + var(--ui-space-4) + var(--ui-space-1));">
-        <input type="text" class="prop-input" id="ss-gl-${k}-color" value="${a?.color || ''}" placeholder="#d1d5db" title="${label} 색" style="width:calc(var(--ui-input-h) * 3);font-size:var(--ui-fs-base);height:var(--ui-input-h);">
+        <input type="number" class="prop-number" id="ss-gl-${k}-w" min="0" max="20" value="${a?.w || 0}" title="${label} width (px · 0 = off)" style="width:calc(var(--ui-input-h) + var(--ui-space-4) + var(--ui-space-1));">
+        <input type="text" class="prop-input" id="ss-gl-${k}-color" value="${a?.color || ''}" placeholder="#d1d5db" title="${label} color" style="width:calc(var(--ui-input-h) * 3);font-size:var(--ui-fs-base);height:var(--ui-input-h);">
         ${extra}
       </div>`;
-    const sty = (k, v) => `<select class="prop-select" id="ss-gl-${k}-style" title="종류" style="height:var(--ui-input-h);font-size:var(--ui-fs-base);">${['solid', 'dashed', 'dotted'].map(o => `<option value="${o}"${(v || 'solid') === o ? ' selected' : ''}>${o}</option>`).join('')}</select>`;
-    const rule = (k, a) => `<input type="number" class="prop-number" id="ss-gl-${k}-inset" min="0" max="400" value="${a?.inset || 0}" title="들임(px)" style="width:calc(var(--ui-input-h) + var(--ui-space-4) + var(--ui-space-1));"><select class="prop-select" id="ss-gl-${k}-span" title="이어짐" style="height:var(--ui-input-h);font-size:var(--ui-fs-base);"><option value="cell"${a?.span !== 'through' ? ' selected' : ''}>Per cell</option><option value="through"${a?.span === 'through' ? ' selected' : ''}>Continuous</option></select>`;
+    const sty = (k, v) => `<select class="prop-select" id="ss-gl-${k}-style" title="Style" style="height:var(--ui-input-h);font-size:var(--ui-fs-base);">${['solid', 'dashed', 'dotted'].map(o => `<option value="${o}"${(v || 'solid') === o ? ' selected' : ''}>${o}</option>`).join('')}</select>`;
+    const rule = (k, a) => `<input type="number" class="prop-number" id="ss-gl-${k}-inset" min="0" max="400" value="${a?.inset || 0}" title="Inset (px)" style="width:calc(var(--ui-input-h) + var(--ui-space-4) + var(--ui-space-1));"><select class="prop-select" id="ss-gl-${k}-span" title="Continuous" style="height:var(--ui-input-h);font-size:var(--ui-fs-base);"><option value="cell"${a?.span !== 'through' ? ' selected' : ''}>Per cell</option><option value="through"${a?.span === 'through' ? ' selected' : ''}>Continuous</option></select>`;
     const sd = m.outer?.sides || [true, true, true, true];
     return `<div class="prop-sub-label" style="margin-top:var(--ui-space-1_5);font-size:var(--ui-fs-base);color:var(--ui-text-muted);">Cell lines</div>`
       + row('box', 'Cell border', m.box, sty('box', m.box?.style))
@@ -432,10 +432,10 @@ function _renderAutoPanel(ss) {
   const _band = _gm && window.frameGridBandSel?.()?.host === ss ? window.frameGridBandSel() : null;
   const _bandHtml = !_band ? '' : _band.axis === 'col' ? `
       <div class="prop-row" style="gap:var(--ui-space-1_5);">
-        <span class="prop-label" id="ss-grid-band-lab">Column ${_band.i + 1} ratio</span><input type="number" class="prop-number" id="ss-grid-band-colw" min="0.1" max="100" step="0.1" value="${parseFloat(_gm.cols[_band.i]) || 1}" title="이 열의 너비 비율(fr · 다른 열은 그대로)">
+        <span class="prop-label" id="ss-grid-band-lab">Column ${_band.i + 1} ratio</span><input type="number" class="prop-number" id="ss-grid-band-colw" min="0.1" max="100" step="0.1" value="${parseFloat(_gm.cols[_band.i]) || 1}" title="Width ratio of this column (fr · other columns unchanged)">
       </div>` : `
       <div class="prop-row" style="gap:var(--ui-space-1_5);">
-        <span class="prop-label" id="ss-grid-band-lab">Row ${_band.i + 1} height</span><input type="number" class="prop-number" id="ss-grid-band-rowh" min="0" max="3000" placeholder="auto" value="${_gm.rows[_band.i] === 'auto' ? '' : parseFloat(_gm.rows[_band.i])}" title="이 행 최소 높이(px · 비우면 auto)">
+        <span class="prop-label" id="ss-grid-band-lab">Row ${_band.i + 1} height</span><input type="number" class="prop-number" id="ss-grid-band-rowh" min="0" max="3000" placeholder="auto" value="${_gm.rows[_band.i] === 'auto' ? '' : parseFloat(_gm.rows[_band.i])}" title="Minimum height of this row (px · empty = auto)">
       </div>`;
   const _pickR = _gm ? window.frameGridPickedRange?.(ss) : null;   // 현빈 13168 106 ② — 끌어 고른 칸 범위(둘 이상)면 맨 위에 «칸 합치기»(범위 통째)
   const _bbgOn = _gm && !!window.isGridBbgWrap?.(ss.parentElement);
@@ -443,7 +443,7 @@ function _renderAutoPanel(ss) {
   const _bbgClip = _bbgOn && clipsContent(ss.parentElement);   // #255 — 바깥 틀 자름 판정(술어 한 자리)
   const _bbgSelf = !!window.isGridBbgWrap?.(ss);   // 감싼 틀 자기 패널에도 끄는 문(지디 105 리뷰 2차 ③)
   const _bbgSelfHtml = _bbgSelf ? `
-      <div class="prop-row"><button type="button" class="prop-action-btn secondary" id="ss-grid-bbg-off-self" style="flex:1 1 0;" title="바깥 프레임만 걷고 그리드·안 블럭은 제자리로(이 틀을 지우면 그리드까지 지워져요)">Remove block background</button></div>` : '';
+      <div class="prop-row"><button type="button" class="prop-action-btn secondary" id="ss-grid-bbg-off-self" style="flex:1 1 0;" title="Remove only the outer frame and keep the grid and its blocks in place (deleting this frame deletes the grid too)">Remove block background</button></div>` : '';
   /* C7c merge · 탑 판정(13427 ③ «남는 차이 = Component 탭» · 13108 G1 표준 L4 «Dimensions > Padding > 그리드 피커 > Gap») — 칸 수 피커·칸 간격 = Layout(Padding 절 아래) · 그 밖(블럭 배경·칸 합치기·열 비율·행 높이·칸 선·머리띠 판) = Component(special) · 마크업·id·배선 무변 */
   const _gridLayoutHtml = _gm && !_band ? `
       ${gridPickerHeadHTML({ id: 'ss-grid', cols: _gm.cols.length, rows: _gm.rows.length, open: discSecOpen(ss, 'gridpicker', true) })}   <!-- #198 — 공용 Grid picker 부품(_grid-picker.js · PART-grid-picker-13671) · id ss-grid-cols/rows/picker 무변 · 접기 기억 = discSec(저장 0) -->
@@ -451,14 +451,14 @@ function _renderAutoPanel(ss) {
       ${sliderRowHTML('Row gap', 'ss-grid-rowgap-slider', 'ss-grid-rowgap', { min: -50, max: 200, step: 2, value: _gm.rowGap })}
 ` : '';
   const _gridHostHtml = _band ? _bandHtml : _gm ? `
-      <div class="prop-row"><button type="button" class="prop-action-btn secondary" id="ss-grid-bbg-toggle" style="flex:1 1 0;"${_bbgNo ? ' disabled' : ''} title="${_bbgNo || '그리드를 감싼 바깥 프레임 — 배경·여백·모서리·그림자·선'}">${_bbgOn ? 'Select block background' : 'Add block background'}</button>${_bbgOn ? `<button type="button" class="prop-action-btn secondary" id="ss-grid-bbg-off" style="flex:1 1 0;" title="바깥 프레임을 걷고 그리드를 제자리로">Remove block background</button>${/* #255·#326(지디 판) — 엔드슬롯 = 바깥 틀 표준 Clip content(data-clip-content · 새 키 0) · 켬 = 넓힌 그리드가 배경 밖이면 자름 */ ''}<button type="button" class="prop-chain-btn${_bbgClip ? ' active' : ''}" id="ss-grid-bbg-clip" data-part="end-slot" aria-pressed="${_bbgClip}" aria-label="Clip content" title="${_bbgClip ? '배경 밖 그리드 자르는 중 — 눌러서 밖으로 보이게' : '배경 밖으로 나간 그리드 자르기(Clip content)'}"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="2.5" y="2.5" width="7" height="7" rx="1"/><path d="M1 4.5h1.5M9.5 7.5H11M4.5 1v1.5M7.5 9.5V11"/></svg></button>` : ''}</div>${_pickR ? `
+      <div class="prop-row"><button type="button" class="prop-action-btn secondary" id="ss-grid-bbg-toggle" style="flex:1 1 0;"${_bbgNo ? ' disabled' : ''} title="${_bbgNo || 'Outer frame around the grid — background, padding, corners, shadow, stroke'}">${_bbgOn ? 'Select block background' : 'Add block background'}</button>${_bbgOn ? `<button type="button" class="prop-action-btn secondary" id="ss-grid-bbg-off" style="flex:1 1 0;" title="Remove the outer frame and put the grid back">Remove block background</button>${/* #255·#326(지디 판) — 엔드슬롯 = 바깥 틀 표준 Clip content(data-clip-content · 새 키 0) · 켬 = 넓힌 그리드가 배경 밖이면 자름 */ ''}<button type="button" class="prop-chain-btn${_bbgClip ? ' active' : ''}" id="ss-grid-bbg-clip" data-part="end-slot" aria-pressed="${_bbgClip}" aria-label="Clip content" title="${_bbgClip ? 'Clipping the grid outside the background — click to show it' : 'Clip the grid outside the background (Clip content)'}"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="2.5" y="2.5" width="7" height="7" rx="1"/><path d="M1 4.5h1.5M9.5 7.5H11M4.5 1v1.5M7.5 9.5V11"/></svg></button>` : ''}</div>${_pickR ? `
       <div class="prop-row"><button type="button" class="prop-action-btn" id="ss-grid-merge-range" style="flex:1 1 0;">Merge cells (${_pickR.n})</button></div>` : ''}
       <div class="prop-row" style="gap:var(--ui-space-1_5);">
-        <span class="prop-label">Column ratio</span><input type="text" class="prop-input" id="ss-grid-ratio" placeholder="1:1" title="예: 1:2:1 → 25/50/25% (열 수와 같은 개수 · fr)" value="${_gm.cols.map(t => (/fr$/.test(t) ? parseFloat(t) : t)).join(':')}" style="flex:1 1 0;min-width:0;font-size:var(--ui-fs-base);height:var(--ui-input-h);">
+        <span class="prop-label">Column ratio</span><input type="text" class="prop-input" id="ss-grid-ratio" placeholder="1:1" title="e.g. 1:2:1 → 25/50/25% (one value per column · fr)" value="${_gm.cols.map(t => (/fr$/.test(t) ? parseFloat(t) : t)).join(':')}" style="flex:1 1 0;min-width:0;font-size:var(--ui-fs-base);height:var(--ui-input-h);">
       <button type="button" class="prop-icon-btn" data-part="end-slot" id="ss-grid-ratio-reset" title="Even column widths" aria-label="Even column widths">${RESET_ICON_SVG}</button>
       </div>
       <div class="prop-row" style="gap:var(--ui-space-1);flex-wrap:wrap;">
-        <span class="prop-label">Row height</span>${_gm.rows.map((t, r) => `<input type="number" class="prop-number" id="ss-grid-rowh-${r}" min="0" max="3000" placeholder="auto" title="${r + 1}행 최소 높이(px · 비우면 auto)" value="${t === 'auto' ? '' : parseFloat(t)}" style="width:calc(var(--ui-input-h) + var(--ui-space-4) + var(--ui-space-3));">`).join('')}
+        <span class="prop-label">Row height</span>${_gm.rows.map((t, r) => `<input type="number" class="prop-number" id="ss-grid-rowh-${r}" min="0" max="3000" placeholder="auto" title="Row ${r + 1} minimum height (px · empty = auto)" value="${t === 'auto' ? '' : parseFloat(t)}" style="width:calc(var(--ui-input-h) + var(--ui-space-4) + var(--ui-space-3));">`).join('')}
       </div>${_glHtml(window.readFrameGridLines?.(ss) || {})}` : '';
   /* 그리드 칸 — Layout 절의 자유/스택 바꾸기(칸을 깨는 것) 대신 «칸 머리»(자리·span) + 합치기/풀기(옛 그리드 우클릭 합치기 · 대조표 C·F · P2 B2) */
   const _gcell = ss.dataset.gridCell === 'true' && ss.parentElement?.dataset?.layout === 'grid' ? { r: +ss.dataset.gr || 0, c: +ss.dataset.gc || 0, rs: +ss.dataset.grs || 1, cs: +ss.dataset.gcs || 1, g: window.readFrameGrid?.(ss.parentElement) } : null;
@@ -472,9 +472,9 @@ function _renderAutoPanel(ss) {
         <span id="ss-gcell-span" style="font-size:var(--ui-fs-base);color:var(--ui-text-muted);">${_gcell.rs > 1 || _gcell.cs > 1 ? `${_gcell.rs}×${_gcell.cs} merged` : ''}</span>
       </div>
       <div class="prop-row" style="gap:4px;">
-        <button class="prop-action-btn secondary" id="ss-gcell-merge-right" style="height:var(--ui-input-h);padding:0 var(--ui-space-2);font-size:var(--ui-fs-base);flex:1 1 0;"${_gRightNo ? ` disabled title="${_gRightNo === 'span' ? '크기가 다른 칸과는 합칠 수 없어요' : '오른쪽에 합칠 칸이 없어요'}"` : ''}>Merge right</button>
-        <button class="prop-action-btn secondary" id="ss-gcell-merge-down" style="height:var(--ui-input-h);padding:0 var(--ui-space-2);font-size:var(--ui-fs-base);flex:1 1 0;"${_gDownNo ? ` disabled title="${_gDownNo === 'span' ? '크기가 다른 칸과는 합칠 수 없어요' : '아래에 합칠 칸이 없어요'}"` : ''}>Merge down</button>
-        <button class="prop-action-btn secondary" id="ss-gcell-unmerge" style="height:var(--ui-input-h);padding:0 var(--ui-space-2);font-size:var(--ui-fs-base);flex:1 1 0;"${_gcell.rs > 1 || _gcell.cs > 1 ? '' : ' disabled title="합친 칸이 아니라 풀 것이 없어요"'}>Unmerge</button>
+        <button class="prop-action-btn secondary" id="ss-gcell-merge-right" style="height:var(--ui-input-h);padding:0 var(--ui-space-2);font-size:var(--ui-fs-base);flex:1 1 0;"${_gRightNo ? ` disabled title="${_gRightNo === 'span' ? "Can't merge cells of different sizes" : 'No cell to the right to merge'}"` : ''}>Merge right</button>
+        <button class="prop-action-btn secondary" id="ss-gcell-merge-down" style="height:var(--ui-input-h);padding:0 var(--ui-space-2);font-size:var(--ui-fs-base);flex:1 1 0;"${_gDownNo ? ` disabled title="${_gDownNo === 'span' ? "Can't merge cells of different sizes" : 'No cell below to merge'}"` : ''}>Merge down</button>
+        <button class="prop-action-btn secondary" id="ss-gcell-unmerge" style="height:var(--ui-input-h);padding:0 var(--ui-space-2);font-size:var(--ui-fs-base);flex:1 1 0;"${_gcell.rs > 1 || _gcell.cs > 1 ? '' : ' disabled title="Not a merged cell — nothing to unmerge"'}>Unmerge</button>
       </div>` : '';
   const rawBg  = ss.style.backgroundColor || ss.dataset.bg || '#f5f5f5';
   // T-059 2라운드: 그라데이션 배경이면 rawBg 는 'initial'/그라데이션 문자열 → rgbToHex 가 #ffffff·쓰레기 hex 를 냈다.
@@ -521,8 +521,8 @@ function _renderAutoPanel(ss) {
      잃는 셋(배경 투명도 · 사이즈 · 위치) = special «Background» 절(Component 열쇠) · 이미지 선택 = 색 칩 고르개 이미지 탭(모달 38 길 prop-modal.js:338·367) · id·배선·저장 키 그대로 */
   const _std28 = compTabInScope(ss) && ss.dataset.sldCell !== '1';   // ① DESIGN §0 a — 탭 줄 범위 그대로(COMP_TAB_SCOPE 28 줄 + S0-6 깃발 f1 = 39 Buzz·48 Banner · 깃발 끔 = 옛 바이트) · 슬라이드 칸 빼고 · offToggle(486)·칩 이미지 탭(R9)이 같이 따라감 · import 늘지 않음(:26 이미 있음)
   /* 199번(T1-15360-5-2 · 판정 TRIAGE 51) — 몸 안 «블록 템플릿으로 저장» 줄 뺌 · 머리 ＋ ss-tpl-toggle(컴포넌트로 저장)만 남음 */
-  const _CELL_TPL_WHY = '칸 하나는 템플릿이 되지 않아요 — 그리드를 고르세요';
-  const _BUZZ_KIND_WHY = '버즈는 자유 배치로 돌아요 — 쌓기는 Buzz 절의 배치 «스택»';   // ① 39 Type 띠 흐림 까닭(아래 wireBuzzSection 앞 주석 · 2026-10-13 실측)
+  const _CELL_TPL_WHY = 'A single cell can't be a template — select the grid';
+  const _BUZZ_KIND_WHY = 'Buzz runs in free layout — to stack, use Stack in the Buzz section';   // ① 39 Type 띠 흐림 까닭(아래 wireBuzzSection 앞 주석 · 2026-10-13 실측)
   const borderWidth = hasSides(ss.dataset) ? (Number(ss.dataset.borderWidth) || 0) : Math.round(panelRenderedPx(ss, 'borderTopWidth'));   /* 단계 4-2: 면별이면 그려진 위 변 ≠ 표준 → 표준 = 저장 키 borderWidth */   // 묶음 B E114 — 그려진 테두리(쓰기 키는 dataset.borderW · 옛 표시는 dataset.borderWidth 를 읽어 늘 0)
   const borderStyle = ss.dataset.borderStyle || 'solid';
   const rawBorderColor = ss.style.borderColor || ss.dataset.borderColor || '#888888';
@@ -613,7 +613,7 @@ function _renderAutoPanel(ss) {
   const _groupFloat = _canFloat && ss.dataset.overlayBlock === 'true';
   const _flow6 = !_groupFloat && ss.dataset.overlayBlock !== 'true' && !isInlineAbsolute(ss) && ss.dataset.sldCell !== '1';   // ① S0-5 지디 판정 — 흐름 프레임·버즈 «제 자리 정렬 6»(inner 6+사슬과 둘 다) · S0 d7f1ce50b(liveXY 도 six) 로 켜짐 · 떠 있음·자유 자식·슬라이드 칸 = 옛 길
   /* 12777 R9 — 옛 Fill 칸 마크업 그대로(바이트 무변) · 28 은 special «Background» 절로 · 그 밖 프레임은 옛 자리 */
-  const _bgOpaHTML = `<div style="margin-top:var(--ui-space-1_5);" title="배경 전체(색·이미지)의 투명도 — 위 색 칸 % 는 색만">${/* g3#12 — Fill 부품 끝 줄 margin 0(공용) 뒤라 틈 0 → 줄 틈 · A2(지디 261128) 늘 보이는 슬라이더 걷고 표준 숫자 슬롯 · id·dataset.bgOpacity 무변 */ ''}${layoutSlotNumberHTML({ id: 'ss-bgopa-num', label: 'Background opacity', value: bgOpacity, max: 100 })}</div>`;
+  const _bgOpaHTML = `<div style="margin-top:var(--ui-space-1_5);" title="Opacity of the whole background (color and image) — the % in the color field is color only">${/* g3#12 — Fill 부품 끝 줄 margin 0(공용) 뒤라 틈 0 → 줄 틈 · A2(지디 261128) 늘 보이는 슬라이더 걷고 표준 숫자 슬롯 · id·dataset.bgOpacity 무변 */ ''}${layoutSlotNumberHTML({ id: 'ss-bgopa-num', label: 'Background opacity', value: bgOpacity, max: 100 })}</div>`;
   const _bgImgRowsHTML = hasBgImg ? `
         <!-- ★★2026-10-10 (현빈 ③ 「프레임블럭의 배경도 ★면 프레임안에서 ★이미지 위치나 ★크기 조절되게」)
              ★섹션 패널의 sec-bg-size 와 ★★같은 꼴·같은 값»을 쓴다 — ⛔새 이름·새 값 ★금지.
@@ -641,7 +641,7 @@ function _renderAutoPanel(ss) {
   /* #254·#325·#281(지디 판 (가)) — 새 그리드 호스트·칸 Dimensions 끝 = 섹션 📌 꼴(사슬 자리) · 뜻 = frame-grid.js frameGridPinToggle */
   const _fgPinEl = window.isFrameGridHost?.(ss) || (_gridCellPanel && window.isFrameGridHost?.(ss.parentElement));
   /* ⑦(goal ⑦ · DESIGN-⑦ Q2·Q3 · 지디) — 칸 = 못 받는 Position·Size·Template·회전을 «숨김» 대신 흐림 + 까닭(같은 id · 값 손 0 · 막힌 칸은 배선이 안 씀) */
-  const _CELL_WHY = { xy: '칸 자리는 그리드 열·행이 정해요', size: '칸 크기는 열 너비·행 높이로 정해요', rot: '칸은 돌릴 수 없어요 — 그리드가 깨져요', tpl: _CELL_TPL_WHY };
+  const _CELL_WHY = { xy: 'Cell position is set by the grid columns and rows', size: 'Cell size is set by column width and row height', rot: 'Cells can't be rotated — it would break the grid', tpl: _CELL_TPL_WHY };
   const _forCell = (list) => _gridCellPanel ? list : !_cellParts ? list
     : [sec('content', _cellParts.content), ...list.filter((x) => !['position', 'size', 'template', 'effects', 'content'].includes(x.key)), sec('effects', _cellParts.effects)];
   /* 0.9.14.1 — 보이는 자리 = Position 정렬 줄 «자식» · 단추는 Padding 칸 줄과 «패딩 제외» 줄 사이에 숨은 채(Clip content = 절 맨 아래 줄 지킴 · 그 줄이 이것을 누름 · 제 절로 두면 빈 Layout 절 = 게이트 G1 빨) · 슬라이드 칸 = Position 절이 없어(_forCell) Layout 절에 그대로 보임 */
@@ -662,8 +662,8 @@ function _renderAutoPanel(ss) {
         <button type="button" class="prop-type-btn" aria-pressed="false" disabled aria-disabled="true" title="${_BUZZ_KIND_WHY}">Stack</button>
       </div>` : '') : _gm || _gcell ? '' : `   <!-- 9470 — 그리드 호스트·칸은 Free/Stack 고름 없음(칸을 깨는 길 · 옛 Layout 갈래와 같은 가름 · C7c merge) -->
       <div class="prop-type-group" id="ss-layout-mode" role="group" aria-label="Layout mode">${/* A3(지디 261128 · g3#13) — 고르는 줄 = Type 띠 맨 위 · 칩 한 줄(Free | Stack) · 옛 «상태 글 + 반대 이름 단추»(Layout) 걷음 · 누를 수 있는 칩만 옛 id(ss-to-stack-btn · ss-to-free-btn) = 배선·뜻 그대로 */ ''}
-        <button type="button" class="prop-type-btn${isFreeLayout ? ' active' : ''}"${isFreeLayout ? ' aria-pressed="true"' : ' id="ss-to-free-btn" aria-pressed="false"'} title="Freeform — 자식을 자유 자리에 둔다">Freeform</button>
-        <button type="button" class="prop-type-btn${isFreeLayout ? '' : ' active'}"${isFreeLayout ? ' id="ss-to-stack-btn" aria-pressed="false"' : ' aria-pressed="true"'} title="Stack — 자식을 위에서 아래로 쌓는다">Stack</button>
+        <button type="button" class="prop-type-btn${isFreeLayout ? ' active' : ''}"${isFreeLayout ? ' aria-pressed="true"' : ' id="ss-to-free-btn" aria-pressed="false"'} title="Freeform — place children freely">Freeform</button>
+        <button type="button" class="prop-type-btn${isFreeLayout ? '' : ' active'}"${isFreeLayout ? ' id="ss-to-stack-btn" aria-pressed="false"' : ' aria-pressed="true"'} title="Stack — stack children top to bottom">Stack</button>
       </div>`) + (isBanner ? `
       <select class="prop-select" id="ss-banner-preset" style="width:100%;height:28px;background:#1a1a1a;color:#e5e5e5;border:1px solid #333;border-radius:4px;padding:0 8px;font-size:11px;">
         ${bannerOptionsHTML}
@@ -699,7 +699,7 @@ function _renderAutoPanel(ss) {
       <input type="file" id="ss-bg-img-input" accept="image/*" style="display:none">`}
       ${ss.dataset.bgImg ? '' : `<div id="ss-bg-empty-box">
       <div class="prop-row"><span class="prop-label">Checker</span><button class="prop-action-btn ${_bgEmpty ? 'primary' : 'secondary'}" id="ss-bg-img-empty" style="flex:1"
-        title="이미지를 넣기 «전»에 자리만 잡아 둔다. 내보내기엔 무늬가 안 나간다">
+        title="Reserve space before adding an image. The pattern is not exported">
         ${_bgEmpty ? 'Hide checker' : 'Show checker'}</button>${_bgEmpty ? checkerToneEndSlotHTML({ id: 'ss-checker-tone-on', dark: _bgTone === 'dark', title: '이 프레임의 체크 배경만 어둡게 합니다 — 흰 글자가 체커 위에서 보이게. 내보내기에는 체커가 나가지 않습니다.' }) : ''}</div>${/* rpqa g4#4 — 맨 단추 줄 → 위 «이미지» 줄과 같은 «라벨 + 단추» 줄(id·글·배선 무변) · C7 ④(현빈 13121 «프레임·섹션·에셋 같게» · 8910 fill_v1.17) — 옛 «체커 어둡게 켬/끔» 라디오 줄 → 이 줄 끝 톤 엔드슬롯(체크 배경 켰을 때만 · id ss-checker-tone-on·키 checkerTone 그대로) */ ''}</div>`}
       ${_std28 ? '' : _bgImgRowsHTML}</div>
 `, { headTools: fillHeadToolsHTML({ prefix: 'ss-fill', on: fillOn, std: true, offToggle: _std28 }), std: true }),   // 표준 Fill F2 — 칠 없음이면 머리 ＋ 만(이미지·투명도 줄은 그대로 = 슬롯)
@@ -749,7 +749,7 @@ function _renderAutoPanel(ss) {
         </div>`;
       })()}
 `, { headTools: `
-        <button type="button" class="prop-chain-btn" id="ss-tpl-toggle" ${_gridCellPanel ? `disabled aria-disabled="true" title="${_CELL_WHY.tpl}"` : 'title="컴포넌트로 저장 — 펼치기"'} aria-expanded="false">${_TPL_P}</button>`, std: true }),   /* ⑦ Q2 — 칸 = 절은 보이되 펼침 단추 막힘 + 까닭(몸은 접힌 채 · 안 열림) */   // B16 — 표준 Template 절 꼴(_panel-frame blockTemplateSection 과 같은 머리 ＋ · 몸 접힘) · 단추·칸 id 그대로
+        <button type="button" class="prop-chain-btn" id="ss-tpl-toggle" ${_gridCellPanel ? `disabled aria-disabled="true" title="${_CELL_WHY.tpl}"` : 'title="Save as component — expand"'} aria-expanded="false">${_TPL_P}</button>`, std: true }),   /* ⑦ Q2 — 칸 = 절은 보이되 펼침 단추 막힘 + 까닭(몸은 접힌 채 · 안 열림) */   // B16 — 표준 Template 절 꼴(_panel-frame blockTemplateSection 과 같은 머리 ＋ · 몸 접힘) · 단추·칸 id 그대로
     ]),
     panel: 'frame',   // ★366 L(탑 ④ · 표준절 live 58224a7 상태 28) — Alignment(layout) → Dimensions(size) = _section-spec 예외표 frame(옛 lead 와 같은 차례 · 프레임 갈래 다) · ⛔_panel-frame 에서 새 이름 import 0(comp-tab-scope S3 = 핀 64715cd95 틀로 그림)
   });
@@ -1393,7 +1393,7 @@ function _renderAutoPanel(ss) {
   const ssTplTog = document.getElementById('ss-tpl-toggle'), ssTplForm = document.getElementById('ss-tpl-form');
   ssTplTog?.addEventListener('click', () => {
     const open = ssTplForm.hidden; ssTplForm.hidden = !open;
-    ssTplTog.innerHTML = open ? _TPL_M : _TPL_P; ssTplTog.setAttribute('aria-expanded', String(open)); ssTplTog.title = open ? '컴포넌트 저장 접기' : '컴포넌트로 저장 — 펼치기';
+    ssTplTog.innerHTML = open ? _TPL_M : _TPL_P; ssTplTog.setAttribute('aria-expanded', String(open)); ssTplTog.title = open ? 'Collapse save as component' : 'Save as component — expand';
     if (open) document.getElementById('ss-tpl-name')?.focus();
   });
   const ssTplFolderSel = document.getElementById('ss-tpl-folder');

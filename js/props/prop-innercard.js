@@ -51,7 +51,7 @@ export function showInnerCardProperties(block) {
       ${appearanceSectionHTML({ prefix: 'icd', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'icd-radius-number', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: radius, max: 60 }, std366: _f6 })}   <!-- ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 -->`, { ..._fd, headTools: appearanceHeadToolsHTML({ prefix: 'icd' }) }),
       sec('fill', fillSectionHTML({ prefix: 'icd-fill', std: _f6, hiddenWhy: '', hidden: fillHiddenOf(block), on: bg !== 'transparent', colorHtml: colorFieldHTML({ idPrefix: 'icd-bg', hex: bg, alpha: parseAlphaFromColor(bg) }) }),
         { headTools: fillHeadToolsHTML({ prefix: 'icd-fill', std: _f6, on: bg !== 'transparent' }) }),   // 표준 Fill F2 — 없음 = bg 'transparent'(블럭 색 검사가 이미 받는 값)
-      sec('effects', effectRowHTML({ id: 'icd-fx-shadow', label: '그림자', body: `
+      sec('effects', effectRowHTML({ id: 'icd-fx-shadow', label: 'Shadow', body: `
       <div class="prop-align-group">
         <button class="prop-align-btn${shadow === 'none' ? ' active' : ''}" data-sh="none">None</button>
         <button class="prop-align-btn${shadow === 'soft' ? ' active' : ''}" data-sh="soft">Soft</button>

@@ -1178,7 +1178,7 @@ function _onBandKey(e) {
   /* 대조표 ⑸(#47·#48 · 지디 261207) — 고른 머리띠 위 ⌘X·⌘C 가 고른 호스트로 흘러 그리드 통째를 자르거나 담았다(데이터 잃음) → 옛처럼 삼키고 토스트(prop-grid.js:700 · editor.js:2332)
      12795 — Esc 첫 번 = 머리띠 고름만 풂(옛 editor.js:3487 첫 Esc = 범위만) · 그리드 고름 그대로 */
   if ((cut || copy) && axis === 'row') { frameGridCopyRow({ cut, band: _bandSel }); return; }   // #277·#278 — 진짜 ⌘C·⌘X 도 행 클립(합성 사건 길과 같은 함수)
-  if (cut || copy) { window.showToast?.(cut ? '칸 범위 지우기·잘라내기는 아직 안 돼요' : '행·열 복사는 아직 안 돼요 — 칸을 골라 ⌘C 해 주세요'); return; }
+  if (cut || copy) { window.showToast?.(cut ? "Cutting a cell range isn't supported yet" : "Copying rows or columns isn't supported yet — select cells and press ⌘C"); return; }
   if (esc) { _bandSel = null; _refreshHandles(host); if (host.classList.contains('selected')) window.showFrameProperties?.(host); return; }
   const n = (axis === 'col' ? readFrameGrid(host).cols : readFrameGrid(host).rows).length;
   if (n <= 1) { window.showToast?.(axis === 'col' ? "Can't delete the last column" : "Can't delete the last row"); return; }

@@ -4422,7 +4422,7 @@ function deleteSelectedFromCanvas({ isCut = false } = {}) {
       /* 그리드 칸(frame-grid.js) — 칸 하나 ⌫ 가 아래 «프레임 줄째 삭제»로 호스트가 든 .row 통째를 지웠다(P2a H7). 칸은 자리다 ⇒ 무동작(알림) · 행·열 지우기는 그리드 쪽 일 */
       if (!ssHasSelectedChild && !_selOutsideSS && window.isFrameGridCell?.(selSS)) {   // 레드팀 F9 — 호스트 직속 칸만 자리
         consumed = true;
-        window.showToast?.(isCut ? '칸은 잘라낼 수 없어요 — 칸 안 블럭을 고르세요' : '칸은 지울 수 없어요 — 칸 안 블럭을 고르세요');
+        window.showToast?.(isCut ? "Cells can't be cut — select a block inside the cell" : "Cells can't be deleted — select a block inside the cell");
         return consumed;
       }
       if (!ssHasSelectedChild && !_selOutsideSS && selSS.dataset.sldCell === '1') {

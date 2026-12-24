@@ -273,18 +273,18 @@ export function showQuoteProperties(block) {
           ${alignBtn('object-v', 'middle', { label: 'Align middle', title: vOff ? V_STACK_WHY : 'Align middle', active: !vOff && vAlign === 'middle', style: 'min-width: 0; flex: 1 1 0', attrs: { 'data-qv': 'middle', ...vDis } })}
           ${alignBtn('object-v', 'bottom', { label: 'Align bottom',        title: vOff ? V_STACK_WHY : 'Align bottom',        active: !vOff && vAlign === 'bottom', style: 'min-width: 0; flex: 1 1 0', attrs: { 'data-qv': 'bottom', ...vDis } })}` },
       })}
-      <span class="prop-field-label">모양</span>
+      <span class="prop-field-label">Shape</span>
       <div class="prop-row">
         <div class="prop-align-group" id="qt-shape-group">${shapeBtns}</div>
       </div>
       <div class="prop-color-row"><span class="prop-label">부호 색</span>${colorFieldHTML({ idPrefix: 'qt-markcol', hex: _swatchHex(markColor, QUOTE_DEFAULTS.markColor), alpha: parseAlphaFromColor(markColor) })}</div>   <!-- ★현빈 13540 ⑤ — 부호 색 = Fill 슬롯 → Component(Marks) · id qt-markcol·키 markColor·배선 무변 · 자리만 -->
-${layoutSlotNumberHTML({ id: 'qt-marksize-number', label: '부호 크기', value: markSize, min: L.markSize.min, max: L.markSize.max })}
-${layoutSlotNumberHTML({ id: 'qt-markdy-number', label: '부호 위치', value: markDy, min: L.markDy.min, max: L.markDy.max })}
+${layoutSlotNumberHTML({ id: 'qt-marksize-number', label: 'Mark size', value: markSize, min: L.markSize.min, max: L.markSize.max })}
+${layoutSlotNumberHTML({ id: 'qt-markdy-number', label: 'Mark Y', value: markDy, min: L.markDy.min, max: L.markDy.max })}
       ${layoutGapSlotHTML({ id: 'qt-gap-number', value: gap, min: L.gap.min, max: L.gap.max })}   <!-- ★C8 A(13417) — 부호↔글 간격 = Marks(Component) · id·키·배선 무변 · ★표준 Layout L3(현빈 261124 L-4) — 옛 qt-gap-slider 걷음 · 숫자 칸 id·키·범위 무변 -->
       <div class="prop-row">
         <span class="prop-label">부호 켜기</span>
-        ${checkHTML({ id: 'qt-pre-on', label: '앞', checked: preOn, attrs: 'title="앞쪽 부호를 보일지"' })}   <!-- 현빈 261123 «온/오프 = 체크» -->
-        ${checkHTML({ id: 'qt-post-on', label: '뒤', checked: postOn, attrs: 'title="뒤쪽 부호를 보일지"' })}
+        ${checkHTML({ id: 'qt-pre-on', label: 'Show before mark', checked: preOn, attrs: 'title="앞쪽 부호를 보일지"' })}   <!-- 현빈 261123 «온/오프 = 체크» -->
+        ${checkHTML({ id: 'qt-post-on', label: 'Show after mark', checked: postOn, attrs: 'title="뒤쪽 부호를 보일지"' })}
       </div>`, { title: 'Marks', id: 'qt-marks-section' }),
     ],
   });

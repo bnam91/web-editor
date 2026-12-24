@@ -158,7 +158,7 @@ export function showBanner02Properties(block, activeIdxArg) {
       </div>
 
       <div class="prop-color-row">
-        <span class="prop-label">글자색</span>
+        <span class="prop-label">Text color</span>
         ${colorFieldHTML({ idPrefix: 'bn2-line-' + idx + '-col', hex: line.color || '#000000' })}
       </div>
       </div>
@@ -210,10 +210,10 @@ export function showBanner02Properties(block, activeIdxArg) {
     }),
     sections: [
       sec('kind', `
-      <div class="prop-row"><span class="prop-label">변형</span><select class="prop-select" id="bn2-variant">${variantOpts}</select></div>`),
+      <div class="prop-row"><span class="prop-label">Variant</span><select class="prop-select" id="bn2-variant">${variantOpts}</select></div>`),
       sec('content', `${linesHTML}
       <div class="prop-row" style="gap:4px;">
-        <button class="prop-btn" id="bn2-img-upload" style="flex:1;">${d.imgSrc ? '이미지 교체' : '이미지 추가'}</button>
+        <button class="prop-btn" id="bn2-img-upload" style="flex:1;">${d.imgSrc ? '이미지 교체' : 'Choose'}</button>
         ${d.imgSrc ? '<button class="prop-btn prop-btn-danger" id="bn2-img-clear" style="flex:1;">제거</button>' : ''}
       </div>
       <div class="prop-align-group" id="bn2-fit-group" style="display:flex;gap:4px;margin-top:4px;">

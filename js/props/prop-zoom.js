@@ -118,7 +118,7 @@ export function showZoomProperties(block) {
       // 옛 「Shape」 절 → 모양 단추=Type · 크기=Size · 회전=Position · 배경/색=Fill · 이미지=Content
       sec('kind', `
       <div class="prop-row">
-        <span class="prop-label">모양</span>
+        <span class="prop-label">Shape</span>
         <select class="prop-select" id="zm-shape">${[['rect', '사각형'], ['circle', 'Circle'], ['square', '정사각형'], ['a4', 'A4 (세로)']].map(([v, t]) => `<option value="${v}"${st.shape === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
       </div>`),
       sec('content', `
@@ -141,7 +141,7 @@ export function showZoomProperties(block) {
            ⚠️템플릿 리터럴 «안»이라 이 주석에 백틱 금지. -->
       ${positionSectionHTML({ prefix: 'zm', posEl: null, xy: false, rot: { p: 'zm', numberId: 'zm-rot-num', value: st.rot, flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } })}`, { headTools: positionHeadToolsHTML({ prefix: 'zm' }) }),   /* IAL 없음 = 일부러(0.9.13 234 · 탑 워커 fill 측정 ial-C Z0) — 줌은 늘 떠 있다(섹션 직속 · position:absolute · 제 x/y · 제 끌기) · 스티커와 같은 까닭(prop-sticker.js «IAL 없음») */
       /* ★표준 Layout(C3 · 현빈 261124 L-4/7) — 크기 슬라이더 걷음 · 한 칸(크기 = 가로 · 모양이 정비율이라 사슬 없음) · 숫자 칸 id zm-size-num·범위 무변 */
-      sec('size', layoutSizeRowHTML({ prefix: 'zm-size', one: { id: 'zm-size-num', label: '크기', icon: 'px', min: 20, max: 600, value: Math.round(st.w ?? st.size) } })),
+      sec('size', layoutSizeRowHTML({ prefix: 'zm-size', one: { id: 'zm-size-num', label: 'Size', icon: 'px', min: 20, max: 600, value: Math.round(st.w ?? st.size) } })),
       sec('appearance', appearanceSectionHTML({ prefix: 'zm', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'zm' }) }),   // std128 W1(MATRIX ③ Zoom «Appearance 머리») — 머리 눈 = 표준 보류 표식   // A4 Opacity(블럭)
       // 옛 「Text」 절 — 켬/끔·정렬·크기. 글자 색은 Fill 절(글자 꺼짐이면 흐리게)
       sec('typography', `
@@ -238,7 +238,7 @@ ${narrowRow}
       ${effectRowHTML({ id: 'zm-fx-drop', head: '<span class="prop-label prop-label--auto" style="flex:1;">도형 그림자</span>', body: `
       <div class="prop-row">
         <div class="prop-align-group" id="zm-drop-group">
-          <button class="prop-align-btn${st.dropShadow === 'none'   ? ' active' : ''}" data-val="none">없음</button>
+          <button class="prop-align-btn${st.dropShadow === 'none'   ? ' active' : ''}" data-val="none">None</button>
           <button class="prop-align-btn${st.dropShadow === 'soft'   ? ' active' : ''}" data-val="soft">부드럽게</button>
           <button class="prop-align-btn${st.dropShadow === 'strong' ? ' active' : ''}" data-val="strong">강하게</button>
         </div>

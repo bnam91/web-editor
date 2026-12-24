@@ -254,7 +254,7 @@ export function wireBlockTemplate(block) {   // S0-6 T2 — 프레임 Template �
   folder.addEventListener('change', () => { fnew.hidden = folder.value !== '__new__'; });
   tog.addEventListener('click', () => {
     const open = form.hidden; form.hidden = !open;
-    tog.innerHTML = open ? _M8 : _P8; tog.setAttribute('aria-expanded', String(open)); tog.title = open ? 'Template 접기' : 'Expand save as block template';
+    tog.innerHTML = open ? _M8 : _P8; tog.setAttribute('aria-expanded', String(open)); tog.title = open ? 'Collapse save as block template' : 'Expand save as block template';
     if (open) $('blk-tpl-name')?.focus();
   });
   const fillFolders = (pick) => {
