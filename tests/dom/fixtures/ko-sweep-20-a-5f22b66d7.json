@@ -1,0 +1,293 @@
+{
+ "base": "5f22b66d7",
+ "from": "ko-sweep 20행 표 나눔 ⓐ(8910 같은 자리 영어) · intel-f9 261224",
+ "rows": [
+  {
+   "state": "icon-circle-block",
+   "sec": "content",
+   "id": "icb-upload-btn",
+   "text": "이미지 선택",
+   "en": "Choose image"
+  },
+  {
+   "state": "icon-circle-block",
+   "sec": "content",
+   "id": "icb-kid-add-kind",
+   "text": "＋ 블럭 넣기…",
+   "en": "Add block…"
+  },
+  {
+   "state": "icon-circle-block",
+   "sec": "content",
+   "id": "icb-kid-add-kind",
+   "text": "+ 텍스트",
+   "en": "Text"
+  },
+  {
+   "state": "icon-circle-block",
+   "sec": "content",
+   "id": "icb-kid-add-kind",
+   "text": "+ 제목",
+   "en": "Heading"
+  },
+  {
+   "state": "icon-circle-block",
+   "sec": "content",
+   "id": "icb-kid-add-kind",
+   "text": "+ 아이콘",
+   "en": "Icon"
+  },
+  {
+   "state": "icon-block",
+   "sec": "special",
+   "id": "icn-preset-cat",
+   "text": "(앱에서만)",
+   "en": "(Desktop app only)"
+  },
+  {
+   "state": "graph-block",
+   "sec": "special",
+   "id": "grb-shape-select",
+   "text": "기본 막대",
+   "en": "Basic bar"
+  },
+  {
+   "state": "graph-block",
+   "sec": "special",
+   "id": "grb-shape-select",
+   "text": "사람",
+   "en": "Person"
+  },
+  {
+   "state": "graph-block",
+   "sec": "special",
+   "id": "grb-shape-select",
+   "text": "약통",
+   "en": "Pill bottle"
+  },
+  {
+   "state": "graph-block",
+   "sec": "special",
+   "id": "grb-shape-select",
+   "text": "물방울",
+   "en": "Drop"
+  },
+  {
+   "state": "graph-block",
+   "sec": "special",
+   "id": "grb-shape-select",
+   "text": "사용자 SVG",
+   "en": "Custom SVG"
+  },
+  {
+   "state": "divider-block",
+   "sec": "special",
+   "id": "dvd-style",
+   "text": "실선",
+   "en": "Solid"
+  },
+  {
+   "state": "divider-block",
+   "sec": "special",
+   "id": "dvd-style",
+   "text": "파선",
+   "en": "Dashed"
+  },
+  {
+   "state": "divider-block",
+   "sec": "special",
+   "id": "dvd-style",
+   "text": "점선",
+   "en": "Dotted"
+  },
+  {
+   "state": "divider-block",
+   "sec": "special",
+   "id": "dvd-style",
+   "text": "눈금(레일)",
+   "en": "Tick"
+  },
+  {
+   "state": "bridge-block",
+   "sec": "special",
+   "id": "brg-shape",
+   "text": "둥근 물결",
+   "en": "Round wave"
+  },
+  {
+   "state": "bridge-block",
+   "sec": "special",
+   "id": "brg-shape",
+   "text": "뾰족 물결",
+   "en": "Sharp wave"
+  },
+  {
+   "state": "infocard-block",
+   "sec": "kind",
+   "id": "ifc-variant",
+   "text": "스탯",
+   "en": "Stat"
+  },
+  {
+   "state": "infocard-block",
+   "sec": "kind",
+   "id": "ifc-variant",
+   "text": "가격",
+   "en": "Price"
+  },
+  {
+   "state": "infocard-block",
+   "sec": "kind",
+   "id": "ifc-variant",
+   "text": "리뷰",
+   "en": "Review"
+  },
+  {
+   "state": "modal-block",
+   "sec": "content",
+   "id": "mdl-pf-img-btn",
+   "text": "이미지 선택",
+   "en": "Choose image"
+  },
+  {
+   "state": "modal-block",
+   "sec": "fill",
+   "id": "mdl-bg-img-btn",
+   "text": "이미지 선택",
+   "en": "Choose image"
+  },
+  {
+   "state": "banner02-block",
+   "sec": "kind",
+   "id": "bn2-variant",
+   "text": "가로 배너",
+   "en": "Horizontal banner"
+  },
+  {
+   "state": "banner02-block",
+   "sec": "kind",
+   "id": "bn2-variant",
+   "text": "와이드 4:1",
+   "en": "Wide banner 4:1"
+  },
+  {
+   "state": "banner02-block",
+   "sec": "content",
+   "id": "bn2-line-chips",
+   "text": "전체",
+   "en": "All"
+  },
+  {
+   "state": "banner02-block",
+   "sec": "content",
+   "id": "bn2-fit-group",
+   "text": "꽉 채우기",
+   "en": "Fill"
+  },
+  {
+   "state": "banner02-block",
+   "sec": "content",
+   "id": "bn2-fit-group",
+   "text": "원본 비율",
+   "en": "Fit"
+  },
+  {
+   "state": "banner02-block",
+   "sec": "special",
+   "id": "bn2-swap",
+   "text": "↔ 이미지·텍스트 좌우 바꾸기",
+   "en": "Swap sides"
+  },
+  {
+   "state": "mockup-block",
+   "sec": "content",
+   "id": "mkp-capture-btn",
+   "text": "가져오기",
+   "en": "Capture"
+  },
+  {
+   "state": "gradient-block",
+   "sec": "kind",
+   "id": "grad-direction",
+   "text": "↓ 위→아래",
+   "en": "Top to bottom"
+  },
+  {
+   "state": "gradient-block",
+   "sec": "kind",
+   "id": "grad-direction",
+   "text": "↑ 아래→위",
+   "en": "Bottom to top"
+  },
+  {
+   "state": "gradient-block",
+   "sec": "kind",
+   "id": "grad-direction",
+   "text": "→ 좌→우",
+   "en": "Left to right"
+  },
+  {
+   "state": "gradient-block",
+   "sec": "kind",
+   "id": "grad-direction",
+   "text": "← 우→좌",
+   "en": "Right to left"
+  },
+  {
+   "state": "zoom-block",
+   "sec": "kind",
+   "id": "zm-shape",
+   "text": "원",
+   "en": "Circle"
+  },
+  {
+   "state": "zoom-block",
+   "sec": "content",
+   "id": "zm-img-drop",
+   "text": "이미지 드래그앤드롭",
+   "en": "Drop image here"
+  },
+  {
+   "state": "zoom-block",
+   "sec": "content",
+   "id": "zm-img-drop",
+   "text": "또는 클릭해서 선택",
+   "en": "or click to choose"
+  },
+  {
+   "state": "zoom-block",
+   "sec": "content",
+   "id": "zm-img-btn",
+   "text": "이미지 선택...",
+   "en": "Choose image"
+  },
+  {
+   "state": "cert-block",
+   "sec": "kind",
+   "id": "crt-mode",
+   "text": "스택(겹침)",
+   "en": "Stack"
+  },
+  {
+   "state": "cert-block",
+   "sec": "kind",
+   "id": "crt-mode",
+   "text": "격자(A4 칸)",
+   "en": "Grid"
+  },
+  {
+   "state": "slide-block",
+   "sec": "content",
+   "id": "sld-add-cell",
+   "text": "+ 프레임 추가하기 (3/12)",
+   "en": "Add (3/12) / Add cell (3/12)"
+  },
+  {
+   "state": "section",
+   "sec": "fill",
+   "id": "sec-bg-img-btn",
+   "text": "이미지 선택",
+   "en": "Choose image"
+  }
+ ]
+}
