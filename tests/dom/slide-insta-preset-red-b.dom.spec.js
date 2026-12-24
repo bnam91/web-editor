@@ -25,6 +25,7 @@
  * P16 (지디 판 ⓒ) 슬라이드 고름 = 우측 패널 «Instagram» 절 Liked·Saved 표준 체크 · 켬 = 하트 색(--ui-ig-like)·저장 채움 · 끔 = 옛 꼴 · 저장→다시 열기
  * P17 (지디 판 · 대조표 결함) 캡션 글 진짜 누름으로 편집 들어감(8 손 안) · 글 침(새 줄) = 카드 높이 따라감 ±1 · 넘침 0
  * P18a~P18c (지디 원문 261224 · 공용 L10a·L10b 이름 맞춤) 인스타 + Left + Exclude 켬 = 첫 카드 +32(다시 열기·끝까지 밀면 마지막 카드 섹션 오른끝·PNG +32) · 지킴: 인스타 아닌 켬 0 · Exclude 끔 32
+ * P19a~P19d (지디 원문 261224 재현 · Saved 아이콘 옮겨감) Saved·Liked × 슬라이드·칸 패널 켬→끔 = 아이콘 넷 자리 무변 · 카드 무변 · 그 아이콘 꼴만 · undo 한 번 · 다시 열기 · 끔 = 처음 · PNG 제자리
  * P7K 지킴 — 프리셋 안 넣은 칸 = freeform: 갈래 ㉮ 인스타 아닌 프리셋 있으면 그것 넣은 칸 · ㉯ 늘 = 인스타 넣은 뒤 앞·뒤 보통 슬라이드 칸 (갈래는 #insta P7K 줄에)
  * I3 칸마다(프레임 안): 계정머리 글(에셋 위) · 에셋(그림) · 새 그리드 로우(에셋 아래 · 칸 3 이상 = 하트·저장·특수기능 버튼) · 하트·저장 아이콘 이름
  * I4 넘김 = 슬라이드 블럭 GIF(탑-b 답 261223 · 지디 판 ② 조임): 프리셋 넣으면 효과 = slide-swipe · 보통 슬라이드 블럭이 이미 받는 효과 · GIF 판 = 칸 찍기(slidePrepare)가 칸마다 그림 · 그 판(slidePlan draw t 0→1)이 칸 1→2→3 게시물을 차례로 담음
@@ -890,6 +891,106 @@ for (const [name, insta, ex, want] of [['P18b [지킴] 인스타 아닌 Left car
     const g1 = await secCards(page, id);
     console.log(`#insta ${name.slice(0, 4)}`, JSON.stringify({ g0: g0.cards[0], g1: g1.cards[0] }));
     expect({ now: Math.abs(g0.cards[0].l - want) <= 1, reopen: Math.abs(g1.cards[0].l - want) <= 1 }, `★첫 카드 ${g0.cards[0].l} → ${g1.cards[0].l} ≠ ${want}`).toEqual({ now: true, reopen: true });
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}
+
+/* P19a~P19d 지디 원문(261224 재현 · 9503 = 503d81eb0 · Left carousel 인스타 슬라이드) «슬라이드 패널 Saved 켜기 → 카드 칸 자리(32/484/936 · 420×599) 그대로인데 카드 안 저장(책갈피) 아이콘이 오른끝(카드 안 x≈384)에서 x≈255 로 옮겨감 · 다시 끄면 안 돌아옴 · ⌘Z 두 번에야 384 · 안 건드린 슬라이드는 오른끝 그대로»
+ *   Saved·Liked × 슬라이드 패널·칸 패널 — 켬 → 카드마다 아이콘 넷(하트·말풍선·보내기·저장) 자리 = 켜기 전(±1) · 카드 칸 자리·크기 무변 · 켬 = 그 아이콘 꼴(이름·색)만 바뀜
+ *   undo 한 번 = 켜기 전(자리·꼴) · redo = 켠 꼴 · 저장→다시 열기 같음 · 끔 = 처음(자리·꼴) · 켠 꼴 PNG 한 장 = 그 아이콘 제자리에 칠(흰 아님)
+ *   ⌘ 키 대신 window.undo/redo(실 ⌘ 0 규칙 · I5 와 같은 길) */
+const igGeo = (page, id) => page.evaluate((id) => {
+  const b = document.getElementById(id), k = b.getBoundingClientRect().width / b.offsetWidth, R = (e) => e.getBoundingClientRect(), r1 = (v) => Math.round(v * 10) / 10;
+  return [...b.querySelectorAll(':scope > .sld-track > .sld-cell')].map((c) => {
+    const cr = R(c);
+    const icons = [...c.querySelectorAll('[data-icon-name]')].filter((e) => e.getClientRects().length).map((e) => { const r = R(e); return { n: e.getAttribute('data-icon-name'), col: getComputedStyle(e).color, x: r1((r.left - cr.left) / k), y: r1((r.top - cr.top) / k), w: r1(r.width / k) }; });
+    return { x: c.offsetLeft, y: c.offsetTop, w: c.offsetWidth, h: c.offsetHeight, icons };
+  });
+}, id);
+const KIND_RE = { liked: /^(liked|좋아요)$/i, saved: /^(saved|저장됨)$/i }, ICON_RE = { liked: /favorite|heart/i, saved: /bookmark/i };
+const posOf = (G) => G.map((c) => ({ x: c.x, y: c.y, w: c.w, h: c.h, icons: c.icons.map((i) => [i.x, i.y]) }));
+const lookOf = (G) => G.map((c) => c.icons.map((i) => [i.n, i.col]));
+const posNear = (A, B) => A.length === B.length && A.every((c, i) => { const d = B[i]; return c.x === d.x && c.y === d.y && c.w === d.w && c.h === d.h && c.icons.length === d.icons.length && c.icons.every(([x, y], j) => Math.abs(x - d.icons[j][0]) <= 1 && Math.abs(y - d.icons[j][1]) <= 1); });
+async function pickCell0(page, id) {
+  await selectSlide(page, id);
+  const box = await page.locator(`#${id} > .sld-track > .sld-cell`).first().boundingBox();
+  await page.mouse.dblclick(box.x + box.width / 2, box.y + box.height / 2); await raf2(page);   // 펼침
+  for (const [fx, fy] of [[0.5, 0.995], [0.995, 0.5], [0.005, 0.5], [0.5, 0.005]]) {   // 칸 빈 가장자리 = 칸 고름(자식 안 누름)
+    if (await page.evaluate((id) => !!document.getElementById(id).querySelector(':scope > .sld-track > .sld-cell.selected'), id)) return true;
+    const b2 = await page.locator(`#${id} > .sld-track > .sld-cell`).first().boundingBox();
+    await page.mouse.click(b2.x + b2.width * fx, b2.y + b2.height * fy); await raf2(page);
+  }
+  return page.evaluate((id) => !!document.getElementById(id).querySelector(':scope > .sld-track > .sld-cell.selected'), id);
+}
+async function igToggle(page, id, via, kind) {
+  if (via === 'slide') { await selectSlide(page, id); return igFind(page, id, 'slide', kind); }
+  const sel = await pickCell0(page, id);   // 칸 패널 = 먼저 칸 고름 · 거기 체크 없으면 그 아이콘 고름(P14·I5 와 같은 길)
+  const a = sel ? await igFind(page, id, 'cell', kind) : null; if (a) return a;
+  const p = await pickIcon(page, id, ICON_RE[kind].source); if (!(p.found && p.picked)) return null;
+  const b = await igFind(page, id, 'icon', kind); return b && { ...b, cellSel: sel };
+}
+async function igFind(page, id, path, kind) {
+  for (const t of ['design', 'component']) {
+    const tab = page.locator(`#panel-right .prop-panel-tabs [data-rp-tab="${t}"]`); if (await tab.count()) { await tab.click(); await raf2(page); }
+    const hit = await page.evaluate((src) => {
+      const re = new RegExp(src, 'i'), vis = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
+      document.querySelectorAll('[data-ig19]').forEach((e) => e.removeAttribute('data-ig19'));
+      for (const i of document.querySelectorAll('#panel-right input[type="checkbox"]')) {
+        const lab = i.closest('label') || (i.id && document.querySelector(`label[for="${i.id}"]`)), txt = ((lab?.textContent || i.closest('.prop-row')?.textContent || i.getAttribute('aria-label') || '')).trim();
+        if (re.test(txt)) { const h = lab && vis(lab) ? lab : i; if (!vis(h)) continue; h.dataset.ig19 = '1'; return { txt, on: i.checked }; }
+      }
+      return null;
+    }, KIND_RE[kind].source);
+    if (hit) { await page.click('[data-ig19="1"]'); await raf2(page); await settle(page, id); return { path, tab: t, ...hit }; }
+  }
+  return null;
+}
+for (const [tag, via, kind] of [['P19a', 'slide', 'saved'], ['P19b', 'slide', 'liked'], ['P19c', 'cell', 'saved'], ['P19d', 'cell', 'liked']]) {
+  test(`${tag} ${via === 'slide' ? '슬라이드' : '칸'} 패널 ${kind === 'saved' ? 'Saved' : 'Liked'} 켬→끔 = 카드마다 아이콘 넷 자리 무변(±1) · 카드 자리·크기 무변 · 켬 = 그 아이콘 꼴만 · undo 한 번 = 켜기 전 · 다시 열기 같음 · 끔 = 처음 · PNG 제자리`, async ({ page }) => {
+    const errs = await scene(page);
+    const { id } = await makeInsta(page); await raf2(page); await settle(page, id);
+    expect(await pickCarousel(page, id, 'left'), '[전제] Left carousel').toBe(true);
+    await page.evaluate(() => window.deselectAll?.()); await raf2(page); await settle(page, id);
+    const G0 = await igGeo(page, id);
+    expect(G0.every((c) => c.icons.length >= 4), `[전제] 카드마다 아이콘 넷 ${JSON.stringify(G0.map((c) => c.icons.map((i) => i.n)))}`).toBe(true);
+    const t1 = await igToggle(page, id, via, kind);
+    expect(t1, `[전제] ${via} 패널 ${kind} 체크`).not.toBeNull();
+    await page.evaluate(() => window.deselectAll?.()); await raf2(page); await settle(page, id);
+    const G1 = await igGeo(page, id);
+    /* PNG 한 장(켠 꼴) — 첫 카드 그 아이콘 «켜기 전 제자리» 가운데 = 칠(흰 아님) */
+    const at = G0[0].icons.find((i) => ICON_RE[kind].test(i.n));
+    const png = await page.evaluate(async ({ id, at }) => {
+      const b = document.getElementById(id), sec = b.closest('.section-block'), R = (e) => e.getBoundingClientRect(), c = b.querySelector(':scope > .sld-track > .sld-cell'), k = R(b).width / b.offsetWidth;
+      if (!at) return null;
+      const cr = R(c), sr = R(sec), cx = (cr.left + (at.x + at.w / 2) * k - sr.left) / sr.width, cy = (cr.top + (at.y + at.w / 2) * k - sr.top) / sr.height;
+      const url = await window.exportSection(sec, 'png', 860, { returnDataUrl: true });
+      const img = new Image(); await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = typeof url === 'string' ? url : url?.dataUrl; });
+      const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; const x = cv.getContext('2d'); x.drawImage(img, 0, 0);
+      const px = Math.round(cx * img.width), py = Math.round(cy * img.height), d = x.getImageData(px - 3, py - 3, 7, 7).data;
+      let dark = 255; for (let i = 0; i < d.length; i += 4) dark = Math.min(dark, Math.round((d[i] + d[i + 1] + d[i + 2]) / 3));
+      return { px, py, dark };
+    }, { id, at });
+    await page.evaluate(() => window.undo()); await raf2(page); await settle(page, id);
+    const Gu = await igGeo(page, id);
+    await page.evaluate(() => window.redo()); await raf2(page); await settle(page, id);
+    const Gr = await igGeo(page, id);
+    await reopenIns(page, id);
+    const G2 = await igGeo(page, id);
+    const t2 = await igToggle(page, id, via, kind);
+    await page.evaluate(() => window.deselectAll?.()); await raf2(page); await settle(page, id);
+    const G3 = await igGeo(page, id);
+    const L0 = lookOf(G0), L1 = lookOf(G1);
+    const onlyTgt = L1.every((card, ci) => card.every((ic, j) => ICON_RE[kind].test(L0[ci][j]?.[0] || '') ? true : JSON.stringify(ic) === JSON.stringify(L0[ci][j])));
+    const tgtChanged = L1.some((card, ci) => card.some((ic, j) => ICON_RE[kind].test(L0[ci][j]?.[0] || '') && JSON.stringify(ic) !== JSON.stringify(L0[ci][j])));
+    console.log(`#insta ${tag}`, JSON.stringify({ t1, t2, png, G0: posOf(G0)[0], G1: posOf(G1)[0], Gu: posOf(Gu)[0], G3: posOf(G3)[0], L0: L0[0], L1: L1[0], L3: lookOf(G3)[0] }));
+    expect({
+      onPos: posNear(posOf(G1), posOf(G0)), onLook: tgtChanged && onlyTgt,
+      undo1: posNear(posOf(Gu), posOf(G0)) && JSON.stringify(lookOf(Gu)) === JSON.stringify(L0),
+      redo: posNear(posOf(Gr), posOf(G1)) && JSON.stringify(lookOf(Gr)) === JSON.stringify(L1),
+      reopen: posNear(posOf(G2), posOf(G1)) && JSON.stringify(lookOf(G2)) === JSON.stringify(L1),
+      off: !!t2 && posNear(posOf(G3), posOf(G0)) && JSON.stringify(lookOf(G3)) === JSON.stringify(L0),
+      png: !!png && png.dark < 128,
+    }, `★${tag} ${JSON.stringify({ G0: posOf(G0), G1: posOf(G1), Gu: posOf(Gu), G3: posOf(G3), png })}`).toEqual({ onPos: true, onLook: true, undo1: true, redo: true, reopen: true, off: true, png: true });
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }
