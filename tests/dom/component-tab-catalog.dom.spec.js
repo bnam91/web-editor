@@ -26,10 +26,11 @@ const ST = {
   '46': ['addRadialBlock()', 'radial-block', ''], '47': ['addBanner02Block()', 'banner02-block', ''],
   '55': ['addDuoBlock()', 'grid-block', ''], '69m': ['addVectorBlock()', 'vector-block', 'b.dataset.svg=SVG2'],
   '70': ['SEC', 'section-block', ''], '71': ['SEC', 'section-block', ''], '74': ['YT', 'section-block', ''],
-  'ng': ['addFrameGrid()', 'frame-block', ''], '10': ['addIconTextBlock()', 'icon-text-block', ''],
+  'ng': ['NG', 'frame-block', ''], '10': ['addIconTextBlock()', 'icon-text-block', ''],
   '11': ["addSpeechBubbleBlock('left')", 'text-block', ''], '42': ['addSlideBlock()', 'slide-block', ''],
 };
 
+const KID = "window.addGridChild(b,'body')";
 /* ⓐ 옮길 몫(셋째 바퀴 29 줄 · 줄마다 첫 id · 82 = ng 와 같은 패널이라 ng 로) */
 const MOVE = [
   ['17', 'asset-fill-kind'], ['18', 'asset-fill-kind'], ['18', 'asset-img-sw'], ['14', 'asset-fill-kind'], ['15', 'asset-fill-kind'],
@@ -38,12 +39,12 @@ const MOVE = [
   ['43', 'cmp-imgbg-color'],
   ['37', 'grd-flatten-cols'],
   /* 짓기 손 셀렉터 목록(261224 · 기존 id) — 라벨 단언 짝을 id 로도 */
-  ['29', 'grd-child-gap-number'], ['37', 'grd-child-gap-number'], ['55', 'grd-child-gap-number'],
-  ['55', 'grd-flatten-cols'], ['55', 'grd-nest-valign-group'],
-  ['29', 'grd-img-clip-toggle'], ['37', 'grd-img-clip-toggle'], ['55', 'grd-img-clip-toggle'],
+  ['29', 'grd-child-gap-number', KID], ['37', 'grd-child-gap-number', KID], ['55', 'grd-child-gap-number', KID],
+  ['55', 'grd-flatten-cols', KID], ['55', 'grd-nest-valign-group', KID],
+  ['29', 'grd-img-clip-toggle', KID], ['37', 'grd-img-clip-toggle', KID], ['55', 'grd-img-clip-toggle', KID],
   ['69m', 'vb-g0-hex'], ['22', 'shape-fx-redact'], ['25', 'shape-fx-redact'],
   ['18', 'asset-img-alpha'], ['15', 'asset-img-fill-color-chips'], ['16', 'asset-img-fill-color-chips'],
-  ['46', 'rdl-dotcolor'], ['46', 'rdl-center-color'],
+  ['46', 'rdl-dotcolor', "b.dataset.marker='dot'"], ['46', 'rdl-center-color'],
   ['ng', 'ss-grid'],
   ['46', 'rdl-radius'], ['46', 'rdl-start'], ['46', 'rdl-cellfill'], ['46', 'rdl-center-bg'], ['46', 'rdl-labelcolor'],
   ['31', 'cvb-grid'],
@@ -79,6 +80,7 @@ const COND = [
   ['31', "b.dataset.iconMode='true'", '#cvb-icon-size-number'],
   ['21', '', '#icn-ms-fill-group'],
   ['38', "b.dataset.variant='icon'", '[id^="mdl-ic"]'],
+  ['71', 'b.dataset.bgImg=PNG', '#sec-bg-size'],
   ['30', "const tr=b.querySelector('tbody tr');tr.dataset.rowImg='true';tr.dataset.imgH='80'", '#tbl-img-h-num-0'],
   ['19', '', '#asset-bg-hex'],
 ];
@@ -102,14 +104,15 @@ async function openAndLocate(page, nn, cond, sels, labels = []) {
     const raf = () => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
     window.deselectAll?.();
     const before = new Set(document.querySelectorAll('.' + cls));
-    if (add === 'SEC') window.addSection(); else if (add === 'YT') window.addYoutubeThumbSection(); else { window.addSection(); (0, eval)(add); }
     let b = null;
+    if (add === 'NG') { window.addSection(); const sc = [...document.querySelectorAll('#canvas .section-block')].pop(); window.selectSection(sc); b = window.addFrameGrid(); }
+    else if (add === 'SEC') window.addSection(); else if (add === 'YT') window.addYoutubeThumbSection(); else { window.addSection(); (0, eval)(add); }
     for (let k = 0; k < 200 && !b; k++) { b = [...document.querySelectorAll('.' + cls)].filter((e) => !before.has(e)).pop(); if (!b) await new Promise((r) => setTimeout(r, 50)); }
     if (!b) return { err: 'no block ' + cls };
     for (const c of conds) if (c) new Function('b', 'PNG', 'SVG2', c)(b, PNG, SVG2);
     await raf();
     window.deselectAll?.();
-    if (cls === 'section-block') window.selectSection(b); else window.openPanelForBlock(b);
+    if (cls === 'section-block') window.selectSection(b); else if (add === 'NG') { b.classList.add('selected'); window._activeFrame = b; window.showFrameProperties(b); } else window.openPanelForBlock(b);
     await raf(); await raf();
     const tabOf = (c) => { const key = c.dataset.sec, t = c.querySelector(':scope > .prop-sec-head .prop-sec-title-text')?.textContent.trim();
       return key === 'content' || key === 'kind' || (key === 'special' && t !== 'GIF' && t !== 'Layout Guide') ? 'component' : 'design'; };
@@ -126,16 +129,18 @@ async function openAndLocate(page, nn, cond, sels, labels = []) {
       const hit = secs.filter((c) => [...c.querySelectorAll('.prop-label, .prop-field-label, label, .prop-sec-title-text')].some((l) => R.test(l.textContent)));
       return hit.map(tabOf); });
     const diag = [...document.querySelectorAll('#panel-right [id]')].map((e) => e.id).filter((i) => /grid|ss-/.test(i)).slice(0, 12);
-    return { loc, lab, diag, blk: b.className.slice(0, 60) };
+    const pageOpen = !!document.querySelector('#panel-right #page-grid-on');
+    return { loc, lab, diag, blk: b.className.slice(0, 60), pageOpen };
   }, { add, cls, conds: [base, cond], sels, labels: labels.map((r) => [r.source, r.flags]), PNG, SVG2 });
 }
 
 test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
-  for (const [nn, id] of MOVE) {
+  for (const [nn, id, cond = ''] of MOVE) {
     test(`ⓐⓑ ${nn} #${id} — Component 탭 안 · Design 0 · 표준 부품 꼴`, async ({ page }) => {
       await boot(page, true);
-      const r = await openAndLocate(page, nn, '', [`[id^="${id}"]`]);
+      const r = await openAndLocate(page, nn, cond, [`[id^="${id}"]`]);
       expect(r.err, '상태 세움').toBeUndefined();
+      expect(r.pageOpen, `[무효 아님] 고른 블럭(${r.blk}) 패널 = page 패널 아님`).toBe(false);
       const L = r.loc[0];
       expect(L.where.length, `★${id} 칸 있음 · 블럭 ${r.blk} · 패널 id ${r.diag}`).toBeGreaterThan(0);
       expect(L.where.includes('component'), `★${id} — Component 탭 절 안`).toBe(true);
@@ -164,9 +169,10 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
     });
   }
   for (const [nn, what, re] of LABEL) {
+    const cond = ['29', '37', '55'].includes(nn) ? KID : '';
     test(`ⓐ ${nn} ${what} — 라벨 글로 Component 탭 안`, async ({ page }) => {
       await boot(page, true);
-      const r = await openAndLocate(page, nn, '', [], [re]);
+      const r = await openAndLocate(page, nn, cond, [], [re]);
       expect(r.err, '상태 세움').toBeUndefined();
       expect(r.lab[0].includes('component'), `★${nn} ${what} — 라벨 ${re} 이 Component 절 안`).toBe(true);
     });
@@ -235,8 +241,8 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
       const r = await openAndLocate(page, nn, cond, [sel]);
       if (r.err || !r.loc[0].where.some((w) => w === 'component' || w === 'design')) lost.push(nn + ' ' + sel);
     }
-    for (const [nn, id] of MOVE) {
-      const r = await openAndLocate(page, nn, '', [`[id^="${id}"]`]);
+    for (const [nn, id, cond = ''] of MOVE) {
+      const r = await openAndLocate(page, nn, cond, [`[id^="${id}"]`]);
       if (r.err || !r.loc[0].where.some((w) => w === 'component' || w === 'design')) lost.push(nn + ' #' + id);
     }
     expect(lost, '★어디에도 없는 칸').toEqual([]);
