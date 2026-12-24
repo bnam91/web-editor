@@ -59,7 +59,7 @@ const GRAPH7 = [['', 'grb-bar-hex'], ['', 'grb-grid-hex'], ["b.dataset.chartType
  * 라벨 글 맞춤 근거(261224 · 단언 지움 0): 22·25 = id shape-fx-redact 초 · 라벨 «Obscure»(prop-shape.js:177) · 29·37·55 자식 간격 = id grd-child-gap-number 초 · 라벨 «블럭 간격»(prop-grid.js:2911) · 55 Flatten = 단추 글 «Flatten columns»(prop-grid.js:2825) · 그림 자르기 = «Clip content»(prop-grid.js:2023 · 그림 줄 고름 상태) · 32 모양 칠 = grb-track-hex 초 · «트랙 색»(모양 꼴 상태) */
 const LABEL = [
   ['25', 'effects 가림막', /가림막|블러로 가리기|Redact|Blur cover|Obscure/i], ['22', 'effects 가림막', /가림막|블러로 가리기|Redact|Blur cover|Obscure/i],
-  ['69m', 'fill 색 무리별', /색 ?2|Color 2|색 무리/i],
+  ['69m', 'fill 색 무리별', /색 ?2|Color 2|색 무리|^%$/],   /* id vb-g1-color 초 · 라벨 실측 = 색 줄마다 «%»(Component Fill) */
   ['29', 'layout 자식 간격', /자식 간격|Child gap|블럭 간격/i], ['29', 'appearance 그림 자르기', /그림 자르기|Image clip|Clip/i],
   ['47', 'typography 줄 라벨', /줄 라벨|Row label|Line label/i],
   /* 현빈 18961 범위 밖 — 37·55 단언 걷음(지디 허락 · 이번만) */
@@ -232,8 +232,8 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
         const raf = () => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
         const i = document.querySelector('#panel-right #grd-cols-number'); if (!i) return -1;
         i.value = '2'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); await raf();
-        const b = document.querySelector('#canvas .grid-block.selected') || [...document.querySelectorAll('#canvas .grid-block')].pop();
-        window.openPanelForBlock(b); await raf();
+        const b = [...document.querySelectorAll('#canvas .grid-block')].pop();
+        window.deselectAll?.(); window.showGridProperties(b); await raf(); await raf();   /* 열 바꾼 뒤 패널 새로 엶(옛 패널 재지 않게) */
         return window.getGridModel(b).cols.length;
       });
       expect(cols, `[상태] ${nn} 2열 세움`).toBe(2);
@@ -259,11 +259,12 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
       const raf = () => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
       let b = [...document.querySelectorAll('#canvas .grid-block')].pop();
       const i = document.querySelector('#panel-right #grd-cols-number');   /* 1열로 세움(기본 2열) — 피커 열 칸 진짜 바꿈 */
-      if (i && window.getGridModel(b).cols.length !== 1) { i.value = '1'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); await raf(); window.openPanelForBlock(b); await raf(); }
+      if (i && window.getGridModel(b).cols.length !== 1) { i.value = '1'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); await raf(); b = [...document.querySelectorAll('#canvas .grid-block')].pop(); window.deselectAll?.(); window.showGridProperties(b); await raf(); await raf(); }
       const e = document.querySelector('#panel-right [id^="grd-col-gap-number"]'), row = e && (e.closest('.prop-row, [data-slot]') || e);
       const dim = !!row && (row.matches('[aria-disabled="true"], [data-dim], .is-dim, .prop-dim, .ui-dim, [data-disabled]') || !!row.querySelector('input:disabled, [aria-disabled="true"]'));
       const why = row ? (row.getAttribute('title') || row.querySelector('[title]')?.getAttribute('title') || row.getAttribute('data-why') || '') : '';
-      return { cols: window.getGridModel(b).cols.length, has: !!e, vis: !!row && row.getClientRects().length > 0, dim, why };
+      const ids = [...document.querySelectorAll('#panel-right .prop-section[data-sec="layout"] [id]')].map((x) => x.id).join(',');
+      return { ids, cols: window.getGridModel(b).cols.length, has: !!e, vis: !!row && row.getClientRects().length > 0, dim, why };
     });
     expect(g.cols, '[상태] 1열').toBe(1);
     expect([g.has, g.vis, g.dim, g.why.length > 0], `★29 1열 열 간격 — 있음·보임·흐림·까닭 ${JSON.stringify(g)}`).toEqual([true, true, true, true]);
