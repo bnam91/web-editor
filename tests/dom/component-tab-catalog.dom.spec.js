@@ -31,8 +31,8 @@ const ST = {
 };
 
 const KID = "window.addGridChild(b,'body')";
-/* 그림 자식(1×1 칸 줄) 넣고 그 줄 주소로 패널 엶 — img-clip 은 줄 고름 때만 그려짐(prop-grid.js _grdImageClipSectionHtml) */
-const IMGKID = "window.addGridChild(b,'image');window.__addr=null;const m=window.getGridModel(b);for(let r=0;r<m.cells.length&&!window.__addr;r++)for(let c=0;c<m.cells[r].length&&!window.__addr;c++){const L=m.cells[r][c].lines||[];const li=L.findIndex((x)=>x&&x.type==='image');if(li>=0)window.__addr={r,c,li};}if(window.__addr)window.updateGridBlock(b.id,{patchCell:{r:window.__addr.r,c:window.__addr.c,lineIndex:window.__addr.li,imgSrc:PNG}});";
+/* 그림 줄(칸 0,0 줄 0 = type image · imgSrc 1×1) 넣고 그 줄 주소로 패널 엶 — img-clip 은 고른 줄이 image 일 때만(prop-grid.js:1866 _grdIsImgHit · :1999) */
+const IMGKID = "const res=window.updateGridBlock(b.id,{patchCell:{r:0,c:0,lineIndex:0,type:'image',imgSrc:PNG}});window.__addr={r:0,c:0,li:0};window.__patch=res&&res.ok";
 /* ⓐ 옮길 몫(셋째 바퀴 29 줄 · 줄마다 첫 id · 82 = ng 와 같은 패널이라 ng 로) */
 const MOVE = [
   ['17', 'asset-fill-kind'], ['18', 'asset-fill-kind'], ['18', 'asset-img-sw'], ['14', 'asset-fill-kind'], ['15', 'asset-fill-kind'],
@@ -105,7 +105,7 @@ async function openAndLocate(page, nn, cond, sels, labels = []) {
     window.deselectAll?.();
     const before = new Set(document.querySelectorAll('.' + cls));
     let b = null;
-    if (add === 'NG') { window.addSection(); const sc = [...document.querySelectorAll('#canvas .section-block')].pop(); window.selectSection(sc); b = window.addFrameGrid(); }
+    if (add === 'NG') { window.addSection(); const sc = [...document.querySelectorAll('#canvas .section-block')].pop(); window.selectSection(sc); const g0 = new Set(document.querySelectorAll('.frame-block[data-layout="grid"]')); sc.classList.add('selected'); b = window.addFrameGrid() || [...document.querySelectorAll('.frame-block[data-layout="grid"]')].find((e) => !g0.has(e)) || null; if (!b) return { err: 'ng 없음(addFrameGrid 반환·DOM 둘 다 0)' }; }
     else if (add === 'SEC') window.addSection(); else if (add === 'YT') window.addYoutubeThumbSection(); else { window.addSection(); (0, eval)(add); }
     for (let k = 0; k < 200 && !b; k++) { b = [...document.querySelectorAll('.' + cls)].filter((e) => !before.has(e)).pop(); if (!b) await new Promise((r) => setTimeout(r, 50)); }
     if (!b) return { err: 'no block ' + cls };
@@ -246,10 +246,11 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
         const b = document.querySelector('#canvas .grid-block.selected') || [...document.querySelectorAll('#canvas .grid-block')].pop();
         window.deselectAll?.(); window.openPanelForBlock(b);
         await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
-        return document.querySelector('#panel-right .panel-body').innerHTML;
+        /* 거름: 매번 달라지는 것 — 5자리 넘는 숫자(만든 id·시각) · data-*(seed|time|ts|nonce|uid|rand) 값 */
+        return document.querySelector('#panel-right .panel-body').innerHTML.replace(/\d{5,}/g, '#').replace(/ data-[a-z-]*(seed|time|ts|nonce|uid|rand)[a-z-]*="[^"]*"/g, '');
       }, chart);
       const on = await snap(true), off = await snap(false), on2 = await snap(true);
-      expect(on2, `[전제] 켬 두 번 같음(${nn})`).toBe(on);
+      expect(on2, `[자 빨 · 듀오 판정 0] 켬 두 번(거른 뒤) 같음 = 자가 섬(${nn})`).toBe(on);
       expect(on, `★${nn} chart 켬 = 끔(범위 밖 · 다리 0)`).toBe(off);
     });
   }
