@@ -20,7 +20,7 @@ const gridSec = {
 };
 const gridExc = {
   position: { dim: ROT, notes: [ROT_NOTE] },
-  layout: { dim: { 'dimensions:0-1': '높이는 내용이 정해요(Hug)', 'clip-content:0-0': NO }, dimIfMissing: GAP_MISS, comp: ['#grd-child-gap-number', '#grd-flatten-cols', '#grd-nest-valign-group'], notes: ['판정 3 (가) 반영 중 · 시험 전 · grd-col-gap → gap:0-0 · grd-row-gap → gap:0-1 · 1열/1행 = 앱이 칸 안 그림 → dimIfMissing · Component 탭 2단계(지디 261224) 블럭 간격·피커째 Flatten·중첩 열 세로 정렬 = Component(comp · moveComp)'] },
+  layout: { dim: { 'dimensions:0-1': '높이는 내용이 정해요(Hug)', 'clip-content:0-0': NO }, dimIfMissing: GAP_MISS, place: { after: 'indiv-pad', nodes: ['#{p}-grid-picker', '#{p}-col-ratio'] }, comp: ['#grd-child-gap-number', '#grd-flatten-cols', '#grd-nest-valign-group'], notes: ['판정 3 (가) 반영 중 · 시험 전 · grd-col-gap → gap:0-0 · grd-row-gap → gap:0-1 · 1열/1행 = 앱이 칸 안 그림 → dimIfMissing · Component 탭 2단계(지디 261224) 블럭 간격·피커째 Flatten·중첩 열 세로 정렬 = Component(comp · moveComp)'] },
   appearance: { comp: ['#grd-img-clip-toggle'] },
   fill: { dim: { 'cvar:0-0': NO } },
   stroke: { notes: [SIDES_NOTE] },
@@ -44,7 +44,7 @@ export default {
       },
       exc: {
         position: { dim: { ...ROT, 'position:0-0': '떠 있을 때만 써요', 'position:0-1': '떠 있을 때만 써요' }, notes: [ROT_NOTE] },
-        layout: { dim: { 'dimensions:0-0': '너비 모드와 함께 써요 — 높이 칸 없음', 'dimensions:0-1': '높이는 내용이 정해요(Hug)', 'indiv-pad:0-0': '위아래 여백만 있어요', 'clip-content:0-0': NO }, dimIfMissing: GAP_MISS, comp: ['#grd-child-gap-number', '#grd-flatten-cols', '#grd-nest-valign-group'], notes: ['판정 3 (가) 반영 중 · 시험 전 · Component 탭 2단계 55 Flatten·자식 틈·중첩 열 세로 정렬 = comp'] },
+        layout: { dim: { 'dimensions:0-0': '너비 모드와 함께 써요 — 높이 칸 없음', 'dimensions:0-1': '높이는 내용이 정해요(Hug)', 'indiv-pad:0-0': '위아래 여백만 있어요', 'clip-content:0-0': NO }, dimIfMissing: GAP_MISS, place: { after: 'indiv-pad', nodes: ['#{p}-grid-picker', '#{p}-col-ratio'] }, comp: ['#grd-child-gap-number', '#grd-flatten-cols', '#grd-nest-valign-group'], notes: ['판정 3 (가) 반영 중 · 시험 전 · Component 탭 2단계 55 Flatten·자식 틈·중첩 열 세로 정렬 = comp'] },
         fill: { dim: { 'cvar:0-0': NO } },
         stroke: { notes: [SIDES_NOTE] },
         appearance: { dim: { 'corners:0-0': NO }, comp: ['#grd-img-clip-toggle'] },
