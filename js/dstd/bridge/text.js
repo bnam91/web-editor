@@ -102,7 +102,7 @@ export default {
     },
     /* 06 태그 글 — 모서리 = label 접두어(산 칸) */
     txt('.text-block:has(.tb-label)'),
-    txt('.text-block:has(.tb-h1)'),
+    { ...txt('.text-block:has(.tb-h1)'), compDoc: 'section-component-01@main', sec: { ...txtSec(), kind: { 'txt-kind-group:0-0': 'txt-kind-group' } }, exc: { ...txtExc(), kind: { drop: ['txt-label-padx-wrap'] } } },   /* A0 증명 블럭 01 — Component Type 절 = 카탈로그 문서 줄(노드째) · 태그 전용 숨은 칸(06 몫 · 01 은 늘 display:none) = drop(보관함 · 배선 남김) */
     txt('.text-block:has(.tb-h2)'),
     txt('.text-block:has(.tb-h3)'),
     txt('.text-block:has(.tb-body)'),
