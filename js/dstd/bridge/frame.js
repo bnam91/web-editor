@@ -119,7 +119,7 @@ export default {
       exc: {
         ...skipBut(['position', 'layout', 'typography', 'fill', 'appearance', 'template']),
         position: { dim: { ...dims(['alignment:0-0', 'alignment:end'], '배너 자리는 섹션 흐름이 정해요 — 여기 X/Y 는 글 상자 자리'), ...dims(ROT, '배너는 돌릴 수 없어요') }, note: ROT_NOTE },
-        typography: { dim: dims(['text-style:0-0', 'line-height:0-0'], '배너 글은 글꼴·굵기·크기·자간만 받아요'), note: '판정 9 (가) 반영 중 · 시험 전 — 이 패널은 밑줄 카드(ul-row) 안 그림 = 해당 없음 · 줄마다 Typography = 값 배열로 한 칸에 차례로(BN2) · 줄 이름표 «#n» = rest', comp: ['[id^="bn2-line-"][id$="-label"]'] },
+        typography: { dim: dims(['text-style:0-0', 'line-height:0-0'], '배너 글은 글꼴·굵기·크기·자간만 받아요'), note: '판정 9 (가) 반영 중 · 시험 전 — 이 패널은 밑줄 카드(ul-row) 안 그림 = 해당 없음 · 줄마다 Typography = 값 배열로 한 칸에 차례로(BN2) · 줄 이름표 «#n» = rest', comp: ['.prop-section[data-sec="typography"] :is(.prop-sec-body, .prop-std-rest) > .prop-field-label:has(+ :not(#bn2-align-group))'] },
         fill: { dim: dims(['cvar:0-0']) },
             },
     },

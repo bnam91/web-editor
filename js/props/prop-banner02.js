@@ -224,7 +224,7 @@ export function showBanner02Properties(block, activeIdxArg) {
          줄 크기 칸은 옛 표식 data-line-size-num 을 그대로 단다(옛 spec·배선이 그것으로 찾는다) · 저장 키 fontFamily/fontWeight/size/letterSpacing 무변.
          B/I/S·줄간격·형광펜은 끔 — 렌더러(banner02-block.js)가 줄마다 읽는 글 서식은 이 넷뿐이다. */
       sec('typography', lines.map((l, idx) => (activeIdx === null || activeIdx === idx) ? `
-      <span class="prop-field-label" id="bn2-line-${idx}-label">${_escAttr(KIND_LABELS[l.kind] || l.kind)} #${idx + 1}</span>${buildTypographySectionHtml({
+      <span class="prop-field-label">${_escAttr(KIND_LABELS[l.kind] || l.kind)} #${idx + 1}</span>${buildTypographySectionHtml({
         p: `bn2-line-${idx}-typo`, bare: true, omitHidden: true,
         font: l.fontFamily || '', weight: String(l.fontWeight || 400), size: l.size, ls: l.letterSpacing || 0,
         sizeMin: 8, sizeMax: 200,
