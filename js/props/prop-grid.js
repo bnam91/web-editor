@@ -2802,7 +2802,7 @@ function _ratioRowHtml(cols) {
     return Number.isInteger(v) ? String(v) : String(+v.toFixed(2));
   }).join(':');
   return `
-      <div class="prop-row" data-scope="col">
+      <div class="prop-row" data-scope="col"${window.dstdApply?.FAMILY?.chart ? ' style="flex-wrap:wrap;"' : ''}>
         <span class="prop-label">Ratio</span>
         <input type="text" class="prop-input" id="grd-col-ratio" placeholder="1:1:1" title="e.g. 1:1:2 → 25/25/50%" value="${curRatioStr}" style="flex:1 1 0;min-width:0;font-size:11px;height:24px;background:#1a1a1a;color:#e5e5e5;border:1px solid #333;border-radius:4px;padding:0 8px;">
         <button id="grd-col-ratio-reset" style="height:24px;flex:0 0 auto;padding:0 10px;font-size:11px;white-space:nowrap;background:#262626;color:#e5e5e5;border:1px solid #333;border-radius:4px;cursor:pointer;line-height:1;box-sizing:border-box;">Equal column widths</button>
@@ -4330,9 +4330,9 @@ ${_grdTargetHtml(_target, _tOpts)}`,
 ${/* ★② D7·D8 — 피커 = Layout 파트 맨 위(Dimensions → Padding → 피커 → 비율 → 행 높이 → Gap · layout_v1.31 L4) · 머리 = 부품 꼴 */ _grdPickerHeadHtml(cols.length, rows.length, _sizeOpen)}
       <div id="grd-size-body" style="display:${_sizeOpen ? 'block' : 'none'};">
         <div class="grid-picker" id="grd-grid-picker"></div>
-${/* 342(현빈 12478 · 11612 · 12108 «패널 안 힌트 0») — 「줄이면 잘린 칸 내용은 사라진다 (⌘Z 복원)」·「행 높이는 «최소» — 내용이 크면 늘어난다」 걷음 */ ''}${_flattenRowHtml(rows, cols)}
+${/* 342(현빈 12478 · 11612 · 12108 «패널 안 힌트 0») — 「줄이면 잘린 칸 내용은 사라진다 (⌘Z 복원)」·「행 높이는 «최소» — 내용이 크면 늘어난다」 걷음 */ ''}${window.dstdApply?.FAMILY?.chart ? '' : _flattenRowHtml(rows, cols)}
       </div>
-    </div>
+    </div>${/* Component 탭 2단계(지디 261224 · 8910 피커 = Design Layout) — chart 깃발 켬이면 Flatten 만 피커 밖 줄로(moveComp 가 단추만 Component 로) */ window.dstdApply?.FAMILY?.chart ? _flattenRowHtml(rows, cols) : ''}
       ${_gapRowHtml(cols, rows, _colGap, _rowGap)}
       ${_childGapRowHtml(block)}
       ${/* 340(현빈 12478 · 지디 판정 261205) — 두 줄 → 한 줄 · Position Alignment 꼴(_helpers.js floatAlignRowHTML) · 라벨 «Cell alignment»(같은 패널 Position «Alignment» 와 갈림)
