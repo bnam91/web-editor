@@ -69,10 +69,11 @@ const SKIP_SECS = new Set(['export']);   /* template = 그 블럭 byBlock 에 te
 const WRAP = '.prop-icon-input, .prop-color-field, .ui-check';   /* .ui-check = 체크 + 라벨 글째(261223 · Clip content 등 라벨 떨어짐) */
 /* 배선 조상 껍데기(261223 · 흐름 X/Y [data-pos-flow] · 흐름 정렬 .prop-row[data-float-align-row] 등 closest() 로 잡는 배선) — 옮긴 칸을 옛 조상들의 얕은 복제(id 뺌 · display:contents)로 감쌈 = 배치 무변 · closest 그대로 */
 const shellWrap = (n, stop) => { let cur = n; for (let a = n.parentElement; a && a !== stop && !a.matches('.prop-sec-body, .prop-section'); a = a.parentElement) { const sh = a.cloneNode(false); sh.removeAttribute('id'); sh.removeAttribute('hidden'); sh.style.display = 'contents'; sh.dataset.stdShell = ''; sh.appendChild(cur === n ? n : cur); cur = sh; } return cur; };
-const topOf = (n) => { let t = n; while (t.parentElement && !t.parentElement.matches('.prop-sec-body')) t = t.parentElement; return t.parentElement ? t : n; };   /* 줄 통째 = 옛 몸 바로 아래 덩어리째(모듈 줄 · 앱엔 모듈 그리개 0) */
 const holdOf = (panel) => { let h = panel.querySelector(':scope > .prop-std-drop'); if (!h) { h = document.createElement('div'); h.className = 'prop-std-drop'; h.hidden = true; panel.appendChild(h); } return h; };
 /* 문서 줄 → 표준 줄 · 다리 칸 꽂기 · keepOld · rest — Design(applyDoc)·Component(applyComp) 같은 길 */
 function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = []) {
+  /* 줄 통째 = 몸(body) 바로 아래 덩어리째 — Design 은 body = .prop-sec-body 라 옛 topOf 와 같음 · Component 는 덮개 body(앱이 절 몸을 한 겹 더 싼 꼴 · 32 #grb-radial-section)에서 멈춤 */
+  const topOf = (n) => { let t = n; while (t.parentElement && t.parentElement !== body && !t.parentElement.matches('.prop-sec-body')) t = t.parentElement; return t.parentElement ? t : n; };
   const find = (v) => { if (!v) return null; const q = v.replaceAll('{p}', P); const n = /^[.\[]/.test(q) ? panel.querySelector(q) : panel.querySelector('#' + CSS.escape(q)); return n ? { n: n.closest(WRAP) && !n.matches(WRAP) && n.closest('.prop-std') == null ? n.closest(WRAP) : n, id: q } : null; };
   /* 값 = 문자열 하나 또는 배열(판정 ⑨⑧ · 한 줄 안 여러 앱 덩이를 차례로) */
   const lives = (key) => [].concat(map[X.mean[key] ?? key] ?? []).map(find).filter(Boolean);
@@ -130,7 +131,7 @@ function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = 
   const rest = document.createElement('div');
   rest.className = 'prop-std-rest';
   const merged = [];
-  for (const s of secs) { const b = s.querySelector(':scope > .prop-sec-body'); if (!b) continue;
+  for (const s of secs) { const b = s === main ? body : s.querySelector(':scope > .prop-sec-body'); if (!b) continue;   /* 몸이 앱 덮개면(exc[state].body) 덮개 안만 쓸어 담음 — 덮개째 rest 로 빠지던 결함(b6 실측 · 7706d2ffb) */
     [...b.children].forEach((c) => { if (c.matches(CTRL + ',[id]') || c.querySelector(CTRL + ',[id]') || keepComp(c)) rest.appendChild(c); else c.remove(); });
     if (s !== main) { s.hidden = true; s.dataset.stdMerged = K; merged.push(s); } }
   body.replaceChildren(std);
@@ -219,8 +220,10 @@ function applyComp(panel, block, fam, st) {
   }
   for (const { state, rows } of parts) {
     const main = state && [...panel.querySelectorAll(COMP_SEC)].find((s) => s.dataset.secState === state);
-    const body = main?.querySelector(':scope > .prop-sec-body'), map = { ...(ent.sec?.[state] || {}) };
-    if (!body || !rows.length || !Object.keys(map).length) continue;
+    const bsel = ent.exc?.[state]?.body, sb = main?.querySelector(':scope > .prop-sec-body');
+    /* 덮개 body = 앱이 절 몸 안을 한 겹 더 싼 덩이(배선이 그 덩이 셀렉터로 칸을 찾음 · graph-radial.js:235) → 표준 줄을 그 안에 지음 */
+    const body = bsel ? sb?.querySelector(bsel) : sb, map = { ...(ent.sec?.[state] || {}) };
+    if (!body || !rows.length || !Object.keys(map).length || main.dataset.stdDoc) continue;   /* 이미 그린 절 = 다시 안 돎(늦은 절 dstdApply.comp 두 번째 부름) */
     applyRows(rows, [main], main, body, map, mergeX(EXC.blocks?.[fam]?.[state], ent.exc?.[state]), P, st, panel, state, [].concat(ent.exc?.[state]?.place || []));
     main.dataset.stdDoc = doc.id;
     main.dataset.stdForm = st.form;
@@ -250,6 +253,13 @@ export function dstdApply(panel, block) {
   queueMicrotask(() => panel.querySelectorAll('.prop-std [data-std-dim]').forEach((s) => dim(s, s.dataset.stdDim)));
 }
 dstdApply.FAMILY = FAMILY;
+/* 그린 «뒤» 덧붙은 Component 절(13 라이너 Liner·Curve = liner-transform.js placeTextPanelSection) 에 Component 문서만 다시 — 깃발 끔·compDoc 없음 = 손 0 */
+dstdApply.comp = (panel, block) => {
+  const fam = famOf(block);
+  if (!fam || !panel?.querySelectorAll) return;
+  try { applyComp(panel, block, fam, labelStyle()); } catch (e) { console.warn('[dstd] 늦은 Component 절 표준 그리기 실패 — 옛 몸 그대로', e); }
+  globalThis.refreshPanelTabs?.(panel);
+};
 globalThis.dstdApply = dstdApply;
 
 /* 톱니 panelLabelStyle 바뀜 → 열린 dstd 패널만 다시 그림 · 입구 = redraw.js 표 → 없으면 panel-dispatch.js openPanelForBlock(고른 블럭) */
