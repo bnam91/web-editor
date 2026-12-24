@@ -2790,7 +2790,7 @@ function _grdStripCellOverride(block, field, dryRun) {
  *   parseRatio(_helpers.js)를 공용으로 쓴다(복붙 금지) — 부족 1 패딩·초과 자름 규칙 동일.
  * ⛔px width 를 직접 쓰지 말 것 — flex 가중치를 유지해야 폭 계산 함정에 새로 노출되지 않는다.
  * ⛔20~80 클램프도 제거됐다 — 텍스트 입력은 `9:1`도 허용한다(테이블도 그렇다). */
-function _ratioRowHtml(cols) {
+function _ratioRowHtml(cols, c29 = false) {
   if (cols.length < 2) return '';
   /* ★소수 비율(예: 0.5:1.5)을 «있는 그대로» 보여준다.
    * 이전엔 Math.max(1, …) 라 0.5 가 1 로 뭉개져, 패널을 다시 열면 1:1 로 «거짓 표시»됐다.
@@ -2802,7 +2802,7 @@ function _ratioRowHtml(cols) {
     return Number.isInteger(v) ? String(v) : String(+v.toFixed(2));
   }).join(':');
   return `
-      <div class="prop-row" data-scope="col"${window.dstdApply?.FAMILY?.chart ? ' style="flex-wrap:wrap;"' : ''}>
+      <div class="prop-row" data-scope="col"${c29 ? ' style="flex-wrap:wrap;"' : ''}>
         <span class="prop-label">Ratio</span>
         <input type="text" class="prop-input" id="grd-col-ratio" placeholder="1:1:1" title="e.g. 1:1:2 → 25/25/50%" value="${curRatioStr}" style="flex:1 1 0;min-width:0;font-size:11px;height:24px;background:#1a1a1a;color:#e5e5e5;border:1px solid #333;border-radius:4px;padding:0 8px;">
         <button id="grd-col-ratio-reset" style="height:24px;flex:0 0 auto;padding:0 10px;font-size:11px;white-space:nowrap;background:#262626;color:#e5e5e5;border:1px solid #333;border-radius:4px;cursor:pointer;line-height:1;box-sizing:border-box;">Equal column widths</button>
@@ -4292,6 +4292,7 @@ export function showGridProperties(block, addrArg) {
   _grdTgtNow = { t: _target, at: _tAt };   // ★② U5 — 배선(위아래 패딩)이 읽음
   const _blk = !_anyHit || _target === 'block';   // ② 칸 고른 채 대상 = 블럭 → 블럭 몫 절(블럭 배경·블럭 넣기·GIF)도 그림
   const _pad3 = _grdPadExcludeSectionHtml(block);
+  const _c29 = !!window.dstdApply?.FAMILY?.chart && !block.dataset.ifgPreset && !block.matches('.duo-block');   /* 현빈 18961 — 8910 Layout 차례 손 = 그리드(29)만 · 인포 37·듀오 55 = 6ecb8848a 바이트 */
   const _cA = _grdAllCellsParts(block, _target, _tAt), _cK = _grdCellParts(_anyHit, block);   // ★② U4 D3 — 칸 꾸미기 = Fill·Padding·Appearance·Layout 조각
   const _typo = _grdTypoParts(_hit, block);
   const _fx = _grdFxParts(_anyHit || _nestD1, block);
@@ -4330,9 +4331,9 @@ ${_grdTargetHtml(_target, _tOpts)}`,
 ${/* ★② D7·D8 — 피커 = Layout 파트 맨 위(Dimensions → Padding → 피커 → 비율 → 행 높이 → Gap · layout_v1.31 L4) · 머리 = 부품 꼴 */ _grdPickerHeadHtml(cols.length, rows.length, _sizeOpen)}
       <div id="grd-size-body" style="display:${_sizeOpen ? 'block' : 'none'};">
         <div class="grid-picker" id="grd-grid-picker"></div>
-${/* 342(현빈 12478 · 11612 · 12108 «패널 안 힌트 0») — 「줄이면 잘린 칸 내용은 사라진다 (⌘Z 복원)」·「행 높이는 «최소» — 내용이 크면 늘어난다」 걷음 */ ''}${window.dstdApply?.FAMILY?.chart ? '' : _flattenRowHtml(rows, cols)}
+${/* 342(현빈 12478 · 11612 · 12108 «패널 안 힌트 0») — 「줄이면 잘린 칸 내용은 사라진다 (⌘Z 복원)」·「행 높이는 «최소» — 내용이 크면 늘어난다」 걷음 */ ''}${_c29 ? '' : _flattenRowHtml(rows, cols)}
       </div>
-    </div>${/* Component 탭 2단계(지디 261224 · 8910 피커 = Design Layout) — chart 깃발 켬이면 Flatten 만 피커 밖 줄로(moveComp 가 단추만 Component 로) */ window.dstdApply?.FAMILY?.chart ? _flattenRowHtml(rows, cols) + _ratioRowHtml(cols) : ''}
+    </div>${/* Component 탭 2단계(지디 261224 · 8910 피커 = Design Layout) — chart 깃발 켬이면 Flatten 만 피커 밖 줄로(moveComp 가 단추만 Component 로) */ _c29 ? _flattenRowHtml(rows, cols) + _ratioRowHtml(cols, true) : ''}
       ${_gapRowHtml(cols, rows, _colGap, _rowGap)}
       ${_childGapRowHtml(block)}
       ${/* 340(현빈 12478 · 지디 판정 261205) — 두 줄 → 한 줄 · Position Alignment 꼴(_helpers.js floatAlignRowHTML) · 라벨 «Cell alignment»(같은 패널 Position «Alignment» 와 갈림)
@@ -4342,7 +4343,7 @@ ${/* 342(현빈 12478 · 11612 · 12108 «패널 안 힌트 0») — 「줄이�
         alignBtn('object-v', 'middle', { label: 'Align middle', title: 'Align middle', active: valign === 'middle', attrs: { 'data-va': 'middle' } }),
         alignBtn('object-v', 'bottom', { label: 'Align bottom', title: 'Align bottom', active: valign === 'bottom', attrs: { 'data-va': 'bottom' } })
       ].join('') } })}</div></div>
-    ${_grdNestColVAlignHtml(_nestHit, block)}${/* 지디 261224 8910 live — chart 깃발 켬이면 비율·블럭 넣기 = Design Layout(피커 뒤 · 블럭 넣기 끝) */ window.dstdApply?.FAMILY?.chart && _blk ? _grdKidsAddSectionHtml() : ''}
+    ${_grdNestColVAlignHtml(_nestHit, block)}${/* 지디 261224 8910 live — chart 깃발 켬이면 비율·블럭 넣기 = Design Layout(피커 뒤 · 블럭 넣기 끝) */ _c29 && _blk ? _grdKidsAddSectionHtml() : ''}
     ${_cA.layout}${_cK.layout}`),
       sec('padding', `${_pad3.padding}${_cA.pad}${_cK.pad}`),
       sec('appearance', `<div data-scope="block">${appearanceSectionHTML({ prefix: 'grd', op: { value: window.readBlockOpacity?.(block) ?? 100 } })}</div>${_grdImageClipOfHit(_anyHit || _nestD1, block)}${_cA.appearance}${_cK.appearance}`, { headTools: appearanceHeadToolsHTML({ prefix: 'grd' }) }),   // 표준 Appearance A4 — 블럭 Opacity(맨 앞 · 블럭 스코프) + 옛 그림 자르기 그대로
@@ -4353,11 +4354,11 @@ ${/* 342(현빈 12478 · 11612 · 12108 «패널 안 힌트 0») — 「줄이�
       /* ★U0b — 추가 목록은 머리(headTools)로 · 걸린 카드는 몸으로 · 절 id = #<P>-fx-section(배선·spec 이 그 id 를 본다). 몸이 비어도 머리가 있으면 절이 선다. */
       _fx ? sec('effects', _grdScopeWrap(_fx.scope, _fx.body), { headTools: _fx.headTools, id: _fx.id }) : sec('effects', '', { headTools: window.fxAddOffHTML?.('grd', '붙일 효과가 없다 — 블럭 배경을 켜면 배경 그림자 · 원 그림 줄을 고르면 원 효과') || '', id: 'grd-fx-section' }),   // 224 — 빈 절도 머리(비활성 «효과 추가…»)로 선다
       /* ★U12(지디 판정 · 13590 블럭 전용 = Component · ⑦ Grid 절과 같게) — 그리드 전용 칸(열 비율 · 행 높이 · 블럭 외곽선 · 칸 사이 줄 · 자식 더하기) = Component «Grid» · 자리만 이사(id·data-scope·배선·마크업 무변) */
-      sec('special', `${window.dstdApply?.FAMILY?.chart ? '' : _ratioRowHtml(cols)}
+      sec('special', `${_c29 ? '' : _ratioRowHtml(cols)}
       ${_rowHeightHtml(rows, block)}
     ${_grdOutlineSectionHtml(block)}
     ${_grdRuleSectionHtml(block)}
-    ${_blk && !window.dstdApply?.FAMILY?.chart ? _grdKidsAddSectionHtml() : ''}`, { title: 'Grid', id: 'grd-grid-section' }),
+    ${_blk && !_c29 ? _grdKidsAddSectionHtml() : ''}`, { title: 'Grid', id: 'grd-grid-section' }),
       /* 0.9.13 MOTION 3단계 ③ 신호등 — 블럭만 고른 상태(줄 주소 없음)에만 GIF 단추 · 틀의 Export 절(텍스트 패널 txt-anim-section 과 같은 자리) · 줄 편집 중엔 절째 없음 */
       sec('gif', _curAddr && _target !== 'block' ? '' : animGifBtnHTML(), { id: 'grd-anim-section', ...(_curAddr && _target !== 'block' ? {} : { fold: 'closed' }) }),   // 현빈 12765 Q2 — Export → 표준 GIF 절(첫 접힘 · 줄 편집 중 = 빈 절 그대로)
     ],
