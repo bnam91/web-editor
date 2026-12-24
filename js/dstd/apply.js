@@ -212,7 +212,7 @@ function applyComp(panel, block, fam, st) {
   const P = ent.p ?? br.p ?? '', parts = [];
   let cur = null;
   for (const r of doc.rows) {
-    if (r.kind !== 'sec') { cur?.rows.push(r); continue; }
+    if (r.kind !== 'sec') { if (!r.hold) cur?.rows.push(r); continue; }
     const state = r.state ?? /sec «([^»]+)»/.exec(r.note || '')?.[1];
     /* 같은 앱 절로 가는 머리 줄 여럿(29·55 Content › … 다섯) = 한 몫 — 따로 돌면 둘째 applyRows 가 첫 .prop-std 를 rest 로 밀어냄 */
     cur = (state && parts.find((p) => p.state === state)) || (parts.push({ state, rows: [] }), parts.at(-1));
