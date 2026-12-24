@@ -110,7 +110,7 @@ test('C9 Mockup kind·content — 라벨 자리 = 이름(기기·섹션) · 손�
     return { kindLabel: k.querySelector('#mkp-device-select option:checked')?.textContent.trim(), secLabel: document.getElementById('mkp-sec-id-input')?.closest('.prop-row')?.querySelector('.prop-label')?.textContent.trim() ?? null,
       inl, btn: ['mkp-capture-btn'].every((id) => document.getElementById(id)?.classList.contains('prop-action-btn')) };
   });
-  expect(r).toEqual({ kindLabel: 'iPhone', secLabel: '섹션', inl: [], btn: true });   // ★기대 바뀜(r20 미카사 20판 B · 탑 261127): 라벨 칸 = 기기 이름(«기기» 는 title) — 옛 «기기» + 값 span 은 이름이 잘렸다
+  expect(r).toEqual({ kindLabel: 'iPhone', secLabel: 'Section', inl: [], btn: true });   // ★기대 바뀜(r20 미카사 20판 B · 탑 261127): 라벨 칸 = 기기 이름(«기기» 는 title) — 옛 «기기» + 값 span 은 이름이 잘렸다
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 

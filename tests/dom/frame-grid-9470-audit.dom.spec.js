@@ -54,7 +54,7 @@ test('A1 ⑸ 머리띠 고른 채 ⌘X = 그리드 안 잘림 · 옛 토스트',
   await page.keyboard.press('Meta+x'); await frames2(page);
   expect(await grids(page), '★그리드 통째 잘림 0').toBe(1);
   expect(await page.evaluate((h) => document.getElementById(h)?.isConnected, s.host), '그 그리드 그대로').toBe(true);
-  await expect.poll(() => toast(page), '옛 토스트').toContain('칸 범위 지우기·잘라내기는 아직 안 돼요');
+  await expect.poll(() => toast(page), '옛 토스트').toContain("Cutting a cell range isn't supported yet");
   expect(s.errs).toEqual([]);
 });
 

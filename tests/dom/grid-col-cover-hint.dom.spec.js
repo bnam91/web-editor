@@ -41,8 +41,8 @@ const grp = (page, anchorSel) => page.evaluate((sel) => {
   const els = [...g.querySelectorAll('input, select, button, textarea')].filter((e) => !e.closest('.prop-panel-tabs') && e.type !== 'hidden');
   const own = (e) => e.title || e.closest('[title]')?.title || '';
   return { n: els.length, off: els.filter((e) => (e.disabled || e.getAttribute('aria-disabled') === 'true')).length,
-    allReason: els.every((e) => (e.disabled || e.getAttribute('aria-disabled') === 'true') && own(e).includes('이 열은 칸마다 값이 있어요') && own(e).includes('칸·행 대상으로 바꾸세요')),
-    anyReason: els.some((e) => own(e).includes('이 열은 칸마다 값이 있어요')),
+    allReason: els.every((e) => (e.disabled || e.getAttribute('aria-disabled') === 'true') && own(e).includes('This column has per-cell values') && own(e).includes('switch the target to cells or rows')),  // ★뜻 바뀜 까닭(지디 261225 A 한→영 미리 GO · f8): 앱 글 한→영 — 같은 칸·같은 뜻
+    anyReason: els.some((e) => own(e).includes('This column has per-cell values')),
     many: els.filter((e) => e.placeholder === '여러 값').map((e) => ({ id: e.id, off: (e.disabled || e.getAttribute('aria-disabled') === 'true'), title: own(e) })),
     main: (() => { const m = a.matches('input,select') ? a : a.querySelector('input'); return m ? { id: m.id, off: (m.disabled || m.getAttribute('aria-disabled') === 'true'), value: m.value, ph: m.placeholder, title: own(m) } : null; })() };
 }, anchorSel);
@@ -74,7 +74,7 @@ for (const [f, sel] of FIELDS) {
     expect(g, `[전제] ${f} 칸 있음`).not.toBeNull();
     expect(g.main?.off, `${f} 산 칸(disabled 아님) ${JSON.stringify(g.main)}`).toBe(false);
     expect(g.many.length, `${f} «여러 값» placeholder 있음`).toBeGreaterThan(0);
-    expect(g.many.some((m) => !m.off && /열 기본값/.test(m.title)), `${f} 여러 값 칸 title 까닭에 «열 기본값» ${JSON.stringify(g.many)}`).toBe(true);
+    expect(g.many.some((m) => !m.off && /the column default applies only to the other/.test(m.title)), `${f} 여러 값 칸 title 까닭에 «열 기본값» ${JSON.stringify(g.many)}`).toBe(true);
     expect(g.anyReason, `${f} ⑴ 의 흐림 까닭은 안 붙음(일부 = 산 칸)`).toBe(false);
     expect(errs, errs.join('\n')).toEqual([]);
   });

@@ -48,7 +48,7 @@ test('E2 Padding 두 칸 + Individual — 켬 = 네 칸 · 아래 = sec-padb · 
       padbRows: document.querySelectorAll('#panel-right #sec-padb-number').length }; });
   const a = await cells();
   expect(a && a.kind, '★Padding = 표준 패딩 묶음(pad-indiv)').toBe('pad-indiv');
-  expect(a.shown, '★접힘 = [↔ sec-padx] [↕ 흐림 · 까닭]').toEqual([{ id: 'sec-padx-number', dis: false, why: '' }, { id: null, dis: true, why: '섹션은 위 패딩이 없어요 — 아래는 개별 패딩에서' }]);
+  expect(a.shown, '★접힘 = [↔ sec-padx] [↕ 흐림 · 까닭]').toEqual([{ id: 'sec-padx-number', dis: false, why: '' }, { id: null, dis: true, why: 'Sections have no top padding — set bottom in individual padding' }]);
   expect([a.btn, a.padbIn, a.padbRows], '★엔드슬롯 Individual padding · 아래 칸 = 그 묶음 안 하나(따로 Bottom 줄 0)').toEqual(['Individual padding', true, 1]);
   await page.click('#panel-right .ui-lay-slot[data-slot="pad-indiv"] [data-indiv-btn]'); await raf(page);
   const b = await cells();

@@ -495,7 +495,7 @@ test('U2 격자 패널 순서 — 피커 → 가로·세로 간격 → 용지 �
       pickerFirst: document.getElementById('crt-grid-picker')?.nextElementSibling === order[0], oldGap: !!document.getElementById('crt-gap-number'),
       sample: document.getElementById('crt-samples')?.closest('.prop-row')?.textContent.trim() };
   });
-  expect(r).toEqual({ allThere: true, chain: true, pickerFirst: true, oldGap: false, sample: '샘플넣기' });
+  expect(r).toEqual({ allThere: true, chain: true, pickerFirst: true, oldGap: false, sample: 'Presets' });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 

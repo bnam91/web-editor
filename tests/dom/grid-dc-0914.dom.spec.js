@@ -303,8 +303,8 @@ const place = (page) => page.evaluate(() => {   // 부모 안 자리(CSS px · �
   return { self: g.style.alignSelf, x: Math.round((a.left - b.left) * k), y: Math.round((a.top - b.top) * k), roomX: Math.round((b.width - a.width) * k), roomY: Math.round((b.height - a.height) * k) };
 });
 const PARENTS = [
-  { name: '세로 쌓기 부모', row: false, live: ['l', 'c', 'r'], why: '세로 자리는 흐름 차례가 정해요', axis: 'x', room: 'roomX' },
-  { name: '가로 줄 부모', row: true, live: ['t', 'm', 'b'], why: '가로 자리는 흐름 차례가 정해요', axis: 'y', room: 'roomY' },
+  { name: '세로 쌓기 부모', row: false, live: ['l', 'c', 'r'], why: 'Vertical position follows the flow order', axis: 'x', room: 'roomX' },
+  { name: '가로 줄 부모', row: true, live: ['t', 'm', 'b'], why: 'Horizontal position follows the flow order', axis: 'y', room: 'roomY' },
 ];
 for (const P of PARENTS) {
   test(`T8 흐름 정렬 6 · ${P.name} — 산 셋/흐린 셋+까닭 · 누르면 align-self 와 자리 · «안의 블럭 기준» 줄도 있음`, async ({ page }) => {

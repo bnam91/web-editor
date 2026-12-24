@@ -272,7 +272,7 @@ test('G2-2 패널 — 「모양」을 고르면 실루엣이 되고 두께 줄�
   await expect(page.locator('#grb-shape-select'), '전제: 세로 막대 패널에 모양 줄이 있다').toHaveCount(1);
   expect(await page.inputValue('#grb-shape-select'), '전제: 기본 막대').toBe('');
   expect(await page.locator('#grb-bar-thickness-number').count(), '전제: 두께 줄이 있다').toBe(1);
-  expect(await page.evaluate(() => [...document.getElementById('grb-shape-select').options].map(o => [o.value, o.textContent.trim()]))).toEqual([['', '기본 막대'], ['person', '사람'], ['bottle', '약통'], ['drop', '물방울'], ['custom', '사용자 SVG']]);
+  expect(await page.evaluate(() => [...document.getElementById('grb-shape-select').options].map(o => [o.value, o.textContent.trim()]))).toEqual([['', 'Basic bar'], ['person', 'Person'], ['bottle', 'Pill bottle'], ['drop', 'Drop'], ['custom', 'Custom SVG']]);
   /* 절 순서: Size → Chart Type → Shape → Bar Settings → Data
      ★1020t2c2 — 「Preset」 절을 지웠다(현빈 2026-10-20). ★이 주석도 같이 고친 것이다 —
        ⛔주석을 안 고치면 다음 사람이 「Preset 절이 아직 있다」로 읽는다. */

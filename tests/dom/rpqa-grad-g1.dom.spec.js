@@ -85,7 +85,7 @@ test('G#31 cert 효과 라벨 단위 0', async ({ page }) => {
 test('G#33·#35 banner02 — 이미지 단추 이름 · 이름표 아이콘', async ({ page }) => {
   const errs = await insert(page, 'addBanner02Block');
   const r = await page.evaluate(() => ({ btn: document.getElementById('bn2-img-upload')?.textContent.trim(), icon: !!document.querySelector('#panel-right .prop-block-label .prop-block-icon svg') }));
-  expect(r.btn).toMatch(/이미지/);
+  expect(r.btn).toMatch(/^Choose$/);  // ★뜻 바뀜 까닭(지디 261225 A 한→영 미리 GO · f8): 앱 글 한→영 — 같은 칸·같은 뜻
   expect(r.icon).toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });

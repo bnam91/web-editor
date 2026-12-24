@@ -131,7 +131,7 @@ test('P4 삭제 — 두 번 눌러야 지운다', async ({ page }) => {
   await openPanel(page, 'lgA', 'tA');
   await saveAs(page, '지울 것');
   await page.click('#lg-preset-delete-btn');
-  await expect(page.locator('#lg-preset-delete-btn')).toHaveText('삭제?');
+  await expect(page.locator('#lg-preset-delete-btn')).toHaveText('Remove?');  // ★뜻 바뀜 까닭(지디 261225 A 한→영 미리 GO · f8): 앱 글 한→영 — 같은 칸·같은 뜻
   expect((await store(page)).length, '한 번 눌러선 안 지운다').toBe(1);
   await page.click('#lg-preset-delete-btn');
   expect(await store(page), '★두 번째에 지운다').toEqual([]);

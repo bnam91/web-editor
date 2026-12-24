@@ -322,7 +322,7 @@ test('T2 극단 값 — 열·행 8(상한) · 패널 9 · 간격 0/200/300/−50
   await typeNum(page, '#ss-grid-cols', 0);
   expect(await dims(page, hid), 'T2⑤ 패널 열 0 = 칸 1개 그대로').toEqual({ cols: 1, rows: 1, cells: 1 });
   await pickGrid(page, hid);
-  for (const [ax, msg] of [['col', '마지막 열은 지울 수 없어요'], ['row', '마지막 행은 지울 수 없어요']]) {
+  for (const [ax, msg] of [['col', "Can't delete the last column"], ['row', "Can't delete the last row"]]) {
     const sel = `#ss-handles-overlay .fg-band[data-axis="${ax}"][data-i="0"]`, r = await waitStableRect(page, sel);
     await clickAt(page, r.cx, r.cy, { sel }, { label: `${ax} 머리띠` }); await frames2(page);
     await page.keyboard.press('Delete'); await frames2(page);

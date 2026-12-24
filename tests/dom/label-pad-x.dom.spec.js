@@ -63,7 +63,7 @@ const row = (page) => page.locator('[data-part="layout"]', { has: page.locator('
 test('L1 패널에 「좌우 패딩」 줄이 있다(섹션과 같은 말·같은 꼴)', async ({ page }) => {
   const errs = await boot(page, HARNESS);
   await open(page, 'tb1');
-  await expect(row(page).locator('.ui-s2-cell > span').first()).toHaveText('태그 좌우');   // ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음) — 부품 칸 작은 라벨(짧은 라벨 «태그 좌우» 그대로 · 슬라이더 step 검사 걷음)
+  await expect(row(page).locator('.ui-s2-cell > span').first()).toHaveText('Tag padding');   // ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음) — 부품 칸 작은 라벨(짧은 라벨 «태그 좌우» 그대로 · 슬라이더 step 검사 걷음)
   await expect(row(page).locator('input[type=range]')).toHaveCount(0);
   expect(await page.locator('#txt-label-padx-number').getAttribute('max')).toBe('100');   // 섹션·프레임과 같은 0~100
   expect(await page.locator('#txt-label-padx-number').inputValue()).toBe('36');   // 기본값 = 지금 그려진 36px

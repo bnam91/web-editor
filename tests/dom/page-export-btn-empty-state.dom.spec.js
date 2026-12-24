@@ -185,7 +185,7 @@ test('T6 ★내보내는 «동안»에는 옵저버가 버튼을 다시 켜지 �
   });
   console.log('  T6:', r);
   expect(r.midDisabled, '★내보내는 중인데 버튼이 다시 눌리는 상태가 됐다(중복 실행 위험)').toBe(true);
-  expect(r.midText).toBe('내보내는 중...');
+  expect(r.midText).toBe('Exporting...');  // ★뜻 바뀜 까닭(지디 261225 A 한→영 미리 GO · f8): 앱 글 한→영 — 같은 칸·같은 뜻
   expect(r.after, '끝난 뒤에는 지금 섹션 수 기준으로 되살아난다').toBe(false);
   expect(r.afterText).toBe('전체 섹션 내보내기');
   expect(errs, errs.join(' | ')).toEqual([]);

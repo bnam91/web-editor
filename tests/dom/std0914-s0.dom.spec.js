@@ -39,7 +39,7 @@ test('G1a 처음 = 지금 값(3×2)이 숫자 칸 + 고르개에 칠해짐 · �
   expect(await page.locator('#gp-picker .grid-picker-cell').count(), '8×8 = 64칸').toBe(64);
   expect(await page.locator('[data-grid-picker="gp"] .ui-s2-cell > span').first().textContent()).toBe('Grid picker');
   const f = page.locator('#gp-fold');
-  expect([await f.getAttribute('aria-expanded'), await f.getAttribute('aria-controls'), await f.getAttribute('title')]).toEqual(['true', 'gp-body', '접기']);
+  expect([await f.getAttribute('aria-expanded'), await f.getAttribute('aria-controls'), await f.getAttribute('title')]).toEqual(['true', 'gp-body', 'Collapse']);
   expect(await page.locator('#gp-body').isVisible()).toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
@@ -95,7 +95,7 @@ test('G1f 접기 토글 — aria-expanded · title · aria-label · 몸 hidden �
   const errs = await host(page);
   const f = page.locator('#gp-fold');
   await f.click();
-  expect([await f.getAttribute('aria-expanded'), await f.getAttribute('title'), await f.getAttribute('aria-label')]).toEqual(['false', '펼치기', '펼치기']);
+  expect([await f.getAttribute('aria-expanded'), await f.getAttribute('title'), await f.getAttribute('aria-label')]).toEqual(['false', 'Expand', 'Expand']);
   expect(await page.locator('#gp-body').isHidden(), '몸 접힘').toBe(true);
   expect(await page.evaluate(() => window.__gp.toggles)).toEqual([false]);
   await f.click();
@@ -109,7 +109,7 @@ test('G1f 접기 토글 — aria-expanded · title · aria-label · 몸 hidden �
 test('G1g open:false = 처음부터 접힘(몸 hidden · aria-expanded false · 단추 title 펼치기)', async ({ page }) => {
   const errs = await host(page, { open: false });
   expect(await page.locator('#gp-body').isHidden()).toBe(true);
-  expect([await page.locator('#gp-fold').getAttribute('aria-expanded'), await page.locator('#gp-fold').getAttribute('title')]).toEqual(['false', '펼치기']);
+  expect([await page.locator('#gp-fold').getAttribute('aria-expanded'), await page.locator('#gp-fold').getAttribute('title')]).toEqual(['false', 'Expand']);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
