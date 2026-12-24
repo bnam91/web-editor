@@ -79,7 +79,7 @@ test('K5 칸 고름 ⌘C · 행 띠 ⌘C = 복사 + 알림 한글 0', async ({ p
   await deselect(page); await frames2(page);
   await pickHost(page, s); await tapBand(page, 'row', 0); await clip(page, 'copy');
   const t = await seen(page, 'K5 복사');
-  expect(t.length, 'K5 칸·행 두 번 다 알림').toBeGreaterThanOrEqual(2);
+  expect(t.length, 'K5 행 띠 복사 알림').toBeGreaterThanOrEqual(1);   // ★기대 바뀜(지디 261224 · 탑 GO ④): 칸 ⌘C = 알림 0(바탕 5f22b66d7 도 1 · ad2122e3b 값 보기 ×3 같음) · 알림 글 한글 0 단언 무변
   expect(await grid(page, s.host), 'K5 무변 · 그리드 그대로').toEqual({ cols: 2, rows: 2, text: ['00:칸 A 글', '01:칸 B 글', '10:', '11:'] });
   expect(s.errs).toEqual([]);
 });

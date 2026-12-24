@@ -41,17 +41,20 @@ test('T1 [화면 전수] 공용 부품 자리 title = 한글 0(패널 상태 전
   expect(Object.entries(bad).map(([t, ns]) => `${t} ‹${ns.length} 상태 · ${ns.slice(0, 3).join(',')}›`), '★공용 부품 title 한글').toEqual([]);
 });
 
-/* 소스 줄에서 title 자리 문자열만 뽑는다(주석 줄 · 줄 끝 // 주석 뺌) */
+// 소스 줄에서 title 자리 문자열만 뽑는다(주석 줄 · 줄 끝 // 주석 뺌 · 템플릿 안 «${/* … */}» 코드 주석 뺌 = 그려지지 않음)
+//   ★덧(지디 261224 · 탑 GO ③): «${/* … */}» 만 걸러냄 — 템플릿 글에 맨 «/* … */» 은 그려지므로 그대로 잡음(스텝 C1 꼴 · T2b 양성대조)
+const STR = /'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|`((?:[^`\\]|\\.)*)`/g;
+const SITE = /(\btitle\s*=|\.title\s*=|setAttribute\(\s*'title'|_WHY\s*=)/;
+const TPL_COMMENT = /\$\{\s*\/\*[\s\S]*?\*\/\s*(?:''|""|``)?\s*\}/g;   // ${/* … */} · ${/* … */ ''}
+function lineTitles(raw) {
+  const l = raw.replace(TPL_COMMENT, '${}').replace(/\s\/\/\s.*$/, ''); if (/^\s*(\/\/|\/\*|\*)/.test(l) || !SITE.test(l)) return [];
+  const after = l.slice(l.search(SITE)); const out = [];
+  for (const m of after.matchAll(STR)) { const s = (m[1] ?? m[2] ?? m[3]).replace(/\[\s*'[^']*'\s*\]/g, '[]'); if (HANGUL.test(s)) out.push(s); }
+  return out;
+}
 function srcTitles() {
-  const files = SRC_FILES;
-  const STR = /'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|`((?:[^`\\]|\\.)*)`/g;
-  const SITE = /(\btitle\s*=|\.title\s*=|setAttribute\(\s*'title'|_WHY\s*=)/;
   const out = [];
-  for (const f of files) fs.readFileSync(path.join(ROOT, f), 'utf8').split('\n').forEach((raw, i) => {
-    const l = raw.replace(/\s\/\/\s.*$/, ''); if (/^\s*(\/\/|\/\*|\*)/.test(l) || !SITE.test(l)) return;
-    const after = l.slice(l.search(SITE));
-    for (const m of after.matchAll(STR)) { const s = (m[1] ?? m[2] ?? m[3]).replace(/\[\s*'[^']*'\s*\]/g, '[]'); if (HANGUL.test(s)) out.push(`${f}:${i + 1} ${s.slice(0, 60)}`); }
-  });
+  for (const f of SRC_FILES) fs.readFileSync(path.join(ROOT, f), 'utf8').split('\n').forEach((raw, i) => { for (const s of lineTitles(raw)) out.push(`${f}:${i + 1} ${s.slice(0, 60)}`); });
   return out;
 }
 test('T2 [소스 전수] 공용 부품 파일 title 자리 글 = 한글 0', () => {
@@ -59,6 +62,12 @@ test('T2 [소스 전수] 공용 부품 파일 title 자리 글 = 한글 0', () =
   expect(got, '★공용 부품 소스 title 자리 한글').toEqual([]);
 });
 
+test('T2b [양성대조] 뽑개 — 그려지는 글 안 맨 /* */ 한글은 잡고 · 템플릿 ${/* */} 코드 주석은 안 잡음', () => {
+  const drawn = "el.title = `/* ★C7 13320 — 둘째 글 크기 */`;";   // 그려지는 글(title 문자열) 안 맨 /* */ 한글 = 스텝 C1 꼴 · 잡아야
+  const code = "<i title=\"${a}\">${on ? '<b title=\"Off\">x</b>${/* #255·#326(지디 판) — 코드 주석 */ ''}<u>' : ''}";   // prop-frame.js:454 꼴(삼항 문자열 안 ${/* … */ ''}) · 옛 뽑개 1 · 새 0
+  expect(lineTitles(drawn).length, '★그려지는 /* */ 한글을 못 잡음(뽑개가 너무 거름)').toBe(1);
+  expect(lineTitles(code), '템플릿 ${/* */} 코드 주석을 셈').toEqual([]);
+});
 test('T3 [무변] 공용 부품 자리 열쇠(id·data-field·data-part) = 바탕 지문 그대로', async ({ page }) => {
   test.setTimeout(600000);
   const { seen, errs } = await census(page);
