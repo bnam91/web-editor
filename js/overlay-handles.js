@@ -225,7 +225,7 @@ function showFrameHandles(ss) {
   }
 
   window.frameGridHandlesCreate?.(overlay, ss);   // 그리드 호스트면 경계 손잡이·끝 ＋(frame-grid.js · P2 B3) — 아니면 아무것도 안 한다
-  window.frameGridHandlesForInner?.(overlay, ss);   // 12895 ② 칸 안 프레임을 골라도 그 그리드 손잡이 유지
+  { const _cardIn = window.cardListOverlayInner?.(ss); window.frameGridHandlesForInner?.(overlay, _cardIn || ss, ss); }   // 12895 ② 칸 안 프레임을 골라도 그 그리드 손잡이 유지 · 0.9.16 CARD-IMG-RATIO-CANVAS-DRAG-01 = 겹침 카드 칸 고름 = 그 카드 안쪽 그리드 손잡이(분리 꼴과 같은 줄 끌기)
   _updateHandlePositions();
   _startHandleRaf();
 }

@@ -12,7 +12,7 @@
 ═══════════════════════════════════════════════════════════════════════════ */
 import { sec } from '../props/_panel-frame.js';
 import { buildTypographySectionHtml, buildFillSectionHtml } from '../props/_typo-section.js';   // 지디 판 261222 — Typography 공용 부품 그대로(닮은 꼴 새로 만들기 0)
-import { isFrameGridHost, isFrameGridCell, readFrameGrid, frameGridCellTextSize, makeFrameGrid, applyFrameGrid, FRAME_GRID_CELL_TEXT_PX } from '../frame-grid.js';
+import { isFrameGridHost, isFrameGridCell, readFrameGrid, frameGridCellTextSize, makeFrameGrid, applyFrameGrid, FRAME_GRID_CELL_TEXT_PX, FRAME_GRID_CELL_MIN_H } from '../frame-grid.js';
 import { makeAssetBlock, makeTextBlock } from '../block-factory.js';
 import { FILL_KINDS } from '../props/_fill-section.js';   // 라벨 칠 = 프레임 칠 한 자리(frame.paint)
 import { leadMarkRowHTML, leadMarkSVG, wireLeadMark } from './lead-mark.js';
@@ -89,12 +89,18 @@ export function cardListRowDrag(g, i, want) {   // want = 끈 줄의 바닥 전 
   let H = g._rdH0.H;
   const rowPx = (c) => (+c.dataset.gr === i && Number.isFinite(want) ? want : px(c));
   const dragged = +med.dataset.gr === i ? rowPx(med) : H - labs.reduce((n, l) => n + Math.max(rowPx(l), l.querySelector(':scope > [data-card-role="label-box"]')?.offsetHeight || 0), 0);   // 끈 줄 = 그림 줄이면 그 값 · 라벨 줄이면 나머지
-  const a1 = Math.max(0, dragged);
+  const a1 = Math.max(med.children.length ? 0 : FRAME_GRID_CELL_MIN_H, dragged);   // 빈 그림 칸(겹침 = 그림이 카드 배경) 바닥 = 빈 칸 최소(css --fg-cell-min) — 더 줄이면 칸이 버텨 카드가 늘던 것
   if (a1 > H - labMin) H = a1 + labMin;   // ① 라벨 최소에 닿은 뒤 = 카드가 늘어남
   host.dataset.cardHRatio = String(Math.round((H / w) * 1e6) / 1e6);
   host.dataset.cardImgPct = String(Math.min(IMG_PCT_MAX, Math.max(IMG_PCT_MIN, Math.round((a1 * 1000) / H) / 10)));
   cardListFit(host);
   return true;
+}
+/** CARD-IMG-RATIO-CANVAS-DRAG-01(현빈 18946) — 겹침(overlay-top·bottom) 카드 칸 고름이면 그 카드 a2 안 Label 프레임(안쪽 그리드 손잡이를 세울 «칸 안 블럭») · 아니면 null(overlay-handles.js 가 부름) */
+export function cardListOverlayInner(ss) {
+  const host = isFrameGridCell(ss) ? cardListHostOf(ss) : null;
+  if (!host || !/^overlay-(top|bottom)$/.test(_labelPos(host)) || _labelHide(host)) return null;
+  return _gc(ss, 'label')?.querySelector(':scope > [data-card-role="label-box"]') || null;
 }
 /** r9 ⓑ 열 «+»(frame-grid.js 가 부름) — 옛 카드 «+» 꼴: 폭 = 100%(가운데) */
 export function cardListAfterAddCol(host) {
@@ -311,12 +317,13 @@ function _textSecHTML(cards, role) {
 /* CARD-RATIO-FIELD-STALE-AFTER-DRAG-01(지디 판) — 그림:글(%) 꼴이면 Ratio 칸 = 지금 그림 칸 가로:세로(«1:1.39» · 고를 수 없는 맨 앞 줄 · Mix 와 같은 꼴) → 1:1·4:3 을 다시 고르면 값이 달라 change = % · 높이 키 지우고 그 꼴로 */
 const _ratioNow = (card) => { const m = _gc(card, 'media'), w = m?.offsetWidth, h = m?.offsetHeight; return w && h ? `1:${(Math.round((h / w) * 100) / 100).toFixed(2)}` : 'Custom'; };
 function _imgSecHTML(host, cards) {
-  const imgs = cards.map((k) => _role(k, 'img')).filter(Boolean); if (!imgs.length) return '';
+  const imgs = cards.map((k) => _role(k, 'img')).filter(Boolean), ov = _labelPos(host).startsWith('overlay-');
+  if (!imgs.length && !ov) return '';   // 겹침 = 그림이 카드 배경이라 에셋 0 이어도 Image ratio·Ratio 칸은 그대로(CARD-IMG-RATIO-CANVAS-DRAG-01)
   const fit = _same(imgs.map((a) => a.dataset.fit || 'cover'));
   const pct = _imgPct(host);
   return `<div class="prop-row"><span class="prop-label" title="Image : text">Image ratio</span><input type="text" class="prop-input" data-cdl="img:pct" aria-label="Image ratio" title="Image : text — e.g. 50 → 50:50 · outside ${IMG_PCT_MIN}–${IMG_PCT_MAX}% snaps to the nearest end" placeholder="Auto" value="${pct ? `${Math.round(pct)}:${100 - Math.round(pct)}` : ''}"></div>`
     + _selRow('Ratio', 'img:ratio', Object.keys(CARD_RATIOS).map((k) => [k, k]), pct ? null : _ratioKey(host), 1, pct ? _ratioNow(cards[0]) : '')
-    + `<div class="prop-row"><span class="prop-label">Fit</span><div class="prop-align-group">${[['cover', 'Fill'], ['contain', 'Fit']].map(([f, t]) => `<button type="button" class="prop-align-btn${fit === f ? ' active' : ''}" data-cdl="img:fit" data-fit="${f}" title="${t}">${t}</button>`).join('')}</div></div>`;
+    + (!imgs.length ? '' : `<div class="prop-row"><span class="prop-label">Fit</span><div class="prop-align-group">${[['cover', 'Fill'], ['contain', 'Fit']].map(([f, t]) => `<button type="button" class="prop-align-btn${fit === f ? ' active' : ''}" data-cdl="img:fit" data-fit="${f}" title="${t}">${t}</button>`).join('')}</div></div>`);
 }
 /** 카드 목록 «안»(호스트 고름 포함)에 넣으려는가 — 그리드 속 그리드·카드 목록 속 카드 목록 막음(frame-grid.js addFrameGrid 가 부름 · 설계 v3 C16) */
 const _inCardList = (el) => !!el?.closest?.('.cardlist-block');
@@ -466,7 +473,7 @@ function _onLabelClick(e) {   // click · dblclick — 그 점이 Label 안 블�
   const g = _grid(card), open = [card.parentElement, ...card.querySelectorAll('[data-card-role]')].filter((f) => (f === card.parentElement || _isSkip(f)) && !f.classList.contains('frame-entered'));   // 덮개 잠깐 걷음(호스트·안쪽 그리드·a1·a2·Label)
   open.forEach((f) => f.classList.add('frame-entered')); const p = document.elementFromPoint(e.clientX, e.clientY); open.forEach((f) => f.classList.remove('frame-entered'));
   const t = p && g?.contains(p) && !_isSkip(p) ? p : null;
-  if (!t) { if (tg === card) return; }   // 카드 빈 곳 = 카드 길 그대로
+  if (!t) { if (tg === card) return; if (card.classList.contains('selected')) { e.stopImmediatePropagation(); e.preventDefault(); return; } }   // 카드 빈 곳 = 카드 길 그대로 · 고른 카드의 빈 묶음 층(겹침 = 빈 a1) = 그대로 둠(block-drag 내려가기와 서로 넘기며 끝없이 돌던 것)
   e.stopImmediatePropagation(); e.preventDefault();
   (t || card).dispatchEvent(new MouseEvent(e.type, { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY, button: 0, detail: e.detail }));
 }
@@ -480,5 +487,5 @@ if (typeof window !== 'undefined') {
   document.addEventListener('change', _onRadius);
   document.addEventListener('change', _onPanel);
   document.addEventListener('click', _onPanel);
-  Object.assign(window, { addCardListBlock, cardListInsertBlocked, isCardListHost, cardListHostOf, cardListSections, cardListFit, cardListFillEmpty, cardListApply, cardNumberOf, cardListTextPx, cardListAfterAddCol, cardListTypeChanged, cardListRowDrag });
+  Object.assign(window, { addCardListBlock, cardListInsertBlocked, isCardListHost, cardListHostOf, cardListSections, cardListFit, cardListFillEmpty, cardListApply, cardNumberOf, cardListTextPx, cardListAfterAddCol, cardListTypeChanged, cardListRowDrag, cardListOverlayInner });
 }
