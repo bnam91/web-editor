@@ -43,7 +43,9 @@ test('B1 ★펼친 Effects 절 끝 = 펼친 Stroke 절 끝 = --ui-sec-body-pb', 
   await expect(page.locator('#txt-fxsh-card.expanded'), '[전제] 그림자 카드 펼침').toBeVisible();
   await page.evaluate(() => { const c = document.getElementById('txt-stroke-on'); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); });   // 토글 input 은 감춰져 있다(text-stroke-align.dom.spec.js 와 같은 손)
   await expect(page.locator('#txt-stroke-controls'), '[전제] Stroke 펼침').toBeVisible();
-  const fx = await tailGap(page, 'txt-fx-section', '#txt-fx-list > .prop-cell-card');
+  /* 8910 live(w4-8910-verdict · section-effects@main · 블럭 04 · 절 Effects · 행 rid effects) — 깃발 켬 판은 카드 아래 표준 줄(.prop-std-rest)이 더 있어 «카드 → 다음 절» 이 절 끝이 아님 → 자 = Effects 몸 마지막 보이는 요소 · 끔 판 옛 카드 자 그대로 */
+  const fxStd = await page.evaluate(() => !!document.querySelector('#txt-fx-section .prop-sec-body > .prop-std'));
+  const fx = await tailGap(page, 'txt-fx-section', fxStd ? '#txt-fx-section .prop-sec-body > *' : '#txt-fx-list > .prop-cell-card');
   const st = await tailGap(page, 'txt-stroke-section', '#txt-stroke-controls > *');
   console.log('  B1:', JSON.stringify({ id, fx, st }));
   /* ★기대 바뀜(재설계 1차 v9 · Figma F1-1): 절 몸 아래 여백 토큰 --ui-sec-body-pb = 16(옛 10 · editor-base.css) — 숫자를 박지 않고 토큰을 읽는다(둘이 같다 = 이 칸의 뜻) */

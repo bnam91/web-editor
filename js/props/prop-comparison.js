@@ -210,7 +210,7 @@ export function showComparisonProperties(block) {
       ${colParts.map(x => x.content).join('')}${cellTypo ? '' : _typoSize('cmp-rfont', 'Content text size', parseInt(d.rowFont) || 18, 10, 40)}`),   // ★C7 13320·13073 T1 — 둘째 글 크기(내용) = Component Content 끝 · 공용 크기 칸 그대로(id cmp-rfont-size-number · 키 rowFont 무변) · 칸 고른 때(cellTypo)는 옛 그대로
       // 띄우기 토글 = Position 절 머리 손잡이(안 띄웠으면 머리만 남는다) · 공용 X/Y 줄 라벨은 U0b 가 「X / Y」로 고쳤다(걷기 불필요)
       // std128 W5 — 표준 Position(몸 = positionSectionHTML · 머리 = [슬라이드 막힘][IAL] positionHeadToolsHTML · IAL id cmp-float-toggle 그대로 · 회전 없음)
-      sec('position', positionSectionHTML({ prefix: 'cmp', flowAlign6: compTabInScope(block), posEl: block }), {
+      sec('position', positionSectionHTML({ prefix: 'cmp', flowAlign6: compTabInScope(block), posEl: block }).replace('<div class="prop-row" data-float-align-row=', '<div class="prop-row" id="cmp-align-row" data-float-align-row='), {
         headTools: positionHeadToolsHTML({ prefix: 'cmp', ialId: 'cmp-float-toggle', ialOn: floating, rotCan: false }),
       }),
       /* ★표준 Layout L3·L4(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 옛 cmp-ovl/rowh/rowgap/padx/pady 슬라이더 걷음 · 숫자 칸 id·키·범위 무변
@@ -218,7 +218,7 @@ export function showComparisonProperties(block) {
       sec('layout', `${layoutSlotNumberHTML({ id: 'cmp-ovl-num', label: 'Overlap', min: 0, max: 80, value: _num(d.overlap, 32) })}${layoutSlotNumberHTML({ id: 'cmp-rowh-num', label: 'Row height', min: 24, max: 140, value: parseInt(d.rowH) || 64 })}${layoutGapSlotHTML({ id: 'cmp-rowgap-num', value: _num(d.rowGap, 8), min: 0, max: 40 })}`),
       sec('padding', layoutPadSlotHTML({ xId: 'cmp-padx-num', yId: 'cmp-pady-num', x: parseInt(d.padX) || 0, y: parseInt(d.padY) || 0, xMax: 160, yMax: 80 })),
       sec('appearance', `
-      ${appearanceSectionHTML({ prefix: 'cmp', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'cmp-rad-num', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: _num(d.radius, 20), max: 40 }, std366: _f6 })}${redactSection}`, { ..._fd, headTools: appearanceHeadToolsHTML({ prefix: 'cmp' }) }),   /* ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 */
+      ${appearanceSectionHTML({ prefix: 'cmp', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'cmp-rad-num', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: _num(d.radius, 20), max: 40 }, std366: _f6 }).replace('<div class="ui-appearance"', '<div class="ui-appearance" id="cmp-app-box"')}${redactSection}`, { ..._fd, headTools: appearanceHeadToolsHTML({ prefix: 'cmp' }) }),   /* ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 */
       /* std128 W5 — 표준 Typography 크기칸 둘(그래프 _typoSize 선례 · 부위 이름 = 칸 위 field-label · 옛 슬라이더 쌍 걷음 · 숫자 칸 id = <p>-size-number 부품 계약 · 키 titleFont/rowFont 그대로) */
       cellTypo ? sec('typography', cellTypo, _fd) : sec('typography', `${_typoSize('cmp-tfont', 'Title size', parseInt(d.titleFont) || 26, 12, 56)}`, _fd),
       sec('fill', (cellFill || '') + _imgBgRow + (cellFill ? '' : (_f6 ? fillSectionHTML({ prefix: 'cmp-fill', std: true, dimAllWhy: '비교표는 칸마다 색을 Component «Column Colors» 에서 정해요' }) : '')), _fd),   // 블럭 Fill(칸 안 고름) = 블럭 칠 키 없음(칼럼마다 색 = Component «Column Colors») → f6 = 통째 흐림+까닭(공용 dimAllWhy · id 0·키 0) · 머리 = _fd 공용 접기(⑥ 다른 절과 같음) · 끔 = 옛 바이트(절 안 그림)

@@ -160,7 +160,8 @@ test('P8 에셋 — ⑥ Position 끝 Rotation 줄(asset-rot-number · 90° · �
   await expect(s.locator('#asset-rot-number'), '★회전 칸 보이고 씀').toBeEnabled();
   await expect(s.locator('#asset-rot-number-scrub'), '★끌기 손잡이').toBeVisible();
   await expect(s.locator('#asset-rot-90'), '★90° 단추').toBeEnabled();
-  expect(await s.locator('.prop-rot-row').evaluate((r) => r === r.closest('.prop-sec-body').lastElementChild || !r.nextElementSibling), '★Rotation 줄 = Position 끝').toBe(true);
+  /* ★기대 바뀜(dstd 켬 85aabc7a7 · section-position@main): 옛 .prop-rot-row 꼴 → 표준 rotation 줄(rid) = 표준 틀 끝 줄 */
+  expect(await s.locator('#asset-rot-number').evaluate((n) => { const r = n.closest('.prop-std .lrow[data-rid]'); return !!r && r.dataset.rid === 'rotation' && !r.nextElementSibling; }), '★Rotation 줄 = Position 끝').toBe(true);
   for (const id of ['asset-flip-h', 'asset-flip-v']) {
     await expect(s.locator('#' + id), `★${id} 막힘`).toBeDisabled();
     expect(await s.locator('#' + id).getAttribute('title'), `★${id} 까닭`).toMatch(/반전은 다음 판/);

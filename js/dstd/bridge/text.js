@@ -1,0 +1,112 @@
+/* text 묶음 다리(계약 v2 · apply.js) — 블럭마다 byBlock 한 항목 · 근거 = rp-serve/catalog/docs/dstd g1~g8.json(판정 a 만 다리 · c = 다리 안 놓음 → rest)
+ * 열쇠 "<rid>:<줄>-<칸>" = 칸 · "<rid>" = 모듈 줄 통째(stroke-sides·corners·text-style·effects) · 절 머리 줄은 다리 밖
+ * 못 닿는 절: size·padding 은 앱이 Layout 묶음의 다른 몸(data-sec=size|padding)이라 layout 문서가 못 찾음 — 다리는 적어 둠(apply 쪽 판정 대기)
+ * 판정 10 (가) 반영 중 · 시험 전 — ③ Gap = Layout gap 줄(0-0 열 · 0-1 줄 · 값 하나 블럭 = 0-1 흐림) · ⑦ Hug = Component 몫(comp) · ⑨ 밑줄 = text-style 줄 값 배열(서식 단추·밑줄 색·밑줄 두께) · ⑤ Templates = sec.template(바탕 05fb17bbb 표준 틀) */
+const WAIT = '판정 7 (가) 반영 중 · 시험 전';
+const NOGAP = '이 블럭은 안에 든 것이 없어 간격이 없어요';
+const NA = '이 블럭은 이 칸을 받지 않아요';
+const ONEGAP = '이 블럭은 간격이 하나예요';
+const TPL = { 'template-name:0-0': 'blk-tpl-name', 'folder:0-0': 'blk-tpl-folder', 'folder-new:0-0': 'blk-tpl-folder-new-wrap', 'tags-comma:0-0': 'blk-tpl-tags', 'save:0-0': 'blk-tpl-save' };
+const UL = (p) => [`${p}-style-group`, `${p}-ul-color-row`, `${p}-ul-row`];
+/* 09 글꼴·줄간격 = 앱 prop-label-group.js LG_NA.typography 가 그린 뒤 title 을 덮음 → 같은 글 · GIF 흐림은 앱 wireAnimGifBtn 몫(다리 안 걺)
+ * Selection(판정 ① 대기 · 현빈 답 전) = 이미 Component 탭 색 칸 → 다리 0 · 절 통째 skip(옛 몸 그대로) · export = 첫 판 옛 몸(다리 0) */
+/* Appearance 줄 통째 = 앱 Appearance 덩어리(.ui-appearance · Opacity·반경·모서리 단추·네 칸 한 몸) — 단추 id 만 걸면 그 id 가 없는 판(태그 묶음 태그 안 고름 = lg-corners)에 덩어리째 rest 로 감 */
+const APP = '.prop-section[data-sec="appearance"] .ui-appearance';
+/* 판정 2 (고쳐 씀 · 현빈 261223) 반영 중 · 시험 전 — Fill 이 블럭 칠이 아닌 블럭 = 라벨 색 줄(color-text 글자색 · color-bg 바탕색) · 기본 color 줄은 흐림 */
+const LBLCOL = '이 블럭은 글자색·바탕색 줄에서 바꿔요';
+const LG_TYPO = '태그 글꼴은 크기·굵기만 저장돼요';
+
+const txtSec = (o = {}) => ({
+  position: {
+    'alignment:0-0': '[data-float-align-row]:has(> #{p}-flow-align-group), #{p}-flow-align-group:not([data-float-align-row] > *)',   /* 줄째(가로 셋 + 세로 셋 + 사슬 · S0-5 여섯) — 가로 묶음 id 만 걸면 세로 셋이 rest 로 떨어짐(flowalign6-3456 · rpqa-q334 B1) */
+    'position:0-0': '{p}-x-number', 'position:0-1': '{p}-y-number',
+    'rotation:0-0': '{p}-rot-number', 'rotation:0-1': '{p}-rot-90', 'rotation:0-2': '{p}-flip-h', 'rotation:0-3': '{p}-flip-v',
+  },
+  layout: { 'dimensions:0-0': '{p}-width-number', 'dimensions:0-1': '{p}-height-number', 'indiv-pad': '{p}-ph-chain' },
+  typography: {
+    'font:0-0': '{p}-font-picker', 'weight-size:0-0': '{p}-font-weight', 'weight-size:0-1': '{p}-size-number',
+    'text-style': UL('{p}'), 'line-height:0-0': '{p}-lh-number', 'line-height:0-1': '{p}-ls-col', 'text-alignment:0-0': '{p}-align-group',
+  },
+  fill: { 'color:0-0': '{p}-color-hex', 'cvar:0-0': '{p}-color-chips' },
+  stroke: { 'stroke-sides': '{p}-stroke-controls' },
+  appearance: { corners: APP },
+  effects: { effects: '{p}-fx-list' },
+  template: TPL,
+  ...o,
+});
+
+const txtExc = (o = {}) => ({
+  layout: { dim: {
+    'dimensions:0-1': '글 높이 = 내용(Hug) — 높이는 저절로 정해져요',
+    'dimensions:end': `글 블럭 끝 칸 = Hug(앱 칸은 그대로 · 📌 높이 고정 없음) · ${WAIT}`,
+    'exclude-padding:0-0': NA, 'clip-content:0-0': NA, 'gap:0-0': NOGAP, 'gap:0-1': NOGAP,
+  }, comp: ['ratio'] },
+  ...o,
+});
+
+const txt = (sel, o = {}) => ({ sel, p: 'txt', sec: txtSec(o.sec), exc: txtExc(o.exc) });
+
+export default {
+  p: 'txt',
+  blocks: ['01', '09', '10', '02', '11', '03', '12', '04', '13', '05', '06', '07', '08'],
+  sec: {
+    gif: { 'create-gif:0-0': 'open-anim-btn' },
+  },
+  byBlock: [
+    /* 08 빈 글 = 보통 글 + data-blank — 04 와 같은 길 · 좁은 선택자라 맨 앞 */
+    txt('.text-block[data-blank="true"]'),
+    /* 11 말풍선 — 모서리 = 말풍선 반경(산 칸) · Stroke 절 없음 */
+    txt('.speech-bubble-block', { exc: { stroke: { skip: ['*'] } } }),
+    /* 13 곡선 글 — Layout 절 없음(⑥) · 꾸밈·줄간격 = liner-transform 이 흐림 · 크기 = 산 칸 lnr-fontsize(txt 크기 칸은 라이너면 꺼짐 · typography_v1.13) */
+    txt('.liner-block', { sec: { typography: { ...txtSec().typography, 'weight-size:0-1': 'lnr-fontsize' } }, exc: { layout: { skip: ['*'] }, typography: { keepOld: ['line-height', 'weight-size'] }   /* 라이너 = liner-transform 이 그린 뒤 이 줄에 자간 칸을 꽂고 제 흐림·까닭을 담 → 옛 몸 그대로(대성 261223 · D3 겹침) */ } }),
+    /* 10 아이콘 텍스트 — Gap = Layout gap 줄(판정 3 (가) 반영 중 · 시험 전) · 방향 = rest · Stroke 절 없음 */
+    { sel: '.icon-text-block', p: 'txt', sec: txtSec({ layout: { ...txtSec().layout, 'gap:0-0': 'itb-gap-number' } }), exc: txtExc({ layout: { dim: { ...(({ 'gap:0-0': _g, ...d }) => d)(txtExc().layout.dim), 'gap:0-1': ONEGAP }, comp: ['ratio'] }, stroke: { skip: ['*'] } }) },
+    /* 09 태그 묶음 — 접두어 lg · 회전 없음(⑩) · 글꼴·줄간격·정렬 = 키 없음 흐림 · 효과 몸 0(⑥) · Fill = 라벨 색 줄(글자 = lg-item-color 고른 태그만 · 바탕 = lg-fill 전부 / lg-item-bg 고른 태그) */
+    {
+      sel: '.label-group-block', p: 'lg',
+      sec: {
+        position: { 'position:0-0': '{p}-x-number', 'position:0-1': '{p}-y-number', 'rotation:0-0': '{p}-rot-number' },
+        layout: { 'dimensions:0-0': '{p}-width-number', 'dimensions:0-1': '{p}-height-number', 'indiv-pad': 'lg-pady-number', 'gap:0-0': 'lg-gap-number' },
+        typography: { 'font:0-0': '{p}-font-picker', 'weight-size:0-0': '{p}-font-weight', 'weight-size:0-1': '{p}-size-number', 'text-style': UL('{p}'), 'line-height:0-0': '{p}-lh-number', 'line-height:0-1': '{p}-ls-col' },
+        fill: { 'color-text:0-0': 'lg-item-color-hex', 'color-bg:0-0': ['lg-fill-hex', 'lg-item-bg-hex'] },
+        stroke: { 'stroke-sides': 'lg-stroke-controls' },
+        appearance: { corners: APP },
+        template: TPL,
+      },
+      exc: {
+        position: { dim: { 'rotation:0-0': '태그 묶음은 회전·반전이 없어요', 'rotation:0-1': '태그 묶음은 회전·반전이 없어요', 'rotation:0-2': '태그 묶음은 회전·반전이 없어요', 'rotation:0-3': '태그 묶음은 회전·반전이 없어요' } },
+        layout: { dim: { 'dimensions:0-1': '태그 묶음 높이 = 내용(Hug)', 'exclude-padding:0-0': NA, 'clip-content:0-0': NA, 'gap:0-1': ONEGAP } },
+        typography: { dim: { 'font:0-0': LG_TYPO, 'line-height:0-0': LG_TYPO, 'line-height:0-1': LG_TYPO, 'text-alignment:0-0': '태그 묶음은 크기·굵기만 저장해요' } },
+        fill: { dim: { 'color:0-0': LBLCOL }, dimIfMissing: { 'color-text:0-0': '태그를 고르면 그 태그 글자색을 바꿀 수 있어요' } },
+        selection: { skip: ['*'] },
+        effects: { skip: ['*'] },
+      },
+    },
+    /* 12 인용구 — 접두어 qt(글 = qt-typo · 글자색 = qt-textcol) · 회전 없음(⑩) · 모서리 없음 · Effects·GIF 절 없음(⑥) */
+    {
+      sel: '.quote-block', p: 'qt',
+      sec: {
+        position: { 'position:0-0': '{p}-x-number', 'position:0-1': '{p}-y-number' },
+        layout: { 'dimensions:0-0': '{p}-width-number', 'dimensions:0-1': '{p}-height-number' },
+        typography: { 'font:0-0': 'qt-typo-font-picker', 'weight-size:0-0': 'qt-typo-font-weight', 'weight-size:0-1': 'qt-typo-size-number', 'text-style': UL('qt-typo'), 'line-height:0-0': 'qt-typo-lh-number', 'line-height:0-1': 'qt-typo-ls-col', 'text-alignment:0-0': 'qt-align-group' },
+        fill: { 'color:0-0': 'qt-textcol-hex', 'cvar:0-0': 'qt-textcol-chips' },
+        stroke: { 'stroke-sides': '{p}-stroke-controls' },
+        template: TPL,
+      },
+      exc: {
+        position: { dim: { 'rotation:0-0': '인용구는 회전·반전이 없어요', 'rotation:0-1': '인용구는 회전·반전이 없어요', 'rotation:0-2': '인용구는 회전·반전이 없어요', 'rotation:0-3': '인용구는 회전·반전이 없어요' } },
+        layout: { dim: { 'dimensions:0-0': '인용구 너비 = 내용(auto)', 'dimensions:0-1': '인용구 높이 = 내용(auto)', 'exclude-padding:0-0': NA, 'clip-content:0-0': NA, 'gap:0-0': NOGAP, 'gap:0-1': NOGAP } },
+        effects: { skip: ['*'] },
+        gif: { skip: ['*'] },
+      },
+    },
+    /* 06 태그 글 — 모서리 = label 접두어(산 칸) */
+    txt('.text-block:has(.tb-label)'),
+    txt('.text-block:has(.tb-h1)'),
+    txt('.text-block:has(.tb-h2)'),
+    txt('.text-block:has(.tb-h3)'),
+    txt('.text-block:has(.tb-body)'),
+    txt('.text-block:has(.tb-caption)'),
+    txt('.text-block:has(.tb-bullet)'),
+  ],
+};

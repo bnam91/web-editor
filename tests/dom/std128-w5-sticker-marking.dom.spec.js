@@ -22,7 +22,7 @@ const q = (page, sel) => page.evaluate((sel) => document.querySelectorAll(`#pane
 const setNum = (page, sel, v) => page.evaluate(([sel, v]) => { const n = document.querySelector(sel); n.value = v; n.dispatchEvent(new Event('input', { bubbles: true })); n.dispatchEvent(new Event('change', { bubbles: true })); }, [sel, v]);
 
 async function rotates(page, id, numSel) {
-  expect(await q(page, `[data-sec="position"] .prop-rot-row ${numSel}`), `★Position 절 표준 회전 줄 ${numSel}`).toBe(1);
+  expect(await q(page, `[data-sec="position"] :is(.prop-rot-row, .lrow[data-rid="rotation"]) ${numSel}`), `★Position 절 표준 회전 줄 ${numSel}`).toBe(1);
   await setNum(page, `#panel-right ${numSel}`, '30');
   const r = await page.evaluate((id) => { const b = document.getElementById(id); return { key: b.dataset.rotation, tf: /rotate\(30deg\)/.test(b.style.transform) }; }, id);
   expect(r, '회전 = 옛 키 rotation · 그려짐').toEqual({ key: '30', tf: true });

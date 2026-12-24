@@ -43,7 +43,7 @@ const secInfo = (page, key) => page.evaluate((key) => {
     labels: [...s.querySelectorAll('.prop-label')].map((e) => e.textContent.trim()),
   };
 }, key);
-const inFill = (page, sel) => page.evaluate((sel) => !!document.querySelector(`#panel-right .prop-section[data-sec="fill"] .ui-fill[data-part="fill"] ${sel}`), sel);
+const inFill = (page, sel) => page.evaluate((sel) => !!document.querySelector(`#panel-right .prop-section[data-sec="fill"] :is(.ui-fill[data-part="fill"], .prop-std) ${sel}`), sel);   /* ★기대 바뀜(dstd 켬 · 표준 Fill 몸 = .prop-std) */
 const hints = (page) => page.evaluate(() => document.querySelectorAll('#panel-right .prop-hint').length);
 
 test.describe('quote', () => {

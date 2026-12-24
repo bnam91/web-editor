@@ -49,10 +49,11 @@ const readGaps = (page) => page.evaluate(() => {
     out.push({ sec: s.dataset.sec || 'layout-group', last: i === secs.length - 1, gap: Math.round((s.getBoundingClientRect().bottom - maxB) * 100) / 100 });
   });
   const css = getComputedStyle(document.documentElement);
-  return { gaps: out, tok: parseFloat(css.getPropertyValue('--ui-sec-body-pb')), tokLast: parseFloat(css.getPropertyValue('--ui-space-2')) };
+  return { gaps: out, tok: parseFloat(css.getPropertyValue('--ui-sec-body-pb')), tokLast: parseFloat(css.getPropertyValue('--ui-space-2')), std: !!document.querySelector('#panel-right .prop-std') };
 });
 /* 맨 끝 절은 틀이 패널 끝 여백(--ui-space-2)을 따로 준다 — 그 절도 «꼬리 margin 0 + 토큰» 이어야 한다 */
-const judgeGaps = ({ gaps, tok, tokLast }) => gaps.filter((g) => Math.abs(g.gap - (g.last ? tokLast : tok)) > 0.5).map((g) => `${g.sec}=${g.gap}`);
+/* 8910 live(w4-8910-verdict · 블럭 04 · 13 절 다 · 끝 Templates 도) = 모든 절 끝 같음 · «끝 절 = --ui-space-2» 규칙은 표준에 없음 — 깃발 켬 판(.prop-std) 기대 = 모든 절 끝 --ui-sec-body-pb(16) · 끔 판 옛 끝 절 규칙 그대로 */
+const judgeGaps = ({ gaps, tok, tokLast, std }) => gaps.filter((g) => Math.abs(g.gap - (g.last && !std ? tokLast : tok)) > 0.5).map((g) => `${g.sec}=${g.gap}`);
 
 test('B1 ★펼친 절 아래 여백이 전부 --ui-sec-body-pb — Effects(카드 있음)도 다른 절과 같다', async ({ page }) => {
   const errs = await scene(page);
@@ -72,7 +73,9 @@ test('B1b ★내장 양성대조 — Effects 카드 꼬리에 margin 을 심으�
   await openText(page);
   await addFx(page, 'txt', 'reflect');   // ★기대 바뀜(C7 넓은 판 · 13108 E1 — Effects 머리 [+] 걷음 → 몸 드롭다운 · grad _fx-add addFx/openFxBody · 탑 261208) — 옛 = #txt-fx-add-btn → [data-fx=reflect]
   await expect(page.locator('#txt-fx-list')).toBeAttached();
-  await page.evaluate(() => { const l = document.getElementById('txt-fx-list'); const last = l.lastElementChild || l; last.style.marginBottom = '17px'; });
+  /* 8910 live(w4-8910-verdict · section-effects@main · 블럭 04 · 절 Effects · 행 rid effects) — 깃발 켬 판 Effects 몸 마지막 보이는 것 = 효과 드롭다운 줄(.prop-std-rest) → 심는 자리 = 그 몸의 마지막 보이는 요소 · 끔 판 옛 #txt-fx-list 꼬리 그대로 */
+  await page.evaluate(() => { const l = document.getElementById('txt-fx-list'), body = l.closest('.prop-sec-body'), std = body?.querySelector(':scope > .prop-std');
+    const last = std ? [...body.children].filter((e) => e.getClientRects().length).pop() : (l.lastElementChild || l); last.style.marginBottom = '17px'; });
   expect(judgeGaps(await readGaps(page)).join(' | '), '★꼬리 margin 을 못 잡는다 — B1 은 공짜 초록이다').toContain('effects=');
 });
 

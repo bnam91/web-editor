@@ -270,7 +270,7 @@ export function showStickerProperties(block) {
       ${positionSectionHTML({ prefix: 'stk-icon', posEl: null, xy: false, rot: { p: 'stk-icon', numberId: 'stk-icon-rot-num', value: parseFloat(block.dataset.rotation) || 0, flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } })}`);
     put('size', layoutSizeRowHTML({ prefix: 'stk-icon', one: { id: 'stk-icon-size-num', label: 'Size', icon: 'px', min: 16, max: 600, value: parseInt(block.dataset.size) || 64 } }));   // ★표준 Layout(C2) — 옛 슬라이더 stk-icon-size 걷음 · 숫자 칸 id·범위 무변
     put('fill', `
-      ${fillSectionHTML({ prefix: 'stk-icon-fill', removeWhy: '아이콘이 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'stk-icon-color', hex: _stkIconShown, alpha: parseAlphaFromColor(_stkIconShown) }).replace('<div class="prop-color-field">', '<div class="prop-color-field" title="SVG가 currentColor를 쓰는 아이콘만 색상이 반영됩니다.">') })}`);   // rpqa g2#19 — 늘 보이는 prop-hint 문장 → 색 칸 title
+      ${fillSectionHTML({ prefix: 'stk-icon-fill', removeWhy: '아이콘이 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'stk-icon-color', hex: _stkIconShown, alpha: parseAlphaFromColor(_stkIconShown) }).replace('<div class="prop-color-field">', '<div class="prop-color-field" title="SVG가 currentColor를 쓰는 아이콘만 색상이 반영됩니다.">') }).replace('class="ui-fill"', 'class="ui-fill" id="stk-icon-fill-box"')}`);   // rpqa g2#19 — 늘 보이는 prop-hint 문장 → 색 칸 title
   }
   if (basic && !isCount) put('content', `
     <div id="stk-mode-section">
@@ -296,7 +296,7 @@ export function showStickerProperties(block) {
         w: { id: 'stk-hl-w-num', min: 10, max: 1200, value: parseInt(block.dataset.hlW) || 160 },
         h: { id: 'stk-hl-h-num', min: 4, max: 400, value: parseInt(block.dataset.hlH) || 28 } })}
     </div>`);
-    put('fill', fillSectionHTML({ prefix: 'stk-hl-fill', removeWhy: '형광펜이 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'stk-hl-color', hex: _stkHlShown, alpha: parseAlphaFromColor(_stkHlShown) }) }));
+    put('fill', fillSectionHTML({ prefix: 'stk-hl-fill', removeWhy: '형광펜이 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'stk-hl-color', hex: _stkHlShown, alpha: parseAlphaFromColor(_stkHlShown) }) }).replace('class="ui-fill"', 'class="ui-fill" id="stk-hl-fill-box"'));
   }
   /* ★현빈 261123 — 선 형광펜(highlightB) = Stroke 절 «밖» Special «Highlight» 로 이사(선이 곧 몸 · 정본 시안 8910 strokestd2 20) · 몸 컨트롤·id·배선 그대로 · «두께» → «굵기»(이름 통일) */
   let _hlbSpecialHTML = '';
@@ -323,7 +323,7 @@ export function showStickerProperties(block) {
       ${layoutSlotNumberHTML({ id: 'stk-hlb-period-num', label: 'Period', min: 6, max: 200, value: parseFloat(block.dataset.period) || 30 })
         .replace('class="prop-row ui-lay-slot-num"', `class="prop-row ui-lay-slot-num stk-hlb-wavy-row" style="display:${block.dataset.lineStyle === 'wavy' ? 'flex' : 'none'};"`)}
     </div>`;
-    put('fill', fillSectionHTML({ prefix: 'stk-hlb-fill', removeWhy: '형광펜이 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'stk-hlb-color', hex: _stkHlShown, alpha: parseAlphaFromColor(_stkHlShown) }) }));
+    put('fill', fillSectionHTML({ prefix: 'stk-hlb-fill', removeWhy: '형광펜이 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'stk-hlb-color', hex: _stkHlShown, alpha: parseAlphaFromColor(_stkHlShown) }) }).replace('class="ui-fill"', 'class="ui-fill" id="stk-hlb-fill-box"'));
   }
   if (basic) {
     if (!isCount) put('size', `
@@ -409,7 +409,7 @@ ${std ? /* ⑤ F5-a 197·130 — 늘 보이는 슬라이더 셋 걷음 = 표준 
     <div id="stk-text-pad-section">${layoutPadSlotHTML({ xId: 'stk-t-pad-x-num', yId: 'stk-t-pad-y-num', x: tPadX, y: tPadY, max: 400 })}
     </div>`);   // ★표준 Layout(C2) — 옛 슬라이더 stk-t-pad-x/y 걷음
     put('appearance', `
-      ${appearanceSectionHTML({ prefix: 'stk-t', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'stk-t-radius-num', corners: readCorners(block.dataset, 'cornerRadius', block.dataset.cornerRadius), value: tCornerR, max: 400 } })}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 -->`);
+      ${appearanceSectionHTML({ prefix: 'stk-t', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'stk-t-radius-num', corners: readCorners(block.dataset, 'cornerRadius', block.dataset.cornerRadius), value: tCornerR, max: 400 } }).replace('class="ui-appearance"', 'class="ui-appearance" id="stk-t-app"')}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 -->`);
     put('position', `
     <div id="stk-text-rot-section">
       ${positionSectionHTML({ prefix: 'stk-t', posEl: null, xy: false, rot: { p: 'stk-t', numberId: 'stk-t-rot-num', value: tRotation, flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } })}
@@ -439,9 +439,9 @@ ${std ? /* ⑤ F5-a 197·130 — 늘 보이는 슬라이더 셋 걷음 = 표준 
       <div class="prop-row"><span class="prop-label">Subtext</span><input type="text" class="prop-input" id="stk-sub-text" maxlength="60" value="${escHtml(block.dataset.subText || '')}" placeholder="e.g. COMPLETED" style="flex:1;min-width:0"></div>`, { title: 'Mark', id: 'stk-mark-section' }));
   const _ringBW = Math.round(parseFloat(block.dataset.ringBorderW) || 0);
   const isMark = (shape === 'circle' || shape === 'burst') && !isCount;
-  if (isMark) put('stroke', strokeSectionHTML({ prefix: 'stk-ring', noAlign: true, width: _ringBW, maxWidth: 12, widthId: 'stk-ring-bw-num', colorId: 'stk-ring-stk', on: _ringBW > 0,
+  if (isMark) put('stroke', strokeSectionHTML({ prefix: 'stk-ring', bodyId: 'stk-ring-stroke', noAlign: true, width: _ringBW, maxWidth: 12, widthId: 'stk-ring-bw-num', colorId: 'stk-ring-stk', on: _ringBW > 0,
     color: block.dataset.ringBorderColor || block.dataset.textColor || '#ffffff', alpha: parseAlphaFromColor(block.dataset.ringBorderColor || block.dataset.textColor || '#ffffff') }));   // std128 W5 — 인증마크 테두리 = 표준 Stroke(옛 Mark 절 슬라이더 stk-ring-bw · 없음 = 굵기 0 · 키 ringBorderW/ringBorderColor 그대로)
-  if (!isText) put('appearance', appearanceSectionHTML({ prefix: 'stk', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: extra.appearanceRadius || null }));   // 마킹 사각 = 모서리 칸 함께(std128 W5)   // ★표준 Appearance A4(C2) — 글 밖 모양 = Opacity 만(모서리 없음)
+  if (!isText) put('appearance', appearanceSectionHTML({ prefix: 'stk', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: extra.appearanceRadius || null }).replace('class="ui-appearance"', 'class="ui-appearance" id="stk-app"'));   // 마킹 사각 = 모서리 칸 함께(std128 W5)   // ★표준 Appearance A4(C2) — 글 밖 모양 = Opacity 만(모서리 없음)
   /* ⑤ F5-a(ULTRAPLAN-0914 · 231 · 230) — 범위면 Design 표준 절 꼴로 덧(새 저장 키 0 · 못 받는 칸 = 흐림 + 까닭 title · 새 배선 0):
      231 X/Y = 스티커 자리 키(dataset.x/y)는 있으나 패널 쓰기 길이 아직 없음 → 흐림(코인만 제 X/Y 산 칸) · 선 스티커(화살표·선 형광펜)는 두 끝점이 자리
      231 Layout = 이펙트·코인 = 캔버스 모서리 끌기만 · 선 스티커 = 두 끝점 → W/H 흐림

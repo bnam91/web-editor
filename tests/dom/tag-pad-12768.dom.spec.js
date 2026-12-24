@@ -37,7 +37,11 @@ const OLD = '<div class="text-block" id="tbOld" data-type="label" style="padding
 
 test('G1 태그 고름 — Padding 가로 칸 보임 · 태그 좌우 = Component(kind) 칸', async ({ page }) => {
   const { errs } = await scene(page);
-  expect(await where(page, 'txt-ph-number'), '★태그인데 Design Padding 가로 칸(블럭 바깥)이 안 보인다(옛 A8 숨김)').toEqual({ sec: 'padding', shown: true });
+  /* 8910 live(w4-8910-verdict · section-layout@main · 블럭 06 태그 · 절 Layout · 행 rid indiv-pad) — 글 깃발 켬 판 = 보이는 머리 «Layout» + 행 rid indiv-pad · 묶음 DOM data-sec = size(layout-qt-frame-366 Q1 과 맞춤) · 끔 판 옛 {sec:'layout'} */
+  const phStd = await page.evaluate(() => { const e = document.getElementById('txt-ph-number'); const row = e?.closest('.prop-std [data-rid]'); if (!row) return null; const s = e.closest('.prop-section[data-sec]');
+    return { sec: s?.dataset.sec ?? null, shown: !!e.getClientRects().length, head: (s?.querySelector(':scope > .prop-sec-head .prop-sec-title-text, :scope > .prop-sec-head .prop-section-title')?.textContent || '').trim(), rid: row.dataset.rid }; });
+  expect(phStd ?? await where(page, 'txt-ph-number'), '★태그인데 Design Padding 가로 칸(블럭 바깥)이 안 보인다(옛 A8 숨김)').toEqual(phStd ? { sec: 'size', shown: true, head: 'Layout', rid: 'indiv-pad' } : { sec: 'layout', shown: true });   /* ★기대 바뀜(dstd 켬 · padding 절 = Layout 한 절로 합침 · 보임 그대로 잼) */
+ 
   await showComp(page, '#txt-label-padx-number', { what: '태그 좌우(kind 띠 · ad894f04b)' });   // ★기대 바뀜(차례 5) — kind 칸 = Design 숨음 + Component 보이고 눌림
   expect(await where(page, 'txt-label-padx-number'), '★태그 좌우(알약 안쪽) = Component 태그 전용 칸(kind 절)이 아니다').toEqual({ sec: 'kind', shown: true });
   expect(await page.evaluate(() => document.querySelectorAll('#panel-right .prop-section[data-sec="padding"] #txt-label-padx-number').length), '★Padding 절에 태그 좌우가 남음').toBe(0);

@@ -1,0 +1,189 @@
+/* dstd 바탕 고리(P4-BASE-DESIGN ②③④⑤-그리기·⑦·⑧) — 카탈로그 절 틀(asm.sectionLook)에 앱 살아 있는 칸을 옮겨 심는다.
+ * 부르는 곳 = _panel-frame.js renderPanel 의 globalThis.dstdApply?.() 한 줄(props → dstd import 0 = 순환 0).
+ * FAMILY 깃발 기본 전부 false = 아무것도 안 함 = 옛 바이트 그대로. 묶음 다리 내용(bridge.js)은 다음 단계. */
+import * as ASM from './asm.js';
+import SECTIONS from './sections.js';
+import LABELS from './labels.js';
+import * as AX from './atomsx/index.js';
+import BRIDGE from './bridge.js';
+import EXC from './exceptions.js';
+import { redrawFor } from './redraw.js';
+import { propPanel } from '../globals.js';
+/* APP = 카탈로그 embed.js APP_MODS 와 같은 목록(앱 안 경로) */
+import * as M1 from '../props/_helpers.js';
+import * as M2 from '../props/_layout-section.js';
+import * as M3 from '../props/_position-section.js';
+import * as M4 from '../props/_panel-frame.js';
+import * as M5 from '../props/_section-spec.js';
+import * as M6 from '../props/color-picker.js';
+import * as M7 from '../props/_fill-section.js';
+import * as M8 from '../props/_stroke-section.js';
+import * as M9 from '../props/_effects-section.js';
+import * as M10 from '../props/_appearance-section.js';
+import * as M11 from '../props/_typo-section.js';
+import * as M12 from '../props/_img-pick.js';
+import * as M13 from '../props/color-var-chips.js';
+import * as M14 from '../props/_grid-picker.js';
+
+const APP = Object.assign({}, M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14);
+
+/* 묶음 깃발 — 꼴 = _panel-frame.js COMP_TAB_FAMILY · 켤 때는 그 묶음 다리·시험과 같은 커밋 */
+export const FAMILY = { text: true, asset: true, shape: true, frame: false, card: false, sticker: false, chart: false, misc: false };   /* 파일럿 = 글·에셋·도형 3 묶음만 켬(현빈 261223 «첫 출시 아니고 파일럿») · 나머지 5 = 끔(옛 패널) · 몸은 합본에 다 있음 */
+export const FAMILY_SEL = {
+  text: ['.text-block', '.icon-text-block', '.label-group-block', '.quote-block'],
+  asset: ['.asset-block', '.mockup-block', '.icon-circle-block', '.icon-block', '.vector-block', '.gradient-block'],
+  shape: ['.shape-block', '.divider-block', '.gap-block', '.laurel-block', '.radial-block', '.bridge-block'],
+  frame: ['.frame-block', '.section-block', '.banner02-block', '.slide-block', '.zoom-block', '.modal-block'],
+  card: ['.infocard-block', '.innercard-block', '.canvas-block', '.cert-block', '.coupon-block', '.comparison-block', '.qa-block', '.step-block', '.chat-block'],
+  sticker: ['.sticker-block', '.annotation-block'],
+  chart: ['.graph-block', '.grid-block', '.table-block'],
+  misc: [],
+};
+
+const famOf = (block) => Object.keys(FAMILY).find((f) => FAMILY[f] && FAMILY_SEL[f].some((q) => block?.matches?.(q)));
+const SEC_DOC = (k) => SECTIONS[`section-${k}@main`];
+const LBL = LABELS?.items ? Object.fromEntries(LABELS.items.map((i) => [i.id, i])) : (LABELS || {});
+const labelStyle = () => ({ form: 'asis', lang: 'en', ...(globalThis._settings?.panelLabelStyle || {}) });
+const CTRL = 'input,select,button,textarea,[contenteditable]';
+
+/* 꽂은 원자(글 정렬·안내 글 등) — embed.js atomsx() 와 같은 꼴 · 실패해도 고리는 섬 */
+try {
+  const L = AX.loadAtomsX ? await AX.loadAtomsX() : (AX.default || []);
+  ASM.addSlotParts(L.filter((x) => x.atom).map((x) => x.atom));
+} catch (e) { console.warn('[dstd] atomsx 실패:', e); }
+
+function dim(slot, why, skel = 'stdSkel' in slot.dataset) {
+  /* 앱 #176 규칙 = 글·숫자 칸은 readOnly + aria-disabled(진짜 disabled 0) · 단추·고르기·체크는 disabled · 카탈로그 뼈대 칸(skel · 배선·값 0)은 글칸도 disabled */
+  slot.querySelectorAll(CTRL).forEach((c) => { const txt = c.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),textarea'); if (txt) c.readOnly = true; if (!txt || skel) c.disabled = true; c.setAttribute('aria-disabled', 'true'); c.title = why; });
+  slot.dataset.stdDim = why;
+  if (skel) slot.dataset.stdSkel = '';
+}
+
+/* 계약 v2(대성 261223) — 묶음 파일 = { p, sec, byBlock: [{ sel, p, sec, exc }] } · byBlock 이 묶음 공통 위에 덮임
+ * 열쇠 "<rid>:<줄>-<칸>" = 칸 하나 · "<rid>" = 줄 통째 · 값 = 앱 id 꼴 "{p}-…" 또는 선택자("." "[" 로 시작 · 패널 안 첫 맞음)
+ * v2.1(묶음 8 보고 · 261223): A Layout 묶음(size·layout·padding) = 한 절 · B 노드 찾기 = 패널 전체 · C 선택자 값 · D 감싸개째(숫자·색 칸) · E 줄 통째도 흐림 · F 접는 폼 절(template·export) = 첫 판 옛 몸 그대로 */
+const pick = (br, block) => (br.byBlock || []).find((e) => e.sel && block?.matches?.(e.sel)) || null;
+const mergeX = (a = {}, b = {}) => ({ keepOld: [...(a.keepOld || []), ...(b.keepOld || [])], skip: [...(a.skip || []), ...(b.skip || [])], comp: [...(a.comp || []), ...(b.comp || [])], dim: { ...(a.dim || {}), ...(b.dim || {}) }, dimIfMissing: { ...(a.dimIfMissing || {}), ...(b.dimIfMissing || {}) }, mean: { ...(a.mean || {}), ...(b.mean || {}) }, drop: [...(a.drop || []), ...(b.drop || [])] });
+const DOC_OF = { size: 'layout', padding: 'layout' };
+const SKIP_SECS = new Set(['export']);   /* template = 그 블럭 byBlock 에 template 다리 있을 때만(판정 ⑤ · 없으면 옛 몸 그대로) */
+const WRAP = '.prop-icon-input, .prop-color-field, .ui-check';   /* .ui-check = 체크 + 라벨 글째(261223 · Clip content 등 라벨 떨어짐) */
+/* 배선 조상 껍데기(261223 · 흐름 X/Y [data-pos-flow] · 흐름 정렬 .prop-row[data-float-align-row] 등 closest() 로 잡는 배선) — 옮긴 칸을 옛 조상들의 얕은 복제(id 뺌 · display:contents)로 감쌈 = 배치 무변 · closest 그대로 */
+const shellWrap = (n, stop) => { let cur = n; for (let a = n.parentElement; a && a !== stop && !a.matches('.prop-sec-body, .prop-section'); a = a.parentElement) { const sh = a.cloneNode(false); sh.removeAttribute('id'); sh.removeAttribute('hidden'); sh.style.display = 'contents'; sh.dataset.stdShell = ''; sh.appendChild(cur === n ? n : cur); cur = sh; } return cur; };
+const topOf = (n) => { let t = n; while (t.parentElement && !t.parentElement.matches('.prop-sec-body')) t = t.parentElement; return t.parentElement ? t : n; };   /* 줄 통째 = 옛 몸 바로 아래 덩어리째(모듈 줄 · 앱엔 모듈 그리개 0) */
+const holdOf = (panel) => { let h = panel.querySelector(':scope > .prop-std-drop'); if (!h) { h = document.createElement('div'); h.className = 'prop-std-drop'; h.hidden = true; panel.appendChild(h); } return h; };
+function applyDoc(K, secs, fam, st, block, panel) {
+  const doc = SEC_DOC(K);
+  const main = secs.find((s) => s.dataset.sec === K) || secs[0];
+  const body = main.querySelector(':scope > .prop-sec-body');
+  const br = BRIDGE[fam] || {}, ent = pick(br, block);
+  const X = mergeX(EXC.blocks?.[fam]?.[K], ent?.exc?.[K]);
+  if (!doc?.rows || !body || X.skip.includes('*') || SKIP_SECS.has(K) || (K === 'template' && !ent?.sec?.template)) return;
+  const map = { ...(br.sec?.[K] || {}), ...(ent?.sec?.[K] || {}) }, P = ent?.p ?? br.p ?? '';
+  for (const s of secs) { const k = s.dataset.sec; if (k === K) continue; Object.assign(map, br.sec?.[k] || {}, ent?.sec?.[k] || {}); Object.assign(X.dim, ent?.exc?.[k]?.dim || {}); Object.assign(X.dimIfMissing, ent?.exc?.[k]?.dimIfMissing || {}); X.skip.push(...(ent?.exc?.[k]?.skip || []).filter((x) => x !== '*')); }   /* 묶음 갈래(size·padding) 이름으로 적은 다리·덮개도 합침(대표 절이 size 여도) */
+  const find = (v) => { if (!v) return null; const q = v.replaceAll('{p}', P); const n = /^[.\[]/.test(q) ? panel.querySelector(q) : panel.querySelector('#' + CSS.escape(q)); return n ? { n: n.closest(WRAP) && !n.matches(WRAP) && n.closest('.prop-std') == null ? n.closest(WRAP) : n, id: q } : null; };
+  /* 값 = 문자열 하나 또는 배열(판정 ⑨⑧ · 한 줄 안 여러 앱 덩이를 차례로) */
+  const lives = (key) => [].concat(map[X.mean[key] ?? key] ?? []).map(find).filter(Boolean);
+  const live = (key) => lives(key)[0] || null;
+  /* 모듈 안 줄(판정 ④) — 열쇠 '<모듈 줄 rid>/<안 rid>' 먼저 · 없으면 '<안 rid>' */
+  const modOf = (row) => row.parentElement?.closest('[data-mod][data-rid]')?.dataset.rid;
+  const kOf = (row, k) => { const m = modOf(row); return m && map[`${m}/${k}`] !== undefined ? `${m}/${k}` : k; };
+  const place = (L) => { const body0 = L.n.closest('.prop-sec-body'); const sh = shellWrap(L.n, body0); return sh; };
+  const rows0 = doc.rows.filter((r) => r.kind !== 'sec');
+  const rows = st.form === 'asis' ? rows0 : rows0.map((r) => (r.mod ? r : { ...r, label: st.form }));
+  const std = document.createElement('div');
+  std.className = 'prop-std';
+  std.innerHTML = ASM.sectionLook(APP, rows);
+  std.querySelectorAll('.idline').forEach((e) => e.remove());   /* 카탈로그 부품 ID 줄 = 앱 패널엔 노드째 0(css 숨김만으론 textContent 에 «ctrl-…» 샘 · layout-qt-frame-366 Q1) */
+  for (const row of std.querySelectorAll('[data-rid]')) {
+    const rid = row.dataset.rid;
+    if (row.dataset.mod && map[rid] === undefined && !row.querySelector('[data-rid]')) {   /* 모듈 그리개 0(앱) = 빈 틀 · '<모듈 rid>/…' 다리 덩이를 열쇠 차례로 통째 */
+      const ks = Object.keys(map).filter((k) => k.startsWith(rid + '/'));
+      if (ks.length) { const Ws = ks.flatMap((k) => lives(k)); (row.querySelector('.look') || row).replaceChildren(...Ws.map((w) => topOf(w.n))); row.dataset.stdWhole = '';
+        ks.forEach((k) => { const why = X.dim[k] || (!lives(k).length && X.dimIfMissing[k]); if (why) dim(row, why); }); if (!Ws.length) row.dataset.stdEmpty = ''; continue; }
+    }
+    if (X.skip.includes(rid)) { row.remove(); continue; }
+    if (X.keepOld.includes(rid)) {   /* 옛 몸 그대로(판정 대기 등 · 지디 261223 ⓑ) — 그 줄 다리 칸의 옛 덩어리(라벨째)를 줄 자리에 통째 */
+      const k0 = Object.keys(map).find((k) => k.startsWith(rid + ':')); const L0 = k0 && live(k0); const look = row.querySelector('.look') || row;
+      const T0 = L0 ? topOf(L0.n) : null, labs = [];   /* 바로 앞 «라벨만» 형제(부위 라벨 등 · 칸 0)도 같이 — 옛 몸 꼴 그대로 */
+      for (let p = T0?.previousElementSibling; p && !p.matches(CTRL) && !p.querySelector(CTRL) && p.textContent.trim(); p = p.previousElementSibling) labs.unshift(p);
+      look.replaceChildren(...labs, ...(T0 ? [T0] : [])); row.dataset.stdKeepOld = ''; continue;
+    }
+    const rk = kOf(row, rid);
+    if (map[rk] !== undefined) {
+      const Ws = lives(rk), look = row.querySelector('.look') || row;
+      look.replaceChildren(...Ws.map((w) => topOf(w.n)));
+      row.dataset.stdWhole = '';
+      const why = X.dim[rk] || (!Ws.length && X.dimIfMissing[rk]);
+      if (why) dim(row, why);
+      if (!Ws.length) row.dataset.stdEmpty = '';
+      continue;
+    }
+    for (const slot of row.querySelectorAll('.slot[data-k]')) {
+      const key = kOf(row, `${rid}:${slot.dataset.k.split(':').pop()}`);
+      if (X.skip.includes(key)) { slot.replaceChildren(); continue; }
+      const Ls = lives(key);
+      const why = X.dim[key] || (!Ls.length && X.dimIfMissing[key]);   /* dimIfMissing = 다리 노드가 패널에 없을 때만(판정 ③) */
+      /* 판정 10 (가) «숨기지 말고 흐림» — 앱 칸 없는 흐림 칸은 카탈로그 뼈대 칸(uid id · 배선 0)을 남겨 흐림 · 그 밖은 비우고 앱 칸 */
+      if (Ls.length || !why) slot.replaceChildren();
+      for (const L of Ls) { slot.appendChild(place(L)); if (X.comp.includes(L.id.slice(P.length + 1))) slot.dataset.stdComp = ''; }
+      if (why) dim(slot, why, !Ls.length);
+      if (!Ls.length) slot.dataset.stdEmpty = '';
+    }
+  }
+  /* 못 옮긴 옛 노드 = rest(칸·id 를 품은 것만 · 빈 껍데기는 버림) · 묶음 다른 절 몸도 모아 옴 */
+  const rest = document.createElement('div');
+  rest.className = 'prop-std-rest';
+  const merged = [];
+  for (const s of secs) { const b = s.querySelector(':scope > .prop-sec-body'); if (!b) continue;
+    [...b.children].forEach((c) => { if (c.matches(CTRL + ',[id]') || c.querySelector(CTRL + ',[id]')) rest.appendChild(c); else c.remove(); });
+    if (s !== main) { s.hidden = true; s.dataset.stdMerged = K; merged.push(s); } }
+  body.replaceChildren(std);
+  if (rest.firstChild) body.appendChild(rest);
+  /* 합친 절(size·padding → layout 등) = 표준엔 없는 절(8910 · 판정 6) — 빈 머리 껍데기를 패널 몸에 안 남기고 숨은 보관함으로(노드·hidden·data-std-merged 그대로 · 게이트 «빈 머리 절» P4·P15·P16·V7) */
+  if (merged.length) main.dataset.stdHas = merged.map((s) => s.dataset.sec).join(' ');   /* 보관함으로 간 절 키 — expandPanelSection(키)가 주 절(묶음)을 찾게(fold-expand-366 E2) */
+  for (const s of merged) holdOf(panel).appendChild(s);
+  /* Templates 표준 = 폼 늘 펼침 · 접기 토글 없음(8910 section-template · W4 P18) — 칸은 표준 줄로 옮겼으니 여닫이 단추·빈 폼 틀은 보관함으로(노드·배선 남김) */
+  if (K === 'template') { const tog = panel.querySelector('#blk-tpl-toggle'), form = panel.querySelector('#blk-tpl-form');
+    if (tog) { tog.hidden = true; holdOf(panel).appendChild(tog); }
+    if (form) { form.hidden = false; if (!form.querySelector(CTRL)) { std.replaceWith(form); form.appendChild(std); } } }   /* 빈 폼 틀 = 표준 줄을 감싸 늘 보임(#blk-tpl-form 보임 · P18b) · 칸 남은 폼은 rest 에서 펼침 */   /* 표준 줄이 못 받은 칸이 남은 블럭(gap 등)은 폼째 펼쳐 rest 에 둠 — 토글 걷고 칸까지 숨기면 저장 길이 사라짐(게이트 «빈 머리 절: template») */
+  /* drop = 판정이 «같이 걷음»(⑧ 면별 굵기) — 절 밖 숨은 보관함으로 옮김(노드·배선 남김 · 끔 판 무변) · 덩이를 여는 단추(aria-controls)도 같이 · std 가 패널에 붙은 뒤에 찾음(전엔 떨어진 std 안이라 못 찾음) */
+  for (const v of X.drop) { const q = v.replaceAll('{p}', P); const n = /^[.\[]/.test(q) ? panel.querySelector(q) : panel.querySelector('#' + CSS.escape(q)); if (!n) continue;
+    const hold = holdOf(panel);
+    for (const d of [n, ...(n.id ? panel.querySelectorAll(`[aria-controls="${CSS.escape(n.id)}"]`) : [])]) { d.hidden = true; d.dataset.stdDrop = ''; hold.appendChild(d); } }
+  main.dataset.stdDoc = doc.id || `section-${K}@main`;
+  main.dataset.stdForm = st.form;
+}
+
+export function dstdApply(panel, block) {
+  const fam = famOf(block);
+  if (!fam || !panel?.querySelectorAll) return;
+  const st = labelStyle();
+  ASM.setLabels(LBL, st.lang);
+  const G = {};
+  panel.querySelectorAll('.prop-section[data-sec]').forEach((sec) => { const K = DOC_OF[sec.dataset.sec] || sec.dataset.sec; (G[K] ||= []).push(sec); });
+  /* f6 = Selection 색을 special 절이 그림(card 35·36 · 판정 ①) — selection 머리가 없으면 selection 다리 노드를 품은 special 절을 표준 Selection 절로 끌어옴 · Design 탭 몫(data-sec-tab · 안 주면 Component 탭 절이라 Design 보기에서 display:none) */
+  if (!G.selection && G.special) {
+    const br = BRIDGE[fam] || {}, ent = pick(br, block), P = ent?.p ?? br.p ?? '';
+    const vals = Object.values({ ...(br.sec?.selection || {}), ...(ent?.sec?.selection || {}) }).flat().map((v) => v.replaceAll('{p}', P));
+    const has = (s) => vals.some((q) => { try { return s.querySelector(/^[.\[]/.test(q) ? q : '#' + CSS.escape(q)); } catch { return false; } });
+    const got = G.special.filter(has);
+    if (got.length) { got.forEach((s) => { s.dataset.stdWasSec = s.dataset.sec; s.dataset.sec = 'selection'; s.dataset.secTab = 'design'; }); G.selection = got; G.special = G.special.filter((s) => !got.includes(s)); if (!G.special.length) delete G.special; }
+  }
+  for (const [K, secs] of Object.entries(G)) { try { applyDoc(K, secs, fam, st, block, panel); } catch (e) { console.warn('[dstd] 절 표준 그리기 실패 — 옛 몸 그대로', K, e); } }   /* 절 하나가 깨져도 패널은 열림 */
+  globalThis.refreshPanelTabs?.(panel);
+  /* 그린 뒤 같은 틱의 앱 손(paintAlignTextChain·패널 배선)이 흐림 칸 disabled·title 을 되돌림 → 틱 끝에 한 번 더 막음(같은 값 · 산 칸 무변) */
+  queueMicrotask(() => panel.querySelectorAll('.prop-std [data-std-dim]').forEach((s) => dim(s, s.dataset.stdDim)));
+}
+dstdApply.FAMILY = FAMILY;
+globalThis.dstdApply = dstdApply;
+
+/* 톱니 panelLabelStyle 바뀜 → 열린 dstd 패널만 다시 그림 · 입구 = redraw.js 표 → 없으면 panel-dispatch.js openPanelForBlock(고른 블럭) */
+let lastStyle = JSON.stringify(labelStyle());
+globalThis.addEventListener?.('settings:changed', () => {
+  const now = JSON.stringify(labelStyle());
+  if (now === lastStyle) return;
+  lastStyle = now;
+  if (!propPanel?.querySelector('[data-std-doc]')) return;
+  const b = [...document.querySelectorAll('#canvas .selected')].find((e) => redrawFor(e) || globalThis.hasPanelForBlock?.(e));
+  if (b) (redrawFor(b) || (() => globalThis.openPanelForBlock?.(b)))();
+});

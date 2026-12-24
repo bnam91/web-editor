@@ -268,7 +268,7 @@ export function showRadialProperties(block, idx) {
       </div>
       </div>${strokeSectionHTML({ prefix: 'rdl-stroke', color: _swatchHex(st.lineColor, RADIAL_DEFAULTS.lineColor), alpha: parseAlphaFromColor(st.lineColor), width: st.lineWidth,
         maxWidth: L.lineWidth.max, minWidth: L.lineWidth.min, step: L.lineWidth.step, align: 'center', canAlign: false, alignWhy: '위치(안쪽·가운데·바깥) — 곧 지원 · 지금은 가운데',
-        on: st.line !== 'none', widthId: 'rdl-line-width', colorId: 'rdl-line',
+        on: st.line !== 'none', bodyId: 'rdl-stroke-body', widthId: 'rdl-line-width', colorId: 'rdl-line',
         pop: _rdlPop(block, isArc, st.line),   // 단계 3-2: 팝오버 산다(옛 id rdl-line-style · 쓰기 = adapter.look 한 길)
         slotsBelow: isArc && lineCur === 'orbit' ? `<div class="ui-stroke-slot" data-slot="below" data-slot-kind="radial-line-extend">${_numRow('rdl-lineext-number', '선 연장°', st.lineExtend, L.lineExtend)}</div>` : '' })}`, _fd),   // F6-c 196 — 머리 = 접기만(＋/− 없음 · 켬/끔 = 연결선 select 그대로)
       sec('special', `

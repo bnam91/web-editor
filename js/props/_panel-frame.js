@@ -117,7 +117,7 @@ export function expandSection(key) {
   for (const btn of document.querySelectorAll('[data-fold-for]')) {
     if (btn.getAttribute('aria-expanded') === 'true') continue;
     const box = document.getElementById(btn.dataset.foldFor);
-    if (box && (box.dataset.sec === key || box.querySelector(`[data-sec="${key}"]`))) btn.click();
+    if (box && (box.dataset.sec === key || box.querySelector(`[data-sec="${key}"]`) || box.matches(`[data-std-has~="${key}"]`) || box.querySelector(`[data-std-has~="${key}"]`))) btn.click();   /* data-std-has = dstd 가 보관함으로 옮긴 합친 절 키(깃발 끔 = 속성 0) */
   }
 }
 if (typeof window !== 'undefined') window.expandPanelSection = expandSection;
@@ -141,6 +141,8 @@ export function renderPanel(block, { header = '', sections = [], panel = '', pag
   const tpl = blockTemplateSection(block, sections);
   const std = compTabInScope(block, page) && sections.some((s) => s && s.key === 'typography');   // ★366 갈래 T — 범위 블럭 + typography 절 = 표준 절 순서(옵트인 · 그 밖 옛 바이트)
   propPanel.innerHTML = buildPanelHTML({ header, sections: tpl ? [...sections, tpl] : sections, panel: std && !/std$/.test(panel) ? (panel ? panel + '+std' : 'std') : panel });
+  /* dstd 바탕 고리(P4) — 이름 import 0(순환 0) · apply.js 없거나 FAMILY 끔 = 손 0 = 옛 바이트 */
+  globalThis.dstdApply?.(propPanel, block, sections);
   if (propPanel.querySelector) { if (compTabInScope(block, page)) mountPanelTabs(block, sections); else if (propPanel.hasAttribute('data-rp-view')) propPanel.removeAttribute('data-rp-view'); }   // 유닛 vm 의 가짜 propPanel(innerHTML 만)엔 DOM 이 없다 · 범위 밖 = 409② 전 바이트 그대로
   if (tpl) wireBlockTemplate(block);
   if (propPanel.querySelector) wireFolds(propPanel, block?.id || (page ? '__page' : ''));   // 366 ⑯ 공용 접기(fold 절 있을 때만 일함)
@@ -239,7 +241,7 @@ export function blockTemplateSection(block, sections = [], opts = {}) {
       <div class="prop-tpl-form" id="blk-tpl-form" hidden>
         <input type="text" class="tpl-name-input" id="blk-tpl-name" placeholder="템플릿 이름" aria-label="템플릿 이름">
         <select class="prop-select prop-tpl-folder" id="blk-tpl-folder" aria-label="폴더"></select>
-        <input type="text" class="tpl-name-input" id="blk-tpl-folder-new" placeholder="새 폴더 이름..." aria-label="새 폴더 이름" hidden>
+        <div id="blk-tpl-folder-new-wrap" style="display:contents"><input type="text" class="tpl-name-input" id="blk-tpl-folder-new" placeholder="새 폴더 이름..." aria-label="새 폴더 이름" hidden></div>
         <input type="text" class="tpl-name-input" id="blk-tpl-tags" placeholder="태그 (쉼표 구분)" aria-label="태그">
         <button type="button" class="prop-action-btn primary" id="blk-tpl-save">Save as block template</button>
       </div>`, tog = `

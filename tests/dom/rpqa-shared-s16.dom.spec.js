@@ -14,6 +14,22 @@ for (const entry of ['addGridBlock'])   // 조각 둘 넘게 보이는 묶음(�
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); await window.addSection();
     const sec = c.querySelector('.section-block'); window.deselectAll?.(); window.selectSection(sec); await window[entry]();
   }, entry);
+  /* ★기대 바뀜(dstd 표준 절 켬 85aabc7a7): Layout 묶음(size·layout·padding) = 한 표준 절(계약 v2.1 A · 대표 절 data-std-doc · 나머지 hidden) → «조각 경계» 0 · 뜻(한 절 안 틈 한 값) = 표준 줄 사이 틈 4px(section-layout@main · 줄 사이 4px) 한 값 */
+  /* 근거 = js/dstd/apply.js FAMILY(파일럿 글·에셋·도형만 켬 · 현빈 261223) — chart(grid) 켬 = 아래 표준 줄 틈 단언 · 끔 = 옛 조각 경계 틈 단언(켬 시절 전 746a91b49^) */
+  if (await page.evaluate(() => !!window.dstdApply?.FAMILY?.chart)) {
+  await page.waitForFunction(() => !!document.querySelector('#panel-right .prop-section[data-std-doc="section-layout@main"] .prop-std > .lrow'), null, { timeout: 5000 });
+  const r = await page.evaluate(() => {
+    const vis = (e) => !!(e.offsetWidth || e.offsetHeight);
+    const secs = [...document.querySelectorAll('#panel-right .prop-section[data-std-doc="section-layout@main"]')].filter(vis);
+    const rows = secs.length ? [...secs[0].querySelectorAll(':scope .prop-std > .lrow')].filter(vis) : [];
+    const gaps = rows.slice(1).map((e, i) => ({ at: rows[i].dataset.rid + '→' + e.dataset.rid, g: Math.round(e.getBoundingClientRect().top - rows[i].getBoundingClientRect().bottom) }));
+    return { secs: secs.length, gaps };
+  });
+  console.log('S16', JSON.stringify(r));
+  expect(r.secs, '[전제] 보이는 Layout 표준 절 = 하나').toBe(1);
+  expect(r.gaps.length, '[전제] 줄 경계 하나 이상').toBeGreaterThan(0);
+  for (const b of r.gaps) expect(b.g, `★줄 사이 틈 ${b.at} = 4`).toBe(4);
+  } else {
   await page.waitForFunction(() => !!document.querySelector('#panel-right .prop-sec-group .prop-sec-part'), null, { timeout: 5000 });
   const r = await page.evaluate(() => {
     const vis = (e) => !!(e.offsetWidth || e.offsetHeight);
@@ -31,5 +47,6 @@ for (const entry of ['addGridBlock'])   // 조각 둘 넘게 보이는 묶음(�
   console.log('S16', JSON.stringify(r));
   expect(r.bounds.length, '[전제] 조각 경계 하나 이상').toBeGreaterThan(0);
   for (const b of r.bounds) expect(b.g, `★조각 사이 틈 ${b.at} = 줄 틈 ${r.row}`).toBe(r.row);
+  }
   expect(errs, errs.join('\n')).toEqual([]);
 });

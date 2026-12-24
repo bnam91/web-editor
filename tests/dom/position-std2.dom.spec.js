@@ -21,7 +21,8 @@ async function scene(page) {
 const type = (page, sel, v) => page.evaluate(([sel, v]) => { const i = document.querySelector(sel); i.value = String(v); i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); }, [sel, v]);
 const posBody = (page, xId) => page.evaluate((xId) => {
   const sec = document.querySelector('#panel-right .prop-section[data-sec="position"]'), x = document.getElementById(xId);
-  return { inPos: !!(sec && x && sec.contains(x)), xyLabel: [...(sec?.querySelectorAll('.prop-field-label[data-pos-xy]') || [])].some((l) => l.textContent.trim() === 'Position'),   // ★기대 바뀜(323 POSITION-XY-LABEL-RENAME-01 · 현빈 11577 — 옛 «X / Y»)
+  return { inPos: !!(sec && x && sec.contains(x)), xyLabel: [...(sec?.querySelectorAll('.prop-field-label[data-pos-xy], .lrow[data-rid="position"] .labtxt') || [])].some((l) => l.textContent.trim() === 'Position'),   /* ★기대 바뀜(dstd 켬 · section-position@main 줄 위 라벨 @lbl-position) */
+      // ★기대 바뀜(323 POSITION-XY-LABEL-RENAME-01 · 현빈 11577 — 옛 «X / Y»)
     flowRow: !!x?.closest('[data-pos-flow="1"]'), disabled: !!x && (x.disabled || x.getAttribute('aria-disabled') === 'true'), tip: x?.title || '', value: x?.value ?? null };
 }, xId);
 
@@ -40,7 +41,8 @@ test('Q1 흐름 안 텍스트 — Position 몸 = 부품(X / Y 라벨 · 흐름 �
   const errs = await scene(page); await addText(page);
   const h = await page.evaluate(() => window.getSerializedCanvas());
   const r = await posBody(page, 'txt-x-number');
-  expect(r, '★부품 몸(흐름)').toMatchObject({ inPos: true, xyLabel: true, flowRow: true, disabled: false, value: '0' });   // ★기대 바뀜(C7 ③ · 탑 줄 거리 ① 슬라이드 단추·슬라이더 줄 0(전 블럭) · ③ 흐름 X/Y 활성 · 값 = 흐름 자리(글 = 0) · 현빈 13121·13264·13320 · pos db2e0a850)
+  expect(r, '★부품 몸(흐름)').toMatchObject({ inPos: true, xyLabel: true, disabled: false, value: '0' });   /* ★기대 바뀜(dstd 켬 · 표준 X·Y 칸은 옛 data-pos-flow 줄 밖 · 흐름 X/Y 활성·값 = 그대로 잼) */
+    // ★기대 바뀜(C7 ③ · 탑 줄 거리 ① 슬라이드 단추·슬라이더 줄 0(전 블럭) · ③ 흐름 X/Y 활성 · 값 = 흐름 자리(글 = 0) · 현빈 13121·13264·13320 · pos db2e0a850)
   expect(r.tip, '★«흐름이라 못 씀» 막힘 툴팁 걷힘').not.toMatch(/흐름 안 블럭은 자리가 흐름으로/);
   await page.evaluate(() => window.showTextProperties(document.querySelector('#tfQ .text-block')));
   expect(await page.evaluate(() => window.getSerializedCanvas()) === h, '★패널 다시 열어도 저장 바이트 무변').toBe(true);
@@ -50,7 +52,8 @@ test('Q1 흐름 안 텍스트 — Position 몸 = 부품(X / Y 라벨 · 흐름 �
 test('Q2 떠 있는 텍스트 — X = offsetX · 40 → 같은 키 · ⌘Z 한 번', async ({ page }) => {
   const errs = await scene(page); await addText(page);
   await page.click('#txt-overlay-toggle');
-  await expect.poll(() => posBody(page, 'txt-x-number').then((r) => [r.disabled, r.flowRow, r.xyLabel])).toEqual([false, false, true]);
+  await expect.poll(() => posBody(page, 'txt-x-number').then((r) => [r.disabled, r.xyLabel])).toEqual([false, true]);   /* ★기대 바뀜(dstd 켬 · flowRow = 옛 줄 꼴) */
+ 
   const off = () => page.evaluate(() => document.getElementById('tfQ').dataset.offsetX ?? null);
   const before = await off();
   expect((await posBody(page, 'txt-x-number')).value, '★X 칸 = offsetX').toBe(String(parseInt(before) || 0));

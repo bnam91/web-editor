@@ -309,8 +309,9 @@ test('D13 텍스트 Fill = 표준 겹 줄 · 옛 id · 눈·− 막힘 · 글자
   const errs = await bootApp(page);
   const id = await page.evaluate(async () => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec); window.addTextBlock('body'); const b = [...sec.querySelectorAll('.text-block')].pop(); b.id = b.id || 'txtF'; window.selectBlock?.(b.id); window.showTextProperties?.(b); return b.id; });
   await page.waitForSelector('#panel-right .prop-section[data-sec="fill"] [data-part="fill"]', { state: 'attached' });
-  const ui = await page.evaluate(() => { const f = document.querySelector('#panel-right .prop-section[data-sec="fill"]'); const ok = (i) => !!f.querySelector('.ui-fill-layer[data-fill-index="0"] #' + i);
-    return { layers: f.querySelectorAll('.ui-fill-layer').length, ids: ['txt-color', 'txt-color-hex', 'txt-color-alpha'].every(ok), aria: document.getElementById('txt-color')?.getAttribute('aria-label'),
+  /* 표준(카탈로그 sections/section-fill@main.json) 이 그렇게 정함 — 절 Fill · 행 rid color(mol-color 색 칸 한 줄) · 깃발 켬 판(.prop-std)은 겹 줄 자리 = 그 행 · 끔 판은 옛 .ui-fill-layer 그대로 */
+  const ui = await page.evaluate(() => { const f = document.querySelector('#panel-right .prop-section[data-sec="fill"]'); const L = f.querySelector('.prop-std') ? '.prop-std [data-rid="color"]' : '.ui-fill-layer[data-fill-index="0"]'; const ok = (i) => !!f.querySelector(L + ' #' + i);
+    return { layers: f.querySelectorAll(f.querySelector('.prop-std') ? '.prop-std [data-rid="color"]' : '.ui-fill-layer').length, ids: ['txt-color', 'txt-color-hex', 'txt-color-alpha'].every(ok), aria: document.getElementById('txt-color')?.getAttribute('aria-label'),
       oldLabel: [...f.querySelectorAll('.prop-label')].some((l) => l.textContent.trim() === '글자색'), eye: document.getElementById('txt-fill-eye')?.getAttribute('aria-disabled'), rm: document.getElementById('txt-fill-remove')?.getAttribute('aria-disabled') }; });
   /* ★기대 바뀜(0.9.13 217 · 미카사 15판 ◑ «눈 = 곧 지원 토스트만»): 눈 산다(막힘 속성 0) · − 는 그대로 막힘 — 동작은 D26·D27 text 칸 */
   expect(ui, '★겹 줄 하나 · 옛 id · 이름 = aria «글자색» · 옛 라벨 줄 없음 · 눈 산다 · − 막힘').toEqual({ layers: 1, ids: true, aria: '글자색', oldLabel: false, eye: null, rm: 'true' });
@@ -596,11 +597,13 @@ for (const [name, add, cls, colorId, prefix] of [
   ['chat', 'addChatBlock', 'chat-block', 'chb-bg-left', 'chb-fill'],        // ★기대 바뀜(미카사 18판 220 · 탑 워커 261127) — D22 에서 옮김
   ['graph', 'addGraphBlock', 'graph-block', 'grb-label', 'grb-fillsec'],     // ★기대 바뀜(미카사 18판 220 · 탑 워커 261127) — D22 에서 옮김
 ]) {
+  /* 표준(카탈로그 sections/section-fill@main.json) 이 그렇게 정함 — 절 Fill · 행 rid color(mol-color) · 라벨 색 블럭(판정 2 고쳐 씀) = 행 rid color-bg · 깃발 켬 판(.prop-std) 부품 = 표준 몸 하나 · 끔 판 옛 자 그대로 */
   test(`FR1 ${name} — 몸 색(${colorId}) = 표준 겹 줄 안 · 부품 하나 · 눈 막힘 · ＋ 0`, async ({ page }) => {
     const errs = await bootBlk(page, add, cls);
     await page.waitForSelector('#panel-right .prop-section[data-sec="fill"]', { state: 'attached' });
     const o = await page.evaluate(([colorId, prefix]) => { const f = document.querySelector('#panel-right .prop-section[data-sec="fill"]'); const hex = document.getElementById(`${colorId}-hex`);
-      return { parts: f.querySelectorAll('.ui-fill[data-part="fill"]').length, inLayer: !!hex?.closest('.ui-fill[data-part="fill"] > .ui-fill-layer[data-fill-index="0"]') && f.contains(hex),
+      const S = !!f.querySelector('.prop-std');
+      return { parts: f.querySelectorAll(S ? '.prop-std' : '.ui-fill[data-part="fill"]').length, inLayer: !!hex?.closest(S ? '.prop-std [data-rid="color"], .prop-std [data-rid="color-bg"]' : '.ui-fill[data-part="fill"] > .ui-fill-layer[data-fill-index="0"]') && f.contains(hex),
         eye: document.getElementById(`${prefix}-eye`)?.getAttribute('aria-disabled') ?? null, add: !!document.getElementById(`${prefix}-add`) }; }, [colorId, prefix]);
     /* ★기대 바뀜(0.9.13 217): 섹션 눈 산다(막힘 속성 0 · 동작 = D26·D27 section 칸) · 나머지 다섯 = 눈 막힘 그대로 */
     /* ★기대 바뀜(0.9.14 157 FILL-EYE-HIDDEN-KEY-4BLOCKS · 탑 queue13): 주석·채팅·그래프 눈도 산다(숨김 키 + 렌더 · rpqa-q157-fill-eye Q1 이 잼) */

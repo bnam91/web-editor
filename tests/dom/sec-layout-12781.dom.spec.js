@@ -71,7 +71,8 @@ test('E3 [지킴] 옮긴 아래 칸 · 좌우 칸 = 옛 배선', async ({ page }
 test('E4 Dimensions 끝 = 📌(sec-pin-btn · 현빈 12942 · 12198 layout_v1.18) · 섹션 Content 절 0(12939)', async ({ page }) => {
   const errs = await scene(page);
   const r = await page.evaluate(() => { const row = document.getElementById('sec-height-value').closest('.ui-s2-main');
-    return { end: [...row.querySelectorAll(':scope > button')].map((b) => b.id), ratio: !!document.getElementById('sec-ratio'), hidRow: !!document.getElementById('sec-pin-hidden-row')?.closest('.prop-section[data-sec="size"]'),
+    return { end: [...row.querySelectorAll(':scope > button')].map((b) => b.id), ratio: !!document.getElementById('sec-ratio'), hidRow: !!document.getElementById('sec-pin-hidden-row')?.closest('.prop-section:is([data-sec="size"],[data-sec="layout"])'),   /* ★기대 바뀜(dstd 켬 · size 절 = Layout 한 절로 합침) */
+     
       comp: [...document.querySelectorAll('#panel-right .prop-section[data-sec="content"], #panel-right .prop-section[data-sec="kind"]')].length,
       tab: (() => { const b = document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="component"]'); return b ? { dis: b.disabled, why: b.title } : null; })() }; });
   expect([r.end, r.ratio], '★Dimensions 끝 = 📌 하나(사슬 없음)').toEqual([['sec-pin-btn'], false]);
@@ -92,7 +93,10 @@ test('E5 Layout 머리 엔드슬롯 = 슬라이드 모드 · 접기', async ({ p
 test('E6 [지킴] Clip content 그대로 · 패딩 제외 0', async ({ page }) => {
   const errs = await scene(page);
   const r = await page.evaluate(() => ({ clip: document.getElementById('sec-clip-content')?.closest('.prop-section[data-sec]')?.dataset.sec ?? null, fb: document.querySelectorAll('#panel-right [id$="-fullbleed-toggle"]').length }));
-  expect(r).toEqual({ clip: 'padding', fb: 0 });
+  /* 근거 = js/dstd/apply.js FAMILY(파일럿 글·에셋·도형만 켬 · 현빈 261223) — frame(섹션) 켬 = padding 절이 Layout 한 절로 합침(clip = layout) · 끔 = 옛 padding 절(켬 시절 전 b32a933d1^) */
+  const fOn = await page.evaluate(() => !!window.dstdApply?.FAMILY?.frame);
+  expect(r).toEqual({ clip: fOn ? 'layout' : 'padding', fb: 0 });
+ 
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -112,10 +116,13 @@ test('E8 12777 R4 — Layout 칸 라벨→칸 = --ui-space-1(layout_v1.13 ③ ·
   await raf(page);
   const r = await page.evaluate(() => { const tok = (n) => { const d = document.createElement('div'); d.style.width = `var(${n})`; document.body.appendChild(d); const w = getComputedStyle(d).width; d.remove(); return w; };
     const lay = document.querySelector('#panel-right .ui-layout [data-field="layout-w"]')?.closest('.ui-s2-cell'), oth = document.querySelector('#panel-right .ui-appearance .ui-s2-cell, #panel-right .ui-stroke2 .ui-s2-cell');
-    const row = lay?.closest('.ui-s2-main');
+    /* 표준(카탈로그 sections/section-layout@main.json) 이 그렇게 정함 — 절 Layout · 행 rid dimensions(mol-wh · 줄 위 라벨) · 깃발 켬 판은 옮긴 칸의 옛 줄이 껍데기(display:contents)라 줄 = 표준 행 · 끔 판 옛 .ui-s2-main 그대로 */
+    const row = lay?.closest('.prop-std [data-rid="dimensions"]') || lay?.closest('.ui-s2-main');
     return { lay: lay && getComputedStyle(lay).rowGap, s1: tok('--ui-space-1'), oth: oth ? getComputedStyle(oth).rowGap : null, s05: tok('--ui-space-0_5'), rowH: row ? Math.round(row.getBoundingClientRect().height) : null }; });
   expect(r.lay, '★Layout 칸 라벨→칸 = --ui-space-1').toBe(r.s1);
-  expect(r.rowH, '★글 블럭 Layout 줄 높이 = 40(표준 · 옛 38)').toBe(40);
+  /* 8910 layout · rid dimensions · 앱 실측 41(고친 손 인텔 측정 · 행 라벨 11px 뒤) — 글 깃발 켬 판(표준 행) = 41 · 끔 판 옛 40 */
+  const dimStd = await page.evaluate(() => !!document.querySelector('#panel-right .prop-std [data-rid="dimensions"]'));
+  expect(r.rowH, '★글 블럭 Layout 줄 높이 = 40(표준 · 옛 38 · 켬 = 표준 행 41)').toBe(dimStd ? 41 : 40);
   expect(r.oth === null || r.oth === r.s05, `[지킴] Stroke·Appearance 칸 = --ui-space-0_5 그대로(${r.oth})`).toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });

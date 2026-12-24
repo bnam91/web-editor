@@ -26,7 +26,9 @@ test('309 라벨 그룹 태그 — 태그 글자 = Selection Colors · 태그 �
   const errs = await boot(page, true);
   const r = await where(page, ['lg-item-color-hex', 'lg-item-bg-hex']);
   console.log('309 lg', JSON.stringify(r));
-  expect(r['lg-item-color-hex'], '★태그 글자 = Selection Colors').toBe('selection:Selection Colors');
+  /* 판정 10 의 2(현빈 261223 고쳐 씀 · 라벨 색 줄) · 표준(카탈로그 sections/section-fill@main.json) 이 그렇게 정함 — 절 Fill · 행 rid color-text · 글 묶음 깃발 켬 = 태그 글자 = Fill 절 그 줄 · 끔 = 옛 Selection Colors */
+  const on = await page.evaluate(() => !!window.dstdApply?.FAMILY?.text);
+  expect(r['lg-item-color-hex'], '★태그 글자 = Selection Colors(깃발 켬 = Fill 라벨 색 줄 color-text)').toBe(on ? 'fill:Fill' : 'selection:Selection Colors');
   expect((r['lg-item-bg-hex'] || '').split(':')[0], '[지킴] 태그 배경 = Fill').toBe('fill');
   await page.fill('#lg-item-color-hex', '345678'); await page.press('#lg-item-color-hex', 'Enter');
   await expect.poll(() => page.evaluate(() => (document.querySelector('#lgB .label-item').dataset.color || '').toLowerCase())).toContain('345678');
