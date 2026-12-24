@@ -108,7 +108,7 @@ export default {
  },
  "section-component-01@main": {
   "id": "section-component-01@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -135,7 +135,7 @@ export default {
  },
  "section-component-02@main": {
   "id": "section-component-02@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -162,7 +162,7 @@ export default {
  },
  "section-component-03@main": {
   "id": "section-component-03@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -189,7 +189,7 @@ export default {
  },
  "section-component-04@main": {
   "id": "section-component-04@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -216,7 +216,7 @@ export default {
  },
  "section-component-05@main": {
   "id": "section-component-05@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -243,7 +243,7 @@ export default {
  },
  "section-component-06@main": {
   "id": "section-component-06@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -323,7 +323,7 @@ export default {
  },
  "section-component-07@main": {
   "id": "section-component-07@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -370,7 +370,7 @@ export default {
  },
  "section-component-08@main": {
   "id": "section-component-08@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -397,7 +397,7 @@ export default {
  },
  "section-component-09@main": {
   "id": "section-component-09@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -497,7 +497,7 @@ export default {
  },
  "section-component-10@main": {
   "id": "section-component-10@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -555,7 +555,7 @@ export default {
  },
  "section-component-11@main": {
   "id": "section-component-11@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -618,7 +618,7 @@ export default {
  },
  "section-component-12@main": {
   "id": "section-component-12@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -721,7 +721,7 @@ export default {
  },
  "section-component-13@main": {
   "id": "section-component-13@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -791,7 +791,7 @@ export default {
  },
  "section-component-19@main": {
   "id": "section-component-19@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -930,7 +930,7 @@ export default {
  },
  "section-component-20@main": {
   "id": "section-component-20@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -985,7 +985,7 @@ export default {
  },
  "section-component-21@main": {
   "id": "section-component-21@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -1108,7 +1108,7 @@ export default {
  },
  "section-component-22@main": {
   "id": "section-component-22@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -1155,7 +1155,7 @@ export default {
  },
  "section-component-25@main": {
   "id": "section-component-25@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -1225,7 +1225,7 @@ export default {
  },
  "section-component-27@main": {
   "id": "section-component-27@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -1295,7 +1295,7 @@ export default {
  },
  "section-component-28@main": {
   "id": "section-component-28@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -1361,7 +1361,7 @@ export default {
  },
  "section-component-29@main": {
   "id": "section-component-29@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -1372,6 +1372,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content-nested-lines",
     "note": "8910 CTGTB4 sec «Content › Nested Lines» · 블럭 29 · js/props/prop-grid.js"
    },
@@ -1393,6 +1394,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content-columns",
     "note": "8910 CTGTB4 sec «Content › Columns» · 블럭 29 · js/props/prop-grid.js"
    },
@@ -1412,6 +1414,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content-lines",
     "note": "8910 CTGTB4 sec «Content › Lines» · 블럭 29 · js/props/prop-grid.js"
    },
@@ -1460,6 +1463,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content-selected-line",
     "note": "8910 CTGTB4 sec «Content › Selected Line» · 블럭 29 · js/props/prop-grid.js"
    },
@@ -1505,6 +1509,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content-divider",
     "note": "8910 CTGTB4 sec «Content › Divider» · 블럭 29 · js/props/prop-grid.js"
    },
@@ -1547,6 +1552,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content-pill",
     "note": "8910 CTGTB4 sec «Content › Pill» · 블럭 29 · js/props/prop-grid.js"
    },
@@ -1579,6 +1585,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content-image",
     "note": "8910 CTGTB4 sec «Content › Image» · 블럭 29 · js/props/prop-grid.js"
    },
@@ -1628,6 +1635,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Grid",
     "rid": "sec-grid",
     "note": "8910 CTGTB4 sec «Grid» · 블럭 29 · js/props/prop-grid.js"
    },
@@ -1667,6 +1675,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Grid",
     "rid": "sec-outer-stroke",
     "note": "8910 CTGTB4 sec «Outer stroke» · 블럭 29 · js/props/prop-grid.js"
    },
@@ -1702,6 +1711,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Grid",
     "rid": "sec-cell-lines",
     "note": "8910 CTGTB4 sec «Cell lines» · 블럭 29 · js/props/prop-grid.js"
    },
@@ -1805,7 +1815,7 @@ export default {
  },
  "section-component-30@main": {
   "id": "section-component-30@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -2056,7 +2066,7 @@ export default {
  },
  "section-component-31@main": {
   "id": "section-component-31@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -2277,7 +2287,7 @@ export default {
  },
  "section-component-32@main": {
   "id": "section-component-32@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -2828,7 +2838,7 @@ export default {
  },
  "section-component-33@main": {
   "id": "section-component-33@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -2906,7 +2916,7 @@ export default {
  },
  "section-component-34@main": {
   "id": "section-component-34@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -2935,7 +2945,7 @@ export default {
  },
  "section-component-35@main": {
   "id": "section-component-35@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -3096,7 +3106,7 @@ export default {
  },
  "section-component-36@main": {
   "id": "section-component-36@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -3249,7 +3259,7 @@ export default {
  },
  "section-component-38@main": {
   "id": "section-component-38@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -3352,7 +3362,7 @@ export default {
  },
  "section-component-39@main": {
   "id": "section-component-39@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -3630,7 +3640,7 @@ export default {
  },
  "section-component-41@main": {
   "id": "section-component-41@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -3788,7 +3798,7 @@ export default {
  },
  "section-component-42@main": {
   "id": "section-component-42@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -3896,7 +3906,7 @@ export default {
  },
  "section-component-43@main": {
   "id": "section-component-43@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -4202,7 +4212,7 @@ export default {
  },
  "section-component-44@main": {
   "id": "section-component-44@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -4266,7 +4276,7 @@ export default {
  },
  "section-component-45@main": {
   "id": "section-component-45@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -4323,7 +4333,7 @@ export default {
  },
  "section-component-46@main": {
   "id": "section-component-46@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -4589,7 +4599,7 @@ export default {
  },
  "section-component-47@main": {
   "id": "section-component-47@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -4716,7 +4726,7 @@ export default {
  },
  "section-component-48@main": {
   "id": "section-component-48@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -4821,7 +4831,7 @@ export default {
  },
  "section-component-50@main": {
   "id": "section-component-50@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -4848,7 +4858,7 @@ export default {
  },
  "section-component-55@main": {
   "id": "section-component-55@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -4859,6 +4869,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content-nested-lines",
     "note": "8910 CTGTB4 sec «Content › Nested Lines» · 블럭 55 · js/props/prop-grid.js"
    },
@@ -4880,6 +4891,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content-columns",
     "note": "8910 CTGTB4 sec «Content › Columns» · 블럭 55 · js/props/prop-grid.js"
    },
@@ -4899,6 +4911,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content-lines",
     "note": "8910 CTGTB4 sec «Content › Lines» · 블럭 55 · js/props/prop-grid.js"
    },
@@ -4947,6 +4960,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content-selected-line",
     "note": "8910 CTGTB4 sec «Content › Selected Line» · 블럭 55 · js/props/prop-grid.js"
    },
@@ -4992,6 +5006,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content-divider",
     "note": "8910 CTGTB4 sec «Content › Divider» · 블럭 55 · js/props/prop-grid.js"
    },
@@ -5034,6 +5049,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content-pill",
     "note": "8910 CTGTB4 sec «Content › Pill» · 블럭 55 · js/props/prop-grid.js"
    },
@@ -5066,6 +5082,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content-image",
     "note": "8910 CTGTB4 sec «Content › Image» · 블럭 55 · js/props/prop-grid.js"
    },
@@ -5115,6 +5132,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Grid",
     "rid": "sec-grid",
     "note": "8910 CTGTB4 sec «Grid» · 블럭 55 · js/props/prop-grid.js"
    },
@@ -5154,6 +5172,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Grid",
     "rid": "sec-outer-stroke",
     "note": "8910 CTGTB4 sec «Outer stroke» · 블럭 55 · js/props/prop-grid.js"
    },
@@ -5189,6 +5208,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Grid",
     "rid": "sec-cell-lines",
     "note": "8910 CTGTB4 sec «Cell lines» · 블럭 55 · js/props/prop-grid.js"
    },
@@ -5292,7 +5312,7 @@ export default {
  },
  "section-component-57@main": {
   "id": "section-component-57@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -5355,7 +5375,7 @@ export default {
  },
  "section-component-67@main": {
   "id": "section-component-67@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -5402,7 +5422,7 @@ export default {
  },
  "section-component-68@main": {
   "id": "section-component-68@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -5481,7 +5501,7 @@ export default {
  },
  "section-component-annotation@main": {
   "id": "section-component-annotation@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -5642,7 +5662,7 @@ export default {
  },
  "section-component-ng@main": {
   "id": "section-component-ng@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
@@ -5952,7 +5972,7 @@ export default {
  },
  "section-component-ngc@main": {
   "id": "section-component-ngc@main",
-  "saved": "2026-12-24T17:03:23.819Z",
+  "saved": "2026-12-24T17:21:35.150Z",
   "rows": [
    {
     "kind": "sec",
