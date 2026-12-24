@@ -108,7 +108,7 @@ export default {
  },
  "section-component-01@main": {
   "id": "section-component-01@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -135,7 +135,7 @@ export default {
  },
  "section-component-02@main": {
   "id": "section-component-02@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -162,7 +162,7 @@ export default {
  },
  "section-component-03@main": {
   "id": "section-component-03@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -189,7 +189,7 @@ export default {
  },
  "section-component-04@main": {
   "id": "section-component-04@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -216,7 +216,7 @@ export default {
  },
  "section-component-05@main": {
   "id": "section-component-05@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -243,7 +243,7 @@ export default {
  },
  "section-component-06@main": {
   "id": "section-component-06@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -323,7 +323,7 @@ export default {
  },
  "section-component-07@main": {
   "id": "section-component-07@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -370,7 +370,7 @@ export default {
  },
  "section-component-08@main": {
   "id": "section-component-08@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -397,7 +397,7 @@ export default {
  },
  "section-component-09@main": {
   "id": "section-component-09@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -497,7 +497,7 @@ export default {
  },
  "section-component-10@main": {
   "id": "section-component-10@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -555,7 +555,7 @@ export default {
  },
  "section-component-11@main": {
   "id": "section-component-11@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -618,7 +618,7 @@ export default {
  },
  "section-component-12@main": {
   "id": "section-component-12@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -721,7 +721,7 @@ export default {
  },
  "section-component-13@main": {
   "id": "section-component-13@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -791,7 +791,7 @@ export default {
  },
  "section-component-19@main": {
   "id": "section-component-19@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -930,7 +930,7 @@ export default {
  },
  "section-component-20@main": {
   "id": "section-component-20@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -985,7 +985,7 @@ export default {
  },
  "section-component-21@main": {
   "id": "section-component-21@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -1108,7 +1108,7 @@ export default {
  },
  "section-component-22@main": {
   "id": "section-component-22@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -1155,7 +1155,7 @@ export default {
  },
  "section-component-25@main": {
   "id": "section-component-25@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -1169,16 +1169,6 @@ export default {
     "state": "special:Shape",
     "rid": "sec-shape",
     "note": "8910 CTGTB4 sec «special:Shape» · 블럭 25 · js/props/prop-shape.js"
-   },
-   {
-    "mol": "mol-num",
-    "label": "top",
-    "lab": "Shape ellipse count",
-    "val": {
-     "0-0": "0"
-    },
-    "rid": "shape-ellipse-count-num",
-    "note": "#shape-ellipse-count-num · js/props/prop-shape.js:229 · 8910 25#21 slotNumber · A · 그 판 앱 자리 kind"
    },
    {
     "kind": "sec",
@@ -1219,13 +1209,36 @@ export default {
     "end": "end-slot-fill-head",
     "rid": "shape-offset-apply",
     "note": "#shape-offset-apply · js/props/prop-shape.js:313 · 8910 25#24 secAdd · R"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-type",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "state": "kind",
+    "rid": "sec-app-kind",
+    "note": "앱 절 kind 로 간 줄(8910 머리와 다름 · 대성 261225 ⓐ) · 블럭 25"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Shape ellipse count",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "shape-ellipse-count-num",
+    "note": "#shape-ellipse-count-num · js/props/prop-shape.js:229 · 8910 25#21 slotNumber · A · 그 판 앱 자리 kind · 앱 자리 kind(대성 261225 ⓐ)"
    }
   ],
   "ids": "Component 절 · 블럭 25 · shape · js/props/prop-shape.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-shape · shape-ellipse-count-num · sec-offset-path · shape-offset-d · shape-offset-join · shape-offset-apply"
  },
  "section-component-27@main": {
   "id": "section-component-27@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -1239,34 +1252,6 @@ export default {
     "state": "special:Shape",
     "rid": "sec-shape",
     "note": "8910 CTGTB4 sec «special:Shape» · 블럭 27 · js/props/prop-shape.js"
-   },
-   {
-    "mol": "mol-slider",
-    "label": "short",
-    "lab": "Shape star",
-    "rid": "shape-star-num",
-    "note": "#shape-star-num · js/props/prop-shape.js:219 · 8910 27#20 sliderRow · A · 그 판 앱 자리 kind"
-   },
-   {
-    "mol": "mol-slider",
-    "label": "short",
-    "lab": "Shape star count",
-    "rid": "shape-star-count-num",
-    "note": "#shape-star-count-num · js/props/prop-shape.js:227 · 8910 27#21 sliderRow · A · 그 판 앱 자리 kind"
-   },
-   {
-    "mol": "mol-slider",
-    "label": "short",
-    "lab": "Shape star inner",
-    "rid": "shape-star-inner-num",
-    "note": "#shape-star-inner-num · js/props/prop-shape.js:224 · 8910 27#22 sliderRow · A · 그 판 앱 자리 kind"
-   },
-   {
-    "mol": "mol-slider",
-    "label": "short",
-    "lab": "Shape star round",
-    "rid": "shape-star-round-num",
-    "note": "#shape-star-round-num · js/props/prop-shape.js:226 · 8910 27#23 sliderRow · A · 그 판 앱 자리 kind"
    },
    {
     "kind": "sec",
@@ -1289,13 +1274,54 @@ export default {
     },
     "rid": "shape-star-rating-row",
     "note": "#shape-star-rating-row · js/props/prop-shape.js:240 · 8910 27#24 rowAsIs · K · keepOld(옛 몸 그대로)"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-type",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "state": "kind",
+    "rid": "sec-app-kind",
+    "note": "앱 절 kind 로 간 줄(8910 머리와 다름 · 대성 261225 ⓐ) · 블럭 27"
+   },
+   {
+    "mol": "mol-slider",
+    "label": "short",
+    "lab": "Shape star",
+    "rid": "shape-star-num",
+    "note": "#shape-star-num · js/props/prop-shape.js:219 · 8910 27#20 sliderRow · A · 그 판 앱 자리 kind · 앱 자리 kind(대성 261225 ⓐ)"
+   },
+   {
+    "mol": "mol-slider",
+    "label": "short",
+    "lab": "Shape star count",
+    "rid": "shape-star-count-num",
+    "note": "#shape-star-count-num · js/props/prop-shape.js:227 · 8910 27#21 sliderRow · A · 그 판 앱 자리 kind · 앱 자리 kind(대성 261225 ⓐ)"
+   },
+   {
+    "mol": "mol-slider",
+    "label": "short",
+    "lab": "Shape star inner",
+    "rid": "shape-star-inner-num",
+    "note": "#shape-star-inner-num · js/props/prop-shape.js:224 · 8910 27#22 sliderRow · A · 그 판 앱 자리 kind · 앱 자리 kind(대성 261225 ⓐ)"
+   },
+   {
+    "mol": "mol-slider",
+    "label": "short",
+    "lab": "Shape star round",
+    "rid": "shape-star-round-num",
+    "note": "#shape-star-round-num · js/props/prop-shape.js:226 · 8910 27#23 sliderRow · A · 그 판 앱 자리 kind · 앱 자리 kind(대성 261225 ⓐ)"
    }
   ],
   "ids": "Component 절 · 블럭 27 · shape · js/props/prop-shape.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-shape · shape-star-num · shape-star-count-num · shape-star-inner-num · shape-star-round-num · sec-content · shape-star-rating-row"
  },
  "section-component-28@main": {
   "id": "section-component-28@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -1361,7 +1387,7 @@ export default {
  },
  "section-component-29@main": {
   "id": "section-component-29@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -1815,7 +1841,7 @@ export default {
  },
  "section-component-30@main": {
   "id": "section-component-30@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -2079,7 +2105,7 @@ export default {
  },
  "section-component-31@main": {
   "id": "section-component-31@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -2300,7 +2326,7 @@ export default {
  },
  "section-component-32@main": {
   "id": "section-component-32@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -2853,7 +2879,7 @@ export default {
  },
  "section-component-33@main": {
   "id": "section-component-33@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -2931,7 +2957,7 @@ export default {
  },
  "section-component-34@main": {
   "id": "section-component-34@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -2960,7 +2986,7 @@ export default {
  },
  "section-component-35@main": {
   "id": "section-component-35@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -3163,7 +3189,7 @@ export default {
  },
  "section-component-36@main": {
   "id": "section-component-36@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -3318,7 +3344,7 @@ export default {
  },
  "section-component-38@main": {
   "id": "section-component-38@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -3421,7 +3447,7 @@ export default {
  },
  "section-component-39@main": {
   "id": "section-component-39@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -3712,7 +3738,7 @@ export default {
  },
  "section-component-41@main": {
   "id": "section-component-41@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -3870,7 +3896,7 @@ export default {
  },
  "section-component-42@main": {
   "id": "section-component-42@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -3980,7 +4006,7 @@ export default {
  },
  "section-component-43@main": {
   "id": "section-component-43@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -4286,7 +4312,7 @@ export default {
  },
  "section-component-44@main": {
   "id": "section-component-44@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -4350,7 +4376,7 @@ export default {
  },
  "section-component-45@main": {
   "id": "section-component-45@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -4407,7 +4433,7 @@ export default {
  },
  "section-component-46@main": {
   "id": "section-component-46@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -4441,36 +4467,6 @@ export default {
     "state": "special:Radial",
     "rid": "sec-radial",
     "note": "8910 CTGTB4 sec «special:Radial» · 블럭 46 · js/props/prop-radial.js"
-   },
-   {
-    "mol": "mol-count",
-    "label": "short",
-    "lab": "Count minus",
-    "rid": "rdl-count-minus",
-    "note": "#rdl-count-minus · js/props/prop-radial.js:189 · 8910 46#2 stepper · A · 그 판 앱 자리 kind"
-   },
-   {
-    "mol": "mol-seg2",
-    "label": "short",
-    "lab": "Marker",
-    "rid": "rdl-marker",
-    "note": "#rdl-marker · js/props/prop-radial.js:194 · 8910 46#3 segRow · A · 그 판 앱 자리 kind"
-   },
-   {
-    "mol": "mol-seg2",
-    "label": "short",
-    "lab": "Cellshape",
-    "rid": "rdl-cellshape",
-    "note": "#rdl-cellshape · js/props/prop-radial.js:195 · 8910 46#4 segRow · A · 그 판 앱 자리 kind"
-   },
-   {
-    "mol": "mol-btn",
-    "label": "none",
-    "val": {
-     "0-0": "Reset all"
-    },
-    "rid": "rdl-reset-all",
-    "note": "#rdl-reset-all · js/props/prop-radial.js:193 · 8910 46#5 action · A · 그 판 앱 자리 kind"
    },
    {
     "kind": "sec",
@@ -4667,13 +4663,56 @@ export default {
     },
     "rid": "rdl-labelwidth-number",
     "note": "#rdl-labelwidth-number · js/props/prop-radial.js:288 · 8910 46#32 slotNumber · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-type",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "state": "kind",
+    "rid": "sec-app-kind",
+    "note": "앱 절 kind 로 간 줄(8910 머리와 다름 · 대성 261225 ⓐ) · 블럭 46"
+   },
+   {
+    "mol": "mol-count",
+    "label": "short",
+    "lab": "Count minus",
+    "rid": "rdl-count-minus",
+    "note": "#rdl-count-minus · js/props/prop-radial.js:189 · 8910 46#2 stepper · A · 그 판 앱 자리 kind · 앱 자리 kind(대성 261225 ⓐ)"
+   },
+   {
+    "mol": "mol-seg2",
+    "label": "short",
+    "lab": "Marker",
+    "rid": "rdl-marker",
+    "note": "#rdl-marker · js/props/prop-radial.js:194 · 8910 46#3 segRow · A · 그 판 앱 자리 kind · 앱 자리 kind(대성 261225 ⓐ)"
+   },
+   {
+    "mol": "mol-seg2",
+    "label": "short",
+    "lab": "Cellshape",
+    "rid": "rdl-cellshape",
+    "note": "#rdl-cellshape · js/props/prop-radial.js:195 · 8910 46#4 segRow · A · 그 판 앱 자리 kind · 앱 자리 kind(대성 261225 ⓐ)"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Reset all"
+    },
+    "rid": "rdl-reset-all",
+    "note": "#rdl-reset-all · js/props/prop-radial.js:193 · 8910 46#5 action · A · 그 판 앱 자리 kind · 앱 자리 kind(대성 261225 ⓐ)"
    }
   ],
   "ids": "Component 절 · 블럭 46 · shape · js/props/prop-radial.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · rdl-shape · sec-radial · rdl-count-minus · rdl-marker · rdl-cellshape · rdl-reset-all · sec-content · rdl-item-which · rdl-item-label · rdl-item-deg · rdl-item-dx · rdl-item-dy · rdl-item-reset · rdl-item-samples · rdl-item-svg · rdl-item-svg-apply · rdl-item-svg-msg · sec-center · rdl-center-none · rdl-center-number · rdl-centerdx-number · rdl-centerclip-circle · rdl-center-samples · sec-label · rdl-label-outside · rdl-labelgap-number · rdl-labelwidth-number"
  },
  "section-component-47@main": {
   "id": "section-component-47@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -4800,7 +4839,7 @@ export default {
  },
  "section-component-48@main": {
   "id": "section-component-48@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -4918,7 +4957,7 @@ export default {
  },
  "section-component-50@main": {
   "id": "section-component-50@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -4945,7 +4984,7 @@ export default {
  },
  "section-component-55@main": {
   "id": "section-component-55@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -5399,7 +5438,7 @@ export default {
  },
  "section-component-57@main": {
   "id": "section-component-57@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -5462,7 +5501,7 @@ export default {
  },
  "section-component-67@main": {
   "id": "section-component-67@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -5498,18 +5537,31 @@ export default {
     "note": "8910 CTGTB4 sec «special:Gradient» · 블럭 67 · js/props/prop-gradient.js"
    },
    {
+    "kind": "sec",
+    "title": "@lbl-type",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "state": "kind",
+    "rid": "sec-app-kind",
+    "note": "앱 절 kind 로 간 줄(8910 머리와 다름 · 대성 261225 ⓐ) · 블럭 67"
+   },
+   {
     "mol": "mol-select",
     "label": "short",
     "lab": "@lbl-direction",
     "rid": "grad-direction",
-    "note": "#grad-direction · js/props/prop-gradient.js:82 · 8910 67#1 dropdown · A · 그 판 앱 자리 kind"
+    "note": "#grad-direction · js/props/prop-gradient.js:82 · 8910 67#1 dropdown · A · 그 판 앱 자리 kind · 앱 자리 kind(대성 261225 ⓐ)"
    }
   ],
   "ids": "Component 절 · 블럭 67 · asset · js/props/prop-gradient.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · grad-style · sec-gradient · grad-direction"
  },
  "section-component-68@main": {
   "id": "section-component-68@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -5588,7 +5640,7 @@ export default {
  },
  "section-component-annotation@main": {
   "id": "section-component-annotation@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -5749,7 +5801,7 @@ export default {
  },
  "section-component-ng@main": {
   "id": "section-component-ng@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
@@ -6059,7 +6111,7 @@ export default {
  },
  "section-component-ngc@main": {
   "id": "section-component-ngc@main",
-  "saved": "2026-12-24T17:53:16.386Z",
+  "saved": "2026-12-24T17:57:15.002Z",
   "rows": [
    {
     "kind": "sec",
