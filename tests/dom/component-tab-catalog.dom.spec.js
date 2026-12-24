@@ -118,11 +118,16 @@ async function openAndLocate(page, nn, cond, sels, labels = []) {
     const tabOf = (c) => { const key = c.dataset.sec, t = c.querySelector(':scope > .prop-sec-head .prop-sec-title-text')?.textContent.trim();
       return key === 'content' || key === 'kind' || (key === 'special' && t !== 'GIF' && t !== 'Layout Guide') ? 'component' : 'design'; };
     const secs = [...document.querySelectorAll('#panel-right .prop-section[data-sec]')];
-    const PART = 'select.prop-select, [data-slot="number"], .prop-color-row, [class*="color-field"], [id$="-hex"], label.ui-check, input[type=checkbox], .prop-align-group, [data-part], .ui-fill, .ui-stroke-std';
+    /* 표준 부품 꼴 = 카탈로그 SLOT_ID(js/dstd/asm.js:392) 부품 → 앱 class(asm.js 부품 표 셋째 칸): select=prop-select · num=[data-slot=number] · color=prop-color-row/color-field/-hex · check=ui-check · seg/salign=prop-align-group/btn
+       btn=prop-action-btn·prop-btn(-full/-sm/-danger) · sbtn/export=prop-export-btn · text=prop-input/prop-text · area=prop-textarea · ibtn=prop-icon-btn · chain/chev=prop-chain-btn·[data-part] · count=prop-count-btn · preset=prop-type-group/prop-preset-btn
+       bius=prop-style-group · rotbtns=prop-rot-btns · font=font-picker-trigger · fxcard=prop-cell-card · cvar=cv-chips(cat-cv-only) · badge=tb-badge · recos=tpl-reco-chip · fillrow=ui-fill · edge=ui-edge-row · stroke=ui-stroke-std */
+    const PART = 'select.prop-select, [data-slot="number"], .prop-color-row, [class*="color-field"], [id$="-hex"], label.ui-check, input[type=checkbox], .prop-align-group, .prop-align-btn, [data-part], .ui-fill, .ui-stroke-std, '
+      + 'button.prop-action-btn, .prop-btn, .prop-btn-full, .prop-btn-sm, .prop-btn-danger, .prop-export-btn, input.prop-input, .prop-text, .prop-textarea, .prop-icon-btn, .prop-chain-btn, .prop-count-btn, .prop-type-group, .prop-preset-btn, '
+      + '.prop-style-group, .prop-rot-btns, .font-picker-trigger, .prop-cell-card, .cv-chips, .tb-badge, .tpl-reco-chip, .ui-edge-row';
     const loc = sels.map((s) => {
       const all = [...document.querySelectorAll('#panel-right ' + s)];
       const where = all.map((e) => { const c = e.closest('#panel-right .prop-section[data-sec]'); return c ? tabOf(c) : 'out'; });
-      const e = all[0], row = e && e.closest('.prop-row, .prop-color-row, [data-slot], [data-part], .ui-fill, .ui-stroke-std, .ui-layout');
+      const e = all[0], row = e && (e.closest('.prop-row, .prop-color-row, [data-slot], [data-part], .ui-fill, .ui-stroke-std, .ui-layout, .prop-cell-card, .ui-fill-slot, .prop-type-group, .ui-edge-row') || (e.matches(PART) ? e : null));
       const part = !!e && (e.matches(PART) || !!e.closest(PART) || !!e.querySelector(PART));
       return { s, where, row: !!row, part };
     });
@@ -267,9 +272,22 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
       await boot(page, true);
       const r = await openAndLocate(page, nn, '', []);
       expect(r.err, '상태 세움').toBeUndefined();
+      /* 55 = 옛 .duo-block 문서(불러온 것)만 ⓕ 대상 — 새로 넣은 듀오(addDuoBlock = addGridBlock)는 그리드와 같은 블럭이라 29 바꿈 받음(지디 261224 (가)) */
+      if (nn === '55') {
+        const ok = await page.evaluate(async () => {
+          const raf = () => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
+          const g = [...document.querySelectorAll('#canvas .grid-block')].pop(), id = g.id;
+          const txt = JSON.stringify(window.serializeProject()).split('class=\\"grid-block').join('class=\\"duo-block');
+          await window.applyProjectData(JSON.parse(txt)); await raf();
+          const b = document.getElementById(id); if (!b) return 'no block';
+          b.classList.add('selected'); window.deselectAll?.(); window.openPanelForBlock(b); await raf();
+          return b.matches('.duo-block') ? 'ok' : 'class ' + b.className.slice(0, 60);
+        });
+        expect(ok, '[자 빨 · 듀오 판정 0] 옛 .duo-block 문서 불러옴').toBe('ok');
+      }
       const snap = (chart) => page.evaluate(async (chart) => {
         window.dstdApply.FAMILY.chart = chart;
-        const b = document.querySelector('#canvas .grid-block.selected') || [...document.querySelectorAll('#canvas .grid-block')].pop();
+        const b = document.querySelector('#canvas .duo-block') || document.querySelector('#canvas .grid-block.selected') || [...document.querySelectorAll('#canvas .grid-block')].pop();
         window.deselectAll?.(); window.openPanelForBlock(b);
         await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
         /* 거름: 매번 달라지는 것 — 5자리 넘는 숫자(만든 id·시각) · data-*(seed|time|ts|nonce|uid|rand) 값 */
