@@ -45,6 +45,9 @@ const txtExc = (o = {}) => ({
 });
 
 const txt = (sel, o = {}) => ({ sel, p: 'txt', sec: txtSec(o.sec), exc: txtExc(o.exc) });
+/* Component 절 문서 길(A0 applyComp) — 글 블럭 Type 절 = 카탈로그 문서 줄(노드째) · 태그 전용 숨은 칸(06 몫 · 그 밖 늘 display:none) = drop(보관함 · 배선 남김) */
+const KIND = { 'txt-kind-group:0-0': 'txt-kind-group' };
+const comp = (e, nn, sec = {}, exc = {}) => ({ ...e, compDoc: `section-component-${nn}@main`, sec: { ...e.sec, kind: KIND, ...sec }, exc: { ...e.exc, kind: { drop: ['txt-label-padx-wrap'] }, ...exc } });
 
 export default {
   p: 'txt',
@@ -54,13 +57,13 @@ export default {
   },
   byBlock: [
     /* 08 빈 글 = 보통 글 + data-blank — 04 와 같은 길 · 좁은 선택자라 맨 앞 */
-    txt('.text-block[data-blank="true"]'),
+    comp(txt('.text-block[data-blank="true"]'), '08'),
     /* 11 말풍선 — 모서리 = 말풍선 반경(산 칸) · Stroke 절 없음 · 크기 줄(bubble-w·h·size-mode·끝 칸 bubble-ratio) = Design Layout 끝(CTGTB4 11#4~6 · 지디 261225 · 노드째) */
-    txt('.speech-bubble-block', { exc: { stroke: { skip: ['*'] }, layout: { ...txtExc().layout, place: [{ after: 'clip-content', nodes: ['[data-own="special:Bubble"]:has(#bubble-w-number)'], any: true }] } } }),
+    comp(txt('.speech-bubble-block', { exc: { stroke: { skip: ['*'] }, layout: { ...txtExc().layout, place: [{ after: 'clip-content', nodes: ['[data-own="special:Bubble"]:has(#bubble-w-number)'], any: true }] } } }), '11', { kind: { 'prop-text-template:0-0': 'txt-kind-group' }, 'special:Bubble': { 'bubble-style-select:0-0': 'bubble-style-select', 'bubble-tail-left:0-0': '.prop-align-group:has(> #bubble-tail-left)', 'bubble-show-sender:0-0': 'bubble-show-sender' } }),
     /* 13 곡선 글 — Layout 절 없음(⑥) · 꾸밈·줄간격 = liner-transform 이 흐림 · 크기 = 산 칸 lnr-fontsize(txt 크기 칸은 라이너면 꺼짐 · typography_v1.13) */
-    txt('.liner-block', { sec: { typography: { ...txtSec().typography, 'weight-size:0-1': 'lnr-fontsize' } }, exc: { layout: { skip: ['*'] }, typography: { keepOld: ['line-height', 'weight-size'] }   /* 라이너 = liner-transform 이 그린 뒤 이 줄에 자간 칸을 꽂고 제 흐림·까닭을 담 → 옛 몸 그대로(대성 261223 · D3 겹침) */ } }),
+    comp(txt('.liner-block', { sec: { typography: { ...txtSec().typography, 'weight-size:0-1': 'lnr-fontsize' } }, exc: { layout: { skip: ['*'] }, typography: { keepOld: ['line-height', 'weight-size'] }   /* 라이너 = liner-transform 이 그린 뒤 이 줄에 자간 칸을 꽂고 제 흐림·까닭을 담 → 옛 몸 그대로(대성 261223 · D3 겹침) */ } }), '13', { 'special:Liner': { 'lnr-preset:0-0': ['lnr-preset', 'lnr-redraw'] }, 'special:Curve': { 'lnr-curvature:0-1': 'lnr-curvature', 'lnr-startangle:0-1': 'lnr-startangle', 'lnr-radius': ['lnr-radius-row', 'lnr-radius-hint'], 'lnr-flip': 'lnr-flip-row' } }),
     /* 10 아이콘 텍스트 — Gap = Layout gap 줄(판정 3 (가) 반영 중 · 시험 전) · 방향 = rest · Stroke 절 없음 */
-    { sel: '.icon-text-block', p: 'txt', sec: txtSec({ layout: { ...txtSec().layout, 'gap:0-0': 'itb-gap-number' } }), exc: txtExc({ layout: { dim: { ...(({ 'gap:0-0': _g, ...d }) => d)(txtExc().layout.dim), 'gap:0-1': ONEGAP } }, stroke: { skip: ['*'] } }) },
+    comp({ sel: '.icon-text-block', p: 'txt', sec: txtSec({ layout: { ...txtSec().layout, 'gap:0-0': 'itb-gap-number' } }), exc: txtExc({ layout: { dim: { ...(({ 'gap:0-0': _g, ...d }) => d)(txtExc().layout.dim), 'gap:0-1': ONEGAP } }, stroke: { skip: ['*'] } }) }, '10', { content: { 'itb-dir-group:0-0': 'itb-dir-group', 'itb-icon-pick-btn:end': 'itb-icon-pick-btn', 'itb-icon-color-color:0-0': 'itb-icon-color-hex', 'itb-dy-number:0-1': 'itb-dy-number', 'itb-icon-size-number:0-0': 'itb-icon-size-slider', 'itb-icon-size-number:0-1': 'itb-icon-size-number' } }),
     /* 09 태그 묶음 — 접두어 lg · 회전 없음(⑩) · 글꼴·줄간격·정렬 = 키 없음 흐림 · 효과 몸 0(⑥) · Fill = 라벨 색 줄(글자 = lg-item-color 고른 태그만 · 바탕 = lg-fill 전부 / lg-item-bg 고른 태그) */
     {
       sel: '.label-group-block', p: 'lg',
@@ -92,6 +95,7 @@ export default {
         fill: { 'color:0-0': 'qt-textcol-hex', 'cvar:0-0': 'qt-textcol-chips' },
         stroke: { 'stroke-sides': '{p}-stroke-controls' },
         template: TPL,
+        'special:Marks': { 'qt-valign-group:0-0': 'qt-valign-group', 'qt-shape-group:0-0': 'qt-shape-group', 'qt-markcol-color:0-0': 'qt-markcol-hex', 'qt-marksize-number:0-1': 'qt-marksize-number', 'qt-markdy-number:0-1': 'qt-markdy-number', 'qt-gap-number:0-1': 'qt-gap-number', 'qt-pre-on:0-0': 'qt-pre-on', 'qt-post-on:0-0': 'qt-post-on' },
       },
       exc: {
         position: { dim: { 'rotation:0-0': '인용구는 회전·반전이 없어요', 'rotation:0-1': '인용구는 회전·반전이 없어요', 'rotation:0-2': '인용구는 회전·반전이 없어요', 'rotation:0-3': '인용구는 회전·반전이 없어요' } },
@@ -99,14 +103,17 @@ export default {
         effects: { skip: ['*'] },
         gif: { skip: ['*'] },
       },
+      /* Component Marks = 문서 줄(노드째) · 문서 «Quote» 절(qt-layout-group)은 앱에 없는 절 = 판 대기 → 그 칸은 Marks rest */
+      compDoc: 'section-component-12@main',
     },
     /* 06 태그 글 — 모서리 = label 접두어(산 칸) */
     txt('.text-block:has(.tb-label)'),
-    { ...txt('.text-block:has(.tb-h1)'), compDoc: 'section-component-01@main', sec: { ...txtSec(), kind: { 'txt-kind-group:0-0': 'txt-kind-group' } }, exc: { ...txtExc(), kind: { drop: ['txt-label-padx-wrap'] } } },   /* A0 증명 블럭 01 — Component Type 절 = 카탈로그 문서 줄(노드째) · 태그 전용 숨은 칸(06 몫 · 01 은 늘 display:none) = drop(보관함 · 배선 남김) */
-    txt('.text-block:has(.tb-h2)'),
-    txt('.text-block:has(.tb-h3)'),
-    txt('.text-block:has(.tb-body)'),
-    txt('.text-block:has(.tb-caption)'),
-    txt('.text-block:has(.tb-bullet)'),
+    comp(txt('.text-block:has(.tb-h1)'), '01'),
+    comp(txt('.text-block:has(.tb-h2)'), '02'),
+    comp(txt('.text-block:has(.tb-h3)'), '03'),
+    comp(txt('.text-block:has(.tb-body)'), '04'),
+    comp(txt('.text-block:has(.tb-caption)'), '05'),
+    /* 07 불릿 — Content 절 = 불릿 꼴 칩 덩이 통째(id 없음 · data-lst 단추 묶음 · 꼴 바꿈은 범위 밖 R2) */
+    comp(txt('.text-block:has(.tb-bullet)'), '07', { content: { 'data-lst:0-0': '.prop-preset-group:has(> [data-lst])' } }),
   ],
 };
