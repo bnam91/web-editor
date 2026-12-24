@@ -96,8 +96,9 @@ export function cardListRowDrag(g, i, want) {   // want = 끈 줄의 바닥 전 
     /* 겹침(지디 판) = 끈 만큼 카드가 따라 늚 · 라벨 줄 = 그대로(그림 위 겹친 채 · 카드 배경 그대로) · 라벨 줄을 끌면 그 줄만(라벨 다 보임 = 최소) */
     const box = (l) => l.querySelector(':scope > [data-card-role="label-box"]')?.offsetHeight || 0, boxSum = labs.reduce((n, l) => n + box(l), 0);
     if (+med.dataset.gr === i) {   // 그림 줄 끌기: 카드 = 처음 높이 + 끈 만큼 · 그림 칸이 바닥에 닿은 뒤 = 라벨 줄이 내줌(라벨 상자 높이까지) — 시작 라벨 줄이 상자보다 커도 최소 = 라벨만
-      if (g._rdH0.L == null) g._rdH0.L = labs.reduce((n, l) => n + px(l), 0);
-      H = Math.max(aMin + boxSum, g._rdH0.H + (rowPx(med) - g._rdH0.A));
+      if (g._rdH0.L == null) g._rdH0.L = labs.reduce((n, l) => n + Math.max(px(l), box(l)), 0);   // 시작 라벨 줄 = «그려진» 높이(저장 줄 36px 이어도 글이 74 면 74 · 저장값만 보면 바닥에서 그림 줄이 75−36 = 39 남아 113 — f8 실앱 재현)
+      if (g._rdH0.HR == null) g._rdH0.HR = card.offsetHeight;   // 시작 카드 = 그려진 높이(라벨 글이 저장 줄보다 커서 늘어난 꼴 포함 · 첫 틱 = A 와 같은 때)
+      H = Math.max(aMin + boxSum, g._rdH0.HR + (rowPx(med) - g._rdH0.A));
       a1 = Math.max(aMin, H - g._rdH0.L);
     } else {   // 라벨 줄 끌기(위 꼴): 그 줄만(라벨 다 보임 = 최소) · 카드 = 그림 + 라벨
       a1 = Math.max(aMin, g._rdH0.A);
