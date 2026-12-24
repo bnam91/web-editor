@@ -105,7 +105,7 @@ async function openAndLocate(page, nn, cond, sels, labels = []) {
     window.deselectAll?.();
     const before = new Set(document.querySelectorAll('.' + cls));
     let b = null;
-    if (add === 'NG') { window.addSection(); const sc = [...document.querySelectorAll('#canvas .section-block')].pop(); window.selectSection(sc); const g0 = new Set(document.querySelectorAll('.frame-block[data-layout="grid"]')); sc.classList.add('selected'); b = window.addFrameGrid() || [...document.querySelectorAll('.frame-block[data-layout="grid"]')].find((e) => !g0.has(e)) || null; if (!b) return { err: 'ng 없음(addFrameGrid 반환·DOM 둘 다 0)' }; }
+    if (add === 'NG') { window.addSection(); const sc = [...document.querySelectorAll('.section-block')].pop(); if (!sc) return { err: 'ng 섹션 없음' }; window.selectSection(sc); const g0 = new Set(document.querySelectorAll('.frame-block[data-layout="grid"]')); sc.classList.add('selected'); b = window.addFrameGrid() || [...document.querySelectorAll('.frame-block[data-layout="grid"]')].find((e) => !g0.has(e)) || null; if (!b) return { err: 'ng 없음(addFrameGrid 반환·DOM 둘 다 0)' }; }
     else if (add === 'SEC') window.addSection(); else if (add === 'YT') window.addYoutubeThumbSection(); else { window.addSection(); (0, eval)(add); }
     for (let k = 0; k < 200 && !b; k++) { b = [...document.querySelectorAll('.' + cls)].filter((e) => !before.has(e)).pop(); if (!b) await new Promise((r) => setTimeout(r, 50)); }
     if (!b) return { err: 'no block ' + cls };
@@ -255,8 +255,11 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
     await boot(page, true);
     const r = await openAndLocate(page, '29', '', []);
     expect(r.err, '상태 세움').toBeUndefined();
-    const g = await page.evaluate(() => {
-      const b = [...document.querySelectorAll('#canvas .grid-block')].pop();
+    const g = await page.evaluate(async () => {
+      const raf = () => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
+      let b = [...document.querySelectorAll('#canvas .grid-block')].pop();
+      const i = document.querySelector('#panel-right #grd-cols-number');   /* 1열로 세움(기본 2열) — 피커 열 칸 진짜 바꿈 */
+      if (i && window.getGridModel(b).cols.length !== 1) { i.value = '1'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); await raf(); window.openPanelForBlock(b); await raf(); }
       const e = document.querySelector('#panel-right [id^="grd-col-gap-number"]'), row = e && (e.closest('.prop-row, [data-slot]') || e);
       const dim = !!row && (row.matches('[aria-disabled="true"], [data-dim], .is-dim, .prop-dim, .ui-dim, [data-disabled]') || !!row.querySelector('input:disabled, [aria-disabled="true"]'));
       const why = row ? (row.getAttribute('title') || row.querySelector('[title]')?.getAttribute('title') || row.getAttribute('data-why') || '') : '';
