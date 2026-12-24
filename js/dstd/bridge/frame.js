@@ -24,6 +24,8 @@ const TPL_SEC = { 'template-name': 'blk-tpl-name', folder: 'blk-tpl-folder', 'fo
 /* 판정 9 (가) — 배너 줄마다 Typography 한 벌(bn2-line-<n>-typo · 최대 20줄) = 한 칸에 차례로 */
 const BN2 = (f) => Array.from({ length: 20 }, (_, i) => `bn2-line-${i}-typo-${f}`);
 const ROT_NOTE = '판정 10 (가) 반영 중 · 시험 전';
+/* 배너 글 줄(항목 목록 · 줄마다 data-line-row 덩이 · 바깥 감싸개 0) = 줄 덩이를 차례로 통째(최대 20줄 · 열린 줄만 그려짐) */
+const BN2_ROWS = Array.from({ length: 20 }, (_, i) => `[data-line-row="${i}"]`);
 
 /* 프레임 패널 한 벌(prop-frame.js renderPanel) — 28 · 39 · 48 */
 const FRAME_SEC = {
@@ -54,6 +56,8 @@ const SECTION_EXC = {
   selection: { skip: ['*'], note: '판정 ① 대기 — 글 색 칸(sec-txt-*)은 Component 탭(special) 그대로 · 다리 0' },
 };
 
+/* Component 절 문서(section-component-38@main) — Type 절만 · content(Profile 칸이 앱 content 안 · 문서는 special:Profile) = 판 대기 · 옛 몸 그대로 */
+const MODAL_COMP = { kind: { 'mdl-variant:0-0': 'mdl-variant' } };
 /* 모달 패널(prop-modal.js) — 38 · grid-2 만 칸 간격(mdl-gap-number) */
 const MODAL_SEC = {
   position: { 'position:0-0': 'mdl-x-number', 'position:0-1': 'mdl-y-number', ...rot('mdl-rot-number', 'mdl-rot-90', 'mdl-flip-h', 'mdl-flip-v') },
@@ -100,16 +104,19 @@ export default {
             },
     },
     {
-      sel: '.modal-block[data-variant="grid-2"]', p: 'mdl', block: '38',
-      sec: { ...MODAL_SEC, layout: { 'gap:0-0': 'mdl-gap-number' } }, exc: MODAL_EXC(true),
+      sel: '.modal-block[data-variant="grid-2"]', p: 'mdl', block: '38', compDoc: 'section-component-38@main',
+      sec: { ...MODAL_SEC, ...MODAL_COMP, layout: { 'gap:0-0': 'mdl-gap-number' } }, exc: MODAL_EXC(true),
     },
     {
-      sel: '.modal-block', p: 'mdl', block: '38',
-      sec: MODAL_SEC, exc: MODAL_EXC(false),
+      sel: '.modal-block', p: 'mdl', block: '38', compDoc: 'section-component-38@main',
+      sec: { ...MODAL_SEC, ...MODAL_COMP }, exc: MODAL_EXC(false),
     },
     {
-      sel: '.banner02-block', p: 'bn2', block: '47',
+      sel: '.banner02-block', p: 'bn2', block: '47', compDoc: 'section-component-47@main',
       sec: {
+        kind: { 'bn2-variant:0-0': 'bn2-variant' },
+        content: { 'bn2-line-chips:0-0': 'bn2-line-chips', 'bn2-line-head': BN2_ROWS, 'bn2-line-add:0-0': 'bn2-line-add', 'bn2-img-upload:0-0': 'bn2-img-upload', 'bn2-img-upload:end': 'bn2-img-clear', 'bn2-fit-group:0-0': 'bn2-fit-group' },
+        'special:Banner': { 'bn2-swap:0-0': 'bn2-swap' },
         position: { 'position:0-0': 'bn2-tx', 'position:0-1': 'bn2-ty' },
         typography: { 'font:0-0': BN2('font-picker'), 'weight-size:0-0': BN2('font-weight'), 'weight-size:0-1': BN2('size-number'), 'line-height:0-1': BN2('ls-number'), 'text-alignment:0-0': 'bn2-align-group' },
         fill: { 'color:0-0': 'bn2-bg-color' },
@@ -121,11 +128,14 @@ export default {
         position: { dim: { ...dims(['alignment:0-0', 'alignment:end'], '배너 자리는 섹션 흐름이 정해요 — 여기 X/Y 는 글 상자 자리'), ...dims(ROT, '배너는 돌릴 수 없어요') }, note: ROT_NOTE },
         typography: { dim: dims(['text-style:0-0', 'line-height:0-0'], '배너 글은 글꼴·굵기·크기·자간만 받아요'), note: '판정 9 (가) 반영 중 · 시험 전 — 이 패널은 밑줄 카드(ul-row) 안 그림 = 해당 없음 · 줄마다 Typography = 값 배열로 한 칸에 차례로(BN2) · 줄 이름표 «#n» = rest', comp: ['.prop-section[data-sec="typography"] :is(.prop-sec-body, .prop-std-rest) > .prop-field-label:has(+ .prop-field-label)'] },
         fill: { dim: dims(['cvar:0-0']) },
+        content: { skip: ['data-line-kind', 'data-line-gap', 'bn2-line'] },   /* 줄 안 칸(종류·여백위·글자색) = 줄 덩이(bn2-line-head)째 따라옴 */
             },
     },
     {
-      sel: '.zoom-block', p: 'zm', block: '68',
+      sel: '.zoom-block', p: 'zm', block: '68', compDoc: 'section-component-68@main',
       sec: {
+        kind: { 'zm-shape:0-0': 'zm-shape' },
+        content: { 'zm-img-btn:0-0': 'zm-img-btn', 'zm-img-btn:end': 'zm-img-clear', 'zm-img-drop:0-0': 'zm-img-drop' },
         position: rot('zm-rot-num', 'zm-rot-90', 'zm-flip-h', 'zm-flip-v'),
         typography: { 'weight-size:0-1': 'zm-typo-size-number', 'text-alignment:0-0': 'zm-txa-group' },
         fill: { 'color:0-0': 'zm-fill-color' },
@@ -140,6 +150,7 @@ export default {
         fill: { dim: dims(['cvar:0-0']) },
         appearance: { dim: dims(['corners:0-0']) },
         stroke: { skipReady: ['stroke-sides'], note: SIDES_NOTE },
+        content: { keepOld: ['zm-img-drop'] },   /* 예외 = 드롭존 옛 몸 그대로(8910 68#2 exception) */
         effects: { note: FX_NOTE },
             },
     },
