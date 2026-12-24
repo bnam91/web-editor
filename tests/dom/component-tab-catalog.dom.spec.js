@@ -56,7 +56,6 @@ const MOVE = [
   ['69m', 'vb-g0-hex'], ['22', 'shape-fx-redact'], ['25', 'shape-fx-redact'],
   ['18', 'asset-img-alpha'], ['15', 'asset-img-fill-color-chips'], ['16', 'asset-img-fill-color-chips'],
   ['46', 'rdl-dotcolor', "b.dataset.marker='dot'"], ['46', 'rdl-center-color'],
-  ['ng', 'ss-grid'],
   ['46', 'rdl-radius'], ['46', 'rdl-start'], ['46', 'rdl-cellfill'], ['46', 'rdl-center-bg'], ['46', 'rdl-labelcolor'],
   ['31', 'cvb-grid'],
   ['69m', 'vb-g1-color'],
@@ -189,6 +188,14 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
       expect(r.loc[0].where.includes('design'), `★${nn} grd-grid-picker — Design 절 안 ${JSON.stringify(r.loc[0].where)}`).toBe(true);
     });
   }
+  /* ng 피커 = Design Layout(8910 live 페이지 소스 ss-grid-picker 다섯 다 Layout 묶음 · 지디 29 판과 같은 결) */
+  test('ⓐ′ ng #ss-grid-picker — Design 에 있음(옮기지 않음)', async ({ page }) => {
+    await boot(page, true);
+    const r = await openAndLocate(page, 'ng', '', ['#ss-grid-picker']);
+    expect(r.err, '상태 세움').toBeUndefined();
+    expect(r.loc[0].where.length, `★ng ss-grid-picker 칸 하나 이상 · 패널 id ${r.diag}`).toBeGreaterThan(0);
+    expect(r.loc[0].where.every((w) => w === 'design'), `★ng ss-grid-picker — Design 절 안 ${JSON.stringify(r.loc[0].where)}`).toBe(true);
+  });
   for (const [nn, what, re] of LABEL) {
     const cond = /자르기|clip/i.test(what) ? IMGKID : /Nested/.test(what) ? NEST : /Flatten/.test(what) ? KID + ';window.__rows2=true' : what === 'fill 모양 칠' ? SHAPE1 : ['29', '37', '55'].includes(nn) ? KID : '';
     test(`ⓐ ${nn} ${what} — 라벨 글로 Component 탭 안`, async ({ page }) => {
