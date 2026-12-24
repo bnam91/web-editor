@@ -64,12 +64,25 @@ const MOVE = [
   /* 되돌림 칸 중 시험에 없던 것(CT-MOVE-AUDIT) — 19 asset-fill-kind(그림 넣은 상태 · 빈 로고엔 칠 줄 없음) · asset-img-hex · asset-img-fill-eye · 글 txt-ratio(01·10·11) */
   ['19', 'asset-fill-kind', IMG], ['14', 'asset-img-hex'], ['14', 'asset-img-fill-eye'],
   ['01', 'txt-ratio'], ['10', 'txt-ratio'], ['11', 'txt-ratio'],
+  ['02', 'txt-ratio'], ['03', 'txt-ratio'], ['04', 'txt-ratio'], ['05', 'txt-ratio'], ['13', 'txt-ratio'],
 ];
 /* 되돌림 = 8910 CTGTB4 v2.6-target = Design <절> · 지디 261225 옮김 전수 대조 · CT-MOVE-AUDIT(srv ~/.gd-work/ds-msg/CT-MOVE-AUDIT-261225.md)
  * id → 8910 Design 절 key(null = 절 모름 · Design 만 봄) — 기대: Design 탭 그 절 안에 보임 · Component 0 · 값 바꾸면 블럭 반영
  * 32 grb 6 · 31 cvb-grid = 지디 판 덧(261225 · 고친 손 끈 묶음 커밋) · grb-track-hex 는 판 보류라 Component 그대로 */
 /* asset-img-sw = 표 «그림 칠 줄 덩이»(asset-img-fill-eye 줄) 안 칸 */
+/* MOVE 밖 칸(ⓔ 깃발 끔 대조엔 안 넣음 — 끔 자리가 Design 아닌 칸 · ⓐ 기대만)
+ * 그리드 29·55 = CTGTB4 component_v2.6-target(8910 판 고르개 · CT-MOVE-AUDIT «8910 판 다시 대조» 절):
+ *   Ratio grd-col-ratio 29#20·55#20 · Flatten grd-flatten-cols 29#21 · 블럭 넣기 grd-kid-add-kind(grd-kids-section 안 고르개) 29#35·55#35 = Component Grid
+ *   가로 정렬 grd-halign-group · 중첩 열 세로 정렬 grd-nest-valign-group 29#2·55#2 = Component Content › Columns
+ * 말풍선 11 크기 줄 bubble-w·bubble-h·bubble-size-mode = CTGTB4 component_v2.6-target 11#6 Design Layout(되돌림) */
+const EXTRA = [
+  ['29', 'grd-col-ratio', KID], ['55', 'grd-col-ratio', KID], ['29', 'grd-kid-add-kind', KID], ['55', 'grd-kid-add-kind', KID],
+  ['29', 'grd-flatten-cols', KID + ';window.__rows2=true'], ['29', 'grd-halign-group', KID], ['55', 'grd-halign-group', KID], ['29', 'grd-nest-valign-group', NEST],
+  ['11', 'bubble-w'], ['11', 'bubble-h'], ['11', 'bubble-size-mode'],
+];
+const COMP_SEC = { 'grd-col-ratio': 'Grid', 'grd-kid-add-kind': 'Grid', 'grd-flatten-cols': 'Grid', 'grd-halign-group': 'content', 'grd-nest-valign-group': 'content' };
 const REVERT = {
+  'bubble-w': 'layout', 'bubble-h': 'layout', 'bubble-size-mode': 'layout',
   'asset-img-sw': 'fill', 'asset-fill-kind': 'fill', 'asset-img-alpha': 'fill', 'asset-img-hex': 'fill', 'asset-img-fill': 'fill', 'asset-img-fill-eye': 'fill', 'asset-img-fill-color-chips': 'fill',
   'vb-g0-hex': 'fill', 'vb-g1-color': 'fill', 'shape-fx-redact': 'effects',
   'rdl-radius': 'layout', 'rdl-start': 'layout', 'rdl-cellfill': 'fill', 'rdl-dotcolor': 'fill', 'rdl-center-bg': 'fill', 'rdl-center-color': 'fill', 'rdl-labelcolor': 'fill',
@@ -118,6 +131,10 @@ Object.assign(ST, {
   '44': ['addLaurelBlock()', 'laurel-block', ''], '38': ['addModalBlock()', 'modal-block', ''],
   '21': ["addIconifyBlock('material-symbols:home', '', 64)", 'icon-block', ''],
   '01': ["addTextBlock('h1')", 'text-block', ''],
+  /* 02~05·13 = 다른 시험의 번호 꼴(docs/goditor-api-reference.md addTextBlock style) */
+  '02': ["addTextBlock('h2')", 'text-block', ''], '03': ["addTextBlock('h3')", 'text-block', ''],
+  '04': ["addTextBlock('body')", 'text-block', ''], '05': ["addTextBlock('caption')", 'text-block', ''],
+  '13': ["addLinerBlock('arc-up')", 'text-block', ''],
 });
 
 async function boot(page, on) {
@@ -159,9 +176,10 @@ async function openAndLocate(page, nn, cond, sels, labels = []) {
       const all = [...document.querySelectorAll('#panel-right ' + s)];
       const where = all.map((e) => { const c = e.closest('#panel-right .prop-section[data-sec]'); return c ? tabOf(c) : 'out'; });
       const secs = all.map((e) => e.closest('#panel-right .prop-section[data-sec]')?.dataset.sec || 'out');
+      const titles = all.map((e) => e.closest('#panel-right .prop-section[data-sec]')?.querySelector('.prop-sec-title-text, .prop-section-title, .prop-sec-head')?.textContent.trim() || '');
       const e = all[0], row = e && (e.closest('.prop-row, .prop-color-row, [data-slot], [data-part], .ui-fill, .ui-stroke-std, .ui-layout, .prop-cell-card, .ui-fill-slot, .prop-type-group, .ui-edge-row') || (e.matches(PART) ? e : null));
       const part = !!e && (e.matches(PART) || !!e.closest(PART) || !!e.querySelector(PART));
-      return { s, where, secs, row: !!row, part };
+      return { s, where, secs, titles, row: !!row, part };
     });
     const lab = labels.map((re) => { const R = new RegExp(re[0], re[1]);
       const hit = secs.filter((c) => [...c.querySelectorAll('.prop-label, .prop-field-label, label, .prop-sec-title-text, button')].some((l) => R.test(l.textContent.trim())));
@@ -188,7 +206,10 @@ async function poke(page, sel) {
     const live = (x) => x.getClientRects().length > 0 && !x.matches(':disabled, [readonly]') && !x.closest('[aria-disabled="true"], [data-disabled]');
     const on = (x) => x.matches('.active, .is-active, .selected, .on, [aria-pressed="true"], [aria-checked="true"], [aria-selected="true"]');
     const rowOf = (x) => x.closest('.prop-color-row, .prop-color-field, .prop-row') || x;
-    const pool = [...new Set(all.flatMap((x) => [x, ...x.querySelectorAll('*'), ...rowOf(x).querySelectorAll('*')]))];
+    /* 줄로 넓힘 = 고른 칸 안에 켜진 조작 칸이 없을 때만(숨은 색 input → 그 줄 hex · 흐린 그림 칠 줄 → 그 줄 스와치) — 켜진 칸을 두고 곁 칸을 건드리지 않게 */
+    const own = [...new Set(all.flatMap((x) => [x, ...x.querySelectorAll('*')]))];
+    const hasLive = own.some((y) => y.matches('select, input:not([type=hidden]):not([type=color]), button, .cv-chip, .prop-color-swatch') && live(y));
+    const pool = hasLive ? own : [...new Set([...own, ...all.flatMap((x) => [...rowOf(x).querySelectorAll('*')])])];
     const gp = pool.find((x) => x.matches('[data-grid-picker]')) || all[0].closest('[data-grid-picker]');
     const mark = (x, how, extra = {}) => { x.setAttribute('data-ct-poke', '1'); return { vis, how, id: x.id || x.className, tag: x.tagName.toLowerCase(), type: x.type || '', val: x.value ?? '', idx: x.selectedIndex ?? -1, n: x.options ? x.options.length : 0, max: x.max ?? '', ...extra }; };
     if (gp) {
@@ -234,7 +255,8 @@ async function expectReverted(page, L, id, sec, sel) {
   expect(L.where.length, `★${id} 칸 있음`).toBeGreaterThan(0);
   expect(L.where.filter((w) => w === 'component').length, `★${id} — Component 0(8910 = Design) ${JSON.stringify(L.secs)}`).toBe(0);
   expect(L.where.includes('design'), `★${id} — Design 탭 절 안 ${JSON.stringify(L.secs)}`).toBe(true);
-  if (sec) expect(L.secs.includes(sec), `★${id} — 8910 자리 Design «${sec}» 절 안 · 실측 ${JSON.stringify(L.secs)}`).toBe(true);
+  /* 절 = data-sec 또는 절 머리 글(글 패널 «Layout» 머리 = data-sec size 처럼 둘이 다른 판이 있어 둘 중 하나) */
+  if (sec) expect(L.secs.includes(sec) || L.titles.some((t) => t.toLowerCase() === sec), `★${id} — 8910 자리 Design «${sec}» 절 안 · 실측 ${JSON.stringify([L.secs, L.titles])}`).toBe(true);
   const p = await poke(page, sel);
   expect(p.err, `★${id} 값 바꿈 ${JSON.stringify(p)}`).toBeUndefined();
   expect(p.vis, `★${id} — Design 탭에서 보임`).toBe(true);
@@ -242,7 +264,7 @@ async function expectReverted(page, L, id, sec, sel) {
 }
 
 test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
-  for (const [nn, id, cond = ''] of MOVE) {
+  for (const [nn, id, cond = ''] of [...MOVE, ...EXTRA]) {
     const rv = id in REVERT;
     test(rv ? `ⓐⓑ ${nn} #${id} — 되돌림: Design 탭 8910 자리(${REVERT[id] || '절'}) 안 보임 · Component 0 · 값 반영 · 표준 부품 꼴` : `ⓐⓑ ${nn} #${id} — Component 탭 안 · Design 0 · 표준 부품 꼴`, async ({ page }) => {
       await boot(page, true);
@@ -255,6 +277,8 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
       if (rv) { await expectReverted(page, L, id, REVERT[id], `[id^="${id}"]`); return; }
       expect(L.where.includes('component'), `★${id} — Component 탭 절 안`).toBe(true);
       expect(L.where.filter((w) => w === 'design').length, `★${id} — Design 절엔 0`).toBe(0);
+      const cs = COMP_SEC[id];
+      if (cs) expect(L.secs.includes(cs) || L.titles.includes(cs), `★${id} — CTGTB4 v2.6-target Component «${cs}» 절 · 실측 ${JSON.stringify([L.secs, L.titles])}`).toBe(true);
     });
   }
   test('ⓐⓑ 32 그래프 7칸 — chart 켬 = 되돌림 6 Design 보임·Component 0·값 반영 · grb-track-hex Component', async ({ page }) => {
@@ -335,9 +359,10 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
     });
   }
 
-  /* 29·37·55 Design Layout 줄 차례 = 8910 live(srv 헤드리스 node 단발 · v11.7 · 261224 읽음): 너비 › 비율 › 열 간격(37 = › 행 간격) › 가로 정렬 › 세로 정렬 › Padding(위아래 › 좌우 패딩 제외) */
+  /* 29·55 Design Layout 줄 차례 = CTGTB4 component_v2.6-target(8910 판 고르개 · CT-MOVE-AUDIT «8910 판 다시 대조» · 지디 261225 판 바꿈): Dimensions › 그리드 피커(29#36·55#36 Design 표준 절) › 열 간격(rid=gap) › Padding(indiv-pad › exclude-padding)
+   * Ratio(29#20)·가로 정렬(29#2) = Component 로 갔으니 Design 엔 0 · 옛 v11.7 차례(너비 › 비율 › 간격 › 정렬 › Padding)는 갈음 */
   for (const nn of ['29', '55']) {   /* 현빈 18961 37 범위 밖 · 현빈 18966 55 범위 안(되살림) */
-    test(`ⓒ′ ${nn} Design Layout 줄 차례 = 8910(너비 › 비율 › 간격 › 정렬 › Padding)`, async ({ page }) => {
+    test(`ⓒ′ ${nn} Design Layout 줄 차례 = CTGTB4 v2.6-target(Dimensions › 피커 › 간격 › Padding · Ratio·정렬 0)`, async ({ page }) => {
       await boot(page, true);
       const r = await openAndLocate(page, nn, '', []);
       expect(r.err, '상태 세움').toBeUndefined();
@@ -358,9 +383,29 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
             return c.dataset.sec + ':' + (r.dataset.rid ? 'rid=' + r.dataset.rid + ' ' : '') + (l || '-') + (id ? '#' + id : '') + (r.getClientRects().length ? '' : '(숨)'); })));
       console.log(`[ctc 차례 ${nn}] ` + rows.join(' › '));
       const vis = rows.filter((x) => !x.endsWith('(숨)'));
-      const iR = vis.findIndex((x) => /:(비율|Ratio)\b/i.test(x)), iG = vis.findIndex((x) => /rid=gap /.test(x)), iP = vis.findIndex((x) => /^padding:|cellpady|use-padx|위아래|패딩 제외/i.test(x));
-      expect([iR, iG, iP].every((i) => i >= 0), `★${nn} 비율·간격·Padding 줄 다 있음 ${[iR, iG, iP]} · ${vis.join('›')}`).toBe(true);
-      expect(iR < iG && iG < iP, `★${nn} 8910 차례 = 비율 › 간격 › Padding · ${vis.join('›')}`).toBe(true);
+      const iD = vis.findIndex((x) => /rid=dimensions /.test(x)), iK = vis.findIndex((x) => /#grd-cols-number|grid-picker/.test(x)), iG = vis.findIndex((x) => /rid=gap /.test(x)), iP = vis.findIndex((x) => /^padding:|rid=indiv-pad|cellpady|use-padx|위아래|패딩 제외/i.test(x));
+      expect([iD, iK, iG, iP].every((i) => i >= 0), `★${nn} Dimensions·피커·간격·Padding 줄 다 있음 ${[iD, iK, iG, iP]} · ${vis.join('›')}`).toBe(true);
+      expect(iD < iK && iK < iG && iG < iP, `★${nn} CTGTB4 차례 = Dimensions › 피커 › 간격 › Padding · ${vis.join('›')}`).toBe(true);
+      expect(vis.filter((x) => /:(비율|Ratio)\b|grd-col-ratio|grd-halign/i.test(x)), `★${nn} Design Layout 에 Ratio·가로 정렬 0(CTGTB4 = Component)`).toEqual([]);
+    });
+  }
+
+  /* Component Grid 절 차례 = CTGTB4 component_v2.6-target 29#20 Ratio › 29#21 Flatten › … › 29#35 블럭 넣기(CT-MOVE-AUDIT «8910 판 다시 대조») */
+  for (const nn of ['29', '55']) {
+    test(`ⓒ‴ ${nn} Component Grid 절 차례 = CTGTB4 v2.6-target(Ratio › Flatten › … › 블럭 넣기)`, async ({ page }) => {
+      await boot(page, true);
+      const r = await openAndLocate(page, nn, KID + ';window.__rows2=true', []);
+      expect(r.err, '상태 세움').toBeUndefined();
+      const o = await page.evaluate(() => {
+        const sec = [...document.querySelectorAll('#panel-right .prop-section[data-sec]')].find((c) => c.querySelector(':scope > .prop-sec-head .prop-sec-title-text')?.textContent.trim() === 'Grid');
+        if (!sec) return null;
+        const els = [...sec.querySelectorAll('[id]')];
+        const at = (p) => els.findIndex((e) => e.id.startsWith(p));
+        return { r: at('grd-col-ratio'), f: at('grd-flatten-cols'), k: at('grd-kids-section'), ids: els.map((e) => e.id).slice(0, 30).join(',') };
+      });
+      expect(o, `★${nn} Component «Grid» 절 있음`).not.toBeNull();
+      expect([o.r, o.f, o.k].every((i) => i >= 0), `★${nn} Grid 절에 Ratio·Flatten·블럭 넣기 다 ${JSON.stringify(o)}`).toBe(true);
+      expect(o.r < o.f && o.f < o.k, `★${nn} 차례 Ratio › Flatten › 블럭 넣기 ${JSON.stringify(o)}`).toBe(true);
     });
   }
 
