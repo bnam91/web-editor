@@ -143,7 +143,7 @@ export function showIconifyProperties(block, { noAlign = false, headTop = '' } =
   /* ★아이콘 이름은 틀에 안 넣는다 (T-049) — 빈 칸 + 프로퍼티 쓰기. */
   const iconLabel = propPanel.querySelector('#icn-name-label');
   iconLabel.title = iconName || '아직 고른 아이콘이 없다 — «교체»로 Iconify 에서 고른다';   // rpqa g1#35 — 새 아이콘 = 빈 자리표 그림 · «(없음)» 대신 상태 낱말
-  iconLabel.textContent = iconName || '빈 아이콘';
+  iconLabel.textContent = iconName || 'Empty icon';
 
   // ── SVG 프리셋 라이브러리 ────────────────────────────────────────────
   const presetCatSelect = propPanel.querySelector('#icn-preset-cat');
@@ -234,7 +234,7 @@ export function showIconifyProperties(block, { noAlign = false, headTop = '' } =
     const res = await api?.();
     if (!res?.ok) {
       /* rpqa g1#39 — 저장소 길이 아예 없으면(브라우저·하네스) «실패»가 아니라 «앱에서만» · 길이 있는데 못 읽었을 때만 실패 */
-      presetCatSelect.innerHTML = api ? '<option value="">(불러오기 실패)</option>' : '<option value="">(Desktop app only)</option>';
+      presetCatSelect.innerHTML = api ? '<option value="">(Failed to load)</option>' : '<option value="">(Desktop app only)</option>';
       presetCatSelect.title = api ? (res?.error || '') : '내 라이브러리는 데스크톱 앱에서만 열린다';
       return;
     }
@@ -248,7 +248,7 @@ export function showIconifyProperties(block, { noAlign = false, headTop = '' } =
          ⛔폴더 경로를 글로 적지 않는다 — 실제 자리는 app.getPath('userData')/svg-presets(main.js:1714 · 이름은 :33 app.name)라
            맥만 「Application Support/GODITOR」이고 윈도우는 %APPDATA%\GODITOR 다(옛 문구는 윈도우에서 틀린 길이었다).
            앱 «안»의 길(+ · 라이브러리에 저장)만 가리킨다. */
-      presetCatSelect.innerHTML = '<option value="">(비어 있음)</option>';
+      presetCatSelect.innerHTML = '<option value="">(Empty)</option>';
       presetCatSelect.title = '카테고리가 없습니다. + 로 만든 뒤 「라이브러리에 저장」으로 SVG 를 넣으세요.';   // 옛 prop-hint(그리드 자리) → title(B10 · 0.9.14 std2)
       presetGrid.innerHTML = '';
     } else {

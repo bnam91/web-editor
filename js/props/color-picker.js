@@ -1075,7 +1075,7 @@ function openPicker(swatch) {
   if (imgZone && imgZone.classList.contains('has-image')) {
     imgZone.classList.remove('has-image');
     imgZone.style.backgroundImage = '';
-    imgZone.innerHTML = '이미지를 클릭하거나<br>드래그해서 업로드';
+    imgZone.innerHTML = 'Click or drag an image<br>to upload';
   }
 
   _renderSwatches();   // 373 — 열 때마다 지금 페이지·최근 색으로(자리 잡기 «전» — 높이가 바뀐다)

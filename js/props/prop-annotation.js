@@ -87,7 +87,7 @@ function _refreshDimMeasured(block) {
   if (!meas || typeof window.annotDimGeometry !== 'function') return;
   const st = _readState(block);
   const g = window.annotDimGeometry(st.points, { dimAxis: st.dimAxis });
-  if (g) meas.textContent = `잰 길이 ${Math.round(g.len)}px (참고)`;
+  if (g) meas.textContent = `Measured length ${Math.round(g.len)}px (reference)`;
 }
 
 // ── dataset 갱신 + 재렌더 + autoSave ──────────────────────────────────

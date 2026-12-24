@@ -745,7 +745,7 @@ function _renderAutoPanel(ss) {
             ${catOptions}
           </select>
           <input type="text" id="ss-tpl-name" class="tpl-name-input" placeholder="컴포넌트 이름" style="margin-bottom:6px;">
-          <button class="prop-action-btn primary" id="ss-tpl-save-btn" style="margin-top:4px;">컴포넌트로 저장</button>
+          <button class="prop-action-btn primary" id="ss-tpl-save-btn" style="margin-top:4px;">Save as component</button>
         </div>`;
       })()}
 `, { headTools: `
@@ -1410,9 +1410,9 @@ function _renderAutoPanel(ss) {
     if (folder === '__new__') folder = (ssTplFolderNew?.value.trim()) || '기타';
     window.saveAsTemplate?.(ss, name, folder, category, [], 'subsection');
     document.getElementById('ss-tpl-name').value = '';
-    ssTplSaveBtn.textContent = '저장됨 ✓';
+    ssTplSaveBtn.textContent = 'Saved ✓';
     ssTplSaveBtn.disabled = true;
-    setTimeout(() => { if (ssTplSaveBtn) { ssTplSaveBtn.textContent = '컴포넌트로 저장'; ssTplSaveBtn.disabled = false; } }, 1500);
+    setTimeout(() => { if (ssTplSaveBtn) { ssTplSaveBtn.textContent = 'Save as component'; ssTplSaveBtn.disabled = false; } }, 1500);
   });
 
   /* ★1017a7 Effects — 그리개와 ★같은 자리(prop-shape.js:357 본). ⛔명부 다리는 import 하지 않고 window.* 로

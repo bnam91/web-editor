@@ -131,7 +131,7 @@ export function showMockupProperties(block) {
       const hidden = sec.style.display === 'none';
       sec.style.display = hidden ? '' : 'none';
       sec.dataset.mockupHidden = hidden ? '' : 'true';
-      toggleBtn.textContent = hidden ? '섹션 숨기기' : '섹션 보이기';
+      toggleBtn.textContent = hidden ? 'Hide section' : 'Show section';
       window.pushHistory?.();
     });
   }

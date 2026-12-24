@@ -742,11 +742,11 @@ export function showPageProperties() {
          묻지 않고 바로 시작하고, 진행은 앱 안 스피너 모달(export-result-modal.js — 섹션·Export 메뉴와 같은 창)로 보인다. */
       _exporting = true;
       pageExportBtn.disabled = true;
-      pageExportBtn.textContent = '내보내는 중...';
+      pageExportBtn.textContent = 'Exporting...';
       window.showExportProgress?.(secCount, { format: fmt, width: w });
       try {
         const res = await window.exportAllSections(fmt, w, (i, total, sec) => {
-          pageExportBtn.textContent = `내보내는 중... (${i}/${total})`;
+          pageExportBtn.textContent = `Exporting... (${i}/${total})`;
           window.stepExportProgress?.(i, total, sec?._name || sec?.dataset?.name || '');
         });
         // ★결과는 «모달 하나»로만 말한다(현빈 「결과 모달도 떠야」).
@@ -757,7 +757,7 @@ export function showPageProperties() {
         window.showToast?.('⚠️ 내보내기 실패: ' + (err?.message || err));
       } finally {
         window.closeExportProgress?.();   // 결과 모달이 스스로 닫지만, 예외·결과 모달 부재에서도 스피너를 남기지 않는다
-        pageExportBtn.textContent = '전체 섹션 내보내기';
+        pageExportBtn.textContent = 'Export all sections';
         _exporting = false;
         _exportSync();   // ★«무조건 false» 로 되돌리지 않는다 — 내보내는 사이 섹션이 다 지워졌을 수 있다
       }

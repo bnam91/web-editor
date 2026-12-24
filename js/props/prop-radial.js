@@ -544,7 +544,7 @@ export function showRadialProperties(block, idx) {
     } else {
       if (raw === items[sel].svg) return;
       const r = radialSanitizeSvg(raw);
-      if (!r.ok) { if (svgMsg) { svgMsg.className = 'prop-hint'; svgMsg.textContent = `넣지 못했습니다 — ${_SVG_ERR[r.code] || r.code}`; svgMsg.dataset.err = r.code; } return; }
+      if (!r.ok) { if (svgMsg) { svgMsg.className = 'prop-hint'; svgMsg.textContent = `Couldn't add it — ${_SVG_ERR[r.code] || r.code}`; svgMsg.dataset.err = r.code; } return; }
       items[sel].svg = r.svg;
     }
     setItems(items);

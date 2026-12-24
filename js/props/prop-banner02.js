@@ -56,12 +56,12 @@ function _bn2RefreshHint(block) {
   const iX = parseInt(block.dataset.imgX) || 0;
   const iW = parseInt(block.dataset.imgW) || 0;
   if (over && over.overflow) {
-    out.textContent = `내용이 넘칩니다 (${over.need}px 필요)`;
+    out.textContent = `Content overflows (needs ${over.need}px)`;
     row.style.display = '';
     let b = row.querySelector('#bn2-fit-h');
     if (!b) {
       b = document.createElement('button');
-      b.className = 'prop-btn'; b.id = 'bn2-fit-h'; b.textContent = '맞추기';
+      b.className = 'prop-btn'; b.id = 'bn2-fit-h'; b.textContent = 'Fit';
       row.appendChild(b);
     }
     /* ⚠️핸들러가 «만들 때의» need 를 들고 있으면, 글자를 줄인 뒤 누를 때 옛 높이가 박힌다.
@@ -80,7 +80,7 @@ function _bn2RefreshHint(block) {
     //   겹치면 시각적으로 똑같이 틀어진다. 실측에서 이 가드 때문에 경고가 안 떴다.
     // ★«구간» 겹침으로 판정한다 — tX+tW > iX 만 보면 「이미지가 항상 오른쪽」을 가정하는 것이라
     //   swap 으로 좌우가 뒤집힌 뒤엔 «항상 참»이 돼 정상 배치에도 경고가 상주한다(QA BUG-3).
-    out.textContent = '텍스트가 이미지와 겹칩니다';
+    out.textContent = 'Text overlaps the image';
     row.style.display = '';
     row.querySelector('#bn2-fit-h')?.remove();
   } else {

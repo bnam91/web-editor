@@ -817,7 +817,7 @@ async function showSectionProperties(sec) {
       <input type="text" id="sec-tpl-tags" class="tpl-name-input" placeholder="태그 (쉼표 구분)" style="margin-bottom:4px;">
       <!-- ★추천 태그 — 역할을 고르면 여기가 바뀐다. ⛔«가둠»이 아니다: 위 입력칸에 직접 쳐도 된다. -->
       <div id="sec-tpl-tag-recos" class="tpl-tag-recos" style="margin-bottom:4px;"></div>
-      <button class="prop-action-btn primary" id="sec-tpl-save-btn">템플릿으로 저장</button>
+      <button class="prop-action-btn primary" id="sec-tpl-save-btn">Save as template</button>
       </div>
 `, { headTools: `<button type="button" class="prop-chain-btn" id="sec-tpl-toggle" title="섹션 템플릿으로 저장 — 펼치기" aria-expanded="false" aria-controls="sec-tpl-form">${_SEC_P8}</button>` }),   /* Templates 통일(df02f17 · 블럭 Template 절과 같은 꼴) — 처음엔 머리만 · ＋ → 폼 · ★현빈 12937(12777 R7 되돌림) */
     ],
@@ -1357,7 +1357,7 @@ function _bindSectionExport(sec) {
     const w   = parseInt(document.getElementById('sec-export-width').value) || 860;
     secExportBtn.disabled = true;
     // GIF 애니메이션은 frame 캡처 + 인코딩으로 시간이 오래 걸림 → 안내문 분리
-    secExportBtn.textContent = isAnimFormat(fmt) ? 'GIF 생성 중...' : '내보내는 중...';
+    secExportBtn.textContent = isAnimFormat(fmt) ? 'Creating GIF...' : '내보내는 중...';
     /* ★한 섹션이어도 «스피너»를 띄운다 — 버튼 글자만 바뀌면 어디까지 왔는지도, 멈춘 건지도 모른다.
      * 전체 내보내기와 «같은 창»을 쓴다(현빈: 스피너가 돌다가 끝나면 결과). 검사까지 하므로 체감이 2배다. */
     window.showExportProgress?.(1, { format: fmt, width: w });
@@ -1388,7 +1388,7 @@ function _tplRenderTagRecos() {
   if (!tags.length) { box.innerHTML = ''; return; }
   /* 이미 넣은 태그는 «눌린 꼴»로 — 두 번 더해지는 걸 눈으로 막는다. */
   const have = new Set(String(inp?.value || '').split(',').map(t => t.trim()).filter(Boolean));
-  box.innerHTML = '<div class="tpl-reco-label">추천 태그</div>'
+  box.innerHTML = '<div class="tpl-reco-label">Suggested tags</div>'
     + tags.map(t => `<button type="button" class="tpl-reco-chip${have.has(t) ? ' on' : ''}" data-tag="${t}">${t}</button>`).join('');
 }
 function _tplBindTagRecos() {
@@ -1440,10 +1440,10 @@ function _bindSectionTemplate(sec) {
     document.getElementById('sec-tpl-name').value = '';
     const tagsEl = document.getElementById('sec-tpl-tags');
     if (tagsEl) tagsEl.value = '';
-    tplSaveBtn.textContent = '저장됨 ✓';
+    tplSaveBtn.textContent = 'Saved ✓';
     tplSaveBtn.disabled = true;
     setTimeout(() => {
-      if (tplSaveBtn) { tplSaveBtn.textContent = '템플릿으로 저장'; tplSaveBtn.disabled = false; }
+      if (tplSaveBtn) { tplSaveBtn.textContent = 'Save as template'; tplSaveBtn.disabled = false; }
     }, 1500);
   });
 }
