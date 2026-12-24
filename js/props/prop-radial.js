@@ -532,7 +532,7 @@ export function showRadialProperties(block, idx) {
   });
   // SVG 붙여넣기 — 소독을 지난 것만 저장한다. 못 지나면 dataset 을 안 건드리고 까닭을 적는다.
   const svgTa = $('rdl-item-svg'), svgMsg = $('rdl-item-svg-msg');
-  const _SVG_ERR = { NOT_SVG: 'SVG 코드가 아닙니다.', TOO_LARGE: 'SVG 가 너무 큽니다.', EMPTY: '그릴 도형이 없습니다(허용되지 않는 요소만 있었습니다).', NO_SIZE: 'viewBox 또는 width·height 가 필요합니다.', TOO_COMPLEX: 'use 참조가 너무 복잡합니다.', NO_SANITIZER: '소독 함수를 찾지 못했습니다.' };
+  const _SVG_ERR = { NOT_SVG: 'This is not SVG code.', TOO_LARGE: 'The SVG is too large.', EMPTY: 'There is no shape to draw (only disallowed elements were found).', NO_SIZE: 'A viewBox or width and height is required.', TOO_COMPLEX: 'The use references are too complex.', NO_SANITIZER: 'The sanitizer function was not found.' };
   const applySvg = () => {
     if (!svgTa) return;
     const raw = svgTa.value.trim();

@@ -314,7 +314,7 @@ export function showTextProperties(tb) {
     isOverlayBlock,
     flowAlignKey: ((b) => b?.dataset.align || Object.keys(ALIGN_SELF_OF).find((k) => ALIGN_SELF_OF[k] === b?.style.alignSelf) || '')(textFlowBoxOf(tb)),   /* 326 덧 · r3 ③ 키 없는 옛 문서 = 실제 alignSelf 로 눌린 칸만 보여 줌(안 씀) */
     /* 326 덧(지디 리뷰 1회차 ③⑤) — 자리 상자 없음(줄 안 맨 글)·절대 요소(자유 배치 프레임) = 막힘 단추 + 까닭 */
-    flowAlignWhy: isAbsolute ? '자유 배치 프레임 안 글은 자리를 X·Y 로 정해요 — 정렬 단추는 쌓기(흐름) 안에서만 써요'
+    flowAlignWhy: isAbsolute ? 'Text in a free layout frame is placed by X and Y — the align buttons work only inside a stack (flow)'
       : !textFlowBoxOf(tb) ? '여러 칸 줄 안 글은 줄이 자리를 정해요 — 줄을 골라 정렬하세요'
       : '',   /* C7 v1.6(현빈 13259 «글 블럭(H1) IAL 끔 정렬 가로 3 기본 활성» · P2) — 꽉 참 = 막힘 걷음 → 산 단추(flow-live · 상자 못 옮기면 applyTextFlowAlign 무동작 · 사슬 = 글자 정렬) · 절대 글·여러 칸 줄 = 막힘 그대로(탑 q326c) */
     showAnimGif: !isOverlayTb,   /* U6 — 보이되 안 눌림(현빈 08-28 「보이되 안 눌린다」 · 261021 「어드민용으로만 공개」) · U2 의 «안 보이면 절째 없음»을 되돌림 */
