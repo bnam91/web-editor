@@ -36,7 +36,14 @@ const MOVE = [
   ['15', 'asset-img-fill'], ['16', 'asset-fill-kind'], ['16', 'asset-img-fill'],
   ['70', 'sec-pin-hidden-row'], ['71', 'sec-pin-hidden-row'], ['74', 'sec-pin-off-btn'],
   ['43', 'cmp-imgbg-color'],
-  ['29', 'grd-grid-picker'], ['37', 'grd-grid-picker'], ['37', 'grd-flatten-cols'], ['55', 'grd-grid-picker'],
+  ['37', 'grd-flatten-cols'],
+  /* 짓기 손 셀렉터 목록(261224 · 기존 id) — 라벨 단언 짝을 id 로도 */
+  ['29', 'grd-child-gap-number'], ['37', 'grd-child-gap-number'], ['55', 'grd-child-gap-number'],
+  ['55', 'grd-flatten-cols'], ['55', 'grd-nest-valign-group'],
+  ['29', 'grd-img-clip-toggle'], ['37', 'grd-img-clip-toggle'], ['55', 'grd-img-clip-toggle'],
+  ['69m', 'vb-g0-hex'], ['22', 'shape-fx-redact'], ['25', 'shape-fx-redact'],
+  ['18', 'asset-img-alpha'], ['15', 'asset-img-fill-color-chips'], ['16', 'asset-img-fill-color-chips'],
+  ['46', 'rdl-dotcolor'], ['46', 'rdl-center-color'],
   ['ng', 'ss-grid'],
   ['46', 'rdl-radius'], ['46', 'rdl-start'], ['46', 'rdl-cellfill'], ['46', 'rdl-center-bg'], ['46', 'rdl-labelcolor'],
   ['31', 'cvb-grid'],
@@ -118,7 +125,8 @@ async function openAndLocate(page, nn, cond, sels, labels = []) {
     const lab = labels.map((re) => { const R = new RegExp(re[0], re[1]);
       const hit = secs.filter((c) => [...c.querySelectorAll('.prop-label, .prop-field-label, label, .prop-sec-title-text')].some((l) => R.test(l.textContent)));
       return hit.map(tabOf); });
-    return { loc, lab };
+    const diag = [...document.querySelectorAll('#panel-right [id]')].map((e) => e.id).filter((i) => /grid|ss-/.test(i)).slice(0, 12);
+    return { loc, lab, diag, blk: b.className.slice(0, 60) };
   }, { add, cls, conds: [base, cond], sels, labels: labels.map((r) => [r.source, r.flags]), PNG, SVG2 });
 }
 
@@ -129,7 +137,7 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
       const r = await openAndLocate(page, nn, '', [`[id^="${id}"]`]);
       expect(r.err, '상태 세움').toBeUndefined();
       const L = r.loc[0];
-      expect(L.where.length, `★${id} 칸 있음`).toBeGreaterThan(0);
+      expect(L.where.length, `★${id} 칸 있음 · 블럭 ${r.blk} · 패널 id ${r.diag}`).toBeGreaterThan(0);
       expect(L.where.includes('component'), `★${id} — Component 탭 절 안`).toBe(true);
       expect(L.where.filter((w) => w === 'design').length, `★${id} — Design 절엔 0`).toBe(0);
       expect(L.row && L.part, `★${id} — 표준 부품 꼴(row + 부품)`).toBe(true);
@@ -146,6 +154,15 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
       expect(L.row && L.part, `★${L.s} — 표준 부품 꼴`).toBe(true);
     }
   });
+  /* ① 그리드 피커 = Design Layout 그대로(지디 판 · 8910) — 옮길 몫 아님 */
+  for (const nn of ['29', '37', '55']) {
+    test(`ⓐ′ ${nn} #grd-grid-picker — Design 에 있음(옮기지 않음)`, async ({ page }) => {
+      await boot(page, true);
+      const r = await openAndLocate(page, nn, '', ['[id^="grd-grid-picker"]']);
+      expect(r.err, '상태 세움').toBeUndefined();
+      expect(r.loc[0].where.includes('design'), `★${nn} grd-grid-picker — Design 절 안 ${JSON.stringify(r.loc[0].where)}`).toBe(true);
+    });
+  }
   for (const [nn, what, re] of LABEL) {
     test(`ⓐ ${nn} ${what} — 라벨 글로 Component 탭 안`, async ({ page }) => {
       await boot(page, true);
