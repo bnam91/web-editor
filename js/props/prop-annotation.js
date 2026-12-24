@@ -438,7 +438,7 @@ export function showAnnotationProperties(block) {
             ${[['solid', '실선'], ['dashed', '대시'], ['dotted', '점선']].map(([v, n]) => `<option value="${v}"${st.dimExtStyle === v ? ' selected' : ''}>${n}</option>`).join('')}
           </select>
         </div>
-        ${layoutSlotNumberHTML({ id: 'annot-dim-gap-num', label: 'Gap', value: st.dimGap, min: 0, max: 40 })}
+        ${layoutSlotNumberHTML({ id: 'annot-dim-gap-num', label: 'Spacing', value: st.dimGap, min: 0, max: 40 })}
         ${layoutSlotNumberHTML({ id: 'annot-dim-over-num', label: 'Overshoot', value: st.dimOver, min: 0, max: 40 })}
         ${layoutSlotNumberHTML({ id: 'annot-dim-lift-num', label: 'Label offset', value: st.dimLabelLift, min: 0, max: 40 })}
       </details>` : ''}${st.labelMode === 'text' ? '' : `

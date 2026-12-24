@@ -70,7 +70,7 @@ function barSettingsHTML({ chartType, barThickness, thicknessMax = BAR_THICKNESS
     size: hideThickness ? '' : layoutSlotNumberHTML({ id: 'grb-bar-thickness-number', label: 'Thickness', min: BAR_THICKNESS_MIN, max: thicknessMax, value: barThickness }),
     padding: layoutPadSlotHTML({ xId: 'grb-padx-number', x: padX, max: 80 }),
     layout: `${layoutGapSlotHTML({ id: 'grb-item-gap-number', value: itemGap, min: 8, max: 80 })}${segGap == null ? '' : `
-      ${layoutSlotNumberHTML({ id: 'grb-seg-gap-number', label: 'Segment gap', min: SEG_GAP_MIN, max: SEG_GAP_MAX, value: segGap })}
+      ${layoutSlotNumberHTML({ id: 'grb-seg-gap-number', label: 'Point spacing', min: SEG_GAP_MIN, max: SEG_GAP_MAX, value: segGap })}
       <div class="prop-row" title="Wave the segment edges (the white gaps wave at the same thickness)">
         ${checkHTML({ id: 'grb-seg-wave-toggle', label: '경계 물결', checked: segWave })}
       </div>`}

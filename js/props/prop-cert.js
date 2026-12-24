@@ -44,7 +44,7 @@ export function showCertProperties(block) {
   const _crtIsFloat = !!(_crtPosEl && isFloat(_crtPosEl));
   /* ★표준 Layout(C2) — 옛 슬라이더 crt-sheetw/sheeth/gapx/gapy/jitter 걷음 → 블럭 슬롯·간격 슬롯(숫자 + 라벨 끌기) · 숫자 칸 id·범위·저장 키 무변
      ⚠️⑭ 자석 턱 141 은 슬라이더 끌기에만 있던 몫 — 슬라이더와 같이 빠짐(숫자 칸 직접 입력엔 원래 없음 · 탑 판정 청) */
-  const sheetHRow = layoutSlotNumberHTML({ id: 'crt-sheeth-number', label: 'Paper height', value: st.sheetH, min: CERT_SHEET_H.min, max: CERT_SHEET_H.max });
+  const sheetHRow = layoutSlotNumberHTML({ id: 'crt-sheeth-number', label: 'Sheet height', value: st.sheetH, min: CERT_SHEET_H.min, max: CERT_SHEET_H.max });
   const calloutsRow = _checkRow('crt-callouts', 'Callouts', withCallouts, st.mode === 'grid' ? '용지마다 아래 제목·설명(+상태 칩)' : '용지마다 세로 지시선 + 제목·설명(+상태 칩)');
   /* ★rp-on-dev ⓐ(261118) — 우측 패널 틀(_panel-frame)로 이관. 옛 「Documents」 한 절을 소유대로 갈랐다(id·배선 무변):
        Kind = 모드·배치 · Content = 장 수·샘플넣기 · Position = X/Y(+머리 손잡이 플로팅 — asset·shape 선례) · Size = 용지 크기·높이(스택)
