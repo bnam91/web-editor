@@ -5,7 +5,7 @@
  *   요구(지디): 겹침에서도 분리 꼴과 같은 카드 안 손잡이로 끌기 · 같은 저장 길(data-card-h-ratio) · 새 패널 칸 0
  *   O1 ① 두 번 누름 → 카드 안 손잡이(분리 꼴: .fg-gutter · axis row · 폭 ≈ 카드)
  *   O2 ② 끌기 → 모든 카드 같이 높이 바뀜 · 라벨은 그림 위 겹친 채(겹침 위치·카드 배경 그림 그대로)
- *   O3 ③ 위로 끝까지 끌어도 라벨 다 보임(라벨 상자 ⊆ 카드) — 바닥 높이 실측 로그
+ *   O3 ③ 위로 끝까지 끌어도 라벨 다 보임(라벨 상자 ⊆ 카드) · ★덧(지디 (나)) 카드가 줄어 최소(라벨 상자 + 안 여백)까지 감 · 한 번 더 끌어도 그 아래로 안 감
  *   O4 ④ ⌘Z 한 번 = 끌기 앞 높이 · O5 ⑤ 저장 → 다시 열기 같은 높이 · O6 ⑥ PNG 찍기 사본·HTML 내보내기 같은 높이
  *   (O8 빈 그림 칸 클릭 = 따로 줄 · card-overlay-empty-img-click-f8 C1 로 옮김)
  *   O7 ⑦ 끈 뒤 Ratio 칸 = 지금 꼴(1:1 아님) · 1:1 다시 고르면 먹음 · S1 ⑧ [지킴] 분리 모드 줄 끌기 그대로
@@ -100,6 +100,19 @@ test('O3 카드 오버레이 손잡이 ③ 위로 끝까지 끌어도 라벨 다
   const c1 = await cards(page, s.id);
   console.log('[O3 바닥 실측]', JSON.stringify(c1.map((k) => ({ h: k.h, box: k.box?.h }))));
   for (const k of c1) expect(!!k.box && k.box.top >= k.top - 1 && k.box.bot <= k.bot + 1 && k.h >= k.box.h, `★라벨 상자 다 보임 — 카드 ${k.h} · 라벨 상자 ${JSON.stringify(k.box)}`).toBe(true);
+  /* ★덧(지디 판 261224 (나) «위로 끌면 그 최소에서 멈춤» · 탑 OK): 위로 끌면 카드가 줄어 최소까지 감 · 그 아래로 안 감
+     최소(기대) = 라벨 상자 높이 + 라벨 칸 위·아래 안 여백 + 카드 위·아래 안 여백(그려진 값 실측 · 차 ±8) */
+  const mins = await page.evaluate((id) => [...document.getElementById(id).children].filter((c) => window.isFrameGridCell(c)).map((c) => {
+    const lab = c.querySelector('[data-card-role="label"]'), box = lab?.querySelector(':scope > [data-card-role="label-box"]'), g = c.querySelector(':scope > [data-layout="grid"]');
+    const pv = (e) => { if (!e) return 0; const cs = getComputedStyle(e); return (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0); };
+    return { box: box?.offsetHeight || 0, pad: pv(lab) + pv(c) + pv(g) };
+  }), s.id);
+  console.log('[O3 최소 실측]', JSON.stringify({ h: c1.map((k) => k.h), mins }));
+  c1.forEach((k, i) => { const want = mins[i].box + mins[i].pad;
+    expect({ shrank: k.h < c.h - 40, atMin: Math.abs(k.h - want) <= 8 }, `★위로 끌면 카드가 최소까지 줆 — 처음 ${c.h} → ${k.h} · 최소(기대) ${want} = 상자 ${mins[i].box} + 여백 ${mins[i].pad}`).toEqual({ shrank: true, atMin: true }); });
+  const hd2 = await innerHandle(page, c.id);
+  if (hd2) { await dragAt(page, hd2.x, hd2.y, 0, -(hd2.y - 60)); const c2 = await cards(page, s.id);
+    expect(c2.map((k) => k.h), '★최소에서 멈춤 — 한 번 더 위로 끌어도 그 아래로 안 감').toEqual(c1.map((k) => k.h)); }
   expect(s.errs).toEqual([]);
 });
 
