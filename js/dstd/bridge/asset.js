@@ -117,7 +117,7 @@ export default {
       },
       exc: {
         position: posX(),
-        fill: { dim: { 'cvar:0-0': WHY.cvar }, comp: ['#vb-g0-hex'] },   /* 2단계 — 69·69m 색 무리별 줄(색마다 칠 줄 · vb-gK-*) 덩이째 = Component */
+        fill: { dim: { 'cvar:0-0': WHY.cvar } },   /* 69·69m 색 무리별 줄(vb-gK-*) = Design Fill(8910 CTGTB4 69 #5 · Component 칸 없음) — comp 걷음 */
         layout: { skip: ['indiv-pad', 'exclude-padding', 'clip-content'], dim: { 'dimensions:end': WHY.pin, ...GAP }, dimIfMissing: GAP_MISS },
         stroke: { skip: ['stroke-sides'] },
       },
