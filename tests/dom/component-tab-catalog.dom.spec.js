@@ -66,7 +66,7 @@ const LABEL = [
   /* 현빈 18966 범위 안 — 55 되살림 */
   ['55', 'Flatten row', /Flatten row|Flatten columns|열 묶음|평평/i], ['55', 'Child gap', /Child gap|자식 간격|블럭 간격/i],
   ['55', 'Nested column v-align', /Nested column|중첩 열|세로 정렬 · 이 열/i], ['55', 'Image clip of hit line', /Image clip|그림 자르기|Clip content/i],
-  ['47', 'typography 줄 라벨', /줄 라벨|Row label|Line label/i],
+  ['47', 'typography 줄 라벨', /줄 라벨|Row label|Line label|^Label #\d+$/i]   /* 고친 손 실측 «Label #1»(Component Typography) */,
   /* 현빈 18961 범위 밖 — 37·55 단언 걷음(지디 허락 · 이번만) */
   ['32', 'fill 격자 색', /격자 ?선? ?색|Grid color/i], ['32', 'fill 모양 칠', /모양 칠|Shape fill|도형 채움|트랙 색/i],
 ];
@@ -110,7 +110,7 @@ async function openAndLocate(page, nn, cond, sels, labels = []) {
     window.deselectAll?.();
     const before = new Set(document.querySelectorAll('.' + cls));
     let b = null;
-    if (add === 'NG') { window.addSection(); const sc = [...document.querySelectorAll('.section-block')].pop(); if (!sc) return { err: 'ng 섹션 없음' }; window.selectSection(sc); const g0 = new Set(document.querySelectorAll('.frame-block[data-layout="grid"]')); sc.classList.add('selected'); b = window.addFrameGrid() || [...document.querySelectorAll('.frame-block[data-layout="grid"]')].find((e) => !g0.has(e)) || null; if (!b) return { err: 'ng 없음(addFrameGrid 반환·DOM 둘 다 0)' }; }
+    if (add === 'NG') { window.addSection(); const sc = [...document.querySelectorAll('.section-block')].pop(); if (!sc) return { err: 'ng 섹션 없음' }; window.selectSection(sc); const g0 = new Set(document.querySelectorAll('.frame-block[data-layout="grid"]')); sc.classList.add('selected'); let ng0 = null; try { ng0 = window.addFrameGrid(); } catch (er) { return { err: 'ng addFrameGrid 던짐: ' + String(er.stack).split('\n').slice(0, 3).join(' | ') }; } b = ng0 || [...document.querySelectorAll('.frame-block[data-layout="grid"]')].find((e) => !g0.has(e)) || null; if (!b) return { err: 'ng 없음(addFrameGrid 반환·DOM 둘 다 0)' }; }
     else if (add === 'SEC') window.addSection(); else if (add === 'YT') window.addYoutubeThumbSection(); else { window.addSection(); (0, eval)(add); }
     for (let k = 0; k < 200 && !b; k++) { b = [...document.querySelectorAll('.' + cls)].filter((e) => !before.has(e)).pop(); if (!b) await new Promise((r) => setTimeout(r, 50)); }
     if (!b) return { err: 'no block ' + cls };
@@ -138,7 +138,7 @@ async function openAndLocate(page, nn, cond, sels, labels = []) {
       return { s, where, row: !!row, part };
     });
     const lab = labels.map((re) => { const R = new RegExp(re[0], re[1]);
-      const hit = secs.filter((c) => [...c.querySelectorAll('.prop-label, .prop-field-label, label, .prop-sec-title-text, button')].some((l) => R.test(l.textContent)));
+      const hit = secs.filter((c) => [...c.querySelectorAll('.prop-label, .prop-field-label, label, .prop-sec-title-text, button')].some((l) => R.test(l.textContent.trim())));
       return hit.map(tabOf); });
     const diag = [...document.querySelectorAll('#panel-right [id]')].map((e) => e.id).filter((i) => /grid|ss-/.test(i)).slice(0, 12);
     const pageOpen = !!document.querySelector('#panel-right #page-grid-on');
@@ -246,7 +246,7 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
       const rows = await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-section[data-sec]')]
         .filter((c) => ['size', 'layout', 'padding'].includes(c.dataset.sec))
         .flatMap((c) => [...c.querySelectorAll('.prop-row, [data-slot]')].filter((r) => !r.parentElement.closest('.prop-row, [data-slot]'))
-          .map((r) => { const id = r.querySelector('[id]')?.id || r.id || ''; const l = r.querySelector('.prop-label')?.textContent.trim() || r.getAttribute('aria-label') || r.title || '';
+          .map((r) => { const id = r.querySelector('[id]')?.id || r.id || ''; const l = r.querySelector('.prop-label')?.textContent.trim() || r.getAttribute('aria-label') || r.title || r.querySelector('[title]')?.getAttribute('title') || r.textContent.trim().slice(0, 20);
             return c.dataset.sec + ':' + (l || '-') + (id ? '#' + id : '') + (r.getClientRects().length ? '' : '(숨)'); })));
       console.log(`[ctc 차례 ${nn}] ` + rows.join(' › '));
       const vis = rows.filter((x) => !x.endsWith('(숨)'));
@@ -266,7 +266,8 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
       let b = [...document.querySelectorAll('#canvas .grid-block')].pop();
       const i = document.querySelector('#panel-right #grd-cols-number');   /* 1열로 세움(기본 2열) — 피커 열 칸 진짜 바꿈 */
       if (i && window.getGridModel(b).cols.length !== 1) { i.value = '1'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); await raf(); b = [...document.querySelectorAll('#canvas .grid-block')].pop(); window.deselectAll?.(); window.showGridProperties(b); await raf(); await raf(); }
-      const e = document.querySelector('#panel-right [id^="grd-col-gap-number"]'), row = e && (e.closest('.prop-row, [data-slot]') || e);
+      const sec = document.querySelector('#panel-right .prop-section[data-sec="layout"]');   /* 열 간격 줄 = id 대신 줄 글·title(조립 id asm-p* 라 grd-col-gap-number 없음) */
+      const row = sec && [...sec.querySelectorAll('.prop-row, [data-slot]')].find((r) => /열 간격|Column gap|Col gap|^Gap/i.test(r.textContent.trim() + ' ' + (r.title || '') + ' ' + (r.querySelector('[title]')?.title || ''))), e = row;
       const dim = !!row && (row.matches('[aria-disabled="true"], [data-dim], .is-dim, .prop-dim, .ui-dim, [data-disabled]') || !!row.querySelector('input:disabled, [aria-disabled="true"]'));
       const why = row ? (row.getAttribute('title') || row.querySelector('[title]')?.getAttribute('title') || row.getAttribute('data-why') || '') : '';
       const ids = [...document.querySelectorAll('#panel-right .prop-section[data-sec="layout"] [id]')].map((x) => x.id).join(',');
@@ -291,6 +292,7 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
         return document.querySelector('#panel-right .panel-body').innerHTML.replace(/\d{5,}/g, '#').replace(/ data-[a-z-]*(seed|time|ts|nonce|uid|rand)[a-z-]*="[^"]*"/g, '');
       }, chart);
       const on = await snap(true), off = await snap(false), on2 = await snap(true);
+      if (on2 !== on) { let k = 0; while (k < on.length && on[k] === on2[k]) k++; console.log(`[ⓕ 차이 ${nn}] @${k} «${on.slice(Math.max(0, k - 60), k + 80)}» ↔ «${on2.slice(Math.max(0, k - 60), k + 80)}»`); }
       expect(on2, `[자 빨 · 듀오 판정 0] 켬 두 번(거른 뒤) 같음 = 자가 섬(${nn})`).toBe(on);
       expect(on, `★${nn} chart 켬 = 끔(범위 밖 · 다리 0)`).toBe(off);
     });
