@@ -131,7 +131,7 @@ function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = 
   const rest = document.createElement('div');
   rest.className = 'prop-std-rest';
   const merged = [];
-  for (const s of secs) { const b = s.querySelector(':scope > .prop-sec-body'); if (!b) continue;
+  for (const s of secs) { const b = s === main ? body : s.querySelector(':scope > .prop-sec-body'); if (!b) continue;   /* 몸이 앱 덮개면(exc[state].body) 덮개 안만 쓸어 담음 — 덮개째 rest 로 빠지던 결함(b6 실측 · 7706d2ffb) */
     [...b.children].forEach((c) => { if (c.matches(CTRL + ',[id]') || c.querySelector(CTRL + ',[id]') || keepComp(c)) rest.appendChild(c); else c.remove(); });
     if (s !== main) { s.hidden = true; s.dataset.stdMerged = K; merged.push(s); } }
   body.replaceChildren(std);
@@ -223,7 +223,7 @@ function applyComp(panel, block, fam, st) {
     const bsel = ent.exc?.[state]?.body, sb = main?.querySelector(':scope > .prop-sec-body');
     /* 덮개 body = 앱이 절 몸 안을 한 겹 더 싼 덩이(배선이 그 덩이 셀렉터로 칸을 찾음 · graph-radial.js:235) → 표준 줄을 그 안에 지음 */
     const body = bsel ? sb?.querySelector(bsel) : sb, map = { ...(ent.sec?.[state] || {}) };
-    if (!body || !rows.length || !Object.keys(map).length) continue;
+    if (!body || !rows.length || !Object.keys(map).length || main.dataset.stdDoc) continue;   /* 이미 그린 절 = 다시 안 돎(늦은 절 dstdApply.comp 두 번째 부름) */
     applyRows(rows, [main], main, body, map, mergeX(EXC.blocks?.[fam]?.[state], ent.exc?.[state]), P, st, panel, state, [].concat(ent.exc?.[state]?.place || []));
     main.dataset.stdDoc = doc.id;
     main.dataset.stdForm = st.form;
@@ -253,6 +253,13 @@ export function dstdApply(panel, block) {
   queueMicrotask(() => panel.querySelectorAll('.prop-std [data-std-dim]').forEach((s) => dim(s, s.dataset.stdDim)));
 }
 dstdApply.FAMILY = FAMILY;
+/* 그린 «뒤» 덧붙은 Component 절(13 라이너 Liner·Curve = liner-transform.js placeTextPanelSection) 에 Component 문서만 다시 — 깃발 끔·compDoc 없음 = 손 0 */
+dstdApply.comp = (panel, block) => {
+  const fam = famOf(block);
+  if (!fam || !panel?.querySelectorAll) return;
+  try { applyComp(panel, block, fam, labelStyle()); } catch (e) { console.warn('[dstd] 늦은 Component 절 표준 그리기 실패 — 옛 몸 그대로', e); }
+  globalThis.refreshPanelTabs?.(panel);
+};
 globalThis.dstdApply = dstdApply;
 
 /* 톱니 panelLabelStyle 바뀜 → 열린 dstd 패널만 다시 그림 · 입구 = redraw.js 표 → 없으면 panel-dispatch.js openPanelForBlock(고른 블럭) */
