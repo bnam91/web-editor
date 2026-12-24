@@ -154,6 +154,40 @@ function applyDoc(K, secs, fam, st, block, panel) {
   main.dataset.stdForm = st.form;
 }
 
+/* Component 탭 카탈로그 2단계(현빈 18953 · 잃는 칸 0) — exc comp 칸 중 표준 줄 밖(rest·옛 몸)에 남은 덩이 = Component 탭 절(special:<그 절 제목>)로 노드째(id·배선 그대로)
+ * 값 = 앱 id 끝말(앞 {p}-) · '{p}' 든 값 · 선택자(# . [) · 표준 칸(slot) 안 comp 는 옮기지 않음(옛 표만 · 텍스트 Hug) · 묶음 깃발 끔 = 여기 안 옴 = 옛 바이트 */
+const COMP_SEC = '.prop-section:is([data-sec-state="content"], [data-sec-state="kind"], [data-sec-state^="special:"]):not([data-sec-tab="design"])';
+function compBody(panel, title) {
+  let s = [...panel.querySelectorAll(':scope > .prop-section[data-sec="special"]')].find((e) => e.dataset.secState === `special:${title}` && e.dataset.secTab !== 'design');
+  if (!s) {
+    const t = document.createElement('template');
+    t.innerHTML = APP.buildPanelHTML({ sections: [APP.sec('special', '<!-- comp -->', { title, id: `psec-special-comp-${title.toLowerCase()}` })] });
+    s = t.content.querySelector('.prop-section');
+    s.dataset.stdCompSec = '';
+    const last = [...panel.querySelectorAll(`:scope > ${COMP_SEC}`)].pop(), hold = panel.querySelector(':scope > .prop-std-drop');
+    if (last) last.after(s); else if (hold) hold.before(s); else panel.appendChild(s);
+  }
+  return s.querySelector(':scope > .prop-sec-body');
+}
+function moveComp(panel, block, fam) {
+  const br = BRIDGE[fam] || {}, ent = pick(br, block), P = ent?.p ?? br.p ?? '';
+  const E0 = EXC.blocks?.[fam] || {}, E1 = ent?.exc || {};
+  for (const k of new Set([...Object.keys(E0), ...Object.keys(E1)])) {
+    const list = [...(E0[k]?.comp || []), ...(E1[k]?.comp || [])];
+    const title = APP.SECTION_TITLE?.[DOC_OF[k] || k];
+    if (!list.length || !title) continue;
+    for (const v of list) {
+      const q = v.includes('{p}') || /^[.#\[]/.test(v) ? v.replaceAll('{p}', P) : `#${CSS.escape(`${P}-${v}`)}`;
+      for (const n of panel.querySelectorAll(q)) {
+        if (n.closest(COMP_SEC) || n.closest('.prop-std, .prop-std-drop')) continue;
+        let top = n;
+        while (top.parentElement && !top.parentElement.matches('.prop-std-rest, .prop-sec-body')) top = top.parentElement;
+        if (top.parentElement) compBody(panel, title).appendChild(top);
+      }
+    }
+  }
+}
+
 export function dstdApply(panel, block) {
   const fam = famOf(block);
   if (!fam || !panel?.querySelectorAll) return;
@@ -170,6 +204,7 @@ export function dstdApply(panel, block) {
     if (got.length) { got.forEach((s) => { s.dataset.stdWasSec = s.dataset.sec; s.dataset.sec = 'selection'; s.dataset.secTab = 'design'; }); G.selection = got; G.special = G.special.filter((s) => !got.includes(s)); if (!G.special.length) delete G.special; }
   }
   for (const [K, secs] of Object.entries(G)) { try { applyDoc(K, secs, fam, st, block, panel); } catch (e) { console.warn('[dstd] 절 표준 그리기 실패 — 옛 몸 그대로', K, e); } }   /* 절 하나가 깨져도 패널은 열림 */
+  try { moveComp(panel, block, fam); } catch (e) { console.warn('[dstd] Component 칸 옮기기 실패 — 그 칸은 Design 그대로', e); }
   globalThis.refreshPanelTabs?.(panel);
   /* 그린 뒤 같은 틱의 앱 손(paintAlignTextChain·패널 배선)이 흐림 칸 disabled·title 을 되돌림 → 틱 끝에 한 번 더 막음(같은 값 · 산 칸 무변) */
   queueMicrotask(() => panel.querySelectorAll('.prop-std [data-std-dim]').forEach((s) => dim(s, s.dataset.stdDim)));
