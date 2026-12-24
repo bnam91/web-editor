@@ -576,7 +576,7 @@ const normRow0 = (x) => { if (x.mol && (MOLS[x.mol] || MOL_ALIAS[x.mol])) { cons
     return { ...R, ...(x.lab != null && { lab: x.lab }), ...(x.label && ['none', 'top'].includes(x.label) && R.label !== 'short' && { label: x.label }), val: { ...(R.val || {}), ...(x.val || {}) }, mol: x.mol }; }
   return { ...(x.kind === 'sec' ? newSec() : newRow()), ...x, fill: { ...(x.fill || {}) }, val: { ...(x.val || {}) }, ...(x.kind === 'sec' && { ends: [...(x.ends || [])] }) }; };
 /* 8910 파일럿(현빈 261222 B GO) — 절로 올리기: 고른 절 → serve /api/sections/<id> → catalog/sections/<id>.json · 8910 = embed.js drawSection(el, id) */
-const SID = /^section-[a-z]+@[a-z0-9]{1,16}$/;   // serve.cjs SID 와 같은 규칙
+const SID = /^section-[a-z0-9-]+@[a-z0-9]{1,16}$/;   // serve.cjs SID 와 같은 규칙
 function secKeys() { const s = $('asm-secKey'); if (!s || s.options.length) return; s.innerHTML = (A.SECTION_ORDER || []).map((k) => `<option value="${k}">${k}</option>`).join(''); }
 async function pubSection() {
   const rg = secRange(cur); if (!rg) return toast('절 로우(또는 그 아래 로우)를 먼저 고르세요');

@@ -1,7 +1,7 @@
 {
  "note": "tools/dstd-sync.sh 가 씀 · 손으로 고치지 마",
- "catalogSha": "df61a479819f5099a109fddb36f46bfb24313cd4",
- "copiedAt": "2026-12-24T16:47:51.842Z",
+ "catalogSha": "b4770330cc15a98a446efebd628c78d780f9f58a",
+ "copiedAt": "2026-12-24T17:02:44.378Z",
  "prints": {
   "section-appearance@main": "706c2536",
   "section-card@main": "7b7bc92b",
@@ -51,16 +51,16 @@
   "section-component-annotation@main": "44ab0d6a",
   "section-component-ng@main": "03cf48f9",
   "section-component-ngc@main": "79963ab0",
-  "section-effects@main": "cdbcafd0",
+  "section-effects@main": "fc8bb19d",
   "section-export@main": "71bd7115",
-  "section-fill@main": "ccdf9d24",
+  "section-fill@main": "36932cb2",
   "section-gif@main": "521ef696",
-  "section-layout@main": "477d9578",
+  "section-layout@main": "ff0691ba",
   "section-layoutguide@main": "7f6d5bb5",
   "section-position@main": "05305c70",
   "section-selection@main": "babc6dae",
   "section-stroke@main": "bbd5b03f",
-  "section-template@main": "b992f6af",
-  "section-typography@main": "5bba20b6"
+  "section-template@main": "1dbd894b",
+  "section-typography@main": "3654c18c"
  }
 }
