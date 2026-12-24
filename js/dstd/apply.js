@@ -210,7 +210,7 @@ function applyComp(panel, block, fam, st) {
   const br = BRIDGE[fam] || {}, ent = pick(br, block), doc = SECTIONS[ent?.compDoc];
   if (!doc?.rows) return;
   const P = ent.p ?? br.p ?? '', parts = [];
-  for (const r of doc.rows) { if (r.kind === 'sec') parts.push({ state: /sec «([^»]+)»/.exec(r.note || '')?.[1], rows: [] }); else parts.at(-1)?.rows.push(r); }
+  for (const r of doc.rows) { if (r.kind === 'sec') parts.push({ state: r.state ?? /sec «([^»]+)»/.exec(r.note || '')?.[1], rows: [] }); else parts.at(-1)?.rows.push(r); }
   for (const { state, rows } of parts) {
     const main = state && [...panel.querySelectorAll(COMP_SEC)].find((s) => s.dataset.secState === state);
     const body = main?.querySelector(':scope > .prop-sec-body'), map = { ...(ent.sec?.[state] || {}) };

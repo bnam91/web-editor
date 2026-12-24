@@ -108,7 +108,7 @@ export default {
  },
  "section-component-01@main": {
   "id": "section-component-01@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -119,6 +119,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "kind",
     "rid": "sec-type",
     "note": "8910 CTGTB4 sec «kind» · 블럭 01 · js/props/prop-text-template.js"
    },
@@ -134,7 +135,7 @@ export default {
  },
  "section-component-02@main": {
   "id": "section-component-02@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -145,6 +146,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "kind",
     "rid": "sec-type",
     "note": "8910 CTGTB4 sec «kind» · 블럭 02 · js/props/prop-text-template.js"
    },
@@ -160,7 +162,7 @@ export default {
  },
  "section-component-03@main": {
   "id": "section-component-03@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -171,6 +173,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "kind",
     "rid": "sec-type",
     "note": "8910 CTGTB4 sec «kind» · 블럭 03 · js/props/prop-text-template.js"
    },
@@ -186,7 +189,7 @@ export default {
  },
  "section-component-04@main": {
   "id": "section-component-04@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -197,6 +200,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "kind",
     "rid": "sec-type",
     "note": "8910 CTGTB4 sec «kind» · 블럭 04 · js/props/prop-text-template.js"
    },
@@ -212,7 +216,7 @@ export default {
  },
  "section-component-05@main": {
   "id": "section-component-05@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -223,6 +227,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "kind",
     "rid": "sec-type",
     "note": "8910 CTGTB4 sec «kind» · 블럭 05 · js/props/prop-text-template.js"
    },
@@ -238,7 +243,7 @@ export default {
  },
  "section-component-06@main": {
   "id": "section-component-06@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -249,6 +254,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "kind",
     "rid": "sec-type",
     "note": "8910 CTGTB4 sec «kind» · 블럭 06 · js/props/prop-text-template.js"
    },
@@ -268,6 +274,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Tag",
     "rid": "sec-tag",
     "note": "8910 CTGTB4 sec «special:Tag» · 블럭 06 · js/props/prop-text-template.js"
    },
@@ -316,7 +323,7 @@ export default {
  },
  "section-component-07@main": {
   "id": "section-component-07@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -327,6 +334,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "kind",
     "rid": "sec-type",
     "note": "8910 CTGTB4 sec «kind» · 블럭 07 · js/props/prop-text-template.js"
    },
@@ -346,6 +354,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content",
     "note": "8910 CTGTB4 sec «content» · 블럭 07 · js/props/prop-text-template.js"
    },
@@ -361,7 +370,7 @@ export default {
  },
  "section-component-08@main": {
   "id": "section-component-08@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -372,6 +381,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "kind",
     "rid": "sec-type",
     "note": "8910 CTGTB4 sec «kind» · 블럭 08 · js/props/prop-text-template.js"
    },
@@ -387,7 +397,7 @@ export default {
  },
  "section-component-09@main": {
   "id": "section-component-09@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -398,6 +408,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "kind",
     "rid": "sec-type",
     "note": "8910 CTGTB4 sec «kind» · 블럭 09 · js/props/prop-label-group.js"
    },
@@ -424,6 +435,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Tag Group",
     "rid": "sec-tag-group",
     "note": "8910 CTGTB4 sec «special:Tag Group» · 블럭 09 · js/props/prop-label-group.js"
    },
@@ -485,7 +497,7 @@ export default {
  },
  "section-component-10@main": {
   "id": "section-component-10@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -496,6 +508,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content",
     "note": "8910 CTGTB4 sec «content» · 블럭 10 · js/props/prop-text-template.js"
    },
@@ -542,7 +555,7 @@ export default {
  },
  "section-component-11@main": {
   "id": "section-component-11@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -553,6 +566,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "kind",
     "rid": "sec-type",
     "note": "8910 CTGTB4 sec «kind» · 블럭 11 · js/props/prop-text-template.js"
    },
@@ -572,6 +586,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Bubble",
     "rid": "sec-bubble",
     "note": "8910 CTGTB4 sec «special:Bubble» · 블럭 11 · js/props/prop-text-template.js"
    },
@@ -603,7 +618,7 @@ export default {
  },
  "section-component-12@main": {
   "id": "section-component-12@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -614,6 +629,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Quote",
     "rid": "sec-quote",
     "note": "8910 CTGTB4 sec «special:Quote» · 블럭 12 · js/props/prop-quote.js"
    },
@@ -633,6 +649,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Marks",
     "rid": "sec-marks",
     "note": "8910 CTGTB4 sec «special:Marks» · 블럭 12 · js/props/prop-quote.js"
    },
@@ -704,7 +721,7 @@ export default {
  },
  "section-component-13@main": {
   "id": "section-component-13@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -715,6 +732,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Liner",
     "rid": "sec-liner",
     "note": "8910 CTGTB4 sec «special:Liner» · 블럭 13 · js/props/prop-text-template.js"
    },
@@ -734,6 +752,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Curve",
     "rid": "sec-curve",
     "note": "8910 CTGTB4 sec «special:Curve» · 블럭 13 · js/props/prop-text-template.js"
    },
@@ -772,7 +791,7 @@ export default {
  },
  "section-component-19@main": {
   "id": "section-component-19@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -783,6 +802,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "kind",
     "rid": "sec-type",
     "note": "8910 CTGTB4 sec «kind» · 블럭 19 · js/props/prop-asset.js"
    },
@@ -802,6 +822,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content",
     "note": "8910 CTGTB4 sec «content» · 블럭 19 · js/props/prop-asset.js"
    },
@@ -835,6 +856,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Trim",
     "rid": "sec-trim",
     "note": "8910 CTGTB4 sec «special:Trim» · 블럭 19 · js/props/prop-asset.js"
    },
@@ -856,6 +878,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Collab",
     "rid": "sec-collab",
     "note": "8910 CTGTB4 sec «special:Collab» · 블럭 19 · js/props/prop-asset.js"
    },
@@ -907,7 +930,7 @@ export default {
  },
  "section-component-20@main": {
   "id": "section-component-20@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -918,6 +941,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content",
     "note": "8910 CTGTB4 sec «content» · 블럭 20 · js/props/prop-icon-circle.js"
    },
@@ -961,7 +985,7 @@ export default {
  },
  "section-component-21@main": {
   "id": "section-component-21@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -972,6 +996,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content",
     "note": "8910 CTGTB4 sec «content» · 블럭 21 · js/props/prop-iconify.js"
    },
@@ -1007,6 +1032,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Library",
     "rid": "sec-library",
     "note": "8910 CTGTB4 sec «special:Library» · 블럭 21 · js/props/prop-iconify.js"
    },
@@ -1082,7 +1108,7 @@ export default {
  },
  "section-component-22@main": {
   "id": "section-component-22@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -1093,6 +1119,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Offset Path",
     "rid": "sec-offset-path",
     "note": "8910 CTGTB4 sec «special:Offset Path» · 블럭 22 · js/props/prop-shape.js"
    },
@@ -1128,7 +1155,7 @@ export default {
  },
  "section-component-25@main": {
   "id": "section-component-25@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -1139,6 +1166,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Shape",
     "rid": "sec-shape",
     "note": "8910 CTGTB4 sec «special:Shape» · 블럭 25 · js/props/prop-shape.js"
    },
@@ -1161,6 +1189,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Offset Path",
     "rid": "sec-offset-path",
     "note": "8910 CTGTB4 sec «special:Offset Path» · 블럭 25 · js/props/prop-shape.js"
    },
@@ -1196,7 +1225,7 @@ export default {
  },
  "section-component-27@main": {
   "id": "section-component-27@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -1207,6 +1236,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Shape",
     "rid": "sec-shape",
     "note": "8910 CTGTB4 sec «special:Shape» · 블럭 27 · js/props/prop-shape.js"
    },
@@ -1247,6 +1277,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content",
     "note": "8910 CTGTB4 sec «content» · 블럭 27 · js/props/prop-shape.js"
    },
@@ -1264,7 +1295,7 @@ export default {
  },
  "section-component-28@main": {
   "id": "section-component-28@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -1275,6 +1306,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Frame",
     "rid": "sec-frame",
     "note": "8910 CTGTB4 sec «special:Frame» · 블럭 28 · js/props/prop-frame.js"
    },
@@ -1294,6 +1326,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Fill",
     "rid": "sec-fill",
     "note": "8910 CTGTB4 sec «special:Fill» · 블럭 28 · js/props/prop-frame.js"
    },
@@ -1328,7 +1361,7 @@ export default {
  },
  "section-component-29@main": {
   "id": "section-component-29@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -1772,7 +1805,7 @@ export default {
  },
  "section-component-30@main": {
   "id": "section-component-30@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -1783,6 +1816,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "kind",
     "rid": "sec-type",
     "note": "8910 CTGTB4 sec «kind» · 블럭 30 · js/props/prop-table.js"
    },
@@ -1802,6 +1836,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Header",
     "rid": "sec-header",
     "note": "8910 CTGTB4 sec «special:Header» · 블럭 30 · js/props/prop-table.js"
    },
@@ -1852,6 +1887,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content",
     "note": "8910 CTGTB4 sec «content» · 블럭 30 · js/props/prop-table.js"
    },
@@ -1911,6 +1947,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Rows",
     "rid": "sec-rows",
     "note": "8910 CTGTB4 sec «special:Rows» · 블럭 30 · js/props/prop-table.js"
    },
@@ -1952,6 +1989,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Column Colors",
     "rid": "sec-column-colors",
     "note": "8910 CTGTB4 sec «special:Column Colors» · 블럭 30 · js/props/prop-table.js"
    },
@@ -1984,6 +2022,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Cell",
     "rid": "sec-cell",
     "note": "8910 CTGTB4 sec «special:Cell» · 블럭 30 · js/props/prop-table.js"
    },
@@ -2017,7 +2056,7 @@ export default {
  },
  "section-component-31@main": {
   "id": "section-component-31@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -2028,6 +2067,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content",
     "note": "8910 CTGTB4 sec «content» · 블럭 31 · js/props/prop-canvas.js"
    },
@@ -2118,6 +2158,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Icon",
     "rid": "sec-icon",
     "note": "8910 CTGTB4 sec «special:Icon» · 블럭 31 · js/props/prop-canvas.js"
    },
@@ -2150,6 +2191,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Card",
     "rid": "sec-card",
     "note": "8910 CTGTB4 sec «special:Card» · 블럭 31 · js/props/prop-canvas.js"
    },
@@ -2216,6 +2258,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Label",
     "rid": "sec-label",
     "note": "8910 CTGTB4 sec «special:Label» · 블럭 31 · js/props/prop-canvas.js"
    },
@@ -2234,7 +2277,7 @@ export default {
  },
  "section-component-32@main": {
   "id": "section-component-32@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -2245,6 +2288,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "kind",
     "rid": "sec-type",
     "note": "8910 CTGTB4 sec «kind» · 블럭 32 · js/props/prop-graph.js"
    },
@@ -2264,6 +2308,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content",
     "note": "8910 CTGTB4 sec «content» · 블럭 32 · js/props/prop-graph.js"
    },
@@ -2433,6 +2478,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Graph",
     "rid": "sec-graph",
     "note": "8910 CTGTB4 sec «special:Graph» · 블럭 32 · js/props/prop-graph.js"
    },
@@ -2465,6 +2511,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Shape",
     "rid": "sec-shape",
     "note": "8910 CTGTB4 sec «special:Shape» · 블럭 32 · js/props/prop-graph.js"
    },
@@ -2494,6 +2541,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Line",
     "rid": "sec-line",
     "note": "8910 CTGTB4 sec «special:Line» · 블럭 32 · js/props/prop-graph.js"
    },
@@ -2532,6 +2580,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Pie",
     "rid": "sec-pie",
     "note": "8910 CTGTB4 sec «special:Pie» · 블럭 32 · js/props/prop-graph.js"
    },
@@ -2654,6 +2703,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Slice",
     "rid": "sec-slice",
     "note": "8910 CTGTB4 sec «special:Slice» · 블럭 32 · js/props/prop-graph.js"
    },
@@ -2702,6 +2752,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Radial",
     "rid": "sec-radial",
     "note": "8910 CTGTB4 sec «special:Radial» · 블럭 32 · js/props/prop-graph.js"
    },
@@ -2777,7 +2828,7 @@ export default {
  },
  "section-component-33@main": {
   "id": "section-component-33@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -2788,6 +2839,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "kind",
     "rid": "sec-type",
     "note": "8910 CTGTB4 sec «kind» · 블럭 33 · js/props/prop-divider.js"
    },
@@ -2807,6 +2859,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Line",
     "rid": "sec-line",
     "note": "8910 CTGTB4 sec «special:Line» · 블럭 33 · js/props/prop-divider.js"
    },
@@ -2853,7 +2906,7 @@ export default {
  },
  "section-component-34@main": {
   "id": "section-component-34@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -2882,7 +2935,7 @@ export default {
  },
  "section-component-35@main": {
   "id": "section-component-35@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -2893,6 +2946,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "kind",
     "rid": "sec-type",
     "note": "8910 CTGTB4 sec «kind» · 블럭 35 · js/props/prop-step.js"
    },
@@ -2912,6 +2966,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Step",
     "rid": "sec-step",
     "note": "8910 CTGTB4 sec «special:Step» · 블럭 35 · js/props/prop-step.js"
    },
@@ -2955,6 +3010,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content",
     "note": "8910 CTGTB4 sec «content» · 블럭 35 · js/props/prop-step.js"
    },
@@ -2991,6 +3047,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Colors",
     "rid": "sec-colors",
     "note": "8910 CTGTB4 sec «special:Colors» · 블럭 35 · js/props/prop-step.js"
    },
@@ -3039,7 +3096,7 @@ export default {
  },
  "section-component-36@main": {
   "id": "section-component-36@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -3050,6 +3107,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content",
     "note": "8910 CTGTB4 sec «content» · 블럭 36 · js/props/prop-chat.js"
    },
@@ -3162,6 +3220,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Chat",
     "rid": "sec-chat",
     "note": "8910 CTGTB4 sec «special:Chat» · 블럭 36 · js/props/prop-chat.js"
    },
@@ -3190,7 +3249,7 @@ export default {
  },
  "section-component-38@main": {
   "id": "section-component-38@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -3201,6 +3260,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "kind",
     "rid": "sec-type",
     "note": "8910 CTGTB4 sec «kind» · 블럭 38 · js/props/prop-modal.js"
    },
@@ -3220,6 +3280,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content",
     "note": "8910 CTGTB4 sec «content» · 블럭 38 · js/props/prop-modal.js"
    },
@@ -3249,6 +3310,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Profile",
     "rid": "sec-profile",
     "note": "8910 CTGTB4 sec «special:Profile» · 블럭 38 · js/props/prop-modal.js"
    },
@@ -3290,7 +3352,7 @@ export default {
  },
  "section-component-39@main": {
   "id": "section-component-39@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -3301,6 +3363,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Buzz",
     "rid": "sec-buzz",
     "note": "8910 CTGTB4 sec «special:Buzz» · 블럭 39 · js/props/prop-frame-buzz.js"
    },
@@ -3353,6 +3416,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "kind",
     "rid": "sec-type",
     "note": "8910 CTGTB4 sec «kind» · 블럭 39 · js/props/prop-frame-buzz.js"
    },
@@ -3372,6 +3436,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Card",
     "rid": "sec-card",
     "note": "8910 CTGTB4 sec «special:Card» · 블럭 39 · js/props/prop-frame-buzz.js"
    },
@@ -3411,6 +3476,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Motion",
     "rid": "sec-motion",
     "note": "8910 CTGTB4 sec «special:Motion» · 블럭 39 · js/props/prop-frame-buzz.js"
    },
@@ -3496,6 +3562,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Profile",
     "rid": "sec-profile",
     "note": "8910 CTGTB4 sec «special:Profile» · 블럭 39 · js/props/prop-frame-buzz.js"
    },
@@ -3563,7 +3630,7 @@ export default {
  },
  "section-component-41@main": {
   "id": "section-component-41@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -3574,6 +3641,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "kind",
     "rid": "sec-type",
     "note": "8910 CTGTB4 sec «kind» · 블럭 41 · js/props/prop-cert.js"
    },
@@ -3593,6 +3661,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Documents",
     "rid": "sec-documents",
     "note": "8910 CTGTB4 sec «special:Documents» · 블럭 41 · js/props/prop-cert.js"
    },
@@ -3618,6 +3687,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content",
     "note": "8910 CTGTB4 sec «content» · 블럭 41 · js/props/prop-cert.js"
    },
@@ -3649,6 +3719,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Callouts",
     "rid": "sec-callouts",
     "note": "8910 CTGTB4 sec «special:Callouts» · 블럭 41 · js/props/prop-cert.js"
    },
@@ -3717,7 +3788,7 @@ export default {
  },
  "section-component-42@main": {
   "id": "section-component-42@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -3728,6 +3799,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content",
     "note": "8910 CTGTB4 sec «content» · 블럭 42 · js/props/prop-slide.js"
    },
@@ -3824,7 +3896,7 @@ export default {
  },
  "section-component-43@main": {
   "id": "section-component-43@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -3835,6 +3907,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content",
     "note": "8910 CTGTB4 sec «content» · 블럭 43 · js/props/prop-comparison.js"
    },
@@ -3943,6 +4016,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Column Colors",
     "rid": "sec-column-colors",
     "note": "8910 CTGTB4 sec «special:Column Colors» · 블럭 43 · js/props/prop-comparison.js"
    },
@@ -4052,6 +4126,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Cell",
     "rid": "sec-cell",
     "note": "8910 CTGTB4 sec «special:Cell» · 블럭 43 · js/props/prop-comparison.js"
    },
@@ -4080,6 +4155,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Featured",
     "rid": "sec-featured",
     "note": "8910 CTGTB4 sec «special:Featured» · 블럭 43 · js/props/prop-comparison.js"
    },
@@ -4126,7 +4202,7 @@ export default {
  },
  "section-component-44@main": {
   "id": "section-component-44@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -4137,6 +4213,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content",
     "note": "8910 CTGTB4 sec «content» · 블럭 44 · js/props/prop-laurel.js"
    },
@@ -4189,7 +4266,7 @@ export default {
  },
  "section-component-45@main": {
   "id": "section-component-45@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -4200,6 +4277,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Tail",
     "rid": "sec-tail",
     "note": "8910 CTGTB4 sec «special:Tail» · 블럭 45 · js/props/prop-bridge.js"
    },
@@ -4245,7 +4323,7 @@ export default {
  },
  "section-component-46@main": {
   "id": "section-component-46@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -4256,6 +4334,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "kind",
     "rid": "sec-type",
     "note": "8910 CTGTB4 sec «kind» · 블럭 46 · js/props/prop-radial.js"
    },
@@ -4275,6 +4354,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Radial",
     "rid": "sec-radial",
     "note": "8910 CTGTB4 sec «special:Radial» · 블럭 46 · js/props/prop-radial.js"
    },
@@ -4317,6 +4397,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content",
     "note": "8910 CTGTB4 sec «content» · 블럭 46 · js/props/prop-radial.js"
    },
@@ -4416,6 +4497,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Center",
     "rid": "sec-center",
     "note": "8910 CTGTB4 sec «special:Center» · 블럭 46 · js/props/prop-radial.js"
    },
@@ -4471,6 +4553,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Label",
     "rid": "sec-label",
     "note": "8910 CTGTB4 sec «special:Label» · 블럭 46 · js/props/prop-radial.js"
    },
@@ -4506,7 +4589,7 @@ export default {
  },
  "section-component-47@main": {
   "id": "section-component-47@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -4517,6 +4600,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "kind",
     "rid": "sec-type",
     "note": "8910 CTGTB4 sec «kind» · 블럭 47 · js/props/prop-banner02.js"
    },
@@ -4536,6 +4620,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content",
     "note": "8910 CTGTB4 sec «content» · 블럭 47 · js/props/prop-banner02.js"
    },
@@ -4613,6 +4698,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Banner",
     "rid": "sec-banner",
     "note": "8910 CTGTB4 sec «special:Banner» · 블럭 47 · js/props/prop-banner02.js"
    },
@@ -4630,7 +4716,7 @@ export default {
  },
  "section-component-48@main": {
   "id": "section-component-48@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -4641,6 +4727,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Banner",
     "rid": "sec-banner",
     "note": "8910 CTGTB4 sec «special:Banner» · 블럭 48 · js/props/prop-frame.js"
    },
@@ -4679,6 +4766,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "kind",
     "rid": "sec-type",
     "note": "8910 CTGTB4 sec «kind» · 블럭 48 · js/props/prop-frame.js"
    },
@@ -4698,6 +4786,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Fill",
     "rid": "sec-fill",
     "note": "8910 CTGTB4 sec «special:Fill» · 블럭 48 · js/props/prop-frame.js"
    },
@@ -4732,7 +4821,7 @@ export default {
  },
  "section-component-50@main": {
   "id": "section-component-50@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -4743,6 +4832,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content",
     "note": "8910 CTGTB4 sec «content» · 블럭 50 · js/props/prop-innercard.js"
    },
@@ -4758,7 +4848,7 @@ export default {
  },
  "section-component-55@main": {
   "id": "section-component-55@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -5202,7 +5292,7 @@ export default {
  },
  "section-component-57@main": {
   "id": "section-component-57@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -5213,6 +5303,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "kind",
     "rid": "sec-type",
     "note": "8910 CTGTB4 sec «kind» · 블럭 57 · js/props/prop-mockup.js"
    },
@@ -5232,6 +5323,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content",
     "note": "8910 CTGTB4 sec «content» · 블럭 57 · js/props/prop-mockup.js"
    },
@@ -5263,7 +5355,7 @@ export default {
  },
  "section-component-67@main": {
   "id": "section-component-67@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -5274,6 +5366,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "kind",
     "rid": "sec-type",
     "note": "8910 CTGTB4 sec «kind» · 블럭 67 · js/props/prop-gradient.js"
    },
@@ -5293,6 +5386,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Gradient",
     "rid": "sec-gradient",
     "note": "8910 CTGTB4 sec «special:Gradient» · 블럭 67 · js/props/prop-gradient.js"
    },
@@ -5308,7 +5402,7 @@ export default {
  },
  "section-component-68@main": {
   "id": "section-component-68@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -5319,6 +5413,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "kind",
     "rid": "sec-type",
     "note": "8910 CTGTB4 sec «kind» · 블럭 68 · js/props/prop-zoom.js"
    },
@@ -5338,6 +5433,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content",
     "note": "8910 CTGTB4 sec «content» · 블럭 68 · js/props/prop-zoom.js"
    },
@@ -5366,6 +5462,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Zoom",
     "rid": "sec-zoom",
     "note": "8910 CTGTB4 sec «special:Zoom» · 블럭 68 · js/props/prop-zoom.js"
    },
@@ -5384,7 +5481,7 @@ export default {
  },
  "section-component-annotation@main": {
   "id": "section-component-annotation@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -5395,6 +5492,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "kind",
     "rid": "sec-type",
     "note": "8910 CTGTB4 sec «kind» · 블럭 annotation · js/props/prop-annotation.js"
    },
@@ -5414,6 +5512,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content",
     "note": "8910 CTGTB4 sec «content» · 블럭 annotation · js/props/prop-annotation.js"
    },
@@ -5440,6 +5539,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Label Stroke",
     "rid": "sec-label-stroke",
     "note": "8910 CTGTB4 sec «special:Label Stroke» · 블럭 annotation · js/props/prop-annotation.js"
    },
@@ -5464,6 +5564,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Endpoints",
     "rid": "sec-endpoints",
     "note": "8910 CTGTB4 sec «special:Endpoints» · 블럭 annotation · js/props/prop-annotation.js"
    },
@@ -5503,6 +5604,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Label Offset",
     "rid": "sec-label-offset",
     "note": "8910 CTGTB4 sec «special:Label Offset» · 블럭 annotation · js/props/prop-annotation.js"
    },
@@ -5540,7 +5642,7 @@ export default {
  },
  "section-component-ng@main": {
   "id": "section-component-ng@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -5551,6 +5653,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Grid",
     "rid": "sec-grid",
     "note": "8910 CTGTB4 sec «special:Grid» · 블럭 ng · js/props/prop-frame.js"
    },
@@ -5637,6 +5740,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Cell Lines",
     "rid": "sec-cell-lines",
     "note": "8910 CTGTB4 sec «special:Cell Lines» · 블럭 ng · js/props/prop-frame.js"
    },
@@ -5813,6 +5917,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Fill",
     "rid": "sec-fill",
     "note": "8910 CTGTB4 sec «special:Fill» · 블럭 ng · js/props/prop-frame.js"
    },
@@ -5847,7 +5952,7 @@ export default {
  },
  "section-component-ngc@main": {
   "id": "section-component-ngc@main",
-  "saved": "2026-12-24T16:46:28.960Z",
+  "saved": "2026-12-24T17:03:23.819Z",
   "rows": [
    {
     "kind": "sec",
@@ -5858,6 +5963,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Cell",
     "rid": "sec-cell",
     "note": "8910 CTGTB4 sec «special:Cell» · 블럭 ngc · js/props/prop-frame.js"
    },
@@ -5888,6 +5994,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Fill",
     "rid": "sec-fill",
     "note": "8910 CTGTB4 sec «special:Fill» · 블럭 ngc · js/props/prop-frame.js"
    },
