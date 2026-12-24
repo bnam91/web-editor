@@ -521,7 +521,7 @@ function _renderAutoPanel(ss) {
      잃는 셋(배경 투명도 · 사이즈 · 위치) = special «Background» 절(Component 열쇠) · 이미지 선택 = 색 칩 고르개 이미지 탭(모달 38 길 prop-modal.js:338·367) · id·배선·저장 키 그대로 */
   const _std28 = compTabInScope(ss) && ss.dataset.sldCell !== '1';   // ① DESIGN §0 a — 탭 줄 범위 그대로(COMP_TAB_SCOPE 28 줄 + S0-6 깃발 f1 = 39 Buzz·48 Banner · 깃발 끔 = 옛 바이트) · 슬라이드 칸 빼고 · offToggle(486)·칩 이미지 탭(R9)이 같이 따라감 · import 늘지 않음(:26 이미 있음)
   /* 199번(T1-15360-5-2 · 판정 TRIAGE 51) — 몸 안 «블록 템플릿으로 저장» 줄 뺌 · 머리 ＋ ss-tpl-toggle(컴포넌트로 저장)만 남음 */
-  const _CELL_TPL_WHY = 'A single cell can't be a template — select the grid';
+  const _CELL_TPL_WHY = "A single cell can't be a template — select the grid";
   const _BUZZ_KIND_WHY = 'Buzz runs in free layout — to stack, use Stack in the Buzz section';   // ① 39 Type 띠 흐림 까닭(아래 wireBuzzSection 앞 주석 · 2026-10-13 실측)
   const borderWidth = hasSides(ss.dataset) ? (Number(ss.dataset.borderWidth) || 0) : Math.round(panelRenderedPx(ss, 'borderTopWidth'));   /* 단계 4-2: 면별이면 그려진 위 변 ≠ 표준 → 표준 = 저장 키 borderWidth */   // 묶음 B E114 — 그려진 테두리(쓰기 키는 dataset.borderW · 옛 표시는 dataset.borderWidth 를 읽어 늘 0)
   const borderStyle = ss.dataset.borderStyle || 'solid';
@@ -641,7 +641,7 @@ function _renderAutoPanel(ss) {
   /* #254·#325·#281(지디 판 (가)) — 새 그리드 호스트·칸 Dimensions 끝 = 섹션 📌 꼴(사슬 자리) · 뜻 = frame-grid.js frameGridPinToggle */
   const _fgPinEl = window.isFrameGridHost?.(ss) || (_gridCellPanel && window.isFrameGridHost?.(ss.parentElement));
   /* ⑦(goal ⑦ · DESIGN-⑦ Q2·Q3 · 지디) — 칸 = 못 받는 Position·Size·Template·회전을 «숨김» 대신 흐림 + 까닭(같은 id · 값 손 0 · 막힌 칸은 배선이 안 씀) */
-  const _CELL_WHY = { xy: 'Cell position is set by the grid columns and rows', size: 'Cell size is set by column width and row height', rot: 'Cells can't be rotated — it would break the grid', tpl: _CELL_TPL_WHY };
+  const _CELL_WHY = { xy: 'Cell position is set by the grid columns and rows', size: 'Cell size is set by column width and row height', rot: "Cells can't be rotated — it would break the grid", tpl: _CELL_TPL_WHY };
   const _forCell = (list) => _gridCellPanel ? list : !_cellParts ? list
     : [sec('content', _cellParts.content), ...list.filter((x) => !['position', 'size', 'template', 'effects', 'content'].includes(x.key)), sec('effects', _cellParts.effects)];
   /* 0.9.14.1 — 보이는 자리 = Position 정렬 줄 «자식» · 단추는 Padding 칸 줄과 «패딩 제외» 줄 사이에 숨은 채(Clip content = 절 맨 아래 줄 지킴 · 그 줄이 이것을 누름 · 제 절로 두면 빈 Layout 절 = 게이트 G1 빨) · 슬라이드 칸 = Position 절이 없어(_forCell) Layout 절에 그대로 보임 */
