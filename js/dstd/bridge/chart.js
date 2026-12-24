@@ -8,7 +8,7 @@ const GAP_MISS = { 'gap:0-0': '열이 하나면 열 간격이 없어요', 'gap:0
 const SIDES_NOTE = '판정 8 (가) 반영 중 · 시험 전 · 이 블럭 Stroke 는 면별 굵기 덩이({p}-stroke-sides · sidesSlotHTML)를 안 그림(strokeSectionHTML 에 sides 안 넘김) → skip 할 덩이 없음 · stroke-sides 줄 = stroke 몸 통째';
 const FILL2 = '판정 2 (고쳐 씀 · 현빈 261223) 반영 중 · 시험 전 · Fill 이 글자색인 블럭 = 라벨 색 줄 «Text»(color-text · mol-fill) · 기본 color 줄 dim';
 const FILL_DIM = { 'color:0-0': '이 블럭 색은 아래 Text 줄에서 바꿔요' };
-/* 현빈 18961 — 37 인포·55 듀오 = 바탕 6ecb8848a 다리 그대로(차례·comp·간격 손 0) */
+/* 현빈 18961 · 18966 — 37 인포 = 바탕 6ecb8848a 다리 그대로(차례·comp·간격 손 0) · 55 듀오 = 범위 안(29 와 같은 바꿈) */
 const GAP_MISS0 = { 'gap:0-0': '열이 하나면 열 간격이 없어요', 'gap:0-1': '줄이 하나고 아래 블럭이 없으면 간격이 없어요' };
 const SKIP = { skip: ['*'], notes: ['현빈 261223 확정(추천대로) ⑥ 이 블럭이 안 그리는 절 = skip *'] };
 
@@ -47,14 +47,14 @@ export default {
       sec: {
         stroke: { 'stroke-sides': '{p}-stroke-body' },
         gif: { 'create-gif:0-0': 'open-anim-btn' },
-        layout: { 'exclude-padding:0-0': '{p}-use-padx', 'gap:0-0': '{p}-col-gap-number', 'gap:0-1': ['{p}-row-gap-number', '{p}-child-gap-number'] },
+        layout: { 'exclude-padding:0-0': '{p}-use-padx', 'gap:0-0': '{p}-col-gap-number', 'gap:0-1': '{p}-row-gap-number' },
       },
       exc: {
         position: { dim: { ...ROT, 'position:0-0': '떠 있을 때만 써요', 'position:0-1': '떠 있을 때만 써요' }, notes: [ROT_NOTE] },
-        layout: { dim: { 'dimensions:0-0': '너비 모드와 함께 써요 — 높이 칸 없음', 'dimensions:0-1': '높이는 내용이 정해요(Hug)', 'indiv-pad:0-0': '위아래 여백만 있어요', 'clip-content:0-0': NO }, dimIfMissing: GAP_MISS0, notes: ['판정 3 (가) 반영 중 · 시험 전'] },
+        layout: { dim: { 'dimensions:0-0': '너비 모드와 함께 써요 — 높이 칸 없음', 'dimensions:0-1': '높이는 내용이 정해요(Hug)', 'indiv-pad:0-0': '위아래 여백만 있어요', 'clip-content:0-0': NO }, dimIfMissing: GAP_MISS, place: GRID_PLACE, comp: ['#grd-child-gap-number', '#grd-flatten-cols', '#grd-nest-valign-group'], notes: ['판정 3 (가) 반영 중 · 시험 전 · Component 탭 2단계 55 Flatten·자식 틈·중첩 열 세로 정렬 = comp · 현빈 18966 55 = 범위 안'] },
         fill: { dim: { 'cvar:0-0': NO } },
         stroke: { notes: [SIDES_NOTE] },
-        appearance: { dim: { 'corners:0-0': NO } },
+        appearance: { dim: { 'corners:0-0': NO }, comp: ['#grd-img-clip-toggle'] },
         typography: SKIP,
         selection: SKIP,
       },
