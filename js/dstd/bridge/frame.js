@@ -37,7 +37,7 @@ const FRAME_SEC = {
 };
 const FRAME_EXC = (has, gap = true, gapDims = FRAME_GAP_DIMS) => ({
   ...skipBut(has),
-  layout: { ...(gap ? { dimIfMissing: { 'gap:0-0': '머리띠 판 그리드는 칸 간격이 없어요', 'gap:0-1': '머리띠 판 그리드는 칸 간격이 없어요' } } : { dim: gapDims }), note: GAP_NOTE, comp: ['[data-grid-picker="ss-grid"]'] },   /* Component 탭 2단계 — 새 그리드 칸 수 피커 = Component */
+  layout: { ...(gap ? { dimIfMissing: { 'gap:0-0': '머리띠 판 그리드는 칸 간격이 없어요', 'gap:0-1': '머리띠 판 그리드는 칸 간격이 없어요' } } : { dim: gapDims }), note: GAP_NOTE },   /* 새 그리드 칸 수 피커(ss-grid) = Design Layout 그대로(8910 live · 지디 29 판과 같은 꼴) */
   stroke: { drop: ['{p}-stroke-sides'], note: SIDES_NOTE },
   template: { note: '판정 5 (가) 반영 중 · 시험 전 — 표준 틀(TPL_SEC)' },
 });
