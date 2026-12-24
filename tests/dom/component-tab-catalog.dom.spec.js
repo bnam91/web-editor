@@ -1,0 +1,240 @@
+/* component-tab-catalog — Component 탭 카탈로그 2단계 시험(시험 손 · 현빈 18953 · 근거 srv ~/.gd-work/ds-msg/component-tab-stage1.md 네 바퀴 + 지디 판 261224 둘)
+ * 깃발 다 켬(dstdApply.FAMILY 전부 true)에서:
+ *   ⓐ 옮길 몫 칸(id) = Component 탭 절(content·kind·special) 안 · Design 절엔 같은 id 0 · id 없는 14 줄 = 라벨 글로 Component 절 안
+ *   ⓑ 옮긴 칸 = 표준 부품 꼴(row 안 · select/number/color/check/align-group/data-part 중 하나)
+ *   ⓒ 끝 칸 11 줄 — 넷(itb-icon-pick-btn · bubble-ratio · grd-rowh-toggle · tbl-grid-fold) = 끝 칸에 단추 하나 · 일곱(slide prop-row--wide 4 · Grid › Ratio 29·37·55) = 끝 칸 비움(틈 ≥ --ui-opt-col-w + 8)
+ *   ⓓ 잃는 칸 0 — 표의 칸(조건부 31 중 판에 있는 것 · 옮길 몫 · 19 asset-bg-hex)이 어느 탭 절엔가 있음
+ *   ⓔ 양성대조 — 깃발 끔 = 옛 자리(Design 절) · 32 그래프 7칸은 chart 끔 = Design
+ * 단언 밖: ng 면별 굵기 걷힘(현빈 판정 8 (가)) · 코드 걷힘 5(회전 슬라이드) · 탭 없음 5(72 여럿 고름 · Row) · 19 빈 에셋 그림 줄(안 옮김)
+ * 라벨 짝은 글만 본다 — 짓기 손이 id 를 달면 id 단언 커밋을 덧(라벨 단언은 그대로). 줄 순서 단언은 id 받은 뒤. */
+const { test, expect } = require('@playwright/test');
+const { bootApp } = require('./_root-harness.js');
+
+const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+const SVG2 = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='12' height='24' fill='#ff0000'/><rect x='12' width='12' height='24' fill='#0000ff'/></svg>";
+const IMG = 'window.setAssetImageFromSrc(b, PNG)';
+
+/* 상태 = [블럭 넣는 식 · 블럭 class · 조건 식(b = 새 블럭)] */
+const ST = {
+  '14': ["addAssetBlock('standard')", 'asset-block', IMG], '15': ["addAssetBlock('square')", 'asset-block', IMG],
+  '16': ["addAssetBlock('tall')", 'asset-block', IMG], '17': ["addAssetBlock('wide')", 'asset-block', IMG],
+  '18': ["addAssetBlock('small')", 'asset-block', IMG], '19': ["addAssetBlock('logo')", 'asset-block', ''],
+  '22': ["addShapeBlock('rectangle')", 'shape-block', ''], '25': ["addShapeBlock('ellipse')", 'shape-block', ''],
+  '29': ['addGridBlock()', 'grid-block', ''], '30': ['addTableBlock()', 'table-block', ''],
+  '31': ['addCanvasBlock()', 'canvas-block', ''], '32': ['addGraphBlock()', 'graph-block', ''],
+  '37': ['addInfographicBlock()', 'grid-block', ''], '43': ['addComparisonBlock()', 'comparison-block', ''],
+  '46': ['addRadialBlock()', 'radial-block', ''], '47': ['addBanner02Block()', 'banner02-block', ''],
+  '55': ['addDuoBlock()', 'grid-block', ''], '69m': ['addVectorBlock()', 'vector-block', 'b.dataset.svg=SVG2'],
+  '70': ['SEC', 'section-block', ''], '71': ['SEC', 'section-block', ''], '74': ['YT', 'section-block', ''],
+  'ng': ['addFrameGrid()', 'frame-block', ''], '10': ['addIconTextBlock()', 'icon-text-block', ''],
+  '11': ["addSpeechBubbleBlock('left')", 'text-block', ''], '42': ['addSlideBlock()', 'slide-block', ''],
+};
+
+/* ⓐ 옮길 몫(셋째 바퀴 29 줄 · 줄마다 첫 id · 82 = ng 와 같은 패널이라 ng 로) */
+const MOVE = [
+  ['17', 'asset-fill-kind'], ['18', 'asset-fill-kind'], ['18', 'asset-img-sw'], ['14', 'asset-fill-kind'], ['15', 'asset-fill-kind'],
+  ['15', 'asset-img-fill'], ['16', 'asset-fill-kind'], ['16', 'asset-img-fill'],
+  ['70', 'sec-pin-hidden-row'], ['71', 'sec-pin-hidden-row'], ['74', 'sec-pin-off-btn'],
+  ['43', 'cmp-imgbg-color'],
+  ['29', 'grd-grid-picker'], ['37', 'grd-grid-picker'], ['37', 'grd-flatten-cols'], ['55', 'grd-grid-picker'],
+  ['ng', 'ss-grid'],
+  ['46', 'rdl-radius'], ['46', 'rdl-start'], ['46', 'rdl-cellfill'], ['46', 'rdl-center-bg'], ['46', 'rdl-labelcolor'],
+  ['31', 'cvb-grid'],
+  ['69m', 'vb-g1-color'],
+];
+/* ③ 32 그래프 7칸(지디 판 짓기3) — chart 켬 = Component · 끔 = Design */
+const SHAPE1 = "const P=window.GRAPH_SHAPE.GRAPH_SHAPE_PRESETS;const f=Array.isArray(P)?P[0]:Object.keys(P)[0];b.dataset.barShape=typeof f==='string'?f:(f.value||f.id||f.key||f[0])";
+const GRAPH7 = [['', 'grb-bar-hex'], ['', 'grb-grid-hex'], ["b.dataset.chartType='bar-pair'", 'grb-bar2-hex'], ["b.dataset.chartType='line'", 'grb-fillarea-toggle'],
+  ["b.dataset.chartType='line';b.dataset.fillArea='true'", 'grb-fill-hex'], ["b.dataset.chartType='line';b.dataset.fillArea='true'", 'grb-fillalpha-number'], [SHAPE1, 'grb-track-hex']];
+/* ⓐ id 없는 14 줄(넷째 바퀴 지디 판 · 19 뺌 · ng 면별 걷힘 뺌) = 라벨 글 */
+const LABEL = [
+  ['25', 'effects 가림막', /가림막|블러로 가리기|Redact|Blur cover/i], ['22', 'effects 가림막', /가림막|블러로 가리기|Redact|Blur cover/i],
+  ['69m', 'fill 색 무리별', /색 ?2|Color 2|색 무리/i],
+  ['29', 'layout 자식 간격', /자식 간격|Child gap/i], ['29', 'appearance 그림 자르기', /그림 자르기|Image clip|Clip/i],
+  ['37', 'layout 자식 간격', /자식 간격|Child gap/i], ['37', 'appearance 그림 자르기', /그림 자르기|Image clip|Clip/i],
+  ['47', 'typography 줄 라벨', /줄 라벨|Row label|Line label/i],
+  ['55', 'Flatten row', /Flatten row|열 묶음|평평/i], ['55', 'Child gap', /Child gap|자식 간격/i],
+  ['55', 'Nested column v-align', /Nested column|중첩 열/i], ['55', 'Image clip of hit line', /Image clip|그림 자르기/i],
+  ['32', 'fill 격자 색', /격자 ?선? ?색|Grid color/i], ['32', 'fill 모양 칠', /모양 칠|Shape fill|도형 채움|트랙 색/i],
+];
+/* ⓓ 조건부 31 — 2단계 실측에서 판에 선 칸만(조건 못 세움 7 = 09 모양 변수 · 43 가림 · 71 sec-bg-size · 28·ng·39 ss-bg-img · 55 칸 면별 · 코드 걷힘 3 = txt/icn-rot-slide 는 뺌) */
+const COND = [
+  ['25', "b.dataset.ellipseCount='2'", '#shape-ellipse-gap-num'],
+  ['27', "b.dataset.starCount='2'", '#shape-star-gap-num'],
+  ['27', "b.dataset.starRating='3'", '#shape-star-fill-on-label'],
+  ['41', "b.dataset.mode='stack'", '#crt-sheetw-number'],
+  ['41', "b.dataset.mode='stack'", '#crt-jitter-number'],
+  ['44', "b.dataset.gridCols='2'", '#lrl-grid-col-gap-num'],
+  ['38', "b.dataset.variant='grid-2'", '#mdl-gap-number'],
+  ['46', "b.dataset.marker='dot'", '#rdl-dot-number'],
+  ['46', "b.dataset.shape='arc'", '#rdl-end-number'],
+  ['46', "b.dataset.shape='arc';b.dataset.line='outline'", '#rdl-lineext-number'],
+  ['31', "b.dataset.iconMode='true'", '#cvb-icon-size-number'],
+  ['21', '', '#icn-ms-fill-group'],
+  ['38', "b.dataset.variant='icon'", '[id^="mdl-ic"]'],
+  ['30', "const tr=b.querySelector('tbody tr');tr.dataset.rowImg='true';tr.dataset.imgH='80'", '#tbl-img-h-num-0'],
+  ['19', '', '#asset-bg-hex'],
+];
+Object.assign(ST, {
+  '27': ["addShapeBlock('star')", 'shape-block', ''], '41': ['addCertBlock()', 'cert-block', ''],
+  '44': ['addLaurelBlock()', 'laurel-block', ''], '38': ['addModalBlock()', 'modal-block', ''],
+  '21': ["addIconifyBlock('material-symbols:home', '', 64)", 'icon-block', ''],
+});
+
+async function boot(page, on) {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const errs = await bootApp(page);
+  await page.waitForFunction(() => typeof window.dstdApply === 'function', null, { timeout: 20000 });
+  await page.evaluate((on) => { const F = window.dstdApply.FAMILY; Object.keys(F).forEach((k) => { F[k] = on; }); }, on);
+  return errs;
+}
+/* 상태 세움 + 조건 + 패널 엶 → 칸 자리 표 */
+async function openAndLocate(page, nn, cond, sels, labels = []) {
+  const [add, cls, base] = ST[nn];
+  return page.evaluate(async ({ add, cls, conds, sels, labels, PNG, SVG2 }) => {
+    const raf = () => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
+    window.deselectAll?.();
+    const before = new Set(document.querySelectorAll('.' + cls));
+    if (add === 'SEC') window.addSection(); else if (add === 'YT') window.addYoutubeThumbSection(); else { window.addSection(); (0, eval)(add); }
+    let b = null;
+    for (let k = 0; k < 200 && !b; k++) { b = [...document.querySelectorAll('.' + cls)].filter((e) => !before.has(e)).pop(); if (!b) await new Promise((r) => setTimeout(r, 50)); }
+    if (!b) return { err: 'no block ' + cls };
+    for (const c of conds) if (c) new Function('b', 'PNG', 'SVG2', c)(b, PNG, SVG2);
+    await raf();
+    window.deselectAll?.();
+    if (cls === 'section-block') window.selectSection(b); else window.openPanelForBlock(b);
+    await raf(); await raf();
+    const tabOf = (c) => { const key = c.dataset.sec, t = c.querySelector(':scope > .prop-sec-head .prop-sec-title-text')?.textContent.trim();
+      return key === 'content' || key === 'kind' || (key === 'special' && t !== 'GIF' && t !== 'Layout Guide') ? 'component' : 'design'; };
+    const secs = [...document.querySelectorAll('#panel-right .prop-section[data-sec]')];
+    const PART = 'select.prop-select, [data-slot="number"], .prop-color-row, [class*="color-field"], [id$="-hex"], label.ui-check, input[type=checkbox], .prop-align-group, [data-part], .ui-fill, .ui-stroke-std';
+    const loc = sels.map((s) => {
+      const all = [...document.querySelectorAll('#panel-right ' + s)];
+      const where = all.map((e) => { const c = e.closest('#panel-right .prop-section[data-sec]'); return c ? tabOf(c) : 'out'; });
+      const e = all[0], row = e && e.closest('.prop-row, .prop-color-row, [data-slot], [data-part], .ui-fill, .ui-stroke-std, .ui-layout');
+      const part = !!e && (e.matches(PART) || !!e.closest(PART) || !!e.querySelector(PART));
+      return { s, where, row: !!row, part };
+    });
+    const lab = labels.map((re) => { const R = new RegExp(re[0], re[1]);
+      const hit = secs.filter((c) => [...c.querySelectorAll('.prop-label, .prop-field-label, label, .prop-sec-title-text')].some((l) => R.test(l.textContent)));
+      return hit.map(tabOf); });
+    return { loc, lab };
+  }, { add, cls, conds: [base, cond], sels, labels: labels.map((r) => [r.source, r.flags]), PNG, SVG2 });
+}
+
+test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
+  for (const [nn, id] of MOVE) {
+    test(`ⓐⓑ ${nn} #${id} — Component 탭 안 · Design 0 · 표준 부품 꼴`, async ({ page }) => {
+      await boot(page, true);
+      const r = await openAndLocate(page, nn, '', [`[id^="${id}"]`]);
+      expect(r.err, '상태 세움').toBeUndefined();
+      const L = r.loc[0];
+      expect(L.where.length, `★${id} 칸 있음`).toBeGreaterThan(0);
+      expect(L.where.includes('component'), `★${id} — Component 탭 절 안`).toBe(true);
+      expect(L.where.filter((w) => w === 'design').length, `★${id} — Design 절엔 0`).toBe(0);
+      expect(L.row && L.part, `★${id} — 표준 부품 꼴(row + 부품)`).toBe(true);
+    });
+  }
+  test('ⓐⓑ 32 그래프 7칸 — chart 켬 = Component 탭 안 · Design 0', async ({ page }) => {
+    await boot(page, true);
+    const locs = [];
+    for (const [cond, id] of GRAPH7) locs.push((await openAndLocate(page, '32', cond, ['#' + id])).loc[0]);
+    for (const L of locs) {
+      expect(L.where.length, `★${L.s} 칸 있음`).toBeGreaterThan(0);
+      expect(L.where.includes('component'), `★${L.s} — Component 탭 절 안`).toBe(true);
+      expect(L.where.filter((w) => w === 'design').length, `★${L.s} — Design 절엔 0`).toBe(0);
+      expect(L.row && L.part, `★${L.s} — 표준 부품 꼴`).toBe(true);
+    }
+  });
+  for (const [nn, what, re] of LABEL) {
+    test(`ⓐ ${nn} ${what} — 라벨 글로 Component 탭 안`, async ({ page }) => {
+      await boot(page, true);
+      const r = await openAndLocate(page, nn, '', [], [re]);
+      expect(r.err, '상태 세움').toBeUndefined();
+      expect(r.lab[0].includes('component'), `★${nn} ${what} — 라벨 ${re} 이 Component 절 안`).toBe(true);
+    });
+  }
+
+  /* ⓒ 끝 칸 — 기준 = 절 오른끝 − 8(안쪽) · 끝 칸 폭 = --ui-opt-col-w */
+  const ENDCOL = [
+    ['10', 'btn', '#itb-icon-pick-btn'], ['11', 'btn', '#bubble-ratio'], ['37', 'btn', '#grd-rowh-toggle'], ['30', 'btn', '#tbl-grid-fold'],
+    ['42', 'empty', 'SLIDE'], ['29', 'empty', 'Ratio'], ['37', 'empty', 'Ratio'], ['55', 'empty', 'Ratio'],
+  ];
+  for (const [nn, kind, sel] of ENDCOL) {
+    test(`ⓒ ${nn} ${sel} — 끝 칸 ${kind === 'btn' ? '단추 하나' : '비움(36px 틈)'}`, async ({ page }) => {
+      await boot(page, true);
+      const r = await openAndLocate(page, nn, '', []);
+      expect(r.err, '상태 세움').toBeUndefined();
+      const g = await page.evaluate(({ sel, kind }) => {
+        const secs = [...document.querySelectorAll('#panel-right .prop-section[data-sec]')].filter((c) => c.dataset.sec === 'content' || c.dataset.sec === 'kind' || c.dataset.sec === 'special');
+        document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="component"]')?.click();
+        let rows;
+        const all = [...document.querySelectorAll('#panel-right .prop-section[data-sec]')];
+        if (sel === 'Ratio') rows = all.flatMap((c) => [...c.querySelectorAll('.prop-row')].filter((r) => [...r.querySelectorAll('.prop-label')].some((l) => l.textContent.trim() === 'Ratio')));
+        else if (sel === 'SLIDE') rows = secs.flatMap((c) => [...c.querySelectorAll('.prop-row')].filter((r) => r.querySelector('#sld-add-cell') || [...r.querySelectorAll('.prop-label')].some((l) => /^(칸|Cell|Card) ?[1-3]$/i.test(l.textContent.trim()))));
+        else { const e = document.querySelector('#panel-right ' + sel); rows = e ? [e.closest('.prop-row') || e.parentElement] : []; }
+        return rows.map((row) => {
+          const c = row.closest('.prop-section[data-sec]'); const t = c.dataset.sec; if (t !== 'content' && t !== 'kind' && t !== 'special') document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="design"]')?.click(); const cr = c.getBoundingClientRect();
+          const colW = parseFloat(getComputedStyle(row).getPropertyValue('--ui-opt-col-w')) || 28;
+          const kids = [...row.querySelectorAll('*')].filter((k) => k.getClientRects().length && k.children.length === 0 || k.matches('button, input, select'));
+          const right = Math.max(...kids.map((k) => k.getBoundingClientRect().right));
+          const edge = cr.right - 8, colL = edge - colW;
+          const inCol = [...row.querySelectorAll('button, input, select, [data-part="end-slot"]')].filter((k) => k.getClientRects().length && k.getBoundingClientRect().left >= colL - 1);
+          return { gap: Math.round(edge + 8 - right), colW, inCol: inCol.length, inColBtn: inCol.filter((k) => k.matches('button, [data-part="end-slot"]')).length, endOk: right <= edge + 1 };
+        });
+      }, { sel, kind });
+      expect(g.length, `★${nn} ${sel} 줄 있음`).toBeGreaterThan(0);
+      for (const x of g) {
+        if (kind === 'btn') expect([x.inColBtn >= 1, x.endOk], `★${nn} ${sel} — 끝 칸에 단추 하나(${JSON.stringify(x)})`).toEqual([true, true]);
+        else expect(x.gap, `★${nn} ${sel} — 끝 칸 비움 틈 ≥ ${x.colW + 8}(${JSON.stringify(x)})`).toBeGreaterThanOrEqual(x.colW + 8 - 1);
+      }
+    });
+  }
+
+  /* 29·37·55 Design Layout 줄 차례 = 8910 live(srv 헤드리스 node 단발 · v11.7 · 261224 읽음): 너비 › 비율 › 열 간격(37 = › 행 간격) › 가로 정렬 › 세로 정렬 › Padding(위아래 › 좌우 패딩 제외) */
+  for (const nn of ['29', '37', '55']) {
+    test(`ⓒ′ ${nn} Design Layout 줄 차례 = 8910(너비 › 비율 › 간격 › 정렬 › Padding)`, async ({ page }) => {
+      await boot(page, true);
+      const r = await openAndLocate(page, nn, '', []);
+      expect(r.err, '상태 세움').toBeUndefined();
+      const rows = await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-section[data-sec]')]
+        .filter((c) => ['size', 'layout', 'padding'].includes(c.dataset.sec))
+        .flatMap((c) => [...c.querySelectorAll('.prop-row, [data-slot]')].filter((r) => !r.parentElement.closest('.prop-row, [data-slot]'))
+          .map((r) => { const id = r.querySelector('[id]')?.id || r.id || ''; const l = r.querySelector('.prop-label')?.textContent.trim() || r.getAttribute('aria-label') || r.title || '';
+            return c.dataset.sec + ':' + (l || '-') + (id ? '#' + id : '') + (r.getClientRects().length ? '' : '(숨)'); })));
+      console.log(`[ctc 차례 ${nn}] ` + rows.join(' › '));
+      const vis = rows.filter((x) => !x.endsWith('(숨)'));
+      const iR = vis.findIndex((x) => /:(비율|Ratio)\b/i.test(x)), iG = vis.findIndex((x) => /gap|간격/i.test(x)), iP = vis.findIndex((x) => /^padding:|cellpady|use-padx|위아래|패딩 제외/i.test(x));
+      expect([iR, iG, iP].every((i) => i >= 0), `★${nn} 비율·간격·Padding 줄 다 있음 ${[iR, iG, iP]} · ${vis.join('›')}`).toBe(true);
+      expect(iR < iG && iG < iP, `★${nn} 8910 차례 = 비율 › 간격 › Padding · ${vis.join('›')}`).toBe(true);
+    });
+  }
+
+  test('ⓓ 잃는 칸 0 — 조건부·옮길 몫·asset-bg-hex 가 어느 탭 절엔가', async ({ page }) => {
+    test.setTimeout(240000);
+    await boot(page, true);
+    const lost = [];
+    for (const [nn, cond, sel] of COND) {
+      const r = await openAndLocate(page, nn, cond, [sel]);
+      if (r.err || !r.loc[0].where.some((w) => w === 'component' || w === 'design')) lost.push(nn + ' ' + sel);
+    }
+    for (const [nn, id] of MOVE) {
+      const r = await openAndLocate(page, nn, '', [`[id^="${id}"]`]);
+      if (r.err || !r.loc[0].where.some((w) => w === 'component' || w === 'design')) lost.push(nn + ' #' + id);
+    }
+    expect(lost, '★어디에도 없는 칸').toEqual([]);
+  });
+});
+
+test.describe('양성대조 — 깃발 끔 = 옛 자리', () => {
+  test('ⓔ 깃발 끔 — 옮길 몫은 Design 절 · 32 그래프 7칸 Design', async ({ page }) => {
+    test.setTimeout(240000);
+    await boot(page, false);
+    const notDesign = [];
+    for (const [nn, id, cond = ''] of [...MOVE, ...GRAPH7.map(([c, i]) => ['32', i, c])]) {
+      const r = await openAndLocate(page, nn, cond, [`[id^="${id}"]`]);
+      if (r.err || !r.loc[0].where.includes('design')) notDesign.push(nn + ' #' + id + ' ' + JSON.stringify(r.loc?.[0]?.where));
+    }
+    expect(notDesign, '★깃발 끔 = 옛 Design 자리').toEqual([]);
+  });
+});
