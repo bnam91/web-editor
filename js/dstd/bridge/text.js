@@ -55,8 +55,8 @@ export default {
   byBlock: [
     /* 08 빈 글 = 보통 글 + data-blank — 04 와 같은 길 · 좁은 선택자라 맨 앞 */
     txt('.text-block[data-blank="true"]'),
-    /* 11 말풍선 — 모서리 = 말풍선 반경(산 칸) · Stroke 절 없음 */
-    txt('.speech-bubble-block', { exc: { stroke: { skip: ['*'] } } }),
+    /* 11 말풍선 — 모서리 = 말풍선 반경(산 칸) · Stroke 절 없음 · 크기 줄(bubble-w·h·size-mode·끝 칸 bubble-ratio) = Design Layout 끝(CTGTB4 11#4~6 · 지디 261225 · 노드째) */
+    txt('.speech-bubble-block', { exc: { stroke: { skip: ['*'] }, layout: { ...txtExc().layout, place: [{ after: 'clip-content', nodes: ['[data-own="special:Bubble"]:has(#bubble-w-number)'], any: true }] } } }),
     /* 13 곡선 글 — Layout 절 없음(⑥) · 꾸밈·줄간격 = liner-transform 이 흐림 · 크기 = 산 칸 lnr-fontsize(txt 크기 칸은 라이너면 꺼짐 · typography_v1.13) */
     txt('.liner-block', { sec: { typography: { ...txtSec().typography, 'weight-size:0-1': 'lnr-fontsize' } }, exc: { layout: { skip: ['*'] }, typography: { keepOld: ['line-height', 'weight-size'] }   /* 라이너 = liner-transform 이 그린 뒤 이 줄에 자간 칸을 꽂고 제 흐림·까닭을 담 → 옛 몸 그대로(대성 261223 · D3 겹침) */ } }),
     /* 10 아이콘 텍스트 — Gap = Layout gap 줄(판정 3 (가) 반영 중 · 시험 전) · 방향 = rest · Stroke 절 없음 */

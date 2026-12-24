@@ -143,9 +143,9 @@ function applyDoc(K, secs, fam, st, block, panel) {
   body.replaceChildren(std);
   if (rest.firstChild) body.appendChild(rest);
   /* place = 다리가 정한 rest 덩어리를 표준 줄(rid) 뒤로(지디 261224 «순서 = 8910 그대로» · 29·37·55 피커·비율) — 노드째(id·배선 그대로) · 줄·노드 없으면 rest 그대로 */
-  for (const { after, nodes = [] } of [].concat(ent?.exc?.[K]?.place || [])) {
+  for (const { after, nodes = [], any = false } of [].concat(ent?.exc?.[K]?.place || [])) {   /* any = 패널 전체에서도 찾음(v2.1 B · 11 말풍선 크기 줄 = special:Bubble → Design Layout 끝 · CTGTB4 11#4~6) */
     let at = std.querySelector(`[data-rid="${CSS.escape(after)}"]`);
-    for (const v of nodes) { const q = v.replaceAll('{p}', P), r = at && rest.querySelector(q), n = r || (at && std.querySelector(q)); if (!n) continue; let t = n; while (r && t.parentElement && t.parentElement !== rest) t = t.parentElement; at.after(t); at = t; }   /* 표준 줄([data-rid])도 차례에 끼움(8910 그리드 Padding 끝) */
+    for (const v of nodes) { const q = v.replaceAll('{p}', P), r = at && rest.querySelector(q), n = r || (at && (std.querySelector(q) || (any && panel.querySelector(q)))); if (!n) continue; let t = n; while (r && t.parentElement && t.parentElement !== rest) t = t.parentElement; at.after(t); at = t; }   /* 표준 줄([data-rid])도 차례에 끼움(8910 그리드 Padding 끝) */
   }
   /* 합친 절(size·padding → layout 등) = 표준엔 없는 절(8910 · 판정 6) — 빈 머리 껍데기를 패널 몸에 안 남기고 숨은 보관함으로(노드·hidden·data-std-merged 그대로 · 게이트 «빈 머리 절» P4·P15·P16·V7) */
   if (merged.length) main.dataset.stdHas = merged.map((s) => s.dataset.sec).join(' ');   /* 보관함으로 간 절 키 — expandPanelSection(키)가 주 절(묶음)을 찾게(fold-expand-366 E2) */
