@@ -40,7 +40,7 @@ const txtExc = (o = {}) => ({
     'dimensions:0-1': '글 높이 = 내용(Hug) — 높이는 저절로 정해져요',
     'dimensions:end': `글 블럭 끝 칸 = Hug(앱 칸은 그대로 · 📌 높이 고정 없음) · ${WAIT}`,
     'exclude-padding:0-0': NA, 'clip-content:0-0': NA, 'gap:0-0': NOGAP, 'gap:0-1': NOGAP,
-  }, comp: ['ratio'] },
+  } },
   ...o,
 });
 
@@ -60,7 +60,7 @@ export default {
     /* 13 곡선 글 — Layout 절 없음(⑥) · 꾸밈·줄간격 = liner-transform 이 흐림 · 크기 = 산 칸 lnr-fontsize(txt 크기 칸은 라이너면 꺼짐 · typography_v1.13) */
     txt('.liner-block', { sec: { typography: { ...txtSec().typography, 'weight-size:0-1': 'lnr-fontsize' } }, exc: { layout: { skip: ['*'] }, typography: { keepOld: ['line-height', 'weight-size'] }   /* 라이너 = liner-transform 이 그린 뒤 이 줄에 자간 칸을 꽂고 제 흐림·까닭을 담 → 옛 몸 그대로(대성 261223 · D3 겹침) */ } }),
     /* 10 아이콘 텍스트 — Gap = Layout gap 줄(판정 3 (가) 반영 중 · 시험 전) · 방향 = rest · Stroke 절 없음 */
-    { sel: '.icon-text-block', p: 'txt', sec: txtSec({ layout: { ...txtSec().layout, 'gap:0-0': 'itb-gap-number' } }), exc: txtExc({ layout: { dim: { ...(({ 'gap:0-0': _g, ...d }) => d)(txtExc().layout.dim), 'gap:0-1': ONEGAP }, comp: ['ratio'] }, stroke: { skip: ['*'] } }) },
+    { sel: '.icon-text-block', p: 'txt', sec: txtSec({ layout: { ...txtSec().layout, 'gap:0-0': 'itb-gap-number' } }), exc: txtExc({ layout: { dim: { ...(({ 'gap:0-0': _g, ...d }) => d)(txtExc().layout.dim), 'gap:0-1': ONEGAP } }, stroke: { skip: ['*'] } }) },
     /* 09 태그 묶음 — 접두어 lg · 회전 없음(⑩) · 글꼴·줄간격·정렬 = 키 없음 흐림 · 효과 몸 0(⑥) · Fill = 라벨 색 줄(글자 = lg-item-color 고른 태그만 · 바탕 = lg-fill 전부 / lg-item-bg 고른 태그) */
     {
       sel: '.label-group-block', p: 'lg',
