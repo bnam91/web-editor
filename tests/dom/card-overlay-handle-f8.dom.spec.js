@@ -7,6 +7,7 @@
  *   O2 ② 끌기 → 모든 카드 같이 높이 바뀜 · 라벨은 그림 위 겹친 채(겹침 위치·카드 배경 그림 그대로)
  *   O3 ③ 위로 끝까지 끌어도 라벨 다 보임(라벨 상자 ⊆ 카드) — 바닥 높이 실측 로그
  *   O4 ④ ⌘Z 한 번 = 끌기 앞 높이 · O5 ⑤ 저장 → 다시 열기 같은 높이 · O6 ⑥ PNG 찍기 사본·HTML 내보내기 같은 높이
+ *   O8 덧(시험 먼저 규칙 · 짓는 쪽 곁 흠) 고른 겹침 카드의 빈 그림 칸 클릭 = 콘솔 오류 0(pageerror · Maximum call stack 0)
  *   O7 ⑦ 끈 뒤 Ratio 칸 = 지금 꼴(1:1 아님) · 1:1 다시 고르면 먹음 · S1 ⑧ [지킴] 분리 모드 줄 끌기 그대로
  *   ⛔고정 대기 0 · 고름 = 진짜 클릭(첫 = 호스트 · 두 번 = 카드 안)
  */
@@ -173,4 +174,19 @@ test('S1 [지킴] ⑧ 분리 모드 줄 끌기 그대로 — 그림 줄 늘면 �
   expect({ grew: c1[0].medH - c0[0].medH >= 20, sameMed: Math.abs(c1[0].medH - c1[1].medH) <= 1, sameH: Math.abs(c1[0].h - c1[1].h) <= 1, pct: k1.pct !== k0.pct },
     `★분리 줄 끌기 — 그림 ${c0.map((x) => x.medH)} → ${c1.map((x) => x.medH)} · 카드 ${c1.map((x) => x.h)} · pct ${k0.pct} → ${k1.pct}`).toEqual({ grew: true, sameMed: true, sameH: true, pct: true });
   expect(s.errs).toEqual([]);
+});
+
+test('O8 카드 오버레이 손잡이 덧 — 고른 겹침 카드의 빈 그림 칸 클릭 = 콘솔 오류 0(Maximum call stack 0)', async ({ page }) => {
+  const pe = []; page.on('pageerror', (e) => pe.push(String(e && e.message || e)));
+  page.on('console', (m) => { if (m.type() === 'error') pe.push('console: ' + m.text()); });
+  const s = await scene(page, 'overlay');
+  const c = await enterCard(page, s.id);
+  expect(await page.evaluate((cid) => { const k = document.getElementById(cid); return k.classList.contains('selected') || k.classList.contains('fg-cell-selected') || !!k.querySelector('.selected'); }, c.id), '[전제] 두 번 누름 = 그 카드 고름').toBe(true);
+  const k = (await cards(page, s.id))[0];
+  expect(k.bg, '[전제] 빈 그림 = 카드 배경 자리표시(겹침)').toBe(true);
+  const y = k.lab ? (k.top + k.lab.top) / 2 : k.top + 40;   // 라벨 위 = 빈 그림 칸
+  await page.mouse.click((k.l + k.r) / 2, y); await f2(page);
+  await page.mouse.click((k.l + k.r) / 2, y); await f2(page);
+  expect(pe.filter((x) => /Maximum call stack/i.test(x)), '★Maximum call stack 0').toEqual([]);
+  expect([...pe, ...s.errs], '★빈 그림 칸 클릭 = 콘솔 오류 0').toEqual([]);
 });
