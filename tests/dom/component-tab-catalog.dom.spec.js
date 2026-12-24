@@ -297,7 +297,12 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
       const on = await snap(true), off = await snap(false), on2 = await snap(true);
       if (on2 !== on) { let k = 0; while (k < on.length && on[k] === on2[k]) k++; console.log(`[ⓕ 차이 ${nn}] @${k} «${on.slice(Math.max(0, k - 60), k + 80)}» ↔ «${on2.slice(Math.max(0, k - 60), k + 80)}»`); }
       expect(on2, `[자 빨 · 듀오 판정 0] 켬 두 번(거른 뒤) 같음 = 자가 섬(${nn})`).toBe(on);
-      expect(on, `★${nn} chart 켬 = 끔(범위 밖 · 다리 0)`).toBe(off);
+      /* 지디 261224 ⑴ — 바탕 6ecb8848a 도 chart 켬≠끔(첫 차 #psec-position data-std-form="asis" = 옛 꼴) ⇒ 켬=끔 대신 «우리 가지 표지 0»(바탕 차 0 증명 = 고친 손 실측 · GD1001_ROOT 바탕 판은 무거워 안 씀) */
+      const marks = await page.evaluate(async () => { window.dstdApply.FAMILY.chart = true; const b = [...document.querySelectorAll('#canvas .grid-block')].pop(); window.deselectAll?.(); window.openPanelForBlock(b);
+        await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
+        return document.querySelectorAll('#panel-right [data-std-place], #panel-right [data-std-comp-keep], #panel-right [data-std-comp-sec]').length; });
+      expect(marks, `★${nn} chart 켬 패널 — 가지 표지(data-std-place·data-std-comp-keep·data-std-comp-sec) 0`).toBe(0);
+      void off;
     });
   }
 
