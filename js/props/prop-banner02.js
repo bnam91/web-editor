@@ -56,7 +56,7 @@ function _bn2RefreshHint(block) {
   const iX = parseInt(block.dataset.imgX) || 0;
   const iW = parseInt(block.dataset.imgW) || 0;
   if (over && over.overflow) {
-    out.textContent = `Content overflows (needs ${over.need}px)`;
+    out.textContent = `Overflows by ${over.need - over.cur}px`;   // 지디 판 — 한 줄 꼴(Fit 단추 자리 그대로)
     row.style.display = '';
     let b = row.querySelector('#bn2-fit-h');
     if (!b) {
