@@ -32,18 +32,17 @@ const ST = {
 
 const KID = "window.addGridChild(b,'body')";
 /* 그림 자식(1×1 칸 줄) 넣고 그 줄 주소로 패널 엶 — img-clip 은 줄 고름 때만 그려짐(prop-grid.js _grdImageClipSectionHtml) */
-const IMGKID = "window.addGridChild(b,'image');window.__addr=null;const m=window.getGridModel(b);for(let r=0;r<m.cells.length&&!window.__addr;r++)for(let c=0;c<m.cells[r].length&&!window.__addr;c++){const L=m.cells[r][c].lines||[];const li=L.findIndex((x)=>x&&x.type==='image');if(li>=0)window.__addr={r,c,li};}";
+const IMGKID = "window.addGridChild(b,'image');window.__addr=null;const m=window.getGridModel(b);for(let r=0;r<m.cells.length&&!window.__addr;r++)for(let c=0;c<m.cells[r].length&&!window.__addr;c++){const L=m.cells[r][c].lines||[];const li=L.findIndex((x)=>x&&x.type==='image');if(li>=0)window.__addr={r,c,li};}if(window.__addr)window.updateGridBlock(b.id,{patchCell:{r:window.__addr.r,c:window.__addr.c,lineIndex:window.__addr.li,imgSrc:PNG}});";
 /* ⓐ 옮길 몫(셋째 바퀴 29 줄 · 줄마다 첫 id · 82 = ng 와 같은 패널이라 ng 로) */
 const MOVE = [
   ['17', 'asset-fill-kind'], ['18', 'asset-fill-kind'], ['18', 'asset-img-sw'], ['14', 'asset-fill-kind'], ['15', 'asset-fill-kind'],
   ['15', 'asset-img-fill'], ['16', 'asset-fill-kind'], ['16', 'asset-img-fill'],
   ['70', 'sec-pin-hidden-row'], ['71', 'sec-pin-hidden-row'], ['74', 'sec-pin-off-btn'],
   ['43', 'cmp-imgbg-color'],
-  ['37', 'grd-flatten-cols'],
   /* 짓기 손 셀렉터 목록(261224 · 기존 id) — 라벨 단언 짝을 id 로도 */
-  ['29', 'grd-child-gap-number', KID], ['37', 'grd-child-gap-number', KID], ['55', 'grd-child-gap-number', KID],
-  ['55', 'grd-flatten-cols', KID], ['55', 'grd-nest-valign-group', KID],
-  ['29', 'grd-img-clip-toggle', IMGKID], ['37', 'grd-img-clip-toggle', IMGKID], ['55', 'grd-img-clip-toggle', IMGKID],
+  /* 현빈 18961 범위 밖 — 37·55 단언 걷음(지디 허락 · 이번만) */
+  ['29', 'grd-child-gap-number', KID],
+  ['29', 'grd-img-clip-toggle', IMGKID],
   ['69m', 'vb-g0-hex'], ['22', 'shape-fx-redact'], ['25', 'shape-fx-redact'],
   ['18', 'asset-img-alpha'], ['15', 'asset-img-fill-color-chips'], ['16', 'asset-img-fill-color-chips'],
   ['46', 'rdl-dotcolor', "b.dataset.marker='dot'"], ['46', 'rdl-center-color'],
@@ -62,10 +61,8 @@ const LABEL = [
   ['25', 'effects 가림막', /가림막|블러로 가리기|Redact|Blur cover|Obscure/i], ['22', 'effects 가림막', /가림막|블러로 가리기|Redact|Blur cover|Obscure/i],
   ['69m', 'fill 색 무리별', /색 ?2|Color 2|색 무리/i],
   ['29', 'layout 자식 간격', /자식 간격|Child gap|블럭 간격/i], ['29', 'appearance 그림 자르기', /그림 자르기|Image clip|Clip/i],
-  ['37', 'layout 자식 간격', /자식 간격|Child gap|블럭 간격/i], ['37', 'appearance 그림 자르기', /그림 자르기|Image clip|Clip/i],
   ['47', 'typography 줄 라벨', /줄 라벨|Row label|Line label/i],
-  ['55', 'Flatten row', /Flatten row|Flatten columns|열 묶음|평평/i], ['55', 'Child gap', /Child gap|자식 간격|블럭 간격/i],
-  ['55', 'Nested column v-align', /Nested column|중첩 열/i], ['55', 'Image clip of hit line', /Image clip|그림 자르기/i],
+  /* 현빈 18961 범위 밖 — 37·55 단언 걷음(지디 허락 · 이번만) */
   ['32', 'fill 격자 색', /격자 ?선? ?색|Grid color/i], ['32', 'fill 모양 칠', /모양 칠|Shape fill|도형 채움|트랙 색/i],
 ];
 /* ⓓ 조건부 31 — 2단계 실측에서 판에 선 칸만(조건 못 세움 7 = 09 모양 변수 · 43 가림 · 71 sec-bg-size · 28·ng·39 ss-bg-img · 55 칸 면별 · 코드 걷힘 3 = txt/icn-rot-slide 는 뺌) */
@@ -165,7 +162,7 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
     }
   });
   /* ① 그리드 피커 = Design Layout 그대로(지디 판 · 8910) — 옮길 몫 아님 */
-  for (const nn of ['29', '37', '55']) {
+  for (const nn of ['29']) {   /* 현빈 18961 범위 밖 — 37·55 단언 걷음(지디 허락 · 이번만) */
     test(`ⓐ′ ${nn} #grd-grid-picker — Design 에 있음(옮기지 않음)`, async ({ page }) => {
       await boot(page, true);
       const r = await openAndLocate(page, nn, '', ['[id^="grd-grid-picker"]']);
@@ -185,8 +182,8 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
 
   /* ⓒ 끝 칸 — 기준 = 절 오른끝 − 8(안쪽) · 끝 칸 폭 = --ui-opt-col-w */
   const ENDCOL = [
-    ['10', 'btn', '#itb-icon-pick-btn'], ['11', 'btn', '#bubble-ratio'], ['37', 'btn', '#grd-rowh-toggle'], ['30', 'btn', '#tbl-grid-fold'],
-    ['42', 'empty', 'SLIDE'], ['29', 'empty', 'Ratio'], ['37', 'empty', 'Ratio'], ['55', 'empty', 'Ratio'],
+    ['10', 'btn', '#itb-icon-pick-btn'], ['11', 'btn', '#bubble-ratio'], ['30', 'btn', '#tbl-grid-fold'],
+    ['42', 'empty', 'SLIDE'], ['29', 'empty', 'Ratio'],   /* 현빈 18961 범위 밖 — 37·55 단언 걷음(지디 허락 · 이번만) */
   ];
   for (const [nn, kind, sel] of ENDCOL) {
     test(`ⓒ ${nn} ${sel} — 끝 칸 ${kind === 'btn' ? '단추 하나' : '비움(36px 틈)'}`, async ({ page }) => {
@@ -220,7 +217,7 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
   }
 
   /* 29·37·55 Design Layout 줄 차례 = 8910 live(srv 헤드리스 node 단발 · v11.7 · 261224 읽음): 너비 › 비율 › 열 간격(37 = › 행 간격) › 가로 정렬 › 세로 정렬 › Padding(위아래 › 좌우 패딩 제외) */
-  for (const nn of ['29', '37', '55']) {
+  for (const nn of ['29']) {   /* 현빈 18961 범위 밖 — 37·55 단언 걷음(지디 허락 · 이번만) */
     test(`ⓒ′ ${nn} Design Layout 줄 차례 = 8910(너비 › 비율 › 간격 › 정렬 › Padding)`, async ({ page }) => {
       await boot(page, true);
       const r = await openAndLocate(page, nn, '', []);
@@ -235,6 +232,25 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
       const iR = vis.findIndex((x) => /:(비율|Ratio)\b/i.test(x)), iG = vis.findIndex((x) => /gap|간격/i.test(x)), iP = vis.findIndex((x) => /^padding:|cellpady|use-padx|위아래|패딩 제외/i.test(x));
       expect([iR, iG, iP].every((i) => i >= 0), `★${nn} 비율·간격·Padding 줄 다 있음 ${[iR, iG, iP]} · ${vis.join('›')}`).toBe(true);
       expect(iR < iG && iG < iP, `★${nn} 8910 차례 = 비율 › 간격 › Padding · ${vis.join('›')}`).toBe(true);
+    });
+  }
+
+  /* 현빈 18961 — 37·55 = 범위 밖 · 다리 없음 ⇒ chart 깃발 켬/끔 패널 innerHTML 같아야(다른 깃발은 다 켬) */
+  for (const nn of ['37', '55']) {
+    test(`ⓕ ${nn} 범위 밖 — chart 켬 판 패널 innerHTML = 끔 판(Design·Component 둘 다)`, async ({ page }) => {
+      await boot(page, true);
+      const r = await openAndLocate(page, nn, '', []);
+      expect(r.err, '상태 세움').toBeUndefined();
+      const snap = (chart) => page.evaluate(async (chart) => {
+        window.dstdApply.FAMILY.chart = chart;
+        const b = document.querySelector('#canvas .grid-block.selected') || [...document.querySelectorAll('#canvas .grid-block')].pop();
+        window.deselectAll?.(); window.openPanelForBlock(b);
+        await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
+        return document.querySelector('#panel-right .panel-body').innerHTML;
+      }, chart);
+      const on = await snap(true), off = await snap(false), on2 = await snap(true);
+      expect(on2, `[전제] 켬 두 번 같음(${nn})`).toBe(on);
+      expect(on, `★${nn} chart 켬 = 끔(범위 밖 · 다리 0)`).toBe(off);
     });
   }
 
