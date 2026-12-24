@@ -9,6 +9,12 @@
  * 라벨 짝은 글만 본다 — 짓기 손이 id 를 달면 id 단언 커밋을 덧(라벨 단언은 그대로). 줄 순서 단언은 id 받은 뒤. */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+/* ⓕ37 바탕 픽스처 = 바탕 6ecb8848a(GD1001_ROOT 판 · CT37_WRITE=1 로 한 번 찍음) chart 켬 37 패널 · 같은 거름 · md5 박음(파일 바뀜도 잡음) */
+const CT37_FIX = path.join(__dirname, 'fixtures', 'ct-37-base-6ecb8848a.html');
+const CT37_MD5 = '9150b41b22f6b79f828f73075f3fb24d';
 
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 const SVG2 = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='12' height='24' fill='#ff0000'/><rect x='12' width='12' height='24' fill='#0000ff'/></svg>";
@@ -112,7 +118,7 @@ async function openAndLocate(page, nn, cond, sels, labels = []) {
     window.deselectAll?.();
     const before = new Set(document.querySelectorAll('.' + cls));
     let b = null;
-    if (add === 'NG') { let step = 'addSection'; try { window.addSection(); step = 'find sec'; const sc0 = [...document.querySelectorAll('.section-block')].pop(); if (!sc0) return { err: 'ng 섹션 없음' }; step = 'selectSection'; window.selectSection(sc0); } catch (er) { return { err: 'ng ' + step + ' 던짐: ' + String(er.stack).split('\n').slice(0, 3).join(' | ') }; } const sc = [...document.querySelectorAll('.section-block')].pop(); const g0 = new Set(document.querySelectorAll('.frame-block[data-layout="grid"]')); sc.classList.add('selected'); let ng0 = null; try { ng0 = window.addFrameGrid(); } catch (er) { return { err: 'ng addFrameGrid 던짐: ' + String(er.stack).split('\n').slice(0, 3).join(' | ') }; } b = ng0 || [...document.querySelectorAll('.frame-block[data-layout="grid"]')].find((e) => !g0.has(e)) || null; if (!b) return { err: 'ng 없음(addFrameGrid 반환·DOM 둘 다 0)' }; }
+    if (add === 'NG') { let step = 'addSection'; try { window.addSection(); step = 'find sec'; const sc0 = [...document.querySelectorAll('.section-block')].pop(); if (!sc0) return { err: 'ng 섹션 없음' }; step = 'selectSection'; window.selectSection(sc0); } catch (er) { return { err: 'ng ' + step + ' 던짐: ' + String(er.stack).split('\n').slice(0, 3).join(' | ') }; } const sc = [...document.querySelectorAll('.section-block')].pop(); const g0 = new Set(document.querySelectorAll('.frame-block[data-layout="grid"]')); sc.classList.add('selected'); let ng0 = null; try { ng0 = window.addFrameGrid(); } catch (er) { return { err: 'ng addFrameGrid 던짐: ' + String(er.stack).split('\n').slice(0, 3).join(' | ') }; } b = (ng0 instanceof Element ? ng0 : null) || [...document.querySelectorAll('.frame-block[data-layout="grid"]')].find((e) => !g0.has(e)) || null; if (!b) return { err: 'ng 없음(addFrameGrid 반환·DOM 둘 다 0)' }; }
     else if (add === 'SEC') window.addSection(); else if (add === 'YT') window.addYoutubeThumbSection(); else { window.addSection(); (0, eval)(add); }
     for (let k = 0; k < 200 && !b; k++) { b = [...document.querySelectorAll('.' + cls)].filter((e) => !before.has(e)).pop(); if (!b) await new Promise((r) => setTimeout(r, 50)); }
     if (!b) return { err: 'no block ' + cls };
@@ -284,7 +290,7 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
 
   /* 현빈 18961 — 37·55 = 범위 밖 · 다리 없음 ⇒ chart 깃발 켬/끔 패널 innerHTML 같아야(다른 깃발은 다 켬) */
   for (const nn of ['37']) {   /* 현빈 18966 — ⓕ = 인포 37 만(55 는 29 와 같이 바뀜 · 옛 .duo-block 갈래 걷음) */
-    test(`ⓕ ${nn} 범위 밖 — chart 켬 판 패널 innerHTML = 끔 판(Design·Component 둘 다)`, async ({ page }) => {
+    test(`ⓕ ${nn} 범위 밖 — chart 켬 패널 DOM = 바탕 6ecb8848a 켬 DOM(휘발 거름) + 가지 표지 0`, async ({ page }) => {
       await boot(page, true);
       const r = await openAndLocate(page, nn, '', []);
       expect(r.err, '상태 세움').toBeUndefined();
@@ -294,12 +300,18 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
         window.deselectAll?.(); window.openPanelForBlock(b);
         await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
         /* 거름: 매번 달라지는 것 — 조립 id asm-pNN(그릴 때마다 셈) · 5자리 넘는 숫자(만든 id·시각) · data-*(seed|time|ts|nonce|uid|rand) 값 */
-        return document.querySelector('#panel-right .panel-body').innerHTML.replace(/asm-p\d+/g, 'asm-p#').replace(/\d{5,}/g, '#').replace(/ data-[a-z-]*(seed|time|ts|nonce|uid|rand)[a-z-]*="[^"]*"/g, '');
+        /* 지디 판 거름 덧: (grd|sec|row|blk)_… id · data-copy-id 값 */
+        return document.querySelector('#panel-right .panel-body').innerHTML.replace(/asm-p\d+/g, 'asm-p#').replace(/\b(grd|sec|row|blk)_[A-Za-z0-9_-]+/g, '$1_#').replace(/ data-copy-id="[^"]*"/g, '').replace(/\d{5,}/g, '#').replace(/ data-[a-z-]*(seed|time|ts|nonce|uid|rand)[a-z-]*="[^"]*"/g, '');
       }, chart);
       const on = await snap(true), off = await snap(false), on2 = await snap(true);
       if (on2 !== on) { let k = 0; while (k < on.length && on[k] === on2[k]) k++; console.log(`[ⓕ 차이 ${nn}] @${k} «${on.slice(Math.max(0, k - 60), k + 80)}» ↔ «${on2.slice(Math.max(0, k - 60), k + 80)}»`); }
       expect(on2, `[자 빨 · 듀오 판정 0] 켬 두 번(거른 뒤) 같음 = 자가 섬(${nn})`).toBe(on);
-      /* 지디 261224 ⑴ — 바탕 6ecb8848a 도 chart 켬≠끔(첫 차 #psec-position data-std-form="asis" = 옛 꼴) ⇒ 켬=끔 대신 «우리 가지 표지 0»(바탕 차 0 증명 = 고친 손 실측 · GD1001_ROOT 바탕 판은 무거워 안 씀) */
+      if (process.env.CT37_WRITE) { fs.writeFileSync(CT37_FIX, on); console.log('[ⓕ 픽스처 씀] md5 ' + crypto.createHash('md5').update(on).digest('hex') + ' · ROOT ' + (process.env.GD1001_ROOT || '머리')); return; }
+      const base = fs.readFileSync(CT37_FIX, 'utf8');
+      expect(crypto.createHash('md5').update(base).digest('hex'), '[픽스처] md5 박은 값과 같음').toBe(CT37_MD5);
+      if (on !== base) { let k = 0; while (k < on.length && on[k] === base[k]) k++; console.log(`[ⓕ 바탕 차이] @${k} «${on.slice(Math.max(0, k - 60), k + 80)}» ↔ «${base.slice(Math.max(0, k - 60), k + 80)}»`); }
+      expect(on, `★${nn} chart 켬 DOM = 바탕 6ecb8848a 켬 DOM(거른 뒤)`).toBe(base);
+      /* 덧 단언 — 우리 가지 표지 0(지디 261224 ⑴ · 주 단언은 위 바탕 DOM 같음) */
       const marks = await page.evaluate(async () => { window.dstdApply.FAMILY.chart = true; const b = [...document.querySelectorAll('#canvas .grid-block')].pop(); window.deselectAll?.(); window.openPanelForBlock(b);
         await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
         return document.querySelectorAll('#panel-right [data-std-place], #panel-right [data-std-comp-keep], #panel-right [data-std-comp-sec]').length; });
