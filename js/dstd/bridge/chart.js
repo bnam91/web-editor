@@ -44,7 +44,7 @@ const gridComp = {
     'grd-img-pick-btn:0-0': '{p}-img-pick-btn', 'grd-img-width-pct:0-0': '{p}-img-width-pct', 'grd-img-height:0-0': '{p}-img-height', 'grd-img-radius:0-0': '{p}-img-radius',
   },
   'special:Grid': {
-    'grd-col-ratio:0-0': ['{p}-col-ratio', '{p}-col-ratio-reset'], 'grd-flatten-cols:0-0': '{p}-flatten-cols', 'grd-kid-add-kind:0-0': '{p}-kid-add-kind',
+    'grd-col-ratio:0-0': ['{p}-col-ratio', '{p}-col-ratio-reset'], 'grd-flatten-cols:0-0': '{p}-flatten-cols', 'grd-kid-add-kind': '{p}-kid-add-kind',
     'grd-outline-on:end': '.prop-chain-btn:has(> #{p}-outline-on)', 'grd-outline-group:0-0': '{p}-outline-group', 'grd-outline-stroke': '{p}-outline-stroke-width',
     'grd-rule-on:end': '.prop-chain-btn:has(> #{p}-rule-on)', 'grd-colrule-all:0-0': '.prop-row:has(> #{p}-colrule-all)', 'grd-rowrule-all:0-0': '.prop-row:has(> #{p}-rowrule-all)',
     'grd-colrule-w:0-0': '{p}-colrule-w', 'grd-rowrule-w:0-0': '{p}-rowrule-w', 'grd-colrule-inset:0-0': '{p}-colrule-inset', 'grd-rowrule-inset:0-0': '{p}-rowrule-inset',
@@ -62,11 +62,11 @@ const gridCompExc = {
     notes: ['CTGTB4 component_v2.6-target 29#1~19 · 가로 정렬 grd-halign-group = Component Content(문서 줄 없음 → place · catfix ①-덧)'],
   },
   'special:Grid': {
-    dimIfMissing: { 'grd-flatten-cols:0-0': '행이 하나면 접을 게 없어요', 'grd-kid-add-kind:0-0': '블럭을 고를 때만 있어요', 'grd-outline-group:0-0': '바깥 선을 켜면 있어요', 'grd-outline-stroke': '바깥 선을 켜면 있어요',
+    dimIfMissing: { 'grd-flatten-cols:0-0': '행이 하나면 접을 게 없어요', 'grd-kid-add-kind': '블럭을 고를 때만 있어요', 'grd-outline-group:0-0': '바깥 선을 켜면 있어요', 'grd-outline-stroke': '바깥 선을 켜면 있어요',
       'grd-colrule-all:0-0': '칸 사이 줄을 켜면 있어요', 'grd-rowrule-all:0-0': '칸 사이 줄을 켜면 있어요', 'grd-colrule-w:0-0': '칸 사이 줄을 켜면 있어요', 'grd-rowrule-w:0-0': '칸 사이 줄을 켜면 있어요', 'grd-colrule-inset:0-0': '칸 사이 줄을 켜면 있어요', 'grd-rowrule-inset:0-0': '칸 사이 줄을 켜면 있어요',
       'grd-col:0-0': '칸 사이 줄을 켜면 있어요', 'grd-colrule-color:0-0': '칸 사이 줄을 켜면 있어요', 'grd-rowrule-color:0-0': '칸 사이 줄을 켜면 있어요' },
     place: [{ after: 'grd-flatten-cols', nodes: ['#{p}-rowh-toggle'] }],
-    drop: ['{p}-kids-section', '.prop-section:has(> #{p}-rule-body)'],
+    drop: ['.prop-section:has(> #{p}-rule-body)'],
     notes: ['CTGTB4 component_v2.6-target 29#20~35 · 차례 Ratio › Flatten › 행 높이 › … › 블럭 넣기(블럭 넣기 끝 = catfix 차례) · 행 높이 grd-rowh-toggle = 문서 줄 없음 → place'],
   },
 };
