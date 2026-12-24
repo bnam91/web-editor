@@ -13,6 +13,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { rpTab } = require('./_comp-tab.js');
 require('./_ng-admin.js');
 const f2 = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
@@ -156,6 +157,7 @@ test('O7 카드 오버레이 손잡이 ⑦ 끈 뒤 Ratio 칸 = 지금 꼴(1:1 �
   await page.mouse.click((c.l + c.r) / 2, c.top + 24); await f2(page);
   const sel = '#panel-right select[data-cdl="img:ratio"]';
   await page.waitForSelector(sel, { state: 'attached', timeout: 5000 });
+  await rpTab(page, 'component'); await f2(page);   // 자 고침(986c14993 판 O7 selectOption «not visible»): Card 절 = Component 탭(f4 _cardlist.js:101 과 같은 손) · 기대 손 0
   const shown = await page.evaluate((s) => { const e = document.querySelector(s); return e.options[e.selectedIndex]?.textContent.trim() ?? null; }, sel);
   expect(!!shown && shown !== '1:1', `★끈 뒤 Ratio 칸 = 지금 꼴(1:1 아님) — 보임 «${shown}»`).toBe(true);
   await page.selectOption(sel, '1:1'); await f2(page);
