@@ -5678,7 +5678,7 @@ function toggleFpDropdown(id) {
    공개 범위일 뿐 접근통제 아님 — 저장본의 쿠폰은 누구나 열고 고친다(입구만 가린다) · 무료 이미지는 openFreeImageModal 첫 줄도 같은 판정으로 막는다. */
 /* 13579 풂(현빈 · 지디 261219) — 툴바 «그리드(새)» = 누구나(입구 술어 frameGridEntryOk · 관리자 판정 0) · index.html 의 display:none 은 이 문이 엶 */
 if (typeof window !== 'undefined') {
-  const _ngGate = () => { const it = document.getElementById('fp-newgrid-btn'); if (it) it.style.display = (window.frameGridEntryOk?.() ?? true) ? '' : 'none'; };   // frame-grid.js 가 아직 안 올라왔으면 = 입구 술어 몸(늘 참)
+  const _ngGate = () => { const on = (window.frameGridEntryOk?.() ?? true); ['fp-newgrid-btn', 'fp-add-newgrid'].forEach((id) => { const it = document.getElementById(id); if (it) it.style.display = on ? '' : 'none'; }); };   // 0.9.16 B 77 — 넣기(Component) 메뉴 «Grid» 줄도 같은 문   // frame-grid.js 가 아직 안 올라왔으면 = 입구 술어 몸(늘 참)
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _ngGate); else _ngGate();
 }
 /* 0916(현빈 · 지디 261222) — 옛 그리드 «새로 넣기» 툴바 단추 = 관리자만(쿠폰 입구와 같은 문) · 있는 옛 그리드 열기·고치기·저장은 누구나 그대로.
