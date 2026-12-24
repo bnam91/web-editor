@@ -94,9 +94,15 @@ export function cardListRowDrag(g, i, want) {   // want = 끈 줄의 바닥 전 
   let a1 = Math.max(aMin, dragged);
   if (ov) {
     /* 겹침(지디 판) = 끈 만큼 카드가 따라 늚 · 라벨 줄 = 그대로(그림 위 겹친 채 · 카드 배경 그대로) · 라벨 줄을 끌면 그 줄만(라벨 다 보임 = 최소) */
-    const box = (l) => l.querySelector(':scope > [data-card-role="label-box"]')?.offsetHeight || 0;
-    a1 = Math.max(aMin, +med.dataset.gr === i ? rowPx(med) : g._rdH0.A);
-    H = a1 + labs.reduce((n, l) => n + Math.max(rowPx(l), box(l)), 0);
+    const box = (l) => l.querySelector(':scope > [data-card-role="label-box"]')?.offsetHeight || 0, boxSum = labs.reduce((n, l) => n + box(l), 0);
+    if (+med.dataset.gr === i) {   // 그림 줄 끌기: 카드 = 처음 높이 + 끈 만큼 · 그림 칸이 바닥에 닿은 뒤 = 라벨 줄이 내줌(라벨 상자 높이까지) — 시작 라벨 줄이 상자보다 커도 최소 = 라벨만
+      if (g._rdH0.L == null) g._rdH0.L = labs.reduce((n, l) => n + px(l), 0);
+      H = Math.max(aMin + boxSum, g._rdH0.H + (rowPx(med) - g._rdH0.A));
+      a1 = Math.max(aMin, H - g._rdH0.L);
+    } else {   // 라벨 줄 끌기(위 꼴): 그 줄만(라벨 다 보임 = 최소) · 카드 = 그림 + 라벨
+      a1 = Math.max(aMin, g._rdH0.A);
+      H = a1 + labs.reduce((n, l) => n + Math.max(rowPx(l), box(l)), 0);
+    }
   } else if (a1 > H - labMin) H = a1 + labMin;   // ① 분리 = 라벨 최소에 닿은 뒤만 카드가 늘어남
   host.dataset.cardHRatio = String(Math.round((H / w) * 1e6) / 1e6);
   host.dataset.cardImgPct = String(Math.min(IMG_PCT_MAX, Math.max(ov ? 0.1 : IMG_PCT_MIN, Math.round((a1 * 1000) / H) / 10)));
