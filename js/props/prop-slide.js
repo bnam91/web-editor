@@ -28,7 +28,7 @@ const _cellBgOn = (c) => !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(_cellBg(c));
 function _setCellBg(c, v) { c.style.backgroundImage = ''; c.style.backgroundColor = v; c.dataset.bg = v; syncFrameBgVars(c); window.__gdTextTone?.syncFrameTextTone?.(c); }   // FRAME-TEXT-AUTO-TONE ⓐ 칸 = 프레임
 function _cellRowsHTML(block, st, selCell) {
   const cells = slideCells(block), n = cells.length;
-  const rows = cells.map((c, i) => `<div class="prop-row prop-row--wide sld-cell-row${c === selCell ? ' active' : ''}" data-idx="${i}">
+  const rows = cells.map((c, i) => `<div class="prop-row${window.dstdApply?.FAMILY?.frame ? '' : ' prop-row--wide'} sld-cell-row${c === selCell ? ' active' : ''}" data-idx="${i}">
         <span class="prop-label">칸 ${i + 1}</span>
         <input type="number" class="prop-number sld-cw" min="20" max="100" step="1" value="${c.dataset.w ?? st.layout.cardW}" aria-label="칸 ${i + 1} ${slideAxis(st.fx) === 'y' ? '높이' : '폭'} %" title="이 칸 ${slideAxis(st.fx) === 'y' ? '높이' : '폭'}(%, 20~100)">${slideAxis(st.fx) === 'y' ? '' : `
         <input type="number" class="prop-number sld-ch" min="20" max="100" step="1" value="${c.dataset.h ?? 100}" aria-label="칸 ${i + 1} 높이 %" title="이 칸 높이(%, 20~100)">`}
@@ -38,7 +38,7 @@ function _cellRowsHTML(block, st, selCell) {
       </div>`).join('');
   const k = selCell ? cells.indexOf(selCell) : -1;
   return `${rows}
-      <div class="prop-row prop-row--wide"><button class="prop-btn" id="sld-add-cell" style="width:100%"${n >= SLIDE_MAX ? ' disabled' : ''}>+ 프레임 추가하기 (${n}/${SLIDE_MAX})</button></div>
+      <div class="prop-row${window.dstdApply?.FAMILY?.frame ? '' : ' prop-row--wide'}"><button class="prop-btn" id="sld-add-cell" style="width:100%"${n >= SLIDE_MAX ? ' disabled' : ''}>+ 프레임 추가하기 (${n}/${SLIDE_MAX})</button></div>
       ${k >= 0 ? _cellPartsHTML(selCell, k, st) : ''}`;
 }
 /* SLIDE-CELL-PANEL-PARITY-01(135)→02(142) — 고른 칸 부품(대조표 handoff/TABLE-slide-cell-vs-frame-panel-261119.md) · 142 부터 코너·배경색·투명도는 칸의 프레임 패널 몫. */
