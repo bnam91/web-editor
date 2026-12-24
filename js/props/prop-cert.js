@@ -44,7 +44,7 @@ export function showCertProperties(block) {
   const _crtIsFloat = !!(_crtPosEl && isFloat(_crtPosEl));
   /* ★표준 Layout(C2) — 옛 슬라이더 crt-sheetw/sheeth/gapx/gapy/jitter 걷음 → 블럭 슬롯·간격 슬롯(숫자 + 라벨 끌기) · 숫자 칸 id·범위·저장 키 무변
      ⚠️⑭ 자석 턱 141 은 슬라이더 끌기에만 있던 몫 — 슬라이더와 같이 빠짐(숫자 칸 직접 입력엔 원래 없음 · 탑 판정 청) */
-  const sheetHRow = layoutSlotNumberHTML({ id: 'crt-sheeth-number', label: '용지 높이', value: st.sheetH, min: CERT_SHEET_H.min, max: CERT_SHEET_H.max });
+  const sheetHRow = layoutSlotNumberHTML({ id: 'crt-sheeth-number', label: 'Paper height', value: st.sheetH, min: CERT_SHEET_H.min, max: CERT_SHEET_H.max });
   const calloutsRow = _checkRow('crt-callouts', 'Callouts', withCallouts, st.mode === 'grid' ? '용지마다 아래 제목·설명(+상태 칩)' : '용지마다 세로 지시선 + 제목·설명(+상태 칩)');
   /* ★rp-on-dev ⓐ(261118) — 우측 패널 틀(_panel-frame)로 이관. 옛 「Documents」 한 절을 소유대로 갈랐다(id·배선 무변):
        Kind = 모드·배치 · Content = 장 수·샘플넣기 · Position = X/Y(+머리 손잡이 플로팅 — asset·shape 선례) · Size = 용지 크기·높이(스택)
@@ -67,18 +67,18 @@ export function showCertProperties(block) {
       ${_checkRow('crt-samples', 'Presets', block.dataset.samples === 'on', '빈 칸에 샘플 문서를 보여 줌(넣은 그림은 안 덮음 · 저장·내보내기엔 안 들어감)')}`),
       sec('position', positionSectionHTML({ prefix: 'crt', flowAlign6: compTabInScope(block), posEl: _crtPosEl }), { headTools: positionHeadToolsHTML({ prefix: 'crt', ialId: 'crt-float-toggle', ialOn: _crtIsFloat, rotCan: false }) }),   // 표준 Position — 회전 없음(슬라이드 disabled) · id·배선 무변
       sec('size', isGrid ? '' : `
-      ${layoutSlotNumberHTML({ id: 'crt-sheetw-number', label: '용지 크기', value: Math.round(st.sheetW * 100), min: 20, max: 45 })}
+      ${layoutSlotNumberHTML({ id: 'crt-sheetw-number', label: 'Paper size', value: Math.round(st.sheetW * 100), min: 20, max: 45 })}
       ${sheetHRow}`),
       sec('layout', isGrid ? `   <!-- ★C8 A(현빈 13108 L4) — 차례 = Gap → 특수(용지 높이) → 특수2(겹침 순서 맨 끝) · id·키 무변 -->
       ${layoutGapSlotHTML({ xId: 'crt-gapx-number', yId: 'crt-gapy-number', x: st.gapX, y: st.gapY, min: -80, max: 80 })}
       ${sheetHRow}
-      <div class="prop-row" title="간격이 음수일 때 겹친 칸의 위아래"><span class="prop-label">겹침 순서</span><select class="prop-select" id="crt-overlap">
+      <div class="prop-row" title="Top/bottom of overlapping cells when the gap is negative"><span class="prop-label">겹침 순서</span><select class="prop-select" id="crt-overlap">
         <option value="right"${st.overlap === 'left' ? '' : ' selected'}>오른쪽이 위</option><option value="left"${st.overlap === 'left' ? ' selected' : ''}>왼쪽이 위</option></select></div>` : `
-      ${layoutSlotNumberHTML({ id: 'crt-jitter-number', label: '흩뿌림', value: Math.round(st.jitter * 100), min: 0, max: 100, step: 5 })}
-      <div class="prop-row"><button class="prop-btn" id="crt-reshuffle" style="width:100%" title="흩뿌림이 0 보다 클 때 다른 배치로">다시 섞기</button></div>`),
+      ${layoutSlotNumberHTML({ id: 'crt-jitter-number', label: 'Scatter', value: Math.round(st.jitter * 100), min: 0, max: 100, step: 5 })}
+      <div class="prop-row"><button class="prop-btn" id="crt-reshuffle" style="width:100%" title="Another layout when scatter is above 0">다시 섞기</button></div>`),
       sec('appearance', appearanceSectionHTML({ prefix: 'crt', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: compTabInScope(block) }), { fold: compTabInScope(block) ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'crt' }) }),   // 0.9.14 F6-e — 깃발 f6 켜면 Design 표준 한 줄(Corner radius 흐림)·접기 · 끄면 옛 바이트   // ★표준 Appearance A4(C2) — Opacity 만
       sec('padding', canFB ? `
-      ${layoutPadExcludeClipHTML({ exclude: { id: 'crt-fullbleed', checked: block.dataset.fullBleed === 'true', attrs: 'title="섹션 좌우 패딩을 무시하고 끝까지"' } })}` : ''),   // C8 A(13320) — 공용 체크 줄 · id·키 무변
+      ${layoutPadExcludeClipHTML({ exclude: { id: 'crt-fullbleed', checked: block.dataset.fullBleed === 'true', attrs: 'title="Ignore section side padding and go edge to edge"' } })}` : ''),   // C8 A(13320) — 공용 체크 줄 · id·키 무변
       sec('effects', `
       <div class="prop-row"><span class="prop-label">대상</span><select class="prop-select" id="crt-fx-target">
         <option value="all"${fxTarget === 'all' ? ' selected' : ''}>모든 용지</option>

@@ -67,11 +67,11 @@ function barSettingsHTML({ chartType, barThickness, thicknessMax = BAR_THICKNESS
   return {
     /* ★표준 Layout L2~L4(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 옛 두께·좌우패딩·항목 간격·마디 간격 슬라이더 걷음 · 숫자 칸 id·키·범위 무변
        두께·마디 간격 = 블럭 슬롯 숫자(layoutSlotNumberHTML) · 좌우패딩 = 패딩 슬롯 x 만 · 항목 간격 = 표준 Gap 슬롯 */
-    size: hideThickness ? '' : layoutSlotNumberHTML({ id: 'grb-bar-thickness-number', label: '두께', min: BAR_THICKNESS_MIN, max: thicknessMax, value: barThickness }),
+    size: hideThickness ? '' : layoutSlotNumberHTML({ id: 'grb-bar-thickness-number', label: 'Thickness', min: BAR_THICKNESS_MIN, max: thicknessMax, value: barThickness }),
     padding: layoutPadSlotHTML({ xId: 'grb-padx-number', x: padX, max: 80 }),
     layout: `${layoutGapSlotHTML({ id: 'grb-item-gap-number', value: itemGap, min: 8, max: 80 })}${segGap == null ? '' : `
-      ${layoutSlotNumberHTML({ id: 'grb-seg-gap-number', label: '마디 간격', min: SEG_GAP_MIN, max: SEG_GAP_MAX, value: segGap })}
-      <div class="prop-row" title="마디 경계를 물결 모양으로(흰 틈이 같은 두께로 물결친다)">
+      ${layoutSlotNumberHTML({ id: 'grb-seg-gap-number', label: 'Segment gap', min: SEG_GAP_MIN, max: SEG_GAP_MAX, value: segGap })}
+      <div class="prop-row" title="Wave the segment edges (the white gaps wave at the same thickness)">
         ${checkHTML({ id: 'grb-seg-wave-toggle', label: '경계 물결', checked: segWave })}
       </div>`}
 `,

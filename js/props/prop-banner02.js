@@ -16,7 +16,7 @@ import { positionSectionHTML } from './_position-section.js';   // A9 — 텍스
 import { wireNumberScrub } from './_helpers.js';   // H 칸 라벨 끌기(«빈 값 = 자동» 칸이라 부품 배선 대신 옛 bindAutoNum + 끌기)
 import { buildTypographySectionHtml } from './_typo-section.js';   // 표준 Typography(B7 · 0.9.14) — 줄마다 한 벌(step/graph «부위마다» 선례)
 import { wireFontPicker } from './_font-picker.js';   // 표준 글꼴 위젯(텍스트·모달·인용구와 같은 벌)
-const BN2_CHAIN_WHY = '높이 칸은 비우면 내용에 맞춰요(Hug) — 비율을 묶을 수 없어요';   // 모드 낱말만 영어(LAY_AUTO_WHY 와 같은 꼴 · 지디 판정 261125)
+const BN2_CHAIN_WHY = 'Leave height empty to hug the content — proportions cannot be locked';   // 모드 낱말만 영어(LAY_AUTO_WHY 와 같은 꼴 · 지디 판정 261125)
 
 // ⑧ 줄 선택 상태 — 배너 안 «어느 줄»을 보고 있는지. 블록별로 기억한다(패널 재생성에도 유지).
 //   activeIdx = null 이면 «전체 보기»(옛 동작: 모든 줄을 한꺼번에 펼침).
@@ -236,7 +236,7 @@ export function showBanner02Properties(block, activeIdxArg) {
           [['left', '왼쪽 정렬'], ['center', '가운데 정렬'], ['right', '오른쪽 정렬']].map(([k, lab]) => alignBtn('text', k, { label: lab, title: lab, active: (d.align || 'left') === k, attrs: { 'data-align': k } })).join('')}
       </div>`, _fd),
       sec('position', `
-      <span class="prop-field-label" title="글 상자 자리(배너 안) — 비우면 프리셋 기본값">Text</span>${positionSectionHTML({ prefix: 'bn2', posEl: null, xy: false, liveXY: { xId: 'bn2-tx', yId: 'bn2-ty', x: d.textXTuned === '1' ? (parseInt(d.textX) || 0) : '', y: d.textYTuned === '1' ? (parseInt(d.textY) || 0) : '' } })}`),   // A9 — 텍스트 X/Y = liveXY 부품(id·키 무변)
+      <span class="prop-field-label" title="Text box position (inside the banner) — leave empty for the preset default">Text</span>${positionSectionHTML({ prefix: 'bn2', posEl: null, xy: false, liveXY: { xId: 'bn2-tx', yId: 'bn2-ty', x: d.textXTuned === '1' ? (parseInt(d.textX) || 0) : '', y: d.textYTuned === '1' ? (parseInt(d.textY) || 0) : '' } })}`),   // A9 — 텍스트 X/Y = liveXY 부품(id·키 무변)
       sec('size', `
       ${/* ★표준 Layout L2(현빈 261124 L-4 · 시안 #mkp-layoutstd) — W/H 줄(숫자 칸 id·범위·dataset.bannerW/bannerH 무변) · H «비우면 자동» = 배선에서 placeholder·data-empty="auto"(아래 _bn2HAuto) · 사슬 막힘(H 가 비우면 자동) */
         layoutSizeRowHTML({ prefix: 'bn2', chain: { on: false, blocked: BN2_CHAIN_WHY },
@@ -304,7 +304,7 @@ export function showBanner02Properties(block, activeIdxArg) {
   /* H «빈 값 = 자동»(옛 그대로 · 배선 = 아래 bindAutoNum) — 부품 칸엔 placeholder 가 없어 여기서 단다(가드: 비지 않은 placeholder = 빈 값 커밋 · N9 선언 data-empty="auto") + 라벨 끌기 */
   const _bn2HAuto = propPanel.querySelector('#bn2-h');
   if (_bn2HAuto) {
-    _bn2HAuto.placeholder = String(parseInt(d.bannerH) || 260); _bn2HAuto.dataset.empty = 'auto'; _bn2HAuto.title = '비우면 내용에 맞춰 자동';
+    _bn2HAuto.placeholder = String(parseInt(d.bannerH) || 260); _bn2HAuto.dataset.empty = 'auto'; _bn2HAuto.title = 'Leave empty to fit the content automatically';
     wireNumberScrub(document.getElementById('bn2-h-scrub'), _bn2HAuto, { min: 40, max: 1200 });
   }
 
@@ -340,7 +340,7 @@ export function showBanner02Properties(block, activeIdxArg) {
   /* A9 — 부품 칸엔 placeholder·범위가 없어 여기서 단다(H 칸 _bn2HAuto 와 같은 길) · 폭 칸 = 라벨 끌기 · rpqa g4#34 title 첫머리 = 흐린 까닭(g3#7 «Fill — » 꼴) */
   [['bn2-tx', 'textX', 0, 1600], ['bn2-ty', 'textY', 0, 1200], ['bn2-tw', 'textW', 20, 1600]].forEach(([id, k, min, max]) => {
     const el = propPanel.querySelector('#' + id); if (!el) return;
-    Object.assign(el, { placeholder: String(parseInt(d[k]) || 0), title: '프리셋 기본값 — 흐린 숫자 = 아직 안 고친 값 · 넣으면 고정 · 비우면 다시 프리셋', min: String(min), max: String(max) }); el.dataset.empty = 'auto';
+    Object.assign(el, { placeholder: String(parseInt(d[k]) || 0), title: 'Preset default — dimmed numbers are untouched values · type to fix · clear to return to the preset', min: String(min), max: String(max) }); el.dataset.empty = 'auto';
   });
   wireNumberScrub(document.getElementById('bn2-tw-scrub'), propPanel.querySelector('#bn2-tw'), { min: 20, max: 1600 });
   bindAutoNum('bn2-tx', 'textX',   'textXTuned', '1', 'textX');

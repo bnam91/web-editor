@@ -223,7 +223,7 @@ export function showQuoteProperties(block) {
       /* ★117 — 옛 Type 절(#qt-type-section · 「Text」 되돌림 단추 하나뿐) 걷음 → 머리 이름 메뉴 «Text» */
       /* ★C8 A(현빈 13417 · 지디) — 인용구 Layout = 다른 글 블럭과 같이 Dimensions(W·H Hug · 자연 폭 = 저장 키 없음 → 막힘 «Hug» 칸만 · 새 키 0) + Padding · Gap(부호↔글 간격) = 인용구 전용 → Marks · 13262 «Gap 하나» 해석 거둠 */
       sec('size', layoutSizeRowHTML({ prefix: 'qt', w: { id: 'qt-width-number', auto: true }, h: { id: 'qt-height-number', auto: true }, std: true, dims: true }), { std: true }),
-      sec('padding', layoutPadSlotHTML({ xId: 'qt-padx-number', yId: 'qt-pady-number', x: padX, y: padY, xMin: L.padX.min, xMax: L.padX.max, yMin: L.padY.min, yMax: L.padY.max, indivNA: '인용구는 왼·오른·위·아래 패딩을 따로 못 정해요' })),   // 366 L ㉠ — Individual padding 흐림   // 156 QUOTE-PADDING-KEYS-01 — 표준 Layout 패딩 슬롯(좌우 ↔ · 상하 ↕ · divider·comparison 꼴 · 슬라이드 모드 = 부품이 저절로)
+      sec('padding', layoutPadSlotHTML({ xId: 'qt-padx-number', yId: 'qt-pady-number', x: padX, y: padY, xMin: L.padX.min, xMax: L.padX.max, yMin: L.padY.min, yMax: L.padY.max, indivNA: 'Quotes cannot set left, right, top and bottom padding separately' })),   // 366 L ㉠ — Individual padding 흐림   // 156 QUOTE-PADDING-KEYS-01 — 표준 Layout 패딩 슬롯(좌우 ↔ · 상하 ↕ · divider·comparison 꼴 · 슬라이드 모드 = 부품이 저절로)
       sec('appearance', appearanceSectionHTML({ prefix: 'qt', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: compTabInScope(block) }), { fold: compTabInScope(block) ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'qt' }) }),   // A4 Opacity 만(모서리 없음)
       sec('typography', buildTypographySectionHtml({
         p: 'qt-typo', bare: true, fontLabel: false,   // 366 T — «Font» 라벨 글 걷음(typography_v1.3 · 이름 = 고르개 aria-label·title)

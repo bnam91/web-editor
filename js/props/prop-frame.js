@@ -580,8 +580,8 @@ function _renderAutoPanel(ss) {
          ⇒ ★★`left`·`top` 이 ★★둘 다 ★★`""` 가 되고 ★`alignSelf:center` 가 ★붙었다(★가운데 정렬)
          ⇒ ★★폭은 ★지켰다(★`dataset.stackW` ★200·260). ⇒ ★★그래서 ★문장이 ★★«좌표만» 잃는다고 ★말한다.
        ★잠그는 자: ★`tests/dom/frame-inner-fullbleed.dom.spec.js` ★FI6(★행위로 잰다) ＋ ★FI5(★문장이 ★그걸 ★말하나). */
-    : isInlineAbsolute(ss) ? '자유(free) 배치의 자식이라 이미 프레임 끝까지 닿아 있습니다 — 바깥 프레임을 «stack» 으로 바꾸면 이 칸이 켜지지만, 자식의 가로·세로 좌표를 잃고 가운데 정렬됩니다(폭은 지킵니다).'
-    : _outerFrame          ? '바깥 프레임의 «좌우패딩»이 0 이라 뚫을 것이 없습니다 — 그 프레임을 고르고 «좌우패딩»을 올리세요.'
+    : isInlineAbsolute(ss) ? 'This child of a free layout already reaches the frame edge — switching the outer frame to «stack» turns this on, but the child loses its X/Y and is centered (width is kept).'
+    : _outerFrame          ? 'The outer frame has 0 side padding, so there is nothing to break out of — select that frame and raise its side padding.'
                            : 'Not inside a section — nothing to punch through';
 
   const bannerPreset = ss.dataset.bannerPreset || '';
@@ -675,16 +675,16 @@ function _renderAutoPanel(ss) {
       positionSectionHTML({ prefix: 'ss', posEl: _flow6 ? ss : null, flowAlign6: _flow6, ...(_gridCellPanel ? { flowAlign: { why: _CELL_WHY.xy } } : {}), xy: false, innerAlign: { id: ss.id, noSelf: _gridCellPanel } /* C7 담는 블럭 · 0.9.14.1 나/자식 토글(칸·떠 있음·자유 자식 = 토글 0 · 자식 줄) */, liveXY: _gridCellPanel ? { xId: 'ss-pos-x', yId: 'ss-pos-y', x: 0, y: 0, xAttrs: ` readonly aria-disabled="true" title="${_CELL_WHY.xy}"`, yAttrs: ` readonly aria-disabled="true" title="${_CELL_WHY.xy}"`, title: _CELL_WHY.xy }   /* C5(14955 · W/H 와 같은 꼴) — native disabled 0 → readonly + aria-disabled + 까닭 title(W/H 칸과 같은 글) */ : { xId: 'ss-pos-x', yId: 'ss-pos-y', x: _groupFloat ? (parseInt(ss.dataset.offsetX) || 0) : (parseInt(ss.dataset.translateX) || 0), y: _groupFloat ? (parseInt(ss.dataset.offsetY) || 0) : (parseInt(ss.dataset.translateY) || 0) }, rot: { numberId: 'ss-rotate-deg', value: parseInt(ss.dataset.rotateDeg) || 0, min: -360, max: 360, flipH: ss.dataset.flipH === '1', flipV: ss.dataset.flipV === '1', ids: { r90: 'ss-rotate-90', fh: 'ss-flip-h', fv: 'ss-flip-v' }, ...(_gridCellPanel ? { why: _CELL_WHY.rot } : {}) } })}
 `, {
         /* 플로팅 토글 = Position 머리 손잡이(§2-1) */
-        headTools: positionHeadToolsHTML({ prefix: 'ss' }) + (_canFloat ? overlayToggleBtnHTML({ id: 'ss-float-toggle', active: _groupFloat, title: 'Ignore Auto Layout — ' + (_isGroupFrame ? '그룹' : '프레임') + '을 자동배치에서 빼서 그 자리에 둔다(옛 «오버레이»). 다시 누르면 원래 자리로 돌아간다.' }) : ''),
+        headTools: positionHeadToolsHTML({ prefix: 'ss' }) + (_canFloat ? overlayToggleBtnHTML({ id: 'ss-float-toggle', active: _groupFloat, title: 'Ignore Auto Layout — ' + (_isGroupFrame ? 'Group' : 'Frame') + ' — take it out of auto layout and keep it in place (formerly «overlay»). Click again to put it back.' }) : ''),
       }),
       /* ★표준 Layout L2(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 슬라이더 걷음 · 숫자 칸 id·범위·dataset.width/height 무변 · 비율 사슬 기본 끔 · 패딩 제외(꽉참) = 사슬 막힘 */
-      sec('size', layoutSizeRowHTML({ prefix: 'ss', ...(_fgPinEl ? { end: { id: 'ss-pin-btn', on: ss.dataset.heightPin === 'true', title: '높이 고정', icon: '📌' } } : {}), chain: { on: ratioLockOn(ss, false), blocked: _gridCellPanel ? _CELL_WHY.size : ss.dataset.fullBleed === 'true' ? LAY_FULLW_WHY : null },
+      sec('size', layoutSizeRowHTML({ prefix: 'ss', ...(_fgPinEl ? { end: { id: 'ss-pin-btn', on: ss.dataset.heightPin === 'true', title: 'Fixed height', icon: '📌' } } : {}), chain: { on: ratioLockOn(ss, false), blocked: _gridCellPanel ? _CELL_WHY.size : ss.dataset.fullBleed === 'true' ? LAY_FULLW_WHY : null },
         w: { id: 'ss-width-num', value: _gridCellPanel ? Math.round(ss.offsetWidth) : width, min: minWidth, max: maxWidth, ...(_gridCellPanel ? { why: _CELL_WHY.size } : {}) }, h: { id: 'ss-height-num', value: _gridCellPanel ? Math.round(ss.offsetHeight) : height, min: isShapeFrame ? Math.min(height, 20) : 100, max: 1200, ...(_gridCellPanel ? { why: _CELL_WHY.size } : {}) }, std: true, dims: true }), { std: true }),   // ⑦ 칸 = 그려진 칸 크기 · 흐림   // 409 ③ 표준 꼴(지디 · data-std-form)
       sec('layout', _cellParts ? _align6 : ''),   /* 1120b P2(현빈 261120) — 간격 슬라이더(#ss-gap-slider/#ss-gap-num) 걷음 · 저장된 gap(style · dataset.gap)은 그대로 */
       sec('padding', `
-      ${/* ★표준 Layout L3 — 패딩 슬롯(좌우 ↔ 0~100 · 상하 ↕ 0~200) · 슬라이더 걷음 · 숫자 칸 id·dataset.padX/padY 무변 */ layoutPadSlotHTML({ xId: 'ss-padx-num', yId: 'ss-pady-num', x: padX, y: padY, xMax: 100, yMax: 200 , indivNA: '프레임은 왼·오른·위·아래 패딩을 따로 못 정해요' })}${_cellParts ? '' : `
+      ${/* ★표준 Layout L3 — 패딩 슬롯(좌우 ↔ 0~100 · 상하 ↕ 0~200) · 슬라이더 걷음 · 숫자 칸 id·dataset.padX/padY 무변 */ layoutPadSlotHTML({ xId: 'ss-padx-num', yId: 'ss-pady-num', x: padX, y: padY, xMax: 100, yMax: 200 , indivNA: 'Frames cannot set left, right, top and bottom padding separately' })}${_cellParts ? '' : `
       <div hidden>${_align6}</div>` + layoutPadExcludeClipHTML({   /* ★C8 A(13320) — 패딩 제외·Clip = 공용 체크 줄 · 막힘 = aria-disabled + 까닭 title(태양 §2c · 흐림 = 공용 css · 옛 줄 opacity .55 걷음) · id·키 무변 · 옛 까닭 줄(prop-hint) 걷음 B10 */
-        exclude: { id: 'ss-fullbleed-toggle', checked: isFullBleed, blockedWhy: canFullBleed ? '' : String(_fbWhy || '지금은 패딩 제외를 쓸 수 없습니다') },
+        exclude: { id: 'ss-fullbleed-toggle', checked: isFullBleed, blockedWhy: canFullBleed ? '' : String(_fbWhy || 'Exclude padding is not available right now') },
         clip: { id: 'ss-clip-toggle', checked: _gridCellPanel ? clipKeyOn(ss) : clipsContent(ss) } })}   <!-- #110(지디) 새 그리드 칸 = 키 있을 때만 켬(기본 안 자름+줄임) -->   <!-- ★327 — 내용 자르기 = Padding 절 맨 아래 «Clip content»(키 data-clip-content 그대로) -->
       ${_gridLayoutHtml}   <!-- C7c merge · 탑 판정(13108 G1 L4) — 새 그리드 칸 수 피커·간격 = Padding 아래 -->
 `),

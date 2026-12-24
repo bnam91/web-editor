@@ -448,11 +448,11 @@ ${std ? /* ⑤ F5-a 197·130 — 늘 보이는 슬라이더 셋 걷음 = 표준 
      230 네모 Stroke = 281(새 Stroke 저장 키) 수렴 전 «흐림 자리» — 수렴 뒤 이 줄을 281 모듈로 바꿔 살림 */
   if (std) {
     const isLine = isArrow || isHlB;
-    const xyWhy = isLine ? '선 스티커 자리는 두 끝점이 정해요 — 캔버스에서 끝점을 끌어요' : '스티커 자리는 캔버스에서 끌어 옮겨요 — X/Y 칸은 곧 지원';
+    const xyWhy = isLine ? 'A line sticker position is set by its two end points — drag the end points on the canvas' : 'Move stickers by dragging on the canvas — X/Y fields coming soon';
     const na = ' disabled';
     if (!isCoin) P.position = positionSectionHTML({ prefix: 'stk-xy', posEl: null, xy: false, liveXY: { xId: 'stk-xy-x', yId: 'stk-xy-y', x: parseInt(block.dataset.x, 10) || 0, y: parseInt(block.dataset.y, 10) || 0, xAttrs: na, yAttrs: na, title: xyWhy } }) + (P.position || '');
     if (!P.size) {
-      const sizeWhy = isLine ? '선 스티커 크기는 두 끝점이 정해요 — 캔버스에서 끝점을 끌어요' : '크기는 캔버스에서 모서리를 끌어 바꿔요 — 칸은 곧 지원';
+      const sizeWhy = isLine ? 'A line sticker size is set by its two end points — drag the end points on the canvas' : 'Resize by dragging a corner on the canvas — fields coming soon';
       const sw = isLine ? '' : (parseInt(block.dataset.sizeW, 10) || size), shh = isLine ? '' : (parseInt(block.dataset.sizeH, 10) || size);
       put('size', layoutSizeRowHTML({ prefix: 'stk-na', w: { value: sw, max: 0, why: sizeWhy }, h: { value: shh, max: 0, why: sizeWhy } }));
     }

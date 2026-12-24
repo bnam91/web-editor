@@ -31,8 +31,8 @@ export function showDividerProperties(block) {
      새 키 0(자리 = 블럭 align-self 그대로 · 선 margin 은 그 그림) · 이력 = 정렬 문 한 칸(overlay-float 위임 → alignSelectedToParent) · 선도 꽉 폭(가로 · 너비 값 없음/끝)이면 정렬 셋 흐림+까닭 */
   const posEl = posElOf(block);
   const flowLine = compTabInScope(block) && !isFloat(posEl) && flowCrossAxis(posEl) === 'h';   // 세로 쌓기 부모 = 가로 셋 산 갈래만
-  const LINE_FULL_WHY = '선이 꽉 차서 정렬할 자리가 없어요 — 선 폭을 줄이세요';
-  const LINE_KEY_WHY = '선 정렬(왼·오른쪽)이 정해져 있어요 — 선 정렬을 가운데로 두면 여기서 정렬해요';   // merge ①×nk — 10 DIVIDER lineAlign 키 = 그 정본(applyDividerStyle) · 흐름 정렬은 흐림+까닭(죽은 산 칸 0)
+  const LINE_FULL_WHY = 'The line is full width, so there is no room to align — make the line narrower';
+  const LINE_KEY_WHY = 'Line alignment (left/right) is set — set line alignment to center to align here';   // merge ①×nk — 10 DIVIDER lineAlign 키 = 그 정본(applyDividerStyle) · 흐름 정렬은 흐림+까닭(죽은 산 칸 0)
   const lineFull = () => (block.dataset.lineDir || 'horizontal') !== 'vertical' && !(parseInt(block.dataset.lineWidth) > 0) && !(Number(block.dataset.lineWidthPct) < 100);   // merge ①×nk — 10 DIVIDER % 너비 < 100 도 줄인 선
   /* shortcut: applyDividerStyle(drag-utils 공용)이 선 margin·justify 를 가운데로 되씀 → 이 패널 안 다시 그림 뒤엔 restyle 이 되살림 · API(setDivider…) 길로 다시 그리면 가운데로 감 — 그 요청 나오면 applyDividerStyle 이 align-self 를 읽게 */
   const hrAlign = (dir = { 'flex-start': 'l', 'flex-end': 'r' }[block.style.alignSelf] || 'c') => {

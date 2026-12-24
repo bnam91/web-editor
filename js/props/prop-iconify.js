@@ -81,7 +81,7 @@ export function showIconifyProperties(block, { noAlign = false, headTop = '' } =
       sec('position', `
       ${/* 0/90/180/270 단추 4 걷음(현빈 GO 261124 14:25 · 키 rotation 무변 · 90° 돌리기 = 회전 줄 ↻) · C8 13073 P1 — 자리 줄 + 회전 = 공용 한 번(옛 floatPositionRowHTML 직접 + xy:false 두 번) */ ''}${positionSectionHTML({ prefix: 'icn', flowAlign6: compTabInScope(block), ...(_alignPos ? { flowAlign: { key: block.dataset.align || 'center', id: 'icn-align-group' } } : {}), posEl: block, rot: { p: 'icn', numberId: 'icn-rot-number', value: (rotation > 180 ? rotation - 360 : rotation), flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } })}`, { headTools: positionHeadToolsHTML({ prefix: 'icn', ialId: 'icn-float-toggle', ialOn: floating }) }),   // 표준 Position P3(슬라이드 모드 씀 · 90° 단추 4 걷음 = 현빈 GO 261124 14:25)
       sec('size', layoutSizeRowHTML({ prefix: 'icn', one: { id: 'icn-size-number', label: 'Size', icon: 'px', min: 16, max: 512, value: size } })),   // ★표준 Layout(C2) — 옛 슬라이더 icn-size-slider 걷음 · 숫자 칸 id·범위 무변
-      ...(_alignPos ? [sec('padding', layoutPadSlotHTML({ na: '아이콘은 패딩 칸이 없어요 — 크기는 Size 로 정해요' }), { std: true }),   // QA34 3-8 — 8910 Layout Padding = 흐림+까닭(에셋 L5a 꼴)
+      ...(_alignPos ? [sec('padding', layoutPadSlotHTML({ na: 'Icons have no padding — set the size in Size' }), { std: true }),   // QA34 3-8 — 8910 Layout Padding = 흐림+까닭(에셋 L5a 꼴)
         sec('effects', '', { headTools: fxAddOffHTML('icn', '아이콘은 붙일 효과가 없어요') })] : []),   // QA34 3-7 — 8910 Effects 절 = 막힌 ＋ + 까닭(태그 묶음 꼴 · 새 키 0)
       sec('appearance', appearanceSectionHTML({ prefix: 'icn', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: std }), { fold: std ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'icn' }) }),   // ★표준 Appearance A4(C2) — Opacity 만(모서리 없음)
       // 플로팅이면 정렬이 뜻이 없다 ⇒ 절째 안 그린다(숨긴 줄만 든 빈 머리 금지)
@@ -89,13 +89,13 @@ export function showIconifyProperties(block, { noAlign = false, headTop = '' } =
       <span class="prop-field-label">Alignment</span>${/* rpqa g1#36 — 글·에셋 Layout 과 같은 꼴(라벨 위 · 영어) */ ''}
       <div class="prop-row">
         <div class="prop-align-group" id="icn-align-group">
-          <button class="prop-align-btn${(block.dataset.align || 'center') === 'left'   ? ' active' : ''}" data-align="left"   title="좌측 정렬">
+          <button class="prop-align-btn${(block.dataset.align || 'center') === 'left'   ? ' active' : ''}" data-align="left"   title="Align left">
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><line x1="1" y1="3" x2="13" y2="3"/><line x1="1" y1="6" x2="9" y2="6"/><line x1="1" y1="9" x2="11" y2="9"/><line x1="1" y1="12" x2="7" y2="12"/></svg>
           </button>
-          <button class="prop-align-btn${(block.dataset.align || 'center') === 'center' ? ' active' : ''}" data-align="center" title="중앙 정렬">
+          <button class="prop-align-btn${(block.dataset.align || 'center') === 'center' ? ' active' : ''}" data-align="center" title="Align center">
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><line x1="1" y1="3" x2="13" y2="3"/><line x1="3" y1="6" x2="11" y2="6"/><line x1="2" y1="9" x2="12" y2="9"/><line x1="4" y1="12" x2="10" y2="12"/></svg>
           </button>
-          <button class="prop-align-btn${(block.dataset.align || 'center') === 'right'  ? ' active' : ''}" data-align="right"  title="우측 정렬">
+          <button class="prop-align-btn${(block.dataset.align || 'center') === 'right'  ? ' active' : ''}" data-align="right"  title="Align right">
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><line x1="1" y1="3" x2="13" y2="3"/><line x1="5" y1="6" x2="13" y2="6"/><line x1="3" y1="9" x2="13" y2="9"/><line x1="7" y1="12" x2="13" y2="12"/></svg>
           </button>
         </div>

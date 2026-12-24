@@ -83,7 +83,7 @@ export function showCanvasProperties(block) {
       <div id="cvb-layer-list">${layerRows || '<div style="color:var(--ui-text-muted);font-size:11px;padding:6px 0">No layers</div>'}</div>
 `),
       /* 0.9.13 234 IAL — 머리 = 공용 IAL 단추 · 떠 있으면 공용 X/Y 를 회전 줄 위에(공용 부품 부르기만) */
-      sec('position', positionSectionHTML({ prefix: 'cvb', flowAlign6: compTabInScope(block), posEl: block, rot: { p: 'cvb', numberId: 'cvb-rot-number', value: parseInt(block.dataset.rotation || '0'), flipWhy: '반전은 다음 판(새 저장 키 검토 뒤)' } }),   // 13320 — 옛 제 회전 줄(«회전°» + 슬라이더 사본) → 공용 Position(id·키 무변 · 슬라이더 = v1.6 슬라이드 0)
+      sec('position', positionSectionHTML({ prefix: 'cvb', flowAlign6: compTabInScope(block), posEl: block, rot: { p: 'cvb', numberId: 'cvb-rot-number', value: parseInt(block.dataset.rotation || '0'), flipWhy: 'Flip comes in a later version (after the new save key is reviewed)' } }),   // 13320 — 옛 제 회전 줄(«회전°» + 슬라이더 사본) → 공용 Position(id·키 무변 · 슬라이더 = v1.6 슬라이드 0)
         { headTools: positionHeadToolsHTML({ ialId: 'cvb-float-toggle', ialOn: block.dataset.overlayBlock === 'true' }) }),
       /* ★표준 Layout(C2) — W/H = 부품 한 줄(+비율 사슬 기본 끔) · 옛 슬라이더 cvb-img-ratio/gap/padx 걷음 → 블럭 슬롯·간격·패딩(좌우만) · 숫자 칸 id·범위·저장 키 무변 */
       sec('size', `${layoutSizeRowHTML({ prefix: 'cvb', chain: { on: ratioLockOn(block, false) },

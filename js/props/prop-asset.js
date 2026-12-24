@@ -37,7 +37,7 @@ export function applyAssetPadX(ab, padX) {
 }
 
 const ASSET_RATIO_DEFAULT = true;   // 비율 사슬 기본 = 켬(에셋·이미지 — PLAN §3)
-const ASSET_PAD_NA_WHY = '에셋은 패딩 칸이 없어요 — 줄 폭은 «패딩 제외»로 정해요';   // C7 ② L5a(현빈 13108) — Padding 흐림 까닭
+const ASSET_PAD_NA_WHY = 'Assets have no padding — the row width is set by «Exclude padding»';   // C7 ② L5a(현빈 13108) — Padding 흐림 까닭
 
 export function showAssetProperties(ab) {
   const currentH   = parseInt(ab.style.height) || ab.offsetHeight || 780;
@@ -232,7 +232,7 @@ export function showAssetProperties(ab) {
       sec('content', imageSection + (hasImage && isVideo && !trimReady ? videoTrimSectionHTML(ab) : '')),   // ★C7 ② layout_v1.31 L5a(현빈 13108 · 탑) — «패딩 제외» = Content 끝 → Layout(Padding) 으로 되돌림(아래 · id·배선·저장 그대로)
       // 플로팅 토글 = Position 절 머리 손잡이(§2-1) · X/Y(플로팅일 때만 — 몸통이 비어도 머리 손잡이가 있으면 절은 남는다)
       /* 1120b A1(현빈 261120) — 정렬 줄 = Position 절 · 라벨은 텍스트 블럭 Layout 과 같은 꼴(.prop-field-label «Alignment» + .prop-align-group) */
-      sec('position', `      ${positionSectionHTML({ prefix: 'asset', posEl: floatPosEl, flowAlign6: compTabInScope(ab), flowAlign: { key: currentAlign, id: 'asset-align-group' } /* 13320 — 옛 제 흐름 정렬 3 사본 → 공용 flow-live(키 dataset.align · id 무변) */, rot: { p: 'asset', numberId: 'asset-rot-number', value: parseFloat(ab.dataset.rotation) || 0, flipWhy: '반전은 다음 판(새 저장 키 검토 뒤)' } })}`   /* C7 position_v1.5(현빈 13073 P1 · 탑 ①) — Rotation 줄 = 회전만(dataset.rotation 있는 키) · 반전 막힘 */, { headTools: positionHeadToolsHTML({ prefix: 'asset', ialId: 'asset-float-toggle', ialOn: isFloatOverlay, rotCan: false }) }),
+      sec('position', `      ${positionSectionHTML({ prefix: 'asset', posEl: floatPosEl, flowAlign6: compTabInScope(ab), flowAlign: { key: currentAlign, id: 'asset-align-group' } /* 13320 — 옛 제 흐름 정렬 3 사본 → 공용 flow-live(키 dataset.align · id 무변) */, rot: { p: 'asset', numberId: 'asset-rot-number', value: parseFloat(ab.dataset.rotation) || 0, flipWhy: 'Flip comes in a later version (after the new save key is reviewed)' } })}`   /* C7 position_v1.5(현빈 13073 P1 · 탑 ①) — Rotation 줄 = 회전만(dataset.rotation 있는 키) · 반전 막힘 */, { headTools: positionHeadToolsHTML({ prefix: 'asset', ialId: 'asset-float-toggle', ialOn: isFloatOverlay, rotCan: false }) }),
       /* ★표준 Layout L1(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 옛 슬라이더 걷음 · 숫자 칸 id·범위 무변 · 비율 사슬 기본 켬(에셋 · 키 = dataset.ratioLock 다를 때만) */
       sec('size', layoutSizeRowHTML({ prefix: 'asset', chain: { on: ratioLockOn(ab, ASSET_RATIO_DEFAULT), blocked: currentW >= 860 ? LAY_FULLW_WHY : null },   // 꽉참(줄 폭) = 사슬 막힘(지디 261125 ⒜ · 저장 키 무변)
         w: { id: 'asset-w-number', min: ASSET_W_MIN, max: 860, value: currentW },
@@ -378,7 +378,7 @@ export function showAssetProperties(ab) {
   const setWSliderDisabled = disabled => {
     setFieldOff(wNumber, disabled);   // S1(DISABLED-TEXT-INPUT-TO-ARIA-01): 숫자 칸 흐림 = readonly + aria-disabled
     wNumber.style.opacity = disabled ? 'var(--ui-disabled-opacity)' : '';
-    wNumber.title = disabled ? (ab.dataset.collab ? '콜라보 폭은 로고 개수가 정한다' : '로고 프리셋은 폭을 프리셋이 정한다 — 다른 프리셋을 고르면 칠 수 있다') : '';   // g1#26 — 막힘 까닭
+    wNumber.title = disabled ? (ab.dataset.collab ? 'Collab width is set by the number of logos' : 'Logo presets set the width — choose another preset to type a value') : '';   // g1#26 — 막힘 까닭
   };
 
   // 초기 상태: Logo 프리셋이면 width 슬라이더 비활성화

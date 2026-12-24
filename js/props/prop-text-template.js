@@ -211,9 +211,9 @@ ${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세�
            ① ↕ 상하만(S2 yId 꼴 · 그릇 밖 = 태그도 보임) — 말풍선 = 막힌 칸 + 까닭 title(★⑷㉣ 현빈 sb_ts0he_4lus8he · 꼬리 absolute) */ ''}
       ${/* ★366 L(layout_v1.23 · 판정 (가) 탑 · 지디 Q3) — 옛 세 줄(상하 · 좌우+사슬 · 왼·오) → 표준 한 줄[좌우 · 상하] + Individual padding 엔드슬롯(id txt-ph-chain 그대로 = 옛 잠금 단추 · 눌림 = 풂)
            펼치면 왼(txt-pl)·위(txt-pt)·오른(txt-pr)·아래(txt-pb) · 위·아래 = 상하 한 값(txt-pv)에 묶음(배선 prop-text-wireup-padding) · 태그 = 보통 글과 같음(현빈 12768 Q4 (나) · 옛 A8 숨김 걷음) · 말풍선 = 상하 쪽 막힘 그대로 */ ''}
-      ${layoutPadSlotHTML({ xId: 'txt-ph-number', yId: 'txt-pv-number', x: currentPadL, y: currentPadT, max: 120, yWhy: isSpeechBubble ? '말풍선 꼬리가 몸통에서 떨어져 상하 패딩은 막혀 있어요' : '',
+      ${layoutPadSlotHTML({ xId: 'txt-ph-number', yId: 'txt-pv-number', x: currentPadL, y: currentPadT, max: 120, yWhy: isSpeechBubble ? 'The bubble tail is detached from the body, so top/bottom padding is locked' : '',
         indiv: { btnId: 'txt-ph-chain', on: !phLinked, lId: 'txt-pl-number', rId: 'txt-pr-number', tId: 'txt-pt-number', bId: 'txt-pb-number', l: currentPadL, r: currentPadR,   // 현빈 12768 Q4 (나) — 태그도 보통 글과 같은 꼴(옛 A8 view·yLabel·숨김 걷음)
-          tbTitle: '위·아래는 같은 값 — 따로 고치기는 다음 판', phAttr: ' data-ph=""' } })}
+          tbTitle: 'Top and bottom share one value — separate editing comes in a later version', phAttr: ' data-ph=""' } })}
 `;
 
   /* ★태그(Tag) — 모양 단추 = Appearance(A8 지디 261128 · g1#9 · 옛 Typography · #label-style-section id 그대로 — 기존 spec 이 이 id 안의 .prop-btn-full 을 잰다) ·

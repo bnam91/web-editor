@@ -424,25 +424,25 @@ export function showAnnotationProperties(block) {
       <div class="prop-row">
         <span class="prop-label">방향</span>
         <div class="prop-align-group" id="annot-dim-axis">
-          ${['auto', 'h', 'v'].map((a) => `<button class="prop-align-btn${st.dimAxis === a ? ' active' : ''}" data-axis="${a}" title="${a === 'auto' ? '두 점을 잇는 방향 그대로' : a === 'h' ? '가로로만 잰다' : '세로로만 잰다'}">${a === 'auto' ? '자동' : a === 'h' ? '가로' : '세로'}</button>`).join('')}
+          ${['auto', 'h', 'v'].map((a) => `<button class="prop-align-btn${st.dimAxis === a ? ' active' : ''}" data-axis="${a}" title="${a === 'auto' ? 'Along the line between the two points' : a === 'h' ? 'Measure horizontally only' : 'Measure vertically only'}">${a === 'auto' ? '자동' : a === 'h' ? '가로' : '세로'}</button>`).join('')}
         </div>
       </div>
       <!-- ★표준 Layout(C3 · 현빈 261124 L-4/7) — «자세히» 다섯 줄 슬라이더 걷음 → 숫자 + 라벨 끌기(끝 단추 없음) · id·키·범위 무변 -->
       <details class="prop-details" id="annot-dim-more">
         <summary class="prop-label" style="cursor:pointer;padding:4px 0">자세히</summary>
-        ${layoutSlotNumberHTML({ id: 'annot-dim-off-num', label: '치우침', value: st.dimOffset, min: -200, max: 200 })}
-        ${layoutSlotNumberHTML({ id: 'annot-dim-slide-num', label: '좌우', value: st.dimSlide, min: -200, max: 200 })}
+        ${layoutSlotNumberHTML({ id: 'annot-dim-off-num', label: 'Offset', value: st.dimOffset, min: -200, max: 200 })}
+        ${layoutSlotNumberHTML({ id: 'annot-dim-slide-num', label: 'Left/right', value: st.dimSlide, min: -200, max: 200 })}
         <div class="prop-row">
           ${checkHTML({ id: 'annot-dim-ext', label: '보조선', checked: st.dimShowExt })}   <!-- 현빈 261123 «온/오프 = 체크» -->
           <select class="prop-select" id="annot-dim-extstyle">
             ${[['solid', '실선'], ['dashed', '대시'], ['dotted', '점선']].map(([v, n]) => `<option value="${v}"${st.dimExtStyle === v ? ' selected' : ''}>${n}</option>`).join('')}
           </select>
         </div>
-        ${layoutSlotNumberHTML({ id: 'annot-dim-gap-num', label: '간격', value: st.dimGap, min: 0, max: 40 })}
-        ${layoutSlotNumberHTML({ id: 'annot-dim-over-num', label: '넘침', value: st.dimOver, min: 0, max: 40 })}
-        ${layoutSlotNumberHTML({ id: 'annot-dim-lift-num', label: '글 띄움', value: st.dimLabelLift, min: 0, max: 40 })}
+        ${layoutSlotNumberHTML({ id: 'annot-dim-gap-num', label: 'Gap', value: st.dimGap, min: 0, max: 40 })}
+        ${layoutSlotNumberHTML({ id: 'annot-dim-over-num', label: 'Overshoot', value: st.dimOver, min: 0, max: 40 })}
+        ${layoutSlotNumberHTML({ id: 'annot-dim-lift-num', label: 'Label offset', value: st.dimLabelLift, min: 0, max: 40 })}
       </details>` : ''}${st.labelMode === 'text' ? '' : `
-      ${layoutSizeRowHTML({ prefix: 'annot-img-size', one: { id: 'annot-img-size-num', label: '크기', icon: 'px', min: 20, max: 800, value: st.labelImageSize } })}`}   <!-- C3 — 슬라이더 걷음(숫자 칸 범위 20~800 그대로) -->
+      ${layoutSizeRowHTML({ prefix: 'annot-img-size', one: { id: 'annot-img-size-num', label: 'Size', icon: 'px', min: 20, max: 800, value: st.labelImageSize } })}`}   <!-- C3 — 슬라이더 걷음(숫자 칸 범위 20~800 그대로) -->
       ${st.labelMode !== 'image' ? `
       ${layoutSizeRowHTML({ prefix: 'annot-label', chain: { on: false, blocked: LAY_AUTO_WHY },   /* ★L4b(현빈 L-2) — 옛 «자동» 단추 → 너비 모드 드롭다운(고정/자동 · 이미 있는 두 모드만) · 높이 = 글(칸 없음) · id·키(labelWidth)·범위 무변 */
         w: { id: 'annot-label-w', min: LIM.labelWidth.min, max: LIM.labelWidth.max, value: st.labelWidth ?? '', auto: st.labelWidth == null },
@@ -452,7 +452,7 @@ export function showAnnotationProperties(block) {
       sec('padding', layoutPadSlotHTML({ allId: 'annot-label-pad-num', all: st.labelPad ?? 8, max: 24 })),
       // 모서리(radius)는 어디서나 Appearance(§8 Q2) — 라벨 이미지 라운드 · 치수선 라벨 모서리
       /* ★표준 Appearance A3(지디 261124 (가)) — 표준 R = 치수선 라벨 모서리(부품 · 치수선만) · 라벨 그림 라운드 = 아래 슬롯 «숫자 + 라벨 끌기» 한 줄(부위 R · 끝 단추 없음) · 옛 슬라이더 둘 걷음 · id·키·0~50 무변 */
-      sec('appearance', `${appearanceSectionHTML({ prefix: 'annot-label', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: st.annotKind === 'dim' ? { numberId: 'annot-label-radius-num', value: st.labelRadius ?? 4, max: 50, corners: readCorners(block.dataset, 'labelRadius', st.labelRadius ?? 4) } : null })}${st.labelMode === 'text' ? '' : appearanceSlotNumberHTML({ id: 'annot-img-radius-num', label: '그림 라운드', value: st.labelImageRadius, max: 50, kind: 'image-radius' })}`, { headTools: appearanceHeadToolsHTML({ prefix: 'annot' }) }),
+      sec('appearance', `${appearanceSectionHTML({ prefix: 'annot-label', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: st.annotKind === 'dim' ? { numberId: 'annot-label-radius-num', value: st.labelRadius ?? 4, max: 50, corners: readCorners(block.dataset, 'labelRadius', st.labelRadius ?? 4) } : null })}${st.labelMode === 'text' ? '' : appearanceSlotNumberHTML({ id: 'annot-img-radius-num', label: 'Image radius', value: st.labelImageRadius, max: 50, kind: 'image-radius' })}`, { headTools: appearanceHeadToolsHTML({ prefix: 'annot' }) }),
       sec('typography', st.labelMode === 'text' ? buildTypographySectionHtml({
         p: 'annot-typo', bare: true, size: st.labelFontSize, sizeMin: 8, sizeMax: 48,
         showFont: false, showWeight: false, showStyleGroup: false,

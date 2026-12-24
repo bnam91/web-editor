@@ -28,10 +28,10 @@ const LG_NA = {
   strokeAlign: '태그 테두리는 안쪽에만 그려져요(CSS border) — 위치는 못 바꿔요',
   gif: '태그 묶음은 아직 GIF 를 못 만들어요',
   fillBound: '모양 변수를 쓰는 중 — 끊으면 색을 고칠 수 있어요(Appearance)',
-  rot: '태그 묶음은 회전·반전이 없어요',
+  rot: 'Tag groups cannot rotate or flip',
   kind: '태그 묶음은 글 블럭 종류로 바꿀 수 없어요',
-  width: '흐름 안 태그 묶음은 줄 폭을 채워요',
-  padX: '태그 좌우 안쪽 여백은 저장 칸이 없어요(CSS 고정)',
+  width: 'A tag group in the flow fills the row width',
+  padX: 'Tag side padding has no saved field (fixed in CSS)',
 };
 function _lgDimNA(root, q, why, keep = '') {
   root.querySelectorAll?.(`${q} :is(input, select, button, textarea):not([data-fold-for])${keep}`).forEach((el) => { if (el.matches('input:not([type]), input[type="text"], input[type="number"], textarea')) { setFieldOff(el, true); el.title = why; } else setCtlOff(el, true, why); });   // #176 disabled 0

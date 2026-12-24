@@ -222,15 +222,15 @@ export function showRadialProperties(block, idx) {
     </div>` : ''),
       /* ★표준 Layout L4(현빈 261124 L-4 · 시안 #mkp-layoutstd «블럭 슬롯(점·칸·반지름)») — 슬라이더 걷음 → 블럭 슬롯 숫자 + 라벨 끌기 · 숫자 칸 id(${id}-number)·키·범위·step 무변 */
       sec('size', isDot ? `
-      ${_slotNum('rdl-dot', '점 크기', st.dotSize, L.dotSize)}
-      ${_slotNum('rdl-icon', '아이콘', st.iconSize, L.iconSize).replace('data-slot="number"', 'data-slot="number" title="점 마커에서는 항목의 샘플 그림이 라벨 위 아이콘으로 섭니다."')}` : `
-      ${_slotNum('rdl-cell', '칸 크기', st.cellSize, L.cellSize)}`),
+      ${_slotNum('rdl-dot', 'Dot size', st.dotSize, L.dotSize)}
+      ${_slotNum('rdl-icon', 'Icon', st.iconSize, L.iconSize).replace('data-slot="number"', 'data-slot="number" title="With dot markers, each item sample image shows as an icon above its label."')}` : `
+      ${_slotNum('rdl-cell', 'Cell size', st.cellSize, L.cellSize)}`),
       sec('layout', `
       ${/* data-own: 원 배치의 반지름(항목이 도는 원) — 모서리 radius 가 아니라 Layout */ _slotNum('rdl-radius', 'Radius', st.radius, L.radius).replace('data-slot="number"', 'data-slot="number" data-own="layout"')}
-      ${_slotNum('rdl-start', '시작 각도', st.startDeg, L.startDeg)}
+      ${_slotNum('rdl-start', 'Start angle', st.startDeg, L.startDeg)}
       ${isArc ? `
-      ${_slotNum('rdl-end', '끝 각도', st.endDeg, L.endDeg)}
-      ${_slotNum('rdl-cx', '원 중심 X', st.centerX, L.centerX)}
+      ${_slotNum('rdl-end', 'End angle', st.endDeg, L.endDeg)}
+      ${_slotNum('rdl-cx', 'Circle center X', st.centerX, L.centerX)}
       <button class="prop-btn-full" id="rdl-angle-reset" style="margin-top:4px">각도 처음으로 되돌리기</button>
 ` : ''}`),
       sec('padding', `

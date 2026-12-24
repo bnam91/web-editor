@@ -573,7 +573,7 @@ function _wireSecFold(toggleId, formId, openTitle, closeTitle) {
 const _secFoldBtn = (id, bodyId, open, openTitle, closeTitle) => `<button type="button" class="prop-chain-btn" id="${id}" title="${open ? closeTitle : openTitle}" aria-expanded="${open}" aria-controls="${bodyId}">${open ? _SEC_M8 : _SEC_P8}</button>`;
 
 /* ⑫ — 섹션 너비가 왜 잠겼나(페이지 폭 고정 · 섹션마다 못 바꿈) · 한 벌 */
-const SEC_W_WHY = '섹션 너비는 페이지 폭으로 고정이에요(섹션마다 못 바꿔요) — 내보낼 폭은 Export 에서 골라요';
+const SEC_W_WHY = 'Section width is fixed to the page width (it cannot change per section) — choose the export width in Export';
 async function showSectionProperties(sec) {
   /* ★«기다리는 사이 선택이 옮겨갔나»를 먼저 기억한다 (2026-09-22 T-084).
      이 함수는 async 다 — 아래 await 한 줄이 패널 쓰기를 «다음 마이크로태스크»로 미룬다.
@@ -738,7 +738,7 @@ async function showSectionProperties(sec) {
       ${layoutSizeRowHTML({ prefix: 'sec',
         w: { id: 'sec-width-value', value: sec.offsetWidth || 860, max: sec.offsetWidth || 860, readonly: true },
         h: { id: 'sec-height-value', value: (() => { const h = window.measureSectionHeight?.(sec); return h == null ? '' : h; })(), min: 1, max: 5000 },   /* 325 — section-pin MAX_H 와 같은 수(입력만 · 옛 값 표시는 그대로) */
-        end: { id: 'sec-pin-btn', on: false, title: '높이 고정', icon: '📌' }, dims: true })}   <!-- 366 L — W·H 라벨 «Dimensions»(layout_v1.13 ④ · 칸 id·📌 그대로) · ★현빈 12942(12198 layout_v1.18 «크기 줄 끝 = 📌» · 탑 정정) — 📌 = Dimensions 엔드슬롯 그대로(12781 Component 옮김 되돌림) -->
+        end: { id: 'sec-pin-btn', on: false, title: 'Fixed height', icon: '📌' }, dims: true })}   <!-- 366 L — W·H 라벨 «Dimensions»(layout_v1.13 ④ · 칸 id·📌 그대로) · ★현빈 12942(12198 layout_v1.18 «크기 줄 끝 = 📌» · 탑 정정) — 📌 = Dimensions 엔드슬롯 그대로(12781 Component 옮김 되돌림) -->
       <!-- ⑦ 안전장치(현빈 Q10 요구 · 문구 최소) — 숨은 블럭이 있을 때만 보인다 -->
       <div class="prop-row" id="sec-pin-hidden-row" style="display:none;gap:4px;">
         <span class="prop-value-text" style="color:var(--ui-danger);white-space:nowrap;">숨은 블럭 <b class="sec-pin-hidden-n">0</b>개</span>
@@ -748,17 +748,17 @@ async function showSectionProperties(sec) {
 `),
       panelSec('layout', `
       <span class="prop-field-label" title="Align child blocks inside">Alignment</span>${layoutAlignHTML({ six: { id: 'sec-align-group', html: [   /* ★C8 A(layout_v1.29·v1.30 · 13077 · 13320) — 담는 블럭 정렬 = 공용 한 줄 6 · «Alignment» 라벨 걷음 · 세로 3 흐림(까닭) 그대로 · id 무변 · 12781 (가) */
-        alignBtn('object-h', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', attrs: { id: 'sec-align-left' } }),
-        alignBtn('object-h', 'center', { label: '가운데 정렬', title: '가운데 정렬', attrs: { id: 'sec-align-center' } }),
-        alignBtn('object-h', 'right', { label: '오른쪽 정렬', title: '오른쪽 정렬', attrs: { id: 'sec-align-right' } })
+        alignBtn('object-h', 'left', { label: 'Align left', title: 'Align left', attrs: { id: 'sec-align-left' } }),
+        alignBtn('object-h', 'center', { label: 'Align center', title: 'Align center', attrs: { id: 'sec-align-center' } }),
+        alignBtn('object-h', 'right', { label: 'Align right', title: 'Align right', attrs: { id: 'sec-align-right' } })
       ].join(''), end: _alignTextChainHTML(ALSO_ALIGN_TEXT) } })}   <!-- ★현빈 13540 ⑩ — 활성 3 만(흐린 세로 3 걷음 · 옛 12783 (가) 까닭 툴팁째) -->
 `, { std: true }),   // 409 ④ 표준 꼴(지디 · 0.9.14 · 칸 id·저장 무변)
       panelSec('padding', `
       ${layoutPadSlotHTML({ xId: 'sec-padx-number', x: secPadX, max: 100, std: true,   /* ★현빈 12781 · 시안 layout_v1.23·70 — 두 칸 [↔ 좌우 = inner 그대로][↕ 흐림] + Individual padding · 켬 = 네 칸 · 왼·오른·위 흐림 · 아래 = sec-padb(옛 Bottom 줄 옮김 · id·키·배선 무변) · 새 키 0 */
         indiv: { on: secPadB > 0, bId: 'sec-padb-number', b: { value: secPadB, min: 0, max: 200, step: 4 },   // 처음 = 아래 값 있으면 켬(옛 Bottom 줄 값이 안 숨게) · 켬/끔 = 보기만(저장 0)
-          na: { y: '섹션은 위 패딩이 없어요 — 아래는 개별 패딩에서', lx: true, r: '섹션 좌우는 한 값 — ↔ 칸', t: '섹션은 위 패딩이 없어요' } } })}
+          na: { y: 'Sections have no top padding — set bottom in individual padding', lx: true, r: 'Section sides share one value — use the ↔ field', t: 'Sections have no top padding' } } })}
       <!-- 섹션 보강(현빈 261123 · v117a) — Clip content 줄은 Layout 묶음 «맨 아래»(Padding 뒤)로 자리만 옮김 · 기본값·극성은 그대로(기본 끔은 태양 ty/0913b-clip-default 몫) -->
-      ${layoutPadExcludeClipHTML({ clip: { id: 'sec-clip-content', checked: sec.dataset.overflowVisible !== 'true', attrs: 'title="켜면 섹션 경계 밖으로 나간 부분을 캔버스·미리보기에서 자릅니다. 끄면 캔버스·미리보기에서 밖까지 보입니다(작업 보조). 내보내기 PNG는 항상 섹션 크기로 잘림."' } })}   <!-- ★C8 A(13320) — Clip = 공용 체크 줄 · 극성·저장 키 data-overflow-visible 그대로(현빈 261123 D-3) -->
+      ${layoutPadExcludeClipHTML({ clip: { id: 'sec-clip-content', checked: sec.dataset.overflowVisible !== 'true', attrs: 'title="When on, parts outside the section edge are clipped on the canvas and in preview. When off, they show outside (working aid). Exported PNGs are always clipped to the section size."' } })}   <!-- ★C8 A(13320) — Clip = 공용 체크 줄 · 극성·저장 키 data-overflow-visible 그대로(현빈 261123 D-3) -->
 `, { std: true }),   // 409 ④ 표준 꼴(지디 · 0.9.14 · 칸 id·저장 무변)
       panelSec('fill', `
       <!-- ★16:42 ⑪(현빈 QA · 261126) — 배경 그림을 색 칠 «위로»: 칠 목록 = 위가 위 층(FigCraft paints · Figma 칠 목록 꼴) · 그리기도 그림이 색 위(_applySectionBg) -->

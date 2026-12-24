@@ -64,7 +64,7 @@ export function coinSections(block) {
   const locked = isLocked(block);
   const off = locked ? ' disabled' : '';
   const [x, y] = posOf(block), r = keepRange(block);
-  const hint = '섹션 밖으로 나가도 코인의 10% 는 섹션 안에 남는다 · 밖으로 나간 부분은 잘려 보인다';
+  const hint = 'Even when moved outside the section, 10% of the coin stays inside · the part outside is clipped';
   /* 13320 — 옛 제 X/Y 두 칸 사본 → 공용 Position liveXY(블럭 옵션 = 범위·data-block-id·힌트 · id 무변 · 절 상자 id 지킴) */
   const position = `
     <div id="stk-coin-pos-section">${positionSectionHTML({ prefix: 'stk-coin', posEl: null, xy: false, liveXY: { xId: 'stk-coin-x', yId: 'stk-coin-y', x, y, title: hint,

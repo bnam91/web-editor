@@ -205,7 +205,7 @@
     if (!btn || !sec || btn.dataset.secId !== sec.id) return;
     const pinned = isPinned(sec);
     btn.setAttribute('aria-pressed', pinned ? 'true' : 'false');
-    btn.title = pinned ? '높이 고정 풀기' : '지금 높이로 고정';
+    btn.title = pinned ? 'Unfix height' : 'Fix at current height';
     const row = document.getElementById('sec-pin-hidden-row');
     if (!row) return;
     const n = pinned ? (inf ? inf.hidden : hiddenBlocks(sec).length) : 0;

@@ -289,7 +289,7 @@ export function showFreeLayoutMultiSelPanel() {
       sec('appearance', appearanceSectionHTML({ prefix: 'msp', op: { value: opVal, mixed: opVal === 'mixed' } })),   // A4 Opacity — 다르면 Mixed(빈 값 · data-empty="invalid")
       /* 표준 Position — X/Y = 부품 liveXY(다르면 Mixed = 빈 값 + data-empty=invalid · FigCraft number_field_mixed) · 숫자 칸 id msp-x/y 무변 · 배선 = 아래 Enter/blur 그대로 */
       sec('position', positionSectionHTML({ prefix: 'msp', posEl: null, xy: false, liveXY: { xId: 'msp-x', yId: 'msp-y', x: xVal, y: yVal, xMixed: xVal === 'mixed', yMixed: yVal === 'mixed' } }), { headTools: positionHeadToolsHTML({ prefix: 'msp', rotCan: false }) }),
-      sec('size', layoutSizeRowHTML({ prefix: 'msp', chain: { on: false, blocked: '여러 블럭 — 비율 사슬 없음' },   // 표준 Layout — 숫자 칸 id 무변(msp-w·msp-h) · 다르면 Mixed
+      sec('size', layoutSizeRowHTML({ prefix: 'msp', chain: { on: false, blocked: 'Multiple blocks — no proportion lock' },   // 표준 Layout — 숫자 칸 id 무변(msp-w·msp-h) · 다르면 Mixed
         w: { id: 'msp-w', value: wVal, min: 1, max: 4000, mixed: wVal === 'mixed' }, h: { id: 'msp-h', value: hVal, min: 1, max: 4000, mixed: hVal === 'mixed' } })),
       sec('layout', `${layoutGapSlotHTML({ id: 'msp-gap', value: spacing, max: 9999, mixed: spacing === 'mixed' })}
       <div class="prop-row" style="gap:3px;justify-content:space-between;">
@@ -336,7 +336,7 @@ export function showFreeLayoutMultiSelPanel() {
   wireLayoutSection({ w: _dimAxis('w'), h: _dimAxis('h'), commit: () => { window.pushHistory?.('멀티셀렉 크기/위치 변경'); window.scheduleAutoSave?.(); showFreeLayoutMultiSelPanel(); } });
   /* 간격 = 읽기 전용 판독(블럭 사이 거리 — 정렬·이동이 바꾼다) · 배선 없음(끌기 손잡이도 안 붙인다) */
   const _gapN = propPanel.querySelector('#msp-gap');
-  if (_gapN) { _gapN.readOnly = true; _gapN.title = '블럭 사이 간격(읽기 전용)'; }
+  if (_gapN) { _gapN.readOnly = true; _gapN.title = 'Gap between blocks (read only)'; }
   /* A4 Opacity — 고른 블럭 전부 · 이력 한 칸(change) */
   wireAppearanceSection({ op: { numberId: 'msp-opacity', apply: (v) => opBlocks.forEach((b) => window.setBlockOpacity?.(b, v)),
     commit: () => { window.pushHistory?.('멀티셀렉 불투명도'); window.scheduleAutoSave?.(); } } });
@@ -468,8 +468,8 @@ export function showOverlayMultiSelPanel(units = getSelectedOverlayUnits(), anch
         ${alignBtn('object-v', 'bottom', { label: 'Align bottom', title: 'Align bottom', attrs: { 'data-ov-align': 'bottom' }, base: 'msp-align-btn' })}
       </div>
       <div class="prop-row" style="gap:4px;">
-        <button class="prop-btn-sm" data-ov-dist="h" title="가로 간격 균등 (셋 이상)" style="flex:1;"${units.length < 3 ? ' disabled' : ''}>가로 균등</button>
-        <button class="prop-btn-sm" data-ov-dist="v" title="세로 간격 균등 (셋 이상)" style="flex:1;"${units.length < 3 ? ' disabled' : ''}>세로 균등</button>
+        <button class="prop-btn-sm" data-ov-dist="h" title="Distribute horizontal spacing (3 or more)" style="flex:1;"${units.length < 3 ? ' disabled' : ''}>가로 균등</button>
+        <button class="prop-btn-sm" data-ov-dist="v" title="Distribute vertical spacing (3 or more)" style="flex:1;"${units.length < 3 ? ' disabled' : ''}>세로 균등</button>
       </div>
 `), _ovPos ? sec('position', positionSectionHTML({ prefix: 'msp', posEl: null, xy: false, liveXY: _ovPos }), { headTools: positionHeadToolsHTML({ prefix: 'msp', rotCan: false }) }) : '',
       sec('fill', _fm ? _fm.html : '')],   // F6-3
@@ -735,7 +735,7 @@ export function showFlowMultiSelPanel() {
 ` + (canDistribute ? `
       <span class="prop-field-label">분배</span>
       <div class="prop-row" style="gap:3px;">
-        <button class="prop-btn-sm msp-dist-btn" data-dist="v" title="세로 간격 균등">세로 균등</button>
+        <button class="prop-btn-sm msp-dist-btn" data-dist="v" title="Distribute vertical spacing">세로 균등</button>
       </div>
 ` : '')),
       /* 12777 R15(표준 72 Typography 2줄 · typography_v1.4) — 정렬 줄 자리 = 흐림 + 까닭(여러 고름 일괄 글 정렬 기능 없음 · 못 받으면 흐림) */

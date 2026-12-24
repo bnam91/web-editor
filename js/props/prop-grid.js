@@ -1642,7 +1642,7 @@ function _grdNestColVAlignHtml(nestHit, block) {
   return colVa ? `
     <div class="prop-section" data-scope="cell">
       <div class="prop-row" style="margin-bottom:0;">
-        <span class="prop-label" title="이 열 안 내용의 세로 자리 — 두 칸 높이가 다를 때 보인다">세로 정렬 · 이 열</span>
+        <span class="prop-label" title="Vertical position of content in this column — visible when the two cells differ in height">세로 정렬 · 이 열</span>
         <div class="prop-align-group" id="grd-nest-valign-group">
           ${alignBtn('object-v', 'top', { label: 'Align top', title: 'Align top', active: colVa === 'top', attrs: { 'data-nva': 'top' } })}
           ${alignBtn('object-v', 'middle', { label: 'Align middle', title: 'Align middle', active: colVa === 'middle', attrs: { 'data-nva': 'middle' } })}
@@ -1861,7 +1861,7 @@ function _grdFxProxyOf(block, r, c, li, np, line) {
 }
 
 const _GRD_IMG_H_LOCK = '자르기 전에는 높이를 정할 수 없습니다 — 그림 비율로 그려집니다';
-const _GRD_IMG_CLIP_LOCK = '자르기 전에는 그림이 틀에 꼭 맞아 잘릴 것이 없습니다';
+const _GRD_IMG_CLIP_LOCK = 'Before cropping, the image fits the frame exactly, so there is nothing to crop';
 /** coreOnly — 그리드 자신(U1 틀)은 Image 절 «몸»만 받고 원 효과(Effects)·내용 자르기(Appearance)는 제 절로 따로 낸다. 줄 주인 빌려주기(line-host)는 옛 꼴 그대로. */
 const _grdIsImgHit = (h) => !!(h && h.li !== null && h.line && h.line.type === 'image');
 function _grdImageSectionHtml(anyHit, block, host = null, coreOnly = false) {
@@ -2312,12 +2312,12 @@ const _grdStdRow = (cells, end) => `
           <div class="ui-s2-main prop-row">${cells}${end || '<span class="ui-lay-spacer" aria-hidden="true"></span>'}</div>
         </div>`;
 function _grdPadRowsHtml(pre, label, pad, sides, placeholder) {
-  const chain = `<button type="button" class="prop-chain-btn${sides ? '' : ' active'}" id="${pre}-pad-chain" title="${sides ? '네 변을 한 값으로 묶기' : '변마다 따로 정하기'}">
+  const chain = `<button type="button" class="prop-chain-btn${sides ? '' : ' active'}" id="${pre}-pad-chain" title="${sides ? 'Link all four sides' : 'Set each side separately'}">
             <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="0.75" y="3.75" width="3.75" height="4.5" rx="1.875"/><rect x="7.5" y="3.75" width="3.75" height="4.5" rx="1.875"/>${sides ? '<line x1="5.2" y1="4.8" x2="6.8" y2="7.2"/>' : '<line x1="4.5" y1="6" x2="7.5" y2="6"/>'}</svg>
           </button>`;
   if (!sides) return _grdOneRow(_grdStdCell(label, `<input type="number" class="prop-number" id="${pre}-padding" min="0" max="200" placeholder="${placeholder}" value="${pad}" aria-label="${label}">`), chain);
-  const n = (i, ko) => _grdStdCell(ko, `<input type="number" class="prop-number" id="${pre}-pad-${_GRD_PAD_KEYS[i]}" min="0" max="200" aria-label="${ko} 여백" value="${sides[i]}">`);
-  return _grdStdRow(n(0, '위') + n(2, '아래'), chain) + _grdStdRow(n(3, '왼쪽') + n(1, '오른쪽'));
+  const n = (i, ko) => _grdStdCell(ko, `<input type="number" class="prop-number" id="${pre}-pad-${_GRD_PAD_KEYS[i]}" min="0" max="200" aria-label="${ko} padding" value="${sides[i]}">`);
+  return _grdStdRow(n(0, 'Top') + n(2, 'Bottom'), chain) + _grdStdRow(n(3, 'Left') + n(1, 'Right'));
 }
 /** apply(fields) = 그 절의 «한 길»(적용 + 히스토리 한 칸). unset = 그 길의 «키 지우기» 값. */
 function _grdWirePadSides(pre, pad, sides, unset, apply) {
@@ -2432,7 +2432,7 @@ function _grdTgtWrite(block, t, at, fields) {
 /* ★2-3 덮임 표시(지디 최종 · 0.9.14 빚 · 13678 «칸 값이 이기는 칸 = 여러 값/덮임 표시로 드러냄» · DESIGN-② §2) — 대상 = 열일 때 Fill·패딩
  *   그 열 칸 중 칸 값(bg · padding/padSides)이 있는 칸 = 열 기본값(patchCol)이 «덮인» 칸 → 전부 덮임 = 흐림+까닭(11848) · 일부 = 산 칸 + «여러 값» + 까닭 · 0 = 그대로
  *   읽기만(새 키 0 · 쓰기 길 _grdTgtWrite/patchCol 무변) · 모서리(radius)는 대상 «all» 만이라 열이면 _grdApplyTarget 이 이미 흐림 */
-const _GRD_COL_COVER_WHY = '이 열은 칸마다 값이 있어요 — 칸·행 대상으로 바꾸세요';
+const _GRD_COL_COVER_WHY = 'This column has per-cell values — switch the target to cells or rows';
 const _GRD_COL_COVER = [   // anchor = 그 줄 묶음(data-scope 상자)을 찾는 칸 — 묶음 안 컨트롤 전부에 같은 표시
   { keys: ['bg'], anchor: 'grd-cellall-bg' },
   { keys: ['padding', 'padSides'], anchor: 'grd-cellall-padding' },
@@ -2457,7 +2457,7 @@ function _grdApplyColCover(block, target, at) {
     const a = propPanel.querySelector('#' + anchor), box = a?.closest('[data-scope]');
     if (!box) return;
     const all = hit === n;
-    const why = all ? _GRD_COL_COVER_WHY : `이 열 ${n}칸 중 ${hit}칸은 칸마다 값이 있어요 — 열 기본값은 나머지 ${n - hit}칸에만 먹어요`;
+    const why = all ? _GRD_COL_COVER_WHY : `${hit} of ${n} cells in this column have their own values — the column default applies only to the other ${n - hit}`;
     box.querySelectorAll('input, select, button, textarea').forEach((el) => {
       if (el.type === 'hidden' || isFieldOff(el)) return;   // 이미 막힌 칸(대상 흐림)은 그 까닭 그대로
       el.title = why;
@@ -2497,13 +2497,13 @@ function _grdAllCellsParts(block, target, at) {
       <div data-scope="all col">
         <div class="prop-row">
           <span class="prop-label"${t === 'all' ? ' title="Horizontal align · all cells"' : ''}>${t === 'all' ? 'Horizontal' : '가로 정렬 · 이 열'}</span>
-          <select class="prop-select" id="grd-cellall-align"${t === 'all' ? ' aria-label="Horizontal align · all cells"' : ''} title="${t === 'all' ? '모든 칸의 가로 정렬(칸 align 키 · 갈리면 «기본»)' : '이 열 칸들의 가로 정렬(열 기본값 · 칸 값이 이기면 «여러 값»)'}">${_grdOptsHtml(_GRD_CELL_ALIGNS, t === 'col' || t === 'all' ? (same('align') ?? '') : '')}</select>
+          <select class="prop-select" id="grd-cellall-align"${t === 'all' ? ' aria-label="Horizontal align · all cells"' : ''} title="${t === 'all' ? 'Horizontal alignment of all cells (cell align key · «Default» when mixed)' : 'Horizontal alignment of cells in this column (column default · «Mixed» when cell values win)'}">${_grdOptsHtml(_GRD_CELL_ALIGNS, t === 'col' || t === 'all' ? (same('align') ?? '') : '')}</select>
         </div>
       </div>
       <div data-scope="all row">
         <div class="prop-row">
           <span class="prop-label"${t === 'all' ? ' title="Vertical align · all cells"' : ''}>${t === 'all' ? 'Vertical' : '세로 정렬 · 이 행'}</span>
-          <select class="prop-select" id="grd-cellall-valign"${t === 'all' ? ' aria-label="Vertical align · all cells"' : ''} title="${t === 'all' ? '모든 칸의 세로 정렬(칸 valign 키)' : '이 행 칸들의 세로 정렬'}">${_grdOptsHtml(_GRD_CELL_VALIGNS, t === 'row' || t === 'all' ? (same('valign') ?? '') : '')}</select>
+          <select class="prop-select" id="grd-cellall-valign"${t === 'all' ? ' aria-label="Vertical align · all cells"' : ''} title="${t === 'all' ? 'Vertical alignment of all cells (cell valign key)' : 'Vertical alignment of cells in this row'}">${_grdOptsHtml(_GRD_CELL_VALIGNS, t === 'row' || t === 'all' ? (same('valign') ?? '') : '')}</select>
         </div>
       </div>`,
   };
@@ -2642,20 +2642,20 @@ function _grdCellParts(anyHit, block) {
       </div>`,
     pad: `
       <div data-scope="cell">
-${_grdPadRowsHtml('grd-cell', '안쪽 여백', pad, _grdPadSidesOf(cell.padSides), '0')}
+${_grdPadRowsHtml('grd-cell', 'Inner padding', pad, _grdPadSidesOf(cell.padSides), '0')}
       </div>`,
     appearance: `
-      <div data-scope="cell">${_grdOneRow(_grdStdCell('<span title="이 «칸»의 모서리. 그림 줄의 「모서리 반경」과 다른 축이다">칸 모서리</span>', `<input type="number" class="prop-number" id="grd-cell-radius" min="0" max="200" placeholder="0" value="${rad}" aria-label="칸 모서리">`))}
+      <div data-scope="cell">${_grdOneRow(_grdStdCell('<span title="Corners of this «cell». A different setting from the image row «Corner radius»">Cell corners</span>', `<input type="number" class="prop-number" id="grd-cell-radius" min="0" max="200" placeholder="0" value="${rad}" aria-label="Cell corners">`))}
       </div>`,
     layout: `
       <div data-scope="cell">
         <div class="prop-row">
           <span class="prop-label">가로 정렬 · 이 칸</span>
-          <select class="prop-select" id="grd-cell-align" title="이 칸의 가로 정렬(기본 = 열을 따른다)">${_grdOptsHtml(_GRD_CELL_ALIGNS, cell.align)}</select>
+          <select class="prop-select" id="grd-cell-align" title="Horizontal alignment of this cell (default = follow the column)">${_grdOptsHtml(_GRD_CELL_ALIGNS, cell.align)}</select>
         </div>
         <div class="prop-row">
           <span class="prop-label">세로 정렬 · 이 칸</span>
-          <select class="prop-select" id="grd-cell-valign" title="이 칸의 세로 정렬(기본 = 블록을 따른다)">${_grdOptsHtml(_GRD_CELL_VALIGNS, cell.valign)}</select>
+          <select class="prop-select" id="grd-cell-valign" title="Vertical alignment of this cell (default = follow the block)">${_grdOptsHtml(_GRD_CELL_VALIGNS, cell.valign)}</select>
         </div>
       </div>`,
   };
@@ -2822,7 +2822,7 @@ function _ratioRowHtml(cols) {
 function _flattenRowHtml(rows, cols) {
   if (!rows || rows.length < 2) return '';
   return `
-        <button class="prop-btn" id="grd-flatten-cols" style="width:100%;margin-top:6px;" title="${rows.length}행을 열 ${cols.length}개의 «줄 묶음» 으로 접는다 — 그러면 칼럼마다 높이를 따로 준다 (⌘Z 복원)">Flatten columns</button>`;
+        <button class="prop-btn" id="grd-flatten-cols" style="width:100%;margin-top:6px;" title="Fold ${rows.length} rows into ${cols.length} column «stacks» — each column then gets its own height (⌘Z to undo)">Flatten columns</button>`;
 }
 
 /* ★343(현빈 11612·11762 · 지디 판정 261205) — 접이식 머리 = 세 칸 한 줄 [이름 · 지금 값 · 엔드슬롯 접기 토글](옛 꺾쇠 머리 걷음)
@@ -2908,7 +2908,7 @@ function _childGapRowHtml(block) {
   const v = window.gridChildGap?.(block) ?? 24;
   const lo = window.GRID_CHILD_GAP_MIN ?? 0, hi = window.GRID_CHILD_GAP_MAX ?? 80, st = window.GRID_CHILD_GAP_STEP ?? 2;
   return `
-      <div data-scope="block" title="격자와 아래 블럭 사이·블럭끼리 간격(px)">${layoutSlotNumberHTML({ id: 'grd-child-gap-number', label: '블럭 간격', value: v, min: lo, max: hi, step: st })}</div>`;   // 표준 Layout L4 블럭 슬롯 숫자(슬라이더 걷음 · id·키·범위·step 무변)
+      <div data-scope="block" title="Gap between the grid and the blocks below, and between blocks (px)">${layoutSlotNumberHTML({ id: 'grd-child-gap-number', label: 'Block gap', value: v, min: lo, max: hi, step: st })}</div>`;   // 표준 Layout L4 블럭 슬롯 숫자(슬라이더 걷음 · id·키·범위·step 무변)
 }
 
 /* ── G19 「＋ 블럭 넣기 ▾」 — 그리드 «밑»에 블럭을 쌓는다(블럭 선택 + T/G/K 는 지금처럼 «뒤 형제»: insert-anchor G3).
@@ -3477,7 +3477,7 @@ function _grdWireWidth(block) {
   }
   if (mode) {
     /* 너비 모드 — 100% = 옛 «100%» 단추 길(키 지움 updateGridBlock width:null) · 고정 = 지금 그려진 폭을 키로(그 뒤 W 칸으로 고친다) */
-    if (floating) { setCtlOff(mode, true); mode.title = 'Width sizing — 떠 있는 동안은 굳힌 폭이 정본이라 «Fill»로 못 돌린다 — Ignore Auto Layout 을 끄고 고르세요'; }   // 모드 낱말 영어(현빈 261125 17:36)
+    if (floating) { setCtlOff(mode, true); mode.title = 'Width sizing — while floating, the fixed width is the source, so it cannot go back to «Fill» — turn off Ignore Auto Layout first'; }   // 모드 낱말 영어(현빈 261125 17:36)
     mode.addEventListener('change', () => {
       if (isFieldOff(mode) || block.dataset.overlayBlock === 'true') return;
       if (mode.value === 'fill') {

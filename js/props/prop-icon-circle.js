@@ -41,7 +41,7 @@ export function showIconCircleProperties(block) {
   //   → 값을 지우면 cols 에서 쓰던 사람이 잃는다. 그래서 «내리지 않고», 무효인 레이아웃에서만
   //     끄고 이유를 붙인다(prop-laurel/prop-banner02 의 opacity:0.4;pointer-events:none 관례).
   const _padXLive  = block.parentElement?.dataset.layout === 'cols';
-  const _padXWhy   = _padXLive ? undefined : '이 행이 «가로 배치(cols)»일 때만 적용됩니다 — 세로 배치에서는 원이 가운데 정렬이라 좌우 패딩이 상쇄됩니다';
+  const _padXWhy   = _padXLive ? undefined : 'Applies only when this row is laid out horizontally (cols) — in vertical layout the circle is centered, so side padding cancels out';
 
   const hasImage = block.classList.contains('has-image');
   const std = compTabInScope(block);   // ★③ F3-b — COMP_TAB_FAMILY.f3 켜면 범위 안 = 에셋과 같은 표준 접기(13540 ⑨) · 끔 = 옛 바이트

@@ -250,7 +250,7 @@ export function showShapeProperties(block) {
         w: { id: 'shape-w-num', value: w, min: 10, max: 860 }, h: { id: 'shape-h-num', value: h, min: 10, max: 860 }, std: true, dims: true }), { std: true }),   // ★C7 ② layout_v1.31 L5(현빈 13108) — 22~27 도형 전부 W·H 위 «Dimensions»(절 몸 = 표준 frame 판)   // 366 갈래 끝 — 23 선·24 화살표 W·H 라벨 «Dimensions»(표준 덤프 · 26 다각형 등 = Width/Height 그대로)   // 409 ⑥ 표준 꼴(지디 · data-std-form · ③ 꼴)
       // 원·별 «간격» = Layout(Gap) · «개수» = Component(kind · C7 ② layout_v1.31 L5 · 현빈 13108)
       /* 원 «간격»(1013t2A1)·별 «간격»(현빈 2026-10-07) = 개수 2 이상일 때만 · 개수 1 이면 Layout 몸 = '' (C7 ② · rp-u4 H2 «빈 머리 0» — 주석만 남은 빈 몸이 머리만 그리던 것) */
-      sec('padding', compTabInScope(block) ? layoutPadSlotHTML({ na: '도형은 패딩 칸이 없어요 — 크기는 W·H 로 정해요' }) : '', { std: true }),   // QA34 4-2 — 8910 Layout Padding = 흐림+까닭(에셋 L5a 꼴 · 끔 = 옛 바이트)
+      sec('padding', compTabInScope(block) ? layoutPadSlotHTML({ na: 'Shapes have no padding — set the size with W and H' }) : '', { std: true }),   // QA34 4-2 — 8910 Layout Padding = 흐림+까닭(에셋 L5a 꼴 · 끔 = 옛 바이트)
       sec('layout', isEllipse ? `${ellCount > 1 ? layoutGapSlotHTML({ id: 'shape-ellipse-gap-num', value: ellGap, min: ELLIPSE_GAP_MIN, max: ELLIPSE_GAP_MAX }) : ''}`
         : shapeType === 'star' ? `${starCount > 1 ? layoutGapSlotHTML({ id: 'shape-star-gap-num', value: starGap, min: STAR_GAP_MIN, max: STAR_GAP_MAX }) : ''}` : ''),   // ★표준 Layout L3·L4 — 갯수 = 블럭 슬롯 숫자 · 간격 = 간격 슬롯(슬라이더 걷음 · id·키·범위 무변 · 막힘(가림막·별점)은 배선에서 disabled)
       /* ★표준 Appearance A4 — Opacity · 옛 «가림막» 줄은 Effects 로(A5 · 현빈 261124 7-4 · id·키·배선 무변) · ★327⑤(지디 261201) 사각형 = + Corner radius(새 키 data-shape-radius · 모서리 따로 data-shape-radius-tl… · ⛔옛 data-radius = Offset Path 것 · 리뷰 ①) */

@@ -102,7 +102,7 @@ function _wireCellSection(block, st, selCell) {
   $('sld-cell-back')?.addEventListener('click', () => { window.deselectAll?.(); window.selectBlock?.(block.id); showSlideProperties(block); });   // 142 칸 패널 → 슬라이드 전체 설정
 }
 
-const SLD_PAD_NA_WHY = '슬라이드는 패딩 값이 없어요 — 사진 사이는 Gap · 카드 크기는 Size 로';
+const SLD_PAD_NA_WHY = 'Slides have no padding — use Gap between photos and Size for card size';
 export function showSlideProperties(block, opts = {}) {
   if (!block) return;
   const st = readSlideState(block);
@@ -219,20 +219,20 @@ const _SB_UP = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stro
 const _SB_DN = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10.5h8M6 1.5v6M3.5 5L6 7.5 8.5 5"/></svg>';
 function _dotsRowsHTML(L) {
   const kind = L.dots === 'none' ? 'none' : L.dotShape, top = L.dots === 'top';
-  const posT = `점 표시 위치: ${top ? '위' : '아래'} — 누르면 ${top ? '아래' : '위'}`;
+  const posT = `Dot position: ${top ? 'Top' : 'Bottom'} — click for ${top ? 'Bottom' : 'Top'}`;
   const head = `
-      <div class="prop-row"><span class="prop-label">점 표시</span><select class="prop-select" id="sld-dots-kind" aria-label="표시 모양" title="표시 모양 — 없음 · 점 · 진행바" style="flex:1 1 0;min-width:0">
+      <div class="prop-row"><span class="prop-label">점 표시</span><select class="prop-select" id="sld-dots-kind" aria-label="Indicator style" title="Indicator style — None · Dots · Progress bar" style="flex:1 1 0;min-width:0">
         ${[['none', 'None'], ['dots', '점'], ['bar', '진행바']].map(([v, t]) => `<option value="${v}"${kind === v ? ' selected' : ''}>${t}</option>`).join('')}
       </select>${kind === 'none' ? '' : `<button type="button" class="prop-chain-btn" id="sld-dots-pos" data-pos="${top ? 'top' : 'bottom'}" aria-label="${posT}" title="${posT}">${top ? _SB_UP : _SB_DN}</button>`}</div>`;
   if (kind === 'none') return head;
   if (kind === 'bar') return head + `
-      ${layoutSlotNumberHTML({ id: 'sld-bargap-number', label: '칸↔바 갭', value: L.dotGap, min: 0, max: 40 })}
-      ${layoutSlotNumberHTML({ id: 'sld-barh-number', label: '바 두께', value: L.barThick, min: 1, max: 12 })}
+      ${layoutSlotNumberHTML({ id: 'sld-bargap-number', label: 'Cell–bar gap', value: L.dotGap, min: 0, max: 40 })}
+      ${layoutSlotNumberHTML({ id: 'sld-barh-number', label: 'Bar thickness', value: L.barThick, min: 1, max: 12 })}
       <div class="prop-row"><span class="prop-label">채운 색</span>${colorFieldHTML({ idPrefix: 'sld-bon', hex: L.dotOn })}</div>
       <div class="prop-row"><span class="prop-label">빈 색</span>${colorFieldHTML({ idPrefix: 'sld-boff', hex: L.dotOff })}</div>`;
   return head + `
-      ${layoutSlotNumberHTML({ id: 'sld-dotgap-number', label: '칸↔점 갭', value: L.dotGap, min: 0, max: 40 })}
-      ${layoutSlotNumberHTML({ id: 'sld-dotspace-number', label: '점 간격', value: L.dotSpace, min: 2, max: 40 })}
+      ${layoutSlotNumberHTML({ id: 'sld-dotgap-number', label: 'Cell–dot gap', value: L.dotGap, min: 0, max: 40 })}
+      ${layoutSlotNumberHTML({ id: 'sld-dotspace-number', label: 'Dot spacing', value: L.dotSpace, min: 2, max: 40 })}
       <div class="prop-row"><span class="prop-label">켜진 점</span>${colorFieldHTML({ idPrefix: 'sld-don', hex: L.dotOn })}</div>
       <div class="prop-row"><span class="prop-label">꺼진 점</span>${colorFieldHTML({ idPrefix: 'sld-doff', hex: L.dotOff })}</div>`;
 }
