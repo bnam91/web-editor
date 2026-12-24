@@ -6,6 +6,8 @@
  *   L0 [표 뜨기] KO20_OUT=<json> 이면 지금 판 자리 목록을 씀(바탕에서 표 나눔용 · 시험 아님)
  *   A1 [ⓐ] fixtures/ko-sweep-20-a-5f22b66d7.json 의 ⓐ 자리(상태·칸 id·한글) — 지금 판 같은 상태·같은 칸 id 에 그 한글 글이 없어야(영어로 옮김)
  *   A2 [무변] ⓐ 자리 칸 id 는 그대로 있어야(낱말만 바꿈 · 키·저장 값 무변)
+ *   A3 [ⓐ′ · 덧 지디 판 탑 261224] 8910 에 같은 낱말 짝이 다른 자리에 있는 62 자리(fixtures/ko-sweep-20-a2-5f22b66d7.json) — 같은 낱말 = 같은 영어:
+ *      그 자리 한글 글 0 + 그 칸(id) 글에 표의 8910 영어가 보임(짝 여럿 = 그 중 하나) · A4 칸 id 무변
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 tests/dom/ko-sweep-20-panel-labels-f9.dom.spec.js */
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
@@ -14,7 +16,9 @@ require('./_ng-admin.js');
 const { eachState } = require('./_ko-sweep-states.js');
 
 const A_FX = path.join(__dirname, 'fixtures', 'ko-sweep-20-a-5f22b66d7.json');
-const readKo = (page) => page.evaluate(() => {
+const A2_FX = path.join(__dirname, 'fixtures', 'ko-sweep-20-a2-5f22b66d7.json');
+const WANT = [...new Set(JSON.parse(fs.readFileSync(A2_FX, 'utf8')).rows.map((r) => r.id))];   // A3 영어 볼 칸 id
+const readKo = (page) => page.evaluate((WANT) => {
   const H = /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF]/;
   const root = document.querySelector('#panel-right'); const out = []; const ids = new Set();
   root.querySelectorAll('[id]').forEach((e) => ids.add(e.id));
@@ -25,8 +29,9 @@ const readKo = (page) => page.evaluate(() => {
     let p = el; while (p && p !== root && !p.id) p = p.parentElement;
     out.push({ sec: el.closest('[data-sec]')?.dataset.sec || '-', id: p && p !== root ? p.id : '—', text: t });
   }
-  return { ko: out, ids: [...ids] };
-});
+  const txt = {}; for (const id of WANT) { const e = document.getElementById(id); if (e && root.contains(e)) txt[id] = e.textContent.replace(/\s+/g, ' ').trim(); }
+  return { ko: out, ids: [...ids], txt };
+}, WANT);
 let SEEN = null;
 const census = async (page) => { if (!SEEN) SEEN = await eachState(page, readKo); return SEEN; };
 
@@ -51,4 +56,22 @@ test('A2 [무변] ⓐ 자리 칸 id 그대로', async ({ page }) => {
   const { seen } = await census(page);
   const gone = A.filter((r) => !(seen[r.state]?.ids || []).includes(r.id));
   expect(gone.map((r) => `${r.state} ${r.id}`), 'ⓐ 칸 id 사라짐').toEqual([]);
+});
+test('A3 [ⓐ′] 8910 같은 낱말 짝 자리 = 한글 글 0 · 표의 영어 보임', async ({ page }) => {
+  test.setTimeout(600000);
+  const A = JSON.parse(fs.readFileSync(A2_FX, 'utf8')).rows;
+  expect(A.length, '[전제] ⓐ′ 자리 있음').toBeGreaterThan(0);
+  const { seen, errs } = await census(page);
+  expect(errs, '[전제] 모든 상태 패널 열림').toEqual([]);
+  const left = A.filter((r) => (seen[r.state]?.ko || []).some((k) => k.id === r.id && k.text === r.text));
+  expect(left.map((r) => `${r.state} ${r.sec} ${r.id} «${r.text}» → ${r.en}`), '★ⓐ′ 자리에 한글 남음').toEqual([]);
+  const noEn = A.filter((r) => !r.en.split(' / ').some((e) => (seen[r.state]?.txt?.[r.id] || '').includes(e)));
+  expect(noEn.map((r) => `${r.state} ${r.id} 기대 «${r.en}»`), '★ⓐ′ 자리에 8910 영어 안 보임').toEqual([]);
+});
+test('A4 [무변] ⓐ′ 자리 칸 id 그대로', async ({ page }) => {
+  test.setTimeout(600000);
+  const A = JSON.parse(fs.readFileSync(A2_FX, 'utf8')).rows;
+  const { seen } = await census(page);
+  const gone = A.filter((r) => !(seen[r.state]?.ids || []).includes(r.id));
+  expect(gone.map((r) => `${r.state} ${r.id}`), 'ⓐ′ 칸 id 사라짐').toEqual([]);
 });

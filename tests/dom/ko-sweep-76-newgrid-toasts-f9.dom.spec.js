@@ -3,6 +3,7 @@
  *   6종 = hub-in/mikasa/RT-rc6-newgrid-261223.md(md5 861b44cb) «① 한글 알림 6 종» K1~K6 그대로
  *   잼 = 그 동작을 그대로 일으켜 #editor-toast 에 뜬 글을 받아 «한글 0» · 동작 결과(칸 수·클립·그리드 수)는 지금과 같아야(무변 대조)
  *   알림 받기 = MutationObserver(#editor-toast 하나 · drag-utils.js showToast) · 진짜 OS 키 0(키 = Playwright 합성 · 복사·붙이기 = ClipboardEvent 합성 · 시스템 클립보드 0)
+ *   덧(지디 판 · 탑 261224): K7 열 띠 ⌘C · ⌘X 알림 둘(frame-grid.js:1181 _onBandKey · 6종 밖 같은 꼴) — 키 = 합성 KeyboardEvent(window 캡처 처리기 · 진짜 키 0)
  *   ★낱말은 정하지 않음(영어 문구 = 짓는 손 몫) — «한글 글자 0 · 알림이 떴다» 만 본다
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 tests/dom/ko-sweep-76-newgrid-toasts-f9.dom.spec.js */
 const { test, expect } = require('@playwright/test');
@@ -90,5 +91,18 @@ test('K6 붙일 것 없을 때 붙이기 = 아무 일 없음 + 알림 한글 0',
   await settle(page);
   await seen(page, 'K6 빈 클립');
   expect(await nGrids(page), 'K6 무변').toBe(n0);
+  expect(s.errs).toEqual([]);
+});
+test('K7 [덧] 열 띠 고름 ⌘C · ⌘X = 아직 안 됨(그리드 무변) + 알림 한글 0', async ({ page }) => {
+  const s = await scene(page); await listen(page);
+  const key = (code) => page.evaluate((code) => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: code.slice(3).toLowerCase(), code, metaKey: true, bubbles: true, cancelable: true })), code);
+  for (const code of ['KeyC', 'KeyX']) {
+    await pickHost(page, s); await tapBand(page, 'col', 0);
+    await page.evaluate(() => document.activeElement?.blur?.());
+    await key(code); await settle(page);
+    await seen(page, `K7 열 띠 ⌘${code.slice(3)}`);
+    expect(await grid(page, s.host), `K7 ⌘${code.slice(3)} 무변 · 그리드 그대로`).toEqual({ cols: 2, rows: 2, text: ['00:칸 A 글', '01:칸 B 글', '10:', '11:'] });
+    await page.evaluate(() => { window.__toasts.length = 0; }); await deselect(page); await frames2(page);
+  }
   expect(s.errs).toEqual([]);
 });
