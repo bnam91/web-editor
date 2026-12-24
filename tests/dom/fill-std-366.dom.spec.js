@@ -346,11 +346,18 @@ const c223Itb = (nn, pin, bad) => { if (nn !== '10') return pin;
 const c409Default = (nn, pin) => (['10', '31'].includes(nn) ? pin.replace(F409, (m, h) => `${h}Default<`) : pin);   // 핀이 이미 «Default» 면 그대로
 const c5JokerRot = (pin, bad) => { if (pin.split(C5_ROT[0]).length === 1 && pin.split(C5_ROT[1]).length === 2) return pin;   // ★다시 핀 d1b34a78f — 핀이 이미 #176 readonly 꼴(한 번)이면 그대로 견줌
   const n = pin.split(C5_ROT[0]).length - 1; if (n !== 1) { bad.push(`56 C5 회전 짝 핀에 ${n} 번(1 이어야)`); return pin; } return pin.replace(C5_ROT[0], C5_ROT[1]); };
+/* ★0.9.16 A 한→영(지디 261225 미리 GO · f8) — 지금 판 바이트에 되돌림 짝(tests/unit/_ko-sweep-back.mjs koSweepBack · _p13-back 과 같은 법)을 걸고 핀과 견줌 · 그 밖 바이트 = 한 글자도 같아야(단언 약화 0) */
+let KB = (x) => x;
+/* 블럭마다 다른 짝(같은 글이 다른 블럭 핀엔 이미 영어 = 겹 짝 불가 → 그 상태만) */
+const KB_STATE = { '50': [['min-width:0;">Shadow<', 'min-width:0;">그림자<']], '68': [['data-val="none">None<', 'data-val="none">없음<'], ['<br>or click to choose<', '<br>또는 클릭해서 선택<']] };
+test.beforeAll(async () => { KB = (await import(require('url').pathToFileURL(require('path').join(__dirname, '..', 'unit', '_ko-sweep-back.mjs')).href)).koSweepBack; });
 test('G2 기본 바이트 같음 — 범위 밖 · 409④ 셋 · Fill 없는 범위 = 패널 그대로 · 범위 Fill = Fill 절 밖 그대로', () => {
   const bad = [];
   /* 다른 첫 줄(구조 단위 — 고정 창 아님 · tests/unit/fixed-window-census W1) */
   const at = (a, o) => { const A = a.split('\n'), O = o.split('\n'); let k = 0; while (A[k] === O[k]) k++; return `줄 ${k + 1} 지금 «${A[k] ?? '(끝)'}» · 핀 «${O[k] ?? '(끝)'}»`; };
-  for (const [nn] of STATES) { const r = ROWS[nn]; if (!r) { bad.push(nn + ' 못 잼'); continue; }
+  for (const [nn] of STATES) { const r0 = ROWS[nn]; if (!r0) { bad.push(nn + ' 못 잼'); continue; }
+    const kb = (x) => { let t = KB(x); for (const [e, k] of (KB_STATE[nn] || [])) t = t.split(e).join(k); return t; };
+    const r = { ...r0, a: { ...r0.a, panel: kb(r0.a.panel), outside: kb(r0.a.outside), secs: (r0.a.secs || []).map(kb) } };   // A 한→영 되돌림(지금 판만)
     if (nn === '28') exactPanelG1(r.a.secs.join('\n'), 'g2-28').forEach((x) => bad.push(`28 12777 밖 절 ${x}`));   // ★기대 바뀜(0.9.14.1 G1 고침 cf09badea · s0pos · 지디·탑 판) — 프레임 Layout 조각 안 냄 · 숨은 정렬 단추 = Padding 조각 끝
     else if (CHG12777.includes(nn) && ALIGN_ROW_0914[nn]) {   // ★기대 바뀜(0.9.14.1 · 현빈 15545·15546 · 지디 판 · 탑 261214 ② 골든 갈음) — 핀 ↔ 지금 = 정렬 줄 자리만(_align-row-diff.js 허용 짝) · 그 밖 바뀜 0 그대로 — 28·70 만(59 sticker 옛 빨 그대로)
       const d = alignOnlyDiff(r.a.secs.join('\n'), r.o.secs.join('\n'));   // 70 = A 짝 없음(D·E)
