@@ -1,4 +1,4 @@
-/* 지디 261224 A 한글 · 0.9.16 · 되돌림 짝 151
+/* 지디 261224 A 한글 · 0.9.16 · 되돌림 짝 151 · C7 블럭 짝 22
  * _ko-sweep-back.mjs — 0.9.16 A 한글→영어(현빈 GO 18940 · 지디 261224 A 한글 · 옛 핀 갈음) 낱말 되돌림
  *   _p13-back.mjs 와 같은 법: 바이트 시험이 옛 판(커밋·골든·해시)과 견줄 때 «A 판이 일부러 바꾼 낱말»만 옛 한글로 되돌린다 → 그 밖 바이트는 한 글자도 같아야(단언 약화 0)
  *   짝 = 짓는 쪽 판(7a62ef984) 산출과 옛 기대의 토큰 차에서 기계로 뽑은 것(옛 = 한글 · 새 = 한글 0 만) · 정확한 글 짝만 · 긴 것 먼저 */
@@ -23,7 +23,6 @@ export const KO_SWEEP_PAIRS = [
   ["title=\"When on, parts outside the section edge are clipped on the canvas and in preview. When off, they show outside (working aid). Exported PNGs are always clipped to the section size.\"", "title=\"켜면 섹션 경계 밖으로 나간 부분을 캔버스·미리보기에서 자릅니다. 끄면 캔버스·미리보기에서 밖까지 보입니다(작업 보조). 내보내기 PNG는 항상 섹션 크기로 잘림.\""],
   ["        <label class=\"ui-check\" data-part=\"check\"><input type=\"checkbox\" class=\"ui-check-box\" id=\"icb-clip-toggle\" checked=\"\"><span class=\"ui-check-label\">Clip content</span></label>", "        <label class=\"ui-check\" data-part=\"check\"><input type=\"checkbox\" class=\"ui-check-box\" id=\"icb-clip-toggle\" checked=\"\"><span class=\"ui-check-label\">내용 자르기</span></label>"],
   ["title=\"Horizontal padding — Applies only when this row is laid out horizontally (cols) — in vertical layout the circle is centered, so side padding cancels out\"", "title=\"Horizontal padding — 이 행이 «가로 배치(cols)»일 때만 적용됩니다 — 세로 배치에서는 원이 가운데 정렬이라 좌우 패딩이 상쇄됩니다\""],
-  ["        <div class=\"prop-row\"><span class=\"prop-label\">Position</span><button class=\"prop-action-btn secondary\" id=\"ss-bg-pos-btn\" style=\"flex:1\"", "        <div class=\"prop-row\"><span class=\"prop-label\">위치</span><button class=\"prop-action-btn secondary\" id=\"ss-bg-pos-btn\" style=\"flex:1\""],
   ["<span>Size</span><div class=\"prop-icon-input\" data-part=\"number\" data-field=\"layout-one\"><span class=\"prop-xy-label ui-app-scrub\" id=\"zm-size-", "<span>크기</span><div class=\"prop-icon-input\" data-part=\"number\" data-field=\"layout-one\"><span class=\"prop-xy-label ui-app-scrub\" id=\"zm-size-"],
   ["title=\"Applies only when this row is laid out horizontally (cols) — in vertical layout the circle is centered, so side padding cancels out\"", "title=\"이 행이 «가로 배치(cols)»일 때만 적용됩니다 — 세로 배치에서는 원이 가운데 정렬이라 좌우 패딩이 상쇄됩니다\""],
   ["title=\"Ignore Auto Layout — Frame — take it out of auto layout and keep it in place (formerly «overlay»). Click again to put it back.\"", "title=\"Ignore Auto Layout — 프레임을 자동배치에서 빼서 그 자리에 둔다(옛 «오버레이»). 다시 누르면 원래 자리로 돌아간다.\""],
@@ -63,9 +62,7 @@ export const KO_SWEEP_PAIRS = [
   ["aria-label=\"Width follows the row, so proportions can't be locked\"", "aria-label=\"너비가 줄 폭에 맞춰져 있어 비율을 묶을 수 없어요\""],
   ["id=\"sec-align-right\" title=\"Align right\" aria-label=\"Align right\"", "id=\"sec-align-right\" title=\"오른쪽 정렬\" aria-label=\"오른쪽 정렬\""],
   ["id=\"zm-img-btn\" style=\"width:100%;margin-top:6px;\">Choose image<", "id=\"zm-img-btn\" style=\"width:100%;margin-top:6px;\">이미지 선택...<"],
-  ["/option><option value=\"h2\">Heading</option><option value=\"icon\"", "/option><option value=\"h2\">+ 제목</option><option value=\"icon\""],
   ["aria-label=\"Corner radius — This block doesn't use this field\"", "aria-label=\"Corner radius — 이 블럭은 이 칸을 받지 않아요\""],
-  ["          <option value=\"body\">Text</option><option value=\"h2\"", "          <option value=\"body\">+ 텍스트</option><option value=\"h2\""],
   ["title=\"Width — Gaps follow the row width — only height is set\"", "title=\"Width — 간격은 줄 폭을 따라요 — 높이만 정해요\""],
   ["aria-label=\"Rotate 90° clockwise — This block does not rotate\"", "aria-label=\"90° 시계 방향 회전 — 이 블럭은 회전이 없어요\""],
   ["id=\"sec-align-left\" title=\"Align left\" aria-label=\"Align left\"", "id=\"sec-align-left\" title=\"왼쪽 정렬\" aria-label=\"왼쪽 정렬\""],
@@ -88,18 +85,14 @@ export const KO_SWEEP_PAIRS = [
   ["id=\"mdl-bg-img-btn\" style=\"flex:1\">Choose image<", "id=\"mdl-bg-img-btn\" style=\"flex:1\">이미지 선택<"],
   ["title=\"Drag left or right to change the angle\"", "title=\"좌우로 끌면 각도가 바뀐다\""],
   ["aria-label=\"This block doesn't use this field\"", "aria-label=\"이 블럭은 이 칸을 받지 않아요\""],
-  ["          <span class=\"prop-label\">Size</span>", "          <span class=\"prop-label\">사이즈</span>"],
   ["title=\"Columns — drag left or right to change\"", "title=\"Columns — 좌우로 끌면 바뀐다\""],
   ["title=\"Stack — stack children top to bottom\"", "title=\"Stack — 자식을 위에서 아래로 쌓는다\""],
-  ["title=\"Background opacity · drag to change\"", "title=\"배경 투명도 · drag to change\""],
   ["title=\"Rows — drag left or right to change\"", "title=\"Rows — 좌우로 끌면 바뀐다\""],
-  ["/option><option value=\"icon\">Icon</option>", "/option><option value=\"icon\">+ 아이콘</option>"],
   ["title=\"This block doesn't use this field\"", "title=\"이 블럭은 이 칸을 받지 않아요\""],
   ["title=\"Available for admin accounts only\"", "title=\"어드민 계정에서만 사용할 수 있습니다\""],
   ["title=\"Freeform — place children freely\"", "title=\"Freeform — 자식을 자유 자리에 둔다\""],
   ["title=\"Tag padding · drag to change\"", "title=\"태그 좌우 · drag to change\""],
   ["title=\"Sections have no top padding\"", "title=\"섹션은 위 패딩이 없어요\""],
-  ["<span class=\"prop-label\">Size</span>", "<span class=\"prop-label\">사이즈</span>"],
   ["title=\"Mark size · drag to change\"", "title=\"부호 크기 · drag to change\""],
   ["title=\"Save as component — expand\"", "title=\"컴포넌트로 저장 — 펼치기\""],
   ["title=\"This block does not rotate\"", "title=\"이 블럭은 회전이 없어요\""],
@@ -107,7 +100,6 @@ export const KO_SWEEP_PAIRS = [
   ["id=\"mdl-pf-img-btn\">Choose image<", "id=\"mdl-pf-img-btn\">이미지 선택<"],
   ["title=\"Mark Y · drag to change\"", "title=\"부호 위치 · drag to change\""],
   ["aria-label=\"Individual corners\"", "aria-label=\"Individual corners — 모서리 따로\""],
-  ["aria-label=\"Background opacity\"", "aria-label=\"배경 투명도\""],
   ["title=\"Fix at current height\"", "title=\"지금 높이로 고정\""],
   ["title=\"Rotate 90° clockwise\"", "title=\"90° 시계 방향 회전\""],
   ["aria-label=\"Flip horizontal\"", "aria-label=\"좌우 반전\""],
@@ -117,14 +109,12 @@ export const KO_SWEEP_PAIRS = [
   ["aria-label=\"Fixed height\"", "aria-label=\"높이 고정\""],
   ["aria-label=\"Tag padding\"", "aria-label=\"태그 좌우\""],
   ["title=\"Flip horizontal\"", "title=\"좌우 반전\""],
-  [">Edit background image<", ">배경이미지 편집<"],
   ["aria-label=\"Mark size\"", "aria-label=\"부호 크기\""],
   ["data-tail=\"none\">None<", "data-tail=\"none\">없음<"],
   ["data-tape=\"none\">None<", "data-tape=\"none\">없음<"],
   ["title=\"Flip vertical\"", "title=\"상하 반전\""],
   ["aria-label=\"Collapse\"", "aria-label=\"접기\""],
   [">(Desktop app only)<", ">(앱에서만)<"],
-  [">Background opacity<", ">배경 투명도<"],
   ["title=\"Height 120px\"", "title=\"높이 120px\""],
   ["title=\"Height 160px\"", "title=\"높이 160px\""],
   ["title=\"Height 200px\"", "title=\"높이 200px\""],
@@ -156,5 +146,130 @@ export const KO_SWEEP_PAIRS = [
   ["title=\"오른쪽 정렬\" aria-label=\"Align right\"", "title=\"오른쪽 정렬\" aria-label=\"오른쪽 정렬\""],
   ["aria-label=\"접기\" title=\"Collapse\"", "aria-label=\"접기\" title=\"접기\""],   // 31 카드 Grid 접기 단추(aria 먼저 되돌린 뒤 title)
   ["<span class=\"prop-field-label\">Shape</span>", "<span class=\"prop-field-label\">모양</span>"],   // 12 인용구 모양 머리
+  ["title=\"Buzz runs in free layout — to stack, use Stack in the Buzz section\"", "title=\"버즈는 자유 배치로 돌아요 — 쌓기는 Buzz 절의 배치 «스택»\""],   // 39 버즈 배치 띠(fill-12777 R9)
+  /* 짝 덧(f8 · bt2-safety T6 그리드 패널 골든 지금↔골든 글 토큰 차) */
+  [">Inner padding<", ">안쪽 여백<"],
+  ["aria-label=\"Inner padding\"", "aria-label=\"안쪽 여백\""],
+  ["title=\"Set each side separately\"", "title=\"변마다 따로 정하기\""],
+  ["title=\"Horizontal alignment of this cell (default = follow the column)\"", "title=\"이 칸의 가로 정렬(기본 = 열을 따른다)\""],
+  ["title=\"Vertical alignment of this cell (default = follow the block)\"", "title=\"이 칸의 세로 정렬(기본 = 블록을 따른다)\""],
+  ["title=\"Corners of this «cell». A different setting from the image row «Corner radius»\"", "title=\"이 «칸»의 모서리. 그림 줄의 「모서리 반경」과 다른 축이다\""],
+  [">Cell corners<", ">칸 모서리<"],
+  ["aria-label=\"Cell corners\"", "aria-label=\"칸 모서리\""],
+  ["title=\"Before cropping, the image fits the frame exactly, so there is nothing to crop\"", "title=\"자르기 전에는 그림이 틀에 꼭 맞아 잘릴 것이 없습니다\""],
 ];
 export function koSweepBack(h) { let s = String(h); for (const [n, o] of KO_SWEEP_PAIRS) s = s.split(n).join(o); return s; }
+
+/* ★C7 블럭 짝(f8 · 지디 261225 A 넓은 판) — c7-layout-rpqa · c7-typo-rpqa 판정 = «그 블럭 그 절»에만 거는 짝(짧은 글 Size·Radius 등은 다른 블럭엔 원래 영어라 겹 짝 불가)
+ *   뽑기 = 같은 장면 바탕 판(5f22b66d7+시험) R 과 A 판 R 의 그 절 토큰 차 · 건 뒤 = 바탕 바이트·라벨과 같음 확인 */
+export const KO_SWEEP_C7 = {
+ "layout": {
+  "31": [
+   [
+    "title=\"Columns — drag left or right to change\"",
+    "title=\"Columns — 좌우로 끌면 바뀐다\""
+   ],
+   [
+    "title=\"Rows — drag left or right to change\"",
+    "title=\"Rows — 좌우로 끌면 바뀐다\""
+   ],
+   [
+    "aria-label=\"Collapse\"",
+    "aria-label=\"접기\""
+   ],
+   [
+    "title=\"Collapse\"",
+    "title=\"접기\""
+   ]
+  ],
+  "32": [
+   [
+    "title=\"Wave the segment edges (the white gaps wave at the same thickness)\"",
+    "title=\"마디 경계를 물결 모양으로(흰 틈이 같은 두께로 물결친다)\""
+   ],
+   [
+    "title=\"Spacing · drag to change\"",
+    "title=\"마디 간격 · drag to change\""
+   ],
+   [
+    "aria-label=\"Spacing\"",
+    "aria-label=\"마디 간격\""
+   ],
+   [
+    ">Spacing<",
+    ">마디 간격<"
+   ]
+  ],
+  "35": [
+   [
+    ">Preset<",
+    ">스타일<"
+   ]
+  ],
+  "41": [
+   [
+    "title=\"Top/bottom of overlapping cells when the gap is negative\"",
+    "title=\"간격이 음수일 때 겹친 칸의 위아래\""
+   ],
+   [
+    "title=\"Sheet height · drag to change\"",
+    "title=\"용지 높이 · drag to change\""
+   ],
+   [
+    "aria-label=\"Sheet height\"",
+    "aria-label=\"용지 높이\""
+   ],
+   [
+    ">Sheet height<",
+    ">용지 높이<"
+   ]
+  ],
+  "44": [
+   [
+    "title=\"Leaf gap · all cells (bulk)\"",
+    "title=\"잎 간격 · 모든 칸(일괄)\""
+   ]
+  ],
+  "46": [
+   [
+    "title=\"Start angle · drag to change\"",
+    "title=\"시작 각도 · drag to change\""
+   ],
+   [
+    "title=\"Radius · drag to change\"",
+    "title=\"반지름 · drag to change\""
+   ],
+   [
+    "aria-label=\"Start angle\"",
+    "aria-label=\"시작 각도\""
+   ],
+   [
+    "aria-label=\"Radius\"",
+    "aria-label=\"반지름\""
+   ],
+   [
+    ">Start angle<",
+    ">시작 각도<"
+   ],
+   [
+    ">Radius<",
+    ">반지름<"
+   ]
+  ]
+ },
+ "typography": {
+  "49": [
+   [
+    ">Size<",
+    ">크기<"
+   ]
+  ],
+  "53": [
+   [
+    ">Size<",
+    ">크기<"
+   ]
+  ]
+ }
+};
+export function koSweepBackC7(sec, n, h) { let s = String(h); for (const [e, k] of ((KO_SWEEP_C7[sec] || {})[n] || [])) s = s.split(e).join(k); return s; }

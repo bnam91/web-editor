@@ -47,6 +47,12 @@ test.describe.serial('C7 장면 · 판정(장면 R 공유 = 한 일꾼 · 판정
 scenes(test, R);
 
 test('[판정] 바탕 대조 — 단계마다 expect.soft(빨강 하나가 뒤 단계를 안 가림)', async () => {
+  /* ★0.9.16 A 한→영(지디 261225 미리 GO · f8) — 판정 앞 «지금 판 R» 의 그 블럭 그 절에 되돌림 짝(_ko-sweep-back.mjs KO_SWEEP_C7) · 바탕·스냅샷 손 0 · 그 밖 바이트 한 글자도 같아야 */
+  const { KO_SWEEP_C7, koSweepBackC7 } = await import(require('url').pathToFileURL(require('path').join(__dirname, '..', 'unit', '_ko-sweep-back.mjs')).href);
+  for (const [sec, by] of Object.entries(KO_SWEEP_C7)) for (const n of Object.keys(by)) if (R[n]) {
+    if (R[n].sec?.[sec] != null) R[n].sec[sec] = koSweepBackC7(sec, n, R[n].sec[sec]);
+    if (R[n].secLabels?.[sec]) R[n].secLabels[sec] = R[n].secLabels[sec].map((l) => koSweepBackC7(sec, n, '>' + l + '<').slice(1, -1));
+  }
   await test.step('L3 25·27 도형 개수 칸 = Component 1 · Design Layout 0', async () => {
   const B = base();
   const r = SHAPE.map((n) => { const ids = (B[n].secIds.layout || []).filter((i) => /count/.test(i)); return { n, ids, lay: ids.filter((i) => (R[n].secIds.layout || []).includes(i)).length, comp: ids.map((i) => R[n].compIds.filter((x) => x === i).length) }; });
