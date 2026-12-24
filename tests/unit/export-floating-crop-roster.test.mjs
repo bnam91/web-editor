@@ -141,7 +141,7 @@ test('P5 「PNG 는 섹션 상자 크기」라는 결정이 UI 문구와 «같�
      (2026-09-09: 「PNG 가 넘친 만큼 담게 하라」는 요청이 실제로 들어왔고, 실측 결과
       캔버스가 이미 같은 선에서 자르고 있어 «담을 것이 없었다» — 그 판정의 근거가 이 문구다.) */
   const props = readSrc(ROOT, 'js/props/prop-section.js');
-  assert.match(props, /내보내기 PNG는 항상 섹션 크기로 잘림/,
+  assert.match(props, /Exported PNGs are always clipped to the section size\./,   // ★기대 바뀜(지디 261224 A 한글 · 0.9.16): «내보내기 PNG는 항상 섹션 크기로 잘림» → 표 줄 끝 문장 통째로
     '섹션 속성 패널의 「내보내기 PNG는 항상 섹션 크기로 잘림」 문구가 사라졌다 — ' +
     '문구를 지웠다면 내보내기 높이 규칙도 같이 바뀐 것인지 확인해라(둘은 한 약속이다)');
 });
