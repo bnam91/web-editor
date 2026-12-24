@@ -58,8 +58,7 @@ const ASSET_SEC = {
 const ASSET_EXC = {
   position: posX({ 'rotation:0-2': WHY.flip, 'rotation:0-3': WHY.flip }),
   layout: { skip: ['indiv-pad'], dim: { 'dimensions:end': WHY.pin, ...GAP }, dimIfMissing: GAP_MISS },
-  /* Component 탭 카탈로그 2단계 — 칠 종류·그림 칠 줄 = Component 몫(14~19 · 잃는 칸 0 · apply moveComp) */
-  fill: { dim: { 'cvar:0-0': WHY.cvar }, comp: ['fill-kind', 'img-alpha', 'img-fill-color-chips'] },
+  fill: { dim: { 'cvar:0-0': WHY.cvar } },   /* 칠 종류·그림 칠 줄 = Design Fill(8910 CTGTB4 14~19 · Component 칸 없음) — comp 걷음 */
   stroke: { drop: ['{p}-stroke-sides'] },
 };
 
