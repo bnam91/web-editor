@@ -787,7 +787,8 @@ export function integrityReport(files, read) {
 
 /* ── 범위 ──────────────────────────────────────────────────────────────────── */
 function git(args, opts = {}) {
-  const r = cp.spawnSync('git', ['-C', ROOT, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, ...opts });
+  // versionsort.suffix=-hf: «v0.9.15-hf.1» 을 «v0.9.15» 보다 낮게 친다(핫픽스 꼬리 = 그 판의 앞 판) — 없으면 판번호순이 describe 와 갈려 HARNESS_ERROR(0.9.15 태그 런 261224)
+  const r = cp.spawnSync('git', ['-C', ROOT, '-c', 'versionsort.suffix=-hf', ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, ...opts });
   if (r.error) harness(`git 실행 실패: ${r.error.message}`);
   return r;
 }
