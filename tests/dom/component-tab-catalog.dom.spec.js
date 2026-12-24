@@ -79,9 +79,19 @@ const EXTRA = [
   ['29', 'grd-col-ratio', KID], ['55', 'grd-col-ratio', KID], ['29', 'grd-kid-add-kind', KID], ['55', 'grd-kid-add-kind', KID],
   ['29', 'grd-flatten-cols', KID + ';window.__rows2=true'], ['29', 'grd-halign-group', KID], ['55', 'grd-halign-group', KID], ['29', 'grd-nest-valign-group', NEST],
   ['11', 'bubble-w'], ['11', 'bubble-h'], ['11', 'bubble-size-mode'],
+  /* 지디 덧 261225 — 단색 칠 상태(그림 없음 · bgColor 빨강)의 에셋 VAR 줄 */
+  ['14s', 'asset-fill-color-chips'],
 ];
 const COMP_SEC = { 'grd-col-ratio': 'Grid', 'grd-kid-add-kind': 'Grid', 'grd-flatten-cols': 'Grid', 'grd-halign-group': 'content', 'grd-nest-valign-group': 'content' };
+const LAYOUT_GRP = ['size', 'layout', 'padding'];
+/* 값 바꿈 앞 상태 — 말풍선 너비·높이 = Hug 면 앱이 읽기 전용(aria-disabled) → 크기 꼴 고름(#bubble-size-mode)을 고정 쪽으로 먼저 */
+const PRE = { 'bubble-w': ['#bubble-size-mode', 'fix|고정|fixed'], 'bubble-h': ['#bubble-size-mode', 'fix|고정|fixed'],
+  /* 그래프 칠 색·불투명 줄(#grb-fillcolor-row) = dataset.fillArea 만으론 display none(실측 261225) → 앱 길 #grb-fillarea-toggle 켬(이미 보이면 손 0) */
+  'grb-fill-hex': ['click', '#grb-fillarea-toggle'], 'grb-fillalpha-number': ['click', '#grb-fillarea-toggle'] };
+/* 흐림 설계 칸 = 까닭 글(qa34a-dimmed-rows 2 와 같은 글) — 그림 칠 · 단색 칠(그림 없음 · 14s) 둘 다 앱이 VAR 흐림 */
+const DIM = { 'asset-img-fill-color-chips': '그림 칠엔 색 변수가 없어요', 'asset-fill-color-chips': '에셋 칠은 색 변수 묶기가 아직 없어요' };
 const REVERT = {
+  'asset-fill-color-chips': 'fill',
   'bubble-w': 'layout', 'bubble-h': 'layout', 'bubble-size-mode': 'layout',
   'asset-img-sw': 'fill', 'asset-fill-kind': 'fill', 'asset-img-alpha': 'fill', 'asset-img-hex': 'fill', 'asset-img-fill': 'fill', 'asset-img-fill-eye': 'fill', 'asset-img-fill-color-chips': 'fill',
   'vb-g0-hex': 'fill', 'vb-g1-color': 'fill', 'shape-fx-redact': 'effects',
@@ -131,6 +141,7 @@ Object.assign(ST, {
   '44': ['addLaurelBlock()', 'laurel-block', ''], '38': ['addModalBlock()', 'modal-block', ''],
   '21': ["addIconifyBlock('material-symbols:home', '', 64)", 'icon-block', ''],
   '01': ["addTextBlock('h1')", 'text-block', ''],
+  '14s': ["addAssetBlock('standard')", 'asset-block', "b.dataset.bgColor='#ff0000'"],
   /* 02~05·13 = 다른 시험의 번호 꼴(docs/goditor-api-reference.md addTextBlock style) */
   '02': ["addTextBlock('h2')", 'text-block', ''], '03': ["addTextBlock('h3')", 'text-block', ''],
   '04': ["addTextBlock('body')", 'text-block', ''], '05': ["addTextBlock('caption')", 'text-block', ''],
@@ -201,8 +212,11 @@ async function poke(page, sel) {
     document.querySelectorAll('[data-ct-poke]').forEach((x) => x.removeAttribute('data-ct-poke'));
     const all = [...document.querySelectorAll('#panel-right ' + sel)].filter((x) => x.closest('.prop-section[data-sec]'));
     if (!all.length) return { err: '칸 없음' };
-    const e = all[0], row = e.closest('.prop-row, .prop-color-row, [data-slot], [data-part], .ui-fill, .ui-fill-slot') || e;
-    const vis = row.getClientRects().length > 0;
+    /* 보이는 짝 먼저 · 스크롤 밖(#panel-body 아래 · 예 32 grb-fill-hex = Fill 절 .prop-std-rest y≈1188 · 고친 손 실측 261225)은 scrollIntoView 뒤 판정 */
+    all.sort((a, b) => (b.getClientRects().length > 0) - (a.getClientRects().length > 0));
+    const e = all[0]; e.scrollIntoView({ block: 'center' }); await raf();
+    const row = e.closest('.prop-row, .prop-color-row, [data-slot], [data-part], .ui-fill, .ui-fill-slot') || e;
+    const vis = row.getClientRects().length > 0 && e.getClientRects().length > 0;
     const live = (x) => x.getClientRects().length > 0 && !x.matches(':disabled, [readonly]') && !x.closest('[aria-disabled="true"], [data-disabled]');
     const on = (x) => x.matches('.active, .is-active, .selected, .on, [aria-pressed="true"], [aria-checked="true"], [aria-selected="true"]');
     const rowOf = (x) => x.closest('.prop-color-row, .prop-color-field, .prop-row') || x;
@@ -256,7 +270,28 @@ async function expectReverted(page, L, id, sec, sel) {
   expect(L.where.filter((w) => w === 'component').length, `★${id} — Component 0(8910 = Design) ${JSON.stringify(L.secs)}`).toBe(0);
   expect(L.where.includes('design'), `★${id} — Design 탭 절 안 ${JSON.stringify(L.secs)}`).toBe(true);
   /* 절 = data-sec 또는 절 머리 글(글 패널 «Layout» 머리 = data-sec size 처럼 둘이 다른 판이 있어 둘 중 하나) */
-  if (sec) expect(L.secs.includes(sec) || L.titles.some((t) => t.toLowerCase() === sec), `★${id} — 8910 자리 Design «${sec}» 절 안 · 실측 ${JSON.stringify([L.secs, L.titles])}`).toBe(true);
+  /* 앱 Layout 묶음 = data-sec size·layout·padding(블럭마다 주 절이 다름 · 글 = size · icon-text 10 = layout · c8-layout-std·tag-pad G1 과 같은 규칙) · CTGTB4 «Layout»/«size» = 둘 다 이 묶음(지디 판 261225) */
+  const grp = LAYOUT_GRP.includes(sec) ? LAYOUT_GRP : [sec];
+  if (sec) expect(L.secs.some((x) => grp.includes(x)) || L.titles.some((t) => grp.includes(t.toLowerCase())), `★${id} — 8910 자리 Design «${sec}»${grp.length > 1 ? '(앱 Layout 묶음 ' + grp.join('|') + ')' : ''} 절 안 · 실측 ${JSON.stringify([L.secs, L.titles])}`).toBe(true);
+  if (DIM[id]) {
+    /* 앱이 일부러 흐림(그 칠 상태엔 색 변수 없음) — 값 바꿈 대신 «Design 에 보임 · 흐림 + 까닭 글» */
+    const d = await page.evaluate((sel) => { document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="design"]')?.click();
+      const e = document.querySelector('#panel-right ' + sel); return e && { vis: e.getClientRects().length > 0, aria: e.getAttribute('aria-disabled'), t: e.title }; }, sel);
+    expect(d, `★${id} 칸 있음`).toBeTruthy();
+    expect([d.vis, d.aria, d.t], `★${id} — Design 에 보임 · 흐림 + 까닭 «${DIM[id]}»`).toEqual([true, 'true', DIM[id]]);
+    return;
+  }
+  if (PRE[id] && PRE[id][0] === 'click') {
+    const hidden = await page.evaluate((sel) => { document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="design"]')?.click(); return ![...document.querySelectorAll('#panel-right ' + sel)].some((e) => e.getClientRects().length); }, sel);
+    if (hidden) { await page.locator('#panel-right ' + PRE[id][1]).first().click(); await page.evaluate(() => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)))); }
+  } else if (PRE[id]) {
+    const [ps, re] = PRE[id];
+    const opts = await page.evaluate((ps) => [...(document.querySelector('#panel-right ' + ps)?.options || [])].map((o) => [o.value, o.textContent.trim()]), ps);
+    const hit = opts.find(([v, t]) => new RegExp(re, 'i').test(v + ' ' + t));
+    expect(hit, `[상태] ${ps} 에 고정 꼴 고름 있음 ${JSON.stringify(opts)}`).toBeTruthy();
+    await page.locator('#panel-right ' + ps).selectOption(hit[0]);
+    await page.evaluate(() => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res))));
+  }
   const p = await poke(page, sel);
   expect(p.err, `★${id} 값 바꿈 ${JSON.stringify(p)}`).toBeUndefined();
   expect(p.vis, `★${id} — Design 탭에서 보임`).toBe(true);
@@ -342,7 +377,9 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
         else if (sel === 'SLIDE') rows = secs.flatMap((c) => [...c.querySelectorAll('.prop-row')].filter((r) => r.querySelector('#sld-add-cell') || [...r.querySelectorAll('.prop-label')].some((l) => /^(칸|Cell|Card) ?[1-3]$/i.test(l.textContent.trim()))));
         else { const e = document.querySelector('#panel-right ' + sel); rows = e ? [e.closest('.prop-row') || e.parentElement] : []; }
         return rows.map((row) => {
-          const c = row.closest('.prop-section[data-sec]'); const t = c.dataset.sec; if (t !== 'content' && t !== 'kind' && t !== 'special') document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="design"]')?.click(); const cr = c.getBoundingClientRect();
+          const c = row.closest('.prop-section[data-sec]'); const t = c.dataset.sec; if (t !== 'content' && t !== 'kind' && t !== 'special') document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="design"]')?.click();
+          /* 보이는 절 = .prop-sec-group 있으면 그것(Design Layout = .prop-sec-part #psec-size 가 #psec-size-group(padding-right 36) 안 · css/editor-props.css:85-90·119 · 고친 손 실측 261225) */
+          const cr = (row.closest('.prop-sec-group') || c).getBoundingClientRect();
           const colW = parseFloat(getComputedStyle(row).getPropertyValue('--ui-opt-col-w')) || 28;
           const kids = [...row.querySelectorAll('*')].filter((k) => k.getClientRects().length && k.children.length === 0 || k.matches('button, input, select'));
           const right = Math.max(...kids.map((k) => k.getBoundingClientRect().right));
