@@ -13,6 +13,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { koSweepBack as kb } from './_ko-sweep-back.mjs';   // ★기대 바뀜(지디 261224 A 한글 · 0.9.16): A 판 낱말만 옛 한글로 되돌려 견줌(O2·O4 · 그 밖 바이트 = 한 글자도 같아야)
 import path from 'node:path';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -79,8 +80,8 @@ test('O2 size — whHead·a11yTip 안 넘김/false = 옛 바이트', () => {
   for (const a of SZ_VARIANTS) {
     const dr = (h) => h.replace(/ · drag to change"/g, ' — 좌우로 끌면 바뀐다"');   // ★기대 바뀜(S1-add · 지디 실클릭 ①): 끌기 title 꼬리 «— 좌우로 끌면 바뀐다» → «· drag to change» 만 되돌리면 옛 바이트
     const o = oLay.layoutSizeRowHTML(a);
-    assert.equal(dr(nLay.layoutSizeRowHTML(a)), o);
-    assert.equal(dr(nLay.layoutSizeRowHTML({ ...a, whHead: false, a11yTip: false })), o);
+    assert.equal(dr(kb(nLay.layoutSizeRowHTML(a))), o);
+    assert.equal(dr(kb(nLay.layoutSizeRowHTML({ ...a, whHead: false, a11yTip: false }))), o);
   }
 });
 test('O2 size — w.why = W 칸만 흐림 · 사슬 aria-disabled + title 까닭 · H 칸 그대로', () => {
@@ -146,9 +147,9 @@ test('O4 pad — a11yTip 안 넘김/false = 옛 바이트 · 켬 = 끌기 title 
       .replace(/ max="undefined"/g, '');   // ★기대 바뀜(#294 뜻 바뀜 · 36f9160b1 · s0pos): 옛 _layCell 이 max 안 받은 칸(개별 패딩 pbm 등)에 찍던 max="undefined" — 그 속성만 빠짐(title·툴팁·aria·라벨 무변)
     const pb = (h) => h.replace(/title="Left padding — 좌우로 끌면 바뀐다"/g, 'title="Padding — 좌우로 끌면 바뀐다"');
     const s1n = (h) => h.replace(/ (?:·|—) (?:drag to change|좌우로 끌면 바뀐다)"/g, ' §DRAG"').replace(/(title|aria-label)="(?:Padding|Horizontal padding|Vertical padding|Left padding|Right padding|Top padding|Bottom padding|[LRTB]|layout-pad-[a-z]+)( §DRAG)?"/g, '$1="§PAD$2"').replace(/title="(?:Horizontal padding|Vertical padding) — /g, 'title="');   // ★기대 바뀜(S1-add 지디 실클릭 ①②): 끌기 title 한 꼴 · 패딩 칸 이름 — 그 값만 두 쪽 같은 자리표로 접음
-    assert.equal(s1n(pb(nLay.layoutPadSlotHTML(a))), s1n(o));
-    assert.equal(s1n(pb(nLay.layoutPadSlotHTML({ ...a, a11yTip: false }))), s1n(o));
-    assert.equal(s1n(strip(nLay.layoutPadSlotHTML({ ...a, a11yTip: true }))), s1n(strip(o)), '끌기 title 밖은 한 글자도 안 바뀐다');
+    assert.equal(s1n(pb(kb(nLay.layoutPadSlotHTML(a)))), s1n(o));
+    assert.equal(s1n(pb(kb(nLay.layoutPadSlotHTML({ ...a, a11yTip: false })))), s1n(o));
+    assert.equal(s1n(strip(kb(nLay.layoutPadSlotHTML({ ...a, a11yTip: true })))), s1n(strip(o)), '끌기 title 밖은 한 글자도 안 바뀐다');
   }
   const t = nLay.layoutPadSlotHTML({ ...PADS[2], a11yTip: true });
   assert.notEqual(t, oLay.layoutPadSlotHTML(PADS[2]), '양성대조 — 개별 패딩 줄은 title 이 바뀐다');
