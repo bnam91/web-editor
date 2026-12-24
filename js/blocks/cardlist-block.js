@@ -84,13 +84,19 @@ export function cardListRowDrag(g, i, want) {   // want = 끈 줄의 바닥 전 
   const labs = _labs(card).filter((l) => l.style.display !== 'none'), w = card.offsetWidth; if (!med || !labs.length || !w) return false;
   /* 지디 판 — ① 키우는 쪽: 라벨이 글 최소(Label 프레임 높이)에 닿기 전 = 카드 높이 고정 · 닿은 뒤 = 카드가 그만큼 늚(라벨 = 최소) · 줄이는 쪽 = 고정
      ② 가로:세로(% 아님)에서 끌기 시작 = 그때 카드 높이를 지킴(튐 0) — 높이 = 끌기 «처음» 카드 높이(틱마다 바뀐 값 말고) */
-  if (g._rdH0 == null || g._rdH0.at !== window.__fgRowDrag) g._rdH0 = { at: window.__fgRowDrag, H: _imgPct(host) ? _cardH(card) : card.offsetHeight };
+  if (g._rdH0 == null || g._rdH0.at !== window.__fgRowDrag) g._rdH0 = { at: window.__fgRowDrag, H: _imgPct(host) ? _cardH(card) : card.offsetHeight, A: px(med) };
   const labMin = labs.reduce((n, l) => n + (l.querySelector(':scope > [data-card-role="label-box"]')?.offsetHeight || 0), 0);
   let H = g._rdH0.H;
   const rowPx = (c) => (+c.dataset.gr === i && Number.isFinite(want) ? want : px(c));
   const dragged = +med.dataset.gr === i ? rowPx(med) : H - labs.reduce((n, l) => n + Math.max(rowPx(l), l.querySelector(':scope > [data-card-role="label-box"]')?.offsetHeight || 0), 0);   // 끈 줄 = 그림 줄이면 그 값 · 라벨 줄이면 나머지
-  const a1 = Math.max(med.children.length ? 0 : FRAME_GRID_CELL_MIN_H, dragged);   // 빈 그림 칸(겹침 = 그림이 카드 배경) 바닥 = 빈 칸 최소(css --fg-cell-min) — 더 줄이면 칸이 버텨 카드가 늘던 것
-  if (a1 > H - labMin) H = a1 + labMin;   // ① 라벨 최소에 닿은 뒤 = 카드가 늘어남
+  const aMin = med.children.length ? 0 : FRAME_GRID_CELL_MIN_H;   // 빈 그림 칸(겹침 = 그림이 카드 배경) 바닥 = 빈 칸 최소(css --fg-cell-min) — 더 줄이면 칸이 버텨 카드가 늘던 것
+  let a1 = Math.max(aMin, dragged);
+  if (/^overlay-/.test(_labelPos(host))) {
+    /* 겹침(지디 판) = 끈 만큼 카드가 따라 늚 · 라벨 줄 = 그대로(그림 위 겹친 채 · 카드 배경 그대로) · 라벨 줄을 끌면 그 줄만(라벨 다 보임 = 최소) */
+    const box = (l) => l.querySelector(':scope > [data-card-role="label-box"]')?.offsetHeight || 0;
+    a1 = Math.max(aMin, +med.dataset.gr === i ? rowPx(med) : g._rdH0.A);
+    H = a1 + labs.reduce((n, l) => n + Math.max(rowPx(l), box(l)), 0);
+  } else if (a1 > H - labMin) H = a1 + labMin;   // ① 분리 = 라벨 최소에 닿은 뒤만 카드가 늘어남
   host.dataset.cardHRatio = String(Math.round((H / w) * 1e6) / 1e6);
   host.dataset.cardImgPct = String(Math.min(IMG_PCT_MAX, Math.max(IMG_PCT_MIN, Math.round((a1 * 1000) / H) / 10)));
   cardListFit(host);
