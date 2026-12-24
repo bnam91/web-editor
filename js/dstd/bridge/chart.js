@@ -10,6 +10,8 @@ const FILL2 = '판정 2 (고쳐 씀 · 현빈 261223) 반영 중 · 시험 전 �
 const FILL_DIM = { 'color:0-0': '이 블럭 색은 아래 Text 줄에서 바꿔요' };
 const SKIP = { skip: ['*'], notes: ['현빈 261223 확정(추천대로) ⑥ 이 블럭이 안 그리는 절 = skip *'] };
 
+/* 8910 live v11.7 29·37·55 Layout 차례 = 너비 › 피커(접힌 머리) › 비율 › 간격 › 가로·세로 정렬 › ＋ 블럭 넣기 › Padding › 좌우 패딩 제외 */
+const GRID_PLACE = [{ after: 'dimensions', nodes: ['#{p}-grid-picker', '#{p}-col-ratio', '[data-rid="gap"]', '#{p}-halign-group', '#{p}-valign-group', '#{p}-kids-section', '[data-rid="indiv-pad"]', '[data-rid="exclude-padding"]'] }];
 const gridSec = {
   position: { 'position:0-0': '{p}-x-number', 'position:0-1': '{p}-y-number' },
   layout: { 'dimensions:0-0': '{p}-width-number', 'dimensions:end': '{p}-ratio', 'indiv-pad': '{p}-cellpady-number', 'exclude-padding:0-0': '{p}-use-padx', 'gap:0-0': '{p}-col-gap-number', 'gap:0-1': '{p}-row-gap-number' },
@@ -20,7 +22,7 @@ const gridSec = {
 };
 const gridExc = {
   position: { dim: ROT, notes: [ROT_NOTE] },
-  layout: { dim: { 'dimensions:0-1': '높이는 내용이 정해요(Hug)', 'clip-content:0-0': NO }, dimIfMissing: GAP_MISS, place: [{ after: 'indiv-pad', nodes: ['#{p}-grid-picker', '#{p}-col-ratio'] }, { after: 'gap', nodes: ['#{p}-kids-section'] }], comp: ['#grd-child-gap-number', '#grd-flatten-cols', '#grd-nest-valign-group'], notes: ['판정 3 (가) 반영 중 · 시험 전 · grd-col-gap → gap:0-0 · grd-row-gap → gap:0-1 · 1열/1행 = 앱이 칸 안 그림 → dimIfMissing · Component 탭 2단계(지디 261224) 블럭 간격·피커째 Flatten·중첩 열 세로 정렬 = Component(comp · moveComp)'] },
+  layout: { dim: { 'dimensions:0-1': '높이는 내용이 정해요(Hug)', 'clip-content:0-0': NO }, dimIfMissing: GAP_MISS, place: GRID_PLACE, comp: ['#grd-child-gap-number', '#grd-flatten-cols', '#grd-nest-valign-group'], notes: ['판정 3 (가) 반영 중 · 시험 전 · grd-col-gap → gap:0-0 · grd-row-gap → gap:0-1 · 1열/1행 = 앱이 칸 안 그림 → dimIfMissing · Component 탭 2단계(지디 261224) 블럭 간격·피커째 Flatten·중첩 열 세로 정렬 = Component(comp · moveComp)'] },
   appearance: { comp: ['#grd-img-clip-toggle'] },
   fill: { dim: { 'cvar:0-0': NO } },
   stroke: { notes: [SIDES_NOTE] },
@@ -44,7 +46,7 @@ export default {
       },
       exc: {
         position: { dim: { ...ROT, 'position:0-0': '떠 있을 때만 써요', 'position:0-1': '떠 있을 때만 써요' }, notes: [ROT_NOTE] },
-        layout: { dim: { 'dimensions:0-0': '너비 모드와 함께 써요 — 높이 칸 없음', 'dimensions:0-1': '높이는 내용이 정해요(Hug)', 'indiv-pad:0-0': '위아래 여백만 있어요', 'clip-content:0-0': NO }, dimIfMissing: GAP_MISS, place: [{ after: 'indiv-pad', nodes: ['#{p}-grid-picker', '#{p}-col-ratio'] }, { after: 'gap', nodes: ['#{p}-kids-section'] }], comp: ['#grd-child-gap-number', '#grd-flatten-cols', '#grd-nest-valign-group'], notes: ['판정 3 (가) 반영 중 · 시험 전 · Component 탭 2단계 55 Flatten·자식 틈·중첩 열 세로 정렬 = comp'] },
+        layout: { dim: { 'dimensions:0-0': '너비 모드와 함께 써요 — 높이 칸 없음', 'dimensions:0-1': '높이는 내용이 정해요(Hug)', 'indiv-pad:0-0': '위아래 여백만 있어요', 'clip-content:0-0': NO }, dimIfMissing: GAP_MISS, place: GRID_PLACE, comp: ['#grd-child-gap-number', '#grd-flatten-cols', '#grd-nest-valign-group'], notes: ['판정 3 (가) 반영 중 · 시험 전 · Component 탭 2단계 55 Flatten·자식 틈·중첩 열 세로 정렬 = comp'] },
         fill: { dim: { 'cvar:0-0': NO } },
         stroke: { notes: [SIDES_NOTE] },
         appearance: { dim: { 'corners:0-0': NO }, comp: ['#grd-img-clip-toggle'] },

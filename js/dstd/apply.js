@@ -142,7 +142,7 @@ function applyDoc(K, secs, fam, st, block, panel) {
   /* place = 다리가 정한 rest 덩어리를 표준 줄(rid) 뒤로(지디 261224 «순서 = 8910 그대로» · 29·37·55 피커·비율) — 노드째(id·배선 그대로) · 줄·노드 없으면 rest 그대로 */
   for (const { after, nodes = [] } of [].concat(ent?.exc?.[K]?.place || [])) {
     let at = std.querySelector(`[data-rid="${CSS.escape(after)}"]`);
-    for (const v of nodes) { const n = at && rest.querySelector(v.replaceAll('{p}', P)); if (!n) continue; let t = n; while (t.parentElement && t.parentElement !== rest) t = t.parentElement; at.after(t); at = t; }
+    for (const v of nodes) { const q = v.replaceAll('{p}', P), r = at && rest.querySelector(q), n = r || (at && std.querySelector(q)); if (!n) continue; let t = n; while (r && t.parentElement && t.parentElement !== rest) t = t.parentElement; at.after(t); at = t; }   /* 표준 줄([data-rid])도 차례에 끼움(8910 그리드 Padding 끝) */
   }
   /* 합친 절(size·padding → layout 등) = 표준엔 없는 절(8910 · 판정 6) — 빈 머리 껍데기를 패널 몸에 안 남기고 숨은 보관함으로(노드·hidden·data-std-merged 그대로 · 게이트 «빈 머리 절» P4·P15·P16·V7) */
   if (merged.length) main.dataset.stdHas = merged.map((s) => s.dataset.sec).join(' ');   /* 보관함으로 간 절 키 — expandPanelSection(키)가 주 절(묶음)을 찾게(fold-expand-366 E2) */
@@ -187,7 +187,10 @@ function moveComp(panel, block, fam) {
         if (n.closest(COMP_SEC) || n.closest('.prop-std, .prop-std-drop')) continue;
         let top = n;
         while (top.parentElement && !top.parentElement.matches('.prop-std-rest, .prop-sec-body')) top = top.parentElement;
-        if (top.parentElement) compBody(panel, title).appendChild(top);
+        if (!top.parentElement) continue;
+        compBody(panel, title).appendChild(top);
+        /* 칩 줄 = 카탈로그 부품 ctrl-color-var-chips@main 꼴(asm CVAR · 칩만 · VAR 글 0 · cat-cv-only) */
+        for (const c of [top, ...top.querySelectorAll('.cv-chips')].filter((e) => e.matches('.cv-chips'))) { if (!c.querySelector('.cv-chip')) APP.renderColorVarChips?.(c); c.querySelector('.cv-chips-label')?.remove(); c.classList.add('cat-cv-only'); }
       }
     }
   }

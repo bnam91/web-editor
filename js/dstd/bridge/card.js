@@ -143,7 +143,7 @@ export default {
         fill: { dim: {
           'color:0-0': '비교표는 칸마다 색을 Component «Column Colors» 에서 정해요',
           'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요',
-        } },
+        }, comp: ['[id^="cmp-imgbg-color"]'] },   /* Component 탭 2단계 — 그림 배경 색 줄 = Component */
         effects: { skip: ['*'] }, selection: { skip: ['*'] },
       } },
     { sel: '.chat-block', p: 'chb', blk: '36',
@@ -189,7 +189,7 @@ export default {
           'gap:0-1': '이 블럭은 간격이 하나예요',
           'dimensions:end': '이 블럭은 이 칸을 받지 않아요',
           'clip-content:0-0': '이 블럭은 이 칸을 받지 않아요',
-        } },
+        }, comp: ['[data-grid-picker="cvb-grid"]', '#cvb-grid-picker'] },   /* Component 탭 2단계 — 카드 칸 수 피커 = Component */
         typography: { dim: {
           'text-style:0-0': '그리개가 제목 글꼴·굵기·크기만 읽어요',
           'line-height:0-0': '그리개가 제목 글꼴·굵기·크기만 읽어요',

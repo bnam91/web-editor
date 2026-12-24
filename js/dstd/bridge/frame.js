@@ -37,7 +37,7 @@ const FRAME_SEC = {
 };
 const FRAME_EXC = (has, gap = true, gapDims = FRAME_GAP_DIMS) => ({
   ...skipBut(has),
-  layout: gap ? { dimIfMissing: { 'gap:0-0': '머리띠 판 그리드는 칸 간격이 없어요', 'gap:0-1': '머리띠 판 그리드는 칸 간격이 없어요' }, note: GAP_NOTE } : { dim: gapDims, note: GAP_NOTE },
+  layout: { ...(gap ? { dimIfMissing: { 'gap:0-0': '머리띠 판 그리드는 칸 간격이 없어요', 'gap:0-1': '머리띠 판 그리드는 칸 간격이 없어요' } } : { dim: gapDims }), note: GAP_NOTE, comp: ['[data-grid-picker="ss-grid"]'] },   /* Component 탭 2단계 — 새 그리드 칸 수 피커 = Component */
   stroke: { drop: ['{p}-stroke-sides'], note: SIDES_NOTE },
   template: { note: '판정 5 (가) 반영 중 · 시험 전 — 표준 틀(TPL_SEC)' },
 });
@@ -50,7 +50,7 @@ const SECTION_SEC = {
 };
 const SECTION_EXC = {
   ...skipBut(['layout', 'fill']),
-  layout: { dim: dims(['exclude-padding:0-0'], '섹션은 패딩 제외가 없어요') },
+  layout: { dim: dims(['exclude-padding:0-0'], '섹션은 패딩 제외가 없어요'), comp: ['#sec-pin-hidden-row'] },   /* Component 탭 2단계 — 숨은 블럭 줄(전체 보기·고정 풀기 단추째) = Component */
   selection: { skip: ['*'], note: '판정 ① 대기 — 글 색 칸(sec-txt-*)은 Component 탭(special) 그대로 · 다리 0' },
 };
 
