@@ -298,6 +298,33 @@ async function expectReverted(page, L, id, sec, sel) {
   expect(p.changed, `★${id} — 값 바꾸면 블럭 반영 ${JSON.stringify(p)}`).toBe(true);
 }
 
+/* ⓒ 끝 칸 자 — 새 자 = .prop-sec-group 있으면 그것 · 옛 자(closest .prop-section) 값도 같이 냄(gapOld·endOkOld · 바탕 대조용) */
+async function endMeasure(page, sel, kind, plant) {
+  return page.evaluate(({ sel, kind, plant }) => {
+    const secs = [...document.querySelectorAll('#panel-right .prop-section[data-sec]')].filter((c) => c.dataset.sec === 'content' || c.dataset.sec === 'kind' || c.dataset.sec === 'special');
+    document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="component"]')?.click();
+    let rows;
+    const all = [...document.querySelectorAll('#panel-right .prop-section[data-sec]')];
+    if (sel === 'Ratio') rows = all.flatMap((c) => [...c.querySelectorAll('.prop-row')].filter((r) => [...r.querySelectorAll('.prop-label')].some((l) => l.textContent.trim() === 'Ratio')));
+    else if (sel === 'SLIDE') rows = secs.flatMap((c) => [...c.querySelectorAll('.prop-row')].filter((r) => r.querySelector('#sld-add-cell') || [...r.querySelectorAll('.prop-label')].some((l) => /^(칸|Cell|Card) ?[1-3]$/i.test(l.textContent.trim()))));
+    else { const e = document.querySelector('#panel-right ' + sel); rows = e ? [e.closest('.prop-row') || e.parentElement] : []; }
+    return rows.map((row) => {
+      const c = row.closest('.prop-section[data-sec]'); const t = c.dataset.sec; if (t !== 'content' && t !== 'kind' && t !== 'special') document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="design"]')?.click();
+      /* 보이는 절 = .prop-sec-group 있으면 그것(Design Layout = .prop-sec-part #psec-size 가 #psec-size-group(padding-right 36) 안 · css/editor-props.css:85-90·119 · 고친 손 실측 261225) */
+      const cr = (row.closest('.prop-sec-group') || c).getBoundingClientRect();
+      /* 양성대조 심음 = 그 줄 끝에 끝 칸을 넘는 400px 칸 하나(끝 칸 침범) */
+      if (plant) { const z = document.createElement('span'); z.setAttribute('data-ct-plant', '1'); z.style.cssText = 'display:inline-block;flex:none;width:400px;height:4px'; row.appendChild(z); }
+      const colW = parseFloat(getComputedStyle(row).getPropertyValue('--ui-opt-col-w')) || 28;
+      const kids = [...row.querySelectorAll('*')].filter((k) => k.getClientRects().length && k.children.length === 0 || k.matches('button, input, select'));
+      const right = Math.max(...kids.map((k) => k.getBoundingClientRect().right));
+      const edge = cr.right - 8, colL = edge - colW;
+      const inCol = [...row.querySelectorAll('button, input, select, [data-part="end-slot"]')].filter((k) => k.getClientRects().length && k.getBoundingClientRect().left >= colL - 1);
+      const crOld = c.getBoundingClientRect(), edgeOld = crOld.right - 8;
+      return { gap: Math.round(edge + 8 - right), gapOld: Math.round(edgeOld + 8 - right), endOkOld: right <= edgeOld + 1, ruler: row.closest('.prop-sec-group') ? 'sec-group' : 'section', colW, inCol: inCol.length, inColBtn: inCol.filter((k) => k.matches('button, [data-part="end-slot"]')).length, endOk: right <= edge + 1 };
+    });
+  }, { sel, kind, plant });
+}
+
 test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
   for (const [nn, id, cond = ''] of [...MOVE, ...EXTRA]) {
     const rv = id in REVERT;
@@ -368,31 +395,70 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
       await boot(page, true);
       const r = await openAndLocate(page, nn, '', []);
       expect(r.err, '상태 세움').toBeUndefined();
-      const g = await page.evaluate(({ sel, kind }) => {
-        const secs = [...document.querySelectorAll('#panel-right .prop-section[data-sec]')].filter((c) => c.dataset.sec === 'content' || c.dataset.sec === 'kind' || c.dataset.sec === 'special');
-        document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="component"]')?.click();
-        let rows;
-        const all = [...document.querySelectorAll('#panel-right .prop-section[data-sec]')];
-        if (sel === 'Ratio') rows = all.flatMap((c) => [...c.querySelectorAll('.prop-row')].filter((r) => [...r.querySelectorAll('.prop-label')].some((l) => l.textContent.trim() === 'Ratio')));
-        else if (sel === 'SLIDE') rows = secs.flatMap((c) => [...c.querySelectorAll('.prop-row')].filter((r) => r.querySelector('#sld-add-cell') || [...r.querySelectorAll('.prop-label')].some((l) => /^(칸|Cell|Card) ?[1-3]$/i.test(l.textContent.trim()))));
-        else { const e = document.querySelector('#panel-right ' + sel); rows = e ? [e.closest('.prop-row') || e.parentElement] : []; }
-        return rows.map((row) => {
-          const c = row.closest('.prop-section[data-sec]'); const t = c.dataset.sec; if (t !== 'content' && t !== 'kind' && t !== 'special') document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="design"]')?.click();
-          /* 보이는 절 = .prop-sec-group 있으면 그것(Design Layout = .prop-sec-part #psec-size 가 #psec-size-group(padding-right 36) 안 · css/editor-props.css:85-90·119 · 고친 손 실측 261225) */
-          const cr = (row.closest('.prop-sec-group') || c).getBoundingClientRect();
-          const colW = parseFloat(getComputedStyle(row).getPropertyValue('--ui-opt-col-w')) || 28;
-          const kids = [...row.querySelectorAll('*')].filter((k) => k.getClientRects().length && k.children.length === 0 || k.matches('button, input, select'));
-          const right = Math.max(...kids.map((k) => k.getBoundingClientRect().right));
-          const edge = cr.right - 8, colL = edge - colW;
-          const inCol = [...row.querySelectorAll('button, input, select, [data-part="end-slot"]')].filter((k) => k.getClientRects().length && k.getBoundingClientRect().left >= colL - 1);
-          return { gap: Math.round(edge + 8 - right), colW, inCol: inCol.length, inColBtn: inCol.filter((k) => k.matches('button, [data-part="end-slot"]')).length, endOk: right <= edge + 1 };
-        });
-      }, { sel, kind });
+      const g = await endMeasure(page, sel, kind, false);
+      console.log(`[ctc 끝 칸 ${nn} ${sel}] ` + JSON.stringify(g));
       expect(g.length, `★${nn} ${sel} 줄 있음`).toBeGreaterThan(0);
       for (const x of g) {
         if (kind === 'btn') expect([x.inColBtn >= 1, x.endOk], `★${nn} ${sel} — 끝 칸에 단추 하나(${JSON.stringify(x)})`).toEqual([true, true]);
         else expect(x.gap, `★${nn} ${sel} — 끝 칸 비움 틈 ≥ ${x.colW + 8}(${JSON.stringify(x)})`).toBeGreaterThanOrEqual(x.colW + 8 - 1);
       }
+    });
+  }
+
+  /* ⓒ 양성대조 — 끝 칸 침범을 심으면 새 자가 잡음(단추 = 끝 넘침 · 비움 = 틈 < 36) — 본 단언이 헛자 아님 */
+  for (const [nn, kind, sel] of ENDCOL) {
+    test(`ⓒ양 ${nn} ${sel} — 끝 칸 침범 심으면 새 자 빨`, async ({ page }) => {
+      await boot(page, true);
+      const r = await openAndLocate(page, nn, '', []);
+      expect(r.err, '상태 세움').toBeUndefined();
+      const g = await endMeasure(page, sel, kind, true);
+      expect(g.length, `★${nn} ${sel} 줄 있음`).toBeGreaterThan(0);
+      for (const x of g) {
+        const ok = kind === 'btn' ? x.inColBtn >= 1 && x.endOk : x.gap >= x.colW + 8 - 1;
+        expect(ok, `★${nn} ${sel} — 심은 판에서 끝 칸 단언이 빨이어야(${JSON.stringify(x)})`).toBe(false);
+      }
+    });
+  }
+
+  /* 되돌림 단언 양성대조(지디 261225) — 32 grb-fill-hex(토글 켬·스크롤 뒤 판정) · Layout 묶음 갈음(10 txt-ratio · 11 bubble-w)
+   * 심음 ㉠ 칸 줄을 Component 절로 옮김 → «Component 0» 빨 · ㉡ 기대 절 밖 Design 절로 옮김 → 절 단언 빨 · ㉢ 줄 숨김 → «보임» 빨 */
+  const PLANT = [['32', "b.dataset.chartType='line';b.dataset.fillArea='true'", 'grb-fill-hex'], ['10', '', 'txt-ratio'], ['11', '', 'bubble-w']];
+  for (const [nn, cond, id] of PLANT) {
+    test(`ⓐ양 ${nn} #${id} — 심으면 되돌림 단언 빨(Component 옮김·절 밖·숨김)`, async ({ page }) => {
+      await boot(page, true);
+      const r = await openAndLocate(page, nn, cond, [`[id^="${id}"]`]);
+      expect(r.err, '상태 세움').toBeUndefined();
+      const sec = REVERT[id], grp = LAYOUT_GRP.includes(sec) ? LAYOUT_GRP : [sec];
+      if (PRE[id] && PRE[id][0] === 'click') {
+        const hidden = await page.evaluate((id) => ![...document.querySelectorAll(`#panel-right [id^="${id}"]`)].some((e) => e.getClientRects().length), id);
+        if (hidden) await page.locator('#panel-right ' + PRE[id][1]).first().click();
+      }
+      const plant = (how) => page.evaluate(({ id, how, grp }) => {
+        const tabOf = (c) => { const key = c.dataset.sec, t = c.querySelector(':scope > .prop-sec-head .prop-sec-title-text')?.textContent.trim();
+          return key === 'content' || key === 'kind' || (key === 'special' && t !== 'GIF' && t !== 'Layout Guide') ? 'component' : 'design'; };
+        const e = [...document.querySelectorAll(`#panel-right [id^="${id}"]`)].find((x) => x.getClientRects().length) || document.querySelector(`#panel-right [id^="${id}"]`);
+        if (!e) return { err: '칸 없음' };
+        const row = e.closest('.prop-row, .prop-color-row, [data-slot]') || e;
+        const secs = [...document.querySelectorAll('#panel-right .prop-section[data-sec]')];
+        if (how === 'comp' || how === 'out') {
+          let to = how === 'comp' ? secs.find((c) => tabOf(c) === 'component') : secs.find((c) => tabOf(c) === 'design' && !grp.includes(c.dataset.sec));
+          if (!to) { to = document.createElement('div'); to.className = 'prop-section'; to.dataset.sec = how === 'comp' ? 'content' : 'effects'; document.querySelector('#panel-right .panel-body, #panel-right').appendChild(to); }
+          to.appendChild(row);
+        } else row.style.display = 'none';
+        const all = [...document.querySelectorAll(`#panel-right [id^="${id}"]`)];
+        return { where: all.map((x) => { const c = x.closest('.prop-section[data-sec]'); return c ? tabOf(c) : 'out'; }), secs: all.map((x) => x.closest('.prop-section[data-sec]')?.dataset.sec || 'out') };
+      }, { id, how, grp });
+      const reopen = async () => { await boot(page, true); const r2 = await openAndLocate(page, nn, cond, [`[id^="${id}"]`]); expect(r2.err).toBeUndefined();
+        if (PRE[id] && PRE[id][0] === 'click') { const h = await page.evaluate((id) => ![...document.querySelectorAll(`#panel-right [id^="${id}"]`)].some((e) => e.getClientRects().length), id); if (h) await page.locator('#panel-right ' + PRE[id][1]).first().click(); } };
+      const a = await plant('comp');
+      expect(a.where.filter((w) => w === 'component').length, `★심음 ㉠ ${id} Component 로 옮김 → «Component 0» 빨이어야 ${JSON.stringify(a)}`).toBeGreaterThan(0);
+      await reopen();
+      const b2 = await plant('out');
+      expect(b2.secs.some((x) => grp.includes(x)), `★심음 ㉡ ${id} 기대 절(${grp.join('|')}) 밖 → 절 단언 빨이어야 ${JSON.stringify(b2)}`).toBe(false);
+      await reopen();
+      await plant('hide');
+      const p = await poke(page, `[id^="${id}"]`);
+      expect(p.vis === true && !p.err, `★심음 ㉢ ${id} 숨김 → «보임» 빨이어야 ${JSON.stringify(p)}`).toBe(false);
     });
   }
 
