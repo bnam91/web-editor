@@ -617,6 +617,7 @@ async function insertTemplate(tpl, opts = {}) {
 
     // 이벤트 재바인딩
     window.bindFrameDropZone?.(ss);
+    ss.querySelectorAll('.frame-block').forEach((f) => { f._subSecBound = false; window.bindFrameDropZone?.(f); });   // 0.9.16 B 36 — 안쪽 프레임(새 그리드 칸 등)도 끌어놓기 바인딩(열기 save-load rebind · 그리드 붙이기와 같은 꼴) · 없으면 다시 넣은 그리드 칸끼리 글 끌기가 안 옮겨짐
     // 내부 블록 이벤트 핸들러 재등록 (Section 삽입과 동일 수준)
     // ★rebindAll 비경유 문 — 승격을 직접 한다(2026-09-05 개명).
     window.migrateGridIdentity?.(ss);
