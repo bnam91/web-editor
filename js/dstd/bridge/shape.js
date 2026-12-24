@@ -40,8 +40,8 @@ const shapeExc = (fill, gap) => ({
 const OFFSET = { 'special:Offset Path': { 'shape-offset-d:0-0': 'shape-offset-d', 'shape-offset-join:0-0': 'shape-offset-join', 'shape-offset-apply:0-0': 'shape-offset-apply' } };
 const SHAPE_COMP = {
   rectangle: { doc: '22', sec: OFFSET },
-  ellipse: { doc: '25', sec: { ...OFFSET, 'special:Shape': { 'shape-ellipse-count-num:0-0': 'shape-ellipse-count-num' } } },
-  star: { doc: '27', sec: { 'special:Shape': { 'shape-star-num:0-0': 'shape-star-num', 'shape-star-count-num:0-0': 'shape-star-count-num', 'shape-star-inner-num:0-0': 'shape-star-inner-num', 'shape-star-round-num:0-0': 'shape-star-round-num' }, content: { 'shape-star-rating-row:0-0': 'shape-star-rating-row' } },
+  ellipse: { doc: '25', sec: { ...OFFSET, kind: { 'shape-ellipse-count-num:0-0': 'shape-ellipse-count-num' } } },   /* 판 ⓐ — 문서 special:Shape 줄 = 앱 kind 절(다음 카탈로그 묶음 state) */
+  star: { doc: '27', sec: { kind: { 'shape-star-num:0-0': 'shape-star-num', 'shape-star-count-num:0-0': 'shape-star-count-num', 'shape-star-inner-num:0-0': 'shape-star-inner-num', 'shape-star-round-num:0-0': 'shape-star-round-num' }, content: { 'shape-star-rating-row:0-0': 'shape-star-rating-row' } },
     exc: { content: { keepOld: ['shape-star-rating-row'] } } },
 };
 const shape = (type, fill = true, gap = '') => { const C = SHAPE_COMP[type]; return { sel: `.shape-block[data-shape-type="${type}"]`, p: 'shape', ...(C ? { compDoc: `section-component-${C.doc}@main` } : {}), sec: { ...shapeSec(fill, gap), ...(C?.sec || {}) }, exc: { ...shapeExc(fill, gap), ...(type === 'rectangle' ? { stroke: { drop: ['{p}-stroke-sides'], note: '판정 8 (가) 반영 중 · 시험 전 — 면별 굵기 덩이(사각형만 그림) = drop' } } : {}), ...(C?.exc || {}) } }; };
@@ -63,10 +63,10 @@ export default {
         'special:Line': { 'dvd-color:0-0': 'dvd-hex', 'dvd-style:0-0': 'dvd-style', 'dvd-weight-number:0-0': 'dvd-weight-slider', 'dvd-weight-number:0-1': 'dvd-weight-number', 'dvd-wpct-slider': 'dvd-wpct-row', 'dvd-align-group': 'dvd-align-row' },
         position: XY, layout: { 'dimensions:0-0': 'dvd-width-number', 'dimensions:0-1': 'dvd-length-number', 'indiv-pad': 'dvd-padx-number' }, appearance: APP, template: TPL },
       exc: { position: { dim: ROT_DIM }, layout: { dim: { 'exclude-padding:0-0': NO, 'clip-content:0-0': NO, ...GAP_DIM } }, fill: SKIP, stroke: SKIP, effects: SKIP, typography: SKIP } },
-    { sel: '.gap-block', p: 'gap',
-      sec: { layout: { 'dimensions:0-0': 'gap-w-number', 'dimensions:0-1': 'gap-number', 'dimensions:end': 'gap-ratio' }, appearance: APP, template: TPL },
+    { sel: '.gap-block', p: 'gap', compDoc: 'section-component-34@main',
+      sec: { 'special:Gap': { 'gap-number:0-0': 'gap-number' }, layout: { 'dimensions:0-0': 'gap-w-number', 'dimensions:end': 'gap-ratio' }, appearance: APP, template: TPL },
       exc: { position: SKIP, typography: SKIP, fill: SKIP, stroke: SKIP, selection: SKIP, effects: SKIP, layoutguide: SKIP, gif: SKIP,
-        layout: { dim: { 'dimensions:0-0': '간격은 줄 폭을 따라요 — 높이만 정해요', 'dimensions:end': '간격은 줄 폭을 따라요 — 높이만 정해요', 'indiv-pad:0-0': '간격은 패딩 칸이 없어요 — 높이로 정해요', 'exclude-padding:0-0': NO, 'clip-content:0-0': NO, ...GAP_DIM } } } },
+        layout: { dim: { 'dimensions:0-0': '간격은 줄 폭을 따라요 — 높이만 정해요', 'dimensions:0-1': '높이는 Component 탭 Gap 에서 정해요', 'dimensions:end': '간격은 줄 폭을 따라요 — 높이만 정해요', 'indiv-pad:0-0': '간격은 패딩 칸이 없어요 — 높이로 정해요', 'exclude-padding:0-0': NO, 'clip-content:0-0': NO, ...GAP_DIM } } } },
     { sel: '.laurel-block', p: 'lrl', compDoc: 'section-component-44@main',
       sec: { content: { 'prop-cell-card': 'lrl-cells-container' },
         position: XY, layout: { 'exclude-padding:0-0': 'lrl-fullbleed-toggle', 'gap:0-0': 'lrl-grid-col-gap-num', 'gap:0-1': 'lrl-grid-row-gap-num' }, fill: { color: 'lrl-all-color-row' }, appearance: APP, template: TPL },
@@ -80,8 +80,8 @@ export default {
       exc: { 'special:Tail': { dimIfMissing: { 'brg-w-number:0-0': V_ONLY, 'brg-d-number:0-0': V_ONLY, 'brg-a-number:0-0': V_ONLY } },
         position: { dim: ROT_DIM }, layout: SKIP, stroke: SKIP, effects: SKIP, typography: SKIP, fill: { dim: { 'cvar:0-0': NO } } } },
     { sel: '.radial-block', p: 'rdl', compDoc: 'section-component-46@main',
-      sec: { kind: { 'rdl-shape:0-0': 'rdl-shape' },
-        'special:Radial': { 'rdl-count-minus:0-0': ['rdl-count-minus', 'rdl-count-val', 'rdl-count-plus'], 'rdl-marker:0-0': 'rdl-marker', 'rdl-cellshape:0-0': 'rdl-cellshape', 'rdl-reset-all:0-0': 'rdl-reset-all' },
+      sec: {
+        kind: { 'rdl-shape:0-0': 'rdl-shape', 'rdl-count-minus:0-0': ['rdl-count-minus', 'rdl-count-val', 'rdl-count-plus'], 'rdl-marker:0-0': 'rdl-marker', 'rdl-cellshape:0-0': 'rdl-cellshape', 'rdl-reset-all:0-0': 'rdl-reset-all' },
         content: { 'rdl-item-which:0-0': 'rdl-item-which', 'rdl-item-label:0-0': 'rdl-item-label', 'rdl-item-deg:0-0': 'rdl-item-deg', 'rdl-item-dx:0-0': 'rdl-item-dx', 'rdl-item-dy:0-0': 'rdl-item-dy', 'rdl-item-reset:0-0': 'rdl-item-reset',
           'rdl-item-samples:0-0': ['[id="rdl-item-section"] > .prop-row[title="샘플 고르기"]', 'rdl-item-samples'], 'rdl-item-svg:0-0': 'rdl-item-svg', 'rdl-item-svg-apply:0-0': 'rdl-item-svg-apply', 'rdl-item-svg-msg:0-0': 'rdl-item-svg-msg' },
         'special:Center': { 'rdl-center-none:0-0': '.prop-type-group:has(> #rdl-center-none)', 'rdl-center-number:0-0': 'rdl-center-number', 'rdl-centerdx-number:0-0': 'rdl-centerdx-number',
