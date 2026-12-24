@@ -1,0 +1,10 @@
+{
+ "base": "5f22b66d7",
+ "state": "step-block",
+ "sec": "typography",
+ "ids": [
+  "psec-typography-head",
+  "psec-typography-body",
+  "stb-title-size-number"
+ ]
+}

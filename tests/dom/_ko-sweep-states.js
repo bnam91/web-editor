@@ -29,10 +29,10 @@ async function states(page) {
   out.push(['multisel', viaPage(page, () => { window.deselectAll?.(); const s = window.__secEl(); for (let i = 0; i < 2; i++) { window.selectSection(s); window.addTextBlock('body'); } const t = [...s.querySelectorAll('.text-block')].slice(-2); window.deselectAll?.(); t.forEach((b) => b.classList.add('selected')); window.showFlowMultiSelPanel(); })]);
   return out;
 }
-/* 상태마다 read(page) 를 부른다 → { seen: {이름: 값}, errs } */
-async function eachState(page, read) {
+/* 상태마다 read(page) 를 부른다 → { seen: {이름: 값}, errs } · only 주면 그 상태만 */
+async function eachState(page, read, only) {   // only = 상태 이름 목록(없으면 전부)
   const errs0 = await scene(page); const seen = {}; const errs = [];
-  for (const [name, open] of await states(page)) {
+  for (const [name, open] of (await states(page)).filter(([n]) => !only || only.includes(n))) {
     const e = await open().catch((x) => String(x.message).slice(0, 80));
     if (e) { errs.push(`${name}: ${e}`); continue; }
     seen[name] = await read(page, name);
