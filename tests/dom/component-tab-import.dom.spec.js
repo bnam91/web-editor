@@ -19,9 +19,13 @@ const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'js', 'dstd', 'sect
 const SECTIONS = JSON.parse(SRC.slice(SRC.indexOf('{')).replace(/;\s*$/, ''));
 const DOCS = Object.keys(SECTIONS).filter((k) => /^section-component-.+@main$/.test(k)).map((id) => {
   const d = SECTIONS[id], nn = /^section-component-(.+)@main$/.exec(id)[1], parts = [];
+  /* 같은 state 머리 여럿 = 한 몫(applyComp 가 state 로 합침 · a3e1af9d8) · state 없는 머리 = 따로 */
+  let cur = null;
   for (const r of d.rows) {
-    if (r.kind === 'sec') { parts.push({ state: r.state || null, head: r.rid, rows: [] }); continue; }
-    parts.at(-1)?.rows.push({ rid: r.rid, id: (/#([\w-]+)/.exec(r.note || '') || [])[1] || null, keep: /keepOld/.test(r.note || ''), mod: !!r.mod });
+    if (r.kind === 'sec') { cur = (r.state && parts.find((p) => p.state === r.state)) || null; if (!cur) parts.push(cur = { state: r.state || null, heads: [], rows: [] }); cur.heads.push(r.rid); continue; }
+    /* 첫 #id = 글자로 시작 · 앞이 줄 머리나 빈칸(«01#0» 꼴 거름) · «-{color}» 꼴 = 앞 몫으로 [id^=] */
+    const m = /(?:^|\s)#([A-Za-z][\w-]*)/.exec(r.note || ''), x = m && m[1];
+    cur?.rows.push({ rid: r.rid, id: x || null, q: x ? (x.endsWith('-') ? `[id^="${x}"]` : `[id="${x}"]`) : null, keep: /keepOld/.test(r.note || ''), mod: !!r.mod, hold: r.hold || null });
   }
   return { id, nn, fam: (/· (\w+) ·/.exec(d.ids.split('\n')[0]) || [])[1], parts };
 });
@@ -105,7 +109,9 @@ const docCheck = (page, doc) => page.evaluate((doc) => {
     if (s.dataset.stdDoc !== doc.id) fail.push(`data-std-doc=${s.dataset.stdDoc ?? '없음'}`);
     const q = (v) => `[data-rid="${CSS.escape(v)}"]`;
     for (const r of p.rows) {
-      if (r.keep) { if (!(r.id && s.querySelector(`[id="${CSS.escape(r.id)}"]`)) && !s.querySelector(q(r.rid))) fail.push(`keepOld ${r.rid} 절 안 없음`); continue; }
+      /* hold = 판으로 Design 에 둔 줄 — 이 Component 절 안엔 줄도 칸도 0 */
+      if (r.hold) { if (s.querySelector(q(r.rid)) || (r.q && s.querySelector(r.q))) fail.push(`hold:${r.hold} ${r.rid} 가 Component 절 안`); continue; }
+      if (r.keep) { if (!(r.q && s.querySelector(r.q)) && !s.querySelector(q(r.rid))) fail.push(`keepOld ${r.rid} 절 안 없음`); continue; }
       if (!s.querySelector(`.prop-std .lrow${q(r.rid)}` + (r.mod ? `, .prop-std .cat-mod${q(r.rid)}` : ''))) fail.push(`lrow ${r.rid} 없음`);
     }
     const restN = [...s.querySelectorAll('.prop-std-rest')].reduce((n, e) => n + e.children.length, 0);
@@ -115,11 +121,12 @@ const docCheck = (page, doc) => page.evaluate((doc) => {
 }, doc);
 const fails = (res) => res.flatMap((r) => r.fail.map((f) => `«${r.state}» ${f}`));
 
-/* 첫 #id 들 — 패널 어디(any) · 탭 절 안(sec) */
-const idsWhere = (page, ids) => page.evaluate((ids) => ids.map((id) => {
-  const all = [...document.querySelectorAll(`#panel-right [id="${CSS.escape(id)}"]`)];
-  return { id, any: all.length > 0, sec: all.some((e) => e.closest('.prop-section[data-sec]')) };
-}), ids);
+/* 첫 #id 들(선택자 q) — 패널 어디(any) · 탭 절 안(sec) · Design 탭 절 안(design = Component 절 아님 · tabOf 꼴) */
+const idsWhere = (page, qs) => page.evaluate((qs) => qs.map((q) => {
+  const all = [...document.querySelectorAll('#panel-right ' + q)];
+  const comp = (c) => c.dataset.secTab !== 'design' && (['content', 'kind', 'special'].includes(c.dataset.sec) || /^(content|kind|special:)/.test(c.dataset.secState || ''));
+  return { q, any: all.length > 0, sec: all.some((e) => e.closest('.prop-section[data-sec]')), design: all.some((e) => { const c = e.closest('.prop-section[data-sec]'); return c && !comp(c); }) };
+}), qs);
 
 /* 깃발 끔 패널 — ⓕ37 과 같은 거름 */
 /* 블럭 id = <꼴>_<5>_<7> (tb_8zlrs_8o6dyfn · 만들 때마다 다름) */
@@ -127,7 +134,8 @@ const offSnap = (page) => page.evaluate(() => document.querySelector('#panel-rig
 
 test.describe('Component 탭 import — 문서 = 절 (기대 빨: B 묶음 들어오기 전)', () => {
   for (const doc of DOCS) {
-    const ids = [...new Set(doc.parts.flatMap((p) => p.rows.map((r) => r.id)).filter(Boolean))];
+    const ids = [...new Set(doc.parts.flatMap((p) => p.rows.map((r) => r.q)).filter(Boolean))];
+    const holds = doc.parts.flatMap((p) => p.rows.filter((r) => r.hold === 'design'));
     test(`ⓘ ${doc.nn} — state 절마다 data-std-doc · lrow 다 · rest 0`, async ({ page }) => {
       await boot(page, true);
       const o = await openBlock(page, doc.nn);
@@ -144,8 +152,12 @@ test.describe('Component 탭 import — 문서 = 절 (기대 빨: B 묶음 들�
       const off = await idsWhere(page, ids);
       await setFlags(page, true); await reopen(page);
       const on = await idsWhere(page, ids);
-      const lost = off.filter((x, i) => x.any && !on[i].sec).map((x) => x.id);
-      const none = off.filter((x, i) => !x.any && !on[i].any).map((x) => x.id);
+      const lost = off.filter((x, i) => x.any && !on[i].sec).map((x) => x.q);
+      const none = off.filter((x, i) => !x.any && !on[i].any).map((x) => x.q);
+      if (holds.length) {
+        const h = await idsWhere(page, holds.map((r) => r.q || `[data-rid="${r.rid}"]`));
+        expect.soft(h.filter((x) => !x.design).map((x) => x.q), `★${doc.nn} hold:'design' 줄 = 켬 패널 Design 절 안`).toEqual([]);
+      }
       if (none.length) console.log(`[ⓛ ${doc.nn} 기본 상태에 없는 id ${none.length}] ${none.join(' ')}`);
       expect(off.some((x) => x.any), `[양성] ${doc.nn} 끔 패널에 문서 id 하나 이상`).toBe(true);
       expect(lost, `★${doc.nn} 잃은 칸(끔엔 있고 켬 탭 절엔 없음)`).toEqual([]);
