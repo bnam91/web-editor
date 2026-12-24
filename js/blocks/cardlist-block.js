@@ -466,7 +466,7 @@ function _onLabelClick(e) {   // click · dblclick — 그 점이 Label 안 블�
   const g = _grid(card), open = [card.parentElement, ...card.querySelectorAll('[data-card-role]')].filter((f) => (f === card.parentElement || _isSkip(f)) && !f.classList.contains('frame-entered'));   // 덮개 잠깐 걷음(호스트·안쪽 그리드·a1·a2·Label)
   open.forEach((f) => f.classList.add('frame-entered')); const p = document.elementFromPoint(e.clientX, e.clientY); open.forEach((f) => f.classList.remove('frame-entered'));
   const t = p && g?.contains(p) && !_isSkip(p) ? p : null;
-  if (!t) { if (tg === card) return; }   // 카드 빈 곳 = 카드 길 그대로
+  if (!t) { if (tg === card) return; if (card.classList.contains('selected')) { e.stopImmediatePropagation(); e.preventDefault(); return; } }   // 카드 빈 곳 = 카드 길 그대로 · 고른 카드의 빈 묶음 층(겹침 = 빈 a1) = 그대로 둠(block-drag 내려가기와 서로 넘기며 끝없이 돌던 것)
   e.stopImmediatePropagation(); e.preventDefault();
   (t || card).dispatchEvent(new MouseEvent(e.type, { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY, button: 0, detail: e.detail }));
 }
