@@ -12,8 +12,8 @@ const FILL_DIM = { 'color:0-0': '이 블럭 색은 아래 Text 줄에서 바꿔�
 const GAP_MISS0 = { 'gap:0-0': '열이 하나면 열 간격이 없어요', 'gap:0-1': '줄이 하나고 아래 블럭이 없으면 간격이 없어요' };
 const SKIP = { skip: ['*'], notes: ['현빈 261223 확정(추천대로) ⑥ 이 블럭이 안 그리는 절 = skip *'] };
 
-/* 8910 live v11.7 29·37·55 Layout 차례 = 너비 › 피커(접힌 머리) › 비율 › 간격 › 가로·세로 정렬 › ＋ 블럭 넣기 › Padding › 좌우 패딩 제외 */
-const GRID_PLACE = [{ after: 'dimensions', nodes: ['#{p}-grid-picker', '#{p}-col-ratio', '[data-rid="gap"]', '#{p}-halign-group', '#{p}-valign-group', '#{p}-kids-section', '[data-rid="indiv-pad"]', '[data-rid="exclude-padding"]'] }];
+/* 29·55 Design Layout 차례 = 너비 › 피커(접힌 머리) › 간격 › 세로 정렬 › Padding › 좌우 패딩 제외 · 비율·가로 정렬·＋ 블럭 넣기 = Component(8910 판 고르개 component_v2.6-target · CTGTB4 29#20 · 29#2 · 29#35) */
+const GRID_PLACE = [{ after: 'dimensions', nodes: ['#{p}-grid-picker', '[data-rid="gap"]', '#{p}-valign-group', '[data-rid="indiv-pad"]', '[data-rid="exclude-padding"]'] }];
 const gridSec = {
   position: { 'position:0-0': '{p}-x-number', 'position:0-1': '{p}-y-number' },
   layout: { 'dimensions:0-0': '{p}-width-number', 'dimensions:end': '{p}-ratio', 'indiv-pad': '{p}-cellpady-number', 'exclude-padding:0-0': '{p}-use-padx', 'gap:0-0': '{p}-col-gap-number', 'gap:0-1': '{p}-row-gap-number' },
