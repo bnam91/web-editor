@@ -89,16 +89,17 @@ export function cardListRowDrag(g, i, want) {   // want = 끈 줄의 바닥 전 
   let H = g._rdH0.H;
   const rowPx = (c) => (+c.dataset.gr === i && Number.isFinite(want) ? want : px(c));
   const dragged = +med.dataset.gr === i ? rowPx(med) : H - labs.reduce((n, l) => n + Math.max(rowPx(l), l.querySelector(':scope > [data-card-role="label-box"]')?.offsetHeight || 0), 0);   // 끈 줄 = 그림 줄이면 그 값 · 라벨 줄이면 나머지
-  const aMin = med.children.length ? 0 : FRAME_GRID_CELL_MIN_H;   // 빈 그림 칸(겹침 = 그림이 카드 배경) 바닥 = 빈 칸 최소(css --fg-cell-min) — 더 줄이면 칸이 버텨 카드가 늘던 것
+  const ov = /^overlay-/.test(_labelPos(host));
+  const aMin = med.children.length ? 0 : ov ? 1 : FRAME_GRID_CELL_MIN_H;   // 빈 그림 칸 바닥 — 분리 = 빈 칸 최소(css --fg-cell-min) · 겹침 = 1(카드 = 라벨 다 보이는 최소까지 · 빈 칸 최소 = css 카드 목록 줄이 풂)
   let a1 = Math.max(aMin, dragged);
-  if (/^overlay-/.test(_labelPos(host))) {
+  if (ov) {
     /* 겹침(지디 판) = 끈 만큼 카드가 따라 늚 · 라벨 줄 = 그대로(그림 위 겹친 채 · 카드 배경 그대로) · 라벨 줄을 끌면 그 줄만(라벨 다 보임 = 최소) */
     const box = (l) => l.querySelector(':scope > [data-card-role="label-box"]')?.offsetHeight || 0;
     a1 = Math.max(aMin, +med.dataset.gr === i ? rowPx(med) : g._rdH0.A);
     H = a1 + labs.reduce((n, l) => n + Math.max(rowPx(l), box(l)), 0);
   } else if (a1 > H - labMin) H = a1 + labMin;   // ① 분리 = 라벨 최소에 닿은 뒤만 카드가 늘어남
   host.dataset.cardHRatio = String(Math.round((H / w) * 1e6) / 1e6);
-  host.dataset.cardImgPct = String(Math.min(IMG_PCT_MAX, Math.max(IMG_PCT_MIN, Math.round((a1 * 1000) / H) / 10)));
+  host.dataset.cardImgPct = String(Math.min(IMG_PCT_MAX, Math.max(ov ? 0.1 : IMG_PCT_MIN, Math.round((a1 * 1000) / H) / 10)));
   cardListFit(host);
   return true;
 }
@@ -119,7 +120,7 @@ export function cardListAfterAddCol(host) {
    그림 높이 = 나머지(글·사이·안 여백) × p/(100−p) → 그림 / 카드 = p%
    shortcut: 한 행 안 카드 글 길이가 다르면 칸이 가장 긴 카드 높이로 늘어 짧은 카드는 p% 보다 작게 보임 — 카드마다 다른 글이 잦으면 행 높이째 맞춤으로 */
 const IMG_PCT_MIN = 20, IMG_PCT_MAX = 90;   // 옛 #cvb-img-ratio 와 같은 범위(그 밖 = 가까운 끝)
-const _imgPct = (host) => { const v = parseFloat(host.dataset.cardImgPct); return v >= IMG_PCT_MIN && v <= IMG_PCT_MAX ? v : 0; };   // 9499 줄 끌기 = 소수 하나(끈 px 그대로 · 패널 칸·옛 정수 값은 그대로 읽힘)
+const _imgPct = (host) => { const v = parseFloat(host.dataset.cardImgPct); return v > 0 && v <= IMG_PCT_MAX ? v : 0; };   // 바닥 = 0 초과(겹침 손잡이가 라벨만 남기는 데까지 내림 · 패널 칸은 여전히 IMG_PCT_MIN~MAX 로 자름)   // 9499 줄 끌기 = 소수 하나(끈 px 그대로 · 패널 칸·옛 정수 값은 그대로 읽힘)
 const CARD_H_RATIO = CARD_DEFAULT_OPTS.height / CARD_DEFAULT_OPTS.width;   // 보완 ① 카드 = 옛 360×480 꼴(폭 따라)
 /* 9499 지디 판 둘 — 카드 높이/폭 = 호스트 data-card-h-ratio(줄 끌기가 씀 · 없으면 옛 360×480 · 내림 = 옛 «+» 실측 391×522 꼴) */
 const _hRatio = (host) => { const v = parseFloat(host?.dataset.cardHRatio); return v > 0 ? v : 0; };
