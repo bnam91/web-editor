@@ -222,6 +222,16 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
       await boot(page, true);
       const r = await openAndLocate(page, nn, '', []);
       expect(r.err, '상태 세움').toBeUndefined();
+      /* 2열로 세움(열 간격 = 2열 이상에서만 그림 · 1열 판은 아래 ⓒ″) — 피커 열 칸(#grd-cols-number) 진짜 바꿈 */
+      const cols = await page.evaluate(async () => {
+        const raf = () => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
+        const i = document.querySelector('#panel-right #grd-cols-number'); if (!i) return -1;
+        i.value = '2'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); await raf();
+        const b = document.querySelector('#canvas .grid-block.selected') || [...document.querySelectorAll('#canvas .grid-block')].pop();
+        window.openPanelForBlock(b); await raf();
+        return window.getGridModel(b).cols.length;
+      });
+      expect(cols, `[상태] ${nn} 2열 세움`).toBe(2);
       const rows = await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-section[data-sec]')]
         .filter((c) => ['size', 'layout', 'padding'].includes(c.dataset.sec))
         .flatMap((c) => [...c.querySelectorAll('.prop-row, [data-slot]')].filter((r) => !r.parentElement.closest('.prop-row, [data-slot]'))
@@ -234,6 +244,22 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
       expect(iR < iG && iG < iP, `★${nn} 8910 차례 = 비율 › 간격 › Padding · ${vis.join('›')}`).toBe(true);
     });
   }
+
+  /* ⓒ″ 29 1열 = 열 간격 줄 «흐림 + 까닭»(지디 판) — 숨김·지움 아님 */
+  test('ⓒ″ 29 1열 — 열 간격 줄 흐림 + 까닭', async ({ page }) => {
+    await boot(page, true);
+    const r = await openAndLocate(page, '29', '', []);
+    expect(r.err, '상태 세움').toBeUndefined();
+    const g = await page.evaluate(() => {
+      const b = [...document.querySelectorAll('#canvas .grid-block')].pop();
+      const e = document.querySelector('#panel-right [id^="grd-col-gap-number"]'), row = e && (e.closest('.prop-row, [data-slot]') || e);
+      const dim = !!row && (row.matches('[aria-disabled="true"], [data-dim], .is-dim, .prop-dim, .ui-dim, [data-disabled]') || !!row.querySelector('input:disabled, [aria-disabled="true"]'));
+      const why = row ? (row.getAttribute('title') || row.querySelector('[title]')?.getAttribute('title') || row.getAttribute('data-why') || '') : '';
+      return { cols: window.getGridModel(b).cols.length, has: !!e, vis: !!row && row.getClientRects().length > 0, dim, why };
+    });
+    expect(g.cols, '[상태] 1열').toBe(1);
+    expect([g.has, g.vis, g.dim, g.why.length > 0], `★29 1열 열 간격 — 있음·보임·흐림·까닭 ${JSON.stringify(g)}`).toEqual([true, true, true, true]);
+  });
 
   /* 현빈 18961 — 37·55 = 범위 밖 · 다리 없음 ⇒ chart 깃발 켬/끔 패널 innerHTML 같아야(다른 깃발은 다 켬) */
   for (const nn of ['37', '55']) {
