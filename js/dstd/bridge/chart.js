@@ -31,6 +31,45 @@ const gridExc = {
   typography: SKIP,
   selection: SKIP,
 };
+/* 29·55 Component 절 문서(section-component-29@main · 55 = 같은 줄) — 머리 줄 state = content / special:Grid(catfix ③ · ctab-chart-grid-catfix.md) · 값 = 문서 note #id
+ * 줄 통째 = 앱 덩이째(topOf) · 칸 = 노드째(shellWrap) · 문서에 없는 앱 줄(가로 정렬 · 행 높이) = place · 칸 옮긴 뒤 빈 껍데기 절(id 품음) = drop */
+const ONLY = (w) => `${w} 고를 때만 있어요`;
+const gridComp = {
+  content: {
+    'grd-nest-hint': '{p}-nest-hint', 'grd-nest-valign-group': '{p}-nest-valign-group',
+    'grd-line-add-kind:0-0': '{p}-line-add-kind', 'grd-line-dup-btn': '{p}-line-dup-btn', 'grd-cell-add-icon-btn:0-0': '{p}-cell-add-icon-btn', 'grd-line-summary:0-0': '{p}-line-summary',
+    'grd-line-kind:0-0': '{p}-line-kind', 'grd-line-gap-h:0-0': '{p}-line-gap-h', 'grd-line-align:0-0': '{p}-line-align', 'grd-line-reset:0-0': '{p}-line-reset',
+    'grd-divider-h:0-0': '{p}-divider-h', 'grd-divider-w-slider:0-0': ['{p}-divider-w-slider', '{p}-divider-w'], 'grd-divider-color:0-0': '{p}-divider-hex',
+    'grd-badge-color:0-0': '{p}-badge-hex', 'grd-badge-radius-slider:0-0': ['{p}-badge-radius-slider', '{p}-badge-radius'],
+    'grd-img-pick-btn:0-0': '{p}-img-pick-btn', 'grd-img-width-pct:0-0': '{p}-img-width-pct', 'grd-img-height:0-0': '{p}-img-height', 'grd-img-radius:0-0': '{p}-img-radius',
+  },
+  'special:Grid': {
+    'grd-col-ratio:0-0': ['{p}-col-ratio', '{p}-col-ratio-reset'], 'grd-flatten-cols:0-0': '{p}-flatten-cols', 'grd-kid-add-kind:0-0': '{p}-kid-add-kind',
+    'grd-outline-on:end': '.prop-chain-btn:has(> #{p}-outline-on)', 'grd-outline-group:0-0': '{p}-outline-group', 'grd-outline-stroke': '{p}-outline-stroke-width',
+    'grd-rule-on:end': '.prop-chain-btn:has(> #{p}-rule-on)', 'grd-colrule-all:0-0': '.prop-row:has(> #{p}-colrule-all)', 'grd-rowrule-all:0-0': '.prop-row:has(> #{p}-rowrule-all)',
+    'grd-colrule-w:0-0': '{p}-colrule-w', 'grd-rowrule-w:0-0': '{p}-rowrule-w', 'grd-colrule-inset:0-0': '{p}-colrule-inset', 'grd-rowrule-inset:0-0': '{p}-rowrule-inset',
+    'grd-col:0-0': ['{p}-colrule-span', '{p}-rowrule-span'], 'grd-colrule-color:0-0': '{p}-colrule-hex', 'grd-rowrule-color:0-0': '{p}-rowrule-hex',
+  },
+};
+const gridCompExc = {
+  content: {
+    dimIfMissing: { 'grd-nest-hint': ONLY('중첩 칸 안 줄을'), 'grd-nest-valign-group': ONLY('중첩 칸 안 줄을'), 'grd-line-add-kind:0-0': ONLY('칸을'), 'grd-line-dup-btn': ONLY('줄을'), 'grd-cell-add-icon-btn:0-0': ONLY('빈 칸을'), 'grd-line-summary:0-0': ONLY('줄을'),
+      'grd-line-kind:0-0': ONLY('줄을'), 'grd-line-gap-h:0-0': ONLY('여백 줄을'), 'grd-line-align:0-0': ONLY('정렬되는 줄을'), 'grd-line-reset:0-0': ONLY('줄을'),
+      'grd-divider-h:0-0': ONLY('구분선 줄을'), 'grd-divider-w-slider:0-0': ONLY('구분선 줄을'), 'grd-divider-color:0-0': ONLY('구분선 줄을'), 'grd-badge-color:0-0': ONLY('글 줄을'), 'grd-badge-radius-slider:0-0': '알약 색이 있을 때만 있어요',
+      'grd-img-pick-btn:0-0': ONLY('그림 줄을'), 'grd-img-width-pct:0-0': ONLY('그림 줄을'), 'grd-img-height:0-0': ONLY('그림 줄을'), 'grd-img-radius:0-0': ONLY('그림 줄을') },
+    place: [{ after: 'grd-img-radius', nodes: ['#{p}-halign-group'] }],
+    drop: ['.prop-section:has(> #{p}-line-body)', '{p}-img-section'],
+    notes: ['CTGTB4 component_v2.6-target 29#1~19 · 가로 정렬 grd-halign-group = Component Content(문서 줄 없음 → place · catfix ①-덧)'],
+  },
+  'special:Grid': {
+    dimIfMissing: { 'grd-flatten-cols:0-0': '행이 하나면 접을 게 없어요', 'grd-kid-add-kind:0-0': '블럭을 고를 때만 있어요', 'grd-outline-group:0-0': '바깥 선을 켜면 있어요', 'grd-outline-stroke': '바깥 선을 켜면 있어요',
+      'grd-colrule-all:0-0': '칸 사이 줄을 켜면 있어요', 'grd-rowrule-all:0-0': '칸 사이 줄을 켜면 있어요', 'grd-colrule-w:0-0': '칸 사이 줄을 켜면 있어요', 'grd-rowrule-w:0-0': '칸 사이 줄을 켜면 있어요', 'grd-colrule-inset:0-0': '칸 사이 줄을 켜면 있어요', 'grd-rowrule-inset:0-0': '칸 사이 줄을 켜면 있어요',
+      'grd-col:0-0': '칸 사이 줄을 켜면 있어요', 'grd-colrule-color:0-0': '칸 사이 줄을 켜면 있어요', 'grd-rowrule-color:0-0': '칸 사이 줄을 켜면 있어요' },
+    place: [{ after: 'grd-flatten-cols', nodes: ['#{p}-rowh-toggle'] }],
+    drop: ['{p}-kids-section', '.prop-section:has(> #{p}-rule-body)'],
+    notes: ['CTGTB4 component_v2.6-target 29#20~35 · 차례 Ratio › Flatten › 행 높이 › … › 블럭 넣기(블럭 넣기 끝 = catfix 차례) · 행 높이 grd-rowh-toggle = 문서 줄 없음 → place'],
+  },
+};
 const ifgSec = { ...gridSec, layout: { ...gridSec.layout, 'gap:0-1': ['{p}-row-gap-number', '{p}-child-gap-number'] } };
 const { appearance: _a37, ...ifgExc0 } = gridExc;
 const ifgExc = { ...ifgExc0, layout: { dim: { 'dimensions:0-1': '높이는 내용이 정해요(Hug)', 'clip-content:0-0': NO }, dimIfMissing: GAP_MISS0, notes: ['판정 3 (가) 반영 중 · 시험 전 · grd-col-gap → gap:0-0 · grd-row-gap + 블럭 간격 grd-child-gap → gap:0-1(값 배열) · 1열/1행·자식 없음 = 앱이 칸 안 그림 → dimIfMissing'] } };
@@ -41,10 +80,11 @@ export default {
   sec: {},
   byBlock: [
     { sel: '.grid-block[data-ifg-preset]', p: 'grd', sec: ifgSec, exc: ifgExc },
-    { sel: '.grid-block', p: 'grd', sec: gridSec, exc: gridExc },
+    { sel: '.grid-block', p: 'grd', compDoc: 'section-component-29@main', sec: { ...gridSec, ...gridComp }, exc: { ...gridExc, ...gridCompExc } },
     {
-      sel: '.duo-block', p: 'grd',
+      sel: '.duo-block', p: 'grd', compDoc: 'section-component-55@main',
       sec: {
+        ...gridComp,
         stroke: { 'stroke-sides': '{p}-stroke-body' },
         gif: { 'create-gif:0-0': 'open-anim-btn' },
         layout: { 'exclude-padding:0-0': '{p}-use-padx', 'gap:0-0': '{p}-col-gap-number', 'gap:0-1': '{p}-row-gap-number' },
@@ -57,6 +97,7 @@ export default {
         appearance: { dim: { 'corners:0-0': NO }, comp: ['#grd-img-clip-toggle'] },
         typography: SKIP,
         selection: SKIP,
+        ...gridCompExc,
       },
     },
     {
