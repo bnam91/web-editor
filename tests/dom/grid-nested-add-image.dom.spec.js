@@ -10,6 +10,7 @@ const fs = require('fs');
 const zlib = require('zlib');
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+require('./_ng-admin.js');   // 0916 옛 그리드 문(현빈 261222) = 툴바 Grid·addGridBlock 관리자만 — 장면 차림만 «관리자로»(단언 무변)
 const { showAny } = require('./_grid-comp.js');   // ② f2 켬: 그 칸이 보이는 탭을 DOM 탐침으로 가려 보이게(Component·Grid 절로 옮긴 칸 · 기대만 바꿈)
 
 const COND_MS = 15000;

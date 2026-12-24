@@ -176,6 +176,7 @@ function getBlockHeight(block) {
           'duo': 'addDuoBlock', 'grid': 'addGridBlock', 'innercard': 'addInnerCardBlock',
         }[block.type];
         const { type, ...opts } = block;
+        if (API === 'addGridBlock' || API === 'addDuoBlock') opts.via = 'script';   // 0916 — 옛 그리드 문 허락 명부(기계 길 그대로)
         await ev(`window.${API}(${JSON.stringify(opts)})`);
         break;
       }

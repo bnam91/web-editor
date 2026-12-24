@@ -121,7 +121,7 @@ async function sweep(page, FNS) {
     }
 
     /* add fn 하나당 섹션 하나 — 「어느 종이 빠졌나」가 이름으로 바로 보이게. */
-    const rows = [];
+    const rows = [], blocked = [];
     for (let i = 0; i < FNS.length; i++) {
       const fn = FNS[i];
       const sec = document.createElement('div');
@@ -133,7 +133,15 @@ async function sweep(page, FNS) {
       window.getSelectedSection = () => sec;
       window._activeFrame = null;
       let err = null;
-      try { if (typeof window[fn] === 'function') await window[fn](...(ARGS[fn] || [])); }
+      /* ★0916 옛 그리드 문(지디 261223): 이 파일은 bootApp 을 안 써서(제 띄움) 하네스 via 겹을 안 탄다 — 앱이 맨 부름을 막는 add fn(ADMIN_ONLY)은
+         그 자리에서 «막힘 칸»(blocked)에 적고 앱이 허락하는 스크립트 길(via:'script')로 다시 부른다. 막힘 칸은 FX-2 가 이름으로 잰다(양성대조 = via 없으면 막힘). */
+      try {
+        if (typeof window[fn] === 'function') {
+          const a = ARGS[fn] || [];
+          const res = await window[fn](...a);
+          if (res && res.ok === false && res.code === 'ADMIN_ONLY') { blocked.push(fn); await window[fn]({ ...(a[0] || {}), via: 'script' }, ...a.slice(1)); }
+        }
+      }
       catch (e) { err = String((e && e.message) || e); }
 
       /* 이 섹션이 «무엇을» 담았나 — 클래스로 잰다(명부 아님). */
@@ -234,7 +242,7 @@ async function sweep(page, FNS) {
     const arranged = placed.filter(Boolean).map(p => ({ ...p, exported: !isHollow(bySec[p.secId]) }));
     /* 「자리 옮기기」에 쓸 «콘텐츠 블록»이 아예 없던 add fn — 컨테이너만 만드는 것들이다. */
     const noLeaf = FNS.filter((fn, i) => !leafOf(document.getElementById('sec_' + i)));
-    return { rows, arranged, noLeaf, exportErr, importErrs: window.__importErrs,
+    return { rows, arranged, noLeaf, blocked, exportErr, importErrs: window.__importErrs,
              sectionsInJson: json ? (json.sections || []).length : 0 };
   }, FNS);
 }
@@ -273,7 +281,7 @@ test('FX-1 ★앞끝 양성대조 — 이 실행이 정말 블록을 «만들었
 
 test('FX-2 ★본 단언 — add*Block 전수가 Figma 업로드에서 «빈 껍데기»가 아니다', async ({ page }) => {
   await boot(page);
-  const { rows, arranged, noLeaf } = await sweep(page, ADD_FNS);
+  const { rows, arranged, noLeaf, blocked } = await sweep(page, ADD_FNS);
 
   /* ★자리를 옮길 «콘텐츠 블록»이 없는 add fn — 빈 컨테이너만 만든다.
      ⛔여기 이름이 늘면 그 종은 아래 자리별 검사를 «안 받고» 지나간다는 뜻이라 빨개진다.
@@ -281,6 +289,8 @@ test('FX-2 ★본 단언 — add*Block 전수가 Figma 업로드에서 «빈 껍
        비어서가 아니라 «콘텐츠로 옮겨볼 대상이 아니다»(admin 메타데이터)라 같은 결과. */
   expect(noLeaf, '★컨테이너만 만드는 add fn 목록이 바뀌었다 — 자리별 검사에서 빠지는 종이 생겼다')
     .toEqual(['addFrameBlock', 'addQABlock']);
+  /* ★0916 옛 그리드 문(지디 261223) — via 없이 막히는 add fn(맨 부름 = ADMIN_ONLY · 다시 via:'script' 로 만듦) 칸. 늘면 새 문이 생긴 것 · 줄면 문이 풀린 것 — 둘 다 이름으로 보이게. */
+  expect([...blocked].sort(), '★via 없이 막히는 add fn 목록이 바뀌었다(옛 그리드 문)').toEqual(['addDuoBlock', 'addGridBlock']);
 
   const made = rows.filter(r => r.made);
   expect(made.length, '★앞끝이 무너졌다 — FX-1 을 먼저 봐라').toBe(ADD_FNS.length);

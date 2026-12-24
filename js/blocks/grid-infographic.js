@@ -256,7 +256,7 @@ function addInfographicBlock() {
   const sec = window.getSelectedSection?.();
   if (!sec) { window.showNoSelectionHint?.(); return null; }
   const opts = ifgBuildOpts([{ title: '제목', desc: '설명' }], 3, 3, 'basic');
-  const res = window.addGridBlock?.(opts);
+  const res = window.addGridBlock?.({ ...opts, via: 'infographic' });   // 0916 — 옛 그리드 문 허락 명부(인포그래픽 = 누구나 · 현빈 ⒜)
   return res && res.block ? res.block : null;
 }
 export { addInfographicBlock };

@@ -7765,7 +7765,7 @@ async function _invokeRendererAddGridBlock({ sectionId, cols, rows, cells, gap, 
         if (typeof window.selectSection === 'function') window.selectSection(_sec);
       }
       const before = document.querySelectorAll('.grid-block').length;
-      const r = window.addGridBlock(${safeOpts});
+      const r = window.addGridBlock(Object.assign(${safeOpts}, { via: 'mcp' }));   // 0916 — 옛 그리드 문 허락 명부(기계 길 그대로)
       const el = r && r.block;
       /* ★입구 계약이 «만들기 전»에 거절했으면 그 까닭을 그대로 올린다 (2026-09-24 T-170).
          ⛔없으면 「활성 섹션 확인」이라는 «엉뚱한» 까닭으로 덮인다 — 부르는 쪽이 영영 못 고친다. */
