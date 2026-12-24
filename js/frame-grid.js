@@ -933,7 +933,7 @@ function _trackGeom(host) {
 const _edgeAt = (sizes, gap, i) => sizes.slice(0, i + 1).reduce((a, b) => a + b, 0) + i * gap + gap / 2;
 
 export function frameGridHandlesCreate(overlay, host) {
-  if (isFrameGridCell(host)) host = host.parentElement;   // 12690 — 칸을 골라도 그 그리드 거터(칸 고름 = ss 가 칸 · 옛: 호스트만 → 거터 0)
+  if (isFrameGridCell(host)) { const _ci = window.cardListOverlayInner?.(host); host = _ci ? _ci.closest('[data-layout="grid"]') : host.parentElement; }   // 12690 — 칸을 골라도 그 그리드 거터(칸 고름 = ss 가 칸 · 옛: 호스트만 → 거터 0) · 0.9.16 겹침 카드 칸 = 그 카드 안쪽 그리드(overlay-handles.js 가 세운 손잡이와 같은 그리드)
   if (overlay && !isFrameGridHost(host) && frameToGridOk(host)) { _toGridBtns(overlay, host); return; }   // #245 Stack·Free 위·아래 ＋
   if (!overlay || !isFrameGridHost(host)) return;
   const g = readFrameGrid(host);
@@ -972,7 +972,7 @@ export function frameGridHandlesCreate(overlay, host) {
    showGridGutters 가 늘 섰다 — prop-grid.js:4500 · overlay-handles.js:2219). 칸·호스트 고름은 제 길(showFrameHandles) · 여기는 «그 안 블럭» 몫만.
    지우기 = deselectAll → hideFrameHandles → frameGridHandlesRemove(그대로) · 자리 = 고른 블럭이 고름인 동안 rAF(제가 만든 것만 · 다른 고름이 새로 만든 손잡이 손 0). */
 let _innerRaf = 0;
-export function frameGridHandlesForInner(overlay, block) {
+export function frameGridHandlesForInner(overlay, block, owner = block) {   // owner = 손잡이를 살려 두는 고름(기본 = block · 0.9.16 카드 오버레이 = 카드 칸)
   if (!overlay || !block?.closest || isFrameGridHost(block) || isFrameGridCell(block)) return;
   const cell = block.closest('[data-grid-cell="true"]');
   if (!isFrameGridCell(cell)) return;
@@ -982,7 +982,7 @@ export function frameGridHandlesForInner(overlay, block) {
   cancelAnimationFrame(_innerRaf);
   const tick = () => {
     if (!mine.some((e) => e.isConnected)) { _innerRaf = 0; return; }
-    if (!block.isConnected || !block.classList.contains('selected') || !host.isConnected) { mine.forEach((e) => e.remove()); overlay.querySelectorAll('.fg-range, .grd-headband-drop.fg-drop').forEach((e) => e.remove()); _innerRaf = 0; return; }
+    if (!block.isConnected || !owner.classList.contains('selected') || !host.isConnected) { mine.forEach((e) => e.remove()); overlay.querySelectorAll('.fg-range, .grd-headband-drop.fg-drop').forEach((e) => e.remove()); _innerRaf = 0; return; }
     frameGridHandlesPosition(overlay, host); _innerRaf = requestAnimationFrame(tick);
   };
   _innerRaf = requestAnimationFrame(tick);
@@ -1012,7 +1012,7 @@ function _gutterClip(e, t, axis, i, len) {
   e.style.clipPath = `polygon(${pts.join(', ')})`;
 }
 export function frameGridHandlesPosition(overlay, host) {
-  if (isFrameGridCell(host)) host = host.parentElement;   // 12690 — 칸을 골라도 그 그리드 거터(칸 고름 = ss 가 칸 · 옛: 호스트만 → 거터 0)
+  if (isFrameGridCell(host)) { const _ci = window.cardListOverlayInner?.(host); host = _ci ? _ci.closest('[data-layout="grid"]') : host.parentElement; }   // 12690 — 칸을 골라도 그 그리드 거터(칸 고름 = ss 가 칸 · 옛: 호스트만 → 거터 0) · 0.9.16 겹침 카드 칸 = 그 카드 안쪽 그리드
   if (overlay && !isFrameGridHost(host)) { _toGridBtnsPosition(overlay, host); return; }   // #245
   if (!overlay || !isFrameGridHost(host)) return;
   const t = _trackGeom(host);
