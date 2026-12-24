@@ -4292,7 +4292,7 @@ export function showGridProperties(block, addrArg) {
   _grdTgtNow = { t: _target, at: _tAt };   // ★② U5 — 배선(위아래 패딩)이 읽음
   const _blk = !_anyHit || _target === 'block';   // ② 칸 고른 채 대상 = 블럭 → 블럭 몫 절(블럭 배경·블럭 넣기·GIF)도 그림
   const _pad3 = _grdPadExcludeSectionHtml(block);
-  const _c29 = !!window.dstdApply?.FAMILY?.chart && !block.dataset.ifgPreset && !block.matches('.duo-block');   /* 현빈 18961 — 8910 Layout 차례 손 = 그리드(29)만 · 인포 37·듀오 55 = 6ecb8848a 바이트 */
+  const _c29 = !!window.dstdApply?.FAMILY?.chart && !block.dataset.ifgPreset && !block.matches('.duo-block');   /* 현빈 18961 · 지디 판 (가) — 29 = .grid-block 중 data-ifg-preset 없음(새 듀오 = 같은 블럭이라 같이) · 범위 밖 = 인포 37 · 옛 저장 .duo-block(migrateGridIdentity 전 class) = 6ecb8848a 바이트 */
   const _cA = _grdAllCellsParts(block, _target, _tAt), _cK = _grdCellParts(_anyHit, block);   // ★② U4 D3 — 칸 꾸미기 = Fill·Padding·Appearance·Layout 조각
   const _typo = _grdTypoParts(_hit, block);
   const _fx = _grdFxParts(_anyHit || _nestD1, block);
