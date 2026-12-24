@@ -32,7 +32,6 @@ const shapeExc = (fill, gap) => ({
   layout: gap ? { dim: { ...NOPAD, 'gap:0-1': ONE_GAP }, dimIfMissing: { 'gap:0-0': NO_GAP } } : { dim: { ...NOPAD, ...GAP_DIM } },
   ...(fill ? { fill: { dim: { 'cvar:0-0': '도형 칠은 색 변수 묶기가 아직 없어요' } } } : { fill: SKIP }),
   typography: SKIP,
-  effects: { comp: ['fx-redact'] },   /* Component 탭 카탈로그 2단계 — 22·25 가림막(블러로 가리기 · #shape-fx-redact 덩이째) = Component */
 });
 const shape = (type, fill = true, gap = '') => ({ sel: `.shape-block[data-shape-type="${type}"]`, p: 'shape', sec: shapeSec(fill, gap), exc: { ...shapeExc(fill, gap), ...(type === 'rectangle' ? { stroke: { drop: ['{p}-stroke-sides'], note: '판정 8 (가) 반영 중 · 시험 전 — 면별 굵기 덩이(사각형만 그림) = drop' } } : {}) } });
 
