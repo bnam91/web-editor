@@ -295,10 +295,10 @@ function _textVals(cards, role) {
   const cs = els.map((e) => getComputedStyle(e));
   return { n: els.length, size: _same(cs.map((s) => String(Math.round(parseFloat(s.fontSize))))), color: _same(cs.map((s) => _hex(s.color))), weight: _same(cs.map((s) => String(parseInt(s.fontWeight, 10) || 400))) };
 }
-const _selRow = (label, key, opts, v, n) => `
+const _selRow = (label, key, opts, v, n, now = '') => `
       <div class="prop-row">
         <span class="prop-label">${label}</span>
-        <select class="prop-select" data-cdl="${key}" aria-label="${label}">${v == null && n > 1 ? '<option value="" selected disabled>Mix</option>' : ''}${opts.map(([val, t]) => `<option value="${val}"${val === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
+        <select class="prop-select" data-cdl="${key}" aria-label="${label}">${now ? `<option value="" selected disabled>${now}</option>` : v == null && n > 1 ? '<option value="" selected disabled>Mix</option>' : ''}${opts.map(([val, t]) => `<option value="${val}"${val === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
       </div>`;
 /* Title·Body = 공용 Typography(크기·굵기 · id cdl-<role>-size-number · -font-weight) + 공용 글자색(buildFillSectionHtml · id cdl-<role>-color · -color-hex) · 섞임 = 공용 Mix 꼴 */
 function _textSecHTML(cards, role) {
@@ -308,12 +308,14 @@ function _textSecHTML(cards, role) {
     showFont: false, showStyleGroup: false, showLetterSpacing: false, showLineHeight: false, showHighlight: false, omitHidden: true })
     + buildFillSectionHtml({ p, bare: true, colorHex: v.color || '#000000', alpha: 100, mix });
 }
+/* CARD-RATIO-FIELD-STALE-AFTER-DRAG-01(지디 판) — 그림:글(%) 꼴이면 Ratio 칸 = 지금 그림 칸 가로:세로(«1:1.39» · 고를 수 없는 맨 앞 줄 · Mix 와 같은 꼴) → 1:1·4:3 을 다시 고르면 값이 달라 change = % · 높이 키 지우고 그 꼴로 */
+const _ratioNow = (card) => { const m = _gc(card, 'media'), w = m?.offsetWidth, h = m?.offsetHeight; return w && h ? `1:${(Math.round((h / w) * 100) / 100).toFixed(2)}` : 'Custom'; };
 function _imgSecHTML(host, cards) {
   const imgs = cards.map((k) => _role(k, 'img')).filter(Boolean); if (!imgs.length) return '';
   const fit = _same(imgs.map((a) => a.dataset.fit || 'cover'));
   const pct = _imgPct(host);
   return `<div class="prop-row"><span class="prop-label" title="Image : text">Image ratio</span><input type="text" class="prop-input" data-cdl="img:pct" aria-label="Image ratio" title="Image : text — e.g. 50 → 50:50 · outside ${IMG_PCT_MIN}–${IMG_PCT_MAX}% snaps to the nearest end" placeholder="Auto" value="${pct ? `${Math.round(pct)}:${100 - Math.round(pct)}` : ''}"></div>`
-    + _selRow('Ratio', 'img:ratio', Object.keys(CARD_RATIOS).map((k) => [k, k]), _ratioKey(host), 1)
+    + _selRow('Ratio', 'img:ratio', Object.keys(CARD_RATIOS).map((k) => [k, k]), pct ? null : _ratioKey(host), 1, pct ? _ratioNow(cards[0]) : '')
     + `<div class="prop-row"><span class="prop-label">Fit</span><div class="prop-align-group">${[['cover', 'Fill'], ['contain', 'Fit']].map(([f, t]) => `<button type="button" class="prop-align-btn${fit === f ? ' active' : ''}" data-cdl="img:fit" data-fit="${f}" title="${t}">${t}</button>`).join('')}</div></div>`;
 }
 /** 카드 목록 «안»(호스트 고름 포함)에 넣으려는가 — 그리드 속 그리드·카드 목록 속 카드 목록 막음(frame-grid.js addFrameGrid 가 부름 · 설계 v3 C16) */
