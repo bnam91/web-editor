@@ -59,11 +59,11 @@ export default {
     /* 08 빈 글 = 보통 글 + data-blank — 04 와 같은 길 · 좁은 선택자라 맨 앞 */
     comp(txt('.text-block[data-blank="true"]'), '08'),
     /* 11 말풍선 — 모서리 = 말풍선 반경(산 칸) · Stroke 절 없음 · 크기 줄(bubble-w·h·size-mode·끝 칸 bubble-ratio) = Design Layout 끝(CTGTB4 11#4~6 · 지디 261225 · 노드째) */
-    comp(txt('.speech-bubble-block', { exc: { stroke: { skip: ['*'] }, layout: { ...txtExc().layout, place: [{ after: 'clip-content', nodes: ['[data-own="special:Bubble"]:has(#bubble-w-number)'], any: true }] } } }), '11', { kind: { 'prop-text-template:0-0': 'txt-kind-group' }, 'special:Bubble': { 'bubble-style-select:0-0': 'bubble-style-select', 'bubble-tail-left:0-0': '.prop-align-group:has(> #bubble-tail-left)', 'bubble-show-sender:0-0': 'bubble-show-sender' } }),
+    comp(txt('.speech-bubble-block', { exc: { stroke: { skip: ['*'] }, layout: { ...txtExc().layout, place: [{ after: 'clip-content', nodes: ['[data-own="special:Bubble"]:has(#bubble-w-number)'], any: true }] } } }), '11', { kind: { 'prop-text-template:0-0': 'txt-kind-group' }, fill: { ...txtSec().fill, 'color-bg:0-0': 'bubble-bg-hex' }, 'special:Bubble': { 'bubble-style-select:0-0': 'bubble-style-select', 'bubble-tail-left:0-0': '.prop-align-group:has(> #bubble-tail-left)', 'bubble-show-sender:0-0': 'bubble-show-sender', 'bubble-tail-shape:0-0': 'bubble-tail-shape', 'bubble-tail-w-number:0-0': 'bubble-tail-w-number', 'bubble-tail-arc-number:0-0': 'bubble-tail-arc-number' } }),
     /* 13 곡선 글 — Layout 절 없음(⑥) · 꾸밈·줄간격 = liner-transform 이 흐림 · 크기 = 산 칸 lnr-fontsize(txt 크기 칸은 라이너면 꺼짐 · typography_v1.13) */
     comp(txt('.liner-block', { sec: { typography: { ...txtSec().typography, 'weight-size:0-1': 'lnr-fontsize' } }, exc: { layout: { skip: ['*'] }, typography: { keepOld: ['line-height', 'weight-size'] }   /* 라이너 = liner-transform 이 그린 뒤 이 줄에 자간 칸을 꽂고 제 흐림·까닭을 담 → 옛 몸 그대로(대성 261223 · D3 겹침) */ } }), '13', { 'special:Liner': { 'lnr-preset:0-0': ['lnr-preset', 'lnr-redraw'] }, 'special:Curve': { 'lnr-curvature:0-1': 'lnr-curvature', 'lnr-startangle:0-1': 'lnr-startangle', 'lnr-radius': ['lnr-radius-row', 'lnr-radius-hint'], 'lnr-flip': 'lnr-flip-row' } }),
     /* 10 아이콘 텍스트 — Gap = Layout gap 줄(판정 3 (가) 반영 중 · 시험 전) · 방향 = rest · Stroke 절 없음 */
-    comp({ sel: '.icon-text-block', p: 'txt', sec: txtSec({ layout: { ...txtSec().layout, 'gap:0-0': 'itb-gap-number' } }), exc: txtExc({ layout: { dim: { ...(({ 'gap:0-0': _g, ...d }) => d)(txtExc().layout.dim), 'gap:0-1': ONEGAP } }, stroke: { skip: ['*'] } }) }, '10', { content: { 'itb-dir-group:0-0': 'itb-dir-group', 'itb-icon-pick-btn:end': 'itb-icon-pick-btn', 'itb-icon-color-color:0-0': 'itb-icon-color-hex', 'itb-dy-number:0-1': 'itb-dy-number', 'itb-icon-size-number:0-0': 'itb-icon-size-slider', 'itb-icon-size-number:0-1': 'itb-icon-size-number' } }),
+    comp({ sel: '.icon-text-block', p: 'txt', sec: txtSec({ layout: { ...txtSec().layout, 'gap:0-0': 'itb-gap-number' } }), exc: txtExc({ layout: { dim: { ...(({ 'gap:0-0': _g, ...d }) => d)(txtExc().layout.dim), 'gap:0-1': ONEGAP } }, stroke: { skip: ['*'] } }) }, '10', { content: { 'itb-dir-group:0-0': 'itb-dir-group', 'itb-icon-pick-btn:end': 'itb-icon-pick-btn', 'itb-lead-icon:0-0': '[data-lead-row="itb"] .prop-type-group', 'itb-icon-color-color:0-0': 'itb-icon-color-hex', 'itb-dy-number:0-1': 'itb-dy-number', 'itb-icon-size-number:0-0': 'itb-icon-size-slider', 'itb-icon-size-number:0-1': 'itb-icon-size-number' } }),
     /* 09 태그 묶음 — 접두어 lg · 회전 없음(⑩) · 글꼴·줄간격·정렬 = 키 없음 흐림 · 효과 몸 0(⑥) · Fill = 라벨 색 줄(글자 = lg-item-color 고른 태그만 · 바탕 = lg-fill 전부 / lg-item-bg 고른 태그) */
     {
       sel: '.label-group-block', p: 'lg',
@@ -71,19 +71,28 @@ export default {
         position: { 'position:0-0': '{p}-x-number', 'position:0-1': '{p}-y-number', 'rotation:0-0': '{p}-rot-number' },
         layout: { 'dimensions:0-0': '{p}-width-number', 'dimensions:0-1': '{p}-height-number', 'indiv-pad': 'lg-pady-number', 'gap:0-0': 'lg-gap-number' },
         typography: { 'font:0-0': '{p}-font-picker', 'weight-size:0-0': '{p}-font-weight', 'weight-size:0-1': '{p}-size-number', 'text-style': UL('{p}'), 'line-height:0-0': '{p}-lh-number', 'line-height:0-1': '{p}-ls-col' },
-        fill: { 'color-text:0-0': 'lg-item-color-hex', 'color-bg:0-0': ['lg-fill-hex', 'lg-item-bg-hex'] },
+        fill: { 'color-bg:0-0': ['lg-fill-hex', 'lg-item-bg-hex'] },
         stroke: { 'stroke-sides': 'lg-stroke-controls' },
         appearance: { corners: APP },
         template: TPL,
+        kind: {
+          'lg-kind-group:0-0': 'lg-kind-group', 'lg-style-select:0-0': ['lg-style-select', '[data-lg-tanghulu]'],
+          'lg-apply-all-btn:0-0': 'lg-apply-all-btn', 'lg-preset-save-btn:0-0': ['lg-preset-save-btn', 'lg-preset-user-row'], 'lg-preset-name-input:0-0': 'lg-preset-name-row',
+          'prop-align-group:0-0': '.prop-section[data-sec="kind"] .prop-align-group:has([data-align])', 'lg-item-height-number:0-0': 'lg-item-height-number',
+          'lg-item-color-color:0-0': 'lg-item-color-hex',   /* 고른 태그 글자색 = CTGTB4 Component Tag Group(→ kind · 판정 ⓑ 261225) · Design Fill color-text 줄은 걷음 */
+        },
       },
       exc: {
         position: { dim: { 'rotation:0-0': '태그 묶음은 회전·반전이 없어요', 'rotation:0-1': '태그 묶음은 회전·반전이 없어요', 'rotation:0-2': '태그 묶음은 회전·반전이 없어요', 'rotation:0-3': '태그 묶음은 회전·반전이 없어요' } },
         layout: { dim: { 'dimensions:0-1': '태그 묶음 높이 = 내용(Hug)', 'exclude-padding:0-0': NA, 'clip-content:0-0': NA, 'gap:0-1': ONEGAP } },
         typography: { dim: { 'font:0-0': LG_TYPO, 'line-height:0-0': LG_TYPO, 'line-height:0-1': LG_TYPO, 'text-alignment:0-0': '태그 묶음은 크기·굵기만 저장해요' } },
-        fill: { dim: { 'color:0-0': LBLCOL }, dimIfMissing: { 'color-text:0-0': '태그를 고르면 그 태그 글자색을 바꿀 수 있어요' } },
+        fill: { skip: ['color-text'], dim: { 'color:0-0': LBLCOL } },
         selection: { skip: ['*'] },
         effects: { skip: ['*'] },
+        kind: { drop: ['.prop-section[data-sec="selection"]:not(:has(input, select, button))'], dimIfMissing: { 'lg-item-height-number:0-0': '태그를 고르면 그 태그 높이를 바꿀 수 있어요', 'lg-item-color-color:0-0': '태그를 고르면 그 태그 글자색을 바꿀 수 있어요' } },
       },
+      /* Component Type = 문서 줄(노드째) · 문서 «Tag Group» 머리 = 앱 kind 절(지디 판 261225 · state 만 맞춤) — 카탈로그 state 고친 뒤 탐 · 탕후루 줄(8910 표에 없음)은 프리셋 줄에 같이 */
+      compDoc: 'section-component-09@main',
     },
     /* 12 인용구 — 접두어 qt(글 = qt-typo · 글자색 = qt-textcol) · 회전 없음(⑩) · 모서리 없음 · Effects·GIF 절 없음(⑥) */
     {
@@ -95,7 +104,7 @@ export default {
         fill: { 'color:0-0': 'qt-textcol-hex', 'cvar:0-0': 'qt-textcol-chips' },
         stroke: { 'stroke-sides': '{p}-stroke-controls' },
         template: TPL,
-        'special:Marks': { 'qt-valign-group:0-0': 'qt-valign-group', 'qt-shape-group:0-0': 'qt-shape-group', 'qt-markcol-color:0-0': 'qt-markcol-hex', 'qt-marksize-number:0-1': 'qt-marksize-number', 'qt-markdy-number:0-1': 'qt-markdy-number', 'qt-gap-number:0-1': 'qt-gap-number', 'qt-pre-on:0-0': 'qt-pre-on', 'qt-post-on:0-0': 'qt-post-on' },
+        'special:Marks': { 'qt-layout-group:0-0': 'qt-layout-group', 'qt-valign-group:0-0': 'qt-valign-group', 'qt-shape-group:0-0': 'qt-shape-group', 'qt-markcol-color:0-0': 'qt-markcol-hex', 'qt-marksize-number:0-1': 'qt-marksize-number', 'qt-markdy-number:0-1': 'qt-markdy-number', 'qt-gap-number:0-1': 'qt-gap-number', 'qt-pre-on:0-0': 'qt-pre-on', 'qt-post-on:0-0': 'qt-post-on' },
       },
       exc: {
         position: { dim: { 'rotation:0-0': '인용구는 회전·반전이 없어요', 'rotation:0-1': '인용구는 회전·반전이 없어요', 'rotation:0-2': '인용구는 회전·반전이 없어요', 'rotation:0-3': '인용구는 회전·반전이 없어요' } },
@@ -107,7 +116,8 @@ export default {
       compDoc: 'section-component-12@main',
     },
     /* 06 태그 글 — 모서리 = label 접두어(산 칸) */
-    txt('.text-block:has(.tb-label)'),
+    /* 06 태그 글 — 문서 «Tag» 머리 = 앱 kind 절(지디 판 261225 · state 만 맞춤 · 카탈로그 고친 뒤 탐) · 태그 좌우 = 덩이째(#txt-label-padx-wrap 표시 토글이 그 id) */
+    comp(txt('.text-block:has(.tb-label)'), '06', { kind: { 'row-0:0-0': 'txt-kind-group', 'label-shape-select:0-0': 'label-shape-select', 'label-bg-color:0-0': 'label-bg-hex', 'label-bg-none:0-0': 'label-bg-none', 'label-pill-height-number:0-1': 'label-pill-height-number', 'txt-label-padx-number': 'txt-label-padx-wrap' } }, { kind: { drop: ['label-style-section'] } }),
     comp(txt('.text-block:has(.tb-h1)'), '01'),
     comp(txt('.text-block:has(.tb-h2)'), '02'),
     comp(txt('.text-block:has(.tb-h3)'), '03'),

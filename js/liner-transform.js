@@ -639,6 +639,7 @@ function enhanceLinerPropPanel(block) {
         <button type="button" class="prop-icon-btn" id="lnr-redraw" data-part="end-slot" aria-label="Redraw" title="Redraw">${_lnrStd.redraw}</button>
       </div>`, { title: 'Liner', id: 'liner-preset-section' });
   window.placeTextPanelSection?.(propPanel, 'special', html, { title: 'Curve', id: 'liner-controls-section' });
+  globalThis.dstdApply?.comp?.(propPanel, block);   /* 늦게 붙은 Liner·Curve 절 = Component 문서만 다시(그린 절은 건너뜀 · 깃발 끔 = 손 0) */
   /* ★현빈 13540 ② — 외곽선(색·두께) = Component Curve → Design 표준 Stroke 절(공용 strokeSectionHTML · 위치 칸 없음 = 글 윤곽 바깥 고정 · 없음 = 두께 0 · 머리 켬/끔 없음)
      id lnr-outline-color·-hex·lnr-outline-width · 키 strokeColor·strokeWidth · 배선(아래 read·이력) 무변 — 자리만 */
   if (_lnrStd.stroke) window.placeTextPanelSection?.(propPanel, 'stroke', _lnrStd.stroke({ prefix: 'lnr-outline', widthId: 'lnr-outline-width', noAlign: true, width: cfg.strokeWidth || 0, minWidth: 0, maxWidth: LINER_STROKE_MAX, step: 0.5,
