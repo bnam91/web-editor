@@ -737,8 +737,10 @@ export function frameGridRemoveTrack(host, axis, i) {
    붙이기 = 칸 «하나»가 골라져 있을 때 그 칸을 왼쪽 위로 · 그리드 밖·합친 칸에 가린 자리는 버리고 알림 · ⌘Z 한 번(체크포인트 + 표본). */
 const _DECO_DS = ['bg', 'radius', 'padY', 'padX', 'alignItems', 'justifyContent'];
 /* T5-05b #303 — 체크 무늬·톤·배경 불투명: 복사는 늘 키를 담음(없으면 null) · 붙이기는 키가 아예 없으면(undefined = 옛 꾸러미) 손 0 · null 이면 지움 · 클래스는 _setCellDecoCls(cls 없으면 손 0) */
-const _DECO_DS_ADD = ['bgImgEmpty', 'checkerTone', 'bgOpacity', 'bgImg', 'bgSize', 'bgPos'];   // #314 — 그림 배경 셋 덧(같은 규약)
-const _DECO_ST = ['background', 'borderRadius', 'padding', 'alignItems', 'justifyContent'];
+const _DECO_DS_ADD = ['bgImgEmpty', 'checkerTone', 'bgOpacity', 'bgImg', 'bgSize', 'bgPos',   // #314 — 그림 배경 셋 덧(같은 규약)
+  'clipContent', 'borderWidth', 'borderStyle', 'borderColor', 'strokeWidthTop', 'strokeWidthRight', 'strokeWidthBottom', 'strokeWidthLeft',   // 0.9.16 B 39 — 자르기·테두리(prop-frame applyBorder · stroke-look 면별 키)
+  'fxShadow', 'fxShadowX', 'fxShadowY', 'fxShadowBlur', 'fxShadowColor', 'fxShadowOp', 'fxShadows'];   // 그림자(effects-shadow.js FX_SHADOW_KEYS + 목록 키)
+const _DECO_ST = ['background', 'borderRadius', 'padding', 'alignItems', 'justifyContent', 'border', 'borderWidth', 'filter', 'boxShadow'];   // 0.9.16 B 39 — 테두리(border 뒤 면별 borderWidth) · 그림자 그림(filter drop-shadow · box-shadow) = 인라인 그대로
 let _fgClip = null, _fgClipAt = 0;
 function _selectedCellsOneHost() {
   const sel = [...document.querySelectorAll('#canvas .selected')].filter((e) => !e.classList.contains('section-block'));
@@ -811,6 +813,7 @@ function _pasteRow() {
     window.ensureHistoryCheckpoint?.('행 붙여넣기 전');
     if (!frameGridResize(host, g.cols.length, R + 1).ok) return false;
     r = R; if (b.i + 1 < R && frameGridMoveTrack(host, 'row', R, b.i + 1).ok) r = b.i + 1;   // 합친 칸이 막으면 맨 아래에 둠
+    { const rows = readFrameGrid(host).rows.slice(); rows[r] = _fgClip.row; host.dataset.gridRows = JSON.stringify(rows.map((x) => ({ s: x }))); }   // 0.9.16 B 84 — 붙인 행 높이 = 베낀 행(새 행 = 앞 행 씨앗이라 고른 행 높이였음)
   } else {
     const sel = [...document.querySelectorAll('#canvas .selected')];
     const sec = window.getSelectedSection?.();
@@ -944,7 +947,7 @@ export function frameGridHandlesCreate(overlay, host) {
   if (overlay && !isFrameGridHost(host) && frameToGridOk(host)) { _toGridBtns(overlay, host); return; }   // #245 Stack·Free 위·아래 ＋
   if (!overlay || !isFrameGridHost(host)) return;
   const g = readFrameGrid(host);
-  const mk = (cls, axis, i, title) => { const e = document.createElement('div'); e.className = cls; e.dataset.axis = axis; if (i != null) e.dataset.i = String(i); e.title = title; if (cls === 'fg-gutter') e._fgHost = host; overlay.appendChild(e); return e; };   // _fgHost = 칸 사이 거터 → 그 그리드(끌기 표시 _onGridDragOver · 12248 ⓓ D4)
+  const mk = (cls, axis, i, title) => { const e = document.createElement('div'); e.className = cls; e.dataset.axis = axis; if (i != null) e.dataset.i = String(i); e.title = title; if (cls === 'fg-gutter') e._fgHost = host; if (cls.startsWith('fg-gutter')) e.addEventListener('contextmenu', (ev) => window._openBlockContextMenu?.(ev, host)); overlay.appendChild(e); return e; };   // _fgHost = 칸 사이 거터 → 그 그리드(끌기 표시 _onGridDragOver · 12248 ⓓ D4)   // 0.9.16 B 70 — 열·행 틈 우클릭 = 그 그리드 블럭 메뉴(틈은 오버레이라 블럭 우클릭이 안 닿음)
   for (let i = 0; i < g.cols.length - 1; i++) mk('fg-gutter', 'col', i, '끌어서 열 너비').addEventListener('mousedown', (e) => _onGutterDown(e, host, 'col', i));
   for (let i = 0; i < g.rows.length - 1; i++) mk('fg-gutter', 'row', i, '끌어서 행 높이').addEventListener('mousedown', (e) => _onGutterDown(e, host, 'row', i));
   /* 끝 행은 아래 경계가 없다 — 그 행 높이는 «아래 끝» 손잡이로(옛 그리드 마지막 행 끌기와 같은 일) */
@@ -1212,52 +1215,59 @@ function _onBandKey(e) {
 }
 /* ══ #278 T5-15628-04(지디 판) — 행 머리띠 우클릭 메뉴 · 줄 = Sheets 차례(복사 · 위/아래 행 넣기 · 행 삭제 · 행 높이…) · «행 높이…» = 메뉴 안 입력 0 → 패널 행 높이 칸(#ss-grid-band-rowh) 초점
    꼴 = #block-context-menu 인라인 꼴 그대로 빌림 + .bcm-item(새 px·색 0) · 닫힘 = 줄 누름·바깥 누름·Esc · 이력 = 넣기·삭제 한 칸씩(복사 = 이력 0)
-   shortcut: 열 머리띠 메뉴 = 길 없음(원문 = 로우만) — 열 줄이 오면 같은 함수에 axis 갈래로 */
+   0.9.16 B 78 — 열 머리띠 메뉴 = 같은 함수 axis 갈래(넣기·지우기·너비 · 열 복사는 길 없음 그대로) */
 let _bandMenu = null;
 function _closeBandMenu() { _bandMenu?.remove(); _bandMenu = null; document.removeEventListener('mousedown', _bandMenuAway, true); document.removeEventListener('keydown', _bandMenuKey, true); }
 function _bandMenuAway(e) { if (!e.target?.closest?.('.fg-band-menu')) _closeBandMenu(); }
 function _bandMenuKey(e) { if (e.key === 'Escape') { e.stopImmediatePropagation(); _closeBandMenu(); } }
 function _bandAfter(host) { _bandSel = null; _refreshHandles(host); if (host.classList.contains('selected')) window.showFrameProperties?.(host); }
-function _insertRowAt(host, at) {
-  const g = readFrameGrid(host), R = g.rows.length;
+function _insertRowAt(host, at, axis = 'row') {   // axis 'col' = 열(0.9.16 B 78 · 같은 몸)
+  const g = readFrameGrid(host), col = axis === 'col', R = col ? g.cols.length : g.rows.length;
   window.ensureHistoryCheckpoint?.('그리드 행 넣기 전');
-  if (!frameGridResize(host, g.cols.length, R + 1).ok) return;
-  readFrameGrid(host).cells.filter((k) => k.r === R).forEach((k) => [...k.el.children].forEach((ch) => ch.remove()));   // 새 행 = 빈 칸(꾸밈은 [+] 씨앗 그대로)
-  if (at < R) frameGridMoveTrack(host, 'row', R, at);
+  if (!frameGridResize(host, g.cols.length + (col ? 1 : 0), g.rows.length + (col ? 0 : 1)).ok) return;
+  readFrameGrid(host).cells.filter((k) => (col ? k.c : k.r) === R).forEach((k) => [...k.el.children].forEach((ch) => ch.remove()));   // 새 행 = 빈 칸(꾸밈은 [+] 씨앗 그대로)
+  if (at < R) frameGridMoveTrack(host, axis, R, at);
   window.pushHistory?.('그리드 행 넣기'); _bandAfter(host);
 }
-function _removeRowAt(host, i) {
+function _removeRowAt(host, i, axis = 'row') {
   window.ensureHistoryCheckpoint?.('그리드 행·열 지우기 전');
-  const r = frameGridRemoveTrack(host, 'row', i); if (!r.ok) return;
+  const r = frameGridRemoveTrack(host, axis, i); if (!r.ok) return;
   window.pushHistory?.('그리드 행·열 지우기');
   if (r.lost) window.showToast?.(`칸 ${r.lost}개의 내용이 지워졌어요 — ⌘Z 로 되돌릴 수 있어요`);
   _bandAfter(host);
 }
-function _focusRowH(host, i) {
-  _bandSel = { host, axis: 'row', i }; _refreshHandles(host);
+function _focusRowH(host, i, axis = 'row') {
+  const fid = axis === 'col' ? 'ss-grid-band-colw' : 'ss-grid-band-rowh';
+  _bandSel = { host, axis, i }; _refreshHandles(host);
   if (host.classList.contains('selected')) window.showFrameProperties?.(host);
   /* 칸이 든 절의 탭으로(지금 = Component «Grid» 절 · 탭 이름을 박지 않고 칸이 안 보이면 다른 탭) — 탐침: Design 이면 칸 있음·안 보임 */
-  const f0 = document.getElementById('ss-grid-band-rowh');
+  const f0 = document.getElementById(fid);
   if (f0 && !f0.getClientRects().length) [...document.querySelectorAll('#panel-right .prop-panel-tabs [data-rp-tab]')].find((t) => t.getAttribute('aria-selected') !== 'true' && !t.disabled)?.click();
-  requestAnimationFrame(() => { const f = document.getElementById('ss-grid-band-rowh'); f?.focus(); f?.select?.(); });
+  requestAnimationFrame(() => { const f = document.getElementById(fid); f?.focus(); f?.select?.(); });
 }
-function _onBandCtx(e, host, axis, i) {
-  if (axis !== 'row') return;
+function _onBandCtx(e, host, axis, i) {   // 0.9.16 B 78 — 열 띠도 같은 메뉴(넣기·지우기·너비 · 열 복사 = 길 없음 지디 판이라 뺌)
   e.preventDefault(); e.stopPropagation();
   if (!(_bandSel && _bandSel.host === host && _bandSel.axis === axis && _bandSel.i === i)) { _bandSel = { host, axis, i }; _refreshHandles(host); if (host.classList.contains('selected')) window.showFrameProperties?.(host); }
   _closeBandMenu();
   const m = document.createElement('div'); m.className = 'fg-band-menu'; m.setAttribute('role', 'menu');
   m.style.cssText = document.getElementById('block-context-menu')?.style.cssText || ''; m.style.display = 'block'; m.style.left = `${e.clientX}px`; m.style.top = `${e.clientY}px`;
-  const R = readFrameGrid(host).rows.length, band = { host, axis, i };
+  const G = readFrameGrid(host), N = axis === 'row' ? G.rows.length : G.cols.length, band = { host, axis, i };
   const item = (t, fn, dis = false) => { const it = document.createElement('div'); it.className = 'bcm-item'; it.setAttribute('role', 'menuitem'); it.textContent = t;
     if (dis) it.setAttribute('aria-disabled', 'true');
     it.addEventListener('mousedown', (ev) => ev.stopPropagation());   // 머리띠 고름 풀기(_onAnyDown)·바깥 닫기 전에
     it.addEventListener('click', (ev) => { ev.stopPropagation(); if (dis) return; _closeBandMenu(); fn(); }); m.appendChild(it); };
-  item('Copy', () => frameGridCopyRow({ band }));
-  item('Insert row above', () => _insertRowAt(host, i));
-  item('Insert row below', () => _insertRowAt(host, i + 1));
-  item('Delete row', () => _removeRowAt(host, i), R <= 1);
-  item('Row height…', () => _focusRowH(host, i));
+  if (axis === 'row') {
+    item('Copy', () => frameGridCopyRow({ band }));
+    item('Insert row above', () => _insertRowAt(host, i));
+    item('Insert row below', () => _insertRowAt(host, i + 1));
+    item('Delete row', () => _removeRowAt(host, i), N <= 1);
+    item('Row height…', () => _focusRowH(host, i));
+  } else {
+    item('Insert column left', () => _insertRowAt(host, i, 'col'));
+    item('Insert column right', () => _insertRowAt(host, i + 1, 'col'));
+    item('Delete column', () => _removeRowAt(host, i, 'col'), N <= 1);
+    item('Column width…', () => _focusRowH(host, i, 'col'));
+  }
   document.body.appendChild(m); _bandMenu = m;
   document.addEventListener('mousedown', _bandMenuAway, true); document.addEventListener('keydown', _bandMenuKey, true);
 }
