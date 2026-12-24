@@ -3860,7 +3860,7 @@ document.addEventListener('keydown', e => {
       window.frameGridCellTextSize?.(tb, contentEl, cls);   // 13249 ⑨ 칸 안이면 표준 대신 칸 글 크기(36/32/28/24) · 칸 밖 = 위 그대로
       // TODO-QA: 타입 변환 시 data-placeholder 텍스트도 새 타입에 맞게 갱신
       // 잘못 켜진 placeholder 플래그 정정 — 실제 글자가 있으면 플래그 끔(block-drag.js:496 자가보정과 동일 기준)
-      if (contentEl.dataset.isPlaceholder === 'true' && contentEl.textContent.trim() !== '') {
+      if (contentEl.dataset.isPlaceholder === 'true' && contentEl.textContent.trim() !== '' && contentEl.textContent.trim() !== (contentEl.dataset.placeholder || '').trim()) {   // 0.9.16 C 74 — 자리글 글자 그대로면 «실제 글자» 아님(표지 유지 · 새 Type 자리글로 바뀜 · PNG 사본 숨김)
         delete contentEl.dataset.isPlaceholder;
       }
       // 의도적 빈 줄(data-blank)이면 placeholder 문구 덮어쓰기 skip — 빈 블록 유지

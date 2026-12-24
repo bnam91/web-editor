@@ -1,3 +1,4 @@
+import { wireNumberScrub } from './_helpers.js';   // 0.9.16 C 46 — 패딩 칸 끌개(섹션·프레임과 같은 공용 문지르기)
 /* prop-text-wireup-padding.js
  * padding 상하 + padding 좌우 (chain-link 토글 포함)
  * R2: phLinked는 인자로 받아 내부 let으로 복사 → 자유롭게 mutate
@@ -102,4 +103,12 @@ export function wirePaddingSection({ tb, phLinked: phLinkedArg }) {
   [pvNumber, plNumber, prNumber, phNumber, ...tbNums].forEach((el) => el?.addEventListener('input', () => { if (tb.dataset.tfCorners) window.ftHandlesSync?.(tb); }));
   /* ★151 TEXT-PAD-SLIDER-NO-HISTORY-01(dev 74ceafe81 · 지디 261120) — 숫자칸 change 한 번 = push-after(표준 Layout 뒤 슬라이더는 걷혀 숫자칸만) */
   [pvNumber, plNumber, prNumber, phNumber, ...tbNums].forEach((el) => el?.addEventListener('change', () => window.pushHistory?.('패딩')));
+  /* 0.9.16 C 46 — 좌우·상하 끌개(#txt-ph-number-scrub · #txt-pv-number-scrub)가 배선 0 이라 끌어도 0→0 이던 것 · 끄는 동안 패딩 띠 = 섹션·프레임과 같은 _showPadXHint/_showPadTHint
+     그릴 상자 = 글 틀(frame-block[data-text-frame] · 글과 같은 폭 · css/editor-canvas.css 프레임 띠 규칙 그대로 · 새 css 0) · 막힌 칸(말풍선 상하)은 wireNumberScrub 가 막음 */
+  const band = tb.closest('.frame-block[data-text-frame="true"]');
+  for (const [n, axis] of [[phNumber, 'x'], [pvNumber, 'y']]) {
+    if (!n) continue;
+    wireNumberScrub(document.getElementById(`${n.id}-scrub`), n, { min: 0, max: 120 });
+    n.addEventListener('input', () => { if (!band) return; const v = Math.min(120, Math.max(0, parseInt(n.value) || 0)); if (axis === 'x') window._showPadXHint?.(band, v); else window._showPadTHint?.(band, v); });
+  }
 }

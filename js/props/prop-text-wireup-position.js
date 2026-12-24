@@ -73,7 +73,10 @@ export function wirePositionSection({ tb }) {
     /* 326-r4 ② — 폭을 확정한 뒤 «꽉 참» 이 뒤집혔으면 패널을 다시 그린다(막힘 ↔ 산 단추 · 끄는 동안엔 안 그림) */
     const refreshFlowRow = () => { const box = textFlowBoxOf(tb), live = !!document.querySelector('#panel-right [data-float-align-row="flow-live"]');
       if (box && getComputedStyle(box).position !== 'absolute' && live === flowBoxFull(box)) window.showTextProperties?.(tb); };
-    wireLayoutSection({ commit: () => window.pushHistory?.(), w: { numberId: 'txt-width-number', min: 80, max: 860, apply: applyW, read: readW } });   // 375 ③ · 376 «전 값» = 저장값(없으면 그리는 폭)
+    /* 0.9.16 C 45 — 높이 칸 = 정한 높이(글 틀 data-fixed-h · 손잡이와 같은 키 · min-height 하한)일 때만 산 칸 · Hug(읽기 전용)면 배선 0 */
+    const hBox = tb.closest('.frame-block[data-text-frame="true"]') || tb, hNum = document.getElementById('txt-height-number');
+    const hAxis = hNum && !hNum.readOnly ? { numberId: 'txt-height-number', min: 20, max: 2000, apply: (v) => { hBox.dataset.fixedH = String(v); hBox.style.minHeight = v + 'px'; window.scheduleAutoSave?.(); }, read: () => Number(hBox.dataset.fixedH) || Math.round(hBox.offsetHeight) } : null;
+    wireLayoutSection({ commit: () => window.pushHistory?.(), w: { numberId: 'txt-width-number', min: 80, max: 860, apply: applyW, read: readW }, h: hAxis });   // 375 ③ · 376 «전 값» = 저장값(없으면 그리는 폭)
     wNumber.addEventListener('change', refreshFlowRow);
     wNumber.addEventListener('change', () => { wNumber.value = Math.round(drawnBox.offsetWidth); });   // 375 ③ · 376 — 칸 = 그리는 폭(행 상한에 깎였거나 되돌림 갈래가 저장값을 칸에 써도) · 부품 change «뒤»
   }
