@@ -106,6 +106,5820 @@ export default {
   ],
   "ids": "설명 · 줄 = 라벨 중립 분자 + 라벨(현빈 261222 넓힘 · 그림 같음 확인) · 분자로 못 바꾼 줄 = 옛 꼴 그대로 · 라벨 = 낱말 변수 @lbl-…(labels.json · 한/영 · 261222)\n절 «Card» · 끝=end-slot-fold@main(절 = 토글식 · 현빈 261222 결정 · 실물 Component 탭 PNG 엔 없음) · [Special] = Effects 뒤 · Templates 앞(f7 v3.2 §④)\n분자 mol-select-size@main(고르기 + 크기 칸) · 줄 위 라벨 «Title» · 값 SemiBold 600·28\n분자 mol-fill@main(색 칸 + 눈(끝 칸)) · 라벨 없음 · 값 333333 100\n분자 mol-select-size@main(고르기 + 크기 칸) · 줄 위 라벨 «Body» · 값 Regular 400·24\n분자 mol-fill@main(색 칸 + 눈(끝 칸)) · 라벨 없음 · 값 555555 100\n_ · 줄 위 라벨만 «Image»(줄묶음 머리)\n분자 mol-select@main(고르기 한 칸) · 짧은 라벨 «Ratio» · 값 1:1\n분자 mol-seg1@main(세그 한 칸) · 짧은 라벨 «Fit» · 값 Fill|Fit\n줄 이름(rid · 앱 다리 열쇠 · 바뀌지 않음 · 261223) = head · title · title-color · body · body-color · image · ratio · fit"
  },
+ "section-component-01@main": {
+  "id": "section-component-01@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-type",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-type",
+    "note": "8910 CTGTB4 sec «kind» · 블럭 01 · js/props/prop-text-template.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "Kind",
+    "rid": "txt-kind-group",
+    "note": "#txt-kind-group · js/props/prop-text-template.js:320 · 8910 01#0 kindRow · A"
+   }
+  ],
+  "ids": "Component 절 · 블럭 01 · text · js/props/prop-text-template.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · txt-kind-group"
+ },
+ "section-component-02@main": {
+  "id": "section-component-02@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-type",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-type",
+    "note": "8910 CTGTB4 sec «kind» · 블럭 02 · js/props/prop-text-template.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "Kind",
+    "rid": "txt-kind-group",
+    "note": "#txt-kind-group · js/props/prop-text-template.js:320 · 8910 02#0 kindRow · A"
+   }
+  ],
+  "ids": "Component 절 · 블럭 02 · text · js/props/prop-text-template.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · txt-kind-group"
+ },
+ "section-component-03@main": {
+  "id": "section-component-03@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-type",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-type",
+    "note": "8910 CTGTB4 sec «kind» · 블럭 03 · js/props/prop-text-template.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "Kind",
+    "rid": "txt-kind-group",
+    "note": "#txt-kind-group · js/props/prop-text-template.js:320 · 8910 03#0 kindRow · A"
+   }
+  ],
+  "ids": "Component 절 · 블럭 03 · text · js/props/prop-text-template.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · txt-kind-group"
+ },
+ "section-component-04@main": {
+  "id": "section-component-04@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-type",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-type",
+    "note": "8910 CTGTB4 sec «kind» · 블럭 04 · js/props/prop-text-template.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "Kind",
+    "rid": "txt-kind-group",
+    "note": "#txt-kind-group · js/props/prop-text-template.js:320 · 8910 04#0 kindRow · A"
+   }
+  ],
+  "ids": "Component 절 · 블럭 04 · text · js/props/prop-text-template.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · txt-kind-group"
+ },
+ "section-component-05@main": {
+  "id": "section-component-05@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-type",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-type",
+    "note": "8910 CTGTB4 sec «kind» · 블럭 05 · js/props/prop-text-template.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "Kind",
+    "rid": "txt-kind-group",
+    "note": "#txt-kind-group · js/props/prop-text-template.js:320 · 8910 05#0 kindRow · A"
+   }
+  ],
+  "ids": "Component 절 · 블럭 05 · text · js/props/prop-text-template.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · txt-kind-group"
+ },
+ "section-component-06@main": {
+  "id": "section-component-06@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-type",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-type",
+    "note": "8910 CTGTB4 sec «kind» · 블럭 06 · js/props/prop-text-template.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "kindRow",
+    "rid": "row-0",
+    "note": "#(id 없음) · js/props/prop-text-template.js:? · 8910 06#0 kindRow · A"
+   },
+   {
+    "kind": "sec",
+    "title": "Tag",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-tag",
+    "note": "8910 CTGTB4 sec «special:Tag» · 블럭 06 · js/props/prop-text-template.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "Label shape",
+    "rid": "label-shape-select",
+    "note": "#label-shape-select · js/props/prop-text-template.js:225 · 8910 06#2 dropdown · A · 그 판 앱 자리 kind"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "Label bg",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "label-bg-color",
+    "note": "#label-bg-color · js/props/prop-annotation.js:717 · 8910 06#3 colorRow · A · 그 판 앱 자리 kind"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Label bg none"
+    },
+    "rid": "label-bg-none",
+    "note": "#label-bg-none · js/props/prop-text-template.js:235 · 8910 06#4 action · A · 그 판 앱 자리 kind"
+   },
+   {
+    "mol": "mol-slider",
+    "label": "short",
+    "lab": "Label pill height",
+    "rid": "label-pill-height-number",
+    "note": "#label-pill-height-number · js/props/prop-text-template.js:199 · 8910 06#9 sliderRow · A · 그 판 앱 자리 부른 절(prop-text-template.js:197)"
+   },
+   {
+    "mol": "mol-slider",
+    "label": "short",
+    "lab": "Label padx",
+    "rid": "txt-label-padx-number",
+    "note": "#txt-label-padx-number · js/props/prop-text-template.js:207 · 8910 06#11 sliderRow · A · 그 판 앱 자리 부른 절(prop-text-template.js:204)"
+   }
+  ],
+  "ids": "Component 절 · 블럭 06 · text · js/props/prop-text-template.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · row-0 · sec-tag · label-shape-select · label-bg-color · label-bg-none · label-pill-height-number · txt-label-padx-number"
+ },
+ "section-component-07@main": {
+  "id": "section-component-07@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-type",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-type",
+    "note": "8910 CTGTB4 sec «kind» · 블럭 07 · js/props/prop-text-template.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "Kind",
+    "rid": "txt-kind-group",
+    "note": "#txt-kind-group · js/props/prop-text-template.js:320 · 8910 07#0 kindRow · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-content",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-content",
+    "note": "8910 CTGTB4 sec «content» · 블럭 07 · js/props/prop-text-template.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "Lst",
+    "rid": "data-lst",
+    "note": "#data-lst · js/props/prop-text-template.js:85 · 8910 07#17 dropdown · A"
+   }
+  ],
+  "ids": "Component 절 · 블럭 07 · text · js/props/prop-text-template.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · txt-kind-group · sec-content · data-lst"
+ },
+ "section-component-08@main": {
+  "id": "section-component-08@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-type",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-type",
+    "note": "8910 CTGTB4 sec «kind» · 블럭 08 · js/props/prop-text-template.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "Kind",
+    "rid": "txt-kind-group",
+    "note": "#txt-kind-group · js/props/prop-text-template.js:320 · 8910 08#0 kindRow · A"
+   }
+  ],
+  "ids": "Component 절 · 블럭 08 · text · js/props/prop-text-template.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · txt-kind-group"
+ },
+ "section-component-09@main": {
+  "id": "section-component-09@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-type",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-type",
+    "note": "8910 CTGTB4 sec «kind» · 블럭 09 · js/props/prop-label-group.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "Kind",
+    "rid": "lg-kind-group",
+    "note": "#lg-kind-group · js/props/prop-label-group.js:110 · 8910 09#0 kindRow · A"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "@lbl-style",
+    "rid": "lg-style-select",
+    "note": "#lg-style-select · js/props/prop-label-group.js:113 · 8910 09#1 kindRow · A"
+   },
+   {
+    "kind": "sec",
+    "title": "Tag Group",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-tag-group",
+    "note": "8910 CTGTB4 sec «special:Tag Group» · 블럭 09 · js/props/prop-label-group.js"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Apply all"
+    },
+    "rid": "lg-apply-all-btn",
+    "note": "#lg-apply-all-btn · js/props/prop-label-group.js:131 · 8910 09#2 action · A · 그 판 앱 자리 kind"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Preset save"
+    },
+    "end": "head-menu",
+    "rid": "lg-preset-save-btn",
+    "note": "#lg-preset-save-btn · js/props/prop-label-group.js:132 · 8910 09#3 headMenu · N · 그 판 앱 자리 kind"
+   },
+   {
+    "mol": "mol-text",
+    "label": "top",
+    "lab": "Preset name",
+    "rid": "lg-preset-name-input",
+    "note": "#lg-preset-name-input · js/props/prop-label-group.js:140 · 8910 09#4 textField · A · 그 판 앱 자리 kind"
+   },
+   {
+    "mol": "mol-seg3",
+    "label": "short",
+    "lab": "Align",
+    "rid": "prop-align-group",
+    "note": "#prop-align-group · js/props/prop-label-group.js:128 · 8910 09#5 alignBtn · A · 그 판 앱 자리 kind"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Item height",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "lg-item-height-number",
+    "note": "#lg-item-height-number · js/props/prop-label-group.js:144 · 8910 09#6 slotNumber · A · 그 판 앱 자리 kind"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "@lbl-item",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "lg-item-color-color",
+    "note": "#lg-item-color-{color · js/props/prop-label-group.js:231 · 8910 09#7 colorRow · A · 그 판 앱 자리 selection"
+   }
+  ],
+  "ids": "Component 절 · 블럭 09 · text · js/props/prop-label-group.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · lg-kind-group · lg-style-select · sec-tag-group · lg-apply-all-btn · lg-preset-save-btn · lg-preset-name-input · prop-align-group · lg-item-height-number · lg-item-color-color"
+ },
+ "section-component-10@main": {
+  "id": "section-component-10@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-content",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-content",
+    "note": "8910 CTGTB4 sec «content» · 블럭 10 · js/props/prop-text-template.js"
+   },
+   {
+    "mol": "mol-seg3",
+    "label": "short",
+    "lab": "Dir",
+    "rid": "itb-dir-group",
+    "note": "#itb-dir-group · js/props/prop-text-template.js:181 · 8910 10#14 alignBtn · A"
+   },
+   {
+    "mol": "mol-img",
+    "label": "short",
+    "lab": "@lbl-icon",
+    "rid": "itb-icon-pick-btn",
+    "note": "#itb-icon-pick-btn · js/props/prop-text-template.js:95 · 8910 10#15 imgPickRow · A"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "@lbl-icon",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "itb-icon-color-color",
+    "note": "#itb-icon-color-color · js/props/prop-text-wireup-align.js:162 · 8910 10#16 colorRow · A · 그 판 앱 자리 content(std366) / fill(범위 밖)"
+   },
+   {
+    "mol": "mol-slider",
+    "label": "short",
+    "lab": "Dy",
+    "rid": "itb-dy-number",
+    "note": "#itb-dy-number · js/props/prop-text-template.js:173 · 8910 10#17 sliderRow · A"
+   },
+   {
+    "mol": "mol-slider",
+    "label": "short",
+    "lab": "@lbl-icon-size",
+    "rid": "itb-icon-size-number",
+    "note": "#itb-icon-size-number · js/props/prop-text-template.js:201 · 8910 10#18 sliderRow · A"
+   }
+  ],
+  "ids": "Component 절 · 블럭 10 · text · js/props/prop-text-template.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-content · itb-dir-group · itb-icon-pick-btn · itb-icon-color-color · itb-dy-number · itb-icon-size-number"
+ },
+ "section-component-11@main": {
+  "id": "section-component-11@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-type",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-type",
+    "note": "8910 CTGTB4 sec «kind» · 블럭 11 · js/props/prop-text-template.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "Text template",
+    "rid": "prop-text-template",
+    "note": "#prop-text-template · js/props/_helpers.js:225 · 8910 11#0 kindRow · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-bubble",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-bubble",
+    "note": "8910 CTGTB4 sec «special:Bubble» · 블럭 11 · js/props/prop-text-template.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "Bubble style",
+    "rid": "bubble-style-select",
+    "note": "#bubble-style-select · js/props/prop-text-template.js:258 · 8910 11#2 dropdown · A"
+   },
+   {
+    "mol": "mol-seg3",
+    "label": "short",
+    "lab": "Bubble tail left",
+    "rid": "bubble-tail-left",
+    "note": "#bubble-tail-left · js/props/prop-text-template.js:267 · 8910 11#3 alignBtn · A"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "Bubble show sender"
+    },
+    "rid": "bubble-show-sender",
+    "note": "#bubble-show-sender · js/props/prop-text-template.js:288 · 8910 11#7 check · A"
+   }
+  ],
+  "ids": "Component 절 · 블럭 11 · text · js/props/prop-text-template.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · prop-text-template · sec-bubble · bubble-style-select · bubble-tail-left · bubble-show-sender"
+ },
+ "section-component-12@main": {
+  "id": "section-component-12@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "Quote",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-quote",
+    "note": "8910 CTGTB4 sec «special:Quote» · 블럭 12 · js/props/prop-quote.js"
+   },
+   {
+    "mol": "mol-seg3",
+    "label": "short",
+    "lab": "@lbl-layout",
+    "rid": "qt-layout-group",
+    "note": "#qt-layout-group · js/props/prop-quote.js:265 · 8910 12#1 alignBtn · A · 그 판 앱 자리 special:Marks"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-marks",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-marks",
+    "note": "8910 CTGTB4 sec «special:Marks» · 블럭 12 · js/props/prop-quote.js"
+   },
+   {
+    "mol": "mol-seg3",
+    "label": "short",
+    "lab": "Valign",
+    "rid": "qt-valign-group",
+    "note": "#qt-valign-group · js/props/prop-quote.js:271 · 8910 12#2 alignBtn · A"
+   },
+   {
+    "mol": "mol-seg3",
+    "label": "short",
+    "lab": "@lbl-shape",
+    "rid": "qt-shape-group",
+    "note": "#qt-shape-group · js/props/prop-quote.js:278 · 8910 12#3 alignBtn · A"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "Markcol",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "qt-markcol-color",
+    "note": "#qt-markcol-{color · js/props/_section-spec.js:141 · 8910 12#4 colorRow · A"
+   },
+   {
+    "mol": "mol-slider",
+    "label": "short",
+    "lab": "Marksize",
+    "rid": "qt-marksize-number",
+    "note": "#qt-marksize-number · js/props/prop-quote.js:281 · 8910 12#5 sliderRow · A"
+   },
+   {
+    "mol": "mol-slider",
+    "label": "short",
+    "lab": "Markdy",
+    "rid": "qt-markdy-number",
+    "note": "#qt-markdy-number · js/props/prop-quote.js:282 · 8910 12#6 sliderRow · A"
+   },
+   {
+    "mol": "mol-slider",
+    "label": "short",
+    "lab": "@lbl-gap",
+    "rid": "qt-gap-number",
+    "note": "#qt-gap-number · js/props/prop-quote.js:283 · 8910 12#7 sliderRow · A"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "Pre"
+    },
+    "rid": "qt-pre-on",
+    "note": "#qt-pre-on · js/props/prop-quote.js:286 · 8910 12#8 check · A"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "Post"
+    },
+    "rid": "qt-post-on",
+    "note": "#qt-post-on · js/props/prop-quote.js:287 · 8910 12#9 check · A"
+   }
+  ],
+  "ids": "Component 절 · 블럭 12 · text · js/props/prop-quote.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-quote · qt-layout-group · sec-marks · qt-valign-group · qt-shape-group · qt-markcol-color · qt-marksize-number · qt-markdy-number · qt-gap-number · qt-pre-on · qt-post-on"
+ },
+ "section-component-13@main": {
+  "id": "section-component-13@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "Liner",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-liner",
+    "note": "8910 CTGTB4 sec «special:Liner» · 블럭 13 · js/props/prop-text-template.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "@lbl-preset",
+    "rid": "lnr-preset",
+    "note": "#lnr-preset · js/props/prop-text-template.js:? · 8910 13#0 dropdown · A · 그 판 앱 자리 special:Curve"
+   },
+   {
+    "kind": "sec",
+    "title": "Curve",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-curve",
+    "note": "8910 CTGTB4 sec «special:Curve» · 블럭 13 · js/props/prop-text-template.js"
+   },
+   {
+    "mol": "mol-slider",
+    "label": "short",
+    "lab": "@lbl-curvature",
+    "rid": "lnr-curvature",
+    "note": "#lnr-curvature · js/props/prop-text-template.js:? · 8910 13#1 sliderRow · A"
+   },
+   {
+    "mol": "mol-slider",
+    "label": "short",
+    "lab": "Startangle",
+    "rid": "lnr-startangle",
+    "note": "#lnr-startangle · js/props/prop-text-template.js:? · 8910 13#2 sliderRow · A"
+   },
+   {
+    "mol": "mol-slider",
+    "label": "short",
+    "lab": "@lbl-radius",
+    "rid": "lnr-radius",
+    "note": "#lnr-radius · js/props/prop-text-template.js:? · 8910 13#3 sliderRow · A"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "Flip"
+    },
+    "rid": "lnr-flip",
+    "note": "#lnr-flip · js/props/prop-text-template.js:? · 8910 13#4 checkRow · A"
+   }
+  ],
+  "ids": "Component 절 · 블럭 13 · text · js/props/prop-text-template.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-liner · lnr-preset · sec-curve · lnr-curvature · lnr-startangle · lnr-radius · lnr-flip"
+ },
+ "section-component-19@main": {
+  "id": "section-component-19@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-type",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-type",
+    "note": "8910 CTGTB4 sec «kind» · 블럭 19 · js/props/prop-asset.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "@lbl-type",
+    "rid": "prop-type-group",
+    "note": "#prop-type-group · js/props/prop-asset.js:222 · 8910 19#0 kindRow · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-content",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-content",
+    "note": "8910 CTGTB4 sec «content» · 블럭 19 · js/props/prop-asset.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "Asset fit",
+    "rid": "asset-fit-group",
+    "note": "#asset-fit-group · js/props/prop-asset.js:159 · 8910 19#1 dropdown · A"
+   },
+   {
+    "mol": "mol-img",
+    "label": "short",
+    "lab": "Asset pos",
+    "rid": "asset-pos-btn",
+    "note": "#asset-pos-btn · js/props/prop-asset.js:164 · 8910 19#2 imgPickRow · A"
+   },
+   {
+    "mol": "mol-img",
+    "label": "short",
+    "lab": "Asset upload",
+    "rid": "asset-upload-btn",
+    "note": "#asset-upload-btn · js/props/prop-asset.js:166 · 8910 19#3 imgPickRow · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-trim",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-trim",
+    "note": "8910 CTGTB4 sec «special:Trim» · 블럭 19 · js/props/prop-asset.js"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "Vtrim"
+    },
+    "rid": "vtrim-range",
+    "note": "#vtrim-range · js/props/asset-video-trim.js:128 · 8910 19#4 exception · K · keepOld(옛 몸 그대로)"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-collab",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-collab",
+    "note": "8910 CTGTB4 sec «special:Collab» · 블럭 19 · js/props/prop-asset.js"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "Asset collab"
+    },
+    "rid": "asset-collab-toggle",
+    "note": "#asset-collab-toggle · js/props/prop-asset.js:189 · 8910 19#5 check · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Asset collab count",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "asset-collab-count-num",
+    "note": "#asset-collab-count-num · js/props/prop-asset.js:191 · 8910 19#6 slotNumber · A"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "Asset collab xcolor",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "asset-collab-xcolor-color",
+    "note": "#asset-collab-xcolor-{color · js/props/prop-asset.js:? · 8910 19#7 colorRow · A"
+   },
+   {
+    "mol": "mol-slider",
+    "label": "short",
+    "lab": "Asset collab xsize",
+    "rid": "asset-collab-xsize-num",
+    "note": "#asset-collab-xsize-num · js/props/prop-asset.js:194 · 8910 19#8 sliderRow · A"
+   },
+   {
+    "mol": "mol-slider",
+    "label": "short",
+    "lab": "Asset collab gap",
+    "rid": "asset-collab-gap-num",
+    "note": "#asset-collab-gap-num · js/props/prop-asset.js:193 · 8910 19#9 sliderRow · A"
+   }
+  ],
+  "ids": "Component 절 · 블럭 19 · asset · js/props/prop-asset.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · prop-type-group · sec-content · asset-fit-group · asset-pos-btn · asset-upload-btn · sec-trim · vtrim-range · sec-collab · asset-collab-toggle · asset-collab-count-num · asset-collab-xcolor-color · asset-collab-xsize-num · asset-collab-gap-num"
+ },
+ "section-component-20@main": {
+  "id": "section-component-20@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-content",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-content",
+    "note": "8910 CTGTB4 sec «content» · 블럭 20 · js/props/prop-icon-circle.js"
+   },
+   {
+    "mol": "mol-img",
+    "label": "short",
+    "lab": "Upload",
+    "rid": "icb-upload-btn",
+    "note": "#icb-upload-btn · js/props/prop-icon-circle.js:74 · 8910 20#0 imgPickRow · A"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Pos"
+    },
+    "rid": "icb-pos-btn",
+    "note": "#icb-pos-btn · js/props/prop-icon-circle.js:67 · 8910 20#1 action · A"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "Clip"
+    },
+    "rid": "icb-clip-toggle",
+    "note": "#icb-clip-toggle · js/props/prop-icon-circle.js:72 · 8910 20#2 checkRow · A"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Kid add"
+    },
+    "end": "end-slot-fill-head",
+    "rid": "icb-kid-add-kind",
+    "note": "#icb-kid-add-kind · js/props/prop-icon-circle.js:81 · 8910 20#3 secAdd · R"
+   }
+  ],
+  "ids": "Component 절 · 블럭 20 · asset · js/props/prop-icon-circle.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-content · icb-upload-btn · icb-pos-btn · icb-clip-toggle · icb-kid-add-kind"
+ },
+ "section-component-21@main": {
+  "id": "section-component-21@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-content",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-content",
+    "note": "8910 CTGTB4 sec «content» · 블럭 21 · js/props/prop-iconify.js"
+   },
+   {
+    "mol": "mol-img",
+    "label": "short",
+    "lab": "@lbl-replace",
+    "rid": "icn-replace-btn",
+    "note": "#icn-replace-btn · js/props/prop-iconify.js:74 · 8910 21#0 imgPickRow · A · 그 판 앱 자리 content / special:Library"
+   },
+   {
+    "mol": "mol-img",
+    "label": "short",
+    "lab": "Svg file",
+    "rid": "icn-svg-file-btn",
+    "note": "#icn-svg-file-btn · js/props/prop-iconify.js:76 · 8910 21#1 imgPickRow · A"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "Name"
+    },
+    "rid": "icn-name-label",
+    "note": "#icn-name-label · js/props/prop-iconify.js:73 · 8910 21#2 readout · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-library",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-library",
+    "note": "8910 CTGTB4 sec «special:Library» · 블럭 21 · js/props/prop-iconify.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "Preset cat",
+    "rid": "icn-preset-cat",
+    "note": "#icn-preset-cat · js/props/prop-iconify.js:121 · 8910 21#3 dropdown · A"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Preset new cat"
+    },
+    "end": "end-slot-fill-head",
+    "rid": "icn-preset-new-cat-btn",
+    "note": "#icn-preset-new-cat-btn · js/props/prop-iconify.js:124 · 8910 21#4 secAdd · R"
+   },
+   {
+    "mol": "mol-text",
+    "label": "top",
+    "lab": "Preset newcat",
+    "rid": "icn-preset-newcat-input",
+    "note": "#icn-preset-newcat-input · js/props/prop-iconify.js:127 · 8910 21#5 textField · A"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Preset newcat cancel"
+    },
+    "rid": "icn-preset-newcat-cancel",
+    "note": "#icn-preset-newcat-cancel · js/props/prop-iconify.js:128 · 8910 21#6 action · A"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "Preset grid"
+    },
+    "rid": "icn-preset-grid",
+    "note": "#icn-preset-grid · js/props/prop-iconify.js:130 · 8910 21#7 exception · K · keepOld(옛 몸 그대로)"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Preset save"
+    },
+    "rid": "icn-preset-save-btn",
+    "note": "#icn-preset-save-btn · js/props/prop-iconify.js:132 · 8910 21#8 action · A"
+   },
+   {
+    "mol": "mol-text",
+    "label": "top",
+    "lab": "Preset save",
+    "rid": "icn-preset-save-input",
+    "note": "#icn-preset-save-input · js/props/prop-iconify.js:135 · 8910 21#9 textField · A"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Preset save cancel"
+    },
+    "rid": "icn-preset-save-cancel",
+    "note": "#icn-preset-save-cancel · js/props/prop-iconify.js:136 · 8910 21#10 action · A"
+   }
+  ],
+  "ids": "Component 절 · 블럭 21 · asset · js/props/prop-iconify.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-content · icn-replace-btn · icn-svg-file-btn · icn-name-label · sec-library · icn-preset-cat · icn-preset-new-cat-btn · icn-preset-newcat-input · icn-preset-newcat-cancel · icn-preset-grid · icn-preset-save-btn · icn-preset-save-input · icn-preset-save-cancel"
+ },
+ "section-component-22@main": {
+  "id": "section-component-22@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-offset-path",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-offset-path",
+    "note": "8910 CTGTB4 sec «special:Offset Path» · 블럭 22 · js/props/prop-shape.js"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Shape offset d",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "shape-offset-d",
+    "note": "#shape-offset-d · js/props/prop-shape.js:310 · 8910 22#21 slotNumber · A"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "Shape offset join",
+    "rid": "shape-offset-join",
+    "note": "#shape-offset-join · js/props/prop-shape.js:311 · 8910 22#22 dropdown · A"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Shape offset apply"
+    },
+    "end": "end-slot-fill-head",
+    "rid": "shape-offset-apply",
+    "note": "#shape-offset-apply · js/props/prop-shape.js:313 · 8910 22#23 secAdd · R"
+   }
+  ],
+  "ids": "Component 절 · 블럭 22 · shape · js/props/prop-shape.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-offset-path · shape-offset-d · shape-offset-join · shape-offset-apply"
+ },
+ "section-component-25@main": {
+  "id": "section-component-25@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-shape",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-shape",
+    "note": "8910 CTGTB4 sec «special:Shape» · 블럭 25 · js/props/prop-shape.js"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Shape ellipse count",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "shape-ellipse-count-num",
+    "note": "#shape-ellipse-count-num · js/props/prop-shape.js:229 · 8910 25#21 slotNumber · A · 그 판 앱 자리 kind"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-offset-path",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-offset-path",
+    "note": "8910 CTGTB4 sec «special:Offset Path» · 블럭 25 · js/props/prop-shape.js"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Shape offset d",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "shape-offset-d",
+    "note": "#shape-offset-d · js/props/prop-shape.js:310 · 8910 25#22 slotNumber · A"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "Shape offset join",
+    "rid": "shape-offset-join",
+    "note": "#shape-offset-join · js/props/prop-shape.js:311 · 8910 25#23 dropdown · A"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Shape offset apply"
+    },
+    "end": "end-slot-fill-head",
+    "rid": "shape-offset-apply",
+    "note": "#shape-offset-apply · js/props/prop-shape.js:313 · 8910 25#24 secAdd · R"
+   }
+  ],
+  "ids": "Component 절 · 블럭 25 · shape · js/props/prop-shape.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-shape · shape-ellipse-count-num · sec-offset-path · shape-offset-d · shape-offset-join · shape-offset-apply"
+ },
+ "section-component-27@main": {
+  "id": "section-component-27@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-shape",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-shape",
+    "note": "8910 CTGTB4 sec «special:Shape» · 블럭 27 · js/props/prop-shape.js"
+   },
+   {
+    "mol": "mol-slider",
+    "label": "short",
+    "lab": "Shape star",
+    "rid": "shape-star-num",
+    "note": "#shape-star-num · js/props/prop-shape.js:219 · 8910 27#20 sliderRow · A · 그 판 앱 자리 kind"
+   },
+   {
+    "mol": "mol-slider",
+    "label": "short",
+    "lab": "Shape star count",
+    "rid": "shape-star-count-num",
+    "note": "#shape-star-count-num · js/props/prop-shape.js:227 · 8910 27#21 sliderRow · A · 그 판 앱 자리 kind"
+   },
+   {
+    "mol": "mol-slider",
+    "label": "short",
+    "lab": "Shape star inner",
+    "rid": "shape-star-inner-num",
+    "note": "#shape-star-inner-num · js/props/prop-shape.js:224 · 8910 27#22 sliderRow · A · 그 판 앱 자리 kind"
+   },
+   {
+    "mol": "mol-slider",
+    "label": "short",
+    "lab": "Shape star round",
+    "rid": "shape-star-round-num",
+    "note": "#shape-star-round-num · js/props/prop-shape.js:226 · 8910 27#23 sliderRow · A · 그 판 앱 자리 kind"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-content",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-content",
+    "note": "8910 CTGTB4 sec «content» · 블럭 27 · js/props/prop-shape.js"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "Shape star rating row"
+    },
+    "rid": "shape-star-rating-row",
+    "note": "#shape-star-rating-row · js/props/prop-shape.js:240 · 8910 27#24 rowAsIs · K · keepOld(옛 몸 그대로)"
+   }
+  ],
+  "ids": "Component 절 · 블럭 27 · shape · js/props/prop-shape.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-shape · shape-star-num · shape-star-count-num · shape-star-inner-num · shape-star-round-num · sec-content · shape-star-rating-row"
+ },
+ "section-component-28@main": {
+  "id": "section-component-28@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "Frame",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-frame",
+    "note": "8910 CTGTB4 sec «special:Frame» · 블럭 28 · js/props/prop-frame.js"
+   },
+   {
+    "mol": "mol-seg2",
+    "label": "short",
+    "lab": "Layout mode",
+    "rid": "ss-layout-mode",
+    "note": "#ss-layout-mode · js/props/prop-frame.js:660 · 8910 28#0 segRow · A · 그 판 앱 자리 kind"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-fill",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-fill",
+    "note": "8910 CTGTB4 sec «special:Fill» · 블럭 28 · js/props/prop-frame.js"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Bgopa",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "ss-bgopa-num",
+    "note": "#ss-bgopa-num · js/props/prop-frame.js:616 · 8910 28#1 slotNumber · A · 그 판 앱 자리 special:Background"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "Bg size",
+    "rid": "ss-bg-size",
+    "note": "#ss-bg-size · js/props/prop-frame.js:625 · 8910 28#2 dropdown · A · 그 판 앱 자리 special:Background"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Bg pos"
+    },
+    "rid": "ss-bg-pos-btn",
+    "note": "#ss-bg-pos-btn · js/props/prop-frame.js:632 · 8910 28#3 action · A · 그 판 앱 자리 special:Background"
+   }
+  ],
+  "ids": "Component 절 · 블럭 28 · frame · js/props/prop-frame.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-frame · ss-layout-mode · sec-fill · ss-bgopa-num · ss-bg-size · ss-bg-pos-btn"
+ },
+ "section-component-29@main": {
+  "id": "section-component-29@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "Content › Nested Lines",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-content-nested-lines",
+    "note": "8910 CTGTB4 sec «Content › Nested Lines» · 블럭 29 · js/props/prop-grid.js"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "Nest hint"
+    },
+    "rid": "grd-nest-hint",
+    "note": "#grd-nest-hint · js/props/prop-grid.js:1664 · 8910 29#1 readout · A · 그 판 앱 자리 content"
+   },
+   {
+    "kind": "sec",
+    "title": "Content › Columns",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-content-columns",
+    "note": "8910 CTGTB4 sec «Content › Columns» · 블럭 29 · js/props/prop-grid.js"
+   },
+   {
+    "mol": "mol-seg3",
+    "label": "short",
+    "lab": "Nest valign",
+    "rid": "grd-nest-valign-group",
+    "note": "#grd-nest-valign-group · js/props/prop-grid.js:1646 · 8910 29#2 alignBtn · A · 그 판 앱 자리 content"
+   },
+   {
+    "kind": "sec",
+    "title": "Content › Lines",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-content-lines",
+    "note": "8910 CTGTB4 sec «Content › Lines» · 블럭 29 · js/props/prop-grid.js"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Line add"
+    },
+    "end": "end-slot-fill-head",
+    "rid": "grd-line-add-kind",
+    "note": "#grd-line-add-kind · js/props/prop-grid.js:1490 · 8910 29#3 secAdd · R · 그 판 앱 자리 content"
+   },
+   {
+    "mod": "mod-item-group",
+    "label": "none",
+    "state": 1,
+    "rid": "grd-line-dup-btn",
+    "note": "#grd-line-dup-btn · js/props/prop-grid.js:1676 · 8910 29#5 itemRow · N · 그 판 앱 자리 content"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Cell add icon"
+    },
+    "end": "end-slot-fill-head",
+    "rid": "grd-cell-add-icon-btn",
+    "note": "#grd-cell-add-icon-btn · js/props/prop-grid.js:1700 · 8910 29#6 secAdd · R · 그 판 앱 자리 content"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "Line summary"
+    },
+    "rid": "grd-line-summary",
+    "note": "#grd-line-summary · js/props/prop-grid.js:1738 · 8910 29#7 readout · A · 그 판 앱 자리 content"
+   },
+   {
+    "kind": "sec",
+    "title": "Content › Selected Line",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-content-selected-line",
+    "note": "8910 CTGTB4 sec «Content › Selected Line» · 블럭 29 · js/props/prop-grid.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "@lbl-line",
+    "rid": "grd-line-kind",
+    "note": "#grd-line-kind · js/props/prop-grid.js:1531 · 8910 29#4 dropdown · A · 그 판 앱 자리 content"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Line gap h",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "grd-line-gap-h",
+    "note": "#grd-line-gap-h · js/props/prop-grid.js:3922 · 8910 29#8 slotNumber · A · 그 판 앱 자리 content"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "Line align",
+    "rid": "grd-line-align",
+    "note": "#grd-line-align · js/props/prop-grid.js:3939 · 8910 29#12 dropdown · A · 그 판 앱 자리 content"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Line reset"
+    },
+    "rid": "grd-line-reset",
+    "note": "#grd-line-reset · js/props/prop-grid.js:3956 · 8910 29#15 action · A · 그 판 앱 자리 content"
+   },
+   {
+    "kind": "sec",
+    "title": "Content › Divider",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-content-divider",
+    "note": "8910 CTGTB4 sec «Content › Divider» · 블럭 29 · js/props/prop-grid.js"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Divider h",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "grd-divider-h",
+    "note": "#grd-divider-h · js/props/prop-grid.js:3926 · 8910 29#9 slotNumber · A · 그 판 앱 자리 content"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Divider w",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "grd-divider-w-slider",
+    "note": "#grd-divider-w-slider · js/props/prop-grid.js:3930 · 8910 29#10 slotNumber · A · 그 판 앱 자리 content"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "@lbl-divider",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "grd-divider-color",
+    "note": "#grd-divider-{color · js/props/prop-grid.js:3926 · 8910 29#11 colorRow · A · 그 판 앱 자리 content"
+   },
+   {
+    "kind": "sec",
+    "title": "Content › Pill",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-content-pill",
+    "note": "8910 CTGTB4 sec «Content › Pill» · 블럭 29 · js/props/prop-grid.js"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "@lbl-badge",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "grd-badge-color",
+    "note": "#grd-badge-{color · js/props/prop-grid.js:3946 · 8910 29#13 colorRow · A · 그 판 앱 자리 content"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Badge radius",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "grd-badge-radius-slider",
+    "note": "#grd-badge-radius-slider · js/props/prop-grid.js:3946 · 8910 29#14 slotNumber · A · 그 판 앱 자리 content"
+   },
+   {
+    "kind": "sec",
+    "title": "Content › Image",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-content-image",
+    "note": "8910 CTGTB4 sec «Content › Image» · 블럭 29 · js/props/prop-grid.js"
+   },
+   {
+    "mol": "mol-img",
+    "label": "short",
+    "lab": "Img",
+    "rid": "grd-img-pick-btn",
+    "note": "#grd-img-pick-btn · js/props/prop-grid.js:1969 · 8910 29#16 imgPickRow · A · 그 판 앱 자리 content"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Img width pct",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "grd-img-width-pct",
+    "note": "#grd-img-width-pct · js/props/prop-grid.js:1973 · 8910 29#17 slotNumber · A · 그 판 앱 자리 content"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Img height",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "grd-img-height",
+    "note": "#grd-img-height · js/props/prop-grid.js:1977 · 8910 29#18 slotNumber · A · 그 판 앱 자리 content"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Img radius",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "grd-img-radius",
+    "note": "#grd-img-radius · js/props/prop-grid.js:1988 · 8910 29#19 slotNumber · A · 그 판 앱 자리 content"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-grid",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-grid",
+    "note": "8910 CTGTB4 sec «Grid» · 블럭 29 · js/props/prop-grid.js"
+   },
+   {
+    "mol": "mol-text",
+    "label": "top",
+    "lab": "Col ratio",
+    "rid": "grd-col-ratio",
+    "note": "#grd-col-ratio · js/props/prop-grid.js:2807 · 8910 29#20 textField · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Flatten cols"
+    },
+    "end": "end-slot-fill-head",
+    "rid": "grd-flatten-cols",
+    "note": "#grd-flatten-cols · js/props/prop-grid.js:2825 · 8910 29#21 secAdd · R · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Kid add"
+    },
+    "end": "end-slot-fill-head",
+    "rid": "grd-kid-add-kind",
+    "note": "#grd-kid-add-kind · js/props/prop-grid.js:2928 · 8910 29#35 secAdd · R · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "kind": "sec",
+    "title": "Outer stroke",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-outer-stroke",
+    "note": "8910 CTGTB4 sec «Outer stroke» · 블럭 29 · js/props/prop-grid.js"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Outline"
+    },
+    "end": "end-slot-fill-head",
+    "rid": "grd-outline-on",
+    "note": "#grd-outline-on · js/props/prop-grid.js:3024 · 8910 29#22 secAdd · R · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-edge",
+    "label": "short",
+    "lab": "Outline",
+    "rid": "grd-outline-group",
+    "note": "#grd-outline-group · js/props/prop-grid.js:3026 · 8910 29#23 edgeSelect · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mod": "mod-stroke-sides",
+    "label": "none",
+    "rid": "grd-outline-stroke",
+    "note": "#grd-outline-stroke · js/props/prop-grid.js:3028 · 8910 29#24 stdStroke · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "kind": "sec",
+    "title": "Cell lines",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-cell-lines",
+    "note": "8910 CTGTB4 sec «Cell lines» · 블럭 29 · js/props/prop-grid.js"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Rule"
+    },
+    "end": "end-slot-fill-head",
+    "rid": "grd-rule-on",
+    "note": "#grd-rule-on · js/props/prop-grid.js:3244 · 8910 29#25 secAdd · R · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "Colrule all"
+    },
+    "rid": "grd-colrule-all",
+    "note": "#grd-colrule-all · js/props/prop-grid.js:? · 8910 29#26 checkRow · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "Rowrule all"
+    },
+    "rid": "grd-rowrule-all",
+    "note": "#grd-rowrule-all · js/props/prop-grid.js:? · 8910 29#27 checkRow · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Colrule w",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "grd-colrule-w",
+    "note": "#grd-colrule-w · js/props/prop-grid.js:? · 8910 29#28 slotNumber · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Rowrule w",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "grd-rowrule-w",
+    "note": "#grd-rowrule-w · js/props/prop-grid.js:? · 8910 29#29 slotNumber · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Colrule inset",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "grd-colrule-inset",
+    "note": "#grd-colrule-inset · js/props/prop-grid.js:? · 8910 29#30 slotNumber · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Rowrule inset",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "grd-rowrule-inset",
+    "note": "#grd-rowrule-inset · js/props/prop-grid.js:? · 8910 29#31 slotNumber · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-seg2",
+    "label": "short",
+    "lab": "Col",
+    "rid": "grd-col",
+    "note": "#grd-{col · js/props/prop-grid.js:1490 · 8910 29#32 segRow · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "Colrule",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "grd-colrule-color",
+    "note": "#grd-colrule-{color · js/props/prop-grid.js:? · 8910 29#33 colorRow · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "Rowrule",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "grd-rowrule-color",
+    "note": "#grd-rowrule-{color · js/props/prop-grid.js:? · 8910 29#34 colorRow · A · 그 판 앱 자리 special:Grid"
+   }
+  ],
+  "ids": "Component 절 · 블럭 29 · chart · js/props/prop-grid.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-content-nested-lines · grd-nest-hint · sec-content-columns · grd-nest-valign-group · sec-content-lines · grd-line-add-kind · grd-line-dup-btn · grd-cell-add-icon-btn · grd-line-summary · sec-content-selected-line · grd-line-kind · grd-line-gap-h · grd-line-align · grd-line-reset · sec-content-divider · grd-divider-h · grd-divider-w-slider · grd-divider-color · sec-content-pill · grd-badge-color · grd-badge-radius-slider · sec-content-image · grd-img-pick-btn · grd-img-width-pct · grd-img-height · grd-img-radius · sec-grid · grd-col-ratio · grd-flatten-cols · grd-kid-add-kind · sec-outer-stroke · grd-outline-on · grd-outline-group · grd-outline-stroke · sec-cell-lines · grd-rule-on · grd-colrule-all · grd-rowrule-all · grd-colrule-w · grd-rowrule-w · grd-colrule-inset · grd-rowrule-inset · grd-col · grd-colrule-color · grd-rowrule-color"
+ },
+ "section-component-30@main": {
+  "id": "section-component-30@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-type",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-type",
+    "note": "8910 CTGTB4 sec «kind» · 블럭 30 · js/props/prop-table.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "@lbl-style",
+    "rid": "tbl-style-select",
+    "note": "#tbl-style-select · js/props/prop-table.js:457 · 8910 30#0 kindRow · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-header",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-header",
+    "note": "8910 CTGTB4 sec «special:Header» · 블럭 30 · js/props/prop-table.js"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "Show header"
+    },
+    "rid": "tbl-show-header",
+    "note": "#tbl-show-header · js/props/prop-table.js:468 · 8910 30#1 checkRow · A · 그 판 앱 자리 content"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Header size",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "tbl-header-size-number",
+    "note": "#tbl-header-size-number · js/props/prop-table.js:528 · 8910 30#10 slotNumber · A · 그 판 앱 자리 special:Column Colors"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "Header bg",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "tbl-header-bg-color",
+    "note": "#tbl-header-bg-{color · js/props/prop-table.js:? · 8910 30#11 colorRow · A · 그 판 앱 자리 fill"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "checkRow"
+    },
+    "rid": "row-12",
+    "note": "#(id 없음) · js/props/prop-table.js:? · 8910 30#12 checkRow · A · 그 판 앱 자리 —"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-content",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-content",
+    "note": "8910 CTGTB4 sec «content» · 블럭 30 · js/props/prop-table.js"
+   },
+   {
+    "mol": "mol-gpick",
+    "label": "none",
+    "rid": "tbl-grid-picker",
+    "note": "#tbl-grid-picker · js/props/prop-table.js:676 · 8910 30#2 gridPicker · R"
+   },
+   {
+    "mol": "mol-text",
+    "label": "top",
+    "lab": "Col ratio",
+    "rid": "tbl-col-ratio",
+    "note": "#tbl-col-ratio · js/props/prop-table.js:473 · 8910 30#3 textField · A"
+   },
+   {
+    "mol": "mol-text",
+    "label": "top",
+    "lab": "Merge headers",
+    "rid": "tbl-merge-headers",
+    "note": "#tbl-merge-headers · js/props/prop-table.js:478 · 8910 30#4 textField · A"
+   },
+   {
+    "mol": "mol-seg3",
+    "label": "short",
+    "lab": "Align",
+    "rid": "tbl-align-group",
+    "note": "#tbl-align-group · js/props/prop-table.js:482 · 8910 30#5 alignBtn · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Col gap",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "tbl-col-gap",
+    "note": "#tbl-col-gap · js/props/prop-table.js:492 · 8910 30#6 slotNumber · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "@lbl-row-gap",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "tbl-row-gap",
+    "note": "#tbl-row-gap · js/props/prop-table.js:493 · 8910 30#7 slotNumber · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-rows",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-rows",
+    "note": "8910 CTGTB4 sec «special:Rows» · 블럭 30 · js/props/prop-table.js"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Rowh",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "tbl-rowh-number",
+    "note": "#tbl-rowh-number · js/props/prop-table.js:494 · 8910 30#8 slotNumber · A · 그 판 앱 자리 content"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Row h item",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "tbl-row-h-item",
+    "note": "#tbl-row-h-item · js/props/prop-table.js:385 · 8910 30#9 slotNumber · A · 그 판 앱 자리 content"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "Rowh"
+    },
+    "rid": "tbl-rowh-toggle",
+    "note": "#tbl-rowh-toggle · js/props/prop-table.js:393 · 8910 30#33 exception · K · keepOld(옛 몸 그대로) · 그 판 앱 자리 content"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-column-colors",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-column-colors",
+    "note": "8910 CTGTB4 sec «special:Column Colors» · 블럭 30 · js/props/prop-table.js"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "Col bg",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "tbl-col-bg",
+    "note": "#tbl-col-bg · js/props/prop-table.js:538 · 8910 30#13 colorRow · A"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "Col fg",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "tbl-col-fg",
+    "note": "#tbl-col-fg · js/props/prop-table.js:542 · 8910 30#14 colorRow · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-cell",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-cell",
+    "note": "8910 CTGTB4 sec «special:Cell» · 블럭 30 · js/props/prop-table.js"
+   },
+   {
+    "mol": "mol-img",
+    "label": "short",
+    "lab": "Img add",
+    "rid": "tblc-img-add",
+    "note": "#tblc-img-add · js/props/prop-table-cell.js:80 · 8910 30#15 imgPickRow · A"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "Img round"
+    },
+    "rid": "tblc-img-round",
+    "note": "#tblc-img-round · js/props/prop-table-cell.js:81 · 8910 30#16 checkRow · A"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "@lbl-merge"
+    },
+    "rid": "tblc-merge",
+    "note": "#tblc-merge · js/props/prop-table-cell.js:83 · 8910 30#17 action · A"
+   }
+  ],
+  "ids": "Component 절 · 블럭 30 · chart · js/props/prop-table.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · tbl-style-select · sec-header · tbl-show-header · tbl-header-size-number · tbl-header-bg-color · row-12 · sec-content · tbl-grid-picker · tbl-col-ratio · tbl-merge-headers · tbl-align-group · tbl-col-gap · tbl-row-gap · sec-rows · tbl-rowh-number · tbl-row-h-item · tbl-rowh-toggle · sec-column-colors · tbl-col-bg · tbl-col-fg · sec-cell · tblc-img-add · tblc-img-round · tblc-merge"
+ },
+ "section-component-31@main": {
+  "id": "section-component-31@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-content",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-content",
+    "note": "8910 CTGTB4 sec «content» · 블럭 31 · js/props/prop-canvas.js"
+   },
+   {
+    "mod": "mod-item-group",
+    "label": "none",
+    "state": 3,
+    "rid": "cvb-card-items",
+    "note": "#cvb-card-items · js/props/_section-spec.js:94 · 8910 31#0 itemGroup · N"
+   },
+   {
+    "mol": "mol-seg3",
+    "label": "short",
+    "lab": "Img shape",
+    "rid": "cvb-img-shape-group",
+    "note": "#cvb-img-shape-group · js/props/prop-simple-card.js:429 · 8910 31#1 alignBtn · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Desc",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "cvb-desc-number",
+    "note": "#cvb-desc-number · js/props/prop-simple-card.js:438 · 8910 31#2 slotNumber · A · 그 판 앱 자리 content(끝)"
+   },
+   {
+    "mol": "mol-seg2",
+    "label": "short",
+    "lab": "Cvbsel scope",
+    "rid": "cvbsel-scope",
+    "note": "#cvbsel-scope · js/props/prop-simple-card.js:161 · 8910 31#7 segRow · A"
+   },
+   {
+    "mod": "mod-item-group",
+    "label": "none",
+    "state": 3,
+    "rid": "cvb-layer-list",
+    "note": "#cvb-layer-list · js/props/prop-canvas.js:83 · 8910 31#9 itemGroup · N"
+   },
+   {
+    "mol": "mol-text",
+    "label": "top",
+    "lab": "Card title",
+    "rid": "cvb-card-title-input",
+    "note": "#cvb-card-title-input · js/props/prop-simple-card.js:376 · 8910 31#28 textField · A"
+   },
+   {
+    "mol": "mol-text",
+    "label": "top",
+    "lab": "Card desc",
+    "rid": "cvb-card-desc-input",
+    "note": "#cvb-card-desc-input · js/props/prop-simple-card.js:377 · 8910 31#29 textField · A"
+   },
+   {
+    "mol": "mol-text",
+    "label": "top",
+    "lab": "Slot",
+    "rid": "cvb-slot-input",
+    "note": "#cvb-slot-input · js/props/prop-simple-card.js:359 · 8910 31#30 textField · A"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "Slot",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "cvb-slot-color",
+    "note": "#cvb-slot-color · js/props/prop-simple-card.js:353 · 8910 31#31 colorRow · A"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "Hint"
+    },
+    "rid": "prop-hint",
+    "note": "#prop-hint · js/props/_panel-frame.js:312 · 8910 31#33 readout · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-icon",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-icon",
+    "note": "8910 CTGTB4 sec «special:Icon» · 블럭 31 · js/props/prop-canvas.js"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "@lbl-icon",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "cvb-icon-color-pick",
+    "note": "#cvb-icon-color-pick · js/props/prop-simple-card.js:395 · 8910 31#3 colorRow · A"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "Iconbg",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "cvb-iconbg-pick",
+    "note": "#cvb-iconbg-pick · js/props/prop-simple-card.js:402 · 8910 31#4 colorRow · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-card",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-card",
+    "note": "8910 CTGTB4 sec «special:Card» · 블럭 31 · js/props/prop-canvas.js"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "@lbl-title",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "cvb-title-color-pick",
+    "note": "#cvb-title-color-pick · js/props/prop-simple-card.js:591 · 8910 31#5 colorRow · A"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "Desc",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "cvb-desc-color-pick",
+    "note": "#cvb-desc-color-pick · js/props/prop-simple-card.js:592 · 8910 31#6 colorRow · A"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "Cvbsel bg",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "cvbsel-bg",
+    "note": "#cvbsel-bg · js/props/prop-simple-card.js:169 · 8910 31#8 colorRow · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Cvbsel size",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "cvbsel-size",
+    "note": "#cvbsel-size · js/props/prop-simple-card.js:164 · 8910 31#34 slotNumber · A"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "Cvbsel fit",
+    "rid": "cvbsel-fit",
+    "note": "#cvbsel-fit · js/props/prop-simple-card.js:171 · 8910 31#35 dropdown · A"
+   },
+   {
+    "mol": "mol-img",
+    "label": "short",
+    "lab": "Cvbsel img add",
+    "rid": "cvbsel-img-add",
+    "note": "#cvbsel-img-add · js/props/prop-simple-card.js:170 · 8910 31#36 imgPickRow · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-label",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-label",
+    "note": "8910 CTGTB4 sec «special:Label» · 블럭 31 · js/props/prop-canvas.js"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "Text bg top",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "cvb-text-bg-top-swatch",
+    "note": "#cvb-text-bg-top-swatch · js/props/prop-simple-card.js:581 · 8910 31#32 colorRow · A"
+   }
+  ],
+  "ids": "Component 절 · 블럭 31 · card · js/props/prop-canvas.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-content · cvb-card-items · cvb-img-shape-group · cvb-desc-number · cvbsel-scope · cvb-layer-list · cvb-card-title-input · cvb-card-desc-input · cvb-slot-input · cvb-slot-color · prop-hint · sec-icon · cvb-icon-color-pick · cvb-iconbg-pick · sec-card · cvb-title-color-pick · cvb-desc-color-pick · cvbsel-bg · cvbsel-size · cvbsel-fit · cvbsel-img-add · sec-label · cvb-text-bg-top-swatch"
+ },
+ "section-component-32@main": {
+  "id": "section-component-32@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-type",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-type",
+    "note": "8910 CTGTB4 sec «kind» · 블럭 32 · js/props/prop-graph.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "Type v",
+    "rid": "grb-type-v",
+    "note": "#grb-type-v · js/props/prop-graph.js:121 · 8910 32#0 kindRow · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-content",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-content",
+    "note": "8910 CTGTB4 sec «content» · 블럭 32 · js/props/prop-graph.js"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "Show vlabel"
+    },
+    "rid": "grb-show-vlabel",
+    "note": "#grb-show-vlabel · js/props/prop-graph.js:499 · 8910 32#1 checkRow · A"
+   },
+   {
+    "mol": "mol-text",
+    "label": "top",
+    "lab": "@lbl-series-a",
+    "rid": "grb-series-a",
+    "note": "#grb-series-a · js/props/prop-graph.js:507 · 8910 32#2 textField · A"
+   },
+   {
+    "mod": "mod-item-group",
+    "label": "none",
+    "state": 3,
+    "rid": "grb-data-item",
+    "note": "#grb-data-item · js/props/prop-graph.js:249 · 8910 32#3 itemGroup · N"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "Data color 0",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "grb-data-color-0-color",
+    "note": "#grb-data-color-0-{color · js/props/prop-graph.js:? · 8910 32#4 colorRow · A"
+   },
+   {
+    "mod": "mod-item-group",
+    "label": "none",
+    "state": 3,
+    "rid": "grb-seg-add",
+    "note": "#grb-seg-add · js/props/prop-graph.js:255 · 8910 32#5 itemGroup · N"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Add item"
+    },
+    "end": "end-slot-fill-head",
+    "rid": "grb-add-item",
+    "note": "#grb-add-item · js/props/prop-graph.js:526 · 8910 32#6 secAdd · R"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Pct size",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "grb-pct-size-number",
+    "note": "#grb-pct-size-number · js/props/prop-graph.js:911 · 8910 32#7 slotNumber · A · 그 판 앱 자리 content(끝)"
+   },
+   {
+    "mol": "mol-text",
+    "label": "top",
+    "lab": "Data",
+    "rid": "grb-data-label-input",
+    "note": "#grb-data-label-input · js/props/prop-graph.js:250 · 8910 32#32 textField · A"
+   },
+   {
+    "mod": "mod-item-group",
+    "label": "none",
+    "state": 3,
+    "rid": "grb-seg-add-2",
+    "note": "#grb-seg-add · js/props/prop-graph.js:255 · 8910 32#33 itemGroup · N"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "Show axis"
+    },
+    "rid": "grb-show-axis",
+    "note": "#grb-show-axis · js/props/prop-graph.js:37 · 8910 32#34 checkRow · A"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "Show xlabel"
+    },
+    "rid": "grb-show-xlabel",
+    "note": "#grb-show-xlabel · js/props/prop-graph.js:502 · 8910 32#58 checkRow · A"
+   },
+   {
+    "mol": "mol-text",
+    "label": "top",
+    "lab": "@lbl-series-b",
+    "rid": "grb-series-b",
+    "note": "#grb-series-b · js/props/prop-graph.js:511 · 8910 32#59 textField · A"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "Data color 1",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "grb-data-color-1-color",
+    "note": "#grb-data-color-1-{color · js/props/prop-graph.js:? · 8910 32#60 colorRow · A"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "Data color 2",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "grb-data-color-2-color",
+    "note": "#grb-data-color-2-{color · js/props/prop-graph.js:? · 8910 32#61 colorRow · A"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "Data color 3",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "grb-data-color-3-color",
+    "note": "#grb-data-color-3-{color · js/props/prop-graph.js:? · 8910 32#62 colorRow · A"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "Data color 4",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "grb-data-color-4-color",
+    "note": "#grb-data-color-4-{color · js/props/prop-graph.js:? · 8910 32#63 colorRow · A"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "Show grid"
+    },
+    "rid": "grb-show-grid",
+    "note": "#grb-show-grid · js/props/prop-graph.js:38 · 8910 32#64 checkRow · A"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "Show line"
+    },
+    "rid": "grb-show-line",
+    "note": "#grb-show-line · js/props/prop-graph.js:39 · 8910 32#65 checkRow · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-graph",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-graph",
+    "note": "8910 CTGTB4 sec «special:Graph» · 블럭 32 · js/props/prop-graph.js"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "Vlabel",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "grb-vlabel-color",
+    "note": "#grb-vlabel-{color · js/props/prop-graph.js:1121 · 8910 32#8 colorRow · A"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "Xlabel",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "grb-xlabel-color",
+    "note": "#grb-xlabel-{color · js/props/prop-graph.js:1128 · 8910 32#46 colorRow · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-shape",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-shape",
+    "note": "8910 CTGTB4 sec «special:Shape» · 블럭 32 · js/props/prop-graph.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "@lbl-shape",
+    "rid": "grb-shape-select",
+    "note": "#grb-shape-select · js/props/prop-graph.js:275 · 8910 32#9 dropdown · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Fillmax",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "grb-fillmax-number",
+    "note": "#grb-fillmax-number · js/props/prop-graph.js:286 · 8910 32#57 slotNumber · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-line",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-line",
+    "note": "8910 CTGTB4 sec «special:Line» · 블럭 32 · js/props/prop-graph.js"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Point",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "grb-point-number",
+    "note": "#grb-point-number · js/props/prop-graph.js:578 · 8910 32#10 slotNumber · A"
+   },
+   {
+    "mol": "mol-seg2",
+    "label": "short",
+    "lab": "Pointstyle",
+    "rid": "grb-pointstyle-select",
+    "note": "#grb-pointstyle-select · js/props/prop-graph.js:581 · 8910 32#35 segRow · A"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "Smooth"
+    },
+    "rid": "grb-smooth-toggle",
+    "note": "#grb-smooth-toggle · js/props/prop-graph.js:587 · 8910 32#36 checkRow · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-pie",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-pie",
+    "note": "8910 CTGTB4 sec «special:Pie» · 블럭 32 · js/props/prop-graph.js"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "Pie donut"
+    },
+    "rid": "grb-pie-donut-toggle",
+    "note": "#grb-pie-donut-toggle · js/props/prop-graph.js:592 · 8910 32#11 checkRow · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Pie hole",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "grb-pie-hole-number",
+    "note": "#grb-pie-hole-number · js/props/prop-graph.js:594 · 8910 32#37 slotNumber · A"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "Pie rank"
+    },
+    "rid": "grb-pie-rank-toggle",
+    "note": "#grb-pie-rank-toggle · js/props/prop-graph.js:599 · 8910 32#38 checkRow · A"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "Pie name"
+    },
+    "rid": "grb-pie-name-toggle",
+    "note": "#grb-pie-name-toggle · js/props/prop-graph.js:299 · 8910 32#39 checkRow · A"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "Pie legend"
+    },
+    "rid": "grb-pie-legend-toggle",
+    "note": "#grb-pie-legend-toggle · js/props/prop-graph.js:606 · 8910 32#40 checkRow · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Pie gap",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "grb-pie-gap-number",
+    "note": "#grb-pie-gap-number · js/props/prop-graph.js:595 · 8910 32#41 slotNumber · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Pie start",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "grb-pie-start-number",
+    "note": "#grb-pie-start-number · js/props/prop-graph.js:596 · 8910 32#42 slotNumber · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Pie leggap",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "grb-pie-leggap-number",
+    "note": "#grb-pie-leggap-number · js/props/prop-graph.js:597 · 8910 32#43 slotNumber · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Pie rank fs",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "grb-pie-rank-fs",
+    "note": "#grb-pie-rank-fs · js/props/prop-graph.js:~313 · 8910 32#50 slotNumber · A"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "Pie rank fw",
+    "rid": "grb-pie-rank-fw",
+    "note": "#grb-pie-rank-fw · js/props/prop-graph.js:~313 · 8910 32#51 dropdown · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Pie name fs",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "grb-pie-name-fs",
+    "note": "#grb-pie-name-fs · js/props/prop-graph.js:~299 · 8910 32#52 slotNumber · A"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "Pie name fw",
+    "rid": "grb-pie-name-fw",
+    "note": "#grb-pie-name-fw · js/props/prop-graph.js:~299 · 8910 32#53 dropdown · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-slice",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-slice",
+    "note": "8910 CTGTB4 sec «special:Slice» · 블럭 32 · js/props/prop-graph.js"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "Pie slice section"
+    },
+    "rid": "grb-pie-slice-section",
+    "note": "#grb-pie-slice-section · js/props/prop-graph.js:209 · 8910 32#12 readout · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Pie grow",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "grb-pie-grow-number",
+    "note": "#grb-pie-grow-number · js/props/prop-graph.js:154 · 8910 32#47 slotNumber · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Pie pull",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "grb-pie-pull-number",
+    "note": "#grb-pie-pull-number · js/props/prop-graph.js:155 · 8910 32#48 slotNumber · A"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "Pie tag",
+    "rid": "grb-pie-tag-select",
+    "note": "#grb-pie-tag-select · js/props/prop-graph.js:158 · 8910 32#49 dropdown · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-radial",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-radial",
+    "note": "8910 CTGTB4 sec «special:Radial» · 블럭 32 · js/props/prop-graph.js"
+   },
+   {
+    "mol": "mol-seg2",
+    "label": "short",
+    "lab": "Radial shape",
+    "rid": "grb-radial-shape",
+    "note": "#grb-radial-shape · js/props/prop-graph.js:~476 · 8910 32#13 segRow · A"
+   },
+   {
+    "mol": "mol-seg2",
+    "label": "short",
+    "lab": "Radial marker",
+    "rid": "grb-radial-marker",
+    "note": "#grb-radial-marker · js/props/prop-graph.js:~476 · 8910 32#14 segRow · A"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "Radial img"
+    },
+    "rid": "grb-radial-img",
+    "note": "#grb-radial-img · js/props/prop-graph.js:~476 · 8910 32#15 exception · K · keepOld(옛 몸 그대로)"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "Radial line",
+    "rid": "grb-radial-line",
+    "note": "#grb-radial-line · js/props/prop-graph.js:~476 · 8910 32#44 dropdown · A"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "Radial center",
+    "rid": "grb-radial-center",
+    "note": "#grb-radial-center · js/props/prop-graph.js:~476 · 8910 32#45 dropdown · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Radial radius",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "grb-radial-radius-number",
+    "note": "#grb-radial-radius-number · js/props/prop-graph.js:? · 8910 32#54 slotNumber · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Radial start",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "grb-radial-start-number",
+    "note": "#grb-radial-start-number · js/props/prop-graph.js:? · 8910 32#55 slotNumber · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Radial msize",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "grb-radial-msize-number",
+    "note": "#grb-radial-msize-number · js/props/prop-graph.js:? · 8910 32#56 slotNumber · A"
+   }
+  ],
+  "ids": "Component 절 · 블럭 32 · chart · js/props/prop-graph.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · grb-type-v · sec-content · grb-show-vlabel · grb-series-a · grb-data-item · grb-data-color-0-color · grb-seg-add · grb-add-item · grb-pct-size-number · grb-data-label-input · grb-seg-add-2 · grb-show-axis · grb-show-xlabel · grb-series-b · grb-data-color-1-color · grb-data-color-2-color · grb-data-color-3-color · grb-data-color-4-color · grb-show-grid · grb-show-line · sec-graph · grb-vlabel-color · grb-xlabel-color · sec-shape · grb-shape-select · grb-fillmax-number · sec-line · grb-point-number · grb-pointstyle-select · grb-smooth-toggle · sec-pie · grb-pie-donut-toggle · grb-pie-hole-number · grb-pie-rank-toggle · grb-pie-name-toggle · grb-pie-legend-toggle · grb-pie-gap-number · grb-pie-start-number · grb-pie-leggap-number · grb-pie-rank-fs · grb-pie-rank-fw · grb-pie-name-fs · grb-pie-name-fw · sec-slice · grb-pie-slice-section · grb-pie-grow-number · grb-pie-pull-number · grb-pie-tag-select · sec-radial · grb-radial-shape · grb-radial-marker · grb-radial-img · grb-radial-line · grb-radial-center · grb-radial-radius-number · grb-radial-start-number · grb-radial-msize-number"
+ },
+ "section-component-33@main": {
+  "id": "section-component-33@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-type",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-type",
+    "note": "8910 CTGTB4 sec «kind» · 블럭 33 · js/props/prop-divider.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "Dir",
+    "rid": "dvd-dir-group",
+    "note": "#dvd-dir-group · js/props/prop-divider.js:59 · 8910 33#0 kindRow · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-line",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-line",
+    "note": "8910 CTGTB4 sec «special:Line» · 블럭 33 · js/props/prop-divider.js"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "@lbl-color",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "dvd-color",
+    "note": "#dvd-color · js/props/prop-divider.js:? · 8910 33#1 colorRow · A"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "@lbl-style",
+    "rid": "dvd-style",
+    "note": "#dvd-style · js/props/prop-divider.js:78 · 8910 33#2 dropdown · A"
+   },
+   {
+    "mol": "mol-slider",
+    "label": "short",
+    "lab": "@lbl-weight",
+    "rid": "dvd-weight-number",
+    "note": "#dvd-weight-number · js/props/prop-divider.js:88 · 8910 33#3 sliderRow · A"
+   },
+   {
+    "mol": "mol-slider",
+    "label": "short",
+    "lab": "Wpct",
+    "rid": "dvd-wpct-slider",
+    "note": "#dvd-wpct-slider · js/props/prop-divider.js:92 · 8910 33#4 sliderRow · A"
+   },
+   {
+    "mol": "mol-seg3",
+    "label": "short",
+    "lab": "Align",
+    "rid": "dvd-align-group",
+    "note": "#dvd-align-group · js/props/prop-divider.js:97 · 8910 33#5 alignBtn · A"
+   }
+  ],
+  "ids": "Component 절 · 블럭 33 · shape · js/props/prop-divider.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · dvd-dir-group · sec-line · dvd-color · dvd-style · dvd-weight-number · dvd-wpct-slider · dvd-align-group"
+ },
+ "section-component-34@main": {
+  "id": "section-component-34@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "Component 절",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-component",
+    "note": "8910 CTGTB4 sec «Component 절» · 블럭 34 · js/props/prop-gap.js"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Number",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "gap-number",
+    "note": "#gap-number · js/props/prop-gap.js:23 · 8910 34#1 slotNumber · A · 그 판 앱 자리 size"
+   }
+  ],
+  "ids": "Component 절 · 블럭 34 · shape · js/props/prop-gap.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-component · gap-number"
+ },
+ "section-component-35@main": {
+  "id": "section-component-35@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-type",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-type",
+    "note": "8910 CTGTB4 sec «kind» · 블럭 35 · js/props/prop-step.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "@lbl-style",
+    "rid": "stb-style",
+    "note": "#stb-style · js/props/prop-step.js:123 · 8910 35#1 kindRow · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-step",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-step",
+    "note": "8910 CTGTB4 sec «special:Step» · 블럭 35 · js/props/prop-step.js"
+   },
+   {
+    "mol": "mol-seg2",
+    "label": "short",
+    "lab": "Orient",
+    "rid": "stb-orient",
+    "note": "#stb-orient · js/props/prop-step.js:119 · 8910 35#2 segRow · A · 그 판 앱 자리 kind"
+   },
+   {
+    "mol": "mol-seg3",
+    "label": "short",
+    "lab": "Align",
+    "rid": "stb-align-group",
+    "note": "#stb-align-group · js/props/prop-step.js:127 · 8910 35#3 alignBtn · A · 그 판 앱 자리 kind"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "@lbl-start",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "stb-start-number",
+    "note": "#stb-start-number · js/props/prop-step.js:188 · 8910 35#11 slotNumber · A · 그 판 앱 자리 special:Badge"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "Badge fmt",
+    "rid": "stb-badge-fmt-select",
+    "note": "#stb-badge-fmt-select · js/props/prop-step.js:189 · 8910 35#12 dropdown · A · 그 판 앱 자리 special:Badge"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-content",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-content",
+    "note": "8910 CTGTB4 sec «content» · 블럭 35 · js/props/prop-step.js"
+   },
+   {
+    "mol": "mol-seg2",
+    "label": "short",
+    "lab": "Step chips",
+    "rid": "stb-step-chips",
+    "note": "#stb-step-chips · js/props/prop-step.js:54 · 8910 35#4 segRow · A"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Add step"
+    },
+    "end": "end-slot-fill-head",
+    "rid": "stb-add-step",
+    "note": "#stb-add-step · js/props/prop-step.js:143 · 8910 35#5 secAdd · R · 그 판 앱 자리 content(머리)"
+   },
+   {
+    "mod": "mod-item-group",
+    "label": "none",
+    "state": 3,
+    "rid": "stb-title-input",
+    "note": "#stb-title-input · js/props/prop-step.js:68 · 8910 35#6 itemGroup · N"
+   },
+   {
+    "kind": "sec",
+    "title": "Colors",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-colors",
+    "note": "8910 CTGTB4 sec «special:Colors» · 블럭 35 · js/props/prop-step.js"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Desc size",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "stb-desc-size-number",
+    "note": "#stb-desc-size-number · js/props/prop-step.js:266 · 8910 35#7 slotNumber · A · 그 판 앱 자리 content(끝)"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "Num",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "stb-num-color-color",
+    "note": "#stb-num-color-{color · js/props/prop-step.js:181 · 8910 35#8 colorRow · A · 그 판 앱 자리 special:Step"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "@lbl-title",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "stb-title-color-color",
+    "note": "#stb-title-color-{color · js/props/prop-step.js:182 · 8910 35#9 colorRow · A · 그 판 앱 자리 special:Step"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "Desc",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "stb-desc-color-color",
+    "note": "#stb-desc-color-{color · js/props/prop-step.js:183 · 8910 35#10 colorRow · A · 그 판 앱 자리 special:Step"
+   }
+  ],
+  "ids": "Component 절 · 블럭 35 · card · js/props/prop-step.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · stb-style · sec-step · stb-orient · stb-align-group · stb-start-number · stb-badge-fmt-select · sec-content · stb-step-chips · stb-add-step · stb-title-input · sec-colors · stb-desc-size-number · stb-num-color-color · stb-title-color-color · stb-desc-color-color"
+ },
+ "section-component-36@main": {
+  "id": "section-component-36@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-content",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-content",
+    "note": "8910 CTGTB4 sec «content» · 블럭 36 · js/props/prop-chat.js"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "Show profile"
+    },
+    "rid": "chb-show-profile",
+    "note": "#chb-show-profile · js/props/prop-chat.js:169 · 8910 36#0 checkRow · A"
+   },
+   {
+    "mod": "mod-item-group",
+    "label": "none",
+    "state": 3,
+    "rid": "chb-prop-item",
+    "note": "#chb-prop-item · js/props/prop-chat.js:128 · 8910 36#1 itemGroup · N"
+   },
+   {
+    "mol": "mol-seg2",
+    "label": "short",
+    "lab": "Align",
+    "rid": "chb-align-btn",
+    "note": "#chb-align-btn · js/props/prop-chat.js:132 · 8910 36#2 segRow · A"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "Stars"
+    },
+    "rid": "chb-stars-toggle",
+    "note": "#chb-stars-toggle · js/props/prop-chat.js:114 · 8910 36#3 checkRow · A"
+   },
+   {
+    "mol": "mol-text",
+    "label": "top",
+    "lab": "@lbl-text",
+    "rid": "chb-text-input",
+    "note": "#chb-text-input · js/props/prop-chat.js:144 · 8910 36#4 textField · A"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Add msg"
+    },
+    "end": "end-slot-fill-head",
+    "rid": "chb-add-msg",
+    "note": "#chb-add-msg · js/props/prop-chat.js:173 · 8910 36#5 secAdd · R"
+   },
+   {
+    "mol": "mol-img",
+    "label": "short",
+    "lab": "Profile thumb",
+    "rid": "chb-profile-thumb",
+    "note": "#chb-profile-thumb · js/props/prop-chat.js:120 · 8910 36#16 imgPickRow · A"
+   },
+   {
+    "mol": "mol-text",
+    "label": "top",
+    "lab": "Profile name",
+    "rid": "chb-profile-name-input",
+    "note": "#chb-profile-name-input · js/props/prop-chat.js:122 · 8910 36#17 textField · A"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "@lbl-hide-profile"
+    },
+    "rid": "chb-hide-profile",
+    "note": "#chb-hide-profile · js/props/prop-chat.js:124 · 8910 36#18 checkRow · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Stars",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "chb-stars-num",
+    "note": "#chb-stars-num · js/props/prop-chat.js:115 · 8910 36#19 slotNumber · A"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "Lines hint"
+    },
+    "rid": "chb-lines-hint",
+    "note": "#chb-lines-hint · js/props/prop-chat.js:142 · 8910 36#20 readout · A"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "@lbl-show-name"
+    },
+    "rid": "chb-show-name",
+    "note": "#chb-show-name · js/props/prop-chat.js:170 · 8910 36#21 checkRow · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-chat",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-chat",
+    "note": "8910 CTGTB4 sec «special:Chat» · 블럭 36 · js/props/prop-chat.js"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "Color left",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "chb-color-left-color",
+    "note": "#chb-color-left-{color · js/props/prop-chat.js:213 · 8910 36#6 colorRow · A · 그 판 앱 자리 selection"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "Color right",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "chb-color-right-color",
+    "note": "#chb-color-right-{color · js/props/prop-chat.js:214 · 8910 36#15 colorRow · A · 그 판 앱 자리 selection"
+   }
+  ],
+  "ids": "Component 절 · 블럭 36 · card · js/props/prop-chat.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-content · chb-show-profile · chb-prop-item · chb-align-btn · chb-stars-toggle · chb-text-input · chb-add-msg · chb-profile-thumb · chb-profile-name-input · chb-hide-profile · chb-stars-num · chb-lines-hint · chb-show-name · sec-chat · chb-color-left-color · chb-color-right-color"
+ },
+ "section-component-38@main": {
+  "id": "section-component-38@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-type",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-type",
+    "note": "8910 CTGTB4 sec «kind» · 블럭 38 · js/props/prop-modal.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "@lbl-variant",
+    "rid": "mdl-variant",
+    "note": "#mdl-variant · js/props/prop-modal.js:184 · 8910 38#0 kindRow · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-content",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-content",
+    "note": "8910 CTGTB4 sec «content» · 블럭 38 · js/props/prop-modal.js"
+   },
+   {
+    "mol": "mol-img",
+    "label": "short",
+    "lab": "@lbl-icon",
+    "rid": "mdl-icon-pick",
+    "note": "#mdl-icon-pick · js/props/prop-modal.js:189 · 8910 38#1 imgPickRow · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Isize",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "mdl-isize-number",
+    "note": "#mdl-isize-number · js/props/prop-modal.js:196 · 8910 38#2 slotNumber · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-profile",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-profile",
+    "note": "8910 CTGTB4 sec «special:Profile» · 블럭 38 · js/props/prop-modal.js"
+   },
+   {
+    "mol": "mol-img",
+    "label": "short",
+    "lab": "Pf img",
+    "rid": "mdl-pf-img-btn",
+    "note": "#mdl-pf-img-btn · js/props/prop-modal.js:204 · 8910 38#3 imgPickRow · A · 그 판 앱 자리 content"
+   },
+   {
+    "mol": "mol-seg2",
+    "label": "short",
+    "lab": "Pf side",
+    "rid": "mdl-pf-side-group",
+    "note": "#mdl-pf-side-group · js/props/prop-modal.js:214 · 8910 38#4 segRow · A · 그 판 앱 자리 content"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Pf size",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "mdl-pf-size-number",
+    "note": "#mdl-pf-size-number · js/props/prop-modal.js:219 · 8910 38#5 slotNumber · A · 그 판 앱 자리 content"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "Pf overlay"
+    },
+    "rid": "mdl-pf-overlay",
+    "note": "#mdl-pf-overlay · js/props/prop-modal.js:221 · 8910 38#6 checkRow · A · 그 판 앱 자리 content"
+   }
+  ],
+  "ids": "Component 절 · 블럭 38 · frame · js/props/prop-modal.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · mdl-variant · sec-content · mdl-icon-pick · mdl-isize-number · sec-profile · mdl-pf-img-btn · mdl-pf-side-group · mdl-pf-size-number · mdl-pf-overlay"
+ },
+ "section-component-39@main": {
+  "id": "section-component-39@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-buzz",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-buzz",
+    "note": "8910 CTGTB4 sec «special:Buzz» · 블럭 39 · js/props/prop-frame-buzz.js"
+   },
+   {
+    "mol": "mol-seg2",
+    "label": "short",
+    "lab": "Layout mode",
+    "rid": "ss-layout-mode",
+    "note": "#ss-layout-mode · js/props/prop-frame.js:660 · 8910 39#0 segRow · A · 그 판 앱 자리 kind"
+   },
+   {
+    "mol": "mol-count",
+    "label": "short",
+    "lab": "N minus",
+    "rid": "bzf-n-minus",
+    "note": "#bzf-n-minus · js/props/prop-frame-buzz.js:130 · 8910 39#3 stepper · A"
+   },
+   {
+    "mol": "mol-seg2",
+    "label": "short",
+    "lab": "@lbl-layout",
+    "rid": "bzf-layout",
+    "note": "#bzf-layout · js/props/prop-frame-buzz.js:135 · 8910 39#5 segRow · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "@lbl-spread",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "bzf-spread-number",
+    "note": "#bzf-spread-number · js/props/prop-frame-buzz.js:279 · 8910 39#8 slotNumber · A"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "@lbl-overlap"
+    },
+    "rid": "bzf-overlap",
+    "note": "#bzf-overlap · js/props/prop-frame-buzz.js:149 · 8910 39#9 checkRow · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-type",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-type",
+    "note": "8910 CTGTB4 sec «kind» · 블럭 39 · js/props/prop-frame-buzz.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "@lbl-style",
+    "rid": "bzf-style",
+    "note": "#bzf-style · js/props/prop-frame-buzz.js:109 · 8910 39#1 kindRow · A · 그 판 앱 자리 special:Buzz"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-card",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-card",
+    "note": "8910 CTGTB4 sec «special:Card» · 블럭 39 · js/props/prop-frame-buzz.js"
+   },
+   {
+    "mol": "mol-seg2",
+    "label": "short",
+    "lab": "Bg",
+    "rid": "bzf-bg",
+    "note": "#bzf-bg · js/props/prop-frame-buzz.js:50 · 8910 39#2 segRow · A · 그 판 앱 자리 special:Buzz"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Scale",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "bzf-scale-number",
+    "note": "#bzf-scale-number · js/props/prop-frame-buzz.js:270 · 8910 39#4 slotNumber · A · 그 판 앱 자리 special:Buzz"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "@lbl-width",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "bzf-width-number",
+    "note": "#bzf-width-number · js/props/prop-frame-buzz.js:151 · 8910 39#12 slotNumber · A · 그 판 앱 자리 special:Buzz"
+   },
+   {
+    "kind": "sec",
+    "title": "Motion",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-motion",
+    "note": "8910 CTGTB4 sec «special:Motion» · 블럭 39 · js/props/prop-frame-buzz.js"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "@lbl-reroll"
+    },
+    "rid": "bzf-reroll",
+    "note": "#bzf-reroll · js/props/prop-frame-buzz.js:137 · 8910 39#6 action · A · 그 판 앱 자리 special:Buzz"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Seed",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "bzf-seed",
+    "note": "#bzf-seed · js/props/prop-frame-buzz.js:141 · 8910 39#7 slotNumber · A · 그 판 앱 자리 special:Buzz"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "@lbl-offset",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "bzf-offset-number",
+    "note": "#bzf-offset-number · js/props/prop-frame-buzz.js:280 · 8910 39#10 slotNumber · A · 그 판 앱 자리 special:Buzz"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "@lbl-gap",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "bzf-gap-number",
+    "note": "#bzf-gap-number · js/props/prop-frame-buzz.js:147 · 8910 39#11 slotNumber · A · 그 판 앱 자리 special:Buzz"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "@lbl-angle",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "bzf-angle-number",
+    "note": "#bzf-angle-number · js/props/prop-frame-buzz.js:283 · 8910 39#13 slotNumber · A · 그 판 앱 자리 special:Buzz"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "@lbl-range",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "bzf-range-number",
+    "note": "#bzf-range-number · js/props/prop-frame-buzz.js:284 · 8910 39#14 slotNumber · A · 그 판 앱 자리 special:Buzz"
+   },
+   {
+    "mol": "mol-seg2",
+    "label": "short",
+    "lab": "Dir",
+    "rid": "bzf-dir",
+    "note": "#bzf-dir · js/props/prop-frame-buzz.js:154 · 8910 39#15 segRow · A · 그 판 앱 자리 special:Buzz"
+   },
+   {
+    "mol": "mol-seg2",
+    "label": "short",
+    "lab": "@lbl-depth",
+    "rid": "bzf-depth",
+    "note": "#bzf-depth · js/props/prop-frame-buzz.js:155 · 8910 39#16 segRow · A · 그 판 앱 자리 special:Buzz"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-profile",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-profile",
+    "note": "8910 CTGTB4 sec «special:Profile» · 블럭 39 · js/props/prop-frame-buzz.js"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "Pf"
+    },
+    "rid": "bzf-pf-on",
+    "note": "#bzf-pf-on · js/props/prop-frame-buzz.js:79 · 8910 39#17 checkRow · A · 그 판 앱 자리 special:Buzz"
+   },
+   {
+    "mol": "mol-img",
+    "label": "short",
+    "lab": "Pf img",
+    "rid": "bzf-pf-img",
+    "note": "#bzf-pf-img · js/props/prop-frame-buzz.js:82 · 8910 39#18 imgPickRow · A · 그 판 앱 자리 special:Buzz"
+   },
+   {
+    "mol": "mol-text",
+    "label": "top",
+    "lab": "Pf emoji",
+    "rid": "bzf-pf-emoji",
+    "note": "#bzf-pf-emoji · js/props/prop-frame-buzz.js:87 · 8910 39#19 textField · A · 그 판 앱 자리 special:Buzz"
+   },
+   {
+    "mol": "mol-seg2",
+    "label": "short",
+    "lab": "Pf side",
+    "rid": "bzf-pf-side",
+    "note": "#bzf-pf-side · js/props/prop-frame-buzz.js:90 · 8910 39#20 segRow · A · 그 판 앱 자리 special:Buzz"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Pfsize",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "bzf-pfsize-slider",
+    "note": "#bzf-pfsize-slider · js/props/prop-frame-buzz.js:93 · 8910 39#21 slotNumber · A · 그 판 앱 자리 special:Buzz"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Pfgap",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "bzf-pfgap-slider",
+    "note": "#bzf-pfgap-slider · js/props/prop-frame-buzz.js:98 · 8910 39#22 slotNumber · A · 그 판 앱 자리 special:Buzz"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "Pf overlay"
+    },
+    "rid": "bzf-pf-overlay",
+    "note": "#bzf-pf-overlay · js/props/prop-frame-buzz.js:102 · 8910 39#23 checkRow · A · 그 판 앱 자리 special:Buzz"
+   }
+  ],
+  "ids": "Component 절 · 블럭 39 · frame · js/props/prop-frame-buzz.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-buzz · ss-layout-mode · bzf-n-minus · bzf-layout · bzf-spread-number · bzf-overlap · sec-type · bzf-style · sec-card · bzf-bg · bzf-scale-number · bzf-width-number · sec-motion · bzf-reroll · bzf-seed · bzf-offset-number · bzf-gap-number · bzf-angle-number · bzf-range-number · bzf-dir · bzf-depth · sec-profile · bzf-pf-on · bzf-pf-img · bzf-pf-emoji · bzf-pf-side · bzf-pfsize-slider · bzf-pfgap-slider · bzf-pf-overlay"
+ },
+ "section-component-41@main": {
+  "id": "section-component-41@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-type",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-type",
+    "note": "8910 CTGTB4 sec «kind» · 블럭 41 · js/props/prop-cert.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "@lbl-mode",
+    "rid": "crt-mode",
+    "note": "#crt-mode · js/props/prop-cert.js:59 · 8910 41#0 kindRow · A"
+   },
+   {
+    "kind": "sec",
+    "title": "Documents",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-documents",
+    "note": "8910 CTGTB4 sec «special:Documents» · 블럭 41 · js/props/prop-cert.js"
+   },
+   {
+    "mol": "mol-gpick",
+    "label": "none",
+    "rid": "crt-grid-picker",
+    "note": "#crt-grid-picker · js/props/prop-cert.js:61 · 8910 41#1 gridPicker · R · 그 판 앱 자리 kind"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "@lbl-preset",
+    "rid": "crt-preset",
+    "note": "#crt-preset · js/props/prop-cert.js:63 · 8910 41#2 dropdown · A · 그 판 앱 자리 kind"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-content",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-content",
+    "note": "8910 CTGTB4 sec «content» · 블럭 41 · js/props/prop-cert.js"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "Samples"
+    },
+    "rid": "crt-samples",
+    "note": "#crt-samples · js/props/prop-cert.js:67 · 8910 41#3 checkRow · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "@lbl-count",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "crt-count-number",
+    "note": "#crt-count-number · js/props/prop-cert.js:66 · 8910 41#4 slotNumber · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-callouts",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-callouts",
+    "note": "8910 CTGTB4 sec «special:Callouts» · 블럭 41 · js/props/prop-cert.js"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "@lbl-callouts"
+    },
+    "end": "end-slot-fill-head",
+    "rid": "crt-callouts",
+    "note": "#crt-callouts · js/props/prop-cert.js:48 · 8910 41#5 secAdd · R"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Titlesize",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "crt-titlesize-number",
+    "note": "#crt-titlesize-number · js/props/prop-cert.js:95 · 8910 41#6 slotNumber · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Descsize",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "crt-descsize-number",
+    "note": "#crt-descsize-number · js/props/prop-cert.js:96 · 8910 41#7 slotNumber · A"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "@lbl-title",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "crt-title-color",
+    "note": "#crt-title-color · js/props/_panel-frame.js:~73 · 8910 41#8 colorRow · A"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "Desc",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "crt-desc-color",
+    "note": "#crt-desc-color · js/props/_section-spec.js:~134 · 8910 41#9 colorRow · A"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "@lbl-line",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "crt-line-color",
+    "note": "#crt-line-color · js/props/_section-spec.js:~99 · 8910 41#10 colorRow · A"
+   }
+  ],
+  "ids": "Component 절 · 블럭 41 · card · js/props/prop-cert.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · crt-mode · sec-documents · crt-grid-picker · crt-preset · sec-content · crt-samples · crt-count-number · sec-callouts · crt-callouts · crt-titlesize-number · crt-descsize-number · crt-title-color · crt-desc-color · crt-line-color"
+ },
+ "section-component-42@main": {
+  "id": "section-component-42@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-content",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-content",
+    "note": "8910 CTGTB4 sec «content» · 블럭 42 · js/props/prop-slide.js"
+   },
+   {
+    "mod": "mod-item-group",
+    "label": "none",
+    "state": 3,
+    "rid": "sld-cw",
+    "note": "#sld-cw · js/props/prop-slide.js:33 · 8910 42#0 itemGroup · N"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Ch",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "sld-ch",
+    "note": "#sld-ch · js/props/prop-slide.js:34 · 8910 42#1 slotNumber · A"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Add cell"
+    },
+    "end": "end-slot-fill-head",
+    "rid": "sld-add-cell",
+    "note": "#sld-add-cell · js/props/prop-slide.js:41 · 8910 42#2 secAdd · R"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Cell w",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "sld-cell-w-number",
+    "note": "#sld-cell-w-number · js/props/prop-slide.js:49 · 8910 42#3 slotNumber · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Cell h",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "sld-cell-h-number",
+    "note": "#sld-cell-h-number · js/props/prop-slide.js:50 · 8910 42#4 slotNumber · A"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "Cell bg"
+    },
+    "rid": "sld-cell-bg-on",
+    "note": "#sld-cell-bg-on · js/props/prop-slide.js:51 · 8910 42#5 checkRow · A"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Cell back"
+    },
+    "rid": "sld-cell-back",
+    "note": "#sld-cell-back · js/props/prop-slide.js:52 · 8910 42#6 action · A"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Cell fx shadow"
+    },
+    "rid": "sld-cell-fx-shadow",
+    "note": "#sld-cell-fx-shadow · js/props/prop-slide.js:56 · 8910 42#7 action · A"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "Cell shadow",
+    "rid": "sld-cell-shadow",
+    "note": "#sld-cell-shadow · js/props/prop-slide.js:56 · 8910 42#8 dropdown · A"
+   },
+   {
+    "mod": "mod-item-group",
+    "label": "none",
+    "state": 3,
+    "rid": "sld-thumb",
+    "note": "#sld-thumb · js/props/prop-slide.js:118 · 8910 42#9 itemGroup · N"
+   }
+  ],
+  "ids": "Component 절 · 블럭 42 · frame · js/props/prop-slide.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-content · sld-cw · sld-ch · sld-add-cell · sld-cell-w-number · sld-cell-h-number · sld-cell-bg-on · sld-cell-back · sld-cell-fx-shadow · sld-cell-shadow · sld-thumb"
+ },
+ "section-component-43@main": {
+  "id": "section-component-43@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-content",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-content",
+    "note": "8910 CTGTB4 sec «content» · 블럭 43 · js/props/prop-comparison.js"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Col add"
+    },
+    "end": "end-slot-fill-head",
+    "rid": "cmp-col-add",
+    "note": "#cmp-col-add · js/props/prop-comparison.js:209 · 8910 43#0 secAdd · R"
+   },
+   {
+    "mod": "mod-item-group",
+    "label": "none",
+    "state": 3,
+    "rid": "prop-cell-card",
+    "note": "#prop-cell-card · js/props/_section-spec.js:94 · 8910 43#1 itemGroup · N"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "@lbl-row-type",
+    "rid": "cmp-row-type",
+    "note": "#cmp-row-type · js/props/prop-comparison.js:48 · 8910 43#2 dropdown · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Row h",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "cmp-row-h",
+    "note": "#cmp-row-h · js/props/prop-comparison.js:51 · 8910 43#3 slotNumber · A"
+   },
+   {
+    "mod": "mod-item-group",
+    "label": "none",
+    "state": 1,
+    "rid": "cmp-row-del",
+    "note": "#cmp-row-del · js/props/prop-comparison.js:76 · 8910 43#4 itemRow · N"
+   },
+   {
+    "mol": "mol-img",
+    "label": "short",
+    "lab": "Row img",
+    "rid": "cmp-row-img",
+    "note": "#cmp-row-img · js/props/prop-comparison.js:63 · 8910 43#5 imgPickRow · A"
+   },
+   {
+    "mod": "mod-item-group",
+    "label": "none",
+    "state": 3,
+    "rid": "cmp-row-add",
+    "note": "#cmp-row-add · js/props/prop-comparison.js:102 · 8910 43#6 itemGroup · N"
+   },
+   {
+    "mol": "mol-img",
+    "label": "short",
+    "lab": "Img",
+    "rid": "cmp-img-pick-btn",
+    "note": "#cmp-img-pick-btn · js/props/prop-comparison.js:127 · 8910 43#7 imgPickRow · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Rfont size",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "cmp-rfont-size-number",
+    "note": "#cmp-rfont-size-number · js/props/prop-comparison.js:301 · 8910 43#8 slotNumber · A · 그 판 앱 자리 content(끝)"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "Row fit",
+    "rid": "cmp-row-fit",
+    "note": "#cmp-row-fit · js/props/prop-comparison.js:67 · 8910 43#25 dropdown · A"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "Img fit",
+    "rid": "cmp-img-fit-group",
+    "note": "#cmp-img-fit-group · js/props/prop-comparison.js:129 · 8910 43#26 dropdown · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Img scale",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "cmp-img-scale-num",
+    "note": "#cmp-img-scale-num · js/props/prop-comparison.js:133 · 8910 43#27 slotNumber · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-column-colors",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-column-colors",
+    "note": "8910 CTGTB4 sec «special:Column Colors» · 블럭 43 · js/props/prop-comparison.js"
+   },
+   {
+    "mod": "mod-item-group",
+    "label": "none",
+    "state": 3,
+    "rid": "cmp-c0",
+    "note": "#cmp-c0 · js/props/prop-comparison.js:? · 8910 43#9 itemGroup · N"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "C0",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "cmp-c0-2",
+    "note": "#cmp-c0 · js/props/prop-comparison.js:? · 8910 43#10 colorRow · A"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Hd color clear"
+    },
+    "end": "end-slot-reset",
+    "rid": "cmp-hd-color-clear",
+    "note": "#cmp-hd-color-clear · js/props/prop-comparison.js:109 · 8910 43#11 rowReset · R"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "C0",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "cmp-c0-3",
+    "note": "#cmp-c0 · js/props/prop-comparison.js:? · 8910 43#29 colorRow · A"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "C0",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "cmp-c0-4",
+    "note": "#cmp-c0 · js/props/prop-comparison.js:? · 8910 43#30 colorRow · A"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "C0",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "cmp-c0-5",
+    "note": "#cmp-c0 · js/props/prop-comparison.js:? · 8910 43#31 colorRow · A"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "C1",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "cmp-c1",
+    "note": "#cmp-c1 · js/props/prop-comparison.js:? · 8910 43#32 colorRow · A"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "C1",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "cmp-c1-2",
+    "note": "#cmp-c1 · js/props/prop-comparison.js:? · 8910 43#33 colorRow · A"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "C1",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "cmp-c1-3",
+    "note": "#cmp-c1 · js/props/prop-comparison.js:? · 8910 43#34 colorRow · A"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "C1",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "cmp-c1-4",
+    "note": "#cmp-c1 · js/props/prop-comparison.js:? · 8910 43#35 colorRow · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-cell",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-cell",
+    "note": "8910 CTGTB4 sec «special:Cell» · 블럭 43 · js/props/prop-comparison.js"
+   },
+   {
+    "mol": "mol-img",
+    "label": "short",
+    "lab": "Cell section",
+    "rid": "cmp-cell-section",
+    "note": "#cmp-cell-section · js/props/prop-comparison.js:164 · 8910 43#12 imgPickRow · A · 그 판 앱 자리 special:Featured"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Cell cap"
+    },
+    "rid": "cmp-cell-cap",
+    "note": "#cmp-cell-cap · js/props/prop-comparison.js:168 · 8910 43#28 action · A · 그 판 앱 자리 special:Featured"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-featured",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-featured",
+    "note": "8910 CTGTB4 sec «special:Featured» · 블럭 43 · js/props/prop-comparison.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "Feat",
+    "rid": "cmp-feat-group",
+    "note": "#cmp-feat-group · js/props/prop-comparison.js:229 · 8910 43#13 dropdown · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Scale",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "cmp-scale-num",
+    "note": "#cmp-scale-num · js/props/prop-comparison.js:230 · 8910 43#14 slotNumber · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-line",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-line",
+    "note": "8910 CTGTB4 sec «line» · 블럭 43 · js/props/prop-comparison.js"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "Host"
+    },
+    "rid": "line-host",
+    "note": "#line-host · js/props/prop-comparison.js:55 · 8910 43#24 readout · A"
+   }
+  ],
+  "ids": "Component 절 · 블럭 43 · card · js/props/prop-comparison.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-content · cmp-col-add · prop-cell-card · cmp-row-type · cmp-row-h · cmp-row-del · cmp-row-img · cmp-row-add · cmp-img-pick-btn · cmp-rfont-size-number · cmp-row-fit · cmp-img-fit-group · cmp-img-scale-num · sec-column-colors · cmp-c0 · cmp-c0-2 · cmp-hd-color-clear · cmp-c0-3 · cmp-c0-4 · cmp-c0-5 · cmp-c1 · cmp-c1-2 · cmp-c1-3 · cmp-c1-4 · sec-cell · cmp-cell-section · cmp-cell-cap · sec-featured · cmp-feat-group · cmp-scale-num · sec-line · line-host"
+ },
+ "section-component-44@main": {
+  "id": "section-component-44@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-content",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-content",
+    "note": "8910 CTGTB4 sec «content» · 블럭 44 · js/props/prop-laurel.js"
+   },
+   {
+    "mod": "mod-item-group",
+    "label": "none",
+    "state": 3,
+    "rid": "prop-cell-card",
+    "note": "#prop-cell-card · js/props/prop-laurel.js:99 · 8910 44#1 itemGroup · N"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "@lbl-cell-gap",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "lrl-cell-gap-num",
+    "note": "#lrl-cell-gap-num · js/props/prop-laurel.js:? · 8910 44#2 slotNumber · A · 그 판 앱 자리 content(카드 몸)"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Cell height",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "lrl-cell-height-num",
+    "note": "#lrl-cell-height-num · js/props/prop-laurel.js:? · 8910 44#3 slotNumber · A · 그 판 앱 자리 content(카드 몸)"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "@lbl-cell-fill",
+    "rid": "lrl-cell-fill",
+    "note": "#lrl-cell-fill · js/props/prop-laurel.js:51 · 8910 44#4 dropdown · A · 그 판 앱 자리 content(카드 몸)"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "Cell leaf",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "lrl-cell-leaf",
+    "note": "#lrl-cell-leaf · js/props/prop-laurel.js:324 · 8910 44#5 colorRow · A · 그 판 앱 자리 content(카드 몸)"
+   }
+  ],
+  "ids": "Component 절 · 블럭 44 · shape · js/props/prop-laurel.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-content · prop-cell-card · lrl-cell-gap-num · lrl-cell-height-num · lrl-cell-fill · lrl-cell-leaf"
+ },
+ "section-component-45@main": {
+  "id": "section-component-45@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-tail",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-tail",
+    "note": "8910 CTGTB4 sec «special:Tail» · 블럭 45 · js/props/prop-bridge.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "@lbl-shape",
+    "rid": "brg-shape",
+    "note": "#brg-shape · js/props/prop-bridge.js:50 · 8910 45#0 dropdown · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "W",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "brg-w-number",
+    "note": "#brg-w-number · js/props/prop-bridge.js:65 · 8910 45#1 slotNumber · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "D",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "brg-d-number",
+    "note": "#brg-d-number · js/props/prop-bridge.js:66 · 8910 45#2 slotNumber · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "A",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "brg-a-number",
+    "note": "#brg-a-number · js/props/prop-bridge.js:67 · 8910 45#3 slotNumber · A"
+   }
+  ],
+  "ids": "Component 절 · 블럭 45 · shape · js/props/prop-bridge.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-tail · brg-shape · brg-w-number · brg-d-number · brg-a-number"
+ },
+ "section-component-46@main": {
+  "id": "section-component-46@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-type",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-type",
+    "note": "8910 CTGTB4 sec «kind» · 블럭 46 · js/props/prop-radial.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "@lbl-shape",
+    "rid": "rdl-shape",
+    "note": "#rdl-shape · js/props/prop-radial.js:185 · 8910 46#1 kindRow · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-radial",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-radial",
+    "note": "8910 CTGTB4 sec «special:Radial» · 블럭 46 · js/props/prop-radial.js"
+   },
+   {
+    "mol": "mol-count",
+    "label": "short",
+    "lab": "Count minus",
+    "rid": "rdl-count-minus",
+    "note": "#rdl-count-minus · js/props/prop-radial.js:189 · 8910 46#2 stepper · A · 그 판 앱 자리 kind"
+   },
+   {
+    "mol": "mol-seg2",
+    "label": "short",
+    "lab": "Marker",
+    "rid": "rdl-marker",
+    "note": "#rdl-marker · js/props/prop-radial.js:194 · 8910 46#3 segRow · A · 그 판 앱 자리 kind"
+   },
+   {
+    "mol": "mol-seg2",
+    "label": "short",
+    "lab": "Cellshape",
+    "rid": "rdl-cellshape",
+    "note": "#rdl-cellshape · js/props/prop-radial.js:195 · 8910 46#4 segRow · A · 그 판 앱 자리 kind"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Reset all"
+    },
+    "rid": "rdl-reset-all",
+    "note": "#rdl-reset-all · js/props/prop-radial.js:193 · 8910 46#5 action · A · 그 판 앱 자리 kind"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-content",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-content",
+    "note": "8910 CTGTB4 sec «content» · 블럭 46 · js/props/prop-radial.js"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "Item which"
+    },
+    "rid": "rdl-item-which",
+    "note": "#rdl-item-which · js/props/prop-radial.js:198 · 8910 46#6 readout · A"
+   },
+   {
+    "mol": "mol-text",
+    "label": "top",
+    "lab": "@lbl-item",
+    "rid": "rdl-item-label",
+    "note": "#rdl-item-label · js/props/prop-radial.js:203 · 8910 46#7 textField · A"
+   },
+   {
+    "mol": "mol-text",
+    "label": "top",
+    "lab": "Item deg",
+    "rid": "rdl-item-deg",
+    "note": "#rdl-item-deg · js/props/prop-radial.js:207 · 8910 46#8 textField · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Item dx",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "rdl-item-dx",
+    "note": "#rdl-item-dx · js/props/prop-radial.js:211 · 8910 46#9 slotNumber · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Item dy",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "rdl-item-dy",
+    "note": "#rdl-item-dy · js/props/prop-radial.js:212 · 8910 46#10 slotNumber · A"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Item reset"
+    },
+    "rid": "rdl-item-reset",
+    "note": "#rdl-item-reset · js/props/prop-radial.js:214 · 8910 46#11 action · A"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "Item samples"
+    },
+    "rid": "rdl-item-samples",
+    "note": "#rdl-item-samples · js/props/prop-radial.js:216 · 8910 46#12 exception · K · keepOld(옛 몸 그대로)"
+   },
+   {
+    "mol": "mol-text",
+    "label": "top",
+    "lab": "Item svg",
+    "rid": "rdl-item-svg",
+    "note": "#rdl-item-svg · js/props/prop-radial.js:218 · 8910 46#13 textField · A"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Item svg apply"
+    },
+    "end": "end-slot-fill-head",
+    "rid": "rdl-item-svg-apply",
+    "note": "#rdl-item-svg-apply · js/props/prop-radial.js:220 · 8910 46#14 secAdd · R"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "Item svg msg"
+    },
+    "rid": "rdl-item-svg-msg",
+    "note": "#rdl-item-svg-msg · js/props/prop-radial.js:221 · 8910 46#15 readout · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-center",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-center",
+    "note": "8910 CTGTB4 sec «special:Center» · 블럭 46 · js/props/prop-radial.js"
+   },
+   {
+    "mol": "mol-seg2",
+    "label": "short",
+    "lab": "Center none",
+    "rid": "rdl-center-none",
+    "note": "#rdl-center-{none · js/props/prop-radial.js:281 · 8910 46#25 segRow · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "@lbl-center",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "rdl-center-number",
+    "note": "#rdl-center-number · js/props/prop-radial.js:456 · 8910 46#26 slotNumber · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Centerdx",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "rdl-centerdx-number",
+    "note": "#rdl-centerdx-number · js/props/prop-radial.js:457 · 8910 46#27 slotNumber · A"
+   },
+   {
+    "mol": "mol-seg2",
+    "label": "short",
+    "lab": "Centerclip circle",
+    "rid": "rdl-centerclip-circle",
+    "note": "#rdl-centerclip-{circle · js/props/prop-radial.js:? · 8910 46#28 segRow · A"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "Center samples"
+    },
+    "rid": "rdl-center-samples",
+    "note": "#rdl-center-samples · js/props/prop-radial.js:281 · 8910 46#29 exception · K · keepOld(옛 몸 그대로)"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-label",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-label",
+    "note": "8910 CTGTB4 sec «special:Label» · 블럭 46 · js/props/prop-radial.js"
+   },
+   {
+    "mol": "mol-seg2",
+    "label": "short",
+    "lab": "Label outside",
+    "rid": "rdl-label-outside",
+    "note": "#rdl-label-{outside · js/props/_section-spec.js:~156 · 8910 46#30 segRow · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Labelgap",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "rdl-labelgap-number",
+    "note": "#rdl-labelgap-number · js/props/prop-radial.js:287 · 8910 46#31 slotNumber · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Labelwidth",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "rdl-labelwidth-number",
+    "note": "#rdl-labelwidth-number · js/props/prop-radial.js:288 · 8910 46#32 slotNumber · A"
+   }
+  ],
+  "ids": "Component 절 · 블럭 46 · shape · js/props/prop-radial.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · rdl-shape · sec-radial · rdl-count-minus · rdl-marker · rdl-cellshape · rdl-reset-all · sec-content · rdl-item-which · rdl-item-label · rdl-item-deg · rdl-item-dx · rdl-item-dy · rdl-item-reset · rdl-item-samples · rdl-item-svg · rdl-item-svg-apply · rdl-item-svg-msg · sec-center · rdl-center-none · rdl-center-number · rdl-centerdx-number · rdl-centerclip-circle · rdl-center-samples · sec-label · rdl-label-outside · rdl-labelgap-number · rdl-labelwidth-number"
+ },
+ "section-component-47@main": {
+  "id": "section-component-47@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-type",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-type",
+    "note": "8910 CTGTB4 sec «kind» · 블럭 47 · js/props/prop-banner02.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "@lbl-variant",
+    "rid": "bn2-variant",
+    "note": "#bn2-variant · js/props/prop-banner02.js:213 · 8910 47#0 kindRow · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-content",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-content",
+    "note": "8910 CTGTB4 sec «content» · 블럭 47 · js/props/prop-banner02.js"
+   },
+   {
+    "mol": "mol-seg2",
+    "label": "short",
+    "lab": "Line chips",
+    "rid": "bn2-line-chips",
+    "note": "#bn2-line-chips · js/props/prop-banner02.js:178 · 8910 47#1 segRow · A"
+   },
+   {
+    "mod": "mod-item-group",
+    "label": "none",
+    "state": 3,
+    "rid": "bn2-line-head",
+    "note": "#bn2-line-head · js/props/prop-banner02.js:449 · 8910 47#2 itemGroup · N"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Line add"
+    },
+    "end": "end-slot-fill-head",
+    "rid": "bn2-line-add",
+    "note": "#bn2-line-add · js/props/prop-banner02.js:196 · 8910 47#3 secAdd · R"
+   },
+   {
+    "mol": "mol-img",
+    "label": "short",
+    "lab": "Img upload",
+    "rid": "bn2-img-upload",
+    "note": "#bn2-img-upload · js/props/prop-banner02.js:216 · 8910 47#4 imgPickRow · A"
+   },
+   {
+    "mol": "mol-seg2",
+    "label": "short",
+    "lab": "@lbl-fit",
+    "rid": "bn2-fit-group",
+    "note": "#bn2-fit-group · js/props/prop-banner02.js:219 · 8910 47#14 segRow · A"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "@lbl-line",
+    "rid": "data-line-kind",
+    "note": "#data-line-kind · js/props/prop-banner02.js:144 · 8910 47#15 dropdown · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Line gap",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "data-line-gap",
+    "note": "#data-line-gap · js/props/prop-banner02.js:157 · 8910 47#16 slotNumber · A"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "@lbl-line",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "bn2-line",
+    "note": "#bn2-line · js/props/prop-banner02.js:178 · 8910 47#17 colorRow · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-banner",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-banner",
+    "note": "8910 CTGTB4 sec «special:Banner» · 블럭 47 · js/props/prop-banner02.js"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Swap"
+    },
+    "rid": "bn2-swap",
+    "note": "#bn2-swap · js/props/prop-banner02.js:251 · 8910 47#5 action · A · 그 판 앱 자리 content"
+   }
+  ],
+  "ids": "Component 절 · 블럭 47 · frame · js/props/prop-banner02.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · bn2-variant · sec-content · bn2-line-chips · bn2-line-head · bn2-line-add · bn2-img-upload · bn2-fit-group · data-line-kind · data-line-gap · bn2-line · sec-banner · bn2-swap"
+ },
+ "section-component-48@main": {
+  "id": "section-component-48@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-banner",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-banner",
+    "note": "8910 CTGTB4 sec «special:Banner» · 블럭 48 · js/props/prop-frame.js"
+   },
+   {
+    "mol": "mol-seg2",
+    "label": "short",
+    "lab": "Layout mode",
+    "rid": "ss-layout-mode",
+    "note": "#ss-layout-mode · js/props/prop-frame.js:660 · 8910 48#0 segRow · A · 그 판 앱 자리 kind"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Banner swap"
+    },
+    "rid": "ss-banner-swap-btn",
+    "note": "#ss-banner-swap-btn · js/props/prop-frame.js:671 · 8910 48#2 action · A · 그 판 앱 자리 kind"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Banner inner x",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "ss-banner-inner-x-slider",
+    "note": "#ss-banner-inner-x-slider · js/props/prop-frame.js:719 · 8910 48#3 slotNumber · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-type",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-type",
+    "note": "8910 CTGTB4 sec «kind» · 블럭 48 · js/props/prop-frame.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "Banner preset",
+    "rid": "ss-banner-preset",
+    "note": "#ss-banner-preset · js/props/prop-frame.js:668 · 8910 48#1 kindRow · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-fill",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-fill",
+    "note": "8910 CTGTB4 sec «special:Fill» · 블럭 48 · js/props/prop-frame.js"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Bgopa",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "ss-bgopa-num",
+    "note": "#ss-bgopa-num · js/props/prop-frame.js:616 · 8910 48#4 slotNumber · A · 그 판 앱 자리 special:Background"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "Bg size",
+    "rid": "ss-bg-size",
+    "note": "#ss-bg-size · js/props/prop-frame.js:625 · 8910 48#5 dropdown · A · 그 판 앱 자리 special:Background"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Bg pos"
+    },
+    "rid": "ss-bg-pos-btn",
+    "note": "#ss-bg-pos-btn · js/props/prop-frame.js:632 · 8910 48#6 action · A · 그 판 앱 자리 special:Background"
+   }
+  ],
+  "ids": "Component 절 · 블럭 48 · frame · js/props/prop-frame.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-banner · ss-layout-mode · ss-banner-swap-btn · ss-banner-inner-x-slider · sec-type · ss-banner-preset · sec-fill · ss-bgopa-num · ss-bg-size · ss-bg-pos-btn"
+ },
+ "section-component-50@main": {
+  "id": "section-component-50@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-content",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-content",
+    "note": "8910 CTGTB4 sec «content» · 블럭 50 · js/props/prop-innercard.js"
+   },
+   {
+    "mol": "mol-text",
+    "label": "top",
+    "lab": "@lbl-line",
+    "rid": "icd-line-input",
+    "note": "#icd-line-input · js/props/prop-innercard.js:46 · 8910 50#0 textField · A"
+   }
+  ],
+  "ids": "Component 절 · 블럭 50 · card · js/props/prop-innercard.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-content · icd-line-input"
+ },
+ "section-component-55@main": {
+  "id": "section-component-55@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "Content › Nested Lines",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-content-nested-lines",
+    "note": "8910 CTGTB4 sec «Content › Nested Lines» · 블럭 55 · js/props/prop-grid.js"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "Nest hint"
+    },
+    "rid": "grd-nest-hint",
+    "note": "#grd-nest-hint · js/props/prop-grid.js:1664 · 8910 55#1 readout · A · 그 판 앱 자리 content"
+   },
+   {
+    "kind": "sec",
+    "title": "Content › Columns",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-content-columns",
+    "note": "8910 CTGTB4 sec «Content › Columns» · 블럭 55 · js/props/prop-grid.js"
+   },
+   {
+    "mol": "mol-seg3",
+    "label": "short",
+    "lab": "Nest valign",
+    "rid": "grd-nest-valign-group",
+    "note": "#grd-nest-valign-group · js/props/prop-grid.js:1646 · 8910 55#2 alignBtn · A · 그 판 앱 자리 content"
+   },
+   {
+    "kind": "sec",
+    "title": "Content › Lines",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-content-lines",
+    "note": "8910 CTGTB4 sec «Content › Lines» · 블럭 55 · js/props/prop-grid.js"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Line add"
+    },
+    "end": "end-slot-fill-head",
+    "rid": "grd-line-add-kind",
+    "note": "#grd-line-add-kind · js/props/prop-grid.js:1490 · 8910 55#3 secAdd · R · 그 판 앱 자리 content"
+   },
+   {
+    "mod": "mod-item-group",
+    "label": "none",
+    "state": 1,
+    "rid": "grd-line-dup-btn",
+    "note": "#grd-line-dup-btn · js/props/prop-grid.js:1676 · 8910 55#5 itemRow · N · 그 판 앱 자리 content"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Cell add icon"
+    },
+    "end": "end-slot-fill-head",
+    "rid": "grd-cell-add-icon-btn",
+    "note": "#grd-cell-add-icon-btn · js/props/prop-grid.js:1700 · 8910 55#6 secAdd · R · 그 판 앱 자리 content"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "Line summary"
+    },
+    "rid": "grd-line-summary",
+    "note": "#grd-line-summary · js/props/prop-grid.js:1738 · 8910 55#7 readout · A · 그 판 앱 자리 content"
+   },
+   {
+    "kind": "sec",
+    "title": "Content › Selected Line",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-content-selected-line",
+    "note": "8910 CTGTB4 sec «Content › Selected Line» · 블럭 55 · js/props/prop-grid.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "@lbl-line",
+    "rid": "grd-line-kind",
+    "note": "#grd-line-kind · js/props/prop-grid.js:1531 · 8910 55#4 dropdown · A · 그 판 앱 자리 content"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Line gap h",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "grd-line-gap-h",
+    "note": "#grd-line-gap-h · js/props/prop-grid.js:3922 · 8910 55#8 slotNumber · A · 그 판 앱 자리 content"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "Line align",
+    "rid": "grd-line-align",
+    "note": "#grd-line-align · js/props/prop-grid.js:3939 · 8910 55#12 dropdown · A · 그 판 앱 자리 content"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Line reset"
+    },
+    "rid": "grd-line-reset",
+    "note": "#grd-line-reset · js/props/prop-grid.js:3956 · 8910 55#15 action · A · 그 판 앱 자리 content"
+   },
+   {
+    "kind": "sec",
+    "title": "Content › Divider",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-content-divider",
+    "note": "8910 CTGTB4 sec «Content › Divider» · 블럭 55 · js/props/prop-grid.js"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Divider h",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "grd-divider-h",
+    "note": "#grd-divider-h · js/props/prop-grid.js:3926 · 8910 55#9 slotNumber · A · 그 판 앱 자리 content"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Divider w",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "grd-divider-w-slider",
+    "note": "#grd-divider-w-slider · js/props/prop-grid.js:3930 · 8910 55#10 slotNumber · A · 그 판 앱 자리 content"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "@lbl-divider",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "grd-divider-color",
+    "note": "#grd-divider-{color · js/props/prop-grid.js:3926 · 8910 55#11 colorRow · A · 그 판 앱 자리 content"
+   },
+   {
+    "kind": "sec",
+    "title": "Content › Pill",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-content-pill",
+    "note": "8910 CTGTB4 sec «Content › Pill» · 블럭 55 · js/props/prop-grid.js"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "@lbl-badge",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "grd-badge-color",
+    "note": "#grd-badge-{color · js/props/prop-grid.js:3946 · 8910 55#13 colorRow · A · 그 판 앱 자리 content"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Badge radius",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "grd-badge-radius-slider",
+    "note": "#grd-badge-radius-slider · js/props/prop-grid.js:3946 · 8910 55#14 slotNumber · A · 그 판 앱 자리 content"
+   },
+   {
+    "kind": "sec",
+    "title": "Content › Image",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-content-image",
+    "note": "8910 CTGTB4 sec «Content › Image» · 블럭 55 · js/props/prop-grid.js"
+   },
+   {
+    "mol": "mol-img",
+    "label": "short",
+    "lab": "Img",
+    "rid": "grd-img-pick-btn",
+    "note": "#grd-img-pick-btn · js/props/prop-grid.js:1969 · 8910 55#16 imgPickRow · A · 그 판 앱 자리 content"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Img width pct",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "grd-img-width-pct",
+    "note": "#grd-img-width-pct · js/props/prop-grid.js:1973 · 8910 55#17 slotNumber · A · 그 판 앱 자리 content"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Img height",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "grd-img-height",
+    "note": "#grd-img-height · js/props/prop-grid.js:1977 · 8910 55#18 slotNumber · A · 그 판 앱 자리 content"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Img radius",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "grd-img-radius",
+    "note": "#grd-img-radius · js/props/prop-grid.js:1988 · 8910 55#19 slotNumber · A · 그 판 앱 자리 content"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-grid",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-grid",
+    "note": "8910 CTGTB4 sec «Grid» · 블럭 55 · js/props/prop-grid.js"
+   },
+   {
+    "mol": "mol-text",
+    "label": "top",
+    "lab": "Col ratio",
+    "rid": "grd-col-ratio",
+    "note": "#grd-col-ratio · js/props/prop-grid.js:2807 · 8910 55#20 textField · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Flatten cols"
+    },
+    "end": "end-slot-fill-head",
+    "rid": "grd-flatten-cols",
+    "note": "#grd-flatten-cols · js/props/prop-grid.js:2825 · 8910 55#21 secAdd · R · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Kid add"
+    },
+    "end": "end-slot-fill-head",
+    "rid": "grd-kid-add-kind",
+    "note": "#grd-kid-add-kind · js/props/prop-grid.js:2928 · 8910 55#35 secAdd · R · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "kind": "sec",
+    "title": "Outer stroke",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-outer-stroke",
+    "note": "8910 CTGTB4 sec «Outer stroke» · 블럭 55 · js/props/prop-grid.js"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Outline"
+    },
+    "end": "end-slot-fill-head",
+    "rid": "grd-outline-on",
+    "note": "#grd-outline-on · js/props/prop-grid.js:3024 · 8910 55#22 secAdd · R · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-edge",
+    "label": "short",
+    "lab": "Outline",
+    "rid": "grd-outline-group",
+    "note": "#grd-outline-group · js/props/prop-grid.js:3026 · 8910 55#23 edgeSelect · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mod": "mod-stroke-sides",
+    "label": "none",
+    "rid": "grd-outline-stroke",
+    "note": "#grd-outline-stroke · js/props/prop-grid.js:3028 · 8910 55#24 stdStroke · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "kind": "sec",
+    "title": "Cell lines",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-cell-lines",
+    "note": "8910 CTGTB4 sec «Cell lines» · 블럭 55 · js/props/prop-grid.js"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Rule"
+    },
+    "end": "end-slot-fill-head",
+    "rid": "grd-rule-on",
+    "note": "#grd-rule-on · js/props/prop-grid.js:3244 · 8910 55#25 secAdd · R · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "Colrule all"
+    },
+    "rid": "grd-colrule-all",
+    "note": "#grd-colrule-all · js/props/prop-grid.js:? · 8910 55#26 checkRow · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "Rowrule all"
+    },
+    "rid": "grd-rowrule-all",
+    "note": "#grd-rowrule-all · js/props/prop-grid.js:? · 8910 55#27 checkRow · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Colrule w",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "grd-colrule-w",
+    "note": "#grd-colrule-w · js/props/prop-grid.js:? · 8910 55#28 slotNumber · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Rowrule w",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "grd-rowrule-w",
+    "note": "#grd-rowrule-w · js/props/prop-grid.js:? · 8910 55#29 slotNumber · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Colrule inset",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "grd-colrule-inset",
+    "note": "#grd-colrule-inset · js/props/prop-grid.js:? · 8910 55#30 slotNumber · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Rowrule inset",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "grd-rowrule-inset",
+    "note": "#grd-rowrule-inset · js/props/prop-grid.js:? · 8910 55#31 slotNumber · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-seg2",
+    "label": "short",
+    "lab": "Col",
+    "rid": "grd-col",
+    "note": "#grd-{col · js/props/prop-grid.js:1490 · 8910 55#32 segRow · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "Colrule",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "grd-colrule-color",
+    "note": "#grd-colrule-{color · js/props/prop-grid.js:? · 8910 55#33 colorRow · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "Rowrule",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "grd-rowrule-color",
+    "note": "#grd-rowrule-{color · js/props/prop-grid.js:? · 8910 55#34 colorRow · A · 그 판 앱 자리 special:Grid"
+   }
+  ],
+  "ids": "Component 절 · 블럭 55 · chart · js/props/prop-grid.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-content-nested-lines · grd-nest-hint · sec-content-columns · grd-nest-valign-group · sec-content-lines · grd-line-add-kind · grd-line-dup-btn · grd-cell-add-icon-btn · grd-line-summary · sec-content-selected-line · grd-line-kind · grd-line-gap-h · grd-line-align · grd-line-reset · sec-content-divider · grd-divider-h · grd-divider-w-slider · grd-divider-color · sec-content-pill · grd-badge-color · grd-badge-radius-slider · sec-content-image · grd-img-pick-btn · grd-img-width-pct · grd-img-height · grd-img-radius · sec-grid · grd-col-ratio · grd-flatten-cols · grd-kid-add-kind · sec-outer-stroke · grd-outline-on · grd-outline-group · grd-outline-stroke · sec-cell-lines · grd-rule-on · grd-colrule-all · grd-rowrule-all · grd-colrule-w · grd-rowrule-w · grd-colrule-inset · grd-rowrule-inset · grd-col · grd-colrule-color · grd-rowrule-color"
+ },
+ "section-component-57@main": {
+  "id": "section-component-57@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-type",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-type",
+    "note": "8910 CTGTB4 sec «kind» · 블럭 57 · js/props/prop-mockup.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "Device",
+    "rid": "mkp-device-select",
+    "note": "#mkp-device-select · js/props/prop-mockup.js:39 · 8910 57#0 kindRow · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-content",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-content",
+    "note": "8910 CTGTB4 sec «content» · 블럭 57 · js/props/prop-mockup.js"
+   },
+   {
+    "mol": "mol-text",
+    "label": "top",
+    "lab": "Sec id",
+    "rid": "mkp-sec-id-input",
+    "note": "#mkp-sec-id-input · js/props/prop-mockup.js:53 · 8910 57#1 textField · A"
+   },
+   {
+    "mol": "mol-img",
+    "label": "short",
+    "lab": "Capture",
+    "rid": "mkp-capture-btn",
+    "note": "#mkp-capture-btn · js/props/prop-mockup.js:54 · 8910 57#2 imgPickRow · A"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Toggle sec"
+    },
+    "rid": "mkp-toggle-sec-btn",
+    "note": "#mkp-toggle-sec-btn · js/props/prop-mockup.js:59 · 8910 57#3 action · A"
+   }
+  ],
+  "ids": "Component 절 · 블럭 57 · asset · js/props/prop-mockup.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · mkp-device-select · sec-content · mkp-sec-id-input · mkp-capture-btn · mkp-toggle-sec-btn"
+ },
+ "section-component-67@main": {
+  "id": "section-component-67@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-type",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-type",
+    "note": "8910 CTGTB4 sec «kind» · 블럭 67 · js/props/prop-gradient.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "@lbl-style",
+    "rid": "grad-style",
+    "note": "#grad-style · js/props/prop-gradient.js:75 · 8910 67#0 kindRow · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-gradient",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-gradient",
+    "note": "8910 CTGTB4 sec «special:Gradient» · 블럭 67 · js/props/prop-gradient.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "@lbl-direction",
+    "rid": "grad-direction",
+    "note": "#grad-direction · js/props/prop-gradient.js:82 · 8910 67#1 dropdown · A · 그 판 앱 자리 kind"
+   }
+  ],
+  "ids": "Component 절 · 블럭 67 · asset · js/props/prop-gradient.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · grad-style · sec-gradient · grad-direction"
+ },
+ "section-component-68@main": {
+  "id": "section-component-68@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-type",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-type",
+    "note": "8910 CTGTB4 sec «kind» · 블럭 68 · js/props/prop-zoom.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "@lbl-shape",
+    "rid": "zm-shape",
+    "note": "#zm-shape · js/props/prop-zoom.js:122 · 8910 68#0 kindRow · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-content",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-content",
+    "note": "8910 CTGTB4 sec «content» · 블럭 68 · js/props/prop-zoom.js"
+   },
+   {
+    "mol": "mol-img",
+    "label": "short",
+    "lab": "Img",
+    "rid": "zm-img-btn",
+    "note": "#zm-img-btn · js/props/prop-zoom.js:134 · 8910 68#1 imgPickRow · A"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "Img drop"
+    },
+    "rid": "zm-img-drop",
+    "note": "#zm-img-drop · js/props/prop-zoom.js:125 · 8910 68#2 exception · K · keepOld(옛 몸 그대로)"
+   },
+   {
+    "kind": "sec",
+    "title": "Zoom",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-zoom",
+    "note": "8910 CTGTB4 sec «special:Zoom» · 블럭 68 · js/props/prop-zoom.js"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Ab reset"
+    },
+    "end": "end-slot-reset",
+    "rid": "zm-ab-reset",
+    "note": "#zm-ab-reset · js/props/prop-zoom.js:252 · 8910 68#3 rowReset · R · 그 판 앱 자리 special:Handles"
+   }
+  ],
+  "ids": "Component 절 · 블럭 68 · frame · js/props/prop-zoom.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · zm-shape · sec-content · zm-img-btn · zm-img-drop · sec-zoom · zm-ab-reset"
+ },
+ "section-component-annotation@main": {
+  "id": "section-component-annotation@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-type",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-type",
+    "note": "8910 CTGTB4 sec «kind» · 블럭 annotation · js/props/prop-annotation.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "Annot preset",
+    "rid": "annot-preset-select",
+    "note": "#annot-preset-select · js/props/prop-annotation.js:375 · 8910 annotation#0 kindRow · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-content",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-content",
+    "note": "8910 CTGTB4 sec «content» · 블럭 annotation · js/props/prop-annotation.js"
+   },
+   {
+    "mol": "mol-seg2",
+    "label": "short",
+    "lab": "Annot label mode",
+    "rid": "annot-label-mode-group",
+    "note": "#annot-label-mode-group · js/props/prop-annotation.js:383 · 8910 annotation#1 segRow · A"
+   },
+   {
+    "mol": "mol-img",
+    "label": "short",
+    "lab": "Annot label img upload",
+    "rid": "annot-label-img-upload",
+    "note": "#annot-label-img-upload · js/props/prop-annotation.js:394 · 8910 annotation#2 imgPickRow · A"
+   },
+   {
+    "kind": "sec",
+    "title": "Label Stroke",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-label-stroke",
+    "note": "8910 CTGTB4 sec «special:Label Stroke» · 블럭 annotation · js/props/prop-annotation.js"
+   },
+   {
+    "mod": "mod-stroke-sides",
+    "label": "none",
+    "rid": "annot-lb-on",
+    "note": "#annot-lb-on · js/props/prop-annotation.js:? · 8910 annotation#3 stdStroke · A · 그 판 앱 자리 special:Label Border"
+   },
+   {
+    "mod": "mod-stroke-sides",
+    "label": "none",
+    "rid": "row-4",
+    "note": "#(id 없음) · js/props/prop-annotation.js:? · 8910 annotation#4 stdStroke · A · 그 판 앱 자리 special:Label Border"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-endpoints",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-endpoints",
+    "note": "8910 CTGTB4 sec «special:Endpoints» · 블럭 annotation · js/props/prop-annotation.js"
+   },
+   {
+    "mol": "mol-ipick",
+    "label": "short",
+    "lab": "Annot shape",
+    "rid": "annot-shape-group",
+    "note": "#annot-shape-group · js/props/prop-annotation.js:483 · 8910 annotation#5 iconGroup · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Annot anchor size",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "annot-anchor-size-num",
+    "note": "#annot-anchor-size-num · js/props/prop-annotation.js:487 · 8910 annotation#6 slotNumber · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Annot anchor rot",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "annot-anchor-rot-num",
+    "note": "#annot-anchor-rot-num · js/props/prop-annotation.js:489 · 8910 annotation#7 slotNumber · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-label-offset",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-label-offset",
+    "note": "8910 CTGTB4 sec «special:Label Offset» · 블럭 annotation · js/props/prop-annotation.js"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Annot label dx",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "annot-label-dx",
+    "note": "#annot-label-dx · js/props/prop-annotation.js:494 · 8910 annotation#8 slotNumber · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Annot label dy",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "annot-label-dy",
+    "note": "#annot-label-dy · js/props/prop-annotation.js:495 · 8910 annotation#9 slotNumber · A"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Annot label reset"
+    },
+    "rid": "annot-label-reset",
+    "note": "#annot-label-reset · js/props/prop-annotation.js:496 · 8910 annotation#10 action · A"
+   }
+  ],
+  "ids": "Component 절 · 블럭 annotation · sticker · js/props/prop-annotation.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · annot-preset-select · sec-content · annot-label-mode-group · annot-label-img-upload · sec-label-stroke · annot-lb-on · row-4 · sec-endpoints · annot-shape-group · annot-anchor-size-num · annot-anchor-rot-num · sec-label-offset · annot-label-dx · annot-label-dy · annot-label-reset"
+ },
+ "section-component-ng@main": {
+  "id": "section-component-ng@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-grid",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-grid",
+    "note": "8910 CTGTB4 sec «special:Grid» · 블럭 ng · js/props/prop-frame.js"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Grid bbg"
+    },
+    "rid": "ss-grid-bbg-toggle",
+    "note": "#ss-grid-bbg-toggle · js/props/prop-frame.js:454 · 8910 ng#0 action · A"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Grid bbg off"
+    },
+    "rid": "ss-grid-bbg-off",
+    "note": "#ss-grid-bbg-off · js/props/prop-frame.js:446 · 8910 ng#1 action · A"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Grid merge"
+    },
+    "rid": "ss-grid-merge-range",
+    "note": "#ss-grid-merge-range · js/props/prop-frame.js:455 · 8910 ng#2 action · A"
+   },
+   {
+    "mol": "mol-text",
+    "label": "top",
+    "lab": "Grid ratio",
+    "rid": "ss-grid-ratio",
+    "note": "#ss-grid-ratio · js/props/prop-frame.js:457 · 8910 ng#3 textField · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Grid rowh 0",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "ss-grid-rowh-0",
+    "note": "#ss-grid-rowh-0 · js/props/prop-frame.js:~461 · 8910 ng#4 slotNumber · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Grid band rowh",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "ss-grid-band-rowh",
+    "note": "#ss-grid-band-rowh · js/props/prop-frame.js:438 · 8910 ng#5 slotNumber · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Grid band colw",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "ss-grid-band-colw",
+    "note": "#ss-grid-band-colw · js/props/prop-frame.js:435 · 8910 ng#6 slotNumber · A"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Grid rowh 1",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "ss-grid-rowh-1",
+    "note": "#ss-grid-rowh-1 · js/props/prop-frame.js:~461 · 8910 ng#35 slotNumber · A"
+   },
+   {
+    "kind": "sec",
+    "title": "Cell Lines",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-cell-lines",
+    "note": "8910 CTGTB4 sec «special:Cell Lines» · 블럭 ng · js/props/prop-frame.js"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Gl box w",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "ss-gl-box-w",
+    "note": "#ss-gl-box-w · js/props/prop-frame.js:894 · 8910 ng#7 slotNumber · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "Gl box",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "ss-gl-box-color",
+    "note": "#ss-gl-box-color · js/props/prop-frame.js:894 · 8910 ng#8 colorRow · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-seg2",
+    "label": "short",
+    "lab": "Gl box style",
+    "rid": "ss-gl-box-style",
+    "note": "#ss-gl-box-style · js/props/prop-frame.js:894 · 8910 ng#9 segRow · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Gl col inset",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "ss-gl-col-inset",
+    "note": "#ss-gl-col-inset · js/props/prop-frame.js:? · 8910 ng#10 slotNumber · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "Gl outer s0"
+    },
+    "rid": "ss-gl-outer-s0",
+    "note": "#ss-gl-outer-s0 · js/props/prop-frame.js:~429 · 8910 ng#11 checkRow · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Gl col w",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "ss-gl-col-w",
+    "note": "#ss-gl-col-w · js/props/prop-frame.js:? · 8910 ng#25 slotNumber · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Gl row w",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "ss-gl-row-w",
+    "note": "#ss-gl-row-w · js/props/prop-frame.js:? · 8910 ng#26 slotNumber · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Gl outer w",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "ss-gl-outer-w",
+    "note": "#ss-gl-outer-w · js/props/prop-frame.js:895 · 8910 ng#27 slotNumber · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-seg2",
+    "label": "short",
+    "lab": "Gl outer style",
+    "rid": "ss-gl-outer-style",
+    "note": "#ss-gl-outer-style · js/props/prop-frame.js:895 · 8910 ng#28 segRow · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-seg2",
+    "label": "short",
+    "lab": "Gl col span",
+    "rid": "ss-gl-col-span",
+    "note": "#ss-gl-col-span · js/props/prop-frame.js:? · 8910 ng#29 segRow · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-seg2",
+    "label": "short",
+    "lab": "Gl row span",
+    "rid": "ss-gl-row-span",
+    "note": "#ss-gl-row-span · js/props/prop-frame.js:? · 8910 ng#30 segRow · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Gl row inset",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "ss-gl-row-inset",
+    "note": "#ss-gl-row-inset · js/props/prop-frame.js:? · 8910 ng#31 slotNumber · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "Gl outer s1"
+    },
+    "rid": "ss-gl-outer-s1",
+    "note": "#ss-gl-outer-s1 · js/props/prop-frame.js:~429 · 8910 ng#32 checkRow · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "Gl outer s2"
+    },
+    "rid": "ss-gl-outer-s2",
+    "note": "#ss-gl-outer-s2 · js/props/prop-frame.js:~429 · 8910 ng#33 checkRow · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "Gl outer s3"
+    },
+    "rid": "ss-gl-outer-s3",
+    "note": "#ss-gl-outer-s3 · js/props/prop-frame.js:~429 · 8910 ng#34 checkRow · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "Gl col",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "ss-gl-col-color",
+    "note": "#ss-gl-col-color · js/props/prop-frame.js:? · 8910 ng#36 colorRow · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "Gl row",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "ss-gl-row-color",
+    "note": "#ss-gl-row-color · js/props/prop-frame.js:? · 8910 ng#37 colorRow · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "Gl outer",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "ss-gl-outer-color",
+    "note": "#ss-gl-outer-color · js/props/prop-frame.js:895 · 8910 ng#38 colorRow · A · 그 판 앱 자리 special:Grid"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-fill",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-fill",
+    "note": "8910 CTGTB4 sec «special:Fill» · 블럭 ng · js/props/prop-frame.js"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Bgopa",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "ss-bgopa-num",
+    "note": "#ss-bgopa-num · js/props/prop-frame.js:616 · 8910 ng#12 slotNumber · A · 그 판 앱 자리 special:Background"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "Bg size",
+    "rid": "ss-bg-size",
+    "note": "#ss-bg-size · js/props/prop-frame.js:625 · 8910 ng#13 dropdown · A · 그 판 앱 자리 special:Background"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Bg pos"
+    },
+    "rid": "ss-bg-pos-btn",
+    "note": "#ss-bg-pos-btn · js/props/prop-frame.js:632 · 8910 ng#14 action · A · 그 판 앱 자리 special:Background"
+   }
+  ],
+  "ids": "Component 절 · 블럭 ng · frame · js/props/prop-frame.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-grid · ss-grid-bbg-toggle · ss-grid-bbg-off · ss-grid-merge-range · ss-grid-ratio · ss-grid-rowh-0 · ss-grid-band-rowh · ss-grid-band-colw · ss-grid-rowh-1 · sec-cell-lines · ss-gl-box-w · ss-gl-box-color · ss-gl-box-style · ss-gl-col-inset · ss-gl-outer-s0 · ss-gl-col-w · ss-gl-row-w · ss-gl-outer-w · ss-gl-outer-style · ss-gl-col-span · ss-gl-row-span · ss-gl-row-inset · ss-gl-outer-s1 · ss-gl-outer-s2 · ss-gl-outer-s3 · ss-gl-col-color · ss-gl-row-color · ss-gl-outer-color · sec-fill · ss-bgopa-num · ss-bg-size · ss-bg-pos-btn"
+ },
+ "section-component-ngc@main": {
+  "id": "section-component-ngc@main",
+  "saved": "2026-12-24T16:46:28.960Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-cell",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-cell",
+    "note": "8910 CTGTB4 sec «special:Cell» · 블럭 ngc · js/props/prop-frame.js"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "Gcell at"
+    },
+    "rid": "ss-gcell-at",
+    "note": "#ss-gcell-at · js/props/prop-frame.js:471 · 8910 ngc#0 readout · A · 그 판 앱 자리 kind"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Gcell merge right"
+    },
+    "rid": "ss-gcell-merge-right",
+    "note": "#ss-gcell-merge-right · js/props/prop-frame.js:475 · 8910 ngc#1 action · A · 그 판 앱 자리 kind"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-fill",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "rid": "sec-fill",
+    "note": "8910 CTGTB4 sec «special:Fill» · 블럭 ngc · js/props/prop-frame.js"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "Bgopa",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "ss-bgopa-num",
+    "note": "#ss-bgopa-num · js/props/prop-frame.js:616 · 8910 ngc#2 slotNumber · A · 그 판 앱 자리 special:Background"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "Bg size",
+    "rid": "ss-bg-size",
+    "note": "#ss-bg-size · js/props/prop-frame.js:625 · 8910 ngc#3 dropdown · A · 그 판 앱 자리 special:Background"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "none",
+    "val": {
+     "0-0": "Bg pos"
+    },
+    "rid": "ss-bg-pos-btn",
+    "note": "#ss-bg-pos-btn · js/props/prop-frame.js:632 · 8910 ngc#4 action · A · 그 판 앱 자리 special:Background"
+   }
+  ],
+  "ids": "Component 절 · 블럭 ngc · frame · js/props/prop-frame.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-cell · ss-gcell-at · ss-gcell-merge-right · sec-fill · ss-bgopa-num · ss-bg-size · ss-bg-pos-btn"
+ },
  "section-effects@main": {
   "id": "section-effects@main",
   "saved": "2026-12-22T15:13:48.935Z",

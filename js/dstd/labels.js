@@ -6966,6 +6966,34 @@ export default {
    "ko": "새 폴더 이름...",
    "short_en": "",
    "src": "Templates 절 folder-new 줄 · 앱 _panel-frame.js #blk-tpl-folder-new placeholder · 261223"
+  },
+  {
+   "id": "lbl-add-stop",
+   "en": "+ Add stop",
+   "ko": "+ 중간색 추가",
+   "short_en": "",
+   "src": "앱 prop-gradient.js:93 글(ko) · en 근거 없음(앱 글 한국어뿐) · 261223 mod-grad-stops"
+  },
+  {
+   "id": "lbl-pixelate",
+   "en": "Pixelate",
+   "ko": "모자이크",
+   "short_en": "",
+   "src": "앱 prop-shape.js:193 글(en) · ko = 앱 고지 글 «모자이크»(prop-shape.js:197) · 261223 mod-redact"
+  },
+  {
+   "id": "lbl-hug",
+   "en": "Hug",
+   "ko": "Hug",
+   "short_en": "",
+   "src": "앱 _layout-section.js:61 LAY_SIZING hug 글(en) · ko = 앱 글 그대로 · 261223 mod-size-row"
+  },
+  {
+   "id": "lbl-fixed",
+   "en": "Fixed",
+   "ko": "Fixed",
+   "short_en": "",
+   "src": "앱 _layout-section.js:61 LAY_SIZING fixed 글(en) · ko = 앱 글 그대로 · 261223 mod-size-row"
   }
  ]
 };

@@ -103,7 +103,10 @@ const SLOT_PARTS = [
   /* 효과 카드 원자(현빈 261222) — 한 줄 [아이콘 | 이름 | −] · 값 «아이콘|이름»(없으면 # · Label) · 펼친 꼴 = 분자 pat-fx-card(같은 FX_CARD + 몸) */
   ['fxcard', '효과 카드(한 줄)', 'ctrl-fx-card · prop-cell-card', (v) => { const [ico, label] = String(v || '').split('|'); return FX_CARD(null, { ico, label }); }],
   ['area', '여러 줄 글', 'ctrl-textarea · prop-textarea', () => '<textarea class="prop-textarea" rows="3" aria-label="Text">Text</textarea>'],
-  ['cvar', '색 변수 칩', 'ctrl-color-var-chips · renderColorVarChips', () => CVAR()] ];   // 현빈 261222 A ② · 프론트엔드 #13
+  ['cvar', '색 변수 칩', 'ctrl-color-var-chips · renderColorVarChips', () => CVAR()],
+  /* R 넷 기본 등록(Component 절 문서 · PLAN-ctab-import ②-3 · 261225) — 카탈로그 보기(catalog.js addEnd)만 등록하던 것 → dstd-sync 앱 사본에도 · 그림 = 앱 함수 출력 */
+  ['gpick', '그리드 피커', 'ctrl-grid-picker · 앱 gridPickerHeadHTML', () => A.gridPickerHeadHTML({ id: uid(), cols: 3, rows: 2, open: false })],
+  ['disc', '접는 절 머리', 'head-disclosure · 앱 disclosureSectionHtml', (v) => A.disclosureSectionHtml(uid(), esc(labText(v || SEC_TITLE)), false)] ];   // 현빈 261222 A ② · 프론트엔드 #13
 /* 색 변수 칩 — 앱은 window.DesignSystem 의 변수로 그림 · 카탈로그엔 그게 없어 그릴 때만 앱 기본 3색을 잠깐 빌려 줌(design-system.js DEFAULT_COLOR_VARS 와 같은 값) */
 const CV_SAMPLE = { primary: '#6b9eff', secondary: '#333333', accent: '#ff6b6b' };
 /* 현빈 261222 ② 결정 «칩만» — 카탈로그 기본 = VAR 글·왼쪽 바 뺀 꼴(앱은 아직 · 프론트엔드 APP-FILL-VAR-CHIPS-ONLY-01 · 지디 몫) · raw = 지금 앱 꼴 그대로 */
@@ -147,6 +150,11 @@ Object.assign(END_HTML, { 'end-slot-align-target': () => ALIGN_TARGET2(''), 'end
   'end-slot-style-code': () => STYLE_CODE_BTN, 'end-slot-lorem': () => LOREM_BTN,
   'end-slot-slide': () => SLIDE_BTN, 'end-slot-align-text': () => A._alignTextChainHTML().replace(/<svg[\s\S]*<\/svg>/, PROP_ICONS.alignText),   /* 텍스트 사슬(현빈 261223 정함) */
   'end-slot-indiv-pad': () => { const p = uid(); return (A.layoutPadSlotHTML({ xId: `${p}-x`, yId: `${p}-y`, x: 1, y: 1, max: 9, indiv: { id: `${p}-ind`, on: false } }).match(/<button[^>]*aria-label="Individual padding"[^>]*>[\s\S]*?<\/button>/) || [''])[0]; } });
+/* Component 절 문서 끝 칸(261225) — ＋ 절 머리 도구 · ↺ 초기화 · ⋯ 머리 메뉴(새 부품 head-menu · CTGTB4 29#21) · 앱 함수 출력·앱 class 만
+ * ↺ = catalog.js 부품 표 states[0](wh('e') · id e-reset) 그대로 + 템플릿 outerHTML 꼴(svg 빈 꼬리) → 카탈로그 main-ledger 지문 그대로 */
+Object.assign(END_HTML, { 'end-slot-fill-head': () => A.fillHeadToolsHTML({ prefix: uid(), on: true, std: true }),
+  'end-slot-reset': () => endOfA(A.layoutSizeRowHTML({ prefix: 'e', w: { id: 'e-w', value: 320, max: 860 }, h: { id: 'e-h', value: 180, max: 860 }, dims: true, end: { title: '기본값으로', icon: A.RESET_ICON_SVG, id: 'e-reset' } }), 'e-reset').replace(/<(path|polyline|circle|rect|line)\b([^<>]*?)\/>/g, '<$1$2></$1>'),
+  'head-menu': () => `<button type="button" class="prop-icon-btn" data-part="end-slot" title="More" aria-label="More">${A.MORE_ICON_SVG}</button>` });
 /* Typography 머리 끝 칸 둘(현빈 261223 «해야지») — 앱 상수 export 0 → 마크업 베낌: «#» 스타일 번호 = text-style-code-fold.js:30 _CODE_ICON(#txt-code-fold-toggle) · 줄 넷 더미 = prop-text-wireup-lorem.js:110 _LOREM_ICON(#txt-lorem-toggle) */
 export const STYLE_CODE_BTN = '<button type="button" class="prop-chain-btn" data-part="end-slot" aria-pressed="false" aria-label="Style codes" title="Show style codes"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M5.5 2 4.5 12M9.5 2l-1 10M2.5 5h9.5M2 9h9.5"/></svg></button>';
 export const LOREM_BTN = '<button type="button" class="prop-chain-btn" data-part="end-slot" aria-pressed="false" aria-label="Placeholder text" title="Fill with placeholder text"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M2.5 3.5h9M2.5 6h9M2.5 8.5h9M2.5 11h5.5"/></svg></button>';
@@ -205,7 +213,12 @@ export const MOLS = {
   'mol-btn': { name: '버튼 한 줄', cells: ['btn'], w6: '6', w4: '4', was: [] },
   'mol-sbtn': { name: '특수 버튼 한 줄', cells: ['sbtn'], w6: '6', w4: '4', was: [['mol-export', 'none', '', ['@lbl-export-section']], ['mol-gif', 'none', '', ['@lbl-create-gif']]] },   /* 파랑 특수 버튼(템플릿 저장·GIF·내보내기 · 261223) · 옛 mol-export·mol-gif = 별명 */   /* mol-export = 같은 꼴 → 별명(261223) */
   /* 덮임 조사(워커 261222 · 앱 우측 패널 줄 759 중 63% → 이 넷째 묶음) — 쓰인 수 차례 · 안내 글(hint)·썸네일 줄 = 원자 없음이라 뺌 */
-  'mol-num': { name: '숫자 한 칸', cells: ['numn'], w6: '6', w4: '4', was: [] },   // 앱 207 줄(가장 많음) · 앱은 반 칸 폭일 때도 있음(판단 대기)
+  'mol-num': { name: '숫자 한 칸', cells: ['numn'], w6: '6', w4: '4', was: [] },
+  /* Component 절 문서(261225 · PLAN-ctab-import) — 원자 한 칸 줄 넷(이미지 피커 · 안내 글 · 그리드 피커 · 아이콘 고르기) */
+  'mol-img': { name: '이미지 피커 한 줄', cells: ['img'], w6: '6', w4: '4', end: 'end-slot-img-del', was: [] },
+  'mol-hint': { name: '안내 글 한 줄', cells: ['hint'], w6: '6', w4: '4', was: [] },
+  'mol-gpick': { name: '그리드 피커 한 줄', cells: ['gpick'], w6: '6', w4: '4', was: [] },
+  'mol-ipick': { name: '아이콘 고르기 한 줄', cells: ['ipick'], w6: '6', w4: '4', was: [] },   // 앱 207 줄(가장 많음) · 앱은 반 칸 폭일 때도 있음(판단 대기)
   'mol-btn2': { name: '버튼 둘', cells: ['btn', 'btn'], w6: '3*3', w4: '2*2', was: [] },
   'mol-ibtn': { name: '아이콘 버튼 한 칸', cells: ['ibtn'], w6: '6', w4: '4', was: [] },
   'mol-area': { name: '여러 줄 글', cells: ['area'], w6: '6', w4: '4', was: [] },
@@ -389,7 +402,7 @@ function seg(id, key, cast = (v) => v) {
 function setEnd(id) { S.endPart = id; if (S.kind !== 'sec') { S.end = !!id; if (S.mode === 'num') { S.num = S.num.replace(/\+1(~?)$/, '$1') + (id ? '' : ''); $('asm-numIn').value = S.num; } } endCtl(); draw(); }
 /* 복사·저장·② 표시 ID(현빈 261221 GO) — 한 로우 한 줄: «부품핸들@판 · 구조 코드 · 쉬운 말 구조 · 칸 줄.칸=부품 ID … · 끝=…»
  * 핸들 = 구조(PARTS) + 칸 부품으로 가름(같은 구조 둘: 2|3*1 슬라이더 = pat-l-slider) · 없으면 «새 꼴» · 칸 부품 ID = 카탈로그 ID(있으면 @main) · 아이콘 = 세트:열쇠(SVG 이름) · 빈칸 _ */
-const SLOT_ID = { num: 'ctrl-number@main', color: 'ctrl-color@main', check: 'ctrl-check@main', btn: 'ctrl-button@main', sbtn: 'ctrl-special-btn@main', seg: 'ctrl-seg@main', select: 'ctrl-select@main', text: 'ctrl-text@main', slider: 'ctrl-slider@main', img: 'ctrl-img-pick@main', rot: 'ctrl-rot@main', numx: 'ctrl-number:x@main', numy: 'ctrl-number:y@main', numw: 'ctrl-number:w@main', numh: 'ctrl-number:h@main', salign: 'ctrl-seg-align@main', lalign: 'ctrl-layout-align@main', edge: 'ctrl-edge@main', chips: 'ctrl-scope-chips@main', gif: 'head-gif-btn@main', chev: 'end-slot-chevron@main', font: 'ctrl-font@main', ibtn: 'ctrl-icon-btn@main', fxcard: 'ctrl-fx-card@main', tsize: 'ctrl-size-combo@main', ltext: 'ctrl-label-text@main', file: 'ctrl-file@main', rotbtns: 'ctrl-rot-btns@main', joinbtns: 'ctrl-join-btns@main', labelpos: 'ctrl-label-pos@main', export: 'ctrl-export-btn@main', badge: 'ctrl-count-badge@main', recos: 'ctrl-tag-recos@main', preset: 'ctrl-preset-chip@main', bius: 'ctrl-style-btns@main', count: 'ctrl-count@main', gradbar: 'ctrl-grad-bar@main', ipick: 'ctrl-icon-pick@main', fillrow: 'pat-a-fill@main', area: 'ctrl-textarea@main', numn: 'ctrl-number:plain@main', cvar: 'ctrl-color-var-chips@main' };   // 칸 부품 아홉 다 카탈로그 부품(현빈 261221)
+const SLOT_ID = { num: 'ctrl-number@main', color: 'ctrl-color@main', check: 'ctrl-check@main', btn: 'ctrl-button@main', sbtn: 'ctrl-special-btn@main', seg: 'ctrl-seg@main', select: 'ctrl-select@main', text: 'ctrl-text@main', slider: 'ctrl-slider@main', img: 'ctrl-img-pick@main', rot: 'ctrl-rot@main', numx: 'ctrl-number:x@main', numy: 'ctrl-number:y@main', numw: 'ctrl-number:w@main', numh: 'ctrl-number:h@main', salign: 'ctrl-seg-align@main', lalign: 'ctrl-layout-align@main', edge: 'ctrl-edge@main', chips: 'ctrl-scope-chips@main', gif: 'head-gif-btn@main', chev: 'end-slot-chevron@main', font: 'ctrl-font@main', ibtn: 'ctrl-icon-btn@main', fxcard: 'ctrl-fx-card@main', tsize: 'ctrl-size-combo@main', ltext: 'ctrl-label-text@main', file: 'ctrl-file@main', rotbtns: 'ctrl-rot-btns@main', joinbtns: 'ctrl-join-btns@main', labelpos: 'ctrl-label-pos@main', export: 'ctrl-export-btn@main', badge: 'ctrl-count-badge@main', recos: 'ctrl-tag-recos@main', preset: 'ctrl-preset-chip@main', bius: 'ctrl-style-btns@main', count: 'ctrl-count@main', gradbar: 'ctrl-grad-bar@main', ipick: 'ctrl-icon-pick@main', fillrow: 'pat-a-fill@main', area: 'ctrl-textarea@main', numn: 'ctrl-number:plain@main', cvar: 'ctrl-color-var-chips@main', gpick: 'ctrl-grid-picker@main', disc: 'head-disclosure@main' };   // 칸 부품 아홉 다 카탈로그 부품(현빈 261221)
 const slotId = (v) => (!v ? '_' : v.startsWith('ico:') ? v.slice(4) : SLOT_ID[v] || v);
 function handleOf(lid, R) {
   if (lid === '2|3*1' && R.fill['0-0'] === 'slider') return 'pat-l-slider@main';
