@@ -4314,7 +4314,7 @@ ${_grdTargetHtml(_target, _tOpts)}`,
       sec('content', `${_grdNestHintHtml(_nestHit)}
     ${_grdLineBarHtml(_anyHit, block)}
     ${_grdLineSectionHtml(_anyHit || _nestD1, block)}
-    ${_grdImageSectionHtml(_anyHit || _nestD1, block, null, true)}
+    ${_grdImageSectionHtml(_anyHit || _nestD1, block, null, true)}${/* CTGTB4 29#2 Content › Columns (8910 component_v2.6-target) — 깃발 켬이면 중첩 열 세로 정렬 = 가로 정렬 곁 */ _c29 ? _grdNestColVAlignHtml(_nestHit, block) : ''}
       <div class="prop-row">   <!-- ★C8 A(탑 (가) · 12829) — 열 범위 가로 정렬(모든 열) = 그리드 전용 칸 → Component Content 끝 · id·data-scope·data-ha·배선 무변 -->
         <span class="prop-label" data-scope="col">Alignment</span>   <!-- 이름도 열 범위 — 고르개 칩이 열 아니면 줄째 숨음(4056 줄 숨김 규칙) -->
         <div class="prop-align-group" id="grd-halign-group" data-scope="col" role="group" aria-label="Horizontal alignment · all columns" title="Horizontal alignment · all columns" style="flex:1 1 0;flex-wrap:nowrap;min-width:0">
@@ -4333,7 +4333,7 @@ ${/* ★② D7·D8 — 피커 = Layout 파트 맨 위(Dimensions → Padding →
         <div class="grid-picker" id="grd-grid-picker"></div>
 ${/* 342(현빈 12478 · 11612 · 12108 «패널 안 힌트 0») — 「줄이면 잘린 칸 내용은 사라진다 (⌘Z 복원)」·「행 높이는 «최소» — 내용이 크면 늘어난다」 걷음 */ ''}${_c29 ? '' : _flattenRowHtml(rows, cols)}
       </div>
-    </div>${/* Component 탭 2단계(지디 261224 · 8910 피커 = Design Layout) — chart 깃발 켬이면 Flatten 만 피커 밖 줄로(moveComp 가 단추만 Component 로) */ _c29 ? _flattenRowHtml(rows, cols) : ''}
+    </div>
       ${_gapRowHtml(cols, rows, _colGap, _rowGap)}
       ${_childGapRowHtml(block)}
       ${/* 340(현빈 12478 · 지디 판정 261205) — 두 줄 → 한 줄 · Position Alignment 꼴(_helpers.js floatAlignRowHTML) · 라벨 «Cell alignment»(같은 패널 Position «Alignment» 와 갈림)
@@ -4343,7 +4343,7 @@ ${/* 342(현빈 12478 · 11612 · 12108 «패널 안 힌트 0») — 「줄이�
         alignBtn('object-v', 'middle', { label: 'Align middle', title: 'Align middle', active: valign === 'middle', attrs: { 'data-va': 'middle' } }),
         alignBtn('object-v', 'bottom', { label: 'Align bottom', title: 'Align bottom', active: valign === 'bottom', attrs: { 'data-va': 'bottom' } })
       ].join('') } })}</div></div>
-    ${_grdNestColVAlignHtml(_nestHit, block)}
+    ${_c29 ? '' : _grdNestColVAlignHtml(_nestHit, block)}
     ${_cA.layout}${_cK.layout}`),
       sec('padding', `${_pad3.padding}${_cA.pad}${_cK.pad}`),
       sec('appearance', `<div data-scope="block">${appearanceSectionHTML({ prefix: 'grd', op: { value: window.readBlockOpacity?.(block) ?? 100 } })}</div>${_grdImageClipOfHit(_anyHit || _nestD1, block)}${_cA.appearance}${_cK.appearance}`, { headTools: appearanceHeadToolsHTML({ prefix: 'grd' }) }),   // 표준 Appearance A4 — 블럭 Opacity(맨 앞 · 블럭 스코프) + 옛 그림 자르기 그대로
@@ -4354,7 +4354,7 @@ ${/* 342(현빈 12478 · 11612 · 12108 «패널 안 힌트 0») — 「줄이�
       /* ★U0b — 추가 목록은 머리(headTools)로 · 걸린 카드는 몸으로 · 절 id = #<P>-fx-section(배선·spec 이 그 id 를 본다). 몸이 비어도 머리가 있으면 절이 선다. */
       _fx ? sec('effects', _grdScopeWrap(_fx.scope, _fx.body), { headTools: _fx.headTools, id: _fx.id }) : sec('effects', '', { headTools: window.fxAddOffHTML?.('grd', '붙일 효과가 없다 — 블럭 배경을 켜면 배경 그림자 · 원 그림 줄을 고르면 원 효과') || '', id: 'grd-fx-section' }),   // 224 — 빈 절도 머리(비활성 «효과 추가…»)로 선다
       /* ★U12(지디 판정 · 13590 블럭 전용 = Component · ⑦ Grid 절과 같게) — 그리드 전용 칸(열 비율 · 행 높이 · 블럭 외곽선 · 칸 사이 줄 · 자식 더하기) = Component «Grid» · 자리만 이사(id·data-scope·배선·마크업 무변) */
-      sec('special', `${/* CTGTB4 29#20 · 29#35 (8910 component_v2.6-target) — 비율·블럭 넣기 = Component Grid · 깃발 켬 = 비율 flex-wrap 만 */ _ratioRowHtml(cols, _c29)}
+      sec('special', `${/* CTGTB4 29#20 · 29#35 (8910 component_v2.6-target) — 비율·블럭 넣기 = Component Grid · 깃발 켬 = 비율 flex-wrap 만 */ _ratioRowHtml(cols, _c29)}${/* CTGTB4 29#21 Grid — 깃발 켬이면 Flatten = 비율 뒤 */ _c29 ? _flattenRowHtml(rows, cols) : ''}
       ${_rowHeightHtml(rows, block)}
     ${_grdOutlineSectionHtml(block)}
     ${_grdRuleSectionHtml(block)}
