@@ -2802,7 +2802,7 @@ function _ratioRowHtml(cols, c29 = false) {
     return Number.isInteger(v) ? String(v) : String(+v.toFixed(2));
   }).join(':');
   return `
-      <div class="prop-row" data-scope="col"${c29 ? ' style="flex-wrap:wrap;"' : ''}>
+      <div class="prop-row" data-scope="col"${c29 ? ' style="flex-wrap:wrap;margin-right:calc(var(--ui-space-2) + var(--ui-opt-col-w));"' : ''}>
         <span class="prop-label">Ratio</span>
         <input type="text" class="prop-input" id="grd-col-ratio" placeholder="1:1:1" title="e.g. 1:1:2 → 25/25/50%" value="${curRatioStr}" style="flex:1 1 0;min-width:0;font-size:11px;height:24px;background:#1a1a1a;color:#e5e5e5;border:1px solid #333;border-radius:4px;padding:0 8px;">
         <button id="grd-col-ratio-reset" style="height:24px;flex:0 0 auto;padding:0 10px;font-size:11px;white-space:nowrap;background:#262626;color:#e5e5e5;border:1px solid #333;border-radius:4px;cursor:pointer;line-height:1;box-sizing:border-box;">Equal column widths</button>
