@@ -245,12 +245,12 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
       expect(cols, `[상태] ${nn} 2열 세움`).toBe(2);
       const rows = await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-section[data-sec]')]
         .filter((c) => ['size', 'layout', 'padding'].includes(c.dataset.sec))
-        .flatMap((c) => [...c.querySelectorAll('.prop-row, [data-slot]')].filter((r) => !r.parentElement.closest('.prop-row, [data-slot]'))
+        .flatMap((c) => [...c.querySelectorAll('[data-rid], .prop-row, [data-slot]')].filter((r) => !r.parentElement.closest('[data-rid], .prop-row, [data-slot]'))
           .map((r) => { const id = r.querySelector('[id]')?.id || r.id || ''; const l = r.querySelector('.prop-label')?.textContent.trim() || r.getAttribute('aria-label') || r.title || r.querySelector('[title]')?.getAttribute('title') || r.textContent.trim().slice(0, 20);
-            return c.dataset.sec + ':' + (l || '-') + (id ? '#' + id : '') + (r.getClientRects().length ? '' : '(숨)'); })));
+            return c.dataset.sec + ':' + (r.dataset.rid ? 'rid=' + r.dataset.rid + ' ' : '') + (l || '-') + (id ? '#' + id : '') + (r.getClientRects().length ? '' : '(숨)'); })));
       console.log(`[ctc 차례 ${nn}] ` + rows.join(' › '));
       const vis = rows.filter((x) => !x.endsWith('(숨)'));
-      const iR = vis.findIndex((x) => /:(비율|Ratio)\b/i.test(x)), iG = vis.findIndex((x) => /gap|간격/i.test(x)), iP = vis.findIndex((x) => /^padding:|cellpady|use-padx|위아래|패딩 제외/i.test(x));
+      const iR = vis.findIndex((x) => /:(비율|Ratio)\b/i.test(x)), iG = vis.findIndex((x) => /rid=gap /.test(x)), iP = vis.findIndex((x) => /^padding:|cellpady|use-padx|위아래|패딩 제외/i.test(x));
       expect([iR, iG, iP].every((i) => i >= 0), `★${nn} 비율·간격·Padding 줄 다 있음 ${[iR, iG, iP]} · ${vis.join('›')}`).toBe(true);
       expect(iR < iG && iG < iP, `★${nn} 8910 차례 = 비율 › 간격 › Padding · ${vis.join('›')}`).toBe(true);
     });
@@ -266,14 +266,17 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
       let b = [...document.querySelectorAll('#canvas .grid-block')].pop();
       const i = document.querySelector('#panel-right #grd-cols-number');   /* 1열로 세움(기본 2열) — 피커 열 칸 진짜 바꿈 */
       if (i && window.getGridModel(b).cols.length !== 1) { i.value = '1'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); await raf(); b = [...document.querySelectorAll('#canvas .grid-block')].pop(); window.deselectAll?.(); window.showGridProperties(b); await raf(); await raf(); }
-      const sec = document.querySelector('#panel-right .prop-section[data-sec="layout"]');   /* 열 간격 줄 = id 대신 줄 글·title(조립 id asm-p* 라 grd-col-gap-number 없음) */
-      const row = sec && [...sec.querySelectorAll('.prop-row, [data-slot]')].find((r) => /열 간격|Column gap|Col gap|^Gap/i.test(r.textContent.trim() + ' ' + (r.title || '') + ' ' + (r.querySelector('[title]')?.title || ''))), e = row;
+      const sec = document.querySelector('#panel-right .prop-section[data-sec="layout"]');   /* 열 간격 = [data-rid=gap] 줄(조립 id asm-p* 는 다시 그릴 때마다 바뀜 · ⓕ 차이 실측 asm-p54 ↔ asm-p79) · 칸 1 의 number 칸 하나 */
+      const rids = sec ? [...sec.querySelectorAll('[data-rid="gap"]')] : [];
+      const row = rids[0] || null, e = row && row.querySelector('input[type=number], .prop-number, [data-slot="number"] input');
       const dim = !!row && (row.matches('[aria-disabled="true"], [data-dim], .is-dim, .prop-dim, .ui-dim, [data-disabled]') || !!row.querySelector('input:disabled, [aria-disabled="true"]'));
       const why = row ? (row.getAttribute('title') || row.querySelector('[title]')?.getAttribute('title') || row.getAttribute('data-why') || '') : '';
       const ids = [...document.querySelectorAll('#panel-right .prop-section[data-sec="layout"] [id]')].map((x) => x.id).join(',');
-      return { ids, cols: window.getGridModel(b).cols.length, has: !!e, vis: !!row && row.getClientRects().length > 0, dim, why };
+      const ridAll = sec ? [...sec.querySelectorAll('[data-rid]')].map((x) => x.dataset.rid).join(',') : '';
+      return { gapN: rids.length, ridAll, ids, cols: window.getGridModel(b).cols.length, has: !!e, vis: !!row && row.getClientRects().length > 0, dim, why };
     });
     expect(g.cols, '[상태] 1열').toBe(1);
+    expect(g.gapN, `★29 1열 [data-rid=gap] 줄 = 1 · rid ${g.ridAll}`).toBe(1);
     expect([g.has, g.vis, g.dim, g.why.length > 0], `★29 1열 열 간격 — 있음·보임·흐림·까닭 ${JSON.stringify(g)}`).toEqual([true, true, true, true]);
   });
 
@@ -288,8 +291,8 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
         const b = document.querySelector('#canvas .grid-block.selected') || [...document.querySelectorAll('#canvas .grid-block')].pop();
         window.deselectAll?.(); window.openPanelForBlock(b);
         await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
-        /* 거름: 매번 달라지는 것 — 5자리 넘는 숫자(만든 id·시각) · data-*(seed|time|ts|nonce|uid|rand) 값 */
-        return document.querySelector('#panel-right .panel-body').innerHTML.replace(/\d{5,}/g, '#').replace(/ data-[a-z-]*(seed|time|ts|nonce|uid|rand)[a-z-]*="[^"]*"/g, '');
+        /* 거름: 매번 달라지는 것 — 조립 id asm-pNN(그릴 때마다 셈) · 5자리 넘는 숫자(만든 id·시각) · data-*(seed|time|ts|nonce|uid|rand) 값 */
+        return document.querySelector('#panel-right .panel-body').innerHTML.replace(/asm-p\d+/g, 'asm-p#').replace(/\d{5,}/g, '#').replace(/ data-[a-z-]*(seed|time|ts|nonce|uid|rand)[a-z-]*="[^"]*"/g, '');
       }, chart);
       const on = await snap(true), off = await snap(false), on2 = await snap(true);
       if (on2 !== on) { let k = 0; while (k < on.length && on[k] === on2[k]) k++; console.log(`[ⓕ 차이 ${nn}] @${k} «${on.slice(Math.max(0, k - 60), k + 80)}» ↔ «${on2.slice(Math.max(0, k - 60), k + 80)}»`); }
