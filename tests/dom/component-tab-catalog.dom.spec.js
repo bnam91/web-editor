@@ -32,6 +32,8 @@ const ST = {
 
 const KID = "window.addGridChild(b,'body')";
 /* 그림 줄(칸 0,0 줄 0 = type image · imgSrc 1×1) 넣고 그 줄 주소로 패널 엶 — img-clip 은 고른 줄이 image 일 때만(prop-grid.js:1866 _grdIsImgHit · :1999) */
+/* 중첩 열 = 칸 0,0 줄 0 을 duo 줄(열 둘 · 높이 다른 글)로(grid-block.js:2662 꼴) · 주소 np '0.0' — nest-valign 은 중첩 안 줄 고름 때만 */
+const NEST = "window.updateGridBlock(b.id,{patchCell:{r:0,c:0,lineIndex:0,type:'duo',gap:8,valign:'top',cols:[{width:50,lines:[{type:'body',text:'a'}]},{width:50,lines:[{type:'body',text:'b'},{type:'body',text:'c'},{type:'body',text:'d'}]}]}});window.__addr={r:0,c:0,li:0,np:'0.0'}";
 const IMGKID = "const res=window.updateGridBlock(b.id,{patchCell:{r:0,c:0,lineIndex:0,type:'image',imgSrc:PNG}});window.__addr={r:0,c:0,li:0};window.__patch=res&&res.ok";
 /* ⓐ 옮길 몫(셋째 바퀴 29 줄 · 줄마다 첫 id · 82 = ng 와 같은 패널이라 ng 로) */
 const MOVE = [
@@ -44,7 +46,7 @@ const MOVE = [
   ['29', 'grd-child-gap-number', KID],
   ['29', 'grd-img-clip-toggle', IMGKID],
   /* 현빈 18966 범위 안 — 55 되살림 */
-  ['55', 'grd-child-gap-number', KID], ['55', 'grd-flatten-cols', KID + ';window.__rows2=true'], ['55', 'grd-nest-valign-group', KID], ['55', 'grd-img-clip-toggle', IMGKID],
+  ['55', 'grd-child-gap-number', KID], ['55', 'grd-flatten-cols', KID + ';window.__rows2=true'], ['55', 'grd-nest-valign-group', NEST], ['55', 'grd-img-clip-toggle', IMGKID],
   ['69m', 'vb-g0-hex'], ['22', 'shape-fx-redact'], ['25', 'shape-fx-redact'],
   ['18', 'asset-img-alpha'], ['15', 'asset-img-fill-color-chips'], ['16', 'asset-img-fill-color-chips'],
   ['46', 'rdl-dotcolor', "b.dataset.marker='dot'"], ['46', 'rdl-center-color'],
@@ -110,7 +112,7 @@ async function openAndLocate(page, nn, cond, sels, labels = []) {
     window.deselectAll?.();
     const before = new Set(document.querySelectorAll('.' + cls));
     let b = null;
-    if (add === 'NG') { window.addSection(); const sc = [...document.querySelectorAll('.section-block')].pop(); if (!sc) return { err: 'ng 섹션 없음' }; window.selectSection(sc); const g0 = new Set(document.querySelectorAll('.frame-block[data-layout="grid"]')); sc.classList.add('selected'); let ng0 = null; try { ng0 = window.addFrameGrid(); } catch (er) { return { err: 'ng addFrameGrid 던짐: ' + String(er.stack).split('\n').slice(0, 3).join(' | ') }; } b = ng0 || [...document.querySelectorAll('.frame-block[data-layout="grid"]')].find((e) => !g0.has(e)) || null; if (!b) return { err: 'ng 없음(addFrameGrid 반환·DOM 둘 다 0)' }; }
+    if (add === 'NG') { let step = 'addSection'; try { window.addSection(); step = 'find sec'; const sc0 = [...document.querySelectorAll('.section-block')].pop(); if (!sc0) return { err: 'ng 섹션 없음' }; step = 'selectSection'; window.selectSection(sc0); } catch (er) { return { err: 'ng ' + step + ' 던짐: ' + String(er.stack).split('\n').slice(0, 3).join(' | ') }; } const sc = [...document.querySelectorAll('.section-block')].pop(); const g0 = new Set(document.querySelectorAll('.frame-block[data-layout="grid"]')); sc.classList.add('selected'); let ng0 = null; try { ng0 = window.addFrameGrid(); } catch (er) { return { err: 'ng addFrameGrid 던짐: ' + String(er.stack).split('\n').slice(0, 3).join(' | ') }; } b = ng0 || [...document.querySelectorAll('.frame-block[data-layout="grid"]')].find((e) => !g0.has(e)) || null; if (!b) return { err: 'ng 없음(addFrameGrid 반환·DOM 둘 다 0)' }; }
     else if (add === 'SEC') window.addSection(); else if (add === 'YT') window.addYoutubeThumbSection(); else { window.addSection(); (0, eval)(add); }
     for (let k = 0; k < 200 && !b; k++) { b = [...document.querySelectorAll('.' + cls)].filter((e) => !before.has(e)).pop(); if (!b) await new Promise((r) => setTimeout(r, 50)); }
     if (!b) return { err: 'no block ' + cls };
@@ -118,7 +120,7 @@ async function openAndLocate(page, nn, cond, sels, labels = []) {
     for (const c of conds) if (c) new Function('b', 'PNG', 'SVG2', c)(b, PNG, SVG2);
     await raf();
     window.deselectAll?.();
-    if (cls === 'section-block') window.selectSection(b); else if (window.__addr && cls === 'grid-block') window.showGridProperties(b, window.__addr); else if (add === 'NG') { b.classList.add('selected'); window._activeFrame = b; window.showFrameProperties(b); } else window.openPanelForBlock(b);
+    if (cls === 'section-block') window.selectSection(b); else if (window.__addr && cls === 'grid-block') window.showGridProperties(b, window.__addr); else if (add === 'NG') { if (!b || !b.classList) return { err: 'ng 블럭 없음(classList)' }; b.classList.add('selected'); window._activeFrame = b; window.showFrameProperties(b); } else window.openPanelForBlock(b);
     await raf(); await raf();
     if (window.__rows2) { window.__rows2 = false; const i = document.querySelector('#panel-right #grd-rows-number'); if (i) { i.value = '2'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); await raf(); b = [...document.querySelectorAll('#canvas .grid-block')].pop(); window.deselectAll?.(); window.showGridProperties(b); await raf(); await raf(); } }
     const tabOf = (c) => { const key = c.dataset.sec, t = c.querySelector(':scope > .prop-sec-head .prop-sec-title-text')?.textContent.trim();
@@ -182,7 +184,7 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
     });
   }
   for (const [nn, what, re] of LABEL) {
-    const cond = /자르기|clip/i.test(what) ? IMGKID : what === 'fill 모양 칠' ? SHAPE1 : ['29', '37', '55'].includes(nn) ? KID : '';
+    const cond = /자르기|clip/i.test(what) ? IMGKID : /Nested/.test(what) ? NEST : /Flatten/.test(what) ? KID + ';window.__rows2=true' : what === 'fill 모양 칠' ? SHAPE1 : ['29', '37', '55'].includes(nn) ? KID : '';
     test(`ⓐ ${nn} ${what} — 라벨 글로 Component 탭 안`, async ({ page }) => {
       await boot(page, true);
       const r = await openAndLocate(page, nn, cond, [], [re]);
