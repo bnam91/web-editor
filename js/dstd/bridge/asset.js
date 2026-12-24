@@ -60,11 +60,15 @@ const COLLAB_OFF = '콜라보를 켜면 고칠 수 있어요';
 const NO_IMG = '이미지를 넣으면 고칠 수 있어요';
 const LOGO_COMP = {
   kind: { 'prop-type-group:0-0': '[data-sec-state="kind"] .prop-type-group' },
-  content: { 'asset-fit-group:0-0': 'asset-fit-group', 'asset-pos-btn:0-0': 'asset-pos-btn', 'asset-upload-btn:0-0': ['asset-upload-btn', 'asset-replace-btn'], 'asset-upload-btn:end': 'asset-remove-btn' },
+  /* 판 ⓓ(지디 261225) = 앱 따라 두 줄 replace·remove(다음 카탈로그 묶음) · 그 전 = 옛 문서 줄 asset-upload-btn 에 둘 */
+  content: { 'asset-fit-group:0-0': 'asset-fit-group', 'asset-pos-btn:0-0': 'asset-pos-btn', 'asset-replace-btn:0-0': 'asset-replace-btn', 'asset-remove-btn:0-0': 'asset-remove-btn', 'asset-upload-btn:0-0': ['asset-upload-btn', 'asset-replace-btn'], 'asset-upload-btn:end': 'asset-remove-btn' },
   'special:Trim': { 'vtrim-range:0-0': 'vtrim-range' },
   'special:Collab': {
     'asset-collab-toggle:0-0': 'asset-collab-toggle', 'asset-collab-count-num:0-0': 'asset-collab-count-num', 'asset-collab-xcolor-color:0-0': 'asset-collab-xcolor-hex',
     'asset-collab-xsize-num:0-0': 'asset-collab-xsize-num', 'asset-collab-gap-num:0-0': 'asset-collab-gap-num',
+    /* 판 ⓒ = 8910 표에 없음 · 잃지 않게 둠 — 로고 k 줄(k = 2..COLLAB_MAX 3 · 단추 id 없음 → data-collab-* 선택자) */
+    'asset-collab-logo-2:0-0': '[data-collab-upload="2"]', 'asset-collab-logo-2:0-1': '[data-collab-remove="2"]',
+    'asset-collab-logo-3:0-0': '[data-collab-upload="3"]', 'asset-collab-logo-3:0-1': '[data-collab-remove="3"]',
   },
 };
 const LOGO_COMP_EXC = {
@@ -113,8 +117,7 @@ export default {
     {
       sel: '.gradient-block', blocks: ['67'], p: 'grad', compDoc: 'section-component-67@main',
       sec: {
-        kind: { 'grad-style:0-0': 'grad-style' },
-        'special:Gradient': { 'grad-direction': 'grad-dir-row' },
+        kind: { 'grad-style:0-0': 'grad-style', 'grad-direction': 'grad-dir-row' },   /* 판 ⓐ — 방향 줄 = 앱 kind 절(다음 카탈로그 묶음 state) · 줄째(#grad-dir-row 배선이 display 켬·끔) */
         fill: { 'color:0-0': 'grad-fill-hex' },
         template: TPL,
         size: { 'dimensions:0-0': 'grad-width-num', 'dimensions:0-1': 'grad-height-num' },
