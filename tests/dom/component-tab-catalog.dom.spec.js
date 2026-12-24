@@ -19,6 +19,8 @@ const CT37_MD5 = '9150b41b22f6b79f828f73075f3fb24d';
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 const SVG2 = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='12' height='24' fill='#ff0000'/><rect x='12' width='12' height='24' fill='#0000ff'/></svg>";
 const IMG = 'window.setAssetImageFromSrc(b, PNG)';
+/* 2×1 빨강 PNG — 이미지 교체 길로 넣는 다른 그림 */
+const PNG2 = 'iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAADklEQVR4nGP4z8DwH4QBEfcD/ePF9e8AAAAASUVORK5CYII=';
 
 /* 상태 = [블럭 넣는 식 · 블럭 class · 조건 식(b = 새 블럭)] */
 const ST = {
@@ -172,8 +174,10 @@ async function openAndLocate(page, nn, cond, sels, labels = []) {
 }
 
 /* 되돌림 칸 — Design 탭 눌러 보임 · 값 하나 바꿈(select 다음 · number +7 · hex #123456 · check/단추 누름) → 블럭(outerHTML + 상자) 바뀜 */
+/* 값 바꿈 길(켜진 칸만 · disabled·aria-disabled·readonly 0): select 다음 › VAR 칩 단추(.cv-chip) › 그리드 피커 칸 누름(접혔으면 접기 단추 먼저) › 체크
+ * › hex 칸 rrggbb 쳐 Tab(vb-g0-hex 기존 시험 꼴) › 숫자 칸 ±7 Tab › 스와치 눌러 팔레트(.goya-cp-popover .goya-cp-swatch) 다른 색 › 단추 */
 async function poke(page, sel) {
-  const pick = await page.evaluate(async (sel) => {
+  const pick = (sel) => page.evaluate(async (sel) => {
     const raf = () => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
     document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="design"]')?.click(); await raf();
     document.querySelectorAll('[data-ct-poke]').forEach((x) => x.removeAttribute('data-ct-poke'));
@@ -181,33 +185,50 @@ async function poke(page, sel) {
     if (!all.length) return { err: '칸 없음' };
     const e = all[0], row = e.closest('.prop-row, .prop-color-row, [data-slot], [data-part], .ui-fill, .ui-fill-slot') || e;
     const vis = row.getClientRects().length > 0;
-    const seen = (x) => x.getClientRects().length > 0;
-    const pool = [...new Set(all.flatMap((x) => [x, ...x.querySelectorAll('*')]))].filter(seen);
+    const live = (x) => x.getClientRects().length > 0 && !x.matches(':disabled, [readonly]') && !x.closest('[aria-disabled="true"], [data-disabled]');
     const on = (x) => x.matches('.active, .is-active, .selected, .on, [aria-pressed="true"], [aria-checked="true"], [aria-selected="true"]');
-    const ctl = pool.find((x) => x.matches('select'))
-      || pool.find((x) => x.matches('input[type=checkbox], input[type=radio]'))
-      || pool.find((x) => x.matches('input:not([type=hidden]):not([type=color]):not([readonly]):not(:disabled)'))
-      || pool.find((x) => x.matches('button:not([id$="-open"]):not([aria-disabled="true"])') && !on(x))
-      || pool.find((x) => x.matches('button:not([aria-disabled="true"])'))
-      || pool.filter((x) => !x.children.length).find((x) => !on(x));
-    if (!ctl) return { vis, err: '조작 칸 없음' };
-    ctl.setAttribute('data-ct-poke', '1');
-    const b = document.getElementById(window.__ctB);
-    return { vis, tag: ctl.tagName.toLowerCase(), type: ctl.type || '', val: ctl.value ?? '', n: ctl.options ? ctl.options.length : 0, idx: ctl.selectedIndex ?? -1, max: ctl.max ?? '', id: ctl.id || ctl.className };
+    const rowOf = (x) => x.closest('.prop-color-row, .prop-color-field, .prop-row') || x;
+    const pool = [...new Set(all.flatMap((x) => [x, ...x.querySelectorAll('*'), ...rowOf(x).querySelectorAll('*')]))];
+    const gp = pool.find((x) => x.matches('[data-grid-picker]')) || all[0].closest('[data-grid-picker]');
+    const mark = (x, how, extra = {}) => { x.setAttribute('data-ct-poke', '1'); return { vis, how, id: x.id || x.className, tag: x.tagName.toLowerCase(), type: x.type || '', val: x.value ?? '', idx: x.selectedIndex ?? -1, n: x.options ? x.options.length : 0, max: x.max ?? '', ...extra }; };
+    if (gp) {
+      const cells = [...gp.querySelectorAll('.grid-picker > *')];
+      if (!cells.some((c) => c.getClientRects().length)) { const f = gp.querySelector('[id$="-fold"], [data-part="end-slot"] button, button'); return f && live(f) ? mark(f, 'fold') : { vis, err: '피커 칸 안 보임·접기 단추 없음' }; }
+      const c = cells.filter(live).find((c, i) => i >= 9 && !on(c)) || cells.filter(live).find((c) => !on(c));
+      if (c) return mark(c, 'click');
+    }
+    let x = pool.find((y) => y.matches('select') && live(y)); if (x) return mark(x, 'select');
+    x = pool.find((y) => y.matches('.cv-chip') && live(y) && !on(y)); if (x) return mark(x, 'click');
+    x = pool.find((y) => y.matches('input[type=checkbox], input[type=radio]') && live(y)); if (x) return mark(x, 'click');
+    x = pool.find((y) => y.matches('input:not([type=hidden]):not([type=color])') && live(y)); if (x) return mark(x, /hex/.test(x.id) || /^#?[0-9a-f]{6}$/i.test(x.value) ? 'hex' : 'num');
+    x = pool.find((y) => y.matches('.prop-color-swatch, [id*="swatch"], [id$="-sw"], [class*="swatch"]') && live(y)); if (x) return mark(x, 'swatch');
+    x = pool.find((y) => y.matches('button:not([id$="-open"])') && live(y) && !on(y)) || pool.find((y) => y.matches('button') && live(y)); if (x) return mark(x, 'click');
+    return { vis, err: '켜진 칸 없음', html: rowOf(e).outerHTML.replace(/\s+/g, ' ').slice(0, 700), off: pool.filter((y) => y.matches('input, select, button')).map((y) => y.id + (y.matches(':disabled') ? ':disabled' : '') + (y.closest('[aria-disabled="true"]') ? ':aria' : '') + (y.readOnly ? ':ro' : '')).slice(0, 8) };
   }, sel);
-  if (pick.err) return pick;
+  let k = await pick(sel);
+  const c = page.locator('[data-ct-poke]').first();
+  if (k.how === 'fold') { await c.click(); k = await pick(sel); }
+  if (k.err) return k;
   const snap = () => page.evaluate(() => { const b = document.getElementById(window.__ctB); if (!b) return ''; const r = b.getBoundingClientRect(); return b.outerHTML + '|' + Math.round(r.width) + 'x' + Math.round(r.height); });
   const s0 = await snap();
-  const c = page.locator('[data-ct-poke]').first();
   await c.scrollIntoViewIfNeeded();
-  if (pick.tag === 'select') await c.selectOption({ index: (pick.idx + 1) % pick.n });
-  else if (pick.tag === 'input' && pick.type !== 'checkbox' && pick.type !== 'radio') {
-    const v = parseFloat(pick.val);
-    const nv = /^#?[0-9a-f]{6}$/i.test(pick.val) || /hex/.test(pick.id) ? '123456' : String(Number.isFinite(v) ? (pick.max !== '' && v + 7 > parseFloat(pick.max) ? v - 7 : v + 7) : 7);
-    await c.fill(nv); await c.press('Enter'); await page.locator('#panel-right').click({ position: { x: 2, y: 2 } }).catch(() => {});
+  if (k.how === 'select') await c.selectOption({ index: (k.idx + 1) % k.n });
+  else if (k.how === 'hex') { await c.fill(/^#?12AB34$/i.test(k.val) ? '34AB12' : '12AB34'); await c.press('Tab'); }
+  else if (k.how === 'num') { const v = parseFloat(k.val) || 0; await c.fill(String(k.max !== '' && v + 7 > parseFloat(k.max) ? v - 7 : v + 7)); await c.press('Tab'); }
+  else if (k.how === 'swatch') {
+    /* 에셋 그림 칠 스와치 = «이미지 교체»(파일 고름 창) · 색 스와치 = 팔레트 */
+    const fc = page.waitForEvent('filechooser', { timeout: 2500 }).catch(() => null);
+    await c.click();
+    const ch = await fc;
+    if (ch) { await ch.setFiles({ name: 'ct2.png', mimeType: 'image/png', buffer: Buffer.from(PNG2, 'base64') }); await expect.poll(snap, { timeout: 4000 }).not.toBe(s0).catch(() => {}); return { vis: k.vis, kind: 'swatch:filechooser', id: k.id, changed: (await snap()) !== s0 }; }
+    const sw = page.locator('.goya-cp-popover .goya-cp-swatch:visible');
+    await sw.first().waitFor({ timeout: 3000 }).catch(() => {});
+    const n = await sw.count(); if (!n) return { vis: k.vis, err: '팔레트 안 열림', id: k.id, html: await page.evaluate(() => { const x = document.querySelector('[data-ct-poke]'); return x ? (x.closest('.prop-color-row, .prop-row') || x).outerHTML.replace(/\s+/g, ' ').slice(0, 700) : ''; }) };
+    await sw.nth(Math.min(3, n - 1)).click(); await page.keyboard.press('Escape');
   } else await c.click();
   await page.evaluate(() => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res))));
-  return { vis: pick.vis, kind: pick.tag + ':' + pick.type, id: pick.id, changed: (await snap()) !== s0 };
+  await expect.poll(snap, { timeout: 2000 }).not.toBe(s0).catch(() => {});
+  return { vis: k.vis, kind: k.how + ':' + k.tag, id: k.id, changed: (await snap()) !== s0 };
 }
 async function expectReverted(page, L, id, sec, sel) {
   expect(L.where.length, `★${id} 칸 있음`).toBeGreaterThan(0);
