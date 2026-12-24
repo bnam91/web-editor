@@ -155,8 +155,12 @@ export function igBtnSet(icn, on) {
   if (!spec || igBtnOn(icn) === !!on) return false;
   const name = on ? spec.on : spec.off;
   icn.dataset.iconName = name;
+  /* 지디 재현(9503 503d81eb0) — 아래 함수가 style 을 통째로 다시 써서 저장 아이콘의 줄 끝 정렬(align-self flex-end + margin-left auto)이 지워져 x≈384 → 255 로 옮겨감
+   * ⇒ 옛 인라인 style 중 그 함수가 안 쓴 것(여백·정렬·색 등)을 그대로 되돌림 = 켬/끔은 그림만 바뀜 · 자리 무변(하트·저장 같은 길) */
+  const old = document.createElement('i').style; old.cssText = icn.getAttribute('style') || '';
   window._applyIconifyBlockStyle?.(icn, IG_ICONS[name], parseInt(icn.dataset.size, 10) || 24, parseInt(icn.dataset.rotation, 10) || 0);
-  if (icn.dataset.iconColor) icn.style.color = icn.dataset.iconColor;   // 위 함수가 style 을 통째로 다시 쓴다 — 토큰이 비면 옛 색 그대로
+  for (const k of old) if (!icn.style.getPropertyValue(k)) icn.style.setProperty(k, old.getPropertyValue(k), old.getPropertyPriority(k));
+  if (icn.dataset.iconColor) icn.style.color = icn.dataset.iconColor;   // 토큰이 비면 옛 색 그대로
   _paintIcon(icn, igToken(on ? spec.onTok : '--ui-ig-ink'));
   return true;
 }
