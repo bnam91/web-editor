@@ -37,9 +37,10 @@ const look = (page, id) => page.evaluate((id) => {
   const t = kids[0], tr = t ? t.getBoundingClientRect() : null;
   /* 안 고른 프레임 안은 pointer-events 0(_ng-clip-scene 주) → 잴 동안만 에셋 auto · 히트 검사는 overflow 자름을 따름 = 칸 밖에 보이나 */
   const pe = t ? t.style.pointerEvents : ''; if (t) t.style.pointerEvents = 'auto';
-  const at = tr ? document.elementFromPoint(Math.min(R.right + 8, innerWidth - 2), tr.top + tr.height / 2) : null;
+  /* elementsFromPoint(여럿) — 고른 칸이면 그 점 맨 위 = 고름 덧칠(손잡이 등)이라 하나만 보면 놓침(고침 첫 판 R2·R4: 끔·visible 인데 false) · 자름은 그대로 따름 */
+  const hits = tr ? document.elementsFromPoint(Math.min(R.right + 8, innerWidth - 2), tr.top + tr.height / 2) : [];
   if (t) t.style.pointerEvents = pe;
-  return { clip: c.dataset.clipContent ?? null, ov: cs.overflowX, over: Math.round((right - R.right + R.left - left) / k), seenOutside: !!(at && t && t.contains(at)) };
+  return { clip: c.dataset.clipContent ?? null, ov: cs.overflowX, over: Math.round((right - R.right + R.left - left) / k), seenOutside: !!t && hits.some((h) => t === h || t.contains(h)) };
 }, id);
 /* 칸 A: tA 뺌 · 에셋 aWide(칸 + OVER) · conv = 옛→새 바꾼 칸 꼴(data-gf-cell + 'false' · ng-110 R5 = 옛 문서 흉내) */
 async function dress(page, s, conv = false) {
