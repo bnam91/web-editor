@@ -153,14 +153,14 @@ async function photo(page, id) {
 async function setAlpha(page, a) { const f = page.locator('#cdl-label-color-alpha'); await f.fill(String(a)); await f.press('Enter'); await raf2(page); }
 async function setMode(page, mode) { await page.click(`[data-cdl="label:mode"][data-mode="${mode}"]`); await raf2(page); }
 async function setEye(page, eye) { const p = await page.getAttribute('#cdl-label-fill-eye', 'aria-pressed'); if ((p === 'true') !== (eye === 'off')) { await page.click('#cdl-label-fill-eye'); await raf2(page); } }
-async function userColor(page, id) {
+async function userColor(page, id, hexVal = USER_HEX) {
   // 제목 글 블럭 고름(레이어 줄) → Design › 글 색 hex 칸에 입력
   await page.evaluate((i) => { const tb = document.querySelector(`#${i} [data-card-role="title"]`); window.deselectAll?.(); (tb._layerItem || tb).click(); }, id);
   const tab = page.locator('#panel-right .panel-tab[data-rp-tab="design"]');
   if (await tab.isEnabled() && await tab.getAttribute('aria-selected') !== 'true') await tab.click();
   const hex = page.locator('#panel-right input[type="color"][aria-label="글자색"]').first().locator('xpath=ancestor::*[contains(@class,"prop-color-field")][1]//input[contains(@class,"prop-color-hex")]');
   await hex.waitFor({ state: 'visible', timeout: 5000 });
-  await hex.fill(USER_HEX); await hex.press('Enter'); await raf2(page);
+  await hex.fill(hexVal); await hex.press('Enter'); await raf2(page);
 }
 
 /* 상태 짓기 — 돌아오는 값: { id, steps:[{name, m}] } (⌘Z 대조용 걸음마다 잰 값) */
@@ -434,3 +434,64 @@ test('R2 양성대조 자리글 톤 반대 심은 사본 = 빨', async ({ page }
   expect(ob.filter((x) => x.includes('자리글 톤')), '원본 = 자리글 톤 초록').toEqual([]);
   expect(pb.filter((x) => x.includes('자리글 톤')).length, '심은 사본 = 자리글 톤 빨').toBe(1);
 });
+
+/* T-swap(지디 261226 · 앱 ce2f01f26 관문 덧) — Overlay · 어두운 사진 · 눈 끔 → 글 밝아짐 → 저장(밝은 글이 inline 으로 박힘) → 그 카드 사진을 밝은 것(#f0f0e0)으로 바꿈
+ *   → 글이 어두워짐(대비 ≥3) + 다시 열기 뒤에도 어두움(옛 흰색이 안 살아남) · 같은 길을 사용자 글 색 #ff0000 으로 = 글 색 안 바뀜.
+ *   사진 바꿈 = 카드 칸 고름(레이어 줄) › Design › Fill «+» › 색 칸 › 고르개 «이미지» 탭 › 이미지 칸 누름 → 파일 고름 창(filechooser) — Overlay 에선 사진이 카드 칸 배경(그리드 칸 = 고르개 이미지 탭 길)이라 */
+const LIGHT = [0xf0, 0xf0, 0xe0];
+const Mi = (page, id, img) => page.evaluate(([i, im]) => window.__cla.host(i, im), [id, img]);
+const savedTitleStyle = (page, id) => page.evaluate(([i]) => { const d = JSON.parse(window.serializeProject()); const html = d.pages.map((p) => p.canvas || '').join('');
+  const t = document.createElement('template'); t.innerHTML = html; const h = t.content.getElementById(i); const e = h && h.querySelector('[data-card-role="title"] .tb-h1');
+  return e ? { style: e.getAttribute('style') || '', color: e.style.color || '' } : null; }, [id]);
+for (const v of ['auto', 'user']) {
+  test(`T-swap ${v === 'auto' ? '자동 글' : '사용자 글 색 #ff0000'} — 어두운→밝은 사진 바꿈 · 저장·다시 열기`, async ({ page }) => {
+    test.setTimeout(180000);
+    const E = await boot(page);
+    const st = { layout: 'overlay', content: 'typed', a: 100, eye: 'off' };
+    const id = await fresh(page);
+    await photo(page, id); await typeTitle(page, id, TYPED);
+    if (v === 'user') await userColor(page, id, 'FF0000');
+    await pick(page, id); await setMode(page, 'overlay'); await setEye(page, 'off');
+    const m0 = await Mi(page, id, IMG), c0 = m0.cards[0];
+    console.log(`[T-swap ${v}] ① 어두운 사진·눈 끔`, JSON.stringify({ title: c0.title, eff: c0.eff }));
+    if (v === 'auto') {
+      expect.soft(toneOf(c0.title.color), `[T-swap ① 글 밝아짐] 어두운 사진 위 자동 글 톤 · 글 ${c0.title.color} ↔ ${c0.eff}`).toBe('밝음');
+      expect.soft(c0.title.cr, '[T-swap ① 대비 ≥3]').toBeGreaterThanOrEqual(MIN_CONTRAST);
+    } else expect.soft(c0.title.color, '[T-swap ① 사용자 글 색 그대로]').toBe('255,0,0');
+    const sv = await savedTitleStyle(page, id);
+    console.log(`[T-swap ${v}] ② 저장 제목 style`, JSON.stringify(sv));
+    if (v === 'auto') expect.soft(sv && sv.color && toneOf((sv.color.match(/\d+/g) || []).slice(0, 3).join(',')) === '밝음', `[T-swap ② 저장에 밝은 글 inline] ${JSON.stringify(sv)}`).toBe(true);
+    // ③ 그 카드 사진 바꿈
+    const b64 = await page.evaluate((c) => { const k = document.createElement('canvas'); k.width = 64; k.height = 64; const x = k.getContext('2d'); x.fillStyle = `rgb(${c.join(',')})`; x.fillRect(0, 0, 64, 64); return k.toDataURL('image/png').split(',')[1]; }, LIGHT);
+    const before = await page.evaluate((i) => { const cell = [...document.getElementById(i).children].find((c) => c.dataset.gridCell === 'true'); const s = cell.dataset.bgImg || ''; window.deselectAll?.(); cell._layerItem?.click(); return s.length; }, id);
+    // 칸 패널 Design › Fill 색 칸 누름 → 고르개 «이미지» 탭 → 이미지 칸 누름 → 파일 고름 창(진짜 파일 고름 꼴)
+    const dtab = page.locator('#panel-right .panel-tab[data-rp-tab="design"]');
+    if (await dtab.getAttribute('aria-selected') !== 'true') await dtab.click();
+    if (!(await page.locator('#ss-bg-color').count())) await page.click('#ss-fill-add');   // 칸 Fill 이 빈 꼴(data-empty)이면 «+» 로 색 칸부터
+    await page.locator('#ss-bg-color').locator('xpath=ancestor::*[contains(@class,"prop-color-swatch")][1]').click();
+    await page.locator('.goya-cp-popover .goya-cp-tab[data-tab="image"]').click();
+    const [fc] = await Promise.all([page.waitForEvent('filechooser', { timeout: 5000 }), page.locator('.goya-cp-popover [data-el="imgZone"]').click()]);
+    await fc.setFiles({ name: 'light.png', mimeType: 'image/png', buffer: Buffer.from(b64, 'base64') });
+    await page.waitForFunction(([i, n]) => { const cell = [...document.getElementById(i).children].find((c) => c.dataset.gridCell === 'true'); return (cell.dataset.bgImg || '').length !== n; }, [id, before], { timeout: 8000 });
+    await raf2(page);
+    // 다시 그리기가 늦을 수 있어 «글 색이 바뀔 때까지» 3초까지 조건 기다림(안 바뀌면 그대로 잼 → 빨이면 진짜 안 따라감)
+    const waited = await page.waitForFunction(([i, c]) => getComputedStyle(document.querySelector(`#${i} [data-card-role="title"] .tb-h1`)).color.replace(/[^\d,]/g, '') !== c, [id, c0.title.color], { timeout: 3000 }).then(() => '바뀜', () => '3초 안 안 바뀜');
+    console.log(`[T-swap ${v}] ③ 기다림: ${waited}`);
+    const m1 = await Mi(page, id, LIGHT), c1 = m1.cards[0];
+    console.log(`[T-swap ${v}] ③ 밝은 사진으로 바꾼 뒤`, JSON.stringify({ title: c1.title, eff: c1.eff, under: c1.under }));
+    const chk = (c, tag) => {
+      expect.soft(c.eff, `[T-swap ${tag} 전제] 보이는 바탕 = 밝은 사진`).toBe(LIGHT.join(','));
+      if (v === 'auto') { expect.soft(toneOf(c.title.color), `[T-swap ${tag} 글 어두워짐] 글 ${c.title.color} ↔ ${c.eff}`).toBe('어두움');
+        expect.soft(c.title.cr, `[T-swap ${tag} 대비 ≥3] 글 ${c.title.color} ↔ ${c.eff}`).toBeGreaterThanOrEqual(MIN_CONTRAST); }
+      else expect.soft(c.title.color, `[T-swap ${tag} 사용자 글 색 안 바뀜]`).toBe('255,0,0');
+    };
+    chk(c1, '③');
+    // ④ 다시 열기 — 옛 흰색이 안 살아남
+    await page.evaluate(async () => { const s = window.serializeProject(); window.applyProjectData(JSON.parse(s)); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); });
+    const m2 = await Mi(page, id, LIGHT), c2 = m2.cards[0];
+    const sv2 = await savedTitleStyle(page, id);
+    console.log(`[T-swap ${v}] ④ 다시 연 뒤`, JSON.stringify({ title: c2.title, eff: c2.eff, saved: sv2 }));
+    chk(c2, '④');
+    expect.soft([...E.log, ...E.errs], `[T-swap ${v}] 콘솔 오류 0`).toEqual([]);
+  });
+}
