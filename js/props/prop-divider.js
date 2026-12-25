@@ -74,7 +74,7 @@ export function showDividerProperties(block) {
         ${colorFieldHTML({ idPrefix: 'dvd', hex: lineColor, alpha: lineAlpha })}
       </div>
       <div class="prop-row">
-        <span class="prop-label">Preset</span>
+        <span class="prop-label">Style</span>
         <select class="prop-select" id="dvd-style">
           <option value="solid"  ${lineStyle==='solid'  ?'selected':''}>Solid</option>
           <option value="dashed" ${lineStyle==='dashed' ?'selected':''}>Dashed</option>

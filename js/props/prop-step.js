@@ -119,7 +119,7 @@ export function showStepProperties(block, activeIdxArg) {
         <select class="prop-select" id="stb-orient">${[['vertical', '세로'], ['horizontal', '가로']].map(([v, t]) => `<option value="${v}"${stepOrient === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
       </div>
       <div class="prop-row">
-        <span class="prop-label">Preset</span>
+        <span class="prop-label">Style</span>
         <select class="prop-select" id="stb-style">${[['default', 'Default'], ['card', '카드'], ['circle', 'Circle'], ['number', '번호']].map(([v, t]) => `<option value="${v}"${stepStyle === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
       </div>
       <div class="prop-row">   <!-- ★C8 A(layout_v1.29 · 현빈 13077 · 12829) — 스텝 배치(왼·가운데·오른·세로 쌓기) = 블럭 전용 칸 → Component Type 끝 · Layout «Alignment» 걷음 · id·data-align·배선 무변 -->

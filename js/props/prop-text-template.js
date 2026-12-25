@@ -254,7 +254,7 @@ ${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세�
   const _bubble = !isSpeechBubble ? '' : `
       <div id="bubble-style-section">
         <div class="prop-row">
-          <span class="prop-label">Preset</span>
+          <span class="prop-label">Style</span>
           <select class="prop-select" id="bubble-style-select">
             <option value="default" ${currentBubbleStyle==='default'||!currentBubbleStyle?'selected':''}>Default</option>
             <option value="imessage" ${currentBubbleStyle==='imessage'?'selected':''}>iMessage</option>
