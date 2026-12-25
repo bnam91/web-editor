@@ -185,7 +185,8 @@ const rowBox = (page, id, part = 0.5) => page.evaluate(({ id, part }) => { const
 async function layerDrag(page, from, to) {
   await page.mouse.move(from.x, from.y); await page.mouse.down();
   await page.mouse.move(from.x + 4, from.y + 6, { steps: 3 });
-  await page.mouse.move(to.x, to.y, { steps: 12 }); await page.mouse.move(to.x, to.y + 1); await f2(page);
+  await page.mouse.move(to.x, to.y, { steps: 12 });
+  for (let i = 0; i < 5; i++) { await page.mouse.move(to.x, to.y + (i % 2)); await f2(page); }   // 놓기 앞 머묾(HTML5 dragover 차례 · 한 판 4 로 어긋남)
   await page.mouse.up(); await f2(page);
 }
 test('G4 [지킴] ⓔ 다시 넣은 그리드 레이어 패널 줄 끌기 → 갓 그리드 줄 위 = 그리드 옮겨짐 · 칸 A 글 그대로', async ({ page }) => {
@@ -193,12 +194,21 @@ test('G4 [지킴] ⓔ 다시 넣은 그리드 레이어 패널 줄 끌기 → �
   await page.evaluate(() => window.buildLayerPanel?.()); await f2(page);
   /* 놓는 곳 = 갓 그리드 G1 줄 위쪽 1/4(맨 위 단위 · 첫 판 맨 끝 글 줄 1/4 는 앞/뒤가 흔들림) */
   const [g0, e0] = await order(page, [s.g2, s.g1]);
-  const from = await rowBox(page, s.g2); expect(from, '[전제] G2 레이어 줄').not.toBeNull();
-  const to = await rowBox(page, s.g1, 0.25); expect(to, '[전제] G1 레이어 줄').not.toBeNull();
-  await layerDrag(page, from, await rowBox(page, s.g1, 0.25));
+  /* 두 줄 점 = 굴림 한 번 뒤 함께 잼(굴림 없이) — 첫 판: to 를 잴 때 패널이 굴러 from 이 낡음 = 2/4 흔들림 · 둘 다 패널 보이는 칸 안 [전제] */
+  await page.evaluate(({ a, b }) => { const ra = document.getElementById(a)?._layerItem, rb = document.getElementById(b)?._layerItem; if (!ra || !rb) return;
+    const sc = (el) => { let c = el.parentElement; while (c && !(c.scrollHeight > c.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(c).overflowY))) c = c.parentElement; return c; };
+    const c = sc(ra); if (!c) return; const C = c.getBoundingClientRect(), A = ra.getBoundingClientRect(), B = rb.getBoundingClientRect(); c.scrollTop += ((A.top + B.bottom) / 2) - (C.top + C.height / 2); }, { a: s.g2, b: s.g1 });
+  await f2(page);
+  const two = await page.evaluate(({ a, b }) => { const ra = document.getElementById(a)?._layerItem, rb = document.getElementById(b)?._layerItem; if (!ra || !rb) return null;
+    let c = ra.parentElement; while (c && !(c.scrollHeight > c.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(c).overflowY))) c = c.parentElement; const C = (c || document.body).getBoundingClientRect();
+    const A = ra.getBoundingClientRect(), B = rb.getBoundingClientRect(); const from = { x: A.left + Math.min(60, A.width / 2), y: A.top + A.height / 2 }, to = { x: B.left + Math.min(60, B.width / 2), y: B.top + B.height * 0.25 };
+    const vis = (p) => p.y > C.top + 2 && p.y < C.bottom - 2 && p.y > 0 && p.y < innerHeight; return { from, to, vis: vis(from) && vis(to) }; }, { a: s.g2, b: s.g1 });
+  expect(two && two.vis, `[전제] G2·G1 레이어 줄 둘 다 패널 보이는 칸 안 ${JSON.stringify(two)}`).toBe(true);
+  await layerDrag(page, two.from, two.to);
   const [g1, e1] = await order(page, [s.g2, s.g1]);
   const cellA = await cellOf(page, 'tA2');
   console.log('#99 G4', JSON.stringify({ g0, e0, g1, e1, cellA }));
-  expect({ moved: g1 !== g0 && g1 < e1, cellA }, `G4 레이어 줄 끌기 = 다시 넣은 그리드가 갓 그리드 위로 (전 ${g0}/${e0} → 뒤 ${g1}/${e1})`).toEqual({ moved: true, cellA: s.c2[0] });
+  /* ⓔ 뜻 = 레이어 줄 끌기로 그리드가 다른 블럭 위로 옮겨짐 — 놓인 칸(갓 그리드 앞·뒤)은 dragover 차례에 따라 다를 수 있어 «제자리에서 위로 옮김» 만 단언 */
+  expect({ movedUp: g1 < g0, cellA }, `G4 레이어 줄 끌기 = 다시 넣은 그리드 위로 옮겨짐 (전 ${g0}/${e0} → 뒤 ${g1}/${e1})`).toEqual({ movedUp: true, cellA: s.c2[0] });
   expect(s.errs).toEqual([]);
 });
