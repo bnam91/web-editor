@@ -12,7 +12,7 @@ const OLD_BODY = 'M16 52H60Q76 52 76 68V132Q76 140 68 140Q60 140 60 132V84H56V23
 test('P1 키·라벨·비 유지 — person / 「사람」 / viewBox 76×240', () => {
   const p = GRAPH_SHAPE_PRESETS.person;
   assert.ok(p, '전제: person 키가 남아 있다(옛 저장 파일의 barShape="person")');
-  assert.equal(p.label, '사람');
+  assert.equal(p.label, 'Person');   // ★기대 바뀜(지디 261224 A 한글 · 20 표 ⓐ grb-shape-select «사람» → 8910 «Person»): 라벨 글만 · 키 person·비 무변
   assert.equal(shapeSvgOf('person'), p.svg);
   assert.deepEqual(shapeAspect(p.svg), { w: 76, h: 240, ratio: 76 / 240 });
 });

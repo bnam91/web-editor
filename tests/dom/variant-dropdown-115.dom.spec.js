@@ -29,16 +29,16 @@ const ds = (page) => page.evaluate(() => ({ ...document.getElementById('v115B').
 /* [이름, 만들기, 블럭 셀렉터, [[select id, 라벨, 바꿀 값, (ds) => 저장된 값]…]] */
 const PANELS = [
   ['step', 'window.addStepBlock()', '.step-block', [
-    ['stb-orient', '방향', 'horizontal', (d) => d.stepOrient],
-    ['stb-style', '스타일', 'card', (d) => d.stepStyle]]],
+    ['stb-orient', 'Direction', 'horizontal', (d) => d.stepOrient],
+    ['stb-style', 'Style', /* ★뜻 바뀜 까닭(지디 261225 A 한→영 · 탑 GO · f8): 앱 글 한→영 — 같은 칸·같은 뜻 · ★기대 다시 갈음(지디 261225): 카탈로그 8910 칸 키 lbl-style 이 이김 = «Style»(f7 앱 라벨 고침 짝 · 옛 Preset) */ 'card', (d) => d.stepStyle]]],
   ['zoom', 'window.addZoomBlock()', '.zoom-block', [
-    ['zm-shape', '모양', 'circle', (d) => d.shape]]],
+    ['zm-shape', 'Shape', 'circle', (d) => d.shape]]],
   ['banner02', 'window.addBanner02Block()', '.banner02-block', [
-    ['bn2-variant', '변형', '@other', (d) => d.variant]]],
+    ['bn2-variant', 'Variant', '@other', (d) => d.variant]]],
   ['infocard', 'window.addInfoCardBlock()', '.infocard-block', [
-    ['ifc-variant', '변형', 'price', (d) => d.variant]]],
+    ['ifc-variant', 'Variant', 'price', (d) => d.variant]]],
   ['radial', 'window.addRadialBlock()', '.radial-block', [
-    ['rdl-shape', '모양', 'arc', (d) => d.shape],
+    ['rdl-shape', 'Shape', 'arc', (d) => d.shape],
     ['rdl-marker', '마커', 'dot', (d) => d.marker]]],
   ['grid-ifg', 'window.addInfographicBlock()', '.grid-block', [
     ['grd-ifg-preset', 'Preset', 'lines', (d) => d.ifgPreset]]],   // ★기대 바뀜(s0pos e8513a0e3 · 옛 그리드 패널 낱말 영어 · 지디 15:1x · 단언 수 같음)

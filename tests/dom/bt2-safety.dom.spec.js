@@ -162,6 +162,9 @@ test('T1b 옛 버블(data-lines 없음) — 실제 저장→불러오기 뒤 out
 /* 핀 갱신 기록 — 261129 탑-asks: rpqa asks A5(b168e6ba9 · g3#4) 그리드 블럭 배경 켬/끔 = Fill 머리 ＋ — block 상태 = 체크 grd-bbg-toggle 1 지움 ↔ ＋ grd-bbg-fill-add 1 더함 · 하위 제목 «블럭 배경» 1 빠짐(T6_SPEC.SWAP 한 쌍) · 끈 판 Fill 빈 판(ui-fill) · 나머지 7상태 무변 · 판정 ①~⑥ 통과 · del 양성대조 여전히 거절 */
 /* 핀 갱신 기록 — 261123 탑(2): check 이관(현빈 261123 «온/오프 = 체크» · 태양 §2c) — 8상태 각 1줄 · BT2_GOLDEN=update 판정 ①~⑥ 통과(라벨은 체크 옆 글 · 머리 «켜기» 는 제목 아님 · 컨트롤 ③ 그대로) */
 /* 핀 갱신 기록 — 261123 탑: c01213d37(QA dev37 권고 묶음 1 «그리드 Position 빈 줄» · 지디 GO) 이 Position 절 빈 칸 자리에 상태 라벨 «흐름 안에 있음»을 넣음(떴을 때 «섹션 위에 떠 있음» 과 짝) → 8상태 각 +1 줄 · 지운 토막 0(가드 통과) */
+let KB = (x) => x;   // 0.9.16 A 한→영 되돌림 짝(tests/unit/_ko-sweep-back.mjs · 지디 261225 미리 GO)
+const kbDeep = (v) => (typeof v === 'string' ? KB(v) : Array.isArray(v) ? v.map(kbDeep) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, kbDeep(x)])) : v);
+test.beforeAll(async () => { KB = (await import(require('url').pathToFileURL(require('path').join(__dirname, '..', 'unit', '_ko-sweep-back.mjs')).href)).koSweepBack; });
 test('T6 그리드 패널 — 상태 7가지의 우측 패널 HTML 이 핀과 바이트 같다(C2 host 리팩터 무변 증인)', async ({ page }) => {
   await freshCanvas(page);
   const got = await page.evaluate((png) => {
@@ -363,7 +366,7 @@ test('T6 그리드 패널 — 상태 7가지의 우측 패널 HTML 이 핀과 �
     }, { old, got, S: T6_SPEC });
     expect(bad, '★갱신 거절 — 옛 골든 → 새 산출의 차이가 U1 뜻한 꼴(①~⑥) 밖이다').toEqual([]);
   }
-  golden('grid-panel', got, { guardDeletes: false });   // ⛔토막 지움 가드 대신 바로 위 U1 판정식(①~⑥)
+  golden('grid-panel', kbDeep(got), { guardDeletes: false });   // ★0.9.16 A 한→영(지디 261225 미리 GO · f8) — 지금 판 글에 되돌림 짝(koSweepBack) 걸고 골든과 견줌   // ⛔토막 지움 가드 대신 바로 위 U1 판정식(①~⑥)
 });
 
 // ─────────── T5r BT2 가 만들 위험 — editMessage 가 lines 를 지운다(지금 모양) ───────────

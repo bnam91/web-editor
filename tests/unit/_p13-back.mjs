@@ -26,4 +26,5 @@ const PAIRS = [
   ['Block visibility — on hold · sections only for now', '블럭 보이기 — 보류(7-2 · 현빈 261124 10:59) · 지금은 섹션만'],
   ['Individual corners — on hold', 'Individual corners(모서리 따로) — 보류(7-3 · 현빈 261124 14:39)'],   // ★네갭 eb438591b APP_CORNERS_WHY 영어(P13 덧 · 지디 corners △ 판 261214)
 ];
-export function p13back(h) { let s = String(h); for (const [n, o] of PAIRS) s = s.split(n).join(o); return s; }
+import { koSweepBack } from './_ko-sweep-back.mjs';   // ★기대 바뀜(지디 261224 A 한글): 0.9.16 A 판 낱말도 같이 되돌림(짝 = _ko-sweep-back.mjs 한 곳)
+export function p13back(h) { let s = String(h); for (const [n, o] of PAIRS) s = s.split(n).join(o); return koSweepBack(s); }

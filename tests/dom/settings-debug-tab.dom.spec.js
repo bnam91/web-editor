@@ -74,7 +74,7 @@ test('DBG1 디버깅 탭은 눌리고, 개발자·협업 탭은 여전히 비활
     .map((b) => ({ tab: b.dataset.tab, disabled: b.disabled, text: b.textContent.trim() })));
   const dbg = tabs.find((t) => t.tab === 'debug');
   expect(dbg, '디버깅 탭이 없다').toBeTruthy();
-  expect(dbg.text).toBe('디버깅');
+  expect(dbg.text).toBe('Debug');  // ★뜻 바뀜 까닭(지디 261225 A 한→영 미리 GO · f8): 앱 글 한→영 — 같은 칸·같은 뜻
   expect(dbg.disabled).toBe(false);
   expect(tabs.find((t) => t.tab === 'dev').disabled, '개발자 탭은 계속 비활성이어야 한다').toBe(true);
 

@@ -80,7 +80,7 @@ test('B3 ⌘X = 옛 토스트 · 그리드 그대로', async ({ page }) => {
   await tapBand(page, 'col', 1);
   await page.evaluate(() => { const t = document.getElementById('editor-toast'); if (t) { t.textContent = ''; t.classList.remove('show'); } });
   await page.keyboard.press('Meta+x');
-  await expect.poll(() => page.evaluate(() => document.getElementById('editor-toast')?.textContent || ''), '★옛 토스트').toContain('칸 범위 지우기·잘라내기는 아직 안 돼요');
+  await expect.poll(() => page.evaluate(() => document.getElementById('editor-toast')?.textContent || ''), '★옛 토스트').toContain("Cutting a cell range isn't supported yet");
   const st = await state(page, s.host);
   expect(st.cols, '열 그대로').toBe(3);
   expect(await page.evaluate((h) => !!document.getElementById(h), s.host), '그리드 그대로').toBe(true);

@@ -14,11 +14,11 @@ const { test, expect } = require('@playwright/test');
 const { bootApp, ROOT } = require('./_root-harness.js');
 /* ⑥ 깃발 — 잴 판(ROOT)의 COMP_TAB_FAMILY.f6 · 꺼진 판(⑥ 미merge · 통합 줄 2f8f3f3cc) = ⑥ 줄 조건 skip(하드 skip 아님 · 켜진 판·앞 머리 28ec10b00 은 그대로 잼) */
 const F6 = /export const COMP_TAB_FAMILY = \{[^}]*\bf6: true/.test(require('fs').readFileSync(require('path').join(ROOT, 'js/props/_panel-frame.js'), 'utf8'));
-const DVD_FULL_WHY = '선이 꽉 차서 정렬할 자리가 없어요 — 선 폭을 줄이세요';   // ④ 5f5b090be 구분선 꽉 폭 까닭(지디 261209 · f34b D2 와 같은 글)
+const DVD_FULL_WHY = 'The line is full width, so there is no room to align — make the line narrower';  // ★뜻 바뀜 까닭(지디 261225 A 한→영 미리 GO · f8): 앱 글 한→영 — 같은 칸·같은 뜻 ·   // ④ 5f5b090be 구분선 꽉 폭 까닭(지디 261209 · f34b D2 와 같은 글)
 /* 흐름 항목 = 블럭이 흐름(.row·.section-inner) 바로 아래 아니면 그 감싸개(도형 = 도형 프레임 안 절대) · ⌘Z 가 DOM 을 다시 세우니 읽을 때마다 새로 찾음 */
 const ITEM = "window.__fa6item = (b) => { let it = b; while (it.parentElement && !it.parentElement.matches('.row, .section-inner, .section-block')) it = it.parentElement; return it; };";
 
-const V_WHY = '세로 자리는 흐름 차례가 정해요', H_WHY = '가로 자리는 흐름 차례가 정해요';
+const V_WHY = 'Vertical position follows the flow order', H_WHY = 'Horizontal position follows the flow order';  // ★뜻 바뀜 까닭(지디 261225 A 한→영 미리 GO · f8): 앱 글 한→영 — 같은 칸·같은 뜻
 /* 묶음 · 이름 · 넣는식 · 클래스 · row(부모 가로 줄 장면 됨 — 주석 = 섹션 직속 떠 있는 꼴이라 가로 줄 부모 없음) — 켠 블럭(f3): ③ 에셋·목업·아이콘 · ④ 도형·구분선·벡터 · ⑤ 주석 · ⑥ 17 */
 const ANNOT = "(()=>{const s=document.querySelector('#canvas .section-block');const b=makeAnnotationBlock({points:[[20,20],[160,90]],text:'FR',labelRadius:0});s.appendChild(b);window.bindAnnotationSelect?.(b);})()";
 const ALL = [

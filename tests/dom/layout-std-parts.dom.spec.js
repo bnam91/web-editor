@@ -41,7 +41,7 @@ test('AL1 asset Layout = 표준 꼴 — 슬라이더 0 · 작은 라벨 Width | 
       cellH: Math.round(document.querySelector('[data-field="layout-w"]')?.getBoundingClientRect().height || 0),
     };
   });
-  expect(o).toEqual({ body: true, sliders: 0, labels: ['Width', 'Height'], w: true, h: true, sizeSub: false, padSub: null /* ★기대 바뀜(C7 ② 13108 L5a · comp3 519d9a571 에셋 Padding = 공용 layoutPadSlotHTML(na) 흐린 슬롯 · 작은 제목 0) · 옛 'Padding' */, chain: ['end-slot', 'false', 'true', '너비가 줄 폭에 맞춰져 있어 비율을 묶을 수 없어요', true], cellH: 24 });
+  expect(o).toEqual({ body: true, sliders: 0, labels: ['Width', 'Height'], w: true, h: true, sizeSub: false, padSub: null /* ★기대 바뀜(C7 ② 13108 L5a · comp3 519d9a571 에셋 Padding = 공용 layoutPadSlotHTML(na) 흐린 슬롯 · 작은 제목 0) · 옛 'Padding' */, chain: ['end-slot', 'false', 'true', "Width follows the row, so proportions can't be locked", true], cellH: 24 });
   expect((await blockWH(page)).lock, '★기본(켬)이면 키를 안 쓴다 — 옛 저장본 바이트 무변').toBe(null);
   expect(errs).toEqual([]);
 });
@@ -52,7 +52,7 @@ test('AL2 꽉참 = 사슬 막힘 · H 바꿔도 W 그대로 → 고정 폭(430)�
   const [w0, h0] = await nums(page);
   expect(w0, '전제 — 새 에셋 = 꽉참').toBe(860);
   const chain = () => page.evaluate(() => { const b = document.getElementById('asset-ratio'); return [b.getAttribute('aria-pressed'), b.getAttribute('aria-disabled'), b.title]; });
-  expect(await chain()).toEqual(['false', 'true', '너비가 줄 폭에 맞춰져 있어 비율을 묶을 수 없어요']);
+  expect(await chain()).toEqual(['false', 'true', "Width follows the row, so proportions can't be locked"]);
   const wcss0 = await page.evaluate((s) => (0, eval)(s).style.width, A);
   await setNum(page, 'asset-h-number', 500);
   expect(await nums(page), '★꽉참이면 H 만 바뀐다').toEqual([860, 500]);
@@ -61,7 +61,7 @@ test('AL2 꽉참 = 사슬 막힘 · H 바꿔도 W 그대로 → 고정 폭(430)�
   expect((await blockWH(page)).lock).toBe(null);
   await setNum(page, 'asset-w-number', 430);
   expect(await nums(page), '꽉참에서 시작한 편집은 안 따라감').toEqual([430, 500]);
-  expect(await chain(), '★고정 폭 = 사슬 다시 켬(기본)').toEqual(['true', null, '비율 사슬 — 켜면 W 를 바꿀 때 H 가 비율대로(H 도 같다)']);
+  expect(await chain(), '★고정 폭 = 사슬 다시 켬(기본)').toEqual(['true', null, 'Constrain proportions — W and H change together']);   // ★뜻 바뀜 까닭(지디 261225 A 한→영 · 탑 GO · f8): 앱 글 한→영 — 같은 칸·같은 뜻
   await countHistory(page);
   await setNum(page, 'asset-w-number', 215);
   expect(await nums(page)).toEqual([215, 250]);

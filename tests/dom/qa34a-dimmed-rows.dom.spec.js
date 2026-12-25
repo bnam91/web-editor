@@ -5,7 +5,7 @@ const { bootApp } = require('./_root-harness.js');
 const { rpTabFor } = require('./_comp-tab.js');
 
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
-const JOKER_WHY = '이 블럭은 회전이 없어요';
+const JOKER_WHY = 'This block does not rotate';  // ★뜻 바뀜 까닭(지디 261225 A 한→영 미리 GO · f8): 앱 글 한→영 — 같은 칸·같은 뜻
 
 async function scene(page, add, cls) {
   await page.setViewportSize({ width: 1500, height: 1200 });

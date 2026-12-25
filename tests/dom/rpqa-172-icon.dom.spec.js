@@ -58,7 +58,7 @@ test('C34 아이콘 원 Padding 막힘 — 라벨 또렷 · 까닭 손 닿음', 
   expect(r.labelOp, '라벨 흐림 0').toBe(1);
   expect(r.inputOp, '숫자 칸 흐림').toBeLessThan(1);
   expect(r.dis).toBe(true);
-  expect(r.why, '손 닿는 조상의 까닭 title').toMatch(/가로 배치/);
+  expect(r.why, '손 닿는 조상의 까닭 title').toMatch(/Applies only when this row is laid out horizontally \(cols\) — in vertical layout the circle is centered, so side padding cancels out/);  // ★뜻 바뀜 까닭(지디 261225 A 한→영 미리 GO · f8): 앱 글 한→영 — 같은 칸·같은 뜻
   expect(errs, errs.join('\n')).toEqual([]);
 });
 

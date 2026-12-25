@@ -350,7 +350,7 @@ test('C3 ★이름이 «정확히» 그 6개다 — 집합 완전 일치 (여분
  *   특히 prop-iconify 의 「중앙 정렬」은 «텍스트» 정렬이라 그대로 둬야 한다.
  *   (객체정렬의 「중앙 정렬」 2곳만 「가운데 정렬 (수직)」로 갔다) */
 const TEXT_ALIGN_KEPT = [
-  ['js/props/prop-iconify.js', ['좌측 정렬', '중앙 정렬', '우측 정렬']],
+  ['js/props/prop-iconify.js', ['Align left', 'Align center', 'Align right']],   // ★기대 바뀜(지디 261224 A 한글 · 0.9.16): 텍스트정렬 낱말 영어 · 셋 그대로(prop-sticker 앞선 예)
   ['js/props/prop-chat.js',    ['좌측 정렬', '우측 정렬']],
   ['js/props/prop-sticker.js', ['Align left', 'Align center', 'Align right']],   // ★기대 바뀜(s0pos 741b78aa1 SP · 스티커 낱말 영어 · 지디 15:1x · 단언 수 같음)
 ];

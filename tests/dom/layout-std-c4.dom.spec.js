@@ -8,7 +8,7 @@ const { bootApp } = require('./_root-harness.js');
 const { rpTabFor } = require('./_comp-tab.js');   // ★④ f4 켬(COMP_TAB_FAMILY.f4 · 현빈 13590): 별점 토글(#shape-star-rating-toggle) = Content 절 = Component 탭
 
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>';
-const FULLW = '너비가 줄 폭에 맞춰져 있어 비율을 묶을 수 없어요';
+const FULLW = "Width follows the row, so proportions can't be locked";  // ★뜻 바뀜 까닭(지디 261225 A 한→영 미리 GO · f8): 앱 글 한→영 — 같은 칸·같은 뜻
 /* [이름, 더하기, 고르기, 패널 함수, 숫자 칸 id 들, [편집 칸, 값, 읽기 식]] */
 const BLOCKS = [
   ['frame', 'window.addFrameBlock()', "document.querySelector('#canvas .frame-block.selected')", 'showFrameProperties',
@@ -88,7 +88,7 @@ test('LC2 modal 모드 = 드롭다운(옛 세그먼트 data-wm/data-hm 걷음) �
   await page.selectOption('#mdl-wm', 'fixed');
   await page.selectOption('#mdl-hm', 'fixed');
   const s1 = await st();
-  expect(s1).toMatchObject({ wmV: 'fixed', hmV: 'fixed', wDis: false, hDis: false, key: ['fixed', 'fixed'], chain: [null, '비율 사슬 — 켜면 W 를 바꿀 때 H 가 비율대로(H 도 같다)'] });
+  expect(s1).toMatchObject({ wmV: 'fixed', hmV: 'fixed', wDis: false, hDis: false, key: ['fixed', 'fixed'], chain: [null, 'Constrain proportions — W and H change together'] });
   await setNum(page, 'mdl-w-number', 400);
   expect(await page.evaluate(() => window.__b.dataset.width)).toBe('400');
   await page.selectOption('#mdl-wm', 'full');

@@ -12,7 +12,7 @@ const { bootApp } = require('./_root-harness.js');
 
 const ONLY = process.env.F34B ? process.env.F34B.split(',') : null;
 const on = (k) => !ONLY || ONLY.includes(k);
-const LINE_FULL_WHY = '선이 꽉 차서 정렬할 자리가 없어요 — 선 폭을 줄이세요';
+const LINE_FULL_WHY = 'The line is full width, so there is no room to align — make the line narrower';  // ★뜻 바뀜 까닭(지디 261225 A 한→영 미리 GO · f8): 앱 글 한→영 — 같은 칸·같은 뜻
 
 async function scene(page, make, cls) {
   await page.setViewportSize({ width: 1700, height: 1100 });

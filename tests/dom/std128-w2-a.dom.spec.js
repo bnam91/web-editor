@@ -74,7 +74,7 @@ test('L1 label-group Kind — prop-hint 0 · 라벨 «프리셋»', async ({ pag
   const errs = await tags(page, false);
   const o = await page.evaluate((P) => ({ hints: document.querySelectorAll(`${P} .prop-hint`).length,
     label: document.querySelector(`${P} #lg-style-select`)?.parentElement?.querySelector('.prop-label')?.textContent.trim() }), P);
-  expect(o).toEqual({ hints: 0, label: '프리셋' });
+  expect(o).toEqual({ hints: 0, label: 'Preset' });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 

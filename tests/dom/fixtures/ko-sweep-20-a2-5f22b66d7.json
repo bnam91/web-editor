@@ -1,0 +1,481 @@
+{
+ "base": "5f22b66d7",
+ "from": "ko-sweep 20행 표 나눔 ⓐ′(8910 같은 낱말 짝 · 다른 자리 · 지디 판 = 짓기 범위) · intel-f9 261224",
+ "rows": [
+  {
+   "state": "text-block",
+   "sec": "kind",
+   "id": "txt-label-padx-wrap",
+   "text": "태그 좌우",
+   "en": "Tag padding"
+  },
+  {
+   "state": "speech-bubble-block",
+   "sec": "kind",
+   "id": "txt-label-padx-wrap",
+   "text": "태그 좌우",
+   "en": "Tag padding"
+  },
+  {
+   "state": "flow-child-text",
+   "sec": "kind",
+   "id": "txt-label-padx-wrap",
+   "text": "태그 좌우",
+   "en": "Tag padding"
+  },
+  {
+   "state": "icon-circle-block",
+   "sec": "content",
+   "id": "psec-content-body",
+   "text": "내용 자르기",
+   "en": "Clip content"
+  },
+  {
+   "state": "label-group-block",
+   "sec": "kind",
+   "id": "psec-kind-body",
+   "text": "프리셋",
+   "en": "Preset"
+  },
+  {
+   "state": "coupon-block",
+   "sec": "kind",
+   "id": "psec-kind-body",
+   "text": "프리셋",
+   "en": "Preset"
+  },
+  {
+   "state": "label-group-block",
+   "sec": "kind",
+   "id": "lg-preset-delete-btn",
+   "text": "삭제",
+   "en": "Remove / Remove cell / Remove image / Remove column"
+  },
+  {
+   "state": "label-group-block",
+   "sec": "kind",
+   "id": "lg-preset-name-cancel",
+   "text": "취소",
+   "en": "Cancel"
+  },
+  {
+   "state": "label-group-block",
+   "sec": "size",
+   "id": "psec-size-body",
+   "text": "전체 높이",
+   "en": "All tags height"
+  },
+  {
+   "state": "graph-block",
+   "sec": "kind",
+   "id": "grb-type-pie",
+   "text": "원형",
+   "en": "Circle"
+  },
+  {
+   "state": "graph-block",
+   "sec": "content",
+   "id": "psec-content-body",
+   "text": "값 표시",
+   "en": "Show values"
+  },
+  {
+   "state": "graph-block",
+   "sec": "content",
+   "id": "psec-content-body",
+   "text": "카테고리 표시",
+   "en": "Show categories"
+  },
+  {
+   "state": "graph-block",
+   "sec": "content",
+   "id": "psec-content-body",
+   "text": "축 보이기",
+   "en": "Show axis"
+  },
+  {
+   "state": "graph-block",
+   "sec": "content",
+   "id": "psec-content-body",
+   "text": "격자선 보이기",
+   "en": "Show grid"
+  },
+  {
+   "state": "graph-block",
+   "sec": "content",
+   "id": "psec-content-body",
+   "text": "꺾은선 얹기",
+   "en": "Show line overlay"
+  },
+  {
+   "state": "graph-block",
+   "sec": "content",
+   "id": "psec-content-body",
+   "text": "숫자",
+   "en": "Number"
+  },
+  {
+   "state": "graph-block",
+   "sec": "special",
+   "id": "psec-special-1-body",
+   "text": "모양",
+   "en": "Shape"
+  },
+  {
+   "state": "divider-block",
+   "sec": "special",
+   "id": "psec-special-0-body",
+   "text": "스타일",
+   "en": "Style",
+   "rid": "#dvd-style section-component-33",
+   "why": "★기대 갈음(지디 261225 · 8910 lbl-style 이 이김 · f8): 옛 Preset → Style · 같은 칸·같은 뜻"
+  },
+  {
+   "state": "bridge-block",
+   "sec": "special",
+   "id": "psec-special-0-body",
+   "text": "모양",
+   "en": "Shape"
+  },
+  {
+   "state": "bridge-block",
+   "sec": "special",
+   "id": "psec-special-0-body",
+   "text": "너비",
+   "en": "Tail width"
+  },
+  {
+   "state": "bridge-block",
+   "sec": "special",
+   "id": "psec-special-0-body",
+   "text": "깊이",
+   "en": "Tail depth"
+  },
+  {
+   "state": "bridge-block",
+   "sec": "special",
+   "id": "psec-special-0-body",
+   "text": "곡률",
+   "en": "Tail curve"
+  },
+  {
+   "state": "infocard-block",
+   "sec": "kind",
+   "id": "psec-kind-body",
+   "text": "변형",
+   "en": "Variant"
+  },
+  {
+   "state": "banner02-block",
+   "sec": "kind",
+   "id": "psec-kind-body",
+   "text": "변형",
+   "en": "Variant"
+  },
+  {
+   "state": "infocard-block",
+   "sec": "typography",
+   "id": "psec-typography-body",
+   "text": "크기",
+   "en": "Size"
+  },
+  {
+   "state": "innercard-block",
+   "sec": "effects",
+   "id": "icd-fx-shadow",
+   "text": "그림자",
+   "en": "Shadow"
+  },
+  {
+   "state": "modal-block",
+   "sec": "content",
+   "id": "psec-content-body",
+   "text": "이모지",
+   "en": "Emoji"
+  },
+  {
+   "state": "modal-block",
+   "sec": "effects",
+   "id": "mdl-deco-tail-group",
+   "text": "없음",
+   "en": "None"
+  },
+  {
+   "state": "modal-block",
+   "sec": "effects",
+   "id": "mdl-deco-tape-group",
+   "text": "없음",
+   "en": "None"
+  },
+  {
+   "state": "speech-bubble-block",
+   "sec": "special",
+   "id": "bubble-style-section",
+   "text": "스타일",
+   "en": "Style",
+   "rid": "#bubble-style-select 11",
+   "why": "★기대 갈음(지디 261225 · 8910 lbl-style 이 이김 · f8): 옛 Preset → Style · 같은 칸·같은 뜻"
+  },
+  {
+   "state": "speech-bubble-block",
+   "sec": "special",
+   "id": "bubble-style-section",
+   "text": "발신자 이름",
+   "en": "Sender name"
+  },
+  {
+   "state": "speech-bubble-block",
+   "sec": "special",
+   "id": "txt-bubble-section-body",
+   "text": "배경색",
+   "en": "Tag fill"
+  },
+  {
+   "state": "banner02-block",
+   "sec": "content",
+   "id": "psec-content-body",
+   "text": "글자색",
+   "en": "Text color"
+  },
+  {
+   "state": "banner02-block",
+   "sec": "content",
+   "id": "bn2-img-upload",
+   "text": "이미지 추가",
+   "en": "Choose"
+  },
+  {
+   "state": "mockup-block",
+   "sec": "content",
+   "id": "psec-content-body",
+   "text": "섹션",
+   "en": "Section"
+  },
+  {
+   "state": "mockup-block",
+   "sec": "effects",
+   "id": "mkp-fx-shadow",
+   "text": "그림자",
+   "en": "Shadow"
+  },
+  {
+   "state": "step-block",
+   "sec": "kind",
+   "id": "psec-kind-body",
+   "text": "방향",
+   "en": "Direction"
+  },
+  {
+   "state": "step-block",
+   "sec": "kind",
+   "id": "psec-kind-body",
+   "text": "스타일",
+   "en": "Style",
+   "rid": "#stb-style 35",
+   "why": "★기대 갈음(지디 261225 · 8910 lbl-style 이 이김 · f8): 옛 Preset → Style · 같은 칸·같은 뜻"
+  },
+  {
+   "state": "step-block",
+   "sec": "kind",
+   "id": "stb-style",
+   "text": "기본",
+   "en": "Default"
+  },
+  {
+   "state": "step-block",
+   "sec": "kind",
+   "id": "stb-style",
+   "text": "원형",
+   "en": "Circle"
+  },
+  {
+   "state": "step-block",
+   "sec": "content",
+   "id": "stb-step-chips",
+   "text": "전체",
+   "en": "All"
+  },
+  {
+   "state": "step-block",
+   "sec": "layout",
+   "id": "stb-connector-style-row",
+   "text": "스타일",
+   "en": "Preset"
+  },
+  {
+   "state": "coupon-block",
+   "sec": "kind",
+   "id": "cpn-presets",
+   "text": "① 점선 · 세로",
+   "en": "Perforated"
+  },
+  {
+   "state": "quote-block",
+   "sec": "special",
+   "id": "qt-marks-section-body",
+   "text": "모양",
+   "en": "Shape"
+  },
+  {
+   "state": "quote-block",
+   "sec": "special",
+   "id": "qt-marks-section-body",
+   "text": "부호 크기",
+   "en": "Mark size"
+  },
+  {
+   "state": "quote-block",
+   "sec": "special",
+   "id": "qt-marks-section-body",
+   "text": "부호 위치",
+   "en": "Mark Y"
+  },
+  {
+   "state": "quote-block",
+   "sec": "special",
+   "id": "qt-marks-section-body",
+   "text": "앞",
+   "en": "Show before mark"
+  },
+  {
+   "state": "quote-block",
+   "sec": "special",
+   "id": "qt-marks-section-body",
+   "text": "뒤",
+   "en": "Show after mark"
+  },
+  {
+   "state": "radial-block",
+   "sec": "kind",
+   "id": "psec-kind-body",
+   "text": "모양",
+   "en": "Shape"
+  },
+  {
+   "state": "zoom-block",
+   "sec": "kind",
+   "id": "psec-kind-body",
+   "text": "모양",
+   "en": "Shape"
+  },
+  {
+   "state": "radial-block",
+   "sec": "kind",
+   "id": "rdl-shape",
+   "text": "원",
+   "en": "Circle"
+  },
+  {
+   "state": "radial-block",
+   "sec": "kind",
+   "id": "rdl-cellshape",
+   "text": "원",
+   "en": "Circle"
+  },
+  {
+   "state": "radial-block",
+   "sec": "layout",
+   "id": "psec-layout-body",
+   "text": "반지름",
+   "en": "Radius"
+  },
+  {
+   "state": "radial-block",
+   "sec": "stroke",
+   "id": "rdl-line-select",
+   "text": "없음",
+   "en": "None"
+  },
+  {
+   "state": "radial-block",
+   "sec": "special",
+   "id": "rdl-center-none",
+   "text": "없음",
+   "en": "None"
+  },
+  {
+   "state": "radial-block",
+   "sec": "special",
+   "id": "rdl-center-text",
+   "text": "텍스트",
+   "en": "Text"
+  },
+  {
+   "state": "radial-block",
+   "sec": "special",
+   "id": "psec-special-0-body",
+   "text": "크기",
+   "en": "Size"
+  },
+  {
+   "state": "radial-block",
+   "sec": "special",
+   "id": "rdl-label-none",
+   "text": "없음",
+   "en": "None"
+  },
+  {
+   "state": "gradient-block",
+   "sec": "kind",
+   "id": "psec-kind-body",
+   "text": "타입",
+   "en": "Style"
+  },
+  {
+   "state": "gradient-block",
+   "sec": "kind",
+   "id": "grad-dir-row",
+   "text": "방향",
+   "en": "Direction"
+  },
+  {
+   "state": "zoom-block",
+   "sec": "size",
+   "id": "psec-size-body",
+   "text": "크기",
+   "en": "Size"
+  },
+  {
+   "state": "zoom-block",
+   "sec": "effects",
+   "id": "zm-drop-group",
+   "text": "없음",
+   "en": "None"
+  },
+  {
+   "state": "cert-block",
+   "sec": "kind",
+   "id": "psec-kind-body",
+   "text": "모드",
+   "en": "Mode"
+  },
+  {
+   "state": "cert-block",
+   "sec": "content",
+   "id": "psec-content-body",
+   "text": "샘플넣기",
+   "en": "Presets"
+  },
+  {
+   "state": "cert-block",
+   "sec": "special",
+   "id": "crt-callouts-section-body",
+   "text": "지시선 글",
+   "en": "Callouts"
+  },
+  {
+   "state": "slide-block",
+   "sec": "layout",
+   "id": "sld-mode",
+   "text": "기본",
+   "en": "Default"
+  },
+  {
+   "state": "slide-block",
+   "sec": "layout",
+   "id": "sld-dots-kind",
+   "text": "없음",
+   "en": "None"
+  }
+ ]
+}

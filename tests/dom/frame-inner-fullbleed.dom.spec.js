@@ -318,7 +318,7 @@ test('FI4 ★★★뚫을 패딩이 ★0 이면 ★칸이 ★★«꺼진 채 ★
   /* ★★★까닭이 ★★«이 장면의» 까닭이어야 한다 — ⛔길이만 재면 ★★틀린 줄도 ★통과한다.
      ★실측 2026-10-12: ★처음엔 ★여기 ★★«자유 배치라…»가 ★떴다(★판정을 ★`isFreeLayout` 으로 ★썼다) ⇒ ★★거짓 까닭. */
   /* ★기대 바뀜(패널 재설계 1차 ⑤ Q25 — 패딩 이름 «좌우패딩» 붙여 쓰기 · 까닭 글이 가리키는 칸 이름도 같이) */
-  expect(r.why && r.why.includes('좌우패딩'),
+  expect(r.why && r.why.includes('raise its side padding'),  // ★뜻 바뀜 까닭(지디 261225 A 한→영 미리 GO · f8): 앱 글 한→영 — 같은 칸·같은 뜻
     `★★까닭이 ★★«좌우패딩을 ★올려라»여야 한다(★stack 장면이다). 잰 값 ${JSON.stringify(r.why)}`).toBe(true);
   expect(r.why && r.why.includes('자유'),
     `★★⛔«자유 배치» 까닭이 ★여기 ★뜨면 ★★거짓이다 — ★이 장면은 ★stack 이다. 잰 값 ${JSON.stringify(r.why)}`).toBe(false);
@@ -354,7 +354,7 @@ test('FI5 ★★★«자유(free) 프레임» 안 — ★칸은 ★★꺼진 채
     `★★까닭이 ★★«stack»을 ★가리켜야 한다 — ⛔«좌우 패딩을 ★올려라»는 ★★여기선 ★거짓이다. 잰 값 ${JSON.stringify(r.why)}`).toBe(true);
   /* ★★★그 권유가 ★★«손실»을 ★같이 ★말해야 한다(★지디 2026-10-12 ⒝) — ★★그 손실은 ★★아래 ★FI6 이 ★행위로 ★잰다.
      ⛔«있는 입구»를 ★가리키는데 ★그 입구가 ★손실을 ★내면 ★★모르고 ★잃는다. */
-  expect(r.why && r.why.includes('좌표'),
+  expect(r.why && r.why.includes('loses its X/Y'),  // ★뜻 바뀜 까닭(지디 261225 A 한→영 미리 GO · f8): 앱 글 한→영 — 같은 칸·같은 뜻
     `★★권유가 ★★«좌표를 ★잃는다»를 ★같이 ★말해야 한다. 잰 값 ${JSON.stringify(r.why)}`).toBe(true);
   /* ★★그리고 ★그 입구가 ★★«정말 ★있다» — ⛔없는 입구를 ★가리키지 ★않았다(지디 ⒞) */
   const outerBtn = await page.evaluate(() => {

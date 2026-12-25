@@ -64,10 +64,10 @@ test('Q12 ★섹션 너비 칸 = 읽기 전용 꼴(회색) · 머물면/누르�
     return { op: parseFloat(getComputedStyle(box).opacity), title: box.title };
   });
   expect(r.op, '회색(불투명도 < 1)').toBeLessThan(1);
-  expect(r.title, '까닭 title').toContain('페이지 폭');
+  expect(r.title, '까닭 title').toContain('Section width is fixed to the page width (it cannot change per section) — choose the export width in Export');  // ★뜻 바뀜 까닭(지디 261225 A 한→영 미리 GO · f8): 앱 글 한→영 — 같은 칸·같은 뜻
   const b = await page.locator('#sec-width-value').boundingBox();
   await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
-  await expect(page.locator('#editor-toast'), '누르면 까닭 토스트').toContainText('페이지 폭');
+  await expect(page.locator('#editor-toast'), '누르면 까닭 토스트').toContainText('page width');   // ★뜻 바뀜 까닭(지디 261225 A 한→영 · 탑 GO · f8): 앱 글 한→영 — 같은 칸·같은 뜻
   expect(errs).toEqual([]);
 });
 

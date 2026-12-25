@@ -86,7 +86,7 @@ test('P7 one 아이콘 — 기본 w(↔) · h(↕) · px(중립)', () => {
 
 test('P8 사슬 막힘(꽉참) — aria-disabled + 까닭 · 켬 표시 끔', () => {
   const h = L.layoutSizeRowHTML({ prefix: 'a', w: { id: 'a-w', value: 860, max: 860 }, h: { id: 'a-h', value: 780, max: 1600 }, chain: { on: true, blocked: L.LAY_FULLW_WHY } });
-  assert.deepEqual([attr(h, 'a-ratio', 'aria-pressed'), attr(h, 'a-ratio', 'aria-disabled'), attr(h, 'a-ratio', 'title')], ['false', 'true', '너비가 줄 폭에 맞춰져 있어 비율을 묶을 수 없어요']);
+  assert.deepEqual([attr(h, 'a-ratio', 'aria-pressed'), attr(h, 'a-ratio', 'aria-disabled'), attr(h, 'a-ratio', 'title')], ['false', 'true', "Width follows the row, so proportions can't be locked"]);   // ★기대 바뀜(지디 261224 A 한글 · 0.9.16 86 공용 부품 title 영어): LAY_FULLW_WHY 낱말만 · aria-pressed·aria-disabled 무변
   const f = L.layoutSizeRowHTML({ prefix: 'b', w: { id: 'b-w', value: 400, max: 860 }, h: { id: 'b-h', value: 300, max: 1600 }, chain: { on: true } });
   assert.deepEqual([attr(f, 'b-ratio', 'aria-pressed'), /id="b-ratio"[^>]*aria-disabled/.test(f)], ['true', false]);
 });

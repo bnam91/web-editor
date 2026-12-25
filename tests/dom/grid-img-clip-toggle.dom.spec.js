@@ -147,7 +147,7 @@ test('GC4 [새 것] 크롭 없는 줄 — 토글은 보이되 막히고 까닭�
   const t = await toggle(page);
   expect(t, '[새 것] 크롭 없는 그림 줄에 토글 줄이 아예 없다(이미지 넣을 수 있는 상황인데)').not.toBe(null);
   expect(t).toMatchObject({ shown: true, disabled: true, checked: false });
-  expect(t.hint, '[새 것] 막은 까닭이 안 보인다').toEqual({ text: '자르기 전에는 그림이 틀에 꼭 맞아 잘릴 것이 없습니다', shown: true });
+  expect(t.hint, '[새 것] 막은 까닭이 안 보인다').toEqual({ text: 'Before cropping, the image fits the frame exactly, so there is nothing to crop', shown: true });
   const f = await page.evaluate((sel) => { const e = document.querySelector(sel); const i = e.querySelector('img.grd-img');
     const a = e.getBoundingClientRect(), b = i.getBoundingClientRect();
     return { ds: e.hasAttribute('data-clip-content'), same: Math.abs(a.width - b.width) < 1 && Math.abs(a.height - b.height) < 1 }; }, FR);
