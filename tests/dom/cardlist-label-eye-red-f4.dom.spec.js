@@ -9,11 +9,14 @@
  *   E4 숨김 둔 채 저장→다시 열기(serializeProject → applyProjectData) = 알파 0 유지
  *   E5 숨김 뒤 ⌘Z 한 번 = 알파 1 · ⇧⌘Z = 알파 0
  *   E6 숨김 뒤 exportHTMLFile → 내려받은 HTML 을 따로 연 페이지 = 라벨 바탕 알파 0 · 글 보임
+ *   E6p 눈 켬 PNG(«이 섹션 내보내기» png · 캡처 = 날 CDP Page.captureScreenshot(앱 captureSectionCdp 자리) · 다운로드 파일 → 브라우저 캔버스로 픽셀) 라벨 바탕 점 ≈ #0068ff([전제] = 자리 맞춤 대조)
+ *       → 눈 끔 PNG 같은 점 = #0068ff 아님(거리 > 80 · 실제 색·카드 바탕 기록) · 라벨 상자 안 바탕과 다른 점(글) > 0
  *   E7a 눈 끔 → Hidden 켬 → 원래 모드 = 여전히 알파 0 · E7b(지키기) Hidden 켬 → 원래 모드(눈 손 0) = 알파 1
+ *   G1 [지킴 · 지디 키 판] 라벨 칸([data-card-role^=label]) 마다 class 에 frame-block 있음 · text-block 없음(공용 키 data-fill-hidden 이 .text-block 에선 «글자 칠» 숨김 = 반대 뜻 위험)
  *   [전제] E2~E7a = E1 숨김이 먼저 일어나야(지금 판은 거기서 빨)
  *   K1 [양성대조] 라벨 바탕을 손으로 transparent 로 심으면 읽개 = 알파 0 · 글 보임
  *   O1 관찰(단언 0 · console [관찰]) 옛 저장본(칠 숨김 키 없음 = 이 장면 그대로) 다시 열기 = 바탕 보임
- * 안 잰 것: PNG 픽셀 · Figma 내보내기 · 그라데이션 칠 · 카드 하나만 고름. */
+ * 안 잰 것: Figma 내보내기 · 그라데이션 칠 · 카드 하나만 고름. */
 const { test, expect } = require('@playwright/test');
 require('./_ng-admin.js');
 const fs = require('fs');
@@ -77,6 +80,43 @@ async function hideFill(page, s, mode) {   // E1 길 + [전제] 숨김 일어남
   return L;
 }
 
+/* E6p — 섹션 PNG 내보내기(annot-export-show A 꼴: 섹션 히트존 진짜 클릭 → Export 펼침 → png → 단추 → 다운로드) · 픽셀 = 브라우저 디코더(새 의존성 0) */
+const bgPoint = (page, host) => page.evaluate((h) => { const H = document.getElementById(h), l = H.querySelector('[data-card-role="label"]'), r = l.getBoundingClientRect(), sec = H.closest('.section-block'), sr = sec.getBoundingClientRect();
+  const tr = [...l.querySelectorAll('.text-block')].map((t) => t.getBoundingClientRect());   // 점 = 라벨 상자 안 · 글 상자(+4px) 밖 · 기하로(선택 겹 그림이 elementFromPoint 를 가림)
+  const c = []; for (let fy = 0.1; fy < 0.95; fy += 0.2) for (let fx = 0.05; fx < 0.99; fx += 0.15) c.push([r.left + Math.max(4, r.width * fx), r.top + Math.max(4, r.height * fy)]);
+  const ok = c.find(([x, y]) => x < r.right - 4 && y < r.bottom - 4 && !tr.some((t) => x > t.left - 4 && x < t.right + 4 && y > t.top - 4 && y < t.bottom + 4)) || null;
+  const card = l.parentElement; return { sec: sec.id, sw: sr.width, pt: ok ? [ok[0] - sr.left, ok[1] - sr.top] : null, box: [r.left - sr.left, r.top - sr.top, r.width, r.height], cardBg: getComputedStyle(card).backgroundColor }; }, host);
+/* 앱 PNG 길 = electronAPI.captureSectionCdp(main.js capture-section-cdp) — 하네스 가짜엔 없음 → annot-export-show 꼴로 날 CDP Page.captureScreenshot 을 그 자리에(같은 명령·인자) */
+async function cdpShot(page) {
+  if (await page.evaluate(() => !!window.__cdpShotOn)) return;
+  const cdp = await page.context().newCDPSession(page);
+  await page.exposeFunction('__cdpShot', async ({ x = 0, y = 0, width, height }) => (await cdp.send('Page.captureScreenshot', {
+    format: 'png', clip: { x: Math.round(x), y: Math.round(y), width: Math.ceil(width), height: Math.ceil(height), scale: 1 }, captureBeyondViewport: true, fromSurface: true })).data);
+  await page.evaluate(() => { const real = window.electronAPI || {}; window.electronAPI = new Proxy(real, { get: (t, k) => (k === 'captureSectionCdp' ? (o) => window.__cdpShot(o) : t[k]) }); window.__cdpShotOn = true; });
+}
+async function secPng(page, secId) {
+  await cdpShot(page);
+  await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; document.activeElement?.blur?.(); });
+  await page.evaluate((s) => document.querySelector(`#${s} .section-hitzone`)?.scrollIntoView({ block: 'center', behavior: 'instant' }), secId);
+  const hz = await waitStableRect(page, `#${secId} .section-hitzone`);
+  await page.mouse.click(hz.left + 10, hz.top + hz.height / 2);
+  await page.waitForFunction((i) => window.getSelectedSection?.()?.id === i && !!document.getElementById('sec-export-btn'), secId, { timeout: 6000 });
+  if (!(await visible(page, '#sec-export-btn'))) await page.click('#sec-export-toggle');
+  await page.selectOption('#sec-export-format', 'png');
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.click('#sec-export-btn')]);
+  return fs.readFileSync(await dl.path()).toString('base64');
+}
+const px = (page, b64, g) => page.evaluate(async ([b64, g]) => {
+  const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = 'data:image/png;base64,' + b64; });
+  const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
+  const k = im.width / g.sw, P = (a, b) => [...x.getImageData(Math.round(a * k), Math.round(b * k), 1, 1).data].slice(0, 3);
+  const bg = P(g.pt[0], g.pt[1]); const [bx, by, bw, bh] = g.box.map((v) => Math.round(v * k));
+  const d = x.getImageData(bx, by, Math.max(1, bw), Math.max(1, bh)).data; let other = 0;
+  for (let i = 0; i < d.length; i += 4) if (Math.hypot(d[i] - bg[0], d[i + 1] - bg[1], d[i + 2] - bg[2]) > 80) other++;
+  return { img: [im.width, im.height], k: Math.round(k * 100) / 100, bg, other }; }, [b64, g]);
+const dist = (a, b) => Math.round(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]));
+const BLUE = [0, 104, 255];
+
 for (const mode of ['overlay', 'separate']) {
   test(`E1 ${mode} · 눈 누름 = 라벨 바탕 투명 · 글 그대로 · Hidden 안 켜짐`, async ({ page }) => {
     const s = await setupT(page, mode);
@@ -126,6 +166,26 @@ for (const mode of ['overlay', 'separate']) {
     const L = await xp.evaluate((f) => (0, eval)(`(${f})`)(document), LAB_JS.toString());
     expect(L.length, '[전제] 내보낸 HTML 라벨 칸 수 = 라이브').toBe(s.l0.length);
     expect({ a: as(L), textVis: [...new Set(L.map((l) => l.text?.vis))] }, `카드 Label Fill 숨김 HTML 내보내기(${mode})`).toEqual({ a: [0], textVis: [true] });
+    expect(s.errs).toEqual([]);
+  });
+  test(`E6p ${mode} · 숨김 뒤 PNG 내보내기 = 라벨 바탕 #0068ff 없음 · 글 남음`, async ({ page }) => {
+    const s = await setupT(page, mode);
+    const g = await bgPoint(page, s.host);
+    expect(g.pt, `[전제] 라벨 안 글 밖 바탕 점(${JSON.stringify(g)})`).toBeTruthy();
+    const on = await px(page, await secPng(page, g.sec), g);
+    expect(dist(on.bg, BLUE), `[전제] 대조 눈 켬 PNG 라벨 바탕 점 ≈ #0068ff(${JSON.stringify(on)})`).toBeLessThanOrEqual(30);
+    await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; }); await raf(page);
+    await pickHost(page, s.host);
+    await hideFill(page, s, mode);
+    const off = await px(page, await secPng(page, g.sec), g);
+    expect({ notBlue: dist(off.bg, BLUE) > 80, text: off.other > 0 }, `카드 Label Fill 숨김 PNG(${mode} · 눈 끔 ${JSON.stringify(off)} · 카드 바탕 ${g.cardBg} · 눈 켬 ${JSON.stringify(on.bg)})`).toEqual({ notBlue: true, text: true });
+    expect(s.errs).toEqual([]);
+  });
+  test(`G1 ${mode} · [지킴] 라벨 칸 = frame-block · text-block 아님`, async ({ page }) => {
+    const s = await setupT(page, mode);
+    const cls = await page.evaluate((h) => [...document.getElementById(h).querySelectorAll('[data-card-role^="label"]')].map((l) => ({ frame: l.classList.contains('frame-block'), text: l.classList.contains('text-block') })), s.host);
+    expect(cls.length, '[전제] 라벨 칸 있음').toBeGreaterThan(0);
+    expect([...new Set(cls.map((c) => JSON.stringify(c)))], `카드 라벨 칸 class(${mode})`).toEqual([JSON.stringify({ frame: true, text: false })]);
     expect(s.errs).toEqual([]);
   });
   test(`E7a ${mode} · 눈 끔 → Hidden 켬 → 원래 모드 = 여전히 칠 숨김`, async ({ page }) => {
