@@ -417,6 +417,8 @@ export function syncFrameTextTone(root) {
       else if (mark !== undefined) { el.style.color = ''; delete el.dataset.toneAuto; n++; }
     });
   });
+  /* 카드 라벨 T-swap(지디 GO 261226) — 칸 Fill(그림 갈음 포함)이 모두 지나는 이 문에서 카드 칸이면 그 안쪽 그리드 글도 다시 셈(겹침 사진 = 카드 칸 배경 그림) */
+  if (rootFrame && rootFrame.matches('.cardlist-block > [data-grid-cell]')) rootFrame.querySelectorAll(FRAME_GRID_HOST_SEL).forEach((h) => { n += syncFrameGridTextTone(h); });
   return n;
 }
 /** ⓒ 글자색 «자동»으로 되돌림 — 그 글의 인라인 글자색(사용자 색 포함)을 걷고 프레임 칠 대비를 다시 맞춘다. @returns 맞춘 글 블럭 수 */
@@ -516,7 +518,14 @@ export function syncFrameGridTextTone(host) {
   if (!host || !host.querySelectorAll || !map) return 0;
   let n = 0;
   const pc = host.parentElement, imgLim = pc && pc.matches && pc.matches('.cardlist-block > [data-grid-cell]') ? pc : host;   // 카드 안쪽 그리드 = 겹침 사진이 사는 카드 칸까지 봄
-  const _again = () => { if (host.isConnected && syncFrameGridTextTone(host)) window.scheduleAutoSave?.(); };   // 그림을 처음 다 읽으면 한 번 다시 셈(이력 0 · 저장만)
+  const seq0 = typeof window !== 'undefined' ? window.getHistoryTip?.()?.seq : null;
+  const _again = () => {   // 그림을 처음 다 읽으면 한 번 다시 셈 — 새 칸 0: 그 사이 쌓인 칸이 «이 손짓 한 칸»뿐이면 그 칸을 제자리 갈아끼움(⌘Z·⇧⌘Z 가 다시 센 값) · 아니면 저장만
+    if (!host.isConnected) return;
+    const t = window.getHistoryTip?.();
+    if (!syncFrameGridTextTone(host)) return;
+    if (t && seq0 != null && t.seq === seq0 + 1) window.restampHistoryTop?.(t.seq);
+    window.scheduleAutoSave?.();
+  };
   host.querySelectorAll('.text-block').forEach((tb) => {
     if (tb.closest(OWN_TONE_BLOCK_SEL) || tb.closest(FRAME_GRID_HOST_SEL) !== host) return;   // 옛 그리드·표·그래프 안 = 제 길 · 안쪽 그리드 = 제 호스트
     if (tb.querySelector('[contenteditable="true"]')) return;                                  // 편집 중 = 안 건드림
