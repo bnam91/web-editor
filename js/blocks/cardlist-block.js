@@ -408,7 +408,7 @@ export function cardListApply(ss, key, v, { hist = true } = {}) {   // hist fals
     cards.forEach((k) => { const el = _textEl(_role(k, role)); if (el) { _setText(el, prop, val); n++; } });
     if (n && _imgPct(host)) cardListFit(host);   // 그림:글 몫은 글 높이를 따라감
   }
-  if (n && key !== 'label:hide') _cards(host).forEach((k) => window.__gdTextTone?.syncFrameGridTextTone?.(_grid(k)));   // 눈 = 글 색 그대로(뜻)   // 글 자동 색(어두운 띠 = 흰 글)을 이력 찍기 «전»에 — 늦게 바뀌면 ⌘Z 가 헛돎(복원 뒤 또 바뀜)
+  if (n) _cards(host).forEach((k) => window.__gdTextTone?.syncFrameGridTextTone?.(_grid(k)));   // 지디 ㈏ — 눈도 다시 셈: 자동 글만 «지금 보이는 바탕»(계산된 bg · 숨김 = transparent !important → 카드 뒤) 기준 · 사용자 글 색 = 그 함수가 손 0   // 글 자동 색(어두운 띠 = 흰 글)을 이력 찍기 «전»에 — 늦게 바뀌면 ⌘Z 가 헛돎(복원 뒤 또 바뀜)
   if (n && hist) { window.pushHistory?.('카드 일괄'); window.scheduleAutoSave?.(); }
   return n;
 }
