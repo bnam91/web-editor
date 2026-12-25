@@ -126,7 +126,9 @@
    "sec": "special",
    "id": "psec-special-0-body",
    "text": "스타일",
-   "en": "Preset"
+   "en": "Style",
+   "rid": "#dvd-style section-component-33",
+   "why": "★기대 갈음(지디 261225 · 8910 lbl-style 이 이김 · f8): 옛 Preset → Style · 같은 칸·같은 뜻"
   },
   {
    "state": "bridge-block",
@@ -210,7 +212,9 @@
    "sec": "special",
    "id": "bubble-style-section",
    "text": "스타일",
-   "en": "Preset"
+   "en": "Style",
+   "rid": "#bubble-style-select 11",
+   "why": "★기대 갈음(지디 261225 · 8910 lbl-style 이 이김 · f8): 옛 Preset → Style · 같은 칸·같은 뜻"
   },
   {
    "state": "speech-bubble-block",
@@ -266,7 +270,9 @@
    "sec": "kind",
    "id": "psec-kind-body",
    "text": "스타일",
-   "en": "Preset"
+   "en": "Style",
+   "rid": "#stb-style 35",
+   "why": "★기대 갈음(지디 261225 · 8910 lbl-style 이 이김 · f8): 옛 Preset → Style · 같은 칸·같은 뜻"
   },
   {
    "state": "step-block",
