@@ -9,9 +9,13 @@
  *   E4 숨김 둔 채 저장→다시 열기(serializeProject → applyProjectData) = 알파 0 유지
  *   E5 숨김 뒤 ⌘Z 한 번 = 알파 1 · ⇧⌘Z = 알파 0
  *   E6 숨김 뒤 exportHTMLFile → 내려받은 HTML 을 따로 연 페이지 = 라벨 바탕 알파 0 · 글 보임
- *   E6p 눈 켬 PNG(«이 섹션 내보내기» png · 캡처 = 날 CDP Page.captureScreenshot(앱 captureSectionCdp 자리) · 다운로드 파일 → 브라우저 캔버스로 픽셀) 라벨 바탕 점 ≈ #0068ff([전제] = 자리 맞춤 대조)
- *       → 눈 끔 PNG 같은 점 = #0068ff 아님(거리 > 80 · 실제 색·카드 바탕 기록) · 라벨 상자 안 바탕과 다른 점(글) > 0
- *   E7a 눈 끔 → Hidden 켬 → 원래 모드 = 여전히 알파 0 · E7b(지키기) Hidden 켬 → 원래 모드(눈 손 0) = 알파 1
+ *   E6p 장면 = 라벨 제목 글(.tb-h1)에 친 글 «HELLO»(window.editTextBlock = 앱 글 바꾸기 길 · [전제] data-is-placeholder 풀림)
+ *       눈 켬 PNG(«이 섹션 내보내기» png · 캡처 = 날 CDP Page.captureScreenshot(앱 captureSectionCdp 자리) · 다운로드 파일 → 브라우저 캔버스로 픽셀)
+ *       [전제] 라벨 바탕 점(라벨 상자 안 · 글 상자 밖) ≈ #0068ff · [양성대조] 글 bbox(.tb-h1 getBoundingClientRect) 안 바탕과 거리 > 80 점 > 0
+ *       [음성대조] 같은 자리 글 비운 사본 = 글 bbox 안 그런 점 0 → 둘 다 맞아야 자가 산 것 · 글 HELLO 되돌림
+ *       → 눈 끔 PNG = 바탕 점 #0068ff 아님(거리 > 80) · 글 bbox 안 바탕과 거리 > 80 점 > 0
+ *       ★바꾼 줄(지디 261226): 자리글은 캡처에서 숨어 0 이 당연 · 앞 대조 «78» 은 라벨 상자 가장자리 띠였음 → 글 bbox 로 셈 · 장면 = 친 글
+ *   G3 [지킴] 자리글(«제목» data-is-placeholder) 장면 = 캡처 순간 사본 라벨 글 visibility hidden · 눈 켬 PNG 글 bbox 안 바탕과 거리 > 80 점 0
  *   G1 [지킴 · 지디 키 판] 라벨 칸([data-card-role^=label]) 마다 class 에 frame-block 있음 · text-block 없음(공용 키 data-fill-hidden 이 .text-block 에선 «글자 칠» 숨김 = 반대 뜻 위험)
  *   E8 [지디 ㈏] 눈 끔 = 자동 글 색 다시 셈(파란 띠 밝은 글 → 흰 바탕 위 어두운 글) · 글 = 라벨 칸 글 요소(.tb-h1~.tb-label) 계산 color · 거리 = RGB 유클리드 · 문턱 = E6p 와 같은 80
  *     E8a [전제] 장면 글 = 밝음(흰색과 거리 < 80) → 눈 끔 = 흰색과 거리 ≥ 80
@@ -121,7 +125,10 @@ const px = (page, b64, g) => page.evaluate(async ([b64, g]) => {
   const bg = P(g.pt[0], g.pt[1]); const [bx, by, bw, bh] = g.box.map((v) => Math.round(v * k));
   const d = x.getImageData(bx, by, Math.max(1, bw), Math.max(1, bh)).data; let other = 0;
   for (let i = 0; i < d.length; i += 4) if (Math.hypot(d[i] - bg[0], d[i + 1] - bg[1], d[i + 2] - bg[2]) > 80) other++;
-  return { img: [im.width, im.height], k: Math.round(k * 100) / 100, bg, other }; }, [b64, g]);
+  let txt = null; if (g.tbox) { const [tx, ty, tw, th] = g.tbox.map((v) => Math.round(v * k)); const e = x.getImageData(tx, ty, Math.max(1, tw), Math.max(1, th)).data; txt = 0; for (let i = 0; i < e.length; i += 4) if (Math.hypot(e[i] - bg[0], e[i + 1] - bg[1], e[i + 2] - bg[2]) > 80) txt++; }
+  return { img: [im.width, im.height], k: Math.round(k * 100) / 100, bg, other, txt }; }, [b64, g]);
+const tbox = (page, host) => page.evaluate((h) => { const H = document.getElementById(h), t = H.querySelector('[data-card-role="label"] .tb-h1'), sr = H.closest('.section-block').getBoundingClientRect(), r = t.getBoundingClientRect(); return [r.left - sr.left, r.top - sr.top, r.width, r.height]; }, host);
+const typeHello = (page, host, text = 'HELLO') => page.evaluate(({ h, text }) => [...document.getElementById(h).querySelectorAll('[data-card-role="label"] .tb-h1')].map((t) => { window.editTextBlock(t.closest('.text-block').id, { content: text }); return { s: t.textContent, ph: t.getAttribute('data-is-placeholder') }; }), { h: host, text });
 const dist = (a, b) => Math.round(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]));
 const BLUE = [0, 104, 255];
 
@@ -190,17 +197,40 @@ for (const mode of ['overlay', 'separate']) {
     expect({ a: as(L), textVis: [...new Set(L.map((l) => l.text?.vis))] }, `카드 Label Fill 숨김 HTML 내보내기(${mode})`).toEqual({ a: [0], textVis: [true] });
     expect(s.errs).toEqual([]);
   });
-  test(`E6p ${mode} · 숨김 뒤 PNG 내보내기 = 라벨 바탕 #0068ff 없음 · 글 남음`, async ({ page }) => {
+  test(`E6p ${mode} · 친 글 HELLO · 숨김 뒤 PNG = 라벨 바탕 #0068ff 없음 · 글 남음`, async ({ page }) => {
     const s = await setupT(page, mode);
-    const g = await bgPoint(page, s.host);
+    const t0 = await typeHello(page, s.host);
+    expect([...new Set(t0.map((x) => JSON.stringify(x)))], '[전제] 라벨 제목 = 친 글 HELLO · 자리글 풀림').toEqual([JSON.stringify({ s: 'HELLO', ph: null })]);
+    await raf(page);
+    const g = { ...(await bgPoint(page, s.host)), tbox: await tbox(page, s.host) };
     expect(g.pt, `[전제] 라벨 안 글 밖 바탕 점(${JSON.stringify(g)})`).toBeTruthy();
     const on = await px(page, await secPng(page, g.sec), g);
-    expect(dist(on.bg, BLUE), `[전제] 대조 눈 켬 PNG 라벨 바탕 점 ≈ #0068ff(${JSON.stringify(on)})`).toBeLessThanOrEqual(30);
+    expect({ blue: dist(on.bg, BLUE) <= 30, txt: on.txt > 0 }, `[전제·양성대조] 눈 켬 PNG 바탕 ≈ #0068ff · 글 bbox 점 > 0(${JSON.stringify(on)})`).toEqual({ blue: true, txt: true });
+    await page.evaluate((h) => document.getElementById(h).querySelectorAll('[data-card-role="label"] .tb-h1').forEach((t) => { t.textContent = '\u00a0'.repeat(5); }), s.host);   // 같은 자리 빈 글 = 줄 높이 지킴(빈 글이면 라벨이 줄어 bbox 에 바탕 밖이 들어옴 · 첫 판 5337)
+    const tb2 = await tbox(page, s.host);
+    expect(tb2.map(Math.round), '[전제] 비운 사본 글 상자 = 앞과 같은 자리').toEqual(g.tbox.map(Math.round));
+    const empty = await px(page, await secPng(page, g.sec), g);
+    expect(empty.txt, `[음성대조] 글 비운 사본 = 글 bbox 점 0(${JSON.stringify(empty)})`).toBe(0);
+    await typeHello(page, s.host); await raf(page);
     await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; }); await raf(page);
     await pickHost(page, s.host);
     await hideFill(page, s, mode);
     const off = await px(page, await secPng(page, g.sec), g);
-    expect({ notBlue: dist(off.bg, BLUE) > 80, text: off.other > 0 }, `카드 Label Fill 숨김 PNG(${mode} · 눈 끔 ${JSON.stringify(off)} · 카드 바탕 ${g.cardBg} · 눈 켬 ${JSON.stringify(on.bg)})`).toEqual({ notBlue: true, text: true });
+    expect({ notBlue: dist(off.bg, BLUE) > 80, text: off.txt > 0 }, `카드 Label Fill 숨김 PNG(${mode} · 눈 끔 ${JSON.stringify(off)} · 카드 바탕 ${g.cardBg} · 눈 켬 ${JSON.stringify(on)})`).toEqual({ notBlue: true, text: true });
+    expect(s.errs).toEqual([]);
+  });
+  test(`G3 ${mode} · [지킴] 자리글 = 캡처에서 숨음(사본 visibility hidden · PNG 글 점 0)`, async ({ page }) => {
+    const s = await setupT(page, mode);
+    const ph = await page.evaluate((h) => [...document.getElementById(h).querySelectorAll('[data-card-role="label"] .tb-h1')].map((t) => t.getAttribute('data-is-placeholder')), s.host);
+    expect([...new Set(ph)], '[전제] 라벨 제목 = 자리글').toEqual(['true']);
+    const g = { ...(await bgPoint(page, s.host)), tbox: await tbox(page, s.host) };
+    await cdpShot(page);
+    await page.evaluate(() => { const base = window.electronAPI; window.__cap = [];
+      window.electronAPI = new Proxy(base, { get: (t, k) => (k === 'captureSectionCdp' ? (o) => { const canvas = document.getElementById('canvas');
+        window.__cap.push([...document.querySelectorAll('[data-card-role="label"] .tb-h1')].filter((e) => !canvas.contains(e)).map((e) => getComputedStyle(e).visibility)); return t.captureSectionCdp(o); } : t[k]) }); });
+    const on = await px(page, await secPng(page, g.sec), g);
+    const cap = await page.evaluate(() => window.__cap);
+    expect({ capVis: [...new Set(cap.flat())], txt: on.txt }, `자리글 캡처(${mode} · ${JSON.stringify(on)})`).toEqual({ capVis: ['hidden'], txt: 0 });
     expect(s.errs).toEqual([]);
   });
   test(`G1 ${mode} · [지킴] 라벨 칸 = frame-block · text-block 아님`, async ({ page }) => {
