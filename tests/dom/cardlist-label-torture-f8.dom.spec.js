@@ -30,6 +30,9 @@ const USER_HEX = 'E8452C', USER_RGB = [232, 69, 44];
 const TYPED = '가을 신상';
 const LONG = '가을 겨울 신상품 기획전 한정 수량 특가 이벤트 지금 바로 만나보세요 놓치지 마세요';
 const MIN_CONTRAST = 3;   // WCAG 큰 글(제목 32~40px) AA
+/* 톤 = 밝음/어두움 — 흰 글·검은 글 대비가 같아지는 상대 휘도 0.179 를 가름 선으로(그 위 = 밝은 바탕 쪽 = 어두운 글이 맞는 편) */
+const _lum = (c) => { const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+const toneOf = (rgbStr) => (_lum(rgbStr.split(',').map(Number)) > 0.179 ? '밝음' : '어두움');
 
 /* 페이지 안 잣대(앱 뜨기 전에 심음 — applyProjectData 로 문서를 갈아도 남음) */
 function installRuler() {
@@ -187,9 +190,15 @@ function judgeCard(c, st, where) {
   if (!c.labShown) bad.push(`${where} 라벨 칸이 안 보임(Hidden 모드가 아닌데)`);
   if (c.title) {
     if (st.user) { if (c.title.color !== USER_RGB.join(',')) bad.push(`${where} 사용자 글 색 기대 ${USER_RGB.join(',')} 실제 ${c.title.color}`); }
-    else if (c.title.cr < MIN_CONTRAST) bad.push(`${where} 제목 대비 기대 ≥${MIN_CONTRAST} 실제 ${c.title.cr}(글 ${c.title.color}${c.title.ph ? ' 자리글 op ' + c.title.op : ''} ↔ 보이는 바탕 ${c.eff})`);
+    /* 뜻 바뀜 까닭(334c48b82 R2 · 지디 261226): 자리글 = 대비 잣대 밖 — 일부러 흐린 편집 안내이고 캡처에서 숨음. 대비 단언은 친 글(R1)에만 남김. */
+    else if (!c.title.ph && c.title.cr < MIN_CONTRAST) bad.push(`${where} 제목 대비 기대 ≥${MIN_CONTRAST} 실제 ${c.title.cr}(글 ${c.title.color} ↔ 보이는 바탕 ${c.eff})`);
   } else bad.push(`${where} 제목 글 없음`);
-  if (c.body && !st.user && c.body.cr < MIN_CONTRAST) bad.push(`${where} 설명 대비 기대 ≥${MIN_CONTRAST} 실제 ${c.body.cr}(글 ${c.body.color}${c.body.ph ? ' 자리글 op ' + c.body.op : ''} ↔ ${c.eff})`);
+  /* 뜻 바뀜 까닭(334c48b82 R2 · 지디 261226): 설명 자리글 = 대비 대신 «톤은 같이 따라감» — 자리글 톤 ≡ 제목 톤(밝음/어두움 같은 편 · 제 흐림 op 는 안 봄).
+     자리글 내용(제목도 자리글)이면 제목 자리글 톤이 기준. 사용자 글 색(덧 U)은 자동 톤이 아니라 안 봄. 친 설명(자리글 아님)은 예전 대비 단언 그대로. */
+  if (c.body && !st.user) {
+    if (c.body.ph) { if (c.title && toneOf(c.body.color) !== toneOf(c.title.color)) bad.push(`${where} 설명 자리글 톤 기대 ${toneOf(c.title.color)}(제목 ${c.title.color}) 실제 ${toneOf(c.body.color)}(자리글 ${c.body.color} op ${c.body.op})`); }
+    else if (c.body.cr < MIN_CONTRAST) bad.push(`${where} 설명 대비 기대 ≥${MIN_CONTRAST} 실제 ${c.body.cr}(글 ${c.body.color} ↔ ${c.eff})`);
+  }
   return bad;
 }
 function judgePanel(p, st, where) {
@@ -405,4 +414,23 @@ test('덧 U 사용자 글 색 4 상태 × 3 길', async ({ page, context }) => {
     }
   }
   writeRows('U-usercolor', all);
+});
+
+/* R2 양성대조 — 톤을 반대로 심은 «사본»(블럭 cloneNode · 원본 손 0)에서 자리글 톤 줄이 빨이어야(자가 «본다») · 원본은 같은 자로 초록 */
+test('R2 양성대조 자리글 톤 반대 심은 사본 = 빨', async ({ page }) => {
+  test.setTimeout(120000);
+  await boot(page);
+  const st = { layout: 'overlay', content: 'typed', a: 50, eye: 'on' };
+  const { id } = await build(page, st);
+  const cp = await page.evaluate(([i]) => { const h = document.getElementById(i), c = h.cloneNode(true); c.id = i + '_plant'; c.querySelectorAll('[id]').forEach((e) => { e.id += '_plant'; });
+    const t = c.querySelector('[data-card-role="title"] .tb-h1'), b = c.querySelector('[data-card-role="body"] .tb-body');
+    const tc = getComputedStyle(h.querySelector('[data-card-role="title"] .tb-h1')).color, light = window.__cla.lum(window.__cla.P(tc)) > 0.179;
+    b.style.setProperty('color', light ? 'rgb(20,20,20)' : 'rgb(240,240,240)', 'important');   // 제목 톤의 반대로 심음
+    h.after(c); return c.id; }, [id]);
+  const orig = await M(page, id), plant = await M(page, cp);
+  const ob = judgeCard(orig.cards[0], st, '원본'), pb = judgeCard(plant.cards[0], st, '심은 사본');
+  console.log('[R2 양성대조] 원본', JSON.stringify(ob), '· 심은 사본', JSON.stringify(pb));
+  expect(plant.cards[0].body.ph, '[전제] 사본 설명 = 자리글').toBe(true);
+  expect(ob.filter((x) => x.includes('자리글 톤')), '원본 = 자리글 톤 초록').toEqual([]);
+  expect(pb.filter((x) => x.includes('자리글 톤')).length, '심은 사본 = 자리글 톤 빨').toBe(1);
 });
