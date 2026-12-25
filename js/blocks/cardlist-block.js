@@ -14,7 +14,7 @@ import { sec } from '../props/_panel-frame.js';
 import { buildTypographySectionHtml, buildFillSectionHtml } from '../props/_typo-section.js';   // 지디 판 261222 — Typography 공용 부품 그대로(닮은 꼴 새로 만들기 0)
 import { isFrameGridHost, isFrameGridCell, readFrameGrid, frameGridCellTextSize, makeFrameGrid, applyFrameGrid, FRAME_GRID_CELL_TEXT_PX, FRAME_GRID_CELL_MIN_H } from '../frame-grid.js';
 import { makeAssetBlock, makeTextBlock } from '../block-factory.js';
-import { FILL_KINDS } from '../props/_fill-section.js';   // 라벨 칠 = 프레임 칠 한 자리(frame.paint)
+import { FILL_KINDS, fillHiddenOf, setFillHiddenKey, wireFillSection } from '../props/_fill-section.js';   // 라벨 칠 = 프레임 칠 한 자리(frame.paint)
 import { leadMarkRowHTML, leadMarkSVG, wireLeadMark } from './lead-mark.js';
 import { wireHexText, parseHex6, formatHex6, swatchHex, parseAlphaFromColor, alphaFromText, noticeAlphaText } from '../props/color-picker.js';
 import { CARD_DEFAULT_OPTS, _cvbBuildGrad } from './canvas-block.js';   // r8 — 라벨 처음 칠·제목 크기 = 옛 카드(cvb) 처음 값 그대로(새 값 0)   // 색 코드 칸 배선 한 자리(color-hex-wiring-ssot · 입력 = 적용 · Enter/change = 커밋)   // 라벨 앞 머리표 = 옛 카드·아이콘 텍스트와 같은 부품
@@ -222,6 +222,7 @@ function _labelSecHTML(host, cards) {
   const mode = hide ? 'hide' : ov ? 'overlay' : 'separate';
   const fillK = _same(_cards(host).map((k) => { const v = _gc(k, 'label')?.dataset.bg || ''; return /^#[0-9a-f]{6}$/i.test(v) || /^rgba?\(/i.test(v) ? `${swatchHex(v)}|${parseAlphaFromColor(v)}` : ''; }));   // 칠 키(dataset.bg) 정본 · 투명 = '' · 0.9.16 — 색 + 알파 한 쌍(rgba 도 같은 칠)
   const fill = fillK ? fillK.split('|')[0] : fillK, fillA = fillK ? Number(fillK.split('|')[1]) : 100;
+  const fillHid = _same(_cards(host).flatMap((k) => _labs(k).map((lab) => fillHiddenOf(lab))));   // 라벨 바탕 눈(Figma Fill 줄 눈) · 섞임 = mixed
   const grad = _gc(_cards(host)[0], 'label')?.dataset.bg || '';
   const L = (k) => Object.fromEntries(_LEAD_KEYS.filter((d) => k.dataset[d] != null).map((d) => [d, k.dataset[d]]));
   return `
@@ -231,7 +232,7 @@ function _labelSecHTML(host, cards) {
         ? _posBtn('top', 'Above', '<rect x="2" y="2" width="12" height="3.5" fill="currentColor"/><rect x="2" y="6.5" width="12" height="7.5"/>', pos) + _posBtn('bottom', 'Below', '<rect x="2" y="2" width="12" height="7.5"/><rect x="2" y="10.5" width="12" height="3.5" fill="currentColor"/>', pos) + _posBtn('both', 'Above and below', '<rect x="2" y="2" width="12" height="2.5" fill="currentColor"/><rect x="2" y="5.5" width="12" height="5"/><rect x="2" y="11.5" width="12" height="2.5" fill="currentColor"/>', pos)
         : _posBtn('overlay-top', 'Overlay top', '<rect x="2" y="2" width="12" height="12"/><rect x="2" y="2" width="12" height="3.5" fill="currentColor" opacity="0.7"/>', pos) + _posBtn('overlay-bottom', 'Overlay bottom', '<rect x="2" y="2" width="12" height="12"/><rect x="2" y="10.5" width="12" height="3.5" fill="currentColor" opacity="0.7"/>', pos) + _posBtn('overlay-center', 'Overlay center', '<rect x="2" y="2" width="12" height="12"/><rect x="2" y="6.5" width="12" height="3" fill="currentColor" opacity="0.7"/>', pos)}</div></div>
       <div class="prop-row"><span class="prop-label" title="Label fill for all cards">Fill (all cards)</span></div>
-      ${buildFillSectionHtml({ p: 'cdl-label', bare: true, colorHex: fill || '#ffffff', alpha: fillA, mix: { color: { mixed: fill == null } } })}
+      ${buildFillSectionHtml({ p: 'cdl-label', bare: true, colorHex: fill || '#ffffff', alpha: fillA, eye: fillHid ?? 'mixed', mix: { color: { mixed: fill == null } } })}
       <div class="prop-row"><span class="prop-label" title="Label gradient for all cards">Gradient</span><div class="prop-align-group">${Object.entries(_GRADS).map(([g, [t, sym]]) => `<button type="button" class="prop-align-btn${grad === _gradOf(g) ? ' active' : ''}" data-cdl="label:grad" data-grad="${g}" title="${t}">${sym}</button>`).join('')}</div></div>
       ${leadMarkRowHTML('cdl', L(cards[0]))}`;
 }
@@ -389,6 +390,10 @@ export function cardListApply(ss, key, v, { hist = true } = {}) {   // hist fals
     const paint = FILL_KINDS.find((k) => k.kind === 'frame').paint;
     _cards(host).forEach((k) => _labs(k).forEach((lab) => { paint(lab, c); n++; }));   // 위·아래 라벨 같은 칠(옛 textBg)
   }
+  else if (role === 'label' && what === 'hide') {   // 라벨 «바탕 칠» 눈(현빈 GO · 지디 ㈎ Figma 꼴) — 공용 칠 숨김 키(data-fill-hidden · 프레임 규칙 css/editor-blocks.css F6-2b) · 칠 색·알파(dataset.bg)·글·라벨 모드 Hidden 손 0
+    if (v !== '1' && v !== '0') return 0;
+    _cards(host).forEach((k) => _labs(k).forEach((lab) => { setFillHiddenKey(lab, v === '1'); n++; }));
+  }
   else if (role === 'img' && what === 'pct') {
     const p = parseInt(String(v), 10); if (!Number.isFinite(p)) return 0;   // «50» · «50:50» 둘 다 앞 수
     host.dataset.cardImgPct = String(Math.min(IMG_PCT_MAX, Math.max(IMG_PCT_MIN, p))); cardListFit(host); n = 1;
@@ -403,7 +408,7 @@ export function cardListApply(ss, key, v, { hist = true } = {}) {   // hist fals
     cards.forEach((k) => { const el = _textEl(_role(k, role)); if (el) { _setText(el, prop, val); n++; } });
     if (n && _imgPct(host)) cardListFit(host);   // 그림:글 몫은 글 높이를 따라감
   }
-  if (n) _cards(host).forEach((k) => window.__gdTextTone?.syncFrameGridTextTone?.(_grid(k)));   // 글 자동 색(어두운 띠 = 흰 글)을 이력 찍기 «전»에 — 늦게 바뀌면 ⌘Z 가 헛돎(복원 뒤 또 바뀜)
+  if (n && key !== 'label:hide') _cards(host).forEach((k) => window.__gdTextTone?.syncFrameGridTextTone?.(_grid(k)));   // 눈 = 글 색 그대로(뜻)   // 글 자동 색(어두운 띠 = 흰 글)을 이력 찍기 «전»에 — 늦게 바뀌면 ⌘Z 가 헛돎(복원 뒤 또 바뀜)
   if (n && hist) { window.pushHistory?.('카드 일괄'); window.scheduleAutoSave?.(); }
   return n;
 }
@@ -442,6 +447,10 @@ function _wireLabelFill() {
   al.addEventListener('change', () => { noticeAlphaText(al.value, a); go(true); });
   pk.addEventListener('input', () => { const p = alphaFromText(pk.dataset.cpAlpha); if (p !== null) { a = p; al.value = String(p); } go(false); });
   pk.addEventListener('change', () => go(true));
+  const eye = document.getElementById('cdl-label-fill-eye');
+  if (eye && !eye._cdlEye) { eye._cdlEye = true;   // 눈 = 공용 wireFillSection(누를 때 aria·그림 바꿈 · commit = 이력 한 칸)
+    wireFillSection({ prefix: 'cdl-label-fill', adapter: { add: () => {}, none: () => {}, hide: (on) => cardListApply(window._activeFrame, 'label:hide', on ? '1' : '0', { hist: false }),
+      commit: () => { window.pushHistory?.('카드 일괄'); window.scheduleAutoSave?.(); } } }); }
 }
 function _onPanel(e) {
   const t = e.target?.closest?.('#panel-right [data-cdl], #panel-right [id^="cdl-"]'); if (!t) return;
