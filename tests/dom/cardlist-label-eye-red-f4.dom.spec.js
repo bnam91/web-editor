@@ -13,6 +13,12 @@
  *       → 눈 끔 PNG 같은 점 = #0068ff 아님(거리 > 80 · 실제 색·카드 바탕 기록) · 라벨 상자 안 바탕과 다른 점(글) > 0
  *   E7a 눈 끔 → Hidden 켬 → 원래 모드 = 여전히 알파 0 · E7b(지키기) Hidden 켬 → 원래 모드(눈 손 0) = 알파 1
  *   G1 [지킴 · 지디 키 판] 라벨 칸([data-card-role^=label]) 마다 class 에 frame-block 있음 · text-block 없음(공용 키 data-fill-hidden 이 .text-block 에선 «글자 칠» 숨김 = 반대 뜻 위험)
+ *   E8 [지디 ㈏] 눈 끔 = 자동 글 색 다시 셈(파란 띠 밝은 글 → 흰 바탕 위 어두운 글) · 글 = 라벨 칸 글 요소(.tb-h1~.tb-label) 계산 color · 거리 = RGB 유클리드 · 문턱 = E6p 와 같은 80
+ *     E8a [전제] 장면 글 = 밝음(흰색과 거리 < 80) → 눈 끔 = 흰색과 거리 ≥ 80
+ *     E8b 눈 끔 → 켬 = 처음 글 색 그대로
+ *     E8c 숨김 뒤 ⌘Z = 바탕 알파 1 + 처음 글 색 · ⇧⌘Z = 알파 0 + 어두운 글(흰색과 ≥ 80)
+ *     E8d 사용자 글 색(_setText 꼴: style.color #ff0000 + data-tone-auto 뗌) = 눈 끔·켬 모두 rgb(255, 0, 0)
+ *     E8e 숨김 둔 채 저장 바이트의 라벨 글 color 값들 = 숨기기 전 저장 바이트와 같음(계산 글 색 박힘 0) · 다시 열기 = 어두운 글(흰색과 ≥ 80)
  *   [전제] E2~E7a = E1 숨김이 먼저 일어나야(지금 판은 거기서 빨)
  *   K1 [양성대조] 라벨 바탕을 손으로 transparent 로 심으면 읽개 = 알파 0 · 글 보임
  *   O1 관찰(단언 0 · console [관찰]) 옛 저장본(칠 숨김 키 없음 = 이 장면 그대로) 다시 열기 = 바탕 보임
@@ -117,6 +123,18 @@ const px = (page, b64, g) => page.evaluate(async ([b64, g]) => {
 const dist = (a, b) => Math.round(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]));
 const BLUE = [0, 104, 255];
 
+/* E8 — 라벨 글 색(앱 _textEl = TEXT_SEL 첫 요소) */
+const TXT = '.tb-h1, .tb-h2, .tb-h3, .tb-body, .tb-caption, .tb-label';
+const WHITE = [255, 255, 255];
+const rgb = (c) => (/rgba?\(([^)]+)\)/.exec(c || '') || [, '0,0,0'])[1].split(',').slice(0, 3).map((x) => +x.trim());
+const txtColors = (page, host) => page.evaluate(({ h, q }) => [...document.getElementById(h).querySelectorAll('[data-card-role="label"]')].map((l) => { const t = l.querySelector(q); return t ? getComputedStyle(t).color : null; }), { h: host, q: TXT });
+const one = (L) => { const u = [...new Set(L)]; return u.length === 1 ? u[0] : JSON.stringify(u); };
+const fromWhite = (c) => dist(rgb(c), WHITE);
+/* 저장 바이트(serializeProject 문자열) 안 라벨 글 요소 여는 꼬리표 ~ 뒤 400 글자의 color 값들 */
+const savedColors = (page, host) => page.evaluate(({ h, q }) => { const S = window.serializeProject(); const ids = [...document.getElementById(h).querySelectorAll('[data-card-role="label"]')].map((l) => l.querySelector(q)?.closest('.text-block')?.id).filter(Boolean);
+  return ids.map((id) => { const i = S.indexOf(`id=\\"${id}\\"`) >= 0 ? S.indexOf(`id=\\"${id}\\"`) : S.indexOf(`id="${id}"`); if (i < 0) return { id, found: false };
+    const seg = S.slice(Math.max(0, S.lastIndexOf('<', i)), i + 400); return { id, found: true, colors: (seg.match(/(?<![a-z-])color:\s*[^;"\\]+/gi) || []).map((x) => x.replace(/\s+/g, '')) }; }); }, { h: host, q: TXT });
+
 for (const mode of ['overlay', 'separate']) {
   test(`E1 ${mode} · 눈 누름 = 라벨 바탕 투명 · 글 그대로 · Hidden 안 켜짐`, async ({ page }) => {
     const s = await setupT(page, mode);
@@ -186,6 +204,56 @@ for (const mode of ['overlay', 'separate']) {
     const cls = await page.evaluate((h) => [...document.getElementById(h).querySelectorAll('[data-card-role^="label"]')].map((l) => ({ frame: l.classList.contains('frame-block'), text: l.classList.contains('text-block') })), s.host);
     expect(cls.length, '[전제] 라벨 칸 있음').toBeGreaterThan(0);
     expect([...new Set(cls.map((c) => JSON.stringify(c)))], `카드 라벨 칸 class(${mode})`).toEqual([JSON.stringify({ frame: true, text: false })]);
+    expect(s.errs).toEqual([]);
+  });
+  test(`E8a ${mode} · 눈 끔 = 자동 글 색 어두워짐`, async ({ page }) => {
+    const s = await setupT(page, mode);
+    const c0 = one(await txtColors(page, s.host));
+    expect(fromWhite(c0), `[전제] 장면 라벨 글 = 밝음(${c0})`).toBeLessThan(80);
+    await hideFill(page, s, mode);
+    const c1 = one(await txtColors(page, s.host));
+    expect(fromWhite(c1), `카드 Label 눈 끔 뒤 라벨 글 색 흰색과 거리(${mode} · 앞 ${c0} · 뒤 ${c1})`).toBeGreaterThanOrEqual(80);
+    expect(s.errs).toEqual([]);
+  });
+  test(`E8b ${mode} · 눈 끔→켬 = 처음 밝은 글`, async ({ page }) => {
+    const s = await setupT(page, mode);
+    const c0 = one(await txtColors(page, s.host));
+    await hideFill(page, s, mode);
+    const c1 = one(await txtColors(page, s.host));
+    expect(fromWhite(c1), `[전제] 눈 끔 = 어두운 글(${c1})`).toBeGreaterThanOrEqual(80);
+    await eye(page);
+    expect(one(await txtColors(page, s.host)), `카드 Label 눈 켬 뒤 라벨 글 색(${mode})`).toBe(c0);
+    expect(s.errs).toEqual([]);
+  });
+  test(`E8c ${mode} · 숨김 뒤 ⌘Z = 켬+밝은 글 · ⇧⌘Z = 숨김+어두운 글`, async ({ page }) => {
+    const s = await setupT(page, mode);
+    const c0 = one(await txtColors(page, s.host));
+    await hideFill(page, s, mode);
+    expect(fromWhite(one(await txtColors(page, s.host))), '[전제] 눈 끔 = 어두운 글').toBeGreaterThanOrEqual(80);
+    await key(page, 'Meta+z'); const u = { a: as(await look(page, s.host)), c: one(await txtColors(page, s.host)) };
+    await key(page, 'Meta+Shift+z'); const r = { a: as(await look(page, s.host)), c: one(await txtColors(page, s.host)) };
+    expect({ undo: u, redoA: r.a, redoDark: fromWhite(r.c) >= 80 }, `카드 Label 눈 ⌘Z·⇧⌘Z 글 색(${mode} · redo 글 ${r.c})`).toEqual({ undo: { a: [1], c: c0 }, redoA: [0], redoDark: true });
+    expect(s.errs).toEqual([]);
+  });
+  test(`E8d ${mode} · 사용자 글 색 #ff0000 = 눈 끔·켬 그대로`, async ({ page }) => {
+    const s = await setupT(page, mode);
+    await page.evaluate(({ h, q }) => { document.getElementById(h).querySelectorAll('[data-card-role="label"]').forEach((l) => { const t = l.querySelector(q); t.style.color = '#ff0000'; delete t.dataset.toneAuto; }); window.pushHistory?.(); }, { h: s.host, q: TXT });
+    expect(one(await txtColors(page, s.host)), '[전제] 사용자 글 색 심음').toBe('rgb(255, 0, 0)');
+    await hideFill(page, s, mode); const off = one(await txtColors(page, s.host));
+    await eye(page); const on = one(await txtColors(page, s.host));
+    expect({ off, on }, `카드 Label 사용자 글 색 눈 끔·켬(${mode})`).toEqual({ off: 'rgb(255, 0, 0)', on: 'rgb(255, 0, 0)' });
+    expect(s.errs).toEqual([]);
+  });
+  test(`E8e ${mode} · 숨김 저장 바이트에 계산 글 색 0 · 다시 열기 = 어두운 글`, async ({ page }) => {
+    const s = await setupT(page, mode);
+    const b0 = await savedColors(page, s.host);
+    expect(b0.length > 0 && b0.every((x) => x.found), `[전제] 저장 바이트에서 라벨 글 찾음(${JSON.stringify(b0)})`).toBe(true);
+    await hideFill(page, s, mode);
+    expect(fromWhite(one(await txtColors(page, s.host))), '[전제] 눈 끔 = 어두운 글').toBeGreaterThanOrEqual(80);
+    const b1 = await savedColors(page, s.host);
+    await page.evaluate(() => { const d = JSON.parse(window.serializeProject()); document.getElementById('canvas').innerHTML = ''; window.applyProjectData(d); window.clearHistory?.(); }); await raf(page);
+    const c2 = one(await txtColors(page, s.host));
+    expect({ bytes: b1.map((x) => x.colors), reopenDark: fromWhite(c2) >= 80 }, `카드 Label 숨김 저장 바이트 글 color · 다시 열기 글(${mode} · 다시 연 글 ${c2})`).toEqual({ bytes: b0.map((x) => x.colors), reopenDark: true });
     expect(s.errs).toEqual([]);
   });
   test(`E7a ${mode} · 눈 끔 → Hidden 켬 → 원래 모드 = 여전히 칠 숨김`, async ({ page }) => {
