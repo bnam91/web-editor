@@ -30,7 +30,7 @@ const ds = (page) => page.evaluate(() => ({ ...document.getElementById('v115B').
 const PANELS = [
   ['step', 'window.addStepBlock()', '.step-block', [
     ['stb-orient', 'Direction', 'horizontal', (d) => d.stepOrient],
-    ['stb-style', 'Preset', /* ★뜻 바뀜 까닭(지디 261225 A 한→영 · 탑 GO · f8): 앱 글 한→영 — 같은 칸·같은 뜻 */ 'card', (d) => d.stepStyle]]],
+    ['stb-style', 'Style', /* ★뜻 바뀜 까닭(지디 261225 A 한→영 · 탑 GO · f8): 앱 글 한→영 — 같은 칸·같은 뜻 · ★기대 다시 갈음(지디 261225): 카탈로그 8910 칸 키 lbl-style 이 이김 = «Style»(f7 앱 라벨 고침 짝 · 옛 Preset) */ 'card', (d) => d.stepStyle]]],
   ['zoom', 'window.addZoomBlock()', '.zoom-block', [
     ['zm-shape', 'Shape', 'circle', (d) => d.shape]]],
   ['banner02', 'window.addBanner02Block()', '.banner02-block', [
