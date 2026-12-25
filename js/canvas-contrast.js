@@ -459,7 +459,7 @@ export function syncFrameGridTextTone(host) {
       const light = (_gridLayerPainted(el, host) || el.dataset.toneLegacy !== undefined) && textToneOver(backdropRgbAt(el)) === 'light';   // 변환에서 온 글(data-tone-legacy · frame-grid-convert.js)만 섹션 톤도 따름(옛 그리드처럼 · 대성 261126) · 새 글 = ① 그대로
       const want = light ? _normColor(map[(el.className.match(_ROLE_RE) || [])[1]] || map.body) : '';
       if (want) { if (cur !== want) { el.style.color = want; n++; } el.dataset.toneAuto = want; }
-      else if (mark !== undefined) { el.style.color = ''; delete el.dataset.toneAuto; n++; }
+      else if (mark !== undefined && mark !== '') { el.style.color = ''; if (el.closest('[data-fill-hidden="1"]') && host.contains(el.closest('[data-fill-hidden="1"]'))) el.dataset.toneAuto = ''; else delete el.dataset.toneAuto; n++; }   // 카드 라벨 눈(지디 GO 261226) — 칠 숨김(data-fill-hidden) 아래 자동 글 = 어두워져도 자동 표지 남김(빈 값 = 자동·어두움 · 계산 색은 안 박음) · 사용자 색과 가름
     });
   });
   return n;
