@@ -18,7 +18,9 @@
  *     E8b 눈 끔 → 켬 = 처음 글 색 그대로
  *     E8c 숨김 뒤 ⌘Z = 바탕 알파 1 + 처음 글 색 · ⇧⌘Z = 알파 0 + 어두운 글(흰색과 ≥ 80)
  *     E8d 사용자 글 색(_setText 꼴: style.color #ff0000 + data-tone-auto 뗌) = 눈 끔·켬 모두 rgb(255, 0, 0)
- *     E8e 숨김 둔 채 저장 바이트의 라벨 글 color 값들 = 숨기기 전 저장 바이트와 같음(계산 글 색 박힘 0) · 다시 열기 = 어두운 글(흰색과 ≥ 80)
+ *     E8e 숨김 둔 채 저장 바이트 = 라벨 글 color 0(계산 글 색 박힘 0) · 자동 표지 data-tone-auto 남음 · 다시 열기 = 어두운 글(흰색과 ≥ 80)
+ *     E8f 숨김 둔 채 저장 → 다시 열기 → 호스트 다시 고름 → 눈 켬 = 바탕 알파 1 + 밝은 글(흰색과 < 80) · ⌘Z 한 번 = 알파 0 + 어두운 글
+ *   K2 [양성대조 · E8e 읽개] 숨긴 뒤 라벨 글에 계산 색 rgb(17, 17, 17) 을 inline 으로 손 심으면 E8e 바이트 판정 = 거짓
  *   [전제] E2~E7a = E1 숨김이 먼저 일어나야(지금 판은 거기서 빨)
  *   K1 [양성대조] 라벨 바탕을 손으로 transparent 로 심으면 읽개 = 알파 0 · 글 보임
  *   O1 관찰(단언 0 · console [관찰]) 옛 저장본(칠 숨김 키 없음 = 이 장면 그대로) 다시 열기 = 바탕 보임
@@ -133,7 +135,9 @@ const fromWhite = (c) => dist(rgb(c), WHITE);
 /* 저장 바이트(serializeProject 문자열) 안 라벨 글 요소 여는 꼬리표 ~ 뒤 400 글자의 color 값들 */
 const savedColors = (page, host) => page.evaluate(({ h, q }) => { const S = window.serializeProject(); const ids = [...document.getElementById(h).querySelectorAll('[data-card-role="label"]')].map((l) => l.querySelector(q)?.closest('.text-block')?.id).filter(Boolean);
   return ids.map((id) => { const i = S.indexOf(`id=\\"${id}\\"`) >= 0 ? S.indexOf(`id=\\"${id}\\"`) : S.indexOf(`id="${id}"`); if (i < 0) return { id, found: false };
-    const seg = S.slice(Math.max(0, S.lastIndexOf('<', i)), i + 400); return { id, found: true, colors: (seg.match(/(?<![a-z-])color:\s*[^;"\\]+/gi) || []).map((x) => x.replace(/\s+/g, '')) }; }); }, { h: host, q: TXT });
+    const seg = S.slice(Math.max(0, S.lastIndexOf('<', i)), i + 400); return { id, found: true, colors: (seg.match(/(?<![a-z-])color:\s*[^;"\\]+/gi) || []).map((x) => x.replace(/\s+/g, '')), tone: /data-tone-auto/.test(seg) }; }); }, { h: host, q: TXT });
+/* E8e 바이트 판정 = 글 color 0 · 자동 표지 남음(K2 가 이 판정이 박힌 계산 색을 잡는지 봄) */
+const bytesOk = (b) => ({ color0: b.every((x) => x.colors.length === 0), tone: b.every((x) => x.tone) });
 
 for (const mode of ['overlay', 'separate']) {
   test(`E1 ${mode} · 눈 누름 = 라벨 바탕 투명 · 글 그대로 · Hidden 안 켜짐`, async ({ page }) => {
@@ -244,16 +248,32 @@ for (const mode of ['overlay', 'separate']) {
     expect({ off, on }, `카드 Label 사용자 글 색 눈 끔·켬(${mode})`).toEqual({ off: 'rgb(255, 0, 0)', on: 'rgb(255, 0, 0)' });
     expect(s.errs).toEqual([]);
   });
-  test(`E8e ${mode} · 숨김 저장 바이트에 계산 글 색 0 · 다시 열기 = 어두운 글`, async ({ page }) => {
+  test(`E8e ${mode} · 숨김 저장 바이트 = 글 color 0 · 자동 표지 남음 · 다시 열기 = 어두운 글`, async ({ page }) => {
     const s = await setupT(page, mode);
     const b0 = await savedColors(page, s.host);
-    expect(b0.length > 0 && b0.every((x) => x.found), `[전제] 저장 바이트에서 라벨 글 찾음(${JSON.stringify(b0)})`).toBe(true);
+    expect({ found: b0.length > 0 && b0.every((x) => x.found), tone: b0.every((x) => x.tone) }, `[전제] 저장 바이트에서 라벨 글·자동 표지 찾음(${JSON.stringify(b0)})`).toEqual({ found: true, tone: true });
     await hideFill(page, s, mode);
     expect(fromWhite(one(await txtColors(page, s.host))), '[전제] 눈 끔 = 어두운 글').toBeGreaterThanOrEqual(80);
     const b1 = await savedColors(page, s.host);
     await page.evaluate(() => { const d = JSON.parse(window.serializeProject()); document.getElementById('canvas').innerHTML = ''; window.applyProjectData(d); window.clearHistory?.(); }); await raf(page);
     const c2 = one(await txtColors(page, s.host));
-    expect({ bytes: b1.map((x) => x.colors), reopenDark: fromWhite(c2) >= 80 }, `카드 Label 숨김 저장 바이트 글 color · 다시 열기 글(${mode} · 다시 연 글 ${c2})`).toEqual({ bytes: b0.map((x) => x.colors), reopenDark: true });
+    // 바꾼 줄(지디 261226): 옛 «숨기기 전 바이트와 같음» → 숨기면 자동 inline 흰색이 지워지는 게 맞음 · 뜻 = 계산 색 0 + 자동 표지 남음
+    expect({ ...bytesOk(b1), reopenDark: fromWhite(c2) >= 80 }, `카드 Label 숨김 저장 바이트·다시 열기(${mode} · 바이트 ${JSON.stringify(b1)} · 다시 연 글 ${c2})`).toEqual({ color0: true, tone: true, reopenDark: true });
+    expect(s.errs).toEqual([]);
+  });
+  test(`E8f ${mode} · 숨김 저장→다시 열기→눈 켬 = 밝은 글 · ⌘Z = 숨김+어두운 글`, async ({ page }) => {
+    const s = await setupT(page, mode);
+    const c0 = one(await txtColors(page, s.host));
+    await hideFill(page, s, mode);
+    await page.evaluate(() => { const d = JSON.parse(window.serializeProject()); document.getElementById('canvas').innerHTML = ''; window.applyProjectData(d); window.clearHistory?.(); window.pushHistory?.(); }); await raf(page);
+    expect({ a: as(await look(page, s.host)), dark: fromWhite(one(await txtColors(page, s.host))) >= 80 }, '[전제] 다시 연 뒤 = 숨김 + 어두운 글').toEqual({ a: [0], dark: true });
+    await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; }); await raf(page);
+    await pickHost(page, s.host);
+    await eye(page);
+    const on = { a: as(await look(page, s.host)), c: one(await txtColors(page, s.host)) };
+    await key(page, 'Meta+z');
+    const un = { a: as(await look(page, s.host)), c: one(await txtColors(page, s.host)) };
+    expect({ onA: on.a, onLight: fromWhite(on.c) < 80, unA: un.a, unDark: fromWhite(un.c) >= 80 }, `카드 Label 다시 연 뒤 눈 켬·⌘Z(${mode} · 처음 ${c0} · 켬 ${on.c} · ⌘Z ${un.c})`).toEqual({ onA: [1], onLight: true, unA: [0], unDark: true });
     expect(s.errs).toEqual([]);
   });
   test(`E7a ${mode} · 눈 끔 → Hidden 켬 → 원래 모드 = 여전히 칠 숨김`, async ({ page }) => {
@@ -280,6 +300,13 @@ test('K1 [양성대조] 라벨 바탕 손으로 transparent = 읽개 알파 0 ·
   const L = await look(page, s.host);
   expect({ a: as(L), text: texts(L) }, '[양성대조] 심은 투명 바탕 읽힘').toEqual({ a: [0], text: s.t0 });
   console.log(`[관찰] K1 눈 ${JSON.stringify(await eyeState(page))}`);
+  expect(s.errs).toEqual([]);
+});
+test('K2 [양성대조 · E8e 읽개] 숨긴 뒤 계산 색 inline 손 심음 = 바이트 판정 거짓', async ({ page }) => {
+  const s = await setupT(page, 'overlay'); await hideFill(page, s, 'overlay');
+  await page.evaluate(({ h, q }) => document.getElementById(h).querySelectorAll('[data-card-role="label"]').forEach((l) => { const t = l.querySelector(q); t.style.color = 'rgb(17, 17, 17)'; }), { h: s.host, q: TXT });
+  const b = await savedColors(page, s.host);
+  expect(bytesOk(b).color0, `[양성대조] 박힌 계산 색 잡음(${JSON.stringify(b)})`).toBe(false);
   expect(s.errs).toEqual([]);
 });
 test('O1 관찰(단언 0) 옛 저장본 다시 열기 = 바탕 보임', async ({ page }) => {
