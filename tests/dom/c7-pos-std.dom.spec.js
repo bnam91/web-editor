@@ -163,7 +163,7 @@ test('P8 에셋 — ⑥ Position 끝 Rotation 줄(asset-rot-number · 90° · �
   expect(await s.locator('.prop-rot-row').evaluate((r) => r === r.closest('.prop-sec-body').lastElementChild || !r.nextElementSibling), '★Rotation 줄 = Position 끝').toBe(true);
   for (const id of ['asset-flip-h', 'asset-flip-v']) {
     await expect(s.locator('#' + id), `★${id} 막힘`).toBeDisabled();
-    expect(await s.locator('#' + id).getAttribute('title'), `★${id} 까닭`).toMatch(/반전은 다음 판/);
+    expect(await s.locator('#' + id).getAttribute('title'), `★${id} 까닭`).toMatch(/Flip comes in a later version \(after the new save key is reviewed\)/);  // ★뜻 바뀜 까닭(지디 261225 A 한→영 미리 GO · f8): 앱 글 한→영 — 같은 칸·같은 뜻
   }
   expect(errs, errs.join(' | ')).toEqual([]);
 });

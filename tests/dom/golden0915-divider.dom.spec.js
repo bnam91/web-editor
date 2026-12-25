@@ -19,7 +19,7 @@ test('G33-a Type 띠 Direction · Line 절(style → color → weight → length
   const vals = dir.options || dir.btns.map((b) => b.name || b.text);
   S(vals, '★33:2 값 Horizontal · Vertical(앱 글 그대로)').toEqual(['Horizontal', 'Vertical']);
   // 33:3~7 Line
-  const want = [['dvd-style', 'Line style'], ['dvd-color', 'Line color'], ['dvd-weight-number', 'Line weight'], ['dvd-wpct-number', 'Line length'], ['dvd-align-group', 'Alignment']];   // ★V: Line align → Line alignment(X-RULING Y1) → Alignment(EYE-PRE ③(나) · Line 절 안 앞말 걷음 · 라벨 칸 잘림)
+  const want = [['dvd-style', 'Style' /* ★기대 갈음(지디 261225 · 8910 lbl-style 이 이김 · rid #dvd-style section-component-33 · f8): 옛 Line style */], ['dvd-color', 'Line color'], ['dvd-weight-number', 'Line weight'], ['dvd-wpct-number', 'Line length'], ['dvd-align-group', 'Alignment']];   // ★V: Line align → Line alignment(X-RULING Y1) → Alignment(EYE-PRE ③(나) · Line 절 안 앞말 걷음 · 라벨 칸 잘림)
   for (const [id, lab] of want) {
     S(f[id].has, `★33 ${id} 있음`).toBe(true);
     S(f[id].sec, `★33 ${id} 절 = special:Line`).toBe('special:Line');

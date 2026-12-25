@@ -246,7 +246,7 @@ test('M2d [양성대조] 로드 뒤 내용 한 점 붙임 = 저장 예약 섬(�
    · [지킴] 호스트 고름 = 펼침 → 이름 → 저장 = 템플릿 +1 · 템플릿 수 = saveBlockAsTemplate 부름 수(frame-std-f1 T-10 꼴 · 하네스는 파일 저장 못 잼) */
 /* ★기대 갈음(#199 T1-15360-5-2 · typo 8d24f70e7 · 탑 261216 · 뜻 바뀜): 몸 «블록 템플릿으로 저장»(blk-tpl-*) 걷힘 → 칸 = 머리 «컴포넌트로 저장»(#ss-tpl-toggle) 막힘 + 같은 까닭 · 몸 펼침 단추 없음 · 호스트 = 머리 길로 저장(saveAsTemplate) · 단언 수 그대로 */
 const TPL_IDS = ['ss-tpl-toggle', 'blk-tpl-toggle'];
-const TPL_WHY = '칸 하나는 템플릿이 되지 않아요';
+const TPL_WHY = "A single cell can't be a template";  // ★뜻 바뀜 까닭(지디 261225 A 한→영 미리 GO · f8): 앱 글 한→영 — 같은 칸·같은 뜻
 const tplSpy = (page) => page.evaluate(() => { const o = window.saveAsTemplate; window.__tplCalls = []; window.saveAsTemplate = (...a) => { window.__tplCalls.push([a[0]?.id, a[1]]); return o?.(...a); }; });   // 머리 «컴포넌트로 저장» 문(prop-frame.js ss-tpl-save-btn → saveAsTemplate)
 const tplLook = (page) => page.evaluate(({ ids, why }) => Object.fromEntries(ids.map((id) => { const e = document.querySelector('#panel-right #' + id); if (!e) return [id, '없음'];
   const ts = []; for (let a = e; a && a.id !== 'panel-right'; a = a.parentElement) if (a.title) ts.push(a.title);

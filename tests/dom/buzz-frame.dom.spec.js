@@ -543,7 +543,7 @@ test('BZ-11 낱개 모달 패널의 Decoration — 꼬리 · 테이프가 «실�
     return { sSec: s?.closest('.prop-section[data-sec]')?.dataset.sec, dSec: d?.closest('.prop-section[data-sec]')?.dataset.sec,
       after: !!(s && d && (s.compareDocumentPosition(d) & Node.DOCUMENT_POSITION_FOLLOWING)) }; });
   expect(fx, 'Shadow·Decoration 둘 다 Effects 절 · Decoration 이 Shadow 뒤').toEqual({ sSec: 'effects', dSec: 'effects', after: true });
-  await expect(page.locator('#mdl-deco-tail-group .active')).toHaveText('없음');
+  await expect(page.locator('#mdl-deco-tail-group .active')).toHaveText('None');  // ★뜻 바뀜 까닭(지디 261225 A 한→영 미리 GO · f8): 앱 글 한→영 — 같은 칸·같은 뜻
   const deco = () => page.evaluate((id) => {
     const m = document.getElementById(id);
     const tail = m.querySelector('.mdl-deco-tail');

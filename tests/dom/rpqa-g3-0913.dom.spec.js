@@ -154,6 +154,6 @@ test('R27 infocard(countup) 크기 칸 라벨', async ({ page }) => {
   const errs = await open(page, 'window.addCountupBlock()', 'infocard-block', 'showInfoCardProperties');
   const r = await labelOf(page, '#ifc-typo-size-number');
   console.log('R27', JSON.stringify(r));
-  expect(r?.text, '크기 칸 라벨').toBe('크기');
+  expect(r?.text, '크기 칸 라벨').toBe('Size');  // ★뜻 바뀜 까닭(지디 261225 A 한→영 미리 GO · f8): 앱 글 한→영 — 같은 칸·같은 뜻
   expect(errs, errs.join('\n')).toEqual([]);
 });

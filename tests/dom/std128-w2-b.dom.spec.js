@@ -88,7 +88,7 @@ test.describe('quote', () => {
     const s = await secInfo(page, 'special');
     expect(s.ranges).toBe(0);
     expect(s.slotNums).toEqual(['qt-marksize-number', 'qt-markdy-number']);
-    expect(s.labels).toContain('부호 위치');
+    expect(s.labels).toContain('Mark Y');  // ★뜻 바뀜 까닭(지디 261225 A 한→영 미리 GO · f8): 앱 글 한→영 — 같은 칸·같은 뜻
     expect(s.labels).not.toContain('부호 y');
     expect(errs).toEqual([]);
   });

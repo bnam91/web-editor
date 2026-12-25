@@ -273,7 +273,7 @@ test('Y2 열·행 수 — 늘리면 빈 칸 · 줄이면 밖 칸 빠짐(내용 �
   const grown = await page.evaluate(({ host }) => { const h = document.getElementById(host); return { cells: h.querySelectorAll(':scope > [data-grid-cell]').length, cols: h.style.gridTemplateColumns, rows: h.style.gridTemplateRows }; }, s);
   expect(grown).toEqual({ cells: 6, cols: '1fr 1fr 1fr', rows: `auto minmax(${h0}px, auto)` });
   await setNum(page, 'ss-grid-cols', 1);   // 칸 (0,1) 에 gap 내용이 있다 → 지워짐 + 알림
-  const shrunk = await page.evaluate(({ host }) => ({ cells: document.getElementById(host).querySelectorAll(':scope > [data-grid-cell]').length, toast: document.body.innerText.includes('내용이 지워졌어요') }), s);
+  const shrunk = await page.evaluate(({ host }) => ({ cells: document.getElementById(host).querySelectorAll(':scope > [data-grid-cell]').length, toast: /Cleared \d+ cells? — ⌘Z to undo/.test(document.body.innerText) }), s);  // ★뜻 바뀜 까닭(지디 261225 A 한→영 미리 GO · f8): 앱 글 한→영 — 같은 칸·같은 뜻
   expect(shrunk).toEqual({ cells: 2, toast: true });
   await page.evaluate(() => window.undo());
   expect(await page.evaluate(({ host }) => document.getElementById(host).querySelectorAll(':scope > [data-grid-cell]').length, s), '⌘Z 한 번 = 줄이기 전(6칸)').toBe(6);
@@ -518,7 +518,7 @@ test('V3 머리띠 눌러 고르고 ⌫ — 그 열 지움(내용 있으면 알�
   await page.mouse.click(b[0].cx, b[0].cy);
   await page.waitForFunction(() => !!document.querySelector('#ss-handles-overlay > .fg-range'));   // 12795 — 고름 표지 = 머리띠 칠 → 옛 범위 상자
   await page.keyboard.press('Delete');
-  const a = await page.evaluate(({ host }) => ({ cols: window.readFrameGrid(document.getElementById(host)).cols.length, toast: document.body.innerText.includes('내용이 지워졌어요') }), s);
+  const a = await page.evaluate(({ host }) => ({ cols: window.readFrameGrid(document.getElementById(host)).cols.length, toast: /Cleared \d+ cells? — ⌘Z to undo/.test(document.body.innerText) }), s);  // ★뜻 바뀜 까닭(지디 261225 A 한→영 미리 GO · f8): 앱 글 한→영 — 같은 칸·같은 뜻
   expect(a).toEqual({ cols: 1, toast: true });
   expect(await labelAt(page, s.host), '남은 열 = 옛 1열이 0열로').toEqual({ T01: '0,0' });
   await page.evaluate(() => window.undo());
@@ -529,7 +529,7 @@ test('V3 머리띠 눌러 고르고 ⌫ — 그 열 지움(내용 있으면 알�
   await page.mouse.click(b[0].cx, b[0].cy);
   await page.waitForFunction(() => !!document.querySelector('#ss-handles-overlay > .fg-range'));   // 12795 — 고름 표지 = 머리띠 칠 → 옛 범위 상자
   await page.keyboard.press('Delete');
-  expect(await page.evaluate(({ host }) => ({ cols: window.readFrameGrid(document.getElementById(host)).cols.length, toast: document.body.innerText.includes('마지막 열') }), s)).toEqual({ cols: 1, toast: true });
+  expect(await page.evaluate(({ host }) => ({ cols: window.readFrameGrid(document.getElementById(host)).cols.length, toast: document.body.innerText.includes("Can't delete the last column") }), s)).toEqual({ cols: 1, toast: true });   // ★뜻 바뀜 까닭(지디 261225 A 한→영 · 탑 GO · f8): 앱 글 한→영 — 같은 칸·같은 뜻
   expect(s.errs).toEqual([]);
 });
 test('V4 합친 칸을 찢는 옮기기는 막는다(옛 그리드 Q2)', async ({ page }) => {

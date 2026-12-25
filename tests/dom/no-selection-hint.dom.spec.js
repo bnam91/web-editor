@@ -96,6 +96,6 @@ test('N3 짝 검사 — 섹션이 «있을» 때는 여전히 「선택」을 �
     '<div class="section-block"><div class="section-inner"></div></div>');
   const msg = await say(page);
   expect(errs).toEqual([]);
-  expect(/선택/.test(msg),
+  expect(/Select a section or block first/.test(msg),  // ★뜻 바뀜 까닭(지디 261225 A 한→영 미리 GO · f8): 앱 글 한→영 — 같은 칸·같은 뜻
     `★섹션이 있는데도 「선택」을 안 가리킨다: "${msg}" — 원래 동작을 잃었다`).toBe(true);
 });

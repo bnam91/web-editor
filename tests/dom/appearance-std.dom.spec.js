@@ -236,7 +236,7 @@ test('AS8b annotation 그림 라벨 — «그림 라운드» = 아래 슬롯 한
   await expect(page.locator('#annot-img-radius-num')).toHaveCount(1);
   expect(await page.evaluate(() => { const n = document.getElementById('annot-img-radius-num'), row = n.closest('.ui-app-slot');
     return { slot: row?.dataset.slotKind ?? null, label: row?.querySelector('.prop-label')?.textContent, endBtn: !!row?.querySelector('.prop-chain-btn'), inStd: !!n.closest('[data-field="appearance-radius"]'), slider: !!document.querySelector('#panel-right .prop-section[data-sec="appearance"] input[type=range]') }; }))
-    .toEqual({ slot: 'image-radius', label: '그림 라운드', endBtn: false, inStd: false, slider: false });
+    .toEqual({ slot: 'image-radius', label: 'Image radius', endBtn: false, inStd: false, slider: false });
   const R = () => page.evaluate(() => document.getElementById('anA').dataset.labelImageRadius ?? null);
   await page.evaluate(() => { const n = document.getElementById('annot-img-radius-num'); n.value = '20'; n.dispatchEvent(new Event('input', { bubbles: true })); n.dispatchEvent(new Event('change', { bubbles: true })); });
   await expect.poll(R).toBe('20');

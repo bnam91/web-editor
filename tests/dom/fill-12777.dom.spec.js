@@ -167,6 +167,8 @@ for (const [nm, keys] of [['ⓐ 투명도', { bgOpacity: '0.4' }], ['ⓑ 그림�
   });
 }
 
+let KB = (x) => x;   // 0.9.16 A 한→영 되돌림 짝(tests/unit/_ko-sweep-back.mjs · 지디 261225 미리 GO)
+test.beforeAll(async () => { KB = (await import(require('url').pathToFileURL(require('path').join(__dirname, '..', 'unit', '_ko-sweep-back.mjs')).href)).koSweepBack; });
 test('R9 지킴 — 39 buzz · 48 banner 패널 = 핀(' + PIN + ') 바이트 그대로', async ({ browser }) => {
   test.setTimeout(300000);
   const page = await browser.newPage(), old = await browser.newPage();
@@ -189,7 +191,7 @@ test('R9 지킴 — 39 buzz · 48 banner 패널 = 핀(' + PIN + ') 바이트 그
     }
     /* ★기대 바뀜(0.9.14.1 · 현빈 15545·15546 · 지디 판 · 탑 261214 ② 골든 갈음) — 핀 ↔ 지금 = 정렬 줄 자리만(_align-row-diff.js 허용 짝) · 그 밖 바뀜 0 그대로 · 옛: a !== o 면 다른 첫 줄 */
     /* ★기대 바뀜(0.9.14.1 G1 고침 cf09badea · s0pos · 지디·탑 판) — 프레임 Layout 조각 안 냄 · 숨은 정렬 단추 = Padding 조각 끝 — 핀 판과 줄 수가 달라짐 → 새 골든 바이트 통째 정확 비교 + 정렬 줄 sha 핀(느슨한 짝 0) */
-    exactPanelG1(a, `r9-${nn}`).forEach((x) => bad.push(`${nn} ${x}`));   /* 다른 첫 줄(구조 단위 — 고정 창 아님 · tests/unit/fixed-window-census W1) */
+    exactPanelG1(KB(a), `r9-${nn}`).forEach((x) => bad.push(`${nn} ${x}`));   // ★0.9.16 A 한→영(지디 261225 미리 GO · f8) — 지금 판에 되돌림 짝(koSweepBack) 걸고 골든과 견줌   /* 다른 첫 줄(구조 단위 — 고정 창 아님 · tests/unit/fixed-window-census W1) */
   }
   await page.close(); await old.close();
   expect(bad, '[지킴] buzz · banner 패널 바이트').toEqual([]);

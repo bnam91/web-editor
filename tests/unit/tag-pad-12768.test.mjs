@@ -26,7 +26,7 @@ test('U2 태그 좌우 = kind 절 · Padding 절 밖 · id 하나 · 원형 숨�
   assert.equal((h.match(/id="txt-label-padx-number"/g) || []).length, 1, 'id 하나');
   assert.match(secBody(h, 'kind'), /id="txt-label-padx-number"/, '★태그 좌우 = kind 절');
   assert.doesNotMatch(secBody(h, 'padding'), /txt-label-padx/, '★Padding 절에 태그 좌우 남음');
-  assert.match(secBody(h, 'kind'), /<span>태그 좌우<\/span>/, '라벨 그대로');
+  assert.match(secBody(h, 'kind'), /<span>Tag padding<\/span>/, '라벨 그대로');   // ★기대 바뀜(지디 261224 A 한글 · 0.9.16): 라벨 «태그 좌우» → «Tag padding» · id txt-label-padx-number·kind 절 무변
   assert.match(build({ ...TAG, labelIsCircle: true }), /id="txt-label-padx-wrap" [^>]*display:none/, '원형 = 숨김 그대로');
 });
 

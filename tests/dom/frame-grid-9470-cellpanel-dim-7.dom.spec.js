@@ -11,7 +11,7 @@
 const { test, expect } = require('@playwright/test');
 const { bootApp, openPos } = require('./_root-harness.js');
 
-const WHY = { xy: '칸 자리는 그리드 열·행이 정해요', size: '칸 크기는 열 너비·행 높이로 정해요', rot: '칸은 돌릴 수 없어요', tpl: '칸 하나는 템플릿이 되지 않아요' };
+const WHY = { xy: 'Cell position is set by the grid columns and rows', size: 'Cell size is set by column width and row height', rot: "Cells can't be rotated", tpl: "A single cell can't be a template" };  // ★뜻 바뀜 까닭(지디 261225 A 한→영 미리 GO · f8): 앱 글 한→영 — 같은 칸·같은 뜻
 const IDS = { xy: ['ss-pos-x', 'ss-pos-y'], size: ['ss-width-num', 'ss-height-num'], rot: ['ss-rotate-deg', 'ss-rotate-90', 'ss-flip-h', 'ss-flip-v'], tpl: ['ss-tpl-toggle'] };
 const ALL = Object.values(IDS).flat();
 /* #254 지디 판 — Dimensions 끝 칸 = 산 📌(호스트·칸 같음) · 옛 사슬 #ss-ratio 없음 */

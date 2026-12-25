@@ -108,7 +108,7 @@ test('M7 ★관리자코드 평문이 레포 어디에도 없다(scrypt 레코�
 });
 
 test('M8 톱니바퀴 「디버깅」 탭: 있고 · MVP 비활성 목록에 없고 · 진입 시 렌더 · 입력 키 격리', () => {
-  assert.match(MODAL, /data-tab="debug">디버깅</);
+  assert.match(MODAL, /data-tab="debug">Debug</);   // ★기대 바뀜(지디 261224 A 한글 · 0.9.16 83 설정 창 테두리 영어): 탭 글 «디버깅» → «Debug» · 열쇠 data-tab="debug" 무변
   assert.match(MODAL, /data-pane="debug"/);
   const dis = MODAL.match(/const MVP_DISABLED_TABS = \[([^\]]*)\]/);
   assert.ok(dis, 'MVP_DISABLED_TABS 선언');
