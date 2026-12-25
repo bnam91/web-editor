@@ -8,9 +8,9 @@
  *   K1 [지킴] ⓐ 다시 넣은 그리드 G2(insertTemplate · row 감쌈) 칸 A 글 → 칸 B = 옮겨짐 · 그리드·row 무변(바탕 초 = B 36 49969e252 들어 있음) · K2 같은 것 저장·다시 열기 뒤
  *   칸 글 끌기 = 글 먼저 진짜 클릭 고름(≤3 · #367 K1 손 · 안 고른 채 끌기 = 맨 바깥 단위 통째 = #367 지디 판 ⓑ)
  *   G1 [지킴] ⓑ 갓 그리드 G1 칸 A 글 → 칸 B = 옮겨짐
- *   ⓒ(칸 밖 row 블럭 통째) = 끄는 길 물음 중 · 이 판 밖
+ *   G2 [지킴] ⓒ 그리드 밖 옛 row 안 에셋(글 아닌 블럭) 진짜 클릭 고른 뒤 맨 끝 글 아래 끌기 = row 통째(탑-b 답 · 245 실측 꼴)
  *   G3 [지킴] ⓓ 칸 밖 글 프레임(tFree) → tEnd 아래 = 그 글 단위 옮김
- *   G4 [지킴] ⓔ 다시 넣은 그리드 레이어 패널 줄 끌기 → 맨 끝 글 줄 위 = 그리드 옮겨짐 · 칸 A 글 그대로(245 실측: 캔버스 다른 자리는 안 옮겨짐 · 글 위 통째 끌기 단언 0 = 103) */
+ *   G4 [지킴] ⓔ 다시 넣은 그리드 레이어 패널 줄 끌기 → 갓 그리드 G1 줄 위 = 그리드 옮겨짐 · 칸 A 글 그대로(245 실측: 캔버스 다른 자리는 안 옮겨짐 · 글 위 통째 끌기 단언 0 = 103) */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 require('./_ng-admin.js');
@@ -144,7 +144,31 @@ test('G1 [지킴] ⓑ 갓 만든 그리드 칸 A 글 → 칸 B = 옮겨짐', asy
   expect(s.errs).toEqual([]);
 });
 
-/* ⓒ 칸 밖 row 블럭 끌기 = 바탕 실측: row 안 글(고른 채) 끌어 맨 끝 글 아래 놓기 = 잡힌 것 = 그 글 프레임 · 놓은 뒤 row·차례 무변 → «row 통째» 를 무엇으로 끄는지(row 고름 길) 탑-b 에 물음 · 이 판 밖 */
+/* ⓒ(탑-b 답 261226): 그리드 밖 옛 row 안 «글 아닌 블럭»(에셋) 진짜 클릭 고른 뒤 다른 블럭 아래로 끌기 = 끌기 단위 = row(row 통째 차례 바뀜 · 안 블럭 같이 · 245 실측 꼴)
+   row = 옛 문서 꼴(bindEmptyRow · #367d 손) · 에셋 = addAssetBlock(섹션 직속) 을 row 안으로 */
+test('G2 [지킴] ⓒ 그리드 밖 옛 row 안 에셋 고른 뒤 맨 끝 글 아래로 끌기 = row 통째(차례 바뀜 · 에셋 row 안 그대로)', async ({ page }) => {
+  const s = await scene(page);
+  await page.evaluate(() => { const sec = document.querySelector('#canvas .section-block'); window.deselectAll(); window.selectSection(sec); window._activeFrame = null; window._enteredFrame = null;
+    const b = new Set(document.querySelectorAll('.asset-block')); window.addAssetBlock({}); const a = [...document.querySelectorAll('.asset-block')].find((e) => !b.has(e)); a.id = 'aRow'; a.style.height = '80px';
+    const u = a.closest('.section-inner > *') || a; const rw = document.createElement('div'); rw.className = 'row'; rw.id = 'rowA'; rw.dataset.layout = 'stack';
+    const tR = document.getElementById('rowX'); tR.parentElement.insertBefore(rw, tR); window.bindEmptyRow?.(rw); rw.appendChild(u);
+    window.rebindAll?.({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; document.querySelectorAll('#canvas .selected').forEach((e) => e.classList.remove('selected')); });
+  await f2(page);
+  const [r0, e0] = await order(page, ['rowA', 'tEnd']);
+  expect(r0 < e0 && r0 >= 0, `[전제] row(에셋) 가 맨 끝 글 위 ${r0}/${e0}`).toBe(true);
+  await page.evaluate(() => document.getElementById('aRow').scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const pt = () => page.evaluate(() => { const r = document.getElementById('aRow').getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; });
+  const on = () => page.evaluate(() => document.getElementById('aRow').classList.contains('selected'));
+  for (let n = 0; n < 3 && !(await on()); n++) { const [x, y] = await pt(); await page.mouse.click(x, y); await f2(page); await f2(page); }
+  expect(await on(), '[전제] 진짜 클릭으로 에셋 고름').toBe(true);
+  await drag(page, await pts(page, { id: 'aRow' }, { id: 'tEnd' }), 'G2');
+  const [r1, e1] = await order(page, ['rowA', 'tEnd']);
+  const inRow = await page.evaluate(() => (document.getElementById('rowA')?.contains(document.getElementById('aRow')) ? 'rowA' : document.getElementById('aRow')?.closest('.row')?.id || null));   // 옮긴 뒤 안쪽 row 가 덧날 수 있음(바탕 실측) → rowA 안이면 됨
+  console.log('#99 G2', JSON.stringify({ r0, e0, r1, e1, inRow }));
+  expect({ below: r1 > e1, inRow }, `G2 row 통째 맨 끝 글 아래 (전 ${r0}/${e0} → 뒤 ${r1}/${e1})`).toEqual({ below: true, inRow: 'rowA' });
+  expect(s.errs).toEqual([]);
+});
+
 test('G3 [지킴] ⓓ 칸 밖 글 프레임 끌기 → 맨 끝 글 아래 = 그 글 옮김', async ({ page }) => {
   const s = await scene(page);
   await drag(page, await pts(page, { id: 'tFree' }, { id: 'tEnd' }));
@@ -164,16 +188,17 @@ async function layerDrag(page, from, to) {
   await page.mouse.move(to.x, to.y, { steps: 12 }); await page.mouse.move(to.x, to.y + 1); await f2(page);
   await page.mouse.up(); await f2(page);
 }
-test('G4 [지킴] ⓔ 다시 넣은 그리드 레이어 패널 줄 끌기 → 맨 끝 글 줄 위 = 그리드 옮겨짐 · 칸 A 글 그대로', async ({ page }) => {
+test('G4 [지킴] ⓔ 다시 넣은 그리드 레이어 패널 줄 끌기 → 갓 그리드 줄 위 = 그리드 옮겨짐 · 칸 A 글 그대로', async ({ page }) => {
   const s = await scene(page);
   await page.evaluate(() => window.buildLayerPanel?.()); await f2(page);
-  const [g0, e0] = await order(page, [s.g2, 'tEnd']);
+  /* 놓는 곳 = 갓 그리드 G1 줄 위쪽 1/4(맨 위 단위 · 첫 판 맨 끝 글 줄 1/4 는 앞/뒤가 흔들림) */
+  const [g0, e0] = await order(page, [s.g2, s.g1]);
   const from = await rowBox(page, s.g2); expect(from, '[전제] G2 레이어 줄').not.toBeNull();
-  const to = await rowBox(page, 'tEnd', 0.25); expect(to, '[전제] 맨 끝 글 레이어 줄').not.toBeNull();
-  await layerDrag(page, from, await rowBox(page, 'tEnd', 0.25));
-  const [g1, e1] = await order(page, [s.g2, 'tEnd']);
+  const to = await rowBox(page, s.g1, 0.25); expect(to, '[전제] G1 레이어 줄').not.toBeNull();
+  await layerDrag(page, from, await rowBox(page, s.g1, 0.25));
+  const [g1, e1] = await order(page, [s.g2, s.g1]);
   const cellA = await cellOf(page, 'tA2');
   console.log('#99 G4', JSON.stringify({ g0, e0, g1, e1, cellA }));
-  expect({ moved: g1 !== g0 && g1 < e1, cellA }, `G4 레이어 줄 끌기 = 그리드 맨 끝 글 위로 (전 ${g0}/${e0} → 뒤 ${g1}/${e1})`).toEqual({ moved: true, cellA: s.c2[0] });
+  expect({ moved: g1 !== g0 && g1 < e1, cellA }, `G4 레이어 줄 끌기 = 다시 넣은 그리드가 갓 그리드 위로 (전 ${g0}/${e0} → 뒤 ${g1}/${e1})`).toEqual({ moved: true, cellA: s.c2[0] });
   expect(s.errs).toEqual([]);
 });
