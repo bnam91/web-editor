@@ -1,4 +1,4 @@
-/* 지디 261224 A 한글 · 0.9.16 · 되돌림 짝 151 · C7 블럭 짝 22
+/* 지디 261224 A 한글 · 0.9.16 · 되돌림 짝 150 · C7 블럭 짝 22
  * _ko-sweep-back.mjs — 0.9.16 A 한글→영어(현빈 GO 18940 · 지디 261224 A 한글 · 옛 핀 갈음) 낱말 되돌림
  *   _p13-back.mjs 와 같은 법: 바이트 시험이 옛 판(커밋·골든·해시)과 견줄 때 «A 판이 일부러 바꾼 낱말»만 옛 한글로 되돌린다 → 그 밖 바이트는 한 글자도 같아야(단언 약화 0)
  *   짝 = 짓는 쪽 판(7a62ef984) 산출과 옛 기대의 토큰 차에서 기계로 뽑은 것(옛 = 한글 · 새 = 한글 0 만) · 정확한 글 짝만 · 긴 것 먼저 */
@@ -80,7 +80,6 @@ export const KO_SWEEP_PAIRS = [
   ["title=\"Gaps have no padding — set the height instead\"", "title=\"간격은 패딩 칸이 없어요 — 높이로 정해요\""],
   ["title=\"Icons have no padding — set the size in Size\"", "title=\"아이콘은 패딩 칸이 없어요 — 크기는 Size 로 정해요\""],
   ["title=\"Top padding — Sections have no top padding\"", "title=\"Top padding — 섹션은 위 패딩이 없어요\""],
-  ["          <span class=\"prop-label\">Preset</span>", "          <span class=\"prop-label\">스타일</span>"],
   ["title=\"Vertical position follows the flow order\"", "title=\"세로 자리는 흐름 차례가 정해요\""],
   ["id=\"mdl-bg-img-btn\" style=\"flex:1\">Choose image<", "id=\"mdl-bg-img-btn\" style=\"flex:1\">이미지 선택<"],
   ["title=\"Drag left or right to change the angle\"", "title=\"좌우로 끌면 각도가 바뀐다\""],
