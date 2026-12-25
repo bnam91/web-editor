@@ -740,7 +740,7 @@ const _DECO_DS = ['bg', 'radius', 'padY', 'padX', 'alignItems', 'justifyContent'
 const _DECO_DS_ADD = ['bgImgEmpty', 'checkerTone', 'bgOpacity', 'bgImg', 'bgSize', 'bgPos',   // #314 — 그림 배경 셋 덧(같은 규약)
   'clipContent', 'borderWidth', 'borderStyle', 'borderColor', 'strokeWidthTop', 'strokeWidthRight', 'strokeWidthBottom', 'strokeWidthLeft',   // 0.9.16 B 39 — 자르기·테두리(prop-frame applyBorder · stroke-look 면별 키)
   'fxShadow', 'fxShadowX', 'fxShadowY', 'fxShadowBlur', 'fxShadowColor', 'fxShadowOp', 'fxShadows'];   // 그림자(effects-shadow.js FX_SHADOW_KEYS + 목록 키)
-const _DECO_ST = ['background', 'borderRadius', 'padding', 'alignItems', 'justifyContent', 'border', 'borderWidth', 'filter', 'boxShadow'];   // 0.9.16 B 39 — 테두리(border 뒤 면별 borderWidth) · 그림자 그림(filter drop-shadow · box-shadow) = 인라인 그대로
+const _DECO_ST = ['background', 'borderRadius', 'padding', 'alignItems', 'justifyContent', 'border', 'borderWidth', 'borderStyle', 'borderColor', 'filter', 'boxShadow'];   // 39 곁 — 면별 굵기면 style.border 단축 읽기 = ''(네 면이 달라) → 굵기만 오고 꼴·색이 빠져 none · 꼴·색 롱핸드도 실음   // 0.9.16 B 39 — 테두리(border 뒤 면별 borderWidth) · 그림자 그림(filter drop-shadow · box-shadow) = 인라인 그대로
 let _fgClip = null, _fgClipAt = 0;
 function _selectedCellsOneHost() {
   const sel = [...document.querySelectorAll('#canvas .selected')].filter((e) => !e.classList.contains('section-block'));
