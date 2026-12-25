@@ -529,7 +529,7 @@ test('V3 머리띠 눌러 고르고 ⌫ — 그 열 지움(내용 있으면 알�
   await page.mouse.click(b[0].cx, b[0].cy);
   await page.waitForFunction(() => !!document.querySelector('#ss-handles-overlay > .fg-range'));   // 12795 — 고름 표지 = 머리띠 칠 → 옛 범위 상자
   await page.keyboard.press('Delete');
-  expect(await page.evaluate(({ host }) => ({ cols: window.readFrameGrid(document.getElementById(host)).cols.length, toast: document.body.innerText.includes('마지막 열') }), s)).toEqual({ cols: 1, toast: true });
+  expect(await page.evaluate(({ host }) => ({ cols: window.readFrameGrid(document.getElementById(host)).cols.length, toast: document.body.innerText.includes("Can't delete the last column") }), s)).toEqual({ cols: 1, toast: true });   // ★뜻 바뀜 까닭(지디 261225 A 한→영 · 탑 GO · f8): 앱 글 한→영 — 같은 칸·같은 뜻
   expect(s.errs).toEqual([]);
 });
 test('V4 합친 칸을 찢는 옮기기는 막는다(옛 그리드 Q2)', async ({ page }) => {

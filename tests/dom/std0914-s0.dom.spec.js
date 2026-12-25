@@ -99,7 +99,7 @@ test('G1f 접기 토글 — aria-expanded · title · aria-label · 몸 hidden �
   expect(await page.locator('#gp-body').isHidden(), '몸 접힘').toBe(true);
   expect(await page.evaluate(() => window.__gp.toggles)).toEqual([false]);
   await f.click();
-  expect([await f.getAttribute('aria-expanded'), await f.getAttribute('title')]).toEqual(['true', '접기']);
+  expect([await f.getAttribute('aria-expanded'), await f.getAttribute('title')]).toEqual(['true', 'Collapse']);   // ★뜻 바뀜 까닭(지디 261225 A 한→영 · 탑 GO · f8): 앱 글 한→영 — 같은 칸·같은 뜻
   expect(await page.locator('#gp-body').isVisible()).toBe(true);
   expect(await page.evaluate(() => window.__gp.toggles)).toEqual([false, true]);
   expect(await picks(page), '접기는 고름 아님').toEqual([]);

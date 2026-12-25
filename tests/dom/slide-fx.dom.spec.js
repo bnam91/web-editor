@@ -375,13 +375,13 @@ test('P1·P2 진행바 — 패널 줄 · 첫 장면 채움 1/3 · 띠 20 · GIF 
   expect(opts, '★표시 모양 = 없음 · 점 · 진행바(없음 맨 앞 · 현빈 261124 확정 ⓐ = 점 끔과 같은 저장값)').toEqual(['none', 'dots', 'bar']);
   await page.selectOption('#sld-dots-kind', 'bar');
   await page.waitForSelector('#sld-barh-number');
-  const ui = await page.evaluate(() => ({ labels: [...document.querySelectorAll('#panel-right .prop-label')].map((e) => e.textContent.trim()).filter((t) => /바|색|점/.test(t)), pos: document.getElementById('sld-dots-pos')?.dataset.pos ?? null }));
+  const ui = await page.evaluate(() => ({ labels: [...document.querySelectorAll('#panel-right .prop-label')].map((e) => e.textContent.trim()) /* ★뜻 바뀜 까닭(지디 261225 A 한→영 · 탑 GO · f8): 앱 글 한→영 — 같은 칸·같은 뜻 — 한글 거름(/바|색|점/)이 영어 라벨을 떨굼 · includes 판정은 그대로 */, pos: document.getElementById('sld-dots-pos')?.dataset.pos ?? null }));
   const dom = await page.evaluate((id) => {
     const b = document.getElementById(id), d = b.querySelector(':scope > .sld-dots'), t = b.querySelector(':scope > .sld-track'), tr = d?.querySelector('.sld-bar-track'), f = d?.querySelector('.sld-bar-fill');
     return d && { shape: d.dataset.shape ?? null, trW: tr ? Math.round(tr.getBoundingClientRect().width) : null, dW: Math.round(d.getBoundingClientRect().width), fillPct: f ? Math.round(f.offsetWidth / tr.offsetWidth * 100) : null, thick: tr?.offsetHeight ?? null, band: b.clientHeight - t.offsetHeight, fillC: f ? getComputedStyle(f).backgroundColor : null, trC: tr ? getComputedStyle(tr).backgroundColor : null };
   }, id);
   console.log('[P1 실측]', JSON.stringify({ ui, dom }));
-  expect([ui.labels.includes('Cell–bar gap'), ui.labels.includes('Bar thickness'), ui.labels.includes('채운 색'), ui.labels.includes('빈 색'), ui.labels.includes('점 간격'), ui.pos], '★진행바 줄 넷 · 점 간격 없음 · 엔드슬롯 = 아래').toEqual([true, true, true, true, false, 'bottom']);
+  expect([ui.labels.includes('Cell–bar gap'), ui.labels.includes('Bar thickness'), ui.labels.includes('채운 색'), ui.labels.includes('빈 색'), ui.labels.includes('Dot spacing') /* 옛 «점 간격» = 같은 칸 영어 */, ui.pos], '★진행바 줄 넷 · 점 간격 없음 · 엔드슬롯 = 아래').toEqual([true, true, true, true, false, 'bottom']);
   expect([dom.shape, dom.trW === dom.dW, dom.fillPct, dom.thick, dom.band, dom.fillC, dom.trC], '★첫 장면 진행바 = 폭 전체 · 채움 1/3 · 두께 4 · 띠 20 · 채운/빈 색').toEqual(['bar', true, 33, 4, 20, 'rgb(74, 74, 74)', 'rgb(201, 201, 201)']);
   const g = await page.evaluate(async (id) => {
     const b = document.getElementById(id); await window.slidePrepare(b);

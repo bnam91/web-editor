@@ -61,7 +61,7 @@ test('AL2 꽉참 = 사슬 막힘 · H 바꿔도 W 그대로 → 고정 폭(430)�
   expect((await blockWH(page)).lock).toBe(null);
   await setNum(page, 'asset-w-number', 430);
   expect(await nums(page), '꽉참에서 시작한 편집은 안 따라감').toEqual([430, 500]);
-  expect(await chain(), '★고정 폭 = 사슬 다시 켬(기본)').toEqual(['true', null, '비율 사슬 — 켜면 W 를 바꿀 때 H 가 비율대로(H 도 같다)']);
+  expect(await chain(), '★고정 폭 = 사슬 다시 켬(기본)').toEqual(['true', null, 'Constrain proportions — W and H change together']);   // ★뜻 바뀜 까닭(지디 261225 A 한→영 · 탑 GO · f8): 앱 글 한→영 — 같은 칸·같은 뜻
   await countHistory(page);
   await setNum(page, 'asset-w-number', 215);
   expect(await nums(page)).toEqual([215, 250]);
