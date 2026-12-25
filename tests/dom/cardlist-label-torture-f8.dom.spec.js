@@ -300,7 +300,7 @@ async function runPath(page, context, E, st, pathName) {
     if (!band) row('새 카드', [], null, '안 잼 — 행 띠(.fg-band) 화면에 없음');
     else {
       await page.mouse.click(band.x, band.y, { button: 'right' });
-      const it = page.locator('.fg-band-menu .bcm-item', { hasText: '복사' });
+      const it = page.locator('.fg-band-menu .bcm-item', { hasText: /^(복사|Copy)$/ });   // 뜻 바뀜 까닭: B 90f7e5049 새 그리드 행 띠 메뉴 영어화(복사→Copy) · 같은 항목 · 뜻 같음
       await it.waitFor({ state: 'visible', timeout: 3000 }); await it.click();
       const pasted = await page.evaluate(() => !!window.frameGridPasteCells());   // ⌘V 몸(editor.js 붙여넣기 첫 갈래) — 진짜 ⌘V 키 0
       await page.waitForFunction(([i, n]) => [...document.getElementById(i).children].filter((c) => c.dataset.gridCell === 'true').length > n, [id, base.cards.length], { timeout: 5000 }).catch(() => {});
