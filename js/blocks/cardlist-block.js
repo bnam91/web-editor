@@ -220,6 +220,7 @@ function _labelSecHTML(host, cards) {
   if (!cards.some((k) => _gc(k, 'label'))) return '';
   const pos = _labelPos(host), hide = _labelHide(host), ov = pos.startsWith('overlay-');
   const mode = hide ? 'hide' : ov ? 'overlay' : 'separate';
+  _cards(host).forEach((k) => window.__gdTextTone?.warmImageTone?.(k.dataset.bgImg || _role(k, 'img')?.dataset.imgSrc || _role(k, 'img')?.querySelector('img.asset-img')?.getAttribute('src')));   // 카드 라벨 R1 — 패널 열 때 그림 밝기를 미리 읽어 둠(겹침 누를 때 이미 있게 · 결과 = 메모리만)
   const fillK = _same(_cards(host).map((k) => { const v = _gc(k, 'label')?.dataset.bg || ''; return /^#[0-9a-f]{6}$/i.test(v) || /^rgba?\(/i.test(v) ? `${swatchHex(v)}|${parseAlphaFromColor(v)}` : ''; }));   // 칠 키(dataset.bg) 정본 · 투명 = '' · 0.9.16 — 색 + 알파 한 쌍(rgba 도 같은 칠)
   const fill = fillK ? fillK.split('|')[0] : fillK, fillA = fillK ? Number(fillK.split('|')[1]) : 100;
   const fillHid = _same(_cards(host).flatMap((k) => _labs(k).map((lab) => fillHiddenOf(lab))));   // 라벨 바탕 눈(Figma Fill 줄 눈) · 섞임 = mixed
