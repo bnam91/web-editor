@@ -63,18 +63,18 @@ function dim(slot, why, skel = 'stdSkel' in slot.dataset) {
  * 열쇠 "<rid>:<줄>-<칸>" = 칸 하나 · "<rid>" = 줄 통째 · 값 = 앱 id 꼴 "{p}-…" 또는 선택자("." "[" 로 시작 · 패널 안 첫 맞음)
  * v2.1(묶음 8 보고 · 261223): A Layout 묶음(size·layout·padding) = 한 절 · B 노드 찾기 = 패널 전체 · C 선택자 값 · D 감싸개째(숫자·색 칸) · E 줄 통째도 흐림 · F 접는 폼 절(template·export) = 첫 판 옛 몸 그대로 */
 const pick = (br, block) => (br.byBlock || []).find((e) => e.sel && block?.matches?.(e.sel)) || null;
-const mergeX = (a = {}, b = {}) => ({ keepOld: [...(a.keepOld || []), ...(b.keepOld || [])], skip: [...(a.skip || []), ...(b.skip || [])], comp: [...(a.comp || []), ...(b.comp || [])], dim: { ...(a.dim || {}), ...(b.dim || {}) }, dimIfMissing: { ...(a.dimIfMissing || {}), ...(b.dimIfMissing || {}) }, mean: { ...(a.mean || {}), ...(b.mean || {}) }, drop: [...(a.drop || []), ...(b.drop || [])] });
+const mergeX = (a = {}, b = {}) => ({ keepOld: [...(a.keepOld || []), ...(b.keepOld || [])], skip: [...(a.skip || []), ...(b.skip || [])], keepRest: [...(a.keepRest || []), ...(b.keepRest || [])], dim: { ...(a.dim || {}), ...(b.dim || {}) }, dimIfMissing: { ...(a.dimIfMissing || {}), ...(b.dimIfMissing || {}) }, mean: { ...(a.mean || {}), ...(b.mean || {}) }, drop: [...(a.drop || []), ...(b.drop || [])] });
 const DOC_OF = { size: 'layout', padding: 'layout' };
 const SKIP_SECS = new Set(['export']);   /* template = 그 블럭 byBlock 에 template 다리 있을 때만(판정 ⑤ · 없으면 옛 몸 그대로) */
 const WRAP = '.prop-icon-input, .prop-color-field, .ui-check';   /* .ui-check = 체크 + 라벨 글째(261223 · Clip content 등 라벨 떨어짐) */
 /* 배선 조상 껍데기(261223 · 흐름 X/Y [data-pos-flow] · 흐름 정렬 .prop-row[data-float-align-row] 등 closest() 로 잡는 배선) — 옮긴 칸을 옛 조상들의 얕은 복제(id 뺌 · display:contents)로 감쌈 = 배치 무변 · closest 그대로 */
-const shellWrap = (n, stop) => { let cur = n; for (let a = n.parentElement; a && a !== stop && !a.matches('.prop-sec-body, .prop-section'); a = a.parentElement) { const sh = a.cloneNode(false); sh.removeAttribute('id'); sh.removeAttribute('hidden'); sh.style.display = 'contents'; sh.dataset.stdShell = ''; sh.appendChild(cur === n ? n : cur); cur = sh; } return cur; };
+const shellWrap = (n, stop) => { let cur = n; for (let a = n.parentElement; a && a !== stop && !a.matches('.prop-sec-body, .prop-section, .prop-std-rest'); a = a.parentElement) { const sh = a.cloneNode(false); sh.removeAttribute('id'); sh.removeAttribute('hidden'); sh.style.display = 'contents'; sh.dataset.stdShell = ''; sh.appendChild(cur === n ? n : cur); cur = sh; } return cur; };
 const holdOf = (panel) => { let h = panel.querySelector(':scope > .prop-std-drop'); if (!h) { h = document.createElement('div'); h.className = 'prop-std-drop'; h.hidden = true; panel.appendChild(h); } return h; };
 /* 문서 줄 → 표준 줄 · 다리 칸 꽂기 · keepOld · rest — Design(applyDoc)·Component(applyComp) 같은 길 */
 function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = []) {
   /* 줄 통째 = 몸(body) 바로 아래 덩어리째 — Design 은 body = .prop-sec-body 라 옛 topOf 와 같음 · Component 는 덮개 body(앱이 절 몸을 한 겹 더 싼 꼴 · 32 #grb-radial-section)에서 멈춤 */
   let std = null;
-  const topOf = (n) => { let t = n; while (t.parentElement && t.parentElement !== body && !t.parentElement.matches('.prop-sec-body')) t = t.parentElement; return t.parentElement ? t : n; };
+  const topOf = (n) => { let t = n; while (t.parentElement && t.parentElement !== body && !t.parentElement.matches('.prop-sec-body, .prop-std-rest')) t = t.parentElement;   /* rest 안 덩이(Design 이 남긴 것을 Component 덧 머리가 가져감)도 rest 통째가 아니라 그 덩이만 */ return t.parentElement ? t : n; };
   /* 끝 칸 단추(data-part=end-slot)가 앞 칸 덩이째 떨어진 std 안으로 먼저 갔으면 거기서 꺼냄(30 그리드 피커 접기 · 칸 0-0 = .ui-layout 덩이) */
   const find = (v) => { if (!v) return null; const q = v.replaceAll('{p}', P); const sel = /^[.\[]/.test(q) ? q : '#' + CSS.escape(q); const e = std?.querySelector(sel); const n = panel.querySelector(sel) || (e?.matches('[data-part="end-slot"]') ? e : null); return n ? { n: n.closest(WRAP) && !n.matches(WRAP) && n.closest('.prop-std') == null ? n.closest(WRAP) : n, id: q } : null; };
   /* 값 = 문자열 하나 또는 배열(판정 ⑨⑧ · 한 줄 안 여러 앱 덩이를 차례로) */
@@ -122,7 +122,7 @@ function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = 
       /* 판정 10 (가) «숨기지 말고 흐림» — 앱 칸 없는 흐림 칸은 카탈로그 뼈대 칸(uid id · 배선 0)을 남겨 흐림 · 그 밖은 비우고 앱 칸 */
       const sk = /:end$/.test(slot.dataset.k) ? slot.querySelector('button[data-part="end-slot"]') : null, ico = sk?.querySelector('svg') ? sk : null;
       if (Ls.length || !why) slot.replaceChildren();
-      for (const L of Ls) { slot.appendChild(place(L)); if (X.comp.includes(L.id.slice(P.length + 1))) slot.dataset.stdComp = ''; }
+      for (const L of Ls) slot.appendChild(place(L));
       /* 아이콘 끝 칸(end-slot-reset 등 · CTGTB4 끝 슬롯 ↺)에 앱 글 단추 = 글 → 카탈로그 부품 아이콘 · 글은 title·aria-label · id·리스너·data-* 그대로 · 폭 = 부품 class(인라인 padding·width 걷음) */
       if (ico) for (const btn of Ls.flatMap((L) => [L.n, ...L.n.querySelectorAll('button')]).filter((e) => e.matches('button') && !e.querySelector('svg') && e.textContent.trim())) {
         const t = btn.textContent.trim();
@@ -135,14 +135,14 @@ function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = 
     }
   }
   /* 못 옮긴 옛 노드 = rest(칸·id 를 품은 것만 · 빈 껍데기는 버림) · 묶음 다른 절 몸도 모아 옴 */
-  /* comp 선택자에 걸린 칸 0 덩이(47 줄 라벨 «#n» 등)는 버리지 않고 rest 로 — moveComp 가 Component 로 옮김 */
-  const compQ = X.comp.filter((v) => /^[.#\[]/.test(v)).map((v) => v.replaceAll('{p}', P));
-  const keepComp = (c) => compQ.some((q) => { try { return c.matches(q) && ((c.dataset.stdCompKeep = K), true); } catch (e) { return false; } });
+  /* keepRest 선택자에 걸린 칸 0 덩이(47 줄 이름표 «#n»)는 버리지 않고 rest 로 — applyComp 덧 머리(상태 D)가 다리 열쇠로 가져감 */
+  const keepQ = X.keepRest.map((v) => v.replaceAll('{p}', P));
+  const keepRest = (c) => keepQ.some((q) => { try { return c.matches(q); } catch (e) { return false; } });
   const rest = document.createElement('div');
   rest.className = 'prop-std-rest';
   const merged = [];
   for (const s of secs) { const b = s === main ? body : s.querySelector(':scope > .prop-sec-body'); if (!b) continue;   /* 몸이 앱 덮개면(exc[state].body) 덮개 안만 쓸어 담음 — 덮개째 rest 로 빠지던 결함(b6 실측 · 7706d2ffb) */
-    [...b.children].forEach((c) => { if (c.matches(CTRL + ',[id]') || c.querySelector(CTRL + ',[id]') || keepComp(c)) rest.appendChild(c); else c.remove(); });
+    [...b.children].forEach((c) => { if (c.matches(CTRL + ',[id]') || c.querySelector(CTRL + ',[id]') || keepRest(c)) rest.appendChild(c); else c.remove(); });
     if (s !== main) { s.hidden = true; s.dataset.stdMerged = K; merged.push(s); } }
   body.replaceChildren(std);
   if (rest.firstChild) body.appendChild(rest);
@@ -178,8 +178,7 @@ function applyDoc(K, secs, fam, st, block, panel) {
   main.dataset.stdForm = st.form;
 }
 
-/* Component 탭 카탈로그 2단계(현빈 18953 · 잃는 칸 0) — exc comp 칸 중 표준 줄 밖(rest·옛 몸)에 남은 덩이 = Component 탭 절(special:<그 절 제목>)로 노드째(id·배선 그대로)
- * 값 = 앱 id 끝말(앞 {p}-) · '{p}' 든 값 · 선택자(# . [) · 표준 칸(slot) 안 comp 는 옮기지 않음(옛 표만 · 텍스트 Hug) · 묶음 깃발 끔 = 여기 안 옴 = 옛 바이트 */
+/* Component 절(content·kind·special:*) · compBody = 앱에 없는 special:<제목> 절 짓기(applyComp 덧 머리 · 상태 D) · 묶음 깃발 끔 = 여기 안 옴 = 옛 바이트 */
 const COMP_SEC = '.prop-section:is([data-sec-state="content"], [data-sec-state="kind"], [data-sec-state^="special:"]):not([data-sec-tab="design"])';
 function compBody(panel, title) {
   let s = [...panel.querySelectorAll(':scope > .prop-section[data-sec="special"]')].find((e) => e.dataset.secState === `special:${title}` && e.dataset.secTab !== 'design');
@@ -193,30 +192,7 @@ function compBody(panel, title) {
   }
   return s.querySelector(':scope > .prop-sec-body');
 }
-function moveComp(panel, block, fam) {
-  const br = BRIDGE[fam] || {}, ent = pick(br, block), P = ent?.p ?? br.p ?? '';
-  for (const n of panel.querySelectorAll('[data-std-comp-keep]')) { const k = n.dataset.stdCompKeep, title = APP.SECTION_TITLE?.[DOC_OF[k] || k]; if (title && !n.closest(COMP_SEC)) compBody(panel, title).appendChild(n); }   /* applyDoc 가 표시한 칸 0 comp 덩이(형제 짝이 표준 줄로 떠난 뒤라 선택자로 다시 못 찾음) */
-  const E0 = EXC.blocks?.[fam] || {}, E1 = ent?.exc || {};
-  for (const k of new Set([...Object.keys(E0), ...Object.keys(E1)])) {
-    const list = [...(E0[k]?.comp || []), ...(E1[k]?.comp || [])];
-    const title = APP.SECTION_TITLE?.[DOC_OF[k] || k];
-    if (!list.length || !title) continue;
-    for (const v of list) {
-      const q = v.includes('{p}') || /^[.#\[]/.test(v) ? v.replaceAll('{p}', P) : `#${CSS.escape(`${P}-${v}`)}`;
-      for (const n of panel.querySelectorAll(q)) {
-        if (n.closest(COMP_SEC) || n.closest('.prop-std, .prop-std-drop')) continue;
-        let top = n;
-        while (top.parentElement && !top.parentElement.matches('.prop-std-rest, .prop-sec-body')) top = top.parentElement;
-        if (!top.parentElement) continue;
-        compBody(panel, title).appendChild(top);
-        /* 칩 줄 = 카탈로그 부품 ctrl-color-var-chips@main 꼴(asm CVAR · 칩만 · VAR 글 0 · cat-cv-only) */
-        for (const c of [top, ...top.querySelectorAll('.cv-chips')].filter((e) => e.matches('.cv-chips'))) { if (!c.querySelector('.cv-chip')) APP.renderColorVarChips?.(c); c.querySelector('.cv-chips-label')?.remove(); c.classList.add('cat-cv-only'); }
-      }
-    }
-  }
-}
-
-/* Component 절 문서(ent.compDoc · 머리 줄 kind:'sec' 로 쪼갬) → 앱 Component 절(data-sec-state)마다 applyRows · 다리 = ent.sec['<data-sec-state>'] · 다리 없는 절 = 옛 몸 그대로(moveComp 길) */
+/* Component 절 문서(ent.compDoc · 머리 줄 kind:'sec' 로 쪼갬) → 앱 Component 절(data-sec-state)마다 applyRows · 다리 = ent.sec['<data-sec-state>'] · 다리 없는 절 = 옛 몸 그대로 */
 function applyComp(panel, block, fam, st) {
   const br = BRIDGE[fam] || {}, ent = pick(br, block), doc = SECTIONS[ent?.compDoc];
   if (!doc?.rows) return;
@@ -229,7 +205,11 @@ function applyComp(panel, block, fam, st) {
     cur = (state && parts.find((p) => p.state === state)) || (parts.push({ state, rows: [] }), parts.at(-1));
   }
   for (const { state, rows } of parts) {
-    const main = state && [...panel.querySelectorAll(COMP_SEC)].find((s) => s.dataset.secState === state);
+    let main = state && [...panel.querySelectorAll(COMP_SEC)].find((s) => s.dataset.secState === state);
+    /* 덧 머리(상태 D · 앱에 없는 special:<제목> 절) = 다리 있으면 그 절을 지어 그림(moveComp 걷음 · 지디 261226 ④⑤ · 자리·제목 = 옛 moveComp 와 같은 compBody) */
+    const has = (v) => { const q = v.replaceAll('{p}', P); try { return !!panel.querySelector(/^[.\[]/.test(q) ? q : '#' + CSS.escape(q)); } catch (e) { return false; } };
+    /* 그 절 칸이 패널에 하나도 없으면(30 그림 줄 0 등) 절도 안 지음 = 옛 moveComp 와 같음 */
+    if (!main && state?.startsWith('special:') && rows.length && Object.values(ent.sec?.[state] || {}).flat().some(has)) main = compBody(panel, state.slice(8)).parentElement;
     const bsel = ent.exc?.[state]?.body, sb = main?.querySelector(':scope > .prop-sec-body');
     /* 덮개 body = 앱이 절 몸 안을 한 겹 더 싼 덩이(배선이 그 덩이 셀렉터로 칸을 찾음 · graph-radial.js:235) → 표준 줄을 그 안에 지음 */
     const body = bsel ? sb?.querySelector(bsel) : sb, map = { ...(ent.sec?.[state] || {}) };
@@ -257,7 +237,6 @@ export function dstdApply(panel, block) {
   }
   for (const [K, secs] of Object.entries(G)) { try { applyDoc(K, secs, fam, st, block, panel); } catch (e) { console.warn('[dstd] 절 표준 그리기 실패 — 옛 몸 그대로', K, e); } }   /* 절 하나가 깨져도 패널은 열림 */
   try { applyComp(panel, block, fam, st); } catch (e) { console.warn('[dstd] Component 절 표준 그리기 실패 — 옛 몸 그대로', e); }
-  try { moveComp(panel, block, fam); } catch (e) { console.warn('[dstd] Component 칸 옮기기 실패 — 그 칸은 Design 그대로', e); }
   globalThis.refreshPanelTabs?.(panel);
   /* 그린 뒤 같은 틱의 앱 손(paintAlignTextChain·패널 배선)이 흐림 칸 disabled·title 을 되돌림 → 틱 끝에 한 번 더 막음(같은 값 · 산 칸 무변) */
   queueMicrotask(() => panel.querySelectorAll('.prop-std [data-std-dim]').forEach((s) => dim(s, s.dataset.stdDim)));
