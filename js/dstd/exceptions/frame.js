@@ -712,6 +712,18 @@ export default {
   "notes": [
    {
     "block": "38",
+    "rule": "Typography 머리 끝 더미(lorem)·번호(style-code) 뺌 — 글 더미·번호 할 일 없음 (U403-D3-TYPOHEAD 261227)",
+    "src": "js/props/prop-modal.js",
+    "keep": "단추 0(흐린 단추도 안 둠) · 문서 머리에서 뺌 = 대성 only"
+   },
+   {
+    "block": "47",
+    "rule": "Typography 머리 끝 더미(lorem)·번호(style-code) 뺌 — 글 더미·번호 할 일 없음 (U403-D3-TYPOHEAD 261227)",
+    "src": "js/props/prop-banner02.js",
+    "keep": "단추 0(흐린 단추도 안 둠) · 문서 머리에서 뺌 = 대성 only"
+   },
+   {
+    "block": "38",
     "rule": "글자색이 Typography 안(Fill = 배경·아이콘색)",
     "src": "js/props/prop-modal.js:243,249",
     "keep": "data-own=typography 지킴 · 표준에서 갈 자리 판정 필요(Fill 은 이미 배경)"
