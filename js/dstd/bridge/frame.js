@@ -58,9 +58,11 @@ const RATIO_HUSK = [`[data-sec="size"] .prop-std-rest .ui-layout${HUSK}`, `[data
 const RATIO_KIND = () => ({ drop: RATIO_HUSK, notes: [RATIO_NOTE] });
 const BANNER_COMPX = (inner) => ({ kind: { ...RATIO_KIND(), notes: [RATIO_NOTE, ...omitsIf(dims(['ss-banner-preset:0-0', 'ss-banner-swap-btn:0-0'], inner ? BANNER_INNER_WHY : NA))] }, 'special:Banner': { notes: omitsIf(dims(['ss-banner-inner-x-slider:0-0'], BANNER_OUTER_WHY)) } });
 /* 버즈 절 몸 = #bzf-section 한 덩이(배치·배경·프로필 바꾸면 outerHTML 로 다시 그림 = 칸째 쪼개면 다시 그린 몸이 std 밖에 생김 · R4) → 덩이째 한 줄(라벨 없는 줄 bzf-overlap 자리) · 나머지 문서 줄 = 덩이 안이라 skip */
-const BUZZ_RIDS = ['bzf-n-minus', 'bzf-layout', 'bzf-spread-number', 'bzf-bg', 'bzf-scale-number', 'bzf-width-number', 'bzf-reroll', 'bzf-seed', 'bzf-offset-number', 'bzf-gap-number', 'bzf-angle-number', 'bzf-range-number', 'bzf-dir', 'bzf-depth', 'bzf-pf-on', 'bzf-pf-img', 'bzf-pf-emoji', 'bzf-pf-side', 'bzf-pfsize-slider', 'bzf-pfgap-slider', 'bzf-pf-overlay'];
-const BUZZ_COMP = { kind: { 'bzf-style:0-0': 'bzf-style', ...MODE_COMP }, 'special:Buzz': { 'bzf-overlap': 'bzf-section' }, ...BG_COMP };
-const BUZZ_COMPX = { kind: RATIO_KIND(), 'special:Buzz': { notes: [OMIT(`${BUZZ_RIDS.join('·')} 의 0-0·0-1·0-2·end 칸`, 'Buzz 칸은 겹침(Overlap) 줄 덩이(bzf-section) 안에 같이 옴 — 따로 칸 할 일 없음')] } };
+const BUZZ_RIDS = ['bzf-n-minus', 'bzf-layout', 'bzf-spread-number', 'bzf-overlap', 'bzf-bg', 'bzf-scale-number', 'bzf-width-number', 'bzf-reroll', 'bzf-seed', 'bzf-offset-number', 'bzf-gap-number', 'bzf-angle-number', 'bzf-range-number', 'bzf-dir', 'bzf-depth', 'bzf-pf-on', 'bzf-pf-img', 'bzf-pf-emoji', 'bzf-pf-side', 'bzf-pfsize-slider', 'bzf-pfgap-slider', 'bzf-pf-overlay'];
+/* Buzz 줄 = F5 50100e2a8 줄 감싸개 <rid>-row(display:contents · FAMILY.frame 켬만) 줄째 · 개수 줄 = 옛 id bzf-n-row · 문서 밖 «프로필 제거»(bzf-pf-clear-row)는 이미지 줄에 같이(지디) · 배치·프로필 켬 따라 없는 줄 = 빈 줄(앱이 안 그림) */
+const BUZZ_ROW = { 'bzf-n-minus': 'bzf-n-row', 'bzf-pf-img': ['bzf-pf-img-row', 'bzf-pf-clear-row'] };
+const BUZZ_COMP = { kind: { 'bzf-style:0-0': 'bzf-style', ...MODE_COMP }, 'special:Buzz': Object.fromEntries(BUZZ_RIDS.map((r) => [r, BUZZ_ROW[r] || `${r}-row`])), ...BG_COMP };
+const BUZZ_COMPX = { kind: RATIO_KIND(), 'special:Buzz': { body: '#bzf-section' } };   /* 덮개 body = 줄 감싸개가 #bzf-section 바로 아래 — 없으면 topOf 가 덩이째 첫 줄로 가져감(실측) */
 const GRID_WHY = '이 그리드 판엔 이 칸이 없어요';
 const NG_COMP = {
   'special:Grid': {
