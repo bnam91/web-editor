@@ -26,43 +26,67 @@ const TXT_FILL_SKIP = ['color-text:end', 'color-bg', 'cvar'];
 const STK_FILL = { 'color:0-0': '[id="stk-colors-section"] > .ui-fill', 'color-text:0-0': 'stk-txt-hex' };
 const STK_FILL_X = { skip: TXT_FILL_SKIP, drop: ['stk-colors-section', 'stk-txt-row'] };
 /* 73 마킹 — 한 몸(셋째 자리 fill·exc.fill 만 다름) · 카운트 «없음»(countShape none) = 숫자색이 곧 bgColor(sticker-block.js:508) → 글자색 칸 하는 일 0 · 이름표 «Number color» 보임(지디 판 ② · labels.json 키 없음 → 앱 이름표째 줄 통째) */
-const C73 = (sel, fill, fillX) => ({ sel, block: '73', p: 'stk',
-    sec: { position: { ...POS_XY, ...ROT }, typography: BASIC_TYPO, fill, appearance: APP },
+/* U403 G4 F7(지디/대성 261227) — Component 절 = 카탈로그 section-component-NN@main(문서 rid = 앱 id) · 칸 다리 = 앱 id(노드째)
+ * 줄 통째 열쇠 '<rid>'(꼴 = card.js stb-orient) = 앱 줄(라벨째)이 문서 줄을 갈음 — ① 세그 단추 덩이(칸마다 단추를 떼면 배선의 #<덩이> .btn 활성 표시가 깨짐 · 0-0 한 칸엔 짓눌림)
+ *   ② 배선이 줄째 display 켬·끔 하는 칸(꼴 따라 숨김 · 칸만 옮기면 숨김이 안 먹음) · 앱이 절 몸을 한 겹 더 싼 절 = exc[state].body(줄 통째가 감싸개째 올라가지 않게)
+ * 칸 다 빠진 앱 감싸개(id 있어 rest 에 빈 채 남음) = drop(숨은 보관함 · 노드 남김)
+ * 문서 줄 없는 앱 칸(★ 추가 머리 단추 · Burst 절 · 그림 꼴 칸 등) = 다리 밖 = 옛 몸 그대로(잃음 0) · 흐림 0 */
+const FAV = { 'stk-fav-grid:0-0': 'stk-fav-grid' };
+const SHAPE = { 'stk-shape-group:0-0': 'stk-shape-group' };
+const SHAPE_X = { drop: ['stk-shape-section'] };
+const C73_COMP = {
+ kind: { 'stk-count-presets:0-0': 'stk-count-presets', 'stk-count-style': 'stk-count-style', 'stk-count-glyph': 'stk-count-glyph', 'stk-count-icon-pick': 'stk-count-icon-pick', 'stk-count-shape': 'stk-count-shape' },   /* 아이콘 둘 = icon 꼴만(줄째 숨김) */
+ content: { 'stk-count-label:0-0': 'stk-count-label', 'stk-count-label-pos': 'stk-count-label-pos' },
+ 'special:Marking': { 'stk-count-group:0-0': 'stk-count-group', 'stk-count-start': 'stk-count-start', 'stk-count-renumber': 'stk-count-renumber' },   /* 시작·다시 매기기 = icon 꼴엔 줄째 숨김 */
+};
+const C73 = (sel, fill, fillX) => ({ sel, block: '73', p: 'stk', compDoc: 'section-component-73@main',
+    sec: { ...C73_COMP, position: { ...POS_XY, ...ROT }, typography: BASIC_TYPO, fill, appearance: APP },
     exc: {
      layout: LAY_X,
      stroke: { skip: ['*'] }, effects: { skip: ['*'] },
      position: POS_XY_X,
      typography: TYPO_BASIC_X,
      fill: fillX,
+     content: { body: '[id="stk-count-label-section"]' },
     } });
 
 export default {
  p: 'stk',
  sec: {},
  byBlock: [
-  { sel: '.sticker-block[data-shape="highlightB"]', block: '63', p: 'stk',
-    sec: { fill: { color: 'stk-hlb-fill-box' }, appearance: APP },
+  { sel: '.sticker-block[data-shape="highlightB"]', block: '63', p: 'stk', compDoc: 'section-component-63@main',
+    sec: {
+     kind: { ...FAV, ...SHAPE, 'stk-hlb-doodle-group:0-0': 'stk-hlb-doodle-group' },
+     'special:Highlight': { 'stk-hlb-style-group': 'stk-hlb-style-group', 'stk-hlb-thick-num:0-0': 'stk-hlb-thick-num', 'stk-hlb-amp-num': 'stk-hlb-amp-num', 'stk-hlb-period-num': 'stk-hlb-period-num' },   /* 진폭·주기 = 줄째(꼴 따라 숨김 · 진폭 이름표 #stk-hlb-amp-label 도 꼴 따라 바뀜) */
+     fill: { color: 'stk-hlb-fill-box' }, appearance: APP },
     exc: {
      layout: LAY_X,
      position: POS_NONE, typography: { skip: ['*'] }, stroke: { skip: ['*'] }, effects: { skip: ['*'] },
      fill: { skip: NO_TB },
+     kind: { drop: ['stk-shape-section', 'stk-hlb-doodle-section'] }, 'special:Highlight': { body: '[id="stk-hlb-section"]' },
     } },
-  { sel: '.sticker-block[data-shape="highlight"]', block: '64', p: 'stk',
-    sec: { fill: { color: 'stk-hl-fill-box' }, appearance: APP },
+  { sel: '.sticker-block[data-shape="highlight"]', block: '64', p: 'stk', compDoc: 'section-component-64@main',
+    sec: { kind: { ...FAV, ...SHAPE }, fill: { color: 'stk-hl-fill-box' }, appearance: APP },
     exc: {
      layout: LAY_X,
      position: POS_NONE, typography: { skip: ['*'] }, stroke: { skip: ['*'] }, effects: { skip: ['*'] },
      fill: { skip: NO_TB },
+     kind: SHAPE_X,
     } },
-  { sel: '.sticker-block[data-shape="arrow"]', block: '65', p: 'stk',
-    sec: { fill: { color: 'stk-arrow-fill-box' }, stroke: { 'stroke-sides': 'stk-arrow-stroke-box' }, appearance: APP },
+  { sel: '.sticker-block[data-shape="arrow"]', block: '65', p: 'stk', compDoc: 'section-component-65@main',
+    sec: {
+     kind: FAV,
+     'special:Arrow Line': { 'stk-arrow-kind': 'stk-arrow-kind', 'stk-arrow-head': 'stk-arrow-head', 'stk-arrow-tip': 'stk-arrow-tip', 'stk-arrow-bend': 'stk-arrow-bend', 'stk-arrow-reroll': 'stk-arrow-reroll' },   /* 휨(curve 만)·다시 섞기(hand 만) = 줄째 */
+     fill: { color: 'stk-arrow-fill-box' }, stroke: { 'stroke-sides': 'stk-arrow-stroke-box' }, appearance: APP },
     exc: {
      layout: LAY_X,
      position: POS_NONE, typography: { skip: ['*'] }, effects: { skip: ['*'] },
      fill: { skip: NO_TB },
+     'special:Arrow Line': { body: '[id="stk-arrow-section"]' },
     } },
-  { sel: '.sticker-block[data-shape="text"]', block: '60', p: 'stk-t',
+  { sel: '.sticker-block[data-shape="text"]', block: '60', p: 'stk-t', compDoc: 'section-component-60@main',
     sec: {
+     kind: { ...FAV, ...SHAPE, 'stk-preset-select:0-0': 'stk-preset-select' },
      position: { ...POS_XY, rotation: 'stk-text-rot-section' },
      typography: { 'font:0-0': 'stk-typo-font-picker', 'weight-size:0-0': 'stk-typo-font-weight', 'weight-size:0-1': 'stk-typo-size-number', 'text-style': 'stk-typo-style-group', 'line-height:0-1': 'stk-typo-ls-col', 'text-alignment:0-0': 'stk-t-align-group' },
      fill: { color: 'stk-text-colors-section', 'color-text:0-0': 'stk-t-color-hex' },
@@ -75,24 +99,34 @@ export default {
      position: POS_XY_X,
      typography: { skip: ['line-height:0-0'] },
      fill: { skip: TXT_FILL_SKIP, drop: ['[id="stk-text-sticker-section"] > .prop-color-row[data-own="typography"]'] },
+     kind: { drop: ['stk-shape-section', 'stk-text-presets-section'] },
     } },
-  { sel: '.sticker-block[data-shape="icon"]', block: '61', p: 'stk-icon',
-    sec: { position: ROT, fill: { color: 'stk-icon-fill-box' }, appearance: APP },
+  { sel: '.sticker-block[data-shape="icon"]', block: '61', p: 'stk-icon', compDoc: 'section-component-61@main',
+    sec: { kind: { ...FAV, ...SHAPE }, content: { 'stk-icon-replace:0-0': 'stk-icon-replace' }, position: ROT, fill: { color: 'stk-icon-fill-box' }, appearance: APP },
     exc: {
      layout: LAY_X,
      typography: { skip: ['*'] }, stroke: { skip: ['*'] }, effects: { skip: ['*'] },
      position: POS_XY_X,
      fill: { skip: NO_TB },
+     kind: SHAPE_X,
     } },
-  { sel: '.sticker-block[data-shape="coin"]', block: '62', p: 'stk',
-    sec: { position: { position: 'stk-coin-pos-section', ...ROT }, appearance: APP },
+  { sel: '.sticker-block[data-shape="coin"]', block: '62', p: 'stk', compDoc: 'section-component-62@main',
+    sec: {
+     kind: FAV,
+     'special:Coin': {
+      'stk-coin-reroll:0-0': 'stk-coin-reroll', 'stk-coin-seed:0-0': 'stk-coin-seed', 'stk-coin-metal:0-0': 'stk-coin-metal',
+      'stk-coin-face': 'stk-coin-face-hex', 'stk-coin-side': 'stk-coin-side-hex',   /* 앞·옆면 색 = 재질 custom 만 · 줄째 */
+      'stk-coin-glyph:0-0': 'stk-coin-glyph', 'stk-coin-glyphs:0-0': 'stk-coin-glyphs', 'stk-coin-k-num:0-0': 'stk-coin-k-num', 'stk-coin-gloss-num:0-0': 'stk-coin-gloss-num', 'stk-coin-blur-num:0-0': 'stk-coin-blur-num', 'stk-coin-lock:0-0': 'stk-coin-lock',
+     },
+     position: { position: 'stk-coin-pos-section', ...ROT }, appearance: APP },
     exc: {
      layout: LAY_X,
      typography: { skip: ['*'] }, fill: { skip: ['*'] }, stroke: { skip: ['*'] }, effects: { skip: ['*'] },
      position: { skip: ['alignment'] },
+     'special:Coin': { body: '[id="stk-coin-section"]' },
     } },
-  { sel: '.sticker-block[data-shape="glow"]', block: '66', p: 'stk',
-    sec: { position: { ...POS_XY, ...ROT }, appearance: APP, effects: { effects: 'stk-fx-glow' } },
+  { sel: '.sticker-block[data-shape="glow"]', block: '66', p: 'stk', compDoc: 'section-component-66@main',
+    sec: { kind: FAV, position: { ...POS_XY, ...ROT }, appearance: APP, effects: { effects: 'stk-fx-glow' } },
     exc: {
      layout: LAY_X,
      typography: { skip: ['*'] }, fill: { skip: ['*'] }, stroke: { skip: ['*'] },
@@ -122,14 +156,20 @@ export default {
      typography: { skip: ['font', 'weight-size:0-0', 'text-style', 'line-height', 'text-alignment'] },
      fill: { skip: NO_TB },   /* 현빈 261223 ② — 글자색·바탕색 = Color 줄 통째(annot-fill-box) 안 → 따로 줄 0 */
     } },
-  { sel: '.sticker-block', block: '59', p: 'stk',
-    sec: { position: { ...POS_XY, ...ROT }, typography: BASIC_TYPO, fill: STK_FILL, stroke: { 'stroke-sides': 'stk-ring-stroke' }, appearance: APP },
+  { sel: '.sticker-block', block: '59', p: 'stk', compDoc: 'section-component-59@main',
+    sec: {
+     kind: { ...FAV, ...SHAPE },
+     content: { 'stk-mode-img:0-0': 'stk-mode-img', 'stk-text:0-0': ['stk-text-section', 'stk-image-section'] },   /* 글 칸 ↔ 그림 꼴(#stk-img-drop·#stk-img-clear) = 감싸개 둘째(Image mode 가 둘의 display 를 바꿈) */
+     'special:Mark': { 'stk-ring-text:0-0': 'stk-ring-text', 'stk-ring-size-num:0-0': 'stk-ring-size-num', 'stk-ring-bc:0-0': 'stk-ring-bc-hex', 'stk-sub-text:0-0': 'stk-sub-text' },
+     position: { ...POS_XY, ...ROT }, typography: BASIC_TYPO, fill: STK_FILL, stroke: { 'stroke-sides': 'stk-ring-stroke' }, appearance: APP },
     exc: {
      layout: LAY_X,
      effects: { skip: ['*'] },
      position: POS_XY_X,
      typography: TYPO_BASIC_X,
      fill: STK_FILL_X,
+     kind: SHAPE_X,
+     content: { drop: ['stk-mode-section'] },
     } },
  ],
 };
