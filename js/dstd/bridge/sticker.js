@@ -9,6 +9,9 @@ const APP = { corners: 'stk-app' };
 /* U403 A5 · 지디 판(흐린 칸 = 꺼진 단추 → 0) — Fill color-text·color-bg·cvar 줄: 그 색이 이 블럭에서 하는 일 없음 = 줄 걷음(skip · 까닭 = exceptions/sticker.js fill.notes) · 하는 일 있음 = 산 칸 다리(흐림 0)
  * 글자색 산 칸 = 앱 Text color 칸(Typography 덩이에 있던 것) → color-text:0-0 · 그 줄 남은 이름표 = drop · 글자색 눈 없음 = color-text:end 걷음 */
 const NO_TB = ['color-text', 'color-bg', 'cvar'];
+/* 지디 Q7 — 63·64·65 Position(앱 design/position · 문서 짝 없음): 앱 칸 = std 덧 X/Y(stk-xy-x/y) 둘 다 disabled(쓰기 길 0 · prop-sticker.js «std» 덧) · 회전·정렬 칸 0 → 산 칸 0 = 다리 0
+ * 줄 셋 걷음 + 절째 숨은 보관함(drop · 노드·배선 남김) · 안 함 = alignment(정렬 칸 없음) · position(X/Y = 선 스티커는 두 끝점 / 형광펜은 캔버스 끌기만 · 패널 쓰기 길 0) · rotation(회전·뒤집기 칸 없음) · 대성: 문서에서 이 블럭 Position 지움 */
+const POS_NONE = { skip: ['alignment', 'position', 'rotation'], drop: ['.prop-section[data-sec="position"]'] };
 const TXT_FILL_SKIP = ['color-text:end', 'color-bg', 'cvar'];
 const STK_FILL = { 'color:0-0': '[id="stk-colors-section"] > .ui-fill', 'color-text:0-0': 'stk-txt-hex' };
 const STK_FILL_X = { skip: TXT_FILL_SKIP, drop: ['stk-colors-section', 'stk-txt-row'] };
@@ -31,21 +34,21 @@ export default {
     sec: { fill: { color: 'stk-hlb-fill-box' }, appearance: APP },
     exc: {
      layout: { dim: { 'gap:0-0': '이 블럭은 안에 든 것이 없어 간격이 없어요', 'gap:0-1': '이 블럭은 안에 든 것이 없어 간격이 없어요' } },
-     position: { skip: ['*'] }, typography: { skip: ['*'] }, stroke: { skip: ['*'] }, effects: { skip: ['*'] },
+     position: POS_NONE, typography: { skip: ['*'] }, stroke: { skip: ['*'] }, effects: { skip: ['*'] },
      fill: { skip: NO_TB },
     } },
   { sel: '.sticker-block[data-shape="highlight"]', block: '64', p: 'stk',
     sec: { fill: { color: 'stk-hl-fill-box' }, appearance: APP },
     exc: {
      layout: { dim: { 'gap:0-0': '이 블럭은 안에 든 것이 없어 간격이 없어요', 'gap:0-1': '이 블럭은 안에 든 것이 없어 간격이 없어요' } },
-     position: { skip: ['*'] }, typography: { skip: ['*'] }, stroke: { skip: ['*'] }, effects: { skip: ['*'] },
+     position: POS_NONE, typography: { skip: ['*'] }, stroke: { skip: ['*'] }, effects: { skip: ['*'] },
      fill: { skip: NO_TB },
     } },
   { sel: '.sticker-block[data-shape="arrow"]', block: '65', p: 'stk',
     sec: { fill: { color: 'stk-arrow-fill-box' }, stroke: { 'stroke-sides': 'stk-arrow-stroke-box' }, appearance: APP },
     exc: {
      layout: { dim: { 'gap:0-0': '이 블럭은 안에 든 것이 없어 간격이 없어요', 'gap:0-1': '이 블럭은 안에 든 것이 없어 간격이 없어요' } },
-     position: { skip: ['*'] }, typography: { skip: ['*'] }, effects: { skip: ['*'] },
+     position: POS_NONE, typography: { skip: ['*'] }, effects: { skip: ['*'] },
      fill: { skip: NO_TB },
     } },
   { sel: '.sticker-block[data-shape="text"]', block: '60', p: 'stk-t',

@@ -416,8 +416,8 @@ export default {
   "notes": [
    {
     "block": "59",
-    "rule": "인증마크 테두리 = 원·톱니만(isMark) · 사각 = 머리 ＋ 막힘(STK_SQ_STROKE_WHY)",
-    "src": "js/props/prop-sticker.js:441",
+    "rule": "인증마크 테두리 = 원·톱니만(isMark) · 사각 = Stroke 절 0 — U403 A5 · 지디 판(꺼진 단추 0): 옛 머리 ＋ stk-sq-stroke-add 걷음(배선 0 · 그리기 0 = 사각 테두리는 어느 판에서도 안 그려짐 · sticker-block.js _markLayers = 원·톱니만) · 대성: 문서에서 그 단추 지움",
+    "src": "js/props/prop-sticker.js:441,464 · js/blocks/sticker-block.js:532",
     "keep": "갈래 유지"
    },
    {
