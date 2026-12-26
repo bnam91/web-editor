@@ -24,8 +24,7 @@ const gridSec = {
 };
 const gridExc = {
   position: { dim: ROT, notes: [ROT_NOTE] },
-  layout: { dim: { 'dimensions:0-1': '높이는 내용이 정해요(Hug)', 'clip-content:0-0': NO }, dimIfMissing: GAP_MISS, place: GRID_PLACE, comp: ['#grd-child-gap-number'], notes: ['판정 3 (가) 반영 중 · 시험 전 · grd-col-gap → gap:0-0 · grd-row-gap → gap:0-1 · 1열/1행 = 앱이 칸 안 그림 → dimIfMissing · Component 탭 2단계(지디 261224) 블럭 간격 = Component(comp · moveComp) · Flatten = Component Grid · 중첩 열 세로 정렬 = Component Content(prop-grid _c29 · CTGTB4 29#21 · 29#2)'] },
-  appearance: { comp: ['#grd-img-clip-toggle'] },
+  layout: { dim: { 'dimensions:0-1': '높이는 내용이 정해요(Hug)', 'clip-content:0-0': NO }, dimIfMissing: GAP_MISS, place: GRID_PLACE, notes: ['판정 3 (가) 반영 중 · 시험 전 · grd-col-gap → gap:0-0 · grd-row-gap → gap:0-1 · 1열/1행 = 앱이 칸 안 그림 → dimIfMissing · Component 탭 2단계(지디 261224) 블럭 간격 = Component(comp · moveComp) · Flatten = Component Grid · 중첩 열 세로 정렬 = Component Content(prop-grid _c29 · CTGTB4 29#21 · 29#2)'] },
   fill: { dim: { 'cvar:0-0': NO } },
   stroke: { notes: [SIDES_NOTE] },
   typography: SKIP,
@@ -44,6 +43,8 @@ const gridComp = {
     'grd-img-pick-btn:0-0': '{p}-img-pick-btn', 'grd-img-width-pct:0-0': '{p}-img-width-pct', 'grd-img-height:0-0': '{p}-img-height', 'grd-img-radius:0-0': '{p}-img-radius',
     'grd-halign-group:0-0': '{p}-halign-group',
   },
+  'special:Layout': { 'grd-child-gap-number:0-0': '{p}-child-gap-number' },   /* 상태 D 덧 머리(moveComp 걷음 · 지디 261226 ④⑤) */
+  'special:Appearance': { 'grd-img-clip-toggle:0-0': '{p}-img-clip-toggle' },
   'special:Grid': {
     'grd-col-ratio:0-0': '{p}-col-ratio', 'grd-col-ratio:end': '{p}-col-ratio-reset', 'grd-flatten-cols:0-0': '{p}-flatten-cols', 'grd-rowh-toggle:0-0': '{p}-rowh-body', 'grd-rowh-toggle:end': '{p}-rowh-toggle', 'grd-kid-add-kind': '{p}-kid-add-kind',
     'grd-outline-on:end': '.prop-chain-btn:has(> #{p}-outline-on)', 'grd-outline-group:0-0': '{p}-outline-group', 'grd-outline-stroke': '{p}-outline-stroke-width',
@@ -107,6 +108,7 @@ export default {
         content: { 'tbl-grid-picker:0-0': '[data-grid-picker="{p}-grid"]', 'tbl-grid-picker:end': '{p}-grid-fold', 'tbl-valign-group:0-0': '{p}-valign-group', 'tbl-col-ratio:0-0': '{p}-col-ratio', 'tbl-col-ratio:end': '{p}-col-ratio-reset', 'tbl-merge-headers:0-0': '{p}-merge-headers', 'tbl-align-group:0-0': '{p}-align-group', 'tbl-col-gap:0-0': '{p}-col-gap', 'tbl-row-gap:0-0': '{p}-row-gap',
           'tbl-rowh-number:0-0': '{p}-rowh-number', 'tbl-row-h-item': '{p}-rowh-body', 'tbl-rowh-toggle:0-0': '{p}-rowh-toggle', 'tbl-show-header:0-0': '{p}-show-header' },
         'special:Column Colors': { 'tbl-col-bg': '{p}-col-colors-section' },
+        'special:Layout': { 'tbl-img-rows-section': '{p}-img-rows-section' },   /* 상태 D 덧 머리 · 그림 줄 있을 때만(줄째) */
         'special:Cell': { 'tblc-img-add:0-0': 'tblc-img-add', 'tblc-img-add:end': 'tblc-img-del', 'tblc-img-round:0-0': 'tblc-img-round', 'tblc-merge:0-0': 'tblc-merge' },
         position: { 'position:0-0': '{p}-x-number', 'position:0-1': '{p}-y-number' },
         layout: { 'indiv-pad': '{p}-pad-number' },
@@ -117,7 +119,7 @@ export default {
       },
       exc: {
         position: { dim: ROT, notes: [ROT_NOTE] },
-        layout: { dim: { 'dimensions:0-0': NO, 'dimensions:0-1': NO, 'exclude-padding:0-0': NO, 'clip-content:0-0': NO, 'gap:0-0': '이 표는 칸 간격을 Component 탭에서 정해요', 'gap:0-1': '이 표는 칸 간격을 Component 탭에서 정해요' }, notes: ['판정 3 (가) 반영 중 · 시험 전'], comp: ['[id^="{p}-img-h-num-"]'] },
+        layout: { dim: { 'dimensions:0-0': NO, 'dimensions:0-1': NO, 'exclude-padding:0-0': NO, 'clip-content:0-0': NO, 'gap:0-0': '이 표는 칸 간격을 Component 탭에서 정해요', 'gap:0-1': '이 표는 칸 간격을 Component 탭에서 정해요' }, notes: ['판정 3 (가) 반영 중 · 시험 전'] },
         typography: { dim: { 'weight-size:0-0': NO, 'text-style:0-0': NO, 'line-height:0-0': NO, 'line-height:0-1': NO, 'text-alignment:0-0': NO } },
         fill: { dim: { ...FILL_DIM, 'cvar:0-0': NO }, notes: [FILL2 + ' · tbl-text → color-text'] },
         stroke: { notes: [SIDES_NOTE + ' · 변 고르개(edge-select)는 stroke 몸(tbl-stroke-body) 안에 같이 감'] },
@@ -135,6 +137,7 @@ export default {
         kind: { 'grb-type-v:0-0': '.prop-type-group:has(#grb-type-v)' },
         content: { 'grb-show-vlabel:0-0': '{p}-show-vlabel', 'grb-series-a:0-0': '{p}-series-a', 'grb-data-item': '{p}-data-list', 'grb-add-item:0-0': '{p}-add-item', 'grb-pct-size-number:0-0': '{p}-pct-size-number',
           'grb-show-axis:0-0': '{p}-show-axis', 'grb-show-xlabel:0-0': '{p}-show-xlabel', 'grb-series-b:0-0': '{p}-series-b', 'grb-show-grid:0-0': '{p}-show-grid', 'grb-show-line:0-0': '{p}-show-line' },
+        'special:Fill': { 'grb-track-hex:0-0': '{p}-track-hex' },   /* 상태 D(R6 판 보류 · 자리 바꿈 0) */
         'special:Shape': { 'grb-shape-select:0-0': '{p}-shape-select', 'grb-fillmax-number:0-0': '{p}-fillmax-number' },
         'special:Line': { 'grb-point-number:0-0': '{p}-point-number', 'grb-pointstyle-select:0-0': '{p}-pointstyle-select', 'grb-smooth-toggle:0-0': '{p}-smooth-toggle' },
         'special:Pie': { 'grb-pie-donut-toggle:0-0': '{p}-pie-donut-toggle', 'grb-pie-hole-number:0-0': '{p}-pie-hole-number', 'grb-pie-rank-toggle:0-0': '{p}-pie-rank-toggle', 'grb-pie-name-toggle:0-0': '{p}-pie-name-toggle', 'grb-pie-legend-toggle:0-0': '{p}-pie-legend-toggle',
@@ -154,8 +157,7 @@ export default {
         position: { dim: ROT, notes: [ROT_NOTE] },
         layout: { dim: { 'indiv-pad:0-0': '좌우 여백만 있어요', 'exclude-padding:0-0': NO, 'clip-content:0-0': NO }, dimIfMissing: { 'gap:0-1': '이 블럭은 간격이 하나예요' }, notes: ['판정 3 (가) 반영 중 · 시험 전 · grb-item-gap → gap:0-0 · 마디 간격 grb-seg-gap → gap:0-1(마디 있는 유형만 · 없으면 dimIfMissing)'] },
         typography: { keepOld: ['weight-size'], notes: ['판정 대기 · 지디 261223 ⓑ · 부위 라벨(지디 판정 A4 261128 · rpqa g4#8) 유지 — 크기 줄(weight-size)만 옛 몸 그대로'], dim: { 'font:0-0': NO, 'weight-size:0-0': NO, 'text-style:0-0': NO, 'line-height:0-0': NO, 'line-height:0-1': NO, 'text-alignment:0-0': NO } },
-        fill: { dim: { ...FILL_DIM, 'cvar:0-0': NO }, notes: [FILL2 + ' · grb-label → color-text'],
-          comp: ['#grb-track-hex'] },   /* 32 모양 칠 = Component · 바 색·색 A·B·면 채우기·면 색·면 투명도·격자 색 = Design Fill(8910 CTGTB4 v2.6-target tab=Design) — comp 걷음 */
+        fill: { dim: { ...FILL_DIM, 'cvar:0-0': NO }, notes: [FILL2 + ' · grb-label → color-text'], },   /* 32 모양 칠 = Component · 바 색·색 A·B·면 채우기·면 색·면 투명도·격자 색 = Design Fill(8910 CTGTB4 v2.6-target tab=Design) — comp 걷음 */
         selection: { dim: { 'secondary:0-0': 'Text color is in Fill' }, notes: ['판정 1 (가) 반영 중 · 시험 전 · 값 색 → accent · 카테고리 색 → text-color · 라벨 전체 색(grb-label) = Fill Text 줄(지디 판정 (나) 261223) · 깃발 f6 켬이면 special 절 = 바탕(apply.js 05fb17bbb)이 selection 으로 끌어옴'] },
         stroke: SKIP,
         gif: SKIP,

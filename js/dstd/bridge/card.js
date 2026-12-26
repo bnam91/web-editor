@@ -14,6 +14,10 @@ const CMPCELL = '캔버스에서 칸을 고르면 써요';
 const CVBLK = '블럭 판에서 써요 — 카드 고름을 풀어요(Esc)';
 const CVBSEL = '캔버스에서 카드를 고르면 써요';
 const IMGCELL = '캔버스에서 그림 칸을 고르면 써요';
+/* 항목 안 칸 줄(목록 덩이째 = 위 항목 줄 · 계획 ②-4) = 줄은 남기고 카탈로그 뼈대 칸 흐림(판정 10 (가) «숨기지 말고 흐림») — skip 으로 줄째 지우면 문서 줄이 빠짐 */
+const dimRows = (rids, why) => Object.fromEntries(rids.flatMap((r) => ['0-0', '0-1', '0-2', 'end'].map((k) => [`${r}:${k}`, why])));
+const CHB_ITEM = '메시지 칸 안에서 고쳐요 — 위 메시지 목록';
+const CVB_ITEM = '카드·칸 안에서 고쳐요 — 위 카드 목록';
 /* 50 줄 칸 = 줄마다 한 줄(id 0 · data-line) — 줄 통째 문서 줄 하나에 앱 줄 모두(상한 = innercard-block.js:127 lines 40) */
 const ICD_LINES = Array.from({ length: 40 }, (_, i) => `.prop-row:has(> .icd-line-input[data-line="${i}"])`);
 export default {
@@ -143,7 +147,8 @@ export default {
       sec: { template: TPL,
         content: { 'cmp-col-add:0-0': 'cmp-col-add', 'prop-cell-card': CMP_COLS, 'cmp-img-pick-btn:0-0': 'cmp-img-pick-btn', 'cmp-img-fit-group': 'cmp-img-fit-group', 'cmp-img-scale-num:0-0': 'cmp-img-scale-num', 'cmp-rfont-size-number:0-0': 'cmp-rfont-size-number' },
         'special:Featured': { 'cmp-cell-section': 'cmp-cell-section', 'cmp-cell-cap:0-0': 'cmp-cell-cap', 'cmp-feat-group': 'cmp-feat-group', 'cmp-scale-num:0-0': 'cmp-scale-num' },
-        'special:Column Colors': { 'cmp-c0': CMP_COLORS }, typography: { 'weight-size:0-1': 'cmp-tfont-size-number' }, layout: { 'gap:0-0': 'cmp-rowgap-num' } },
+        'special:Column Colors': { 'cmp-c0': CMP_COLORS }, 'special:Fill': { 'cmp-imgbg-color': '[id^="cmp-imgbg-color"]' },   /* 상태 D 덧 머리(그림 배경 색 줄째 · moveComp 걷음) */
+        typography: { 'weight-size:0-1': 'cmp-tfont-size-number' }, layout: { 'gap:0-0': 'cmp-rowgap-num' } },
       exc: {
         layout: { dim: {
           'gap:0-1': '이 블럭은 간격이 하나예요',
@@ -165,11 +170,11 @@ export default {
         fill: { dim: {
           'color:0-0': '비교표는 칸마다 색을 Component «Column Colors» 에서 정해요',
           'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요',
-        }, comp: ['[id^="cmp-imgbg-color"]'] },   /* Component 탭 2단계 — 그림 배경 색 줄 = Component */
-        content: { skip: ['cmp-row-type', 'cmp-row-h', 'cmp-row-del', 'cmp-row-img', 'cmp-row-add', 'cmp-row-fit'],
+        } },
+        content: { dim: dimRows(['cmp-row-type', 'cmp-row-h', 'cmp-row-del', 'cmp-row-img', 'cmp-row-add', 'cmp-row-fit'], '줄 칸은 위 열 덩이 안에서 고쳐요'),
           dimIfMissing: { 'cmp-img-pick-btn:0-0': IMGCELL, 'cmp-img-fit-group': IMGCELL, 'cmp-img-scale-num:0-0': IMGCELL, 'cmp-rfont-size-number:0-0': '칸을 고르면 글 크기는 Typography 에서 바꿔요', 'line-host:0-0': '캔버스에서 칸 안 줄을 고르면 써요' } },
         'special:Featured': { dimIfMissing: { 'cmp-cell-section': CMPCELL, 'cmp-cell-cap:0-0': '그림 칸 하나를 고르고 글이 없을 때 써요' } },
-        'special:Column Colors': { skip: ['cmp-c0-2', 'cmp-hd-color-clear', 'cmp-c0-3', 'cmp-c0-4', 'cmp-c0-5', 'cmp-c1', 'cmp-c1-2', 'cmp-c1-3', 'cmp-c1-4'] },
+        'special:Column Colors': { dim: dimRows(['cmp-c0-2', 'cmp-hd-color-clear', 'cmp-c0-3', 'cmp-c0-4', 'cmp-c0-5', 'cmp-c1', 'cmp-c1-2', 'cmp-c1-3', 'cmp-c1-4'], '열 색은 위 열 덩이 안에서 고쳐요') },
         effects: { skip: ['*'] }, selection: { skip: ['*'] },
       } },
     { sel: '.chat-block', p: 'chb', blk: '36', compDoc: 'section-component-36@main',
@@ -198,7 +203,7 @@ export default {
         } },
         fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요' } },
         effects: { skip: ['*'] }, selection: { dim: { 'accent:0-0': '이 블럭은 강조색이 없어요 — 왼쪽·오른쪽 글자색만 있어요' } },
-        content: { skip: ['chb-align-btn', 'chb-stars-toggle', 'chb-text-input', 'chb-profile-thumb', 'chb-profile-name-input', 'chb-hide-profile', 'chb-stars-num', 'chb-lines-hint'] },
+        content: { dim: dimRows(['chb-align-btn', 'chb-stars-toggle', 'chb-text-input', 'chb-profile-thumb', 'chb-profile-name-input', 'chb-hide-profile', 'chb-stars-num', 'chb-lines-hint'], CHB_ITEM) },
       } },
     { sel: '.qa-block', p: 'qa', blk: '54',
       sec: { template: TPL },
@@ -208,10 +213,10 @@ export default {
       } },
     { sel: '.canvas-block', p: 'cvb', blk: '31', compDoc: 'section-component-31@main',
       sec: { template: TPL,
-        content: { 'cvb-card-items': 'cvb-card-items', 'cvb-img-shape-group': 'cvb-img-shape-group', 'cvb-desc-number': 'cvb-desc-number', 'cvb-layer-list': 'cvb-layer-list', 'cvbsel-scope': 'cvbsel-scope', 'prop-hint': '#cvbsel-scope ~ .prop-hint' },
+        content: { 'cvb-card-items': 'cvb-card-items', 'cvb-img-shape-group': 'cvb-img-shape-group', 'cvb-desc-number': 'cvb-desc-number', 'cvb-layer-list': 'cvb-layer-list', 'cvbsel-scope': 'cvbsel-scope', 'prop-hint': '.prop-section[data-sec="content"] .prop-hint' },   /* 형제 꼴(#cvbsel-scope ~) 은 범위 칩이 먼저 줄로 떠나면 못 찾아 안내 글이 rest 에서 버려짐(ⓛ 31 card) */
         'special:Icon': { 'cvb-icon-color-pick:0-0': 'cvb-icon-color-pick', 'cvb-iconbg-pick:0-0': 'cvb-iconbg-pick' },
-        'special:Card': { 'cvb-title-color-pick:0-0': 'cvb-title-color-pick', 'cvb-desc-color-pick:0-0': 'cvb-desc-color-pick', 'cvbsel-size:0-0': 'cvbsel-size', 'cvbsel-bg': 'cvbsel-bg-pick', 'cvbsel-fit': 'cvbsel-fit', 'cvbsel-img-add:0-0': 'cvbsel-img-add' },
-        'special:Label': { 'cvb-text-bg-top-swatch': 'cvb-text-bg-top-swatch' },
+        'special:Card': { 'cvb-title-color-pick:0-0': 'cvb-title-color-pick', 'cvb-desc-color-pick:0-0': 'cvb-desc-color-pick', 'cvbsel-size:0-0': 'cvbsel-size', 'cvbsel-bg': 'cvbsel-bg-pick', 'cvbsel-fit': 'cvbsel-fit', 'cvbsel-img-add:0-0': 'cvbsel-img-add', 'cvbsel-img-del:0-0': 'cvbsel-img-del' },
+        'special:Label': { 'cvb-text-bg-swatch': 'cvb-text-bg-swatch', 'cvb-text-bg-top-swatch': 'cvb-text-bg-top-swatch' },
         layout: { 'exclude-padding:0-0': 'cvb-fullbleed-toggle', 'gap:0-0': 'cvb-gap-number' },
         typography: { 'font:0-0': 'cvb-title-font-picker', 'weight-size:0-0': 'cvb-title-font-weight', 'weight-size:0-1': 'cvb-title-number' },
         fill: { 'color:0-0': 'cvb-text-area-controls' },
@@ -229,7 +234,7 @@ export default {
         } },
         fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요' } },
         effects: { skip: ['*'] }, selection: { skip: ['*'] },
-        content: { skip: ['cvb-card-title-input', 'cvb-card-desc-input', 'cvb-slot-input', 'cvb-slot-color'], dimIfMissing: { 'cvbsel-scope': CVBSEL, 'prop-hint': CVBSEL, 'cvb-card-items': CVBLK, 'cvb-img-shape-group': CVBLK, 'cvb-desc-number': CVBLK, 'cvb-layer-list': '자유 배치 캔버스에서만 써요' } },
+        content: { dim: dimRows(['cvb-card-title-input', 'cvb-card-desc-input', 'cvb-slot-input'], CVB_ITEM), dimIfMissing: { 'cvbsel-scope': CVBSEL, 'prop-hint': CVBSEL, 'cvb-card-items': CVBLK, 'cvb-img-shape-group': CVBLK, 'cvb-desc-number': CVBLK, 'cvb-layer-list': '자유 배치 캔버스에서만 써요' } },
         'special:Card': { drop: ['.prop-std-rest > .cvb-text-area-dim:not(:has(input, select, button))'], dimIfMissing: { 'cvb-title-color-pick:0-0': CVBLK, 'cvb-desc-color-pick:0-0': CVBLK, 'cvbsel-bg': CVBSEL, 'cvbsel-size:0-0': CVBSEL, 'cvbsel-fit': CVBSEL, 'cvbsel-img-add:0-0': CVBSEL } },
       } },
     { sel: '.coupon-block', p: 'cpn', blk: '40',
