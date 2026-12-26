@@ -8643,7 +8643,16 @@ export default {
      "74",
      "ng",
      "ngc"
-    ]
+    ],
+    "end": "end-slot-eye",
+    "endNot": [
+     "29",
+     "37",
+     "38",
+     "55",
+     "68"
+    ],
+    "note": "끝 칸 눈 = mol-fill 그대로(이름만 적음 · endNot 먹게) · endNot 29·37·55 칸 글자색 숨기기 없음(chart.js:45) · 38 모달 글자색 눈 늘 막힘(frame.js:164) · 68 줌 글자색 눈 없음(prop-zoom.js:186-189) · e3×d91 261227"
    },
    {
     "mol": "mol-fill",
@@ -8700,7 +8709,12 @@ export default {
      "74",
      "ng",
      "ngc"
-    ]
+    ],
+    "end": "end-slot-eye",
+    "endNot": [
+     "43"
+    ],
+    "note": "끝 칸 눈 = mol-fill 그대로 · endNot 43 칸 채움 눈 늘 막힘(bridge/card.js 43 note) · e3×d91 261227"
    },
    {
     "mol": "mol-color",
@@ -9001,8 +9015,10 @@ export default {
     "label": "none",
     "rid": "grid-picker",
     "only": [
+     "29",
      "31",
      "37",
+     "55",
      "82",
      "ng"
     ]
@@ -9027,6 +9043,7 @@ export default {
      "41",
      "42",
      "47",
+     "68",
      "72"
     ]
    },
@@ -9082,6 +9099,7 @@ export default {
      "57",
      "58",
      "67",
+     "68",
      "69",
      "69m",
      "70",
@@ -9151,6 +9169,7 @@ export default {
      "57",
      "58",
      "67",
+     "68",
      "69",
      "69m",
      "70",
@@ -9202,6 +9221,7 @@ export default {
      "57",
      "58",
      "67",
+     "68",
      "69",
      "69m",
      "72"
@@ -9785,6 +9805,9 @@ export default {
       "68",
       "72",
       "ngc"
+     ],
+     "end-slot-fold": [
+      "72"
      ]
     }
    },
