@@ -7751,6 +7751,230 @@ export default {
     "app:prop-grid.js:3245"
    ],
    "en_src": "CTGTB4 secFull · 지디 261227 t3845(sub 머리 라벨 한 집)"
+  },
+  {
+   "id": "lbl-cell-border",
+   "en": "Cell border",
+   "seen": [],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "Border",
+   "kind": "row-label",
+   "used": [
+    "app:prop-frame.js:425-429"
+   ],
+   "en_src": "prop-frame.js:425-429 옛 앱 말(ng 그리드 선 · 탑-b B1 LABEL_FIX 짝 · 지디 261227)"
+  },
+  {
+   "id": "lbl-border-color",
+   "en": "Border color",
+   "seen": [],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "Color",
+   "kind": "row-label",
+   "used": [
+    "app:prop-frame.js:425-429"
+   ],
+   "en_src": "prop-frame.js:425-429 옛 앱 말(ng 그리드 선 · 탑-b B1 LABEL_FIX 짝 · 지디 261227)"
+  },
+  {
+   "id": "lbl-border-style",
+   "en": "Border style",
+   "seen": [],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "Style",
+   "kind": "row-label",
+   "used": [
+    "app:prop-frame.js:425-429"
+   ],
+   "en_src": "prop-frame.js:425-429 옛 앱 말(ng 그리드 선 · 탑-b B1 LABEL_FIX 짝 · 지디 261227)"
+  },
+  {
+   "id": "lbl-column-color",
+   "en": "Column color",
+   "seen": [],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "Col color",
+   "kind": "row-label",
+   "used": [
+    "app:prop-frame.js:425-429"
+   ],
+   "en_src": "prop-frame.js:425-429 옛 앱 말(ng 그리드 선 · 탑-b B1 LABEL_FIX 짝 · 지디 261227)"
+  },
+  {
+   "id": "lbl-column-inset",
+   "en": "Column inset",
+   "seen": [],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "Col inset",
+   "kind": "row-label",
+   "used": [
+    "app:prop-frame.js:425-429"
+   ],
+   "en_src": "prop-frame.js:425-429 옛 앱 말(ng 그리드 선 · 탑-b B1 LABEL_FIX 짝 · 지디 261227)"
+  },
+  {
+   "id": "lbl-column-span",
+   "en": "Column span",
+   "seen": [],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "Col span",
+   "kind": "row-label",
+   "used": [
+    "app:prop-frame.js:425-429"
+   ],
+   "en_src": "prop-frame.js:425-429 옛 앱 말(ng 그리드 선 · 탑-b B1 LABEL_FIX 짝 · 지디 261227)"
+  },
+  {
+   "id": "lbl-row-color",
+   "en": "Row color",
+   "seen": [],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:prop-frame.js:425-429"
+   ],
+   "en_src": "prop-frame.js:425-429 옛 앱 말(ng 그리드 선 · 탑-b B1 LABEL_FIX 짝 · 지디 261227)"
+  },
+  {
+   "id": "lbl-row-inset",
+   "en": "Row inset",
+   "seen": [],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:prop-frame.js:425-429"
+   ],
+   "en_src": "prop-frame.js:425-429 옛 앱 말(ng 그리드 선 · 탑-b B1 LABEL_FIX 짝 · 지디 261227)"
+  },
+  {
+   "id": "lbl-row-span",
+   "en": "Row span",
+   "seen": [],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:prop-frame.js:425-429"
+   ],
+   "en_src": "prop-frame.js:425-429 옛 앱 말(ng 그리드 선 · 탑-b B1 LABEL_FIX 짝 · 지디 261227)"
+  },
+  {
+   "id": "lbl-outer-border",
+   "en": "Outer border",
+   "seen": [],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "Outer",
+   "kind": "row-label",
+   "used": [
+    "app:prop-frame.js:425-429"
+   ],
+   "en_src": "prop-frame.js:425-429 옛 앱 말(ng 그리드 선 · 탑-b B1 LABEL_FIX 짝 · 지디 261227)"
+  },
+  {
+   "id": "lbl-outer-color",
+   "en": "Outer color",
+   "seen": [],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "Color",
+   "kind": "row-label",
+   "used": [
+    "app:prop-frame.js:425-429"
+   ],
+   "en_src": "prop-frame.js:425-429 옛 앱 말(ng 그리드 선 · 탑-b B1 LABEL_FIX 짝 · 지디 261227)"
+  },
+  {
+   "id": "lbl-outer-style",
+   "en": "Outer style",
+   "seen": [],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "Style",
+   "kind": "row-label",
+   "used": [
+    "app:prop-frame.js:425-429"
+   ],
+   "en_src": "prop-frame.js:425-429 옛 앱 말(ng 그리드 선 · 탑-b B1 LABEL_FIX 짝 · 지디 261227)"
+  },
+  {
+   "id": "lbl-top",
+   "en": "Top",
+   "seen": [],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:prop-frame.js:425-429"
+   ],
+   "en_src": "prop-frame.js:425-429 옛 앱 말(ng 그리드 선 · 탑-b B1 LABEL_FIX 짝 · 지디 261227)"
+  },
+  {
+   "id": "lbl-right",
+   "en": "Right",
+   "seen": [],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:prop-frame.js:425-429"
+   ],
+   "en_src": "prop-frame.js:425-429 옛 앱 말(ng 그리드 선 · 탑-b B1 LABEL_FIX 짝 · 지디 261227)"
+  },
+  {
+   "id": "lbl-bottom",
+   "en": "Bottom",
+   "seen": [],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:prop-frame.js:425-429"
+   ],
+   "en_src": "prop-frame.js:425-429 옛 앱 말(ng 그리드 선 · 탑-b B1 LABEL_FIX 짝 · 지디 261227)"
+  },
+  {
+   "id": "lbl-left",
+   "en": "Left",
+   "seen": [],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:prop-frame.js:425-429"
+   ],
+   "en_src": "prop-frame.js:425-429 옛 앱 말(ng 그리드 선 · 탑-b B1 LABEL_FIX 짝 · 지디 261227)"
   }
  ]
 };

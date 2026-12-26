@@ -572,7 +572,8 @@ export const labText = (t, short = false) => String(t ?? '').replace(/@(lbl-[a-z
 /* 앱 함수 출력 안 라벨 글(앱이 영어로 박음) = 한글일 때 사전 영어 → 한글(카탈로그 보기만 · 앱 손 0) — span·label·b 안 글이 사전 영어와 똑같을 때만 */
 export const koAppText = (html) => { if (LBL.lang !== 'ko') return html; const M = {}; Object.values(LBL.dict).forEach((e) => { if (e.en && (e.ko || e.ko_suggest)) M[e.en] = e.ko || e.ko_suggest; });
   return String(html).replace(/(<(span|label|b)\b[^>]*>)([^<>]{1,40})(<\/\2>)/g, (m, o, tag, t, c) => (M[t.trim()] ? o + M[t.trim()] + c : m)); };
-const lblRow = (r) => (!r ? r : { ...r, ...(typeof r.lab === 'string' && r.lab.includes('@') && { lab: labText(r.lab, r.label === 'short') }), ...(typeof r.title === 'string' && r.title.startsWith('@') && { title: labText(r.title) }),
+/* 짧은 꼴 = label 'short' + 칸 있는 'top' 줄(앱 라벨 칸 같은 48px · 지디 261227 (가)) — 라벨만 줄(num '_' · toplab labonly)·sub 머리·모듈 줄 빼고 */
+const lblRow = (r) => (!r ? r : { ...r, ...(typeof r.lab === 'string' && r.lab.includes('@') && { lab: labText(r.lab, r.label === 'short' || (r.label === 'top' && !r.sub && !r.mod && r.num !== '_')) }), ...(typeof r.title === 'string' && r.title.startsWith('@') && { title: labText(r.title) }),
   ...(r.val && Object.values(r.val).some((v) => String(v).includes('@lbl-')) && { val: Object.fromEntries(Object.entries(r.val).map(([k, v]) => [k, String(v).includes('@lbl-') ? labText(v) : v])) }) });   // 칸 값(체크 글 «@lbl-clip-content|on» 등)도 한/영
 const normRow = (x) => lblRow(normRow0(x));
 const normRow0 = (x) => { if (x.mol && (MOLS[x.mol] || MOL_ALIAS[x.mol])) { const al = MOL_ALIAS[x.mol], id = MOLS[x.mol] ? x.mol : al.id;   // 중립 분자(파일럿) · 옛 ID = 별명(그 옛 라벨이 기본)
