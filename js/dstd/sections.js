@@ -661,7 +661,7 @@ export default {
  },
  "section-component-12@main": {
   "id": "section-component-12@main",
-  "saved": "2026-12-26T17:57:49.099Z",
+  "saved": "2026-12-26T18:06:25.566Z",
   "rows": [
    {
     "kind": "sec",
@@ -699,9 +699,9 @@ export default {
    {
     "mol": "mol-seg3",
     "label": "short",
-    "lab": "@lbl-vertical-alignment",
+    "lab": "@lbl-alignment",
     "rid": "qt-valign-group",
-    "note": "#qt-valign-group · js/props/prop-quote.js:271 · 8910 12#2 alignBtn · A · 라벨 앱 화면 글 «Vertical alignment»(지디 261225 ①)"
+    "note": "#qt-valign-group · js/props/prop-quote.js:271 · 8910 12#2 alignBtn · A · 라벨 앱 화면 글 «Alignment»(지디 261225 ①)"
    },
    {
     "mol": "mol-seg3",
@@ -3724,7 +3724,7 @@ export default {
  },
  "section-component-37@main": {
   "id": "section-component-37@main",
-  "saved": "2026-12-26T17:57:49.099Z",
+  "saved": "2026-12-26T18:04:13.094Z",
   "rows": [
    {
     "kind": "sec",
@@ -4234,9 +4234,9 @@ export default {
    {
     "mol": "mol-seg2",
     "label": "short",
-    "lab": "Col",
+    "lab": "@lbl-span",
     "rid": "grd-col",
-    "note": "#grd-{col · js/props/prop-grid.js:1490 · 8910 37#40 segRow · A · 그 판 앱 자리 special:Grid"
+    "note": "#grd-{col · js/props/prop-grid.js:1490 · 8910 37#40 segRow · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Span»(지디 261225 ①)"
    },
    {
     "mol": "mol-color",
@@ -7795,7 +7795,7 @@ export default {
  },
  "section-component-ng@main": {
   "id": "section-component-ng@main",
-  "saved": "2026-12-26T18:01:16.424Z",
+  "saved": "2026-12-26T18:04:13.094Z",
   "rows": [
    {
     "kind": "sec",
@@ -7873,16 +7873,6 @@ export default {
     },
     "rid": "ss-grid-band-colw",
     "note": "#ss-grid-band-colw · js/props/prop-frame.js:435 · 8910 ng#6 slotNumber · A · 라벨 앱 화면 글 «Column N ratio»(지디 261225 ①)"
-   },
-   {
-    "mol": "mol-num",
-    "label": "top",
-    "lab": "@lbl-row-n-height",
-    "val": {
-     "0-0": "0"
-    },
-    "rid": "ss-grid-rowh-1",
-    "note": "#ss-grid-rowh-1 · js/props/prop-frame.js:~461 · 8910 ng#35 slotNumber · A · 라벨 앱 화면 글 «Row N height»(지디 261225 ①)"
    },
    {
     "kind": "sec",
@@ -8124,7 +8114,15 @@ export default {
     "note": "#ss-ratio · js/props/prop-frame.js:1305 · 비율 사슬 덩이째(노드째 · 배선 그대로) · D · 8910 표에 없음 · 잃음 0(비율 사슬 Design Dimensions 끝 → Component kind · 지디 261227 · U403 D4)"
    }
   ],
-  "ids": "Component 절 · 블럭 ng · frame · js/props/prop-frame.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-grid · ss-grid-bbg-toggle · ss-grid-bbg-off · ss-grid-merge-range · ss-grid-ratio · ss-grid-rowh-0 · ss-grid-band-rowh · ss-grid-band-colw · ss-grid-rowh-1 · sec-cell-lines · ss-gl-box-w · ss-gl-box-color · ss-gl-box-style · ss-gl-col-inset · ss-gl-outer-s0 · ss-gl-col-w · ss-gl-row-w · ss-gl-outer-w · ss-gl-outer-style · ss-gl-col-span · ss-gl-row-span · ss-gl-row-inset · ss-gl-outer-s1 · ss-gl-outer-s2 · ss-gl-outer-s3 · ss-gl-col-color · ss-gl-row-color · ss-gl-outer-color · sec-fill · ss-bgopa-num · ss-bg-size · ss-bg-pos-btn · sec-d-kind · ss-ratio"
+  "ids": "Component 절 · 블럭 ng · frame · js/props/prop-frame.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-grid · ss-grid-bbg-toggle · ss-grid-bbg-off · ss-grid-merge-range · ss-grid-ratio · ss-grid-rowh-0 · ss-grid-band-rowh · ss-grid-band-colw · sec-cell-lines · ss-gl-box-w · ss-gl-box-color · ss-gl-box-style · ss-gl-col-inset · ss-gl-outer-s0 · ss-gl-col-w · ss-gl-row-w · ss-gl-outer-w · ss-gl-outer-style · ss-gl-col-span · ss-gl-row-span · ss-gl-row-inset · ss-gl-outer-s1 · ss-gl-outer-s2 · ss-gl-outer-s3 · ss-gl-col-color · ss-gl-row-color · ss-gl-outer-color · sec-fill · ss-bgopa-num · ss-bg-size · ss-bg-pos-btn · sec-d-kind · ss-ratio\n뺀 줄 = ss-grid-rowh-1(앱 prop-frame.js:461 = 한 줄 «Row height» 의 둘째 칸(행마다 칸 · 줄 라벨 하나) → 따로 줄 아님 · 다리 rowh-0 칸이 행 칸 다 실음(지디 261227 라벨 판 B))",
+  "dropped": [
+   {
+    "rid": "ss-grid-rowh-1",
+    "id": "ss-grid-rowh-1",
+    "st": "A",
+    "why": "앱 prop-frame.js:461 = 한 줄 «Row height» 의 둘째 칸(행마다 칸 · 줄 라벨 하나) → 따로 줄 아님 · 다리 rowh-0 칸이 행 칸 다 실음(지디 261227 라벨 판 B)"
+   }
+  ]
  },
  "section-component-ngc@main": {
   "id": "section-component-ngc@main",
