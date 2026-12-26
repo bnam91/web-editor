@@ -7801,7 +7801,7 @@ export default {
    "ko": "",
    "ko_src": "",
    "ko_suggest": "",
-   "short_en": "Col color",
+   "short_en": "Color",
    "kind": "row-label",
    "used": [
     "app:prop-frame.js:425-429"
@@ -7843,7 +7843,7 @@ export default {
    "ko": "",
    "ko_src": "",
    "ko_suggest": "",
-   "short_en": "",
+   "short_en": "Color",
    "kind": "row-label",
    "used": [
     "app:prop-frame.js:425-429"
