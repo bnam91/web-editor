@@ -219,7 +219,7 @@ export function showRadialProperties(block, idx) {
       </div>
       <button class="prop-btn-full" id="rdl-item-svg-apply">SVG 적용</button>
       <div id="rdl-item-svg-msg" role="status"></div>
-    </div>` : ''),
+    </div>` : '', _fd),   // U403 F6 — Component 머리 끝 접기(section-component-46 end-slot-fold · Center·Label 같음)
       /* ★표준 Layout L4(현빈 261124 L-4 · 시안 #mkp-layoutstd «블럭 슬롯(점·칸·반지름)») — 슬라이더 걷음 → 블럭 슬롯 숫자 + 라벨 끌기 · 숫자 칸 id(${id}-number)·키·범위·step 무변 */
       sec('size', isDot ? `
       ${_slotNum('rdl-dot', '점 크기', st.dotSize, L.dotSize)}
@@ -281,11 +281,11 @@ export function showRadialProperties(block, idx) {
         <div class="rdl-samples" id="rdl-center-samples">
           ${radialCenterKeys().map((k) => `<button class="rdl-sample-btn${st.centerImg === k ? ' active' : ''}${S.has(k) ? '' : ' rdl-sample-btn--plain'}" data-sample="${k}" title="${_esc(radialCenterLabel(k))}">${radialCenterSvg(k)}</button>`).join('')}
         </div>
-      </div>` : ''}`, { title: 'Center' }),
+      </div>` : ''}`, { ..._fd, title: 'Center' }),
       sec('special', `
       ${_typeRow('위치', 'rdl-label', _LABEL_OPTS, st.labelPos)}
       ${st.labelPos === 'none' || st.labelPos === 'inside' ? '' : _numRow('rdl-labelgap-number', '간격', st.labelGap, L.labelGap)}
-      ${st.labelPos === 'outside' ? _numRow('rdl-labelwidth-number', '최대 폭', st.labelWidth, L.labelWidth) : ''}`, { title: 'Label' }),
+      ${st.labelPos === 'outside' ? _numRow('rdl-labelwidth-number', '최대 폭', st.labelWidth, L.labelWidth) : ''}`, { ..._fd, title: 'Label' }),
       sec('position', positionSectionHTML({ prefix: 'rdl', flowAlign6: compTabInScope(block), posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'rdl', ialId: 'rdl-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추
     ],
   });
