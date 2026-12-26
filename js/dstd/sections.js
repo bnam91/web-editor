@@ -661,7 +661,7 @@ export default {
  },
  "section-component-12@main": {
   "id": "section-component-12@main",
-  "saved": "2026-12-26T14:52:52.867Z",
+  "saved": "2026-12-26T16:01:52.628Z",
   "rows": [
    {
     "kind": "sec",
@@ -735,13 +735,6 @@ export default {
     "note": "#qt-markdy-number · js/props/prop-quote.js:282 · 8910 12#6 sliderRow · A · 라벨 앱 화면 글 «Mark position»(지디 261225 ①)"
    },
    {
-    "mol": "mol-slider",
-    "label": "short",
-    "lab": "@lbl-gap",
-    "rid": "qt-gap-number",
-    "note": "#qt-gap-number · js/props/prop-quote.js:283 · 8910 12#7 sliderRow · A"
-   },
-   {
     "mol": "mol-check",
     "label": "none",
     "val": {
@@ -760,7 +753,15 @@ export default {
     "note": "#qt-post-on · js/props/prop-quote.js:287 · 8910 12#9 check · A"
    }
   ],
-  "ids": "Component 절 · 블럭 12 · text · js/props/prop-quote.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-quote · qt-layout-group · sec-marks · qt-valign-group · qt-shape-group · qt-markcol-color · qt-marksize-number · qt-markdy-number · qt-gap-number · qt-pre-on · qt-post-on"
+  "ids": "Component 절 · 블럭 12 · text · js/props/prop-quote.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-quote · qt-layout-group · sec-marks · qt-valign-group · qt-shape-group · qt-markcol-color · qt-marksize-number · qt-markdy-number · qt-pre-on · qt-post-on\n뺀 줄 = qt-gap-number(간격 = Design layout gap-1 한 집(대성 catalog c955d65 · 지디 261227 ①) — Component 줄이면 한 기능 두 집)",
+  "dropped": [
+   {
+    "rid": "qt-gap-number",
+    "id": "qt-gap-number",
+    "st": "A",
+    "why": "간격 = Design layout gap-1 한 집(대성 catalog c955d65 · 지디 261227 ①) — Component 줄이면 한 기능 두 집"
+   }
+  ]
  },
  "section-component-13@main": {
   "id": "section-component-13@main",
@@ -834,7 +835,7 @@ export default {
  },
  "section-component-14@main": {
   "id": "section-component-14@main",
-  "saved": "2026-12-26T14:48:07.390Z",
+  "saved": "2026-12-26T16:01:52.628Z",
   "rows": [
    {
     "kind": "sec",
@@ -855,13 +856,23 @@ export default {
     "lab": "@lbl-type",
     "rid": "prop-type-group",
     "note": "#prop-type-group · js/props/prop-asset.js:222 · 단추 6(Standard·Square·Tall·Wide·Logo·A4) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "@lbl-ratio"
+    },
+    "end": "end-slot-chain",
+    "rid": "asset-ratio",
+    "note": "#asset-ratio · js/props/prop-asset.js:375 · 비율 사슬 덩이째(노드째 · 배선 그대로) · D · 8910 표에 없음 · 잃음 0(비율 사슬 Design Dimensions 끝 → Component kind · 지디 261227 · U403 D4)"
    }
   ],
-  "ids": "Component 절 · 블럭 14 · asset · js/props/prop-asset.js · ★새 문서(상태 D 만 · 에셋 Type 단추 6 · 14~18 같은 패널(asset.js .asset-block · compDoc 없음))\n출처 = U403 D4 d4b app:component/kind · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-kind · prop-type-group"
+  "ids": "Component 절 · 블럭 14 · asset · js/props/prop-asset.js · ★새 문서(상태 D 만 · 에셋 Type 단추 6 · 14~18 같은 패널(asset.js .asset-block · compDoc 없음))\n출처 = U403 D4 d4b app:component/kind · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-kind · prop-type-group · asset-ratio"
  },
  "section-component-15@main": {
   "id": "section-component-15@main",
-  "saved": "2026-12-26T14:48:07.390Z",
+  "saved": "2026-12-26T16:01:52.628Z",
   "rows": [
    {
     "kind": "sec",
@@ -882,13 +893,23 @@ export default {
     "lab": "@lbl-type",
     "rid": "prop-type-group",
     "note": "#prop-type-group · js/props/prop-asset.js:222 · 단추 6(Standard·Square·Tall·Wide·Logo·A4) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "@lbl-ratio"
+    },
+    "end": "end-slot-chain",
+    "rid": "asset-ratio",
+    "note": "#asset-ratio · js/props/prop-asset.js:375 · 비율 사슬 덩이째(노드째 · 배선 그대로) · D · 8910 표에 없음 · 잃음 0(비율 사슬 Design Dimensions 끝 → Component kind · 지디 261227 · U403 D4)"
    }
   ],
-  "ids": "Component 절 · 블럭 15 · asset · js/props/prop-asset.js · ★새 문서(상태 D 만 · 에셋 Type 단추 6 · 14~18 같은 패널(asset.js .asset-block · compDoc 없음))\n출처 = U403 D4 d4b app:component/kind · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-kind · prop-type-group"
+  "ids": "Component 절 · 블럭 15 · asset · js/props/prop-asset.js · ★새 문서(상태 D 만 · 에셋 Type 단추 6 · 14~18 같은 패널(asset.js .asset-block · compDoc 없음))\n출처 = U403 D4 d4b app:component/kind · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-kind · prop-type-group · asset-ratio"
  },
  "section-component-16@main": {
   "id": "section-component-16@main",
-  "saved": "2026-12-26T14:48:07.390Z",
+  "saved": "2026-12-26T16:01:52.628Z",
   "rows": [
    {
     "kind": "sec",
@@ -909,13 +930,23 @@ export default {
     "lab": "@lbl-type",
     "rid": "prop-type-group",
     "note": "#prop-type-group · js/props/prop-asset.js:222 · 단추 6(Standard·Square·Tall·Wide·Logo·A4) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "@lbl-ratio"
+    },
+    "end": "end-slot-chain",
+    "rid": "asset-ratio",
+    "note": "#asset-ratio · js/props/prop-asset.js:375 · 비율 사슬 덩이째(노드째 · 배선 그대로) · D · 8910 표에 없음 · 잃음 0(비율 사슬 Design Dimensions 끝 → Component kind · 지디 261227 · U403 D4)"
    }
   ],
-  "ids": "Component 절 · 블럭 16 · asset · js/props/prop-asset.js · ★새 문서(상태 D 만 · 에셋 Type 단추 6 · 14~18 같은 패널(asset.js .asset-block · compDoc 없음))\n출처 = U403 D4 d4b app:component/kind · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-kind · prop-type-group"
+  "ids": "Component 절 · 블럭 16 · asset · js/props/prop-asset.js · ★새 문서(상태 D 만 · 에셋 Type 단추 6 · 14~18 같은 패널(asset.js .asset-block · compDoc 없음))\n출처 = U403 D4 d4b app:component/kind · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-kind · prop-type-group · asset-ratio"
  },
  "section-component-17@main": {
   "id": "section-component-17@main",
-  "saved": "2026-12-26T14:48:07.390Z",
+  "saved": "2026-12-26T16:01:52.628Z",
   "rows": [
    {
     "kind": "sec",
@@ -936,13 +967,23 @@ export default {
     "lab": "@lbl-type",
     "rid": "prop-type-group",
     "note": "#prop-type-group · js/props/prop-asset.js:222 · 단추 6(Standard·Square·Tall·Wide·Logo·A4) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "@lbl-ratio"
+    },
+    "end": "end-slot-chain",
+    "rid": "asset-ratio",
+    "note": "#asset-ratio · js/props/prop-asset.js:375 · 비율 사슬 덩이째(노드째 · 배선 그대로) · D · 8910 표에 없음 · 잃음 0(비율 사슬 Design Dimensions 끝 → Component kind · 지디 261227 · U403 D4)"
    }
   ],
-  "ids": "Component 절 · 블럭 17 · asset · js/props/prop-asset.js · ★새 문서(상태 D 만 · 에셋 Type 단추 6 · 14~18 같은 패널(asset.js .asset-block · compDoc 없음))\n출처 = U403 D4 d4b app:component/kind · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-kind · prop-type-group"
+  "ids": "Component 절 · 블럭 17 · asset · js/props/prop-asset.js · ★새 문서(상태 D 만 · 에셋 Type 단추 6 · 14~18 같은 패널(asset.js .asset-block · compDoc 없음))\n출처 = U403 D4 d4b app:component/kind · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-kind · prop-type-group · asset-ratio"
  },
  "section-component-18@main": {
   "id": "section-component-18@main",
-  "saved": "2026-12-26T14:48:07.390Z",
+  "saved": "2026-12-26T16:01:52.628Z",
   "rows": [
    {
     "kind": "sec",
@@ -963,13 +1004,23 @@ export default {
     "lab": "@lbl-type",
     "rid": "prop-type-group",
     "note": "#prop-type-group · js/props/prop-asset.js:222 · 단추 6(Standard·Square·Tall·Wide·Logo·A4) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "@lbl-ratio"
+    },
+    "end": "end-slot-chain",
+    "rid": "asset-ratio",
+    "note": "#asset-ratio · js/props/prop-asset.js:375 · 비율 사슬 덩이째(노드째 · 배선 그대로) · D · 8910 표에 없음 · 잃음 0(비율 사슬 Design Dimensions 끝 → Component kind · 지디 261227 · U403 D4)"
    }
   ],
-  "ids": "Component 절 · 블럭 18 · asset · js/props/prop-asset.js · ★새 문서(상태 D 만 · 에셋 Type 단추 6 · 14~18 같은 패널(asset.js .asset-block · compDoc 없음))\n출처 = U403 D4 d4b app:component/kind · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-kind · prop-type-group"
+  "ids": "Component 절 · 블럭 18 · asset · js/props/prop-asset.js · ★새 문서(상태 D 만 · 에셋 Type 단추 6 · 14~18 같은 패널(asset.js .asset-block · compDoc 없음))\n출처 = U403 D4 d4b app:component/kind · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-kind · prop-type-group · asset-ratio"
  },
  "section-component-19@main": {
   "id": "section-component-19@main",
-  "saved": "2026-12-26T14:52:52.867Z",
+  "saved": "2026-12-26T16:01:52.628Z",
   "rows": [
    {
     "kind": "sec",
@@ -990,6 +1041,16 @@ export default {
     "lab": "@lbl-type",
     "rid": "prop-type-group",
     "note": "#prop-type-group · js/props/prop-asset.js:222 · 8910 19#0 kindRow · A"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "@lbl-ratio"
+    },
+    "end": "end-slot-chain",
+    "rid": "asset-ratio",
+    "note": "#asset-ratio · js/props/prop-asset.js:375 · 비율 사슬 덩이째(노드째 · 배선 그대로) · D · 8910 표에 없음 · 잃음 0(비율 사슬 Design Dimensions 끝 → Component kind · 지디 261227 · U403 D4)"
    },
    {
     "kind": "sec",
@@ -1126,7 +1187,7 @@ export default {
     "note": "[data-collab-upload/remove=\"3\"] · js/props/prop-asset.js:180~184 · COLLAB_MAX 3 · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤)"
    }
   ],
-  "ids": "Component 절 · 블럭 19 · asset · js/props/prop-asset.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · prop-type-group · sec-content · asset-fit-group · asset-pos-btn · asset-upload-btn · sec-trim · vtrim-range · sec-collab · asset-collab-toggle · asset-collab-count-num · asset-collab-xcolor-color · asset-collab-xsize-num · asset-collab-gap-num · asset-collab-logo-2 · asset-collab-logo-3"
+  "ids": "Component 절 · 블럭 19 · asset · js/props/prop-asset.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · prop-type-group · sec-content · asset-fit-group · asset-pos-btn · asset-upload-btn · sec-trim · vtrim-range · sec-collab · asset-collab-toggle · asset-collab-count-num · asset-collab-xcolor-color · asset-collab-xsize-num · asset-collab-gap-num · asset-ratio · asset-collab-logo-2 · asset-collab-logo-3"
  },
  "section-component-20@main": {
   "id": "section-component-20@main",
@@ -1184,7 +1245,7 @@ export default {
  },
  "section-component-21@main": {
   "id": "section-component-21@main",
-  "saved": "2026-12-26T05:29:05.334Z",
+  "saved": "2026-12-26T16:04:28.263Z",
   "rows": [
    {
     "kind": "sec",
@@ -1257,16 +1318,7 @@ export default {
     "label": "top",
     "lab": "@lbl-new-category",
     "rid": "icn-preset-newcat-input",
-    "note": "#icn-preset-newcat-input · js/props/prop-iconify.js:127 · 8910 21#5 textField · A · 라벨 앱 화면 글 «New category»(지디 261225 ①)"
-   },
-   {
-    "mol": "mol-btn",
-    "label": "none",
-    "val": {
-     "0-0": "Preset newcat cancel"
-    },
-    "rid": "icn-preset-newcat-cancel",
-    "note": "#icn-preset-newcat-cancel · js/props/prop-iconify.js:128 · 8910 21#6 action · A"
+    "note": "#icn-preset-newcat-input · js/props/prop-iconify.js:127 · 8910 21#5 textField · A · catfix: 줄째 #icn-preset-newcat-row(prop-iconify.js:126) · 줄 끝 ✕ #icn-preset-newcat-cancel(:128) 덩이째 · 지디 261227 · 라벨 앱 화면 글 «New category»(지디 261225 ①)"
    },
    {
     "mol": "mol-hint",
@@ -1291,7 +1343,7 @@ export default {
     "label": "top",
     "lab": "@lbl-name",
     "rid": "icn-preset-save-input",
-    "note": "#icn-preset-save-input · js/props/prop-iconify.js:135 · 8910 21#9 textField · A · 라벨 앱 화면 글 «Name»(지디 261225 ①)"
+    "note": "#icn-preset-save-input · js/props/prop-iconify.js:135 · 8910 21#9 textField · A · catfix: 줄째 #icn-preset-save-row(prop-iconify.js:134) · 줄 끝 ✕ #icn-preset-save-cancel(:136) 덩이째 · 지디 261227 · 라벨 앱 화면 글 «Name»(지디 261225 ①)"
    },
    {
     "mol": "mol-btn",
@@ -1301,18 +1353,23 @@ export default {
     },
     "rid": "icn-open-modal-btn",
     "note": "#icn-open-modal-btn · js/props/prop-iconify.js:139 · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤)"
-   },
-   {
-    "mol": "mol-btn",
-    "label": "none",
-    "val": {
-     "0-0": "Preset save cancel"
-    },
-    "rid": "icn-preset-save-cancel",
-    "note": "#icn-preset-save-cancel · js/props/prop-iconify.js:136 · 8910 21#10 action · A"
    }
   ],
-  "ids": "Component 절 · 블럭 21 · asset · js/props/prop-iconify.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-content · icn-replace-btn · icn-svg-file-btn · icn-name-label · sec-library · icn-preset-cat · icn-preset-new-cat-btn · icn-preset-newcat-input · icn-preset-newcat-cancel · icn-preset-grid · icn-preset-save-btn · icn-preset-save-input · icn-preset-save-cancel · icn-open-modal-btn"
+  "ids": "Component 절 · 블럭 21 · asset · js/props/prop-iconify.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-content · icn-replace-btn · icn-svg-file-btn · icn-name-label · sec-library · icn-preset-cat · icn-preset-new-cat-btn · icn-preset-newcat-input · icn-preset-newcat-cancel · icn-preset-grid · icn-preset-save-btn · icn-preset-save-input · icn-preset-save-cancel · icn-open-modal-btn\n뺀 줄 = icn-preset-newcat-cancel(덩이째(catfix 묶음 2 · 대성 261226): ✕ = #icn-preset-newcat-row 안 글 칸 줄 끝(prop-iconify.js:128 · 줄째 보이고 숨음 · 지디 261227)) · icn-preset-save-cancel(덩이째(catfix 묶음 2 · 대성 261226): ✕ = #icn-preset-save-row 안 글 칸 줄 끝(prop-iconify.js:136 · 줄째 보이고 숨음 · 지디 261227))",
+  "dropped": [
+   {
+    "rid": "icn-preset-newcat-cancel",
+    "id": "icn-preset-newcat-cancel",
+    "st": "A",
+    "why": "덩이째(catfix 묶음 2 · 대성 261226): ✕ = #icn-preset-newcat-row 안 글 칸 줄 끝(prop-iconify.js:128 · 줄째 보이고 숨음 · 지디 261227)"
+   },
+   {
+    "rid": "icn-preset-save-cancel",
+    "id": "icn-preset-save-cancel",
+    "st": "A",
+    "why": "덩이째(catfix 묶음 2 · 대성 261226): ✕ = #icn-preset-save-row 안 글 칸 줄 끝(prop-iconify.js:136 · 줄째 보이고 숨음 · 지디 261227)"
+   }
+  ]
  },
  "section-component-22@main": {
   "id": "section-component-22@main",
@@ -7089,7 +7146,7 @@ export default {
  },
  "section-component-67@main": {
   "id": "section-component-67@main",
-  "saved": "2026-12-26T14:52:52.867Z",
+  "saved": "2026-12-26T16:01:52.628Z",
   "rows": [
    {
     "kind": "sec",
@@ -7112,6 +7169,16 @@ export default {
     "note": "#grad-style · js/props/prop-gradient.js:75 · 8910 67#0 kindRow · A"
    },
    {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "@lbl-ratio"
+    },
+    "end": "end-slot-chain",
+    "rid": "grad-ratio",
+    "note": "#grad-ratio · js/props/prop-gradient.js:423 · 비율 사슬 덩이째(노드째 · 배선 그대로) · D · 8910 표에 없음 · 잃음 0(비율 사슬 Design Dimensions 끝 → Component kind · 지디 261227 · U403 D4)"
+   },
+   {
     "kind": "sec",
     "title": "@lbl-gradient",
     "end": false,
@@ -7132,7 +7199,7 @@ export default {
     "note": "#grad-direction · js/props/prop-gradient.js:82 · 8910 67#1 dropdown · A · 그 판 앱 자리 kind · 앱 자리 kind(대성 261225 ⓐ · 머리째)"
    }
   ],
-  "ids": "Component 절 · 블럭 67 · asset · js/props/prop-gradient.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · grad-style · sec-gradient · grad-direction"
+  "ids": "Component 절 · 블럭 67 · asset · js/props/prop-gradient.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · grad-style · sec-gradient · grad-direction · grad-ratio"
  },
  "section-component-68@main": {
   "id": "section-component-68@main",
@@ -7212,6 +7279,66 @@ export default {
    }
   ],
   "ids": "Component 절 · 블럭 68 · frame · js/props/prop-zoom.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · zm-shape · sec-content · zm-img-btn · zm-img-drop · sec-zoom · zm-ab-reset"
+ },
+ "section-component-69@main": {
+  "id": "section-component-69@main",
+  "saved": "2026-12-26T16:05:58.356Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-type",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "state": "kind",
+    "rid": "sec-d-kind",
+    "note": "덧 머리 · 앱 켬 Component 절 kind · 블럭 69 · D · 8910 표에 없음 · 잃음 0(비율 사슬 Design Dimensions 끝 → Component kind · 지디 261227 · U403 D4)"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "@lbl-ratio"
+    },
+    "end": "end-slot-chain",
+    "rid": "vb-ratio",
+    "note": "#vb-ratio · js/props/prop-vector.js:127 · 비율 사슬 덩이째(노드째 · 배선 그대로) · D · 8910 표에 없음 · 잃음 0(비율 사슬 Design Dimensions 끝 → Component kind · 지디 261227 · U403 D4)"
+   }
+  ],
+  "ids": "Component 절 · 블럭 69 · asset · js/props/prop-vector.js · ★새 문서(상태 D 만 · 벡터 · 비율 사슬 Design Dimensions 끝 → Component kind)\n출처 = U403 D4c 지디 261227 ① app:component/kind · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-kind · vb-ratio"
+ },
+ "section-component-69m@main": {
+  "id": "section-component-69m@main",
+  "saved": "2026-12-26T16:05:58.356Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-type",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "state": "kind",
+    "rid": "sec-d-kind",
+    "note": "덧 머리 · 앱 켬 Component 절 kind · 블럭 69m · D · 8910 표에 없음 · 잃음 0(비율 사슬 Design Dimensions 끝 → Component kind · 지디 261227 · U403 D4)"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "@lbl-ratio"
+    },
+    "end": "end-slot-chain",
+    "rid": "vb-ratio",
+    "note": "#vb-ratio · js/props/prop-vector.js:127 · 비율 사슬 덩이째(노드째 · 배선 그대로) · D · 8910 표에 없음 · 잃음 0(비율 사슬 Design Dimensions 끝 → Component kind · 지디 261227 · U403 D4)"
+   }
+  ],
+  "ids": "Component 절 · 블럭 69m · asset · js/props/prop-vector.js · ★새 문서(상태 D 만 · 벡터 2색(vector-2color · 69 와 같은 패널 .vector-block) · 비율 사슬 Design Dimensions 끝 → Component kind)\n출처 = U403 D4c 지디 261227 ① app:component/kind · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-kind · vb-ratio"
  },
  "section-component-70@main": {
   "id": "section-component-70@main",
@@ -8491,6 +8618,7 @@ export default {
      "20",
      "21",
      "31",
+     "33",
      "35",
      "36",
      "43",
@@ -8500,7 +8628,8 @@ export default {
      "67",
      "69",
      "69m"
-    ]
+    ],
+    "note": "not 33(G1 음성 가름 ③ · CTGTB4 33 = layout 줄 0(padding 절만 dvd-padx/pady) · prop-divider.js 배선 없음)"
    },
    {
     "mol": "mol-num",
@@ -8543,6 +8672,7 @@ export default {
      "13",
      "20",
      "21",
+     "33",
      "35",
      "43",
      "50",
@@ -8551,7 +8681,8 @@ export default {
      "67",
      "69",
      "69m"
-    ]
+    ],
+    "note": "not 33(G1 음성 가름 ③ · CTGTB4 33 = layout 줄 0(padding 절만 dvd-padx/pady) · prop-divider.js 배선 없음)"
    },
    {
     "mol": "mol-check",
@@ -8573,8 +8704,10 @@ export default {
      "11",
      "12",
      "13",
+     "20",
      "21",
      "31",
+     "33",
      "35",
      "36",
      "41",
@@ -8585,7 +8718,8 @@ export default {
      "67",
      "69",
      "69m"
-    ]
+    ],
+    "note": "not 20(지디 261227 ② · CTGTB4 20 = icb-clip-toggle 은 Component content · Layout clip 줄 없음 · 한 기능 한 집) · not 33(G1 음성 가름 ③ · CTGTB4 33 = layout 줄 0(padding 절만 dvd-padx/pady) · prop-divider.js 배선 없음)"
    },
    {
     "mol": "mol-num",
@@ -9114,13 +9248,21 @@ export default {
     "end": "end-slot-align-text",
     "rid": "alignment",
     "endNot": [
+     "14",
+     "15",
+     "16",
+     "17",
+     "18",
+     "19",
      "20",
      "21",
+     "22",
      "57",
      "58",
      "69",
      "69m"
-    ]
+    ],
+    "note": "endNot 14~19(지디 261227 ① · 글 정렬 사슬 = 글 없는 에셋엔 늘 막힘 · _helpers.js:443 _alignTextChainHTML off · exceptions/asset.js:7 · 살리면 걷음) · endNot 22(G1 음성 가름 ④ · CTGTB4 22 position = shape 공용·회전·X 뿐 · 글 정렬 사슬 없음)"
    },
    {
     "mol": "mol-xy",
