@@ -14,7 +14,14 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
-    "rid": "head"
+    "rid": "head",
+    "endNot": {
+     "end-slot-app-eye": [
+      "43",
+      "67"
+     ]
+    },
+    "note": "눈 43·67 뺌(지디 261227 · 앱 눈 aria-disabled/막힘 = 꺼진 칸 · 채움 켬/끔 = 그 블럭 Component)"
    },
    {
     "mod": "mod-corners",
@@ -418,7 +425,10 @@ export default {
     "label": "short",
     "lab": "@lbl-kind",
     "rid": "lg-kind-group",
-    "note": "#lg-kind-group · js/props/prop-label-group.js:110 · 8910 09#0 kindRow · A"
+    "note": "#lg-kind-group · js/props/prop-label-group.js:110 · 8910 09#0 kindRow · A",
+    "not": [
+     "09"
+    ]
    },
    {
     "mol": "mol-select",
@@ -5212,7 +5222,7 @@ export default {
      "0-0": "000000 100"
     },
     "rid": "cmp-imgbg-color",
-    "note": "#cmp-imgbg-color-* · js/props/prop-comparison.js:190 · 다리 card.js fill.comp(덩이 통째) · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤)"
+    "note": "#cmp-imgbg-color · #cmp-imgbg-color-clear(형제 aux · prop-comparison.js:190) · js/props/prop-comparison.js:190 · 다리 card.js fill.comp(덩이 통째) · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤)"
    }
   ],
   "ids": "Component 절 · 블럭 43 · card · js/props/prop-comparison.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-content · cmp-col-add · prop-cell-card · cmp-row-type · cmp-row-h · cmp-row-del · cmp-row-img · cmp-row-add · cmp-img-pick-btn · cmp-rfont-size-number · cmp-row-fit · cmp-img-fit-group · cmp-img-scale-num · sec-column-colors · cmp-c0 · cmp-c0-2 · cmp-hd-color-clear · cmp-c0-3 · cmp-c0-4 · cmp-c0-5 · cmp-c1 · cmp-c1-2 · cmp-c1-3 · cmp-c1-4 · sec-cell · cmp-cell-section · cmp-cell-cap · sec-featured · cmp-feat-group · cmp-scale-num · sec-line · line-host · sec-d-special-fill · cmp-imgbg-color"
@@ -8162,6 +8172,19 @@ export default {
     "end": "end-slot-eye",
     "note": "끝 칸 end-slot-eye = 칠 겹 켬/끔(지디 판 3 · 261227 · R1-010 · 30 블럭 01~19 21 28 32 38 43 47 48 69 70 71 74 같은 꼴) · 앱 − (fill-remove) 걷음 — «채움 없애기» = 눈 끔",
     "not": [
+     "01",
+     "02",
+     "03",
+     "04",
+     "05",
+     "06",
+     "07",
+     "08",
+     "09",
+     "10",
+     "11",
+     "12",
+     "13",
      "43"
     ]
    },
@@ -8207,6 +8230,7 @@ export default {
     "lab": "@lbl-text",
     "rid": "color-text",
     "not": [
+     "09",
      "31",
      "35",
      "36",
@@ -8226,6 +8250,16 @@ export default {
     "lab": "@lbl-background",
     "rid": "color-bg",
     "not": [
+     "01",
+     "02",
+     "03",
+     "04",
+     "05",
+     "07",
+     "08",
+     "10",
+     "12",
+     "13",
      "31",
      "35",
      "36",
@@ -8291,6 +8325,15 @@ export default {
     "label": "none",
     "rid": "cvar",
     "not": [
+     "09",
+     "14",
+     "15",
+     "16",
+     "17",
+     "18",
+     "19",
+     "20",
+     "21",
      "31",
      "35",
      "36",
@@ -8300,7 +8343,12 @@ export default {
      "50",
      "51",
      "52",
-     "53"
+     "53",
+     "57",
+     "58",
+     "67",
+     "69",
+     "69m"
     ]
    },
    {
@@ -8334,7 +8382,10 @@ export default {
     "val": {
      "0-0": "@lbl-create-gif"
     },
-    "rid": "create-gif"
+    "rid": "create-gif",
+    "not": [
+     "09"
+    ]
    }
   ],
   "ids": "8910 GIF v1.7 꼴(#15 · 261222)\n설명 · 줄 = 라벨 중립 분자 + 라벨(현빈 261222 넓힘 · 그림 같음 확인) · 분자로 못 바꾼 줄 = 옛 꼴 그대로 · 라벨 = 낱말 변수 @lbl-…(labels.json · 한/영 · 261222)\n절 «GIF» · 끝=end-slot-fold@main\n분자 mol-sbtn@main(특수 버튼 · 원자 ctrl-special-btn) · 라벨 없음 · 값 «@lbl-create-gif»(261223 GIF 단추 = 같은 버튼 꼴)\n줄 이름(rid · 앱 다리 열쇠 · 바뀌지 않음 · 261223) = head · create-gif"
@@ -8362,12 +8413,27 @@ export default {
     "end": "end-slot-pin",
     "rid": "dimensions",
     "endNot": [
+     "09",
+     "14",
+     "15",
+     "16",
+     "17",
+     "18",
+     "19",
+     "20",
+     "21",
      "38",
      "39",
      "47",
+     "57",
+     "58",
+     "67",
+     "69",
+     "69m",
      "x:slideCell"
     ],
     "not": [
+     "12",
      "35",
      "41",
      "43",
@@ -8405,11 +8471,35 @@ export default {
     "shortLab": "@lbl-gap",
     "rid": "gap",
     "not": [
+     "01",
+     "02",
+     "03",
+     "04",
+     "05",
+     "06",
+     "07",
+     "08",
+     "11",
+     "12",
+     "13",
+     "14",
+     "15",
+     "16",
+     "17",
+     "18",
+     "19",
+     "20",
+     "21",
      "31",
      "35",
      "36",
      "43",
-     "50"
+     "50",
+     "57",
+     "58",
+     "67",
+     "69",
+     "69m"
     ]
    },
    {
@@ -8423,12 +8513,13 @@ export default {
     "shortLab": "@lbl-gap",
     "rid": "gap-1",
     "only": [
+     "12",
      "31",
      "35",
      "36",
      "43"
     ],
-    "note": "간격 하나 꼴(31·35·36·43 · 가로·세로 따로 없음 · d6 소스 판 · 지디 261227 ⓑ) — gap 줄은 이 넷 not"
+    "note": "간격 하나 꼴(31·35·36·43 · 가로·세로 따로 없음 · d6 소스 판 · 지디 261227 ⓑ) — gap 줄은 이 넷 not · 12 인용구 더함(CTGTB4 layout gap · Marks 에서 옮김 · 지디 261227 ①)"
    },
    {
     "mol": "mol-check",
@@ -8437,9 +8528,29 @@ export default {
     },
     "rid": "exclude-padding",
     "not": [
+     "01",
+     "02",
+     "03",
+     "04",
+     "05",
+     "06",
+     "07",
+     "08",
+     "09",
+     "10",
+     "11",
+     "12",
+     "13",
+     "20",
+     "21",
      "35",
      "43",
-     "50"
+     "50",
+     "57",
+     "58",
+     "67",
+     "69",
+     "69m"
     ]
    },
    {
@@ -8449,12 +8560,31 @@ export default {
     },
     "rid": "clip-content",
     "not": [
+     "01",
+     "02",
+     "03",
+     "04",
+     "05",
+     "06",
+     "07",
+     "08",
+     "09",
+     "10",
+     "11",
+     "12",
+     "13",
+     "21",
      "31",
      "35",
      "36",
      "41",
      "43",
-     "50"
+     "50",
+     "57",
+     "58",
+     "67",
+     "69",
+     "69m"
     ]
    },
    {
@@ -8982,7 +9112,15 @@ export default {
     "label": "top",
     "lab": "@lbl-alignment",
     "end": "end-slot-align-text",
-    "rid": "alignment"
+    "rid": "alignment",
+    "endNot": [
+     "20",
+     "21",
+     "57",
+     "58",
+     "69",
+     "69m"
+    ]
    },
    {
     "mol": "mol-xy",
@@ -8996,6 +9134,8 @@ export default {
     "lab": "@lbl-rotation",
     "rid": "rotation",
     "not": [
+     "09",
+     "12",
      "35",
      "40"
     ]
@@ -9288,6 +9428,7 @@ export default {
     "label": "none",
     "rid": "font",
     "not": [
+     "09",
      "35",
      "36",
      "49",
@@ -9309,6 +9450,8 @@ export default {
     "state": [],
     "rid": "text-style",
     "not": [
+     "09",
+     "13",
      "31",
      "35",
      "36",
@@ -9328,6 +9471,7 @@ export default {
     "shortLab": "@lbl-spacing",
     "rid": "line-height",
     "not": [
+     "09",
      "31",
      "35",
      "36",
@@ -9341,6 +9485,8 @@ export default {
     "lab": "@lbl-text-alignment",
     "rid": "text-alignment",
     "not": [
+     "09",
+     "13",
      "35",
      "36",
      "49",

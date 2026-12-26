@@ -642,13 +642,15 @@ const modRef = (x, i) => { let h = null; try { h = MOD_RENDER?.(x); } catch (e) 
   return `<div class="cat-mod cat-mod-ref" data-mod="${esc(x.mod)}"${x.rid ? ` data-rid="${esc(x.rid)}"` : ''}${onlyAttr(x)}>${h ?? `<div class="lrow"><div class="look">${rowRender({ ...newRow(), mode: 'num', num: '6', label: x.label || 'none', lab: x.lab || '', fill: {} }, 's' + i).lk}</div></div>`}</div>`; };
 export const ONLY_RE = /^(\d{2}m?|ngc?|x:[A-Za-z]\w*)$/;
 export const onlyFor = (x, block) => block == null || !Array.isArray(x.only) || x.only.includes(String(block));
-export const endsFor = (x, block) => (x.ends || []).filter((e) => onlyFor({ only: x.endOnly?.[e] }, block));
+/* 머리 endNot = { '끝 칸 id': ['블럭'] } (지디 261227 · 눈 43·67) — 그 블럭에서만 그 머리 끝 칸 뺌 · 줄 endNot(배열 · 끝 칸 하나 줄)과 같은 뜻 */
+const headNot = (x, e, block) => block != null && x.endNot && !Array.isArray(x.endNot) && (x.endNot[e] || []).includes(String(block));
+export const endsFor = (x, block) => (x.ends || []).filter((e) => onlyFor({ only: x.endOnly?.[e] }, block) && !headNot(x, e, block));
 const onlyAttr = (x) => (Array.isArray(x.only) ? ` data-only="${esc(x.only.join(' '))}"` : '');
 /* endNot(지디 261227 · 📌): 끝 칸 하나 줄(end:'…')에 endNot:['39',…] = 그 블럭에서만 그 끝 칸 안 그림 · 뺄 블럭만 적음 */
 /* not(지디 261227 · 줄): not:['31',…] = 그 블럭에서만 그 줄 안 그림 · 뺄 블럭만 적음 · only 와 한 줄에 같이 0 · 근거 = CTGTB4 에 그 블럭 그 줄 없음 */
 export const notFor = (x, block) => block != null && Array.isArray(x.not) && x.not.includes(String(block));
 export const endNotFor = (x, block) => block != null && typeof x.end === 'string' && Array.isArray(x.endNot) && x.endNot.includes(String(block));
-export function sectionLook(app, rows, block) { A = A || app; return rows.filter((x) => onlyFor(x, block) && !notFor(x, block)).map((x) => (x.endOnly ? { ...x, ends: endsFor(x, block) } : x)).map((x) => (endNotFor(x, block) ? { ...x, end: '' } : x)).map((x, i) => x.mod ? modRef(x, i) : splitShort(normRow(x)).map((r, j) => `<div class="lrow${x.kind === 'sec' ? ' issec' : ''}"${x.rid ? ` data-rid="${esc(x.rid)}${j ? '-' + j : ''}"` : ''}${onlyAttr(x)}><div class="look">${rowRender(r, 's' + i + (j ? '-' + j : '')).lk}</div></div>`).join('')).join(''); }
+export function sectionLook(app, rows, block) { A = A || app; return rows.filter((x) => onlyFor(x, block) && !notFor(x, block)).map((x) => (x.endOnly || (x.endNot && !Array.isArray(x.endNot)) ? { ...x, ends: endsFor(x, block) } : x)).map((x) => (endNotFor(x, block) ? { ...x, end: '' } : x)).map((x, i) => x.mod ? modRef(x, i) : splitShort(normRow(x)).map((r, j) => `<div class="lrow${x.kind === 'sec' ? ' issec' : ''}"${x.rid ? ` data-rid="${esc(x.rid)}${j ? '-' + j : ''}"` : ''}${onlyAttr(x)}><div class="look">${rowRender(r, 's' + i + (j ? '-' + j : '')).lk}</div></div>`).join('')).join(''); }
 export function drawAsm(app, root, fail) {
   A = app; ROOT = root;
   const miss = ['colorFieldHTML', 'layoutSlotNumberHTML', 'sliderRowHTML', 'checkHTML', 'imgPickRowHTML', 'foldToggleHTML', 'overlayToggleBtnHTML', 'checkerToneEndSlotHTML', 'layoutSizeRowHTML', 'rotRowHTML', 'floatAlignRowHTML', 'layoutAlignHTML', 'alignBtn', 'edgeSelectHTML', 'scopeChipsHTML', 'animGifBtnHTML', 'disclosureChevronHtml', 'MINUS_ICON_SVG'].filter((f) => A[f] == null);   // 없음 = 정의 안 됨(함수·상수 둘 다) — 옛 «typeof !== function» 은 상수 MINUS_ICON_SVG 를 «없음»으로 잘못 띄웠다(261221 부터 · 261222 고침)
