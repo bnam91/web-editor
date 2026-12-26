@@ -143,7 +143,7 @@ export default {
       sec: {
         content: { 'icb-upload-btn:0-0': ['icb-upload-btn', 'icb-replace-btn'], 'icb-upload-btn:end': 'icb-remove-btn', 'icb-pos-btn:0-0': 'icb-pos-btn', 'icb-clip-toggle:0-0': 'icb-clip-toggle', 'icb-kid-add-kind:0-0': 'icb-kid-add-kind' },
         position: { ...pos('icb'), ...ALIGN6 },
-        fill: { 'color:0-0': 'icb-bg-hex', 'color:end': 'icb-fill-eye' },
+        fill: { 'color:0-0': ['icb-bg-hex', 'icb-fill-add'], 'color:end': 'icb-fill-eye' },   /* 채움 없음 = 몸 ＋(14~19 꼴 · 지디 261227 ⓔ2 · 앱 한 줄 탑-b) */
         stroke: { 'stroke-sides': '.ui-stroke' },
         size: { 'dimensions:0-0': 'icb-size-number' },
         layout: { 'indiv-pad': PAD_NA + ':not(:has([disabled], [aria-disabled="true"]))' },   /* 지디 261227 ③ — 좌우 패딩 = 가로 배치(cols)일 때 일함 → 다리 · 세로 배치(막힘 xWhy)면 아래 drop 으로 안 그림(꺼진 칸 0 · prop-icon-circle.js:44·61) */
