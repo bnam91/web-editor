@@ -99,7 +99,7 @@ export default {
       },
       exc: {
         layout: { skip: ['dimensions', 'exclude-padding', 'clip-content'] },
-        typography: { skipWhy: { 'weight-size:0-0': '스텝 그리개는 제목 크기 하나만 읽음(step-block.js:75 titleSize · 굵기 기능 없음)' }, skip: TYPO_SIZE_ONLY },
+        typography: { skipWhy: { 'weight-size:0-0': '스텝 굵기 기능 없음 — 그리개는 크기 셋만 읽고(step-block.js:74-76 numSize·titleSize·descSize) 굵기는 600·700 박힘(:109 · :223-224 font-weight)' }, skip: TYPO_SIZE_ONLY },
         fill: { skip: FILL_NONE },
         effects: { skip: ['*'] },
       } },
