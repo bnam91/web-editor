@@ -151,7 +151,7 @@ export default {
         kind: { 'bn2-variant:0-0': 'bn2-variant' },
         content: { 'bn2-line-chips:0-0': 'bn2-line-chips', 'bn2-line-head': BN2_ROWS, 'bn2-line-add:0-0': 'bn2-line-add', 'bn2-img-upload:0-0': 'bn2-img-upload', 'bn2-img-upload:end': 'bn2-img-clear', 'bn2-fit-group:0-0': 'bn2-fit-group' },
         'special:Banner': { 'bn2-swap:0-0': 'bn2-swap' },
-        'special:Typography': { 'bn2-line-name-tag': '.prop-section[data-sec="typography"] :is(.prop-sec-body, .prop-std-rest) > .prop-field-label:has(+ .prop-field-label)' },   /* 상태 D 덧 머리 · 줄 이름표 «<역할> #n»(id 없음 · keepRest 로 rest 에 남긴 것) */
+        'special:Typography': { 'bn2-line-name-tag': '.prop-section[data-sec="typography"] .prop-std-rest > .prop-field-label:not([id])' },   /* 상태 D 덧 머리 · 줄 이름표 «<역할> #n»(id 없음) — keepRest 로 rest 에 남은 뒤엔 옆 이름표가 표준 줄로 떠나 :has(+ …) 가 안 걸림(fixB 검증 8a01ccbed) */
         position: { 'position:0-0': 'bn2-tx', 'position:0-1': 'bn2-ty' },
         typography: { 'font:0-0': BN2('font-picker'), 'weight-size:0-0': BN2('font-weight'), 'weight-size:0-1': BN2('size-number'), 'line-height:0-1': BN2('ls-number'), 'text-alignment:0-0': 'bn2-align-group' },
         fill: { 'color:0-0': 'bn2-bg-color' },
