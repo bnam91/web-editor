@@ -156,7 +156,7 @@ const MODAL_SEC = {
   fill: { 'color:0-0': 'mdl-bg-color', 'color:end': 'mdl-fill-eye', 'color-text:0-0': 'mdl-typo-color-hex', 'cvar:0-0': 'mdl-typo-color-chips', 'part-color:0-0': 'mdl-ic-color', 'bg-img:0-0': ['mdl-bg-img-btn', 'mdl-bg-img-input'], 'bg-img:end': 'mdl-bg-img-clear' },
   stroke: { 'stroke-sides': 'mdl-stroke-body' },
   appearance: { corners: '.ui-appearance' },
-  effects: { 'effects/shadow-preset': 'mdl-drop-group', 'mdl-deco-tail:0-0': 'mdl-deco-tail-group', 'mdl-deco-tape:0-0': 'mdl-deco-tape-group' },   /* U403 blk — Decoration 효과 줄 = 카탈로그 mol-hint(556f0cc · 열쇠 0) · 꼬리·테이프 단추 묶음 = 제 줄 */
+  effects: { 'shadow-preset': 'mdl-drop-group', 'mdl-deco-tail:0-0': 'mdl-deco-tail-group', 'mdl-deco-tape:0-0': 'mdl-deco-tape-group' },   /* U403 blk — Decoration 효과 줄 = 카탈로그 mol-hint(556f0cc · 열쇠 0) · 꼬리·테이프 단추 묶음 = 제 줄 */
   template: TPL_SEC,
 };
 const MODAL_EXC = (grid) => ({
@@ -246,7 +246,7 @@ export default {
         fill: { 'color:0-0': ['zm-fill-color', 'zm-fillstd-add'], 'color:end': 'zm-fillstd-eye', 'color-text:0-0': 'zm-txc-color' },   /* U403 blk — 눈 = prop-zoom.js:363 · 글자 색 = Fill color-text(prop-zoom.js:186-189 · 앱도 Fill 절) */
         appearance: { corners: '.ui-appearance' },   /* U403 blk — Opacity 만인 줄 통째(prop-zoom.js:145) */
         stroke: { 'stroke-sides': 'zm-bd-fields' },
-        effects: { 'effects/shadow-preset': 'zm-drop-group' },
+        effects: { 'shadow-preset': 'zm-drop-group' },
         template: TPL_SEC,
       },
       exc: {
