@@ -56,9 +56,8 @@ export default {
     "typography": {
      /* drop = 늘 막힌 글 정렬 줄 — 여러 고름 일괄 글 정렬 기능 없음(prop-text-template.js typoAlignOffRowHTML) */
      "drop": ["[data-typo-align]"],
-     "dim": {
-      "weight-size:0-0": "여러 개를 고르면 이 칸을 한 번에 바꿀 수 없어요"
-     }
+     /* 흐림 0(R6 · 지디 261227) — 굵기 칸 = 여러 고름 일괄 없음 → 빈 칸(skip 칸) */
+     "skip": ["weight-size:0-0"]
     }
    }
   }

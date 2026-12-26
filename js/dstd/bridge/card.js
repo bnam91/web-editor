@@ -71,8 +71,8 @@ export default {
         kind: { 'crt-mode:0-0': 'crt-mode', 'crt-grid-picker': ['crt-grid-picker', 'crt-grid-picker-label'], 'crt-preset:0-0': 'crt-preset' },
         content: { 'crt-samples:0-0': 'crt-samples', 'crt-count-number:0-0': 'crt-count-number' },
         'special:Callouts': { 'crt-callouts:0-0': 'crt-callouts', 'crt-titlesize-number:0-0': 'crt-titlesize-number', 'crt-descsize-number:0-0': 'crt-descsize-number', 'crt-title-color:0-0': 'crt-title-color', 'crt-desc-color:0-0': 'crt-desc-color', 'crt-line-color:0-0': 'crt-line-color' },
-        layout: { 'gap:0-0': 'crt-gapx-number', 'gap:0-1': 'crt-gapy-number', 'exclude-padding:0-0': 'crt-fullbleed' },
-        effects: { 'effects/shadow-preset': 'crt-fx-sh', 'crt-fx-tf:0-1': '[id="crt-fx-tf"] .ui-fx-row-label', 'crt-fx-rot:0-0': 'crt-fx-rot-number', 'crt-fx-tilt:0-0': 'crt-fx-tilt-number' },
+        layout: { 'gap:0-0': 'crt-gapx-number', 'gap:0-1': 'crt-gapy-number', 'exclude-padding:0-0': 'crt-fullbleed', 'crt-sheeth-number:0-0': 'crt-sheeth-number', 'crt-overlap:0-0': 'crt-overlap' },
+        effects: { 'effects/shadow-preset': 'crt-fx-sh', 'crt-fx-target:0-0': 'crt-fx-target', 'crt-fx-rot:0-0': 'crt-fx-rot-number', 'crt-fx-tilt:0-0': 'crt-fx-tilt-number' },
         template: TPL,
       },
       exc: {
@@ -94,7 +94,7 @@ export default {
         'special:Badge': { 'stb-start-number:0-0': 'stb-start-number', 'stb-badge-fmt-select:0-0': 'stb-badge-fmt-select' },
         typography: { 'weight-size:0-1': 'stb-title-size-number' },
         fill: { 'color:0-0': 'stb-card-bg-row', 'part-color:0-0': 'stb-num-bg-hex' },
-        layout: { 'gap-1:0-0': 'stb-gap-number', 'indiv-pad': 'stb-padl-number' },
+        layout: { 'gap-1:0-0': 'stb-gap-number', 'indiv-pad': 'stb-padl-number', 'stb-num-size-number:0-0': 'stb-num-size-number', 'stb-badge-gap-number:0-0': 'stb-badge-gap-number', 'stb-connector:0-0': 'stb-connector', 'stb-connector-style-select:0-0': 'stb-connector-style-select' },
         selection: { 'accent:0-0': 'stb-num-color-field', 'text-color:0-0': 'stb-title-color-field', 'secondary:0-0': 'stb-desc-color-field' },
       },
       exc: {
@@ -110,7 +110,7 @@ export default {
         'special:Featured': { 'cmp-cell-section': 'cmp-cell-section', 'cmp-cell-cap:0-0': 'cmp-cell-cap', 'cmp-feat-group': 'cmp-feat-group', 'cmp-scale-num:0-0': 'cmp-scale-num' },
         'special:Column Colors': { 'cmp-c0': CMP_COLORS }, 'special:Fill': { 'cmp-imgbg-color:0-0': ['cmp-imgbg-color-hex', 'cmp-imgbg-color-clear'] },   /* ✕ = 옆 형제 덩이(.prop-color-row--aux · prop-comparison.js:190)라 첫 맞음만 옮기면 남음 → 차례로 둘(탑-b 261227) */   /* 상태 D 덧 머리(그림 배경 색 줄째 · moveComp 걷음) */
         typography: { 'weight-size:0-0': 'cmpc-font-weight', 'weight-size:0-1': 'cmp-tfont-size-number', font: 'cmpc-font-trigger', 'text-style': 'cmpc-bold-btn', 'line-height:0-0': 'cmpc-lh-number', 'line-height:0-1': 'cmpc-ls-number', 'text-alignment:0-0': ['cmpc-halign', 'cmpc-valign'] },
-        fill: { 'color-text:0-0': 'cmpc-text-hex', 'color-bg:0-0': 'cmpc-bg-hex' }, layout: { 'gap-1:0-0': 'cmp-rowgap-num', 'indiv-pad': 'cmp-padx-num' } },
+        fill: { 'color-text:0-0': 'cmpc-text-hex', 'color-bg:0-0': 'cmpc-bg-hex' }, layout: { 'gap-1:0-0': 'cmp-rowgap-num', 'indiv-pad': 'cmp-padx-num', 'cmp-ovl-num:0-0': 'cmp-ovl-num', 'cmp-rowh-num:0-0': 'cmp-rowh-num' } },
       exc: {
         layout: { skip: ['dimensions', 'exclude-padding', 'clip-content'] },
         
@@ -120,7 +120,7 @@ export default {
     { sel: '.chat-block', p: 'chb', block: '36', compDoc: 'section-component-36@main',
       sec: { template: TPL,
         content: { 'chb-show-profile:0-0': 'chb-show-profile', 'chb-prop-item': 'chb-msg-list', 'chb-add-msg:0-0': 'chb-add-msg', 'chb-show-name:0-0': 'chb-show-name' },
-        layout: { 'exclude-padding:0-0': 'chb-fullbleed-toggle', 'gap-1:0-0': 'chb-gap', 'indiv-pad': 'chb-padding-val', 'chb-bubble-padding-val:0-0': 'chb-bubble-padding-val' },
+        layout: { 'exclude-padding:0-0': 'chb-fullbleed-toggle', 'gap-1:0-0': 'chb-gap', 'indiv-pad': 'chb-padding-val', 'chb-bubble-padding-val:0-0': 'chb-bubble-padding-val', 'chb-bubble-maxw-val:0-0': 'chb-bubble-maxw-val', 'chb-tail-val:0-0': 'chb-tail-val', 'chb-profile-size-num:0-0': 'chb-profile-size-num', 'chb-profile-gap-num:0-0': 'chb-profile-gap-num', 'chb-profile-y-num:0-0': 'chb-profile-y-num' },
         selection: { 'text-color:0-0': 'chb-color-left-field', 'secondary:0-0': 'chb-color-right-field' },
         typography: { 'weight-size:0-1': 'chb-typo-size-number' },
         fill: { 'color:0-0': 'chb-fill-box', 'part-color:0-0': 'chb-bg-right-hex' },
@@ -143,7 +143,7 @@ export default {
         'special:Icon': { 'cvb-icon-color-pick:0-0': 'cvb-icon-color-pick', 'cvb-iconbg-pick:0-0': 'cvb-iconbg-pick' },
         'special:Card': { 'cvb-title-color-pick:0-0': 'cvb-title-color-pick', 'cvb-desc-color-pick:0-0': 'cvb-desc-color-pick', 'cvbsel-size:0-0': 'cvbsel-size', 'cvbsel-bg': 'cvbsel-bg-pick', 'cvbsel-fit': 'cvbsel-fit', 'cvbsel-img-add:0-0': 'cvbsel-img-add', 'cvbsel-img-del:0-0': 'cvbsel-img-del' },
         'special:Label': { 'cvb-text-bg-swatch:0-0': 'cvb-text-bg-raw', 'cvb-text-bg-top-swatch': 'cvb-text-bg-top-swatch' },
-        layout: { 'dimensions:0-0': 'cvb-w', 'dimensions:0-1': 'cvb-h', 'exclude-padding:0-0': 'cvb-fullbleed-toggle', 'gap-1:0-0': 'cvb-gap-number', 'indiv-pad': 'cvb-padx-number', 'grid-picker:0-0': '[data-grid-picker="cvb-grid"]', 'cvb-img-ratio:0-0': 'cvb-img-ratio', 'cvb-img-ratio:end': 'cvb-img-ratio-reset', 'cvb-label-mode:0-0': 'cvb-label-mode-group', 'cvb-label-pos:0-0': 'cvb-label-pos-group' },
+        layout: { 'dimensions:0-0': 'cvb-w', 'dimensions:0-1': 'cvb-h', 'exclude-padding:0-0': 'cvb-fullbleed-toggle', 'gap-1:0-0': 'cvb-gap-number', 'indiv-pad': 'cvb-padx-number', 'cvb-imgbg-toggle:0-0': 'cvb-imgbg-toggle', 'cvb-tvoffset-number:0-0': 'cvb-tvoffset-number', 'grid-picker:0-0': '[data-grid-picker="cvb-grid"]', 'cvb-img-ratio:0-0': 'cvb-img-ratio', 'cvb-img-ratio:end': 'cvb-img-ratio-reset', 'cvb-label-mode:0-0': 'cvb-label-mode-group', 'cvb-label-pos:0-0': 'cvb-label-pos-group' },
         typography: { 'font:0-0': 'cvb-title-font-picker', 'weight-size:0-0': 'cvb-title-font-weight', 'weight-size:0-1': 'cvb-title-number', 'text-alignment:0-0': 'cvb-align-group' },
         /* 그라데이션 강도·시작 = 앱 줄이 보일 때만(display:flex) 잡음 — 단색·Even 에선 일 안 하는 칸이라 빈 칸 */
         fill: { 'color:0-0': 'cvb-text-area-controls',
