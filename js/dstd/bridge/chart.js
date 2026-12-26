@@ -43,8 +43,8 @@ const gridComp = {
     'grd-img-pick-btn:0-0': '{p}-img-pick-btn', 'grd-img-width-pct:0-0': '{p}-img-width-pct', 'grd-img-height:0-0': '{p}-img-height', 'grd-img-radius:0-0': '{p}-img-radius',
     'grd-halign-group:0-0': '{p}-halign-group',
   },
-  'special:Layout': { 'grd-child-gap-number:0-0': '{p}-child-gap-number' },   /* 상태 D 덧 머리(moveComp 걷음 · 지디 261226 ④⑤) */
-  'special:Appearance': { 'grd-img-clip-toggle:0-0': '{p}-img-clip-toggle' },
+  'special:Layout': { 'grd-child-gap-number': '{p}-child-gap-number' },   /* 상태 D 덧 머리(moveComp 걷음 · 지디 261226 ④⑤) · 줄 통째 = 앱 라벨 덩이째(칸 열쇠면 Design rest 에 빈 라벨 남음) */
+  'special:Appearance': { 'grd-img-clip-toggle': '{p}-img-clip-toggle' },
   'special:Grid': {
     'grd-col-ratio:0-0': '{p}-col-ratio', 'grd-col-ratio:end': '{p}-col-ratio-reset', 'grd-flatten-cols:0-0': '{p}-flatten-cols', 'grd-rowh-toggle:0-0': '{p}-rowh-body', 'grd-rowh-toggle:end': '{p}-rowh-toggle', 'grd-kid-add-kind': '{p}-kid-add-kind',
     'grd-outline-on:end': '.prop-chain-btn:has(> #{p}-outline-on)', 'grd-outline-group:0-0': '{p}-outline-group', 'grd-outline-stroke': '{p}-outline-stroke-width',
@@ -151,8 +151,8 @@ export default {
         kind: { 'grb-type-v:0-0': '.prop-type-group:has(#grb-type-v)' },
         content: { 'grb-show-vlabel:0-0': '{p}-show-vlabel', 'grb-series-a:0-0': '{p}-series-a', 'grb-data-item': '{p}-data-list', 'grb-add-item:0-0': '{p}-add-item', 'grb-pct-size-number:0-0': '{p}-pct-size-number',
           'grb-show-axis:0-0': '{p}-show-axis', 'grb-show-xlabel:0-0': '{p}-show-xlabel', 'grb-series-b:0-0': '{p}-series-b', 'grb-show-grid:0-0': '{p}-show-grid', 'grb-show-line:0-0': '{p}-show-line' },
-        'special:Fill': { 'grb-track-hex:0-0': '{p}-track-hex' },   /* 상태 D(R6 판 보류 · 자리 바꿈 0) */
-        'special:Shape': { 'grb-shape-select:0-0': '{p}-shape-select', 'grb-fillmax-number:0-0': '{p}-fillmax-number' },
+        'special:Fill': { 'grb-track-hex': '{p}-track-hex' },   /* 상태 D(R6 판 보류 · 자리 바꿈 0) · 줄 통째 = 앱 «트랙 색» 줄째 */
+        'special:Shape': { 'grb-shape-select:0-0': '{p}-shape-select', 'grb-shape-file-btn:0-0': ['{p}-shape-file-btn', '{p}-shape-file-input'], 'grb-fillmax-number:0-0': '{p}-fillmax-number' },
         'special:Line': { 'grb-point-number:0-0': '{p}-point-number', 'grb-pointstyle-select:0-0': '{p}-pointstyle-select', 'grb-smooth-toggle:0-0': '{p}-smooth-toggle' },
         'special:Pie': { 'grb-pie-donut-toggle:0-0': '{p}-pie-donut-toggle', 'grb-pie-hole-number:0-0': '{p}-pie-hole-number', 'grb-pie-rank-toggle:0-0': '{p}-pie-rank-toggle', 'grb-pie-name-toggle:0-0': '{p}-pie-name-toggle', 'grb-pie-legend-toggle:0-0': '{p}-pie-legend-toggle',
           'grb-pie-gap-number:0-0': '{p}-pie-gap-number', 'grb-pie-start-number:0-0': '{p}-pie-start-number', 'grb-pie-leggap-number:0-0': '{p}-pie-leggap-number', 'grb-pie-rank-fs': '{p}-pie-rank-typo-row', 'grb-pie-name-fs': '{p}-pie-name-typo-row' },

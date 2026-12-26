@@ -2519,7 +2519,7 @@ export default {
  },
  "section-component-32@main": {
   "id": "section-component-32@main",
-  "saved": "2026-12-26T04:57:54.089Z",
+  "saved": "2026-12-26T07:06:39.712Z",
   "rows": [
    {
     "kind": "sec",
@@ -2578,23 +2578,6 @@ export default {
     "note": "#grb-data-item · js/props/prop-graph.js:249 · 8910 32#3 itemGroup · N"
    },
    {
-    "mol": "mol-color",
-    "label": "short",
-    "lab": "Data color 0",
-    "val": {
-     "0-0": "000000 100"
-    },
-    "rid": "grb-data-color-0-color",
-    "note": "#grb-data-color-0-{color · js/props/prop-graph.js:? · 8910 32#4 colorRow · A"
-   },
-   {
-    "mod": "mod-item-group",
-    "label": "none",
-    "state": 3,
-    "rid": "grb-seg-add",
-    "note": "#grb-seg-add · js/props/prop-graph.js:255 · 8910 32#5 itemGroup · N"
-   },
-   {
     "mol": "mol-btn",
     "label": "none",
     "val": {
@@ -2613,20 +2596,6 @@ export default {
     },
     "rid": "grb-pct-size-number",
     "note": "#grb-pct-size-number · js/props/prop-graph.js:911 · 8910 32#7 slotNumber · A · 그 판 앱 자리 content(끝) · 라벨 앱 화면 글 «Number»(지디 261225 ①)"
-   },
-   {
-    "mol": "mol-text",
-    "label": "top",
-    "lab": "Data",
-    "rid": "grb-data-label-input",
-    "note": "#grb-data-label-input · js/props/prop-graph.js:250 · 8910 32#32 textField · A"
-   },
-   {
-    "mod": "mod-item-group",
-    "label": "none",
-    "state": 3,
-    "rid": "grb-seg-add-2",
-    "note": "#grb-seg-add · js/props/prop-graph.js:255 · 8910 32#33 itemGroup · N"
    },
    {
     "mol": "mol-check",
@@ -2652,46 +2621,6 @@ export default {
     "lab": "@lbl-series-b",
     "rid": "grb-series-b",
     "note": "#grb-series-b · js/props/prop-graph.js:511 · 8910 32#59 textField · A"
-   },
-   {
-    "mol": "mol-color",
-    "label": "short",
-    "lab": "Data color 1",
-    "val": {
-     "0-0": "000000 100"
-    },
-    "rid": "grb-data-color-1-color",
-    "note": "#grb-data-color-1-{color · js/props/prop-graph.js:? · 8910 32#60 colorRow · A"
-   },
-   {
-    "mol": "mol-color",
-    "label": "short",
-    "lab": "Data color 2",
-    "val": {
-     "0-0": "000000 100"
-    },
-    "rid": "grb-data-color-2-color",
-    "note": "#grb-data-color-2-{color · js/props/prop-graph.js:? · 8910 32#61 colorRow · A"
-   },
-   {
-    "mol": "mol-color",
-    "label": "short",
-    "lab": "Data color 3",
-    "val": {
-     "0-0": "000000 100"
-    },
-    "rid": "grb-data-color-3-color",
-    "note": "#grb-data-color-3-{color · js/props/prop-graph.js:? · 8910 32#62 colorRow · A"
-   },
-   {
-    "mol": "mol-color",
-    "label": "short",
-    "lab": "Data color 4",
-    "val": {
-     "0-0": "000000 100"
-    },
-    "rid": "grb-data-color-4-color",
-    "note": "#grb-data-color-4-{color · js/props/prop-graph.js:? · 8910 32#63 colorRow · A"
    },
    {
     "mol": "mol-check",
@@ -2765,6 +2694,16 @@ export default {
     "lab": "@lbl-shape",
     "rid": "grb-shape-select",
     "note": "#grb-shape-select · js/props/prop-graph.js:275 · 8910 32#9 dropdown · A"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "short",
+    "lab": "File",
+    "val": {
+     "0-0": "SVG 불러오기"
+    },
+    "rid": "grb-shape-file-btn",
+    "note": "#grb-shape-file-btn(+ 숨은 #grb-shape-file-input) · js/props/prop-graph.js:279~282 · special:Shape · tblgraph-catfix 35행 · fixB ⓘ32 · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤)"
    },
    {
     "mol": "mol-num",
@@ -2915,13 +2854,6 @@ export default {
     "note": "#grb-pie-rank-fs · js/props/prop-graph.js:~313 · 8910 32#50 slotNumber · A"
    },
    {
-    "mol": "mol-select",
-    "label": "short",
-    "lab": "Pie rank fw",
-    "rid": "grb-pie-rank-fw",
-    "note": "#grb-pie-rank-fw · js/props/prop-graph.js:~313 · 8910 32#51 dropdown · A"
-   },
-   {
     "mol": "mol-num",
     "label": "top",
     "lab": "Pie name fs",
@@ -2930,13 +2862,6 @@ export default {
     },
     "rid": "grb-pie-name-fs",
     "note": "#grb-pie-name-fs · js/props/prop-graph.js:~299 · 8910 32#52 slotNumber · A"
-   },
-   {
-    "mol": "mol-select",
-    "label": "short",
-    "lab": "Pie name fw",
-    "rid": "grb-pie-name-fw",
-    "note": "#grb-pie-name-fw · js/props/prop-graph.js:~299 · 8910 32#53 dropdown · A"
    },
    {
     "kind": "sec",
@@ -3091,7 +3016,69 @@ export default {
     "note": "#grb-track-hex · js/props/prop-graph.js · 다리 chart.js fill.comp · 8910 32#27 tab=«그 절 탭»(Component 표 534 밖) · R6 판 보류 그대로 · 자리 바꿈 0 · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤)"
    }
   ],
-  "ids": "Component 절 · 블럭 32 · chart · js/props/prop-graph.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · grb-type-v · sec-content · grb-show-vlabel · grb-series-a · grb-data-item · grb-data-color-0-color · grb-seg-add · grb-add-item · grb-pct-size-number · grb-data-label-input · grb-seg-add-2 · grb-show-axis · grb-show-xlabel · grb-series-b · grb-data-color-1-color · grb-data-color-2-color · grb-data-color-3-color · grb-data-color-4-color · grb-show-grid · grb-show-line · sec-graph · grb-vlabel-color · grb-xlabel-color · sec-shape · grb-shape-select · grb-fillmax-number · sec-line · grb-point-number · grb-pointstyle-select · grb-smooth-toggle · sec-pie · grb-pie-donut-toggle · grb-pie-hole-number · grb-pie-rank-toggle · grb-pie-name-toggle · grb-pie-legend-toggle · grb-pie-gap-number · grb-pie-start-number · grb-pie-leggap-number · grb-pie-rank-fs · grb-pie-rank-fw · grb-pie-name-fs · grb-pie-name-fw · sec-slice · grb-pie-slice-section · grb-pie-grow-number · grb-pie-pull-number · grb-pie-tag-select · sec-radial · grb-radial-shape · grb-radial-marker · grb-radial-img · grb-radial-line · grb-radial-center · grb-radial-radius-number · grb-radial-start-number · grb-radial-msize-number · sec-d-special-fill · grb-track-hex"
+  "ids": "Component 절 · 블럭 32 · chart · js/props/prop-graph.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · grb-type-v · sec-content · grb-show-vlabel · grb-series-a · grb-data-item · grb-data-color-0-color · grb-seg-add · grb-add-item · grb-pct-size-number · grb-data-label-input · grb-seg-add-2 · grb-show-axis · grb-show-xlabel · grb-series-b · grb-data-color-1-color · grb-data-color-2-color · grb-data-color-3-color · grb-data-color-4-color · grb-show-grid · grb-show-line · sec-graph · grb-vlabel-color · grb-xlabel-color · sec-shape · grb-shape-select · grb-fillmax-number · sec-line · grb-point-number · grb-pointstyle-select · grb-smooth-toggle · sec-pie · grb-pie-donut-toggle · grb-pie-hole-number · grb-pie-rank-toggle · grb-pie-name-toggle · grb-pie-legend-toggle · grb-pie-gap-number · grb-pie-start-number · grb-pie-leggap-number · grb-pie-rank-fs · grb-pie-rank-fw · grb-pie-name-fs · grb-pie-name-fw · sec-slice · grb-pie-slice-section · grb-pie-grow-number · grb-pie-pull-number · grb-pie-tag-select · sec-radial · grb-radial-shape · grb-radial-marker · grb-radial-img · grb-radial-line · grb-radial-center · grb-radial-radius-number · grb-radial-start-number · grb-radial-msize-number · grb-shape-file-btn · sec-d-special-fill · grb-track-hex\n뺀 줄 = grb-data-color-0-color(덩이째(catfix 묶음 2 · 대성 261226): grb-data-list 항목 목록(grb-data-item 줄 통째) 안 칸(prop-graph.js:513~525 · :417~430 · tblgraph-catfix 30행 · fixB ⓘ32)) · grb-seg-add(덩이째(catfix 묶음 2 · 대성 261226): grb-data-list 항목 목록(grb-data-item 줄 통째) 안 칸(prop-graph.js:513~525 · :417~430 · tblgraph-catfix 30행 · fixB ⓘ32)) · grb-data-label-input(덩이째(catfix 묶음 2 · 대성 261226): grb-data-list 항목 목록(grb-data-item 줄 통째) 안 칸(prop-graph.js:513~525 · :417~430 · tblgraph-catfix 30행 · fixB ⓘ32)) · grb-seg-add-2(덩이째(catfix 묶음 2 · 대성 261226): grb-data-list 항목 목록(grb-data-item 줄 통째) 안 칸(prop-graph.js:513~525 · :417~430 · tblgraph-catfix 30행 · fixB ⓘ32)) · grb-data-color-1-color(덩이째(catfix 묶음 2 · 대성 261226): grb-data-list 항목 목록(grb-data-item 줄 통째) 안 칸(prop-graph.js:513~525 · :417~430 · tblgraph-catfix 30행 · fixB ⓘ32)) · grb-data-color-2-color(덩이째(catfix 묶음 2 · 대성 261226): grb-data-list 항목 목록(grb-data-item 줄 통째) 안 칸(prop-graph.js:513~525 · :417~430 · tblgraph-catfix 30행 · fixB ⓘ32)) · grb-data-color-3-color(덩이째(catfix 묶음 2 · 대성 261226): grb-data-list 항목 목록(grb-data-item 줄 통째) 안 칸(prop-graph.js:513~525 · :417~430 · tblgraph-catfix 30행 · fixB ⓘ32)) · grb-data-color-4-color(덩이째(catfix 묶음 2 · 대성 261226): grb-data-list 항목 목록(grb-data-item 줄 통째) 안 칸(prop-graph.js:513~525 · :417~430 · tblgraph-catfix 30행 · fixB ⓘ32)) · grb-pie-rank-fw(덩이째(catfix 묶음 2 · 대성 261226): 크기 줄 grb-pie-rank-typo-row 한 줄 안 굵기(prop-graph.js:376~391 · tblgraph-catfix 41행)) · grb-pie-name-fw(덩이째(catfix 묶음 2 · 대성 261226): 크기 줄 grb-pie-name-typo-row 한 줄 안 굵기)",
+  "dropped": [
+   {
+    "rid": "grb-data-color-0-color",
+    "id": "grb-data-color-0-{color",
+    "st": "A",
+    "why": "덩이째(catfix 묶음 2 · 대성 261226): grb-data-list 항목 목록(grb-data-item 줄 통째) 안 칸(prop-graph.js:513~525 · :417~430 · tblgraph-catfix 30행 · fixB ⓘ32)"
+   },
+   {
+    "rid": "grb-seg-add",
+    "id": "grb-seg-add",
+    "st": "N",
+    "why": "덩이째(catfix 묶음 2 · 대성 261226): grb-data-list 항목 목록(grb-data-item 줄 통째) 안 칸(prop-graph.js:513~525 · :417~430 · tblgraph-catfix 30행 · fixB ⓘ32)"
+   },
+   {
+    "rid": "grb-data-label-input",
+    "id": "grb-data-label-input",
+    "st": "A",
+    "why": "덩이째(catfix 묶음 2 · 대성 261226): grb-data-list 항목 목록(grb-data-item 줄 통째) 안 칸(prop-graph.js:513~525 · :417~430 · tblgraph-catfix 30행 · fixB ⓘ32)"
+   },
+   {
+    "rid": "grb-seg-add-2",
+    "id": "grb-seg-add",
+    "st": "N",
+    "why": "덩이째(catfix 묶음 2 · 대성 261226): grb-data-list 항목 목록(grb-data-item 줄 통째) 안 칸(prop-graph.js:513~525 · :417~430 · tblgraph-catfix 30행 · fixB ⓘ32)"
+   },
+   {
+    "rid": "grb-data-color-1-color",
+    "id": "grb-data-color-1-{color",
+    "st": "A",
+    "why": "덩이째(catfix 묶음 2 · 대성 261226): grb-data-list 항목 목록(grb-data-item 줄 통째) 안 칸(prop-graph.js:513~525 · :417~430 · tblgraph-catfix 30행 · fixB ⓘ32)"
+   },
+   {
+    "rid": "grb-data-color-2-color",
+    "id": "grb-data-color-2-{color",
+    "st": "A",
+    "why": "덩이째(catfix 묶음 2 · 대성 261226): grb-data-list 항목 목록(grb-data-item 줄 통째) 안 칸(prop-graph.js:513~525 · :417~430 · tblgraph-catfix 30행 · fixB ⓘ32)"
+   },
+   {
+    "rid": "grb-data-color-3-color",
+    "id": "grb-data-color-3-{color",
+    "st": "A",
+    "why": "덩이째(catfix 묶음 2 · 대성 261226): grb-data-list 항목 목록(grb-data-item 줄 통째) 안 칸(prop-graph.js:513~525 · :417~430 · tblgraph-catfix 30행 · fixB ⓘ32)"
+   },
+   {
+    "rid": "grb-data-color-4-color",
+    "id": "grb-data-color-4-{color",
+    "st": "A",
+    "why": "덩이째(catfix 묶음 2 · 대성 261226): grb-data-list 항목 목록(grb-data-item 줄 통째) 안 칸(prop-graph.js:513~525 · :417~430 · tblgraph-catfix 30행 · fixB ⓘ32)"
+   },
+   {
+    "rid": "grb-pie-rank-fw",
+    "id": "grb-pie-rank-fw",
+    "st": "A",
+    "why": "덩이째(catfix 묶음 2 · 대성 261226): 크기 줄 grb-pie-rank-typo-row 한 줄 안 굵기(prop-graph.js:376~391 · tblgraph-catfix 41행)"
+   },
+   {
+    "rid": "grb-pie-name-fw",
+    "id": "grb-pie-name-fw",
+    "st": "A",
+    "why": "덩이째(catfix 묶음 2 · 대성 261226): 크기 줄 grb-pie-name-typo-row 한 줄 안 굵기"
+   }
+  ]
  },
  "section-component-33@main": {
   "id": "section-component-33@main",
