@@ -110,6 +110,9 @@ const FRAME_EXC = (has, gap = true, gapDims = FRAME_GAP_DIMS) => ({
 /* 새 그리드 칸(ngc) = 칸 하나는 템플릿이 안 됨(prop-frame.js _CELL_TPL_WHY) → 칸 안 옮김(skip · 옛 몸 그대로) */
 const NGC_TPL = { skip: ['*'], notes: [OMIT('template 다섯 칸(ngc)', '칸 하나는 템플릿이 안 됨(prop-frame.js:524 _CELL_TPL_WHY · :752 여닫이 막힘 = 폼 안 열림) — 다리 skip · 카탈로그 template 줄 not ngc(U403 blk) · 깃발 켬이면 앱이 칸 판 template 절을 안 그림(prop-frame.js:646 _forCell)')] };
 const FRAME_HAS = ['position', 'layout', 'fill', 'stroke', 'appearance', 'effects', 'template'];
+/* U403 B34 A5(지디 261227) — 절 통째 없음 까닭 '*'(탑 e5 자 · skip 은 skipBut 그대로 · 앱 손 0) */
+const GIF_NONE_39 = { skip: ['*'], skipWhy: { '*': '버즈 프레임엔 GIF 입구가 없어요 — GIF 절은 그리드 호스트(data-layout=grid)만(prop-frame.js:411 _gm · :725 sec(gif, _gm ? … : \'\'))' } };
+const EXPORT_NONE_NG = { skip: ['*'], skipWhy: { '*': '프레임 패널엔 내보내기 절이 없어요 — Export 는 섹션(70·71·74 · prop-section.js)만 · prop-frame.js 에 sec(export) 0' } };
 /* 새 그리드 프레임(28 · data-layout=grid) = 열·행 간격 다리 */
 /* U403 blk (지디 ⓒⓓ · next#5·6·12) — ng 만: 그리드 피커 = 공용 부품 덩이(prop-frame.js:449 gridPickerHeadHTML · _grid-picker.js:26) · 간격 = [숫자, 슬라이더](prop-frame.js:450-451 sliderRowHTML) · GIF = 그리드 호스트 입구(prop-frame.js:725 · 배선 :1034) */
 const FRAME_GRID_SEC = { ...FRAME_SEC, layout: { ...FRAME_SEC.layout, 'grid-picker:0-0': '[data-grid-picker="ss-grid"]', 'gap:0-0': ['ss-grid-colgap', 'ss-grid-colgap-slider'], 'gap:0-1': ['ss-grid-rowgap', 'ss-grid-rowgap-slider'] }, gif: { 'create-gif:0-0': 'open-anim-btn' } };
@@ -153,7 +156,7 @@ const MODAL_SEC = {
   fill: { 'color:0-0': 'mdl-bg-color', 'color:end': 'mdl-fill-eye', 'color-text:0-0': 'mdl-typo-color-hex', 'cvar:0-0': 'mdl-typo-color-chips', 'part-color:0-0': 'mdl-ic-color', 'bg-img:0-0': ['mdl-bg-img-btn', 'mdl-bg-img-input'], 'bg-img:end': 'mdl-bg-img-clear' },
   stroke: { 'stroke-sides': 'mdl-stroke-body' },
   appearance: { corners: '.ui-appearance' },
-  effects: { 'effects/shadow-preset': 'mdl-drop-group', 'mdl-deco-tail:0-0': 'mdl-deco-tail-group', 'mdl-deco-tape:0-0': 'mdl-deco-tape-group' },   /* U403 blk — Decoration 효과 줄 = 카탈로그 mol-hint(556f0cc · 열쇠 0) · 꼬리·테이프 단추 묶음 = 제 줄 */
+  effects: { 'shadow-preset': 'mdl-drop-group', 'mdl-deco-tail:0-0': 'mdl-deco-tail-group', 'mdl-deco-tape:0-0': 'mdl-deco-tape-group' },   /* U403 blk — Decoration 효과 줄 = 카탈로그 mol-hint(556f0cc · 열쇠 0) · 꼬리·테이프 단추 묶음 = 제 줄 */
   template: TPL_SEC,
 };
 const MODAL_EXC = (grid) => ({
@@ -243,7 +246,7 @@ export default {
         fill: { 'color:0-0': ['zm-fill-color', 'zm-fillstd-add'], 'color:end': 'zm-fillstd-eye', 'color-text:0-0': 'zm-txc-color' },   /* U403 blk — 눈 = prop-zoom.js:363 · 글자 색 = Fill color-text(prop-zoom.js:186-189 · 앱도 Fill 절) */
         appearance: { corners: '.ui-appearance' },   /* U403 blk — Opacity 만인 줄 통째(prop-zoom.js:145) */
         stroke: { 'stroke-sides': 'zm-bd-fields' },
-        effects: { 'effects/shadow-preset': 'zm-drop-group' },
+        effects: { 'shadow-preset': 'zm-drop-group' },
         template: TPL_SEC,
       },
       exc: {
@@ -251,7 +254,7 @@ export default {
         layout: { notes: [OMIT('dimensions:0-1 · dimensions:end', '줌 높이·비율은 모양(zm-shape)이 정함 — 크기 한 칸만'), OMIT('indiv-pad:0-0 · gap:0-0 · gap:0-1 · exclude-padding:0-0 · clip-content:0-0', '줌 패널에 패딩·간격·패딩 제외·자르기 칸 없음')] },
         position: { notes: [OMIT('alignment:0-0 · alignment:end · position:0-0 · position:0-1', '줌은 늘 떠 있음 — 자리는 캔버스에서 끎(xy:false · IAL 없음)')] },
         typography: { skipWhy: { 'weight-size:0-0': '줌 글자는 크기·정렬만 받음(prop-zoom.js:147-182 · 굵기 기능 없음)' }, notes: [OMIT('font:0-0 · weight-size:0-0 · text-style:0-0 · line-height:0-0 · line-height:0-1', '줌 글자는 크기·정렬만 받음'), OMIT('Typography 머리 끝 더미(lorem)·번호(style-code)', '줌 Typography 는 prop-text 패널 아님(prop-zoom.js:147-182 · zm-tx-on) — 글 더미·번호 할 일 없음 (U403-D3-TYPOHEAD a5d00f27 261227) · 단추 0')] },
-        fill: { drop: ['zm-fillstd-remove'], notes: [FILL_RM_NOTE, OMIT('color-bg:0-0·end · color-text:end', '줌 바탕 = color 줄 · 글자 색엔 눈 없음(prop-zoom.js:186-189)'),  OMIT('cvar:0-0', '줌 칠엔 색 변수 칩 없음')] },
+        fill: { drop: ['zm-fillstd-remove'], stateWhy: { 'color:end': '칠 없음(체커 모양)이면 눈 없음 — 칠 ＋ 누르면 색 줄과 눈이 생김(prop-zoom.js:185 on: !isChecker · _fill-section.js 눈 = 칠 겹 안)' }, notes: [FILL_RM_NOTE, OMIT('color-bg:0-0·end · color-text:end', '줌 바탕 = color 줄 · 글자 색엔 눈 없음(prop-zoom.js:186-189)'),  OMIT('cvar:0-0', '줌 칠엔 색 변수 칩 없음')] },
         appearance: { notes: [OMIT('corners:0-0', '줌 Appearance 는 Opacity 만(모양은 Type 띠 zm-shape)')] },
         stroke: { skipReady: ['stroke-sides'], note: SIDES_NOTE },
         content: { keepOld: ['zm-img-drop'] },   /* 예외 = 드롭존 옛 몸 그대로(8910 68#2 exception) */
@@ -261,7 +264,7 @@ export default {
     },
     {
       sel: '.frame-block[data-buzz="1"]', p: 'ss', block: '39', compDoc: 'section-component-39@main',
-      sec: { ...FRAME_SEC, fill: { ...FRAME_SEC.fill, ...BUZZ_FILL }, ...BUZZ_COMP }, exc: { ...FRAME_EXC(FRAME_HAS), fill: { ...FRAME_EXC(FRAME_HAS).fill, drop: [...FRAME_EXC(FRAME_HAS).fill.drop, BUZZ_BG_HUSK], notes: [...FRAME_EXC(FRAME_HAS).fill.notes, 'bg-img 안 함 — 그림 = Fill 색 고르개 그림 탭 (지디 261227)'] }, ...BUZZ_COMPX },
+      sec: { ...FRAME_SEC, fill: { ...FRAME_SEC.fill, ...BUZZ_FILL }, ...BUZZ_COMP }, exc: { ...FRAME_EXC(FRAME_HAS), gif: GIF_NONE_39, fill: { ...FRAME_EXC(FRAME_HAS).fill, drop: [...FRAME_EXC(FRAME_HAS).fill.drop, BUZZ_BG_HUSK], notes: [...FRAME_EXC(FRAME_HAS).fill.notes, 'bg-img 안 함 — 그림 = Fill 색 고르개 그림 탭 (지디 261227)'] }, ...BUZZ_COMPX },
     },
     {
       sel: '.frame-block[data-banner-preset]', p: 'ss', block: '48', compDoc: 'section-component-48@main',
@@ -269,7 +272,7 @@ export default {
     },
     {
       sel: '.frame-block[data-layout="grid"]', p: 'ss', block: 'ng', compDoc: 'section-component-ng@main',
-      sec: { ...FRAME_GRID_SEC, ...NG_COMP }, exc: { ...FRAME_EXC([...FRAME_HAS, 'gif']), ...NG_COMPX },
+      sec: { ...FRAME_GRID_SEC, ...NG_COMP }, exc: { ...FRAME_EXC([...FRAME_HAS, 'gif']), export: EXPORT_NONE_NG, ...NG_COMPX },
     },
     /* 칸·안쪽 틀(새 그리드 칸 ngc · 배너 안쪽 48 · 슬라이드 칸 42) — Design 다리는 아래 일반 프레임과 같음(FRAME_SEC · 꽉 참이면 스택 Gap 까닭) · Component 문서만 그 블럭 것 */
     ...[['.frame-block[data-grid-cell="true"]', 'ngc', NGC_COMP, { template: NGC_TPL }], ['.frame-block[data-banner-preset] > .frame-block', '48', BANNER_COMP, BANNER_COMPX(true), 'x:bannerFrame'], ['.frame-block[data-sld-cell="1"]', '42', SLD_COMP, SLD_COMPX, 'x:slideCell']].flatMap(([sel, nn, sec, exc, blk = nn]) => [   /* blk = blkOf 열쇠(대성 판 · ccc4cdb06) — 안쪽 틀·슬라이드 칸은 바깥 블럭 only 를 안 받음 */
