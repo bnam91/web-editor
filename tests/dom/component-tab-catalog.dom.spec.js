@@ -310,7 +310,9 @@ async function endMeasure(page, sel, kind, plant) {
     const stdRatio = sel === 'Ratio' ? all.flatMap((c) => [...c.querySelectorAll('.prop-std .lrow[data-rid]')].filter(isRatioStd)) : [];
     if (sel === 'Ratio' && stdRatio.length) rows = stdRatio;
     else if (sel === 'Ratio') rows = all.flatMap((c) => [...c.querySelectorAll('.prop-row')].filter((r) => [...r.querySelectorAll('.prop-label')].some((l) => l.textContent.trim() === 'Ratio')));
-    else if (sel === 'SLIDE') rows = secs.flatMap((c) => [...c.querySelectorAll('.prop-row')].filter((r) => r.querySelector('#sld-add-cell') || [...r.querySelectorAll('.prop-label')].some((l) => /^(칸|Cell|Card) ?[1-3]$/i.test(l.textContent.trim()))));
+    /* SLIDE 칸 줄(.sld-cell-row · 머리 «Cell N») = 끝 슬롯 단추 · SLIDE+ = #sld-add-cell 줄(끝 칸 비움) — 지디 261226 둘로 가름 */
+    else if (sel === 'SLIDE') rows = secs.flatMap((c) => [...c.querySelectorAll('.prop-row')].filter((r) => !r.querySelector('#sld-add-cell') && [...r.querySelectorAll('.prop-label')].some((l) => /^(칸|Cell|Card) ?[1-3]$/i.test(l.textContent.trim()))));
+    else if (sel === 'SLIDE+') rows = secs.flatMap((c) => [...c.querySelectorAll('.prop-row')].filter((r) => r.querySelector('#sld-add-cell')));
     else { const e = document.querySelector('#panel-right ' + sel); rows = e ? [e.closest('.prop-row') || e.parentElement] : []; }
     return rows.map((row0) => {
       /* ⓒ 자 = «표준 줄 끝 열»(지디 판 261225 · lead) — 칸이 표준 줄(.prop-std .lrow) 안이면 그 줄 .look 격자 끝 열(7째 열 = var(--ui-input-h))이 자
@@ -325,9 +327,9 @@ async function endMeasure(page, sel, kind, plant) {
       /* 양성대조 둘째 꼴 'shift' = 표준 줄 끝 열 칸을 한 열 왼쪽으로(끝 칸이 6째 열에 앉은 꼴) */
       /* 보임 = 상자 있음 ∧ visibility ≠ hidden — 표준 줄 빈 끝 칸 자리(span.eb.slot · visibility:hidden · 블럭 42 sld-add-cell 줄 실측 261226)를 내용으로 세면 «비움» 줄이 gap 0 헛빨 */
       const shown = (k) => k.getClientRects().length > 0 && getComputedStyle(k).visibility !== 'hidden';
-      /* 양성대조 셋째 꼴 'empty' = 끝 칸 단추를 비움(끝 열 · 표준 줄 아니면 옛 끝 칸에 앉은 단추 display:none) — «끝 칸에 단추 하나» 가 빨이어야 */
+      /* 양성대조 셋째 꼴 'empty' = 끝 칸 단추를 비움(끝 열 · 표준 줄 아니면 옛 끝 칸에 앉은 단추 · 안 보이게) — «끝 칸에 단추 하나» 가 빨이어야 */
       if (plant === 'empty') { const rr = (look || row).getBoundingClientRect(), w = look ? parseFloat(getComputedStyle(look).gridTemplateColumns.split(' ').pop()) : (parseFloat(getComputedStyle(row).getPropertyValue('--ui-opt-col-w')) || 28) + 8;
-        [...row.querySelectorAll('button, [data-part="end-slot"]')].filter((k) => shown(k) && k.getBoundingClientRect().left >= rr.right - w - 1).forEach((k) => { k.style.display = 'none'; k.setAttribute('data-ct-plant', '1'); }); }
+        [...row.querySelectorAll('button, [data-part="end-slot"]')].filter((k) => shown(k) && k.getBoundingClientRect().left >= rr.right - w - 1).forEach((k) => { k.style.setProperty('visibility', 'hidden', 'important'); k.setAttribute('data-ct-plant', '1'); }); }   /* visibility = 자리 둔 채 비움 · display:none 이면 옆 단추가 끝 열로 밀려 들어옴(42 ▲▼− flex 실측 261226) */
       else if (plant === 'shift' && look) { const tr = getComputedStyle(look).gridTemplateColumns.split(' ').map(parseFloat), cg = parseFloat(getComputedStyle(look).columnGap) || 0, lr = look.getBoundingClientRect();
         [...look.children].filter((k) => k.getClientRects().length && Math.abs(k.getBoundingClientRect().right - lr.right) < 1.5).forEach((k) => { k.style.transform = `translateX(-${tr[tr.length - 1] + cg}px)`; k.setAttribute('data-ct-plant', '1'); }); }
       else if (plant) { const z = document.createElement('span'); z.setAttribute('data-ct-plant', '1'); z.style.cssText = 'display:inline-block;flex:none;width:400px;height:4px'; row.appendChild(z); }
@@ -413,7 +415,8 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
   const ENDCOL = [
     ['10', 'btn', '#itb-icon-pick-btn'], ['11', 'btn', '#bubble-ratio'], ['30', 'btn', '#tbl-grid-fold'],
     /* 29·55 Ratio = 'btn'(지디 261226 GO): CTGTB4(component_v2.6-target) 비율 줄 끝 슬롯 ↺ · 카탈로그 end-slot-reset(ROW_END) — 8910 글이 이김 · 옛 'empty' = 옛 .prop-row 꼴 몫 */
-    ['42', 'empty', 'SLIDE'], ['29', 'btn', 'Ratio'], ['55', 'btn', 'Ratio'],   /* 현빈 18966 범위 안 — 55 되살림 */ /* 현빈 18961 범위 밖 — 37·55 단언 걷음(지디 허락 · 이번만) */
+    /* 42 칸 줄 = 'btn'(지디 261226 GO) — 8910 원천 ~/rp-serve/index.html:15757 @ctgtb4 "42"[0].p «itemGroup(항목 묶음 상자 · 칸 = 항목 · 머리 «Cell N» + 끝 슬롯 ▲ ▼ −(moveUp·moveDown·MINUS · ▲▼ = slide 만 켬)» · 더하기 줄(SLIDE+) = 비움 그대로(846960ac5 자) */
+    ['42', 'btn', 'SLIDE'], ['42', 'empty', 'SLIDE+'], ['29', 'btn', 'Ratio'], ['55', 'btn', 'Ratio'],   /* 현빈 18966 범위 안 — 55 되살림 */ /* 현빈 18961 범위 밖 — 37·55 단언 걷음(지디 허락 · 이번만) */
   ];
   for (const [nn, kind, sel] of ENDCOL) {
     test(`ⓒ ${nn} ${sel} — 끝 칸 ${kind === 'btn' ? '단추 하나' : '비움(36px 틈)'}`, async ({ page }) => {
