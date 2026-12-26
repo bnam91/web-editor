@@ -8293,8 +8293,8 @@ export default {
     "endNot": [
      "38",
      "39",
-     "42",
-     "47"
+     "47",
+     "x:slideCell"
     ]
    },
    {
