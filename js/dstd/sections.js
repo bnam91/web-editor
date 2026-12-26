@@ -677,7 +677,7 @@ export default {
  },
  "section-component-12@main": {
   "id": "section-component-12@main",
-  "saved": "2026-12-26T18:06:25.566Z",
+  "saved": "2026-12-26T23:43:18.580Z",
   "rows": [
    {
     "kind": "sec",
@@ -688,16 +688,16 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
-    "state": "special:Marks",
+    "state": "special:Quote",
     "rid": "sec-quote",
-    "note": "8910 CTGTB4 sec «special:Quote» · 블럭 12 · js/props/prop-quote.js · 머리 state special:Quote → special:Marks(줄 통째 앱 자리 special:Marks) · U403 D4 Q3·Q5(8910 머리·차례 그대로)"
+    "note": "8910 CTGTB4 sec «special:Quote» · 블럭 12 · js/props/prop-quote.js"
    },
    {
     "mol": "mol-seg3",
     "label": "short",
     "lab": "@lbl-layout",
     "rid": "qt-layout-group",
-    "note": "#qt-layout-group · js/props/prop-quote.js:265 · 8910 12#1 alignBtn · A · 그 판 앱 자리 special:Marks · 앱 자리 special:Marks(대성 261225 ⓐ · 머리째)"
+    "note": "#qt-layout-group · js/props/prop-quote.js:265 · 8910 12#1 alignBtn · A · 그 판 앱 자리 special:Marks"
    },
    {
     "kind": "sec",
@@ -3488,7 +3488,7 @@ export default {
  },
  "section-component-35@main": {
   "id": "section-component-35@main",
-  "saved": "2026-12-26T20:21:27.594Z",
+  "saved": "2026-12-26T23:43:18.580Z",
   "rows": [
    {
     "kind": "sec",
@@ -3511,20 +3511,6 @@ export default {
     "note": "#stb-style · js/props/prop-step.js:124 · 8910 35#1 kindRow · A"
    },
    {
-    "mol": "mol-seg2",
-    "label": "short",
-    "lab": "@lbl-direction",
-    "rid": "stb-orient",
-    "note": "#stb-orient · js/props/prop-step.js:120 · 8910 35#2 segRow · A · 그 판 앱 자리 kind · 라벨 앱 화면 글 «Direction»(지디 261225 ①) · 앱 자리 kind(대성 261225 ⓐ · 그 state 8910 머리 «@lbl-type» 끝으로) · U403 D4 Q3·Q5(8910 머리·차례 그대로)"
-   },
-   {
-    "mol": "mol-seg3",
-    "label": "short",
-    "lab": "@lbl-alignment",
-    "rid": "stb-align-group",
-    "note": "#stb-align-group · js/props/prop-step.js:128 · 8910 35#3 alignBtn · A · 그 판 앱 자리 kind · 라벨 앱 화면 글 «Alignment»(지디 261225 ①) · 앱 자리 kind(대성 261225 ⓐ · 그 state 8910 머리 «@lbl-type» 끝으로) · U403 D4 Q3·Q5(8910 머리·차례 그대로)"
-   },
-   {
     "kind": "sec",
     "title": "@lbl-step",
     "end": false,
@@ -3533,9 +3519,23 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
-    "state": "special:Badge",
+    "state": "special:Step",
     "rid": "sec-step",
-    "note": "8910 CTGTB4 sec «special:Step» · 블럭 35 · js/props/prop-step.js · 머리 state special:Step → special:Badge(줄 통째 앱 자리 special:Badge) · U403 D4 Q3·Q5(8910 머리·차례 그대로)"
+    "note": "8910 CTGTB4 sec «special:Step» · 블럭 35 · js/props/prop-step.js"
+   },
+   {
+    "mol": "mol-seg2",
+    "label": "short",
+    "lab": "@lbl-direction",
+    "rid": "stb-orient",
+    "note": "#stb-orient · js/props/prop-step.js:120 · 8910 35#2 segRow · A · 그 판 앱 자리 kind · 라벨 앱 화면 글 «Direction»(지디 261225 ①)"
+   },
+   {
+    "mol": "mol-seg3",
+    "label": "short",
+    "lab": "@lbl-alignment",
+    "rid": "stb-align-group",
+    "note": "#stb-align-group · js/props/prop-step.js:128 · 8910 35#3 alignBtn · A · 그 판 앱 자리 kind · 라벨 앱 화면 글 «Alignment»(지디 261225 ①)"
    },
    {
     "mol": "mol-num",
@@ -3545,14 +3545,14 @@ export default {
      "0-0": "0"
     },
     "rid": "stb-start-number",
-    "note": "#stb-start-number · js/props/prop-step.js:190 · 8910 35#11 slotNumber · A · 그 판 앱 자리 special:Badge · 앱 자리 special:Badge(대성 261225 ⓐ · 머리째)"
+    "note": "#stb-start-number · js/props/prop-step.js:190 · 8910 35#11 slotNumber · A · 그 판 앱 자리 special:Badge"
    },
    {
     "mol": "mol-select",
     "label": "short",
     "lab": "@lbl-numbers",
     "rid": "stb-badge-fmt-select",
-    "note": "#stb-badge-fmt-select · js/props/prop-step.js:191 · 8910 35#12 dropdown · A · 그 판 앱 자리 special:Badge · 라벨 앱 화면 글 «Numbers»(지디 261225 ①) · 앱 자리 special:Badge(대성 261225 ⓐ · 머리째)"
+    "note": "#stb-badge-fmt-select · js/props/prop-step.js:191 · 8910 35#12 dropdown · A · 그 판 앱 자리 special:Badge · 라벨 앱 화면 글 «Numbers»(지디 261225 ①)"
    },
    {
     "kind": "sec",
@@ -3600,9 +3600,9 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
-    "state": "content",
+    "state": "special:Colors",
     "rid": "sec-colors",
-    "note": "8910 CTGTB4 sec «special:Colors» · 블럭 35 · js/props/prop-step.js · 머리 state special:Colors → content(줄 통째 앱 자리 content) · U403 D4 Q3·Q5(8910 머리·차례 그대로)"
+    "note": "8910 CTGTB4 sec «special:Colors» · 블럭 35 · js/props/prop-step.js"
    },
    {
     "mol": "mol-num",
@@ -3612,7 +3612,7 @@ export default {
      "0-0": "0"
     },
     "rid": "stb-desc-size-number",
-    "note": "#stb-desc-size-number · js/props/prop-step.js:268 · 8910 35#7 slotNumber · A · 그 판 앱 자리 content(끝) · 라벨 앱 화면 글 «Description size»(지디 261225 ①) · 앱 자리 content(대성 261225 ⓐ · 머리째)"
+    "note": "#stb-desc-size-number · js/props/prop-step.js:268 · 8910 35#7 slotNumber · A · 그 판 앱 자리 content(끝) · 라벨 앱 화면 글 «Description size»(지디 261225 ①)"
    }
   ],
   "ids": "Component 절 · 블럭 35 · card · js/props/prop-step.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · stb-style · sec-step · stb-orient · stb-align-group · stb-start-number · stb-badge-fmt-select · sec-content · stb-step-chips · stb-add-step · stb-title-input · sec-colors · stb-desc-size-number\n뺀 줄 = stb-num-color-color(앱 prop-step.js:181-184 — 번호·제목·설명 색 = Selection Colors 한 집(card.js 35 selection 다리) · Component 줄이면 두 집(U403 블럭 파 card · 지디 261227)) · stb-title-color-color(앱 prop-step.js:181-184 — 번호·제목·설명 색 = Selection Colors 한 집(card.js 35 selection 다리) · Component 줄이면 두 집(U403 블럭 파 card · 지디 261227)) · stb-desc-color-color(앱 prop-step.js:181-184 — 번호·제목·설명 색 = Selection Colors 한 집(card.js 35 selection 다리) · Component 줄이면 두 집(U403 블럭 파 card · 지디 261227))",
@@ -4463,7 +4463,7 @@ export default {
  },
  "section-component-39@main": {
   "id": "section-component-39@main",
-  "saved": "2026-12-26T18:49:39.109Z",
+  "saved": "2026-12-26T23:43:18.580Z",
   "rows": [
    {
     "kind": "sec",
@@ -4557,7 +4557,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
-    "state": "special:Buzz",
+    "state": "special:Card",
     "rid": "sec-card",
     "note": "8910 CTGTB4 sec «special:Card» · 블럭 39 · js/props/prop-frame-buzz.js"
    },
@@ -4597,7 +4597,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
-    "state": "special:Buzz",
+    "state": "special:Motion",
     "rid": "sec-motion",
     "note": "8910 CTGTB4 sec «special:Motion» · 블럭 39 · js/props/prop-frame-buzz.js"
    },
@@ -4683,7 +4683,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
-    "state": "special:Buzz",
+    "state": "special:Profile",
     "rid": "sec-profile",
     "note": "8910 CTGTB4 sec «special:Profile» · 블럭 39 · js/props/prop-frame-buzz.js"
    },
@@ -5017,7 +5017,7 @@ export default {
  },
  "section-component-43@main": {
   "id": "section-component-43@main",
-  "saved": "2026-12-26T20:21:47.270Z",
+  "saved": "2026-12-26T23:43:18.580Z",
   "rows": [
    {
     "kind": "sec",
@@ -5121,7 +5121,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
-    "state": "special:Featured",
+    "state": "special:Cell",
     "rid": "sec-cell",
     "note": "8910 CTGTB4 sec «special:Cell» · 블럭 43 · js/props/prop-comparison.js"
    },
@@ -7335,7 +7335,7 @@ export default {
  },
  "section-component-67@main": {
   "id": "section-component-67@main",
-  "saved": "2026-12-26T16:01:52.628Z",
+  "saved": "2026-12-26T23:43:18.580Z",
   "rows": [
    {
     "kind": "sec",
@@ -7376,16 +7376,16 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
-    "state": "kind",
+    "state": "special:Gradient",
     "rid": "sec-gradient",
-    "note": "8910 CTGTB4 sec «special:Gradient» · 블럭 67 · js/props/prop-gradient.js · 머리 state special:Gradient → kind(줄 통째 앱 자리 kind) · U403 D4 Q3·Q5(8910 머리·차례 그대로)"
+    "note": "8910 CTGTB4 sec «special:Gradient» · 블럭 67 · js/props/prop-gradient.js"
    },
    {
     "mol": "mol-select",
     "label": "short",
     "lab": "@lbl-direction",
     "rid": "grad-direction",
-    "note": "#grad-direction · js/props/prop-gradient.js:82 · 8910 67#1 dropdown · A · 그 판 앱 자리 kind · 앱 자리 kind(대성 261225 ⓐ · 머리째)"
+    "note": "#grad-direction · js/props/prop-gradient.js:82 · 8910 67#1 dropdown · A · 그 판 앱 자리 kind"
    }
   ],
   "ids": "Component 절 · 블럭 67 · asset · js/props/prop-gradient.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · grad-style · sec-gradient · grad-direction · grad-ratio"
@@ -7931,7 +7931,7 @@ export default {
  },
  "section-component-ng@main": {
   "id": "section-component-ng@main",
-  "saved": "2026-12-26T22:58:04.010Z",
+  "saved": "2026-12-26T23:43:18.580Z",
   "rows": [
    {
     "kind": "sec",
@@ -8019,7 +8019,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
-    "state": "special:Grid",
+    "state": "special:Cell Lines",
     "rid": "sec-cell-lines",
     "note": "8910 CTGTB4 sec «special:Cell Lines» · 블럭 ng · js/props/prop-frame.js"
    },

@@ -91,9 +91,10 @@ export default {
       } },
     { sel: '.step-block', p: 'stb', block: '35', compDoc: 'section-component-35@main',
       sec: { template: TPL,
-        kind: { 'stb-style:0-0': 'stb-style', 'stb-orient': 'stb-orient', 'stb-align-group': 'stb-align-group' },
-        content: { 'stb-step-chips': 'stb-step-chips', 'stb-add-step:0-0': 'stb-add-step', 'stb-title-input': 'stb-steps-list', 'stb-desc-size-number:0-0': 'stb-desc-size-number' },
-        'special:Badge': { 'stb-start-number:0-0': 'stb-start-number', 'stb-badge-fmt-select:0-0': 'stb-badge-fmt-select' },
+        kind: { 'stb-style:0-0': 'stb-style' },
+        'special:Step': { 'stb-orient': 'stb-orient', 'stb-align-group': 'stb-align-group', 'stb-start-number:0-0': 'stb-start-number', 'stb-badge-fmt-select:0-0': 'stb-badge-fmt-select' },   /* 35 Step = 제 절(옛 kind 둘 + Badge 둘)(탑-b 001f437 문서 짝 · A3 (나) 묶음2 · 지디 261227) */
+        content: { 'stb-step-chips': 'stb-step-chips', 'stb-add-step:0-0': 'stb-add-step', 'stb-title-input': 'stb-steps-list' },
+        'special:Colors': { 'stb-desc-size-number:0-0': 'stb-desc-size-number' },   /* 35 Colors = 제 절 */
         typography: { 'weight-size:0-1': 'stb-title-size-number' },
         fill: { 'color:0-0': 'stb-card-bg-row', 'part-color:0-0': 'stb-num-bg-hex' },
         layout: { 'gap-1:0-0': 'stb-gap-number', 'indiv-pad': 'stb-padl-number', 'stb-num-size-number:0-0': 'stb-num-size-number', 'stb-badge-gap-number:0-0': 'stb-badge-gap-number', 'stb-connector:0-0': 'stb-connector', 'stb-connector-style-select:0-0': 'stb-connector-style-select' },
@@ -109,7 +110,8 @@ export default {
       note: ['U403 A5(지디·대성 261227) — 깃발 card 켜면 늘 막힌 칸 안 그림(prop-comparison.js): Appearance 머리 눈(블럭 보이기 보류) · 칸 안 고름 때 블럭 Fill 통째 흐림(dimAllWhy · 칠 키 없음 = Column Colors) · 칸 Fill(cmpc-fill) 눈 «곧 지원»·− «지울 수 없어요» — 그림 배경 줄(_imgBgRow·✕)·칸 고름 Fill 은 산 그대로'],
       sec: { template: TPL,
         content: { 'line-host:0-0': 'ln-line-panel', 'cmp-col-add:0-0': 'cmp-col-add', 'prop-cell-card': CMP_COLS, 'cmp-img-pick-btn:0-0': 'cmp-img-pick-btn', 'cmp-img-fit-group': 'cmp-img-fit-group', 'cmp-img-scale-num:0-0': 'cmp-img-scale-num', 'cmp-rfont-size-number:0-0': 'cmp-rfont-size-number' },
-        'special:Featured': { 'cmp-cell-section': 'cmp-cell-section', 'cmp-cell-cap:0-0': 'cmp-cell-cap', 'cmp-feat-group': 'cmp-feat-group', 'cmp-scale-num:0-0': 'cmp-scale-num' },
+        'special:Cell': { 'cmp-cell-section': 'cmp-cell-section', 'cmp-cell-cap:0-0': 'cmp-cell-cap' },   /* 43 Cell = 제 절(탑-b 001f437 문서 짝 · A3 (나) 묶음2 · 지디 261227) */
+        'special:Featured': { 'cmp-feat-group': 'cmp-feat-group', 'cmp-scale-num:0-0': 'cmp-scale-num' },
         'special:Column Colors': { 'cmp-c0': CMP_COLORS }, 'special:Fill': { 'cmp-imgbg-color:0-0': ['cmp-imgbg-color-hex', 'cmp-imgbg-color-clear'] },   /* ✕ = 옆 형제 덩이(.prop-color-row--aux · prop-comparison.js:190)라 첫 맞음만 옮기면 남음 → 차례로 둘(탑-b 261227) */   /* 상태 D 덧 머리(그림 배경 색 줄째 · moveComp 걷음) */
         typography: { 'weight-size:0-0': 'cmpc-font-weight', 'weight-size:0-1': 'cmp-tfont-size-number', font: 'cmpc-font-trigger', 'text-style': 'cmpc-bold-btn', 'line-height:0-0': 'cmpc-lh-number', 'line-height:0-1': 'cmpc-ls-number', 'text-alignment:0-0': ['cmpc-halign', 'cmpc-valign'] },
         fill: { 'color-text:0-0': 'cmpc-text-hex', 'color-bg:0-0': 'cmpc-bg-hex' }, layout: { 'gap-1:0-0': 'cmp-rowgap-num', 'indiv-pad': 'cmp-padx-num', 'cmp-ovl-num:0-0': 'cmp-ovl-num', 'cmp-rowh-num:0-0': 'cmp-rowh-num' } },

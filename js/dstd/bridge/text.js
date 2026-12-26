@@ -110,7 +110,8 @@ export default {
         stroke: { 'stroke-sides': '{p}-stroke-controls' },
         appearance: { corners: APP },
         template: TPL,
-        'special:Marks': { 'qt-layout-group:0-0': 'qt-layout-group', 'qt-valign-group:0-0': 'qt-valign-group', 'qt-shape-group:0-0': 'qt-shape-group', 'qt-markcol-color:0-0': 'qt-markcol-hex', 'qt-marksize-number:0-1': 'qt-marksize-number', 'qt-markdy-number:0-1': 'qt-markdy-number', 'qt-pre-on:0-0': 'qt-pre-on', 'qt-post-on:0-0': 'qt-post-on' },
+        'special:Quote': { 'qt-layout-group:0-0': 'qt-layout-group' },   /* 12 Quote = 제 절(탑-b 001f437 문서 짝 · A3 (나) 묶음2 · 지디 261227) */
+        'special:Marks': { 'qt-valign-group:0-0': 'qt-valign-group', 'qt-shape-group:0-0': 'qt-shape-group', 'qt-markcol-color:0-0': 'qt-markcol-hex', 'qt-marksize-number:0-1': 'qt-marksize-number', 'qt-markdy-number:0-1': 'qt-markdy-number', 'qt-pre-on:0-0': 'qt-pre-on', 'qt-post-on:0-0': 'qt-post-on' },
       },
       exc: {
         position: { skip: ['rotation'] },
@@ -119,7 +120,7 @@ export default {
         effects: { skip: ['*'] },
         gif: { skip: ['*'] },
       },
-      /* Component Marks = 문서 줄(노드째) · 문서 «Quote» 절(qt-layout-group)은 앱에 없는 절 = 판 대기 → 그 칸은 Marks rest */
+      /* Component Marks = 문서 줄(노드째) · 문서 «Quote» 절(qt-layout-group) = 제 절 'special:Quote'(묶음2) */
       compDoc: 'section-component-12@main',
     },
     /* 06 태그 글 — 모서리 = label 접두어(산 칸) */
