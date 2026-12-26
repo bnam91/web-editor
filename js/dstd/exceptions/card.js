@@ -1,13 +1,11 @@
 /* card 묶음 공통 덮개(손으로 씀 · 꼴 = js/dstd/exceptions.js 머리말) — 열두 블럭 모두 같은 것만 · 블럭마다 다른 것 = bridge/card.js byBlock[].exc
  * notes = 기록만(apply 는 안 읽음) · «현빈 261223 확정(추천대로)» = 현빈 답 전 추천값으로 지음 */
-const ROT = '이 블럭은 회전이 없어요';
-const CHAIN = '글 정렬 사슬은 정렬 줄 안에 있어요';
 export default {
   position: {
-    dim: { 'rotation:0-0': ROT, 'rotation:0-1': ROT, 'rotation:0-2': ROT, 'rotation:0-3': ROT, 'alignment:end': CHAIN },
+    skip: ['rotation', 'alignment:end'],
     notes: [
-      { block: '*', rule: '⑩ 회전 없는 블럭 회전 줄 → dim(까닭)', src: 'positionHeadToolsHTML rotCan:false', keep: '현빈 261223 확정(추천대로)' },
-      { block: '*', rule: '정렬 6 = 앱 정렬 줄 통째(사슬 포함)를 alignment:0-0 칸에 · 끝 칸은 흐림', src: 'js/props/_helpers.js floatAlignRowHTML', keep: '' },
+      { block: '*', rule: '⑩ 회전 없는 블럭 회전 줄 → skip(꺼진 칸 0 · 지디 261227) · 까닭 = 이 묶음은 회전이 없어요', src: 'positionHeadToolsHTML rotCan:false', keep: '현빈 261223 확정(추천대로)' },
+      { block: '*', rule: '정렬 6 = 앱 정렬 줄 통째(사슬 포함)를 alignment:0-0 칸에 · 끝 칸 skip(글 정렬 사슬은 정렬 줄 안에 있어요)', src: 'js/props/_helpers.js floatAlignRowHTML', keep: '' },
     ],
   },
   effects: {
@@ -19,19 +17,34 @@ export default {
   layout: {
     notes: [
       { block: '41,35,43,36,31', rule: '③ Gap → 표준 Layout gap 줄(41 = gap:0-0 crt-gapx-number · gap:0-1 crt-gapy-number · 35·43·36·31 = 0-0 만 · 0-1 흐림 «이 블럭은 간격이 하나예요» · 35 stb-gap-number · 43 cmp-rowgap-num · 36 chb-gap · 31 cvb-gap-number) · 자식 없는 블럭 = layout skip * 라 해당 없음 · Component 후보 = 36 chb-profile-gap-num(프로필 간격 · 자리 그대로 rest)', src: 'layoutGapSlotHTML', keep: '판정 3 (가) 반영 중 · 시험 전' },
-      { block: '31,35,36,43', rule: 'R1-009·148 Padding → 표준 indiv-pad 줄 통째(앱 .ui-lay-slot 덩이째 · 31 cvb-padx-number · 35 stb-padl-number(L·R·사슬) · 36 chb-padding-val · 43 cmp-padx-num) · 36 Bubble padding = 둘째 패딩 줄 자리 없음(R1-155 다-블) rest 그대로 · 41 exclude-padding = crt-fullbleed(섹션 좌우 패딩 있을 때만 · 없으면 흐림)', src: 'layoutPadSlotHTML', keep: 'U403 A5' },
+      { block: '31,35,36,43', rule: 'R1-009·148 Padding → 표준 indiv-pad 줄 통째(앱 .ui-lay-slot 덩이째 · 31 cvb-padx-number · 35 stb-padl-number(L·R·사슬) · 36 chb-padding-val · 43 cmp-padx-num) · 36 Bubble padding = 둘째 패딩 줄 자리 없음(R1-155 다-블) rest 그대로 · 41 exclude-padding = crt-fullbleed(섹션 좌우 패딩 있을 때만 · 없으면 빈 칸)', src: 'layoutPadSlotHTML', keep: 'U403 A5' },
+      { block: '*', rule: '빈 칸 skip — 41 dimensions·indiv-pad·clip-content · 35·43 gap:0-1·dimensions·exclude-padding·clip-content · 36 gap:0-1·dimensions·clip-content · 31 gap:0-1·dimensions:end·clip-content · 50 dimensions·gap·exclude-padding·clip-content(앱 칸 없음 · 꺼진 칸 0) · 36 selection accent skip(왼·오른 글자색만)', src: 'U403 A5', keep: '꺼진 칸 0(지디 261227)' },
+      { block: '50', rule: 'Q7 옛 몸 padding → 표준 indiv-pad 줄(icd-pad-number · 네 면 한 값) · layout skip * 걷음', src: 'prop-innercard.js:49', keep: '지디 Q7' },
+      { block: '31', rule: '📌 판 — dimensions:0-0/0-1 = cvb-w·cvb-h · 끝 칸 = 앱 cvb-ratio = 비율 사슬(높이 고정 아님) → 📌 다리 0 · Component 로 옮길 목록(대성) · 그 사이 rest · 카드 칸 수 피커 cvb-grid-picker = Design Layout(8910 CTGTB4)', src: 'prop-canvas.js:89·159', keep: '지디 판 ①' },
       { block: '*', rule: '⑦ Hug = 글 블럭만 · 이 묶음엔 해당 없음', src: '', keep: '판정 7 (가)' },
       { block: '*', rule: '⑧ 면별 굵기 · ⑨ 밑줄 — 이 묶음엔 해당 칸 없음(Stroke 절 없음 · 글 꾸밈 줄 dim)', src: '', keep: '판정 8·9 (가)' },
+    ],
+  },
+  content: {
+    notes: [
+      { block: '31,36,43', rule: '항목 안 칸 줄(31 cvb-card-title/desc·slot-input · 36 chb-align-btn…lines-hint · 43 cmp-row-* · Column Colors cmp-c*) = 위 목록 덩이 안에서 고침 → 문서 줄 skip(꺼진 칸 0 · 옛 «줄은 남기고 흐림» 걷음)', src: 'U403 A5', keep: '꺼진 칸 0(지디 261227)' },
+      { block: '31,41,43', rule: '상태 칸(고름·모드에 따라 노드 없음) = 흐림 0 · 빈 칸 — 31 cvbsel-*·prop-hint(카드 고름 때) · cvb-card-items·img-shape·desc-number·title/desc-color(블럭 판) · cvb-layer-list(자유 배치) · 41 crt-grid-picker(격자 모드)·crt-preset(스택 모드)·crt-count-number(격자 아님)·지시선 글 칸(지시선 켬) · exclude-padding crt-fullbleed(섹션 좌우 패딩 있을 때) · 43 그림 칸·Featured(칸 고름 때)', src: 'U403 A5', keep: '꺼진 칸 0(지디 261227)' },
     ],
   },
   template: {
     notes: [{ block: '*', rule: '⑤ template 다리 = bridge TPL 블럭마다 sec.template — template-name = blk-tpl-name · folder = blk-tpl-folder · folder-new = blk-tpl-folder-new-wrap(새 폴더 감싸개) · tags-comma = blk-tpl-tags · save = blk-tpl-save', src: 'js/props/_panel-frame.js:241', keep: '판정 5 (가) 반영 중 · 시험 전' }],
   },
   fill: {
-    dimIfMissing: Object.fromEntries(['color-text', 'color-bg'].flatMap((r) => ['0-0', 'end'].map((k) => [`${r}:${k}`, '이 블럭은 이 칸을 받지 않아요']))),
-    notes: [{ block: '*', rule: '② Fill = 글자색 블럭 → 표준 Fill 색 줄 다리 — 이 묶음엔 해당 없음(비교표 칸 글자색은 칸 고름 때만)', src: 'prop-comparison.js:223', keep: '현빈 261223 확정(추천대로)' }],
+    skip: ['color-text', 'color-bg'],
+    notes: [
+      { block: '*', rule: 'color-text·color-bg 줄 skip — 이 묶음엔 블럭 글자색·배경색 칸이 없음(글자색 = Selection · 배경 = color 줄) · cvar 줄 = 블럭마다 skip(색 변수 칩을 받지 않음) · 43 color 줄 skip(칸마다 색 = Component «Column Colors»)', src: 'U403 A5', keep: '꺼진 칸 0(지디 261227)' },
+      { block: '*', rule: '② Fill = 글자색 블럭 → 표준 Fill 색 줄 다리 — 이 묶음엔 해당 없음(비교표 칸 글자색은 칸 고름 때만)', src: 'prop-comparison.js:223', keep: '현빈 261223 확정(추천대로)' }],
   },
   typography: {
-    notes: [{ block: '*', rule: '⑥ 절 몇 개만 그리는 블럭의 나머지 절 → skip *', src: 'groups.json secs', keep: '현빈 261223 확정(추천대로)' }],
+    notes: [
+      { block: '*', rule: '⑥ 절 몇 개만 그리는 블럭의 나머지 절 → skip *', src: 'groups.json secs', keep: '현빈 261223 확정(추천대로)' },
+      { block: '35,36,43,49,53', rule: '크기만 받는 블럭 = font·weight-size:0-0·text-style·line-height·text-alignment skip(그리개가 크기 하나만 읽음 · 35 titleSize · 36 fontSize · 43 제목 크기(글꼴·꾸밈은 칸 고름) · 49·53 numSize) · 31 = text-style·line-height skip(제목 글꼴·굵기·크기만 읽음) · 35·36 keepOld 걷음(크기 칸만 표준 줄)', src: 'bridge/card.js TYPO_SIZE_ONLY', keep: '꺼진 칸 0(지디 261227)' },
+      { block: '31,35,36,43', rule: '머리 끝 lorem(더미)·style-code(번호) 뺌 — 일 안 함: wireLoremToggle·wireTextStyleCodeFields 는 prop-text(txt)·아이콘텍스트만 · 문서 only 뺌은 D3', src: 'U403-D3-TYPOHEAD-261227.md', keep: '지디 261227 판' },
+    ],
   },
 };

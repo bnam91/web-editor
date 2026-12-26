@@ -10,14 +10,8 @@ const TPL = { 'template-name:0-0': 'blk-tpl-name', 'folder:0-0': 'blk-tpl-folder
 const CMP_COLS = Array.from({ length: 8 }, (_, i) => `[data-sec-item]:has(> .cmp-row-add[data-col="${i}"])`);
 /* 43 칼럼 색 = 칼럼마다 이름 줄 · 색 넷 · Reset 형제 덩이(감싸개 0) — 칼럼 차례로 한 줄 통째(②-4 항목 묶음 꼴) */
 const CMP_COLORS = Array.from({ length: 8 }, (_, i) => [`.prop-row:has(+ .prop-color-row [id="cmp-c${i}HdBg-color"])`, ...['HdBg', 'HdText'].map((k) => `.prop-color-row:has([id="cmp-c${i}${k}-color"])`), `.prop-color-row--aux:has(.cmp-hd-color-clear[data-col="${i}"])`, ...['Bg', 'Text'].map((k) => `.prop-color-row:has([id="cmp-c${i}${k}-color"])`)]).flat();
-const CMPCELL = '캔버스에서 칸을 고르면 써요';
-const CVBLK = '블럭 판에서 써요 — 카드 고름을 풀어요(Esc)';
-const CVBSEL = '캔버스에서 카드를 고르면 써요';
-const IMGCELL = '캔버스에서 그림 칸을 고르면 써요';
-/* 항목 안 칸 줄(목록 덩이째 = 위 항목 줄 · 계획 ②-4) = 줄은 남기고 카탈로그 뼈대 칸 흐림(판정 10 (가) «숨기지 말고 흐림») — skip 으로 줄째 지우면 문서 줄이 빠짐 */
-const dimRows = (rids, why) => Object.fromEntries(rids.flatMap((r) => ['0-0', '0-1', '0-2', 'end'].map((k) => [`${r}:${k}`, why])));
-const CHB_ITEM = '메시지 칸 안에서 고쳐요 — 위 메시지 목록';
-const CVB_ITEM = '카드·칸 안에서 고쳐요 — 위 카드 목록';
+/* 꺼진 칸 0(지디 261227) — 그 블럭에서 일 안 하는 칸 = skip(빈 칸 · 안 그림) · 까닭 = exceptions/card.js notes · 다리 노드가 상태에 따라 없을 때도 흐림 0(빈 칸) */
+const TYPO_SIZE_ONLY = ['font', 'weight-size:0-0', 'text-style', 'line-height', 'text-alignment'];
 /* 50 줄 칸 = 줄마다 한 줄(id 0 · data-line) — 줄 통째 문서 줄 하나에 앱 줄 모두(상한 = innercard-block.js:127 lines 40) */
 const ICD_LINES = Array.from({ length: 40 }, (_, i) => `.prop-row:has(> .icd-line-input[data-line="${i}"])`);
 export default {
@@ -37,7 +31,7 @@ export default {
         selection: { 'accent:0-0': 'ifc-accent-field', 'text-color:0-0': 'ifc-text-field', 'secondary:0-0': 'ifc-sub-field' },
       },
       exc: {
-        fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요' } },
+        fill: { skip: ['cvar'] },
         layout: { skip: ['*'] }, typography: { skip: ['*'] }, effects: { skip: ['*'] },
       } },
     { sel: '.infocard-block[data-variant="review"]', p: 'ifc', block: '52',
@@ -46,7 +40,7 @@ export default {
         selection: { 'accent:0-0': 'ifc-accent-field', 'text-color:0-0': 'ifc-text-field', 'secondary:0-0': 'ifc-sub-field' },
       },
       exc: {
-        fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요' } },
+        fill: { skip: ['cvar'] },
         layout: { skip: ['*'] }, typography: { skip: ['*'] }, effects: { skip: ['*'] },
       } },
     { sel: '.infocard-block[data-variant="countup"]', p: 'ifc', block: '53',
@@ -56,15 +50,8 @@ export default {
         selection: { 'accent:0-0': 'ifc-accent-field', 'text-color:0-0': 'ifc-text-field', 'secondary:0-0': 'ifc-sub-field' },
       },
       exc: {
-        typography: { dim: {
-          'font:0-0': '숫자 크기만 받아요 — 그리개가 numSize 하나만 읽어요',
-          'weight-size:0-0': '숫자 크기만 받아요 — 그리개가 numSize 하나만 읽어요',
-          'text-style:0-0': '숫자 크기만 받아요 — 그리개가 numSize 하나만 읽어요',
-          'line-height:0-0': '숫자 크기만 받아요 — 그리개가 numSize 하나만 읽어요',
-          'line-height:0-1': '숫자 크기만 받아요 — 그리개가 numSize 하나만 읽어요',
-          'text-alignment:0-0': '숫자 크기만 받아요 — 그리개가 numSize 하나만 읽어요',
-        } },
-        fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요' } },
+        typography: { skip: TYPO_SIZE_ONLY },
+        fill: { skip: ['cvar'] },
         layout: { skip: ['*'] }, effects: { skip: ['*'] },
       } },
     { sel: '.infocard-block', p: 'ifc', block: '49',
@@ -74,15 +61,8 @@ export default {
         selection: { 'accent:0-0': 'ifc-accent-field', 'text-color:0-0': 'ifc-text-field', 'secondary:0-0': 'ifc-sub-field' },
       },
       exc: {
-        typography: { dim: {
-          'font:0-0': '숫자 크기만 받아요 — 그리개가 numSize 하나만 읽어요',
-          'weight-size:0-0': '숫자 크기만 받아요 — 그리개가 numSize 하나만 읽어요',
-          'text-style:0-0': '숫자 크기만 받아요 — 그리개가 numSize 하나만 읽어요',
-          'line-height:0-0': '숫자 크기만 받아요 — 그리개가 numSize 하나만 읽어요',
-          'line-height:0-1': '숫자 크기만 받아요 — 그리개가 numSize 하나만 읽어요',
-          'text-alignment:0-0': '숫자 크기만 받아요 — 그리개가 numSize 하나만 읽어요',
-        } },
-        fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요' } },
+        typography: { skip: TYPO_SIZE_ONLY },
+        fill: { skip: ['cvar'] },
         layout: { skip: ['*'] }, effects: { skip: ['*'] },
       } },
     { sel: '.cert-block', p: 'crt', block: '41', compDoc: 'section-component-41@main',
@@ -95,23 +75,14 @@ export default {
         template: TPL,
       },
       exc: {
-        layout: { dim: {
-          'dimensions:0-0': '이 블럭은 이 칸을 받지 않아요',
-          'dimensions:0-1': '이 블럭은 이 칸을 받지 않아요',
-          'dimensions:end': '이 블럭은 이 칸을 받지 않아요',
-          'indiv-pad:0-0': '이 블럭은 이 칸을 받지 않아요',
-          'clip-content:0-0': '이 블럭은 이 칸을 받지 않아요',
-        }, dimIfMissing: { 'exclude-padding:0-0': '섹션 좌우 패딩이 있을 때 써요' } },
+        layout: { skip: ['dimensions', 'indiv-pad', 'clip-content'] },
         typography: { skip: ['*'] }, fill: { skip: ['*'] }, selection: { skip: ['*'] },
-        kind: { dimIfMissing: { 'crt-grid-picker': '격자 모드에서 써요 — 모드를 «격자»로 바꿔요', 'crt-preset:0-0': '스택 모드에서 써요 — 모드를 «스택»으로 바꿔요' } },
-        content: { dimIfMissing: { 'crt-count-number:0-0': '격자 모드는 장 수 = 열 × 행이에요 — 피커로 바꿔요' } },
-        'special:Callouts': { dimIfMissing: Object.fromEntries(['crt-titlesize-number', 'crt-descsize-number', 'crt-title-color', 'crt-desc-color', 'crt-line-color'].map((k) => [k + ':0-0', '«지시선 글»을 켜면 써요'])) },
       } },
     { sel: '.innercard-block', p: 'icd', block: '50', compDoc: 'section-component-50@main',
-      sec: { content: { 'icd-line-input': ICD_LINES }, fill: { 'color:0-0': 'icd-fill-box' }, effects: { 'effects/shadow-preset': 'icd-fx-shadow' }, template: TPL },
+      sec: { content: { 'icd-line-input': ICD_LINES }, layout: { 'indiv-pad': 'icd-pad-number' }, fill: { 'color:0-0': 'icd-fill-box' }, effects: { 'effects/shadow-preset': 'icd-fx-shadow' }, template: TPL },
       exc: {
-        fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요' } },
-        layout: { skip: ['*'] }, typography: { skip: ['*'] }, selection: { skip: ['*'] },
+        fill: { skip: ['cvar'] },
+        layout: { skip: ['dimensions', 'gap', 'exclude-padding', 'clip-content'] }, typography: { skip: ['*'] }, selection: { skip: ['*'] },
       } },
     { sel: '.step-block', p: 'stb', block: '35', compDoc: 'section-component-35@main',
       sec: { template: TPL,
@@ -124,23 +95,9 @@ export default {
         selection: { 'accent:0-0': 'stb-num-color-field', 'text-color:0-0': 'stb-title-color-field', 'secondary:0-0': 'stb-desc-color-field' },
       },
       exc: {
-        layout: { dim: {
-          'gap:0-1': '이 블럭은 간격이 하나예요',
-          'dimensions:0-0': '이 블럭은 이 칸을 받지 않아요',
-          'dimensions:0-1': '이 블럭은 이 칸을 받지 않아요',
-          'dimensions:end': '이 블럭은 이 칸을 받지 않아요',
-          'exclude-padding:0-0': '이 블럭은 이 칸을 받지 않아요',
-          'clip-content:0-0': '이 블럭은 이 칸을 받지 않아요',
-        } },
-        typography: { dim: {
-          'font:0-0': '크기만 받아요 — 그리개가 titleSize 하나만 읽어요',
-          'weight-size:0-0': '크기만 받아요 — 그리개가 titleSize 하나만 읽어요',
-          'text-style:0-0': '크기만 받아요 — 그리개가 titleSize 하나만 읽어요',
-          'line-height:0-0': '크기만 받아요 — 그리개가 titleSize 하나만 읽어요',
-          'line-height:0-1': '크기만 받아요 — 그리개가 titleSize 하나만 읽어요',
-          'text-alignment:0-0': '크기만 받아요 — 그리개가 titleSize 하나만 읽어요',
-        } },
-        fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요' } },
+        layout: { skip: ['gap:0-1', 'dimensions', 'exclude-padding', 'clip-content'] },
+        typography: { skip: TYPO_SIZE_ONLY },
+        fill: { skip: ['cvar'] },
         effects: { skip: ['*'] },
       } },
     { sel: '.comparison-block', p: 'cmp', block: '43', compDoc: 'section-component-43@main',
@@ -150,30 +107,11 @@ export default {
         'special:Column Colors': { 'cmp-c0': CMP_COLORS }, 'special:Fill': { 'cmp-imgbg-color': '[id^="cmp-imgbg-color"]' },   /* 상태 D 덧 머리(그림 배경 색 줄째 · moveComp 걷음) */
         typography: { 'weight-size:0-1': 'cmp-tfont-size-number' }, layout: { 'gap:0-0': 'cmp-rowgap-num', 'indiv-pad': 'cmp-padx-num' } },
       exc: {
-        layout: { dim: {
-          'gap:0-1': '이 블럭은 간격이 하나예요',
-          'dimensions:0-0': '이 블럭은 이 칸을 받지 않아요',
-          'dimensions:0-1': '이 블럭은 이 칸을 받지 않아요',
-          'dimensions:end': '이 블럭은 이 칸을 받지 않아요',
-          'exclude-padding:0-0': '이 블럭은 이 칸을 받지 않아요',
-          'clip-content:0-0': '이 블럭은 이 칸을 받지 않아요',
-        } },
-        typography: { dim: {
-          'font:0-0': '블럭 판은 제목 크기만 받아요 — 글꼴·꾸밈은 칸을 골라 바꿔요',
-          'weight-size:0-0': '블럭 판은 제목 크기만 받아요 — 글꼴·꾸밈은 칸을 골라 바꿔요',
-          'text-style:0-0': '블럭 판은 제목 크기만 받아요 — 글꼴·꾸밈은 칸을 골라 바꿔요',
-          'line-height:0-0': '블럭 판은 제목 크기만 받아요 — 글꼴·꾸밈은 칸을 골라 바꿔요',
-          'line-height:0-1': '블럭 판은 제목 크기만 받아요 — 글꼴·꾸밈은 칸을 골라 바꿔요',
-          'text-alignment:0-0': '블럭 판은 제목 크기만 받아요 — 글꼴·꾸밈은 칸을 골라 바꿔요',
-        } },
-        fill: { dim: {
-          'color:0-0': '비교표는 칸마다 색을 Component «Column Colors» 에서 정해요',
-          'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요',
-        } },
-        content: { dim: dimRows(['cmp-row-type', 'cmp-row-h', 'cmp-row-del', 'cmp-row-img', 'cmp-row-add', 'cmp-row-fit'], '줄 칸은 위 열 덩이 안에서 고쳐요'),
-          dimIfMissing: { 'cmp-img-pick-btn:0-0': IMGCELL, 'cmp-img-fit-group': IMGCELL, 'cmp-img-scale-num:0-0': IMGCELL, 'cmp-rfont-size-number:0-0': '칸을 고르면 글 크기는 Typography 에서 바꿔요', 'line-host:0-0': '캔버스에서 칸 안 줄을 고르면 써요' } },
-        'special:Featured': { dimIfMissing: { 'cmp-cell-section': CMPCELL, 'cmp-cell-cap:0-0': '그림 칸 하나를 고르고 글이 없을 때 써요' } },
-        'special:Column Colors': { dim: dimRows(['cmp-c0-2', 'cmp-hd-color-clear', 'cmp-c0-3', 'cmp-c0-4', 'cmp-c0-5', 'cmp-c1', 'cmp-c1-2', 'cmp-c1-3', 'cmp-c1-4'], '열 색은 위 열 덩이 안에서 고쳐요') },
+        layout: { skip: ['gap:0-1', 'dimensions', 'exclude-padding', 'clip-content'] },
+        typography: { skip: TYPO_SIZE_ONLY },
+        fill: { skip: ['color', 'cvar'] },
+        content: { skip: ['cmp-row-type', 'cmp-row-h', 'cmp-row-del', 'cmp-row-img', 'cmp-row-add', 'cmp-row-fit'] },
+        'special:Column Colors': { skip: ['cmp-c0-2', 'cmp-hd-color-clear', 'cmp-c0-3', 'cmp-c0-4', 'cmp-c0-5', 'cmp-c1', 'cmp-c1-2', 'cmp-c1-3', 'cmp-c1-4'] },
         effects: { skip: ['*'] }, selection: { skip: ['*'] },
       } },
     { sel: '.chat-block', p: 'chb', block: '36', compDoc: 'section-component-36@main',
@@ -185,24 +123,11 @@ export default {
         fill: { 'color:0-0': 'chb-fill-box' },
       },
       exc: {
-        layout: { dim: {
-          'gap:0-1': '이 블럭은 간격이 하나예요',
-          'dimensions:0-0': '이 블럭은 이 칸을 받지 않아요',
-          'dimensions:0-1': '이 블럭은 이 칸을 받지 않아요',
-          'dimensions:end': '이 블럭은 이 칸을 받지 않아요',
-          'clip-content:0-0': '이 블럭은 이 칸을 받지 않아요',
-        } },
-        typography: { dim: {
-          'font:0-0': '글자 크기만 받아요 — 그리개가 fontSize 하나만 읽어요',
-          'weight-size:0-0': '글자 크기만 받아요 — 그리개가 fontSize 하나만 읽어요',
-          'text-style:0-0': '글자 크기만 받아요 — 그리개가 fontSize 하나만 읽어요',
-          'line-height:0-0': '글자 크기만 받아요 — 그리개가 fontSize 하나만 읽어요',
-          'line-height:0-1': '글자 크기만 받아요 — 그리개가 fontSize 하나만 읽어요',
-          'text-alignment:0-0': '글자 크기만 받아요 — 그리개가 fontSize 하나만 읽어요',
-        } },
-        fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요' } },
-        effects: { skip: ['*'] }, selection: { dim: { 'accent:0-0': '이 블럭은 강조색이 없어요 — 왼쪽·오른쪽 글자색만 있어요' } },
-        content: { dim: dimRows(['chb-align-btn', 'chb-stars-toggle', 'chb-text-input', 'chb-profile-thumb', 'chb-profile-name-input', 'chb-hide-profile', 'chb-stars-num', 'chb-lines-hint'], CHB_ITEM) },
+        layout: { skip: ['gap:0-1', 'dimensions', 'clip-content'] },
+        typography: { skip: TYPO_SIZE_ONLY },
+        fill: { skip: ['cvar'] },
+        effects: { skip: ['*'] }, selection: { skip: ['accent'] },
+        content: { skip: ['chb-align-btn', 'chb-stars-toggle', 'chb-text-input', 'chb-profile-thumb', 'chb-profile-name-input', 'chb-hide-profile', 'chb-stars-num', 'chb-lines-hint'] },
       } },
     { sel: '.qa-block', p: 'qa', block: '54',
       sec: { template: TPL },
@@ -216,30 +141,22 @@ export default {
         'special:Icon': { 'cvb-icon-color-pick:0-0': 'cvb-icon-color-pick', 'cvb-iconbg-pick:0-0': 'cvb-iconbg-pick' },
         'special:Card': { 'cvb-title-color-pick:0-0': 'cvb-title-color-pick', 'cvb-desc-color-pick:0-0': 'cvb-desc-color-pick', 'cvbsel-size:0-0': 'cvbsel-size', 'cvbsel-bg': 'cvbsel-bg-pick', 'cvbsel-fit': 'cvbsel-fit', 'cvbsel-img-add:0-0': 'cvbsel-img-add', 'cvbsel-img-del:0-0': 'cvbsel-img-del' },
         'special:Label': { 'cvb-text-bg-swatch': 'cvb-text-bg-swatch', 'cvb-text-bg-top-swatch': 'cvb-text-bg-top-swatch' },
-        layout: { 'exclude-padding:0-0': 'cvb-fullbleed-toggle', 'gap:0-0': 'cvb-gap-number', 'indiv-pad': 'cvb-padx-number' },
+        layout: { 'dimensions:0-0': 'cvb-w', 'dimensions:0-1': 'cvb-h', 'exclude-padding:0-0': 'cvb-fullbleed-toggle', 'gap:0-0': 'cvb-gap-number', 'indiv-pad': 'cvb-padx-number' },
         typography: { 'font:0-0': 'cvb-title-font-picker', 'weight-size:0-0': 'cvb-title-font-weight', 'weight-size:0-1': 'cvb-title-number' },
         fill: { 'color:0-0': 'cvb-text-area-controls' },
       },
       exc: {
-        layout: { dim: {
-          'gap:0-1': '이 블럭은 간격이 하나예요',
-          'dimensions:end': '이 블럭은 이 칸을 받지 않아요',
-          'clip-content:0-0': '이 블럭은 이 칸을 받지 않아요',
-        } },   /* 31 카드 칸 수 피커(cvb-grid-picker) = Design Layout(8910 CTGTB4 v2.6-target tab=Design) — comp 걷음 */
-        typography: { dim: {
-          'text-style:0-0': '그리개가 제목 글꼴·굵기·크기만 읽어요',
-          'line-height:0-0': '그리개가 제목 글꼴·굵기·크기만 읽어요',
-          'line-height:0-1': '그리개가 제목 글꼴·굵기·크기만 읽어요',
-        } },
-        fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요' } },
+        layout: { skip: ['gap:0-1', 'dimensions:end', 'clip-content'] },
+        typography: { skip: ['text-style', 'line-height'] },
+        fill: { skip: ['cvar'] },
         effects: { skip: ['*'] }, selection: { skip: ['*'] },
-        content: { dim: dimRows(['cvb-card-title-input', 'cvb-card-desc-input', 'cvb-slot-input'], CVB_ITEM), dimIfMissing: { 'cvbsel-scope': CVBSEL, 'prop-hint': CVBSEL, 'cvb-card-items': CVBLK, 'cvb-img-shape-group': CVBLK, 'cvb-desc-number': CVBLK, 'cvb-layer-list': '자유 배치 캔버스에서만 써요' } },
-        'special:Card': { drop: ['.prop-std-rest > .cvb-text-area-dim:not(:has(input, select, button))'], dimIfMissing: { 'cvb-title-color-pick:0-0': CVBLK, 'cvb-desc-color-pick:0-0': CVBLK, 'cvbsel-bg': CVBSEL, 'cvbsel-size:0-0': CVBSEL, 'cvbsel-fit': CVBSEL, 'cvbsel-img-add:0-0': CVBSEL } },
+        content: { skip: ['cvb-card-title-input', 'cvb-card-desc-input', 'cvb-slot-input'] },
+        'special:Card': { drop: ['.prop-std-rest > .cvb-text-area-dim:not(:has(input, select, button))'] },
       } },
     { sel: '.coupon-block', p: 'cpn', block: '40',
       sec: { template: TPL, fill: { 'color:0-0': 'cpn-fill-box' } },
       exc: {
-        fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요' } },
+        fill: { skip: ['cvar'] },
         layout: { skip: ['*'] }, typography: { skip: ['*'] }, effects: { skip: ['*'] }, selection: { skip: ['*'] },
       } },
   ],
