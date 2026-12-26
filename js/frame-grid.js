@@ -929,6 +929,7 @@ export function frameGridPasteCells() {
   window.pushHistory?.('칸 범위 붙여넣기');
   if (dropped) window.showToast?.(`그리드 밖이거나 합친 칸에 가린 ${dropped}칸은 버렸어요`);
   window.buildLayerPanel?.(); window.scheduleAutoSave?.();
+  if (tgt.isConnected && tgt.classList.contains('selected')) window.showFrameProperties?.(tgt);   // 98 — 붙인 칸이 골라진 채면 패널을 그 칸 값으로 다시 그림(안 그리면 붙이기 전 Clip content·테두리 값이 남아 보임 · 키 손 0)
   return written > 0 || dropped > 0;
 }
 
