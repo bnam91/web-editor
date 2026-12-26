@@ -63,6 +63,8 @@ const ADD = {
   '46': ['addRadialBlock()', 'radial-block'], '47': ['addBanner02Block()', 'banner02-block'], '48': ['addBannerBlock()', 'frame-block'],
   '50': ['addInnerCardBlock()', 'innercard-block'], '55': ['addDuoBlock()', 'grid-block'], '57': ['addMockupBlock()', 'mockup-block'],
   '67': ['addGradientBlock()', 'gradient-block'], '68': ['addZoomBlock()', 'zoom-block'],
+  /* U403 덧(탑 261227 · 카탈로그 d368305 에 69·69m 문서 들어옴 → «넣는 식 없음(69)») — 69 = check-census :54 그대로 · 69m = 두 색 벡터(_u403-s2.js:39 SVG2 · 여러 색 상태) */
+  '69': ['addVectorBlock()', 'vector-block'], '69m': [`addVectorBlock('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="5" height="10" fill="#ff0000"/><rect x="5" width="5" height="10" fill="#0000ff"/></svg>')`, 'vector-block'],
   annotation: ['ANNOT', 'annotation-block'], ng: ['NG', 'frame-block'], ngc: ['NGC', 'frame-block'],
   /* 70 섹션(라벨 클릭) · 71 섹션(몸 클릭 · 같은 패널) = selectSection(editor.js:4658) · 74 = 유튜브 썸네일 섹션 addYoutubeThumbSection(block-factory.js:1666 · data-thumb="youtube" · 핀 484) */
   '70': ['SEC', 'section-block'], '71': ['SEC', 'section-block'], '74': ['YT', 'section-block'],
@@ -411,7 +413,9 @@ const DIFF_CTX = { before: 60, after: 80 };
 /* 보여 주기 글 자르기 · 단언 아님 */
 const diffAt = (nn, a, b) => { let k = 0; while (k < a.length && a[k] === b[k]) k++; const cut = (x) => x.slice(Math.max(0, k - DIFF_CTX.before), k + DIFF_CTX.after); return `${nn} @${k} «${cut(a)}» ↔ «${cut(b)}»`; };
 /* 깃발 끔 = 바탕 6ecb8848a — 묶음마다 문서 차례 첫 블럭(chart 첫 = 29 · 37 거름 걷음: 37 = Component 문서 · 지디 261226) */
-const SAMPLE = Object.values(DOCS.reduce((m, d) => (m[d.fam] ||= d, m), {}));
+/* ★기대 바뀜(탑 261227 · 지디 «ⓔ 고정본 낡음 고침»): 묶음 첫 블럭을 카탈로그에서 뽑으면 카탈로그가 바뀔 때(d368305 · asset 첫 = 14 · sticker 첫 = 59) 고정본에 없는 블럭을 «» 와 견줘 빨 → 고정본이 뜬 블럭으로 못 박음 */
+const SAMPLE_NN = ['01', '19', '22', '28', '29', '31', 'annotation'];   /* = cti-off-base-6ecb8848a.json 열쇠 */
+const SAMPLE = SAMPLE_NN.map((nn) => DOCS.find((d) => d.nn === nn) || { nn, fam: '?' });
 test.describe('Component 탭 import — 깃발 끔 = 바탕', () => {
   test(`ⓔ 끔 패널 = 바탕 6ecb8848a(묶음마다 하나: ${SAMPLE.map((d) => d.fam + ' ' + d.nn).join(' · ')})`, async ({ page }) => {
     test.setTimeout(120000);
