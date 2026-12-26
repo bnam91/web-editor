@@ -136,7 +136,7 @@ const SECTION_EXC = {
   selection: { stateWhy: { 'sec-txt-body:0-0': '섹션에 그 글 종류가 있을 때만(text-selection-colors.js:31)', 'sec-txt-caption:0-0': '섹션에 그 글 종류가 있을 때만(text-selection-colors.js:31)', 'sec-txt-label:0-0': '섹션에 그 글 종류가 있을 때만(text-selection-colors.js:31)' }, notes: [OMIT('sec-txt-*:0-0(그 글 종류가 섹션에 없을 때만 · 있으면 다리 산 칸)', 'text-selection-colors.js:31 — 있는 글 종류만 줄을 냄')] },
   /* 표준 Templates = 폼 늘 펼침(apply.js:183 꼴) — 칸 다 옮긴 빈 폼 #sec-tpl-form 을 보관함으로 · 여닫이 sec-tpl-toggle(aria-controls)도 drop 이 같이 걷음 */
   template: { stateWhy: { 'folder-new:0-0': '«New folder…» 고를 때만 새 폴더 칸이 보여요(prop-frame.js:744 · prop-section.js:815 display none)' }, drop: ['sec-tpl-form'] },
-  'special:Layout': { stateWhy: { 'sec-pin-hidden-row': '고정 섹션이 블럭을 숨길 때만 있어요(prop-section.js:743 display none)' } },
+  'special:Layout': { stateWhy: { '*': '절째 = 높이 고정(📌) 섹션이 블럭을 숨길 때만 보여요 — 숨은 블럭 0 이면 section-pin.js:213–214 refreshPanel 이 이 덧 머리 절(data-std-comp-sec)을 display none · 70·71·74 Component 절은 이 하나뿐', 'sec-pin-hidden-row': '고정 섹션이 블럭을 숨길 때만 있어요(prop-section.js:743 display none · section-pin.js:212)' } },   /* '*' = 절 통째 까닭(탑 e5 자 · 앱은 stateWhy 안 읽음 = 손 0) */
 };
 
 /* Component 절 문서(section-component-38@main) — Profile 머리 줄 = 앱 content(지디 판 · ca1de57df) */
