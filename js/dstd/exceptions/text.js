@@ -16,7 +16,7 @@ export default {
   },
   layout: {
     notes: [
-      { block: '01,02,03,04,05,06,07,08,10,11', rule: '📌 끝 칸 = Hug 켬/끔 #txt-ratio(같은 일 · 켬/끔 거꾸로 · 저장 키 data-hug 그대로) — 뒤집기 한 곳 = bridge PIN_FROM_HUG(exc.layout.invert) · apply 가 아직 안 읽음 = aria-pressed 는 Hug 기준(대성 몫)', src: 'prop-text-wireup-position.js:30', keep: '지디 판 ①' },
+      { block: '01,02,03,04,05,06,07,08,10,11', rule: '📌 끝 칸 = Hug 켬/끔 #txt-ratio(같은 일 · 켬/끔 거꾸로 · 저장 키 data-hug 그대로) — 뒤집기 한 곳 = bridge PIN_FROM_HUG(exc.layout.invert) · apply 가 읽음(보이는 것만 📌·눌림 뒤집음 · aria-pressed·aria-label = Hug 그대로 · title 두 뜻 · 지디 261227 ⓑ)', src: 'prop-text-wireup-position.js:30', keep: '지디 판 ①' },
       { block: '01,02,03,04,05,06,07,08,10,11,13', rule: '높이 칸 skip + 덩이 보관함 — #txt-height-number 는 늘 막힌 «Hug» 칸(h.auto · 높이는 글이 정함)', src: 'prop-text-template.js:195', keep: '' },
       { block: '13', rule: 'Q7 옛 몸 size·padding → 표준 layout 다리(너비 · indiv-pad 덩이) · 끝 칸 #txt-ratio = 라이너는 막힌 비율 단추(일 0) → skip(높이 칸과 한 덩이 보관함)', src: 'liner-transform', keep: '지디 Q7' },
       { block: '09', rule: '높이 칸·끝 칸 skip + 덩이 보관함 — #lg-height-number 늘 «Hug» 막힘 · #lg-ratio 는 막힌 비율 단추(배선 0 · Component 로 옮길 일 없음)', src: 'prop-label-group.js:152', keep: '' },

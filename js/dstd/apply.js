@@ -67,7 +67,7 @@ const pick = (br, block) => (br.byBlock || []).find((e) => e.sel && block?.match
 const blkOf = (ent) => (ent?.block ? String(ent.block).split(',') : [/section-component-([^@]+)@main/.exec(ent?.compDoc || '')?.[1]].filter(Boolean));
 /* not(카탈로그 1b9ce2a): 패널의 블럭이 모두 not 일 때만 줄 뺌 — 한 블럭이라도 쓰면 그림(기능 잃음 0) */
 const onlyOk = (r, bs) => (!r.only || r.only.some((b) => bs.includes(b))) && !(r.not && bs.length && bs.every((b) => r.not.includes(b)));
-const mergeX = (a = {}, b = {}) => ({ keepOld: [...(a.keepOld || []), ...(b.keepOld || [])], skip: [...(a.skip || []), ...(b.skip || [])], keepRest: [...(a.keepRest || []), ...(b.keepRest || [])], dim: { ...(a.dim || {}), ...(b.dim || {}) }, dimIfMissing: { ...(a.dimIfMissing || {}), ...(b.dimIfMissing || {}) }, mean: { ...(a.mean || {}), ...(b.mean || {}) }, drop: [...(a.drop || []), ...(b.drop || [])] });
+const mergeX = (a = {}, b = {}) => ({ keepOld: [...(a.keepOld || []), ...(b.keepOld || [])], skip: [...(a.skip || []), ...(b.skip || [])], keepRest: [...(a.keepRest || []), ...(b.keepRest || [])], dim: { ...(a.dim || {}), ...(b.dim || {}) }, dimIfMissing: { ...(a.dimIfMissing || {}), ...(b.dimIfMissing || {}) }, mean: { ...(a.mean || {}), ...(b.mean || {}) }, drop: [...(a.drop || []), ...(b.drop || [])], invert: [...(a.invert || []), ...(b.invert || [])] });
 const DOC_OF = { size: 'layout', padding: 'layout' };
 const SKIP_SECS = new Set(['export']);   /* template = 그 블럭 byBlock 에 template 다리 있을 때만(판정 ⑤ · 없으면 옛 몸 그대로) */
 const WRAP = '.prop-icon-input, .prop-color-field, .ui-check';   /* .ui-check = 체크 + 라벨 글째(261223 · Clip content 등 라벨 떨어짐) */
@@ -161,6 +161,9 @@ function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = 
   for (const v of X.drop) { const q = v.replaceAll('{p}', P); const n = /^[.\[]/.test(q) ? panel.querySelector(q) : panel.querySelector('#' + CSS.escape(q)); if (!n) continue;
     const hold = holdOf(panel);
     for (const d of [n, ...(n.id ? panel.querySelectorAll(`[aria-controls="${CSS.escape(n.id)}"]`) : [])]) { d.hidden = true; d.dataset.stdDrop = ''; hold.appendChild(d); } }
+  /* invert = 표준 끝 칸 꼴(📌 높이 고정)이 앱 단추와 켬/끔 거꾸로(text #txt-ratio = Hug · 지디 261227 ⓑ) — 보이는 것만 뒤집음: 그림 📌 · 눌림 칠(.active) = Hug 꺼짐 · aria-pressed·aria-label = 앱 값(Hug) 그대로 · title = 두 뜻 · 클릭마다 패널 다시 그려 이 자리 다시 돎 */
+  for (const k of X.invert || []) { const v = [map[k]].flat()[0]; const n = typeof v === 'string' && std.querySelector('#' + CSS.escape(v.replaceAll('{p}', P))); if (!n) continue;
+    n.dataset.stdInvert = ''; n.textContent = '📌'; n.title = 'Pin height — off = Hug contents'; n.classList.toggle('active', n.getAttribute('aria-pressed') !== 'true'); }
   return { std, rest, merged };
 }
 function applyDoc(K, secs, fam, st, block, panel) {
