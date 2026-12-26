@@ -155,7 +155,7 @@ export default {
         layout: { skip: ['dimensions:end', 'clip-content'] },
         typography: { skip: ['text-style', 'line-height'] },
         /* 칸이 표준 줄로 나간 뒤 라벨만 남는 앱 줄 걷음 */
-        fill: { skip: FILL_NONE, drop: ['[data-slot-kind="card-overlay"] > .prop-row:not([id]):not(:has(input, button))', '[id="cvb-grad-op-row"]:not(:has(input))', '[id="cvb-grad-stop-row"]:not(:has(input))'] },
+        fill: { skip: FILL_NONE, stateWhy: { 'card-grad-op:0-0': '어둠 그라데이션을 고르면 있어요', 'card-grad-op:0-1': '어둠 그라데이션을 고르면 있어요', 'card-grad-stop:0-0': '선형 그라데이션일 때 있어요', 'card-grad-stop:0-1': '선형 그라데이션일 때 있어요' }, drop: ['[data-slot-kind="card-overlay"] > .prop-row:not([id]):not(:has(input, button))', '[id="cvb-grad-op-row"]:not(:has(input))', '[id="cvb-grad-stop-row"]:not(:has(input))'] },
         effects: { skip: ['*'] }, selection: { skip: ['*'] },
         'special:Card': { drop: ['.prop-std-rest > .cvb-text-area-dim:not(:has(input, select, button))'] },
       } },

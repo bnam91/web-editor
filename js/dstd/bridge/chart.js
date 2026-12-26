@@ -105,7 +105,7 @@ const ifgCompExc = {
 };
 const ifgSec = { ...gridSec, layout: { ...gridSec.layout, 'grid-picker': '{p}-grid-picker', 'gap:0-1': ['{p}-row-gap-number', '{p}-child-gap-number'] } };   /* grid-picker = 카탈로그 only 37 · 줄 통째 = 피커 덩이(머리 열·행·접기 + 피커 · prop-grid.js:4336~4340) */
 const { appearance: _a37, ...ifgExc0 } = gridExc;
-const ifgExc = { ...ifgExc0, layout: { skipWhy: { 'clip-content:0-0': NO }, stateWhy: GAP_MISS0, notes: ['판정 3 (가) 반영 중 · 시험 전 · grd-col-gap → gap:0-0 · grd-row-gap + 블럭 간격 grd-child-gap → gap:0-1(값 배열) · 1열/1행·자식 없음 = 앱이 칸 안 그림 → dimIfMissing'] } };
+const ifgExc = { ...ifgExc0, layout: { drop: ['[hidden]:has(> [role="group"] [id="{p}-valign-group"])'] /* 숨은 세로 정렬 단추(prop-grid.js:4347 hidden · 보이는 집 = Position 정렬 «자식») — 37 은 자기 layout exc 가 GRID_PLACE 를 덮어 rest 로 빠지던 것 */, skipWhy: { 'clip-content:0-0': NO }, stateWhy: GAP_MISS0, notes: ['판정 3 (가) 반영 중 · 시험 전 · grd-col-gap → gap:0-0 · grd-row-gap + 블럭 간격 grd-child-gap → gap:0-1(값 배열) · 1열/1행·자식 없음 = 앱이 칸 안 그림 → dimIfMissing'] } };
 
 /* 꺼진 칸 0(지디 261227 · card cfc23a54b 꼴) — skipWhy = 그 블럭에서 일 안 하는 칸(카탈로그 뼈대 칸 · 앱 칸 없음) → skip(줄 칸을 다 덮으면 줄째) · 까닭 글은 그대로 남김
  * stateWhy = 상태 따라 있는 칸(다리 노드가 그 상태에만 있음) = 기록만 · 노드 없으면 빈 칸(흐림 0) · apply 는 둘 다 안 읽고 off() 가 skip 으로만 바꿈 */
