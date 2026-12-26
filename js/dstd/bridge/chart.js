@@ -32,7 +32,7 @@ const STROKE_PRESET = { 'grd-stroke-preset:0-0': '{p}-stroke-preset' };   /* 카
 /* 29·55 Layout 크기 줄 = 0-0 Width · 0-1 Fixed/Fill(지디 261227 ⓔ6 · prop-grid.js:3405 · 높이 = Hug 라 칸 없음 · 37 은 ifgExc 가 0-1 skip 그대로) */
 const gridSec = {
   position: { ...POS_ALIGN, 'position:0-0': '{p}-x-number', 'position:0-1': '{p}-y-number' },
-  layout: { 'grid-picker:0-0': '{p}-grid-picker', 'dimensions-w:0-0': '{p}-width-number', 'dimensions-w:end': '{p}-ratio', 'indiv-pad': '{p}-cellpady-number', 'exclude-padding:0-0': '{p}-use-padx', 'gap:0-0': '{p}-col-gap-number', 'gap:0-1': '{p}-row-gap-number', ...CELLALL },
+  layout: { 'grid-picker': '{p}-grid-picker', 'dimensions-w:0-0': '{p}-width-number', 'dimensions-w:end': '{p}-ratio', 'indiv-pad': '{p}-cellpady-number', 'exclude-padding:0-0': '{p}-use-padx', 'gap:0-0': '{p}-col-gap-number', 'gap:0-1': '{p}-row-gap-number', ...CELLALL },
   fill: { 'color:0-0': '{p}-cellall-bg-hex', 'color-text:0-0': '{p}-typo-color-hex', 'cvar:0-0': '{p}-typo-color-chips', 'color-bg:0-0': ['{p}-bbg-hex', '{p}-bbg-fill-add'], 'color-bg:end': '{p}-bbg-fill-eye' },
   stroke: { ...STROKE_PRESET, 'stroke-sides': '{p}-border-w-number' },   /* 칸 열쇠 = topOf(접기 몸 {p}-stroke-body 노드째면 높이 0 · blk24 회귀 ② · 8004 전 꼴) */
   appearance: { corners: ['{p}-opacity', '{p}-cellall-radius'] },
@@ -105,7 +105,7 @@ const ifgCompExc = {
   content: { ...gridCompExc.content, stateWhy: { ...gridCompExc.content.stateWhy, 'grd-img-cbg-color:0-0': CIRCLE(''), 'grd-img-ctext:0-0': CIRCLE(''), 'grd-circle-kid-add:0-0': CIRCLE(''), 'grd-img-ctcol-color:0-0': CIRCLE('글자 넣은'), 'grd-img-ctsize:0-0': CIRCLE('글자 넣은') },
     notes: ['CTGTB4 37#3~26 · 29 와 같은 칸 = gridComp 열쇠 · 원 줄 5 = 37 몫(js/props/prop-grid.js:1924~1947 · 글 색·크기 = 원 안 글 있을 때만)'] },
 };
-const ifgSec = { ...gridSec, layout: { ...gridSec.layout, 'grid-picker:0-0': '{p}-grid-picker', 'gap:0-1': ['{p}-row-gap-number', '{p}-child-gap-number'] } };   /* grid-picker = 카탈로그 only 37 · 줄 통째 = 피커 덩이(머리 열·행·접기 + 피커 · prop-grid.js:4336~4340) */
+const ifgSec = { ...gridSec, layout: { ...gridSec.layout, 'grid-picker': '{p}-grid-picker', 'gap:0-1': ['{p}-row-gap-number', '{p}-child-gap-number'] } };   /* grid-picker = 카탈로그 only 37 · 줄 통째 = 피커 덩이(머리 열·행·접기 + 피커 · prop-grid.js:4336~4340) */
 const { appearance: _a37, ...ifgExc0 } = gridExc;
 const ifgExc = { ...ifgExc0, layout: { drop: ['[hidden]:has(> [role="group"] [id="{p}-valign-group"])'] /* 숨은 세로 정렬 단추(prop-grid.js:4347 hidden · 보이는 집 = Position 정렬 «자식») — 37 은 자기 layout exc 가 GRID_PLACE 를 덮어 rest 로 빠지던 것 */, skipWhy: { 'clip-content:0-0': NO }, stateWhy: GAP_MISS0, notes: ['판정 3 (가) 반영 중 · 시험 전 · grd-col-gap → gap:0-0 · grd-row-gap + 블럭 간격 grd-child-gap → gap:0-1(값 배열) · 1열/1행·자식 없음 = 앱이 칸 안 그림 → dimIfMissing'] } };
 
