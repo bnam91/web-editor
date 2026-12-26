@@ -6,6 +6,12 @@ const POS_XY = { 'position:0-0': 'stk-xy-x', 'position:0-1': 'stk-xy-y' };
 const ROT = { 'rotation:0-0': '{p}-rot-num', 'rotation:0-1': '{p}-rot-90', 'rotation:0-2': '{p}-flip-h', 'rotation:0-3': '{p}-flip-v' };
 const BASIC_TYPO = { 'weight-size:0-0': 'stk-typo-font-weight', 'weight-size:0-1': 'stk-typo-size-number', 'text-style': 'stk-typo-style-group' };
 const APP = { corners: 'stk-app' };
+/* U403 A5 — Fill color-text·color-bg 줄(mol-fill · 판정 2 = 칠이 블럭 칠 아닌 블럭만 산 칸) = 이 묶음은 흐림 + 까닭(판정 10 «숨기지 말고 흐림» · 빈 칸 stdEmpty 0) */
+const FILL_BG_WHY = '이 블럭 칠은 위 Color 줄 하나예요';
+const TB = (txt) => ({ 'color-text:0-0': txt, 'color-text:end': txt, 'color-bg:0-0': FILL_BG_WHY, 'color-bg:end': FILL_BG_WHY });
+const TB_TYPO = TB('글자 색은 Typography 에서 바꿔요'), TB_NONE = TB('이 블럭은 글자가 없어요');
+/* U403 A5 — 59·73 Fill 색 = 칸 0-0 에 칠 덩이(.ui-fill)만(줄 통째면 라벨 칸·비율 잃음) · 남은 이름표 덩이(Shape fill/Number color)는 숨은 보관함(drop) */
+const STK_FILL = { 'color:0-0': '[id="stk-colors-section"] > .ui-fill' };
 
 export default {
  p: 'stk',
@@ -16,21 +22,21 @@ export default {
     exc: {
      layout: { dim: { 'gap:0-0': '이 블럭은 안에 든 것이 없어 간격이 없어요', 'gap:0-1': '이 블럭은 안에 든 것이 없어 간격이 없어요' } },
      position: { skip: ['*'] }, typography: { skip: ['*'] }, stroke: { skip: ['*'] }, effects: { skip: ['*'] },
-     fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요' } },
+     fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요', ...TB_NONE } },
     } },
   { sel: '.sticker-block[data-shape="highlight"]', block: '64', p: 'stk',
     sec: { fill: { color: 'stk-hl-fill-box' }, appearance: APP },
     exc: {
      layout: { dim: { 'gap:0-0': '이 블럭은 안에 든 것이 없어 간격이 없어요', 'gap:0-1': '이 블럭은 안에 든 것이 없어 간격이 없어요' } },
      position: { skip: ['*'] }, typography: { skip: ['*'] }, stroke: { skip: ['*'] }, effects: { skip: ['*'] },
-     fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요' } },
+     fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요', ...TB_NONE } },
     } },
   { sel: '.sticker-block[data-shape="arrow"]', block: '65', p: 'stk',
     sec: { fill: { color: 'stk-arrow-fill-box' }, stroke: { 'stroke-sides': 'stk-arrow-stroke-box' }, appearance: APP },
     exc: {
      layout: { dim: { 'gap:0-0': '이 블럭은 안에 든 것이 없어 간격이 없어요', 'gap:0-1': '이 블럭은 안에 든 것이 없어 간격이 없어요' } },
      position: { skip: ['*'] }, typography: { skip: ['*'] }, effects: { skip: ['*'] },
-     fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요' } },
+     fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요', ...TB_NONE } },
     } },
   { sel: '.sticker-block[data-shape="text"]', block: '60', p: 'stk-t',
     sec: {
@@ -45,7 +51,7 @@ export default {
      layout: { dim: { 'gap:0-0': '이 블럭은 안에 든 것이 없어 간격이 없어요', 'gap:0-1': '이 블럭은 안에 든 것이 없어 간격이 없어요' } },
      position: { dim: { 'alignment:0-0': '이 블럭은 이 칸을 받지 않아요', 'alignment:end': '이 블럭은 이 칸을 받지 않아요', 'position:0-0': '스티커 자리는 캔버스에서 끌어 옮겨요 — X/Y 칸은 곧 지원', 'position:0-1': '스티커 자리는 캔버스에서 끌어 옮겨요 — X/Y 칸은 곧 지원' } },
      typography: { dim: { 'line-height:0-0': '이 블럭은 줄간격을 받지 않아요' } },
-     fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요' } },
+     fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요', ...TB_TYPO } },
     } },
   { sel: '.sticker-block[data-shape="icon"]', block: '61', p: 'stk-icon',
     sec: { position: ROT, fill: { color: 'stk-icon-fill-box' }, appearance: APP },
@@ -53,7 +59,7 @@ export default {
      layout: { dim: { 'gap:0-0': '이 블럭은 안에 든 것이 없어 간격이 없어요', 'gap:0-1': '이 블럭은 안에 든 것이 없어 간격이 없어요' } },
      typography: { skip: ['*'] }, stroke: { skip: ['*'] }, effects: { skip: ['*'] },
      position: { dim: { 'alignment:0-0': '이 블럭은 이 칸을 받지 않아요', 'alignment:end': '이 블럭은 이 칸을 받지 않아요', 'position:0-0': '이 블럭은 이 칸을 받지 않아요', 'position:0-1': '이 블럭은 이 칸을 받지 않아요' } },
-     fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요' } },
+     fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요', ...TB_NONE } },
     } },
   { sel: '.sticker-block[data-shape="coin"]', block: '62', p: 'stk',
     sec: { position: { position: 'stk-coin-pos-section', ...ROT }, appearance: APP },
@@ -70,13 +76,13 @@ export default {
      position: { dim: { 'alignment:0-0': '이 블럭은 이 칸을 받지 않아요', 'alignment:end': '이 블럭은 이 칸을 받지 않아요', 'position:0-0': '스티커 자리는 캔버스에서 끌어 옮겨요 — X/Y 칸은 곧 지원', 'position:0-1': '스티커 자리는 캔버스에서 끌어 옮겨요 — X/Y 칸은 곧 지원' } },
     } },
   { sel: '.sticker-block[data-count]:not([data-count=""])', block: '73', p: 'stk',
-    sec: { position: { ...POS_XY, ...ROT }, typography: BASIC_TYPO, fill: { color: 'stk-colors-section' }, appearance: APP },
+    sec: { position: { ...POS_XY, ...ROT }, typography: BASIC_TYPO, fill: STK_FILL, appearance: APP },
     exc: {
      layout: { dim: { 'gap:0-0': '이 블럭은 안에 든 것이 없어 간격이 없어요', 'gap:0-1': '이 블럭은 안에 든 것이 없어 간격이 없어요' } },
      stroke: { skip: ['*'] }, effects: { skip: ['*'] },
      position: { dim: { 'alignment:0-0': '이 블럭은 이 칸을 받지 않아요', 'alignment:end': '이 블럭은 이 칸을 받지 않아요', 'position:0-0': '스티커 자리는 캔버스에서 끌어 옮겨요 — X/Y 칸은 곧 지원', 'position:0-1': '스티커 자리는 캔버스에서 끌어 옮겨요 — X/Y 칸은 곧 지원' } },
      typography: { dim: { 'font:0-0': '이 블럭은 폰트를 받지 않아요', 'line-height:0-0': '이 블럭은 줄간격을 받지 않아요', 'line-height:0-1': '이 블럭은 자간을 받지 않아요', 'text-alignment:0-0': '이 블럭은 글 정렬을 받지 않아요' } },
-     fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요' } },
+     fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요', ...TB_TYPO }, drop: ['stk-colors-section'] },
     } },
   { sel: '.annotation-block', block: 'x:showAnnotationProperties', p: 'annot', compDoc: 'section-component-annotation@main',
     sec: {
@@ -100,16 +106,16 @@ export default {
      'special:Endpoints': { dimIfMissing: { 'annot-anchor-rot-num:0-0': '이 끝 모양은 회전이 없어요' } },
      position: { dim: { 'alignment:end': '이 블럭은 이 칸을 받지 않아요', 'rotation:0-0': '주석은 회전이 없어요 — 끝 방향은 두 끝점이 정해요', 'rotation:0-1': '주석은 회전이 없어요 — 끝 방향은 두 끝점이 정해요', 'rotation:0-2': '주석은 회전이 없어요 — 끝 방향은 두 끝점이 정해요', 'rotation:0-3': '주석은 회전이 없어요 — 끝 방향은 두 끝점이 정해요' } },
      typography: { dim: { 'font:0-0': '이 블럭은 폰트를 받지 않아요', 'weight-size:0-0': '이 블럭은 굵기를 받지 않아요', 'text-style:0-0': '이 블럭은 글 꾸밈을 받지 않아요', 'line-height:0-0': '이 블럭은 줄간격을 받지 않아요', 'line-height:0-1': '이 블럭은 자간을 받지 않아요', 'text-alignment:0-0': '이 블럭은 글 정렬을 받지 않아요' } },
-     fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요' } },
+     fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요', ...TB('글자 색은 위 Color 줄 안에 같이 있어요') } },   /* 현빈 261223 ② — 글자색 = annot-fill-box 안 */
     } },
   { sel: '.sticker-block', block: '59', p: 'stk',
-    sec: { position: { ...POS_XY, ...ROT }, typography: BASIC_TYPO, fill: { color: 'stk-colors-section' }, stroke: { 'stroke-sides': 'stk-ring-stroke' }, appearance: APP },
+    sec: { position: { ...POS_XY, ...ROT }, typography: BASIC_TYPO, fill: STK_FILL, stroke: { 'stroke-sides': 'stk-ring-stroke' }, appearance: APP },
     exc: {
      layout: { dim: { 'gap:0-0': '이 블럭은 안에 든 것이 없어 간격이 없어요', 'gap:0-1': '이 블럭은 안에 든 것이 없어 간격이 없어요' } },
      effects: { skip: ['*'] },
      position: { dim: { 'alignment:0-0': '이 블럭은 이 칸을 받지 않아요', 'alignment:end': '이 블럭은 이 칸을 받지 않아요', 'position:0-0': '스티커 자리는 캔버스에서 끌어 옮겨요 — X/Y 칸은 곧 지원', 'position:0-1': '스티커 자리는 캔버스에서 끌어 옮겨요 — X/Y 칸은 곧 지원' } },
      typography: { dim: { 'font:0-0': '이 블럭은 폰트를 받지 않아요', 'line-height:0-0': '이 블럭은 줄간격을 받지 않아요', 'line-height:0-1': '이 블럭은 자간을 받지 않아요', 'text-alignment:0-0': '이 블럭은 글 정렬을 받지 않아요' } },
-     fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요' } },
+     fill: { dim: { 'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요', ...TB_TYPO }, drop: ['stk-colors-section'] },
     } },
  ],
 };

@@ -43,7 +43,7 @@ export default {
     "block": "73",
     "rule": "countShape none = 이름 «Number color» + Text color 줄 숨김",
     "src": "js/props/prop-sticker.js:341",
-    "keep": "이름표 유지"
+    "keep": "U403 A5 — 색 칸 = Fill color:0-0(.ui-fill 만) · 이름표 덩이(Shape fill/Number color)는 drop(숨은 보관함 · 노드 남김) · 줄 라벨 = 표준 «Color» — «Number color» 뜻 라벨은 라벨 갈래 판정 필요"
    },
    {
     "block": "60",
