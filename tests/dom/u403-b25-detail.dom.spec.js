@@ -11,6 +11,9 @@ for (const n of ['01', '29', '37', '55']) {
     test.setTimeout(90000); const errs = await boot(page); await openBlock(page, n);
     const out = await page.evaluate((boxSrc) => { const box = eval(boxSrc); return [...document.querySelectorAll('#panel-right [data-mod]')].map((m) => { const s = m.closest('.prop-section'); const body = s && s.querySelector('.prop-sec-body'); return { mod: m.dataset.mod, rid: m.dataset.rid || m.closest('[data-rid]')?.dataset.rid || '', sec: s?.dataset.sec, row: box(m), body: box(body), secState: s?.dataset.secState || '', open: s ? !s.classList.contains('collapsed') : null, kids: [...m.children].slice(0, 3).map((c) => (c.id || c.className || c.tagName) + ':' + JSON.stringify(box(c))) }; }); }, box.toString());
     console.log(`[b25 mod ${n}] ${JSON.stringify(out)}`);
+    /* 대조: 01 = 높이 68(초) · blk24~27 의 29·37·55 = 높이 0(빨) — Design Stroke 절의 stroke-sides 줄만(Component 탭 절은 Design 탭에서 숨는 게 맞음) */
+    const ss = out.find((x) => x.sec === 'stroke' && x.rid === 'stroke-sides');
+    if (ss) expect.soft(ss.row.h > 0 && ss.kids.every((k) => !/"h":0[,}]/.test(k)), `★${n} Stroke 절 stroke-sides 줄 높이 > 0 ${JSON.stringify(ss)}`).toBe(true);
     await page.locator('#panel-right').screenshot({ path: shotPath(`b25-mod-${n}.png`) });
     expect(errs, errs.join(' | ')).toEqual([]);
   });
