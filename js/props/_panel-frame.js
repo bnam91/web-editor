@@ -149,6 +149,17 @@ function _posHeadAlignTarget(panel) {
   title.after(g);
 }
 /* U403 A3 — dstd 표준 Appearance 절 머리 끝 = 카탈로그 section-appearance@main [app-eye][fold] · 접기를 안 넘긴 블럭(29·37·55 그리드 · 59~66·73 스티커)에 공용 접기(처음 펼침) · 깃발 끔 = 손 0 */
+/* U403 A1 — dstd 표준 Templates 절(지디 판: 머리 끝 = 절 접기 · 폼 늘 펼침) · 새 폴더 이름 칸 = 늘 보임(꺼진 칸 0 · 글 넣으면 폴더 고르개가 New folder… 로) · 깃발 끔 = 손 0 */
+function _tplHeadFold(panel) {
+  const sec = panel.querySelector('.prop-section[data-sec="template"][data-std-doc]'), head = sec?.querySelector(':scope > .prop-sec-head');
+  if (!head || !sec.id) return;
+  const form = sec.querySelector('#blk-tpl-form'), folder = sec.querySelector('#blk-tpl-folder'), fnew = sec.querySelector('#blk-tpl-folder-new');
+  if (form) form.hidden = false;
+  if (fnew && folder && !fnew.dataset.stdOpen) { fnew.dataset.stdOpen = ''; fnew.style.display = 'block';
+    fnew.addEventListener('input', () => { if (fnew.value.trim()) folder.value = '__new__'; });
+    folder.addEventListener('change', () => { if (folder.value !== '__new__') fnew.value = ''; }); }
+  if (!head.querySelector(':scope > [data-fold-for]')) head.insertAdjacentHTML('beforeend', foldToggleHTML({ forId: sec.id, title: sec.dataset.title || SECTION_TITLE.template, open: true }));
+}
 function _appHeadFold(panel) {
   const sec = panel.querySelector('.prop-section[data-sec="appearance"][data-std-doc]'), head = sec?.querySelector(':scope > .prop-sec-head');
   if (!head || !sec.id || head.querySelector(':scope > [data-fold-for]')) return;
@@ -185,7 +196,7 @@ export function renderPanel(block, { header = '', sections = [], panel = '', pag
    * shortcut: 블럭 없음 + 절 있음 = multi(renderPanel(null) 부르는 곳 = prop-page·prop-multisel·prop-annotation 비우기뿐) — 새 null 패널 생기면 부르는 쪽 인자로 */
   if (propPanel.dataset) { const dp = !globalThis.dstdApply?.FAMILY?.misc || block ? '' : page ? 'page' : sections.length ? 'multi' : ''; if (dp) propPanel.dataset.dstdPanel = dp; else delete propPanel.dataset.dstdPanel; }
   globalThis.dstdApply?.(propPanel, block, sections);
-  if (propPanel.querySelector) { _posHeadAlignTarget(propPanel); _appHeadFold(propPanel); _compHeadFolds(propPanel); }
+  if (propPanel.querySelector) { _posHeadAlignTarget(propPanel); _appHeadFold(propPanel); _tplHeadFold(propPanel); _compHeadFolds(propPanel); }
   if (propPanel.querySelector) { if (compTabInScope(block, page)) mountPanelTabs(block, sections); else if (propPanel.hasAttribute('data-rp-view')) propPanel.removeAttribute('data-rp-view'); }   // 유닛 vm 의 가짜 propPanel(innerHTML 만)엔 DOM 이 없다 · 범위 밖 = 409② 전 바이트 그대로
   if (tpl) wireBlockTemplate(block);
   if (propPanel.querySelector) wireFolds(propPanel, block?.id || (page ? '__page' : ''));   // 366 ⑯ 공용 접기(fold 절 있을 때만 일함)
