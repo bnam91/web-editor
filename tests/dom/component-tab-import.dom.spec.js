@@ -75,6 +75,19 @@ const VFIRST = { '09': ['item'] };
 const ACT = { 'shape-offset-d': '#shape-offset-apply' };
 /* 반영 = 블럭이 아닌 패널 목록인 칸(지디 261226) — 21 분류 고름 = 프리셋 목록 바뀜(prop-iconify.js renderPresetGrid · 미카사3 «아이콘 프리셋 분류 고르면 목록 바뀜») */
 const VIEW = { 'icn-preset-cat': '#icn-preset-grid' };
+/* 단추만 있는 문서 줄(input/select 0) — 사용자 길: 단추 누름 · 잼 = 그 단추 뜻(지디 261226 GO · 70·71·74 #sec-pin-hidden-row · js/props/prop-section.js:1326~1327)
+ * peek = 숨은 블럭(sectionPin.hiddenBlocks)이 다 눈에 보임(잘린 아래쪽 점의 elementFromPoint = 그 블럭) · off = 핀 풀림 + 숨은 0 + #sec-pin-hidden-row 안 보임
+ * 누르기 전엔 거짓이어야(안 누르면 그대로 = 빨 · 양성대조) · 차례 = peek 먼저(off 는 줄을 걷음) · 표에 없는 단추 = 빨(잴 법 없음) */
+const BTN = { 'sec-pin-peek-btn': 'peek', 'sec-pin-off-btn': 'off' };
+const btnOk = (page, how) => page.evaluate(async (how) => {
+  await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
+  const P = window.sectionPin, sec = document.getElementById(window.__ctB), row = document.getElementById('sec-pin-hidden-row');
+  const rowOn = !!row && row.getClientRects().length > 0, hb = P.hiddenBlocks(sec);
+  if (how === 'off') return { ok: !P.isPinned(sec) && hb.length === 0 && !rowOn, pinned: P.isPinned(sec), hidden: hb.length, rowOn };
+  const cut = P.cutY(sec, { evenPeek: true });
+  const seen = hb.filter((b) => { b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(), y = (Math.max(cut ?? r.top, r.top) + r.bottom) / 2, e = document.elementFromPoint(r.left + r.width / 2, y); return !!e && (e === b || b.contains(e)); }).length;
+  return { ok: hb.length > 0 && seen === hb.length, hidden: hb.length, seen };
+}, how);
 /* 헤드리스 가짜 — 하네스 electronAPI(모든 부름 null · _root-harness.js:77) 위에 svgPresets.list «하나만» 갈음 · 다른 부름 = 하네스 그대로(null) · 앱 파일 손 0 */
 const fakeList = (page, cats) => page.evaluate((cats) => { const nul = () => Promise.resolve(null), base = window.electronAPI; const sp = new Proxy({ list: async () => ({ ok: true, categories: cats }) }, { get: (t, k) => (k in t ? t[k] : nul) }); window.electronAPI = new Proxy({ svgPresets: sp }, { get: (t, k) => (k in t ? t[k] : base[k]) }); }, cats);
 const PRESET_CATS = [{ name: 'CA', items: [{ name: 'a1', file: 'a1.svg' }] }, { name: 'CB', items: [{ name: 'b1', file: 'b1.svg' }, { name: 'b2', file: 'b2.svg' }] }];
@@ -230,7 +243,16 @@ const pickV = (page, doc) => page.evaluate(({ doc, ACT, VIEW }) => {
       return { rid: r.rid, how, id: x.id || x.className, val: x.value ?? '', idx: x.selectedIndex ?? -1, n: x.options ? x.options.length : 0, max: x.max ?? '', act: ACT[x.id] || '', view: VIEW[x.id] || '' };
     }
   }
-  return { err: '문서 줄에 고칠 input/select 0' };
+  for (const r of doc.parts.flatMap((p) => p.rows)) {
+    if (r.hold || r.keep) continue;
+    for (const s of secs) {
+      const row = s.querySelector(`.prop-std [data-rid="${CSS.escape(r.rid)}"]`);
+      if (!row || row.querySelector('select, textarea, input')) continue;
+      const bs = [...row.querySelectorAll('button')].filter(live);
+      if (bs.length) return { rid: r.rid, btn: bs.map((b) => b.id || b.className) };
+    }
+  }
+  return { err: '문서 줄에 고칠 input/select 0 · 단추만 있는 줄의 누를 단추 0' + (document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="component"]')?.disabled ? ' · Component 탭 꺼짐(disabled)' : '') };
 }, { doc, ACT, VIEW });
 async function pokeV(page, k) {
   const snap = () => page.evaluate((view) => { if (view) return document.querySelector('#panel-right ' + view)?.innerHTML ?? ''; const b = document.getElementById(window.__ctB); if (!b) return ''; const r = b.getBoundingClientRect(); return b.outerHTML + '|' + JSON.stringify({ ...b.dataset }) + '|' + Math.round(r.width) + 'x' + Math.round(r.height); }, k.view);
@@ -324,13 +346,16 @@ test.describe('Component 탭 import — 문서 = 절 (기대 빨: B 묶음 들�
       test.setTimeout(30000 + 15000 * statesOf(doc.nn).length);
       await boot(page, true);
       if (STUB[doc.nn]) await STUB[doc.nn](page);
-      let k = null;
+      let k = null, kb;
       for (const S of [...new Set([...(VFIRST[doc.nn] || []), ...statesOf(doc.nn)])]) {
         const o = await openBlock(page, doc.nn, S);
         expect(o.err, `[상태] ${doc.nn} «${S || '기본'}» 패널 엶`).toBeUndefined();
         k = { ...(await pickV(page, doc)), S };
-        if (!k.err) break;
+        if (!k.err && !k.btn) break;
+        if (k.btn && kb === undefined) kb = S;
       }
+      /* 단추 줄 = 어느 상태에도 고칠 칸이 없을 때만(19 = collab 상태 input 먼저) */
+      if ((k.err || k.btn) && kb !== undefined) { await openBlock(page, doc.nn, kb); k = { ...(await pickV(page, doc)), S: kb }; }
       expect(k.err, `★${doc.nn} 바꿀 칸(상태 ${statesOf(doc.nn).map((x) => x || '기본').join('·')})`).toBeUndefined();
       if (k.act) {
         /* 값 하나(기본 +7 · 상한 넘으면 −7)로 만듦 → 다시 엶(원 블럭) → 기본값 그대로 만듦 = 양성대조(꼴 달라야) */
@@ -342,6 +367,18 @@ test.describe('Component 탭 import — 문서 = 절 (기대 빨: B 묶음 들�
         expect([r2.n, r2.same], `[양성대조 전제] 기본값 ${k.val} 만들기 → 새 모양 1 · 원 블럭 무변 ${JSON.stringify(r2)}`).toEqual([1, true]);
         console.log(`[ctv act ${doc.nn}] ${k.id}=${v1} → ${r1.geo} · 기본 ${k.val} → ${r2.geo}`);
         expect(r1.geo === r2.geo, `★${doc.nn} 새 모양 꼴이 넣은 값을 따름(${v1}: ${r1.geo} · 기본 ${k.val}: ${r2.geo})`).toBe(false);
+        return;
+      }
+      if (k.btn) {
+        expect(k.btn.filter((id) => !BTN[id]), `★${doc.nn} 단추 줄 ${k.rid} — 잴 법 없는 단추`).toEqual([]);
+        for (const id of Object.keys(BTN).filter((x) => k.btn.includes(x))) {
+          const r0 = await btnOk(page, BTN[id]);
+          expect(r0.ok, `[양성대조] ${doc.nn} #${id} 안 누르면 그대로 ${JSON.stringify(r0)}`).toBe(false);
+          await page.click('#panel-right #' + id);
+          const r1 = await btnOk(page, BTN[id]);
+          console.log(`[ctv btn ${doc.nn}@${k.S || '기본'}] #${id} ${JSON.stringify(r0)} → ${JSON.stringify(r1)}`);
+          expect(r1.ok, `★${doc.nn} #${id} 누름 → ${BTN[id]} ${JSON.stringify(r1)}`).toBe(true);
+        }
         return;
       }
       const r = await pokeV(page, k);
