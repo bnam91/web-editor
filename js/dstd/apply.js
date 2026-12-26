@@ -99,6 +99,10 @@ function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = 
   std.className = 'prop-std';
   std.innerHTML = ASM.sectionLook(APP, rows, blk);   /* blk = 머리 끝 칸 endOnly(카탈로그 endsFor · 9d0e0ca) · shortcut: 여러 블럭 항목은 첫 블럭으로 가름, endOnly 가 그 블럭들을 갈라 적으면 항목을 나눌 것 */
   std.querySelectorAll('.idline').forEach((e) => e.remove());
+  /* 머리 끝 칸 열쇠 'head:end-<j>' = 앱 절 머리 단추를 표준 끝 칸으로 표시(절 머리 줄은 rows0 에서 빠지고 앱 머리가 그대로라 줄 열쇠 길로는 못 읽음 · 70·71·74 #sec-export-toggle · 지디 261227 ①) — ui-fold = 공용 접기 꼴 이름표만(CSS 0 · 공용 배선은 data-fold-for 라 안 붙음 · _panel-frame.js:117) */
+  const H0 = docRows.find((r) => r.kind === 'sec');
+  Object.keys(map).forEach((k) => { const m = /^head:end-(\d+)$/.exec(k); if (!m) return; const e = H0?.ends?.[+m[1]];
+    lives(k).forEach(({ n }) => { n.dataset.part = 'end-slot'; if (e === 'end-slot-fold') n.classList.add('ui-fold'); }); });
   docRows.forEach((r, i) => { if (r.kind !== 'sub') return; const sub = document.createElement('div'); sub.className = 'prop-sec-sub-row'; sub.innerHTML = `<span class="prop-field-label prop-sec-sub">${String(r.title).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)}</span>`;   /* 하위 제목 = _panel-frame 묶음 하위 라벨 꼴(새 CSS 0) */
     const nx = docRows.slice(i + 1).find((x) => x.kind !== 'sub' && x.kind !== 'sec' && x.rid), at = nx && std.querySelector(`:scope > [data-rid="${CSS.escape(nx.rid)}"]`); if (at) at.before(sub); else std.appendChild(sub); });   /* 카탈로그 부품 ID 줄 = 앱 패널엔 노드째 0(css 숨김만으론 textContent 에 «ctrl-…» 샘 · layout-qt-frame-366 Q1) */
   for (const row of std.querySelectorAll('[data-rid]')) {

@@ -5422,7 +5422,7 @@ export default {
    "ko": "태그 높이",
    "ko_src": "prop-label-group.js:144",
    "ko_suggest": "",
-   "short_en": "",
+   "short_en": "Tag H",
    "kind": "row-label",
    "used": [
     "app:prop-label-group.js:144",
@@ -7687,6 +7687,70 @@ export default {
     "app:text-selection-colors.js:31"
    ],
    "src": "Selection 글 종류 이름(70·71·74 sec-txt-heading) · 지디 261227 B34 B3"
+  },
+  {
+   "id": "lbl-nested-lines",
+   "en": "Nested Lines",
+   "seen": [],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "sec-sub",
+   "used": [],
+   "en_src": "CTGTB4 secFull · 지디 261227 t3845(sub 머리 라벨 한 집)"
+  },
+  {
+   "id": "lbl-selected-line",
+   "en": "Selected Line",
+   "seen": [],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "sec-sub",
+   "used": [],
+   "en_src": "CTGTB4 secFull · 지디 261227 t3845(sub 머리 라벨 한 집)"
+  },
+  {
+   "id": "lbl-pill",
+   "en": "Pill",
+   "seen": [],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "sec-sub",
+   "used": [],
+   "en_src": "CTGTB4 secFull · 지디 261227 t3845(sub 머리 라벨 한 집)"
+  },
+  {
+   "id": "lbl-outer-stroke",
+   "en": "Outer stroke",
+   "seen": [],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "sec-sub",
+   "used": [
+    "app:prop-grid.js:3024"
+   ],
+   "en_src": "CTGTB4 secFull · 지디 261227 t3845(sub 머리 라벨 한 집)"
+  },
+  {
+   "id": "lbl-cell-lines",
+   "en": "Cell lines",
+   "seen": [],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "sec-sub",
+   "used": [
+    "app:prop-grid.js:3245"
+   ],
+   "en_src": "CTGTB4 secFull · 지디 261227 t3845(sub 머리 라벨 한 집)"
   }
  ]
 };
