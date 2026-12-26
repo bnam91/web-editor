@@ -40,8 +40,9 @@ test('U0 ★moveSelectedBlocks(㈎ 오버레이 · ㈏ 자유배치 프레임 ·
   // ★2026-11-12 t2-06 — 흐름 갈래 getUnit 이 row·글상자 중 «가까운 쪽»을 집게 했다(템플릿 프레임 row > 프레임) ⇒ 다시 잼. ㈎㈏ 무변.
   // ★2026-11-24 기대 바뀜 — IAL-02(0.9.13 187행 · 현빈 승인 261122) — ⇧⌘[ ] = 맨 뒤/맨 앞(toEnd) · 도달 불가 옛 ⇧ 핸들러 걷음 ⇒ 다시 잼(스크래치 갈래는 여전히 밖 · ㈎㈏ 판정 무변 · 끝 자리만 toEnd)
   // ★2026-11-24 기대 바뀜 — IAL-03(0.9.13 188행 · 지디 승인 261124) — ① 흐름 사이에 낀 떠 있는 상자를 ⌘[ ] 전에 섹션 직속으로(rehomeStrayFloat) · ③ 무변일 때 알림 ⇒ 다시 잼(㈎㈏ 판정 무변 · 스크래치 갈래 여전히 밖)
-  assert.equal(MOVE.length, 10180, '★moveSelectedBlocks 길이가 바뀌었다 — 스크래치 갈래를 그 안에 넣지 마라');
-  assert.equal(sha(MOVE), '07b3c57eea39c4c51fe506bb0b08b7a3df6978c0e9d264e84f9e0a07d5a49d10',
+  // ★2026-12-26 기대 바뀜 — 104 NEWGRID-ROWWRAPPED-CELL-BLOCK-OPS-WHOLE-GRID-01(지디 판 · 0.9.16) — 칸 기본 글 순서 단축키 = 칸 안 형제 사이만(그리드 통째 안 움직임) 고침이 이 함수 안을 바꿈 ⇒ 다시 잼(245 3f5a5a5bc · 런타임 실측 10788 · 스크래치 갈래는 여전히 밖)
+  assert.equal(MOVE.length, 10788, '★moveSelectedBlocks 길이가 바뀌었다 — 스크래치 갈래를 그 안에 넣지 마라');
+  assert.equal(sha(MOVE), 'c5a4622b52500ec94ae6659351b4ada5f826da4c82652c9fb4ae3c336b1529a3',
     '★moveSelectedBlocks 가 바뀌었다 — ㈎㈏ 는 손대지 않는 약속이다');
 });
 
