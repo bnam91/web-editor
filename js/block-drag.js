@@ -658,6 +658,7 @@ function _unitRow(block) {
   const row = block.closest('.row'), cell = row && block.closest('[data-grid-cell="true"]');
   return cell && !cell.contains(row) ? null : row;
 }
+window.unitRowOf = _unitRow;   // 104 — editor.js moveSelectedBlocks 단위 고르기가 같은 술어를 씀
 function bindPlacementDrag(unitEl, block) {
   if (!unitEl) return;
   // absolute 위치 요소는 HTML5 drag 완전 비활성화 — 커스텀 mousemove drag만 사용
