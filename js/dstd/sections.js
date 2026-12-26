@@ -5354,7 +5354,7 @@ export default {
  },
  "section-component-46@main": {
   "id": "section-component-46@main",
-  "saved": "2026-12-26T14:52:52.867Z",
+  "saved": "2026-12-26T18:36:12.719Z",
   "rows": [
    {
     "kind": "sec",
@@ -5385,30 +5385,30 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
-    "state": "kind",
+    "state": "special:Radial",
     "rid": "sec-radial",
-    "note": "8910 CTGTB4 sec «special:Radial» · 블럭 46 · js/props/prop-radial.js · 머리 state special:Radial → kind(줄 통째 앱 자리 kind) · U403 D4 Q3·Q5(8910 머리·차례 그대로)"
+    "note": "8910 CTGTB4 sec «special:Radial» · 블럭 46 · js/props/prop-radial.js · special:Radial 제 절(CTGTB4 46 Type·special:Radial 따로 · 지디 261227 · 다리 f6c7eff12 bridge/shape.js) · kind = rdl-shape 만"
    },
    {
     "mol": "mol-count",
     "label": "short",
     "lab": "@lbl-count",
     "rid": "rdl-count-minus",
-    "note": "#rdl-count-minus · js/props/prop-radial.js:189 · 8910 46#2 stepper · A · 그 판 앱 자리 kind · 라벨 앱 화면 글 «Count»(지디 261225 ①) · 앱 자리 kind(대성 261225 ⓐ · 머리째)"
+    "note": "#rdl-count-minus · js/props/prop-radial.js:189 · 8910 46#2 stepper · A · 그 판 앱 자리 kind · 라벨 앱 화면 글 «Count»(지디 261225 ①) · 앱 자리 special:Radial 제 절(CTGTB4 46 Type·special:Radial 따로 · 지디 261227 · 다리 f6c7eff12 bridge/shape.js) · kind = rdl-shape 만"
    },
    {
     "mol": "mol-select",
     "label": "short",
     "lab": "@lbl-marker",
     "rid": "rdl-marker",
-    "note": "#rdl-marker · js/props/prop-radial.js:194 · 8910 46#3 segRow · A · 그 판 앱 자리 kind · catfix: 앱 select(prop-radial.js:194) · 앱 자리 kind(대성 261225 ⓐ · 머리째)"
+    "note": "#rdl-marker · js/props/prop-radial.js:194 · 8910 46#3 segRow · A · 그 판 앱 자리 kind · catfix: 앱 select(prop-radial.js:194) · 앱 자리 special:Radial 제 절(CTGTB4 46 Type·special:Radial 따로 · 지디 261227 · 다리 f6c7eff12 bridge/shape.js) · kind = rdl-shape 만"
    },
    {
     "mol": "mol-select",
     "label": "short",
     "lab": "@lbl-cell-shape",
     "rid": "rdl-cellshape",
-    "note": "#rdl-cellshape · js/props/prop-radial.js:195 · 8910 46#4 segRow · A · 그 판 앱 자리 kind · catfix: 앱 select(prop-radial.js:195) · 라벨 앱 화면 글 «Cell shape»(지디 261225 ①) · 앱 자리 kind(대성 261225 ⓐ · 머리째)"
+    "note": "#rdl-cellshape · js/props/prop-radial.js:195 · 8910 46#4 segRow · A · 그 판 앱 자리 kind · catfix: 앱 select(prop-radial.js:195) · 라벨 앱 화면 글 «Cell shape»(지디 261225 ①) · 앱 자리 special:Radial 제 절(CTGTB4 46 Type·special:Radial 따로 · 지디 261227 · 다리 f6c7eff12 bridge/shape.js) · kind = rdl-shape 만"
    },
    {
     "mol": "mol-btn",
@@ -5417,7 +5417,7 @@ export default {
      "0-0": "Reset all"
     },
     "rid": "rdl-reset-all",
-    "note": "#rdl-reset-all · js/props/prop-radial.js:193 · 8910 46#5 action · A · 그 판 앱 자리 kind · 앱 자리 kind(대성 261225 ⓐ · 머리째)"
+    "note": "#rdl-reset-all · js/props/prop-radial.js:193 · 8910 46#5 action · A · 그 판 앱 자리 kind · 앱 자리 special:Radial 제 절(CTGTB4 46 Type·special:Radial 따로 · 지디 261227 · 다리 f6c7eff12 bridge/shape.js) · kind = rdl-shape 만"
    },
    {
     "kind": "sec",
