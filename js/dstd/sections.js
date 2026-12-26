@@ -506,7 +506,7 @@ export default {
  },
  "section-component-10@main": {
   "id": "section-component-10@main",
-  "saved": "2026-12-26T05:29:05.334Z",
+  "saved": "2026-12-26T19:04:05.641Z",
   "rows": [
    {
     "kind": "sec",
@@ -514,12 +514,13 @@ export default {
     "end": false,
     "endPart": "",
     "ends": [
+     "end-slot-slide",
      "end-slot-fold"
     ],
     "fill": {},
     "state": "content",
     "rid": "sec-content",
-    "note": "8910 CTGTB4 sec «content» · 블럭 10 · js/props/prop-text-template.js"
+    "note": "8910 CTGTB4 sec «content» · 블럭 10 · js/props/prop-text-template.js · 머리 끝 칸 end-slot-slide·end-slot-fold(지디 ⓔ Q1 · 앱 머리 단추)"
    },
    {
     "mol": "mol-seg3",
@@ -2533,8 +2534,31 @@ export default {
  },
  "section-component-31@main": {
   "id": "section-component-31@main",
-  "saved": "2026-12-26T17:57:49.099Z",
+  "saved": "2026-12-26T19:04:05.641Z",
   "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-type",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "state": "kind",
+    "rid": "sec-d-kind",
+    "note": "덧 머리 · 앱 켬 Component 절 kind · 블럭 31 · D · 8910 표에 없음 · 잃음 0(비율 사슬 Design Dimensions 끝 → Component kind · 지디 261227 · U403 D4) · 지디 ⓔ Q4 · 지디 261227 · Kind 먼저(우측패널 절 차례 정본 · 모든 블럭 같은 꼴)"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "@lbl-ratio"
+    },
+    "end": "end-slot-chain",
+    "rid": "cvb-ratio",
+    "note": "#cvb-ratio · js/props/prop-canvas.js:159(31 캔버스) · 같은 id prop-simple-card.js:644 · setRatioLock · 비율 사슬 덩이째(노드째 · 배선 그대로) · D · 8910 표에 없음 · 잃음 0(비율 사슬 Design Dimensions 끝 → Component kind · 지디 261227 · U403 D4) · 지디 ⓔ Q4"
+   },
    {
     "kind": "sec",
     "title": "@lbl-content",
@@ -2739,7 +2763,7 @@ export default {
     "note": "#cvb-text-bg-top-swatch · js/props/prop-simple-card.js:581 · 8910 31#32 colorRow · A · 라벨 앱 화면 글 «Top fill»(지디 261225 ①)"
    }
   ],
-  "ids": "Component 절 · 블럭 31 · card · js/props/prop-canvas.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-content · cvb-card-items · cvb-img-shape-group · cvb-desc-number · cvbsel-scope · cvb-layer-list · prop-hint · sec-icon · cvb-icon-color-pick · cvb-iconbg-pick · sec-card · cvb-title-color-pick · cvb-desc-color-pick · cvbsel-bg · cvbsel-size · cvbsel-fit · cvbsel-img-add · sec-label · cvb-text-bg-top-swatch · cvbsel-img-del · cvb-text-bg-swatch\n뺀 줄 = cvb-card-title-input(항목 덩이 안 · 덩이째 옮김) · cvb-card-desc-input(항목 덩이 안 · 덩이째 옮김) · cvb-slot-input(항목 덩이 안 · 덩이째 옮김) · cvb-slot-color(항목 덩이 안 · 덩이째 옮김)",
+  "ids": "Component 절 · 블럭 31 · card · js/props/prop-canvas.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-content · cvb-card-items · cvb-img-shape-group · cvb-desc-number · cvbsel-scope · cvb-layer-list · prop-hint · sec-icon · cvb-icon-color-pick · cvb-iconbg-pick · sec-card · cvb-title-color-pick · cvb-desc-color-pick · cvbsel-bg · cvbsel-size · cvbsel-fit · cvbsel-img-add · sec-label · cvb-text-bg-top-swatch · cvbsel-img-del · cvb-text-bg-swatch · sec-d-kind · cvb-ratio\n뺀 줄 = cvb-card-title-input(항목 덩이 안 · 덩이째 옮김) · cvb-card-desc-input(항목 덩이 안 · 덩이째 옮김) · cvb-slot-input(항목 덩이 안 · 덩이째 옮김) · cvb-slot-color(항목 덩이 안 · 덩이째 옮김)",
   "dropped": [
    {
     "rid": "cvb-card-title-input",
@@ -5917,6 +5941,53 @@ export default {
   ],
   "ids": "Component 절 · 블럭 50 · card · js/props/prop-innercard.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-content · icd-line-input"
  },
+ "section-component-54@main": {
+  "id": "section-component-54@main",
+  "saved": "2026-12-26T19:04:05.641Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-ticket",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "state": "special:Ticket",
+    "rid": "sec-d-special-ticket",
+    "note": "덧 머리 · 앱 켬 Component 절 special:Ticket · 블럭 54 · D · 8910 표에 없음 · 잃음 0(U403 D4h 지디 ⓔ 261227 · props int 0454a8d20)"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "@lbl-ticket"
+    },
+    "rid": "qa-ticket-ro",
+    "note": "(id 없음 · 읽기 전용 .prop-value-text «Ticket») · js/props/prop-qa.js:45 · 조작 0 · D · 8910 표에 없음 · 잃음 0(U403 D4h 지디 ⓔ 261227 · props int 0454a8d20)"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "@lbl-title"
+    },
+    "rid": "qa-title-ro",
+    "note": "(id 없음 · 읽기 전용 .prop-value-text «Title») · js/props/prop-qa.js:46~48 · 조작 0 · D · 8910 표에 없음 · 잃음 0(U403 D4h 지디 ⓔ 261227 · props int 0454a8d20)"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "@lbl-verdict"
+    },
+    "rid": "qa-verdict-ro",
+    "note": "(id 없음 · 읽기 전용 .prop-value-text «Verdict») · js/props/prop-qa.js:50 · 조작 0 · D · 8910 표에 없음 · 잃음 0(U403 D4h 지디 ⓔ 261227 · props int 0454a8d20)"
+   }
+  ],
+  "ids": "Component 절 · 블럭 54 · card · js/props/prop-qa.js · ★새 문서(상태 D 만 · QA 블럭 Ticket 읽기 전용 절(지디 ⓔ Q5 · 검사 예외 아님))\n출처 = U403 D4h 지디 ⓔ app:component/special Ticket · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-special-ticket · qa-ticket-ro · qa-title-ro · qa-verdict-ro"
+ },
  "section-component-55@main": {
   "id": "section-component-55@main",
   "saved": "2026-12-26T18:44:04.712Z",
@@ -8356,8 +8427,8 @@ export default {
     "end": false,
     "endPart": "",
     "ends": [
-     "end-slot-checker",
      "end-slot-overlay",
+     "end-slot-checker",
      "end-slot-fold"
     ],
     "fill": {},
@@ -9705,12 +9776,14 @@ export default {
       "57",
       "68",
       "69",
+      "72",
       "ngc"
      ],
      "end-slot-ial": [
       "39",
       "47",
       "68",
+      "72",
       "ngc"
      ]
     }
@@ -9762,7 +9835,10 @@ export default {
     "mol": "mol-xy",
     "label": "top",
     "lab": "@lbl-position",
-    "rid": "position"
+    "rid": "position",
+    "not": [
+     "72"
+    ]
    },
    {
     "mol": "mol-rot",
@@ -9784,7 +9860,8 @@ export default {
      "46",
      "47",
      "55",
-     "56"
+     "56",
+     "72"
     ]
    }
   ],
