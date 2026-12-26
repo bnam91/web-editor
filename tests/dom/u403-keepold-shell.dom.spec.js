@@ -12,10 +12,10 @@ for (const n of ['30', '21']) test(`K ${n} keepOld 껍데기 0`, async ({ page }
   for (const tab of ['design', 'component']) {
     await page.evaluate((t) => document.querySelector(`#panel-right [data-rp-tab="${t}"]`)?.click(), tab); await settle(page);
     shells.push(...await page.evaluate((t) => [...document.querySelectorAll('#panel-right [data-std-keep-old]')].flatMap((r) => [...r.querySelectorAll('.prop-row')]
-      .filter((p) => p.querySelector('.prop-label') && !p.querySelector('input,select,button,textarea,[contenteditable]'))
+      .filter((p) => p.querySelector('.prop-label') && !p.querySelector('input,select,button,textarea,[contenteditable],[role="button"]'))
       .map((p) => `${t}:${r.dataset.rid}:${p.querySelector('.prop-label').textContent.trim()}`)), tab));
   }
-  const k2 = n === '30' ? await page.evaluate(() => { const r = document.querySelector('#panel-right [data-rid="tbl-rowh-toggle"]'); return r ? { ctl: r.querySelectorAll('input,select,button,textarea').length, colgap: [...r.querySelectorAll('.prop-label')].some((e) => e.textContent.trim() === 'Column gap') } : null; }) : null;
+  const k2 = n === '30' ? await page.evaluate(() => { const r = document.querySelector('#panel-right [data-rid="tbl-rowh-toggle"]'); return r ? { ctl: r.querySelectorAll('input,select,button,textarea,[role="button"]')   /* 디스클로저 = div[role=button](_helpers.js:922) · blk42 K2 헛빨 */.length, colgap: [...r.querySelectorAll('.prop-label')].some((e) => e.textContent.trim() === 'Column gap') } : null; }) : null;
   console.log(`[k${n}] shells ${JSON.stringify([...new Set(shells)])} · k2 ${JSON.stringify(k2)}`);
   expect.soft([...new Set(shells)], '★K1 keepOld 안 라벨만 껍데기 0').toEqual([]);
   if (n === '30') expect.soft(k2 && k2.ctl > 0 && !k2.colgap, `★K2 30 tbl-rowh-toggle ${JSON.stringify(k2)}`).toBe(true);
