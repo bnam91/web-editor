@@ -375,7 +375,7 @@ export default {
  },
  "template": {
   "bridge": { "template-name": "blk-tpl-name", "folder": "blk-tpl-folder", "folder-new": "blk-tpl-folder-new", "tags-comma": "blk-tpl-tags", "save": "blk-tpl-save" },
-  "bridgeNote": "판정 5 (가) 반영 중 · 시험 전 · 바탕 필요: apply.js SKIP_SECS 에서 template 뺌 + #blk-tpl-form 새 폴더 감싸개 id",
+  "bridgeNote": "판정 5 (가) · U403 A5 261227 = bridge/chart.js 공용 TPL(칸 열쇠 · card 꼴) 다섯 블럭에 걸림 · apply.js 는 template 다리 있을 때만 표준 줄 · 머리 끝 접기·folder-new 칸(숨은 입력) = 다른 묶음과 같은 공용 자리",
   "notes": [
    {
     "block": "29",
