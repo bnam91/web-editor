@@ -67,6 +67,14 @@ const GRID_ST = ['kid', 'div', 'img', 'gap', 'nest', 'rows2'];
 const SETUP = { '29': GRID_ST, '55': GRID_ST, '32': ['line', 'pair', 'pie', 'pieSel', 'radial', 'shape'], '43': ['cell', 'imgCell'], '31': ['card'], '46': ['item', 'centerImg'], '42': ['cell'], '09': ['item'], '19': ['collab'] };
 /* ⓥ 만 먼저 볼 상태 — 09 스타일 고름은 «고른 태그»에만 먹음(prop-label-group.js:222) = 사용자 길: 태그 누르고 고름 */
 const VFIRST = { '09': ['item'] };
+/* 손 단추가 있어야 반영되는 칸(값 = 만들기 매개 · 지디 261226 GO) — 사용자 길: 값 넣고 단추 누름 · actV 로 잼(새 모양 +1 · 꼴이 값을 따름 · 원 블럭 무변) */
+const ACT = { 'shape-offset-d': '#shape-offset-apply' };
+/* 반영 = 블럭이 아닌 패널 목록인 칸(지디 261226) — 21 분류 고름 = 프리셋 목록 바뀜(prop-iconify.js renderPresetGrid · 미카사3 «아이콘 프리셋 분류 고르면 목록 바뀜») */
+const VIEW = { 'icn-preset-cat': '#icn-preset-grid' };
+/* 헤드리스 가짜 — 하네스 electronAPI(모든 부름 null · _root-harness.js:77) 위에 svgPresets.list «하나만» 갈음 · 다른 부름 = 하네스 그대로(null) · 앱 파일 손 0 */
+const fakeList = (page, cats) => page.evaluate((cats) => { const nul = () => Promise.resolve(null), base = window.electronAPI; const sp = new Proxy({ list: async () => ({ ok: true, categories: cats }) }, { get: (t, k) => (k in t ? t[k] : nul) }); window.electronAPI = new Proxy({ svgPresets: sp }, { get: (t, k) => (k in t ? t[k] : base[k]) }); }, cats);
+const PRESET_CATS = [{ name: 'CA', items: [{ name: 'a1', file: 'a1.svg' }] }, { name: 'CB', items: [{ name: 'b1', file: 'b1.svg' }, { name: 'b2', file: 'b2.svg' }] }];
+const STUB = { '21': (page) => fakeList(page, PRESET_CATS) };
 const ADDX = {
   '32': { line: "addGraphBlock({chartType:'line'})", pair: "addGraphBlock({chartType:'bar-pair'})", pie: "addGraphBlock({chartType:'pie'})", pieSel: "addGraphBlock({chartType:'pie'})", radial: "addGraphBlock({chartType:'radial'})" },
   '43': { imgCell: "addComparisonBlock({cols:[{title:'A',rows:[{type:'image',text:''},'b']},{title:'B',rows:['x','y']}]})" },
@@ -188,7 +196,7 @@ const idsWhere = (page, qs) => page.evaluate((qs) => qs.map((q) => {
 const offSnap = (page) => page.evaluate(() => document.querySelector('#panel-right .panel-body').outerHTML.replace(/\b[a-z]+_[a-z0-9]{5}_[a-z0-9]{5,}\b/g, 'id#').replace(/\b[a-z]{2,5}_[a-z0-9]{6}\b/g, 'id#').replace(/asm-p\d+/g, 'asm-p#').replace(/\b(grd|sec|row|blk|cti)_[A-Za-z0-9_-]+/g, '$1_#').replace(/ data-copy-id="[^"]*"/g, '').replace(/\d{5,}/g, '#').replace(/ data-[a-z-]*(seed|time|ts|nonce|uid|rand)[a-z-]*="[^"]*"/g, ''));
 
 /* ⓥ 고를 칸 — 문서 줄 차례(hold·keepOld 뺌) · 그 줄이 문서 절(data-std-doc) .prop-std 안 · 켜진 select 또는 글·숫자 input */
-const pickV = (page, doc) => page.evaluate((doc) => {
+const pickV = (page, doc) => page.evaluate(({ doc, ACT, VIEW }) => {
   document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="component"]')?.click();
   document.querySelectorAll('[data-cti-poke]').forEach((x) => x.removeAttribute('data-cti-poke'));
   const live = (x) => x.getClientRects().length > 0 && !x.matches(':disabled, [readonly]') && !x.closest('[aria-disabled="true"], [data-disabled], [data-std-dim]');
@@ -204,13 +212,13 @@ const pickV = (page, doc) => page.evaluate((doc) => {
       if (!x) continue;
       x.setAttribute('data-cti-poke', '1');
       const how = x.matches('select') ? 'select' : /^\d+(?:\s*:\s*\d+)+$/.test(x.value) ? 'ratio' : /hex/.test(x.id) || /^#?[0-9a-f]{6}$/i.test(x.value) ? 'hex' : x.type === 'number' || /^-?[\d.]+$/.test(x.value) ? 'num' : 'text';
-      return { rid: r.rid, how, id: x.id || x.className, val: x.value ?? '', idx: x.selectedIndex ?? -1, n: x.options ? x.options.length : 0, max: x.max ?? '' };
+      return { rid: r.rid, how, id: x.id || x.className, val: x.value ?? '', idx: x.selectedIndex ?? -1, n: x.options ? x.options.length : 0, max: x.max ?? '', act: ACT[x.id] || '', view: VIEW[x.id] || '' };
     }
   }
   return { err: '문서 줄에 고칠 input/select 0' };
-}, doc);
+}, { doc, ACT, VIEW });
 async function pokeV(page, k) {
-  const snap = () => page.evaluate(() => { const b = document.getElementById(window.__ctB); if (!b) return ''; const r = b.getBoundingClientRect(); return b.outerHTML + '|' + JSON.stringify({ ...b.dataset }) + '|' + Math.round(r.width) + 'x' + Math.round(r.height); });
+  const snap = () => page.evaluate((view) => { if (view) return document.querySelector('#panel-right ' + view)?.innerHTML ?? ''; const b = document.getElementById(window.__ctB); if (!b) return ''; const r = b.getBoundingClientRect(); return b.outerHTML + '|' + JSON.stringify({ ...b.dataset }) + '|' + Math.round(r.width) + 'x' + Math.round(r.height); }, k.view);
   const s0 = await snap();
   /* 확인 대화상자(48 배너 프리셋 바꿈 confirm · js/props/prop-frame.js:769) = 사용자가 «계속» 누른 길 · Playwright 기본 = 취소 */
   const ok = (d) => d.accept();
@@ -227,6 +235,29 @@ async function pokeV(page, k) {
   await expect.poll(snap, { timeout: 2500 }).not.toBe(s0).catch(() => {});
   page.off('dialog', ok);
   return { changed: (await snap()) !== s0 };
+}
+
+/* ACT 칸 한 번 — val(null = 칸 안 건드림 · 기본값) 넣고 단추 누름
+ * 재는 법: applyOffsetPath 는 원 블럭을 두고 사본 c 를 섹션에 넣음 · c 꼴 = offset 만큼 줄이거나 늘린 상자(js/offset-path.js · c.dataset.width/height = box.w/h) → 꼴 = 새 블럭 폭×높이(+dataset)
+ * 원 블럭 무변 = class 뺀 속성 + 안 HTML 같음(고름은 새 모양으로 옮겨 가 selected 만 바뀜) */
+async function actV(page, k, val) {
+  await page.evaluate(() => {
+    document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="component"]')?.click();   /* 다시 엶 뒤 탭 = Design 일 수 있음(pickV 와 같은 손) */
+    const b = document.getElementById(window.__ctB), sec = b.closest('.section-block');
+    const sig = (e) => [...e.attributes].filter((a) => a.name !== 'class').map((a) => a.name + '=' + a.value).sort().join('|') + '|' + [...e.classList].filter((c) => c !== 'selected').sort().join(' ') + '|' + e.innerHTML;
+    window.__ctAct = { before: new Set(sec.querySelectorAll('.shape-block')), o0: sig(b), sig };
+  });
+  const c = page.locator('#panel-right #' + k.id);
+  if (val !== null) { await c.fill(String(val)); await page.keyboard.press('Tab'); }
+  await page.locator('#panel-right ' + k.act).click();
+  await page.evaluate(() => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res))));
+  return page.evaluate(() => {
+    const { before, o0, sig } = window.__ctAct, b = document.getElementById(window.__ctB), sec = b.closest('.section-block');
+    const nw = [...sec.querySelectorAll('.shape-block')].filter((e) => !before.has(e));
+    const geo = nw.map((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.width)}x${Math.round(r.height)}/${e.dataset.width ?? ''}x${e.dataset.height ?? ''}`; }).join(',');
+    nw.forEach((e) => e.remove());
+    return { n: nw.length, geo, same: sig(b) === o0 };
+  });
 }
 
 test.describe('Component 탭 import — 문서 = 절 (기대 빨: B 묶음 들어오기 전)', () => {
@@ -275,6 +306,7 @@ test.describe('Component 탭 import — 문서 = 절 (기대 빨: B 묶음 들�
     test(`ⓥ ${doc.nn} — 문서 줄 차례 첫 고칠 칸(input/select) 바꿈 = 블럭 반영`, async ({ page }) => {
       test.setTimeout(30000 + 15000 * statesOf(doc.nn).length);
       await boot(page, true);
+      if (STUB[doc.nn]) await STUB[doc.nn](page);
       let k = null;
       for (const S of [...new Set([...(VFIRST[doc.nn] || []), ...statesOf(doc.nn)])]) {
         const o = await openBlock(page, doc.nn, S);
@@ -283,6 +315,18 @@ test.describe('Component 탭 import — 문서 = 절 (기대 빨: B 묶음 들�
         if (!k.err) break;
       }
       expect(k.err, `★${doc.nn} 바꿀 칸(상태 ${statesOf(doc.nn).map((x) => x || '기본').join('·')})`).toBeUndefined();
+      if (k.act) {
+        /* 값 하나(기본 +7 · 상한 넘으면 −7)로 만듦 → 다시 엶(원 블럭) → 기본값 그대로 만듦 = 양성대조(꼴 달라야) */
+        const v = parseFloat(k.val) || 0, v1 = k.max !== '' && v + 7 > parseFloat(k.max) ? v - 7 : v + 7;
+        const r1 = await actV(page, k, v1);
+        expect([r1.n, r1.same], `★${doc.nn} ${k.id}=${v1} 만들기 → 새 모양 1 · 원 블럭 무변 ${JSON.stringify(r1)}`).toEqual([1, true]);
+        await reopen(page);
+        const r2 = await actV(page, k, null);
+        expect([r2.n, r2.same], `[양성대조 전제] 기본값 ${k.val} 만들기 → 새 모양 1 · 원 블럭 무변 ${JSON.stringify(r2)}`).toEqual([1, true]);
+        console.log(`[ctv act ${doc.nn}] ${k.id}=${v1} → ${r1.geo} · 기본 ${k.val} → ${r2.geo}`);
+        expect(r1.geo === r2.geo, `★${doc.nn} 새 모양 꼴이 넣은 값을 따름(${v1}: ${r1.geo} · 기본 ${k.val}: ${r2.geo})`).toBe(false);
+        return;
+      }
       const r = await pokeV(page, k);
       expect(r.changed, `★${doc.nn} 값 바꿈 → 블럭 반영 ${JSON.stringify(k)}`).toBe(true);
     });
@@ -328,6 +372,18 @@ for (const [a, b] of Object.entries(ALIAS)) {
     try { SECTIONS[ia] = { ...keep, rows: keep.rows.map((r, i) => (i === 1 ? { ...r, rid: r.rid + '-cti' } : r)) }; expect(rowSig(ia) === rowSig(ib), '양성대조 — 한 줄 바꾼 사본 = 다름').toBe(false); } finally { SECTIONS[ia] = keep; }
   });
 }
+
+/* ⓥ양 21 — 가짜 목록 분류가 하나뿐이면 고름이 안 바뀜 = 목록 그대로(빨) · 두 분류 판이 헛초 아님 */
+test('ⓥ양 21 분류 하나뿐인 가짜 = 고름 바뀜 0(목록 그대로)', async ({ page }) => {
+  const doc = DOCS.find((d) => d.nn === '21');
+  await boot(page, true);
+  await fakeList(page, PRESET_CATS.slice(0, 1));
+  const o = await openBlock(page, '21');
+  expect(o.err, '[상태] 21').toBeUndefined();
+  const k = await pickV(page, doc);
+  expect([k.id, k.n], '[전제] 고를 칸 = 분류 하나').toEqual(['icn-preset-cat', 1]);
+  expect((await pokeV(page, k)).changed, '★분류 하나뿐 = 목록 안 바뀜').toBe(false);
+});
 
 /* 양성대조 — ⓘ 판이 빨이 되는지(01 = A0 증명 블럭 · 이은 블럭 하나 있어야 뜻 있음) */
 test.describe('Component 탭 import — 양성대조', () => {
