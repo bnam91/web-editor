@@ -101,13 +101,13 @@ export default {
       sel: '.quote-block', p: 'qt', block: '12',
       sec: {
         position: { 'alignment:0-0': '[data-float-align-row]', 'alignment:end': ALIGN_END, 'position:0-0': '{p}-x-number', 'position:0-1': '{p}-y-number' },
-        layout: { 'indiv-pad': '.ui-lay-slot[data-slot="pad"]' },
+        layout: { 'indiv-pad': '.ui-lay-slot[data-slot="pad"]', 'gap-1:0-0': 'qt-gap-number' },   /* 지디 261227 ① CTGTB4 = Design layout gap(간격 하나 → gap-1 줄) · Marks 에서 옮김(한 기능 한 집) */
         typography: { 'font:0-0': 'qt-typo-font-picker', 'weight-size:0-0': 'qt-typo-font-weight', 'weight-size:0-1': 'qt-typo-size-number', 'text-style': UL('qt-typo'), 'line-height:0-0': 'qt-typo-lh-number', 'line-height:0-1': 'qt-typo-ls-col', 'text-alignment:0-0': '.prop-row[data-typo-align]:has(#qt-align-group)' },
         fill: { 'color-text:0-0': 'qt-textcol-hex', 'color-text:end': 'qt-fill-eye', 'cvar:0-0': 'qt-textcol-chips' },
         stroke: { 'stroke-sides': '{p}-stroke-controls' },
         appearance: { corners: APP },
         template: TPL,
-        'special:Marks': { 'qt-layout-group:0-0': 'qt-layout-group', 'qt-valign-group:0-0': 'qt-valign-group', 'qt-shape-group:0-0': 'qt-shape-group', 'qt-markcol-color:0-0': 'qt-markcol-hex', 'qt-marksize-number:0-1': 'qt-marksize-number', 'qt-markdy-number:0-1': 'qt-markdy-number', 'qt-gap-number:0-1': 'qt-gap-number', 'qt-pre-on:0-0': 'qt-pre-on', 'qt-post-on:0-0': 'qt-post-on' },
+        'special:Marks': { 'qt-layout-group:0-0': 'qt-layout-group', 'qt-valign-group:0-0': 'qt-valign-group', 'qt-shape-group:0-0': 'qt-shape-group', 'qt-markcol-color:0-0': 'qt-markcol-hex', 'qt-marksize-number:0-1': 'qt-marksize-number', 'qt-markdy-number:0-1': 'qt-markdy-number', 'qt-pre-on:0-0': 'qt-pre-on', 'qt-post-on:0-0': 'qt-post-on' },
       },
       exc: {
         position: { skip: ['rotation'] },
