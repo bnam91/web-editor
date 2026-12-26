@@ -63,15 +63,15 @@ export default {
     /* 11 말풍선 — 모서리 = 말풍선 반경(산 칸) · Stroke 절 없음 · 크기 줄(bubble-w·h·size-mode·끝 칸 bubble-ratio) = Design Layout 끝(CTGTB4 11#4~6 · 지디 261225 · 노드째) */
     comp(txt('.speech-bubble-block', { exc: { fill: FILL_EXC(['color', 'color-bg:end']), layout: { ...txtExc().layout, place: [{ after: 'indiv-pad', nodes: ['[data-own="special:Bubble"]:has(#bubble-w-number)'], any: true }] } } }), '11', { kind: { 'prop-text-template:0-0': 'txt-kind-group' }, fill: { ...txtSec().fill, 'color-bg:0-0': 'bubble-bg-hex' }, 'special:Bubble': { 'bubble-style-select:0-0': 'bubble-style-select', 'bubble-tail-left:0-0': '.prop-align-group:has(> #bubble-tail-left)', 'bubble-show-sender:0-0': 'bubble-show-sender', 'bubble-tail-shape:0-0': 'bubble-tail-shape', 'bubble-tail-w-number:0-0': 'bubble-tail-w-number', 'bubble-tail-arc-number:0-0': 'bubble-tail-arc-number' } }, { 'special:Bubble': { drop: ['bubble-style-section'] } }),   /* 라벨만 남은 #bubble-style-section 껍데기 = 보관함(꼬리 셋 = 덧 줄 다리 · c6d24fe) */
     /* 13 곡선 글 — Layout 절 없음(⑥) · 꾸밈·줄간격 = liner-transform 이 흐림 · 크기 = 산 칸 lnr-fontsize(txt 크기 칸은 라이너면 꺼짐 · typography_v1.13) */
-    comp(txt('.liner-block', { sec: { typography: { ...txtSec().typography, 'weight-size:0-1': 'lnr-fontsize' } }, exc: { layout: { ...txtExc().layout, skip: [...LAY_SKIP, 'dimensions:end'] }, typography: { keepOld: ['line-height', 'weight-size'] }   /* 라이너 = liner-transform 이 그린 뒤 이 줄에 자간 칸을 꽂고 제 흐림·까닭을 담 → 옛 몸 그대로(대성 261223 · D3 겹침) */ } }), '13', { 'special:Liner': { 'lnr-preset:0-0': ['lnr-preset', 'lnr-redraw'] }, 'special:Curve': { 'lnr-curvature:0-1': 'lnr-curvature', 'lnr-startangle:0-1': 'lnr-startangle', 'lnr-radius': ['lnr-radius-row', 'lnr-radius-hint'], 'lnr-flip': 'lnr-flip-row' } }),
+    comp(txt('.liner-block', { sec: { typography: { ...txtSec().typography, 'weight-size:0-1': 'lnr-fontsize' } }, exc: { layout: { ...txtExc().layout, skip: [...LAY_SKIP, 'dimensions:end'] }, typography: { keepOld: ['line-height', 'weight-size'], drop: [REST_TOP('#txt-style-group')] }   /* 라이너 = liner-transform 이 그린 뒤 이 줄에 자간 칸을 꽂고 제 흐림·까닭을 담 → 옛 몸 그대로(대성 261223 · D3 겹침) */ } }), '13', { 'special:Liner': { 'lnr-preset:0-0': ['lnr-preset', 'lnr-redraw'] }, 'special:Curve': { 'lnr-curvature:0-1': 'lnr-curvature', 'lnr-startangle:0-1': 'lnr-startangle', 'lnr-radius': ['lnr-radius-row', 'lnr-radius-hint'], 'lnr-flip': 'lnr-flip-row' } }),
     /* 10 아이콘 텍스트 — Gap = Layout gap 줄(판정 3 (가) 반영 중 · 시험 전) · 방향 = rest · Stroke 절 없음 */
-    comp({ sel: '.icon-text-block', p: 'txt', sec: txtSec({ layout: { ...txtSec().layout, 'gap:0-0': 'itb-gap-number' } }), exc: txtExc({ layout: { ...txtExc().layout, skip: ['dimensions:0-1', 'exclude-padding', 'clip-content', 'gap:0-1'] } }) }, '10', { content: { 'itb-dir-group:0-0': 'itb-dir-group', 'itb-icon-pick-btn:end': 'itb-icon-pick-btn', 'itb-lead-icon:0-0': '[data-lead-row="itb"] .prop-type-group', 'itb-icon-color-color:0-0': 'itb-icon-color-hex', 'itb-dy-number:0-1': 'itb-dy-number', 'itb-icon-size-number:0-0': 'itb-icon-size-slider', 'itb-icon-size-number:0-1': 'itb-icon-size-number' } }),
+    comp({ sel: '.icon-text-block', p: 'txt', sec: txtSec({ layout: { ...txtSec().layout, 'gap:0-0': 'itb-gap-number' } }), exc: txtExc({ layout: { ...txtExc().layout, skip: ['dimensions:0-1', 'exclude-padding', 'clip-content', 'gap:0-1'] } }) }, '10', { content: { 'itb-dir-group:0-0': 'itb-dir-group', 'itb-icon-pick-btn:end': 'itb-icon-pick-btn', 'itb-lead-icon:0-0': 'itb-lead-icon', 'itb-lead-icon:0-1': 'itb-lead-shape-btn', 'itb-icon-color-color:0-0': 'itb-icon-color-hex', 'itb-dy-number:0-1': 'itb-dy-number', 'itb-icon-size-number:0-0': 'itb-icon-size-slider', 'itb-icon-size-number:0-1': 'itb-icon-size-number' } }),
     /* 09 태그 묶음 — 접두어 lg · 앱이 늘 막아 그리는 칸(prop-label-group.js:186~188 _lgDimNA · 회전·반전 · 글꼴·꾸밈·줄간격·정렬 · GIF · Type) = skip + 보관함(일 0) · 효과 몸 0(⑥) · Fill = 라벨 색 줄(글자 = lg-item-color 고른 태그만 · 바탕 = lg-fill 전부 / lg-item-bg 고른 태그) */
     {
       sel: '.label-group-block', p: 'lg', block: '09',
       sec: {
         position: { 'alignment:0-0': '[data-float-align-row]', 'alignment:end': ALIGN_END, 'position:0-0': '{p}-x-number', 'position:0-1': '{p}-y-number' },
-        layout: { 'dimensions:0-0': '{p}-width-number', 'indiv-pad': 'lg-pady-number', 'gap:0-0': 'lg-gap-number' },
+        layout: { 'dimensions:0-0': '{p}-width-number', 'indiv-pad': 'lg-pady-number', 'gap:0-0': 'lg-gap-number', 'lg-all-height-number:0-0': 'lg-all-height-number' },
         typography: { 'weight-size:0-0': '{p}-font-weight', 'weight-size:0-1': '{p}-size-number' },
         fill: { 'color-bg:0-0': ['lg-fill-hex', 'lg-item-bg-hex'], 'color-bg:end': ['lg-fill-eye', 'lg-item-fill-eye'] },
         stroke: { 'stroke-sides': 'lg-stroke-controls' },
@@ -92,7 +92,7 @@ export default {
         selection: { skip: ['*'] },
         effects: { skip: ['*'] },
         gif: { skip: ['create-gif'], drop: [REST_TOP('#open-anim-btn')] },
-        kind: { skip: ['lg-kind-group'], drop: ['.prop-section[data-sec="selection"]:not(:has(input, select, button))', REST_TOP('#lg-kind-group')] },
+        kind: { skip: ['lg-kind-group'], drop: ['.prop-section[data-sec="selection"]:not(:has(input, select, button))', '.prop-section[data-sec="effects"]:not(:has(input, select))', REST_TOP('#lg-kind-group')] },
       },
       /* Component Type = 문서 줄(노드째) · 문서 «Tag Group» 머리 = 앱 kind 절(지디 판 261225 · state 만 맞춤) — 카탈로그 state 고친 뒤 탐 · 탕후루 줄(8910 표에 없음)은 프리셋 줄에 같이 */
       compDoc: 'section-component-09@main',
