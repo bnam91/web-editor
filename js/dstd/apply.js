@@ -287,10 +287,21 @@ dstdApply.doc = (panel, block, K) => {
   const fam = famOf(block);
   if (!fam || !panel?.querySelectorAll) return;
   const secs = [...panel.querySelectorAll(':scope > .prop-section[data-sec]')].filter((s) => (DOC_OF[s.dataset.sec] || s.dataset.sec) === K && !s.dataset.stdDoc);
-  if (!secs.length) return;
-  const st = labelStyle();
-  ASM.setLabels(LBL, st.lang);
-  try { applyDoc(K, secs, fam, st, block, panel); } catch (e) { console.warn('[dstd] 늦은 절 표준 그리기 실패 — 옛 몸 그대로', K, e); }
+  if (secs.length) {
+    const st = labelStyle();
+    ASM.setLabels(LBL, st.lang);
+    try { applyDoc(K, secs, fam, st, block, panel); } catch (e) { console.warn('[dstd] 늦은 절 표준 그리기 실패 — 옛 몸 그대로', K, e); }
+  }
+  /* 이미 그린 절의 빈 칸(stdEmpty) = 다리 열쇠 노드가 그 뒤에 생겼으면(13 라이너 lnr-fontsize·lnr-ls-col · 지디 261227 «한 기능 한 집 = 다리 열쇠») 그 칸에 놓음 · 멱등(찬 칸 손 0) */
+  const br = BRIDGE[fam] || {}, ent = pick(br, block), P = ent?.p ?? br.p ?? '', map = { ...(br.sec?.[K] || {}), ...(ent?.sec?.[K] || {}) };
+  panel.querySelectorAll(':scope > .prop-section .prop-std [data-rid] .slot[data-k][data-std-empty]').forEach((slot) => {
+    const sec = slot.closest('.prop-section'); if ((DOC_OF[sec.dataset.sec] || sec.dataset.sec) !== K) return;
+    const key = `${slot.closest('[data-rid]').dataset.rid}:${slot.dataset.k.split(':').pop()}`;
+    const ns = [].concat(map[key] ?? []).map((v) => { const q = v.replaceAll('{p}', P); try { return panel.querySelector(/^[.\[]/.test(q) ? q : '#' + CSS.escape(q)); } catch { return null; } }).filter((n) => n && !slot.contains(n));
+    if (!ns.length) return;
+    slot.replaceChildren(...ns.map((n) => shellWrap(n, n.closest('.prop-sec-body'))));
+    delete slot.dataset.stdEmpty; delete slot.dataset.stdDim; delete slot.dataset.stdSkel;
+  });
   globalThis.refreshPanelTabs?.(panel);
 };
 globalThis.dstdApply = dstdApply;
