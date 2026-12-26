@@ -122,7 +122,7 @@ export default {
     },
     /* 06 태그 글 — 모서리 = label 접두어(산 칸) */
     /* 06 태그 글 — 문서 «Tag» 머리 = 앱 kind 절(지디 판 261225 · state 만 맞춤 · 카탈로그 고친 뒤 탐) · 태그 좌우 = 덩이째(#txt-label-padx-wrap 표시 토글이 그 id) */
-    comp(txt('.text-block:has(.tb-label)'), '06', { kind: { 'row-0:0-0': 'txt-kind-group', 'label-shape-select:0-0': 'label-shape-select', 'label-bg-color:0-0': 'label-bg-hex', 'label-bg-none:0-0': 'label-bg-none', 'label-pill-height-number:0-1': 'label-pill-height-number', 'txt-label-padx-number': 'txt-label-padx-wrap' } }, { kind: { drop: ['label-style-section'] } }),
+    comp(txt('.text-block:has(.tb-label)'), '06', { kind: { 'row-0:0-0': 'txt-kind-group' }, 'special:Tag': { 'label-shape-select:0-0': 'label-shape-select', 'label-bg-color:0-0': 'label-bg-hex', 'label-bg-none:0-0': 'label-bg-none', 'label-pill-height-number:0-1': 'label-pill-height-number', 'txt-label-padx-number': 'txt-label-padx-wrap' } }   /* A3 (나) 06 Tag = 제 절(CTGTB4 sec «special:Tag» · 지디 261227 B34) — 덧 머리 special:Tag(앱 kind 절에서 나눔 · 앱 손 0) */, { kind: { drop: ['label-style-section'] } }),
     comp(txt('.text-block:has(.tb-h1)'), '01'),
     comp(txt('.text-block:has(.tb-h2)'), '02'),
     comp(txt('.text-block:has(.tb-h3)'), '03'),
