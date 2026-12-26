@@ -72,20 +72,21 @@ export default {
         content: { 'crt-samples:0-0': 'crt-samples', 'crt-count-number:0-0': 'crt-count-number' },
         'special:Callouts': { 'crt-callouts:0-0': 'crt-callouts', 'crt-titlesize-number:0-0': 'crt-titlesize-number', 'crt-descsize-number:0-0': 'crt-descsize-number', 'crt-title-color:0-0': 'crt-title-color', 'crt-desc-color:0-0': 'crt-desc-color', 'crt-line-color:0-0': 'crt-line-color' },
         layout: { 'gap:0-0': 'crt-gapx-number', 'gap:0-1': 'crt-gapy-number', 'exclude-padding:0-0': 'crt-fullbleed', 'crt-sheeth-number:0-0': 'crt-sheeth-number', 'crt-overlap:0-0': 'crt-overlap' },
-        effects: { 'shadow-preset': 'crt-fx-sh', 'crt-fx-target:0-0': 'crt-fx-target', 'crt-fx-rot:0-0': 'crt-fx-rot-number', 'crt-fx-tilt:0-0': 'crt-fx-tilt-number' },
+        effects: { 'shadow-preset:0-0': 'crt-fx-shadow', 'crt-fx-target:0-0': 'crt-fx-target', 'crt-fx-rot:0-0': 'crt-fx-rot-number', 'crt-fx-tilt:0-0': 'crt-fx-tilt-number' },
         template: TPL,
       },
       exc: {
         layout: { skip: ['dimensions', 'indiv-pad', 'clip-content'] },
         /* 회전·기울기 칸이 제 줄로 나가면 남는 효과 카드 껍데기(⚙ = 빈 몸 여닫이)는 걷음 */
-        effects: { drop: ['[id="crt-fx-tf"]'] },
+        effects: { drop: ['[id="crt-fx-tf"]', 'crt-fx-sh'] },   /* crt-fx-sh = 그림자 칸(crt-fx-shadow)을 shadow-preset 줄로 옮긴 뒤 남는 라벨 껍데기(효과 줄 틀 · prop-cert.js:88-92) */
         typography: { skip: ['*'] }, fill: { skip: ['*'] }, selection: { skip: ['*'] },
       } },
     { sel: '.innercard-block', p: 'icd', block: '50', compDoc: 'section-component-50@main',
-      sec: { content: { 'icd-line-input': ICD_LINES }, layout: { 'indiv-pad': 'icd-pad-number' }, fill: { 'color:0-0': 'icd-fill-box' }, effects: { 'shadow-preset': 'icd-fx-shadow' }, template: TPL },
+      sec: { content: { 'icd-line-input': ICD_LINES }, layout: { 'indiv-pad': 'icd-pad-number' }, fill: { 'color:0-0': 'icd-fill-box' }, effects: { 'shadow-preset:0-0': '[id="icd-fx-shadow"] .prop-align-group' }, template: TPL },
       exc: {
         fill: { skip: FILL_NONE },
         layout: { skip: ['dimensions', 'gap', 'exclude-padding', 'clip-content'] }, typography: { skip: ['*'] }, selection: { skip: ['*'] },
+        effects: { drop: ['icd-fx-shadow'] },   /* 그림자 단추 묶음을 shadow-preset 줄로 옮긴 뒤 남는 효과 줄 껍데기(prop-innercard.js:54) */
       } },
     { sel: '.step-block', p: 'stb', block: '35', compDoc: 'section-component-35@main',
       sec: { template: TPL,
