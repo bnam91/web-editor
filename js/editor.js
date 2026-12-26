@@ -5036,6 +5036,13 @@ function deselectAll() {
    흐름 블럭이 섹션 직속 떠 있는 것과 «겹치면»(가로·세로 ≥1px) 흐름 자리 그대로 층만 한 칸 · ⌘⌥ = 섹션 안 맨 앞/맨 뒤. 겹친 게 없으면 거짓(moveSelectedBlocks 흐름 갈래 그대로 · ial-02 T2 · bracket-reorder).
    ★리뷰 r1 H2 — 고른 블럭의 «평소 옮김 단위»(moveSelectedBlocks getUnit · 고른 프레임)가 .section-inner 직속일 때만 탄다(스택 프레임 자식·중첩 프레임·합친 본문·자유배치 자식은 거짓).
    ★moveSelectedBlocks 는 371 전 그대로(scratch-layer-order U0) — ⇧(IAL-02 흐름 끝까지)·떠 있는 것 갈래는 이 갈래를 안 탄다. 층 정본 = js/overlay-float.js */
+/* 104(지디 · Figma 꼴 = 칸 안 블럭은 칸 안 형제 사이에서만) — 그리드 칸 안 블럭의 단위가 없거나(u=null) 칸 «밖» row(다시 넣은 그리드를 감싼 row · 99 술어)면
+   칸 직속 블럭만 그 자신을 단위로 · 더 깊은 블럭은 null(무동작) · 해당 없으면 undefined(옛 단위 그대로). _zKey unitOf · moveSelectedBlocks getUnit 같이 씀. */
+function _cellSiblingUnit(b, u) {
+  const cell = b.closest('[data-grid-cell="true"]');
+  if (!cell || (u && !(u.classList.contains('row') && window.unitRowOf && !window.unitRowOf(b)))) return undefined;
+  return b.parentElement === cell ? b : null;
+}
 function _zKey(direction, e) {
   const _OF = window.OverlayFloat, sectionEnd = !!e.altKey;
   if (!_OF?.planFlowLayer || (e.shiftKey && !sectionEnd)) return false;
@@ -5055,7 +5062,7 @@ function _zKey(direction, e) {
   }
   const picked = [...document.querySelectorAll('.section-block > .section-inner .selected')].filter(x => !x.querySelector('.selected'));
   const unitOf = b => b.classList.contains('gap-block') ? (b.parentElement?.matches('.section-inner, .frame-block, .section-merged-part') ? b : b.closest('.row'))
-    : (b.classList.contains('frame-block') && !b.dataset.textFrame) ? b : b.closest('.row, .frame-block[data-text-frame]');
+    : (b.classList.contains('frame-block') && !b.dataset.textFrame) ? b : ((u) => { const c = _cellSiblingUnit(b, u); return c === undefined ? u : c; })(b.closest('.row, .frame-block[data-text-frame]'));   // 104 겹침 — 칸 안 글이 그리드 통째 층을 옮기지 않게
   const units = [...new Set(picked.map(unitOf))];
   if (!units.length || !units.every(u => u?.parentElement?.matches('.section-block > .section-inner'))) return false;
   const plans = units.map(u => [u, _OF.planFlowLayer(u, direction, sectionEnd)]);
@@ -5212,8 +5219,7 @@ function moveSelectedBlocks(direction, toEnd = false) {
     if (b.classList.contains('gap-block')) return _isUnitParent(b.parentElement) ? b : b.closest('.row');
     const u = b.closest('.row, .frame-block[data-text-frame]');
     /* 104(지디 · Figma 꼴 = 칸 안 블럭은 칸 안 형제 사이에서만) — 칸 «밖» row(다시 넣은 그리드를 감싼 row)를 잡으면 ⇧⌘[ ⇧⌘] 가 그리드 통째를 섹션 끝으로 보냈다 ⇒ 칸 직속 자식을 단위로(99 와 같은 술어) */
-    const cell = b.closest('[data-grid-cell="true"]');
-    if (cell && (!u || (u.classList.contains('row') && window.unitRowOf && !window.unitRowOf(b)))) return b.parentElement === cell ? b : null;   // 104 지디 — 칸 «직속» 블럭만 칸 안 형제로 · 칸 안 프레임 속 깊은 블럭은 무동작(조상 프레임·그리드 안 움직임 · 네갭·샤샤)
+    const c = _cellSiblingUnit(b, u); if (c !== undefined) return c;   // 104 — 칸 직속만 칸 안 형제 · 깊은 블럭 무동작(네갭·샤샤)
     return u;
   };   // ★t2-06 가까운 쪽 — 템플릿 프레임은 row > 프레임이라 글자가 «바깥 row»(프레임 통째)를 집었다
 
