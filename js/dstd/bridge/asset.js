@@ -138,6 +138,7 @@ export default {
         position: pos('icb'),
         fill: { 'color:0-0': 'icb-bg-hex' },
         size: { 'dimensions:0-0': 'icb-size-number' },
+        layout: { 'indiv-pad': PAD_NA + ':not(:has([disabled], [aria-disabled="true"]))' },   /* 지디 261227 ③ — 좌우 패딩 = 가로 배치(cols)일 때 일함 → 다리 · 세로 배치(막힘 xWhy)면 아래 drop 으로 안 그림(꺼진 칸 0 · prop-icon-circle.js:44·61) */
         template: TPL,
         appearance: APPEAR,
       },
@@ -145,7 +146,7 @@ export default {
         position: POS_SKIP,
         content: { drop: ['icb-kids-section'] },
         fill: { skip: ['cvar'] },   /* 빈 원(채움 끔 = icb-bg-hex 없음) = 색 줄 빈 칸 + 머리 ＋ 길 그대로(8910 blk 20 · W4 K11) */
-        layout: { skip: ['indiv-pad', 'dimensions:0-1', 'exclude-padding', 'clip-content', ...LAY_SKIP] },
+        layout: { skip: ['dimensions:0-1', 'exclude-padding', 'clip-content', ...LAY_SKIP], drop: [PAD_NA + ':has([disabled], [aria-disabled="true"])'] },
         stroke: { skip: ['stroke-sides'] },
       },
       note: ['선 몸 감싼 id 없음(bodyId 안 줌) → 선 절 rest · 면별 굵기 = 판정 8 (가) 반영 중 · 시험 전 — stroke-sides skip', 'Gap = 자식 없음 → 줄 skip(꺼진 칸 0)', '정렬 6 = id 없음 → rest'],
