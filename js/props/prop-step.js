@@ -130,7 +130,7 @@ export function showStepProperties(block, activeIdxArg) {
         ${alignBtn('arrow-h', 'right',  { label: '오른쪽 정렬', active: stepAlign === 'right',  attrs: { 'data-align': 'right'  }, style: 'flex:1' })}
         ${alignBtn('arrow-h', 'stack',  { label: '세로로 쌓기', active: stepAlign === 'stack',  attrs: { 'data-align': 'stack'  }, style: 'flex:1' })}
         </div>
-      </div>`),
+      </div>`, _fd),
       sec('content', `
       ${chipStrip}
       <div id="stb-steps-list">${stepsHtml()}</div>
@@ -140,6 +140,7 @@ export function showStepProperties(block, activeIdxArg) {
         showLetterSpacing: false, showLineHeight: false, showHighlight: false,
         omitHidden: true,
       })}`, {   /* ★C7 13320·13073 T1 — 둘째 글 크기 = Component Content 끝(Typography 와 같은 공용 크기 칸 · id stb-desc-size-number 무변) */
+        ..._fd,
         headTools: `<button class="prop-btn" id="stb-add-step" style="padding:3px 6px;line-height:0" title="스텝 추가"><svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="5.5" y1="1" x2="5.5" y2="10"/><line x1="1" y1="5.5" x2="10" y2="5.5"/></svg></button>`,
       }),
       /* ★표준 Layout(C2) — 옛 슬라이더 stb-num-size/gap/badge-gap/padl/padr 걷음 · 숫자 칸 id·범위·저장 키 무변 */
@@ -181,7 +182,7 @@ export function showStepProperties(block, activeIdxArg) {
         { label: '배지 글자', html: colorFieldHTML({ idPrefix: 'stb-num-color', hex: numColor, alpha: parseAlphaFromColor(numColor) }).replace('<div class="prop-color-field"', '<div class="prop-color-field" id="stb-num-color-field"') },
         { label: '제목 색', html: colorFieldHTML({ idPrefix: 'stb-title-color', hex: titleColor, alpha: parseAlphaFromColor(titleColor) }).replace('<div class="prop-color-field"', '<div class="prop-color-field" id="stb-title-color-field"') },
         { label: '설명 색', html: colorFieldHTML({ idPrefix: 'stb-desc-color', hex: descColor, alpha: parseAlphaFromColor(descColor) }).replace('<div class="prop-color-field"', '<div class="prop-color-field" id="stb-desc-color-field"') },
-      ], { own: _f6 ? 'special:Step' : 'selection' }), _f6 ? { title: 'Step' } : {}),   // F6-c — 글 부위 색 셋 → 깃발 켬 = Component «Step»(13590 · id·배선 무변)
+      ], { own: _f6 ? 'special:Step' : 'selection' }), _f6 ? { ..._fd, title: 'Step' } : {}),   // F6-c — 글 부위 색 셋 → 깃발 켬 = Component «Step»(13590 · id·배선 무변)
       sec('special', `
       <div class="prop-row" title="시작: 이 step-block의 첫 번호 (다른 step-block과 01/02/03 순차 표시) · 형식: 배지 표기 방식">
         <span class="prop-label" style="width:auto;flex:0 0 auto">시작</span>
@@ -193,7 +194,7 @@ export function showStepProperties(block, activeIdxArg) {
           <option value="step"    ${badgeFormat === 'step'    ? 'selected' : ''}>STEP 01</option>
           <option value="point"   ${badgeFormat === 'point'   ? 'selected' : ''}>POINT 01</option>
         </select>
-      </div>`, { title: 'Badge' }),
+      </div>`, { ..._fd, title: 'Badge' }),
     ],
   });
 

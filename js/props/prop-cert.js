@@ -51,6 +51,7 @@ export function showCertProperties(block) {
        Layout = 격자 피커→용지 높이→가로/세로 간격→겹침 순서(⑰ⓒ·⑱ 한 몸 · 격자) / 흩뿌림·다시 섞기(스택) · Padding = 패딩 제외(frame 선례)
        Effects = 이펙트(id crt-fx-section) · special «Callouts» = 지시선 글 토글 + 크기·색(⑰ⓓ 맨 아래 한 절 · id crt-callouts-section). */
   const isGrid = st.mode === 'grid';
+  const _fd = compTabInScope(block) ? { fold: 'open' } : {};
   renderPanel(block, {
     panel: 'padBeforeLayout',
     header: blockHeaderHTML({ icon: _ICON, name: block.dataset.layerName, defaultName: 'Documents', crumb: window.getBlockBreadcrumb ? window.getBlockBreadcrumb(block) : '', id: block.id }),
@@ -61,10 +62,10 @@ export function showCertProperties(block) {
       <div class="grid-picker" id="crt-grid-picker" title="열 × 행 — 장 수 = 열 × 행"></div>${/* A3(지디 261128 · g4#21) — 격자 고르기 = Type 띠(고르는 줄 · 모드 바로 밑) · 옛 Layout 맨 위 · id 그대로 */ ''}
       <div class="grid-picker-label" id="crt-grid-picker-label">${st.cols} × ${rows}</div>` : `
       <div class="prop-row"><span class="prop-label">배치</span><select class="prop-select" id="crt-preset">
-        ${CERT_PRESET_NAMES.map((k) => `<option value="${k}"${k === st.preset ? ' selected' : ''}>${PRESET_LABEL[k] || k}</option>`).join('')}</select></div>`)),
+        ${CERT_PRESET_NAMES.map((k) => `<option value="${k}"${k === st.preset ? ' selected' : ''}>${PRESET_LABEL[k] || k}</option>`).join('')}</select></div>`), _fd),
       sec('content', (isGrid ? '' : `
       ${layoutSlotNumberHTML({ id: 'crt-count-number', label: '장 수', value: st.certs.length, min: 1, max: CERT_MAX_SHEETS })}`) + `
-      ${_checkRow('crt-samples', '샘플넣기', block.dataset.samples === 'on', '빈 칸에 샘플 문서를 보여 줌(넣은 그림은 안 덮음 · 저장·내보내기엔 안 들어감)')}`),
+      ${_checkRow('crt-samples', '샘플넣기', block.dataset.samples === 'on', '빈 칸에 샘플 문서를 보여 줌(넣은 그림은 안 덮음 · 저장·내보내기엔 안 들어감)')}`, _fd),
       sec('position', positionSectionHTML({ prefix: 'crt', flowAlign6: compTabInScope(block), posEl: _crtPosEl }).replace('<div class="prop-row" data-float-align-row=', '<div class="prop-row" id="crt-align-row" data-float-align-row='), { headTools: positionHeadToolsHTML({ prefix: 'crt', ialId: 'crt-float-toggle', ialOn: _crtIsFloat, rotCan: false }) }),   // 표준 Position — 회전 없음(슬라이드 disabled) · id·배선 무변
       sec('size', isGrid ? '' : `
       ${layoutSlotNumberHTML({ id: 'crt-sheetw-number', label: '용지 크기', value: Math.round(st.sheetW * 100), min: 20, max: 45 })}
@@ -94,7 +95,7 @@ export function showCertProperties(block) {
       ${calloutsRow}
       ${withCallouts ? layoutSlotNumberHTML({ id: 'crt-titlesize-number', label: 'Title size', value: st.titleSize, min: 10, max: 48 })
         + layoutSlotNumberHTML({ id: 'crt-descsize-number', label: 'Description size', value: st.descSize, min: 9, max: 32 })
-        + _colorRow('crt-title', '제목색', st.titleColor) + _colorRow('crt-desc', '설명색', st.descColor) + _colorRow('crt-line', '지시선색', st.lineColor) : ''}`, { title: 'Callouts', id: 'crt-callouts-section' }),
+        + _colorRow('crt-title', '제목색', st.titleColor) + _colorRow('crt-desc', '설명색', st.descColor) + _colorRow('crt-line', '지시선색', st.lineColor) : ''}`, { ..._fd, title: 'Callouts', id: 'crt-callouts-section' }),
     ],
   });
 

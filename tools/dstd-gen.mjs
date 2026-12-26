@@ -168,7 +168,8 @@ export function generate() {
         }
         continue;
       }
-      const dimKey = (key, why) => { if (br[key] != null) { X.n.clash++; return; } (ex.dim ||= {}); if (ex.dim[key] == null) { ex.dim[key] = why; X.n.dim++; } };
+      /* 흐린 칸 = 꺼진 칸 0(지디 261227) — 안 하는 칸은 그리지 않음(apply: 다리·dim 없는 끝 칸 = 빈 칸) · 까닭은 notes 에 블럭별로 */
+      const dimKey = (key, why) => { if (br[key] != null) { X.n.clash++; return; } (ex.notes ||= []).push({ block: b.bid, rule: `${key} 안 그림 — ${why}`, keep: '흐림 0 · 이 블럭에서 일하면 다리로' }); X.n.dim++; };
       for (const f of v.fields || []) {
         if (f.verdict === 'b') {
           const toks = idTokens(f.key);

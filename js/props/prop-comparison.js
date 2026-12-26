@@ -207,7 +207,7 @@ export function showComparisonProperties(block) {
     sections: [
       sec('content', `${imgSection}
       <button class="prop-btn" id="cmp-col-add" style="width:100%;margin-bottom:6px;">+ Add column</button>
-      ${colParts.map(x => x.content).join('')}${cellTypo ? '' : _typoSize('cmp-rfont', 'Content text size', parseInt(d.rowFont) || 18, 10, 40)}`),   // ★C7 13320·13073 T1 — 둘째 글 크기(내용) = Component Content 끝 · 공용 크기 칸 그대로(id cmp-rfont-size-number · 키 rowFont 무변) · 칸 고른 때(cellTypo)는 옛 그대로
+      ${colParts.map(x => x.content).join('')}${cellTypo ? '' : _typoSize('cmp-rfont', 'Content text size', parseInt(d.rowFont) || 18, 10, 40)}`, _fd),   // ★C7 13320·13073 T1 — 둘째 글 크기(내용) = Component Content 끝 · 공용 크기 칸 그대로(id cmp-rfont-size-number · 키 rowFont 무변) · 칸 고른 때(cellTypo)는 옛 그대로
       // 띄우기 토글 = Position 절 머리 손잡이(안 띄웠으면 머리만 남는다) · 공용 X/Y 줄 라벨은 U0b 가 「X / Y」로 고쳤다(걷기 불필요)
       // std128 W5 — 표준 Position(몸 = positionSectionHTML · 머리 = [슬라이드 막힘][IAL] positionHeadToolsHTML · IAL id cmp-float-toggle 그대로 · 회전 없음)
       sec('position', positionSectionHTML({ prefix: 'cmp', flowAlign6: compTabInScope(block), posEl: block }).replace('<div class="prop-row" data-float-align-row=', '<div class="prop-row" id="cmp-align-row" data-float-align-row='), {
@@ -223,11 +223,11 @@ export function showComparisonProperties(block) {
       cellTypo ? sec('typography', cellTypo, _fd) : sec('typography', `${_typoSize('cmp-tfont', 'Title size', parseInt(d.titleFont) || 26, 12, 56)}`, _fd),
       sec('fill', (cellFill || '') + _imgBgRow + (cellFill ? '' : (_f6 ? fillSectionHTML({ prefix: 'cmp-fill', std: true, dimAllWhy: '비교표는 칸마다 색을 Component «Column Colors» 에서 정해요' }) : '')), _fd),   // 블럭 Fill(칸 안 고름) = 블럭 칠 키 없음(칼럼마다 색 = Component «Column Colors») → f6 = 통째 흐림+까닭(공용 dimAllWhy · id 0·키 0) · 머리 = _fd 공용 접기(⑥ 다른 절과 같음) · 끔 = 옛 바이트(절 안 그림)
       /* C7 13320 — 칼럼마다 색 넷(헤더 배경·헤더 글자·배경·텍스트) = 비교표 칼럼에만 있는 손짠 칸 → Component(special 「Column Colors」 · 마크업·id cmp-cN*·배선 무변 · 자리만 · 칸 고름 땐 옛처럼 안 보임) */
-      sec('special', cellFill ? '' : colParts.map(x => x.fill).join(''), { title: 'Column Colors' }),
+      sec('special', cellFill ? '' : colParts.map(x => x.fill).join(''), { ..._fd, title: 'Column Colors' }),
       // 옛 「강조 칼럼 (떠보이는 쪽)」 — 어느 칼럼을 띄울지 ＋ 얼마나
       sec('special', `${cellSection}
       <div class="prop-align-group" id="cmp-feat-group" style="display:flex;gap:4px;flex-wrap:wrap;">${featBtns}</div>
-      ${/* std128 W5 — 표준 슬롯 숫자(옛 슬라이더 cmp-scale 걷음 · 소수 눈금 0.05 · 숫자 칸 id·범위 무변) */ layoutSlotNumberHTML({ id: 'cmp-scale-num', label: 'Highlight scale', min: 1, max: 1.5, step: 0.05, value: parseFloat(d.featScale) || 1.2, unit: '×' })}`, { title: 'Featured' }),
+      ${/* std128 W5 — 표준 슬롯 숫자(옛 슬라이더 cmp-scale 걷음 · 소수 눈금 0.05 · 숫자 칸 id·범위 무변) */ layoutSlotNumberHTML({ id: 'cmp-scale-num', label: 'Highlight scale', min: 1, max: 1.5, step: 0.05, value: parseFloat(d.featScale) || 1.2, unit: '×' })}`, { ..._fd, title: 'Featured' }),
     ],
   });
 

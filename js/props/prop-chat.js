@@ -170,7 +170,7 @@ export function showChatProperties(block) {
         ${checkHTML({ id: 'chb-show-name', label: 'Show name' })}   <!-- 켬 여부는 배선이 .checked 로(이름 축 철자 dataset.showName 을 템플릿에 안 둠 · name-axes X5) -->
       </div>
       <div id="chb-msg-list">${msgListHtml()}</div>
-      <button class="prop-btn-full" id="chb-add-msg" style="margin-top:6px">+ Add message</button>`),
+      <button class="prop-btn-full" id="chb-add-msg" style="margin-top:6px">+ Add message</button>`, _fd),
       sec('position', `${positionSectionHTML({ prefix: 'chb', flowAlign6: compTabInScope(block), posEl: block }).replace('<div class="prop-row" data-float-align-row=', '<div class="prop-row" id="chb-align-row" data-float-align-row=')}
 `, { headTools: positionHeadToolsHTML({ prefix: 'chb', ialId: 'chb-float-toggle', ialOn: isFloat(block), rotCan: false }) }),
       /* ★표준 Layout L2~L4(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 옛 *-range 슬라이더 여섯 걷음 · 숫자 칸 id·키·범위(CHAT_NUM_BOUNDS) 무변
@@ -212,7 +212,7 @@ export function showChatProperties(block) {
       sec(_f6 ? 'special' : 'selection', selectionColorsSectionHTML([
         { label: 'Left text color', html: colorFieldHTML({ idPrefix: 'chb-color-left', hex: colorLeft, alpha: parseAlphaFromColor(colorLeft) }).replace('<div class="prop-color-field"', '<div class="prop-color-field" id="chb-color-left-field"') },
         { label: 'Right text color', html: colorFieldHTML({ idPrefix: 'chb-color-right', hex: colorRight, alpha: parseAlphaFromColor(colorRight) }).replace('<div class="prop-color-field"', '<div class="prop-color-field" id="chb-color-right-field"') },
-      ], { own: _f6 ? 'special:Chat' : 'selection' }), _f6 ? { title: 'Chat' } : {}),   // F6-d — 글 부위 색 둘 → 깃발 켬 = Component «Chat»(13590 · id·배선 무변)
+      ], { own: _f6 ? 'special:Chat' : 'selection' }), _f6 ? { ..._fd, title: 'Chat' } : {}),   // F6-d — 글 부위 색 둘 → 깃발 켬 = Component «Chat»(13590 · id·배선 무변)
     ],
   });
   fillProfileNames(propPanel);

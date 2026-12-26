@@ -1,11 +1,6 @@
 /* 생성 = tools/dstd-gen.mjs(조사 g1~g8.json) · 손으로 고치지 마 · 꼴 = js/dstd/bridge.js · exceptions.js 머리말 */
 export default {
  "position": {
-  "dim": {
-   "alignment:end": "이 블럭은 이 칸을 받지 않아요",
-   "rotation:0-1": "rot.why «칸은 돌릴 수 없어요»",
-   "rotation:0-2": "rot.why «칸은 돌릴 수 없어요»"
-  },
   "notes": [
    {
     "block": "82",
@@ -36,6 +31,21 @@ export default {
     "rule": "칸 = 못 받는 Position 칸 숨김 대신 흐림+까닭(_CELL_WHY)",
     "src": "js/props/prop-frame.js:642",
     "keep": "같은 id · 값 손 0"
+   },
+   {
+    "block": "82,56,83",
+    "rule": "alignment:end 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0(지디 261227) · 이 블럭에서 일하면 다리로"
+   },
+   {
+    "block": "83",
+    "rule": "rotation:0-1 안 그림 — rot.why «칸은 돌릴 수 없어요»",
+    "keep": "흐림 0(지디 261227) · 이 블럭에서 일하면 다리로"
+   },
+   {
+    "block": "83",
+    "rule": "rotation:0-2 안 그림 — rot.why «칸은 돌릴 수 없어요»",
+    "keep": "흐림 0(지디 261227) · 이 블럭에서 일하면 다리로"
    }
   ]
  },
@@ -98,11 +108,13 @@ export default {
     "rule": "칸 크기·자리 = 표가 정함 — 표준 Layout 칸 전부 흐림 대상",
     "src": "js/props/prop-table-cell.js:64",
     "keep": "흐림 까닭 글 새로 필요"
+   },
+   {
+    "block": "83",
+    "rule": "head:end-0 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0(지디 261227) · 이 블럭에서 일하면 다리로"
    }
-  ],
-  "dim": {
-   "head:end-0": "이 블럭은 이 칸을 받지 않아요"
-  }
+  ]
  },
  "fill": {
   "notes": [
@@ -201,16 +213,22 @@ export default {
   ]
  },
  "typography": {
-  "dim": {
-   "head:end-0": "이 블럭은 이 칸을 받지 않아요",
-   "head:end-1": "이 블럭은 이 칸을 받지 않아요"
-  },
   "notes": [
    {
     "block": "x:showTableCellProperties",
     "rule": "여러 칸 고름 = Mixed(빈 값 · weight 'Mixed' option 덧)",
     "src": "js/props/prop-table-cell.js:51,85",
     "keep": "표준 칸 Mixed 꼴 지킴"
+   },
+   {
+    "block": "x:showTableCellProperties",
+    "rule": "head:end-0 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0(지디 261227) · 이 블럭에서 일하면 다리로"
+   },
+   {
+    "block": "x:showTableCellProperties",
+    "rule": "head:end-1 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0(지디 261227) · 이 블럭에서 일하면 다리로"
    }
   ]
  }
