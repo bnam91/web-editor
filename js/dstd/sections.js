@@ -4781,7 +4781,7 @@ export default {
  },
  "section-component-42@main": {
   "id": "section-component-42@main",
-  "saved": "2026-12-26T14:55:12.613Z",
+  "saved": "2026-12-26T05:29:14.250Z",
   "rows": [
    {
     "kind": "sec",
@@ -4875,32 +4875,9 @@ export default {
     "state": 3,
     "rid": "sld-thumb",
     "note": "#sld-thumb · js/props/prop-slide.js:118 · 8910 42#9 itemGroup · N"
-   },
-   {
-    "kind": "sec",
-    "title": "@lbl-type",
-    "end": false,
-    "endPart": "",
-    "ends": [
-     "end-slot-fold"
-    ],
-    "fill": {},
-    "state": "kind",
-    "rid": "sec-d-kind",
-    "note": "덧 머리 · 앱 켬 Component 절 kind · 블럭 42 · D · 8910 표에 없음 · 잃음 0(비율 사슬 Design Dimensions 끝 → Component kind · 지디 261227 · U403 D4)"
-   },
-   {
-    "mol": "mol-hint",
-    "label": "none",
-    "val": {
-     "0-0": "@lbl-ratio"
-    },
-    "end": "end-slot-chain",
-    "rid": "ss-ratio",
-    "note": "#ss-ratio · js/props/prop-frame.js:1305 · 비율 사슬 덩이째(노드째 · 배선 그대로) · D · 8910 표에 없음 · 잃음 0(비율 사슬 Design Dimensions 끝 → Component kind · 지디 261227 · U403 D4)"
    }
   ],
-  "ids": "Component 절 · 블럭 42 · frame · js/props/prop-slide.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-content · sld-cw · sld-ch · sld-add-cell · sld-cell-w-number · sld-cell-h-number · sld-cell-bg-on · sld-cell-back · sld-cell-fx-shadow · sld-cell-shadow · sld-thumb · sec-d-kind · ss-ratio\n뺀 줄 = sld-ch(덩이째(catfix 묶음 2 · 대성 261226): 칸 줄 sld-cell-row 안 칸 · 항목 덩이째 따라옴(prop-slide.js:33~34 · frame-catfix))",
+  "ids": "Component 절 · 블럭 42 · frame · js/props/prop-slide.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-content · sld-cw · sld-ch · sld-add-cell · sld-cell-w-number · sld-cell-h-number · sld-cell-bg-on · sld-cell-back · sld-cell-fx-shadow · sld-cell-shadow · sld-thumb\n뺀 줄 = sld-ch(덩이째(catfix 묶음 2 · 대성 261226): 칸 줄 sld-cell-row 안 칸 · 항목 덩이째 따라옴(prop-slide.js:33~34 · frame-catfix))",
   "dropped": [
    {
     "rid": "sld-ch",
@@ -8316,7 +8293,8 @@ export default {
     "endNot": [
      "38",
      "39",
-     "42"
+     "42",
+     "47"
     ]
    },
    {
