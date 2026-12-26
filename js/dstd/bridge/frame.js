@@ -190,7 +190,7 @@ export default {
         'special:Banner': { 'bn2-swap:0-0': 'bn2-swap' },
         'special:Typography': { 'bn2-line-name-tag': '.prop-section[data-sec="typography"] .prop-std-rest > .prop-field-label:not([id])' },   /* 상태 D 덧 머리 · 줄 이름표 «<역할> #n»(id 없음) — keepRest 로 rest 에 남은 뒤엔 옆 이름표가 표준 줄로 떠나 :has(+ …) 가 안 걸림(fixB 검증 8a01ccbed) */
         position: { 'position:0-0': 'bn2-tx', 'position:0-1': 'bn2-ty' },
-        layout: { 'dimensions:0-0': 'bn2-w', 'dimensions:0-1': 'bn2-h', 'dimensions:end': 'bn2-ratio', 'exclude-padding:0-0': 'bn2-fullbleed-toggle' },
+        layout: { 'dimensions:0-0': 'bn2-w', 'dimensions:0-1': 'bn2-h', 'exclude-padding:0-0': 'bn2-fullbleed-toggle' },
         typography: { 'font:0-0': BN2('font-picker'), 'weight-size:0-0': BN2('font-weight'), 'weight-size:0-1': BN2('size-number'), 'line-height:0-1': BN2('ls-number'), 'text-alignment:0-0': 'bn2-align-group' },
         fill: { 'color:0-0': 'bn2-bg-color' },
         appearance: { corners: '.ui-appearance' },
@@ -200,7 +200,8 @@ export default {
         ...skipBut(['position', 'layout', 'typography', 'fill', 'appearance', 'template']),
         position: { notes: omits({ 'alignment:0-0 · alignment:end': '배너 자리는 섹션 흐름이 정함 — 여기 X/Y 는 글 상자 자리', 'rotation:0-0~0-3': '배너는 돌릴 수 없음' }), note: ROT_NOTE },
         typography: { notes: [OM_TYPO_HEAD, OMIT('text-style:0-0 · line-height:0-0', '배너 렌더러는 글꼴·굵기·크기·자간만 읽음')], note: '판정 9 (가) 반영 중 · 시험 전 — 이 패널은 밑줄 카드(ul-row) 안 그림 = 해당 없음 · 줄마다 Typography = 값 배열로 한 칸에 차례로(BN2) · 줄 이름표 «#n» = rest', keepRest: ['.prop-section[data-sec="typography"] :is(.prop-sec-body, .prop-std-rest) > .prop-field-label:has(+ .prop-field-label)'] },
-        layout: { notes: [OMIT('indiv-pad:0-0 · clip-content:0-0 · gap:0-0 · gap:0-1', '배너02 패널에 패딩·자르기·간격 칸 없음'), OMIT('exclude-padding:0-0(_bn2CanFullBleed 거짓일 때만)', '패딩 제외를 못 쓰는 판 — 칸 마크업 0 · 쓸 수 있는 판은 다리 산 칸')] },
+        /* bn2-ratio = 늘 막힌 사슬(prop-banner02.js:242 chain.blocked 늘 · wireLayoutSection 에 chain 안 넘김 = 듣는 이 0) → kind 로 못 옮김(산 칸 아님) · 숨은 칸으로 걷음(id 남음) · 남은 W/H 빈 껍데기도 */
+        layout: { drop: ['bn2-ratio', ...RATIO_HUSK], notes: [OMIT('dimensions:end(비율 사슬 bn2-ratio)', '배너02 사슬은 늘 막힘·배선 없음 — 산 칸으로 쓰려면 prop-banner02.js 가 chain 배선(wireLayoutSection chain)을 줘야 함 · kind 문서 줄도 없음(카탈로그 d955b8d)'), OMIT('indiv-pad:0-0 · clip-content:0-0 · gap:0-0 · gap:0-1', '배너02 패널에 패딩·자르기·간격 칸 없음'), OMIT('exclude-padding:0-0(_bn2CanFullBleed 거짓일 때만)', '패딩 제외를 못 쓰는 판 — 칸 마크업 0 · 쓸 수 있는 판은 다리 산 칸')] },
         fill: { notes: [OM_FILL_TB, OMIT('cvar:0-0', '배너02 칠엔 색 변수 칩 없음')] },
         content: { skip: ['data-line-kind', 'data-line-gap', 'bn2-line'] },   /* 줄 안 칸(종류·여백위·글자색) = 줄 덩이(bn2-line-head)째 따라옴 */
             },
