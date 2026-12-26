@@ -73,18 +73,20 @@ const holdOf = (panel) => { let h = panel.querySelector(':scope > .prop-std-drop
 /* 문서 줄 → 표준 줄 · 다리 칸 꽂기 · keepOld · rest — Design(applyDoc)·Component(applyComp) 같은 길 */
 function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = []) {
   /* 줄 통째 = 몸(body) 바로 아래 덩어리째 — Design 은 body = .prop-sec-body 라 옛 topOf 와 같음 · Component 는 덮개 body(앱이 절 몸을 한 겹 더 싼 꼴 · 32 #grb-radial-section)에서 멈춤 */
+  let std = null;
   const topOf = (n) => { let t = n; while (t.parentElement && t.parentElement !== body && !t.parentElement.matches('.prop-sec-body')) t = t.parentElement; return t.parentElement ? t : n; };
-  const find = (v) => { if (!v) return null; const q = v.replaceAll('{p}', P); const n = /^[.\[]/.test(q) ? panel.querySelector(q) : panel.querySelector('#' + CSS.escape(q)); return n ? { n: n.closest(WRAP) && !n.matches(WRAP) && n.closest('.prop-std') == null ? n.closest(WRAP) : n, id: q } : null; };
+  /* 끝 칸 단추(data-part=end-slot)가 앞 칸 덩이째 떨어진 std 안으로 먼저 갔으면 거기서 꺼냄(30 그리드 피커 접기 · 칸 0-0 = .ui-layout 덩이) */
+  const find = (v) => { if (!v) return null; const q = v.replaceAll('{p}', P); const sel = /^[.\[]/.test(q) ? q : '#' + CSS.escape(q); const e = std?.querySelector(sel); const n = panel.querySelector(sel) || (e?.matches('[data-part="end-slot"]') ? e : null); return n ? { n: n.closest(WRAP) && !n.matches(WRAP) && n.closest('.prop-std') == null ? n.closest(WRAP) : n, id: q } : null; };
   /* 값 = 문자열 하나 또는 배열(판정 ⑨⑧ · 한 줄 안 여러 앱 덩이를 차례로) */
   const lives = (key) => [].concat(map[X.mean[key] ?? key] ?? []).map(find).filter(Boolean);
   const live = (key) => lives(key)[0] || null;
   /* 모듈 안 줄(판정 ④) — 열쇠 '<모듈 줄 rid>/<안 rid>' 먼저 · 없으면 '<안 rid>' */
   const modOf = (row) => row.parentElement?.closest('[data-mod][data-rid]')?.dataset.rid;
   const kOf = (row, k) => { const m = modOf(row); return m && map[`${m}/${k}`] !== undefined ? `${m}/${k}` : k; };
-  const place = (L) => { const body0 = L.n.closest('.prop-sec-body'); const sh = shellWrap(L.n, body0); return sh; };
+  const place = (L) => { if (L.n.closest('.prop-std')) return L.n; const body0 = L.n.closest('.prop-sec-body'); const sh = shellWrap(L.n, body0); return sh; };
   const rows0 = docRows.filter((r) => r.kind !== 'sec');
   const rows = st.form === 'asis' ? rows0 : rows0.map((r) => (r.mod ? r : { ...r, label: st.form }));
-  const std = document.createElement('div');
+  std = document.createElement('div');
   std.className = 'prop-std';
   std.innerHTML = ASM.sectionLook(APP, rows);
   std.querySelectorAll('.idline').forEach((e) => e.remove());   /* 카탈로그 부품 ID 줄 = 앱 패널엔 노드째 0(css 숨김만으론 textContent 에 «ctrl-…» 샘 · layout-qt-frame-366 Q1) */
