@@ -35,15 +35,15 @@ export default {
     notes: [{ block: '*', rule: '⑤ template 다리 = bridge TPL 블럭마다 sec.template — template-name = blk-tpl-name · folder = blk-tpl-folder · folder-new = blk-tpl-folder-new-wrap(새 폴더 감싸개) · tags-comma = blk-tpl-tags · save = blk-tpl-save', src: 'js/props/_panel-frame.js:241', keep: '판정 5 (가) 반영 중 · 시험 전' }],
   },
   fill: {
-    skip: ['color-text', 'color-bg'],
     notes: [
-      { block: '*', rule: 'color-text·color-bg 줄 skip — 이 묶음엔 블럭 글자색·배경색 칸이 없음(글자색 = Selection · 배경 = color 줄) · cvar 줄 = 블럭마다 skip(색 변수 칩을 받지 않음) · 43 color 줄 skip(칸마다 색 = Component «Column Colors»)', src: 'U403 A5', keep: '꺼진 칸 0(지디 261227)' },
+      { block: '*', rule: 'color-text·color-bg·cvar 줄 = 블럭마다 skip(bridge FILL_NONE · 블럭 글자색·배경색 칸 없음 · 색 변수 칩 안 받음) · 43 = 칸 고름 때 color-text cmpc-text · color-bg cmpc-bg 다리(지디 판 · d6 9909281) · 43 color 줄 skip(칸마다 색 = Component «Column Colors»)', src: 'U403 A5', keep: '꺼진 칸 0(지디 261227)' },
       { block: '*', rule: '② Fill = 글자색 블럭 → 표준 Fill 색 줄 다리 — 이 묶음엔 해당 없음(비교표 칸 글자색은 칸 고름 때만)', src: 'prop-comparison.js:223', keep: '현빈 261223 확정(추천대로)' }],
   },
   typography: {
     notes: [
       { block: '*', rule: '⑥ 절 몇 개만 그리는 블럭의 나머지 절 → skip *', src: 'groups.json secs', keep: '현빈 261223 확정(추천대로)' },
-      { block: '35,36,43,49,53', rule: '크기만 받는 블럭 = font·weight-size:0-0·text-style·line-height·text-alignment skip(그리개가 크기 하나만 읽음 · 35 titleSize · 36 fontSize · 43 제목 크기(글꼴·꾸밈은 칸 고름) · 49·53 numSize) · 31 = text-style·line-height skip(제목 글꼴·굵기·크기만 읽음) · 35·36 keepOld 걷음(크기 칸만 표준 줄)', src: 'bridge/card.js TYPO_SIZE_ONLY', keep: '꺼진 칸 0(지디 261227)' },
+      { block: '43', rule: '43 칸 고름 때 글 줄 다리 — font cmpc-font-trigger · text-style cmpc-bold-btn(B·I 줄 통째) · line-height cmpc-lh/ls-number · text-alignment cmpc-halign(+ cmpc-valign 같은 칸) · weight-size:0-0 skip(0-1 = 블럭 제목 크기) · 블럭 판은 노드 없음 = 빈 칸', src: 'prop-comparison.js:189·193·248~257', keep: '지디 판 · d6 9909281' },
+      { block: '35,36,49,53', rule: '크기만 받는 블럭 = font·weight-size:0-0·text-style·line-height·text-alignment skip(그리개가 크기 하나만 읽음 · 35 titleSize · 36 fontSize · 49·53 numSize) · 31 = text-style·line-height skip(제목 글꼴·굵기·크기만 읽음) · 35·36 keepOld 걷음(크기 칸만 표준 줄)', src: 'bridge/card.js TYPO_SIZE_ONLY', keep: '꺼진 칸 0(지디 261227)' },
       { block: '31,35,36,43', rule: '머리 끝 lorem(더미)·style-code(번호) 뺌 — 일 안 함: wireLoremToggle·wireTextStyleCodeFields 는 prop-text(txt)·아이콘텍스트만 · 문서 only 뺌은 D3', src: 'U403-D3-TYPOHEAD-261227.md', keep: '지디 261227 판' },
     ],
   },

@@ -12,6 +12,7 @@ const CMP_COLS = Array.from({ length: 8 }, (_, i) => `[data-sec-item]:has(> .cmp
 const CMP_COLORS = Array.from({ length: 8 }, (_, i) => [`.prop-row:has(+ .prop-color-row [id="cmp-c${i}HdBg-color"])`, ...['HdBg', 'HdText'].map((k) => `.prop-color-row:has([id="cmp-c${i}${k}-color"])`), `.prop-color-row--aux:has(.cmp-hd-color-clear[data-col="${i}"])`, ...['Bg', 'Text'].map((k) => `.prop-color-row:has([id="cmp-c${i}${k}-color"])`)]).flat();
 /* 꺼진 칸 0(지디 261227) — 그 블럭에서 일 안 하는 칸 = skip(빈 칸 · 안 그림) · 까닭 = exceptions/card.js notes · 다리 노드가 상태에 따라 없을 때도 흐림 0(빈 칸) */
 const TYPO_SIZE_ONLY = ['font', 'weight-size:0-0', 'text-style', 'line-height', 'text-alignment'];
+const FILL_NONE = ['color-text', 'color-bg', 'cvar'];
 /* 50 줄 칸 = 줄마다 한 줄(id 0 · data-line) — 줄 통째 문서 줄 하나에 앱 줄 모두(상한 = innercard-block.js:127 lines 40) */
 const ICD_LINES = Array.from({ length: 40 }, (_, i) => `.prop-row:has(> .icd-line-input[data-line="${i}"])`);
 export default {
@@ -31,7 +32,7 @@ export default {
         selection: { 'accent:0-0': 'ifc-accent-field', 'text-color:0-0': 'ifc-text-field', 'secondary:0-0': 'ifc-sub-field' },
       },
       exc: {
-        fill: { skip: ['cvar'] },
+        fill: { skip: FILL_NONE },
         layout: { skip: ['*'] }, typography: { skip: ['*'] }, effects: { skip: ['*'] },
       } },
     { sel: '.infocard-block[data-variant="review"]', p: 'ifc', block: '52',
@@ -40,7 +41,7 @@ export default {
         selection: { 'accent:0-0': 'ifc-accent-field', 'text-color:0-0': 'ifc-text-field', 'secondary:0-0': 'ifc-sub-field' },
       },
       exc: {
-        fill: { skip: ['cvar'] },
+        fill: { skip: FILL_NONE },
         layout: { skip: ['*'] }, typography: { skip: ['*'] }, effects: { skip: ['*'] },
       } },
     { sel: '.infocard-block[data-variant="countup"]', p: 'ifc', block: '53',
@@ -51,7 +52,7 @@ export default {
       },
       exc: {
         typography: { skip: TYPO_SIZE_ONLY },
-        fill: { skip: ['cvar'] },
+        fill: { skip: FILL_NONE },
         layout: { skip: ['*'] }, effects: { skip: ['*'] },
       } },
     { sel: '.infocard-block', p: 'ifc', block: '49',
@@ -62,7 +63,7 @@ export default {
       },
       exc: {
         typography: { skip: TYPO_SIZE_ONLY },
-        fill: { skip: ['cvar'] },
+        fill: { skip: FILL_NONE },
         layout: { skip: ['*'] }, effects: { skip: ['*'] },
       } },
     { sel: '.cert-block', p: 'crt', block: '41', compDoc: 'section-component-41@main',
@@ -81,7 +82,7 @@ export default {
     { sel: '.innercard-block', p: 'icd', block: '50', compDoc: 'section-component-50@main',
       sec: { content: { 'icd-line-input': ICD_LINES }, layout: { 'indiv-pad': 'icd-pad-number' }, fill: { 'color:0-0': 'icd-fill-box' }, effects: { 'effects/shadow-preset': 'icd-fx-shadow' }, template: TPL },
       exc: {
-        fill: { skip: ['cvar'] },
+        fill: { skip: FILL_NONE },
         layout: { skip: ['dimensions', 'gap', 'exclude-padding', 'clip-content'] }, typography: { skip: ['*'] }, selection: { skip: ['*'] },
       } },
     { sel: '.step-block', p: 'stb', block: '35', compDoc: 'section-component-35@main',
@@ -97,7 +98,7 @@ export default {
       exc: {
         layout: { skip: ['gap:0-1', 'dimensions', 'exclude-padding', 'clip-content'] },
         typography: { skip: TYPO_SIZE_ONLY },
-        fill: { skip: ['cvar'] },
+        fill: { skip: FILL_NONE },
         effects: { skip: ['*'] },
       } },
     { sel: '.comparison-block', p: 'cmp', block: '43', compDoc: 'section-component-43@main',
@@ -105,10 +106,11 @@ export default {
         content: { 'cmp-col-add:0-0': 'cmp-col-add', 'prop-cell-card': CMP_COLS, 'cmp-img-pick-btn:0-0': 'cmp-img-pick-btn', 'cmp-img-fit-group': 'cmp-img-fit-group', 'cmp-img-scale-num:0-0': 'cmp-img-scale-num', 'cmp-rfont-size-number:0-0': 'cmp-rfont-size-number' },
         'special:Featured': { 'cmp-cell-section': 'cmp-cell-section', 'cmp-cell-cap:0-0': 'cmp-cell-cap', 'cmp-feat-group': 'cmp-feat-group', 'cmp-scale-num:0-0': 'cmp-scale-num' },
         'special:Column Colors': { 'cmp-c0': CMP_COLORS }, 'special:Fill': { 'cmp-imgbg-color': '[id^="cmp-imgbg-color"]' },   /* 상태 D 덧 머리(그림 배경 색 줄째 · moveComp 걷음) */
-        typography: { 'weight-size:0-1': 'cmp-tfont-size-number' }, layout: { 'gap:0-0': 'cmp-rowgap-num', 'indiv-pad': 'cmp-padx-num' } },
+        typography: { 'weight-size:0-1': 'cmp-tfont-size-number', font: 'cmpc-font-trigger', 'text-style': 'cmpc-bold-btn', 'line-height:0-0': 'cmpc-lh-number', 'line-height:0-1': 'cmpc-ls-number', 'text-alignment:0-0': ['cmpc-halign', 'cmpc-valign'] },
+        fill: { 'color-text:0-0': 'cmpc-text-hex', 'color-bg:0-0': 'cmpc-bg-hex' }, layout: { 'gap:0-0': 'cmp-rowgap-num', 'indiv-pad': 'cmp-padx-num' } },
       exc: {
         layout: { skip: ['gap:0-1', 'dimensions', 'exclude-padding', 'clip-content'] },
-        typography: { skip: TYPO_SIZE_ONLY },
+        typography: { skip: ['weight-size:0-0'] },
         fill: { skip: ['color', 'cvar'] },
         content: { skip: ['cmp-row-type', 'cmp-row-h', 'cmp-row-del', 'cmp-row-img', 'cmp-row-add', 'cmp-row-fit'] },
         'special:Column Colors': { skip: ['cmp-c0-2', 'cmp-hd-color-clear', 'cmp-c0-3', 'cmp-c0-4', 'cmp-c0-5', 'cmp-c1', 'cmp-c1-2', 'cmp-c1-3', 'cmp-c1-4'] },
@@ -125,7 +127,7 @@ export default {
       exc: {
         layout: { skip: ['gap:0-1', 'dimensions', 'clip-content'] },
         typography: { skip: TYPO_SIZE_ONLY },
-        fill: { skip: ['cvar'] },
+        fill: { skip: FILL_NONE },
         effects: { skip: ['*'] }, selection: { skip: ['accent'] },
         content: { skip: ['chb-align-btn', 'chb-stars-toggle', 'chb-text-input', 'chb-profile-thumb', 'chb-profile-name-input', 'chb-hide-profile', 'chb-stars-num', 'chb-lines-hint'] },
       } },
@@ -148,7 +150,7 @@ export default {
       exc: {
         layout: { skip: ['gap:0-1', 'dimensions:end', 'clip-content'] },
         typography: { skip: ['text-style', 'line-height'] },
-        fill: { skip: ['cvar'] },
+        fill: { skip: FILL_NONE },
         effects: { skip: ['*'] }, selection: { skip: ['*'] },
         content: { skip: ['cvb-card-title-input', 'cvb-card-desc-input', 'cvb-slot-input'] },
         'special:Card': { drop: ['.prop-std-rest > .cvb-text-area-dim:not(:has(input, select, button))'] },
@@ -156,7 +158,7 @@ export default {
     { sel: '.coupon-block', p: 'cpn', block: '40',
       sec: { template: TPL, fill: { 'color:0-0': 'cpn-fill-box' } },
       exc: {
-        fill: { skip: ['cvar'] },
+        fill: { skip: FILL_NONE },
         layout: { skip: ['*'] }, typography: { skip: ['*'] }, effects: { skip: ['*'] }, selection: { skip: ['*'] },
       } },
   ],
