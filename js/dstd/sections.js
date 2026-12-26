@@ -661,7 +661,7 @@ export default {
  },
  "section-component-12@main": {
   "id": "section-component-12@main",
-  "saved": "2026-12-26T17:57:49.099Z",
+  "saved": "2026-12-26T18:06:25.566Z",
   "rows": [
    {
     "kind": "sec",
@@ -699,9 +699,9 @@ export default {
    {
     "mol": "mol-seg3",
     "label": "short",
-    "lab": "@lbl-vertical-alignment",
+    "lab": "@lbl-alignment",
     "rid": "qt-valign-group",
-    "note": "#qt-valign-group · js/props/prop-quote.js:271 · 8910 12#2 alignBtn · A · 라벨 앱 화면 글 «Vertical alignment»(지디 261225 ①)"
+    "note": "#qt-valign-group · js/props/prop-quote.js:271 · 8910 12#2 alignBtn · A · 라벨 앱 화면 글 «Alignment»(지디 261225 ①)"
    },
    {
     "mol": "mol-seg3",
