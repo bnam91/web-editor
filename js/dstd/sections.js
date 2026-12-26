@@ -266,7 +266,7 @@ export default {
  },
  "section-component-06@main": {
   "id": "section-component-06@main",
-  "saved": "2026-12-26T17:54:01.684Z",
+  "saved": "2026-12-26T22:18:12.175Z",
   "rows": [
    {
     "kind": "sec",
@@ -297,7 +297,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
-    "state": "kind",
+    "state": "special:Tag",
     "rid": "sec-tag",
     "note": "8910 CTGTB4 sec «special:Tag» · 블럭 06 · js/props/prop-text-template.js"
    },
