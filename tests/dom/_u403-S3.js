@@ -110,9 +110,31 @@ const unfoldDoc = async (page, doc) => {
   return hit;
 };
 
+/* 모듈 meta app(카탈로그 cat-4-0916@60fc893 mods/mod-*.js «export const meta = {… app: '앱 그대로'|'시안'}» 베낌 · 앱 G3 41dd5cb68 엔 mods/ 없음 → 시험이 사본을 듦) — '시안' = 판정 «시안 대기»(셈 안 함) */
+const MOD_APP = {"mod-asset-image": "시안", "mod-bg-mesh": "시안", "mod-bg-note": "시안", "mod-bg-particles": "시안", "mod-color-panel": "앱 그대로", "mod-corners": "앱 그대로", "mod-effects": "시안", "mod-fill-rows": "시안", "mod-font-picker": "시안", "mod-grad-stops": "시안", "mod-gradient-panel": "시안", "mod-indiv-pad": "앱 그대로", "mod-item-group": "시안", "mod-recent-chips": "시안", "mod-redact": "시안", "mod-size-row": "시안", "mod-star-colors": "시안", "mod-stroke-ends": "시안", "mod-stroke-sides": "시안", "mod-text-style": "시안"};
+/* 문서 줄 mod(Node 쪽 · 제목 표지용) = 앱 js/dstd/sections.js 글로 읽음 */
+const SECTIONS = vm.runInNewContext('(' + fs.readFileSync(path.join(ROOT, 'js/dstd/sections.js'), 'utf8').replace(/^[\s\S]*?export default\s*/, '').replace(/;\s*$/, '') + ')');
+const modOfTarget = (target) => { const m = /^(section-[^/]+@main)\/([^:]+)/.exec(target); return m ? (SECTIONS[m[1]]?.rows || []).find((r) => r.kind !== 'sec' && r.rid === m[2])?.mod || '' : ''; };
+const PENDING_TAG = '[시안 대기 · 셈 안 함]';
+const pendingOf = (target) => MOD_APP[modOfTarget(target)] === '시안';
+/* 문서 모듈 줄 판정(브라우저 안 · 홀로 섬 — S3 JUDGE·S1 judgeRatio 가 같이 씀) · 돌림 null = 모듈 규칙 밖 | { ok, pending, msg }
+ * 문서 줄 {mod:'mod-…'} · 앱 줄 data-mod 같음 · 카탈로그 그림 안 [data-rid] 0 → 앱 덩이 통째가 정답(지디 판 · apply.js:101) */
+function modRow(row, a, catNested, modApp) {
+  if (!row || !row.mod || !a || a.dataset.mod !== row.mod || catNested) return null;
+  const CTRL = 'input,select,button,textarea';
+  const vis = (e) => { if (!e || getComputedStyle(e).visibility === 'hidden') return false; const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0; };
+  const desc = (e) => (e ? (e.id || String(e.className || '').split(' ')[0] || e.tagName) : '-');
+  const own = [...a.querySelectorAll('.slot[data-k]')].filter((s) => s.closest('[data-rid]') === a);
+  const first = (a.querySelector(':scope > .look') || a).firstElementChild;
+  const nAll = a.querySelectorAll(CTRL).length, nVis = [...a.querySelectorAll(CTRL)].filter(vis).length, dimW = a.dataset.stdDim, emp = 'stdEmpty' in a.dataset || own.some((x) => 'stdEmpty' in x.dataset && !x.dataset.stdDim);
+  const ids = [...a.querySelectorAll('[id]')].slice(0, 2).map((e) => e.id).join(',');
+  const pending = (modApp || {})[row.mod] === '시안';
+  return { ok: !!dimW || (nAll > 0 && !emp), pending, msg: `문서 모듈(${row.mod}) = 덩이 통째${pending ? ' · 시안 대기' : ''} · 앱 ${'stdWhole' in a.dataset ? '줄 통째' : '뼈대 칸'} 덩이 ${desc(first)} · 조작 ${nAll}(보임 ${nVis})${ids ? ` · id ${ids}` : ''}${dimW ? ` · 흐림(있음) «${dimW}»` : ''}${emp ? ' · stdEmpty(다리 덩이 못 찾음)' : ''}` };
+}
+
 const IGN = process.env.U403_IGNORE_NOT === '1';   // 규칙 not/endNot 걷음(양성대조 판 · 기본 끔)
 /* 판정(브라우저 안) — 돌림 { moot?: 까닭 } | { ok, msg } */
-const JUDGE = async (J) => {
+const JUDGE0 = async (J, modRow, MOD_APP) => {
   const S = (await import(new URL('js/dstd/sections.js', location.href).href)).default;
   const vis = (e) => { if (!e || getComputedStyle(e).visibility === 'hidden') return false; const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0; };
   const CTRL = 'input,select,button,textarea';
@@ -167,11 +189,7 @@ const JUDGE = async (J) => {
   const first = (a.querySelector(':scope > .look') || a).firstElementChild;
   if ('stdKeepOld' in a.dataset) return { ok: false, msg: `옛 몸 줄(keepOld) — 줄 자리에 옛 덩이 ${desc(first)}` };
   /* 문서 모듈 줄(sections.js {mod:'mod-…'} · 칸 값 0) = 앱 덩이 통째가 정답(지디 판 · apply.js:101 앱 줄 data-mod + 그리개 0 → 다리 덩이 통째) · 칸 0-0 = 그리개 0 뼈대 칸이라 칸·비율 대조 밖 · 뼈대 칸에 다리 덩이가 든 꼴도 같은 일 */
-  if (row.mod && a.dataset.mod === row.mod && !cat.nested) {
-    const nAll = a.querySelectorAll(CTRL).length, dimW = a.dataset.stdDim, emp = 'stdEmpty' in a.dataset || ownSlots(a).some((x) => 'stdEmpty' in x.dataset && !x.dataset.stdDim);
-    const ids = [...a.querySelectorAll('[id]')].slice(0, 2).map((e) => e.id).join(',');
-    return { ok: !!dimW || (nAll > 0 && !emp), msg: `문서 모듈(${row.mod}) = 덩이 통째 · 앱 ${'stdWhole' in a.dataset ? '줄 통째' : '뼈대 칸'} 덩이 ${desc(first)} · 조작 ${nAll}(보임 ${ctlN(a)})${ids ? ` · id ${ids}` : ''}${dimW ? ` · 흐림(있음) «${dimW}»` : ''}${emp ? ' · stdEmpty(다리 덩이 못 찾음)' : ''}` };
-  }
+  const mr = modRow(row, a, cat.nested, MOD_APP); if (mr) return mr;
   const eN = endNotN(row), endLive = (s) => !!s && s.children.length > 0 && ctlN(s) > 0;   // endNot 빨강 = 끝 칸 산 채(compare.cjs vis·ctl·!empty)
   const catKeys = cat.filter((c) => c.kids && !(eN && c.k === 'end')).map((c) => c.k);
   if (J.kind === 'row') {
@@ -197,6 +215,9 @@ const JUDGE = async (J) => {
   if (c.ctl && !ctlN(s)) return { ok: false, msg: `칸 ${J.k} 조작 0(문서 칸 조작 ${c.ctl})` };
   return { ok: order, msg: `칸 ${J.k} 있음 · 조작 ${ctlN(s)} · id ${[...s.querySelectorAll('[id]')].slice(0, 2).map((e) => e.id).join(',')}${order ? '' : ' · 칸 차례 다름'}` };
 };
+
+/* page.evaluate 로 넘길 판정 = JUDGE0 + modRow·MOD_APP 를 글로 묶음(브라우저엔 바깥 이름 안 감) */
+const JUDGE = new Function('J', `return (${JUDGE0})(J, ${modRow}, ${JSON.stringify(MOD_APP)});`);
 
 /* 자리 target → 판정 꼴 */
 function judgeOf(kind, target) {
@@ -228,6 +249,7 @@ async function judgeBlocks(page, test, J, blocks, expectGreen = true) {
     res.push({ n, ...r });
     if (r.err) expect.soft(r.err, `블럭 ${n} 장면 실패(빨강 아님)`).toBeUndefined();
     else if (r.moot) test.info().annotations.push({ type: '잴 것 없음', description: `${n}: ${r.moot}` });
+    if (r.pending) test.info().annotations.push({ type: 'pending-design', description: `${n}: ${r.msg}` });   // 시안 모듈이 가른 판정 = 닫힘으로 안 셈
     else expect.soft(r.ok, `블럭 ${n}(${r.target}) · 기대 = ${J.kind === 'nopair' ? '문서 짝 없는 옛 몸 절 0' : `${J.doc}${J.rid ? '/' + J.rid : ''}${J.k ? ':' + J.k : ''} 문서대로`} · 실제 = ${r.msg}`).toBe(expectGreen);
   }
   console.log(`[u403-s3] ${test.info().title} :: ${res.map((r) => `${r.n}=${r.err ? 'ERR ' + r.err : r.moot ? 'MOOT ' + r.moot : (r.ok ? '초' : '빨') + ' ' + r.msg}`).join(' || ')}`);
@@ -260,12 +282,15 @@ function defineNotControl(test, n = '01', target = 'section-layout@main/gap:0-0'
 function defineModControl(test, spot, n, target) {
   const J = judgeOf('칸 빠짐', target);
   const pre = async (page) => { const errs = await boot(page); await openBlock(page, n); expect(await tab(page, J.tab), '탭').toBeTruthy(); await unfoldDoc(page, J.doc); return errs.filter((e) => !/ResizeObserver/.test(e)); };
-  test(`${spot} 모듈 줄 · ${n} ${target} · 앱 덩이 통째 = 초록(문서 모듈)`, async ({ page }) => {
+  const pend = pendingOf(target);   // 모듈 meta app = 시안 → 재되 닫힘으로 안 셈
+  test(`${pend ? PENDING_TAG + ' ' : ''}${spot} 모듈 줄 · ${n} ${target} · 앱 덩이 통째 = 초록(문서 모듈)`, async ({ page }) => {
     test.setTimeout(120000);
+    if (pend) test.info().annotations.push({ type: 'pending-design', description: `${spot} ${modOfTarget(target)} 시안 미확정` });
     const errs = await pre(page);
     const r = await page.evaluate(JUDGE, { ...J, n });
     expect(r.moot, '잴 것 없음 아님').toBeUndefined();
     expect(r.msg, '판정 = 문서 모듈 규칙이 가름').toContain('문서 모듈(');
+    expect(!!r.pending, '시안 대기 표지 = 모듈 meta app «시안»').toBe(pend);
     expect(r.ok, `블럭 ${n} · 실제 = ${r.msg}`).toBe(true);
     expect(errs, 'pageerror 0').toEqual([]);
   });
@@ -290,7 +315,7 @@ function defineSpots(test, SPOTS, NEG = {}) {
   for (const s of SPOTS) {
     const J = judgeOf(s.kind, s.target);
     const blocks = pickBlocks(s.fix);
-    test(`${s.spot} ${s.kind} ${s.target}${s.root === '다' ? ' [M0 전 빨강=예상]' : ''}`, async ({ page }) => {
+    test(`${pendingOf(s.target) ? PENDING_TAG + ' ' : ''}${s.spot} ${s.kind} ${s.target}${s.root === '다' ? ' [M0 전 빨강=예상]' : ''}`, async ({ page }) => {
       if (s.root === '다') test.fail();
       test.setTimeout(60000 + blocks.length * 30000);
       await judgeBlocks(page, test, J, blocks);
@@ -298,11 +323,11 @@ function defineSpots(test, SPOTS, NEG = {}) {
   }
   for (const [target, blocks] of Object.entries(NEG)) {
     const kind = SPOTS.find((s) => s.target === target)?.kind || '';
-    test(`음성 ${kind} ${target} · ${blocks.join(',')}`, async ({ page }) => {
+    test(`${pendingOf(target) ? PENDING_TAG + ' ' : ''}음성 ${kind} ${target} · ${blocks.join(',')}`, async ({ page }) => {
       test.setTimeout(60000 + blocks.length * 30000);
       await judgeBlocks(page, test, judgeOf(kind, target), blocks);
     });
   }
 }
 
-module.exports = { defineSpots, defineNotControl, defineModControl, pickBlocks, judgeOf, openBlock, JUDGE, boot, tab, unfoldDoc, IGN };
+module.exports = { defineSpots, defineNotControl, defineModControl, pickBlocks, judgeOf, openBlock, JUDGE, boot, tab, unfoldDoc, IGN, modRow, MOD_APP, modOfTarget, pendingOf, PENDING_TAG };

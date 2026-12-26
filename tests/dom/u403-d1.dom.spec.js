@@ -5,11 +5,13 @@
  * 음성 대조(neg) = 같은 판정 함수를 문서대로 그려지는 칸에 걸어 초록 · test.fail 0
  * U403_NOFAIL=1 = test.fail 안 붙임(실패 글 읽기용) */
 const { test } = require('@playwright/test');
-const { runSpot } = require('./_u403-S1.js');
+const { expect } = require('@playwright/test');
+const { runSpot, boot, openBlock, judgeRatio } = require('./_u403-S1.js');
+const { pendingOf, PENDING_TAG } = require('./_u403-S3.js');
 
 const SPOTS = [
   {"u":"U003","kind":"칸 더함(rest)","target":"section-layout@main/rest","detail":"문서 밖 앱 덩이 ui-layout · 칸 1 · «Dimensions»","blocks":["01","08","48"],"sig":["ui-layout","Dimensions"],"subj":{"48":["ss-width-num","ss-height-num","ss-ratio"],"01":["txt-ratio"],"08":["txt-ratio"]}},
-  {"u":"U022","kind":"비율","target":"section-layout@main/indiv-pad","detail":"카탈로그 [lab ; 1 / 7|3fr 3fr] · 앱 [lab ; 1 / 7|6fr]","blocks":["12","36","83","22","32"]},
+  {"u":"U022","kind":"비율","target":"section-layout@main/indiv-pad","detail":"카탈로그 [lab ; 1 / 7|3fr 3fr] · 앱 [lab ; 1 / 7|6fr]","blocks":["12","36","83","22","32"],"green":"지디 판 · mod-indiv-pad meta app = 앱 그대로 → 모듈 줄 덩이 통째 = 정답(test.fail 걷음)"},
   {"u":"U023","kind":"칸 더함(rest)","target":"section-layout@main/rest","detail":"문서 밖 앱 덩이 ui-layout ui-lay-slot · 칸 3 · «»","blocks":["12","28","83","14","22","30","31"],"sig":["ui-layout ui-lay-slot",""],"subj":{"12":["qt-padx-number","qt-pady-number","BUTTON.prop-chain-btn[Individual padding]"],"14":["INPUT.prop-number[Horizontal padding]","INPUT.prop-number[Vertical padding]","BUTTON.prop-chain-btn[Individual padding]"],"22":["INPUT.prop-number[Horizontal padding]","INPUT.prop-number[Vertical padding]","BUTTON.prop-chain-btn[Individual padding]"],"28":["ss-padx-num","ss-pady-num","BUTTON.prop-chain-btn[Individual padding]"],"30":["tbl-padx-number"],"31":["cvb-padx-number"],"83":["ss-padx-num","ss-pady-num","BUTTON.prop-chain-btn[Individual padding]"]}},
   {"u":"U030","kind":"칸 더함(rest)","target":"section-layout@main/rest","detail":"문서 밖 앱 덩이 ui-layout · 칸 1 · «WidthHeight»","blocks":["14","18","69","31","47"],"sig":["ui-layout","WidthHeight"],"subj":{"14":["asset-ratio"],"18":["asset-ratio"],"31":["cvb-w","cvb-h","cvb-ratio"],"47":["bn2-w","bn2-h","bn2-ratio"],"69":["vb-ratio"]}},
   {"u":"U069","kind":"줄 차례","target":"section-layout@main","detail":"카탈로그 dimensions>indiv-pad>gap>exclude-padding>clip-content · 앱 dimensions>gap>indiv-pad>exclude-padding>clip-content","blocks":["29","55"]},
@@ -29,9 +31,29 @@ const SPOTS = [
 
 test.describe('U403 D1 (S1)', () => {
   for (const sp of SPOTS) {
-    test(sp.neg ? `${sp.u} ${sp.target} — ${sp.detail}` : `${sp.u} ${sp.kind} ${sp.target} [M0 전 빨강=예상]`, async ({ page }) => {
+    const tag = pendingOf(sp.target) ? PENDING_TAG + ' ' : '';   // 모듈 meta app = 시안 → 셈 안 함
+    test(tag + (sp.neg ? `${sp.u} ${sp.target} — ${sp.detail}` : sp.green ? `${sp.u} ${sp.kind} ${sp.target} · 모듈 줄 덩이 통째 = 초록(${sp.green})` : `${sp.u} ${sp.kind} ${sp.target} [M0 전 빨강=예상]`), async ({ page }) => {
       test.setTimeout(180000);
       await runSpot(test, page, sp);
     });
   }
+  /* 양성대조(U022) — 같은 줄에서 앱 data-mod 를 걷으면 모듈 규칙 안 타고 옛 비율 대조(카탈로그 뼈대 틀 ≠ 앱 덩이 통째) = 빨강이어야 */
+  test('양성대조 모듈 · U022 12 section-layout@main/indiv-pad · data-mod 걷은 줄 = 빨강이어야', async ({ page }) => {
+    test.setTimeout(120000);
+    const doc = 'section-layout@main', rid = 'indiv-pad';
+    const errs = await boot(page);
+    await openBlock(page, '12');
+    const g = await judgeRatio(page, doc, rid);
+    expect(errs.filter((e) => !/ResizeObserver/.test(e)), 'pageerror 0(test.fail 앞 · 다른 까닭 빨강 막음)').toEqual([]);
+    expect(g.mod?.msg, '전제 = 걷기 전엔 모듈 규칙이 가름').toContain('문서 모듈(');
+    expect(g.mod?.ok, `전제 = 걷기 전 초록 · ${g.mod?.msg}`).toBe(true);
+    const had = await page.evaluate(({ doc, rid }) => { const s = [...document.querySelectorAll('#panel-right .panel-body .prop-section[data-std-doc]')].find((x) => x.dataset.stdDoc === doc && x.getClientRects().length); const a = s && s.querySelector(`[data-rid="${CSS.escape(rid)}"]`); if (!a) return ''; const m = a.dataset.mod || ''; delete a.dataset.mod; return m; }, { doc, rid });
+    expect(had, '전제 = 앱 줄에 data-mod 있었음').toBeTruthy();
+    const r = await judgeRatio(page, doc, rid);
+    expect(r.mod, '전제 = 모듈 규칙 안 탐').toBeNull();
+    expect(r.got, '전제 = 옛 길이 잼(절·줄 찾음)').not.toBeNull();
+    expect(r.want, '전제 = 카탈로그 틀 있음').not.toBeNull();
+    test.fail(true, 'data-mod 없으면 모듈 줄도 칸 틀 대조 → 앱 덩이 통째 ≠ 카탈로그 뼈대 = 빨강');
+    expect(r.got === r.want && !r.why, `data-mod 걷음 · got ${r.got} · want ${r.want} · why ${r.why}`).toBe(true);
+  });
 });

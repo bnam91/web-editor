@@ -4,6 +4,7 @@
  * 마크업 약속 = js/dstd/apply.js: 절 [data-std-doc] · 표준 줄 .prop-std [data-rid] · 남은 덩이 .prop-std-rest · 흐림 [data-std-dim] · 끝 칸 data-part=end-slot */
 const { expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { modRow, MOD_APP } = require('./_u403-S3.js');   // 모듈 줄 판정 = S3 JUDGE 와 한 손
 
 const SVG2 = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="5" height="10" fill="#ff0000"/><rect x="5" width="5" height="10" fill="#0000ff"/></svg>';
 /* [add 식, 블럭 class, 묶음] · 장면 = scene 이름 */
@@ -149,7 +150,7 @@ const judgeOrder = (page, doc) => run(page, `
   return { want: set.filter((r) => got0.includes(r)), got: got0.filter((r) => set.includes(r)) };`, { doc });
 
 /* 비율 — 기대 = 문서 줄(sections.js)을 앱 조립(asm.sectionLook · 앱이 쓰는 같은 모듈)으로 그린 칸 틀 · 실제 = 패널 그 줄의 칸 틀(feat 꼴: 줄 위 라벨 = lab · 칸 품은 덩이 = 열|비율)
- * 모듈 줄(mod)은 앱 조립이 모듈 그리개 없이 뼈대(빈 6 칸)를 그림 → 새 asm 사본(그리개 0)과 같으면 «모듈 그리개 없음» 으로 셈(문서 판이 모듈 몸을 들여오면 기대가 저절로 그 틀) */
+ * 모듈 줄(mod) = S3 JUDGE 와 같은 modRow(앱 줄 data-mod 같음 · 카탈로그 그림 안 [data-rid] 0 → 앱 덩이 통째가 정답 · 지디 판 «mod-indiv-pad meta app = 앱 그대로») → 돌림 mod · 그 밖 모듈 줄만 옛 «그리개 없음(뼈대)» 셈 */
 const judgeRatio = (page, doc, rid) => run(page, `
   const { doc, rid } = arg; const s = secsOf(doc)[0]; const row = (S[doc]?.rows || []).find((r) => r.rid === rid); if (!s || !row) return { want: null, got: null, why: !s ? '절 없음' : '문서 줄 없음' };
   const sig = (r, live) => { const look = r && (r.querySelector(':scope > .look') || r.querySelector('.look')); if (!look) return '(look 없음)';
@@ -158,10 +159,11 @@ const judgeRatio = (page, doc, rid) => run(page, `
   const P = ['_helpers', '_layout-section', '_position-section', '_panel-frame', '_section-spec', 'color-picker', '_fill-section', '_stroke-section', '_effects-section', '_appearance-section', '_typo-section', '_img-pick', 'color-var-chips', '_grid-picker'];
   const APP = Object.assign({}, ...(await Promise.all(P.map((m) => import('/js/props/' + m + '.js')))));
   const draw = (A) => { const t = document.createElement('div'); t.innerHTML = A.sectionLook(APP, [row]); return t.querySelector('[data-rid="' + CSS.escape(rid) + '"]'); };
-  const A1 = await import('/js/dstd/asm.js'); const want = sig(draw(A1), false);
+  const A1 = await import('/js/dstd/asm.js'); const d1 = draw(A1); const want = sig(d1, false);
+  const modRow = ${modRow}; const mod = modRow(row, s.querySelector('[data-rid="' + CSS.escape(rid) + '"]'), !!(d1 && d1.querySelector('[data-rid]')), ${JSON.stringify(MOD_APP)});
   let why = '';
-  if (row.mod) { const A0 = await import('/js/dstd/asm.js?u403-bare'); if (sig(draw(A0), false) === want) why = '앱에 모듈 ' + row.mod + ' 그리개 없음(뼈대)'; }
-  return { want, got: sig(s.querySelector('[data-rid="' + CSS.escape(rid) + '"]'), true), why };`, { doc, rid });
+  if (row.mod && !mod) { const A0 = await import('/js/dstd/asm.js?u403-bare'); if (sig(draw(A0), false) === want) why = '앱에 모듈 ' + row.mod + ' 그리개 없음(뼈대)'; }
+  return { want, got: sig(s.querySelector('[data-rid="' + CSS.escape(rid) + '"]'), true), why, mod };`, { doc, rid });
 
 /* 자리 하나 = test 하나 · 블럭마다 재고(못 만듦·못 잼 = 그냥 던짐 = 진짜 빨강) → 다 잰 뒤에만 test.fail()(root «다» · U403_NOFAIL=1 이면 안 붙임 = 실패 글 읽기용) → expect.soft
  * sp = { u, kind, target, detail, blocks, sig?, subj? } · 음성 대조 = neg:true(test.fail 0 · 초록이어야 함) */
@@ -178,7 +180,7 @@ async function runSpot(test, page, sp) {
     else throw new Error('모르는 kind ' + sp.kind);
     R.push({ n, id, r });
   }
-  if (!sp.neg && !process.env.U403_NOFAIL) test.fail(true, '[M0 전 빨강=예상] root 다 · 문서 판 합친 뒤 판정');
+  if (!sp.neg && !sp.green && !process.env.U403_NOFAIL) test.fail(true, '[M0 전 빨강=예상] root 다 · 문서 판 합친 뒤 판정');
   for (const { n, id, r } of R) {
     const m = `${sp.u} 블럭 ${n}(${id}) ${sp.target}`;
     if (r.secs !== undefined) {
@@ -187,6 +189,8 @@ async function runSpot(test, page, sp) {
       expect.soft(r.bad, `${m} · 덩이 조작이 문서 줄 안·보임`).toEqual([]);
     } else {
       expect.soft(r.got, `${m} · 절 찾음`).not.toBeNull();
+      if (sp.green) expect.soft(r.mod?.msg || `모듈 규칙 안 탐 · got ${r.got} · want ${r.want} · ${r.why || ''}`, `${m} · 판정 = 문서 모듈 규칙(sp.green)`).toContain('문서 모듈(');
+      if (r.mod) { if (r.mod.pending) test.info().annotations.push({ type: 'pending-design', description: `${m}: ${r.mod.msg}` }); expect.soft(r.mod.ok, `${m} · ${r.mod.msg}`).toBe(true); continue; }
       if (r.why !== undefined) expect.soft(r.why, `${m} · 칸 틀 기대 = 문서 줄 조립(want ${r.want})`).toBe('');
       expect.soft(r.got, `${m} · 기대(sections.js) ${JSON.stringify(r.want)}`).toEqual(r.want);
     }
