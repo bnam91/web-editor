@@ -64,7 +64,8 @@ const BANNER_COMPX = (inner) => ({ kind: { ...RATIO_KIND(), notes: [RATIO_NOTE, 
 const BUZZ_RIDS = ['bzf-n-minus', 'bzf-layout', 'bzf-spread-number', 'bzf-overlap', 'bzf-bg', 'bzf-scale-number', 'bzf-width-number', 'bzf-reroll', 'bzf-seed', 'bzf-offset-number', 'bzf-gap-number', 'bzf-angle-number', 'bzf-range-number', 'bzf-dir', 'bzf-depth', 'bzf-pf-on', 'bzf-pf-img', 'bzf-pf-emoji', 'bzf-pf-side', 'bzf-pfsize-slider', 'bzf-pfgap-slider', 'bzf-pf-overlay'];
 /* Buzz 줄 = F5 50100e2a8 줄 감싸개 <rid>-row(display:contents · FAMILY.frame 켬만) 줄째 · 개수 줄 = 옛 id bzf-n-row · 문서 밖 «프로필 제거»(bzf-pf-clear-row)는 이미지 줄에 같이(지디) · 배치·프로필 켬 따라 없는 줄 = 빈 줄(앱이 안 그림) */
 const BUZZ_ROW = { 'bzf-n-minus': 'bzf-n-row', 'bzf-pf-img': ['bzf-pf-img-row', 'bzf-pf-clear-row'] };
-const BUZZ_COMP = { kind: { 'bzf-style:0-0': 'bzf-style', ...MODE_COMP }, 'special:Buzz': Object.fromEntries(BUZZ_RIDS.map((r) => [r, BUZZ_ROW[r] || `${r}-row`])) };
+/* U403 blk (지디 판 1-ㄴ · CTGTB4 39) — ss-layout-mode = special:Buzz 자리 · kind 열쇠(MODE_COMP)도 둠 = 카탈로그 새 문서 오기 전 무변 · 온 뒤 kind 쪽은 줄 0 = 안 먹음(shape 46 Radial 꼴) · bzf-style 은 kind */
+const BUZZ_COMP = { kind: { 'bzf-style:0-0': 'bzf-style', ...MODE_COMP }, 'special:Buzz': { ...Object.fromEntries(BUZZ_RIDS.map((r) => [r, BUZZ_ROW[r] || `${r}-row`])), 'ss-layout-mode:0-0': 'ss-layout-mode' } };
 /* 39 배경 셋 = Design Fill 줄(지디·대성 ⓐ · 카탈로그 52465e2 bg-opa·bg-size·bg-pos 39 만)
  * 셋 떠난 special:Background = 빈 껍데기 → drop(잃는 칸 0 · 깃발 끔 = 옛 바이트) · 크기·위치 = 그림 있을 때만 앱이 그림(없으면 빈 칸) */
 const BUZZ_FILL = { 'bg-opa:0-0': 'ss-bgopa-num', 'bg-size:0-0': 'ss-bg-size', 'bg-pos:0-0': 'ss-bg-pos-btn' };
@@ -114,7 +115,8 @@ const FRAME_GRID_SEC = { ...FRAME_SEC, layout: { ...FRAME_SEC.layout, 'gap:0-0':
 
 /* 섹션 패널 한 벌(prop-section.js) — 70 · 71 · 74 */
 const SECTION_SEC = {
-  layout: { 'dimensions:0-0': 'sec-width-value', 'dimensions:0-1': 'sec-height-value', 'dimensions:end': 'sec-pin-btn', 'indiv-pad': 'sec-padx-number', 'clip-content:0-0': 'sec-clip-content' },
+  /* U403 blk — 정렬 미리 열쇠(대성 section-layout 정렬 줄 덧 · only 70·71·74 · rid 는 section-position alignment 꼴 짐작 · 다르면 안 먹음) = 담는 블럭 정렬 align6(prop-section.js:749-754) 단추 셋 + 끝 «Also align text» 사슬(_helpers.js:445) */
+  layout: { 'dimensions:0-0': 'sec-width-value', 'dimensions:0-1': 'sec-height-value', 'dimensions:end': 'sec-pin-btn', 'indiv-pad': 'sec-padx-number', 'clip-content:0-0': 'sec-clip-content', 'alignment:0-0': 'sec-align-group', 'alignment:end': '.ui-lay-slot[data-slot="align6"]:has(#sec-align-group) [data-align-text-chain]' },
   fill: { 'color:0-0': 'sec-bg-color', 'color:end': 'sec-fill-eye', 'cvar:0-0': 'sec-bg-chips', 'bg-effects:0-0': ['sec-fx-select', 'sec-fx-seg'] },   /* U403 blk — 눈 = prop-section.js:939 · Effects 고르기 = _fxGroupHTML(prop-section.js:557 · 숨은 단추 묶음 sec-fx-seg 같이 · 고름이 그 단추를 누름 :1245) */
   /* U403 blk — Selection 글 색 = 카탈로그 section-selection sec-txt-* 줄(only 70·71·74) · id = text-selection-colors.js:32 · 그 섹션에 없는 글 종류 = 앱이 칸 안 그림(빈 줄) */
   selection: { 'sec-txt-heading:0-0': 'sec-txt-heading', 'sec-txt-body:0-0': 'sec-txt-body', 'sec-txt-caption:0-0': 'sec-txt-caption', 'sec-txt-label:0-0': 'sec-txt-label' },
