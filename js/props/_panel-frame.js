@@ -11,7 +11,7 @@
  * ⛔이 파일에는 색·px 리터럴 0 — 모양은 css/editor-props.css 「패널 절」 블록(var(--ui-*))만 (check-design-tokens.sh 하드게이트).
  */
 import { propPanel } from '../globals.js';
-import { escHtml, foldToggleHTML, wireFolds, SIDES_ICON } from './_helpers.js';
+import { escHtml, foldToggleHTML, wireFolds } from './_helpers.js';
 import { SECTION_ORDER, SECTION_TITLE, isValidSectionTitle, sectionOrderFor, sectionRank } from './_section-spec.js';
 
 /** 절 하나 등록. title 은 special 에 필수, 그 밖엔 SECTION_TITLE 기본(주면 같은 영어 Title Case 규칙으로 검사). */
@@ -136,27 +136,16 @@ const _withStdFolds = (sections, block) => {
   return sections.map((s) => (s && typeof s === 'object' && !s.fold && STD_FOLD_366[s.key] && !(noLay && s.key !== 'position') ? { ...s, fold: STD_FOLD_366[s.key] } : s));
 };
 /* U403 A2 — dstd 표준 Position 절(data-std-doc) 머리 끝 = 카탈로그 section-position@main [align-target][ial][fold] · 깃발 끔(표준 절 0) = 손 0.
- *  담는 블럭 = 정렬 줄 끝 «자식» 토글(_helpers _alignTargetEndHTML)을 머리로 옮김 — 누름은 overlay-float.js 위임([data-align-target-v]) 그대로 · 눌림 칠 = 상자에 자식 줄이 보이나.
- *  그 밖 = 같은 꼴 막힘 단추(자식 줄만 있는 자리 = 눌림 · 자식 없음 = 안 눌림) · 사슬(Also align text)은 줄 끝에 그대로. */
-const ALIGN_TARGET_NONE_WHY = 'No child blocks to align';
-const ALIGN_TARGET_ONLY_WHY = 'Only child blocks align here';
+ *  담는 블럭(자식 토글 있는 정렬 상자)만 = 정렬 줄 끝 «자식» 토글(_helpers _alignTargetEndHTML)을 머리로 옮김 — 누름은 overlay-float.js 위임([data-align-target-v]) 그대로 · 눌림 칠 = 상자에 자식 줄이 보이나.
+ *  그 밖 블럭 = 토글 안 그림(꺼진 칸 0 · 지디) · 사슬(Also align text)은 줄 끝에 그대로. */
 function _posHeadAlignTarget(panel) {
   const sec = panel.querySelector('.prop-section[data-sec="position"][data-std-doc]'), head = sec?.querySelector(':scope > .prop-sec-head');
   const title = head?.querySelector(':scope > .prop-section-title');
-  if (!title || head.querySelector(':scope > [data-align-target]')) return;
-  const box = panel.querySelector('[data-align-target-box]'), wait = box?.querySelector(':scope > template');
-  let g = box?.querySelector('[data-align-target]');
-  wait?.content.querySelectorAll('[data-align-target]').forEach((x) => x.remove());
-  if (!g) {
-    const only = !!panel.querySelector('[data-float-align-row="child"]');
-    g = document.createElement('div');
-    g.innerHTML = `<div class="prop-align-group" data-part="end-slot" data-align-target role="group" aria-label="Align" style="flex:0 0 auto;flex-wrap:nowrap"><button type="button" class="prop-chain-btn${only ? ' active' : ''}" data-align-target-v="child" aria-pressed="${only}" aria-disabled="true" aria-label="Align child blocks inside" title="${only ? ALIGN_TARGET_ONLY_WHY : ALIGN_TARGET_NONE_WHY}" style="opacity:var(--ui-disabled-opacity);cursor:default">${SIDES_ICON}</button></div>`;
-    g = g.firstElementChild;
-  } else {
-    const btn = g.querySelector('[data-align-target-v]');
-    const paint = () => { const on = !!box.querySelector(':scope > [data-float-align-row="child"]'); btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', String(on)); };
-    btn?.addEventListener('click', () => setTimeout(paint, 0));
-  }
+  const box = panel.querySelector('[data-align-target-box]'), g = box?.querySelector('[data-align-target]'), btn = g?.querySelector('[data-align-target-v]');
+  if (!title || !btn || head.querySelector(':scope > [data-align-target]')) return;
+  box.querySelector(':scope > template')?.content.querySelectorAll('[data-align-target]').forEach((x) => x.remove());
+  const paint = () => { const on = !!box.querySelector(':scope > [data-float-align-row="child"]'); btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', String(on)); };
+  btn.addEventListener('click', () => setTimeout(paint, 0));
   title.after(g);
 }
 /* U403 A3 — dstd 표준 Appearance 절 머리 끝 = 카탈로그 section-appearance@main [app-eye][fold] · 접기를 안 넘긴 블럭(29·37·55 그리드 · 59~66·73 스티커)에 공용 접기(처음 펼침) · 깃발 끔 = 손 0 */
