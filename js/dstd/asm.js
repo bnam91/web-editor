@@ -457,7 +457,7 @@ const PRESETS = [
   ['obj-v', 'align', '세로 정렬 위·가운데·아래', all('icon-align-v')],
   ['obj-hv', 'align', '가로·세로 정렬 여섯(Layout 정렬 꼴)', [...all('icon-align-h'), ...all('icon-align-v')]],
   ['edges', 'edge', '변 위·오른·아래·왼', ['top', 'right', 'bottom', 'left'].map((k) => ['icon-border', k])],
-  ['edges6', 'edge', '변 8(ctrl-edge 기준 · 사방·없음·안쪽 둘·넷)', all('icon-border')],
+  ['edges8', 'edge', '변 8(ctrl-edge 기준 · 사방·없음·안쪽 둘·넷)', all('icon-border')],
   ['eye', 'act', '보임·숨김', all('icon-eye')],
   ['plusminus', 'act', '더하기·빼기', all('icon-plus-minus')],
   ['order', 'act', '위로·아래로', all('icon-order')] ];
@@ -510,7 +510,7 @@ console.assert(L('1*1', true) === '2|2*2' && L('1*1', false) === '3*3');   // 50
 console.assert(L('1*1*1/1*1*1/1*1*1', true) === '2|1*1*1*1/1*1*1*1/1*1*1*1~');   // pat-b-3x3
 console.assert(L('3*1*1*1', true) === '2|2*2~' && L('3*1*1*1', false) === '3*1*1*1');   // 카탈로그 nearOf 실측 [2,2]
 console.assert(L('1*2*1', false) === '2*3*1~');
-console.assert(Object.keys(END_HTML).length === 4 && END_PARTS.filter((p) => p[0]).every((p) => END_HTML[p[0]]));   // 끝 칸 단추 넷 = 앱 마크업
+console.assert(END_PARTS.filter((p) => p[0]).every((p) => END_HTML[p[0]]));   // 메뉴 끝 칸마다 앱 마크업 있음(옛 «넷» 셈 걷음 — 뒤 Object.assign 로 22 개 · 261227)
 console.assert(secT(0) === 7 && secT(1) === 7 && secT(3) === 5 && secT(MAXE) === 3 && 7 - MAXE >= 2);   // 절 엔드 여럿: 제목 ≥ 2 u
 console.assert(L('2*1', true) === '2|3*1~' && L('2*1', false) === '4*2');
 for (const t of TILES) console.assert(cnt(t, true) === cnt(t, false), 'count ' + t);
@@ -658,4 +658,4 @@ export function drawAsm(app, root, fail) {
   root.innerHTML = `<div class="cat-asm">${HTML}</div>`;
   bind(); selectRow(Math.min(cur, ROWS.length - 1));
 }
-console.assert(PRESETS.every(([, g, , ic]) => PS_GROUPS.some((x) => x[0] === g) && ic.length >= 2 && ic.length <= 6) && new Set(PRESETS.map((p) => p[0])).size === PRESETS.length);   // 프리셋 = 2~6 칸 · id 겹침 0
+console.assert(PRESETS.every(([, g, , ic]) => PS_GROUPS.some((x) => x[0] === g) && ic.length >= 2 && ic.length <= 8) && new Set(PRESETS.map((p) => p[0])).size === PRESETS.length);   // 프리셋 = 2~8 칸(edge 고르개 8 단추 = 앱 실물 · 지디 261227) · id 겹침 0
