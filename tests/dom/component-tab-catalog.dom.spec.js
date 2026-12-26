@@ -327,15 +327,17 @@ async function endMeasure(page, sel, kind, plant) {
         [...look.children].filter((k) => k.getClientRects().length && Math.abs(k.getBoundingClientRect().right - lr.right) < 1.5).forEach((k) => { k.style.transform = `translateX(-${tr[tr.length - 1] + cg}px)`; k.setAttribute('data-ct-plant', '1'); }); }
       else if (plant) { const z = document.createElement('span'); z.setAttribute('data-ct-plant', '1'); z.style.cssText = 'display:inline-block;flex:none;width:400px;height:4px'; row.appendChild(z); }
       const colW = parseFloat(getComputedStyle(row).getPropertyValue('--ui-opt-col-w')) || 28;
-      const kids = [...row.querySelectorAll('*')].filter((k) => k.getClientRects().length && k.children.length === 0 || k.matches('button, input, select'));
+      /* 보임 = 상자 있음 ∧ visibility ≠ hidden — 표준 줄 빈 끝 칸 자리(span.eb.slot · visibility:hidden · 블럭 42 sld-add-cell 줄 실측 261226)를 내용으로 세면 «비움» 줄이 gap 0 헛빨 */
+      const shown = (k) => k.getClientRects().length > 0 && getComputedStyle(k).visibility !== 'hidden';
+      const kids = [...row.querySelectorAll('*')].filter((k) => shown(k) && (k.children.length === 0 || k.matches('button, input, select')));
       const right = Math.max(...kids.map((k) => k.getBoundingClientRect().right));
       const edge = cr.right - 8, colL = edge - colW;
-      const inCol = [...row.querySelectorAll('button, input, select, [data-part="end-slot"]')].filter((k) => k.getClientRects().length && k.getBoundingClientRect().left >= colL - 1);
+      const inCol = [...row.querySelectorAll('button, input, select, [data-part="end-slot"]')].filter((k) => shown(k) && k.getBoundingClientRect().left >= colL - 1);
       const crOld = c.getBoundingClientRect(), edgeOld = crOld.right - 8;
       if (look) {
         const tr = getComputedStyle(look).gridTemplateColumns.split(' ').map(parseFloat), cg = parseFloat(getComputedStyle(look).columnGap) || 0;
         const sEdge = look.getBoundingClientRect().right, sW = tr[tr.length - 1], sL = sEdge - sW;
-        const sIn = [...row.querySelectorAll('button, input, select, [data-part="end-slot"]')].filter((k) => k.getClientRects().length && k.getBoundingClientRect().left >= sL - 1 && k.getBoundingClientRect().right <= sEdge + 1);
+        const sIn = [...row.querySelectorAll('button, input, select, [data-part="end-slot"]')].filter((k) => shown(k) && k.getBoundingClientRect().left >= sL - 1 && k.getBoundingClientRect().right <= sEdge + 1);
         /* 비움 = 내용 오른끝이 끝 열 + 열 틈 앞에서 멈춤(need = 끝 열 폭 + 열 틈) */
         return { rid: row.dataset.rid || '', ruler: 'std-end-col', edge: Math.round(sEdge), gap: Math.round(sEdge - right), need: Math.round(sW + cg), colW: sW, inCol: sIn.length, inColBtn: sIn.filter((k) => k.matches('button, [data-part="end-slot"]')).length, endOk: right <= sEdge + 1, gapOld: Math.round(edgeOld + 8 - right), endOkOld: right <= edgeOld + 1 };
       }
