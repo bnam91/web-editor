@@ -299,7 +299,7 @@ dstdApply.doc = (panel, block, K) => {
     const key = `${slot.closest('[data-rid]').dataset.rid}:${slot.dataset.k.split(':').pop()}`;
     const ns = [].concat(map[key] ?? []).map((v) => { const q = v.replaceAll('{p}', P); try { return panel.querySelector(/^[.\[]/.test(q) ? q : '#' + CSS.escape(q)); } catch { return null; } }).filter((n) => n && !slot.contains(n));
     if (!ns.length) return;
-    slot.replaceChildren(...ns.map((n) => shellWrap(n, n.closest('.prop-sec-body'))));
+    slot.replaceChildren(...ns.map((n) => (n.closest('.prop-std') ? n : shellWrap(n, n.closest('.prop-sec-body')))));   /* 이미 표준 줄 안(옛 길 lhRow 칸) = 노드째 · 밖(rest) = 덮개째(place 와 같은 셈) */
     delete slot.dataset.stdEmpty; delete slot.dataset.stdDim; delete slot.dataset.stdSkel;
   });
   globalThis.refreshPanelTabs?.(panel);
