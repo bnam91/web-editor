@@ -12,7 +12,7 @@
  * 양성대조: 문서 줄 rid 를 바꾼 사본으로 그리면 ⓘ 빨(rest ≥1 · lrow 없음) · 그린 뒤 lrow 하나 지우면 ⓘ 빨
  * 머리 줄 state 없는 절(29·55 열 · 34 · 43 sec-line) = ⓘ 에서 셈 밖(머리 이름만 있음 · 앱 절 짝 못 정함) — ⓛ 은 셈 */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, ORIGIN } = require('./_root-harness.js');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -438,6 +438,53 @@ test('ⓘ양D 47 이름표 열쇠 옛 선택자 심으면 «칸은 있는데 절
     if (await dHas(page, p.rows)) has = true;
   }
   expect([has, got], '★심은 판 = 이름표 칸 있음 · special:Typography 절 없음(ⓘ 가 빨로 잡는 꼴)').toEqual([true, false]);
+});
+
+/* ⓢ 섹션 탭(지디 261226 · 사용자 눈 기준) — ① 숨은 블럭 있음(hid) → 섹션 패널 Component 탭 켜짐 + 눌러 #sec-pin-hidden-row 보임 · ② 숨은 블럭 0(기본) → Component 빈 절 0
+ * 빈 절 = Component 절(Design 아닌 content·kind·special) 몸 안에 보일 칸(input·select·textarea·button·라벨·값 글)이 하나도 없음(절 몸까지 조상 display:none 이면 안 보임으로 셈)
+ * 양성대조 ⓢ양: 고침 전 바탕 2ca6ac7e9 의 js/props/_panel-frame.js · js/dstd/apply.js 를 git show 로 심고 다시 띄우면 ① 빨(탭 disabled) */
+const tabOf = (page) => page.evaluate(() => { const t = document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="component"]'); return { has: !!t, dis: !!t && (t.disabled || t.getAttribute('aria-disabled') === 'true'), vis: !!t && t.getClientRects().length > 0 }; });
+const rowSeen = (page) => page.evaluate(async () => { await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res))); const r = document.getElementById('sec-pin-hidden-row'); return !!r && r.getClientRects().length > 0; });
+const emptyComp = (page) => page.evaluate(() => {
+  const comp = (c) => c.dataset.secTab !== 'design' && (['content', 'kind', 'special'].includes(c.dataset.sec) || /^(content|kind|special:)/.test(c.dataset.secState || ''));
+  return [...document.querySelectorAll('#panel-right .prop-section[data-sec]')].filter(comp).filter((s) => {
+    const body = s.querySelector(':scope > .prop-sec-body') || s;
+    return ![...body.querySelectorAll('input, select, textarea, button, .prop-field-label, .prop-label, .prop-value-text')].some((e) => { for (let x = e; x && x !== body; x = x.parentElement) if (getComputedStyle(x).display === 'none' || x.hidden) return false; return true; });
+  }).map((s) => s.dataset.secState || s.dataset.sec);
+});
+async function secTab(page, nn) {
+  const o = await openBlock(page, nn, 'hid');
+  expect(o.err, `[상태] ${nn} hid`).toBeUndefined();
+  const t = await tabOf(page);
+  if (t.has && !t.dis && t.vis) await page.click('#panel-right .prop-panel-tabs [data-rp-tab="component"]');
+  return { ...t, row: await rowSeen(page) };
+}
+for (const nn of ['70', '71', '74']) {
+  test(`ⓢ① ${nn} 숨은 블럭 있음 — 섹션 Component 탭 켜짐 · 누르면 숨은 블럭 줄 보임`, async ({ page }) => {
+    await boot(page, true);
+    const r = await secTab(page, nn);
+    expect([r.has, r.vis, r.dis, r.row], `★${nn} hid — 탭 있음·보임·disabled 아님·줄 보임 ${JSON.stringify(r)}`).toEqual([true, true, false, true]);
+  });
+  test(`ⓢ② ${nn} 숨은 블럭 0 — Component 빈 절 0`, async ({ page }) => {
+    await boot(page, true);
+    const o = await openBlock(page, nn, '');
+    expect(o.err, `[상태] ${nn} 기본`).toBeUndefined();
+    expect(await emptyComp(page), `★${nn} 기본 — Component 빈 절(특히 special:Layout)`).toEqual([]);
+  });
+}
+test('ⓢ양 고침 전 2ca6ac7e9 의 _panel-frame.js·apply.js 심으면 ⓢ① 70 빨(탭 disabled)', async ({ page }) => {
+  const OLD = '2ca6ac7e9', git = (f) => require('child_process').execFileSync('git', ['show', `${OLD}:${f}`], { cwd: path.join(__dirname, '..', '..'), maxBuffer: 1 << 26 }).toString('utf8');
+  const old = { '/js/props/_panel-frame.js': git('js/props/_panel-frame.js'), '/js/dstd/apply.js': git('js/dstd/apply.js') };
+  await boot(page, true);
+  /* 하네스 route 뒤에 건 route 가 앞섬 → 다시 띄우면 두 파일만 옛 판 */
+  await page.route(`${ORIGIN}/**`, (r) => { const b = old[new URL(r.request().url()).pathname]; return b === undefined ? r.fallback() : r.fulfill({ contentType: 'text/javascript', body: b }); });
+  await page.reload();
+  await page.waitForFunction(() => typeof window.dstdApply === 'function', null, { timeout: 20000 });
+  await setFlags(page, true);
+  const planted = await page.evaluate(async (p) => (await (await fetch(p)).text()).length, '/js/dstd/apply.js');
+  expect(planted, '[심음] apply.js = 옛 판 바이트').toBe(old['/js/dstd/apply.js'].length);
+  const r = await secTab(page, '70');
+  expect([r.has, r.dis], `[양성대조] 옛 판 70 hid — 탭 disabled(ⓢ① 빨) ${JSON.stringify(r)}`).toEqual([true, true]);
 });
 
 /* ⓐ별 — 별칭 블럭 문서 줄 = 본 문서 줄(다르면 별칭 판 무효 → 빨) · 양성대조: 줄 하나 rid 바꾼 사본은 다름 */
