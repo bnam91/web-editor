@@ -1,20 +1,6 @@
 /* 묶음 공통 덮개 = 비움(블럭마다 다름 → bridge/frame.js byBlock[].exc) · 남긴 것 = 조사 notes 기록만(apply 는 안 읽음) · 첫 생성 = tools/dstd-gen.mjs */
 export default {
  "position": {
-  "omit": [
-   {
-    "block": "28,39,48,ngc,42(칸),38,42",
-    "cell": "alignment:end",
-    "why": "정렬 끝 칸 할 일 없음 — 나/자식 토글·글 정렬 사슬은 앱 정렬 줄(alignment:0-0) 안에 같이 옴",
-    "rule": "지디 261227 흐린 칸 금지 — 문서에서 뺌(대성 only)"
-   },
-   {
-    "block": "38,42",
-    "cell": "alignment:0-0 (떠 있지도 흐름 6도 아닐 때만)",
-    "why": "정렬 줄이 안 그려지는 판 — 그 판엔 할 일 없음(그려지는 판은 다리 산 칸)",
-    "rule": "지디 261227 흐린 칸 금지 — 문서에서 뺌(대성 only)"
-   }
-  ],
   "notes": [
    {
     "block": "42",
@@ -103,32 +89,6 @@ export default {
   ]
  },
  "layout": {
-  "omit": [
-   {
-    "block": "70,71,74",
-    "cell": "gap:0-0 · gap:0-1",
-    "why": "섹션은 칸 간격 없음",
-    "rule": "지디 261227 흐린 칸 금지 — 문서에서 뺌(대성 only)"
-   },
-   {
-    "block": "42",
-    "cell": "dimensions:0-0",
-    "why": "슬라이드 너비 = 섹션 폭 — 카드 폭(Card width)은 rest",
-    "rule": "지디 261227 흐린 칸 금지 — 문서에서 뺌(대성 only)"
-   },
-   {
-    "block": "47",
-    "cell": "indiv-pad:0-0 · clip-content:0-0 · gap:0-0 · gap:0-1",
-    "why": "배너02 패널에 패딩·자르기·간격 칸 없음",
-    "rule": "지디 261227 흐린 칸 금지 — 문서에서 뺌(대성 only)"
-   },
-   {
-    "block": "47",
-    "cell": "exclude-padding:0-0 (_bn2CanFullBleed 거짓일 때만)",
-    "why": "패딩 제외를 못 쓰는 판 — 칸 마크업 0 · 쓸 수 있는 판은 다리 산 칸",
-    "rule": "지디 261227 흐린 칸 금지 — 문서에서 뺌(대성 only)"
-   }
-  ],
   "rest": [
    "sld-cardw-number",
    "sld-mode",
@@ -359,24 +319,10 @@ export default {
   ]
  },
  "template": {
-  "omit": [
-   {
-    "block": "28,39,48,ng",
-    "cell": "tags-comma:0-0",
-    "why": "프레임 «컴포넌트로 저장» 폼에 태그 칸 없음(분류 ss-tpl-cat = 폴더 칸)",
-    "rule": "지디 261227 흐린 칸 금지 — 문서에서 뺌(대성 only)"
-   },
-   {
-    "block": "ngc",
-    "cell": "template-name:0-0 · folder:0-0 · folder-new:0-0 · tags-comma:0-0 · save:0-0",
-    "why": "칸 하나는 템플릿이 안 됨(prop-frame.js _CELL_TPL_WHY) — 다리 skip · 옛 몸 그대로",
-    "rule": "지디 261227 흐린 칸 금지 — 문서에서 뺌(대성 only)"
-   }
-  ],
   "notes": [
    {
     "block": "28,39,48,38,42,47,68",
-    "rule": "판정 5 (가) 반영 중 · 시험 전 — 다리 표(bridge/frame.js · 칸 열쇠 <줄>:0-0 · U403 A5: 줄 통째면 topOf 가 숨은 폼째 한 줄로 끌어감): 38·42·47·68 = TPL_SEC blk-tpl-* · 28·39·48·ng·ngc = FRAME_TPL ss-tpl-*(분류 ss-tpl-cat = 폴더 칸 · 태그 칸 흐림 · ngc 다섯 칸 흐림) · 70·71·74 = SECTION_SEC.template sec-tpl-*(역할 = 폴더 칸 · 추천 태그 = 태그 칸)",
+    "rule": "판정 5 (가) 반영 중 · 시험 전 — 다리 표(bridge/frame.js TPL_SEC · 줄 통째): template-name → blk-tpl-name · folder → blk-tpl-folder · folder-new → blk-tpl-folder-new-wrap(새 폴더 감싸개) · tags-comma → blk-tpl-tags · save → blk-tpl-save",
     "src": "js/dstd/sections.js section-template@main",
     "keep": "바탕 05fb17bbb 로 풀림(apply = byBlock sec.template 있을 때만 표준 틀) · 섹션 70·71·74 = sec-tpl-* 제 폼(따로)"
    },
@@ -452,29 +398,13 @@ export default {
     "keep": "표준 절로 바꿔도 «한 패널 template 절 하나» 규칙·저장 길 window.saveBlockAsTemplate 그대로"
    }
   ],
-  "rest": []
+  "rest": [
+   "sec-tpl-cat",
+   "sec-tpl-tag-recos",
+   "ss-tpl-cat"
+  ]
  },
  "fill": {
-  "omit": [
-   {
-    "block": "28,39,48,ng,ngc,38,47,68,70,71,74",
-    "cell": "color-text:0-0 · color-text:end · color-bg:0-0 · color-bg:end",
-    "why": "판정 2 — 이 묶음 칠 = Color 줄 하나 · 글자색·바탕색 줄 할 일 없음",
-    "rule": "지디 261227 흐린 칸 금지 — 문서에서 뺌(대성 only)"
-   },
-   {
-    "block": "ng,ngc",
-    "cell": "cvar:0-0",
-    "why": "색 변수 칩(ss-fill-color-chips)은 28·39·48 판(_std28)만 그림 — 그리드·칸엔 할 일 없음",
-    "rule": "지디 261227 흐린 칸 금지 — 문서에서 뺌(대성 only)"
-   },
-   {
-    "block": "28,39,48,ng,ngc,68",
-    "cell": "color:0-0 (칠 없을 때만)",
-    "why": "칠이 없으면 색 칸 마크업 0 — Fill 머리 ＋ 가 칠을 더함 · 칠 있으면 다리 산 칸",
-    "rule": "지디 261227 흐린 칸 금지 — 문서에서 뺌(대성 only)"
-   }
-  ],
   "rest": [
    "sec-bg-img-btn",
    "sec-bg-img-input",
@@ -638,7 +568,9 @@ export default {
   ]
  },
  "export": {
-  "rest": [],
+  "rest": [
+   "sec-yt-preview-btn"
+  ],
   "notes": [
    {
     "block": "70",
@@ -784,18 +716,6 @@ export default {
  },
  "typography": {
   "notes": [
-   {
-    "block": "38",
-    "rule": "Typography 머리 끝 더미(lorem)·번호(style-code) 뺌 — 글 더미·번호 할 일 없음 (U403-D3-TYPOHEAD 261227)",
-    "src": "js/props/prop-modal.js",
-    "keep": "단추 0(흐린 단추도 안 둠) · 문서 머리에서 뺌 = 대성 only"
-   },
-   {
-    "block": "47",
-    "rule": "Typography 머리 끝 더미(lorem)·번호(style-code) 뺌 — 글 더미·번호 할 일 없음 (U403-D3-TYPOHEAD 261227)",
-    "src": "js/props/prop-banner02.js",
-    "keep": "단추 0(흐린 단추도 안 둠) · 문서 머리에서 뺌 = 대성 only"
-   },
    {
     "block": "38",
     "rule": "글자색이 Typography 안(Fill = 배경·아이콘색)",

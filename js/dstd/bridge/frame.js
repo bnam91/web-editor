@@ -25,7 +25,13 @@ const TPL_SEC = { 'template-name:0-0': 'blk-tpl-name', 'folder:0-0': 'blk-tpl-fo
 const FRAME_TPL = { 'template-name:0-0': 'ss-tpl-name', 'folder:0-0': ['ss-tpl-folder', 'ss-tpl-cat'], 'folder-new:0-0': 'ss-tpl-folder-new', 'save:0-0': 'ss-tpl-save-btn' };
 /* 정렬 줄 = 담는 프레임 [data-align-target-box](나/자식 토글째) 또는 흐름·떠 있음 정렬 줄 — Position 절 안 첫 것 */
 const ALIGN = { 'alignment:0-0': '[data-sec="position"] :is([data-align-target-box], [data-float-align-row])' };
-/* 지디 261227 «흐린 칸 = 막힌 단추 = 금지» — 이 묶음에서 일 안 하는 칸(글자색·바탕색 줄 · 정렬 끝 칸 등)은 흐림 대신 exceptions/frame.js «omit» 기록(문서에서 뺌 = 대성 only) */
+/* 지디 261227 «흐린 칸 = 막힌 단추 = 금지» — 이 묶음에서 일 안 하는 칸은 흐림 대신 exc[절].notes 에 «뺌» 기록(문서에서 뺌 = 대성 only)
+ * exceptions/frame.js 는 tools/dstd-gen.mjs 가 g*.json 으로 다시 씀 → 손 기록은 여기(7f71af4c3 꼴) */
+const OMIT = (cells, why) => `뺌(지디 261227 흐린 칸 금지 · 문서에서 뺌 = 대성 only) ${cells} — ${why}`;
+const OM_ALIGN_END = OMIT('alignment:end', '정렬 끝 칸 할 일 없음 — 나/자식 토글·글 정렬 사슬은 앱 정렬 줄(alignment:0-0) 안에 같이 옴');
+const OM_FILL_TB = OMIT('color-text:0-0·end · color-bg:0-0·end', '판정 2 — 이 묶음 칠 = Color 줄 하나 · 글자색·바탕색 줄 할 일 없음');
+const OM_FILL_OFF = OMIT('color:0-0(칠 없을 때만)', '칠이 없으면 색 칸 마크업 0 — Fill 머리 ＋ 가 칠을 더함 · 칠 있으면 다리 산 칸');
+const OM_TYPO_HEAD = OMIT('Typography 머리 끝 더미(lorem)·번호(style-code)', '글 더미·번호 할 일 없음 (U403-D3-TYPOHEAD 261227) · 단추 0');
 /* 판정 9 (가) — 배너 줄마다 Typography 한 벌(bn2-line-<n>-typo · 최대 20줄) = 한 칸에 차례로 */
 const BN2 = (f) => Array.from({ length: 20 }, (_, i) => `bn2-line-${i}-typo-${f}`);
 const ROT_NOTE = '판정 10 (가) 반영 중 · 시험 전';
@@ -75,10 +81,13 @@ const FRAME_SEC = {
 const FRAME_EXC = (has, gap = true, gapDims = FRAME_GAP_DIMS) => ({
   ...skipBut(has),
   layout: { ...(gap ? { dimIfMissing: { 'gap:0-0': '머리띠 판 그리드는 칸 간격이 없어요', 'gap:0-1': '머리띠 판 그리드는 칸 간격이 없어요' } } : { dim: gapDims }), note: GAP_NOTE },   /* 새 그리드 칸 수 피커(ss-grid) = Design Layout 그대로(8910 live · 지디 29 판과 같은 꼴) */
+  position: { notes: [OM_ALIGN_END] },
+  fill: { notes: [OM_FILL_TB, OM_FILL_OFF, OMIT('cvar:0-0(ng·ngc)', '색 변수 칩(ss-fill-color-chips)은 28·39·48 판(_std28)만 그림 — 그리드·칸엔 할 일 없음')] },
   stroke: { drop: ['{p}-stroke-sides'], note: SIDES_NOTE },
-  template: { note: '판정 5 (가) 반영 중 · 시험 전 — 표준 틀(FRAME_TPL)' },
+  template: { note: '판정 5 (가) 반영 중 · 시험 전 — 표준 틀(FRAME_TPL)', notes: [OMIT('tags-comma:0-0', '프레임 «컴포넌트로 저장» 폼에 태그 칸 없음(분류 ss-tpl-cat = 폴더 칸)')] },
 });
-/* 새 그리드 칸(ngc) = 칸 하나는 템플릿이 안 됨(prop-frame.js _CELL_TPL_WHY) → 칸 안 옮김(skip · 옛 몸 그대로) · 뺌 = exceptions template.omit */
+/* 새 그리드 칸(ngc) = 칸 하나는 템플릿이 안 됨(prop-frame.js _CELL_TPL_WHY) → 칸 안 옮김(skip · 옛 몸 그대로) */
+const NGC_TPL = { skip: ['*'], notes: [OMIT('template 다섯 칸(ngc)', '칸 하나는 템플릿이 안 됨(prop-frame.js _CELL_TPL_WHY) — 다리 skip · 옛 몸 그대로')] };
 const FRAME_HAS = ['position', 'layout', 'fill', 'stroke', 'appearance', 'effects', 'template'];
 /* 새 그리드 프레임(28 · data-layout=grid) = 열·행 간격 다리 */
 const FRAME_GRID_SEC = { ...FRAME_SEC, layout: { ...FRAME_SEC.layout, 'gap:0-0': 'ss-grid-colgap', 'gap:0-1': 'ss-grid-rowgap' } };
@@ -95,7 +104,8 @@ const SECTION_SEC = {
 const SECTION_COMP = { 'special:Layout': { 'sec-pin-hidden-row': 'sec-pin-hidden-row' } };   /* 상태 D 덧 머리 · 숨은 블럭 줄(전체 보기·고정 풀기 단추째) · 새 문서 70·71·74(moveComp 걷음) */
 const SECTION_EXC = {
   ...skipBut(['layout', 'fill', 'template', 'export']),
-  layout: { dim: dims(['exclude-padding:0-0'], '섹션은 패딩 제외가 없어요') },
+  layout: { dim: dims(['exclude-padding:0-0'], '섹션은 패딩 제외가 없어요'), notes: [OMIT('gap:0-0 · gap:0-1', '섹션은 칸 간격 없음')] },
+  fill: { notes: [OM_FILL_TB] },
   selection: { skip: ['*'], note: '판정 ① 대기 — 글 색 칸(sec-txt-*)은 Component 탭(special) 그대로 · 다리 0' },
 };
 
@@ -116,7 +126,9 @@ const MODAL_SEC = {
 const MODAL_EXC = (grid) => ({
   ...skipBut(['position', 'layout', 'typography', 'fill', 'stroke', 'appearance', 'effects', 'template']),
   layout: { dim: { ...dims(['dimensions:end', 'indiv-pad:0-0', 'exclude-padding:0-0', 'clip-content:0-0']), ...(grid ? { 'gap:0-1': GAP_ONE } : GAP_DIMS) }, note: GAP_NOTE },
-  fill: { dim: dims(['cvar:0-0']) },
+  position: { notes: [OM_ALIGN_END, OMIT('alignment:0-0(정렬 줄 안 그려지는 판만)', '그 판엔 할 일 없음 · 그려지는 판은 다리 산 칸')] },
+  typography: { notes: [OM_TYPO_HEAD] },
+  fill: { dim: dims(['cvar:0-0']), notes: [OM_FILL_TB] },
   stroke: { drop: ['{p}-stroke-sides'], note: SIDES_NOTE },
   effects: { note: FX_NOTE },
 });
@@ -144,8 +156,8 @@ export default {
       },
       exc: {
         ...skipBut(['position', 'layout', 'appearance', 'gif', 'template']),
-        position: { dim: dims(ROT, '슬라이드는 돌릴 수 없어요'), note: ROT_NOTE },
-        layout: { dim: { ...dims(['dimensions:end', 'clip-content:0-0']), 'indiv-pad:0-0': '슬라이드는 패딩 값이 없어요 — 사진 사이는 Gap · 카드 크기는 Size 로', 'gap:0-1': GAP_ONE }, note: GAP_NOTE },
+        position: { dim: dims(ROT, '슬라이드는 돌릴 수 없어요'), note: ROT_NOTE, notes: [OM_ALIGN_END, OMIT('alignment:0-0(정렬 줄 안 그려지는 판만)', '그 판엔 할 일 없음 · 그려지는 판은 다리 산 칸')] },
+        layout: { notes: [OMIT('dimensions:0-0', '슬라이드 너비 = 섹션 폭 — 카드 폭(Card width)은 rest')], dim: { ...dims(['dimensions:end', 'clip-content:0-0']), 'indiv-pad:0-0': '슬라이드는 패딩 값이 없어요 — 사진 사이는 Gap · 카드 크기는 Size 로', 'gap:0-1': GAP_ONE }, note: GAP_NOTE },
         appearance: { dim: dims(['corners:0-0']) },
         ...SLD_COMPX,
             },
@@ -175,8 +187,9 @@ export default {
       exc: {
         ...skipBut(['position', 'layout', 'typography', 'fill', 'appearance', 'template']),
         position: { dim: { ...dims(['alignment:0-0', 'alignment:end'], '배너 자리는 섹션 흐름이 정해요 — 여기 X/Y 는 글 상자 자리'), ...dims(ROT, '배너는 돌릴 수 없어요') }, note: ROT_NOTE },
-        typography: { dim: dims(['text-style:0-0', 'line-height:0-0'], '배너 글은 글꼴·굵기·크기·자간만 받아요'), note: '판정 9 (가) 반영 중 · 시험 전 — 이 패널은 밑줄 카드(ul-row) 안 그림 = 해당 없음 · 줄마다 Typography = 값 배열로 한 칸에 차례로(BN2) · 줄 이름표 «#n» = rest', keepRest: ['.prop-section[data-sec="typography"] :is(.prop-sec-body, .prop-std-rest) > .prop-field-label:has(+ .prop-field-label)'] },
-        fill: { dim: dims(['cvar:0-0']) },
+        typography: { notes: [OM_TYPO_HEAD], dim: dims(['text-style:0-0', 'line-height:0-0'], '배너 글은 글꼴·굵기·크기·자간만 받아요'), note: '판정 9 (가) 반영 중 · 시험 전 — 이 패널은 밑줄 카드(ul-row) 안 그림 = 해당 없음 · 줄마다 Typography = 값 배열로 한 칸에 차례로(BN2) · 줄 이름표 «#n» = rest', keepRest: ['.prop-section[data-sec="typography"] :is(.prop-sec-body, .prop-std-rest) > .prop-field-label:has(+ .prop-field-label)'] },
+        layout: { notes: [OMIT('indiv-pad:0-0 · clip-content:0-0 · gap:0-0 · gap:0-1', '배너02 패널에 패딩·자르기·간격 칸 없음'), OMIT('exclude-padding:0-0(_bn2CanFullBleed 거짓일 때만)', '패딩 제외를 못 쓰는 판 — 칸 마크업 0 · 쓸 수 있는 판은 다리 산 칸')] },
+        fill: { dim: dims(['cvar:0-0']), notes: [OM_FILL_TB] },
         content: { skip: ['data-line-kind', 'data-line-gap', 'bn2-line'] },   /* 줄 안 칸(종류·여백위·글자색) = 줄 덩이(bn2-line-head)째 따라옴 */
             },
     },
@@ -197,7 +210,7 @@ export default {
         ...skipBut(['position', 'typography', 'fill', 'stroke', 'appearance', 'effects', 'template']),
         position: { dim: dims(['alignment:0-0', 'alignment:end', 'position:0-0', 'position:0-1'], '줌은 늘 떠 있어요 — 자리는 캔버스에서 끌어요') },
         typography: { dim: dims(['font:0-0', 'weight-size:0-0', 'text-style:0-0', 'line-height:0-0', 'line-height:0-1'], '줌 글자는 크기·정렬만 받아요') },
-        fill: { dim: dims(['cvar:0-0']) },
+        fill: { dim: dims(['cvar:0-0']), notes: [OM_FILL_TB, OM_FILL_OFF] },
         appearance: { dim: dims(['corners:0-0']) },
         stroke: { skipReady: ['stroke-sides'], note: SIDES_NOTE },
         content: { keepOld: ['zm-img-drop'] },   /* 예외 = 드롭존 옛 몸 그대로(8910 68#2 exception) */
@@ -217,7 +230,7 @@ export default {
       sec: { ...FRAME_GRID_SEC, ...NG_COMP }, exc: { ...FRAME_EXC(FRAME_HAS), ...NG_COMPX },
     },
     /* 칸·안쪽 틀(새 그리드 칸 ngc · 배너 안쪽 48 · 슬라이드 칸 42) — Design 다리는 아래 일반 프레임과 같음(FRAME_SEC · 꽉 참이면 스택 Gap 까닭) · Component 문서만 그 블럭 것 */
-    ...[['.frame-block[data-grid-cell="true"]', 'ngc', NGC_COMP, { template: { skip: ['*'] } }], ['.frame-block[data-banner-preset] > .frame-block', '48', BANNER_COMP, BANNER_COMPX(true)], ['.frame-block[data-sld-cell="1"]', '42', SLD_COMP, SLD_COMPX]].flatMap(([sel, nn, sec, exc]) => [
+    ...[['.frame-block[data-grid-cell="true"]', 'ngc', NGC_COMP, { template: NGC_TPL }], ['.frame-block[data-banner-preset] > .frame-block', '48', BANNER_COMP, BANNER_COMPX(true)], ['.frame-block[data-sld-cell="1"]', '42', SLD_COMP, SLD_COMPX]].flatMap(([sel, nn, sec, exc]) => [
       { sel: `${sel}[data-full-width="true"]`, p: 'ss', block: nn, compDoc: `section-component-${nn}@main`, sec: { ...FRAME_SEC, ...sec }, exc: { ...FRAME_EXC(FRAME_HAS, false, STACK_GAP_DIMS), ...exc } },
       { sel, p: 'ss', block: nn, compDoc: `section-component-${nn}@main`, sec: { ...FRAME_SEC, ...sec }, exc: { ...FRAME_EXC(FRAME_HAS, false), ...exc } },
     ]),
