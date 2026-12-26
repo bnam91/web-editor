@@ -54,11 +54,13 @@ test('⑤ 32 원 조각 하나/둘(evaluate 누름)', async ({ page }) => {
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('⑥ 01 레이아웃 rest 덩이', async ({ page }) => {
-  test.setTimeout(90000); const errs = await boot(page); await openBlock(page, '01');
+for (const n of ['01', '29', '37', '55']) test(`⑥ ${n} 레이아웃 rest 덩이`, async ({ page }) => {
+  test.setTimeout(90000); const errs = await boot(page); await openBlock(page, n);
   const out = await page.evaluate((boxSrc) => { const box = eval(boxSrc); const s = document.querySelector('#panel-right .prop-section[data-sec="layout"]'); if (!s) return { found: false }; return { rows: [...s.querySelectorAll('[data-rid]')].map((r) => r.dataset.rid + (r.dataset.mod ? '(' + r.dataset.mod + ')' : '')), rest: [...s.querySelectorAll('.prop-std-rest')].flatMap((x) => [...x.children]).map((c) => ({ id: c.id, cls: String(c.className).slice(0, 60), box: box(c), ids: [...c.querySelectorAll('[id]')].map((e) => e.id).slice(0, 6), parentMod: c.closest('[data-mod]')?.dataset.mod || null })), laySlots: [...s.querySelectorAll('.ui-lay-slot')].map((e) => ({ inRid: e.closest('[data-rid]')?.dataset.rid || null, inRest: !!e.closest('.prop-std-rest'), box: box(e), ids: [...e.querySelectorAll('[id]')].map((x) => x.id).slice(0, 4) })) }; }, box.toString());
-  console.log(`[b25 01lay] ${JSON.stringify(out)}`);
-  await page.locator('#panel-right').screenshot({ path: shotPath('b25-01-layout.png') });
+  console.log(`[b25 ${n}lay] ${JSON.stringify(out)}`);
+  await page.locator('#panel-right').screenshot({ path: shotPath(`b25-${n}-layout.png`) });
+  /* 29·37·55 grid-picker 줄 열쇠(blk30) 받는 자: 레이아웃 절 rest 에 보이는 덩이 0(숨은 것 = 셈 밖 · 37 grd-valign-group display none 은 따로) */
+  if (out.found) expect.soft(out.rest.filter((c) => c.box && c.box.w > 0 && c.box.h > 0).length, `★${n} 레이아웃 rest 보이는 덩이 0 ${JSON.stringify(out.rest)}`).toBe(0);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -70,9 +72,18 @@ for (const n of ['29', '37', '55']) {
     await settle(page);
     const out = await page.evaluate((boxSrc) => { const box = eval(boxSrc); const r = document.querySelector('#panel-right [data-rid="grd-outline-stroke"]'); if (!r) return { found: false }; const s = r.closest('.prop-section'); return { found: true, row: box(r), sec: box(s), secState: s?.dataset.secState || '', kids: [...r.querySelectorAll('*')].slice(0, 6).map((c) => (c.id || String(c.className).slice(0, 30)) + ':' + JSON.stringify(box(c))), ctls: [...r.querySelectorAll('input,select,button')].map((c) => c.id).slice(0, 6), outlineOn: (() => { const o = document.getElementById('grd-outline-on'); return o ? { checked: o.checked, ariaPressed: o.getAttribute('aria-pressed'), tag: o.tagName, type: o.type || '' } : null; })(), uiStroke: [...document.querySelectorAll('#panel-right .ui-stroke')].map((u) => ({ box: box(u), inRid: u.closest('[data-rid]')?.dataset.rid || null, sec: u.closest('.prop-section')?.dataset.secState || null, ids: [...u.querySelectorAll('[id]')].map((x) => x.id).slice(0, 4) })) }; }, box.toString());
     console.log(`[b29 outline ${n}] tab=${tab} ${JSON.stringify(out)}`);
+    /* 양성(대성 261227): 바깥 선 켬(#grd-outline-on 누름) → 다시 그린 뒤 grd-outline-stroke 줄 = .ui-stroke 듦 · 높이 > 0 · 조작 ≥ 1 */
+    const on = await page.evaluate(() => { const o = document.getElementById('grd-outline-on'); if (!o) return null; o.click(); return true; });
+    await settle(page);
+    await page.evaluate(() => document.querySelector('#panel-right [data-rp-tab="component"]')?.click());
+    await settle(page);
+    const out2 = await page.evaluate((boxSrc) => { const box = eval(boxSrc); const r = document.querySelector('#panel-right [data-rid="grd-outline-stroke"]'); const o = document.getElementById('grd-outline-on'); return { found: !!r, row: box(r), ctls: r ? [...r.querySelectorAll('input,select,button')].filter((c) => c.getBoundingClientRect().width > 0).map((c) => c.id).slice(0, 6) : [], hasUi: !!r?.querySelector('.ui-stroke'), on: o ? { checked: o.checked, ariaPressed: o.getAttribute('aria-pressed') } : null }; }, box.toString());
+    console.log(`[b29 outline ${n} 켬] clicked=${on} ${JSON.stringify(out2)}`);
+    expect.soft(on, '전제: #grd-outline-on 있음').toBe(true);
+    expect.soft(out2.found && out2.hasUi && out2.row.h > 0 && out2.ctls.length >= 1, `★${n} 바깥 선 켬 = 줄에 .ui-stroke · 높이 > 0 · 조작 ≥ 1 ${JSON.stringify(out2)}`).toBe(true);
     await page.locator('#panel-right').screenshot({ path: shotPath(`b29-outline-${n}.png`) });
     expect.soft(tab, '전제: Component 탭 단추').toBe(true);
-    if (out.found) expect.soft(out.sec.h > 0 && out.row.h > 0, `★${n} Component 탭 바깥 선 줄 높이 > 0 ${JSON.stringify(out)}`).toBe(true);
+    /* 끔 = 빈 줄이 상태(prop-grid.js:3028 바깥 선 켤 때만 .ui-stroke · 까닭 stateWhy) → 단언은 켬 양성에서 */
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }
