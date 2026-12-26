@@ -1,5 +1,5 @@
 /* U403 38 Profile 절 받는 자(탑-b 40687fda2 · 탑) — 깃발 켬 · Component 탭
- *   P1 mdl-pf-* 다섯 줄 = 한 절 · 머리 «Profile» · content/kind 아님 · 보임
+ *   P1 그려진 mdl-pf-*(기본 = img-btn·emoji) = 한 절 · 머리 «Profile» · content/kind 아님 · 보임
  *   P2 그 절 안 컨트롤 산(보이는 것 ≥1 · 다 disabled 아님)
  *   P3 content 절에 mdl-pf-* 0
  *   ★음성 = blk44(7ef64c62d · mdl-pf-* 가 content 절) — P1·P3 빨이어야 */
@@ -20,9 +20,10 @@ test('P 38 Profile 절', async ({ page }) => {
     return { f, inContent }; }, IDS);
   console.log(`[p38pf] ${JSON.stringify(o)}`);
   await page.locator('#panel-right').screenshot({ path: test.info().outputPath('p38pf-component.png') });
-  const secs = new Set(o.f.map((x) => x.sec));
-  expect.soft(o.f.every((x) => x.found && x.vis) && secs.size === 1 && !secs.has('content') && !secs.has('kind') && !secs.has('') && o.f.every((x) => x.head.includes('Profile')), `★P1 한 절 Profile ${JSON.stringify(o.f)}`).toBe(true);
-  expect.soft(o.f.every((x) => x.live), `★P2 칸 산 ${JSON.stringify(o.f.map((x) => `${x.id}:${x.live}`))}`).toBe(true);
+  const F = o.f.filter((x) => x.found); /* 기본 상태엔 img-btn·emoji 만 그림 · side·size·overlay = 변형 상태(대성 blk45) → 그려진 것만 · 최소 둘 */
+  const secs = new Set(F.map((x) => x.sec));
+  expect.soft(F.length >= 2 && F.every((x) => x.vis) && secs.size === 1 && !secs.has('content') && !secs.has('kind') && !secs.has('') && F.every((x) => x.head.includes('Profile')), `★P1 한 절 Profile ${JSON.stringify(o.f)}`).toBe(true);
+  expect.soft(F.length >= 2 && F.every((x) => x.live), `★P2 칸 산 ${JSON.stringify(o.f.map((x) => `${x.id}:${x.live}`))}`).toBe(true);
   expect.soft(o.inContent, '★P3 content 에 mdl-pf-* 0').toEqual([]);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
