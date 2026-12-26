@@ -83,14 +83,16 @@ test('R1 칸 고름 → 패널 Clip content 보임 · 막힘 아님 · 켬(키 �
   expect(await shownClip(page), 'R1 칸 패널 Clip content').toEqual({ has: true, shown: true, blocked: false, checked: true });
   expect(s.errs).toEqual([]);
 });
-test('R2 끔 → 켬 = data-clip-content true · 줄임 풀림 · 칸 밖 잘림 · ⌘Z 한 번 = 키 false(100 ⓑ)', async ({ page }) => {
+/* ★기대 바뀜(지디 261226 102 ⓑ «다시 켬 = 키 지움(키 없음 = 켬) · 켜고 끄기는 자식 크기 안 바꿈» · 이웃 맞춤 imac-탑-b-빨): R2·R3·R6 다시 켬 = 키 없음 · 줄임 그대로(옛 = 'true' · 줄임 풀림 600) — 세기 그대로 · 값만 */
+test('R2 끔 → 켬 = 키 없음 · 줄임 그대로 · 칸 밖 잘림 · ⌘Z 한 번 = 키 false(102 ⓑ)', async ({ page }) => {
   const s = await scene(page);
   await pickBox(page, s);
   await clickClip(page);
   expect({ clip: await clipVal(page, s), checked: await checked(page) }, '[전제] 기본 켬에서 누름 = 끔 · 키 false').toEqual({ clip: 'false', checked: false });
   await clickClip(page);
   const g = await look(page, s);
-  expect({ checked: await checked(page), clip: g.clip, aw600: g.aw >= 590, seenOutside: g.seenOutside }, `R2 켬 (${JSON.stringify(g)})`).toEqual({ checked: true, clip: 'true', aw600: true, seenOutside: false });
+  const cw = (await ov(page, s)).cw;
+  expect({ checked: await checked(page), clip: g.clip, shrunk: g.aw <= cw, seenOutside: g.seenOutside }, `R2 켬 (${JSON.stringify({ ...g, cw })})`).toEqual({ checked: true, clip: null, shrunk: true, seenOutside: false });
   await undo(page);
   expect({ clip: await clipVal(page, s), checked: await checked(page) }, 'R2 ⌘Z 한 번 = 앞 값 키 false · 체크 끔').toEqual({ clip: 'false', checked: false });
   expect(s.errs).toEqual([]);
@@ -133,11 +135,12 @@ test('R3 켬 → 저장·다시 열기 = 켬 그대로', async ({ page }) => {
   await clickClip(page);
   expect(await clipVal(page, s), '[전제] 기본 켬에서 누름 = 끔(100 ⓑ)').toBe('false');
   await clickClip(page);
-  expect(await clipVal(page, s), '[전제] 켬').toBe('true');
+  expect(await clipVal(page, s), '[전제] 다시 켬 = 키 없음(102 ⓑ)').toBeNull();
   await page.evaluate(() => { const ser = window.getSerializedCanvas(); window.deselectAll(); window.restoreSnapshot({ canvas: ser, settings: {}, selection: null }); });
   await settle(page);
   const g = await look(page, s);
-  expect({ clip: g.clip, aw600: g.aw >= 590, seenOutside: g.seenOutside }, `R3 다시 열기 (${JSON.stringify(g)})`).toEqual({ clip: 'true', aw600: true, seenOutside: false });
+  const cw3 = (await ov(page, s)).cw;
+  expect({ clip: g.clip, shrunk: g.aw <= cw3, seenOutside: g.seenOutside }, `R3 다시 열기 (${JSON.stringify({ ...g, cw: cw3 })})`).toEqual({ clip: null, shrunk: true, seenOutside: false });
   await pickBox(page, s);
   expect(await checked(page), 'R3 다시 고름 체크 켬').toBe(true);
   expect(s.errs).toEqual([]);
@@ -186,7 +189,7 @@ test('R6 켬 칸 Figma JSON = clip true · K4 [지킴] 안 켠 칸 = clip 키 0 
   await clickClip(page);
   expect(await clipVal(page, s), '[전제] 기본 켬에서 누름 = 끔(100 ⓑ)').toBe('false');
   await clickClip(page);
-  expect(await clipVal(page, s), '[전제] 켬').toBe('true');
-  expect(await figmaCell(page, s.box), 'R6 켬 칸').toEqual({ noClip: true, clip: true });
+  expect(await clipVal(page, s), '[전제] 다시 켬 = 키 없음(102 ⓑ)').toBeNull();
+  expect(await figmaCell(page, s.box), 'R6 다시 켠 칸 = 키 없는 칸과 같은 내보내기(K4 · 102 ⓑ · 101 접음)').toEqual({ noClip: true, clip: null });
   expect(s.errs).toEqual([]);
 });

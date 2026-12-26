@@ -1364,7 +1364,7 @@ function _renderAutoPanel(ss) {
        ★그리는 쪽: `css/editor-blocks.css` 의 `[data-clip-content="false"]` → visible
        ★판정:     ★★`js/clip-content.js` ★`clipsContent` (★계열 기본값 ＋ ★속성이 ★있을 때만 ★이긴다)
                   — ★셋이 ★한 쌍이다. ★★2026-10-10 ㈄ 에 ★`frame-geometry.js` ★`frameClipsPaint` 를 ★거기로 ★합쳤다. */
-    if (e.target.checked) ss.dataset.clipContent = 'true';
+    if (e.target.checked) { if (_gridCellPanel && !ss.dataset.gfCell) ss.removeAttribute('data-clip-content'); else ss.dataset.clipContent = 'true'; }   /* 102(지디 ⓑ · Figma 잣대 = 켜고 끄기가 자식 크기 안 바꿈) — 새 칸 다시 켬 = 키 지움(키 없음 = 켬 · css :302·:309 줄임 유지) · true 면 줄임이 풀려 에셋 265→700 */
     /* 100(지디 ⓑ) — 새 칸 끔도 'false'(옛: 키 지움 = 캔버스는 계속 자르고 패널은 다시 켬으로 읽혔다) · 키는 사람이 끌 때만 생김 */
     else ss.dataset.clipContent = 'false';
     window.pushHistory?.('프레임 내용 자르기');
