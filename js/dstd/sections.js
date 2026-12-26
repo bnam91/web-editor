@@ -8160,7 +8160,10 @@ export default {
     "lab": "@lbl-color",
     "rid": "color",
     "end": "end-slot-eye",
-    "note": "끝 칸 end-slot-eye = 칠 겹 켬/끔(지디 판 3 · 261227 · R1-010 · 30 블럭 01~19 21 28 32 38 43 47 48 69 70 71 74 같은 꼴) · 앱 − (fill-remove) 걷음 — «채움 없애기» = 눈 끔"
+    "note": "끝 칸 end-slot-eye = 칠 겹 켬/끔(지디 판 3 · 261227 · R1-010 · 30 블럭 01~19 21 28 32 38 43 47 48 69 70 71 74 같은 꼴) · 앱 − (fill-remove) 걷음 — «채움 없애기» = 눈 끔",
+    "not": [
+     "43"
+    ]
    },
    {
     "mod": "mod-grad-stops",
@@ -8202,13 +8205,39 @@ export default {
     "mol": "mol-fill",
     "label": "short",
     "lab": "@lbl-text",
-    "rid": "color-text"
+    "rid": "color-text",
+    "not": [
+     "31",
+     "35",
+     "36",
+     "40",
+     "41",
+     "49",
+     "50",
+     "51",
+     "52",
+     "53",
+     "54"
+    ]
    },
    {
     "mol": "mol-fill",
     "label": "short",
     "lab": "@lbl-background",
-    "rid": "color-bg"
+    "rid": "color-bg",
+    "not": [
+     "31",
+     "35",
+     "36",
+     "40",
+     "41",
+     "49",
+     "50",
+     "51",
+     "52",
+     "53",
+     "54"
+    ]
    },
    {
     "mol": "mol-color",
@@ -8260,7 +8289,19 @@ export default {
    {
     "mol": "mol-cvar",
     "label": "none",
-    "rid": "cvar"
+    "rid": "cvar",
+    "not": [
+     "31",
+     "35",
+     "36",
+     "40",
+     "43",
+     "49",
+     "50",
+     "51",
+     "52",
+     "53"
+    ]
    },
    {
     "mol": "mol-select",
@@ -8325,6 +8366,12 @@ export default {
      "39",
      "47",
      "x:slideCell"
+    ],
+    "not": [
+     "35",
+     "41",
+     "43",
+     "50"
     ]
    },
    {
@@ -8341,7 +8388,10 @@ export default {
    {
     "mod": "mod-indiv-pad",
     "label": "top",
-    "rid": "indiv-pad"
+    "rid": "indiv-pad",
+    "not": [
+     "41"
+    ]
    },
    {
     "mol": "mol-pad2",
@@ -8353,21 +8403,59 @@ export default {
     },
     "end": "",
     "shortLab": "@lbl-gap",
-    "rid": "gap"
+    "rid": "gap",
+    "not": [
+     "31",
+     "35",
+     "36",
+     "43",
+     "50"
+    ]
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "@lbl-gap",
+    "val": {
+     "0-0": "ico:gap|8"
+    },
+    "end": "",
+    "shortLab": "@lbl-gap",
+    "rid": "gap-1",
+    "only": [
+     "31",
+     "35",
+     "36",
+     "43"
+    ],
+    "note": "간격 하나 꼴(31·35·36·43 · 가로·세로 따로 없음 · d6 소스 판 · 지디 261227 ⓑ) — gap 줄은 이 넷 not"
    },
    {
     "mol": "mol-check",
     "val": {
      "0-0": "@lbl-exclude-padding"
     },
-    "rid": "exclude-padding"
+    "rid": "exclude-padding",
+    "not": [
+     "35",
+     "43",
+     "50"
+    ]
    },
    {
     "mol": "mol-check",
     "val": {
      "0-0": "@lbl-clip-content|on"
     },
-    "rid": "clip-content"
+    "rid": "clip-content",
+    "not": [
+     "31",
+     "35",
+     "36",
+     "41",
+     "43",
+     "50"
+    ]
    },
    {
     "mol": "mol-num",
@@ -8906,7 +8994,11 @@ export default {
     "mol": "mol-rot",
     "label": "top",
     "lab": "@lbl-rotation",
-    "rid": "rotation"
+    "rid": "rotation",
+    "not": [
+     "35",
+     "40"
+    ]
    }
   ],
   "ids": "설명 · 줄 = 라벨 중립 분자 + 라벨(현빈 261222 넓힘 · 그림 같음 확인) · 분자로 못 바꾼 줄 = 옛 꼴 그대로 · 라벨 = 낱말 변수 @lbl-…(labels.json · 한/영 · 261222) · 줄 = 원자·분자·모듈 임포트 · 없는 것 = 빈칸(스켈레톤 · 261223)\n절 «Position» · 끝=end-slot-align-target@main,end-slot-ial@main,end-slot-fold@main(머리 끝 셋 = 자식/부모 정렬 · IAL · 접기 · 261223)\n분자 mol-lalign@main(정렬 고르개 한 줄) · 줄 위 라벨 «@lbl-alignment» · 끝=end-slot-align-text@main(텍스트 사슬 · 261223)\n분자 mol-xy@main(X·Y 숫자) · 줄 위 라벨 «@lbl-position»\n분자 mol-rot@main(회전 + 돌림 단추 셋) · 줄 위 라벨 «@lbl-rotation»\n줄 이름(rid · 앱 다리 열쇠 · 바뀌지 않음 · 261223) = head · alignment · position · rotation"
@@ -8937,7 +9029,6 @@ export default {
     "only": [
      "32",
      "35",
-     "36",
      "49",
      "51",
      "52",
@@ -9195,7 +9286,13 @@ export default {
    {
     "mol": "mol-font",
     "label": "none",
-    "rid": "font"
+    "rid": "font",
+    "not": [
+     "35",
+     "36",
+     "49",
+     "53"
+    ]
    },
    {
     "mol": "mol-select-size",
@@ -9210,7 +9307,14 @@ export default {
     "mod": "mod-text-style",
     "label": "none",
     "state": [],
-    "rid": "text-style"
+    "rid": "text-style",
+    "not": [
+     "31",
+     "35",
+     "36",
+     "49",
+     "53"
+    ]
    },
    {
     "mol": "mol-pad2",
@@ -9222,13 +9326,28 @@ export default {
     },
     "end": "",
     "shortLab": "@lbl-spacing",
-    "rid": "line-height"
+    "rid": "line-height",
+    "not": [
+     "31",
+     "35",
+     "36",
+     "49",
+     "53"
+    ]
    },
    {
     "mol": "mol-talign",
     "label": "top",
     "lab": "@lbl-text-alignment",
-    "rid": "text-alignment"
+    "rid": "text-alignment",
+    "not": [
+     "35",
+     "36",
+     "49",
+     "51",
+     "52",
+     "53"
+    ]
    },
    {
     "mol": "mol-num",
