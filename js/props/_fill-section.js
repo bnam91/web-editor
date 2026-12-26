@@ -50,10 +50,12 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
  * @param {string} [o.slotsBelow] 블럭 슬롯(.ui-stroke-slot 꼴)
  * @param {string} [o.removeWhy]  − 막힘 까닭(칠을 못 지우는 블럭 · 예: 그라데이션 블럭) · '' 면 산다
  * @param {true|string} [o.varChips] S0-4(195·492 · 8910 fill_v1.16~1.18 «색 줄 바로 아래 VAR 줄») 옵트인 — true = 빈 줄 `${prefix}-color-chips`(부르는 쪽이 wireColorVarChips) · 글자 = 못 받는 블럭 흐림 줄(title = 까닭 · 칩 막힘) · 안 넘기면 옛 바이트
- * @param {string} [o.addTitle]   칠 없음 몸 ＋ title(옛 머리 ＋ addTitle 과 같음 · 그리드 «블럭 배경 칠 더하기»)
+ * @param {string} [o.addTitle]   dstd 몸 ＋ title(옛 머리 ＋ addTitle 과 같음 · 그리드 «블럭 배경 칠 더하기»)
+ * @param {boolean} [o.dstd]     U403 깃발 켬 꼴(부르는 쪽이 넘김) · 안 넘기면 옛 바이트
+ * @param {boolean} [o.canAdd]   dstd 몸 ＋ 낼지(기본 !on)
  * @param {string} [o.dimAllWhy]  ⑥(comparison #43 · 지디) 블럭 칠 키가 없는 블럭 — Fill 절 통째 흐림 + 까닭(같은 꼴 겹 줄 하나 · 칸·눈·− 전부 disabled+aria-disabled+title · id 0 = 배선·저장 키 0) · 안 넘기면 옛 바이트
  */
-export function fillSectionHTML({ prefix, colorHtml, on = true, kind = 'solid', hiddenWhy = '숨기기 — 곧 지원', hidden = false, slotsBelow = '', removeWhy = '', std, varChips, dimAllWhy, addTitle = 'Add fill' }) {
+export function fillSectionHTML({ prefix, colorHtml, on = true, kind = 'solid', hiddenWhy = '숨기기 — 곧 지원', hidden = false, slotsBelow = '', removeWhy = '', std, varChips, dimAllWhy, addTitle = 'Add fill', dstd, canAdd }) {
   if (dimAllWhy) {
     const w = String(dimAllWhy).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
     const dis = ` disabled aria-disabled="true" title="${w}"`;
@@ -72,11 +74,12 @@ export function fillSectionHTML({ prefix, colorHtml, on = true, kind = 'solid', 
   const layer = `<div class="ui-fill-layer" data-fill-index="0"${hid ? ' data-hidden="1"' : ''}>
           <div class="prop-color-row ui-f-row">${field}<button type="button" class="prop-icon-btn ui-fill-btn" id="${prefix}-eye" aria-label="${hid ? 'Show' : 'Hide'}" aria-pressed="${pressed}"${eyeDis}>${hid ? EYE_OFF : EYE}</button><button type="button" class="prop-icon-btn ui-fill-btn" id="${prefix}-remove" aria-label="Remove fill" title="${removeWhy || 'Remove fill'}"${removeWhy ? ' aria-disabled="true"' : ''}>${MINUS_ICON_SVG}</button></div>
         </div>`;
-  /* U403 A4(section-fill@main#head = [checker · fold]) — 칠 없음 ＋ 는 머리 밖 몸 빈 줄로(카탈로그 «빈칸 = 겹 더하기 ＋») · id·배선 ${prefix}-add 그대로 */
-  const empty = `<div class="ui-fill-layer" data-fill-index="0" data-fill-empty=""><div class="prop-color-row ui-f-row"><button type="button" class="prop-chain-btn prop-sec-add ui-fill-add" id="${prefix}-add"${_fillStdMark(std)} aria-label="Add fill" title="${addTitle}">${PLUS}</button></div></div>`;
+  /* U403 A4(section-fill@main#head = [checker · fold]) — dstd:true(부르는 쪽 깃발 · prop-gap 꼴 !!dstdApply?.FAMILY?.<묶음>) 때만 ＋ 를 머리 밖 몸 빈 줄로(카탈로그 «빈칸 = 겹 더하기 ＋») · id·배선 ${prefix}-add 그대로
+   *  canAdd = 몸이 켜져도 칠을 더할 수 있을 때(에셋 그림만·색 없음 = !fillOn) · 기본 = !on · 깃발 끔 = 옛 바이트 */
+  const empty = dstd !== true || !(canAdd ?? !on) ? '' : `<div class="ui-fill-layer" data-fill-index="0" data-fill-empty=""><div class="prop-color-row ui-f-row"><button type="button" class="prop-chain-btn prop-sec-add ui-fill-add" id="${prefix}-add"${_fillStdMark(std)} aria-label="Add fill" title="${addTitle}">${PLUS}</button></div></div>`;
   return `
       <div class="ui-fill" data-part="fill"${on ? '' : ' data-empty="1"'}${_fillStdMark(std)}>
-        ${on ? layer : empty}${slotsBelow}
+        ${on ? layer : ''}${empty}${slotsBelow}
       </div>${on && varChips ? fillVarChipsHTML(prefix, varChips) : ''}`;
 }
 /** VAR 줄(색 줄 바로 아래 · .ui-fill 다음 칸 = 시안 live 자리) — 산 줄 = 옛 `${p}-color-chips` 꼴(_typo-section.js) · 막힌 줄 = aria-disabled + 까닭 title + «VAR» 라벨만 보임(흐림 = 기존 토큰) · 까닭 글 = 손 이스케이프(이 파일은 import 0 — 하네스가 글자로 올림) */
@@ -84,13 +87,15 @@ export const fillVarChipsHTML = (prefix, why) => (why === true
   ? `<div class="cv-chips" id="${prefix}-color-chips" hidden></div>`
   : `<div class="cv-chips" id="${prefix}-color-chips" aria-disabled="true" title="${String(why).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}" style="opacity:var(--ui-disabled-opacity)"><span class="cv-chips-label">VAR</span></div>`);
 
-/** 머리 끝 — U403 A4: 카탈로그 section-fill@main#head 끝 = [end-slot-checker · end-slot-fold] 모든 블럭 같은 꼴(칠 있음·없음 · std 무관)
- *  체커 = checker:{ id, dark, title } 넘긴 블럭만(checkerToneEndSlotHTML · 산 단추) · 안 넘기면 안 냄
- *  접기 = ${prefix}-toggle 펼친 꼴(몸 접기/펴기만 · 칠 켬끔 아님 · 현빈 13540 ①) · 칠 없음 ＋ = 몸 빈 줄(fillSectionHTML on:false · id ${prefix}-add 그대로)
- *  addTitle·offToggle 은 옛 부르는 쪽 호환으로 받기만(머리에 ＋ 없음) */
-export function fillHeadToolsHTML({ prefix, std, checker }) {
-  const ck = checker?.id ? checkerToneEndSlotHTML(checker) : '';   // 일함/안 함(지디) — 체커가 안 일하는 블럭 = 안 냄(막힘 단추 0 · 문서 예외 = 대성)
-  return `${ck}<button type="button" class="prop-chain-btn" id="${prefix}-toggle" data-part="end-slot"${_fillStdMark(std)} aria-expanded="true" aria-label="Collapse fill" title="Collapse">${FOLD_UP}</button>`;
+/** 머리 ＋ — 칠이 없을 때만(시안 ① «빈 Fill(＋만)») · 있을 땐 빈 문자열
+ *  std:true(409 ④ · 지디 (ㄱ) · 현빈 12384② · fill_v1.11 ②) = 머리 끝 접기 토글: 칠 없음 = 옛 ＋ 그대로 + aria-expanded=false(켬 = 더하기) · 칠 있음 = ${prefix}-toggle(접기/펴기만 · 현빈 13540 ①)
+ *  dstd:true(U403 A4 · section-fill@main#head = [end-slot-checker · end-slot-fold]) = 칠 있음·없음 같은 꼴 [체커? · ${prefix}-toggle 펼친 접기] · 체커 = checker:{ id, dark, title } 넘긴 블럭만(산 단추 · 안 넘기면 안 냄 = 지디 일함/안 함) · ＋ = 몸(fillSectionHTML dstd) · 안 넘기면 옛 바이트 */
+export function fillHeadToolsHTML({ prefix, on, std, addTitle = 'Add fill', offToggle, checker, dstd }) {   // S1 덧(K2 · 샤샤 261212): ＋ aria·title 영어 «Add fill» · − «Remove fill»   // addTitle = ＋ title opt-in(341ⓐ 그리드 «블럭 배경 칠 더하기») · 안 주면 바이트 그대로
+  if (dstd === true) return `${checker?.id ? checkerToneEndSlotHTML(checker) : ''}<button type="button" class="prop-chain-btn" id="${prefix}-toggle" data-part="end-slot"${_fillStdMark(std)} aria-expanded="true" aria-label="Collapse fill" title="Collapse">${FOLD_UP}</button>`;
+  /* offToggle(12777 R6 · 현빈 12821 · 에셋만 opt-in) — 칠 없음도 ＋ 대신 접힌 토글 꼴(fill_v1.11 «모든 블럭 ＋ → 접기») · id ${prefix}-add·배선 그대로(누름 = adapter.add = 칠 켬) · 안 주면 바이트 그대로 */
+  if (!on && std === true && offToggle === true) return `<button type="button" class="prop-chain-btn" id="${prefix}-add" data-part="end-slot"${_fillStdMark(std)} aria-expanded="false" aria-label="Expand fill" title="Expand">${FOLD_DN}</button>`;
+  if (on && std === true) return `<button type="button" class="prop-chain-btn" id="${prefix}-toggle" data-part="end-slot"${_fillStdMark(std)} aria-expanded="true" aria-label="Collapse fill" title="Collapse">${FOLD_UP}</button>`;
+  return on ? '' : `<button type="button" class="prop-chain-btn prop-sec-add ui-fill-add" id="${prefix}-add" data-part="end-slot"${_fillStdMark(std)}${std === true ? ' aria-expanded="false"' : ''} aria-label="Add fill" title="${addTitle}">${PLUS}</button>`;
 }
 
 /** 체커 톤 엔드슬롯(8910 fill_v1.15/1.17 · 현빈 13121 «프레임·섹션·에셋 같게») — [체커 | 단추] 줄 끝 켬끔(켬 = 어둡게 · aria-pressed) · 견본 = css .ui-checker-swatch(기존 체커 토큰 · 템플릿 인라인 체커 금지 = card-empty-export 조건①) · 키·배선은 부르는 쪽(checkerTone) */
@@ -101,7 +106,6 @@ export function checkerToneEndSlotHTML({ id, dark, title }) {
 /** 배선 — ＋ = adapter.add · − = adapter.none(숨김 중이면 숨김 먼저 걷음 — 다시 ＋ 했을 때 숨은 채로 안 남게) · 눈 = adapter.hide(켬/끔 · 줄은 제자리에서 바꿈) · 각 이력 한 칸(commit) · 눈 막힘이면 열림·누름 막음 */
 export function wireFillSection({ prefix, adapter }) {
   /* 산 눈 = title 없음 · 이름 = aria-label(숨기기/보이기 · 마크업 + 누를 때 아래) · title 은 막힌 눈의 까닭 전용(지디 261209 규약 · fill-std D1) */
-  wireFillToggle(prefix);   // 접기는 어댑터 없는 부르는 쪽(txt-fill)도 산다
   if (!adapter) return;
   document.getElementById(`${prefix}-add`)?.addEventListener('click', () => { adapter.add(); adapter.commit?.(); });
   const rm = document.getElementById(`${prefix}-remove`);
@@ -119,6 +123,7 @@ export function wireFillSection({ prefix, adapter }) {
     eye.addEventListener('click', (e) => e.preventDefault());
     eye.addEventListener('keydown', (e) => { if (e.key !== 'Tab') e.preventDefault(); });
   }
+  wireFillToggle(prefix);
 }
 /* 409 ④ 표준 머리 토글(${prefix}-toggle) — 현빈 13540 ① 접기/펴기만(몸 hidden) · 칠 빼기·숨김 = 눈 엔드슬롯 몫(옛: 끔 = adapter.hide(true) + 눈 맞춤 → 접으면 칠이 빠짐) · 이력 0(UI 만) · 두 번 불려도 한 번만 걺 */
 const _TOG_WIRED = new WeakSet();   // 표식 속성 0(dump 바이트 그대로)
