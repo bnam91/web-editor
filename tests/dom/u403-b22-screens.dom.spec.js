@@ -4,6 +4,7 @@ const { boot, openBlock } = require('./_u403-S3.js');
 const shotPath = (f) => (process.env.U403_PNG ? require('path').join(process.env.U403_PNG, f) : test.info().outputPath(f));
 const settle = (page) => page.waitForFunction(() => { const h = document.getElementById('panel-right').innerHTML; const s = window.__u3Last === h; window.__u3Last = h; return s; }, null, { polling: 'raf', timeout: 30000 });
 test.use({ viewport: { width: 1440, height: 900 } });
+const wmode = (page) => page.evaluate(() => { const e = document.querySelectorAll('#panel-right #grd-width-mode'); const row = e[0]?.closest('[data-rid]'); const s01 = row && row.querySelector('.slot[data-k$=":0-1"]'); return { n: e.length, rid: row?.dataset.rid || null, k: e[0]?.closest('.slot[data-k]')?.dataset.k || null, vis: !!(e[0] && e[0].getBoundingClientRect().width > 0), s01: s01 ? { empty: 'stdEmpty' in s01.dataset, w: Math.round(s01.getBoundingClientRect().width) } : null }; });
 
 test('ⓔ10 72 여럿 고름 — opacity·corners 고른 블럭 다 바뀜', async ({ page }) => {
   test.setTimeout(90000); const errs = await boot(page);
@@ -36,9 +37,9 @@ test('ⓔ6 29 크기 줄 — 0-0 Width · 0-1 Fixed/Fill', async ({ page }) => {
   console.log(`[b22 29] ${JSON.stringify(r)}`);
   if (r.row) await page.locator('#panel-right [data-u3-pick="dim"]').screenshot({ path: shotPath('b22-29-dim.png') });
   /* 지디 261227 (나): 344(현빈 11612) inline sizing = Width 칸 끝 → #grd-width-mode ∈ 0-0 · 같은 id 한 벌 · 0-1 빈 표준 칸 0(문서에서 뺌) */
-  const m = await page.evaluate(() => { const row = document.querySelector('#panel-right .prop-std [data-rid="dimensions"]'); const e = document.querySelectorAll('#panel-right #grd-width-mode'); const s01 = row && row.querySelector('.slot[data-k$=":0-1"]'); return { n: e.length, k: e[0]?.closest('.slot[data-k]')?.dataset.k || null, s01: s01 ? { empty: 'stdEmpty' in s01.dataset, w: Math.round(s01.getBoundingClientRect().width) } : null }; });
+  const m = await wmode(page);
   console.log(`[b26 29] ${JSON.stringify(m)}`);
-  expect.soft(m.n === 1 && /:0-0$/.test(m.k || ''), `★29 #grd-width-mode ∈ dimensions 0-0 · 한 벌 ${JSON.stringify(m)}`).toBe(true);
+  expect.soft(m.n === 1 && m.vis && /^dimensions(-w)?$/.test(m.rid || '') && /:0-0$/.test(m.k || ''), `★29 #grd-width-mode ∈ dimensions(-w) 0-0 · 한 벌 · 보임 ${JSON.stringify(m)}`).toBe(true);
   expect.soft(!(m.s01 && m.s01.empty && m.s01.w > 0), `★29 0-1 빈 표준 칸 안 남김 ${JSON.stringify(m.s01)}`).toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
@@ -130,3 +131,15 @@ test('32 원 조각 하나 = 크기·밀어내기 칸 없음 · 둘 = 삶', asyn
   expect.soft(two.every((x) => x.has && !x.dis), `★32 조각 둘 = 산 칸 ${JSON.stringify(two)}`).toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* blk28 (나)(대성 261227): 37·55 도 inline 크기 = dimensions-w 줄 0-0 W 칸 + 칸 끝 #grd-width-mode · 한 벌 · 0-1 칸 0 */
+for (const n of ['37', '55']) {
+  test(`${n} width-mode = dimensions-w 0-0`, async ({ page }) => {
+    test.setTimeout(90000); const errs = await boot(page); await openBlock(page, n);
+    const m = await wmode(page);
+    console.log(`[b28 ${n}] ${JSON.stringify(m)}`);
+    expect.soft(m.n === 1 && m.vis && /^dimensions(-w)?$/.test(m.rid || '') && /:0-0$/.test(m.k || ''), `★${n} #grd-width-mode ∈ dimensions(-w) 0-0 · 한 벌 · 보임 ${JSON.stringify(m)}`).toBe(true);
+    expect.soft(!(m.s01 && m.s01.empty && m.s01.w > 0), `★${n} 0-1 빈 표준 칸 안 남김 ${JSON.stringify(m.s01)}`).toBe(true);
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}
