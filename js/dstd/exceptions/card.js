@@ -19,6 +19,7 @@ export default {
   layout: {
     notes: [
       { block: '41,35,43,36,31', rule: '③ Gap → 표준 Layout gap 줄(41 = gap:0-0 crt-gapx-number · gap:0-1 crt-gapy-number · 35·43·36·31 = 0-0 만 · 0-1 흐림 «이 블럭은 간격이 하나예요» · 35 stb-gap-number · 43 cmp-rowgap-num · 36 chb-gap · 31 cvb-gap-number) · 자식 없는 블럭 = layout skip * 라 해당 없음 · Component 후보 = 36 chb-profile-gap-num(프로필 간격 · 자리 그대로 rest)', src: 'layoutGapSlotHTML', keep: '판정 3 (가) 반영 중 · 시험 전' },
+      { block: '31,35,36,43', rule: 'R1-009·148 Padding → 표준 indiv-pad 줄 통째(앱 .ui-lay-slot 덩이째 · 31 cvb-padx-number · 35 stb-padl-number(L·R·사슬) · 36 chb-padding-val · 43 cmp-padx-num) · 36 Bubble padding = 둘째 패딩 줄 자리 없음(R1-155 다-블) rest 그대로 · 41 exclude-padding = crt-fullbleed(섹션 좌우 패딩 있을 때만 · 없으면 흐림)', src: 'layoutPadSlotHTML', keep: 'U403 A5' },
       { block: '*', rule: '⑦ Hug = 글 블럭만 · 이 묶음엔 해당 없음', src: '', keep: '판정 7 (가)' },
       { block: '*', rule: '⑧ 면별 굵기 · ⑨ 밑줄 — 이 묶음엔 해당 칸 없음(Stroke 절 없음 · 글 꾸밈 줄 dim)', src: '', keep: '판정 8·9 (가)' },
     ],
@@ -27,6 +28,7 @@ export default {
     notes: [{ block: '*', rule: '⑤ template 다리 = bridge TPL 블럭마다 sec.template — template-name = blk-tpl-name · folder = blk-tpl-folder · folder-new = blk-tpl-folder-new-wrap(새 폴더 감싸개) · tags-comma = blk-tpl-tags · save = blk-tpl-save', src: 'js/props/_panel-frame.js:241', keep: '판정 5 (가) 반영 중 · 시험 전' }],
   },
   fill: {
+    dimIfMissing: Object.fromEntries(['color-text', 'color-bg'].flatMap((r) => ['0-0', 'end'].map((k) => [`${r}:${k}`, '이 블럭은 이 칸을 받지 않아요']))),
     notes: [{ block: '*', rule: '② Fill = 글자색 블럭 → 표준 Fill 색 줄 다리 — 이 묶음엔 해당 없음(비교표 칸 글자색은 칸 고름 때만)', src: 'prop-comparison.js:223', keep: '현빈 261223 확정(추천대로)' }],
   },
   typography: {
