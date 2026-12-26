@@ -25,14 +25,14 @@ const WH = { 'dimensions:0-0': '{p}-w-num', 'dimensions:0-1': '{p}-h-num', 'dime
 const APP = { corners: '[data-sec="appearance"] .ui-appearance' };
 
 /* 도형 22~27 공통(prop-shape.js · p = shape) */
-const shapeSec = (fill, gap, part) => ({
-  position: ROT, layout: gap ? { ...WH, 'gap:0-0': gap } : WH, appearance: APP,
+const shapeSec = (fill, gap, part, gap1) => ({
+  position: ROT, layout: gap ? { ...WH, 'gap:0-0': gap, ...(gap1 ? { 'gap-1:0-0': gap } : {}) } : WH,   /* U403 blk(지디 261227 판) — 25·27 간격 하나 = gap-1 줄(31·35·36·43 꼴 · 카탈로그 gap not·gap-1 only 25·27 = 대성) · gap:0-0 은 카탈로그 바뀌기 전까지만(그 뒤 gap 줄 없음 = 안 읽힘) */ appearance: APP,
   stroke: { 'stroke-sides': 'shape-stroke-body' },
   effects: { effects: ['{p}-fx-add', '{p}-fx-list'] }, template: TPL,   /* U403 A5 — 효과 줄 = 모듈 첫 줄(+ Add effect…) + 카드 목록 · 목록만 걸면 효과 0 개 판에 빈 줄 */
   ...(fill ? { fill: { 'color:0-0': 'shape-color-hex', 'color:end': 'shape-fill-eye', ...(part ? { 'part-color': part } : {}) } } : {}),
   /* U403 blk(탑-b 261227) — 칠 눈 = 끝 칸(shape-fill-eye · _fill-section.js:75 · 배선 prop-shape.js:600 hide) · 부위 색 줄 = 원마다 색(25 · 원 2+ 때)·별점 두 색·이 별 색(27 · 켬 때) 덩이째(라벨째) */   /* U403 A5 — 칸 열쇠 = 색 칸만(비율 3 / 7|4fr 지킴) · 줄 통째 shape-fill-row 는 덩이째라 비율 잃음 */
 });
-const shapeExc = (fill, gap) => ({
+const shapeExc = (fill, gap, gap1) => ({
   /* 도형 = 패딩·패딩 제외·Clip 없음(앱 padding 절 = layoutPadSlotHTML na 흐린 칸 → drop) · 간격 = 원·별만 열 간격 한 칸(개수 2+ 때 · 줄 간격 0-1 없음) */
   layout: { skip: ['indiv-pad', 'exclude-padding', 'clip-content', ...(gap ? ['gap:0-1'] : ['gap'])], drop: ['.prop-std-rest > .ui-lay-slot[data-slot="pad"]'],   /* padding 절은 layout 묶음(size·padding·layout)에 합쳐져 몸이 rest 로 옮겨진 뒤 drop · 주 절 = layout 또는 size */
     notes: [OMIT('22~27 도형', 'Layout 패딩·패딩 제외·Clip 줄', '도형은 크기를 W·H 로만 정함(prop-shape.js padding 절 = 흐린 na 칸뿐)'), gap ? OMIT('25·27', 'Layout 줄 간격(gap:0-1)', '간격 하나(shape-*-gap-num)뿐') : OMIT('22·23·24·26', 'Layout 간격 줄(gap)', '안에 든 것 없음')] },
@@ -49,7 +49,9 @@ const SHAPE_COMP = {
     exc: { content: { keepOld: ['shape-star-rating-row'] } } },
 };
 const PART = { ellipse: 'shape-ellipse-c0-row', star: ['shape-star-fill-row', 'shape-star-fill-off-row', 'shape-star-one-row', '.prop-row:has(> #shape-star-one-reset)'] };
-const shape = (type, fill = true, gap = '') => { const C = SHAPE_COMP[type]; return { sel: `.shape-block[data-shape-type="${type}"]`, p: 'shape', ...(C ? { compDoc: `section-component-${C.doc}@main` } : {}), sec: { ...shapeSec(fill, gap, PART[type]), ...(C?.sec || {}) }, exc: { ...shapeExc(fill, gap), ...(type === 'rectangle' ? { stroke: { drop: ['{p}-stroke-sides'], note: '판정 8 (가) 반영 중 · 시험 전 — 면별 굵기 덩이(사각형만 그림) = drop' } } : {}), ...(C?.exc || {}) } }; };
+/* 46 Radial 줄(CTGTB4 46 special:Radial · prop-radial.js:186-195) — 항목 수 stepper(−·값·＋) · 마커 · 칸 모양(점 마커 판 = 앱이 안 그림 · 빈 칸) · 전체 자동 배치 */
+const RDL_RADIAL = { 'rdl-count-minus:0-0': ['rdl-count-minus', 'rdl-count-val', 'rdl-count-plus'], 'rdl-marker:0-0': 'rdl-marker', 'rdl-cellshape:0-0': 'rdl-cellshape', 'rdl-reset-all:0-0': 'rdl-reset-all' };
+const shape = (type, fill = true, gap = '', gap1 = false) => { const C = SHAPE_COMP[type]; return { sel: `.shape-block[data-shape-type="${type}"]`, p: 'shape', ...(C ? { compDoc: `section-component-${C.doc}@main` } : {}), sec: { ...shapeSec(fill, gap, PART[type], gap1), ...(C?.sec || {}) }, exc: { ...shapeExc(fill, gap, gap1), ...(type === 'rectangle' ? { stroke: { drop: ['{p}-stroke-sides'], note: '판정 8 (가) 반영 중 · 시험 전 — 면별 굵기 덩이(사각형만 그림) = drop' } } : {}), ...(C?.exc || {}) } }; };
 
 export default {
   p: 'shape',
@@ -58,9 +60,9 @@ export default {
   sec: {},
   byBlock: [
     shape('rectangle'),
-    shape('ellipse', true, 'shape-ellipse-gap-num'),
+    shape('ellipse', true, 'shape-ellipse-gap-num', true),
     shape('polygon'),
-    shape('star', true, 'shape-star-gap-num'),
+    shape('star', true, 'shape-star-gap-num', true),
     shape('line', false),
     shape('arrow', false),
     { sel: '.divider-block', p: 'dvd', compDoc: 'section-component-33@main',
@@ -92,7 +94,8 @@ export default {
         fill: { skip: [...TXT_COL_SKIP, 'cvar'], drop: ['brg-fill-remove'], notes: [NO_TXT_COL('45 다리(prop-bridge.js)'), NO_CVAR('45'), 'U403 blk — 칠 − (brg-fill-remove) drop · 카탈로그 fill color 줄 note «앱 − 걷음 — 채움 없애기 = 눈 끔»(text.js FILL_EXC 꼴)'] } } },
     { sel: '.radial-block', p: 'rdl', compDoc: 'section-component-46@main',
       sec: {
-        kind: { 'rdl-shape:0-0': 'rdl-shape', 'rdl-count-minus:0-0': ['rdl-count-minus', 'rdl-count-val', 'rdl-count-plus'], 'rdl-marker:0-0': 'rdl-marker', 'rdl-cellshape:0-0': 'rdl-cellshape', 'rdl-reset-all:0-0': 'rdl-reset-all' },
+        kind: { 'rdl-shape:0-0': 'rdl-shape', ...RDL_RADIAL },   /* Radial 열쇠도 둠 = 문서 sec-radial state 가 kind 인 동안(지금 카탈로그) 옛 그림 그대로 · state special:Radial 로 바뀌면 이 몫 줄 없음 = 안 읽힘 */
+        'special:Radial': RDL_RADIAL,   /* U403 blk(지디 261227 판 · CTGTB4 46 Type·special:Radial 따로) — 앱에 없는 Radial 절 = applyComp compBody 덧 머리(상태 D)가 짓고 kind 절 칸을 패널 전체에서 찾아 옮김 · 문서 sec-radial state = special:Radial 때부터 */
         content: { 'rdl-item-which:0-0': 'rdl-item-which', 'rdl-item-label:0-0': 'rdl-item-label', 'rdl-item-deg:0-0': 'rdl-item-deg', 'rdl-item-dx:0-0': 'rdl-item-dx', 'rdl-item-dy:0-0': 'rdl-item-dy', 'rdl-item-reset:0-0': 'rdl-item-reset',
           'rdl-item-samples:0-0': 'rdl-item-samples', 'rdl-item-svg:0-0': 'rdl-item-svg', 'rdl-item-svg-apply:0-0': 'rdl-item-svg-apply', 'rdl-item-svg-msg:0-0': 'rdl-item-svg-msg' },
         /* U403 blk — 단추 고르개(mol-seg3·seg2·seg4) = 칸마다 단추 하나(배선 = id 로 · prop-radial.js:357 wireType) · 차례 = _CENTER_OPTS·_LABEL_OPTS(prop-radial.js:39-40) */
