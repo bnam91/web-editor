@@ -51,6 +51,7 @@ export function showIconifyProperties(block, { noAlign = false, headTop = '' } =
   const std = compTabInScope(block);   // ★③ F3-b — COMP_TAB_FAMILY.f3 켜면 범위 안 = 표준 접기(13540 ⑨ · 에셋 꼴) · 끔 = 옛 바이트
   /* QA34 3-7·3-8(8910 표준 절 · f3 깃발 문 · 끔 = 옛 바이트) — 정렬 3 = Layout → Position 흐름 정렬 줄(에셋 13320 꼴 · id icn-align-group·키 dataset.align·배선 그대로) · Padding·Effects = 흐림+까닭 */
   const _alignPos = std && !noAlign && !floating;
+  const _dA = !!window.dstdApply?.FAMILY?.asset;   // U403 asset#20(지디 261227 owner 예외) — asset 묶음 깃발 켬 = 늘 막힌 Effects ＋ 절 안 냄(카탈로그 not 21) · 끔 = 옛 바이트
   /* ★283·210 #37 Fill 눈 살림 — 키 = 표준 data-fill-hidden(숨길 때만 · 새 키 0) · 그리기 = 아이콘 색(currentColor)을 투명으로(_paintIcnColor 한 곳)
    *  모달 아이콘 슬롯 = 모달이 제 색으로 다시 그려(prop-modal slot.style.color) 숨김이 안 먹음 → 흐림 그대로 */
   const eyeWhy = block.closest?.('.modal-block') ? '모달 아이콘은 숨기기를 못 해요 — 곧 지원' : '';
@@ -82,7 +83,7 @@ export function showIconifyProperties(block, { noAlign = false, headTop = '' } =
       ${/* 0/90/180/270 단추 4 걷음(현빈 GO 261124 14:25 · 키 rotation 무변 · 90° 돌리기 = 회전 줄 ↻) · C8 13073 P1 — 자리 줄 + 회전 = 공용 한 번(옛 floatPositionRowHTML 직접 + xy:false 두 번) */ ''}${positionSectionHTML({ prefix: 'icn', flowAlign6: compTabInScope(block), ...(_alignPos ? { flowAlign: { key: block.dataset.align || 'center', id: 'icn-align-group' } } : {}), posEl: block, rot: { p: 'icn', numberId: 'icn-rot-number', value: (rotation > 180 ? rotation - 360 : rotation), flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } })}`, { headTools: positionHeadToolsHTML({ prefix: 'icn', ialId: 'icn-float-toggle', ialOn: floating }) }),   // 표준 Position P3(슬라이드 모드 씀 · 90° 단추 4 걷음 = 현빈 GO 261124 14:25)
       sec('size', layoutSizeRowHTML({ prefix: 'icn', one: { id: 'icn-size-number', label: 'Size', icon: 'px', min: 16, max: 512, value: size } })),   // ★표준 Layout(C2) — 옛 슬라이더 icn-size-slider 걷음 · 숫자 칸 id·범위 무변
       ...(_alignPos ? [sec('padding', layoutPadSlotHTML({ na: '아이콘은 패딩 칸이 없어요 — 크기는 Size 로 정해요' }), { std: true }),   // QA34 3-8 — 8910 Layout Padding = 흐림+까닭(에셋 L5a 꼴)
-        sec('effects', '', { headTools: fxAddOffHTML('icn', '아이콘은 붙일 효과가 없어요') })] : []),   // QA34 3-7 — 8910 Effects 절 = 막힌 ＋ + 까닭(태그 묶음 꼴 · 새 키 0)
+        ...(_dA ? [] : [sec('effects', '', { headTools: fxAddOffHTML('icn', '아이콘은 붙일 효과가 없어요') })])] : []),   // QA34 3-7 — 8910 Effects 절 = 막힌 ＋ + 까닭(태그 묶음 꼴 · 새 키 0)
       sec('appearance', appearanceSectionHTML({ prefix: 'icn', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: std }), { fold: std ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'icn' }) }),   // ★표준 Appearance A4(C2) — Opacity 만(모서리 없음)
       // 플로팅이면 정렬이 뜻이 없다 ⇒ 절째 안 그린다(숨긴 줄만 든 빈 머리 금지)
       sec('layout', floating || noAlign || _alignPos ? '' : `

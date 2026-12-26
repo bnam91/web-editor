@@ -4,7 +4,7 @@ import { wireFloatToggle, wireFloatPosition, isFloat } from '../overlay-float.js
 import { renderPanel, sec, selectionColorsSectionHTML } from './_panel-frame.js';
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222 DS-POSITION-STD-REST-01)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor, swatchHex } from './color-picker.js';
-import { fillSectionHTML, fillKindOfCss, setFillKindName } from './_fill-section.js';   // 표준 Fill(DS-FILL-STD-REST-01) — 고른 태그 배경 = 겹 줄 · 태그 글자 = 부위 줄 그대로
+import { fillSectionHTML, fillKindOfCss, setFillKindName, fillHeadToolsHTML, wireFillToggle } from './_fill-section.js';   // 표준 Fill(DS-FILL-STD-REST-01) — 고른 태그 배경 = 겹 줄 · 태그 글자 = 부위 줄 그대로
 import { panelRenderedPx } from './_panel-rendered.js';
 import {
   LABEL_BUILTIN_PRESETS, LABEL_USER_PREFIX, listLabelUserPresets, addLabelUserPreset, updateLabelUserPreset, removeLabelUserPreset,
@@ -90,7 +90,9 @@ function showLabelGroupProperties(block, selectedItem) {
   const boundName  = selectedItem?.dataset.labelShape && _shapes[selectedItem.dataset.labelShape] ? selectedItem.dataset.labelShape : null;
   const _shapeOpts = (cur) => _shapeNames.map((n) => `<option value="${escHtml(n)}"${n === cur ? ' selected' : ''}>${escHtml(n)}</option>`).join('');
   const userPresets = listLabelUserPresets();
-  const _tg = !!selectedItem && isTanghulu(selectedItem);   // #233 — 고른 태그가 탕후루면 프리셋 select = 탕후루 · 아래 줄 넷
+  const _tg = !!selectedItem && isTanghulu(selectedItem);
+  const _dT = !!window.dstdApply?.FAMILY?.text;   // U403 text#3(지디 261227 owner 예외) — text 묶음 깃발 켬만 Fill 머리 접기 · 끔 = 옛 바이트
+  const _lgFillP = selectedItem && !boundName ? 'lg-item-fill' : 'lg-fill';   // #233 — 고른 태그가 탕후루면 프리셋 select = 탕후루 · 아래 줄 넷
 
   /* ★U2(right-panel-unify) — 절은 틀이 그린다. 옛 「Selected Tag」 한 절을 소유대로 갈랐다(고른 태그 배경·글자 = Fill ·
      모서리 = Appearance · 높이 = Size) — 라벨에 「태그」를 붙여 «전체» 높이와 가른다. id 는 그대로. */
@@ -171,7 +173,7 @@ ${_tg ? `
         : boundName
         ? fillSectionHTML({ prefix: 'lg-fill', colorHtml: colorFieldHTML({ idPrefix: 'lg-fill', hex: itemBgGrad ? '#111111' : itemBg, alpha: itemBgAlpha }) })   /* 모양 변수 = 흐림 칸(아래 _lgDimNA) */
         : `
-      ${fillSectionHTML({ prefix: 'lg-item-fill', kind: fillKindOfCss(itemBgGrad), removeWhy: '태그 배경은 지울 수 없어요 — 투명도 0 으로 숨기세요', colorHtml: colorFieldHTML({ idPrefix: 'lg-item-bg', hex: itemBgGrad ? '#111111' : itemBg, alpha: itemBgAlpha, gradientCss: itemBgGrad }) })}`, { std: true }),
+      ${fillSectionHTML({ prefix: 'lg-item-fill', kind: fillKindOfCss(itemBgGrad), removeWhy: '태그 배경은 지울 수 없어요 — 투명도 0 으로 숨기세요', colorHtml: colorFieldHTML({ idPrefix: 'lg-item-bg', hex: itemBgGrad ? '#111111' : itemBg, alpha: itemBgAlpha, gradientCss: itemBgGrad }) })}`, { std: true, ...(_dT ? { headTools: fillHeadToolsHTML({ prefix: _lgFillP, on: true, std: true, dstd: true }) } : {}) }),   // U403 text#3 — 깃발 켬 = 머리 [접기](A4 dstd · frame 5258b4fa5 꼴 · − 막힘 = 칠 늘 섬 → ＋ 0)
       /* 309 LABELGROUP-TAG-TEXT-COLOR-IN-FILL-01 — 태그 글자 = Fill 밖 Selection Colors(S14 공용 부품 · 칸·id·배선 그대로) */
       sec('selection', (!selectedItem || boundName) ? '' : selectionColorsSectionHTML([
         { label: '태그 글자', html: colorFieldHTML({ idPrefix: 'lg-item-color', hex: itemColor, alpha: itemColorAlpha }) },
@@ -186,7 +188,8 @@ ${_tg ? `
   _lgDimNA(propPanel, '[data-sec="typography"]', LG_NA.typography, ':not(#lg-size-number):not(#lg-font-weight)');   // #124 크기·굵기 = 산 칸
   _lgDimNA(propPanel, '[data-sec="gif"]', LG_NA.gif);
   _lgDimNA(propPanel, '.prop-rot-row', LG_NA.rot);
-  if (selectedItem && boundName) _lgDimNA(propPanel, '[data-sec="fill"]', LG_NA.fillBound);
+  if (selectedItem && boundName) _lgDimNA(propPanel, '[data-sec="fill"]', LG_NA.fillBound, _dT ? ':not(#lg-fill-toggle)' : '');   // U403 text#3 — 접기는 산 단추(흐림 0)
+  if (_dT) wireFillToggle(_lgFillP);
 
   if (window.setRpIdBadge) window.setRpIdBadge(block.id || null);
 
