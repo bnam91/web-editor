@@ -192,6 +192,9 @@ export function renderPanel(block, { header = '', sections = [], panel = '', pag
   const std = compTabInScope(block, page) && sections.some((s) => s && s.key === 'typography');   // ★366 갈래 T — 범위 블럭 + typography 절 = 표준 절 순서(옵트인 · 그 밖 옛 바이트)
   propPanel.innerHTML = buildPanelHTML({ header, sections: tpl ? [...sections, tpl] : sections, panel: std && !/std$/.test(panel) ? (panel ? panel + '+std' : 'std') : panel });
   /* dstd 바탕 고리(P4) — 이름 import 0(순환 0) · apply.js 없거나 FAMILY 끔 = 손 0 = 옛 바이트 */
+  /* U403 A4 ③ — 블럭 없는 패널(75 페이지 · 72 여럿 고름) 표식 = bridge/misc.js sel [data-dstd-panel] · misc 깃발 켬일 때만(끔 = 속성 0 = 옛 바이트) · 묶음 고름은 apply.js
+   * shortcut: 블럭 없음 + 절 있음 = multi(renderPanel(null) 부르는 곳 = prop-page·prop-multisel·prop-annotation 비우기뿐) — 새 null 패널 생기면 부르는 쪽 인자로 */
+  if (propPanel.dataset) { const dp = !globalThis.dstdApply?.FAMILY?.misc || block ? '' : page ? 'page' : sections.length ? 'multi' : ''; if (dp) propPanel.dataset.dstdPanel = dp; else delete propPanel.dataset.dstdPanel; }
   globalThis.dstdApply?.(propPanel, block, sections);
   if (propPanel.querySelector) { _posHeadAlignTarget(propPanel); _appHeadFold(propPanel); _compHeadFolds(propPanel); }
   if (propPanel.querySelector) { if (compTabInScope(block, page)) mountPanelTabs(block, sections); else if (propPanel.hasAttribute('data-rp-view')) propPanel.removeAttribute('data-rp-view'); }   // 유닛 vm 의 가짜 propPanel(innerHTML 만)엔 DOM 이 없다 · 범위 밖 = 409② 전 바이트 그대로
