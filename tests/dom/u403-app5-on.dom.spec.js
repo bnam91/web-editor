@@ -30,6 +30,11 @@ test('A13 liner — 자간·크기 표준 칸 · 늦은 Stroke 표준 · 머리 
   expect.soft(r.size, '★A13 #lnr-fontsize = weight-size:0-1 표준 칸 안').toBe(true);
   expect.soft(r.ls, '★A13 #lnr-letterspacing = line-height:0-1 표준 칸 안').toBe(true);
   expect.soft(r.stroke && r.strokeStd, '★A13 늦은 Stroke 절 표준(data-std-doc)').toBe(true);
+  /* 지디 261227: 다시 그림(섹션 고름 → 13 다시 고름) 뒤에도 크기·자간 표준 칸 — 집 하나(다리 열쇠)는 그릴 때마다 놓아야 */
+  const r2 = await page.evaluate(() => { const t = window.__u3T; window.selectSection?.(t.closest('.section-block')); window.openPanelForBlock(t);
+    const q = (s) => document.querySelector('#panel-right ' + s); return { size: !!q('.prop-std [data-rid="weight-size"] .slot #lnr-fontsize'), ls: !!q('.prop-std [data-rid="line-height"] .slot #lnr-letterspacing'), n: document.querySelectorAll('#panel-right #lnr-fontsize').length }; });
+  console.log(`[app5 13 again] ${JSON.stringify(r2)}`);
+  expect.soft(r2.size && r2.ls && r2.n === 1, `★A13 다시 그림 뒤 크기·자간 표준 칸 · 하나뿐 ${JSON.stringify(r2)}`).toBe(true);
   expect.soft(r.folds.length > 0 && r.folds.every(([, f]) => f), `★A13 Liner/Curve 머리 접기 ${JSON.stringify(r.folds)}`).toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
