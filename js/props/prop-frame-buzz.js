@@ -52,6 +52,11 @@ const _bgGroup = (frame) => {
 
 const SQUEEZE_TEXT = '말풍선이 프레임 높이보다 많아 겹쳐 놓았습니다. 높이를 키우거나 개수를 줄이세요.';
 
+/* U403 F5(지디 261227) — dstd 프레임 묶음 깃발(FAMILY.frame) 켬 = 문서(section-component-39@main) 줄마다 제 감싸개(id = <rid>-row · data-bzf-row = rid)
+   → 다리가 줄째 Card / Motion / Profile 머리 아래로 옮긴다. 깃발 끔 = 감싸개 0 = 옛 바이트. 빈 줄('')은 감싸지 않는다. */
+const _dstdOn = () => !!(typeof window !== 'undefined' && window.dstdApply?.FAMILY?.frame);
+const _wrap = (on, rid, html) => (on && html ? `<div id="${rid}-row" data-bzf-row="${rid}" style="display:contents">${html}</div>` : html);
+
 /* ── 프로필 묶음(1017t1l2 · 현빈 1018t1-l2a/b/c) ──────────────────────
    현빈의 말씀은 「버즈블럭」 단위라 여기서는 ★묶음 전체에 건다 — 낱개마다 다르게 하는 길은
    그 카드를 골랐을 때 뜨는 모달 패널의 Profile 절이다(js/props/prop-modal.js).
@@ -61,7 +66,7 @@ const SQUEEZE_TEXT = '말풍선이 프레임 높이보다 많아 겹쳐 놓았�
 const PROFILE_HINT = '카드를 하나 골라 모달 패널에서 낱개마다 다르게 할 수도 있습니다.';
 /** 묶음의 «첫 낱개» — 지금 값을 보여 줄 한 사람(모델은 낱개마다라 갈라져 있을 수 있다). */
 const _pfHead = (frame) => buzzRows(frame)[0]?.querySelector(':scope > .modal-block') || null;
-function _profileRows(frame) {
+function _profileRows(frame, on = false) {
   const head = _pfHead(frame);
   const kind = head ? modalProfileKind(head) : null;
   const side = head ? modalProfileSide(head) : MODAL_PROFILE_SIDES[0];
@@ -74,36 +79,37 @@ function _profileRows(frame) {
   const gap = head ? modalProfileGap(head) : G.min;
   /* ★t5-01 — 켬/끔이 맨 위. 켜면 사진·이모지 «전에» 체크무늬 원 자리가 카드마다 먼저 보인다(현빈 원문).
      켜짐 = 지금 프로필이 무엇이든 있다(kind) — 끄면 「프로필 제거」와 같은 끝(사진·이모지·켬 표식 모두). */
-  return `<span class="prop-field-label" title="${escHtml(PROFILE_HINT)}">프로필</span>
+  const W = (rid, html) => _wrap(on, rid, html);
+  return `${W('bzf-pf-on', `<span class="prop-field-label" title="${escHtml(PROFILE_HINT)}">프로필</span>
       <div class="prop-row" title="켜면 카드마다 체크무늬 원 자리가 먼저 보입니다 — 이미지·이모지를 넣으면 그 원이 채워집니다">
         ${checkHTML({ id: 'bzf-pf-on', label: '프로필 켜기', checked: kind })}
-      </div>
-      <div class="prop-row">
+      </div>`)}
+      ${W('bzf-pf-img', `<div class="prop-row">
         <button class="prop-action-btn secondary" id="bzf-pf-img" style="flex:1">이미지 선택</button>
         <input type="file" id="bzf-pf-file" accept="image/*" style="display:none">
-      </div>
-      <div class="prop-row">
+      </div>`)}
+      ${W('bzf-pf-emoji', `<div class="prop-row">
         <span class="prop-label">이모지</span>
         <input type="text" class="prop-input" id="bzf-pf-emoji" maxlength="8" style="flex:1;min-width:0"
                value="${escHtml(emoji)}" placeholder="예: 😊" aria-label="프로필 이모지">
-      </div>
-      ${kind ? `${_group('bzf-pf-side', '프로필 자리', [['left', '왼쪽'], ['right', '오른쪽']], side)}
-      <div class="prop-row" title="본문 글자와 따로 움직인다(현빈 l2c 「프로필 크기만 키울 수 있도록」)">
+      </div>`)}
+      ${kind ? `${W('bzf-pf-side', _group('bzf-pf-side', '프로필 자리', [['left', '왼쪽'], ['right', '오른쪽']], side))}
+      ${W('bzf-pfsize-slider', `<div class="prop-row" title="본문 글자와 따로 움직인다(현빈 l2c 「프로필 크기만 키울 수 있도록」)">
         <span class="prop-label">프로필 크기</span>
         <input type="range" class="prop-slider" id="bzf-pfsize-slider" min="${L.min}" max="${L.max}" step="${L.step}" value="${size}">
         <input type="number" class="prop-number" id="bzf-pfsize-number" min="${L.min}" max="${L.max}" value="${size}">
-      </div>
-      <div class="prop-row" title="프로필과 글 사이(현빈 t5-03) — 0 까지 붙일 수 있다">
+      </div>`)}
+      ${W('bzf-pfgap-slider', `<div class="prop-row" title="프로필과 글 사이(현빈 t5-03) — 0 까지 붙일 수 있다">
         <span class="prop-label">프로필 간격</span>
         <input type="range" class="prop-slider" id="bzf-pfgap-slider" min="${G.min}" max="${G.max}" step="${G.step}" value="${gap}">
         <input type="number" class="prop-number" id="bzf-pfgap-number" min="${G.min}" max="${G.max}" value="${gap}">
-      </div>
-      <div class="prop-row" title="켜면 카드 높이를 안 늘린다 — 커지면 배경 위아래로 넘쳐 걸친다(현빈 l2c)">
+      </div>`)}
+      ${W('bzf-pf-overlay', `<div class="prop-row" title="켜면 카드 높이를 안 늘린다 — 커지면 배경 위아래로 넘쳐 걸친다(현빈 l2c)">
         ${checkHTML({ id: 'bzf-pf-overlay', label: '오버레이', checked: overlay })}
-      </div>
-      <div class="prop-row">
+      </div>`)}
+      ${W('bzf-pf-clear', `<div class="prop-row">
         <button class="prop-action-btn danger" id="bzf-pf-clear" style="flex:1">프로필 제거</button>
-      </div>` : ''}`;
+      </div>`)}` : ''}`;
 }
 
 /** #372 — 버즈 Style 고르개 = Component kind 절 맨 앞 한 줄(prop-frame.js sec('kind') · 8910 kindRow) · 옛 자리(Buzz 절 몸통) 0 · id·옵션·배선(wireBuzzSection $('bzf-style'))·저장 키 무변. 버즈 아니면 ''. */
@@ -121,39 +127,41 @@ export function buzzSectionHTML(frame) {
   const layout = getBuzz(frame, 'layout');
   const n = buzzRows(frame).length;
   const squeezed = buzzCrowded(frame);
+  const on = _dstdOn();
+  const W = (rid, html) => _wrap(on, rid, html);
   /* ★U3 — 절 껍데기·제목(Buzz)은 틀이 그린다(prop-frame.js sec('special', …, { title: 'Buzz' })). 여기는 몸통만 — #bzf-section 은 다시 그리기(outerHTML) 자리. */
   /* data-own=special:Buzz — 버즈 묶음의 너비·배경·크기는 «버즈 카드들»의 것이지 프레임의 Size/Fill 이 아니다 */
   return `<div id="bzf-section" data-own="special:Buzz">
-      ${_bgGroup(frame)}
+      ${W('bzf-bg', _bgGroup(frame))}
       <div class="prop-row" id="bzf-n-row" title="${squeezed ? SQUEEZE_TEXT : ''}">   <!-- 겹침 안내 = 개수 줄 title(옛 prop-hint #bzf-squeeze · B10 · 0.9.14 std2) -->
         <span class="prop-label">개수</span>
         <button class="prop-count-btn" id="bzf-n-minus" aria-label="개수 줄이기"${n <= BUZZ_COUNT[0] ? ' disabled' : ''}>−</button>
         <span class="prop-count-val" id="bzf-n-count">${n}</span>
         <button class="prop-count-btn" id="bzf-n-plus" aria-label="개수 늘리기"${n >= BUZZ_COUNT[1] ? ' disabled' : ''}>+</button>
       </div>
-      ${_slider('카드 크기', 'bzf-scale', 'scale', getBuzz(frame, 'scale'), '글자크기 포함 — 카드 전체를 비율로 키우거나 줄입니다(1017t1l1)')}
-      ${_group('bzf-layout', '배치', [['scatter', '흩어짐'], ['stack', '스택']], layout)}
-      <div class="prop-row">
+      ${W('bzf-scale-number', _slider('카드 크기', 'bzf-scale', 'scale', getBuzz(frame, 'scale'), '글자크기 포함 — 카드 전체를 비율로 키우거나 줄입니다(1017t1l1)'))}
+      ${W('bzf-layout', _group('bzf-layout', '배치', [['scatter', '흩어짐'], ['stack', '스택']], layout))}
+      ${W('bzf-reroll', `<div class="prop-row">
         <button class="prop-action-btn" id="bzf-reroll" title="자리를 전부 새로 뿌린다(직접 놓은 자리도 · 문구와 스타일은 그대로)">🎲 다시 뿌리기</button>
-      </div>
-      <div class="prop-row">
+      </div>`)}
+      ${W('bzf-seed', `<div class="prop-row">
         <span class="prop-label">무늬번호</span>
         <input type="number" class="prop-number" id="bzf-seed" style="flex:1;min-width:0"
                value="${getBuzz(frame, 'seed')}" aria-label="무늬번호">
         <button class="prop-icon-btn" id="bzf-redraw"
                 title="같은 번호로 다시 그리기" aria-label="다시 그리기">↻</button>
-      </div>
+      </div>`)}
       ${layout === 'stack'
-        ? _slider('엇갈림', 'bzf-offset', 'offset', getBuzz(frame, 'offset')) + layoutGapSlotHTML({ id: 'bzf-gap-number', label: '간격', value: getBuzz(frame, 'gap'), min: BUZZ_LIMITS.gap.min, max: BUZZ_LIMITS.gap.max })   /* 표준 Layout 간격 슬롯(탑 261125 · 슬라이더 걷음 · id·키·범위 무변) */
-        : _slider('흩어짐', 'bzf-spread', 'spread', getBuzz(frame, 'spread')) + `<div class="prop-row">
+        ? W('bzf-offset-number', _slider('엇갈림', 'bzf-offset', 'offset', getBuzz(frame, 'offset'))) + W('bzf-gap-number', layoutGapSlotHTML({ id: 'bzf-gap-number', label: '간격', value: getBuzz(frame, 'gap'), min: BUZZ_LIMITS.gap.min, max: BUZZ_LIMITS.gap.max }))   /* 표준 Layout 간격 슬롯(탑 261125 · 슬라이더 걷음 · id·키·범위 무변) */
+        : W('bzf-spread-number', _slider('흩어짐', 'bzf-spread', 'spread', getBuzz(frame, 'spread'))) + W('bzf-overlap', `<div class="prop-row">
         ${checkHTML({ id: 'bzf-overlap', label: '겹침', checked: getBuzz(frame, 'overlap') === 1 })}
-      </div>`}
-      ${layoutSlotNumberHTML({ id: 'bzf-width-number', label: '너비', value: getBuzz(frame, 'width'), ...BUZZ_LIMITS.width }).replace('<div class="prop-row ui-lay-slot-num"', '<div class="prop-row ui-lay-slot-num" title="0 = 글 길이에 맞춤"')}   <!-- 표준 Layout 슬롯 숫자(탑 261125 · 모드 드롭다운 0 · 0 = 글에 맞춤 그대로) -->
-      ${_slider('각도', 'bzf-angle', 'angle', getBuzz(frame, 'angle'))}
-      ${_slider('범위', 'bzf-range', 'range', getBuzz(frame, 'range'), '각도에 더하는 무작위 흔들림(±)')}
-      ${_group('bzf-dir', '방향', [['alt', '번갈아'], ['one', '한 방향'], ['rand', '무작위']], getBuzz(frame, 'dir'))}
-      ${_group('bzf-depth', '깊이', [['none', '없음'], ['weak', '약하게'], ['strong', '강하게']], getBuzz(frame, 'depth'))}
-      ${_profileRows(frame)}
+      </div>`)}
+      ${W('bzf-width-number', layoutSlotNumberHTML({ id: 'bzf-width-number', label: '너비', value: getBuzz(frame, 'width'), ...BUZZ_LIMITS.width }).replace('<div class="prop-row ui-lay-slot-num"', '<div class="prop-row ui-lay-slot-num" title="0 = 글 길이에 맞춤"'))}   <!-- 표준 Layout 슬롯 숫자(탑 261125 · 모드 드롭다운 0 · 0 = 글에 맞춤 그대로) -->
+      ${W('bzf-angle-number', _slider('각도', 'bzf-angle', 'angle', getBuzz(frame, 'angle')))}
+      ${W('bzf-range-number', _slider('범위', 'bzf-range', 'range', getBuzz(frame, 'range'), '각도에 더하는 무작위 흔들림(±)'))}
+      ${W('bzf-dir', _group('bzf-dir', '방향', [['alt', '번갈아'], ['one', '한 방향'], ['rand', '무작위']], getBuzz(frame, 'dir')))}
+      ${W('bzf-depth', _group('bzf-depth', '깊이', [['none', '없음'], ['weak', '약하게'], ['strong', '강하게']], getBuzz(frame, 'depth')))}
+      ${_profileRows(frame, on)}
     </div>`;
 }
 
@@ -173,7 +181,7 @@ if (typeof window !== 'undefined') window.refitBuzzOnResize = refitBuzzOnResize;
 
 /** Buzz 절 배선. 패널에 절이 그려진 «뒤»에 부른다. */
 export function wireBuzzSection(frame) {
-  if (!propPanel || !isBuzzFrame(frame) || !propPanel.querySelector('#bzf-section')) return;
+  if (!propPanel || !isBuzzFrame(frame) || !propPanel.querySelector('#bzf-section, #bzf-n-row')) return;   // n-row = 다리가 줄을 #bzf-section 밖으로 옮긴 뒤에도 배선(U403 F5)
   const frameId = frame.id;
   const $ = (id) => propPanel.querySelector('#' + id);
   const F = () => { const f = document.getElementById(frameId); return isBuzzFrame(f) ? f : null; };
@@ -183,6 +191,8 @@ export function wireBuzzSection(frame) {
   const again = (f) => { relayoutBuzzFrame(f); hint(buzzCrowded(f)); window.showFrameHandles?.(f); };
   /* 절만 다시 그린다(배치를 바꾸면 슬라이더 줄이 갈린다) */
   const redraw = (f) => {
+    /* U403 F5 — 깃발 켬 = 줄이 다리 손에 흩어져 있다 → 패널째 다시(다리가 새 줄을 같은 자리로 · 배선 = prop-frame.js 가 wireBuzzSection) */
+    if (_dstdOn()) { window.showFrameProperties?.(f); return; }
     const old = $('bzf-section');
     if (!old) return;
     old.outerHTML = buzzSectionHTML(f);
