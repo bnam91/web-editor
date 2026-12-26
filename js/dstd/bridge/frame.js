@@ -45,7 +45,7 @@ const BN2_ROWS = Array.from({ length: 20 }, (_, i) => `[data-line-row="${i}"]`);
 
 /* Component 절 문서(section-component-NN@main) 다리 — 앱 절(data-sec-state)마다 · 없는 칸(그 판에 안 그려짐) = 흐림 + 까닭(판정 10 (가)) · 한 앱 줄의 짝 칸(지움·숫자 짝 등) = 값 배열로 같은 칸에 */
 const BG_COMP = { 'special:Background': { 'ss-bgopa-num:0-0': 'ss-bgopa-num', 'ss-bg-size:0-0': 'ss-bg-size', 'ss-bg-pos-btn:0-0': 'ss-bg-pos-btn' } };
-/* 비율 사슬 = 문서 kind 절 줄 ss-ratio(mol-hint · 끝 칸 end-slot-chain · 카탈로그 d955b8d) 끝 칸에 노드째 — 사슬 없는 판(📌 판 ng·ngc)은 빈 끝 칸 */
+/* 비율 사슬 = 문서 kind 절 줄 ss-ratio(mol-hint · 끝 칸 end-slot-chain · 카탈로그 d955b8d) 끝 칸에 노드째 — ng·ngc 는 사슬 다리 없음(📌 판 = 앱이 사슬 안 그림 _layout-section.js:92 · 카탈로그 ss-ratio not ng·ngc · U403 blk) */
 const MODE_COMP = { 'ss-layout-mode:0-0': 'ss-layout-mode', 'ss-ratio:end': 'ss-ratio' };
 const FRAME_COMP = { kind: MODE_COMP, ...BG_COMP };
 const BANNER_COMP = { kind: { ...MODE_COMP, 'ss-banner-preset:0-0': 'ss-banner-preset', 'ss-banner-swap-btn:0-0': 'ss-banner-swap-btn' }, 'special:Banner': { 'ss-banner-inner-x-slider:0-0': ['ss-banner-inner-x-slider', 'ss-banner-inner-x-num'] }, ...BG_COMP };
@@ -79,7 +79,7 @@ const NG_COMP = {
   ...BG_COMP,
 };
 const NG_COMPX = { 'special:Grid': { notes: omitsIf(dims(['ss-grid-bbg-off:0-0', 'ss-grid-merge-range:0-0', 'ss-grid-band-rowh:0-0', 'ss-grid-band-colw:0-0'], GRID_WHY)) } };
-const NGC_COMP = { kind: { 'ss-ratio:end': 'ss-ratio', 'ss-gcell-at:0-0': ['ss-gcell-at', 'ss-gcell-span'], 'ss-gcell-merge-right:0-0': ['ss-gcell-merge-right', 'ss-gcell-merge-down', 'ss-gcell-unmerge'] }, ...BG_COMP };
+const NGC_COMP = { kind: { 'ss-gcell-at:0-0': ['ss-gcell-at', 'ss-gcell-span'], 'ss-gcell-merge-right:0-0': ['ss-gcell-merge-right', 'ss-gcell-merge-down', 'ss-gcell-unmerge'] }, ...BG_COMP };
 /* 42 슬라이드 = 슬라이드 패널(칸 줄·사진 줄) + 고른 칸 프레임 패널(칸 줄 + 칸 부품) 한 문서 · 칸 줄·사진 줄 = 항목 덩이째(줄마다 data-idx · 바깥 감싸개 0) · 그림자 두 줄 = hold:'design'(applyComp 건너뜀 · Effects 그대로) */
 const SLD_CELLS = Array.from({ length: 12 }, (_, i) => `.sld-cell-row[data-idx="${i}"]`);
 const SLD_PHOTOS = Array.from({ length: 12 }, (_, i) => `.sld-photo-row[data-idx="${i}"]`);
@@ -89,7 +89,7 @@ const SLD_COMPX = { content: { skip: ['sld-ch'], notes: omitsIf({ ...dims(['sld-
 /* 프레임 패널 한 벌(prop-frame.js renderPanel) — 28 · 39 · 48 */
 const FRAME_SEC = {
   position: { ...ALIGN, 'position:0-0': 'ss-pos-x', 'position:0-1': 'ss-pos-y', ...rot('ss-rotate-deg', 'ss-rotate-90', 'ss-flip-h', 'ss-flip-v') },
-  /* 끝 칸 = 📌 만(그리드 담는 프레임·그 칸 = _fgPinEl · 그때 앱은 사슬을 안 그림) · 비율 사슬 ss-ratio = Component kind(RATIO_KIND · 지디 261227 · ng·ngc·42 칸도 같은 판 — 실측: ng·ngc = 📌 판이라 사슬 0 · 42 칸 = Size 절 0 → 옮길 것 없음) · 패딩 = 줄 통째 */
+  /* 끝 칸 = 📌 만(그리드 담는 프레임·그 칸 = _fgPinEl · 그때 앱은 사슬을 안 그림) · 비율 사슬 ss-ratio = Component kind(RATIO_KIND · 지디 261227 · 42 칸 = Size 절 0 → 옮길 것 없음 · ng·ngc = 📌 판이라 사슬 0(_layout-section.js:92 end 있으면 사슬 안 냄) = 다리 없음) · 패딩 = 줄 통째 */
   layout: { 'dimensions:0-0': 'ss-width-num', 'dimensions:0-1': 'ss-height-num', 'dimensions:end': 'ss-pin-btn', 'indiv-pad': 'ss-padx-num', 'exclude-padding:0-0': 'ss-fullbleed-toggle', 'clip-content:0-0': 'ss-clip-toggle' },
   fill: { 'color:0-0': 'ss-bg-color', 'color:end': 'ss-fill-eye', 'cvar:0-0': 'ss-fill-color-chips' },   /* U403 blk — 끝 칸 = 칠 눈(wireFillSection hide · prop-frame.js:1169) */
   stroke: { 'stroke-sides': 'ss-stroke-body' },
@@ -101,12 +101,12 @@ const FRAME_EXC = (has, gap = true, gapDims = FRAME_GAP_DIMS) => ({
   ...skipBut(has),
   layout: { notes: gap ? omitsIf({ 'gap:0-0': '머리띠 판 그리드는 칸 간격이 없어요', 'gap:0-1': '머리띠 판 그리드는 칸 간격이 없어요' }) : omits(gapDims), note: GAP_NOTE },   /* 새 그리드 칸 수 피커(ss-grid) = Design Layout 그대로(8910 live · 지디 29 판과 같은 꼴) */
   position: { notes: [OM_ALIGN_END] },
-  fill: { drop: ['ss-fill-remove'], notes: [FILL_RM_NOTE, OM_FILL_TB, OM_FILL_OFF, OMIT('cvar:0-0(ng·ngc)', '색 변수 칩(ss-fill-color-chips)은 28·39·48 판(_std28)만 그림 — 그리드·칸엔 할 일 없음')] },
+  fill: { drop: ['ss-fill-remove'], notes: [FILL_RM_NOTE, OM_FILL_TB, OM_FILL_OFF, OMIT('cvar:0-0(x:slideCell)', '색 변수 칩 = _std28(prop-frame.js:522 compTabInScope && 슬라이드 칸 아님) · ng·ngc 도 28 범위(.frame-block:not([data-buzz]):not([data-banner-preset]))라 칩 그림 = 다리 산 칸 · 슬라이드 칸만 안 그림')] },
   stroke: { drop: ['{p}-stroke-sides'], note: SIDES_NOTE },
   template: { note: '판정 5 (가) 반영 중 · 시험 전 — 표준 틀(FRAME_TPL)', notes: [OMIT('tags-comma:0-0', '프레임 «컴포넌트로 저장» 폼에 태그 칸 없음(분류 ss-tpl-cat = 폴더 칸)')] },
 });
 /* 새 그리드 칸(ngc) = 칸 하나는 템플릿이 안 됨(prop-frame.js _CELL_TPL_WHY) → 칸 안 옮김(skip · 옛 몸 그대로) */
-const NGC_TPL = { skip: ['*'], notes: [OMIT('template 다섯 칸(ngc)', '칸 하나는 템플릿이 안 됨(prop-frame.js _CELL_TPL_WHY) — 다리 skip · 옛 몸 그대로')] };
+const NGC_TPL = { skip: ['*'], notes: [OMIT('template 다섯 칸(ngc)', '칸 하나는 템플릿이 안 됨(prop-frame.js:524 _CELL_TPL_WHY · :752 여닫이 막힘 = 폼 안 열림) — 다리 skip · 카탈로그 template 줄 not ngc(U403 blk)')] };
 const FRAME_HAS = ['position', 'layout', 'fill', 'stroke', 'appearance', 'effects', 'template'];
 /* 새 그리드 프레임(28 · data-layout=grid) = 열·행 간격 다리 */
 const FRAME_GRID_SEC = { ...FRAME_SEC, layout: { ...FRAME_SEC.layout, 'gap:0-0': 'ss-grid-colgap', 'gap:0-1': 'ss-grid-rowgap' } };
