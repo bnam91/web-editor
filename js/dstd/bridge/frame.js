@@ -62,9 +62,9 @@ const BUZZ_RIDS = ['bzf-n-minus', 'bzf-layout', 'bzf-spread-number', 'bzf-overla
 /* Buzz 줄 = F5 50100e2a8 줄 감싸개 <rid>-row(display:contents · FAMILY.frame 켬만) 줄째 · 개수 줄 = 옛 id bzf-n-row · 문서 밖 «프로필 제거»(bzf-pf-clear-row)는 이미지 줄에 같이(지디) · 배치·프로필 켬 따라 없는 줄 = 빈 줄(앱이 안 그림) */
 const BUZZ_ROW = { 'bzf-n-minus': 'bzf-n-row', 'bzf-pf-img': ['bzf-pf-img-row', 'bzf-pf-clear-row'] };
 const BUZZ_COMP = { kind: { 'bzf-style:0-0': 'bzf-style', ...MODE_COMP }, 'special:Buzz': Object.fromEntries(BUZZ_RIDS.map((r) => [r, BUZZ_ROW[r] || `${r}-row`])) };
-/* 39 배경 셋 = Design Fill 줄(지디·대성 ⓐ · 카탈로그 52465e2 bg-img 38·39 · bg-opa·bg-size·bg-pos 39 만) · 그림 칸 = 28·39·48 판(_std28)은 Checker 자리표시(ss-bg-img-empty · 그림 넣기 전만) · 옛 판 ss-bg-img-btn
+/* 39 배경 셋 = Design Fill 줄(지디·대성 ⓐ · 카탈로그 52465e2 bg-opa·bg-size·bg-pos 39 만)
  * 셋 떠난 special:Background = 빈 껍데기 → drop(잃는 칸 0 · 깃발 끔 = 옛 바이트) · 크기·위치 = 그림 있을 때만 앱이 그림(없으면 빈 칸) */
-const BUZZ_FILL = { 'bg-img:0-0': ['ss-bg-img-btn', 'ss-bg-img-empty'], 'bg-opa:0-0': 'ss-bgopa-num', 'bg-size:0-0': 'ss-bg-size', 'bg-pos:0-0': 'ss-bg-pos-btn' };
+const BUZZ_FILL = { 'bg-opa:0-0': 'ss-bgopa-num', 'bg-size:0-0': 'ss-bg-size', 'bg-pos:0-0': 'ss-bg-pos-btn' };
 const BUZZ_BG_HUSK = `.prop-section[data-sec-state="special:Background"]:not([data-sec-tab="design"])${HUSK}`;
 const BUZZ_COMPX = { kind: RATIO_KIND(), 'special:Buzz': { body: '#bzf-section' } };   /* 덮개 body = 줄 감싸개가 #bzf-section 바로 아래 — 없으면 topOf 가 덩이째 첫 줄로 가져감(실측) */
 const GRID_WHY = '이 그리드 판엔 이 칸이 없어요';
@@ -240,7 +240,7 @@ export default {
     },
     {
       sel: '.frame-block[data-buzz="1"]', p: 'ss', block: '39', compDoc: 'section-component-39@main',
-      sec: { ...FRAME_SEC, fill: { ...FRAME_SEC.fill, ...BUZZ_FILL }, ...BUZZ_COMP }, exc: { ...FRAME_EXC(FRAME_HAS), fill: { ...FRAME_EXC(FRAME_HAS).fill, drop: [BUZZ_BG_HUSK] }, ...BUZZ_COMPX },
+      sec: { ...FRAME_SEC, fill: { ...FRAME_SEC.fill, ...BUZZ_FILL }, ...BUZZ_COMP }, exc: { ...FRAME_EXC(FRAME_HAS), fill: { ...FRAME_EXC(FRAME_HAS).fill, drop: [BUZZ_BG_HUSK], notes: [...FRAME_EXC(FRAME_HAS).fill.notes, 'bg-img 안 함 — 그림 = Fill 색 고르개 그림 탭 (지디 261227)'] }, ...BUZZ_COMPX },
     },
     {
       sel: '.frame-block[data-banner-preset]', p: 'ss', block: '48', compDoc: 'section-component-48@main',
