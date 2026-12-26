@@ -209,6 +209,7 @@ export function showQuoteProperties(block) {
      stack 에서는 줄을 «disabled + 까닭 title» 로 보인다(옛 prop-hint 문장 자리 · 표준 128 · 흐름 X/Y 6-2 와 같은 꼴). */
   const vOff = layout === 'stack';
   const vDis = vOff ? { disabled: '', 'aria-disabled': 'true' } : {};
+  const _fx = window.dstdApply?.FAMILY?.text ? window.fxSectionParts?.(block, 'qt', { only: ['reflect'] }) : null;
   renderPanel(block, {
     header: blockHeaderHTML({
       icon: _ICON,
@@ -259,6 +260,7 @@ export function showQuoteProperties(block) {
         p: 'qt', stroke, fold: compTabInScope(block),
         colorHtml: colorFieldHTML({ idPrefix: 'qt-stroke-color', hex: _swatchHex(stroke.color, '#000000'), alpha: parseAlphaFromColor(stroke.color) || 100 }),
       }),
+      _fx && sec('effects', _fx.body, { headTools: _fx.headTools, id: _fx.id, fold: 'open' }),
       sec('special', `   <!-- ★366 L(현빈 12601 · 지디·탑) — «꼴(한 줄/스택)» = 인용구에만 있는 칸 → Layout 에서 Component(Marks) 맨 위로 · id·data-qt-layout·저장 키 layout 그대로 · 자리만 -->
       <div class="prop-row">
         <span class="prop-label">꼴</span>
@@ -634,6 +636,7 @@ ${layoutSlotNumberHTML({ id: 'qt-markdy-number', label: '부호 위치', value: 
      ★이 함수 ★위쪽의 ★⚰️ 주석 ★한 자리에 ★모아 뒀다(⛔까닭을 ★두 곳에 ★적지 않는다). */
   wireFloatToggle({ block, buttonId: 'qt-float-toggle', rerender: () => { showQuoteProperties(block); window.showHandlesFor?.(block); } });   // 234 IAL
   wireFloatPosition({ block, xId: 'qt-x-number', yId: 'qt-y-number' });
+  if (_fx) window.wireFxSection?.(block, 'qt', reopen);
 }
 
 window.showQuoteProperties = showQuoteProperties;
