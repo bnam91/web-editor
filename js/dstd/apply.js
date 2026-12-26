@@ -63,6 +63,9 @@ function dim(slot, why, skel = 'stdSkel' in slot.dataset) {
  * 열쇠 "<rid>:<줄>-<칸>" = 칸 하나 · "<rid>" = 줄 통째 · 값 = 앱 id 꼴 "{p}-…" 또는 선택자("." "[" 로 시작 · 패널 안 첫 맞음)
  * v2.1(묶음 8 보고 · 261223): A Layout 묶음(size·layout·padding) = 한 절 · B 노드 찾기 = 패널 전체 · C 선택자 값 · D 감싸개째(숫자·색 칸) · E 줄 통째도 흐림 · F 접는 폼 절(template·export) = 첫 판 옛 몸 그대로 */
 const pick = (br, block) => (br.byBlock || []).find((e) => e.sel && block?.matches?.(e.sel)) || null;
+/* only 규약(카탈로그 a43662b · 지디 261227 판 1) — 문서 줄 only:['16','33'] = 그 블럭에서만 그림 · 블럭 열쇠 = 다리 항목 block('70,71') 또는 compDoc 의 NN · 열쇠 없는 항목 = only 줄 안 그림 */
+const blkOf = (ent) => (ent?.block ? String(ent.block).split(',') : [/section-component-([^@]+)@main/.exec(ent?.compDoc || '')?.[1]].filter(Boolean));
+const onlyOk = (r, bs) => !r.only || r.only.some((b) => bs.includes(b));
 const mergeX = (a = {}, b = {}) => ({ keepOld: [...(a.keepOld || []), ...(b.keepOld || [])], skip: [...(a.skip || []), ...(b.skip || [])], keepRest: [...(a.keepRest || []), ...(b.keepRest || [])], dim: { ...(a.dim || {}), ...(b.dim || {}) }, dimIfMissing: { ...(a.dimIfMissing || {}), ...(b.dimIfMissing || {}) }, mean: { ...(a.mean || {}), ...(b.mean || {}) }, drop: [...(a.drop || []), ...(b.drop || [])] });
 const DOC_OF = { size: 'layout', padding: 'layout' };
 const SKIP_SECS = new Set(['export']);   /* template = 그 블럭 byBlock 에 template 다리 있을 때만(판정 ⑤ · 없으면 옛 몸 그대로) */
@@ -166,7 +169,8 @@ function applyDoc(K, secs, fam, st, block, panel) {
   if (!doc?.rows || !body || X.skip.includes('*') || SKIP_SECS.has(K) || (K === 'template' && !ent?.sec?.template)) return;
   const map = { ...(br.sec?.[K] || {}), ...(ent?.sec?.[K] || {}) }, P = ent?.p ?? br.p ?? '';
   for (const s of secs) { const k = s.dataset.sec; if (k === K) continue; Object.assign(map, br.sec?.[k] || {}, ent?.sec?.[k] || {}); Object.assign(X.dim, ent?.exc?.[k]?.dim || {}); Object.assign(X.dimIfMissing, ent?.exc?.[k]?.dimIfMissing || {}); X.skip.push(...(ent?.exc?.[k]?.skip || []).filter((x) => x !== '*')); }   /* 묶음 갈래(size·padding) 이름으로 적은 다리·덮개도 합침(대표 절이 size 여도) */
-  const { std, merged } = applyRows(doc.rows, secs, main, body, map, X, P, st, panel, K, [].concat(ent?.exc?.[K]?.place || []));
+  const bs = blkOf(ent);
+  const { std, merged } = applyRows(doc.rows.filter((r) => onlyOk(r, bs)), secs, main, body, map, X, P, st, panel, K, [].concat(ent?.exc?.[K]?.place || []));
   /* 합친 절(size·padding → layout 등) = 표준엔 없는 절(8910 · 판정 6) — 빈 머리 껍데기를 패널 몸에 안 남기고 숨은 보관함으로(노드·hidden·data-std-merged 그대로 · 게이트 «빈 머리 절» P4·P15·P16·V7) */
   if (merged.length) main.dataset.stdHas = merged.map((s) => s.dataset.sec).join(' ');   /* 보관함으로 간 절 키 — expandPanelSection(키)가 주 절(묶음)을 찾게(fold-expand-366 E2) */
   for (const s of merged) holdOf(panel).appendChild(s);
@@ -198,8 +202,9 @@ function applyComp(panel, block, fam, st) {
   if (!doc?.rows) return;
   const P = ent.p ?? br.p ?? '', parts = [];
   let cur = null;
+  const bs = blkOf(ent);
   for (const r of doc.rows) {
-    if (r.kind !== 'sec') { if (!r.hold) cur?.rows.push(r); continue; }
+    if (r.kind !== 'sec') { if (!r.hold && onlyOk(r, bs)) cur?.rows.push(r); continue; }
     const state = r.state ?? /sec «([^»]+)»/.exec(r.note || '')?.[1];
     /* 같은 앱 절로 가는 머리 줄 여럿(29·55 Content › … 다섯) = 한 몫 — 따로 돌면 둘째 applyRows 가 첫 .prop-std 를 rest 로 밀어냄 */
     cur = (state && parts.find((p) => p.state === state)) || (parts.push({ state, rows: [] }), parts.at(-1));
