@@ -1,7 +1,7 @@
 // prop-simple-card.js
 // prop-canvas.js에서 분리: 심플 카드 블록 프로퍼티 패널 (showSimpleCardProperties + _escHtml)
 import { propPanel } from '../globals.js';
-import { blockHeaderHTML, discSecOpen, discSecToggle, wireDisclosureSection, disclosureSectionHtml, checkHTML, wireCheck, setFieldOff, setCtlOff, RESET_ICON_SVG } from './_helpers.js';
+import { blockHeaderHTML, discSecOpen, discSecToggle, wireDisclosureSection, disclosureSectionHtml, checkHTML, wireCheck, setFieldOff, setCtlOff, RESET_ICON_SVG, stdFold } from './_helpers.js';
 import { gridPickerHeadHTML, wireGridPicker } from './_grid-picker.js';   // #198 공용 Grid picker 부품
 import { renderPanel, sec, expandSection, scopeChipsHTML, hintHTML, selectionColorsSectionHTML, compTabInScope } from './_panel-frame.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A2)
@@ -149,7 +149,7 @@ function _showCvbCardSel(block, ix) {
   const fit = _cvbSelSame(ms.map(m => m.imgFit || 'cover'));
   const anyImg = ms.some(m => m.imgSrc), allImg = ms.every(m => m.imgSrc);
   const noSlotWhy = 'Only when the label is above, or above and below — use the block colors instead';
-  const _f6 = compTabInScope(block), _fd = _f6 ? { fold: 'open' } : {};   // ⑥ F6-b — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 블럭 전용 칸 = Component) · 끔 = 옛 바이트
+  const _f6 = compTabInScope(block), _fd = _f6 ? { fold: 'open' } : {}, _ud = stdFold(block);   // ⑥ F6-b — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 블럭 전용 칸 = Component) · 끔 = 옛 바이트
   renderPanel(block, {
     header: blockHeaderHTML({
       icon: `          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#888" stroke-width="1.3"><rect x="1" y="1" width="10" height="10" rx="1"/><rect x="4" y="4" width="4" height="4"/></svg>`,
@@ -159,7 +159,7 @@ function _showCvbCardSel(block, ix) {
     }),
     sections: [
       sec('content', `<div id="cvbsel-scope">${scopeChipsHTML([{ scope: 'title', label: 'Title' }, { scope: 'desc', label: 'Description' }], scope)}</div>
-      ${hintHTML('Esc = block · ⇧ = range · ⌘ = one card · Double-click = text')}`, _fd),
+      ${hintHTML('Esc = block · ⇧ = range · ⌘ = one card · Double-click = text')}`, _ud),
       sec('typography', `<div class="cvb-text-area-dim" style="opacity:0.35;" title="글꼴·크기는 블럭을 따라요 — 카드마다 따로 못 바꿔요">
       <div class="prop-row"><span class="prop-label" title="${scope === 'title' ? 'Title size' : 'Description size'}">${scope === 'title' ? 'Title size' : 'Body size'}</span><input type="number" class="prop-number" id="cvbsel-size" aria-label="${scope === 'title' ? 'Title size' : 'Description size'}" value="${parseInt(scope === 'title' ? block.dataset.titleSize : block.dataset.descSize) || (scope === 'title' ? 20 : 14)}" readonly aria-disabled="true" title="글꼴·크기는 블럭을 따라요 — 카드마다 따로 못 바꿔요"></div>
       </div>`, _fd),
@@ -170,7 +170,7 @@ function _showCvbCardSel(block, ix) {
       <button class="prop-btn-full" id="cvbsel-img-add">${allImg ? 'Replace image' : 'Choose image'}</button>
       <div class="prop-row"><span class="prop-label">Fit</span><div class="prop-align-group" id="cvbsel-fit">
         <button class="prop-align-btn${fit === 'cover' ? ' active' : ''}" data-fit="cover">Fill</button><button class="prop-align-btn${fit === 'contain' ? ' active' : ''}" data-fit="contain">Fit</button></div></div>
-      <button class="prop-btn-full" id="cvbsel-img-del"${anyImg ? '' : ' disabled'}>Remove image</button>`, { ..._fd, title: 'Card' }),
+      <button class="prop-btn-full" id="cvbsel-img-del"${anyImg ? '' : ' disabled'}>Remove image</button>`, { ..._ud, title: 'Card' }),
     ],
   });
   const $ = (id) => document.getElementById(id);
@@ -387,7 +387,7 @@ ${disclosureSectionHtml(`cvb-card-text-head-${i}`, `Text <span class="cvb-card-m
      속성마다 제 절로 갈랐다: 카드 수 = Layout 안 접이식(공용 discSec) · 라벨 모드/위치·글 세로 위치·정렬 = Layout · 이미지 모양·모서리 = Appearance ·
      색 = Fill · 글 크기 = Typography. 숨김 모드에서 글 칸이 흐려지는 것은 칸마다(옛 #cvb-text-area-controls 는 Fill 쪽 첫 칸). */
   const _taDim = `${textHide ? 'opacity:0.35;pointer-events:none;' : ''}`;
-  const _f6 = compTabInScope(block), _fd = _f6 ? { fold: 'open' } : {};   // ⑥ F6-b — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 블럭 전용 칸 = Component) · 끔 = 옛 바이트
+  const _f6 = compTabInScope(block), _fd = _f6 ? { fold: 'open' } : {}, _ud = stdFold(block);   // ⑥ F6-b — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 블럭 전용 칸 = Component) · 끔 = 옛 바이트
   const _iconRows = iconMode ? `
       <div class="prop-color-row">
         <span class="prop-label" title="Icon color">Color</span>
@@ -436,7 +436,7 @@ ${disclosureSectionHtml(`cvb-card-text-head-${i}`, `Text <span class="cvb-card-m
         </div>
       </div>   <!-- ★327(지디·탑 261201) — 이미지 모양 = Content 절(카드 목록 아래 · 옛 자리 Appearance 슬롯) · data-img-shape·id 무변 -->
       <div class="cvb-text-area-dim" style="${_taDim}">${layoutSlotNumberHTML({ id: 'cvb-desc-number', label: 'Description size', value: descSize, min: 10, max: 40 }).replace('<span class="prop-label">Description size</span>', '<span class="prop-label" title="Description size">Body size</span>')}</div>   <!-- ★C7 13320·13073 T1 — 둘째 글 크기(설명) = Component · 숫자칸 id·범위·키 descSize 무변 -->
-`, _fd),
+`, _ud),
       /* ★표준 Layout(C2) — W/H = 부품 한 줄(+비율 사슬 기본 끔) · 옛 슬라이더(이미지 비율·아이콘 크기·오버레이 높이/너비·세로 위치·Gap·좌우패딩) 걷음 → 블럭 슬롯·간격·패딩(좌우만) · 숫자 칸 id·범위·저장 키 무변 */
       sec('size', `${layoutSizeRowHTML({ prefix: 'cvb', chain: { on: ratioLockOn(block, false) },
         w: { id: 'cvb-w', min: 100, max: 1200, value: w },
@@ -563,7 +563,7 @@ ${gridPickerHeadHTML({ id: 'cvb-grid', cols: gridCols, rows: gridRows, max: 4, o
       <span class="prop-label" title="Label fill for all cards">Fill (all cards)</span>
       ${fillSectionHTML({ prefix: 'cvb-textbg-fill', std: _f6, hiddenWhy: '', hidden: fillHiddenOf(block), on: !isTextBgTransparent, colorHtml: `<div class="prop-color-field"><div class="prop-color-swatch" style="background:${textBg}"><input type="color" id="cvb-textbg-pick" value="${textBg}"></div><input type="text" class="prop-color-hex" id="cvb-textbg-hex" value="${_hexBox(textBg)}" maxlength="11" aria-label="Color"></div>` })}   <!-- 표준 Fill F5-2c — 글 영역 배경(일괄) = 표준 줄 · 옛 «투명» 단추 = −/＋(같은 몸 setTextBgNone · 밝은 글자 자동 어둡게 그대로) · 이름표 «(일괄)» 지킴(카드별 색과 범위 가름) -->
       </div>` + (iconMode && !_f6 ? _iconRows : ''), { headTools: fillHeadToolsHTML({ prefix: 'cvb-textbg-fill', std: _f6, on: !isTextBgTransparent }) }),   // 표준 Fill F5-2c — 글 영역 배경 없음이면 머리 ＋
-      sec('special', _iconRows && _f6 ? _iconRows : '', { ..._fd, title: 'Icon' }),   // F6-b — 아이콘 색·배경 = Component «Icon»(깃발 켬)
+      sec('special', _iconRows && _f6 ? _iconRows : '', { ..._ud, title: 'Icon' }),   // F6-b — 아이콘 색·배경 = Component «Icon»(깃발 켬)
       /* C7 13320(현빈 · 지디 · 탑) — «라벨 배경»·«상단 라벨 배경» = 카드 블럭에만 있는 손짠 칸 → Component(special 「Label」 · 마크업·id cvb-text-bg-*·배선 무변 · 자리만) · Fill = 공용 칠 줄(글 영역 배경)만 */
       sec('special', `
       <div class="prop-color-row">
@@ -585,12 +585,12 @@ ${gridPickerHeadHTML({ id: 'cvb-grid', cols: gridCols, rows: gridRows, max: 4, o
         </div>
         <button class="prop-align-btn prop-align-btn--aux" id="cvb-text-bg-top-clear" title="${isBoth ? 'Clear' : TOP_BG_WHY}" aria-label="Clear top label fill"${_topDis}${isBoth ? '' : ' style="opacity:var(--ui-disabled-opacity)"'}>✕</button>
       </div>
-`, { ..._fd, title: 'Label' }),
+`, { ..._ud, title: 'Label' }),
       /* 공용 S14(RPQA-G1-BUBBLE-01) — 제목/설명 색 = 글 부위 색 둘 → Fill 밖 «Selection Colors»(칸 꼴·id·배선 그대로 · 숨김 모드 흐림 = 옛 글 영역 묶음과 같은 _taDim) */
       sec(_f6 ? 'special' : 'selection', selectionColorsSectionHTML([
         { label: 'Title color', html: window.colorFieldHTML({ idPrefix: 'cvb-title-color', label: 'Title color', hex: titleColor, alpha: false, ids: { color: 'cvb-title-color-pick', hex: 'cvb-title-color-hex' }, gradientCss: /^#[0-9a-f]{6}$/i.test(titleColor) ? '' : titleColor }).replace('<div class="prop-color-field"', '<div class="prop-color-field" id="cvb-title-color-field"') },
         { label: 'Body color', html: (_descOn ? window.colorFieldHTML({ idPrefix: 'cvb-desc-color', label: 'Description color', hex: descColor, alpha: false, ids: { color: 'cvb-desc-color-pick', hex: 'cvb-desc-color-hex' }, gradientCss: /^#[0-9a-f]{6}$/i.test(descColor) ? '' : descColor }) : window.colorFieldHTML({ idPrefix: 'cvb-desc-color', label: 'Description color', hex: descColor, alpha: false, ids: { color: 'cvb-desc-color-pick', hex: 'cvb-desc-color-hex' }, gradientCss: /^#[0-9a-f]{6}$/i.test(descColor) ? '' : descColor }).replace(/<(input|button)\b/g, '<$1 aria-disabled="true"').replace('class="prop-color-field"', `class="prop-color-field" aria-disabled="true" title="${DESC_WHY}" style="opacity:var(--ui-disabled-opacity)"`)).replace('<div class="prop-color-field"', '<div class="prop-color-field" id="cvb-desc-color-field"'), ...(_descOn ? {} : { title: DESC_WHY }) },
-      ], { wrapStyle: _taDim, own: _f6 ? 'special:Card' : 'selection' }), _f6 ? { ..._fd, title: 'Card' } : {}),   // F6-b — 제목/설명 색 = 카드 부위 색 → 깃발 켬 = Component «Card»(13590 · id·배선 무변)
+      ], { wrapStyle: _taDim, own: _f6 ? 'special:Card' : 'selection' }), _f6 ? { ..._ud, title: 'Card' } : {}),   // F6-b — 제목/설명 색 = 카드 부위 색 → 깃발 켬 = Component «Card»(13590 · id·배선 무변)
     ],
   });
   window.wireFloatToggle?.({ block, buttonId: 'cvb-float-toggle', rerender: () => { showSimpleCardProperties(block); window.showHandlesFor?.(block); } });   // 0.9.13 234 IAL(카드 모드 canvas)

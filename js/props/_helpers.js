@@ -1,3 +1,4 @@
+import { FAMILY, FAMILY_SEL } from '../dstd/apply.js';
 // 우측 프로퍼티 패널 공통 helper.
 // 2026-05-21 신규. RIGHT_PANEL_PROPS.md §4-4 변경 이력 hook 표준 일괄 적용.
 
@@ -971,3 +972,6 @@ export function wireAnimGifBtn(btn, block) {
     Promise.resolve(window.__admin.refresh()).then(gate).catch(() => {});
   }
 }
+
+/* U403 표준 절 머리 접기 게이트(통합 임자 · 공용 기계 갈음) — dstd 묶음 깃발(FAMILY) 켠 블럭만 { fold:'open' } · compTabInScope 는 COMP_TAB_SCOPE(깃발과 무관)도 참이라 끔 패널에 접기가 샘 */
+export const stdFold = (block) => (Object.keys(FAMILY).some((f) => FAMILY[f] && FAMILY_SEL[f].some((q) => block?.matches?.(q))) ? { fold: 'open' } : {});
