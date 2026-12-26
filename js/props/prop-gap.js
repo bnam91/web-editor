@@ -28,7 +28,7 @@ export function showGapProperties(gb) {
       </div>`),
       sec('padding', compTabInScope(gb) ? layoutPadSlotHTML({ na: '간격은 패딩 칸이 없어요 — 높이로 정해요' }) : '', { std: true }),   // QA34 4-8 — 8910 Padding = 흐림+까닭(에셋 L5a 꼴)
       sec('appearance', appearanceSectionHTML({ prefix: 'gap', op: { value: window.readBlockOpacity?.(gb) ?? 100 }, std366: std366InScope(gb) }), { fold: std366InScope(gb) ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'gap' }) }),
-      ...(c34 ? [sec('special', layoutSlotNumberHTML({ id: 'gap-number', label: 'Height', value: currentH, min: GAP_MIN, max: GAP_MAX }), { title: 'Gap' })] : [])],   // A4 Opacity 만(모서리 없음)
+      ...(c34 ? [sec('special', layoutSlotNumberHTML({ id: 'gap-number', label: 'Height', value: currentH, min: GAP_MIN, max: GAP_MAX }), { title: 'Gap', fold: 'open' })] : [])],   // U403 F6 — Component 머리 끝 접기(section-component-34 end-slot-fold · c34 = 깃발 켬만)   // A4 Opacity 만(모서리 없음)
   });
 
   if (window.setRpIdBadge) window.setRpIdBadge(gb.id || null);

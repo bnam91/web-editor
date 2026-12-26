@@ -131,7 +131,7 @@ export function showLaurelProperties(block) {
       sec('position', positionSectionHTML({ prefix: 'lrl', flowAlign6: compTabInScope(block), posEl: block }), { headTools: positionHeadToolsHTML({ ialId: 'lrl-float-toggle', ialOn: isFloat(block) }) }),   // 234 IAL — 흐름 = X/Y disabled · 떠 있음 = 정렬·X/Y
       sec('content', `
       <div id="lrl-cells-container">${cellsHtml}</div>
-`),
+`, _fd),   // U403 F6 — Component 머리 끝 접기(section-component-44 end-slot-fold)
       /* ★표준 Layout(C2) — 옛 슬라이더 lrl-all-height 걷음 · 숫자 칸 id·범위 무변(잎 크기 · 모든 칸 일괄) */
       /*   이름표 = «일괄 크기·일괄 간격»(현빈 ⓑ 261117 RP-LAUREL-SCOPE-LABEL-TRUNCATED-01 · 56px 안 잘림) · 전문 = 줄 title */
       sec('size', `<div data-scope="all" title="잎 크기 · 모든 칸(일괄)">${layoutSlotNumberHTML({ id: 'lrl-all-height-num', label: 'All sizes', min: 20, max: 600, value: parseInt(cells[0]?.height) > 0 ? parseInt(cells[0].height) : 140 })}</div>`),
