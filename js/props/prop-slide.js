@@ -32,9 +32,9 @@ function _cellRowsHTML(block, st, selCell) {
         <span class="prop-label">칸 ${i + 1}</span>
         <input type="number" class="prop-number sld-cw" min="20" max="100" step="1" value="${c.dataset.w ?? st.layout.cardW}" aria-label="칸 ${i + 1} ${slideAxis(st.fx) === 'y' ? '높이' : '폭'} %" title="이 칸 ${slideAxis(st.fx) === 'y' ? '높이' : '폭'}(%, 20~100)">${slideAxis(st.fx) === 'y' ? '' : `
         <input type="number" class="prop-number sld-ch" min="20" max="100" step="1" value="${c.dataset.h ?? 100}" aria-label="칸 ${i + 1} 높이 %" title="이 칸 높이(%, 20~100)">`}
-        <button class="prop-btn sld-cell-up" title="${i === 0 ? '맨 앞 칸이라 더 앞으로 못 간다' : '앞으로'}"${i === 0 ? ' disabled' : ''}>${TRI_UP_ICON_SVG}</button>
+        ${window.dstdApply?.FAMILY?.frame ? '<span style="display:flex;gap:4px;margin-left:auto">' : ''}<button class="prop-btn sld-cell-up" title="${i === 0 ? '맨 앞 칸이라 더 앞으로 못 간다' : '앞으로'}"${i === 0 ? ' disabled' : ''}>${TRI_UP_ICON_SVG}</button>
         <button class="prop-btn sld-cell-down" title="${i === n - 1 ? '맨 뒤 칸이라 더 뒤로 못 간다' : '뒤로'}"${i === n - 1 ? ' disabled' : ''}>${TRI_DOWN_ICON_SVG}</button>
-        <button type="button" class="prop-icon-btn sld-cell-del" title="${n <= 1 ? '칸이 하나뿐이라 못 뺀다' : '삭제'}" aria-label="삭제"${n <= 1 ? ' disabled' : ''}>−</button>
+        <button type="button" class="prop-icon-btn sld-cell-del" title="${n <= 1 ? '칸이 하나뿐이라 못 뺀다' : '삭제'}" aria-label="삭제"${n <= 1 ? ' disabled' : ''}>−</button>${window.dstdApply?.FAMILY?.frame ? '</span>' : ''}
       </div>`).join('');
   const k = selCell ? cells.indexOf(selCell) : -1;
   return `${rows}
