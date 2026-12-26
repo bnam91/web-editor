@@ -62,7 +62,7 @@ for (const n of ['01', '29', '31', '37', '55']) test(`⑥ ${n} 레이아웃 rest
   console.log(`[b25 ${n}lay] ${JSON.stringify(out)}`);
   await page.locator('#panel-right').screenshot({ path: shotPath(`b25-${n}-layout.png`) });
   /* 29·37·55 grid-picker 줄 열쇠(blk30) 받는 자: 레이아웃 절 rest 에 보이는 덩이 0(숨은 것 = 셈 밖 · 37 grd-valign-group display none 은 따로) */
-  if (out.found) expect.soft(out.rest.filter((c) => c.box && c.box.w > 0 && c.box.h > 0).length, `★${n} 레이아웃 rest 보이는 덩이 0 ${JSON.stringify(out.rest)}`).toBe(0);
+  expect(out.found, `★${n} 레이아웃 절 있음`).not.toBe(false); expect.soft(out.rest.filter((c) => c.box && c.box.w > 0 && c.box.h > 0).length, `★${n} 레이아웃 rest 보이는 덩이 0 ${JSON.stringify(out.rest)}`).toBe(0);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
