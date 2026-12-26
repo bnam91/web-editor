@@ -23,7 +23,7 @@ import { showGridGutters, hideGridGutters } from '../overlay-handles.js';
 import { buildTypographySectionHtml, buildFillSectionHtml } from './_typo-section.js';
 import { fillSectionHTML, fillHeadToolsHTML, fillHiddenOf, setFillHiddenKey, wireFillSection } from './_fill-section.js';   // 표준 Fill F5-2 — 블럭 배경 색 줄
 /* ★right-panel-unify U1 — 패널 껍데기는 틀(renderPanel·sec)이 그린다 · 스코프칩(⑥)도 틀 부품. */
-import { renderPanel, sec, expandSection } from './_panel-frame.js';
+import { renderPanel, sec, expandSection, compTabInScope } from './_panel-frame.js';
 import { positionHeadToolsHTML, positionSectionHTML } from './_position-section.js';   // 표준 Position 머리 엔드슬롯(그리드 «흐름 안에 있음» 줄 걷음 · 현빈 19:22)
 import { wireFontPicker } from './_font-picker.js';
 /* ★⑵ — 새 글자 줄의 글꼴을 «모달 ㉠ 과 같은 출처»에서 받는다(아래 grdNewLineFontFamily). */
@@ -4296,6 +4296,8 @@ export function showGridProperties(block, addrArg) {
   const _cA = _grdAllCellsParts(block, _target, _tAt), _cK = _grdCellParts(_anyHit, block);   // ★② U4 D3 — 칸 꾸미기 = Fill·Padding·Appearance·Layout 조각
   const _typo = _grdTypoParts(_hit, block);
   const _fx = _grdFxParts(_anyHit || _nestD1, block);
+  const _fxOff = _fx ? '' : (window.fxAddOffHTML?.('grd', '붙일 효과가 없다 — 블럭 배경을 켜면 배경 그림자 · 원 그림 줄을 고르면 원 효과') || '');
+  const _fd = compTabInScope(block) ? { fold: 'open' } : {};   // U403 F4 — 29·37·55 문서 머리(stroke·effects·Component 절) = [end-slot-fold] · 범위 밖 = 옛 바이트(prop-graph·prop-table _f6 꼴)
 
   renderPanel(block, {
     panel: 'grid',   // ★② U7 D8 — _section-spec SECTION_ORDER_EXCEPT.grid(Dimensions → Padding → 피커 → Gap · layout_v1.31 L4 · 탑 S0)
@@ -4322,7 +4324,7 @@ ${_grdTargetHtml(_target, _tOpts)}`,
           ${alignBtn('object-h', 'center', { label: 'Align center', title: 'Align center', active: halign === 'center', attrs: { 'data-ha': 'center' } })}
           ${alignBtn('object-h', 'right', { label: 'Align right', title: 'Align right', active: halign === 'right', attrs: { 'data-ha': 'right' } })}
         </div>
-      </div>`),
+      </div>`, _fd),
       sec('position', _pad3.position, { headTools: _pad3.positionHead }),
       /* ★344(현빈 11612 · 지디 261205) — Layout 맨 위 = 그리드 피커(size 파트 첫 줄 · 그 아래 Width 한 줄) · 343 머리 = [Grid picker · 열 N, 행 M · 접기 토글] · 몸에 열/행 다시 안 나옴(옛 #grd-grid-picker-label 걷음) */
       sec('size', _pad3.size),
@@ -4350,15 +4352,15 @@ ${/* 342(현빈 12478 · 11612 · 12108 «패널 안 힌트 0») — 「줄이�
       sec('typography', _grdScopeWrap('line', _typo.typo)),
       sec('fill', `${_grdScopeWrap('line', _typo.fill)}${_blk ? _grdBlockBgSectionHtml(block) : ''}${_cA.fill}${_cK.fill}`, !_blk ? {} : { headTools: fillHeadToolsHTML({ prefix: 'grd-bbg-fill', on: gridBlockBg(block).on, addTitle: 'Add block fill' }) }),   // A5 — 블럭 배경 켬/끔 = 머리 ＋/−
       sec('stroke', `${_grdStrokePresetHtml(_cellBorder, block)}${_borderSectionHtml(_cellBorder)}
-`, { headTools: strokeHeadToolsHTML({ prefix: 'grd-stroke', on: _cellBorder.width > 0 }) }),   // 머리 ＋/− = «모든 칸 테두리» 켬/끔(지디 261123)
+`, { ..._fd, headTools: strokeHeadToolsHTML({ prefix: 'grd-stroke', on: _cellBorder.width > 0 }) }),   // U403 F4 — ＋ 그대로(그리드 칸 테 몸에 굵기 칸 없음 = ＋/− 가 켬/끔 유일한 길) + 접기   // 머리 ＋/− = «모든 칸 테두리» 켬/끔(지디 261123)
       /* ★U0b — 추가 목록은 머리(headTools)로 · 걸린 카드는 몸으로 · 절 id = #<P>-fx-section(배선·spec 이 그 id 를 본다). 몸이 비어도 머리가 있으면 절이 선다. */
-      _fx ? sec('effects', _grdScopeWrap(_fx.scope, _fx.body), { headTools: _fx.headTools, id: _fx.id }) : sec('effects', '', { headTools: window.fxAddOffHTML?.('grd', '붙일 효과가 없다 — 블럭 배경을 켜면 배경 그림자 · 원 그림 줄을 고르면 원 효과') || '', id: 'grd-fx-section' }),   // 224 — 빈 절도 머리(비활성 «효과 추가…»)로 선다
+      _fx ? sec('effects', _grdScopeWrap(_fx.scope, _fx.body), { ..._fd, headTools: _fx.headTools, id: _fx.id }) : sec('effects', _fd.fold ? `<div class="prop-row">${_fxOff}</div>` : '', { ..._fd, headTools: _fd.fold ? '' : _fxOff, id: 'grd-fx-section' }),   // U403 F4 — 문서 머리 = 접기만 · 막힌 ＋ 는 몸 첫 칸(mod-effects effects:0-0 ＋ 자리 · CTGTB4 37 grd-fx-add-btn 절 안 그대로)   // 224 — 빈 절도 머리(비활성 «효과 추가…»)로 선다
       /* ★U12(지디 판정 · 13590 블럭 전용 = Component · ⑦ Grid 절과 같게) — 그리드 전용 칸(열 비율 · 행 높이 · 블럭 외곽선 · 칸 사이 줄 · 자식 더하기) = Component «Grid» · 자리만 이사(id·data-scope·배선·마크업 무변) */
       sec('special', `${/* CTGTB4 29#20 · 29#35 (8910 component_v2.6-target) — 비율·블럭 넣기 = Component Grid · 깃발 켬 = 비율 flex-wrap 만 */ _ratioRowHtml(cols, _c29)}${/* CTGTB4 29#21 Grid — 깃발 켬이면 Flatten = 비율 뒤 */ _c29 ? _flattenRowHtml(rows, cols) : ''}
       ${_rowHeightHtml(rows, block)}
     ${_grdOutlineSectionHtml(block)}
     ${_grdRuleSectionHtml(block)}
-    ${_blk ? _grdKidsAddSectionHtml() : ''}`, { title: 'Grid', id: 'grd-grid-section' }),
+    ${_blk ? _grdKidsAddSectionHtml() : ''}`, { ..._fd, title: 'Grid', id: 'grd-grid-section' }),
       /* 0.9.13 MOTION 3단계 ③ 신호등 — 블럭만 고른 상태(줄 주소 없음)에만 GIF 단추 · 틀의 Export 절(텍스트 패널 txt-anim-section 과 같은 자리) · 줄 편집 중엔 절째 없음 */
       sec('gif', _curAddr && _target !== 'block' ? '' : animGifBtnHTML(), { id: 'grd-anim-section', ...(_curAddr && _target !== 'block' ? {} : { fold: 'closed' }) }),   // 현빈 12765 Q2 — Export → 표준 GIF 절(첫 접힘 · 줄 편집 중 = 빈 절 그대로)
     ],

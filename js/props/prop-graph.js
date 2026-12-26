@@ -523,7 +523,7 @@ ${_rd ? '' : `      <div class="prop-row">
             ${(chartType === 'bar-v' || chartType === 'bar-h') ? itemColorFieldHTML(item, i) : (_isPie ? itemColorFieldHTML(item, i, { solidOnly: true }) : '')}
           </div>${_segOn ? segListHTML(item, i) : ''}`).join('')}
       </div>
-      <button class="prop-btn-full" id="grb-add-item" data-own="content">+ 항목 추가</button>${_bar.typography || ''}`),   // C7 13320 — 둘째 글 크기(grb-pct · 공용 크기 칸 · id·키 무변) = Content 끝   /* data-own: 항목 «추가» 단추 — 바로 앞 형제(항목 목록)에 항목 색 칸이 들어 있어 게이트의 색짝 어림이 Fill 로 끈다(_panel-sections readPanel prev.querySelector) */
+      <button class="prop-btn-full" id="grb-add-item" data-own="content">+ 항목 추가</button>${_bar.typography || ''}`, _fd),   // U403 F4 — 32 문서 Component 머리 = [end-slot-fold]   // C7 13320 — 둘째 글 크기(grb-pct · 공용 크기 칸 · id·키 무변) = Content 끝   /* data-own: 항목 «추가» 단추 — 바로 앞 형제(항목 목록)에 항목 색 칸이 들어 있어 게이트의 색짝 어림이 Fill 로 끈다(_panel-sections readPanel prev.querySelector) */
       /* ★표준 Layout L2 — 옛 grb-h-slider 걷음 · H 만 = 한 칸(one · 아이콘 ↕) */
       sec('size', `${layoutSizeRowHTML({ prefix: 'grb', w: { id: 'grb-w-number', min: 80, max: 860, value: Math.round(block.offsetWidth) }, h: { id: 'grb-h-number', min: 80, max: 2000, value: chartH } })}
 ${_bar.size || ''}`),
@@ -538,7 +538,7 @@ ${_bar.size || ''}`),
       sec(_f6 ? 'special' : 'selection', selectionColorsSectionHTML([
         ...(_rd ? [] : [{ label: '값 색상', title: '값 라벨(숫자)만 별도 색상', html: colorFieldHTML({ idPrefix: 'grb-vlabel', hex: _vlabelShown, alpha: parseAlphaFromColor(_vlabelShown) }) }]),
         { label: '카테고리 색상', title: '카테고리 라벨(7차 입고 등)만 별도 색상', html: colorFieldHTML({ idPrefix: 'grb-xlabel', hex: _xlabelShown, alpha: parseAlphaFromColor(_xlabelShown) }) },
-      ], { own: _f6 ? 'special:Graph' : 'selection' }).replace('<span class="prop-label">카테고리 색상', '<span class="prop-label prop-label--auto">카테고리 색상'), _f6 ? { title: 'Graph' } : {}),   // F6-c — 글 부위 색 = 블럭 전용 칸 → 깃발 켬 = Component «Graph»(13590 · id·배선 무변)
+      ], { own: _f6 ? 'special:Graph' : 'selection' }).replace('<span class="prop-label">카테고리 색상', '<span class="prop-label prop-label--auto">카테고리 색상'), _f6 ? { title: 'Graph', fold: 'open' } : {}),   // F6-c — 글 부위 색 = 블럭 전용 칸 → 깃발 켬 = Component «Graph»(13590 · id·배선 무변)
       /* 미카사 18판 220 — 라벨 색상 = 표준 칠 줄(눈·−) · 눈 = 숨김 키 data-fill-hidden(157 · 숨길 때만) · 아래 부위 색 줄 그대로 */
       sec('fill', `
       <span class="prop-field-label" title="값 라벨(숫자) + 카테고리 라벨 둘 다 일괄 적용. 아래 항목별로 따로 설정 가능">라벨 색상</span>
@@ -573,7 +573,7 @@ ${_bar.fill || ''}
         : (_rd ? (window.graphRadialStrokeHTML?.(block) || '') : ''), _fd),   // ★0.9.14 168 방사형 연결선 = 표준 Stroke(몸·배선 = js/graph-radial.js · 새 키 radialLine* 비면 CSS 겉)
       sec('effects', _isPie ? effectRowHTML({ id: 'grb-fx-shadow', label: 'Drop shadow', body: pieShadowSectionHTML(block.dataset) }) : '', { ..._fd, headTools: _isPie ? '' : fxAddOffHTML('grb', '이 그래프 유형에 붙일 효과가 없다 — 그림자는 원(파이) 그래프만') }),   // 224 — 빈 절도 머리(비활성 «효과 추가…»)로 선다
       /* rpqa g4 #39(탑 판정 0.9.14) — 실루엣 고르기·파일·최대값 = 막대 고유 설정 → Type 띠에서 빼 special «Shape»(원형 «Pie»·꺾은선 «Line» 과 같은 자리 · Type 띠 높이 변형마다 같음) · id·배선 그대로 */
-      sec('special', _shape.kind || '', { title: 'Shape' }),
+      sec('special', _shape.kind || '', { ..._fd, title: 'Shape' }),
       sec('special', chartType === 'line' ? `
       ${_numSlot({ id: 'grb-point-number', label: '점 크기', min: 0, max: 16, value: pointRadius })}
       <div class="prop-row">
@@ -586,7 +586,7 @@ ${_bar.fill || ''}
       <div class="prop-row" title="Catmull-Rom 곡선 보간 — 온도 곡선 등 부드러운 추세선">
         ${checkHTML({ id: 'grb-smooth-toggle', label: '부드러운 곡선', checked: block.dataset.lineSmooth === '1' })}
       </div>
-` : '', { title: 'Line' }),
+` : '', { ..._fd, title: 'Line' }),
       sec('special', _isPie ? `
       <div class="prop-row" title="가운데를 뚫어 도너츠 모양으로">
         ${checkHTML({ id: 'grb-pie-donut-toggle', label: '도너츠', checked: _donut })}
@@ -604,9 +604,9 @@ ${_bar.fill || ''}
 ${pieTagTypoRowsHTML(block)}
       <div class="prop-row" title="원형 아래의 범례(색 칩 + 이름 + %)를 보일지. 끄면 조각만 남는다 — 조각 안 순위·이름 표시와 따로 산다">
         ${checkHTML({ id: 'grb-pie-legend-toggle', label: '범례 표시', checked: block.dataset.pieLegendOff !== '1' })}
-      </div>` : '', { title: 'Pie' }),
-      sec('special', _isPie ? pieSliceSectionHTML(items, _sliceSel) : '', { title: 'Slice', id: 'grb-pie-slice-section' }),
-      sec('special', _radial, { title: 'Radial' }),
+      </div>` : '', { ..._fd, title: 'Pie' }),
+      sec('special', _isPie ? pieSliceSectionHTML(items, _sliceSel) : '', { ..._fd, title: 'Slice', id: 'grb-pie-slice-section' }),
+      sec('special', _radial, { ..._fd, title: 'Radial' }),
     ],
   });
   document.getElementById('grb-pie-slice-section')?.setAttribute('data-slice', String(_sliceSel));   // 고른 조각 색인 — 옛 절 껍데기에 있던 표식(시험·배선이 읽는다)
