@@ -20,8 +20,9 @@ const crypto = require('crypto');
 const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'js', 'dstd', 'sections.js'), 'utf8');
 const SECTIONS = JSON.parse(SRC.slice(SRC.indexOf('{')).replace(/;\s*$/, ''));
 /* 별칭 블럭 — 55 듀오 = 29 그리드: window.addDuoBlock = addGridBlock(js/blocks/grid-block.js:4938) · 옛 .duo-block 은 읽을 때 .grid-block 로 승격(js/io/save-load.js:1326)
- * 앱 패널은 .grid-block 다리(js/dstd/bridge/chart.js:83 · 29 문서)만 탐 → 55 는 29 문서 id 로 잼 · 단 두 문서 줄이 같을 때만(다르면 제 id 로 잼 = 빨 · ⓐ별 이 따로 빨) · 지디 261226 GO */
-const ALIAS = { '55': '29' };
+ * 앱 패널은 .grid-block 다리(js/dstd/bridge/chart.js:83 · 29 문서)만 탐 → 55 는 29 문서 id 로 잼 · 단 두 문서 줄이 같을 때만(다르면 제 id 로 잼 = 빨 · ⓐ별 이 따로 빨) · 지디 261226 GO
+ * 71 본문 = 70 섹션: js/dstd/bridge/frame.js:120 byBlock «70,71» 한 덮개(compDoc section-component-70@main) → 71 은 70 문서 id 로 잼 · 같은 조건(줄 같을 때만 · ⓐ별 줄 같음 + 한 줄 다른 사본 = 빨) · 지디 261226 GO */
+const ALIAS = { '55': '29', '71': '70' };
 const rowSig = (id) => JSON.stringify((SECTIONS[id]?.rows || []).map((r) => [r.rid, r.kind || '', r.state || '', r.hold || '', !!r.mod]));
 const DOCS = Object.keys(SECTIONS).filter((k) => /^section-component-.+@main$/.test(k)).map((id) => {
   const d = SECTIONS[id], nn = /^section-component-(.+)@main$/.exec(id)[1], parts = [];
