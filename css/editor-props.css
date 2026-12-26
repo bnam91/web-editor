@@ -1568,6 +1568,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .prop-section[data-std-doc]:last-child { padding-bottom: var(--ui-sec-body-pb); }   /* 끝 절(Templates 등)도 다른 절과 같은 절 끝(8910 = 끝 절 따로 없음 · 옛 :last-child space-2 · W4 B1) */
 .prop-std .look .slot { display: flex; align-items: center; min-width: 0; min-height: var(--ui-input-h); }
 .prop-std .look .slot > * { min-width: 0; width: 100%; }
+.prop-std .look .slot .prop-color-field { min-width: 0; }   /* U403 눈 가림(탑 실측 1440·1600 · 22·45·32) — 칸 다리는 shellWrap 덮개(display:contents)째 들어와 윗줄 «> *» 가 덮개에만 닿고 색 칸은 바닥값 121/128(:653·:664)을 지켜 끝 칸(눈)으로 넘쳤다(알파 % 가 눈 위) · 칸 폭에 맞춰 hex 만 준다(알파 54 그대로) */
 .prop-std .look .slot[data-std-empty]:not([data-std-dim]) { visibility: hidden; }
 .prop-std-rest { margin-top: var(--ui-row-gap); }
 .prop-std-rest:not(:has(> :not([hidden]))) { margin-top: 0; }   /* 숨은 노드만 든 rest = 절 끝에 줄 틈 6 을 더함(Templates 끝 22 = 16 + 6 · W4 B1) */
