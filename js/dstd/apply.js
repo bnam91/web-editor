@@ -76,6 +76,11 @@ const WRAP = '.prop-icon-input, .prop-color-field, .ui-check';   /* .ui-check = 
 const shellWrap = (n, stop) => { let cur = n; for (let a = n.parentElement; a && a !== stop && !a.matches('.prop-sec-body, .prop-section, .prop-std-rest'); a = a.parentElement) { const sh = a.cloneNode(false); sh.removeAttribute('id'); sh.removeAttribute('hidden'); sh.style.display = 'contents'; sh.dataset.stdShell = ''; sh.appendChild(cur === n ? n : cur); cur = sh; } return cur; };
 /* rest 에 칸 품어 남겼던 덩이가 뒤 손(applyComp 다리 열쇠)에 칸을 다 뺏겨 라벨 껍데기만 남으면 걷음(31 «Width Height» · cvb-ratio 를 kind 머리가 가져감) · keepRest(칸 0 덩이)는 표 없음 = 손 0 */
 const sweepEmptied = (panel) => panel.querySelectorAll('.prop-std-rest').forEach((r) => { r.querySelectorAll(':scope > [data-std-had-ctl]').forEach((c) => { if (!c.matches(CTRL + ',[id]') && !c.querySelector(CTRL + ',[id]')) c.remove(); }); if (!r.firstElementChild) r.remove(); });
+/* 빈 문서 줄 숨김(지디 261227 · 38 프로필 없음 Side·Size·Overlay) — 칸이 다 비고(data-std-empty · 앱 노드 0) 흐림(까닭) 0 · 컨트롤 0 인 줄 = 줄째 hidden(라벨만 보이던 결함) · 칸 0 줄(sub 머리·라벨만)·모듈 줄 손 0 · 칸이 차면(늦은 채움 · 다시 그림) 다시 보임 · 멱등 */
+const hideEmptyRows = (panel) => panel.querySelectorAll('.prop-std [data-rid]:not([data-mod])').forEach((row) => {
+  const slots = [...row.querySelectorAll('.slot[data-k]')].filter((x) => x.closest('[data-rid]') === row);
+  const empty = !row.querySelector(CTRL) && !('stdDim' in row.dataset) && !row.querySelector('[data-std-dim]') && ('stdEmpty' in row.dataset ? true : slots.length > 0 && slots.every((x) => 'stdEmpty' in x.dataset));
+  if (empty) { row.hidden = true; row.dataset.stdHid = ''; } else if ('stdHid' in row.dataset) { row.hidden = false; delete row.dataset.stdHid; } });
 const holdOf = (panel) => { let h = panel.querySelector(':scope > .prop-std-drop'); if (!h) { h = document.createElement('div'); h.className = 'prop-std-drop'; h.hidden = true; panel.appendChild(h); } return h; };
 /* 문서 줄 → 표준 줄 · 다리 칸 꽂기 · keepOld · rest — Design(applyDoc)·Component(applyComp) 같은 길 */
 function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = [], blk) {
@@ -278,7 +283,7 @@ export function dstdApply(panel, block) {
   }
   for (const [K, secs] of Object.entries(G)) { try { applyDoc(K, secs, fam, st, block, panel); } catch (e) { console.warn('[dstd] 절 표준 그리기 실패 — 옛 몸 그대로', K, e); } }   /* 절 하나가 깨져도 패널은 열림 */
   try { applyComp(panel, block, fam, st); } catch (e) { console.warn('[dstd] Component 절 표준 그리기 실패 — 옛 몸 그대로', e); }
-  sweepEmptied(panel);
+  sweepEmptied(panel); hideEmptyRows(panel);
   globalThis.refreshPanelTabs?.(panel);
   /* 그린 뒤 같은 틱의 앱 손(paintAlignTextChain·패널 배선)이 흐림 칸 disabled·title 을 되돌림 → 틱 끝에 한 번 더 막음(같은 값 · 산 칸 무변) */
   queueMicrotask(() => panel.querySelectorAll('.prop-std [data-std-dim]').forEach((s) => dim(s, s.dataset.stdDim)));
@@ -290,7 +295,7 @@ dstdApply.comp = (panel, block) => {
   const fam = famOf(block);
   if (!fam || !panel?.querySelectorAll) return;
   try { applyComp(panel, block, fam, labelStyle()); } catch (e) { console.warn('[dstd] 늦은 Component 절 표준 그리기 실패 — 옛 몸 그대로', e); }
-  sweepEmptied(panel);
+  sweepEmptied(panel); hideEmptyRows(panel);
   globalThis.refreshPanelTabs?.(panel);
 };
 /* 그린 «뒤» 덧붙은 Design 절(13 라이너 Stroke = liner-transform.js lnr-stroke-section · ask text#13 지디 261227) 에 그 절 문서만 — 이미 그린 절(data-std-doc)·깃발 끔 = 손 0 */
@@ -313,6 +318,7 @@ dstdApply.doc = (panel, block, K) => {
     slot.replaceChildren(...ns.map((n) => (n.closest('.prop-std') ? n : shellWrap(n, n.closest('.prop-sec-body')))));   /* 이미 표준 줄 안(옛 길 lhRow 칸) = 노드째 · 밖(rest) = 덮개째(place 와 같은 셈) */
     delete slot.dataset.stdEmpty; delete slot.dataset.stdDim; delete slot.dataset.stdSkel;
   });
+  hideEmptyRows(panel);
   globalThis.refreshPanelTabs?.(panel);
 };
 globalThis.dstdApply = dstdApply;
