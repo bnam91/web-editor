@@ -492,7 +492,7 @@ export function showTableProperties(block) {
       ${layoutSlotNumberHTML({ id: 'tbl-col-gap', label: 'Column gap', min: 0, max: 40, value: parseInt(block.dataset.colGap) || 0 })}
       ${layoutSlotNumberHTML({ id: 'tbl-row-gap', label: 'Row gap', min: 0, max: 40, value: parseInt(block.dataset.rowGap) || 0 })}
       ${layoutSlotNumberHTML({ id: 'tbl-rowh-number', label: 'Row height', min: 0, max: 160, value: curRowH })}
-      ${_perRowHeightHTML()}`, _f6 ? { fold: 'open' } : {}),   // U403 F4 — 30 문서 Component 머리 = [end-slot-fold]
+      ${_perRowHeightHTML()}`),
       /* ★표준 Layout L2~L4(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 옛 tbl-img-h/rowh/pad/padx 슬라이더 걷음 · 숫자 칸 id·키·범위 무변
          이미지 행·행 높이·셀 패딩(상하) = 블럭 슬롯 숫자(layoutSlotNumberHTML) · 좌우패딩 = 패딩 슬롯 x 만 */
       sec('size', `    ${(() => {
@@ -529,7 +529,7 @@ export function showTableProperties(block) {
     <div class="prop-color-row"><span class="prop-label">Header fill</span>${colorFieldHTML({ idPrefix: 'tbl-header-bg', hex: _rgbToHex(curHeaderBg), alpha: curHeaderAlpha })}</div>
     <div class="prop-color-row"><span class="prop-label">Text color</span>${colorFieldHTML({ idPrefix: 'tbl-header-text', hex: _rgbToHex(curHeaderColor), alpha: parseAlphaFromColor(curHeaderColor) })}</div>
     <div class="prop-row"><span class="prop-label">Font</span><select class="prop-select" id="tbl-header-font">${TBL_FONTS.map(([v, n]) => `<option value="${v}"${(block.dataset.headerFont || '') === v ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
-  </div>`, { title: 'Header', ...(_f6 ? { fold: 'open' } : {}) }),
+  </div>`, { title: 'Header' }),
       ...(curStyle === 'colored' ? [sec('special', `
       <div id="tbl-col-colors-section">
       ${Array.from({ length: colCount }, (_, i) => `
@@ -545,7 +545,7 @@ export function showTableProperties(block) {
                  style="width:32px;height:24px;padding:0;border:1px solid #333;background:transparent;cursor:pointer;">
         </div>
       `).join('')}
-      </div>`, { title: 'Column Colors', ...(_f6 ? { fold: 'open' } : {}) })] : []),   // 칼럼 색 = colored 표만(빈 절 0 · null 을 넣으면 절 목록 읽는 곳이 .key 에서 넘어짐)
+      </div>`, { title: 'Column Colors' })] : []),   // 칼럼 색 = colored 표만(빈 절 0 · null 을 넣으면 절 목록 읽는 곳이 .key 에서 넘어짐)
       /* ★표준 Stroke 부품(현빈 261123 · 8910 strokestd2 12 · 지디 판정) — 머리 ＋/− 안 그림 · ★켬/끔 정본 = 옛 선 토글 넷(edge-select 슬롯 · 단계 4 에서 10단추로)
          표준 칸 = 선 색 + 굵기(외곽두께 1~6 · 하한 1 그대로) · 위치 = 가운데 막힘(.tb-table border-collapse:collapse = 선이 경계 가운데 · editor-blocks.css 실측) · 옛 id 지킴 */
       sec('stroke', strokeSectionHTML({ prefix: 'tbl-stroke', pop: { why: STROKE_POP_WHY.css, styleWhy: STROKE_POP_WHY.soon }, color: _rgbToHex(curLineColor), alpha: curLineAlpha, width: curOuterW, maxWidth: 6, minWidth: 1, align: 'center', canAlign: false,
