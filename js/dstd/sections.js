@@ -6492,7 +6492,7 @@ export default {
  },
  "section-component-59@main": {
   "id": "section-component-59@main",
-  "saved": "2026-12-26T17:01:29.218Z",
+  "saved": "2026-12-26T17:02:44.824Z",
   "rows": [
    {
     "kind": "sec",
@@ -6508,13 +6508,13 @@ export default {
     "note": "덧 머리 · 앱 켬 Component 절 kind · 블럭 59 · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    },
    {
-    "mol": "mol-hint",
+    "mol": "mol-btn",
     "label": "none",
     "val": {
      "0-0": "Add to favorites"
     },
     "rid": "stk-fav-add",
-    "note": "#stk-fav-add «★ 추가» · js/props/prop-sticker.js:467 · kind 머리 도구(headTools · 꼴이 즐겨찾기 못 되면 aria-disabled) · 끝 칸 부품 없음 → mol-hint(U403 G4 지디 261227) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
+    "note": "#stk-fav-add · js/props/prop-sticker.js:467 «★ 추가» · kind 머리 도구(headTools) · 산 단추(꼴이 즐겨찾기 못 되면 잠깐 aria-disabled = 앱 값) · 끝 칸 부품 없음 → 참 분자 mol-btn(Q10 · U403 G4 지디 261227) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    },
    {
     "mol": "mol-hint",
@@ -6665,7 +6665,7 @@ export default {
  },
  "section-component-60@main": {
   "id": "section-component-60@main",
-  "saved": "2026-12-26T17:01:29.218Z",
+  "saved": "2026-12-26T17:02:44.824Z",
   "rows": [
    {
     "kind": "sec",
@@ -6681,13 +6681,13 @@ export default {
     "note": "덧 머리 · 앱 켬 Component 절 kind · 블럭 60 · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    },
    {
-    "mol": "mol-hint",
+    "mol": "mol-btn",
     "label": "none",
     "val": {
      "0-0": "Add to favorites"
     },
     "rid": "stk-fav-add",
-    "note": "#stk-fav-add «★ 추가» · js/props/prop-sticker.js:467 · kind 머리 도구(headTools · 꼴이 즐겨찾기 못 되면 aria-disabled) · 끝 칸 부품 없음 → mol-hint(U403 G4 지디 261227) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
+    "note": "#stk-fav-add · js/props/prop-sticker.js:467 «★ 추가» · kind 머리 도구(headTools) · 산 단추(꼴이 즐겨찾기 못 되면 잠깐 aria-disabled = 앱 값) · 끝 칸 부품 없음 → 참 분자 mol-btn(Q10 · U403 G4 지디 261227) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    },
    {
     "mol": "mol-hint",
@@ -6717,7 +6717,7 @@ export default {
  },
  "section-component-61@main": {
   "id": "section-component-61@main",
-  "saved": "2026-12-26T17:01:29.218Z",
+  "saved": "2026-12-26T17:02:44.824Z",
   "rows": [
    {
     "kind": "sec",
@@ -6733,13 +6733,13 @@ export default {
     "note": "덧 머리 · 앱 켬 Component 절 kind · 블럭 61 · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    },
    {
-    "mol": "mol-hint",
+    "mol": "mol-btn",
     "label": "none",
     "val": {
      "0-0": "Add to favorites"
     },
     "rid": "stk-fav-add",
-    "note": "#stk-fav-add «★ 추가» · js/props/prop-sticker.js:467 · kind 머리 도구(headTools · 꼴이 즐겨찾기 못 되면 aria-disabled) · 끝 칸 부품 없음 → mol-hint(U403 G4 지디 261227) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
+    "note": "#stk-fav-add · js/props/prop-sticker.js:467 «★ 추가» · kind 머리 도구(headTools) · 산 단추(꼴이 즐겨찾기 못 되면 잠깐 aria-disabled = 앱 값) · 끝 칸 부품 없음 → 참 분자 mol-btn(Q10 · U403 G4 지디 261227) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    },
    {
     "mol": "mol-hint",
@@ -6784,7 +6784,7 @@ export default {
  },
  "section-component-62@main": {
   "id": "section-component-62@main",
-  "saved": "2026-12-26T17:01:29.218Z",
+  "saved": "2026-12-26T17:02:44.824Z",
   "rows": [
    {
     "kind": "sec",
@@ -6800,13 +6800,13 @@ export default {
     "note": "덧 머리 · 앱 켬 Component 절 kind · 블럭 62 · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    },
    {
-    "mol": "mol-hint",
+    "mol": "mol-btn",
     "label": "none",
     "val": {
      "0-0": "Add to favorites"
     },
     "rid": "stk-fav-add",
-    "note": "#stk-fav-add «★ 추가» · js/props/prop-sticker.js:467 · kind 머리 도구(headTools · 꼴이 즐겨찾기 못 되면 aria-disabled) · 끝 칸 부품 없음 → mol-hint(U403 G4 지디 261227) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
+    "note": "#stk-fav-add · js/props/prop-sticker.js:467 «★ 추가» · kind 머리 도구(headTools) · 산 단추(꼴이 즐겨찾기 못 되면 잠깐 aria-disabled = 앱 값) · 끝 칸 부품 없음 → 참 분자 mol-btn(Q10 · U403 G4 지디 261227) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    },
    {
     "mol": "mol-hint",
@@ -6934,7 +6934,7 @@ export default {
  },
  "section-component-63@main": {
   "id": "section-component-63@main",
-  "saved": "2026-12-26T17:01:29.218Z",
+  "saved": "2026-12-26T17:02:44.824Z",
   "rows": [
    {
     "kind": "sec",
@@ -6950,13 +6950,13 @@ export default {
     "note": "덧 머리 · 앱 켬 Component 절 kind · 블럭 63 · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    },
    {
-    "mol": "mol-hint",
+    "mol": "mol-btn",
     "label": "none",
     "val": {
      "0-0": "Add to favorites"
     },
     "rid": "stk-fav-add",
-    "note": "#stk-fav-add «★ 추가» · js/props/prop-sticker.js:467 · kind 머리 도구(headTools · 꼴이 즐겨찾기 못 되면 aria-disabled) · 끝 칸 부품 없음 → mol-hint(U403 G4 지디 261227) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
+    "note": "#stk-fav-add · js/props/prop-sticker.js:467 «★ 추가» · kind 머리 도구(headTools) · 산 단추(꼴이 즐겨찾기 못 되면 잠깐 aria-disabled = 앱 값) · 끝 칸 부품 없음 → 참 분자 mol-btn(Q10 · U403 G4 지디 261227) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    },
    {
     "mol": "mol-hint",
@@ -7036,7 +7036,7 @@ export default {
  },
  "section-component-64@main": {
   "id": "section-component-64@main",
-  "saved": "2026-12-26T17:01:29.218Z",
+  "saved": "2026-12-26T17:02:44.824Z",
   "rows": [
    {
     "kind": "sec",
@@ -7052,13 +7052,13 @@ export default {
     "note": "덧 머리 · 앱 켬 Component 절 kind · 블럭 64 · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    },
    {
-    "mol": "mol-hint",
+    "mol": "mol-btn",
     "label": "none",
     "val": {
      "0-0": "Add to favorites"
     },
     "rid": "stk-fav-add",
-    "note": "#stk-fav-add «★ 추가» · js/props/prop-sticker.js:467 · kind 머리 도구(headTools · 꼴이 즐겨찾기 못 되면 aria-disabled) · 끝 칸 부품 없음 → mol-hint(U403 G4 지디 261227) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
+    "note": "#stk-fav-add · js/props/prop-sticker.js:467 «★ 추가» · kind 머리 도구(headTools) · 산 단추(꼴이 즐겨찾기 못 되면 잠깐 aria-disabled = 앱 값) · 끝 칸 부품 없음 → 참 분자 mol-btn(Q10 · U403 G4 지디 261227) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    },
    {
     "mol": "mol-hint",
@@ -7081,7 +7081,7 @@ export default {
  },
  "section-component-65@main": {
   "id": "section-component-65@main",
-  "saved": "2026-12-26T17:01:29.218Z",
+  "saved": "2026-12-26T17:02:44.824Z",
   "rows": [
    {
     "kind": "sec",
@@ -7097,13 +7097,13 @@ export default {
     "note": "덧 머리 · 앱 켬 Component 절 kind · 블럭 65 · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    },
    {
-    "mol": "mol-hint",
+    "mol": "mol-btn",
     "label": "none",
     "val": {
      "0-0": "Add to favorites"
     },
     "rid": "stk-fav-add",
-    "note": "#stk-fav-add «★ 추가» · js/props/prop-sticker.js:467 · kind 머리 도구(headTools · 꼴이 즐겨찾기 못 되면 aria-disabled) · 끝 칸 부품 없음 → mol-hint(U403 G4 지디 261227) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
+    "note": "#stk-fav-add · js/props/prop-sticker.js:467 «★ 추가» · kind 머리 도구(headTools) · 산 단추(꼴이 즐겨찾기 못 되면 잠깐 aria-disabled = 앱 값) · 끝 칸 부품 없음 → 참 분자 mol-btn(Q10 · U403 G4 지디 261227) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    },
    {
     "mol": "mol-hint",
@@ -7169,7 +7169,7 @@ export default {
  },
  "section-component-66@main": {
   "id": "section-component-66@main",
-  "saved": "2026-12-26T17:01:29.218Z",
+  "saved": "2026-12-26T17:02:44.824Z",
   "rows": [
    {
     "kind": "sec",
@@ -7185,13 +7185,13 @@ export default {
     "note": "덧 머리 · 앱 켬 Component 절 kind · 블럭 66 · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    },
    {
-    "mol": "mol-hint",
+    "mol": "mol-btn",
     "label": "none",
     "val": {
      "0-0": "Add to favorites"
     },
     "rid": "stk-fav-add",
-    "note": "#stk-fav-add «★ 추가» · js/props/prop-sticker.js:467 · kind 머리 도구(headTools · 꼴이 즐겨찾기 못 되면 aria-disabled) · 끝 칸 부품 없음 → mol-hint(U403 G4 지디 261227) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
+    "note": "#stk-fav-add · js/props/prop-sticker.js:467 «★ 추가» · kind 머리 도구(headTools) · 산 단추(꼴이 즐겨찾기 못 되면 잠깐 aria-disabled = 앱 값) · 끝 칸 부품 없음 → 참 분자 mol-btn(Q10 · U403 G4 지디 261227) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    },
    {
     "mol": "mol-hint",
@@ -7461,7 +7461,7 @@ export default {
  },
  "section-component-73@main": {
   "id": "section-component-73@main",
-  "saved": "2026-12-26T17:01:29.218Z",
+  "saved": "2026-12-26T17:02:44.824Z",
   "rows": [
    {
     "kind": "sec",
@@ -7477,13 +7477,13 @@ export default {
     "note": "덧 머리 · 앱 켬 Component 절 kind · 블럭 73 · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    },
    {
-    "mol": "mol-hint",
+    "mol": "mol-btn",
     "label": "none",
     "val": {
      "0-0": "Add to favorites"
     },
     "rid": "stk-fav-add",
-    "note": "#stk-fav-add «★ 추가» · js/props/prop-sticker.js:467 · kind 머리 도구(headTools · 꼴이 즐겨찾기 못 되면 aria-disabled) · 끝 칸 부품 없음 → mol-hint(U403 G4 지디 261227) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
+    "note": "#stk-fav-add · js/props/prop-sticker.js:467 «★ 추가» · kind 머리 도구(headTools) · 산 단추(꼴이 즐겨찾기 못 되면 잠깐 aria-disabled = 앱 값) · 끝 칸 부품 없음 → 참 분자 mol-btn(Q10 · U403 G4 지디 261227) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    },
    {
     "mol": "mol-hint",
