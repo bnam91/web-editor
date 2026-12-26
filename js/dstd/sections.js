@@ -2240,7 +2240,7 @@ export default {
  },
  "section-component-30@main": {
   "id": "section-component-30@main",
-  "saved": "2026-12-26T14:52:52.867Z",
+  "saved": "2026-12-26T18:01:16.424Z",
   "rows": [
    {
     "kind": "sec",
@@ -2430,7 +2430,8 @@ export default {
      "0-0": "Rowh"
     },
     "rid": "tbl-rowh-toggle",
-    "note": "#tbl-rowh-toggle · js/props/prop-table.js:393 · 8910 30#33 exception · K · keepOld(옛 몸 그대로) · 그 판 앱 자리 content"
+    "note": "#tbl-rowh-toggle · js/props/prop-table.js:393 · 8910 30#33 exception · K · keepOld(옛 몸 그대로) · 그 판 앱 자리 content · 라벨 앱 화면 글 «Row heights»(지디 261225 ①)",
+    "lab": "@lbl-row-heights"
    },
    {
     "kind": "sec",
@@ -4670,7 +4671,7 @@ export default {
  },
  "section-component-41@main": {
   "id": "section-component-41@main",
-  "saved": "2026-12-26T17:58:34.247Z",
+  "saved": "2026-12-26T18:01:16.424Z",
   "rows": [
    {
     "kind": "sec",
@@ -4806,12 +4807,12 @@ export default {
    {
     "mol": "mol-color",
     "label": "short",
-    "lab": "@lbl-description",
+    "lab": "@lbl-body",
     "val": {
      "0-0": "000000 100"
     },
     "rid": "crt-desc-color",
-    "note": "#crt-desc-color · js/props/_section-spec.js:~134 · 8910 41#9 colorRow · A · 라벨 앱 화면 글 «Description»(지디 261225 ①)"
+    "note": "#crt-desc-color · js/props/_section-spec.js:~134 · 8910 41#9 colorRow · A · 라벨 앱 화면 글 «Body»(지디 261225 ①)"
    },
    {
     "mol": "mol-color",
@@ -7794,7 +7795,7 @@ export default {
  },
  "section-component-ng@main": {
   "id": "section-component-ng@main",
-  "saved": "2026-12-26T17:57:49.099Z",
+  "saved": "2026-12-26T18:01:16.424Z",
   "rows": [
    {
     "kind": "sec",
@@ -7846,12 +7847,12 @@ export default {
    {
     "mol": "mol-num",
     "label": "top",
-    "lab": "@lbl-row-n-height",
+    "lab": "@lbl-row-height",
     "val": {
      "0-0": "0"
     },
     "rid": "ss-grid-rowh-0",
-    "note": "#ss-grid-rowh-0 · js/props/prop-frame.js:~461 · 8910 ng#4 slotNumber · A · 라벨 앱 화면 글 «Row N height»(지디 261225 ①)"
+    "note": "#ss-grid-rowh-0 · js/props/prop-frame.js:~461 · 8910 ng#4 slotNumber · A · 라벨 앱 화면 글 «Row height»(지디 261225 ①)"
    },
    {
     "mol": "mol-num",

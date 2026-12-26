@@ -7573,6 +7573,22 @@ export default {
     "app:U403-L1 ⓒ 43|cmp-imgbg-color(Image background 잘림)"
    ],
    "en_src": "U403-L0 표 «넣을 글» · 지디 261227 ⓒ 판"
+  },
+  {
+   "id": "lbl-row-heights",
+   "en": "Row heights",
+   "seen": [
+    "Row heights"
+   ],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:prop-table.js:393 접이 머리 «Row heights · N»"
+   ],
+   "en_src": "지디 261227 판 ④"
   }
  ]
 };
