@@ -22,7 +22,7 @@ const tabOf = (doc) => (/^section-component-/.test(doc) ? 'component' : 'design'
 const KIND = { '칸 빠짐': 's3', '옛 몸 줄(keepOld)': 's3', '줄 통째 앱 덩이(비율 잃음)': 's3', '머리 끝 빠짐/더함': 'head', '줄 빠짐': 'row', '절 없음': 'sec', '절 더함': 'secAdd', '절 틀(안 머리 수)': 'frame', '줄 차례': 'order' };
 
 /* ── _u403-s2.js judgeInPage 베낌(head | row | sec | secAdd) · 돌림 { ok, exp, act, why } ── */
-async function judgeInPage({ doc, kind, rid, mainSecs }) {
+async function judgeInPage({ doc, kind, rid, mainSecs, n, ign }) {
   const S = (await import(new URL('js/dstd/sections.js', location.href).href)).default;
   const ASM = await import(new URL('js/dstd/asm.js', location.href).href);
   const D = S[doc];
@@ -34,6 +34,14 @@ async function judgeInPage({ doc, kind, rid, mainSecs }) {
   const headRow = D.rows.find((r) => r.kind === 'sec');
   const subHeads = new Set(D.rows.filter((r) => r.kind === 'sec' && r.rid !== 'head').map((r) => r.rid));
   const docRids = D.rows.filter((r) => r.kind !== 'sec' && !subHeads.has(r.rid)).map((r) => r.rid);
+  /* 문서 not/endNot/endOnly(카탈로그 · 지디 261227) = 앱 asm.js notFor·endsFor(apply onlyOk 한 블럭) · skelpd/compare.cjs endsOf·onlyOk 와 같은 잣대 · ign = 양성대조(not·endNot 걷음) */
+  const B = n == null ? null : String(n);
+  const ruleRow = rid ? D.rows.find((r) => r.kind !== 'sec' && r.rid === rid) : null;
+  const notN = !ign && B != null && Array.isArray(ruleRow?.not) && ruleRow.not.includes(B);
+  const headNot = (h, e) => !ign && B != null && !!h?.endNot && !Array.isArray(h.endNot) && (h.endNot[e] || []).includes(B);
+  const endsN = (h) => (h?.ends || []).filter(Boolean).filter((e) => B == null || ((!h.endOnly?.[e] || h.endOnly[e].includes(B)) && !headNot(h, e)));
+  if (kind === 'row' && notN) { const on = secs.flatMap((s) => [...s.querySelectorAll(`[data-rid="${CSS.escape(rid)}"]`)]).filter(vis);
+    return { ok: !on.length, exp: `문서 not(${B}) — ${rid} 없음`, act: on.length ? `${rid} 보임` : `${rid} 없음`, why: `보이는 절 ${shown.join(',')}` }; }
   if (kind === 'secAdd') {
     const key = /^section-(.+)@main$/.exec(doc)[1];
     const want = mainSecs ? mainSecs.includes(key) : false;
@@ -47,7 +55,8 @@ async function judgeInPage({ doc, kind, rid, mainSecs }) {
   }
   if (!secs.length) return { ok: false, exp: kind, act: `[data-std-doc=${doc}] 보이는 절 없음`, why: `보이는 절 ${shown.join(',')}` };
   if (kind === 'head') {
-    const exp = (headRow?.ends || []).filter(Boolean);
+    const exp = endsN(headRow);
+    const eCut = (headRow?.ends || []).filter((e) => headNot(headRow, e)), eNote = eCut.length ? `문서 endNot(${B}) 뺌 ${eCut.join(',')}` : '';
     const sig = (b) => { const d = [...b.querySelectorAll('svg path, svg rect, svg circle, svg line, svg polyline')].map((e) => e.getAttribute('d') || e.tagName + (e.getAttribute('x') || '') + (e.getAttribute('cx') || '') + (e.getAttribute('points') || '')).join('|');
       return { id: b.id || '', cls: String(b.className?.baseVal ?? b.className ?? ''), aria: b.getAttribute('aria-label') || '', title: b.getAttribute('title') || '', text: d ? '' : b.textContent.trim().slice(0, 20), d: d.slice(0, 160) }; };
     const outer = (L) => L.filter((b, i, a) => !a.some((x) => x !== b && x.contains(b)));
@@ -62,7 +71,7 @@ async function judgeInPage({ doc, kind, rid, mainSecs }) {
     const sec = secs[0];
     const head = sec.classList.contains('prop-sec-part') ? sec.closest('.prop-sec-group')?.querySelector(':scope > .prop-sec-head, :scope > .prop-section-title-row') : sec.querySelector(':scope > .prop-sec-head, :scope > .prop-section-title-row');
     const act = head ? outer([...head.querySelectorAll('button, [data-part="end-slot"]')]).filter(vis).map((b) => name(sig(b))) : [];
-    return { ok: JSON.stringify(act) === JSON.stringify(exp), exp, act, why: head ? `첫 절 ${sec.dataset.secState || sec.dataset.sec}` : '머리 없음' };
+    return { ok: JSON.stringify(act) === JSON.stringify(exp), exp, act, why: [head ? `첫 절 ${sec.dataset.secState || sec.dataset.sec}` : '머리 없음', eNote].filter(Boolean).join(' · ') };
   }
   if (kind === 'row') {
     const all = secs.flatMap((s) => [...s.querySelectorAll('[data-rid]')]);
@@ -123,13 +132,14 @@ async function judgeOne(page, s, n, dtPath = s.dt) {
   const note = tb === true || tb === 'notabs' ? '' : ` · ${t} 탭 못 고름`;
   let r;
   const uf = k === 's3' || k === 'order' || k === 'row' || k === 'sec' ? await S3.unfoldDoc(page, doc) : [];   // 절·줄 보임 = 접힌 절은 앱 접기 단추로 펴고 잼(접힘 = 있음 판 · 머리 끝·절 더함·절 틀은 접힘과 무관)
-  if (k === 's3') r = await page.evaluate(S3.JUDGE, { ...S3.judgeOf(s.kind, s.target), tab: t });
+  const ign = s.ign ?? S3.IGN;   // 규칙 not/endNot 걷음(양성대조 · U403_IGNORE_NOT=1)
+  if (k === 's3') r = await page.evaluate(S3.JUDGE, { ...S3.judgeOf(s.kind, s.target), tab: t, n, ign });
   else if (k === 'order') r = await page.evaluate(orderInPage, { doc });
   else {
     const rid = /\/([^:#]+)$/.exec(s.target)?.[1] || null;
     const D = dtOf(dtPath);
     const mainSecs = D && D[n] ? D[n].secs.filter((x) => x.main).map((x) => x.k) : null;
-    const x = await page.evaluate(judgeInPage, { doc, kind: k, rid, mainSecs });
+    const x = await page.evaluate(judgeInPage, { doc, kind: k, rid, mainSecs, n, ign });
     r = { ok: x.ok, msg: `기대 ${JSON.stringify(x.exp)} · 실제 ${JSON.stringify(x.act)}${x.why ? ' · ' + x.why : ''}` };
   }
   if (r.msg && note) r.msg += note;
@@ -184,4 +194,25 @@ function defineSpots(test, SPOTS, NEG = []) {
   }
 }
 
-module.exports = { defineSpots, runSpot, judgeOne, frameInPage, orderInPage, judgeInPage };
+/* 양성대조(not) — H3 제 judgeInPage 베낌(줄 빠짐) · 규칙 걷으면(ign) 뒤집혀야 · 근거: G2(960b4ee92) 01 gap «줄 gap 없음(다리 skip)» + sections.js layout gap.not ∋ 01 */
+function defineNotControl(test, n = '01', target = 'section-layout@main/gap') {
+  const s = { spot: '양성대조', kind: '줄 빠짐', target };
+  test(`양성대조 not · ${n} ${target} · 규칙 지킴 = 초록(문서 not)`, async ({ page }) => {
+    test.setTimeout(120000);
+    const errs = await S3.boot(page);
+    const r = await judgeOne(page, { ...s, ign: false }, n);
+    expect(r.ok, `블럭 ${n}(${r.placed}) · 실제 = ${r.msg}`).toBe(true);
+    expect(r.msg, '판정 = 문서 not 이 가름').toContain(`문서 not(${n})`);
+    expect(errs.filter((e) => !/ResizeObserver/.test(e)), 'pageerror 0').toEqual([]);
+  });
+  test(`양성대조 not · ${n} ${target} · 규칙 걷음 = 빨강이어야`, async ({ page }) => {
+    test.setTimeout(120000);
+    const errs = await S3.boot(page);
+    const r = await judgeOne(page, { ...s, ign: true }, n);
+    expect(errs.filter((e) => !/ResizeObserver/.test(e)), 'pageerror 0(test.fail 앞 · 다른 까닭 빨강 막음)').toEqual([]);
+    test.fail(true, 'not 걷으면 줄 있어야로 잼 → 앱(01 gap 안 그림)과 달라 빨강');
+    expect(r.ok, `블럭 ${n}(${r.placed}) · 규칙 걷음 · 실제 = ${r.msg}`).toBe(true);
+  });
+}
+
+module.exports = { defineSpots, defineNotControl, runSpot, judgeOne, frameInPage, orderInPage, judgeInPage };

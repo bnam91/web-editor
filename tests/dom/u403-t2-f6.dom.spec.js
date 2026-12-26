@@ -3,7 +3,7 @@
  * 판정·블럭 넣기·기대값(돌 때 js/dstd/sections.js) = ./_u403-H3.js(_u403-S3 require · _u403-s2 판정 베낌 · 새 판정 절 틀·여러 절 줄 차례)
  * root 나 = 지금 빨강이어야 함 · root 다 = test.fail [M0 전 빨강=예상] · 음성 = 같은 판정을 문서대로 그려지는 블럭/칸에 걸어 초록 · U403_NOFAIL=1 = test.fail 안 붙임 */
 const { test } = require('@playwright/test');
-const { defineSpots } = require('./_u403-H3.js');
+const { defineSpots, defineNotControl } = require('./_u403-H3.js');
 
 const SPOTS = [
   {"spot":"V042","chunk":"F6","kind":"머리 끝 빠짐/더함","target":"section-component-22@main#head","root":"나","fix":["22"],"detail":"카탈로그 [end-slot-fold] · 앱 []"},
@@ -44,4 +44,4 @@ const NEG = [
   {"kind":"칸 빠짐","target":"section-component-46@main/rdl-center-none:0-0","fix":["46"],"why":"같은 줄 · 차이 없는 칸"},
 ];
 
-test.describe('U403 T2 H3 F6', () => defineSpots(test, SPOTS, NEG));
+test.describe('U403 T2 H3 F6', () => { defineSpots(test, SPOTS, NEG); defineNotControl(test); });

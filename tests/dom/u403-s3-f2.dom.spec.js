@@ -8,6 +8,7 @@ const SPOTS = [
   {"spot": "U096", "kind": "칸 빠짐", "target": "section-fill@main/color:0-0", "root": "나", "fix": ["39", "68"], "detail": "다리 칸 못 찾음(stdEmpty · 흐림 아님)"},
   {"spot": "U098", "kind": "칸 빠짐", "target": "section-fill@main/color:0-0", "root": "나", "fix": ["82", "83", "ng", "ngc"], "detail": "다리 칸 못 찾음(stdEmpty · 흐림 아님)"},
 ];
-const NEG = {"section-fill@main/color:0-0": ["14", "01"]};
+/* 261227 문서 not/endNot 뒤 음성 다시 고름(R1 + 그 줄 not·endNot 아님 · 근거 sections.js@960b4ee92) — color:0-0 01→28(fill color.not ∋ 01) */
+const NEG = {"section-fill@main/color:0-0": ["14", "28"]};
 
 test.describe('U403 S3 F2', () => defineSpots(test, SPOTS, NEG));

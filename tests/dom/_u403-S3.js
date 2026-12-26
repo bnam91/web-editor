@@ -110,6 +110,7 @@ const unfoldDoc = async (page, doc) => {
   return hit;
 };
 
+const IGN = process.env.U403_IGNORE_NOT === '1';   // 규칙 not/endNot 걷음(양성대조 판 · 기본 끔)
 /* 판정(브라우저 안) — 돌림 { moot?: 까닭 } | { ok, msg } */
 const JUDGE = async (J) => {
   const S = (await import(new URL('js/dstd/sections.js', location.href).href)).default;
@@ -131,6 +132,10 @@ const JUDGE = async (J) => {
     return ownSlots(r).map((s) => ({ k: kOf(s), kids: s.children.length, ctl: s.querySelectorAll(CTRL).length }));
   };
   const doc = S[J.doc];
+  /* 문서 not/endNot(카탈로그 · 지디 261227) = 앱 asm.js notFor·endNotFor(apply onlyOk 한 블럭) · skelpd/compare.cjs 와 같은 잣대 · J.ign = 양성대조(규칙 걷음) */
+  const B = J.n == null ? null : String(J.n);
+  const notN = (r) => !J.ign && B != null && Array.isArray(r?.not) && r.not.includes(B);
+  const endNotN = (r) => !J.ign && B != null && typeof r?.end === 'string' && Array.isArray(r?.endNot) && r.endNot.includes(B);
   if (J.kind === 'nopair') {
     const bad = secsVis().filter((s) => s.dataset.sec === J.sec && !s.dataset.stdDoc && (J.sec !== 'kind' || ctlN(s)));
     const lab = (s) => [...s.querySelectorAll('.prop-label, .prop-field-label, .labtxt')].filter(vis).map((e) => e.textContent.trim()).filter(Boolean).slice(0, 4).join('/');
@@ -145,10 +150,13 @@ const JUDGE = async (J) => {
     const want = doc.rows.filter((r) => r.kind !== 'sec').map((r) => r.rid);
     const got = std.flatMap((s) => [...s.querySelectorAll('.prop-std [data-rid]')]).filter((r) => vis(r) && !r.parentElement.closest('[data-rid]')).map((r) => r.dataset.rid);
     const idx = got.map((r) => want.indexOf(r)), order = idx.every((v, i) => v >= 0 && (i === 0 || v > idx[i - 1]));
-    return { ok: got.length > 0 && order, msg: `표준 절 · 문서 줄 [${want.join('>')}] · 앱 보이는 줄 [${got.join('>')}]${order ? '' : ' · 차례/낯선 줄'}` };
+    const notGot = got.filter((r) => notN(doc.rows.find((x) => x.kind !== 'sec' && x.rid === r)));
+    return { ok: got.length > 0 && order && !notGot.length, msg: `표준 절 · 문서 줄 [${want.join('>')}] · 앱 보이는 줄 [${got.join('>')}]${order ? '' : ' · 차례/낯선 줄'}${notGot.length ? ` · 문서 not(${B}) 인데 보임 [${notGot.join(',')}]` : ''}` };
   }
   const row = doc.rows.find((r) => r.kind !== 'sec' && r.rid === J.rid);
   if (!row) return { moot: `문서 ${J.doc} 에 줄 ${J.rid} 없음` };
+  if (notN(row)) { const on = std.flatMap((s) => [...s.querySelectorAll(`.prop-std [data-rid="${CSS.escape(J.rid)}"]`)]).filter(vis);
+    return { ok: !on.length, msg: `문서 not(${B}) — 줄 ${J.rid} 없어야 · 실제 ${on.length ? '보임' : '없음'}` }; }
   if (!std.length) return { ok: false, msg: `절 ${J.doc} 표준 아님([data-std-doc] 보이는 절 0 · 앱 절 ${secsVis().map((s) => s.dataset.sec).join(',')})` };
   const cat = await catRow(row);
   const ar = std.flatMap((s) => [...s.querySelectorAll(`.prop-std [data-rid="${CSS.escape(J.rid)}"]`)]);
@@ -156,19 +164,23 @@ const JUDGE = async (J) => {
   if (!a) return { ok: false, msg: ar.length ? `줄 ${J.rid} 안 보임` : `줄 ${J.rid} 없음(다리 skip)` };
   const first = (a.querySelector(':scope > .look') || a).firstElementChild;
   if ('stdKeepOld' in a.dataset) return { ok: false, msg: `옛 몸 줄(keepOld) — 줄 자리에 옛 덩이 ${desc(first)}` };
-  const catKeys = cat.filter((c) => c.kids).map((c) => c.k);
+  const eN = endNotN(row), endLive = (s) => !!s && s.children.length > 0 && ctlN(s) > 0;   // endNot 빨강 = 끝 칸 산 채(compare.cjs vis·ctl·!empty)
+  const catKeys = cat.filter((c) => c.kids && !(eN && c.k === 'end')).map((c) => c.k);
   if (J.kind === 'row') {
     if (row.mod) return { moot: `문서 줄 ${J.rid} = 모듈(${row.mod}) · 칸 비율 대조 밖` };
     if ('stdWhole' in a.dataset) return { ok: false, msg: `줄 통째 앱 덩이(비율 잃음) — 문서 칸 [${catKeys.join(',')}] → 앱 덩이 ${desc(first)}` };
     const got = ownSlots(a).filter((s) => s.children.length).map(kOf);
-    return { ok: catKeys.every((k) => got.includes(k)), msg: `문서 칸 [${catKeys.join(',')}] · 앱 칸 [${got.join(',')}]` };
+    const endBad = eN && endLive(ownSlots(a).find((x) => kOf(x) === 'end'));
+    return { ok: catKeys.every((k) => got.includes(k)) && !endBad, msg: `문서 칸 [${catKeys.join(',')}] · 앱 칸 [${got.join(',')}]${eN ? ` · 문서 endNot(${B}) — 끝 칸 ${endBad ? '산 채 그림' : '없음'}` : ''}` };
   }
   /* kind slot */
+  if (eN && J.k === 'end') { const e = ownSlots(a).find((x) => kOf(x) === 'end'); return { ok: !endLive(e), msg: `문서 endNot(${B}) — 끝 칸 없어야 · 실제 ${endLive(e) ? `산 채 그림 · id ${[...e.querySelectorAll('[id]')].slice(0, 2).map((x) => x.id).join(',')}` : e ? '빈/조작 0' : '없음'}` }; }
   const c = cat.find((x) => x.k === J.k);
   if (!c || !c.kids) return { moot: `문서 줄 ${J.rid} 카탈로그 칸 ${J.k} ${c ? '빈칸' : '없음'}` };
   if ('stdWhole' in a.dataset) return { ok: false, msg: `칸 ${J.k} 없음 — 줄 통째 앱 덩이 ${desc(first)}${'stdEmpty' in a.dataset ? ' · stdEmpty' : ''}` };
   const s = ownSlots(a).find((x) => kOf(x) === J.k);
-  const order = ownSlots(a).map(kOf).join(',') === cat.map((x) => x.k).join(',');
+  const noEnd = (k) => !(eN && k === 'end');   // endNot = 앱이 끝 칸 안 그림 → 차례 대조에서 뺌
+  const order = ownSlots(a).map(kOf).filter(noEnd).join(',') === cat.map((x) => x.k).filter(noEnd).join(',');
   if (!s) return { ok: false, msg: `칸 ${J.k} 없음 · 앱 칸 [${ownSlots(a).map(kOf).join(',')}]` };
   if (s.dataset.stdDim) return { ok: order, msg: `칸 ${J.k} 흐림(있음) «${s.dataset.stdDim}»${order ? '' : ' · 칸 차례 다름'}` };
   if ('stdEmpty' in s.dataset) return { ok: false, msg: `칸 ${J.k} 다리 칸 못 찾음(stdEmpty · 흐림 아님) · 문서 칸 조작 ${c.ctl}` };
@@ -200,7 +212,7 @@ async function judgeBlocks(page, test, J, blocks, expectGreen = true) {
       if (!tb) r = J.kind === 'nopair' ? { ok: true, msg: `탭 ${J.tab} 없음/막힘 → 그 탭 절 0` } : { ok: false, msg: `탭 ${J.tab} 못 고름` };
       else {
         const uf = J.doc ? await unfoldDoc(page, J.doc) : [];   // 접힌 절 = 펴고 잼(접힘 = 있음 판 · 편 뒤 줄 없으면 빨강 그대로)
-        r = await page.evaluate(JUDGE, J);
+        r = await page.evaluate(JUDGE, { ...J, n, ign: IGN });
         if (uf.length && r.msg) r.msg += ` · 접힘 폄 ${uf.join(',')}`;
       }
       r.target = t;
@@ -213,6 +225,27 @@ async function judgeBlocks(page, test, J, blocks, expectGreen = true) {
   console.log(`[u403-s3] ${test.info().title} :: ${res.map((r) => `${r.n}=${r.err ? 'ERR ' + r.err : r.moot ? 'MOOT ' + r.moot : (r.ok ? '초' : '빨') + ' ' + r.msg}`).join(' || ')}`);
   expect.soft(errs.filter((e) => !/ResizeObserver/.test(e)), 'pageerror 0').toEqual([]);
   return res;
+}
+
+/* 양성대조(not) — 규칙 걷으면(ign) not 블럭 자리가 뒤집혀야 · 근거: G2(960b4ee92) 01 gap «줄 gap 없음(다리 skip)» + sections.js layout gap.not ∋ 01 */
+function defineNotControl(test, n = '01', target = 'section-layout@main/gap:0-0') {
+  const J = judgeOf('칸 빠짐', target);
+  test(`양성대조 not · ${n} ${target} · 규칙 지킴 = 초록(문서 not)`, async ({ page }) => {
+    test.setTimeout(120000);
+    const errs = await boot(page); await openBlock(page, n); expect(await tab(page, J.tab), '탭').toBeTruthy();
+    const r = await page.evaluate(JUDGE, { ...J, n });
+    expect(r.ok, `블럭 ${n} · 실제 = ${r.msg}`).toBe(true);
+    expect(r.msg, '판정 = 문서 not 이 가름').toContain(`문서 not(${n})`);
+    expect(errs.filter((e) => !/ResizeObserver/.test(e)), 'pageerror 0').toEqual([]);
+  });
+  test(`양성대조 not · ${n} ${target} · 규칙 걷음 = 빨강이어야`, async ({ page }) => {
+    test.setTimeout(120000);
+    const errs = await boot(page); await openBlock(page, n); expect(await tab(page, J.tab), '탭').toBeTruthy();
+    expect(errs.filter((e) => !/ResizeObserver/.test(e)), 'pageerror 0(test.fail 앞 · 다른 까닭 빨강 막음)').toEqual([]);
+    const r = await page.evaluate(JUDGE, { ...J, n, ign: true });
+    test.fail(true, 'not 걷으면 문서 줄 있어야로 잼 → 앱(01 gap 안 그림)과 달라 빨강');
+    expect(r.ok, `블럭 ${n} · 규칙 걷음 · 실제 = ${r.msg}`).toBe(true);
+  });
 }
 
 /* 자리 표 → test 들 · NEG = { target: [블럭…] } 음성 대조(초록이어야) */
@@ -236,4 +269,4 @@ function defineSpots(test, SPOTS, NEG = {}) {
   }
 }
 
-module.exports = { defineSpots, pickBlocks, judgeOf, openBlock, JUDGE, boot, tab, unfoldDoc };
+module.exports = { defineSpots, defineNotControl, pickBlocks, judgeOf, openBlock, JUDGE, boot, tab, unfoldDoc, IGN };

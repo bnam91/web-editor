@@ -2,7 +2,7 @@
  * 잣대·블럭 넣기 = tests/dom/_u403-s2.js · 기대값 = 돌 때 js/dstd/sections.js · root 다 = test.fail [M0 전 빨강=예상]
  * 블럭 = blocks_fix 처음·가운데·끝 + 다른 묶음마다 하나 · detail = 감사가 본 차이(실패 글과 대조용 · 판정엔 안 씀) */
 const { test } = require('@playwright/test');
-const { defineSpot, defineNegative } = require('./_u403-s2.js');
+const { defineSpot, defineNegative, defineNotControl } = require('./_u403-s2.js');
 
 const SPOTS = [
 {
@@ -322,4 +322,5 @@ test.describe('U403 S2 A5', () => {
   defineNegative(SPOTS.find((s) => s.spot === "U087"), "32", "Selection main · 감사 차이 = 머리뿐(절·줄 있음)");
   /* U091 음성 없음 · 까닭 SKIP_SECS(export) — Export 문서 main 블럭(70·71·74·75) 전부 다리가 export 절을 걷음(skel-tools narrow.cjs) · 옛 75 음성 test 뺌 */
   defineNegative(SPOTS.find((s) => s.spot === "U105"), "33", "Layout 문서 자리 0 블럭");
+  defineNotControl();
 });

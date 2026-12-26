@@ -84,7 +84,7 @@ async function placeBlock(page, n0) {
 }
 
 /* 판정(페이지 안 · 자족) — kind: head | row | sec | secAdd · 돌림 { ok, exp, act, why } */
-async function judgeInPage({ doc, kind, rid, mainSecs }) {
+async function judgeInPage({ doc, kind, rid, mainSecs, n, ign }) {
   const S = (await import(new URL('js/dstd/sections.js', location.href).href)).default;
   const ASM = await import(new URL('js/dstd/asm.js', location.href).href);
   const D = S[doc];
@@ -96,6 +96,14 @@ async function judgeInPage({ doc, kind, rid, mainSecs }) {
   const headRow = D.rows.find((r) => r.kind === 'sec');
   const subHeads = new Set(D.rows.filter((r) => r.kind === 'sec' && r.rid !== 'head').map((r) => r.rid));
   const docRids = D.rows.filter((r) => r.kind !== 'sec' && !subHeads.has(r.rid)).map((r) => r.rid);
+  /* 문서 not/endNot/endOnly(카탈로그 · 지디 261227) = 앱 asm.js notFor·endsFor(apply onlyOk 한 블럭) · skelpd/compare.cjs endsOf·onlyOk 와 같은 잣대 · ign = 양성대조(not·endNot 걷음) */
+  const B = n == null ? null : String(n);
+  const ruleRow = rid ? D.rows.find((r) => r.kind !== 'sec' && r.rid === rid) : null;
+  const notN = !ign && B != null && Array.isArray(ruleRow?.not) && ruleRow.not.includes(B);
+  const headNot = (h, e) => !ign && B != null && !!h?.endNot && !Array.isArray(h.endNot) && (h.endNot[e] || []).includes(B);
+  const endsN = (h) => (h?.ends || []).filter(Boolean).filter((e) => B == null || ((!h.endOnly?.[e] || h.endOnly[e].includes(B)) && !headNot(h, e)));
+  if (kind === 'row' && notN) { const on = secs.flatMap((s) => [...s.querySelectorAll(`[data-rid="${CSS.escape(rid)}"]`)]).filter(vis);
+    return { ok: !on.length, exp: `문서 not(${B}) — ${rid} 없음`, act: on.length ? `${rid} 보임` : `${rid} 없음`, why: `보이는 절 ${shown.join(',')}` }; }
   if (kind === 'secAdd') {
     const key = /^section-(.+)@main$/.exec(doc)[1];
     const want = mainSecs ? mainSecs.includes(key) : false;
@@ -109,7 +117,8 @@ async function judgeInPage({ doc, kind, rid, mainSecs }) {
   }
   if (!secs.length) return { ok: false, exp: kind, act: `[data-std-doc=${doc}] 보이는 절 없음`, why: `보이는 절 ${shown.join(',')}` };
   if (kind === 'head') {
-    const exp = (headRow?.ends || []).filter(Boolean);
+    const exp = endsN(headRow);
+    const eCut = (headRow?.ends || []).filter((e) => headNot(headRow, e)), eNote = eCut.length ? `문서 endNot(${B}) 뺌 ${eCut.join(',')}` : '';
     const sig = (b) => { const d = [...b.querySelectorAll('svg path, svg rect, svg circle, svg line, svg polyline')].map((e) => e.getAttribute('d') || e.tagName + (e.getAttribute('x') || '') + (e.getAttribute('cx') || '') + (e.getAttribute('points') || '')).join('|');
       return { id: b.id || '', cls: String(b.className?.baseVal ?? b.className ?? ''), aria: b.getAttribute('aria-label') || '', title: b.getAttribute('title') || '', text: d ? '' : b.textContent.trim().slice(0, 20), d: d.slice(0, 160) }; };
     const outer = (L) => L.filter((b, i, a) => !a.some((x) => x !== b && x.contains(b)));
@@ -125,7 +134,7 @@ async function judgeInPage({ doc, kind, rid, mainSecs }) {
     const sec = secs[0];
     const head = sec.classList.contains('prop-sec-part') ? sec.closest('.prop-sec-group')?.querySelector(':scope > .prop-sec-head, :scope > .prop-section-title-row') : sec.querySelector(':scope > .prop-sec-head, :scope > .prop-section-title-row');
     const act = head ? outer([...head.querySelectorAll('button, [data-part="end-slot"]')]).filter(vis).map((b) => name(sig(b))) : [];
-    return { ok: JSON.stringify(act) === JSON.stringify(exp), exp, act, why: head ? '' : '머리 없음' };
+    return { ok: JSON.stringify(act) === JSON.stringify(exp), exp, act, why: [head ? '' : '머리 없음', eNote].filter(Boolean).join(' · ') };
   }
   if (kind === 'row') {
     const all = secs.flatMap((s) => [...s.querySelectorAll('[data-rid]')]);
@@ -140,6 +149,7 @@ async function judgeInPage({ doc, kind, rid, mainSecs }) {
   return { ok: false, why: `모르는 kind ${kind}` };
 }
 
+const IGN = process.env.U403_IGNORE_NOT === '1';   // 규칙 not/endNot 걷음(양성대조 판 · 기본 끔)
 /* 자리 → 판정 kind */
 const KIND = { '머리 끝 빠짐/더함': 'head', '줄 빠짐': 'row', '절 없음': 'sec', '절 더함': 'secAdd' };
 function parseTarget(t) { const m = /^([^#/]+)(?:#head|\/(.+))?$/.exec(t); return { doc: m[1], rid: m[2] || null }; }
@@ -150,7 +160,7 @@ async function judgeBlock(page, spot, n) {
   const placed = await placeBlock(page, n);
   const mainSecs = DT && DT[n] ? DT[n].secs.filter((s) => s.main).map((s) => s.k) : null;
   const uf = kind === 'row' || kind === 'sec' ? await unfoldDoc(page, doc) : [];   // 절·줄 보임 = 접힌 절은 앱 접기 단추로 펴고 잼(지디·대성 «접힘 = 있음» · 편 뒤 줄 없으면 빨강 그대로)
-  const r = await page.evaluate(judgeInPage, { doc, kind, rid, mainSecs });
+  const r = await page.evaluate(judgeInPage, { doc, kind, rid, mainSecs, n, ign: spot.ign ?? IGN });
   if (uf.length) r.why = `${r.why ? r.why + ' · ' : ''}접힘 폄 ${uf.join(',')}`;
   return { ...r, placed };
 }
@@ -181,4 +191,25 @@ function defineNegative(spot, n, why) {
   });
 }
 
-module.exports = { defineSpot, defineNegative, judgeBlock, bootU4, placeBlock };
+/* 양성대조(not) — 규칙 걷으면(ign) not 블럭 자리가 뒤집혀야 · 근거: G2(960b4ee92) 01 gap «줄 gap 없음(다리 skip)» + sections.js layout gap.not ∋ 01 */
+function defineNotControl(n = '01', target = 'section-layout@main/gap') {
+  const spot = { spot: '양성대조', kind: '줄 빠짐', target };
+  test(`양성대조 not · ${n} ${target} · 규칙 지킴 = 초록(문서 not)`, async ({ page }) => {
+    test.setTimeout(120000);
+    const errs = await bootU4(page);
+    const r = await judgeBlock(page, { ...spot, ign: false }, n);
+    expect(r.ok, `블럭 ${n} · 기대 ${JSON.stringify(r.exp)} · 실제 ${JSON.stringify(r.act)}`).toBe(true);
+    expect(String(r.exp), '판정 = 문서 not 이 가름').toContain(`문서 not(${n})`);
+    expect(errs, 'pageerror 0').toEqual([]);
+  });
+  test(`양성대조 not · ${n} ${target} · 규칙 걷음 = 빨강이어야`, async ({ page }) => {
+    test.setTimeout(120000);
+    const errs = await bootU4(page);
+    const r = await judgeBlock(page, { ...spot, ign: true }, n);
+    expect(errs, 'pageerror 0(test.fail 앞 · 다른 까닭 빨강 막음)').toEqual([]);
+    test.fail(true, 'not 걷으면 줄 있어야로 잼 → 앱(01 gap 안 그림)과 달라 빨강');
+    expect(r.ok, `블럭 ${n} · 규칙 걷음 · 기대 ${JSON.stringify(r.exp)} · 실제 ${JSON.stringify(r.act)}`).toBe(true);
+  });
+}
+
+module.exports = { defineSpot, defineNegative, defineNotControl, judgeBlock, bootU4, placeBlock };

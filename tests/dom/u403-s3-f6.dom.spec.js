@@ -2,7 +2,7 @@
  * 자리 = 감사 spots-S3(kind·target·blocks_fix·detail) · 판정·블럭 넣기·기대값(돌 때 js/dstd/sections.js) = ./_u403-S3.js
  * «나» 자리 = 지금(6ffa1c85c) 빨강이어야 함 · 음성 = 같은 판정을 그 문서가 맞게 그려지는 블럭에 걸어 초록 */
 const { test } = require('@playwright/test');
-const { defineSpots } = require('./_u403-S3.js');
+const { defineSpots, defineNotControl } = require('./_u403-S3.js');
 
 const SPOTS = [
   {"spot": "U057", "kind": "칸 빠짐", "target": "section-layout@main/dimensions:end", "root": "나", "fix": ["28", "39", "47", "48", "70", "71", "74"], "detail": "다리 칸 못 찾음(stdEmpty · 흐림 아님)"},
@@ -11,6 +11,7 @@ const SPOTS = [
   {"spot": "U102", "kind": "칸 빠짐", "target": "section-layout@main/gap:0-1", "root": "나", "fix": ["47", "70", "71", "74"], "detail": "다리 칸 못 찾음(stdEmpty · 흐림 아님)"},
   {"spot": "U130", "kind": "칸 빠짐", "target": "section-layout@main/dimensions:end", "root": "나", "fix": ["82", "83", "ng", "ngc", "x:showTableCellProperties"], "detail": "다리 칸 못 찾음(stdEmpty · 흐림 아님)"},
 ];
-const NEG = {"section-layout@main/dimensions:end": ["01", "14"], "section-typography@main/weight-size": ["01", "30"], "section-layout@main/gap:0-0": ["01", "14"], "section-layout@main/gap:0-1": ["01", "14"]};
+/* 261227 문서 not/endNot 뒤 음성 다시 고름(R1 + 그 줄 not·endNot 아님 · 근거 sections.js@960b4ee92) — dimensions:end 14→22(dimensions.endNot ∋ 14) · gap:0-0/0-1 01,14→32,82(gap.not ∋ 01·14 · H3 F6 음성과 같음) */
+const NEG = {"section-layout@main/dimensions:end": ["01", "22"], "section-typography@main/weight-size": ["01", "30"], "section-layout@main/gap:0-0": ["32", "82"], "section-layout@main/gap:0-1": ["32", "82"]};
 
-test.describe('U403 S3 F6', () => defineSpots(test, SPOTS, NEG));
+test.describe('U403 S3 F6', () => { defineSpots(test, SPOTS, NEG); defineNotControl(test); });

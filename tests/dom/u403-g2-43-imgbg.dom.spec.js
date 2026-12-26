@@ -32,8 +32,10 @@ async function scene(page, errs) {
   const tb = await tab(page, 'component');
   const m = await page.evaluate(() => {
     const pr = document.getElementById('panel-right');
+    /* 색 칸 = 다리 첫 선택자 '[id^="cmp-imgbg-color"]' 첫 맞음(✕ 뺌) → 감싸개 .prop-color-field(apply WRAP) · colorFieldHTML 은 -color/-hex/-alpha 만 냄(#cmp-imgbg-color 꼭 맞는 id 없음 · color-picker.js:1373) */
+    const pick = (id) => (id === 'cmp-imgbg-color' ? ((e) => (e && e.closest('.prop-color-field')) || e)(pr.querySelector('[id^="cmp-imgbg-color"]:not(#cmp-imgbg-color-clear)')) : pr.querySelector('#' + id));
     const one = (id) => {
-      const e = pr.querySelector('#' + id), s = e && e.closest('[data-std-doc]');
+      const e = pick(id), s = e && e.closest('[data-std-doc]');
       return { has: !!e, vis: !!e && e.getClientRects().length > 0, inRest: !!e && !!e.closest('.prop-std-rest'), doc: s ? s.dataset.stdDoc : null, secTab: s ? (s.dataset.secTab || '') : null, s };
     };
     const c = one('cmp-imgbg-color'), x = one('cmp-imgbg-color-clear');
