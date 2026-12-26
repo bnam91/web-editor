@@ -20,7 +20,9 @@ test('U403 깃발 끔 바이트 탐침', async ({ page }) => {
         const p = document.querySelector('#panel-right .panel-body');
         return { html: p.innerHTML, std: p.querySelectorAll('[data-std-doc]').length, proj: JSON.stringify(window.serializeProject()) };
       });
-      out[n] = { html: H(r.html), len: r.html.length, std: r.std, proj: H(r.proj) };
+      const norm = r.html.replace(/\b[a-z]{2,5}_[a-z0-9]{5}_[a-z0-9]{5,9}\b/g, 'ID');   // 블럭 id 는 판마다 새로 뽑힘 → 걷고 비교
+      if (process.env.U403_PROBE_DIR) fs.writeFileSync(`${process.env.U403_PROBE_DIR}/${n}.html`, norm.replace(/></g, '>\n<'));
+      out[n] = { html: H(r.html), norm: H(norm), len: r.html.length, std: r.std, proj: H(r.proj) };
     } catch (e) { out[n] = { err: String(e.message).slice(0, 200) }; }
   }
   fs.writeFileSync(process.env.U403_PROBE_OUT || 'u403-probe.json', JSON.stringify(out, null, 1));
