@@ -65,7 +65,8 @@ function dim(slot, why, skel = 'stdSkel' in slot.dataset) {
 const pick = (br, block) => (br.byBlock || []).find((e) => e.sel && block?.matches?.(e.sel)) || null;
 /* only 규약(카탈로그 a43662b · 지디 261227 판 1) — 문서 줄 only:['16','33'] = 그 블럭에서만 그림 · 블럭 열쇠 = 다리 항목 block('70,71') 또는 compDoc 의 NN · 열쇠 없는 항목 = only 줄 안 그림 */
 const blkOf = (ent) => (ent?.block ? String(ent.block).split(',') : [/section-component-([^@]+)@main/.exec(ent?.compDoc || '')?.[1]].filter(Boolean));
-const onlyOk = (r, bs) => !r.only || r.only.some((b) => bs.includes(b));
+/* not(카탈로그 1b9ce2a): 패널의 블럭이 모두 not 일 때만 줄 뺌 — 한 블럭이라도 쓰면 그림(기능 잃음 0) */
+const onlyOk = (r, bs) => (!r.only || r.only.some((b) => bs.includes(b))) && !(r.not && bs.length && bs.every((b) => r.not.includes(b)));
 const mergeX = (a = {}, b = {}) => ({ keepOld: [...(a.keepOld || []), ...(b.keepOld || [])], skip: [...(a.skip || []), ...(b.skip || [])], keepRest: [...(a.keepRest || []), ...(b.keepRest || [])], dim: { ...(a.dim || {}), ...(b.dim || {}) }, dimIfMissing: { ...(a.dimIfMissing || {}), ...(b.dimIfMissing || {}) }, mean: { ...(a.mean || {}), ...(b.mean || {}) }, drop: [...(a.drop || []), ...(b.drop || [])] });
 const DOC_OF = { size: 'layout', padding: 'layout' };
 const SKIP_SECS = new Set(['export']);   /* template = 그 블럭 byBlock 에 template 다리 있을 때만(판정 ⑤ · 없으면 옛 몸 그대로) */
