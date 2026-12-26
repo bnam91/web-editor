@@ -1,7 +1,7 @@
 import '../graph-limits.js';   // side-effect import — window.GRAPH_LIMITS 를 «이 모듈보다 먼저» 싣는다(하네스·앱 같은 길, 로드 순서 의존 없음)
 import { propPanel, state } from '../globals.js';
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // C8 13073 P1 — 표준 Position 공용(몸·머리)
-import { blockHeaderHTML, escHtml, checkHTML, stdFold } from './_helpers.js';
+import { blockHeaderHTML, escHtml, checkHTML } from './_helpers.js';
 import { wireFloatToggle, wireFloatPosition, isFloat } from '../overlay-float.js';   // 234 IAL — 공용 꼴(prop-cert 와 같은 길)
 import { renderPanel, sec, expandSection, selectionColorsSectionHTML, compTabInScope } from './_panel-frame.js';
 import { buildTypographySectionHtml } from './_typo-section.js';   // 표준 Typography 절(시트 221) — 크기칸 둘(라벨·숫자)
@@ -475,7 +475,7 @@ export function showGraphProperties(block) {
   const _radial = chartType === 'radial' ? (window.graphRadialSectionHTML?.(block) || '')
     .replace('<div class="prop-section" id="grb-radial-section">', '<div id="grb-radial-section">')
     .replace(/\s*<div class="prop-section-title">Radial Settings<\/div>/, '') : '';
-  const _f6 = compTabInScope(block), _fd = _f6 ? { fold: 'open' } : {}, _ud = stdFold(block);   // ⑥ F6-c — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 부위 색 = Component) · 끔 = 옛 바이트
+  const _f6 = compTabInScope(block), _fd = _f6 ? { fold: 'open' } : {};   // ⑥ F6-c — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 부위 색 = Component) · 끔 = 옛 바이트
   renderPanel(block, {
     header: blockHeaderHTML({
       icon: `          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#888" stroke-width="1.3">
