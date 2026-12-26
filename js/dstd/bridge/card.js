@@ -167,7 +167,7 @@ export default {
           'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요',
         }, comp: ['[id^="cmp-imgbg-color"]'] },   /* Component 탭 2단계 — 그림 배경 색 줄 = Component */
         content: { skip: ['cmp-row-type', 'cmp-row-h', 'cmp-row-del', 'cmp-row-img', 'cmp-row-add', 'cmp-row-fit'],
-          dimIfMissing: { 'cmp-img-pick-btn:0-0': IMGCELL, 'cmp-img-fit-group': IMGCELL, 'cmp-img-scale-num:0-0': IMGCELL, 'cmp-rfont-size-number:0-0': '칸을 고르면 글 크기는 Typography 에서 바꿔요' } },
+          dimIfMissing: { 'cmp-img-pick-btn:0-0': IMGCELL, 'cmp-img-fit-group': IMGCELL, 'cmp-img-scale-num:0-0': IMGCELL, 'cmp-rfont-size-number:0-0': '칸을 고르면 글 크기는 Typography 에서 바꿔요', 'line-host:0-0': '캔버스에서 칸 안 줄을 고르면 써요' } },
         'special:Featured': { dimIfMissing: { 'cmp-cell-section': CMPCELL, 'cmp-cell-cap:0-0': '그림 칸 하나를 고르고 글이 없을 때 써요' } },
         'special:Column Colors': { skip: ['cmp-c0-2', 'cmp-hd-color-clear', 'cmp-c0-3', 'cmp-c0-4', 'cmp-c0-5', 'cmp-c1', 'cmp-c1-2', 'cmp-c1-3', 'cmp-c1-4'] },
         effects: { skip: ['*'] }, selection: { skip: ['*'] },
