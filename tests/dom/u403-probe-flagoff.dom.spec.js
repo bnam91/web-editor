@@ -7,20 +7,31 @@ const H = (s) => crypto.createHash('md5').update(s).digest('hex');
 const BL = (process.env.U403_PROBE_BLOCKS || '29,37,55,30,43,38,39,31,35').split(',');
 test('U403 깃발 끔 바이트 탐침', async ({ page }) => {
   test.setTimeout(BL.length * 60000 + 60000);
+  // v3 · 바탕 두 판도 갈리던 흔들림 걷기(39 무늬번호·47 id·62 좌표 한계) — Math.random 고정 씨앗 + 패널 멈춤 기다림
+  await page.addInitScript(() => { let a = 0x9e3779b9; Math.random = () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; });
   await boot(page);
+  const scene72 = async () => {   // 72 다중 선택 = check-census 장면 그대로(글 둘 · 첫째 누름 · 둘째 Shift 실마우스)
+    await page.evaluate(() => { document.querySelectorAll('#canvas .section-block').forEach((x) => x.remove()); window.deselectAll?.(); window.addSection(); window.__pvB = new Set(document.querySelectorAll('*')); window.addTextBlock('h2'); window.addTextBlock('body'); });
+    const pts = await page.evaluate(() => { const t = [...document.querySelectorAll('#canvas .text-block')].filter((e) => !window.__pvB.has(e)); return t.map((e) => { e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }); });
+    if (pts.length < 2) throw new Error('72: 새 글 둘 없음');
+    await page.mouse.click(pts[0][0], pts[0][1]); await page.keyboard.down('Shift'); await page.mouse.click(pts[pts.length - 1][0], pts[pts.length - 1][1]); await page.keyboard.up('Shift');
+    await page.evaluate(() => { window.__u3T = undefined; });
+  };
   const out = {};
   for (const n of BL) {
     try {
-      await openBlock(page, n);
+      if (n === '72') await scene72();
+      else { try { await openBlock(page, n); } catch (e1) { if (n !== '73') throw e1; await openBlock(page, n); } }   // 73 = 부팅 뒤 섹션 흔들림에 빗나감 → 한 번 다시
       const r = await page.evaluate(async () => {
         Object.keys(window.dstdApply.FAMILY).forEach((k) => { window.dstdApply.FAMILY[k] = false; });
         const t = window.__u3T || document.querySelector('#canvas .selected');
         window.openPanelForBlock(t);
         await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 300))));
+        for (let i = 0, prev = ''; i < 20; i++) { const h = document.querySelector('#panel-right .panel-body').innerHTML; if (h === prev) break; prev = h; await new Promise((r) => setTimeout(r, 150)); }
         const p = document.querySelector('#panel-right .panel-body');
         return { html: p.innerHTML, std: p.querySelectorAll('[data-std-doc]').length, proj: JSON.stringify(window.serializeProject()) };
       });
-      const norm = r.html.replace(/\b[a-z]{2,5}_[a-z0-9]{5}_[a-z0-9]{5,9}\b/g, 'ID');   // 블럭 id 는 판마다 새로 뽑힘 → 걷고 비교
+      const norm = r.html.replace(/\b[a-z][a-z0-9]{1,5}_[a-z0-9]{5,9}(?:_[a-z0-9]{5,9})?\b/g, 'ID');   // 블럭 id 는 판마다 새로 뽑힘 → 걷고 비교
       if (process.env.U403_PROBE_DIR) fs.writeFileSync(`${process.env.U403_PROBE_DIR}/${n}.html`, norm.replace(/></g, '>\n<'));
       out[n] = { html: H(r.html), norm: H(norm), len: r.html.length, std: r.std, proj: H(r.proj) };
     } catch (e) { out[n] = { err: String(e.message).slice(0, 200) }; }
