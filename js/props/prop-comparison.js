@@ -104,7 +104,7 @@ export function showComparisonProperties(block) {
       fill: `
         <div class="prop-row"><span class="prop-label">${colName}</span></div>
         <div class="prop-color-row"><span class="prop-label">Header fill</span>${colorFieldHTML({ idPrefix: 'cmp-c' + idx + 'HdBg', hex: hdBgVal })}</div>
-        <div class="prop-color-row"><span class="prop-label">Header text color</span>${colorFieldHTML({ idPrefix: 'cmp-c' + idx + 'HdText', hex: hdTextVal })}</div>
+        <div class="prop-color-row"><span class="prop-label" title="Header text color">Head text</span>${colorFieldHTML({ idPrefix: 'cmp-c' + idx + 'HdText', hex: hdTextVal })}</div>
         <div class="prop-color-row--aux">
           <button class="prop-align-btn prop-align-btn--aux cmp-hd-color-clear" data-col="${idx}" title="헤더 색 초기화 — 칼럼 색을 따른다">Reset</button>
         </div>

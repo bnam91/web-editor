@@ -510,7 +510,7 @@ export function showTableProperties(block) {
 `),
       /* ★C8 A(현빈 13108 L4 · 13077 · 12829) — 옛 Layout 몸(비율·병합·글 정렬·세로 정렬·열/행 간격·행 높이) = 표 전용 칸 → Component Content 끝(id·키·배선 무변 · 자리만) · 표 Layout 절 없음 */
 
-      sec('padding', `${layoutSlotNumberHTML({ id: 'tbl-pad-number', label: 'Cell padding', min: 0, max: 40, value: curPad })}${layoutPadSlotHTML({ xId: 'tbl-padx-number', x: curTablePadX, max: 120 })}`),
+      sec('padding', `${layoutSlotNumberHTML({ id: 'tbl-pad-number', label: 'Cell pad', min: 0, max: 40, value: curPad })}${layoutPadSlotHTML({ xId: 'tbl-padx-number', x: curTablePadX, max: 120 })}`),
       sec('appearance', appearanceSectionHTML({ prefix: 'tbl', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: _f6 }), { fold: _f6 ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'tbl' }) }),   // A4 Opacity 만 · F6-a 깃발 = 모서리 칸 흐림+까닭(표는 반지름 키 없음 · 새 키 0)
       sec('typography', `
       ${buildTypographySectionHtml({
