@@ -5,9 +5,9 @@
 const { test, expect } = require('@playwright/test');
 const { boot, openBlock } = require('./_u403-S3.js');
 
-const CASES = [['22', 'shape'], ['25', 'shape'], ['26', 'shape'], ['27', 'shape'], ['45', 'brg']];
-const EYE = { shape: '#shape-fill-eye', brg: '#brg-fill-eye' };
-const HEX = { shape: '#shape-color-hex', brg: '#brg-hex' };
+const CASES = [['22', 'shape'], ['25', 'shape'], ['26', 'shape'], ['27', 'shape'], ['45', 'brg'], ['32', 'grb']];   /* 32 = 지디 CHART 판 ④ · 눈 = color-text:end(탑-b 36d1675fa) */
+const EYE = { shape: '#shape-fill-eye', brg: '#brg-fill-eye', grb: '#grb-fillsec-eye' };
+const HEX = { shape: '#shape-color-hex', brg: '#brg-hex', grb: '#grb-label-hex' };
 
 /* 화소 셈(브라우저 안) — data URL 그림의 사각 [x,y,w,h] 안에서 rgb 가 c 와 ±12 인 화소 수(2px 걸음) */
 const countIn = (page, url, box, rgb) => page.evaluate(async ([u, b, c]) => {
