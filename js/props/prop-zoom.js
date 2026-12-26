@@ -180,7 +180,7 @@ export function showZoomProperties(block) {
           showLetterSpacing: false, showLineHeight: false, showHighlight: false,
           omitHidden: true,   // 크기칸 #zm-typo-size-number(옛 zm-txs 쌍 · 부품 계약) · 저장 키 txs 그대로
         })}
-      </div>${offClose(txOn)}`),
+      </div>${offClose(txOn)}`, { fold: 'open' }),   // U403 F5 — Typography 머리 끝 접기(section-typography@main#head · lorem·style-code 끝은 판정 대기)
       sec('fill', `
       ${fillSectionHTML({ prefix: 'zm-fillstd', hiddenWhy: '', hidden: fillHiddenOf(block), on: !isChecker, colorHtml: colorFieldHTML({ idPrefix: 'zm-fill', hex: fillHex, alpha: fillAlpha }) })}
       ${offOpen(txOn, '글자 꺼짐 — Typography 절 «글자»를 켜면 고칠 수 있다')}<div style="${dim(txOn)}">
