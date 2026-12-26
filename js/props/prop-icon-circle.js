@@ -45,6 +45,7 @@ export function showIconCircleProperties(block) {
 
   const hasImage = block.classList.contains('has-image');
   const std = compTabInScope(block);   // ★③ F3-b — COMP_TAB_FAMILY.f3 켜면 범위 안 = 에셋과 같은 표준 접기(13540 ⑨) · 끔 = 옛 바이트
+  const _dA = !!window.dstdApply?.FAMILY?.asset;   // U403 e3×d91 ⓔ2(지디 261227) — 깃발 asset 켬만 Fill ＋ = 몸(14~19 prop-asset.js:147 꼴) · 머리 = 접기 · 끔 = 옛 바이트
 
   renderPanel(block, {
     header: blockHeaderHTML({
@@ -85,8 +86,8 @@ export function showIconCircleProperties(block) {
         </select>
       </div>
       </div>`),
-      sec('fill', fillSectionHTML({ prefix: 'icb-fill', hiddenWhy: '', hidden: fillHiddenOf(block), on: _fillOn, ...(std ? { std: true } : {}) /* 미카사 34b ◑ · 지디 — 13540 ① 표준 꼴 = 눈 보임 · − 숨김(css:1528 data-std-form) · 빈 원 = ＋만(시안 ①) 그대로 */, colorHtml: colorFieldHTML({ idPrefix: 'icb-bg', hex: _lastFill, alpha: bgAlpha }) }),
-        { headTools: fillHeadToolsHTML({ prefix: 'icb-fill', on: _fillOn, std: std || undefined }), std: std || undefined }),   // F3-b — 범위 안 = 409④ 머리 접기 토글(에셋 꼴)   // 표준 Fill F2-3 — 옛 «채움» 토글(icb-fill-toggle) → 머리 ＋ / 줄 −(없음 = 'transparent' = 옛 끔 값 · 편집 = 체커 · Figma 투명)
+      sec('fill', fillSectionHTML({ prefix: 'icb-fill', hiddenWhy: '', hidden: fillHiddenOf(block), on: _fillOn, ...(std ? { std: true } : {}), ...(_dA ? { dstd: true } : {}) /* 미카사 34b ◑ · 지디 — 13540 ① 표준 꼴 = 눈 보임 · − 숨김(css:1528 data-std-form) · 빈 원 = ＋만(시안 ①) 그대로 */, colorHtml: colorFieldHTML({ idPrefix: 'icb-bg', hex: _lastFill, alpha: bgAlpha }) }),
+        { headTools: fillHeadToolsHTML({ prefix: 'icb-fill', on: _fillOn, std: std || undefined, ...(_dA ? { dstd: true } : {}) }), std: std || undefined }),   // F3-b — 범위 안 = 409④ 머리 접기 토글(에셋 꼴)   // 표준 Fill F2-3 — 옛 «채움» 토글(icb-fill-toggle) → 머리 ＋ / 줄 −(없음 = 'transparent' = 옛 끔 값 · 편집 = 체커 · Figma 투명)
       /* ★표준 Stroke 부품(현빈 261123 · 8910 strokestd2 4) — 없음 = data-border none(옛 키 · 옛 «없음» 고르기 그대로) · 머리 ＋ = 실선
          ★새 키 2(지디 261123 (가)): borderW·borderColor — 기본(3px · 편집기 토큰 --ui-border 가 지금 그리는 색)과 다를 때만 저장 → 옛 저장본 바이트 무변
          위치 = 안쪽 막힘(CSS border + 전역 box-sizing:border-box) · 옛 «스타일» select = line-style 슬롯(실선·점선 · 단계 3 팝오버로) */
