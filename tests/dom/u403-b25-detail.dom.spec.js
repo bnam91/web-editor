@@ -61,3 +61,18 @@ test('⑥ 01 레이아웃 rest 덩이', async ({ page }) => {
   await page.locator('#panel-right').screenshot({ path: shotPath('b25-01-layout.png') });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* ⑦ Component 탭 바깥 선 줄(grd-outline-stroke · mod-stroke-sides) 상자 — e4 «줄은 있으나 안 보임»이 Component 탭을 연 채로도 맞는지(Design 탭에선 숨는 게 맞음) · 29·37·55 */
+for (const n of ['29', '37', '55']) {
+  test(`⑦ ${n} Component 탭 바깥 선 줄 상자`, async ({ page }) => {
+    test.setTimeout(90000); const errs = await boot(page); await openBlock(page, n);
+    const tab = await page.evaluate(() => { const t = document.querySelector('#panel-right [data-rp-tab="component"]'); if (t) t.click(); return !!t; });
+    await settle(page);
+    const out = await page.evaluate((boxSrc) => { const box = eval(boxSrc); const r = document.querySelector('#panel-right [data-rid="grd-outline-stroke"]'); if (!r) return { found: false }; const s = r.closest('.prop-section'); return { found: true, row: box(r), sec: box(s), secState: s?.dataset.secState || '', kids: [...r.querySelectorAll('*')].slice(0, 6).map((c) => (c.id || String(c.className).slice(0, 30)) + ':' + JSON.stringify(box(c))), ctls: [...r.querySelectorAll('input,select,button')].map((c) => c.id).slice(0, 6) }; }, box.toString());
+    console.log(`[b29 outline ${n}] tab=${tab} ${JSON.stringify(out)}`);
+    await page.locator('#panel-right').screenshot({ path: shotPath(`b29-outline-${n}.png`) });
+    expect.soft(tab, '전제: Component 탭 단추').toBe(true);
+    if (out.found) expect.soft(out.sec.h > 0 && out.row.h > 0, `★${n} Component 탭 바깥 선 줄 높이 > 0 ${JSON.stringify(out)}`).toBe(true);
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}
