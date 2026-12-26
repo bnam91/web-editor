@@ -104,7 +104,7 @@ export default {
         'special:Center': { keepOld: ['rdl-center-samples'], dimIfMissing: { 'rdl-center-number:0-0': CENTER_ON, 'rdl-centerdx-number:0-0': CENTER_ON, 'rdl-centerclip-circle:0-0': CENTER_IMG } },
         'special:Label': { dimIfMissing: { 'rdl-labelgap-number:0-0': '라벨이 바깥·아래일 때 써요', 'rdl-labelwidth-number:0-0': '라벨이 바깥일 때 써요' } },
         layout: { dim: { 'dimensions:0-0': NO, 'dimensions:0-1': NO, 'dimensions:end': NO } },
-        typography: { keepOld: ['weight-size'], notes: ['판정 대기 · 지디 261223 ⓑ · 부위 라벨(지디 판정 A4 261128 · rpqa g4#8) 유지 — 크기 줄(weight-size)만 옛 몸 그대로'], dim: { 'font:0-0': NO, 'text-style:0-0': NO, 'line-height:0-0': NO, 'line-height:0-1': NO, 'text-alignment:0-0': NO } },
+        typography: { keepOld: ['weight-size'], notes: ['판정 대기 · 지디 261223 ⓑ · 부위 라벨(지디 판정 A4 261128 · rpqa g4#8) 유지 — 크기 줄(weight-size)만 옛 몸 그대로', '46 Typography 머리 끝 더미(lorem)·번호(style-code) 뺌 — 글 더미·번호 할 일 없음 (U403-D3-TYPOHEAD 261227) · 단추 0(흐린 단추도 안 둠) · 문서 머리에서 뺌 = 대성 only'], dim: { 'font:0-0': NO, 'text-style:0-0': NO, 'line-height:0-0': NO, 'line-height:0-1': NO, 'text-alignment:0-0': NO } },
         fill: { dim: { 'cvar:0-0': NO, ...TXT_COL_DIM } } } },
   ],
 };
