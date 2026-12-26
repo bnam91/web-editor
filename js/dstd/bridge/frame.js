@@ -156,7 +156,7 @@ const MODAL_SEC = {
   fill: { 'color:0-0': 'mdl-bg-color', 'color:end': 'mdl-fill-eye', 'color-text:0-0': 'mdl-typo-color-hex', 'cvar:0-0': 'mdl-typo-color-chips', 'part-color:0-0': 'mdl-ic-color', 'bg-img:0-0': ['mdl-bg-img-btn', 'mdl-bg-img-input'], 'bg-img:end': 'mdl-bg-img-clear' },
   stroke: { 'stroke-sides': 'mdl-stroke-body' },
   appearance: { corners: '.ui-appearance' },
-  effects: { 'shadow-preset': 'mdl-drop-group', 'mdl-deco-tail:0-0': 'mdl-deco-tail-group', 'mdl-deco-tape:0-0': 'mdl-deco-tape-group' },   /* U403 blk — Decoration 효과 줄 = 카탈로그 mol-hint(556f0cc · 열쇠 0) · 꼬리·테이프 단추 묶음 = 제 줄 */
+  effects: { 'shadow-preset:0-0': 'mdl-drop-group', 'mdl-deco-tail:0-0': 'mdl-deco-tail-group', 'mdl-deco-tape:0-0': 'mdl-deco-tape-group' },   /* U403 blk — Decoration 효과 줄 = 카탈로그 mol-hint(556f0cc · 열쇠 0) · 꼬리·테이프 단추 묶음 = 제 줄 */
   template: TPL_SEC,
 };
 const MODAL_EXC = (grid) => ({
@@ -168,7 +168,8 @@ const MODAL_EXC = (grid) => ({
   fill: { stateWhy: { 'bg-img:end': '이미지 제거 단추는 배경 그림 있을 때만(prop-modal.js:254 hasBgImg)', 'part-color:0-0': '아이콘 판 모달(icon·icon-stack)일 때만 아이콘색 칸(prop-modal.js:147 isIcon)' }, drop: ['mdl-fill-remove', '[data-own="typography"]:has(#mdl-typo-fill-eye)'], notes: [FILL_RM_NOTE, OMIT('color-bg:0-0·end', '모달 배경 = color 줄(mdl-bg-color)'), OMIT('color-text:end', '모달 글자색 눈은 늘 막힘(prop-modal.js:168 eye 안 줌)'), OMIT('part-color:0-0(아이콘 판 아닐 때·그림 아이콘)', '아이콘색 칸 없음 · 아이콘 판은 다리 산 칸'), OMIT('bg-img:end(그림 없을 때만)', '이미지 제거 단추는 그림 있을 때만')] },
   stroke: { drop: ['{p}-stroke-sides'], note: SIDES_NOTE },
   /* 꼬리·테이프 묶음이 제 줄로 나가면 남는 Decoration 효과 줄 껍데기(⚙ 여닫이 = 빈 몸 · 라벨 «꼬리»«테이프»만 · prop-modal.js:301-314) = 보관함(card.js:81 꼴 · 잃는 기능 0) */
-  effects: { drop: ['[id="mdl-fx-deco"]'], notes: ['mdl-fx-deco = 카탈로그 556f0cc mol-hint(라벨 하나 · ⚙ 여닫이 0-0 칸 걷음) → 다리 열쇠 0 · 앱 여닫이·라벨 껍데기 drop(여닫을 몸 0 · 꼬리·테이프 = 제 줄 · 지디 261227)'], note: FX_NOTE },
+  effects: { drop: ['[id="mdl-fx-deco"]', '[id="mdl-fx-shadow"]'],   /* mdl-fx-shadow = 그림자 단추 묶음(mdl-drop-group)을 shadow-preset 칸으로 옮긴 뒤 남는 효과 줄 껍데기(prop-modal.js:290 · card.js:89 50 꼴 · 지디 261227 ⓑ) */
+  notes: ['mdl-fx-deco = 카탈로그 556f0cc mol-hint(라벨 하나 · ⚙ 여닫이 0-0 칸 걷음) → 다리 열쇠 0 · 앱 여닫이·라벨 껍데기 drop(여닫을 몸 0 · 꼬리·테이프 = 제 줄 · 지디 261227)'], note: FX_NOTE },
 });
 
 export default {
