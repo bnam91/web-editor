@@ -147,7 +147,8 @@ export default {
       sec: { template: TPL,
         content: { 'cmp-col-add:0-0': 'cmp-col-add', 'prop-cell-card': CMP_COLS, 'cmp-img-pick-btn:0-0': 'cmp-img-pick-btn', 'cmp-img-fit-group': 'cmp-img-fit-group', 'cmp-img-scale-num:0-0': 'cmp-img-scale-num', 'cmp-rfont-size-number:0-0': 'cmp-rfont-size-number' },
         'special:Featured': { 'cmp-cell-section': 'cmp-cell-section', 'cmp-cell-cap:0-0': 'cmp-cell-cap', 'cmp-feat-group': 'cmp-feat-group', 'cmp-scale-num:0-0': 'cmp-scale-num' },
-        'special:Column Colors': { 'cmp-c0': CMP_COLORS }, typography: { 'weight-size:0-1': 'cmp-tfont-size-number' }, layout: { 'gap:0-0': 'cmp-rowgap-num' } },
+        'special:Column Colors': { 'cmp-c0': CMP_COLORS }, 'special:Fill': { 'cmp-imgbg-color': '[id^="cmp-imgbg-color"]' },   /* 상태 D 덧 머리(그림 배경 색 줄째 · moveComp 걷음) */
+        typography: { 'weight-size:0-1': 'cmp-tfont-size-number' }, layout: { 'gap:0-0': 'cmp-rowgap-num' } },
       exc: {
         layout: { dim: {
           'gap:0-1': '이 블럭은 간격이 하나예요',
@@ -169,7 +170,7 @@ export default {
         fill: { dim: {
           'color:0-0': '비교표는 칸마다 색을 Component «Column Colors» 에서 정해요',
           'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요',
-        }, comp: ['[id^="cmp-imgbg-color"]'] },   /* Component 탭 2단계 — 그림 배경 색 줄 = Component */
+        } },
         content: { dim: dimRows(['cmp-row-type', 'cmp-row-h', 'cmp-row-del', 'cmp-row-img', 'cmp-row-add', 'cmp-row-fit'], '줄 칸은 위 열 덩이 안에서 고쳐요'),
           dimIfMissing: { 'cmp-img-pick-btn:0-0': IMGCELL, 'cmp-img-fit-group': IMGCELL, 'cmp-img-scale-num:0-0': IMGCELL, 'cmp-rfont-size-number:0-0': '칸을 고르면 글 크기는 Typography 에서 바꿔요', 'line-host:0-0': '캔버스에서 칸 안 줄을 고르면 써요' } },
         'special:Featured': { dimIfMissing: { 'cmp-cell-section': CMPCELL, 'cmp-cell-cap:0-0': '그림 칸 하나를 고르고 글이 없을 때 써요' } },

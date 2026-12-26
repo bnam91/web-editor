@@ -1,8 +1,8 @@
-/* dstd 예외 덮개(P4-BASE-DESIGN ⑤) — 다리로 안 되는 칸만 적는다. 차례 = skip → mean → (옮겨 심기) → comp → dim → (빈칸) → rest.
+/* dstd 예외 덮개(P4-BASE-DESIGN ⑤) — 다리로 안 되는 칸만 적는다. 차례 = skip → mean → (옮겨 심기) → keepRest → dim → (빈칸) → rest.
  * 꼴: { v: 1, blocks: { <묶음>: { <절 key>: {
  *   skip: ['<열쇠>' | '*'],              — 그 칸(또는 '*' = 절 통째) 옮기지 않음 · 옛 몸 그대로
  *   mean: { '<열쇠>': '<다른 열쇠>' },    — 이 묶음에선 칸 뜻이 다름(다리 값을 다른 열쇠 것으로)
- *   comp: ['<앱 id 끝말>'],               — 옮긴 뒤 그 칸 줄을 Component 몫으로 표(data-std-comp)
+ *   keepRest: ['<선택자>'],               — 칸 0 덩이(id·칸 없음)도 버리지 말고 rest 로(applyComp 덧 머리가 다리 열쇠로 가져감)
  *   dim: { '<열쇠>': '<까닭 한 줄>' },    — 흐림(disabled + aria-disabled + title + data-std-dim)
  *   rest: ['<앱 id>'] · notes: [{ block, rule, src, keep }] — 기록만(apply 는 안 읽음 · 다리에 없으면 저절로 rest)
  * } } } } · 열쇠 = bridge.js 와 같은 "<rid>:<줄>-<칸>" · 묶음 내용 = exceptions/<묶음>.js(생성 = tools/dstd-gen.mjs) · next 는 안 합침 */
