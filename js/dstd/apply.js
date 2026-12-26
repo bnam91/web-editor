@@ -87,12 +87,14 @@ function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = 
   const modOf = (row) => row.parentElement?.closest('[data-mod][data-rid]')?.dataset.rid;
   const kOf = (row, k) => { const m = modOf(row); return m && map[`${m}/${k}`] !== undefined ? `${m}/${k}` : k; };
   const place = (L) => { if (L.n.closest('.prop-std')) return L.n; const body0 = L.n.closest('.prop-sec-body'); const sh = shellWrap(L.n, body0); return sh; };
-  const rows0 = docRows.filter((r) => r.kind !== 'sec');
+  const rows0 = docRows.filter((r) => r.kind !== 'sec' && r.kind !== 'sub');
   const rows = st.form === 'asis' ? rows0 : rows0.map((r) => (r.mod ? r : { ...r, label: st.form }));
   std = document.createElement('div');
   std.className = 'prop-std';
   std.innerHTML = ASM.sectionLook(APP, rows, blk);   /* blk = 머리 끝 칸 endOnly(카탈로그 endsFor · 9d0e0ca) · shortcut: 여러 블럭 항목은 첫 블럭으로 가름, endOnly 가 그 블럭들을 갈라 적으면 항목을 나눌 것 */
-  std.querySelectorAll('.idline').forEach((e) => e.remove());   /* 카탈로그 부품 ID 줄 = 앱 패널엔 노드째 0(css 숨김만으론 textContent 에 «ctrl-…» 샘 · layout-qt-frame-366 Q1) */
+  std.querySelectorAll('.idline').forEach((e) => e.remove());
+  docRows.forEach((r, i) => { if (r.kind !== 'sub') return; const sub = document.createElement('div'); sub.className = 'prop-sec-sub-row'; sub.innerHTML = `<span class="prop-field-label prop-sec-sub">${String(r.title).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)}</span>`;   /* 하위 제목 = _panel-frame 묶음 하위 라벨 꼴(새 CSS 0) */
+    const nx = docRows.slice(i + 1).find((x) => x.kind !== 'sub' && x.kind !== 'sec' && x.rid), at = nx && std.querySelector(`:scope > [data-rid="${CSS.escape(nx.rid)}"]`); if (at) at.before(sub); else std.appendChild(sub); });   /* 카탈로그 부품 ID 줄 = 앱 패널엔 노드째 0(css 숨김만으론 textContent 에 «ctrl-…» 샘 · layout-qt-frame-366 Q1) */
   for (const row of std.querySelectorAll('[data-rid]')) {
     const rid = row.dataset.rid;
     if (row.dataset.mod && map[rid] === undefined && !row.querySelector('[data-rid]')) {   /* 모듈 그리개 0(앱) = 빈 틀 · '<모듈 rid>/…' 다리 덩이를 열쇠 차례로 통째 */
@@ -207,9 +209,12 @@ function applyComp(panel, block, fam, st) {
     if (r.kind !== 'sec') { if (!r.hold && onlyOk(r, bs)) cur?.rows.push(r); continue; }
     const state = r.state ?? /sec «([^»]+)»/.exec(r.note || '')?.[1];
     /* 같은 앱 절로 가는 머리 줄 여럿(29·55 Content › … 다섯) = 한 몫 — 따로 돌면 둘째 applyRows 가 첫 .prop-std 를 rest 로 밀어냄 */
-    cur = (state && parts.find((p) => p.state === state)) || (parts.push({ state, rows: [] }), parts.at(-1));
+    const had = state && parts.find((p) => p.state === state);
+    cur = had || (parts.push({ state, rows: [] }), parts.at(-1));
+    if (had && r.title) cur.rows.push({ kind: 'sub', title: r.title });   /* 한 덩이 둘째 머리부터 = 문서 자리에 하위 제목 줄(지디 261227 Q3 ① · 29/37/55·30·43·38·39) */
   }
   for (const { state, rows } of parts) {
+    if (!rows.some((r) => r.kind !== 'sub')) continue;
     let main = state && [...panel.querySelectorAll(COMP_SEC)].find((s) => s.dataset.secState === state);
     /* 덧 머리(상태 D · 앱에 없는 special:<제목> 절) = 다리 있으면 그 절을 지어 그림(moveComp 걷음 · 지디 261226 ④⑤ · 자리·제목 = 옛 moveComp 와 같은 compBody) */
     const has = (v) => { const q = v.replaceAll('{p}', P); try { return !!panel.querySelector(/^[.\[]/.test(q) ? q : '#' + CSS.escape(q)); } catch (e) { return false; } };
@@ -223,6 +228,10 @@ function applyComp(panel, block, fam, st) {
     main.dataset.stdDoc = doc.id;
     main.dataset.stdForm = st.form;
   }
+  /* 절 차례 = 문서 머리 차례(지디 261227 Q5 ② (ㄱ) · 30·31·35·39·43) — 문서가 가진 앱 절만 · 맨 앞 것 자리에 문서 차례로 모음 */
+  const els = parts.map((p) => p.state && [...panel.querySelectorAll(COMP_SEC)].find((s) => s.dataset.secState === p.state)).filter(Boolean);
+  const same = els.filter((e) => e.parentElement === els[0]?.parentElement);
+  if (same.length > 1) { const first = same.reduce((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_PRECEDING ? b : a)); const mark = document.createComment(''); first.before(mark); mark.replaceWith(...same); }
 }
 
 export function dstdApply(panel, block) {
