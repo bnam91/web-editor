@@ -1597,6 +1597,11 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
              r.sides[2] && _rect(r.x, r.y + r.h - r.bw, r.w, r.bw, r.color), r.sides[3] && _rect(r.x, r.y, r.bw, r.h, r.color)];
         rs.filter(Boolean).forEach((n) => out.children.push(n));
       });   // ③d — 칸 프레임 자르기 끔: 앱은 칸이 내용만큼 자라 글을 안 자른다(행 track auto/최소 px) · Figma 칸은 고정 크기라 켜 두면 앱과 다르다(미카사 재실기 2)
+      /* 0.9.16 카드 목록 r8 X1 — Figma 레이어 이름 = 레이어 줄 이름(Cards › Card N › Image · Label › Title · Body) · 카드 목록만(다른 그리드 바이트 0) */
+      if (fb.classList.contains('cardlist-block')) {
+        const _nm = (n) => { if (!n || typeof n !== 'object') return; if (n.type && n.id && !n.name) { const e = n.id === fb.id ? fb : fb.querySelector(`[id="${n.id}"]`); if (e?.dataset.layerName) n.name = e.dataset.layerName; } Object.values(n).forEach(_nm); };
+        _nm(out);
+      }
       return out;
     }
     function _frameBlock(fb) {

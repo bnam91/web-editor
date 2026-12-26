@@ -3858,6 +3858,7 @@ document.addEventListener('keydown', e => {
       // (tb-h1 104 / tb-h2 72 / tb-h3 52 / tb-body 36). 이후 +/-로 미세조정 가능.
       contentEl.style.fontSize = '';
       window.frameGridCellTextSize?.(tb, contentEl, cls);   // 13249 ⑨ 칸 안이면 표준 대신 칸 글 크기(36/32/28/24) · 칸 밖 = 위 그대로
+      const _wasPh = contentEl.dataset.isPlaceholder === 'true';   // 0.9.16 카드 목록 — 아래 자가보정 앞 자리글 여부(카드 안 짧은 자리글 유지용)
       // TODO-QA: 타입 변환 시 data-placeholder 텍스트도 새 타입에 맞게 갱신
       // 잘못 켜진 placeholder 플래그 정정 — 실제 글자가 있으면 플래그 끔(block-drag.js:496 자가보정과 동일 기준)
       if (contentEl.dataset.isPlaceholder === 'true' && contentEl.textContent.trim() !== '') {
@@ -3874,6 +3875,7 @@ document.addEventListener('keydown', e => {
       } else if (phMap[cls]) {
         contentEl.dataset.placeholder = phMap[cls];
       }
+      window.cardListTypeChanged?.(tb, contentEl, _wasPh);   // 0.9.16 카드 목록 보완 ④(지디 판) — 카드 안 = «제목»/«설명» 그대로 · 카드 밖 손 0
       // 레이어 패널 이름 동기화: 자동이름 모드(사용자 rename 없음)일 때만 유형 라벨 갱신
       if (!tb.dataset.layerName) {
         const nameSpan = tb._layerItem?.querySelector('.layer-item-name');

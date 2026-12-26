@@ -368,6 +368,7 @@
 }
 .frame-block[data-grid-cell] { min-height: 0; }   /* .frame-block 기본 최소(위 60)를 칸에선 푼다 — 글 든 칸 = 내용 높이 */
 .frame-block[data-grid-cell]:not(:has(> :not(.drop-indicator))) { min-height: var(--fg-cell-min); }
+.cardlist-block .frame-block[data-grid-cell][data-card-role="media"] { min-height: 0; }   /* 0.9.16 카드 목록 — 그림 칸(겹침 = 그림이 카드 배경이라 빈 칸) = 빈 칸 최소 안 받음(겹침 손잡이가 라벨만 남기는 데까지 · 분리 = 에셋이 들어 있어 무변) */
 /* 선택 상태: 자식 pointer-events 복원 */
 .frame-block.selected * {
   pointer-events: auto;

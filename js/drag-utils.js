@@ -527,7 +527,7 @@ let _dblGesture = null;   // { frame, entered } — 제스처 첫 mousedown 때 
 let _phRedispatch = false;
 function _gridPhTextAt(e) {
   const gh = e.target?.closest?.('.frame-block[data-layout="grid"]'); if (!gh) return null;
-  return [...gh.querySelectorAll(':scope > [data-grid-cell="true"] > .text-block')].find((tb) => {
+  return [...gh.querySelectorAll(':scope > [data-grid-cell="true"] > .text-block, :scope > [data-grid-cell="true"] > [data-card-role="grid"] > [data-card-role^="label"] > [data-card-role="label-box"] > .text-block')].find((tb) => {   // + 0.9.16 카드 목록 Label 안 글(C9 · r3 꼴)
     if (tb.classList.contains('editing') || !tb.querySelector('[data-is-placeholder="true"]')) return false;
     const r = tb.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
   }) || null;

@@ -777,6 +777,7 @@
     <div class="fp-dropdown-menu" id="fp-component-menu">
       <button class="fp-menu-item" onclick="addTableBlock();toggleFpDropdown('fp-component-dropdown')">Table</button>
       <button class="fp-menu-item" onclick="addCanvasBlock();toggleFpDropdown('fp-component-dropdown')">Card</button>
+      <button class="fp-menu-item" onclick="addCardListBlock();toggleFpDropdown('fp-component-dropdown')">Card List</button><!-- 0.9.16 카드 목록(새 그리드 바탕 · js/blocks/cardlist-block.js) · 옛 Card 줄 그대로(현빈 답 전 «둘 다») -->
 <button class="fp-menu-item" onclick="addGraphBlock();toggleFpDropdown('fp-component-dropdown')">Graph</button>
       <button class="fp-menu-item" onclick="addDividerBlock();toggleFpDropdown('fp-component-dropdown')">Divider</button>
       <!-- ★★261019 현빈 — 「★중앙 플로팅 패널에서 컴퍼넌트 패널에서 ★gap 블럭 버튼은 ★숨기기 해줘.
@@ -1271,6 +1272,7 @@
 <script src="js/panel-dispatch.js"></script>
 <script src="js/block-edit.js"></script>
 <script type="module" src="js/blocks/canvas-block.js"></script>
+<script type="module" src="js/blocks/cardlist-block.js"></script><!-- 0.9.16 카드 목록 — 입구 window.addCardListBlock · 패널 절 cardListSections(prop-frame) -->
 <script type="module" src="js/blocks/iconify-block.js"></script>
 <script type="module" src="js/blocks/mockup-block.js"></script>
 <script type="module" src="js/blocks/step-block.js"></script>
