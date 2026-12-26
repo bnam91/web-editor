@@ -48,7 +48,7 @@ export default {
    "sec": {
     "position": { "alignment:0-0": ".prop-section[data-sec=\"layout\"] .prop-align-group", "alignment:end": ".msp-dist-btn" },
     /* 여럿 고름 Appearance(Opacity) = 표준 모듈 줄(지디 261227 ⓔ10 · 261223 ⑥ skip 거둠 · prop-multisel.js _msOpHTML) */
-    "appearance": { "corners": "[data-sec=\"appearance\"] .ui-appearance" },
+    "appearance": { "opacity": "[data-sec=\"appearance\"] .ui-appearance" },
     "layout": { "dimensions:0-0": "{p}-w", "dimensions:0-1": "{p}-h" },
     "typography": { "weight-size:0-1": ["{p}-font-size", "{p}-font-size-apply"] }
    },
