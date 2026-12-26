@@ -44,6 +44,7 @@ const FIX_MD5 = '0f16c6f71bb7b0276c5bef582d6dcc4c';   /* 바탕 6ecb8848a 에서
 const FIX_OLD = ['ee5e39dd1', 'ae333118674a4e7c02033af1d2f31ff9'];
 
 /* 넣는 식 · 블럭 class — check-census STATES 꼴(같은 번호) · ng/ngc/annotation 만 따로 */
+const ICON_SVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='10' fill='currentColor'/></svg>";   /* check-census.dom.spec.js:18 그대로(61 아이콘 스티커) */
 const ADD = {
   '01': ["addTextBlock('h1')", 'text-block'], '02': ["addTextBlock('h2')", 'text-block'], '03': ["addTextBlock('h3')", 'text-block'],
   '04': ["addTextBlock('body')", 'text-block'], '05': ["addTextBlock('caption')", 'text-block'], '06': ["addTextBlock('label')", 'text-block'],
@@ -63,6 +64,16 @@ const ADD = {
   annotation: ['ANNOT', 'annotation-block'], ng: ['NG', 'frame-block'], ngc: ['NGC', 'frame-block'],
   /* 70 섹션(라벨 클릭) · 71 섹션(몸 클릭 · 같은 패널) = selectSection(editor.js:4658) · 74 = 유튜브 썸네일 섹션 addYoutubeThumbSection(block-factory.js:1666 · data-thumb="youtube" · 핀 484) */
   '70': ['SEC', 'section-block'], '71': ['SEC', 'section-block'], '74': ['YT', 'section-block'],
+  /* U403 덧 — check-census STATES(ccc4cdb06 :27~29 · :33 · :49~53 · 73 = :56 SPECIAL) 넣는 식·class 그대로 · 앱 addAssetBlock(block-factory.js:907) · addShapeBlock(:3251) · addStickerBlock(blocks/sticker-block.js:875) */
+  '14': ["addAssetBlock('standard')", 'asset-block'], '15': ["addAssetBlock('square')", 'asset-block'], '16': ["addAssetBlock('tall')", 'asset-block'],
+  '17': ["addAssetBlock('wide')", 'asset-block'], '18': ["addAssetBlock('small')", 'asset-block'], '26': ["addShapeBlock('polygon')", 'shape-block'],
+  '59': ['addStickerBlock()', 'sticker-block'], '60': ["addStickerBlock({shape:'text'})", 'sticker-block'],
+  '61': [`addStickerBlock({shape:'icon',iconName:'mdi:circle',svg:"${ICON_SVG}",size:64})`, 'sticker-block'],
+  '62': ["addStickerBlock({shape:'coin'})", 'sticker-block'], '63': ["addStickerBlock({shape:'highlightB'})", 'sticker-block'],
+  '64': ["addStickerBlock({shape:'highlight'})", 'sticker-block'], '65': ["addStickerBlock({shape:'arrow'})", 'sticker-block'],
+  '66': ["addStickerBlock({shape:'glow'})", 'sticker-block'],
+  /* 73 마킹 = check-census 는 SPECIAL(도구 켜고 실마우스 찍기 · page.evaluate 안에선 못 씀) → 도구 찍기 _cntStamp(count-sticker-tool.js:481~501)와 같은 부름(CNT · openBlock 안) */
+  '73': ['CNT', 'sticker-block'],
 };
 
 /* 블럭마다 덧 상태(기본 '' 다음 차례로) · ADDX = 그 상태만 넣는 식 바꿈 */
@@ -130,6 +141,9 @@ async function openBlock(page, nn, st = '') {
       } else if (add === 'YT') { b = window.addYoutubeThumbSection();
       } else if (add === 'ANNOT') {
         b = window.makeAnnotationBlock({ points: [[20, 20], [160, 90]], text: 'CTI' }); sec.appendChild(b);
+      } else if (add === 'CNT') {
+        const C = window.CountSticker, inh = C.inheritFrom(sec), k = C.nextOrdinal(sec);
+        b = window.makeStickerBlock({ ...inh, x: 40, y: 40, count: k, text: inh.countStyle === 'icon' ? '' : C.label(inh.countStart + k - 1, inh.countStyle) }); sec.appendChild(b); window.bindStickerSelect?.(b);
       } else (0, eval)(add);
     } catch (e) { return { err: '넣기 던짐: ' + String(e.stack).split('\n').slice(0, 3).join(' | ') }; }
     /* 새 것 중 맨 바깥(frame-block 만: 버즈·배너 = 안쪽 frame-block 도 새로 생김 · 마지막 것 = 안쪽 칸 · 글 = 마지막 것(바깥 = 감싼 글 틀)) */
@@ -596,6 +610,20 @@ test.describe('Component 탭 import — 양성대조', () => {
     await reopen(page);
     expect((await pickV(page, doc)).err, '되돌림 뒤 칸 있음').toBeUndefined();
   });
+});
+
+/* [양성] U403 덧 블럭 59 — 문서 id 를 가짜로 바꾼 사본으로 ⓘ 판 → data-std-doc 빨이 «새로» 생겨야(test.fail) · 넣기 실패·절 없음이면 새 빨 0 → 통과 → test.fail 빨(헛빨 막음) */
+test('[양성] ⓘ 59 일부러 깸', async ({ page }) => {
+  test.fail();
+  const doc = DOCS.find((d) => d.nn === '59');
+  await boot(page, true);
+  const o = await openBlock(page, '59');
+  if (o.err) { console.log(`[양성 59 전제 깨짐 · 무효 → test.fail 빨] ${o.err}`); return; }
+  const real = fails(await docCheck(page, doc));
+  const bogus = fails(await docCheck(page, { ...doc, pid: 'section-component-cti-bogus@main' }));
+  const fresh = bogus.filter((x) => !real.includes(x));
+  console.log(`[양성 59] 참 판 ${JSON.stringify(real)} · 가짜 id 새 빨 ${JSON.stringify(fresh)}`);
+  expect(fresh, `★59 가짜 문서 id(section-component-cti-bogus@main)로 잰 ⓘ — 기대 새 빨 0(일부러 깸 · 빨이어야) · 실제 ${JSON.stringify(fresh)}`).toEqual([]);
 });
 
 /* ⓛ덩 — catfix 묶음 2 에서 문서 줄 걷은 10 칸(지디 판 261226 · 근거 ~/.gd-work/ds-msg/CT-CATFIX2-REACH-D-261226.md ①)
