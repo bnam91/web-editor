@@ -22,7 +22,7 @@ const NO_BG = { 'color-bg:0-0': NO, 'color-bg:end': NO };
 /* 29·55 Design Layout 차례 = 카탈로그 section-layout 줄 차례(dimensions › indiv-pad › gap › exclude-padding › grd-cellall-* · U403 블럭 판 261227 «줄 차례» · CTGTB4 29#36 Design = 그대로) · 피커(접힌 머리) = 너비 뒤 · 숨은 세로 정렬 = 간격 뒤 · 비율·가로 정렬·＋ 블럭 넣기 = Component(8910 판 고르개 component_v2.6-target · CTGTB4 29#20 · 29#2 · 29#35) */
 /* 29·37·55 Fill Background = 블럭 바탕(grd-bbg · 머리 ＋ 로 켬) · Text = 칸 글 몫 · Effects = 블럭 바탕 그림자(grdbb) 또는 원 그림 줄 효과(grdc) · Corner radius = 칸 범위 반경 더함(R1-086) */
 const GRID_TXT = '글자색은 칸 안 글을 골라 바꿔요';
-const GRID_BG = { 'color-bg:0-0': '블럭 바탕은 Fill ＋ 로 켜요', 'color-bg:end': '블럭 바탕은 Fill ＋ 로 켜요' };
+const GRID_BG = { 'color-bg:0-0': '블럭 바탕 켬 = 색 칸 · 끔 = 몸 빈 칠 줄 ＋(29·55 · prop-grid.js _grdBlockBgSectionHtml dstd · 37 = 머리 ＋)', 'color-bg:end': '블럭 바탕을 켜면 있어요' };
 const GRID_FX = { 'effects:0-0': '블럭 바탕을 켜면 배경 그림자 · 원 그림 줄을 고르면 원 효과' };
 const GRID_FILL_NOTE = 'U403 A5 · color-bg = 블럭 바탕(grd-bbg-hex · 눈 grd-bbg-fill-eye · − 은 rest) · U403 블럭 판 261227 · color-text:0-0 = 글 줄 고른 Fill 글자색(grd-typo-color-hex · prop-grid.js:4356 _typo.fill · _typo-section.js:381) · cvar = 그 칩(grd-typo-color-chips) · color-text 끝 = 숨기기 없음(_typo-section.js:381 eye 안 넘김 = 막힘)';
 const GRID_PLACE = [{ after: 'dimensions', nodes: ['#{p}-grid-picker'] }, { after: 'gap', nodes: ['#{p}-valign-group'] }];
@@ -32,7 +32,7 @@ const STROKE_PRESET = { 'grd-stroke-preset:0-0': '{p}-stroke-preset' };   /* 카
 const gridSec = {
   position: { ...POS_ALIGN, 'position:0-0': '{p}-x-number', 'position:0-1': '{p}-y-number' },
   layout: { 'dimensions:0-0': '{p}-width-number', 'dimensions:end': '{p}-ratio', 'indiv-pad': '{p}-cellpady-number', 'exclude-padding:0-0': '{p}-use-padx', 'gap:0-0': '{p}-col-gap-number', 'gap:0-1': '{p}-row-gap-number', ...CELLALL },
-  fill: { 'color:0-0': '{p}-cellall-bg-hex', 'color-text:0-0': '{p}-typo-color-hex', 'cvar:0-0': '{p}-typo-color-chips', 'color-bg:0-0': '{p}-bbg-hex', 'color-bg:end': '{p}-bbg-fill-eye' },
+  fill: { 'color:0-0': '{p}-cellall-bg-hex', 'color-text:0-0': '{p}-typo-color-hex', 'cvar:0-0': '{p}-typo-color-chips', 'color-bg:0-0': ['{p}-bbg-hex', '{p}-bbg-fill-add'], 'color-bg:end': '{p}-bbg-fill-eye' },
   stroke: { ...STROKE_PRESET, 'stroke-sides': '{p}-stroke-body' },
   appearance: { corners: ['{p}-opacity', '{p}-cellall-radius'] },
   effects: { 'effects:0-0': ['grdbb-fx-list', 'grdc-fx-list'] },
@@ -202,7 +202,7 @@ export default off({
         position: { skipWhy: ROT, notes: [ROT_NOTE] },
         layout: { skipWhy: { 'exclude-padding:0-0': NO, 'clip-content:0-0': NO }, stateWhy: { 'indiv-pad': '이 그래프 유형은 좌우 여백이 없어요', 'gap:0-1': '이 블럭은 간격이 하나예요', 'grb-bar-thickness-number:0-0': '막대 그래프(모양 끔)에서만 써요', 'grb-seg-wave-toggle:0-0': '마디 있는 그래프에서만 써요' }, notes: ['판정 3 (가) 반영 중 · 시험 전 · grb-item-gap → gap:0-0 · 마디 간격 grb-seg-gap → gap:0-1(마디 있는 유형만 · 없으면 dimIfMissing)'] },
         typography: { keepOld: ['weight-size'], notes: ['판정 대기 · 지디 261223 ⓑ · 부위 라벨(지디 판정 A4 261128 · rpqa g4#8) 유지 — 크기 줄(weight-size)만 옛 몸 그대로'], skipWhy: { 'font:0-0': NO, 'weight-size:0-0': NO, 'text-style:0-0': NO, 'line-height:0-0': NO, 'line-height:0-1': NO, 'text-alignment:0-0': NO } },
-        fill: { skipWhy: { ...FILL_DIM, ...NO_BG, 'cvar:0-0': NO }, notes: [FILL2 + ' · grb-label → color-text'], },
+        fill: { skipWhy: { ...FILL_DIM, ...NO_BG, 'cvar:0-0': NO }, drop: ['{p}-fillsec-remove'], notes: [FILL2 + ' · grb-label → color-text', 'U403 블럭 판 ④(지디 261227 · SHAPE 와 같은 판) — 칠 줄 끝 = 눈(grb-fillsec-eye · color-text:end · 숨김 = prop-graph.js:1146 adapter.hide → _fill-section.js:28 setFillHiddenKey) · − (grb-fillsec-remove) = 보관함(drop)'], },
         effects: { stateWhy: { 'effects/shadow-preset': '원 그래프만 그림자가 있어요' }, notes: ['U403 블럭 판 261227 · 모듈 안 줄 열쇠(effects/shadow-preset · card·frame 꼴) — 칸 열쇠(effects:0-0)는 앱 모듈 빈 틀 칸이라 표준 shadow-preset 줄이 안 섰음'] },   /* 32 모양 칠 = Component · 바 색·색 A·B·면 채우기·면 색·면 투명도·격자 색 = Design Fill(8910 CTGTB4 v2.6-target tab=Design) — comp 걷음 */
         selection: { skipWhy: { 'secondary:0-0': 'Text color is in Fill' }, notes: ['판정 1 (가) 반영 중 · 시험 전 · 값 색 → accent · 카테고리 색 → text-color · 라벨 전체 색(grb-label) = Fill Text 줄(지디 판정 (나) 261223) · 깃발 f6 켬이면 special 절 = 바탕(apply.js 05fb17bbb)이 selection 으로 끌어옴'] },
         stroke: SKIP,

@@ -3077,10 +3077,11 @@ let _grdBbgCardOpen = true;   // ㉔ 카드 접힘 = 패널 안 기억만(저장
 function _grdBlockBgSectionHtml(block) {
   const bg = gridBlockBg(block);
   /* ★A5(지디 261128 · g3#4) — 켬/끔 = Fill 절 머리 ＋/−(fillHeadToolsHTML · 다른 블럭 Fill 과 같음) · 옛 «블럭 배경 □ 켜기» 체크 걷음 · 키 blockBgOn 그대로 */
+  /* U403 블럭 판 ⑥(지디 261227) — 깃발 chart 켬 + 29·55 = Fill 머리 [접기](fillHeadToolsHTML dstd) · 블럭 바탕 ＋ = 몸 빈 칠 줄(#grd-bbg-fill-add · 배선 = 아래 wireFillSection adapter.add 그대로) · 끔 = 옛 바이트 */
   if (!bg.on) {
     return `
     <div class="prop-section" id="grd-bbg-section" data-scope="block" title="Fill behind the whole grid block — out past the block by Background padding">
-      ${fillSectionHTML({ prefix: 'grd-bbg-fill', on: false, colorHtml: '' })}
+      ${fillSectionHTML({ prefix: 'grd-bbg-fill', on: false, colorHtml: '', ...(window.dstdApply?.FAMILY?.chart && !block.dataset.ifgPreset ? { dstd: true } : {}) })}
     </div>`;
   }
   const [px, py] = bg.pos.split(' ');
@@ -4353,7 +4354,7 @@ ${/* 342(현빈 12478 · 11612 · 12108 «패널 안 힌트 0») — 「줄이�
       sec('padding', `${_pad3.padding}${_cA.pad}${_cK.pad}`),
       sec('appearance', `<div data-scope="block">${appearanceSectionHTML({ prefix: 'grd', op: { value: window.readBlockOpacity?.(block) ?? 100 } })}</div>${_grdImageClipOfHit(_anyHit || _nestD1, block)}${_cA.appearance}${_cK.appearance}`, { headTools: appearanceHeadToolsHTML({ prefix: 'grd' }) }),   // 표준 Appearance A4 — 블럭 Opacity(맨 앞 · 블럭 스코프) + 옛 그림 자르기 그대로
       sec('typography', _grdScopeWrap('line', _typo.typo)),
-      sec('fill', `${_grdScopeWrap('line', _typo.fill)}${_blk ? _grdBlockBgSectionHtml(block) : ''}${_cA.fill}${_cK.fill}`, !_blk ? {} : { headTools: fillHeadToolsHTML({ prefix: 'grd-bbg-fill', on: gridBlockBg(block).on, addTitle: 'Add block fill' }) }),   // A5 — 블럭 배경 켬/끔 = 머리 ＋/−
+      sec('fill', `${_grdScopeWrap('line', _typo.fill)}${_blk ? _grdBlockBgSectionHtml(block) : ''}${_cA.fill}${_cK.fill}`, !_blk ? {} : { headTools: fillHeadToolsHTML({ prefix: 'grd-bbg-fill', on: gridBlockBg(block).on, addTitle: 'Add block fill', ...(_c29 ? { dstd: true } : {}) }) }),   // A5 — 블럭 배경 켬/끔 = 머리 ＋/−
       sec('stroke', `${_grdStrokePresetHtml(_cellBorder, block)}${_borderSectionHtml(_cellBorder)}
 `, { ..._fdSE, headTools: strokeHeadToolsHTML({ prefix: 'grd-stroke', on: _cellBorder.width > 0 }) }),   // U403 F4 — ＋ 그대로(그리드 칸 테 몸에 굵기 칸 없음 = ＋/− 가 켬/끔 유일한 길) + 접기   // 머리 ＋/− = «모든 칸 테두리» 켬/끔(지디 261123)
       /* ★U0b — 추가 목록은 머리(headTools)로 · 걸린 카드는 몸으로 · 절 id = #<P>-fx-section(배선·spec 이 그 id 를 본다). 몸이 비어도 머리가 있으면 절이 선다. */
