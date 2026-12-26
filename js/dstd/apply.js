@@ -70,7 +70,7 @@ const blkOf = (ent) => (ent?.block ? String(ent.block).split(',') : [/section-co
 const onlyOk = (r, bs) => (!r.only || r.only.some((b) => bs.includes(b))) && !(r.not && bs.length && bs.every((b) => r.not.includes(b)));
 const mergeX = (a = {}, b = {}) => ({ keepOld: [...(a.keepOld || []), ...(b.keepOld || [])], skip: [...(a.skip || []), ...(b.skip || [])], keepRest: [...(a.keepRest || []), ...(b.keepRest || [])], dim: { ...(a.dim || {}), ...(b.dim || {}) }, dimIfMissing: { ...(a.dimIfMissing || {}), ...(b.dimIfMissing || {}) }, mean: { ...(a.mean || {}), ...(b.mean || {}) }, drop: [...(a.drop || []), ...(b.drop || [])], invert: [...(a.invert || []), ...(b.invert || [])] });
 const DOC_OF = { size: 'layout', padding: 'layout' };
-const SKIP_SECS = new Set(['export']);   /* template = 그 블럭 byBlock 에 template 다리 있을 때만(판정 ⑤ · 없으면 옛 몸 그대로) */
+const SKIP_SECS = new Set(['export']);   /* export = 다리에 export 열쇠 있는 블럭만 표준(지디 261227 ⓔ9 · 70·71·74 frame.js:127) · 열쇠 없는 grid·page 는 옛 몸 그대로 */   /* template = 그 블럭 byBlock 에 template 다리 있을 때만(판정 ⑤ · 없으면 옛 몸 그대로) */
 const WRAP = '.prop-icon-input, .prop-color-field, .ui-check';   /* .ui-check = 체크 + 라벨 글째(261223 · Clip content 등 라벨 떨어짐) */
 /* 배선 조상 껍데기(261223 · 흐름 X/Y [data-pos-flow] · 흐름 정렬 .prop-row[data-float-align-row] 등 closest() 로 잡는 배선) — 옮긴 칸을 옛 조상들의 얕은 복제(id 뺌 · display:contents)로 감쌈 = 배치 무변 · closest 그대로 */
 const shellWrap = (n, stop) => { let cur = n; for (let a = n.parentElement; a && a !== stop && !a.matches('.prop-sec-body, .prop-section, .prop-std-rest'); a = a.parentElement) { const sh = a.cloneNode(false); sh.removeAttribute('id'); sh.removeAttribute('hidden'); sh.style.display = 'contents'; sh.dataset.stdShell = ''; sh.appendChild(cur === n ? n : cur); cur = sh; } return cur; };
@@ -176,7 +176,7 @@ function applyDoc(K, secs, fam, st, block, panel) {
   const body = main.querySelector(':scope > .prop-sec-body');
   const br = BRIDGE[fam] || {}, ent = pick(br, block);
   const X = mergeX(EXC.blocks?.[fam]?.[K], ent?.exc?.[K]);
-  if (!doc?.rows || !body || X.skip.includes('*') || SKIP_SECS.has(K) || (K === 'template' && !ent?.sec?.template)) return;
+  if (!doc?.rows || !body || X.skip.includes('*') || (SKIP_SECS.has(K) && !ent?.sec?.[K] && !br.sec?.[K]) || (K === 'template' && !ent?.sec?.template)) return;
   const map = { ...(br.sec?.[K] || {}), ...(ent?.sec?.[K] || {}) }, P = ent?.p ?? br.p ?? '';
   for (const s of secs) { const k = s.dataset.sec; if (k === K) continue; Object.assign(map, br.sec?.[k] || {}, ent?.sec?.[k] || {}); Object.assign(X.dim, ent?.exc?.[k]?.dim || {}); Object.assign(X.dimIfMissing, ent?.exc?.[k]?.dimIfMissing || {}); X.skip.push(...(ent?.exc?.[k]?.skip || []).filter((x) => x !== '*')); }   /* 묶음 갈래(size·padding) 이름으로 적은 다리·덮개도 합침(대표 절이 size 여도) */
   const bs = blkOf(ent);

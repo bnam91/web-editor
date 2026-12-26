@@ -47,11 +47,12 @@ export default {
    /* 너비·높이 = 자유 배치 갈래만 · 크기 + 적용 = 흐름 갈래만(없는 id 는 lives 가 거름) */
    "sec": {
     "position": { "alignment:0-0": ".prop-section[data-sec=\"layout\"] .prop-align-group", "alignment:end": ".msp-dist-btn" },
+    /* 여럿 고름 Appearance(Opacity) = 표준 모듈 줄(지디 261227 ⓔ10 · 261223 ⑥ skip 거둠 · prop-multisel.js _msOpHTML) */
+    "appearance": { "corners": "[data-sec=\"appearance\"] .ui-appearance" },
     "layout": { "dimensions:0-0": "{p}-w", "dimensions:0-1": "{p}-h" },
     "typography": { "weight-size:0-1": ["{p}-font-size", "{p}-font-size-apply"] }
    },
    "exc": {
-    "appearance": { "skip": ["*"] },
     /* 옛 라벨(정렬·분배) = 표준 줄 라벨이 대신 · 보관함 */
     "position": { "drop": [".prop-row:has(> .prop-align-group) > .prop-label", ".prop-field-label:has(+ .prop-row .msp-dist-btn)"] },
     "fill": { "skip": ["*"] },
