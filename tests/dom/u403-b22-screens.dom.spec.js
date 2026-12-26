@@ -76,3 +76,22 @@ test('ⓒ13 Stroke 머리 접기 · ⓓ43 line-host 차례', async ({ page }) =>
   expect.soft(s43.inContent && s43.afterScale, '★43 line-host = content 절 안 · #cmp-img-scale-num 뒤').toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* blk24 덧(대성 261227 ⓔ7·8·5): 모듈 줄(data-mod) 노드째 — 01·09·22·66 Stroke/Appearance 모듈 줄이 표준 줄 안 · 보임 · 한 벌 + 스샷 / 32·46 part-color = 부위 줄 */
+for (const n of ['01', '09', '22', '66', '29', '55', '37']) test(`ⓔ7·8 ${n} 모듈 줄 노드째`, async ({ page }) => {
+  test.setTimeout(90000); const errs = await boot(page); await openBlock(page, n);
+  const r = await page.evaluate(() => { const secs = [...document.querySelectorAll('#panel-right .prop-section[data-sec="stroke"], #panel-right .prop-section[data-sec="appearance"]')].filter((s) => s.getClientRects().length);
+    return secs.map((s) => { s.setAttribute('data-u3-mod', s.dataset.sec); const mods = [...s.querySelectorAll('[data-mod]')]; return { sec: s.dataset.sec, std: !!s.querySelector('.prop-std'), mods: mods.map((m) => ({ mod: m.dataset.mod, vis: !!m.getClientRects().length, inStd: !!m.closest('.prop-std'), rid: m.closest('[data-rid]')?.dataset.rid || null })), dupIds: (() => { const ids = [...s.querySelectorAll('[id]')].map((e) => e.id); return ids.filter((x, i) => ids.indexOf(x) !== i).slice(0, 4); })() }; }); });
+  console.log(`[b24 ${n}] ${JSON.stringify(r)}`);
+  for (const s of ['stroke', 'appearance']) { const l = page.locator(`#panel-right [data-u3-mod="${s}"]`); if (await l.count()) await l.first().screenshot({ path: shotPath(`b24-${n}-${s}.png`) }); }
+  expect.soft(r.every((s) => s.dupIds.length === 0), `★${n} 같은 id 두 벌 0 ${JSON.stringify(r.map((s) => s.dupIds))}`).toBe(true);
+  expect.soft(r.every((s) => s.mods.every((m) => !m.vis || m.inStd)), `★${n} 보이는 모듈 줄 = 표준 줄 안`).toBe(true);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+for (const n of ['32', '46']) test(`ⓔ5 ${n} part-color 부위 줄`, async ({ page }) => {
+  test.setTimeout(90000); const errs = await boot(page); await openBlock(page, n);
+  const r = await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-std [data-rid]')].filter((e) => e.getClientRects().length).map((e) => e.dataset.rid).filter((x) => /bar|fill|area|grid|cell|dot|center|part|color/i.test(x)));
+  console.log(`[b24 ${n} parts] ${JSON.stringify(r)}`);
+  await page.locator('#panel-right').screenshot({ path: shotPath(`b24-${n}-panel.png`) });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
