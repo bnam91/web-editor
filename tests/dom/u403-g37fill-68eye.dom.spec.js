@@ -14,8 +14,8 @@ for (const n of ['29', '37']) test(`F${n} Fill 머리 접기 + 몸 ＋ → 칠 �
   const look = () => page.evaluate((visSrc) => { const vis = (0, eval)(visSrc); const s = document.querySelector('#panel-right .prop-section[data-sec="fill"]'); if (!s) return { found: false };
     const head = s.querySelector('.prop-section-header, .prop-sec-head, :scope > :first-child'); const tg = document.getElementById('grd-bbg-fill-toggle'); const add = document.getElementById('grd-bbg-fill-add'); const bbg = document.getElementById('grd-bbg-section');
     return { found: true, toggle: tg ? { vis: vis(tg), exp: tg.getAttribute('aria-expanded'), inHead: !!head?.contains(tg) } : null,
-      add: add ? { vis: vis(add), disabled: !!add.disabled, cls: String(add.className), inHead: !!head?.contains(add), inBody: !!bbg?.contains(add) } : null,
-      hex: (() => { const h = bbg?.querySelector('.prop-color-hex'); return h ? { vis: vis(h), disabled: !!h.disabled } : null; })(), bgOn: window.gridBlockBg ? !!window.gridBlockBg(window.__u3T || document.querySelector('#canvas .grid-block')).on : '?' }; }, VIS);
+      add: add ? { vis: vis(add), disabled: !!add.disabled, cls: String(add.className), inHead: !!head?.contains(add), inBody: s.contains(add) && !head?.contains(add) } : null,   /* 표준 꼴 = #grd-bbg-section 밖으로 옮겨짐(1차 판 29 대조도 빨 = 자 탓) → «Fill 절 안 · 머리 밖» */
+      hexN: [...s.querySelectorAll('.prop-color-hex')].filter((h) => vis(h) && !h.disabled).length, bgOn: window.gridBlockBg ? !!window.gridBlockBg(window.__u3T || document.querySelector('#canvas .grid-block')).on : '?' }; }, VIS);
   const a = await look(); console.log(`[g37 ${n} 앞] ${JSON.stringify(a)}`);
   expect(a.found, `${n} Fill 절 있음`).toBe(true);
   expect.soft(!!(a.toggle && a.toggle.vis && a.toggle.exp !== null), `★${n} Fill 머리 [접기] 단추(#grd-bbg-fill-toggle aria-expanded) ${JSON.stringify(a)}`).toBe(true);
@@ -24,7 +24,7 @@ for (const n of ['29', '37']) test(`F${n} Fill 머리 접기 + 몸 ＋ → 칠 �
   if (a.add && a.add.vis) { await page.locator('#grd-bbg-fill-add').click(); await settle(page); }
   const b = await look(); console.log(`[g37 ${n} ＋ 뒤] ${JSON.stringify(b)}`);
   expect.soft(b.bgOn, `★${n} ＋ 누름 = 블럭 바탕 칠 켬`).toBe(true);
-  expect.soft(!!(b.hex && b.hex.vis && !b.hex.disabled), `★${n} ＋ 뒤 색 칸 보임·산 ${JSON.stringify(b.hex)}`).toBe(true);
+  expect.soft(b.hexN, `★${n} ＋ 뒤 Fill 절 산 색 칸 늘어남(앞 ${a.hexN})`).toBeGreaterThan(a.hexN);
   await page.locator('#panel-right').screenshot({ path: test.info().outputPath(`g37-${n}-fill.png`) });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
