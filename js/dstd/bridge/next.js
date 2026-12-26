@@ -2,8 +2,6 @@
 export default {
  "p": "ss",
  "blocks": [
-  "ng",
-  "ngc",
   "82",
   "x:showRowProperties",
   "56",
@@ -16,9 +14,6 @@ export default {
    "position:0-0": "{p}-pos-x",
    "position:0-1": "{p}-pos-y",
    "rotation:0-0": "{p}-rotate-deg",
-   "rotation:0-1": "{p}-rotate-90",
-   "rotation:0-2": "{p}-flip-h",
-   "rotation:0-3": "{p}-flip-v",
    "head:end-0": "{p}-align-target"
   },
   "layout": {
@@ -34,13 +29,13 @@ export default {
    "head:end-0": "{p}-bg-img-empty"
   },
   "gif": {
-   "create-gif:0-0": "open-anim-btn"
+   "create-gif:0-0": "{p}-anim-section"
   },
   "template": {
-   "head:end-0": "{p}-tpl-toggle",
    "folder:0-0": "{p}-tpl-folder",
    "template-name:0-0": "{p}-tpl-name",
    "save:0-0": "{p}-tpl-save-btn",
+   "head:end-0": "blk-tpl-toggle",
    "tags-comma:0-0": "blk-tpl-tags"
   },
   "typography": {

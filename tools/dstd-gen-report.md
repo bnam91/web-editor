@@ -5,12 +5,12 @@
 | text | txt | 13 | 29 | 6 | 28 | 440 | 96 |
 | asset | asset | 13 | 22 | 6 | 20 | 252 | 82 |
 | shape | shape | 11 | 21 | 8 | 33 | 239 | 36 |
-| frame | sec | 10 | 35 | 6 | 50 | 225 | 84 |
+| frame | ss | 12 | 35 | 6 | 56 | 270 | 112 |
 | card | blk | 12 | 16 | 9 | 50 | 221 | 52 |
 | sticker | stk | 10 | 16 | 12 | 4 | 156 | 19 |
 | chart | grd | 5 | 15 | 5 | 33 | 130 | 14 |
 | misc | page | 2 | 11 | 1 | 12 | 23 | 0 |
-| next | ss | 7 | 27 | 5 | 13 | 111 | 39 |
+| next | ss | 5 | 24 | 6 | 10 | 66 | 25 |
 
 충돌 = 같은 묶음 안 같은 열쇠에 다른 앱 id(첫 것 남김) 또는 다리 열쇠에 dim(dim 안 씀) — 다리·덮개가 묶음 하나에 한 벌이라 생김.
 
@@ -1032,6 +1032,28 @@
 - 74 template sec-tpl-folder-new — 절 문서에 줄 없음
 - 74 template sec-tpl-cat — 칸 이름 못 맞춤
 - 74 template 추천 태그 칩 — key 에 앱 id 없음
+- ng position 정렬 6 + 나/자식(정렬 대상) — key 에 앱 id 없음
+- ng layout 비율 사슬 — key 에 앱 id 없음
+- ng layout ss-padx-num — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- ng layout ss-pady-num — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- ng layout Individual padding(흐림) — key 에 앱 id 없음
+- ng fill ss-fill-* — 와일드카드 id
+- ng fill ss-fill-eye — 끝 칸 없음(color)
+- ng fill ss-fill-remove — 칸 이름 못 맞춤
+- ng fill 배경 투명도(_bgOpaHTML) — key 에 앱 id 없음
+- ng stroke ss-stroke-* — 와일드카드 id
+- ng stroke ss-border — 모듈 줄 = 틀 칸 없음(stroke-sides)
+- ng stroke Position(막힘) — key 에 앱 id 없음
+- ng stroke ss-border-w-num — 모듈 줄 = 틀 칸 없음(stroke-sides)
+- ng stroke ss-border-style — 모듈 줄 = 틀 칸 없음(stroke-sides)
+- ng appearance ss-app-eye — 모듈 줄 = 틀 칸 없음(corners)
+- ng appearance ss-opacity — 절 문서에 줄 없음(opacity)
+- ng appearance ss-radius-num — 모듈 줄 = 틀 칸 없음(corners)
+- ng appearance 네 모서리 — key 에 앱 id 없음
+- ng effects ss-fx-add-btn — 모듈 줄 = 틀 칸 없음(effects)
+- ng effects ss-fx-section — 모듈 줄 = 틀 칸 없음(effects)
+- ng template ss-tpl-folder-new — 절 문서에 줄 없음
+- ng template ss-tpl-cat — 칸 이름 못 맞춤
 - 38 position Alignment 6 — key 에 앱 id 없음
 - 38 layout 비율 사슬 — key 에 앱 id 없음
 - 38 layout mdl-padx-number-pady-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
@@ -1055,6 +1077,23 @@
 - 38 appearance mdl-corners — 모듈 줄 = 틀 칸 없음(corners)
 - 38 appearance mdl-app-eye — 모듈 줄 = 틀 칸 없음(corners)
 - 38 template blk-tpl-folder-new — 절 문서에 줄 없음
+- ngc position 정렬 대상 자식 줄 — key 에 앱 id 없음
+- ngc layout ss-padx-num-pady-num — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- ngc layout ss-padx-ss-pady-num — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- ngc fill ss-bg-* — 와일드카드 id
+- ngc fill ss-fill-eye — 끝 칸 없음(color)
+- ngc fill ss-fill-add — 칸 이름 못 맞춤
+- ngc stroke ss-border-* — 와일드카드 id
+- ngc stroke ss-border-w-num — 모듈 줄 = 틀 칸 없음(stroke-sides)
+- ngc stroke ss-border-style — 모듈 줄 = 틀 칸 없음(stroke-sides)
+- ngc stroke 면별 sides — key 에 앱 id 없음
+- ngc stroke ss-stroke-on — 모듈 줄 = 틀 칸 없음(stroke-sides)
+- ngc appearance ss-opacity — 절 문서에 줄 없음(opacity)
+- ngc appearance ss-radius-num — 모듈 줄 = 틀 칸 없음(corners)
+- ngc appearance ss-corners — 모듈 줄 = 틀 칸 없음(corners)
+- ngc appearance ss-app-eye — 모듈 줄 = 틀 칸 없음(corners)
+- ngc effects ss-fx-add — 모듈 줄 = 틀 칸 없음(effects)
+- ngc effects ss-fx-list — 모듈 줄 = 틀 칸 없음(effects)
 - 39 position IAL/head (positionHeadToolsHTML) — key 에 앱 id 없음
 - 39 layout ss-align-group — 칸 이름 못 맞춤
 - 39 fill ss-fill — 칸 이름 못 맞춤
@@ -1133,6 +1172,9 @@
 - 74 selection Accent — std_missing 칸 못 맞춤
 - 74 selection Text color — std_missing 칸 못 맞춤
 - 74 selection Secondary — std_missing 칸 못 맞춤
+- ng template 태그 칸(mol-text tags) — std_missing 칸 못 맞춤
+- ng export Format·Width select(mol-select13) — std_missing 칸 못 맞춤
+- ng export Export 버튼 — std_missing 칸 못 맞춤
 - 38 layout Individual padding(4변) — std_missing 칸 못 맞춤
 - 38 layout Exclude padding — std_missing 칸 못 맞춤
 - 38 layout Clip content — std_missing 칸 못 맞춤
@@ -1141,6 +1183,9 @@
 - 38 effects mdl-drop-group — dim · 모듈 줄 = 틀 칸 없음(effects)
 - 38 effects 머리 ＋(막힘) — dim · key 에 앱 id 없음
 - 38 effects mod-effects(효과 카드 목록) — std_missing 칸 못 맞춤
+- ngc layout 비율 사슬(막힘) — dim · key 에 앱 id 없음
+- ngc layout Individual padding(흐림) — dim · key 에 앱 id 없음
+- ngc stroke ss-stroke-align — dim · 모듈 줄 = 틀 칸 없음(stroke-sides)
 - 39 position align-target head (추정: innerAlign self/c — std_missing 칸 못 맞춤
 - 39 layout ss-padx-num — dim · 모듈 줄 = 틀 칸 없음(indiv-pad)
 - 39 layout ss-pady-num — dim · 모듈 줄 = 틀 칸 없음(indiv-pad)
@@ -1726,45 +1771,6 @@
 
 ## TODO · next
 
-- ng position 정렬 6 + 나/자식(정렬 대상) — key 에 앱 id 없음
-- ng layout 비율 사슬 — key 에 앱 id 없음
-- ng layout ss-padx-num — 모듈 줄 = 틀 칸 없음(indiv-pad)
-- ng layout ss-pady-num — 모듈 줄 = 틀 칸 없음(indiv-pad)
-- ng layout Individual padding(흐림) — key 에 앱 id 없음
-- ng fill ss-fill-* — 와일드카드 id
-- ng fill ss-fill-eye — 끝 칸 없음(color)
-- ng fill ss-fill-remove — 칸 이름 못 맞춤
-- ng fill 배경 투명도(_bgOpaHTML) — key 에 앱 id 없음
-- ng stroke ss-stroke-* — 와일드카드 id
-- ng stroke ss-border — 모듈 줄 = 틀 칸 없음(stroke-sides)
-- ng stroke Position(막힘) — key 에 앱 id 없음
-- ng stroke ss-border-w-num — 모듈 줄 = 틀 칸 없음(stroke-sides)
-- ng stroke ss-border-style — 모듈 줄 = 틀 칸 없음(stroke-sides)
-- ng appearance ss-app-eye — 모듈 줄 = 틀 칸 없음(corners)
-- ng appearance ss-opacity — 절 문서에 줄 없음(opacity)
-- ng appearance ss-radius-num — 모듈 줄 = 틀 칸 없음(corners)
-- ng appearance 네 모서리 — key 에 앱 id 없음
-- ng effects ss-fx-add-btn — 모듈 줄 = 틀 칸 없음(effects)
-- ng effects ss-fx-section — 모듈 줄 = 틀 칸 없음(effects)
-- ng template ss-tpl-folder-new — 절 문서에 줄 없음
-- ng template ss-tpl-cat — 칸 이름 못 맞춤
-- ngc position 정렬 대상 자식 줄 — key 에 앱 id 없음
-- ngc layout ss-padx-num-pady-num — 모듈 줄 = 틀 칸 없음(indiv-pad)
-- ngc layout ss-padx-ss-pady-num — 모듈 줄 = 틀 칸 없음(indiv-pad)
-- ngc fill ss-bg-* — 와일드카드 id
-- ngc fill ss-fill-eye — 끝 칸 없음(color)
-- ngc fill ss-fill-add — 칸 이름 못 맞춤
-- ngc stroke ss-border-* — 와일드카드 id
-- ngc stroke ss-border-w-num — 모듈 줄 = 틀 칸 없음(stroke-sides)
-- ngc stroke ss-border-style — 모듈 줄 = 틀 칸 없음(stroke-sides)
-- ngc stroke 면별 sides — key 에 앱 id 없음
-- ngc stroke ss-stroke-on — 모듈 줄 = 틀 칸 없음(stroke-sides)
-- ngc appearance ss-opacity — 절 문서에 줄 없음(opacity)
-- ngc appearance ss-radius-num — 모듈 줄 = 틀 칸 없음(corners)
-- ngc appearance ss-corners — 모듈 줄 = 틀 칸 없음(corners)
-- ngc appearance ss-app-eye — 모듈 줄 = 틀 칸 없음(corners)
-- ngc effects ss-fx-add — 모듈 줄 = 틀 칸 없음(effects)
-- ngc effects ss-fx-list — 모듈 줄 = 틀 칸 없음(effects)
 - 82 position Alignment 6 + self/child — key 에 앱 id 없음
 - 82 fill ss-fill — 칸 이름 못 맞춤
 - 82 fill ss-bgopa-num — 절 문서에 줄 없음(opacity)
@@ -1803,12 +1809,6 @@
 - x:showTableCellProperties typography tblc-style-group — 모듈 줄 = 틀 칸 없음(text-style)
 - x:showTableCellProperties fill tblc-bg-clear — 칸 이름 못 맞춤
 - x:showTableCellProperties stroke tblc-bd-number — 모듈 줄 = 틀 칸 없음(stroke-sides)
-- ng template 태그 칸(mol-text tags) — std_missing 칸 못 맞춤
-- ng export Format·Width select(mol-select13) — std_missing 칸 못 맞춤
-- ng export Export 버튼 — std_missing 칸 못 맞춤
-- ngc layout 비율 사슬(막힘) — dim · key 에 앱 id 없음
-- ngc layout Individual padding(흐림) — dim · key 에 앱 id 없음
-- ngc stroke ss-stroke-align — dim · 모듈 줄 = 틀 칸 없음(stroke-sides)
 - 82 layout ss-padx-num — dim · 모듈 줄 = 틀 칸 없음(indiv-pad)
 - 82 layout ss-pady-num — dim · 모듈 줄 = 틀 칸 없음(indiv-pad)
 - 82 layout slide head (추정) — std_missing 칸 못 맞춤
