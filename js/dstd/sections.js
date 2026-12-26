@@ -420,7 +420,7 @@ export default {
  },
  "section-component-09@main": {
   "id": "section-component-09@main",
-  "saved": "2026-12-26T20:21:27.594Z",
+  "saved": "2026-12-26T23:36:49.838Z",
   "rows": [
    {
     "kind": "sec",
@@ -461,7 +461,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
-    "state": "kind",
+    "state": "special:Tag Group",
     "rid": "sec-tag-group",
     "note": "8910 CTGTB4 sec «special:Tag Group» · 블럭 09 · js/props/prop-label-group.js"
    },
@@ -487,7 +487,7 @@ export default {
    {
     "mol": "mol-text",
     "label": "top",
-    "lab": "Preset name",
+    "lab": "@lbl-preset-name",
     "rid": "lg-preset-name-input",
     "note": "#lg-preset-name-input · js/props/prop-label-group.js:142 · 8910 09#4 textField · A · 그 판 앱 자리 kind"
    },
@@ -587,7 +587,7 @@ export default {
  },
  "section-component-11@main": {
   "id": "section-component-11@main",
-  "saved": "2026-12-26T05:29:05.334Z",
+  "saved": "2026-12-26T23:13:59.826Z",
   "rows": [
    {
     "kind": "sec",
@@ -639,7 +639,7 @@ export default {
    {
     "mol": "mol-select",
     "label": "short",
-    "lab": "Tail shape",
+    "lab": "@lbl-tail-shape",
     "rid": "bubble-tail-shape",
     "note": "#bubble-tail-shape · js/props/prop-text-template.js:271~277 · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤)"
    },
@@ -2269,7 +2269,7 @@ export default {
  },
  "section-component-30@main": {
   "id": "section-component-30@main",
-  "saved": "2026-12-26T21:58:06.584Z",
+  "saved": "2026-12-26T23:36:49.838Z",
   "rows": [
    {
     "kind": "sec",
@@ -2307,7 +2307,7 @@ export default {
    {
     "mol": "mol-num",
     "label": "top",
-    "lab": "Header size",
+    "lab": "@lbl-header-size",
     "val": {
      "0-0": "0"
     },
@@ -2386,7 +2386,7 @@ export default {
    {
     "mol": "mol-seg3",
     "label": "short",
-    "lab": "Vertical",
+    "lab": "@lbl-vertical",
     "rid": "tbl-valign-group",
     "note": "#tbl-valign-group · js/props/prop-table.js:488 · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤)"
    },
@@ -2417,7 +2417,7 @@ export default {
      "0-0": "Show header"
     },
     "rid": "tbl-show-header",
-    "note": "#tbl-show-header · js/props/prop-table.js:468 · 8910 30#1 checkRow · A · 그 판 앱 자리 content · 앱 자리 content(대성 261225 ⓐ · 그 state 8910 머리 «@lbl-content» 끝으로) · U403 D4 Q3·Q5(8910 머리·차례 그대로) · 앱 자리 content(대성 261225 ⓐ · 그 state 8910 머리 «@lbl-rows» 끝으로) · U403 D4 Q3·Q5(8910 머리·차례 그대로) · 앱 자리 content(대성 261225 ⓐ · 그 state 8910 머리 «@lbl-content» 끝으로) · U403 D4 Q3·Q5(8910 머리·차례 그대로)"
+    "note": "#tbl-show-header · js/props/prop-table.js:468 · 8910 30#1 checkRow · A · 그 판 앱 자리 content · 앱 자리 content(대성 261225 ⓐ · 그 state 8910 머리 «@lbl-content» 끝으로) · U403 D4 Q3·Q5(8910 머리·차례 그대로)"
    },
    {
     "kind": "sec",
@@ -2428,7 +2428,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
-    "state": "content",
+    "state": "special:Rows",
     "rid": "sec-rows",
     "note": "8910 CTGTB4 sec «special:Rows» · 블럭 30 · js/props/prop-table.js"
    },
@@ -2562,7 +2562,7 @@ export default {
  },
  "section-component-31@main": {
   "id": "section-component-31@main",
-  "saved": "2026-12-26T20:21:27.594Z",
+  "saved": "2026-12-26T23:13:59.826Z",
   "rows": [
    {
     "kind": "sec",
@@ -2773,7 +2773,7 @@ export default {
    {
     "mol": "mol-color",
     "label": "short",
-    "lab": "Label fill",
+    "lab": "@lbl-label-fill",
     "val": {
      "0-0": "000000 100"
     },
@@ -2821,7 +2821,7 @@ export default {
  },
  "section-component-32@main": {
   "id": "section-component-32@main",
-  "saved": "2026-12-26T22:36:22.130Z",
+  "saved": "2026-12-26T23:13:59.826Z",
   "rows": [
    {
     "kind": "sec",
@@ -2979,7 +2979,7 @@ export default {
    {
     "mol": "mol-btn",
     "label": "short",
-    "lab": "File",
+    "lab": "@lbl-file",
     "val": {
      "0-0": "SVG 불러오기"
     },
@@ -4329,7 +4329,7 @@ export default {
  },
  "section-component-38@main": {
   "id": "section-component-38@main",
-  "saved": "2026-12-26T18:45:05.931Z",
+  "saved": "2026-12-26T23:36:49.838Z",
   "rows": [
    {
     "kind": "sec",
@@ -4414,7 +4414,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
-    "state": "content",
+    "state": "special:Profile",
     "rid": "sec-profile",
     "note": "8910 CTGTB4 sec «special:Profile» · 블럭 38 · js/props/prop-modal.js"
    },
@@ -4751,7 +4751,7 @@ export default {
  },
  "section-component-41@main": {
   "id": "section-component-41@main",
-  "saved": "2026-12-26T18:01:16.424Z",
+  "saved": "2026-12-26T23:36:49.838Z",
   "rows": [
    {
     "kind": "sec",
@@ -4782,7 +4782,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
-    "state": "kind",
+    "state": "special:Documents",
     "rid": "sec-documents",
     "note": "8910 CTGTB4 sec «special:Documents» · 블럭 41 · js/props/prop-cert.js"
    },
@@ -5344,7 +5344,7 @@ export default {
  },
  "section-component-45@main": {
   "id": "section-component-45@main",
-  "saved": "2026-12-26T05:29:14.250Z",
+  "saved": "2026-12-26T23:13:59.826Z",
   "rows": [
    {
     "kind": "sec",
@@ -5409,7 +5409,7 @@ export default {
    {
     "mol": "mol-num",
     "label": "top",
-    "lab": "Repeat",
+    "lab": "@lbl-repeat",
     "val": {
      "0-0": "0"
     },
@@ -6548,7 +6548,7 @@ export default {
  },
  "section-component-57@main": {
   "id": "section-component-57@main",
-  "saved": "2026-12-26T05:29:14.250Z",
+  "saved": "2026-12-26T23:36:40.298Z",
   "rows": [
    {
     "kind": "sec",
@@ -6566,7 +6566,7 @@ export default {
    {
     "mol": "mol-select",
     "label": "short",
-    "lab": "Device",
+    "lab": "@lbl-device",
     "rid": "mkp-device-select",
     "note": "#mkp-device-select · js/props/prop-mockup.js:39 · 8910 57#0 kindRow · A"
    },
@@ -8974,7 +8974,7 @@ export default {
    {
     "mol": "mol-select",
     "label": "short",
-    "lab": "Size",
+    "lab": "@lbl-size",
     "rid": "bg-size",
     "only": [
      "39"
@@ -10172,7 +10172,7 @@ export default {
    {
     "mol": "mol-color",
     "label": "short",
-    "lab": "Heading",
+    "lab": "@lbl-heading",
     "val": {
      "0-0": "111111 100"
     },
@@ -10200,7 +10200,7 @@ export default {
    {
     "mol": "mol-color",
     "label": "short",
-    "lab": "Caption",
+    "lab": "@lbl-caption",
     "val": {
      "0-0": "94A3B8 100"
     },

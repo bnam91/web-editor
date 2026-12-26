@@ -68,7 +68,8 @@ export default {
       } },
     { sel: '.cert-block', p: 'crt', block: '41', compDoc: 'section-component-41@main',
       sec: {
-        kind: { 'crt-mode:0-0': 'crt-mode', 'crt-grid-picker': ['crt-grid-picker', 'crt-grid-picker-label'], 'crt-preset:0-0': 'crt-preset' },
+        kind: { 'crt-mode:0-0': 'crt-mode' },
+        'special:Documents': { 'crt-grid-picker': ['crt-grid-picker', 'crt-grid-picker-label'], 'crt-preset:0-0': 'crt-preset' },   /* A3 (나) 묶음1 · 41 Documents = 제 절(탑-b 1cc822a · 지디 261227) */
         content: { 'crt-samples:0-0': 'crt-samples', 'crt-count-number:0-0': 'crt-count-number' },
         'special:Callouts': { 'crt-callouts:0-0': 'crt-callouts', 'crt-titlesize-number:0-0': 'crt-titlesize-number', 'crt-descsize-number:0-0': 'crt-descsize-number', 'crt-title-color:0-0': 'crt-title-color', 'crt-desc-color:0-0': 'crt-desc-color', 'crt-line-color:0-0': 'crt-line-color' },
         layout: { 'gap:0-0': 'crt-gapx-number', 'gap:0-1': 'crt-gapy-number', 'exclude-padding:0-0': 'crt-fullbleed', 'crt-sheeth-number:0-0': 'crt-sheeth-number', 'crt-overlap:0-0': 'crt-overlap' },
