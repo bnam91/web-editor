@@ -64,7 +64,9 @@ const ADD = {
 
 /* 블럭마다 덧 상태(기본 '' 다음 차례로) · ADDX = 그 상태만 넣는 식 바꿈 */
 const GRID_ST = ['kid', 'div', 'img', 'gap', 'nest', 'rows2'];
-const SETUP = { '29': GRID_ST, '55': GRID_ST, '32': ['line', 'pair', 'pie', 'pieSel', 'radial', 'shape'], '43': ['cell', 'imgCell'], '31': ['card'], '46': ['item', 'centerImg'], '42': ['cell'] };
+const SETUP = { '29': GRID_ST, '55': GRID_ST, '32': ['line', 'pair', 'pie', 'pieSel', 'radial', 'shape'], '43': ['cell', 'imgCell'], '31': ['card'], '46': ['item', 'centerImg'], '42': ['cell'], '09': ['item'], '19': ['collab'] };
+/* ⓥ 만 먼저 볼 상태 — 09 스타일 고름은 «고른 태그»에만 먹음(prop-label-group.js:222) = 사용자 길: 태그 누르고 고름 */
+const VFIRST = { '09': ['item'] };
 const ADDX = {
   '32': { line: "addGraphBlock({chartType:'line'})", pair: "addGraphBlock({chartType:'bar-pair'})", pie: "addGraphBlock({chartType:'pie'})", pieSel: "addGraphBlock({chartType:'pie'})", radial: "addGraphBlock({chartType:'radial'})" },
   '43': { imgCell: "addComparisonBlock({cols:[{title:'A',rows:[{type:'image',text:''},'b']},{title:'B',rows:['x','y']}]})" },
@@ -109,7 +111,7 @@ async function openBlock(page, nn, st = '') {
     if (!b) return { err: '블럭 없음 ' + cls };
     /* 상태 손 — 이름으로 고름(문자열 eval 0) */
     const PNG1 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
-    let addr = null, pre = null, clicks = [];
+    let addr = null, pre = null, clicks = [], open1 = null, once = [];
     try {
       const L0 = { r: 0, c: 0, lineIndex: 0 };
       if (st === 'kid') { window.addGridChild(b, 'body'); addr = { r: 0, c: 0, li: 0 }; }
@@ -122,8 +124,10 @@ async function openBlock(page, nn, st = '') {
       else if (st === 'shape') { const P = window.GRAPH_SHAPE.GRAPH_SHAPE_PRESETS; const f = Array.isArray(P) ? P[0] : Object.keys(P)[0]; b.dataset.barShape = typeof f === 'string' ? f : (f.value || f.id || f.key || f[0]); }
       else if (st === 'cell' && nn === '43' || st === 'imgCell') pre = (x) => { x.classList.add('selected'); window.cmpSetSelCells(x, [{ colIdx: 0, rowIdx: 0 }]); };
       else if (st === 'card') pre = (x) => { x.classList.add('selected'); window.cvbCardSelect(x, [0]); };
-      else if (st === 'item') pre = (x) => { x._rdlLastHit = 0; };
+      else if (st === 'item' && nn === '46') pre = (x) => { x._rdlLastHit = 0; };
       else if (st === 'centerImg') clicks = ['#rdl-center-image'];
+      else if (st === 'item' && nn === '09') open1 = (x) => window.showLabelGroupProperties(x, x.querySelector('.label-item'));   /* 캔버스 태그 누름 = block-drag.js:2212 */
+      else if (st === 'collab' && nn === '19') once = ['#asset-collab-toggle'];   /* 콜라보 켬(한 번 · 다시 엶에 또 누르면 꺼짐) */
       else if (st === 'cell' && nn === '42') { b = b.querySelector('.frame-block[data-sld-cell="1"]'); if (!b) return { err: '슬라이드 칸 없음' }; }
       else if (st && !viaAdd) return { err: '모르는 상태 ' + st };   /* ADDX 로만 세우는 상태(32 line·pair·pie·radial) = 넣는 식이 곧 상태 */
     } catch (e) { return { err: `상태 ${st} 던짐: ` + String(e.message).slice(0, 160) }; }
@@ -134,13 +138,15 @@ async function openBlock(page, nn, st = '') {
       window.deselectAll?.();
       if (pre) pre(x);
       /* 프레임 = showFrameProperties(openPanelForBlock 은 프레임 절 없는 패널 · 탐침 261225) */
-      if (x.matches('.frame-block')) { x.classList.add('selected'); window._activeFrame = x; window.showFrameProperties(x); }
+      if (open1) open1(x);
+      else if (x.matches('.frame-block')) { x.classList.add('selected'); window._activeFrame = x; window.showFrameProperties(x); }
       else if (addr && x.matches('.grid-block')) window.showGridProperties(x, addr);
       else window.openPanelForBlock(x);
       await raf(); await raf();
       for (const q of clicks) { document.querySelector('#panel-right ' + q)?.click(); await raf(); }
     };
     await raf(); await window.__ctOpen();
+    for (const q of once) { document.querySelector('#panel-right ' + q)?.click(); await raf(); await raf(); }
     const n = document.querySelectorAll('#panel-right .prop-section[data-sec]').length;
     return n ? { id: b.id } : { err: '패널 절 0' };
   }, { add, cls, st, nn, viaAdd });
@@ -193,7 +199,8 @@ const pickV = (page, doc) => page.evaluate((doc) => {
     for (const s of secs) {
       const row = s.querySelector(`.prop-std [data-rid="${CSS.escape(r.rid)}"]`);
       if (!row) continue;
-      const x = [...row.querySelectorAll('select, input:is([type=text], [type=number], [type=search], :not([type]))')].find(live);
+      /* 말 칸 = textarea(36 chb-text-input) */
+      const x = [...row.querySelectorAll('select, textarea, input:is([type=text], [type=number], [type=search], :not([type]))')].find(live);
       if (!x) continue;
       x.setAttribute('data-cti-poke', '1');
       const how = x.matches('select') ? 'select' : /^\d+(?:\s*:\s*\d+)+$/.test(x.value) ? 'ratio' : /hex/.test(x.id) || /^#?[0-9a-f]{6}$/i.test(x.value) ? 'hex' : x.type === 'number' || /^-?[\d.]+$/.test(x.value) ? 'num' : 'text';
@@ -210,12 +217,13 @@ async function pokeV(page, k) {
   page.once('dialog', ok);
   const c = page.locator('[data-cti-poke]').first();
   await c.scrollIntoViewIfNeeded();
+  /* Tab = 포커스 자리에(칸이 input 으로 패널을 다시 그리면 옛 칸 locator 가 사라짐 · 19 콜라보 개수) */
   if (k.how === 'select') await c.selectOption({ index: (k.idx + 1) % k.n });
-  else if (k.how === 'hex') { await c.fill(/^#?12AB34$/i.test(k.val) ? '34AB12' : '12AB34'); await c.press('Tab'); }
-  else if (k.how === 'num') { const v = parseFloat(k.val) || 0; await c.fill(String(k.max !== '' && v + 7 > parseFloat(k.max) ? v - 7 : v + 7)); await c.press('Tab'); }
+  else if (k.how === 'hex') { await c.fill(/^#?12AB34$/i.test(k.val) ? '34AB12' : '12AB34'); await page.keyboard.press('Tab'); }
+  else if (k.how === 'num') { const v = parseFloat(k.val) || 0; await c.fill(String(k.max !== '' && v + 7 > parseFloat(k.max) ? v - 7 : v + 7)); await page.keyboard.press('Tab'); }
   /* 비율 칸(«1:1» 꼴 · grd-col-ratio · ss-grid-ratio) = 앱이 꼴 아닌 글을 버림 → 같은 칸 수의 다른 비율(첫 수 +1) */
-  else if (k.how === 'ratio') { const n = k.val.split(':').map((v) => parseInt(v, 10)); n[0] += 1; await c.fill(n.join(':')); await c.press('Tab'); }
-  else { await c.fill(k.val === 'CTI' ? 'CTJ' : 'CTI'); await c.press('Tab'); }
+  else if (k.how === 'ratio') { const n = k.val.split(':').map((v) => parseInt(v, 10)); n[0] += 1; await c.fill(n.join(':')); await page.keyboard.press('Tab'); }
+  else { await c.fill(k.val === 'CTI' ? 'CTJ' : 'CTI'); await page.keyboard.press('Tab'); }
   await expect.poll(snap, { timeout: 2500 }).not.toBe(s0).catch(() => {});
   page.off('dialog', ok);
   return { changed: (await snap()) !== s0 };
@@ -268,7 +276,7 @@ test.describe('Component 탭 import — 문서 = 절 (기대 빨: B 묶음 들�
       test.setTimeout(30000 + 15000 * statesOf(doc.nn).length);
       await boot(page, true);
       let k = null;
-      for (const S of statesOf(doc.nn)) {
+      for (const S of [...new Set([...(VFIRST[doc.nn] || []), ...statesOf(doc.nn)])]) {
         const o = await openBlock(page, doc.nn, S);
         expect(o.err, `[상태] ${doc.nn} «${S || '기본'}» 패널 엶`).toBeUndefined();
         k = { ...(await pickV(page, doc)), S };
