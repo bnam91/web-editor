@@ -249,7 +249,7 @@ function segListHTML(item, i) {
             <div class="grb-data-item grb-seg-item" data-item="${i}" data-seg="${j}">
               <input type="text" class="grb-data-label-input" value="${escHtml(sg && sg.label)}" placeholder="Segment label">
               <input type="number" class="grb-data-val-input" value="${Number(sg && sg.value) || 0}" min="0" max="9999">
-              <button type="button" class="prop-icon-btn grb-data-del-btn" data-item="${i}" data-seg="${j}" title="Delete" aria-label="Delete">−</button>
+              <button type="button" class="prop-icon-btn grb-data-del-btn" data-item="${i}" data-seg="${j}" title="삭제" aria-label="Delete">−</button>
               ${itemColorFieldHTML(sg || {}, j, { solidOnly: true, idPrefix: 'grb-seg-color-' + i + '-' + j, title: 'Segment color (empty = bar color, lighter toward the top)' })}
             </div>`).join('')}
             <button class="prop-btn-full grb-seg-add" data-item="${i}" title="Split this item into proportional segments (stacked from the bottom)">+ Add segment</button>
@@ -517,7 +517,7 @@ ${_rd ? '' : `      <div class="prop-row">
             <input type="text" class="grb-data-label-input" value="${escHtml(item.label)}" placeholder="Label">
             ${_rd ? '' : `<input type="number" class="grb-data-val-input" value="${_segOn && _segsOf(item).length ? _segSum(item.segments) : escHtml(item.value)}" min="0" max="9999"${_segOn && _segsOf(item).length ? ' readonly title="Sum of segment values"' : ''}>`}
             ${chartType === 'bar-pair' ? `<input type="number" class="grb-data-val-input grb-data-val2-input" value="${escHtml(item.value2 ?? 0)}" min="0" max="9999" title="Series B value">` : ''}
-            <button type="button" class="prop-icon-btn grb-data-del-btn" data-index="${i}" title="Delete" aria-label="Delete">−</button>
+            <button type="button" class="prop-icon-btn grb-data-del-btn" data-index="${i}" title="삭제" aria-label="Delete">−</button>
             ${_isPie ? `<button class="grb-data-icon-btn ${_sliceSel === i ? 'active' : ''}" data-slice-index="${i}" title="${_sliceSel === i ? 'Deselect slice' : 'Select this slice (per-slice settings)'}">${ITEM_SLICE_ICON}</button>` : ''}
             ${_shapeOn ? `<button class="grb-data-icon-btn ${item.shape ? 'active' : ''}" data-shape-index="${i}" title="${item.shape ? 'Clear this item\'s shape (use the block shape)' : 'Load SVG for this item only'}">${ITEM_SHAPE_ICON}</button>` : ''}
             ${(chartType === 'bar-v' || chartType === 'bar-h') ? itemColorFieldHTML(item, i) : (_isPie ? itemColorFieldHTML(item, i, { solidOnly: true }) : '')}
