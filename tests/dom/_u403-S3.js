@@ -30,7 +30,7 @@ function pickBlocks(fix) {
 }
 
 const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 120)))));
-const stable = (page) => page.waitForFunction(() => new Promise((res) => requestAnimationFrame(() => { const a = document.getElementById('panel-right').innerHTML; requestAnimationFrame(() => res(a === document.getElementById('panel-right').innerHTML)); })), null, { timeout: 30000 });
+const stable = (page) => page.waitForFunction(() => { const h = document.getElementById('panel-right').innerHTML; const same = window.__u3StableLast === h; window.__u3StableLast = h; return same; }, null, { polling: 'raf', timeout: 30000 });   /* 동기 술어 + raf 두 번 같음(P2 · 탑 261227) */
 const CLICK = (e) => `(()=>{const el=${e};if(!el)return false;el.scrollIntoView({block:'center',inline:'center'});const b=el.getBoundingClientRect();const o={bubbles:true,cancelable:true,view:window,button:0,clientX:b.left+b.width/2,clientY:b.top+b.height/2};el.dispatchEvent(new MouseEvent('mousedown',o));el.dispatchEvent(new MouseEvent('mouseup',o));el.dispatchEvent(new MouseEvent('click',o));return true;})()`;
 const click = async (page, e) => { if (!(await page.evaluate((x) => (0, eval)(x), CLICK(e)))) throw new Error('누를 것 없음 ' + e); };
 const fresh = (cls) => `[...document.querySelectorAll('#canvas .${cls}')].filter((e) => !window.__u3Before.has(e))`;

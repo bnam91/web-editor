@@ -24,7 +24,7 @@ let DT = null;
 try { DT = Object.fromEntries(JSON.parse(fs.readFileSync(DT_PATH, 'utf8')).blocks.map((b) => [b.n, b])); } catch { DT = null; }
 
 const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 120)))));
-const stable = (page) => page.waitForFunction(() => new Promise((res) => requestAnimationFrame(() => { const a = document.getElementById('panel-right').innerHTML; requestAnimationFrame(() => res(a === document.getElementById('panel-right').innerHTML)); })), null, { timeout: 30000 });
+const stable = (page) => page.waitForFunction(() => { const h = document.getElementById('panel-right').innerHTML; const same = window.__u3StableLast === h; window.__u3StableLast = h; return same; }, null, { polling: 'raf', timeout: 30000 });   /* 동기 술어 + raf 두 번 같음(P2 · 탑 261227) */
 const CLICK = (e) => `(()=>{const el=${e};if(!el)return false;el.scrollIntoView({block:'center',inline:'center'});const b=el.getBoundingClientRect();const o={bubbles:true,cancelable:true,view:window,button:0,clientX:b.left+b.width/2,clientY:b.top+b.height/2};el.dispatchEvent(new MouseEvent('mousedown',o));el.dispatchEvent(new MouseEvent('mouseup',o));el.dispatchEvent(new MouseEvent('click',o));return true;})()`;
 const click = async (page, e) => { if (!(await page.evaluate((x) => (0, eval)(x), CLICK(e)))) throw new Error('누를 것 없음 ' + e); };
 const mark = (page) => page.evaluate(() => { window.__u4Before = new Set(document.querySelectorAll('*')); });
@@ -60,7 +60,7 @@ const NO_SECTION_FIRST = new Set(['73', '75']);
 async function bootU4(page) {
   const errs = await bootApp(page);
   await page.waitForFunction(() => typeof window.dstdApply === 'function', null, { timeout: 20000 });
-  await page.waitForTimeout(800);
+  await stable(page);   /* 고정 대기 걷음(H2/W3 · 탑 261227) */
   return errs;
 }
 /* 블럭 하나 넣고 패널 열기(Design 탭) — 깃발 다 켬(기존 dstd spec 꼴) · 판을 비우고 새 섹션에서 */
