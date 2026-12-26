@@ -148,7 +148,7 @@ const MODAL_SEC = {
   fill: { 'color:0-0': 'mdl-bg-color', 'color:end': 'mdl-fill-eye', 'color-text:0-0': 'mdl-typo-color-hex', 'cvar:0-0': 'mdl-typo-color-chips', 'part-color:0-0': 'mdl-ic-color', 'bg-img:0-0': ['mdl-bg-img-btn', 'mdl-bg-img-input'], 'bg-img:end': 'mdl-bg-img-clear' },
   stroke: { 'stroke-sides': 'mdl-stroke-body' },
   appearance: { corners: '.ui-appearance' },
-  effects: { 'effects/shadow-preset': 'mdl-drop-group', 'mdl-deco-tail:0-0': 'mdl-deco-tail-group', 'mdl-deco-tape:0-0': 'mdl-deco-tape-group' },
+  effects: { 'effects/shadow-preset': 'mdl-drop-group', 'mdl-fx-deco:0-1': '[id="mdl-fx-deco"] .ui-fx-row-label', 'mdl-deco-tail:0-0': 'mdl-deco-tail-group', 'mdl-deco-tape:0-0': 'mdl-deco-tape-group' },   /* U403 blk — Decoration 효과 줄 = 이름만 0-1(card.js:75 crt-fx-tf 꼴) · 꼬리·테이프 단추 묶음 = 제 줄 */
   template: TPL_SEC,
 };
 const MODAL_EXC = (grid) => ({
@@ -159,7 +159,8 @@ const MODAL_EXC = (grid) => ({
   /* 글자색 칸을 옮긴 뒤 Typography 의 «Color» 껍데기(막힌 눈·− 째 · _typo-section.js:381 eye 안 줌 = 막힘) = 보관함 */
   fill: { drop: ['mdl-fill-remove', 'div[data-own="typography"]:has(#mdl-typo-fill-eye)'], notes: [FILL_RM_NOTE, OMIT('color-bg:0-0·end', '모달 배경 = color 줄(mdl-bg-color)'), OMIT('color-text:end', '모달 글자색 눈은 늘 막힘(prop-modal.js:168 eye 안 줌)'), OMIT('part-color:0-0(아이콘 판 아닐 때·그림 아이콘)', '아이콘색 칸 없음 · 아이콘 판은 다리 산 칸'), OMIT('bg-img:end(그림 없을 때만)', '이미지 제거 단추는 그림 있을 때만')] },
   stroke: { drop: ['{p}-stroke-sides'], note: SIDES_NOTE },
-  effects: { note: FX_NOTE },
+  /* 꼬리·테이프 묶음이 제 줄로 나가면 남는 Decoration 효과 줄 껍데기(⚙ 여닫이 = 빈 몸 · 라벨 «꼬리»«테이프»만 · prop-modal.js:301-314) = 보관함(card.js:81 꼴 · 잃는 기능 0) */
+  effects: { drop: ['[id="mdl-fx-deco"]'], notes: [OMIT('mdl-fx-deco:0-0', '⚙ 여닫이 칸 = 여닫을 몸 0(꼬리·테이프 = 늘 보이는 제 줄) · card 41 crt-fx-tf:0-0 과 같은 빈 칸')], note: FX_NOTE },
 });
 
 export default {
@@ -249,7 +250,8 @@ export default {
         appearance: { notes: [OMIT('corners:0-0', '줌 Appearance 는 Opacity 만(모양은 Type 띠 zm-shape)')] },
         stroke: { skipReady: ['stroke-sides'], note: SIDES_NOTE },
         content: { keepOld: ['zm-img-drop'] },   /* 예외 = 드롭존 옛 몸 그대로(8910 68#2 exception) */
-        effects: { note: FX_NOTE },
+        /* 막힌 ＋(zm-fx-add-btn · prop-zoom.js:245 fxAddOffHTML disabled · 효과는 늘 다 있음 = 켜고 끄기는 각 줄) = 보관함(asset.js:102 꼴) · CTGTB4 68 effects 있음 = 카탈로그 not 아님 */
+        effects: { drop: ['zm-fx-add-btn'], note: FX_NOTE },
             },
     },
     {
