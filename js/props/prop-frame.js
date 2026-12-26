@@ -698,7 +698,7 @@ function _renderAutoPanel(ss) {
       ${_std28 ? '' : _bgOpaHTML}
       <div class="ui-fill-slot" data-slot="below" data-slot-kind="${_std28 ? 'checker' : 'bg-image'}">${_std28 ? '' : `<div class="prop-row"><span class="prop-label">Image</span><button class="prop-action-btn secondary" id="ss-bg-img-btn" style="flex:1">Choose image…</button></div>
       <input type="file" id="ss-bg-img-input" accept="image/*" style="display:none">`}
-      ${ss.dataset.bgImg ? '' : `<div id="ss-bg-empty-box">
+      ${ss.dataset.bgImg || (_dF && _std28) ? '' : `<div id="ss-bg-empty-box">
       <div class="prop-row"><span class="prop-label">Checker</span><button class="prop-action-btn ${_bgEmpty ? 'primary' : 'secondary'}" id="ss-bg-img-empty" style="flex:1"
         title="이미지를 넣기 «전»에 자리만 잡아 둔다. 내보내기엔 무늬가 안 나간다">
         ${_bgEmpty ? 'Hide checker' : 'Show checker'}</button>${_bgEmpty && !_dF ? checkerToneEndSlotHTML({ id: 'ss-checker-tone-on', dark: _bgTone === 'dark', title: '이 프레임의 체크 배경만 어둡게 합니다 — 흰 글자가 체커 위에서 보이게. 내보내기에는 체커가 나가지 않습니다.' }) : ''}</div>${/* rpqa g4#4 — 맨 단추 줄 → 위 «이미지» 줄과 같은 «라벨 + 단추» 줄(id·글·배선 무변) · C7 ④(현빈 13121 «프레임·섹션·에셋 같게» · 8910 fill_v1.17) — 옛 «체커 어둡게 켬/끔» 라디오 줄 → 이 줄 끝 톤 엔드슬롯(체크 배경 켰을 때만 · id ss-checker-tone-on·키 checkerTone 그대로) */ ''}</div>`}
@@ -1094,7 +1094,20 @@ function _renderAutoPanel(ss) {
     reader.readAsDataURL(file);
   });
   /* 12777 R9 — 28: 색 칩 고르개 이미지 탭 켬 · 올림(src) = 위 _putBgImg(src 는 고르개가 grdAssetSrcFor 로 이미 받음) · 탭만 누름(src 없음) = 손 0(모달 꼴) · ⛔wireColorField 보다 먼저 */
-  if (_std28) { const ci = document.getElementById('ss-bg-color'); if (ci) { ci.dataset.cpModes = 'solid,gradient,image'; ci.addEventListener('goya-cp:image', (e) => { const _ct = e.currentTarget; (window.frameGridBulkFrom || ((_, f) => f()))(ss, () => { const d = e.detail || {};   /* #104 — 고른 칸 범위면 범위 다(frame-grid 일괄 · ⌘Z 한 번) */ const _fitTo = (fit) => { const f = pickerFitToBgSize(fit); ss.dataset.bgSize = f.size; if (f.repeat === 'repeat') ss.dataset.bgRepeat = 'repeat'; else delete ss.dataset.bgRepeat; };   /* #374 새 키 꼴(값 'repeat' 만 · 없음 = no-repeat) */
+  if (_std28) { const ci = document.getElementById('ss-bg-color'); if (ci) { ci.dataset.cpModes = 'solid,gradient,image';
+    /* U403 blk (지디 판 · rows 13·59·115) — 깃발 켬 = 체크 배경 켬끔 집 = 고르개 이미지 탭 [라이트 | 다크] 칩(섹션 prop-section.js:917 _chk 꼴) · 몸 Show/Hide 단추 안 그림 · 톤 = 머리 ss-checker-tone-on 그대로 */
+    if (_dF) ci.dataset.cpImageTone = _bgEmpty ? _bgTone : '';
+    /* 켜진 그 톤을 다시 누름 = 끔 · 아니면 그 톤으로 켬 · 켬끔 몸 = frameGridSetChecker(ss-bg-img-empty 와 같음) · 패널 다시 그리지 않음(고르개 칸이 떨어지지 않게 · 섹션 _chkQuiet 꼴) */
+    const _ckChip = (dark) => {
+      const on = _ckT.every((t) => t.dataset.bgImgEmpty === '1'), off = on && _ckT.every((t) => (t.dataset.checkerTone === 'dark') === dark);
+      if (off || !on) window.frameGridSetChecker(_ckT);
+      if (!off) for (const t of _ckT) { if (dark) t.dataset.checkerTone = 'dark'; else delete t.dataset.checkerTone; window.__gdTextTone?.syncFrameTextTone?.(t); }
+      ci.dataset.cpImageTone = off ? '' : (dark ? 'dark' : 'light');
+      const tb = document.getElementById('ss-checker-tone-on'); if (tb) { const dk = _ckT.every((t) => t.dataset.checkerTone === 'dark'); tb.classList.toggle('active', dk); tb.setAttribute('aria-pressed', String(dk)); }
+      window.scheduleAutoSave?.();
+      window.pushHistory?.(off ? '프레임 체크 배경 끄기' : (dark ? '프레임 체크 배경 다크' : '프레임 체크 배경 라이트'));
+    };
+    ci.addEventListener('goya-cp:image', (e) => { const _tn = (e.detail || {}).tone; if (_dF && !(e.detail || {}).src && (_tn === 'light' || _tn === 'dark')) { _ckChip(_tn === 'dark'); return; } const _ct = e.currentTarget; (window.frameGridBulkFrom || ((_, f) => f()))(ss, () => { const d = e.detail || {};   /* #104 — 고른 칸 범위면 범위 다(frame-grid 일괄 · ⌘Z 한 번) */ const _fitTo = (fit) => { const f = pickerFitToBgSize(fit); ss.dataset.bgSize = f.size; if (f.repeat === 'repeat') ss.dataset.bgRepeat = 'repeat'; else delete ss.dataset.bgRepeat; };   /* #374 새 키 꼴(값 'repeat' 만 · 없음 = no-repeat) */
     if (d.fitOnly) { if (!ss.dataset.bgImg || !ss.isConnected) return; { const f = pickerFitToBgSize(d.fit), cs = getComputedStyle(ss, ss.classList.contains('has-bg-opacity') ? '::before' : null); if (f.size === frameBgSize(ss) && (f.size === 'cover' || f.repeat === (ss.dataset.bgRepeat === 'repeat' ? 'repeat' : cs.backgroundRepeat.split(',').pop().trim()))) return; }   /* 같은 맞춤 = 손 0 · bgPos·이력 그대로 · 반복 = 보이는 값(키 없는 옛 auto 칸 = CSS 기본 repeat · 샤샤/탑-b) · cover = 타일 안 보임 */ _fitTo(d.fit); delete ss.dataset.bgPos; _syncFrameBgVars(); applyFrameBgImageInline(ss); _cpSeed(); window.scheduleAutoSave?.(); window.pushHistory?.('칸 배경 맞춤'); return; }   /* #375 갈래 B — 고르개 맞춤만 바꿈(그림 그대로 · src 없음 · !d.src 앞) */
     if (!d.src) return; if (!ss.isConnected) { window.showToast?.('⚠️ 화면이 바뀌어 그림을 넣지 못했습니다 — 다시 넣어 주세요'); return; } if (d.fit && d.fit !== _cpFitOf(ss)) _fitTo(d.fit); _ct.dataset.cpImageFit = _cpFitOf(ss) || 'fill'; _putBgImg(d.src);   /* #375 ① 덧(train e95dc3dbe 꼴 · ng 머지 풂) — 28 은 _putBgImg 가 패널 다시 그림 = 고르개가 잡은 칸(떨어진 옛 칸)에도 표식 */  _cpSeed(); }, (k) => { applyFrameBgImageInline(k); syncFrameBgVars(k); window.__gdTextTone?.syncFrameTextTone?.(k); }); }); _cpSeed(); } }   // 고르개는 칸(입력)만 grdAssetSrcFor 로 봄 — 저장 기다리는 사이 프레임이 떨어지면 옛 파일 칸 길(grdAssetSrcFor(ss))처럼 안 씀·말함
   /* #370 (가) 지디 판 — 고르개 맞춤(detail.fit)은 «지금 칸 값과 다를 때만» 크기 키에 씀(그림만 바꿈 = 맞춤 무변 · Figma 꼴) · 크기 키를 먼저 써야 _putBgImg(frameBgSize·syncFrameBgRepeat)가 먹음 */
