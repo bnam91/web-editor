@@ -74,6 +74,8 @@ const SKIP_SECS = new Set(['export']);   /* export = 다리에 export 열쇠 있
 const WRAP = '.prop-icon-input, .prop-color-field, .ui-check';   /* .ui-check = 체크 + 라벨 글째(261223 · Clip content 등 라벨 떨어짐) */
 /* 배선 조상 껍데기(261223 · 흐름 X/Y [data-pos-flow] · 흐름 정렬 .prop-row[data-float-align-row] 등 closest() 로 잡는 배선) — 옮긴 칸을 옛 조상들의 얕은 복제(id 뺌 · display:contents)로 감쌈 = 배치 무변 · closest 그대로 */
 const shellWrap = (n, stop) => { let cur = n; for (let a = n.parentElement; a && a !== stop && !a.matches('.prop-sec-body, .prop-section, .prop-std-rest'); a = a.parentElement) { const sh = a.cloneNode(false); sh.removeAttribute('id'); sh.removeAttribute('hidden'); sh.style.display = 'contents'; sh.dataset.stdShell = ''; sh.appendChild(cur === n ? n : cur); cur = sh; } return cur; };
+/* rest 에 칸 품어 남겼던 덩이가 뒤 손(applyComp 다리 열쇠)에 칸을 다 뺏겨 라벨 껍데기만 남으면 걷음(31 «Width Height» · cvb-ratio 를 kind 머리가 가져감) · keepRest(칸 0 덩이)는 표 없음 = 손 0 */
+const sweepEmptied = (panel) => panel.querySelectorAll('.prop-std-rest').forEach((r) => { r.querySelectorAll(':scope > [data-std-had-ctl]').forEach((c) => { if (!c.matches(CTRL + ',[id]') && !c.querySelector(CTRL + ',[id]')) c.remove(); }); if (!r.firstElementChild) r.remove(); });
 const holdOf = (panel) => { let h = panel.querySelector(':scope > .prop-std-drop'); if (!h) { h = document.createElement('div'); h.className = 'prop-std-drop'; h.hidden = true; panel.appendChild(h); } return h; };
 /* 문서 줄 → 표준 줄 · 다리 칸 꽂기 · keepOld · rest — Design(applyDoc)·Component(applyComp) 같은 길 */
 function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = [], blk) {
@@ -154,7 +156,7 @@ function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = 
   rest.className = 'prop-std-rest';
   const merged = [];
   for (const s of secs) { const b = s === main ? body : s.querySelector(':scope > .prop-sec-body'); if (!b) continue;   /* 몸이 앱 덮개면(exc[state].body) 덮개 안만 쓸어 담음 — 덮개째 rest 로 빠지던 결함(b6 실측 · 7706d2ffb) */
-    [...b.children].forEach((c) => { if (c.matches(CTRL + ',[id]') || c.querySelector(CTRL + ',[id]') || keepRest(c)) rest.appendChild(c); else c.remove(); });
+    [...b.children].forEach((c) => { const had = c.matches(CTRL + ',[id]') || c.querySelector(CTRL + ',[id]'); if (had) c.dataset.stdHadCtl = ''; if (had || keepRest(c)) rest.appendChild(c); else c.remove(); });
     if (s !== main) { s.hidden = true; s.dataset.stdMerged = K; merged.push(s); } }
   body.replaceChildren(std);
   if (rest.firstChild) body.appendChild(rest);
@@ -272,6 +274,7 @@ export function dstdApply(panel, block) {
   }
   for (const [K, secs] of Object.entries(G)) { try { applyDoc(K, secs, fam, st, block, panel); } catch (e) { console.warn('[dstd] 절 표준 그리기 실패 — 옛 몸 그대로', K, e); } }   /* 절 하나가 깨져도 패널은 열림 */
   try { applyComp(panel, block, fam, st); } catch (e) { console.warn('[dstd] Component 절 표준 그리기 실패 — 옛 몸 그대로', e); }
+  sweepEmptied(panel);
   globalThis.refreshPanelTabs?.(panel);
   /* 그린 뒤 같은 틱의 앱 손(paintAlignTextChain·패널 배선)이 흐림 칸 disabled·title 을 되돌림 → 틱 끝에 한 번 더 막음(같은 값 · 산 칸 무변) */
   queueMicrotask(() => panel.querySelectorAll('.prop-std [data-std-dim]').forEach((s) => dim(s, s.dataset.stdDim)));
@@ -283,6 +286,7 @@ dstdApply.comp = (panel, block) => {
   const fam = famOf(block);
   if (!fam || !panel?.querySelectorAll) return;
   try { applyComp(panel, block, fam, labelStyle()); } catch (e) { console.warn('[dstd] 늦은 Component 절 표준 그리기 실패 — 옛 몸 그대로', e); }
+  sweepEmptied(panel);
   globalThis.refreshPanelTabs?.(panel);
 };
 /* 그린 «뒤» 덧붙은 Design 절(13 라이너 Stroke = liner-transform.js lnr-stroke-section · ask text#13 지디 261227) 에 그 절 문서만 — 이미 그린 절(data-std-doc)·깃발 끔 = 손 0 */
