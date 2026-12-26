@@ -7931,7 +7931,7 @@ export default {
  },
  "section-component-ng@main": {
   "id": "section-component-ng@main",
-  "saved": "2026-12-26T22:36:22.130Z",
+  "saved": "2026-12-26T22:58:04.010Z",
   "rows": [
    {
     "kind": "sec",
@@ -8026,166 +8026,166 @@ export default {
    {
     "mol": "mol-num",
     "label": "top",
-    "lab": "Gl box w",
+    "lab": "@lbl-cell-border",
     "val": {
      "0-0": "0"
     },
     "rid": "ss-gl-box-w",
-    "note": "#ss-gl-box-w · js/props/prop-frame.js:895 · 8910 ng#7 slotNumber · A · 그 판 앱 자리 special:Grid"
+    "note": "#ss-gl-box-w · js/props/prop-frame.js:895 · 8910 ng#7 slotNumber · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Cell border»(지디 261225 ①)"
    },
    {
     "mol": "mol-color",
     "label": "short",
-    "lab": "Gl box",
+    "lab": "@lbl-border-color",
     "val": {
      "0-0": "000000 100"
     },
     "rid": "ss-gl-box-color",
-    "note": "#ss-gl-box-color · js/props/prop-frame.js:895 · 8910 ng#8 colorRow · A · 그 판 앱 자리 special:Grid"
+    "note": "#ss-gl-box-color · js/props/prop-frame.js:895 · 8910 ng#8 colorRow · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Border color»(지디 261225 ①)"
    },
    {
     "mol": "mol-seg2",
     "label": "short",
-    "lab": "Gl box style",
+    "lab": "@lbl-border-style",
     "rid": "ss-gl-box-style",
-    "note": "#ss-gl-box-style · js/props/prop-frame.js:895 · 8910 ng#9 segRow · A · 그 판 앱 자리 special:Grid"
+    "note": "#ss-gl-box-style · js/props/prop-frame.js:895 · 8910 ng#9 segRow · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Border style»(지디 261225 ①)"
    },
    {
     "mol": "mol-num",
     "label": "top",
-    "lab": "Gl col inset",
+    "lab": "@lbl-column-inset",
     "val": {
      "0-0": "0"
     },
     "rid": "ss-gl-col-inset",
-    "note": "#ss-gl-col-inset · js/props/prop-frame.js:? · 8910 ng#10 slotNumber · A · 그 판 앱 자리 special:Grid"
+    "note": "#ss-gl-col-inset · js/props/prop-frame.js:? · 8910 ng#10 slotNumber · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Column inset»(지디 261225 ①)"
    },
    {
     "mol": "mol-check",
     "label": "none",
     "val": {
-     "0-0": "Gl outer s0"
+     "0-0": "@lbl-top"
     },
     "rid": "ss-gl-outer-s0",
-    "note": "#ss-gl-outer-s0 · js/props/prop-frame.js:~429 · 8910 ng#11 checkRow · A · 그 판 앱 자리 special:Grid"
+    "note": "#ss-gl-outer-s0 · js/props/prop-frame.js:~429 · 8910 ng#11 checkRow · A · 그 판 앱 자리 special:Grid · catfix: 면 체크 글 = 앱 Top(prop-frame.js:429 · B1 지디 261227)"
    },
    {
     "mol": "mol-num",
     "label": "top",
-    "lab": "Gl col w",
+    "lab": "@lbl-column-gap",
     "val": {
      "0-0": "0"
     },
     "rid": "ss-gl-col-w",
-    "note": "#ss-gl-col-w · js/props/prop-frame.js:? · 8910 ng#25 slotNumber · A · 그 판 앱 자리 special:Grid"
+    "note": "#ss-gl-col-w · js/props/prop-frame.js:? · 8910 ng#25 slotNumber · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Column gap»(지디 261225 ①)"
    },
    {
     "mol": "mol-num",
     "label": "top",
-    "lab": "Gl row w",
+    "lab": "@lbl-row-gap",
     "val": {
      "0-0": "0"
     },
     "rid": "ss-gl-row-w",
-    "note": "#ss-gl-row-w · js/props/prop-frame.js:? · 8910 ng#26 slotNumber · A · 그 판 앱 자리 special:Grid"
+    "note": "#ss-gl-row-w · js/props/prop-frame.js:? · 8910 ng#26 slotNumber · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Row gap»(지디 261225 ①)"
    },
    {
     "mol": "mol-num",
     "label": "top",
-    "lab": "Gl outer w",
+    "lab": "@lbl-outer-border",
     "val": {
      "0-0": "0"
     },
     "rid": "ss-gl-outer-w",
-    "note": "#ss-gl-outer-w · js/props/prop-frame.js:896 · 8910 ng#27 slotNumber · A · 그 판 앱 자리 special:Grid"
+    "note": "#ss-gl-outer-w · js/props/prop-frame.js:896 · 8910 ng#27 slotNumber · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Outer border»(지디 261225 ①)"
    },
    {
     "mol": "mol-seg2",
     "label": "short",
-    "lab": "Gl outer style",
+    "lab": "@lbl-outer-style",
     "rid": "ss-gl-outer-style",
-    "note": "#ss-gl-outer-style · js/props/prop-frame.js:896 · 8910 ng#28 segRow · A · 그 판 앱 자리 special:Grid"
+    "note": "#ss-gl-outer-style · js/props/prop-frame.js:896 · 8910 ng#28 segRow · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Outer style»(지디 261225 ①)"
    },
    {
     "mol": "mol-seg2",
     "label": "short",
-    "lab": "Gl col span",
+    "lab": "@lbl-column-span",
     "rid": "ss-gl-col-span",
-    "note": "#ss-gl-col-span · js/props/prop-frame.js:? · 8910 ng#29 segRow · A · 그 판 앱 자리 special:Grid"
+    "note": "#ss-gl-col-span · js/props/prop-frame.js:? · 8910 ng#29 segRow · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Column span»(지디 261225 ①)"
    },
    {
     "mol": "mol-seg2",
     "label": "short",
-    "lab": "Gl row span",
+    "lab": "@lbl-row-span",
     "rid": "ss-gl-row-span",
-    "note": "#ss-gl-row-span · js/props/prop-frame.js:? · 8910 ng#30 segRow · A · 그 판 앱 자리 special:Grid"
+    "note": "#ss-gl-row-span · js/props/prop-frame.js:? · 8910 ng#30 segRow · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Row span»(지디 261225 ①)"
    },
    {
     "mol": "mol-num",
     "label": "top",
-    "lab": "Gl row inset",
+    "lab": "@lbl-row-inset",
     "val": {
      "0-0": "0"
     },
     "rid": "ss-gl-row-inset",
-    "note": "#ss-gl-row-inset · js/props/prop-frame.js:? · 8910 ng#31 slotNumber · A · 그 판 앱 자리 special:Grid"
+    "note": "#ss-gl-row-inset · js/props/prop-frame.js:? · 8910 ng#31 slotNumber · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Row inset»(지디 261225 ①)"
    },
    {
     "mol": "mol-check",
     "label": "none",
     "val": {
-     "0-0": "Gl outer s1"
+     "0-0": "@lbl-right"
     },
     "rid": "ss-gl-outer-s1",
-    "note": "#ss-gl-outer-s1 · js/props/prop-frame.js:~429 · 8910 ng#32 checkRow · A · 그 판 앱 자리 special:Grid"
+    "note": "#ss-gl-outer-s1 · js/props/prop-frame.js:~429 · 8910 ng#32 checkRow · A · 그 판 앱 자리 special:Grid · catfix: 면 체크 글 = 앱 Right(prop-frame.js:429 · B1 지디 261227)"
    },
    {
     "mol": "mol-check",
     "label": "none",
     "val": {
-     "0-0": "Gl outer s2"
+     "0-0": "@lbl-bottom"
     },
     "rid": "ss-gl-outer-s2",
-    "note": "#ss-gl-outer-s2 · js/props/prop-frame.js:~429 · 8910 ng#33 checkRow · A · 그 판 앱 자리 special:Grid"
+    "note": "#ss-gl-outer-s2 · js/props/prop-frame.js:~429 · 8910 ng#33 checkRow · A · 그 판 앱 자리 special:Grid · catfix: 면 체크 글 = 앱 Bottom(prop-frame.js:429 · B1 지디 261227)"
    },
    {
     "mol": "mol-check",
     "label": "none",
     "val": {
-     "0-0": "Gl outer s3"
+     "0-0": "@lbl-left"
     },
     "rid": "ss-gl-outer-s3",
-    "note": "#ss-gl-outer-s3 · js/props/prop-frame.js:~429 · 8910 ng#34 checkRow · A · 그 판 앱 자리 special:Grid"
+    "note": "#ss-gl-outer-s3 · js/props/prop-frame.js:~429 · 8910 ng#34 checkRow · A · 그 판 앱 자리 special:Grid · catfix: 면 체크 글 = 앱 Left(prop-frame.js:429 · B1 지디 261227)"
    },
    {
     "mol": "mol-color",
     "label": "short",
-    "lab": "Gl col",
+    "lab": "@lbl-column-color",
     "val": {
      "0-0": "000000 100"
     },
     "rid": "ss-gl-col-color",
-    "note": "#ss-gl-col-color · js/props/prop-frame.js:? · 8910 ng#36 colorRow · A · 그 판 앱 자리 special:Grid"
+    "note": "#ss-gl-col-color · js/props/prop-frame.js:? · 8910 ng#36 colorRow · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Column color»(지디 261225 ①)"
    },
    {
     "mol": "mol-color",
     "label": "short",
-    "lab": "Gl row",
+    "lab": "@lbl-row-color",
     "val": {
      "0-0": "000000 100"
     },
     "rid": "ss-gl-row-color",
-    "note": "#ss-gl-row-color · js/props/prop-frame.js:? · 8910 ng#37 colorRow · A · 그 판 앱 자리 special:Grid"
+    "note": "#ss-gl-row-color · js/props/prop-frame.js:? · 8910 ng#37 colorRow · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Row color»(지디 261225 ①)"
    },
    {
     "mol": "mol-color",
     "label": "short",
-    "lab": "Gl outer",
+    "lab": "@lbl-outer-color",
     "val": {
      "0-0": "000000 100"
     },
     "rid": "ss-gl-outer-color",
-    "note": "#ss-gl-outer-color · js/props/prop-frame.js:896 · 8910 ng#38 colorRow · A · 그 판 앱 자리 special:Grid"
+    "note": "#ss-gl-outer-color · js/props/prop-frame.js:896 · 8910 ng#38 colorRow · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Outer color»(지디 261225 ①)"
    },
    {
     "kind": "sec",
