@@ -128,6 +128,7 @@ const SECTION_EXC = {
   ...skipBut(['layout', 'fill', 'template', 'export']),
   layout: { notes: [OMIT('exclude-padding:0-0', '섹션은 패딩 제외 없음'), OMIT('gap:0-0 · gap:0-1', '섹션은 칸 간격 없음')] },
   /* sec-fx-row = Effects 고르기를 std 칸으로 옮긴 뒤 남는 라벨 껍데기(칸 0) */
+  /* 체커 켬끔(sec-bg-img-empty)은 깃발 켬이면 앱이 몸에 안 그림(prop-section.js:769) — 같은 켬끔 = 색 고르개 이미지 탭 [라이트|다크](color-picker.js:590 → prop-section.js:917 _chk) · 톤 = 머리 끝(:777) */
   fill: { drop: ['sec-fill-remove', 'sec-fx-row'], notes: [FILL_RM_NOTE + ' · 섹션 − 는 늘 막힘(removeWhy · prop-section.js:767)', OM_FILL_TB] },
   selection: { notes: [OMIT('sec-txt-*:0-0(그 글 종류가 섹션에 없을 때만 · 있으면 다리 산 칸)', 'text-selection-colors.js:31 — 있는 글 종류만 줄을 냄')] },
   /* 표준 Templates = 폼 늘 펼침(apply.js:183 꼴) — 칸 다 옮긴 빈 폼 #sec-tpl-form 을 보관함으로 · 여닫이 sec-tpl-toggle(aria-controls)도 drop 이 같이 걷음 */
@@ -194,7 +195,7 @@ export default {
     },
     {
       sel: '.modal-block[data-variant="grid-2"]', p: 'mdl', block: '38', compDoc: 'section-component-38@main',
-      sec: { ...MODAL_SEC, ...MODAL_COMP, layout: { 'gap:0-0': 'mdl-gap-number' } }, exc: { ...MODAL_EXC(true), ...MODAL_COMPX },
+      sec: { ...MODAL_SEC, ...MODAL_COMP, layout: { 'gap:0-0': 'mdl-gap-number', 'gap-1:0-0': 'mdl-gap-number' } }   /* U403 blk — 대성 판 gap not 38 + gap-1 only 38 미리 열쇠(옛 열쇠 둠 · shape 25·27 꼴) */, exc: { ...MODAL_EXC(true), ...MODAL_COMPX },
     },
     {
       sel: '.modal-block', p: 'mdl', block: '38', compDoc: 'section-component-38@main',
@@ -233,7 +234,7 @@ export default {
         size: { 'dimensions:0-0': 'zm-size-num' },   /* 지디 Q7 — 크기 한 칸(= 가로 · 모양이 비율을 정함) · id·범위·배선(wireLayoutSection w) 그대로 */
         position: rot('zm-rot-num', 'zm-rot-90', 'zm-flip-h', 'zm-flip-v'),
         typography: { 'weight-size:0-1': 'zm-typo-size-number', 'text-alignment:0-0': 'zm-txa-group' },
-        fill: { 'color:0-0': 'zm-fill-color', 'color:end': 'zm-fillstd-eye', 'color-text:0-0': 'zm-txc-color' },   /* U403 blk — 눈 = prop-zoom.js:363 · 글자 색 = Fill color-text(prop-zoom.js:186-189 · 앱도 Fill 절) */
+        fill: { 'color:0-0': ['zm-fill-color', 'zm-fillstd-add'], 'color:end': 'zm-fillstd-eye', 'color-text:0-0': 'zm-txc-color' },   /* U403 blk — 눈 = prop-zoom.js:363 · 글자 색 = Fill color-text(prop-zoom.js:186-189 · 앱도 Fill 절) */
         appearance: { corners: '.ui-appearance' },   /* U403 blk — Opacity 만인 줄 통째(prop-zoom.js:145) */
         stroke: { 'stroke-sides': 'zm-bd-fields' },
         effects: { 'effects/shadow-preset': 'zm-drop-group' },
@@ -244,7 +245,7 @@ export default {
         layout: { notes: [OMIT('dimensions:0-1 · dimensions:end', '줌 높이·비율은 모양(zm-shape)이 정함 — 크기 한 칸만'), OMIT('indiv-pad:0-0 · gap:0-0 · gap:0-1 · exclude-padding:0-0 · clip-content:0-0', '줌 패널에 패딩·간격·패딩 제외·자르기 칸 없음')] },
         position: { notes: [OMIT('alignment:0-0 · alignment:end · position:0-0 · position:0-1', '줌은 늘 떠 있음 — 자리는 캔버스에서 끎(xy:false · IAL 없음)')] },
         typography: { notes: [OMIT('font:0-0 · weight-size:0-0 · text-style:0-0 · line-height:0-0 · line-height:0-1', '줌 글자는 크기·정렬만 받음'), OMIT('Typography 머리 끝 더미(lorem)·번호(style-code)', '줌 Typography 는 prop-text 패널 아님(prop-zoom.js:147-182 · zm-tx-on) — 글 더미·번호 할 일 없음 (U403-D3-TYPOHEAD a5d00f27 261227) · 단추 0')] },
-        fill: { drop: ['zm-fillstd-remove'], notes: [FILL_RM_NOTE, OMIT('color-bg:0-0·end · color-text:end', '줌 바탕 = color 줄 · 글자 색엔 눈 없음(prop-zoom.js:186-189)'), OMIT('color:0-0(칠 없을 때만)', '줌 칠 없음 = fill checker · 색 칸 마크업 0 · ＋ 는 머리(prop-zoom.js:191) — A4 dstd 는 prop-zoom.js 손(ask)'), OMIT('cvar:0-0', '줌 칠엔 색 변수 칩 없음')] },
+        fill: { drop: ['zm-fillstd-remove'], notes: [FILL_RM_NOTE, OMIT('color-bg:0-0·end · color-text:end', '줌 바탕 = color 줄 · 글자 색엔 눈 없음(prop-zoom.js:186-189)'),  OMIT('cvar:0-0', '줌 칠엔 색 변수 칩 없음')] },
         appearance: { notes: [OMIT('corners:0-0', '줌 Appearance 는 Opacity 만(모양은 Type 띠 zm-shape)')] },
         stroke: { skipReady: ['stroke-sides'], note: SIDES_NOTE },
         content: { keepOld: ['zm-img-drop'] },   /* 예외 = 드롭존 옛 몸 그대로(8910 68#2 exception) */
