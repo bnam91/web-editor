@@ -90,6 +90,8 @@ function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = 
   const kOf = (row, k) => { const m = modOf(row); return m && map[`${m}/${k}`] !== undefined ? `${m}/${k}` : k; };
   const place = (L) => { if (L.n.closest('.prop-std')) return L.n; const body0 = L.n.closest('.prop-sec-body'); const sh = shellWrap(L.n, body0); return sh; };
   const rows0 = docRows.filter((r) => r.kind !== 'sec' && r.kind !== 'sub');
+  /* mol-hint 줄 val 글(«Ratio» 등 · labels 키) = 틀이 그린 글을 앱도 보임(지디 261227 판 (가)) — 다리 열쇠 없는 칸만 · 앱 칸이 오면 그것 */
+  const HINT = new Set(docRows.filter((r) => r.mol === 'mol-hint' && r.val && r.rid).map((r) => r.rid));
   const rows = st.form === 'asis' ? rows0 : rows0.map((r) => (r.mod ? r : { ...r, label: st.form }));
   std = document.createElement('div');
   std.className = 'prop-std';
@@ -128,6 +130,7 @@ function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = 
       const why = X.dim[key] || (!Ls.length && X.dimIfMissing[key]);   /* dimIfMissing = 다리 노드가 패널에 없을 때만(판정 ③) */
       /* 판정 10 (가) «숨기지 말고 흐림» — 앱 칸 없는 흐림 칸은 카탈로그 뼈대 칸(uid id · 배선 0)을 남겨 흐림 · 그 밖은 비우고 앱 칸 */
       const sk = /:end$/.test(slot.dataset.k) ? slot.querySelector('button[data-part="end-slot"]') : null, ico = sk?.querySelector('svg') ? sk : null;
+      if (!Ls.length && !why && HINT.has(rid) && !/:end$/.test(slot.dataset.k) && slot.textContent.trim() && !slot.querySelector(CTRL)) continue;
       if (Ls.length || !why) slot.replaceChildren();
       for (const L of Ls) slot.appendChild(place(L));
       /* 아이콘 끝 칸(end-slot-reset 등 · CTGTB4 끝 슬롯 ↺)에 앱 글 단추 = 글 → 카탈로그 부품 아이콘 · 글은 title·aria-label · id·리스너·data-* 그대로 · 폭 = 부품 class(인라인 padding·width 걷음) */
