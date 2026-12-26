@@ -131,9 +131,9 @@ export default {
         fill: { skip: FILL_NONE },
         effects: { skip: ['*'] }, selection: { skip: ['accent'] },
       } },
-    { sel: '.qa-block', p: 'qa', block: '54',
-      sec: { template: TPL },
-      exc: {
+    { sel: '.qa-block', p: 'qa', block: '54', compDoc: 'section-component-54@main',   /* 새 문서 54(D4h 1443de4) — Ticket 읽기 전용 셋 · 앱 칸 id 없음 → 줄째 값 글(prop-qa.js:44-50) */
+      sec: { template: TPL, 'special:Ticket': { 'qa-ticket-ro:0-0': '[data-sec-state="special:Ticket"] .prop-sec-body > .prop-row:nth-of-type(1) .prop-value-text', 'qa-title-ro:0-0': '[data-sec-state="special:Ticket"] .prop-sec-body > .prop-row:nth-of-type(2) .prop-value-text', 'qa-verdict-ro:0-0': '[data-sec-state="special:Ticket"] .prop-sec-body > .prop-row:nth-of-type(3) .prop-value-text' } },
+      exc: { 'special:Ticket': { drop: ['[data-sec-state="special:Ticket"] .prop-sec-body > .prop-row:nth-of-type(1) > .prop-label', '[data-sec-state="special:Ticket"] .prop-sec-body > .prop-row:nth-of-type(2) > .prop-label', '[data-sec-state="special:Ticket"] .prop-sec-body > .prop-row:nth-of-type(3) > .prop-label'] },
         layout: { skip: ['*'] }, typography: { skip: ['*'] }, fill: { skip: ['*'] },
         appearance: { skip: ['*'] }, effects: { skip: ['*'] }, selection: { skip: ['*'] },
       } },

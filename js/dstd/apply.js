@@ -248,6 +248,12 @@ export function dstdApply(panel, block) {
   if (!fam || !panel?.querySelectorAll) return;
   const st = labelStyle();
   ASM.setLabels(LBL, st.lang);
+  /* 앱에 없는 Design 절인데 다리 항목이 그 절을 가짐(addSec · 72 여럿 고름 정렬·분배 → Position · 지디 261227) = 빈 절을 맨 위 절 앞에 지어 문서대로 그림 */
+  for (const K of [].concat(pick(BRIDGE[fam] || {}, block)?.addSec || [])) if (!panel.querySelector(`:scope > .prop-section[data-sec="${K}"]`)) {
+    const t = document.createElement('template'); t.innerHTML = APP.buildPanelHTML({ sections: [APP.sec(K, '<!-- std -->')] });
+    const s = t.content.querySelector('.prop-section'); if (!s) continue; s.dataset.stdAddSec = '';
+    const first = panel.querySelector(':scope > .prop-section[data-sec]'); if (first) first.before(s); else panel.appendChild(s);
+  }
   const G = {};
   panel.querySelectorAll('.prop-section[data-sec]').forEach((sec) => { const K = DOC_OF[sec.dataset.sec] || sec.dataset.sec; (G[K] ||= []).push(sec); });
   /* f6 = Selection 색을 special 절이 그림(card 35·36 · 판정 ①) — selection 머리가 없으면 selection 다리 노드를 품은 special 절을 표준 Selection 절로 끌어옴 · Design 탭 몫(data-sec-tab · 안 주면 Component 탭 절이라 Design 보기에서 display:none) */
@@ -274,7 +280,7 @@ dstdApply.comp = (panel, block) => {
   globalThis.refreshPanelTabs?.(panel);
 };
 /* 그린 «뒤» 덧붙은 Design 절(13 라이너 Stroke = liner-transform.js lnr-stroke-section · ask text#13 지디 261227) 에 그 절 문서만 — 이미 그린 절(data-std-doc)·깃발 끔 = 손 0 */
-dstdApply.late = (panel, block, K) => {
+dstdApply.doc = (panel, block, K) => {
   const fam = famOf(block);
   if (!fam || !panel?.querySelectorAll) return;
   const secs = [...panel.querySelectorAll(':scope > .prop-section[data-sec]')].filter((s) => (DOC_OF[s.dataset.sec] || s.dataset.sec) === K && !s.dataset.stdDoc);
