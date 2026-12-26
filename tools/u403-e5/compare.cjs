@@ -48,6 +48,9 @@ const cmp = (AP) => { const out = []; const add = (o) => out.push(o);
         add({ block: blk.n, target: `${doc}#head`, kind: same ? '머리 끝 차례' : '머리 끝 빠짐/더함', detail: `카탈로그 [${ce.join(' · ')}] · 앱 [${ae.join(' · ')}]`, miss: ce.filter((x) => !ae.includes(x)), extra: ae.filter((x) => !ce.includes(x)) }); }
       if (a.form && a.form !== 'asis') add({ block: blk.n, target: doc, kind: '라벨 꼴', detail: `앱 data-std-form=${a.form}(문서 asis)` });
       for (const r of C.rows) if (!arV.includes(r.rid)) { const ar = a.rows.find((x) => x.rid === r.rid);
+        /* 숨김(앱 노드 0)(지디 261227 t3874 ②): apply 가 «칸 전부 std-empty» 줄을 숨겨도 셈에서 안 사라짐 · 별 kind · 닫힘(state 등)은 narrow 가 그대로 · 양성 = U403_HIDE_AS_MISS=1 이면 옛 «줄 빠짐» */
+        const hid0 = ar && ar.slots && ar.slots.length && ar.slots.every((s) => s.empty) && process.env.U403_HIDE_AS_MISS !== '1';
+        if (hid0) { add({ block: blk.n, target: `${doc}/${r.rid}`, kind: '숨김(앱 노드 0)', detail: `줄 숨김 · 칸 ${ar.slots.length} 전부 std-empty(앱 노드 0)`, file: where(fam, r.rid) }); continue; }
         add({ block: blk.n, target: `${doc}/${r.rid}`, kind: '줄 빠짐', detail: ar ? `줄은 있으나 안 보임(CSS·hidden)` : `다리 skip 으로 지움${r.mod ? ' (모듈 ' + r.mod + ')' : ''}`, file: where(fam, r.rid, 'skip') }); }
       for (const r of a.rows) if (r.vis && !cr.includes(r.rid)) add({ block: blk.n, target: `${doc}/${r.rid}`, kind: '줄 더함', detail: `앱 줄 ${r.rid} · 문서에 없음`, file: where(fam, r.rid) });
       const c1 = cr.filter((x) => arV.includes(x)), a1 = arV.filter((x) => cr.includes(x));
@@ -75,7 +78,7 @@ const ROOT = (o) => { switch (o.kind) {
   case '머리 끝 차례': return ['다', '작음'];
   case '머리 끝 빠짐/더함': return [o.extra?.length && !o.miss?.length ? '다' : '나', '작음'];
   case '라벨 꼴': return ['나', '작음'];
-  case '줄 빠짐': case '칸 빠짐': return ['나', '작음'];
+  case '줄 빠짐': case '칸 빠짐': case '숨김(앱 노드 0)': return ['나', '작음'];
   case '줄 더함': case '칸 더함(rest)': case '절 더함': return ['다', '반나절'];
   case '비율': case '줄 차례': case '절 틀(안 머리 수)': return ['다', '작음'];
   case '줄 통째 앱 덩이(비율 잃음)': case '옛 몸 줄(keepOld)': return ['나', '반나절'];

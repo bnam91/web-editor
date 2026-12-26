@@ -43,7 +43,7 @@ const condWhy = (o) => { const [doc0, rest] = o.target.split(/\/(.*)/s); const d
   const c = r?.cond || (whole ? D.cond : null); if (!c) return null; return FL.test(String(c)) ? ['cond', `카탈로그 cond ${doc}${whole ? '' : '/' + rid} «${String(c).slice(0, 90)}»`] : ['', `cond 근거 없음(앱 파일:줄 빠짐) «${String(c).slice(0, 60)}»`]; };
 const verdict = (o) => { const sw = stateWhy(o); if (sw) { o.closeKind = sw[0]; return ['닫힘(까닭)', sw[1]]; } const cw = condWhy(o); if (cw && cw[0]) { o.closeKind = 'cond'; return ['닫힘(까닭)', cw[1]]; } if (cw) return ['아님(고칠 것)', cw[1]]; const b = bridgeWhy(o); if (b) return ['일부러 둠', b]; const c = ctWhy(o); if (c) return ['일부러 둠', c]; if (c === null && !lines(FAM[o.block]).length) return ['판 기록 없음', '']; return c === null ? ['판 기록 없음', 'CTGTB4 에 블럭 없음 · 다리 까닭 줄 못 찾음'] : ['아님(고칠 것)', '']; };
 /* 권(내 짐작) — 켜기 전 꼭 = 산 앱에서 빈 칸·옛 절·덩이로 보이는 것 / 켠 뒤 = 머리 단추·비율·차례·문서 쪽 */
-const KWON = { '칸 빠짐': '켜기 전 꼭', '절 옛 몸(표준 아님)': '켜기 전 꼭', '절 옛 몸(문서 짝 없음)': '켜기 전 꼭', '줄 통째 앱 덩이(비율 잃음)': '켜기 전 꼭', '절 없음': '켜기 전 꼭', '줄 빠짐': '켜기 전 꼭', '옛 몸 줄(keepOld)': '켠 뒤 해도 됨' };
+const KWON = { '칸 빠짐': '켜기 전 꼭', '절 옛 몸(표준 아님)': '켜기 전 꼭', '절 옛 몸(문서 짝 없음)': '켜기 전 꼭', '줄 통째 앱 덩이(비율 잃음)': '켜기 전 꼭', '절 없음': '켜기 전 꼭', '줄 빠짐': '켜기 전 꼭', '숨김(앱 노드 0)': '켜기 전 꼭', '옛 몸 줄(keepOld)': '켠 뒤 해도 됨' };
 const kwon = (o, v) => (v === '일부러 둠' ? '켠 뒤 해도 됨' : KWON[o.kind] || '켠 뒤 해도 됨');
 for (const o of rows) { const [v, why] = verdict(o); o.v = v; o.why = why; o.kwon = kwon(o, v); }
 /* ① 고칠 자리 = 같은 종류·같은 대상(블럭 뺀 것)·같은 내용·같은 file:line → 한 곳 고치면 N 블럭 */
