@@ -24,7 +24,7 @@ test.use({ viewport: { width: 1600, height: 1400 } });
 /* 잼(단언 0) — Design 탭 #txt-ratio 사실 + 복제 단추 두 개(안 눌림 = .active 뺌·aria-pressed false / 눌림 = .active 붙임)의 계산 배경 */
 async function measure(page) {
   await page.mouse.move(2, 2);   // hover 칠 빼기
-  await page.waitForTimeout(400);   // 배경 transition 끝
+  await page.waitForFunction(() => { const b = document.querySelector('#panel-right #txt-ratio'); return !b || b.getAnimations().length === 0; }, null, { timeout: 5000 });   /* 배경 transition 끝 = 도는 애니 0(고정 대기 0 · W3 래칫 1307 지킴) */
   return page.evaluate(() => {
     const b = document.querySelector('#panel-right #txt-ratio');
     if (!b) return { has: false };

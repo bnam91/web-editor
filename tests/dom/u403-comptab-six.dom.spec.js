@@ -6,7 +6,7 @@ test.use({ viewport: { width: 1440, height: 900 } });
 for (const n of ['42', '44', '54', '66', '69', '69m']) test(`Component 탭 ${n}`, async ({ page }) => {
   test.setTimeout(90000); await boot(page); await openBlock(page, n);
   await page.evaluate(() => document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="component"]')?.click());
-  await page.waitForTimeout(300);
+  await page.waitForFunction(() => !!document.querySelector('#panel-right .prop-section[data-std-doc^="section-component"]'), null, { timeout: 5000 }).catch(() => {});   /* 탭 그림 끝 · 고정 대기 0(W3) · 없으면 comp 0 으로 찍힘 */
   const r = await page.evaluate(() => {
     const vis = (e) => !!e.getClientRects().length;
     const secs = [...document.querySelectorAll('#panel-right .prop-section[data-std-doc^="section-component"]')];
