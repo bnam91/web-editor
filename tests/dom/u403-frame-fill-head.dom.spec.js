@@ -11,6 +11,7 @@ const has = (page, sel) => page.evaluate((s) => { const e = document.querySelect
 const reopen = (page, fam) => page.evaluate(async (f) => {
   const F = window.dstdApply.FAMILY; for (const k of Object.keys(f)) F[k] = f[k];
   const t = window.__u3T; window.__u3Last = undefined;
+  window.deselectAll?.(); document.getElementById('panel-right').innerHTML = '';   /* 같은 블럭 다시 열기가 옛 패널을 남기지 않게(F5 양성 빨 1회 · 다시 그림 여부를 못 가름) */
   if (t && t.classList.contains('section-block')) window.selectSection(t); else if (t) window.openPanelForBlock(t);
 }, fam);
 const stable = (page) => page.waitForFunction(() => { const h = document.getElementById('panel-right').innerHTML; const s = window.__u3Last === h; window.__u3Last = h; return s; }, null, { polling: 'raf', timeout: 30000 });
@@ -70,6 +71,8 @@ test('F5 28 frame — 몸 checker 단추 없음 · 칩(사건) 켬끔 · 양성 
   expect(a.on !== b.on, '★F5 라이트 두 번 = 켬끔 뒤집힘').toBe(true);
   expect(c, '★F5 다크 = 켬 + 다크 톤 + 칩 표식 dark').toEqual({ on: true, dark: true, chip: 'dark' });
   await reopen(page, { frame: false }); await stable(page);
+  const dbg = await page.evaluate(() => ({ fam: window.dstdApply.FAMILY.frame, bgImg: window.__u3T.dataset.bgImg || '', box: !!document.querySelector('#panel-right #ss-bg-empty-box'), btn: !!document.querySelector('#panel-right #ss-bg-img-empty'), fillSec: !!document.querySelector('#panel-right [data-sec="fill"]'), len: document.getElementById('panel-right').innerHTML.length }));
+  console.log(`[fr 28 off] ${JSON.stringify(dbg)}`);
   expect(await has(page, '#ss-bg-img-empty'), '[양성] F5 frame 끔이면 몸 checker 단추 있음').toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
