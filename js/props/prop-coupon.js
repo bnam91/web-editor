@@ -170,7 +170,7 @@ export function showCouponProperties(block, slotKey) {
   const stubCol = block.dataset.stubCol || COUPON_DEFAULTS.stubCol;
   const boxH = _cpnBoxH(block, width);
 
-  const _f6 = compTabInScope(block), _fd = stdFold(block);   // ⑥ F6-b — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 블럭 전용 칸 = Component) · 끔 = 옛 바이트
+  const _f6 = compTabInScope(block), _fd = _f6 ? { fold: 'open' } : {}, _ud = stdFold(block);   // ⑥ F6-b — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 블럭 전용 칸 = Component) · 끔 = 옛 바이트
   const _stubRow = `
       <div class="prop-row">
         <span class="prop-label">스텁색</span>

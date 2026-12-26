@@ -168,7 +168,7 @@ export function showRadialProperties(block, idx) {
      반지름·각도·원 중심 = Layout · 좌우 패딩·패딩 제외 = Padding · 칸 모서리·자르기 = Appearance · 라벨 크기·굵기 = Typography ·
      색 전부 = Fill · 연결선 = Stroke · 가운데·라벨 자리 = special(Center · Label).
      힌트는 패널당 ≤2(게이트) — 설명 글은 그 컨트롤의 title 로 옮겼다. 남는 힌트 = 배경 투명 안내 · SVG 거부 사유(그때만). */
-  const _f6 = compTabInScope(block), _fd = stdFold(block);   // ⑥ F6-c — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 부위 색 = Component) · 끔 = 옛 바이트
+  const _f6 = compTabInScope(block), _fd = _f6 ? { fold: 'open' } : {}, _ud = stdFold(block);   // ⑥ F6-c — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 부위 색 = Component) · 끔 = 옛 바이트
   renderPanel(block, {
     panel: 'padBeforeLayout',
     header: blockHeaderHTML({
@@ -219,7 +219,7 @@ export function showRadialProperties(block, idx) {
       </div>
       <button class="prop-btn-full" id="rdl-item-svg-apply">SVG 적용</button>
       <div id="rdl-item-svg-msg" role="status"></div>
-    </div>` : '', _fd),   // U403 F6 — Component 머리 끝 접기(section-component-46 end-slot-fold · Center·Label 같음)
+    </div>` : '', _ud),   // U403 F6 — Component 머리 끝 접기(section-component-46 end-slot-fold · Center·Label 같음)
       /* ★표준 Layout L4(현빈 261124 L-4 · 시안 #mkp-layoutstd «블럭 슬롯(점·칸·반지름)») — 슬라이더 걷음 → 블럭 슬롯 숫자 + 라벨 끌기 · 숫자 칸 id(${id}-number)·키·범위·step 무변 */
       sec('size', isDot ? `
       ${_slotNum('rdl-dot', '점 크기', st.dotSize, L.dotSize)}
@@ -281,11 +281,11 @@ export function showRadialProperties(block, idx) {
         <div class="rdl-samples" id="rdl-center-samples">
           ${radialCenterKeys().map((k) => `<button class="rdl-sample-btn${st.centerImg === k ? ' active' : ''}${S.has(k) ? '' : ' rdl-sample-btn--plain'}" data-sample="${k}" title="${_esc(radialCenterLabel(k))}">${radialCenterSvg(k)}</button>`).join('')}
         </div>
-      </div>` : ''}`, { ..._fd, title: 'Center' }),
+      </div>` : ''}`, { ..._ud, title: 'Center' }),
       sec('special', `
       ${_typeRow('위치', 'rdl-label', _LABEL_OPTS, st.labelPos)}
       ${st.labelPos === 'none' || st.labelPos === 'inside' ? '' : _numRow('rdl-labelgap-number', '간격', st.labelGap, L.labelGap)}
-      ${st.labelPos === 'outside' ? _numRow('rdl-labelwidth-number', '최대 폭', st.labelWidth, L.labelWidth) : ''}`, { ..._fd, title: 'Label' }),
+      ${st.labelPos === 'outside' ? _numRow('rdl-labelwidth-number', '최대 폭', st.labelWidth, L.labelWidth) : ''}`, { ..._ud, title: 'Label' }),
       sec('position', positionSectionHTML({ prefix: 'rdl', flowAlign6: compTabInScope(block), posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'rdl', ialId: 'rdl-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추
     ],
   });

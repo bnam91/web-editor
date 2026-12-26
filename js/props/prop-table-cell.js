@@ -52,7 +52,7 @@ export function showTableCellProperties(block, tds) {
   const merged = one && (tds[0].rowSpan > 1 || tds[0].colSpan > 1);
   const hasImg = tds.some((t) => t.querySelector(':scope > .tbl-img-cell'));
 
-  const _fd = stdFold(block);   // ⑥ F6-a — 묶음 깃발 켬 = Fill·Stroke·Typography 머리 공용 접기(처음 열림) · 끔 = 옛 바이트
+  const _fd = compTabInScope(block) ? { fold: 'open' } : {}, _ud = stdFold(block);   // ⑥ F6-a — 묶음 깃발 켬 = Fill·Stroke·Typography 머리 공용 접기(처음 열림) · 끔 = 옛 바이트
   renderPanel(block, {
     header: blockHeaderHTML({
       icon: `          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#888" stroke-width="1.3"><rect x="1" y="1" width="10" height="10" rx="1"/><rect x="4" y="4" width="4" height="4"/></svg>`,
