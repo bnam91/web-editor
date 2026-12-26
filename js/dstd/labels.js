@@ -3635,12 +3635,13 @@ export default {
    "ko": "왼쪽 글자 색",
    "ko_src": "제안 → 한글로 씀(현빈 261222 «제안 빼기 · 이상하면 수정 요청»)",
    "ko_suggest": "왼쪽 글자 색",
-   "short_en": "",
+   "short_en": "Left text",
    "kind": "row-label",
    "used": [
     "app:prop-chat.js:213"
    ],
-   "en_src": "app"
+   "en_src": "app",
+   "short_src": "지디 261227 B34 B5 (가) · 36 Chat 새 줄 잘림(탑 e5 blk36) → short_en"
   },
   {
    "id": "lbl-legend-gap",
@@ -4522,12 +4523,13 @@ export default {
    "ko": "오른쪽 글자 색",
    "ko_src": "제안 → 한글로 씀(현빈 261222 «제안 빼기 · 이상하면 수정 요청»)",
    "ko_suggest": "오른쪽 글자 색",
-   "short_en": "",
+   "short_en": "Right text",
    "kind": "row-label",
    "used": [
     "app:prop-chat.js:214"
    ],
-   "en_src": "app"
+   "en_src": "app",
+   "short_src": "지디 261227 B34 B5 (가) · 36 Chat 새 줄 잘림(탑 e5 blk36) → short_en"
   },
   {
    "id": "lbl-ring-color",
