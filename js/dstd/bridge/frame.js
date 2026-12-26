@@ -110,6 +110,9 @@ const FRAME_EXC = (has, gap = true, gapDims = FRAME_GAP_DIMS) => ({
 /* 새 그리드 칸(ngc) = 칸 하나는 템플릿이 안 됨(prop-frame.js _CELL_TPL_WHY) → 칸 안 옮김(skip · 옛 몸 그대로) */
 const NGC_TPL = { skip: ['*'], notes: [OMIT('template 다섯 칸(ngc)', '칸 하나는 템플릿이 안 됨(prop-frame.js:524 _CELL_TPL_WHY · :752 여닫이 막힘 = 폼 안 열림) — 다리 skip · 카탈로그 template 줄 not ngc(U403 blk) · 깃발 켬이면 앱이 칸 판 template 절을 안 그림(prop-frame.js:646 _forCell)')] };
 const FRAME_HAS = ['position', 'layout', 'fill', 'stroke', 'appearance', 'effects', 'template'];
+/* U403 B34 A5(지디 261227) — 절 통째 없음 까닭 '*'(탑 e5 자 · skip 은 skipBut 그대로 · 앱 손 0) */
+const GIF_NONE_39 = { skip: ['*'], skipWhy: { '*': '버즈 프레임엔 GIF 입구가 없어요 — GIF 절은 그리드 호스트(data-layout=grid)만(prop-frame.js:411 _gm · :725 sec(gif, _gm ? … : \'\'))' } };
+const EXPORT_NONE_NG = { skip: ['*'], skipWhy: { '*': '프레임 패널엔 내보내기 절이 없어요 — Export 는 섹션(70·71·74 · prop-section.js)만 · prop-frame.js 에 sec(export) 0' } };
 /* 새 그리드 프레임(28 · data-layout=grid) = 열·행 간격 다리 */
 /* U403 blk (지디 ⓒⓓ · next#5·6·12) — ng 만: 그리드 피커 = 공용 부품 덩이(prop-frame.js:449 gridPickerHeadHTML · _grid-picker.js:26) · 간격 = [숫자, 슬라이더](prop-frame.js:450-451 sliderRowHTML) · GIF = 그리드 호스트 입구(prop-frame.js:725 · 배선 :1034) */
 const FRAME_GRID_SEC = { ...FRAME_SEC, layout: { ...FRAME_SEC.layout, 'grid-picker:0-0': '[data-grid-picker="ss-grid"]', 'gap:0-0': ['ss-grid-colgap', 'ss-grid-colgap-slider'], 'gap:0-1': ['ss-grid-rowgap', 'ss-grid-rowgap-slider'] }, gif: { 'create-gif:0-0': 'open-anim-btn' } };
@@ -261,7 +264,7 @@ export default {
     },
     {
       sel: '.frame-block[data-buzz="1"]', p: 'ss', block: '39', compDoc: 'section-component-39@main',
-      sec: { ...FRAME_SEC, fill: { ...FRAME_SEC.fill, ...BUZZ_FILL }, ...BUZZ_COMP }, exc: { ...FRAME_EXC(FRAME_HAS), fill: { ...FRAME_EXC(FRAME_HAS).fill, drop: [...FRAME_EXC(FRAME_HAS).fill.drop, BUZZ_BG_HUSK], notes: [...FRAME_EXC(FRAME_HAS).fill.notes, 'bg-img 안 함 — 그림 = Fill 색 고르개 그림 탭 (지디 261227)'] }, ...BUZZ_COMPX },
+      sec: { ...FRAME_SEC, fill: { ...FRAME_SEC.fill, ...BUZZ_FILL }, ...BUZZ_COMP }, exc: { ...FRAME_EXC(FRAME_HAS), gif: GIF_NONE_39, fill: { ...FRAME_EXC(FRAME_HAS).fill, drop: [...FRAME_EXC(FRAME_HAS).fill.drop, BUZZ_BG_HUSK], notes: [...FRAME_EXC(FRAME_HAS).fill.notes, 'bg-img 안 함 — 그림 = Fill 색 고르개 그림 탭 (지디 261227)'] }, ...BUZZ_COMPX },
     },
     {
       sel: '.frame-block[data-banner-preset]', p: 'ss', block: '48', compDoc: 'section-component-48@main',
@@ -269,7 +272,7 @@ export default {
     },
     {
       sel: '.frame-block[data-layout="grid"]', p: 'ss', block: 'ng', compDoc: 'section-component-ng@main',
-      sec: { ...FRAME_GRID_SEC, ...NG_COMP }, exc: { ...FRAME_EXC([...FRAME_HAS, 'gif']), ...NG_COMPX },
+      sec: { ...FRAME_GRID_SEC, ...NG_COMP }, exc: { ...FRAME_EXC([...FRAME_HAS, 'gif']), export: EXPORT_NONE_NG, ...NG_COMPX },
     },
     /* 칸·안쪽 틀(새 그리드 칸 ngc · 배너 안쪽 48 · 슬라이드 칸 42) — Design 다리는 아래 일반 프레임과 같음(FRAME_SEC · 꽉 참이면 스택 Gap 까닭) · Component 문서만 그 블럭 것 */
     ...[['.frame-block[data-grid-cell="true"]', 'ngc', NGC_COMP, { template: NGC_TPL }], ['.frame-block[data-banner-preset] > .frame-block', '48', BANNER_COMP, BANNER_COMPX(true), 'x:bannerFrame'], ['.frame-block[data-sld-cell="1"]', '42', SLD_COMP, SLD_COMPX, 'x:slideCell']].flatMap(([sel, nn, sec, exc, blk = nn]) => [   /* blk = blkOf 열쇠(대성 판 · ccc4cdb06) — 안쪽 틀·슬라이드 칸은 바깥 블럭 only 를 안 받음 */
