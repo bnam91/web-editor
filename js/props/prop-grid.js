@@ -4296,7 +4296,7 @@ export function showGridProperties(block, addrArg) {
   const _cA = _grdAllCellsParts(block, _target, _tAt), _cK = _grdCellParts(_anyHit, block);   // ★② U4 D3 — 칸 꾸미기 = Fill·Padding·Appearance·Layout 조각
   const _typo = _grdTypoParts(_hit, block);
   const _fx = _grdFxParts(_anyHit || _nestD1, block);
-  const _fd = compTabInScope(block) ? { fold: 'open' } : {};   // U403 F4 — 표준 절(stroke·effects) 머리 접기만 · Component 절 머리 접기 = _panel-frame 한 곳(지디 판 · srv a237) · 범위 밖 = 옛 바이트
+  const _fd = window.dstdApply?.FAMILY?.chart && compTabInScope(block) ? { fold: 'open' } : {};   // U403 F4 · G3 — 새 꼴은 깃발(chart) 켬만(prop-gap 꼴) · 끔 = 6ffa1c85c 바이트(Effects 절 그대로) — 표준 절(stroke·effects) 머리 접기만 · Component 절 머리 접기 = _panel-frame 한 곳(지디 판 · srv a237) · 범위 밖 = 옛 바이트
   /* U403 F4(지디 판 · 대성 CTGTB4 261227) — stroke·effects 머리: 37 인포 = CTGTB4 «stroke | grd-stroke-on» · «effects | grd-fx-add-btn» 일부러 → 옛 꼴 그대로 · 29·55 = 문서 접기.
      블럭 열쇠 갈래는 srv A1 3f2efd98e(block-key) 오면 그쪽으로 옮길 수 있음 — 지금은 여기서 ifgPreset 으로 가름 */
   const _fdSE = block.dataset.ifgPreset ? {} : _fd;
