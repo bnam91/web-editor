@@ -55,7 +55,7 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
  * @param {boolean} [o.canAdd]   dstd 몸 ＋ 낼지(기본 !on)
  * @param {string} [o.dimAllWhy]  ⑥(comparison #43 · 지디) 블럭 칠 키가 없는 블럭 — Fill 절 통째 흐림 + 까닭(같은 꼴 겹 줄 하나 · 칸·눈·− 전부 disabled+aria-disabled+title · id 0 = 배선·저장 키 0) · 안 넘기면 옛 바이트
  */
-export function fillSectionHTML({ prefix, colorHtml, on = true, kind = 'solid', hiddenWhy = '숨기기 — 곧 지원', hidden = false, slotsBelow = '', removeWhy = '', std, varChips, dimAllWhy, addTitle = 'Add fill', dstd, canAdd }) {
+export function fillSectionHTML({ prefix, colorHtml, on = true, kind = 'solid', hiddenWhy = '숨기기 — 곧 지원', hidden = false, slotsBelow = '', removeWhy = '', std, varChips, dimAllWhy, addTitle = 'Add fill', dstd, canAdd, noEnds }) {   // noEnds(U403 A5) = 눈·− 안 그림(늘 막힌 칸 · 부르는 쪽 묶음 깃발 · 까닭 = 그 묶음 bridge note)
   if (dimAllWhy) {
     const w = String(dimAllWhy).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
     const dis = ` disabled aria-disabled="true" title="${w}"`;
@@ -72,7 +72,7 @@ export function fillSectionHTML({ prefix, colorHtml, on = true, kind = 'solid', 
   const hid = !hiddenWhy && hidden === true;
   const pressed = !hiddenWhy && hidden === 'mixed' ? 'mixed' : String(hid);   // F6-3 여러 고름 — 일부만 숨김 = mixed
   const layer = `<div class="ui-fill-layer" data-fill-index="0"${hid ? ' data-hidden="1"' : ''}>
-          <div class="prop-color-row ui-f-row">${field}<button type="button" class="prop-icon-btn ui-fill-btn" id="${prefix}-eye" aria-label="${hid ? 'Show' : 'Hide'}" aria-pressed="${pressed}"${eyeDis}>${hid ? EYE_OFF : EYE}</button><button type="button" class="prop-icon-btn ui-fill-btn" id="${prefix}-remove" aria-label="Remove fill" title="${removeWhy || 'Remove fill'}"${removeWhy ? ' aria-disabled="true"' : ''}>${MINUS_ICON_SVG}</button></div>
+          <div class="prop-color-row ui-f-row">${field}${noEnds ? '' : `<button type="button" class="prop-icon-btn ui-fill-btn" id="${prefix}-eye" aria-label="${hid ? 'Show' : 'Hide'}" aria-pressed="${pressed}"${eyeDis}>${hid ? EYE_OFF : EYE}</button><button type="button" class="prop-icon-btn ui-fill-btn" id="${prefix}-remove" aria-label="Remove fill" title="${removeWhy || 'Remove fill'}"${removeWhy ? ' aria-disabled="true"' : ''}>${MINUS_ICON_SVG}</button>`}</div>
         </div>`;
   /* U403 A4(section-fill@main#head = [checker · fold]) — dstd:true(부르는 쪽 깃발 · prop-gap 꼴 !!dstdApply?.FAMILY?.<묶음>) 때만 ＋ 를 머리 밖 몸 빈 줄로(카탈로그 «빈칸 = 겹 더하기 ＋») · id·배선 ${prefix}-add 그대로
    *  canAdd = 몸이 켜져도 칠을 더할 수 있을 때(에셋 그림만·색 없음 = !fillOn) · 기본 = !on · 깃발 끔 = 옛 바이트 */

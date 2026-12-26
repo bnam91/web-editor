@@ -83,7 +83,7 @@ export function showGradientProperties(block) {
           ${DIRS.map(d => `<option value="${d.v}" ${direction===d.v?'selected':''}>${d.label}</option>`).join('')}
         </select>
       </div>`),
-      sec('fill', fillSectionHTML({ prefix: 'grad-fill', kind: style === 'radial' ? 'radial' : 'linear', removeWhy: '그라데이션 블럭은 칠을 지울 수 없어요 — 블럭째 지우세요',
+      sec('fill', fillSectionHTML({ prefix: 'grad-fill', noEnds: !!window.dstdApply?.FAMILY?.asset, kind: style === 'radial' ? 'radial' : 'linear', removeWhy: '그라데이션 블럭은 칠을 지울 수 없어요 — 블럭째 지우세요',
         colorHtml: colorFieldHTML({ idPrefix: 'grad-fill', hex: _stops0[0]?.color || startColor, alpha: 100, gradientCss: _gradCss(style, direction, _stops0) })
           .replace('class="prop-color-alpha-input"', 'class="prop-color-alpha-input" readonly title="정지점마다 투명도 — 아래 목록"')
           .replace('class="prop-color-hex"', 'class="prop-color-hex" readonly title="그라디언트 색은 견본(칩)이나 아래 정지점에서 고쳐요"'),   // QA ④ c16 — 머리줄 hex 쓰는 길 없음(onApply 0) → 받는 척 0

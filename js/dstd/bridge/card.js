@@ -144,6 +144,7 @@ export default {
         effects: { skip: ['*'] },
       } },
     { sel: '.comparison-block', p: 'cmp', blk: '43', compDoc: 'section-component-43@main',
+      note: ['U403 A5(지디·대성 261227) — 깃발 card 켜면 늘 막힌 칸 안 그림(prop-comparison.js): Appearance 머리 눈(블럭 보이기 보류) · 칸 안 고름 때 블럭 Fill 통째 흐림(dimAllWhy · 칠 키 없음 = Column Colors) · 칸 Fill(cmpc-fill) 눈 «곧 지원»·− «지울 수 없어요» — 그림 배경 줄(_imgBgRow·✕)·칸 고름 Fill 은 산 그대로'],
       sec: { template: TPL,
         content: { 'cmp-col-add:0-0': 'cmp-col-add', 'prop-cell-card': CMP_COLS, 'cmp-img-pick-btn:0-0': 'cmp-img-pick-btn', 'cmp-img-fit-group': 'cmp-img-fit-group', 'cmp-img-scale-num:0-0': 'cmp-img-scale-num', 'cmp-rfont-size-number:0-0': 'cmp-rfont-size-number' },
         'special:Featured': { 'cmp-cell-section': 'cmp-cell-section', 'cmp-cell-cap:0-0': 'cmp-cell-cap', 'cmp-feat-group': 'cmp-feat-group', 'cmp-scale-num:0-0': 'cmp-scale-num' },

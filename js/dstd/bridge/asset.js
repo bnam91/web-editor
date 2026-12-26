@@ -127,7 +127,7 @@ export default {
         fill: { dim: { 'cvar:0-0': WHY.cvar } },
         layout: { skip: ['indiv-pad', 'exclude-padding', 'clip-content'], dim: { 'dimensions:end': WHY.pin, ...GAP }, dimIfMissing: GAP_MISS },
       },
-      note: ['Gap = 판정 3 (가) 반영 중 · 시험 전 — 자식 없음 dim', 'Position 절 없음(늘 떠 있음 · 일부러) — 앱에 절 자체가 없어 skip 불필요'],
+      note: ['Gap = 판정 3 (가) 반영 중 · 시험 전 — 자식 없음 dim', 'U403 A5(지디·대성 261227) — 깃발 asset 켜면 늘 막힌 칸 안 그림(prop-gradient.js): Appearance 머리 눈(블럭 보이기 보류) · Fill grad-fill-eye «곧 지원»·grad-fill-remove «칠을 지울 수 없어요»', 'Position 절 없음(늘 떠 있음 · 일부러) — 앱에 절 자체가 없어 skip 불필요'],
     },
     {
       sel: '.vector-block', blocks: ['69', '69m'], p: 'vb',
