@@ -211,7 +211,8 @@ async function poke(page, sel) {
     all.sort((a, b) => (b.getClientRects().length > 0) - (a.getClientRects().length > 0));
     const e = all[0]; e.scrollIntoView({ block: 'center' }); await raf();
     const row = e.closest('.prop-row, .prop-color-row, [data-slot], [data-part], .ui-fill, .ui-fill-slot') || e;
-    const vis = row.getClientRects().length > 0 && e.getClientRects().length > 0;
+    /* U403 46: 표준 껍데기 row = display:contents(제 상자 없음 · 늘 rects 0) → row 는 자식 상자로 잼 */
+    const vis = (row.getClientRects().length > 0 || (getComputedStyle(row).display === 'contents' && [...row.children].some((c) => c.getClientRects().length > 0))) && e.getClientRects().length > 0;
     const live = (x) => x.getClientRects().length > 0 && !x.matches(':disabled, [readonly]') && !x.closest('[aria-disabled="true"], [data-disabled]');
     const on = (x) => x.matches('.active, .is-active, .selected, .on, [aria-pressed="true"], [aria-checked="true"], [aria-selected="true"]');
     const rowOf = (x) => x.closest('.prop-color-row, .prop-color-field, .prop-row') || x;
