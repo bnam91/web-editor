@@ -65,19 +65,24 @@ const BUZZ_RIDS = ['bzf-n-minus', 'bzf-layout', 'bzf-spread-number', 'bzf-overla
 /* Buzz 줄 = F5 50100e2a8 줄 감싸개 <rid>-row(display:contents · FAMILY.frame 켬만) 줄째 · 개수 줄 = 옛 id bzf-n-row · 문서 밖 «프로필 제거»(bzf-pf-clear-row)는 이미지 줄에 같이(지디) · 배치·프로필 켬 따라 없는 줄 = 빈 줄(앱이 안 그림) */
 const BUZZ_ROW = { 'bzf-n-minus': 'bzf-n-row', 'bzf-pf-img': ['bzf-pf-img-row', 'bzf-pf-clear-row'] };
 /* U403 blk (지디 판 1-ㄴ · CTGTB4 39) — ss-layout-mode = special:Buzz 자리 · kind 열쇠(MODE_COMP)도 둠 = 카탈로그 새 문서 오기 전 무변 · 온 뒤 kind 쪽은 줄 0 = 안 먹음(shape 46 Radial 꼴) · bzf-style 은 kind */
-const BUZZ_COMP = { kind: { 'bzf-style:0-0': 'bzf-style', ...MODE_COMP }, 'special:Buzz': { ...Object.fromEntries(BUZZ_RIDS.map((r) => [r, BUZZ_ROW[r] || `${r}-row`])), 'ss-layout-mode:0-0': 'ss-layout-mode' } };
+/* 절 나눔 묶음2(지디 261227 ⓓ · 문서 001f437) — CTGTB4 39 머리 넷 = Buzz(개수·배치·퍼짐·겹침) · Card(배경·크기·너비) · Motion(다시 섞기~깊이) · Profile(pf-*) */
+const BUZZ_SEC = { 'special:Buzz': ['bzf-n-minus', 'bzf-layout', 'bzf-spread-number', 'bzf-overlap'], 'special:Card': ['bzf-bg', 'bzf-scale-number', 'bzf-width-number'], 'special:Motion': ['bzf-reroll', 'bzf-seed', 'bzf-offset-number', 'bzf-gap-number', 'bzf-angle-number', 'bzf-range-number', 'bzf-dir', 'bzf-depth'], 'special:Profile': ['bzf-pf-on', 'bzf-pf-img', 'bzf-pf-emoji', 'bzf-pf-side', 'bzf-pfsize-slider', 'bzf-pfgap-slider', 'bzf-pf-overlay'] };
+console.assert(Object.values(BUZZ_SEC).flat().sort().join() === [...BUZZ_RIDS].sort().join(), 'BUZZ_SEC = BUZZ_RIDS');
+const BUZZ_COMP = { kind: { 'bzf-style:0-0': 'bzf-style', ...MODE_COMP }, ...Object.fromEntries(Object.entries(BUZZ_SEC).map(([K, rs]) => [K, Object.fromEntries(rs.map((r) => [r, BUZZ_ROW[r] || `${r}-row`]))])) };
+BUZZ_COMP['special:Buzz']['ss-layout-mode:0-0'] = 'ss-layout-mode';
 /* 39 배경 셋 = Design Fill 줄(지디·대성 ⓐ · 카탈로그 52465e2 bg-opa·bg-size·bg-pos 39 만)
  * 셋 떠난 special:Background = 빈 껍데기 → drop(잃는 칸 0 · 깃발 끔 = 옛 바이트) · 크기·위치 = 그림 있을 때만 앱이 그림(없으면 빈 칸) */
 const BUZZ_FILL = { 'bg-opa:0-0': 'ss-bgopa-num', 'bg-size:0-0': 'ss-bg-size', 'bg-pos:0-0': 'ss-bg-pos-btn' };
 const BUZZ_BG_HUSK = `.prop-section[data-sec-state="special:Background"]:not([data-sec-tab="design"])${HUSK}`;
-const BUZZ_COMPX = { kind: RATIO_KIND(), 'special:Buzz': { body: '#bzf-section' } };   /* 덮개 body = 줄 감싸개가 #bzf-section 바로 아래 — 없으면 topOf 가 덩이째 첫 줄로 가져감(실측) */
+const BUZZ_COMPX = { kind: RATIO_KIND(), ...Object.fromEntries(Object.keys(BUZZ_SEC).map((K) => [K, { body: '#bzf-section' }])) };   /* 덮개 body = 줄 감싸개가 #bzf-section 바로 아래 — 없으면 topOf 가 덩이째 첫 줄로 가져감(실측) */
 const GRID_WHY = '이 그리드 판엔 이 칸이 없어요';
 const NG_COMP = {
   'special:Grid': {
     'ss-grid-bbg-toggle:0-0': 'ss-grid-bbg-toggle', 'ss-grid-bbg-off:0-0': 'ss-grid-bbg-off', 'ss-grid-merge-range:0-0': 'ss-grid-merge-range',
     'ss-grid-ratio:0-0': ['ss-grid-ratio', 'ss-grid-ratio-reset'], 'ss-grid-rowh-0:0-0': [0, 1, 2, 3, 4, 5, 6, 7].map((r) => `ss-grid-rowh-${r}`),   /* 앱 :461 한 줄 «Row height» + 행마다 칸(FRAME_GRID_MAX 8 · 없는 id 는 lives 가 거름) · rowh-1 따로 줄 DROP(지디 261227 판 B) */ 'ss-grid-band-rowh:0-0': 'ss-grid-band-rowh', 'ss-grid-band-colw:0-0': 'ss-grid-band-colw',
-    ...Object.fromEntries(['box-w', 'box-color', 'box-style', 'col-inset', 'outer-s0', 'col-w', 'row-w', 'outer-w', 'outer-style', 'col-span', 'row-span', 'row-inset', 'outer-s1', 'outer-s2', 'outer-s3', 'col-color', 'row-color', 'outer-color'].map((k) => [`ss-gl-${k}:0-0`, `ss-gl-${k}`])),
   },
+  /* 절 나눔 묶음2(지디 261227 ⓓ · 문서 001f437) — 칸 선 = CTGTB4 제 절 special:Cell Lines */
+  'special:Cell Lines': Object.fromEntries(['box-w', 'box-color', 'box-style', 'col-inset', 'outer-s0', 'col-w', 'row-w', 'outer-w', 'outer-style', 'col-span', 'row-span', 'row-inset', 'outer-s1', 'outer-s2', 'outer-s3', 'col-color', 'row-color', 'outer-color'].map((k) => [`ss-gl-${k}:0-0`, `ss-gl-${k}`])),
   ...BG_COMP,
 };
 const NG_COMPX = { 'special:Grid': { notes: omitsIf(dims(['ss-grid-bbg-off:0-0', 'ss-grid-merge-range:0-0', 'ss-grid-band-rowh:0-0', 'ss-grid-band-colw:0-0'], GRID_WHY)) } };
