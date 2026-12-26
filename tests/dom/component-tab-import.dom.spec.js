@@ -19,6 +19,10 @@ const crypto = require('crypto');
 
 const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'js', 'dstd', 'sections.js'), 'utf8');
 const SECTIONS = JSON.parse(SRC.slice(SRC.indexOf('{')).replace(/;\s*$/, ''));
+/* 별칭 블럭 — 55 듀오 = 29 그리드: window.addDuoBlock = addGridBlock(js/blocks/grid-block.js:4938) · 옛 .duo-block 은 읽을 때 .grid-block 로 승격(js/io/save-load.js:1326)
+ * 앱 패널은 .grid-block 다리(js/dstd/bridge/chart.js:83 · 29 문서)만 탐 → 55 는 29 문서 id 로 잼 · 단 두 문서 줄이 같을 때만(다르면 제 id 로 잼 = 빨 · ⓐ별 이 따로 빨) · 지디 261226 GO */
+const ALIAS = { '55': '29' };
+const rowSig = (id) => JSON.stringify((SECTIONS[id]?.rows || []).map((r) => [r.rid, r.kind || '', r.state || '', r.hold || '', !!r.mod]));
 const DOCS = Object.keys(SECTIONS).filter((k) => /^section-component-.+@main$/.test(k)).map((id) => {
   const d = SECTIONS[id], nn = /^section-component-(.+)@main$/.exec(id)[1], parts = [];
   /* 같은 state 머리 여럿 = 한 몫(applyComp 가 state 로 합침 · a3e1af9d8) · state 없는 머리 = 따로 */
@@ -29,7 +33,8 @@ const DOCS = Object.keys(SECTIONS).filter((k) => /^section-component-.+@main$/.t
     const m = /(?:^|\s)#([A-Za-z][\w-]*)/.exec(r.note || ''), x = m && m[1];
     cur?.rows.push({ rid: r.rid, id: x || null, q: x ? (x.endsWith('-') ? `:is([id^="${x}"], [class^="${x}"], [class*=" ${x}"])` : `:is([id="${x}"], [id^="${x}-"], .${x})`) : null, keep: /keepOld/.test(r.note || ''), mod: !!r.mod, hold: r.hold || null });
   }
-  return { id, nn, fam: (/· (\w+) ·/.exec(d.ids.split('\n')[0]) || [])[1], parts };
+  const aid = ALIAS[nn] && `section-component-${ALIAS[nn]}@main`;
+  return { id, pid: aid && rowSig(aid) === rowSig(id) ? aid : id, nn, fam: (/· (\w+) ·/.exec(d.ids.split('\n')[0]) || [])[1], parts };
 });
 const FIX = process.env.CTI_FIX || path.join(__dirname, 'fixtures', 'cti-off-base-6ecb8848a.json');
 const FIX_MD5 = '0f16c6f71bb7b0276c5bef582d6dcc4c';   /* 바탕 6ecb8848a 에서 다시 뜬 바이트(GD1001_ROOT · CTI_WRITE · 261226 · 머리 58364fc6c 끔과도 같음) */
@@ -80,7 +85,8 @@ async function openBlock(page, nn, st = '') {
   const [add0, cls] = ADD[nn] || [];
   if (!add0) return { err: `넣는 식 없음(${nn}) — ADD 표에 덧` };
   const add = ADDX[nn]?.[st] || add0;
-  return page.evaluate(async ({ add, cls, st, nn }) => {
+  const viaAdd = !!ADDX[nn]?.[st];
+  return page.evaluate(async ({ add, cls, st, nn, viaAdd }) => {
     const raf = () => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
     window.deselectAll?.();
     const before = new Set(document.querySelectorAll('.' + cls));
@@ -119,7 +125,7 @@ async function openBlock(page, nn, st = '') {
       else if (st === 'item') pre = (x) => { x._rdlLastHit = 0; };
       else if (st === 'centerImg') clicks = ['#rdl-center-image'];
       else if (st === 'cell' && nn === '42') { b = b.querySelector('.frame-block[data-sld-cell="1"]'); if (!b) return { err: '슬라이드 칸 없음' }; }
-      else if (st) return { err: '모르는 상태 ' + st };
+      else if (st && !viaAdd) return { err: '모르는 상태 ' + st };   /* ADDX 로만 세우는 상태(32 line·pair·pie·radial) = 넣는 식이 곧 상태 */
     } catch (e) { return { err: `상태 ${st} 던짐: ` + String(e.message).slice(0, 160) }; }
     if (!b.id) b.id = 'cti_' + Math.random().toString(36).slice(2, 9);
     window.__ctB = b.id;
@@ -137,7 +143,7 @@ async function openBlock(page, nn, st = '') {
     await raf(); await window.__ctOpen();
     const n = document.querySelectorAll('#panel-right .prop-section[data-sec]').length;
     return n ? { id: b.id } : { err: '패널 절 0' };
-  }, { add, cls, st, nn });
+  }, { add, cls, st, nn, viaAdd });
 }
 const reopen = (page) => page.evaluate(() => window.__ctOpen());
 
@@ -149,7 +155,7 @@ const docCheck = (page, doc) => page.evaluate((doc) => {
     if (!s) return { state: p.state, fail: ['절 없음'] };
     const fail = [];
     if (hit.length > 1) fail.push(`같은 state 절 ${hit.length}`);
-    if (s.dataset.stdDoc !== doc.id) fail.push(`data-std-doc=${s.dataset.stdDoc ?? '없음'}`);
+    if (s.dataset.stdDoc !== doc.pid) fail.push(`data-std-doc=${s.dataset.stdDoc ?? '없음'}`);
     const q = (v) => `[data-rid="${CSS.escape(v)}"]`;
     for (const r of p.rows) {
       /* hold = 판으로 Design 에 둔 줄 — 이 Component 절 안엔 줄도 칸도 0 */
@@ -180,8 +186,8 @@ const pickV = (page, doc) => page.evaluate((doc) => {
   document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="component"]')?.click();
   document.querySelectorAll('[data-cti-poke]').forEach((x) => x.removeAttribute('data-cti-poke'));
   const live = (x) => x.getClientRects().length > 0 && !x.matches(':disabled, [readonly]') && !x.closest('[aria-disabled="true"], [data-disabled], [data-std-dim]');
-  const secs = [...document.querySelectorAll('#panel-right .prop-section[data-std-doc]')].filter((s) => s.dataset.stdDoc === doc.id);
-  if (!secs.length) return { err: `data-std-doc=${doc.id} 절 0(안 이음)` };
+  const secs = [...document.querySelectorAll('#panel-right .prop-section[data-std-doc]')].filter((s) => s.dataset.stdDoc === doc.pid);
+  if (!secs.length) return { err: `data-std-doc=${doc.pid} 절 0(안 이음)` };
   for (const r of doc.parts.flatMap((p) => p.rows)) {
     if (r.hold || r.keep) continue;
     for (const s of secs) {
@@ -190,7 +196,7 @@ const pickV = (page, doc) => page.evaluate((doc) => {
       const x = [...row.querySelectorAll('select, input:is([type=text], [type=number], [type=search], :not([type]))')].find(live);
       if (!x) continue;
       x.setAttribute('data-cti-poke', '1');
-      const how = x.matches('select') ? 'select' : /hex/.test(x.id) || /^#?[0-9a-f]{6}$/i.test(x.value) ? 'hex' : x.type === 'number' || /^-?[\d.]+$/.test(x.value) ? 'num' : 'text';
+      const how = x.matches('select') ? 'select' : /^\d+(?:\s*:\s*\d+)+$/.test(x.value) ? 'ratio' : /hex/.test(x.id) || /^#?[0-9a-f]{6}$/i.test(x.value) ? 'hex' : x.type === 'number' || /^-?[\d.]+$/.test(x.value) ? 'num' : 'text';
       return { rid: r.rid, how, id: x.id || x.className, val: x.value ?? '', idx: x.selectedIndex ?? -1, n: x.options ? x.options.length : 0, max: x.max ?? '' };
     }
   }
@@ -199,13 +205,19 @@ const pickV = (page, doc) => page.evaluate((doc) => {
 async function pokeV(page, k) {
   const snap = () => page.evaluate(() => { const b = document.getElementById(window.__ctB); if (!b) return ''; const r = b.getBoundingClientRect(); return b.outerHTML + '|' + JSON.stringify({ ...b.dataset }) + '|' + Math.round(r.width) + 'x' + Math.round(r.height); });
   const s0 = await snap();
+  /* 확인 대화상자(48 배너 프리셋 바꿈 confirm · js/props/prop-frame.js:769) = 사용자가 «계속» 누른 길 · Playwright 기본 = 취소 */
+  const ok = (d) => d.accept();
+  page.once('dialog', ok);
   const c = page.locator('[data-cti-poke]').first();
   await c.scrollIntoViewIfNeeded();
   if (k.how === 'select') await c.selectOption({ index: (k.idx + 1) % k.n });
   else if (k.how === 'hex') { await c.fill(/^#?12AB34$/i.test(k.val) ? '34AB12' : '12AB34'); await c.press('Tab'); }
   else if (k.how === 'num') { const v = parseFloat(k.val) || 0; await c.fill(String(k.max !== '' && v + 7 > parseFloat(k.max) ? v - 7 : v + 7)); await c.press('Tab'); }
+  /* 비율 칸(«1:1» 꼴 · grd-col-ratio · ss-grid-ratio) = 앱이 꼴 아닌 글을 버림 → 같은 칸 수의 다른 비율(첫 수 +1) */
+  else if (k.how === 'ratio') { const n = k.val.split(':').map((v) => parseInt(v, 10)); n[0] += 1; await c.fill(n.join(':')); await c.press('Tab'); }
   else { await c.fill(k.val === 'CTI' ? 'CTJ' : 'CTI'); await c.press('Tab'); }
   await expect.poll(snap, { timeout: 2500 }).not.toBe(s0).catch(() => {});
+  page.off('dialog', ok);
   return { changed: (await snap()) !== s0 };
 }
 
@@ -297,6 +309,17 @@ test('ⓔ양 옛 고정본 ae333118 으로 돌리면 28 빨', async ({ page }) =
   expect(got, '[전제] 지금 고정본 28 = 끔 28').toBe(JSON.parse(fs.readFileSync(FIX, 'utf8'))['28']);
   expect(got === JSON.parse(old)['28'], '★옛 고정본 28 과 같으면 ⓔ 가 28 바뀜을 못 잡음').toBe(false);
 });
+
+/* ⓐ별 — 별칭 블럭 문서 줄 = 본 문서 줄(다르면 별칭 판 무효 → 빨) · 양성대조: 줄 하나 rid 바꾼 사본은 다름 */
+for (const [a, b] of Object.entries(ALIAS)) {
+  test(`ⓐ별 ${a} 문서 줄 = ${b} 문서 줄(별칭 판 전제) · 한 줄 바꾸면 다름`, () => {
+    const ia = `section-component-${a}@main`, ib = `section-component-${b}@main`;
+    expect(rowSig(ia), `★${a}·${b} 줄 같음`).toBe(rowSig(ib));
+    expect(DOCS.find((d) => d.nn === a).pid, `★${a} 는 ${b} 문서 id 로 잼`).toBe(ib);
+    const keep = SECTIONS[ia];
+    try { SECTIONS[ia] = { ...keep, rows: keep.rows.map((r, i) => (i === 1 ? { ...r, rid: r.rid + '-cti' } : r)) }; expect(rowSig(ia) === rowSig(ib), '양성대조 — 한 줄 바꾼 사본 = 다름').toBe(false); } finally { SECTIONS[ia] = keep; }
+  });
+}
 
 /* 양성대조 — ⓘ 판이 빨이 되는지(01 = A0 증명 블럭 · 이은 블럭 하나 있어야 뜻 있음) */
 test.describe('Component 탭 import — 양성대조', () => {
