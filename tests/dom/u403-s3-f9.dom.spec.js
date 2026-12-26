@@ -7,6 +7,7 @@ const { defineSpots } = require('./_u403-S3.js');
 const SPOTS = [
   {"spot": "U125", "kind": "절 옛 몸(표준 아님)", "target": "section-export@main", "root": "나", "fix": ["70", "71", "74"], "detail": "앱 data-sec=export · 표준 줄 0 · 칸 1 · 라벨 "},
 ];
-const NEG = {"section-export@main": ["75"]};
+/* 음성 없음 · 까닭 SKIP_SECS(export) — export main 블럭 70·71·74·75 전부 이 자리 blocks(75 = 판 기록 없음) · 다리가 export 절을 걷음 · 옛 75 음성 뺌(R1) */
+const NEG = {};
 
 test.describe('U403 S3 F9', () => defineSpots(test, SPOTS, NEG));

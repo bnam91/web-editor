@@ -312,13 +312,14 @@ const SPOTS = [
 
 test.describe('U403 S2 A5', () => {
   for (const s of SPOTS) defineSpot(s);
-  defineNegative(SPOTS.find((s) => s.spot === "U012"), "09", "Effects 문서 자리 0 블럭");
-  defineNegative(SPOTS.find((s) => s.spot === "U013"), "09", "Effects 문서 자리 0 블럭");
-  defineNegative(SPOTS.find((s) => s.spot === "U015"), "49", "Template 문서 자리 0 블럭");
+/* R1 음성 다시 고름(감사 CT-SKEL-NARROW-261226 · 걷은 40·49·51·52·53 제외 · design-tab main · 그 자리 blocks·blocks_intended 밖) · 옛 09 effects/gif·49·75 걷음 */
+  defineNegative(SPOTS.find((s) => s.spot === "U012"), "14", "Effects main · effects 줄 감사 차이 없음");
+  /* U013 음성 없음 · 까닭: 이 자리 blocks 밖 effects main 후보 = 12 뿐인데 12 = effects 절 없음(U026 자리) */
+  /* U015 음성 없음 · 까닭: 머리 차이 없는 후보 = 29·30 «일부러 둠»(옛 몸) · 56 표준 아님 · 옛 49 = 걷은 블럭 */
   defineNegative(SPOTS.find((s) => s.spot === "U029"), "33", "Layout 문서 자리 0 블럭");
   defineNegative(SPOTS.find((s) => s.spot === "U041"), "04", "Stroke 문서 자리 0 블럭");
-  defineNegative(SPOTS.find((s) => s.spot === "U046"), "49", "Template 문서 자리 0 블럭");
-  defineNegative(SPOTS.find((s) => s.spot === "U087"), "49", "Selection 문서 자리 0 블럭");
-  defineNegative(SPOTS.find((s) => s.spot === "U091"), "75", "Export 문서 자리 0(고른 것 없음 판)");
+  defineNegative(SPOTS.find((s) => s.spot === "U046"), "01", "Template main · folder 줄 감사 차이 없음");
+  defineNegative(SPOTS.find((s) => s.spot === "U087"), "32", "Selection main · 감사 차이 = 머리뿐(절·줄 있음)");
+  /* U091 음성 없음 · 까닭 SKIP_SECS(export) — Export 문서 main 블럭(70·71·74·75) 전부 다리가 export 절을 걷음(skel-tools narrow.cjs) · 옛 75 음성 test 뺌 */
   defineNegative(SPOTS.find((s) => s.spot === "U105"), "33", "Layout 문서 자리 0 블럭");
 });

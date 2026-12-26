@@ -78,5 +78,6 @@ const SPOTS = [
 test.describe('U403 S2 D3', () => {
   for (const s of SPOTS) defineSpot(s);
   defineNegative(SPOTS.find((s) => s.spot === "U037"), "04", "Appearance 머리 자리 0 블럭");
-  defineNegative(SPOTS.find((s) => s.spot === "U108"), "09", "Effects 문서 자리 0 블럭");
+  /* R1: 옛 09 = CTGTB4 effects 절 없음 → 01(effects main · 머리 감사 차이 없음 · 39 도 맞음) */
+  defineNegative(SPOTS.find((s) => s.spot === "U108"), "01", "Effects 머리 감사 차이 없는 블럭");
 });

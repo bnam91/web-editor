@@ -144,9 +144,10 @@ const SPOTS = [
 
 test.describe('U403 S2 A4', () => {
   for (const s of SPOTS) defineSpot(s);
-  defineNegative(SPOTS.find((s) => s.spot === "U006"), "49", "Fill 문서 자리 0 블럭");
-  defineNegative(SPOTS.find((s) => s.spot === "U019"), "49", "Typography 문서 자리 0 블럭");
-  defineNegative(SPOTS.find((s) => s.spot === "U026"), "09", "Effects 문서 자리 0 블럭");
+  /* U006 음성 없음 · 까닭: Fill main 감사 블럭 전부 이 머리 차이 자리 · 옛 49 = 걷은 블럭 */
+  /* U019 음성 없음 · 까닭: 남은 후보 01~11 = Typography 머리 끝 차례 차이(같은 머리 판정이 빨강) · 72 = 표준 아님 · 옛 49 = 걷은 블럭 */
+/* R1 음성 다시 고름(감사 CT-SKEL-NARROW-261226 · 걷은 40·49·51·52·53 제외 · design-tab main · 그 자리 blocks·blocks_intended 밖) · 옛 09 = CTGTB4 effects 절 없음 */
+  defineNegative(SPOTS.find((s) => s.spot === "U026"), "14", "Effects main · 이 자리 blocks 밖(감사 effects 줄 = shadow-preset 하나)");
   defineNegative(SPOTS.find((s) => s.spot === "U077"), "04", "Stroke 문서 자리 0 블럭");
   defineNegative(SPOTS.find((s) => s.spot === "U126"), "33", "Layout 문서 자리 0 블럭");
 });

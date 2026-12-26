@@ -30,8 +30,8 @@ const NEG = [
   {"kind":"머리 끝 빠짐/더함","target":"section-component-14@main#head","fix":["14"],"why":"같은 머리 판정 · Component 문서 머리 맞는 블럭"},
   {"kind":"머리 끝 빠짐/더함","target":"section-component-ng@main#head","fix":["82"],"why":"같은 머리 판정 · Component 문서 머리 맞는 블럭(프레임 묶음)"},
   {"kind":"머리 끝 빠짐/더함","target":"section-effects@main#head","fix":["01","28"],"why":"fill·appearance 머리 맞는 블럭 감사에 없음 → 같은 판정 Design 머리"},
-  {"kind":"절 없음","target":"section-gif@main","fix":["12"],"why":"Gif main · 감사 gif 차이 없음"},
-  {"kind":"줄 빠짐","target":"section-gif@main/create-gif","fix":["12"],"why":"감사 이 줄 차이 없음"},
+  /* R1: 옛 12 = gif «절 없음» 자리 blocks 안 → 14 · create-gif 음성 없음(까닭: gif main 블럭 전부 이 줄 차이 자리 · 12 절 없음 · 82/ng 표준 아님) */
+  {"kind":"절 없음","target":"section-gif@main","fix":["14"],"why":"Gif main · 이 자리 blocks 밖 · 접힌 절은 펴고 잼"},
   {"kind":"줄 통째 앱 덩이(비율 잃음)","target":"section-component-47@main/bn2-swap","fix":["47"],"why":"같은 문서 같은 블럭 · 통째 아닌 줄"},
 ];
 

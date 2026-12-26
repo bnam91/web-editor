@@ -56,6 +56,7 @@ const SPOTS = [
 
 test.describe('U403 S2 F5', () => {
   for (const s of SPOTS) defineSpot(s);
-  defineNegative(SPOTS.find((s) => s.spot === "U014"), "39", "Gif 문서 자리 0 블럭");
-  defineNegative(SPOTS.find((s) => s.spot === "U027"), "39", "Gif 문서 자리 0 블럭");
+  /* U014 음성 없음 · 까닭: gif main 블럭 전부 create-gif 차이 자리 · 12 = gif 절 없음 · 82/ng = gif 표준 아님 · 옛 39 gif = 문서에 없음 */
+  /* R1: 옛 39 gif = 문서에 없음 → 14(gif main · 이 자리 blocks 밖 · 접힌 gif 절은 도우미가 펴고 잼) */
+  defineNegative(SPOTS.find((s) => s.spot === "U027"), "14", "Gif main · 절 없음 감사 차이 없음");
 });

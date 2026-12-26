@@ -11,6 +11,7 @@ const path = require('path');
 const vm = require('vm');
 const { test, expect } = require('@playwright/test');
 const { bootApp, ROOT } = require('./_root-harness.js');
+const { unfoldDoc } = require('./_u403-S3.js');   // 접힘 = 있음 판 — 접기 단추 누르는 길 한 곳(S3)
 
 const src = fs.readFileSync(path.join(ROOT, 'tests/dom/check-census.dom.spec.js'), 'utf8');
 const grabConst = (name) => src.match(new RegExp(`^const ${name} = ([\\s\\S]*?);\\n`, 'm'))[1];
@@ -148,7 +149,9 @@ async function judgeBlock(page, spot, n) {
   const kind = KIND[spot.kind];
   const placed = await placeBlock(page, n);
   const mainSecs = DT && DT[n] ? DT[n].secs.filter((s) => s.main).map((s) => s.k) : null;
+  const uf = kind === 'row' || kind === 'sec' ? await unfoldDoc(page, doc) : [];   // 절·줄 보임 = 접힌 절은 앱 접기 단추로 펴고 잼(지디·대성 «접힘 = 있음» · 편 뒤 줄 없으면 빨강 그대로)
   const r = await page.evaluate(judgeInPage, { doc, kind, rid, mainSecs });
+  if (uf.length) r.why = `${r.why ? r.why + ' · ' : ''}접힘 폄 ${uf.join(',')}`;
   return { ...r, placed };
 }
 

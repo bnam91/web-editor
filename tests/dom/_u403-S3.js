@@ -88,6 +88,28 @@ async function openBlock(page, n) {
 /* 탭 = 보이고 안 막혔을 때만 누름 · 돌림 = 그 탭이 골려 있나 */
 const tab = async (page, t) => { const ok = await page.evaluate((x) => { const b = document.querySelector(`#panel-right .prop-panel-tabs [data-rp-tab="${x}"]`); if (!b) return x === 'design' ? 'notabs' : false; if (b.disabled || !b.getClientRects().length) return false; if (b.getAttribute('aria-selected') !== 'true') b.click(); return b.getAttribute('aria-selected') === 'true'; }, t); await settle(page); return ok; };
 
+/* 접힘 = 있음(지디·대성 판 · 까닭: 앱이 처음 접는 절이 있음 — prop-grid.js gif sec fold:'closed') — 재기 전 그 문서 절(또는 그 절이 든 묶음)이 접혀 있으면
+ * 앱 접기 단추(.ui-fold[data-fold-for] · aria-expanded≠true)를 사람 누름과 같은 사건(mousedown·mouseup·click)으로 눌러 편다 · hidden·클래스 강제 0
+ * 편 뒤 문서 줄이 안 보이면 판정은 그대로 빨강(«접힘이면 통과» 아님) · 돌림 = 누른 단추 [foldFor:누른 뒤 aria-expanded] */
+const unfoldDoc = async (page, doc) => {
+  const hit = await page.evaluate((d) => {
+    const done = [], out = [];
+    for (let i = 0; i < 8; i++) {
+      const secs = [...document.querySelectorAll('#panel-right .panel-body .prop-section[data-std-doc]')].filter((s) => s.dataset.stdDoc === d && s.getClientRects().length);
+      const b = [...document.querySelectorAll('#panel-right [data-fold-for]')].find((x) => { if (done.includes(x) || x.getAttribute('aria-expanded') === 'true' || !x.getClientRects().length) return false; const box = document.getElementById(x.dataset.foldFor); return !!box && secs.some((s) => box === s || box.contains(s)); });
+      if (!b) break;
+      done.push(b);
+      b.scrollIntoView({ block: 'center', inline: 'center' }); const r = b.getBoundingClientRect();
+      const o = { bubbles: true, cancelable: true, view: window, button: 0, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
+      b.dispatchEvent(new MouseEvent('mousedown', o)); b.dispatchEvent(new MouseEvent('mouseup', o)); b.dispatchEvent(new MouseEvent('click', o));
+      out.push(`${b.dataset.foldFor}:${b.getAttribute('aria-expanded')}`);
+    }
+    return out;
+  }, doc);
+  if (hit.length) await settle(page);
+  return hit;
+};
+
 /* 판정(브라우저 안) — 돌림 { moot?: 까닭 } | { ok, msg } */
 const JUDGE = async (J) => {
   const S = (await import(new URL('js/dstd/sections.js', location.href).href)).default;
@@ -176,7 +198,11 @@ async function judgeBlocks(page, test, J, blocks, expectGreen = true) {
       const t = await openBlock(page, n);
       const tb = await tab(page, J.tab);
       if (!tb) r = J.kind === 'nopair' ? { ok: true, msg: `탭 ${J.tab} 없음/막힘 → 그 탭 절 0` } : { ok: false, msg: `탭 ${J.tab} 못 고름` };
-      else r = await page.evaluate(JUDGE, J);
+      else {
+        const uf = J.doc ? await unfoldDoc(page, J.doc) : [];   // 접힌 절 = 펴고 잼(접힘 = 있음 판 · 편 뒤 줄 없으면 빨강 그대로)
+        r = await page.evaluate(JUDGE, J);
+        if (uf.length && r.msg) r.msg += ` · 접힘 폄 ${uf.join(',')}`;
+      }
       r.target = t;
     } catch (e) { r = { err: String(e.message).split('\n')[0].slice(0, 200) }; }
     res.push({ n, ...r });
@@ -210,4 +236,4 @@ function defineSpots(test, SPOTS, NEG = {}) {
   }
 }
 
-module.exports = { defineSpots, pickBlocks, judgeOf, openBlock, JUDGE, boot, tab };
+module.exports = { defineSpots, pickBlocks, judgeOf, openBlock, JUDGE, boot, tab, unfoldDoc };

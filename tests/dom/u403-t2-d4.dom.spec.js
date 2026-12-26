@@ -4,6 +4,10 @@
  * root 나 = 지금 빨강이어야 함 · root 다 = test.fail [M0 전 빨강=예상] · 음성 = 같은 판정을 문서대로 그려지는 블럭/칸에 걸어 초록 · U403_NOFAIL=1 = test.fail 안 붙임 */
 const { test } = require('@playwright/test');
 const { defineSpots } = require('./_u403-H3.js');
+const path = require('path');
+/* ③ 절 더함 6(V120 V186 V189 V234 V235 V258) = 카탈로그 e08fba4 design-tab 으로 닫힘(문서 고침) → test.fail 걷은 회귀 막이(기대 = 기본 design-tab 그대로)
+ * 양성대조 = 옛 design-tab 18033c5(저장소 사본 · 인텔에서도 돎) 을 기대로 주면 빨강이어야(test.fail «양성 18033c5») · 사본 못 읽으면 장면 실패 = 진짜 빨강 */
+const OLD_DT = process.env.U403_DESIGN_TAB_OLD || path.join(__dirname, '_u403-design-tab-18033c5.json');
 
 const SPOTS = [
   {"spot":"V006","chunk":"D4","kind":"절 틀(안 머리 수)","target":"section-component-06@main#frame","root":"다","fix":["06"],"detail":"카탈로그 머리 2(@lbl-type / Tag) · 앱 절 1(kind)"},
@@ -23,7 +27,7 @@ const SPOTS = [
   {"spot":"V102","chunk":"D4","kind":"절 틀(안 머리 수)","target":"section-component-35@main#frame","root":"다","fix":["35"],"detail":"카탈로그 머리 5(@lbl-type / @lbl-step / @lbl-content / Colors / @lbl-badge) · 앱 절 3(kind / content / special)"},
   {"spot":"V107","chunk":"D4","kind":"줄 차례","target":"section-component-35@main","root":"다","fix":["35"],"detail":"카탈로그 stb-style>stb-step-chips>stb-add-step>stb-title-input>stb-orient>stb-align-group>stb-start-number>stb-badge-fmt-select>stb-desc-size-number · 앱 stb-style>stb-orient>stb-align-group>stb-step-chips>stb-add-step>stb-title-input>stb-desc-size-number>stb-start-number>stb-badge-fmt-select"},
   {"spot":"V115","chunk":"D4","kind":"절 틀(안 머리 수)","target":"section-component-36@main#frame","root":"다","fix":["36"],"detail":"카탈로그 머리 2(@lbl-content / @lbl-chat) · 앱 절 1(content)"},
-  {"spot":"V120","chunk":"D4","kind":"절 더함","target":"section-component-37@main","root":"다","fix":["37"],"detail":"앱 표준 절 · design-tab main 아님 (component)"},
+  {"spot":"V120","chunk":"D4","kind":"절 더함","target":"section-component-37@main","root":"다","fix":["37"],"detail":"앱 표준 절 · design-tab main 아님 (component)","closed":"e08fba4","posDt":OLD_DT},
   {"spot":"V125","chunk":"D4","kind":"절 틀(안 머리 수)","target":"section-component-38@main#frame","root":"다","fix":["38"],"detail":"카탈로그 머리 3(@lbl-type / @lbl-content / @lbl-profile) · 앱 절 2(kind / content)"},
   {"spot":"V129","chunk":"D4","kind":"절 틀(안 머리 수)","target":"section-component-39@main#frame","root":"다","fix":["39"],"detail":"카탈로그 머리 5(@lbl-buzz / @lbl-type / @lbl-card / Motion / @lbl-profile) · 앱 절 2(kind / special)"},
   {"spot":"V131","chunk":"D4","kind":"줄 차례","target":"section-component-39@main","root":"다","fix":["39"],"detail":"카탈로그 bzf-n-minus>bzf-layout>bzf-spread-number>bzf-overlap>bzf-style>bzf-bg>bzf-scale-number>bzf-width-number>bzf-reroll>bzf-seed>bzf-offset-number>bzf-gap-number>bzf-angle-number>bzf-range-number>bzf-dir>bzf-depth>bzf-pf-on>bzf-pf-img>bzf-pf-emoji>bzf-pf-side>bzf-pfsize-slider>bzf-pfgap-slider>bzf-pf-overlay>ss-layout-mode · 앱 bzf-style>ss-layout-mode>bzf-n-minus>bzf-layout>bzf-spread-number>bzf-overlap>bzf-bg>bzf-scale-number>bzf-width-number>bzf-reroll>bzf-seed>bzf-offset-number>bzf-gap-number>bzf-angle-number>bzf-range-number>bzf-dir>bzf-depth>bzf-pf-on>bzf-pf-img>bzf-pf-emoji>bzf-pf-side>bzf-pfsize-slider>bzf-pfgap-slider>bzf-pf-overlay"},
@@ -34,13 +38,13 @@ const SPOTS = [
   {"spot":"V169","chunk":"D4","kind":"줄 차례","target":"section-component-46@main","root":"다","fix":["46"],"detail":"카탈로그 rdl-shape>rdl-center-none>rdl-center-number>rdl-centerdx-number>rdl-centerclip-circle>rdl-label-outside>rdl-labelgap-number>rdl-labelwidth-number>rdl-count-minus>rdl-marker>rdl-cellshape>rdl-reset-all · 앱 rdl-shape>rdl-count-minus>rdl-marker>rdl-cellshape>rdl-reset-all>rdl-center-none>rdl-center-number>rdl-centerdx-number>rdl-centerclip-circle>rdl-label-outside>rdl-labelgap-number>rdl-labelwidth-number"},
   {"spot":"V180","chunk":"D4","kind":"절 틀(안 머리 수)","target":"section-component-48@main#frame","root":"다","fix":["48"],"detail":"카탈로그 머리 3(@lbl-banner / @lbl-type / @lbl-fill) · 앱 절 2(kind / special)"},
   {"spot":"V182","chunk":"D4","kind":"줄 차례","target":"section-component-48@main","root":"다","fix":["48"],"detail":"카탈로그 ss-banner-preset>ss-bgopa-num>ss-bg-size>ss-bg-pos-btn>ss-layout-mode>ss-banner-swap-btn · 앱 ss-banner-preset>ss-layout-mode>ss-banner-swap-btn>ss-bgopa-num>ss-bg-size>ss-bg-pos-btn"},
-  {"spot":"V186","chunk":"D4","kind":"절 더함","target":"section-component-29@main","root":"다","fix":["55"],"detail":"앱 표준 절 · design-tab main 아님 (component)"},
-  {"spot":"V189","chunk":"D4","kind":"절 더함","target":"section-component-57@main","root":"다","fix":["58"],"detail":"앱 표준 절 · design-tab main 아님 (component)"},
+  {"spot":"V186","chunk":"D4","kind":"절 더함","target":"section-component-29@main","root":"다","fix":["55"],"detail":"앱 표준 절 · design-tab main 아님 (component)","closed":"e08fba4","posDt":OLD_DT},
+  {"spot":"V189","chunk":"D4","kind":"절 더함","target":"section-component-57@main","root":"다","fix":["58"],"detail":"앱 표준 절 · design-tab main 아님 (component)","closed":"e08fba4","posDt":OLD_DT},
   {"spot":"V212","chunk":"D4","kind":"절 틀(안 머리 수)","target":"section-component-67@main#frame","root":"다","fix":["67"],"detail":"카탈로그 머리 2(@lbl-type / @lbl-gradient) · 앱 절 1(kind)"},
-  {"spot":"V234","chunk":"D4","kind":"절 더함","target":"section-component-ng@main","root":"다","fix":["82"],"detail":"앱 표준 절 · design-tab main 아님 (component)"},
-  {"spot":"V235","chunk":"D4","kind":"절 더함","target":"section-component-ngc@main","root":"다","fix":["83"],"detail":"앱 표준 절 · design-tab main 아님 (component)"},
+  {"spot":"V234","chunk":"D4","kind":"절 더함","target":"section-component-ng@main","root":"다","fix":["82"],"detail":"앱 표준 절 · design-tab main 아님 (component)","closed":"e08fba4","posDt":OLD_DT},
+  {"spot":"V235","chunk":"D4","kind":"절 더함","target":"section-component-ngc@main","root":"다","fix":["83"],"detail":"앱 표준 절 · design-tab main 아님 (component)","closed":"e08fba4","posDt":OLD_DT},
   {"spot":"V236","chunk":"D4","kind":"절 틀(안 머리 수)","target":"section-component-ng@main#frame","root":"다","fix":["ng"],"detail":"카탈로그 머리 3(@lbl-grid / Cell Lines / @lbl-fill) · 앱 절 2(special / special)"},
-  {"spot":"V258","chunk":"D4","kind":"절 더함","target":"section-component-30@main","root":"다","fix":["x:showTableCellProperties"],"detail":"앱 표준 절 · design-tab main 아님 (component)"},
+  {"spot":"V258","chunk":"D4","kind":"절 더함","target":"section-component-30@main","root":"다","fix":["x:showTableCellProperties"],"detail":"앱 표준 절 · design-tab main 아님 (component)","closed":"e08fba4","posDt":OLD_DT},
 ];
 const NEG = [
   {"kind":"절 틀(안 머리 수)","target":"section-component-47@main#frame","fix":["47"],"why":"머리 4 · 앱 절 4(감사 차이 없음)"},

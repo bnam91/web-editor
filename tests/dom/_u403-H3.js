@@ -10,8 +10,12 @@ const { expect } = require('@playwright/test');
 const S3 = require('./_u403-S3.js');
 
 const DT_PATH = process.env.U403_DESIGN_TAB || '/Users/a1/rp-serve/catalog/design-tab.json';
+const loadDT = (p) => Object.fromEntries(JSON.parse(fs.readFileSync(p, 'utf8')).blocks.map((b) => [b.n, b]));
 let DT = null;
-try { DT = Object.fromEntries(JSON.parse(fs.readFileSync(DT_PATH, 'utf8')).blocks.map((b) => [b.n, b])); } catch { DT = null; }
+try { DT = loadDT(DT_PATH); } catch { DT = null; }
+/* 절 더함 잣대 design-tab 을 경로로 고름(양성대조 = 옛 판) · 기본 = 위 DT 그대로 · 준 경로를 못 읽으면 던짐(장면 실패 = 진짜 빨강 · test.fail 로 안 가림) */
+const _dtOther = {};
+const dtOf = (p) => (!p || p === DT_PATH ? DT : (_dtOther[p] ||= loadDT(p)));
 
 const docOf = (t) => t.split(/[#/]/)[0];
 const tabOf = (doc) => (/^section-component-/.test(doc) ? 'component' : 'design');
@@ -110,7 +114,7 @@ async function orderInPage({ doc }) {
 }
 
 /* 블럭 하나 → 판정 하나 · 돌림 { ok, msg } | { moot } + placed */
-async function judgeOne(page, s, n) {
+async function judgeOne(page, s, n, dtPath = s.dt) {
   const doc = docOf(s.target), t = tabOf(doc), k = KIND[s.kind];
   if (!k) throw new Error('모르는 kind ' + s.kind);
   const placed = await S3.openBlock(page, n);
@@ -118,15 +122,18 @@ async function judgeOne(page, s, n) {
   const tb = await S3.tab(page, t);
   const note = tb === true || tb === 'notabs' ? '' : ` · ${t} 탭 못 고름`;
   let r;
+  const uf = k === 's3' || k === 'order' || k === 'row' || k === 'sec' ? await S3.unfoldDoc(page, doc) : [];   // 절·줄 보임 = 접힌 절은 앱 접기 단추로 펴고 잼(접힘 = 있음 판 · 머리 끝·절 더함·절 틀은 접힘과 무관)
   if (k === 's3') r = await page.evaluate(S3.JUDGE, { ...S3.judgeOf(s.kind, s.target), tab: t });
   else if (k === 'order') r = await page.evaluate(orderInPage, { doc });
   else {
     const rid = /\/([^:#]+)$/.exec(s.target)?.[1] || null;
-    const mainSecs = DT && DT[n] ? DT[n].secs.filter((x) => x.main).map((x) => x.k) : null;
+    const D = dtOf(dtPath);
+    const mainSecs = D && D[n] ? D[n].secs.filter((x) => x.main).map((x) => x.k) : null;
     const x = await page.evaluate(judgeInPage, { doc, kind: k, rid, mainSecs });
     r = { ok: x.ok, msg: `기대 ${JSON.stringify(x.exp)} · 실제 ${JSON.stringify(x.act)}${x.why ? ' · ' + x.why : ''}` };
   }
   if (r.msg && note) r.msg += note;
+  if (r.msg && uf.length) r.msg += ` · 접힘 폄 ${uf.join(',')}`;
   return { ...r, placed };
 }
 
@@ -140,23 +147,34 @@ async function runSpot(test, page, s, neg) {
   console.log(`[u403-h3] ${test.info().title} :: ${R.map((r) => `${r.n}=${r.err ? 'ERR ' + r.err : r.moot ? 'MOOT ' + r.moot : (r.ok ? '초' : '빨') + ' ' + r.msg}`).join(' || ')}`);
   const bad = R.filter((r) => r.err);
   if (bad.length) throw new Error(`장면 실패(빨강으로 안 침) ${bad.map((r) => `${r.n}: ${r.err}`).join(' | ')}`);
-  if (!neg && s.root === '다' && !process.env.U403_NOFAIL) test.fail(true, '[M0 전 빨강=예상] root 다 · 문서 판 합친 뒤 판정');
+  /* 양성대조(s.posRed) = 판정 빨강만 셈 — pageerror 는 test.fail 걸기 전에 딱 잼(다른 까닭 빨강이 «기대 빨강»으로 새지 않게) */
+  if (s.posRed) expect(errs.filter((e) => !/ResizeObserver/.test(e)), `pageerror 0(양성대조 ${s.posRed})`).toEqual([]);
+  if (s.posRed) test.fail(true, `${s.posRed} — 옛 design-tab(${s.dt}) 을 기대로 주면 빨강이어야 함`);
+  else if (!neg && s.root === '다' && !s.closed && !process.env.U403_NOFAIL) test.fail(true, '[M0 전 빨강=예상] root 다 · 문서 판 합친 뒤 판정');
   for (const r of R) {
     if (r.moot) test.info().annotations.push({ type: '잴 것 없음', description: `${r.n}: ${r.moot}` });
-    else expect.soft(r.ok, `${neg ? '음성' : s.spot} 블럭 ${r.n}(${r.placed}) · 기대 = ${s.target} 문서대로(sections.js${KIND[s.kind] === 'secAdd' ? ' · design-tab main' : ''}) · 실제 = ${r.msg}`).toBe(true);
+    else expect.soft(r.ok, `${s.posRed ? `${s.spot} ${s.posRed}` : neg ? '음성' : s.spot} 블럭 ${r.n}(${r.placed}) · 기대 = ${s.target} 문서대로(sections.js${KIND[s.kind] === 'secAdd' ? ' · design-tab main' : ''}) · 실제 = ${r.msg}`).toBe(true);
   }
   expect.soft(errs.filter((e) => !/ResizeObserver/.test(e)), 'pageerror 0').toEqual([]);
   return R;
 }
 
-/* SPOTS = [{ spot, chunk, kind, target, root, fix, detail }] · NEG = [{ kind, target, fix, why }](초록이어야) */
+/* SPOTS = [{ spot, chunk, kind, target, root, fix, detail, closed?, posDt? }] · NEG = [{ kind, target, fix, why }](초록이어야)
+ * closed = 문서 고침으로 닫힌 판 sha → test.fail 걷은 보통 test(회귀 막이) · posDt 있으면 양성대조 test 하나 더(옛 design-tab 을 기대로 → test.fail = 빨강이어야) */
 function defineSpots(test, SPOTS, NEG = []) {
   test.use({ viewport: { width: 1600, height: 1400 } });
   for (const s of SPOTS) {
-    test(`${s.spot} ${s.kind} ${s.target}${s.root === '다' ? ' [M0 전 빨강=예상]' : ''}`, async ({ page }) => {
+    test(`${s.spot} ${s.kind} ${s.target}${s.closed ? ` [문서 고침으로 닫힘 · ${s.closed}]` : s.root === '다' ? ' [M0 전 빨강=예상]' : ''}`, async ({ page }) => {
       test.setTimeout(60000 + s.fix.length * 40000);
       await runSpot(test, page, s, false);
     });
+    if (s.posDt) {
+      const tag = `양성 ${/design-tab-([0-9a-f]+)\.json$/.exec(s.posDt)?.[1] || s.posDt}`;
+      test(`${s.spot} ${tag} ${s.kind} ${s.target}`, async ({ page }) => {
+        test.setTimeout(60000 + s.fix.length * 40000);
+        await runSpot(test, page, { ...s, dt: s.posDt, posRed: tag }, true);
+      });
+    }
   }
   for (const s of NEG) {
     test(`음성 ${s.kind} ${s.target} · ${s.fix.join(',')} (${s.why})`, async ({ page }) => {

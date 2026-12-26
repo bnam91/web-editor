@@ -38,5 +38,5 @@ const SPOTS = [
 
 test.describe('U403 S2 A2', () => {
   for (const s of SPOTS) defineSpot(s);
-  defineNegative(SPOTS.find((s) => s.spot === "U001"), "49", "Position 문서 자리 0 블럭");
+  /* U001 음성 없음 · 까닭: Position main 감사 블럭 전부 이 머리 차이 자리(blocks) · 남은 56 = Position 표준 아님(옛 몸) · 옛 49 = 감사가 걷은 블럭 */
 });
