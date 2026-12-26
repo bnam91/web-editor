@@ -5208,9 +5208,13 @@ function moveSelectedBlocks(direction, toEnd = false) {
   const _isUnitParent = el => !!el && (el.classList.contains('section-inner')
     || el.classList.contains('frame-block') || el.classList.contains('section-merged-part'));
   // ★J4468B — 글자·말풍선은 .row 없이 글상자 프레임이 단위다. 안 넣으면 unitSet 이 비어 조용히 안 먹었다(앱 ×3)
-  const getUnit = b => b.classList.contains('gap-block')
-    ? (_isUnitParent(b.parentElement) ? b : b.closest('.row'))
-    : b.closest('.row, .frame-block[data-text-frame]');   // ★t2-06 가까운 쪽 — 템플릿 프레임은 row > 프레임이라 글자가 «바깥 row»(프레임 통째)를 집었다
+  const getUnit = b => {
+    if (b.classList.contains('gap-block')) return _isUnitParent(b.parentElement) ? b : b.closest('.row');
+    const u = b.closest('.row, .frame-block[data-text-frame]');
+    /* 104(지디 · Figma 꼴 = 칸 안 블럭은 칸 안 형제 사이에서만) — 칸 «밖» row(다시 넣은 그리드를 감싼 row)를 잡으면 ⇧⌘[ ⇧⌘] 가 그리드 통째를 섹션 끝으로 보냈다 ⇒ 칸 직속 자식을 단위로(99 와 같은 술어) */
+    if (u?.classList.contains('row') && window.unitRowOf && !window.unitRowOf(b)) { const cell = b.closest('[data-grid-cell="true"]'); return [...cell.children].find(c => c.contains(b)) || null; }
+    return u;
+  };   // ★t2-06 가까운 쪽 — 템플릿 프레임은 row > 프레임이라 글자가 «바깥 row»(프레임 통째)를 집었다
 
   const unitSet = new Set();
   selBlocks.forEach(b => { const u = getUnit(b); if (u) unitSet.add(u); });
@@ -5226,6 +5230,7 @@ function moveSelectedBlocks(direction, toEnd = false) {
   const containerItems = [...container.children].filter(c =>
     c.classList.contains('row') || c.classList.contains('gap-block')
     || (c.classList.contains('frame-block') && c.style.position !== 'absolute')
+    || (container.dataset.gridCell === 'true' && c.matches(SECTION_BLOCK_TYPE_SEL) && c.style.position !== 'absolute')   // 104 — 칸 안 맨 블럭도 칸 안 형제
   );
 
   // 흐름 형제가 아닌 단위(떠 있는 글상자)는 옮길 자리가 없다 — indexOf -1 이면 아래 갈래가 맨 앞 형제 뒤로 튄다
