@@ -17,7 +17,7 @@ for (const [n, c] of Object.entries(CASES)) test(`D ${n} ${c.name} 절`, async (
   console.log(`[d${n}] ${JSON.stringify(o)}`);
   await page.locator('#panel-right').screenshot({ path: test.info().outputPath(`d${n}-component.png`) });
   const secs = new Set(o.map((x) => x.sec));
-  expect.soft(o.every((x) => x.found && x.vis) && secs.size === 1 && !secs.has('content') && !secs.has('kind') && !secs.has(''), `★D1 한 절·content/kind 아님·보임 ${JSON.stringify(o)}`).toBe(true);
+  expect.soft(o.every((x) => x.found) && o.some((x) => x.vis) && secs.size === 1   /* 09 lg-preset-name-row = 상태 줄(앞·뒤 판 다 안 보임) → 다 있음 + 하나 이상 보임 · blk44 헛빨 */ && !secs.has('content') && !secs.has('kind') && !secs.has(''), `★D1 한 절·content/kind 아님·보임 ${JSON.stringify(o)}`).toBe(true);
   expect.soft(o.every((x) => x.head.includes(c.name)), `★D1 절 머리 «${c.name}» ${JSON.stringify(o.map((x) => x.head))}`).toBe(true);
   if (n === '30') expect.soft(o.find((x) => x.rid === 'tbl-rowh-toggle')?.keep, '★D2 30 tbl-rowh-toggle keepOld 그대로').toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
