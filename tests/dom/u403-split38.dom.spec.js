@@ -20,7 +20,7 @@ test('P 38 Profile 절', async ({ page }) => {
     return { f, inContent }; }, IDS);
   console.log(`[p38pf] ${JSON.stringify(o)}`);
   await page.locator('#panel-right').screenshot({ path: test.info().outputPath('p38pf-component.png') });
-  const F = o.f.filter((x) => x.found); /* 기본 상태엔 img-btn·emoji 만 그림 · side·size·overlay = 변형 상태(대성 blk45) → 그려진 것만 · 최소 둘 */
+  const F = o.f.filter((x) => x.found && x.vis); /* 기본 상태엔 img-btn·emoji 만 그림 · side·size·overlay = 변형 상태(대성 blk45) → 그려진 것만 · 최소 둘 */
   const secs = new Set(F.map((x) => x.sec));
   expect.soft(F.length >= 2 && F.every((x) => x.vis) && secs.size === 1 && !secs.has('content') && !secs.has('kind') && !secs.has('') && F.every((x) => x.head.includes('Profile')), `★P1 한 절 Profile ${JSON.stringify(o.f)}`).toBe(true);
   expect.soft(F.length >= 2 && F.every((x) => x.live), `★P2 칸 산 ${JSON.stringify(o.f.map((x) => `${x.id}:${x.live}`))}`).toBe(true);
