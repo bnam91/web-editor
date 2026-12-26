@@ -245,9 +245,9 @@ export default {
       sec: { ...FRAME_GRID_SEC, ...NG_COMP }, exc: { ...FRAME_EXC(FRAME_HAS), ...NG_COMPX },
     },
     /* 칸·안쪽 틀(새 그리드 칸 ngc · 배너 안쪽 48 · 슬라이드 칸 42) — Design 다리는 아래 일반 프레임과 같음(FRAME_SEC · 꽉 참이면 스택 Gap 까닭) · Component 문서만 그 블럭 것 */
-    ...[['.frame-block[data-grid-cell="true"]', 'ngc', NGC_COMP, { template: NGC_TPL }], ['.frame-block[data-banner-preset] > .frame-block', '48', BANNER_COMP, BANNER_COMPX(true)], ['.frame-block[data-sld-cell="1"]', '42', SLD_COMP, SLD_COMPX]].flatMap(([sel, nn, sec, exc]) => [
-      { sel: `${sel}[data-full-width="true"]`, p: 'ss', block: nn, compDoc: `section-component-${nn}@main`, sec: { ...FRAME_SEC, ...sec }, exc: { ...FRAME_EXC(FRAME_HAS, false, STACK_GAP_DIMS), ...exc } },
-      { sel, p: 'ss', block: nn, compDoc: `section-component-${nn}@main`, sec: { ...FRAME_SEC, ...sec }, exc: { ...FRAME_EXC(FRAME_HAS, false), ...exc } },
+    ...[['.frame-block[data-grid-cell="true"]', 'ngc', NGC_COMP, { template: NGC_TPL }], ['.frame-block[data-banner-preset] > .frame-block', '48', BANNER_COMP, BANNER_COMPX(true), 'x:bannerFrame'], ['.frame-block[data-sld-cell="1"]', '42', SLD_COMP, SLD_COMPX, 'x:slideCell']].flatMap(([sel, nn, sec, exc, blk = nn]) => [   /* blk = blkOf 열쇠(대성 판 · ccc4cdb06) — 안쪽 틀·슬라이드 칸은 바깥 블럭 only 를 안 받음 */
+      { sel: `${sel}[data-full-width="true"]`, p: 'ss', block: blk, compDoc: `section-component-${nn}@main`, sec: { ...FRAME_SEC, ...sec }, exc: { ...FRAME_EXC(FRAME_HAS, false, STACK_GAP_DIMS), ...exc } },
+      { sel, p: 'ss', block: blk, compDoc: `section-component-${nn}@main`, sec: { ...FRAME_SEC, ...sec }, exc: { ...FRAME_EXC(FRAME_HAS, false), ...exc } },
     ]),
     {
       sel: '.frame-block[data-full-width="true"]', p: 'ss', block: '28', compDoc: 'section-component-28@main',
