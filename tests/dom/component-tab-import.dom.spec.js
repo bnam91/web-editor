@@ -19,6 +19,10 @@ const crypto = require('crypto');
 
 const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'js', 'dstd', 'sections.js'), 'utf8');
 const SECTIONS = JSON.parse(SRC.slice(SRC.indexOf('{')).replace(/;\s*$/, ''));
+/* 별칭 블럭 — 55 듀오 = 29 그리드: window.addDuoBlock = addGridBlock(js/blocks/grid-block.js:4938) · 옛 .duo-block 은 읽을 때 .grid-block 로 승격(js/io/save-load.js:1326)
+ * 앱 패널은 .grid-block 다리(js/dstd/bridge/chart.js:83 · 29 문서)만 탐 → 55 는 29 문서 id 로 잼 · 단 두 문서 줄이 같을 때만(다르면 제 id 로 잼 = 빨 · ⓐ별 이 따로 빨) · 지디 261226 GO */
+const ALIAS = { '55': '29' };
+const rowSig = (id) => JSON.stringify((SECTIONS[id]?.rows || []).map((r) => [r.rid, r.kind || '', r.state || '', r.hold || '', !!r.mod]));
 const DOCS = Object.keys(SECTIONS).filter((k) => /^section-component-.+@main$/.test(k)).map((id) => {
   const d = SECTIONS[id], nn = /^section-component-(.+)@main$/.exec(id)[1], parts = [];
   /* 같은 state 머리 여럿 = 한 몫(applyComp 가 state 로 합침 · a3e1af9d8) · state 없는 머리 = 따로 */
@@ -29,10 +33,14 @@ const DOCS = Object.keys(SECTIONS).filter((k) => /^section-component-.+@main$/.t
     const m = /(?:^|\s)#([A-Za-z][\w-]*)/.exec(r.note || ''), x = m && m[1];
     cur?.rows.push({ rid: r.rid, id: x || null, q: x ? (x.endsWith('-') ? `:is([id^="${x}"], [class^="${x}"], [class*=" ${x}"])` : `:is([id="${x}"], [id^="${x}-"], .${x})`) : null, keep: /keepOld/.test(r.note || ''), mod: !!r.mod, hold: r.hold || null });
   }
-  return { id, nn, fam: (/· (\w+) ·/.exec(d.ids.split('\n')[0]) || [])[1], parts };
+  const aid = ALIAS[nn] && `section-component-${ALIAS[nn]}@main`;
+  return { id, pid: aid && rowSig(aid) === rowSig(id) ? aid : id, nn, fam: (/· (\w+) ·/.exec(d.ids.split('\n')[0]) || [])[1], parts };
 });
 const FIX = process.env.CTI_FIX || path.join(__dirname, 'fixtures', 'cti-off-base-6ecb8848a.json');
-const FIX_MD5 = '0f16c6f71bb7b0276c5bef582d6dcc4c';   /* d0a790cbf 판에서 찍음(옛 짜임 = 6ecb8848a 와 바이트 같음 · ae333118) · 28 = 프레임 패널로 엶 뒤 */
+const FIX_MD5 = '0f16c6f71bb7b0276c5bef582d6dcc4c';   /* 바탕 6ecb8848a 에서 다시 뜬 바이트(GD1001_ROOT · CTI_WRITE · 261226 · 머리 58364fc6c 끔과도 같음) */
+/* 고정본 갈음(지디 261226 GO): 28 프레임 = 사용자 클릭 길 showFrameProperties(js/block-drag.js:1664 · 프레임 고름 갈래 전부) · openPanelForBlock 은 표 _PANEL_BY_CLASS 에 frame-block 없음(js/panel-dispatch.js:103)
+ * 옛 고정본 ae333118(ee5e39dd1) = 28 을 Page 패널(viewBox 0 0 16 16 · prop-page.js:343)로 찍음 · 새 28 = Frame 패널(_FRAME_ICON viewBox 1.5 1.5 13 13 · efd22ac19 부터) — 앱 바이트 바뀜 0 */
+const FIX_OLD = ['ee5e39dd1', 'ae333118674a4e7c02033af1d2f31ff9'];
 
 /* 넣는 식 · 블럭 class — check-census STATES 꼴(같은 번호) · ng/ngc/annotation 만 따로 */
 const ADD = {
@@ -52,11 +60,23 @@ const ADD = {
   '50': ['addInnerCardBlock()', 'innercard-block'], '55': ['addDuoBlock()', 'grid-block'], '57': ['addMockupBlock()', 'mockup-block'],
   '67': ['addGradientBlock()', 'gradient-block'], '68': ['addZoomBlock()', 'zoom-block'],
   annotation: ['ANNOT', 'annotation-block'], ng: ['NG', 'frame-block'], ngc: ['NGC', 'frame-block'],
+  /* 70 섹션(라벨 클릭) · 71 섹션(몸 클릭 · 같은 패널) = selectSection(editor.js:4658) · 74 = 유튜브 썸네일 섹션 addYoutubeThumbSection(block-factory.js:1666 · data-thumb="youtube" · 핀 484) */
+  '70': ['SEC', 'section-block'], '71': ['SEC', 'section-block'], '74': ['YT', 'section-block'],
 };
 
 /* 블럭마다 덧 상태(기본 '' 다음 차례로) · ADDX = 그 상태만 넣는 식 바꿈 */
 const GRID_ST = ['kid', 'div', 'img', 'gap', 'nest', 'rows2'];
-const SETUP = { '29': GRID_ST, '55': GRID_ST, '32': ['line', 'pair', 'pie', 'pieSel', 'radial', 'shape'], '43': ['cell', 'imgCell'], '31': ['card'], '46': ['item', 'centerImg'], '42': ['cell'] };
+const SETUP = { '29': GRID_ST, '55': GRID_ST, '32': ['line', 'pair', 'pie', 'pieSel', 'radial', 'shape'], '43': ['cell', 'imgCell'], '31': ['card'], '46': ['item', 'centerImg'], '42': ['cell'], '09': ['item'], '19': ['collab'], '70': ['hid'], '71': ['hid'], '74': ['hid'] };
+/* ⓥ 만 먼저 볼 상태 — 09 스타일 고름은 «고른 태그»에만 먹음(prop-label-group.js:222) = 사용자 길: 태그 누르고 고름 */
+const VFIRST = { '09': ['item'] };
+/* 손 단추가 있어야 반영되는 칸(값 = 만들기 매개 · 지디 261226 GO) — 사용자 길: 값 넣고 단추 누름 · actV 로 잼(새 모양 +1 · 꼴이 값을 따름 · 원 블럭 무변) */
+const ACT = { 'shape-offset-d': '#shape-offset-apply' };
+/* 반영 = 블럭이 아닌 패널 목록인 칸(지디 261226) — 21 분류 고름 = 프리셋 목록 바뀜(prop-iconify.js renderPresetGrid · 미카사3 «아이콘 프리셋 분류 고르면 목록 바뀜») */
+const VIEW = { 'icn-preset-cat': '#icn-preset-grid' };
+/* 헤드리스 가짜 — 하네스 electronAPI(모든 부름 null · _root-harness.js:77) 위에 svgPresets.list «하나만» 갈음 · 다른 부름 = 하네스 그대로(null) · 앱 파일 손 0 */
+const fakeList = (page, cats) => page.evaluate((cats) => { const nul = () => Promise.resolve(null), base = window.electronAPI; const sp = new Proxy({ list: async () => ({ ok: true, categories: cats }) }, { get: (t, k) => (k in t ? t[k] : nul) }); window.electronAPI = new Proxy({ svgPresets: sp }, { get: (t, k) => (k in t ? t[k] : base[k]) }); }, cats);
+const PRESET_CATS = [{ name: 'CA', items: [{ name: 'a1', file: 'a1.svg' }] }, { name: 'CB', items: [{ name: 'b1', file: 'b1.svg' }, { name: 'b2', file: 'b2.svg' }] }];
+const STUB = { '21': (page) => fakeList(page, PRESET_CATS) };
 const ADDX = {
   '32': { line: "addGraphBlock({chartType:'line'})", pair: "addGraphBlock({chartType:'bar-pair'})", pie: "addGraphBlock({chartType:'pie'})", pieSel: "addGraphBlock({chartType:'pie'})", radial: "addGraphBlock({chartType:'radial'})" },
   '43': { imgCell: "addComparisonBlock({cols:[{title:'A',rows:[{type:'image',text:''},'b']},{title:'B',rows:['x','y']}]})" },
@@ -77,7 +97,8 @@ async function openBlock(page, nn, st = '') {
   const [add0, cls] = ADD[nn] || [];
   if (!add0) return { err: `넣는 식 없음(${nn}) — ADD 표에 덧` };
   const add = ADDX[nn]?.[st] || add0;
-  return page.evaluate(async ({ add, cls, st, nn }) => {
+  const viaAdd = !!ADDX[nn]?.[st];
+  return page.evaluate(async ({ add, cls, st, nn, viaAdd }) => {
     const raf = () => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
     window.deselectAll?.();
     const before = new Set(document.querySelectorAll('.' + cls));
@@ -90,6 +111,8 @@ async function openBlock(page, nn, st = '') {
         const r = window.addFrameGrid({ cols: 2, rows: 2 });
         const host = r instanceof Element ? r : document.getElementById(r) || [...document.querySelectorAll('.frame-block[data-layout="grid"]')].find((e) => !before.has(e));
         b = add === 'NG' ? host : host && [...host.children].find((k) => window.isFrameGridCell(k));
+      } else if (add === 'SEC') { b = sec;
+      } else if (add === 'YT') { b = window.addYoutubeThumbSection();
       } else if (add === 'ANNOT') {
         b = window.makeAnnotationBlock({ points: [[20, 20], [160, 90]], text: 'CTI' }); sec.appendChild(b);
       } else (0, eval)(add);
@@ -100,7 +123,7 @@ async function openBlock(page, nn, st = '') {
     if (!b) return { err: '블럭 없음 ' + cls };
     /* 상태 손 — 이름으로 고름(문자열 eval 0) */
     const PNG1 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
-    let addr = null, pre = null, clicks = [];
+    let addr = null, pre = null, clicks = [], open1 = null, once = [];
     try {
       const L0 = { r: 0, c: 0, lineIndex: 0 };
       if (st === 'kid') { window.addGridChild(b, 'body'); addr = { r: 0, c: 0, li: 0 }; }
@@ -113,10 +136,14 @@ async function openBlock(page, nn, st = '') {
       else if (st === 'shape') { const P = window.GRAPH_SHAPE.GRAPH_SHAPE_PRESETS; const f = Array.isArray(P) ? P[0] : Object.keys(P)[0]; b.dataset.barShape = typeof f === 'string' ? f : (f.value || f.id || f.key || f[0]); }
       else if (st === 'cell' && nn === '43' || st === 'imgCell') pre = (x) => { x.classList.add('selected'); window.cmpSetSelCells(x, [{ colIdx: 0, rowIdx: 0 }]); };
       else if (st === 'card') pre = (x) => { x.classList.add('selected'); window.cvbCardSelect(x, [0]); };
-      else if (st === 'item') pre = (x) => { x._rdlLastHit = 0; };
+      else if (st === 'item' && nn === '46') pre = (x) => { x._rdlLastHit = 0; };
       else if (st === 'centerImg') clicks = ['#rdl-center-image'];
+      else if (st === 'item' && nn === '09') open1 = (x) => window.showLabelGroupProperties(x, x.querySelector('.label-item'));   /* 캔버스 태그 누름 = block-drag.js:2212 */
+      else if (st === 'collab' && nn === '19') once = ['#asset-collab-toggle'];
+      /* 숨은 블럭 줄(#sec-pin-hidden-row) = 핀 켬 + 자르는 선 밑 블럭 있을 때만 보임(section-pin.js:211) — 사용자 길: 글 블럭 셋 넣고 패널 «높이» 칸에 작은 값(setHeight = 그 칸 손 · 하한 minH) */
+      else if (st === 'hid') { window.selectSection(b); for (let i = 0; i < 3; i++) window.addTextBlock('body'); window.sectionPin.setHeight(b, 1); await raf(); }   /* 콜라보 켬(한 번 · 다시 엶에 또 누르면 꺼짐) */
       else if (st === 'cell' && nn === '42') { b = b.querySelector('.frame-block[data-sld-cell="1"]'); if (!b) return { err: '슬라이드 칸 없음' }; }
-      else if (st) return { err: '모르는 상태 ' + st };
+      else if (st && !viaAdd) return { err: '모르는 상태 ' + st };   /* ADDX 로만 세우는 상태(32 line·pair·pie·radial) = 넣는 식이 곧 상태 */
     } catch (e) { return { err: `상태 ${st} 던짐: ` + String(e.message).slice(0, 160) }; }
     if (!b.id) b.id = 'cti_' + Math.random().toString(36).slice(2, 9);
     window.__ctB = b.id;
@@ -125,16 +152,19 @@ async function openBlock(page, nn, st = '') {
       window.deselectAll?.();
       if (pre) pre(x);
       /* 프레임 = showFrameProperties(openPanelForBlock 은 프레임 절 없는 패널 · 탐침 261225) */
-      if (x.matches('.frame-block')) { x.classList.add('selected'); window._activeFrame = x; window.showFrameProperties(x); }
+      if (open1) open1(x);
+      else if (x.matches('.section-block')) window.selectSection(x);
+      else if (x.matches('.frame-block')) { x.classList.add('selected'); window._activeFrame = x; window.showFrameProperties(x); }
       else if (addr && x.matches('.grid-block')) window.showGridProperties(x, addr);
       else window.openPanelForBlock(x);
       await raf(); await raf();
       for (const q of clicks) { document.querySelector('#panel-right ' + q)?.click(); await raf(); }
     };
     await raf(); await window.__ctOpen();
+    for (const q of once) { document.querySelector('#panel-right ' + q)?.click(); await raf(); await raf(); }
     const n = document.querySelectorAll('#panel-right .prop-section[data-sec]').length;
     return n ? { id: b.id } : { err: '패널 절 0' };
-  }, { add, cls, st, nn });
+  }, { add, cls, st, nn, viaAdd });
 }
 const reopen = (page) => page.evaluate(() => window.__ctOpen());
 
@@ -146,7 +176,7 @@ const docCheck = (page, doc) => page.evaluate((doc) => {
     if (!s) return { state: p.state, fail: ['절 없음'] };
     const fail = [];
     if (hit.length > 1) fail.push(`같은 state 절 ${hit.length}`);
-    if (s.dataset.stdDoc !== doc.id) fail.push(`data-std-doc=${s.dataset.stdDoc ?? '없음'}`);
+    if (s.dataset.stdDoc !== doc.pid) fail.push(`data-std-doc=${s.dataset.stdDoc ?? '없음'}`);
     const q = (v) => `[data-rid="${CSS.escape(v)}"]`;
     for (const r of p.rows) {
       /* hold = 판으로 Design 에 둔 줄 — 이 Component 절 안엔 줄도 칸도 0 */
@@ -173,37 +203,68 @@ const idsWhere = (page, qs) => page.evaluate((qs) => qs.map((q) => {
 const offSnap = (page) => page.evaluate(() => document.querySelector('#panel-right .panel-body').outerHTML.replace(/\b[a-z]+_[a-z0-9]{5}_[a-z0-9]{5,}\b/g, 'id#').replace(/\b[a-z]{2,5}_[a-z0-9]{6}\b/g, 'id#').replace(/asm-p\d+/g, 'asm-p#').replace(/\b(grd|sec|row|blk|cti)_[A-Za-z0-9_-]+/g, '$1_#').replace(/ data-copy-id="[^"]*"/g, '').replace(/\d{5,}/g, '#').replace(/ data-[a-z-]*(seed|time|ts|nonce|uid|rand)[a-z-]*="[^"]*"/g, ''));
 
 /* ⓥ 고를 칸 — 문서 줄 차례(hold·keepOld 뺌) · 그 줄이 문서 절(data-std-doc) .prop-std 안 · 켜진 select 또는 글·숫자 input */
-const pickV = (page, doc) => page.evaluate((doc) => {
+const pickV = (page, doc) => page.evaluate(({ doc, ACT, VIEW }) => {
   document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="component"]')?.click();
   document.querySelectorAll('[data-cti-poke]').forEach((x) => x.removeAttribute('data-cti-poke'));
   const live = (x) => x.getClientRects().length > 0 && !x.matches(':disabled, [readonly]') && !x.closest('[aria-disabled="true"], [data-disabled], [data-std-dim]');
-  const secs = [...document.querySelectorAll('#panel-right .prop-section[data-std-doc]')].filter((s) => s.dataset.stdDoc === doc.id);
-  if (!secs.length) return { err: `data-std-doc=${doc.id} 절 0(안 이음)` };
+  const secs = [...document.querySelectorAll('#panel-right .prop-section[data-std-doc]')].filter((s) => s.dataset.stdDoc === doc.pid);
+  if (!secs.length) return { err: `data-std-doc=${doc.pid} 절 0(안 이음)` };
   for (const r of doc.parts.flatMap((p) => p.rows)) {
     if (r.hold || r.keep) continue;
     for (const s of secs) {
       const row = s.querySelector(`.prop-std [data-rid="${CSS.escape(r.rid)}"]`);
       if (!row) continue;
-      const x = [...row.querySelectorAll('select, input:is([type=text], [type=number], [type=search], :not([type]))')].find(live);
+      /* 말 칸 = textarea(36 chb-text-input) */
+      const x = [...row.querySelectorAll('select, textarea, input:is([type=text], [type=number], [type=search], :not([type]))')].find(live);
       if (!x) continue;
       x.setAttribute('data-cti-poke', '1');
-      const how = x.matches('select') ? 'select' : /hex/.test(x.id) || /^#?[0-9a-f]{6}$/i.test(x.value) ? 'hex' : x.type === 'number' || /^-?[\d.]+$/.test(x.value) ? 'num' : 'text';
-      return { rid: r.rid, how, id: x.id || x.className, val: x.value ?? '', idx: x.selectedIndex ?? -1, n: x.options ? x.options.length : 0, max: x.max ?? '' };
+      const how = x.matches('select') ? 'select' : /^\d+(?:\s*:\s*\d+)+$/.test(x.value) ? 'ratio' : /hex/.test(x.id) || /^#?[0-9a-f]{6}$/i.test(x.value) ? 'hex' : x.type === 'number' || /^-?[\d.]+$/.test(x.value) ? 'num' : 'text';
+      return { rid: r.rid, how, id: x.id || x.className, val: x.value ?? '', idx: x.selectedIndex ?? -1, n: x.options ? x.options.length : 0, max: x.max ?? '', act: ACT[x.id] || '', view: VIEW[x.id] || '' };
     }
   }
   return { err: '문서 줄에 고칠 input/select 0' };
-}, doc);
+}, { doc, ACT, VIEW });
 async function pokeV(page, k) {
-  const snap = () => page.evaluate(() => { const b = document.getElementById(window.__ctB); if (!b) return ''; const r = b.getBoundingClientRect(); return b.outerHTML + '|' + JSON.stringify({ ...b.dataset }) + '|' + Math.round(r.width) + 'x' + Math.round(r.height); });
+  const snap = () => page.evaluate((view) => { if (view) return document.querySelector('#panel-right ' + view)?.innerHTML ?? ''; const b = document.getElementById(window.__ctB); if (!b) return ''; const r = b.getBoundingClientRect(); return b.outerHTML + '|' + JSON.stringify({ ...b.dataset }) + '|' + Math.round(r.width) + 'x' + Math.round(r.height); }, k.view);
   const s0 = await snap();
+  /* 확인 대화상자(48 배너 프리셋 바꿈 confirm · js/props/prop-frame.js:769) = 사용자가 «계속» 누른 길 · Playwright 기본 = 취소 */
+  const ok = (d) => d.accept();
+  page.once('dialog', ok);
   const c = page.locator('[data-cti-poke]').first();
   await c.scrollIntoViewIfNeeded();
+  /* Tab = 포커스 자리에(칸이 input 으로 패널을 다시 그리면 옛 칸 locator 가 사라짐 · 19 콜라보 개수) */
   if (k.how === 'select') await c.selectOption({ index: (k.idx + 1) % k.n });
-  else if (k.how === 'hex') { await c.fill(/^#?12AB34$/i.test(k.val) ? '34AB12' : '12AB34'); await c.press('Tab'); }
-  else if (k.how === 'num') { const v = parseFloat(k.val) || 0; await c.fill(String(k.max !== '' && v + 7 > parseFloat(k.max) ? v - 7 : v + 7)); await c.press('Tab'); }
-  else { await c.fill(k.val === 'CTI' ? 'CTJ' : 'CTI'); await c.press('Tab'); }
+  else if (k.how === 'hex') { await c.fill(/^#?12AB34$/i.test(k.val) ? '34AB12' : '12AB34'); await page.keyboard.press('Tab'); }
+  else if (k.how === 'num') { const v = parseFloat(k.val) || 0; await c.fill(String(k.max !== '' && v + 7 > parseFloat(k.max) ? v - 7 : v + 7)); await page.keyboard.press('Tab'); }
+  /* 비율 칸(«1:1» 꼴 · grd-col-ratio · ss-grid-ratio) = 앱이 꼴 아닌 글을 버림 → 같은 칸 수의 다른 비율(첫 수 +1) */
+  else if (k.how === 'ratio') { const n = k.val.split(':').map((v) => parseInt(v, 10)); n[0] += 1; await c.fill(n.join(':')); await page.keyboard.press('Tab'); }
+  else { await c.fill(k.val === 'CTI' ? 'CTJ' : 'CTI'); await page.keyboard.press('Tab'); }
   await expect.poll(snap, { timeout: 2500 }).not.toBe(s0).catch(() => {});
+  page.off('dialog', ok);
   return { changed: (await snap()) !== s0 };
+}
+
+/* ACT 칸 한 번 — val(null = 칸 안 건드림 · 기본값) 넣고 단추 누름
+ * 재는 법: applyOffsetPath 는 원 블럭을 두고 사본 c 를 섹션에 넣음 · c 꼴 = offset 만큼 줄이거나 늘린 상자(js/offset-path.js · c.dataset.width/height = box.w/h) → 꼴 = 새 블럭 폭×높이(+dataset)
+ * 원 블럭 무변 = class 뺀 속성 + 안 HTML 같음(고름은 새 모양으로 옮겨 가 selected 만 바뀜) */
+async function actV(page, k, val) {
+  await page.evaluate(() => {
+    document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="component"]')?.click();   /* 다시 엶 뒤 탭 = Design 일 수 있음(pickV 와 같은 손) */
+    const b = document.getElementById(window.__ctB), sec = b.closest('.section-block');
+    const sig = (e) => [...e.attributes].filter((a) => a.name !== 'class').map((a) => a.name + '=' + a.value).sort().join('|') + '|' + [...e.classList].filter((c) => c !== 'selected').sort().join(' ') + '|' + e.innerHTML;
+    window.__ctAct = { before: new Set(sec.querySelectorAll('.shape-block')), o0: sig(b), sig };
+  });
+  const c = page.locator('#panel-right #' + k.id);
+  if (val !== null) { await c.fill(String(val)); await page.keyboard.press('Tab'); }
+  await page.locator('#panel-right ' + k.act).click();
+  await page.evaluate(() => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res))));
+  return page.evaluate(() => {
+    const { before, o0, sig } = window.__ctAct, b = document.getElementById(window.__ctB), sec = b.closest('.section-block');
+    const nw = [...sec.querySelectorAll('.shape-block')].filter((e) => !before.has(e));
+    const geo = nw.map((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.width)}x${Math.round(r.height)}/${e.dataset.width ?? ''}x${e.dataset.height ?? ''}`; }).join(',');
+    nw.forEach((e) => e.remove());
+    return { n: nw.length, geo, same: sig(b) === o0 };
+  });
 }
 
 test.describe('Component 탭 import — 문서 = 절 (기대 빨: B 묶음 들어오기 전)', () => {
@@ -252,14 +313,27 @@ test.describe('Component 탭 import — 문서 = 절 (기대 빨: B 묶음 들�
     test(`ⓥ ${doc.nn} — 문서 줄 차례 첫 고칠 칸(input/select) 바꿈 = 블럭 반영`, async ({ page }) => {
       test.setTimeout(30000 + 15000 * statesOf(doc.nn).length);
       await boot(page, true);
+      if (STUB[doc.nn]) await STUB[doc.nn](page);
       let k = null;
-      for (const S of statesOf(doc.nn)) {
+      for (const S of [...new Set([...(VFIRST[doc.nn] || []), ...statesOf(doc.nn)])]) {
         const o = await openBlock(page, doc.nn, S);
         expect(o.err, `[상태] ${doc.nn} «${S || '기본'}» 패널 엶`).toBeUndefined();
         k = { ...(await pickV(page, doc)), S };
         if (!k.err) break;
       }
       expect(k.err, `★${doc.nn} 바꿀 칸(상태 ${statesOf(doc.nn).map((x) => x || '기본').join('·')})`).toBeUndefined();
+      if (k.act) {
+        /* 값 하나(기본 +7 · 상한 넘으면 −7)로 만듦 → 다시 엶(원 블럭) → 기본값 그대로 만듦 = 양성대조(꼴 달라야) */
+        const v = parseFloat(k.val) || 0, v1 = k.max !== '' && v + 7 > parseFloat(k.max) ? v - 7 : v + 7;
+        const r1 = await actV(page, k, v1);
+        expect([r1.n, r1.same], `★${doc.nn} ${k.id}=${v1} 만들기 → 새 모양 1 · 원 블럭 무변 ${JSON.stringify(r1)}`).toEqual([1, true]);
+        await reopen(page);
+        const r2 = await actV(page, k, null);
+        expect([r2.n, r2.same], `[양성대조 전제] 기본값 ${k.val} 만들기 → 새 모양 1 · 원 블럭 무변 ${JSON.stringify(r2)}`).toEqual([1, true]);
+        console.log(`[ctv act ${doc.nn}] ${k.id}=${v1} → ${r1.geo} · 기본 ${k.val} → ${r2.geo}`);
+        expect(r1.geo === r2.geo, `★${doc.nn} 새 모양 꼴이 넣은 값을 따름(${v1}: ${r1.geo} · 기본 ${k.val}: ${r2.geo})`).toBe(false);
+        return;
+      }
       const r = await pokeV(page, k);
       expect(r.changed, `★${doc.nn} 값 바꿈 → 블럭 반영 ${JSON.stringify(k)}`).toBe(true);
     });
@@ -281,6 +355,41 @@ test.describe('Component 탭 import — 깃발 끔 = 바탕', () => {
     const diff = SAMPLE.filter((d) => got[d.nn] !== base[d.nn]).map((d) => { const a = got[d.nn], b = base[d.nn] || ''; let k = 0; while (k < a.length && a[k] === b[k]) k++; return `${d.nn} @${k} «${a.slice(Math.max(0, k - 60), k + 80)}» ↔ «${b.slice(Math.max(0, k - 60), k + 80)}»`; });
     expect(diff, '★깃발 끔 패널(거른 뒤) = 바탕').toEqual([]);
   });
+});
+
+/* ⓔ양 — 옛 고정본(ee5e39dd1 · ae333118 · 28 = Page 패널)으로 대조하면 28 빨 · 지금 고정본 28 = 지금 끔 28 */
+test('ⓔ양 옛 고정본 ae333118 으로 돌리면 28 빨', async ({ page }) => {
+  const old = require('child_process').execFileSync('git', ['show', `${FIX_OLD[0]}:tests/dom/fixtures/cti-off-base-6ecb8848a.json`], { cwd: path.join(__dirname, '..', '..'), maxBuffer: 1 << 26 }).toString('utf8');
+  expect(crypto.createHash('md5').update(old).digest('hex'), '[전제] 옛 고정본 md5').toBe(FIX_OLD[1]);
+  await boot(page, false);
+  const o = await openBlock(page, '28');
+  expect(o.err, '[상태] 28').toBeUndefined();
+  const got = await offSnap(page);
+  expect(got, '[전제] 지금 고정본 28 = 끔 28').toBe(JSON.parse(fs.readFileSync(FIX, 'utf8'))['28']);
+  expect(got === JSON.parse(old)['28'], '★옛 고정본 28 과 같으면 ⓔ 가 28 바뀜을 못 잡음').toBe(false);
+});
+
+/* ⓐ별 — 별칭 블럭 문서 줄 = 본 문서 줄(다르면 별칭 판 무효 → 빨) · 양성대조: 줄 하나 rid 바꾼 사본은 다름 */
+for (const [a, b] of Object.entries(ALIAS)) {
+  test(`ⓐ별 ${a} 문서 줄 = ${b} 문서 줄(별칭 판 전제) · 한 줄 바꾸면 다름`, () => {
+    const ia = `section-component-${a}@main`, ib = `section-component-${b}@main`;
+    expect(rowSig(ia), `★${a}·${b} 줄 같음`).toBe(rowSig(ib));
+    expect(DOCS.find((d) => d.nn === a).pid, `★${a} 는 ${b} 문서 id 로 잼`).toBe(ib);
+    const keep = SECTIONS[ia];
+    try { SECTIONS[ia] = { ...keep, rows: keep.rows.map((r, i) => (i === 1 ? { ...r, rid: r.rid + '-cti' } : r)) }; expect(rowSig(ia) === rowSig(ib), '양성대조 — 한 줄 바꾼 사본 = 다름').toBe(false); } finally { SECTIONS[ia] = keep; }
+  });
+}
+
+/* ⓥ양 21 — 가짜 목록 분류가 하나뿐이면 고름이 안 바뀜 = 목록 그대로(빨) · 두 분류 판이 헛초 아님 */
+test('ⓥ양 21 분류 하나뿐인 가짜 = 고름 바뀜 0(목록 그대로)', async ({ page }) => {
+  const doc = DOCS.find((d) => d.nn === '21');
+  await boot(page, true);
+  await fakeList(page, PRESET_CATS.slice(0, 1));
+  const o = await openBlock(page, '21');
+  expect(o.err, '[상태] 21').toBeUndefined();
+  const k = await pickV(page, doc);
+  expect([k.id, k.n], '[전제] 고를 칸 = 분류 하나').toEqual(['icn-preset-cat', 1]);
+  expect((await pokeV(page, k)).changed, '★분류 하나뿐 = 목록 안 바뀜').toBe(false);
 });
 
 /* 양성대조 — ⓘ 판이 빨이 되는지(01 = A0 증명 블럭 · 이은 블럭 하나 있어야 뜻 있음) */
@@ -340,4 +449,79 @@ test.describe('Component 탭 import — 양성대조', () => {
     await reopen(page);
     expect((await pickV(page, doc)).err, '되돌림 뒤 칸 있음').toBeUndefined();
   });
+});
+
+/* ⓛ덩 — catfix 묶음 2 에서 문서 줄 걷은 10 칸(지디 판 261226 · 근거 ~/.gd-work/ds-msg/CT-CATFIX2-REACH-D-261226.md ①)
+ * 걷은 까닭 = 칸이 다른 문서 줄 rid 의 덩이 안에 이미 있음 → 켬 패널에서 그 칸이 «그 줄 · 그 덩이 안 · Component 탭 절 안 · 보이는 덩이» 인지 줄마다 잼 */
+const REACH = {
+  '42': { rid: 'sld-cw', box: '.sld-cell-row', q: ['.sld-ch'] },
+  '47': { rid: 'bn2-line-head', box: '[data-line-row]', q: ['[data-line-kind]', '[data-line-gap]', '[id^="bn2-line-"][id$="-col-hex"]'] },
+  '44': { rid: 'prop-cell-card', box: '#lrl-cells-container', q: ['.lrl-cell-gap-num', '.lrl-cell-height-num', '.lrl-cell-fill', '[id^="lrl-cell-leaf-"]'] },
+  '30': { rid: 'tbl-col-bg', box: '#tbl-col-colors-section', q: ['[id^="tbl-col-fg-"]'], pick: ['#tbl-style-select', 'colored'] },   /* 열 색 절 = colored 표만(prop-table.js:533) → 사용자 길 = Style 고름 «Fill by column» */
+};
+/* 블럭 넣고 엶 · pick 있으면 사용자 길로 고른 뒤 다시 엶 */
+async function openReach(page, nn, S, R) {
+  const o = await openBlock(page, nn, S);
+  if (o.err || !R.pick) return o;
+  /* 고름 칸이 접힌/다른 탭 절에 있어도 같은 change 길(앱 손잡이 그대로) */
+  const ok = await page.evaluate(([q, v]) => { const e = document.querySelector('#panel-right ' + q); if (!e || ![...e.options].some((x) => x.value === v)) return false; e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); return true; }, R.pick);
+  if (!ok) return { err: `고름 ${R.pick.join('=')} 없음` };
+  await reopen(page);
+  return o;
+}
+/* plant = 양성대조: 첫 칸이 든 줄(.lrow[data-rid]) 통째를 Design 탭 절로 옮김 → 덩이·줄 단언은 그대로 · Component 절 단언만 빨이어야 */
+const reachCheck = (page, R, plant) => page.evaluate(({ R, plant }) => {
+  document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="component"]')?.click();
+  const comp = (c) => c.dataset.secTab !== 'design' && (['content', 'kind', 'special'].includes(c.dataset.sec) || /^(content|kind|special:)/.test(c.dataset.secState || ''));
+  /* 줄 = 표준 줄(.lrow) 또는 모듈 줄([data-mod][data-rid] · mod-item-group · js/dstd/asm.js:636) */
+  const rowQ = `.lrow[data-rid="${CSS.escape(R.rid)}"], [data-mod][data-rid="${CSS.escape(R.rid)}"]`;
+  if (plant) {
+    const row = document.querySelector('#panel-right ' + R.q[0])?.closest(rowQ);
+    const d = [...document.querySelectorAll('#panel-right .prop-section[data-sec]')].find((c) => !comp(c));
+    if (!row || !d) return { err: `심을 자리 없음(줄 ${!!row} · Design 절 ${!!d})` };
+    d.appendChild(row);
+  }
+  return R.q.map((q) => {
+    const all = [...document.querySelectorAll('#panel-right ' + q)], fail = [];
+    all.forEach((e, i) => {
+      const c = e.closest('.prop-section[data-sec]'), box = e.closest(R.box), row = e.closest(rowQ);
+      if (!c || !comp(c)) fail.push(`#${i} Component 절 밖(${c ? c.dataset.secState || c.dataset.sec : '절 없음'})`);
+      if (!row) fail.push(`#${i} 줄 ${R.rid} 밖`);
+      if (!box) fail.push(`#${i} 덩이 ${R.box} 밖`);
+      else if (row && !row.contains(box)) fail.push(`#${i} 덩이 ${R.box} 가 줄 ${R.rid} 밖`);
+      if (box && !box.getClientRects().length) fail.push(`#${i} 덩이 안 보임(display:none)`);
+    });
+    return { q, n: all.length, fail };
+  });
+}, { R, plant });
+test.describe('Component 탭 import — ⓛ덩 걷은 줄 칸 = 다른 줄 덩이 안(켬 Component 절)', () => {
+  for (const [nn, R] of Object.entries(REACH)) {
+    test(`ⓛ덩 ${nn} ${R.q.join(' · ')} → 줄 ${R.rid} · ${R.box} 안 · Component 절 · 보임`, async ({ page }) => {
+      test.setTimeout(30000 + 15000 * statesOf(nn).length);
+      await boot(page, true);
+      const got = {};
+      for (const S of statesOf(nn)) {
+        if (R.q.every((q) => got[q])) break;
+        const o = await openReach(page, nn, S, R);
+        expect(o.err, `[상태] ${nn} «${S || '기본'}» 패널 엶`).toBeUndefined();
+        for (const r of await reachCheck(page, R, false)) if (!got[r.q] && r.n) got[r.q] = { ...r, S };
+      }
+      const bad = R.q.flatMap((q) => (got[q] ? got[q].fail.map((f) => `${q}@${got[q].S || '기본'} ${f}`) : [`${q} 칸 0(상태 ${statesOf(nn).map((x) => x || '기본').join('·')})`]));
+      expect(bad, `★${nn} 걷은 줄 칸 = 줄 ${R.rid} 덩이 안 · 켬 Component 절 · 보임`).toEqual([]);
+    });
+    test(`ⓛ덩양 ${nn} — 줄 ${R.rid}(칸 든 덩이)을 Design 절로 옮겨 심으면 빨`, async ({ page }) => {
+      test.setTimeout(30000 + 15000 * statesOf(nn).length);
+      await boot(page, true);
+      let found = false;
+      for (const S of statesOf(nn)) {
+        const o = await openReach(page, nn, S, R);
+        expect(o.err, `[상태] ${nn} «${S || '기본'}» 패널 엶`).toBeUndefined();
+        if ((await reachCheck(page, R, false))[0].n) { found = true; break; }
+      }
+      expect(found, `[전제] ${nn} ${R.q[0]} 칸 있음`).toBe(true);
+      const r = await reachCheck(page, R, true);
+      expect(r.err, '심음').toBeUndefined();
+      expect(r[0].fail.some((f) => /Component 절 밖/.test(f)), `★${nn} 심은 판 = Component 절 단언 빨 ${JSON.stringify(r[0])}`).toBe(true);
+    });
+  }
 });
