@@ -12,13 +12,19 @@ const NO_ROT = '이 블럭은 회전이 없어요';
 const NO_GAP = '이 블럭은 안에 든 것이 없어 간격이 없어요';
 const ONE_GAP = '이 블럭은 간격이 하나예요';
 const GAP_DIM = { 'gap:0-0': NO_GAP, 'gap:0-1': NO_GAP };
-const TPL = { 'template-name': 'blk-tpl-name', folder: 'blk-tpl-folder', 'folder-new': 'blk-tpl-folder-new-wrap', 'tags-comma': 'blk-tpl-tags', save: 'blk-tpl-save' };
+/* U403 A5 — 칸 열쇠(:0-0) = 칸만 옮김 · 줄 통째 열쇠면 topOf 가 #blk-tpl-form 째 template-name 줄로 끌어가 나머지 넷이 빈 줄(text.js TPL 과 같은 꼴) */
+const TPL = { 'template-name:0-0': 'blk-tpl-name', 'folder:0-0': 'blk-tpl-folder', 'folder-new:0-0': 'blk-tpl-folder-new-wrap', 'tags-comma:0-0': 'blk-tpl-tags', 'save:0-0': 'blk-tpl-save' };
 const SKIP = { skip: ['*'] };
 const V_ONLY = '꼬리가 V 모양일 때 써요';
 const WAVE_ONLY = '꼬리가 물결 모양일 때 써요';
 const CENTER_ON = '가운데를 켜면 써요';
 const CENTER_IMG = '가운데가 이미지일 때 써요';
-const XY = { 'position:0-0': '{p}-x-number', 'position:0-1': '{p}-y-number' };
+/* U403 A5 — 정렬 줄 = 공용 flowAlign 줄(id 없음 · [data-float-align-row]) 노드째 · 그 줄이 안 그려진 판(떠 있음 등) = 흐림+까닭 */
+const XY = { 'alignment:0-0': '[data-sec="position"] [data-float-align-row]', 'position:0-0': '{p}-x-number', 'position:0-1': '{p}-y-number' };
+const POS_X = { dimIfMissing: { 'alignment:0-0': '이 블럭은 지금 흐름 정렬이 없어요 — X/Y 로 옮겨요' } };
+/* U403 A5 — 표준 Fill 의 글자색·바탕색 줄 = 글 없는 블럭은 흐림+까닭(판정 10 (가) «숨기지 말고 흐림») */
+const NO_TXT_COL = '이 블럭은 글자색·바탕색이 없어요 — 칠은 Color 줄에서 바꿔요';
+const TXT_COL_DIM = { 'color-text:0-0': NO_TXT_COL, 'color-text:end': NO_TXT_COL, 'color-bg:0-0': NO_TXT_COL, 'color-bg:end': NO_TXT_COL };
 const ROT = { ...XY, 'rotation:0-0': '{p}-rot-num', 'rotation:0-1': '{p}-rot-90', 'rotation:0-2': '{p}-flip-h', 'rotation:0-3': '{p}-flip-v' };
 const ROT_DIM = { 'rotation:0-0': NO_ROT, 'rotation:0-1': NO_ROT, 'rotation:0-2': NO_ROT, 'rotation:0-3': NO_ROT };
 const WH = { 'dimensions:0-0': '{p}-w-num', 'dimensions:0-1': '{p}-h-num', 'dimensions:end': '{p}-ratio' };
@@ -29,13 +35,13 @@ const APP = { corners: '[data-sec="appearance"] .ui-appearance' };
 const shapeSec = (fill, gap) => ({
   position: ROT, layout: gap ? { ...WH, 'gap:0-0': gap } : WH, appearance: APP,
   stroke: { 'stroke-sides': 'shape-stroke-body' },
-  effects: { effects: '{p}-fx-list' }, template: TPL,
-  ...(fill ? { fill: { color: 'shape-fill-row' } } : {}),
+  effects: { effects: ['{p}-fx-add', '{p}-fx-list'] }, template: TPL,   /* U403 A5 — 효과 줄 = 모듈 첫 줄(+ Add effect…) + 카드 목록 · 목록만 걸면 효과 0 개 판에 빈 줄 */
+  ...(fill ? { fill: { 'color:0-0': 'shape-color-hex' } } : {}),   /* U403 A5 — 칸 열쇠 = 색 칸만(비율 3 / 7|4fr 지킴) · 줄 통째 shape-fill-row 는 덩이째라 비율 잃음 */
 });
 const shapeExc = (fill, gap) => ({
   layout: gap ? { dim: { ...NOPAD, 'gap:0-1': ONE_GAP }, dimIfMissing: { 'gap:0-0': NO_GAP } } : { dim: { ...NOPAD, ...GAP_DIM } },
-  ...(fill ? { fill: { dim: { 'cvar:0-0': '도형 칠은 색 변수 묶기가 아직 없어요' } } } : { fill: SKIP }),
-  typography: SKIP,
+  ...(fill ? { fill: { dim: { 'cvar:0-0': '도형 칠은 색 변수 묶기가 아직 없어요', ...TXT_COL_DIM } } } : { fill: SKIP }),
+  typography: SKIP, position: POS_X,
 });
 /* Component 절(카탈로그 section-component-NN@main · 머리 줄 state = 앱 data-sec-state) — 다리 = 앱 id(노드째) · 덮개 = 문서 줄 rid */
 const OFFSET = { 'special:Offset Path': { 'shape-offset-d:0-0': 'shape-offset-d', 'shape-offset-join:0-0': 'shape-offset-join', 'shape-offset-apply:0-0': 'shape-offset-apply' } };
@@ -63,7 +69,7 @@ export default {
       sec: { kind: { 'dvd-dir-group:0-0': 'dvd-dir-group' },
         'special:Line': { 'dvd-color:0-0': 'dvd-hex', 'dvd-style:0-0': 'dvd-style', 'dvd-weight-number:0-0': 'dvd-weight-slider', 'dvd-weight-number:0-1': 'dvd-weight-number', 'dvd-wpct-slider': 'dvd-wpct-row', 'dvd-align-group': 'dvd-align-row' },
         position: XY, layout: { 'dimensions:0-0': 'dvd-width-number', 'dimensions:0-1': 'dvd-length-number', 'indiv-pad': 'dvd-padx-number' }, appearance: APP, template: TPL },
-      exc: { position: { dim: ROT_DIM }, layout: { dim: { 'exclude-padding:0-0': NO, 'clip-content:0-0': NO, ...GAP_DIM } }, fill: SKIP, stroke: SKIP, effects: SKIP, typography: SKIP } },
+      exc: { position: { dim: ROT_DIM, ...POS_X }, layout: { dim: { 'exclude-padding:0-0': NO, 'clip-content:0-0': NO, ...GAP_DIM } }, fill: SKIP, stroke: SKIP, effects: SKIP, typography: SKIP } },
     { sel: '.gap-block', p: 'gap', compDoc: 'section-component-34@main',
       sec: { 'special:Gap': { 'gap-number:0-0': 'gap-number' }, layout: { 'dimensions:0-0': 'gap-w-number', 'dimensions:end': 'gap-ratio' }, appearance: APP, template: TPL },
       exc: { position: SKIP, typography: SKIP, fill: SKIP, stroke: SKIP, selection: SKIP, effects: SKIP, layoutguide: SKIP, gif: SKIP,
@@ -71,16 +77,16 @@ export default {
     { sel: '.laurel-block', p: 'lrl', compDoc: 'section-component-44@main',
       sec: { content: { 'prop-cell-card': 'lrl-cells-container' },
         position: XY, layout: { 'exclude-padding:0-0': 'lrl-fullbleed-toggle', 'gap:0-0': 'lrl-grid-col-gap-num', 'gap:0-1': 'lrl-grid-row-gap-num' }, fill: { color: 'lrl-all-color-row' }, appearance: APP, template: TPL },
-      exc: { position: { dim: ROT_DIM }, stroke: SKIP, effects: SKIP, typography: SKIP,
+      exc: { position: { dim: ROT_DIM, ...POS_X }, stroke: SKIP, effects: SKIP, typography: SKIP,
         content: { skip: ['lrl-cell-gap-num', 'lrl-cell-height-num', 'lrl-cell-fill', 'lrl-cell-leaf'] },   /* 칸 카드 안 칸(칸마다) = 목록 덩이 통째에 든 채 · 문서 줄 넷 = 항목 줄 몫(catfix) */
         layout: { dim: { 'dimensions:0-0': NO, 'dimensions:0-1': NO, 'dimensions:end': NO, 'indiv-pad:0-0': NO, 'clip-content:0-0': NO }, dimIfMissing: { 'gap:0-0': '열이 하나라 칸 사이 간격이 없어요', 'gap:0-1': '줄이 하나라 칸 사이 간격이 없어요' } },
-        fill: { dim: { 'cvar:0-0': NO } } } },
+        fill: { dim: { 'cvar:0-0': NO, ...TXT_COL_DIM } } } },
     { sel: '.bridge-block', p: 'brg', compDoc: 'section-component-45@main',
       sec: { 'special:Tail': { 'brg-shape:0-0': 'brg-shape', 'brg-w-number:0-0': 'brg-w-number', 'brg-d-number:0-0': 'brg-d-number', 'brg-a-number:0-0': 'brg-a-number',
         'brg-wa-number:0-0': 'brg-wa-number', 'brg-wn-number:0-0': 'brg-wn-number', 'brg-wp:0-0': 'brg-wp' },   /* 물결 셋 = 판 ⓒ(8910 표에 없음 · 잃지 않게) */
-        position: XY, appearance: APP, template: TPL },
+        position: XY, fill: { 'color:0-0': 'brg-hex' }, appearance: APP, template: TPL },   /* U403 A5 — 칠 색 칸(colorFieldHTML idPrefix brg) */
       exc: { 'special:Tail': { dimIfMissing: { 'brg-w-number:0-0': V_ONLY, 'brg-d-number:0-0': V_ONLY, 'brg-a-number:0-0': V_ONLY, 'brg-wa-number:0-0': WAVE_ONLY, 'brg-wn-number:0-0': WAVE_ONLY, 'brg-wp:0-0': WAVE_ONLY } },
-        position: { dim: ROT_DIM }, layout: SKIP, stroke: SKIP, effects: SKIP, typography: SKIP, fill: { dim: { 'cvar:0-0': NO } } } },
+        position: { dim: ROT_DIM, ...POS_X }, layout: SKIP, stroke: SKIP, effects: SKIP, typography: SKIP, fill: { dim: { 'cvar:0-0': NO, ...TXT_COL_DIM } } } },
     { sel: '.radial-block', p: 'rdl', compDoc: 'section-component-46@main',
       sec: {
         kind: { 'rdl-shape:0-0': 'rdl-shape', 'rdl-count-minus:0-0': ['rdl-count-minus', 'rdl-count-val', 'rdl-count-plus'], 'rdl-marker:0-0': 'rdl-marker', 'rdl-cellshape:0-0': 'rdl-cellshape', 'rdl-reset-all:0-0': 'rdl-reset-all' },
@@ -91,13 +97,14 @@ export default {
         'special:Label': { 'rdl-label-outside:0-0': '.prop-type-group:has(> #rdl-label-outside)', 'rdl-labelgap-number:0-0': 'rdl-labelgap-number', 'rdl-labelwidth-number:0-0': 'rdl-labelwidth-number' },
         position: XY, layout: { 'indiv-pad': 'rdl-padx-number', 'exclude-padding:0-0': 'rdl-fullbleed-toggle', 'clip-content:0-0': 'rdl-clip-toggle' },
         typography: { 'weight-size:0-0': 'rdl-typo-font-weight', 'weight-size:0-1': 'rdl-typo-size-number' },
+        fill: { 'color:0-0': 'rdl-bg-hex' },   /* U403 A5 — 칠 색 칸(colorFieldHTML idPrefix rdl-bg) */
         stroke: { 'stroke-sides': 'rdl-stroke-body' }, appearance: APP, template: TPL },
-      exc: { position: { dim: ROT_DIM }, effects: SKIP,
+      exc: { position: { dim: ROT_DIM, ...POS_X }, effects: SKIP,
         content: { body: '#rdl-item-section', keepOld: ['rdl-item-samples'] },   /* 몸 = 앱 감싸개 #rdl-item-section(apply 13cc9fa8f) — topOf 가 감싸개에서 멈춰 항목 견본 keepOld = 라벨 줄 + 견본 줄만 */
         'special:Center': { keepOld: ['rdl-center-samples'], dimIfMissing: { 'rdl-center-number:0-0': CENTER_ON, 'rdl-centerdx-number:0-0': CENTER_ON, 'rdl-centerclip-circle:0-0': CENTER_IMG } },
         'special:Label': { dimIfMissing: { 'rdl-labelgap-number:0-0': '라벨이 바깥·아래일 때 써요', 'rdl-labelwidth-number:0-0': '라벨이 바깥일 때 써요' } },
         layout: { dim: { 'dimensions:0-0': NO, 'dimensions:0-1': NO, 'dimensions:end': NO } },
         typography: { keepOld: ['weight-size'], notes: ['판정 대기 · 지디 261223 ⓑ · 부위 라벨(지디 판정 A4 261128 · rpqa g4#8) 유지 — 크기 줄(weight-size)만 옛 몸 그대로'], dim: { 'font:0-0': NO, 'text-style:0-0': NO, 'line-height:0-0': NO, 'line-height:0-1': NO, 'text-alignment:0-0': NO } },
-        fill: { dim: { 'cvar:0-0': NO } } } },
+        fill: { dim: { 'cvar:0-0': NO, ...TXT_COL_DIM } } } },
   ],
 };
