@@ -446,16 +446,28 @@ test('ⓘ양D 47 이름표 열쇠 옛 선택자 심으면 «칸은 있는데 절
 
 /* ⓢ 섹션 탭(지디 261226 · 사용자 눈 기준) — ① 숨은 블럭 있음(hid) → 섹션 패널 Component 탭 켜짐 + 눌러 #sec-pin-hidden-row 보임 · ② 숨은 블럭 0(기본) → Component 빈 절 0
  * 빈 절 = Component 절(Design 아닌 content·kind·special) 몸 안에 보일 칸(input·select·textarea·button·라벨·값 글)이 하나도 없음(절 몸까지 조상 display:none 이면 안 보임으로 셈)
+ * ② 자(지디 261226 GO · 사용자 눈): 탭 켜짐 → 눌러 연 뒤 «보이는»(getClientRects>0) Component 절 중 빈 절 0 / 탭 꺼짐 → disabled 단언 + 눌러도(force) Component 로 안 바뀜 + 보이는 Component 절 0
  * 양성대조 ⓢ양: 고침 전 바탕 2ca6ac7e9 의 js/props/_panel-frame.js · js/dstd/apply.js 를 git show 로 심고 다시 띄우면 ① 빨(탭 disabled) */
 const tabOf = (page) => page.evaluate(() => { const t = document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="component"]'); return { has: !!t, dis: !!t && (t.disabled || t.getAttribute('aria-disabled') === 'true'), vis: !!t && t.getClientRects().length > 0 }; });
 const rowSeen = (page) => page.evaluate(async () => { await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res))); const r = document.getElementById('sec-pin-hidden-row'); return !!r && r.getClientRects().length > 0; });
-const emptyComp = (page) => page.evaluate(() => {
+const emptyComp = (page) => page.evaluate(async () => {
+  await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
   const comp = (c) => c.dataset.secTab !== 'design' && (['content', 'kind', 'special'].includes(c.dataset.sec) || /^(content|kind|special:)/.test(c.dataset.secState || ''));
-  return [...document.querySelectorAll('#panel-right .prop-section[data-sec]')].filter(comp).filter((s) => {
+  const vis = [...document.querySelectorAll('#panel-right .prop-section[data-sec]')].filter(comp).filter((s) => s.getClientRects().length > 0);
+  return { vis: vis.map((s) => s.dataset.secState || s.dataset.sec), empty: vis.filter((s) => {
     const body = s.querySelector(':scope > .prop-sec-body') || s;
     return ![...body.querySelectorAll('input, select, textarea, button, .prop-field-label, .prop-label, .prop-value-text')].some((e) => { for (let x = e; x && x !== body; x = x.parentElement) if (getComputedStyle(x).display === 'none' || x.hidden) return false; return true; });
-  }).map((s) => s.dataset.secState || s.dataset.sec);
+  }).map((s) => s.dataset.secState || s.dataset.sec) };
 });
+const TAB_C = '#panel-right .prop-panel-tabs [data-rp-tab="component"]';
+async function judge2(page) {
+  const t = await tabOf(page);
+  if (!t.has) return { t, err: 'Component 탭 없음' };
+  if (!t.dis) { await page.click(TAB_C); return { t, way: 'on', ...(await emptyComp(page)) }; }
+  await page.click(TAB_C, { force: true });
+  const on = await page.evaluate((q) => { const b = document.querySelector(q); return b.classList.contains('active') || b.getAttribute('aria-selected') === 'true'; }, TAB_C);
+  return { t, way: 'off', on, ...(await emptyComp(page)) };
+}
 async function secTab(page, nn) {
   const o = await openBlock(page, nn, 'hid');
   expect(o.err, `[상태] ${nn} hid`).toBeUndefined();
@@ -473,9 +485,22 @@ for (const nn of ['70', '71', '74']) {
     await boot(page, true);
     const o = await openBlock(page, nn, '');
     expect(o.err, `[상태] ${nn} 기본`).toBeUndefined();
-    expect(await emptyComp(page), `★${nn} 기본 — Component 빈 절(특히 special:Layout)`).toEqual([]);
+    const r = await judge2(page);
+    expect(r.err, `★${nn} 기본 ${JSON.stringify(r)}`).toBeUndefined();
+    if (r.way === 'on') expect(r.empty, `★${nn} 기본 · 탭 켜짐 — 보이는 Component 빈 절 ${JSON.stringify(r)}`).toEqual([]);
+    else expect([r.t.dis, r.on, r.vis], `★${nn} 기본 · 탭 꺼짐 — disabled · 눌러도 안 바뀜 · 보이는 Component 절 0 ${JSON.stringify(r)}`).toEqual([true, false, []]);
   });
 }
+test('ⓢ양② 70 숨은 0 — special:Layout 절 display:none 걷고 탭 켜면 보이는 빈 절 1(ⓢ② 빨 꼴)', async ({ page }) => {
+  await boot(page, true);
+  const o = await openBlock(page, '70', '');
+  expect(o.err, '[상태] 70 기본').toBeUndefined();
+  const n = await page.evaluate((q) => { const s = [...document.querySelectorAll('#panel-right .prop-section[data-sec-state="special:Layout"]')]; s.forEach((x) => x.style.removeProperty('display')); const b = document.querySelector(q); if (b) { b.disabled = false; b.removeAttribute('aria-disabled'); } return s.length; }, TAB_C);
+  expect(n, '[심음] special:Layout 절 ≥1').toBeGreaterThan(0);
+  const r = await judge2(page);
+  console.log(`[ⓢ양②] ${JSON.stringify(r)}`);
+  expect([r.way, r.empty.length], `[양성대조] 탭 켜짐 길 · 보이는 빈 절 1 ${JSON.stringify(r)}`).toEqual(['on', 1]);
+});
 test('ⓢ양 고침 전 2ca6ac7e9 의 _panel-frame.js·apply.js 심으면 ⓢ① 70 빨(탭 disabled)', async ({ page }) => {
   const OLD = '2ca6ac7e9', git = (f) => require('child_process').execFileSync('git', ['show', `${OLD}:${f}`], { cwd: path.join(__dirname, '..', '..'), maxBuffer: 1 << 26 }).toString('utf8');
   const old = { '/js/props/_panel-frame.js': git('js/props/_panel-frame.js'), '/js/dstd/apply.js': git('js/dstd/apply.js') };
