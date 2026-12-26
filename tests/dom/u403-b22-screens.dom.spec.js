@@ -35,7 +35,11 @@ test('ⓔ6 29 크기 줄 — 0-0 Width · 0-1 Fixed/Fill', async ({ page }) => {
   const r = await page.evaluate(() => { const row = document.querySelector('#panel-right .prop-std [data-rid="dimensions"]'); if (!row) return { row: false }; const sl = [...row.querySelectorAll('.slot')].map((s) => ({ k: s.dataset.k, ids: [...s.querySelectorAll('[id]')].map((e) => e.id).slice(0, 4), txt: s.textContent.trim().replace(/\s+/g, ' ').slice(0, 40), icon: !!s.querySelector('svg, .prop-icon, .ui-icon') })); row.setAttribute('data-u3-pick', 'dim'); return { row: true, sl, mode01: !!row.querySelector('.slot[data-k$="0-1"] #grd-width-mode') }; });
   console.log(`[b22 29] ${JSON.stringify(r)}`);
   if (r.row) await page.locator('#panel-right [data-u3-pick="dim"]').screenshot({ path: shotPath('b22-29-dim.png') });
-  expect.soft(r.row && r.mode01, '★29 #grd-width-mode ∈ dimensions 0-1 칸').toBe(true);
+  /* 지디 261227 (나): 344(현빈 11612) inline sizing = Width 칸 끝 → #grd-width-mode ∈ 0-0 · 같은 id 한 벌 · 0-1 빈 표준 칸 0(문서에서 뺌) */
+  const m = await page.evaluate(() => { const row = document.querySelector('#panel-right .prop-std [data-rid="dimensions"]'); const e = document.querySelectorAll('#panel-right #grd-width-mode'); const s01 = row && row.querySelector('.slot[data-k$=":0-1"]'); return { n: e.length, k: e[0]?.closest('.slot[data-k]')?.dataset.k || null, s01: s01 ? { empty: 'stdEmpty' in s01.dataset, w: Math.round(s01.getBoundingClientRect().width) } : null }; });
+  console.log(`[b26 29] ${JSON.stringify(m)}`);
+  expect.soft(m.n === 1 && /:0-0$/.test(m.k || ''), `★29 #grd-width-mode ∈ dimensions 0-0 · 한 벌 ${JSON.stringify(m)}`).toBe(true);
+  expect.soft(!(m.s01 && m.s01.empty && m.s01.w > 0), `★29 0-1 빈 표준 칸 안 남김 ${JSON.stringify(m.s01)}`).toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
