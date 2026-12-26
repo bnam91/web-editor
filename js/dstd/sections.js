@@ -8460,6 +8460,7 @@ export default {
       "32",
       "35",
       "36",
+      "37",
       "38",
       "43",
       "44",
@@ -9003,12 +9004,12 @@ export default {
     ],
     "not": [
      "12",
-     "29",
      "35",
      "41",
      "43",
      "50"
-    ]
+    ],
+    "note": "29 not 풂(지디 261227 ⓔ6 · CTGTB4 29 Design size 그대로) — 29·55 = 0-0 Width · 0-1 Fixed/Fill(prop-grid.js:3405 grd-width-mode · 높이 = Hug)"
    },
    {
     "mol": "mol-gpick",
