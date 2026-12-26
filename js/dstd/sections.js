@@ -8267,16 +8267,16 @@ export default {
     ]
    },
    {
-    "mol": "mol-fxrow",
+    "mol": "mol-hint",
     "label": "none",
     "val": {
-     "0-0": "fx",
-     "0-1": "@lbl-decoration"
+     "0-0": "@lbl-decoration"
     },
     "rid": "mdl-fx-deco",
     "only": [
      "38"
-    ]
+    ],
+    "note": "열개 칸(0-0) 걷음 = 꼬리·테이프가 제 줄로 옮긴 뒤 빈 칸(지디 261227 frame 판 3) · 라벨만"
    },
    {
     "mol": "mol-seg1",
@@ -8862,6 +8862,19 @@ export default {
       "72"
      ]
     }
+   },
+   {
+    "mol": "mol-lalign",
+    "label": "top",
+    "lab": "@lbl-alignment",
+    "end": "end-slot-align-text",
+    "rid": "alignment",
+    "only": [
+     "70",
+     "71",
+     "74"
+    ],
+    "note": "섹션 자식 정렬(sec-align-group · prop-section.js:749-754 · 끝 칸 Also align text _helpers.js:443) · 산 칸 · 지디 261227 frame 판 2)"
    },
    {
     "mol": "mol-wh",
