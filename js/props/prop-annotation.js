@@ -381,10 +381,10 @@ export function showAnnotationProperties(block) {
       sec('content', `
       <div class="prop-row">
         <div class="prop-align-group" id="annot-label-mode-group">
-          <button class="prop-align-btn ${st.labelMode === 'text' ? 'active' : ''}" data-mode="text" title="텍스트 — 캔버스에서 라벨을 더블클릭해 글을 고칩니다 · Enter 줄바꿈 · ⌘Enter/Esc 마침">
+          <button id="annot-label-mode-text" class="prop-align-btn ${st.labelMode === 'text' ? 'active' : ''}" data-mode="text" title="텍스트 — 캔버스에서 라벨을 더블클릭해 글을 고칩니다 · Enter 줄바꿈 · ⌘Enter/Esc 마침">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><text x="8" y="12" text-anchor="middle" font-size="12" font-weight="700" font-family="system-ui">Aa</text></svg>
           </button>
-          <button class="prop-align-btn ${st.labelMode === 'image' ? 'active' : ''}" data-mode="image" title="이미지">
+          <button id="annot-label-mode-image" class="prop-align-btn ${st.labelMode === 'image' ? 'active' : ''}" data-mode="image" title="이미지">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="3" width="12" height="10" rx="1"/><circle cx="6" cy="7" r="1.2" fill="currentColor"/><path d="M2 11 L6 8 L9 10 L14 6" stroke-linejoin="round"/></svg>
           </button>
         </div>
@@ -637,8 +637,8 @@ export function showAnnotationProperties(block) {
     window.pushHistory?.('시작점 방향 되돌리기');
   });
 
-  // 라벨 모드 토글
-  propPanel.querySelectorAll('#annot-label-mode-group .prop-align-btn').forEach(btn => {
+  // 라벨 모드 토글 — U403 F7: 단추마다 id(카탈로그 mol-seg2 두 칸 · 다리가 칸째 옮겨도 배선 그대로)
+  propPanel.querySelectorAll('#annot-label-mode-text, #annot-label-mode-image').forEach(btn => {
     btn.addEventListener('click', () => {
       const mode = btn.dataset.mode;
       if (mode === st.labelMode) return;
