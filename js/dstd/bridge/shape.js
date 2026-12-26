@@ -42,6 +42,7 @@ const shapeExc = (fill, gap) => ({
 const OFFSET = { 'special:Offset Path': { 'shape-offset-d:0-0': 'shape-offset-d', 'shape-offset-join:0-0': 'shape-offset-join', 'shape-offset-apply:0-0': 'shape-offset-apply' } };
 const SHAPE_COMP = {
   rectangle: { doc: '22', sec: OFFSET },
+  polygon: { doc: '26', sec: OFFSET },   /* U403-406(지디 261227) — 26 Component 문서 = Offset path 한 절 · 22·25·27 과 같은 꼴(compDoc 기계 셈에서 빠짐 발견) */
   ellipse: { doc: '25', sec: { ...OFFSET, kind: { 'shape-ellipse-count-num:0-0': 'shape-ellipse-count-num' } } },   /* 판 ⓐ — 문서 special:Shape 줄 = 앱 kind 절(다음 카탈로그 묶음 state) */
   star: { doc: '27', sec: { ...OFFSET, kind: { 'shape-star-num:0-0': 'shape-star-num', 'shape-star-count-num:0-0': 'shape-star-count-num', 'shape-star-inner-num:0-0': 'shape-star-inner-num', 'shape-star-round-num:0-0': 'shape-star-round-num' }, content: { 'shape-star-rating-row:0-0': 'shape-star-rating-row' } },
     exc: { content: { keepOld: ['shape-star-rating-row'] } } },
