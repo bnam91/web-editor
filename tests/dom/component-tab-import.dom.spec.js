@@ -60,11 +60,13 @@ const ADD = {
   '50': ['addInnerCardBlock()', 'innercard-block'], '55': ['addDuoBlock()', 'grid-block'], '57': ['addMockupBlock()', 'mockup-block'],
   '67': ['addGradientBlock()', 'gradient-block'], '68': ['addZoomBlock()', 'zoom-block'],
   annotation: ['ANNOT', 'annotation-block'], ng: ['NG', 'frame-block'], ngc: ['NGC', 'frame-block'],
+  /* 70 섹션(라벨 클릭) · 71 섹션(몸 클릭 · 같은 패널) = selectSection(editor.js:4658) · 74 = 유튜브 썸네일 섹션 addYoutubeThumbSection(block-factory.js:1666 · data-thumb="youtube" · 핀 484) */
+  '70': ['SEC', 'section-block'], '71': ['SEC', 'section-block'], '74': ['YT', 'section-block'],
 };
 
 /* 블럭마다 덧 상태(기본 '' 다음 차례로) · ADDX = 그 상태만 넣는 식 바꿈 */
 const GRID_ST = ['kid', 'div', 'img', 'gap', 'nest', 'rows2'];
-const SETUP = { '29': GRID_ST, '55': GRID_ST, '32': ['line', 'pair', 'pie', 'pieSel', 'radial', 'shape'], '43': ['cell', 'imgCell'], '31': ['card'], '46': ['item', 'centerImg'], '42': ['cell'], '09': ['item'], '19': ['collab'] };
+const SETUP = { '29': GRID_ST, '55': GRID_ST, '32': ['line', 'pair', 'pie', 'pieSel', 'radial', 'shape'], '43': ['cell', 'imgCell'], '31': ['card'], '46': ['item', 'centerImg'], '42': ['cell'], '09': ['item'], '19': ['collab'], '70': ['hid'], '71': ['hid'], '74': ['hid'] };
 /* ⓥ 만 먼저 볼 상태 — 09 스타일 고름은 «고른 태그»에만 먹음(prop-label-group.js:222) = 사용자 길: 태그 누르고 고름 */
 const VFIRST = { '09': ['item'] };
 /* 손 단추가 있어야 반영되는 칸(값 = 만들기 매개 · 지디 261226 GO) — 사용자 길: 값 넣고 단추 누름 · actV 로 잼(새 모양 +1 · 꼴이 값을 따름 · 원 블럭 무변) */
@@ -109,6 +111,8 @@ async function openBlock(page, nn, st = '') {
         const r = window.addFrameGrid({ cols: 2, rows: 2 });
         const host = r instanceof Element ? r : document.getElementById(r) || [...document.querySelectorAll('.frame-block[data-layout="grid"]')].find((e) => !before.has(e));
         b = add === 'NG' ? host : host && [...host.children].find((k) => window.isFrameGridCell(k));
+      } else if (add === 'SEC') { b = sec;
+      } else if (add === 'YT') { b = window.addYoutubeThumbSection();
       } else if (add === 'ANNOT') {
         b = window.makeAnnotationBlock({ points: [[20, 20], [160, 90]], text: 'CTI' }); sec.appendChild(b);
       } else (0, eval)(add);
@@ -135,7 +139,9 @@ async function openBlock(page, nn, st = '') {
       else if (st === 'item' && nn === '46') pre = (x) => { x._rdlLastHit = 0; };
       else if (st === 'centerImg') clicks = ['#rdl-center-image'];
       else if (st === 'item' && nn === '09') open1 = (x) => window.showLabelGroupProperties(x, x.querySelector('.label-item'));   /* 캔버스 태그 누름 = block-drag.js:2212 */
-      else if (st === 'collab' && nn === '19') once = ['#asset-collab-toggle'];   /* 콜라보 켬(한 번 · 다시 엶에 또 누르면 꺼짐) */
+      else if (st === 'collab' && nn === '19') once = ['#asset-collab-toggle'];
+      /* 숨은 블럭 줄(#sec-pin-hidden-row) = 핀 켬 + 자르는 선 밑 블럭 있을 때만 보임(section-pin.js:211) — 사용자 길: 글 블럭 셋 넣고 패널 «높이» 칸에 작은 값(setHeight = 그 칸 손 · 하한 minH) */
+      else if (st === 'hid') { window.selectSection(b); for (let i = 0; i < 3; i++) window.addTextBlock('body'); window.sectionPin.setHeight(b, 1); await raf(); }   /* 콜라보 켬(한 번 · 다시 엶에 또 누르면 꺼짐) */
       else if (st === 'cell' && nn === '42') { b = b.querySelector('.frame-block[data-sld-cell="1"]'); if (!b) return { err: '슬라이드 칸 없음' }; }
       else if (st && !viaAdd) return { err: '모르는 상태 ' + st };   /* ADDX 로만 세우는 상태(32 line·pair·pie·radial) = 넣는 식이 곧 상태 */
     } catch (e) { return { err: `상태 ${st} 던짐: ` + String(e.message).slice(0, 160) }; }
@@ -147,6 +153,7 @@ async function openBlock(page, nn, st = '') {
       if (pre) pre(x);
       /* 프레임 = showFrameProperties(openPanelForBlock 은 프레임 절 없는 패널 · 탐침 261225) */
       if (open1) open1(x);
+      else if (x.matches('.section-block')) window.selectSection(x);
       else if (x.matches('.frame-block')) { x.classList.add('selected'); window._activeFrame = x; window.showFrameProperties(x); }
       else if (addr && x.matches('.grid-block')) window.showGridProperties(x, addr);
       else window.openPanelForBlock(x);
