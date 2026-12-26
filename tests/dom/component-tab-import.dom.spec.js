@@ -389,6 +389,7 @@ test.describe('Component 탭 import — 문서 = 절 (기대 빨: B 묶음 들�
 
 /* 빨 글에 붙일 첫 다른 자리 앞뒤(단언 대상 아님 · 보여 주기만) — 앞뒤 글자 수 = DIFF_CTX(fixed-window-census W1: 숫자 창 대신 이름 둔 한 자리) */
 const DIFF_CTX = { before: 60, after: 80 };
+/* 보여 주기 글 자르기 · 단언 아님 */
 const diffAt = (nn, a, b) => { let k = 0; while (k < a.length && a[k] === b[k]) k++; const cut = (x) => x.slice(Math.max(0, k - DIFF_CTX.before), k + DIFF_CTX.after); return `${nn} @${k} «${cut(a)}» ↔ «${cut(b)}»`; };
 /* 깃발 끔 = 바탕 6ecb8848a — 묶음마다 문서 차례 첫 블럭(chart 첫 = 29 · 37 거름 걷음: 37 = Component 문서 · 지디 261226) */
 const SAMPLE = Object.values(DOCS.reduce((m, d) => (m[d.fam] ||= d, m), {}));
