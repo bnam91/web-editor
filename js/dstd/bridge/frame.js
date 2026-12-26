@@ -117,7 +117,7 @@ const FRAME_GRID_SEC = { ...FRAME_SEC, layout: { ...FRAME_SEC.layout, 'grid-pick
 /* 섹션 패널 한 벌(prop-section.js) — 70 · 71 · 74 */
 const SECTION_SEC = {
   /* U403 blk — 정렬 미리 열쇠(대성 section-layout 정렬 줄 덧 · only 70·71·74 · rid 는 section-position alignment 꼴 짐작 · 다르면 안 먹음) = 담는 블럭 정렬 align6(prop-section.js:749-754) 단추 셋 + 끝 «Also align text» 사슬(_helpers.js:445) */
-  layout: { 'dimensions:0-0': 'sec-width-value', 'dimensions:0-1': 'sec-height-value', 'dimensions:end': 'sec-pin-btn', 'indiv-pad': 'sec-padx-number', 'clip-content:0-0': 'sec-clip-content', 'alignment:0-0': 'sec-align-group', 'alignment:end': '.ui-lay-slot[data-slot="align6"]:has(#sec-align-group) [data-align-text-chain]' },
+  layout: { 'dimensions:0-0': 'sec-width-value', 'dimensions:0-1': 'sec-height-value', 'dimensions:end': 'sec-pin-btn', 'indiv-pad': 'sec-padx-number', 'clip-content:0-0': 'sec-clip-content', 'alignment:0-0': 'sec-align-group', 'alignment:end': '.ui-lay-slot[data-slot="align6"] [data-align-text-chain]' },
   fill: { 'color:0-0': 'sec-bg-color', 'color:end': 'sec-fill-eye', 'cvar:0-0': 'sec-bg-chips', 'bg-effects:0-0': ['sec-fx-select', 'sec-fx-seg'] },   /* U403 blk — 눈 = prop-section.js:939 · Effects 고르기 = _fxGroupHTML(prop-section.js:557 · 숨은 단추 묶음 sec-fx-seg 같이 · 고름이 그 단추를 누름 :1245) */
   /* U403 blk — Selection 글 색 = 카탈로그 section-selection sec-txt-* 줄(only 70·71·74) · id = text-selection-colors.js:32 · 그 섹션에 없는 글 종류 = 앱이 칸 안 그림(빈 줄) */
   selection: { 'sec-txt-heading:0-0': 'sec-txt-heading', 'sec-txt-body:0-0': 'sec-txt-body', 'sec-txt-caption:0-0': 'sec-txt-caption', 'sec-txt-label:0-0': 'sec-txt-label' },
@@ -161,7 +161,7 @@ const MODAL_EXC = (grid) => ({
   position: { notes: [OM_ALIGN_END, OMIT('alignment:0-0(정렬 줄 안 그려지는 판만)', '그 판엔 할 일 없음 · 그려지는 판은 다리 산 칸')] },
   typography: { notes: [OM_TYPO_HEAD] },
   /* 글자색 칸을 옮긴 뒤 Typography 의 «Color» 껍데기(막힌 눈·− 째 · _typo-section.js:381 eye 안 줌 = 막힘) = 보관함 */
-  fill: { drop: ['mdl-fill-remove', 'div[data-own="typography"]:has(#mdl-typo-fill-eye)'], notes: [FILL_RM_NOTE, OMIT('color-bg:0-0·end', '모달 배경 = color 줄(mdl-bg-color)'), OMIT('color-text:end', '모달 글자색 눈은 늘 막힘(prop-modal.js:168 eye 안 줌)'), OMIT('part-color:0-0(아이콘 판 아닐 때·그림 아이콘)', '아이콘색 칸 없음 · 아이콘 판은 다리 산 칸'), OMIT('bg-img:end(그림 없을 때만)', '이미지 제거 단추는 그림 있을 때만')] },
+  fill: { drop: ['mdl-fill-remove', '[data-own="typography"]:has(#mdl-typo-fill-eye)'], notes: [FILL_RM_NOTE, OMIT('color-bg:0-0·end', '모달 배경 = color 줄(mdl-bg-color)'), OMIT('color-text:end', '모달 글자색 눈은 늘 막힘(prop-modal.js:168 eye 안 줌)'), OMIT('part-color:0-0(아이콘 판 아닐 때·그림 아이콘)', '아이콘색 칸 없음 · 아이콘 판은 다리 산 칸'), OMIT('bg-img:end(그림 없을 때만)', '이미지 제거 단추는 그림 있을 때만')] },
   stroke: { drop: ['{p}-stroke-sides'], note: SIDES_NOTE },
   /* 꼬리·테이프 묶음이 제 줄로 나가면 남는 Decoration 효과 줄 껍데기(⚙ 여닫이 = 빈 몸 · 라벨 «꼬리»«테이프»만 · prop-modal.js:301-314) = 보관함(card.js:81 꼴 · 잃는 기능 0) */
   effects: { drop: ['[id="mdl-fx-deco"]'], notes: ['mdl-fx-deco = 카탈로그 556f0cc mol-hint(라벨 하나 · ⚙ 여닫이 0-0 칸 걷음) → 다리 열쇠 0 · 앱 여닫이·라벨 껍데기 drop(여닫을 몸 0 · 꼬리·테이프 = 제 줄 · 지디 261227)'], note: FX_NOTE },

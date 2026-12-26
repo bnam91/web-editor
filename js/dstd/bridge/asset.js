@@ -39,7 +39,8 @@ const ASSET_SEC = {
   position: { ...pos('asset', { align: 'asset-align-group' }) },
   size: { 'dimensions:0-0': 'asset-w-number', 'dimensions:0-1': 'asset-h-number' },
   padding: { 'exclude-padding:0-0': 'asset-padx-toggle', 'clip-content:0-0': 'asset-clip-toggle' },
-  fill: { 'color:0-0': 'asset-bg-hex', 'color:end': 'asset-fill-eye' },   /* G1 음성 가름 ⑤ — 문서 [0-0,end] ↔ 앱 [0-0] · 눈 = 채움 숨김 켬/끔(CTGTB4 14~19 asset-fill-eye · _fill-section.js:72) · 글 묶음 {p}-fill-eye 와 같은 꼴 */
+  fill: { 'color:0-0': ['asset-bg-hex', 'asset-fill-add'], 'color:end': 'asset-fill-eye' },   /* 채움 없음 = 몸 ＋(prop-asset.js canAdd · 탑-b app5) · 있으면 hex — 둘 중 산 것 */
+    /* G1 음성 가름 ⑤ — 문서 [0-0,end] ↔ 앱 [0-0] · 눈 = 채움 숨김 켬/끔(CTGTB4 14~19 asset-fill-eye · _fill-section.js:72) · 글 묶음 {p}-fill-eye 와 같은 꼴 */
   stroke: { 'stroke-sides': 'asset-stroke-controls' },
   appearance: { corners: '.ui-appearance' },
   effects: { effects: 'asset-fx-add' },

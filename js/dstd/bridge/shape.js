@@ -71,7 +71,7 @@ export default {
         position: XY, layout: { 'dimensions:0-0': 'dvd-width-number', 'dimensions:0-1': 'dvd-length-number', 'indiv-pad': 'dvd-padx-number' }, appearance: APP, template: TPL },
       exc: { position: NO_ROT_SKIP('33'), layout: { skip: ['exclude-padding', 'clip-content', 'gap'], notes: [OMIT('33', 'Layout 패딩 제외·Clip·간격 줄', '선 블럭은 이 배선 없음(prop-divider.js size·padding 절)')] }, fill: SKIP, stroke: SKIP, effects: SKIP, typography: SKIP } },
     { sel: '.gap-block', p: 'gap', compDoc: 'section-component-34@main',
-      sec: { 'special:Gap': { 'gap-number:0-0': 'gap-number' }, layout: { 'gap-preset-row': '.gap-preset-row' }, appearance: APP, template: TPL },   /* U403 blk — 높이 프리셋 칩(prop-gap.js:26-28 산 단추) = Layout gap-preset-row(only 34) */
+      sec: { 'special:Gap': { 'gap-number:0-0': 'gap-number' }, layout: { 'gap-preset-row:0-0': '.gap-preset-row' }, appearance: APP, template: TPL },   /* U403 blk — 높이 프리셋 칩(prop-gap.js:26-28 산 단추) = Layout gap-preset-row(only 34) */
       exc: { position: SKIP, typography: SKIP, fill: SKIP, stroke: SKIP, selection: SKIP, effects: SKIP, layoutguide: SKIP, gif: SKIP,
         /* dstd 켬 판(prop-gap.js c34) = Design size 줄 W·비율 사슬·padding na 칸이 다 앱 흐림 · 높이 = Component Gap(gap-number) → Layout 줄 다 뺌 + 절째 drop */
         layout: { skip: ['dimensions', 'indiv-pad', 'gap', 'exclude-padding', 'clip-content'], drop: ['.prop-std-rest > .ui-layout:not(.ui-lay-slot)', '.prop-std-rest > .ui-lay-slot[data-slot="pad"]'],

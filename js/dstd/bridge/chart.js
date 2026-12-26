@@ -25,13 +25,13 @@ const GRID_TXT = '글자색은 칸 안 글을 골라 바꿔요';
 const GRID_BG = { 'color-bg:0-0': '블럭 바탕 켬 = 색 칸 · 끔 = 몸 빈 칠 줄 ＋(29·55 · prop-grid.js _grdBlockBgSectionHtml dstd · 37 = 머리 ＋)', 'color-bg:end': '블럭 바탕을 켜면 있어요' };
 const GRID_FX = { 'effects:0-0': '블럭 바탕을 켜면 배경 그림자 · 원 그림 줄을 고르면 원 효과' };
 const GRID_FILL_NOTE = 'U403 A5 · color-bg = 블럭 바탕(grd-bbg-hex · 눈 grd-bbg-fill-eye · − 은 rest) · U403 블럭 판 261227 · color-text:0-0 = 글 줄 고른 Fill 글자색(grd-typo-color-hex · prop-grid.js:4356 _typo.fill · _typo-section.js:381) · cvar = 그 칩(grd-typo-color-chips) · color-text 끝 = 숨기기 없음(_typo-section.js:381 eye 안 넘김 = 막힘)';
-const GRID_PLACE = [{ after: 'dimensions', nodes: ['#{p}-grid-picker'] }, { after: 'gap', nodes: ['#{p}-valign-group'] }];
+const GRID_PLACE = [{ after: 'gap', nodes: ['#{p}-valign-group'] }];   /* 그리드 피커 = 카탈로그 grid-picker only 29·55 줄(a330952 · e3×d91) 로 옮김 */
 /* 모든 칸 Layout·Padding 줄(카탈로그 grd-cellall-* only 29·37·55 · prop-grid.js:2491 _grdPadRowsHtml · 2500·2506) — 변마다(사슬 풂)면 숫자 넷이 0-0 칸에 */
 const CELLALL = { 'grd-cellall-padding:0-0': ['{p}-cellall-padding', '{p}-cellall-pad-t', '{p}-cellall-pad-b', '{p}-cellall-pad-l', '{p}-cellall-pad-r'], 'grd-cellall-padding:end': '{p}-cellall-pad-chain', 'grd-cellall-align:0-0': '{p}-cellall-align', 'grd-cellall-valign:0-0': '{p}-cellall-valign' };
 const STROKE_PRESET = { 'grd-stroke-preset:0-0': '{p}-stroke-preset' };   /* 카탈로그 grd-stroke-preset only 29·37·55 · prop-grid.js:2999 */
 const gridSec = {
   position: { ...POS_ALIGN, 'position:0-0': '{p}-x-number', 'position:0-1': '{p}-y-number' },
-  layout: { 'dimensions:0-0': '{p}-width-number', 'dimensions:end': '{p}-ratio', 'indiv-pad': '{p}-cellpady-number', 'exclude-padding:0-0': '{p}-use-padx', 'gap:0-0': '{p}-col-gap-number', 'gap:0-1': '{p}-row-gap-number', ...CELLALL },
+  layout: { 'grid-picker:0-0': '{p}-grid-picker', 'dimensions:0-0': '{p}-width-number', 'dimensions:end': '{p}-ratio', 'indiv-pad': '{p}-cellpady-number', 'exclude-padding:0-0': '{p}-use-padx', 'gap:0-0': '{p}-col-gap-number', 'gap:0-1': '{p}-row-gap-number', ...CELLALL },
   fill: { 'color:0-0': '{p}-cellall-bg-hex', 'color-text:0-0': '{p}-typo-color-hex', 'cvar:0-0': '{p}-typo-color-chips', 'color-bg:0-0': ['{p}-bbg-hex', '{p}-bbg-fill-add'], 'color-bg:end': '{p}-bbg-fill-eye' },
   stroke: { ...STROKE_PRESET, 'stroke-sides': '{p}-stroke-body' },
   appearance: { corners: ['{p}-opacity', '{p}-cellall-radius'] },
@@ -73,7 +73,7 @@ const gridComp = {
 };
 const gridCompExc = {
   content: {
-    stateWhy: { 'grd-nest-hint': ONLY('중첩 칸 안 줄을'), 'grd-nest-valign-group': ONLY('중첩 칸 안 줄을'), 'grd-line-add-kind:0-0': ONLY('칸을'), 'grd-line-dup-btn': ONLY('줄을'), 'grd-cell-add-icon-btn:0-0': ONLY('빈 칸을'), 'grd-line-summary:0-0': ONLY('줄을'),
+    stateWhy: { 'grd-rowh-toggle:0-0': '행이 둘 이상이면 있어요', 'grd-rowh-toggle:end': '행이 둘 이상이면 있어요', 'grd-nest-hint': ONLY('중첩 칸 안 줄을'), 'grd-nest-valign-group': ONLY('중첩 칸 안 줄을'), 'grd-line-add-kind:0-0': ONLY('칸을'), 'grd-line-dup-btn': ONLY('줄을'), 'grd-cell-add-icon-btn:0-0': ONLY('빈 칸을'), 'grd-line-summary:0-0': ONLY('줄을'),
       'grd-line-kind:0-0': ONLY('줄을'), 'grd-line-gap-h:0-0': ONLY('여백 줄을'), 'grd-line-align:0-0': ONLY('정렬되는 줄을'), 'grd-line-reset:0-0': ONLY('줄을'),
       'grd-divider-h:0-0': ONLY('구분선 줄을'), 'grd-divider-w-slider:0-0': ONLY('구분선 줄을'), 'grd-divider-color:0-0': ONLY('구분선 줄을'), 'grd-badge-color:0-0': ONLY('글 줄을'), 'grd-badge-radius-slider:0-0': '알약 색이 있을 때만 있어요',
       'grd-img-pick-btn:0-0': ONLY('그림 줄을'), 'grd-img-width-pct:0-0': ONLY('그림 줄을'), 'grd-img-height:0-0': ONLY('그림 줄을'), 'grd-img-radius:0-0': ONLY('그림 줄을') },
@@ -102,7 +102,7 @@ const ifgCompExc = {
   content: { ...gridCompExc.content, stateWhy: { ...gridCompExc.content.stateWhy, 'grd-img-cbg-color:0-0': CIRCLE(''), 'grd-img-ctext:0-0': CIRCLE(''), 'grd-circle-kid-add:0-0': CIRCLE(''), 'grd-img-ctcol-color:0-0': CIRCLE('글자 넣은'), 'grd-img-ctsize:0-0': CIRCLE('글자 넣은') },
     notes: ['CTGTB4 37#3~26 · 29 와 같은 칸 = gridComp 열쇠 · 원 줄 5 = 37 몫(js/props/prop-grid.js:1924~1947 · 글 색·크기 = 원 안 글 있을 때만)'] },
 };
-const ifgSec = { ...gridSec, layout: { ...gridSec.layout, 'grid-picker': '{p}-grid-picker', 'gap:0-1': ['{p}-row-gap-number', '{p}-child-gap-number'] } };   /* grid-picker = 카탈로그 only 37 · 줄 통째 = 피커 덩이(머리 열·행·접기 + 피커 · prop-grid.js:4336~4340) */
+const ifgSec = { ...gridSec, layout: { ...gridSec.layout, 'grid-picker:0-0': '{p}-grid-picker', 'gap:0-1': ['{p}-row-gap-number', '{p}-child-gap-number'] } };   /* grid-picker = 카탈로그 only 37 · 줄 통째 = 피커 덩이(머리 열·행·접기 + 피커 · prop-grid.js:4336~4340) */
 const { appearance: _a37, ...ifgExc0 } = gridExc;
 const ifgExc = { ...ifgExc0, layout: { skipWhy: { 'dimensions:0-1': '높이는 내용이 정해요(Hug)', 'clip-content:0-0': NO }, stateWhy: GAP_MISS0, notes: ['판정 3 (가) 반영 중 · 시험 전 · grd-col-gap → gap:0-0 · grd-row-gap + 블럭 간격 grd-child-gap → gap:0-1(값 배열) · 1열/1행·자식 없음 = 앱이 칸 안 그림 → dimIfMissing'] } };
 
