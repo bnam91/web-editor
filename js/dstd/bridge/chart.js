@@ -151,7 +151,8 @@ export default off({
         kind: { 'tbl-style-select:0-0': '{p}-style-select' },
         'special:Header': { 'tbl-header-size-number:0-0': '{p}-header-size-number', 'tbl-header-bg-color:0-0': '{p}-header-bg-hex', 'tbl-header-text:0-0': '{p}-header-text-hex', 'tbl-header-font:0-0': '{p}-header-font' },
         content: { 'tbl-grid-picker:0-0': '[data-grid-picker="{p}-grid"]', 'tbl-grid-picker:end': '{p}-grid-fold', 'tbl-valign-group:0-0': '{p}-valign-group', 'tbl-col-ratio:0-0': '{p}-col-ratio', 'tbl-col-ratio:end': '{p}-col-ratio-reset', 'tbl-merge-headers:0-0': '{p}-merge-headers', 'tbl-align-group:0-0': '{p}-align-group', 'tbl-col-gap:0-0': '{p}-col-gap', 'tbl-row-gap:0-0': '{p}-row-gap',
-          'tbl-rowh-number:0-0': '{p}-rowh-number', 'tbl-row-h-item': '{p}-rowh-body', 'tbl-rowh-toggle:0-0': '{p}-rowh-toggle', 'tbl-show-header:0-0': '{p}-show-header' },
+          'tbl-show-header:0-0': '{p}-show-header' },
+        'special:Rows': { 'tbl-rowh-number:0-0': '{p}-rowh-number', 'tbl-row-h-item': '{p}-rowh-body', 'tbl-rowh-toggle:0-0': '{p}-rowh-toggle' },   /* A3 (나) 묶음1 · 30 Rows = 제 절(탑-b 1cc822a · 지디 261227) */
         'special:Column Colors': { 'tbl-col-bg': '{p}-col-colors-section' },
         'special:Layout': { 'tbl-img-rows-section': '{p}-img-rows-section' },   /* 상태 D 덧 머리 · 그림 줄 있을 때만(줄째) */
         'special:Cell': { 'tblc-img-add:0-0': 'tblc-img-add', 'tblc-img-add:end': 'tblc-img-del', 'tblc-img-round:0-0': 'tblc-img-round', 'tblc-merge:0-0': 'tblc-merge' },
@@ -172,7 +173,8 @@ export default off({
         effects: SKIP,
         gif: SKIP,
         selection: SKIP,
-        content: { keepOld: ['tbl-rowh-toggle'], notes: ['PLAN ②-4 예외 · 30#33 행 접기 머리(disclosureSectionHtml) = 옛 몸 그대로 · 행별 높이 = 바깥 덩이 tbl-rowh-body 줄 통째 · 30 Rows 머리 = content(대성 ca1de57df)', 'fixB 261226 · 피커 = 칸 0-0(.ui-layout 덩이째 · 줄 통째면 접기 단추가 표준 끝 열 밖 28px) · 접기 = :end(catfix 30 tbl-grid-picker end 덧 뒤) · tbl-valign-group·tbl-header-text = catfix 줄 덧 뒤 꽂힘'] },
+        'special:Rows': { keepOld: ['tbl-rowh-toggle'] },   /* keepOld = Rows 절로(A3 (나) 묶음1) */
+        content: { notes: ['PLAN ②-4 예외 · 30#33 행 접기 머리(disclosureSectionHtml) = 옛 몸 그대로 · 행별 높이 = 바깥 덩이 tbl-rowh-body 줄 통째 · 30 Rows 머리 = content(대성 ca1de57df)', 'fixB 261226 · 피커 = 칸 0-0(.ui-layout 덩이째 · 줄 통째면 접기 단추가 표준 끝 열 밖 28px) · 접기 = :end(catfix 30 tbl-grid-picker end 덧 뒤) · tbl-valign-group·tbl-header-text = catfix 줄 덧 뒤 꽂힘'] },
         'special:Header': { skip: ['row-12'], notes: ['B6 261225 · 문서 row-12(8910 30#12 checkRow · id 없음) = 앱 칸 0 → skip · 앱 Header 글자색·글꼴 = 문서 줄 없음(rest) → catfix'] },
         'special:Layout': { stateWhy: { 'tbl-img-rows-section': '그림 줄이 있을 때만(prop-table.js:499-500 imgRows 0 이면 빈 줄)' } },
         'special:Column Colors': { stateWhy: { 'tbl-col-bg': '색칠 표 꼴(colored)일 때만(prop-table.js:533 curStyle)' }, skip: ['tbl-col-fg'], notes: ['B6 261225 · 칼럼 색 = 목록 바깥 덩이 tbl-col-colors-section 줄 통째(②-4) · bg·fg 두 줄 → 첫 줄에 통째 · fg 줄 skip → catfix'] },

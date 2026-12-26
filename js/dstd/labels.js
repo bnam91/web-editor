@@ -7975,6 +7975,49 @@ export default {
     "app:prop-frame.js:425-429"
    ],
    "en_src": "prop-frame.js:425-429 옛 앱 말(ng 그리드 선 · 탑-b B1 LABEL_FIX 짝 · 지디 261227)"
+  },
+  {
+   "id": "lbl-preset-name",
+   "en": "Preset name",
+   "seen": [],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:prop-labelgroup 09 lg-preset-name-input"
+   ],
+   "en_src": "앱 글 그대로(라벨 기계 12 → @lbl 한 집 · 지디 261227)"
+  },
+  {
+   "id": "lbl-header-size",
+   "en": "Header size",
+   "seen": [],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:prop-table.js 30 tbl-header-size-number"
+   ],
+   "en_src": "앱 글 그대로(라벨 기계 12 → @lbl 한 집 · 지디 261227)",
+   "note": "뜻 같은 짝 = lbl-header-text-size «Header text size» · 30 앱 글이 «Header size» 라 따로(앱 글 손 0 · 지디 261227 t3862)"
+  },
+  {
+   "id": "lbl-device",
+   "en": "Device",
+   "seen": [],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:prop-mockup.js 57·58 mkp-device-select"
+   ],
+   "en_src": "앱 글 그대로(라벨 기계 12 → @lbl 한 집 · 지디 261227)"
   }
  ]
 };

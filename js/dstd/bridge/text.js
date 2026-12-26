@@ -79,6 +79,8 @@ export default {
         template: TPL,
         kind: {
           'lg-style-select:0-0': ['lg-style-select', '[data-lg-tanghulu]'],
+        },
+        'special:Tag Group': {   /* A3 (나) 묶음1 · 09 Tag Group = 제 절(탑-b 1cc822a 문서 짝 · 지디 261227) — 앱 kind 절에서 나눔 · 앱 손 0 */
           'lg-apply-all-btn:0-0': 'lg-apply-all-btn', 'lg-preset-save-btn:0-0': ['lg-preset-save-btn', 'lg-preset-user-row'], 'lg-preset-name-input:0-0': 'lg-preset-name-row',
           'prop-align-group:0-0': '.prop-section[data-sec="kind"] .prop-align-group:has([data-align])', 'lg-item-height-number:0-0': 'lg-item-height-number',
           'lg-item-color-color:0-0': 'lg-item-color-hex',   /* 고른 태그 글자색 = CTGTB4 Component Tag Group(→ kind · 판정 ⓑ 261225) · Design Fill color-text 줄은 걷음 */
