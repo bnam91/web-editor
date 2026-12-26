@@ -12,7 +12,7 @@ const has = (page, sel) => page.evaluate((s) => { const e = document.querySelect
 const reopen = async (page, fam) => {
   await page.evaluate((f) => { const F = window.dstdApply.FAMILY; for (const k of Object.keys(f)) F[k] = f[k]; window.__u3Last = undefined; window.deselectAll?.(); }, fam);
   await stable(page);
-  await page.evaluate(() => { window.__u3Page = document.getElementById('panel-right').innerHTML; window.__u3Last = undefined; const t = window.__u3T; if (t && t.classList.contains('section-block')) window.selectSection(t); else if (t) window.openPanelForBlock(t); });
+  await page.evaluate(() => { window.__u3Page = document.getElementById('panel-right').innerHTML; window.__u3Last = undefined; const t = window.__u3T; if (t && t.classList.contains('section-block')) window.selectSection(t); else if (t && t.classList.contains('frame-block')) { const sec = t.closest('.section-block'); if (sec) sec.classList.add('selected'); t.classList.add('selected'); window._activeFrame = t; window.showFrameProperties(t); } else if (t) window.openPanelForBlock(t); });   /* 프레임 = openPanelForBlock 대상 아님 → 앱 누름 길(block-drag.js:1658~1664) 그대로 · b21 fr 30초 시간 넘김 */
   await page.waitForFunction(() => document.getElementById('panel-right').innerHTML !== window.__u3Page, null, { polling: 'raf', timeout: 30000 });
 };
 const stable = (page) => page.waitForFunction(() => { const h = document.getElementById('panel-right').innerHTML; const s = window.__u3Last === h; window.__u3Last = h; return s; }, null, { polling: 'raf', timeout: 30000 });
