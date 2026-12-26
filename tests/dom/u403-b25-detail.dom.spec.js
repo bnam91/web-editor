@@ -1,0 +1,59 @@
+/* U403 blk25 상세 판(지디·탑-b 261227 청 · 탑) — 재대조 새 41 가름용 실물 줄: ① 모듈 줄 상자 크기(넓이·높이 · display · 몸 접힘) — e4 = 상자 넓이·높이 > 0 · 앞 sc3 = getClientRects 있음(높이 0 도 «보임»)이라 두 자가 엇갈림 ② 32 부위 칸이 어느 줄·칸에(closest rid · slot data-k · stdEmpty) ③ 43 #ln-line-panel 앞뒤 형제·closest rid ④ 31 #cvb-ratio 자리 ⑤ 32 원 조각 하나/둘(누름 = evaluate · 칸 판정 = 그린 상자 + display) ⑥ 01 레이아웃 rest 덩이 · 1440×900 */
+const { test, expect } = require('@playwright/test');
+const { boot, openBlock } = require('./_u403-S3.js');
+const shotPath = (f) => (process.env.U403_PNG ? require('path').join(process.env.U403_PNG, f) : test.info().outputPath(f));
+const settle = (page) => page.waitForFunction(() => { const h = document.getElementById('panel-right').innerHTML; const s = window.__u3Last === h; window.__u3Last = h; return s; }, null, { polling: 'raf', timeout: 30000 });
+test.use({ viewport: { width: 1440, height: 900 } });
+const box = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), disp: getComputedStyle(e).display, vis: getComputedStyle(e).visibility }; };
+
+for (const n of ['01', '29', '37', '55']) {
+  test(`① ${n} 모듈 줄 상자 크기`, async ({ page }) => {
+    test.setTimeout(90000); const errs = await boot(page); await openBlock(page, n);
+    const out = await page.evaluate((boxSrc) => { const box = eval(boxSrc); return [...document.querySelectorAll('#panel-right [data-mod]')].map((m) => { const s = m.closest('.prop-section'); const body = s && s.querySelector('.prop-sec-body'); return { mod: m.dataset.mod, rid: m.dataset.rid || m.closest('[data-rid]')?.dataset.rid || '', sec: s?.dataset.sec, row: box(m), body: box(body), secState: s?.dataset.secState || '', open: s ? !s.classList.contains('collapsed') : null, kids: [...m.children].slice(0, 3).map((c) => (c.id || c.className || c.tagName) + ':' + JSON.stringify(box(c))) }; }); }, box.toString());
+    console.log(`[b25 mod ${n}] ${JSON.stringify(out)}`);
+    await page.locator('#panel-right').screenshot({ path: shotPath(`b25-mod-${n}.png`) });
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}
+
+test('② 32 부위 칸 자리', async ({ page }) => {
+  test.setTimeout(90000); const errs = await boot(page); await openBlock(page, '32');
+  const out = await page.evaluate((boxSrc) => { const box = eval(boxSrc); return ['grb-bar2-color', 'grb-fillarea-toggle', 'grb-area-color', 'grb-area-opacity', 'grb-bar-color'].map((id) => { const e = document.getElementById(id); const slot = e?.closest('.slot[data-k]'); const row = e?.closest('[data-rid]'); return { id, el: box(e), rid: row?.dataset.rid || null, k: slot?.dataset.k || null, slotEmpty: slot ? 'stdEmpty' in slot.dataset : null, inRest: !!e?.closest('.prop-std-rest'), sec: e?.closest('.prop-section')?.dataset.sec || null, emptySlots: row ? [...row.querySelectorAll('.slot[data-std-empty]')].map((s) => s.dataset.k) : [] }; }); }, box.toString());
+  console.log(`[b25 32parts] ${JSON.stringify(out)}`);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('③ 43 line-host 자리 · ④ 31 #cvb-ratio 자리', async ({ page }) => {
+  test.setTimeout(90000); const errs = await boot(page);
+  const where = (sel) => page.evaluate((s) => { const e = document.querySelector(s); if (!e) return { found: false }; const sib = (x) => (x ? x.id || x.dataset?.rid || String(x.className).slice(0, 40) : null); const p = []; for (let x = e.parentElement, i = 0; x && i < 3; x = x.parentElement, i++) p.push(x.id || x.dataset?.rid || x.dataset?.k || String(x.className).slice(0, 40)); const s2 = e.closest('.prop-section'); const ri = e.closest('[data-rid]'); const rows = s2 ? [...s2.querySelectorAll('[data-rid]')].map((r) => r.dataset.rid) : []; return { found: true, rid: ri?.dataset.rid || null, k: e.closest('.slot[data-k]')?.dataset.k || null, sec: s2?.dataset.sec || null, secState: s2?.dataset.secState || null, prev: sib(e.previousElementSibling), next: sib(e.nextElementSibling), parents: p, rowOrder: rows.slice(0, 20) }; }, sel);
+  await openBlock(page, '43'); const l43 = await where('#ln-line-panel'); const s43 = await where('#cmp-img-scale-num');
+  console.log(`[b25 43] line ${JSON.stringify(l43)} · scale ${JSON.stringify(s43)}`);
+  await openBlock(page, '31'); const r31 = await where('#cvb-ratio');
+  console.log(`[b25 31] ${JSON.stringify(r31)}`);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('⑤ 32 원 조각 하나/둘(evaluate 누름)', async ({ page }) => {
+  test.setTimeout(90000); const errs = await boot(page); await openBlock(page, '32');
+  const setVals = (vals) => page.evaluate((v) => { const b = window.__u3T; b.dataset.chartType = 'pie'; const it = JSON.parse(b.dataset.items || '[]'); while (it.length < v.length) it.push({ ...(it[0] || {}), label: 'S' + it.length }); it.forEach((x, i) => { x.value = i < v.length ? v[i] : 0; }); b.dataset.items = JSON.stringify(it); window.renderGraph(b); window.__u3Last = undefined; window.openPanelForBlock(b); }, vals);
+  const pick0 = async () => { await settle(page); await page.evaluate(() => { const s = document.querySelector('#panel-right [data-slice-index="0"]'); if (s && !s.classList.contains('active')) s.click(); }); await settle(page); };
+  const read = () => page.evaluate((boxSrc) => { const box = eval(boxSrc); return { sel: document.querySelector('#panel-right [data-slice-index="0"]')?.classList.contains('active') ?? null, slice: box(document.getElementById('grb-pie-slice-section')), f: ['grb-pie-grow-number', 'grb-pie-pull-number'].map((id) => { const e = document.getElementById(id); const row = e && (e.closest('[data-rid]') || e.closest('.prop-row')); return { id, el: box(e), row: box(row), rowHidden: row ? row.hidden : null, dis: e ? e.disabled : null, title: e ? e.getAttribute('title') : null }; }) }; }, box.toString());
+  await setVals([10]); await pick0(); const one = await read();
+  await page.locator('#panel-right').screenshot({ path: shotPath('b25-32-pie-one.png') });
+  await setVals([10, 20]); await pick0(); const two = await read();
+  await page.locator('#panel-right').screenshot({ path: shotPath('b25-32-pie-two.png') });
+  console.log(`[b25 32solo] 하나 ${JSON.stringify(one)} · 둘 ${JSON.stringify(two)}`);
+  const drawn = (x) => !!(x.el && x.el.w > 0 && x.el.h > 0 && x.row && x.row.disp !== 'none' && x.row.h > 0);
+  expect.soft(one.sel && two.sel, `전제: 조각 0 고름 ${one.sel}/${two.sel}`).toBe(true);
+  expect.soft(one.f.every((x) => !drawn(x) || !x.dis), `★조각 하나 = 막힌 칸 그림 0 ${JSON.stringify(one.f)}`).toBe(true);
+  expect.soft(two.f.every((x) => drawn(x) && !x.dis), `★조각 둘 = 산 칸 ${JSON.stringify(two.f)}`).toBe(true);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('⑥ 01 레이아웃 rest 덩이', async ({ page }) => {
+  test.setTimeout(90000); const errs = await boot(page); await openBlock(page, '01');
+  const out = await page.evaluate((boxSrc) => { const box = eval(boxSrc); const s = document.querySelector('#panel-right .prop-section[data-sec="layout"]'); if (!s) return { found: false }; return { rows: [...s.querySelectorAll('[data-rid]')].map((r) => r.dataset.rid + (r.dataset.mod ? '(' + r.dataset.mod + ')' : '')), rest: [...s.querySelectorAll('.prop-std-rest')].flatMap((x) => [...x.children]).map((c) => ({ id: c.id, cls: String(c.className).slice(0, 60), box: box(c), ids: [...c.querySelectorAll('[id]')].map((e) => e.id).slice(0, 6), parentMod: c.closest('[data-mod]')?.dataset.mod || null })), laySlots: [...s.querySelectorAll('.ui-lay-slot')].map((e) => ({ inRid: e.closest('[data-rid]')?.dataset.rid || null, inRest: !!e.closest('.prop-std-rest'), box: box(e), ids: [...e.querySelectorAll('[id]')].map((x) => x.id).slice(0, 4) })) }; }, box.toString());
+  console.log(`[b25 01lay] ${JSON.stringify(out)}`);
+  await page.locator('#panel-right').screenshot({ path: shotPath('b25-01-layout.png') });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
