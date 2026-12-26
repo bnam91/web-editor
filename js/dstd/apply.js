@@ -116,7 +116,8 @@ function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = 
     const rk = kOf(row, rid);
     if (map[rk] !== undefined) {
       const Ws = lives(rk), look = row.querySelector('.look') || row;
-      look.replaceChildren(...Ws.map((w) => topOf(w.n)));
+      /* 모듈 줄(data-mod · 선 모듈 등) = 앱 모듈 덩이 그 노드째(place) — topOf 는 절 몸 바로 아래까지 올라가 29·55·37 바깥 선 덩이째 끌고 옴(지디 261227 ⓔ7·8 · 모듈 줄 공용 한 곳) */
+      look.replaceChildren(...Ws.map((w) => (row.dataset.mod ? place(w) : topOf(w.n))));
       row.dataset.stdWhole = '';
       const why = X.dim[rk] || (!Ws.length && X.dimIfMissing[rk]);
       if (why) dim(row, why);
