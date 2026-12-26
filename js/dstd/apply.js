@@ -74,7 +74,7 @@ const WRAP = '.prop-icon-input, .prop-color-field, .ui-check';   /* .ui-check = 
 const shellWrap = (n, stop) => { let cur = n; for (let a = n.parentElement; a && a !== stop && !a.matches('.prop-sec-body, .prop-section, .prop-std-rest'); a = a.parentElement) { const sh = a.cloneNode(false); sh.removeAttribute('id'); sh.removeAttribute('hidden'); sh.style.display = 'contents'; sh.dataset.stdShell = ''; sh.appendChild(cur === n ? n : cur); cur = sh; } return cur; };
 const holdOf = (panel) => { let h = panel.querySelector(':scope > .prop-std-drop'); if (!h) { h = document.createElement('div'); h.className = 'prop-std-drop'; h.hidden = true; panel.appendChild(h); } return h; };
 /* 문서 줄 → 표준 줄 · 다리 칸 꽂기 · keepOld · rest — Design(applyDoc)·Component(applyComp) 같은 길 */
-function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = []) {
+function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = [], blk) {
   /* 줄 통째 = 몸(body) 바로 아래 덩어리째 — Design 은 body = .prop-sec-body 라 옛 topOf 와 같음 · Component 는 덮개 body(앱이 절 몸을 한 겹 더 싼 꼴 · 32 #grb-radial-section)에서 멈춤 */
   let std = null;
   const topOf = (n) => { let t = n; while (t.parentElement && t.parentElement !== body && !t.parentElement.matches('.prop-sec-body, .prop-std-rest')) t = t.parentElement;   /* rest 안 덩이(Design 이 남긴 것을 Component 덧 머리가 가져감)도 rest 통째가 아니라 그 덩이만 */ return t.parentElement ? t : n; };
@@ -91,7 +91,7 @@ function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = 
   const rows = st.form === 'asis' ? rows0 : rows0.map((r) => (r.mod ? r : { ...r, label: st.form }));
   std = document.createElement('div');
   std.className = 'prop-std';
-  std.innerHTML = ASM.sectionLook(APP, rows);
+  std.innerHTML = ASM.sectionLook(APP, rows, blk);   /* blk = 머리 끝 칸 endOnly(카탈로그 endsFor · 9d0e0ca) · shortcut: 여러 블럭 항목은 첫 블럭으로 가름, endOnly 가 그 블럭들을 갈라 적으면 항목을 나눌 것 */
   std.querySelectorAll('.idline').forEach((e) => e.remove());   /* 카탈로그 부품 ID 줄 = 앱 패널엔 노드째 0(css 숨김만으론 textContent 에 «ctrl-…» 샘 · layout-qt-frame-366 Q1) */
   for (const row of std.querySelectorAll('[data-rid]')) {
     const rid = row.dataset.rid;
@@ -170,7 +170,7 @@ function applyDoc(K, secs, fam, st, block, panel) {
   const map = { ...(br.sec?.[K] || {}), ...(ent?.sec?.[K] || {}) }, P = ent?.p ?? br.p ?? '';
   for (const s of secs) { const k = s.dataset.sec; if (k === K) continue; Object.assign(map, br.sec?.[k] || {}, ent?.sec?.[k] || {}); Object.assign(X.dim, ent?.exc?.[k]?.dim || {}); Object.assign(X.dimIfMissing, ent?.exc?.[k]?.dimIfMissing || {}); X.skip.push(...(ent?.exc?.[k]?.skip || []).filter((x) => x !== '*')); }   /* 묶음 갈래(size·padding) 이름으로 적은 다리·덮개도 합침(대표 절이 size 여도) */
   const bs = blkOf(ent);
-  const { std, merged } = applyRows(doc.rows.filter((r) => onlyOk(r, bs)), secs, main, body, map, X, P, st, panel, K, [].concat(ent?.exc?.[K]?.place || []));
+  const { std, merged } = applyRows(doc.rows.filter((r) => onlyOk(r, bs)), secs, main, body, map, X, P, st, panel, K, [].concat(ent?.exc?.[K]?.place || []), bs[0]);
   /* 합친 절(size·padding → layout 등) = 표준엔 없는 절(8910 · 판정 6) — 빈 머리 껍데기를 패널 몸에 안 남기고 숨은 보관함으로(노드·hidden·data-std-merged 그대로 · 게이트 «빈 머리 절» P4·P15·P16·V7) */
   if (merged.length) main.dataset.stdHas = merged.map((s) => s.dataset.sec).join(' ');   /* 보관함으로 간 절 키 — expandPanelSection(키)가 주 절(묶음)을 찾게(fold-expand-366 E2) */
   for (const s of merged) holdOf(panel).appendChild(s);
@@ -219,7 +219,7 @@ function applyComp(panel, block, fam, st) {
     /* 덮개 body = 앱이 절 몸 안을 한 겹 더 싼 덩이(배선이 그 덩이 셀렉터로 칸을 찾음 · graph-radial.js:235) → 표준 줄을 그 안에 지음 */
     const body = bsel ? sb?.querySelector(bsel) : sb, map = { ...(ent.sec?.[state] || {}) };
     if (!body || !rows.length || !Object.keys(map).length || main.dataset.stdDoc) continue;   /* 이미 그린 절 = 다시 안 돎(늦은 절 dstdApply.comp 두 번째 부름) */
-    applyRows(rows, [main], main, body, map, mergeX(EXC.blocks?.[fam]?.[state], ent.exc?.[state]), P, st, panel, state, [].concat(ent.exc?.[state]?.place || []));
+    applyRows(rows, [main], main, body, map, mergeX(EXC.blocks?.[fam]?.[state], ent.exc?.[state]), P, st, panel, state, [].concat(ent.exc?.[state]?.place || []), blkOf(ent)[0]);
     main.dataset.stdDoc = doc.id;
     main.dataset.stdForm = st.form;
   }
