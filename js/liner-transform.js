@@ -650,7 +650,7 @@ function enhanceLinerPropPanel(block) {
   { propPanel.querySelector('#lnr-typo-slots')?.remove();   // 다시 부를 때 두 벌 안 되게
     /* ★366 갈래 T 라이너 (가)(탑 정함 · 8910 typography_v1.3 typo-liner) — 범위 판(틀이 data-order 꼬리 std 를 찍은 Typography)이면
        같은 두 칸(id·범위·배선 그대로)을 표준 자리에: 글자크기 = Font 줄 굵기 옆(표준 크기 칸 자리) · 자간 = Line Height 옆 LS 열 · 곡선이 못 받는 칸 = 흐림 + 까닭 */
-    const tyStd = propPanel.querySelector('.prop-section[data-sec="typography"][data-order$="std"]');
+    let tyStd = propPanel.querySelector('.prop-section[data-sec="typography"][data-order$="std"]');
     const szStd = tyStd?.querySelector('[id$="-size-number"]'), lhRow = tyStd?.querySelector('.prop-lhls-row');
     /* U403 text#10·11 — 깃발 켬 + 다리가 표준 줄을 그렸으면(keepOld 아님) 같은 두 칸을 표준 칸 weight-size:0-1 · line-height:0-1 에 · 아니면 옛 자리 */
     const _stdSlot = (rid, own) => { const sl = _dT && propPanel.querySelector(`.prop-section[data-sec="typography"] .prop-std [data-rid="${rid}"]:not([data-std-keep-old]) .slot[data-k$="0-1"]`); return sl && ('stdEmpty' in sl.dataset || 'stdSkel' in sl.dataset || sl.querySelector(own)) ? sl : null; };
@@ -665,7 +665,8 @@ function enhanceLinerPropPanel(block) {
       if (inStd) [wsSlot, lhSlot].forEach((sl) => { sl.replaceChildren(); delete sl.dataset.stdEmpty; delete sl.dataset.stdDim; delete sl.dataset.stdSkel; });   // 빈·뼈대 칸 → 산 칸(흐림 0)
       if (inStd) { wsSlot.append(fsBox); lhSlot.insertAdjacentHTML('beforeend', lsHtml); } else { szStd.after(fsBox); lhRow.insertAdjacentHTML('beforeend', lsHtml); }
       const LWHY = '곡선 글은 글을 한 줄 곡선(textPath)으로 그려서 이 칸을 못 받아요 — 글자 꾸밈(굵게·기울임·밑줄·취소선·형광펜·점·글로우)·줄간격 · 굵기는 위 굵기 칸으로';
-      (tyStd || wsSlot.closest('.prop-section')).querySelectorAll('[id$="-bold-btn"], [id$="-italic-btn"], [id$="-underline-btn"], [id$="-strike-btn"], [id$="-highlight-btn"], [id$="-dot-btn"], [id$="-glow-btn"], [id$="-lh-number"], [id$="-code-fold-toggle"]').forEach((e) => { e.disabled = true; e.setAttribute('aria-disabled', 'true'); e.title = LWHY; });
+      tyStd = tyStd || wsSlot.closest('.prop-section');
+      tyStd.querySelectorAll('[id$="-bold-btn"], [id$="-italic-btn"], [id$="-underline-btn"], [id$="-strike-btn"], [id$="-highlight-btn"], [id$="-dot-btn"], [id$="-glow-btn"], [id$="-lh-number"], [id$="-code-fold-toggle"]').forEach((e) => { e.disabled = true; e.setAttribute('aria-disabled', 'true'); e.title = LWHY; });
     } else {
       const tb = propPanel.querySelector('.prop-section[data-sec="typography"] .prop-sec-body');
       (tb || propPanel.querySelector('#liner-controls-section .prop-sec-body'))?.insertAdjacentHTML('afterbegin', typoHtml);
