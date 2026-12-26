@@ -93,6 +93,7 @@ export function showStepProperties(block, activeIdxArg) {
   const stepPadR    = parseInt(block.dataset.stepPadR ?? block.dataset.stepPadX) || 0;
   const badgeFormat = block.dataset.badgeFormat || 'number';
 
+  const _dC = !!window.dstdApply?.FAMILY?.card;   // U403 card#13(지디 261227 owner 예외) — card 묶음 깃발 켬만 Fill 머리 접기(카드 꼴 아니어도) · 끔 = 옛 바이트
   const _f6 = compTabInScope(block), _fd = _f6 ? { fold: 'open' } : {}, _ud = stdFold(block);   // ⑥ F6-c — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 부위 색 = Component) · 끔 = 옛 바이트
   renderPanel(block, {
     header: blockHeaderHTML({
@@ -171,12 +172,12 @@ export function showStepProperties(block, activeIdxArg) {
         omitHidden: true,
       })}`).join(''), _fd),
       sec('fill', `
-      <div id="stb-card-bg-row" style="display:${stepStyle === 'card' ? 'block' : 'none'}">${fillSectionHTML({ prefix: 'stb-fill', std: _f6, hiddenWhy: '', hidden: fillHiddenOf(block), on: stepCardBg !== 'transparent', colorHtml: colorFieldHTML({ idPrefix: 'stb-card-bg', hex: stepCardBg, alpha: parseAlphaFromColor(stepCardBg) }) })}</div>
+      <div id="stb-card-bg-row" style="display:${stepStyle === 'card' ? 'block' : 'none'}">${fillSectionHTML({ prefix: 'stb-fill', std: _f6, hiddenWhy: '', hidden: fillHiddenOf(block), on: stepCardBg !== 'transparent', colorHtml: colorFieldHTML({ idPrefix: 'stb-card-bg', hex: stepCardBg, alpha: parseAlphaFromColor(stepCardBg) }), ...(_dC ? { dstd: true } : {}) })}</div>
       <div class="prop-row">
         <span class="prop-label">배지 배경</span>
         ${colorFieldHTML({ idPrefix: 'stb-num-bg', hex: numBg, alpha: parseAlphaFromColor(numBg) })}
       </div>
-      `, { headTools: stepStyle === 'card' ? fillHeadToolsHTML({ prefix: 'stb-fill', std: _f6, on: stepCardBg !== 'transparent' }) : '' }),   // 표준 Fill F5-1 — 카드 배경 = 표준 줄(카드 꼴일 때만 · 없음 = 'transparent') · 배지 배경 = 부위 색 줄 그대로
+      `, { headTools: _dC ? fillHeadToolsHTML({ prefix: 'stb-fill', std: _f6, dstd: true }) : stepStyle === 'card' ? fillHeadToolsHTML({ prefix: 'stb-fill', std: _f6, on: stepCardBg !== 'transparent' }) : '' }),   // U403 card#13 — 깃발 켬 = 머리 [접기](A4 dstd) 늘 · ＋ = 카드 꼴 몸 빈 줄(stb-fill-add 그대로)   // 표준 Fill F5-1 — 카드 배경 = 표준 줄(카드 꼴일 때만 · 없음 = 'transparent') · 배지 배경 = 부위 색 줄 그대로
       /* 309(지디 판정 · S14 규칙) — 글 부위 색 여럿(배지 글자·제목·설명) = Fill 밖 Selection Colors · 칸·id·배선 그대로 */
       sec(_f6 ? 'special' : 'selection', selectionColorsSectionHTML([
         { label: '배지 글자', html: colorFieldHTML({ idPrefix: 'stb-num-color', hex: numColor, alpha: parseAlphaFromColor(numColor) }).replace('<div class="prop-color-field"', '<div class="prop-color-field" id="stb-num-color-field"') },
