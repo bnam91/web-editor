@@ -32,11 +32,13 @@ const DOCS = Object.keys(SECTIONS).filter((k) => /^section-component-.+@main$/.t
     if (r.kind === 'sec') { cur = (r.state && parts.find((p) => p.state === r.state)) || null; if (!cur) parts.push(cur = { state: r.state || null, heads: [], rows: [] }); cur.heads.push(r.rid); cur.dAdd ||= /덧 머리/.test(r.note || '') && /· D ·/.test(r.note || ''); continue; }
     /* 첫 #id = 글자로 시작 · 앞이 줄 머리나 빈칸(«01#0» 꼴 거름) · «-{color}» 꼴 = 앞 몫으로 [id^=] · «#id» 가 앱에선 class 인 줄 있음(icd-line-input · cmp-row-type · prop-cell-card) = id 또는 class */
     const m = /(?:^|\s)#([A-Za-z][\w-]*)/.exec(r.note || ''), x = m && m[1];
-    cur?.rows.push({ rid: r.rid, id: x || null, q: x ? (x.endsWith('-') ? `:is([id^="${x}"], [class^="${x}"], [class*=" ${x}"])` : `:is([id="${x}"], [id^="${x}-"], .${x})`) : null, keep: /keepOld/.test(r.note || ''), mod: !!r.mod, hold: r.hold || null });
+    cur?.rows.push({ rid: r.rid, id: x || null, q: x ? (x.endsWith('-') ? `:is([id^="${x}"], [class^="${x}"], [class*=" ${x}"])` : `:is([id="${x}"], [id^="${x}-"], .${x})`) : null, keep: /keepOld/.test(r.note || ''), mod: !!r.mod, hold: r.hold || null, not: r.not || null, only: r.only || null });
   }
   const aid = ALIAS[nn] && `section-component-${ALIAS[nn]}@main`;
   return { id, pid: aid && rowSig(aid) === rowSig(id) ? aid : id, nn, fam: (/· (\w+) ·/.exec(d.ids.split('\n')[0]) || [])[1], parts };
 });
+/* 줄 규칙 = 앱 apply.js:69 onlyOk(블럭 하나) — not ∋ 블럭 · only ∌ 블럭 = 앱이 줄 안 그림(applyComp :210) → 기대도 «줄 없음»(09 lg-kind-group not 09 · 960b4ee92 sections.js) */
+const rowOk = (r, nn) => (!r.only || r.only.includes(nn)) && !(r.not && r.not.includes(nn));
 const FIX = process.env.CTI_FIX || path.join(__dirname, 'fixtures', 'cti-off-base-6ecb8848a.json');
 const FIX_MD5 = '0f16c6f71bb7b0276c5bef582d6dcc4c';   /* 바탕 6ecb8848a 에서 다시 뜬 바이트(GD1001_ROOT · CTI_WRITE · 261226 · 머리 58364fc6c 끔과도 같음) */
 /* 고정본 갈음(지디 261226 GO): 28 프레임 = 사용자 클릭 길 showFrameProperties(js/block-drag.js:1664 · 프레임 고름 갈래 전부) · openPanelForBlock 은 표 _PANEL_BY_CLASS 에 frame-block 없음(js/panel-dispatch.js:103)
@@ -209,6 +211,7 @@ const docCheck = (page, doc) => page.evaluate((doc) => {
     if (s.dataset.stdDoc !== doc.pid) fail.push(`data-std-doc=${s.dataset.stdDoc ?? '없음'}`);
     const q = (v) => `[data-rid="${CSS.escape(v)}"]`;
     for (const r of p.rows) {
+      if ((r.only && !r.only.includes(doc.nn)) || (r.not && r.not.includes(doc.nn))) { if (s.querySelector(`.prop-std .lrow${q(r.rid)}`)) fail.push(`not ${r.rid} 인데 lrow 있음`); continue; }   // rowOk 와 같은 판(page 안 사본)
       /* hold = 판으로 Design 에 둔 줄 — 이 Component 절 안엔 줄도 칸도 0 */
       if (r.hold) { if (s.querySelector(q(r.rid)) || (r.q && s.querySelector(r.q))) fail.push(`hold:${r.hold} ${r.rid} 가 Component 절 안`); continue; }
       if (r.keep) { if (!(r.q && s.querySelector(r.q)) && !s.querySelector(q(r.rid))) fail.push(`keepOld ${r.rid} 절 안 없음`); continue; }
@@ -313,6 +316,7 @@ async function actV(page, k, val) {
 
 test.describe('Component 탭 import — 문서 = 절 (기대 빨: B 묶음 들어오기 전)', () => {
   for (const doc of DOCS) {
+    const notQ = new Set(doc.parts.flatMap((p) => p.rows.filter((r) => !rowOk(r, doc.nn)).map((r) => r.q)).filter(Boolean));   // 규칙이 걷은 줄 칸 = 잃음 셈 밖 · 대신 켬 탭 절 밖이어야
     const ids = [...new Set(doc.parts.flatMap((p) => p.rows.map((r) => r.q)).filter(Boolean))];
     const holds = doc.parts.flatMap((p) => p.rows.filter((r) => r.hold === 'design'));
     const UNT = '기본 상태에 없음 · 시험 못 함';
@@ -338,7 +342,7 @@ test.describe('Component 탭 import — 문서 = 절 (기대 빨: B 묶음 들�
     test(`ⓛ ${doc.nn} — 잃는 칸 0(끔 패널에 있던 첫 id = 켬 탭 절 안) · hold = 켬 Design 절 안(상태마다)`, async ({ page }) => {
       test.setTimeout(30000 + 20000 * statesOf(doc.nn).length);
       await boot(page, false);
-      const seen = new Set(), lost = new Set(), holdSeen = new Set(), holdBad = new Set();
+      const seen = new Set(), lost = new Set(), holdSeen = new Set(), holdBad = new Set(), notBad = new Set();
       const hq = holds.map((r) => r.q || `[data-rid="${r.rid}"]`);
       for (const S of statesOf(doc.nn)) {
         await setFlags(page, false);
@@ -347,13 +351,14 @@ test.describe('Component 탭 import — 문서 = 절 (기대 빨: B 묶음 들�
         const off = await idsWhere(page, ids);
         await setFlags(page, true); await reopen(page);
         const on = await idsWhere(page, ids);
-        off.forEach((x, i) => { if (x.any || on[i].any) seen.add(x.q); if (x.any && !on[i].sec) lost.add(`${x.q}@${S || '기본'}`); });
+        off.forEach((x, i) => { if (x.any || on[i].any) seen.add(x.q); if (notQ.has(x.q)) { if (on[i].sec) notBad.add(`${x.q}@${S || '기본'}`); return; } if (x.any && !on[i].sec) lost.add(`${x.q}@${S || '기본'}`); });
         if (hq.length) (await idsWhere(page, hq)).forEach((x) => { if (x.any) { holdSeen.add(x.q); if (!x.design) holdBad.add(`${x.q}@${S || '기본'}`); } });
       }
       const none = ids.filter((q) => !seen.has(q)), holdNone = hq.filter((q) => !holdSeen.has(q));
       if (none.length || holdNone.length) test.info().annotations.push({ type: UNT, description: `${doc.nn} id ${none.length}${holdNone.length ? ' · hold ' + holdNone.length : ''}: ${[...none, ...holdNone].join(' ')}` });
       if (!seen.size && !holdSeen.size) test.skip(true, `${doc.nn} 문서 id 다 ${UNT}`);
       expect.soft([...holdBad], `★${doc.nn} hold:'design' 줄 = 켬 패널 Design 절 안(그 칸이 있는 상태)`).toEqual([]);
+      expect.soft([...notBad], `★${doc.nn} 문서 not 줄 칸 = 켬 탭 절 밖(앱 보관함)`).toEqual([]);
       expect([...lost], `★${doc.nn} 잃은 칸(끔엔 있고 켬 탭 절엔 없음)`).toEqual([]);
     });
     test(`ⓥ ${doc.nn} — 문서 줄 차례 첫 고칠 칸(input/select) 바꿈 = 블럭 반영`, async ({ page }) => {
@@ -583,6 +588,23 @@ test.describe('Component 탭 import — 양성대조', () => {
     const h = await offSnap(page);
     expect([h.includes('lrb_abc123'), h.includes('tb_8zlrs_8o6dyfn'), h.includes('<span id="id#" title="id#">')], '★심은 휘발 id 둘 다 가려짐').toEqual([false, false, true]);
   });
+  /* ⓘ양not — 문서 not 규칙 기대의 양성대조(not 줄 있는 문서마다 · 960b4ee92 = 09 lg-kind-group): not 지운 사본으로 ⓘ → «lrow <rid> 없음» 빨 · 그 칸은 켬 탭 절 밖 */
+  for (const nd of DOCS.filter((d) => d.parts.some((p) => p.rows.some((r) => !rowOk(r, d.nn))))) {
+    test(`ⓘ양not ${nd.nn} — not 무시하면 ⓘ 빨 · 칸 = 탭 절 밖`, async ({ page }) => {
+      await boot(page, true);
+      const o = await openBlock(page, nd.nn);
+      expect(o.err, `[상태] ${nd.nn}`).toBeUndefined();
+      const nots = nd.parts.flatMap((p) => p.rows.filter((r) => !rowOk(r, nd.nn)));
+      const real = fails(await docCheck(page, nd));
+      const raw = fails(await docCheck(page, { ...nd, parts: nd.parts.map((p) => ({ ...p, rows: p.rows.map((r) => ({ ...r, not: null, only: null })) })) }));
+      for (const r of nots) {
+        expect(real.some((x) => x.includes(`lrow ${r.rid} 없음`) || x.includes(`not ${r.rid} 인데`)), `★규칙 읽은 ⓘ — ${r.rid} 빨 0 ${JSON.stringify(real)}`).toBe(false);
+        expect(raw.some((x) => x.includes(`lrow ${r.rid} 없음`)), `★not 무시 — lrow ${r.rid} 없음 빨이어야 ${JSON.stringify(raw)}`).toBe(true);
+      }
+      const w = await idsWhere(page, nots.map((r) => r.q).filter(Boolean));
+      expect(w.filter((x) => x.sec).map((x) => x.q), `★${nd.nn} not 칸 = 켬 탭 절 밖`).toEqual([]);
+    });
+  }
   test('ⓟ2 그린 뒤 lrow 하나 지움 → ⓘ 빨', async ({ page }) => {
     await boot(page, true);
     const o = await openBlock(page, '01');
@@ -612,18 +634,27 @@ test.describe('Component 탭 import — 양성대조', () => {
   });
 });
 
-/* [양성] U403 덧 블럭 59 — 문서 id 를 가짜로 바꾼 사본으로 ⓘ 판 → data-std-doc 빨이 «새로» 생겨야(test.fail) · 넣기 실패·절 없음이면 새 빨 0 → 통과 → test.fail 빨(헛빨 막음) */
+/* [양성] U403 덧 블럭 59 — 패널 state 절 data-std-doc 을 가짜 값으로 심고 ⓘ 판 → data-std-doc 빨이 «새로» 생겨야(test.fail)
+ * 옛 꼴(가짜 pid 로 잼)은 G2 960b4ee92 에서 헛됨: 실패 글이 «실제 값»만 적음(data-std-doc=${실제}) → 59 가 안 이어 실 판이 이미 «data-std-doc=없음»이면 가짜 pid 판도 같은 글 = 새 빨 0
+ * (bridge/sticker.js:125 59 항목에 compDoc 없음 → apply.js:204 applyComp 바로 return → state 절 data-std-doc 0 · 문서 section-component-59@main 은 sections.js 에 있음)
+ * 전제·pageerror 는 test.fail 앞에서 잼 — 넣기 실패·심을 절 0·딴 오류가 «기대 실패»로 초가 되지 않게 */
 test('[양성] ⓘ 59 일부러 깸', async ({ page }) => {
-  test.fail();
+  const errs = [];
+  page.on('pageerror', (e) => errs.push(String(e)));
   const doc = DOCS.find((d) => d.nn === '59');
+  const BOGUS = 'section-component-cti-bogus@main';
   await boot(page, true);
   const o = await openBlock(page, '59');
-  if (o.err) { console.log(`[양성 59 전제 깨짐 · 무효 → test.fail 빨] ${o.err}`); return; }
+  expect(o.err, '[전제] 59 넣고 패널 엶').toBeUndefined();
   const real = fails(await docCheck(page, doc));
-  const bogus = fails(await docCheck(page, { ...doc, pid: 'section-component-cti-bogus@main' }));
+  const planted = await page.evaluate(({ states, BOGUS }) => [...document.querySelectorAll('#panel-right .prop-section[data-sec-state]')].filter((s) => s.dataset.secTab !== 'design' && states.includes(s.dataset.secState)).map((s) => { s.dataset.stdDoc = BOGUS; return s.dataset.secState; }), { states: doc.parts.filter((p) => p.state).map((p) => p.state), BOGUS });
+  expect(planted.length, `[전제] 59 문서 state 절(${doc.parts.filter((p) => p.state).map((p) => p.state).join('·')}) 하나 이상 있어 심음`).toBeGreaterThan(0);
+  const bogus = fails(await docCheck(page, doc));
   const fresh = bogus.filter((x) => !real.includes(x));
-  console.log(`[양성 59] 참 판 ${JSON.stringify(real)} · 가짜 id 새 빨 ${JSON.stringify(fresh)}`);
-  expect(fresh, `★59 가짜 문서 id(section-component-cti-bogus@main)로 잰 ⓘ — 기대 새 빨 0(일부러 깸 · 빨이어야) · 실제 ${JSON.stringify(fresh)}`).toEqual([]);
+  console.log(`[양성 59] 심은 절 ${JSON.stringify(planted)} · 참 판 ${JSON.stringify(real)} · 새 빨 ${JSON.stringify(fresh)}`);
+  expect(errs, '[전제] pageerror 0').toEqual([]);
+  test.fail();   // 여기부터만 «기대 실패» — 위 전제 빨은 그대로 빨
+  expect(fresh, `★59 state 절 data-std-doc=${BOGUS} 심은 ⓘ — 기대 새 빨 0(일부러 깸 · 빨이어야) · 실제 ${JSON.stringify(fresh)}`).toEqual([]);
 });
 
 /* ⓛ덩 — catfix 묶음 2 에서 문서 줄 걷은 10 칸(지디 판 261226 · 근거 ~/.gd-work/ds-msg/CT-CATFIX2-REACH-D-261226.md ①)
