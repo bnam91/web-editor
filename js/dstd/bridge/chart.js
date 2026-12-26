@@ -29,9 +29,10 @@ const GRID_PLACE = [{ after: 'gap', nodes: ['#{p}-valign-group'] }];   /* 그리
 /* 모든 칸 Layout·Padding 줄(카탈로그 grd-cellall-* only 29·37·55 · prop-grid.js:2491 _grdPadRowsHtml · 2500·2506) — 변마다(사슬 풂)면 숫자 넷이 0-0 칸에 */
 const CELLALL = { 'grd-cellall-padding:0-0': ['{p}-cellall-padding', '{p}-cellall-pad-t', '{p}-cellall-pad-b', '{p}-cellall-pad-l', '{p}-cellall-pad-r'], 'grd-cellall-padding:end': '{p}-cellall-pad-chain', 'grd-cellall-align:0-0': '{p}-cellall-align', 'grd-cellall-valign:0-0': '{p}-cellall-valign' };
 const STROKE_PRESET = { 'grd-stroke-preset:0-0': '{p}-stroke-preset' };   /* 카탈로그 grd-stroke-preset only 29·37·55 · prop-grid.js:2999 */
+/* 29·55 Layout 크기 줄 = 0-0 Width · 0-1 Fixed/Fill(지디 261227 ⓔ6 · prop-grid.js:3405 · 높이 = Hug 라 칸 없음 · 37 은 ifgExc 가 0-1 skip 그대로) */
 const gridSec = {
   position: { ...POS_ALIGN, 'position:0-0': '{p}-x-number', 'position:0-1': '{p}-y-number' },
-  layout: { 'grid-picker:0-0': '{p}-grid-picker', 'dimensions:0-0': '{p}-width-number', 'dimensions:end': '{p}-ratio', 'indiv-pad': '{p}-cellpady-number', 'exclude-padding:0-0': '{p}-use-padx', 'gap:0-0': '{p}-col-gap-number', 'gap:0-1': '{p}-row-gap-number', ...CELLALL },
+  layout: { 'grid-picker:0-0': '{p}-grid-picker', 'dimensions:0-0': '{p}-width-number', 'dimensions:0-1': '{p}-width-mode', 'dimensions:end': '{p}-ratio', 'indiv-pad': '{p}-cellpady-number', 'exclude-padding:0-0': '{p}-use-padx', 'gap:0-0': '{p}-col-gap-number', 'gap:0-1': '{p}-row-gap-number', ...CELLALL },
   fill: { 'color:0-0': '{p}-cellall-bg-hex', 'color-text:0-0': '{p}-typo-color-hex', 'cvar:0-0': '{p}-typo-color-chips', 'color-bg:0-0': ['{p}-bbg-hex', '{p}-bbg-fill-add'], 'color-bg:end': '{p}-bbg-fill-eye' },
   stroke: { ...STROKE_PRESET, 'stroke-sides': '{p}-stroke-body' },
   appearance: { corners: ['{p}-opacity', '{p}-cellall-radius'] },
@@ -41,7 +42,7 @@ const gridSec = {
 };
 const gridExc = {
   position: { skipWhy: ROT, notes: [ROT_NOTE] },
-  layout: { skipWhy: { 'dimensions:0-1': '높이는 내용이 정해요(Hug)', 'clip-content:0-0': NO }, stateWhy: GAP_MISS, place: GRID_PLACE, notes: ['판정 3 (가) 반영 중 · 시험 전 · grd-col-gap → gap:0-0 · grd-row-gap → gap:0-1 · 1열/1행 = 앱이 칸 안 그림 → dimIfMissing · Component 탭 2단계(지디 261224) 블럭 간격 = Component(comp · moveComp) · Flatten = Component Grid · 중첩 열 세로 정렬 = Component Content(prop-grid _c29 · CTGTB4 29#21 · 29#2)'] },
+  layout: { skipWhy: { 'clip-content:0-0': NO }, stateWhy: GAP_MISS, place: GRID_PLACE, notes: ['판정 3 (가) 반영 중 · 시험 전 · grd-col-gap → gap:0-0 · grd-row-gap → gap:0-1 · 1열/1행 = 앱이 칸 안 그림 → dimIfMissing · Component 탭 2단계(지디 261224) 블럭 간격 = Component(comp · moveComp) · Flatten = Component Grid · 중첩 열 세로 정렬 = Component Content(prop-grid _c29 · CTGTB4 29#21 · 29#2)'] },
   fill: { skipWhy: { 'color-text:end': '칸 글자색은 숨기기가 없어요' }, stateWhy: { ...GRID_BG, 'color-text:0-0': GRID_TXT, 'cvar:0-0': GRID_TXT }, notes: [GRID_FILL_NOTE] },
   effects: { stateWhy: GRID_FX },
   stroke: { notes: [SIDES_NOTE] },
