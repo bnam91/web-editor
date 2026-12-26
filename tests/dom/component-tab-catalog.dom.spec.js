@@ -323,12 +323,15 @@ async function endMeasure(page, sel, kind, plant) {
       const cr = (row.closest('.prop-sec-group') || c).getBoundingClientRect();
       /* 양성대조 심음 = 그 줄 끝에 끝 칸을 넘는 400px 칸 하나(끝 칸 침범) */
       /* 양성대조 둘째 꼴 'shift' = 표준 줄 끝 열 칸을 한 열 왼쪽으로(끝 칸이 6째 열에 앉은 꼴) */
-      if (plant === 'shift' && look) { const tr = getComputedStyle(look).gridTemplateColumns.split(' ').map(parseFloat), cg = parseFloat(getComputedStyle(look).columnGap) || 0, lr = look.getBoundingClientRect();
+      /* 보임 = 상자 있음 ∧ visibility ≠ hidden — 표준 줄 빈 끝 칸 자리(span.eb.slot · visibility:hidden · 블럭 42 sld-add-cell 줄 실측 261226)를 내용으로 세면 «비움» 줄이 gap 0 헛빨 */
+      const shown = (k) => k.getClientRects().length > 0 && getComputedStyle(k).visibility !== 'hidden';
+      /* 양성대조 셋째 꼴 'empty' = 끝 칸 단추를 비움(끝 열 · 표준 줄 아니면 옛 끝 칸에 앉은 단추 display:none) — «끝 칸에 단추 하나» 가 빨이어야 */
+      if (plant === 'empty') { const rr = (look || row).getBoundingClientRect(), w = look ? parseFloat(getComputedStyle(look).gridTemplateColumns.split(' ').pop()) : (parseFloat(getComputedStyle(row).getPropertyValue('--ui-opt-col-w')) || 28) + 8;
+        [...row.querySelectorAll('button, [data-part="end-slot"]')].filter((k) => shown(k) && k.getBoundingClientRect().left >= rr.right - w - 1).forEach((k) => { k.style.display = 'none'; k.setAttribute('data-ct-plant', '1'); }); }
+      else if (plant === 'shift' && look) { const tr = getComputedStyle(look).gridTemplateColumns.split(' ').map(parseFloat), cg = parseFloat(getComputedStyle(look).columnGap) || 0, lr = look.getBoundingClientRect();
         [...look.children].filter((k) => k.getClientRects().length && Math.abs(k.getBoundingClientRect().right - lr.right) < 1.5).forEach((k) => { k.style.transform = `translateX(-${tr[tr.length - 1] + cg}px)`; k.setAttribute('data-ct-plant', '1'); }); }
       else if (plant) { const z = document.createElement('span'); z.setAttribute('data-ct-plant', '1'); z.style.cssText = 'display:inline-block;flex:none;width:400px;height:4px'; row.appendChild(z); }
       const colW = parseFloat(getComputedStyle(row).getPropertyValue('--ui-opt-col-w')) || 28;
-      /* 보임 = 상자 있음 ∧ visibility ≠ hidden — 표준 줄 빈 끝 칸 자리(span.eb.slot · visibility:hidden · 블럭 42 sld-add-cell 줄 실측 261226)를 내용으로 세면 «비움» 줄이 gap 0 헛빨 */
-      const shown = (k) => k.getClientRects().length > 0 && getComputedStyle(k).visibility !== 'hidden';
       const kids = [...row.querySelectorAll('*')].filter((k) => shown(k) && (k.children.length === 0 || k.matches('button, input, select')));
       const right = Math.max(...kids.map((k) => k.getBoundingClientRect().right));
       const edge = cr.right - 8, colL = edge - colW;
@@ -409,7 +412,8 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
   /* ⓒ 끝 칸 — 기준 = 절 오른끝 − 8(안쪽) · 끝 칸 폭 = --ui-opt-col-w */
   const ENDCOL = [
     ['10', 'btn', '#itb-icon-pick-btn'], ['11', 'btn', '#bubble-ratio'], ['30', 'btn', '#tbl-grid-fold'],
-    ['42', 'empty', 'SLIDE'], ['29', 'empty', 'Ratio'], ['55', 'empty', 'Ratio'],   /* 현빈 18966 범위 안 — 55 되살림 */ /* 현빈 18961 범위 밖 — 37·55 단언 걷음(지디 허락 · 이번만) */
+    /* 29·55 Ratio = 'btn'(지디 261226 GO): CTGTB4(component_v2.6-target) 비율 줄 끝 슬롯 ↺ · 카탈로그 end-slot-reset(ROW_END) — 8910 글이 이김 · 옛 'empty' = 옛 .prop-row 꼴 몫 */
+    ['42', 'empty', 'SLIDE'], ['29', 'btn', 'Ratio'], ['55', 'btn', 'Ratio'],   /* 현빈 18966 범위 안 — 55 되살림 */ /* 현빈 18961 범위 밖 — 37·55 단언 걷음(지디 허락 · 이번만) */
   ];
   for (const [nn, kind, sel] of ENDCOL) {
     test(`ⓒ ${nn} ${sel} — 끝 칸 ${kind === 'btn' ? '단추 하나' : '비움(36px 틈)'}`, async ({ page }) => {
@@ -438,6 +442,18 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
         const ok = kind === 'btn' ? x.inColBtn >= 1 && x.endOk : x.gap >= x.need - 1;
         expect(ok, `★${nn} ${sel} — 심은 판에서 끝 칸 단언이 빨이어야(${JSON.stringify(x)})`).toBe(false);
       }
+    });
+  }
+
+  /* ⓒ양e — 단추 줄 끝 칸 단추를 비워 심으면 «끝 칸에 단추 하나» 빨(29·55 'btn' 로 바꾼 자가 헛자 아님 · 지디 261226) */
+  for (const [nn, kind, sel] of ENDCOL.filter(([, k]) => k === 'btn')) {
+    test(`ⓒ양e ${nn} ${sel} — 끝 칸 단추 비워 심으면 새 자 빨`, async ({ page }) => {
+      await boot(page, true);
+      const r = await openAndLocate(page, nn, '', []);
+      expect(r.err, '상태 세움').toBeUndefined();
+      const g = await endMeasure(page, sel, kind, 'empty');
+      expect(g.length, `★${nn} ${sel} 줄 있음`).toBeGreaterThan(0);
+      for (const x of g) expect(x.inColBtn >= 1 && x.endOk, `★${nn} ${sel} — 끝 칸 단추 비운 판에서 끝 칸 단언 빨이어야(${JSON.stringify(x)})`).toBe(false);
     });
   }
 
