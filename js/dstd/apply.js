@@ -238,10 +238,10 @@ function applyComp(panel, block, fam, st) {
     /* 그 절 칸이 패널에 하나도 없으면(30 그림 줄 0 등) 절도 안 지음 = 옛 moveComp 와 같음 */
     /* kind 머리인데 앱에 kind 띠 없음(69 벡터 · prop-vector.js:127 비율 사슬) = 같은 길로 절 지음 · 제목 = 문서 머리 라벨(지디 261227 · 잃는 기능 0) */
     const add = state?.startsWith('special:') ? state.slice(8) : state === 'kind' ? (LBL[String(title || '').replace(/^@/, '')]?.en || 'Type') : null;
-    if (!main && add && rows.length && Object.values(ent.sec?.[state] || {}).flat().some(has)) main = compBody(panel, add, state === 'kind').parentElement;
+    let built = false; if (!main && add && rows.length && Object.values(ent.sec?.[state] || {}).flat().some(has)) { main = compBody(panel, add, state === 'kind').parentElement; built = true; }
     const bsel = ent.exc?.[state]?.body, sb = main?.querySelector(':scope > .prop-sec-body');
     /* 덮개 body = 앱이 절 몸 안을 한 겹 더 싼 덩이(배선이 그 덩이 셀렉터로 칸을 찾음 · graph-radial.js:235) → 표준 줄을 그 안에 지음 */
-    const body = bsel ? sb?.querySelector(bsel) : sb, map = { ...(ent.sec?.[state] || {}) };
+    const body = bsel ? (sb?.querySelector(bsel) || (built ? sb : null)) : sb, map = { ...(ent.sec?.[state] || {}) };   /* 방금 지은 덧 절엔 앱 덮개가 없음(덮개는 첫 절 #bzf-section 안) → 제 몸에 지음 · 칸 덩이는 앞 절 rest 에서 덩이째(topOf = rest 바로 아래) · 39 Card·Motion·Profile(지디 261227 묶음2) */
     if (!body || !rows.length || !Object.keys(map).length || main.dataset.stdDoc) continue;   /* 이미 그린 절 = 다시 안 돎(늦은 절 dstdApply.comp 두 번째 부름) */
     applyRows(rows, [main], main, body, map, mergeX(EXC.blocks?.[fam]?.[state], ent.exc?.[state]), P, st, panel, state, [].concat(ent.exc?.[state]?.place || []), blkOf(ent)[0]);
     main.dataset.stdDoc = doc.id;
