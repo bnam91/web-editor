@@ -16,10 +16,10 @@ for (const [w, h] of [[1440, 900], [1600, 1400]]) for (const [n, eye] of CASES) 
       const ov = ab ? Math.max(0, Math.min(b.right, ab.right) - Math.max(b.left, ab.left)) * Math.max(0, Math.min(b.bottom, ab.bottom) - Math.max(b.top, ab.top)) : 0;
       const R = (x) => x && [x.left, x.top, x.width, x.height].map(Math.round);
       /* 탑-b 5ae3ab55b DOM 몫: 알파 = 눈 줄의 label.prop-color-alpha(껍데기 contents 라 closest row 로 못 잡음 → 같은 0-0 칸 안에서) · 알파 오른쪽 ≤ 그 칸 오른쪽 · hex 6자리 안 잘림 */
-      const slot = e.closest('[data-rid]')?.querySelector('.slot[data-k="0-0"]');
+      let slot = null; for (let a = e.closest('.slot')?.parentElement; a && a.id !== 'panel-right' && !slot; a = a.parentElement) slot = a.querySelector(':scope .slot[data-k="0-0"]');   /* 눈 = 끝 칸 · 같은 줄 0-0 칸을 위로 올라가며 찾음(줄 껍데기에 data-rid 없음 · ef-eh slot null 8) */
       const al = slot && slot.querySelector('label.prop-color-alpha'), alb = al && al.getBoundingClientRect(), sb = slot && slot.getBoundingClientRect();
       const hx = slot && slot.querySelector('input[id$="-hex"], input.prop-color-hex');
-      return { ok: !!hit && (hit === e || e.contains(hit)), hit: hit && (hit.id || hit.className || hit.tagName), eye: R(b), alpha: R(alb), slot: R(sb), alphaIn: !!(alb && sb && alb.right <= sb.right + 0.5), hexId: hx && hx.id, hexVal: hx && hx.value, hexClip: hx ? hx.scrollWidth > hx.clientWidth + 1 : null, hexW: hx && Math.round(hx.getBoundingClientRect().width) };
+      return { ok: !!hit && (hit === e || e.contains(hit)), hit: hit && (hit.id || String(hit.className?.baseVal ?? hit.className) || hit.tagName), eye: R(b), alpha: R(alb), slot: R(sb), alphaIn: !!(alb && sb && alb.right <= sb.right + 0.5), hexId: hx && hx.id, hexVal: hx && hx.value, hexClip: hx ? hx.scrollWidth > hx.clientWidth + 1 : null, hexW: hx && Math.round(hx.getBoundingClientRect().width) };
     }, eye);
     console.log(`[eyehit ${n} ${w}x${h}] ${JSON.stringify(r)}`);
     if (!r.err) await page.screenshot({ path: test.info().outputPath(`eyehit-${n}-${w}.png`), clip: { x: Math.max(0, r.eye[0] - 260), y: Math.max(0, r.eye[1] - 40), width: 320, height: 100 } });

@@ -78,6 +78,7 @@ for (const [n, kind] of CASES) {
     };
     /* ① undo = 양성(켬으로 돌아와 채움 보임 · 다시 그림이 키를 읽음) → redo = 끔 */
     await page.evaluate(() => window.undo());
+    await page.evaluate((i) => { window.__u3T = document.getElementById(i) || window.__u3T; }, id);   /* undo 가 노드를 갈아 끼움 → 옛 __u3T 사각 0(ef-q56 «clip.width 0» 6) */
     const undoC = await canvasCount(page, rgb);
     console.log(`[q1 ${n}] undo canvas ${undoC}`);
     expect(undoC, `[양성] ${n} undo 뒤 채움 돌아와야 함(눈 끔이 이력 한 칸)`).toBeGreaterThanOrEqual(20);
