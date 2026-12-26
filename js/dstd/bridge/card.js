@@ -72,11 +72,13 @@ export default {
         content: { 'crt-samples:0-0': 'crt-samples', 'crt-count-number:0-0': 'crt-count-number' },
         'special:Callouts': { 'crt-callouts:0-0': 'crt-callouts', 'crt-titlesize-number:0-0': 'crt-titlesize-number', 'crt-descsize-number:0-0': 'crt-descsize-number', 'crt-title-color:0-0': 'crt-title-color', 'crt-desc-color:0-0': 'crt-desc-color', 'crt-line-color:0-0': 'crt-line-color' },
         layout: { 'gap:0-0': 'crt-gapx-number', 'gap:0-1': 'crt-gapy-number', 'exclude-padding:0-0': 'crt-fullbleed' },
-        effects: { 'effects/shadow-preset': 'crt-fx-sh' },
+        effects: { 'effects/shadow-preset': 'crt-fx-sh', 'crt-fx-tf:0-1': '[id="crt-fx-tf"] .ui-fx-row-label', 'crt-fx-rot:0-0': 'crt-fx-rot-number', 'crt-fx-tilt:0-0': 'crt-fx-tilt-number' },
         template: TPL,
       },
       exc: {
         layout: { skip: ['dimensions', 'indiv-pad', 'clip-content'] },
+        /* 회전·기울기 칸이 제 줄로 나가면 남는 효과 카드 껍데기(⚙ = 빈 몸 여닫이)는 걷음 */
+        effects: { drop: ['[id="crt-fx-tf"]'] },
         typography: { skip: ['*'] }, fill: { skip: ['*'] }, selection: { skip: ['*'] },
       } },
     { sel: '.innercard-block', p: 'icd', block: '50', compDoc: 'section-component-50@main',
@@ -91,7 +93,7 @@ export default {
         content: { 'stb-step-chips': 'stb-step-chips', 'stb-add-step:0-0': 'stb-add-step', 'stb-title-input': 'stb-steps-list', 'stb-desc-size-number:0-0': 'stb-desc-size-number' },
         'special:Badge': { 'stb-start-number:0-0': 'stb-start-number', 'stb-badge-fmt-select:0-0': 'stb-badge-fmt-select' },
         typography: { 'weight-size:0-1': 'stb-title-size-number' },
-        fill: { 'color:0-0': 'stb-card-bg-row' },
+        fill: { 'color:0-0': 'stb-card-bg-row', 'part-color:0-0': 'stb-num-bg-hex' },
         layout: { 'gap-1:0-0': 'stb-gap-number', 'indiv-pad': 'stb-padl-number' },
         selection: { 'accent:0-0': 'stb-num-color-field', 'text-color:0-0': 'stb-title-color-field', 'secondary:0-0': 'stb-desc-color-field' },
       },
@@ -106,7 +108,7 @@ export default {
       sec: { template: TPL,
         content: { 'cmp-col-add:0-0': 'cmp-col-add', 'prop-cell-card': CMP_COLS, 'cmp-img-pick-btn:0-0': 'cmp-img-pick-btn', 'cmp-img-fit-group': 'cmp-img-fit-group', 'cmp-img-scale-num:0-0': 'cmp-img-scale-num', 'cmp-rfont-size-number:0-0': 'cmp-rfont-size-number' },
         'special:Featured': { 'cmp-cell-section': 'cmp-cell-section', 'cmp-cell-cap:0-0': 'cmp-cell-cap', 'cmp-feat-group': 'cmp-feat-group', 'cmp-scale-num:0-0': 'cmp-scale-num' },
-        'special:Column Colors': { 'cmp-c0': CMP_COLORS }, 'special:Fill': { 'cmp-imgbg-color': ['[id^="cmp-imgbg-color"]', 'cmp-imgbg-color-clear'] },   /* ✕ = 옆 형제 덩이(.prop-color-row--aux · prop-comparison.js:190)라 첫 맞음만 옮기면 남음 → 차례로 둘(탑-b 261227) */   /* 상태 D 덧 머리(그림 배경 색 줄째 · moveComp 걷음) */
+        'special:Column Colors': { 'cmp-c0': CMP_COLORS }, 'special:Fill': { 'cmp-imgbg-color:0-0': ['cmp-imgbg-color-hex', 'cmp-imgbg-color-clear'] },   /* ✕ = 옆 형제 덩이(.prop-color-row--aux · prop-comparison.js:190)라 첫 맞음만 옮기면 남음 → 차례로 둘(탑-b 261227) */   /* 상태 D 덧 머리(그림 배경 색 줄째 · moveComp 걷음) */
         typography: { 'weight-size:0-0': 'cmpc-font-weight', 'weight-size:0-1': 'cmp-tfont-size-number', font: 'cmpc-font-trigger', 'text-style': 'cmpc-bold-btn', 'line-height:0-0': 'cmpc-lh-number', 'line-height:0-1': 'cmpc-ls-number', 'text-alignment:0-0': ['cmpc-halign', 'cmpc-valign'] },
         fill: { 'color-text:0-0': 'cmpc-text-hex', 'color-bg:0-0': 'cmpc-bg-hex' }, layout: { 'gap-1:0-0': 'cmp-rowgap-num', 'indiv-pad': 'cmp-padx-num' } },
       exc: {
@@ -118,10 +120,10 @@ export default {
     { sel: '.chat-block', p: 'chb', block: '36', compDoc: 'section-component-36@main',
       sec: { template: TPL,
         content: { 'chb-show-profile:0-0': 'chb-show-profile', 'chb-prop-item': 'chb-msg-list', 'chb-add-msg:0-0': 'chb-add-msg', 'chb-show-name:0-0': 'chb-show-name' },
-        layout: { 'exclude-padding:0-0': 'chb-fullbleed-toggle', 'gap-1:0-0': 'chb-gap', 'indiv-pad': 'chb-padding-val' },
+        layout: { 'exclude-padding:0-0': 'chb-fullbleed-toggle', 'gap-1:0-0': 'chb-gap', 'indiv-pad': 'chb-padding-val', 'chb-bubble-padding-val:0-0': 'chb-bubble-padding-val' },
         selection: { 'text-color:0-0': 'chb-color-left-field', 'secondary:0-0': 'chb-color-right-field' },
         typography: { 'weight-size:0-1': 'chb-typo-size-number' },
-        fill: { 'color:0-0': 'chb-fill-box' },
+        fill: { 'color:0-0': 'chb-fill-box', 'part-color:0-0': 'chb-bg-right-hex' },
       },
       exc: {
         layout: { skip: ['dimensions', 'clip-content'] },
@@ -140,15 +142,20 @@ export default {
         content: { 'cvb-card-items': 'cvb-card-items', 'cvb-img-shape-group': 'cvb-img-shape-group', 'cvb-desc-number': 'cvb-desc-number', 'cvb-layer-list': 'cvb-layer-list', 'cvbsel-scope': 'cvbsel-scope', 'prop-hint': '.prop-section[data-sec="content"] .prop-hint' },   /* 형제 꼴(#cvbsel-scope ~) 은 범위 칩이 먼저 줄로 떠나면 못 찾아 안내 글이 rest 에서 버려짐(ⓛ 31 card) */
         'special:Icon': { 'cvb-icon-color-pick:0-0': 'cvb-icon-color-pick', 'cvb-iconbg-pick:0-0': 'cvb-iconbg-pick' },
         'special:Card': { 'cvb-title-color-pick:0-0': 'cvb-title-color-pick', 'cvb-desc-color-pick:0-0': 'cvb-desc-color-pick', 'cvbsel-size:0-0': 'cvbsel-size', 'cvbsel-bg': 'cvbsel-bg-pick', 'cvbsel-fit': 'cvbsel-fit', 'cvbsel-img-add:0-0': 'cvbsel-img-add', 'cvbsel-img-del:0-0': 'cvbsel-img-del' },
-        'special:Label': { 'cvb-text-bg-swatch': 'cvb-text-bg-swatch', 'cvb-text-bg-top-swatch': 'cvb-text-bg-top-swatch' },
-        layout: { 'dimensions:0-0': 'cvb-w', 'dimensions:0-1': 'cvb-h', 'exclude-padding:0-0': 'cvb-fullbleed-toggle', 'gap-1:0-0': 'cvb-gap-number', 'indiv-pad': 'cvb-padx-number' },
-        typography: { 'font:0-0': 'cvb-title-font-picker', 'weight-size:0-0': 'cvb-title-font-weight', 'weight-size:0-1': 'cvb-title-number' },
-        fill: { 'color:0-0': 'cvb-text-area-controls' },
+        'special:Label': { 'cvb-text-bg-swatch:0-0': 'cvb-text-bg-raw', 'cvb-text-bg-top-swatch': 'cvb-text-bg-top-swatch' },
+        layout: { 'dimensions:0-0': 'cvb-w', 'dimensions:0-1': 'cvb-h', 'exclude-padding:0-0': 'cvb-fullbleed-toggle', 'gap-1:0-0': 'cvb-gap-number', 'indiv-pad': 'cvb-padx-number', 'grid-picker:0-0': '[data-grid-picker="cvb-grid"]', 'cvb-img-ratio:0-0': 'cvb-img-ratio', 'cvb-img-ratio:end': 'cvb-img-ratio-reset', 'cvb-label-mode:0-0': 'cvb-label-mode-group', 'cvb-label-pos:0-0': 'cvb-label-pos-group' },
+        typography: { 'font:0-0': 'cvb-title-font-picker', 'weight-size:0-0': 'cvb-title-font-weight', 'weight-size:0-1': 'cvb-title-number', 'text-alignment:0-0': 'cvb-align-group' },
+        /* 그라데이션 강도·시작 = 앱 줄이 보일 때만(display:flex) 잡음 — 단색·Even 에선 일 안 하는 칸이라 빈 칸 */
+        fill: { 'color:0-0': 'cvb-text-area-controls',
+          'card-grad-dir:0-0': '.cvb-grad-preset[data-graddir="180"]:not([data-grad-strong])', 'card-grad-dir:0-1': '.cvb-grad-preset[data-graddir="0"]', 'card-grad-dir:0-2': '.cvb-grad-preset[data-grad-strong]', 'card-grad-dir:0-3': '.cvb-grad-preset[data-graddir=""]',
+          'card-grad-op:0-0': '[id="cvb-grad-op-row"][style*="flex"] [id="cvb-grad-op-slider"]', 'card-grad-op:0-1': '[id="cvb-grad-op-row"][style*="flex"] [id="cvb-grad-op-number"]',
+          'card-grad-stop:0-0': '[id="cvb-grad-stop-row"][style*="flex"] [id="cvb-grad-stop-slider"]', 'card-grad-stop:0-1': '[id="cvb-grad-stop-row"][style*="flex"] [id="cvb-grad-stop-number"]' },
       },
       exc: {
         layout: { skip: ['dimensions:end', 'clip-content'] },
         typography: { skip: ['text-style', 'line-height'] },
-        fill: { skip: FILL_NONE },
+        /* 칸이 표준 줄로 나간 뒤 라벨만 남는 앱 줄 걷음 */
+        fill: { skip: FILL_NONE, drop: ['[data-slot-kind="card-overlay"] > .prop-row:not([id]):not(:has(input, button))', '[id="cvb-grad-op-row"]:not(:has(input))', '[id="cvb-grad-stop-row"]:not(:has(input))'] },
         effects: { skip: ['*'] }, selection: { skip: ['*'] },
         'special:Card': { drop: ['.prop-std-rest > .cvb-text-area-dim:not(:has(input, select, button))'] },
       } },
