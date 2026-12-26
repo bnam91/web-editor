@@ -43,7 +43,7 @@ export default {
     "block": "73",
     "rule": "countShape none = 이름 «Number color» + Text color 줄 숨김",
     "src": "js/props/prop-sticker.js:341",
-    "keep": "U403 A5 — 색 칸 = Fill color:0-0(.ui-fill 만) · 이름표 덩이(Shape fill/Number color)는 drop(숨은 보관함 · 노드 남김) · 줄 라벨 = 표준 «Color» — «Number color» 뜻 라벨은 라벨 갈래 판정 필요"
+    "keep": "U403 A5 · 지디 판 ② — 카운트 «없음» = Fill 색 줄 통째 #stk-colors-section(앱 이름표 «Number color» 보임 · labels.json 에 키 없음) · 모양 있음 = color:0-0(.ui-fill 만) + 이름표 «Shape fill» drop"
    },
    {
     "block": "60",
@@ -79,6 +79,48 @@ export default {
     "block": "x:showAnnotationProperties",
     "rule": "현빈 261223 확정(추천대로) ② — 글자색(annot-label-color)은 Fill 색 줄 통째(annot-fill-box) 안에 같이 감",
     "src": "js/props/prop-annotation.js:463"
+   },
+   {
+    "block": "63·64·61",
+    "rule": "Fill color-text·color-bg 줄 없음 — 글자 없음 · 칠 = Color 줄 하나(형광펜·아이콘 색)",
+    "src": "js/props/prop-sticker.js:273,299,326",
+    "keep": "U403 A5 · 지디 판(흐린 칸 0) — 다리에서 걷음(skip) · 대성: 문서에서 이 칸 지움"
+   },
+   {
+    "block": "65",
+    "rule": "Fill color-text·color-bg 줄 없음 — 글자 없음 · 화살표 색 = Color 줄 하나",
+    "src": "js/props/prop-sticker-arrow.js:78",
+    "keep": "U403 A5 · 지디 판(흐린 칸 0) — 다리에서 걷음(skip) · 대성: 문서에서 이 칸 지움"
+   },
+   {
+    "block": "59",
+    "rule": "Fill color-bg 줄 없음 — 바탕 = 모양 칠 = Color 줄(Shape fill) 그 칸 · color-text:0-0 = 산 칸 stk-txt(Text color) · color-text:end 없음 — 글자색엔 눈(숨김) 없음",
+    "src": "js/props/prop-sticker.js:334-342 · js/blocks/sticker-block.js:508",
+    "keep": "U403 A5 · 지디 판(흐린 칸 0) — 다리에서 걷음(skip) · 대성: 문서에서 이 칸 지움"
+   },
+   {
+    "block": "60",
+    "rule": "Fill color-bg 줄 없음 — 배경 = Color 줄(stk-text-colors-section) 그 칸 · color-text:0-0 = 산 칸 stk-t-color · color-text:end 없음 — 글자색엔 눈 없음",
+    "src": "js/props/prop-sticker.js:362-374",
+    "keep": "U403 A5 · 지디 판(흐린 칸 0) — 다리에서 걷음(skip) · 대성: 문서에서 이 칸 지움"
+   },
+   {
+    "block": "73",
+    "rule": "모양 있음 = 59 와 같음(color-bg 줄 · color-text:end 걷음 · 글자색 = stk-txt) · 카운트 «없음» = color-text 줄도 걷음 — 숫자색이 곧 bgColor, textColor 안 그림",
+    "src": "js/blocks/sticker-block.js:506-508 · js/props/prop-sticker.js:334",
+    "keep": "U403 A5 · 지디 판(흐린 칸 0) — 다리에서 걷음(skip) · 대성: 문서에서 이 칸 지움"
+   },
+   {
+    "block": "x:showAnnotationProperties",
+    "rule": "Fill color-text·color-bg 줄 없음 — 글자색·라벨 바탕 = Color 줄 통째(annot-fill-box) 안(현빈 261223 ②)",
+    "src": "js/props/prop-annotation.js:463-468",
+    "keep": "U403 A5 · 지디 판(흐린 칸 0) — 다리에서 걷음(skip) · 대성: 문서에서 이 칸 지움"
+   },
+   {
+    "block": "59·60·61·63·64·65·73·x:showAnnotationProperties",
+    "rule": "Fill cvar 줄 없음 — 이 묶음 패널엔 색 변수 칩 칸이 없음(흐림 → 걷음)",
+    "src": "js/props/prop-sticker.js · prop-annotation.js (‑color-chips 0)",
+    "keep": "U403 A5 · 지디 판(흐린 칸 0) — 다리에서 걷음(skip) · 대성: 문서에서 이 칸 지움"
    }
   ]
  },
