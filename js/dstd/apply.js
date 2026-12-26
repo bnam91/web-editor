@@ -235,7 +235,8 @@ function applyComp(panel, block, fam, st) {
     main.dataset.stdForm = st.form;
   }
   /* 절 차례 = 문서 머리 차례(지디 261227 Q5 ② (ㄱ) · 30·31·35·39·43) — 문서가 가진 앱 절만 · 맨 앞 것 자리에 문서 차례로 모음 */
-  const els = parts.map((p) => p.state && [...panel.querySelectorAll(COMP_SEC)].find((s) => s.dataset.secState === p.state)).filter(Boolean);
+  /* kind 띠 = 머리 .prop-section 안(_panel-frame.js:77-80) → 부모 달라 모음 틀어짐 · 띠는 늘 맨 앞이라 모음에서 뺌(지디 261227 ⑧ · 30·31·35·39·43) */
+  const els = parts.map((p) => p.state && [...panel.querySelectorAll(COMP_SEC)].find((s) => s.dataset.secState === p.state)).filter((e) => e && !e.matches('.prop-kind-band'));
   const same = els.filter((e) => e.parentElement === els[0]?.parentElement);
   if (same.length > 1) { const first = same.reduce((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_PRECEDING ? b : a)); const mark = document.createComment(''); first.before(mark); mark.replaceWith(...same); }
 }
