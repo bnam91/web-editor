@@ -5213,7 +5213,7 @@ function moveSelectedBlocks(direction, toEnd = false) {
     const u = b.closest('.row, .frame-block[data-text-frame]');
     /* 104(지디 · Figma 꼴 = 칸 안 블럭은 칸 안 형제 사이에서만) — 칸 «밖» row(다시 넣은 그리드를 감싼 row)를 잡으면 ⇧⌘[ ⇧⌘] 가 그리드 통째를 섹션 끝으로 보냈다 ⇒ 칸 직속 자식을 단위로(99 와 같은 술어) */
     const cell = b.closest('[data-grid-cell="true"]');
-    if (cell && (!u || (u.classList.contains('row') && window.unitRowOf && !window.unitRowOf(b)))) return [...cell.children].find(c => c.contains(b)) || null;   // 104 지디 — 칸 기본 글(칸 직속 · 단위 없음 u=null)도 칸 안 형제로
+    if (cell && (!u || (u.classList.contains('row') && window.unitRowOf && !window.unitRowOf(b)))) return b.parentElement === cell ? b : null;   // 104 지디 — 칸 «직속» 블럭만 칸 안 형제로 · 칸 안 프레임 속 깊은 블럭은 무동작(조상 프레임·그리드 안 움직임 · 네갭·샤샤)
     return u;
   };   // ★t2-06 가까운 쪽 — 템플릿 프레임은 row > 프레임이라 글자가 «바깥 row»(프레임 통째)를 집었다
 
