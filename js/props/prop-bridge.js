@@ -64,7 +64,7 @@ export function showBridgeProperties(block) {
       </div>` : `
       ${layoutSlotNumberHTML({ id: 'brg-w-number', label: '너비', value: width, min: 30, max: 860, step: 2 })}
       ${layoutSlotNumberHTML({ id: 'brg-d-number', label: '깊이', value: depth, min: 8, max: 90, step: 1 })}
-      ${layoutSlotNumberHTML({ id: 'brg-a-number', label: '곡률', value: arc, min: -200, max: 100, step: 1 })}`), { title: 'Tail' }),
+      ${layoutSlotNumberHTML({ id: 'brg-a-number', label: '곡률', value: arc, min: -200, max: 100, step: 1 })}`), { title: 'Tail', fold: compTabInScope(block) ? 'open' : undefined }),   // U403 F6 — Component 머리 끝 접기(section-component-45 end-slot-fold · 끔 = 옛 바이트)
       sec('position', positionSectionHTML({ prefix: 'brg', flowAlign6: compTabInScope(block), posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'brg', ialId: 'brg-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추
     ],
   });

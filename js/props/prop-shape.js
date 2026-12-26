@@ -241,7 +241,7 @@ export function showShapeProperties(block) {
         ${checkHTML({ id: 'shape-star-rating-toggle', label: 'Rating', checked: ratingOn, attrs: 'title="Use the stars as a rating — filled and empty stars get their own colors"' })}   <!-- 현빈 261123 «온/오프 = 체크» -->
         <input type="number" class="prop-number" id="shape-star-rating-num" min="${STAR_RATING_MIN}" max="${STAR_RATING_MAX}" value="${starRating ?? STAR_RATING_MAX}" ${ratingOn ? '' : 'readonly aria-disabled="true"'}${ratingOn ? '' : ' title="별점을 켜면 고칠 수 있다"'} style="width:48px">${/* g2#21 — 막힘 까닭 */ ''}
         <span id="shape-star-rating-preview" style="color:${ratingOnColor};letter-spacing:1px;${ratingOn ? '' : 'opacity:0.3'}">${starRatingPreview(starRating)}</span>
-      </div>` : ''),
+      </div>` : '', { fold: compTabInScope(block) ? 'open' : undefined }),   // U403 F6 — Component 머리 끝 접기(section-component-27 end-slot-fold · 끔 = 옛 바이트)
       // 플로팅 토글 = Position 절 머리 손잡이(§2-1) · X/Y · 회전
       sec('position', `
       ${positionSectionHTML({ prefix: 'shape', posEl: floatPosEl, flowAlign6: compTabInScope(block), rot: { p: 'shape', numberId: 'shape-rot-num', value: parseInt(block.dataset.shapeRotation || '0'), flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } })}`, { headTools: positionHeadToolsHTML({ prefix: 'shape', ialId: 'shape-overlay-toggle', ialOn: isFloatOverlay }) }),
@@ -310,7 +310,7 @@ export function showShapeProperties(block) {
           <input type="number" class="prop-number" id="shape-offset-d" value="10" step="1" min="-500" max="500" aria-label="Offset distance (px · negative = inside)" title="Distance (px · negative = inside)">
           <select class="prop-select" id="shape-offset-join" aria-label="Join"${shapeType === 'ellipse' ? ' aria-disabled="true" title="Circles have no corners"' : ''}><option value="round">Round</option><option value="miter" selected>Miter</option></select>
         </div>
-        <div class="prop-row"><button type="button" class="prop-btn" id="shape-offset-apply" style="width:100%"${_offsetWhy ? ` disabled aria-disabled="true" title="${_offsetWhy}"` : ' title="Create shape"'}>Create shape</button></div>` : '', { title: 'Offset Path' }),
+        <div class="prop-row"><button type="button" class="prop-btn" id="shape-offset-apply" style="width:100%"${_offsetWhy ? ` disabled aria-disabled="true" title="${_offsetWhy}"` : ' title="Create shape"'}>Create shape</button></div>` : '', { title: 'Offset Path', fold: compTabInScope(block) ? 'open' : undefined }),   // U403 F6 — Component 머리 끝 접기(section-component-22·25·27 end-slot-fold)
     ],
   });
   /* 막 생긴 «추가 줄»이 Fill 절에 떨어지면(별 하나 고름 → 「N번 별」 색 · 별점 켬 → 두 색 · 원 2개 이상 → 원마다 색) 접혀 있던 Fill 을 연다.
