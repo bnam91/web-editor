@@ -64,7 +64,7 @@ export default {
       sec: {
         kind: { 'tbl-style-select:0-0': '{p}-style-select' },
         'special:Header': { 'tbl-header-size-number:0-0': '{p}-header-size-number', 'tbl-header-bg-color:0-0': '{p}-header-bg-hex' },
-        content: { 'tbl-grid-picker': '{p}-grid-picker', 'tbl-col-ratio:0-0': ['{p}-col-ratio', '{p}-col-ratio-reset'], 'tbl-merge-headers:0-0': '{p}-merge-headers', 'tbl-align-group:0-0': '{p}-align-group', 'tbl-col-gap:0-0': '{p}-col-gap', 'tbl-row-gap:0-0': '{p}-row-gap',
+        content: { 'tbl-grid-picker': '{p}-grid-picker', 'tbl-col-ratio:0-0': '{p}-col-ratio', 'tbl-col-ratio:end': '{p}-col-ratio-reset', 'tbl-merge-headers:0-0': '{p}-merge-headers', 'tbl-align-group:0-0': '{p}-align-group', 'tbl-col-gap:0-0': '{p}-col-gap', 'tbl-row-gap:0-0': '{p}-row-gap',
           'tbl-rowh-number:0-0': '{p}-rowh-number', 'tbl-row-h-item': '{p}-rowh-body', 'tbl-rowh-toggle:0-0': '{p}-rowh-toggle', 'tbl-show-header:0-0': '{p}-show-header' },
         'special:Column Colors': { 'tbl-col-bg': '{p}-col-colors-section' },
         'special:Cell': { 'tblc-img-add:0-0': 'tblc-img-add', 'tblc-img-add:end': 'tblc-img-del', 'tblc-img-round:0-0': 'tblc-img-round', 'tblc-merge:0-0': 'tblc-merge' },
