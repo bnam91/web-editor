@@ -3626,7 +3626,7 @@ export default {
  },
  "section-component-36@main": {
   "id": "section-component-36@main",
-  "saved": "2026-12-26T18:23:37.122Z",
+  "saved": "2026-12-26T22:01:14.654Z",
   "rows": [
    {
     "kind": "sec",
@@ -3688,9 +3688,29 @@ export default {
     "state": "special:Chat",
     "rid": "sec-chat",
     "note": "8910 CTGTB4 sec «special:Chat» · 블럭 36 · js/props/prop-chat.js"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "@lbl-left-text-color",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "chb-color-left-color",
+    "note": "#chb-color-left-{color · js/props/prop-chat.js:213 · 8910 36#6 colorRow · A · 그 판 앱 자리 selection · 라벨 앱 화면 글 «@lbl-left-text-color»(지디 261225 ①)"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "@lbl-right-text-color",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "chb-color-right-color",
+    "note": "#chb-color-right-{color · js/props/prop-chat.js:214 · 8910 36#15 colorRow · A · 그 판 앱 자리 selection · 라벨 앱 화면 글 «@lbl-right-text-color»(지디 261225 ①)"
    }
   ],
-  "ids": "Component 절 · 블럭 36 · card · js/props/prop-chat.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-content · chb-show-profile · chb-prop-item · chb-add-msg · chb-show-name · sec-chat\n뺀 줄 = chb-align-btn(항목 덩이 안 · 덩이째 옮김) · chb-stars-toggle(항목 덩이 안 · 덩이째 옮김) · chb-text-input(항목 덩이 안 · 덩이째 옮김) · chb-profile-thumb(항목 덩이 안 · 덩이째 옮김) · chb-profile-name-input(항목 덩이 안 · 덩이째 옮김) · chb-hide-profile(항목 덩이 안 · 덩이째 옮김) · chb-stars-num(항목 덩이 안 · 덩이째 옮김) · chb-lines-hint(항목 덩이 안 · 덩이째 옮김) · chb-color-left-color(앱 prop-chat.js:212-214 — 왼·오른 말풍선 색 = Selection Colors 한 집(card.js 36 selection 다리) · Component 줄이면 두 집(U403 블럭 파 card · 지디 261227)) · chb-color-right-color(앱 prop-chat.js:212-214 — 왼·오른 말풍선 색 = Selection Colors 한 집(card.js 36 selection 다리) · Component 줄이면 두 집(U403 블럭 파 card · 지디 261227))",
+  "ids": "Component 절 · 블럭 36 · card · js/props/prop-chat.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-content · chb-show-profile · chb-prop-item · chb-add-msg · chb-show-name · sec-chat · chb-color-left-color · chb-color-right-color\n뺀 줄 = chb-align-btn(항목 덩이 안 · 덩이째 옮김) · chb-stars-toggle(항목 덩이 안 · 덩이째 옮김) · chb-text-input(항목 덩이 안 · 덩이째 옮김) · chb-profile-thumb(항목 덩이 안 · 덩이째 옮김) · chb-profile-name-input(항목 덩이 안 · 덩이째 옮김) · chb-hide-profile(항목 덩이 안 · 덩이째 옮김) · chb-stars-num(항목 덩이 안 · 덩이째 옮김) · chb-lines-hint(항목 덩이 안 · 덩이째 옮김)",
   "dropped": [
    {
     "rid": "chb-align-btn",
@@ -3739,18 +3759,6 @@ export default {
     "id": "chb-lines-hint",
     "st": "A",
     "why": "항목 덩이 안 · 덩이째 옮김"
-   },
-   {
-    "rid": "chb-color-left-color",
-    "id": "chb-color-left-{color",
-    "st": "A",
-    "why": "앱 prop-chat.js:212-214 — 왼·오른 말풍선 색 = Selection Colors 한 집(card.js 36 selection 다리) · Component 줄이면 두 집(U403 블럭 파 card · 지디 261227)"
-   },
-   {
-    "rid": "chb-color-right-color",
-    "id": "chb-color-right-{color",
-    "st": "A",
-    "why": "앱 prop-chat.js:212-214 — 왼·오른 말풍선 색 = Selection Colors 한 집(card.js 36 selection 다리) · Component 줄이면 두 집(U403 블럭 파 card · 지디 261227)"
    }
   ]
  },
