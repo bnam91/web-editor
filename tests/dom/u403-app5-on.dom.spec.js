@@ -49,7 +49,7 @@ for (const n of ['14', '15', '16', '17', '18', '19']) {
     else test.info().annotations.push({ type: '못 잼', description: `${n} 처음부터 채움 있음 → ＋ 길 안 잼` });
     if (n === '14') {   /* mol-hint 글 (가)(지디 261227 · 대성 f2bee6137): Component 탭 asset-ratio 줄 0-0 = 문서 글(«Ratio» 등) 보임 + 끝 칸 사슬 · 스샷 */
       await page.evaluate(() => document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="component"]')?.click());
-      const h = await page.evaluate(() => { const r = document.querySelector('#panel-right [data-rid="asset-ratio"]'); const z = r?.querySelector('.slot[data-k="0-0"]'); return { row: !!r, txt: (z?.textContent || '').trim(), vis: !!(z && z.getClientRects().length), chain: !!r?.querySelector('#asset-ratio') }; });
+      const h = await page.evaluate(() => { const r = document.querySelector('#panel-right [data-rid="asset-ratio"]'); const z = r?.querySelector('.slot[data-k$=":0-0"]'); return { row: !!r, txt: (z?.textContent || '').trim(), vis: !!(z && z.getClientRects().length), chain: !!r?.querySelector('#asset-ratio') }; });
       console.log(`[app5 14 hint] ${JSON.stringify(h)}`); await shot(page, '14-component');
       expect.soft(h.vis && h.txt.length > 0, `★mol-hint 14 asset-ratio 0-0 글 보임 «${h.txt}»`).toBe(true);
       expect.soft(h.chain, '★mol-hint 14 끝 칸 사슬 #asset-ratio 그대로').toBe(true);
