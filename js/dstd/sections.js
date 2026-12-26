@@ -3561,7 +3561,7 @@ export default {
  },
  "section-component-37@main": {
   "id": "section-component-37@main",
-  "saved": "2026-12-26T06:40:07.567Z",
+  "saved": "2026-12-26T06:51:09.751Z",
   "rows": [
    {
     "kind": "sec",
@@ -3572,6 +3572,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "kind",
     "rid": "sec-type",
     "note": "8910 CTGTB4 sec «Type» · 블럭 37 · js/props/prop-grid.js"
    },
@@ -3601,6 +3602,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content-nested-lines",
     "note": "8910 CTGTB4 sec «Content › Nested Lines» · 블럭 37 · js/props/prop-grid.js"
    },
@@ -3622,6 +3624,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content-columns",
     "note": "8910 CTGTB4 sec «Content › Columns» · 블럭 37 · js/props/prop-grid.js"
    },
@@ -3641,18 +3644,18 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content-lines",
     "note": "8910 CTGTB4 sec «Content › Lines» · 블럭 37 · js/props/prop-grid.js"
    },
    {
-    "mol": "mol-btn",
+    "mol": "mol-select",
     "label": "none",
     "val": {
      "0-0": "Line add"
     },
-    "end": "end-slot-fill-head",
     "rid": "grd-line-add-kind",
-    "note": "#grd-line-add-kind · js/props/prop-grid.js:1490 · 8910 37#5 secAdd · R · 그 판 앱 자리 content"
+    "note": "#grd-line-add-kind · js/props/prop-grid.js:1490 · 8910 37#5 secAdd · R · 그 판 앱 자리 content · catfix: 앱 select · 머리 ＋ 아님(chart-grid-catfix ②)"
    },
    {
     "mod": "mod-item-group",
@@ -3689,6 +3692,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content-selected-line",
     "note": "8910 CTGTB4 sec «Content › Selected Line» · 블럭 37 · js/props/prop-grid.js"
    },
@@ -3734,6 +3738,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content-divider",
     "note": "8910 CTGTB4 sec «Content › Divider» · 블럭 37 · js/props/prop-grid.js"
    },
@@ -3748,14 +3753,11 @@ export default {
     "note": "#grd-divider-h · js/props/prop-grid.js:3926 · 8910 37#11 slotNumber · A · 그 판 앱 자리 content"
    },
    {
-    "mol": "mol-num",
+    "mol": "mol-slider",
     "label": "top",
     "lab": "Divider w",
-    "val": {
-     "0-0": "0"
-    },
     "rid": "grd-divider-w-slider",
-    "note": "#grd-divider-w-slider · js/props/prop-grid.js:3930 · 8910 37#12 slotNumber · A · 그 판 앱 자리 content"
+    "note": "#grd-divider-w-slider · js/props/prop-grid.js:3930 · 8910 37#12 slotNumber · A · 그 판 앱 자리 content · catfix: 앱 range + number(chart-grid-catfix ②)"
    },
    {
     "mol": "mol-color",
@@ -3776,6 +3778,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content-pill",
     "note": "8910 CTGTB4 sec «Content › Pill» · 블럭 37 · js/props/prop-grid.js"
    },
@@ -3790,14 +3793,11 @@ export default {
     "note": "#grd-badge-{color · js/props/prop-grid.js:3946 · 8910 37#15 colorRow · A · 그 판 앱 자리 content"
    },
    {
-    "mol": "mol-num",
+    "mol": "mol-slider",
     "label": "top",
     "lab": "Badge radius",
-    "val": {
-     "0-0": "0"
-    },
     "rid": "grd-badge-radius-slider",
-    "note": "#grd-badge-radius-slider · js/props/prop-grid.js:3946 · 8910 37#16 slotNumber · A · 그 판 앱 자리 content"
+    "note": "#grd-badge-radius-slider · js/props/prop-grid.js:3946 · 8910 37#16 slotNumber · A · 그 판 앱 자리 content · catfix: 앱 range + number"
    },
    {
     "kind": "sec",
@@ -3808,6 +3808,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "content",
     "rid": "sec-content-image",
     "note": "8910 CTGTB4 sec «Content › Image» · 블럭 37 · js/props/prop-grid.js"
    },
@@ -3896,6 +3897,13 @@ export default {
     "note": "#grd-img-radius · js/props/prop-grid.js:1988 · 8910 37#26 slotNumber · A · 그 판 앱 자리 content"
    },
    {
+    "mol": "mol-seg3",
+    "label": "short",
+    "lab": "@lbl-alignment",
+    "rid": "grd-halign-group",
+    "note": "#grd-halign-group · js/props/prop-grid.js:4318~4325 · 판 가로 정렬 = Component Content(29 D 줄 그대로 · fixB 37 catfix ②) · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤)"
+   },
+   {
     "kind": "sec",
     "title": "@lbl-grid",
     "end": false,
@@ -3904,15 +3912,17 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Grid",
     "rid": "sec-grid",
     "note": "8910 CTGTB4 sec «Grid» · 블럭 37 · js/props/prop-grid.js"
    },
    {
     "mol": "mol-text",
     "label": "top",
-    "lab": "Col ratio",
+    "lab": "@lbl-ratio",
     "rid": "grd-col-ratio",
-    "note": "#grd-col-ratio · js/props/prop-grid.js:2807 · 8910 37#27 textField · A · 그 판 앱 자리 special:Grid"
+    "note": "#grd-col-ratio · js/props/prop-grid.js:2807 · 8910 37#27 textField · A · 그 판 앱 자리 special:Grid · 끝 칸 end-slot-reset(CTGTB4 끝 슬롯 ↺) · 라벨 앱 화면 글 «Ratio»(지디 261225 ①)",
+    "end": "end-slot-reset"
    },
    {
     "mol": "mol-btn",
@@ -3925,24 +3935,21 @@ export default {
     "note": "#grd-flatten-cols · js/props/prop-grid.js:2825 · 8910 37#28 secAdd · R · 그 판 앱 자리 special:Grid"
    },
    {
-    "mol": "mol-num",
-    "label": "top",
-    "lab": "Row h item",
-    "val": {
-     "0-0": "0"
-    },
-    "rid": "grd-row-h-item",
-    "note": "#grd-row-h-item · js/props/prop-grid.js:2871 · 8910 37#29 slotNumber · A · 그 판 앱 자리 special:Grid"
+    "mol": "mol-btn",
+    "label": "short",
+    "lab": "@lbl-row-height",
+    "rid": "grd-rowh-toggle",
+    "note": "#grd-row-h-item · js/props/prop-grid.js:2871 · 8910 37#29 slotNumber · A · 그 판 앱 자리 special:Grid · catfix: 앱 id 없음 → 29 grd-rowh-toggle 줄(#grd-rowh-toggle + #grd-rowh-body · prop-grid.js:2873~2876 · fixB 37 catfix ④)",
+    "end": "end-slot-fold"
    },
    {
-    "mol": "mol-btn",
+    "mol": "mol-select",
     "label": "none",
     "val": {
      "0-0": "Kid add"
     },
-    "end": "end-slot-fill-head",
     "rid": "grd-kid-add-kind",
-    "note": "#grd-kid-add-kind · js/props/prop-grid.js:2928 · 8910 37#43 secAdd · R · 그 판 앱 자리 special:Grid"
+    "note": "#grd-kid-add-kind · js/props/prop-grid.js:2928 · 8910 37#43 secAdd · R · 그 판 앱 자리 special:Grid · catfix: 앱 select(chart-grid-catfix ②)"
    },
    {
     "kind": "sec",
@@ -3953,6 +3960,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Grid",
     "rid": "sec-outer-stroke",
     "note": "8910 CTGTB4 sec «Outer stroke» · 블럭 37 · js/props/prop-grid.js"
    },
@@ -3988,6 +3996,7 @@ export default {
      "end-slot-fold"
     ],
     "fill": {},
+    "state": "special:Grid",
     "rid": "sec-cell-lines",
     "note": "8910 CTGTB4 sec «Cell lines» · 블럭 37 · js/props/prop-grid.js"
    },
@@ -4002,22 +4011,22 @@ export default {
     "note": "#grd-rule-on · js/props/prop-grid.js:3244 · 8910 37#33 secAdd · R · 그 판 앱 자리 special:Grid"
    },
    {
-    "mol": "mol-check",
+    "mol": "mol-btn",
     "label": "none",
     "val": {
      "0-0": "Colrule all"
     },
     "rid": "grd-colrule-all",
-    "note": "#grd-colrule-all · js/props/prop-grid.js:? · 8910 37#34 checkRow · A · 그 판 앱 자리 special:Grid"
+    "note": "#grd-colrule-all · js/props/prop-grid.js:? · 8910 37#34 checkRow · A · 그 판 앱 자리 special:Grid · catfix: 앱 Show all/Hide all 단추(chart-grid-catfix ②)"
    },
    {
-    "mol": "mol-check",
+    "mol": "mol-btn",
     "label": "none",
     "val": {
      "0-0": "Rowrule all"
     },
     "rid": "grd-rowrule-all",
-    "note": "#grd-rowrule-all · js/props/prop-grid.js:? · 8910 37#35 checkRow · A · 그 판 앱 자리 special:Grid"
+    "note": "#grd-rowrule-all · js/props/prop-grid.js:? · 8910 37#35 checkRow · A · 그 판 앱 자리 special:Grid · catfix: 앱 Show all/Hide all 단추"
    },
    {
     "mol": "mol-num",
@@ -4087,7 +4096,7 @@ export default {
     "note": "#grd-rowrule-{color · js/props/prop-grid.js:? · 8910 37#42 colorRow · A · 그 판 앱 자리 special:Grid"
    }
   ],
-  "ids": "Component 절 · 블럭 37 · chart · js/props/prop-grid.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · grd-ifg-preset · grd-ifg-icon-scale · sec-content-nested-lines · grd-nest-hint · sec-content-columns · grd-nest-valign-group · sec-content-lines · grd-line-add-kind · grd-line-dup-btn · grd-cell-add-icon-btn · grd-line-summary · sec-content-selected-line · grd-line-kind · grd-line-gap-h · grd-line-align · grd-line-reset · sec-content-divider · grd-divider-h · grd-divider-w-slider · grd-divider-color · sec-content-pill · grd-badge-color · grd-badge-radius-slider · sec-content-image · grd-img-cbg-color · grd-img-ctext · grd-circle-kid-add · grd-img-ctcol-color · grd-img-ctsize · grd-img-pick-btn · grd-img-width-pct · grd-img-height · grd-img-radius · sec-grid · grd-col-ratio · grd-flatten-cols · grd-row-h-item · grd-kid-add-kind · sec-outer-stroke · grd-outline-on · grd-outline-group · grd-outline-stroke · sec-cell-lines · grd-rule-on · grd-colrule-all · grd-rowrule-all · grd-colrule-w · grd-rowrule-w · grd-colrule-inset · grd-rowrule-inset · grd-col · grd-colrule-color · grd-rowrule-color"
+  "ids": "Component 절 · 블럭 37 · chart · js/props/prop-grid.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · grd-ifg-preset · grd-ifg-icon-scale · sec-content-nested-lines · grd-nest-hint · sec-content-columns · grd-nest-valign-group · sec-content-lines · grd-line-add-kind · grd-line-dup-btn · grd-cell-add-icon-btn · grd-line-summary · sec-content-selected-line · grd-line-kind · grd-line-gap-h · grd-line-align · grd-line-reset · sec-content-divider · grd-divider-h · grd-divider-w-slider · grd-divider-color · sec-content-pill · grd-badge-color · grd-badge-radius-slider · sec-content-image · grd-img-cbg-color · grd-img-ctext · grd-circle-kid-add · grd-img-ctcol-color · grd-img-ctsize · grd-img-pick-btn · grd-img-width-pct · grd-img-height · grd-img-radius · sec-grid · grd-col-ratio · grd-flatten-cols · grd-row-h-item · grd-kid-add-kind · sec-outer-stroke · grd-outline-on · grd-outline-group · grd-outline-stroke · sec-cell-lines · grd-rule-on · grd-colrule-all · grd-rowrule-all · grd-colrule-w · grd-rowrule-w · grd-colrule-inset · grd-rowrule-inset · grd-col · grd-colrule-color · grd-rowrule-color · grd-halign-group"
  },
  "section-component-38@main": {
   "id": "section-component-38@main",

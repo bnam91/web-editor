@@ -70,6 +70,20 @@ const gridCompExc = {
     notes: ['CTGTB4 component_v2.6-target 29#20~35 · 차례 Ratio › Flatten › 행 높이 › … › 블럭 넣기(블럭 넣기 끝 = catfix 차례) · 행 높이 grd-rowh-toggle = catfix 묶음 2 줄 덧(칸 0-0 = grd-rowh-body · 끝 칸 = 접기 단추)'],
   },
 };
+/* 37 인포 Component 절 문서(section-component-37@main · 지디 1f21afb) — 29 gridComp 와 같은 앱 칸은 그 열쇠 그대로 · 37 몫 = Type(kind) 프리셋·아이콘 크기 + Content › Image 원(원 칠·글·블럭 넣기·글 색·글 크기)
+ * 29 의 D 덧 머리 special:Layout·special:Appearance 는 37 문서에 없음 — 37 블럭 간격은 Design layout gap:0-1(ifgSec) 그대로 */
+const CIRCLE = (w) => `원 그림 줄${w ? ' · ' + w : ''}을 고를 때만 있어요`;
+const { 'special:Layout': _l37, 'special:Appearance': _p37, ...gridComp37 } = gridComp;
+const ifgComp = {
+  ...gridComp37,
+  kind: { 'grd-ifg-preset:0-0': '{p}-ifg-preset', 'grd-ifg-icon-scale:0-0': '{p}-ifg-icon-scale' },
+  content: { ...gridComp.content, 'grd-img-cbg-color:0-0': '{p}-img-cbg-hex', 'grd-img-ctext:0-0': '{p}-img-ctext', 'grd-circle-kid-add:0-0': '{p}-circle-kid-add', 'grd-img-ctcol-color:0-0': '{p}-img-ctcol-hex', 'grd-img-ctsize:0-0': '{p}-img-ctsize' },
+};
+const ifgCompExc = {
+  ...gridCompExc,
+  content: { ...gridCompExc.content, dimIfMissing: { ...gridCompExc.content.dimIfMissing, 'grd-img-cbg-color:0-0': CIRCLE(''), 'grd-img-ctext:0-0': CIRCLE(''), 'grd-circle-kid-add:0-0': CIRCLE(''), 'grd-img-ctcol-color:0-0': CIRCLE('글자 넣은'), 'grd-img-ctsize:0-0': CIRCLE('글자 넣은') },
+    notes: ['CTGTB4 37#3~26 · 29 와 같은 칸 = gridComp 열쇠 · 원 줄 5 = 37 몫(js/props/prop-grid.js:1924~1947 · 글 색·크기 = 원 안 글 있을 때만)'] },
+};
 const ifgSec = { ...gridSec, layout: { ...gridSec.layout, 'gap:0-1': ['{p}-row-gap-number', '{p}-child-gap-number'] } };
 const { appearance: _a37, ...ifgExc0 } = gridExc;
 const ifgExc = { ...ifgExc0, layout: { dim: { 'dimensions:0-1': '높이는 내용이 정해요(Hug)', 'clip-content:0-0': NO }, dimIfMissing: GAP_MISS0, notes: ['판정 3 (가) 반영 중 · 시험 전 · grd-col-gap → gap:0-0 · grd-row-gap + 블럭 간격 grd-child-gap → gap:0-1(값 배열) · 1열/1행·자식 없음 = 앱이 칸 안 그림 → dimIfMissing'] } };
@@ -79,7 +93,7 @@ export default {
   blocks: ['29', '37', '30', '55', '32'],
   sec: {},
   byBlock: [
-    { sel: '.grid-block[data-ifg-preset]', p: 'grd', sec: ifgSec, exc: ifgExc },
+    { sel: '.grid-block[data-ifg-preset]', p: 'grd', compDoc: 'section-component-37@main', sec: { ...ifgSec, ...ifgComp }, exc: { ...ifgExc, ...ifgCompExc } },
     { sel: '.grid-block', p: 'grd', compDoc: 'section-component-29@main', sec: { ...gridSec, ...gridComp }, exc: { ...gridExc, ...gridCompExc } },
     {
       sel: '.duo-block', p: 'grd', compDoc: 'section-component-55@main',
