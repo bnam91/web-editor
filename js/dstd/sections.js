@@ -9111,12 +9111,28 @@ export default {
     ],
     "not": [
      "12",
+     "29",
      "35",
+     "37",
      "41",
      "43",
-     "50"
+     "50",
+     "55"
     ],
-    "note": "29 not 풂(지디 261227 ⓔ6 · CTGTB4 29 Design size 그대로) — 29·55 = 0-0 Width · 0-1 Fixed/Fill(prop-grid.js:3405 grd-width-mode · 높이 = Hug)"
+    "note": "not 29·37·55(지디 261227 (나) · 344 inline 이 이김 — dimensions-w 줄) · 옛 ⓔ6 «0-1 Fixed/Fill» 거둠"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "@lbl-dimensions",
+    "end": "end-slot-pin",
+    "rid": "dimensions-w",
+    "only": [
+     "29",
+     "37",
+     "55"
+    ],
+    "note": "29·37·55 크기 = W 칸 하나 + 칸 끝 너비 모드 select(Fixed/Fill) inline(prop-grid.js:3401 _grdWidthRowHtml · _layout-section.js:86 mode.inline · 344 현빈 11612·지디 261205) · 높이 칸 없음(칸·줄이 정함) — 0-1 칸 없음(지디 261227 (나))"
    },
    {
     "mol": "mol-gpick",
