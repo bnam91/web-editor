@@ -251,7 +251,7 @@ export default {
  },
  "section-component-06@main": {
   "id": "section-component-06@main",
-  "saved": "2026-12-24T19:10:59.116Z",
+  "saved": "2026-12-26T17:54:01.684Z",
   "rows": [
    {
     "kind": "sec",
@@ -289,19 +289,19 @@ export default {
    {
     "mol": "mol-select",
     "label": "short",
-    "lab": "Label shape",
+    "lab": "@lbl-style",
     "rid": "label-shape-select",
-    "note": "#label-shape-select · js/props/prop-text-template.js:225 · 8910 06#2 dropdown · A · 그 판 앱 자리 kind"
+    "note": "#label-shape-select · js/props/prop-text-template.js:225 · 8910 06#2 dropdown · A · 그 판 앱 자리 kind · 라벨 앱 화면 글 «Style»(지디 261225 ①)"
    },
    {
     "mol": "mol-color",
     "label": "short",
-    "lab": "Label bg",
+    "lab": "@lbl-tag-fill",
     "val": {
      "0-0": "000000 100"
     },
     "rid": "label-bg-color",
-    "note": "#label-bg-color · js/props/prop-annotation.js:717 · 8910 06#3 colorRow · A · 그 판 앱 자리 kind"
+    "note": "#label-bg-color · js/props/prop-annotation.js:719 · 8910 06#3 colorRow · A · 그 판 앱 자리 kind · 라벨 앱 화면 글 «Tag fill»(지디 261225 ①)"
    },
    {
     "mol": "mol-btn",
@@ -315,9 +315,9 @@ export default {
    {
     "mol": "mol-slider",
     "label": "short",
-    "lab": "Label pill height",
+    "lab": "@lbl-tag-height",
     "rid": "label-pill-height-number",
-    "note": "#label-pill-height-number · js/props/prop-text-template.js:199 · 8910 06#9 sliderRow · A · 그 판 앱 자리 부른 절(prop-text-template.js:197)"
+    "note": "#label-pill-height-number · js/props/prop-text-template.js:199 · 8910 06#9 sliderRow · A · 그 판 앱 자리 부른 절(prop-text-template.js:197) · 라벨 앱 화면 글 «Tag height»(지디 261225 ①)"
    },
    {
     "mol": "mol-slider",
@@ -405,7 +405,7 @@ export default {
  },
  "section-component-09@main": {
   "id": "section-component-09@main",
-  "saved": "2026-12-25T14:49:39.218Z",
+  "saved": "2026-12-26T17:54:01.684Z",
   "rows": [
    {
     "kind": "sec",
@@ -486,12 +486,12 @@ export default {
    {
     "mol": "mol-num",
     "label": "top",
-    "lab": "Item height",
+    "lab": "@lbl-tag-height",
     "val": {
      "0-0": "0"
     },
     "rid": "lg-item-height-number",
-    "note": "#lg-item-height-number · js/props/prop-label-group.js:144 · 8910 09#6 slotNumber · A · 그 판 앱 자리 kind"
+    "note": "#lg-item-height-number · js/props/prop-label-group.js:144 · 8910 09#6 slotNumber · A · 그 판 앱 자리 kind · 라벨 앱 화면 글 «Tag height»(지디 261225 ①)"
    }
   ],
   "ids": "Component 절 · 블럭 09 · text · js/props/prop-label-group.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · lg-kind-group · lg-style-select · sec-tag-group · lg-apply-all-btn · lg-preset-save-btn · lg-preset-name-input · prop-align-group · lg-item-height-number\n뺀 줄 = lg-item-color-color(DECISIONS-10-261223 판정 1(Selection 색 = Design 표준 Selection 절)·2(Fill = 라벨 색 줄 Text·Background) — 태그 글자색 = Design · 앱도 Design(Fill Text 줄 · prop-label-group.js:177 · 실측 ds-msg/TAB-SPLIT-09-261226) · 지디 261226)",
@@ -661,7 +661,7 @@ export default {
  },
  "section-component-12@main": {
   "id": "section-component-12@main",
-  "saved": "2026-12-26T16:01:52.628Z",
+  "saved": "2026-12-26T17:57:49.099Z",
   "rows": [
    {
     "kind": "sec",
@@ -699,9 +699,9 @@ export default {
    {
     "mol": "mol-seg3",
     "label": "short",
-    "lab": "Valign",
+    "lab": "@lbl-vertical-alignment",
     "rid": "qt-valign-group",
-    "note": "#qt-valign-group · js/props/prop-quote.js:271 · 8910 12#2 alignBtn · A"
+    "note": "#qt-valign-group · js/props/prop-quote.js:271 · 8910 12#2 alignBtn · A · 라벨 앱 화면 글 «Vertical alignment»(지디 261225 ①)"
    },
    {
     "mol": "mol-seg3",
@@ -713,12 +713,12 @@ export default {
    {
     "mol": "mol-color",
     "label": "short",
-    "lab": "@lbl-mark-color",
+    "lab": "@lbl-color",
     "val": {
      "0-0": "000000 100"
     },
     "rid": "qt-markcol-color",
-    "note": "#qt-markcol-{color · js/props/_section-spec.js:141 · 8910 12#4 colorRow · A · 라벨 앱 화면 글 «Mark color»(지디 261225 ①)"
+    "note": "#qt-markcol-{color · js/props/_section-spec.js:141 · 8910 12#4 colorRow · A · 라벨 앱 화면 글 «Color»(지디 261225 ①)"
    },
    {
     "mol": "mol-slider",
@@ -730,9 +730,9 @@ export default {
    {
     "mol": "mol-slider",
     "label": "short",
-    "lab": "@lbl-mark-position",
+    "lab": "@lbl-position",
     "rid": "qt-markdy-number",
-    "note": "#qt-markdy-number · js/props/prop-quote.js:282 · 8910 12#6 sliderRow · A · 라벨 앱 화면 글 «Mark position»(지디 261225 ①)"
+    "note": "#qt-markdy-number · js/props/prop-quote.js:282 · 8910 12#6 sliderRow · A · 라벨 앱 화면 글 «Position»(지디 261225 ①)"
    },
    {
     "mol": "mol-check",
@@ -1534,7 +1534,7 @@ export default {
  },
  "section-component-27@main": {
   "id": "section-component-27@main",
-  "saved": "2026-12-26T14:52:52.867Z",
+  "saved": "2026-12-26T17:58:34.247Z",
   "rows": [
    {
     "kind": "sec",
@@ -1582,9 +1582,9 @@ export default {
    {
     "mol": "mol-num",
     "label": "short",
-    "lab": "@lbl-point-radius",
+    "lab": "@lbl-radius",
     "rid": "shape-star-round-num",
-    "note": "#shape-star-round-num · js/props/prop-shape.js:226 · 8910 27#23 sliderRow · A · 그 판 앱 자리 kind · catfix: 앱 slot number · 라벨 앱 화면 글 «Point radius»(지디 261225 ①) · 앱 자리 kind(대성 261225 ⓐ · 머리째)",
+    "note": "#shape-star-round-num · js/props/prop-shape.js:226 · 8910 27#23 sliderRow · A · 그 판 앱 자리 kind · catfix: 앱 slot number · 라벨 앱 화면 글 «Radius»(지디 261225 ①) · 앱 자리 kind(대성 261225 ⓐ · 머리째)",
     "val": {
      "0-0": "0"
     }
@@ -1655,7 +1655,7 @@ export default {
  },
  "section-component-28@main": {
   "id": "section-component-28@main",
-  "saved": "2026-12-26T14:55:12.613Z",
+  "saved": "2026-12-26T17:58:34.247Z",
   "rows": [
    {
     "kind": "sec",
@@ -1673,9 +1673,9 @@ export default {
    {
     "mol": "mol-seg2",
     "label": "short",
-    "lab": "Layout mode",
+    "lab": "@lbl-mode",
     "rid": "ss-layout-mode",
-    "note": "#ss-layout-mode · js/props/prop-frame.js:660 · 8910 28#0 segRow · A · 그 판 앱 자리 kind"
+    "note": "#ss-layout-mode · js/props/prop-frame.js:660 · 8910 28#0 segRow · A · 그 판 앱 자리 kind · 라벨 앱 화면 글 «Mode»(지디 261225 ①)"
    },
    {
     "mol": "mol-hint",
@@ -1731,7 +1731,7 @@ export default {
  },
  "section-component-29@main": {
   "id": "section-component-29@main",
-  "saved": "2026-12-26T14:52:52.867Z",
+  "saved": "2026-12-26T17:54:01.684Z",
   "rows": [
    {
     "kind": "sec",
@@ -2070,9 +2070,9 @@ export default {
    {
     "mol": "mol-edge",
     "label": "short",
-    "lab": "Outline",
+    "lab": "@lbl-sides",
     "rid": "grd-outline-group",
-    "note": "#grd-outline-group · js/props/prop-grid.js:3026 · 8910 29#23 edgeSelect · A · 그 판 앱 자리 special:Grid"
+    "note": "#grd-outline-group · js/props/prop-grid.js:3026 · 8910 29#23 edgeSelect · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Sides»(지디 261225 ①)"
    },
    {
     "mod": "mod-stroke-sides",
@@ -2240,7 +2240,7 @@ export default {
  },
  "section-component-30@main": {
   "id": "section-component-30@main",
-  "saved": "2026-12-26T14:52:52.867Z",
+  "saved": "2026-12-26T18:01:16.424Z",
   "rows": [
    {
     "kind": "sec",
@@ -2430,7 +2430,8 @@ export default {
      "0-0": "Rowh"
     },
     "rid": "tbl-rowh-toggle",
-    "note": "#tbl-rowh-toggle · js/props/prop-table.js:393 · 8910 30#33 exception · K · keepOld(옛 몸 그대로) · 그 판 앱 자리 content"
+    "note": "#tbl-rowh-toggle · js/props/prop-table.js:393 · 8910 30#33 exception · K · keepOld(옛 몸 그대로) · 그 판 앱 자리 content · 라벨 앱 화면 글 «Row heights»(지디 261225 ①)",
+    "lab": "@lbl-row-heights"
    },
    {
     "kind": "sec",
@@ -2532,7 +2533,7 @@ export default {
  },
  "section-component-31@main": {
   "id": "section-component-31@main",
-  "saved": "2026-12-26T16:40:46.677Z",
+  "saved": "2026-12-26T17:57:49.099Z",
   "rows": [
    {
     "kind": "sec",
@@ -2592,7 +2593,7 @@ export default {
      "0-0": "Hint"
     },
     "rid": "prop-hint",
-    "note": "#prop-hint · js/props/_panel-frame.js:313 · 8910 31#33 readout · A"
+    "note": "#prop-hint · js/props/_panel-frame.js:367 · 8910 31#33 readout · A"
    },
    {
     "kind": "sec",
@@ -2674,12 +2675,12 @@ export default {
    {
     "mol": "mol-num",
     "label": "top",
-    "lab": "Cvbsel size",
+    "lab": "@lbl-title-size",
     "val": {
      "0-0": "0"
     },
     "rid": "cvbsel-size",
-    "note": "#cvbsel-size · js/props/prop-simple-card.js:164 · 8910 31#34 slotNumber · A"
+    "note": "#cvbsel-size · js/props/prop-simple-card.js:164 · 8910 31#34 slotNumber · A · 라벨 앱 화면 글 «Title size»(지디 261225 ①)"
    },
    {
     "mol": "mol-select",
@@ -3432,7 +3433,7 @@ export default {
  },
  "section-component-35@main": {
   "id": "section-component-35@main",
-  "saved": "2026-12-26T14:52:52.867Z",
+  "saved": "2026-12-26T17:54:01.684Z",
   "rows": [
    {
     "kind": "sec",
@@ -3489,14 +3490,14 @@ export default {
      "0-0": "0"
     },
     "rid": "stb-start-number",
-    "note": "#stb-start-number · js/props/prop-step.js:188 · 8910 35#11 slotNumber · A · 그 판 앱 자리 special:Badge · 앱 자리 special:Badge(대성 261225 ⓐ · 머리째)"
+    "note": "#stb-start-number · js/props/prop-step.js:189 · 8910 35#11 slotNumber · A · 그 판 앱 자리 special:Badge · 앱 자리 special:Badge(대성 261225 ⓐ · 머리째)"
    },
    {
     "mol": "mol-select",
     "label": "short",
-    "lab": "Badge fmt",
+    "lab": "@lbl-numbers",
     "rid": "stb-badge-fmt-select",
-    "note": "#stb-badge-fmt-select · js/props/prop-step.js:189 · 8910 35#12 dropdown · A · 그 판 앱 자리 special:Badge · 앱 자리 special:Badge(대성 261225 ⓐ · 머리째)"
+    "note": "#stb-badge-fmt-select · js/props/prop-step.js:190 · 8910 35#12 dropdown · A · 그 판 앱 자리 special:Badge · 라벨 앱 화면 글 «Numbers»(지디 261225 ①) · 앱 자리 special:Badge(대성 261225 ⓐ · 머리째)"
    },
    {
     "kind": "sec",
@@ -3526,7 +3527,7 @@ export default {
     },
     "end": "end-slot-fill-head",
     "rid": "stb-add-step",
-    "note": "#stb-add-step · js/props/prop-step.js:143 · 8910 35#5 secAdd · R · 그 판 앱 자리 content(머리)"
+    "note": "#stb-add-step · js/props/prop-step.js:144 · 8910 35#5 secAdd · R · 그 판 앱 자리 content(머리)"
    },
    {
     "mod": "mod-item-group",
@@ -3556,7 +3557,7 @@ export default {
      "0-0": "0"
     },
     "rid": "stb-desc-size-number",
-    "note": "#stb-desc-size-number · js/props/prop-step.js:266 · 8910 35#7 slotNumber · A · 그 판 앱 자리 content(끝) · 라벨 앱 화면 글 «Description size»(지디 261225 ①) · 앱 자리 content(대성 261225 ⓐ · 머리째)"
+    "note": "#stb-desc-size-number · js/props/prop-step.js:267 · 8910 35#7 slotNumber · A · 그 판 앱 자리 content(끝) · 라벨 앱 화면 글 «Description size»(지디 261225 ①) · 앱 자리 content(대성 261225 ⓐ · 머리째)"
    },
    {
     "mol": "mol-color",
@@ -3566,7 +3567,7 @@ export default {
      "0-0": "000000 100"
     },
     "rid": "stb-num-color-color",
-    "note": "#stb-num-color-{color · js/props/prop-step.js:181 · 8910 35#8 colorRow · A · 그 판 앱 자리 special:Step · hold Design(현빈 판정 1(가) 261223 · Selection)",
+    "note": "#stb-num-color-{color · js/props/prop-step.js:182 · 8910 35#8 colorRow · A · 그 판 앱 자리 special:Step · hold Design(현빈 판정 1(가) 261223 · Selection)",
     "hold": "design"
    },
    {
@@ -3577,7 +3578,7 @@ export default {
      "0-0": "000000 100"
     },
     "rid": "stb-title-color-color",
-    "note": "#stb-title-color-{color · js/props/prop-step.js:182 · 8910 35#9 colorRow · A · 그 판 앱 자리 special:Step · hold Design(현빈 판정 1(가) 261223 · Selection)",
+    "note": "#stb-title-color-{color · js/props/prop-step.js:183 · 8910 35#9 colorRow · A · 그 판 앱 자리 special:Step · hold Design(현빈 판정 1(가) 261223 · Selection)",
     "hold": "design"
    },
    {
@@ -3588,7 +3589,7 @@ export default {
      "0-0": "000000 100"
     },
     "rid": "stb-desc-color-color",
-    "note": "#stb-desc-color-{color · js/props/prop-step.js:183 · 8910 35#10 colorRow · A · 그 판 앱 자리 special:Step · hold Design(현빈 판정 1(가) 261223 · Selection)",
+    "note": "#stb-desc-color-{color · js/props/prop-step.js:184 · 8910 35#10 colorRow · A · 그 판 앱 자리 special:Step · hold Design(현빈 판정 1(가) 261223 · Selection)",
     "hold": "design"
    }
   ],
@@ -3723,7 +3724,7 @@ export default {
  },
  "section-component-37@main": {
   "id": "section-component-37@main",
-  "saved": "2026-12-26T06:51:09.751Z",
+  "saved": "2026-12-26T17:57:49.099Z",
   "rows": [
    {
     "kind": "sec",
@@ -3741,19 +3742,19 @@ export default {
    {
     "mol": "mol-seg2",
     "label": "short",
-    "lab": "Ifg preset",
+    "lab": "@lbl-preset",
     "rid": "grd-ifg-preset",
-    "note": "#grd-ifg-preset · js/props/prop-grid.js:3599 · 8910 37#1 segRow · A · 그 판 앱 자리 kind"
+    "note": "#grd-ifg-preset · js/props/prop-grid.js:3599 · 8910 37#1 segRow · A · 그 판 앱 자리 kind · 라벨 앱 화면 글 «Preset»(지디 261225 ①)"
    },
    {
     "mol": "mol-num",
     "label": "top",
-    "lab": "Ifg icon scale",
+    "lab": "@lbl-icon-size",
     "val": {
      "0-0": "0"
     },
     "rid": "grd-ifg-icon-scale",
-    "note": "#grd-ifg-icon-scale · js/props/prop-grid.js:3603 · 8910 37#2 slotNumber · A · 그 판 앱 자리 kind"
+    "note": "#grd-ifg-icon-scale · js/props/prop-grid.js:3603 · 8910 37#2 slotNumber · A · 그 판 앱 자리 kind · 라벨 앱 화면 글 «Icon size»(지디 261225 ①)"
    },
    {
     "kind": "sec",
@@ -3868,19 +3869,19 @@ export default {
    {
     "mol": "mol-num",
     "label": "top",
-    "lab": "Line gap h",
+    "lab": "@lbl-spacer",
     "val": {
      "0-0": "0"
     },
     "rid": "grd-line-gap-h",
-    "note": "#grd-line-gap-h · js/props/prop-grid.js:3922 · 8910 37#10 slotNumber · A · 그 판 앱 자리 content"
+    "note": "#grd-line-gap-h · js/props/prop-grid.js:3922 · 8910 37#10 slotNumber · A · 그 판 앱 자리 content · 라벨 앱 화면 글 «Spacer»(지디 261225 ①)"
    },
    {
     "mol": "mol-select",
     "label": "short",
-    "lab": "Line align",
+    "lab": "@lbl-alignment",
     "rid": "grd-line-align",
-    "note": "#grd-line-align · js/props/prop-grid.js:3939 · 8910 37#14 dropdown · A · 그 판 앱 자리 content"
+    "note": "#grd-line-align · js/props/prop-grid.js:3939 · 8910 37#14 dropdown · A · 그 판 앱 자리 content · 라벨 앱 화면 글 «Alignment»(지디 261225 ①)"
    },
    {
     "mol": "mol-btn",
@@ -3907,19 +3908,19 @@ export default {
    {
     "mol": "mol-num",
     "label": "top",
-    "lab": "Divider h",
+    "lab": "@lbl-weight",
     "val": {
      "0-0": "0"
     },
     "rid": "grd-divider-h",
-    "note": "#grd-divider-h · js/props/prop-grid.js:3926 · 8910 37#11 slotNumber · A · 그 판 앱 자리 content"
+    "note": "#grd-divider-h · js/props/prop-grid.js:3926 · 8910 37#11 slotNumber · A · 그 판 앱 자리 content · 라벨 앱 화면 글 «Weight»(지디 261225 ①)"
    },
    {
     "mol": "mol-slider",
     "label": "top",
-    "lab": "Divider w",
+    "lab": "@lbl-length",
     "rid": "grd-divider-w-slider",
-    "note": "#grd-divider-w-slider · js/props/prop-grid.js:3930 · 8910 37#12 slotNumber · A · 그 판 앱 자리 content · catfix: 앱 range + number(chart-grid-catfix ②)"
+    "note": "#grd-divider-w-slider · js/props/prop-grid.js:3930 · 8910 37#12 slotNumber · A · 그 판 앱 자리 content · catfix: 앱 range + number(chart-grid-catfix ②) · 라벨 앱 화면 글 «Length»(지디 261225 ①)"
    },
    {
     "mol": "mol-color",
@@ -3957,9 +3958,9 @@ export default {
    {
     "mol": "mol-slider",
     "label": "top",
-    "lab": "Badge radius",
+    "lab": "@lbl-radius",
     "rid": "grd-badge-radius-slider",
-    "note": "#grd-badge-radius-slider · js/props/prop-grid.js:3946 · 8910 37#16 slotNumber · A · 그 판 앱 자리 content · catfix: 앱 range + number"
+    "note": "#grd-badge-radius-slider · js/props/prop-grid.js:3946 · 8910 37#16 slotNumber · A · 그 판 앱 자리 content · catfix: 앱 range + number · 라벨 앱 화면 글 «Radius»(지디 261225 ①)"
    },
    {
     "kind": "sec",
@@ -3977,19 +3978,19 @@ export default {
    {
     "mol": "mol-color",
     "label": "short",
-    "lab": "Img cbg",
+    "lab": "@lbl-fill",
     "val": {
      "0-0": "000000 100"
     },
     "rid": "grd-img-cbg-color",
-    "note": "#grd-img-cbg-{color · js/props/prop-grid.js:? · 8910 37#18 colorRow · A · 그 판 앱 자리 content"
+    "note": "#grd-img-cbg-{color · js/props/prop-grid.js:? · 8910 37#18 colorRow · A · 그 판 앱 자리 content · 라벨 앱 화면 글 «Fill»(지디 261225 ①)"
    },
    {
     "mol": "mol-text",
     "label": "top",
-    "lab": "Img ctext",
+    "lab": "@lbl-text",
     "rid": "grd-img-ctext",
-    "note": "#grd-img-ctext · js/props/prop-grid.js:1931 · 8910 37#19 textField · A · 그 판 앱 자리 content"
+    "note": "#grd-img-ctext · js/props/prop-grid.js:1931 · 8910 37#19 textField · A · 그 판 앱 자리 content · 라벨 앱 화면 글 «Text»(지디 261225 ①)"
    },
    {
     "mol": "mol-btn",
@@ -4004,22 +4005,22 @@ export default {
    {
     "mol": "mol-color",
     "label": "short",
-    "lab": "Img ctcol",
+    "lab": "@lbl-text",
     "val": {
      "0-0": "000000 100"
     },
     "rid": "grd-img-ctcol-color",
-    "note": "#grd-img-ctcol-{color · js/props/prop-grid.js:? · 8910 37#21 colorRow · A · 그 판 앱 자리 content"
+    "note": "#grd-img-ctcol-{color · js/props/prop-grid.js:? · 8910 37#21 colorRow · A · 그 판 앱 자리 content · 라벨 앱 화면 글 «Text»(지디 261225 ①)"
    },
    {
     "mol": "mol-num",
     "label": "top",
-    "lab": "Img ctsize",
+    "lab": "@lbl-size",
     "val": {
      "0-0": "0"
     },
     "rid": "grd-img-ctsize",
-    "note": "#grd-img-ctsize · js/props/prop-grid.js:1946 · 8910 37#22 slotNumber · A · 그 판 앱 자리 content"
+    "note": "#grd-img-ctsize · js/props/prop-grid.js:1946 · 8910 37#22 slotNumber · A · 그 판 앱 자리 content · 라벨 앱 화면 글 «Size»(지디 261225 ①)"
    },
    {
     "mol": "mol-img",
@@ -4031,32 +4032,32 @@ export default {
    {
     "mol": "mol-num",
     "label": "top",
-    "lab": "Img width pct",
+    "lab": "@lbl-width",
     "val": {
      "0-0": "0"
     },
     "rid": "grd-img-width-pct",
-    "note": "#grd-img-width-pct · js/props/prop-grid.js:1973 · 8910 37#24 slotNumber · A · 그 판 앱 자리 content"
+    "note": "#grd-img-width-pct · js/props/prop-grid.js:1973 · 8910 37#24 slotNumber · A · 그 판 앱 자리 content · 라벨 앱 화면 글 «Width»(지디 261225 ①)"
    },
    {
     "mol": "mol-num",
     "label": "top",
-    "lab": "Img height",
+    "lab": "@lbl-height",
     "val": {
      "0-0": "0"
     },
     "rid": "grd-img-height",
-    "note": "#grd-img-height · js/props/prop-grid.js:1977 · 8910 37#25 slotNumber · A · 그 판 앱 자리 content"
+    "note": "#grd-img-height · js/props/prop-grid.js:1977 · 8910 37#25 slotNumber · A · 그 판 앱 자리 content · 라벨 앱 화면 글 «Height»(지디 261225 ①)"
    },
    {
     "mol": "mol-num",
     "label": "top",
-    "lab": "Img radius",
+    "lab": "@lbl-radius",
     "val": {
      "0-0": "0"
     },
     "rid": "grd-img-radius",
-    "note": "#grd-img-radius · js/props/prop-grid.js:1988 · 8910 37#26 slotNumber · A · 그 판 앱 자리 content"
+    "note": "#grd-img-radius · js/props/prop-grid.js:1988 · 8910 37#26 slotNumber · A · 그 판 앱 자리 content · 라벨 앱 화면 글 «Radius»(지디 261225 ①)"
    },
    {
     "mol": "mol-seg3",
@@ -4139,9 +4140,9 @@ export default {
    {
     "mol": "mol-edge",
     "label": "short",
-    "lab": "Outline",
+    "lab": "@lbl-sides",
     "rid": "grd-outline-group",
-    "note": "#grd-outline-group · js/props/prop-grid.js:3026 · 8910 37#31 edgeSelect · A · 그 판 앱 자리 special:Grid"
+    "note": "#grd-outline-group · js/props/prop-grid.js:3026 · 8910 37#31 edgeSelect · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Sides»(지디 261225 ①)"
    },
    {
     "mod": "mod-stroke-sides",
@@ -4193,42 +4194,42 @@ export default {
    {
     "mol": "mol-num",
     "label": "top",
-    "lab": "Colrule w",
+    "lab": "@lbl-line-weight",
     "val": {
      "0-0": "0"
     },
     "rid": "grd-colrule-w",
-    "note": "#grd-colrule-w · js/props/prop-grid.js:? · 8910 37#36 slotNumber · A · 그 판 앱 자리 special:Grid"
+    "note": "#grd-colrule-w · js/props/prop-grid.js:? · 8910 37#36 slotNumber · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Line weight»(지디 261225 ①)"
    },
    {
     "mol": "mol-num",
     "label": "top",
-    "lab": "Rowrule w",
+    "lab": "@lbl-line-weight",
     "val": {
      "0-0": "0"
     },
     "rid": "grd-rowrule-w",
-    "note": "#grd-rowrule-w · js/props/prop-grid.js:? · 8910 37#37 slotNumber · A · 그 판 앱 자리 special:Grid"
+    "note": "#grd-rowrule-w · js/props/prop-grid.js:? · 8910 37#37 slotNumber · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Line weight»(지디 261225 ①)"
    },
    {
     "mol": "mol-num",
     "label": "top",
-    "lab": "Colrule inset",
+    "lab": "@lbl-inset",
     "val": {
      "0-0": "0"
     },
     "rid": "grd-colrule-inset",
-    "note": "#grd-colrule-inset · js/props/prop-grid.js:? · 8910 37#38 slotNumber · A · 그 판 앱 자리 special:Grid"
+    "note": "#grd-colrule-inset · js/props/prop-grid.js:? · 8910 37#38 slotNumber · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Inset»(지디 261225 ①)"
    },
    {
     "mol": "mol-num",
     "label": "top",
-    "lab": "Rowrule inset",
+    "lab": "@lbl-inset",
     "val": {
      "0-0": "0"
     },
     "rid": "grd-rowrule-inset",
-    "note": "#grd-rowrule-inset · js/props/prop-grid.js:? · 8910 37#39 slotNumber · A · 그 판 앱 자리 special:Grid"
+    "note": "#grd-rowrule-inset · js/props/prop-grid.js:? · 8910 37#39 slotNumber · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Inset»(지디 261225 ①)"
    },
    {
     "mol": "mol-seg2",
@@ -4240,22 +4241,22 @@ export default {
    {
     "mol": "mol-color",
     "label": "short",
-    "lab": "Colrule",
+    "lab": "@lbl-columns",
     "val": {
      "0-0": "000000 100"
     },
     "rid": "grd-colrule-color",
-    "note": "#grd-colrule-{color · js/props/prop-grid.js:? · 8910 37#41 colorRow · A · 그 판 앱 자리 special:Grid"
+    "note": "#grd-colrule-{color · js/props/prop-grid.js:? · 8910 37#41 colorRow · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Columns»(지디 261225 ①)"
    },
    {
     "mol": "mol-color",
     "label": "short",
-    "lab": "Rowrule",
+    "lab": "@lbl-rows",
     "val": {
      "0-0": "000000 100"
     },
     "rid": "grd-rowrule-color",
-    "note": "#grd-rowrule-{color · js/props/prop-grid.js:? · 8910 37#42 colorRow · A · 그 판 앱 자리 special:Grid"
+    "note": "#grd-rowrule-{color · js/props/prop-grid.js:? · 8910 37#42 colorRow · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Rows»(지디 261225 ①)"
    }
   ],
   "ids": "Component 절 · 블럭 37 · chart · js/props/prop-grid.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · grd-ifg-preset · grd-ifg-icon-scale · sec-content-nested-lines · grd-nest-hint · sec-content-columns · grd-nest-valign-group · sec-content-lines · grd-line-add-kind · grd-line-dup-btn · grd-cell-add-icon-btn · grd-line-summary · sec-content-selected-line · grd-line-kind · grd-line-gap-h · grd-line-align · grd-line-reset · sec-content-divider · grd-divider-h · grd-divider-w-slider · grd-divider-color · sec-content-pill · grd-badge-color · grd-badge-radius-slider · sec-content-image · grd-img-cbg-color · grd-img-ctext · grd-circle-kid-add · grd-img-ctcol-color · grd-img-ctsize · grd-img-pick-btn · grd-img-width-pct · grd-img-height · grd-img-radius · sec-grid · grd-col-ratio · grd-flatten-cols · grd-row-h-item · grd-kid-add-kind · sec-outer-stroke · grd-outline-on · grd-outline-group · grd-outline-stroke · sec-cell-lines · grd-rule-on · grd-colrule-all · grd-rowrule-all · grd-colrule-w · grd-rowrule-w · grd-colrule-inset · grd-rowrule-inset · grd-col · grd-colrule-color · grd-rowrule-color · grd-halign-group"
@@ -4382,7 +4383,7 @@ export default {
  },
  "section-component-39@main": {
   "id": "section-component-39@main",
-  "saved": "2026-12-26T14:55:12.613Z",
+  "saved": "2026-12-26T17:58:34.247Z",
   "rows": [
    {
     "kind": "sec",
@@ -4402,14 +4403,14 @@ export default {
     "label": "short",
     "lab": "@lbl-count",
     "rid": "bzf-n-minus",
-    "note": "#bzf-n-minus · js/props/prop-frame-buzz.js:130 · 8910 39#3 stepper · A · 라벨 앱 화면 글 «Count»(지디 261225 ①)"
+    "note": "#bzf-n-minus · js/props/prop-frame-buzz.js:138 · 8910 39#3 stepper · A · 라벨 앱 화면 글 «Count»(지디 261225 ①)"
    },
    {
     "mol": "mol-seg2",
     "label": "short",
     "lab": "@lbl-layout",
     "rid": "bzf-layout",
-    "note": "#bzf-layout · js/props/prop-frame-buzz.js:135 · 8910 39#5 segRow · A"
+    "note": "#bzf-layout · js/props/prop-frame-buzz.js:143 · 8910 39#5 segRow · A"
    },
    {
     "mol": "mol-num",
@@ -4419,7 +4420,7 @@ export default {
      "0-0": "0"
     },
     "rid": "bzf-spread-number",
-    "note": "#bzf-spread-number · js/props/prop-frame-buzz.js:279 · 8910 39#8 slotNumber · A"
+    "note": "#bzf-spread-number · js/props/prop-frame-buzz.js:156 · 8910 39#8 slotNumber · A"
    },
    {
     "mol": "mol-check",
@@ -4428,7 +4429,7 @@ export default {
      "0-0": "@lbl-overlap"
     },
     "rid": "bzf-overlap",
-    "note": "#bzf-overlap · js/props/prop-frame-buzz.js:149 · 8910 39#9 checkRow · A"
+    "note": "#bzf-overlap · js/props/prop-frame-buzz.js:156 · 8910 39#9 checkRow · A"
    },
    {
     "kind": "sec",
@@ -4448,14 +4449,14 @@ export default {
     "label": "short",
     "lab": "@lbl-style",
     "rid": "bzf-style",
-    "note": "#bzf-style · js/props/prop-frame-buzz.js:109 · 8910 39#1 kindRow · A · 그 판 앱 자리 special:Buzz"
+    "note": "#bzf-style · js/props/prop-frame-buzz.js:115 · 8910 39#1 kindRow · A · 그 판 앱 자리 special:Buzz"
    },
    {
     "mol": "mol-seg2",
     "label": "short",
-    "lab": "Layout mode",
+    "lab": "@lbl-mode",
     "rid": "ss-layout-mode",
-    "note": "#ss-layout-mode · js/props/prop-frame.js:660 · 8910 39#0 segRow · A · 그 판 앱 자리 kind · 앱 자리 kind(대성 261225 ⓐ · 그 state 8910 머리 «@lbl-type» 끝으로) · U403 D4 Q3·Q5(8910 머리·차례 그대로)"
+    "note": "#ss-layout-mode · js/props/prop-frame.js:660 · 8910 39#0 segRow · A · 그 판 앱 자리 kind · 라벨 앱 화면 글 «Mode»(지디 261225 ①) · 앱 자리 kind(대성 261225 ⓐ · 그 state 8910 머리 «@lbl-type» 끝으로) · U403 D4 Q3·Q5(8910 머리·차례 그대로)"
    },
    {
     "mol": "mol-hint",
@@ -4495,7 +4496,7 @@ export default {
      "0-0": "0"
     },
     "rid": "bzf-scale-number",
-    "note": "#bzf-scale-number · js/props/prop-frame-buzz.js:270 · 8910 39#4 slotNumber · A · 그 판 앱 자리 special:Buzz"
+    "note": "#bzf-scale-number · js/props/prop-frame-buzz.js:142 · 8910 39#4 slotNumber · A · 그 판 앱 자리 special:Buzz"
    },
    {
     "mol": "mol-num",
@@ -4505,7 +4506,7 @@ export default {
      "0-0": "0"
     },
     "rid": "bzf-width-number",
-    "note": "#bzf-width-number · js/props/prop-frame-buzz.js:151 · 8910 39#12 slotNumber · A · 그 판 앱 자리 special:Buzz"
+    "note": "#bzf-width-number · js/props/prop-frame-buzz.js:159 · 8910 39#12 slotNumber · A · 그 판 앱 자리 special:Buzz"
    },
    {
     "kind": "sec",
@@ -4527,17 +4528,17 @@ export default {
      "0-0": "@lbl-reroll"
     },
     "rid": "bzf-reroll",
-    "note": "#bzf-reroll · js/props/prop-frame-buzz.js:137 · 8910 39#6 action · A · 그 판 앱 자리 special:Buzz"
+    "note": "#bzf-reroll · js/props/prop-frame-buzz.js:145 · 8910 39#6 action · A · 그 판 앱 자리 special:Buzz"
    },
    {
     "mol": "mol-num",
     "label": "top",
-    "lab": "Seed",
+    "lab": "@lbl-pattern",
     "val": {
      "0-0": "0"
     },
     "rid": "bzf-seed",
-    "note": "#bzf-seed · js/props/prop-frame-buzz.js:141 · 8910 39#7 slotNumber · A · 그 판 앱 자리 special:Buzz"
+    "note": "#bzf-seed · js/props/prop-frame-buzz.js:149 · 8910 39#7 slotNumber · A · 그 판 앱 자리 special:Buzz · 라벨 앱 화면 글 «Pattern»(지디 261225 ①)"
    },
    {
     "mol": "mol-num",
@@ -4547,7 +4548,7 @@ export default {
      "0-0": "0"
     },
     "rid": "bzf-offset-number",
-    "note": "#bzf-offset-number · js/props/prop-frame-buzz.js:280 · 8910 39#10 slotNumber · A · 그 판 앱 자리 special:Buzz"
+    "note": "#bzf-offset-number · js/props/prop-frame-buzz.js:155 · 8910 39#10 slotNumber · A · 그 판 앱 자리 special:Buzz"
    },
    {
     "mol": "mol-num",
@@ -4557,7 +4558,7 @@ export default {
      "0-0": "0"
     },
     "rid": "bzf-gap-number",
-    "note": "#bzf-gap-number · js/props/prop-frame-buzz.js:147 · 8910 39#11 slotNumber · A · 그 판 앱 자리 special:Buzz"
+    "note": "#bzf-gap-number · js/props/prop-frame-buzz.js:155 · 8910 39#11 slotNumber · A · 그 판 앱 자리 special:Buzz"
    },
    {
     "mol": "mol-num",
@@ -4567,7 +4568,7 @@ export default {
      "0-0": "0"
     },
     "rid": "bzf-angle-number",
-    "note": "#bzf-angle-number · js/props/prop-frame-buzz.js:283 · 8910 39#13 slotNumber · A · 그 판 앱 자리 special:Buzz"
+    "note": "#bzf-angle-number · js/props/prop-frame-buzz.js:160 · 8910 39#13 slotNumber · A · 그 판 앱 자리 special:Buzz"
    },
    {
     "mol": "mol-num",
@@ -4577,21 +4578,21 @@ export default {
      "0-0": "0"
     },
     "rid": "bzf-range-number",
-    "note": "#bzf-range-number · js/props/prop-frame-buzz.js:284 · 8910 39#14 slotNumber · A · 그 판 앱 자리 special:Buzz"
+    "note": "#bzf-range-number · js/props/prop-frame-buzz.js:161 · 8910 39#14 slotNumber · A · 그 판 앱 자리 special:Buzz"
    },
    {
     "mol": "mol-seg3",
     "label": "short",
-    "lab": "Dir",
+    "lab": "@lbl-direction",
     "rid": "bzf-dir",
-    "note": "#bzf-dir · js/props/prop-frame-buzz.js:154 · 8910 39#15 segRow · A · 그 판 앱 자리 special:Buzz · catfix: 앱 단추 3(frame-catfix ②)"
+    "note": "#bzf-dir · js/props/prop-frame-buzz.js:162 · 8910 39#15 segRow · A · 그 판 앱 자리 special:Buzz · catfix: 앱 단추 3(frame-catfix ②) · 라벨 앱 화면 글 «Direction»(지디 261225 ①)"
    },
    {
     "mol": "mol-seg3",
     "label": "short",
     "lab": "@lbl-depth",
     "rid": "bzf-depth",
-    "note": "#bzf-depth · js/props/prop-frame-buzz.js:155 · 8910 39#16 segRow · A · 그 판 앱 자리 special:Buzz · catfix: 앱 단추 3(frame-catfix ②)"
+    "note": "#bzf-depth · js/props/prop-frame-buzz.js:163 · 8910 39#16 segRow · A · 그 판 앱 자리 special:Buzz · catfix: 앱 단추 3(frame-catfix ②)"
    },
    {
     "kind": "sec",
@@ -4613,28 +4614,28 @@ export default {
      "0-0": "Pf"
     },
     "rid": "bzf-pf-on",
-    "note": "#bzf-pf-on · js/props/prop-frame-buzz.js:79 · 8910 39#17 checkRow · A · 그 판 앱 자리 special:Buzz"
+    "note": "#bzf-pf-on · js/props/prop-frame-buzz.js:83 · 8910 39#17 checkRow · A · 그 판 앱 자리 special:Buzz"
    },
    {
     "mol": "mol-img",
     "label": "short",
     "lab": "@lbl-image",
     "rid": "bzf-pf-img",
-    "note": "#bzf-pf-img · js/props/prop-frame-buzz.js:82 · 8910 39#18 imgPickRow · A · 그 판 앱 자리 special:Buzz · 라벨 앱 화면 글 «Image»(지디 261225 ①)"
+    "note": "#bzf-pf-img · js/props/prop-frame-buzz.js:88 · 8910 39#18 imgPickRow · A · 그 판 앱 자리 special:Buzz · 라벨 앱 화면 글 «Image»(지디 261225 ①)"
    },
    {
     "mol": "mol-text",
     "label": "top",
     "lab": "@lbl-emoji",
     "rid": "bzf-pf-emoji",
-    "note": "#bzf-pf-emoji · js/props/prop-frame-buzz.js:87 · 8910 39#19 textField · A · 그 판 앱 자리 special:Buzz · 라벨 앱 화면 글 «Emoji»(지디 261225 ①)"
+    "note": "#bzf-pf-emoji · js/props/prop-frame-buzz.js:93 · 8910 39#19 textField · A · 그 판 앱 자리 special:Buzz · 라벨 앱 화면 글 «Emoji»(지디 261225 ①)"
    },
    {
     "mol": "mol-seg2",
     "label": "short",
     "lab": "@lbl-side",
     "rid": "bzf-pf-side",
-    "note": "#bzf-pf-side · js/props/prop-frame-buzz.js:90 · 8910 39#20 segRow · A · 그 판 앱 자리 special:Buzz · 라벨 앱 화면 글 «Side»(지디 261225 ①)"
+    "note": "#bzf-pf-side · js/props/prop-frame-buzz.js:96 · 8910 39#20 segRow · A · 그 판 앱 자리 special:Buzz · 라벨 앱 화면 글 «Side»(지디 261225 ①)"
    },
    {
     "mol": "mol-num",
@@ -4644,7 +4645,7 @@ export default {
      "0-0": "0"
     },
     "rid": "bzf-pfsize-slider",
-    "note": "#bzf-pfsize-slider · js/props/prop-frame-buzz.js:93 · 8910 39#21 slotNumber · A · 그 판 앱 자리 special:Buzz · 라벨 앱 화면 글 «Size»(지디 261225 ①)"
+    "note": "#bzf-pfsize-slider · js/props/prop-frame-buzz.js:99 · 8910 39#21 slotNumber · A · 그 판 앱 자리 special:Buzz · 라벨 앱 화면 글 «Size»(지디 261225 ①)"
    },
    {
     "mol": "mol-num",
@@ -4654,7 +4655,7 @@ export default {
      "0-0": "0"
     },
     "rid": "bzf-pfgap-slider",
-    "note": "#bzf-pfgap-slider · js/props/prop-frame-buzz.js:98 · 8910 39#22 slotNumber · A · 그 판 앱 자리 special:Buzz · 라벨 앱 화면 글 «Gap»(지디 261225 ①)"
+    "note": "#bzf-pfgap-slider · js/props/prop-frame-buzz.js:104 · 8910 39#22 slotNumber · A · 그 판 앱 자리 special:Buzz · 라벨 앱 화면 글 «Gap»(지디 261225 ①)"
    },
    {
     "mol": "mol-check",
@@ -4663,14 +4664,14 @@ export default {
      "0-0": "Pf overlay"
     },
     "rid": "bzf-pf-overlay",
-    "note": "#bzf-pf-overlay · js/props/prop-frame-buzz.js:102 · 8910 39#23 checkRow · A · 그 판 앱 자리 special:Buzz"
+    "note": "#bzf-pf-overlay · js/props/prop-frame-buzz.js:107 · 8910 39#23 checkRow · A · 그 판 앱 자리 special:Buzz"
    }
   ],
   "ids": "Component 절 · 블럭 39 · frame · js/props/prop-frame-buzz.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-buzz · ss-layout-mode · bzf-n-minus · bzf-layout · bzf-spread-number · bzf-overlap · sec-type · bzf-style · sec-card · bzf-bg · bzf-scale-number · bzf-width-number · sec-motion · bzf-reroll · bzf-seed · bzf-offset-number · bzf-gap-number · bzf-angle-number · bzf-range-number · bzf-dir · bzf-depth · sec-profile · bzf-pf-on · bzf-pf-img · bzf-pf-emoji · bzf-pf-side · bzf-pfsize-slider · bzf-pfgap-slider · bzf-pf-overlay · ss-ratio"
  },
  "section-component-41@main": {
   "id": "section-component-41@main",
-  "saved": "2026-12-24T19:10:59.116Z",
+  "saved": "2026-12-26T18:01:16.424Z",
   "rows": [
    {
     "kind": "sec",
@@ -4690,7 +4691,7 @@ export default {
     "label": "short",
     "lab": "@lbl-mode",
     "rid": "crt-mode",
-    "note": "#crt-mode · js/props/prop-cert.js:59 · 8910 41#0 kindRow · A"
+    "note": "#crt-mode · js/props/prop-cert.js:60 · 8910 41#0 kindRow · A"
    },
    {
     "kind": "sec",
@@ -4709,14 +4710,14 @@ export default {
     "mol": "mol-gpick",
     "label": "none",
     "rid": "crt-grid-picker",
-    "note": "#crt-grid-picker · js/props/prop-cert.js:61 · 8910 41#1 gridPicker · R · 그 판 앱 자리 kind"
+    "note": "#crt-grid-picker · js/props/prop-cert.js:62 · 8910 41#1 gridPicker · R · 그 판 앱 자리 kind"
    },
    {
     "mol": "mol-select",
     "label": "short",
     "lab": "@lbl-preset",
     "rid": "crt-preset",
-    "note": "#crt-preset · js/props/prop-cert.js:63 · 8910 41#2 dropdown · A · 그 판 앱 자리 kind"
+    "note": "#crt-preset · js/props/prop-cert.js:64 · 8910 41#2 dropdown · A · 그 판 앱 자리 kind"
    },
    {
     "kind": "sec",
@@ -4738,7 +4739,7 @@ export default {
      "0-0": "Samples"
     },
     "rid": "crt-samples",
-    "note": "#crt-samples · js/props/prop-cert.js:67 · 8910 41#3 checkRow · A"
+    "note": "#crt-samples · js/props/prop-cert.js:68 · 8910 41#3 checkRow · A"
    },
    {
     "mol": "mol-num",
@@ -4748,7 +4749,7 @@ export default {
      "0-0": "0"
     },
     "rid": "crt-count-number",
-    "note": "#crt-count-number · js/props/prop-cert.js:66 · 8910 41#4 slotNumber · A"
+    "note": "#crt-count-number · js/props/prop-cert.js:67 · 8910 41#4 slotNumber · A"
    },
    {
     "kind": "sec",
@@ -4781,7 +4782,7 @@ export default {
      "0-0": "0"
     },
     "rid": "crt-titlesize-number",
-    "note": "#crt-titlesize-number · js/props/prop-cert.js:95 · 8910 41#6 slotNumber · A · 라벨 앱 화면 글 «Title size»(지디 261225 ①)"
+    "note": "#crt-titlesize-number · js/props/prop-cert.js:96 · 8910 41#6 slotNumber · A · 라벨 앱 화면 글 «Title size»(지디 261225 ①)"
    },
    {
     "mol": "mol-num",
@@ -4791,7 +4792,7 @@ export default {
      "0-0": "0"
     },
     "rid": "crt-descsize-number",
-    "note": "#crt-descsize-number · js/props/prop-cert.js:96 · 8910 41#7 slotNumber · A · 라벨 앱 화면 글 «Description size»(지디 261225 ①)"
+    "note": "#crt-descsize-number · js/props/prop-cert.js:97 · 8910 41#7 slotNumber · A · 라벨 앱 화면 글 «Description size»(지디 261225 ①)"
    },
    {
     "mol": "mol-color",
@@ -4806,12 +4807,12 @@ export default {
    {
     "mol": "mol-color",
     "label": "short",
-    "lab": "@lbl-description-color",
+    "lab": "@lbl-body",
     "val": {
      "0-0": "000000 100"
     },
     "rid": "crt-desc-color",
-    "note": "#crt-desc-color · js/props/_section-spec.js:~134 · 8910 41#9 colorRow · A · 라벨 앱 화면 글 «Description color»(지디 261225 ①)"
+    "note": "#crt-desc-color · js/props/_section-spec.js:~134 · 8910 41#9 colorRow · A · 라벨 앱 화면 글 «Body»(지디 261225 ①)"
    },
    {
     "mol": "mol-color",
@@ -4936,7 +4937,7 @@ export default {
  },
  "section-component-43@main": {
   "id": "section-component-43@main",
-  "saved": "2026-12-26T16:39:22.644Z",
+  "saved": "2026-12-26T17:58:43.244Z",
   "rows": [
    {
     "kind": "sec",
@@ -5119,7 +5120,7 @@ export default {
    {
     "mol": "mol-color",
     "label": "short",
-    "lab": "@lbl-image-background",
+    "lab": "@lbl-image-fill",
     "val": {
      "0-0": "000000 100"
     },
@@ -5768,7 +5769,7 @@ export default {
  },
  "section-component-48@main": {
   "id": "section-component-48@main",
-  "saved": "2026-12-26T14:55:12.613Z",
+  "saved": "2026-12-26T17:58:34.247Z",
   "rows": [
    {
     "kind": "sec",
@@ -5817,9 +5818,9 @@ export default {
    {
     "mol": "mol-seg2",
     "label": "short",
-    "lab": "Layout mode",
+    "lab": "@lbl-mode",
     "rid": "ss-layout-mode",
-    "note": "#ss-layout-mode · js/props/prop-frame.js:660 · 8910 48#0 segRow · A · 그 판 앱 자리 kind · 앱 자리 kind(대성 261225 ⓐ · 그 state 8910 머리 «@lbl-type» 끝으로) · U403 D4 Q3·Q5(8910 머리·차례 그대로)"
+    "note": "#ss-layout-mode · js/props/prop-frame.js:660 · 8910 48#0 segRow · A · 그 판 앱 자리 kind · 라벨 앱 화면 글 «Mode»(지디 261225 ①) · 앱 자리 kind(대성 261225 ⓐ · 그 state 8910 머리 «@lbl-type» 끝으로) · U403 D4 Q3·Q5(8910 머리·차례 그대로)"
    },
    {
     "mol": "mol-hint",
@@ -7633,7 +7634,7 @@ export default {
  },
  "section-component-annotation@main": {
   "id": "section-component-annotation@main",
-  "saved": "2026-12-24T19:10:59.116Z",
+  "saved": "2026-12-26T17:57:49.099Z",
   "rows": [
    {
     "kind": "sec",
@@ -7653,7 +7654,7 @@ export default {
     "label": "short",
     "lab": "@lbl-preset",
     "rid": "annot-preset-select",
-    "note": "#annot-preset-select · js/props/prop-annotation.js:375 · 8910 annotation#0 kindRow · A · 라벨 앱 화면 글 «Preset»(지디 261225 ①)"
+    "note": "#annot-preset-select · js/props/prop-annotation.js:377 · 8910 annotation#0 kindRow · A · 라벨 앱 화면 글 «Preset»(지디 261225 ①)"
    },
    {
     "kind": "sec",
@@ -7673,14 +7674,14 @@ export default {
     "label": "short",
     "lab": "@lbl-label",
     "rid": "annot-label-mode-group",
-    "note": "#annot-label-mode-group · js/props/prop-annotation.js:383 · 8910 annotation#1 segRow · A · 라벨 앱 화면 글 «Label»(지디 261225 ①)"
+    "note": "#annot-label-mode-group · js/props/prop-annotation.js:385 · 8910 annotation#1 segRow · A · 라벨 앱 화면 글 «Label»(지디 261225 ①)"
    },
    {
     "mol": "mol-img",
     "label": "short",
     "lab": "@lbl-image",
     "rid": "annot-label-img-upload",
-    "note": "#annot-label-img-upload · js/props/prop-annotation.js:394 · 8910 annotation#2 imgPickRow · A · 라벨 앱 화면 글 «Image»(지디 261225 ①)"
+    "note": "#annot-label-img-upload · js/props/prop-annotation.js:396 · 8910 annotation#2 imgPickRow · A · 라벨 앱 화면 글 «Image»(지디 261225 ①)"
    },
    {
     "kind": "sec",
@@ -7723,9 +7724,9 @@ export default {
    {
     "mol": "mol-ipick",
     "label": "short",
-    "lab": "Annot shape",
+    "lab": "@lbl-shape",
     "rid": "annot-shape-group",
-    "note": "#annot-shape-group · js/props/prop-annotation.js:483 · 8910 annotation#5 iconGroup · A"
+    "note": "#annot-shape-group · js/props/prop-annotation.js:485 · 8910 annotation#5 iconGroup · A · 라벨 앱 화면 글 «Shape»(지디 261225 ①)"
    },
    {
     "mol": "mol-num",
@@ -7735,7 +7736,7 @@ export default {
      "0-0": "0"
     },
     "rid": "annot-anchor-size-num",
-    "note": "#annot-anchor-size-num · js/props/prop-annotation.js:487 · 8910 annotation#6 slotNumber · A · 라벨 앱 화면 글 «Size»(지디 261225 ①)"
+    "note": "#annot-anchor-size-num · js/props/prop-annotation.js:489 · 8910 annotation#6 slotNumber · A · 라벨 앱 화면 글 «Size»(지디 261225 ①)"
    },
    {
     "mol": "mol-num",
@@ -7745,7 +7746,7 @@ export default {
      "0-0": "0"
     },
     "rid": "annot-anchor-rot-num",
-    "note": "#annot-anchor-rot-num · js/props/prop-annotation.js:489 · 8910 annotation#7 slotNumber · A · 라벨 앱 화면 글 «Rotation»(지디 261225 ①)"
+    "note": "#annot-anchor-rot-num · js/props/prop-annotation.js:491 · 8910 annotation#7 slotNumber · A · 라벨 앱 화면 글 «Rotation»(지디 261225 ①)"
    },
    {
     "kind": "sec",
@@ -7768,7 +7769,7 @@ export default {
      "0-0": "0"
     },
     "rid": "annot-label-dx",
-    "note": "#annot-label-dx · js/props/prop-annotation.js:494 · 8910 annotation#8 slotNumber · A · 라벨 앱 화면 글 «X»(지디 261225 ①)"
+    "note": "#annot-label-dx · js/props/prop-annotation.js:496 · 8910 annotation#8 slotNumber · A · 라벨 앱 화면 글 «X»(지디 261225 ①)"
    },
    {
     "mol": "mol-num",
@@ -7778,7 +7779,7 @@ export default {
      "0-0": "0"
     },
     "rid": "annot-label-dy",
-    "note": "#annot-label-dy · js/props/prop-annotation.js:495 · 8910 annotation#9 slotNumber · A · 라벨 앱 화면 글 «Y»(지디 261225 ①)"
+    "note": "#annot-label-dy · js/props/prop-annotation.js:497 · 8910 annotation#9 slotNumber · A · 라벨 앱 화면 글 «Y»(지디 261225 ①)"
    },
    {
     "mol": "mol-btn",
@@ -7787,14 +7788,14 @@ export default {
      "0-0": "Annot label reset"
     },
     "rid": "annot-label-reset",
-    "note": "#annot-label-reset · js/props/prop-annotation.js:496 · 8910 annotation#10 action · A"
+    "note": "#annot-label-reset · js/props/prop-annotation.js:498 · 8910 annotation#10 action · A"
    }
   ],
   "ids": "Component 절 · 블럭 annotation · sticker · js/props/prop-annotation.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · annot-preset-select · sec-content · annot-label-mode-group · annot-label-img-upload · sec-label-stroke · annot-lb-on · row-4 · sec-endpoints · annot-shape-group · annot-anchor-size-num · annot-anchor-rot-num · sec-label-offset · annot-label-dx · annot-label-dy · annot-label-reset"
  },
  "section-component-ng@main": {
   "id": "section-component-ng@main",
-  "saved": "2026-12-26T14:55:12.613Z",
+  "saved": "2026-12-26T18:01:16.424Z",
   "rows": [
    {
     "kind": "sec",
@@ -7839,49 +7840,49 @@ export default {
    {
     "mol": "mol-text",
     "label": "top",
-    "lab": "Grid ratio",
+    "lab": "@lbl-column-ratio",
     "rid": "ss-grid-ratio",
-    "note": "#ss-grid-ratio · js/props/prop-frame.js:457 · 8910 ng#3 textField · A"
+    "note": "#ss-grid-ratio · js/props/prop-frame.js:457 · 8910 ng#3 textField · A · 라벨 앱 화면 글 «Column ratio»(지디 261225 ①)"
    },
    {
     "mol": "mol-num",
     "label": "top",
-    "lab": "Grid rowh 0",
+    "lab": "@lbl-row-height",
     "val": {
      "0-0": "0"
     },
     "rid": "ss-grid-rowh-0",
-    "note": "#ss-grid-rowh-0 · js/props/prop-frame.js:~461 · 8910 ng#4 slotNumber · A"
+    "note": "#ss-grid-rowh-0 · js/props/prop-frame.js:~461 · 8910 ng#4 slotNumber · A · 라벨 앱 화면 글 «Row height»(지디 261225 ①)"
    },
    {
     "mol": "mol-num",
     "label": "top",
-    "lab": "Grid band rowh",
+    "lab": "@lbl-row-n-height",
     "val": {
      "0-0": "0"
     },
     "rid": "ss-grid-band-rowh",
-    "note": "#ss-grid-band-rowh · js/props/prop-frame.js:438 · 8910 ng#5 slotNumber · A"
+    "note": "#ss-grid-band-rowh · js/props/prop-frame.js:438 · 8910 ng#5 slotNumber · A · 라벨 앱 화면 글 «Row N height»(지디 261225 ①)"
    },
    {
     "mol": "mol-num",
     "label": "top",
-    "lab": "Grid band colw",
+    "lab": "@lbl-column-n-ratio",
     "val": {
      "0-0": "0"
     },
     "rid": "ss-grid-band-colw",
-    "note": "#ss-grid-band-colw · js/props/prop-frame.js:435 · 8910 ng#6 slotNumber · A"
+    "note": "#ss-grid-band-colw · js/props/prop-frame.js:435 · 8910 ng#6 slotNumber · A · 라벨 앱 화면 글 «Column N ratio»(지디 261225 ①)"
    },
    {
     "mol": "mol-num",
     "label": "top",
-    "lab": "Grid rowh 1",
+    "lab": "@lbl-row-n-height",
     "val": {
      "0-0": "0"
     },
     "rid": "ss-grid-rowh-1",
-    "note": "#ss-grid-rowh-1 · js/props/prop-frame.js:~461 · 8910 ng#35 slotNumber · A"
+    "note": "#ss-grid-rowh-1 · js/props/prop-frame.js:~461 · 8910 ng#35 slotNumber · A · 라벨 앱 화면 글 «Row N height»(지디 261225 ①)"
    },
    {
     "kind": "sec",

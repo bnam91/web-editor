@@ -7461,6 +7461,134 @@ export default {
     "app:b1 catfix"
    ],
    "en_src": "app 화면 글(지디 261225 ①)"
+  },
+  {
+   "id": "lbl-tag-fill",
+   "en": "Tag fill",
+   "seen": [
+    "Tag fill"
+   ],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:U403-L1 06|label-bg-color"
+   ],
+   "en_src": "U403-L0 표 «넣을 글»(지디 261227 라벨 파)"
+  },
+  {
+   "id": "lbl-vertical-alignment",
+   "en": "Vertical alignment",
+   "seen": [
+    "Vertical alignment"
+   ],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:U403-L1 12|qt-valign-group"
+   ],
+   "en_src": "U403-L0 표 «넣을 글»(지디 261227 라벨 파)"
+  },
+  {
+   "id": "lbl-numbers",
+   "en": "Numbers",
+   "seen": [
+    "Numbers"
+   ],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:U403-L1 35|stb-badge-fmt-select"
+   ],
+   "en_src": "U403-L0 표 «넣을 글»(지디 261227 라벨 파)"
+  },
+  {
+   "id": "lbl-sides",
+   "en": "Sides",
+   "seen": [
+    "Sides"
+   ],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:U403-L1 29,37,55|grd-outline-group"
+   ],
+   "en_src": "U403-L0 표 «넣을 글»(지디 261227 라벨 파)"
+  },
+  {
+   "id": "lbl-column-n-ratio",
+   "en": "Column N ratio",
+   "seen": [
+    "Column N ratio"
+   ],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:U403-L1 지디 판 6·7·13(줄 여럿 · 번호 살림 · 앱 prop-frame.js:435·438 꼴)"
+   ],
+   "en_src": "지디 261227 짐작 장 판"
+  },
+  {
+   "id": "lbl-row-n-height",
+   "en": "Row N height",
+   "seen": [
+    "Row N height"
+   ],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:U403-L1 지디 판 6·7·13(줄 여럿 · 번호 살림 · 앱 prop-frame.js:435·438 꼴)"
+   ],
+   "en_src": "지디 261227 짐작 장 판"
+  },
+  {
+   "id": "lbl-image-fill",
+   "en": "Image fill",
+   "seen": [
+    "Image fill"
+   ],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:U403-L1 ⓒ 43|cmp-imgbg-color(Image background 잘림)"
+   ],
+   "en_src": "U403-L0 표 «넣을 글» · 지디 261227 ⓒ 판"
+  },
+  {
+   "id": "lbl-row-heights",
+   "en": "Row heights",
+   "seen": [
+    "Row heights"
+   ],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:prop-table.js:393 접이 머리 «Row heights · N»"
+   ],
+   "en_src": "지디 261227 판 ④"
   }
  ]
 };
