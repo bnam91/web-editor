@@ -56,7 +56,7 @@ test('⑤ 32 원 조각 하나/둘(evaluate 누름)', async ({ page }) => {
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-for (const n of ['01', '29', '37', '55']) test(`⑥ ${n} 레이아웃 rest 덩이`, async ({ page }) => {
+for (const n of ['01', '29', '31', '37', '55']) test(`⑥ ${n} 레이아웃 rest 덩이`, async ({ page }) => {
   test.setTimeout(90000); const errs = await boot(page); await openBlock(page, n);
   const out = await page.evaluate((boxSrc) => { const box = eval(boxSrc); const s = document.querySelector('#panel-right .prop-section[data-sec="layout"]'); if (!s) return { found: false }; return { rows: [...s.querySelectorAll('[data-rid]')].map((r) => r.dataset.rid + (r.dataset.mod ? '(' + r.dataset.mod + ')' : '')), rest: [...s.querySelectorAll('.prop-std-rest')].flatMap((x) => [...x.children]).map((c) => ({ id: c.id, cls: String(c.className).slice(0, 60), box: box(c), ids: [...c.querySelectorAll('[id]')].map((e) => e.id).slice(0, 6), parentMod: c.closest('[data-mod]')?.dataset.mod || null })), laySlots: [...s.querySelectorAll('.ui-lay-slot')].map((e) => ({ inRid: e.closest('[data-rid]')?.dataset.rid || null, inRest: !!e.closest('.prop-std-rest'), box: box(e), ids: [...e.querySelectorAll('[id]')].map((x) => x.id).slice(0, 4) })) }; }, box.toString());
   console.log(`[b25 ${n}lay] ${JSON.stringify(out)}`);
