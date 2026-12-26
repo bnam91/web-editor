@@ -31,11 +31,11 @@ const STK_FILL_X = { skip: TXT_FILL_SKIP, drop: ['stk-colors-section', 'stk-txt-
  *   ② 배선이 줄째 display 켬·끔 하는 칸(꼴 따라 숨김 · 칸만 옮기면 숨김이 안 먹음) · 앱이 절 몸을 한 겹 더 싼 절 = exc[state].body(줄 통째가 감싸개째 올라가지 않게)
  * 칸 다 빠진 앱 감싸개(id 있어 rest 에 빈 채 남음) = drop(숨은 보관함 · 노드 남김)
  * 문서 줄 없는 앱 칸(★ 추가 머리 단추 · Burst 절 · 그림 꼴 칸 등) = 다리 밖 = 옛 몸 그대로(잃음 0) · 흐림 0 */
-const FAV = { 'stk-fav-grid:0-0': 'stk-fav-grid' };
+const FAV = { 'stk-fav-add:0-0': 'stk-fav-add', 'stk-fav-grid:0-0': 'stk-fav-grid' };   /* ★ 추가 = kind 첫 칸(D4e 723aa56 · 지디 261227 · prop-sticker.js:467 · 못 되는 모양 = 앱 aria-disabled 잠깐 꺼짐) */
 const SHAPE = { 'stk-shape-group:0-0': 'stk-shape-group' };
 const SHAPE_X = { drop: ['stk-shape-section'] };
 const C73_COMP = {
- kind: { 'stk-count-presets:0-0': 'stk-count-presets', 'stk-count-style': 'stk-count-style', 'stk-count-glyph': 'stk-count-glyph', 'stk-count-icon-pick': 'stk-count-icon-pick', 'stk-count-shape': 'stk-count-shape' },   /* 아이콘 둘 = icon 꼴만(줄째 숨김) */
+ kind: { ...FAV, 'stk-count-presets:0-0': 'stk-count-presets', 'stk-count-style': 'stk-count-style', 'stk-count-glyph': 'stk-count-glyph', 'stk-count-icon-pick': 'stk-count-icon-pick', 'stk-count-shape': 'stk-count-shape' },   /* 아이콘 둘 = icon 꼴만(줄째 숨김) */
  content: { 'stk-count-label:0-0': 'stk-count-label', 'stk-count-label-pos': 'stk-count-label-pos' },
  'special:Marking': { 'stk-count-group:0-0': 'stk-count-group', 'stk-count-start': 'stk-count-start', 'stk-count-renumber': 'stk-count-renumber' },   /* 시작·다시 매기기 = icon 꼴엔 줄째 숨김 */
 };
@@ -160,6 +160,7 @@ export default {
     sec: {
      kind: { ...FAV, ...SHAPE },
      content: { 'stk-mode-img:0-0': 'stk-mode-img', 'stk-text:0-0': ['stk-text-section', 'stk-image-section'] },   /* 글 칸 ↔ 그림 꼴(#stk-img-drop·#stk-img-clear) = 감싸개 둘째(Image mode 가 둘의 display 를 바꿈) */
+     'special:Burst': { 'stk-burst-teeth-num:0-0': 'stk-burst-teeth-num', 'stk-burst-depth-num:0-0': 'stk-burst-depth-num', 'stk-burst-round-num:0-0': 'stk-burst-round-num', 'stk-burst-ring:0-0': 'stk-burst-ring' },   /* D4e 새 절 · 앱 = shape burst 일 때만 절 섬(prop-sticker.js:429~435) */
      'special:Mark': { 'stk-ring-text:0-0': 'stk-ring-text', 'stk-ring-size-num:0-0': 'stk-ring-size-num', 'stk-ring-bc:0-0': 'stk-ring-bc-hex', 'stk-sub-text:0-0': 'stk-sub-text' },
      position: { ...POS_XY, ...ROT }, typography: BASIC_TYPO, fill: STK_FILL, stroke: { 'stroke-sides': 'stk-ring-stroke' }, appearance: APP },
     exc: {
