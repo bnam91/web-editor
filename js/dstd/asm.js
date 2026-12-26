@@ -1,4 +1,9 @@
 /* tools/dstd-sync.sh 가 씀 · 손으로 고치지 마 */
+/* only 규약(지디 판 1 · 261227) — 절 문서 rows 의 한 줄에 `only: ['블럭', …]` = 그 블럭 패널에서만 그 줄을 그림(카탈로그)·기대(재대조)·붙임(앱 apply.js) · 셋이 같은 뜻
+ *   필드 = only · 값 = 블럭 열쇠 글 배열(앱 패널 열쇠 꼴 «09» «69m» «ng» «ngc» «x:showAnnotationProperties» · ONLY_RE) · 빈 배열·다른 꼴 = 틀림(tools/check-only.mjs 빨강)
+ *   only 없는 줄 = 모든 블럭 · sectionLook(app, rows, block) 에 block 줌 = only 줄은 block 이 그 안에 있을 때만 · block 없음 = 절 문서 통째 보기(카탈로그 절 탭·장부 지문 · only 줄도 그림 + data-only 표)
+ *   절 머리 끝 칸은 only 대신 endOnly: { '끝 칸 id': ['블럭', …] } = 그 끝 칸만 그 블럭들에서(안 적은 끝 칸 = 모든 블럭 · 판정 = endsFor(row, block))
+ *   예) { mol: 'mol-check', val: { '0-0': '@lbl-keep-ratio' }, rid: 'keep-ratio', only: ['16', '33'] } = 16·33 패널에서만 이 줄 */
 /* 조립 탭(#asm · 현빈 261221 «조립탭을 카탈로그에 합쳐줘») — 8912 시안을 옮김 · 로우 여럿 · 절 로우 · 엔드 여럿 · 핸들 끌기 · ID 복사
  * 부품 = 카탈로그가 이미 읽은 앱 함수(A)를 그 자리에서 부름 · 칸 규칙 = model.js nearOf · 저장·불러오기 = serve.cjs /api/layouts(현빈 261221 ② 내부 서버 · 없으면 «서버 저장 없음») */
 import { nearOf } from './model.js';
@@ -124,7 +129,7 @@ function EDGE8() {
 }
 function FONT_TRIGGER() { return '<div class="font-picker"><button class="font-picker-trigger" type="button" aria-label="Font"><span class="font-picker-current">Pretendard</span><svg width="10" height="6" viewBox="0 0 10 6" fill="none" style="flex-shrink:0"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg></button></div>'; }   // 앱 _typo-section.js 210~214 줄 트리거 꼴 그대로(드롭다운 몸 뺌)
 // 절 엔드 버튼 = 카탈로그 끝 슬롯 부품(kind: 'end')
-const END_PARTS = [['', '없음', ''], ['end-slot-align-target', '자식/부모 정렬 (Position 머리)', ''], ['end-slot-pin', '높이 고정 📌 (Layout 크기 줄)', ''], ['end-slot-slide', '슬라이드 모드 (Layout 머리)', ''], ['end-slot-lorem', '더미 글 (Typography 머리)', ''], ['end-slot-style-code', '스타일 번호 # (Typography 머리)', ''], ['end-slot-fold', '접기 (aria-expanded)', ''], ['end-slot-ial', 'Ignore Auto Layout (aria-pressed)', ''], ['end-slot-checker', 'Darken checker (aria-pressed)', ''], ['end-slot-chain', '사슬 · 비율 묶기 (aria-pressed)', '']];
+const END_PARTS = [['', '없음', ''], ['end-slot-align-target', '자식/부모 정렬 (Position 머리)', ''], ['end-slot-pin', '높이 고정 📌 (Layout 크기 줄)', ''], ['end-slot-slide', '슬라이드 모드 (Layout 머리)', ''], ['end-slot-lorem', '더미 글 (Typography 머리)', ''], ['end-slot-style-code', '스타일 번호 # (Typography 머리)', ''], ['end-slot-fold', '접기 (aria-expanded)', ''], ['end-slot-ial', 'Ignore Auto Layout (aria-pressed)', ''], ['end-slot-checker', 'Darken checker (aria-pressed)', ''], ['end-slot-chain', '사슬 · 비율 묶기 (aria-pressed)', ''], ['end-slot-app-eye', '블럭 보이기 (Appearance 머리)', '']];
 // 뺀 것(토글 아님): end-slot-fill-head(＋ 더하기 = 동작) · end-slot-stroke-head(＋/− = 동작) · end-slot-reset(↺ = 동작 · 앱 빈틈) · end-slot-pos-head(«이전» 부품)
 // 끝 칸 단추 = 앱 함수 그대로(foldToggleHTML · overlayToggleBtnHTML · checkerToneEndSlotHTML · layoutSizeRowHTML 사슬)
 const END_HTML = {
@@ -148,6 +153,7 @@ Object.assign(END_HTML, {
 Object.assign(END_HTML, { 'end-slot-align-target': () => ALIGN_TARGET2(''), 'end-slot-overlay': () => OVERLAY_BTN(), 'end-slot-dice': () => DICE_BTN(),   // 현빈 261222 ⑤ — 자식 정렬 토글 = 끝 칸(앱 data-part=end-slot)
   'end-slot-pin': () => { const p = uid(); return endOfA(A.layoutSizeRowHTML({ prefix: p, w: { id: `${p}-w`, value: 1, max: 9 }, h: { id: `${p}-h`, value: 1, max: 9 }, end: { id: `${p}-pin`, on: false, title: 'Pin height', icon: '📌' }, dims: true }), `${p}-pin`); },   /* 8910 불러오기에도(261223) */
   'end-slot-style-code': () => STYLE_CODE_BTN, 'end-slot-lorem': () => LOREM_BTN,
+  'end-slot-app-eye': () => A.appearanceHeadToolsHTML({ prefix: uid() }),
   'end-slot-slide': () => SLIDE_BTN, 'end-slot-align-text': () => A._alignTextChainHTML().replace(/<svg[\s\S]*<\/svg>/, PROP_ICONS.alignText),   /* 텍스트 사슬(현빈 261223 정함) */
   'end-slot-indiv-pad': () => { const p = uid(); return (A.layoutPadSlotHTML({ xId: `${p}-x`, yId: `${p}-y`, x: 1, y: 1, max: 9, indiv: { id: `${p}-ind`, on: false } }).match(/<button[^>]*aria-label="Individual padding"[^>]*>[\s\S]*?<\/button>/) || [''])[0]; } });
 /* Component 절 문서 끝 칸(261225) — ＋ 절 머리 도구 · ↺ 초기화 · ⋯ 머리 메뉴(새 부품 head-menu · CTGTB4 29#21) · 앱 함수 출력·앱 class 만
@@ -633,8 +639,14 @@ let MOD_RENDER = null; export const setModRender = (fn) => { MOD_RENDER = fn; };
 /* 지문용 걷기 — 조립 칸 번호(asm-pN) · 모듈 id 난수 꼬리(mcr- mcp- mip- mss- mts-키- mfx-키- + 5자) = 그릴 때마다 바뀜 → 같은 그림 같은 지문(261223) */
 export const printNorm = (h) => String(h).replace(/asm-p\d+/g, 'asm-p#').replace(/\b(m(?:cr|cp|ip|ss))-[a-z0-9]{5}(?=-|\b)/g, '$1-#').replace(/\b(m(?:ts|fx)-[a-z]+)-[a-z0-9]{5}(?=-|\b)/g, '$1-#');   /* 난수 = 앞머리 바로 뒤(mcr·mcp·mip·mss) 또는 앞머리-키 뒤(mts·mfx) · 뒤에 앱이 붙인 -style 등은 남김 */
 const modRef = (x, i) => { let h = null; try { h = MOD_RENDER?.(x); } catch (e) { h = null; }
-  return `<div class="cat-mod cat-mod-ref" data-mod="${esc(x.mod)}"${x.rid ? ` data-rid="${esc(x.rid)}"` : ''}>${h ?? `<div class="lrow"><div class="look">${rowRender({ ...newRow(), mode: 'num', num: '6', label: x.label || 'none', lab: x.lab || '', fill: {} }, 's' + i).lk}</div></div>`}</div>`; };
-export function sectionLook(app, rows) { A = A || app; return rows.map((x, i) => x.mod ? modRef(x, i) : splitShort(normRow(x)).map((r, j) => `<div class="lrow${x.kind === 'sec' ? ' issec' : ''}"${x.rid ? ` data-rid="${esc(x.rid)}${j ? '-' + j : ''}"` : ''}><div class="look">${rowRender(r, 's' + i + (j ? '-' + j : '')).lk}</div></div>`).join('')).join(''); }
+  return `<div class="cat-mod cat-mod-ref" data-mod="${esc(x.mod)}"${x.rid ? ` data-rid="${esc(x.rid)}"` : ''}${onlyAttr(x)}>${h ?? `<div class="lrow"><div class="look">${rowRender({ ...newRow(), mode: 'num', num: '6', label: x.label || 'none', lab: x.lab || '', fill: {} }, 's' + i).lk}</div></div>`}</div>`; };
+export const ONLY_RE = /^(\d{2}m?|ngc?|x:[A-Za-z]\w*)$/;
+export const onlyFor = (x, block) => block == null || !Array.isArray(x.only) || x.only.includes(String(block));
+export const endsFor = (x, block) => (x.ends || []).filter((e) => onlyFor({ only: x.endOnly?.[e] }, block));
+const onlyAttr = (x) => (Array.isArray(x.only) ? ` data-only="${esc(x.only.join(' '))}"` : '');
+/* endNot(지디 261227 · 📌): 끝 칸 하나 줄(end:'…')에 endNot:['39',…] = 그 블럭에서만 그 끝 칸 안 그림 · 뺄 블럭만 적음 */
+export const endNotFor = (x, block) => block != null && typeof x.end === 'string' && Array.isArray(x.endNot) && x.endNot.includes(String(block));
+export function sectionLook(app, rows, block) { A = A || app; return rows.filter((x) => onlyFor(x, block)).map((x) => (x.endOnly ? { ...x, ends: endsFor(x, block) } : x)).map((x) => (endNotFor(x, block) ? { ...x, end: '' } : x)).map((x, i) => x.mod ? modRef(x, i) : splitShort(normRow(x)).map((r, j) => `<div class="lrow${x.kind === 'sec' ? ' issec' : ''}"${x.rid ? ` data-rid="${esc(x.rid)}${j ? '-' + j : ''}"` : ''}${onlyAttr(x)}><div class="look">${rowRender(r, 's' + i + (j ? '-' + j : '')).lk}</div></div>`).join('')).join(''); }
 export function drawAsm(app, root, fail) {
   A = app; ROOT = root;
   const miss = ['colorFieldHTML', 'layoutSlotNumberHTML', 'sliderRowHTML', 'checkHTML', 'imgPickRowHTML', 'foldToggleHTML', 'overlayToggleBtnHTML', 'checkerToneEndSlotHTML', 'layoutSizeRowHTML', 'rotRowHTML', 'floatAlignRowHTML', 'layoutAlignHTML', 'alignBtn', 'edgeSelectHTML', 'scopeChipsHTML', 'animGifBtnHTML', 'disclosureChevronHtml', 'MINUS_ICON_SVG'].filter((f) => A[f] == null);   // 없음 = 정의 안 됨(함수·상수 둘 다) — 옛 «typeof !== function» 은 상수 MINUS_ICON_SVG 를 «없음»으로 잘못 띄웠다(261221 부터 · 261222 고침)
