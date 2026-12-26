@@ -11,7 +11,7 @@ const has = (page, sel) => page.evaluate((s) => { const e = document.querySelect
 const reopen = (page, fam) => page.evaluate(async (f) => {
   const F = window.dstdApply.FAMILY; for (const k of Object.keys(f)) F[k] = f[k];
   const t = window.__u3T; window.__u3Last = undefined;
-  window.deselectAll?.(); document.getElementById('panel-right').innerHTML = '';   /* 같은 블럭 다시 열기가 옛 패널을 남기지 않게(F5 양성 빨 1회 · 다시 그림 여부를 못 가름) */
+  window.deselectAll?.();   /* 고름 풂 = 페이지 패널로 갈림 → 다시 열기가 진짜 새로 그림(패널 손으로 비우면 showPageProperties 가 null 에 걸림 · G5 fr 빨 2) */
   if (t && t.classList.contains('section-block')) window.selectSection(t); else if (t) window.openPanelForBlock(t);
 }, fam);
 const stable = (page) => page.waitForFunction(() => { const h = document.getElementById('panel-right').innerHTML; const s = window.__u3Last === h; window.__u3Last = h; return s; }, null, { polling: 'raf', timeout: 30000 });

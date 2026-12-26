@@ -9,7 +9,7 @@ const { boot, openBlock } = require('./_u403-S3.js');
 test.use({ viewport: { width: 1440, height: 900 } });
 const vis = (page, sel) => page.evaluate((s) => { const e = document.querySelector('#panel-right ' + s); return !!(e && e.getClientRects().length); }, sel);
 const shot = (page, n) => page.locator('#panel-right').screenshot({ path: test.info().outputPath(`app5-${n}.png`) }).catch(() => {});
-const reopen = async (page, fam) => { await page.evaluate((f) => { Object.assign(window.dstdApply.FAMILY, f); window.deselectAll?.(); document.getElementById('panel-right').innerHTML = ''; window.openPanelForBlock(window.__u3T); }, fam); await page.waitForFunction(() => document.getElementById('panel-right').innerHTML.length > 200, null, { timeout: 15000 }); await page.waitForTimeout(0); };
+const reopen = async (page, fam) => { await page.evaluate((f) => { Object.assign(window.dstdApply.FAMILY, f); window.deselectAll?.(); window.__a5Page = document.getElementById('panel-right').innerHTML; window.openPanelForBlock(window.__u3T); }, fam); await page.waitForFunction(() => { const h = document.getElementById('panel-right').innerHTML; return h.length > 200 && h !== window.__a5Page; }, null, { timeout: 15000 }); };
 const foldFlips = async (page, sel) => { const a = await page.evaluate((s) => document.querySelector('#panel-right ' + s)?.getAttribute('aria-expanded'), sel); await page.locator('#panel-right ' + sel).click(); const b = await page.evaluate((s) => document.querySelector('#panel-right ' + s)?.getAttribute('aria-expanded'), sel); return { a, b }; };
 
 test('A09 label-group — Fill 머리 접기 산 단추 · 몸 ＋ 없음', async ({ page }) => {
