@@ -213,7 +213,7 @@ const _pieSliceLive = (block, i) => !!block && block.isConnected && i >= 0 && wi
 /* 1013t1C4 고침 2 — 그려지는 조각이 «하나»(온 원)면 「크기」·「밀어내기」는 그림에 안 먹는다(렌더가 온 원은 안 키우고 안 민다 — graph-pie-geom.js piePaths).
  *   ⇒ 두 줄의 칸을 비활성으로(이웃 패널의 disabled 꼴 — prop-modal.js 의 폭·높이 칸) + 까닭은 그 칸의 title(★표준 128 — 옛 prop-hint 줄 걷음). 값은 안 지운다(조각이 다시 여럿이 되면 그대로 먹는다).
  *   판정 = 렌더와 같은 기하(piePaths 의 shares): 값 > 0 인 조각이 고른 조각 하나뿐. 패널을 그린 뒤와 항목 값을 칠 때마다 부른다(패널을 다시 안 그린다). */
-const PIE_SOLO_HINT = '조각이 하나라 적용되지 않음';
+const PIE_SOLO_HINT = "Doesn't apply with only one slice";
 function _syncPieSliceSolo(items, sel) {
   const sec = document.getElementById('grb-pie-slice-section');
   if (!sec || !(sel >= 0)) return;
@@ -571,7 +571,7 @@ ${_bar.fill || ''}
       sec('appearance', appearanceSectionHTML({ prefix: 'grb', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: _f6 }), { ..._fd, headTools: appearanceHeadToolsHTML({ prefix: 'grb' }) }),   // A4 Opacity 만(모서리 없음)
       sec('stroke', chartType === 'line' ? strokeSectionHTML({ prefix: 'grb-stroke', noColor: true, noAlign: true, width: strokeWidth, minWidth: 1, maxWidth: 12, widthId: 'grb-stroke-number' })
         : (_rd ? (window.graphRadialStrokeHTML?.(block) || '') : ''), _fd),   // ★0.9.14 168 방사형 연결선 = 표준 Stroke(몸·배선 = js/graph-radial.js · 새 키 radialLine* 비면 CSS 겉)
-      sec('effects', _isPie ? effectRowHTML({ id: 'grb-fx-shadow', label: 'Drop shadow', body: pieShadowSectionHTML(block.dataset) }) : '', { ..._fd, headTools: _isPie ? '' : fxAddOffHTML('grb', '이 그래프 유형에 붙일 효과가 없다 — 그림자는 원(파이) 그래프만') }),   // 224 — 빈 절도 머리(비활성 «효과 추가…»)로 선다
+      sec('effects', _isPie ? effectRowHTML({ id: 'grb-fx-shadow', label: 'Drop shadow', body: pieShadowSectionHTML(block.dataset) }) : '', { ..._fd, headTools: _isPie ? '' : fxAddOffHTML('grb', 'No effects for this chart type — shadow is for pie charts only') }),   // 224 — 빈 절도 머리(비활성 «효과 추가…»)로 선다
       /* rpqa g4 #39(탑 판정 0.9.14) — 실루엣 고르기·파일·최대값 = 막대 고유 설정 → Type 띠에서 빼 special «Shape»(원형 «Pie»·꺾은선 «Line» 과 같은 자리 · Type 띠 높이 변형마다 같음) · id·배선 그대로 */
       sec('special', _shape.kind || '', { title: 'Shape' }),
       sec('special', chartType === 'line' ? `
