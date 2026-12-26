@@ -9,13 +9,16 @@ import fs from 'fs';
 import path from 'path';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.js') ? [path.join(d, e.name)] : []));
-const IMP = /(?:import\s[^;]*?from\s*|import\s*\(\s*|import\s+)['"`][^'"`]*dstd\//;
+const IMP = /(?:import\s[^;]*?from\s*|import\s*\(\s*|import\s+|export\s[^;]*?from\s*)['"`][^'"`]*dstd\//;   /* re-export 덧(U403 탑 261227 · PD1 합침) */
 const famOf = (src) => { const m = src.match(/export const FAMILY = \{([^}]*)\}/); return m && [...m[1].matchAll(/(\w+)\s*:\s*(\w+)/g)].map((x) => [x[1], x[2]]); };
 
 test('C1 js/props 안 dstd/ import 0', () => {
   const hit = walk(path.join(ROOT, 'js', 'props')).filter((f) => IMP.test(fs.readFileSync(f, 'utf8')));
   assert.deepEqual(hit.map((f) => path.relative(ROOT, f)), []);
   assert.ok(IMP.test("import { x } from '../dstd/asm.js';"), '양성대조: 자가 import 를 잡아야 함');
+  assert.ok(IMP.test("import { FAMILY, FAMILY_SEL } from '../dstd/apply.js';"), '양성대조: 43cfc34db 꼴(_helpers:1 · G3 41dd5cb68 부트 순환 TDZ)');
+  assert.ok(IMP.test("export { FAMILY } from '../dstd/apply.js';"), '양성대조: re-export 도 순환');
+  assert.ok(IMP.test("const m = await import('../dstd/apply.js');"), '양성대조: 동적 import');
 });
 
 test('C2 _panel-frame.js 는 dstd import 0 · 부름 한 줄', () => {

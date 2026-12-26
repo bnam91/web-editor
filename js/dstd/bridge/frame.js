@@ -32,7 +32,8 @@ const OM_ALIGN_END = OMIT('alignment:end', '정렬 끝 칸 할 일 없음 — �
 const OM_FILL_TB = OMIT('color-text:0-0·end · color-bg:0-0·end', '판정 2 — 이 묶음 칠 = Color 줄 하나 · 글자색·바탕색 줄 할 일 없음');
 /* U403 blk(지디 판 3 · 카탈로그 section-fill color 줄 note) — 칠 − 걷음 · «채움 없애기» = 끝 칸 눈 끔 · − 는 보관함(노드·배선 남김) */
 const FILL_RM_NOTE = 'U403 blk — {접두}-fill-remove drop: 칠 빼기 = color:end 눈 끔(카탈로그 color 줄 note «앱 − 걷음» · 지디 판 3) · 한 일 한 자리';
-const OM_FILL_OFF = OMIT('color:0-0(칠 없을 때만)', '칠이 없으면 색 칸 마크업 0 — Fill 머리 ＋ 가 칠을 더함 · 칠 있으면 다리 산 칸');
+/* U403 blk — 깃발 켬 = fillSectionHTML dstd(prop-frame.js:697) → 칠 없음 ＋(ss-fill-add · 옛 머리 ＋ id·배선 그대로)가 몸 빈 줄 = color:0-0 칸 · 머리 = [체커 톤 · 접기](:706) */
+const OM_FILL_OFF = OMIT('cvar:0-0(칠 없을 때만)', '색 변수 칩은 칠 있을 때만(_fill-section.js:84 on && varChips) — 칠 없음 판은 color:0-0 ＋ 로 칠을 먼저 더함');
 /* 흐림 표(열쇠 → 까닭)를 그대로 뺌 기록으로 — omits = 늘 안 함 · omitsIf = 그 판에 칸이 없을 때만(있으면 다리 산 칸) */
 const omits = (o) => Object.entries(o).map(([k, w]) => OMIT(k, w));
 const omitsIf = (o) => Object.entries(o).map(([k, w]) => OMIT(`${k}(패널에 없을 때만 · 있으면 다리 산 칸)`, w));
@@ -63,7 +64,8 @@ const BANNER_COMPX = (inner) => ({ kind: { ...RATIO_KIND(), notes: [RATIO_NOTE, 
 const BUZZ_RIDS = ['bzf-n-minus', 'bzf-layout', 'bzf-spread-number', 'bzf-overlap', 'bzf-bg', 'bzf-scale-number', 'bzf-width-number', 'bzf-reroll', 'bzf-seed', 'bzf-offset-number', 'bzf-gap-number', 'bzf-angle-number', 'bzf-range-number', 'bzf-dir', 'bzf-depth', 'bzf-pf-on', 'bzf-pf-img', 'bzf-pf-emoji', 'bzf-pf-side', 'bzf-pfsize-slider', 'bzf-pfgap-slider', 'bzf-pf-overlay'];
 /* Buzz 줄 = F5 50100e2a8 줄 감싸개 <rid>-row(display:contents · FAMILY.frame 켬만) 줄째 · 개수 줄 = 옛 id bzf-n-row · 문서 밖 «프로필 제거»(bzf-pf-clear-row)는 이미지 줄에 같이(지디) · 배치·프로필 켬 따라 없는 줄 = 빈 줄(앱이 안 그림) */
 const BUZZ_ROW = { 'bzf-n-minus': 'bzf-n-row', 'bzf-pf-img': ['bzf-pf-img-row', 'bzf-pf-clear-row'] };
-const BUZZ_COMP = { kind: { 'bzf-style:0-0': 'bzf-style', ...MODE_COMP }, 'special:Buzz': Object.fromEntries(BUZZ_RIDS.map((r) => [r, BUZZ_ROW[r] || `${r}-row`])) };
+/* U403 blk (지디 판 1-ㄴ · CTGTB4 39) — ss-layout-mode = special:Buzz 자리 · kind 열쇠(MODE_COMP)도 둠 = 카탈로그 새 문서 오기 전 무변 · 온 뒤 kind 쪽은 줄 0 = 안 먹음(shape 46 Radial 꼴) · bzf-style 은 kind */
+const BUZZ_COMP = { kind: { 'bzf-style:0-0': 'bzf-style', ...MODE_COMP }, 'special:Buzz': { ...Object.fromEntries(BUZZ_RIDS.map((r) => [r, BUZZ_ROW[r] || `${r}-row`])), 'ss-layout-mode:0-0': 'ss-layout-mode' } };
 /* 39 배경 셋 = Design Fill 줄(지디·대성 ⓐ · 카탈로그 52465e2 bg-opa·bg-size·bg-pos 39 만)
  * 셋 떠난 special:Background = 빈 껍데기 → drop(잃는 칸 0 · 깃발 끔 = 옛 바이트) · 크기·위치 = 그림 있을 때만 앱이 그림(없으면 빈 칸) */
 const BUZZ_FILL = { 'bg-opa:0-0': 'ss-bgopa-num', 'bg-size:0-0': 'ss-bg-size', 'bg-pos:0-0': 'ss-bg-pos-btn' };
@@ -91,7 +93,7 @@ const FRAME_SEC = {
   position: { ...ALIGN, 'position:0-0': 'ss-pos-x', 'position:0-1': 'ss-pos-y', ...rot('ss-rotate-deg', 'ss-rotate-90', 'ss-flip-h', 'ss-flip-v') },
   /* 끝 칸 = 📌 만(그리드 담는 프레임·그 칸 = _fgPinEl · 그때 앱은 사슬을 안 그림) · 비율 사슬 ss-ratio = Component kind(RATIO_KIND · 지디 261227 · 42 칸 = Size 절 0 → 옮길 것 없음 · ng·ngc = 📌 판이라 사슬 0(_layout-section.js:92 end 있으면 사슬 안 냄) = 다리 없음) · 패딩 = 줄 통째 */
   layout: { 'dimensions:0-0': 'ss-width-num', 'dimensions:0-1': 'ss-height-num', 'dimensions:end': 'ss-pin-btn', 'indiv-pad': 'ss-padx-num', 'exclude-padding:0-0': 'ss-fullbleed-toggle', 'clip-content:0-0': 'ss-clip-toggle' },
-  fill: { 'color:0-0': 'ss-bg-color', 'color:end': 'ss-fill-eye', 'cvar:0-0': 'ss-fill-color-chips' },   /* U403 blk — 끝 칸 = 칠 눈(wireFillSection hide · prop-frame.js:1169) */
+  fill: { 'color:0-0': ['ss-bg-color', 'ss-fill-add'], 'color:end': 'ss-fill-eye', 'cvar:0-0': 'ss-fill-color-chips' },   /* U403 blk — 끝 칸 = 칠 눈(wireFillSection hide · prop-frame.js:1169) */
   stroke: { 'stroke-sides': 'ss-stroke-body' },
   appearance: { corners: '.ui-appearance' },
   effects: { effects: ['ss-fx-add', 'ss-fx-list'] },   /* 효과 0개 = 목록 없음 → «+ 효과 추가» 고르개가 줄 몸(mod-effects 첫 줄 꼴) */
@@ -106,14 +108,15 @@ const FRAME_EXC = (has, gap = true, gapDims = FRAME_GAP_DIMS) => ({
   template: { note: '판정 5 (가) 반영 중 · 시험 전 — 표준 틀(FRAME_TPL)', notes: [OMIT('tags-comma:0-0', '프레임 «컴포넌트로 저장» 폼에 태그 칸 없음(분류 ss-tpl-cat = 폴더 칸)')] },
 });
 /* 새 그리드 칸(ngc) = 칸 하나는 템플릿이 안 됨(prop-frame.js _CELL_TPL_WHY) → 칸 안 옮김(skip · 옛 몸 그대로) */
-const NGC_TPL = { skip: ['*'], notes: [OMIT('template 다섯 칸(ngc)', '칸 하나는 템플릿이 안 됨(prop-frame.js:524 _CELL_TPL_WHY · :752 여닫이 막힘 = 폼 안 열림) — 다리 skip · 카탈로그 template 줄 not ngc(U403 blk)')] };
+const NGC_TPL = { skip: ['*'], notes: [OMIT('template 다섯 칸(ngc)', '칸 하나는 템플릿이 안 됨(prop-frame.js:524 _CELL_TPL_WHY · :752 여닫이 막힘 = 폼 안 열림) — 다리 skip · 카탈로그 template 줄 not ngc(U403 blk) · 깃발 켬이면 앱이 칸 판 template 절을 안 그림(prop-frame.js:646 _forCell)')] };
 const FRAME_HAS = ['position', 'layout', 'fill', 'stroke', 'appearance', 'effects', 'template'];
 /* 새 그리드 프레임(28 · data-layout=grid) = 열·행 간격 다리 */
 const FRAME_GRID_SEC = { ...FRAME_SEC, layout: { ...FRAME_SEC.layout, 'gap:0-0': 'ss-grid-colgap', 'gap:0-1': 'ss-grid-rowgap' } };
 
 /* 섹션 패널 한 벌(prop-section.js) — 70 · 71 · 74 */
 const SECTION_SEC = {
-  layout: { 'dimensions:0-0': 'sec-width-value', 'dimensions:0-1': 'sec-height-value', 'dimensions:end': 'sec-pin-btn', 'indiv-pad': 'sec-padx-number', 'clip-content:0-0': 'sec-clip-content' },
+  /* U403 blk — 정렬 미리 열쇠(대성 section-layout 정렬 줄 덧 · only 70·71·74 · rid 는 section-position alignment 꼴 짐작 · 다르면 안 먹음) = 담는 블럭 정렬 align6(prop-section.js:749-754) 단추 셋 + 끝 «Also align text» 사슬(_helpers.js:445) */
+  layout: { 'dimensions:0-0': 'sec-width-value', 'dimensions:0-1': 'sec-height-value', 'dimensions:end': 'sec-pin-btn', 'indiv-pad': 'sec-padx-number', 'clip-content:0-0': 'sec-clip-content', 'alignment:0-0': 'sec-align-group', 'alignment:end': '.ui-lay-slot[data-slot="align6"]:has(#sec-align-group) [data-align-text-chain]' },
   fill: { 'color:0-0': 'sec-bg-color', 'color:end': 'sec-fill-eye', 'cvar:0-0': 'sec-bg-chips', 'bg-effects:0-0': ['sec-fx-select', 'sec-fx-seg'] },   /* U403 blk — 눈 = prop-section.js:939 · Effects 고르기 = _fxGroupHTML(prop-section.js:557 · 숨은 단추 묶음 sec-fx-seg 같이 · 고름이 그 단추를 누름 :1245) */
   /* U403 blk — Selection 글 색 = 카탈로그 section-selection sec-txt-* 줄(only 70·71·74) · id = text-selection-colors.js:32 · 그 섹션에 없는 글 종류 = 앱이 칸 안 그림(빈 줄) */
   selection: { 'sec-txt-heading:0-0': 'sec-txt-heading', 'sec-txt-body:0-0': 'sec-txt-body', 'sec-txt-caption:0-0': 'sec-txt-caption', 'sec-txt-label:0-0': 'sec-txt-label' },
@@ -127,6 +130,7 @@ const SECTION_EXC = {
   ...skipBut(['layout', 'fill', 'template', 'export']),
   layout: { notes: [OMIT('exclude-padding:0-0', '섹션은 패딩 제외 없음'), OMIT('gap:0-0 · gap:0-1', '섹션은 칸 간격 없음')] },
   /* sec-fx-row = Effects 고르기를 std 칸으로 옮긴 뒤 남는 라벨 껍데기(칸 0) */
+  /* 체커 켬끔(sec-bg-img-empty)은 깃발 켬이면 앱이 몸에 안 그림(prop-section.js:769) — 같은 켬끔 = 색 고르개 이미지 탭 [라이트|다크](color-picker.js:590 → prop-section.js:917 _chk) · 톤 = 머리 끝(:777) */
   fill: { drop: ['sec-fill-remove', 'sec-fx-row'], notes: [FILL_RM_NOTE + ' · 섹션 − 는 늘 막힘(removeWhy · prop-section.js:767)', OM_FILL_TB] },
   selection: { notes: [OMIT('sec-txt-*:0-0(그 글 종류가 섹션에 없을 때만 · 있으면 다리 산 칸)', 'text-selection-colors.js:31 — 있는 글 종류만 줄을 냄')] },
   /* 표준 Templates = 폼 늘 펼침(apply.js:183 꼴) — 칸 다 옮긴 빈 폼 #sec-tpl-form 을 보관함으로 · 여닫이 sec-tpl-toggle(aria-controls)도 drop 이 같이 걷음 */
@@ -146,7 +150,7 @@ const MODAL_SEC = {
   fill: { 'color:0-0': 'mdl-bg-color', 'color:end': 'mdl-fill-eye', 'color-text:0-0': 'mdl-typo-color-hex', 'cvar:0-0': 'mdl-typo-color-chips', 'part-color:0-0': 'mdl-ic-color', 'bg-img:0-0': ['mdl-bg-img-btn', 'mdl-bg-img-input'], 'bg-img:end': 'mdl-bg-img-clear' },
   stroke: { 'stroke-sides': 'mdl-stroke-body' },
   appearance: { corners: '.ui-appearance' },
-  effects: { 'effects/shadow-preset': 'mdl-drop-group', 'mdl-deco-tail:0-0': 'mdl-deco-tail-group', 'mdl-deco-tape:0-0': 'mdl-deco-tape-group' },
+  effects: { 'effects/shadow-preset': 'mdl-drop-group', 'mdl-deco-tail:0-0': 'mdl-deco-tail-group', 'mdl-deco-tape:0-0': 'mdl-deco-tape-group' },   /* U403 blk — Decoration 효과 줄 = 카탈로그 mol-hint(556f0cc · 열쇠 0) · 꼬리·테이프 단추 묶음 = 제 줄 */
   template: TPL_SEC,
 };
 const MODAL_EXC = (grid) => ({
@@ -157,7 +161,8 @@ const MODAL_EXC = (grid) => ({
   /* 글자색 칸을 옮긴 뒤 Typography 의 «Color» 껍데기(막힌 눈·− 째 · _typo-section.js:381 eye 안 줌 = 막힘) = 보관함 */
   fill: { drop: ['mdl-fill-remove', 'div[data-own="typography"]:has(#mdl-typo-fill-eye)'], notes: [FILL_RM_NOTE, OMIT('color-bg:0-0·end', '모달 배경 = color 줄(mdl-bg-color)'), OMIT('color-text:end', '모달 글자색 눈은 늘 막힘(prop-modal.js:168 eye 안 줌)'), OMIT('part-color:0-0(아이콘 판 아닐 때·그림 아이콘)', '아이콘색 칸 없음 · 아이콘 판은 다리 산 칸'), OMIT('bg-img:end(그림 없을 때만)', '이미지 제거 단추는 그림 있을 때만')] },
   stroke: { drop: ['{p}-stroke-sides'], note: SIDES_NOTE },
-  effects: { note: FX_NOTE },
+  /* 꼬리·테이프 묶음이 제 줄로 나가면 남는 Decoration 효과 줄 껍데기(⚙ 여닫이 = 빈 몸 · 라벨 «꼬리»«테이프»만 · prop-modal.js:301-314) = 보관함(card.js:81 꼴 · 잃는 기능 0) */
+  effects: { drop: ['[id="mdl-fx-deco"]'], notes: ['mdl-fx-deco = 카탈로그 556f0cc mol-hint(라벨 하나 · ⚙ 여닫이 0-0 칸 걷음) → 다리 열쇠 0 · 앱 여닫이·라벨 껍데기 drop(여닫을 몸 0 · 꼬리·테이프 = 제 줄 · 지디 261227)'], note: FX_NOTE },
 });
 
 export default {
@@ -193,7 +198,7 @@ export default {
     },
     {
       sel: '.modal-block[data-variant="grid-2"]', p: 'mdl', block: '38', compDoc: 'section-component-38@main',
-      sec: { ...MODAL_SEC, ...MODAL_COMP, layout: { 'gap:0-0': 'mdl-gap-number' } }, exc: { ...MODAL_EXC(true), ...MODAL_COMPX },
+      sec: { ...MODAL_SEC, ...MODAL_COMP, layout: { 'gap:0-0': 'mdl-gap-number', 'gap-1:0-0': 'mdl-gap-number' } }   /* U403 blk — 대성 판 gap not 38 + gap-1 only 38 미리 열쇠(옛 열쇠 둠 · shape 25·27 꼴) */, exc: { ...MODAL_EXC(true), ...MODAL_COMPX },
     },
     {
       sel: '.modal-block', p: 'mdl', block: '38', compDoc: 'section-component-38@main',
@@ -232,7 +237,7 @@ export default {
         size: { 'dimensions:0-0': 'zm-size-num' },   /* 지디 Q7 — 크기 한 칸(= 가로 · 모양이 비율을 정함) · id·범위·배선(wireLayoutSection w) 그대로 */
         position: rot('zm-rot-num', 'zm-rot-90', 'zm-flip-h', 'zm-flip-v'),
         typography: { 'weight-size:0-1': 'zm-typo-size-number', 'text-alignment:0-0': 'zm-txa-group' },
-        fill: { 'color:0-0': 'zm-fill-color', 'color:end': 'zm-fillstd-eye', 'color-text:0-0': 'zm-txc-color' },   /* U403 blk — 눈 = prop-zoom.js:363 · 글자 색 = Fill color-text(prop-zoom.js:186-189 · 앱도 Fill 절) */
+        fill: { 'color:0-0': ['zm-fill-color', 'zm-fillstd-add'], 'color:end': 'zm-fillstd-eye', 'color-text:0-0': 'zm-txc-color' },   /* U403 blk — 눈 = prop-zoom.js:363 · 글자 색 = Fill color-text(prop-zoom.js:186-189 · 앱도 Fill 절) */
         appearance: { corners: '.ui-appearance' },   /* U403 blk — Opacity 만인 줄 통째(prop-zoom.js:145) */
         stroke: { 'stroke-sides': 'zm-bd-fields' },
         effects: { 'effects/shadow-preset': 'zm-drop-group' },
@@ -243,11 +248,12 @@ export default {
         layout: { notes: [OMIT('dimensions:0-1 · dimensions:end', '줌 높이·비율은 모양(zm-shape)이 정함 — 크기 한 칸만'), OMIT('indiv-pad:0-0 · gap:0-0 · gap:0-1 · exclude-padding:0-0 · clip-content:0-0', '줌 패널에 패딩·간격·패딩 제외·자르기 칸 없음')] },
         position: { notes: [OMIT('alignment:0-0 · alignment:end · position:0-0 · position:0-1', '줌은 늘 떠 있음 — 자리는 캔버스에서 끎(xy:false · IAL 없음)')] },
         typography: { notes: [OMIT('font:0-0 · weight-size:0-0 · text-style:0-0 · line-height:0-0 · line-height:0-1', '줌 글자는 크기·정렬만 받음'), OMIT('Typography 머리 끝 더미(lorem)·번호(style-code)', '줌 Typography 는 prop-text 패널 아님(prop-zoom.js:147-182 · zm-tx-on) — 글 더미·번호 할 일 없음 (U403-D3-TYPOHEAD a5d00f27 261227) · 단추 0')] },
-        fill: { drop: ['zm-fillstd-remove'], notes: [FILL_RM_NOTE, OMIT('color-bg:0-0·end · color-text:end', '줌 바탕 = color 줄 · 글자 색엔 눈 없음(prop-zoom.js:186-189)'), OM_FILL_OFF, OMIT('cvar:0-0', '줌 칠엔 색 변수 칩 없음')] },
+        fill: { drop: ['zm-fillstd-remove'], notes: [FILL_RM_NOTE, OMIT('color-bg:0-0·end · color-text:end', '줌 바탕 = color 줄 · 글자 색엔 눈 없음(prop-zoom.js:186-189)'),  OMIT('cvar:0-0', '줌 칠엔 색 변수 칩 없음')] },
         appearance: { notes: [OMIT('corners:0-0', '줌 Appearance 는 Opacity 만(모양은 Type 띠 zm-shape)')] },
         stroke: { skipReady: ['stroke-sides'], note: SIDES_NOTE },
         content: { keepOld: ['zm-img-drop'] },   /* 예외 = 드롭존 옛 몸 그대로(8910 68#2 exception) */
-        effects: { note: FX_NOTE },
+        /* 막힌 ＋(zm-fx-add-btn · prop-zoom.js:245 fxAddOffHTML disabled · 효과는 늘 다 있음 = 켜고 끄기는 각 줄) = 보관함(asset.js:102 꼴) · CTGTB4 68 effects 있음 = 카탈로그 not 아님 */
+        effects: { drop: ['zm-fx-add-btn'], note: FX_NOTE },
             },
     },
     {

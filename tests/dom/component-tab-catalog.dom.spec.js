@@ -211,7 +211,8 @@ async function poke(page, sel) {
     all.sort((a, b) => (b.getClientRects().length > 0) - (a.getClientRects().length > 0));
     const e = all[0]; e.scrollIntoView({ block: 'center' }); await raf();
     const row = e.closest('.prop-row, .prop-color-row, [data-slot], [data-part], .ui-fill, .ui-fill-slot') || e;
-    const vis = row.getClientRects().length > 0 && e.getClientRects().length > 0;
+    /* U403 46: 표준 껍데기 row = display:contents(제 상자 없음 · 늘 rects 0) → row 는 자식 상자로 잼 */
+    const vis = (row.getClientRects().length > 0 || (getComputedStyle(row).display === 'contents' && [...row.children].some((c) => c.getClientRects().length > 0))) && e.getClientRects().length > 0;
     const live = (x) => x.getClientRects().length > 0 && !x.matches(':disabled, [readonly]') && !x.closest('[aria-disabled="true"], [data-disabled]');
     const on = (x) => x.matches('.active, .is-active, .selected, .on, [aria-pressed="true"], [aria-checked="true"], [aria-selected="true"]');
     const rowOf = (x) => x.closest('.prop-color-row, .prop-color-field, .prop-row') || x;
@@ -294,6 +295,40 @@ async function expectReverted(page, L, id, sec, sel) {
 }
 
 /* ⓒ 끝 칸 자 — 새 자 = .prop-sec-group 있으면 그것 · 옛 자(closest .prop-section) 값도 같이 냄(gapOld·endOkOld · 바탕 대조용) */
+/* 문서·다리 규칙 판 — 앱 apply.js(960b4ee92)와 같은 읽기: mergeX(:71 · 공통 EXC + 항목 exc) · drop(:161 → .prop-std-drop 바로 아래 [data-std-drop] · :163) · skip 열쇠(:104·:125) · 문서 줄 not(onlyOk :69) · dim/dimIfMissing(:138)
+ * 칸 id 를 박지 않음 — 다리 값·drop 이 그 id 를 적은 것만 «규칙»(window.__ctX(절) · window.__ctRule(id, nn)) */
+async function installRule(page) {
+  await page.evaluate(async () => {
+    if (window.__ctRule) return;
+    const [B, E, S, A] = (await Promise.all(['/js/dstd/bridge.js', '/js/dstd/exceptions.js', '/js/dstd/sections.js', '/js/dstd/apply.js'].map((u) => import(u)))).map((m, i) => (i === 3 ? m : m.default));
+    window.__ctX = (K) => {
+      const blk = document.getElementById(window.__ctB), fam = Object.keys(A.FAMILY_SEL).find((f) => A.FAMILY_SEL[f].some((q) => blk?.matches?.(q)));
+      const br = B[fam] || {}, ent = (br.byBlock || []).find((e) => e.sel && blk.matches(e.sel)) || null, a = E.blocks?.[fam]?.[K] || {}, b = ent?.exc?.[K] || {};
+      return { fam, P: ent?.p ?? br.p ?? '', compDoc: ent?.compDoc, map: { ...(br.sec?.[K] || {}), ...(ent?.sec?.[K] || {}) }, skip: [...(a.skip || []), ...(b.skip || [])], drop: [...(a.drop || []), ...(b.drop || [])],
+        dim: { ...(a.dim || {}), ...(b.dim || {}) }, dimIfMissing: { ...(a.dimIfMissing || {}), ...(b.dimIfMissing || {}) },
+        keys: [...new Set([...Object.keys(br.sec || {}), ...Object.keys(ent?.sec || {}), ...Object.keys(E.blocks?.[fam] || {}), ...Object.keys(ent?.exc || {})])] };
+    };
+    window.__ctRule = (id, nn) => {
+      const rules = [], DOC_OF = { size: 'layout', padding: 'layout' }, tok = new RegExp(`(^|#)${id}(?![\\w-])`);
+      for (const K of window.__ctX('layout').keys) {
+        const X = window.__ctX(K), v = (q) => String(q).replaceAll('{p}', X.P);
+        for (const q of X.drop) if (tok.test(v(q))) rules.push(`drop ${K}/${q}`);
+        for (const [k, val] of Object.entries(X.map)) {
+          if (![val].flat().some((q) => tok.test(v(q)))) continue;
+          const rid = k.split(':')[0];
+          if (X.skip.includes(k) || X.skip.includes(rid) || X.skip.includes('*')) rules.push(`skip ${K}/${k}`);
+          for (const d of [S[`section-${DOC_OF[K] || K}@main`], S[X.compDoc]]) if (d?.rows?.some((r) => r.rid === rid && r.not?.includes(nn))) rules.push(`not ${K}/${rid}`);
+        }
+      }
+      const nodes = [...document.querySelectorAll(`#panel-right [id^="${id}"]`)];
+      const held = nodes.length > 0 && nodes.every((n) => !n.closest('.prop-section[data-sec]') && !!n.closest('[data-std-drop]')?.parentElement?.matches('.prop-std-drop'));
+      return { rules: [...new Set(rules)], held, n: nodes.length };
+    };
+  });
+}
+/* 규칙이 일부러 걷은 칸인가 — nn = 시험 번호(14s = 14 블럭 단색 상태 → 문서 not 은 블럭 번호로) */
+const heldByRule = async (page, nn, id) => { await installRule(page); return page.evaluate(({ id, nn }) => window.__ctRule(id, nn), { id, nn: nn.replace(/s$/, '') }); };
+
 async function endMeasure(page, sel, kind, plant) {
   return page.evaluate(({ sel, kind, plant }) => {
     const secs = [...document.querySelectorAll('#panel-right .prop-section[data-sec]')].filter((c) => c.dataset.sec === 'content' || c.dataset.sec === 'kind' || c.dataset.sec === 'special');
@@ -310,6 +345,8 @@ async function endMeasure(page, sel, kind, plant) {
     else if (sel === 'SLIDE+') rows = secs.flatMap((c) => [...c.querySelectorAll('.prop-row')].filter((r) => r.querySelector('#sld-add-cell')));
     else { const e = document.querySelector('#panel-right ' + sel); rows = e ? [e.closest('.prop-row') || e.parentElement] : []; }
     return rows.map((row0) => {
+      /* 절 밖 = 측정 불가(빨 · 크래시 아님) — G2 960b4ee92 sections.js clip-content not 에 11 → place 닻 0 → 크기 줄이 #bubble-style-section 째 drop 보관함(.prop-std-drop hidden · apply.js:76·161) */
+      if (!row0.closest('.prop-section[data-sec]')) return { err: `${sel} 끝 칸 못 찾음 · 줄이 .prop-section[data-sec] 밖(${row0.closest('.prop-std-drop') ? '보관함 .prop-std-drop hidden' : '절 없음'} · 보임 ${row0.getClientRects().length > 0})` };
       /* ⓒ 자 = «표준 줄 끝 열»(지디 판 261225 · lead) — 칸이 표준 줄(.prop-std .lrow) 안이면 그 줄 .look 격자 끝 열(7째 열 = var(--ui-input-h))이 자
        * 까닭: b1 9631565b5 실측(블럭 10 · 깃발 켬) Design 표준 줄 끝 칸 오른끝 x = 1398 · Component 표준 줄(#itb-icon-pick-btn) 끝 칸 오른끝 x = 1398 · 절 오른끝 1434 = 둘 다 36px 안 — 옛 자(절 끝 − 8 · --ui-opt-col-w)는 옛 .prop-row 꼴 몫 · 표준 줄 아닌 줄 = 옛 자 그대로 */
       const lrow = row0.matches('.prop-std .lrow') ? row0 : row0.closest('.prop-std .lrow');
@@ -343,7 +380,7 @@ async function endMeasure(page, sel, kind, plant) {
       }
       return { rid: row.dataset.rid || '', need: colW + 8, gap: Math.round(edge + 8 - right), gapOld: Math.round(edgeOld + 8 - right), endOkOld: right <= edgeOld + 1, ruler: row.closest('.prop-sec-group') ? 'sec-group' : 'section', colW, inCol: inCol.length, inColBtn: inCol.filter((k) => k.matches('button, [data-part="end-slot"]')).length, endOk: right <= edge + 1 };
     });
-  }, { sel, kind, plant });
+  }, { sel, kind, plant }).then((g) => { for (const x of g) expect(x.err, `★${sel} — 끝 칸 잴 줄`).toBeUndefined(); return g; });   // 못 잰 줄 = 본·양성 넷 다 빨(양성이 «ok false» 로 헛초 안 됨)
 }
 
 test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
@@ -355,6 +392,9 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
       expect(r.err, '상태 세움').toBeUndefined();
       expect(r.pageOpen, `[무효 아님] 고른 블럭(${r.blk}) 패널 = page 패널 아님`).toBe(false);
       const L = r.loc[0];
+      /* 문서·다리 규칙(drop · skip 열쇠 · not)이 그 칸을 걷었으면 기대 = 앱 보관함에만(꺼진 칸 0 · 지디 261227) — 규칙 없으면 아래 옛 기대 그대로 · 양성 = ⓐ규양 */
+      const h = await heldByRule(page, nn, id);
+      if (h.rules.length) { expect(h.held, `★${id} — 규칙 ${h.rules.join(' · ')} → 보관함(.prop-std-drop [data-std-drop])에만 · 실측 ${JSON.stringify({ where: L.where, ...h })}`).toBe(true); return; }
       expect(L.where.length, `★${id} 칸 있음 · 블럭 ${r.blk} · 패널 id ${r.diag}`).toBeGreaterThan(0);
       expect(L.row && L.part, `★${id} — 표준 부품 꼴(row + 부품)`).toBe(true);
       if (rv) { await expectReverted(page, L, id, REVERT[id], `[id^="${id}"]`); return; }
@@ -593,28 +633,51 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
     });
   }
 
-  /* ⓒ″ 29 1열 = 열 간격 줄 «흐림 + 까닭»(지디 판) — 숨김·지움 아님 */
-  test('ⓒ″ 29 1열 — 열 간격 줄 흐림 + 까닭', async ({ page }) => {
-    await boot(page, true);
-    const r = await openAndLocate(page, '29', '', []);
-    expect(r.err, '상태 세움').toBeUndefined();
-    const g = await page.evaluate(async () => {
+  /* ⓒ″ 29 1열 — 열 간격 칸(gap:0-0) 기대 = 다리 규칙에서 뽑음(installRule · apply.js:138 X.dim[k] || 노드 없을 때 X.dimIfMissing[k])
+   * 규칙에 까닭 있음 = 옛 «줄 보임 · 흐림 + 까닭»(지디 판) · 없음 = 꺼진 칸 0: 칸 비움(data-std-empty · dim 0 → css/editor-props.css:1571 visibility hidden) · 패널 절에 산 열 간격 칸 0
+   * 960b4ee92 bridge/chart.js:41 gridExc.layout = stateWhy(GAP_MISS) — apply mergeX(:71)는 stateWhy 를 안 읽음(d18345cb6 «dimIfMissing → 빈 칸») → 꺼진 칸 0 쪽 */
+  const gapOneCol = async (page, plant = false) => {
+    await installRule(page);
+    return page.evaluate(async (plant) => {
       const raf = () => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
       let b = [...document.querySelectorAll('#canvas .grid-block')].pop();
       const i = document.querySelector('#panel-right #grd-cols-number');   /* 1열로 세움(기본 2열) — 피커 열 칸 진짜 바꿈 */
       if (i && window.getGridModel(b).cols.length !== 1) { i.value = '1'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); await raf(); b = [...document.querySelectorAll('#canvas .grid-block')].pop(); window.deselectAll?.(); window.showGridProperties(b); await raf(); await raf(); }
-      const sec = document.querySelector('#panel-right .prop-section[data-sec="layout"]');   /* 열 간격 = [data-rid=gap] 줄(조립 id asm-p* 는 다시 그릴 때마다 바뀜 · ⓕ 차이 실측 asm-p54 ↔ asm-p79) · 칸 1 의 number 칸 하나 */
+      window.__ctB = b.id;
+      const X = window.__ctX('layout'), K = 'gap:0-0', why0 = X.dim[K] || X.dimIfMissing[K] || '', cid = String(X.map[K] || '').replaceAll('{p}', X.P);
+      const sec = document.querySelector('#panel-right .prop-section[data-sec="layout"]');   /* 열 간격 = [data-rid=gap] 줄(조립 id asm-p* 는 다시 그릴 때마다 바뀜) */
       const rids = sec ? [...sec.querySelectorAll('[data-rid="gap"]')] : [];
-      const row = rids[0] || null, e = row && row.querySelector('input[type=number], .prop-number, [data-slot="number"] input');
+      const row = rids[0] || null, slot = row && row.querySelector('.slot[data-k$=":0-0"]');
+      if (plant && slot) { slot.removeAttribute('data-std-empty'); const z = document.createElement('input'); z.type = 'number'; z.setAttribute('data-ct-plant', '1'); slot.appendChild(z); }   /* 양성: 꺼진 칸에 산 칸 심음 */
+      const e = row && row.querySelector('input[type=number], .prop-number, [data-slot="number"] input');
       const dim = !!row && (row.matches('[aria-disabled="true"], [data-dim], .is-dim, .prop-dim, .ui-dim, [data-disabled]') || !!row.querySelector('input:disabled, [aria-disabled="true"]'));
       const why = row ? (row.getAttribute('title') || row.querySelector('[title]')?.getAttribute('title') || row.getAttribute('data-why') || '') : '';
-      const ids = [...document.querySelectorAll('#panel-right .prop-section[data-sec="layout"] [id]')].map((x) => x.id).join(',');
+      const off = !!slot && slot.hasAttribute('data-std-empty') && !slot.hasAttribute('data-std-dim') && getComputedStyle(slot).visibility === 'hidden' && !slot.querySelector('input, select, button');
+      const live = cid ? [...document.querySelectorAll(`#panel-right [id="${cid}"]`)].filter((x) => x.closest('.prop-section[data-sec]') && x.getClientRects().length && getComputedStyle(x).visibility !== 'hidden').length : -1;
       const ridAll = sec ? [...sec.querySelectorAll('[data-rid]')].map((x) => x.dataset.rid).join(',') : '';
-      return { gapN: rids.length, ridAll, ids, cols: window.getGridModel(b).cols.length, has: !!e, vis: !!row && row.getClientRects().length > 0, dim, why };
-    });
+      return { gapN: rids.length, ridAll, cols: window.getGridModel(b).cols.length, why0, cid, slot: !!slot, off, live, has: !!e, vis: !!row && row.getClientRects().length > 0, dim, why };
+    }, plant);
+  };
+  test('ⓒ″ 29 1열 — 열 간격 칸 = 다리 규칙대로(까닭 있으면 흐림 + 까닭 · 없으면 꺼진 칸 0)', async ({ page }) => {
+    await boot(page, true);
+    const r = await openAndLocate(page, '29', '', []);
+    expect(r.err, '상태 세움').toBeUndefined();
+    const g = await gapOneCol(page);
     expect(g.cols, '[상태] 1열').toBe(1);
     expect(g.gapN, `★29 1열 [data-rid=gap] 줄 = 1 · rid ${g.ridAll}`).toBe(1);
-    expect([g.has, g.vis, g.dim, g.why.length > 0], `★29 1열 열 간격 — 있음·보임·흐림·까닭 ${JSON.stringify(g)}`).toEqual([true, true, true, true]);
+    if (g.why0) expect([g.has, g.vis, g.dim, g.why.length > 0], `★29 1열 열 간격 — 규칙 까닭 «${g.why0}» → 있음·보임·흐림·까닭 ${JSON.stringify(g)}`).toEqual([true, true, true, true]);
+    else expect([g.slot, g.off, g.live], `★29 1열 열 간격 — 규칙 까닭 없음 → 꺼진 칸 0(칸 비움·안 보임 · 산 #${g.cid} 0) ${JSON.stringify(g)}`).toEqual([true, true, 0]);
+  });
+  /* ⓒ″양 — ① 규칙 무시(옛 «흐림 + 까닭» 고정) = 빨 ② 꺼진 칸에 산 칸 심음 = 빨(규칙에 까닭 없을 때만 · 있으면 이 양성은 옛 꼴이 본 단언이라 전제 빨) */
+  test('ⓒ″양 29 1열 — 규칙 무시·칸 심음이면 빨', async ({ page }) => {
+    await boot(page, true);
+    const r = await openAndLocate(page, '29', '', []);
+    expect(r.err, '상태 세움').toBeUndefined();
+    const g = await gapOneCol(page);
+    expect([g.cols, g.why0, g.off], `[전제] 1열 · 규칙 까닭 없음 · 꺼진 칸 ${JSON.stringify(g)}`).toEqual([1, '', true]);
+    expect(g.dim && g.why.length > 0, `★규칙 무시 → 옛 «흐림 + 까닭» 빨이어야 ${JSON.stringify(g)}`).toBe(false);
+    const p = await gapOneCol(page, true);
+    expect(p.off, `★심음 — 꺼진 칸 단언 빨이어야 ${JSON.stringify(p)}`).toBe(false);
   });
 
   test('ⓓ 잃는 칸 0 — 조건부·옮길 몫·asset-bg-hex 가 어느 탭 절엔가', async ({ page }) => {
@@ -625,12 +688,33 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
       const r = await openAndLocate(page, nn, cond, [sel]);
       if (r.err || !r.loc[0].where.some((w) => w === 'component' || w === 'design')) lost.push(nn + ' ' + sel);
     }
+    const held = [];
     for (const [nn, id, cond = ''] of MOVE) {
       const r = await openAndLocate(page, nn, cond, [`[id^="${id}"]`]);
+      if (!r.err && !r.loc[0].where.some((w) => w === 'component' || w === 'design')) { const h = await heldByRule(page, nn, id); if (h.rules.length && h.held) { held.push(`${nn} #${id} ← ${h.rules.join(' · ')}`); continue; } }   // 규칙이 걷어 보관함 = 잃음 아님(ⓐ규양)
       if (r.err || !r.loc[0].where.some((w) => w === 'component' || w === 'design')) lost.push(nn + ' #' + id);
     }
+    console.log(`[ctc ⓓ 규칙 보관] ${held.join(' | ')}`);
     expect(lost, '★어디에도 없는 칸').toEqual([]);
   });
+});
+
+/* ⓐ규양 — 규칙 기대(ⓐⓑ·ⓓ)의 양성대조 · 표본 = 다리 skip 열쇠 꼴(13 txt-ratio · 라이너 dimensions:end) · drop 꼴(15 그림 칠 VAR 줄)
+ * ① 전제: 규칙 읽힘 ∧ 보관함 ② 규칙 무시 = 옛 «Design 탭 절 안» 이 빨(규칙이 초를 만듦) ③ 보관함 덩이를 Design 절로 심으면 «보관함에만» 빨 */
+test.describe('양성대조 — 규칙 기대', () => {
+  for (const [nn, id] of [['13', 'txt-ratio'], ['15', 'asset-img-fill-color-chips']]) {
+    test(`ⓐ규양 ${nn} #${id} — 규칙 무시·심음이면 빨`, async ({ page }) => {
+      await boot(page, true);
+      const r = await openAndLocate(page, nn, '', [`[id^="${id}"]`]);
+      expect(r.err, '상태 세움').toBeUndefined();
+      const h = await heldByRule(page, nn, id);
+      expect([h.rules.length > 0, h.held], `[전제] ${nn} #${id} 규칙·보관함 ${JSON.stringify(h)}`).toEqual([true, true]);
+      expect(r.loc[0].where.includes('design'), `★규칙 무시 → 옛 «Design 탭 절 안» 빨이어야 ${JSON.stringify(r.loc[0].where)}`).toBe(false);
+      const moved = await page.evaluate((id) => { const d = document.querySelector(`#panel-right [id^="${id}"]`)?.closest('[data-std-drop]'), to = [...document.querySelectorAll('#panel-right .prop-section[data-sec]')].find((c) => !['content', 'kind', 'special'].includes(c.dataset.sec) && !c.closest('.prop-std-drop')); if (!d || !to) return false; d.hidden = false; to.appendChild(d); return true; }, id);
+      expect(moved, '[전제] 심을 Design 절').toBe(true);
+      expect((await heldByRule(page, nn, id)).held, '★심음 — 보관함 밖이면 «보관함에만» 빨이어야').toBe(false);
+    });
+  }
 });
 
 test.describe('양성대조 — 깃발 끔 = 옛 자리', () => {
