@@ -1,7 +1,7 @@
 /* dstd-gen — tools/dstd-gen.mjs 가 만든 묶음 파일(js/dstd/bridge/* · exceptions/*) 경계
  * G1 대본 두 번 = 묶음 파일 바이트 같음(조사 폴더 없으면 건너뜀)
  * G2 묶음끼리 블럭 겹침 0
- * G3 첫 판 묶음(bridge.js 가 합치는 것)에 next 블럭(82·83·56·표 칸·행 · ng·ngc 는 frame 으로 감) 0 · bridge.js 는 next 를 안 합침
+ * G3 next 블럭(82·83·56·표 칸·행)이 첫 판 묶음에 들면 그 묶음 FAMILY 끔(첫 판에 안 나감) · 아니면 next 묶음에 있음(261227 56 합침 뒤 꼴)
  * G4 다리·dim 열쇠 rid 가 sections.js 그 절에 다 있음 · 양성대조: 없는 rid 하나 넣은 가짜 → 빨강 */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -54,16 +54,26 @@ test('G2 묶음끼리 블럭 겹침 0', () => {
   assert.equal(planted.dup.length, 1, '양성대조 — 두 묶음 같은 id = 겹침 1 ' + JSON.stringify(planted.dup));
 });
 
-test('G3 첫 판 묶음에 next 블럭 0', () => {
+/* ★기대 바뀜(지디 261227 · 56 next 합침 · 탑 = 시험 손 · 까닭 «DOM N1~N3(u403-56-next-family) 이 뜻을 잼»):
+ * 옛 꼴 «bridge.js 가 next 를 import 안 함 · 첫 판 묶음에 next 블럭 0» → 새 꼴 «next 블럭이 첫 판 묶음에 들면 그 묶음 FAMILY = 끔(첫 판에 안 나감)»
+ * NEXT 블럭마다: next 묶음에 있거나 · 끔인 첫 판 묶음에 있음(둘 다 아니면 빨) · 양성대조 = 켬 묶음(text)에 next 블럭 심은 사본 = 빨 */
+const famOf = (src) => { const m = src.match(/export const FAMILY = \{([^}]*)\}/); return m && Object.fromEntries([...m[1].matchAll(/(\w+)\s*:\s*(\w+)/g)].map((x) => [x[1], x[2] === 'true'])); };
+const nextOn = (byF, fam) => Object.entries(byF).flatMap(([n, ids]) => ids.filter((b) => NEXT.includes(b) && fam[n] !== false).map((b) => `${n} ${b}`));
+test('G3 next 블럭 = 첫 판 묶음이면 그 묶음 FAMILY 끔', () => {
   const gate = fs.readFileSync(path.join(D, 'bridge.js'), 'utf8');
-  const first = [...gate.matchAll(/from '\.\/bridge\/([a-z]+)\.js'/g)].map((m) => m[1]);
-  assert.ok(first.length > 0 && !first.includes('next'), first.join(','));
+  const first = [...gate.matchAll(/from '\.\/bridge\/([a-z]+)\.js'/g)].map((m) => m[1]).filter((n) => n !== 'next');
+  assert.ok(first.length > 0, first.join(','));
+  const fam = famOf(fs.readFileSync(path.join(D, 'apply.js'), 'utf8'));
+  assert.ok(fam && Object.keys(fam).length, '[전제] apply.js FAMILY 를 읽음');
   const byF = Object.fromEntries(first.map((n) => [n, blocksOf(load('bridge', n))]));
-  assert.deepEqual(nextIn(byF), [], first.join(','));
-  assert.deepEqual(NEXT.filter((b) => !blocksOf(load('bridge', 'next')).includes(b)), [], 'next 묶음에 다 있음');
-  /* 양성대조 — frame 사본에 next 블럭 하나를 심으면 빨 */
-  assert.ok(first.includes('frame'), '[전제] frame = 첫 판 묶음');
-  assert.deepEqual(nextIn({ ...byF, frame: [...byF.frame, NEXT[0]] }), [`frame ${NEXT[0]}`], '양성대조 — frame 에 next 블럭 심음 = 빨');
+  assert.deepEqual(nextOn(byF, fam), [], 'next 블럭이 켬 묶음에 듦 = 첫 판에 나감 · ' + JSON.stringify(fam));
+  const nextB = fs.existsSync(path.join(D, 'bridge', 'next.js')) ? blocksOf(load('bridge', 'next')) : [];
+  const offFirst = Object.entries(byF).filter(([n]) => fam[n] === false).flatMap(([, ids]) => ids);
+  assert.deepEqual(NEXT.filter((b) => !nextB.includes(b) && !offFirst.includes(b)), [], 'next 블럭이 next 묶음에도 끔 묶음에도 없음(잃음)');
+  /* 양성대조 — 켬 묶음 사본에 next 블럭 하나를 심으면 빨 */
+  const onKey = first.find((n) => fam[n] === true);
+  assert.ok(onKey, '[전제] 켬 묶음 하나 있음');
+  assert.deepEqual(nextOn({ ...byF, [onKey]: [...byF[onKey], NEXT[0]] }, fam), [`${onKey} ${NEXT[0]}`], '양성대조 — 켬 묶음에 next 블럭 심음 = 빨');
 });
 
 test('G4 다리·dim 열쇠 rid 가 sections.js 에 다 있음(+ 양성대조)', () => {
