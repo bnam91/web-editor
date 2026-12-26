@@ -1036,7 +1036,7 @@ export default {
  },
  "section-component-19@main": {
   "id": "section-component-19@main",
-  "saved": "2026-12-26T20:21:27.594Z",
+  "saved": "2026-12-26T21:58:06.584Z",
   "rows": [
    {
     "kind": "sec",
@@ -1079,8 +1079,8 @@ export default {
     "fill": {},
     "state": "content",
     "rid": "sec-content",
-    "note": "8910 CTGTB4 sec «content» · 블럭 19 · js/props/prop-asset.js · cond(지디 Q1): 그림 있을 때만(prop-asset.js:157 hasImage)",
-    "cond": "그림 있을 때만(prop-asset.js:157 hasImage)"
+    "note": "8910 CTGTB4 sec «content» · 블럭 19 · js/props/prop-asset.js · cond(지디 Q1): 그림 있을 때만(prop-asset.js:44 hasImage · :234 sec content)",
+    "cond": "그림 있을 때만(prop-asset.js:44 hasImage · :234 sec content)"
    },
    {
     "mol": "mol-select",
@@ -1114,8 +1114,8 @@ export default {
     "fill": {},
     "state": "special:Trim",
     "rid": "sec-trim",
-    "note": "8910 CTGTB4 sec «special:Trim» · 블럭 19 · js/props/prop-asset.js · cond(지디 Q1): 영상 + 트림 준비 뒤만(prop-asset.js:264)",
-    "cond": "영상 + 트림 준비 뒤만(prop-asset.js:264)"
+    "note": "8910 CTGTB4 sec «special:Trim» · 블럭 19 · js/props/prop-asset.js · cond(지디 Q1): 영상 + 트림 준비 뒤만(prop-asset.js:266)",
+    "cond": "영상 + 트림 준비 뒤만(prop-asset.js:266)"
    },
    {
     "mol": "mol-hint",
@@ -1747,7 +1747,7 @@ export default {
  },
  "section-component-29@main": {
   "id": "section-component-29@main",
-  "saved": "2026-12-26T18:44:04.712Z",
+  "saved": "2026-12-26T21:58:06.584Z",
   "rows": [
    {
     "kind": "sec",
@@ -2215,8 +2215,8 @@ export default {
     "fill": {},
     "state": "special:Layout",
     "rid": "sec-d-special-layout",
-    "note": "덧 머리 · 앱 켬 Component 절 special:Layout(moveComp 자리 그대로) · 블럭 29 · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤) · cond(지디 Q1): 칸이 패널에 있을 때만 절 지음(apply.js:212 · prop-grid.js:2911)",
-    "cond": "칸이 패널에 있을 때만 절 지음(apply.js:212 · prop-grid.js:2911)"
+    "note": "덧 머리 · 앱 켬 Component 절 special:Layout(moveComp 자리 그대로) · 블럭 29 · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤) · cond(지디 Q1): 칸이 패널에 있을 때만 절 지음(apply.js:232 · prop-grid.js:2911)",
+    "cond": "칸이 패널에 있을 때만 절 지음(apply.js:232 · prop-grid.js:2911)"
    },
    {
     "mol": "mol-num",
@@ -2239,8 +2239,8 @@ export default {
     "fill": {},
     "state": "special:Appearance",
     "rid": "sec-d-special-appearance",
-    "note": "덧 머리 · 앱 켬 Component 절 special:Appearance(moveComp 자리 그대로) · 블럭 29 · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤) · cond(지디 Q1): 칸이 패널에 있을 때만 절 지음(apply.js:212 · prop-grid.js:2023)",
-    "cond": "칸이 패널에 있을 때만 절 지음(apply.js:212 · prop-grid.js:2023)"
+    "note": "덧 머리 · 앱 켬 Component 절 special:Appearance(moveComp 자리 그대로) · 블럭 29 · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤) · cond(지디 Q1): 칸이 패널에 있을 때만 절 지음(apply.js:232 · prop-grid.js:2023)",
+    "cond": "칸이 패널에 있을 때만 절 지음(apply.js:232 · prop-grid.js:2023)"
    },
    {
     "mol": "mol-check",
@@ -2256,7 +2256,7 @@ export default {
  },
  "section-component-30@main": {
   "id": "section-component-30@main",
-  "saved": "2026-12-26T18:01:16.424Z",
+  "saved": "2026-12-26T21:58:06.584Z",
   "rows": [
    {
     "kind": "sec",
@@ -2523,8 +2523,8 @@ export default {
     "fill": {},
     "state": "special:Layout",
     "rid": "sec-d-special-layout",
-    "note": "덧 머리 · 앱 켬 Component 절 special:Layout(moveComp 자리 그대로) · 블럭 30 · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤) · cond(지디 Q1): 그림 줄(tr[data-row-img]) 있을 때만(prop-table.js:502 · apply.js:212)",
-    "cond": "그림 줄(tr[data-row-img]) 있을 때만(prop-table.js:502 · apply.js:212)"
+    "note": "덧 머리 · 앱 켬 Component 절 special:Layout(moveComp 자리 그대로) · 블럭 30 · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤) · cond(지디 Q1): 그림 줄(tr[data-row-img]) 있을 때만(prop-table.js:500 · apply.js:232)",
+    "cond": "그림 줄(tr[data-row-img]) 있을 때만(prop-table.js:500 · apply.js:232)"
    },
    {
     "mol": "mol-num",
@@ -2808,7 +2808,7 @@ export default {
  },
  "section-component-32@main": {
   "id": "section-component-32@main",
-  "saved": "2026-12-26T18:32:23.855Z",
+  "saved": "2026-12-26T21:58:06.584Z",
   "rows": [
    {
     "kind": "sec",
@@ -2953,8 +2953,8 @@ export default {
     "fill": {},
     "state": "special:Shape",
     "rid": "sec-shape",
-    "note": "8910 CTGTB4 sec «special:Shape» · 블럭 32 · js/props/prop-graph.js · cond(지디 Q1): 고른 차트에 모양 고르개 있을 때만(prop-graph.js:576)",
-    "cond": "고른 차트에 모양 고르개 있을 때만(prop-graph.js:576)"
+    "note": "8910 CTGTB4 sec «special:Shape» · 블럭 32 · js/props/prop-graph.js · cond(지디 Q1): 고른 차트에 모양 고르개 있을 때만(prop-graph.js:578)",
+    "cond": "고른 차트에 모양 고르개 있을 때만(prop-graph.js:578)"
    },
    {
     "mol": "mol-select",
@@ -2994,8 +2994,8 @@ export default {
     "fill": {},
     "state": "special:Line",
     "rid": "sec-line",
-    "note": "8910 CTGTB4 sec «special:Line» · 블럭 32 · js/props/prop-graph.js · cond(지디 Q1): 차트 'line' 만(prop-graph.js:577)",
-    "cond": "차트 'line' 만(prop-graph.js:577)"
+    "note": "8910 CTGTB4 sec «special:Line» · 블럭 32 · js/props/prop-graph.js · cond(지디 Q1): 차트 'line' 만(prop-graph.js:579)",
+    "cond": "차트 'line' 만(prop-graph.js:579)"
    },
    {
     "mol": "mol-num",
@@ -3034,8 +3034,8 @@ export default {
     "fill": {},
     "state": "special:Pie",
     "rid": "sec-pie",
-    "note": "8910 CTGTB4 sec «special:Pie» · 블럭 32 · js/props/prop-graph.js · cond(지디 Q1): 파이 차트만(prop-graph.js:590)",
-    "cond": "파이 차트만(prop-graph.js:590)"
+    "note": "8910 CTGTB4 sec «special:Pie» · 블럭 32 · js/props/prop-graph.js · cond(지디 Q1): 파이 차트만(prop-graph.js:592)",
+    "cond": "파이 차트만(prop-graph.js:592)"
    },
    {
     "mol": "mol-check",
@@ -3144,8 +3144,8 @@ export default {
     "fill": {},
     "state": "special:Slice",
     "rid": "sec-slice",
-    "note": "8910 CTGTB4 sec «special:Slice» · 블럭 32 · js/props/prop-graph.js · cond(지디 Q1): 파이 조각 고를 때만(prop-graph.js:608)",
-    "cond": "파이 조각 고를 때만(prop-graph.js:608)"
+    "note": "8910 CTGTB4 sec «special:Slice» · 블럭 32 · js/props/prop-graph.js · cond(지디 Q1): 파이 조각 고를 때만(prop-graph.js:610)",
+    "cond": "파이 조각 고를 때만(prop-graph.js:610)"
    },
    {
     "mol": "mol-hint",
@@ -3194,8 +3194,8 @@ export default {
     "fill": {},
     "state": "special:Radial",
     "rid": "sec-radial",
-    "note": "8910 CTGTB4 sec «special:Radial» · 블럭 32 · js/props/prop-graph.js · cond(지디 Q1): 방사 차트만(prop-graph.js:609)",
-    "cond": "방사 차트만(prop-graph.js:609)"
+    "note": "8910 CTGTB4 sec «special:Radial» · 블럭 32 · js/props/prop-graph.js · cond(지디 Q1): 방사 차트만(prop-graph.js:611)",
+    "cond": "방사 차트만(prop-graph.js:611)"
    },
    {
     "mol": "mol-seg2",
@@ -3275,8 +3275,8 @@ export default {
     "fill": {},
     "state": "special:Fill",
     "rid": "sec-d-special-fill",
-    "note": "덧 머리 · 앱 켬 Component 절 special:Fill(moveComp 자리 그대로) · 블럭 32 · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤) · cond(지디 Q1): 칸이 패널에 있을 때만 절 지음(apply.js:212 · grb-track-hex)",
-    "cond": "칸이 패널에 있을 때만 절 지음(apply.js:212 · grb-track-hex)"
+    "note": "덧 머리 · 앱 켬 Component 절 special:Fill(moveComp 자리 그대로) · 블럭 32 · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤) · cond(지디 Q1): 칸이 패널에 있을 때만 절 지음(apply.js:232 · grb-track-hex)",
+    "cond": "칸이 패널에 있을 때만 절 지음(apply.js:232 · grb-track-hex)"
    },
    {
     "mol": "mol-color",
@@ -5802,7 +5802,7 @@ export default {
  },
  "section-component-48@main": {
   "id": "section-component-48@main",
-  "saved": "2026-12-26T18:50:16.082Z",
+  "saved": "2026-12-26T21:58:06.584Z",
   "rows": [
    {
     "kind": "sec",
@@ -5861,8 +5861,8 @@ export default {
     "fill": {},
     "state": "special:Banner",
     "rid": "sec-banner",
-    "note": "8910 CTGTB4 sec «special:Banner» · 블럭 48 · js/props/prop-frame.js · cond(지디 Q1): 배너 안쪽 틀 고를 때만(prop-frame.js:716 isBannerInner)",
-    "cond": "배너 안쪽 틀 고를 때만(prop-frame.js:716 isBannerInner)"
+    "note": "8910 CTGTB4 sec «special:Banner» · 블럭 48 · js/props/prop-frame.js · cond(지디 Q1): 배너 안쪽 틀 고를 때만(prop-frame.js:717 isBannerInner · :598)",
+    "cond": "배너 안쪽 틀 고를 때만(prop-frame.js:717 isBannerInner · :598)"
    },
    {
     "mol": "mol-num",
@@ -5992,7 +5992,7 @@ export default {
  },
  "section-component-55@main": {
   "id": "section-component-55@main",
-  "saved": "2026-12-26T18:44:04.712Z",
+  "saved": "2026-12-26T21:58:06.584Z",
   "rows": [
    {
     "kind": "sec",
@@ -6460,8 +6460,8 @@ export default {
     "fill": {},
     "state": "special:Layout",
     "rid": "sec-d-special-layout",
-    "note": "덧 머리 · 앱 켬 Component 절 special:Layout(moveComp 자리 그대로) · 블럭 55 · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤) · cond(지디 Q1): 칸이 패널에 있을 때만 절 지음(apply.js:212 · prop-grid.js:2911)",
-    "cond": "칸이 패널에 있을 때만 절 지음(apply.js:212 · prop-grid.js:2911)"
+    "note": "덧 머리 · 앱 켬 Component 절 special:Layout(moveComp 자리 그대로) · 블럭 55 · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤) · cond(지디 Q1): 칸이 패널에 있을 때만 절 지음(apply.js:232 · prop-grid.js:2911)",
+    "cond": "칸이 패널에 있을 때만 절 지음(apply.js:232 · prop-grid.js:2911)"
    },
    {
     "mol": "mol-num",
@@ -6484,8 +6484,8 @@ export default {
     "fill": {},
     "state": "special:Appearance",
     "rid": "sec-d-special-appearance",
-    "note": "덧 머리 · 앱 켬 Component 절 special:Appearance(moveComp 자리 그대로) · 블럭 55 · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤) · cond(지디 Q1): 칸이 패널에 있을 때만 절 지음(apply.js:212 · prop-grid.js:2023)",
-    "cond": "칸이 패널에 있을 때만 절 지음(apply.js:212 · prop-grid.js:2023)"
+    "note": "덧 머리 · 앱 켬 Component 절 special:Appearance(moveComp 자리 그대로) · 블럭 55 · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤) · cond(지디 Q1): 칸이 패널에 있을 때만 절 지음(apply.js:232 · prop-grid.js:2023)",
+    "cond": "칸이 패널에 있을 때만 절 지음(apply.js:232 · prop-grid.js:2023)"
    },
    {
     "mol": "mol-check",
