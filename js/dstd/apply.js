@@ -273,6 +273,17 @@ dstdApply.comp = (panel, block) => {
   try { applyComp(panel, block, fam, labelStyle()); } catch (e) { console.warn('[dstd] 늦은 Component 절 표준 그리기 실패 — 옛 몸 그대로', e); }
   globalThis.refreshPanelTabs?.(panel);
 };
+/* 그린 «뒤» 덧붙은 Design 절(13 라이너 Stroke = liner-transform.js lnr-stroke-section · ask text#13 지디 261227) 에 그 절 문서만 — 이미 그린 절(data-std-doc)·깃발 끔 = 손 0 */
+dstdApply.late = (panel, block, K) => {
+  const fam = famOf(block);
+  if (!fam || !panel?.querySelectorAll) return;
+  const secs = [...panel.querySelectorAll(':scope > .prop-section[data-sec]')].filter((s) => (DOC_OF[s.dataset.sec] || s.dataset.sec) === K && !s.dataset.stdDoc);
+  if (!secs.length) return;
+  const st = labelStyle();
+  ASM.setLabels(LBL, st.lang);
+  try { applyDoc(K, secs, fam, st, block, panel); } catch (e) { console.warn('[dstd] 늦은 절 표준 그리기 실패 — 옛 몸 그대로', K, e); }
+  globalThis.refreshPanelTabs?.(panel);
+};
 globalThis.dstdApply = dstdApply;
 
 /* 톱니 panelLabelStyle 바뀜 → 열린 dstd 패널만 다시 그림 · 입구 = redraw.js 표 → 없으면 panel-dispatch.js openPanelForBlock(고른 블럭) */

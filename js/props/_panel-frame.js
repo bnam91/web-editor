@@ -185,6 +185,8 @@ function _compHeadFolds(panel) {
   row.insertAdjacentHTML('beforeend', foldToggleHTML({ forId: band.id, title, open: true }));
   band.prepend(row);
 }
+/* 늦게 붙은 Component 절(13 라이너 Liner·Curve · liner-transform.js) 도 같은 접기 — 클래식 스크립트라 전역(ask text#14 · 지디 261227) */
+if (typeof globalThis !== 'undefined') globalThis.compHeadFolds = _compHeadFolds;
 export function renderPanel(block, { header = '', sections = [], panel = '', page = false } = {}) {
   _renderGen++;
   if (compTabInScope(block, page) || std366InScope(block)) sections = _withStdFolds(sections, block);   // 범위 30 = 26 + 갈래 끝(23 선·24 화살표 · 34 간격·72 다중 = 표준 몫 없음/표준 카드뿐 = 손 0) · 탭 줄 범위는 그대로 26
