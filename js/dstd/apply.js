@@ -116,7 +116,7 @@ function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = 
     if (X.keepOld.includes(rid)) {   /* 옛 몸 그대로(판정 대기 등 · 지디 261223 ⓑ) — 그 줄 다리 칸의 옛 덩어리(라벨째)를 줄 자리에 통째 */
       const k0 = Object.keys(map).find((k) => k.startsWith(rid + ':')); const L0 = k0 && live(k0); const look = row.querySelector('.look') || row;
       const T0 = L0 ? topOf(L0.n) : null, labs = [];   /* 바로 앞 «라벨만» 형제(부위 라벨 등 · 칸 0)도 같이 — 옛 몸 꼴 그대로 */
-      for (let p = T0?.previousElementSibling; p && !p.matches(CTRL) && !p.querySelector(CTRL) && p.textContent.trim(); p = p.previousElementSibling) labs.unshift(p);
+      for (let p = T0?.previousElementSibling; p && !p.matches('.prop-row') && !p.matches(CTRL) && !p.querySelector(CTRL) && p.textContent.trim(); p = p.previousElementSibling) labs.unshift(p);   /* .prop-row = 칸이 표준 줄로 떠난 옛 줄 껍데기(라벨만 남음) — 부위 라벨 아님(30 tbl-rowh-toggle 이 앞 일곱 줄 라벨 Ratio…Row height 를 끌어오던 결함 · 지디 261227) */
       look.replaceChildren(...labs, ...(T0 ? [T0] : [])); row.dataset.stdKeepOld = ''; continue;
     }
     const rk = kOf(row, rid);
