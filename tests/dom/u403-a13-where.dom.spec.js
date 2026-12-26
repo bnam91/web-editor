@@ -11,6 +11,8 @@ test('A13 #lnr-fontsize 자리', async ({ page }) => {
     const ws = document.querySelector('#panel-right .prop-section[data-sec="typography"] .prop-std [data-rid="weight-size"]');
     const s01 = ws && ws.querySelector('.slot[data-k$="0-1"]');
     return { n: all.length, at: all.map(where), ws: !!ws, wsKeep: ws && ws.hasAttribute('data-std-keep-old'), s01: s01 && { k: s01.dataset.k, empty: 'stdEmpty' in s01.dataset, skel: 'stdSkel' in s01.dataset, kids: s01.children.length, html: s01.innerHTML.slice(0, 200) },
+      wsHtml: ws && ws.outerHTML.slice(0, 1500), slots: ws ? [...ws.querySelectorAll('.slot')].map((x) => ({ k: x.dataset.k, keys: Object.keys(x.dataset), kids: x.children.length, ids: [...x.querySelectorAll('[id]')].map((y) => y.id).slice(0, 4) })) : [],
+      fsParents: all[0] ? [all[0].parentElement, all[0].parentElement?.parentElement, all[0].parentElement?.parentElement?.parentElement].map((x) => x && String(x.className)) : [],
       ls: (() => { const e = document.querySelector('#panel-right #lnr-letterspacing'); return e && e.closest('[data-k]')?.dataset.k; })() };
   });
   console.log(`[a13where] ${JSON.stringify(r)}`);
