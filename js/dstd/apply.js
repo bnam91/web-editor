@@ -28,7 +28,7 @@ import * as M14 from '../props/_grid-picker.js';
 const APP = Object.assign({}, M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14);
 
 /* 묶음 깃발 — 꼴 = _panel-frame.js COMP_TAB_FAMILY · 켤 때는 그 묶음 다리·시험과 같은 커밋 */
-export const FAMILY = { text: true, asset: true, shape: true, frame: false, card: false, sticker: false, chart: false, misc: false };   /* 파일럿 = 글·에셋·도형 3 묶음만 켬(현빈 261223 «첫 출시 아니고 파일럿») · 나머지 5 = 끔(옛 패널) · 몸은 합본에 다 있음 */
+export const FAMILY = { text: true, asset: true, shape: true, frame: false, card: false, sticker: false, chart: false, misc: false, next: false };   /* 파일럿 = 글·에셋·도형 3 묶음만 켬(현빈 261223 «첫 출시 아니고 파일럿») · 나머지 5 = 끔(옛 패널) · 몸은 합본에 다 있음 */
 export const FAMILY_SEL = {
   text: ['.text-block', '.icon-text-block', '.label-group-block', '.quote-block'],
   asset: ['.asset-block', '.mockup-block', '.icon-circle-block', '.icon-block', '.vector-block', '.gradient-block'],
@@ -37,7 +37,8 @@ export const FAMILY_SEL = {
   card: ['.infocard-block', '.innercard-block', '.canvas-block', '.cert-block', '.coupon-block', '.comparison-block', '.qa-block', '.step-block', '.chat-block'],
   sticker: ['.sticker-block', '.annotation-block'],
   chart: ['.graph-block', '.grid-block', '.table-block'],
-  misc: ['[data-dstd-panel="page"]', '[data-dstd-panel="multi"]'],   /* 72 페이지·75 여럿 = 블럭 없는 패널 · 표식 = _panel-frame renderPanel 이 붙임(a237 · misc 끔이면 지움) */
+  misc: ['[data-dstd-panel="page"]', '[data-dstd-panel="multi"]'],
+  next: ['.joker-block'],   /* 56 조커(지디 261227 ④ · 다리 = bridge.js JOKER) */   /* 72 페이지·75 여럿 = 블럭 없는 패널 · 표식 = _panel-frame renderPanel 이 붙임(a237 · misc 끔이면 지움) */
 };
 
 const famOf = (block) => Object.keys(FAMILY).find((f) => FAMILY[f] && FAMILY_SEL[f].some((q) => block?.matches?.(q)));
@@ -214,16 +215,18 @@ function applyComp(panel, block, fam, st) {
     const state = r.state ?? /sec «([^»]+)»/.exec(r.note || '')?.[1];
     /* 같은 앱 절로 가는 머리 줄 여럿(29·55 Content › … 다섯) = 한 몫 — 따로 돌면 둘째 applyRows 가 첫 .prop-std 를 rest 로 밀어냄 */
     const had = state && parts.find((p) => p.state === state);
-    cur = had || (parts.push({ state, rows: [] }), parts.at(-1));
+    cur = had || (parts.push({ state, title: r.title, rows: [] }), parts.at(-1));
     if (had && r.title) cur.rows.push({ kind: 'sub', title: r.title });   /* 한 덩이 둘째 머리부터 = 문서 자리에 하위 제목 줄(지디 261227 Q3 ① · 29/37/55·30·43·38·39) */
   }
-  for (const { state, rows } of parts) {
+  for (const { state, title, rows } of parts) {
     if (!rows.some((r) => r.kind !== 'sub')) continue;
     let main = state && [...panel.querySelectorAll(COMP_SEC)].find((s) => s.dataset.secState === state);
     /* 덧 머리(상태 D · 앱에 없는 special:<제목> 절) = 다리 있으면 그 절을 지어 그림(moveComp 걷음 · 지디 261226 ④⑤ · 자리·제목 = 옛 moveComp 와 같은 compBody) */
     const has = (v) => { const q = v.replaceAll('{p}', P); try { return !!panel.querySelector(/^[.\[]/.test(q) ? q : '#' + CSS.escape(q)); } catch (e) { return false; } };
     /* 그 절 칸이 패널에 하나도 없으면(30 그림 줄 0 등) 절도 안 지음 = 옛 moveComp 와 같음 */
-    if (!main && state?.startsWith('special:') && rows.length && Object.values(ent.sec?.[state] || {}).flat().some(has)) main = compBody(panel, state.slice(8)).parentElement;
+    /* kind 머리인데 앱에 kind 띠 없음(69 벡터 · prop-vector.js:127 비율 사슬) = 같은 길로 절 지음 · 제목 = 문서 머리 라벨(지디 261227 · 잃는 기능 0) */
+    const add = state?.startsWith('special:') ? state.slice(8) : state === 'kind' ? (LBL[String(title || '').replace(/^@/, '')]?.en || 'Type') : null;
+    if (!main && add && rows.length && Object.values(ent.sec?.[state] || {}).flat().some(has)) main = compBody(panel, add).parentElement;
     const bsel = ent.exc?.[state]?.body, sb = main?.querySelector(':scope > .prop-sec-body');
     /* 덮개 body = 앱이 절 몸 안을 한 겹 더 싼 덩이(배선이 그 덩이 셀렉터로 칸을 찾음 · graph-radial.js:235) → 표준 줄을 그 안에 지음 */
     const body = bsel ? sb?.querySelector(bsel) : sb, map = { ...(ent.sec?.[state] || {}) };
