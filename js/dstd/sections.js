@@ -397,7 +397,7 @@ export default {
  },
  "section-component-09@main": {
   "id": "section-component-09@main",
-  "saved": "2026-12-24T19:10:59.116Z",
+  "saved": "2026-12-25T14:49:39.218Z",
   "rows": [
    {
     "kind": "sec",
@@ -481,19 +481,17 @@ export default {
     },
     "rid": "lg-item-height-number",
     "note": "#lg-item-height-number · js/props/prop-label-group.js:144 · 8910 09#6 slotNumber · A · 그 판 앱 자리 kind"
-   },
-   {
-    "mol": "mol-color",
-    "label": "short",
-    "lab": "@lbl-item",
-    "val": {
-     "0-0": "000000 100"
-    },
-    "rid": "lg-item-color-color",
-    "note": "#lg-item-color-{color · js/props/prop-label-group.js:231 · 8910 09#7 colorRow · A · 그 판 앱 자리 selection"
    }
   ],
-  "ids": "Component 절 · 블럭 09 · text · js/props/prop-label-group.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · lg-kind-group · lg-style-select · sec-tag-group · lg-apply-all-btn · lg-preset-save-btn · lg-preset-name-input · prop-align-group · lg-item-height-number · lg-item-color-color"
+  "ids": "Component 절 · 블럭 09 · text · js/props/prop-label-group.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · lg-kind-group · lg-style-select · sec-tag-group · lg-apply-all-btn · lg-preset-save-btn · lg-preset-name-input · prop-align-group · lg-item-height-number\n뺀 줄 = lg-item-color-color(DECISIONS-10-261223 판정 1(Selection 색 = Design 표준 Selection 절)·2(Fill = 라벨 색 줄 Text·Background) — 태그 글자색 = Design · 앱도 Design(Fill Text 줄 · prop-label-group.js:177 · 실측 ds-msg/TAB-SPLIT-09-261226) · 지디 261226)",
+  "dropped": [
+   {
+    "rid": "lg-item-color-color",
+    "id": "lg-item-color-{color",
+    "st": "A",
+    "why": "DECISIONS-10-261223 판정 1(Selection 색 = Design 표준 Selection 절)·2(Fill = 라벨 색 줄 Text·Background) — 태그 글자색 = Design · 앱도 Design(Fill Text 줄 · prop-label-group.js:177 · 실측 ds-msg/TAB-SPLIT-09-261226) · 지디 261226"
+   }
+  ]
  },
  "section-component-10@main": {
   "id": "section-component-10@main",
@@ -1400,7 +1398,7 @@ export default {
  },
  "section-component-29@main": {
   "id": "section-component-29@main",
-  "saved": "2026-12-24T19:10:59.116Z",
+  "saved": "2026-12-26T04:57:54.089Z",
   "rows": [
    {
     "kind": "sec",
@@ -1849,9 +1847,54 @@ export default {
     },
     "rid": "grd-rowrule-color",
     "note": "#grd-rowrule-{color · js/props/prop-grid.js:? · 8910 29#34 colorRow · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Line color»(지디 261225 ①)"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-layout",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "state": "special:Layout",
+    "rid": "sec-d-special-layout",
+    "note": "덧 머리 · 앱 켬 Component 절 special:Layout(moveComp 자리 그대로) · 블럭 29 · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤)"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "@lbl-block-gap",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "grd-child-gap-number",
+    "note": "#grd-child-gap-number · js/props/prop-grid.js:2911 · 다리 chart.js layout.comp · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤)"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-appearance",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "state": "special:Appearance",
+    "rid": "sec-d-special-appearance",
+    "note": "덧 머리 · 앱 켬 Component 절 special:Appearance(moveComp 자리 그대로) · 블럭 29 · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤)"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "@lbl-clip-content"
+    },
+    "rid": "grd-img-clip-toggle",
+    "note": "#grd-img-clip-toggle · js/props/prop-grid.js:2023 · 다리 chart.js appearance.comp · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤)"
    }
   ],
-  "ids": "Component 절 · 블럭 29 · chart · js/props/prop-grid.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-content-nested-lines · grd-nest-hint · sec-content-columns · grd-nest-valign-group · sec-content-lines · grd-line-add-kind · grd-line-dup-btn · grd-cell-add-icon-btn · grd-line-summary · sec-content-selected-line · grd-line-kind · grd-line-gap-h · grd-line-align · grd-line-reset · sec-content-divider · grd-divider-h · grd-divider-w-slider · grd-divider-color · sec-content-pill · grd-badge-color · grd-badge-radius-slider · sec-content-image · grd-img-pick-btn · grd-img-width-pct · grd-img-height · grd-img-radius · sec-grid · grd-col-ratio · grd-flatten-cols · grd-kid-add-kind · sec-outer-stroke · grd-outline-on · grd-outline-group · grd-outline-stroke · sec-cell-lines · grd-rule-on · grd-colrule-all · grd-rowrule-all · grd-colrule-w · grd-rowrule-w · grd-colrule-inset · grd-rowrule-inset · grd-col · grd-colrule-color · grd-rowrule-color"
+  "ids": "Component 절 · 블럭 29 · chart · js/props/prop-grid.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-content-nested-lines · grd-nest-hint · sec-content-columns · grd-nest-valign-group · sec-content-lines · grd-line-add-kind · grd-line-dup-btn · grd-cell-add-icon-btn · grd-line-summary · sec-content-selected-line · grd-line-kind · grd-line-gap-h · grd-line-align · grd-line-reset · sec-content-divider · grd-divider-h · grd-divider-w-slider · grd-divider-color · sec-content-pill · grd-badge-color · grd-badge-radius-slider · sec-content-image · grd-img-pick-btn · grd-img-width-pct · grd-img-height · grd-img-radius · sec-grid · grd-col-ratio · grd-flatten-cols · grd-kid-add-kind · sec-outer-stroke · grd-outline-on · grd-outline-group · grd-outline-stroke · sec-cell-lines · grd-rule-on · grd-colrule-all · grd-rowrule-all · grd-colrule-w · grd-rowrule-w · grd-colrule-inset · grd-rowrule-inset · grd-col · grd-colrule-color · grd-rowrule-color · sec-d-special-layout · grd-child-gap-number · sec-d-special-appearance · grd-img-clip-toggle"
  },
  "section-component-30@main": {
   "id": "section-component-30@main",
@@ -2341,7 +2384,7 @@ export default {
  },
  "section-component-32@main": {
   "id": "section-component-32@main",
-  "saved": "2026-12-24T19:10:59.116Z",
+  "saved": "2026-12-26T04:57:54.089Z",
   "rows": [
    {
     "kind": "sec",
@@ -2888,9 +2931,32 @@ export default {
     },
     "rid": "grb-radial-msize-number",
     "note": "#grb-radial-msize-number · js/props/prop-graph.js:? · 8910 32#56 slotNumber · A · 라벨 앱 화면 글 «Marker size»(지디 261225 ①)"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-fill",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "state": "special:Fill",
+    "rid": "sec-d-special-fill",
+    "note": "덧 머리 · 앱 켬 Component 절 special:Fill(moveComp 자리 그대로) · 블럭 32 · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤)"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "Track",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "grb-track-hex",
+    "note": "#grb-track-hex · js/props/prop-graph.js · 다리 chart.js fill.comp · 8910 32#27 tab=«그 절 탭»(Component 표 534 밖) · R6 판 보류 그대로 · 자리 바꿈 0 · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤)"
    }
   ],
-  "ids": "Component 절 · 블럭 32 · chart · js/props/prop-graph.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · grb-type-v · sec-content · grb-show-vlabel · grb-series-a · grb-data-item · grb-data-color-0-color · grb-seg-add · grb-add-item · grb-pct-size-number · grb-data-label-input · grb-seg-add-2 · grb-show-axis · grb-show-xlabel · grb-series-b · grb-data-color-1-color · grb-data-color-2-color · grb-data-color-3-color · grb-data-color-4-color · grb-show-grid · grb-show-line · sec-graph · grb-vlabel-color · grb-xlabel-color · sec-shape · grb-shape-select · grb-fillmax-number · sec-line · grb-point-number · grb-pointstyle-select · grb-smooth-toggle · sec-pie · grb-pie-donut-toggle · grb-pie-hole-number · grb-pie-rank-toggle · grb-pie-name-toggle · grb-pie-legend-toggle · grb-pie-gap-number · grb-pie-start-number · grb-pie-leggap-number · grb-pie-rank-fs · grb-pie-rank-fw · grb-pie-name-fs · grb-pie-name-fw · sec-slice · grb-pie-slice-section · grb-pie-grow-number · grb-pie-pull-number · grb-pie-tag-select · sec-radial · grb-radial-shape · grb-radial-marker · grb-radial-img · grb-radial-line · grb-radial-center · grb-radial-radius-number · grb-radial-start-number · grb-radial-msize-number"
+  "ids": "Component 절 · 블럭 32 · chart · js/props/prop-graph.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · grb-type-v · sec-content · grb-show-vlabel · grb-series-a · grb-data-item · grb-data-color-0-color · grb-seg-add · grb-add-item · grb-pct-size-number · grb-data-label-input · grb-seg-add-2 · grb-show-axis · grb-show-xlabel · grb-series-b · grb-data-color-1-color · grb-data-color-2-color · grb-data-color-3-color · grb-data-color-4-color · grb-show-grid · grb-show-line · sec-graph · grb-vlabel-color · grb-xlabel-color · sec-shape · grb-shape-select · grb-fillmax-number · sec-line · grb-point-number · grb-pointstyle-select · grb-smooth-toggle · sec-pie · grb-pie-donut-toggle · grb-pie-hole-number · grb-pie-rank-toggle · grb-pie-name-toggle · grb-pie-legend-toggle · grb-pie-gap-number · grb-pie-start-number · grb-pie-leggap-number · grb-pie-rank-fs · grb-pie-rank-fw · grb-pie-name-fs · grb-pie-name-fw · sec-slice · grb-pie-slice-section · grb-pie-grow-number · grb-pie-pull-number · grb-pie-tag-select · sec-radial · grb-radial-shape · grb-radial-marker · grb-radial-img · grb-radial-line · grb-radial-center · grb-radial-radius-number · grb-radial-start-number · grb-radial-msize-number · sec-d-special-fill · grb-track-hex"
  },
  "section-component-33@main": {
   "id": "section-component-33@main",
@@ -2972,7 +3038,7 @@ export default {
  },
  "section-component-34@main": {
   "id": "section-component-34@main",
-  "saved": "2026-12-24T19:10:59.116Z",
+  "saved": "2026-12-26T04:57:54.089Z",
   "rows": [
    {
     "kind": "sec",
@@ -2995,7 +3061,7 @@ export default {
      "0-0": "0"
     },
     "rid": "gap-number",
-    "note": "#gap-number · js/props/prop-gap.js:23 · 8910 34#1 slotNumber · A · 그 판 앱 자리 size"
+    "note": "#gap-number · js/props/prop-gap.js:25 · 8910 34#1 slotNumber · A · 그 판 앱 자리 size"
    }
   ],
   "ids": "Component 절 · 블럭 34 · shape · js/props/prop-gap.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-component · gap-number"
@@ -4022,7 +4088,7 @@ export default {
  },
  "section-component-43@main": {
   "id": "section-component-43@main",
-  "saved": "2026-12-24T19:10:59.116Z",
+  "saved": "2026-12-26T04:57:54.089Z",
   "rows": [
    {
     "kind": "sec",
@@ -4323,9 +4389,32 @@ export default {
     },
     "rid": "line-host",
     "note": "#line-host · js/props/prop-comparison.js:55 · 8910 43#24 readout · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-fill",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "state": "special:Fill",
+    "rid": "sec-d-special-fill",
+    "note": "덧 머리 · 앱 켬 Component 절 special:Fill(moveComp 자리 그대로) · 블럭 43 · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤)"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "@lbl-image-background",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "cmp-imgbg-color",
+    "note": "#cmp-imgbg-color-* · js/props/prop-comparison.js:190 · 다리 card.js fill.comp(덩이 통째) · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤)"
    }
   ],
-  "ids": "Component 절 · 블럭 43 · card · js/props/prop-comparison.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-content · cmp-col-add · prop-cell-card · cmp-row-type · cmp-row-h · cmp-row-del · cmp-row-img · cmp-row-add · cmp-img-pick-btn · cmp-rfont-size-number · cmp-row-fit · cmp-img-fit-group · cmp-img-scale-num · sec-column-colors · cmp-c0 · cmp-c0-2 · cmp-hd-color-clear · cmp-c0-3 · cmp-c0-4 · cmp-c0-5 · cmp-c1 · cmp-c1-2 · cmp-c1-3 · cmp-c1-4 · sec-cell · cmp-cell-section · cmp-cell-cap · sec-featured · cmp-feat-group · cmp-scale-num · sec-line · line-host"
+  "ids": "Component 절 · 블럭 43 · card · js/props/prop-comparison.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-content · cmp-col-add · prop-cell-card · cmp-row-type · cmp-row-h · cmp-row-del · cmp-row-img · cmp-row-add · cmp-img-pick-btn · cmp-rfont-size-number · cmp-row-fit · cmp-img-fit-group · cmp-img-scale-num · sec-column-colors · cmp-c0 · cmp-c0-2 · cmp-hd-color-clear · cmp-c0-3 · cmp-c0-4 · cmp-c0-5 · cmp-c1 · cmp-c1-2 · cmp-c1-3 · cmp-c1-4 · sec-cell · cmp-cell-section · cmp-cell-cap · sec-featured · cmp-feat-group · cmp-scale-num · sec-line · line-host · sec-d-special-fill · cmp-imgbg-color"
  },
  "section-component-44@main": {
   "id": "section-component-44@main",
@@ -5001,7 +5090,7 @@ export default {
  },
  "section-component-55@main": {
   "id": "section-component-55@main",
-  "saved": "2026-12-24T19:10:59.116Z",
+  "saved": "2026-12-26T04:57:54.089Z",
   "rows": [
    {
     "kind": "sec",
@@ -5450,9 +5539,54 @@ export default {
     },
     "rid": "grd-rowrule-color",
     "note": "#grd-rowrule-{color · js/props/prop-grid.js:? · 8910 55#34 colorRow · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Line color»(지디 261225 ①)"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-layout",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "state": "special:Layout",
+    "rid": "sec-d-special-layout",
+    "note": "덧 머리 · 앱 켬 Component 절 special:Layout(moveComp 자리 그대로) · 블럭 55 · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤)"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "@lbl-block-gap",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "grd-child-gap-number",
+    "note": "#grd-child-gap-number · js/props/prop-grid.js:2911 · 다리 chart.js layout.comp · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤)"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-appearance",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "state": "special:Appearance",
+    "rid": "sec-d-special-appearance",
+    "note": "덧 머리 · 앱 켬 Component 절 special:Appearance(moveComp 자리 그대로) · 블럭 55 · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤)"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "@lbl-clip-content"
+    },
+    "rid": "grd-img-clip-toggle",
+    "note": "#grd-img-clip-toggle · js/props/prop-grid.js:2023 · 다리 chart.js appearance.comp · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤)"
    }
   ],
-  "ids": "Component 절 · 블럭 55 · chart · js/props/prop-grid.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-content-nested-lines · grd-nest-hint · sec-content-columns · grd-nest-valign-group · sec-content-lines · grd-line-add-kind · grd-line-dup-btn · grd-cell-add-icon-btn · grd-line-summary · sec-content-selected-line · grd-line-kind · grd-line-gap-h · grd-line-align · grd-line-reset · sec-content-divider · grd-divider-h · grd-divider-w-slider · grd-divider-color · sec-content-pill · grd-badge-color · grd-badge-radius-slider · sec-content-image · grd-img-pick-btn · grd-img-width-pct · grd-img-height · grd-img-radius · sec-grid · grd-col-ratio · grd-flatten-cols · grd-kid-add-kind · sec-outer-stroke · grd-outline-on · grd-outline-group · grd-outline-stroke · sec-cell-lines · grd-rule-on · grd-colrule-all · grd-rowrule-all · grd-colrule-w · grd-rowrule-w · grd-colrule-inset · grd-rowrule-inset · grd-col · grd-colrule-color · grd-rowrule-color"
+  "ids": "Component 절 · 블럭 55 · chart · js/props/prop-grid.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-content-nested-lines · grd-nest-hint · sec-content-columns · grd-nest-valign-group · sec-content-lines · grd-line-add-kind · grd-line-dup-btn · grd-cell-add-icon-btn · grd-line-summary · sec-content-selected-line · grd-line-kind · grd-line-gap-h · grd-line-align · grd-line-reset · sec-content-divider · grd-divider-h · grd-divider-w-slider · grd-divider-color · sec-content-pill · grd-badge-color · grd-badge-radius-slider · sec-content-image · grd-img-pick-btn · grd-img-width-pct · grd-img-height · grd-img-radius · sec-grid · grd-col-ratio · grd-flatten-cols · grd-kid-add-kind · sec-outer-stroke · grd-outline-on · grd-outline-group · grd-outline-stroke · sec-cell-lines · grd-rule-on · grd-colrule-all · grd-rowrule-all · grd-colrule-w · grd-rowrule-w · grd-colrule-inset · grd-rowrule-inset · grd-col · grd-colrule-color · grd-rowrule-color · sec-d-special-layout · grd-child-gap-number · sec-d-special-appearance · grd-img-clip-toggle"
  },
  "section-component-57@main": {
   "id": "section-component-57@main",
@@ -5655,6 +5789,93 @@ export default {
    }
   ],
   "ids": "Component 절 · 블럭 68 · frame · js/props/prop-zoom.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · zm-shape · sec-content · zm-img-btn · zm-img-drop · sec-zoom · zm-ab-reset"
+ },
+ "section-component-70@main": {
+  "id": "section-component-70@main",
+  "saved": "2026-12-26T04:57:54.089Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-layout",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "state": "special:Layout",
+    "rid": "sec-d-special-layout",
+    "note": "덧 머리 · 앱 켬 Component 절 special:Layout(moveComp 자리 그대로) · 블럭 70 · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤)"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "Hidden blocks"
+    },
+    "rid": "sec-pin-hidden-row",
+    "note": "#sec-pin-hidden-row(#sec-pin-peek-btn · #sec-pin-off-btn) · js/props/prop-section.js:743 · 다리 frame.js SECTION_EXC layout.comp · 줄째 · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤)"
+   }
+  ],
+  "ids": "Component 절 · 블럭 70 · frame · js/props/prop-section.js · ★새 문서(상태 D 만 · 섹션(라벨 클릭))\n출처 = moveComp 걷기(지디 261226 ④ (가)) · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-special-layout · sec-pin-hidden-row"
+ },
+ "section-component-71@main": {
+  "id": "section-component-71@main",
+  "saved": "2026-12-26T04:57:54.089Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-layout",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "state": "special:Layout",
+    "rid": "sec-d-special-layout",
+    "note": "덧 머리 · 앱 켬 Component 절 special:Layout(moveComp 자리 그대로) · 블럭 71 · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤)"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "Hidden blocks"
+    },
+    "rid": "sec-pin-hidden-row",
+    "note": "#sec-pin-hidden-row(#sec-pin-peek-btn · #sec-pin-off-btn) · js/props/prop-section.js:743 · 다리 frame.js SECTION_EXC layout.comp · 줄째 · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤)"
+   }
+  ],
+  "ids": "Component 절 · 블럭 71 · frame · js/props/prop-section.js · ★새 문서(상태 D 만 · 섹션(몸 클릭 · 70 과 같은 패널 · 다리 «70,71» 한 덮개 = 70 문서 씀))\n출처 = moveComp 걷기(지디 261226 ④ (가)) · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-special-layout · sec-pin-hidden-row"
+ },
+ "section-component-74@main": {
+  "id": "section-component-74@main",
+  "saved": "2026-12-26T04:57:54.089Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-layout",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "state": "special:Layout",
+    "rid": "sec-d-special-layout",
+    "note": "덧 머리 · 앱 켬 Component 절 special:Layout(moveComp 자리 그대로) · 블럭 74 · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤)"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "Hidden blocks"
+    },
+    "rid": "sec-pin-hidden-row",
+    "note": "#sec-pin-hidden-row(#sec-pin-peek-btn · #sec-pin-off-btn) · js/props/prop-section.js:743 · 다리 frame.js SECTION_EXC layout.comp · 줄째 · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤)"
+   }
+  ],
+  "ids": "Component 절 · 블럭 74 · frame · js/props/prop-section.js · ★새 문서(상태 D 만 · 썸네일(유튜브) 섹션 · 같은 SECTION_EXC)\n출처 = moveComp 걷기(지디 261226 ④ (가)) · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-special-layout · sec-pin-hidden-row"
  },
  "section-component-annotation@main": {
   "id": "section-component-annotation@main",
