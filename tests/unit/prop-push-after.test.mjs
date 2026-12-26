@@ -374,7 +374,7 @@ test('PA-10 ★음성·양성대조 — PA-9 의 판정이 자리마다 두 순�
 ═══════════════════════════════════════════════════════════════════════════ */
 /* [파일, 자리 앵커, 그 뒤 처음 오는 핸들러 머리, 기록보다 앞에 와야 하는 쓰기] */
 const PICK_SITES = [
-  ['js/props/prop-annotation.js', "'#annot-label-mode-group .prop-align-btn').forEach", "addEventListener('click'", '_writeProps('],
+  ['js/props/prop-annotation.js', "'#annot-label-mode-text, #annot-label-mode-image').forEach", "addEventListener('click'", '_writeProps('],   // U403 F7 ccb2f01b2 단추 id 부여 · 같은 두 단추 · 몸통 같음
   ['js/props/prop-annotation.js', 'reader.onload = ev =>',                     '=>',                         '_writeProps('],
   ['js/props/prop-annotation.js', 'removeBtn.addEventListener',                "addEventListener('click'",   '_writeProps('],
   ['js/props/prop-chat.js',       "'.chb-del-btn').forEach",                   "addEventListener('click'",   'rerender('],
