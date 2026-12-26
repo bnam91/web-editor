@@ -30,6 +30,7 @@ import { layoutSizeRowHTML, layoutPadSlotHTML, layoutSlotNumberHTML, layoutAlign
 /* Template 절 머리 여닫이 그림(셰브론 · 현빈 12777) — _panel-frame.js _P8/_M8 과 같은 그림(그쪽은 안 내보냄 · 공용 손 0) */
 const _TPL_P = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 4.5 6 7.5l3-3"/></svg>';   // ★현빈 12777(탑 ③) — 머리 여닫이 그림 = 셰브론(접힘 아래 · 펼침 위 · prop-grid _GRD_FOLD_DN/UP · _helpers _FOLD_P/M 와 같은 바이트)
 const _TPL_M = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 7.5 6 4.5l3 3"/></svg>';
+const BUZZ_GIF_WHY = 'Buzz frames can\'t make GIFs yet';   // U403 F5 — 39 GIF 절 흐림 까닭(animation-engine _MK 에 버즈 갈래 없음)
 
 /* ★★2026-10-10 (현빈 ③) — ★★옛 `enterBgPosDragMode`(%-기반 ★위치만 · ★크기 축 ★없음)에서
      ★★`enterFrameBgEditMode`(대리 → 에셋 편집기 · ★위치 px ＋ ★★크기 px)로 ★갈았다.
@@ -520,6 +521,7 @@ function _renderAutoPanel(ss) {
   /* 12777 R9(현빈 12311 · 12829 · 대성 ⓑ) — 28 프레임 패널만(탭 줄 범위 COMP_TAB_SCOPE · buzz 39 · banner 48 · 슬라이드 칸 = 손 0): Fill = 8910 fill_v1.13 3줄(색 · 체커)
      잃는 셋(배경 투명도 · 사이즈 · 위치) = special «Background» 절(Component 열쇠) · 이미지 선택 = 색 칩 고르개 이미지 탭(모달 38 길 prop-modal.js:338·367) · id·배선·저장 키 그대로 */
   const _std28 = compTabInScope(ss) && ss.dataset.sldCell !== '1';   // ① DESIGN §0 a — 탭 줄 범위 그대로(COMP_TAB_SCOPE 28 줄 + S0-6 깃발 f1 = 39 Buzz·48 Banner · 깃발 끔 = 옛 바이트) · 슬라이드 칸 빼고 · offToggle(486)·칩 이미지 탭(R9)이 같이 따라감 · import 늘지 않음(:26 이미 있음)
+  const _buzzGif = _std28 && isBuzzFrame(ss);   // U403 F5 — 깃발 끔 = 옛 바이트(GIF 절 0)
   /* 199번(T1-15360-5-2 · 판정 TRIAGE 51) — 몸 안 «블록 템플릿으로 저장» 줄 뺌 · 머리 ＋ ss-tpl-toggle(컴포넌트로 저장)만 남음 */
   const _CELL_TPL_WHY = '칸 하나는 템플릿이 되지 않아요 — 그리드를 고르세요';
   const _BUZZ_KIND_WHY = '버즈는 자유 배치로 돌아요 — 쌓기는 Buzz 절의 배치 «스택»';   // ① 39 Type 띠 흐림 까닭(아래 wireBuzzSection 앞 주석 · 2026-10-13 실측)
@@ -721,7 +723,7 @@ function _renderAutoPanel(ss) {
       </div>
       </div>` : '', { title: 'Banner' }),   // ① DESIGN §0 e — 배너 안쪽 X = 표준 Position 에 없는 칸 → Component(현빈 12829) · 마크업·id·배선(bindSlider) 그대로 · 슬라이더 = 0.9.15 손 0
       sec('special', _bbgSelfHtml + _gridHostHtml, { title: 'Grid' }),   // C7c merge · 탑 판정(13427 ③) — 새 그리드 고유(블럭 배경·칸 합치기·열 비율·행 높이·칸 선·머리띠 판 · 감싼 틀 끄기) = Component
-      sec('gif', _gm ? animGifBtnHTML() : '', { id: 'ss-anim-section', ...(_gm ? { fold: 'closed' } : {}) }),   // 15 GRIDSTEP — 그리드 호스트(·머리띠) = 옛 그리드와 같은 GIF 입구 · 탑 14052 교차 — 현빈 12765 Q2 표준 GIF 절(첫 접힘 · prop-grid.js:4233 꼴) · Export 절에 GIF 0
+      sec('gif', _gm ? animGifBtnHTML() : _buzzGif ? animGifBtnHTML().replace('id="open-anim-btn">', `id="open-anim-btn" disabled aria-disabled="true" title="${BUZZ_GIF_WHY}" style="opacity:var(--ui-disabled-opacity)">`) : '', { id: 'ss-anim-section', ...(_gm || _buzzGif ? { fold: 'closed' } : {}) }),   // U403 F5 — 39 버즈 = GIF 절 문서대로 그림 · 애니 엔진에 버즈 갈래 없음(_mkOf) = 흐림 + 까닭 · 배선 0   // 15 GRIDSTEP — 그리드 호스트(·머리띠) = 옛 그리드와 같은 GIF 입구 · 탑 14052 교차 — 현빈 12765 Q2 표준 GIF 절(첫 접힘 · prop-grid.js:4233 꼴) · Export 절에 GIF 0
       sec('special', _std28 ? `
       ${_bgOpaHTML}
       ${_bgImgRowsHTML && `<div data-own="special:Background">${_bgImgRowsHTML}</div>`}
