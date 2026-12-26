@@ -7461,6 +7461,70 @@ export default {
     "app:b1 catfix"
    ],
    "en_src": "app 화면 글(지디 261225 ①)"
+  },
+  {
+   "id": "lbl-tag-fill",
+   "en": "Tag fill",
+   "seen": [
+    "Tag fill"
+   ],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:U403-L1 06|label-bg-color"
+   ],
+   "en_src": "U403-L0 표 «넣을 글»(지디 261227 라벨 파)"
+  },
+  {
+   "id": "lbl-vertical-alignment",
+   "en": "Vertical alignment",
+   "seen": [
+    "Vertical alignment"
+   ],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:U403-L1 12|qt-valign-group"
+   ],
+   "en_src": "U403-L0 표 «넣을 글»(지디 261227 라벨 파)"
+  },
+  {
+   "id": "lbl-numbers",
+   "en": "Numbers",
+   "seen": [
+    "Numbers"
+   ],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:U403-L1 35|stb-badge-fmt-select"
+   ],
+   "en_src": "U403-L0 표 «넣을 글»(지디 261227 라벨 파)"
+  },
+  {
+   "id": "lbl-sides",
+   "en": "Sides",
+   "seen": [
+    "Sides"
+   ],
+   "ko": "",
+   "ko_src": "",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:U403-L1 29,37,55|grd-outline-group"
+   ],
+   "en_src": "U403-L0 표 «넣을 글»(지디 261227 라벨 파)"
   }
  ]
 };
