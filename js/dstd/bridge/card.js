@@ -168,8 +168,7 @@ export default {
           'line-height:0-1': '블럭 판은 제목 크기만 받아요 — 글꼴·꾸밈은 칸을 골라 바꿔요',
           'text-alignment:0-0': '블럭 판은 제목 크기만 받아요 — 글꼴·꾸밈은 칸을 골라 바꿔요',
         } },
-        fill: { dim: {
-          'color:0-0': '비교표는 칸마다 색을 Component «Column Colors» 에서 정해요',
+        fill: { skip: ['color'], dim: {   /* color = 블럭 칠 키 없음(칼럼마다 색 = Column Colors · 칸 칠 = cmpc-bg 산 줄) → 흐린 뼈대 안 그림(U403 A5 note) */
           'cvar:0-0': '이 블럭은 색 변수 칩을 받지 않아요',
         } },
         content: { dim: dimRows(['cmp-row-type', 'cmp-row-h', 'cmp-row-del', 'cmp-row-img', 'cmp-row-add', 'cmp-row-fit'], '줄 칸은 위 열 덩이 안에서 고쳐요'),
