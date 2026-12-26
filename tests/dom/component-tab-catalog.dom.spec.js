@@ -305,22 +305,41 @@ async function endMeasure(page, sel, kind, plant) {
     document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="component"]')?.click();
     let rows;
     const all = [...document.querySelectorAll('#panel-right .prop-section[data-sec]')];
-    if (sel === 'Ratio') rows = all.flatMap((c) => [...c.querySelectorAll('.prop-row')].filter((r) => [...r.querySelectorAll('.prop-label')].some((l) => l.textContent.trim() === 'Ratio')));
+    /* R5 자 이동(lead 261225) — 깃발 켬 = Ratio 가 표준 줄 .prop-std .lrow[data-rid="grd-col-ratio"](라벨 = .toplab .labtxt)이라 옛 .prop-row 자는 0 줄 · 표준 줄 있으면 그것(rid 또는 .labtxt «Ratio») · 없으면(깃발 끔) 옛 자 그대로 */
+    const isRatioStd = (r) => r.dataset.rid === 'grd-col-ratio' || [...r.querySelectorAll('.toplab .labtxt')].some((l) => /^(Ratio|비율)$/.test(l.textContent.trim()));   /* 3219c57aa @lbl-ratio = en Ratio · ko 비율 */
+    const stdRatio = sel === 'Ratio' ? all.flatMap((c) => [...c.querySelectorAll('.prop-std .lrow[data-rid]')].filter(isRatioStd)) : [];
+    if (sel === 'Ratio' && stdRatio.length) rows = stdRatio;
+    else if (sel === 'Ratio') rows = all.flatMap((c) => [...c.querySelectorAll('.prop-row')].filter((r) => [...r.querySelectorAll('.prop-label')].some((l) => l.textContent.trim() === 'Ratio')));
     else if (sel === 'SLIDE') rows = secs.flatMap((c) => [...c.querySelectorAll('.prop-row')].filter((r) => r.querySelector('#sld-add-cell') || [...r.querySelectorAll('.prop-label')].some((l) => /^(칸|Cell|Card) ?[1-3]$/i.test(l.textContent.trim()))));
     else { const e = document.querySelector('#panel-right ' + sel); rows = e ? [e.closest('.prop-row') || e.parentElement] : []; }
-    return rows.map((row) => {
+    return rows.map((row0) => {
+      /* ⓒ 자 = «표준 줄 끝 열»(지디 판 261225 · lead) — 칸이 표준 줄(.prop-std .lrow) 안이면 그 줄 .look 격자 끝 열(7째 열 = var(--ui-input-h))이 자
+       * 까닭: b1 9631565b5 실측(블럭 10 · 깃발 켬) Design 표준 줄 끝 칸 오른끝 x = 1398 · Component 표준 줄(#itb-icon-pick-btn) 끝 칸 오른끝 x = 1398 · 절 오른끝 1434 = 둘 다 36px 안 — 옛 자(절 끝 − 8 · --ui-opt-col-w)는 옛 .prop-row 꼴 몫 · 표준 줄 아닌 줄 = 옛 자 그대로 */
+      const lrow = row0.matches('.prop-std .lrow') ? row0 : row0.closest('.prop-std .lrow');
+      const look = lrow && lrow.querySelector(':scope > .look');
+      const row = look ? lrow : row0;
       const c = row.closest('.prop-section[data-sec]'); const t = c.dataset.sec; if (t !== 'content' && t !== 'kind' && t !== 'special') document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="design"]')?.click();
       /* 보이는 절 = .prop-sec-group 있으면 그것(Design Layout = .prop-sec-part #psec-size 가 #psec-size-group(padding-right 36) 안 · css/editor-props.css:85-90·119 · 고친 손 실측 261225) */
       const cr = (row.closest('.prop-sec-group') || c).getBoundingClientRect();
       /* 양성대조 심음 = 그 줄 끝에 끝 칸을 넘는 400px 칸 하나(끝 칸 침범) */
-      if (plant) { const z = document.createElement('span'); z.setAttribute('data-ct-plant', '1'); z.style.cssText = 'display:inline-block;flex:none;width:400px;height:4px'; row.appendChild(z); }
+      /* 양성대조 둘째 꼴 'shift' = 표준 줄 끝 열 칸을 한 열 왼쪽으로(끝 칸이 6째 열에 앉은 꼴) */
+      if (plant === 'shift' && look) { const tr = getComputedStyle(look).gridTemplateColumns.split(' ').map(parseFloat), cg = parseFloat(getComputedStyle(look).columnGap) || 0, lr = look.getBoundingClientRect();
+        [...look.children].filter((k) => k.getClientRects().length && Math.abs(k.getBoundingClientRect().right - lr.right) < 1.5).forEach((k) => { k.style.transform = `translateX(-${tr[tr.length - 1] + cg}px)`; k.setAttribute('data-ct-plant', '1'); }); }
+      else if (plant) { const z = document.createElement('span'); z.setAttribute('data-ct-plant', '1'); z.style.cssText = 'display:inline-block;flex:none;width:400px;height:4px'; row.appendChild(z); }
       const colW = parseFloat(getComputedStyle(row).getPropertyValue('--ui-opt-col-w')) || 28;
       const kids = [...row.querySelectorAll('*')].filter((k) => k.getClientRects().length && k.children.length === 0 || k.matches('button, input, select'));
       const right = Math.max(...kids.map((k) => k.getBoundingClientRect().right));
       const edge = cr.right - 8, colL = edge - colW;
       const inCol = [...row.querySelectorAll('button, input, select, [data-part="end-slot"]')].filter((k) => k.getClientRects().length && k.getBoundingClientRect().left >= colL - 1);
       const crOld = c.getBoundingClientRect(), edgeOld = crOld.right - 8;
-      return { gap: Math.round(edge + 8 - right), gapOld: Math.round(edgeOld + 8 - right), endOkOld: right <= edgeOld + 1, ruler: row.closest('.prop-sec-group') ? 'sec-group' : 'section', colW, inCol: inCol.length, inColBtn: inCol.filter((k) => k.matches('button, [data-part="end-slot"]')).length, endOk: right <= edge + 1 };
+      if (look) {
+        const tr = getComputedStyle(look).gridTemplateColumns.split(' ').map(parseFloat), cg = parseFloat(getComputedStyle(look).columnGap) || 0;
+        const sEdge = look.getBoundingClientRect().right, sW = tr[tr.length - 1], sL = sEdge - sW;
+        const sIn = [...row.querySelectorAll('button, input, select, [data-part="end-slot"]')].filter((k) => k.getClientRects().length && k.getBoundingClientRect().left >= sL - 1 && k.getBoundingClientRect().right <= sEdge + 1);
+        /* 비움 = 내용 오른끝이 끝 열 + 열 틈 앞에서 멈춤(need = 끝 열 폭 + 열 틈) */
+        return { rid: row.dataset.rid || '', ruler: 'std-end-col', edge: Math.round(sEdge), gap: Math.round(sEdge - right), need: Math.round(sW + cg), colW: sW, inCol: sIn.length, inColBtn: sIn.filter((k) => k.matches('button, [data-part="end-slot"]')).length, endOk: right <= sEdge + 1, gapOld: Math.round(edgeOld + 8 - right), endOkOld: right <= edgeOld + 1 };
+      }
+      return { rid: row.dataset.rid || '', need: colW + 8, gap: Math.round(edge + 8 - right), gapOld: Math.round(edgeOld + 8 - right), endOkOld: right <= edgeOld + 1, ruler: row.closest('.prop-sec-group') ? 'sec-group' : 'section', colW, inCol: inCol.length, inColBtn: inCol.filter((k) => k.matches('button, [data-part="end-slot"]')).length, endOk: right <= edge + 1 };
     });
   }, { sel, kind, plant });
 }
@@ -400,7 +419,7 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
       expect(g.length, `★${nn} ${sel} 줄 있음`).toBeGreaterThan(0);
       for (const x of g) {
         if (kind === 'btn') expect([x.inColBtn >= 1, x.endOk], `★${nn} ${sel} — 끝 칸에 단추 하나(${JSON.stringify(x)})`).toEqual([true, true]);
-        else expect(x.gap, `★${nn} ${sel} — 끝 칸 비움 틈 ≥ ${x.colW + 8}(${JSON.stringify(x)})`).toBeGreaterThanOrEqual(x.colW + 8 - 1);
+        else expect(x.gap, `★${nn} ${sel} — 끝 칸 비움 틈 ≥ ${x.need}(${JSON.stringify(x)})`).toBeGreaterThanOrEqual(x.need - 1);
       }
     });
   }
@@ -414,11 +433,57 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
       const g = await endMeasure(page, sel, kind, true);
       expect(g.length, `★${nn} ${sel} 줄 있음`).toBeGreaterThan(0);
       for (const x of g) {
-        const ok = kind === 'btn' ? x.inColBtn >= 1 && x.endOk : x.gap >= x.colW + 8 - 1;
+        const ok = kind === 'btn' ? x.inColBtn >= 1 && x.endOk : x.gap >= x.need - 1;
         expect(ok, `★${nn} ${sel} — 심은 판에서 끝 칸 단언이 빨이어야(${JSON.stringify(x)})`).toBe(false);
       }
     });
   }
+
+  /* ⓒ양s — 표준 줄 끝 열 자 양성대조: 끝 칸을 한 열 왼쪽으로 심으면 «끝 칸에 단추 하나» 빨(단추 줄 · 표준 줄일 때만 · 아니면 자 꼴 안 맞음 = 빨) */
+  for (const [nn, kind, sel] of ENDCOL.filter(([, k]) => k === 'btn')) {
+    test(`ⓒ양s ${nn} ${sel} — 표준 줄 끝 칸 한 열 옮겨 심으면 새 자 빨`, async ({ page }) => {
+      await boot(page, true);
+      const r = await openAndLocate(page, nn, '', []);
+      expect(r.err, '상태 세움').toBeUndefined();
+      const g = await endMeasure(page, sel, kind, 'shift');
+      expect(g.length, `★${nn} ${sel} 줄 있음`).toBeGreaterThan(0);
+      /* 건너뜀 조건(lead 261225) = 표준 줄 아님 ∧ 다리(js/dstd/bridge.js · 앱이 실은 같은 모듈)의 compDoc 붙은 항목 sec 에 그 rid 열쇠(«rid» · «rid:…» · «rid/…») 0 = B 다리 전이라 «아직 안 탐»
+       * 다리가 rid 를 적었는데 표준 줄 아님 = 다리 퇴행 → 아래 단언이 빨(조용히 건너뛰지 않음) */
+      const rid = sel.replace(/^#/, '');
+      const declared = await page.evaluate(async (rid) => {
+        const B = (await import('/js/dstd/bridge.js')).default, seen = new Set();
+        const walk = (o) => { if (!o || typeof o !== 'object' || seen.has(o)) return false; seen.add(o);
+          if (o.compDoc && o.sec && Object.values(o.sec).some((m) => m && typeof m === 'object' && Object.keys(m).some((k) => k === rid || k.startsWith(rid + ':') || k.startsWith(rid + '/')))) return true;
+          return Object.values(o).some(walk); };
+        return walk(B);
+      }, rid);
+      if (!declared && g.some((x) => x.ruler !== 'std-end-col')) test.skip(true, `${nn} ${sel} 표준 줄 아님(ruler ${g.map((x) => x.ruler).join(',')} · 다리 열쇠 0) — 표준 줄 끝 열 자 아직 안 탐`);
+      for (const x of g) expect(x.ruler, `★${nn} ${sel} — 다리가 rid 를 적었으면 표준 줄 끝 열 자여야(${JSON.stringify(x)})`).toBe('std-end-col');
+      for (const x of g) {
+        expect(x.inColBtn >= 1 && x.endOk, `★${nn} ${sel} — 한 열 옮긴 판에서 끝 칸 단언 빨이어야(${JSON.stringify(x)})`).toBe(false);
+      }
+    });
+  }
+
+  /* ⓒ찾 양성대조(R5 자 이동) — 라벨이 «Ratio» 아닌 표준 줄은 Ratio 자에 안 잡힘 · 라벨 «Ratio» 표준 줄(rid 다름)은 잡힘(.labtxt 로 찾음을 보임) */
+  test('ⓒ찾 29 Ratio 자 — 라벨 Ratio 아닌 std 줄 = 안 잡힘 · 라벨 Ratio std 줄 = 잡힘', async ({ page }) => {
+    await boot(page, true);
+    const r = await openAndLocate(page, '29', '', []);
+    expect(r.err, '상태 세움').toBeUndefined();
+    const plant = (txt) => page.evaluate((txt) => {
+      const c = document.querySelector('#panel-right .prop-section[data-sec] .prop-sec-body') || document.querySelector('#panel-right .prop-section[data-sec]');
+      const d = document.createElement('div'); d.className = 'prop-std'; d.setAttribute('data-ctc-plant', '1');
+      d.innerHTML = `<div class="lrow" data-rid="ctc-fake"><div class="look"><div class="toplab"><span class="labtxt">${txt}</span></div><button type="button">x</button></div></div>`;
+      c.appendChild(d);
+    }, txt);
+    const unplant = () => page.evaluate(() => document.querySelectorAll('[data-ctc-plant]').forEach((e) => e.remove()));
+    const hit = async () => (await endMeasure(page, 'Ratio', 'empty', false)).some((x) => x.rid === 'ctc-fake');
+    await plant('Ratio x'); const no = await hit(); await unplant();
+    await plant('Ratio'); const yes = await hit(); await unplant();
+    console.log(`[ctc ⓒ찾 29] «Ratio x» 심음 잡힘 ${no} · «Ratio» 심음 잡힘 ${yes}`);
+    expect(no, '★라벨 «Ratio x» 표준 줄 = 안 잡힘').toBe(false);
+    expect(yes, '★라벨 «Ratio» 표준 줄 = 잡힘').toBe(true);
+  });
 
   /* 되돌림 단언 양성대조(지디 261225) — 32 grb-fill-hex(토글 켬·스크롤 뒤 판정) · Layout 묶음 갈음(10 txt-ratio · 11 bubble-w)
    * 심음 ㉠ 칸 줄을 Component 절로 옮김 → «Component 0» 빨 · ㉡ 기대 절 밖 Design 절로 옮김 → 절 단언 빨 · ㉢ 줄 숨김 → «보임» 빨 */
