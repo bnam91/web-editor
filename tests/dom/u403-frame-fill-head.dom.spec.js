@@ -8,12 +8,13 @@ const { test, expect } = require('@playwright/test');
 const { boot, openBlock } = require('./_u403-S3.js');
 
 const has = (page, sel) => page.evaluate((s) => { const e = document.querySelector('#panel-right ' + s); return !!(e && e.getClientRects().length); }, sel);
-const reopen = (page, fam) => page.evaluate(async (f) => {
-  const F = window.dstdApply.FAMILY; for (const k of Object.keys(f)) F[k] = f[k];
-  const t = window.__u3T; window.__u3Last = undefined;
-  window.deselectAll?.();   /* 고름 풂 = 페이지 패널로 갈림 → 다시 열기가 진짜 새로 그림(패널 손으로 비우면 showPageProperties 가 null 에 걸림 · G5 fr 빨 2) */
-  if (t && t.classList.contains('section-block')) window.selectSection(t); else if (t) window.openPanelForBlock(t);
-}, fam);
+/* 다시 열기 = ① 깃발 바꿈 + 고름 풂 → 페이지 패널 다 그려질 때까지(늦게 그려 블럭 패널을 덮던 것 · G5b fr F5 양성 빨 = 끔 패널 len 22241 fill 절 0) ② 그 뒤 블럭 패널 → 페이지 패널과 다른 HTML 될 때까지 */
+const reopen = async (page, fam) => {
+  await page.evaluate((f) => { const F = window.dstdApply.FAMILY; for (const k of Object.keys(f)) F[k] = f[k]; window.__u3Last = undefined; window.deselectAll?.(); }, fam);
+  await stable(page);
+  await page.evaluate(() => { window.__u3Page = document.getElementById('panel-right').innerHTML; window.__u3Last = undefined; const t = window.__u3T; if (t && t.classList.contains('section-block')) window.selectSection(t); else if (t) window.openPanelForBlock(t); });
+  await page.waitForFunction(() => document.getElementById('panel-right').innerHTML !== window.__u3Page, null, { polling: 'raf', timeout: 30000 });
+};
 const stable = (page) => page.waitForFunction(() => { const h = document.getElementById('panel-right').innerHTML; const s = window.__u3Last === h; window.__u3Last = h; return s; }, null, { polling: 'raf', timeout: 30000 });
 
 test('F1 70 section — 머리 접기 · 몸 checker 없음 · 양성 = 끔이면 몸 checker 있음', async ({ page }) => {
