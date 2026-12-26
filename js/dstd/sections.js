@@ -26,7 +26,21 @@ export default {
    {
     "mod": "mod-corners",
     "label": "top",
-    "rid": "corners"
+    "rid": "corners",
+    "not": [
+     "72"
+    ],
+    "note": "not 72(지디 261227 ⓔ10 · 여럿 고름 앱 = Opacity 만 · prop-multisel.js:289 appearanceSectionHTML radius 안 넘김 → 모서리 칸 0 = 꺼진 칸 0 · Opacity 는 opacity 줄)"
+   },
+   {
+    "mol": "mol-slider",
+    "label": "short",
+    "lab": "@lbl-opacity",
+    "rid": "opacity",
+    "only": [
+     "72"
+    ],
+    "note": "72 여럿 고름 Opacity(prop-multisel.js:289 · msp-opacity · 다르면 Mixed) — corners 모듈 not 72 의 짝(지디 261227 ⓔ10)"
    }
   ],
   "ids": "8910 Appearance v1.7 꼴(차례 ③ · 261222)\n설명 · 줄 = 라벨 중립 분자 + 라벨(현빈 261222 넓힘 · 그림 같음 확인) · 분자로 못 바꾼 줄 = 옛 꼴 그대로 · 라벨 = 낱말 변수 @lbl-…(labels.json · 한/영 · 261222) · 줄 = 원자·분자·모듈 임포트 · 없는 것 = 빈칸(스켈레톤 · 261223)\n절 «Appearance» · 끝=end-slot-app-eye@main,end-slot-fold@main(«블럭 보이기 — 보류» 눈 = 앱 appearanceHeadTools 그림 · Fill 눈 end-slot-eye 와 다름 · 지디 판 261227)\n모듈 mod-corners@main · 줄 위 라벨\n줄 이름(rid · 앱 다리 열쇠 · 바뀌지 않음 · 261223) = head · corners"
