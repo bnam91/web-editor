@@ -43,23 +43,24 @@ const BN2_ROWS = Array.from({ length: 20 }, (_, i) => `[data-line-row="${i}"]`);
 
 /* Component 절 문서(section-component-NN@main) 다리 — 앱 절(data-sec-state)마다 · 없는 칸(그 판에 안 그려짐) = 흐림 + 까닭(판정 10 (가)) · 한 앱 줄의 짝 칸(지움·숫자 짝 등) = 값 배열로 같은 칸에 */
 const BG_COMP = { 'special:Background': { 'ss-bgopa-num:0-0': 'ss-bgopa-num', 'ss-bg-size:0-0': 'ss-bg-size', 'ss-bg-pos-btn:0-0': 'ss-bg-pos-btn' } };
-const MODE_COMP = { 'ss-layout-mode:0-0': 'ss-layout-mode' };
+/* 비율 사슬 = 문서 kind 절 줄 ss-ratio(mol-hint · 끝 칸 end-slot-chain · 카탈로그 d955b8d) 끝 칸에 노드째 — 사슬 없는 판(📌 판 ng·ngc)은 빈 끝 칸 */
+const MODE_COMP = { 'ss-layout-mode:0-0': 'ss-layout-mode', 'ss-ratio:end': 'ss-ratio' };
 const FRAME_COMP = { kind: MODE_COMP, ...BG_COMP };
 const BANNER_COMP = { kind: { ...MODE_COMP, 'ss-banner-preset:0-0': 'ss-banner-preset', 'ss-banner-swap-btn:0-0': 'ss-banner-swap-btn' }, 'special:Banner': { 'ss-banner-inner-x-slider:0-0': ['ss-banner-inner-x-slider', 'ss-banner-inner-x-num'] }, ...BG_COMP };
 const BANNER_INNER_WHY = '배너 고르기·좌우 바꾸기는 바깥 배너 틀에서 해요';
 const BANNER_OUTER_WHY = '안쪽 X 는 배너 안쪽 틀을 고르면 바꿔요';
 /* 지디 261227 — 비율 사슬 = Dimensions 끝(📌 Pin height · 글 Hug = srv) 과 다른 일 → Component 탭 kind 절로(28·38·39·48) · 노드째 옮김(id·배선 그대로 · 산 칸)
- * 문서 줄 없음 → exc.kind.place(any = Design rest 에 남은 사슬을 패널에서 찾아 kind 줄 뒤로) · dimensions:end = 📌 만 */
+ * 문서 kind 줄 ss-ratio / mdl-ratio 끝 칸 다리(카탈로그 d955b8d · 옛 place 걷음 — 문서 줄과 place 가 겹치면 사슬을 줄 밖으로 끌어냄) · 문서 동기 전(앱 sections.js 옛판) = 사슬은 Design rest 그대로(산 칸) · dimensions:end = 📌 만 */
 const RATIO_NOTE = OMIT('dimensions:end(비율 사슬)', '비율 사슬은 Component 탭 kind 절(지디 261227) · Pin height(📌) = srv/글 몫 · 📌 없는 판은 빈 칸');
 /* 사슬이 떠난 뒤 Design Layout rest 에 남는 빈 껍데기(.ui-layout 통째 · 모달은 모드 줄이 남아 W·H 줄만) — kind 절 drop 은 place «뒤»에 돎 → 보관함으로(실측 a5-frame 261227 · 28·39·48·38) */
 const HUSK = ':not(:has(input, select, button, textarea))';
 const RATIO_HUSK = [`[data-sec="size"] .prop-std-rest .ui-layout${HUSK}`, `[data-sec="size"] .prop-std-rest .ui-s2-main${HUSK}`];
-const RATIO_KIND = (id, after) => ({ place: [{ after, nodes: [`#${id}`], any: true }], drop: RATIO_HUSK, notes: [RATIO_NOTE] });
-const BANNER_COMPX = (inner) => ({ kind: { ...RATIO_KIND('ss-ratio', 'ss-layout-mode'), notes: [RATIO_NOTE, ...omitsIf(dims(['ss-banner-preset:0-0', 'ss-banner-swap-btn:0-0'], inner ? BANNER_INNER_WHY : NA))] }, 'special:Banner': { notes: omitsIf(dims(['ss-banner-inner-x-slider:0-0'], BANNER_OUTER_WHY)) } });
+const RATIO_KIND = () => ({ drop: RATIO_HUSK, notes: [RATIO_NOTE] });
+const BANNER_COMPX = (inner) => ({ kind: { ...RATIO_KIND(), notes: [RATIO_NOTE, ...omitsIf(dims(['ss-banner-preset:0-0', 'ss-banner-swap-btn:0-0'], inner ? BANNER_INNER_WHY : NA))] }, 'special:Banner': { notes: omitsIf(dims(['ss-banner-inner-x-slider:0-0'], BANNER_OUTER_WHY)) } });
 /* 버즈 절 몸 = #bzf-section 한 덩이(배치·배경·프로필 바꾸면 outerHTML 로 다시 그림 = 칸째 쪼개면 다시 그린 몸이 std 밖에 생김 · R4) → 덩이째 한 줄(라벨 없는 줄 bzf-overlap 자리) · 나머지 문서 줄 = 덩이 안이라 skip */
 const BUZZ_RIDS = ['bzf-n-minus', 'bzf-layout', 'bzf-spread-number', 'bzf-bg', 'bzf-scale-number', 'bzf-width-number', 'bzf-reroll', 'bzf-seed', 'bzf-offset-number', 'bzf-gap-number', 'bzf-angle-number', 'bzf-range-number', 'bzf-dir', 'bzf-depth', 'bzf-pf-on', 'bzf-pf-img', 'bzf-pf-emoji', 'bzf-pf-side', 'bzf-pfsize-slider', 'bzf-pfgap-slider', 'bzf-pf-overlay'];
 const BUZZ_COMP = { kind: { 'bzf-style:0-0': 'bzf-style', ...MODE_COMP }, 'special:Buzz': { 'bzf-overlap': 'bzf-section' }, ...BG_COMP };
-const BUZZ_COMPX = { kind: RATIO_KIND('ss-ratio', 'ss-layout-mode'), 'special:Buzz': { notes: [OMIT(`${BUZZ_RIDS.join('·')} 의 0-0·0-1·0-2·end 칸`, 'Buzz 칸은 겹침(Overlap) 줄 덩이(bzf-section) 안에 같이 옴 — 따로 칸 할 일 없음')] } };
+const BUZZ_COMPX = { kind: RATIO_KIND(), 'special:Buzz': { notes: [OMIT(`${BUZZ_RIDS.join('·')} 의 0-0·0-1·0-2·end 칸`, 'Buzz 칸은 겹침(Overlap) 줄 덩이(bzf-section) 안에 같이 옴 — 따로 칸 할 일 없음')] } };
 const GRID_WHY = '이 그리드 판엔 이 칸이 없어요';
 const NG_COMP = {
   'special:Grid': {
@@ -70,7 +71,7 @@ const NG_COMP = {
   ...BG_COMP,
 };
 const NG_COMPX = { 'special:Grid': { notes: omitsIf(dims(['ss-grid-bbg-off:0-0', 'ss-grid-merge-range:0-0', 'ss-grid-band-rowh:0-0', 'ss-grid-band-colw:0-0', 'ss-grid-rowh-1:0-0'], GRID_WHY)) } };
-const NGC_COMP = { kind: { 'ss-gcell-at:0-0': ['ss-gcell-at', 'ss-gcell-span'], 'ss-gcell-merge-right:0-0': ['ss-gcell-merge-right', 'ss-gcell-merge-down', 'ss-gcell-unmerge'] }, ...BG_COMP };
+const NGC_COMP = { kind: { 'ss-ratio:end': 'ss-ratio', 'ss-gcell-at:0-0': ['ss-gcell-at', 'ss-gcell-span'], 'ss-gcell-merge-right:0-0': ['ss-gcell-merge-right', 'ss-gcell-merge-down', 'ss-gcell-unmerge'] }, ...BG_COMP };
 /* 42 슬라이드 = 슬라이드 패널(칸 줄·사진 줄) + 고른 칸 프레임 패널(칸 줄 + 칸 부품) 한 문서 · 칸 줄·사진 줄 = 항목 덩이째(줄마다 data-idx · 바깥 감싸개 0) · 그림자 두 줄 = hold:'design'(applyComp 건너뜀 · Effects 그대로) */
 const SLD_CELLS = Array.from({ length: 12 }, (_, i) => `.sld-cell-row[data-idx="${i}"]`);
 const SLD_PHOTOS = Array.from({ length: 12 }, (_, i) => `.sld-photo-row[data-idx="${i}"]`);
@@ -120,8 +121,8 @@ const SECTION_EXC = {
 };
 
 /* Component 절 문서(section-component-38@main) — Profile 머리 줄 = 앱 content(지디 판 · ca1de57df) */
-const MODAL_COMP = { kind: { 'mdl-variant:0-0': 'mdl-variant' }, content: { 'mdl-icon-pick:0-0': ['mdl-icon-pick', 'mdl-icon-more'], 'mdl-isize-number:0-0': 'mdl-isize-number', 'mdl-pf-img-btn:0-0': ['mdl-pf-img-btn', 'mdl-pf-img-input'], 'mdl-pf-img-btn:end': 'mdl-pf-clear', 'mdl-pf-side-group:0-0': 'mdl-pf-side-group', 'mdl-pf-size-number:0-0': 'mdl-pf-size-number', 'mdl-pf-overlay:0-0': 'mdl-pf-overlay', 'mdl-pf-emoji:0-0': 'mdl-pf-emoji' } };
-const MODAL_COMPX = { kind: RATIO_KIND('mdl-ratio', 'mdl-variant'), content: { notes: omitsIf({ ...dims(['mdl-icon-pick:0-0', 'mdl-isize-number:0-0'], '아이콘 모달에만 있어요'), ...dims(['mdl-pf-img-btn:0-0'], '기본·점선 모달에만 프로필이 있어요'), ...dims(['mdl-pf-side-group:0-0', 'mdl-pf-size-number:0-0', 'mdl-pf-overlay:0-0'], '프로필을 넣으면 바꿀 수 있어요') }) } };
+const MODAL_COMP = { kind: { 'mdl-variant:0-0': 'mdl-variant', 'mdl-ratio:end': 'mdl-ratio' }, content: { 'mdl-icon-pick:0-0': ['mdl-icon-pick', 'mdl-icon-more'], 'mdl-isize-number:0-0': 'mdl-isize-number', 'mdl-pf-img-btn:0-0': ['mdl-pf-img-btn', 'mdl-pf-img-input'], 'mdl-pf-img-btn:end': 'mdl-pf-clear', 'mdl-pf-side-group:0-0': 'mdl-pf-side-group', 'mdl-pf-size-number:0-0': 'mdl-pf-size-number', 'mdl-pf-overlay:0-0': 'mdl-pf-overlay', 'mdl-pf-emoji:0-0': 'mdl-pf-emoji' } };
+const MODAL_COMPX = { kind: RATIO_KIND(), content: { notes: omitsIf({ ...dims(['mdl-icon-pick:0-0', 'mdl-isize-number:0-0'], '아이콘 모달에만 있어요'), ...dims(['mdl-pf-img-btn:0-0'], '기본·점선 모달에만 프로필이 있어요'), ...dims(['mdl-pf-side-group:0-0', 'mdl-pf-size-number:0-0', 'mdl-pf-overlay:0-0'], '프로필을 넣으면 바꿀 수 있어요') }) } };
 /* 모달 패널(prop-modal.js) — 38 · grid-2 만 칸 간격(mdl-gap-number) */
 const MODAL_SEC = {
   position: { ...ALIGN, 'position:0-0': 'mdl-x-number', 'position:0-1': 'mdl-y-number', ...rot('mdl-rot-number', 'mdl-rot-90', 'mdl-flip-h', 'mdl-flip-v') },
@@ -249,11 +250,11 @@ export default {
     ]),
     {
       sel: '.frame-block[data-full-width="true"]', p: 'ss', block: '28', compDoc: 'section-component-28@main',
-      sec: { ...FRAME_SEC, ...FRAME_COMP }, exc: { ...FRAME_EXC(FRAME_HAS, false, STACK_GAP_DIMS), kind: RATIO_KIND('ss-ratio', 'ss-layout-mode') },
+      sec: { ...FRAME_SEC, ...FRAME_COMP }, exc: { ...FRAME_EXC(FRAME_HAS, false, STACK_GAP_DIMS), kind: RATIO_KIND() },
     },
     {
       sel: '.frame-block', p: 'ss', block: '28', compDoc: 'section-component-28@main',
-      sec: { ...FRAME_SEC, ...FRAME_COMP }, exc: { ...FRAME_EXC(FRAME_HAS, false), kind: RATIO_KIND('ss-ratio', 'ss-layout-mode') },
+      sec: { ...FRAME_SEC, ...FRAME_COMP }, exc: { ...FRAME_EXC(FRAME_HAS, false), kind: RATIO_KIND() },
     },
   ],
 };
