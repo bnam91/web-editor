@@ -58,6 +58,10 @@ if (!SECTION_SEL_SRC || !SIBLING_SEL_SRC || !SECTION_SELECTED_SRC) {
   throw new Error('★editor.js 의 형제 명부 상수를 못 떴다 — 이름이 바뀌었나? 이 하네스는 앱과 다른 것을 재게 된다');
 }
 const UNGROUP_SRC = sliceBlock(SD, 'function ungroupBlock(');
+/* ★2026-12-26 이웃 맞춤(104 · 탑-b 판 · 선례 ea2db7e3d) — moveSelectedBlocks 가 부르는 «칸 안 형제 단위» 도우미가 함수 «밖»에 생김(104 고침) ⇒ «있으면» 같이 떠서 싣는다.
+   없는 판(104 전)은 빈 글 — 그 판 moveSelectedBlocks 는 그 이름을 안 부른다. ⛔손으로 베끼지 않는다(SIBLING_MULTI_SEL 과 같은 까닭). */
+const optSlice = (src, name) => { for (const h of [`function ${name}(`, `const ${name} =`, `let ${name} =`]) if (src.includes(h)) return sliceBlock(src, h); return ''; };
+const CELL_SIB_SRC = optSlice(ED, '_cellSiblingUnit');
 
 const HARNESS_JS = `
 import { isShapeFrame, shapeFrameOf, topLevelBlocksOf, isEmptyShell } from '/js/shape-frame.js';
@@ -89,6 +93,7 @@ ${SECTION_SELECTED_SRC}
 ${SIBLING_SEL_SRC}
 ${NEXT_GROUP_SRC}
 ${WRAP_SRC}
+${CELL_SIB_SRC}
 ${MOVE_SRC}
 ${UNGROUP_SRC}
 window.__wrap = wrapSelectedBlocksInFrame;
