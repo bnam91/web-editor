@@ -81,10 +81,11 @@ export default {
     { sel: '.bridge-block', p: 'brg', compDoc: 'section-component-45@main',
       sec: { 'special:Tail': { 'brg-shape:0-0': 'brg-shape', 'brg-w-number:0-0': 'brg-w-number', 'brg-d-number:0-0': 'brg-d-number', 'brg-a-number:0-0': 'brg-a-number',
         'brg-wa-number:0-0': 'brg-wa-number', 'brg-wn-number:0-0': 'brg-wn-number', 'brg-wp:0-0': 'brg-wp' },   /* 물결 셋 = 판 ⓒ(8910 표에 없음 · 잃지 않게) */
-        position: XY, fill: { 'color:0-0': 'brg-hex' }, appearance: APP, template: TPL },   /* U403 A5 — 칠 색 칸(colorFieldHTML idPrefix brg) */
+        position: XY, fill: { 'color:0-0': 'brg-hex' }, appearance: APP, template: TPL,   /* U403 A5 — 칠 색 칸(colorFieldHTML idPrefix brg) */
+        layout: { 'dimensions:0-1': 'brg-h-number' } },   /* U403 A5 ⑦(지디 Q7 · 옛 몸 → 표준) — 앱 size 절 = H 한 칸(layoutSizeRowHTML one brg-h-number) → Layout Dimensions H 칸 */
       exc: { 'special:Tail': { notes: ['45 너비·깊이·곡률 = V 모양 때만 · 높이·반복·방향 = 물결 때만 앱이 그림(산 칸) · 다른 판 = 빈 칸'] },
         position: NO_ROT_SKIP('45'), stroke: SKIP, effects: SKIP, typography: SKIP,
-        layout: SKIP,
+        layout: { skip: ['dimensions:0-0', 'dimensions:end', 'indiv-pad', 'gap', 'exclude-padding', 'clip-content'], notes: [OMIT('45', 'Layout W 칸·끝 칸(높이 고정)·패딩·간격·패딩 제외·Clip', '앱 size 절 = H 한 칸뿐(폭 = 줄 폭 · prop-bridge.js layoutSizeRowHTML one)')] },
         fill: { skip: [...TXT_COL_SKIP, 'cvar'], notes: [NO_TXT_COL('45 다리(prop-bridge.js)'), NO_CVAR('45')] } } },
     { sel: '.radial-block', p: 'rdl', compDoc: 'section-component-46@main',
       sec: {
