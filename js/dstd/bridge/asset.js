@@ -172,7 +172,7 @@ export default {
         layout: { skip: ['indiv-pad', 'dimensions:0-1', 'exclude-padding', 'clip-content', ...LAY_SKIP], drop: [PAD_NA] },
         effects: { skip: ['*'] },
         stroke: { skip: ['stroke-sides'] },
-        'special:Library': { keepOld: ['icn-preset-grid'], skip: ['icn-preset-newcat-cancel', 'icn-preset-save-cancel'] },   /* 글 칸·✕ = 한 줄(#icn-preset-*-row · 배선이 줄째 display 를 켜고 끔) → 글 칸 줄 통째 · ✕ 줄 = 문서만(catfix) */
+        'special:Library': { keepOld: ['icn-preset-grid'] },   /* ✕ 따로 줄 = 문서에서 걷음(D4 4212e90 · ✕ 는 글 칸 줄째 같이 옮김) */   /* 글 칸·✕ = 한 줄(#icn-preset-*-row · 배선이 줄째 display 를 켜고 끔) → 글 칸 줄 통째 · ✕ 줄 = 문서만(catfix) */
       },
       note: ['Fill = 아이콘 색(icn-color-hex) = 판정 2 (가) 반영 중 · 시험 전 — 표준 Fill 색 줄 = 주 색 다리', 'effects = 판정 6 (가) 반영 중 · 시험 전 — skip * · 옛 layout 절(흐름 정렬) = v2.1 A 로 Layout 한 절에 묶여 몸은 rest', '선 몸 감싼 id 없음 → rest · 면별 굵기 = 판정 8 (가) 반영 중 · 시험 전 — stroke-sides skip', 'Gap = 자식 없음 → 줄 skip(꺼진 칸 0)'],
     },
