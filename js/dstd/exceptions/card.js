@@ -43,7 +43,7 @@ export default {
   typography: {
     notes: [
       { block: '*', rule: '⑥ 절 몇 개만 그리는 블럭의 나머지 절 → skip *', src: 'groups.json secs', keep: '현빈 261223 확정(추천대로)' },
-      { block: '43', rule: '43 칸 고름 때 글 줄 다리 — font cmpc-font-trigger · text-style cmpc-bold-btn(B·I 줄 통째) · line-height cmpc-lh/ls-number · text-alignment cmpc-halign(+ cmpc-valign 같은 칸) · weight-size:0-0 skip(0-1 = 블럭 제목 크기) · 블럭 판은 노드 없음 = 빈 칸', src: 'prop-comparison.js:189·193·248~257', keep: '지디 판 · d6 9909281' },
+      { block: '43', rule: '43 칸 고름 때 글 줄 다리 — font cmpc-font-trigger · text-style cmpc-bold-btn(B·I 줄 통째) · line-height cmpc-lh/ls-number · text-alignment cmpc-halign(+ cmpc-valign 같은 칸) · weight-size:0-0 cmpc-font-weight(0-1 = 블럭 제목 크기) · 블럭 판은 노드 없음 = 빈 칸', src: 'prop-comparison.js:189·193·248~257', keep: '지디 판 · d6 9909281' },
       { block: '35,36,49,53', rule: '크기만 받는 블럭 = font·weight-size:0-0·text-style·line-height·text-alignment skip(그리개가 크기 하나만 읽음 · 35 titleSize · 36 fontSize · 49·53 numSize) · 31 = text-style·line-height skip(제목 글꼴·굵기·크기만 읽음) · 35·36 keepOld 걷음(크기 칸만 표준 줄)', src: 'bridge/card.js TYPO_SIZE_ONLY', keep: '꺼진 칸 0(지디 261227)' },
       { block: '31,35,36,43', rule: '머리 끝 lorem(더미)·style-code(번호) 뺌 — 일 안 함: wireLoremToggle·wireTextStyleCodeFields 는 prop-text(txt)·아이콘텍스트만 · 문서 only 뺌은 D3', src: 'U403-D3-TYPOHEAD-261227.md', keep: '지디 261227 판' },
     ],

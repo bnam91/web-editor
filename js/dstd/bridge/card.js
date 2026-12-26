@@ -106,11 +106,11 @@ export default {
         content: { 'cmp-col-add:0-0': 'cmp-col-add', 'prop-cell-card': CMP_COLS, 'cmp-img-pick-btn:0-0': 'cmp-img-pick-btn', 'cmp-img-fit-group': 'cmp-img-fit-group', 'cmp-img-scale-num:0-0': 'cmp-img-scale-num', 'cmp-rfont-size-number:0-0': 'cmp-rfont-size-number' },
         'special:Featured': { 'cmp-cell-section': 'cmp-cell-section', 'cmp-cell-cap:0-0': 'cmp-cell-cap', 'cmp-feat-group': 'cmp-feat-group', 'cmp-scale-num:0-0': 'cmp-scale-num' },
         'special:Column Colors': { 'cmp-c0': CMP_COLORS }, 'special:Fill': { 'cmp-imgbg-color': '[id^="cmp-imgbg-color"]' },   /* 상태 D 덧 머리(그림 배경 색 줄째 · moveComp 걷음) */
-        typography: { 'weight-size:0-1': 'cmp-tfont-size-number', font: 'cmpc-font-trigger', 'text-style': 'cmpc-bold-btn', 'line-height:0-0': 'cmpc-lh-number', 'line-height:0-1': 'cmpc-ls-number', 'text-alignment:0-0': ['cmpc-halign', 'cmpc-valign'] },
+        typography: { 'weight-size:0-0': 'cmpc-font-weight', 'weight-size:0-1': 'cmp-tfont-size-number', font: 'cmpc-font-trigger', 'text-style': 'cmpc-bold-btn', 'line-height:0-0': 'cmpc-lh-number', 'line-height:0-1': 'cmpc-ls-number', 'text-alignment:0-0': ['cmpc-halign', 'cmpc-valign'] },
         fill: { 'color-text:0-0': 'cmpc-text-hex', 'color-bg:0-0': 'cmpc-bg-hex' }, layout: { 'gap-1:0-0': 'cmp-rowgap-num', 'indiv-pad': 'cmp-padx-num' } },
       exc: {
         layout: { skip: ['dimensions', 'exclude-padding', 'clip-content'] },
-        typography: { skip: ['weight-size:0-0'] },
+        
         fill: { skip: ['color', 'cvar'] },
         content: { skip: ['cmp-row-type', 'cmp-row-h', 'cmp-row-del', 'cmp-row-img', 'cmp-row-add', 'cmp-row-fit'] },
         'special:Column Colors': { skip: ['cmp-c0-2', 'cmp-hd-color-clear', 'cmp-c0-3', 'cmp-c0-4', 'cmp-c0-5', 'cmp-c1', 'cmp-c1-2', 'cmp-c1-3', 'cmp-c1-4'] },
