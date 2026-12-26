@@ -20,20 +20,21 @@ test('U403 깃발 끔 바이트 탐침', async ({ page }) => {
   const out = {};
   for (const n of BL) {
     try {
+      // v3b(대성 ⓒ): 켜고 연 패널을 끄고 openPanelForBlock 으로 다시 열면 section·frame 은 표에 없어 안 다시 그림 → 켬 판을 «끔» 으로 잼 · 그래서 처음부터 끈 채 앱 제 길로 엶(FAMILY 열쇠마다 늘 false · openBlock 의 «다 켬» 쓰기 무시)
+      if (!process.env.U403_PROBE_KEEPON) await page.evaluate(() => { const F = window.dstdApply.FAMILY; for (const k of Object.keys(F)) Object.defineProperty(F, k, { get: () => false, set: () => {}, configurable: true, enumerable: true }); });
       if (n === '72') await scene72();
       else { try { await openBlock(page, n); } catch (e1) { if (n !== '73') throw e1; await openBlock(page, n); } }   // 73 = 부팅 뒤 섹션 흔들림에 빗나감 → 한 번 다시
       const r = await page.evaluate(async () => {
-        Object.keys(window.dstdApply.FAMILY).forEach((k) => { window.dstdApply.FAMILY[k] = false; });
-        const t = window.__u3T || document.querySelector('#canvas .selected');
-        window.openPanelForBlock(t);
+        const famOn = Object.keys(window.dstdApply.FAMILY).filter((k) => window.dstdApply.FAMILY[k]);
         await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 300))));
         for (let i = 0, prev = ''; i < 20; i++) { const h = document.querySelector('#panel-right .panel-body').innerHTML; if (h === prev) break; prev = h; await new Promise((r) => setTimeout(r, 150)); }
         const p = document.querySelector('#panel-right .panel-body');
-        return { html: p.innerHTML, std: p.querySelectorAll('[data-std-doc]').length, proj: JSON.stringify(window.serializeProject()) };
+        return { html: p.innerHTML, std: p.querySelectorAll('[data-std-doc]').length, famOn, proj: JSON.stringify(window.serializeProject()) };
       });
       const norm = r.html.replace(/\b[a-z][a-z0-9]{1,5}_[a-z0-9]{5,9}(?:_[a-z0-9]{5,9})?\b/g, 'ID');   // 블럭 id 는 판마다 새로 뽑힘 → 걷고 비교
       if (process.env.U403_PROBE_DIR) fs.writeFileSync(`${process.env.U403_PROBE_DIR}/${n}.html`, norm.replace(/></g, '>\n<'));
       out[n] = { html: H(r.html), norm: H(norm), len: r.html.length, std: r.std, proj: H(r.proj) };
+      if (r.std > 0 || r.famOn.length) out[n].err = `못 잼: 다 끔인데 data-std-doc ${r.std} · 켠 열쇠 ${r.famOn.join(',') || 0}`;   // 자가 단언 — 끔 판이 아니면 같음/다름 셈 밖
     } catch (e) { out[n] = { err: String(e.message).slice(0, 200) }; }
   }
   fs.writeFileSync(process.env.U403_PROBE_OUT || 'u403-probe.json', JSON.stringify(out, null, 1));
