@@ -23,12 +23,18 @@ for (const [w, h] of [[1440, 900], [1600, 1400]]) for (const [n, eye] of CASES) 
       const alb = al && al.getBoundingClientRect(), sb = slot && slot.getBoundingClientRect();
       const hx = al && al.closest('.prop-color-field')?.querySelector('input[type="text"], input:not([type])');
       const chain = []; for (let a = e; a && a.id !== 'panel-right' && chain.length < 7; a = a.parentElement) chain.push(a.tagName.toLowerCase() + (a.dataset.k ? `[k=${a.dataset.k}]` : '') + (a.classList.length ? '.' + [...a.classList].slice(0, 2).join('.') : ''));
-      return { ok: !!hit && (hit === e || e.contains(hit)), hit: hit && (hit.id || String(hit.className?.baseVal ?? hit.className) || hit.tagName), eye: R(b), alpha: R(alb), slot: R(sb), alphaIn: !!(alb && sb && alb.right <= sb.right + 0.5), slotK: slot && slot.dataset.k, chain: chain.join(' < '), hexId: hx && hx.id, hexVal: hx && hx.value, hexClip: hx ? hx.scrollWidth > hx.clientWidth + 1 : null, hexW: hx && Math.round(hx.getBoundingClientRect().width) };
+      const ai = al && al.querySelector('input'), es = e.closest('[data-k]'), esb = es && es.getBoundingClientRect();
+      const ff = hx && getComputedStyle(hx).fontFamily, fm = hx && (() => { const c = document.createElement('canvas').getContext('2d'); const st = getComputedStyle(hx); c.font = `${st.fontSize} ${st.fontFamily}`; return Math.round(c.measureText('CCCCCC').width * 10) / 10; })();
+      ai?.focus(); const alphaClipFocus = ai ? ai.scrollWidth > ai.clientWidth + 1 : null; ai?.blur();
+      return { alphaVal: ai && ai.value, alphaClip: ai ? ai.scrollWidth > ai.clientWidth + 1 : null, alphaClipFocus, slotW: sb && Math.round(sb.width * 10) / 10, endW: esb && Math.round(esb.width * 10) / 10, font: ff, hex6W: fm, ok: !!hit && (hit === e || e.contains(hit)), hit: hit && (hit.id || String(hit.className?.baseVal ?? hit.className) || hit.tagName), eye: R(b), alpha: R(alb), slot: R(sb), alphaIn: !!(alb && sb && alb.right <= sb.right + 0.5), slotK: slot && slot.dataset.k, chain: chain.join(' < '), hexId: hx && hx.id, hexVal: hx && hx.value, hexClip: hx ? hx.scrollWidth > hx.clientWidth + 1 : null, hexW: hx && Math.round(hx.getBoundingClientRect().width) };
     }, eye);
     console.log(`[eyehit ${n} ${w}x${h}] ${JSON.stringify(r)}`);
     if (!r.err) await page.screenshot({ path: test.info().outputPath(`eyehit-${n}-${w}.png`), clip: { x: Math.max(0, r.eye[0] - 260), y: Math.max(0, r.eye[1] - 40), width: 320, height: 100 } });
     expect.soft(r.alphaIn, `알파 오른쪽 ≤ 0-0 칸 오른쪽 ${JSON.stringify([r.alpha, r.slot])}`).toBe(true);
     expect.soft(r.hexClip, `hex «${r.hexVal}» 안 잘림(폭 ${r.hexW})`).toBe(false);
+    expect.soft(r.alphaClip || r.alphaClipFocus, `알파 «${r.alphaVal}» 안 잘림(포커스 때도)`).toBe(false);
+    expect.soft(r.endW, `끝 칸 폭 ≤ 22.5(${r.endW})`).toBeLessThanOrEqual(22.5);
+    if (w === 1440 && n === '22') await page.locator('#panel-right').screenshot({ path: test.info().outputPath(`eyehit-panel-22-1440.png`) });
     expect(r.ok, `눈 가운데를 누르면 ${r.hit} 가 받음`).toBe(true);
   });
 }
@@ -43,4 +49,23 @@ test('눈 고침 끔 = 규칙 닿는 요소 0', async ({ page }) => {
   console.log(`[eyehit off] ${JSON.stringify(r)}`);
   expect(r.hit, '끔 = 새 규칙 닿는 색 칸 0').toBe(0);
   expect(['121px', '128px'], `끔 = 색 칸 min-width 옛 값(${r.minW})`).toContain(r.minW);
+});
+
+/* ⑥(지디 261227): 깃발 켬 표준 줄 흔들림 표본 — 4칸 줄·6칸 줄 한 장씩 스샷 · 끝 칸(…:end) 안 단추가 다 끝 칸 사각 안(넘침 0) · 블럭 22·28 */
+for (const n of ['22', '28']) test(`표준 줄 흔들림 표본 ${n} @1440×900`, async ({ page }) => {
+  test.setTimeout(90000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await boot(page); await openBlock(page, n);
+  const r = await page.evaluate(() => {
+    const rows = [...document.querySelectorAll('#panel-right .prop-std .lrow')].filter((x) => x.getClientRects().length);
+    const cells = (x) => [...x.querySelectorAll(':scope > .look > .slot, :scope .look > .slot')].filter((s) => !/:end$/.test(s.dataset.k || '') && s.getClientRects().length).length;
+    const pick = (c) => { const x = rows.find((y) => cells(y) === c); if (!x) return null; x.setAttribute('data-u3-pick', String(c)); return x.dataset.rid || x.querySelector('[data-rid]')?.dataset.rid || '?'; };
+    const over = []; let ends = 0;
+    for (const s of document.querySelectorAll('#panel-right .prop-std .slot[data-k$=":end"]')) { const sb = s.getBoundingClientRect(); if (!sb.width) continue; ends++;
+      for (const b of s.querySelectorAll('button, [role="button"], input')) { const bb = b.getBoundingClientRect(); if (!bb.width) continue; if (bb.left < sb.left - 0.5 || bb.right > sb.right + 0.5 || bb.width > 22.5) over.push({ id: b.id || b.className, bw: Math.round(bb.width * 10) / 10, sw: Math.round(sb.width * 10) / 10 }); } }
+    return { rows: rows.length, four: pick(4), six: pick(6), ends, over };
+  });
+  console.log(`[wobble ${n}] ${JSON.stringify(r)}`);
+  for (const c of ['4', '6']) { const l = page.locator(`#panel-right [data-u3-pick="${c}"]`); if (await l.count()) await l.first().screenshot({ path: test.info().outputPath(`wobble-${n}-${c}col.png`) }); }
+  expect(r.over, `끝 칸 단추 넘침·22 초과 0 · ${JSON.stringify(r.over.slice(0, 4))}`).toEqual([]);
 });
