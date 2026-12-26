@@ -103,9 +103,9 @@ const FRAME_EXC = (has, gap = true, gapDims = FRAME_GAP_DIMS) => ({
   ...skipBut(has),
   layout: { notes: gap ? omitsIf({ 'gap:0-0': '머리띠 판 그리드는 칸 간격이 없어요', 'gap:0-1': '머리띠 판 그리드는 칸 간격이 없어요' }) : omits(gapDims), note: GAP_NOTE },   /* 새 그리드 칸 수 피커(ss-grid) = Design Layout 그대로(8910 live · 지디 29 판과 같은 꼴) */
   position: { notes: [OM_ALIGN_END] },
-  fill: { drop: ['ss-fill-remove'], notes: [FILL_RM_NOTE, OM_FILL_TB, OM_FILL_OFF, OMIT('cvar:0-0(x:slideCell)', '색 변수 칩 = _std28(prop-frame.js:522 compTabInScope && 슬라이드 칸 아님) · ng·ngc 도 28 범위(.frame-block:not([data-buzz]):not([data-banner-preset]))라 칩 그림 = 다리 산 칸 · 슬라이드 칸만 안 그림')] },
+  fill: { stateWhy: { 'color:end': '칠이 있을 때만 눈이 있어요 — 칠 없음 = ＋ 만(_fill-section.js:75 · noEnds)', 'cvar:0-0': '색 변수 칩은 칠 있을 때만(_fill-section.js:83 on && varChips)' }, drop: ['ss-fill-remove'], notes: [FILL_RM_NOTE, OM_FILL_TB, OM_FILL_OFF, OMIT('cvar:0-0(x:slideCell)', '색 변수 칩 = _std28(prop-frame.js:522 compTabInScope && 슬라이드 칸 아님) · ng·ngc 도 28 범위(.frame-block:not([data-buzz]):not([data-banner-preset]))라 칩 그림 = 다리 산 칸 · 슬라이드 칸만 안 그림')] },
   stroke: { drop: ['{p}-stroke-sides'], note: SIDES_NOTE },
-  template: { note: '판정 5 (가) 반영 중 · 시험 전 — 표준 틀(FRAME_TPL)', notes: [OMIT('tags-comma:0-0', '프레임 «컴포넌트로 저장» 폼에 태그 칸 없음(분류 ss-tpl-cat = 폴더 칸)')] },
+  template: { stateWhy: { 'folder-new:0-0': '«New folder…» 고를 때만 새 폴더 칸이 보여요(prop-frame.js:744 · prop-section.js:815 display none)' }, note: '판정 5 (가) 반영 중 · 시험 전 — 표준 틀(FRAME_TPL)', notes: [OMIT('tags-comma:0-0', '프레임 «컴포넌트로 저장» 폼에 태그 칸 없음(분류 ss-tpl-cat = 폴더 칸)')] },
 });
 /* 새 그리드 칸(ngc) = 칸 하나는 템플릿이 안 됨(prop-frame.js _CELL_TPL_WHY) → 칸 안 옮김(skip · 옛 몸 그대로) */
 const NGC_TPL = { skip: ['*'], notes: [OMIT('template 다섯 칸(ngc)', '칸 하나는 템플릿이 안 됨(prop-frame.js:524 _CELL_TPL_WHY · :752 여닫이 막힘 = 폼 안 열림) — 다리 skip · 카탈로그 template 줄 not ngc(U403 blk) · 깃발 켬이면 앱이 칸 판 template 절을 안 그림(prop-frame.js:646 _forCell)')] };
@@ -133,9 +133,10 @@ const SECTION_EXC = {
   /* sec-fx-row = Effects 고르기를 std 칸으로 옮긴 뒤 남는 라벨 껍데기(칸 0) */
   /* 체커 켬끔(sec-bg-img-empty)은 깃발 켬이면 앱이 몸에 안 그림(prop-section.js:769) — 같은 켬끔 = 색 고르개 이미지 탭 [라이트|다크](color-picker.js:590 → prop-section.js:917 _chk) · 톤 = 머리 끝(:777) */
   fill: { drop: ['sec-fill-remove', 'sec-fx-row'], notes: [FILL_RM_NOTE + ' · 섹션 − 는 늘 막힘(removeWhy · prop-section.js:767)', OM_FILL_TB] },
-  selection: { notes: [OMIT('sec-txt-*:0-0(그 글 종류가 섹션에 없을 때만 · 있으면 다리 산 칸)', 'text-selection-colors.js:31 — 있는 글 종류만 줄을 냄')] },
+  selection: { stateWhy: { 'sec-txt-body:0-0': '섹션에 그 글 종류가 있을 때만(text-selection-colors.js:31)', 'sec-txt-caption:0-0': '섹션에 그 글 종류가 있을 때만(text-selection-colors.js:31)', 'sec-txt-label:0-0': '섹션에 그 글 종류가 있을 때만(text-selection-colors.js:31)' }, notes: [OMIT('sec-txt-*:0-0(그 글 종류가 섹션에 없을 때만 · 있으면 다리 산 칸)', 'text-selection-colors.js:31 — 있는 글 종류만 줄을 냄')] },
   /* 표준 Templates = 폼 늘 펼침(apply.js:183 꼴) — 칸 다 옮긴 빈 폼 #sec-tpl-form 을 보관함으로 · 여닫이 sec-tpl-toggle(aria-controls)도 drop 이 같이 걷음 */
-  template: { drop: ['sec-tpl-form'] },
+  template: { stateWhy: { 'folder-new:0-0': '«New folder…» 고를 때만 새 폴더 칸이 보여요(prop-frame.js:744 · prop-section.js:815 display none)' }, drop: ['sec-tpl-form'] },
+  'special:Layout': { stateWhy: { 'sec-pin-hidden-row': '고정 섹션이 블럭을 숨길 때만 있어요(prop-section.js:743 display none)' } },
 };
 
 /* Component 절 문서(section-component-38@main) — Profile 머리 줄 = 앱 content(지디 판 · ca1de57df) */
@@ -157,11 +158,11 @@ const MODAL_SEC = {
 };
 const MODAL_EXC = (grid) => ({
   ...skipBut(['position', 'layout', 'typography', 'fill', 'stroke', 'appearance', 'effects', 'template']),
-  layout: { notes: omits({ ...dims(['exclude-padding:0-0', 'clip-content:0-0'], '모달 패널에 패딩 제외·자르기 칸 없음'), ...(grid ? { 'gap:0-1': GAP_ONE } : GAP_DIMS) }), note: GAP_NOTE },
+  layout: { stateWhy: { 'gap-1:0-0': '그리드 모달일 때만 칸 간격(prop-modal.js:235 isGrid)' }, notes: omits({ ...dims(['exclude-padding:0-0', 'clip-content:0-0'], '모달 패널에 패딩 제외·자르기 칸 없음'), ...(grid ? { 'gap:0-1': GAP_ONE } : GAP_DIMS) }), note: GAP_NOTE },
   position: { notes: [OM_ALIGN_END, OMIT('alignment:0-0(정렬 줄 안 그려지는 판만)', '그 판엔 할 일 없음 · 그려지는 판은 다리 산 칸')] },
   typography: { notes: [OM_TYPO_HEAD] },
   /* 글자색 칸을 옮긴 뒤 Typography 의 «Color» 껍데기(막힌 눈·− 째 · _typo-section.js:381 eye 안 줌 = 막힘) = 보관함 */
-  fill: { drop: ['mdl-fill-remove', '[data-own="typography"]:has(#mdl-typo-fill-eye)'], notes: [FILL_RM_NOTE, OMIT('color-bg:0-0·end', '모달 배경 = color 줄(mdl-bg-color)'), OMIT('color-text:end', '모달 글자색 눈은 늘 막힘(prop-modal.js:168 eye 안 줌)'), OMIT('part-color:0-0(아이콘 판 아닐 때·그림 아이콘)', '아이콘색 칸 없음 · 아이콘 판은 다리 산 칸'), OMIT('bg-img:end(그림 없을 때만)', '이미지 제거 단추는 그림 있을 때만')] },
+  fill: { stateWhy: { 'bg-img:end': '이미지 제거 단추는 배경 그림 있을 때만(prop-modal.js:254 hasBgImg)', 'part-color:0-0': '아이콘 판 모달(icon·icon-stack)일 때만 아이콘색 칸(prop-modal.js:147 isIcon)' }, drop: ['mdl-fill-remove', '[data-own="typography"]:has(#mdl-typo-fill-eye)'], notes: [FILL_RM_NOTE, OMIT('color-bg:0-0·end', '모달 배경 = color 줄(mdl-bg-color)'), OMIT('color-text:end', '모달 글자색 눈은 늘 막힘(prop-modal.js:168 eye 안 줌)'), OMIT('part-color:0-0(아이콘 판 아닐 때·그림 아이콘)', '아이콘색 칸 없음 · 아이콘 판은 다리 산 칸'), OMIT('bg-img:end(그림 없을 때만)', '이미지 제거 단추는 그림 있을 때만')] },
   stroke: { drop: ['{p}-stroke-sides'], note: SIDES_NOTE },
   /* 꼬리·테이프 묶음이 제 줄로 나가면 남는 Decoration 효과 줄 껍데기(⚙ 여닫이 = 빈 몸 · 라벨 «꼬리»«테이프»만 · prop-modal.js:301-314) = 보관함(card.js:81 꼴 · 잃는 기능 0) */
   effects: { drop: ['[id="mdl-fx-deco"]'], notes: ['mdl-fx-deco = 카탈로그 556f0cc mol-hint(라벨 하나 · ⚙ 여닫이 0-0 칸 걷음) → 다리 열쇠 0 · 앱 여닫이·라벨 껍데기 drop(여닫을 몸 0 · 꼬리·테이프 = 제 줄 · 지디 261227)'], note: FX_NOTE },
@@ -223,7 +224,7 @@ export default {
       exc: {
         ...skipBut(['position', 'layout', 'typography', 'fill', 'appearance', 'template']),
         position: { notes: omits({ 'alignment:0-0 · alignment:end': '배너 자리는 섹션 흐름이 정함 — 여기 X/Y 는 글 상자 자리', 'rotation:0-0~0-3': '배너는 돌릴 수 없음' }), note: ROT_NOTE },
-        typography: { notes: [OM_TYPO_HEAD, OMIT('text-style:0-0 · line-height:0-0', '배너 렌더러는 글꼴·굵기·크기·자간만 읽음')], note: '판정 9 (가) 반영 중 · 시험 전 — 이 패널은 밑줄 카드(ul-row) 안 그림 = 해당 없음 · 줄마다 Typography = 값 배열로 한 칸에 차례로(BN2) · 줄 이름표 «#n» = rest', keepRest: ['.prop-section[data-sec="typography"] :is(.prop-sec-body, .prop-std-rest) > .prop-field-label:has(+ .prop-field-label)'] },
+        typography: { skipWhy: { 'line-height:0-0': '배너 렌더러는 글꼴·굵기·크기·자간만 읽음(줄 높이 기능 없음 · frame.js 47 OMIT)' }, notes: [OM_TYPO_HEAD, OMIT('text-style:0-0 · line-height:0-0', '배너 렌더러는 글꼴·굵기·크기·자간만 읽음')], note: '판정 9 (가) 반영 중 · 시험 전 — 이 패널은 밑줄 카드(ul-row) 안 그림 = 해당 없음 · 줄마다 Typography = 값 배열로 한 칸에 차례로(BN2) · 줄 이름표 «#n» = rest', keepRest: ['.prop-section[data-sec="typography"] :is(.prop-sec-body, .prop-std-rest) > .prop-field-label:has(+ .prop-field-label)'] },
         /* bn2-ratio = 늘 막힌 사슬(prop-banner02.js:242 chain.blocked 늘 · wireLayoutSection 에 chain 안 넘김 = 듣는 이 0) → kind 로 못 옮김(산 칸 아님) · 숨은 칸으로 걷음(id 남음) · 남은 W/H 빈 껍데기도 */
         layout: { drop: ['bn2-ratio', ...RATIO_HUSK], notes: [OMIT('dimensions:end(비율 사슬 bn2-ratio)', '배너02 사슬은 늘 막힘·배선 없음 — 산 칸으로 쓰려면 prop-banner02.js 가 chain 배선(wireLayoutSection chain)을 줘야 함 · kind 문서 줄도 없음(카탈로그 d955b8d)'), OMIT('indiv-pad:0-0 · clip-content:0-0 · gap:0-0 · gap:0-1', '배너02 패널에 패딩·자르기·간격 칸 없음'), OMIT('exclude-padding:0-0(_bn2CanFullBleed 거짓일 때만)', '패딩 제외를 못 쓰는 판 — 칸 마크업 0 · 쓸 수 있는 판은 다리 산 칸')] },
         fill: { drop: ['bn2-fill-remove'], notes: [FILL_RM_NOTE, OM_FILL_TB, OMIT('cvar:0-0', '배너02 칠엔 색 변수 칩 없음')] },
@@ -249,7 +250,7 @@ export default {
         ...skipBut(['position', 'layout', 'typography', 'fill', 'stroke', 'appearance', 'effects', 'template']),
         layout: { notes: [OMIT('dimensions:0-1 · dimensions:end', '줌 높이·비율은 모양(zm-shape)이 정함 — 크기 한 칸만'), OMIT('indiv-pad:0-0 · gap:0-0 · gap:0-1 · exclude-padding:0-0 · clip-content:0-0', '줌 패널에 패딩·간격·패딩 제외·자르기 칸 없음')] },
         position: { notes: [OMIT('alignment:0-0 · alignment:end · position:0-0 · position:0-1', '줌은 늘 떠 있음 — 자리는 캔버스에서 끎(xy:false · IAL 없음)')] },
-        typography: { notes: [OMIT('font:0-0 · weight-size:0-0 · text-style:0-0 · line-height:0-0 · line-height:0-1', '줌 글자는 크기·정렬만 받음'), OMIT('Typography 머리 끝 더미(lorem)·번호(style-code)', '줌 Typography 는 prop-text 패널 아님(prop-zoom.js:147-182 · zm-tx-on) — 글 더미·번호 할 일 없음 (U403-D3-TYPOHEAD a5d00f27 261227) · 단추 0')] },
+        typography: { skipWhy: { 'weight-size:0-0': '줌 글자는 크기·정렬만 받음(prop-zoom.js:147-182 · 굵기 기능 없음)' }, notes: [OMIT('font:0-0 · weight-size:0-0 · text-style:0-0 · line-height:0-0 · line-height:0-1', '줌 글자는 크기·정렬만 받음'), OMIT('Typography 머리 끝 더미(lorem)·번호(style-code)', '줌 Typography 는 prop-text 패널 아님(prop-zoom.js:147-182 · zm-tx-on) — 글 더미·번호 할 일 없음 (U403-D3-TYPOHEAD a5d00f27 261227) · 단추 0')] },
         fill: { drop: ['zm-fillstd-remove'], notes: [FILL_RM_NOTE, OMIT('color-bg:0-0·end · color-text:end', '줌 바탕 = color 줄 · 글자 색엔 눈 없음(prop-zoom.js:186-189)'),  OMIT('cvar:0-0', '줌 칠엔 색 변수 칩 없음')] },
         appearance: { notes: [OMIT('corners:0-0', '줌 Appearance 는 Opacity 만(모양은 Type 띠 zm-shape)')] },
         stroke: { skipReady: ['stroke-sides'], note: SIDES_NOTE },
