@@ -1,5 +1,5 @@
 import { propPanel } from '../globals.js';
-import { blockHeaderHTML, wireRotRow, FLOW_ALIGN_KEY } from './_helpers.js';
+import { blockHeaderHTML, wireRotRow, FLOW_ALIGN_KEY, checkHTML } from './_helpers.js';
 import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
 import { fxAddOffHTML } from '../effects-registry.js';   // QA34 3-7 — Effects 절 흐림(태그 묶음 꼴)
 import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';   // 표준 Fill F5-1b(탑 import 6행과 떨어진 자리)
@@ -53,6 +53,8 @@ export function showIconifyProperties(block, { noAlign = false, headTop = '' } =
   const _alignPos = std && !noAlign && !floating;
   /* ★283·210 #37 Fill 눈 살림 — 키 = 표준 data-fill-hidden(숨길 때만 · 새 키 0) · 그리기 = 아이콘 색(currentColor)을 투명으로(_paintIcnColor 한 곳)
    *  모달 아이콘 슬롯 = 모달이 제 색으로 다시 그려(prop-modal slot.style.color) 숨김이 안 먹음 → 흐림 그대로 */
+  /* SLIDE-BLOCK-PRESET-INSTA-01 — 슬라이드 인스타 게시물의 하트·저장 아이콘(data-ig-btn)만 «특수기능» 켬/끔 줄(Component 탭 special 절 · 판 Ⓕ) */
+  const _igBtn = !isRaster && (block.dataset.igBtn === 'heart' || block.dataset.igBtn === 'save') && typeof window.igBtnSet === 'function' ? block.dataset.igBtn : '';
   const eyeWhy = block.closest?.('.modal-block') ? '모달 아이콘은 숨기기를 못 해요 — 곧 지원' : '';
 
   renderPanel(block, {
@@ -106,7 +108,7 @@ export function showIconifyProperties(block, { noAlign = false, headTop = '' } =
       <div class="prop-row">
         <span class="prop-label" style="font-size:10px;color:#888;line-height:1.4;">이미지(PNG/JPG)는 색을 바꿀 수 없어요</span>
       </div>` : fillSectionHTML({ prefix: 'icn-fill', hiddenWhy: eyeWhy, hidden: fillHiddenOf(block), removeWhy: '아이콘이 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'icn-color', hex: color, alpha: colorAlpha }),
-        slotsBelow: fillState ? `<div class="ui-fill-slot" data-slot="below" data-slot-kind="ms-fill">
+        slotsBelow: fillState ? `<div class="ui-fill-slot" data-slot="below" data-slot-kind="ms-fill"${_igBtn ? ' style="display:none;"' : ''}>
       <div class="prop-row">
         <span class="prop-label">채움</span>
         <div class="prop-align-group" id="icn-ms-fill-group">
@@ -114,6 +116,8 @@ export function showIconifyProperties(block, { noAlign = false, headTop = '' } =
           <button class="prop-align-btn${fillState === 'outline' ? ' active' : ''}" data-ms-fill="outline" title="선 모양(Material Symbols)">선</button>
         </div>
       </div></div>` : '' })}`, std && !isRaster ? { headTools: fillHeadToolsHTML({ prefix: 'icn-fill', on: true, std: true }), std: true } : undefined),   // F3-b — 범위 안 = 409④ 머리 접기 토글   // 표준 Fill F5-1b — 아이콘 색 = 표준 줄(− 막힘 = 아이콘이 안 보임 · 사실) · «채움/선»(Material Symbols) = 슬롯(ms-fill) · 이미지 아이콘 = 옛 까닭 줄 그대로(막힘)
+      _igBtn ? sec('special', `
+      <div class="prop-row">${checkHTML({ id: 'icn-ig-on', label: _igBtn === 'heart' ? 'Liked' : 'Saved', checked: !!window.igBtnOn?.(block) })}</div>`, { title: 'Instagram' }) : '',   // 슬라이드 인스타 단추(data-ig-btn) 제 절 · 제목 = 지디 261223 확정 · 이 아이콘엔 위 «채움/선» 줄 숨김(지디 261223 ②)
       // 옛 「내 SVG 프리셋」 — 내 라이브러리(저장·불러오기). 블록 고유 절
       sec('special', `
       <div class="prop-row" style="gap:4px;">
@@ -381,6 +385,12 @@ export function showIconifyProperties(block, { noAlign = false, headTop = '' } =
     window.updateIconifyBlock?.(block.id, { iconName: next, svg });
     showIconifyProperties(block);
   }));
+
+  /* SLIDE-BLOCK-PRESET-INSTA-01 — 켬/끔 = 이름·색만(slide-insta.js igBtnSet · 받기 0) · 바뀐 «뒤» 이력 한 칸 · 캔버스 맨 클릭은 고름 그대로 */
+  propPanel.querySelector('#icn-ig-on')?.addEventListener('change', (e) => {
+    if (window.igBtnSet?.(block, e.target.checked)) { window.pushHistory?.(); window.scheduleAutoSave?.(); }
+    showIconifyProperties(block, { noAlign, headTop });
+  });
 
   // 색상 (SVG currentColor 활용) — 래스터(PNG/JPG)는 색 UI 자체가 렌더되지 않으므로 wire 생략
   if (!isRaster) {
