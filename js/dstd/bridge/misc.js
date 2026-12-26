@@ -54,14 +54,15 @@ export default {
    },
    "exc": {
     /* 옛 라벨(정렬·분배) = 표준 줄 라벨이 대신 · 보관함 */
-    "position": { "drop": [".prop-row:has(> .prop-align-group) > .prop-label", ".prop-field-label:has(+ .prop-row .msp-dist-btn)"] },
+    "position": { "stateWhy": { "alignment:end": "간격이 둘 이상일 때만 분배 단추(prop-multisel.js:712 canDistribute · :735)" }, "drop": [".prop-row:has(> .prop-align-group) > .prop-label", ".prop-field-label:has(+ .prop-row .msp-dist-btn)"] },
     "fill": { "skip": ["*"] },
     /* drop = 늘 막힌 단추만 — 여러 블럭은 비율 사슬이 없음(prop-multisel.js chain blocked) */
-    "layout": { "drop": ["{p}-ratio"] },
+    "layout": { "stateWhy": { "dimensions:0-0": "자유 배치 여럿 고름일 때만 W·H(prop-multisel.js:266 showFreeLayoutMultiSelPanel · :293 msp-w) — 흐름 여럿 고름(:707)은 크기+적용", "dimensions:0-1": "자유 배치 여럿 고름일 때만 W·H(prop-multisel.js:266 · :293 msp-h)" }, "drop": ["{p}-ratio"] },
     "typography": {
      /* drop = 늘 막힌 글 정렬 줄 — 여러 고름 일괄 글 정렬 기능 없음(prop-text-template.js typoAlignOffRowHTML) */
      "drop": ["[data-typo-align]"],
      /* 흐림 0(R6 · 지디 261227) — 굵기 칸 = 여러 고름 일괄 없음 → 빈 칸(skip 칸) */
+     "skipWhy": { "weight-size:0-0": "여럿 고름 일괄 굵기 기능 없음(prop-multisel.js:661-676 _flowFontSizeMix·_applyFlowFontSize = 크기만)" },
      "skip": ["weight-size:0-0"]
     }
    }

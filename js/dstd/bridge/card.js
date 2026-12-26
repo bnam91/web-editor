@@ -99,7 +99,7 @@ export default {
       },
       exc: {
         layout: { skip: ['dimensions', 'exclude-padding', 'clip-content'] },
-        typography: { skip: TYPO_SIZE_ONLY },
+        typography: { skipWhy: { 'weight-size:0-0': '스텝 그리개는 제목 크기 하나만 읽음(step-block.js:75 titleSize · 굵기 기능 없음)' }, skip: TYPO_SIZE_ONLY },
         fill: { skip: FILL_NONE },
         effects: { skip: ['*'] },
       } },
@@ -114,7 +114,8 @@ export default {
       exc: {
         layout: { skip: ['dimensions', 'exclude-padding', 'clip-content'] },
         
-        fill: { skip: ['color', 'cvar'] },
+        fill: { stateWhy: { 'color-bg:0-0': '칸을 골랐을 때만 칸 바탕 줄이 있어요(prop-comparison.js:172 _cells · :193 fillSectionHTML cmpc-bg)' }, skip: ['color', 'cvar'] },
+        typography: { stateWhy: { font: '칸을 골랐을 때만(글 칸) 칸 글 줄이 있어요(prop-comparison.js:172 _cells · :176 _cellOnlyText)', 'text-style': '칸을 골랐을 때만(글 칸) 칸 글 줄이 있어요(prop-comparison.js:172 _cells · :176 _cellOnlyText)', 'line-height:0-0': '칸을 골랐을 때만(글 칸) 칸 글 줄이 있어요(prop-comparison.js:172 _cells · :176 _cellOnlyText)', 'line-height:0-1': '칸을 골랐을 때만(글 칸) 칸 글 줄이 있어요(prop-comparison.js:172 _cells · :176 _cellOnlyText)', 'text-alignment:0-0': '칸을 골랐을 때만(글 칸) 칸 글 줄이 있어요(prop-comparison.js:172 _cells · :176 _cellOnlyText)', 'weight-size:0-0': '칸을 골랐을 때만(글 칸) 칸 글 줄이 있어요(prop-comparison.js:172 _cells · :176 _cellOnlyText)' } },
         effects: { skip: ['*'] }, selection: { skip: ['*'] },
       } },
     { sel: '.chat-block', p: 'chb', block: '36', compDoc: 'section-component-36@main',
@@ -127,7 +128,7 @@ export default {
       },
       exc: {
         layout: { skip: ['dimensions', 'clip-content'] },
-        typography: { skip: TYPO_SIZE_ONLY },
+        typography: { skipWhy: { 'weight-size:0-0': '채팅 그리개는 글 크기 하나만 읽음(chat-block.js:87 fontSize · 굵기 기능 없음)' }, skip: TYPO_SIZE_ONLY },
         fill: { skip: FILL_NONE },
         effects: { skip: ['*'] }, selection: { skip: ['accent'] },
       } },

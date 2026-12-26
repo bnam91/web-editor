@@ -73,6 +73,8 @@ const gridComp = {
   },
 };
 const gridCompExc = {
+  'special:Layout': { stateWhy: { 'grd-child-gap-number': '칸 안에 자식 블럭이 있을 때만(prop-grid.js:2907 kids 0 이면 빈 줄)' } },
+  'special:Appearance': { stateWhy: { 'grd-img-clip-toggle': '그림 줄이 있을 때만(prop-grid.js:2017 anyHit.line 없으면 빈 줄)' } },
   content: {
     stateWhy: { 'grd-rowh-toggle:0-0': '행이 둘 이상이면 있어요', 'grd-rowh-toggle:end': '행이 둘 이상이면 있어요', 'grd-nest-hint': ONLY('중첩 칸 안 줄을'), 'grd-nest-valign-group': ONLY('중첩 칸 안 줄을'), 'grd-line-add-kind:0-0': ONLY('칸을'), 'grd-line-dup-btn': ONLY('줄을'), 'grd-cell-add-icon-btn:0-0': ONLY('빈 칸을'), 'grd-line-summary:0-0': ONLY('줄을'),
       'grd-line-kind:0-0': ONLY('줄을'), 'grd-line-gap-h:0-0': ONLY('여백 줄을'), 'grd-line-align:0-0': ONLY('정렬되는 줄을'), 'grd-line-reset:0-0': ONLY('줄을'),
@@ -132,6 +134,7 @@ export default off({
         layout: { 'exclude-padding:0-0': '{p}-use-padx', 'gap:0-0': '{p}-col-gap-number', 'gap:0-1': '{p}-row-gap-number', ...CELLALL },
       },
       exc: {
+        effects: { stateWhy: GRID_FX },   /* 55 = 29 와 같은 grid 패널(prop-grid.js:1992 원 그림 줄 효과 · 블럭 바탕 켬 = 배경 그림자) — 29·37 과 같은 까닭(b29 ⓒ) */
         position: { skipWhy: { ...ROT, 'position:0-0': '떠 있을 때만 써요', 'position:0-1': '떠 있을 때만 써요' }, notes: [ROT_NOTE] },
         layout: { skipWhy: { 'indiv-pad:0-0': '위아래 여백만 있어요', 'clip-content:0-0': NO }, stateWhy: GAP_MISS, place: GRID_PLACE, comp: ['#grd-child-gap-number'], notes: ['판정 3 (가) 반영 중 · 시험 전 · Component 탭 2단계 55 자식 틈 = comp · Flatten·중첩 열 세로 정렬 = prop-grid _c29(CTGTB4 55#21 · 55#2) · 현빈 18966 55 = 범위 안'] },
         fill: { skipWhy: { 'cvar:0-0': NO } },
@@ -171,7 +174,8 @@ export default off({
         selection: SKIP,
         content: { keepOld: ['tbl-rowh-toggle'], notes: ['PLAN ②-4 예외 · 30#33 행 접기 머리(disclosureSectionHtml) = 옛 몸 그대로 · 행별 높이 = 바깥 덩이 tbl-rowh-body 줄 통째 · 30 Rows 머리 = content(대성 ca1de57df)', 'fixB 261226 · 피커 = 칸 0-0(.ui-layout 덩이째 · 줄 통째면 접기 단추가 표준 끝 열 밖 28px) · 접기 = :end(catfix 30 tbl-grid-picker end 덧 뒤) · tbl-valign-group·tbl-header-text = catfix 줄 덧 뒤 꽂힘'] },
         'special:Header': { skip: ['row-12'], notes: ['B6 261225 · 문서 row-12(8910 30#12 checkRow · id 없음) = 앱 칸 0 → skip · 앱 Header 글자색·글꼴 = 문서 줄 없음(rest) → catfix'] },
-        'special:Column Colors': { skip: ['tbl-col-fg'], notes: ['B6 261225 · 칼럼 색 = 목록 바깥 덩이 tbl-col-colors-section 줄 통째(②-4) · bg·fg 두 줄 → 첫 줄에 통째 · fg 줄 skip → catfix'] },
+        'special:Layout': { stateWhy: { 'tbl-img-rows-section': '그림 줄이 있을 때만(prop-table.js:499-500 imgRows 0 이면 빈 줄)' } },
+        'special:Column Colors': { stateWhy: { 'tbl-col-bg': '색칠 표 꼴(colored)일 때만(prop-table.js:533 curStyle)' }, skip: ['tbl-col-fg'], notes: ['B6 261225 · 칼럼 색 = 목록 바깥 덩이 tbl-col-colors-section 줄 통째(②-4) · bg·fg 두 줄 → 첫 줄에 통째 · fg 줄 skip → catfix'] },
       },
     },
     {
@@ -215,7 +219,7 @@ export default off({
           notes: ['B6 261225 · 항목 목록 = 바깥 덩이 grb-data-list 줄 통째(②-4 · 라벨 칸·항목 색·마디 목록이 그 안) → 안쪽 줄(라벨·색 0~4·마디 둘) skip → catfix · + 항목 추가 = 몸 칸(끝 칸 fill-head 비움)'] },
         'special:Shape': { stateWhy: { 'grb-fillmax-number:0-0': '모양을 고르면 써요' } },
         'special:Pie': { skip: ['grb-pie-rank-fw', 'grb-pie-name-fw'], stateWhy: { 'grb-pie-hole-number:0-0': '도너츠일 때만 써요' }, notes: ['B6 261225 · 순위·이름 글자 줄 = 앱 한 줄(크기·굵기·기울임 · 켬/끔 때 줄째 숨김) → 줄 통째 · fw 줄 skip → catfix'] },
-        'special:Radial': { body: '#grb-radial-section', keepOld: ['grb-radial-img'], notes: ['PLAN ②-4 예외 · 32#15 항목 그림 줄 = 옛 몸 그대로 · 표준 줄 = #grb-radial-section 안(7706d2ffb body · graph-radial.js:235 가 그 덩이로 칸 찾음)'] },
+        'special:Radial': { body: '#grb-radial-section', stateWhy: { 'grb-radial-img:0-0': '마커가 그림(asset)일 때만 항목 그림 줄(graph-radial.js:130 st.marker)' }, keepOld: ['grb-radial-img'], notes: ['PLAN ②-4 예외 · 32#15 항목 그림 줄 = 옛 몸 그대로 · 표준 줄 = #grb-radial-section 안(7706d2ffb body · graph-radial.js:235 가 그 덩이로 칸 찾음)'] },
       },
     },
   ],

@@ -39,7 +39,7 @@ const txtSec = (o = {}) => ({
 const PIN_FROM_HUG = ['dimensions:end'];
 const LAY_SKIP = ['dimensions:0-1', 'exclude-padding', 'clip-content', 'gap'];
 const txtExc = (o = {}) => ({
-  layout: { skip: LAY_SKIP, drop: [REST_TOP('#{p}-height-number')], invert: PIN_FROM_HUG },
+  layout: { skipWhy: { 'dimensions:0-1': '글 높이는 늘 내용에 맞춤(Hug) — 칸 읽기 전용(prop-text-template.js:195 h.auto · _layout-section.js:47 readonly)' }, skip: LAY_SKIP, drop: [REST_TOP('#{p}-height-number')], invert: PIN_FROM_HUG },
   fill: FILL_EXC(),
   ...o,
 });

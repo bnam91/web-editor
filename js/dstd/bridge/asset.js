@@ -64,9 +64,10 @@ const LOGO_COMP = {
 };
 const LOGO_COMP_EXC = {
   'special:Trim': { keepOld: ['vtrim-range'] },
+  'special:Collab': { stateWhy: { 'asset-collab-logo-2:0-0': '로고 개수가 2 이상일 때만(prop-asset.js:180 k ≤ cp.n)', 'asset-collab-logo-2:0-1': '로고 개수가 2 이상일 때만(prop-asset.js:180 k ≤ cp.n)', 'asset-collab-logo-3:0-0': '로고 개수가 3일 때만(prop-asset.js:180 k ≤ cp.n)', 'asset-collab-logo-3:0-1': '로고 개수가 3일 때만(prop-asset.js:180 k ≤ cp.n)', 'asset-collab-xcolor-color:0-0': '콜라보를 켜면 있어요(prop-asset.js:194 collabOn)' } },
 };
 const ASSET_EXC = {
-  position: { skip: ['alignment:end', 'rotation:0-2', 'rotation:0-3'], drop: ['{p}-flip-h', '{p}-flip-v'] },
+  position: { skipWhy: { 'rotation:0-2': '에셋 Position 에 뒤집기 줄 없음(prop-asset.js:237 positionSectionHTML rot 안 넘김 · 기능 0)', 'rotation:0-3': '에셋 Position 에 뒤집기 줄 없음(prop-asset.js:237 positionSectionHTML rot 안 넘김 · 기능 0)' }, skip: ['alignment:end', 'rotation:0-2', 'rotation:0-3'], drop: ['{p}-flip-h', '{p}-flip-v'] },
   layout: { skip: ['indiv-pad', ...LAY_SKIP], drop: [PAD_NA] },
   fill: { skip: ['cvar'], drop: ['{p}-fill-color-chips', '{p}-img-fill-color-chips'] },   /* 칠 종류·그림 칠 줄 = Design Fill(8910 CTGTB4 14~19 · Component 칸 없음) — comp 걷음 */
   stroke: { drop: ['{p}-stroke-sides'] },
@@ -153,7 +154,7 @@ export default {
       exc: {
         position: { ...POS_SKIP, drop: [ALIGN_CHAIN_NA] },
         content: { drop: ['icb-kids-section'] },
-        fill: { skip: ['cvar'] },   /* 빈 원(채움 끔 = icb-bg-hex 없음) = 색 줄 빈 칸 + 머리 ＋ 길 그대로(8910 blk 20 · W4 K11) */
+        fill: { stateWhy: { 'color:end': '채움이 있을 때만 눈이 있어요 — 채움 없음 = 몸 ＋(prop-icon-circle.js:89 on: _fillOn · _fill-section.js:75 · 지디 261227 ⓔ2)' }, skip: ['cvar'] },   /* 빈 원(채움 끔 = icb-bg-hex 없음) = 색 줄 빈 칸 + 머리 ＋ 길 그대로(8910 blk 20 · W4 K11) */
         layout: { skip: ['dimensions:0-1', 'exclude-padding', 'clip-content', ...LAY_SKIP], drop: [PAD_NA + ':has([disabled], [aria-disabled="true"])'] },
       },
       note: ['선 몸 = .ui-stroke 선택자 → stroke-sides 줄', 'Gap = 자식 없음 → 줄 skip(꺼진 칸 0)'],
