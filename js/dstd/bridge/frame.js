@@ -51,7 +51,10 @@ const BANNER_OUTER_WHY = '안쪽 X 는 배너 안쪽 틀을 고르면 바꿔요'
 /* 지디 261227 — 비율 사슬 = Dimensions 끝(📌 Pin height · 글 Hug = srv) 과 다른 일 → Component 탭 kind 절로(28·38·39·48) · 노드째 옮김(id·배선 그대로 · 산 칸)
  * 문서 줄 없음 → exc.kind.place(any = Design rest 에 남은 사슬을 패널에서 찾아 kind 줄 뒤로) · dimensions:end = 📌 만 */
 const RATIO_NOTE = OMIT('dimensions:end(비율 사슬)', '비율 사슬은 Component 탭 kind 절(지디 261227) · Pin height(📌) = srv/글 몫 · 📌 없는 판은 빈 칸');
-const RATIO_KIND = (id, after) => ({ place: [{ after, nodes: [`#${id}`], any: true }], notes: [RATIO_NOTE] });
+/* 사슬이 떠난 뒤 Design Layout rest 에 남는 빈 껍데기(.ui-layout 통째 · 모달은 모드 줄이 남아 W·H 줄만) — kind 절 drop 은 place «뒤»에 돎 → 보관함으로(실측 a5-frame 261227 · 28·39·48·38) */
+const HUSK = ':not(:has(input, select, button, textarea))';
+const RATIO_HUSK = [`[data-sec="size"] .prop-std-rest .ui-layout${HUSK}`, `[data-sec="size"] .prop-std-rest .ui-s2-main${HUSK}`];
+const RATIO_KIND = (id, after) => ({ place: [{ after, nodes: [`#${id}`], any: true }], drop: RATIO_HUSK, notes: [RATIO_NOTE] });
 const BANNER_COMPX = (inner) => ({ kind: { ...RATIO_KIND('ss-ratio', 'ss-layout-mode'), notes: [RATIO_NOTE, ...omitsIf(dims(['ss-banner-preset:0-0', 'ss-banner-swap-btn:0-0'], inner ? BANNER_INNER_WHY : NA))] }, 'special:Banner': { notes: omitsIf(dims(['ss-banner-inner-x-slider:0-0'], BANNER_OUTER_WHY)) } });
 /* 버즈 절 몸 = #bzf-section 한 덩이(배치·배경·프로필 바꾸면 outerHTML 로 다시 그림 = 칸째 쪼개면 다시 그린 몸이 std 밖에 생김 · R4) → 덩이째 한 줄(라벨 없는 줄 bzf-overlap 자리) · 나머지 문서 줄 = 덩이 안이라 skip */
 const BUZZ_RIDS = ['bzf-n-minus', 'bzf-layout', 'bzf-spread-number', 'bzf-bg', 'bzf-scale-number', 'bzf-width-number', 'bzf-reroll', 'bzf-seed', 'bzf-offset-number', 'bzf-gap-number', 'bzf-angle-number', 'bzf-range-number', 'bzf-dir', 'bzf-depth', 'bzf-pf-on', 'bzf-pf-img', 'bzf-pf-emoji', 'bzf-pf-side', 'bzf-pfsize-slider', 'bzf-pfgap-slider', 'bzf-pf-overlay'];
@@ -77,8 +80,8 @@ const SLD_COMPX = { content: { skip: ['sld-ch'], notes: omitsIf({ ...dims(['sld-
 /* 프레임 패널 한 벌(prop-frame.js renderPanel) — 28 · 39 · 48 */
 const FRAME_SEC = {
   position: { ...ALIGN, 'position:0-0': 'ss-pos-x', 'position:0-1': 'ss-pos-y', ...rot('ss-rotate-deg', 'ss-rotate-90', 'ss-flip-h', 'ss-flip-v') },
-  /* 📌 = 그리드 담는 프레임만(_fgPinEl) · 그 밖 = 비율 사슬(ss-ratio) — 끝 칸에 있는 것 하나 · 패딩 = 줄 통째(좌우·상하·개별 막힘 단추 한 덩이) */
-  layout: { 'dimensions:0-0': 'ss-width-num', 'dimensions:0-1': 'ss-height-num', 'dimensions:end': ['ss-pin-btn', 'ss-ratio'], 'indiv-pad': 'ss-padx-num', 'exclude-padding:0-0': 'ss-fullbleed-toggle', 'clip-content:0-0': 'ss-clip-toggle' },
+  /* 끝 칸 = 📌 만(그리드 담는 프레임·그 칸 = _fgPinEl · 그때 앱은 사슬을 안 그림) · 비율 사슬 ss-ratio = Component kind(RATIO_KIND · 지디 261227 · ng·ngc·42 칸도 같은 판 — 실측: ng·ngc = 📌 판이라 사슬 0 · 42 칸 = Size 절 0 → 옮길 것 없음) · 패딩 = 줄 통째 */
+  layout: { 'dimensions:0-0': 'ss-width-num', 'dimensions:0-1': 'ss-height-num', 'dimensions:end': 'ss-pin-btn', 'indiv-pad': 'ss-padx-num', 'exclude-padding:0-0': 'ss-fullbleed-toggle', 'clip-content:0-0': 'ss-clip-toggle' },
   fill: { 'color:0-0': 'ss-bg-color', 'cvar:0-0': 'ss-fill-color-chips' },
   stroke: { 'stroke-sides': 'ss-stroke-body' },
   appearance: { corners: '.ui-appearance' },
@@ -97,8 +100,6 @@ const FRAME_EXC = (has, gap = true, gapDims = FRAME_GAP_DIMS) => ({
 const NGC_TPL = { skip: ['*'], notes: [OMIT('template 다섯 칸(ngc)', '칸 하나는 템플릿이 안 됨(prop-frame.js _CELL_TPL_WHY) — 다리 skip · 옛 몸 그대로')] };
 const FRAME_HAS = ['position', 'layout', 'fill', 'stroke', 'appearance', 'effects', 'template'];
 /* 새 그리드 프레임(28 · data-layout=grid) = 열·행 간격 다리 */
-/* 28·39·48 = 끝 칸 📌 만(비율 사슬은 kind 절) · ng·ngc·42 칸 = 그대로(지디 판 범위 밖) */
-const FRAME_SEC_NR = { ...FRAME_SEC, layout: { ...FRAME_SEC.layout, 'dimensions:end': 'ss-pin-btn' } };
 const FRAME_GRID_SEC = { ...FRAME_SEC, layout: { ...FRAME_SEC.layout, 'gap:0-0': 'ss-grid-colgap', 'gap:0-1': 'ss-grid-rowgap' } };
 
 /* 섹션 패널 한 벌(prop-section.js) — 70 · 71 · 74 */
@@ -231,28 +232,28 @@ export default {
     },
     {
       sel: '.frame-block[data-buzz="1"]', p: 'ss', block: '39', compDoc: 'section-component-39@main',
-      sec: { ...FRAME_SEC_NR, ...BUZZ_COMP }, exc: { ...FRAME_EXC(FRAME_HAS), ...BUZZ_COMPX },
+      sec: { ...FRAME_SEC, ...BUZZ_COMP }, exc: { ...FRAME_EXC(FRAME_HAS), ...BUZZ_COMPX },
     },
     {
       sel: '.frame-block[data-banner-preset]', p: 'ss', block: '48', compDoc: 'section-component-48@main',
-      sec: { ...FRAME_SEC_NR, ...BANNER_COMP }, exc: { ...FRAME_EXC(FRAME_HAS), ...BANNER_COMPX(false) },
+      sec: { ...FRAME_SEC, ...BANNER_COMP }, exc: { ...FRAME_EXC(FRAME_HAS), ...BANNER_COMPX(false) },
     },
     {
       sel: '.frame-block[data-layout="grid"]', p: 'ss', block: 'ng', compDoc: 'section-component-ng@main',
       sec: { ...FRAME_GRID_SEC, ...NG_COMP }, exc: { ...FRAME_EXC(FRAME_HAS), ...NG_COMPX },
     },
     /* 칸·안쪽 틀(새 그리드 칸 ngc · 배너 안쪽 48 · 슬라이드 칸 42) — Design 다리는 아래 일반 프레임과 같음(FRAME_SEC · 꽉 참이면 스택 Gap 까닭) · Component 문서만 그 블럭 것 */
-    ...[['.frame-block[data-grid-cell="true"]', 'ngc', NGC_COMP, { template: NGC_TPL }], ['.frame-block[data-banner-preset] > .frame-block', '48', BANNER_COMP, BANNER_COMPX(true), FRAME_SEC_NR], ['.frame-block[data-sld-cell="1"]', '42', SLD_COMP, SLD_COMPX]].flatMap(([sel, nn, sec, exc, base = FRAME_SEC]) => [
-      { sel: `${sel}[data-full-width="true"]`, p: 'ss', block: nn, compDoc: `section-component-${nn}@main`, sec: { ...base, ...sec }, exc: { ...FRAME_EXC(FRAME_HAS, false, STACK_GAP_DIMS), ...exc } },
-      { sel, p: 'ss', block: nn, compDoc: `section-component-${nn}@main`, sec: { ...base, ...sec }, exc: { ...FRAME_EXC(FRAME_HAS, false), ...exc } },
+    ...[['.frame-block[data-grid-cell="true"]', 'ngc', NGC_COMP, { template: NGC_TPL }], ['.frame-block[data-banner-preset] > .frame-block', '48', BANNER_COMP, BANNER_COMPX(true)], ['.frame-block[data-sld-cell="1"]', '42', SLD_COMP, SLD_COMPX]].flatMap(([sel, nn, sec, exc]) => [
+      { sel: `${sel}[data-full-width="true"]`, p: 'ss', block: nn, compDoc: `section-component-${nn}@main`, sec: { ...FRAME_SEC, ...sec }, exc: { ...FRAME_EXC(FRAME_HAS, false, STACK_GAP_DIMS), ...exc } },
+      { sel, p: 'ss', block: nn, compDoc: `section-component-${nn}@main`, sec: { ...FRAME_SEC, ...sec }, exc: { ...FRAME_EXC(FRAME_HAS, false), ...exc } },
     ]),
     {
       sel: '.frame-block[data-full-width="true"]', p: 'ss', block: '28', compDoc: 'section-component-28@main',
-      sec: { ...FRAME_SEC_NR, ...FRAME_COMP }, exc: { ...FRAME_EXC(FRAME_HAS, false, STACK_GAP_DIMS), kind: RATIO_KIND('ss-ratio', 'ss-layout-mode') },
+      sec: { ...FRAME_SEC, ...FRAME_COMP }, exc: { ...FRAME_EXC(FRAME_HAS, false, STACK_GAP_DIMS), kind: RATIO_KIND('ss-ratio', 'ss-layout-mode') },
     },
     {
       sel: '.frame-block', p: 'ss', block: '28', compDoc: 'section-component-28@main',
-      sec: { ...FRAME_SEC_NR, ...FRAME_COMP }, exc: { ...FRAME_EXC(FRAME_HAS, false), kind: RATIO_KIND('ss-ratio', 'ss-layout-mode') },
+      sec: { ...FRAME_SEC, ...FRAME_COMP }, exc: { ...FRAME_EXC(FRAME_HAS, false), kind: RATIO_KIND('ss-ratio', 'ss-layout-mode') },
     },
   ],
 };
