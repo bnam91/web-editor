@@ -152,7 +152,7 @@ export default {
         content: { 'grb-show-vlabel:0-0': '{p}-show-vlabel', 'grb-series-a:0-0': '{p}-series-a', 'grb-data-item': '{p}-data-list', 'grb-add-item:0-0': '{p}-add-item', 'grb-pct-size-number:0-0': '{p}-pct-size-number',
           'grb-show-axis:0-0': '{p}-show-axis', 'grb-show-xlabel:0-0': '{p}-show-xlabel', 'grb-series-b:0-0': '{p}-series-b', 'grb-show-grid:0-0': '{p}-show-grid', 'grb-show-line:0-0': '{p}-show-line' },
         'special:Fill': { 'grb-track-hex': '{p}-track-hex' },   /* 상태 D(R6 판 보류 · 자리 바꿈 0) · 줄 통째 = 앱 «트랙 색» 줄째 */
-        'special:Shape': { 'grb-shape-select:0-0': '{p}-shape-select', 'grb-fillmax-number:0-0': '{p}-fillmax-number' },
+        'special:Shape': { 'grb-shape-select:0-0': '{p}-shape-select', 'grb-shape-file-btn:0-0': ['{p}-shape-file-btn', '{p}-shape-file-input'], 'grb-fillmax-number:0-0': '{p}-fillmax-number' },
         'special:Line': { 'grb-point-number:0-0': '{p}-point-number', 'grb-pointstyle-select:0-0': '{p}-pointstyle-select', 'grb-smooth-toggle:0-0': '{p}-smooth-toggle' },
         'special:Pie': { 'grb-pie-donut-toggle:0-0': '{p}-pie-donut-toggle', 'grb-pie-hole-number:0-0': '{p}-pie-hole-number', 'grb-pie-rank-toggle:0-0': '{p}-pie-rank-toggle', 'grb-pie-name-toggle:0-0': '{p}-pie-name-toggle', 'grb-pie-legend-toggle:0-0': '{p}-pie-legend-toggle',
           'grb-pie-gap-number:0-0': '{p}-pie-gap-number', 'grb-pie-start-number:0-0': '{p}-pie-start-number', 'grb-pie-leggap-number:0-0': '{p}-pie-leggap-number', 'grb-pie-rank-fs': '{p}-pie-rank-typo-row', 'grb-pie-name-fs': '{p}-pie-name-typo-row' },
