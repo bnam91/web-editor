@@ -7619,6 +7619,28 @@ export default {
    "used": [
     "app:prop-radial.js:257"
    ]
+  },
+  {
+   "id": "lbl-add-item",
+   "en": "+ Add item",
+   "ko": "+ 항목 추가",
+   "short_en": "",
+   "kind": "button",
+   "used": [
+    "app:prop-graph.js:528"
+   ],
+   "src": "앱 prop-graph.js:528 글(탑-b 323d31ae4 32 영어 ①) · 옛 ko «+ 항목 추가» · 지디 261227 덧 OK"
+  },
+  {
+   "id": "lbl-add-segment",
+   "en": "+ Add segment",
+   "ko": "+ 마디 추가",
+   "short_en": "",
+   "kind": "button",
+   "used": [
+    "app:prop-graph.js:257"
+   ],
+   "src": "앱 prop-graph.js:257 글(탑-b 32 영어) · 옛 ko «+ 마디 추가» · lbl-add-item 짝 · 지디 261227 덧 OK"
   }
  ]
 };

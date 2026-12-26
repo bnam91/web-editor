@@ -220,7 +220,9 @@ function _syncPieSliceSolo(items, sel) {
   const shares = window.GRAPH_PIE_GEOM?.piePaths?.((Array.isArray(items) ? items : []).map(it => it && it.value), 0, 0)?.shares || [];
   const solo = shares[sel] > 0 && shares.filter(v => v > 0).length === 1;
   /* ★표준 128 W2 — 옛 안내 줄(prop-hint grb-pie-slice-hint) 걷음 · 까닭 = 막힌 칸의 title */
+  const _dC = !!window.dstdApply?.FAMILY?.chart;   // U403 지디 261227 — 깃발 chart 켬 = 조각 하나면 두 줄을 막지 않고 숨김(꺼진 칸 0 · 조각 둘 이상이면 다시 보임 · 값 칠 때마다 이 함수) · 끔 = 옛 막힘 그대로
   ['grb-pie-grow-number', 'grb-pie-pull-number'].map(id => document.getElementById(id)).filter(Boolean).forEach(el => {
+    if (_dC) { const row = el.closest('.prop-std [data-rid]') || el.closest('.prop-row'); if (row && row.hidden !== solo) row.hidden = solo; return; }
     if (el.disabled !== solo) el.disabled = solo;
     if (solo) el.title = PIE_SOLO_HINT; else el.removeAttribute('title');
   });
