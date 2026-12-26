@@ -1747,7 +1747,7 @@ export default {
  },
  "section-component-29@main": {
   "id": "section-component-29@main",
-  "saved": "2026-12-26T22:13:01.253Z",
+  "saved": "2026-12-26T22:36:22.130Z",
   "rows": [
    {
     "kind": "sec",
@@ -1764,7 +1764,7 @@ export default {
    },
    {
     "sub": true,
-    "lab": "Nested Lines",
+    "lab": "@lbl-nested-lines",
     "mode": "num",
     "tile": "1*1",
     "num": "_",
@@ -1854,7 +1854,7 @@ export default {
    },
    {
     "sub": true,
-    "lab": "Selected Line",
+    "lab": "@lbl-selected-line",
     "mode": "num",
     "tile": "1*1",
     "num": "_",
@@ -1940,7 +1940,7 @@ export default {
    },
    {
     "sub": true,
-    "lab": "Pill",
+    "lab": "@lbl-pill",
     "mode": "num",
     "tile": "1*1",
     "num": "_",
@@ -2075,7 +2075,7 @@ export default {
    },
    {
     "sub": true,
-    "lab": "Outer stroke",
+    "lab": "@lbl-outer-stroke",
     "mode": "num",
     "tile": "1*1",
     "num": "_",
@@ -2111,7 +2111,7 @@ export default {
    },
    {
     "sub": true,
-    "lab": "Cell lines",
+    "lab": "@lbl-cell-lines",
     "mode": "num",
     "tile": "1*1",
     "num": "_",
@@ -2821,7 +2821,7 @@ export default {
  },
  "section-component-32@main": {
   "id": "section-component-32@main",
-  "saved": "2026-12-26T21:58:06.584Z",
+  "saved": "2026-12-26T22:36:22.130Z",
   "rows": [
    {
     "kind": "sec",
@@ -2883,7 +2883,7 @@ export default {
     "mol": "mol-btn",
     "label": "none",
     "val": {
-     "0-0": "Add item"
+     "0-0": "@lbl-add-item"
     },
     "end": "end-slot-fill-head",
     "rid": "grb-add-item",
@@ -3777,7 +3777,7 @@ export default {
  },
  "section-component-37@main": {
   "id": "section-component-37@main",
-  "saved": "2026-12-26T22:13:01.253Z",
+  "saved": "2026-12-26T22:36:22.130Z",
   "rows": [
    {
     "kind": "sec",
@@ -3824,7 +3824,7 @@ export default {
    },
    {
     "sub": true,
-    "lab": "Nested Lines",
+    "lab": "@lbl-nested-lines",
     "mode": "num",
     "tile": "1*1",
     "num": "_",
@@ -3914,7 +3914,7 @@ export default {
    },
    {
     "sub": true,
-    "lab": "Selected Line",
+    "lab": "@lbl-selected-line",
     "mode": "num",
     "tile": "1*1",
     "num": "_",
@@ -4000,7 +4000,7 @@ export default {
    },
    {
     "sub": true,
-    "lab": "Pill",
+    "lab": "@lbl-pill",
     "mode": "num",
     "tile": "1*1",
     "num": "_",
@@ -4182,7 +4182,7 @@ export default {
    },
    {
     "sub": true,
-    "lab": "Outer stroke",
+    "lab": "@lbl-outer-stroke",
     "mode": "num",
     "tile": "1*1",
     "num": "_",
@@ -4218,7 +4218,7 @@ export default {
    },
    {
     "sub": true,
-    "lab": "Cell lines",
+    "lab": "@lbl-cell-lines",
     "mode": "num",
     "tile": "1*1",
     "num": "_",
@@ -6026,7 +6026,7 @@ export default {
  },
  "section-component-55@main": {
   "id": "section-component-55@main",
-  "saved": "2026-12-26T22:13:01.253Z",
+  "saved": "2026-12-26T22:36:22.130Z",
   "rows": [
    {
     "kind": "sec",
@@ -6043,7 +6043,7 @@ export default {
    },
    {
     "sub": true,
-    "lab": "Nested Lines",
+    "lab": "@lbl-nested-lines",
     "mode": "num",
     "tile": "1*1",
     "num": "_",
@@ -6133,7 +6133,7 @@ export default {
    },
    {
     "sub": true,
-    "lab": "Selected Line",
+    "lab": "@lbl-selected-line",
     "mode": "num",
     "tile": "1*1",
     "num": "_",
@@ -6219,7 +6219,7 @@ export default {
    },
    {
     "sub": true,
-    "lab": "Pill",
+    "lab": "@lbl-pill",
     "mode": "num",
     "tile": "1*1",
     "num": "_",
@@ -6354,7 +6354,7 @@ export default {
    },
    {
     "sub": true,
-    "lab": "Outer stroke",
+    "lab": "@lbl-outer-stroke",
     "mode": "num",
     "tile": "1*1",
     "num": "_",
@@ -6390,7 +6390,7 @@ export default {
    },
    {
     "sub": true,
-    "lab": "Cell lines",
+    "lab": "@lbl-cell-lines",
     "mode": "num",
     "tile": "1*1",
     "num": "_",
@@ -7931,7 +7931,7 @@ export default {
  },
  "section-component-ng@main": {
   "id": "section-component-ng@main",
-  "saved": "2026-12-26T18:45:05.931Z",
+  "saved": "2026-12-26T22:36:22.130Z",
   "rows": [
    {
     "kind": "sec",
@@ -8012,7 +8012,7 @@ export default {
    },
    {
     "kind": "sec",
-    "title": "Cell Lines",
+    "title": "@lbl-cell-lines",
     "end": false,
     "endPart": "",
     "ends": [
@@ -8396,8 +8396,7 @@ export default {
    },
    {
     "mol": "mol-seg1",
-    "label": "short",
-    "lab": "@lbl-preset",
+    "label": "none",
     "val": {
      "0-0": "None|Soft|Strong"
     },
@@ -8411,7 +8410,7 @@ export default {
      "58",
      "68"
     ],
-    "note": "그림자 3단(판정 4 (가)) — mod-effects Drop shadow 카드 안에서 꺼냄(지디 261227 B34 A1 (가) 문서 먼저) · 앱에 있는 곳만: 32 원 그래프(prop-graph.js:576) · 38 모달 · 41 인증서(prop-cert.js:92) · 50 이너카드 · 57·58 목업 · 68 줌 · 405 시안이 넓히면 그때 넓힘"
+    "note": "그림자 3단(판정 4 (가)) — mod-effects Drop shadow 카드 안에서 꺼냄(지디 261227 B34 A1 (가) 문서 먼저) · 앱에 있는 곳만: 32 원 그래프(prop-graph.js:576) · 38 모달 · 41 인증서(prop-cert.js:92) · 50 이너카드 · 57·58 목업 · 68 줌 · 405 시안이 넓히면 그때 넓힘 · 라벨 칸 없이 전폭(label none · 8910 «Shadow» 머리 아래 단추 묶음 전폭 · 단추 29→47 Strong 잘림 0 · 지디 261227 (ㄴ) · 대성 대조·srv 잼)"
    },
    {
     "mol": "mol-hint",
