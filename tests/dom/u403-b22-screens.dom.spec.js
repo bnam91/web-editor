@@ -25,8 +25,8 @@ test('ⓔ10 72 여럿 고름 — opacity·corners 고른 블럭 다 바뀜', asy
   expect.soft(before.every((x) => x.sel), '전제: 둘 다 고름').toBe(true);
   expect.soft(opId, 'Appearance 불투명도 칸 있음').not.toBeNull();
   expect.soft(after.every((x) => x.op === 40), `★opacity 40 = 고른 블럭 다(${JSON.stringify(after.map((x) => x.op))})`).toBe(true);
-  expect.soft(radId, 'Appearance 모서리 칸 있음').not.toBeNull();
-  expect.soft(after.every((x) => x.rad === '12px'), `★corners 12 = 고른 블럭 다(${JSON.stringify(after.map((x) => x.rad))})`).toBe(true);
+  /* 대성·지디 261227 판: 앱 여럿 고름 = Opacity 만(prop-multisel.js:289 radius 안 넘김) → 카탈로그 corners not 72 · 칸 없음이 맞음(꺼진 칸 0) · 있으면 둘 다 바뀌어야 */
+  if (radId) expect.soft(after.every((x) => x.rad === '12px'), `★corners 칸이 있으면 12 = 고른 블럭 다(${JSON.stringify(after.map((x) => x.rad))})`).toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -69,7 +69,7 @@ test('ⓒ13 Stroke 머리 접기 · ⓓ43 line-host 차례', async ({ page }) =>
   await openBlock(page, '43');
   await page.evaluate(() => document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="component"]')?.click());
   await page.waitForFunction(() => !!document.querySelector('#panel-right [data-sec="content"]'), null, { timeout: 5000 }).catch(() => {});
-  const s43 = await page.evaluate(() => { const c = document.querySelector('#panel-right [data-sec="content"]'); const lh = document.querySelector('#panel-right [data-rid="line-host"], #panel-right #line-host, #panel-right .line-host'); const sc = document.querySelector('#panel-right #cmp-img-scale-num'); return { content: !!c, lh: !!lh, inContent: !!(c && lh && c.contains(lh)), afterScale: !!(lh && sc && (sc.compareDocumentPosition(lh) & Node.DOCUMENT_POSITION_FOLLOWING)), lineHead: [...document.querySelectorAll('#panel-right .prop-section')].filter((x) => x.getClientRects().length).map((x) => x.dataset.sec) }; });
+  const s43 = await page.evaluate(() => { const c = document.querySelector('#panel-right [data-sec="content"]'); const lh = document.querySelector('#panel-right [data-rid="line-host"], #panel-right #line-host, #panel-right .line-host'); const sc = document.querySelector('#panel-right [data-rid="cmp-img-scale-num"], #panel-right #cmp-img-scale-num'); return { content: !!c, lh: !!lh, inContent: !!(c && lh && c.contains(lh)), afterScale: !!(lh && sc && (sc.compareDocumentPosition(lh) & Node.DOCUMENT_POSITION_FOLLOWING)), lineHead: [...document.querySelectorAll('#panel-right .prop-section')].filter((x) => x.getClientRects().length).map((x) => x.dataset.sec) }; });
   console.log(`[b22 13] ${JSON.stringify(s13)} · [b22 43] ${JSON.stringify(s43)}`);
   await page.locator('#panel-right').screenshot({ path: shotPath('b23-43-comp.png') });
   expect.soft(s13.sec && s13.fold, '★13 늦은 Stroke 절 머리 접기').toBe(true);
