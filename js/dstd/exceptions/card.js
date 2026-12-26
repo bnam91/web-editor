@@ -28,7 +28,7 @@ export default {
   },
   content: {
     notes: [
-      { block: '31,36,43', rule: '항목 안 칸 줄(31 cvb-card-title/desc·slot-input · 36 chb-align-btn…lines-hint · 43 cmp-row-* · Column Colors cmp-c*) = 위 목록 덩이 안에서 고침 → 문서 줄 skip(꺼진 칸 0 · 옛 «줄은 남기고 흐림» 걷음)', src: 'U403 A5', keep: '꺼진 칸 0(지디 261227)' },
+      { block: '31,36,43', rule: '항목 안 칸 줄(31 cvb-card-title/desc·slot-input · 36 chb-align-btn…lines-hint · 43 cmp-row-* · Column Colors cmp-c*) = 위 목록 덩이 안에서 고침 → 문서에서 그 줄 걷음(D4d 280a4ca·ada8f37 · 31 slot-color 포함) · 다리 skip 열쇠도 걷음', src: 'U403 A5', keep: '꺼진 칸 0(지디 261227)' },
       { block: '31,41,43', rule: '상태 칸(고름·모드에 따라 노드 없음) = 흐림 0 · 빈 칸 — 31 cvbsel-*·prop-hint(카드 고름 때) · cvb-card-items·img-shape·desc-number·title/desc-color(블럭 판) · cvb-layer-list(자유 배치) · 41 crt-grid-picker(격자 모드)·crt-preset(스택 모드)·crt-count-number(격자 아님)·지시선 글 칸(지시선 켬) · exclude-padding crt-fullbleed(섹션 좌우 패딩 있을 때) · 43 그림 칸·Featured(칸 고름 때)', src: 'U403 A5', keep: '꺼진 칸 0(지디 261227)' },
     ],
   },
