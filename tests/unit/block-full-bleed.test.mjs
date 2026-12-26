@@ -545,6 +545,8 @@ test('C1 ★fullBleed 식구를 «기계로» 센다 — 다섯째가 오면 빨
     'js/blocks/laurel-block.js',     // 월계수 — renderLaurelBlock 안에서 적용 (2026-10-26 t5-10 S3 · ⑴렌더 안 ⑵패널 끄기 = clearBlockFullBleed 후 다시 그림 ⑶키 없으면 no-op)
     'js/blocks/radial-block.js',     // 라디알 — renderRadialBlock «맨 앞»에서 적용(호 배치가 블럭 폭을 잰다) (2026-10-26 t7-01 S3 · ⑴⑵⑶ 월계수와 같다)
     'js/blocks/slide-block.js',      // 슬라이드(SLIDE-PADDING-EXCLUDE-01 · 261118) — ⑴ renderSlideBlock 안 applyBlockFullBleed(사진·프레임 두 갈래 모두 매 렌더 · 떠 있으면 안 씌움 :384·:392) ⑵ 끄기 = 패널이 clearBlockFullBleed 후 다시 그림 ⑶ 키 없으면 no-op(기본 끔)
+    'js/blocks/slide-insta.js',      // ★기대 바뀜(0.9.16 인스타 프리셋 · 지디 원문 QA3 ① «Exclude padding 기본 켜고 넣기(프리셋 걸 때만)» · 7aedd86eb 부터 · 탑-b 261223 · imac-탑-b-빨 «이웃 맞춤 · 남의 시험»):
+                                     //   ⑴ 넣을 때만 켠 채로(버즈와 같은 꼴 · 렌더는 슬라이드 renderSlideBlock 몫) ⑵ 끄기 = 슬라이드 패널 그 스위치(prop-slide.js) ⑶ 보통 슬라이드 기본 = 꺼짐 그대로(DOM slide-insta-preset-red-b P9 «보통 슬라이드 옛 그대로» 가 잼)
     'js/props/prop-banner02.js',     // 배너2 패널 (2026-09-10 신규)
     'js/props/prop-cert.js',         // Documents 패널 — «패딩 제외» 토글(섹션 좌우 패딩 있을 때만 · 월계수 조건과 같다)
     'js/props/prop-chat.js',         // 채팅 패널

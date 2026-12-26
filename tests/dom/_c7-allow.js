@@ -248,11 +248,11 @@ const ALLOW = {
   "layoutGone": false
  },
  "42": {
-  "why": "495c4c562(패딩 제외 공용) · 13320",
+  "why": "495c4c562(패딩 제외 공용) · 13320 · ★0.9.16 인스타 프리셋 고르개(슬라이드 패널 Preset · 인스타 가지 · 탑-b 261224 · imac-탑-b-빨 «이웃 맞춤 · 남의 시험»): 새 칸 sld-preset-select · 새 라벨 Preset",
   "removed": [],
-  "added": [],
+  "added": ["sld-preset-select"],
   "labelsRemoved": [],
-  "labelsAdded": [],
+  "labelsAdded": ["Preset"],
   "dataOrder": null,
   "slot": null,
   "idOrder": null,
