@@ -8222,16 +8222,16 @@ export default {
     ]
    },
    {
-    "mol": "mol-fxrow",
+    "mol": "mol-hint",
     "label": "none",
     "val": {
-     "0-0": "fx",
-     "0-1": "@lbl-rotation-tilt"
+     "0-0": "@lbl-rotation-tilt"
     },
     "rid": "crt-fx-tf",
     "only": [
      "41"
-    ]
+    ],
+    "note": "열개 칸 걷음 = 여닫을 몸 0(38 mdl-fx-deco 선례 · 지디 261227 ask)"
    },
    {
     "mol": "mol-num",
@@ -8357,6 +8357,7 @@ export default {
     "endPart": "",
     "ends": [
      "end-slot-checker",
+     "end-slot-overlay",
      "end-slot-fold"
     ],
     "fill": {},
@@ -8398,6 +8399,16 @@ export default {
       "67",
       "68",
       "69"
+     ]
+    },
+    "endOnly": {
+     "end-slot-overlay": [
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19"
      ]
     }
    },
@@ -9737,7 +9748,9 @@ export default {
      "57",
      "58",
      "69",
-     "69m"
+     "69m",
+     "ng",
+     "ngc"
     ],
     "note": "endNot 14~19(지디 261227 ① · 글 정렬 사슬 = 글 없는 에셋엔 늘 막힘 · _helpers.js:443 _alignTextChainHTML off · exceptions/asset.js:7 · 살리면 걷음) · endNot 22(G1 음성 가름 ④ · CTGTB4 22 position = shape 공용·회전·X 뿐 · 글 정렬 사슬 없음)",
     "not": [
@@ -10158,7 +10171,6 @@ export default {
     "rid": "text-alignment",
     "not": [
      "09",
-     "13",
      "30",
      "32",
      "35",
