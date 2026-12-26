@@ -27,7 +27,7 @@ const BUNDLE_OF_FILE = {
   'prop-multisel': 'misc', 'prop-page': 'misc',
   'prop-joker': 'next', 'prop-row': 'next', 'prop-table-cell': 'next',
 };
-const NEXT_IDS = new Set(['ng', 'ngc', '82', '83', '56', 'x:showTableCellProperties', 'x:showRowProperties']);
+const NEXT_IDS = new Set(['82', '83', '56', 'x:showTableCellProperties', 'x:showRowProperties']);
 export const BUNDLES = ['text', 'asset', 'shape', 'frame', 'card', 'sticker', 'chart', 'misc', 'next'];
 
 /* 앱 id 끝말(접두어 뗀 것) → [rid, 칸 차례 | 'end' | 'head:<끝 부품>'] · 절마다 · 첫 맞는 것이 이김 */

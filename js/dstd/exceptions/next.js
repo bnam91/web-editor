@@ -1,25 +1,12 @@
 /* 생성 = tools/dstd-gen.mjs(조사 g1~g8.json) · 손으로 고치지 마 · 꼴 = js/dstd/bridge.js · exceptions.js 머리말 */
 export default {
  "position": {
+  "dim": {
+   "alignment:end": "이 블럭은 이 칸을 받지 않아요",
+   "rotation:0-1": "rot.why «칸은 돌릴 수 없어요»",
+   "rotation:0-2": "rot.why «칸은 돌릴 수 없어요»"
+  },
   "notes": [
-   {
-    "block": "ng",
-    "rule": "프레임 X/Y = liveXY 예외(흐름 안에서도 translate 이동 · 현빈 261124 (나))",
-    "src": "js/props/_position-section.js:33",
-    "keep": "흐림 아님 — 예외 유지"
-   },
-   {
-    "block": "ng",
-    "rule": "칸(gridCell) 패널이면 X/Y·회전 막힘 + _CELL_WHY",
-    "src": "js/props/prop-frame.js:644",
-    "keep": "칸 분기 유지"
-   },
-   {
-    "block": "ngc",
-    "rule": "칸 = 못 받는 칸 숨김 대신 흐림+까닭(같은 id · 배선 안 씀)",
-    "src": "js/props/prop-frame.js:643-644",
-    "keep": "흐림 유지 · native disabled 대신 readonly+aria-disabled"
-   },
    {
     "block": "82",
     "rule": "Same as frame 39 (offset vs translate keys)",
@@ -50,11 +37,7 @@ export default {
     "src": "js/props/prop-frame.js:642",
     "keep": "같은 id · 값 손 0"
    }
-  ],
-  "dim": {
-   "alignment:0-0": "«칸 자리는 그리드 열·행이 정해요»",
-   "alignment:end": "이 블럭은 이 칸을 받지 않아요"
-  }
+  ]
  },
  "layout": {
   "rest": [
@@ -68,48 +51,6 @@ export default {
    "row-child-h-number"
   ],
   "notes": [
-   {
-    "block": "ng",
-    "rule": "panel:\"frame\" 순서 예외(Alignment → Dimensions)",
-    "src": "js/props/_section-spec.js:29",
-    "keep": "유지"
-   },
-   {
-    "block": "ng",
-    "rule": "그리드 블럭 배경 틀이면 꽉참 스위치 끔(canFullBleed)",
-    "src": "js/props/prop-frame.js:558",
-    "keep": "막힘+까닭"
-   },
-   {
-    "block": "ng",
-    "rule": "열 띠 고름(_band)이면 피커 대신 열 비율/행 높이 한 칸",
-    "src": "js/props/prop-frame.js:432",
-    "keep": "띠 분기 유지"
-   },
-   {
-    "block": "ng",
-    "rule": "Component «Grid»(블럭 배경·칸 합치기·열 비율·행 높이·칸 선·머리띠) = special",
-    "src": "js/props/prop-frame.js:723",
-    "keep": "Design 범위 밖"
-   },
-   {
-    "block": "ngc",
-    "rule": "panel 'frame' — Alignment(layout) → Dimensions(size)",
-    "src": "js/props/prop-frame.js:754",
-    "keep": "예외표"
-   },
-   {
-    "block": "ngc",
-    "rule": "칸 Clip 끔 = gfCell 이면 clipContent false · 아니면 키 지움",
-    "src": "js/props/prop-frame.js:1368",
-    "keep": "두 갈래 저장 지킴"
-   },
-   {
-    "block": "ngc",
-    "rule": "숨은 _align6 단추(Padding 안 hidden)",
-    "src": "js/props/prop-frame.js:686",
-    "keep": "Position 줄이 누름 — 지우지 말 것"
-   },
    {
     "block": "82",
     "rule": "Grid host has no Free/Stack choice (kind empty)",
@@ -164,23 +105,7 @@ export default {
   }
  },
  "fill": {
-  "rest": [
-   "ss-bg-img-btn",
-   "ss-bg-img-input"
-  ],
   "notes": [
-   {
-    "block": "ng",
-    "rule": "_std28(compTabInScope) 켜면 Image·배경 투명도 = special «Background»(Component)",
-    "src": "js/props/prop-frame.js:725",
-    "keep": "깃발 분기 유지"
-   },
-   {
-    "block": "ngc",
-    "rule": "_std28 = 이미지 줄·옛 bg 투명도 줄 숨김",
-    "src": "js/props/prop-frame.js:697-704",
-    "keep": "범위 판정 compTabInScope && !sldCell"
-   },
    {
     "block": "83",
     "rule": "_std28 = compTabInScope && !sldCell 일 때만 표준 꼴",
@@ -197,22 +122,9 @@ export default {
  },
  "stroke": {
   "rest": [
-   "□ 면별 굵기(sides)",
    "ss-stroke-sides"
   ],
   "notes": [
-   {
-    "block": "ng",
-    "rule": "프레임 테두리 = CSS border(안쪽 고정)",
-    "src": "js/props/prop-frame.js:706",
-    "keep": "Position 흐림"
-   },
-   {
-    "block": "ng",
-    "rule": "칸 선(그리드 칸 사이 줄)은 special Grid",
-    "src": "js/props/prop-frame.js:723",
-    "keep": "Design Stroke 에 넣지 말 것"
-   },
    {
     "block": "83",
     "rule": "CSS border = 안쪽 · 스타일 옛 id ss-border-style",
@@ -230,12 +142,6 @@ export default {
  "appearance": {
   "notes": [
    {
-    "block": "ng",
-    "rule": "슬라이드 칸이면 radius max 80",
-    "src": "js/props/prop-frame.js:692",
-    "keep": "값 한계"
-   },
-   {
     "block": "x:showRowProperties",
     "rule": "자식 있을 때만 머리 눈(row-child)",
     "src": "props/prop-row.js:106",
@@ -245,12 +151,6 @@ export default {
  },
  "effects": {
   "notes": [
-   {
-    "block": "ngc",
-    "rule": "칸 Template 절은 그려지되 펼침 막힘(_CELL_TPL_WHY) — groups.json secs 밖",
-    "src": "js/props/prop-frame.js:752",
-    "keep": "흐림+까닭 유지"
-   },
    {
     "block": "83",
     "rule": "Effects 몸·머리 = effects-registry fxSectionParts 한 벌(＋ → 종류 메뉴 → 카드)",
@@ -262,24 +162,6 @@ export default {
  "gif": {
   "notes": [
    {
-    "block": "ng",
-    "rule": "GIF 단추 = 관리자 문지기(animGifVisible) · 아니면 보이되 막힘",
-    "src": "js/props/_helpers.js:948",
-    "keep": "표준 mol-sbtn 에도 막힘+까닭 유지"
-   },
-   {
-    "block": "ng",
-    "rule": "GIF 절 처음 접힘(fold:closed)",
-    "src": "js/props/_helpers.js:948",
-    "keep": "표준 end-slot-fold 기본 = 접힘"
-   },
-   {
-    "block": "ng",
-    "rule": "그리드 호스트(_gm)일 때만 GIF 단추",
-    "src": "js/props/prop-frame.js:724",
-    "keep": "—"
-   },
-   {
     "block": "82",
     "rule": "GIF only for the grid host (_gm)",
     "src": "props/prop-frame.js:724",
@@ -289,12 +171,6 @@ export default {
  },
  "template": {
   "notes": [
-   {
-    "block": "ng",
-    "rule": "프레임 = «컴포넌트로 저장»(ss-tpl-*) · 블록 템플릿 폼 아님",
-    "src": "js/props/prop-frame.js:729",
-    "keep": "id 줄기 유지"
-   },
    {
     "block": "82",
     "rule": "Grid cell: expand button disabled + _CELL_TPL_WHY (host is enabled)",
@@ -322,16 +198,6 @@ export default {
   ],
   "rest": [
    "ss-tpl-cat"
-  ]
- },
- "export": {
-  "notes": [
-   {
-    "block": "ng",
-    "rule": "새 그리드 호스트엔 Export 절 없음(옛 Export 몸 = GIF 단추뿐 → GIF 절)",
-    "src": "js/props/prop-frame.js:724",
-    "keep": "표준 Export = 통째 흐림 + 까닭(«이 블럭은 내보내기 없음» 새 글 필요)"
-   }
   ]
  },
  "typography": {
