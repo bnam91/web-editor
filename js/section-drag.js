@@ -362,6 +362,7 @@ function bindGroupDrag(groupEl) {
     e.stopPropagation();
     _suppressDragSave();
     dragState.dragSrc = groupEl;
+    e._gdDragUnit = groupEl;   // 99 — 이번 이벤트 표식(bindEmptyRow 가 봄)
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('text/plain', '');
     const ghost = document.createElement('div');
@@ -497,7 +498,14 @@ function bindEmptyRow(row) {
   row.setAttribute('draggable', 'true');
   row.addEventListener('dragstart', e => {
     /* #367 — draggable 은 «빈 row» 때 붙은 채 남는다 · 블럭을 품은 row 는 안쪽(칸 글 등)에서 시작한 끌기를 가로채지 않는다(그 끌기는 안 블럭 몫 · 지디 ⓑ) */
-    if (e.target !== row && row.querySelector('[id^="ss_"]')) { e.preventDefault(); return; }
+    if (e.target !== row && row.querySelector('[id^="ss_"]')) {
+      /* 99 빨(b-빨) — 안 블럭이 «이번 끌기»를 잡았으면(그 dragstart 가 이벤트에 단 e._gdDragUnit = row 안 단위) 막지 않고 비킨다. 옛 꼴은 여기서 preventDefault 로 그 끌기를 «취소»해
+         row 로 감싼 그리드 칸 글이 아예 안 끌렸다(dragover·drop 0). 안 블럭이 안 잡은 안쪽 끌기(맨 그림 등)는 옛처럼 막는다.
+         리뷰(네갭·샤샤) — 전역 dragState.dragSrc 를 보면 앞 끌기에서 남은 값에 속을 수 있어 «이 이벤트 표식»만 본다. */
+      const u = e._gdDragUnit;
+      if (!(u && u !== row && row.contains(u))) e.preventDefault();
+      return;
+    }
     e.stopPropagation();
     _suppressDragSave();
     dragState.dragSrc = row;
