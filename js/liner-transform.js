@@ -652,14 +652,16 @@ function enhanceLinerPropPanel(block) {
        같은 두 칸(id·범위·배선 그대로)을 표준 자리에: 글자크기 = Font 줄 굵기 옆(표준 크기 칸 자리) · 자간 = Line Height 옆 LS 열 · 곡선이 못 받는 칸 = 흐림 + 까닭 */
     const tyStd = propPanel.querySelector('.prop-section[data-sec="typography"][data-order$="std"]');
     const szStd = tyStd?.querySelector('[id$="-size-number"]'), lhRow = tyStd?.querySelector('.prop-lhls-row');
-    if (szStd && lhRow && _lnrStd.lsCol) {
+    const lnrBody = _dT && propPanel.querySelector('#liner-controls-section .prop-sec-body');   // 켬 = 옛 닻(txt 크기·줄간격 줄)이 다리에 걷혀도 Curve 절 끝에 만들어 둠 → 아래 doc(typography) 가 표준 칸으로 옮김
+    if (tyStd && ((szStd && lhRow) || lnrBody) && _lnrStd.lsCol) {
       { const f = propPanel.querySelector('#lnr-fontsize'); (f?.closest('[title="글자크기"]') || f?.closest('.prop-icon-input') || f)?.remove(); } propPanel.querySelector('#lnr-ls-col')?.remove();
       /* ★C8 시트 506(현빈 · 지디 GO · 8910 typography_v1.13 «13 lnr-fontsize = 표준 크기 칸 자리») — 12777 R14(Component Curve 맨 위) 거둠 → 표준 Typography Font 줄 크기 자리(표준 txt 크기 칸은 라이너면 꺼짐 = 그 바로 뒤)
          칸 = 라이너 슬롯 칸의 [끌기 손잡이 + 칸] 그대로(12595 · id lnr-fontsize·-scrub·배선·키 무변) · 상자 flex 2 1 0(미카사 107 «숫자 안 보임» 고침 꼴 · 268d2f89e→6cc7fd01a 앞 줄 그대로 · 새 px 0) */
       const tpl = document.createElement('template'); tpl.innerHTML = _lnrStd.slot({ id: 'lnr-fontsize', label: 'Size', value: curFont, min: LNR_FONT_MIN, max: LNR_FONT_MAX, unit: 'px' });
       const fsBox = tpl.content.querySelector('.prop-icon-input'); fsBox.style.cssText = 'flex:2 1 0;min-width:0'; fsBox.title = '글자크기'; fsBox.querySelector('input').setAttribute('aria-label', '글자크기');
       const lsHtml = _lnrStd.lsCol({ colAttrs: ' id="lnr-ls-col"', id: 'lnr-letterspacing', min: LINER_LS_MIN, max: LINER_LS_MAX, value: cfg.letterSpacing, scrubId: 'lnr-letterspacing-scrub' });
-      szStd.after(fsBox); lhRow.insertAdjacentHTML('beforeend', lsHtml);
+      if (szStd) szStd.after(fsBox); else lnrBody.append(fsBox);
+      (lhRow || lnrBody).insertAdjacentHTML('beforeend', lsHtml);
       const LWHY = '곡선 글은 글을 한 줄 곡선(textPath)으로 그려서 이 칸을 못 받아요 — 글자 꾸밈(굵게·기울임·밑줄·취소선·형광펜·점·글로우)·줄간격 · 굵기는 위 굵기 칸으로';
       tyStd.querySelectorAll('[id$="-bold-btn"], [id$="-italic-btn"], [id$="-underline-btn"], [id$="-strike-btn"], [id$="-highlight-btn"], [id$="-dot-btn"], [id$="-glow-btn"], [id$="-lh-number"], [id$="-code-fold-toggle"]').forEach((e) => { e.disabled = true; e.setAttribute('aria-disabled', 'true'); e.title = LWHY; });
     } else {
