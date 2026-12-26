@@ -702,6 +702,7 @@ function bindPlacementDrag(unitEl, block) {
     if (block.classList.contains('editing')) { e.preventDefault(); return; }
     _suppressDragSave();
     dragState.dragSrc = unitEl;
+    e._gdDragUnit = unitEl;   // 99 — 이번 끌기를 잡은 단위 표식(바깥 row bindEmptyRow 가 이 이벤트만 봄 · 전역 dragSrc 남음과 무관)
     /* 현빈 13038 85 — 칸 안 에셋의 «지금 그려진» 크기(놓을 때 칸 밖이면 너비를 이 px 로 굳힘 · dragend) */
     unitEl._fgRatio0 = block.classList.contains('asset-block') && block.offsetHeight ? block.offsetWidth / block.offsetHeight : 0;   // #254 — 📌 칸 맞춤이 쓸 끌기 전 비율
     unitEl._fgCellBox = block.classList.contains('asset-block') && block.closest('[data-grid-cell="true"]') ? { w: block.offsetWidth, seq: window.getHistoryTip?.()?.seq } : null;
@@ -3219,6 +3220,7 @@ function _bindFrameOwnDrag(ss) {
     const _bbg = ss.parentElement?.dataset?.gridBbg === '1' ? ss.parentElement : null;
     ss._dragUnit = _bbg && ![..._bbg.children].some((c) => c !== ss && !c.classList.contains('frame-resize-handle') && !c.classList.contains('sec-bg-clip') && (isBlockEl(c) || !isEmptyShell(c))) ? _bbg : ss;
     dragState.dragSrc = ss._dragUnit;
+    e._gdDragUnit = ss._dragUnit;   // 99 — 이번 이벤트 표식(위 블럭 dragstart 와 같은 꼴)
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('text/plain', '');
     const ghost = document.createElement('div');
