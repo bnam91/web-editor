@@ -34,7 +34,7 @@ const gridSec = {
   position: { ...POS_ALIGN, 'position:0-0': '{p}-x-number', 'position:0-1': '{p}-y-number' },
   layout: { 'grid-picker:0-0': '{p}-grid-picker', 'dimensions-w:0-0': '{p}-width-number', 'dimensions-w:end': '{p}-ratio', 'indiv-pad': '{p}-cellpady-number', 'exclude-padding:0-0': '{p}-use-padx', 'gap:0-0': '{p}-col-gap-number', 'gap:0-1': '{p}-row-gap-number', ...CELLALL },
   fill: { 'color:0-0': '{p}-cellall-bg-hex', 'color-text:0-0': '{p}-typo-color-hex', 'cvar:0-0': '{p}-typo-color-chips', 'color-bg:0-0': ['{p}-bbg-hex', '{p}-bbg-fill-add'], 'color-bg:end': '{p}-bbg-fill-eye' },
-  stroke: { ...STROKE_PRESET, 'stroke-sides': '{p}-stroke-body' },
+  stroke: { ...STROKE_PRESET, 'stroke-sides': '{p}-border-w-number' },   /* 칸 열쇠 = topOf(접기 몸 {p}-stroke-body 노드째면 높이 0 · blk24 회귀 ② · 8004 전 꼴) */
   appearance: { corners: ['{p}-opacity', '{p}-cellall-radius'] },
   effects: { 'effects:0-0': ['grdbb-fx-list', 'grdc-fx-list'] },
   gif: { 'create-gif:0-0': 'open-anim-btn' },
@@ -127,7 +127,7 @@ export default off({
         ...gridComp,
         position: POS_ALIGN,
         template: TPL,
-        stroke: { ...STROKE_PRESET, 'stroke-sides': '{p}-stroke-body' },
+        stroke: { ...STROKE_PRESET, 'stroke-sides': '{p}-border-w-number' },   /* 칸 열쇠 = topOf(접기 몸 {p}-stroke-body 노드째면 높이 0 · blk24 회귀 ② · 8004 전 꼴) */
         gif: { 'create-gif:0-0': 'open-anim-btn' },
         layout: { 'exclude-padding:0-0': '{p}-use-padx', 'gap:0-0': '{p}-col-gap-number', 'gap:0-1': '{p}-row-gap-number', ...CELLALL },
       },
