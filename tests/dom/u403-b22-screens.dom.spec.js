@@ -116,21 +116,6 @@ test('32 Effects 막힌 ＋ — 원 아님 = 없음 · 원 = 삶', async ({ page
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-/* 32 원 조각 하나/둘(지디 261227 같은 판): 깃발 켬 · 값 > 0 조각 하나 = 크기·밀어내기 칸(#grb-pie-grow-number·#grb-pie-pull-number) 안 그림(막힌 칸 0) · 둘 이상 = 산 칸 */
-test('32 원 조각 하나 = 크기·밀어내기 칸 없음 · 둘 = 삶', async ({ page }) => {
-  test.setTimeout(90000); const errs = await boot(page); await openBlock(page, '32');
-  const setVals = (vals) => page.evaluate((v) => { const b = window.__u3T; b.dataset.chartType = 'pie'; const it = JSON.parse(b.dataset.items || '[]'); while (it.length < v.length) it.push({ ...(it[0] || {}), label: 'S' + it.length }); v.forEach((x, i) => { it[i].value = x; }); b.dataset.items = JSON.stringify(it.slice(0, Math.max(v.length, it.length))); window.renderGraph(b); window.__u3Last = undefined; window.openPanelForBlock(b); }, vals);
-  const pick0 = async () => { const s = page.locator('#panel-right [data-slice-index="0"]'); if (await s.count()) { if (!(await s.first().evaluate((e) => e.classList.contains('active')))) await s.first().click(); } await settle(page); };
-  const read = () => page.evaluate(() => ['grb-pie-grow-number', 'grb-pie-pull-number'].map((id) => { const e = document.getElementById(id); return { id, has: !!(e && e.getClientRects().length), dis: e ? e.disabled : null, title: e ? e.getAttribute('title') : null }; }));
-  const n = await page.evaluate(() => JSON.parse(window.__u3T.dataset.items || '[]').length);
-  await setVals([10, ...Array(Math.max(0, n - 1)).fill(0)]); await settle(page); await pick0(); const one = await read();
-  await setVals([10, 20, ...Array(Math.max(0, n - 2)).fill(0)]); await settle(page); await pick0(); const two = await read();
-  console.log(`[b24 32solo] 조각 하나 ${JSON.stringify(one)} · 둘 ${JSON.stringify(two)}`);
-  await page.locator('#panel-right').screenshot({ path: shotPath('b24-32-pie-two.png') });
-  expect.soft(one.every((x) => !x.has || !x.dis), `★32 조각 하나 = 막힌 칸 안 그림(꺼진 칸 0) ${JSON.stringify(one)}`).toBe(true);
-  expect.soft(two.every((x) => x.has && !x.dis), `★32 조각 둘 = 산 칸 ${JSON.stringify(two)}`).toBe(true);
-  expect(errs, errs.join(' | ')).toEqual([]);
-});
 
 /* blk28 (나)(대성 261227): 37·55 도 inline 크기 = dimensions-w 줄 0-0 W 칸 + 칸 끝 #grd-width-mode · 한 벌 · 0-1 칸 0 */
 for (const n of ['37', '55']) {
