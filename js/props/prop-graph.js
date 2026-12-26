@@ -571,7 +571,7 @@ ${_bar.fill || ''}
       sec('appearance', appearanceSectionHTML({ prefix: 'grb', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: _f6 }), { ..._fd, headTools: appearanceHeadToolsHTML({ prefix: 'grb' }) }),   // A4 Opacity 만(모서리 없음)
       sec('stroke', chartType === 'line' ? strokeSectionHTML({ prefix: 'grb-stroke', noColor: true, noAlign: true, width: strokeWidth, minWidth: 1, maxWidth: 12, widthId: 'grb-stroke-number' })
         : (_rd ? (window.graphRadialStrokeHTML?.(block) || '') : ''), _fd),   // ★0.9.14 168 방사형 연결선 = 표준 Stroke(몸·배선 = js/graph-radial.js · 새 키 radialLine* 비면 CSS 겉)
-      sec('effects', _isPie ? effectRowHTML({ id: 'grb-fx-shadow', label: 'Drop shadow', body: pieShadowSectionHTML(block.dataset) }) : '', { ..._fd, headTools: _isPie ? '' : fxAddOffHTML('grb', 'No effects for this chart type — shadow is for pie charts only') }),   // 224 — 빈 절도 머리(비활성 «효과 추가…»)로 선다
+      sec('effects', _isPie ? effectRowHTML({ id: 'grb-fx-shadow', label: 'Drop shadow', body: pieShadowSectionHTML(block.dataset) }) : '', { ..._fd, headTools: _isPie || window.dstdApply?.FAMILY?.chart ? '' : fxAddOffHTML('grb', 'No effects for this chart type — shadow is for pie charts only') }),   /* U403 지디 261227 — 깃발 chart 켬 = 원 아닌 32 막힌 ＋ 안 그림(잠깐 막힘도 꺼진 칸 0 · 21·68 drop 꼴) · 원이면 다시 그림 때 효과 줄 · 끔 = 옛 바이트 */   // 224 — 빈 절도 머리(비활성 «효과 추가…»)로 선다
       /* rpqa g4 #39(탑 판정 0.9.14) — 실루엣 고르기·파일·최대값 = 막대 고유 설정 → Type 띠에서 빼 special «Shape»(원형 «Pie»·꺾은선 «Line» 과 같은 자리 · Type 띠 높이 변형마다 같음) · id·배선 그대로 */
       sec('special', _shape.kind || '', { title: 'Shape' }),
       sec('special', chartType === 'line' ? `
