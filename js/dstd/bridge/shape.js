@@ -105,7 +105,8 @@ export default {
         position: XY, layout: { 'indiv-pad': 'rdl-padx-number', 'exclude-padding:0-0': 'rdl-fullbleed-toggle', 'clip-content:0-0': 'rdl-clip-toggle',
           'rdl-cell-number:0-0': 'rdl-cell-number', 'rdl-radius-number:0-0': 'rdl-radius-number', 'rdl-start-number:0-0': 'rdl-start-number' },   /* U403 blk — 칸 크기·반지름·시작 각도 = Layout only 46 줄(prop-radial.js:227·229·230 · 점 마커 판 칸 크기 = 빈 칸) */
         typography: { 'weight-size:0-0': 'rdl-typo-font-weight', 'weight-size:0-1': 'rdl-typo-size-number' },
-        fill: { 'color:0-0': 'rdl-bg-hex', 'color-text:0-0': 'rdl-labelcolor-hex', 'part-color': ['rdl-cellfill-hex', 'rdl-dotcolor-hex', 'rdl-center-bg-hex', 'rdl-center-color-hex'] },   /* U403 blk — 부위 색 줄 = 칸 채움|점 색·가운데 배경·가운데 글자(_colorRow 줄째 · 라벨째 · prop-radial.js:254-257) */   /* U403 A5 — 칠 색 칸(colorFieldHTML idPrefix rdl-bg) · ⑤ 글자색 = 라벨 색(wireColor rdl-labelcolor → labelColor · 라벨 없음 판은 앱이 안 그림 = 빈 칸) */
+        fill: { 'color:0-0': 'rdl-bg-hex', 'color-text:0-0': 'rdl-labelcolor-hex', 'rdl-cellfill-color:0-0': 'rdl-cellfill-hex', 'rdl-dot-color:0-0': 'rdl-dotcolor-hex', 'rdl-center-bg:0-0': 'rdl-center-bg-hex', 'rdl-center-text:0-0': 'rdl-center-color-hex' },   /* ⓔ5 부위마다 한 줄 */
+            /* U403 blk — 부위 색 줄 = 칸 채움|점 색·가운데 배경·가운데 글자(_colorRow 줄째 · 라벨째 · prop-radial.js:254-257) */   /* U403 A5 — 칠 색 칸(colorFieldHTML idPrefix rdl-bg) · ⑤ 글자색 = 라벨 색(wireColor rdl-labelcolor → labelColor · 라벨 없음 판은 앱이 안 그림 = 빈 칸) */
         stroke: { 'rdl-line-select:0-0': 'rdl-line-select', 'stroke-sides': 'rdl-stroke-body' }, appearance: APP, template: TPL },   /* U403 blk — 연결선 = Stroke only 46 줄(prop-radial.js:265) */
       exc: { position: NO_ROT_SKIP('46'), effects: SKIP,
         content: { body: '#rdl-item-section', keepOld: ['rdl-item-samples'] },   /* 몸 = 앱 감싸개 #rdl-item-section(apply 13cc9fa8f) — topOf 가 감싸개에서 멈춰 항목 견본 keepOld = 라벨 줄 + 견본 줄만 */
@@ -114,6 +115,6 @@ export default {
         layout: { skip: ['dimensions'], notes: [OMIT('46', 'Layout 크기 줄(dimensions)', 'W·H 칸 없음 — 크기 = 반지름(rdl-radius · Layout rest)')] },
         typography: { keepOld: ['weight-size'], notes: ['판정 대기 · 지디 261223 ⓑ · 부위 라벨(지디 판정 A4 261128 · rpqa g4#8) 유지 — 크기 줄(weight-size)만 옛 몸 그대로', '46 Typography 머리 끝 더미(lorem)·번호(style-code) 뺌 — 글 더미·번호 할 일 없음 (U403-D3-TYPOHEAD 261227) · 단추 0(흐린 단추도 안 둠) · 문서 머리에서 뺌 = 대성 only',
           OMIT('46', 'Typography 폰트·글 꼴·줄 높이/자간·글 정렬 줄', '앱이 안 그림(buildTypographySectionHtml showFont·showStyleGroup·showLineHeight·showLetterSpacing false)')], skip: ['font', 'text-style', 'line-height', 'text-alignment'] },
-        fill: { skip: ['color-bg', 'color-text:end', 'cvar'], notes: ['46 Fill 바탕색(color-bg) 줄·글자색 눈(color-text:end) 뺌 — 라벨 글 바탕색·라벨 색 켬/끔 배선 없음(라벨 끔 = Label 절 rdl-label) (지디 261227 흐림 금지) · 문서에서 뺌 = 대성 only', NO_CVAR('46')] } } },
+        fill: { skip: ['color-bg', 'color-text:end', 'cvar'], stateWhy: { 'rdl-cellfill-color:0-0': '칸 꼴일 때 있어요(점 꼴이면 점 색)', 'rdl-dot-color:0-0': '점 꼴일 때 있어요' }, notes: ['46 Fill 바탕색(color-bg) 줄·글자색 눈(color-text:end) 뺌 — 라벨 글 바탕색·라벨 색 켬/끔 배선 없음(라벨 끔 = Label 절 rdl-label) (지디 261227 흐림 금지) · 문서에서 뺌 = 대성 only', NO_CVAR('46')] } } },
   ],
 };
