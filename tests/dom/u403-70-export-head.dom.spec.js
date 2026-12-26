@@ -10,8 +10,8 @@ test('H 70 export 머리 = 표준 끝 자리', async ({ page }) => {
   test.setTimeout(90000); const errs = await boot(page); await openBlock(page, '70');
   await page.evaluate(() => document.querySelector('#panel-right [data-rp-tab="design"]')?.click()); await settle(page);
   const look = () => page.evaluate(() => { const P = document.getElementById('panel-right'); const all = P.querySelectorAll('#sec-export-toggle'); const b = all[0]; const s = b?.closest('.prop-section');
-    const body = s ? [...s.children].filter((c) => !c.contains(b)) : []; const r = b?.getBoundingClientRect();
-    return { n: all.length, part: b?.dataset.part || '', vis: !!r && r.width > 0, exp: b?.getAttribute('aria-expanded'), bodyVis: body.filter((c) => c.getBoundingClientRect().height > 0).length }; });
+    const r = b?.getBoundingClientRect();
+    return { n: all.length, part: b?.dataset.part || '', vis: !!r && r.width > 0, exp: b?.getAttribute('aria-expanded'), bodyVis: Math.round(s?.getBoundingClientRect().height || 0) };   /* 절 통 높이(자식 수는 머리·몸이 한 덩이라 못 잼 · blk39 H2 헛빨) */ });
   const a = await look(); console.log(`[h70 앞] ${JSON.stringify(a)}`);
   expect.soft(a.n === 1 && a.vis && a.part === 'end-slot', `★H1 표준 끝 자리 ${JSON.stringify(a)}`).toBe(true);
   if (a.n) { await page.locator('#panel-right #sec-export-toggle').first().click(); await settle(page); }
