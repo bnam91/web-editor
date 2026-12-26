@@ -1,6 +1,20 @@
 /* 묶음 공통 덮개 = 비움(블럭마다 다름 → bridge/frame.js byBlock[].exc) · 남긴 것 = 조사 notes 기록만(apply 는 안 읽음) · 첫 생성 = tools/dstd-gen.mjs */
 export default {
  "position": {
+  "omit": [
+   {
+    "block": "28,39,48,ngc,42(칸),38,42",
+    "cell": "alignment:end",
+    "why": "정렬 끝 칸 할 일 없음 — 나/자식 토글·글 정렬 사슬은 앱 정렬 줄(alignment:0-0) 안에 같이 옴",
+    "rule": "지디 261227 흐린 칸 금지 — 문서에서 뺌(대성 only)"
+   },
+   {
+    "block": "38,42",
+    "cell": "alignment:0-0 (떠 있지도 흐름 6도 아닐 때만)",
+    "why": "정렬 줄이 안 그려지는 판 — 그 판엔 할 일 없음(그려지는 판은 다리 산 칸)",
+    "rule": "지디 261227 흐린 칸 금지 — 문서에서 뺌(대성 only)"
+   }
+  ],
   "notes": [
    {
     "block": "42",
@@ -89,6 +103,32 @@ export default {
   ]
  },
  "layout": {
+  "omit": [
+   {
+    "block": "70,71,74",
+    "cell": "gap:0-0 · gap:0-1",
+    "why": "섹션은 칸 간격 없음",
+    "rule": "지디 261227 흐린 칸 금지 — 문서에서 뺌(대성 only)"
+   },
+   {
+    "block": "42",
+    "cell": "dimensions:0-0",
+    "why": "슬라이드 너비 = 섹션 폭 — 카드 폭(Card width)은 rest",
+    "rule": "지디 261227 흐린 칸 금지 — 문서에서 뺌(대성 only)"
+   },
+   {
+    "block": "47",
+    "cell": "indiv-pad:0-0 · clip-content:0-0 · gap:0-0 · gap:0-1",
+    "why": "배너02 패널에 패딩·자르기·간격 칸 없음",
+    "rule": "지디 261227 흐린 칸 금지 — 문서에서 뺌(대성 only)"
+   },
+   {
+    "block": "47",
+    "cell": "exclude-padding:0-0 (_bn2CanFullBleed 거짓일 때만)",
+    "why": "패딩 제외를 못 쓰는 판 — 칸 마크업 0 · 쓸 수 있는 판은 다리 산 칸",
+    "rule": "지디 261227 흐린 칸 금지 — 문서에서 뺌(대성 only)"
+   }
+  ],
   "rest": [
    "sld-cardw-number",
    "sld-mode",
@@ -319,6 +359,20 @@ export default {
   ]
  },
  "template": {
+  "omit": [
+   {
+    "block": "28,39,48,ng",
+    "cell": "tags-comma:0-0",
+    "why": "프레임 «컴포넌트로 저장» 폼에 태그 칸 없음(분류 ss-tpl-cat = 폴더 칸)",
+    "rule": "지디 261227 흐린 칸 금지 — 문서에서 뺌(대성 only)"
+   },
+   {
+    "block": "ngc",
+    "cell": "template-name:0-0 · folder:0-0 · folder-new:0-0 · tags-comma:0-0 · save:0-0",
+    "why": "칸 하나는 템플릿이 안 됨(prop-frame.js _CELL_TPL_WHY) — 다리 skip · 옛 몸 그대로",
+    "rule": "지디 261227 흐린 칸 금지 — 문서에서 뺌(대성 only)"
+   }
+  ],
   "notes": [
    {
     "block": "28,39,48,38,42,47,68",
@@ -401,6 +455,26 @@ export default {
   "rest": []
  },
  "fill": {
+  "omit": [
+   {
+    "block": "28,39,48,ng,ngc,38,47,68,70,71,74",
+    "cell": "color-text:0-0 · color-text:end · color-bg:0-0 · color-bg:end",
+    "why": "판정 2 — 이 묶음 칠 = Color 줄 하나 · 글자색·바탕색 줄 할 일 없음",
+    "rule": "지디 261227 흐린 칸 금지 — 문서에서 뺌(대성 only)"
+   },
+   {
+    "block": "ng,ngc",
+    "cell": "cvar:0-0",
+    "why": "색 변수 칩(ss-fill-color-chips)은 28·39·48 판(_std28)만 그림 — 그리드·칸엔 할 일 없음",
+    "rule": "지디 261227 흐린 칸 금지 — 문서에서 뺌(대성 only)"
+   },
+   {
+    "block": "28,39,48,ng,ngc,68",
+    "cell": "color:0-0 (칠 없을 때만)",
+    "why": "칠이 없으면 색 칸 마크업 0 — Fill 머리 ＋ 가 칠을 더함 · 칠 있으면 다리 산 칸",
+    "rule": "지디 261227 흐린 칸 금지 — 문서에서 뺌(대성 only)"
+   }
+  ],
   "rest": [
    "sec-bg-img-btn",
    "sec-bg-img-input",
