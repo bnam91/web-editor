@@ -24,7 +24,38 @@ const TPL_SEC = { 'template-name': 'blk-tpl-name', folder: 'blk-tpl-folder', 'fo
 /* 판정 9 (가) — 배너 줄마다 Typography 한 벌(bn2-line-<n>-typo · 최대 20줄) = 한 칸에 차례로 */
 const BN2 = (f) => Array.from({ length: 20 }, (_, i) => `bn2-line-${i}-typo-${f}`);
 const ROT_NOTE = '판정 10 (가) 반영 중 · 시험 전';
+/* 배너 글 줄(항목 목록 · 줄마다 data-line-row 덩이 · 바깥 감싸개 0) = 줄 덩이를 차례로 통째(최대 20줄 · 열린 줄만 그려짐) */
+const BN2_ROWS = Array.from({ length: 20 }, (_, i) => `[data-line-row="${i}"]`);
 
+/* Component 절 문서(section-component-NN@main) 다리 — 앱 절(data-sec-state)마다 · 없는 칸(그 판에 안 그려짐) = 흐림 + 까닭(판정 10 (가)) · 한 앱 줄의 짝 칸(지움·숫자 짝 등) = 값 배열로 같은 칸에 */
+const BG_COMP = { 'special:Background': { 'ss-bgopa-num:0-0': 'ss-bgopa-num', 'ss-bg-size:0-0': 'ss-bg-size', 'ss-bg-pos-btn:0-0': 'ss-bg-pos-btn' } };
+const MODE_COMP = { 'ss-layout-mode:0-0': 'ss-layout-mode' };
+const FRAME_COMP = { kind: MODE_COMP, ...BG_COMP };
+const BANNER_COMP = { kind: { ...MODE_COMP, 'ss-banner-preset:0-0': 'ss-banner-preset', 'ss-banner-swap-btn:0-0': 'ss-banner-swap-btn' }, 'special:Banner': { 'ss-banner-inner-x-slider:0-0': ['ss-banner-inner-x-slider', 'ss-banner-inner-x-num'] }, ...BG_COMP };
+const BANNER_INNER_WHY = '배너 고르기·좌우 바꾸기는 바깥 배너 틀에서 해요';
+const BANNER_OUTER_WHY = '안쪽 X 는 배너 안쪽 틀을 고르면 바꿔요';
+const BANNER_COMPX = (inner) => ({ kind: { dimIfMissing: dims(['ss-banner-preset:0-0', 'ss-banner-swap-btn:0-0'], inner ? BANNER_INNER_WHY : NA) }, 'special:Banner': { dimIfMissing: dims(['ss-banner-inner-x-slider:0-0'], BANNER_OUTER_WHY) } });
+/* 버즈 절 몸 = #bzf-section 한 덩이(배치·배경·프로필 바꾸면 outerHTML 로 다시 그림 = 칸째 쪼개면 다시 그린 몸이 std 밖에 생김 · R4) → 덩이째 한 줄(라벨 없는 줄 bzf-overlap 자리) · 나머지 문서 줄 = 덩이 안이라 skip */
+const BUZZ_RIDS = ['bzf-n-minus', 'bzf-layout', 'bzf-spread-number', 'bzf-bg', 'bzf-scale-number', 'bzf-width-number', 'bzf-reroll', 'bzf-seed', 'bzf-offset-number', 'bzf-gap-number', 'bzf-angle-number', 'bzf-range-number', 'bzf-dir', 'bzf-depth', 'bzf-pf-on', 'bzf-pf-img', 'bzf-pf-emoji', 'bzf-pf-side', 'bzf-pfsize-slider', 'bzf-pfgap-slider', 'bzf-pf-overlay'];
+const BUZZ_COMP = { kind: { 'bzf-style:0-0': 'bzf-style', ...MODE_COMP }, 'special:Buzz': { 'bzf-overlap': 'bzf-section' }, ...BG_COMP };
+const BUZZ_COMPX = { 'special:Buzz': { skip: BUZZ_RIDS } };
+const GRID_WHY = '이 그리드 판엔 이 칸이 없어요';
+const NG_COMP = {
+  'special:Grid': {
+    'ss-grid-bbg-toggle:0-0': 'ss-grid-bbg-toggle', 'ss-grid-bbg-off:0-0': 'ss-grid-bbg-off', 'ss-grid-merge-range:0-0': 'ss-grid-merge-range',
+    'ss-grid-ratio:0-0': ['ss-grid-ratio', 'ss-grid-ratio-reset'], 'ss-grid-rowh-0:0-0': 'ss-grid-rowh-0', 'ss-grid-band-rowh:0-0': 'ss-grid-band-rowh', 'ss-grid-band-colw:0-0': 'ss-grid-band-colw', 'ss-grid-rowh-1:0-0': 'ss-grid-rowh-1',
+    ...Object.fromEntries(['box-w', 'box-color', 'box-style', 'col-inset', 'outer-s0', 'col-w', 'row-w', 'outer-w', 'outer-style', 'col-span', 'row-span', 'row-inset', 'outer-s1', 'outer-s2', 'outer-s3', 'col-color', 'row-color', 'outer-color'].map((k) => [`ss-gl-${k}:0-0`, `ss-gl-${k}`])),
+  },
+  ...BG_COMP,
+};
+const NG_COMPX = { 'special:Grid': { dimIfMissing: dims(['ss-grid-bbg-off:0-0', 'ss-grid-merge-range:0-0', 'ss-grid-band-rowh:0-0', 'ss-grid-band-colw:0-0', 'ss-grid-rowh-1:0-0'], GRID_WHY) } };
+const NGC_COMP = { kind: { 'ss-gcell-at:0-0': ['ss-gcell-at', 'ss-gcell-span'], 'ss-gcell-merge-right:0-0': ['ss-gcell-merge-right', 'ss-gcell-merge-down', 'ss-gcell-unmerge'] }, ...BG_COMP };
+/* 42 슬라이드 = 슬라이드 패널(칸 줄·사진 줄) + 고른 칸 프레임 패널(칸 줄 + 칸 부품) 한 문서 · 칸 줄·사진 줄 = 항목 덩이째(줄마다 data-idx · 바깥 감싸개 0) · 그림자 두 줄 = hold:'design'(applyComp 건너뜀 · Effects 그대로) */
+const SLD_CELLS = Array.from({ length: 12 }, (_, i) => `.sld-cell-row[data-idx="${i}"]`);
+const SLD_PHOTOS = Array.from({ length: 12 }, (_, i) => `.sld-photo-row[data-idx="${i}"]`);
+const SLD_COMP = { content: { 'sld-cw': SLD_CELLS, 'sld-add-cell:0-0': ['sld-add-cell', 'sld-add'], 'sld-cell-w-number:0-0': 'sld-cell-w-number', 'sld-cell-h-number:0-0': 'sld-cell-h-number', 'sld-cell-bg-on:0-0': 'sld-cell-bg-on', 'sld-cell-back:0-0': 'sld-cell-back', 'sld-thumb': SLD_PHOTOS } };
+const SLD_CELL_WHY = '칸을 고르면 그 칸 값을 바꿔요';
+const SLD_COMPX = { content: { skip: ['sld-ch'], dimIfMissing: { ...dims(['sld-cell-w-number:0-0', 'sld-cell-h-number:0-0', 'sld-cell-bg-on:0-0', 'sld-cell-back:0-0'], SLD_CELL_WHY), 'sld-cw': '프레임 슬라이드에만 칸 줄이 있어요', 'sld-thumb': '사진 슬라이드에만 사진 줄이 있어요' } } };
 /* 프레임 패널 한 벌(prop-frame.js renderPanel) — 28 · 39 · 48 */
 const FRAME_SEC = {
   position: { 'position:0-0': 'ss-pos-x', 'position:0-1': 'ss-pos-y', ...rot('ss-rotate-deg', 'ss-rotate-90', 'ss-flip-h', 'ss-flip-v') },
@@ -41,6 +72,7 @@ const FRAME_EXC = (has, gap = true, gapDims = FRAME_GAP_DIMS) => ({
   stroke: { drop: ['{p}-stroke-sides'], note: SIDES_NOTE },
   template: { note: '판정 5 (가) 반영 중 · 시험 전 — 표준 틀(TPL_SEC)' },
 });
+const FRAME_HAS = ['position', 'layout', 'fill', 'stroke', 'appearance', 'effects', 'template'];
 /* 새 그리드 프레임(28 · data-layout=grid) = 열·행 간격 다리 */
 const FRAME_GRID_SEC = { ...FRAME_SEC, layout: { ...FRAME_SEC.layout, 'gap:0-0': 'ss-grid-colgap', 'gap:0-1': 'ss-grid-rowgap' } };
 
@@ -54,6 +86,9 @@ const SECTION_EXC = {
   selection: { skip: ['*'], note: '판정 ① 대기 — 글 색 칸(sec-txt-*)은 Component 탭(special) 그대로 · 다리 0' },
 };
 
+/* Component 절 문서(section-component-38@main) — Profile 머리 줄 = 앱 content(지디 판 · ca1de57df) */
+const MODAL_COMP = { kind: { 'mdl-variant:0-0': 'mdl-variant' }, content: { 'mdl-icon-pick:0-0': ['mdl-icon-pick', 'mdl-icon-more'], 'mdl-isize-number:0-0': 'mdl-isize-number', 'mdl-pf-img-btn:0-0': ['mdl-pf-img-btn', 'mdl-pf-img-input'], 'mdl-pf-img-btn:end': 'mdl-pf-clear', 'mdl-pf-side-group:0-0': 'mdl-pf-side-group', 'mdl-pf-size-number:0-0': 'mdl-pf-size-number', 'mdl-pf-overlay:0-0': 'mdl-pf-overlay' } };
+const MODAL_COMPX = { content: { dimIfMissing: { ...dims(['mdl-icon-pick:0-0', 'mdl-isize-number:0-0'], '아이콘 모달에만 있어요'), ...dims(['mdl-pf-img-btn:0-0'], '기본·점선 모달에만 프로필이 있어요'), ...dims(['mdl-pf-side-group:0-0', 'mdl-pf-size-number:0-0', 'mdl-pf-overlay:0-0'], '프로필을 넣으면 바꿀 수 있어요') } } };
 /* 모달 패널(prop-modal.js) — 38 · grid-2 만 칸 간격(mdl-gap-number) */
 const MODAL_SEC = {
   position: { 'position:0-0': 'mdl-x-number', 'position:0-1': 'mdl-y-number', ...rot('mdl-rot-number', 'mdl-rot-90', 'mdl-flip-h', 'mdl-flip-v') },
@@ -85,8 +120,9 @@ export default {
       sec: SECTION_SEC, exc: SECTION_EXC,
     },
     {
-      sel: '.slide-block', p: 'sld', block: '42',
+      sel: '.slide-block', p: 'sld', block: '42', compDoc: 'section-component-42@main',
       sec: {
+        ...SLD_COMP,
         position: { 'position:0-0': 'sld-x-number', 'position:0-1': 'sld-y-number' },
         layout: { 'exclude-padding:0-0': 'sld-fullbleed', 'gap:0-0': 'sld-gap-number' },
         gif: { 'create-gif:0-0': 'open-anim-btn' },
@@ -97,19 +133,23 @@ export default {
         position: { dim: dims(ROT, '슬라이드는 돌릴 수 없어요'), note: ROT_NOTE },
         layout: { dim: { ...dims(['dimensions:end', 'clip-content:0-0']), 'indiv-pad:0-0': '슬라이드는 패딩 값이 없어요 — 사진 사이는 Gap · 카드 크기는 Size 로', 'gap:0-1': GAP_ONE }, note: GAP_NOTE },
         appearance: { dim: dims(['corners:0-0']) },
+        ...SLD_COMPX,
             },
     },
     {
-      sel: '.modal-block[data-variant="grid-2"]', p: 'mdl', block: '38',
-      sec: { ...MODAL_SEC, layout: { 'gap:0-0': 'mdl-gap-number' } }, exc: MODAL_EXC(true),
+      sel: '.modal-block[data-variant="grid-2"]', p: 'mdl', block: '38', compDoc: 'section-component-38@main',
+      sec: { ...MODAL_SEC, ...MODAL_COMP, layout: { 'gap:0-0': 'mdl-gap-number' } }, exc: { ...MODAL_EXC(true), ...MODAL_COMPX },
     },
     {
-      sel: '.modal-block', p: 'mdl', block: '38',
-      sec: MODAL_SEC, exc: MODAL_EXC(false),
+      sel: '.modal-block', p: 'mdl', block: '38', compDoc: 'section-component-38@main',
+      sec: { ...MODAL_SEC, ...MODAL_COMP }, exc: { ...MODAL_EXC(false), ...MODAL_COMPX },
     },
     {
-      sel: '.banner02-block', p: 'bn2', block: '47',
+      sel: '.banner02-block', p: 'bn2', block: '47', compDoc: 'section-component-47@main',
       sec: {
+        kind: { 'bn2-variant:0-0': 'bn2-variant' },
+        content: { 'bn2-line-chips:0-0': 'bn2-line-chips', 'bn2-line-head': BN2_ROWS, 'bn2-line-add:0-0': 'bn2-line-add', 'bn2-img-upload:0-0': 'bn2-img-upload', 'bn2-img-upload:end': 'bn2-img-clear', 'bn2-fit-group:0-0': 'bn2-fit-group' },
+        'special:Banner': { 'bn2-swap:0-0': 'bn2-swap' },
         position: { 'position:0-0': 'bn2-tx', 'position:0-1': 'bn2-ty' },
         typography: { 'font:0-0': BN2('font-picker'), 'weight-size:0-0': BN2('font-weight'), 'weight-size:0-1': BN2('size-number'), 'line-height:0-1': BN2('ls-number'), 'text-alignment:0-0': 'bn2-align-group' },
         fill: { 'color:0-0': 'bn2-bg-color' },
@@ -121,11 +161,15 @@ export default {
         position: { dim: { ...dims(['alignment:0-0', 'alignment:end'], '배너 자리는 섹션 흐름이 정해요 — 여기 X/Y 는 글 상자 자리'), ...dims(ROT, '배너는 돌릴 수 없어요') }, note: ROT_NOTE },
         typography: { dim: dims(['text-style:0-0', 'line-height:0-0'], '배너 글은 글꼴·굵기·크기·자간만 받아요'), note: '판정 9 (가) 반영 중 · 시험 전 — 이 패널은 밑줄 카드(ul-row) 안 그림 = 해당 없음 · 줄마다 Typography = 값 배열로 한 칸에 차례로(BN2) · 줄 이름표 «#n» = rest', comp: ['.prop-section[data-sec="typography"] :is(.prop-sec-body, .prop-std-rest) > .prop-field-label:has(+ .prop-field-label)'] },
         fill: { dim: dims(['cvar:0-0']) },
+        content: { skip: ['data-line-kind', 'data-line-gap', 'bn2-line'] },   /* 줄 안 칸(종류·여백위·글자색) = 줄 덩이(bn2-line-head)째 따라옴 */
             },
     },
     {
-      sel: '.zoom-block', p: 'zm', block: '68',
+      sel: '.zoom-block', p: 'zm', block: '68', compDoc: 'section-component-68@main',
       sec: {
+        kind: { 'zm-shape:0-0': 'zm-shape' },
+        content: { 'zm-img-btn:0-0': 'zm-img-btn', 'zm-img-btn:end': 'zm-img-clear', 'zm-img-drop:0-0': 'zm-img-drop' },
+        'special:Handles': { 'zm-ab-reset:0-0': 'zm-ab-reset' },
         position: rot('zm-rot-num', 'zm-rot-90', 'zm-flip-h', 'zm-flip-v'),
         typography: { 'weight-size:0-1': 'zm-typo-size-number', 'text-alignment:0-0': 'zm-txa-group' },
         fill: { 'color:0-0': 'zm-fill-color' },
@@ -140,28 +184,34 @@ export default {
         fill: { dim: dims(['cvar:0-0']) },
         appearance: { dim: dims(['corners:0-0']) },
         stroke: { skipReady: ['stroke-sides'], note: SIDES_NOTE },
+        content: { keepOld: ['zm-img-drop'] },   /* 예외 = 드롭존 옛 몸 그대로(8910 68#2 exception) */
         effects: { note: FX_NOTE },
             },
     },
     {
-      sel: '.frame-block[data-buzz="1"]', p: 'ss', block: '39',
-      sec: FRAME_SEC, exc: FRAME_EXC(['position', 'layout', 'fill', 'stroke', 'appearance', 'effects', 'template']),
+      sel: '.frame-block[data-buzz="1"]', p: 'ss', block: '39', compDoc: 'section-component-39@main',
+      sec: { ...FRAME_SEC, ...BUZZ_COMP }, exc: { ...FRAME_EXC(FRAME_HAS), ...BUZZ_COMPX },
     },
     {
-      sel: '.frame-block[data-banner-preset]', p: 'ss', block: '48',
-      sec: FRAME_SEC, exc: FRAME_EXC(['position', 'layout', 'fill', 'stroke', 'appearance', 'effects', 'template']),
+      sel: '.frame-block[data-banner-preset]', p: 'ss', block: '48', compDoc: 'section-component-48@main',
+      sec: { ...FRAME_SEC, ...BANNER_COMP }, exc: { ...FRAME_EXC(FRAME_HAS), ...BANNER_COMPX(false) },
     },
     {
-      sel: '.frame-block[data-layout="grid"]', p: 'ss', block: '28',
-      sec: FRAME_GRID_SEC, exc: FRAME_EXC(['position', 'layout', 'fill', 'stroke', 'appearance', 'effects', 'template']),
+      sel: '.frame-block[data-layout="grid"]', p: 'ss', block: 'ng', compDoc: 'section-component-ng@main',
+      sec: { ...FRAME_GRID_SEC, ...NG_COMP }, exc: { ...FRAME_EXC(FRAME_HAS), ...NG_COMPX },
+    },
+    /* 칸·안쪽 틀(새 그리드 칸 ngc · 배너 안쪽 48 · 슬라이드 칸 42) — Design 다리는 아래 일반 프레임과 같음(FRAME_SEC · 꽉 참이면 스택 Gap 까닭) · Component 문서만 그 블럭 것 */
+    ...[['.frame-block[data-grid-cell="true"]', 'ngc', NGC_COMP, {}], ['.frame-block[data-banner-preset] > .frame-block', '48', BANNER_COMP, BANNER_COMPX(true)], ['.frame-block[data-sld-cell="1"]', '42', SLD_COMP, SLD_COMPX]].flatMap(([sel, nn, sec, exc]) => [
+      { sel: `${sel}[data-full-width="true"]`, p: 'ss', block: nn, compDoc: `section-component-${nn}@main`, sec: { ...FRAME_SEC, ...sec }, exc: { ...FRAME_EXC(FRAME_HAS, false, STACK_GAP_DIMS), ...exc } },
+      { sel, p: 'ss', block: nn, compDoc: `section-component-${nn}@main`, sec: { ...FRAME_SEC, ...sec }, exc: { ...FRAME_EXC(FRAME_HAS, false), ...exc } },
+    ]),
+    {
+      sel: '.frame-block[data-full-width="true"]', p: 'ss', block: '28', compDoc: 'section-component-28@main',
+      sec: { ...FRAME_SEC, ...FRAME_COMP }, exc: FRAME_EXC(FRAME_HAS, false, STACK_GAP_DIMS),
     },
     {
-      sel: '.frame-block[data-full-width="true"]', p: 'ss', block: '28',
-      sec: FRAME_SEC, exc: FRAME_EXC(['position', 'layout', 'fill', 'stroke', 'appearance', 'effects', 'template'], false, STACK_GAP_DIMS),
-    },
-    {
-      sel: '.frame-block', p: 'ss', block: '28',
-      sec: FRAME_SEC, exc: FRAME_EXC(['position', 'layout', 'fill', 'stroke', 'appearance', 'effects', 'template'], false),
+      sel: '.frame-block', p: 'ss', block: '28', compDoc: 'section-component-28@main',
+      sec: { ...FRAME_SEC, ...FRAME_COMP }, exc: FRAME_EXC(FRAME_HAS, false),
     },
   ],
 };
