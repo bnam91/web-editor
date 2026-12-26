@@ -118,7 +118,7 @@ function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = 
       const Ws = lives(rk), look = row.querySelector('.look') || row;
       /* 모듈 줄(data-mod · 선 모듈 등) = 앱 모듈 덩이 그 노드째(place) — topOf 는 절 몸 바로 아래까지 올라가 29·55·37 바깥 선 덩이째 끌고 옴(지디 261227 ⓔ7·8 · 모듈 줄 공용 한 곳) */
       /* 열쇠가 모듈 덩이 자체(.ui-stroke 등 · 칸 아님)일 때만 노드째 — 칸 하나(padx-number 등)를 가리키면 옛 topOf 로 모듈 통째(blk24 재대조 레이아웃 rest 21 회귀 · 지디 261227) */
-      look.replaceChildren(...Ws.map((w) => (row.dataset.mod && !w.n.matches(CTRL) ? place(w) : topOf(w.n))));
+      look.replaceChildren(...Ws.map((w) => (row.dataset.mod && !w.n.matches(CTRL) && !(w.n.id && panel.querySelector(`[aria-controls="${CSS.escape(w.n.id)}"]`)) ? place(w) : topOf(w.n))));   /* 접기 몸(aria-controls 대상 · grd-stroke-body 등)은 접기 단추와 같이 = topOf(29·37·55 stroke-sides 상자 0 회귀) */
       row.dataset.stdWhole = '';
       const why = X.dim[rk] || (!Ws.length && X.dimIfMissing[rk]);
       if (why) dim(row, why);
@@ -196,7 +196,7 @@ function applyDoc(K, secs, fam, st, block, panel) {
 
 /* Component 절(content·kind·special:*) · compBody = 앱에 없는 special:<제목> 절 짓기(applyComp 덧 머리 · 상태 D) · 묶음 깃발 끔 = 여기 안 옴 = 옛 바이트 */
 const COMP_SEC = '.prop-section:is([data-sec-state="content"], [data-sec-state="kind"], [data-sec-state^="special:"]):not([data-sec-tab="design"])';
-function compBody(panel, title) {
+function compBody(panel, title, first = false) {
   let s = [...panel.querySelectorAll(':scope > .prop-section[data-sec="special"]')].find((e) => e.dataset.secState === `special:${title}` && e.dataset.secTab !== 'design');
   if (!s) {
     const t = document.createElement('template');
@@ -204,7 +204,8 @@ function compBody(panel, title) {
     s = t.content.querySelector('.prop-section');
     s.dataset.stdCompSec = '';
     const last = [...panel.querySelectorAll(`:scope > ${COMP_SEC}`)].pop(), hold = panel.querySelector(':scope > .prop-std-drop');
-    if (last) last.after(s); else if (hold) hold.before(s); else panel.appendChild(s);
+    const head = first && panel.querySelector(`:scope > ${COMP_SEC}`);   /* kind 머리 = 문서 맨 앞(31 cvb-ratio · 69) → 첫 Component 절 앞 */
+    if (head) head.before(s); else if (last) last.after(s); else if (hold) hold.before(s); else panel.appendChild(s);
   }
   return s.querySelector(':scope > .prop-sec-body');
 }
@@ -231,7 +232,7 @@ function applyComp(panel, block, fam, st) {
     /* 그 절 칸이 패널에 하나도 없으면(30 그림 줄 0 등) 절도 안 지음 = 옛 moveComp 와 같음 */
     /* kind 머리인데 앱에 kind 띠 없음(69 벡터 · prop-vector.js:127 비율 사슬) = 같은 길로 절 지음 · 제목 = 문서 머리 라벨(지디 261227 · 잃는 기능 0) */
     const add = state?.startsWith('special:') ? state.slice(8) : state === 'kind' ? (LBL[String(title || '').replace(/^@/, '')]?.en || 'Type') : null;
-    if (!main && add && rows.length && Object.values(ent.sec?.[state] || {}).flat().some(has)) main = compBody(panel, add).parentElement;
+    if (!main && add && rows.length && Object.values(ent.sec?.[state] || {}).flat().some(has)) main = compBody(panel, add, state === 'kind').parentElement;
     const bsel = ent.exc?.[state]?.body, sb = main?.querySelector(':scope > .prop-sec-body');
     /* 덮개 body = 앱이 절 몸 안을 한 겹 더 싼 덩이(배선이 그 덩이 셀렉터로 칸을 찾음 · graph-radial.js:235) → 표준 줄을 그 안에 지음 */
     const body = bsel ? sb?.querySelector(bsel) : sb, map = { ...(ent.sec?.[state] || {}) };
