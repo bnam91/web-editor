@@ -2,7 +2,7 @@
  * 자리 = 감사 spots-S3(kind·target·blocks_fix·detail) · 판정·블럭 넣기·기대값(돌 때 js/dstd/sections.js) = ./_u403-S3.js
  * «나» 자리 = 지금(6ffa1c85c) 빨강이어야 함 · 음성 = 같은 판정을 그 문서가 맞게 그려지는 블럭에 걸어 초록 */
 const { test } = require('@playwright/test');
-const { defineSpots } = require('./_u403-S3.js');
+const { defineSpots, defineModControl } = require('./_u403-S3.js');
 
 const SPOTS = [
   {"spot": "U002", "kind": "칸 빠짐", "target": "section-position@main/alignment:end", "root": "나", "fix": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13"], "detail": "다리 칸 못 찾음(stdEmpty · 흐림 아님)"},
@@ -44,4 +44,9 @@ const SPOTS = [
 /* 261227 문서 not/endNot 뒤 음성 다시 고름(R1 + 그 줄 not·endNot 아님 · 근거 sections.js@960b4ee92) — color 01→28(fill color.not ∋ 01) · indiv-pad:0-0 01→46(01 = U403-404 감사 자리) · effects:0-0 14→68(14 = U403-405 감사 자리) · clip-content:0-0 01→22(clip-content.not ∋ 01) */
 const NEG = {"section-position@main/alignment:end": ["14", "22"], "section-position@main/alignment:0-0": ["14", "01"], "section-fill@main/color-text:0-0": ["30", "32"], "section-fill@main/color-text:end": ["30", "32"], "section-fill@main/color-bg:0-0": ["09", "11"], "section-fill@main/color": ["14", "28"], "section-template@main/template-name": ["01", "14"], "section-layout@main/indiv-pad:0-0": ["46", "29"], "section-effects@main/effects:0-0": ["68", "15"], "section-template@main": ["01", "14"], "section-layout@main/clip-content:0-0": ["22", "14"], "section-selection@main": ["32", "35"], "section-gif@main": ["14", "42"]};
 
-test.describe('U403 S3 A5', () => defineSpots(test, SPOTS, NEG));
+/* 지디 판(모듈 줄 = 앱 덩이 통째 · apply.js:101) — 감사 404(01 indiv-pad)·405(14 effects · 장부는 «시안 대기» 따로 셈) 초록 + data-mod 걷은 양성대조 */
+test.describe('U403 S3 A5', () => {
+  defineSpots(test, SPOTS, NEG);
+  defineModControl(test, 'U403-404', '01', 'section-layout@main/indiv-pad:0-0');
+  defineModControl(test, 'U403-405', '14', 'section-effects@main/effects:0-0');
+});

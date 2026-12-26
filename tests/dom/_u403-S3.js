@@ -129,7 +129,9 @@ const JUDGE = async (J) => {
     const APP = Object.assign({}, ...(await Promise.all(mods.map((m) => import(new URL(`js/props/${m}.js`, location.href).href)))));
     const box = document.createElement('div'); box.innerHTML = ASM.sectionLook(APP, [row]); box.querySelectorAll('.idline').forEach((e) => e.remove());
     const r = box.querySelector(`[data-rid="${CSS.escape(row.rid)}"]`) || box;
-    return ownSlots(r).map((s) => ({ k: kOf(s), kids: s.children.length, ctl: s.querySelectorAll(CTRL).length }));
+    const out = ownSlots(r).map((s) => ({ k: kOf(s), kids: s.children.length, ctl: s.querySelectorAll(CTRL).length }));
+    out.nested = !!r.querySelector('[data-rid]');   // 모듈 그리개가 안 줄을 그렸나(apply.js:101 !row.querySelector('[data-rid]') 와 같은 잣대)
+    return out;
   };
   const doc = S[J.doc];
   /* 문서 not/endNot(카탈로그 · 지디 261227) = 앱 asm.js notFor·endNotFor(apply onlyOk 한 블럭) · skelpd/compare.cjs 와 같은 잣대 · J.ign = 양성대조(규칙 걷음) */
@@ -164,6 +166,12 @@ const JUDGE = async (J) => {
   if (!a) return { ok: false, msg: ar.length ? `줄 ${J.rid} 안 보임` : `줄 ${J.rid} 없음(다리 skip)` };
   const first = (a.querySelector(':scope > .look') || a).firstElementChild;
   if ('stdKeepOld' in a.dataset) return { ok: false, msg: `옛 몸 줄(keepOld) — 줄 자리에 옛 덩이 ${desc(first)}` };
+  /* 문서 모듈 줄(sections.js {mod:'mod-…'} · 칸 값 0) = 앱 덩이 통째가 정답(지디 판 · apply.js:101 앱 줄 data-mod + 그리개 0 → 다리 덩이 통째) · 칸 0-0 = 그리개 0 뼈대 칸이라 칸·비율 대조 밖 · 뼈대 칸에 다리 덩이가 든 꼴도 같은 일 */
+  if (row.mod && a.dataset.mod === row.mod && !cat.nested) {
+    const nAll = a.querySelectorAll(CTRL).length, dimW = a.dataset.stdDim, emp = 'stdEmpty' in a.dataset || ownSlots(a).some((x) => 'stdEmpty' in x.dataset && !x.dataset.stdDim);
+    const ids = [...a.querySelectorAll('[id]')].slice(0, 2).map((e) => e.id).join(',');
+    return { ok: !!dimW || (nAll > 0 && !emp), msg: `문서 모듈(${row.mod}) = 덩이 통째 · 앱 ${'stdWhole' in a.dataset ? '줄 통째' : '뼈대 칸'} 덩이 ${desc(first)} · 조작 ${nAll}(보임 ${ctlN(a)})${ids ? ` · id ${ids}` : ''}${dimW ? ` · 흐림(있음) «${dimW}»` : ''}${emp ? ' · stdEmpty(다리 덩이 못 찾음)' : ''}` };
+  }
   const eN = endNotN(row), endLive = (s) => !!s && s.children.length > 0 && ctlN(s) > 0;   // endNot 빨강 = 끝 칸 산 채(compare.cjs vis·ctl·!empty)
   const catKeys = cat.filter((c) => c.kids && !(eN && c.k === 'end')).map((c) => c.k);
   if (J.kind === 'row') {
@@ -248,6 +256,34 @@ function defineNotControl(test, n = '01', target = 'section-layout@main/gap:0-0'
   });
 }
 
+/* 모듈 줄(감사 U403-404 01 indiv-pad:0-0 · U403-405 14 effects:0-0) — ① 앱 덩이 통째 = 초록 + 판정 글 «문서 모듈(» ② 양성대조: 같은 줄에서 앱 data-mod 를 걷어(모듈 아닌 줄 꼴 · 줄 통째 그대로) 옛 길로 재면 빨강이어야 */
+function defineModControl(test, spot, n, target) {
+  const J = judgeOf('칸 빠짐', target);
+  const pre = async (page) => { const errs = await boot(page); await openBlock(page, n); expect(await tab(page, J.tab), '탭').toBeTruthy(); await unfoldDoc(page, J.doc); return errs.filter((e) => !/ResizeObserver/.test(e)); };
+  test(`${spot} 모듈 줄 · ${n} ${target} · 앱 덩이 통째 = 초록(문서 모듈)`, async ({ page }) => {
+    test.setTimeout(120000);
+    const errs = await pre(page);
+    const r = await page.evaluate(JUDGE, { ...J, n });
+    expect(r.moot, '잴 것 없음 아님').toBeUndefined();
+    expect(r.msg, '판정 = 문서 모듈 규칙이 가름').toContain('문서 모듈(');
+    expect(r.ok, `블럭 ${n} · 실제 = ${r.msg}`).toBe(true);
+    expect(errs, 'pageerror 0').toEqual([]);
+  });
+  test(`양성대조 모듈 · ${n} ${target} · data-mod 걷은 줄(모듈 아님 꼴) 통째 = 빨강이어야`, async ({ page }) => {
+    test.setTimeout(120000);
+    const errs = await pre(page);
+    expect(errs, 'pageerror 0(test.fail 앞 · 다른 까닭 빨강 막음)').toEqual([]);
+    const sh = await page.evaluate(({ doc, rid }) => { const a = [...document.querySelectorAll(`#panel-right .prop-section[data-std-doc="${doc}"] .prop-std [data-rid="${CSS.escape(rid)}"]`)].find((e) => e.getClientRects().length); if (!a) return null; const had = a.dataset.mod || ''; delete a.dataset.mod; return { had, whole: 'stdWhole' in a.dataset }; }, J);
+    expect(sh?.had, '전제 = 앱 줄에 data-mod 있었음').toBeTruthy();
+    expect(sh.whole, '전제 = 줄 통째 앱 덩이 꼴(apply.js stdWhole)').toBe(true);
+    const r = await page.evaluate(JUDGE, { ...J, n });
+    expect(r.moot, '전제 = 옛 길이 잼(잴 것 없음 아님)').toBeUndefined();
+    expect(r.msg, '전제 = 모듈 규칙 안 탐').not.toContain('문서 모듈(');
+    test.fail(true, '모듈 표지 없으면 칸 0-0 대조 → 줄 통째 앱 덩이 = 빨강');
+    expect(r.ok, `블럭 ${n} · data-mod 걷음 · 실제 = ${r.msg}`).toBe(true);
+  });
+}
+
 /* 자리 표 → test 들 · NEG = { target: [블럭…] } 음성 대조(초록이어야) */
 function defineSpots(test, SPOTS, NEG = {}) {
   test.use({ viewport: { width: 1600, height: 1400 } });
@@ -269,4 +305,4 @@ function defineSpots(test, SPOTS, NEG = {}) {
   }
 }
 
-module.exports = { defineSpots, defineNotControl, pickBlocks, judgeOf, openBlock, JUDGE, boot, tab, unfoldDoc, IGN };
+module.exports = { defineSpots, defineNotControl, defineModControl, pickBlocks, judgeOf, openBlock, JUDGE, boot, tab, unfoldDoc, IGN };
