@@ -47,3 +47,32 @@ test('ⓔ9 70 export 절 표준', async ({ page }) => {
   expect.soft(r.sec && r.std && !!r.doc, '★70 export 절 표준(data-std-doc + .prop-std)').toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* blk23 덧(대성 261227): ⓔ2 20 몸 ＋(#icb-fill-add) 누르면 칠 생김 · 머리 접기(#icb-fill-toggle) aria-expanded 뒤집힘 · ⓒ13 늦은 Stroke 절 머리 접기 · ⓓ43 Component line-host = sec-content 끝(#cmp-img-scale-num 뒤) */
+test('ⓔ2 20 몸 ＋ · 머리 접기', async ({ page }) => {
+  test.setTimeout(90000); const errs = await boot(page); await openBlock(page, '20');
+  const st0 = await page.evaluate(() => ({ add: !!document.querySelector('#panel-right #icb-fill-add')?.getClientRects().length, tog: document.querySelector('#panel-right #icb-fill-toggle')?.getAttribute('aria-expanded') ?? null, col: !!document.querySelector('#panel-right [data-sec="fill"] .prop-color-field')?.getClientRects().length }));
+  if (st0.add) { await page.locator('#panel-right #icb-fill-add').click(); await settle(page); }
+  const st1 = await page.evaluate(() => ({ add: !!document.querySelector('#panel-right #icb-fill-add')?.getClientRects().length, col: !!document.querySelector('#panel-right [data-sec="fill"] .prop-color-field')?.getClientRects().length }));
+  let t2 = null; if (st0.tog != null) { await page.locator('#panel-right #icb-fill-toggle').click(); t2 = await page.evaluate(() => document.querySelector('#panel-right #icb-fill-toggle')?.getAttribute('aria-expanded')); }
+  console.log(`[b22 20] 앞 ${JSON.stringify(st0)} · ＋ 뒤 ${JSON.stringify(st1)} · 접기 뒤 ${t2}`);
+  await page.locator('#panel-right').screenshot({ path: shotPath('b23-20-panel.png') });
+  expect.soft(st0.add && !st0.col, '★20 칠 없음 = 몸 ＋ 보임 · 색 칸 없음').toBe(true);
+  expect.soft(st1.col && !st1.add, '★20 ＋ 누름 = 색 칸 생김 · ＋ 사라짐').toBe(true);
+  expect.soft(st0.tog != null && t2 !== st0.tog, `★20 머리 접기 aria-expanded 뒤집힘(${st0.tog}→${t2})`).toBe(true);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('ⓒ13 Stroke 머리 접기 · ⓓ43 line-host 차례', async ({ page }) => {
+  test.setTimeout(90000); const errs = await boot(page); await openBlock(page, '13');
+  const s13 = await page.evaluate(() => { const s = document.querySelector('#panel-right #lnr-stroke-section'); return { sec: !!s, fold: !!(s && s.querySelector('.prop-sec-head .ui-fold, .prop-section-title-row .ui-fold')) }; });
+  await openBlock(page, '43');
+  await page.evaluate(() => document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="component"]')?.click());
+  await page.waitForFunction(() => !!document.querySelector('#panel-right [data-sec="content"]'), null, { timeout: 5000 }).catch(() => {});
+  const s43 = await page.evaluate(() => { const c = document.querySelector('#panel-right [data-sec="content"]'); const lh = document.querySelector('#panel-right [data-rid="line-host"], #panel-right #line-host, #panel-right .line-host'); const sc = document.querySelector('#panel-right #cmp-img-scale-num'); return { content: !!c, lh: !!lh, inContent: !!(c && lh && c.contains(lh)), afterScale: !!(lh && sc && (sc.compareDocumentPosition(lh) & Node.DOCUMENT_POSITION_FOLLOWING)), lineHead: [...document.querySelectorAll('#panel-right .prop-section')].filter((x) => x.getClientRects().length).map((x) => x.dataset.sec) }; });
+  console.log(`[b22 13] ${JSON.stringify(s13)} · [b22 43] ${JSON.stringify(s43)}`);
+  await page.locator('#panel-right').screenshot({ path: shotPath('b23-43-comp.png') });
+  expect.soft(s13.sec && s13.fold, '★13 늦은 Stroke 절 머리 접기').toBe(true);
+  expect.soft(s43.inContent && s43.afterScale, '★43 line-host = content 절 안 · #cmp-img-scale-num 뒤').toBe(true);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
