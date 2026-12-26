@@ -23,7 +23,7 @@ const NO_BG = { 'color-bg:0-0': NO, 'color-bg:end': NO };
 /* 29·37·55 Fill Background = 블럭 바탕(grd-bbg · 머리 ＋ 로 켬) · Text = 칸 글 몫 · Effects = 블럭 바탕 그림자(grdbb) 또는 원 그림 줄 효과(grdc) · Corner radius = 칸 범위 반경 더함(R1-086) */
 const GRID_TXT = '글자색은 칸 안 글을 골라 바꿔요';
 const GRID_BG = { 'color-bg:0-0': '블럭 바탕 켬 = 색 칸 · 끔 = 몸 빈 칠 줄 ＋(29·55 · prop-grid.js _grdBlockBgSectionHtml dstd · 37 = 머리 ＋)', 'color-bg:end': '블럭 바탕을 켜면 있어요' };
-const GRID_FX = { 'effects:0-0': '블럭 바탕을 켜면 배경 그림자 · 원 그림 줄을 고르면 원 효과' };
+const GRID_FX = { 'effects:0-0': '블럭 바탕을 켜면 배경 그림자 · 원 그림 줄을 고르면 원 효과', '*': '붙일 효과가 있을 때만 절이 서요 — 블럭 바탕 켬(배경 그림자)·원 그림 줄 고름(원 효과) · 없으면 절째 안 섬(prop-grid.js:4299 _fx · :4361 · :4304)' };
 const GRID_FILL_NOTE = 'U403 A5 · color-bg = 블럭 바탕(grd-bbg-hex · 눈 grd-bbg-fill-eye · − 은 rest) · U403 블럭 판 261227 · color-text:0-0 = 글 줄 고른 Fill 글자색(grd-typo-color-hex · prop-grid.js:4356 _typo.fill · _typo-section.js:381) · cvar = 그 칩(grd-typo-color-chips) · color-text 끝 = 숨기기 없음(_typo-section.js:381 eye 안 넘김 = 막힘)';
 const GRID_PLACE = [{ after: 'gap', nodes: ['#{p}-valign-group'] }];   /* 그리드 피커 = 카탈로그 grid-picker only 29·55 줄(a330952 · e3×d91) 로 옮김 */
 /* 모든 칸 Layout·Padding 줄(카탈로그 grd-cellall-* only 29·37·55 · prop-grid.js:2491 _grdPadRowsHtml · 2500·2506) — 변마다(사슬 풂)면 숫자 넷이 0-0 칸에 */
@@ -32,7 +32,7 @@ const STROKE_PRESET = { 'grd-stroke-preset:0-0': '{p}-stroke-preset' };   /* 카
 /* 29·55 Layout 크기 줄 = 0-0 Width · 0-1 Fixed/Fill(지디 261227 ⓔ6 · prop-grid.js:3405 · 높이 = Hug 라 칸 없음 · 37 은 ifgExc 가 0-1 skip 그대로) */
 const gridSec = {
   position: { ...POS_ALIGN, 'position:0-0': '{p}-x-number', 'position:0-1': '{p}-y-number' },
-  layout: { 'grid-picker': '{p}-grid-picker', 'dimensions-w:0-0': '{p}-width-number', 'dimensions-w:end': '{p}-ratio', 'indiv-pad': '{p}-cellpady-number', 'exclude-padding:0-0': '{p}-use-padx', 'gap:0-0': '{p}-col-gap-number', 'gap:0-1': '{p}-row-gap-number', ...CELLALL },
+  layout: { 'grid-picker:0-0': '{p}-grid-picker', 'dimensions-w:0-0': '{p}-width-number', 'dimensions-w:end': '{p}-ratio', 'indiv-pad': '{p}-cellpady-number', 'exclude-padding:0-0': '{p}-use-padx', 'gap:0-0': '{p}-col-gap-number', 'gap:0-1': '{p}-row-gap-number', ...CELLALL },
   fill: { 'color:0-0': '{p}-cellall-bg-hex', 'color-text:0-0': '{p}-typo-color-hex', 'cvar:0-0': '{p}-typo-color-chips', 'color-bg:0-0': ['{p}-bbg-hex', '{p}-bbg-fill-add'], 'color-bg:end': '{p}-bbg-fill-eye' },
   stroke: { ...STROKE_PRESET, 'stroke-sides': '{p}-border-w-number' },   /* 칸 열쇠 = topOf(접기 몸 {p}-stroke-body 노드째면 높이 0 · blk24 회귀 ② · 8004 전 꼴) */
   appearance: { corners: ['{p}-opacity', '{p}-cellall-radius'] },
@@ -105,7 +105,7 @@ const ifgCompExc = {
   content: { ...gridCompExc.content, stateWhy: { ...gridCompExc.content.stateWhy, 'grd-img-cbg-color:0-0': CIRCLE(''), 'grd-img-ctext:0-0': CIRCLE(''), 'grd-circle-kid-add:0-0': CIRCLE(''), 'grd-img-ctcol-color:0-0': CIRCLE('글자 넣은'), 'grd-img-ctsize:0-0': CIRCLE('글자 넣은') },
     notes: ['CTGTB4 37#3~26 · 29 와 같은 칸 = gridComp 열쇠 · 원 줄 5 = 37 몫(js/props/prop-grid.js:1924~1947 · 글 색·크기 = 원 안 글 있을 때만)'] },
 };
-const ifgSec = { ...gridSec, layout: { ...gridSec.layout, 'grid-picker': '{p}-grid-picker', 'gap:0-1': ['{p}-row-gap-number', '{p}-child-gap-number'] } };   /* grid-picker = 카탈로그 only 37 · 줄 통째 = 피커 덩이(머리 열·행·접기 + 피커 · prop-grid.js:4336~4340) */
+const ifgSec = { ...gridSec, layout: { ...gridSec.layout, 'grid-picker:0-0': '{p}-grid-picker', 'gap:0-1': ['{p}-row-gap-number', '{p}-child-gap-number'] } };   /* grid-picker = 카탈로그 only 37 · 줄 통째 = 피커 덩이(머리 열·행·접기 + 피커 · prop-grid.js:4336~4340) */
 const { appearance: _a37, ...ifgExc0 } = gridExc;
 const ifgExc = { ...ifgExc0, layout: { drop: ['[hidden]:has(> [role="group"] [id="{p}-valign-group"])'] /* 숨은 세로 정렬 단추(prop-grid.js:4347 hidden · 보이는 집 = Position 정렬 «자식») — 37 은 자기 layout exc 가 GRID_PLACE 를 덮어 rest 로 빠지던 것 */, skipWhy: { 'clip-content:0-0': NO }, stateWhy: GAP_MISS0, notes: ['판정 3 (가) 반영 중 · 시험 전 · grd-col-gap → gap:0-0 · grd-row-gap + 블럭 간격 grd-child-gap → gap:0-1(값 배열) · 1열/1행·자식 없음 = 앱이 칸 안 그림 → dimIfMissing'] } };
 
@@ -200,7 +200,7 @@ export default off({
           'grb-bar-color:0-0': '{p}-bar-hex', 'grb-bar2-color:0-0': '{p}-bar2-hex', 'grb-fillarea-toggle:0-0': '{p}-fillarea-toggle', 'grb-area-color:0-0': '{p}-fill-hex', 'grb-area-opacity:0-0': '{p}-fillalpha-number', 'grb-grid-color:0-0': '{p}-grid-hex' },   /* ⓔ5 부위마다 한 줄(지디 261227) */
             /* 부위 색 줄(카탈로그 note R1-138·139 · CTGTB4 32#21) = 앱 부위 줄째(바·색 A·B·선 · 면 채우기·면 색·면 투명도 · 격자선 · prop-graph.js:79~84 · 545~566) */
         appearance: { corners: '{p}-opacity' },
-        effects: { 'effects/shadow-preset': '{p}-fx-shadow' },   /* 모듈 안 줄(card·frame 꼴) = 원 그래프 그림자 None·Soft·Strong(#grb-drop-group) 줄째 · prop-graph.js:574·190 */
+        effects: { 'shadow-preset': '{p}-fx-shadow' },   /* 모듈 안 줄(card·frame 꼴) = 원 그래프 그림자 None·Soft·Strong(#grb-drop-group) 줄째 · prop-graph.js:574·190 */
         selection: { 'accent:0-0': '{p}-vlabel-hex', 'text-color:0-0': '{p}-xlabel-hex' },
         template: TPL,
       },
@@ -209,7 +209,7 @@ export default off({
         layout: { skipWhy: { 'exclude-padding:0-0': NO, 'clip-content:0-0': NO }, stateWhy: { 'indiv-pad': '이 그래프 유형은 좌우 여백이 없어요', 'gap:0-1': '이 블럭은 간격이 하나예요', 'grb-bar-thickness-number:0-0': '막대 그래프(모양 끔)에서만 써요', 'grb-seg-wave-toggle:0-0': '마디 있는 그래프에서만 써요' }, notes: ['판정 3 (가) 반영 중 · 시험 전 · grb-item-gap → gap:0-0 · 마디 간격 grb-seg-gap → gap:0-1(마디 있는 유형만 · 없으면 dimIfMissing)'] },
         typography: { keepOld: ['weight-size'], notes: ['판정 대기 · 지디 261223 ⓑ · 부위 라벨(지디 판정 A4 261128 · rpqa g4#8) 유지 — 크기 줄(weight-size)만 옛 몸 그대로'], skipWhy: { 'font:0-0': NO, 'weight-size:0-0': NO, 'text-style:0-0': NO, 'line-height:0-0': NO, 'line-height:0-1': NO, 'text-alignment:0-0': NO } },
         fill: { skipWhy: { ...FILL_DIM, ...NO_BG, 'cvar:0-0': NO }, stateWhy: { 'grb-bar2-color:0-0': '두 계열(pair) 그래프일 때 있어요', 'grb-fillarea-toggle:0-0': '꺾은선일 때 있어요', 'grb-area-color:0-0': '면 채우기를 켜면 있어요', 'grb-area-opacity:0-0': '면 채우기를 켜면 있어요', 'grb-grid-color:0-0': '세로 막대일 때 있어요' }, drop: ['{p}-fillsec-remove'], notes: [FILL2 + ' · grb-label → color-text', 'U403 블럭 판 ④(지디 261227 · SHAPE 와 같은 판) — 칠 줄 끝 = 눈(grb-fillsec-eye · color-text:end · 숨김 = prop-graph.js:1146 adapter.hide → _fill-section.js:28 setFillHiddenKey) · − (grb-fillsec-remove) = 보관함(drop)'], },
-        effects: { stateWhy: { 'effects/shadow-preset': '원 그래프만 그림자가 있어요' }, notes: ['U403 블럭 판 261227 · 모듈 안 줄 열쇠(effects/shadow-preset · card·frame 꼴) — 칸 열쇠(effects:0-0)는 앱 모듈 빈 틀 칸이라 표준 shadow-preset 줄이 안 섰음'] },   /* 32 모양 칠 = Component · 바 색·색 A·B·면 채우기·면 색·면 투명도·격자 색 = Design Fill(8910 CTGTB4 v2.6-target tab=Design) — comp 걷음 */
+        effects: { stateWhy: { 'shadow-preset': '원 그래프만 그림자가 있어요', '*': '원 그래프일 때만 효과 절에 몸이 있어요 — 아니면 깃발 켬에서 절째 빔(prop-graph.js:576 _isPie)' }, notes: ['U403 블럭 판 261227 · 모듈 안 줄 열쇠(effects/shadow-preset · card·frame 꼴) — 칸 열쇠(effects:0-0)는 앱 모듈 빈 틀 칸이라 표준 shadow-preset 줄이 안 섰음'] },   /* 32 모양 칠 = Component · 바 색·색 A·B·면 채우기·면 색·면 투명도·격자 색 = Design Fill(8910 CTGTB4 v2.6-target tab=Design) — comp 걷음 */
         selection: { skipWhy: { 'secondary:0-0': 'Text color is in Fill' }, notes: ['판정 1 (가) 반영 중 · 시험 전 · 값 색 → accent · 카테고리 색 → text-color · 라벨 전체 색(grb-label) = Fill Text 줄(지디 판정 (나) 261223) · 깃발 f6 켬이면 special 절 = 바탕(apply.js 05fb17bbb)이 selection 으로 끌어옴'] },
         stroke: SKIP,
         gif: SKIP,

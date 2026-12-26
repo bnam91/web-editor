@@ -72,7 +72,7 @@ export default {
         content: { 'crt-samples:0-0': 'crt-samples', 'crt-count-number:0-0': 'crt-count-number' },
         'special:Callouts': { 'crt-callouts:0-0': 'crt-callouts', 'crt-titlesize-number:0-0': 'crt-titlesize-number', 'crt-descsize-number:0-0': 'crt-descsize-number', 'crt-title-color:0-0': 'crt-title-color', 'crt-desc-color:0-0': 'crt-desc-color', 'crt-line-color:0-0': 'crt-line-color' },
         layout: { 'gap:0-0': 'crt-gapx-number', 'gap:0-1': 'crt-gapy-number', 'exclude-padding:0-0': 'crt-fullbleed', 'crt-sheeth-number:0-0': 'crt-sheeth-number', 'crt-overlap:0-0': 'crt-overlap' },
-        effects: { 'effects/shadow-preset': 'crt-fx-sh', 'crt-fx-target:0-0': 'crt-fx-target', 'crt-fx-rot:0-0': 'crt-fx-rot-number', 'crt-fx-tilt:0-0': 'crt-fx-tilt-number' },
+        effects: { 'shadow-preset': 'crt-fx-sh', 'crt-fx-target:0-0': 'crt-fx-target', 'crt-fx-rot:0-0': 'crt-fx-rot-number', 'crt-fx-tilt:0-0': 'crt-fx-tilt-number' },
         template: TPL,
       },
       exc: {
@@ -82,7 +82,7 @@ export default {
         typography: { skip: ['*'] }, fill: { skip: ['*'] }, selection: { skip: ['*'] },
       } },
     { sel: '.innercard-block', p: 'icd', block: '50', compDoc: 'section-component-50@main',
-      sec: { content: { 'icd-line-input': ICD_LINES }, layout: { 'indiv-pad': 'icd-pad-number' }, fill: { 'color:0-0': 'icd-fill-box' }, effects: { 'effects/shadow-preset': 'icd-fx-shadow' }, template: TPL },
+      sec: { content: { 'icd-line-input': ICD_LINES }, layout: { 'indiv-pad': 'icd-pad-number' }, fill: { 'color:0-0': 'icd-fill-box' }, effects: { 'shadow-preset': 'icd-fx-shadow' }, template: TPL },
       exc: {
         fill: { skip: FILL_NONE },
         layout: { skip: ['dimensions', 'gap', 'exclude-padding', 'clip-content'] }, typography: { skip: ['*'] }, selection: { skip: ['*'] },

@@ -95,7 +95,7 @@ export default {
         position: { ...pos('mkp'), ...ALIGN6 },
         size: { 'dimensions:0-0': 'mkp-width-number' },
         appearance: APPEAR,
-        effects: { 'effects/shadow-preset': 'mkp-shadow-group' },
+        effects: { 'shadow-preset': 'mkp-shadow-group' },
         template: TPL,
       },
       exc: {

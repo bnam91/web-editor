@@ -51,12 +51,13 @@ export default {
    "ko": "배경",
    "ko_src": "제안 → 한글로 씀(현빈 261222 «제안 빼기 · 이상하면 수정 요청»)",
    "ko_suggest": "배경",
-   "short_en": "",
+   "short_en": "Bg",
    "kind": "section-title",
    "used": [
     "app:prop-frame.js:728"
    ],
-   "en_src": "8910:index.html (×10)"
+   "en_src": "8910:index.html (×10)",
+   "short_src": "지디 261227 B34 B5 (가) · 짧은 라벨 칸 잘림(e5 b34) → short_en"
   },
   {
    "id": "lbl-banner",
@@ -944,7 +945,7 @@ export default {
    "ko": "정렬",
    "ko_src": "prop-divider.js:96",
    "ko_suggest": "",
-   "short_en": "",
+   "short_en": "Align",
    "kind": "row-label",
    "used": [
     "절:layout",
@@ -961,7 +962,8 @@ export default {
     "app:prop-sticker.js:348",
     "app:prop-zoom.js:170"
    ],
-   "en_src": "8910:index.html (×115)"
+   "en_src": "8910:index.html (×115)",
+   "short_src": "지디 261227 B34 B5 (가) · 짧은 라벨 칸 잘림(e5 b34) → short_en"
   },
   {
    "id": "lbl-all-cells-fill",
@@ -1086,12 +1088,13 @@ export default {
    "ko": "면 색상",
    "ko_src": "prop-graph.js:565",
    "ko_suggest": "",
-   "short_en": "",
+   "short_en": "Area",
    "kind": "row-label",
    "used": [
     "app:prop-graph.js:565"
    ],
-   "en_src": "제안"
+   "en_src": "제안",
+   "short_src": "지디 261227 B34 B5 (가) · 짧은 라벨 칸 잘림(e5 b34) → short_en"
   },
   {
    "id": "lbl-area-opacity",
@@ -1102,12 +1105,13 @@ export default {
    "ko": "면 투명도",
    "ko_src": "prop-graph.js:568",
    "ko_suggest": "",
-   "short_en": "",
+   "short_en": "Area %",
    "kind": "row-label",
    "used": [
     "app:prop-graph.js:568"
    ],
-   "en_src": "제안"
+   "en_src": "제안",
+   "short_src": "지디 261227 B34 B5 (가) · 짧은 라벨 칸 잘림(e5 b34) → short_en"
   },
   {
    "id": "lbl-arrangement",
@@ -1387,12 +1391,13 @@ export default {
    "ko": "본문 색",
    "ko_src": "제안 → 한글로 씀(현빈 261222 «제안 빼기 · 이상하면 수정 요청»)",
    "ko_suggest": "본문 색",
-   "short_en": "",
+   "short_en": "Body",
    "kind": "row-label",
    "used": [
     "app:prop-simple-card.js:592"
    ],
-   "en_src": "app"
+   "en_src": "app",
+   "short_src": "지디 261227 B34 B5 (가) · 짧은 라벨 칸 잘림(e5 b34) → short_en"
   },
   {
    "id": "lbl-body-size",
@@ -1519,12 +1524,13 @@ export default {
    "ko": "칸 패딩",
    "ko_src": "제안 → 한글로 씀(현빈 261222 «제안 빼기 · 이상하면 수정 요청»)",
    "ko_suggest": "칸 패딩",
-   "short_en": "",
+   "short_en": "Cell pad",
    "kind": "row-label",
    "used": [
     "app:prop-table.js:513"
    ],
-   "en_src": "app"
+   "en_src": "app",
+   "short_src": "지디 261227 B34 B5 (가) · 짧은 라벨 칸 잘림(e5 b34) → short_en"
   },
   {
    "id": "lbl-cell-stroke-color",
@@ -1784,13 +1790,14 @@ export default {
    "ko": "열 간격",
    "ko_src": "제안 → 한글로 씀(현빈 261222 «제안 빼기 · 이상하면 수정 요청») · 8910 사전 키(index.html · 옛 앱 한글)",
    "ko_suggest": "열 간격",
-   "short_en": "",
+   "short_en": "Col gap",
    "kind": "row-label",
    "used": [
     "app:prop-table.js:492"
    ],
    "en_src": "8910:index.html (×3)",
-   "ko_suggest_src": "8910 사전 키(index.html · 옛 앱 한글)"
+   "ko_suggest_src": "8910 사전 키(index.html · 옛 앱 한글)",
+   "short_src": "지디 261227 B34 B5 (가) · 짧은 라벨 칸 잘림(e5 b34) → short_en"
   },
   {
    "id": "lbl-column-ratio",
@@ -1837,13 +1844,14 @@ export default {
    "ko": "연결선",
    "ko_src": "prop-radial.js:264",
    "ko_suggest": "",
-   "short_en": "",
+   "short_en": "Connect",
    "kind": "row-label",
    "used": [
     "app:prop-radial.js:264",
     "app:prop-step.js:152"
    ],
-   "en_src": "제안"
+   "en_src": "제안",
+   "short_src": "지디 261227 B34 B5 (가) · 짧은 라벨 칸 잘림(e5 b34) → short_en"
   },
   {
    "id": "lbl-core",
@@ -2766,12 +2774,13 @@ export default {
    "ko": "그라데이션 시작",
    "ko_src": "제안 → 한글로 씀(현빈 261222 «제안 빼기 · 이상하면 수정 요청»)",
    "ko_suggest": "그라데이션 시작",
-   "short_en": "",
+   "short_en": "Start",
    "kind": "row-label",
    "used": [
     "app:prop-simple-card.js:557"
    ],
-   "en_src": "app"
+   "en_src": "app",
+   "short_src": "지디 261227 B34 B5 (가) · 짧은 라벨 칸 잘림(e5 b34) → short_en"
   },
   {
    "id": "lbl-grid-guide",
@@ -2799,12 +2808,13 @@ export default {
    "ko": "격자선 색",
    "ko_src": "prop-graph.js:58",
    "ko_suggest": "",
-   "short_en": "",
+   "short_en": "Grid line",
    "kind": "row-label",
    "used": [
     "app:prop-graph.js:58"
    ],
-   "en_src": "제안"
+   "en_src": "제안",
+   "short_src": "지디 261227 B34 B5 (가) · 짧은 라벨 칸 잘림(e5 b34) → short_en"
   },
   {
    "id": "lbl-halo",
@@ -2885,14 +2895,15 @@ export default {
    "ko": "헤더 배경",
    "ko_src": "제안 → 한글로 씀(현빈 261222 «제안 빼기 · 이상하면 수정 요청») · 8910 사전 키(index.html · 옛 앱 한글)",
    "ko_suggest": "헤더 배경",
-   "short_en": "",
+   "short_en": "Head fill",
    "kind": "row-label",
    "used": [
     "app:prop-comparison.js:106",
     "app:prop-table.js:529"
    ],
    "en_src": "8910:index.html (×1)",
-   "ko_suggest_src": "8910 사전 키(index.html · 옛 앱 한글)"
+   "ko_suggest_src": "8910 사전 키(index.html · 옛 앱 한글)",
+   "short_src": "지디 261227 B34 B5 (가) · 짧은 라벨 칸 잘림(e5 b34) → short_en"
   },
   {
    "id": "lbl-header-text-color",
@@ -2903,13 +2914,14 @@ export default {
    "ko": "헤더 글자",
    "ko_src": "제안 → 한글로 씀(현빈 261222 «제안 빼기 · 이상하면 수정 요청») · 8910 사전 키(index.html · 옛 앱 한글)",
    "ko_suggest": "헤더 글자",
-   "short_en": "",
+   "short_en": "Head text",
    "kind": "row-label",
    "used": [
     "app:prop-comparison.js:107"
    ],
    "en_src": "8910:index.html (×1)",
-   "ko_suggest_src": "8910 사전 키(index.html · 옛 앱 한글)"
+   "ko_suggest_src": "8910 사전 키(index.html · 옛 앱 한글)",
+   "short_src": "지디 261227 B34 B5 (가) · 짧은 라벨 칸 잘림(e5 b34) → short_en"
   },
   {
    "id": "lbl-header-text-size",
@@ -2974,12 +2986,13 @@ export default {
    "ko": "높이 크기 조정",
    "ko_src": "제안 → 한글로 씀(현빈 261222 «제안 빼기 · 이상하면 수정 요청»)",
    "ko_suggest": "높이 크기 조정",
-   "short_en": "",
+   "short_en": "Height",
    "kind": "row-label",
    "used": [
     "app:_layout-section.js:61"
    ],
-   "en_src": "8910:index.html (×1)"
+   "en_src": "8910:index.html (×1)",
+   "short_src": "지디 261227 B34 B5 (가) · 짧은 라벨 칸 잘림(e5 b34) → short_en"
   },
   {
    "id": "lbl-hide-profile",
@@ -3425,13 +3438,14 @@ export default {
    "ko": "라벨 색상",
    "ko_src": "prop-graph.js:544",
    "ko_suggest": "",
-   "short_en": "",
+   "short_en": "Label",
    "kind": "row-label",
    "used": [
     "app:prop-graph.js:544",
     "app:prop-sticker-count.js:208"
    ],
-   "en_src": "app"
+   "en_src": "app",
+   "short_src": "지디 261227 B34 B5 (가) · 짧은 라벨 칸 잘림(e5 b34) → short_en"
   },
   {
    "id": "lbl-label-fill",
@@ -3554,12 +3568,13 @@ export default {
    "ko": "라벨 굵기",
    "ko_src": "제안 → 한글로 씀(현빈 261222 «제안 빼기 · 이상하면 수정 요청»)",
    "ko_suggest": "라벨 굵기",
-   "short_en": "",
+   "short_en": "Weight",
    "kind": "row-label",
    "used": [
     "app:prop-sticker-count.js:201"
    ],
-   "en_src": "app"
+   "en_src": "app",
+   "short_src": "지디 261227 B34 B5 (가) · 짧은 라벨 칸 잘림(e5 b34) → short_en"
   },
   {
    "id": "lbl-leaf-color",
@@ -4627,7 +4642,7 @@ export default {
    "ko": "행 높이",
    "ko_src": "제안 → 한글로 씀(현빈 261222 «제안 빼기 · 이상하면 수정 요청») · 8910 사전 키(index.html · 옛 앱 한글)",
    "ko_suggest": "행 높이",
-   "short_en": "",
+   "short_en": "Row H",
    "kind": "row-label",
    "used": [
     "app:prop-comparison.js:218",
@@ -4636,7 +4651,8 @@ export default {
     "app:prop-table.js:494"
    ],
    "en_src": "8910:index.html (×3)",
-   "ko_suggest_src": "8910 사전 키(index.html · 옛 앱 한글)"
+   "ko_suggest_src": "8910 사전 키(index.html · 옛 앱 한글)",
+   "short_src": "지디 261227 B34 B5 (가) · 짧은 라벨 칸 잘림(e5 b34) → short_en"
   },
   {
    "id": "lbl-row-type",
@@ -4681,13 +4697,14 @@ export default {
    "ko": "보조",
    "ko_src": "prop-infocard.js:78",
    "ko_suggest": "",
-   "short_en": "",
+   "short_en": "2nd",
    "kind": "row-label",
    "used": [
     "절:selection",
     "app:prop-infocard.js:78"
    ],
-   "en_src": "8910:index.html@5047146"
+   "en_src": "8910:index.html@5047146",
+   "short_src": "지디 261227 B34 B5 (가) · 짧은 라벨 칸 잘림(e5 b34) → short_en"
   },
   {
    "id": "lbl-section",
@@ -6110,12 +6127,13 @@ export default {
    "ko": "너비 크기 조정",
    "ko_src": "제안 → 한글로 씀(현빈 261222 «제안 빼기 · 이상하면 수정 요청»)",
    "ko_suggest": "너비 크기 조정",
-   "short_en": "",
+   "short_en": "Width",
    "kind": "row-label",
    "used": [
     "app:_layout-section.js:61"
    ],
-   "en_src": "8910:index.html (×11)"
+   "en_src": "8910:index.html (×11)",
+   "short_src": "지디 261227 B34 B5 (가) · 짧은 라벨 칸 잘림(e5 b34) → short_en"
   },
   {
    "id": "lbl-x",
@@ -6608,11 +6626,12 @@ export default {
    "ko": "이미지 선택",
    "ko_src": "app:prop-frame-buzz.js:82 · prop-asset.js:182",
    "ko_suggest": "",
-   "short_en": "",
+   "short_en": "Image",
    "kind": "button-text",
    "used": [
     "atom:ctrl-file"
-   ]
+   ],
+   "short_src": "지디 261227 B34 B5 (가) · 짧은 라벨 칸 잘림(e5 b34) → short_en"
   },
   {
    "id": "lbl-remove-image",
@@ -7277,12 +7296,13 @@ export default {
    "ko": "",
    "ko_src": "",
    "ko_suggest": "",
-   "short_en": "",
+   "short_en": "Shape",
    "kind": "row-label",
    "used": [
     "app:b2 catfix"
    ],
-   "en_src": "app 화면 글(지디 261225 ①)"
+   "en_src": "app 화면 글(지디 261225 ①)",
+   "short_src": "지디 261227 B34 B5 (가) · 짧은 라벨 칸 잘림(e5 b34) → short_en"
   },
   {
    "id": "lbl-label-offset-x",
@@ -7599,11 +7619,12 @@ export default {
    "ko": "가운데 배경",
    "ko_src": "prop-radial.js:256",
    "ko_suggest": "",
-   "short_en": "",
+   "short_en": "Center bg",
    "kind": "row-label",
    "used": [
     "app:prop-radial.js:256"
-   ]
+   ],
+   "short_src": "지디 261227 B34 B5 (가) · 짧은 라벨 칸 잘림(e5 b34) → short_en"
   },
   {
    "id": "lbl-center-text",
@@ -7614,11 +7635,12 @@ export default {
    "ko": "가운데 글자",
    "ko_src": "prop-radial.js:257",
    "ko_suggest": "",
-   "short_en": "",
+   "short_en": "Center",
    "kind": "row-label",
    "used": [
     "app:prop-radial.js:257"
-   ]
+   ],
+   "short_src": "지디 261227 B34 B5 (가) · 짧은 라벨 칸 잘림(e5 b34) → short_en"
   },
   {
    "id": "lbl-add-item",
@@ -7641,6 +7663,28 @@ export default {
     "app:prop-graph.js:257"
    ],
    "src": "앱 prop-graph.js:257 글(탑-b 32 영어) · 옛 ko «+ 마디 추가» · lbl-add-item 짝 · 지디 261227 덧 OK"
+  },
+  {
+   "id": "lbl-caption",
+   "en": "Caption",
+   "ko": "캡션",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:text-selection-colors.js:31"
+   ],
+   "src": "Selection 글 종류 이름(70·71·74 sec-txt-caption) · 지디 261227 B34 B3"
+  },
+  {
+   "id": "lbl-heading",
+   "en": "Heading",
+   "ko": "제목",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:text-selection-colors.js:31"
+   ],
+   "src": "Selection 글 종류 이름(70·71·74 sec-txt-heading) · 지디 261227 B34 B3"
   }
  ]
 };

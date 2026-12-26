@@ -18,10 +18,11 @@ export default {
     "endNot": {
      "end-slot-app-eye": [
       "43",
-      "67"
+      "67",
+      "72"
      ]
     },
-    "note": "눈 43·67 뺌(지디 261227 · 앱 눈 aria-disabled/막힘 = 꺼진 칸 · 채움 켬/끔 = 그 블럭 Component)"
+    "note": "눈 43·67 뺌(지디 261227 · 앱 눈 aria-disabled/막힘 = 꺼진 칸 · 채움 켬/끔 = 그 블럭 Component) · 72 뺌(지디 261227 B34 A7 · 여럿 고름 Appearance 머리 눈 없음 = prop-multisel.js _msOpHTML 접기만)"
    },
    {
     "mod": "mod-corners",
@@ -33,14 +34,14 @@ export default {
     "note": "not 72(지디 261227 ⓔ10 · 여럿 고름 앱 = Opacity 만 · prop-multisel.js:289 appearanceSectionHTML radius 안 넘김 → 모서리 칸 0 = 꺼진 칸 0 · Opacity 는 opacity 줄)"
    },
    {
-    "mol": "mol-slider",
+    "mol": "mol-num",
     "label": "short",
     "lab": "@lbl-opacity",
     "rid": "opacity",
     "only": [
      "72"
     ],
-    "note": "72 여럿 고름 Opacity(prop-multisel.js:289 · msp-opacity · 다르면 Mixed) — corners 모듈 not 72 의 짝(지디 261227 ⓔ10)"
+    "note": "72 여럿 고름 Opacity(prop-multisel.js:289 · msp-opacity · 다르면 Mixed) — corners 모듈 not 72 의 짝(지디 261227 ⓔ10) · 분자 mol-num(앱 = 숫자 칸 하나 + 끌기 · 슬라이더 없음 → 3:1 슬라이더 칸이면 꺼진 칸 · 지디 261227 B34 A12)"
    }
   ],
   "ids": "8910 Appearance v1.7 꼴(차례 ③ · 261222)\n설명 · 줄 = 라벨 중립 분자 + 라벨(현빈 261222 넓힘 · 그림 같음 확인) · 분자로 못 바꾼 줄 = 옛 꼴 그대로 · 라벨 = 낱말 변수 @lbl-…(labels.json · 한/영 · 261222) · 줄 = 원자·분자·모듈 임포트 · 없는 것 = 빈칸(스켈레톤 · 261223)\n절 «Appearance» · 끝=end-slot-app-eye@main,end-slot-fold@main(«블럭 보이기 — 보류» 눈 = 앱 appearanceHeadTools 그림 · Fill 눈 end-slot-eye 와 다름 · 지디 판 261227)\n모듈 mod-corners@main · 줄 위 라벨\n줄 이름(rid · 앱 다리 열쇠 · 바뀌지 않음 · 261223) = head · corners"
@@ -8335,8 +8336,35 @@ export default {
     "rid": "effects",
     "not": [
      "12",
-     "21"
-    ]
+     "21",
+     "32",
+     "38",
+     "41",
+     "50",
+     "57",
+     "58",
+     "68"
+    ],
+    "note": "not 32·38·41·50·57·58·68(지디 261227 B34 A1 (가) · 그 앱엔 효과 목록 없음 = 막힌 ＋ 머리뿐 fxAddOffHTML · 그림자는 shadow-preset 줄)"
+   },
+   {
+    "mol": "mol-seg1",
+    "label": "short",
+    "lab": "@lbl-preset",
+    "val": {
+     "0-0": "None|Soft|Strong"
+    },
+    "rid": "shadow-preset",
+    "only": [
+     "32",
+     "38",
+     "41",
+     "50",
+     "57",
+     "58",
+     "68"
+    ],
+    "note": "그림자 3단(판정 4 (가)) — mod-effects Drop shadow 카드 안에서 꺼냄(지디 261227 B34 A1 (가) 문서 먼저) · 앱에 있는 곳만: 32 원 그래프(prop-graph.js:576) · 38 모달 · 41 인증서(prop-cert.js:92) · 50 이너카드 · 57·58 목업 · 68 줌 · 405 시안이 넓히면 그때 넓힘"
    },
    {
     "mol": "mol-hint",
