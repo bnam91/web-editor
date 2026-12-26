@@ -111,7 +111,8 @@ const FRAME_EXC = (has, gap = true, gapDims = FRAME_GAP_DIMS) => ({
 const NGC_TPL = { skip: ['*'], notes: [OMIT('template 다섯 칸(ngc)', '칸 하나는 템플릿이 안 됨(prop-frame.js:524 _CELL_TPL_WHY · :752 여닫이 막힘 = 폼 안 열림) — 다리 skip · 카탈로그 template 줄 not ngc(U403 blk) · 깃발 켬이면 앱이 칸 판 template 절을 안 그림(prop-frame.js:646 _forCell)')] };
 const FRAME_HAS = ['position', 'layout', 'fill', 'stroke', 'appearance', 'effects', 'template'];
 /* 새 그리드 프레임(28 · data-layout=grid) = 열·행 간격 다리 */
-const FRAME_GRID_SEC = { ...FRAME_SEC, layout: { ...FRAME_SEC.layout, 'gap:0-0': 'ss-grid-colgap', 'gap:0-1': 'ss-grid-rowgap' } };
+/* U403 blk (지디 ⓒⓓ · next#5·6·12) — ng 만: 그리드 피커 = 공용 부품 덩이(prop-frame.js:449 gridPickerHeadHTML · _grid-picker.js:26) · 간격 = [숫자, 슬라이더](prop-frame.js:450-451 sliderRowHTML) · GIF = 그리드 호스트 입구(prop-frame.js:725 · 배선 :1034) */
+const FRAME_GRID_SEC = { ...FRAME_SEC, layout: { ...FRAME_SEC.layout, 'grid-picker:0-0': '[data-grid-picker="ss-grid"]', 'gap:0-0': ['ss-grid-colgap', 'ss-grid-colgap-slider'], 'gap:0-1': ['ss-grid-rowgap', 'ss-grid-rowgap-slider'] }, gif: { 'create-gif:0-0': 'open-anim-btn' } };
 
 /* 섹션 패널 한 벌(prop-section.js) — 70 · 71 · 74 */
 const SECTION_SEC = {
@@ -138,7 +139,8 @@ const SECTION_EXC = {
 };
 
 /* Component 절 문서(section-component-38@main) — Profile 머리 줄 = 앱 content(지디 판 · ca1de57df) */
-const MODAL_COMP = { kind: { 'mdl-variant:0-0': 'mdl-variant', 'mdl-ratio:end': 'mdl-ratio' }, content: { 'mdl-icon-pick:0-0': ['mdl-icon-pick', 'mdl-icon-more'], 'mdl-isize-number:0-0': 'mdl-isize-number', 'mdl-pf-img-btn:0-0': ['mdl-pf-img-btn', 'mdl-pf-img-input'], 'mdl-pf-img-btn:end': 'mdl-pf-clear', 'mdl-pf-side-group:0-0': 'mdl-pf-side-group', 'mdl-pf-size-number:0-0': 'mdl-pf-size-number', 'mdl-pf-overlay:0-0': 'mdl-pf-overlay', 'mdl-pf-emoji:0-0': 'mdl-pf-emoji' } };
+/* U403 blk (frame#3 · 카탈로그 73559e6) — Width/Height sizing = mdl-wm·mdl-hm(prop-modal.js:233 · 배선 :615 id) */
+const MODAL_COMP = { kind: { 'mdl-variant:0-0': 'mdl-variant', 'mdl-wm:0-0': 'mdl-wm', 'mdl-hm:0-0': 'mdl-hm', 'mdl-ratio:end': 'mdl-ratio' }, content: { 'mdl-icon-pick:0-0': ['mdl-icon-pick', 'mdl-icon-more'], 'mdl-isize-number:0-0': 'mdl-isize-number', 'mdl-pf-img-btn:0-0': ['mdl-pf-img-btn', 'mdl-pf-img-input'], 'mdl-pf-img-btn:end': 'mdl-pf-clear', 'mdl-pf-side-group:0-0': 'mdl-pf-side-group', 'mdl-pf-size-number:0-0': 'mdl-pf-size-number', 'mdl-pf-overlay:0-0': 'mdl-pf-overlay', 'mdl-pf-emoji:0-0': 'mdl-pf-emoji' } };
 const MODAL_COMPX = { kind: RATIO_KIND(), content: { notes: omitsIf({ ...dims(['mdl-icon-pick:0-0', 'mdl-isize-number:0-0'], '아이콘 모달에만 있어요'), ...dims(['mdl-pf-img-btn:0-0'], '기본·점선 모달에만 프로필이 있어요'), ...dims(['mdl-pf-side-group:0-0', 'mdl-pf-size-number:0-0', 'mdl-pf-overlay:0-0'], '프로필을 넣으면 바꿀 수 있어요') }) } };
 /* 모달 패널(prop-modal.js) — 38 · grid-2 만 칸 간격(mdl-gap-number) */
 const MODAL_SEC = {
@@ -231,7 +233,7 @@ export default {
     {
       sel: '.zoom-block', p: 'zm', block: '68', compDoc: 'section-component-68@main',
       sec: {
-        kind: { 'zm-shape:0-0': 'zm-shape' },
+        kind: { 'zm-shape:0-0': 'zm-shape', 'zm-tx-on:0-0': 'zm-tx-on' },   /* U403 blk (frame#15) — 글자 층 켬끔 체크(prop-zoom.js:163 · 배선 :371 id) */
         content: { 'zm-img-btn:0-0': 'zm-img-btn', 'zm-img-btn:end': 'zm-img-clear', 'zm-img-drop:0-0': 'zm-img-drop' },
         'special:Handles': { 'zm-ab-reset:0-0': 'zm-ab-reset' },
         size: { 'dimensions:0-0': 'zm-size-num' },   /* 지디 Q7 — 크기 한 칸(= 가로 · 모양이 비율을 정함) · id·범위·배선(wireLayoutSection w) 그대로 */
@@ -266,7 +268,7 @@ export default {
     },
     {
       sel: '.frame-block[data-layout="grid"]', p: 'ss', block: 'ng', compDoc: 'section-component-ng@main',
-      sec: { ...FRAME_GRID_SEC, ...NG_COMP }, exc: { ...FRAME_EXC(FRAME_HAS), ...NG_COMPX },
+      sec: { ...FRAME_GRID_SEC, ...NG_COMP }, exc: { ...FRAME_EXC([...FRAME_HAS, 'gif']), ...NG_COMPX },
     },
     /* 칸·안쪽 틀(새 그리드 칸 ngc · 배너 안쪽 48 · 슬라이드 칸 42) — Design 다리는 아래 일반 프레임과 같음(FRAME_SEC · 꽉 참이면 스택 Gap 까닭) · Component 문서만 그 블럭 것 */
     ...[['.frame-block[data-grid-cell="true"]', 'ngc', NGC_COMP, { template: NGC_TPL }], ['.frame-block[data-banner-preset] > .frame-block', '48', BANNER_COMP, BANNER_COMPX(true), 'x:bannerFrame'], ['.frame-block[data-sld-cell="1"]', '42', SLD_COMP, SLD_COMPX, 'x:slideCell']].flatMap(([sel, nn, sec, exc, blk = nn]) => [   /* blk = blkOf 열쇠(대성 판 · ccc4cdb06) — 안쪽 틀·슬라이드 칸은 바깥 블럭 only 를 안 받음 */
