@@ -83,7 +83,7 @@ export function showGradientProperties(block) {
           ${DIRS.map(d => `<option value="${d.v}" ${direction===d.v?'selected':''}>${d.label}</option>`).join('')}
         </select>
       </div>`),
-      sec('fill', fillSectionHTML({ prefix: 'grad-fill', kind: style === 'radial' ? 'radial' : 'linear', removeWhy: '그라데이션 블럭은 칠을 지울 수 없어요 — 블럭째 지우세요',
+      sec('fill', fillSectionHTML({ prefix: 'grad-fill', noEnds: !!window.dstdApply?.FAMILY?.asset, kind: style === 'radial' ? 'radial' : 'linear', removeWhy: '그라데이션 블럭은 칠을 지울 수 없어요 — 블럭째 지우세요',
         colorHtml: colorFieldHTML({ idPrefix: 'grad-fill', hex: _stops0[0]?.color || startColor, alpha: 100, gradientCss: _gradCss(style, direction, _stops0) })
           .replace('class="prop-color-alpha-input"', 'class="prop-color-alpha-input" readonly title="정지점마다 투명도 — 아래 목록"')
           .replace('class="prop-color-hex"', 'class="prop-color-hex" readonly title="그라디언트 색은 견본(칩)이나 아래 정지점에서 고쳐요"'),   // QA ④ c16 — 머리줄 hex 쓰는 길 없음(onApply 0) → 받는 척 0
@@ -95,7 +95,7 @@ export function showGradientProperties(block) {
       /* ★표준 Layout L2(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 슬라이더 걷음 · 숫자 칸 id·범위·dataset.gradWidth/gradHeight 무변 · 비율 사슬 기본 끔 */
       sec('size', `${layoutSizeRowHTML({ prefix: 'grad', chain: { on: ratioLockOn(block, false) },
         w: { id: 'grad-width-num', value: width, min: 200, max: 1200 }, h: { id: 'grad-height-num', value: height, min: 50, max: 1500 }, std: compTabInScope(block) })}`, { std: compTabInScope(block) }),   // F4-b 409 ⑥ 표준 꼴(벡터·도형 꼴 · 깃발 뒤)   // R8ⓑ(rp120 · 현빈 261119) «우측 컨트롤로 크기 조절» 힌트 걷음 — W/H 칸이 바로 이 줄이다(FigCraft 패널엔 안내 문단 없음 widgets.rs)
-      sec('appearance', appearanceSectionHTML({ prefix: 'grad', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: compTabInScope(block) }), { fold: compTabInScope(block) ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'grad' }) }),   // 표준 Appearance A4 — Opacity 만(새 절)
+      sec('appearance', appearanceSectionHTML({ prefix: 'grad', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: compTabInScope(block) }), { fold: compTabInScope(block) ? 'open' : undefined, headTools: window.dstdApply?.FAMILY?.asset ? '' : appearanceHeadToolsHTML({ prefix: 'grad' }) }),   // 표준 Appearance A4 — Opacity 만(새 절) · U403 A5 — asset 깃발 켜면 머리 눈(보류 = 막힌 칸) 안 그림(지디 261227 · 카탈로그 endNot app-eye 67)
     ],
   });
 
