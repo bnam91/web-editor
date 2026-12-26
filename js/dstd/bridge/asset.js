@@ -44,8 +44,9 @@ const ASSET_SEC = {
   template: TPL,
 };
 /* Component 절(카탈로그 section-component-NN@main · 머리 줄 state = 앱 data-sec-state) — 다리 = 앱 id(노드째) · 덮개 = 문서 줄 rid */
+const RATIO_COMP = { 'asset-ratio:end': 'asset-ratio' };   /* 비율 사슬 = Component kind 줄 끝 칸(D4c 660012c · 지디 261227 «잃는 기능 → Component» · prop-asset.js:375) */
 const LOGO_COMP = {
-  kind: { 'prop-type-group:0-0': '[data-sec-state="kind"] .prop-type-group' },
+  kind: { 'prop-type-group:0-0': '[data-sec-state="kind"] .prop-type-group', ...RATIO_COMP },
   /* 판 ⓓ(지디 261225) = 앱 따라 두 줄 replace·remove(다음 카탈로그 묶음) · 그 전 = 옛 문서 줄 asset-upload-btn 에 둘 */
   content: { 'asset-fit-group:0-0': 'asset-fit-group', 'asset-pos-btn:0-0': 'asset-pos-btn', 'asset-replace-btn:0-0': 'asset-replace-btn', 'asset-remove-btn:0-0': 'asset-remove-btn', 'asset-upload-btn:0-0': ['asset-upload-btn', 'asset-replace-btn'], 'asset-upload-btn:end': 'asset-remove-btn' },
   'special:Trim': { 'vtrim-range:0-0': 'vtrim-range' },
@@ -78,7 +79,7 @@ export default {
       note: ['Templates = 판정 5 (가) 반영 중 · 시험 전 — 표준 틀(TPL)', 'Gap = 자식 없음 → 줄 skip(꺼진 칸 0)', '면별 굵기 = 판정 8 (가) 반영 중 · 시험 전 — 선 몸(asset-stroke-controls) 다리 · 덩이 asset-stroke-sides = drop(hidden + data-std-drop)'],
     },
     {
-      sel: '.asset-block', blocks: ['14', '15', '16', '17', '18'], p: 'asset', sec: ASSET_SEC, exc: ASSET_EXC,
+      sel: '.asset-block', blocks: ['14', '15', '16', '17', '18'], block: '14,15,16,17,18', p: 'asset', compDoc: 'section-component-14@main', sec: { ...ASSET_SEC, kind: { 'prop-type-group:0-0': '[data-sec-state="kind"] .prop-type-group', ...RATIO_COMP } }, exc: ASSET_EXC,   /* 문서 14~18 = 같은 지문(1214790f) → 14 한 벌 */
       note: ['14~18 = 같은 패널 · DOM 가름 없음(크기만) — 조사 c 수가 블럭마다 달라도 다리는 한 벌'],
     },
     {
@@ -101,7 +102,7 @@ export default {
     {
       sel: '.gradient-block', blocks: ['67'], p: 'grad', compDoc: 'section-component-67@main',
       sec: {
-        kind: { 'grad-style:0-0': 'grad-style', 'grad-direction': 'grad-dir-row' },   /* 판 ⓐ — 방향 줄 = 앱 kind 절(다음 카탈로그 묶음 state) · 줄째(#grad-dir-row 배선이 display 켬·끔) */
+        kind: { 'grad-style:0-0': 'grad-style', 'grad-ratio:end': 'grad-ratio', 'grad-direction': 'grad-dir-row' },   /* grad-ratio = 비율 사슬 Component(D4c · prop-gradient.js:423) */   /* 판 ⓐ — 방향 줄 = 앱 kind 절(다음 카탈로그 묶음 state) · 줄째(#grad-dir-row 배선이 display 켬·끔) */
         fill: { 'color:0-0': 'grad-fill-hex' },
         template: TPL,
         size: { 'dimensions:0-0': 'grad-width-num', 'dimensions:0-1': 'grad-height-num' },
@@ -114,8 +115,9 @@ export default {
       note: ['Gap = 자식 없음 → 줄 skip(꺼진 칸 0)', 'U403 A5(지디·대성 261227) — 깃발 asset 켜면 늘 막힌 칸 안 그림(prop-gradient.js): Appearance 머리 눈(블럭 보이기 보류) · Fill grad-fill-eye «곧 지원»·grad-fill-remove «칠을 지울 수 없어요»', 'Position 절 없음(늘 떠 있음 · 일부러) — 앱에 절 자체가 없어 skip 불필요'],
     },
     {
-      sel: '.vector-block', blocks: ['69', '69m'], p: 'vb',
+      sel: '.vector-block', blocks: ['69', '69m'], block: '69,69m', p: 'vb', compDoc: 'section-component-69@main',   /* 새 문서 69·69m(D4c b1e5a25 · 같은 지문) = kind 머리 + 비율 사슬 한 줄 */
       sec: {
+        kind: { 'vb-ratio:end': 'vb-ratio' },   /* 앱에 kind 절 없음 → 덧 머리 절(applyComp) · prop-vector.js:127 */
         position: pos('vb', { rot: 'vb-rotate-deg', r90: 'vb-rotate-90' }),
         fill: { 'color:0-0': 'vb-hex' },
         size: { 'dimensions:0-0': 'vb-w', 'dimensions:0-1': 'vb-h' },
