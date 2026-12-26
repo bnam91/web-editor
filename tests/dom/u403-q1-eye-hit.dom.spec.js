@@ -2,7 +2,7 @@
  * 잼: 실앱 창 1440×900 과 1600×1400 에서 눈 단추 가운데 elementFromPoint = 눈(또는 그 안)인가 · 눈·알파 사각 · 겹침 넓이 · 판정 없음(진단 · 실패 = 가려짐 근거) */
 const { test, expect } = require('@playwright/test');
 const { boot, openBlock } = require('./_u403-S3.js');
-const CASES = [['22', '#shape-fill-eye'], ['45', '#brg-fill-eye'], ['32', '#grb-fillsec-eye']];
+const CASES = [['22', '#shape-fill-eye'], ['45', '#brg-fill-eye'], ['32', '#grb-fillsec-eye'], ['28', '#ss-fill-eye']];   /* 28 = frame 표본(대성·지디 261227 · openBlock 이 깃발 다 켬 = frame 켬) */
 for (const [w, h] of [[1440, 900], [1600, 1400]]) for (const [n, eye] of CASES) {
   test(`눈 가림 ${n} @${w}×${h}`, async ({ page }) => {
     test.setTimeout(90000);
