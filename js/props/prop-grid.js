@@ -2,7 +2,7 @@
    구조(컬럼/라인 추가·삭제)는 CDP/updateGridBlock 영역 — 패널은 간격·정렬·행 높이만 다룬다(P1.5: 글자는 캔버스 인라인 편집 — js/block-drag.js). */
 import { propPanel } from '../globals.js';
 import { parseRatio, parseRatioStrict, noticeRatioRejected, buildGridPicker, alignBtn, borderBtn, bindSlider, blockHeaderHTML, disclosureChevronHtml,
-  discSecOpen as _grdSecOpen, discSecToggle as _grdSecToggle, disclosureSectionHtml as _grdDisclosureHtml, wireDisclosureSection as _grdWireDisclosure, animGifBtnHTML, wireAnimGifBtn, checkHTML } from './_helpers.js';
+  discSecOpen as _grdSecOpen, discSecToggle as _grdSecToggle, disclosureSectionHtml as _grdDisclosureHtml, wireDisclosureSection as _grdWireDisclosure, animGifBtnHTML, wireAnimGifBtn, checkHTML, stdFold } from './_helpers.js';
 /* ★상·하한은 한 곳에서만 온다 — IMG_MIN_PCT 는 캔버스 코너 드래그(resizeGridImage)가 쓰는
    «그» 하한이다. 패널의 폭(%) 칸이 같은 수를 쓰게 import 한다(손으로 5 를 적지 않는다). */
 import { ROW_H_MAX, IMG_MIN_PCT } from '../grid-cell-resize.js';
@@ -4296,7 +4296,7 @@ export function showGridProperties(block, addrArg) {
   const _cA = _grdAllCellsParts(block, _target, _tAt), _cK = _grdCellParts(_anyHit, block);   // ★② U4 D3 — 칸 꾸미기 = Fill·Padding·Appearance·Layout 조각
   const _typo = _grdTypoParts(_hit, block);
   const _fx = _grdFxParts(_anyHit || _nestD1, block);
-  const _fd = compTabInScope(block) ? { fold: 'open' } : {};   // U403 F4 — 표준 절(stroke·effects) 머리 접기만 · Component 절 머리 접기 = _panel-frame 한 곳(지디 판 · srv a237) · 범위 밖 = 옛 바이트
+  const _fd = stdFold(block);   // U403 F4 — 표준 절(stroke·effects) 머리 접기만 · Component 절 머리 접기 = _panel-frame 한 곳(지디 판 · srv a237) · 범위 밖 = 옛 바이트
   /* U403 F4(지디 판 · 대성 CTGTB4 261227) — stroke·effects 머리: 37 인포 = CTGTB4 «stroke | grd-stroke-on» · «effects | grd-fx-add-btn» 일부러 → 옛 꼴 그대로 · 29·55 = 문서 접기.
      블럭 열쇠 갈래는 srv A1 3f2efd98e(block-key) 오면 그쪽으로 옮길 수 있음 — 지금은 여기서 ifgPreset 으로 가름 */
   const _fdSE = block.dataset.ifgPreset ? {} : _fd;

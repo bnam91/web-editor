@@ -1,5 +1,5 @@
 import { propPanel } from '../globals.js';
-import { blockHeaderHTML, escHtml, wireRotRow, checkHTML, wireNumberScrub } from './_helpers.js';
+import { blockHeaderHTML, escHtml, wireRotRow, checkHTML, wireNumberScrub, stdFold } from './_helpers.js';
 import { positionSectionHTML, positionHeadToolsHTML, wirePositionSection } from './_position-section.js';   // 표준 Position 절(0.9.14 73행 P3)
 import { renderPanel, sec, compTabInScope } from './_panel-frame.js';   // ⑤ F5-a — 범위(COMP_TAB_FAMILY.f5) 뒤에만 표준 꼴 덧(깃발 끔 = 옛 바이트)
 import { buildTypographySectionHtml } from './_typo-section.js';   // 표준 Typography 절(시트 221) — 기본·텍스트 스티커 같은 한 벌(p 'stk-typo')
@@ -455,7 +455,7 @@ ${std ? /* ⑤ F5-a 197·130 — 늘 보이는 슬라이더 셋 걷음 = 표준 
     }
   }
   const KEYS = ['kind', 'content', 'position', 'size', 'padding', 'appearance', 'typography', 'fill', 'stroke', 'effects'];
-  const _fd = std ? { fold: 'open' } : {};   // U403 F7 — 깃발 켬 = 표준 절 머리 공용 접기(카탈로그 end-slot-fold · Typography·Stroke·Effects · 60 Appearance) · 끔 = 옛 바이트
+  const _fd = stdFold(block);   // U403 F7 — 깃발 켬 = 표준 절 머리 공용 접기(카탈로그 end-slot-fold · Typography·Stroke·Effects · 60 Appearance) · 끔 = 옛 바이트
   const OPTS = {
     kind: { id: 'stk-fav-section', headTools: `
         <button class="prop-action-btn" id="stk-fav-add" title="${FAV_ALLOWED_SHAPES.includes(shape) ? 'Add to favorites' : "This sticker type can't be a favorite"}"${FAV_ALLOWED_SHAPES.includes(shape) ? '' : ' aria-disabled="true"'}

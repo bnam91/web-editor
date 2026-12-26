@@ -17,7 +17,7 @@ const _gradOf = (c) => (fillKindOfCss(c) === 'solid' ? '' : c);   // grad 패널
 import { hasSides, readSides, writeSides, sidesMixed } from '../stroke-look.js';
 /* ★1017a5 — ★배경 크기 칸의 ★현재값·기본값은 js/frame-bg.js 가 정본(⛔사본 금지 · 그 머리말 :22). */
 import { frameBgSize, pickerFitToBgSize, bgSizeToPickerFit } from '../frame-bg.js';
-import { alignBtn, blockHeaderHTML, escHtml, wireRotRow, checkHTML, wireKindMenu, setFieldOff, kindSelectRowHTML } from './_helpers.js';
+import { alignBtn, blockHeaderHTML, escHtml, wireRotRow, checkHTML, wireKindMenu, setFieldOff, kindSelectRowHTML, stdFold } from './_helpers.js';
 import { positionSectionHTML, positionHeadToolsHTML, wirePositionSection } from './_position-section.js';   // 표준 Position 절(0.9.14 73행 P1 · 첫 소비자)
 import { renderPanel, sec, fieldRowHTML, unwrapSection, expandSection, compTabInScope } from './_panel-frame.js';   /* unwrapSection — _typo-section 빌더가 «절 통째»를 주므로 몸통만(U0c) */
 /* ★오버레이(플로팅) — T3(현빈 섹션메모 `sec_3e0suk0` 「모달 오버레이 기능이 안 보인다」 · 2026-10-07).
@@ -166,7 +166,7 @@ export function showModalProperties(block) {
       sizeMin: 10, sizeMax: 60,
     }));
   const _fill = unwrapSection(buildFillSectionHtml({ p: 'mdl-typo', colorHex: _swatchHex(textColor), alpha: parseAlphaFromColor(textColor) }));
-  const _f6 = compTabInScope(block), _fd = _f6 ? { fold: 'open' } : {};   // ⑥ F6-d — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 부위 색 = Component) · 끔 = 옛 바이트
+  const _f6 = compTabInScope(block), _fd = stdFold(block);   // ⑥ F6-d — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 부위 색 = Component) · 끔 = 옛 바이트
   renderPanel(block, {
     header: blockHeaderHTML({
       icon: `          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#888" stroke-width="1.3">

@@ -6,7 +6,7 @@ const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
 const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
 const cornersRedraw = (w, a) => globalThis.cornerRadii?.cornersRedraw(w, a) ?? true;
 import { propPanel } from '../globals.js';
-import { blockHeaderHTML } from './_helpers.js';
+import { blockHeaderHTML, stdFold } from './_helpers.js';
 import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
 import { effectRowHTML } from './_effects-section.js';   // 표준 Effects 줄(0.9.14 224 · RPQA-G3 245 #31)
 import { fxAddOffHTML } from '../effects-registry.js';   // RPQA-G3 245 — Effects 머리 = 막힌 «효과 추가»(까닭 title · zoom·cert 꼴)
@@ -25,7 +25,7 @@ export function showInnerCardProperties(block) {
   const shadow = block.dataset.shadow || 'none';
   const _esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-  const _f6 = compTabInScope(block), _fd = _f6 ? { fold: 'open' } : {};   // ⑥ F6-b — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 블럭 전용 칸 = Component) · 끔 = 옛 바이트
+  const _f6 = compTabInScope(block), _fd = stdFold(block);   // ⑥ F6-b — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 블럭 전용 칸 = Component) · 끔 = 옛 바이트
   renderPanel(block, {
     header: blockHeaderHTML({
       icon: `          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#888" stroke-width="1.3">

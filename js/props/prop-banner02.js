@@ -5,7 +5,7 @@ const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
 const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
 const cornersRedraw = (w, a) => globalThis.cornerRadii?.cornersRedraw(w, a) ?? true;
 import { propPanel } from '../globals.js';
-import { blockHeaderHTML, disclosureSectionHtml, discSecOpen, discSecToggle, alignBtn } from './_helpers.js';
+import { blockHeaderHTML, disclosureSectionHtml, discSecOpen, discSecToggle, alignBtn, stdFold } from './_helpers.js';
 import { renderPanel, sec, expandSection, compTabInScope } from './_panel-frame.js';
 import { colorFieldHTML, wireColorField } from './color-picker.js';
 import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, setFillKindName, fillLast, fillKindOfCss, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';
@@ -197,7 +197,7 @@ export function showBanner02Properties(block, activeIdxArg) {
 
   /* right-panel-unify U5 — 옛 절(Variant · 좌우 바꾸기 · Size · Background · Text Lines · 줄 카드 · Image · Text Align)을 정본 절로.
      좌우 바꾸기 = 배치 구조 → Layout(Text Align 과 같은 절) · 패딩 제외 → Padding · 반경 → Appearance · 배경색 → Fill · 줄(칩·카드·추가)과 이미지 → Content. */
-  const _f6 = compTabInScope(block), _fd = _f6 ? { fold: 'open' } : {};   // ⑥ F6-d — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 부위 색 = Component) · 끔 = 옛 바이트
+  const _f6 = compTabInScope(block), _fd = stdFold(block);   // ⑥ F6-d — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 부위 색 = Component) · 끔 = 옛 바이트
   renderPanel(block, {
     header: blockHeaderHTML({
       icon: `          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3">

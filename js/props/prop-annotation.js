@@ -1,7 +1,7 @@
 // prop-annotation.js — 어노테이션 우측 속성 패널
 // 프리셋 / 선 / 시작점 / 라벨 (디자인 시스템 공용 컴포넌트 사용)
 import { propPanel } from '../globals.js';
-import { blockHeaderHTML, escHtml, checkHTML, wireNumberScrub } from './_helpers.js';
+import { blockHeaderHTML, escHtml, checkHTML, wireNumberScrub, stdFold } from './_helpers.js';
 import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
 import { positionHeadToolsHTML, positionSectionHTML } from './_position-section.js';   // 표준 Position 절(시트 222) — 몸 = 표준(std128 W8b R1)
 import { buildTypographySectionHtml } from './_typo-section.js';   // 표준 Typography 절(시트 221) — 크기칸만(챗 선례 prop-chat.js)
@@ -355,7 +355,7 @@ export function showAnnotationProperties(block) {
   // ★1013t2C7 시작점 회전 — 삼각형·화살촉만(다른 모양엔 «방향»이 없다). 모양을 바꿔도 데이터는 남는다.
   const rotatable = st.anchorShape === 'triangle' || st.anchorShape === 'arrowhead';
 
-  const _fd = compTabInScope(block) ? { fold: 'open' } : {};   // U403 F7 — 깃발 켬 = 표준 절 머리 공용 접기(Appearance·Typography·Stroke · 카탈로그 end-slot-fold · Component 절 접기 = _panel-frame 몫) · 끔 = 옛 바이트
+  const _fd = stdFold(block);   // U403 F7 — 깃발 켬 = 표준 절 머리 공용 접기(Appearance·Typography·Stroke · 카탈로그 end-slot-fold · Component 절 접기 = _panel-frame 몫) · 끔 = 옛 바이트
   renderPanel(block, {
     header: blockHeaderHTML({
       icon: `          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#888" stroke-width="1.3" stroke-linecap="round">

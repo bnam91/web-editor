@@ -1,5 +1,5 @@
 import { propPanel } from '../globals.js';
-import { blockHeaderHTML, checkHTML } from './_helpers.js';
+import { blockHeaderHTML, checkHTML, stdFold } from './_helpers.js';
 import { wireFloatToggle, wireFloatPosition, isFloat } from '../overlay-float.js';   // 234 IAL — 공용 꼴(prop-cert 와 같은 길)
 import { renderPanel, sec, expandSection, selectionColorsSectionHTML, compTabInScope } from './_panel-frame.js';
 import { positionHeadToolsHTML, positionSectionHTML } from './_position-section.js';   // 표준 Position 머리(시트 222) — 몸 = 부품에 칸 없음(옛 그대로 · 탑 보고)
@@ -150,7 +150,7 @@ export function showChatProperties(block) {
   /* U5 — 공용 Typography 절은 아직 자기 껍데기(prop-section·제목)를 들고 온다(_typo-section.js · U2 몫) — 틀 절 안에선 몸통만.
      shortcut: 문자열 벗기기 · U2 가 몸통만 내게 바꾸면 이 replace 는 아무 일도 안 한다(그때 지운다). */
   const _bodyOnly = (h) => h.replace(/^\s*<div class="prop-section">\s*<div class="prop-section-title">[^<]*<\/div>/, '<div>');
-  const _f6 = compTabInScope(block), _fd = _f6 ? { fold: 'open' } : {};   // ⑥ F6-d — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 부위 색 = Component) · 끔 = 옛 바이트
+  const _f6 = compTabInScope(block), _fd = stdFold(block);   // ⑥ F6-d — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 부위 색 = Component) · 끔 = 옛 바이트
   renderPanel(block, {
     header: blockHeaderHTML({
       icon: `          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#888" stroke-width="1.3">

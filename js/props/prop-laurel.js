@@ -1,5 +1,5 @@
 import { propPanel } from '../globals.js';
-import { blockHeaderHTML, discSecOpen, discSecToggle, disclosureChevronHtml } from './_helpers.js';
+import { blockHeaderHTML, discSecOpen, discSecToggle, disclosureChevronHtml, stdFold } from './_helpers.js';
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // C8 13073 P1 — 표준 Position 공용(몸·머리)
 import { wireFloatToggle, wireFloatPosition, isFloat } from '../overlay-float.js';   // 234 IAL — 공용 꼴(prop-cert 와 같은 길)
 import { renderPanel, sec, expandSection, compTabInScope } from './_panel-frame.js';
@@ -115,7 +115,7 @@ export function showLaurelProperties(block) {
      ★U6(수지 발주32) — 일괄 줄은 칸 카드와 «같은 이름표»라 어느 쪽이 일괄인지 사라졌다 ⇒ 그리드 범위 표기(「가로 정렬 · 모든 열」 · data-scope)와 같은 꼴로 「… · 모든 칸」 + data-scope="all" + title(56px 라벨에서 잘려도 전문).
      ★RP-LAUREL-SCOPE-LABEL-TRUNCATED-01(현빈 ⓑ 261117) — «잎 크기 · 모든 칸» 은 56px 라벨에서 «잎 크기 · …» 로 잘려 범위가 안 읽혔다 ⇒ 이름표를 «일괄 크기·간격·채움·색상» 으로 짧게(범위 낱말이 맨 앞) · title 전문·data-scope 그대로.
      「일괄」 값은 그 속성의 절(간격=Layout · 잎 크기=Size · 잎 채움/색=Fill)에, 칸 카드(per-cell)는 Content 한 절 안(§3-2 반복 항목). */
-  const _f6 = compTabInScope(block), _fd = _f6 ? { fold: 'open' } : {};   // ⑥ F6-c — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 부위 색 = Component) · 끔 = 옛 바이트
+  const _f6 = compTabInScope(block), _fd = stdFold(block);   // ⑥ F6-c — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 부위 색 = Component) · 끔 = 옛 바이트
   renderPanel(block, {
     panel: 'padBeforeLayout',
     header: blockHeaderHTML({

@@ -1,6 +1,6 @@
 // prop-comparison.js — 비교 블록 우측 프로퍼티 패널 (N칼럼: 1:1, 1:1:1 …)
 import { propPanel } from '../globals.js';
-import { blockHeaderHTML } from './_helpers.js';
+import { blockHeaderHTML, stdFold } from './_helpers.js';
 import { renderPanel, sec, expandSection, compTabInScope } from './_panel-frame.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A2 · A4 Opacity)
 import { layoutPadSlotHTML, layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L3·L4 · C1)
@@ -195,7 +195,7 @@ export function showComparisonProperties(block) {
     `<button class="prop-align-btn${i === featuredIdx ? ' active' : ''}" data-feat="${i}" style="flex:1 0 auto;">Column ${i + 1}</button>`).join('');
 
   const colParts = cols.map((c, i) => colSection(c, i));
-  const _f6 = compTabInScope(block), _fd = _f6 ? { fold: 'open' } : {};   // ⑥ F6-a — 묶음 깃발 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄) · 끔 = 옛 바이트
+  const _f6 = compTabInScope(block), _fd = stdFold(block);   // ⑥ F6-a — 묶음 깃발 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄) · 끔 = 옛 바이트
   renderPanel(block, {
     header: blockHeaderHTML({
       name: d.layerName,
