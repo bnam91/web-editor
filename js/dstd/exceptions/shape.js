@@ -1,11 +1,6 @@
 /* 생성 = tools/dstd-gen.mjs(조사 g1~g8.json) · 손으로 고치지 마 · 꼴 = js/dstd/bridge.js · exceptions.js 머리말 */
 export default {
  "position": {
-  "dim": {
-   "head:end-0": "이 블럭은 이 칸을 받지 않아요",
-   "alignment:end": "이 블럭은 이 칸을 받지 않아요",
-   "head:end-2": "이 블럭은 이 칸을 받지 않아요"
-  },
   "notes": [
    {
     "block": "33",
@@ -71,6 +66,21 @@ export default {
     "rule": "회전 저장 키 = data-shape-rotation(rotation 아님)",
     "src": "props/prop-shape.js:247",
     "keep": "키 그대로"
+   },
+   {
+    "block": "25,33,26,34,44,45,22,46,24",
+    "rule": "head:end-0 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0(지디 261227) · 이 블럭에서 일하면 다리로"
+   },
+   {
+    "block": "34,24",
+    "rule": "alignment:end 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0(지디 261227) · 이 블럭에서 일하면 다리로"
+   },
+   {
+    "block": "44",
+    "rule": "head:end-2 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0(지디 261227) · 이 블럭에서 일하면 다리로"
    }
   ],
   "rest": [
@@ -188,18 +198,20 @@ export default {
     "rule": "layout 절 몸 = 원·별 간격만 → 화살표는 빈 절",
     "src": "js/props/prop-shape.js:254-255",
     "keep": "표준 Layout 한 절로 합칠 때 빈 Gap 줄 안 그림"
+   },
+   {
+    "block": "44,24",
+    "rule": "head:end-0 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0(지디 261227) · 이 블럭에서 일하면 다리로"
+   },
+   {
+    "block": "44",
+    "rule": "head:end-1 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0(지디 261227) · 이 블럭에서 일하면 다리로"
    }
-  ],
-  "dim": {
-   "head:end-0": "이 블럭은 이 칸을 받지 않아요",
-   "head:end-1": "이 블럭은 이 칸을 받지 않아요"
-  }
+  ]
  },
  "fill": {
-  "dim": {
-   "head:end-0": "이 블럭은 이 칸을 받지 않아요",
-   "cvar:0-0": "«도형 칠은 색 변수 묶기가 아직 없어요»"
-  },
   "notes": [
    {
     "block": "25",
@@ -305,6 +317,16 @@ export default {
     "rule": "부위 색 넷 = Fill 안(미이전) — 다른 복합 블럭은 Component 로 옮김",
     "src": "js/props/prop-radial.js:252-258",
     "keep": "표준 바꿀 때 Component 로 뺄 칸(c)"
+   },
+   {
+    "block": "25,44,22,46",
+    "rule": "head:end-0 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0(지디 261227) · 이 블럭에서 일하면 다리로"
+   },
+   {
+    "block": "26,22",
+    "rule": "cvar:0-0 안 그림 — «도형 칠은 색 변수 묶기가 아직 없어요»",
+    "keep": "흐림 0(지디 261227) · 이 블럭에서 일하면 다리로"
    }
   ],
   "rest": [
@@ -670,15 +692,17 @@ export default {
   ]
  },
  "layoutguide": {
-  "dim": {
-   "grid-guide:end": "이 블럭은 이 칸을 받지 않아요"
-  },
   "notes": [
    {
     "block": "34",
     "rule": "앱 패널에 이 절 자체가 없음 — 페이지 전용 절(prop-page.js:397)",
     "src": "js/props/prop-gap.js:21-28",
     "keep": "표준 절로 바꿀 때 절 통째 흐림+까닭(dimAll 꼴) 또는 안 그림 판정"
+   },
+   {
+    "block": "34",
+    "rule": "grid-guide:end 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0(지디 261227) · 이 블럭에서 일하면 다리로"
    }
   ]
  },
