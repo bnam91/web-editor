@@ -8,7 +8,7 @@
  * 상태(SETUP): 기본 상태에 없는 칸(칸·줄·조각 고름 · 차트 꼴 등) = 블럭마다 세운 상태를 차례로 · 어느 상태에도 없는 줄/절 = «기본 상태에 없음 · 시험 못 함»(빨 아님 · 표지)
  *   근거 = component-tab-catalog COND·KID·NEST·IMGKID 꼴 + docs/goditor-api-reference.md + 문서 note 의 앱 파일 · 상태 손은 이름으로 고른 앱 함수 부름(페이지 CSP 가 문자열 eval 막음)
  * 깃발 끔 = 바탕 6ecb8848a 패널(휘발 거름) — 묶음마다 블럭 하나 · 픽스처 = CTI_WRITE=1 GD1001_ROOT=<6ecb8848a 판> 로 한 번 찍음
- * 37 인포 = 바탕은 component-tab-catalog ⓕ 몫(여기 안 겹침 · 37 문서 없음)
+ * 37 인포 = Component 문서로 넣음(현빈 결정 · 지디 261226 · 카탈로그 1f21afb) — 다른 블럭과 같은 ⓘⓛⓥ 자
  * 양성대조: 문서 줄 rid 를 바꾼 사본으로 그리면 ⓘ 빨(rest ≥1 · lrow 없음) · 그린 뒤 lrow 하나 지우면 ⓘ 빨
  * 머리 줄 state 없는 절(29·55 열 · 34 · 43 sec-line) = ⓘ 에서 셈 밖(머리 이름만 있음 · 앱 절 짝 못 정함) — ⓛ 은 셈 */
 const { test, expect } = require('@playwright/test');
@@ -28,7 +28,7 @@ const DOCS = Object.keys(SECTIONS).filter((k) => /^section-component-.+@main$/.t
   /* 같은 state 머리 여럿 = 한 몫(applyComp 가 state 로 합침 · a3e1af9d8) · state 없는 머리 = 따로 */
   let cur = null;
   for (const r of d.rows) {
-    if (r.kind === 'sec') { cur = (r.state && parts.find((p) => p.state === r.state)) || null; if (!cur) parts.push(cur = { state: r.state || null, heads: [], rows: [] }); cur.heads.push(r.rid); continue; }
+    if (r.kind === 'sec') { cur = (r.state && parts.find((p) => p.state === r.state)) || null; if (!cur) parts.push(cur = { state: r.state || null, heads: [], rows: [] }); cur.heads.push(r.rid); cur.dAdd ||= /덧 머리/.test(r.note || '') && /· D ·/.test(r.note || ''); continue; }
     /* 첫 #id = 글자로 시작 · 앞이 줄 머리나 빈칸(«01#0» 꼴 거름) · «-{color}» 꼴 = 앞 몫으로 [id^=] · «#id» 가 앱에선 class 인 줄 있음(icd-line-input · cmp-row-type · prop-cell-card) = id 또는 class */
     const m = /(?:^|\s)#([A-Za-z][\w-]*)/.exec(r.note || ''), x = m && m[1];
     cur?.rows.push({ rid: r.rid, id: x || null, q: x ? (x.endsWith('-') ? `:is([id^="${x}"], [class^="${x}"], [class*=" ${x}"])` : `:is([id="${x}"], [id^="${x}-"], .${x})`) : null, keep: /keepOld/.test(r.note || ''), mod: !!r.mod, hold: r.hold || null });
@@ -51,7 +51,7 @@ const ADD = {
   '13': ["addLinerBlock('arc-up')", 'text-block'], '19': ["addAssetBlock('logo')", 'asset-block'], '20': ['addIconCircleBlock()', 'icon-circle-block'],
   '21': ["addIconifyBlock('material-symbols:home', '', 64)", 'icon-block'], '22': ["addShapeBlock('rectangle')", 'shape-block'],
   '25': ["addShapeBlock('ellipse')", 'shape-block'], '27': ["addShapeBlock('star')", 'shape-block'], '28': ['addFrameBlock()', 'frame-block'],
-  '29': ['addGridBlock()', 'grid-block'], '30': ['addTableBlock()', 'table-block'], '31': ['addCanvasBlock()', 'canvas-block'],
+  '29': ['addGridBlock()', 'grid-block'], '37': ['addInfographicBlock()', 'grid-block'], '30': ['addTableBlock()', 'table-block'], '31': ['addCanvasBlock()', 'canvas-block'],
   '32': ['addGraphBlock()', 'graph-block'], '33': ['addDividerBlock()', 'divider-block'], '34': ['addGapBlock(undefined,{asSibling:true})', 'gap-block'],
   '35': ['addStepBlock()', 'step-block'], '36': ['addChatBlock()', 'chat-block'], '38': ['addModalBlock()', 'modal-block'],
   '39': ['addBuzzBlock()', 'frame-block'], '41': ['addCertBlock()', 'cert-block'], '42': ['addSlideBlock()', 'slide-block'],
@@ -66,7 +66,8 @@ const ADD = {
 
 /* 블럭마다 덧 상태(기본 '' 다음 차례로) · ADDX = 그 상태만 넣는 식 바꿈 */
 const GRID_ST = ['kid', 'div', 'img', 'gap', 'nest', 'rows2'];
-const SETUP = { '29': GRID_ST, '55': GRID_ST, '32': ['line', 'pair', 'pie', 'pieSel', 'radial', 'shape'], '43': ['cell', 'imgCell'], '31': ['card'], '46': ['item', 'centerImg'], '42': ['cell'], '09': ['item'], '19': ['collab'], '70': ['hid'], '71': ['hid'], '74': ['hid'] };
+/* 37 인포 = 그리드 상태 + pill(글 줄 bg = 알약 · prop-grid.js:3942 Pill fill · Radius 는 bg 있을 때만) — 37 머리 Content › Selected Line·Divider·Image·Nested Lines·Pill */
+const SETUP = { '29': GRID_ST, '55': GRID_ST, '37': [...GRID_ST, 'pill'], '32': ['line', 'pair', 'pie', 'pieSel', 'radial', 'shape'], '43': ['cell', 'imgCell'], '31': ['card'], '46': ['item', 'centerImg'], '42': ['cell'], '09': ['item'], '19': ['collab'], '70': ['hid'], '71': ['hid'], '74': ['hid'] };
 /* ⓥ 만 먼저 볼 상태 — 09 스타일 고름은 «고른 태그»에만 먹음(prop-label-group.js:222) = 사용자 길: 태그 누르고 고름 */
 const VFIRST = { '09': ['item'] };
 /* 손 단추가 있어야 반영되는 칸(값 = 만들기 매개 · 지디 261226 GO) — 사용자 길: 값 넣고 단추 누름 · actV 로 잼(새 모양 +1 · 꼴이 값을 따름 · 원 블럭 무변) */
@@ -132,6 +133,7 @@ async function openBlock(page, nn, st = '') {
       else if (st === 'gap') { window.updateGridBlock(b.id, { patchCell: { ...L0, type: 'gap' } }); addr = { r: 0, c: 0, li: 0 }; }
       else if (st === 'nest') { window.updateGridBlock(b.id, { patchCell: { ...L0, type: 'duo', gap: 8, valign: 'top', cols: [{ width: 50, lines: [{ type: 'body', text: 'a' }] }, { width: 50, lines: [{ type: 'body', text: 'b' }, { type: 'body', text: 'c' }] }] } }); addr = { r: 0, c: 0, li: 0, np: '0.0' }; }
       else if (st === 'rows2') window.updateGridBlock(b.id, { rows: [{ height: 'auto' }, { height: 'auto' }] });
+      else if (st === 'pill') { window.updateGridBlock(b.id, { patchCell: { ...L0, bg: '#ff8800' } }); addr = { r: 0, c: 0, li: 0 }; }
       else if (st === 'pieSel') pre = (x) => { x.classList.add('selected'); window.grbPieSelect(x, 0); };
       else if (st === 'shape') { const P = window.GRAPH_SHAPE.GRAPH_SHAPE_PRESETS; const f = Array.isArray(P) ? P[0] : Object.keys(P)[0]; b.dataset.barShape = typeof f === 'string' ? f : (f.value || f.id || f.key || f[0]); }
       else if (st === 'cell' && nn === '43' || st === 'imgCell') pre = (x) => { x.classList.add('selected'); window.cmpSetSelCells(x, [{ colIdx: 0, rowIdx: 0 }]); };
@@ -191,6 +193,11 @@ const docCheck = (page, doc) => page.evaluate((doc) => {
 }, doc);
 const fails = (res) => res.flatMap((r) => r.fail.map((f) => `«${r.state}» ${f}`));
 
+/* 상태 D 덧 머리(머리 note «덧 머리 · … · D ·») — 그 머리 줄 칸이 패널 어디엔가 있으면 절도 있어야(없으면 빨 «칸은 있는데 절 없음») · 칸도 없으면 셈 밖(30 그림 줄 0 등)
+ * 칸 = 줄 note 첫 #id(q) · id 없는 칸 = DQ(앱 글 꼴 · 다리 선택자와 따로 — 다리 열쇠가 깨져도 칸은 잡힘) · 47 퇴행(8a01ccbed · special:Typography 절 안 생김)을 셈 밖으로 넘겼던 눈먼 자리 막음 */
+const DQ = { 'bn2-line-name-tag': ['.prop-field-label', '#\\d+\\s*$'] };   /* 47 줄 이름표 «<역할> #n»(id 없음 · prop-banner02.js:227) */
+const dHas = (page, rows) => page.evaluate(({ rows, DQ }) => rows.some((r) => { const d = DQ[r.rid]; if (d) return [...document.querySelectorAll('#panel-right ' + d[0])].some((e) => new RegExp(d[1]).test(e.textContent.trim())); return !!(r.q && document.querySelector('#panel-right ' + r.q)); }), { rows, DQ });
+
 /* 첫 #id 들(선택자 q) — 패널 어디(any) · 탭 절 안(sec) · Design 탭 절 안(design = Component 절 아님 · tabOf 꼴) */
 const idsWhere = (page, qs) => page.evaluate((qs) => qs.map((q) => {
   const all = [...document.querySelectorAll('#panel-right ' + q)];
@@ -198,7 +205,7 @@ const idsWhere = (page, qs) => page.evaluate((qs) => qs.map((q) => {
   return { q, any: all.length > 0, sec: all.some((e) => e.closest('.prop-section[data-sec]')), design: all.some((e) => { const c = e.closest('.prop-section[data-sec]'); return c && !comp(c); }) };
 }), qs);
 
-/* 깃발 끔 패널 — ⓕ37 과 같은 거름 */
+/* 깃발 끔 패널 — 휘발 거름(옛 catalog ⓕ37 과 같은 꼴) */
 /* 블럭 id = <꼴>_<5>_<7> (tb_8zlrs_8o6dyfn · 만들 때마다 다름) · <꼴>_<6>(lrb_irly40 · 44 월계 머리 · b2 찾음 · 'lrb_' + 무작위 6) */
 const offSnap = (page) => page.evaluate(() => document.querySelector('#panel-right .panel-body').outerHTML.replace(/\b[a-z]+_[a-z0-9]{5}_[a-z0-9]{5,}\b/g, 'id#').replace(/\b[a-z]{2,5}_[a-z0-9]{6}\b/g, 'id#').replace(/asm-p\d+/g, 'asm-p#').replace(/\b(grd|sec|row|blk|cti)_[A-Za-z0-9_-]+/g, '$1_#').replace(/ data-copy-id="[^"]*"/g, '').replace(/\d{5,}/g, '#').replace(/ data-[a-z-]*(seed|time|ts|nonce|uid|rand)[a-z-]*="[^"]*"/g, ''));
 
@@ -277,17 +284,19 @@ test.describe('Component 탭 import — 문서 = 절 (기대 빨: B 묶음 들�
       await boot(page, true);
       const st = doc.parts.filter((p) => p.state);
       expect(st.length, `[문서] ${doc.id} 머리 줄 state 있음(없으면 셈 밖 · 문서 고칠 몫)`).toBeGreaterThan(0);
-      const got = {};
+      const got = {}, seen = {};
       for (const S of statesOf(doc.nn)) {
         if (st.every((p) => got[p.state])) break;
         const o = await openBlock(page, doc.nn, S);
         expect(o.err, `[상태] ${doc.nn} «${S || '기본'}» 패널 엶`).toBeUndefined();
         for (const r of await docCheck(page, doc)) if (!got[r.state] && r.fail[0] !== '절 없음') got[r.state] = { ...r, S };
+        for (const p of st) if (p.dAdd && !got[p.state] && !seen[p.state] && await dHas(page, p.rows)) seen[p.state] = S || '기본';
       }
-      const unt = st.filter((p) => !got[p.state]).map((p) => p.state);
+      const dMiss = st.filter((p) => p.dAdd && !got[p.state] && seen[p.state]).map((p) => `«${p.state}@${seen[p.state]}» 칸은 있는데 절 없음(D 덧 머리)`);
+      const unt = st.filter((p) => !got[p.state] && !seen[p.state]).map((p) => p.state);
       if (unt.length) test.info().annotations.push({ type: UNT, description: `${doc.nn} 절 ${unt.join(' · ')}(상태 ${statesOf(doc.nn).map((x) => x || '기본').join('·')})` });
       if (unt.length === st.length) test.skip(true, `${doc.nn} state 절 다 ${UNT}`);
-      expect(fails(Object.values(got).map((r) => ({ ...r, state: r.state + (r.S ? '@' + r.S : '') }))), `★${doc.nn} ${doc.id}`).toEqual([]);
+      expect([...fails(Object.values(got).map((r) => ({ ...r, state: r.state + (r.S ? '@' + r.S : '') }))), ...dMiss], `★${doc.nn} ${doc.id}`).toEqual([]);
     });
     test(`ⓛ ${doc.nn} — 잃는 칸 0(끔 패널에 있던 첫 id = 켬 탭 절 안) · hold = 켬 Design 절 안(상태마다)`, async ({ page }) => {
       test.setTimeout(30000 + 20000 * statesOf(doc.nn).length);
@@ -340,8 +349,8 @@ test.describe('Component 탭 import — 문서 = 절 (기대 빨: B 묶음 들�
   }
 });
 
-/* 깃발 끔 = 바탕 6ecb8848a — 묶음마다 문서 차례 첫 블럭(37 = component-tab-catalog ⓕ 몫) */
-const SAMPLE = Object.values(DOCS.reduce((m, d) => (m[d.fam] ||= d, m), {})).filter((d) => d.nn !== '37');
+/* 깃발 끔 = 바탕 6ecb8848a — 묶음마다 문서 차례 첫 블럭(chart 첫 = 29 · 37 거름 걷음: 37 = Component 문서 · 지디 261226) */
+const SAMPLE = Object.values(DOCS.reduce((m, d) => (m[d.fam] ||= d, m), {}));
 test.describe('Component 탭 import — 깃발 끔 = 바탕', () => {
   test(`ⓔ 끔 패널 = 바탕 6ecb8848a(묶음마다 하나: ${SAMPLE.map((d) => d.fam + ' ' + d.nn).join(' · ')})`, async ({ page }) => {
     test.setTimeout(120000);
@@ -367,6 +376,30 @@ test('ⓔ양 옛 고정본 ae333118 으로 돌리면 28 빨', async ({ page }) =
   const got = await offSnap(page);
   expect(got, '[전제] 지금 고정본 28 = 끔 28').toBe(JSON.parse(fs.readFileSync(FIX, 'utf8'))['28']);
   expect(got === JSON.parse(old)['28'], '★옛 고정본 28 과 같으면 ⓔ 가 28 바뀜을 못 잡음').toBe(false);
+});
+
+/* ⓘ양D — 47 이름표 다리 열쇠를 깬 꼴(1328144e7 전 frame.js 선택자 :has(+ .prop-field-label)) 심으면 special:Typography «칸은 있는데 절 없음» 빨 */
+test('ⓘ양D 47 이름표 열쇠 옛 선택자 심으면 «칸은 있는데 절 없음»', async ({ page }) => {
+  const doc = DOCS.find((d) => d.nn === '47'), p = doc.parts.find((x) => x.state === 'special:Typography');
+  expect(p && p.dAdd, '[전제] 47 special:Typography = D 덧 머리').toBe(true);
+  await boot(page, true);
+  const n = await page.evaluate(async () => {
+    const OLD = '.prop-section[data-sec="typography"] :is(.prop-sec-body, .prop-std-rest) > .prop-field-label:has(+ .prop-field-label)';
+    const B = (await import('/js/dstd/bridge/frame.js')).default, seen = new Set(); let n = 0;
+    const walk = (o) => { if (!o || typeof o !== 'object' || seen.has(o)) return; seen.add(o);
+      if (o['special:Typography'] && typeof o['special:Typography']['bn2-line-name-tag'] === 'string') { o['special:Typography']['bn2-line-name-tag'] = OLD; n++; }
+      Object.values(o).forEach(walk); };
+    walk(B); return n;
+  });
+  expect(n, '[심음] 다리 열쇠 갈음 ≥1').toBeGreaterThan(0);
+  let got = false, has = false;
+  for (const S of statesOf('47')) {
+    const o = await openBlock(page, '47', S);
+    expect(o.err, `[상태] 47 «${S || '기본'}»`).toBeUndefined();
+    if ((await docCheck(page, doc)).some((r) => r.state === p.state && r.fail[0] !== '절 없음')) got = true;
+    if (await dHas(page, p.rows)) has = true;
+  }
+  expect([has, got], '★심은 판 = 이름표 칸 있음 · special:Typography 절 없음(ⓘ 가 빨로 잡는 꼴)').toEqual([true, false]);
 });
 
 /* ⓐ별 — 별칭 블럭 문서 줄 = 본 문서 줄(다르면 별칭 판 무효 → 빨) · 양성대조: 줄 하나 rid 바꾼 사본은 다름 */
