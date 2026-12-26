@@ -3538,7 +3538,7 @@ export default {
  },
  "section-component-38@main": {
   "id": "section-component-38@main",
-  "saved": "2026-12-24T19:10:59.116Z",
+  "saved": "2026-12-26T06:07:25.577Z",
   "rows": [
    {
     "kind": "sec",
@@ -3635,9 +3635,16 @@ export default {
     },
     "rid": "mdl-pf-overlay",
     "note": "#mdl-pf-overlay · js/props/prop-modal.js:221 · 8910 38#6 checkRow · A · 그 판 앱 자리 content"
+   },
+   {
+    "mol": "mol-text",
+    "label": "top",
+    "lab": "@lbl-emoji",
+    "rid": "mdl-pf-emoji",
+    "note": "#mdl-pf-emoji · js/props/prop-modal.js:208 · Profile 절 끝(지디 261226 ⓑ · place 임시 코드 대신 문서 줄) · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤)"
    }
   ],
-  "ids": "Component 절 · 블럭 38 · frame · js/props/prop-modal.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · mdl-variant · sec-content · mdl-icon-pick · mdl-isize-number · sec-profile · mdl-pf-img-btn · mdl-pf-side-group · mdl-pf-size-number · mdl-pf-overlay"
+  "ids": "Component 절 · 블럭 38 · frame · js/props/prop-modal.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · mdl-variant · sec-content · mdl-icon-pick · mdl-isize-number · sec-profile · mdl-pf-img-btn · mdl-pf-side-group · mdl-pf-size-number · mdl-pf-overlay · mdl-pf-emoji"
  },
  "section-component-39@main": {
   "id": "section-component-39@main",
