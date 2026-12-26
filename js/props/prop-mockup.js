@@ -56,7 +56,7 @@ export function showMockupProperties(block) {
         ${sourceSec ? `
           <div class="prop-row">
             <span class="prop-label">연결됨</span>
-            <button class="prop-action-btn secondary" id="mkp-toggle-sec-btn" style="flex:1;">${_isSecHidden(sourceSec) ? '섹션 보이기' : '섹션 숨기기'}</button>
+            <button class="prop-action-btn secondary" id="mkp-toggle-sec-btn" style="flex:1;">${_isSecHidden(sourceSec) ? 'Show section' : 'Hide section'}</button>
           </div>
         ` : ''}
         <!-- 직접 이미지 업로드 -->
@@ -131,7 +131,7 @@ export function showMockupProperties(block) {
       const hidden = sec.style.display === 'none';
       sec.style.display = hidden ? '' : 'none';
       sec.dataset.mockupHidden = hidden ? '' : 'true';
-      toggleBtn.textContent = hidden ? '섹션 숨기기' : '섹션 보이기';
+      toggleBtn.textContent = hidden ? 'Hide section' : 'Show section';
       window.pushHistory?.();
     });
   }
