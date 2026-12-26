@@ -85,15 +85,13 @@ export const fillVarChipsHTML = (prefix, why) => (why === true
   : `<div class="cv-chips" id="${prefix}-color-chips" aria-disabled="true" title="${String(why).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}" style="opacity:var(--ui-disabled-opacity)"><span class="cv-chips-label">VAR</span></div>`);
 
 /** 머리 끝 — U403 A4: 카탈로그 section-fill@main#head 끝 = [end-slot-checker · end-slot-fold] 모든 블럭 같은 꼴(칠 있음·없음 · std 무관)
- *  체커 = checker:{ id, dark, title } 넘긴 블럭만 산 단추(checkerToneEndSlotHTML) · 안 넘기면 같은 꼴 막힘 + 까닭(id 0 = 배선 0)
+ *  체커 = checker:{ id, dark, title } 넘긴 블럭만(checkerToneEndSlotHTML · 산 단추) · 안 넘기면 안 냄
  *  접기 = ${prefix}-toggle 펼친 꼴(몸 접기/펴기만 · 칠 켬끔 아님 · 현빈 13540 ①) · 칠 없음 ＋ = 몸 빈 줄(fillSectionHTML on:false · id ${prefix}-add 그대로)
  *  addTitle·offToggle 은 옛 부르는 쪽 호환으로 받기만(머리에 ＋ 없음) */
 export function fillHeadToolsHTML({ prefix, std, checker }) {
-  const ck = checker?.id ? checkerToneEndSlotHTML(checker)
-    : `<button type="button" class="prop-chain-btn" data-part="end-slot" disabled aria-disabled="true" aria-pressed="false" aria-label="Darken checker" title="${FILL_NO_CHECKER_WHY}"><span class="ui-checker-swatch" aria-hidden="true"></span></button>`;
+  const ck = checker?.id ? checkerToneEndSlotHTML(checker) : '';   // 일함/안 함(지디) — 체커가 안 일하는 블럭 = 안 냄(막힘 단추 0 · 문서 예외 = 대성)
   return `${ck}<button type="button" class="prop-chain-btn" id="${prefix}-toggle" data-part="end-slot"${_fillStdMark(std)} aria-expanded="true" aria-label="Collapse fill" title="Collapse">${FOLD_UP}</button>`;
 }
-export const FILL_NO_CHECKER_WHY = '이 블럭은 체크 배경이 없어요';
 
 /** 체커 톤 엔드슬롯(8910 fill_v1.15/1.17 · 현빈 13121 «프레임·섹션·에셋 같게») — [체커 | 단추] 줄 끝 켬끔(켬 = 어둡게 · aria-pressed) · 견본 = css .ui-checker-swatch(기존 체커 토큰 · 템플릿 인라인 체커 금지 = card-empty-export 조건①) · 키·배선은 부르는 쪽(checkerTone) */
 export function checkerToneEndSlotHTML({ id, dark, title }) {
