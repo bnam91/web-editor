@@ -341,3 +341,78 @@ test.describe('Component 탭 import — 양성대조', () => {
     expect((await pickV(page, doc)).err, '되돌림 뒤 칸 있음').toBeUndefined();
   });
 });
+
+/* ⓛ덩 — catfix 묶음 2 에서 문서 줄 걷은 10 칸(지디 판 261226 · 근거 ~/.gd-work/ds-msg/CT-CATFIX2-REACH-D-261226.md ①)
+ * 걷은 까닭 = 칸이 다른 문서 줄 rid 의 덩이 안에 이미 있음 → 켬 패널에서 그 칸이 «그 줄 · 그 덩이 안 · Component 탭 절 안 · 보이는 덩이» 인지 줄마다 잼 */
+const REACH = {
+  '42': { rid: 'sld-cw', box: '.sld-cell-row', q: ['.sld-ch'] },
+  '47': { rid: 'bn2-line-head', box: '[data-line-row]', q: ['[data-line-kind]', '[data-line-gap]', '[id^="bn2-line-"][id$="-col-hex"]'] },
+  '44': { rid: 'prop-cell-card', box: '#lrl-cells-container', q: ['.lrl-cell-gap-num', '.lrl-cell-height-num', '.lrl-cell-fill', '[id^="lrl-cell-leaf-"]'] },
+  '30': { rid: 'tbl-col-bg', box: '#tbl-col-colors-section', q: ['[id^="tbl-col-fg-"]'], pick: ['#tbl-style-select', 'colored'] },   /* 열 색 절 = colored 표만(prop-table.js:533) → 사용자 길 = Style 고름 «Fill by column» */
+};
+/* 블럭 넣고 엶 · pick 있으면 사용자 길로 고른 뒤 다시 엶 */
+async function openReach(page, nn, S, R) {
+  const o = await openBlock(page, nn, S);
+  if (o.err || !R.pick) return o;
+  /* 고름 칸이 접힌/다른 탭 절에 있어도 같은 change 길(앱 손잡이 그대로) */
+  const ok = await page.evaluate(([q, v]) => { const e = document.querySelector('#panel-right ' + q); if (!e || ![...e.options].some((x) => x.value === v)) return false; e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); return true; }, R.pick);
+  if (!ok) return { err: `고름 ${R.pick.join('=')} 없음` };
+  await reopen(page);
+  return o;
+}
+/* plant = 양성대조: 첫 칸이 든 줄(.lrow[data-rid]) 통째를 Design 탭 절로 옮김 → 덩이·줄 단언은 그대로 · Component 절 단언만 빨이어야 */
+const reachCheck = (page, R, plant) => page.evaluate(({ R, plant }) => {
+  document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="component"]')?.click();
+  const comp = (c) => c.dataset.secTab !== 'design' && (['content', 'kind', 'special'].includes(c.dataset.sec) || /^(content|kind|special:)/.test(c.dataset.secState || ''));
+  /* 줄 = 표준 줄(.lrow) 또는 모듈 줄([data-mod][data-rid] · mod-item-group · js/dstd/asm.js:636) */
+  const rowQ = `.lrow[data-rid="${CSS.escape(R.rid)}"], [data-mod][data-rid="${CSS.escape(R.rid)}"]`;
+  if (plant) {
+    const row = document.querySelector('#panel-right ' + R.q[0])?.closest(rowQ);
+    const d = [...document.querySelectorAll('#panel-right .prop-section[data-sec]')].find((c) => !comp(c));
+    if (!row || !d) return { err: `심을 자리 없음(줄 ${!!row} · Design 절 ${!!d})` };
+    d.appendChild(row);
+  }
+  return R.q.map((q) => {
+    const all = [...document.querySelectorAll('#panel-right ' + q)], fail = [];
+    all.forEach((e, i) => {
+      const c = e.closest('.prop-section[data-sec]'), box = e.closest(R.box), row = e.closest(rowQ);
+      if (!c || !comp(c)) fail.push(`#${i} Component 절 밖(${c ? c.dataset.secState || c.dataset.sec : '절 없음'})`);
+      if (!row) fail.push(`#${i} 줄 ${R.rid} 밖`);
+      if (!box) fail.push(`#${i} 덩이 ${R.box} 밖`);
+      else if (row && !row.contains(box)) fail.push(`#${i} 덩이 ${R.box} 가 줄 ${R.rid} 밖`);
+      if (box && !box.getClientRects().length) fail.push(`#${i} 덩이 안 보임(display:none)`);
+    });
+    return { q, n: all.length, fail };
+  });
+}, { R, plant });
+test.describe('Component 탭 import — ⓛ덩 걷은 줄 칸 = 다른 줄 덩이 안(켬 Component 절)', () => {
+  for (const [nn, R] of Object.entries(REACH)) {
+    test(`ⓛ덩 ${nn} ${R.q.join(' · ')} → 줄 ${R.rid} · ${R.box} 안 · Component 절 · 보임`, async ({ page }) => {
+      test.setTimeout(30000 + 15000 * statesOf(nn).length);
+      await boot(page, true);
+      const got = {};
+      for (const S of statesOf(nn)) {
+        if (R.q.every((q) => got[q])) break;
+        const o = await openReach(page, nn, S, R);
+        expect(o.err, `[상태] ${nn} «${S || '기본'}» 패널 엶`).toBeUndefined();
+        for (const r of await reachCheck(page, R, false)) if (!got[r.q] && r.n) got[r.q] = { ...r, S };
+      }
+      const bad = R.q.flatMap((q) => (got[q] ? got[q].fail.map((f) => `${q}@${got[q].S || '기본'} ${f}`) : [`${q} 칸 0(상태 ${statesOf(nn).map((x) => x || '기본').join('·')})`]));
+      expect(bad, `★${nn} 걷은 줄 칸 = 줄 ${R.rid} 덩이 안 · 켬 Component 절 · 보임`).toEqual([]);
+    });
+    test(`ⓛ덩양 ${nn} — 줄 ${R.rid}(칸 든 덩이)을 Design 절로 옮겨 심으면 빨`, async ({ page }) => {
+      test.setTimeout(30000 + 15000 * statesOf(nn).length);
+      await boot(page, true);
+      let found = false;
+      for (const S of statesOf(nn)) {
+        const o = await openReach(page, nn, S, R);
+        expect(o.err, `[상태] ${nn} «${S || '기본'}» 패널 엶`).toBeUndefined();
+        if ((await reachCheck(page, R, false))[0].n) { found = true; break; }
+      }
+      expect(found, `[전제] ${nn} ${R.q[0]} 칸 있음`).toBe(true);
+      const r = await reachCheck(page, R, true);
+      expect(r.err, '심음').toBeUndefined();
+      expect(r[0].fail.some((f) => /Component 절 밖/.test(f)), `★${nn} 심은 판 = Component 절 단언 빨 ${JSON.stringify(r[0])}`).toBe(true);
+    });
+  }
+});
