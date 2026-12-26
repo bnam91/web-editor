@@ -37,7 +37,7 @@ export const FAMILY_SEL = {
   card: ['.infocard-block', '.innercard-block', '.canvas-block', '.cert-block', '.coupon-block', '.comparison-block', '.qa-block', '.step-block', '.chat-block'],
   sticker: ['.sticker-block', '.annotation-block'],
   chart: ['.graph-block', '.grid-block', '.table-block'],
-  misc: [],
+  misc: ['[data-dstd-panel="page"]', '[data-dstd-panel="multi"]'],   /* 72 페이지·75 여럿 = 블럭 없는 패널 · 표식 = _panel-frame renderPanel 이 붙임(a237 · misc 끔이면 지움) */
 };
 
 const famOf = (block) => Object.keys(FAMILY).find((f) => FAMILY[f] && FAMILY_SEL[f].some((q) => block?.matches?.(q)));
@@ -235,6 +235,7 @@ function applyComp(panel, block, fam, st) {
 }
 
 export function dstdApply(panel, block) {
+  block = block || (panel?.dataset?.dstdPanel ? panel : null);   /* 블럭 없는 패널(72·75) = 패널 표식이 블럭 자리 */
   const fam = famOf(block);
   if (!fam || !panel?.querySelectorAll) return;
   const st = labelStyle();
