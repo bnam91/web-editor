@@ -4296,8 +4296,11 @@ export function showGridProperties(block, addrArg) {
   const _cA = _grdAllCellsParts(block, _target, _tAt), _cK = _grdCellParts(_anyHit, block);   // ★② U4 D3 — 칸 꾸미기 = Fill·Padding·Appearance·Layout 조각
   const _typo = _grdTypoParts(_hit, block);
   const _fx = _grdFxParts(_anyHit || _nestD1, block);
-  const _fxOff = _fx ? '' : (window.fxAddOffHTML?.('grd', '붙일 효과가 없다 — 블럭 배경을 켜면 배경 그림자 · 원 그림 줄을 고르면 원 효과') || '');
-  const _fd = compTabInScope(block) ? { fold: 'open' } : {};   // U403 F4 — 29·37·55 문서 머리(stroke·effects·Component 절) = [end-slot-fold] · 범위 밖 = 옛 바이트(prop-graph·prop-table _f6 꼴)
+  const _fd = compTabInScope(block) ? { fold: 'open' } : {};   // U403 F4 — 29·37·55 문서 Component 절 머리 = [end-slot-fold] · 범위 밖 = 옛 바이트(prop-graph·prop-table _f6 꼴)
+  /* U403 F4(지디 판 · 대성 CTGTB4 261227) — stroke·effects 머리: 37 인포 = CTGTB4 «stroke | grd-stroke-on» · «effects | grd-fx-add-btn» 일부러 → 옛 꼴 그대로 · 29·55 = 문서 접기.
+     블럭 열쇠 갈래는 srv A1 3f2efd98e(block-key) 오면 그쪽으로 옮길 수 있음 — 지금은 여기서 ifgPreset 으로 가름 */
+  const _fdSE = block.dataset.ifgPreset ? {} : _fd;
+  const _fxOff = _fx || _fdSE.fold ? '' : (window.fxAddOffHTML?.('grd', '붙일 효과가 없다 — 블럭 배경을 켜면 배경 그림자 · 원 그림 줄을 고르면 원 효과') || '');   // 29·55 = 막힌 단추 안 그림(지디 «흐림·막힘 0»)
 
   renderPanel(block, {
     panel: 'grid',   // ★② U7 D8 — _section-spec SECTION_ORDER_EXCEPT.grid(Dimensions → Padding → 피커 → Gap · layout_v1.31 L4 · 탑 S0)
@@ -4352,9 +4355,9 @@ ${/* 342(현빈 12478 · 11612 · 12108 «패널 안 힌트 0») — 「줄이�
       sec('typography', _grdScopeWrap('line', _typo.typo)),
       sec('fill', `${_grdScopeWrap('line', _typo.fill)}${_blk ? _grdBlockBgSectionHtml(block) : ''}${_cA.fill}${_cK.fill}`, !_blk ? {} : { headTools: fillHeadToolsHTML({ prefix: 'grd-bbg-fill', on: gridBlockBg(block).on, addTitle: 'Add block fill' }) }),   // A5 — 블럭 배경 켬/끔 = 머리 ＋/−
       sec('stroke', `${_grdStrokePresetHtml(_cellBorder, block)}${_borderSectionHtml(_cellBorder)}
-`, { ..._fd, headTools: strokeHeadToolsHTML({ prefix: 'grd-stroke', on: _cellBorder.width > 0 }) }),   // U403 F4 — ＋ 그대로(그리드 칸 테 몸에 굵기 칸 없음 = ＋/− 가 켬/끔 유일한 길) + 접기   // 머리 ＋/− = «모든 칸 테두리» 켬/끔(지디 261123)
+`, { ..._fdSE, headTools: strokeHeadToolsHTML({ prefix: 'grd-stroke', on: _cellBorder.width > 0 }) }),   // U403 F4 — ＋ 그대로(그리드 칸 테 몸에 굵기 칸 없음 = ＋/− 가 켬/끔 유일한 길) + 접기   // 머리 ＋/− = «모든 칸 테두리» 켬/끔(지디 261123)
       /* ★U0b — 추가 목록은 머리(headTools)로 · 걸린 카드는 몸으로 · 절 id = #<P>-fx-section(배선·spec 이 그 id 를 본다). 몸이 비어도 머리가 있으면 절이 선다. */
-      _fx ? sec('effects', _grdScopeWrap(_fx.scope, _fx.body), { ..._fd, headTools: _fx.headTools, id: _fx.id }) : sec('effects', _fd.fold ? `<div class="prop-row">${_fxOff}</div>` : '', { ..._fd, headTools: _fd.fold ? '' : _fxOff, id: 'grd-fx-section' }),   // U403 F4 — 문서 머리 = 접기만 · 막힌 ＋ 는 몸 첫 칸(mod-effects effects:0-0 ＋ 자리 · CTGTB4 37 grd-fx-add-btn 절 안 그대로)   // 224 — 빈 절도 머리(비활성 «효과 추가…»)로 선다
+      _fx ? sec('effects', _grdScopeWrap(_fx.scope, _fx.body), { ..._fdSE, headTools: _fx.headTools, id: _fx.id }) : sec('effects', '', { ..._fdSE, headTools: _fxOff, id: 'grd-fx-section' }),   // U403 F4 — 29·55 붙일 효과 없음 = 절 안 섬(막힌 ＋ 0 · 몸·머리 빔 = 틀이 버림) · 37 = 옛 막힌 ＋ 그대로(CTGTB4 일부러)   // 224 — 빈 절도 머리(비활성 «효과 추가…»)로 선다
       /* ★U12(지디 판정 · 13590 블럭 전용 = Component · ⑦ Grid 절과 같게) — 그리드 전용 칸(열 비율 · 행 높이 · 블럭 외곽선 · 칸 사이 줄 · 자식 더하기) = Component «Grid» · 자리만 이사(id·data-scope·배선·마크업 무변) */
       sec('special', `${/* CTGTB4 29#20 · 29#35 (8910 component_v2.6-target) — 비율·블럭 넣기 = Component Grid · 깃발 켬 = 비율 flex-wrap 만 */ _ratioRowHtml(cols, _c29)}${/* CTGTB4 29#21 Grid — 깃발 켬이면 Flatten = 비율 뒤 */ _c29 ? _flattenRowHtml(rows, cols) : ''}
       ${_rowHeightHtml(rows, block)}
