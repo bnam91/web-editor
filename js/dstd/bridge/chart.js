@@ -42,9 +42,10 @@ const gridComp = {
     'grd-divider-h:0-0': '{p}-divider-h', 'grd-divider-w-slider:0-0': ['{p}-divider-w-slider', '{p}-divider-w'], 'grd-divider-color:0-0': '{p}-divider-hex',
     'grd-badge-color:0-0': '{p}-badge-hex', 'grd-badge-radius-slider:0-0': ['{p}-badge-radius-slider', '{p}-badge-radius'],
     'grd-img-pick-btn:0-0': '{p}-img-pick-btn', 'grd-img-width-pct:0-0': '{p}-img-width-pct', 'grd-img-height:0-0': '{p}-img-height', 'grd-img-radius:0-0': '{p}-img-radius',
+    'grd-halign-group:0-0': '{p}-halign-group',
   },
   'special:Grid': {
-    'grd-col-ratio:0-0': '{p}-col-ratio', 'grd-col-ratio:end': '{p}-col-ratio-reset', 'grd-flatten-cols:0-0': '{p}-flatten-cols', 'grd-kid-add-kind': '{p}-kid-add-kind',
+    'grd-col-ratio:0-0': '{p}-col-ratio', 'grd-col-ratio:end': '{p}-col-ratio-reset', 'grd-flatten-cols:0-0': '{p}-flatten-cols', 'grd-rowh-toggle:0-0': '{p}-rowh-body', 'grd-rowh-toggle:end': '{p}-rowh-toggle', 'grd-kid-add-kind': '{p}-kid-add-kind',
     'grd-outline-on:end': '.prop-chain-btn:has(> #{p}-outline-on)', 'grd-outline-group:0-0': '{p}-outline-group', 'grd-outline-stroke': '{p}-outline-stroke-width',
     'grd-rule-on:end': '.prop-chain-btn:has(> #{p}-rule-on)', 'grd-colrule-all:0-0': '.prop-row:has(> #{p}-colrule-all)', 'grd-rowrule-all:0-0': '.prop-row:has(> #{p}-rowrule-all)',
     'grd-colrule-w:0-0': '{p}-colrule-w', 'grd-rowrule-w:0-0': '{p}-rowrule-w', 'grd-colrule-inset:0-0': '{p}-colrule-inset', 'grd-rowrule-inset:0-0': '{p}-rowrule-inset',
@@ -57,17 +58,15 @@ const gridCompExc = {
       'grd-line-kind:0-0': ONLY('줄을'), 'grd-line-gap-h:0-0': ONLY('여백 줄을'), 'grd-line-align:0-0': ONLY('정렬되는 줄을'), 'grd-line-reset:0-0': ONLY('줄을'),
       'grd-divider-h:0-0': ONLY('구분선 줄을'), 'grd-divider-w-slider:0-0': ONLY('구분선 줄을'), 'grd-divider-color:0-0': ONLY('구분선 줄을'), 'grd-badge-color:0-0': ONLY('글 줄을'), 'grd-badge-radius-slider:0-0': '알약 색이 있을 때만 있어요',
       'grd-img-pick-btn:0-0': ONLY('그림 줄을'), 'grd-img-width-pct:0-0': ONLY('그림 줄을'), 'grd-img-height:0-0': ONLY('그림 줄을'), 'grd-img-radius:0-0': ONLY('그림 줄을') },
-    place: [{ after: 'grd-img-radius', nodes: ['#{p}-halign-group'] }],
     drop: ['.prop-section:has(> #{p}-line-body)', '{p}-img-section'],
-    notes: ['CTGTB4 component_v2.6-target 29#1~19 · 가로 정렬 grd-halign-group = Component Content(문서 줄 없음 → place · catfix ①-덧)'],
+    notes: ['CTGTB4 component_v2.6-target 29#1~19 · 가로 정렬 grd-halign-group = Component Content(catfix 묶음 2 줄 덧 · 칸 0-0)'],
   },
   'special:Grid': {
     dimIfMissing: { 'grd-flatten-cols:0-0': '행이 하나면 접을 게 없어요', 'grd-kid-add-kind': '블럭을 고를 때만 있어요', 'grd-outline-group:0-0': '바깥 선을 켜면 있어요', 'grd-outline-stroke': '바깥 선을 켜면 있어요',
       'grd-colrule-all:0-0': '칸 사이 줄을 켜면 있어요', 'grd-rowrule-all:0-0': '칸 사이 줄을 켜면 있어요', 'grd-colrule-w:0-0': '칸 사이 줄을 켜면 있어요', 'grd-rowrule-w:0-0': '칸 사이 줄을 켜면 있어요', 'grd-colrule-inset:0-0': '칸 사이 줄을 켜면 있어요', 'grd-rowrule-inset:0-0': '칸 사이 줄을 켜면 있어요',
       'grd-col:0-0': '칸 사이 줄을 켜면 있어요', 'grd-colrule-color:0-0': '칸 사이 줄을 켜면 있어요', 'grd-rowrule-color:0-0': '칸 사이 줄을 켜면 있어요' },
-    place: [{ after: 'grd-flatten-cols', nodes: ['#{p}-rowh-toggle'] }],
     drop: ['.prop-section:has(> #{p}-rule-body)'],
-    notes: ['CTGTB4 component_v2.6-target 29#20~35 · 차례 Ratio › Flatten › 행 높이 › … › 블럭 넣기(블럭 넣기 끝 = catfix 차례) · 행 높이 grd-rowh-toggle = 문서 줄 없음 → place'],
+    notes: ['CTGTB4 component_v2.6-target 29#20~35 · 차례 Ratio › Flatten › 행 높이 › … › 블럭 넣기(블럭 넣기 끝 = catfix 차례) · 행 높이 grd-rowh-toggle = catfix 묶음 2 줄 덧(칸 0-0 = grd-rowh-body · 끝 칸 = 접기 단추)'],
   },
 };
 const ifgSec = { ...gridSec, layout: { ...gridSec.layout, 'gap:0-1': ['{p}-row-gap-number', '{p}-child-gap-number'] } };
@@ -104,7 +103,7 @@ export default {
       sel: '.table-block', p: 'tbl', compDoc: 'section-component-30@main',
       sec: {
         kind: { 'tbl-style-select:0-0': '{p}-style-select' },
-        'special:Header': { 'tbl-header-size-number:0-0': '{p}-header-size-number', 'tbl-header-bg-color:0-0': '{p}-header-bg-hex', 'tbl-header-text:0-0': '{p}-header-text-hex' },
+        'special:Header': { 'tbl-header-size-number:0-0': '{p}-header-size-number', 'tbl-header-bg-color:0-0': '{p}-header-bg-hex', 'tbl-header-text:0-0': '{p}-header-text-hex', 'tbl-header-font:0-0': '{p}-header-font' },
         content: { 'tbl-grid-picker:0-0': '[data-grid-picker="{p}-grid"]', 'tbl-grid-picker:end': '{p}-grid-fold', 'tbl-valign-group:0-0': '{p}-valign-group', 'tbl-col-ratio:0-0': '{p}-col-ratio', 'tbl-col-ratio:end': '{p}-col-ratio-reset', 'tbl-merge-headers:0-0': '{p}-merge-headers', 'tbl-align-group:0-0': '{p}-align-group', 'tbl-col-gap:0-0': '{p}-col-gap', 'tbl-row-gap:0-0': '{p}-row-gap',
           'tbl-rowh-number:0-0': '{p}-rowh-number', 'tbl-row-h-item': '{p}-rowh-body', 'tbl-rowh-toggle:0-0': '{p}-rowh-toggle', 'tbl-show-header:0-0': '{p}-show-header' },
         'special:Column Colors': { 'tbl-col-bg': '{p}-col-colors-section' },
