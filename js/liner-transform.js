@@ -570,7 +570,7 @@ const _LNR_BASE = (typeof document !== 'undefined' && document.currentScript && 
 let _lnrStd = null;
 const _lnrStdReady = _LNR_BASE
   ? Promise.all([import(new URL('./props/_layout-section.js', _LNR_BASE).href), import(new URL('./props/_helpers.js', _LNR_BASE).href), import(new URL('./props/_typo-section.js', _LNR_BASE).href), import(new URL('./props/_stroke-section.js', _LNR_BASE).href)])
-      .then(([lay, h, ty, st]) => { _lnrStd = { slot: lay.layoutSlotNumberHTML, scrub: h.wireNumberScrub, lsCol: ty.typoLsColHTML, stroke: st.strokeSectionHTML, sliderRow: h.sliderRowHTML, redraw: h.REDRAW_ICON_SVG, esc: h.escHtml }; }).catch((e) => console.warn('[liner] 표준 부품을 못 불러왔다', e))
+      .then(([lay, h, ty, st]) => { _lnrStd = { slot: lay.layoutSlotNumberHTML, scrub: h.wireNumberScrub, lsCol: ty.typoLsColHTML, stroke: st.strokeSectionHTML, sliderRow: h.sliderRowHTML, redraw: h.REDRAW_ICON_SVG, esc: h.escHtml, fold: h.foldToggleHTML }; }).catch((e) => console.warn('[liner] 표준 부품을 못 불러왔다', e))
   : Promise.resolve();
 const LNR_NUM_IDS = ['lnr-fontsize', 'lnr-curvature', 'lnr-letterspacing', 'lnr-startangle', 'lnr-outline-width'];
 /** 숫자 칸 값 — 빈 칸·NaN = 지금 값(d) · 칸의 min/max 로 자름(옛 슬라이더가 막던 범위) */
@@ -647,6 +647,7 @@ function enhanceLinerPropPanel(block) {
     colorHtml: window.colorFieldHTML({ idPrefix: 'lnr-outline', hex: cfg.strokeColor || '#000000', alpha: false, label: 'Outline color' }) }), { id: 'lnr-stroke-section' });
   propPanel.querySelector('#lnr-stroke-section [data-field="stroke-width"] .prop-xy-label')?.setAttribute('id', 'lnr-outline-width-scrub');   // ② 덧(S0 c7-stroke-rpqa S3) — 옛 끌기 손잡이 id·동작 지킴(아래 LNR_NUM_IDS 끌기 배선이 이 id 로 잡음 · 표준 굵기 칸 = 아이콘 라벨이 손잡이) · px 글자는 표준 Stroke 꼴 따름
   if (_dT) globalThis.dstdApply?.doc?.(propPanel, block, 'stroke');   // U403 text#13 — 늦은 Stroke 절 = 표준 다시 그리기(apply.js dstdApply.doc 생기기 전 = 손 0 · id·배선 그대로)
+  if (_dT && _lnrStd.fold) { const sh = propPanel.querySelector('#lnr-stroke-section > .prop-sec-head'); if (sh && !sh.querySelector(':scope > [data-fold-for]')) sh.insertAdjacentHTML('beforeend', _lnrStd.fold({ forId: 'lnr-stroke-section', title: 'Stroke', open: true })); }   // U403 e3×d91 ⓒ13 — 늦은 Stroke 머리 = [접기](section-stroke@main#head end-slot-fold · 텍스트 strokeSection fold 꼴 · 머리 켬/끔 없음 그대로)
   { propPanel.querySelector('#lnr-typo-slots')?.remove();   // 다시 부를 때 두 벌 안 되게
     /* ★366 갈래 T 라이너 (가)(탑 정함 · 8910 typography_v1.3 typo-liner) — 범위 판(틀이 data-order 꼬리 std 를 찍은 Typography)이면
        같은 두 칸(id·범위·배선 그대로)을 표준 자리에: 글자크기 = Font 줄 굵기 옆(표준 크기 칸 자리) · 자간 = Line Height 옆 LS 열 · 곡선이 못 받는 칸 = 흐림 + 까닭 */
