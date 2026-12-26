@@ -8738,11 +8738,13 @@ export default {
      "29",
      "30",
      "31",
+     "32",
      "37",
      "39",
      "43",
      "44",
      "45",
+     "46",
      "47",
      "48",
      "50",
@@ -8756,6 +8758,110 @@ export default {
      "ng",
      "ngc"
     ]
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "@lbl-bar-color",
+    "rid": "grb-bar-color",
+    "only": [
+     "32"
+    ],
+    "note": "지디 261227 ⓔ5 — part-color 한 줄 → 부위마다 한 줄(비율 지킴) · #grb-bar · prop-graph.js:550·559 · 앱 글 = 바 색상(bar)·선 색상(line)·색상 A(pair) — 라벨 L 파에서 판"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "@lbl-color-b",
+    "rid": "grb-bar2-color",
+    "only": [
+     "32"
+    ],
+    "note": "지디 261227 ⓔ5 — part-color 한 줄 → 부위마다 한 줄(비율 지킴) · #grb-bar2 · prop-graph.js:554 · pair 때만"
+   },
+   {
+    "mol": "mol-check",
+    "val": {
+     "0-0": "@lbl-fill-area"
+    },
+    "rid": "grb-fillarea-toggle",
+    "only": [
+     "32"
+    ],
+    "note": "지디 261227 ⓔ5 — part-color 한 줄 → 부위마다 한 줄(비율 지킴) · prop-graph.js:562 · line 때만"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "@lbl-area-color",
+    "rid": "grb-area-color",
+    "only": [
+     "32"
+    ],
+    "note": "지디 261227 ⓔ5 — part-color 한 줄 → 부위마다 한 줄(비율 지킴) · #grb-fill · prop-graph.js:565 · 면 채우기 켬 때"
+   },
+   {
+    "mol": "mol-num",
+    "label": "short",
+    "lab": "@lbl-area-opacity",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "grb-area-opacity",
+    "only": [
+     "32"
+    ],
+    "note": "지디 261227 ⓔ5 — part-color 한 줄 → 부위마다 한 줄(비율 지킴) · prop-graph.js:568 · 면 채우기 켬 때"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "@lbl-grid-line-color",
+    "rid": "grb-grid-color",
+    "only": [
+     "32"
+    ],
+    "note": "지디 261227 ⓔ5 — part-color 한 줄 → 부위마다 한 줄(비율 지킴) · #grb-grid · prop-graph.js:59 · bar-v 때만"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "@lbl-cell-fill",
+    "rid": "rdl-cellfill-color",
+    "only": [
+     "46"
+    ],
+    "note": "지디 261227 ⓔ5 — part-color 한 줄 → 부위마다 한 줄(비율 지킴) · prop-radial.js:254 · 칸 꼴 때(점 꼴이면 점 색)"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "@lbl-dot-color",
+    "rid": "rdl-dot-color",
+    "only": [
+     "46"
+    ],
+    "note": "지디 261227 ⓔ5 — part-color 한 줄 → 부위마다 한 줄(비율 지킴) · prop-radial.js:254 · 점 꼴 때"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "@lbl-center-bg",
+    "rid": "rdl-center-bg",
+    "only": [
+     "46"
+    ],
+    "note": "지디 261227 ⓔ5 — part-color 한 줄 → 부위마다 한 줄(비율 지킴) · prop-radial.js:256"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "@lbl-center-text",
+    "rid": "rdl-center-text",
+    "only": [
+     "46"
+    ],
+    "note": "지디 261227 ⓔ5 — part-color 한 줄 → 부위마다 한 줄(비율 지킴) · prop-radial.js:257"
    },
    {
     "mol": "mol-img",

@@ -7589,6 +7589,36 @@ export default {
     "app:prop-table.js:393 접이 머리 «Row heights · N»"
    ],
    "en_src": "지디 261227 판 ④"
+  },
+  {
+   "id": "lbl-center-bg",
+   "en": "Center background",
+   "seen": [
+    "가운데 배경"
+   ],
+   "ko": "가운데 배경",
+   "ko_src": "prop-radial.js:256",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:prop-radial.js:256"
+   ]
+  },
+  {
+   "id": "lbl-center-text",
+   "en": "Center text",
+   "seen": [
+    "가운데 글자"
+   ],
+   "ko": "가운데 글자",
+   "ko_src": "prop-radial.js:257",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:prop-radial.js:257"
+   ]
   }
  ]
 };
