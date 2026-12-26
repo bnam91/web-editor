@@ -10,9 +10,10 @@ const { bootApp, ROOT } = require('./_root-harness.js');
 const { boot, openBlock, tab } = require('./_u403-S3.js');
 
 const CARD = '/js/dstd/bridge/card.js';
-const NEW = `['[id^="cmp-imgbg-color"]', 'cmp-imgbg-color-clear']`;
-const OLD = `'[id^="cmp-imgbg-color"]'`;
-const OLD_ENTRY = `'cmp-imgbg-color': ${OLD} }`;
+/* ★다리 꼴 바뀜(dcc90629c · U403 블럭 파 card): 열쇠 'cmp-imgbg-color:0-0' · 값 [hex, ✕] → 옛 한 줄 = hex 하나(✕ 빠짐 = rest 로 감) · 옛 꼴 문자열은 이제 없어 양성이 «전제 깨짐»으로 test.fail 빨(G5 spots) */
+const NEW = `['cmp-imgbg-color-hex', 'cmp-imgbg-color-clear']`;
+const OLD = `'cmp-imgbg-color-hex'`;
+const OLD_ENTRY = `'cmp-imgbg-color:0-0': ${OLD} }`;
 
 test.use({ viewport: { width: 1600, height: 1400 } });
 
