@@ -7,27 +7,21 @@
  * 2차(바탕 05fb17bbb 꼴 · 판정 N (가) 반영 중 · 시험 전): gap 줄 = 두 칸(0-0 열 · 0-1 줄) · 값 하나 블럭 = 0-1 흐림 · 25·27 간격 칸은 개수 2 이상만 = dimIfMissing
  *   44 = 칸 간격 둘(lrl-grid-col/row-gap-num)을 0-0/0-1 로 · 잎 간격 lrl-all-gap-num 은 All sizes·All fills 와 같은 일괄 잎 칸이라 rest(c)
  *   Templates = 표준 틀(TPL · 모든 블럭) · 면별 굵기 = 바탕 필요: drop(카탈로그 stroke 절에 sides 줄 rid 없음 · stroke-sides = 모듈 통째) */
-const NO = '이 블럭은 이 칸을 받지 않아요';
-const NO_ROT = '이 블럭은 회전이 없어요';
-const NO_GAP = '이 블럭은 안에 든 것이 없어 간격이 없어요';
-const ONE_GAP = '이 블럭은 간격이 하나예요';
-const GAP_DIM = { 'gap:0-0': NO_GAP, 'gap:0-1': NO_GAP };
+/* U403 A5 ⑥(지디 261227 «흐림 = 막힌 칸 금지») — 흐림(dim·dimIfMissing) 0 · 일 안 하는 칸 = skip(줄·칸 뺌) + notes 까닭 · 앱이 스스로 흐리게 그린 칸 = drop(숨은 보관함) · 문서에서 뺌 = 대성 only
+ * 조건부 산 칸(개수 2+ · V/물결 · 가운데 켬 · 라벨 바깥 등) = 다리 그대로 · 앱이 안 그린 판 = 빈 칸(흐림 아님) */
+const OMIT = (b, what, why) => `${b} ${what} 뺌 — ${why} (지디 261227 흐림 금지) · 문서에서 뺌 = 대성 only`;
+const NO_ROT_SKIP = (b) => ({ skip: ['rotation'], notes: [OMIT(b, 'Position 회전 줄(rotation)', '회전 배선 없음(positionHeadToolsHTML rotCan:false · rot 줄 안 그림)')] });
+const NO_CVAR = (b) => OMIT(b, 'Fill 색 변수 줄(cvar)', '색 변수 묶기 배선 없음');
 /* U403 A5 — 칸 열쇠(:0-0) = 칸만 옮김 · 줄 통째 열쇠면 topOf 가 #blk-tpl-form 째 template-name 줄로 끌어가 나머지 넷이 빈 줄(text.js TPL 과 같은 꼴) */
 const TPL = { 'template-name:0-0': 'blk-tpl-name', 'folder:0-0': 'blk-tpl-folder', 'folder-new:0-0': 'blk-tpl-folder-new-wrap', 'tags-comma:0-0': 'blk-tpl-tags', 'save:0-0': 'blk-tpl-save' };
 const SKIP = { skip: ['*'] };
-const V_ONLY = '꼬리가 V 모양일 때 써요';
-const WAVE_ONLY = '꼬리가 물결 모양일 때 써요';
-const CENTER_ON = '가운데를 켜면 써요';
-const CENTER_IMG = '가운데가 이미지일 때 써요';
 /* U403 A5 — 정렬 줄 = 공용 flowAlign 줄(id 없음 · [data-float-align-row]) 노드째 · 흐름(flowAlignDisabledHTML 산 단추)·떠 있음(floatAlignRowHTML) 둘 다 그려짐 = 일함 → 흐림 없음(지디 261227 «흐림 = 막힌 칸 금지») */
 const XY = { 'alignment:0-0': '[data-sec="position"] [data-float-align-row]', 'position:0-0': '{p}-x-number', 'position:0-1': '{p}-y-number' };
 /* U403 A5 ⑤ — 표준 Fill 글자색·바탕색 줄(mol-fill) = 글 없는 블럭은 할 일 없음 → 흐림 걷고 줄 뺌(skip) + 까닭 기록 · 문서에서 뺌 = 대성 only(지디 261227 «흐림 = 막힌 칸 금지») */
 const NO_TXT_COL = (b) => `${b} Fill 글자색(color-text)·바탕색(color-bg) 줄 뺌 — 블럭에 글이 없어 할 일 없음 (지디 261227 흐림 금지) · 문서에서 뺌 = 대성 only`;
 const TXT_COL_SKIP = ['color-text', 'color-bg'];
 const ROT = { ...XY, 'rotation:0-0': '{p}-rot-num', 'rotation:0-1': '{p}-rot-90', 'rotation:0-2': '{p}-flip-h', 'rotation:0-3': '{p}-flip-v' };
-const ROT_DIM = { 'rotation:0-0': NO_ROT, 'rotation:0-1': NO_ROT, 'rotation:0-2': NO_ROT, 'rotation:0-3': NO_ROT };
 const WH = { 'dimensions:0-0': '{p}-w-num', 'dimensions:0-1': '{p}-h-num', 'dimensions:end': '{p}-ratio' };
-const NOPAD = { 'indiv-pad:0-0': '도형은 패딩 칸이 없어요 — 크기는 W·H 로 정해요', 'exclude-padding:0-0': NO, 'clip-content:0-0': NO };
 const APP = { corners: '[data-sec="appearance"] .ui-appearance' };
 
 /* 도형 22~27 공통(prop-shape.js · p = shape) */
@@ -38,8 +32,10 @@ const shapeSec = (fill, gap) => ({
   ...(fill ? { fill: { 'color:0-0': 'shape-color-hex' } } : {}),   /* U403 A5 — 칸 열쇠 = 색 칸만(비율 3 / 7|4fr 지킴) · 줄 통째 shape-fill-row 는 덩이째라 비율 잃음 */
 });
 const shapeExc = (fill, gap) => ({
-  layout: gap ? { dim: { ...NOPAD, 'gap:0-1': ONE_GAP }, dimIfMissing: { 'gap:0-0': NO_GAP } } : { dim: { ...NOPAD, ...GAP_DIM } },
-  ...(fill ? { fill: { skip: TXT_COL_SKIP, notes: [NO_TXT_COL('22·25·26·27 도형(prop-shape.js)')], dim: { 'cvar:0-0': '도형 칠은 색 변수 묶기가 아직 없어요' } } } : { fill: SKIP }),
+  /* 도형 = 패딩·패딩 제외·Clip 없음(앱 padding 절 = layoutPadSlotHTML na 흐린 칸 → drop) · 간격 = 원·별만 열 간격 한 칸(개수 2+ 때 · 줄 간격 0-1 없음) */
+  layout: { skip: ['indiv-pad', 'exclude-padding', 'clip-content', ...(gap ? ['gap:0-1'] : ['gap'])], drop: ['.prop-std-rest > .ui-lay-slot[data-slot="pad"]'],   /* padding 절은 layout 묶음(size·padding·layout)에 합쳐져 몸이 rest 로 옮겨진 뒤 drop · 주 절 = layout 또는 size */
+    notes: [OMIT('22~27 도형', 'Layout 패딩·패딩 제외·Clip 줄', '도형은 크기를 W·H 로만 정함(prop-shape.js padding 절 = 흐린 na 칸뿐)'), gap ? OMIT('25·27', 'Layout 줄 간격(gap:0-1)', '간격 하나(shape-*-gap-num)뿐') : OMIT('22·23·24·26', 'Layout 간격 줄(gap)', '안에 든 것 없음')] },
+  ...(fill ? { fill: { skip: [...TXT_COL_SKIP, 'cvar'], drop: ['shape-fill-color-chips'], notes: [NO_TXT_COL('22·25·26·27 도형(prop-shape.js)'), NO_CVAR('22·25·26·27 (앱 VAR 줄 = 흐린 shape-fill-color-chips → drop)')] } } : { fill: SKIP }),
   typography: SKIP,
 });
 /* Component 절(카탈로그 section-component-NN@main · 머리 줄 state = 앱 data-sec-state) — 다리 = 앱 id(노드째) · 덮개 = 문서 줄 rid */
@@ -68,24 +64,28 @@ export default {
       sec: { kind: { 'dvd-dir-group:0-0': 'dvd-dir-group' },
         'special:Line': { 'dvd-color:0-0': 'dvd-hex', 'dvd-style:0-0': 'dvd-style', 'dvd-weight-number:0-0': 'dvd-weight-slider', 'dvd-weight-number:0-1': 'dvd-weight-number', 'dvd-wpct-slider': 'dvd-wpct-row', 'dvd-align-group': 'dvd-align-row' },
         position: XY, layout: { 'dimensions:0-0': 'dvd-width-number', 'dimensions:0-1': 'dvd-length-number', 'indiv-pad': 'dvd-padx-number' }, appearance: APP, template: TPL },
-      exc: { position: { dim: ROT_DIM }, layout: { dim: { 'exclude-padding:0-0': NO, 'clip-content:0-0': NO, ...GAP_DIM } }, fill: SKIP, stroke: SKIP, effects: SKIP, typography: SKIP } },
+      exc: { position: NO_ROT_SKIP('33'), layout: { skip: ['exclude-padding', 'clip-content', 'gap'], notes: [OMIT('33', 'Layout 패딩 제외·Clip·간격 줄', '선 블럭은 이 배선 없음(prop-divider.js size·padding 절)')] }, fill: SKIP, stroke: SKIP, effects: SKIP, typography: SKIP } },
     { sel: '.gap-block', p: 'gap', compDoc: 'section-component-34@main',
-      sec: { 'special:Gap': { 'gap-number:0-0': 'gap-number' }, layout: { 'dimensions:0-0': 'gap-w-number', 'dimensions:end': 'gap-ratio' }, appearance: APP, template: TPL },
+      sec: { 'special:Gap': { 'gap-number:0-0': 'gap-number' }, appearance: APP, template: TPL },
       exc: { position: SKIP, typography: SKIP, fill: SKIP, stroke: SKIP, selection: SKIP, effects: SKIP, layoutguide: SKIP, gif: SKIP,
-        layout: { dim: { 'dimensions:0-0': '간격은 줄 폭을 따라요 — 높이만 정해요', 'dimensions:0-1': '높이는 Component 탭 Gap 에서 정해요', 'dimensions:end': '간격은 줄 폭을 따라요 — 높이만 정해요', 'indiv-pad:0-0': '간격은 패딩 칸이 없어요 — 높이로 정해요', 'exclude-padding:0-0': NO, 'clip-content:0-0': NO, ...GAP_DIM } } } },
+        /* dstd 켬 판(prop-gap.js c34) = Design size 줄 W·비율 사슬·padding na 칸이 다 앱 흐림 · 높이 = Component Gap(gap-number) → Layout 줄 다 뺌 + 절째 drop */
+        layout: { skip: ['dimensions', 'indiv-pad', 'gap', 'exclude-padding', 'clip-content'], drop: ['[data-sec="size"]', '[data-sec="padding"]'],
+          notes: [OMIT('34', 'Design Layout 절 통째(크기·패딩·간격·패딩 제외·Clip)', '폭 = 줄 폭을 따름 · 높이 = Component 탭 Gap(gap-number) · 패딩 없음(prop-gap.js c34)')] } } },
     { sel: '.laurel-block', p: 'lrl', compDoc: 'section-component-44@main',
       sec: { content: { 'prop-cell-card': 'lrl-cells-container' },
         position: XY, layout: { 'exclude-padding:0-0': 'lrl-fullbleed-toggle', 'gap:0-0': 'lrl-grid-col-gap-num', 'gap:0-1': 'lrl-grid-row-gap-num' }, fill: { color: 'lrl-all-color-row' }, appearance: APP, template: TPL },
-      exc: { position: { dim: ROT_DIM }, stroke: SKIP, effects: SKIP, typography: SKIP,
+      exc: { position: NO_ROT_SKIP('44'), stroke: SKIP, effects: SKIP, typography: SKIP,
         content: { skip: ['lrl-cell-gap-num', 'lrl-cell-height-num', 'lrl-cell-fill', 'lrl-cell-leaf'] },   /* 칸 카드 안 칸(칸마다) = 목록 덩이 통째에 든 채 · 문서 줄 넷 = 항목 줄 몫(catfix) */
-        layout: { dim: { 'dimensions:0-0': NO, 'dimensions:0-1': NO, 'dimensions:end': NO, 'indiv-pad:0-0': NO, 'clip-content:0-0': NO }, dimIfMissing: { 'gap:0-0': '열이 하나라 칸 사이 간격이 없어요', 'gap:0-1': '줄이 하나라 칸 사이 간격이 없어요' } },
-        fill: { skip: TXT_COL_SKIP, notes: [NO_TXT_COL('44 월계(prop-laurel.js · 글 dataset 지움)')], dim: { 'cvar:0-0': NO } } } },
+        layout: { skip: ['dimensions', 'indiv-pad', 'clip-content'], notes: [OMIT('44', 'Layout 크기·패딩·Clip 줄', '크기 = 칸마다(Cell 카드)·All sizes 일괄 잎 칸 · 패딩·Clip 배선 없음(prop-laurel.js)'), '44 간격 0-0/0-1 = 열·줄 2+ 때 앱이 그림(산 칸) · 하나면 빈 칸'] },
+        fill: { skip: [...TXT_COL_SKIP, 'cvar'], notes: [NO_TXT_COL('44 월계(prop-laurel.js · 글 dataset 지움)'), NO_CVAR('44')] } } },
     { sel: '.bridge-block', p: 'brg', compDoc: 'section-component-45@main',
       sec: { 'special:Tail': { 'brg-shape:0-0': 'brg-shape', 'brg-w-number:0-0': 'brg-w-number', 'brg-d-number:0-0': 'brg-d-number', 'brg-a-number:0-0': 'brg-a-number',
         'brg-wa-number:0-0': 'brg-wa-number', 'brg-wn-number:0-0': 'brg-wn-number', 'brg-wp:0-0': 'brg-wp' },   /* 물결 셋 = 판 ⓒ(8910 표에 없음 · 잃지 않게) */
         position: XY, fill: { 'color:0-0': 'brg-hex' }, appearance: APP, template: TPL },   /* U403 A5 — 칠 색 칸(colorFieldHTML idPrefix brg) */
-      exc: { 'special:Tail': { dimIfMissing: { 'brg-w-number:0-0': V_ONLY, 'brg-d-number:0-0': V_ONLY, 'brg-a-number:0-0': V_ONLY, 'brg-wa-number:0-0': WAVE_ONLY, 'brg-wn-number:0-0': WAVE_ONLY, 'brg-wp:0-0': WAVE_ONLY } },
-        position: { dim: ROT_DIM }, layout: SKIP, stroke: SKIP, effects: SKIP, typography: SKIP, fill: { skip: TXT_COL_SKIP, notes: [NO_TXT_COL('45 다리(prop-bridge.js)')], dim: { 'cvar:0-0': NO } } } },
+      exc: { 'special:Tail': { notes: ['45 너비·깊이·곡률 = V 모양 때만 · 높이·반복·방향 = 물결 때만 앱이 그림(산 칸) · 다른 판 = 빈 칸'] },
+        position: NO_ROT_SKIP('45'), stroke: SKIP, effects: SKIP, typography: SKIP,
+        layout: SKIP,
+        fill: { skip: [...TXT_COL_SKIP, 'cvar'], notes: [NO_TXT_COL('45 다리(prop-bridge.js)'), NO_CVAR('45')] } } },
     { sel: '.radial-block', p: 'rdl', compDoc: 'section-component-46@main',
       sec: {
         kind: { 'rdl-shape:0-0': 'rdl-shape', 'rdl-count-minus:0-0': ['rdl-count-minus', 'rdl-count-val', 'rdl-count-plus'], 'rdl-marker:0-0': 'rdl-marker', 'rdl-cellshape:0-0': 'rdl-cellshape', 'rdl-reset-all:0-0': 'rdl-reset-all' },
@@ -98,12 +98,13 @@ export default {
         typography: { 'weight-size:0-0': 'rdl-typo-font-weight', 'weight-size:0-1': 'rdl-typo-size-number' },
         fill: { 'color:0-0': 'rdl-bg-hex', 'color-text:0-0': 'rdl-labelcolor-hex' },   /* U403 A5 — 칠 색 칸(colorFieldHTML idPrefix rdl-bg) · ⑤ 글자색 = 라벨 색(wireColor rdl-labelcolor → labelColor · 라벨 없음 판은 앱이 안 그림 = 빈 칸) */
         stroke: { 'stroke-sides': 'rdl-stroke-body' }, appearance: APP, template: TPL },
-      exc: { position: { dim: ROT_DIM }, effects: SKIP,
+      exc: { position: NO_ROT_SKIP('46'), effects: SKIP,
         content: { body: '#rdl-item-section', keepOld: ['rdl-item-samples'] },   /* 몸 = 앱 감싸개 #rdl-item-section(apply 13cc9fa8f) — topOf 가 감싸개에서 멈춰 항목 견본 keepOld = 라벨 줄 + 견본 줄만 */
-        'special:Center': { keepOld: ['rdl-center-samples'], dimIfMissing: { 'rdl-center-number:0-0': CENTER_ON, 'rdl-centerdx-number:0-0': CENTER_ON, 'rdl-centerclip-circle:0-0': CENTER_IMG } },
-        'special:Label': { dimIfMissing: { 'rdl-labelgap-number:0-0': '라벨이 바깥·아래일 때 써요', 'rdl-labelwidth-number:0-0': '라벨이 바깥일 때 써요' } },
-        layout: { dim: { 'dimensions:0-0': NO, 'dimensions:0-1': NO, 'dimensions:end': NO } },
-        typography: { keepOld: ['weight-size'], notes: ['판정 대기 · 지디 261223 ⓑ · 부위 라벨(지디 판정 A4 261128 · rpqa g4#8) 유지 — 크기 줄(weight-size)만 옛 몸 그대로', '46 Typography 머리 끝 더미(lorem)·번호(style-code) 뺌 — 글 더미·번호 할 일 없음 (U403-D3-TYPOHEAD 261227) · 단추 0(흐린 단추도 안 둠) · 문서 머리에서 뺌 = 대성 only'], dim: { 'font:0-0': NO, 'text-style:0-0': NO, 'line-height:0-0': NO, 'line-height:0-1': NO, 'text-alignment:0-0': NO } },
-        fill: { skip: ['color-bg', 'color-text:end'], notes: ['46 Fill 바탕색(color-bg) 줄·글자색 눈(color-text:end) 뺌 — 라벨 글 바탕색·라벨 색 켬/끔 배선 없음(라벨 끔 = Label 절 rdl-label) (지디 261227 흐림 금지) · 문서에서 뺌 = 대성 only'], dim: { 'cvar:0-0': NO } } } },
+        'special:Center': { keepOld: ['rdl-center-samples'], notes: ['46 가운데 크기·dx = 가운데 켬 · 원 자르기 = 가운데 이미지 때만 앱이 그림(산 칸) · 다른 판 = 빈 칸'] },
+        'special:Label': { notes: ['46 라벨 간격 = 라벨 바깥·아래 · 라벨 폭 = 바깥 때만 앱이 그림(산 칸) · 다른 판 = 빈 칸'] },
+        layout: { skip: ['dimensions'], notes: [OMIT('46', 'Layout 크기 줄(dimensions)', 'W·H 칸 없음 — 크기 = 반지름(rdl-radius · Layout rest)')] },
+        typography: { keepOld: ['weight-size'], notes: ['판정 대기 · 지디 261223 ⓑ · 부위 라벨(지디 판정 A4 261128 · rpqa g4#8) 유지 — 크기 줄(weight-size)만 옛 몸 그대로', '46 Typography 머리 끝 더미(lorem)·번호(style-code) 뺌 — 글 더미·번호 할 일 없음 (U403-D3-TYPOHEAD 261227) · 단추 0(흐린 단추도 안 둠) · 문서 머리에서 뺌 = 대성 only',
+          OMIT('46', 'Typography 폰트·글 꼴·줄 높이/자간·글 정렬 줄', '앱이 안 그림(buildTypographySectionHtml showFont·showStyleGroup·showLineHeight·showLetterSpacing false)')], skip: ['font', 'text-style', 'line-height', 'text-alignment'] },
+        fill: { skip: ['color-bg', 'color-text:end', 'cvar'], notes: ['46 Fill 바탕색(color-bg) 줄·글자색 눈(color-text:end) 뺌 — 라벨 글 바탕색·라벨 색 켬/끔 배선 없음(라벨 끔 = Label 절 rdl-label) (지디 261227 흐림 금지) · 문서에서 뺌 = 대성 only', NO_CVAR('46')] } } },
   ],
 };
