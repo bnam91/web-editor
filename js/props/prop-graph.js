@@ -34,9 +34,9 @@ const _numSlot = (o, title = '') => { const h = layoutSlotNumberHTML(o); return 
 /* GR2·GR3 — bar-v 전용 토글 셋(현빈 「눈금과 가로 격자선은 따로」 + 꺾은선 별도). 묶지 않는다.
  * 켜면 dataset 키 '1', 끄면 키를 «지운다» — 셋 다 꺼진 블럭은 한 번도 안 건드린 블럭과 같은 꼴(렌더 바이트 동일 · GR-W0). */
 const GR_OVERLAY_TOGGLES = [
-  { key: 'showAxis', id: 'grb-show-axis', label: '축 보이기',     title: '왼쪽 눈금(0~깔끔한 상한, 1·2·5 간격)' },
-  { key: 'showGrid', id: 'grb-show-grid', label: '격자선 보이기', title: '눈금 높이마다 옅은 가로선' },
-  { key: 'showLine', id: 'grb-show-line', label: '꺾은선 얹기',   title: '막대 꼭대기를 잇는 선·점(막대와 같은 값)' },
+  { key: 'showAxis', id: 'grb-show-axis', label: 'Show axis',     title: 'Left scale (0 to a round max, steps of 1·2·5)' },
+  { key: 'showGrid', id: 'grb-show-grid', label: 'Show grid', title: 'Faint horizontal line at each scale step' },
+  { key: 'showLine', id: 'grb-show-line', label: 'Line overlay',   title: 'Line and dots joining the bar tops (same values as the bars)' },
 ];
 function overlayTogglesHTML(block) {
   return GR_OVERLAY_TOGGLES.map(t => `
@@ -54,8 +54,8 @@ function _gridColorShown(block) {
 function gridColorRowHTML(block) {
   const g = _gridColorShown(block);
   return `
-      <div class="prop-row" title="격자선 색(비우면 블럭 글자색 · 투명도 20%)">
-        <span class="prop-label">격자선 색</span>
+      <div class="prop-row" title="Grid line color (empty = block text color · 20% opacity)">
+        <span class="prop-label">Grid line color</span>
         ${colorFieldHTML({ idPrefix: 'grb-grid', hex: g.c, alpha: g.a })}
       </div>`;
 }
@@ -67,19 +67,19 @@ function barSettingsHTML({ chartType, barThickness, thicknessMax = BAR_THICKNESS
   return {
     /* ★표준 Layout L2~L4(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 옛 두께·좌우패딩·항목 간격·마디 간격 슬라이더 걷음 · 숫자 칸 id·키·범위 무변
        두께·마디 간격 = 블럭 슬롯 숫자(layoutSlotNumberHTML) · 좌우패딩 = 패딩 슬롯 x 만 · 항목 간격 = 표준 Gap 슬롯 */
-    size: hideThickness ? '' : layoutSlotNumberHTML({ id: 'grb-bar-thickness-number', label: '두께', min: BAR_THICKNESS_MIN, max: thicknessMax, value: barThickness }),
+    size: hideThickness ? '' : layoutSlotNumberHTML({ id: 'grb-bar-thickness-number', label: 'Thickness', min: BAR_THICKNESS_MIN, max: thicknessMax, value: barThickness }),
     padding: layoutPadSlotHTML({ xId: 'grb-padx-number', x: padX, max: 80 }),
     layout: `${layoutGapSlotHTML({ id: 'grb-item-gap-number', value: itemGap, min: 8, max: 80 })}${segGap == null ? '' : `
-      ${layoutSlotNumberHTML({ id: 'grb-seg-gap-number', label: '마디 간격', min: SEG_GAP_MIN, max: SEG_GAP_MAX, value: segGap })}
-      <div class="prop-row" title="마디 경계를 물결 모양으로(흰 틈이 같은 두께로 물결친다)">
-        ${checkHTML({ id: 'grb-seg-wave-toggle', label: '경계 물결', checked: segWave })}
+      ${layoutSlotNumberHTML({ id: 'grb-seg-gap-number', label: 'Segment gap', min: SEG_GAP_MIN, max: SEG_GAP_MAX, value: segGap })}
+      <div class="prop-row" title="Wavy segment edges (the white gap waves at the same width)">
+        ${checkHTML({ id: 'grb-seg-wave-toggle', label: 'Wavy edge', checked: segWave })}
       </div>`}
 `,
-    typography: _typoSize('grb-pct', '숫자', pctSize, pctMin, 120),   // 접두 grb-pct ⇒ 숫자칸 id grb-pct-size-number 옛 그대로 · 옛 슬라이더 걷음
+    typography: _typoSize('grb-pct', 'Number', pctSize, pctMin, 120),   // 접두 grb-pct ⇒ 숫자칸 id grb-pct-size-number 옛 그대로 · 옛 슬라이더 걷음
 
     fill: chartType === 'bar-pair' ? '' : `
       <div class="prop-row">
-        <span class="prop-label">바 색상</span>
+        <span class="prop-label">Bar color</span>
         ${colorFieldHTML({ idPrefix: 'grb-bar', hex: barColor, alpha: barAlpha })}
       </div>
       `,
@@ -92,11 +92,11 @@ const _isGrad = (c) => typeof c === 'string' && /gradient\(/i.test(c);
 /* 1012t1G1 — solidOnly(원형·도넛 조각): 단색 전용. 막대에서 넘어온 그라데이션 item.color 는 «미지정»으로 보인다(렌더 _renderPie 와 같은 판정 · 모델은 안 지운다). */
 function itemColorFieldHTML(item, i, { solidOnly = false, idPrefix = 'grb-data-color-' + i, title = '' } = {}) {
   const c = (solidOnly && _isGrad(item.color)) ? '' : (item.color || '');
-  return `<div class="grb-data-color" title="${title || (solidOnly ? '조각 색상 (미지정 시 프리셋 색)' : '바 색상 (미지정 시 프리셋 색 · 그라데이션은 막대마다 따로)')}">${colorFieldHTML({
+  return `<div class="grb-data-color" title="${title || (solidOnly ? 'Slice color (empty = preset color)' : 'Bar color (empty = preset color · gradient applies per bar)')}">${colorFieldHTML({
     idPrefix,
     hex: c && !_isGrad(c) ? c : '#4dabf7',
     alpha: c && !_isGrad(c) ? parseAlphaFromColor(c) : 100,
-    placeholder: c ? '' : '프리셋',
+    placeholder: c ? '' : 'Preset',
     gradientCss: _isGrad(c) ? c : '',
   })}</div>`;
 }
@@ -118,12 +118,12 @@ function _wireGraphColor(prefix, { unset = false, mixed = false, dflt = false, .
 /* 1012t1G1 — 그래프 유형 표 «한 자리»: 버튼(마크업)과 배선(클릭)이 같은 표를 돈다. 새 유형은 여기 한 줄 + drag-utils.js GRAPH_RENDERERS 한 줄.
  * 기존 넷의 id 는 그대로(검사·자동화가 id 로 누른다). 버튼은 3칸 두 줄 — 기존 «프리셋 버튼이 섞인 유형 그룹» 그리드를 탄다(prop-asset 6버튼과 같은 꼴 · 새 CSS 0줄). */
 const GRAPH_TYPES = [
-  { type: 'bar-v',    id: 'grb-type-v',     label: '세로 막대' },
-  { type: 'bar-h',    id: 'grb-type-h',     label: '가로 막대' },
-  { type: 'line',     id: 'grb-type-line',  label: '꺾은선' },
-  { type: 'bar-pair', id: 'grb-type-pair',  label: '비교 막대' },
-  { type: 'pie',      id: 'grb-type-pie',   label: '원형' },
-  { type: 'radial',   id: 'grb-type-radial', label: '방사형' },   // 프로토 Z6-B — 그리는 것 · 패널 절은 js/graph-radial.js
+  { type: 'bar-v',    id: 'grb-type-v',     label: 'Column' },
+  { type: 'bar-h',    id: 'grb-type-h',     label: 'Bar' },
+  { type: 'line',     id: 'grb-type-line',  label: 'Line' },
+  { type: 'bar-pair', id: 'grb-type-pair',  label: 'Paired' },
+  { type: 'pie',      id: 'grb-type-pie',   label: 'Pie' },
+  { type: 'radial',   id: 'grb-type-radial', label: 'Radial' },   // 프로토 Z6-B — 그리는 것 · 패널 절은 js/graph-radial.js
 ];
 /* 1013t1C1 — 유형 버튼은 ★여섯(「원형」 하나 ＋ ★261020 `b8055ada` 방사형 이식으로 +1). 도넛은 Pie Settings 의 「도너츠」 토글(dataset.pieDonut '1' · 끄면 키 삭제)이다.
  * 옛 유형 'donut' 은 «읽을 때» 영구 별칭 — 열기·패널 열기·다른 칸 조작은 chartType 을 안 건드린다(옛 저장본 바이트 무변).
@@ -141,7 +141,7 @@ const ITEM_SHAPE_ICON = '<svg width="12" height="12" viewBox="0 0 12 12" fill="n
  *   · Slice 절 = 고른 조각이 있을 때만 Pie Settings 뒤에. 머리 줄 「n번 · 라벨」 + 조각별 설정 줄(pieSliceRowsHTML — 「크기」 · 뒤로 밀어내기 · 라벨이 여기 붙는다).
  *   패널 쪽 클래스 이름에 selected 를 쓰지 않는다(켜짐 = 기존 .active) — 선택 마커 센서스가 캔버스 마커만 세게. */
 const ITEM_SLICE_ICON = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="4.5"/><path d="M6 1.5V6l3.2 3.2"/></svg>';
-const _sliceName = (items, i) => `${i + 1}번 · ${(items[i] && items[i].label) || ''}`;
+const _sliceName = (items, i) => `#${i + 1} · ${(items[i] && items[i].label) || ''}`;
 /* 조각(항목) 수준 키 — items[i] 에 산다. 패널이 항목을 다시 짤 때(syncItems) 모델에서 옮겨 보존한다(graph-shape.js carryItemExtras 도 같은 셋을 옮긴다). */
 const PIE_ITEM_KEYS = ['pieGrow', 'piePull', 'pieTag'];
 const _slicePct = (v, hi) => { const n = parseInt(v); return Number.isFinite(n) ? Math.min(hi, Math.max(0, n)) : 0; };   // 렌더(_renderPie)와 «같은 식»
@@ -151,12 +151,12 @@ function pieSliceRowsHTML(item) {   // 조각별 설정 줄 — 줄을 더하면
   const tag = (item.pieTag === 'on' || item.pieTag === 'off') ? item.pieTag : '';
   const tagOpt = (v, label) => `<option value="${v}" ${tag === v ? 'selected' : ''}>${label}</option>`;
   return `
-      ${_numSlot({ id: 'grb-pie-grow-number', label: '크기', min: 0, max: PIE_GROW_MAX, value: grow }, '이 조각만 바깥으로 키운다(바깥 반지름 대비 %)')}
-      ${_numSlot({ id: 'grb-pie-pull-number', label: '밀어내기', min: 0, max: PIE_PULL_MAX, value: pull }, '이 조각만 중심에서 바깥으로 밀어낸다(바깥 반지름 대비 %)')}
-      <div class="prop-row" title="이 조각 안의 순위·이름 라벨. 자동 = 조각이 넉넉할 때만 보인다(Pie 절의 순위·이름 표시가 켜져 있어야 한다)">
-        <span class="prop-label">라벨</span>
+      ${_numSlot({ id: 'grb-pie-grow-number', label: 'Size', min: 0, max: PIE_GROW_MAX, value: grow }, 'Enlarge only this slice outward (% of outer radius)')}
+      ${_numSlot({ id: 'grb-pie-pull-number', label: 'Pull out', min: 0, max: PIE_PULL_MAX, value: pull }, 'Push only this slice out from the center (% of outer radius)')}
+      <div class="prop-row" title="Rank and name label inside this slice. Auto = shown only when the slice has room (Show rank / Show name in Pie must be on)">
+        <span class="prop-label">Label</span>
         <select class="prop-select" id="grb-pie-tag-select">
-          ${tagOpt('', '자동')}${tagOpt('on', '항상')}${tagOpt('off', '숨김')}
+          ${tagOpt('', 'Auto')}${tagOpt('on', 'Always')}${tagOpt('off', 'Hidden')}
         </select>
       </div>`;
 }
@@ -207,7 +207,7 @@ function pieShadowSectionHTML(ds) {
  *      아니면 절을 걷고 아무것도 안 쓴다(히스토리도 안 찍는다) — 표식이 걷히는 다른 길이 생겨도 여기서 걸린다. */
 function dropPieSlicePanel() {
   document.getElementById('grb-pie-slice-section')?.remove();
-  document.querySelectorAll('#grb-data-list .grb-data-icon-btn[data-slice-index].active').forEach(b => { b.classList.remove('active'); b.title = '이 조각 고르기(조각별 설정)'; });
+  document.querySelectorAll('#grb-data-list .grb-data-icon-btn[data-slice-index].active').forEach(b => { b.classList.remove('active'); b.title = 'Select this slice (per-slice settings)'; });
 }
 const _pieSliceLive = (block, i) => !!block && block.isConnected && i >= 0 && window.grbPieSelected?.(block) === i;
 /* 1013t1C4 고침 2 — 그려지는 조각이 «하나»(온 원)면 「크기」·「밀어내기」는 그림에 안 먹는다(렌더가 온 원은 안 키우고 안 민다 — graph-pie-geom.js piePaths).
@@ -228,8 +228,8 @@ function _syncPieSliceSolo(items, sel) {
 function pieSliceSectionHTML(items, sel) {
   if (!(sel >= 0 && sel < items.length)) return '';
   return `
-      <div class="prop-row" title="고른 조각 — 아래 설정은 이 조각에만 걸린다">
-        <span class="prop-label">조각</span>
+      <div class="prop-row" title="Selected slice — the settings below apply to it only">
+        <span class="prop-label">Slice</span>
         <span class="prop-value-text grb-slice-name" id="grb-pie-slice-name">${escHtml(_sliceName(items, sel))}</span>
       </div>${pieSliceRowsHTML(items[sel] || {})}`;   // 몸통만 — 절(special 「Slice」 · id grb-pie-slice-section · data-slice)은 showGraphProperties 가 세운다
 }
@@ -247,12 +247,12 @@ function segListHTML(item, i) {
           <div class="grb-data-list grb-seg-list" data-item="${i}" data-sec-item>
             ${segs.map((sg, j) => `
             <div class="grb-data-item grb-seg-item" data-item="${i}" data-seg="${j}">
-              <input type="text" class="grb-data-label-input" value="${escHtml(sg && sg.label)}" placeholder="마디 라벨">
+              <input type="text" class="grb-data-label-input" value="${escHtml(sg && sg.label)}" placeholder="Segment label">
               <input type="number" class="grb-data-val-input" value="${Number(sg && sg.value) || 0}" min="0" max="9999">
-              <button type="button" class="prop-icon-btn grb-data-del-btn" data-item="${i}" data-seg="${j}" title="삭제" aria-label="삭제">−</button>
-              ${itemColorFieldHTML(sg || {}, j, { solidOnly: true, idPrefix: 'grb-seg-color-' + i + '-' + j, title: '마디 색상 (미지정 시 막대색을 위로 갈수록 옅게)' })}
+              <button type="button" class="prop-icon-btn grb-data-del-btn" data-item="${i}" data-seg="${j}" title="Delete" aria-label="Delete">−</button>
+              ${itemColorFieldHTML(sg || {}, j, { solidOnly: true, idPrefix: 'grb-seg-color-' + i + '-' + j, title: 'Segment color (empty = bar color, lighter toward the top)' })}
             </div>`).join('')}
-            <button class="prop-btn-full grb-seg-add" data-item="${i}" title="이 항목을 비율별 마디로 나눈다(아래부터 쌓인다)">+ 마디 추가</button>
+            <button class="prop-btn-full grb-seg-add" data-item="${i}" title="Split this item into proportional segments (stacked from the bottom)">+ Add segment</button>
           </div>`;
 }
 
@@ -270,23 +270,23 @@ function shapeSectionHTML(block) {
   const opt = (v, label) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${label}</option>`;
   /* right-panel-unify U5 — 실루엣 고르기·파일·최대값 = Type 절 · 트랙 색 = Fill 절 */
   return { kind: `
-      <div class="prop-row" title="막대를 실루엣으로 바꾼다. 값만큼 아래부터 차오른다">
-        <span class="prop-label">모양</span>
+      <div class="prop-row" title="Turn the bars into a silhouette that fills from the bottom by value">
+        <span class="prop-label">Shape</span>
         <select class="prop-select" id="grb-shape-select">
-          ${opt('', '기본 막대')}${Object.keys(presets).map(k => opt(k, presets[k].label)).join('')}${opt('custom', '사용자 SVG')}
+          ${opt('', 'Default bar')}${Object.keys(presets).map(k => opt(k, presets[k].label)).join('')}${opt('custom', 'Custom SVG')}
         </select>
       </div>
-      <div class="prop-row" title="SVG 파일을 실루엣으로 쓴다(색은 그래프 색을 따른다)">
-        <span class="prop-label">파일</span>
-        <button class="prop-btn-sm" id="grb-shape-file-btn">SVG 불러오기</button>
+      <div class="prop-row" title="Use an SVG file as the silhouette (color follows the graph color)">
+        <span class="prop-label">File</span>
+        <button class="prop-btn-sm" id="grb-shape-file-btn">Load SVG</button>
         <input type="file" id="grb-shape-file-input" accept=".svg,image/svg+xml" hidden>
       </div>${cur ? `
-      <div class="prop-row" title="실루엣이 꽉 차는 값. 비우면 ${SHAPE_FILL_MAX_DEFAULT}">
-        <span class="prop-label">최대값</span>
+      <div class="prop-row" title="Value at which the silhouette is full. Empty = ${SHAPE_FILL_MAX_DEFAULT}">
+        <span class="prop-label">Max value</span>
         <input type="number" class="prop-number" id="grb-fillmax-number" min="1" max="${FILL_MAX_LIMIT}" placeholder="${SHAPE_FILL_MAX_DEFAULT}" value="${fm > 0 ? fm : ''}">
       </div>` : ''}`, fill: cur ? `
-      <div class="prop-row" title="안 찬 부분의 색(비우면 채움과 같은 색 · 투명도 ${Math.round(SHAPE_TRACK_OPACITY * 100)}%)">
-        <span class="prop-label">트랙 색</span>
+      <div class="prop-row" title="Color of the unfilled part (empty = fill color · ${Math.round(SHAPE_TRACK_OPACITY * 100)}% opacity)">
+        <span class="prop-label">Track color</span>
         ${colorFieldHTML({ idPrefix: 'grb-track', hex: tk.c, alpha: tk.a })}
       </div>` : '' };
 }
@@ -302,7 +302,7 @@ function _syncPieNameHint(block) {
   /* ★표준 128 W2 — 옛 안내 줄(prop-hint grb-pie-name-hint) 걷음 · 숫자 = 그 토글의 title(줄의 설명 title 보다 안쪽이라 먼저 보인다) */
   const tg = document.getElementById('grb-pie-name-toggle'), el = tg.closest('label') || tg;
   if (!(n > 0)) { el.removeAttribute('title'); return; }
-  const txt = `좁아서 이름 ${n}개 숨김`;
+  const txt = `${n} names hidden (too narrow)`;
   if (el.title !== txt) el.title = txt;
 }
 if (typeof document !== 'undefined') document.addEventListener('grb-pie-fit', (e) => {
@@ -316,8 +316,8 @@ if (typeof document !== 'undefined') document.addEventListener('grb-pie-fit', (e
  *     옛: placeholder 가 «빈 값 = 뜻»으로 읽혀 오타도 커밋 → 키 삭제(30 → 20 조용히).
  *     ⛔이 핸들러에 빈 값·무효 처리를 따로 적지 마라(규약 사본).
  *   굵기 「기본」 = 키 없음(덧층의 semibold 그대로). 그 표시 토글이 꺼져 있으면 줄을 숨긴다(정할 것이 없다 — 토글 배선이 같이 켜고 끈다). */
-const PIE_TAG_TYPO_LABEL = { rank: '순위', name: '이름' };
-const PIE_TAG_FW = [['', '기본'], ['400', 'Regular'], ['500', 'Medium'], ['600', 'Semibold'], ['700', 'Bold'], ['800', 'Extrabold'], ['900', 'Black']];
+const PIE_TAG_TYPO_LABEL = { rank: 'Rank', name: 'Name' };
+const PIE_TAG_FW = [['', 'Default'], ['400', 'Regular'], ['500', 'Medium'], ['600', 'Semibold'], ['700', 'Bold'], ['800', 'Extrabold'], ['900', 'Black']];
 /* ★t4-17 X1·X4 — 크기 칸 placeholder 의 «한 자리»(HTML 을 그릴 때 · 라벨 크기를 바꿀 때 · 다시 잰 뒤(grb-pie-fit) 모두 이 함수).
  *   X4 옛: 라벨 크기 배선(applyLabelSize)이 이 줄을 다시 안 달아 28 로 바꿔도 20/14 로 남았다(다시 그린 패널은 맞았다) ⇒ 배선에서 부른다.
  *   기본 = 키가 없을 때의 크기: 이름 = 라벨 크기(덧층 글자 1em) · 배지 = 그 × css 의 --grb-pie-rank-em(배지 font-size 가 읽는 그 변수 — ⛔0.7 을 여기 다시 적지 마라).
@@ -351,7 +351,7 @@ function _pieTagFsShown(block, part) {
   return { base, min };
 }
 /* 보이는 글자 — 지디 갈래 ㉡ «줄었음을 알린다»(권고). ㉠ «지금 적용될 값»으로 바꾸려면 이 한 줄을 `String(v.min)` 으로. */
-const _pieTagPhText = (v) => !v ? '' : (v.min < v.base ? `${v.base}(좁아서 ${v.min})` : String(v.base));
+const _pieTagPhText = (v) => !v ? '' : (v.min < v.base ? `${v.base} (narrow ${v.min})` : String(v.base));
 function _pieTagFsPh(block, part) { return _pieTagPhText(_pieTagFsShown(block, part)); }
 /** 패널이 열린 채 라벨 크기·순위 표시가 바뀌거나 다시 재면 placeholder 를 다시 단다(다시 그리기 없이) — 같은 함수 하나. */
 function _syncPieTagPh(block) {
@@ -380,11 +380,11 @@ function pieTagTypoRowsHTML(block) {
   return window.GRB_PIE_TAG_PARTS.map((part) => {
     const t = window.grbPieTagTypo(d, part);
     const ph = _pieTagFsPh(block, part);
-    return `      <div class="prop-row" id="grb-pie-${part}-typo-row" title="조각 안 ${PIE_TAG_TYPO_LABEL[part]} 글자 — 크기(px · 비우면 기본) · 굵기 · 기울임. 좁은 조각은 같은 비로 줄어든다"${d[t.key] === '1' ? '' : ' style="display:none"'}>
-        <span class="prop-label">${PIE_TAG_TYPO_LABEL[part]} 글자</span>
-        <input type="number" class="prop-number" id="grb-pie-${part}-fs" min="${VLABEL_FS_MIN}" max="${VLABEL_FS_MAX}" value="${t.fs ?? ''}" placeholder="${ph}" data-empty="auto" style="flex:1;min-width:0" aria-label="${PIE_TAG_TYPO_LABEL[part]} 글자 크기">
-        <select class="prop-select" id="grb-pie-${part}-fw" style="flex:1;min-width:0" aria-label="${PIE_TAG_TYPO_LABEL[part]} 굵기">${PIE_TAG_FW.map(([v, n]) => `<option value="${v}"${t.fw === v ? ' selected' : ''}>${n}</option>`).join('')}</select>
-        <div class="prop-style-group"><button type="button" class="prop-style-btn${t.it ? ' active' : ''}" id="grb-pie-${part}-it" title="기울임"><i>I</i></button></div>
+    return `      <div class="prop-row" id="grb-pie-${part}-typo-row" title="${PIE_TAG_TYPO_LABEL[part]} text inside slices — size (px · empty = default) · weight · italic. Narrow slices shrink it proportionally"${d[t.key] === '1' ? '' : ' style="display:none"'}>
+        <span class="prop-label">${PIE_TAG_TYPO_LABEL[part]} text</span>
+        <input type="number" class="prop-number" id="grb-pie-${part}-fs" min="${VLABEL_FS_MIN}" max="${VLABEL_FS_MAX}" value="${t.fs ?? ''}" placeholder="${ph}" data-empty="auto" style="flex:1;min-width:0" aria-label="${PIE_TAG_TYPO_LABEL[part]} text size">
+        <select class="prop-select" id="grb-pie-${part}-fw" style="flex:1;min-width:0" aria-label="${PIE_TAG_TYPO_LABEL[part]} weight">${PIE_TAG_FW.map(([v, n]) => `<option value="${v}"${t.fw === v ? ' selected' : ''}>${n}</option>`).join('')}</select>
+        <div class="prop-style-group"><button type="button" class="prop-style-btn${t.it ? ' active' : ''}" id="grb-pie-${part}-it" title="Italic"><i>I</i></button></div>
       </div>
 `;
   }).join('');
@@ -496,34 +496,34 @@ export function showGraphProperties(block) {
       </div>`),
       sec('content', `
 ${_rd ? '' : `      <div class="prop-row">
-        ${checkHTML({ id: 'grb-show-vlabel', label: '값 표시', checked: showVLabel })}
+        ${checkHTML({ id: 'grb-show-vlabel', label: 'Show values', checked: showVLabel })}
       </div>`}
       <div class="prop-row">
-        ${checkHTML({ id: 'grb-show-xlabel', label: '카테고리 표시', checked: showXLabel })}
+        ${checkHTML({ id: 'grb-show-xlabel', label: 'Show categories', checked: showXLabel })}
       </div>${chartType === 'bar-v' ? overlayTogglesHTML(block) : ''}
     ${chartType === 'bar-pair' ? `
       <div class="prop-row">
-        <span class="prop-label">시리즈 A</span>
-        <input type="text" class="prop-input" id="grb-series-a" value="${(block.dataset.seriesA || '').replace(/"/g, '&quot;')}" placeholder="예: 우리" style="flex:1;min-width:0">
+        <span class="prop-label">Series A</span>
+        <input type="text" class="prop-input" id="grb-series-a" value="${(block.dataset.seriesA || '').replace(/"/g, '&quot;')}" placeholder="e.g. Us" style="flex:1;min-width:0">
       </div>
       <div class="prop-row">
-        <span class="prop-label">시리즈 B</span>
-        <input type="text" class="prop-input" id="grb-series-b" value="${(block.dataset.seriesB || '').replace(/"/g, '&quot;')}" placeholder="예: A사" style="flex:1;min-width:0">
+        <span class="prop-label">Series B</span>
+        <input type="text" class="prop-input" id="grb-series-b" value="${(block.dataset.seriesB || '').replace(/"/g, '&quot;')}" placeholder="e.g. Company A" style="flex:1;min-width:0">
       </div>
 ` : ''}
       <div class="grb-data-list" id="grb-data-list">
         ${items.map((item, i) => `
           <div class="grb-data-item" data-index="${i}" data-sec-item>
-            <input type="text" class="grb-data-label-input" value="${escHtml(item.label)}" placeholder="라벨">
-            ${_rd ? '' : `<input type="number" class="grb-data-val-input" value="${_segOn && _segsOf(item).length ? _segSum(item.segments) : escHtml(item.value)}" min="0" max="9999"${_segOn && _segsOf(item).length ? ' readonly title="마디 값의 합"' : ''}>`}
-            ${chartType === 'bar-pair' ? `<input type="number" class="grb-data-val-input grb-data-val2-input" value="${escHtml(item.value2 ?? 0)}" min="0" max="9999" title="시리즈 B 값">` : ''}
-            <button type="button" class="prop-icon-btn grb-data-del-btn" data-index="${i}" title="삭제" aria-label="삭제">−</button>
-            ${_isPie ? `<button class="grb-data-icon-btn ${_sliceSel === i ? 'active' : ''}" data-slice-index="${i}" title="${_sliceSel === i ? '조각 고르기 풀기' : '이 조각 고르기(조각별 설정)'}">${ITEM_SLICE_ICON}</button>` : ''}
-            ${_shapeOn ? `<button class="grb-data-icon-btn ${item.shape ? 'active' : ''}" data-shape-index="${i}" title="${item.shape ? '이 항목만 쓰는 모양 지우기(블럭 모양으로)' : '이 항목만 SVG 불러오기'}">${ITEM_SHAPE_ICON}</button>` : ''}
+            <input type="text" class="grb-data-label-input" value="${escHtml(item.label)}" placeholder="Label">
+            ${_rd ? '' : `<input type="number" class="grb-data-val-input" value="${_segOn && _segsOf(item).length ? _segSum(item.segments) : escHtml(item.value)}" min="0" max="9999"${_segOn && _segsOf(item).length ? ' readonly title="Sum of segment values"' : ''}>`}
+            ${chartType === 'bar-pair' ? `<input type="number" class="grb-data-val-input grb-data-val2-input" value="${escHtml(item.value2 ?? 0)}" min="0" max="9999" title="Series B value">` : ''}
+            <button type="button" class="prop-icon-btn grb-data-del-btn" data-index="${i}" title="Delete" aria-label="Delete">−</button>
+            ${_isPie ? `<button class="grb-data-icon-btn ${_sliceSel === i ? 'active' : ''}" data-slice-index="${i}" title="${_sliceSel === i ? 'Deselect slice' : 'Select this slice (per-slice settings)'}">${ITEM_SLICE_ICON}</button>` : ''}
+            ${_shapeOn ? `<button class="grb-data-icon-btn ${item.shape ? 'active' : ''}" data-shape-index="${i}" title="${item.shape ? 'Clear this item\'s shape (use the block shape)' : 'Load SVG for this item only'}">${ITEM_SHAPE_ICON}</button>` : ''}
             ${(chartType === 'bar-v' || chartType === 'bar-h') ? itemColorFieldHTML(item, i) : (_isPie ? itemColorFieldHTML(item, i, { solidOnly: true }) : '')}
           </div>${_segOn ? segListHTML(item, i) : ''}`).join('')}
       </div>
-      <button class="prop-btn-full" id="grb-add-item" data-own="content">+ 항목 추가</button>${_bar.typography || ''}`),   // C7 13320 — 둘째 글 크기(grb-pct · 공용 크기 칸 · id·키 무변) = Content 끝   /* data-own: 항목 «추가» 단추 — 바로 앞 형제(항목 목록)에 항목 색 칸이 들어 있어 게이트의 색짝 어림이 Fill 로 끈다(_panel-sections readPanel prev.querySelector) */
+      <button class="prop-btn-full" id="grb-add-item" data-own="content">+ Add item</button>${_bar.typography || ''}`),   // C7 13320 — 둘째 글 크기(grb-pct · 공용 크기 칸 · id·키 무변) = Content 끝   /* data-own: 항목 «추가» 단추 — 바로 앞 형제(항목 목록)에 항목 색 칸이 들어 있어 게이트의 색짝 어림이 Fill 로 끈다(_panel-sections readPanel prev.querySelector) */
       /* ★표준 Layout L2 — 옛 grb-h-slider 걷음 · H 만 = 한 칸(one · 아이콘 ↕) */
       sec('size', `${layoutSizeRowHTML({ prefix: 'grb', w: { id: 'grb-w-number', min: 80, max: 860, value: Math.round(block.offsetWidth) }, h: { id: 'grb-h-number', min: 80, max: 2000, value: chartH } })}
 ${_bar.size || ''}`),
@@ -532,40 +532,40 @@ ${_bar.size || ''}`),
     ${chartType === 'line' ? `
       ${layoutPadSlotHTML({ xId: 'grb-padx-number', x: padX, max: 80 })}
 ` : ''}`),
-      sec('typography', `${_typoSize('grb-label', '라벨', labelSize, LABEL_SIZE_MIN, 28)}`, _fd),   // ★C7 13320·13073 T1 — 둘째 글 크기(숫자 grb-pct-size-number · _bar.typography) = Component Content 끝   // 라벨 숫자칸 = grb-label-size-number(옛 grb-label-number · 부품 계약) · 저장 키 labelSize 그대로
+      sec('typography', `${_typoSize('grb-label', 'Label', labelSize, LABEL_SIZE_MIN, 28)}`, _fd),   // ★C7 13320·13073 T1 — 둘째 글 크기(숫자 grb-pct-size-number · _bar.typography) = Component Content 끝   // 라벨 숫자칸 = grb-label-size-number(옛 grb-label-number · 부품 계약) · 저장 키 labelSize 그대로
       /* rpqa g4 #9(탑 판정 0.9.14) — 값·카테고리 라벨 색 = 글 부위 색 → Fill 밖 Selection Colors(S14 · 채팅 본보기 · 칸·id·배선 그대로) · 글 아닌 부위 색(바·선·면·격자·트랙)은 지디 판정대로 Fill 부위 줄 그대로
          ★«카테고리 색상» 라벨 = .prop-label--auto(E103 U27 — 56px 에서 잘림) */
       sec(_f6 ? 'special' : 'selection', selectionColorsSectionHTML([
-        ...(_rd ? [] : [{ label: '값 색상', title: '값 라벨(숫자)만 별도 색상', html: colorFieldHTML({ idPrefix: 'grb-vlabel', hex: _vlabelShown, alpha: parseAlphaFromColor(_vlabelShown) }) }]),
-        { label: '카테고리 색상', title: '카테고리 라벨(7차 입고 등)만 별도 색상', html: colorFieldHTML({ idPrefix: 'grb-xlabel', hex: _xlabelShown, alpha: parseAlphaFromColor(_xlabelShown) }) },
-      ], { own: _f6 ? 'special:Graph' : 'selection' }).replace('<span class="prop-label">카테고리 색상', '<span class="prop-label prop-label--auto">카테고리 색상'), _f6 ? { title: 'Graph' } : {}),   // F6-c — 글 부위 색 = 블럭 전용 칸 → 깃발 켬 = Component «Graph»(13590 · id·배선 무변)
+        ...(_rd ? [] : [{ label: 'Value color', title: 'Separate color for value labels (numbers) only', html: colorFieldHTML({ idPrefix: 'grb-vlabel', hex: _vlabelShown, alpha: parseAlphaFromColor(_vlabelShown) }) }]),
+        { label: 'Category color', title: 'Separate color for category labels only', html: colorFieldHTML({ idPrefix: 'grb-xlabel', hex: _xlabelShown, alpha: parseAlphaFromColor(_xlabelShown) }) },
+      ], { own: _f6 ? 'special:Graph' : 'selection' }).replace('<span class="prop-label">Category color', '<span class="prop-label prop-label--auto">Category color'), _f6 ? { title: 'Graph' } : {}),   // F6-c — 글 부위 색 = 블럭 전용 칸 → 깃발 켬 = Component «Graph»(13590 · id·배선 무변)
       /* 미카사 18판 220 — 라벨 색상 = 표준 칠 줄(눈·−) · 눈 = 숨김 키 data-fill-hidden(157 · 숨길 때만) · 아래 부위 색 줄 그대로 */
       sec('fill', `
-      <span class="prop-field-label" title="값 라벨(숫자) + 카테고리 라벨 둘 다 일괄 적용. 아래 항목별로 따로 설정 가능">라벨 색상</span>
+      <span class="prop-field-label" title="Applies to both value labels (numbers) and category labels. Each can be set separately below">Label color</span>
       ${fillSectionHTML({ prefix: 'grb-fillsec', hiddenWhy: '', hidden: fillHiddenOf(block), removeWhy: block.dataset.labelColor ? '' : 'Already default', colorHtml: colorFieldHTML({ idPrefix: 'grb-label', hex: labelColor, alpha: labelAlpha }) })}
 ${_bar.fill || ''}
     ${chartType === 'bar-pair' ? `
       <div class="prop-row">
-        <span class="prop-label">색상 A</span>
+        <span class="prop-label">Color A</span>
         ${colorFieldHTML({ idPrefix: 'grb-bar', hex: barColor, alpha: barAlpha })}
       </div>
       <div class="prop-row">
-        <span class="prop-label">색상 B</span>
+        <span class="prop-label">Color B</span>
         ${colorFieldHTML({ idPrefix: 'grb-bar2', hex: _bar2Shown, alpha: parseAlphaFromColor(_bar2Shown) })}
       </div>` : ''}
     ${chartType === 'line' ? `
       <div class="prop-row">
-        <span class="prop-label">선 색상</span>
+        <span class="prop-label">Line color</span>
         ${colorFieldHTML({ idPrefix: 'grb-bar', hex: barColor, alpha: barAlpha })}
       </div>
       <div class="prop-row">
-        ${checkHTML({ id: 'grb-fillarea-toggle', label: '면 채우기', checked: fillArea })}
+        ${checkHTML({ id: 'grb-fillarea-toggle', label: 'Fill area', checked: fillArea })}
       </div>
       <div class="prop-row" id="grb-fillcolor-row" style="display:${fillArea ? 'flex' : 'none'}">
-        <span class="prop-label">면 색상</span>
+        <span class="prop-label">Area color</span>
         ${colorFieldHTML({ idPrefix: 'grb-fill', hex: fillColor, alpha: fillColorAlpha })}
       </div>
-      <div id="grb-fillalpha-row"${fillArea ? '' : ' style="display:none"'}>${_numSlot({ id: 'grb-fillalpha-number', label: '면 투명도', min: 0, max: 100, value: fillAlpha })}
+      <div id="grb-fillalpha-row"${fillArea ? '' : ' style="display:none"'}>${_numSlot({ id: 'grb-fillalpha-number', label: 'Area opacity', min: 0, max: 100, value: fillAlpha })}
       </div>` : ''}${chartType === 'bar-v' ? gridColorRowHTML(block) : ''}${_shape.fill || ''}`, _fd),
       /* ★표준 Stroke 2-5(현빈 261124 ⓑ · 8910 #mkp-linestroke) — 꺾은선: 굵기만(색 = 계열마다 · Content) · ＋/− · 위치 · ⫶ 없음 · 옛 id grb-stroke-number · 1~12 그대로 */
       sec('appearance', appearanceSectionHTML({ prefix: 'grb', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: _f6 }), { ..._fd, headTools: appearanceHeadToolsHTML({ prefix: 'grb' }) }),   // A4 Opacity 만(모서리 없음)
@@ -575,35 +575,35 @@ ${_bar.fill || ''}
       /* rpqa g4 #39(탑 판정 0.9.14) — 실루엣 고르기·파일·최대값 = 막대 고유 설정 → Type 띠에서 빼 special «Shape»(원형 «Pie»·꺾은선 «Line» 과 같은 자리 · Type 띠 높이 변형마다 같음) · id·배선 그대로 */
       sec('special', _shape.kind || '', { title: 'Shape' }),
       sec('special', chartType === 'line' ? `
-      ${_numSlot({ id: 'grb-point-number', label: '점 크기', min: 0, max: 16, value: pointRadius })}
+      ${_numSlot({ id: 'grb-point-number', label: 'Dot size', min: 0, max: 16, value: pointRadius })}
       <div class="prop-row">
-        <span class="prop-label">점 모양</span>
+        <span class="prop-label">Dot shape</span>
         <select class="prop-select" id="grb-pointstyle-select">
-          <option value="" ${block.dataset.pointStyle !== 'hollow' ? 'selected' : ''}>채움</option>
-          <option value="hollow" ${block.dataset.pointStyle === 'hollow' ? 'selected' : ''}>속빈</option>
+          <option value="" ${block.dataset.pointStyle !== 'hollow' ? 'selected' : ''}>Filled</option>
+          <option value="hollow" ${block.dataset.pointStyle === 'hollow' ? 'selected' : ''}>Hollow</option>
         </select>
       </div>
-      <div class="prop-row" title="Catmull-Rom 곡선 보간 — 온도 곡선 등 부드러운 추세선">
-        ${checkHTML({ id: 'grb-smooth-toggle', label: '부드러운 곡선', checked: block.dataset.lineSmooth === '1' })}
+      <div class="prop-row" title="Catmull-Rom interpolation — a smooth trend line">
+        ${checkHTML({ id: 'grb-smooth-toggle', label: 'Smooth curve', checked: block.dataset.lineSmooth === '1' })}
       </div>
 ` : '', { title: 'Line' }),
       sec('special', _isPie ? `
-      <div class="prop-row" title="가운데를 뚫어 도너츠 모양으로">
-        ${checkHTML({ id: 'grb-pie-donut-toggle', label: '도너츠', checked: _donut })}
+      <div class="prop-row" title="Cut out the center for a donut shape">
+        ${checkHTML({ id: 'grb-pie-donut-toggle', label: 'Donut', checked: _donut })}
       </div>${_donut ? `
-      ${_numSlot({ id: 'grb-pie-hole-number', label: '구멍 크기', min: PIE_HOLE_MIN, max: PIE_HOLE_MAX, value: pieHole }, '도너츠 가운데 구멍의 크기(바깥 반지름 대비 %)')}` : ''}
-      ${_numSlot({ id: 'grb-pie-gap-number', label: '조각 간격', min: PIE_GAP_MIN, max: PIE_GAP_MAX, value: pieGap }, '조각 사이 틈의 폭(0 = 맞닿는다)')}
-      ${_numSlot({ id: 'grb-pie-start-number', label: '시작 각도', min: PIE_START_MIN, max: PIE_START_MAX, value: pieStart }, '첫 조각이 시작하는 각도(12시 = 0 · 시계 방향)')}
-      ${_numSlot({ id: 'grb-pie-leggap-number', label: '범례 간격', min: PIE_LEG_GAP_MIN, max: PIE_LEG_GAP_MAX, value: pieLegGap }, '원형과 범례 사이의 간격(px)')}
-      <div class="prop-row" title="조각 안에 순위 배지(1위·2위…)를 넣는다. 좁은 조각은 자동으로 숨는다">
-        ${checkHTML({ id: 'grb-pie-rank-toggle', label: '순위 표시', checked: block.dataset.pieRank === '1' })}
+      ${_numSlot({ id: 'grb-pie-hole-number', label: 'Hole size', min: PIE_HOLE_MIN, max: PIE_HOLE_MAX, value: pieHole }, 'Size of the donut hole (% of outer radius)')}` : ''}
+      ${_numSlot({ id: 'grb-pie-gap-number', label: 'Slice gap', min: PIE_GAP_MIN, max: PIE_GAP_MAX, value: pieGap }, 'Width of the gap between slices (0 = touching)')}
+      ${_numSlot({ id: 'grb-pie-start-number', label: 'Start angle', min: PIE_START_MIN, max: PIE_START_MAX, value: pieStart }, 'Angle where the first slice starts (12:00 = 0 · clockwise)')}
+      ${_numSlot({ id: 'grb-pie-leggap-number', label: 'Legend gap', min: PIE_LEG_GAP_MIN, max: PIE_LEG_GAP_MAX, value: pieLegGap }, 'Gap between the pie and the legend (px)')}
+      <div class="prop-row" title="Put a rank badge (1st, 2nd…) inside each slice. Hidden automatically on narrow slices">
+        ${checkHTML({ id: 'grb-pie-rank-toggle', label: 'Show rank', checked: block.dataset.pieRank === '1' })}
       </div>
-      <div class="prop-row" title="조각 안에 항목 이름을 넣는다. 좁은 조각은 줄을 바꾸고 글자를 줄여 보고, 그래도 안 들면 숨긴다">
-        ${checkHTML({ id: 'grb-pie-name-toggle', label: '이름 표시' })   /* 켬 여부는 아래 배선이 .checked 로(dataset.pieName 을 템플릿에 안 둠 · name-axes X5) */}
+      <div class="prop-row" title="Put the item name inside each slice. Narrow slices wrap and shrink it, and hide it if it still does not fit">
+        ${checkHTML({ id: 'grb-pie-name-toggle', label: 'Show name' })   /* 켬 여부는 아래 배선이 .checked 로(dataset.pieName 을 템플릿에 안 둠 · name-axes X5) */}
       </div>
 ${pieTagTypoRowsHTML(block)}
-      <div class="prop-row" title="원형 아래의 범례(색 칩 + 이름 + %)를 보일지. 끄면 조각만 남는다 — 조각 안 순위·이름 표시와 따로 산다">
-        ${checkHTML({ id: 'grb-pie-legend-toggle', label: '범례 표시', checked: block.dataset.pieLegendOff !== '1' })}
+      <div class="prop-row" title="Show the legend (color chip + name + %) below the pie. Off = slices only — independent of rank and name inside slices">
+        ${checkHTML({ id: 'grb-pie-legend-toggle', label: 'Show legend', checked: block.dataset.pieLegendOff !== '1' })}
       </div>` : '', { title: 'Pie' }),
       sec('special', _isPie ? pieSliceSectionHTML(items, _sliceSel) : '', { title: 'Slice', id: 'grb-pie-slice-section' }),
       sec('special', _radial, { title: 'Radial' }),
