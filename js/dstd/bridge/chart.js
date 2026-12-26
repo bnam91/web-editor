@@ -32,7 +32,7 @@ const STROKE_PRESET = { 'grd-stroke-preset:0-0': '{p}-stroke-preset' };   /* 카
 /* 29·55 Layout 크기 줄 = 0-0 Width · 0-1 Fixed/Fill(지디 261227 ⓔ6 · prop-grid.js:3405 · 높이 = Hug 라 칸 없음 · 37 은 ifgExc 가 0-1 skip 그대로) */
 const gridSec = {
   position: { ...POS_ALIGN, 'position:0-0': '{p}-x-number', 'position:0-1': '{p}-y-number' },
-  layout: { 'grid-picker:0-0': '{p}-grid-picker', 'dimensions:0-0': '{p}-width-number', 'dimensions:0-1': '{p}-width-mode', 'dimensions:end': '{p}-ratio', 'indiv-pad': '{p}-cellpady-number', 'exclude-padding:0-0': '{p}-use-padx', 'gap:0-0': '{p}-col-gap-number', 'gap:0-1': '{p}-row-gap-number', ...CELLALL },
+  layout: { 'grid-picker:0-0': '{p}-grid-picker', 'dimensions-w:0-0': '{p}-width-number', 'dimensions-w:end': '{p}-ratio', 'indiv-pad': '{p}-cellpady-number', 'exclude-padding:0-0': '{p}-use-padx', 'gap:0-0': '{p}-col-gap-number', 'gap:0-1': '{p}-row-gap-number', ...CELLALL },
   fill: { 'color:0-0': '{p}-cellall-bg-hex', 'color-text:0-0': '{p}-typo-color-hex', 'cvar:0-0': '{p}-typo-color-chips', 'color-bg:0-0': ['{p}-bbg-hex', '{p}-bbg-fill-add'], 'color-bg:end': '{p}-bbg-fill-eye' },
   stroke: { ...STROKE_PRESET, 'stroke-sides': '{p}-stroke-body' },
   appearance: { corners: ['{p}-opacity', '{p}-cellall-radius'] },
@@ -105,7 +105,7 @@ const ifgCompExc = {
 };
 const ifgSec = { ...gridSec, layout: { ...gridSec.layout, 'grid-picker:0-0': '{p}-grid-picker', 'gap:0-1': ['{p}-row-gap-number', '{p}-child-gap-number'] } };   /* grid-picker = 카탈로그 only 37 · 줄 통째 = 피커 덩이(머리 열·행·접기 + 피커 · prop-grid.js:4336~4340) */
 const { appearance: _a37, ...ifgExc0 } = gridExc;
-const ifgExc = { ...ifgExc0, layout: { skipWhy: { 'dimensions:0-1': '높이는 내용이 정해요(Hug)', 'clip-content:0-0': NO }, stateWhy: GAP_MISS0, notes: ['판정 3 (가) 반영 중 · 시험 전 · grd-col-gap → gap:0-0 · grd-row-gap + 블럭 간격 grd-child-gap → gap:0-1(값 배열) · 1열/1행·자식 없음 = 앱이 칸 안 그림 → dimIfMissing'] } };
+const ifgExc = { ...ifgExc0, layout: { skipWhy: { 'clip-content:0-0': NO }, stateWhy: GAP_MISS0, notes: ['판정 3 (가) 반영 중 · 시험 전 · grd-col-gap → gap:0-0 · grd-row-gap + 블럭 간격 grd-child-gap → gap:0-1(값 배열) · 1열/1행·자식 없음 = 앱이 칸 안 그림 → dimIfMissing'] } };
 
 /* 꺼진 칸 0(지디 261227 · card cfc23a54b 꼴) — skipWhy = 그 블럭에서 일 안 하는 칸(카탈로그 뼈대 칸 · 앱 칸 없음) → skip(줄 칸을 다 덮으면 줄째) · 까닭 글은 그대로 남김
  * stateWhy = 상태 따라 있는 칸(다리 노드가 그 상태에만 있음) = 기록만 · 노드 없으면 빈 칸(흐림 0) · apply 는 둘 다 안 읽고 off() 가 skip 으로만 바꿈 */
@@ -133,7 +133,7 @@ export default off({
       },
       exc: {
         position: { skipWhy: { ...ROT, 'position:0-0': '떠 있을 때만 써요', 'position:0-1': '떠 있을 때만 써요' }, notes: [ROT_NOTE] },
-        layout: { skipWhy: { 'dimensions:0-0': '너비 모드와 함께 써요 — 높이 칸 없음', 'indiv-pad:0-0': '위아래 여백만 있어요', 'clip-content:0-0': NO }, stateWhy: GAP_MISS, place: GRID_PLACE, comp: ['#grd-child-gap-number'], notes: ['판정 3 (가) 반영 중 · 시험 전 · Component 탭 2단계 55 자식 틈 = comp · Flatten·중첩 열 세로 정렬 = prop-grid _c29(CTGTB4 55#21 · 55#2) · 현빈 18966 55 = 범위 안'] },
+        layout: { skipWhy: { 'indiv-pad:0-0': '위아래 여백만 있어요', 'clip-content:0-0': NO }, stateWhy: GAP_MISS, place: GRID_PLACE, comp: ['#grd-child-gap-number'], notes: ['판정 3 (가) 반영 중 · 시험 전 · Component 탭 2단계 55 자식 틈 = comp · Flatten·중첩 열 세로 정렬 = prop-grid _c29(CTGTB4 55#21 · 55#2) · 현빈 18966 55 = 범위 안'] },
         fill: { skipWhy: { 'cvar:0-0': NO } },
         stroke: { notes: [SIDES_NOTE] },
         appearance: { skipWhy: { 'corners:0-0': NO }, comp: ['#grd-img-clip-toggle'] },
