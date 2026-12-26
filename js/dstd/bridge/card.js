@@ -138,12 +138,12 @@ export default {
         appearance: { skip: ['*'] }, effects: { skip: ['*'] }, selection: { skip: ['*'] },
       } },
     { sel: '.canvas-block', p: 'cvb', block: '31', compDoc: 'section-component-31@main',
-      sec: { template: TPL,
+      sec: { template: TPL, kind: { 'cvb-ratio:end': 'cvb-ratio' },   /* D4h Q4 31 kind 머리 비율 사슬(prop-canvas.js:159) */
         content: { 'cvb-card-items': 'cvb-card-items', 'cvb-img-shape-group': 'cvb-img-shape-group', 'cvb-desc-number': 'cvb-desc-number', 'cvb-layer-list': 'cvb-layer-list', 'cvbsel-scope': 'cvbsel-scope', 'prop-hint': '.prop-section[data-sec="content"] .prop-hint' },   /* 형제 꼴(#cvbsel-scope ~) 은 범위 칩이 먼저 줄로 떠나면 못 찾아 안내 글이 rest 에서 버려짐(ⓛ 31 card) */
         'special:Icon': { 'cvb-icon-color-pick:0-0': 'cvb-icon-color-pick', 'cvb-iconbg-pick:0-0': 'cvb-iconbg-pick' },
         'special:Card': { 'cvb-title-color-pick:0-0': 'cvb-title-color-pick', 'cvb-desc-color-pick:0-0': 'cvb-desc-color-pick', 'cvbsel-size:0-0': 'cvbsel-size', 'cvbsel-bg': 'cvbsel-bg-pick', 'cvbsel-fit': 'cvbsel-fit', 'cvbsel-img-add:0-0': 'cvbsel-img-add', 'cvbsel-img-del:0-0': 'cvbsel-img-del' },
         'special:Label': { 'cvb-text-bg-swatch:0-0': 'cvb-text-bg-raw', 'cvb-text-bg-top-swatch': 'cvb-text-bg-top-swatch' },
-        layout: { 'dimensions:0-0': 'cvb-w', 'dimensions:0-1': 'cvb-h', 'exclude-padding:0-0': 'cvb-fullbleed-toggle', 'gap-1:0-0': 'cvb-gap-number', 'indiv-pad': 'cvb-padx-number', 'cvb-imgbg-toggle:0-0': 'cvb-imgbg-toggle', 'cvb-tvoffset-number:0-0': 'cvb-tvoffset-number', 'grid-picker:0-0': '[data-grid-picker="cvb-grid"]', 'cvb-img-ratio:0-0': 'cvb-img-ratio', 'cvb-img-ratio:end': 'cvb-img-ratio-reset', 'cvb-label-mode:0-0': 'cvb-label-mode-group', 'cvb-label-pos:0-0': 'cvb-label-pos-group' },
+        layout: { 'dimensions:0-0': 'cvb-w', 'dimensions:0-1': 'cvb-h', 'exclude-padding:0-0': 'cvb-fullbleed-toggle', 'gap-1:0-0': 'cvb-gap-number', 'indiv-pad': 'cvb-padx-number', 'cvb-imgbg-toggle:0-0': 'cvb-imgbg-toggle', 'cvb-imgbg-toggle:0-1': ['cvb-imgbg-color', 'cvb-imgbg-clear'], 'cvb-tvoffset-number:0-0': 'cvb-tvoffset-number', 'grid-picker:0-0': '[data-grid-picker="cvb-grid"]', 'cvb-img-ratio:0-0': 'cvb-img-ratio', 'cvb-img-ratio:end': 'cvb-img-ratio-reset', 'cvb-label-mode:0-0': 'cvb-label-mode-group', 'cvb-label-pos:0-0': 'cvb-label-pos-group' },
         typography: { 'font:0-0': 'cvb-title-font-picker', 'weight-size:0-0': 'cvb-title-font-weight', 'weight-size:0-1': 'cvb-title-number', 'text-alignment:0-0': 'cvb-align-group' },
         /* 그라데이션 강도·시작 = 앱 줄이 보일 때만(display:flex) 잡음 — 단색·Even 에선 일 안 하는 칸이라 빈 칸 */
         fill: { 'color:0-0': 'cvb-text-area-controls',
