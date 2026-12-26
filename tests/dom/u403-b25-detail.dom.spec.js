@@ -76,3 +76,20 @@ for (const n of ['29', '37', '55']) {
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }
+
+/* ⑤′ 깃발 chart 끔 = 출시판 그대로(13f129c94 탑-b · 끔 길 손 0): 조각 하나 = 크기·밀어내기 칸 그림 + disabled + title · 둘 = 산 칸 · Component 탭 */
+test('⑤′ 32 원 조각 하나/둘 — chart 끔', async ({ page }) => {
+  test.setTimeout(90000); const errs = await boot(page); await openBlock(page, '32');
+  await page.evaluate(() => { window.dstdApply.FAMILY.chart = false; });
+  const setVals = (vals) => page.evaluate((v) => { const b = window.__u3T; b.dataset.chartType = 'pie'; const it = JSON.parse(b.dataset.items || '[]'); while (it.length < v.length) it.push({ ...(it[0] || {}), label: 'S' + it.length }); it.forEach((x, i) => { x.value = i < v.length ? v[i] : 0; }); b.dataset.items = JSON.stringify(it); window.renderGraph(b); window.__u3Last = undefined; window.openPanelForBlock(b); }, vals);
+  const pick0 = async () => { await settle(page); await page.evaluate(() => { const s = document.querySelector('#panel-right [data-slice-index="0"]'); if (s && !s.classList.contains('active')) s.click(); }); await settle(page); await page.evaluate(() => document.querySelector('#panel-right [data-rp-tab="component"]')?.click()); await settle(page); };
+  const read = () => page.evaluate((boxSrc) => { const box = eval(boxSrc); return { flag: window.dstdApply.FAMILY.chart, f: ['grb-pie-grow-number', 'grb-pie-pull-number'].map((id) => { const e = document.getElementById(id); return { id, el: box(e), dis: e ? e.disabled : null, title: e ? e.getAttribute('title') : null }; }) }; }, box.toString());
+  await setVals([10]); await pick0(); const one = await read();
+  await setVals([10, 20]); await pick0(); const two = await read();
+  console.log(`[b29 32solo끔] 하나 ${JSON.stringify(one)} · 둘 ${JSON.stringify(two)}`);
+  const drawn = (x) => !!(x.el && x.el.w > 0 && x.el.h > 0);
+  expect.soft(one.flag, '전제: chart 끔').toBe(false);
+  expect.soft(one.f.every((x) => drawn(x) && x.dis && !!x.title), `★끔 조각 하나 = 막힌 칸 + title 그대로 ${JSON.stringify(one.f)}`).toBe(true);
+  expect.soft(two.f.every((x) => drawn(x) && !x.dis), `★끔 조각 둘 = 산 칸 ${JSON.stringify(two.f)}`).toBe(true);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
