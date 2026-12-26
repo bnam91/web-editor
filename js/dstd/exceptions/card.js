@@ -16,9 +16,10 @@ export default {
   },
   layout: {
     notes: [
+      { block: '35,43,36,31', rule: 'gap-1 줄(칸 하나 0-0 · only 31·35·36·43 · gap 줄은 그 넷 not · 지디 판 ⓑ) = 35 stb-gap-number · 43 cmp-rowgap-num · 36 chb-gap · 31 cvb-gap-number · 옛 gap:0-0 다리·gap:0-1 skip 걷음', src: 'layoutGapSlotHTML', keep: '지디 판 ⓑ' },
       { block: '41,35,43,36,31', rule: '③ Gap → 표준 Layout gap 줄(41 = gap:0-0 crt-gapx-number · gap:0-1 crt-gapy-number · 35·43·36·31 = 0-0 만 · 0-1 흐림 «이 블럭은 간격이 하나예요» · 35 stb-gap-number · 43 cmp-rowgap-num · 36 chb-gap · 31 cvb-gap-number) · 자식 없는 블럭 = layout skip * 라 해당 없음 · Component 후보 = 36 chb-profile-gap-num(프로필 간격 · 자리 그대로 rest)', src: 'layoutGapSlotHTML', keep: '판정 3 (가) 반영 중 · 시험 전' },
       { block: '31,35,36,43', rule: 'R1-009·148 Padding → 표준 indiv-pad 줄 통째(앱 .ui-lay-slot 덩이째 · 31 cvb-padx-number · 35 stb-padl-number(L·R·사슬) · 36 chb-padding-val · 43 cmp-padx-num) · 36 Bubble padding = 둘째 패딩 줄 자리 없음(R1-155 다-블) rest 그대로 · 41 exclude-padding = crt-fullbleed(섹션 좌우 패딩 있을 때만 · 없으면 빈 칸)', src: 'layoutPadSlotHTML', keep: 'U403 A5' },
-      { block: '*', rule: '빈 칸 skip — 41 dimensions·indiv-pad·clip-content · 35·43 gap:0-1·dimensions·exclude-padding·clip-content · 36 gap:0-1·dimensions·clip-content · 31 gap:0-1·dimensions:end·clip-content · 50 dimensions·gap·exclude-padding·clip-content(앱 칸 없음 · 꺼진 칸 0) · 36 selection accent skip(왼·오른 글자색만)', src: 'U403 A5', keep: '꺼진 칸 0(지디 261227)' },
+      { block: '*', rule: '빈 칸 skip — 41 dimensions·indiv-pad·clip-content · 35·43 dimensions·exclude-padding·clip-content · 36 dimensions·clip-content · 31 dimensions:end·clip-content · 50 dimensions·gap·exclude-padding·clip-content(앱 칸 없음 · 꺼진 칸 0) · 36 selection accent skip(왼·오른 글자색만)', src: 'U403 A5', keep: '꺼진 칸 0(지디 261227)' },
       { block: '50', rule: 'Q7 옛 몸 padding → 표준 indiv-pad 줄(icd-pad-number · 네 면 한 값) · layout skip * 걷음', src: 'prop-innercard.js:49', keep: '지디 Q7' },
       { block: '31', rule: '📌 판 — dimensions:0-0/0-1 = cvb-w·cvb-h · 끝 칸 = 앱 cvb-ratio = 비율 사슬(높이 고정 아님) → 📌 다리 0 · Component 로 옮길 목록(대성) · 그 사이 rest · 카드 칸 수 피커 cvb-grid-picker = Design Layout(8910 CTGTB4)', src: 'prop-canvas.js:89·159', keep: '지디 판 ①' },
       { block: '*', rule: '⑦ Hug = 글 블럭만 · 이 묶음엔 해당 없음', src: '', keep: '판정 7 (가)' },
