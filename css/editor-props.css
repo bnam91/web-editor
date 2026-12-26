@@ -1558,7 +1558,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .prop-std .lrow { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; }
 .prop-std .lrow + .lrow { margin-top: var(--ui-row-gap); }
 .prop-std .idline { display: none; }   /* 카탈로그 부품 ID 줄(asm.js idline) = 카탈로그 보기 전용 · 앱 패널엔 안 보임(t2738 캡처에서 샘 · 파일럿 막음) */
-.prop-std .look { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)) var(--ui-input-h); gap: var(--ui-space-1) var(--ui-space-1_5); align-items: center; }
+.prop-std .look { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)) calc(var(--ui-opt-col-w) - var(--ui-space-1_5)); gap: var(--ui-space-1) var(--ui-space-1_5); align-items: center; }   /* 끝 칸 = 22(카탈로그 catalog.css:168 .look 끝 22px · 끝 단추 .prop-chain-btn/.prop-icon-btn 22) — 옛 24 는 4칸 색 칸을 100 으로 눌러 hex 6자가 안 들어갔다(U403 eyefix ② · 101.3) */
 .prop-std [data-std-whole] .look, .prop-std [data-std-keep-old] .look { display: block; }   /* 줄 통째 다리(모듈 줄 stroke-sides·indiv-pad·corners 등) = 옛 덩어리가 줄 폭 전부 · 격자 첫 칸(1fr)에 끼면 48px 로 짓눌려 ⫶ 단추를 위치 select 가 덮음(stroke-std S7~S12 · stroke-endcol · rpqa-shared-s1) */
 .prop-std .look .lb, .prop-std .toplab { font-size: var(--ui-fs-base); color: var(--ui-text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }   /* 글씨 = .prop-label 크기(물려받은 큰 글씨면 «D…» «A…» 로 잘려 줄이 높아짐 · W4 E8) */
 .prop-std [data-rid="cvar"] .look { margin-right: calc(-1 * var(--ui-opt-col-w)); }
@@ -1568,6 +1568,10 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .prop-section[data-std-doc]:last-child { padding-bottom: var(--ui-sec-body-pb); }   /* 끝 절(Templates 등)도 다른 절과 같은 절 끝(8910 = 끝 절 따로 없음 · 옛 :last-child space-2 · W4 B1) */
 .prop-std .look .slot { display: flex; align-items: center; min-width: 0; min-height: var(--ui-input-h); }
 .prop-std .look .slot > * { min-width: 0; width: 100%; }
+.prop-std .look .slot .prop-color-field { min-width: 0; }   /* U403 눈 가림(탑 실측 1440·1600 · 22·45·32) — 칸 다리는 shellWrap 덮개(display:contents)째 들어와 윗줄 «> *» 가 덮개에만 닿고 색 칸은 바닥값 121/128(:653·:664)을 지켜 끝 칸(눈)으로 넘쳤다(알파 % 가 눈 위) · 칸 폭에 맞춰 hex 만 준다(알파 54 그대로) */
+.prop-std .look .slot .prop-color-field:has(> .prop-color-alpha) { grid-template-columns: auto minmax(0, 1fr) auto; }   /* U403 eyefix ② — 알파 칼럼 54 고정 → 제 글자 폭(«100%» 만큼) · 남는 폭은 hex 가 받음 */
+.prop-std .look .slot .prop-color-alpha { padding: 0 var(--ui-space-0_5); gap: 0; }
+.prop-std .look .slot .prop-color-alpha-input { flex: none; width: 3ch; }   /* «100» = 고정폭 3자 */
 .prop-std .look .slot[data-std-empty]:not([data-std-dim]) { visibility: hidden; }
 .prop-std-rest { margin-top: var(--ui-row-gap); }
 .prop-std-rest:not(:has(> :not([hidden]))) { margin-top: 0; }   /* 숨은 노드만 든 rest = 절 끝에 줄 틈 6 을 더함(Templates 끝 22 = 16 + 6 · W4 B1) */
