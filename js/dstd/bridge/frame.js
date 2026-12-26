@@ -203,6 +203,7 @@ export default {
         kind: { 'zm-shape:0-0': 'zm-shape' },
         content: { 'zm-img-btn:0-0': 'zm-img-btn', 'zm-img-btn:end': 'zm-img-clear', 'zm-img-drop:0-0': 'zm-img-drop' },
         'special:Handles': { 'zm-ab-reset:0-0': 'zm-ab-reset' },
+        size: { 'dimensions:0-0': 'zm-size-num' },   /* 지디 Q7 — 크기 한 칸(= 가로 · 모양이 비율을 정함) · id·범위·배선(wireLayoutSection w) 그대로 */
         position: rot('zm-rot-num', 'zm-rot-90', 'zm-flip-h', 'zm-flip-v'),
         typography: { 'weight-size:0-1': 'zm-typo-size-number', 'text-alignment:0-0': 'zm-txa-group' },
         fill: { 'color:0-0': 'zm-fill-color' },
@@ -211,7 +212,8 @@ export default {
         template: TPL_SEC,
       },
       exc: {
-        ...skipBut(['position', 'typography', 'fill', 'stroke', 'appearance', 'effects', 'template']),
+        ...skipBut(['position', 'layout', 'typography', 'fill', 'stroke', 'appearance', 'effects', 'template']),
+        layout: { notes: [OMIT('dimensions:0-1 · dimensions:end', '줌 높이·비율은 모양(zm-shape)이 정함 — 크기 한 칸만'), OMIT('indiv-pad:0-0 · gap:0-0 · gap:0-1 · exclude-padding:0-0 · clip-content:0-0', '줌 패널에 패딩·간격·패딩 제외·자르기 칸 없음')] },
         position: { notes: [OMIT('alignment:0-0 · alignment:end · position:0-0 · position:0-1', '줌은 늘 떠 있음 — 자리는 캔버스에서 끎(xy:false · IAL 없음)')] },
         typography: { notes: [OMIT('font:0-0 · weight-size:0-0 · text-style:0-0 · line-height:0-0 · line-height:0-1', '줌 글자는 크기·정렬만 받음')] },
         fill: { notes: [OM_FILL_TB, OM_FILL_OFF, OMIT('cvar:0-0', '줌 칠엔 색 변수 칩 없음')] },
