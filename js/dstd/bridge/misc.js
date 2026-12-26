@@ -40,27 +40,24 @@ export default {
   {
    "sel": "[data-dstd-panel=\"multi\"]",
    "p": "msp",
-   "sec": {},
+   /* block = 카탈로그 not·endNot 이 먹는 열쇠(없으면 apply.js blkOf 가 비어 안 걸림) */
+   "block": "72",
+   /* 너비·높이 = 자유 배치 갈래만 · 크기 + 적용 = 흐름 갈래만(없는 id 는 lives 가 거름) */
+   "sec": {
+    "layout": { "dimensions:0-0": "{p}-w", "dimensions:0-1": "{p}-h" },
+    "typography": { "weight-size:0-1": ["{p}-font-size", "{p}-font-size-apply"] }
+   },
    "exc": {
     "appearance": { "skip": ["*"] },
     "position": { "skip": ["*"] },
     "fill": { "skip": ["*"] },
-    "layout": {
-     "dim": {
-      "dimensions:end": "여러 블럭 — 비율 사슬 없음",
-      "indiv-pad": "이 블럭은 이 칸을 받지 않아요",
-      "exclude-padding:0-0": "이 블럭은 이 칸을 받지 않아요",
-      "clip-content:0-0": "이 블럭은 이 칸을 받지 않아요"
-     }
-    },
+    /* drop = 늘 막힌 단추만 — 여러 블럭은 비율 사슬이 없음(prop-multisel.js chain blocked) */
+    "layout": { "drop": ["{p}-ratio"] },
     "typography": {
+     /* drop = 늘 막힌 글 정렬 줄 — 여러 고름 일괄 글 정렬 기능 없음(prop-text-template.js typoAlignOffRowHTML) */
+     "drop": ["[data-typo-align]"],
      "dim": {
-      "font:0-0": "여러 개를 고르면 이 칸을 한 번에 바꿀 수 없어요",
-      "weight-size:0-0": "여러 개를 고르면 이 칸을 한 번에 바꿀 수 없어요",
-      "text-style": "여러 개를 고르면 이 칸을 한 번에 바꿀 수 없어요",
-      "line-height:0-0": "여러 개를 고르면 이 칸을 한 번에 바꿀 수 없어요",
-      "line-height:0-1": "여러 개를 고르면 이 칸을 한 번에 바꿀 수 없어요",
-      "text-alignment:0-0": "여러 개를 고르면 글 정렬을 한 번에 바꿀 수 없어요 — 하나씩 골라 바꿔 주세요"
+      "weight-size:0-0": "여러 개를 고르면 이 칸을 한 번에 바꿀 수 없어요"
      }
     }
    }

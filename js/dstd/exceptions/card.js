@@ -9,7 +9,8 @@ export default {
     ],
   },
   effects: {
-    notes: [{ block: '41,50', rule: '④ 그림자 3단 → Drop shadow 카드 shadow-preset 줄 다리(None·Soft·Strong = 앱 3단 · 41 crt-fx-shadow · 50 icd-fx-shadow) · 옛 dim 걷음 · 열쇠 = 모듈 안 줄 effects/shadow-preset(바탕 05fb17bbb) · 41 = Drop shadow 줄 통째 crt-fx-sh', src: 'prop-cert.js:90 · prop-innercard.js:54', keep: '판정 4 (가) 반영 중 · 시험 전' }],
+    notes: [{ block: '41,50', rule: '④ 그림자 3단 → Drop shadow 카드 shadow-preset 줄 다리(None·Soft·Strong = 앱 3단 · 41 crt-fx-shadow · 50 icd-fx-shadow) · 옛 dim 걷음 · 열쇠 = 모듈 안 줄 effects/shadow-preset(바탕 05fb17bbb) · 41 = Drop shadow 줄 통째 crt-fx-sh', src: 'prop-cert.js:90 · prop-innercard.js:54', keep: '판정 4 (가) 반영 중 · 시험 전' },
+      { block: '41', rule: 'drop 회전·기울기 효과 카드 껍데기 — 이름·회전·기울기가 표준 줄로 나가면 ⚙ 는 빈 몸만 여닫음(일 안 함)', src: 'js/props/_effects-section.js:28', keep: 'U403 블럭 파' }],
   },
   selection: {
     notes: [{ block: '49,51,52,53,35,36', rule: '① Selection 색 → 표준 Selection 다리(인포카드 ifc-accent/text/sub-field · 스텝 stb-num/title/desc-color-field · 챗 text-color=chb-color-left-field · secondary=chb-color-right-field · accent dim) · 그 밖 블럭 skip * · 깃발 f6 켬 = 35·36 special 절 안 색 칸을 바탕이 selection 다리로 끌어옴(05fb17bbb)', src: 'prop-infocard.js:76 · prop-step.js:181 · prop-chat.js:212', keep: '판정 1 (가) 반영 중 · 시험 전' }],
@@ -37,6 +38,7 @@ export default {
   },
   fill: {
     notes: [
+      { block: '31', rule: 'drop 어둠 그라데이션 앱 줄 = 칸이 표준 줄로 나가 라벨만 남을 때만(card-overlay) · 강도·시작 = 앱 줄이 보일 때만 다리(단색·Even = 빈 칸)', src: 'js/props/prop-simple-card.js:551', keep: 'U403 블럭 파' },
       { block: '*', rule: 'color-text·color-bg·cvar 줄 = 블럭마다 skip(bridge FILL_NONE · 블럭 글자색·배경색 칸 없음 · 색 변수 칩 안 받음) · 43 = 칸 고름 때 color-text cmpc-text · color-bg cmpc-bg 다리(지디 판 · d6 9909281) · 43 color 줄 skip(칸마다 색 = Component «Column Colors»)', src: 'U403 A5', keep: '꺼진 칸 0(지디 261227)' },
       { block: '*', rule: '② Fill = 글자색 블럭 → 표준 Fill 색 줄 다리 — 이 묶음엔 해당 없음(비교표 칸 글자색은 칸 고름 때만)', src: 'prop-comparison.js:223', keep: '현빈 261223 확정(추천대로)' }],
   },

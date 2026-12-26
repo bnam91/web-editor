@@ -5,6 +5,7 @@ export default {
   typography: {
     notes: [
       { block: '09,12', rule: '머리 끝 lorem(더미)·style-code(번호) 뺌 — 일 안 함: wireLoremToggle·wireTextStyleCodeFields·wireStyleCodeFold 는 prop-text(txt)·아이콘텍스트만 · 인용구는 번호 줄을 일부러 지움 · 문서 only 뺌 = D3 9d0e0ca', src: 'U403-D3-TYPOHEAD-261227.md · prop-quote.js:429', keep: '지디 261227 판' },
+      { block: '13', rule: '꾸밈 단추 줄(#txt-style-group) 보관함 — 곡선 글은 일곱 단추를 다 못 받아 늘 막음 · 카탈로그 text-style not 13', src: 'liner-transform.js:662', keep: '' },
       { block: '09', rule: '글꼴·꾸밈(밑줄)·줄간격·정렬 줄 skip + 앱 덩이 보관함 — 앱이 크기·굵기 밖 typography 칸을 늘 막음(태그 글꼴은 크기·굵기만 저장)', src: 'prop-label-group.js:186 _lgDimNA', keep: '' },
     ],
   },
@@ -31,7 +32,7 @@ export default {
     notes: [{ block: '10,11', rule: 'Q7 옛 몸 stroke → 표준 stroke-sides 다리(#txt-stroke-controls · 01~08 과 같은 몸) · skip * 걷음', src: 'prop-text-template.js strokeSection', keep: '지디 Q7' }],
   },
   effects: {
-    notes: [{ block: '09', rule: 'skip * — CTGTB4 09 effects 없음(문서 absent) · 앱 절 = 막힌 ＋ 하나(fxAddOffHTML · 일 0)', src: 'prop-label-group.js:180', keep: '지디 판' }],
+    notes: [{ block: '09', rule: 'skip * — CTGTB4 09 effects 없음(문서 absent) · 앱 절 = 막힌 ＋ 하나(fxAddOffHTML · 일 0)', src: 'prop-label-group.js:180', keep: '지디 판' }, { block: '09', rule: '막힌 ＋ 하나뿐인 Effects 절 = 통째 보관함(bridge exc.kind.drop · 꺼진 칸 0)', src: 'prop-label-group.js:180', keep: '' }],
   },
   gif: {
     notes: [{ block: '09', rule: 'create-gif skip + #open-anim-btn 보관함 — 앱이 늘 막음(태그 묶음은 아직 GIF 를 못 만들어요) · 문서 not 09 필요(대성)', src: 'prop-label-group.js:187', keep: '' }],
