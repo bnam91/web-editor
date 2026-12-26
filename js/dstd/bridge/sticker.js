@@ -17,6 +17,7 @@ const NO_TB = ['color-text', 'color-bg', 'cvar'];
  * Position X/Y(59·60·61·66·73) = 앱 칸 stk-xy-x/y 가 disabled(prop-sticker.js std 덧 · 쓰기 길 0) → 산 칸 0 = 줄 걷음 + 막힌 X/Y 줄 drop(노드 남김) · 자리는 캔버스 끌기(코인 62 만 산 X/Y)
  * Typography 59·73 = font(폰트 고르개 없음 · 렌더가 fontFamily 안 씀) · line-height 줄 둘(줄간격·자간 칸 없음) · text-alignment(글 정렬 칸 없음) · 60 = line-height:0-0(줄간격 칸 없음 · 자간만 있음)
  * 주석 = Position alignment:end·rotation(회전 없음 · 끝 방향 = 두 끝점) · Typography font·weight-size:0-0·text-style·line-height·text-alignment(라벨 글은 크기만 받음 · prop-annotation.js:456-460) */
+/* TYPOHEAD a5d00f27 — 59·60·73 Typography 머리 끝 칸 lorem(end-slot-lorem)·style-code(end-slot-style-code) = 안 함: 스티커 Typography 절엔 로렘 넣기·스타일 코드 단추가 없음(prop-sticker.js:332 바탕 59·73 · :344 글 60 · OPTS.typography 머리 0) · 절 머리는 다리 밖(앱 머리 그대로) → 단추 0 · 대성: 문서에서 지움 */
 const LAY_X = { skip: ['gap'] };
 const POS_XY_X = { skip: ['alignment', 'position'], drop: ['.prop-lhls-row:has(#stk-xy-x)'] };
 const TYPO_BASIC_X = { skip: ['font', 'line-height', 'text-alignment'] };
