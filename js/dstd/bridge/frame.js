@@ -32,7 +32,8 @@ const OM_ALIGN_END = OMIT('alignment:end', '정렬 끝 칸 할 일 없음 — �
 const OM_FILL_TB = OMIT('color-text:0-0·end · color-bg:0-0·end', '판정 2 — 이 묶음 칠 = Color 줄 하나 · 글자색·바탕색 줄 할 일 없음');
 /* U403 blk(지디 판 3 · 카탈로그 section-fill color 줄 note) — 칠 − 걷음 · «채움 없애기» = 끝 칸 눈 끔 · − 는 보관함(노드·배선 남김) */
 const FILL_RM_NOTE = 'U403 blk — {접두}-fill-remove drop: 칠 빼기 = color:end 눈 끔(카탈로그 color 줄 note «앱 − 걷음» · 지디 판 3) · 한 일 한 자리';
-const OM_FILL_OFF = OMIT('color:0-0(칠 없을 때만)', '칠이 없으면 색 칸 마크업 0 — Fill 머리 ＋ 가 칠을 더함 · 칠 있으면 다리 산 칸');
+/* U403 blk — 깃발 켬 = fillSectionHTML dstd(prop-frame.js:697) → 칠 없음 ＋(ss-fill-add · 옛 머리 ＋ id·배선 그대로)가 몸 빈 줄 = color:0-0 칸 · 머리 = [체커 톤 · 접기](:706) */
+const OM_FILL_OFF = OMIT('cvar:0-0(칠 없을 때만)', '색 변수 칩은 칠 있을 때만(_fill-section.js:84 on && varChips) — 칠 없음 판은 color:0-0 ＋ 로 칠을 먼저 더함');
 /* 흐림 표(열쇠 → 까닭)를 그대로 뺌 기록으로 — omits = 늘 안 함 · omitsIf = 그 판에 칸이 없을 때만(있으면 다리 산 칸) */
 const omits = (o) => Object.entries(o).map(([k, w]) => OMIT(k, w));
 const omitsIf = (o) => Object.entries(o).map(([k, w]) => OMIT(`${k}(패널에 없을 때만 · 있으면 다리 산 칸)`, w));
@@ -91,7 +92,7 @@ const FRAME_SEC = {
   position: { ...ALIGN, 'position:0-0': 'ss-pos-x', 'position:0-1': 'ss-pos-y', ...rot('ss-rotate-deg', 'ss-rotate-90', 'ss-flip-h', 'ss-flip-v') },
   /* 끝 칸 = 📌 만(그리드 담는 프레임·그 칸 = _fgPinEl · 그때 앱은 사슬을 안 그림) · 비율 사슬 ss-ratio = Component kind(RATIO_KIND · 지디 261227 · 42 칸 = Size 절 0 → 옮길 것 없음 · ng·ngc = 📌 판이라 사슬 0(_layout-section.js:92 end 있으면 사슬 안 냄) = 다리 없음) · 패딩 = 줄 통째 */
   layout: { 'dimensions:0-0': 'ss-width-num', 'dimensions:0-1': 'ss-height-num', 'dimensions:end': 'ss-pin-btn', 'indiv-pad': 'ss-padx-num', 'exclude-padding:0-0': 'ss-fullbleed-toggle', 'clip-content:0-0': 'ss-clip-toggle' },
-  fill: { 'color:0-0': 'ss-bg-color', 'color:end': 'ss-fill-eye', 'cvar:0-0': 'ss-fill-color-chips' },   /* U403 blk — 끝 칸 = 칠 눈(wireFillSection hide · prop-frame.js:1169) */
+  fill: { 'color:0-0': ['ss-bg-color', 'ss-fill-add'], 'color:end': 'ss-fill-eye', 'cvar:0-0': 'ss-fill-color-chips' },   /* U403 blk — 끝 칸 = 칠 눈(wireFillSection hide · prop-frame.js:1169) */
   stroke: { 'stroke-sides': 'ss-stroke-body' },
   appearance: { corners: '.ui-appearance' },
   effects: { effects: ['ss-fx-add', 'ss-fx-list'] },   /* 효과 0개 = 목록 없음 → «+ 효과 추가» 고르개가 줄 몸(mod-effects 첫 줄 꼴) */
@@ -106,7 +107,7 @@ const FRAME_EXC = (has, gap = true, gapDims = FRAME_GAP_DIMS) => ({
   template: { note: '판정 5 (가) 반영 중 · 시험 전 — 표준 틀(FRAME_TPL)', notes: [OMIT('tags-comma:0-0', '프레임 «컴포넌트로 저장» 폼에 태그 칸 없음(분류 ss-tpl-cat = 폴더 칸)')] },
 });
 /* 새 그리드 칸(ngc) = 칸 하나는 템플릿이 안 됨(prop-frame.js _CELL_TPL_WHY) → 칸 안 옮김(skip · 옛 몸 그대로) */
-const NGC_TPL = { skip: ['*'], notes: [OMIT('template 다섯 칸(ngc)', '칸 하나는 템플릿이 안 됨(prop-frame.js:524 _CELL_TPL_WHY · :752 여닫이 막힘 = 폼 안 열림) — 다리 skip · 카탈로그 template 줄 not ngc(U403 blk)')] };
+const NGC_TPL = { skip: ['*'], notes: [OMIT('template 다섯 칸(ngc)', '칸 하나는 템플릿이 안 됨(prop-frame.js:524 _CELL_TPL_WHY · :752 여닫이 막힘 = 폼 안 열림) — 다리 skip · 카탈로그 template 줄 not ngc(U403 blk) · 깃발 켬이면 앱이 칸 판 template 절을 안 그림(prop-frame.js:646 _forCell)')] };
 const FRAME_HAS = ['position', 'layout', 'fill', 'stroke', 'appearance', 'effects', 'template'];
 /* 새 그리드 프레임(28 · data-layout=grid) = 열·행 간격 다리 */
 const FRAME_GRID_SEC = { ...FRAME_SEC, layout: { ...FRAME_SEC.layout, 'gap:0-0': 'ss-grid-colgap', 'gap:0-1': 'ss-grid-rowgap' } };
@@ -243,7 +244,7 @@ export default {
         layout: { notes: [OMIT('dimensions:0-1 · dimensions:end', '줌 높이·비율은 모양(zm-shape)이 정함 — 크기 한 칸만'), OMIT('indiv-pad:0-0 · gap:0-0 · gap:0-1 · exclude-padding:0-0 · clip-content:0-0', '줌 패널에 패딩·간격·패딩 제외·자르기 칸 없음')] },
         position: { notes: [OMIT('alignment:0-0 · alignment:end · position:0-0 · position:0-1', '줌은 늘 떠 있음 — 자리는 캔버스에서 끎(xy:false · IAL 없음)')] },
         typography: { notes: [OMIT('font:0-0 · weight-size:0-0 · text-style:0-0 · line-height:0-0 · line-height:0-1', '줌 글자는 크기·정렬만 받음'), OMIT('Typography 머리 끝 더미(lorem)·번호(style-code)', '줌 Typography 는 prop-text 패널 아님(prop-zoom.js:147-182 · zm-tx-on) — 글 더미·번호 할 일 없음 (U403-D3-TYPOHEAD a5d00f27 261227) · 단추 0')] },
-        fill: { drop: ['zm-fillstd-remove'], notes: [FILL_RM_NOTE, OMIT('color-bg:0-0·end · color-text:end', '줌 바탕 = color 줄 · 글자 색엔 눈 없음(prop-zoom.js:186-189)'), OM_FILL_OFF, OMIT('cvar:0-0', '줌 칠엔 색 변수 칩 없음')] },
+        fill: { drop: ['zm-fillstd-remove'], notes: [FILL_RM_NOTE, OMIT('color-bg:0-0·end · color-text:end', '줌 바탕 = color 줄 · 글자 색엔 눈 없음(prop-zoom.js:186-189)'), OMIT('color:0-0(칠 없을 때만)', '줌 칠 없음 = fill checker · 색 칸 마크업 0 · ＋ 는 머리(prop-zoom.js:191) — A4 dstd 는 prop-zoom.js 손(ask)'), OMIT('cvar:0-0', '줌 칠엔 색 변수 칩 없음')] },
         appearance: { notes: [OMIT('corners:0-0', '줌 Appearance 는 Opacity 만(모양은 Type 띠 zm-shape)')] },
         stroke: { skipReady: ['stroke-sides'], note: SIDES_NOTE },
         content: { keepOld: ['zm-img-drop'] },   /* 예외 = 드롭존 옛 몸 그대로(8910 68#2 exception) */
