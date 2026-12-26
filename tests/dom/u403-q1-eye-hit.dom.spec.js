@@ -15,10 +15,28 @@ for (const [w, h] of [[1440, 900], [1600, 1400]]) for (const [n, eye] of CASES) 
       const row = e.closest('.prop-color-row, .ui-fill, .prop-row') || e.parentElement, a = row && row.querySelector('.prop-color-alpha'), ab = a && a.getBoundingClientRect();
       const ov = ab ? Math.max(0, Math.min(b.right, ab.right) - Math.max(b.left, ab.left)) * Math.max(0, Math.min(b.bottom, ab.bottom) - Math.max(b.top, ab.top)) : 0;
       const R = (x) => x && [x.left, x.top, x.width, x.height].map(Math.round);
-      return { ok: !!hit && (hit === e || e.contains(hit)), hit: hit && (hit.id || hit.className || hit.tagName), eye: R(b), alpha: R(ab), overlap: Math.round(ov), rowW: row && Math.round(row.getBoundingClientRect().width), rowCols: row && getComputedStyle(row).gridTemplateColumns };
+      /* 탑-b 5ae3ab55b DOM 몫: 알파 = 눈 줄의 label.prop-color-alpha(껍데기 contents 라 closest row 로 못 잡음 → 같은 0-0 칸 안에서) · 알파 오른쪽 ≤ 그 칸 오른쪽 · hex 6자리 안 잘림 */
+      const slot = e.closest('[data-rid]')?.querySelector('.slot[data-k="0-0"]');
+      const al = slot && slot.querySelector('label.prop-color-alpha'), alb = al && al.getBoundingClientRect(), sb = slot && slot.getBoundingClientRect();
+      const hx = slot && slot.querySelector('input[id$="-hex"], input.prop-color-hex');
+      return { ok: !!hit && (hit === e || e.contains(hit)), hit: hit && (hit.id || hit.className || hit.tagName), eye: R(b), alpha: R(alb), slot: R(sb), alphaIn: !!(alb && sb && alb.right <= sb.right + 0.5), hexId: hx && hx.id, hexVal: hx && hx.value, hexClip: hx ? hx.scrollWidth > hx.clientWidth + 1 : null, hexW: hx && Math.round(hx.getBoundingClientRect().width) };
     }, eye);
     console.log(`[eyehit ${n} ${w}x${h}] ${JSON.stringify(r)}`);
     if (!r.err) await page.screenshot({ path: test.info().outputPath(`eyehit-${n}-${w}.png`), clip: { x: Math.max(0, r.eye[0] - 260), y: Math.max(0, r.eye[1] - 40), width: 320, height: 100 } });
+    expect.soft(r.alphaIn, `알파 오른쪽 ≤ 0-0 칸 오른쪽 ${JSON.stringify([r.alpha, r.slot])}`).toBe(true);
+    expect.soft(r.hexClip, `hex «${r.hexVal}» 안 잘림(폭 ${r.hexW})`).toBe(false);
     expect(r.ok, `눈 가운데를 누르면 ${r.hit} 가 받음`).toBe(true);
   });
 }
+
+/* 끔 바이트(탑-b ④): 깃발 다 끔이면 새 규칙 «.prop-std .look .slot .prop-color-field» 에 맞는 요소 0 · 22 색 칸 min-width = 옛 값(121 또는 128px) */
+test('눈 고침 끔 = 규칙 닿는 요소 0', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await boot(page); await openBlock(page, '22');
+  const r = await page.evaluate(() => { Object.keys(window.dstdApply.FAMILY).forEach((k) => { window.dstdApply.FAMILY[k] = false; }); window.deselectAll(); window.openPanelForBlock(window.__u3T);
+    const f = document.querySelector('#panel-right .prop-color-field'); return { hit: document.querySelectorAll('#panel-right .prop-std .look .slot .prop-color-field').length, std: document.querySelectorAll('#panel-right .prop-std').length, minW: f && getComputedStyle(f).minWidth }; });
+  console.log(`[eyehit off] ${JSON.stringify(r)}`);
+  expect(r.hit, '끔 = 새 규칙 닿는 색 칸 0').toBe(0);
+  expect(['121px', '128px'], `끔 = 색 칸 min-width 옛 값(${r.minW})`).toContain(r.minW);
+});
