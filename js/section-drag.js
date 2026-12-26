@@ -497,7 +497,12 @@ function bindEmptyRow(row) {
   row.setAttribute('draggable', 'true');
   row.addEventListener('dragstart', e => {
     /* #367 — draggable 은 «빈 row» 때 붙은 채 남는다 · 블럭을 품은 row 는 안쪽(칸 글 등)에서 시작한 끌기를 가로채지 않는다(그 끌기는 안 블럭 몫 · 지디 ⓑ) */
-    if (e.target !== row && row.querySelector('[id^="ss_"]')) { e.preventDefault(); return; }
+    if (e.target !== row && row.querySelector('[id^="ss_"]')) {
+      /* 99 빨(b-빨) — 안 블럭이 이미 끌기를 잡았으면(dragSrc = row 안 단위 · bindPlacementDrag 가 먼저 돎) 막지 않고 비킨다. 옛 꼴은 여기서 preventDefault 로 그 끌기를 «취소»해
+         row 로 감싼 그리드 칸 글이 아예 안 끌렸다(dragover·drop 0). 안 블럭이 안 잡은 안쪽 끌기(맨 그림 등)는 옛처럼 막는다. */
+      if (!(dragState.dragSrc && dragState.dragSrc !== row && row.contains(dragState.dragSrc))) e.preventDefault();
+      return;
+    }
     e.stopPropagation();
     _suppressDragSave();
     dragState.dragSrc = row;
