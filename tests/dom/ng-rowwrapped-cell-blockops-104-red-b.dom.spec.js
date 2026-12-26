@@ -7,6 +7,7 @@
  *   R1~R4 ★G2 칸 A 기본 글 진짜 클릭 고름 → ⇧⌘[ · ⇧⌘] · ⌘[ · ⌘] = 그리드 섹션 자리 무변(바탕 빨 = 통째 옮김)
  *   G1a~d [대조] 갓 그리드 G1 같은 장면·같은 키 = 그리드 무변
  *   K1·K2 [지킴] 칸 밖 보통 글 ⇧⌘] = 섹션 맨 끝 · ⇧⌘[ = 섹션 맨 앞(전처럼 · 바탕 실측)
+ *   Z1~Z4(덧 겹침 · 지디 판) 떠 있는 블럭과 겹친 G2 칸 기본 글 ⌘] ⌘[ = 그리드 층 값 무변 · G1 대조 · 떠 있는 블럭 자체 = 층 바뀜
  *   C1~C8(덧 · 지디 판 ②) 칸 A [넣은 글·기본 글·넣은 글] 가운데 기본 글 = 칸 안 형제 사이만 + 그리드 무변 · D1 칸 안 프레임 속 글 ⇧⌘] = 프레임 칸 안 자리 무변 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
@@ -163,5 +164,69 @@ test('D1 [지킴] G2 칸 A 안 프레임 속 글 고름 → ⇧⌘] = 그 프레
   const f1 = await at();
   console.log('#104 D1', JSON.stringify({ f0, f1 }));
   expect(f1, `프레임 칸 안 자리 (전 ${f0} → 뒤 ${f1})`).toBe(f0);
+  expect(s.errs).toEqual([]);
+});
+
+/* 덧 겹침(지디 판 261226 · 탑-b 블라인드): 그리드가 떠 있는 블럭과 겹친 채 다시 넣은 그리드 칸 기본 글 ⌘] / ⌘[ = 그리드 통째 층 올라감/내려감(빨) · 칸 글 조작은 그리드 통째 무변
+   떠 있는 블럭 = 사각형 addShapeBlock → overlay-float enterFloat · _applyOverlayPos(zorder-flow-over-float-371 장면 손) · 그리드 오른쪽 위 겹침(칸 A 기본 글 점은 안 가림 [전제])
+   층 값 = 그리드 담은 섹션 직속 단위의 data-z-layer · 계산 z-index · 섹션 안 자리(바탕 런타임 측정만) */
+async function floatOver(page, gid, pre, id = 'zF', fx = 0.62) {
+  return page.evaluate(async ({ gid, pre, id, fx }) => {
+    const sec = document.querySelector('#canvas .section-block'), P = sec.querySelector('.section-inner') || sec, g = document.getElementById(gid);
+    const m = await import(new URL('js/overlay-float.js', document.baseURI).href);
+    window.deselectAll(); window.selectSection(sec); window._activeFrame = null; window._enteredFrame = null;
+    const b = new Set(P.children); window.addShapeBlock('rectangle'); const u = [...P.children].find((x) => !b.has(x)); u.id = id; m.enterFloat(u);
+    const S = sec.getBoundingClientRect(), G = g.getBoundingClientRect(), k = S.width / sec.offsetWidth;
+    u.style.width = '120px'; u.style.height = '60px'; u.dataset.width = '120'; u.dataset.height = '60';
+    m._applyOverlayPos(u, Math.round((G.left - S.left) / k + (G.width / k) * fx), Math.round((G.top - S.top) / k + 4));
+    window.deselectAll(); window._activeFrame = null; document.querySelectorAll('#canvas .selected').forEach((e) => e.classList.remove('selected')); window.clearHistory?.(); window.pushHistory?.();
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const gu = [...P.children].find((x) => x.contains(g)), F = u.getBoundingClientRect(), U = gu.getBoundingClientRect();
+    const ov = Math.min(F.right, U.right) - Math.max(F.left, U.left) >= 1 && Math.min(F.bottom, U.bottom) - Math.max(F.top, U.top) >= 1;
+    const d = document.getElementById(pre + 'def');
+    const t = (d.querySelector('[class^="tb-"]') || d).getBoundingClientRect(), hx = t.left + Math.min(30, t.width / 2), hy = t.top + t.height / 2;
+    return { float: u.dataset.overlayBlock === 'true', ov, clearText: !u.contains(document.elementFromPoint(hx, hy)) };
+  }, { gid, pre, id, fx });
+}
+const layer = (page, id) => page.evaluate((id) => { const sec = document.querySelector('#canvas .section-block'), P = sec.querySelector('.section-inner') || sec, e = document.getElementById(id);
+  const kids = [...P.children], u = kids.find((x) => x.contains(e)) || e;   // 떠 있는 것은 섹션 직속 흐름 밖일 수 있음 → 그 요소 자체 · 부모 안 자리
+  return u ? { zl: u.dataset.zLayer ?? null, zi: getComputedStyle(u).zIndex, at: [...u.parentElement.children].indexOf(u) } : null; }, id);
+for (const [n, G, pre, key, nm] of [['1', 'G2', 'g2', 'Meta+BracketRight', '⌘] 한 칸 앞'], ['2', 'G2', 'g2', 'Meta+BracketLeft', '⌘[ 한 칸 뒤'], ['3', 'G1', 'g1', 'Meta+BracketRight', '⌘] 한 칸 앞(대조)']]) {
+  test(`Z${n} ${n === '3' ? '[대조]' : '★'}${G} 떠 있는 블럭과 겹침 · 칸 기본 글 고름 → ${nm} = 그리드 층 값 무변`, async ({ page }) => {
+    const s = await scene(page);
+    const gid = pre === 'g2' ? s.g2 : s.g1;
+    const f = await floatOver(page, gid, pre);
+    expect(f, `[전제] 떠 있는 블럭 · ${G} 단위와 겹침 ≥1px · 칸 A 기본 글 점 안 가림`).toEqual({ float: true, ov: true, clearText: true });
+    if (n === '2') {   // ⌘[ 가 드러나려면 그리드가 떠 있는 블럭 위여야 — 저장 키 data-z-layer(바탕 Z1 실측 값 = 위에 그려지는 떠 있는 것 id)를 그리드 단위에 두고 저장·다시 열기 = «그리드가 위인 문서» [전제]
+      await page.evaluate(async (gid) => { const sec = document.querySelector('#canvas .section-block'), P = sec.querySelector('.section-inner') || sec; const u = [...P.children].find((x) => x.contains(document.getElementById(gid))); u.dataset.zLayer = 'zF';
+        const o = window.serializeProject(); window.deselectAll(); document.getElementById('canvas').innerHTML = ''; await window.applyProjectData(JSON.parse(o)); window.deselectAll(); window._activeFrame = null; window._enteredFrame = null; }, gid);
+      await f2(page);
+      const zu = await layer(page, gid), zf = await layer(page, 'zF');
+      expect(Number(zu?.zi) > Number(zf?.zi), `[전제] 다시 연 문서 그리드가 떠 있는 블럭 위 (${JSON.stringify(zu)} · ${JSON.stringify(zf)})`).toBe(true);
+    }
+    const z0 = await layer(page, gid);
+    await pickText(page, pre + 'def');
+    await page.keyboard.press(key); await f2(page); await f2(page);
+    const z1 = await layer(page, gid);
+    console.log(`#104 Z${n}`, JSON.stringify({ z0, z1, fz: await layer(page, 'zF') }));
+    expect(z1, `★${G} ${nm} 뒤 그리드 층 값 (전 ${JSON.stringify(z0)} → 뒤 ${JSON.stringify(z1)})`).toEqual(z0);
+    expect(s.errs).toEqual([]);
+  });
+}
+/* Z4 [지킴] 떠 있는 블럭 둘 중 아래 것 자체 고름(진짜 클릭) ⌘] → ⌘[ = 전처럼 층 바뀜(각 키마다 떠 있는 블럭 또는 그리드 층 값이 바뀜 · 바탕 실측) */
+test('Z4 [지킴] 떠 있는 블럭(둘 중 아래 것) 자체 고름 → ⌘] · ⌘[ = 층 바뀜(전처럼)', async ({ page }) => {
+  const s = await scene(page);
+  const f = await floatOver(page, s.g2, 'g2'), f2b = await floatOver(page, s.g2, 'g2', 'zF2', 0.7);   // 떠 있는 것 둘(zF2 가 zF 와 겹침 · 뒤에 생김)
+  expect({ float: f.float, ov: f.ov, float2: f2b.float }, '[전제] 떠 있는 블럭 둘 · G2 겹침').toEqual({ float: true, ov: true, float2: true });
+  const pt = await page.evaluate(() => { const r = document.getElementById('zF').getBoundingClientRect(); return [Math.round(r.left + r.width * 0.15), Math.round(r.top + r.height / 2)]; /* 왼쪽 = zF2 안 겹친 자리 */ });
+  const on = () => page.evaluate(() => document.getElementById('zF').classList.contains('selected'));
+  for (let n = 0; n < 3 && !(await on()); n++) { await page.mouse.click(pt[0], pt[1]); await f2(page); await f2(page); }
+  expect(await on(), '[전제] 진짜 클릭으로 떠 있는 블럭 고름').toBe(true);
+  const snap = async () => ({ f: await layer(page, 'zF'), f2: await layer(page, 'zF2'), g: await layer(page, s.g2) });
+  const a = await snap(); await page.keyboard.press('Meta+BracketRight'); await f2(page); await f2(page);
+  const b = await snap(); await page.keyboard.press('Meta+BracketLeft'); await f2(page); await f2(page);
+  const c = await snap();
+  console.log('#104 Z4', JSON.stringify({ a, b, c }));
+  expect({ fwd: JSON.stringify(b) !== JSON.stringify(a), back: JSON.stringify(c) !== JSON.stringify(b) }, `떠 있는 블럭 ⌘] · ⌘[ 각각 층 바뀜 ${JSON.stringify({ a, b, c })}`).toEqual({ fwd: true, back: true });
   expect(s.errs).toEqual([]);
 });
