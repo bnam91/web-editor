@@ -1931,8 +1931,8 @@ function _grdImageSectionHtml(anyHit, block, host = null, coreOnly = false) {
         <textarea class="prop-input" id="grd-img-ctext" rows="2" placeholder="원 안에 넣을 글자" style="flex:1 1 0;min-width:0;font-size:11px;min-height:36px;resize:vertical;background:#1a1a1a;color:#e5e5e5;border:1px solid #333;border-radius:4px;padding:4px 8px;"></textarea>
       </div>
       <div class="prop-row" style="align-items:center;gap:6px;">
-        <select class="prop-select" id="grd-circle-kid-add" style="flex:1 1 0;min-width:0;width:auto;"
-                title="원 «위»에 블럭을 얹는다(여러 개 · 여러 줄) — 글자는 캔버스에서 고친다 · t5-12ⓑ">
+        <select class="prop-select" id="grd-circle-kid-add" style="flex:1 1 0;min-width:0;width:auto;" aria-label="Add to circle"
+                title="Add to circle — place blocks on the circle (several, several rows) · edit text on the canvas">
           <option value="">＋ 블럭 넣기 (원 위)…</option>
           ${(window.ICB_CHILD_KIND_LABELS || []).map(([k, ko]) => `<option value="${k}">+ ${ko}</option>`).join('')}   <!-- ⛔import 안 함: 단위 하네스가 이 파일을 tmp 로 옮겨 import 를 글자로 바꾼다 -->
         </select>
@@ -3209,7 +3209,7 @@ function _grdRuleAxisHtml(ax, ru) {
         <div class="prop-row" style="gap:4px;flex-wrap:wrap;">
           <span class="prop-label" style="flex:0 0 auto;" title="${_GRD_RULE_AX_NAME[ax]}">${_GRD_RULE_AX_LABEL[ax]}</span>
           <button type="button" class="prop-btn-sm" id="${id('all')}" data-rule-ax="${ax}" data-rule-all="${allOn ? '0' : '1'}"
-                  style="padding:1px 6px;" title="${allOn ? '이 축의 경계를 모두 끕니다' : '이 축의 경계를 모두 켭니다'}">${allOn ? 'Hide all' : 'Show all'}</button>
+                  style="padding:1px 6px;" aria-label="${allOn ? 'Hide' : 'Show'} ${ax === 'col' ? 'all columns' : 'all rows'}" title="${allOn ? 'Hide' : 'Show'} ${ax === 'col' ? 'all columns' : 'all rows'}">${allOn ? 'Hide all' : 'Show all'}</button>
           ${chips}
         </div>
         <div class="prop-row">
@@ -3954,7 +3954,7 @@ ${_grdKindSelectHtml(line, H.kinds)}
            ★placeholder 는 ★GRID_BADGE_RADIUS 한 자리에서 끌어온다 — ⛔999 를 손으로 적지 마라. */ ''}` : ''}
         <div class="prop-row" style="margin-bottom:0;justify-content:flex-end;">
           <button id="grd-line-reset" class="prop-btn-sm" ${isText ? '' : 'disabled'}
-                  title="${isText ? '이 줄에 «손으로 준 값»을 전부 지우고 기본값으로 되돌립니다 (⌘Z 로 복원)' : '이미지·갭 줄엔 타이포 필드가 없습니다'}">↺ Reset</button>
+                  aria-label="Reset" title="${isText ? 'Clear this row\'s manual values back to defaults (⌘Z to undo)' : 'Image and spacer rows have no type fields'}">↺ Reset</button>
         </div>
       </div>
     </div>`;

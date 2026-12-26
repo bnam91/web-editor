@@ -71,12 +71,12 @@ const GRID_WHY = '이 그리드 판엔 이 칸이 없어요';
 const NG_COMP = {
   'special:Grid': {
     'ss-grid-bbg-toggle:0-0': 'ss-grid-bbg-toggle', 'ss-grid-bbg-off:0-0': 'ss-grid-bbg-off', 'ss-grid-merge-range:0-0': 'ss-grid-merge-range',
-    'ss-grid-ratio:0-0': ['ss-grid-ratio', 'ss-grid-ratio-reset'], 'ss-grid-rowh-0:0-0': 'ss-grid-rowh-0', 'ss-grid-band-rowh:0-0': 'ss-grid-band-rowh', 'ss-grid-band-colw:0-0': 'ss-grid-band-colw', 'ss-grid-rowh-1:0-0': 'ss-grid-rowh-1',
+    'ss-grid-ratio:0-0': ['ss-grid-ratio', 'ss-grid-ratio-reset'], 'ss-grid-rowh-0:0-0': [0, 1, 2, 3, 4, 5, 6, 7].map((r) => `ss-grid-rowh-${r}`),   /* 앱 :461 한 줄 «Row height» + 행마다 칸(FRAME_GRID_MAX 8 · 없는 id 는 lives 가 거름) · rowh-1 따로 줄 DROP(지디 261227 판 B) */ 'ss-grid-band-rowh:0-0': 'ss-grid-band-rowh', 'ss-grid-band-colw:0-0': 'ss-grid-band-colw',
     ...Object.fromEntries(['box-w', 'box-color', 'box-style', 'col-inset', 'outer-s0', 'col-w', 'row-w', 'outer-w', 'outer-style', 'col-span', 'row-span', 'row-inset', 'outer-s1', 'outer-s2', 'outer-s3', 'col-color', 'row-color', 'outer-color'].map((k) => [`ss-gl-${k}:0-0`, `ss-gl-${k}`])),
   },
   ...BG_COMP,
 };
-const NG_COMPX = { 'special:Grid': { notes: omitsIf(dims(['ss-grid-bbg-off:0-0', 'ss-grid-merge-range:0-0', 'ss-grid-band-rowh:0-0', 'ss-grid-band-colw:0-0', 'ss-grid-rowh-1:0-0'], GRID_WHY)) } };
+const NG_COMPX = { 'special:Grid': { notes: omitsIf(dims(['ss-grid-bbg-off:0-0', 'ss-grid-merge-range:0-0', 'ss-grid-band-rowh:0-0', 'ss-grid-band-colw:0-0'], GRID_WHY)) } };
 const NGC_COMP = { kind: { 'ss-ratio:end': 'ss-ratio', 'ss-gcell-at:0-0': ['ss-gcell-at', 'ss-gcell-span'], 'ss-gcell-merge-right:0-0': ['ss-gcell-merge-right', 'ss-gcell-merge-down', 'ss-gcell-unmerge'] }, ...BG_COMP };
 /* 42 슬라이드 = 슬라이드 패널(칸 줄·사진 줄) + 고른 칸 프레임 패널(칸 줄 + 칸 부품) 한 문서 · 칸 줄·사진 줄 = 항목 덩이째(줄마다 data-idx · 바깥 감싸개 0) · 그림자 두 줄 = hold:'design'(applyComp 건너뜀 · Effects 그대로) */
 const SLD_CELLS = Array.from({ length: 12 }, (_, i) => `.sld-cell-row[data-idx="${i}"]`);

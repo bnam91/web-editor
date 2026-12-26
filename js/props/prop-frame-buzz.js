@@ -142,7 +142,7 @@ export function buzzSectionHTML(frame) {
       ${W('bzf-scale-number', _slider('카드 크기', 'bzf-scale', 'scale', getBuzz(frame, 'scale'), '글자크기 포함 — 카드 전체를 비율로 키우거나 줄입니다(1017t1l1)'))}
       ${W('bzf-layout', _group('bzf-layout', '배치', [['scatter', '흩어짐'], ['stack', '스택']], layout))}
       ${W('bzf-reroll', `<div class="prop-row">
-        <button class="prop-action-btn" id="bzf-reroll" title="자리를 전부 새로 뿌린다(직접 놓은 자리도 · 문구와 스타일은 그대로)">🎲 다시 뿌리기</button>
+        <button class="prop-action-btn" id="bzf-reroll" title="Re-scatter all positions (manual ones too) — text and style stay">🎲 Reroll</button>
       </div>`)}
       ${W('bzf-seed', `<div class="prop-row">
         <span class="prop-label">무늬번호</span>
