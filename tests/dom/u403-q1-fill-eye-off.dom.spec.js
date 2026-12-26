@@ -50,6 +50,8 @@ for (const [n, kind] of CASES) {
     test.setTimeout(120000);
     const errs = await boot(page);
     await openBlock(page, n);
+    /* 32: 새 그래프는 labelColor 없음 → #grb-label-hex 빈칸이 정상(«미설정» · prop-graph.js:443 · 탑-b 261227) → 진한 색을 넣고 패널 onApply 와 같은 길(renderGraph :1139)로 그린 뒤 패널 다시 엶 */
+    if (kind === 'grb') await page.evaluate(() => { const b = window.__u3T; b.dataset.labelColor = '#e0245e'; window.renderGraph(b); window.openPanelForBlock(b); });
     const hex = await page.evaluate((s) => document.querySelector('#panel-right ' + s)?.value || '', HEX[kind]);
     const rgb = rgbOf(hex);
     expect(rgb, `[전제] ${n} 채움 색 칸 ${HEX[kind]} 값 «${hex}»`).not.toBeNull();
