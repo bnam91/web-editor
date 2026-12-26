@@ -95,3 +95,34 @@ for (const n of ['32', '46']) test(`ⓔ5 ${n} part-color 부위 줄`, async ({ p
   await page.locator('#panel-right').screenshot({ path: shotPath(`b24-${n}-panel.png`) });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* 32 Effects 막힌 ＋(지디 261227 판 = 꺼진 칸 0): 깃발 켬 · 원 아닌 32 = Effects 머리 ＋ 안 그림(막힌 ＋ 0) · 원으로 바꿈(chartType pie → renderGraph → 다시 그림) = ＋ 산 단추 또는 효과 줄 */
+test('32 Effects 막힌 ＋ — 원 아님 = 없음 · 원 = 삶', async ({ page }) => {
+  test.setTimeout(90000); const errs = await boot(page); await openBlock(page, '32');
+  const fx = () => page.evaluate(() => { const s = document.querySelector('#panel-right .prop-section[data-sec="effects"]'); const b = s && s.querySelector('.prop-fx-add-btn'); return { sec: !!(s && s.getClientRects().length), type: window.__u3T.dataset.chartType || '(기본)', add: !!(b && b.getClientRects().length), dis: b ? (b.disabled || b.getAttribute('aria-disabled') === 'true') : null, rows: s ? s.querySelectorAll('[data-fx], .prop-fx-row, [id^="grb-fx-"]').length : 0 }; });
+  const a = await fx();
+  await page.evaluate(() => { const b = window.__u3T; b.dataset.chartType = 'pie'; window.renderGraph(b); window.__u3Last = undefined; window.openPanelForBlock(b); });
+  await settle(page);
+  const b = await fx();
+  console.log(`[b24 32fx] 원 아님 ${JSON.stringify(a)} · 원 ${JSON.stringify(b)}`);
+  await page.locator('#panel-right').screenshot({ path: shotPath('b24-32-fx-pie.png') });
+  expect.soft(!(a.add && a.dis), `★32 원 아님 = 막힌 ＋ 안 그림(꺼진 칸 0) ${JSON.stringify(a)}`).toBe(true);
+  expect.soft((b.add && !b.dis) || b.rows > 0, `★32 원 = ＋ 산 단추 또는 효과 줄 ${JSON.stringify(b)}`).toBe(true);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+/* 32 원 조각 하나/둘(지디 261227 같은 판): 깃발 켬 · 값 > 0 조각 하나 = 크기·밀어내기 칸(#grb-pie-grow-number·#grb-pie-pull-number) 안 그림(막힌 칸 0) · 둘 이상 = 산 칸 */
+test('32 원 조각 하나 = 크기·밀어내기 칸 없음 · 둘 = 삶', async ({ page }) => {
+  test.setTimeout(90000); const errs = await boot(page); await openBlock(page, '32');
+  const setVals = (vals) => page.evaluate((v) => { const b = window.__u3T; b.dataset.chartType = 'pie'; const it = JSON.parse(b.dataset.items || '[]'); while (it.length < v.length) it.push({ ...(it[0] || {}), label: 'S' + it.length }); v.forEach((x, i) => { it[i].value = x; }); b.dataset.items = JSON.stringify(it.slice(0, Math.max(v.length, it.length))); window.renderGraph(b); window.__u3Last = undefined; window.openPanelForBlock(b); }, vals);
+  const pick0 = async () => { const s = page.locator('#panel-right [data-slice-index="0"]'); if (await s.count()) { if (!(await s.first().evaluate((e) => e.classList.contains('active')))) await s.first().click(); } await settle(page); };
+  const read = () => page.evaluate(() => ['grb-pie-grow-number', 'grb-pie-pull-number'].map((id) => { const e = document.getElementById(id); return { id, has: !!(e && e.getClientRects().length), dis: e ? e.disabled : null, title: e ? e.getAttribute('title') : null }; }));
+  const n = await page.evaluate(() => JSON.parse(window.__u3T.dataset.items || '[]').length);
+  await setVals([10, ...Array(Math.max(0, n - 1)).fill(0)]); await settle(page); await pick0(); const one = await read();
+  await setVals([10, 20, ...Array(Math.max(0, n - 2)).fill(0)]); await settle(page); await pick0(); const two = await read();
+  console.log(`[b24 32solo] 조각 하나 ${JSON.stringify(one)} · 둘 ${JSON.stringify(two)}`);
+  await page.locator('#panel-right').screenshot({ path: shotPath('b24-32-pie-two.png') });
+  expect.soft(one.every((x) => !x.has || !x.dis), `★32 조각 하나 = 막힌 칸 안 그림(꺼진 칸 0) ${JSON.stringify(one)}`).toBe(true);
+  expect.soft(two.every((x) => x.has && !x.dis), `★32 조각 둘 = 산 칸 ${JSON.stringify(two)}`).toBe(true);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
