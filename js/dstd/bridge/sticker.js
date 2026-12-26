@@ -83,7 +83,7 @@ export default {
      /* Component 절 = 카탈로그 문서 줄(노드째) · 패널 표식 span[data-prop-panel](hideAnnotationProperties 가 찾음 · 칸 0 이라 rest 에서 버려짐) = 프리셋 칸과 같이 */
      kind: { 'annot-preset-select:0-0': ['annot-preset-select', '[data-prop-panel="annotation"]'] },
      content: { 'annot-label-mode-group:0-0': 'annot-label-mode-group', 'annot-label-img-upload:0-0': ['annot-label-img-upload', '[data-sec-state="content"] .prop-row:has(> img)'], 'annot-label-img-upload:end': 'annot-label-img-remove' },
-     'special:Label Border': { 'annot-lb-on': '[data-own="special:Label Border"]' },
+     'special:Label Border': { 'annot-lb-on': '[data-own="special:Label Border"]', 'row-4': [] },   /* row-4 = 8910 stdStroke 둘째 줄(id 없음) · 칸은 첫 줄 덩이째 → 줄만 남겨 흐림 */
      'special:Endpoints': { 'annot-shape-group:0-0': 'annot-shape-group', 'annot-anchor-size-num:0-0': 'annot-anchor-size-num', 'annot-anchor-rot-num:0-0': ['annot-anchor-rot-num', 'annot-anchor-rot-reset'] },
      'special:Label Offset': { 'annot-label-dx:0-0': 'annot-label-dx', 'annot-label-dy:0-0': 'annot-label-dy', 'annot-label-reset:0-0': 'annot-label-reset' },
      position: { 'position:0-0': 'annot-x-number', 'position:0-1': 'annot-y-number' },
@@ -96,7 +96,7 @@ export default {
      layout: { dim: { 'gap:0-0': '이 블럭은 안에 든 것이 없어 간격이 없어요', 'gap:0-1': '이 블럭은 안에 든 것이 없어 간격이 없어요' } },
      effects: { skip: ['*'] },
      content: { dimIfMissing: { 'annot-label-img-upload:0-0': '글 라벨이에요 — 그림 꼴을 고르면 그림을 올릴 수 있어요' } },
-     'special:Label Border': { skip: ['row-4'] },
+     'special:Label Border': { dim: { 'row-4': '테두리 칸은 위 줄 한 몸(색·굵기)이에요' } },
      'special:Endpoints': { dimIfMissing: { 'annot-anchor-rot-num:0-0': '이 끝 모양은 회전이 없어요' } },
      position: { dim: { 'alignment:end': '이 블럭은 이 칸을 받지 않아요', 'rotation:0-0': '주석은 회전이 없어요 — 끝 방향은 두 끝점이 정해요', 'rotation:0-1': '주석은 회전이 없어요 — 끝 방향은 두 끝점이 정해요', 'rotation:0-2': '주석은 회전이 없어요 — 끝 방향은 두 끝점이 정해요', 'rotation:0-3': '주석은 회전이 없어요 — 끝 방향은 두 끝점이 정해요' } },
      typography: { dim: { 'font:0-0': '이 블럭은 폰트를 받지 않아요', 'weight-size:0-0': '이 블럭은 굵기를 받지 않아요', 'text-style:0-0': '이 블럭은 글 꾸밈을 받지 않아요', 'line-height:0-0': '이 블럭은 줄간격을 받지 않아요', 'line-height:0-1': '이 블럭은 자간을 받지 않아요', 'text-alignment:0-0': '이 블럭은 글 정렬을 받지 않아요' } },
