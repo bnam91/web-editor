@@ -2,7 +2,7 @@ import { propPanel } from '../globals.js';
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // C8 13073 P1 — 표준 Position 공용(몸·머리)
 import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillLast, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';
-import { alignBtn, blockHeaderHTML, checkHTML } from './_helpers.js';
+import { alignBtn, blockHeaderHTML, checkHTML, stdFold } from './_helpers.js';
 import { wireFloatToggle, wireFloatPosition, isFloat } from '../overlay-float.js';   // 234 IAL — 공용 꼴(prop-cert 와 같은 길)
 import { renderPanel, sec, expandSection, selectionColorsSectionHTML, compTabInScope } from './_panel-frame.js';
 import { buildTypographySectionHtml } from './_typo-section.js';   // 표준 Typography 절(시트 221) — 크기칸 둘(제목·설명)
@@ -93,7 +93,7 @@ export function showStepProperties(block, activeIdxArg) {
   const stepPadR    = parseInt(block.dataset.stepPadR ?? block.dataset.stepPadX) || 0;
   const badgeFormat = block.dataset.badgeFormat || 'number';
 
-  const _f6 = compTabInScope(block), _fd = _f6 ? { fold: 'open' } : {};   // ⑥ F6-c — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 부위 색 = Component) · 끔 = 옛 바이트
+  const _f6 = compTabInScope(block), _fd = _f6 ? { fold: 'open' } : {}, _ud = stdFold(block);   // ⑥ F6-c — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 부위 색 = Component) · 끔 = 옛 바이트
   renderPanel(block, {
     header: blockHeaderHTML({
       icon: `          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#888" stroke-width="1.3">
@@ -130,7 +130,7 @@ export function showStepProperties(block, activeIdxArg) {
         ${alignBtn('arrow-h', 'right',  { label: '오른쪽 정렬', active: stepAlign === 'right',  attrs: { 'data-align': 'right'  }, style: 'flex:1' })}
         ${alignBtn('arrow-h', 'stack',  { label: '세로로 쌓기', active: stepAlign === 'stack',  attrs: { 'data-align': 'stack'  }, style: 'flex:1' })}
         </div>
-      </div>`, _fd),
+      </div>`, _ud),
       sec('content', `
       ${chipStrip}
       <div id="stb-steps-list">${stepsHtml()}</div>
@@ -140,7 +140,7 @@ export function showStepProperties(block, activeIdxArg) {
         showLetterSpacing: false, showLineHeight: false, showHighlight: false,
         omitHidden: true,
       })}`, {   /* ★C7 13320·13073 T1 — 둘째 글 크기 = Component Content 끝(Typography 와 같은 공용 크기 칸 · id stb-desc-size-number 무변) */
-        ..._fd,
+        ..._ud,
         headTools: `<button class="prop-btn" id="stb-add-step" style="padding:3px 6px;line-height:0" title="스텝 추가"><svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="5.5" y1="1" x2="5.5" y2="10"/><line x1="1" y1="5.5" x2="10" y2="5.5"/></svg></button>`,
       }),
       /* ★표준 Layout(C2) — 옛 슬라이더 stb-num-size/gap/badge-gap/padl/padr 걷음 · 숫자 칸 id·범위·저장 키 무변 */
@@ -182,7 +182,7 @@ export function showStepProperties(block, activeIdxArg) {
         { label: '배지 글자', html: colorFieldHTML({ idPrefix: 'stb-num-color', hex: numColor, alpha: parseAlphaFromColor(numColor) }).replace('<div class="prop-color-field"', '<div class="prop-color-field" id="stb-num-color-field"') },
         { label: '제목 색', html: colorFieldHTML({ idPrefix: 'stb-title-color', hex: titleColor, alpha: parseAlphaFromColor(titleColor) }).replace('<div class="prop-color-field"', '<div class="prop-color-field" id="stb-title-color-field"') },
         { label: '설명 색', html: colorFieldHTML({ idPrefix: 'stb-desc-color', hex: descColor, alpha: parseAlphaFromColor(descColor) }).replace('<div class="prop-color-field"', '<div class="prop-color-field" id="stb-desc-color-field"') },
-      ], { own: _f6 ? 'special:Step' : 'selection' }), _f6 ? { ..._fd, title: 'Step' } : {}),   // F6-c — 글 부위 색 셋 → 깃발 켬 = Component «Step»(13590 · id·배선 무변)
+      ], { own: _f6 ? 'special:Step' : 'selection' }), _f6 ? { ..._ud, title: 'Step' } : {}),   // F6-c — 글 부위 색 셋 → 깃발 켬 = Component «Step»(13590 · id·배선 무변)
       sec('special', `
       <div class="prop-row" title="시작: 이 step-block의 첫 번호 (다른 step-block과 01/02/03 순차 표시) · 형식: 배지 표기 방식">
         <span class="prop-label" style="width:auto;flex:0 0 auto">시작</span>
@@ -194,7 +194,7 @@ export function showStepProperties(block, activeIdxArg) {
           <option value="step"    ${badgeFormat === 'step'    ? 'selected' : ''}>STEP 01</option>
           <option value="point"   ${badgeFormat === 'point'   ? 'selected' : ''}>POINT 01</option>
         </select>
-      </div>`, { ..._fd, title: 'Badge' }),
+      </div>`, { ..._ud, title: 'Badge' }),
     ],
   });
 

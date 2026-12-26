@@ -53,7 +53,7 @@ const _bgGroup = (frame) => {
 const SQUEEZE_TEXT = '말풍선이 프레임 높이보다 많아 겹쳐 놓았습니다. 높이를 키우거나 개수를 줄이세요.';
 
 /* U403 F5(지디 261227) — dstd 프레임 묶음 깃발(FAMILY.frame) 켬 = 문서(section-component-39@main) 줄마다 제 감싸개(id = <rid>-row · data-bzf-row = rid)
-   → 다리가 줄째 Card / Motion / Profile 머리 아래로 옮긴다. 깃발 끔 = 감싸개 0 = 옛 바이트. 빈 줄('')은 감싸지 않는다. */
+   → 다리가 줄째 Card / Motion / Profile 머리 아래에 놓는다. 깃발 끔 = 감싸개 0 = 옛 바이트. 빈 줄('')은 감싸지 않는다. */
 const _dstdOn = () => !!(typeof window !== 'undefined' && window.dstdApply?.FAMILY?.frame);
 const _wrap = (on, rid, html) => (on && html ? `<div id="${rid}-row" data-bzf-row="${rid}" style="display:contents">${html}</div>` : html);
 
@@ -181,7 +181,7 @@ if (typeof window !== 'undefined') window.refitBuzzOnResize = refitBuzzOnResize;
 
 /** Buzz 절 배선. 패널에 절이 그려진 «뒤»에 부른다. */
 export function wireBuzzSection(frame) {
-  if (!propPanel || !isBuzzFrame(frame) || !propPanel.querySelector('#bzf-section, #bzf-n-row')) return;   // n-row = 다리가 줄을 #bzf-section 밖으로 옮긴 뒤에도 배선(U403 F5)
+  if (!propPanel || !isBuzzFrame(frame) || !propPanel.querySelector('#bzf-section, #bzf-n-row')) return;   // n-row = 다리가 줄을 #bzf-section 밖에 놓은 뒤에도 배선(U403 F5)
   const frameId = frame.id;
   const $ = (id) => propPanel.querySelector('#' + id);
   const F = () => { const f = document.getElementById(frameId); return isBuzzFrame(f) ? f : null; };

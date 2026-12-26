@@ -1,5 +1,5 @@
 import { propPanel } from '../globals.js';
-import { blockHeaderHTML, checkHTML } from './_helpers.js';
+import { blockHeaderHTML, checkHTML, stdFold } from './_helpers.js';
 import { wireFloatToggle, wireFloatPosition, isFloat } from '../overlay-float.js';   // 234 IAL — 공용 꼴(prop-cert 와 같은 길)
 import { renderPanel, sec, expandSection, selectionColorsSectionHTML, compTabInScope } from './_panel-frame.js';
 import { positionHeadToolsHTML, positionSectionHTML } from './_position-section.js';   // 표준 Position 머리(시트 222) — 몸 = 부품에 칸 없음(옛 그대로 · 탑 보고)
@@ -150,7 +150,7 @@ export function showChatProperties(block) {
   /* U5 — 공용 Typography 절은 아직 자기 껍데기(prop-section·제목)를 들고 온다(_typo-section.js · U2 몫) — 틀 절 안에선 몸통만.
      shortcut: 문자열 벗기기 · U2 가 몸통만 내게 바꾸면 이 replace 는 아무 일도 안 한다(그때 지운다). */
   const _bodyOnly = (h) => h.replace(/^\s*<div class="prop-section">\s*<div class="prop-section-title">[^<]*<\/div>/, '<div>');
-  const _f6 = compTabInScope(block), _fd = _f6 ? { fold: 'open' } : {};   // ⑥ F6-d — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 부위 색 = Component) · 끔 = 옛 바이트
+  const _f6 = compTabInScope(block), _fd = _f6 ? { fold: 'open' } : {}, _ud = stdFold(block);   // ⑥ F6-d — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 부위 색 = Component) · 끔 = 옛 바이트
   renderPanel(block, {
     header: blockHeaderHTML({
       icon: `          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#888" stroke-width="1.3">
@@ -170,7 +170,7 @@ export function showChatProperties(block) {
         ${checkHTML({ id: 'chb-show-name', label: 'Show name' })}   <!-- 켬 여부는 배선이 .checked 로(이름 축 철자 dataset.showName 을 템플릿에 안 둠 · name-axes X5) -->
       </div>
       <div id="chb-msg-list">${msgListHtml()}</div>
-      <button class="prop-btn-full" id="chb-add-msg" style="margin-top:6px">+ Add message</button>`, _fd),
+      <button class="prop-btn-full" id="chb-add-msg" style="margin-top:6px">+ Add message</button>`, _ud),
       sec('position', `${positionSectionHTML({ prefix: 'chb', flowAlign6: compTabInScope(block), posEl: block }).replace('<div class="prop-row" data-float-align-row=', '<div class="prop-row" id="chb-align-row" data-float-align-row=')}
 `, { headTools: positionHeadToolsHTML({ prefix: 'chb', ialId: 'chb-float-toggle', ialOn: isFloat(block), rotCan: false }) }),
       /* ★표준 Layout L2~L4(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 옛 *-range 슬라이더 여섯 걷음 · 숫자 칸 id·키·범위(CHAT_NUM_BOUNDS) 무변
@@ -212,7 +212,7 @@ export function showChatProperties(block) {
       sec(_f6 ? 'special' : 'selection', selectionColorsSectionHTML([
         { label: 'Left text color', html: colorFieldHTML({ idPrefix: 'chb-color-left', hex: colorLeft, alpha: parseAlphaFromColor(colorLeft) }).replace('<div class="prop-color-field"', '<div class="prop-color-field" id="chb-color-left-field"') },
         { label: 'Right text color', html: colorFieldHTML({ idPrefix: 'chb-color-right', hex: colorRight, alpha: parseAlphaFromColor(colorRight) }).replace('<div class="prop-color-field"', '<div class="prop-color-field" id="chb-color-right-field"') },
-      ], { own: _f6 ? 'special:Chat' : 'selection' }), _f6 ? { ..._fd, title: 'Chat' } : {}),   // F6-d — 글 부위 색 둘 → 깃발 켬 = Component «Chat»(13590 · id·배선 무변)
+      ], { own: _f6 ? 'special:Chat' : 'selection' }), _f6 ? { ..._ud, title: 'Chat' } : {}),   // F6-d — 글 부위 색 둘 → 깃발 켬 = Component «Chat»(13590 · id·배선 무변)
     ],
   });
   fillProfileNames(propPanel);

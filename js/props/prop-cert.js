@@ -4,7 +4,7 @@
  *   용지 그림 = 캔버스에서만(끌어 놓기·더블클릭·스크래치 끌기 — cert-block.js · canvas-scratch-drop.js) · 패널 용지 카드는 현빈 261114 ⑥ 으로 뺐다.
  *   ⛔값은 escHtml 로 속성에 싣는다(블럭 데이터는 남이 준 프로젝트에서 올 수 있다).
  */
-import { blockHeaderHTML, escHtml, checkHTML, buildGridPicker } from './_helpers.js';
+import { blockHeaderHTML, escHtml, checkHTML, buildGridPicker, stdFold } from './_helpers.js';
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222 DS-POSITION-STD-REST-01)
 import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
 import { wireFloatToggle, wireFloatPosition, posElOf, isFloat } from '../overlay-float.js';
@@ -51,7 +51,7 @@ export function showCertProperties(block) {
        Layout = 격자 피커→용지 높이→가로/세로 간격→겹침 순서(⑰ⓒ·⑱ 한 몸 · 격자) / 흩뿌림·다시 섞기(스택) · Padding = 패딩 제외(frame 선례)
        Effects = 이펙트(id crt-fx-section) · special «Callouts» = 지시선 글 토글 + 크기·색(⑰ⓓ 맨 아래 한 절 · id crt-callouts-section). */
   const isGrid = st.mode === 'grid';
-  const _fd = compTabInScope(block) ? { fold: 'open' } : {};
+  const _fd = stdFold(block);
   renderPanel(block, {
     panel: 'padBeforeLayout',
     header: blockHeaderHTML({ icon: _ICON, name: block.dataset.layerName, defaultName: 'Documents', crumb: window.getBlockBreadcrumb ? window.getBlockBreadcrumb(block) : '', id: block.id }),
