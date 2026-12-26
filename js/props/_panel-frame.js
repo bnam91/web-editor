@@ -165,6 +165,26 @@ function _appHeadFold(panel) {
   if (!head || !sec.id || head.querySelector(':scope > [data-fold-for]')) return;
   head.insertAdjacentHTML('beforeend', foldToggleHTML({ forId: sec.id, title: sec.dataset.title || SECTION_TITLE.appearance, open: true }));
 }
+/* U403 Component 머리 — dstd 가 돈 패널(data-std-doc 있음)만 · 문서 section-component-NN@main 머리 = [제목 … fold]:
+ *  ① Component 절(content · kind · special:* · Design 탭 몫 빼고) 머리에 접기 없으면 공용 접기(처음 펼침)
+ *  ② kind 띠(머리 없음 · 끝 단추만 .prop-kind-band-tools) = 그 줄을 맨 위 표준 머리로(제목 + 단추 + 접기) — 띠 class·자리는 그대로(Design 보기 숨김 css) */
+function _compHeadFolds(panel) {
+  if (!panel.querySelector('[data-std-doc]')) return;
+  panel.querySelectorAll(':scope > .prop-section:is([data-sec-state="content"], [data-sec-state="kind"], [data-sec-state^="special:"]):not([data-sec-tab="design"])').forEach((sec) => {
+    const head = sec.querySelector(':scope > .prop-sec-head');
+    if (!head || !sec.id || head.querySelector(':scope > [data-fold-for]')) return;
+    head.insertAdjacentHTML('beforeend', foldToggleHTML({ forId: sec.id, title: head.querySelector('.prop-sec-title-text')?.textContent || '', open: true }));
+  });
+  const band = panel.querySelector('.prop-kind-band'), title = band?.dataset.title;
+  if (!band?.id || !title || band.querySelector(':scope > .prop-sec-head')) return;
+  let row = band.querySelector(':scope > .prop-kind-band-tools');
+  if (!row) { row = document.createElement('div'); row.className = 'prop-kind-band-tools'; }
+  row.classList.add('prop-section-title-row', 'prop-sec-head');
+  row.style.justifyContent = 'space-between'; row.style.marginTop = '0';
+  row.insertAdjacentHTML('afterbegin', `<div class="prop-section-title" id="${band.id}-head" role="heading" aria-level="3"><span class="prop-sec-title-text">${escHtml(title)}</span></div>`);
+  row.insertAdjacentHTML('beforeend', foldToggleHTML({ forId: band.id, title, open: true }));
+  band.prepend(row);
+}
 export function renderPanel(block, { header = '', sections = [], panel = '', page = false } = {}) {
   _renderGen++;
   if (compTabInScope(block, page) || std366InScope(block)) sections = _withStdFolds(sections, block);   // 범위 30 = 26 + 갈래 끝(23 선·24 화살표 · 34 간격·72 다중 = 표준 몫 없음/표준 카드뿐 = 손 0) · 탭 줄 범위는 그대로 26
@@ -173,7 +193,7 @@ export function renderPanel(block, { header = '', sections = [], panel = '', pag
   propPanel.innerHTML = buildPanelHTML({ header, sections: tpl ? [...sections, tpl] : sections, panel: std && !/std$/.test(panel) ? (panel ? panel + '+std' : 'std') : panel });
   /* dstd 바탕 고리(P4) — 이름 import 0(순환 0) · apply.js 없거나 FAMILY 끔 = 손 0 = 옛 바이트 */
   globalThis.dstdApply?.(propPanel, block, sections);
-  if (propPanel.querySelector) { _posHeadAlignTarget(propPanel); _appHeadFold(propPanel); }
+  if (propPanel.querySelector) { _posHeadAlignTarget(propPanel); _appHeadFold(propPanel); _compHeadFolds(propPanel); }
   if (propPanel.querySelector) { if (compTabInScope(block, page)) mountPanelTabs(block, sections); else if (propPanel.hasAttribute('data-rp-view')) propPanel.removeAttribute('data-rp-view'); }   // 유닛 vm 의 가짜 propPanel(innerHTML 만)엔 DOM 이 없다 · 범위 밖 = 409② 전 바이트 그대로
   if (tpl) wireBlockTemplate(block);
   if (propPanel.querySelector) wireFolds(propPanel, block?.id || (page ? '__page' : ''));   // 366 ⑯ 공용 접기(fold 절 있을 때만 일함)
