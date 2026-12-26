@@ -4390,8 +4390,38 @@ export default {
  },
  "section-component-39@main": {
   "id": "section-component-39@main",
-  "saved": "2026-12-26T18:44:04.712Z",
+  "saved": "2026-12-26T18:49:39.109Z",
   "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-type",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "state": "kind",
+    "rid": "sec-type",
+    "note": "8910 CTGTB4 sec «kind» · 블럭 39 · js/props/prop-frame-buzz.js · 지디 261227 · Kind 먼저 · ss-layout-mode = CTGTB4 special:Buzz"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "@lbl-style",
+    "rid": "bzf-style",
+    "note": "#bzf-style · js/props/prop-frame-buzz.js:115 · 8910 39#1 kindRow · A · 그 판 앱 자리 special:Buzz"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "@lbl-ratio"
+    },
+    "end": "end-slot-chain",
+    "rid": "ss-ratio",
+    "note": "#ss-ratio · js/props/prop-frame.js:1305 · 비율 사슬 덩이째(노드째 · 배선 그대로) · D · 8910 표에 없음 · 잃음 0(비율 사슬 Design Dimensions 끝 → Component kind · 지디 261227 · U403 D4)"
+   },
    {
     "kind": "sec",
     "title": "@lbl-buzz",
@@ -4404,6 +4434,13 @@ export default {
     "state": "special:Buzz",
     "rid": "sec-buzz",
     "note": "8910 CTGTB4 sec «special:Buzz» · 블럭 39 · js/props/prop-frame-buzz.js"
+   },
+   {
+    "mol": "mol-seg2",
+    "label": "short",
+    "lab": "@lbl-mode",
+    "rid": "ss-layout-mode",
+    "note": "#ss-layout-mode · js/props/prop-frame.js:661 · 8910 39#0 segRow · A · 그 판 앱 자리 kind · 라벨 앱 화면 글 «Mode»(지디 261225 ①) · 앱 자리 special:Buzz 첫 줄(CTGTB4 39#0 · 지디 261227 · Kind 먼저 · ss-layout-mode = CTGTB4 special:Buzz)"
    },
    {
     "mol": "mol-count",
@@ -4437,43 +4474,6 @@ export default {
     },
     "rid": "bzf-overlap",
     "note": "#bzf-overlap · js/props/prop-frame-buzz.js:156 · 8910 39#9 checkRow · A"
-   },
-   {
-    "kind": "sec",
-    "title": "@lbl-type",
-    "end": false,
-    "endPart": "",
-    "ends": [
-     "end-slot-fold"
-    ],
-    "fill": {},
-    "state": "kind",
-    "rid": "sec-type",
-    "note": "8910 CTGTB4 sec «kind» · 블럭 39 · js/props/prop-frame-buzz.js"
-   },
-   {
-    "mol": "mol-select",
-    "label": "short",
-    "lab": "@lbl-style",
-    "rid": "bzf-style",
-    "note": "#bzf-style · js/props/prop-frame-buzz.js:115 · 8910 39#1 kindRow · A · 그 판 앱 자리 special:Buzz"
-   },
-   {
-    "mol": "mol-seg2",
-    "label": "short",
-    "lab": "@lbl-mode",
-    "rid": "ss-layout-mode",
-    "note": "#ss-layout-mode · js/props/prop-frame.js:661 · 8910 39#0 segRow · A · 그 판 앱 자리 kind · 라벨 앱 화면 글 «Mode»(지디 261225 ①) · 앱 자리 kind(대성 261225 ⓐ · 그 state 8910 머리 «@lbl-type» 끝으로) · U403 D4 Q3·Q5(8910 머리·차례 그대로)"
-   },
-   {
-    "mol": "mol-hint",
-    "label": "none",
-    "val": {
-     "0-0": "@lbl-ratio"
-    },
-    "end": "end-slot-chain",
-    "rid": "ss-ratio",
-    "note": "#ss-ratio · js/props/prop-frame.js:1305 · 비율 사슬 덩이째(노드째 · 배선 그대로) · D · 8910 표에 없음 · 잃음 0(비율 사슬 Design Dimensions 끝 → Component kind · 지디 261227 · U403 D4) · 앱 자리 kind(대성 261225 ⓐ · 그 state 8910 머리 «@lbl-type» 끝으로) · U403 D4 Q3·Q5(8910 머리·차례 그대로)"
    },
    {
     "kind": "sec",
@@ -5776,32 +5776,8 @@ export default {
  },
  "section-component-48@main": {
   "id": "section-component-48@main",
-  "saved": "2026-12-26T18:44:04.712Z",
+  "saved": "2026-12-26T18:50:16.082Z",
   "rows": [
-   {
-    "kind": "sec",
-    "title": "@lbl-banner",
-    "end": false,
-    "endPart": "",
-    "ends": [
-     "end-slot-fold"
-    ],
-    "fill": {},
-    "state": "special:Banner",
-    "rid": "sec-banner",
-    "note": "8910 CTGTB4 sec «special:Banner» · 블럭 48 · js/props/prop-frame.js · cond(지디 Q1): 배너 안쪽 틀 고를 때만(prop-frame.js:716 isBannerInner)",
-    "cond": "배너 안쪽 틀 고를 때만(prop-frame.js:716 isBannerInner)"
-   },
-   {
-    "mol": "mol-num",
-    "label": "top",
-    "lab": "@lbl-x",
-    "val": {
-     "0-0": "0"
-    },
-    "rid": "ss-banner-inner-x-slider",
-    "note": "#ss-banner-inner-x-slider · js/props/prop-frame.js:720 · 8910 48#3 slotNumber · A · 라벨 앱 화면 글 «X»(지디 261225 ①)"
-   },
    {
     "kind": "sec",
     "title": "@lbl-type",
@@ -5813,7 +5789,7 @@ export default {
     "fill": {},
     "state": "kind",
     "rid": "sec-type",
-    "note": "8910 CTGTB4 sec «kind» · 블럭 48 · js/props/prop-frame.js"
+    "note": "8910 CTGTB4 sec «kind» · 블럭 48 · js/props/prop-frame.js · 지디 261227 · Kind 먼저(우측패널 절 차례 정본 · 모든 블럭 같은 꼴)"
    },
    {
     "mol": "mol-select",
@@ -5847,6 +5823,30 @@ export default {
     },
     "rid": "ss-banner-swap-btn",
     "note": "#ss-banner-swap-btn · js/props/prop-frame.js:672 · 8910 48#2 action · A · 그 판 앱 자리 kind · 앱 자리 kind(대성 261225 ⓐ · 그 state 8910 머리 «@lbl-type» 끝으로) · U403 D4 Q3·Q5(8910 머리·차례 그대로)"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-banner",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "state": "special:Banner",
+    "rid": "sec-banner",
+    "note": "8910 CTGTB4 sec «special:Banner» · 블럭 48 · js/props/prop-frame.js · cond(지디 Q1): 배너 안쪽 틀 고를 때만(prop-frame.js:716 isBannerInner)",
+    "cond": "배너 안쪽 틀 고를 때만(prop-frame.js:716 isBannerInner)"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "@lbl-x",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "ss-banner-inner-x-slider",
+    "note": "#ss-banner-inner-x-slider · js/props/prop-frame.js:720 · 8910 48#3 slotNumber · A · 라벨 앱 화면 글 «X»(지디 261225 ①)"
    },
    {
     "kind": "sec",
