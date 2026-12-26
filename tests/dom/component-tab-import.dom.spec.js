@@ -32,7 +32,10 @@ const DOCS = Object.keys(SECTIONS).filter((k) => /^section-component-.+@main$/.t
   return { id, nn, fam: (/· (\w+) ·/.exec(d.ids.split('\n')[0]) || [])[1], parts };
 });
 const FIX = process.env.CTI_FIX || path.join(__dirname, 'fixtures', 'cti-off-base-6ecb8848a.json');
-const FIX_MD5 = '0f16c6f71bb7b0276c5bef582d6dcc4c';   /* d0a790cbf 판에서 찍음(옛 짜임 = 6ecb8848a 와 바이트 같음 · ae333118) · 28 = 프레임 패널로 엶 뒤 */
+const FIX_MD5 = '0f16c6f71bb7b0276c5bef582d6dcc4c';   /* 바탕 6ecb8848a 에서 다시 뜬 바이트(GD1001_ROOT · CTI_WRITE · 261226 · 머리 58364fc6c 끔과도 같음) */
+/* 고정본 갈음(지디 261226 GO): 28 프레임 = 사용자 클릭 길 showFrameProperties(js/block-drag.js:1664 · 프레임 고름 갈래 전부) · openPanelForBlock 은 표 _PANEL_BY_CLASS 에 frame-block 없음(js/panel-dispatch.js:103)
+ * 옛 고정본 ae333118(ee5e39dd1) = 28 을 Page 패널(viewBox 0 0 16 16 · prop-page.js:343)로 찍음 · 새 28 = Frame 패널(_FRAME_ICON viewBox 1.5 1.5 13 13 · efd22ac19 부터) — 앱 바이트 바뀜 0 */
+const FIX_OLD = ['ee5e39dd1', 'ae333118674a4e7c02033af1d2f31ff9'];
 
 /* 넣는 식 · 블럭 class — check-census STATES 꼴(같은 번호) · ng/ngc/annotation 만 따로 */
 const ADD = {
@@ -281,6 +284,18 @@ test.describe('Component 탭 import — 깃발 끔 = 바탕', () => {
     const diff = SAMPLE.filter((d) => got[d.nn] !== base[d.nn]).map((d) => { const a = got[d.nn], b = base[d.nn] || ''; let k = 0; while (k < a.length && a[k] === b[k]) k++; return `${d.nn} @${k} «${a.slice(Math.max(0, k - 60), k + 80)}» ↔ «${b.slice(Math.max(0, k - 60), k + 80)}»`; });
     expect(diff, '★깃발 끔 패널(거른 뒤) = 바탕').toEqual([]);
   });
+});
+
+/* ⓔ양 — 옛 고정본(ee5e39dd1 · ae333118 · 28 = Page 패널)으로 대조하면 28 빨 · 지금 고정본 28 = 지금 끔 28 */
+test('ⓔ양 옛 고정본 ae333118 으로 돌리면 28 빨', async ({ page }) => {
+  const old = require('child_process').execFileSync('git', ['show', `${FIX_OLD[0]}:tests/dom/fixtures/cti-off-base-6ecb8848a.json`], { cwd: path.join(__dirname, '..', '..'), maxBuffer: 1 << 26 }).toString('utf8');
+  expect(crypto.createHash('md5').update(old).digest('hex'), '[전제] 옛 고정본 md5').toBe(FIX_OLD[1]);
+  await boot(page, false);
+  const o = await openBlock(page, '28');
+  expect(o.err, '[상태] 28').toBeUndefined();
+  const got = await offSnap(page);
+  expect(got, '[전제] 지금 고정본 28 = 끔 28').toBe(JSON.parse(fs.readFileSync(FIX, 'utf8'))['28']);
+  expect(got === JSON.parse(old)['28'], '★옛 고정본 28 과 같으면 ⓔ 가 28 바뀜을 못 잡음').toBe(false);
 });
 
 /* 양성대조 — ⓘ 판이 빨이 되는지(01 = A0 증명 블럭 · 이은 블럭 하나 있어야 뜻 있음) */
