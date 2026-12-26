@@ -76,23 +76,26 @@ const ov = (page, s) => page.evaluate((id) => { const b = document.getElementByI
 const shownClip = (page) => page.evaluate((sel) => { const l = document.querySelector(`#panel-right ${sel}`); if (!l) return { has: false }; const rr = l.getBoundingClientRect(), cs = getComputedStyle(l);
   return { has: true, shown: rr.width > 0 && cs.display !== 'none' && cs.visibility !== 'hidden' && !l.closest('[hidden]'), blocked: l.getAttribute('aria-disabled') === 'true' || !!document.querySelector('#ss-clip-toggle')?.disabled, checked: !!document.querySelector('#ss-clip-toggle')?.checked }; }, CLIP);
 
-test('R1 칸 고름 → 패널 Clip content 보임 · 막힘 아님 · 꺼짐', async ({ page }) => {
+/* ★기대 바뀜(지디 261226 100행 ⓑ «키 없음 = 켬 · 끔 = 키 false» · 이웃 맞춤 imac-탑-b-빨): R1·R2·R3·R4·R6 = 새 칸 기본 켬 · 누르면 끔(키 'false') · 다시 누르면 켬('true') — 단언 세기 그대로 · 값만 새 뜻 */
+test('R1 칸 고름 → 패널 Clip content 보임 · 막힘 아님 · 켬(키 없음 = 켬 · 100 ⓑ)', async ({ page }) => {
   const s = await scene(page);
   await pickBox(page, s);
-  expect(await shownClip(page), 'R1 칸 패널 Clip content').toEqual({ has: true, shown: true, blocked: false, checked: false });
+  expect(await shownClip(page), 'R1 칸 패널 Clip content').toEqual({ has: true, shown: true, blocked: false, checked: true });
   expect(s.errs).toEqual([]);
 });
-test('R2 켬 → data-clip-content true · 줄임 풀림 · 칸 밖 잘림 · ⌘Z 한 번 = 키 없음', async ({ page }) => {
+test('R2 끔 → 켬 = data-clip-content true · 줄임 풀림 · 칸 밖 잘림 · ⌘Z 한 번 = 키 false(100 ⓑ)', async ({ page }) => {
   const s = await scene(page);
   await pickBox(page, s);
+  await clickClip(page);
+  expect({ clip: await clipVal(page, s), checked: await checked(page) }, '[전제] 기본 켬에서 누름 = 끔 · 키 false').toEqual({ clip: 'false', checked: false });
   await clickClip(page);
   const g = await look(page, s);
   expect({ checked: await checked(page), clip: g.clip, aw600: g.aw >= 590, seenOutside: g.seenOutside }, `R2 켬 (${JSON.stringify(g)})`).toEqual({ checked: true, clip: 'true', aw600: true, seenOutside: false });
   await undo(page);
-  expect({ clip: await clipVal(page, s), checked: await checked(page) }, 'R2 ⌘Z 한 번 = 키 없음 · 체크 끔').toEqual({ clip: null, checked: false });
+  expect({ clip: await clipVal(page, s), checked: await checked(page) }, 'R2 ⌘Z 한 번 = 앞 값 키 false · 체크 끔').toEqual({ clip: 'false', checked: false });
   expect(s.errs).toEqual([]);
 });
-test('R4 켬 → 끔 = 키 지움 · 저장 바이트(칸) 처음과 같음 · 줄임 돌아옴', async ({ page }) => {
+test('R4 켬 → 끔 = 키 false · 저장 바이트(칸) = 처음 + data-clip-content="false" 하나 · 줄임 돌아옴(100 ⓑ)', async ({ page }) => {
   const s = await scene(page);
   const savedCell = () => page.evaluate((id) => new DOMParser().parseFromString(window.getSerializedCanvas(), 'text/html').getElementById(id)?.outerHTML ?? null, s.box);
   const b0 = await savedCell();
@@ -101,9 +104,10 @@ test('R4 켬 → 끔 = 키 지움 · 저장 바이트(칸) 처음과 같음 · �
   expect(await checked(page), '[전제] 켬').toBe(true);
   await clickClip(page);
   const g = await ov(page, s);
-  expect({ checked: await checked(page), clip: g.clip, shrunk: g.aw <= g.cw }, `R4 끔 (${JSON.stringify(g)})`).toEqual({ checked: false, clip: null, shrunk: true });
+  expect({ checked: await checked(page), clip: g.clip, shrunk: g.aw <= g.cw }, `R4 끔 (${JSON.stringify(g)})`).toEqual({ checked: false, clip: 'false', shrunk: true });
   await page.evaluate(() => window.deselectAll()); await settle(page);
-  expect(await savedCell(), 'R4 끔 저장 바이트 = 처음').toBe(b0);
+  const want = await page.evaluate((b0) => { const t = document.createElement('template'); t.innerHTML = b0; const e = t.content.firstElementChild; e.setAttribute('data-clip-content', 'false'); return e.outerHTML; }, b0);
+  expect(await savedCell(), 'R4 끔 저장 바이트 = 처음 + 키 false 하나').toBe(want);
   expect(s.errs).toEqual([]);
 });
 /* K3 옛 문서 칸(키 없음 · 옛 토글이 쓴 'false') 열기 = 보임 무변 — 두 다리 */
@@ -126,6 +130,8 @@ for (const v of [ 'false', null ]) {
 test('R3 켬 → 저장·다시 열기 = 켬 그대로', async ({ page }) => {
   const s = await scene(page);
   await pickBox(page, s);
+  await clickClip(page);
+  expect(await clipVal(page, s), '[전제] 기본 켬에서 누름 = 끔(100 ⓑ)').toBe('false');
   await clickClip(page);
   expect(await clipVal(page, s), '[전제] 켬').toBe('true');
   await page.evaluate(() => { const ser = window.getSerializedCanvas(); window.deselectAll(); window.restoreSnapshot({ canvas: ser, settings: {}, selection: null }); });
@@ -177,6 +183,8 @@ test('R6 켬 칸 Figma JSON = clip true · K4 [지킴] 안 켠 칸 = clip 키 0 
   const s = await scene(page);
   expect(await figmaCell(page, s.box), 'K4 안 켠 칸').toEqual({ noClip: true, clip: null });
   await pickBox(page, s);
+  await clickClip(page);
+  expect(await clipVal(page, s), '[전제] 기본 켬에서 누름 = 끔(100 ⓑ)').toBe('false');
   await clickClip(page);
   expect(await clipVal(page, s), '[전제] 켬').toBe('true');
   expect(await figmaCell(page, s.box), 'R6 켬 칸').toEqual({ noClip: true, clip: true });
