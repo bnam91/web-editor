@@ -120,8 +120,16 @@ function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = 
       const Ls = lives(key);
       const why = X.dim[key] || (!Ls.length && X.dimIfMissing[key]);   /* dimIfMissing = 다리 노드가 패널에 없을 때만(판정 ③) */
       /* 판정 10 (가) «숨기지 말고 흐림» — 앱 칸 없는 흐림 칸은 카탈로그 뼈대 칸(uid id · 배선 0)을 남겨 흐림 · 그 밖은 비우고 앱 칸 */
+      const sk = /:end$/.test(slot.dataset.k) ? slot.querySelector('button[data-part="end-slot"]') : null, ico = sk?.querySelector('svg') ? sk : null;
       if (Ls.length || !why) slot.replaceChildren();
       for (const L of Ls) { slot.appendChild(place(L)); if (X.comp.includes(L.id.slice(P.length + 1))) slot.dataset.stdComp = ''; }
+      /* 아이콘 끝 칸(end-slot-reset 등 · CTGTB4 끝 슬롯 ↺)에 앱 글 단추 = 글 → 카탈로그 부품 아이콘 · 글은 title·aria-label · id·리스너·data-* 그대로 · 폭 = 부품 class(인라인 padding·width 걷음) */
+      if (ico) for (const btn of Ls.flatMap((L) => [L.n, ...L.n.querySelectorAll('button')]).filter((e) => e.matches('button') && !e.querySelector('svg') && e.textContent.trim())) {
+        const t = btn.textContent.trim();
+        if (!btn.title) btn.title = t;
+        if (!btn.hasAttribute('aria-label')) btn.setAttribute('aria-label', t);
+        btn.innerHTML = ico.innerHTML; btn.classList.add(...ico.classList); btn.style.removeProperty('padding'); btn.style.removeProperty('width');
+      }
       if (why) dim(slot, why, !Ls.length);
       if (!Ls.length) slot.dataset.stdEmpty = '';
     }
