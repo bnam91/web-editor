@@ -13,6 +13,8 @@ for (const n of ['01', '29', '37', '55']) {
     console.log(`[b25 mod ${n}] ${JSON.stringify(out)}`);
     /* 대조: 01 = 높이 68(초) · blk24~27 의 29·37·55 = 높이 0(빨) — Design Stroke 절의 stroke-sides 줄만(Component 탭 절은 Design 탭에서 숨는 게 맞음) */
     const ss = out.find((x) => x.sec === 'stroke' && x.rid === 'stroke-sides');
+    /* blk29 c15a05382 뒤 의심(탑 261227): Stroke 줄에 Weight 만 · 위치·설정·선 꼴은 숨은 옛 .ui-stroke → 그리드(29·37·55)는 grd-stroke-align·grd-border-w-number·grd-stroke-more 가 stroke-sides 줄 안·보임 */
+    if (['29', '37', '55'].includes(n)) { const c = await page.evaluate(() => { const r = document.querySelector('#panel-right .prop-section[data-sec="stroke"] [data-rid="stroke-sides"]'); return ['grd-stroke-align', 'grd-border-w-number', 'grd-stroke-more'].map((id) => { const e = document.getElementById(id); return { id, inRow: !!(r && e && r.contains(e)), vis: !!(e && e.getBoundingClientRect().width > 0) }; }); }); console.log(`[b30 strokeCtl ${n}] ${JSON.stringify(c)}`); expect.soft(c.every((x) => x.inRow && x.vis), `★${n} Stroke 줄 조작 셋(위치·굵기·설정) 줄 안·보임 ${JSON.stringify(c)}`).toBe(true); }
     if (ss) expect.soft(ss.row.h > 0 && ss.kids.every((k) => !/"h":0[,}]/.test(k)), `★${n} Stroke 절 stroke-sides 줄 높이 > 0 ${JSON.stringify(ss)}`).toBe(true);
     await page.locator('#panel-right').screenshot({ path: shotPath(`b25-mod-${n}.png`) });
     expect(errs, errs.join(' | ')).toEqual([]);
