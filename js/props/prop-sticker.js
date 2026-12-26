@@ -11,7 +11,6 @@ import { panelRenderedColor } from './_panel-rendered.js';
 import { sanitizeIconMarkup } from '../util/sanitize-svg.js';
 import { glowSectionHTML, wireGlowSection } from './prop-sticker-glow.js';
 import { effectRowHTML } from './_effects-section.js';   // 13320 C8 표준 Effects 줄
-import { fxAddOffHTML } from '../effects-registry.js';   // ⑤ F5-a 197 — 붙일 효과 없음 = 막힌 ＋ 머리(prop-zoom · prop-innercard 꼴)
 import { countSections, wireCountSection, syncCountGroup } from './prop-sticker-count.js';
 import { coinSections, wireCoinSection } from './prop-sticker-coin.js';
 import { arrowSections, wireArrowSection } from './prop-sticker-arrow.js';
@@ -345,6 +344,7 @@ export function showStickerProperties(block) {
   if (isText) {
     put('typography', `
     <div id="stk-text-sticker-section">${_stkTypo({ sizeMin: 8, sizeMax: 400, showFont: true, showLetterSpacing: true })}
+    </div>${/* U403 F7 — 감싸개는 글꼴 칸까지만: 다리 'text-style' 줄 통째가 감싸개째 끌고 가 정렬 칸(text-alignment:0-0)이 비던 것 */ ''}
       <span class="prop-field-label">Alignment</span>${/* rpqa g2#16 — 같은 절 Font·Letter Spacing 꼴(영어 · 라벨 위) */ ''}
       <div class="prop-row">
         <div class="prop-align-group" id="stk-t-align-group">
@@ -362,8 +362,7 @@ export function showStickerProperties(block) {
       <div class="prop-color-row" data-own="typography">${/* A1 — 글 스티커 글자색 = Typography · id·키 무변 */ ''}
         <span class="prop-label">Text color</span>
         ${colorFieldHTML({ idPrefix: 'stk-t-color', hex: textColor, alpha: txtAlpha })}
-      </div>
-    </div>`);
+      </div>`);
     /* ★표준 Layout(C2 · §2-b) — 옛 체크 stk-t-boxw-on(박스 너비) → 너비 모드 드롭다운(고정/자동 · 이미 있는 모드만) · 옛 슬라이더 stk-t-boxw 걷음 · 높이 = 내용(자동) */
     put('size', layoutSizeRowHTML({ prefix: 'stk-t',
       w: { id: 'stk-t-boxw-num', min: 20, max: 2000, value: tBoxWVal, auto: !tBoxWOn },
@@ -371,7 +370,7 @@ export function showStickerProperties(block) {
       mode: { w: { id: 'stk-t-boxw-mode', value: tBoxWOn ? 'fixed' : 'auto', options: [['fixed', ...LAY_SIZING.fixed], ['auto', ...LAY_SIZING.hug]] } } }));
     put('fill', `
     <div id="stk-text-colors-section">
-      ${fillSectionHTML({ prefix: 'stk-t-fill', hiddenWhy: '', hidden: fillHiddenOf(block), on: bgColor !== 'transparent', colorHtml: colorFieldHTML({ idPrefix: 'stk-t-bg', hex: (bgColor === 'transparent' ? '#ffffff' : bgColor), alpha: (bgColor === 'transparent' ? 0 : bgAlpha) }) })}
+      ${fillSectionHTML({ prefix: 'stk-t-fill', hiddenWhy: '', hidden: fillHiddenOf(block), on: true /* U403 F7 — 색 줄 늘 보임(배경 없음 = #FFFFFF 0% · 카탈로그 color 줄) */, colorHtml: colorFieldHTML({ idPrefix: 'stk-t-bg', hex: (bgColor === 'transparent' ? fillLast.get(block.id, '#ffffff') : bgColor), alpha: (bgColor === 'transparent' ? 0 : bgAlpha) }) })}
     </div>`);   // 표준 Fill F5-2b — 글 스티커 = 표준 줄 배경(없음 = 'transparent' · 옛 «알파 0 = transparent» 값 그대로) · 글자색 = 부위 색 줄(시안 ④)
     /* ★표준 Stroke 부품(현빈 261123 · 8910 strokestd2 17) — 글자 외곽선 · 없음 = strokeWidth 0(렌더 sticker-block.js:283 «> 0 일 때만» · 옛 키 그대로) · 0.5 걸음(지디 261123)
        위치 = 바깥 막힘: 렌더가 -webkit-text-stroke 를 «두께×2» 로 긋고 paint-order:stroke fill 로 안쪽 절반을 글자 밑에 묻는다 = 보이는 건 바깥(sticker-block.js:280 실측 · 시안의 «안쪽»은 기본값 그림) */
@@ -459,20 +458,22 @@ ${std ? /* ⑤ F5-a 197·130 — 늘 보이는 슬라이더 셋 걷음 = 표준 
   }
   const sqStrokeNA = std && shape === 'square' && !isCount && !P.stroke;
   const KEYS = ['kind', 'content', 'position', 'size', 'padding', 'appearance', 'typography', 'fill', 'stroke', 'effects'];
+  const _fd = std ? { fold: 'open' } : {};   // U403 F7 — 깃발 켬 = 표준 절 머리 공용 접기(카탈로그 end-slot-fold · Typography·Stroke·Effects · 60 Appearance) · 끔 = 옛 바이트
   const OPTS = {
     kind: { id: 'stk-fav-section', headTools: `
         <button class="prop-action-btn" id="stk-fav-add" title="${FAV_ALLOWED_SHAPES.includes(shape) ? 'Add to favorites' : "This sticker type can't be a favorite"}"${FAV_ALLOWED_SHAPES.includes(shape) ? '' : ' aria-disabled="true"'}
           style="width:auto;padding:2px 8px;font-size:11px;${FAV_ALLOWED_SHAPES.includes(shape) ? '' : 'opacity:0.4;cursor:not-allowed;'}">★ 추가</button>` },
     position: (isText || isIcon || basic || isGlow || isCoin) ? { headTools: positionHeadToolsHTML({ prefix: isText ? 'stk-t' : isIcon ? 'stk-icon' : 'stk' }) } : {},   // 표준 Position P3 — 머리 [슬라이드](IAL 없음 · 옛도 없음) · S13 g2#12 — 이펙트·코인도 회전 칸(stk-rot-num)이 생겨 슬라이드 산다(옛 코인 막힘 걷음)
-    stroke: isText ? { headTools: strokeHeadToolsHTML({ prefix: 'stk-t-stk', on: tStrokeWidth > 0 }) } : isMark ? { headTools: strokeHeadToolsHTML({ prefix: 'stk-ring', on: _ringBW > 0 }) }
+    stroke: isText ? { headTools: strokeHeadToolsHTML({ prefix: 'stk-t-stk', on: tStrokeWidth > 0 }), ..._fd } : isMark ? { headTools: strokeHeadToolsHTML({ prefix: 'stk-ring', on: _ringBW > 0 }), ..._fd }
       : sqStrokeNA ? { headTools: `
-        <button type="button" class="prop-chain-btn prop-sec-add" id="stk-sq-stroke-add" aria-disabled="true" title="${STK_SQ_STROKE_WHY}" aria-label="Stroke 추가"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 2v8M2 6h8"/></svg></button>` } : {},   // 230 흐림 자리(머리 ＋ 막힘 · 몸 0)
-    effects: isText ? { id: 'stk-text-shadow-section', headTools: std ? fxAddOffHTML('stk-t', '효과(그림자)는 늘 있다 — 켜고 끄기는 줄에서') : `
+        <button type="button" class="prop-chain-btn prop-sec-add" id="stk-sq-stroke-add" aria-disabled="true" title="${STK_SQ_STROKE_WHY}" aria-label="Stroke 추가"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 2v8M2 6h8"/></svg></button>` } : _fd,   // U403 F7 — 65 화살표 Stroke 머리 접기 · 230 흐림 자리(머리 ＋ 막힘 · 몸 0)
+    effects: isText ? { id: 'stk-text-shadow-section', ..._fd, headTools: std ? '' : `
         ${checkHTML({ id: 'stk-t-shadow-on', label: 'On', checked: tShadowOn, attrs: 'aria-label="Shadow on"' })}` }
-      : isGlow && std ? { headTools: fxAddOffHTML('stk-glow', '효과(글로우)는 늘 있다 — 꼴·세기는 줄에서') } : {},   // ⑤ F5-a 197 — 글로우 절 머리 = 막힌 ＋(머리 꼴 맞춤)   /* ②ⓒ(현빈 261123) — 이름 없이 홀로 선 켬/끔 = 체크 + 옆에 «켜기» 글 */
-    appearance: { headTools: appearanceHeadToolsHTML({ prefix: isText ? 'stk-t' : 'stk' }) },   // 표준 Appearance A3 — 글 스티커만(머리 눈 = 7-2 보류 표식)
+      : isGlow ? _fd : {},   // U403 F7 — 60·66 막힌 ＋(fxAddOffHTML · disabled · 일 0) 걷음 → 카탈로그 머리 = 접기만   // ⑤ F5-a 197 — 글로우 절 머리 = 막힌 ＋(머리 꼴 맞춤)   /* ②ⓒ(현빈 261123) — 이름 없이 홀로 선 켬/끔 = 체크 + 옆에 «켜기» 글 */
+    appearance: { headTools: appearanceHeadToolsHTML({ prefix: isText ? 'stk-t' : 'stk' }), ...(isText ? _fd : {}) },   // 표준 Appearance A3 — 글 스티커만(머리 눈 = 7-2 보류 표식) · U403 F7 — 눈은 문서에 있음(end-slot-app-eye · 지디) · 60 = + 접기
+    typography: _fd,   // U403 F7 — 59·60·73 Typography 머리 접기(lorem·style-code 끝 칸 = 판 대기)
   };
-  if (isText) OPTS.fill = { headTools: fillHeadToolsHTML({ prefix: 'stk-t-fill', on: bgColor !== 'transparent' }) };   // 표준 Fill F5-2b — 글 스티커 배경 없음이면 머리 ＋ (OPTS 밖 한 줄 = dev 효과 머리 체크 이관 줄과 안 겹침)
+  if (isText) OPTS.fill = { headTools: fillHeadToolsHTML({ prefix: 'stk-t-fill', on: true }) };   // U403 F7 — 색 줄 늘 섬 → 머리 ＋ 없음(− = 'transparent' · 알파 칸으로 되살림)   // 표준 Fill F5-2b — 글 스티커 배경 없음이면 머리 ＋ (OPTS 밖 한 줄 = dev 효과 머리 체크 이관 줄과 안 겹침)
   renderPanel(block, {
     header: blockHeaderHTML({
       icon: `          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#888" stroke-width="1.3"><circle cx="6" cy="6" r="4.5"/></svg>`,
