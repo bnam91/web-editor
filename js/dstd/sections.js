@@ -8225,7 +8225,37 @@ export default {
     "only": [
      "38"
     ],
-    "note": "#mdl-bg-img-btn(이미지 선택) · 끝 칸 end-slot-img-del = #mdl-bg-img-clear · js/props/prop-modal.js:252 ui-fill-slot bg-image · R1-160 다블 · 지디 판 1 only"
+    "note": "#mdl-bg-img-btn(이미지 선택) · 끝 칸 end-slot-img-del = #mdl-bg-img-clear · js/props/prop-modal.js:252 ui-fill-slot bg-image · R1-160 다블 · 지디 판 1 only · 39 = ss-bg-img-btn/-input/-empty(CTGTB4 39 fill · 지디 261227) · 39 뺌(지디 261227 · 39 그림 = Fill 색 고르개 그림 탭 · 한 기능 한 집)"
+   },
+   {
+    "mol": "mol-num",
+    "label": "short",
+    "lab": "Opacity",
+    "rid": "bg-opa",
+    "only": [
+     "39"
+    ],
+    "note": "#ss-bgopa-num 배경 투명도 · CTGTB4 39 fill · prop-frame.js:616 _std28 · 지디 261227 39 Background 판 ⓐ(Design Fill 자리 · 잃음 0)"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "Size",
+    "rid": "bg-size",
+    "only": [
+     "39"
+    ],
+    "note": "#ss-bg-size 배경 크기 · CTGTB4 39 fill · 지디 261227 ⓐ"
+   },
+   {
+    "mol": "mol-btn",
+    "label": "short",
+    "lab": "Position",
+    "rid": "bg-pos",
+    "only": [
+     "39"
+    ],
+    "note": "#ss-bg-pos-btn 배경 위치 · CTGTB4 39 fill · 지디 261227 ⓐ"
    },
    {
     "mol": "mol-cvar",
