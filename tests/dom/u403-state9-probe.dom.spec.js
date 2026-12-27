@@ -22,6 +22,8 @@ for (const c of CASES) test(`S ${c.n} ${c.ids.join('·')}`, async ({ page }) => 
   await c.act(page); await settle(page);
   if (c.n === '58') await page.evaluate(() => document.querySelector('#panel-right [data-rp-tab="component"]')?.click()), await settle(page);
   const after = await visOf(page, c.ids);
+  if (c.n === '58') console.log(`[s58 근거] ${JSON.stringify(await page.evaluate(() => { const m = document.querySelector('.mockup-block.selected') || document.querySelector('.mockup-block'); const b = document.getElementById('mkp-toggle-sec-btn');
+    return { src: m?.dataset.sourceSec ?? null, input: document.getElementById('mkp-sec-id-input')?.value ?? null, appNode: !!b && !b.closest('[data-std-empty]'), inSkel: !!b?.closest('[data-std-empty]'), hid: b?.closest('[data-rid]')?.hidden ?? null, toast: document.querySelector('.toast, #toast')?.textContent?.slice(0, 60) ?? null }; }))}`);
   console.log(`[s${c.n}] 전 ${JSON.stringify(before)} · 뒤 ${JSON.stringify(after)} · ${c.why}`);
   expect.soft(before.every((x) => !x.vis), `기본 상태 안 보임 ${JSON.stringify(before)}`).toBe(true);
   expect.soft(after.every((x) => x.vis), `★상태 바꾼 뒤 보임 ${JSON.stringify(after)}`).toBe(true);
