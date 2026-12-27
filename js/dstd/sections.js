@@ -6554,7 +6554,7 @@ export default {
  },
  "section-component-57@main": {
   "id": "section-component-57@main",
-  "saved": "2026-12-26T23:36:40.298Z",
+  "saved": "2026-12-27T00:44:32.653Z",
   "rows": [
    {
     "kind": "sec",
@@ -6601,7 +6601,8 @@ export default {
     "label": "short",
     "lab": "@lbl-import",
     "rid": "mkp-capture-btn",
-    "note": "#mkp-capture-btn · js/props/prop-mockup.js:54 · 8910 57#2 imgPickRow · A · 라벨 앱 화면 글 «Import»(지디 261225 ①)"
+    "note": "#mkp-capture-btn · js/props/prop-mockup.js:54 · 8910 57#2 imgPickRow · A · catfix: 끝 칸 − 뺌 = 죽은 칸(prop-mockup.js:50-64 지우기 없음 · 문서 57 = 57·58 둘 다 목업 패널 · 다른 쓰는 블럭 0 · 지디 261227) · 라벨 앱 화면 글 «Import»(지디 261225 ①)",
+    "end": ""
    },
    {
     "mol": "mol-btn",
@@ -6626,7 +6627,7 @@ export default {
  },
  "section-component-59@main": {
   "id": "section-component-59@main",
-  "saved": "2026-12-26T17:02:44.824Z",
+  "saved": "2026-12-27T00:44:45.547Z",
   "rows": [
    {
     "kind": "sec",
@@ -6706,7 +6707,8 @@ export default {
     "fill": {},
     "state": "special:Burst",
     "rid": "sec-d-special-burst",
-    "note": "덧 머리 · 앱 켬 Component 절 special:Burst · 블럭 59 · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
+    "note": "덧 머리 · 앱 켬 Component 절 special:Burst · 블럭 59 · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측) · cond(지디 Q1): Burst 절 = 도형 burst 일 때만(prop-sticker.js:429 shape === 'burst' && !isCount)",
+    "cond": "Burst 절 = 도형 burst 일 때만(prop-sticker.js:429 shape === 'burst' && !isCount)"
    },
    {
     "mol": "mol-num",
