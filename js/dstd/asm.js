@@ -329,7 +329,7 @@ function rowRender(R, ri) {
   if (R.label === 'top' && r.lines.length === 1 && r.lines[0].w.every((n) => !n)) return { r, short, sk, lk: `<span class="toplab labonly">${LB}</span>` };   // 줄묶음 머리(앱 .prop-field-label 한 줄) · 지디 261222 ④
   r.lines.forEach((l, li) => {
     const labCell = short ? `<span class="toplab" style="grid-column:1 / span 2;align-self:center">${li ? '' : LB}</span>` : '';
-    const st = `grid-column:${short ? 3 : 1} / 7;display:grid;gap:4px;grid-template-columns:${l.w.map((n, ci) => (/^numn?$/.test(R.fill?.[li + '-' + ci] || '') ? `minmax(48px, ${n || 1}fr)` : (n || 1) + 'fr')).join(' ')}`;   // 숫자 칸 바닥 48px(지디 261228 · 8910 «숫자 보임» — mol-slider 3*1 짧은 라벨 칸 28px 에 손잡이 16 + 숫자 0 이던 것) · 넓은 칸 무변
+    const st = `grid-column:${short ? 3 : 1} / 7;display:grid;gap:4px;grid-template-columns:${l.w.map((n, ci) => (/^numn?$/.test(R.fill?.[li + '-' + ci] || '') ? `minmax(60px, ${n || 1}fr)` : (n || 1) + 'fr')).join(' ')}`;   // 숫자 칸 바닥 60px(지디 261228 · 48 이면 단위 든 13 lnr-startangle(°) 아직 잘림 · 60 밑 칸 = 이 줄 쓰는 6 칸뿐(srv 덤프) · 8910 «숫자 보임» — mol-slider 3*1 짧은 라벨 칸 28px 에 손잡이 16 + 숫자 0 이던 것) · 넓은 칸 무변
     sk += labCell + `<div style="${st}">${l.w.map((n, ci) => { const k = `${ri}:${li}-${ci}`, f = partOf(R.fill[li + '-' + ci]);
       return n ? `<span class="cell slot" data-k="${k}" title="${li + 1}.${ci + 1} = ${f ? esc(slotId(R.fill[li + '-' + ci])) : '빈칸'}"><b>${u(n)}</b>${f ? `<i class="pn">${esc(slotId(R.fill[li + '-' + ci]).replace(/@main$/, ''))}</i>` : ''}</span>` : '<span class="cell" style="opacity:.5"><b>_</b></span>'; }).join('')}</div>`;
     lk += labCell + `<div style="${st}">${l.w.map((n, ci) => { const k = `${ri}:${li}-${ci}`, f = partOf(R.fill[li + '-' + ci]);
