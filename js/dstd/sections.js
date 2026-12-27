@@ -8629,7 +8629,13 @@ export default {
      "29",
      "67",
      "69",
-     "69m"
+     "69m",
+     "59",
+     "61",
+     "63",
+     "64",
+     "65",
+     "73"
     ]
    },
    {
@@ -8696,7 +8702,8 @@ export default {
      "65",
      "73",
      "x:showAnnotationProperties",
-     "69m"
+     "69m",
+     "x:showTableCellProperties"
     ]
    },
    {
@@ -8923,7 +8930,8 @@ export default {
      "64",
      "65",
      "73",
-     "x:showAnnotationProperties"
+     "x:showAnnotationProperties",
+     "x:showTableCellProperties"
     ]
    },
    {
@@ -9181,7 +9189,8 @@ export default {
      "65",
      "73",
      "x:showAnnotationProperties",
-     "69m"
+     "69m",
+     "x:showTableCellProperties"
     ]
    }
   ],
@@ -9278,7 +9287,8 @@ export default {
      "69",
      "69m",
      "72",
-     "x:slideCell"
+     "x:slideCell",
+     "60"
     ],
     "not": [
      "12",
@@ -9293,7 +9303,11 @@ export default {
      "62",
      "63",
      "65",
-     "66"
+     "66",
+     "59",
+     "61",
+     "73",
+     "x:showAnnotationProperties"
     ],
     "note": "not 29·37·55(지디 261227 (나) · 344 inline 이 이김 — dimensions-w 줄) · 옛 ⓔ6 «0-1 Fixed/Fill» 거둠"
    },
@@ -9306,9 +9320,19 @@ export default {
     "only": [
      "29",
      "37",
-     "55"
+     "55",
+     "59",
+     "61",
+     "73",
+     "x:showAnnotationProperties"
     ],
-    "note": "29·37·55 크기 = W 칸 하나 + 칸 끝 너비 모드 select(Fixed/Fill) inline(prop-grid.js:3401 _grdWidthRowHtml · _layout-section.js:86 mode.inline · 344 현빈 11612·지디 261205) · 높이 칸 없음(칸·줄이 정함) — 0-1 칸 없음(지디 261227 (나))"
+    "note": "29·37·55 크기 = W 칸 하나 + 칸 끝 너비 모드 select(Fixed/Fill) inline(prop-grid.js:3401 _grdWidthRowHtml · _layout-section.js:86 mode.inline · 344 현빈 11612·지디 261205) · 높이 칸 없음(칸·줄이 정함) — 0-1 칸 없음(지디 261227 (나)) · 59·61·73·주석(지디 261227 fix77 · 탑-b 90ccc4ae9): 크기 한 칸(59 stk-size-num·61 stk-icon-size-num·73 stk-count-size-num·주석 annot-label-w+모드) · 끝 핀 앱 0 = endNot",
+    "endNot": [
+     "59",
+     "61",
+     "73",
+     "x:showAnnotationProperties"
+    ]
    },
    {
     "mod": "mod-grid-picker",
@@ -9426,7 +9450,12 @@ export default {
      "74",
      "ngc",
      "x:showAnnotationProperties",
-     "x:showTableCellProperties"
+     "x:showTableCellProperties",
+     "62",
+     "63",
+     "65",
+     "66",
+     "73"
     ],
     "note": "not 33(G1 음성 가름 ③ · CTGTB4 33 = layout 줄 0(padding 절만 dvd-padx/pady) · prop-divider.js 배선 없음)"
    },
@@ -9496,7 +9525,17 @@ export default {
      "71",
      "72",
      "74",
-     "x:showTableCellProperties"
+     "x:showTableCellProperties",
+     "59",
+     "60",
+     "61",
+     "62",
+     "63",
+     "64",
+     "65",
+     "66",
+     "73",
+     "x:showAnnotationProperties"
     ],
     "note": "not 33(G1 음성 가름 ③ · CTGTB4 33 = layout 줄 0(padding 절만 dvd-padx/pady) · prop-divider.js 배선 없음)"
    },
@@ -9557,7 +9596,17 @@ export default {
      "69",
      "69m",
      "72",
-     "x:showTableCellProperties"
+     "x:showTableCellProperties",
+     "59",
+     "60",
+     "61",
+     "62",
+     "63",
+     "64",
+     "65",
+     "66",
+     "73",
+     "x:showAnnotationProperties"
     ],
     "note": "not 20(지디 261227 ② · CTGTB4 20 = icb-clip-toggle 은 Component content · Layout clip 줄 없음 · 한 기능 한 집) · not 33(G1 음성 가름 ③ · CTGTB4 33 = layout 줄 0(padding 절만 dvd-padx/pady) · prop-divider.js 배선 없음)"
    },
@@ -10659,7 +10708,8 @@ export default {
      "52",
      "53",
      "72",
-     "59"
+     "59",
+     "x:showTableCellProperties"
     ]
    },
    {
