@@ -640,7 +640,7 @@ export function showAnnotationProperties(block) {
   });
 
   // 라벨 모드 토글 — U403 G3: 고르개는 옛 class 꼴(끔 = id 없음 · 켬 = id 있음 둘 다 맞음)
-  propPanel.querySelectorAll('#annot-label-mode-group .prop-align-btn').forEach(btn => {
+  propPanel.querySelectorAll('.prop-align-btn[data-mode]').forEach(btn => {   // 무리 id 말고 단추 속성(U403 sticker.js BTNS 칸 흩음)
     btn.addEventListener('click', () => {
       const mode = btn.dataset.mode;
       if (mode === st.labelMode) return;

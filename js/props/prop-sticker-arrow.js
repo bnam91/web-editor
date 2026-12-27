@@ -103,11 +103,11 @@ export function wireArrowSection(panel, block, rerender) {
   };
 
   const chips = (groupId, attr, key, label) => {
-    panel.querySelectorAll(`#${groupId} .prop-align-btn`).forEach(btn => {
+    panel.querySelectorAll(`.prop-align-btn[data-${attr}]`).forEach(btn => {   // 무리 id 말고 단추 속성 — 깃발 켬이면 단추가 칸마다 흩어짐(U403 sticker.js BTNS)
       btn.addEventListener('click', () => {
         const v = btn.getAttribute(`data-${attr}`);
         if (!v || block.dataset[key] === v) return;
-        panel.querySelectorAll(`#${groupId} .prop-align-btn`).forEach(b => b.classList.toggle('active', b === btn));
+        panel.querySelectorAll(`.prop-align-btn[data-${attr}]`).forEach(b => b.classList.toggle('active', b === btn));
         block.dataset[key] = v;
         syncRows();
         redraw(); commit(label);
