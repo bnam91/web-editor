@@ -61,7 +61,7 @@ const ADD = {
   '39': ['addBuzzBlock()', 'frame-block'], '41': ['addCertBlock()', 'cert-block'], '42': ['addSlideBlock()', 'slide-block'],
   '43': ['addComparisonBlock()', 'comparison-block'], '44': ['addLaurelBlock()', 'laurel-block'], '45': ['addBridgeBlock()', 'bridge-block'],
   '46': ['addRadialBlock()', 'radial-block'], '47': ['addBanner02Block()', 'banner02-block'], '48': ['addBannerBlock()', 'frame-block'],
-  '50': ['addInnerCardBlock()', 'innercard-block'], '55': ['addDuoBlock()', 'grid-block'], '57': ['addMockupBlock()', 'mockup-block'],
+  '50': ['addInnerCardBlock()', 'innercard-block'], '54': ['addQABlock()', 'qa-block'], '55': ['addDuoBlock()', 'grid-block'],   /* 54 = check-census :47 그대로(blk60 카탈로그에 54 문서 → «넣는 식 없음(54)» 3 빨 · 탑 261227) */ '57': ['addMockupBlock()', 'mockup-block'],
   '67': ['addGradientBlock()', 'gradient-block'], '68': ['addZoomBlock()', 'zoom-block'],
   /* U403 덧(탑 261227 · 카탈로그 d368305 에 69·69m 문서 들어옴 → «넣는 식 없음(69)») — 69 = check-census :54 그대로 · 69m = 두 색 벡터(_u403-s2.js:39 SVG2 · 여러 색 상태) */
   '69': ['addVectorBlock()', 'vector-block'], '69m': [`addVectorBlock('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="5" height="10" fill="#ff0000"/><rect x="5" width="5" height="10" fill="#0000ff"/></svg>')`, 'vector-block'],
@@ -452,7 +452,7 @@ test('ⓘ양D 47 이름표 열쇠 옛 선택자 심으면 «칸은 있는데 절
     const OLD = '.prop-section[data-sec="typography"] :is(.prop-sec-body, .prop-std-rest) > .prop-field-label:has(+ .prop-field-label)';
     const B = (await import('/js/dstd/bridge/frame.js')).default, seen = new Set(); let n = 0;
     const walk = (o) => { if (!o || typeof o !== 'object' || seen.has(o)) return; seen.add(o);
-      if (o['special:Typography'] && typeof o['special:Typography']['bn2-line-name-tag'] === 'string') { o['special:Typography']['bn2-line-name-tag'] = OLD; n++; }
+      const T = o['special:Typography']; if (T) for (const k of ['bn2-line-name-tag', 'bn2-line-name-tag:0-0']) if (typeof T[k] === 'string') { T[k] = OLD; n++; }   /* blk60 다리 열쇠 = 줄 열쇠 :0-0(frame.js:223) · 옛 이름도 */
       Object.values(o).forEach(walk); };
     walk(B); return n;
   });
