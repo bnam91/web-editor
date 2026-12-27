@@ -36,6 +36,9 @@ test('U403 깃발 끔 바이트 탐침', async ({ page }) => {
         if (!tabs.length) seen.one = visIds();
         for (const t of tabs) { if (t.disabled || !t.getClientRects().length) { seen[t.dataset.rpTab] = 'off'; continue; } t.click(); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); seen[t.dataset.rpTab] = visIds(); }
         tabs[0]?.click();
+        /* 두 탭 다 보임(절 밖 머리줄 · grd-target-row 등)은 따로 셈 — «처음 본 탭» 매김 함정 피함(지디·탑-b 261227) · 탭별 목록 = 그 탭에만 */
+        const L = Object.values(seen).filter(Array.isArray);
+        if (L.length > 1) { const both = L[0].filter((i) => L.every((l) => l.includes(i))); for (const k of Object.keys(seen)) if (Array.isArray(seen[k])) seen[k] = seen[k].filter((i) => !both.includes(i)); seen.both = both; }
         return { html, std: p.querySelectorAll('[data-std-doc]').length, famOn, proj: JSON.stringify(window.serializeProject()), tabs: seen };
       });
       const norm = r.html.replace(/\b[a-z][a-z0-9]{1,5}_[a-z0-9]{5,9}(?:_[a-z0-9]{5,9})?\b/g, 'ID');   // 블럭 id 는 판마다 새로 뽑힘 → 걷고 비교
