@@ -125,7 +125,7 @@ export default {
       sec: {
         kind: { 'vb-ratio:end': 'vb-ratio' },   /* 앱에 kind 절 없음 → 덧 머리 절(applyComp) · prop-vector.js:127 */
         position: { ...pos('vb', { rot: 'vb-rotate-deg', r90: 'vb-rotate-90' }), ...ALIGN6 },
-        fill: { 'color:0-0': 'vb-hex' },
+        fill: { 'color:0-0': ['vb-hex', 'vb-g0-hex'] },   /* 69m 다색 = 색 1(vb-g0) 이 겹 줄(prop-vector.js:7 · :25 idPrefix vb-g<k>) · 색 2… = rest(부위 줄 수 = 색 수 · 문서 part-color 한 줄) · 지디 261227 고칠 것 198 (a) */
         size: { 'dimensions:0-0': 'vb-w', 'dimensions:0-1': 'vb-h' },
         appearance: APPEAR,
         stroke: { 'stroke-sides': '.ui-stroke' },

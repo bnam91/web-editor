@@ -383,10 +383,10 @@ export function showAnnotationProperties(block) {
       sec('content', `
       <div class="prop-row">
         <div class="prop-align-group" id="annot-label-mode-group">
-          <button ${dstd ? 'id="annot-label-mode-text" ' : ''}class="prop-align-btn ${st.labelMode === 'text' ? 'active' : ''}" data-mode="text" title="텍스트 — 캔버스에서 라벨을 더블클릭해 글을 고칩니다 · Enter 줄바꿈 · ⌘Enter/Esc 마침">
+          <button ${dstd ? 'id="annot-label-mode-text" data-annot-label-mode ' : ''}class="prop-align-btn ${st.labelMode === 'text' ? 'active' : ''}" data-mode="text" title="텍스트 — 캔버스에서 라벨을 더블클릭해 글을 고칩니다 · Enter 줄바꿈 · ⌘Enter/Esc 마침">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><text x="8" y="12" text-anchor="middle" font-size="12" font-weight="700" font-family="system-ui">Aa</text></svg>
           </button>
-          <button ${dstd ? 'id="annot-label-mode-image" ' : ''}class="prop-align-btn ${st.labelMode === 'image' ? 'active' : ''}" data-mode="image" title="이미지">
+          <button ${dstd ? 'id="annot-label-mode-image" data-annot-label-mode ' : ''}class="prop-align-btn ${st.labelMode === 'image' ? 'active' : ''}" data-mode="image" title="이미지">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="3" width="12" height="10" rx="1"/><circle cx="6" cy="7" r="1.2" fill="currentColor"/><path d="M2 11 L6 8 L9 10 L14 6" stroke-linejoin="round"/></svg>
           </button>
         </div>
@@ -640,7 +640,7 @@ export function showAnnotationProperties(block) {
   });
 
   // 라벨 모드 토글 — U403 G3: 고르개는 옛 class 꼴(끔 = id 없음 · 켬 = id 있음 둘 다 맞음)
-  propPanel.querySelectorAll('.prop-align-btn[data-mode]').forEach(btn => {   // 무리 id 말고 단추 속성(U403 sticker.js BTNS 칸 흩음)
+  propPanel.querySelectorAll('#annot-label-mode-group .prop-align-btn, .prop-align-btn[data-annot-label-mode]').forEach(btn => {   // 무리 id 말고 단추 속성(U403 sticker.js BTNS 칸 흩음 · 끔 = 무리 id · 켬 = 무리 표 data-annot-label-mode · 패널 전체 선택자 0 · 지디 261227)
     btn.addEventListener('click', () => {
       const mode = btn.dataset.mode;
       if (mode === st.labelMode) return;

@@ -18,6 +18,8 @@ export default {
      "padding-guide:0-1": "{p}-pad-hint-color",
      "reference-images:0-0": "spl-link-count"
     },
+    /* 75 Layout = 섹션 간격(세로만)·페이지 패딩 슬롯이 Layout 절 안(prop-page.js:348·352 · 옛 «padding 절이라 못 놓음» TODO 낡음) · 지디 261227 고칠 것 198 (a) */
+    "layout": { "gap:0-1": "section-gap-number", "indiv-pad": "{p}-padx-number" },
     "export": {
      "format:0-0": "{p}-export-format",
      "format:0-1": "{p}-export-width",
@@ -30,10 +32,10 @@ export default {
       "dimensions:0-0": "페이지는 너비·높이를 받지 않아요",
       "dimensions:0-1": "페이지는 너비·높이를 받지 않아요",
       "dimensions:end": "이 블럭은 이 칸을 받지 않아요",
-      "indiv-pad": "이 블럭은 이 칸을 받지 않아요",
       "exclude-padding:0-0": "이 블럭은 이 칸을 받지 않아요",
       "clip-content:0-0": "이 블럭은 이 칸을 받지 않아요"
-     }
+     },
+     "skip": ["gap:0-0"], "skipWhy": { "gap:0-0": "페이지는 섹션을 세로로만 쌓아요 — 가로 간격 없음(prop-page.js:348 vertical:true)" }
     }
    }
   },
