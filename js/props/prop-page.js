@@ -566,12 +566,9 @@ export function showPageProperties() {
        ⛔input 에 걸면 min=2 라 `1` 을 치는 순간 2로 튀어서 `12` 를 못 친다. */
     if (gridCols) gridCols.addEventListener('change', () => { gridCols.value = clampCols(gridCols.value); refreshGrid(); });
     if (gridGut)  gridGut .addEventListener('change', () => { gridGut.value  = clampGut(gridGut.value);   refreshGrid(); });
-    if (gridColPresets) _presetBtns().forEach((pb) => pb.addEventListener('click', (e) => {   // 단추마다(무리에 위임하면 켬에서 흩어진 단추 못 받음)
-      const b = e.currentTarget;
-      if (!b || b.disabled || !gridCols) return;
-      gridCols.value = clampCols(b.dataset.cols);
-      refreshGrid();
-    }));
+    const onPreset = (b) => { if (!b || b.disabled || !gridCols) return; gridCols.value = clampCols(b.dataset.cols); refreshGrid(); };
+    if (_dstd()) _presetBtns().forEach((pb) => pb.addEventListener('click', (e) => onPreset(e.currentTarget)));   // 깃발 켬 = 단추마다(흩어진 단추는 무리 위임 밖)
+    else if (gridColPresets) gridColPresets.addEventListener('click', (e) => onPreset(e.target.closest('.prop-preset-btn')));   // 끔 = 옛 위임 그대로(지디 261227)
     refreshGrid();
   }
 
