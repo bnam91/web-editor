@@ -19,7 +19,7 @@ const SPOTS = [
 ]
 },
 {
-"spot": "U013",
+"spot": "U013", "e5": {"01": "옛 패널에도 없음(L2c · 대성 64bbb9f4 · 지디 261227 기준 «사라짐 아님») = 시험 짝 낡음 → 절 없음 그대로", "27": "옛 패널에도 없음(L2c · 대성 64bbb9f4 · 지디 261227 기준 «사라짐 아님») = 시험 짝 낡음 → 절 없음 그대로"},
 "kind": "줄 빠짐",
 "target": "section-effects@main/shadow-preset",
 "root": "나",
@@ -215,7 +215,7 @@ const SPOTS = [
 ]
 },
 {
-"spot": "U090",
+"spot": "U090", "e5": {"34": "옛 패널에도 없음(L2c · 대성 64bbb9f4 · 지디 261227 기준 «사라짐 아님») = 시험 짝 낡음 → 절 없음 그대로"},
 "kind": "절 없음",
 "target": "section-layoutguide@main",
 "root": "나",
@@ -226,7 +226,7 @@ const SPOTS = [
 ]
 },
 {
-"spot": "U091", "e5": {"ng": "닫힘(까닭) · e5 blk60 · 다리 skip export.* «프레임 패널엔 내보내기 절이 없어요 — Export 는 섹션(70·71·74 · prop-section.js)만 · prop-fr"},
+"spot": "U091", "e5": {"ng": "닫힘(까닭) · e5 blk60 · 다리 skip export.* «프레임 패널엔 내보내기 절이 없어요 — Export 는 섹션(70·71·74 · prop-section.js)만 · prop-fr", "34": "옛 패널에도 없음(L2c · 대성 64bbb9f4 · 지디 261227 기준 «사라짐 아님») = 시험 짝 낡음 → 절 없음 그대로"},
 "kind": "절 없음",
 "target": "section-export@main",
 "root": "나",

@@ -50,7 +50,7 @@ const SPOTS = [
 ]
 },
 {
-"spot": "U026",
+"spot": "U026", "e5": {"12": "옛 패널에도 없음(L2c · 대성 64bbb9f4 · 지디 261227 기준 «사라짐 아님») = 시험 짝 낡음 → 절 없음 그대로"},
 "kind": "절 없음",
 "target": "section-effects@main",
 "root": "나",
