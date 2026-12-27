@@ -104,12 +104,12 @@ test.describe('dstd sticker 다리', () => {
 
         /* D4 — 다리에 놓은 a 칸 id(bridge/sticker.js 이 블럭 byBlock + 공통 sec 값) = 모두 .prop-std 안 · rest 안 0 · c 칸은 rest 에 있어도 됨 */
         const BR = (await import('data:text/javascript,' + encodeURIComponent(require('fs').readFileSync(require('path').join(__dirname, '../../js/dstd/bridge/sticker.js'), 'utf8')))).default;
-        const [cn, cs] = (process.env.DSTD_STK_CTL || '').split('='), CTL = cn === B.n ? cs : '';
+        const CE = process.env.DSTD_STK_CTL || '', ci = CE.indexOf('='), cn = CE.slice(0, ci), cs = CE.slice(ci + 1), CTL = ci > 0 && cn === B.n ? cs : '';   /* 첫 '=' 에서만 자름(선택자 안 [id="…"] 의 '=' 지킴) */
         if (process.env.DSTD_STK_CTL && !CTL) test.skip(true, '양성대조 판 = 그 블럭만');
         const d4 = await page.evaluate(({ id, PANEL, BR, CTL }) => {
           const b = document.getElementById(id); window.openPanelForBlock(b);
           const p = document.querySelector(PANEL);
-          if (CTL) p.querySelectorAll(CTL).forEach((e) => e.remove());   /* 양성대조(DSTD_STK_CTL=«블럭이름=선택자») = 산 칸을 지운 뒤 D4 가 빨이어야 함 */
+          if (CTL) { const hit = p.querySelectorAll(CTL); if (hit.length !== 1) throw new Error(`양성대조 선택자 ${CTL} = ${hit.length} 개(하나여야)`); hit[0].remove(); }   /* 양성대조(DSTD_STK_CTL=«블럭이름=선택자») = 산 칸을 지운 뒤 D4 가 빨이어야 함 */
           const ent = BR.byBlock.find((e) => b.matches(e.sel)) || {}, P = ent.p ?? BR.p;
           /* 다리에 «놓은» 칸만(탑-b 261228 ⓑⓒ): exc[절].skip 칸(* · 키 · 키 머리 rid) = 앱이 안 놓음 → 셈 밖 · 값 배열(여러 노드 한 칸 · 60 dimensions [boxw-num, boxw-mode] 등) = 낱낱이 */
           const vals = [];
