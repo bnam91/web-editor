@@ -586,7 +586,7 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
   /* 29·55 Design Layout 줄 차례 = CTGTB4 component_v2.6-target(8910 판 고르개 · CT-MOVE-AUDIT «8910 판 다시 대조» · 지디 261225 판 바꿈): Dimensions › 그리드 피커(29#36·55#36 Design 표준 절) › 열 간격(rid=gap) › Padding(indiv-pad › exclude-padding)
    * Ratio(29#20)·가로 정렬(29#2) = Component 로 갔으니 Design 엔 0 · 옛 v11.7 차례(너비 › 비율 › 간격 › 정렬 › Padding)는 갈음 */
   for (const nn of ['29', '55']) {   /* 현빈 18961 37 범위 밖 · 현빈 18966 55 범위 안(되살림) */
-    test(`ⓒ′ ${nn} Design Layout 줄 차례 = CTGTB4 v2.6-target(Dimensions › 피커 › 간격 › Padding · Ratio·정렬 0)`, async ({ page }) => {
+    test(`ⓒ′ ${nn} Design Layout 줄 차례 = 표준 section-layout(Dimensions › 피커 › Padding › 간격 · Ratio·정렬 0)`, async ({ page }) => {
       await boot(page, true);
       const r = await openAndLocate(page, nn, '', []);
       expect(r.err, '상태 세움').toBeUndefined();
@@ -607,9 +607,10 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
             return c.dataset.sec + ':' + (r.dataset.rid ? 'rid=' + r.dataset.rid + ' ' : '') + (l || '-') + (id ? '#' + id : '') + (r.getClientRects().length ? '' : '(숨)'); })));
       console.log(`[ctc 차례 ${nn}] ` + rows.join(' › '));
       const vis = rows.filter((x) => !x.endsWith('(숨)'));
-      const iD = vis.findIndex((x) => /rid=dimensions /.test(x)), iK = vis.findIndex((x) => /#grd-cols-number|grid-picker/.test(x)), iG = vis.findIndex((x) => /rid=gap /.test(x)), iP = vis.findIndex((x) => /^padding:|rid=indiv-pad|cellpady|use-padx|위아래|패딩 제외/i.test(x));
+      const iD = vis.findIndex((x) => /rid=dimensions(-w)? /.test(x)), iK = vis.findIndex((x) => /#grd-cols-number|grid-picker/.test(x)), iG = vis.findIndex((x) => /rid=gap /.test(x)), iP = vis.findIndex((x) => /^padding:|rid=indiv-pad|cellpady|use-padx|위아래|패딩 제외/i.test(x));
       expect([iD, iK, iG, iP].every((i) => i >= 0), `★${nn} Dimensions·피커·간격·Padding 줄 다 있음 ${[iD, iK, iG, iP]} · ${vis.join('›')}`).toBe(true);
-      expect(iD < iK && iK < iG && iG < iP, `★${nn} CTGTB4 차례 = Dimensions › 피커 › 간격 › Padding · ${vis.join('›')}`).toBe(true);
+      /* 지디 261227 판 (가) 문서 이김 = 표준 section-layout 차례 dimensions-w › grid-pick-block › indiv-pad › gap(245f992 (나)·0c4a76c B34 · 8910 표준 · 모든 블럭 Padding › 간격) — 옛 기대(간격 › Padding · rid dimensions)는 blk60 에서 빨(음성) */
+      expect(iD < iK && iK < iP && iP < iG, `★${nn} 표준 차례 = Dimensions › 피커 › Padding › 간격 · ${vis.join('›')}`).toBe(true);
       expect(vis.filter((x) => /:(비율|Ratio)\b|grd-col-ratio|grd-halign/i.test(x)), `★${nn} Design Layout 에 Ratio·가로 정렬 0(CTGTB4 = Component)`).toEqual([]);
     });
   }
