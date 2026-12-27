@@ -42,9 +42,13 @@ const cmp = (AP) => { const out = []; const add = (o) => out.push(o);
       const baseRid = (rid) => (RIDS.has(rid) ? rid : String(rid).replace(/-\d+$/, ''));
       /* 블럭 별칭(대성 261227 · frame.js:280-284 다리 block 'ng'/'ngc' · 표칸 = 30 장면): 문서 only/not/endNot 의 ng·ngc·30 이 e5 블럭 82·83·표칸에도 먹음 · 양성 = U403_BLK_ALIAS_OFF=1 */
       const inB = (L) => L.includes(blk.n) || (process.env.U403_BLK_ALIAS_OFF !== '1' && !!BLK_ALIAS[blk.n] && L.includes(BLK_ALIAS[blk.n]));
-      const notEnd = (rid) => inB(ENDNOT[rid] ?? ENDNOT[baseRid(rid)] ?? []);
+      /* 직접 적힘이 별칭보다 이김(지디 261227 표칸 text-style): 그 줄 only·not·endNot·has 어디든 이 블럭 id 가 그대로 적혀 있으면 그 줄은 별칭 안 씀 · has = «이 블럭 있음» 표시만(판정엔 안 씀) · 줄별 예외 목록 0 */
+      const HAS = Object.fromEntries(DOC[doc].rows.filter((r) => Array.isArray(r.has)).map((r) => [r.rid, r.has]));
+      const direct = (rid) => { const k = baseRid(rid); return [ONLY, NOT, ENDNOT, HAS].some((M) => (M[rid] ?? M[k] ?? []).includes(blk.n)); };
+      const inR = (rid, L) => (direct(rid) ? L.includes(blk.n) : inB(L));
+      const notEnd = (rid) => inR(rid, ENDNOT[rid] ?? ENDNOT[baseRid(rid)] ?? []);
       const NOT = Object.fromEntries(DOC[doc].rows.filter((r) => Array.isArray(r.not)).map((r) => [r.rid, r.not]));   /* not(카탈로그 · 지디 261227): 그 블럭에선 그 줄 기대 0 · 앱이 그리면 줄 더함 */
-      const onlyOk = (rid) => { const k = baseRid(rid); const o = ONLY[rid] ?? ONLY[k]; const nt = NOT[rid] ?? NOT[k]; return (!o || inB(o)) && !(nt && inB(nt)); };
+      const onlyOk = (rid) => { const k = baseRid(rid); const o = ONLY[rid] ?? ONLY[k]; const nt = NOT[rid] ?? NOT[k]; return (!o || inR(rid, o)) && !(nt && inR(rid, nt)); };
       const C = { ...CS[doc], rows: CS[doc].rows.filter((r) => !SEC.has(r.rid) && onlyOk(r.rid)) }, arV = a.rows.filter((r) => r.vis).map((r) => r.rid), cr = C.rows.map((r) => r.rid);
       const heads = [...new Set(DOC[doc].rows.filter((r) => r.kind === 'sec').map((r) => r.title))];
       if (SEC.size && heads.length !== a.parts.length + new Set(hidS.map((x) => x.sec)).size) add({ block: blk.n, target: `${doc}#frame`, kind: '절 틀(안 머리 수)', detail: `카탈로그 머리 ${heads.length}(${heads.slice(0, 5).join(' / ')}${heads.length > 5 ? ' …' : ''}) · 앱 절 ${a.parts.length}(${a.parts.join(' / ')})` });
