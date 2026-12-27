@@ -60,7 +60,7 @@ test('A1 Asset — 정렬 줄이 Position 절 · 라벨 «Alignment»(.prop-fiel
              kor: [...document.querySelectorAll('#panel-right .prop-label, #panel-right .prop-field-label, #panel-right .labtxt')].some((e) => e.textContent.trim() === '정렬'),
              layout: !!document.querySelector('#panel-right .prop-section[data-sec="layout"]') };
   });
-  expect(r).toEqual({ label: 'Alignment', kor: false, layout: false });
+  expect(r).toEqual({ label: 'Align', kor: false, layout: false });   // ★기대 갈음(지디 261227 탑-b 8 갈래 ② (가)): 라벨 짧은 꼴 «Align» = 232ee6588(asset 묶음 기본 켬) · 칸·자리(Position 절) 그대로
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -207,12 +207,13 @@ test('A5 Asset — «체커 어둡게» = 「내용 자르기」와 같은 토�
   const r = await page.evaluate(() => {
     /* 366 F 라 12354(대성 ②) — 꼴만 바꿈: 체크박스 토글 → [체커 | 단추] 줄(aria-pressed) · 뜻 무변(켬 = dark · 끔 = 키 없음) */
     const t = document.getElementById('asset-checker-tone-on');
-    const form = `${t?.tagName}:${t?.closest('.prop-row')?.querySelector('.prop-label')?.textContent.trim()}`;
+    /* ★기대 갈음(지디 261227 탑-b 8 갈래 ③ (가)): 280fe6e75 — asset 묶음 켬 = 체커 톤 단추가 Fill 절 머리 끝 칸(end-slot · aria-label «Darken checker») · «Checker» 라벨 글 → title(까닭 글) · 뜻 무변 */
+    const form = `${t?.tagName}:${t?.closest('.prop-section')?.dataset.sec}:${t?.dataset.part}:${t?.getAttribute('aria-label')}:${!!t?.title}`;
     t.click(); const on = window.__b.dataset.checkerTone ?? null; const pOn = t.getAttribute('aria-pressed');
     t.click(); const off = window.__b.dataset.checkerTone ?? null; const pOff = t.getAttribute('aria-pressed');
     return { form, radios: document.querySelectorAll('#panel-right input[name="asset-checker-tone"]').length, on, off, pOn, pOff };
   });
-  expect(r).toEqual({ form: 'BUTTON:Checker', radios: 0, on: 'dark', off: null, pOn: 'true', pOff: 'false' });   // #343 기대 갈음(지디 · 탑 261216): 라벨 영어 = 6def9519a(S1-add 지디 판정 · 패널 라벨 영어) · 뜻 무변(켬 dark · 끔 키 없음)
+  expect(r).toEqual({ form: 'BUTTON:fill:end-slot:Darken checker:true', radios: 0, on: 'dark', off: null, pOn: 'true', pOff: 'false' });   // #343 기대 갈음(지디 · 탑 261216): 라벨 영어 = 6def9519a(S1-add 지디 판정 · 패널 라벨 영어) · 뜻 무변(켬 dark · 끔 키 없음)
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 

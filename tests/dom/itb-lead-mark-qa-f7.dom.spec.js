@@ -19,6 +19,8 @@ async function scene(page) {
   const b0 = await bytes(page);
   const p = await page.evaluate(() => { const r = document.getElementById('iL').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   await page.mouse.click(p[0], p[1]); await f2(page);
+  /* ★장면 고침(지디 261227 16 갈래 시험 장면): 고른 뒤 패널(Component 탭 Content · data-rid itb-lead-icon)이 다 그려질 때까지 — 안 기다리면 첫 press('Shape') 가 패널 그리기보다 앞섬(blk60 L2·Q3 · 같은 판 Q1·Q2 초) · 조건 기다림(고정 대기 0) */
+  await page.locator('#itb-lead-shape-btn').waitFor({ state: 'attached' });
   return { errs, icon0, b0 };
 }
 const btn = (page, name) => page.evaluate((name) => { const b = [...document.querySelectorAll('#panel-right button, #panel-right [role="radio"]')].find((e) => e.getClientRects().length && e.textContent.trim().toLowerCase() === name.toLowerCase()); if (!b) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, name);

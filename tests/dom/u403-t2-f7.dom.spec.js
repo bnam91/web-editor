@@ -26,7 +26,7 @@ const SPOTS = [
   {"spot": "V229", "kind": "절 옛 몸(문서 짝 없음)", "target": "app:component/kind", "fix": ["73"], "root": "나"},
   {"spot": "V230", "kind": "절 옛 몸(문서 짝 없음)", "target": "app:component/content", "fix": ["73"], "root": "나"},
   {"spot": "V231", "kind": "절 옛 몸(문서 짝 없음)", "target": "app:component/special", "fix": ["73"], "root": "나"},
-  {"spot": "V240", "kind": "줄 통째 앱 덩이(비율 잃음)", "target": "section-fill@main/color", "fix": ["x:showAnnotationProperties"], "root": "나"},
+  {"spot": "V240", "e5": {"x:showAnnotationProperties": "닫힘(까닭) · e5 blk60 · 다리 state fill.color «현빈 261223 ② Color 줄 한 몸(바탕·글자색 한 덩이 annot-fill-box) · prop-annotation"}, "kind": "줄 통째 앱 덩이(비율 잃음)", "target": "section-fill@main/color", "fix": ["x:showAnnotationProperties"], "root": "나"},
 ];
 const HEADS = [
   {"spot": "V194", "kind": "머리 끝 빠짐/더함", "target": "section-fill@main#head", "root": "나", "blocks": ["60"]},

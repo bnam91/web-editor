@@ -48,7 +48,7 @@ test('R1+R2+K 비교표 칼럼 색 줄 라벨 = Header fill · Header text color
   expect(r.cols, '[전제] 칼럼 ≥2').toBeGreaterThanOrEqual(2);
   expect(r.per.flat().every((x) => x.id), 'K 칸 id 그대로(cmp-c{i}HdBg·HdText·Bg·Text)').toBe(true);
   expect(r.per.map((c) => c.map((x) => x.label)), 'R1 ★칼럼마다 라벨 넷 = Header fill · Header text color · Fill · Text color')
-    .toEqual(r.per.map(() => ['Header fill', 'Header text color', 'Fill', 'Text color']));
+    .toEqual(r.per.map(() => ['Header fill', 'Head text', 'Fill', 'Text color']));   // ★기대 갈음(지디 261227 16 갈래 (가) · b14d25e1): «Header text color» → 라벨 «Head text» + 긴 말 title(1f861932a · labels short_en 과 한 말 · 깃발 밖) · 칸 cmp-c{i}HdText 그대로
   expect(r.allLabels.filter((t) => /[\uac00-\ud7a3]/.test(t)), 'R2 ★칼럼 색 줄 보이는 라벨 한글 0').toEqual([]);
   expect(errs, errs.join(' | ')).toEqual([]);
 });

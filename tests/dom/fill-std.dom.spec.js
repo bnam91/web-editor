@@ -18,8 +18,9 @@ async function scene(page, color) {
 }
 const st = (page, id) => page.evaluate((id) => { const b = document.getElementById(id), f = document.querySelector('#panel-right .prop-section[data-sec="fill"]');
   return { color: b.dataset.shapeColor ?? null, svg: b.querySelector('svg')?.style.color ?? null, strokeKey: b.dataset.shapeStrokeColor ?? null,
-    layers: f ? (f.querySelector('.ui-fill[data-part="fill"]')?.querySelectorAll(':scope > .ui-fill-layer[data-fill-index="0"]').length ?? 0) : -1, empty: !!f?.querySelector('.ui-fill[data-empty="1"]'),
-    add: !!document.getElementById('shape-fill-add'), hex: document.getElementById('shape-color-hex')?.value ?? null, alpha: document.getElementById('shape-color-alpha')?.value ?? null }; }, id);
+    layers: f ? (f.querySelector('.ui-fill[data-part="fill"]')?.querySelectorAll(':scope > .ui-fill-layer[data-fill-index="0"]:not([data-fill-empty])').length ?? 0) : -1, empty: !!f?.querySelector('.ui-fill[data-empty="1"]'),
+    emptyRow: f ? f.querySelectorAll('.ui-fill-layer[data-fill-empty]').length : -1,   /* ★켬 판 빈 칠 = ＋ 든 빈 줄(_fill-section.js:77-79 · 대성·지디 261228) — 칠 겹(layers) 셈 밖 */
+    add: !!document.getElementById('shape-fill-add'), addVis: !!document.getElementById('shape-fill-add')?.getClientRects().length, hex: document.getElementById('shape-color-hex')?.value ?? null, alpha: document.getElementById('shape-color-alpha')?.value ?? null }; }, id);
 
 test('D1 도형 Fill = 표준 부품 · 겹 줄 하나 · 옛 id · 눈 산다(F6-1b) · 머리 ＋ 없음', async ({ page }) => {
   const { errs, id } = await scene(page);
@@ -42,6 +43,10 @@ test('D2·D3 − = 칠 없음(transparent · 선 색 박음) · ⌘Z 한 칸 · 
   const s1 = await st(page, id);
   console.log('[D2 실측]', JSON.stringify({ s0, s1 }));
   expect([s1.color, s1.svg, s1.layers, s1.empty, s1.add], '★− = shapeColor transparent · svg 색 투명 · 패널 «칠 없음» + 머리 ＋').toEqual(['transparent', 'transparent', 0, true, true]);
+  /* ★덧(지디 261228 f23 판): − 뒤 ＋ 가 «눈에 보임» = 칠 다시 넣는 길(blk62 = Fill 접혀 ＋ 안 보임 = 결함) · 켬 판([data-std-doc])이면 빈 줄 1 · 끔 판(옛 꼴)은 빈 줄 0 */
+  const stdForm = await page.evaluate(() => !!document.querySelector('#panel-right [data-std-doc]'));   /* 켬 판 표지 = 표준 문서 틀(dstd · _fill-section.js:79 빈 줄은 dstd 일 때만) */
+  expect({ addVis: s1.addVis, emptyRow: s1.emptyRow }, '★− 뒤 ＋ 보임 · 빈 줄 = 켬 1 / 끔 0').toEqual({ addVis: true, emptyRow: stdForm ? 1 : 0 });
+  expect(s0.emptyRow, '[양성] 칠 있을 때 빈 줄 0').toBe(0);
   expect(s1.strokeKey, '★선 색이 면 색을 따르던 도형 = 지운 색을 선 색으로 박음(선이 같이 안 사라짐)').toBe(s0.strokeKey ?? '#ff0000');
   await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z'); await raf(page);
   const s2 = await page.evaluate((id) => document.getElementById(id)?.dataset.shapeColor ?? null, id);

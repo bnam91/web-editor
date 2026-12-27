@@ -233,7 +233,8 @@ function judgeOf(kind, target) {
 }
 
 /* 블럭마다 판정 · expect.soft(블럭 id · 기대 · 실제) · 돌림 = [{n, ok, msg}] */
-async function judgeBlocks(page, test, J, blocks, expectGreen = true) {
+/* e5 = { 블럭: '판 · 까닭' } — e5 장부(CT-SKEL-NARROW · blk60)가 «닫힘(까닭)·일부러 둠·깃발 대기» 로 판 낸 틈 = 그 블럭은 «틈 그대로»(r.ok false)를 잼(회귀 막이 · 셈 안 숨김 · 고쳐지면 빨 = 장부 다시) · 지디 261227 ③ */
+async function judgeBlocks(page, test, J, blocks, expectGreen = true, e5 = {}) {
   const errs = await boot(page);
   const res = [];
   for (const n of blocks) {
@@ -253,6 +254,7 @@ async function judgeBlocks(page, test, J, blocks, expectGreen = true) {
     if (r.err) expect.soft(r.err, `블럭 ${n} 장면 실패(빨강 아님)`).toBeUndefined();
     else if (r.moot) test.info().annotations.push({ type: '잴 것 없음', description: `${n}: ${r.moot}` });
     if (r.pending) test.info().annotations.push({ type: 'pending-design', description: `${n}: ${r.msg}` });   // 시안 모듈이 가른 판정 = 닫힘으로 안 셈
+    else if (e5[n]) { test.info().annotations.push({ type: 'e5-판', description: `${n}: ${e5[n]}` }); expect.soft(r.ok, `블럭 ${n}(${r.target}) · e5 판 «${e5[n]}» = 틈 그대로여야 · 실제 = ${r.msg || '문서대로(틈 닫힘 → 장부 다시)'}`).toBe(false); }
     else expect.soft(r.ok, `블럭 ${n}(${r.target}) · 기대 = ${J.kind === 'nopair' ? '문서 짝 없는 옛 몸 절 0' : `${J.doc}${J.rid ? '/' + J.rid : ''}${J.k ? ':' + J.k : ''} 문서대로`} · 실제 = ${r.msg}`).toBe(expectGreen);
   }
   console.log(`[u403-s3] ${test.info().title} :: ${res.map((r) => `${r.n}=${r.err ? 'ERR ' + r.err : r.moot ? 'MOOT ' + r.moot : (r.ok ? '초' : '빨') + ' ' + r.msg}`).join(' || ')}`);
@@ -321,7 +323,7 @@ function defineSpots(test, SPOTS, NEG = {}) {
     test(`${pendingOf(s.target) ? PENDING_TAG + ' ' : ''}${s.spot} ${s.kind} ${s.target}${s.root === '다' ? ' [M0 전 빨강=예상]' : ''}`, async ({ page }) => {
       if (s.root === '다') test.fail();
       test.setTimeout(60000 + blocks.length * 30000);
-      await judgeBlocks(page, test, J, blocks);
+      await judgeBlocks(page, test, J, blocks, true, s.e5 || {});
     });
   }
   for (const [target, blocks] of Object.entries(NEG)) {

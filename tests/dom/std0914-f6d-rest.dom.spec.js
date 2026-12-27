@@ -39,7 +39,8 @@ const notInFill = (page, ids, what) => page.evaluate((ids) => ids.filter((i) => 
 test('T06 태그 배경색 = Component Type · Design Fill 엔 없음 · 바꾸면 배경 바뀜', async ({ page }) => {
   const errs = await scene(page, "addTextBlock('label')");
   await notInFill(page, ['label-bg-color', 'label-bg-hex', 'label-bg-none'], '06');
-  expect(await secOf(page, 'label-bg-hex'), '★06 배경색 = kind(Type) 절').toBe('kind');
+  /* ★기대 갈음(지디 261227 탑-b 8 갈래 ⑥ (가)): dc0b4e06e — 06 Tag 줄 열쇠 kind → special:Tag(Component 탭 Tag 절 · 다섯 칸) · 칸은 Component 탭 그대로 */
+  expect(await page.evaluate(() => { const s = document.getElementById('label-bg-hex')?.closest('.prop-section[data-sec]'); return s ? `${s.dataset.sec}|${s.dataset.secState}|${s.dataset.secTab === 'design' ? 'design' : 'component'}` : null; }), '★06 배경색 = Component 탭 Tag 절(special:Tag)').toBe('special|special:Tag|component');
   expect(await page.evaluate(() => document.querySelectorAll('#label-bg-hex').length), 'id 하나').toBe(1);
   await moved(page, '#label-bg-hex', '06 배경색 hex', (p) => setVal(p, '#label-bg-hex', 'ff0000'));
   await moved(page, '#label-bg-none', '06 배경색 없음', async (p) => { await p.locator('#label-bg-none').click(); });

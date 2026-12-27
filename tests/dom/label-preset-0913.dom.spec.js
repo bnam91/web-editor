@@ -198,7 +198,7 @@ test('P7 (dev 꼴 → 틀) 새 줄은 Kind(옛 Style) 절 안 · 절 구성 무�
   expect(await sections(), '★새 절이 안 생긴다').toEqual(before);
   const home = await page.evaluate(() => ['lg-style-select', 'lg-apply-all-btn', 'lg-preset-save-btn', 'lg-preset-user-row', 'lg-preset-name-row']
     .map((id) => document.getElementById(id)?.closest('.prop-section[data-sec]')?.dataset.sec ?? null));
-  expect(home, '★프리셋 줄은 전부 Kind(옛 Style) 절 안').toEqual(['kind', 'kind', 'kind', 'kind', 'kind']);
+  expect(home, '★Style 고르개 = Kind 절 · 프리셋 줄 넷 = Component 탭 special(Tag Group)').toEqual(['kind', 'special', 'special', 'special', 'special']);   // ★기대 갈음(지디 261227 16 갈래 (가) · b14d25e1): 09 Tag Group 제 절(ede2a70ee · bridge/text.js special:Tag Group)
   expect(errs).toEqual([]);
 });
 

@@ -20,11 +20,17 @@ const BLOCKS = [
   { n: '65 화살표', add: { shape: 'arrow' }, c: 0, d2: [hex('stk-arrow-color-hex', 'arrowColor'), { id: 'stk-arrow-thick-num', val: '6', read: 'b.dataset.thickness', want: '6' }, op('stk-opacity')] },
   { n: '73 마킹', add: { shape: 'circle', count: '1' }, c: 3, d2: [rot('stk-rot-num'), { id: 'stk-typo-size-number', val: '40', read: 'b.dataset.fontSize', want: '40' }, hex('stk-bg-hex', 'bgColor'), op('stk-opacity')] },
   { n: '60 글', add: { shape: 'text' }, c: 0, d2: [rot('stk-t-rot-num'), { id: 'stk-typo-size-number', val: '40', read: 'b.dataset.fontSize', want: '40' }, { ...hex('stk-t-bg-hex', 'bgColor'), pre: 'stk-t-fill-add' }, { id: 'stk-t-stk-w-num', val: '2', read: 'b.dataset.strokeWidth', want: '2' }, { id: 'stk-t-radius-num', val: '20', read: 'b.dataset.cornerRadius', want: '20' }, op('stk-t-opacity')] },
-  { n: '주석', annot: true, c: 0, d2: [{ id: 'annot-typo-size-number', val: '20', read: 'window.annotPropsFromDataset(b).labelFontSize', want: 20 }, { id: 'annot-stroke-w-num', val: '2', read: 'window.annotPropsFromDataset(b).strokeWidth', want: 2 }, op('annot-label-opacity')] },
+  { n: '주석', annot: true, c: 0, d2: [{ id: 'annot-typo-size-number', val: '20', read: 'window.annotPropsFromDataset(b).labelFontSize', want: 20 }, { id: 'annot-stroke-w-num', val: '2', read: 'window.annotPropsFromDataset(b).strokeWidth', want: 2 }, op('annot-label-opacity')], away: ['annot-label-img-upload', '[data-sec-state="content"] .prop-row:has(> img)', 'annot-label-img-remove', 'annot-img-size-num', 'annot-anchor-rot-num', 'annot-anchor-rot-reset'] },
+  /* 주석 상태 칸(탑-b 가름 · 지디 ⓑ 261228): 앱이 상태 따라 아예 안 그림(prop-annotation.js:394·400·446 image · :490 회전 끝 · 이미지면 Endpoints 통째 안 그림) → 장면 둘 더로 실제로 잼 · away = 이 장면엔 안 그려져 다른 장면이 재는 칸(아래 AWAY 검사가 «어디선가 잰다»를 지킴) */
+  { n: '주석 이미지', annot: { labelMode: 'image', labelImageSrc: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==' }, c: 0, d2: [], away: ['annot-anchor-rot-num', 'annot-anchor-rot-reset', 'annot-typo-size-number', 'annot-label-w', 'annot-label-w-mode'] },   /* 그림 판 = 글 크기·글 너비 칸 안 그림(:447-451 · 기본 주석 장면이 잼) */
+  { n: '주석 회전끝', annot: { anchorShape: 'triangle' }, c: 0, d2: [], away: ['annot-label-img-upload', '[data-sec-state="content"] .prop-row:has(> img)', 'annot-label-img-remove', 'annot-img-size-num'] },
   { n: '61 아이콘', add: { shape: 'icon', iconName: 'mdi:star', svg: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M2 2h20v20H2z"/></svg>', size: 48 }, c: 1, d2: [rot('stk-icon-rot-num'), hex('stk-icon-color-hex', 'iconColor'), op('stk-opacity')] },
   { n: '62 코인', add: { shape: 'coin' }, c: 0, d2: [rot('stk-rot-num'), op('stk-opacity')] },
   { n: '66 글로우', add: { shape: 'glow' }, c: 0, d2: [rot('stk-rot-num'), { id: 'stk-glow-int-num', val: '50', read: 'b.dataset.intensity', want: '50' }, op('stk-opacity')] },
 ];
+
+/* away 칸은 꼭 다른 장면 하나에선 away 가 아님(= 그 장면 D4 가 잼) — 못 잰 칸을 통으로 셈 막음 */
+for (const B of BLOCKS) for (const v of B.away || []) if (!BLOCKS.some((o) => o.annot && o !== B && !(o.away || []).includes(v))) throw new Error(`away ${v}(${B.n}) 를 재는 장면 없음`);
 
 const snap = (page, id) => page.evaluate(({ id, PANEL }) => {
   const b = document.getElementById(id); window.openPanelForBlock(b);
@@ -42,7 +48,7 @@ test.describe('dstd sticker 다리', () => {
         await window.addSection(); const s = [...document.querySelectorAll('#canvas .section-block')].pop(); window.selectSection(s);
         const sel = B.annot ? '.annotation-block' : '.sticker-block';
         const ids0 = [...document.querySelectorAll('#canvas ' + sel)].map((e) => e.id);
-        if (B.annot) { const a = window.makeAnnotationBlock({ points: [[20, 20], [160, 90]], text: 'M' }); a.id = a.id || 'dstdAnnot'; s.appendChild(a); window.bindAnnotationSelect?.(a); }
+        if (B.annot) { const a = window.makeAnnotationBlock({ points: [[20, 20], [160, 90]], text: 'M', ...(B.annot === true ? {} : B.annot) }); a.id = a.id || 'dstdAnnot'; s.appendChild(a); window.bindAnnotationSelect?.(a); }
         else window.addStickerBlock(B.add);
         return [...document.querySelectorAll('#canvas ' + sel)].map((e) => e.id).find((x) => !ids0.includes(x)) || null;
       }, B);
@@ -104,19 +110,36 @@ test.describe('dstd sticker 다리', () => {
 
         /* D4 — 다리에 놓은 a 칸 id(bridge/sticker.js 이 블럭 byBlock + 공통 sec 값) = 모두 .prop-std 안 · rest 안 0 · c 칸은 rest 에 있어도 됨 */
         const BR = (await import('data:text/javascript,' + encodeURIComponent(require('fs').readFileSync(require('path').join(__dirname, '../../js/dstd/bridge/sticker.js'), 'utf8')))).default;
-        const d4 = await page.evaluate(({ id, PANEL, BR }) => {
+        const CE = process.env.DSTD_STK_CTL || '', ci = CE.indexOf('='), cn = CE.slice(0, ci), cs = CE.slice(ci + 1), CTL = ci > 0 && cn === B.n ? cs : '';   /* 첫 '=' 에서만 자름(선택자 안 [id="…"] 의 '=' 지킴) */
+        if (process.env.DSTD_STK_CTL && !CTL) test.skip(true, '양성대조 판 = 그 블럭만');
+        const d4 = await page.evaluate(({ id, PANEL, BR, CTL, AWAY }) => {
           const b = document.getElementById(id); window.openPanelForBlock(b);
           const p = document.querySelector(PANEL);
+          if (CTL) { const hit = p.querySelectorAll(CTL); if (hit.length !== 1) throw new Error(`양성대조 선택자 ${CTL} = ${hit.length} 개(하나여야)`); hit[0].remove(); }   /* 양성대조(DSTD_STK_CTL=«블럭이름=선택자») = 산 칸을 지운 뒤 D4 가 빨이어야 함 */
           const ent = BR.byBlock.find((e) => b.matches(e.sel)) || {}, P = ent.p ?? BR.p;
-          const vals = [BR.sec, ent.sec].flatMap((S) => Object.entries(S || {}).filter(([k]) => k !== 'template' && k !== 'export').flatMap(([, m]) => Object.values(m)));
+          /* 다리에 «놓은» 칸만(탑-b 261228 ⓑⓒ): exc[절].skip 칸(* · 키 · 키 머리 rid) = 앱이 안 놓음 → 셈 밖 · 값 배열(여러 노드 한 칸 · 60 dimensions [boxw-num, boxw-mode] 등) = 낱낱이 */
+          const vals = [];
+          for (const S of [BR.sec, ent.sec]) for (const [sec, m] of Object.entries(S || {})) {
+            if (sec === 'template' || sec === 'export') continue;
+            const sk = ent.exc?.[sec]?.skip || [];
+            const sw = ent.exc?.[sec]?.stateWhy || {};   /* stateWhy = 그 꼴일 때만 서는 칸(예 59 원형의 special:Burst = 도형 burst 일 때만) → 이 장면엔 안 섬 = 셈 밖 */
+            for (const [k, v] of Object.entries(m)) if (!(sk.includes('*') || sk.includes(k) || sk.includes(k.split(':')[0]) || [].concat(v).some((x) => x in sw))) vals.push(...[].concat(v));
+          }
           const out = { miss: [], inRest: [], outStd: [] };
           for (const v of new Set(vals)) {
             /* 앱 apply.js find() 와 같은 규칙 — 다리 값의 {p} 전부 갈음(replaceAll · 한 값에 {p} 둘 = text 흐름 정렬 줄째 다리) */
-            const q = v.replaceAll('{p}', P), n = /^[.\[]/.test(q) ? p.querySelector(q) : p.querySelector('#' + CSS.escape(q));
+            const q = v.replaceAll('{p}', P);
+            if (AWAY.includes(q)) continue;   /* away = {p} 갈음 뒤 이름으로 맞춤 */
+            let dep = 0, cut = -1; for (let i = 0; i < q.length; i++) { const ch = q[i]; if (ch === '(' || ch === '[') dep++; else if (ch === ')' || ch === ']') dep--; else if (ch === ' ' && dep === 0) cut = i; }   /* 꼬리 = 맨 바깥 띄어쓰기 뒤(:has( … ) 안 띄어쓰기는 안 자름 · 주석 «.prop-std img)» 꼴 막음) */
+            const tail = cut >= 0 ? q.slice(cut + 1) : null;
+            /* 칸마다 단추 다리(BTNS · e5197cb44 · 지디 261227 ⓒ) = '[id=무리] [data-x=값]' — 앱이 단추를 무리에서 꺼내 제 칸(.prop-std)으로 옮겨 «무리 후손» 으로는 0 → 꼬리(단추 하나)를 .prop-std 안에서 하나뿐일 때만 셈(둘 이상 = 못 가름 = miss) */
+            const tq = tail ? [...p.querySelectorAll('.prop-std ' + tail)] : [], tp = tail ? [...p.querySelectorAll(tail)] : [];   /* .prop-std 안 하나뿐 → 없으면 패널 전체 하나뿐(탑-b ⓐ 63·65·73 · 옮긴 단추가 무리 밖) · 둘 이상 = 못 가름 = miss */
+            const n = /^[.\[]/.test(q) ? (p.querySelector(q) || (tq.length === 1 ? tq[0] : tp.length === 1 ? tp[0] : null)) : p.querySelector('#' + CSS.escape(q));
+            if (!n && tail) console.log(`[d4 ${q}] std ${tq.length} · 패널 ${tp.length}`);
             if (!n) out.miss.push(q); else if (n.closest('.prop-std-rest')) out.inRest.push(q); else if (!n.closest('.prop-std')) out.outStd.push(q);
           }
           return out;
-        }, { id, PANEL, BR });
+        }, { id, PANEL, BR, CTL, AWAY: B.away || [] });
         expect(d4, 'D4 a 칸 = .prop-std 안 · rest 0').toEqual({ miss: [], inRest: [], outStd: [] });
       } finally {
         await page.evaluate(() => { window.dstdApply.FAMILY.sticker = false; });

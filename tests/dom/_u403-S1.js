@@ -180,7 +180,7 @@ async function runSpot(test, page, sp) {
     else throw new Error('모르는 kind ' + sp.kind);
     R.push({ n, id, r });
   }
-  if (!sp.neg && !sp.green && !process.env.U403_NOFAIL) test.fail(true, '[M0 전 빨강=예상] root 다 · 문서 판 합친 뒤 판정');
+  if (!sp.neg && !sp.green && !sp.closed && !process.env.U403_NOFAIL) test.fail(true, '[M0 전 빨강=예상] root 다 · 문서 판 합친 뒤 판정');
   for (const { n, id, r } of R) {
     const m = `${sp.u} 블럭 ${n}(${id}) ${sp.target}`;
     if (r.secs !== undefined) {

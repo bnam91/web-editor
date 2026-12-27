@@ -7,7 +7,7 @@ const { defineSpot, defineNegative } = require('./_u403-s2.js');
 const SPOTS = [
 {
 "spot": "U037",
-"kind": "머리 끝 빠짐/더함",
+"closed": "blk61 142d47bd8 전수 통 = 앱 고침(지디 261228)", "kind": "머리 끝 빠짐/더함",
 "target": "section-appearance@main#head",
 "root": "다",
 "detail": "카탈로그 [end-slot-fold] · 앱 [app:asset-app-eye · end-slot-fold]",
@@ -19,7 +19,7 @@ const SPOTS = [
 },
 {
 "spot": "U045",
-"kind": "머리 끝 빠짐/더함",
+"closed": "blk61 142d47bd8 전수 통 = 앱 고침(지디 261228)", "kind": "머리 끝 빠짐/더함",
 "target": "section-appearance@main#head",
 "root": "다",
 "detail": "카탈로그 [end-slot-fold] · 앱 [app:shape-app-eye · end-slot-fold]",
@@ -31,7 +31,7 @@ const SPOTS = [
 },
 {
 "spot": "U060",
-"kind": "머리 끝 빠짐/더함",
+"closed": "blk61 142d47bd8 전수 통 = 앱 고침(지디 261228)", "kind": "머리 끝 빠짐/더함",
 "target": "section-appearance@main#head",
 "root": "다",
 "detail": "카탈로그 [end-slot-fold] · 앱 [app:ss-app-eye · end-slot-fold]",
@@ -42,7 +42,7 @@ const SPOTS = [
 },
 {
 "spot": "U107",
-"kind": "머리 끝 빠짐/더함",
+"closed": "blk61 142d47bd8 전수 통 = 앱 고침(지디 261228)", "kind": "머리 끝 빠짐/더함",
 "target": "section-appearance@main#head",
 "root": "다",
 "detail": "카탈로그 [end-slot-fold] · 앱 [app:mkp-app-eye · end-slot-fold]",
@@ -53,7 +53,7 @@ const SPOTS = [
 },
 {
 "spot": "U108",
-"kind": "머리 끝 빠짐/더함",
+"closed": "blk61 142d47bd8 전수 통 = 앱 고침(지디 261228)", "kind": "머리 끝 빠짐/더함",
 "target": "section-effects@main#head",
 "root": "다",
 "detail": "카탈로그 [end-slot-fold] · 앱 [app:mkp-fx-add-btn · end-slot-fold]",
@@ -64,7 +64,7 @@ const SPOTS = [
 },
 {
 "spot": "U119",
-"kind": "머리 끝 빠짐/더함",
+"closed": "blk61 142d47bd8 전수 통 = 앱 고침(지디 261228)", "kind": "머리 끝 빠짐/더함",
 "target": "section-appearance@main#head",
 "root": "다",
 "detail": "카탈로그 [end-slot-fold] · 앱 [app:vb-app-eye · end-slot-fold]",

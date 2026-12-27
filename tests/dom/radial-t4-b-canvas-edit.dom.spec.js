@@ -331,7 +331,7 @@ test.describe('S6 t4 ⒝ radial 캔버스 편집 · 가운데 지우기 · 체�
       expect([m.list, m.add], '#rdl-data-list 0 · #rdl-add-item 0').toEqual([0, 0]);
       expect(m.ra, '#rdl-reset-all 정확히 1').toBe(1);
       // ⇐ 되돌리기(U5): prop-radial.js 의 reset-all 줄을 다른 sec(...) 로 옮기면 빨강
-      expect(m.raSec, '#rdl-reset-all 이 모양(kind · Type) 절 안').toBe('kind');
+      expect(m.raSec, '#rdl-reset-all 이 Component 탭 Radial 절(special) 안').toBe('special');   // ★기대 갈음(지디 261227 16 갈래 (가) · b14d25e1): 46 special:Radial 절 다리(f6c7eff12 · bridge/shape.js RDL_RADIAL)
       expect(m.hint, 'Data 힌트 0').toBe(0);
     });
     expect(errs, 'pageerror').toEqual([]);

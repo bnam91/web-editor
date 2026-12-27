@@ -90,7 +90,8 @@ test('R1 ★Body → Tag → Body — 태그 칸이 제 절(Appearance·Fill·Si
   await rpTabIf(page, 'component');   // ★기대 바뀜(366 C 차례 5 · ad894f04b) — Type 띠(kind) = Component 탭
   await pickTextKind(page, 'tb-label', { via: 'plain', back: null });
   await expect(page.locator('#label-radius-number')).toBeAttached();
-  expect(await where()).toEqual({ 'label-radius-number': 'appearance', 'label-bg-color': 'kind',   /* ★기대 바뀜(⑥-d ① 7dc0e6379 · 13590) — 태그 배경색 줄 = Component Type 끝(data-own=kind) */  'label-pill-height-number': 'kind', 'label-shape-select': 'kind' });   // ★기대 바뀜(366 L · 현빈 12601 · f96e6b4d2) — 태그 높이 = 태그에만 있는 칸 → Kind   // ★기대 바뀜(327 · 지디·탑 261201): Tag Style = Kind 절 «Style» 드롭다운 ·   // ★기대 바뀜(rpqa asks A8 · 지디 261128 «Tag Style = Appearance» — Tag 꼴 고르기 칩이 Typography 에서 Appearance 로)
+  /* ★기대 갈음(지디 261227 16 갈래 (가) · b14d25e1): 태그 배경색·높이·Style 셋 = Component 탭 06 Tag 제 절 special:Tag(6e5ac5ad6) · 모서리 = appearance 그대로 */
+  expect(await where()).toEqual({ 'label-radius-number': 'appearance', 'label-bg-color': 'special',   /* ★기대 바뀜(⑥-d ① 7dc0e6379 · 13590) — 태그 배경색 줄 = Component Type 끝(data-own=kind) */  'label-pill-height-number': 'special', 'label-shape-select': 'special' });   // ★기대 바뀜(366 L · 현빈 12601 · f96e6b4d2) — 태그 높이 = 태그에만 있는 칸 → Kind   // ★기대 바뀜(327 · 지디·탑 261201): Tag Style = Kind 절 «Style» 드롭다운 ·   // ★기대 바뀜(rpqa asks A8 · 지디 261128 «Tag Style = Appearance» — Tag 꼴 고르기 칩이 Typography 에서 Appearance 로)
   /* #364 ⓑ — 칩 active | select 값(f7 머지 뒤 칩 갈래 지움) */
   expect(await page.evaluate(() => { const s = document.querySelector('#type-section #txt-kind'); return s ? s.value : (document.querySelector('#type-section [data-cls="tb-label"]')?.classList.contains('active') ? 'tb-label' : null); }), '다시 그린 패널도 Tag 가 골라짐').toBe('tb-label');
   /* a11y — 다시 그린 뒤 포커스가 누른 타입 단추에 있다. 양성대조: wireTypeSection 의 `…[data-cls=…]?.focus()` 를 지우면 빨강(포커스가 body) */

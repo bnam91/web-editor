@@ -158,6 +158,7 @@ async function judgeBlock(page, spot, n) {
   const { doc, rid } = parseTarget(spot.target);
   const kind = KIND[spot.kind];
   const placed = await placeBlock(page, n);
+  if (kind === 'secAdd' && !DT) throw new Error(`절 더함 잣대 design-tab 못 읽음(${DT_PATH}) — U403_DESIGN_TAB 주고 돌려야(판 탓 · «절 없음» 기대로 새지 않게)`);
   const mainSecs = DT && DT[n] ? DT[n].secs.filter((s) => s.main).map((s) => s.k) : null;
   const uf = kind === 'row' || kind === 'sec' ? await unfoldDoc(page, doc) : [];   // 절·줄 보임 = 접힌 절은 앱 접기 단추로 펴고 잼(지디·대성 «접힘 = 있음» · 편 뒤 줄 없으면 빨강 그대로)
   const r = await page.evaluate(judgeInPage, { doc, kind, rid, mainSecs, n, ign: spot.ign ?? IGN });
@@ -167,14 +168,15 @@ async function judgeBlock(page, spot, n) {
 
 /* 자리 하나 = test 하나 · 블럭마다 expect.soft(블럭 id·기대·실제) · root 다 = test.fail */
 function defineSpot(spot) {
-  const title = `${spot.spot} ${spot.kind} ${spot.target}${spot.root === '다' ? ' [M0 전 빨강=예상]' : ''}`;
+  const title = `${spot.spot} ${spot.kind} ${spot.target}${spot.closed ? ` [앱 고침으로 닫힘 · ${spot.closed}]` : spot.root === '다' ? ' [M0 전 빨강=예상]' : ''}`;
   test(title, async ({ page }) => {
-    if (spot.root === '다') test.fail();
+    if (spot.root === '다' && !spot.closed) test.fail();   /* closed = 앱이 고쳐 통 → 표지 걷은 보통 test(회귀 막이) */
     test.setTimeout(60000 + spot.blocks.length * 30000);
     const errs = await bootU4(page);
     for (const n of spot.blocks) {
       let r;
       try { r = await judgeBlock(page, spot, n); } catch (e) { throw new Error(`블럭 ${n} 장면 실패(빨강으로 안 침): ${String(e.message).split('\n')[0]}`); }
+      if (spot.e5?.[n]) { test.info().annotations.push({ type: 'e5-판', description: `${n}: ${spot.e5[n]}` }); expect.soft(r.ok, `블럭 ${n}(${r.placed.fam} · ${r.placed.label}) · e5 판 «${spot.e5[n]}» = 틈 그대로여야 · 실제 ${JSON.stringify(r.act)}`).toBe(false); continue; }
       expect.soft(r.ok, `블럭 ${n}(${r.placed.fam} · ${r.placed.label}) · 기대 ${JSON.stringify(r.exp)} · 실제 ${JSON.stringify(r.act)}${r.why ? ' · ' + r.why : ''}`).toBe(true);
     }
     expect(errs, 'pageerror 0').toEqual([]);

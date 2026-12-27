@@ -69,7 +69,7 @@ test('327 M3 라벨 태그 — Tag Style = Kind 절 드롭다운 · 고르면 �
   const errs = await scene(page, "addTextBlock('label')", 'text-block');
   const sel = page.locator('#label-shape-select');
   await expect(sel, '★드롭다운').toHaveCount(1);
-  expect(await secOf(page, '#label-shape-select'), '★Kind 절').toBe('kind');
+  expect(await page.evaluate(() => { const s = document.querySelector('#label-shape-select')?.closest('.prop-section[data-sec]'); return s ? `${s.dataset.sec}|${s.dataset.secState}|${s.dataset.secTab === 'design' ? 'design' : 'component'}` : null; }), '★Component 탭 Tag 절(special:Tag)').toBe('special|special:Tag|component');   // ★기대 갈음(지디 261227 16 갈래 (가) · b14d25e1): 06 Tag 제 절(6e5ac5ad6 · bridge/text.js 'special:Tag')
   expect(await page.evaluate(() => [...document.getElementById('label-shape-select').options].map((o) => o.value).filter(Boolean)), '★여섯 꼴 그대로').toEqual(['pill', 'box', 'outline', 'circle', 'oval', 'text']);
   expect(await page.locator('#panel-right .prop-section[data-sec="appearance"] [id^="label-shape-"]').count(), '★Appearance 에 단추 안 남음').toBe(0);
   const look = () => page.evaluate(() => { const t = document.querySelector('#m327B .tb-label'); return { r: t.style.borderRadius, p: t.style.padding, bg: t.style.backgroundColor, bd: t.style.border, shape: t.dataset.shape ?? null }; });
