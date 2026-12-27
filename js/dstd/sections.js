@@ -2269,7 +2269,7 @@ export default {
  },
  "section-component-30@main": {
   "id": "section-component-30@main",
-  "saved": "2026-12-27T00:07:26.550Z",
+  "saved": "2026-12-27T00:21:13.117Z",
   "rows": [
    {
     "kind": "sec",
@@ -2282,8 +2282,8 @@ export default {
     "fill": {},
     "state": "kind",
     "rid": "sec-type",
-    "note": "8910 CTGTB4 sec «kind» · 블럭 30 · js/props/prop-table.js · cond(지디 Q1): 표 칸 고르면 칸 절만(prop-table.js:322-324 · prop-table-cell.js:79-83)",
-    "cond": "표 칸 고르면 칸 절만(prop-table.js:322-324 · prop-table-cell.js:79-83)"
+    "note": "8910 CTGTB4 sec «kind» · 블럭 30 · js/props/prop-table.js · scene:block(표 칸 고르면 칸 절만 — prop-table.js:322-324 · prop-table-cell.js:79-83)",
+    "scene": "scene:block"
    },
    {
     "mol": "mol-select",
@@ -2303,8 +2303,8 @@ export default {
     "fill": {},
     "state": "special:Header",
     "rid": "sec-header",
-    "note": "8910 CTGTB4 sec «special:Header» · 블럭 30 · js/props/prop-table.js · cond(지디 Q1): 표 칸 고르면 칸 절만(prop-table.js:322-324 · prop-table-cell.js:79-83)",
-    "cond": "표 칸 고르면 칸 절만(prop-table.js:322-324 · prop-table-cell.js:79-83)"
+    "note": "8910 CTGTB4 sec «special:Header» · 블럭 30 · js/props/prop-table.js · scene:block(표 칸 고르면 칸 절만 — prop-table.js:322-324 · prop-table-cell.js:79-83)",
+    "scene": "scene:block"
    },
    {
     "mol": "mol-num",
@@ -2354,8 +2354,8 @@ export default {
     "fill": {},
     "state": "content",
     "rid": "sec-content",
-    "note": "8910 CTGTB4 sec «content» · 블럭 30 · js/props/prop-table.js · cond(지디 Q1): 표 칸 고르면 칸 절만(prop-table.js:322-324 · prop-table-cell.js:79-83)",
-    "cond": "표 칸 고르면 칸 절만(prop-table.js:322-324 · prop-table-cell.js:79-83)"
+    "note": "8910 CTGTB4 sec «content» · 블럭 30 · js/props/prop-table.js · scene:block(표 칸 고르면 칸 절만 — prop-table.js:322-324 · prop-table-cell.js:79-83)",
+    "scene": "scene:block"
    },
    {
     "mol": "mol-gpick",
@@ -2433,8 +2433,8 @@ export default {
     "fill": {},
     "state": "special:Rows",
     "rid": "sec-rows",
-    "note": "8910 CTGTB4 sec «special:Rows» · 블럭 30 · js/props/prop-table.js · cond(지디 Q1): 표 칸 고르면 칸 절만(prop-table.js:322-324 · prop-table-cell.js:79-83)",
-    "cond": "표 칸 고르면 칸 절만(prop-table.js:322-324 · prop-table-cell.js:79-83)"
+    "note": "8910 CTGTB4 sec «special:Rows» · 블럭 30 · js/props/prop-table.js · scene:block(표 칸 고르면 칸 절만 — prop-table.js:322-324 · prop-table-cell.js:79-83)",
+    "scene": "scene:block"
    },
    {
     "mol": "mol-num",
@@ -2477,8 +2477,9 @@ export default {
     "fill": {},
     "state": "special:Column Colors",
     "rid": "sec-column-colors",
-    "note": "8910 CTGTB4 sec «special:Column Colors» · 블럭 30 · js/props/prop-table.js · cond(지디 Q1): 꼴 'colored' 만(prop-table.js:533)",
-    "cond": "꼴 'colored' 만(prop-table.js:533)"
+    "note": "8910 CTGTB4 sec «special:Column Colors» · 블럭 30 · js/props/prop-table.js · cond(지디 Q1): 꼴 'colored' 만(prop-table.js:533) · scene:block(표 칸 고르면 칸 절만 — prop-table.js:322-324 · prop-table-cell.js:79-83)",
+    "cond": "꼴 'colored' 만(prop-table.js:533)",
+    "scene": "scene:block"
    },
    {
     "mol": "mol-color",
@@ -2501,8 +2502,8 @@ export default {
     "fill": {},
     "state": "special:Cell",
     "rid": "sec-cell",
-    "note": "8910 CTGTB4 sec «special:Cell» · 블럭 30 · js/props/prop-table.js · cond(지디 Q1): 표 칸 고를 때만(prop-table-cell.js:79)",
-    "cond": "표 칸 고를 때만(prop-table-cell.js:79)"
+    "note": "8910 CTGTB4 sec «special:Cell» · 블럭 30 · js/props/prop-table.js · scene:cell(표 칸 고르면 칸 절만 — prop-table.js:322-324 · prop-table-cell.js:79-83)",
+    "scene": "scene:cell"
    },
    {
     "mol": "mol-img",
@@ -2540,8 +2541,9 @@ export default {
     "fill": {},
     "state": "special:Layout",
     "rid": "sec-d-special-layout",
-    "note": "덧 머리 · 앱 켬 Component 절 special:Layout(moveComp 자리 그대로) · 블럭 30 · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤) · cond(지디 Q1): 그림 줄(tr[data-row-img]) 있을 때만(prop-table.js:500 · apply.js:232)",
-    "cond": "그림 줄(tr[data-row-img]) 있을 때만(prop-table.js:500 · apply.js:232)"
+    "note": "덧 머리 · 앱 켬 Component 절 special:Layout(moveComp 자리 그대로) · 블럭 30 · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤) · cond(지디 Q1): 그림 줄(tr[data-row-img]) 있을 때만(prop-table.js:500 · apply.js:232) · scene:block(표 칸 고르면 칸 절만 — prop-table.js:322-324 · prop-table-cell.js:79-83)",
+    "cond": "그림 줄(tr[data-row-img]) 있을 때만(prop-table.js:500 · apply.js:232)",
+    "scene": "scene:block"
    },
    {
     "mol": "mol-num",
