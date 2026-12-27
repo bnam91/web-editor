@@ -73,7 +73,7 @@ for (let k = 0; k < 5; k++) {
           await page.evaluate((x) => { const b = document.querySelector(`#panel-right .prop-panel-tabs [data-rp-tab="${x}"]`); if (b && b.getAttribute('aria-selected') !== 'true') b.click(); }, t);
           await settle(page);
           out.push(...await page.evaluate((x) => [...document.querySelectorAll('#panel-right .prop-std button[title]')].filter((b) => b.querySelector('svg') && b.getClientRects().length)
-            .map((b) => { const r = b.getBoundingClientRect(); return `${x}:${b.id || '-'}|${b.className}|${b.getAttribute('style') || ''}|${Math.round(r.width)}x${Math.round(r.height)}`; }), t));
+            .map((b) => { const r = b.getBoundingClientRect(), c = (b.closest('.slot') || b.parentElement).getBoundingClientRect(); return `${x}:${b.id || '-'}|${b.className}|${b.getAttribute('style') || ''}|${Math.round(r.width)}x${Math.round(r.height)}|dx${Math.round(r.left - c.left)} dr${Math.round(c.right - r.right)}`; }), t));   /* dx·dr = 칸 안 자리(margin 규칙 바꿈이 다른 끝 단추를 미는지 · 대성 261227 margin-left 2) */
         }
         out = [...new Set(out)].sort();
       } catch (e) { out = [`err ${String(e.message).slice(0, 80)}`]; }
