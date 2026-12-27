@@ -5,8 +5,7 @@ export default {
   "82",
   "x:showRowProperties",
   "56",
-  "83",
-  "x:showTableCellProperties"
+  "83"
  ],
  "sec": {
   "position": {
@@ -26,7 +25,8 @@ export default {
   "fill": {
    "color:0-0": "{p}-bg",
    "cvar:0-0": "{p}-fill-color-chips",
-   "head:end-0": "{p}-bg-img-empty"
+   "head:end-1": "{p}-bg-img-empty",
+   "color:end": "{p}-fill-eye"
   },
   "gif": {
    "create-gif:0-0": "{p}-anim-section"
@@ -37,13 +37,6 @@ export default {
    "save:0-0": "{p}-tpl-save-btn",
    "head:end-0": "blk-tpl-toggle",
    "tags-comma:0-0": "blk-tpl-tags"
-  },
-  "typography": {
-   "font:0-0": "tblc-font-picker",
-   "weight-size:0-0": "tblc-font-weight",
-   "weight-size:0-1": "tblc-size-number",
-   "line-height:0-0": "tblc-lh-number",
-   "line-height:0-1": "tblc-ls-col"
   }
  }
 };

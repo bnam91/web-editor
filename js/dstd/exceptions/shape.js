@@ -3,6 +3,16 @@ export default {
  "position": {
   "notes": [
    {
+    "block": "25",
+    "rule": "head:end-0 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0 · 이 블럭에서 일하면 다리로"
+   },
+   {
+    "block": "33",
+    "rule": "head:end-0 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0 · 이 블럭에서 일하면 다리로"
+   },
+   {
     "block": "33",
     "rule": "흐름 정렬 l·c·r = 안 선(hr margin / justify)을 옮김(hrAlign)",
     "src": "js/props/prop-divider.js:31-45 · 119-121",
@@ -15,9 +25,24 @@ export default {
    },
    {
     "block": "26",
+    "rule": "head:end-0 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0 · 이 블럭에서 일하면 다리로"
+   },
+   {
+    "block": "26",
     "rule": "회전 키 dataset.shapeRotation · 반전 flipH/flipV",
     "src": "js/props/prop-shape.js:247",
     "keep": "키 지킴"
+   },
+   {
+    "block": "34",
+    "rule": "head:end-0 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0 · 이 블럭에서 일하면 다리로"
+   },
+   {
+    "block": "34",
+    "rule": "alignment:end 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0 · 이 블럭에서 일하면 다리로"
    },
    {
     "block": "34",
@@ -33,9 +58,24 @@ export default {
    },
    {
     "block": "44",
+    "rule": "head:end-0 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0 · 이 블럭에서 일하면 다리로"
+   },
+   {
+    "block": "44",
+    "rule": "head:end-2 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0 · 이 블럭에서 일하면 다리로"
+   },
+   {
+    "block": "44",
     "rule": "positionHeadToolsHTML 에 prefix 안 넘김(ialId 만)",
     "src": "js/props/prop-laurel.js:131",
     "keep": "영향 0(prefix 안 읽음)"
+   },
+   {
+    "block": "45",
+    "rule": "head:end-0 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0 · 이 블럭에서 일하면 다리로"
    },
    {
     "block": "45",
@@ -51,9 +91,19 @@ export default {
    },
    {
     "block": "22",
+    "rule": "head:end-0 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0 · 이 블럭에서 일하면 다리로"
+   },
+   {
+    "block": "22",
     "rule": "회전 키 = dataset.shapeRotation(다른 블럭 rotation 과 이름 다름)",
     "src": "js/props/prop-shape.js:247",
     "keep": "저장 키 무변"
+   },
+   {
+    "block": "46",
+    "rule": "head:end-0 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0 · 이 블럭에서 일하면 다리로"
    },
    {
     "block": "46",
@@ -68,19 +118,14 @@ export default {
     "keep": "키 그대로"
    },
    {
-    "block": "25,33,26,34,44,45,22,46,24",
+    "block": "24",
     "rule": "head:end-0 안 그림 — 이 블럭은 이 칸을 받지 않아요",
-    "keep": "흐림 0(지디 261227) · 이 블럭에서 일하면 다리로"
+    "keep": "흐림 0 · 이 블럭에서 일하면 다리로"
    },
    {
-    "block": "34,24",
+    "block": "24",
     "rule": "alignment:end 안 그림 — 이 블럭은 이 칸을 받지 않아요",
-    "keep": "흐림 0(지디 261227) · 이 블럭에서 일하면 다리로"
-   },
-   {
-    "block": "44",
-    "rule": "head:end-2 안 그림 — 이 블럭은 이 칸을 받지 않아요",
-    "keep": "흐림 0(지디 261227) · 이 블럭에서 일하면 다리로"
+    "keep": "흐림 0 · 이 블럭에서 일하면 다리로"
    }
   ],
   "rest": [
@@ -89,11 +134,15 @@ export default {
  },
  "layout": {
   "rest": [
+   "shape-ellipse-gap-num",
    "높이 프리셋 칩 8(20~280)",
+   "shape-star-gap-num",
    "lrl-all-height-num",
    "lrl-grid-picker",
-   "layout-gap-x",
    "lrl-all-gap-num",
+   "layout-gap-x",
+   "lrl-grid-col-gap-num",
+   "lrl-grid-row-gap-num",
    "rdl-dot",
    "rdl-icon",
    "rdl-cell",
@@ -106,8 +155,18 @@ export default {
   "notes": [
    {
     "block": "25",
+    "rule": "dimensions-w:end 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0 · 이 블럭에서 일하면 다리로"
+   },
+   {
+    "block": "25",
     "rule": "간격 줄 = 개수 2 이상일 때만(빈 몸 = 절 0)",
     "src": "js/props/prop-shape.js:252-254"
+   },
+   {
+    "block": "33",
+    "rule": "dimensions-w:end 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0 · 이 블럭에서 일하면 다리로"
    },
    {
     "block": "33",
@@ -120,6 +179,11 @@ export default {
     "rule": "선 색·스타일·굵기·%너비·정렬 = Special «Line»(Component) — Fill/Stroke 절 없음",
     "src": "js/props/prop-divider.js:63-97",
     "keep": "groups secs 에 fill·stroke 없음과 맞음"
+   },
+   {
+    "block": "26",
+    "rule": "dimensions-w:end 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0 · 이 블럭에서 일하면 다리로"
    },
    {
     "block": "26",
@@ -147,6 +211,21 @@ export default {
    },
    {
     "block": "44",
+    "rule": "dimensions-w:end 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0 · 이 블럭에서 일하면 다리로"
+   },
+   {
+    "block": "44",
+    "rule": "head:end-0 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0 · 이 블럭에서 일하면 다리로"
+   },
+   {
+    "block": "44",
+    "rule": "head:end-1 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0 · 이 블럭에서 일하면 다리로"
+   },
+   {
+    "block": "44",
     "rule": "panel 'padBeforeLayout' = padding(Exclude) 이 layout 앞(495 · 지디 261213)",
     "src": "js/props/_section-spec.js:35; js/props/prop-laurel.js:120",
     "keep": "차례 예외표"
@@ -165,9 +244,19 @@ export default {
    },
    {
     "block": "22",
+    "rule": "dimensions-w:end 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0 · 이 블럭에서 일하면 다리로"
+   },
+   {
+    "block": "22",
     "rule": "간격(Gap) 칸은 원·별 개수≥2 일 때만 — 사각형은 Layout 몸 빈 문자열",
     "src": "js/props/prop-shape.js:254",
     "keep": "빈 머리 0(rp-u4 H2)"
+   },
+   {
+    "block": "46",
+    "rule": "dimensions-w:end 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0 · 이 블럭에서 일하면 다리로"
    },
    {
     "block": "46",
@@ -195,24 +284,29 @@ export default {
    },
    {
     "block": "24",
+    "rule": "dimensions-w:end 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0 · 이 블럭에서 일하면 다리로"
+   },
+   {
+    "block": "24",
+    "rule": "head:end-0 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0 · 이 블럭에서 일하면 다리로"
+   },
+   {
+    "block": "24",
     "rule": "layout 절 몸 = 원·별 간격만 → 화살표는 빈 절",
     "src": "js/props/prop-shape.js:254-255",
     "keep": "표준 Layout 한 절로 합칠 때 빈 Gap 줄 안 그림"
-   },
-   {
-    "block": "44,24",
-    "rule": "head:end-0 안 그림 — 이 블럭은 이 칸을 받지 않아요",
-    "keep": "흐림 0(지디 261227) · 이 블럭에서 일하면 다리로"
-   },
-   {
-    "block": "44",
-    "rule": "head:end-1 안 그림 — 이 블럭은 이 칸을 받지 않아요",
-    "keep": "흐림 0(지디 261227) · 이 블럭에서 일하면 다리로"
    }
   ]
  },
  "fill": {
   "notes": [
+   {
+    "block": "25",
+    "rule": "head:end-1 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0 · 이 블럭에서 일하면 다리로"
+   },
    {
     "block": "25",
     "rule": "칠 없음 = shapeColor 'transparent' · 머리 ＋",
@@ -229,6 +323,11 @@ export default {
     "block": "25",
     "rule": "새 추가 줄 생기면 Fill 펼침(__u4FillSig)",
     "src": "js/props/prop-shape.js:315-318"
+   },
+   {
+    "block": "26",
+    "rule": "cvar:0-0 안 그림 — «도형 칠은 색 변수 묶기가 아직 없어요»",
+    "keep": "흐림 0 · 이 블럭에서 일하면 다리로"
    },
    {
     "block": "26",
@@ -272,6 +371,11 @@ export default {
    },
    {
     "block": "44",
+    "rule": "head:end-1 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0 · 이 블럭에서 일하면 다리로"
+   },
+   {
+    "block": "44",
     "rule": "블럭 칠 = 칸 0 잎 색 일괄(cells[0].leafColor) · 잎마다 색 = Content 칸 카드",
     "src": "js/props/prop-laurel.js:150",
     "keep": "저장 키 cells[] 무변"
@@ -302,6 +406,16 @@ export default {
    },
    {
     "block": "22",
+    "rule": "cvar:0-0 안 그림 — «도형 칠은 색 변수 묶기가 아직 없어요»",
+    "keep": "흐림 0 · 이 블럭에서 일하면 다리로"
+   },
+   {
+    "block": "22",
+    "rule": "head:end-1 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0 · 이 블럭에서 일하면 다리로"
+   },
+   {
+    "block": "22",
     "rule": "칠 없음 = shapeColor transparent → 머리 ＋만",
     "src": "js/props/prop-shape.js:298",
     "keep": "표준 접기 토글로 바꿀 때 «없음» 값 유지"
@@ -314,19 +428,14 @@ export default {
    },
    {
     "block": "46",
+    "rule": "head:end-1 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0 · 이 블럭에서 일하면 다리로"
+   },
+   {
+    "block": "46",
     "rule": "부위 색 넷 = Fill 안(미이전) — 다른 복합 블럭은 Component 로 옮김",
     "src": "js/props/prop-radial.js:252-258",
     "keep": "표준 바꿀 때 Component 로 뺄 칸(c)"
-   },
-   {
-    "block": "25,44,22,46",
-    "rule": "head:end-0 안 그림 — 이 블럭은 이 칸을 받지 않아요",
-    "keep": "흐림 0(지디 261227) · 이 블럭에서 일하면 다리로"
-   },
-   {
-    "block": "26,22",
-    "rule": "cvar:0-0 안 그림 — «도형 칠은 색 변수 묶기가 아직 없어요»",
-    "keep": "흐림 0(지디 261227) · 이 블럭에서 일하면 다리로"
    }
   ],
   "rest": [
@@ -341,7 +450,6 @@ export default {
   ]
  },
  "stroke": {
-  "notes_dstd8": "판정 8 (가) 반영 중 · 시험 전 — 면별 굵기 걷음 · 덩이 id = shape-stroke-sides({p}-stroke-sides · sidesSlotHTML · 사각형만) · 카탈로그 stroke 절 줄 = head·stroke-sides(모듈 통째)뿐이라 skip 하면 Stroke 통째 빠짐 · 바탕 필요: drop(exc.stroke.drop ['{p}-stroke-sides'] = 틀 밖·rest 에도 안 둠 · 2차 261223)",
   "notes": [
    {
     "block": "25",
@@ -560,11 +668,6 @@ export default {
  "template": {
   "notes": [
    {
-    "block": "*",
-    "rule": "판정 5 (가) 반영 중 · 시험 전 — 다리 = bridge sec.template(TPL) template-name → blk-tpl-name · folder → blk-tpl-folder · folder-new → blk-tpl-folder-new-wrap · tags-comma → blk-tpl-tags · save → blk-tpl-save",
-    "keep": "바탕 05fb17bbb(byBlock sec.template 있을 때만 표준 틀)"
-   },
-   {
     "block": "25",
     "rule": "머리 = 펼침 셰브론 단추(blk-tpl-toggle) + 폼 hidden(표준 = end-slot-fold 접기)",
     "src": "js/props/_panel-frame.js:244-248",
@@ -695,14 +798,14 @@ export default {
   "notes": [
    {
     "block": "34",
-    "rule": "앱 패널에 이 절 자체가 없음 — 페이지 전용 절(prop-page.js:397)",
-    "src": "js/props/prop-gap.js:21-28",
-    "keep": "표준 절로 바꿀 때 절 통째 흐림+까닭(dimAll 꼴) 또는 안 그림 판정"
+    "rule": "grid-guide:end 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0 · 이 블럭에서 일하면 다리로"
    },
    {
     "block": "34",
-    "rule": "grid-guide:end 안 그림 — 이 블럭은 이 칸을 받지 않아요",
-    "keep": "흐림 0(지디 261227) · 이 블럭에서 일하면 다리로"
+    "rule": "앱 패널에 이 절 자체가 없음 — 페이지 전용 절(prop-page.js:397)",
+    "src": "js/props/prop-gap.js:21-28",
+    "keep": "표준 절로 바꿀 때 절 통째 흐림+까닭(dimAll 꼴) 또는 안 그림 판정"
    }
   ]
  },

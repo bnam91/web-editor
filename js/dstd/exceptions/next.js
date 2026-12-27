@@ -4,9 +4,19 @@ export default {
   "notes": [
    {
     "block": "82",
+    "rule": "alignment:end 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0 · 이 블럭에서 일하면 다리로"
+   },
+   {
+    "block": "82",
     "rule": "Same as frame 39 (offset vs translate keys)",
     "src": "props/prop-frame.js:675",
     "keep": "same"
+   },
+   {
+    "block": "56",
+    "rule": "alignment:end 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0 · 이 블럭에서 일하면 다리로"
    },
    {
     "block": "56",
@@ -22,6 +32,21 @@ export default {
    },
    {
     "block": "83",
+    "rule": "rotation:0-1 안 그림 — rot.why «칸은 돌릴 수 없어요»",
+    "keep": "흐림 0 · 이 블럭에서 일하면 다리로"
+   },
+   {
+    "block": "83",
+    "rule": "rotation:0-2 안 그림 — rot.why «칸은 돌릴 수 없어요»",
+    "keep": "흐림 0 · 이 블럭에서 일하면 다리로"
+   },
+   {
+    "block": "83",
+    "rule": "alignment:end 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0 · 이 블럭에서 일하면 다리로"
+   },
+   {
+    "block": "83",
     "rule": "프레임 X/Y = 흐름 안에서도 씀(translate) — liveXY 예외",
     "src": "js/props/_position-section.js:28",
     "keep": "표준 mol-xy 에 «흐름 = disabled» 규칙 쓸 때 프레임은 예외 유지"
@@ -31,21 +56,6 @@ export default {
     "rule": "칸 = 못 받는 Position 칸 숨김 대신 흐림+까닭(_CELL_WHY)",
     "src": "js/props/prop-frame.js:642",
     "keep": "같은 id · 값 손 0"
-   },
-   {
-    "block": "82,56,83",
-    "rule": "alignment:end 안 그림 — 이 블럭은 이 칸을 받지 않아요",
-    "keep": "흐림 0(지디 261227) · 이 블럭에서 일하면 다리로"
-   },
-   {
-    "block": "83",
-    "rule": "rotation:0-1 안 그림 — rot.why «칸은 돌릴 수 없어요»",
-    "keep": "흐림 0(지디 261227) · 이 블럭에서 일하면 다리로"
-   },
-   {
-    "block": "83",
-    "rule": "rotation:0-2 안 그림 — rot.why «칸은 돌릴 수 없어요»",
-    "keep": "흐림 0(지디 261227) · 이 블럭에서 일하면 다리로"
    }
   ]
  },
@@ -93,6 +103,11 @@ export default {
    },
    {
     "block": "83",
+    "rule": "head:end-0 안 그림 — 이 블럭은 이 칸을 받지 않아요",
+    "keep": "흐림 0 · 이 블럭에서 일하면 다리로"
+   },
+   {
+    "block": "83",
     "rule": "절 순서 예외 frame — layout 이 size 앞",
     "src": "js/props/_section-spec.js:33",
     "keep": "표준 Layout 한 절 차례 확인"
@@ -102,17 +117,6 @@ export default {
     "rule": "칸 Clip = 키 있을 때만 켬(기본 안 자름)",
     "src": "js/props/prop-frame.js:688",
     "keep": "#110 판정 유지"
-   },
-   {
-    "block": "x:showTableCellProperties",
-    "rule": "칸 크기·자리 = 표가 정함 — 표준 Layout 칸 전부 흐림 대상",
-    "src": "js/props/prop-table-cell.js:64",
-    "keep": "흐림 까닭 글 새로 필요"
-   },
-   {
-    "block": "83",
-    "rule": "head:end-0 안 그림 — 이 블럭은 이 칸을 받지 않아요",
-    "keep": "흐림 0(지디 261227) · 이 블럭에서 일하면 다리로"
    }
   ]
  },
@@ -123,12 +127,6 @@ export default {
     "rule": "_std28 = compTabInScope && !sldCell 일 때만 표준 꼴",
     "src": "js/props/prop-frame.js:522",
     "keep": "슬라이드 칸 갈래 유지"
-   },
-   {
-    "block": "x:showTableCellProperties",
-    "rule": "Fill 몸 = 글자색 + 칸 배경 두 뜻",
-    "src": "js/props/prop-table-cell.js:69-72",
-    "keep": "표준 Fill = 칸 배경? 글자색? 판정 필요"
    }
   ]
  },
@@ -142,12 +140,6 @@ export default {
     "rule": "CSS border = 안쪽 · 스타일 옛 id ss-border-style",
     "src": "js/props/prop-frame.js:706-710",
     "keep": "id 그대로"
-   },
-   {
-    "block": "x:showTableCellProperties",
-    "rule": "칸 선 = 굵기만(색·위치 없음)",
-    "src": "js/props/prop-table-cell.js:73-74",
-    "keep": "나머지 표준 칸 흐림+까닭"
    }
   ]
  },
@@ -210,26 +202,6 @@ export default {
   ],
   "rest": [
    "ss-tpl-cat"
-  ]
- },
- "typography": {
-  "notes": [
-   {
-    "block": "x:showTableCellProperties",
-    "rule": "여러 칸 고름 = Mixed(빈 값 · weight 'Mixed' option 덧)",
-    "src": "js/props/prop-table-cell.js:51,85",
-    "keep": "표준 칸 Mixed 꼴 지킴"
-   },
-   {
-    "block": "x:showTableCellProperties",
-    "rule": "head:end-0 안 그림 — 이 블럭은 이 칸을 받지 않아요",
-    "keep": "흐림 0(지디 261227) · 이 블럭에서 일하면 다리로"
-   },
-   {
-    "block": "x:showTableCellProperties",
-    "rule": "head:end-1 안 그림 — 이 블럭은 이 칸을 받지 않아요",
-    "keep": "흐림 0(지디 261227) · 이 블럭에서 일하면 다리로"
-   }
   ]
  }
 };
