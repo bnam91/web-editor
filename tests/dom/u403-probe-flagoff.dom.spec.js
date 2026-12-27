@@ -37,6 +37,6 @@ test('U403 깃발 끔 바이트 탐침', async ({ page }) => {
       if (r.std > 0 || r.famOn.length) out[n].err = `못 잼: 다 끔인데 data-std-doc ${r.std} · 켠 열쇠 ${r.famOn.join(',') || 0}`;   // 자가 단언 — 끔 판이 아니면 같음/다름 셈 밖
     } catch (e) { out[n] = { err: String(e.message).slice(0, 200) }; }
   }
-  fs.writeFileSync(process.env.U403_PROBE_OUT || 'u403-probe.json', JSON.stringify(out, null, 1));
+  fs.writeFileSync(process.env.U403_PROBE_OUT || require('path').join(require('os').tmpdir(), `u403-probe-${process.pid}.json`), JSON.stringify(out, null, 1));
   console.log('[u403-probe]', JSON.stringify(out));
 });
