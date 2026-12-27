@@ -26,6 +26,7 @@ test('N1 도형 − = 칠 없음 → 문장 0 · 머리 ＋ 만', async ({ page 
   const errs = await insert(page, 'addShapeBlock', 'rect');
   /* ★기대 바뀜(옛것43 f4 가름 ⓐ·S) — 표준 Fill 칠 줄 «−» = 숨김(현빈 12383②·12384②·409④ · MISSING-④:29 · id·배선 남김) · rpqa-shared-s8 5c4857022 와 같은 꼴 ⇒ 칠 없음으로 가는 손 = 숨은 − 의 배선 */
   await page.$eval('#shape-fill-remove', (b) => b.click());
+  if (process.env.Q331_CTL) await page.evaluate(() => { const a = document.getElementById('shape-fill-add'); a.parentElement.appendChild(a.cloneNode(true)).removeAttribute('id'); });   /* 양성대조 = 보이는 ＋ 둘 → 빨이어야 */
   /* ★기대 바뀜(지디 261228 · 현빈 331 원문 = 문장 빼기 · ＋ 자리 지정 없음): 켬 판 = 문장 0 · 보이는 ＋ 정확히 1(머리든 빈 칠 줄이든 · 둘이면 빨) · 칠 겹(빈 줄 뺌) 0 — 끔 판 = 옛 기대(머리 ＋ · 겹 0) 그대로 = 양성 */
   await expect.poll(async () => { const r = await st(page); return r.std ? { std: true, none: r.none, text: r.text, addN: r.addN, real: r.real } : { std: false, none: r.none, text: r.text, add: r.add, layers: r.layers }; })
     .toEqual((await st(page)).std ? { std: true, none: 0, text: false, addN: 1, real: 0 } : { std: false, none: 0, text: false, add: true, layers: 0 });
