@@ -374,7 +374,7 @@ test('PA-10 ★음성·양성대조 — PA-9 의 판정이 자리마다 두 순�
 ═══════════════════════════════════════════════════════════════════════════ */
 /* [파일, 자리 앵커, 그 뒤 처음 오는 핸들러 머리, 기록보다 앞에 와야 하는 쓰기] */
 const PICK_SITES = [
-  ['js/props/prop-annotation.js', "'#annot-label-mode-group .prop-align-btn').forEach", "addEventListener('click'", '_writeProps('],
+  ['js/props/prop-annotation.js', "'#annot-label-mode-group .prop-align-btn, .prop-align-btn[data-annot-label-mode]').forEach", "addEventListener('click'", '_writeProps('],   /* 앵커 바뀜 = 지디 261227 ① 단추 찾기 무리 좁힘(탑-b 5ac7f3984 · 끔 = 무리 id · 켬 = data-annot-label-mode) · 몸통(click → _writeProps) 같음 */
   ['js/props/prop-annotation.js', 'reader.onload = ev =>',                     '=>',                         '_writeProps('],
   ['js/props/prop-annotation.js', 'removeBtn.addEventListener',                "addEventListener('click'",   '_writeProps('],
   ['js/props/prop-chat.js',       "'.chb-del-btn').forEach",                   "addEventListener('click'",   'rerender('],
