@@ -49,6 +49,31 @@ test('Z1 끔 — text 깃발 끔이면 옛 꼴(크기 칸 바로 뒤 · 손잡�
   expect.soft(errs, errs.join(' | ')).toEqual([]);
 });
 
+/* Z5 라이너 📌 Hug(지디 261228 켬 36 (다) 1 · 대성 292e23c97): 켬 판 = Dimensions 끝 칸의 #txt-ratio 보임·안 막힘 · 누름 = aria-pressed true + 블럭 data-hug="true"(prop-text-wireup-position.js:31) — 음성 = blk64(노드 있으나 숨음 = 빨) · 끔 판 Hug 는 «Z5 끔» 이 지킴 */
+const hug = async (page) => {
+  const s0 = await page.evaluate(() => { const r = document.getElementById('txt-ratio'); return { n: document.querySelectorAll('#txt-ratio').length, vis: !!r?.getClientRects().length, dis: !!r && (r.disabled || r.getAttribute('aria-disabled') === 'true'), inStd: !!r?.closest('.prop-std') && !r?.closest('.prop-std-rest'), hug0: window.__ccT.dataset.hug ?? null }; });
+  if (s0.vis && !s0.dis) { await page.locator('#txt-ratio').click(); }
+  const s1 = await page.evaluate(() => ({ pressed: document.getElementById('txt-ratio')?.getAttribute('aria-pressed') ?? null, hug: window.__ccT.dataset.hug ?? null }));
+  return { ...s0, ...s1 };
+};
+test('Z5 라이너 Hug — 켬 판 Dimensions 끝 칸 #txt-ratio 보임 · 누름 = data-hug true', async ({ page }) => {
+  const errs = await openBlock(page, ...LINER);
+  const r = await hug(page);
+  console.log('Z5', JSON.stringify(r));
+  expect({ n: r.n, vis: r.vis, dis: r.dis, inStd: r.inStd, hug0: r.hug0 }, '★#txt-ratio 하나 · 보임 · 안 막힘 · 표준 줄 안 · 처음 hug 없음').toEqual({ n: 1, vis: true, dis: false, inStd: true, hug0: null });
+  expect({ pressed: r.pressed, hug: r.hug }, '★누름 = aria-pressed true · 블럭 data-hug="true"').toEqual({ pressed: 'true', hug: 'true' });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+test('Z5 끔 — text 깃발 끔이면 옛 패널 Hug 산 칸 · 누름 = data-hug true [양성]', async ({ page }) => {
+  const errs = await openBlock(page, ...LINER);
+  await page.evaluate(() => { window.dstdApply.FAMILY.text = false; window.deselectAll?.(); window.showTextProperties(window.__ccT); });
+  await page.waitForFunction(() => !!document.getElementById('txt-ratio') && !document.querySelector('#panel-right [data-std-doc]'), null, { timeout: 10000 });
+  const r = await hug(page);
+  console.log('Z5off', JSON.stringify(r));
+  expect({ vis: r.vis, dis: r.dis, pressed: r.pressed, hug: r.hug }, '[양성] 끔 = 옛 Hug 산 칸').toEqual({ vis: true, dis: false, pressed: 'true', hug: 'true' });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
 test('Z4 크기 바꾸면 라이너 글 크기 바뀜(Design 칸에서)', async ({ page }) => {
   const errs = await openBlock(page, ...LINER);
   const f = page.locator('#lnr-fontsize');
