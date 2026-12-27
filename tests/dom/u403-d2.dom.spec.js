@@ -12,13 +12,13 @@ const SPOTS = [
   {"u":"U036","kind":"칸 더함(rest)","target":"section-fill@main/rest","detail":"문서 밖 앱 덩이 ui-fill-slot · 칸 2 · «CheckerShow checker»","blocks":["14","18","74"],"sig":["ui-fill-slot","CheckerShow checker"],"subj":{"14":["asset-bg-img-empty","asset-checker-tone-on"],"18":["asset-bg-img-empty","asset-checker-tone-on"],"74":["sec-bg-img-empty"]}},
   {"u":"U059","kind":"칸 더함(rest)","target":"section-fill@main/rest","detail":"문서 밖 앱 덩이 ui-fill-slot · 칸 1 · «Checker Show checker»","blocks":["28","48","83"],"sig":["ui-fill-slot","Checker Show checker"],"subj":{"28":["ss-bg-img-empty"],"48":["ss-bg-img-empty"],"83":["ss-bg-img-empty"]}},
   {"u":"U099","kind":"칸 더함(rest)","target":"section-fill@main/rest","detail":"문서 밖 앱 덩이 ui-fill · 칸 4 · «%»","blocks":["45","x:showTableCellProperties"],"sig":["ui-fill","%"],"subj":{"45":["brg-color","brg-hex","brg-alpha","brg-fill-eye"],"x:showTableCellProperties":["tblc-color","tblc-color-hex","tblc-color-alpha","tblc-fill-eye","tblc-fill-remove"]}},
-  {"u":"U122","kind":"칸 더함(rest)","target":"section-fill@main/rest","detail":"문서 밖 앱 덩이 sec-fx-row · 칸 1 · «Effects-메시 그라데이션노트 무늬파티클»","blocks":["70","71","74"],"sig":["sec-fx-row","Effects-메시 그라데이션노트 무늬파티클"],"subj":{"70":["sec-fx-select"],"71":["sec-fx-select"],"74":["sec-fx-select"]}},
+  {"u":"U122","closed": "blk61 142d47bd8 전수 통 = 앱 고침(지디 261228)", "kind":"칸 더함(rest)","target":"section-fill@main/rest","detail":"문서 밖 앱 덩이 sec-fx-row · 칸 1 · «Effects-메시 그라데이션노트 무늬파티클»","blocks":["70","71","74"],"sig":["sec-fx-row","Effects-메시 그라데이션노트 무늬파티클"],"subj":{"70":["sec-fx-select"],"71":["sec-fx-select"],"74":["sec-fx-select"]}},
   {"u":"음성 rest","kind":"칸 더함(rest)","target":"section-fill@main/rest","detail":"01 Fill = txt-color-hex 문서 줄 안 · Checker 덩이 rest 에 없음","blocks":["01"],"sig":["ui-fill-slot","CheckerShow checker"],"subj":{"01":["txt-color-hex"]},"neg":true},
 ];
 
 test.describe('U403 D2 (S1)', () => {
   for (const sp of SPOTS) {
-    test(sp.neg ? `${sp.u} ${sp.target} — ${sp.detail}` : `${sp.u} ${sp.kind} ${sp.target} [M0 전 빨강=예상]`, async ({ page }) => {
+    test(sp.neg ? `${sp.u} ${sp.target} — ${sp.detail}` : (sp.closed ? `${sp.u} ${sp.kind} ${sp.target} [앱 고침으로 닫힘 · ${sp.closed}]` : `${sp.u} ${sp.kind} ${sp.target} [M0 전 빨강=예상]`), async ({ page }) => {
       test.setTimeout(180000);
       await runSpot(test, page, sp);
     });

@@ -7,7 +7,7 @@ const { defineSpot, defineNegative } = require('./_u403-s2.js');
 const SPOTS = [
 {
 "spot": "U114",
-"kind": "절 더함",
+"closed": "blk61 142d47bd8 전수 통 = 앱 고침(지디 261228)", "kind": "절 더함",
 "target": "section-layout@main",
 "root": "다",
 "detail": "앱 표준 절 · design-tab main 아님 (design)",

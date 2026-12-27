@@ -168,9 +168,9 @@ async function judgeBlock(page, spot, n) {
 
 /* 자리 하나 = test 하나 · 블럭마다 expect.soft(블럭 id·기대·실제) · root 다 = test.fail */
 function defineSpot(spot) {
-  const title = `${spot.spot} ${spot.kind} ${spot.target}${spot.root === '다' ? ' [M0 전 빨강=예상]' : ''}`;
+  const title = `${spot.spot} ${spot.kind} ${spot.target}${spot.closed ? ` [앱 고침으로 닫힘 · ${spot.closed}]` : spot.root === '다' ? ' [M0 전 빨강=예상]' : ''}`;
   test(title, async ({ page }) => {
-    if (spot.root === '다') test.fail();
+    if (spot.root === '다' && !spot.closed) test.fail();   /* closed = 앱이 고쳐 통 → 표지 걷은 보통 test(회귀 막이) */
     test.setTimeout(60000 + spot.blocks.length * 30000);
     const errs = await bootU4(page);
     for (const n of spot.blocks) {
