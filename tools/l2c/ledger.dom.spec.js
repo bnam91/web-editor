@@ -35,11 +35,11 @@ const grab = () => {
 for (const n of BLOCKS) test(`l2c ${n}`, async ({ page }) => {
   test.setTimeout(60000);
   await boot(page);
-  await page.evaluate(() => { const F = window.dstdApply.FAMILY; Object.keys(F).forEach((k) => { F[k] = false; }); Object.freeze(F); });
+  if (!process.env.L2C_ON) await page.evaluate(() => { const F = window.dstdApply.FAMILY; Object.keys(F).forEach((k) => { F[k] = false; }); Object.freeze(F); });   /* L2C_ON=1 = openBlock 그대로 깃발 다 켬(켬 판 대장) */
   let err = '';
   try { await openBlock(page, n); } catch (e) { err = String(e.message || e).slice(0, 120); }
   const fam = await page.evaluate(() => Object.values(window.dstdApply.FAMILY).some(Boolean));
-  if (fam) throw new Error('깃발 켜짐 — 끔 판 아님');
+  if (fam !== !!process.env.L2C_ON) throw new Error(process.env.L2C_ON ? '깃발 꺼짐 — 켬 판 아님' : '깃발 켜짐 — 끔 판 아님');
   const tabs = await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-panel-tabs [data-rp-tab]')].filter((b) => !b.disabled && b.getClientRects().length).map((b) => b.dataset.rpTab));
   let list = [];
   if (!tabs.length) list = await page.evaluate(grab);

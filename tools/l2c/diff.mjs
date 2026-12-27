@@ -12,7 +12,8 @@ export function diff(A, B) {
       if (!live(r)) continue;
       const s = bm.get(r.key);
       if (!live(s)) out.lost.push({ n, key: r.key, label: r.label, was: `${r.tab}/${r.sec}`, now: s ? `${s.tab}/${s.sec} vis=${s.vis} on=${s.on}${s.drop ? ' drop' : ''}` : 'none' });
-      else if (s.tab !== r.tab || s.sec !== r.sec) out.moved.push({ n, key: r.key, label: r.label, from: `${r.tab}/${r.sec}`, to: `${s.tab}/${s.sec}` });
+      else { if (s.tab !== r.tab || s.sec !== r.sec) out.moved.push({ n, key: r.key, label: r.label, from: `${r.tab}/${r.sec}`, to: `${s.tab}/${s.sec}` });
+        if ((s.label || '') !== (r.label || '')) (out.relabelId ||= []).push({ n, key: r.key, from: r.label, to: s.label }); }   /* id 칸(열쇠 같음) 글만 바뀜 — 앞 판은 id 없는 칸만 셌음(대성 261227 · 32 i18n 20 이 «글 바뀜 5» 밖이었음) */
     }
     const am = new Set(a.rows.map((r) => r.key));
     for (const r of b?.rows || []) if (live(r) && !am.has(r.key)) out.added.push({ n, key: r.key, label: r.label, at: `${r.tab}/${r.sec}` });
@@ -21,6 +22,7 @@ export function diff(A, B) {
   out.relabel = [];
   const sig = (x) => { const p = x.key.split('|'); return p.length >= 4 ? `${x.n}|${p[0]}|${p[1]}|${p[p.length - 1]}` : null; };
   for (const l of [...out.lost]) { const g = sig(l); const i = g ? out.added.findIndex((a) => sig(a) === g) : -1; if (i < 0) continue; const [a] = out.added.splice(i, 1); out.lost.splice(out.lost.indexOf(l), 1); out.relabel.push({ n: l.n, from: l.label, to: a.label }); }
+  out.relabel.push(...(out.relabelId || [])); delete out.relabelId;
   return out;
 }
 if (process.argv[2] === '--selftest') {
@@ -35,6 +37,7 @@ if (process.argv[2] === '--selftest') {
   t(mk([r('a'), r('b'), r('c', { on: false }), r('d', { fold: true, vis: false })]), '1,0,0,0');
   const C = { blocks: { '01': { rows: [r('fill|button|한글|1')] } } }; const C2 = { blocks: { '01': { rows: [r('fill|button|English|1')] } } };
   { const d = diff(C, C2); if (d.lost.length || d.added.length || d.relabel.length !== 1) { console.error('selftest 빨 relabel', JSON.stringify(d)); process.exit(1); } }
+  { const I = { blocks: { '01': { rows: [r('grb-type-pie', { label: '원형' })] } } }, I2 = { blocks: { '01': { rows: [r('grb-type-pie', { label: 'Pie' })] } } }; const d = diff(I, I2); if (d.lost.length || d.added.length || d.relabel.length !== 1) { console.error('selftest 빨 relabel id', JSON.stringify(d)); process.exit(1); } }
   console.log('selftest ok'); process.exit(0);
 }
 const [fa, fb] = process.argv.slice(2);
