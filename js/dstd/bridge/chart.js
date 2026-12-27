@@ -154,6 +154,7 @@ export default off({
         typography: { 'font:0-0': '{p}-font-picker', 'weight-size:0-0': '{p}-font-weight', 'weight-size:0-1': '{p}-size-number', 'text-style': ['{p}-style-group'], 'line-height:0-0': '{p}-lh-number', 'line-height:0-1': '{p}-ls-col' },   /* buildTypographySectionHtml p tblc(prop-table-cell.js:75-77) */
         fill: { 'color-text:0-0': '{p}-color-hex', 'color-text:end': '{p}-fill-eye', 'color-bg:0-0': '{p}-bg-hex', 'color-bg:end': '{p}-bg-clear' },   /* 첫 줄 = 글자색(:71 fg) · Cell fill = 칸 채움(:72-73) */
         stroke: { 'stroke-sides': '.ui-stroke' },   /* 굵기만(:74 tblc-bd-number) */
+        template: TPL,   /* 틀이 표 블럭에 붙인 Template 절(카탈로그 d47a954 g8 표칸 template · 30 과 같은 열쇠 · blk58 e5 «절 옛 몸(표준 아님)») */
       },
       exc: {
         fill: { drop: ['{p}-fill-remove'] },   /* 글자색 − = 글 묶음 FILL_EXC 꼴(text.js:14) */
