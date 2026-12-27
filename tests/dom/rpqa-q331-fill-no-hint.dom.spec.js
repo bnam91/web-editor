@@ -38,7 +38,11 @@ test('N1 radial 칠 없음(부위 색 줄 있음) → «배경 칠 없음» 문�
 
 test('N2 겹 아래 슬롯(에셋 체커 줄) — 점선 구분선 0', async ({ page }) => {
   const errs = await insert(page, 'addAssetBlock');
-  await page.waitForSelector('#panel-right .ui-fill-slot[data-slot="below"]');
-  expect(await page.evaluate(() => getComputedStyle(document.querySelector('#panel-right .ui-fill-slot[data-slot="below"]')).borderTopStyle)).toBe('none');
+  /* ★기대 갈음(지디 261227 · srv 화면 음성 바탕 초/후보 빨 → (가)): asset 묶음 켬 = 몸 체커 줄(겹 아래 슬롯) 0 · 체커 톤 = Fill 머리 end-slot #asset-checker-tone-on(280fe6e75 · 1120b A5 와 같은 뿌리) · 끔(바탕 포함) = 옛 슬롯 · 점선 0 그대로 */
+  await page.waitForSelector('#panel-right .prop-section[data-sec="fill"]');
+  const st = await page.evaluate(() => { const b = document.querySelector('#panel-right .ui-fill-slot[data-slot="below"]');
+    return { on: !!window.dstdApply?.FAMILY?.asset, below: !!b, border: b ? getComputedStyle(b).borderTopStyle : null, head: !!document.querySelector('#panel-right .prop-section[data-sec="fill"] .prop-section-header #asset-checker-tone-on, #panel-right .prop-section[data-sec="fill"] [data-part="end-slot"]#asset-checker-tone-on') }; });
+  if (st.on) expect(st, '켬 = 겹 아래 슬롯 0 · 체커 톤 = Fill 머리').toEqual({ on: true, below: false, border: null, head: true });
+  else expect(st, '끔 = 옛 겹 아래 슬롯 · 점선 0').toMatchObject({ on: false, below: true, border: 'none' });
   expect(errs, errs.join('\n')).toEqual([]);
 });
