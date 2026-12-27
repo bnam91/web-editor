@@ -18,7 +18,7 @@ const reason = (l) => `${l.f}${l.common ? ' (묶음 공용)' : ''} «${l.t.trim(
 const SECK = (doc) => /^section-(.+)@main$/.exec(doc)?.[1] || '';
 const bridgeWhy = (o) => { const fam = FAM[o.block]; const [doc, rest] = o.target.split(/\/(.*)/s); const k = SECK(doc.replace(/#.*$/, '')); const rid = (rest || '').split(':')[0];
   if (o.kind === '절 없음' || o.kind === '절 옛 몸(표준 아님)') { const l = findL(fam, (t) => new RegExp(`\\b${k}\\b['"]?\\s*:\\s*(SKIP|\\{\\s*skip:\\s*\\['\\*'\\])`).test(t), o.block) || findL(fam, (t) => /skipBut|SKIP_SECS/.test(t) && t.includes(k), o.block); return l ? reason(l) : ''; }
-  if (/skip|빠짐/.test(o.kind + o.detail) && rid) { const l = findL(fam, (t) => t.includes(`'${rid}`) && /skip|dim|keepOld/.test(t), o.block); if (l) return reason(l); }
+  if (/skip|빠짐|숨김/.test(o.kind + o.detail) && rid)   /* 숨김(앱 노드 0) = 옛 칸 빠짐과 같은 다리 근거(blk47 42 clip-content·43 color-text 헛떨어짐) */ { const l = findL(fam, (t) => t.includes(`'${rid}`) && /skip|dim|keepOld/.test(t), o.block); if (l) return reason(l); }
   if (o.kind === '옛 몸 줄(keepOld)' && rid) { const l = findL(fam, (t) => t.includes(`'${rid}`) && /keepOld/.test(t), o.block); if (l) return reason(l); }
   return ''; };
 const idsOf = (o) => { const ids = []; const [, rest] = o.target.split(/\/(.*)/s); if (rest && rest !== 'rest') ids.push(rest.split(':')[0]);
@@ -29,7 +29,10 @@ const ctWhy = (o) => { const ct = CT[o.block]; if (!Array.isArray(ct)) return nu
 const SW = fs.existsSync(path.join(SP, 'statewhy.json')) ? J('statewhy.json') : {};
 const stateWhy = (o) => { const W = SW[o.block]; if (!W) return ''; const [doc, rest] = o.target.split(/\/(.*)/s); const k = SECK(doc.replace(/#.*$/, '')); if (rest === 'rest') return '';
   const keys = rest ? [rest, rest.split(':')[0]] : ['*'];   /* 빈 rid(절 통째 줄 · 절 없음) = 그 절 열쇠 '*' 만(대성 blk33 70·71·74 청 · 다른 rid 열쇠로 덮지 않음) */ const secs = k.startsWith('component') ? Object.keys(W).filter((s) => !/^(layout|fill|stroke|effects|appearance|typography|position|size|export|template)$/.test(s)) : [k];
-  for (const kind of ['state', 'skip', 'keepOld']) for (const s of secs) for (const key of keys) { const m = W[s]?.[kind]; if (m && m[key]) return [kind, `다리 ${kind} ${s}.${key} «${String(m[key]).slice(0, 90)}»`]; } return null; };
+  for (const kind of ['state', 'skip', 'keepOld']) for (const s of secs) for (const key of keys) { const m = W[s]?.[kind]; if (m && m[key]) return [kind, `다리 ${kind} ${s}.${key} «${String(m[key]).slice(0, 90)}»`]; }
+  /* 숨김(앱 노드 0) 줄 = 줄째 숨어 칸 열쇠가 target 에 없음 → 그 rid 의 칸 열쇠(rid:k)로도 찾음(blk47 state 202→69 헛떨어짐 · 숨김 kind 만 · 옛 줄 빠짐 판정 무변) */
+  if (o.kind === '숨김(앱 노드 0)' && rest) for (const kind of ['state', 'skip', 'keepOld']) for (const s of secs) { const m = W[s]?.[kind]; const kk = m && Object.keys(m).find((x) => x.split(':')[0] === rest); if (kk) return [kind, `다리 ${kind} ${s}.${kk} «${String(m[kk]).slice(0, 90)}»`]; }
+  return null; };
 /* 닫힘 다섯째 종류 cond(지디 261227 · 생성기 탑-b 가 카탈로그 sections/<doc>.json 에 씀): 줄(rid)에 cond = 그 줄 · 절 머리(kind sec) 또는 문서 cond = 빈 rid·#frame·#head 줄
  * 까닭에 앱 파일:줄(«name.js:123») 없으면 닫힘 아님 → 고칠 것 + why «cond 근거 없음» · 양성 = U403_COND_DROP=<doc> 로 그 문서 cond 지움 */
 const CDOC = {}; const condDoc = (doc) => CDOC[doc] ??= (() => { if ((process.env.U403_COND_DROP || '').split(',').includes(doc)) return null; const f = path.join(CAT, 'sections', doc + '.json'); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null; })();
