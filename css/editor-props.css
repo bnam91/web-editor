@@ -1119,6 +1119,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 }
 .gap-preset-btn:hover { border-color: var(--ui-border-mid); color: var(--ui-text-sub); }
 .gap-preset-btn.active { border-color: var(--ui-accent-primary); color: rgba(100,160,255,1); background: rgba(45,111,232,0.12); }
+.prop-std .look .slot .gap-preset-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-right: 0; }   /* U403 ⑤(지디 261227 G3 확정) — 표준 Layout 칸(문서 34 gap-preset-row num 6 = 155) 에 칩 8 한 줄 = 166 > 155 끝 칩 잘림 → 칸 안 4×2 · 옛 넓은 줄(끝 칼럼까지 · 깃발 끔) 무변 */
 
 /* 섹션 구분선 — spacing 기반, 마지막 섹션은 패딩 제거 */
 .prop-section:last-child {
