@@ -9114,7 +9114,8 @@ export default {
      "64",
      "65",
      "73",
-     "x:showAnnotationProperties"
+     "x:showAnnotationProperties",
+     "x:showTableCellProperties"
     ]
    },
    {

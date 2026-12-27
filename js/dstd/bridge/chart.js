@@ -152,7 +152,7 @@ export default off({
           'tblc-halign-group:0-0': '[id="tblc-halign-group"] [data-ha="left"]', 'tblc-halign-group:0-1': '[id="tblc-halign-group"] [data-ha="center"]', 'tblc-halign-group:0-2': '[id="tblc-halign-group"] [data-ha="right"]',
           'tblc-valign-group:0-0': '[id="tblc-valign-group"] [data-va="top"]', 'tblc-valign-group:0-1': '[id="tblc-valign-group"] [data-va="middle"]', 'tblc-valign-group:0-2': '[id="tblc-valign-group"] [data-va="bottom"]' },   /* 칸 정렬 = 문서 30 scene:cell 두 줄(탑-b 5e6e8b6) · 단추 하나 칸 하나(지디 ⓒ 선례 · '[' 시작 = apply find 선택자) · 앱은 Layout 절에 그림(prop-table-cell.js:65-68) */
         typography: { 'font:0-0': '{p}-font-picker', 'weight-size:0-0': '{p}-font-weight', 'weight-size:0-1': '{p}-size-number', 'text-style': ['{p}-style-group'], 'line-height:0-0': '{p}-lh-number', 'line-height:0-1': '{p}-ls-col' },   /* buildTypographySectionHtml p tblc(prop-table-cell.js:75-77) */
-        fill: { 'color-text:0-0': '{p}-color-hex', 'color-text:end': '{p}-fill-eye', 'cvar:0-0': '{p}-color-chips', 'color-bg:0-0': '{p}-bg-hex', 'color-bg:end': '{p}-bg-clear' },   /* 첫 줄 = 글자색(:71 fg) · Cell fill = 칸 채움(:72-73) */
+        fill: { 'color-text:0-0': '{p}-color-hex', 'color-text:end': '{p}-fill-eye', 'color-bg:0-0': '{p}-bg-hex', 'color-bg:end': '{p}-bg-clear' },   /* 첫 줄 = 글자색(:71 fg) · Cell fill = 칸 채움(:72-73) */
         stroke: { 'stroke-sides': '.ui-stroke' },   /* 굵기만(:74 tblc-bd-number) */
       },
       exc: {
