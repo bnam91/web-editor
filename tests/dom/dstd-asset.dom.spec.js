@@ -98,8 +98,11 @@ for (const [nn, add, cls, numId, key, val] of CASES) {
           for (const [rk, v] of Object.entries(m)) {
             if ((X.skip || []).includes(rk) || (X.skip || []).includes(rk.split(':')[0])) continue;
             /* 앱 apply.js find() 와 같은 규칙 — 다리 값의 {p} 전부 갈음(replaceAll · 한 값에 {p} 둘 = text 흐름 정렬 줄째 다리) */
-            const q = v.replaceAll('{p}', pre);
-            const n = /^[.\[]/.test(q) ? P.querySelector(q) : P.querySelector('#' + CSS.escape(q));
+            /* 다리 값 = 글 하나 또는 여럿(«둘 중 산 것» · asset.js fill color:0-0 [hex, add] · apply.js 291 .flat() 꼴) — 여럿이면 패널에 있는 첫 것(blk60 넓은 판 TypeError 8 = 자 탓 · 탑 261227) */
+            const qs = [v].flat().filter((x) => typeof x === 'string').map((x) => x.replaceAll('{p}', pre));
+            const pick = (x) => (/^[.\[]/.test(x) ? P.querySelector(x) : P.querySelector('#' + CSS.escape(x)));
+            const q = qs.find((x) => pick(x)) || qs[0] || '';
+            const n = q ? pick(q) : null;
             if (!n) { if (!(X.dim || {})[rk]) miss.push(`${sk} ${rk} → ${q}`); continue; }   /* 상태 따라 없는 칸(칠 꺼진 빈 원 · 다색 벡터) = 빨강 아님 · 기록만(대성 261223) */
             if (n.closest('.prop-std-rest')) bad.push(`${sk} ${rk} → ${q} rest 안`);
             else if (!n.closest('.prop-std')) bad.push(`${sk} ${rk} → ${q} 표준 틀 밖`);
