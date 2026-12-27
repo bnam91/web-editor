@@ -110,7 +110,7 @@ const LABEL = [
   ['55', 'Nested column v-align', /Nested column|중첩 열|세로 정렬 · 이 열/i], ['55', 'Image clip of hit line', /Image clip|그림 자르기|Clip content/i],
   ['47', 'typography 줄 라벨', /줄 라벨|Row label|Line label|^Label #\d+$/i]   /* 고친 손 실측 «Label #1»(Component Typography) */,
   /* 현빈 18961 범위 밖 — 37·55 단언 걷음(지디 허락 · 이번만) */
-  ['32', 'fill 격자 색', /격자 ?선? ?색|Grid color/i, 'design'], ['32', 'fill 모양 칠', /모양 칠|Shape fill|도형 채움|트랙 색/i],
+  ['32', 'fill 격자 색', /격자 ?선? ?색|Grid (line )?colou?r|^Grid line$/i, 'design'], ['32', 'fill 모양 칠', /모양 칠|Shape fill|도형 채움|트랙 색|Track colou?r/i],   /* 323d31ae4 i18n(지디 판) 라벨 «격자선 색→Grid line color» · «트랙 색→Track color» — 옛 정규식 = blk60 후보 전수 빨 «실측 []»(음성) · 한국어 갈래 그대로(바탕 통) · 탑 261227 */
 ];
 /* ⓓ 조건부 31 — 2단계 실측에서 판에 선 칸만(조건 못 세움 7 = 09 모양 변수 · 43 가림 · 71 sec-bg-size · 28·ng·39 ss-bg-img · 55 칸 면별 · 코드 걷힘 3 = txt/icn-rot-slide 는 뺌) */
 const COND = [
