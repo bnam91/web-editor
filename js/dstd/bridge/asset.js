@@ -73,6 +73,28 @@ const ASSET_EXC = {
   stroke: { drop: ['{p}-stroke-sides'] },
 };
 
+const VB69 = {
+  sel: '.vector-block', blocks: ['69', '69m'], block: '69,69m', p: 'vb', compDoc: 'section-component-69@main',   /* 새 문서 69·69m(D4c b1e5a25 · 같은 지문) = kind 머리 + 비율 사슬 한 줄 */
+  sec: {
+    kind: { 'vb-ratio:end': 'vb-ratio' },   /* 앱에 kind 절 없음 → 덧 머리 절(applyComp) · prop-vector.js:127 */
+    position: { ...pos('vb', { rot: 'vb-rotate-deg', r90: 'vb-rotate-90' }), ...ALIGN6 },
+    fill: { 'color:0-0': ['vb-hex', 'vb-g0-hex'] },   /* 69m 다색 = 색 1(vb-g0) 이 겹 줄(prop-vector.js:7 · :25 idPrefix vb-g<k>) · 색 2… = rest(부위 줄 수 = 색 수 · 문서 part-color 한 줄) · 지디 261227 고칠 것 198 (a) */
+    size: { 'dimensions:0-0': 'vb-w', 'dimensions:0-1': 'vb-h' },
+    appearance: APPEAR,
+    stroke: { 'stroke-sides': '.ui-stroke' },
+    effects: { effects: 'vb-fx-add' },
+    template: TPL,
+  },
+  exc: {
+    position: { ...POS_SKIP, drop: [ALIGN_CHAIN_NA] },
+    fill: { skip: ['cvar'], drop: ['{p}-fill-eye', '{p}-fill-remove'] },   /* 눈·− = 앱이 늘 막아 그림(prop-vector.js _VB_RM_WHY · 숨기기 곧 지원) */   /* 69·69m 색 무리별 줄(vb-gK-*) = Design Fill(8910 CTGTB4 69 #5 · Component 칸 없음) — comp 걷음 */
+    layout: { skip: ['indiv-pad', 'exclude-padding', 'clip-content', ...LAY_SKIP] },
+  },
+  note: ['69m 다색 = 색 줄 vb-g<k>-* → rest(vb-hex 없음)', '선 몸 = .ui-stroke 선택자 → stroke-sides 줄', 'Gap = 자식 없음 → 줄 skip(꺼진 칸 0)'],
+};
+/* 69m 다색 몸(지디 261227 (가)) — 표 = block._dstdVecMulti(JS 속성 · prop-vector.js:53 탑-b · DOM 0 = 저장·내보내기·복사 안 샘) · pick when(apply.js:66) · 단색 몸 앞 · 색 2 = part-color 줄 통째(25 원 꼴 shape.js:51 첫 부위 · 셋째 색부터 rest) */
+const VB69M_MULTI = { ...VB69, blocks: ['69m'], block: '69m', when: (b) => b._dstdVecMulti === true, sec: { ...VB69.sec, fill: { 'color:0-0': 'vb-g0-hex', 'part-color': '.ui-fill-layer[data-fill-index="1"]:has([id^="vb-g1-"])' } } };
+
 export default {
   p: 'asset',
   blocks: ['17', '57', '67', '69', '18', '58', '69m', '19', '20', '21', '14', '15', '16'],
@@ -120,25 +142,8 @@ export default {
       },
       note: ['Gap = 자식 없음 → 줄 skip(꺼진 칸 0)', 'U403 A5(지디·대성 261227) — 깃발 asset 켜면 늘 막힌 칸 안 그림(prop-gradient.js): Appearance 머리 눈(블럭 보이기 보류) · Fill grad-fill-eye «곧 지원»·grad-fill-remove «칠을 지울 수 없어요»', 'Position 절 없음(늘 떠 있음 · 일부러) — 앱에 절 자체가 없어 skip 불필요'],
     },
-    {
-      sel: '.vector-block', blocks: ['69', '69m'], block: '69,69m', p: 'vb', compDoc: 'section-component-69@main',   /* 새 문서 69·69m(D4c b1e5a25 · 같은 지문) = kind 머리 + 비율 사슬 한 줄 */
-      sec: {
-        kind: { 'vb-ratio:end': 'vb-ratio' },   /* 앱에 kind 절 없음 → 덧 머리 절(applyComp) · prop-vector.js:127 */
-        position: { ...pos('vb', { rot: 'vb-rotate-deg', r90: 'vb-rotate-90' }), ...ALIGN6 },
-        fill: { 'color:0-0': ['vb-hex', 'vb-g0-hex'] },   /* 69m 다색 = 색 1(vb-g0) 이 겹 줄(prop-vector.js:7 · :25 idPrefix vb-g<k>) · 색 2… = rest(부위 줄 수 = 색 수 · 문서 part-color 한 줄) · 지디 261227 고칠 것 198 (a) */
-        size: { 'dimensions:0-0': 'vb-w', 'dimensions:0-1': 'vb-h' },
-        appearance: APPEAR,
-        stroke: { 'stroke-sides': '.ui-stroke' },
-        effects: { effects: 'vb-fx-add' },
-        template: TPL,
-      },
-      exc: {
-        position: { ...POS_SKIP, drop: [ALIGN_CHAIN_NA] },
-        fill: { skip: ['cvar'], drop: ['{p}-fill-eye', '{p}-fill-remove'] },   /* 눈·− = 앱이 늘 막아 그림(prop-vector.js _VB_RM_WHY · 숨기기 곧 지원) */   /* 69·69m 색 무리별 줄(vb-gK-*) = Design Fill(8910 CTGTB4 69 #5 · Component 칸 없음) — comp 걷음 */
-        layout: { skip: ['indiv-pad', 'exclude-padding', 'clip-content', ...LAY_SKIP] },
-      },
-      note: ['69m 다색 = 색 줄 vb-g<k>-* → rest(vb-hex 없음)', '선 몸 = .ui-stroke 선택자 → stroke-sides 줄', 'Gap = 자식 없음 → 줄 skip(꺼진 칸 0)'],
-    },
+    VB69M_MULTI,
+    VB69,
     {
       sel: '.icon-circle-block', blocks: ['20'], p: 'icb', compDoc: 'section-component-20@main',
       sec: {

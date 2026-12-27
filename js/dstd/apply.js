@@ -63,7 +63,7 @@ function dim(slot, why, skel = 'stdSkel' in slot.dataset) {
 /* 계약 v2(대성 261223) — 묶음 파일 = { p, sec, byBlock: [{ sel, p, sec, exc }] } · byBlock 이 묶음 공통 위에 덮임
  * 열쇠 "<rid>:<줄>-<칸>" = 칸 하나 · "<rid>" = 줄 통째 · 값 = 앱 id 꼴 "{p}-…" 또는 선택자("." "[" 로 시작 · 패널 안 첫 맞음)
  * v2.1(묶음 8 보고 · 261223): A Layout 묶음(size·layout·padding) = 한 절 · B 노드 찾기 = 패널 전체 · C 선택자 값 · D 감싸개째(숫자·색 칸) · E 줄 통째도 흐림 · F 접는 폼 절(template·export) = 첫 판 옛 몸 그대로 */
-const pick = (br, block) => (br.byBlock || []).find((e) => e.sel && block?.matches?.(e.sel)) || null;
+const pick = (br, block) => (br.byBlock || []).find((e) => e.sel && block?.matches?.(e.sel) && (!e.when || e.when(block))) || null;
 /* only 규약(카탈로그 a43662b · 지디 261227 판 1) — 문서 줄 only:['16','33'] = 그 블럭에서만 그림 · 블럭 열쇠 = 다리 항목 block('70,71') 또는 compDoc 의 NN · 열쇠 없는 항목 = only 줄 안 그림 */
 const blkOf = (ent) => (ent?.block ? String(ent.block).split(',') : [/section-component-([^@]+)@main/.exec(ent?.compDoc || '')?.[1]].filter(Boolean));
 /* not(카탈로그 1b9ce2a): 패널의 블럭이 모두 not 일 때만 줄 뺌 — 한 블럭이라도 쓰면 그림(기능 잃음 0) */

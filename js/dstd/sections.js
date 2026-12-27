@@ -8651,7 +8651,16 @@ export default {
      "71",
      "74",
      "ng",
-     "ngc"
+     "ngc",
+     "59",
+     "60",
+     "61",
+     "63",
+     "64",
+     "65",
+     "73",
+     "x:showAnnotationProperties",
+     "69m"
     ]
    },
    {
@@ -8726,7 +8735,13 @@ export default {
      "71",
      "74",
      "ng",
-     "ngc"
+     "ngc",
+     "61",
+     "63",
+     "64",
+     "65",
+     "x:showAnnotationProperties",
+     "69m"
     ],
     "end": "end-slot-eye",
     "endNot": [
@@ -8734,7 +8749,10 @@ export default {
      "37",
      "38",
      "55",
-     "68"
+     "68",
+     "59",
+     "60",
+     "73"
     ],
     "note": "끝 칸 눈 = mol-fill 그대로(이름만 적음 · endNot 먹게) · endNot 29·37·55 칸 글자색 숨기기 없음(chart.js:45) · 38 모달 글자색 눈 늘 막힘(frame.js:164) · 68 줌 글자색 눈 없음(prop-zoom.js:186-189) · e3×d91 261227"
    },
@@ -8792,7 +8810,16 @@ export default {
      "71",
      "74",
      "ng",
-     "ngc"
+     "ngc",
+     "59",
+     "60",
+     "61",
+     "63",
+     "64",
+     "65",
+     "73",
+     "x:showAnnotationProperties",
+     "69m"
     ],
     "end": "end-slot-eye",
     "endNot": [
@@ -8852,7 +8879,15 @@ export default {
      "71",
      "74",
      "ng",
-     "ngc"
+     "ngc",
+     "59",
+     "60",
+     "61",
+     "63",
+     "64",
+     "65",
+     "73",
+     "x:showAnnotationProperties"
     ]
    },
    {
@@ -9035,7 +9070,15 @@ export default {
      "68",
      "69",
      "69m",
-     "x:slideCell"
+     "x:slideCell",
+     "59",
+     "60",
+     "61",
+     "63",
+     "64",
+     "65",
+     "73",
+     "x:showAnnotationProperties"
     ]
    },
    {
@@ -9092,7 +9135,16 @@ export default {
      "68",
      "69",
      "ng",
-     "ngc"
+     "ngc",
+     "59",
+     "60",
+     "61",
+     "63",
+     "64",
+     "65",
+     "73",
+     "x:showAnnotationProperties",
+     "69m"
     ]
    }
   ],
@@ -10023,14 +10075,30 @@ export default {
       "68",
       "69",
       "72",
-      "ngc"
+      "ngc",
+      "58",
+      "59",
+      "60",
+      "61",
+      "62",
+      "66",
+      "69m",
+      "73",
+      "x:showAnnotationProperties"
      ],
      "end-slot-ial": [
       "39",
       "47",
       "68",
       "72",
-      "ngc"
+      "ngc",
+      "59",
+      "60",
+      "61",
+      "62",
+      "66",
+      "73",
+      "x:showAnnotationProperties"
      ],
      "end-slot-fold": [
       "72"
@@ -10077,7 +10145,11 @@ export default {
     "note": "endNot 14~19(지디 261227 ① · 글 정렬 사슬 = 글 없는 에셋엔 늘 막힘 · _helpers.js:443 _alignTextChainHTML off · exceptions/asset.js:7 · 살리면 걷음) · endNot 22(G1 음성 가름 ④ · CTGTB4 22 position = shape 공용·회전·X 뿐 · 글 정렬 사슬 없음)",
     "not": [
      "47",
-     "68"
+     "68",
+     "59",
+     "60",
+     "61",
+     "66"
     ]
    },
    {
@@ -10086,7 +10158,11 @@ export default {
     "lab": "@lbl-position",
     "rid": "position",
     "not": [
-     "72"
+     "72",
+     "59",
+     "60",
+     "61",
+     "66"
     ]
    },
    {
@@ -10435,7 +10511,8 @@ export default {
      "49",
      "53",
      "68",
-     "72"
+     "72",
+     "59"
     ]
    },
    {
@@ -10487,7 +10564,9 @@ export default {
      "49",
      "53",
      "68",
-     "72"
+     "72",
+     "59",
+     "60"
     ]
    },
    {
@@ -10505,7 +10584,8 @@ export default {
      "51",
      "52",
      "53",
-     "72"
+     "72",
+     "59"
     ]
    },
    {
