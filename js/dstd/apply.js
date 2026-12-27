@@ -274,12 +274,12 @@ export function dstdApply(panel, block) {
   const G = {};
   panel.querySelectorAll('.prop-section[data-sec]').forEach((sec) => { const K = DOC_OF[sec.dataset.sec] || sec.dataset.sec; (G[K] ||= []).push(sec); });
   /* f6 = Selection 색을 special 절이 그림(card 35·36 · 판정 ①) — selection 머리가 없으면 selection 다리 노드를 품은 special 절을 표준 Selection 절로 끌어옴 · Design 탭 몫(data-sec-tab · 안 주면 Component 탭 절이라 Design 보기에서 display:none) */
-  if (!G.selection && G.special) {
+  for (const K of ['selection', 'layoutguide']) if (!G[K] && G.special) {   /* + 75 Layout Guide = 앱 special 절(prop-page.js:357-397 title 'Layout Guide') → 표준 layoutguide 절(같은 끌어옴 · e5 fix73 «절 없음» · 지디 261227) */
     const br = BRIDGE[fam] || {}, ent = pick(br, block), P = ent?.p ?? br.p ?? '';
-    const vals = Object.values({ ...(br.sec?.selection || {}), ...(ent?.sec?.selection || {}) }).flat().map((v) => v.replaceAll('{p}', P));
+    const vals = Object.values({ ...(br.sec?.[K] || {}), ...(ent?.sec?.[K] || {}) }).flat().filter((v) => typeof v === 'string').map((v) => v.replaceAll('{p}', P));
     const has = (s) => vals.some((q) => { try { return s.querySelector(/^[.\[]/.test(q) ? q : '#' + CSS.escape(q)); } catch { return false; } });
     const got = G.special.filter(has);
-    if (got.length) { got.forEach((s) => { s.dataset.stdWasSec = s.dataset.sec; s.dataset.sec = 'selection'; s.dataset.secTab = 'design'; }); G.selection = got; G.special = G.special.filter((s) => !got.includes(s)); if (!G.special.length) delete G.special; }
+    if (got.length) { got.forEach((s) => { s.dataset.stdWasSec = s.dataset.sec; s.dataset.sec = K; s.dataset.secTab = 'design'; }); G[K] = got; G.special = G.special.filter((s) => !got.includes(s)); if (!G.special.length) delete G.special; }
   }
   for (const [K, secs] of Object.entries(G)) { try { applyDoc(K, secs, fam, st, block, panel); } catch (e) { console.warn('[dstd] 절 표준 그리기 실패 — 옛 몸 그대로', K, e); } }   /* 절 하나가 깨져도 패널은 열림 */
   try { applyComp(panel, block, fam, st); } catch (e) { console.warn('[dstd] Component 절 표준 그리기 실패 — 옛 몸 그대로', e); }

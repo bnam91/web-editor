@@ -18,11 +18,12 @@ export default {
      "grid-guide:end": "{p}-grid-opts-btn",
      "padding-guide:0-0": "{p}-pad-hint-on",
      "padding-guide:0-1": "{p}-pad-hint-color",
-     "reference-images:0-0": "spl-link-count"
+     "reference-images:0-0": ["spl-link-count", "spl-collapse-all", "spl-expand-all"]
     },
     /* 75 Layout = 섹션 간격(세로만)·페이지 패딩 슬롯이 Layout 절 안(prop-page.js:348·352 · 옛 «padding 절이라 못 놓음» TODO 낡음) · 지디 261227 고칠 것 198 (a) */
     "layout": { "gap:0-1": "section-gap-number", "indiv-pad": "{p}-padx-number", "page-padx-asset:0-0": "{p}-padx-asset" },   /* Exclude asset blocks = 75 제 줄(지디 261227 ② · prop-page.js:354) */
     "export": {
+     "head:end-0": "{p}-export-toggle",   /* 머리 끝 접기 = Export 폼 여닫이(prop-page.js:414 aria-controls page-export-form · e5 fix73) */
      "format:0-0": "{p}-export-format",
      "format:0-1": "{p}-export-width",
      "export-section:0-0": "{p}-export-all-btn"
