@@ -44,6 +44,10 @@ for (const n of BLOCKS) test(`l2c ${n}`, async ({ page }) => {
   let list = [];
   if (!tabs.length) list = await page.evaluate(grab);
   else for (const t of tabs) { await page.evaluate((x) => document.querySelector(`#panel-right .prop-panel-tabs [data-rp-tab="${x}"]`).click(), t); await page.waitForTimeout(250); list.push(...(await page.evaluate(grab))); }
+  /* 두 탭 다 보이는 칸(절 밖 머리줄 · 예 29 #grd-target-row)은 탭 하나로 매기지 않음 → 한 줄 tab «both»(회차 차례·탭 기억 탓 헛 «옮김» 막음 · 탑-b·지디 261227) */
+  const byKey = new Map();
+  for (const r of list) { const o = byKey.get(r.key); if (!o) { byKey.set(r.key, r); continue; } if (o.tab !== r.tab) { o.tab = 'both'; o.vis = o.vis || r.vis; o.on = o.on || r.on; } }
+  list = [...byKey.values()];
   rows[n] = { err, tabs, n: list.length, rows: list };
 });
 
