@@ -803,9 +803,9 @@ ${std ? /* ⑤ F5-a 197·130 — 늘 보이는 슬라이더 셋 걷음 = 표준 
     commit: () => { window.pushHistory?.('선 형광펜 두께'); window.scheduleAutoSave?.(); } });
 
   // HighlightB — 스타일 토글 (line/wavy/marker)
-  propPanel.querySelectorAll('#stk-hlb-style-group .prop-align-btn').forEach(btn => {
+  propPanel.querySelectorAll('.prop-align-btn[data-style]').forEach(btn => {   // 무리 id 말고 단추 속성(U403 sticker.js BTNS 칸 흩음 · data-style = 이 패널 hlb 단추뿐)
     btn.addEventListener('click', () => {
-      propPanel.querySelectorAll('#stk-hlb-style-group .prop-align-btn').forEach(b => b.classList.toggle('active', b === btn));
+      propPanel.querySelectorAll('.prop-align-btn[data-style]').forEach(b => b.classList.toggle('active', b === btn));
       const style = btn.dataset.style;
       block.dataset.lineStyle = style;
       // 진폭(wavy·circle·double)·주기(wavy) 칸 표시 · 두들 칩은 비활성(스타일은 한 가지만 골라져 있다)
