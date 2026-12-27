@@ -44,7 +44,7 @@ for (const [name, add, cls, p, hasRadius] of CASES) {
       const n = document.getElementById(`${p}-opacity`);
       const sec = n?.closest('.prop-section[data-sec="appearance"]');
       return {
-        inPart: !!n?.closest('[data-part="appearance"] [data-field="appearance-opacity"]'),
+        inPart: !!(sec && n?.closest('[data-field="appearance-opacity"]')),   /* ★기대 바뀜(dstd 표준 절 켬 85aabc7a7) — 옛 부품(data-part) 꼴 대신 Appearance 절 안 Opacity 칸(감싸개째 옮겨 심음 · id 무변) */
         v: n?.value,
         slider: sec ? sec.querySelectorAll('input[type=range]').length : -1,
         radius: !!sec?.querySelector('[data-field="appearance-radius"]'),

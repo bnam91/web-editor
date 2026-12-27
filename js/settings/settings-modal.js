@@ -575,6 +575,30 @@
           </label>
         </div>
       </div>
+      <div class="settings-section-title" style="margin-top:22px">패널 라벨</div>
+      <div class="settings-help">우측 패널 칸 이름의 꼴과 언어를 고릅니다. 「지금 꼴」은 지금까지의 화면 그대로입니다. (저장 버튼을 눌러야 반영됨)</div>
+      <div class="settings-egg-list">
+        <div class="settings-egg-row" data-egg="panelLabelStyle">
+          <div class="settings-egg-text">
+            <div class="settings-egg-label">라벨 꼴</div>
+          </div>
+          <select class="settings-api-input" id="settings-panel-label-form">
+            <option value="asis">지금 꼴</option>
+            <option value="short">짧은 라벨</option>
+            <option value="top">줄 위 라벨</option>
+            <option value="none">라벨 없음</option>
+          </select>
+        </div>
+        <div class="settings-egg-row" data-egg="panelLabelLang">
+          <div class="settings-egg-text">
+            <div class="settings-egg-label">언어</div>
+          </div>
+          <select class="settings-api-input" id="settings-panel-label-lang">
+            <option value="en">English</option>
+            <option value="ko">한국어</option>
+          </select>
+        </div>
+      </div>
       <div style="display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap">
         <button class="settings-btn settings-btn-primary" id="settings-optimize-btn">이미지 최적화 실행</button>
         <button class="settings-btn" id="settings-externalize-rollback-btn" style="display:none">변환 되돌리기</button>
@@ -600,6 +624,16 @@
     const edgeToggle = pane.querySelector('#settings-show-link-edges');
     edgeToggle.checked = !(_draft && _draft.showScratchLinkEdges === false);
     edgeToggle.addEventListener('change', () => { if (_draft) _draft.showScratchLinkEdges = edgeToggle.checked; });
+
+    // DESIGN-TAB-STD-IMPORT-01: 패널 라벨 꼴·언어 — 같은 규율(draft → 저장 버튼). 다시 그리기는 settings:changed 를 받는 쪽 몫.
+    const pls = (_draft && _draft.panelLabelStyle) || {};
+    const plForm = pane.querySelector('#settings-panel-label-form');
+    const plLang = pane.querySelector('#settings-panel-label-lang');
+    plForm.value = pls.form || 'asis';
+    plLang.value = pls.lang || 'en';
+    const plSet = () => { if (_draft) _draft.panelLabelStyle = { form: plForm.value, lang: plLang.value }; };
+    plForm.addEventListener('change', plSet);
+    plLang.addEventListener('change', plSet);
 
     // 현재 프로젝트 상태 (main scan: 파싱 없이 수치) + 되돌리기 버튼 노출
     const stateEl = pane.querySelector('#settings-externalize-state');
@@ -800,6 +834,8 @@
         // [#16] 기본 ON 이므로 «!== false» 로 읽는다(=== true 로 읽으면 미설정이 OFF 가 된다)
         showScratchLinkEdges: _draft.showScratchLinkEdges !== false,
         higgsfieldModel: _draft.higgsfieldModel || '',   // t2-03(키는 여기 없다 — 즉시 IPC)
+        // DESIGN-TAB-STD-IMPORT-01: 고른 적 없으면 기본(asis/en) — 옛 사용자 화면 무변
+        panelLabelStyle: { form: 'asis', lang: 'en', ...(_draft.panelLabelStyle || {}) },
       });
       /* [#16] 저장 즉시 반영 — 모달을 닫고 나서야 선이 바뀌면 「저장이 됐나」를 알 수 없다.
          ⛔SPLink 가 아직 없을 수 있다(스크립트 로드 순서: settings-modal 이 scratchpad-link 보다 «앞»).

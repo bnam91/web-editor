@@ -33,7 +33,8 @@ const look = (page) => page.evaluate(() => {
     /* 120 FULLWIDTH 지킴(탑 261202 · 지디 실측 꼴): 안 칸 폭 = 절 폭 − 왼 패딩 − 오른 패딩(= space-2 + --ui-opt-col-w 엔드슬롯 칸) · 같은 판에서 잰 값끼리 */
     btnW: b ? b.getBoundingClientRect().width : null,
     bsec: b?.closest('.prop-section[data-sec]')?.dataset.sec ?? null,
-    colW: ((x) => (x ? (() => { const c = getComputedStyle(x); return x.getBoundingClientRect().width - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) - parseFloat(c.borderLeftWidth) - parseFloat(c.borderRightWidth); })() : null))(b?.closest('.prop-section[data-sec]')) };
+    /* 표준(카탈로그 sections/section-gif@main.json) 이 그렇게 정함 — 절 GIF · 행 rid create-gif(mol-sbtn · 라벨 없음 = 여섯 칸 전폭 · 일곱째 = 끝 칸 자리) · 깃발 켬 판(.prop-std .look) 안 칸 = 줄 폭 − 끝 칸 − 칸 틈 · 끔 판은 옛 자 그대로 */
+    colW: ((lk) => (lk ? (() => { const c = getComputedStyle(lk), t = c.gridTemplateColumns.split(' ').map(parseFloat); return lk.getBoundingClientRect().width - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) - t[t.length - 1] - parseFloat(c.columnGap); })() : null))(b?.closest('.prop-std .look')) ?? ((x) => (x ? (() => { const c = getComputedStyle(x); return x.getBoundingClientRect().width - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) - parseFloat(c.borderLeftWidth) - parseFloat(c.borderRightWidth); })() : null))(b?.closest('.prop-section[data-sec]')) };
 });
 
 for (const [name, make] of [['h1', "addTextBlock('h1')"], ['body', "addTextBlock('body')"], ['label', "addTextBlock('label')"], ['bullet', "addTextBlock('bullet')"], ['blank', 'addBlankTextBlock()'], ['bubble', "addSpeechBubbleBlock('left')"], ['liner', "addLinerBlock('arc-up')"]]) {

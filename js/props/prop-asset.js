@@ -104,6 +104,8 @@ export function showAssetProperties(ab) {
   /* ★t4-15 에셋 체커 톤 — 정본은 이 dataset 하나(섹션 sec.dataset.checkerTone 과 같은 이름 · 다른 요소).
      키가 없으면 라이트 = 지금까지 저장된 프로젝트는 픽셀 동일(마이그레이션 0). ⛔전역 보기설정을 되살리지 마라. */
   const _ckTone = ab.dataset.checkerTone === 'dark' ? 'dark' : 'light';
+  const _dA = !!window.dstdApply?.FAMILY?.asset;   // U403 asset#0~11(지디 261227 owner 예외) — asset 묶음 깃발 켬만 Fill 머리 [막 · 체커 톤 · 접기] · 몸 체커 줄 0 · 끔 = 옛 바이트
+  const _CK_TITLE = '이 에셋블럭의 체크무늬만 어둡게 합니다 — 흰 그림이 체커 위에서 보이게. 내보내기에는 체커가 나가지 않습니다.';
   // T-059 2라운드: 그라데이션이면 _hex6 가 #000000 으로 떨어져 Solid 복귀 = 검정이었다 → wireColorField(gradientValue)가 첫 스탑으로 채운다
   const assetBgGrad = /gradient\s*\(/i.test(currentBgColor) ? currentBgColor : '';
   const currentBgAlpha = assetBgGrad ? 100 : parseAlphaFromColor(currentBgColor);
@@ -142,15 +144,15 @@ export function showAssetProperties(ab) {
           <option value="solid">Solid — convert to rectangle</option>
         </select>
       </div>` : ''}${imgFillRow}
-      ${fillSectionHTML({ prefix: 'asset-fill', hiddenWhy: '', hidden: fillHiddenOf(ab), on: fillOn || imgRow, kind: imgRow ? 'image' : fillKindOfCss(assetBgGrad), colorHtml: colorFieldHTML({ idPrefix: 'asset-bg', hex: assetBgGrad || imgRow ? '#a0a0a0' : currentBgColor, alpha: imgRow ? 100 : currentBgAlpha, gradientCss: imgRow ? 'repeating-conic-gradient(var(--goya-checker-asset-a) 0% 25%, var(--goya-checker-asset-b) 0% 50%) 0 0 / var(--goya-checker-small-size) var(--goya-checker-small-size)' : assetBgGrad }), std: true, ...(hasImage ? {} : { varChips: imgRow ? '그림 칠엔 색 변수가 없어요' : '에셋 칠은 색 변수 묶기가 아직 없어요' }) /* QA34 3-3(지디 확정) — 빈 에셋 Fill VAR = 막힌 줄 + 까닭(S0-4 · 그림 든 에셋 imgFillRow 와 같은 꼴) · 체커(Image) 줄 = 판정 글 그대로 · 단색 칠 = 도형 :260 꼴 글(판정·8910 에 단색 글 없음) · 새 키 0 */ })}
+      ${fillSectionHTML({ prefix: 'asset-fill', hiddenWhy: '', hidden: fillHiddenOf(ab), on: fillOn || imgRow, kind: imgRow ? 'image' : fillKindOfCss(assetBgGrad), colorHtml: colorFieldHTML({ idPrefix: 'asset-bg', hex: assetBgGrad || imgRow ? '#a0a0a0' : currentBgColor, alpha: imgRow ? 100 : currentBgAlpha, gradientCss: imgRow ? 'repeating-conic-gradient(var(--goya-checker-asset-a) 0% 25%, var(--goya-checker-asset-b) 0% 50%) 0 0 / var(--goya-checker-small-size) var(--goya-checker-small-size)' : assetBgGrad }), std: true, ...(hasImage ? {} : { varChips: imgRow ? '그림 칠엔 색 변수가 없어요' : '에셋 칠은 색 변수 묶기가 아직 없어요' }), ...(_dA ? { dstd: true, canAdd: !fillOn } : {}) /* QA34 3-3(지디 확정) — 빈 에셋 Fill VAR = 막힌 줄 + 까닭(S0-4 · 그림 든 에셋 imgFillRow 와 같은 꼴) · 체커(Image) 줄 = 판정 글 그대로 · 단색 칠 = 도형 :260 꼴 글(판정·8910 에 단색 글 없음) · 새 키 0 */ })}
       <!-- 1120b A6(현빈 261120) — 「초기화」(#asset-bg-clear) 단추 걷음 -->
-      ${hasImage ? '' : `<!-- ★t4-15 체커 톤(현빈 ④) — 꼴·어휘는 섹션 라디오 그대로(새 클래스 0).
+      ${hasImage || _dA ? '' : `<!-- ★t4-15 체커 톤(현빈 ④) — 꼴·어휘는 섹션 라디오 그대로(새 클래스 0).
            ★입구 조건 없음 — 현빈 「에셋블럭은 최초 추가시에 체크배경으로 두기를 켤 필요가 없지 않아?」(빈 에셋은 늘 체커다).
            ★이미지가 있으면 숨긴다 — 체커가 안 보이니 정할 것이 없다(현빈 QA 자 「불필요한 프롭힌트는 없는지」).
            (옛 라디오 name 함정은 체크박스가 되며 사라졌다 — 1120b A5) -->
       <div class="ui-fill-slot" data-slot="below" data-slot-kind="checker"><div id="asset-bg-empty-box"><div class="prop-row">
         <!-- C7 ④(현빈 13121 · 8910 fill_v1.17 · 탑 ⓑ) — 섹션·프레임 꼴 [체커 | 체크 배경으로 두기] + 톤 엔드슬롯 · 빈 에셋은 늘 체커 = «두기» 막힘 + 까닭 · 톤 = id asset-checker-tone-on·키 checkerTone 그대로(켬 = 'dark' · 끔 = 키 지움) -->
-        <span class="prop-label">Checker</span><button type="button" class="prop-action-btn secondary" id="asset-bg-img-empty" style="flex:1" disabled aria-disabled="true" title="빈 에셋은 늘 체크 배경이에요 — 이미지를 넣으면 사라져요">Show checker</button>${checkerToneEndSlotHTML({ id: 'asset-checker-tone-on', dark: _ckTone === 'dark', title: '이 에셋블럭의 체크무늬만 어둡게 합니다 — 흰 그림이 체커 위에서 보이게. 내보내기에는 체커가 나가지 않습니다.' })}
+        <span class="prop-label">Checker</span><button type="button" class="prop-action-btn secondary" id="asset-bg-img-empty" style="flex:1" disabled aria-disabled="true" title="빈 에셋은 늘 체크 배경이에요 — 이미지를 넣으면 사라져요">Show checker</button>${checkerToneEndSlotHTML({ id: 'asset-checker-tone-on', dark: _ckTone === 'dark', title: _CK_TITLE })}
       </div></div></div>`}
   `;
   const imageSection = hasImage ? `
@@ -250,7 +252,7 @@ export function showAssetProperties(ab) {
              (★2026-10-10 에 ★실제로 ★끊었다 · ★내 명부의 ★「in-template 주석이 ★JS 를 깨뜨렸다」 그 자리) -->
 `, { fold: compTabInScope(ab) ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'asset' }), std: true }),   /* 옛 «그레인» 줄 → Effects «Noise» 카드(js/effects-noise.js · 현빈 261123) · 머리 눈 = 표준 Appearance A3 */
       // 옛 「Background」
-      sec('fill', bgSection, { headTools: _ovBtn + fillHeadToolsHTML({ prefix: 'asset-fill', on: fillOn, std: true, offToggle: true }), std: true }),   // 표준 Fill F2-2 — 칠 없음(키 없음 = 체커) · 12777 R6(현빈 12821) = ＋ 대신 접힌 토글 꼴(누름 = :615 adapter.add 그대로)
+      sec('fill', bgSection, { headTools: _ovBtn + fillHeadToolsHTML({ prefix: 'asset-fill', on: fillOn, std: true, offToggle: true, ...(_dA ? { dstd: true, checker: hasImage ? undefined : { id: 'asset-checker-tone-on', dark: _ckTone === 'dark', title: _CK_TITLE } } : {}) }), std: true }),   // U403 asset#0~11 — 깃발 켬 = 머리 [막 · 체커 톤 · 접기](A4 · frame 5258b4fa5 꼴 · 톤 id·배선 그대로) · ＋ = 몸 빈 줄(asset-fill-add 그대로) · 늘 막힌 «Show checker» 0(빈 에셋 = 늘 체커 · 켬/끔 기능 원래 없음)   // 표준 Fill F2-2 — 칠 없음(키 없음 = 체커) · 12777 R6(현빈 12821) = ＋ 대신 접힌 토글 꼴(누름 = :615 adapter.add 그대로)
       // 옛 「Border」
       /* 1120b A2(현빈 261120 「Stroke 절도 text-h1 처럼 [+]」) — 머리 «＋»(켜면 «−») · 몸 줄 = 텍스트 Stroke 와 같은 마크업(strokeSection: 두께 → 색상).
          켬 = strokeWidth > 0(저장 꼴 그대로 · 새 키 0). 위치(내부/외부)는 에셋 테두리에 없어 줄이 없다. */

@@ -24,9 +24,19 @@ test('H2 Cert Effects — 머리 = fxAddOffHTML(붙일 효과 없음 · 비활�
   assert.match(s, /\{ id: 'crt-fx-section', headTools: fxAddOffHTML\('crt', '[^']+'\) \}/);
 });
 
+/* ★기대 바뀜(지디 261227 H3 판 (a) · U403 68 Effects 접기 · 깃발 켬만): headTools 뒤 «, ...(FAMILY.frame ? { fold: 'open' } : {})» spread 하나만 덧 허용 · 그 밖 엄격 */
+const H3 = /\{ headTools: fxAddOffHTML\('zm', '[^']+'\)(?:, \.\.\.\((?:!!)?(?:window\.)?(?:dstdApply\?\.)?FAMILY\??\.frame \? \{ fold: 'open' \} : \{\}\))? \}\),\s*\n\s*sec\('special'/;
 test('H3 Zoom Effects — 머리 = fxAddOffHTML(붙일 효과 없음 · 비활성 + 까닭)', () => {
-  const s = code('props/prop-zoom.js');
-  assert.match(s, /\{ headTools: fxAddOffHTML\('zm', '[^']+'\) \}\),\s*\n\s*sec\('special'/);
+  assert.match(code('props/prop-zoom.js'), H3);
+});
+test('H3 자 이빨 — 옛 꼴·spread 꼴 초 · headTools 걷음·다른 spread 빨', () => {
+  const tail = "),\n      sec('special'";
+  const base = "{ headTools: fxAddOffHTML('zm', '까닭') }";
+  assert.match(base + tail, H3, '옛 꼴(spread 없음) 초');
+  for (const sp of ["...(FAMILY.frame ? { fold: 'open' } : {})", "...(window.dstdApply?.FAMILY?.frame ? { fold: 'open' } : {})"]) assert.match(`{ headTools: fxAddOffHTML('zm', '까닭'), ${sp} }` + tail, H3, 'spread 꼴 초: ' + sp);
+  assert.doesNotMatch("{ fold: 'open' }" + tail, H3, '[양성] headTools 걷음 빨');
+  assert.doesNotMatch("{ headTools: fxAddOffHTML('zm', '까닭'), ...(FAMILY.frame ? { fold: 'closed' } : {}) }" + tail, H3, '[양성] 다른 spread 빨');
+  assert.doesNotMatch("{ headTools: fxAddOffHTML('zm', '까닭'), extra: 1 }" + tail, H3, '[양성] 다른 덧 빨');
 });
 
 test('H4 Coin Position — 머리 = positionHeadToolsHTML(회전 없음 = 막힘 표식)', () => {

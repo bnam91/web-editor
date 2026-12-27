@@ -186,7 +186,7 @@ export function showCouponProperties(block, slotKey) {
     }),
     /* 옛 「Coupon」 절 → Type(프리셋)·Size(폭·높이)·Appearance(모서리)·Fill(색) · 옛 「글자 칸 n」 → Content(목록 ＋ 고른 칸 하나) */
     sections: [
-      sec('position', positionSectionHTML({ prefix: 'cpn', flowAlign6: compTabInScope(block), posEl: block }), { headTools: positionHeadToolsHTML({ ialId: 'cpn-float-toggle', ialOn: isFloat(block) }) }),   // 234 IAL — 흐름 = X/Y disabled · 떠 있음 = 정렬·X/Y
+      sec('position', positionSectionHTML({ prefix: 'cpn', flowAlign6: compTabInScope(block), posEl: block }).replace('<div class="prop-row" data-float-align-row=', '<div class="prop-row" id="cpn-align-row" data-float-align-row='), { headTools: positionHeadToolsHTML({ ialId: 'cpn-float-toggle', ialOn: isFloat(block) }) }),   // 234 IAL — 흐름 = X/Y disabled · 떠 있음 = 정렬·X/Y
       sec('kind', couponPresetChipsHTML(block)),
       sec('content', `
       <div class="prop-hint" style="padding:2px 8px;line-height:1.5">★캔버스에서 글자를 누르면 <b>그 칸만</b> 열립니다. 지금은 ${openKey ? `<b>${_esc(openKey)}</b> 칸이 열려 있습니다.` : '아무 칸도 펼치지 않은 상태입니다.'}${couponStubHasRoom(block) ? '' : `
@@ -198,9 +198,9 @@ ${openKey ? _slotPanelHTML(block, openKey) : ''}`),
         w: { id: 'cpn-width-number', min: L.width.min, max: L.width.max, value: width },
         h: { id: 'cpn-height-auto', max: 0, value: 0, auto: true } })}
       <div class="prop-row" title="비율 16:9 를 블럭이 스스로 지킵니다 (비율 고르기는 2단계)"><span class="prop-label">비율</span><span class="prop-value-text">16:9 · 높이 ${boxH}px</span></div>`),   // 옛 «높이» 값 줄 꼴 그대로(⛔prop-hint 로 두면 칸 열림 때 패널 안내가 3개 → 게이트 «prop-hint > 2»)
-      sec('appearance', appearanceSectionHTML({ prefix: 'cpn', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'cpn-radius-number', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: radius, min: L.radius.min, max: L.radius.max }, std366: _f6 }), { ..._fd, headTools: appearanceHeadToolsHTML({ prefix: 'cpn' }) }),   // ★표준 Appearance A2 — 옛 _pairRow 슬라이더 걷음 · 숫자 칸 id·dataset.radius·L.radius 무변
+      sec('appearance', appearanceSectionHTML({ prefix: 'cpn', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'cpn-radius-number', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: radius, min: L.radius.min, max: L.radius.max }, std366: _f6 }).replace('<div class="ui-appearance"', '<div class="ui-appearance" id="cpn-app-box"'), { ..._fd, headTools: appearanceHeadToolsHTML({ prefix: 'cpn' }) }),   // ★표준 Appearance A2 — 옛 _pairRow 슬라이더 걷음 · 숫자 칸 id·dataset.radius·L.radius 무변
       sec('fill', `
-      ${fillSectionHTML({ prefix: 'cpn-fill', std: _f6, hiddenWhy: '', hidden: fillHiddenOf(block), on: bodyCol !== 'transparent', colorHtml: colorFieldHTML({ idPrefix: 'cpn-body', hex: _swatchHex(bodyCol, COUPON_DEFAULTS.bodyCol), alpha: parseAlphaFromColor(bodyCol) }) })}${_f6 ? '' : _stubRow}`, { headTools: fillHeadToolsHTML({ prefix: 'cpn-fill', std: _f6, on: bodyCol !== 'transparent' }) }),
+      ${fillSectionHTML({ prefix: 'cpn-fill', std: _f6, hiddenWhy: '', hidden: fillHiddenOf(block), on: bodyCol !== 'transparent', colorHtml: colorFieldHTML({ idPrefix: 'cpn-body', hex: _swatchHex(bodyCol, COUPON_DEFAULTS.bodyCol), alpha: parseAlphaFromColor(bodyCol) }) }).replace('<div class="ui-fill" ', '<div class="ui-fill" id="cpn-fill-box" ')}${_f6 ? '' : _stubRow}`, { headTools: fillHeadToolsHTML({ prefix: 'cpn-fill', std: _f6, on: bodyCol !== 'transparent' }) }),
       sec('special', _f6 ? _stubRow : '', { title: 'Coupon' }),   // 표준 Fill F5-1 — 본체 = 표준 줄(없음 = 'transparent' · 블럭 색 검사가 받음) · 스텁색 = 부위 색 줄 그대로
     ],
   });

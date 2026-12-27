@@ -49,10 +49,11 @@ const readGaps = (page) => page.evaluate(() => {
     out.push({ sec: s.dataset.sec || 'layout-group', last: i === secs.length - 1, gap: Math.round((s.getBoundingClientRect().bottom - maxB) * 100) / 100 });
   });
   const css = getComputedStyle(document.documentElement);
-  return { gaps: out, tok: parseFloat(css.getPropertyValue('--ui-sec-body-pb')), tokLast: parseFloat(css.getPropertyValue('--ui-space-2')) };
+  return { gaps: out, tok: parseFloat(css.getPropertyValue('--ui-sec-body-pb')), tokLast: parseFloat(css.getPropertyValue('--ui-space-2')), std: !!document.querySelector('#panel-right .prop-std') };
 });
 /* 맨 끝 절은 틀이 패널 끝 여백(--ui-space-2)을 따로 준다 — 그 절도 «꼬리 margin 0 + 토큰» 이어야 한다 */
-const judgeGaps = ({ gaps, tok, tokLast }) => gaps.filter((g) => Math.abs(g.gap - (g.last ? tokLast : tok)) > 0.5).map((g) => `${g.sec}=${g.gap}`);
+/* 8910 live(w4-8910-verdict · 블럭 04 · 13 절 다 · 끝 Templates 도) = 모든 절 끝 같음 · «끝 절 = --ui-space-2» 규칙은 표준에 없음 — 깃발 켬 판(.prop-std) 기대 = 모든 절 끝 --ui-sec-body-pb(16) · 끔 판 옛 끝 절 규칙 그대로 */
+const judgeGaps = ({ gaps, tok, tokLast, std }) => gaps.filter((g) => Math.abs(g.gap - (g.last && !std ? tokLast : tok)) > 0.5).map((g) => `${g.sec}=${g.gap}`);
 
 test('B1 ★펼친 절 아래 여백이 전부 --ui-sec-body-pb — Effects(카드 있음)도 다른 절과 같다', async ({ page }) => {
   const errs = await scene(page);
@@ -72,7 +73,9 @@ test('B1b ★내장 양성대조 — Effects 카드 꼬리에 margin 을 심으�
   await openText(page);
   await addFx(page, 'txt', 'reflect');   // ★기대 바뀜(C7 넓은 판 · 13108 E1 — Effects 머리 [+] 걷음 → 몸 드롭다운 · grad _fx-add addFx/openFxBody · 탑 261208) — 옛 = #txt-fx-add-btn → [data-fx=reflect]
   await expect(page.locator('#txt-fx-list')).toBeAttached();
-  await page.evaluate(() => { const l = document.getElementById('txt-fx-list'); const last = l.lastElementChild || l; last.style.marginBottom = '17px'; });
+  /* 8910 live(w4-8910-verdict · section-effects@main · 블럭 04 · 절 Effects · 행 rid effects) — 깃발 켬 판 Effects 몸 마지막 보이는 것 = 효과 드롭다운 줄(.prop-std-rest) → 심는 자리 = 그 몸의 마지막 보이는 요소 · 끔 판 옛 #txt-fx-list 꼬리 그대로 */
+  await page.evaluate(() => { const l = document.getElementById('txt-fx-list'), body = l.closest('.prop-sec-body'), std = body?.querySelector(':scope > .prop-std');
+    const last = std ? [...body.children].filter((e) => e.getClientRects().length).pop() : (l.lastElementChild || l); last.style.marginBottom = '17px'; });
   expect(judgeGaps(await readGaps(page)).join(' | '), '★꼬리 margin 을 못 잡는다 — B1 은 공짜 초록이다').toContain('effects=');
 });
 
@@ -87,7 +90,8 @@ test('R1 ★Body → Tag → Body — 태그 칸이 제 절(Appearance·Fill·Si
   await rpTabIf(page, 'component');   // ★기대 바뀜(366 C 차례 5 · ad894f04b) — Type 띠(kind) = Component 탭
   await pickTextKind(page, 'tb-label', { via: 'plain', back: null });
   await expect(page.locator('#label-radius-number')).toBeAttached();
-  expect(await where()).toEqual({ 'label-radius-number': 'appearance', 'label-bg-color': 'kind',   /* ★기대 바뀜(⑥-d ① 7dc0e6379 · 13590) — 태그 배경색 줄 = Component Type 끝(data-own=kind) */  'label-pill-height-number': 'kind', 'label-shape-select': 'kind' });   // ★기대 바뀜(366 L · 현빈 12601 · f96e6b4d2) — 태그 높이 = 태그에만 있는 칸 → Kind   // ★기대 바뀜(327 · 지디·탑 261201): Tag Style = Kind 절 «Style» 드롭다운 ·   // ★기대 바뀜(rpqa asks A8 · 지디 261128 «Tag Style = Appearance» — Tag 꼴 고르기 칩이 Typography 에서 Appearance 로)
+  /* ★기대 갈음(지디 261227 16 갈래 (가) · b14d25e1): 태그 배경색·높이·Style 셋 = Component 탭 06 Tag 제 절 special:Tag(6e5ac5ad6) · 모서리 = appearance 그대로 */
+  expect(await where()).toEqual({ 'label-radius-number': 'appearance', 'label-bg-color': 'special',   /* ★기대 바뀜(⑥-d ① 7dc0e6379 · 13590) — 태그 배경색 줄 = Component Type 끝(data-own=kind) */  'label-pill-height-number': 'special', 'label-shape-select': 'special' });   // ★기대 바뀜(366 L · 현빈 12601 · f96e6b4d2) — 태그 높이 = 태그에만 있는 칸 → Kind   // ★기대 바뀜(327 · 지디·탑 261201): Tag Style = Kind 절 «Style» 드롭다운 ·   // ★기대 바뀜(rpqa asks A8 · 지디 261128 «Tag Style = Appearance» — Tag 꼴 고르기 칩이 Typography 에서 Appearance 로)
   /* #364 ⓑ — 칩 active | select 값(f7 머지 뒤 칩 갈래 지움) */
   expect(await page.evaluate(() => { const s = document.querySelector('#type-section #txt-kind'); return s ? s.value : (document.querySelector('#type-section [data-cls="tb-label"]')?.classList.contains('active') ? 'tb-label' : null); }), '다시 그린 패널도 Tag 가 골라짐').toBe('tb-label');
   /* a11y — 다시 그린 뒤 포커스가 누른 타입 단추에 있다. 양성대조: wireTypeSection 의 `…[data-cls=…]?.focus()` 를 지우면 빨강(포커스가 body) */

@@ -100,7 +100,7 @@ export function showDividerProperties(block) {
       </div>
       ${hasPct ? `<div class="prop-row" data-own="special:Line" style="display:${isVertical?'none':'flex'}">
         <button class="prop-btn" id="dvd-wpct-reset" style="width:100%" title="%너비·정렬 키를 지우고 px 너비(가운데)로">px 로 되돌리기</button>
-      </div>` : ''}`, { title: 'Line' }),   /* 굵기 상한 40 = 9470 10 DIVIDER(탑 판정 «상한 40 둠» · C7c merge) */
+      </div>` : ''}`, { title: 'Line', fold: window.dstdApply?.FAMILY?.shape && compTabInScope(block) ? 'open' : undefined }),   // U403 F6 — Component 머리 끝 접기(section-component-33 end-slot-fold · 끔 = 옛 바이트)   /* 굵기 상한 40 = 9470 10 DIVIDER(탑 판정 «상한 40 둠» · C7c merge) */
       /* ★표준 Layout L2·L3(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 옛 dvd-width/length/pady/padx-slider 걷음 · 숫자 칸 id·키·범위 무변
          ★전폭 = 너비 칸 max(fullW) — 라벨 끌기·숫자로 max 에 닿으면 «전폭»(키 지움 · 탑 판정 261125 · 새 모드 0) · 전폭 사슬 막힘(부품 chain.blocked)은 사슬 없는 한 칸이라 해당 없음
          너비·길이 = 한 칸(one · ↔/↕) · 패딩 = 축마다 제 상한(좌우 2000 · 상하 120) */

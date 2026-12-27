@@ -29,17 +29,17 @@ const _cellBgOn = (c) => !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(_cellBg(c));
 function _setCellBg(c, v) { c.style.backgroundImage = ''; c.style.backgroundColor = v; c.dataset.bg = v; syncFrameBgVars(c); window.__gdTextTone?.syncFrameTextTone?.(c); }   // FRAME-TEXT-AUTO-TONE ⓐ 칸 = 프레임
 function _cellRowsHTML(block, st, selCell) {
   const cells = slideCells(block), n = cells.length, L = _sldLen(block, st), Lc = _sldCross(block, st);   // 칸 줄 숫자칸도 px 보임 · 저장 %(지디 판 «% 저장 칸 다 px» · b-빨 3453fbab0)
-  const rows = cells.map((c, i) => `<div class="prop-row prop-row--wide sld-cell-row${c === selCell ? ' active' : ''}" data-idx="${i}">
+  const rows = cells.map((c, i) => `<div class="prop-row${window.dstdApply?.FAMILY?.frame ? '' : ' prop-row--wide'} sld-cell-row${c === selCell ? ' active' : ''}" data-idx="${i}"${window.dstdApply?.FAMILY?.frame ? ' style="flex-wrap:wrap;"' : ''}>
         <span class="prop-label">Cell ${i + 1}</span>
         <input type="number" class="prop-number sld-cw" min="${_sldPxRange(L).min}" max="${_sldPxRange(L).max}" step="1" value="${_sldPx(normCardW(c.dataset.w) ?? st.layout.cardW, L)}" aria-label="Cell ${i + 1} ${slideAxis(st.fx) === 'y' ? 'height' : 'width'}" title="This cell ${slideAxis(st.fx) === 'y' ? 'height' : 'width'} (px)">${slideAxis(st.fx) === 'y' ? '' : `
         <input type="number" class="prop-number sld-ch" min="${_sldPxRange(Lc).min}" max="${_sldPxRange(Lc).max}" step="1" value="${_sldPx(normCardH(c.dataset.h) ?? 100, Lc)}" aria-label="Cell ${i + 1} height" title="This cell height (px)">`}
-        <button class="prop-btn sld-cell-up" title="${i === 0 ? 'Already first' : 'Move up'}"${i === 0 ? ' disabled' : ''}>${TRI_UP_ICON_SVG}</button>
+        ${window.dstdApply?.FAMILY?.frame ? '<span style="display:flex;gap:4px;margin-left:auto">' : ''}<button class="prop-btn sld-cell-up" title="${i === 0 ? 'Already first' : 'Move up'}"${i === 0 ? ' disabled' : ''}>${TRI_UP_ICON_SVG}</button>
         <button class="prop-btn sld-cell-down" title="${i === n - 1 ? 'Already last' : 'Move down'}"${i === n - 1 ? ' disabled' : ''}>${TRI_DOWN_ICON_SVG}</button>
-        <button type="button" class="prop-icon-btn sld-cell-del" title="${n <= 1 ? 'Only one cell — cannot delete' : 'Delete'}" aria-label="Delete"${n <= 1 ? ' disabled' : ''}>−</button>
+        <button type="button" class="prop-icon-btn sld-cell-del" title="${n <= 1 ? 'Only one cell — cannot delete' : 'Delete'}" aria-label="Delete"${n <= 1 ? ' disabled' : ''}>−</button>${window.dstdApply?.FAMILY?.frame ? '</span>' : ''}
       </div>`).join('');
   const k = selCell ? cells.indexOf(selCell) : -1;
   return `${rows}
-      <div class="prop-row prop-row--wide"><button class="prop-btn" id="sld-add-cell" style="width:100%"${n >= SLIDE_MAX ? ' disabled' : ''}>+ Add frame (${n}/${SLIDE_MAX})</button></div>
+      <div class="prop-row${window.dstdApply?.FAMILY?.frame ? '' : ' prop-row--wide'}"><button class="prop-btn" id="sld-add-cell" style="width:100%"${n >= SLIDE_MAX ? ' disabled' : ''}>+ Add frame (${n}/${SLIDE_MAX})</button></div>
       ${k >= 0 ? _cellPartsHTML(selCell, k, st) : ''}`;
 }
 /* SLIDE-CELL-PANEL-PARITY-01(135)→02(142) — 고른 칸 부품(대조표 handoff/TABLE-slide-cell-vs-frame-panel-261119.md) · 142 부터 코너·배경색·투명도는 칸의 프레임 패널 몫. */

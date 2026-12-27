@@ -117,7 +117,7 @@ export function expandSection(key) {
   for (const btn of document.querySelectorAll('[data-fold-for]')) {
     if (btn.getAttribute('aria-expanded') === 'true') continue;
     const box = document.getElementById(btn.dataset.foldFor);
-    if (box && (box.dataset.sec === key || box.querySelector(`[data-sec="${key}"]`))) btn.click();
+    if (box && (box.dataset.sec === key || box.querySelector(`[data-sec="${key}"]`) || box.matches(`[data-std-has~="${key}"]`) || box.querySelector(`[data-std-has~="${key}"]`))) btn.click();   /* data-std-has = dstd 가 보관함으로 옮긴 합친 절 키(깃발 끔 = 속성 0) */
   }
 }
 if (typeof window !== 'undefined') window.expandPanelSection = expandSection;
@@ -135,12 +135,70 @@ const _withStdFolds = (sections, block) => {
   const noLay = !!block?.matches?.(LAYOUT_FOLD_SKIP);
   return sections.map((s) => (s && typeof s === 'object' && !s.fold && STD_FOLD_366[s.key] && !(noLay && s.key !== 'position') ? { ...s, fold: STD_FOLD_366[s.key] } : s));
 };
+/* U403 A2 — dstd 표준 Position 절(data-std-doc) 머리 끝 = 카탈로그 section-position@main [align-target][ial][fold] · 깃발 끔(표준 절 0) = 손 0.
+ *  담는 블럭(자식 토글 있는 정렬 상자)만 = 정렬 줄 끝 «자식» 토글(_helpers _alignTargetEndHTML)을 머리로 옮김 — 누름은 overlay-float.js 위임([data-align-target-v]) 그대로 · 눌림 칠 = 상자에 자식 줄이 보이나.
+ *  그 밖 블럭 = 토글 안 그림(꺼진 칸 0 · 지디) · 사슬(Also align text)은 줄 끝에 그대로. */
+function _posHeadAlignTarget(panel) {
+  const sec = panel.querySelector('.prop-section[data-sec="position"][data-std-doc]'), head = sec?.querySelector(':scope > .prop-sec-head');
+  const title = head?.querySelector(':scope > .prop-section-title');
+  const box = panel.querySelector('[data-align-target-box]'), g = box?.querySelector('[data-align-target]'), btn = g?.querySelector('[data-align-target-v]');
+  if (!title || !btn || head.querySelector(':scope > [data-align-target]')) return;
+  box.querySelector(':scope > template')?.content.querySelectorAll('[data-align-target]').forEach((x) => x.remove());
+  const paint = () => { const on = !!box.querySelector(':scope > [data-float-align-row="child"]'); btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', String(on)); };
+  btn.addEventListener('click', () => setTimeout(paint, 0));
+  title.after(g);
+}
+/* U403 A3 — dstd 표준 Appearance 절 머리 끝 = 카탈로그 section-appearance@main [app-eye][fold] · 접기를 안 넘긴 블럭(29·37·55 그리드 · 59~66·73 스티커)에 공용 접기(처음 펼침) · 깃발 끔 = 손 0 */
+/* U403 A1 — dstd 표준 Templates 절(지디 판: 머리 끝 = 절 접기 · 폼 늘 펼침) · 새 폴더 이름 칸 = 늘 보임(꺼진 칸 0 · 글 넣으면 폴더 고르개가 New folder… 로) · 깃발 끔 = 손 0 */
+function _tplHeadFold(panel) {
+  const sec = panel.querySelector('.prop-section[data-sec="template"][data-std-doc]'), head = sec?.querySelector(':scope > .prop-sec-head');
+  if (!head || !sec.id) return;
+  const form = sec.querySelector('#blk-tpl-form'), folder = sec.querySelector('#blk-tpl-folder'), fnew = sec.querySelector('#blk-tpl-folder-new');
+  if (form) form.hidden = false;
+  if (fnew && folder && !fnew.dataset.stdOpen) { fnew.dataset.stdOpen = ''; fnew.style.display = 'block';
+    fnew.addEventListener('input', () => { if (fnew.value.trim()) folder.value = '__new__'; });
+    folder.addEventListener('change', () => { if (folder.value !== '__new__') fnew.value = ''; }); }
+  if (!head.querySelector(':scope > [data-fold-for]')) head.insertAdjacentHTML('beforeend', foldToggleHTML({ forId: sec.id, title: sec.dataset.title || SECTION_TITLE.template, open: true }));
+}
+function _appHeadFold(panel) {
+  const sec = panel.querySelector('.prop-section[data-sec="appearance"][data-std-doc]'), head = sec?.querySelector(':scope > .prop-sec-head');
+  if (!head || !sec.id || head.querySelector(':scope > [data-fold-for]')) return;
+  head.insertAdjacentHTML('beforeend', foldToggleHTML({ forId: sec.id, title: sec.dataset.title || SECTION_TITLE.appearance, open: true }));
+}
+/* U403 Component 머리 — dstd 가 돈 패널(data-std-doc 있음)만 · 문서 section-component-NN@main 머리 = [제목 … fold]:
+ *  ① Component 절(content · kind · special:* · Design 탭 몫 빼고) 머리에 접기 없으면 공용 접기(처음 펼침)
+ *  ② kind 띠(머리 없음 · 끝 단추만 .prop-kind-band-tools) = 그 줄을 맨 위 표준 머리로(제목 + 단추 + 접기) — 띠 class·자리는 그대로(Design 보기 숨김 css) */
+function _compHeadFolds(panel) {
+  if (!panel.querySelector('[data-std-doc]')) return;
+  panel.querySelectorAll(':scope > .prop-section:is([data-sec-state="content"], [data-sec-state="kind"], [data-sec-state^="special:"]):not([data-sec-tab="design"])').forEach((sec) => {
+    const head = sec.querySelector(':scope > .prop-sec-head');
+    if (!head || !sec.id || head.querySelector(':scope > [data-fold-for]')) return;
+    head.insertAdjacentHTML('beforeend', foldToggleHTML({ forId: sec.id, title: head.querySelector('.prop-sec-title-text')?.textContent || '', open: true }));
+  });
+  const band = panel.querySelector('.prop-kind-band'), title = band?.dataset.title;
+  if (!band?.id || !title || band.querySelector(':scope > .prop-sec-head')) return;
+  let row = band.querySelector(':scope > .prop-kind-band-tools');
+  if (!row) { row = document.createElement('div'); row.className = 'prop-kind-band-tools'; }
+  row.classList.add('prop-section-title-row', 'prop-sec-head');
+  row.style.justifyContent = 'space-between'; row.style.marginTop = '0';
+  row.insertAdjacentHTML('afterbegin', `<div class="prop-section-title" id="${band.id}-head" role="heading" aria-level="3"><span class="prop-sec-title-text">${escHtml(title)}</span></div>`);
+  row.insertAdjacentHTML('beforeend', foldToggleHTML({ forId: band.id, title, open: true }));
+  band.prepend(row);
+}
+/* 늦게 붙은 Component 절(13 라이너 Liner·Curve · liner-transform.js) 도 같은 접기 — 클래식 스크립트라 전역(ask text#14 · 지디 261227) */
+if (typeof globalThis !== 'undefined') globalThis.compHeadFolds = _compHeadFolds;
 export function renderPanel(block, { header = '', sections = [], panel = '', page = false } = {}) {
   _renderGen++;
   if (compTabInScope(block, page) || std366InScope(block)) sections = _withStdFolds(sections, block);   // 범위 30 = 26 + 갈래 끝(23 선·24 화살표 · 34 간격·72 다중 = 표준 몫 없음/표준 카드뿐 = 손 0) · 탭 줄 범위는 그대로 26
   const tpl = blockTemplateSection(block, sections);
   const std = compTabInScope(block, page) && sections.some((s) => s && s.key === 'typography');   // ★366 갈래 T — 범위 블럭 + typography 절 = 표준 절 순서(옵트인 · 그 밖 옛 바이트)
   propPanel.innerHTML = buildPanelHTML({ header, sections: tpl ? [...sections, tpl] : sections, panel: std && !/std$/.test(panel) ? (panel ? panel + '+std' : 'std') : panel });
+  /* dstd 바탕 고리(P4) — 이름 import 0(순환 0) · apply.js 없거나 FAMILY 끔 = 손 0 = 옛 바이트 */
+  /* U403 A4 ③ — 블럭 없는 패널(75 페이지 · 72 여럿 고름) 표식 = bridge/misc.js sel [data-dstd-panel] · misc 깃발 켬일 때만(끔 = 속성 0 = 옛 바이트) · 묶음 고름은 apply.js
+   * shortcut: 블럭 없음 + 절 있음 = multi(renderPanel(null) 부르는 곳 = prop-page·prop-multisel·prop-annotation 비우기뿐) — 새 null 패널 생기면 부르는 쪽 인자로 */
+  if (propPanel.dataset) { const dp = !globalThis.dstdApply?.FAMILY?.misc || block ? '' : page ? 'page' : sections.length ? 'multi' : ''; if (dp) propPanel.dataset.dstdPanel = dp; else delete propPanel.dataset.dstdPanel; }
+  globalThis.dstdApply?.(propPanel, block, sections);
+  if (propPanel.querySelector) { _posHeadAlignTarget(propPanel); _appHeadFold(propPanel); _tplHeadFold(propPanel); _compHeadFolds(propPanel); }
   if (propPanel.querySelector) { if (compTabInScope(block, page)) mountPanelTabs(block, sections); else if (propPanel.hasAttribute('data-rp-view')) propPanel.removeAttribute('data-rp-view'); }   // 유닛 vm 의 가짜 propPanel(innerHTML 만)엔 DOM 이 없다 · 범위 밖 = 409② 전 바이트 그대로
   if (tpl) wireBlockTemplate(block);
   if (propPanel.querySelector) wireFolds(propPanel, block?.id || (page ? '__page' : ''));   // 366 ⑯ 공용 접기(fold 절 있을 때만 일함)
@@ -194,7 +252,8 @@ let _tabBlock = null, _tab = 'design';
 let _tabPrev = null;
 let _tabWant = null;   // 시트 283 HF09141-UNDO-TAB-RESET-13-01 — 그릴 때 Component 절 0(라이너 Curve 처럼 뒤에 덧붙음)이라 design 으로 돌린 «같은 블럭 기억 탭» · refreshPanelTabs 가 절 생기면 되돌림 · 손 누름·블럭 바뀜 = 걷음   // 같은 틱 안 «다른 패널 거쳐 같은 블럭으로» 되돌아옴(⌘Z 복원 = deselect → 섹션 패널 → 그 블럭) = 다시 그림으로 침 · 틱 넘으면 걷음(T4 블럭 바꿈 = Design 그대로)
 function mountPanelTabs(block, sections) {
-  const has = panelHasComp(sections);
+  /* dstd 덧 머리 절(applyComp compBody · data-std-comp-sec)은 sections 밖에서 위(dstdApply)가 지음 → 같이 셈(70·71·74 숨은 블럭 줄 · 깃발 끔 = 그 절 0 = 옛 셈) */
+  const has = panelHasComp(sections) || !!propPanel.querySelector('.prop-section[data-std-comp-sec]');
   const tabKey = block?.id || block;   // 366 C 차례 5 · l4b M2 — 열쇠 = id(⌘Z 복원 = 새 요소 · 같은 id)
   if (tabKey !== _tabBlock) {
     const back = _tabPrev && _tabPrev.key === tabKey ? _tabPrev.tab : null;
@@ -212,7 +271,7 @@ function mountPanelTabs(block, sections) {
  *  셈 = panelHasComp 한 곳(지금 패널 DOM 의 절 → 같은 {key, title, html} 꼴) · 탭 줄 없으면(범위 밖) 손 0 · 켬/끔은 단추 속성만(그릴 때 panelTabsHTML 과 같은 값) */
 export function refreshPanelTabs(panel = propPanel) {
   const btn = panel?.querySelector?.('.prop-panel-tabs [data-rp-tab="component"]'); if (!btn) return;
-  const has = panelHasComp([...panel.querySelectorAll('.prop-section[data-sec]')].map((e) => ({ key: e.dataset.sec, tab: e.dataset.secTab, title: e.querySelector(':scope > .prop-sec-head .prop-sec-title-text')?.textContent.trim(), html: e.innerHTML })));
+  const has = panelHasComp([...panel.querySelectorAll('.prop-section[data-sec]')].filter((e) => !(e.hasAttribute('data-std-comp-sec') && e.style.display === 'none')).map((e) => ({ key: e.dataset.sec, tab: e.dataset.secTab, title: e.querySelector(':scope > .prop-sec-head .prop-sec-title-text')?.textContent.trim(), html: e.innerHTML })));
   btn.disabled = !has;
   if (has) { btn.removeAttribute('aria-disabled'); btn.removeAttribute('title'); if (_tabWant && _tabWant.key === _tabBlock && _tab === 'design') _setPanelTab(_tabWant.tab); _tabWant = null; } else { btn.setAttribute('aria-disabled', 'true'); btn.setAttribute('title', COMP_NONE_WHY); if (_tab === 'component') _setPanelTab('design'); }
 }
@@ -239,7 +298,7 @@ export function blockTemplateSection(block, sections = [], opts = {}) {
       <div class="prop-tpl-form" id="blk-tpl-form" hidden>
         <input type="text" class="tpl-name-input" id="blk-tpl-name" placeholder="템플릿 이름" aria-label="템플릿 이름">
         <select class="prop-select prop-tpl-folder" id="blk-tpl-folder" aria-label="폴더"></select>
-        <input type="text" class="tpl-name-input" id="blk-tpl-folder-new" placeholder="새 폴더 이름..." aria-label="새 폴더 이름" hidden>
+        <div id="blk-tpl-folder-new-wrap" style="display:contents"><input type="text" class="tpl-name-input" id="blk-tpl-folder-new" placeholder="새 폴더 이름..." aria-label="새 폴더 이름" hidden></div>
         <input type="text" class="tpl-name-input" id="blk-tpl-tags" placeholder="태그 (쉼표 구분)" aria-label="태그">
         <button type="button" class="prop-action-btn primary" id="blk-tpl-save">Save as block template</button>
       </div>`, tog = `

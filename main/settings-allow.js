@@ -8,7 +8,11 @@ const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const str = (v) => typeof v === 'string';
 const bool = (v) => typeof v === 'boolean';
 const spec = (v) => str(v) && /^[A-Za-z0-9+]*$/.test(v);   // 단축키 꼴 'Meta+Shift+KeyG'
-const TOP = { autoExternalizeOnOpen: bool, showScratchLinkEdges: bool, higgsfieldModel: str };
+// DESIGN-TAB-STD-IMPORT-01: { form, lang } 두 열쇠만 · 열거형 밖·다른 열쇠(__proto__ 포함) 거절
+const panelLabelStyle = (v) => isObj(v) && Object.getPrototypeOf(v) === Object.prototype
+  && Object.keys(v).every((k) => k === 'form' || k === 'lang')
+  && ['asis', 'short', 'top', 'none'].includes(v.form) && ['en', 'ko'].includes(v.lang);
+const TOP = { autoExternalizeOnOpen: bool, showScratchLinkEdges: bool, higgsfieldModel: str, panelLabelStyle };
 const NESTED = {
   apiKeys:    { names: ['openai', 'gemini', 'anthropic', 'removebg'], ok: str },
   shortcuts:  { names: ['addGap', 'addText', 'addAsset', 'addSection', 'pinToggle', 'groupBlocks', 'ungroup', 'wrapInFrame'], ok: spec },

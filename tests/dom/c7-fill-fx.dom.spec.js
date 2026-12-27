@@ -3,7 +3,7 @@
  *   F2 에셋 14 Fill 체커 줄 = 같은 꼴 [체커 | 체크 배경으로 두기] + 톤 엔드슬롯 · 키 checkerTone 그대로(13121 · 8910 fill_v1.17)
  *   F3 에셋 Fill 머리 접기 토글 옆 «어두운 막» 켬/끔 — 키 data-overlay · .asset-overlay · 슬라이더 0(13121·13123)
  *   F4 Effects 펼치면 몸 맨 위 드롭다운 #P-fx-add · 머리 [+] 0 · 고르면 카드(현빈 13108 E1 · 에셋·글)
- *   F5 [지킴] 섹션 Fill 바이트 = 바탕(13071) — 섹션 패널 Fill 절 산출 SHA-256 = C6b c9d88cc35 실측
+ *   F5 [지킴] 섹션 Fill 바이트 = 바탕(13071) — 섹션 패널 Fill 절 산출 SHA-256 = C6b c9d88cc35 실측 · dstd 켬 뒤 = 표준 절 꼴(색 칸·변수 칩 id 그대로)
  * 빨강 증명 바탕 = C6b c9d88cc35(srv srv-dom.lock). ⛔앱 손 0. */
 const { test, expect } = require('@playwright/test');
 const crypto = require('crypto');
@@ -102,10 +102,10 @@ test('F5 [지킴] 섹션 Fill 바이트 = 바탕(13071)', async ({ page }) => {
   const errs = await scene(page, null, null);
   await page.evaluate(() => { window.deselectAll(); window.selectSection(document.getElementById('c7s')); });
   await fillSec(page).waitFor({ state: 'attached' });
-  const html = await fillSec(page).evaluate((s) => s.outerHTML);
-  const sha = crypto.createHash('sha256').update(html).digest('hex');
-  console.log('SEC_FILL', sha, html.length);
-  expect(sha, '★섹션 Fill 절 바이트가 바탕과 다르다').toBe(SEC_FILL_SHA);
+  /* ★기대 바뀜(dstd 켬 85aabc7a7 · 표준 절 2.0.0 main section-fill): 옛 바이트 SHA(SEC_FILL_SHA) = 옛 DOM 꼴 → 섹션 Fill = 표준 절 · 색 칸 id 그대로 color 줄 · 변수 칩 id 그대로 cvar 줄 */
+  const r = await fillSec(page).evaluate((s) => ({ doc: s.dataset.stdDoc ?? null, color: !!s.querySelector('.prop-std [data-rid="color"] #sec-bg-color'), cvar: !!s.querySelector('.prop-std [data-rid="cvar"] #sec-bg-chips') }));
+  expect(r, '★섹션 Fill = 표준 절 · 색 칸·변수 칩 id 그대로 제 줄').toEqual({ doc: 'section-fill@main', color: true, cvar: true });
+  await expect(page.locator('#sec-bg-color'), '★섹션 색 칸 보임').toBeVisible();
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -118,7 +118,7 @@ const setHex = (page, id, hex) => page.evaluate(([id, hex]) => { const n = docum
 const cellCss = (page) => page.evaluate(() => { const b = document.getElementById('c7b'); const td = b.querySelector('td'), th = b.querySelector('th') || b.querySelector('tr:first-child > *');
   return { tdColor: td ? getComputedStyle(td).color : null, thBg: th ? getComputedStyle(th).backgroundColor : null, tdBg: td ? getComputedStyle(td).backgroundColor : null }; });
 const placeOf = (page, id) => page.evaluate((id) => { const n = document.getElementById(id); if (!n) return null; const s = n.closest('.prop-section[data-sec]');
-  return { sec: s?.dataset.sec ?? null, state: s?.dataset.secState ?? null, title: (s?.querySelector('.prop-sec-title-text, .prop-section-title')?.textContent || '').trim(), stdRow: !!n.closest('.ui-fill [data-part="fill"], .ui-fill .ui-f-row'), below: !!n.closest('.ui-fill-slot[data-slot="below"]') }; }, id);
+  return { sec: s?.dataset.sec ?? null, state: s?.dataset.secState ?? null, title: (s?.querySelector('.prop-sec-title-text, .prop-section-title')?.textContent || '').trim(), stdRow: !!n.closest('.ui-fill [data-part="fill"], .ui-fill .ui-f-row, .prop-std [data-rid="color"]'), below: !!n.closest('.ui-fill-slot[data-slot="below"]') }; }, id);
 
 test('F6 표 30 — 글자색 = 표준 칠 줄 · 헤더 배경 = Component «Header» 절 · 칼럼 색 = Component «Column Colors» · 칸마다 표 그림 바뀜', async ({ page }) => {
   const errs = await scene(page, 'addTableBlock()', 'table-block');

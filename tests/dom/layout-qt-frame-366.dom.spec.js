@@ -20,7 +20,9 @@ async function scene(page, make, show, sel) {
 const groupTop = (page) => page.evaluate(() => { const g = document.querySelector('#panel-right .prop-sec-group'); if (!g) return null;
   const firstPart = g.querySelector(':scope > .prop-sec-part'); const body = firstPart?.querySelector(':scope > .prop-sec-body');
   const firstEl = body && [...body.children].find((e) => e.getClientRects().length);
-  return { part: firstPart?.dataset.sec ?? null, first: firstEl?.textContent.trim().slice(0, 20) ?? null, firstCls: firstEl?.className ?? null, firstAlign: !!firstEl?.querySelector('.prop-align-btn') }; });
+  /* 표준(카탈로그 sections/section-layout@main.json) 이 그렇게 정함 — 절 Layout · 행 rid dimensions 라벨 @lbl-dimensions · 깃발 켬 판 첫 자식 = .prop-std 감싸개 → 이름 = 첫 보이는 줄의 라벨 칸(.labtxt) · 끔 판 옛 첫 자식 글 그대로 */
+  const nameEl = firstEl?.matches('.prop-std') ? [...firstEl.querySelectorAll(':scope > .lrow')].find((e) => e.getClientRects().length)?.querySelector('.labtxt') : firstEl;
+  return { part: firstPart?.dataset.sec ?? null, first: nameEl?.textContent.trim().slice(0, 20) ?? null, firstCls: firstEl?.className ?? null, firstAlign: !!firstEl?.querySelector('.prop-align-btn') }; });
 const indivBtn = (page, xId) => page.evaluate((xId) => { const row = document.getElementById(xId)?.closest('.prop-row'); const b = row?.querySelector(':scope > button.prop-chain-btn[data-part="end-slot"]');
   return b ? { label: b.getAttribute('aria-label'), dis: b.disabled, title: !!b.title } : null; }, xId);
 

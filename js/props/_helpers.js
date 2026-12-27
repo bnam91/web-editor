@@ -971,3 +971,7 @@ export function wireAnimGifBtn(btn, block) {
     Promise.resolve(window.__admin.refresh()).then(gate).catch(() => {});
   }
 }
+
+/* U403 표준 절 머리 접기 게이트(통합 임자 · 공용 기계 갈음) — dstd 묶음 깃발(FAMILY) 켠 블럭만 { fold:'open' } · compTabInScope 는 COMP_TAB_SCOPE(깃발과 무관)도 참이라 끔 패널에 접기가 샘 */
+/* 깃발 읽기 = 전역 dstdApply(props → dstd import 0 · apply.js 가 이 파일을 import 하니 거꾸로 import 하면 순환 → 부트 깨짐 · G3 41dd5cb68 회귀) */
+export const stdFold = (block) => { const A = globalThis.dstdApply; return A?.FAMILY && Object.keys(A.FAMILY).some((f) => A.FAMILY[f] && (A.FAMILY_SEL?.[f] || []).some((q) => block?.matches?.(q))) ? { fold: 'open' } : {}; };

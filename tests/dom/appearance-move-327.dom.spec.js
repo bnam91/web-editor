@@ -41,11 +41,13 @@ for (const [name, make, cls, id, ovSel, after] of [
   test(`327 M1 ${name} — «Clip content» = Padding 절 맨 아래 · 키 clipContent · ⌘Z 한 번`, async ({ page }) => {
     const errs = await scene(page, make, cls, after);
     await expect(page.locator('#' + id), '[전제] 패널에 그 체크').toHaveCount(1);
-    expect(await secOf(page, '#' + id), '★Padding 든 절').toBe('padding');
+    /* ★기대 바뀜(dstd 표준 절 켬 85aabc7a7 · 계약 v2.1 A Layout 묶음 = 한 절 · 카탈로그 section-layout@main 줄 차례 … exclude-padding · clip-content(맨 끝)) — 옛 «Padding 절 맨 아래 .prop-row» 꼴 대신 Layout 표준 절 clip-content 줄(맨 끝) · 라벨·키·⌘Z 는 그대로 */
     const r = await page.evaluate((id) => {
-      const c = document.getElementById(id), row = c.closest('.prop-row');
-      return { last: !row.nextElementSibling, label: c.closest('label')?.textContent.trim() };
+      const c = document.getElementById(id), sec = c.closest('.prop-section[data-sec]'), row = c.closest('.prop-std > [data-rid]');
+      return { doc: sec?.dataset.stdDoc ?? null, rid: row?.dataset.rid ?? null, last: !!row && !row.nextElementSibling, label: c.closest('label')?.textContent.trim() };
     }, id);
+    expect(r.doc, '★Padding 든 절 = Layout 표준 절(size·layout·padding 한 절)').toBe('section-layout@main');
+    expect(r.rid, '★표준 clip-content 줄').toBe('clip-content');
     expect(r.last, '★절 맨 아래 줄').toBe(true);
     expect(r.label, '★라벨 «Clip content»(FigCraft layout_panel.rs:79)').toBe('Clip content');
     expect(await page.locator('#panel-right .prop-section[data-sec="appearance"] [id$="-clip-toggle"]').count(), '★Appearance 에 안 남음').toBe(0);
@@ -67,7 +69,7 @@ test('327 M3 라벨 태그 — Tag Style = Kind 절 드롭다운 · 고르면 �
   const errs = await scene(page, "addTextBlock('label')", 'text-block');
   const sel = page.locator('#label-shape-select');
   await expect(sel, '★드롭다운').toHaveCount(1);
-  expect(await secOf(page, '#label-shape-select'), '★Kind 절').toBe('kind');
+  expect(await page.evaluate(() => { const s = document.querySelector('#label-shape-select')?.closest('.prop-section[data-sec]'); return s ? `${s.dataset.sec}|${s.dataset.secState}|${s.dataset.secTab === 'design' ? 'design' : 'component'}` : null; }), '★Component 탭 Tag 절(special:Tag)').toBe('special|special:Tag|component');   // ★기대 갈음(지디 261227 16 갈래 (가) · b14d25e1): 06 Tag 제 절(6e5ac5ad6 · bridge/text.js 'special:Tag')
   expect(await page.evaluate(() => [...document.getElementById('label-shape-select').options].map((o) => o.value).filter(Boolean)), '★여섯 꼴 그대로').toEqual(['pill', 'box', 'outline', 'circle', 'oval', 'text']);
   expect(await page.locator('#panel-right .prop-section[data-sec="appearance"] [id^="label-shape-"]').count(), '★Appearance 에 단추 안 남음').toBe(0);
   const look = () => page.evaluate(() => { const t = document.querySelector('#m327B .tb-label'); return { r: t.style.borderRadius, p: t.style.padding, bg: t.style.backgroundColor, bd: t.style.border, shape: t.dataset.shape ?? null }; });

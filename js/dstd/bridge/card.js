@@ -1,0 +1,176 @@
+/* card 묶음 다리(계약 v2 · 손으로 씀 · 근거 = 카탈로그 docs/dstd g1~g8.json 판정 a) — 꼴 = js/dstd/bridge.js 머리말
+ * 묶음 공통 sec = 열두 블럭 모두 같은 것만({p} = 블럭 접두어): 정렬 줄 · X/Y · Appearance 통째 · export 절 = 첫 판 옛 몸(다리 없음) · template = 블럭마다 TPL(판정 5 (가) 반영 중 · 시험 전)
+ * Selection 색 = 판정 1 (가) 반영 중 · 시험 전 — 인포카드 4·스텝·챗 = 표준 Selection 다리(accent·text-color·secondary) · 그 밖 selection skip *
+ * Gap = 판정 3 (가) 반영 중 · 시험 전 · Gap 두 칸(0-0 열 · 0-1 줄 · 값 하나 블럭 = 0-1 흐림) · 그림자 3단 = 판정 4 (가) 반영 중 · 시험 전(모듈 안 줄 열쇠 effects/shadow-preset)
+ * 정렬 줄(<p>-align-row) · Appearance 통째(<p>-app-box) · 칠 통째(<p>-fill-box) · 색 칸(<id>-field) = 이 묶음 패널 파일이 단 id
+ * 49(인포카드)와 53(카운트업)은 앱에서 같은 블럭(infocard countup) — 53 이 앞이라 49 줄은 variant 없는 옛 블럭만 받음 */
+/* 판정 5 (가) 반영 중 · 시험 전 — Templates 표준 틀(블럭마다 sec.template 가 있을 때만 바탕이 그림) · id = js/props/_panel-frame.js blockTemplateSection */
+const TPL = { 'template-name:0-0': 'blk-tpl-name', 'folder:0-0': 'blk-tpl-folder', 'folder-new:0-0': 'blk-tpl-folder-new-wrap', 'tags-comma:0-0': 'blk-tpl-tags', 'save:0-0': 'blk-tpl-save' };
+/* 43 칼럼 = 칼럼마다 [data-sec-item] 덩이(목록 바깥 덩이 0) — 줄 통째 문서 줄 하나에 칼럼 모두(상한 = comparison-block.js:1421 CMP_COLS_MAX 8) */
+const CMP_COLS = Array.from({ length: 8 }, (_, i) => `[data-sec-item]:has(> .cmp-row-add[data-col="${i}"])`);
+/* 43 칼럼 색 = 칼럼마다 이름 줄 · 색 넷 · Reset 형제 덩이(감싸개 0) — 칼럼 차례로 한 줄 통째(②-4 항목 묶음 꼴) */
+const CMP_COLORS = Array.from({ length: 8 }, (_, i) => [`.prop-row:has(+ .prop-color-row [id="cmp-c${i}HdBg-color"])`, ...['HdBg', 'HdText'].map((k) => `.prop-color-row:has([id="cmp-c${i}${k}-color"])`), `.prop-color-row--aux:has(.cmp-hd-color-clear[data-col="${i}"])`, ...['Bg', 'Text'].map((k) => `.prop-color-row:has([id="cmp-c${i}${k}-color"])`)]).flat();
+/* 꺼진 칸 0(지디 261227) — 그 블럭에서 일 안 하는 칸 = skip(빈 칸 · 안 그림) · 까닭 = exceptions/card.js notes · 다리 노드가 상태에 따라 없을 때도 흐림 0(빈 칸) */
+const TYPO_SIZE_ONLY = ['font', 'weight-size:0-0', 'text-style', 'line-height', 'text-alignment'];
+const FILL_NONE = ['color-text', 'color-bg', 'cvar'];
+/* 50 줄 칸 = 줄마다 한 줄(id 0 · data-line) — 줄 통째 문서 줄 하나에 앱 줄 모두(상한 = innercard-block.js:127 lines 40) */
+const ICD_LINES = Array.from({ length: 40 }, (_, i) => `.prop-row:has(> .icd-line-input[data-line="${i}"])`);
+export default {
+  p: 'blk',
+  sec: {
+    position: {
+      'alignment:0-0': '{p}-align-row',
+      'position:0-0': '{p}-x-number',
+      'position:0-1': '{p}-y-number',
+    },
+    appearance: { corners: '{p}-app-box' },
+  },
+  byBlock: [
+    { sel: '.infocard-block[data-variant="price"]', p: 'ifc', block: '51',
+      sec: { template: TPL,
+        fill: { 'color:0-0': 'ifc-fill-box' },
+        selection: { 'accent:0-0': 'ifc-accent-field', 'text-color:0-0': 'ifc-text-field', 'secondary:0-0': 'ifc-sub-field' },
+      },
+      exc: {
+        fill: { skip: FILL_NONE },
+        layout: { skip: ['*'] }, typography: { skip: ['*'] }, effects: { skip: ['*'] },
+      } },
+    { sel: '.infocard-block[data-variant="review"]', p: 'ifc', block: '52',
+      sec: { template: TPL,
+        fill: { 'color:0-0': 'ifc-fill-box' },
+        selection: { 'accent:0-0': 'ifc-accent-field', 'text-color:0-0': 'ifc-text-field', 'secondary:0-0': 'ifc-sub-field' },
+      },
+      exc: {
+        fill: { skip: FILL_NONE },
+        layout: { skip: ['*'] }, typography: { skip: ['*'] }, effects: { skip: ['*'] },
+      } },
+    { sel: '.infocard-block[data-variant="countup"]', p: 'ifc', block: '53',
+      sec: { template: TPL,
+        typography: { 'weight-size:0-1': 'ifc-typo-size-number' },
+        fill: { 'color:0-0': 'ifc-fill-box' },
+        selection: { 'accent:0-0': 'ifc-accent-field', 'text-color:0-0': 'ifc-text-field', 'secondary:0-0': 'ifc-sub-field' },
+      },
+      exc: {
+        typography: { skip: TYPO_SIZE_ONLY },
+        fill: { skip: FILL_NONE },
+        layout: { skip: ['*'] }, effects: { skip: ['*'] },
+      } },
+    { sel: '.infocard-block', p: 'ifc', block: '49',
+      sec: { template: TPL,
+        typography: { 'weight-size:0-1': 'ifc-typo-size-number' },
+        fill: { 'color:0-0': 'ifc-fill-box' },
+        selection: { 'accent:0-0': 'ifc-accent-field', 'text-color:0-0': 'ifc-text-field', 'secondary:0-0': 'ifc-sub-field' },
+      },
+      exc: {
+        typography: { skip: TYPO_SIZE_ONLY },
+        fill: { skip: FILL_NONE },
+        layout: { skip: ['*'] }, effects: { skip: ['*'] },
+      } },
+    { sel: '.cert-block', p: 'crt', block: '41', compDoc: 'section-component-41@main',
+      sec: {
+        kind: { 'crt-mode:0-0': 'crt-mode' },
+        'special:Documents': { 'crt-grid-picker': ['crt-grid-picker', 'crt-grid-picker-label'], 'crt-preset:0-0': 'crt-preset' },   /* A3 (나) 묶음1 · 41 Documents = 제 절(탑-b 1cc822a · 지디 261227) */
+        content: { 'crt-samples:0-0': 'crt-samples', 'crt-count-number:0-0': 'crt-count-number' },
+        'special:Callouts': { 'crt-callouts:0-0': 'crt-callouts', 'crt-titlesize-number:0-0': 'crt-titlesize-number', 'crt-descsize-number:0-0': 'crt-descsize-number', 'crt-title-color:0-0': 'crt-title-color', 'crt-desc-color:0-0': 'crt-desc-color', 'crt-line-color:0-0': 'crt-line-color' },
+        layout: { 'gap:0-0': 'crt-gapx-number', 'gap:0-1': 'crt-gapy-number', 'exclude-padding:0-0': 'crt-fullbleed', 'crt-sheeth-number:0-0': 'crt-sheeth-number', 'crt-overlap:0-0': 'crt-overlap' },
+        effects: { 'shadow-preset:0-0': 'crt-fx-shadow', 'crt-fx-target:0-0': 'crt-fx-target', 'crt-fx-rot:0-0': 'crt-fx-rot-number', 'crt-fx-tilt:0-0': 'crt-fx-tilt-number' },
+        template: TPL,
+      },
+      exc: {
+        layout: { skip: ['dimensions', 'indiv-pad', 'clip-content'] },
+        /* 회전·기울기 칸이 제 줄로 나가면 남는 효과 카드 껍데기(⚙ = 빈 몸 여닫이)는 걷음 */
+        effects: { drop: ['[id="crt-fx-tf"]', 'crt-fx-sh'] },   /* crt-fx-sh = 그림자 칸(crt-fx-shadow)을 shadow-preset 줄로 옮긴 뒤 남는 라벨 껍데기(효과 줄 틀 · prop-cert.js:88-92) */
+        typography: { skip: ['*'] }, fill: { skip: ['*'] }, selection: { skip: ['*'] },
+      } },
+    { sel: '.innercard-block', p: 'icd', block: '50', compDoc: 'section-component-50@main',
+      sec: { content: { 'icd-line-input': ICD_LINES }, layout: { 'indiv-pad': 'icd-pad-number' }, fill: { 'color:0-0': 'icd-fill-box' }, effects: { 'shadow-preset:0-0': '[id="icd-fx-shadow"] .prop-align-group' }, template: TPL },
+      exc: {
+        fill: { skip: FILL_NONE },
+        layout: { skip: ['dimensions', 'gap', 'exclude-padding', 'clip-content'] }, typography: { skip: ['*'] }, selection: { skip: ['*'] },
+        effects: { drop: ['icd-fx-shadow'] },   /* 그림자 단추 묶음을 shadow-preset 줄로 옮긴 뒤 남는 효과 줄 껍데기(prop-innercard.js:54) */
+      } },
+    { sel: '.step-block', p: 'stb', block: '35', compDoc: 'section-component-35@main',
+      sec: { template: TPL,
+        kind: { 'stb-style:0-0': 'stb-style' },
+        'special:Step': { 'stb-orient': 'stb-orient', 'stb-align-group': 'stb-align-group', 'stb-start-number:0-0': 'stb-start-number', 'stb-badge-fmt-select:0-0': 'stb-badge-fmt-select' },   /* 35 Step = 제 절(옛 kind 둘 + Badge 둘)(탑-b 001f437 문서 짝 · A3 (나) 묶음2 · 지디 261227) */
+        content: { 'stb-step-chips': 'stb-step-chips', 'stb-add-step:0-0': 'stb-add-step', 'stb-title-input': 'stb-steps-list' },
+        'special:Colors': { 'stb-desc-size-number:0-0': 'stb-desc-size-number' },   /* 35 Colors = 제 절 */
+        typography: { 'weight-size:0-1': 'stb-title-size-number' },
+        fill: { 'color:0-0': 'stb-card-bg-row', 'part-color:0-0': 'stb-num-bg-hex' },
+        layout: { 'gap-1:0-0': 'stb-gap-number', 'indiv-pad': 'stb-padl-number', 'stb-num-size-number:0-0': 'stb-num-size-number', 'stb-badge-gap-number:0-0': 'stb-badge-gap-number', 'stb-connector:0-0': 'stb-connector', 'stb-connector-style-select:0-0': 'stb-connector-style-select' },
+        selection: { 'accent:0-0': 'stb-num-color-field', 'text-color:0-0': 'stb-title-color-field', 'secondary:0-0': 'stb-desc-color-field' },
+      },
+      exc: {
+        layout: { skip: ['dimensions', 'exclude-padding', 'clip-content'] },
+        'special:Step': { drop: ['[data-sec-state="special:Badge"]'] },   /* 35 옛 Badge 절 = 껍데기(유일 컨트롤 #stb-start-number·#stb-badge-fmt-select prop-step.js:190-191 = 같은 노드가 Step 절로 옮겨감 · dataset.startNumber·badgeFormat 한 집 · 잃는 기능 0 · 지디 261227) */
+        typography: { skipWhy: { 'weight-size:0-0': '스텝 굵기 기능 없음 — 그리개는 크기 셋만 읽고(step-block.js:74-76 numSize·titleSize·descSize) 굵기는 600·700 박힘(:109 · :223-224 font-weight)' }, skip: TYPO_SIZE_ONLY },
+        fill: { skip: FILL_NONE },
+        effects: { skip: ['*'] },
+      } },
+    { sel: '.comparison-block', p: 'cmp', block: '43', compDoc: 'section-component-43@main',
+      note: ['U403 A5(지디·대성 261227) — 깃발 card 켜면 늘 막힌 칸 안 그림(prop-comparison.js): Appearance 머리 눈(블럭 보이기 보류) · 칸 안 고름 때 블럭 Fill 통째 흐림(dimAllWhy · 칠 키 없음 = Column Colors) · 칸 Fill(cmpc-fill) 눈 «곧 지원»·− «지울 수 없어요» — 그림 배경 줄(_imgBgRow·✕)·칸 고름 Fill 은 산 그대로'],
+      sec: { template: TPL,
+        content: { 'line-host:0-0': 'ln-line-panel', 'cmp-col-add:0-0': 'cmp-col-add', 'prop-cell-card': CMP_COLS, 'cmp-img-pick-btn:0-0': 'cmp-img-pick-btn', 'cmp-img-fit-group': 'cmp-img-fit-group', 'cmp-img-scale-num:0-0': 'cmp-img-scale-num', 'cmp-rfont-size-number:0-0': 'cmp-rfont-size-number' },
+        'special:Cell': { 'cmp-cell-section': 'cmp-cell-section', 'cmp-cell-cap:0-0': 'cmp-cell-cap' },   /* 43 Cell = 제 절(탑-b 001f437 문서 짝 · A3 (나) 묶음2 · 지디 261227) */
+        'special:Featured': { 'cmp-feat-group': 'cmp-feat-group', 'cmp-scale-num:0-0': 'cmp-scale-num' },
+        'special:Column Colors': { 'cmp-c0': CMP_COLORS }, 'special:Fill': { 'cmp-imgbg-color:0-0': ['cmp-imgbg-color-hex', 'cmp-imgbg-color-clear'] },   /* ✕ = 옆 형제 덩이(.prop-color-row--aux · prop-comparison.js:190)라 첫 맞음만 옮기면 남음 → 차례로 둘(탑-b 261227) */   /* 상태 D 덧 머리(그림 배경 색 줄째 · moveComp 걷음) */
+        typography: { 'weight-size:0-0': 'cmpc-font-weight', 'weight-size:0-1': 'cmp-tfont-size-number', font: 'cmpc-font-trigger', 'text-style': 'cmpc-bold-btn', 'line-height:0-0': 'cmpc-lh-number', 'line-height:0-1': 'cmpc-ls-number', 'text-alignment:0-0': ['cmpc-halign', 'cmpc-valign'] },
+        fill: { 'color-text:0-0': 'cmpc-text-hex', 'color-bg:0-0': 'cmpc-bg-hex' }, layout: { 'gap-1:0-0': 'cmp-rowgap-num', 'indiv-pad': 'cmp-padx-num', 'cmp-ovl-num:0-0': 'cmp-ovl-num', 'cmp-rowh-num:0-0': 'cmp-rowh-num' } },
+      exc: {
+        layout: { skip: ['dimensions', 'exclude-padding', 'clip-content'] },
+        
+        'special:Cell': { stateWhy: { '*': '절째 = 칸을 골랐을 때만 칸 절이 있어요(prop-comparison.js:163 _cellRows.length · :164 #cmp-cell-section)' } },
+        fill: { stateWhy: { 'color-bg:0-0': '칸을 골랐을 때만 칸 바탕 줄이 있어요(prop-comparison.js:172 _cells · :193 fillSectionHTML cmpc-bg)' }, skip: ['color', 'cvar'] },
+        typography: { stateWhy: { font: '칸을 골랐을 때만(글 칸) 칸 글 줄이 있어요(prop-comparison.js:172 _cells · :176 _cellOnlyText)', 'text-style': '칸을 골랐을 때만(글 칸) 칸 글 줄이 있어요(prop-comparison.js:172 _cells · :176 _cellOnlyText)', 'line-height:0-0': '칸을 골랐을 때만(글 칸) 칸 글 줄이 있어요(prop-comparison.js:172 _cells · :176 _cellOnlyText)', 'line-height:0-1': '칸을 골랐을 때만(글 칸) 칸 글 줄이 있어요(prop-comparison.js:172 _cells · :176 _cellOnlyText)', 'text-alignment:0-0': '칸을 골랐을 때만(글 칸) 칸 글 줄이 있어요(prop-comparison.js:172 _cells · :176 _cellOnlyText)', 'weight-size:0-0': '칸을 골랐을 때만(글 칸) 칸 글 줄이 있어요(prop-comparison.js:172 _cells · :176 _cellOnlyText)' } },
+        effects: { skip: ['*'] }, selection: { skip: ['*'] },
+      } },
+    { sel: '.chat-block', p: 'chb', block: '36', compDoc: 'section-component-36@main',
+      sec: { template: TPL,
+        content: { 'chb-show-profile:0-0': 'chb-show-profile', 'chb-prop-item': 'chb-msg-list', 'chb-add-msg:0-0': 'chb-add-msg', 'chb-show-name:0-0': 'chb-show-name' },
+        layout: { 'exclude-padding:0-0': 'chb-fullbleed-toggle', 'gap-1:0-0': 'chb-gap', 'indiv-pad': 'chb-padding-val', 'chb-bubble-padding-val:0-0': 'chb-bubble-padding-val', 'chb-bubble-maxw-val:0-0': 'chb-bubble-maxw-val', 'chb-tail-val:0-0': 'chb-tail-val', 'chb-profile-size-num:0-0': 'chb-profile-size-num', 'chb-profile-gap-num:0-0': 'chb-profile-gap-num', 'chb-profile-y-num:0-0': 'chb-profile-y-num' },
+        'special:Chat': { 'chb-color-left-color:0-0': 'chb-color-left-field', 'chb-color-right-color:0-0': 'chb-color-right-field' },   /* 36 두 글자색 = Chat 한 집(지디 261227 36 (나) · CTGTB4 · prop-chat.js:213-214) — Design Selection 몫 0 */
+        typography: { 'weight-size:0-1': 'chb-typo-size-number' },
+        fill: { 'color:0-0': 'chb-fill-box', 'part-color:0-0': 'chb-bg-right-hex' },
+      },
+      exc: {
+        layout: { skip: ['dimensions', 'clip-content'] },
+        typography: { skipWhy: { 'weight-size:0-0': '채팅 그리개는 글 크기 하나만 읽음(chat-block.js:87 fontSize · 굵기 기능 없음)' }, skip: TYPO_SIZE_ONLY },
+        fill: { skip: FILL_NONE },
+        effects: { skip: ['*'] }, selection: { skip: ['*'], skipWhy: { '*': '채팅 두 글자색은 Component Chat 절에 있어요(한 집 · 지디 261227 36 (나) · prop-chat.js:213-214)' } },
+      } },
+    { sel: '.qa-block', p: 'qa', block: '54', compDoc: 'section-component-54@main',   /* 새 문서 54(D4h 1443de4) — Ticket 읽기 전용 셋 · 앱 칸 id 없음 → 줄째 값 글(prop-qa.js:44-50) */
+      sec: { template: TPL, 'special:Ticket': { 'qa-ticket-ro:0-0': '[data-sec-state="special:Ticket"] .prop-sec-body > .prop-row:nth-of-type(1) .prop-value-text', 'qa-title-ro:0-0': '[data-sec-state="special:Ticket"] .prop-sec-body > .prop-row:nth-of-type(2) .prop-value-text', 'qa-verdict-ro:0-0': '[data-sec-state="special:Ticket"] .prop-sec-body > .prop-row:nth-of-type(3) .prop-value-text' } },
+      exc: { 'special:Ticket': { drop: ['[data-sec-state="special:Ticket"] .prop-sec-body > .prop-row:nth-of-type(1) > .prop-label', '[data-sec-state="special:Ticket"] .prop-sec-body > .prop-row:nth-of-type(2) > .prop-label', '[data-sec-state="special:Ticket"] .prop-sec-body > .prop-row:nth-of-type(3) > .prop-label'] },
+        layout: { skip: ['*'] }, typography: { skip: ['*'] }, fill: { skip: ['*'] },
+        appearance: { skip: ['*'] }, effects: { skip: ['*'] }, selection: { skip: ['*'] },
+      } },
+    { sel: '.canvas-block', p: 'cvb', block: '31', compDoc: 'section-component-31@main',
+      sec: { template: TPL, kind: { 'cvb-ratio:end': 'cvb-ratio' },   /* D4h Q4 31 kind 머리 비율 사슬(prop-canvas.js:159) */
+        content: { 'cvb-card-items': 'cvb-card-items', 'cvb-img-shape-group': 'cvb-img-shape-group', 'cvb-desc-number': 'cvb-desc-number', 'cvb-layer-list': 'cvb-layer-list', 'cvbsel-scope': 'cvbsel-scope', 'prop-hint': '.prop-section[data-sec="content"] .prop-hint' },   /* 형제 꼴(#cvbsel-scope ~) 은 범위 칩이 먼저 줄로 떠나면 못 찾아 안내 글이 rest 에서 버려짐(ⓛ 31 card) */
+        'special:Icon': { 'cvb-icon-color-pick:0-0': 'cvb-icon-color-pick', 'cvb-iconbg-pick:0-0': 'cvb-iconbg-pick' },
+        'special:Card': { 'cvb-title-color-pick:0-0': 'cvb-title-color-pick', 'cvb-desc-color-pick:0-0': 'cvb-desc-color-pick', 'cvbsel-size:0-0': 'cvbsel-size', 'cvbsel-bg': 'cvbsel-bg-pick', 'cvbsel-fit': 'cvbsel-fit', 'cvbsel-img-add:0-0': 'cvbsel-img-add', 'cvbsel-img-del:0-0': 'cvbsel-img-del' },
+        'special:Label': { 'cvb-text-bg-swatch:0-0': 'cvb-text-bg-raw', 'cvb-text-bg-top-swatch': 'cvb-text-bg-top-swatch' },
+        layout: { 'dimensions:0-0': 'cvb-w', 'dimensions:0-1': 'cvb-h', 'exclude-padding:0-0': 'cvb-fullbleed-toggle', 'gap-1:0-0': 'cvb-gap-number', 'indiv-pad': 'cvb-padx-number', 'cvb-imgbg-toggle:0-0': 'cvb-imgbg-toggle', 'cvb-imgbg-toggle:0-1': ['.prop-color-swatch:has([id="cvb-imgbg-color"])', 'cvb-imgbg-clear'], 'cvb-tvoffset-number:0-0': 'cvb-tvoffset-number', 'grid-picker:0-0': '[data-grid-picker="cvb-grid"]', 'cvb-img-ratio:0-0': 'cvb-img-ratio', 'cvb-img-ratio:end': 'cvb-img-ratio-reset', 'cvb-label-mode:0-0': 'cvb-label-mode-group', 'cvb-label-pos:0-0': 'cvb-label-pos-group' },
+        typography: { 'font:0-0': 'cvb-title-font-picker', 'weight-size:0-0': 'cvb-title-font-weight', 'weight-size:0-1': 'cvb-title-number', 'text-alignment:0-0': 'cvb-align-group' },
+        /* 그라데이션 강도·시작 = 앱 줄이 보일 때만(display:flex) 잡음 — 단색·Even 에선 일 안 하는 칸이라 빈 칸 */
+        fill: { 'color:0-0': 'cvb-text-area-controls',
+          'card-grad-dir:0-0': '.cvb-grad-preset[data-graddir="180"]:not([data-grad-strong])', 'card-grad-dir:0-1': '.cvb-grad-preset[data-graddir="0"]', 'card-grad-dir:0-2': '.cvb-grad-preset[data-grad-strong]', 'card-grad-dir:0-3': '.cvb-grad-preset[data-graddir=""]',
+          'card-grad-op:0-0': '[id="cvb-grad-op-row"][style*="flex"] [id="cvb-grad-op-slider"]', 'card-grad-op:0-1': '[id="cvb-grad-op-row"][style*="flex"] [id="cvb-grad-op-number"]',
+          'card-grad-stop:0-0': '[id="cvb-grad-stop-row"][style*="flex"] [id="cvb-grad-stop-slider"]', 'card-grad-stop:0-1': '[id="cvb-grad-stop-row"][style*="flex"] [id="cvb-grad-stop-number"]' },
+      },
+      exc: {
+        layout: { skip: ['dimensions:end', 'clip-content'] },
+        typography: { skip: ['text-style', 'line-height'] },
+        /* 칸이 표준 줄로 나간 뒤 라벨만 남는 앱 줄 걷음 */
+        fill: { skip: FILL_NONE, stateWhy: { 'card-grad-op:0-0': '어둠 그라데이션을 고르면 있어요', 'card-grad-op:0-1': '어둠 그라데이션을 고르면 있어요', 'card-grad-stop:0-0': '선형 그라데이션일 때 있어요', 'card-grad-stop:0-1': '선형 그라데이션일 때 있어요' }, drop: ['[data-slot-kind="card-overlay"] > .prop-row:not([id]):not(:has(input, button))', '[id="cvb-grad-op-row"]:not(:has(input))', '[id="cvb-grad-stop-row"]:not(:has(input))'] },
+        effects: { skip: ['*'] }, selection: { skip: ['*'] },
+        'special:Card': { drop: ['.prop-std-rest > .cvb-text-area-dim:not(:has(input, select, button))'] },
+      } },
+    { sel: '.coupon-block', p: 'cpn', block: '40',
+      sec: { template: TPL, fill: { 'color:0-0': 'cpn-fill-box' } },
+      exc: {
+        fill: { skip: FILL_NONE },
+        layout: { skip: ['*'] }, typography: { skip: ['*'] }, effects: { skip: ['*'] }, selection: { skip: ['*'] },
+      } },
+  ],
+};

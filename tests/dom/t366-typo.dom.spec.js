@@ -28,7 +28,9 @@ const read = (page) => page.evaluate(() => {
   const ty = pr.querySelector('.prop-section[data-sec="typography"]'), head = ty && ty.querySelector(':scope > .prop-sec-head');
   const ends = head ? [...head.querySelectorAll(':scope > button')].map((b) => b.id || (b.dataset.foldFor ? 'FOLD' : b.getAttribute('aria-label'))) : [];
   const gap = (a, b) => (a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null);
-  const fp = ty && ty.querySelector('.font-picker'), sg = ty && ty.querySelector('.prop-style-group');
+  /* 8910 live(w4-8910-verdict · section-typography@main · 블럭 04 · 절 Typography · 행 rid text-style 다음 = rid line-height) — 깃발 켬 판은 표준 행(.lrow)이 칸을 감싸 다음 형제 0 → 자 = 그 행 ↔ 다음 행(font → weight-size · text-style → line-height) · 끔 판 옛 칸 자 그대로 */
+  const rowOf = (e, rid) => e?.closest(`.prop-std .lrow[data-rid="${rid}"]`) || e;
+  const fp = rowOf(ty && ty.querySelector('.font-picker'), 'font'), sg = rowOf(ty && ty.querySelector('.prop-style-group'), 'text-style');
   const nextVis = (e) => { let n = e && e.nextElementSibling; while (n && !n.getClientRects().length) n = n.nextElementSibling; return n; };   // 숨은 번호 줄 묶음(#txt-code-fold-body · display none)은 건너뜀 — 수지 ×20 gStyle −736 = 그 숨은 칸을 잰 값
   return { secs, inTy: !!(ty && ty.querySelector('#txt-align-group')), inLay: !!pr.querySelector('.prop-section[data-sec="layout"] #txt-align-group'), ends,
     vDis: ty ? [...ty.querySelectorAll('[aria-label="Vertical align"] button')].filter((b) => b.disabled).length : 0,
@@ -51,7 +53,8 @@ test('D1·D2·D4·D5 범위 글 블럭 — 순서 · 정렬 자리 · 엔드슬�
     if (r.vDis !== 3) bad.push(`${nm} D4 세로 3 흐림 아님 ${r.vDis}`);
     if (nm === '04 body') { if (r.gFont !== 6) bad.push(`${nm} D5 Font 줄 → 다음 ${r.gFont}`); if (r.gStyle !== 16) bad.push(`${nm} D5 꾸밈 단추 → LH ${r.gStyle}`); }
     if (nm === '04 body') {   /* D5 양성대조(탑 · 자 고침이라): 꾸밈 줄 아래 여백을 일부러 4px 늘린 판 → 자 차가 +4 여야(보이는 다음 칸을 잰다는 증거) · 되돌림 */
-      const pc = await page.evaluate(() => { const sg = document.querySelector('#panel-right .prop-section[data-sec="typography"] .prop-style-group'); let n = sg.nextElementSibling; while (n && !n.getClientRects().length) n = n.nextElementSibling;
+      /* 8910 live(w4-8910-verdict · section-typography@main · 행 rid text-style → line-height) — 깃발 켬 판 양성대조도 같은 자(표준 행) */
+      const pc = await page.evaluate(() => { const sg0 = document.querySelector('#panel-right .prop-section[data-sec="typography"] .prop-style-group'), sg = sg0.closest('.prop-std .lrow[data-rid="text-style"]') || sg0; let n = sg.nextElementSibling; while (n && !n.getClientRects().length) n = n.nextElementSibling;
         const g = () => n.getBoundingClientRect().top - sg.getBoundingClientRect().bottom, g0 = g(), was = sg.style.marginBottom;
         sg.style.marginBottom = 'calc(var(--ui-space-4) + 4px)'; const g1 = g(); sg.style.marginBottom = was; return Math.round(g1 - g0); });   // 두 측정 견줌(화면 px 상수 비교 0 · dom-screen-px-census)
       if (pc !== 4) bad.push(`${nm} D5 양성대조 — 여백 +4 판인데 자 차 ${pc}(4 여야)`);

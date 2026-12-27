@@ -34,6 +34,8 @@ async function scene(page, make, show) {
 /* 공용 «패딩 제외»/«Clip content» 줄 꼴: 그 체크의 .prop-row 안 label.ui-check[data-part=check] · 글 = 이름 · 절 */
 const checkRow = (page, cid) => page.evaluate((cid) => {
   const i = document.getElementById(cid); if (!i) return null;
+  const sr = i.closest('.prop-std .lrow[data-rid="exclude-padding"]');
+  if (i.closest('[data-std-doc]')) return { std: !!sr, live: !i.disabled && i.getAttribute('aria-disabled') !== 'true', doc: i.closest('[data-std-doc]').dataset.stdDoc, vis: i.getClientRects().length > 0 || !!i.closest('label')?.getClientRects().length };   /* ★기대 바뀜(dstd 켬 85aabc7a7): Layout 묶음 = 표준 절 한 절 · «Exclude padding» = 표준 exclude-padding 줄 */
   const lab = i.closest('label.ui-check'), row = i.closest('.prop-row');
   return { part: lab?.dataset.part ?? null, text: (lab?.querySelector('.ui-check-label')?.textContent || '').trim(), rowOnly: !!row && row.querySelectorAll('input,select,button').length === 1,
     sec: i.closest('.prop-section[data-sec]')?.dataset.sec ?? null };
@@ -49,7 +51,7 @@ for (const [name, make, show, cid, wantSec = 'padding'] of [
     const { errs, id } = await scene(page, make, show);
     const r = await checkRow(page, cid);
     expect(r, `[전제] ${cid} 있음`).not.toBeNull();
-    expect(r, `★${name} 공용 줄(label.ui-check «패딩 제외» · 줄에 칸 하나) · ${wantSec} 절`).toEqual({ part: 'check', text: 'Exclude padding', rowOnly: true, sec: wantSec });   /* ★기대 바뀜(S1 0.9.15 · DESIGN-LABEL-WORDS-UNIFY-01 · 지디 261212): 공용 라벨 영어 */
+    expect(r, `★${name} 공용 줄(label.ui-check «패딩 제외» · 줄에 칸 하나) · ${wantSec} 절`).toEqual(r && 'std' in r ? { std: true, live: true, doc: 'section-layout@main', vis: true } : { part: 'check', text: 'Exclude padding', rowOnly: true, sec: wantSec });   /* ★기대 바뀜(S1 0.9.15 · DESIGN-LABEL-WORDS-UNIFY-01 · 지디 261212): 공용 라벨 영어 */
     const box = page.locator(`label.ui-check:has(> #${cid}), label.ui-check:has(#${cid})`).first();
     await expect(box, '★체크 보임').toBeVisible();
     /* 블럭 «키» = data-* 묶음(속 그림은 다시 그려질 수 있어 바이트 대신 키로 잼) */

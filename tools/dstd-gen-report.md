@@ -1,0 +1,1812 @@
+# dstd-gen 보고(생성 = tools/dstd-gen.mjs · 손으로 고치지 마)
+
+| 묶음 | p | 블럭 | 다리 줄 | dim | rest | TODO | 충돌 |
+|---|---|---|---|---|---|---|---|
+| text | txt | 13 | 30 | 46 | 28 | 434 | 89 |
+| asset | asset | 13 | 23 | 26 | 20 | 244 | 83 |
+| shape | shape | 11 | 22 | 29 | 33 | 234 | 33 |
+| frame | ss | 12 | 36 | 10 | 56 | 264 | 116 |
+| card | blk | 12 | 17 | 18 | 50 | 217 | 56 |
+| sticker | stk | 10 | 19 | 18 | 4 | 158 | 21 |
+| chart | grd | 6 | 19 | 13 | 33 | 145 | 16 |
+| misc | page | 2 | 11 | 2 | 12 | 25 | 0 |
+| next | ss | 4 | 20 | 6 | 10 | 49 | 21 |
+
+충돌 = 같은 묶음 안 같은 열쇠에 다른 앱 id(첫 것 남김) 또는 다리 열쇠에 dim(dim 안 씀) — 다리·덮개가 묶음 하나에 한 벌이라 생김.
+
+## TODO · text
+
+- 01 position 정렬(흐름 l·c·r) — key 에 앱 id 없음
+- 01 layout txt-ph-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 01 layout txt-pv-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 01 layout txt-ph-chain — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 01 layout txt-pl-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 01 layout txt-pt-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 01 layout txt-pr-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 01 layout txt-pb-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 01 typography txt-style-group — 모듈 줄 = 틀 칸 없음(text-style)
+- 01 typography txt-hl-* — 와일드카드 id
+- 01 typography txt-ul-* — 와일드카드 id
+- 01 typography txt-dot-* — 와일드카드 id
+- 01 typography txt-glow-* — 와일드카드 id
+- 01 fill txt-fill-* — 와일드카드 id
+- 01 stroke txt-stroke-color — 칸 이름 못 맞춤
+- 01 stroke txt-stroke-align — 칸 이름 못 맞춤
+- 01 stroke txt-stroke-width — 칸 이름 못 맞춤
+- 01 appearance txt-opacity — 절 문서에 줄 없음(opacity)
+- 01 effects 효과 목록(＋ 메뉴·카드) — key 에 앱 id 없음
+- 01 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 09 position 정렬 l·c·r — key 에 앱 id 없음
+- 09 layout lg-pady-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 09 fill lg-fill-* — 와일드카드 id
+- 09 fill lg-item-bg-* — 와일드카드 id
+- 09 stroke lg-stroke-color — 칸 이름 못 맞춤
+- 09 stroke lg-stroke-width — 칸 이름 못 맞춤
+- 09 stroke lg-stroke-more — 칸 이름 못 맞춤
+- 09 appearance lg-opacity — 절 문서에 줄 없음(opacity)
+- 09 appearance lg-item-radius-number — 칸 이름 못 맞춤
+- 09 appearance lg-item-corners — 칸 이름 못 맞춤
+- 09 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 10 position Alignment 가로 3(흐름 정렬) — key 에 앱 id 없음
+- 10 position Also align text 사슬 — key 에 앱 id 없음
+- 10 layout txt-ph-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 10 layout txt-pv-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 10 layout txt-ph-chain — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 10 layout txt-pl — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 10 layout 머리 Slide mode — key 에 앱 id 없음
+- 10 typography txt-font-search — 칸 이름 못 맞춤
+- 10 typography txt-font-noonnu — 칸 이름 못 맞춤
+- 10 typography txt-bold-btn — 모듈 줄 = 틀 칸 없음(text-style)
+- 10 typography txt-highlight-btn — 모듈 줄 = 틀 칸 없음(text-style)
+- 10 typography txt-hl-color-* — 와일드카드 id
+- 10 typography txt-hl-h — 모듈 줄 = 틀 칸 없음(text-style)
+- 10 typography txt-hl-y — 모듈 줄 = 틀 칸 없음(text-style)
+- 10 typography txt-dot-btn — 모듈 줄 = 틀 칸 없음(text-style)
+- 10 typography txt-dot-color-* — 와일드카드 id
+- 10 typography txt-dot-gap — 모듈 줄 = 틀 칸 없음(text-style)
+- 10 typography txt-dot-x — 모듈 줄 = 틀 칸 없음(text-style)
+- 10 typography txt-glow-btn — 모듈 줄 = 틀 칸 없음(text-style)
+- 10 typography txt-glow-color-* — 와일드카드 id
+- 10 typography txt-glow-k — 모듈 줄 = 틀 칸 없음(text-style)
+- 10 typography 머리 접기 — key 에 앱 id 없음
+- 10 fill txt-fill-remove — 칸 이름 못 맞춤
+- 10 stroke txt-stroke-section — 칸 이름 못 맞춤
+- 10 appearance txt-app-eye — 칸 이름 못 맞춤
+- 10 appearance txt-opacity — 절 문서에 줄 없음(opacity)
+- 10 appearance appearance-opacity — 절 문서에 줄 없음(opacity)
+- 10 effects txt-fx-add-btn — 칸 이름 못 맞춤
+- 10 effects txt-fx-list — 칸 이름 못 맞춤
+- 10 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 02 position Alignment 가로 3(흐름 정렬) — key 에 앱 id 없음
+- 02 position Also align text 사슬 — key 에 앱 id 없음
+- 02 layout txt-ph-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 02 layout txt-pv-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 02 layout txt-ph-chain — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 02 layout txt-pl — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 02 layout 머리 Slide mode — key 에 앱 id 없음
+- 02 typography txt-font-search — 칸 이름 못 맞춤
+- 02 typography txt-font-noonnu — 칸 이름 못 맞춤
+- 02 typography txt-bold-btn — 모듈 줄 = 틀 칸 없음(text-style)
+- 02 typography txt-highlight-btn — 모듈 줄 = 틀 칸 없음(text-style)
+- 02 typography txt-hl-color-* — 와일드카드 id
+- 02 typography txt-hl-h — 모듈 줄 = 틀 칸 없음(text-style)
+- 02 typography txt-hl-y — 모듈 줄 = 틀 칸 없음(text-style)
+- 02 typography txt-dot-btn — 모듈 줄 = 틀 칸 없음(text-style)
+- 02 typography txt-dot-color-* — 와일드카드 id
+- 02 typography txt-dot-gap — 모듈 줄 = 틀 칸 없음(text-style)
+- 02 typography txt-dot-x — 모듈 줄 = 틀 칸 없음(text-style)
+- 02 typography txt-glow-btn — 모듈 줄 = 틀 칸 없음(text-style)
+- 02 typography txt-glow-color-* — 와일드카드 id
+- 02 typography txt-glow-k — 모듈 줄 = 틀 칸 없음(text-style)
+- 02 typography 머리 접기 — key 에 앱 id 없음
+- 02 fill txt-color-alpha — 칸 이름 못 맞춤
+- 02 fill txt-fill-remove — 칸 이름 못 맞춤
+- 02 stroke txt-stroke-on — 칸 이름 못 맞춤
+- 02 stroke txt-stroke-color-color — 칸 이름 못 맞춤
+- 02 stroke stroke-color — 칸 이름 못 맞춤
+- 02 stroke txt-stroke-align — 칸 이름 못 맞춤
+- 02 stroke stroke-align — 칸 이름 못 맞춤
+- 02 stroke txt-stroke-w-number — 칸 이름 못 맞춤
+- 02 stroke stroke-width — 칸 이름 못 맞춤
+- 02 stroke txt-stroke-more — 칸 이름 못 맞춤
+- 02 appearance txt-app-eye — 칸 이름 못 맞춤
+- 02 appearance txt-opacity — 절 문서에 줄 없음(opacity)
+- 02 appearance appearance-opacity — 절 문서에 줄 없음(opacity)
+- 02 effects txt-fx-add-btn — 칸 이름 못 맞춤
+- 02 effects txt-fx-list — 칸 이름 못 맞춤
+- 02 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 11 position 흐름 정렬(가로 3) — key 에 앱 id 없음
+- 11 layout txt-ph-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 11 layout txt-pv-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 11 layout txt-ph-chain — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 11 layout txt-pl-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 11 layout txt-pt-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 11 layout txt-pr-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 11 layout txt-pb-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 11 typography txt-style-group — 모듈 줄 = 틀 칸 없음(text-style)
+- 11 typography txt-hl-* — 와일드카드 id
+- 11 typography txt-ul-* — 와일드카드 id
+- 11 typography txt-dot-* — 와일드카드 id
+- 11 typography txt-glow-* — 와일드카드 id
+- 11 fill txt-color-alpha — 칸 이름 못 맞춤
+- 11 fill txt-fill-on — 칸 이름 못 맞춤
+- 11 stroke txt-stroke-controls — 칸 이름 못 맞춤
+- 11 appearance txt-opacity — 절 문서에 줄 없음(opacity)
+- 11 appearance bubble-radius-number — 칸 이름 못 맞춤
+- 11 appearance txt-app-eye — 칸 이름 못 맞춤
+- 11 effects txt-fx-add — 칸 이름 못 맞춤
+- 11 effects txt-fx-list — 칸 이름 못 맞춤
+- 11 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 03 position 흐름 정렬(가로 3) — key 에 앱 id 없음
+- 03 layout txt-ph-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 03 layout txt-pv-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 03 layout txt-ph-chain — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 03 layout txt-pl-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 03 layout txt-pt-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 03 layout txt-pr-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 03 layout txt-pb-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 03 typography txt-style-group — 모듈 줄 = 틀 칸 없음(text-style)
+- 03 typography txt-hl-* — 와일드카드 id
+- 03 typography txt-ul-* — 와일드카드 id
+- 03 typography txt-dot-* — 와일드카드 id
+- 03 typography txt-glow-* — 와일드카드 id
+- 03 fill txt-color-alpha — 칸 이름 못 맞춤
+- 03 fill txt-fill-on — 칸 이름 못 맞춤
+- 03 stroke txt-stroke-color — 칸 이름 못 맞춤
+- 03 stroke txt-stroke-align — 칸 이름 못 맞춤
+- 03 stroke txt-stroke-w-number — 칸 이름 못 맞춤
+- 03 stroke txt-stroke-more — 칸 이름 못 맞춤
+- 03 stroke txt-stroke-on — 칸 이름 못 맞춤
+- 03 appearance txt-opacity — 절 문서에 줄 없음(opacity)
+- 03 appearance txt-app-eye — 칸 이름 못 맞춤
+- 03 effects txt-fx-add — 칸 이름 못 맞춤
+- 03 effects txt-fx-list — 칸 이름 못 맞춤
+- 03 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 12 position Alignment(흐름 정렬 가로 3 + Also align text 사슬) — key 에 앱 id 없음
+- 12 layout layout-pad-x — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 12 layout qt-padx-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 12 layout layout-pad-y — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 12 layout qt-pady-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 12 typography qt-typo-*-btn — 와일드카드 id
+- 12 typography qt-typo-hl-color — 모듈 줄 = 틀 칸 없음(text-style)
+- 12 fill qt-textcol — 칸 이름 못 맞춤
+- 12 fill qt-textcol-chips — 칸 이름 못 맞춤
+- 12 stroke qt-stroke-on — 칸 이름 못 맞춤
+- 12 stroke stroke-color — 칸 이름 못 맞춤
+- 12 stroke qt-stroke-color — 칸 이름 못 맞춤
+- 12 stroke stroke-align — 칸 이름 못 맞춤
+- 12 stroke qt-stroke-align — 칸 이름 못 맞춤
+- 12 stroke stroke-width — 칸 이름 못 맞춤
+- 12 stroke qt-stroke-w-number — 칸 이름 못 맞춤
+- 12 appearance qt-app-eye — 칸 이름 못 맞춤
+- 12 appearance appearance-opacity — 절 문서에 줄 없음(opacity)
+- 12 appearance qt-opacity — 절 문서에 줄 없음(opacity)
+- 12 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 04 position Alignment(흐름 정렬 가로 3) — key 에 앱 id 없음
+- 04 layout layout-pad-x — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 04 layout txt-ph-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 04 layout layout-pad-y — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 04 layout txt-pv-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 04 layout txt-ph-chain — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 04 layout txt-pl-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 04 layout txt-pt-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 04 layout txt-pr-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 04 layout txt-pb-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 04 typography txt-code-fold-toggle — 칸 이름 못 맞춤
+- 04 typography txt-bold-btn — 모듈 줄 = 틀 칸 없음(text-style)
+- 04 typography txt-italic-btn — 모듈 줄 = 틀 칸 없음(text-style)
+- 04 typography txt-underline-btn — 모듈 줄 = 틀 칸 없음(text-style)
+- 04 typography txt-strike-btn — 모듈 줄 = 틀 칸 없음(text-style)
+- 04 typography txt-highlight-btn — 모듈 줄 = 틀 칸 없음(text-style)
+- 04 typography txt-dot-btn — 모듈 줄 = 틀 칸 없음(text-style)
+- 04 typography txt-glow-btn — 모듈 줄 = 틀 칸 없음(text-style)
+- 04 typography txt-hl-color — 모듈 줄 = 틀 칸 없음(text-style)
+- 04 typography txt-dot-* — 와일드카드 id
+- 04 typography txt-glow-color — 모듈 줄 = 틀 칸 없음(text-style)
+- 04 fill txt-fill — 칸 이름 못 맞춤
+- 04 stroke txt-stroke-on — 칸 이름 못 맞춤
+- 04 stroke stroke-color — 칸 이름 못 맞춤
+- 04 stroke txt-stroke-color — 칸 이름 못 맞춤
+- 04 stroke stroke-align — 칸 이름 못 맞춤
+- 04 stroke stroke-width — 칸 이름 못 맞춤
+- 04 stroke txt-stroke-w-number — 칸 이름 못 맞춤
+- 04 appearance txt-app-eye — 칸 이름 못 맞춤
+- 04 appearance appearance-opacity — 절 문서에 줄 없음(opacity)
+- 04 appearance txt-opacity — 절 문서에 줄 없음(opacity)
+- 04 effects txt-fx — 칸 이름 못 맞춤
+- 04 effects 효과 카드들 — key 에 앱 id 없음
+- 04 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 13 position 정렬 가로 셋(섹션 기준) — key 에 앱 id 없음
+- 13 typography Typography 접기(머리) — key 에 앱 id 없음
+- 13 typography lnr-fontsize — 칸 이름 못 맞춤
+- 13 typography lnr-letterspacing — 칸 이름 못 맞춤
+- 13 typography 글 정렬 가로 셋 — key 에 앱 id 없음
+- 13 typography 글 정렬 세로 셋 — key 에 앱 id 없음
+- 13 fill txt-fill-remove — 칸 이름 못 맞춤
+- 13 stroke lnr-outline-color — 칸 이름 못 맞춤
+- 13 stroke lnr-outline-width — 칸 이름 못 맞춤
+- 13 appearance txt-app-eye — 칸 이름 못 맞춤
+- 13 appearance txt-opacity — 절 문서에 줄 없음(opacity)
+- 13 effects txt-fx-add-btn — 칸 이름 못 맞춤
+- 13 effects txt-fx-section — 칸 이름 못 맞춤
+- 13 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 05 position 정렬 가로 셋(섹션 기준) — key 에 앱 id 없음
+- 05 layout 슬라이드 모드(머리) — key 에 앱 id 없음
+- 05 layout txt-ph-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 05 layout txt-pv-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 05 layout txt-ph-chain — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 05 layout txt-pl-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 05 layout txt-pr-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 05 typography Typography 접기(머리) — key 에 앱 id 없음
+- 05 typography txt-bold-btn — 모듈 줄 = 틀 칸 없음(text-style)
+- 05 typography txt-italic-btn — 모듈 줄 = 틀 칸 없음(text-style)
+- 05 typography txt-underline-btn — 모듈 줄 = 틀 칸 없음(text-style)
+- 05 typography txt-strike-btn — 모듈 줄 = 틀 칸 없음(text-style)
+- 05 typography txt-highlight-btn — 모듈 줄 = 틀 칸 없음(text-style)
+- 05 typography txt-dot-btn — 모듈 줄 = 틀 칸 없음(text-style)
+- 05 typography txt-glow-btn — 모듈 줄 = 틀 칸 없음(text-style)
+- 05 typography txt-hl-color — 모듈 줄 = 틀 칸 없음(text-style)
+- 05 typography txt-hl-h — 모듈 줄 = 틀 칸 없음(text-style)
+- 05 typography txt-dot-color — 모듈 줄 = 틀 칸 없음(text-style)
+- 05 typography txt-dot-gap — 모듈 줄 = 틀 칸 없음(text-style)
+- 05 typography txt-dot-x — 모듈 줄 = 틀 칸 없음(text-style)
+- 05 typography txt-dot-y — 모듈 줄 = 틀 칸 없음(text-style)
+- 05 typography txt-glow-color — 모듈 줄 = 틀 칸 없음(text-style)
+- 05 typography txt-glow-k — 모듈 줄 = 틀 칸 없음(text-style)
+- 05 typography 글 정렬 가로 셋 — key 에 앱 id 없음
+- 05 typography 글 정렬 세로 셋 — key 에 앱 id 없음
+- 05 fill txt-fill-remove — 칸 이름 못 맞춤
+- 05 stroke txt-stroke-on — 칸 이름 못 맞춤
+- 05 stroke txt-stroke-color — 칸 이름 못 맞춤
+- 05 stroke txt-stroke-align — 칸 이름 못 맞춤
+- 05 stroke txt-stroke-w-number — 칸 이름 못 맞춤
+- 05 stroke txt-stroke-more — 칸 이름 못 맞춤
+- 05 stroke stroke-style — 칸 이름 못 맞춤
+- 05 stroke stroke-dash — 칸 이름 못 맞춤
+- 05 stroke stroke-gap — 칸 이름 못 맞춤
+- 05 stroke stroke-cap — 칸 이름 못 맞춤
+- 05 stroke stroke-join — 칸 이름 못 맞춤
+- 05 stroke stroke-miter — 칸 이름 못 맞춤
+- 05 appearance txt-app-eye — 칸 이름 못 맞춤
+- 05 appearance txt-opacity — 절 문서에 줄 없음(opacity)
+- 05 effects txt-fx-add-btn — 칸 이름 못 맞춤
+- 05 effects txt-fx-section — 칸 이름 못 맞춤
+- 05 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 06 position Alignment(흐름 정렬) — key 에 앱 id 없음
+- 06 layout txt-ph-number-pv-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 06 layout txt-ph-txt-pv-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 06 layout txt-ph-chain — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 06 layout txt-pl-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 06 layout txt-pt-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 06 layout txt-pr-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 06 layout txt-pb-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 06 typography txt-bold-btn — 모듈 줄 = 틀 칸 없음(text-style)
+- 06 typography txt-italic-btn — 모듈 줄 = 틀 칸 없음(text-style)
+- 06 typography txt-underline-btn — 모듈 줄 = 틀 칸 없음(text-style)
+- 06 typography txt-strike-btn — 모듈 줄 = 틀 칸 없음(text-style)
+- 06 typography txt-highlight-btn — 모듈 줄 = 틀 칸 없음(text-style)
+- 06 typography txt-dot-btn — 모듈 줄 = 틀 칸 없음(text-style)
+- 06 typography txt-glow-btn — 모듈 줄 = 틀 칸 없음(text-style)
+- 06 stroke txt-stroke-color — 칸 이름 못 맞춤
+- 06 stroke txt-stroke-align — 칸 이름 못 맞춤
+- 06 stroke txt-stroke-w-number — 칸 이름 못 맞춤
+- 06 stroke txt-stroke-on — 칸 이름 못 맞춤
+- 06 appearance txt-opacity — 절 문서에 줄 없음(opacity)
+- 06 appearance label-radius-number — 칸 이름 못 맞춤
+- 06 appearance label-corners — 칸 이름 못 맞춤
+- 06 appearance label-radius-number-tl — 칸 이름 못 맞춤
+- 06 appearance label-app-eye — 칸 이름 못 맞춤
+- 06 effects txt-fx-add — 칸 이름 못 맞춤
+- 06 effects txt-fx-list — 칸 이름 못 맞춤
+- 06 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 07 position Alignment(정렬 6) — key 에 앱 id 없음
+- 07 layout txt-ph — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 07 layout txt-pv — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 07 layout txt-pl — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 07 layout txt-pr — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 07 layout txt-pt — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 07 layout txt-pb — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 07 layout txt-ph-chain — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 07 typography B I U S H 줄 — key 에 앱 id 없음
+- 07 typography Line height · Letter spacing — key 에 앱 id 없음
+- 07 typography txt-hl-color — 모듈 줄 = 틀 칸 없음(text-style)
+- 07 typography txt-dot-color — 모듈 줄 = 틀 칸 없음(text-style)
+- 07 typography txt-glow-color — 모듈 줄 = 틀 칸 없음(text-style)
+- 07 fill 최근 그라데이션 — key 에 앱 id 없음
+- 07 fill 눈(숨김) — key 에 앱 id 없음
+- 07 appearance txt-opacity — 절 문서에 줄 없음(opacity)
+- 07 effects Effects(＋ 종류) — key 에 앱 id 없음
+- 07 template name·folder·tags·save — key 에 앱 id 없음
+- 08 position Also align text 사슬 — key 에 앱 id 없음
+- 08 layout txt-ph-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 08 layout txt-pv-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 08 layout txt-ph-chain — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 08 layout txt-pl-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 08 layout txt-pt-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 08 layout txt-pr-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 08 layout txt-pb-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 08 typography Style code 접기 — key 에 앱 id 없음
+- 08 typography txt-style-group — 모듈 줄 = 틀 칸 없음(text-style)
+- 08 typography txt-hl-color-row — 모듈 줄 = 틀 칸 없음(text-style)
+- 08 typography txt-hl-h — 모듈 줄 = 틀 칸 없음(text-style)
+- 08 typography txt-dot-* — 와일드카드 id
+- 08 typography txt-glow-color-row — 모듈 줄 = 틀 칸 없음(text-style)
+- 08 typography txt-glow-k — 모듈 줄 = 틀 칸 없음(text-style)
+- 08 typography 세로 정렬(흐림) — key 에 앱 id 없음
+- 08 fill txt-color-alpha — 칸 이름 못 맞춤
+- 08 fill txt-fill-remove — 칸 이름 못 맞춤
+- 08 stroke txt-stroke-on — 칸 이름 못 맞춤
+- 08 stroke txt-stroke-color — 칸 이름 못 맞춤
+- 08 stroke txt-stroke-align — 칸 이름 못 맞춤
+- 08 stroke txt-stroke-w-number — 칸 이름 못 맞춤
+- 08 stroke txt-stroke-more — 칸 이름 못 맞춤
+- 08 appearance txt-app-eye — 칸 이름 못 맞춤
+- 08 appearance txt-opacity — 절 문서에 줄 없음(opacity)
+- 08 effects txt-fx-add — 칸 이름 못 맞춤
+- 08 effects txt-fx-list — 칸 이름 못 맞춤
+- 08 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 01 layout Exclude padding — std_missing 칸 못 맞춤
+- 01 layout Clip content — std_missing 칸 못 맞춤
+- 01 typography 세로 정렬(흐림) — dim · key 에 앱 id 없음
+- 01 stroke txt-stroke-more — dim · 칸 이름 못 맞춤
+- 01 stroke txt-stroke-pop — dim · 칸 이름 못 맞춤
+- 01 stroke 변별 굵기(sides) — std_missing 칸 못 맞춤
+- 01 appearance Corner radius — dim · key 에 앱 id 없음
+- 01 appearance txt-corners — dim · 칸 이름 못 맞춤
+- 09 layout lg-padx-number — dim · 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 09 layout Individual padding — dim · key 에 앱 id 없음
+- 09 layout Exclude padding — std_missing 칸 못 맞춤
+- 09 layout Clip content — std_missing 칸 못 맞춤
+- 09 typography lg-style-group — dim · 모듈 줄 = 틀 칸 없음(text-style)
+- 09 typography Text alignment(흐림) — dim · key 에 앱 id 없음
+- 09 fill lg-fill-* — dim · 와일드카드 id
+- 09 fill mol-cvar(색 변수 칩) — std_missing 칸 못 맞춤
+- 09 stroke lg-stroke-align — dim · 칸 이름 못 맞춤
+- 09 stroke 변별 굵기(sides) — std_missing 칸 못 맞춤
+- 09 effects lg-fx-add — dim · 칸 이름 못 맞춤
+- 09 effects mod-effects 몸(카드) — std_missing 칸 못 맞춤
+- 10 position Alignment 세로 3(글 블럭은 가로만) — std_missing 칸 못 맞춤
+- 10 layout Exclude padding — std_missing 칸 못 맞춤
+- 10 layout Clip content — std_missing 칸 못 맞춤
+- 10 appearance Corner radius(흐림) — dim · key 에 앱 id 없음
+- 10 appearance txt-corners — dim · 칸 이름 못 맞춤
+- 10 effects 효과 카드 나머지 종류(블러·글로우·노이즈·반사…) — std_missing 칸 못 맞춤
+- 02 position Alignment 세로 3(글 블럭은 가로만) — std_missing 칸 못 맞춤
+- 02 layout Exclude padding — std_missing 칸 못 맞춤
+- 02 layout Clip content — std_missing 칸 못 맞춤
+- 02 stroke stroke-style — dim · 칸 이름 못 맞춤
+- 02 appearance Corner radius(흐림) — dim · key 에 앱 id 없음
+- 02 appearance txt-corners — dim · 칸 이름 못 맞춤
+- 11 layout 📌 높이 고정 끝 칸 — std_missing 칸 못 맞춤
+- 11 layout Exclude padding 체크 — std_missing 칸 못 맞춤
+- 11 layout Clip content 체크 — std_missing 칸 못 맞춤
+- 11 typography 세로 정렬(흐림) — dim · key 에 앱 id 없음
+- 11 appearance txt-corners — dim · 칸 이름 못 맞춤
+- 11 effects 효과 종류 10 중 그림자 말고 전부 — std_missing 칸 못 맞춤
+- 03 layout 📌 높이 고정 끝 칸 — std_missing 칸 못 맞춤
+- 03 layout Exclude padding 체크 — std_missing 칸 못 맞춤
+- 03 layout Clip content 체크 — std_missing 칸 못 맞춤
+- 03 typography 세로 정렬(흐림) — dim · key 에 앱 id 없음
+- 03 appearance Corner radius(흐림) — dim · key 에 앱 id 없음
+- 03 appearance txt-corners — dim · 칸 이름 못 맞춤
+- 12 position Rotation + 90°·반전 — dim · key 에 앱 id 없음
+- 12 layout Individual padding(흐림) — dim · key 에 앱 id 없음
+- 12 layout Exclude padding — std_missing 칸 못 맞춤
+- 12 layout Clip content — std_missing 칸 못 맞춤
+- 12 typography 세로 정렬(흐림) — dim · key 에 앱 id 없음
+- 12 typography 점·글로우 하위 칸(카드) — 단추만 · show*Opts 안 켬 — std_missing 칸 못 맞춤
+- 12 fill qt-fill-remove — dim · 칸 이름 못 맞춤
+- 12 fill 머리 ＋/접기 토글(headTools 안 넘김 · fold:'open'  — std_missing 칸 못 맞춤
+- 12 stroke qt-stroke-more — dim · 칸 이름 못 맞춤
+- 12 appearance Corner radius(흐림) — dim · key 에 앱 id 없음
+- 12 appearance qt-corners — dim · 칸 이름 못 맞춤
+- 12 effects Effects 절 통째(mod-effects) — 인용구 패널에 sec( — std_missing 칸 못 맞춤
+- 12 gif GIF 절 통째(Create GIF) — 인용구 패널에 sec('gif' — std_missing 칸 못 맞춤
+- 04 layout Exclude padding 체크 — std_missing 칸 못 맞춤
+- 04 layout Clip content 체크 — std_missing 칸 못 맞춤
+- 04 typography 세로 정렬(흐림) — dim · key 에 앱 id 없음
+- 04 fill txt-fill-remove — dim · 칸 이름 못 맞춤
+- 04 stroke txt-stroke-more — dim · 칸 이름 못 맞춤
+- 04 stroke stroke-style — dim · 칸 이름 못 맞춤
+- 04 appearance Corner radius(04 반지름 없음 · std366 이면 흐림) — std_missing 칸 못 맞춤
+- 04 appearance end-slot-corners(네 모서리) — std_missing 칸 못 맞춤
+- 13 position 정렬 세로 셋(mol-lalign 아래 줄 · 글 블럭은 가로 셋만 13 — std_missing 칸 못 맞춤
+- 13 typography txt-bold-btn — dim · 모듈 줄 = 틀 칸 없음(text-style)
+- 13 typography txt-italic-btn — dim · 모듈 줄 = 틀 칸 없음(text-style)
+- 13 typography txt-underline-btn — dim · 모듈 줄 = 틀 칸 없음(text-style)
+- 13 typography txt-strike-btn — dim · 모듈 줄 = 틀 칸 없음(text-style)
+- 13 typography txt-highlight-btn — dim · 모듈 줄 = 틀 칸 없음(text-style)
+- 13 typography txt-dot-btn — dim · 모듈 줄 = 틀 칸 없음(text-style)
+- 13 typography txt-glow-btn — dim · 모듈 줄 = 틀 칸 없음(text-style)
+- 13 stroke Position select(noAlign · 글 윤곽 바깥 고정) — std_missing 칸 못 맞춤
+- 13 stroke ⫶ Stroke settings 팝오버 — std_missing 칸 못 맞춤
+- 13 stroke Stroke 머리 켬/끔 — std_missing 칸 못 맞춤
+- 13 appearance Radius(mod-corners 둘째 칸) — std_missing 칸 못 맞춤
+- 13 appearance 네 모서리 칸(mod-corners 펼침) — std_missing 칸 못 맞춤
+- 05 position 정렬 세로 셋(mol-lalign 아래 줄 · 글 블럭은 가로 셋만 13 — std_missing 칸 못 맞춤
+- 05 layout Exclude padding 체크 — std_missing 칸 못 맞춤
+- 05 layout Clip content 체크 — std_missing 칸 못 맞춤
+- 05 appearance Radius(mod-corners 둘째 칸) — std_missing 칸 못 맞춤
+- 05 appearance 네 모서리 칸(mod-corners 펼침) — std_missing 칸 못 맞춤
+- 06 layout Exclude padding — std_missing 칸 못 맞춤
+- 06 layout Clip content — std_missing 칸 못 맞춤
+- 06 typography 세로 정렬(흐림) — dim · key 에 앱 id 없음
+- 06 stroke txt-stroke — dim · 칸 이름 못 맞춤
+- 06 stroke 면별 sides(mod-stroke-sides 의 sides 칸) — std_missing 칸 못 맞춤
+- 07 position align-target(head) — 담는 블럭 아님 → b — std_missing 칸 못 맞춤
+- 07 position align-text end 사슬 → b 추정 — std_missing 칸 못 맞춤
+- 07 layout exclude-padding — std_missing 칸 못 맞춤
+- 07 layout clip-content — std_missing 칸 못 맞춤
+- 07 layout slide(head) 추정 공용 _installLaySlide — std_missing 칸 못 맞춤
+- 07 typography lorem(head) — 앱은 Content 절(_loremSec) →  — std_missing 칸 못 맞춤
+- 07 typography style-code(head) 추정 text-style-code-fold — std_missing 칸 못 맞춤
+- 07 fill checker(head) — std_missing 칸 못 맞춤
+- 07 stroke 글자 윤곽선(on·w·color·align) — dim · key 에 앱 id 없음
+- 07 stroke stroke-sides 면별 — std_missing 칸 못 맞춤
+- 07 appearance Corner radius — dim · key 에 앱 id 없음
+- 07 appearance corners — std_missing 칸 못 맞춤
+- 08 layout W·H 사슬 — dim · key 에 앱 id 없음
+- 08 layout Exclude padding — std_missing 칸 못 맞춤
+- 08 layout Clip content — std_missing 칸 못 맞춤
+- 08 appearance Corner radius — dim · key 에 앱 id 없음
+- 08 appearance txt-corners — dim · 칸 이름 못 맞춤
+
+## TODO · asset
+
+- 17 fill asset-img-swatch — 칸 이름 못 맞춤
+- 17 fill asset-img-alpha — 칸 이름 못 맞춤
+- 17 fill asset-img-fill-remove — 칸 이름 못 맞춤
+- 17 fill asset-bg-* — 와일드카드 id
+- 17 stroke asset-stroke-color — 칸 이름 못 맞춤
+- 17 stroke asset-stroke-num — 칸 이름 못 맞춤
+- 17 stroke asset-stroke-sides — 칸 이름 못 맞춤
+- 17 appearance asset-opacity — 절 문서에 줄 없음(opacity)
+- 17 appearance asset-r-number — 칸 이름 못 맞춤
+- 17 appearance asset-corners — 칸 이름 못 맞춤
+- 17 appearance asset-r-number-tl — 칸 이름 못 맞춤
+- 17 appearance asset-r-number-tr — 칸 이름 못 맞춤
+- 17 appearance asset-r-number-br — 칸 이름 못 맞춤
+- 17 appearance asset-r-number-bl — 칸 이름 못 맞춤
+- 17 effects 효과 목록(＋ 메뉴·카드) — key 에 앱 id 없음
+- 17 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 57 position 정렬 6 — key 에 앱 id 없음
+- 57 appearance mkp-opacity — 절 문서에 줄 없음(opacity)
+- 57 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 67 fill grad-fill-* — 와일드카드 id
+- 67 appearance grad-opacity — 절 문서에 줄 없음(opacity)
+- 67 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 69 position 정렬 6 — key 에 앱 id 없음
+- 69 fill vb-* — 와일드카드 id
+- 69 stroke 색(펜만) — key 에 앱 id 없음
+- 69 stroke vb-stroke-w-num — 칸 이름 못 맞춤
+- 69 stroke vb-stroke-dash — 칸 이름 못 맞춤
+- 69 stroke vb-stroke-* — 와일드카드 id
+- 69 appearance vb-opacity — 절 문서에 줄 없음(opacity)
+- 69 effects 효과 목록(＋ 메뉴·카드) — key 에 앱 id 없음
+- 69 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 18 position Alignment 6(흐름 정렬 · 축 아닌 셋 흐림) — key 에 앱 id 없음
+- 18 position Also align text 사슬(흐림) — key 에 앱 id 없음
+- 18 layout 머리 Slide mode — key 에 앱 id 없음
+- 18 fill asset-fill-add — 칸 이름 못 맞춤
+- 18 fill asset-fill-remove — 칸 이름 못 맞춤
+- 18 stroke asset-stroke-on — 칸 이름 못 맞춤
+- 18 stroke asset-stroke-color-* — 와일드카드 id
+- 18 stroke asset-stroke-num — 칸 이름 못 맞춤
+- 18 stroke asset-stroke-more — 칸 이름 못 맞춤
+- 18 appearance asset-app-eye — 칸 이름 못 맞춤
+- 18 appearance asset-opacity — 절 문서에 줄 없음(opacity)
+- 18 appearance appearance-opacity — 절 문서에 줄 없음(opacity)
+- 18 appearance asset-r-number — 칸 이름 못 맞춤
+- 18 appearance appearance-radius — 칸 이름 못 맞춤
+- 18 appearance asset-corners — 칸 이름 못 맞춤
+- 18 appearance asset-r-number-tl — 칸 이름 못 맞춤
+- 18 effects asset-fx-add-btn — 칸 이름 못 맞춤
+- 18 effects asset-fx-list — 칸 이름 못 맞춤
+- 18 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 58 position Alignment 6(흐름 정렬 · 축 아닌 셋 흐림) — key 에 앱 id 없음
+- 58 position Also align text 사슬(흐림) — key 에 앱 id 없음
+- 58 layout 머리 Slide mode — key 에 앱 id 없음
+- 58 appearance mkp-app-eye — 칸 이름 못 맞춤
+- 58 appearance mkp-opacity — 절 문서에 줄 없음(opacity)
+- 58 appearance appearance-opacity — 절 문서에 줄 없음(opacity)
+- 58 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 69m position Alignment 6(흐름 정렬 · 축 아닌 셋 흐림) — key 에 앱 id 없음
+- 69m position Also align text 사슬(흐림) — key 에 앱 id 없음
+- 69m fill 머리 접기(공용 fold open) — key 에 앱 id 없음
+- 69m fill vb-fill-remove — 칸 이름 못 맞춤
+- 69m stroke vb-stroke-on — 칸 이름 못 맞춤
+- 69m stroke vb-stroke-color-* — 와일드카드 id
+- 69m stroke vb-stroke-width — 칸 이름 못 맞춤
+- 69m appearance vb-app-eye — 칸 이름 못 맞춤
+- 69m appearance vb-opacity — 절 문서에 줄 없음(opacity)
+- 69m appearance appearance-opacity — 절 문서에 줄 없음(opacity)
+- 69m effects vb-fx-add-btn — 칸 이름 못 맞춤
+- 69m effects vb-fx-list — 칸 이름 못 맞춤
+- 69m template blk-tpl-folder-new — 절 문서에 줄 없음
+- 19 layout 비율 사슬 — key 에 앱 id 없음
+- 19 fill asset-fill-on — 칸 이름 못 맞춤
+- 19 stroke asset-stroke-color — 칸 이름 못 맞춤
+- 19 stroke asset-stroke-num — 칸 이름 못 맞춤
+- 19 stroke asset-stroke-more — 칸 이름 못 맞춤
+- 19 stroke asset-stroke-on — 칸 이름 못 맞춤
+- 19 appearance asset-opacity — 절 문서에 줄 없음(opacity)
+- 19 appearance asset-r-number — 칸 이름 못 맞춤
+- 19 appearance asset-corners — 칸 이름 못 맞춤
+- 19 appearance asset-app-eye — 칸 이름 못 맞춤
+- 19 effects asset-fx-add — 칸 이름 못 맞춤
+- 19 effects asset-fx-list — 칸 이름 못 맞춤
+- 19 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 20 position Alignment 6(흐름) — key 에 앱 id 없음
+- 20 layout layout-pad-x — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 20 layout icb-padx-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 20 fill icb-fill-add — 칸 이름 못 맞춤
+- 20 stroke icb-stroke-on — 칸 이름 못 맞춤
+- 20 stroke stroke-color — 칸 이름 못 맞춤
+- 20 stroke icb-stroke-color — 칸 이름 못 맞춤
+- 20 stroke stroke-width — 칸 이름 못 맞춤
+- 20 stroke icb-stroke-width — 칸 이름 못 맞춤
+- 20 stroke icb-border-select — 칸 이름 못 맞춤
+- 20 appearance icb-app-eye — 칸 이름 못 맞춤
+- 20 appearance appearance-opacity — 절 문서에 줄 없음(opacity)
+- 20 appearance icb-opacity — 절 문서에 줄 없음(opacity)
+- 20 template blk-tpl-* — 와일드카드 id
+- 20 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 21 layout 슬라이드 모드(머리) — key 에 앱 id 없음
+- 21 layout icn-size-number — 칸 이름 못 맞춤
+- 21 layout Padding(흐림) — key 에 앱 id 없음
+- 21 fill icn-fill-remove — 칸 이름 못 맞춤
+- 21 stroke icn-stroke-w-number — 칸 이름 못 맞춤
+- 21 appearance icn-app-eye — 칸 이름 못 맞춤
+- 21 appearance icn-opacity — 절 문서에 줄 없음(opacity)
+- 21 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 14 layout 비율 사슬 — key 에 앱 id 없음
+- 14 fill asset-img-fill-* — 와일드카드 id
+- 14 fill asset-img-swatch — 칸 이름 못 맞춤
+- 14 fill asset-bg-* — 와일드카드 id
+- 14 fill asset-fill-add — 칸 이름 못 맞춤
+- 14 stroke asset-stroke-color — 칸 이름 못 맞춤
+- 14 stroke asset-stroke-num — 칸 이름 못 맞춤
+- 14 stroke asset-stroke — 칸 이름 못 맞춤
+- 14 stroke asset-stroke-on — 칸 이름 못 맞춤
+- 14 appearance asset-opacity — 절 문서에 줄 없음(opacity)
+- 14 appearance asset-r-number — 칸 이름 못 맞춤
+- 14 appearance asset-corners — 칸 이름 못 맞춤
+- 14 appearance asset-app-eye — 칸 이름 못 맞춤
+- 14 effects asset-fx-add — 칸 이름 못 맞춤
+- 14 effects asset-fx-list — 칸 이름 못 맞춤
+- 14 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 15 stroke asset-stroke-num — 칸 이름 못 맞춤
+- 15 stroke asset-stroke-color — 칸 이름 못 맞춤
+- 15 stroke Sides(면별) — key 에 앱 id 없음
+- 15 appearance asset-opacity — 절 문서에 줄 없음(opacity)
+- 15 appearance asset-r-number — 칸 이름 못 맞춤
+- 15 appearance 머리 눈(블럭 보이기 보류) — key 에 앱 id 없음
+- 15 effects 효과 목록(_fx) — key 에 앱 id 없음
+- 15 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 16 fill asset-fill-add — 칸 이름 못 맞춤
+- 16 stroke asset-stroke-on — 칸 이름 못 맞춤
+- 16 stroke asset-stroke-color — 칸 이름 못 맞춤
+- 16 stroke asset-stroke-num — 칸 이름 못 맞춤
+- 16 stroke asset-stroke-more — 칸 이름 못 맞춤
+- 16 appearance asset-app-eye — 칸 이름 못 맞춤
+- 16 appearance asset-opacity — 절 문서에 줄 없음(opacity)
+- 16 appearance asset-r-number — 칸 이름 못 맞춤
+- 16 appearance asset-corners — 칸 이름 못 맞춤
+- 16 appearance asset-r-number-tl — 칸 이름 못 맞춤
+- 16 effects asset-fx-add — 칸 이름 못 맞춤
+- 16 effects asset-fx-list — 칸 이름 못 맞춤
+- 16 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 17 layout 패딩(흐림) — dim · key 에 앱 id 없음
+- 17 layout Individual padding(산 칸) — std_missing 칸 못 맞춤
+- 17 fill 색 변수(그림 칠 = 막힘) — dim · key 에 앱 id 없음
+- 17 stroke asset-stroke-align — dim · 칸 이름 못 맞춤
+- 17 stroke asset-stroke-more — dim · 칸 이름 못 맞춤
+- 57 layout H(기기 비율이 정함) — std_missing 칸 못 맞춤
+- 57 layout 비율 사슬 — std_missing 칸 못 맞춤
+- 57 layout 패딩 — std_missing 칸 못 맞춤
+- 57 layout Individual padding — std_missing 칸 못 맞춤
+- 57 layout Exclude padding — std_missing 칸 못 맞춤
+- 57 layout Clip content — std_missing 칸 못 맞춤
+- 57 appearance Corner radius — dim · key 에 앱 id 없음
+- 57 appearance mkp-corners — dim · 칸 이름 못 맞춤
+- 57 effects mkp-shadow-group — dim · 칸 이름 못 맞춤
+- 57 effects mkp-fx-add — dim · 칸 이름 못 맞춤
+- 57 effects mod-effects 카드 — std_missing 칸 못 맞춤
+- 67 layout 패딩 — std_missing 칸 못 맞춤
+- 67 layout Individual padding — std_missing 칸 못 맞춤
+- 67 layout Exclude padding — std_missing 칸 못 맞춤
+- 67 layout Clip content — std_missing 칸 못 맞춤
+- 67 fill mol-cvar — std_missing 칸 못 맞춤
+- 67 appearance Corner radius — dim · key 에 앱 id 없음
+- 67 appearance grad-corners — dim · 칸 이름 못 맞춤
+- 69 layout 패딩 — std_missing 칸 못 맞춤
+- 69 layout Individual padding — std_missing 칸 못 맞춤
+- 69 layout Exclude padding — std_missing 칸 못 맞춤
+- 69 layout Clip content — std_missing 칸 못 맞춤
+- 69 fill mol-cvar — std_missing 칸 못 맞춤
+- 69 stroke Position(펜·선 = noAlign) — std_missing 칸 못 맞춤
+- 69 stroke 변별 굵기 sides — std_missing 칸 못 맞춤
+- 69 appearance Corner radius — dim · key 에 앱 id 없음
+- 69 appearance vb-corners — dim · 칸 이름 못 맞춤
+- 18 layout Padding(흐림+까닭) — dim · key 에 앱 id 없음
+- 18 stroke asset-stroke-align — dim · 칸 이름 못 맞춤
+- 18 stroke stroke-style — dim · 칸 이름 못 맞춤
+- 58 layout Height 칸(기기 비율 — 흐림 후보) — std_missing 칸 못 맞춤
+- 58 layout 비율 사슬 — std_missing 칸 못 맞춤
+- 58 layout Pin — std_missing 칸 못 맞춤
+- 58 layout Padding — std_missing 칸 못 맞춤
+- 58 layout Exclude padding — std_missing 칸 못 맞춤
+- 58 layout Clip content — std_missing 칸 못 맞춤
+- 58 appearance Corner radius(흐림) — dim · key 에 앱 id 없음
+- 58 appearance mkp-corners — dim · 칸 이름 못 맞춤
+- 58 effects mkp-fx-add-btn — dim · 칸 이름 못 맞춤
+- 58 effects mkp-fx-shadow — dim · 칸 이름 못 맞춤
+- 58 effects mkp-shadow-group — dim · 칸 이름 못 맞춤
+- 58 effects 효과 카드 목록(명부) — std_missing 칸 못 맞춤
+- 69m fill 머리 Checker — std_missing 칸 못 맞춤
+- 69m fill Color var chips — std_missing 칸 못 맞춤
+- 69m stroke vb-stroke-align — dim · 칸 이름 못 맞춤
+- 69m stroke ⫶ Stroke settings(외곽선 꼴엔 팝오버 없음) — std_missing 칸 못 맞춤
+- 69m appearance Corner radius(흐림) — dim · key 에 앱 id 없음
+- 69m appearance vb-corners — dim · 칸 이름 못 맞춤
+- 69m effects 효과 카드 나머지(명부 supports 밖) — std_missing 칸 못 맞춤
+- 19 position 반전 단추 — dim · key 에 앱 id 없음
+- 19 position 정렬 대상 토글 — std_missing 칸 못 맞춤
+- 19 position 정렬 줄 텍스트 사슬 — 추정(그린 뒤 흐림) — std_missing 칸 못 맞춤
+- 19 layout 패딩(흐림) — dim · key 에 앱 id 없음
+- 19 layout 📌 높이 고정 끝 칸 — std_missing 칸 못 맞춤
+- 19 layout 개별 패딩(Individual) — std_missing 칸 못 맞춤
+- 19 fill 색 변수 칩(cvar) — std_missing 칸 못 맞춤
+- 19 stroke asset-stroke-align — dim · 칸 이름 못 맞춤
+- 20 layout layout-one — dim · 칸 이름 못 맞춤
+- 20 layout icb-size-number — dim · 칸 이름 못 맞춤
+- 20 layout W·H 두 칸 — std_missing 칸 못 맞춤
+- 20 layout 비율 사슬 — std_missing 칸 못 맞춤
+- 20 layout Padding 상하 — std_missing 칸 못 맞춤
+- 20 layout Individual padding — std_missing 칸 못 맞춤
+- 20 layout Exclude padding — std_missing 칸 못 맞춤
+- 20 layout Clip content(Content 절 '내용 자르기' icb-clip — std_missing 칸 못 맞춤
+- 20 fill VAR 칩 — std_missing 칸 못 맞춤
+- 20 stroke stroke-align — dim · 칸 이름 못 맞춤
+- 20 stroke icb-stroke-align — dim · 칸 이름 못 맞춤
+- 20 stroke stroke-dash — dim · 칸 이름 못 맞춤
+- 20 appearance Corner radius(흐림) — dim · key 에 앱 id 없음
+- 20 appearance icb-corners — dim · 칸 이름 못 맞춤
+- 21 layout W·H 따로 + 비율 사슬(한 칸 Size) — std_missing 칸 못 맞춤
+- 21 layout 높이 고정 📌 — std_missing 칸 못 맞춤
+- 21 layout Exclude padding — std_missing 칸 못 맞춤
+- 21 layout Clip content — std_missing 칸 못 맞춤
+- 21 fill 색 변수 칩 mol-cvar — std_missing 칸 못 맞춤
+- 21 stroke Color(noColor · 색 = Fill 아이콘 색) — std_missing 칸 못 맞춤
+- 21 stroke Position(noAlign) — std_missing 칸 못 맞춤
+- 21 stroke ⫶ Stroke settings — std_missing 칸 못 맞춤
+- 21 appearance Radius(mod-corners 둘째 칸) — std_missing 칸 못 맞춤
+- 21 appearance 네 모서리 칸(mod-corners 펼침) — std_missing 칸 못 맞춤
+- 14 position 반전 H/V — dim · key 에 앱 id 없음
+- 14 layout 패딩(흐림) — dim · key 에 앱 id 없음
+- 14 stroke asset-stroke-align — dim · 칸 이름 못 맞춤
+- 14 stroke asset-stroke — dim · 칸 이름 못 맞춤
+- 15 position align-target(자식/부모 토글 · 담는 블럭 아님) — std_missing 칸 못 맞춤
+- 15 position align-text 끝(텍스트 사슬) — std_missing 칸 못 맞춤
+- 15 layout Padding(개별) — dim · key 에 앱 id 없음
+- 15 layout slide(머리 슬라이드 모드) — std_missing 칸 못 맞춤
+- 15 layout pin(높이 고정 📌 끝) — std_missing 칸 못 맞춤
+- 15 fill cvar(색 변수 칩) — 단색 줄엔 varChips 안 넘김 — std_missing 칸 못 맞춤
+- 15 stroke Align(안쪽 고정) — dim · key 에 앱 id 없음
+- 15 stroke Style 팝(dash 등) — dim · key 에 앱 id 없음
+- 16 layout Padding(흐림) — dim · key 에 앱 id 없음
+- 16 fill 색 변수 칩(mol-cvar) — asset-fill 줄엔 varChip — std_missing 칸 못 맞춤
+- 16 stroke asset-stroke-align — dim · 칸 이름 못 맞춤
+
+## TODO · shape
+
+- 25 position 정렬 6 — key 에 앱 id 없음
+- 25 fill shape-color-* — 와일드카드 id
+- 25 fill shape-ellipse-c — 칸 이름 못 맞춤
+- 25 fill shape-ellipse-colors-reset — 칸 이름 못 맞춤
+- 25 stroke shape-stroke-color — 칸 이름 못 맞춤
+- 25 stroke shape-stroke-width — 칸 이름 못 맞춤
+- 25 stroke sides / ⫶ 더보기 — key 에 앱 id 없음
+- 25 appearance shape-opacity — 절 문서에 줄 없음(opacity)
+- 25 effects 효과 목록(＋ 메뉴·카드) — key 에 앱 id 없음
+- 25 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 33 position 정렬 6(흐름 선 정렬) — key 에 앱 id 없음
+- 33 layout dvd-length-number — 칸 이름 못 맞춤
+- 33 layout dvd-padx-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 33 layout dvd-pady-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 33 appearance dvd-opacity — 절 문서에 줄 없음(opacity)
+- 33 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 26 position Alignment 6(흐름 정렬 · 축 아닌 셋 흐림) — key 에 앱 id 없음
+- 26 position Also align text 사슬(흐림) — key 에 앱 id 없음
+- 26 layout 머리 Slide mode — key 에 앱 id 없음
+- 26 fill shape-fill-add — 칸 이름 못 맞춤
+- 26 fill shape-fill-remove — 칸 이름 못 맞춤
+- 26 stroke shape-stroke-on — 칸 이름 못 맞춤
+- 26 stroke shape-stroke-color-* — 와일드카드 id
+- 26 stroke shape-stroke-width — 칸 이름 못 맞춤
+- 26 stroke shape-stroke-more — 칸 이름 못 맞춤
+- 26 stroke shape-stroke-style — 칸 이름 못 맞춤
+- 26 stroke stroke-* — 와일드카드 id
+- 26 appearance shape-app-eye — 칸 이름 못 맞춤
+- 26 appearance shape-opacity — 절 문서에 줄 없음(opacity)
+- 26 appearance appearance-opacity — 절 문서에 줄 없음(opacity)
+- 26 effects shape-fx-add-btn — 칸 이름 못 맞춤
+- 26 effects shape-fx-list — 칸 이름 못 맞춤
+- 26 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 34 layout gap-number — 칸 이름 못 맞춤
+- 34 layout 머리 Slide mode — key 에 앱 id 없음
+- 34 appearance gap-app-eye — 칸 이름 못 맞춤
+- 34 appearance gap-opacity — 절 문서에 줄 없음(opacity)
+- 34 appearance appearance-opacity — 절 문서에 줄 없음(opacity)
+- 34 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 27 position 흐름 정렬 6 — key 에 앱 id 없음
+- 27 layout 비율 사슬 — key 에 앱 id 없음
+- 27 fill shape-star-one — 칸 이름 못 맞춤
+- 27 fill shape-star-one-reset — 칸 이름 못 맞춤
+- 27 fill shape-star-one-done — 칸 이름 못 맞춤
+- 27 fill shape-fill-on — 칸 이름 못 맞춤
+- 27 stroke shape-stroke-color — 칸 이름 못 맞춤
+- 27 stroke shape-stroke-width — 칸 이름 못 맞춤
+- 27 stroke shape-stroke-more — 칸 이름 못 맞춤
+- 27 stroke shape-stroke-on — 칸 이름 못 맞춤
+- 27 appearance shape-opacity — 절 문서에 줄 없음(opacity)
+- 27 appearance shape-app-eye — 칸 이름 못 맞춤
+- 27 effects shape-fx-add — 칸 이름 못 맞춤
+- 27 effects shape-fx-list — 칸 이름 못 맞춤
+- 27 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 44 position Alignment 6 — key 에 앱 id 없음
+- 44 fill lrl-all-leaf — 칸 이름 못 맞춤
+- 44 appearance lrl-app-eye — 칸 이름 못 맞춤
+- 44 appearance appearance-opacity — 절 문서에 줄 없음(opacity)
+- 44 appearance lrl-opacity — 절 문서에 줄 없음(opacity)
+- 44 template blk-tpl-* — 와일드카드 id
+- 44 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 45 position 정렬 6(흐름) — key 에 앱 id 없음
+- 45 fill brg-fill-remove — 칸 이름 못 맞춤
+- 45 fill brg-fill-* — 와일드카드 id
+- 45 appearance brg-app-eye — 칸 이름 못 맞춤
+- 45 appearance brg-opacity — 절 문서에 줄 없음(opacity)
+- 45 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 22 position Alignment 6 — key 에 앱 id 없음
+- 22 layout 비율 사슬 — key 에 앱 id 없음
+- 22 fill shape-fill-add — 칸 이름 못 맞춤
+- 22 stroke shape-stroke-color — 칸 이름 못 맞춤
+- 22 stroke shape-stroke-width — 칸 이름 못 맞춤
+- 22 stroke ⫶ 팝오버 — key 에 앱 id 없음
+- 22 stroke 면별 sides — key 에 앱 id 없음
+- 22 stroke shape-stroke-on — 칸 이름 못 맞춤
+- 22 appearance shape-opacity — 절 문서에 줄 없음(opacity)
+- 22 appearance shape-radius-number — 칸 이름 못 맞춤
+- 22 appearance shape-corners — 칸 이름 못 맞춤
+- 22 appearance shape-app-eye — 칸 이름 못 맞춤
+- 22 effects shape-fx-add — 칸 이름 못 맞춤
+- 22 effects shape-fx-list — 칸 이름 못 맞춤
+- 22 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 46 position Alignment 6 — key 에 앱 id 없음
+- 46 layout rdl-padx-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 46 fill rdl-bg-* — 와일드카드 id
+- 46 fill rdl-fill-add — 칸 이름 못 맞춤
+- 46 stroke rdl-line-color — 칸 이름 못 맞춤
+- 46 stroke rdl-line-width — 칸 이름 못 맞춤
+- 46 stroke rdl-line-style — 칸 이름 못 맞춤
+- 46 appearance rdl-opacity — 절 문서에 줄 없음(opacity)
+- 46 appearance rdl-cellradius-number — 칸 이름 못 맞춤
+- 46 appearance rdl-corners — 칸 이름 못 맞춤
+- 46 appearance rdl-app-eye — 칸 이름 못 맞춤
+- 46 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 23 position Alignment 6 — key 에 앱 id 없음
+- 23 stroke shape-stroke-num — 칸 이름 못 맞춤
+- 23 stroke shape-stroke-color — 칸 이름 못 맞춤
+- 23 stroke Style 팝(dash·cap) — key 에 앱 id 없음
+- 23 appearance shape-opacity — 절 문서에 줄 없음(opacity)
+- 23 effects 효과 목록(_fx) — key 에 앱 id 없음
+- 23 template blk-tpl-* — 와일드카드 id
+- 24 position Alignment 6 — key 에 앱 id 없음
+- 24 stroke shape-stroke-on — 칸 이름 못 맞춤
+- 24 stroke shape-stroke-color — 칸 이름 못 맞춤
+- 24 stroke shape-stroke-width — 칸 이름 못 맞춤
+- 24 stroke shape-stroke-more — 칸 이름 못 맞춤
+- 24 stroke 줄 끝 칼럼 비움 — key 에 앱 id 없음
+- 24 appearance shape-app-eye — 칸 이름 못 맞춤
+- 24 appearance shape-opacity — 절 문서에 줄 없음(opacity)
+- 24 effects shape-fx-add — 칸 이름 못 맞춤
+- 24 effects shape-fx-list — 칸 이름 못 맞춤
+- 24 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 25 layout 패딩(흐림) — dim · key 에 앱 id 없음
+- 25 layout Exclude padding — std_missing 칸 못 맞춤
+- 25 layout Clip content — std_missing 칸 못 맞춤
+- 25 fill 색 변수(막힘) — dim · key 에 앱 id 없음
+- 25 stroke shape-stroke-align — dim · 칸 이름 못 맞춤
+- 25 appearance Corner radius — dim · key 에 앱 id 없음
+- 25 appearance shape-corners — dim · 칸 이름 못 맞춤
+- 33 position Rotation(회전 줄 없음) — std_missing 칸 못 맞춤
+- 33 layout H(W·H 쌍 아님 · 한 칸) — std_missing 칸 못 맞춤
+- 33 layout Individual padding — std_missing 칸 못 맞춤
+- 33 layout Exclude padding — std_missing 칸 못 맞춤
+- 33 layout Clip content — std_missing 칸 못 맞춤
+- 33 appearance Corner radius — dim · key 에 앱 id 없음
+- 33 appearance dvd-corners — dim · 칸 이름 못 맞춤
+- 26 layout Padding(흐림+까닭) — dim · key 에 앱 id 없음
+- 26 layout Exclude padding — std_missing 칸 못 맞춤
+- 26 layout Clip content — std_missing 칸 못 맞춤
+- 26 fill 머리 Checker — std_missing 칸 못 맞춤
+- 26 stroke shape-stroke-align — dim · 칸 이름 못 맞춤
+- 26 appearance Corner radius(흐림) — dim · key 에 앱 id 없음
+- 26 appearance shape-corners — dim · 칸 이름 못 맞춤
+- 34 position 머리 접기 — std_missing 칸 못 맞춤
+- 34 position Position X·Y — std_missing 칸 못 맞춤
+- 34 position Rotation(+돌림 단추 셋) — std_missing 칸 못 맞춤
+- 34 layout Padding(흐림+까닭) — dim · key 에 앱 id 없음
+- 34 layout Pin — std_missing 칸 못 맞춤
+- 34 layout Exclude padding — std_missing 칸 못 맞춤
+- 34 layout Clip content — std_missing 칸 못 맞춤
+- 34 typography 머리 lorem — std_missing 칸 못 맞춤
+- 34 typography 머리 style-code — std_missing 칸 못 맞춤
+- 34 typography 머리 접기 — std_missing 칸 못 맞춤
+- 34 typography Font — std_missing 칸 못 맞춤
+- 34 typography Weight+Size — std_missing 칸 못 맞춤
+- 34 typography Text style(mod-text-style: B·I·U·S·형광·점· — std_missing 칸 못 맞춤
+- 34 typography Line height·Letter spacing — std_missing 칸 못 맞춤
+- 34 typography Text alignment — std_missing 칸 못 맞춤
+- 34 fill 머리 checker — std_missing 칸 못 맞춤
+- 34 fill 머리 접기 — std_missing 칸 못 맞춤
+- 34 fill Color(mol-color) — std_missing 칸 못 맞춤
+- 34 fill Color var chips(mol-cvar) — std_missing 칸 못 맞춤
+- 34 stroke 머리 접기 — std_missing 칸 못 맞춤
+- 34 stroke Color — std_missing 칸 못 맞춤
+- 34 stroke Position — std_missing 칸 못 맞춤
+- 34 stroke Weight+⫶ Stroke settings(Style·Dash·Gap· — std_missing 칸 못 맞춤
+- 34 stroke (Per side = 표준에서 뺌 · 현빈 261223) — std_missing 칸 못 맞춤
+- 34 appearance Corner radius(흐림) — dim · key 에 앱 id 없음
+- 34 appearance gap-corners — dim · 칸 이름 못 맞춤
+- 34 selection 머리 접기 — std_missing 칸 못 맞춤
+- 34 selection Accent — std_missing 칸 못 맞춤
+- 34 selection Text color — std_missing 칸 못 맞춤
+- 34 selection Secondary — std_missing 칸 못 맞춤
+- 34 effects 머리 접기 — std_missing 칸 못 맞춤
+- 34 effects ＋ Add effect — std_missing 칸 못 맞춤
+- 34 effects 효과 카드(mod-effects) — std_missing 칸 못 맞춤
+- 34 layoutguide 머리 접기 — std_missing 칸 못 맞춤
+- 34 layoutguide Padding guide(체크+색) — std_missing 칸 못 맞춤
+- 34 layoutguide Reference images(체크+배지) — std_missing 칸 못 맞춤
+- 34 gif 머리 접기 — std_missing 칸 못 맞춤
+- 34 gif Create GIF(mol-sbtn) — std_missing 칸 못 맞춤
+- 34 export 머리 접기 — std_missing 칸 못 맞춤
+- 34 export Format+Scale(mol-select13) — std_missing 칸 못 맞춤
+- 34 export Export this section(mol-sbtn) — std_missing 칸 못 맞춤
+- 27 position 정렬 대상 토글 — std_missing 칸 못 맞춤
+- 27 position 정렬 줄 텍스트 사슬 — 추정 — std_missing 칸 못 맞춤
+- 27 layout 패딩(흐림) — dim · key 에 앱 id 없음
+- 27 layout 📌 — std_missing 칸 못 맞춤
+- 27 layout Exclude padding — std_missing 칸 못 맞춤
+- 27 layout Clip content — std_missing 칸 못 맞춤
+- 27 layout 개별 패딩 — std_missing 칸 못 맞춤
+- 27 fill 색 변수 칩(흐림 줄) — dim · key 에 앱 id 없음
+- 27 fill 머리 Darken checker — std_missing 칸 못 맞춤
+- 27 stroke shape-stroke-align — dim · 칸 이름 못 맞춤
+- 27 appearance Corner radius(흐림) — dim · key 에 앱 id 없음
+- 27 appearance shape-corners — dim · 칸 이름 못 맞춤
+- 44 position Rotation — dim · key 에 앱 id 없음
+- 44 layout W·H(Dimensions) — std_missing 칸 못 맞춤
+- 44 layout 비율 사슬 — std_missing 칸 못 맞춤
+- 44 layout Padding 좌우·상하 — std_missing 칸 못 맞춤
+- 44 layout Individual padding — std_missing 칸 못 맞춤
+- 44 layout Clip content — std_missing 칸 못 맞춤
+- 44 fill lrl-fill-remove — dim · 칸 이름 못 맞춤
+- 44 fill VAR 칩 — std_missing 칸 못 맞춤
+- 44 fill 머리 ＋/접기(headTools 안 넘김) — std_missing 칸 못 맞춤
+- 44 appearance Corner radius(흐림) — dim · key 에 앱 id 없음
+- 44 appearance lrl-corners — dim · 칸 이름 못 맞춤
+- 45 position Rotation 줄 — std_missing 칸 못 맞춤
+- 45 fill Darken checker — std_missing 칸 못 맞춤
+- 45 fill 색 변수 칩 — std_missing 칸 못 맞춤
+- 45 appearance Radius(mod-corners 둘째 칸) — std_missing 칸 못 맞춤
+- 45 appearance 네 모서리 칸(mod-corners 펼침) — std_missing 칸 못 맞춤
+- 22 layout 패딩(흐림) — dim · key 에 앱 id 없음
+- 22 layout Exclude padding — std_missing 칸 못 맞춤
+- 22 layout Clip content — std_missing 칸 못 맞춤
+- 22 stroke shape-stroke-align — dim · 칸 이름 못 맞춤
+- 46 position mol-rot(Rotation) — std_missing 칸 못 맞춤
+- 46 layout mol-wh(W/H) — std_missing 칸 못 맞춤
+- 46 layout Individual padding — std_missing 칸 못 맞춤
+- 46 typography mol-font — std_missing 칸 못 맞춤
+- 46 typography mod-text-style — std_missing 칸 못 맞춤
+- 46 typography LH / LS — std_missing 칸 못 맞춤
+- 46 typography Text alignment — std_missing 칸 못 맞춤
+- 46 fill mol-cvar — std_missing 칸 못 맞춤
+- 46 stroke rdl-stroke-align — dim · 칸 이름 못 맞춤
+- 46 stroke 면별 sides — std_missing 칸 못 맞춤
+- 46 stroke 머리 ＋/− — std_missing 칸 못 맞춤
+- 23 position align-target — std_missing 칸 못 맞춤
+- 23 position align-text 끝 — std_missing 칸 못 맞춤
+- 23 layout Padding — dim · key 에 앱 id 없음
+- 23 layout slide — std_missing 칸 못 맞춤
+- 23 layout pin — std_missing 칸 못 맞춤
+- 23 layout exclude-padding — std_missing 칸 못 맞춤
+- 23 layout clip-content — std_missing 칸 못 맞춤
+- 23 stroke Align(가운데 고정) — dim · key 에 앱 id 없음
+- 23 stroke sides(면별) — 사각형만 — std_missing 칸 못 맞춤
+- 23 appearance shape-corners — dim · 칸 이름 못 맞춤
+- 23 appearance corners(개별) — std_missing 칸 못 맞춤
+- 24 layout Padding(흐림) — dim · key 에 앱 id 없음
+- 24 layout Exclude padding — std_missing 칸 못 맞춤
+- 24 layout Clip content — std_missing 칸 못 맞춤
+- 24 stroke shape-stroke-align — dim · 칸 이름 못 맞춤
+- 24 appearance Corner radius(흐림) — dim · key 에 앱 id 없음
+- 24 appearance shape-corners — dim · 칸 이름 못 맞춤
+
+## TODO · frame
+
+- 42 position Alignment 6(흐름 정렬 · 축 아닌 셋 흐림) — key 에 앱 id 없음
+- 42 position Also align text 사슬(흐림) — key 에 앱 id 없음
+- 42 layout 머리 Slide mode — key 에 앱 id 없음
+- 42 appearance sld-app-eye — 칸 이름 못 맞춤
+- 42 appearance sld-opacity — 절 문서에 줄 없음(opacity)
+- 42 appearance appearance-opacity — 절 문서에 줄 없음(opacity)
+- 42 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 70 layout sec-align-left — 칸 이름 못 맞춤
+- 70 layout sec-align-group — 칸 이름 못 맞춤
+- 70 layout sec-width-value — 칸 이름 못 맞춤
+- 70 layout sec-height-value — 칸 이름 못 맞춤
+- 70 layout sec-padx-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 70 layout sec-padb-number — 칸 이름 못 맞춤
+- 70 fill sec-fill-remove — 칸 이름 못 맞춤
+- 70 fill sec-bg-chips — 칸 이름 못 맞춤
+- 70 fill sec-bg-chk-light — 칸 이름 못 맞춤
+- 70 fill sec-bg-chk-dark — 칸 이름 못 맞춤
+- 70 selection sec-txt-< — 와일드카드 id
+- 70 template sec-tpl-folder-new — 절 문서에 줄 없음
+- 71 layout sec-width-value — 칸 이름 못 맞춤
+- 71 layout sec-height-value — 칸 이름 못 맞춤
+- 71 layout sec-align-group — 칸 이름 못 맞춤
+- 71 layout sec-padx-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 71 layout sec-padb-number — 칸 이름 못 맞춤
+- 71 fill sec-bg-chips — 칸 이름 못 맞춤
+- 71 fill sec-fill-on — 칸 이름 못 맞춤
+- 71 selection sec-txt-* — 와일드카드 id
+- 71 template sec-tpl-cat — 칸 이름 못 맞춤
+- 71 template sec-tpl-folder-new — 절 문서에 줄 없음
+- 71 template sec-tpl-tag-recos — 칸 이름 못 맞춤
+- 28 position 정렬 6 + 나/자식 토글(align-target) — key 에 앱 id 없음
+- 28 position Rotation + 90°·반전 — key 에 앱 id 없음
+- 28 layout ss-align-group — 칸 이름 못 맞춤
+- 28 layout ss-padx-num — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 28 layout ss-pady-num — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 28 fill ss-fill-remove — 칸 이름 못 맞춤
+- 28 fill ss-bgopa-num — 절 문서에 줄 없음(opacity)
+- 28 fill ss-fill — 칸 이름 못 맞춤
+- 28 stroke stroke-color — 칸 이름 못 맞춤
+- 28 stroke ss-border — 칸 이름 못 맞춤
+- 28 stroke stroke-width — 칸 이름 못 맞춤
+- 28 stroke ss-border-w-num — 칸 이름 못 맞춤
+- 28 stroke ss-border-style — 칸 이름 못 맞춤
+- 28 stroke 머리 ＋/− — key 에 앱 id 없음
+- 28 appearance appearance-opacity — 절 문서에 줄 없음(opacity)
+- 28 appearance ss-opacity — 절 문서에 줄 없음(opacity)
+- 28 appearance appearance-radius — 칸 이름 못 맞춤
+- 28 appearance ss-radius-num — 칸 이름 못 맞춤
+- 28 appearance ss-corners — 칸 이름 못 맞춤
+- 28 appearance appearance-radius-tl — 칸 이름 못 맞춤
+- 28 appearance appearance-radius-tr — 칸 이름 못 맞춤
+- 28 appearance appearance-radius-br — 칸 이름 못 맞춤
+- 28 appearance appearance-radius-bl — 칸 이름 못 맞춤
+- 28 appearance 머리 눈(보류) — key 에 앱 id 없음
+- 28 effects 효과 더하기(머리) — key 에 앱 id 없음
+- 28 effects 효과 카드 — key 에 앱 id 없음
+- 74 layout 슬라이드 모드(머리) — key 에 앱 id 없음
+- 74 layout sec-align-left — 칸 이름 못 맞춤
+- 74 layout sec-align-center — 칸 이름 못 맞춤
+- 74 layout sec-align-right — 칸 이름 못 맞춤
+- 74 layout 글 정렬도 같이 사슬 — key 에 앱 id 없음
+- 74 layout sec-width-value — 칸 이름 못 맞춤
+- 74 layout sec-height-value — 칸 이름 못 맞춤
+- 74 layout sec-padx-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 74 layout Padding 상하(흐림) — key 에 앱 id 없음
+- 74 layout sec-padb-number — 칸 이름 못 맞춤
+- 74 fill sec-bg-chk-light — 칸 이름 못 맞춤
+- 74 fill sec-bg-chk-dark — 칸 이름 못 맞춤
+- 74 fill sec-fill-remove — 칸 이름 못 맞춤
+- 74 fill sec-bg-chips — 칸 이름 못 맞춤
+- 74 template sec-tpl-folder-new — 절 문서에 줄 없음
+- 74 template sec-tpl-cat — 칸 이름 못 맞춤
+- 74 template 추천 태그 칩 — key 에 앱 id 없음
+- ng position 정렬 6 + 나/자식(정렬 대상) — key 에 앱 id 없음
+- ng layout 비율 사슬 — key 에 앱 id 없음
+- ng layout ss-padx-num — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- ng layout ss-pady-num — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- ng layout Individual padding(흐림) — key 에 앱 id 없음
+- ng fill ss-fill-* — 와일드카드 id
+- ng fill ss-fill-remove — 칸 이름 못 맞춤
+- ng fill 배경 투명도(_bgOpaHTML) — key 에 앱 id 없음
+- ng stroke ss-stroke-* — 와일드카드 id
+- ng stroke ss-border — 칸 이름 못 맞춤
+- ng stroke Position(막힘) — key 에 앱 id 없음
+- ng stroke ss-border-w-num — 칸 이름 못 맞춤
+- ng stroke ss-border-style — 칸 이름 못 맞춤
+- ng appearance ss-app-eye — 칸 이름 못 맞춤
+- ng appearance ss-opacity — 절 문서에 줄 없음(opacity)
+- ng appearance ss-radius-num — 칸 이름 못 맞춤
+- ng appearance 네 모서리 — key 에 앱 id 없음
+- ng effects ss-fx-add-btn — 칸 이름 못 맞춤
+- ng effects ss-fx-section — 칸 이름 못 맞춤
+- ng template ss-tpl-folder-new — 절 문서에 줄 없음
+- ng template ss-tpl-cat — 칸 이름 못 맞춤
+- 38 position Alignment 6 — key 에 앱 id 없음
+- 38 layout 비율 사슬 — key 에 앱 id 없음
+- 38 layout mdl-padx-number-pady-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 38 layout mdl-padx-mdl-pady-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 38 typography mdl-typo-bold-btn — 모듈 줄 = 틀 칸 없음(text-style)
+- 38 typography mdl-typo-italic-btn — 모듈 줄 = 틀 칸 없음(text-style)
+- 38 typography mdl-typo-strike-btn — 모듈 줄 = 틀 칸 없음(text-style)
+- 38 typography mdl-typo-highlight-btn — 모듈 줄 = 틀 칸 없음(text-style)
+- 38 typography mdl-typo-color — 칸 이름 못 맞춤
+- 38 typography Text alignment — key 에 앱 id 없음
+- 38 fill mdl-bg-* — 와일드카드 id
+- 38 fill mdl-fill-add — 칸 이름 못 맞춤
+- 38 stroke mdl-bc-* — 와일드카드 id
+- 38 stroke mdl-bw-number — 칸 이름 못 맞춤
+- 38 stroke mdl-border-style — 칸 이름 못 맞춤
+- 38 stroke 면별 sides — key 에 앱 id 없음
+- 38 stroke mdl-stroke-on — 칸 이름 못 맞춤
+- 38 appearance mdl-opacity — 절 문서에 줄 없음(opacity)
+- 38 appearance mdl-radius-number — 칸 이름 못 맞춤
+- 38 appearance mdl-corners — 칸 이름 못 맞춤
+- 38 appearance mdl-app-eye — 칸 이름 못 맞춤
+- 38 template blk-tpl-folder-new — 절 문서에 줄 없음
+- ngc position 정렬 대상 자식 줄 — key 에 앱 id 없음
+- ngc layout ss-padx-num-pady-num — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- ngc layout ss-padx-ss-pady-num — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- ngc fill ss-bg-* — 와일드카드 id
+- ngc fill ss-fill-add — 칸 이름 못 맞춤
+- ngc stroke ss-border-* — 와일드카드 id
+- ngc stroke ss-border-w-num — 칸 이름 못 맞춤
+- ngc stroke ss-border-style — 칸 이름 못 맞춤
+- ngc stroke 면별 sides — key 에 앱 id 없음
+- ngc stroke ss-stroke-on — 칸 이름 못 맞춤
+- ngc appearance ss-opacity — 절 문서에 줄 없음(opacity)
+- ngc appearance ss-radius-num — 칸 이름 못 맞춤
+- ngc appearance ss-corners — 칸 이름 못 맞춤
+- ngc appearance ss-app-eye — 칸 이름 못 맞춤
+- ngc effects ss-fx-add — 칸 이름 못 맞춤
+- ngc effects ss-fx-list — 칸 이름 못 맞춤
+- 39 position IAL/head (positionHeadToolsHTML) — key 에 앱 id 없음
+- 39 layout ss-align-group — 칸 이름 못 맞춤
+- 39 fill ss-fill — 칸 이름 못 맞춤
+- 39 fill ss-bgopa-num — 절 문서에 줄 없음(opacity)
+- 39 stroke ss-border — 칸 이름 못 맞춤
+- 39 stroke ss-border-w-num — 칸 이름 못 맞춤
+- 39 stroke ss-border-style — 칸 이름 못 맞춤
+- 39 appearance Opacity — key 에 앱 id 없음
+- 39 appearance ss-radius-num — 칸 이름 못 맞춤
+- 39 appearance Block visibility eye head — key 에 앱 id 없음
+- 39 effects ss-fx-section — 칸 이름 못 맞춤
+- 39 template ss-tpl-cat — 칸 이름 못 맞춤
+- 47 position bn2-tx-ty — 칸 이름 못 맞춤
+- 47 position bn2-bn2-ty — 칸 이름 못 맞춤
+- 47 typography bn2-line-N-typo — 칸 이름 못 맞춤
+- 47 typography 줄마다 Weight+Size — key 에 앱 id 없음
+- 47 typography 줄마다 Letter spacing — key 에 앱 id 없음
+- 47 fill bn2-fill — 칸 이름 못 맞춤
+- 47 appearance bn2-opacity — 절 문서에 줄 없음(opacity)
+- 47 appearance bn2-radius-num — 칸 이름 못 맞춤
+- 47 template name·folder·tags·save — key 에 앱 id 없음
+- 48 position Alignment(자기 6) — key 에 앱 id 없음
+- 48 layout ss-padx-num — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 48 layout ss-pady-num — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 48 layout ss-align-group — 칸 이름 못 맞춤
+- 48 fill ss-fill-add — 칸 이름 못 맞춤
+- 48 fill ss-bgopa-num — 절 문서에 줄 없음(opacity)
+- 48 fill ss-bg-size — 칸 이름 못 맞춤
+- 48 fill ss-bg-pos-btn — 칸 이름 못 맞춤
+- 48 stroke ss-stroke-on — 칸 이름 못 맞춤
+- 48 stroke ss-border — 칸 이름 못 맞춤
+- 48 stroke ss-border-w-num — 칸 이름 못 맞춤
+- 48 stroke ss-stroke-more — 칸 이름 못 맞춤
+- 48 stroke ss-border-style — 칸 이름 못 맞춤
+- 48 appearance ss-app-eye — 칸 이름 못 맞춤
+- 48 appearance ss-opacity — 절 문서에 줄 없음(opacity)
+- 48 appearance ss-radius-num — 칸 이름 못 맞춤
+- 48 appearance ss-corners — 칸 이름 못 맞춤
+- 48 effects ss-fx-add — 칸 이름 못 맞춤
+- 48 effects ss-fx-list — 칸 이름 못 맞춤
+- 48 template ss-tpl-folder-new — 절 문서에 줄 없음
+- 68 layout zm-size-num — 칸 이름 못 맞춤
+- 68 typography zm-txa-group — 칸 이름 못 맞춤
+- 68 fill zm-fillstd-add — 칸 이름 못 맞춤
+- 68 fill zm-fill — 칸 이름 못 맞춤
+- 68 fill zm-fillstd-eye — 칸 이름 못 맞춤
+- 68 fill zm-txc — 칸 이름 못 맞춤
+- 68 stroke zm-bd-on — 칸 이름 못 맞춤
+- 68 stroke zm-bdc — 칸 이름 못 맞춤
+- 68 stroke zm-bdw-num — 칸 이름 못 맞춤
+- 68 stroke zm-bd-more — 칸 이름 못 맞춤
+- 68 appearance zm-app-eye — 칸 이름 못 맞춤
+- 68 appearance zm-opacity — 절 문서에 줄 없음(opacity)
+- 68 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 42 position Rotation 줄(+90°·반전) — 회전 없는 블럭 — std_missing 칸 못 맞춤
+- 42 layout Padding(흐림+까닭) — dim · key 에 앱 id 없음
+- 42 layout W·H 한 줄+비율 사슬(Width 칸 없음) — std_missing 칸 못 맞춤
+- 42 layout Pin — std_missing 칸 못 맞춤
+- 42 layout Clip content — std_missing 칸 못 맞춤
+- 42 appearance Corner radius(흐림) — dim · key 에 앱 id 없음
+- 42 appearance sld-corners — dim · 칸 이름 못 맞춤
+- 70 layout 비율 사슬 — std_missing 칸 못 맞춤
+- 70 layout Exclude padding — std_missing 칸 못 맞춤
+- 70 layout 머리 Slide mode(추정 — 섹션 묶음에도 꽂히는지 미확인) — std_missing 칸 못 맞춤
+- 70 selection Accent·Secondary 고정 줄(앱 = 동적 줄) — std_missing 칸 못 맞춤
+- 71 layout 패딩 상하(흐림) — dim · key 에 앱 id 없음
+- 71 layout Exclude padding — std_missing 칸 못 맞춤
+- 71 layout 머리 Slide mode — 추정(공용 _installLaySlide) — std_missing 칸 못 맞춤
+- 71 selection Accent · Secondary 고정 라벨 — std_missing 칸 못 맞춤
+- 28 layout Individual padding — dim · key 에 앱 id 없음
+- 28 stroke stroke-align — dim · 칸 이름 못 맞춤
+- 28 stroke stroke-dash — dim · 칸 이름 못 맞춤
+- 28 template 태그(tpl:@lbl-tags-comma) — std_missing 칸 못 맞춤
+- 74 layout 비율 사슬 — std_missing 칸 못 맞춤
+- 74 layout Exclude padding — std_missing 칸 못 맞춤
+- 74 selection Accent — std_missing 칸 못 맞춤
+- 74 selection Text color — std_missing 칸 못 맞춤
+- 74 selection Secondary — std_missing 칸 못 맞춤
+- ng template 태그 칸(mol-text tags) — std_missing 칸 못 맞춤
+- ng export Format·Width select(mol-select13) — std_missing 칸 못 맞춤
+- ng export Export 버튼 — std_missing 칸 못 맞춤
+- 38 layout Individual padding(4변) — std_missing 칸 못 맞춤
+- 38 layout Exclude padding — std_missing 칸 못 맞춤
+- 38 layout Clip content — std_missing 칸 못 맞춤
+- 38 fill mol-cvar(VAR 칩) — std_missing 칸 못 맞춤
+- 38 stroke mdl-stroke-align — dim · 칸 이름 못 맞춤
+- 38 effects mdl-drop-group — dim · 칸 이름 못 맞춤
+- 38 effects 머리 ＋(막힘) — dim · key 에 앱 id 없음
+- 38 effects mod-effects(효과 카드 목록) — std_missing 칸 못 맞춤
+- ngc layout 비율 사슬(막힘) — dim · key 에 앱 id 없음
+- ngc layout Individual padding(흐림) — dim · key 에 앱 id 없음
+- ngc stroke ss-stroke-align — dim · 칸 이름 못 맞춤
+- 39 position align-target head (추정: innerAlign self/c — std_missing 칸 못 맞춤
+- 39 layout ss-padx-num — dim · 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 39 layout ss-pady-num — dim · 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 39 layout slide head (추정: added by _installLaySlid — std_missing 칸 못 맞춤
+- 39 layout pin end-slot (only frame-grid host) — std_missing 칸 못 맞춤
+- 39 stroke Position (inside/center/outside) — dim · key 에 앱 id 없음
+- 39 gif create-gif btn — std_missing 칸 못 맞춤
+- 39 template tags (comma) — std_missing 칸 못 맞춤
+- 47 position ial(head) — std_missing 칸 못 맞춤
+- 47 position align-target — std_missing 칸 못 맞춤
+- 47 position lalign — std_missing 칸 못 맞춤
+- 47 position xy(블럭) — std_missing 칸 못 맞춤
+- 47 position rot — std_missing 칸 못 맞춤
+- 47 layout 사슬 막힘 — dim · key 에 앱 id 없음
+- 47 layout indiv-pad — std_missing 칸 못 맞춤
+- 47 layout clip-content — std_missing 칸 못 맞춤
+- 47 layout slide — std_missing 칸 못 맞춤
+- 47 typography text-style(B I U S) — std_missing 칸 못 맞춤
+- 47 typography line-height — std_missing 칸 못 맞춤
+- 47 typography lorem — std_missing 칸 못 맞춤
+- 47 typography style-code — std_missing 칸 못 맞춤
+- 47 fill checker — std_missing 칸 못 맞춤
+- 47 fill cvar — std_missing 칸 못 맞춤
+- 48 layout Individual padding(흐림) — dim · key 에 앱 id 없음
+- 48 stroke ss-stroke-align — dim · 칸 이름 못 맞춤
+- 48 template 태그(쉼표) — std_missing 칸 못 맞춤
+- 68 position IAL(일부러 없음 — 늘 떠 있음) — std_missing 칸 못 맞춤
+- 68 position Alignment — std_missing 칸 못 맞춤
+- 68 position X / Y(xy:false) — std_missing 칸 못 맞춤
+- 68 typography Font — std_missing 칸 못 맞춤
+- 68 typography Weight — std_missing 칸 못 맞춤
+- 68 typography Style 단추 — std_missing 칸 못 맞춤
+- 68 typography Line height·Letter spacing — std_missing 칸 못 맞춤
+- 68 fill 색 변수 칩 — std_missing 칸 못 맞춤
+- 68 stroke zm-bd-align — dim · 칸 이름 못 맞춤
+- 68 appearance Corner radius(줄 0 — std366 안 넘김 · 흐림도 아님 — std_missing 칸 못 맞춤
+- 68 appearance 모서리 따로 — std_missing 칸 못 맞춤
+- 68 effects zm-fx-add — dim · 칸 이름 못 맞춤
+- 68 effects zm-drop-group — dim · 칸 이름 못 맞춤
+- 68 effects 공용 효과 카드 — std_missing 칸 못 맞춤
+
+## TODO · card
+
+- 41 position 정렬 6 — key 에 앱 id 없음
+- 41 appearance crt-opacity — 절 문서에 줄 없음(opacity)
+- 41 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 49 position 정렬 6 — key 에 앱 id 없음
+- 49 fill ifc-bg-* — 와일드카드 id
+- 49 appearance ifc-opacity — 절 문서에 줄 없음(opacity)
+- 49 selection ifc-accent-* — 와일드카드 id
+- 49 selection ifc-text-* — 와일드카드 id
+- 49 selection ifc-sub-* — 와일드카드 id
+- 49 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 50 position Alignment 6(흐름 정렬 · 축 아닌 셋 흐림) — key 에 앱 id 없음
+- 50 position Also align text 사슬(흐림) — key 에 앱 id 없음
+- 50 layout icd-pad-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 50 fill icd-fill-add — 칸 이름 못 맞춤
+- 50 fill icd-fill-remove — 칸 이름 못 맞춤
+- 50 appearance icd-app-eye — 칸 이름 못 맞춤
+- 50 appearance icd-opacity — 절 문서에 줄 없음(opacity)
+- 50 appearance appearance-opacity — 절 문서에 줄 없음(opacity)
+- 50 appearance icd-radius-number — 칸 이름 못 맞춤
+- 50 appearance appearance-radius — 칸 이름 못 맞춤
+- 50 appearance icd-corners — 칸 이름 못 맞춤
+- 50 appearance icd-radius-number-tl — 칸 이름 못 맞춤
+- 50 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 35 position 흐름 정렬 6 — key 에 앱 id 없음
+- 35 layout stb-padl-number — 칸 이름 못 맞춤
+- 35 layout stb-padr-number — 칸 이름 못 맞춤
+- 35 layout stb-ph-chain — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 35 fill stb-fill-on — 칸 이름 못 맞춤
+- 35 appearance stb-opacity — 절 문서에 줄 없음(opacity)
+- 35 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 43 position 흐름 정렬 6 — key 에 앱 id 없음
+- 43 layout cmp-padx-num — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 43 layout cmp-pady-num — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 43 typography cmpc-* — 와일드카드 id
+- 43 typography cmpc-halign — 칸 이름 못 맞춤
+- 43 typography cmpc-valign — 칸 이름 못 맞춤
+- 43 typography cmpc-text — 칸 이름 못 맞춤
+- 43 appearance cmp-opacity — 절 문서에 줄 없음(opacity)
+- 43 appearance cmp-rad-num — 칸 이름 못 맞춤
+- 43 appearance cmp-corners — 칸 이름 못 맞춤
+- 43 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 51 position 흐름 정렬 6 — key 에 앱 id 없음
+- 51 fill ifc-fill-on — 칸 이름 못 맞춤
+- 51 appearance ifc-opacity — 절 문서에 줄 없음(opacity)
+- 51 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 36 position Alignment 6 — key 에 앱 id 없음
+- 36 layout layout-pad-all — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 36 layout chb-padding-val — 칸 이름 못 맞춤
+- 36 layout chb-bubble-padding-val — 칸 이름 못 맞춤
+- 36 fill chb-bg-left — 칸 이름 못 맞춤
+- 36 fill chb-bg-right — 칸 이름 못 맞춤
+- 36 appearance chb-app-eye — 칸 이름 못 맞춤
+- 36 appearance appearance-opacity — 절 문서에 줄 없음(opacity)
+- 36 appearance chb-opacity — 절 문서에 줄 없음(opacity)
+- 36 appearance appearance-radius — 칸 이름 못 맞춤
+- 36 appearance chb-radius — 칸 이름 못 맞춤
+- 36 appearance chb-corners — 칸 이름 못 맞춤
+- 36 appearance appearance-radius-tl — 칸 이름 못 맞춤
+- 36 appearance appearance-radius-tr — 칸 이름 못 맞춤
+- 36 appearance appearance-radius-br — 칸 이름 못 맞춤
+- 36 appearance appearance-radius-bl — 칸 이름 못 맞춤
+- 36 template blk-tpl-* — 와일드카드 id
+- 36 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 52 position Alignment 6 — key 에 앱 id 없음
+- 52 fill ifc-fill-add — 칸 이름 못 맞춤
+- 52 appearance ifc-app-eye — 칸 이름 못 맞춤
+- 52 appearance appearance-opacity — 절 문서에 줄 없음(opacity)
+- 52 appearance ifc-opacity — 절 문서에 줄 없음(opacity)
+- 52 template blk-tpl-* — 와일드카드 id
+- 52 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 53 position 정렬 6(흐름) — key 에 앱 id 없음
+- 53 fill ifc-fill-add — 칸 이름 못 맞춤
+- 53 fill ifc-fill-remove — 칸 이름 못 맞춤
+- 53 appearance ifc-app-eye — 칸 이름 못 맞춤
+- 53 appearance ifc-opacity — 절 문서에 줄 없음(opacity)
+- 53 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 54 position Alignment 6 — key 에 앱 id 없음
+- 54 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 31 position 정렬 6 — key 에 앱 id 없음
+- 31 layout cvb-align-group — 칸 이름 못 맞춤
+- 31 layout cvb-padx-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 31 typography Title Font — key 에 앱 id 없음
+- 31 typography cvb-title-number — 칸 이름 못 맞춤
+- 31 fill cvb-textbg-pick — 칸 이름 못 맞춤
+- 31 appearance cvb-opacity — 절 문서에 줄 없음(opacity)
+- 31 appearance cvb-radius-number — 칸 이름 못 맞춤
+- 31 selection cvb-title-color-pick — 칸 이름 못 맞춤
+- 31 selection cvb-title-color-hex — 칸 이름 못 맞춤
+- 31 selection cvb-desc-color — 칸 이름 못 맞춤
+- 31 template name·folder·tags·save — key 에 앱 id 없음
+- 40 position Alignment 6 — key 에 앱 id 없음
+- 40 fill cpn-fill-add — 칸 이름 못 맞춤
+- 40 fill cpn-body — 칸 이름 못 맞춤
+- 40 fill cpn-stub — 칸 이름 못 맞춤
+- 40 appearance cpn-app-eye — 칸 이름 못 맞춤
+- 40 appearance cpn-opacity — 절 문서에 줄 없음(opacity)
+- 40 appearance cpn-radius-number — 칸 이름 못 맞춤
+- 40 appearance cpn-corners — 칸 이름 못 맞춤
+- 40 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 41 position Rotation — std_missing 칸 못 맞춤
+- 41 layout W·H — std_missing 칸 못 맞춤
+- 41 layout Individual padding — std_missing 칸 못 맞춤
+- 41 layout Clip content — std_missing 칸 못 맞춤
+- 41 appearance Corner radius — dim · key 에 앱 id 없음
+- 41 appearance crt-corners — dim · 칸 이름 못 맞춤
+- 41 effects crt-fx-shadow — dim · 칸 이름 못 맞춤
+- 41 effects crt-fx-add — dim · 칸 이름 못 맞춤
+- 41 effects mod-effects 카드(＋ 메뉴) — std_missing 칸 못 맞춤
+- 49 position Rotation — std_missing 칸 못 맞춤
+- 49 typography 글꼴 — std_missing 칸 못 맞춤
+- 49 typography 굵기 — std_missing 칸 못 맞춤
+- 49 typography 꾸밈 — std_missing 칸 못 맞춤
+- 49 typography 줄간격·자간 — std_missing 칸 못 맞춤
+- 49 typography Text alignment — std_missing 칸 못 맞춤
+- 49 fill mol-cvar — std_missing 칸 못 맞춤
+- 49 appearance Corner radius — dim · key 에 앱 id 없음
+- 49 appearance ifc-corners — dim · 칸 이름 못 맞춤
+- 49 selection Accent — std_missing 칸 못 맞춤
+- 49 selection Text color — std_missing 칸 못 맞춤
+- 49 selection Secondary(Design 절 자체 없음) — std_missing 칸 못 맞춤
+- 50 position Rotation 줄(+90°·반전) — 회전 없는 블럭 — std_missing 칸 못 맞춤
+- 50 fill 머리 Checker — std_missing 칸 못 맞춤
+- 50 fill Color var chips(앱 VAR 줄 없음) — std_missing 칸 못 맞춤
+- 50 effects icd-fx-add-btn — dim · 칸 이름 못 맞춤
+- 50 effects icd-fx-shadow — dim · 칸 이름 못 맞춤
+- 50 effects 효과 카드 목록(명부) — std_missing 칸 못 맞춤
+- 35 position Rotation — std_missing 칸 못 맞춤
+- 35 position 정렬 대상 토글 — std_missing 칸 못 맞춤
+- 35 position 텍스트 사슬 — std_missing 칸 못 맞춤
+- 35 layout W·H — std_missing 칸 못 맞춤
+- 35 layout 📌 — std_missing 칸 못 맞춤
+- 35 layout 패딩 상하 — std_missing 칸 못 맞춤
+- 35 layout Exclude padding — std_missing 칸 못 맞춤
+- 35 layout Clip content — std_missing 칸 못 맞춤
+- 35 typography 폰트 — std_missing 칸 못 맞춤
+- 35 typography 굵기 — std_missing 칸 못 맞춤
+- 35 typography 글 꾸밈 — std_missing 칸 못 맞춤
+- 35 typography 줄간격·자간 — std_missing 칸 못 맞춤
+- 35 typography Text alignment — std_missing 칸 못 맞춤
+- 35 fill 색 변수 칩 — std_missing 칸 못 맞춤
+- 35 fill 머리 checker — std_missing 칸 못 맞춤
+- 35 appearance Corner radius(흐림) — dim · key 에 앱 id 없음
+- 35 appearance stb-corners — dim · 칸 이름 못 맞춤
+- 35 selection Accent — std_missing 칸 못 맞춤
+- 35 selection Text color — std_missing 칸 못 맞춤
+- 35 selection Secondary — std_missing 칸 못 맞춤
+- 43 position Rotation — std_missing 칸 못 맞춤
+- 43 position 정렬 대상 토글 — std_missing 칸 못 맞춤
+- 43 position 텍스트 사슬 — std_missing 칸 못 맞춤
+- 43 layout W·H — std_missing 칸 못 맞춤
+- 43 layout 📌 — std_missing 칸 못 맞춤
+- 43 layout 개별 패딩 — std_missing 칸 못 맞춤
+- 43 layout Exclude padding — std_missing 칸 못 맞춤
+- 43 layout Clip content — std_missing 칸 못 맞춤
+- 43 typography (블럭 판) 폰트·굵기·꾸밈·줄간격·자간·정렬 — std_missing 칸 못 맞춤
+- 43 fill cmp-fill — dim · 칸 이름 못 맞춤
+- 43 fill 색 변수 칩 — std_missing 칸 못 맞춤
+- 43 fill 머리 checker — std_missing 칸 못 맞춤
+- 51 position Rotation — std_missing 칸 못 맞춤
+- 51 position 정렬 대상 토글 — std_missing 칸 못 맞춤
+- 51 position 텍스트 사슬 — std_missing 칸 못 맞춤
+- 51 fill 색 변수 칩 — std_missing 칸 못 맞춤
+- 51 fill 머리 checker — std_missing 칸 못 맞춤
+- 51 appearance Corner radius(흐림) — dim · key 에 앱 id 없음
+- 51 appearance ifc-corners — dim · 칸 이름 못 맞춤
+- 51 selection Accent — std_missing 칸 못 맞춤
+- 51 selection Text color — std_missing 칸 못 맞춤
+- 51 selection Secondary — std_missing 칸 못 맞춤
+- 36 position Rotation — dim · key 에 앱 id 없음
+- 36 layout W·H(Dimensions) — std_missing 칸 못 맞춤
+- 36 layout 비율 사슬 — std_missing 칸 못 맞춤
+- 36 layout Individual padding — std_missing 칸 못 맞춤
+- 36 layout Clip content — std_missing 칸 못 맞춤
+- 36 typography Font — std_missing 칸 못 맞춤
+- 36 typography Weight — std_missing 칸 못 맞춤
+- 36 typography Text style(B I U S H 점 글로우) — std_missing 칸 못 맞춤
+- 36 typography Line height·Letter spacing — std_missing 칸 못 맞춤
+- 36 typography Text alignment — std_missing 칸 못 맞춤
+- 36 fill VAR 칩 — std_missing 칸 못 맞춤
+- 36 fill 머리 ＋/접기(headTools 안 넘김) — std_missing 칸 못 맞춤
+- 36 selection Accent — std_missing 칸 못 맞춤
+- 36 selection Text color — std_missing 칸 못 맞춤
+- 36 selection Secondary — Design 탭 Selection 절 없음(_f6  — std_missing 칸 못 맞춤
+- 52 position Rotation — dim · key 에 앱 id 없음
+- 52 fill VAR 칩 — std_missing 칸 못 맞춤
+- 52 appearance Corner radius(흐림) — dim · key 에 앱 id 없음
+- 52 appearance ifc-corners — dim · 칸 이름 못 맞춤
+- 52 selection Design 탭 Selection 절 없음(_f6 = special 'C — std_missing 칸 못 맞춤
+- 53 position Rotation 줄 — std_missing 칸 못 맞춤
+- 53 position 정렬 대상 — std_missing 칸 못 맞춤
+- 53 typography Lorem·style-code end-slot — std_missing 칸 못 맞춤
+- 53 typography Font — std_missing 칸 못 맞춤
+- 53 typography Weight — std_missing 칸 못 맞춤
+- 53 typography B I U S H 점 글로우 — std_missing 칸 못 맞춤
+- 53 typography 줄간격·자간 — std_missing 칸 못 맞춤
+- 53 typography 글 정렬 — std_missing 칸 못 맞춤
+- 53 fill Darken checker — std_missing 칸 못 맞춤
+- 53 fill 색 변수 칩 — std_missing 칸 못 맞춤
+- 53 appearance Radius(mod-corners 둘째 칸) — std_missing 칸 못 맞춤
+- 53 appearance 네 모서리 칸(mod-corners 펼침) — std_missing 칸 못 맞춤
+- 54 position mol-rot(Rotation) — std_missing 칸 못 맞춤
+- 31 position rot — rotCan:false → b — std_missing 칸 못 맞춤
+- 31 position align-target — std_missing 칸 못 맞춤
+- 31 layout indiv-pad 상하·개별 — std_missing 칸 못 맞춤
+- 31 layout clip-content — std_missing 칸 못 맞춤
+- 31 layout pin — std_missing 칸 못 맞춤
+- 31 layout slide — std_missing 칸 못 맞춤
+- 31 typography text-style — std_missing 칸 못 맞춤
+- 31 typography lh+ls — std_missing 칸 못 맞춤
+- 31 typography text-align(앱은 Layout) — std_missing 칸 못 맞춤
+- 31 typography lorem — std_missing 칸 못 맞춤
+- 31 typography style-code — std_missing 칸 못 맞춤
+- 31 fill checker — std_missing 칸 못 맞춤
+- 31 fill cvar — std_missing 칸 못 맞춤
+- 31 selection 3번째 줄(secondary) — std_missing 칸 못 맞춤
+- 40 position Rotation — std_missing 칸 못 맞춤
+- 40 fill 색 변수 칩 — std_missing 칸 못 맞춤
+
+## TODO · sticker
+
+- 63 fill stk-hlb-color-* — 와일드카드 id
+- 63 appearance stk-opacity — 절 문서에 줄 없음(opacity)
+- 63 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 64 fill stk-hl-fill-remove — 칸 이름 못 맞춤
+- 64 appearance stk-app-eye — 칸 이름 못 맞춤
+- 64 appearance stk-opacity — 절 문서에 줄 없음(opacity)
+- 64 appearance appearance-opacity — 절 문서에 줄 없음(opacity)
+- 64 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 59 typography stk-typo-*-btn — 와일드카드 id
+- 59 typography stk-txt — 칸 이름 못 맞춤
+- 59 stroke stk-ring-stk — 칸 이름 못 맞춤
+- 59 stroke stk-ring-bw-num — 칸 이름 못 맞춤
+- 59 stroke stk-ring-on — 칸 이름 못 맞춤
+- 59 appearance stk-opacity — 절 문서에 줄 없음(opacity)
+- 59 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 59 layout stk-size-num — 칸 이름 못 맞춤
+- 65 stroke stk-arrow-thick-num — 칸 이름 못 맞춤
+- 65 stroke stk-arrow-dash — 칸 이름 못 맞춤
+- 65 appearance stk-opacity — 절 문서에 줄 없음(opacity)
+- 65 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 73 typography stk-typo-*-btn — 와일드카드 id
+- 73 typography stk-txt — 칸 이름 못 맞춤
+- 73 appearance stk-opacity — 절 문서에 줄 없음(opacity)
+- 73 appearance stk-count-radius-num — 칸 이름 못 맞춤
+- 73 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 73 layout stk-size-num — 칸 이름 못 맞춤
+- 60 position stk-t — 칸 이름 못 맞춤
+- 60 typography stk-typo-*-btn — 와일드카드 id
+- 60 typography stk-t-color — 칸 이름 못 맞춤
+- 60 fill stk-t-fill — 칸 이름 못 맞춤
+- 60 fill stk-t-fill — 칸 이름 못 맞춤
+- 60 stroke stk-t-stk-on — 칸 이름 못 맞춤
+- 60 stroke stk-t-stk-c — 칸 이름 못 맞춤
+- 60 stroke stk-t-stk-w-num — 칸 이름 못 맞춤
+- 60 appearance stk-t-app-eye — 칸 이름 못 맞춤
+- 60 appearance appearance-opacity — 절 문서에 줄 없음(opacity)
+- 60 appearance stk-t-radius-num — 칸 이름 못 맞춤
+- 60 appearance stk-t-corners — 칸 이름 못 맞춤
+- 60 effects stk-t-shadow-on — 칸 이름 못 맞춤
+- 60 effects stk-t-sh-x-num — 칸 이름 못 맞춤
+- 60 effects stk-t-sh-y-num — 칸 이름 못 맞춤
+- 60 effects stk-t-sh-b-num — 칸 이름 못 맞춤
+- 60 effects stk-t-sh-c — 칸 이름 못 맞춤
+- 60 template blk-tpl-* — 와일드카드 id
+- 60 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 60 layout stk-t — 칸 이름 못 맞춤
+- x:showAnnotationProperties position 정렬 6 / X·Y — key 에 앱 id 없음
+- x:showAnnotationProperties fill annot-fill — 칸 이름 못 맞춤
+- x:showAnnotationProperties stroke stroke-color — 칸 이름 못 맞춤
+- x:showAnnotationProperties stroke annot-stroke — 칸 이름 못 맞춤
+- x:showAnnotationProperties stroke annot-stroke-w-num — 칸 이름 못 맞춤
+- x:showAnnotationProperties stroke annot-line-style — 칸 이름 못 맞춤
+- x:showAnnotationProperties stroke annot-label-border — 칸 이름 못 맞춤
+- x:showAnnotationProperties stroke annot-border-w-num — 칸 이름 못 맞춤
+- x:showAnnotationProperties stroke annot-border-style — 칸 이름 못 맞춤
+- x:showAnnotationProperties appearance appearance-opacity — 절 문서에 줄 없음(opacity)
+- x:showAnnotationProperties appearance annot-label-opacity — 절 문서에 줄 없음(opacity)
+- x:showAnnotationProperties appearance annot-label-radius-num — 칸 이름 못 맞춤
+- x:showAnnotationProperties appearance annot-img-radius-num — 칸 이름 못 맞춤
+- x:showAnnotationProperties appearance 머리 눈 — key 에 앱 id 없음
+- x:showAnnotationProperties layout annot-label — 칸 이름 못 맞춤
+- 61 fill stk-icon-fill-remove — 칸 이름 못 맞춤
+- 61 appearance stk-app-eye — 칸 이름 못 맞춤
+- 61 appearance stk-opacity — 절 문서에 줄 없음(opacity)
+- 61 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 61 layout stk-icon-size-num — 칸 이름 못 맞춤
+- 62 appearance stk-opacity — 절 문서에 줄 없음(opacity)
+- 62 appearance stk-app-eye — 칸 이름 못 맞춤
+- 62 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 66 appearance stk-opacity — 절 문서에 줄 없음(opacity)
+- 66 effects stk-fx-glow — 칸 이름 못 맞춤
+- 66 effects stk-glow-* — 와일드카드 id
+- 66 template blk-tpl-* — 와일드카드 id
+- 63 fill mol-cvar — std_missing 칸 못 맞춤
+- 63 appearance Corner radius — dim · key 에 앱 id 없음
+- 63 appearance Corner radius 흐림 칸 — std_missing 칸 못 맞춤
+- 63 appearance 모서리 따로 — std_missing 칸 못 맞춤
+- 64 fill 머리 Checker — std_missing 칸 못 맞춤
+- 64 fill 머리 접기(fillHeadToolsHTML 안 부름) — std_missing 칸 못 맞춤
+- 64 fill Color var chips — std_missing 칸 못 맞춤
+- 64 appearance Corner radius — std_missing 칸 못 맞춤
+- 64 appearance Individual corners — std_missing 칸 못 맞춤
+- 59 position 흐름 정렬 — std_missing 칸 못 맞춤
+- 59 position 머리 IAL — std_missing 칸 못 맞춤
+- 59 position 정렬 대상 토글 — std_missing 칸 못 맞춤
+- 59 typography 폰트 — std_missing 칸 못 맞춤
+- 59 typography 형광펜·점·글로우 — std_missing 칸 못 맞춤
+- 59 typography 줄간격 — std_missing 칸 못 맞춤
+- 59 typography 자간 — std_missing 칸 못 맞춤
+- 59 typography Text alignment — std_missing 칸 못 맞춤
+- 59 fill 색 변수 칩 — std_missing 칸 못 맞춤
+- 59 fill 머리 checker — std_missing 칸 못 맞춤
+- 59 fill 머리 ＋ — std_missing 칸 못 맞춤
+- 59 stroke Position — std_missing 칸 못 맞춤
+- 59 stroke ⫶ 더 보기 — std_missing 칸 못 맞춤
+- 59 appearance Corner radius — std_missing 칸 못 맞춤
+- 59 appearance 모서리 따로 — std_missing 칸 못 맞춤
+- 65 fill 색 변수 칩 — std_missing 칸 못 맞춤
+- 65 fill 머리 checker — std_missing 칸 못 맞춤
+- 65 fill 머리 ＋ — std_missing 칸 못 맞춤
+- 65 stroke 색(noColor) — std_missing 칸 못 맞춤
+- 65 stroke Position(noAlign) — std_missing 칸 못 맞춤
+- 65 stroke ⫶ 더 보기 — std_missing 칸 못 맞춤
+- 65 stroke 머리 ＋/− — std_missing 칸 못 맞춤
+- 65 appearance Corner radius — std_missing 칸 못 맞춤
+- 65 appearance 모서리 따로 — std_missing 칸 못 맞춤
+- 73 position 흐름 정렬 — std_missing 칸 못 맞춤
+- 73 position 머리 IAL — std_missing 칸 못 맞춤
+- 73 position 정렬 대상 토글 — std_missing 칸 못 맞춤
+- 73 typography 폰트 — std_missing 칸 못 맞춤
+- 73 typography 줄간격 — std_missing 칸 못 맞춤
+- 73 typography 자간 — std_missing 칸 못 맞춤
+- 73 typography Text alignment — std_missing 칸 못 맞춤
+- 73 fill 색 변수 칩 — std_missing 칸 못 맞춤
+- 73 fill 머리 checker — std_missing 칸 못 맞춤
+- 73 fill 머리 ＋ — std_missing 칸 못 맞춤
+- 73 appearance stk-corners — dim · 칸 이름 못 맞춤
+- 60 position Alignment 줄(xy:false) — std_missing 칸 못 맞춤
+- 60 typography Line height(showLineHeight:false) — std_missing 칸 못 맞춤
+- 60 typography H·점·글로우 단추 + 카드 — std_missing 칸 못 맞춤
+- 60 fill VAR 칩 — std_missing 칸 못 맞춤
+- 60 stroke stroke-align — dim · 칸 이름 못 맞춤
+- 60 stroke stroke-style — dim · 칸 이름 못 맞춤
+- 60 effects stk-t — dim · 칸 이름 못 맞춤
+- 60 effects 다른 효과 종류(그림자 하나뿐) — std_missing 칸 못 맞춤
+- x:showAnnotationProperties position Rotation — dim · key 에 앱 id 없음
+- x:showAnnotationProperties position Also align text — std_missing 칸 못 맞춤
+- x:showAnnotationProperties position 접기 — 추정: STD_FOLD_366 position 'open' 덧 — std_missing 칸 못 맞춤
+- x:showAnnotationProperties typography Font — std_missing 칸 못 맞춤
+- x:showAnnotationProperties typography Weight — std_missing 칸 못 맞춤
+- x:showAnnotationProperties typography Text style — std_missing 칸 못 맞춤
+- x:showAnnotationProperties typography Line height·Letter spacing — std_missing 칸 못 맞춤
+- x:showAnnotationProperties typography Text alignment — std_missing 칸 못 맞춤
+- x:showAnnotationProperties typography Lorem·style-code 끝 칸 — std_missing 칸 못 맞춤
+- x:showAnnotationProperties fill VAR 칩 — std_missing 칸 못 맞춤
+- x:showAnnotationProperties fill Checker 끝 칸 — std_missing 칸 못 맞춤
+- x:showAnnotationProperties stroke Position — dim · key 에 앱 id 없음
+- x:showAnnotationProperties stroke stroke-dash — dim · 칸 이름 못 맞춤
+- x:showAnnotationProperties stroke 머리 ＋/−: 주 선 절엔 headTools 안 넘김 (추정: 늘 켬) — std_missing 칸 못 맞춤
+- x:showAnnotationProperties appearance dim 아닌 주석의 Corner radius (흐림이어야 하나 지금 숨김 — std_missing 칸 못 맞춤
+- 61 position 정렬 6(mol-lalign) — std_missing 칸 못 맞춤
+- 61 position X·Y — std_missing 칸 못 맞춤
+- 61 position IAL end-slot — std_missing 칸 못 맞춤
+- 61 position 정렬 대상 — std_missing 칸 못 맞춤
+- 61 fill Darken checker — std_missing 칸 못 맞춤
+- 61 fill 색 변수 칩 — std_missing 칸 못 맞춤
+- 61 appearance Radius(mod-corners 둘째 칸) — std_missing 칸 못 맞춤
+- 61 appearance 네 모서리 칸(mod-corners 펼침) — std_missing 칸 못 맞춤
+- 62 position 머리(IAL 없음) — dim · key 에 앱 id 없음
+- 62 position mol-lalign(Alignment) — std_missing 칸 못 맞춤
+- 62 appearance Corner radius — std_missing 칸 못 맞춤
+- 62 appearance 모서리 따로 — std_missing 칸 못 맞춤
+- 66 position ial(머리 = 빈칸 · ialId 안 넘김) — std_missing 칸 못 맞춤
+- 66 position align-target — std_missing 칸 못 맞춤
+- 66 position lalign — std_missing 칸 못 맞춤
+- 66 appearance corners(radius null) — std_missing 칸 못 맞춤
+- 66 effects stk-glow-fx-add — dim · 칸 이름 못 맞춤
+- 66 effects mod-effects 목록(그림자 등 더하기) — std_missing 칸 못 맞춤
+
+## TODO · chart
+
+- 29 position 정렬 6 + 나/자식 토글(정렬 대상) — key 에 앱 id 없음
+- 29 layout 슬라이드 모드(머리) — key 에 앱 id 없음
+- 29 layout grd-cellpady-number — 칸 이름 못 맞춤
+- 29 layout grd-use-padx — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 29 fill grd-bbg-fill-add — 칸 이름 못 맞춤
+- 29 fill 블럭 배경 색 — key 에 앱 id 없음
+- 29 fill 글줄 색(줄 고름 때) — key 에 앱 id 없음
+- 29 stroke grd-stroke-on — 칸 이름 못 맞춤
+- 29 stroke grd-stroke-align — 칸 이름 못 맞춤
+- 29 stroke grd-border-w-number — 칸 이름 못 맞춤
+- 29 stroke Color — key 에 앱 id 없음
+- 29 stroke grd-stroke-more — 칸 이름 못 맞춤
+- 29 stroke grd-border-style — 칸 이름 못 맞춤
+- 29 appearance grd-app-eye — 칸 이름 못 맞춤
+- 29 appearance grd-opacity — 절 문서에 줄 없음(opacity)
+- 29 appearance grd-cellall-radius — 칸 이름 못 맞춤
+- 29 effects grd-fx-add-btn — 칸 이름 못 맞춤
+- 29 effects grd-fx-section — 칸 이름 못 맞춤
+- 29 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 37 position 정렬 6 + 나/자식 토글(정렬 대상) — key 에 앱 id 없음
+- 37 layout 슬라이드 모드(머리) — key 에 앱 id 없음
+- 37 layout grd-cellpady-number — 칸 이름 못 맞춤
+- 37 layout grd-use-padx — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 37 fill grd-bbg-fill-add — 칸 이름 못 맞춤
+- 37 fill 블럭 배경 색 — key 에 앱 id 없음
+- 37 fill 글줄 색(줄 고름 때) — key 에 앱 id 없음
+- 37 stroke grd-stroke-on — 칸 이름 못 맞춤
+- 37 stroke grd-stroke-align — 칸 이름 못 맞춤
+- 37 stroke grd-border-w-number — 칸 이름 못 맞춤
+- 37 stroke Color — key 에 앱 id 없음
+- 37 stroke grd-stroke-more — 칸 이름 못 맞춤
+- 37 stroke grd-border-style — 칸 이름 못 맞춤
+- 37 appearance grd-app-eye — 칸 이름 못 맞춤
+- 37 appearance grd-opacity — 절 문서에 줄 없음(opacity)
+- 37 appearance grd-cellall-radius — 칸 이름 못 맞춤
+- 37 effects grd-fx-add-btn — 칸 이름 못 맞춤
+- 37 effects grd-fx-section — 칸 이름 못 맞춤
+- 37 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 30 position Alignment 6 — key 에 앱 id 없음
+- 30 layout tbl-pad-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 30 layout tbl-padx-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 30 stroke tbl-line-color — 칸 이름 못 맞춤
+- 30 stroke tbl-outerw-number — 칸 이름 못 맞춤
+- 30 appearance tbl-opacity — 절 문서에 줄 없음(opacity)
+- 30 appearance tbl-app-eye — 칸 이름 못 맞춤
+- 30 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 55 position Self-align 6 + self/child (floatPositionRowHTML) — key 에 앱 id 없음
+- 55 layout grd-use-padx — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 55 layout grd-valign-group — 칸 이름 못 맞춤
+- 55 fill grd-bbg-fill — 칸 이름 못 맞춤
+- 55 fill grd-bbg — 칸 이름 못 맞춤
+- 55 fill Line fill (scope line) — key 에 앱 id 없음
+- 55 stroke grd-border-color — 칸 이름 못 맞춤
+- 55 stroke grd-border-w-number — 칸 이름 못 맞춤
+- 55 stroke grd-border-style — 칸 이름 못 맞춤
+- 55 appearance Opacity (block scope) — key 에 앱 id 없음
+- 55 effects grd-fx-section — 칸 이름 못 맞춤
+- 32 position Alignment 6 — key 에 앱 id 없음
+- 32 layout grb-padx-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 32 fill grb-label — 칸 이름 못 맞춤
+- 32 fill grb-fillsec-eye — 칸 이름 못 맞춤
+- 32 appearance grb-app-eye — 칸 이름 못 맞춤
+- 32 appearance grb-opacity — 절 문서에 줄 없음(opacity)
+- 32 effects grb-fx-shadow — 칸 이름 못 맞춤
+- 32 template blk-tpl-folder-new — 절 문서에 줄 없음
+- x:showTableCellProperties layout tblc-halign-group — 칸 이름 못 맞춤
+- x:showTableCellProperties layout tblc-valign-group — 칸 이름 못 맞춤
+- x:showTableCellProperties typography tblc-style-group — 모듈 줄 = 틀 칸 없음(text-style)
+- x:showTableCellProperties fill tblc-bg-clear — 칸 이름 못 맞춤
+- x:showTableCellProperties stroke tblc-bd-number — 칸 이름 못 맞춤
+- 29 position Rotation 줄(mol-rot · 회전 + 돌림 셋) — std_missing 칸 못 맞춤
+- 29 layout H 칸(그리드 H = 내용) — std_missing 칸 못 맞춤
+- 29 layout 높이 고정 📌 — std_missing 칸 못 맞춤
+- 29 layout Padding 좌우(·개별) — std_missing 칸 못 맞춤
+- 29 layout Clip content — std_missing 칸 못 맞춤
+- 29 fill Darken checker — std_missing 칸 못 맞춤
+- 29 fill 색 변수 칩 mol-cvar — std_missing 칸 못 맞춤
+- 29 appearance Radius(블럭) — std_missing 칸 못 맞춤
+- 29 appearance 네 모서리 — std_missing 칸 못 맞춤
+- 37 position Rotation 줄(mol-rot · 회전 + 돌림 셋) — std_missing 칸 못 맞춤
+- 37 layout H 칸(그리드 H = 내용) — std_missing 칸 못 맞춤
+- 37 layout 높이 고정 📌 — std_missing 칸 못 맞춤
+- 37 layout Padding 좌우(·개별) — std_missing 칸 못 맞춤
+- 37 layout Clip content — std_missing 칸 못 맞춤
+- 37 fill Darken checker — std_missing 칸 못 맞춤
+- 37 fill 색 변수 칩 mol-cvar — std_missing 칸 못 맞춤
+- 37 appearance Radius(블럭) — std_missing 칸 못 맞춤
+- 37 appearance 네 모서리 — std_missing 칸 못 맞춤
+- 30 position mol-rot(Rotation — 표는 회전 없음 rotCan false — std_missing 칸 못 맞춤
+- 30 layout mol-wh(W/H) — std_missing 칸 못 맞춤
+- 30 layout Individual padding(상하·4변) — std_missing 칸 못 맞춤
+- 30 layout Exclude padding — std_missing 칸 못 맞춤
+- 30 layout Clip content — std_missing 칸 못 맞춤
+- 30 typography Weight — std_missing 칸 못 맞춤
+- 30 typography mod-text-style(B I U S H) — std_missing 칸 못 맞춤
+- 30 typography Line height / Letter spacing — std_missing 칸 못 맞춤
+- 30 typography Text alignment(= Component) — std_missing 칸 못 맞춤
+- 30 fill tbl-fill-remove — dim · 칸 이름 못 맞춤
+- 30 fill mol-cvar(VAR 칩) — std_missing 칸 못 맞춤
+- 30 stroke tbl-stroke-align — dim · 칸 이름 못 맞춤
+- 30 stroke tbl-stroke — dim · 칸 이름 못 맞춤
+- 30 stroke 면별 sides(굵기 따로) — std_missing 칸 못 맞춤
+- 30 stroke 머리 ＋/− — std_missing 칸 못 맞춤
+- 30 appearance Corner radius(흐림) — dim · key 에 앱 id 없음
+- 55 position X / Y — dim · key 에 앱 id 없음
+- 55 position rot (rotCan false → dim) — std_missing 칸 못 맞춤
+- 55 layout grd-width-mode — dim · 칸 이름 못 맞춤
+- 55 layout grd-cellpady-number — dim · 칸 이름 못 맞춤
+- 55 layout clip-content — std_missing 칸 못 맞춤
+- 55 layout H — std_missing 칸 못 맞춤
+- 55 layout indiv-pad — std_missing 칸 못 맞춤
+- 55 fill cvar — std_missing 칸 못 맞춤
+- 55 fill checker head — std_missing 칸 못 맞춤
+- 55 stroke sides (4-side individual) 추정 — std_missing 칸 못 맞춤
+- 55 appearance corner radius — std_missing 칸 못 맞춤
+- 32 position Rotation(+돌림 셋) — rot 안 넘김(줄 0) — std_missing 칸 못 맞춤
+- 32 layout Padding 상하 — std_missing 칸 못 맞춤
+- 32 layout Individual padding — std_missing 칸 못 맞춤
+- 32 layout Exclude padding — std_missing 칸 못 맞춤
+- 32 layout Clip content — std_missing 칸 못 맞춤
+- 32 typography Font — std_missing 칸 못 맞춤
+- 32 typography Weight — std_missing 칸 못 맞춤
+- 32 typography Style 단추 — std_missing 칸 못 맞춤
+- 32 typography Line height·Letter spacing — std_missing 칸 못 맞춤
+- 32 typography Text alignment — std_missing 칸 못 맞춤
+- 32 fill 색 변수 칩 — std_missing 칸 못 맞춤
+- 32 fill 머리 접기 토글(fillHeadTools 없음 — _fd fold 만) — std_missing 칸 못 맞춤
+- 32 appearance Corner radius(흐림) — dim · key 에 앱 id 없음
+- 32 appearance grb-corners — dim · 칸 이름 못 맞춤
+- 32 selection Accent — std_missing 칸 못 맞춤
+- 32 selection Text color — std_missing 칸 못 맞춤
+- 32 selection Secondary — std_missing 칸 못 맞춤
+- 32 effects grb-fx-add — dim · 칸 이름 못 맞춤
+- 32 effects 효과 카드(공용 명부) — std_missing 칸 못 맞춤
+- x:showTableCellProperties layout Dimensions W·H — std_missing 칸 못 맞춤
+- x:showTableCellProperties layout Padding — std_missing 칸 못 맞춤
+- x:showTableCellProperties layout Exclude padding — std_missing 칸 못 맞춤
+- x:showTableCellProperties layout Clip content — std_missing 칸 못 맞춤
+- x:showTableCellProperties typography Text alignment(Layout 에 있음) — std_missing 칸 못 맞춤
+- x:showTableCellProperties typography H·점·글로우 카드 — std_missing 칸 못 맞춤
+- x:showTableCellProperties fill 머리 접기/더하기 토글 — std_missing 칸 못 맞춤
+- x:showTableCellProperties stroke Stroke 켬 토글 — std_missing 칸 못 맞춤
+- x:showTableCellProperties stroke Color(noColor) — std_missing 칸 못 맞춤
+- x:showTableCellProperties stroke Position(noAlign) — std_missing 칸 못 맞춤
+- x:showTableCellProperties stroke ⫶ 팝오버 — std_missing 칸 못 맞춤
+
+## TODO · misc
+
+- 72 position Alignment·Distribute — key 에 앱 id 없음
+- 72 layout [A] 정렬 6 — key 에 앱 id 없음
+- 72 layout [B overlay] 정렬 6 — key 에 앱 id 없음
+- 72 layout [C flow] 정렬 3 — key 에 앱 id 없음
+- 72 appearance msp-opacity — 절 문서에 줄 없음(opacity)
+- 75 layout page-padx-number-pady-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 75 layout page-padx-page-pady-number — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 75 export page-export-all-btn — 칸 이름 못 맞춤
+- 72 layout Padding(mod-indiv-pad) — std_missing 칸 못 맞춤
+- 72 layout Exclude padding — std_missing 칸 못 맞춤
+- 72 layout Clip content — std_missing 칸 못 맞춤
+- 72 layout Slide mode — std_missing 칸 못 맞춤
+- 72 layout 접기 — std_missing 칸 못 맞춤
+- 72 layout [B·C] W·H 와 사슬 없음 — std_missing 칸 못 맞춤
+- 72 typography [C] Text alignment — dim · key 에 앱 id 없음
+- 72 typography Font — std_missing 칸 못 맞춤
+- 72 typography Weight — std_missing 칸 못 맞춤
+- 72 typography Text style — std_missing 칸 못 맞춤
+- 72 typography Line height·Letter spacing — std_missing 칸 못 맞춤
+- 72 typography Lorem·style-code 끝 칸 — std_missing 칸 못 맞춤
+- 72 typography [A·B] 절 통째 없음 — std_missing 칸 못 맞춤
+- 75 layout mol-wh(W/H) — std_missing 칸 못 맞춤
+- 75 layout Individual padding — std_missing 칸 못 맞춤
+- 75 layout Exclude padding — std_missing 칸 못 맞춤
+- 75 layout Clip content — std_missing 칸 못 맞춤
+
+## TODO · next
+
+- 82 position Alignment 6 + self/child — key 에 앱 id 없음
+- 82 fill ss-fill — 칸 이름 못 맞춤
+- 82 fill ss-bgopa-num — 절 문서에 줄 없음(opacity)
+- 82 fill ss-bg-img-btn — 칸 이름 못 맞춤
+- 82 stroke ss-border* — 와일드카드 id
+- 82 appearance Opacity — key 에 앱 id 없음
+- 82 appearance ss-radius-num — 칸 이름 못 맞춤
+- 82 effects ss-fx-section — 칸 이름 못 맞춤
+- 82 template ss-tpl-cat — 칸 이름 못 맞춤
+- x:showRowProperties appearance row-opacity — 절 문서에 줄 없음(opacity)
+- x:showRowProperties appearance row-child-r-number — 칸 이름 못 맞춤
+- 56 position Alignment 6 — key 에 앱 id 없음
+- 56 template blk-tpl-folder-new — 절 문서에 줄 없음
+- 83 layout ss-padx-num — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 83 layout ss-pady-num — 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 83 layout ss-align-group — 칸 이름 못 맞춤
+- 83 fill ss-fill-add — 칸 이름 못 맞춤
+- 83 fill ss-bgopa-num — 절 문서에 줄 없음(opacity)
+- 83 fill ss-bg-size — 칸 이름 못 맞춤
+- 83 fill ss-bg-pos-btn — 칸 이름 못 맞춤
+- 83 stroke ss-stroke-on — 칸 이름 못 맞춤
+- 83 stroke ss-border — 칸 이름 못 맞춤
+- 83 stroke ss-border-w-num — 칸 이름 못 맞춤
+- 83 stroke ss-stroke-more — 칸 이름 못 맞춤
+- 83 stroke ss-border-style — 칸 이름 못 맞춤
+- 83 appearance ss-app-eye — 칸 이름 못 맞춤
+- 83 appearance ss-opacity — 절 문서에 줄 없음(opacity)
+- 83 appearance ss-radius-num — 칸 이름 못 맞춤
+- 83 appearance ss-corners — 칸 이름 못 맞춤
+- 83 effects ss-fx-add — 칸 이름 못 맞춤
+- 83 effects ss-fx-list — 칸 이름 못 맞춤
+- 83 template ss-tpl-folder-new — 절 문서에 줄 없음
+- 82 layout ss-padx-num — dim · 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 82 layout ss-pady-num — dim · 모듈 줄 = 틀 칸 없음(indiv-pad)
+- 82 layout slide head (추정) — std_missing 칸 못 맞춤
+- 82 stroke Position — dim · key 에 앱 id 없음
+- 82 template tags — std_missing 칸 못 맞춤
+- x:showRowProperties layout row-padx-number — dim · 모듈 줄 = 틀 칸 없음(indiv-pad)
+- x:showRowProperties layout W — std_missing 칸 못 맞춤
+- x:showRowProperties layout slide — std_missing 칸 못 맞춤
+- x:showRowProperties layout pin — std_missing 칸 못 맞춤
+- x:showRowProperties layout exclude-padding — std_missing 칸 못 맞춤
+- x:showRowProperties layout clip-content — std_missing 칸 못 맞춤
+- x:showRowProperties layout indiv-pad 상하 — std_missing 칸 못 맞춤
+- x:showRowProperties appearance corners(행 자신) — std_missing 칸 못 맞춤
+- 83 position Alignment(자기 6) — dim · key 에 앱 id 없음
+- 83 layout Individual padding(흐림) — dim · key 에 앱 id 없음
+- 83 stroke ss-stroke-align — dim · 칸 이름 못 맞춤
+- 83 template 태그(쉼표) — std_missing 칸 못 맞춤

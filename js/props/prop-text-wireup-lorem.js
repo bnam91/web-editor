@@ -119,7 +119,10 @@ export function wireLoremToggle({ tb, propPanel }) {
   const btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'prop-chain-btn'; btn.id = 'txt-lorem-toggle'; btn.dataset.part = 'end-slot';
   btn.setAttribute('aria-label', '더미'); btn.innerHTML = _LOREM_ICON;
-  head.insertBefore(btn, head.querySelector(':scope > [data-fold-for]'));   // 366 T — 접기 토글은 머리 맨 끝(typography_v1.10) · 없으면 appendChild 와 같음
+  /* 366 T — 접기 토글은 머리 맨 끝(typography_v1.10) · 없으면 appendChild 와 같음
+   * U403 A7 — dstd 표준 절(data-std-doc · 묶음 깃발 켬) = 카탈로그 section-typography@main 머리 [더미][#][접기] → # 앞 · 끔 = 옛 [#][더미][접기] 바이트 */
+  const code = head.parentElement?.dataset?.stdDoc && head.querySelector(':scope > #txt-code-fold-toggle');
+  head.insertBefore(btn, code || head.querySelector(':scope > [data-fold-for]'));
   if (itbOff) { btn.disabled = true; btn.setAttribute('aria-disabled', 'true'); btn.style.opacity = 'var(--ui-disabled-opacity)'; btn.style.cursor = 'default'; btn.title = '아이콘 텍스트는 더미 글을 아직 못 채워요'; return btn; }   // 막힘 꼴 = prop-text.js 애니 GIF 단추와 같은 길(새 CSS 0)
   const paint = () => { const on = !!loremMark(tb); btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', String(on)); btn.title = on ? '더미 끄기 — 켜기 전 글로' : '더미 켜기 — 높이만큼 영어 낱말로 채움'; };
   btn.addEventListener('click', () => {

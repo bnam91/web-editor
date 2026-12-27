@@ -19,8 +19,10 @@ async function scene(page) {
 const font = (page) => page.evaluate(() => { const t = window.__gT || document.querySelector('#canvas .table-block'); return { data: t.dataset.fontFamily || '', css: t.style.getPropertyValue('--tbl-font-family') || '' }; });
 test('F1 [빨] #213 표 Typography = 공용 폰트 줄(Font 피커) · 고르면 표 글꼴 Inter', async ({ page }) => {
   const errs = await scene(page);
+  /* ★기대 바뀜(dstd 표준 절 켬 · section-typography@main font 줄 = 라벨 없음(label none)) — 옛 «Font» .prop-field-label 단언 → 피커가 표준 font 줄에 있음(공용 피커·트리거·Inter 반영 그대로) */
+  /* 근거 = js/dstd/apply.js FAMILY(파일럿 글·에셋·도형만 켬 · 현빈 261223) — chart 켬 = 표준 section-typography@main rid font 줄 · 끔 = 옛 «Font» .prop-field-label(켬 시절 전 단언 ff03192c3^) */
   const row = await page.evaluate(() => { const S = [...document.querySelectorAll('#panel-right .prop-section[data-sec="typography"]')].find((e) => e.getClientRects().length), vis = (e) => !!e && e.getClientRects().length > 0;
-    return { picker: vis(S.querySelector('#tbl-font-picker')), trigger: vis(S.querySelector('#tbl-font-trigger')), label: [...S.querySelectorAll('.prop-field-label')].some((e) => vis(e) && e.textContent.trim() === 'Font'), oldSelect: vis(S.querySelector('#tbl-font-family')) }; });
+    return { picker: vis(S.querySelector('#tbl-font-picker')), trigger: vis(S.querySelector('#tbl-font-trigger')), label: window.dstdApply?.FAMILY?.chart ? !!S.querySelector('#tbl-font-picker')?.closest('.prop-std [data-rid="font"]') : [...S.querySelectorAll('.prop-field-label')].some((e) => vis(e) && e.textContent.trim() === 'Font'), oldSelect: vis(S.querySelector('#tbl-font-family')) }; });
   expect(row, `#213 F1 표 Typography 폰트 줄 = 공용 아님(${JSON.stringify(row)})`).toEqual({ picker: true, trigger: true, label: true, oldSelect: false });
   await page.locator('#panel-right #tbl-font-trigger').click(); await f2(page);
   await page.locator('#panel-right #tbl-font-search').fill('Inter'); await f2(page);

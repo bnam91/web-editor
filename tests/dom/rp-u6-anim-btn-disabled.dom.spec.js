@@ -38,3 +38,31 @@ test('B2 어드민 — 같은 단추가 눌린다', async ({ page }) => {
   expect(b).toMatchObject({ visible: true, disabled: false, aria: null });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* B3 태그 묶음(09) GIF 막힌 단추(지디 261228 blk66 · 판정 10 «숨기지 말고 흐림» · 대성 faf13b9de): 켬 판 = GIF 절 몸에 #open-anim-btn 보임 · aria-disabled · 까닭 title — 음성 = blk65(접기만 · 단추 .prop-std-drop 숨음 = 빨) · «B3 끔» 양성 = text 깃발 끔 옛 패널 같은 단추 */
+async function openLg(page, flag) {
+  await page.setViewportSize({ width: 1500, height: 1100 });
+  const errs = await bootApp(page);
+  await page.evaluate(async (flag) => {
+    window.dstdApply.FAMILY.text = flag;
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+    await window.addSection(); const sec = c.querySelector('.section-block');
+    window.deselectAll?.(); window.selectSection(sec); window.addLabelGroupBlock();
+    const b = [...sec.querySelectorAll('.label-group-block')].pop(); window.deselectAll?.(); b.classList.add('selected'); window.showLabelGroupProperties(b, b.querySelector('.label-item'));
+  }, flag);
+  await openGif(page);
+  return errs;
+}
+const lgBtn = (page) => page.evaluate(() => { const b = document.getElementById('open-anim-btn'); if (!b) return null;
+  return { visible: b.getClientRects().length > 0, aria: b.getAttribute('aria-disabled'), title: b.title, inGif: !!b.closest('.prop-section[data-sec="gif"]'), std: !!document.querySelector('#panel-right [data-std-doc]') }; });
+for (const flag of [true, false]) {
+  test(`B3${flag ? '' : ' 끔'} 태그 묶음 09 — GIF 막힌 단추 보임 · aria-disabled · 까닭 title${flag ? '' : ' [양성 · 옛 패널]'}`, async ({ page }) => {
+    const errs = await openLg(page, flag);
+    const b = await lgBtn(page);
+    console.log('B3', flag, JSON.stringify(b));
+    expect(b, '★09 GIF 단추 없음').not.toBeNull();
+    expect({ visible: b.visible, aria: b.aria, std: b.std, ...(flag ? { inGif: b.inGif } : {}) }, '★보임 · aria-disabled · (켬) 표준 GIF 절 안').toEqual({ visible: true, aria: 'true', std: flag, ...(flag ? { inGif: true } : {}) });
+    expect(b.title, '★까닭 title 비어 있음').not.toBe('');
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}

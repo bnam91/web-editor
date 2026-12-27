@@ -54,12 +54,13 @@ test('A1 Asset — 정렬 줄이 Position 절 · 라벨 «Alignment»(.prop-fiel
   const errs = await open(page, 'asset');
   expect(await secOf(page, '#asset-align-group')).toBe('position');
   const r = await page.evaluate(() => {
-    const g = document.getElementById('asset-align-group').closest('.prop-row') || document.getElementById('asset-align-group');   // ★기대 바뀜(334 — 정렬 무리가 공통 꼴 .prop-row 안 · 라벨은 그 줄 앞 형제)
-    return { label: g.previousElementSibling?.classList.contains('prop-field-label') ? g.previousElementSibling.textContent.trim() : null,
-             kor: [...document.querySelectorAll('#panel-right .prop-label, #panel-right .prop-field-label')].some((e) => e.textContent.trim() === '정렬'),
+    /* ★기대 바뀜(dstd 표준 절 켬 · section-position@main alignment 줄 = 줄 위 라벨 .toplab .labtxt) — 옛 = .prop-row 앞 형제 .prop-field-label */
+    const g = document.getElementById('asset-align-group').closest('[data-rid]');
+    return { label: g?.querySelector('.toplab .labtxt')?.textContent.trim() ?? null,
+             kor: [...document.querySelectorAll('#panel-right .prop-label, #panel-right .prop-field-label, #panel-right .labtxt')].some((e) => e.textContent.trim() === '정렬'),
              layout: !!document.querySelector('#panel-right .prop-section[data-sec="layout"]') };
   });
-  expect(r).toEqual({ label: 'Alignment', kor: false, layout: false });
+  expect(r).toEqual({ label: 'Align', kor: false, layout: false });   // ★기대 갈음(지디 261227 탑-b 8 갈래 ② (가)): 라벨 짧은 꼴 «Align» = 232ee6588(asset 묶음 기본 켬) · 칸·자리(Position 절) 그대로
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -81,8 +82,10 @@ test('A2 Asset — Stroke 머리 ＋(.prop-sec-add) · 꺼진 기본 = 몸 보�
 
 test('A3 Asset — 빈 에셋에 Content 절(#asset-upload-btn · psec-content) 없음', async ({ page }) => {
   const errs = await open(page, 'asset');
-  const r = await page.evaluate(() => ({ btn: !!document.getElementById('asset-upload-btn'), content: !!document.querySelector('#panel-right .prop-section[data-sec="content"]'), padx: document.getElementById('asset-padx-toggle')?.closest('.prop-section[data-sec]')?.dataset.sec ?? null }));
-  expect(r).toEqual({ btn: false, content: false, padx: 'padding' });   // ★기대 바뀜 둘째(C7 ② 13108 L5a · comp3 519d9a571): «패딩 제외» = Content → Layout Padding 절(Clip 위) → 빈 에셋 Content 절 0 · 옛 = content true(366 L)   // ★기대 바뀜(366 L · 현빈 12601 · f96e6b4d2) — Content 절 = «패딩 제외» 칸(에셋에만 있는 칸 → Component) · 올리기 단추는 그대로 없음
+  /* ★기대 바뀜(dstd 표준 절 켬 · Layout 묶음 size·layout·padding = 한 절 · 나머지 hidden + data-std-merged) — «패딩 제외» = 보이는 Layout 묶음 절(옛 = data-sec padding 절) */
+  const r = await page.evaluate(() => { const s = document.getElementById('asset-padx-toggle')?.closest('.prop-section[data-sec]');
+    return { btn: !!document.getElementById('asset-upload-btn'), content: !!document.querySelector('#panel-right .prop-section[data-sec="content"]'), padx: s && !s.hidden && ['size', 'layout', 'padding'].includes(s.dataset.sec) ? 'layout-group' : (s?.dataset.sec ?? null) }; });
+  expect(r).toEqual({ btn: false, content: false, padx: 'layout-group' });   // ★기대 바뀜 둘째(C7 ② 13108 L5a · comp3 519d9a571): «패딩 제외» = Content → Layout Padding 절(Clip 위) → 빈 에셋 Content 절 0 · 옛 = content true(366 L)   // ★기대 바뀜(366 L · 현빈 12601 · f96e6b4d2) — Content 절 = «패딩 제외» 칸(에셋에만 있는 칸 → Component) · 올리기 단추는 그대로 없음
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -184,10 +187,13 @@ test('P3 Frame — 배경 이미지가 있어도 「이미지 제거」(#ss-bg-i
 });
 
 test('P4 Frame — X/Y = 텍스트 Position 두 칸(prop-lhls-row > .prop-icon-input > .prop-xy-label) · 쓰면 프레임에 간다', async ({ page }) => {
+  /* ★기대 바뀜(dstd 표준 절 켬): 옛 줄 .prop-lhls-row → 표준 position 줄 칸(.prop-std [data-rid=position] .slot) · 숫자 칸 감싸개·X/Y 글자·프레임 반영은 그대로 */
   const errs = await open(page, 'frame');
   const r = await page.evaluate(() => {
+    /* 근거 = js/dstd/apply.js FAMILY(파일럿 글·에셋·도형만 켬 · 현빈 261223) — frame 켬 = 표준 section-position@main rid position 칸 · 끔 = 옛 줄 .prop-lhls-row(켬 시절 전 단언) */
+    const ROW = window.dstdApply?.FAMILY?.frame ? '.prop-std [data-rid="position"] .slot' : '.prop-lhls-row';
     const shape = ['ss-pos-x', 'ss-pos-y'].map((id) => { const e = document.getElementById(id);
-      return `${!!e?.closest('.prop-lhls-row')}:${!!e?.closest('.prop-icon-input')}:${e?.parentElement.querySelector('.prop-xy-label')?.textContent}`; });
+      return `${!!e?.closest(ROW)}:${!!e?.closest('.prop-icon-input')}:${e?.parentElement.querySelector('.prop-xy-label')?.textContent}`; });
     const x = document.getElementById('ss-pos-x'); x.value = '12'; x.dispatchEvent(new Event('input', { bubbles: true }));
     return { shape, tx: window.__b.dataset.translateX };
   });
@@ -201,12 +207,13 @@ test('A5 Asset — «체커 어둡게» = 「내용 자르기」와 같은 토�
   const r = await page.evaluate(() => {
     /* 366 F 라 12354(대성 ②) — 꼴만 바꿈: 체크박스 토글 → [체커 | 단추] 줄(aria-pressed) · 뜻 무변(켬 = dark · 끔 = 키 없음) */
     const t = document.getElementById('asset-checker-tone-on');
-    const form = `${t?.tagName}:${t?.closest('.prop-row')?.querySelector('.prop-label')?.textContent.trim()}`;
+    /* ★기대 갈음(지디 261227 탑-b 8 갈래 ③ (가)): 280fe6e75 — asset 묶음 켬 = 체커 톤 단추가 Fill 절 머리 끝 칸(end-slot · aria-label «Darken checker») · «Checker» 라벨 글 → title(까닭 글) · 뜻 무변 */
+    const form = `${t?.tagName}:${t?.closest('.prop-section')?.dataset.sec}:${t?.dataset.part}:${t?.getAttribute('aria-label')}:${!!t?.title}`;
     t.click(); const on = window.__b.dataset.checkerTone ?? null; const pOn = t.getAttribute('aria-pressed');
     t.click(); const off = window.__b.dataset.checkerTone ?? null; const pOff = t.getAttribute('aria-pressed');
     return { form, radios: document.querySelectorAll('#panel-right input[name="asset-checker-tone"]').length, on, off, pOn, pOff };
   });
-  expect(r).toEqual({ form: 'BUTTON:Checker', radios: 0, on: 'dark', off: null, pOn: 'true', pOff: 'false' });   // #343 기대 갈음(지디 · 탑 261216): 라벨 영어 = 6def9519a(S1-add 지디 판정 · 패널 라벨 영어) · 뜻 무변(켬 dark · 끔 키 없음)
+  expect(r).toEqual({ form: 'BUTTON:fill:end-slot:Darken checker:true', radios: 0, on: 'dark', off: null, pOn: 'true', pOff: 'false' });   // #343 기대 갈음(지디 · 탑 261216): 라벨 영어 = 6def9519a(S1-add 지디 판정 · 패널 라벨 영어) · 뜻 무변(켬 dark · 끔 키 없음)
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 

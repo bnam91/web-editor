@@ -23,7 +23,8 @@ async function measure(page, add, cls) {
   const h = await page.evaluate(() => { const o = document.getElementById('ss-handles-overlay'), vis = (e) => e.getClientRects().length && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden';
     const hs = o ? [...o.children].filter((e) => vis(e) && /handle/.test(e.className)) : []; const se = hs.find((e) => e.classList.contains('se') && !/radius|rotate/.test(e.className));
     const sr = se?.getBoundingClientRect(); return { n: hs.length, kinds: [...new Set(hs.map((e) => e.className))].sort(), se: sr ? { x: sr.left + sr.width / 2, y: sr.top + sr.height / 2 } : null }; });
-  const wId = await page.evaluate(() => [...document.querySelectorAll('#panel-right [data-sec="size"] input[type="number"]')].find((e) => /-w-number$/.test(e.id) && e.getClientRects().length)?.id || null);
+  /* ★기대 바뀜(dstd 표준 절 켬 · Layout 묶음 size·layout·padding = 한 절 · W 칸 = dimensions 줄) — 옛 = data-sec size 절 안 */
+  const wId = await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-section[data-sec]:is([data-sec="size"],[data-sec="layout"],[data-sec="padding"]):not([hidden]) input[type="number"]')].find((e) => /-w-number$/.test(e.id) && e.getClientRects().length)?.id || null);
   const size = () => page.evaluate((i) => { const r = document.getElementById(i).getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }, id);
   const s0 = await size(); let s1 = null, s2 = null;
   if (h.se) {

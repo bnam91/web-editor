@@ -23,7 +23,7 @@ import { showGridGutters, hideGridGutters } from '../overlay-handles.js';
 import { buildTypographySectionHtml, buildFillSectionHtml } from './_typo-section.js';
 import { fillSectionHTML, fillHeadToolsHTML, fillHiddenOf, setFillHiddenKey, wireFillSection } from './_fill-section.js';   // 표준 Fill F5-2 — 블럭 배경 색 줄
 /* ★right-panel-unify U1 — 패널 껍데기는 틀(renderPanel·sec)이 그린다 · 스코프칩(⑥)도 틀 부품. */
-import { renderPanel, sec, expandSection } from './_panel-frame.js';
+import { renderPanel, sec, expandSection, compTabInScope } from './_panel-frame.js';
 import { positionHeadToolsHTML, positionSectionHTML } from './_position-section.js';   // 표준 Position 머리 엔드슬롯(그리드 «흐름 안에 있음» 줄 걷음 · 현빈 19:22)
 import { wireFontPicker } from './_font-picker.js';
 /* ★⑵ — 새 글자 줄의 글꼴을 «모달 ㉠ 과 같은 출처»에서 받는다(아래 grdNewLineFontFamily). */
@@ -1931,8 +1931,8 @@ function _grdImageSectionHtml(anyHit, block, host = null, coreOnly = false) {
         <textarea class="prop-input" id="grd-img-ctext" rows="2" placeholder="원 안에 넣을 글자" style="flex:1 1 0;min-width:0;font-size:11px;min-height:36px;resize:vertical;background:#1a1a1a;color:#e5e5e5;border:1px solid #333;border-radius:4px;padding:4px 8px;"></textarea>
       </div>
       <div class="prop-row" style="align-items:center;gap:6px;">
-        <select class="prop-select" id="grd-circle-kid-add" style="flex:1 1 0;min-width:0;width:auto;"
-                title="원 «위»에 블럭을 얹는다(여러 개 · 여러 줄) — 글자는 캔버스에서 고친다 · t5-12ⓑ">
+        <select class="prop-select" id="grd-circle-kid-add" style="flex:1 1 0;min-width:0;width:auto;" aria-label="Add to circle"
+                title="Add to circle — place blocks on the circle (several, several rows) · edit text on the canvas">
           <option value="">＋ 블럭 넣기 (원 위)…</option>
           ${(window.ICB_CHILD_KIND_LABELS || []).map(([k, ko]) => `<option value="${k}">+ ${ko}</option>`).join('')}   <!-- ⛔import 안 함: 단위 하네스가 이 파일을 tmp 로 옮겨 import 를 글자로 바꾼다 -->
         </select>
@@ -2790,7 +2790,7 @@ function _grdStripCellOverride(block, field, dryRun) {
  *   parseRatio(_helpers.js)를 공용으로 쓴다(복붙 금지) — 부족 1 패딩·초과 자름 규칙 동일.
  * ⛔px width 를 직접 쓰지 말 것 — flex 가중치를 유지해야 폭 계산 함정에 새로 노출되지 않는다.
  * ⛔20~80 클램프도 제거됐다 — 텍스트 입력은 `9:1`도 허용한다(테이블도 그렇다). */
-function _ratioRowHtml(cols) {
+function _ratioRowHtml(cols, c29 = false) {
   if (cols.length < 2) return '';
   /* ★소수 비율(예: 0.5:1.5)을 «있는 그대로» 보여준다.
    * 이전엔 Math.max(1, …) 라 0.5 가 1 로 뭉개져, 패널을 다시 열면 1:1 로 «거짓 표시»됐다.
@@ -2802,7 +2802,7 @@ function _ratioRowHtml(cols) {
     return Number.isInteger(v) ? String(v) : String(+v.toFixed(2));
   }).join(':');
   return `
-      <div class="prop-row" data-scope="col">
+      <div class="prop-row" data-scope="col"${c29 ? ' style="flex-wrap:wrap;"' : ''}>
         <span class="prop-label">Ratio</span>
         <input type="text" class="prop-input" id="grd-col-ratio" placeholder="1:1:1" title="e.g. 1:1:2 → 25/25/50%" value="${curRatioStr}" style="flex:1 1 0;min-width:0;font-size:11px;height:24px;background:#1a1a1a;color:#e5e5e5;border:1px solid #333;border-radius:4px;padding:0 8px;">
         <button id="grd-col-ratio-reset" style="height:24px;flex:0 0 auto;padding:0 10px;font-size:11px;white-space:nowrap;background:#262626;color:#e5e5e5;border:1px solid #333;border-radius:4px;cursor:pointer;line-height:1;box-sizing:border-box;">Equal column widths</button>
@@ -3077,10 +3077,11 @@ let _grdBbgCardOpen = true;   // ㉔ 카드 접힘 = 패널 안 기억만(저장
 function _grdBlockBgSectionHtml(block) {
   const bg = gridBlockBg(block);
   /* ★A5(지디 261128 · g3#4) — 켬/끔 = Fill 절 머리 ＋/−(fillHeadToolsHTML · 다른 블럭 Fill 과 같음) · 옛 «블럭 배경 □ 켜기» 체크 걷음 · 키 blockBgOn 그대로 */
+  /* U403 블럭 판 ⑥(지디 261227) — 깃발 chart 켬 + 29·55 = Fill 머리 [접기](fillHeadToolsHTML dstd) · 블럭 바탕 ＋ = 몸 빈 칠 줄(#grd-bbg-fill-add · 배선 = 아래 wireFillSection adapter.add 그대로) · 끔 = 옛 바이트 */
   if (!bg.on) {
     return `
     <div class="prop-section" id="grd-bbg-section" data-scope="block" title="Fill behind the whole grid block — out past the block by Background padding">
-      ${fillSectionHTML({ prefix: 'grd-bbg-fill', on: false, colorHtml: '' })}
+      ${fillSectionHTML({ prefix: 'grd-bbg-fill', on: false, colorHtml: '', ...(window.dstdApply?.FAMILY?.chart ? { dstd: true } : {}) })}
     </div>`;
   }
   const [px, py] = bg.pos.split(' ');
@@ -3209,7 +3210,7 @@ function _grdRuleAxisHtml(ax, ru) {
         <div class="prop-row" style="gap:4px;flex-wrap:wrap;">
           <span class="prop-label" style="flex:0 0 auto;" title="${_GRD_RULE_AX_NAME[ax]}">${_GRD_RULE_AX_LABEL[ax]}</span>
           <button type="button" class="prop-btn-sm" id="${id('all')}" data-rule-ax="${ax}" data-rule-all="${allOn ? '0' : '1'}"
-                  style="padding:1px 6px;" title="${allOn ? '이 축의 경계를 모두 끕니다' : '이 축의 경계를 모두 켭니다'}">${allOn ? 'Hide all' : 'Show all'}</button>
+                  style="padding:1px 6px;" aria-label="${allOn ? 'Hide' : 'Show'} ${ax === 'col' ? 'all columns' : 'all rows'}" title="${allOn ? 'Hide' : 'Show'} ${ax === 'col' ? 'all columns' : 'all rows'}">${allOn ? 'Hide all' : 'Show all'}</button>
           ${chips}
         </div>
         <div class="prop-row">
@@ -3545,7 +3546,7 @@ function _borderRowHtml(bd) {
       </div>` : '';   // 단계 3-1: «선 꼴» = ⫶ 팝오버 «스타일»(옛 id grd-border-style · 옛 change 배선 그대로 · 점 유지) · «선 자리»만 슬롯
   return strokeSectionHTML({ prefix: 'grd-stroke', colorHtml: on ? colorHtml : '', width: bd.width,   // 굵기 0 = 색 칸 «안 냄»(옛 설계 그대로 — 죽은 컨트롤 0 · grid-cell-border · ＋ 누르면 다시 그림)
     maxWidth: GRID_BORDER_W_MAX, align: 'inside', canAlign: false,
-    alignWhy: '위치(안쪽·가운데·바깥) — 곧 지원 · 지금은 안쪽', on, widthId: 'grd-border-w-number', slotsBelow: below,
+    alignWhy: '위치(안쪽·가운데·바깥) — 곧 지원 · 지금은 안쪽', on, bodyId: 'grd-stroke-body', widthId: 'grd-border-w-number', slotsBelow: below,
     pop: { styles: STROKE_STYLES_CSS, style: bd.style, styleId: 'grd-border-style', why: STROKE_POP_WHY.css } });
 }
 
@@ -3954,7 +3955,7 @@ ${_grdKindSelectHtml(line, H.kinds)}
            ★placeholder 는 ★GRID_BADGE_RADIUS 한 자리에서 끌어온다 — ⛔999 를 손으로 적지 마라. */ ''}` : ''}
         <div class="prop-row" style="margin-bottom:0;justify-content:flex-end;">
           <button id="grd-line-reset" class="prop-btn-sm" ${isText ? '' : 'disabled'}
-                  title="${isText ? '이 줄에 «손으로 준 값»을 전부 지우고 기본값으로 되돌립니다 (⌘Z 로 복원)' : '이미지·갭 줄엔 타이포 필드가 없습니다'}">↺ Reset</button>
+                  aria-label="Reset" title="${isText ? 'Clear this row\'s manual values back to defaults (⌘Z to undo)' : 'Image and spacer rows have no type fields'}">↺ Reset</button>
         </div>
       </div>
     </div>`;
@@ -4292,9 +4293,15 @@ export function showGridProperties(block, addrArg) {
   _grdTgtNow = { t: _target, at: _tAt };   // ★② U5 — 배선(위아래 패딩)이 읽음
   const _blk = !_anyHit || _target === 'block';   // ② 칸 고른 채 대상 = 블럭 → 블럭 몫 절(블럭 배경·블럭 넣기·GIF)도 그림
   const _pad3 = _grdPadExcludeSectionHtml(block);
+  const _c29 = !!window.dstdApply?.FAMILY?.chart && !block.dataset.ifgPreset;   /* 현빈 18961 · 18966 — 29 그리드·55 듀오(옛 .duo-block 포함) = 8910 Layout 차례 손 · 인포 37 만 = 6ecb8848a 바이트 */
   const _cA = _grdAllCellsParts(block, _target, _tAt), _cK = _grdCellParts(_anyHit, block);   // ★② U4 D3 — 칸 꾸미기 = Fill·Padding·Appearance·Layout 조각
   const _typo = _grdTypoParts(_hit, block);
   const _fx = _grdFxParts(_anyHit || _nestD1, block);
+  const _fd = window.dstdApply?.FAMILY?.chart && compTabInScope(block) ? { fold: 'open' } : {};   // U403 F4 · G3 — 새 꼴은 깃발(chart) 켬만(prop-gap 꼴) · 끔 = 6ffa1c85c 바이트(Effects 절 그대로) — 표준 절(stroke·effects) 머리 접기만 · Component 절 머리 접기 = _panel-frame 한 곳(지디 판 · srv a237) · 범위 밖 = 옛 바이트
+  /* U403 F4(지디 판 · 대성 CTGTB4 261227) — stroke·effects 머리: 37 인포 = CTGTB4 «stroke | grd-stroke-on» · «effects | grd-fx-add-btn» 일부러 → 옛 꼴 그대로 · 29·55 = 문서 접기.
+     블럭 열쇠 갈래는 srv A1 3f2efd98e(block-key) 오면 그쪽으로 옮길 수 있음 — 지금은 여기서 ifgPreset 으로 가름 */
+  const _fdSE = block.dataset.ifgPreset ? {} : _fd;
+  const _fxOff = _fx || _fdSE.fold ? '' : (window.fxAddOffHTML?.('grd', '붙일 효과가 없다 — 블럭 배경을 켜면 배경 그림자 · 원 그림 줄을 고르면 원 효과') || '');   // 29·55 = 막힌 단추 안 그림(지디 «흐림·막힘 0»)
 
   renderPanel(block, {
     panel: 'grid',   // ★② U7 D8 — _section-spec SECTION_ORDER_EXCEPT.grid(Dimensions → Padding → 피커 → Gap · layout_v1.31 L4 · 탑 S0)
@@ -4313,7 +4320,7 @@ ${_grdTargetHtml(_target, _tOpts)}`,
       sec('content', `${_grdNestHintHtml(_nestHit)}
     ${_grdLineBarHtml(_anyHit, block)}
     ${_grdLineSectionHtml(_anyHit || _nestD1, block)}
-    ${_grdImageSectionHtml(_anyHit || _nestD1, block, null, true)}
+    ${_grdImageSectionHtml(_anyHit || _nestD1, block, null, true)}${/* CTGTB4 29#2 Content › Columns (8910 component_v2.6-target) — 깃발 켬이면 중첩 열 세로 정렬 = 가로 정렬 곁 */ _c29 ? _grdNestColVAlignHtml(_nestHit, block) : ''}
       <div class="prop-row">   <!-- ★C8 A(탑 (가) · 12829) — 열 범위 가로 정렬(모든 열) = 그리드 전용 칸 → Component Content 끝 · id·data-scope·data-ha·배선 무변 -->
         <span class="prop-label" data-scope="col">Alignment</span>   <!-- 이름도 열 범위 — 고르개 칩이 열 아니면 줄째 숨음(4056 줄 숨김 규칙) -->
         <div class="prop-align-group" id="grd-halign-group" data-scope="col" role="group" aria-label="Horizontal alignment · all columns" title="Horizontal alignment · all columns" style="flex:1 1 0;flex-wrap:nowrap;min-width:0">
@@ -4330,7 +4337,7 @@ ${_grdTargetHtml(_target, _tOpts)}`,
 ${/* ★② D7·D8 — 피커 = Layout 파트 맨 위(Dimensions → Padding → 피커 → 비율 → 행 높이 → Gap · layout_v1.31 L4) · 머리 = 부품 꼴 */ _grdPickerHeadHtml(cols.length, rows.length, _sizeOpen)}
       <div id="grd-size-body" style="display:${_sizeOpen ? 'block' : 'none'};">
         <div class="grid-picker" id="grd-grid-picker"></div>
-${/* 342(현빈 12478 · 11612 · 12108 «패널 안 힌트 0») — 「줄이면 잘린 칸 내용은 사라진다 (⌘Z 복원)」·「행 높이는 «최소» — 내용이 크면 늘어난다」 걷음 */ ''}${_flattenRowHtml(rows, cols)}
+${/* 342(현빈 12478 · 11612 · 12108 «패널 안 힌트 0») — 「줄이면 잘린 칸 내용은 사라진다 (⌘Z 복원)」·「행 높이는 «최소» — 내용이 크면 늘어난다」 걷음 */ ''}${_c29 ? '' : _flattenRowHtml(rows, cols)}
       </div>
     </div>
       ${_gapRowHtml(cols, rows, _colGap, _rowGap)}
@@ -4342,18 +4349,18 @@ ${/* 342(현빈 12478 · 11612 · 12108 «패널 안 힌트 0») — 「줄이�
         alignBtn('object-v', 'middle', { label: 'Align middle', title: 'Align middle', active: valign === 'middle', attrs: { 'data-va': 'middle' } }),
         alignBtn('object-v', 'bottom', { label: 'Align bottom', title: 'Align bottom', active: valign === 'bottom', attrs: { 'data-va': 'bottom' } })
       ].join('') } })}</div></div>
-    ${_grdNestColVAlignHtml(_nestHit, block)}
+    ${_c29 ? '' : _grdNestColVAlignHtml(_nestHit, block)}
     ${_cA.layout}${_cK.layout}`),
       sec('padding', `${_pad3.padding}${_cA.pad}${_cK.pad}`),
       sec('appearance', `<div data-scope="block">${appearanceSectionHTML({ prefix: 'grd', op: { value: window.readBlockOpacity?.(block) ?? 100 } })}</div>${_grdImageClipOfHit(_anyHit || _nestD1, block)}${_cA.appearance}${_cK.appearance}`, { headTools: appearanceHeadToolsHTML({ prefix: 'grd' }) }),   // 표준 Appearance A4 — 블럭 Opacity(맨 앞 · 블럭 스코프) + 옛 그림 자르기 그대로
       sec('typography', _grdScopeWrap('line', _typo.typo)),
-      sec('fill', `${_grdScopeWrap('line', _typo.fill)}${_blk ? _grdBlockBgSectionHtml(block) : ''}${_cA.fill}${_cK.fill}`, !_blk ? {} : { headTools: fillHeadToolsHTML({ prefix: 'grd-bbg-fill', on: gridBlockBg(block).on, addTitle: 'Add block fill' }) }),   // A5 — 블럭 배경 켬/끔 = 머리 ＋/−
+      sec('fill', `${_grdScopeWrap('line', _typo.fill)}${_blk ? _grdBlockBgSectionHtml(block) : ''}${_cA.fill}${_cK.fill}`, !_blk ? {} : { headTools: fillHeadToolsHTML({ prefix: 'grd-bbg-fill', on: gridBlockBg(block).on, addTitle: 'Add block fill', ...(window.dstdApply?.FAMILY?.chart ? { dstd: true } : {}) }) }),   /* U403 ⓔ3(지디 261227) — 인포 37 도 29·55 와 같은 Fill 머리 접기·몸 ＋(깃발 chart 켬만 · 끔 = 옛 바이트 · _c29 의 37 바이트 지킴은 Layout 차례 몫만) */   // A5 — 블럭 배경 켬/끔 = 머리 ＋/−
       sec('stroke', `${_grdStrokePresetHtml(_cellBorder, block)}${_borderSectionHtml(_cellBorder)}
-`, { headTools: strokeHeadToolsHTML({ prefix: 'grd-stroke', on: _cellBorder.width > 0 }) }),   // 머리 ＋/− = «모든 칸 테두리» 켬/끔(지디 261123)
+`, { ..._fdSE, headTools: strokeHeadToolsHTML({ prefix: 'grd-stroke', on: _cellBorder.width > 0 }) }),   // U403 F4 — ＋ 그대로(그리드 칸 테 몸에 굵기 칸 없음 = ＋/− 가 켬/끔 유일한 길) + 접기   // 머리 ＋/− = «모든 칸 테두리» 켬/끔(지디 261123)
       /* ★U0b — 추가 목록은 머리(headTools)로 · 걸린 카드는 몸으로 · 절 id = #<P>-fx-section(배선·spec 이 그 id 를 본다). 몸이 비어도 머리가 있으면 절이 선다. */
-      _fx ? sec('effects', _grdScopeWrap(_fx.scope, _fx.body), { headTools: _fx.headTools, id: _fx.id }) : sec('effects', '', { headTools: window.fxAddOffHTML?.('grd', '붙일 효과가 없다 — 블럭 배경을 켜면 배경 그림자 · 원 그림 줄을 고르면 원 효과') || '', id: 'grd-fx-section' }),   // 224 — 빈 절도 머리(비활성 «효과 추가…»)로 선다
+      _fx ? sec('effects', _grdScopeWrap(_fx.scope, _fx.body), { ..._fdSE, headTools: _fx.headTools, id: _fx.id }) : sec('effects', '', { ..._fdSE, headTools: _fxOff, id: 'grd-fx-section' }),   // U403 F4 — 29·55 붙일 효과 없음 = 절 안 섬(막힌 ＋ 0 · 몸·머리 빔 = 틀이 버림) · 37 = 옛 막힌 ＋ 그대로(CTGTB4 일부러)   // 224 — 빈 절도 머리(비활성 «효과 추가…»)로 선다
       /* ★U12(지디 판정 · 13590 블럭 전용 = Component · ⑦ Grid 절과 같게) — 그리드 전용 칸(열 비율 · 행 높이 · 블럭 외곽선 · 칸 사이 줄 · 자식 더하기) = Component «Grid» · 자리만 이사(id·data-scope·배선·마크업 무변) */
-      sec('special', `${_ratioRowHtml(cols)}
+      sec('special', `${/* CTGTB4 29#20 · 29#35 (8910 component_v2.6-target) — 비율·블럭 넣기 = Component Grid · 깃발 켬 = 비율 flex-wrap 만 */ _ratioRowHtml(cols, _c29)}${/* CTGTB4 29#21 Grid — 깃발 켬이면 Flatten = 비율 뒤 */ _c29 ? _flattenRowHtml(rows, cols) : ''}
       ${_rowHeightHtml(rows, block)}
     ${_grdOutlineSectionHtml(block)}
     ${_grdRuleSectionHtml(block)}

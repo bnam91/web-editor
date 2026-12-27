@@ -126,8 +126,9 @@ for (const [nn, label, add, cls] of STATES) {
 
   test(`S-${nn} 표 달린 절 = 기대 ${label}`, async ({ page }) => {
     const errs = await open(page, add, cls);
-    const got = await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-section[data-std-form]')].map((s) => s.getAttribute('data-sec')).sort());
-    expect(got).toEqual((STD_SECS[nn] || ['fill', 'size', 'typography']).slice().sort());
+    /* ★기대 바뀜(dstd 켬 85aabc7a7 · Layout 묶음 size·layout·padding = 한 절 · 대표 = layout · 다른 표준 절도 표 달림) — 합친 절은 layout 이름으로 · 기대 절이 다 표 달림 */
+    const got = await page.evaluate(() => [...new Set([...document.querySelectorAll('#panel-right .prop-section[data-std-form]')].filter((s) => !s.hidden).map((s) => s.getAttribute('data-sec')).map((k) => (k === 'size' || k === 'padding' ? 'layout' : k)))].sort());
+    expect(got).toEqual(expect.arrayContaining((STD_SECS[nn] || ['fill', 'size', 'typography']).map((k) => (k === 'size' ? 'layout' : k))));
     expect(errs).toEqual([]);
   });
 }

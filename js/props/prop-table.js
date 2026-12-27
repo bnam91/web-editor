@@ -510,7 +510,7 @@ export function showTableProperties(block) {
 `),
       /* ★C8 A(현빈 13108 L4 · 13077 · 12829) — 옛 Layout 몸(비율·병합·글 정렬·세로 정렬·열/행 간격·행 높이) = 표 전용 칸 → Component Content 끝(id·키·배선 무변 · 자리만) · 표 Layout 절 없음 */
 
-      sec('padding', `${layoutSlotNumberHTML({ id: 'tbl-pad-number', label: 'Cell padding', min: 0, max: 40, value: curPad })}${layoutPadSlotHTML({ xId: 'tbl-padx-number', x: curTablePadX, max: 120 })}`),
+      sec('padding', `${layoutSlotNumberHTML({ id: 'tbl-pad-number', label: 'Cell pad', min: 0, max: 40, value: curPad })}${layoutPadSlotHTML({ xId: 'tbl-padx-number', x: curTablePadX, max: 120 })}`),
       sec('appearance', appearanceSectionHTML({ prefix: 'tbl', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: _f6 }), { fold: _f6 ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'tbl' }) }),   // A4 Opacity 만 · F6-a 깃발 = 모서리 칸 흐림+까닭(표는 반지름 키 없음 · 새 키 0)
       sec('typography', `
       ${buildTypographySectionHtml({
@@ -549,7 +549,7 @@ export function showTableProperties(block) {
       /* ★표준 Stroke 부품(현빈 261123 · 8910 strokestd2 12 · 지디 판정) — 머리 ＋/− 안 그림 · ★켬/끔 정본 = 옛 선 토글 넷(edge-select 슬롯 · 단계 4 에서 10단추로)
          표준 칸 = 선 색 + 굵기(외곽두께 1~6 · 하한 1 그대로) · 위치 = 가운데 막힘(.tb-table border-collapse:collapse = 선이 경계 가운데 · editor-blocks.css 실측) · 옛 id 지킴 */
       sec('stroke', strokeSectionHTML({ prefix: 'tbl-stroke', pop: { why: STROKE_POP_WHY.css, styleWhy: STROKE_POP_WHY.soon }, color: _rgbToHex(curLineColor), alpha: curLineAlpha, width: curOuterW, maxWidth: 6, minWidth: 1, align: 'center', canAlign: false,
-        alignWhy: '위치(안쪽·가운데·바깥) — 곧 지원 · 지금은 가운데', widthId: 'tbl-outerw-number', colorId: 'tbl-line',
+        alignWhy: '위치(안쪽·가운데·바깥) — 곧 지원 · 지금은 가운데', bodyId: 'tbl-stroke-body', widthId: 'tbl-outerw-number', colorId: 'tbl-line',
         slotsBelow: edgeSelectHTML({ prefix: 'tbl-stroke', edges: TBL_EDGES, on: _tblEdgesOn(block), extraPresets: ['outer-y'] }) }), { fold: _f6 ? 'open' : undefined }),   // F6-a 196 — 머리 = 접기만(현빈 13540 ⑨ · ＋/− 없음 = 켬/끔은 edge-select 그대로)   // 단계 4: 옛 선 토글 넷 → edge-select(시안 12 · 변 6 · 좌우/상하 = 키 하나라 같이 움직임)
     ],
   });

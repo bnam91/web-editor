@@ -570,7 +570,7 @@ const _LNR_BASE = (typeof document !== 'undefined' && document.currentScript && 
 let _lnrStd = null;
 const _lnrStdReady = _LNR_BASE
   ? Promise.all([import(new URL('./props/_layout-section.js', _LNR_BASE).href), import(new URL('./props/_helpers.js', _LNR_BASE).href), import(new URL('./props/_typo-section.js', _LNR_BASE).href), import(new URL('./props/_stroke-section.js', _LNR_BASE).href)])
-      .then(([lay, h, ty, st]) => { _lnrStd = { slot: lay.layoutSlotNumberHTML, scrub: h.wireNumberScrub, lsCol: ty.typoLsColHTML, stroke: st.strokeSectionHTML, sliderRow: h.sliderRowHTML, redraw: h.REDRAW_ICON_SVG, esc: h.escHtml }; }).catch((e) => console.warn('[liner] 표준 부품을 못 불러왔다', e))
+      .then(([lay, h, ty, st]) => { _lnrStd = { slot: lay.layoutSlotNumberHTML, scrub: h.wireNumberScrub, lsCol: ty.typoLsColHTML, stroke: st.strokeSectionHTML, sliderRow: h.sliderRowHTML, redraw: h.REDRAW_ICON_SVG, esc: h.escHtml, fold: h.foldToggleHTML }; }).catch((e) => console.warn('[liner] 표준 부품을 못 불러왔다', e))
   : Promise.resolve();
 const LNR_NUM_IDS = ['lnr-fontsize', 'lnr-curvature', 'lnr-letterspacing', 'lnr-startangle', 'lnr-outline-width'];
 /** 숫자 칸 값 — 빈 칸·NaN = 지금 값(d) · 칸의 min/max 로 자름(옛 슬라이더가 막던 범위) */
@@ -639,30 +639,38 @@ function enhanceLinerPropPanel(block) {
         <button type="button" class="prop-icon-btn" id="lnr-redraw" data-part="end-slot" aria-label="Redraw" title="Redraw">${_lnrStd.redraw}</button>
       </div>`, { title: 'Liner', id: 'liner-preset-section' });
   window.placeTextPanelSection?.(propPanel, 'special', html, { title: 'Curve', id: 'liner-controls-section' });
+  const _dT = !!globalThis.dstdApply?.FAMILY?.text;   // U403 text#10·11·13·14(지디 261227 owner 예외) — text 묶음 깃발 켬만 새 갈래 · 끔 = 옛 바이트
+  globalThis.dstdApply?.comp?.(propPanel, block);   /* 늦게 붙은 Liner·Curve 절 = Component 문서만 다시(그린 절은 건너뜀 · 깃발 끔 = 손 0) */
   /* ★현빈 13540 ② — 외곽선(색·두께) = Component Curve → Design 표준 Stroke 절(공용 strokeSectionHTML · 위치 칸 없음 = 글 윤곽 바깥 고정 · 없음 = 두께 0 · 머리 켬/끔 없음)
      id lnr-outline-color·-hex·lnr-outline-width · 키 strokeColor·strokeWidth · 배선(아래 read·이력) 무변 — 자리만 */
   if (_lnrStd.stroke) window.placeTextPanelSection?.(propPanel, 'stroke', _lnrStd.stroke({ prefix: 'lnr-outline', widthId: 'lnr-outline-width', noAlign: true, width: cfg.strokeWidth || 0, minWidth: 0, maxWidth: LINER_STROKE_MAX, step: 0.5,
     colorHtml: window.colorFieldHTML({ idPrefix: 'lnr-outline', hex: cfg.strokeColor || '#000000', alpha: false, label: 'Outline color' }) }), { id: 'lnr-stroke-section' });
   propPanel.querySelector('#lnr-stroke-section [data-field="stroke-width"] .prop-xy-label')?.setAttribute('id', 'lnr-outline-width-scrub');   // ② 덧(S0 c7-stroke-rpqa S3) — 옛 끌기 손잡이 id·동작 지킴(아래 LNR_NUM_IDS 끌기 배선이 이 id 로 잡음 · 표준 굵기 칸 = 아이콘 라벨이 손잡이) · px 글자는 표준 Stroke 꼴 따름
+  if (_dT) globalThis.dstdApply?.doc?.(propPanel, block, 'stroke');   // U403 text#13 — 늦은 Stroke 절 = 표준 다시 그리기(apply.js dstdApply.doc 생기기 전 = 손 0 · id·배선 그대로)
+  if (_dT && _lnrStd.fold) { const sh = propPanel.querySelector('#lnr-stroke-section > .prop-sec-head'); if (sh && !sh.querySelector(':scope > [data-fold-for]')) sh.insertAdjacentHTML('beforeend', _lnrStd.fold({ forId: 'lnr-stroke-section', title: 'Stroke', open: true })); }   // U403 e3×d91 ⓒ13 — 늦은 Stroke 머리 = [접기](section-stroke@main#head end-slot-fold · 텍스트 strokeSection fold 꼴 · 머리 켬/끔 없음 그대로)
   { propPanel.querySelector('#lnr-typo-slots')?.remove();   // 다시 부를 때 두 벌 안 되게
     /* ★366 갈래 T 라이너 (가)(탑 정함 · 8910 typography_v1.3 typo-liner) — 범위 판(틀이 data-order 꼬리 std 를 찍은 Typography)이면
        같은 두 칸(id·범위·배선 그대로)을 표준 자리에: 글자크기 = Font 줄 굵기 옆(표준 크기 칸 자리) · 자간 = Line Height 옆 LS 열 · 곡선이 못 받는 칸 = 흐림 + 까닭 */
     const tyStd = propPanel.querySelector('.prop-section[data-sec="typography"][data-order$="std"]');
     const szStd = tyStd?.querySelector('[id$="-size-number"]'), lhRow = tyStd?.querySelector('.prop-lhls-row');
-    if (szStd && lhRow && _lnrStd.lsCol) {
+    const lnrBody = _dT && propPanel.querySelector('#liner-controls-section .prop-sec-body');   // 켬 = 옛 닻(txt 크기·줄간격 줄)이 다리에 걷혀도 Curve 절 끝에 만들어 둠 → 아래 doc(typography) 가 표준 칸으로 옮김
+    if (tyStd && ((szStd && lhRow) || lnrBody) && _lnrStd.lsCol) {
       { const f = propPanel.querySelector('#lnr-fontsize'); (f?.closest('[title="글자크기"]') || f?.closest('.prop-icon-input') || f)?.remove(); } propPanel.querySelector('#lnr-ls-col')?.remove();
       /* ★C8 시트 506(현빈 · 지디 GO · 8910 typography_v1.13 «13 lnr-fontsize = 표준 크기 칸 자리») — 12777 R14(Component Curve 맨 위) 거둠 → 표준 Typography Font 줄 크기 자리(표준 txt 크기 칸은 라이너면 꺼짐 = 그 바로 뒤)
          칸 = 라이너 슬롯 칸의 [끌기 손잡이 + 칸] 그대로(12595 · id lnr-fontsize·-scrub·배선·키 무변) · 상자 flex 2 1 0(미카사 107 «숫자 안 보임» 고침 꼴 · 268d2f89e→6cc7fd01a 앞 줄 그대로 · 새 px 0) */
       const tpl = document.createElement('template'); tpl.innerHTML = _lnrStd.slot({ id: 'lnr-fontsize', label: 'Size', value: curFont, min: LNR_FONT_MIN, max: LNR_FONT_MAX, unit: 'px' });
       const fsBox = tpl.content.querySelector('.prop-icon-input'); fsBox.style.cssText = 'flex:2 1 0;min-width:0'; fsBox.title = '글자크기'; fsBox.querySelector('input').setAttribute('aria-label', '글자크기');
-      szStd.after(fsBox);
-      lhRow.insertAdjacentHTML('beforeend', _lnrStd.lsCol({ colAttrs: ' id="lnr-ls-col"', id: 'lnr-letterspacing', min: LINER_LS_MIN, max: LINER_LS_MAX, value: cfg.letterSpacing, scrubId: 'lnr-letterspacing-scrub' }));
+      const lsHtml = _lnrStd.lsCol({ colAttrs: ' id="lnr-ls-col"', id: 'lnr-letterspacing', min: LINER_LS_MIN, max: LINER_LS_MAX, value: cfg.letterSpacing, scrubId: 'lnr-letterspacing-scrub' });
+      if (szStd) szStd.after(fsBox); else lnrBody.append(fsBox);
+      (lhRow || lnrBody).insertAdjacentHTML('beforeend', lsHtml);
       const LWHY = '곡선 글은 글을 한 줄 곡선(textPath)으로 그려서 이 칸을 못 받아요 — 글자 꾸밈(굵게·기울임·밑줄·취소선·형광펜·점·글로우)·줄간격 · 굵기는 위 굵기 칸으로';
       tyStd.querySelectorAll('[id$="-bold-btn"], [id$="-italic-btn"], [id$="-underline-btn"], [id$="-strike-btn"], [id$="-highlight-btn"], [id$="-dot-btn"], [id$="-glow-btn"], [id$="-lh-number"], [id$="-code-fold-toggle"]').forEach((e) => { e.disabled = true; e.setAttribute('aria-disabled', 'true'); e.title = LWHY; });
     } else {
       const tb = propPanel.querySelector('.prop-section[data-sec="typography"] .prop-sec-body');
       (tb || propPanel.querySelector('#liner-controls-section .prop-sec-body'))?.insertAdjacentHTML('afterbegin', typoHtml);
     } }   // Typography 절이 없는 판(하네스)이면 Curve 맨 위(옛 자리)
+  if (_dT) globalThis.dstdApply?.doc?.(propPanel, block, 'typography');   // U403 text#10·11 — 크기·자간 집 = 다리 열쇠(text.js 13 weight-size:0-1 · line-height:0-1) · liner 가 apply 뒤에 그리니 늦은 다시 놓기 하나(지디 261227 «한 기능 한 집» · 손 꽂기 걷음)
+  if (_dT) globalThis.compHeadFolds?.(propPanel);   // U403 text#14 — 늦은 Liner·Curve 절 머리 접기(_panel-frame.js 가 window.compHeadFolds 를 내기 전 = 손 0 · refreshPanelTabs 꼴)
   { const h = propPanel.querySelector('#lnr-radius-hint'); if (h) h._lnrBlock = block; }
   { const cv = propPanel.querySelector('#lnr-curvature');   // 옛 마크업이 칸에 달던 것 — 라벨 id(프리셋 바뀔 때 글을 고친다) · 막힘
     const cl = cv?.closest('.ui-lay-slot-num')?.querySelector('.prop-label'); if (cl) cl.id = 'lnr-curvature-label';

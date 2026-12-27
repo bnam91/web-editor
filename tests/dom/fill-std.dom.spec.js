@@ -18,8 +18,9 @@ async function scene(page, color) {
 }
 const st = (page, id) => page.evaluate((id) => { const b = document.getElementById(id), f = document.querySelector('#panel-right .prop-section[data-sec="fill"]');
   return { color: b.dataset.shapeColor ?? null, svg: b.querySelector('svg')?.style.color ?? null, strokeKey: b.dataset.shapeStrokeColor ?? null,
-    layers: f ? (f.querySelector('.ui-fill[data-part="fill"]')?.querySelectorAll(':scope > .ui-fill-layer[data-fill-index="0"]').length ?? 0) : -1, empty: !!f?.querySelector('.ui-fill[data-empty="1"]'),
-    add: !!document.getElementById('shape-fill-add'), hex: document.getElementById('shape-color-hex')?.value ?? null, alpha: document.getElementById('shape-color-alpha')?.value ?? null }; }, id);
+    layers: f ? (f.querySelector('.ui-fill[data-part="fill"]')?.querySelectorAll(':scope > .ui-fill-layer[data-fill-index="0"]:not([data-fill-empty])').length ?? 0) : -1, empty: !!f?.querySelector('.ui-fill[data-empty="1"]'),
+    emptyRow: f ? f.querySelectorAll('.ui-fill-layer[data-fill-empty]').length : -1,   /* ★켬 판 빈 칠 = ＋ 든 빈 줄(_fill-section.js:77-79 · 대성·지디 261228) — 칠 겹(layers) 셈 밖 */
+    add: !!document.getElementById('shape-fill-add'), addVis: !!document.getElementById('shape-fill-add')?.getClientRects().length, hex: document.getElementById('shape-color-hex')?.value ?? null, alpha: document.getElementById('shape-color-alpha')?.value ?? null }; }, id);
 
 test('D1 도형 Fill = 표준 부품 · 겹 줄 하나 · 옛 id · 눈 산다(F6-1b) · 머리 ＋ 없음', async ({ page }) => {
   const { errs, id } = await scene(page);
@@ -42,6 +43,10 @@ test('D2·D3 − = 칠 없음(transparent · 선 색 박음) · ⌘Z 한 칸 · 
   const s1 = await st(page, id);
   console.log('[D2 실측]', JSON.stringify({ s0, s1 }));
   expect([s1.color, s1.svg, s1.layers, s1.empty, s1.add], '★− = shapeColor transparent · svg 색 투명 · 패널 «칠 없음» + 머리 ＋').toEqual(['transparent', 'transparent', 0, true, true]);
+  /* ★덧(지디 261228 f23 판): − 뒤 ＋ 가 «눈에 보임» = 칠 다시 넣는 길(blk62 = Fill 접혀 ＋ 안 보임 = 결함) · 켬 판([data-std-doc])이면 빈 줄 1 · 끔 판(옛 꼴)은 빈 줄 0 */
+  const stdForm = await page.evaluate(() => !!document.querySelector('#panel-right [data-std-doc]'));   /* 켬 판 표지 = 표준 문서 틀(dstd · _fill-section.js:79 빈 줄은 dstd 일 때만) */
+  expect({ addVis: s1.addVis, emptyRow: s1.emptyRow }, '★− 뒤 ＋ 보임 · 빈 줄 = 켬 1 / 끔 0').toEqual({ addVis: true, emptyRow: stdForm ? 1 : 0 });
+  expect(s0.emptyRow, '[양성] 칠 있을 때 빈 줄 0').toBe(0);
   expect(s1.strokeKey, '★선 색이 면 색을 따르던 도형 = 지운 색을 선 색으로 박음(선이 같이 안 사라짐)').toBe(s0.strokeKey ?? '#ff0000');
   await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z'); await raf(page);
   const s2 = await page.evaluate((id) => document.getElementById(id)?.dataset.shapeColor ?? null, id);
@@ -309,8 +314,9 @@ test('D13 텍스트 Fill = 표준 겹 줄 · 옛 id · 눈·− 막힘 · 글자
   const errs = await bootApp(page);
   const id = await page.evaluate(async () => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec); window.addTextBlock('body'); const b = [...sec.querySelectorAll('.text-block')].pop(); b.id = b.id || 'txtF'; window.selectBlock?.(b.id); window.showTextProperties?.(b); return b.id; });
   await page.waitForSelector('#panel-right .prop-section[data-sec="fill"] [data-part="fill"]', { state: 'attached' });
-  const ui = await page.evaluate(() => { const f = document.querySelector('#panel-right .prop-section[data-sec="fill"]'); const ok = (i) => !!f.querySelector('.ui-fill-layer[data-fill-index="0"] #' + i);
-    return { layers: f.querySelectorAll('.ui-fill-layer').length, ids: ['txt-color', 'txt-color-hex', 'txt-color-alpha'].every(ok), aria: document.getElementById('txt-color')?.getAttribute('aria-label'),
+  /* 표준(카탈로그 sections/section-fill@main.json) 이 그렇게 정함 — 절 Fill · 행 rid color(mol-color 색 칸 한 줄) · 깃발 켬 판(.prop-std)은 겹 줄 자리 = 그 행 · 끔 판은 옛 .ui-fill-layer 그대로 */
+  const ui = await page.evaluate(() => { const f = document.querySelector('#panel-right .prop-section[data-sec="fill"]'); const L = f.querySelector('.prop-std') ? '.prop-std [data-rid="color"]' : '.ui-fill-layer[data-fill-index="0"]'; const ok = (i) => !!f.querySelector(L + ' #' + i);
+    return { layers: f.querySelectorAll(f.querySelector('.prop-std') ? '.prop-std [data-rid="color"]' : '.ui-fill-layer').length, ids: ['txt-color', 'txt-color-hex', 'txt-color-alpha'].every(ok), aria: document.getElementById('txt-color')?.getAttribute('aria-label'),
       oldLabel: [...f.querySelectorAll('.prop-label')].some((l) => l.textContent.trim() === '글자색'), eye: document.getElementById('txt-fill-eye')?.getAttribute('aria-disabled'), rm: document.getElementById('txt-fill-remove')?.getAttribute('aria-disabled') }; });
   /* ★기대 바뀜(0.9.13 217 · 미카사 15판 ◑ «눈 = 곧 지원 토스트만»): 눈 산다(막힘 속성 0) · − 는 그대로 막힘 — 동작은 D26·D27 text 칸 */
   expect(ui, '★겹 줄 하나 · 옛 id · 이름 = aria «글자색» · 옛 라벨 줄 없음 · 눈 산다 · − 막힘').toEqual({ layers: 1, ids: true, aria: '글자색', oldLabel: false, eye: null, rm: 'true' });
@@ -596,11 +602,13 @@ for (const [name, add, cls, colorId, prefix] of [
   ['chat', 'addChatBlock', 'chat-block', 'chb-bg-left', 'chb-fill'],        // ★기대 바뀜(미카사 18판 220 · 탑 워커 261127) — D22 에서 옮김
   ['graph', 'addGraphBlock', 'graph-block', 'grb-label', 'grb-fillsec'],     // ★기대 바뀜(미카사 18판 220 · 탑 워커 261127) — D22 에서 옮김
 ]) {
+  /* 표준(카탈로그 sections/section-fill@main.json) 이 그렇게 정함 — 절 Fill · 행 rid color(mol-color) · 라벨 색 블럭(판정 2 고쳐 씀) = 행 rid color-bg · 깃발 켬 판(.prop-std) 부품 = 표준 몸 하나 · 끔 판 옛 자 그대로 */
   test(`FR1 ${name} — 몸 색(${colorId}) = 표준 겹 줄 안 · 부품 하나 · 눈 막힘 · ＋ 0`, async ({ page }) => {
     const errs = await bootBlk(page, add, cls);
     await page.waitForSelector('#panel-right .prop-section[data-sec="fill"]', { state: 'attached' });
     const o = await page.evaluate(([colorId, prefix]) => { const f = document.querySelector('#panel-right .prop-section[data-sec="fill"]'); const hex = document.getElementById(`${colorId}-hex`);
-      return { parts: f.querySelectorAll('.ui-fill[data-part="fill"]').length, inLayer: !!hex?.closest('.ui-fill[data-part="fill"] > .ui-fill-layer[data-fill-index="0"]') && f.contains(hex),
+      const S = !!f.querySelector('.prop-std');
+      return { parts: f.querySelectorAll(S ? '.prop-std' : '.ui-fill[data-part="fill"]').length, inLayer: !!hex?.closest(S ? '.prop-std [data-rid="color"], .prop-std [data-rid="color-bg"]' : '.ui-fill[data-part="fill"] > .ui-fill-layer[data-fill-index="0"]') && f.contains(hex),
         eye: document.getElementById(`${prefix}-eye`)?.getAttribute('aria-disabled') ?? null, add: !!document.getElementById(`${prefix}-add`) }; }, [colorId, prefix]);
     /* ★기대 바뀜(0.9.13 217): 섹션 눈 산다(막힘 속성 0 · 동작 = D26·D27 section 칸) · 나머지 다섯 = 눈 막힘 그대로 */
     /* ★기대 바뀜(0.9.14 157 FILL-EYE-HIDDEN-KEY-4BLOCKS · 탑 queue13): 주석·채팅·그래프 눈도 산다(숨김 키 + 렌더 · rpqa-q157-fill-eye Q1 이 잼) */

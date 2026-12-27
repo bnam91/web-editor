@@ -283,6 +283,8 @@ const DEFAULT_SETTINGS = {
   showScratchLinkEdges: true,
   // t2-03: Higgsfield 모델 id(비밀 아님). ⛔키는 여기 안 둔다 — main/higgsfield-key.js(암호 파일).
   higgsfieldModel: '',
+  // DESIGN-TAB-STD-IMPORT-01: 패널 라벨 꼴·언어. asis = 지금 꼴(옛 사용자 화면 무변). store FALLBACK 과 같은 값.
+  panelLabelStyle: { form: 'asis', lang: 'en' },
   apiKeys: { openai: '', gemini: '', anthropic: '' },
   shortcuts: {
     addGap:       'KeyG',

@@ -37,7 +37,9 @@ test('AS1 frame Appearance = 표준 꼴 — 슬라이더 없음 · 숫자 칸(�
       clip: !!document.getElementById('ss-clip-toggle'),
     };
   });
-  expect(o).toEqual({ slider: false, inPart: true, label: ['Opacity', 'Corner radius'], eye: ['true', true], corners: [null, false, true], clip: true });   // ★기대 바뀜(표준 Appearance 7-3 모서리 따로 GO 261125 · 보류 표식 걷음 = 산 단추 · 네 칸 라벨은 숨은 줄에 · 탑 워커 261127) · ★기대 바뀜(S0 362 · 079809ec6): 네 칸 라벨 글(Top left…) 걷힘 — 아이콘만 · 이름은 aria-label(S0-7 std0914-s0 이 잼) → 라벨 글 두 개만 남음
+  /* ★지디 261223 판 ⓓ · 카탈로그 main 기준 지디 261223 — 깃발 켬(dstdApply.FAMILY.frame) = Appearance 슬라이더 있음(카탈로그 main 2.0.0 · 현빈 261223 import) · 깃발 끔 = 옛 단언 slider:false */
+  const famOn = await page.evaluate(() => !!window.dstdApply?.FAMILY?.frame);
+  expect(o).toEqual({ slider: famOn, inPart: true, label: ['Opacity', 'Corner radius'], eye: ['true', true], corners: [null, false, true], clip: true });   // ★기대 바뀜(표준 Appearance 7-3 모서리 따로 GO 261125 · 보류 표식 걷음 = 산 단추 · 네 칸 라벨은 숨은 줄에 · 탑 워커 261127) · ★기대 바뀜(S0 362 · 079809ec6): 네 칸 라벨 글(Top left…) 걷힘 — 아이콘만 · 이름은 aria-label(S0-7 std0914-s0 이 잼) → 라벨 글 두 개만 남음
   expect(errs).toEqual([]);
 });
 
@@ -110,7 +112,7 @@ for (const [name, add, cls, pfx, numId, max] of [
     const errs = await blockScene(page, add, numId);
     const part = await page.evaluate(([numId, pfx]) => {
       const sec = document.querySelector('#panel-right .prop-section[data-sec="appearance"]');
-      return { slider: !!sec?.querySelector('input[type=range]'), inPart: !!document.getElementById(numId)?.closest('[data-part="appearance"] [data-field="appearance-radius"]'),
+      return { slider: !!sec?.querySelector('input[type=range]'), inPart: !!(document.getElementById(numId)?.closest('[data-field="appearance-radius"]') && document.getElementById(numId).closest('.prop-section[data-sec="appearance"]')),   /* ★기대 바뀜(dstd 표준 절 켬 85aabc7a7) — 옛 부품 꼴 대신 Appearance 절 안 Corner radius 칸 */
         eye: document.querySelector(`#panel-right .prop-sec-head #${pfx}-app-eye`)?.getAttribute('aria-disabled'), corners: document.getElementById(`${pfx}-corners`)?.getAttribute('aria-disabled') };
     }, [numId, pfx]);
     expect(part).toEqual({ slider: false, inPart: true, eye: 'true', corners: null });   // ★기대 바뀜(표준 Appearance 7-3 모서리 따로 GO 261125 · 보류 표식 걷음 = 산 단추 · 탑 워커 261127)
@@ -192,8 +194,8 @@ for (const c of A3) {
     if (c.after) { await c.after(page); await expect(page.locator('#' + c.numId)).toHaveCount(1); }
     const part = await page.evaluate(([numId, eye]) => { const n = document.getElementById(numId), sec = n?.closest('.prop-section');
       return { slider: !!n?.closest('[data-part="appearance"]')?.parentElement?.querySelector(':scope > .prop-row input[type=range][id*="radius"], :scope > .prop-row input[type=range][id*="-r-"]') || !!sec?.querySelector('input[type=range][id*="radius"]'),
-        inPart: !!n?.closest('[data-part="appearance"] [data-field="appearance-radius"]'), eye: eye ? document.getElementById(eye)?.getAttribute('aria-disabled') ?? null : 'n/a' }; }, [c.numId, c.eye]);
-    expect(part).toEqual({ slider: false, inPart: true, eye: c.eye ? 'true' : 'n/a' });
+        inPart: !!(n?.closest('[data-field="appearance-radius"]') && n.closest('.prop-section[data-sec="appearance"]')), eye: eye ? document.getElementById(eye)?.getAttribute('aria-disabled') ?? null : 'n/a' }; }, [c.numId, c.eye]);
+    expect(part).toEqual({ slider: false, inPart: true, eye: c.eye ? 'true' : 'n/a' });   /* ★기대 바뀜(dstd 표준 절 켬 85aabc7a7) — inPart = Appearance 절 안 Corner radius 칸(옛 부품 꼴 아님) */
     const read = () => page.evaluate((x) => (0, eval)(x), c.read);
     await page.evaluate((id) => { const n = document.getElementById(id); n.value = '20'; n.dispatchEvent(new Event('input', { bubbles: true })); n.dispatchEvent(new Event('change', { bubbles: true })); }, c.numId);
     await expect.poll(read).toBe(c.want(20));

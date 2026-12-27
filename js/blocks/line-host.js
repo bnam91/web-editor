@@ -659,7 +659,9 @@ function _insertAfterHeader(html, block) {
   const box = document.createElement('div');
   box.id = 'ln-line-panel';
   while (tmp.firstChild) box.appendChild(tmp.firstChild);
-  if (bub) bub.prepend(box); else if (comp) comp.prepend(box); else head.after(box);
+  /* dstd 표준 줄(43 line-host · 깃발 켬만 있음)이 있으면 그 칸 = 줄 절 자리 — 흐림 뼈대를 걷고 흐림 표지도 풂(apply.js 틱 끝 다시 막기가 줄 절 칸을 막지 않게) · 없으면 옛 자리 */
+  const slot = comp?.querySelector('[data-rid="line-host"] .slot');
+  if (bub) bub.prepend(box); else if (slot) { slot.replaceChildren(box); delete slot.dataset.stdDim; delete slot.dataset.stdEmpty; delete slot.dataset.stdSkel; } else if (comp) comp.prepend(box); else head.after(box);
   return box;
 }
 function _mountLineUi(block, host, addr, { synthetic = false } = {}) {

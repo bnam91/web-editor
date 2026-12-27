@@ -75,9 +75,9 @@ export function arrowSections(block) {
       </div>
     </div>`;
   const fill = `
-      ${fillSectionHTML({ prefix: 'stk-arrow-fill', removeWhy: '화살표 색은 지울 수 없어요 — 투명도 0 으로 숨기세요', colorHtml: colorFieldHTML({ idPrefix: 'stk-arrow-color', hex: color, alpha: parseAlphaFromColor(color) }) })}`;
+      ${fillSectionHTML({ prefix: 'stk-arrow-fill', removeWhy: '화살표 색은 지울 수 없어요 — 투명도 0 으로 숨기세요', colorHtml: colorFieldHTML({ idPrefix: 'stk-arrow-color', hex: color, alpha: parseAlphaFromColor(color) }) }).replace('class="ui-fill"', 'class="ui-fill" id="stk-arrow-fill-box"')}`;
   /* B14 — 선 = 표준 Stroke 절(굵기 = 옛 숫자 칸 id · 색 = Fill · 위치 없음(선 = 가운데) · 머리 ＋/− 없음(화살표는 선이 곧 몸 · 굵기 하한 1) · 선 꼴 칩 = 아래 슬롯 · 옛 슬라이더 걷음) */
-  const stroke = strokeSectionHTML({ prefix: 'stk-arrow-stroke', noColor: true, noAlign: true, width: t, minWidth: lim.thickness[0], maxWidth: lim.thickness[1], widthId: 'stk-arrow-thick-num',
+  const stroke = strokeSectionHTML({ prefix: 'stk-arrow-stroke', bodyId: 'stk-arrow-stroke-box', noColor: true, noAlign: true, width: t, minWidth: lim.thickness[0], maxWidth: lim.thickness[1], widthId: 'stk-arrow-thick-num',
     slotsBelow: `<div class="ui-stroke-slot" data-slot="below" data-slot-kind="arrow-dash">
         <div class="prop-row"><span class="prop-label">선</span>
           ${chipGroup('stk-arrow-dash', 'arrow-dash', listOf('DASHES', ['solid', 'dashed', 'dotted']), DASH_UI, d.arrowDash || def.dash)}
@@ -103,11 +103,11 @@ export function wireArrowSection(panel, block, rerender) {
   };
 
   const chips = (groupId, attr, key, label) => {
-    panel.querySelectorAll(`#${groupId} .prop-align-btn`).forEach(btn => {
+    panel.querySelectorAll(`.prop-align-btn[data-${attr}]`).forEach(btn => {   // 무리 id 말고 단추 속성 — 깃발 켬이면 단추가 칸마다 흩어짐(U403 sticker.js BTNS)
       btn.addEventListener('click', () => {
         const v = btn.getAttribute(`data-${attr}`);
         if (!v || block.dataset[key] === v) return;
-        panel.querySelectorAll(`#${groupId} .prop-align-btn`).forEach(b => b.classList.toggle('active', b === btn));
+        panel.querySelectorAll(`.prop-align-btn[data-${attr}]`).forEach(b => b.classList.toggle('active', b === btn));
         block.dataset[key] = v;
         syncRows();
         redraw(); commit(label);

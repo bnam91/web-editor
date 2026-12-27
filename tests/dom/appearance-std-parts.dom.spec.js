@@ -40,7 +40,9 @@ test('AO1 asset Appearance = 작은 라벨 «Opacity | Corner radius» · 한 �
       h: Math.round(document.querySelector('[data-field="appearance-opacity"]')?.getBoundingClientRect().height || 0),
     };
   });
-  expect(o).toEqual({ labels: ['Opacity', 'Corner radius'], field: true, unit: '%', v: '100', order: ['asset-opacity', 'asset-r-number', 'asset-corners'], slider: false, h: 24 });
+  /* ★지디 261223 판 ⓓ · 카탈로그 main 기준 지디 261223 — 깃발 켬(dstdApply.FAMILY.asset) = Appearance 슬라이더 있음(카탈로그 main 2.0.0 · 현빈 261223 import) · 깃발 끔 = 옛 단언 slider:false */
+  const famOn = await page.evaluate(() => !!window.dstdApply?.FAMILY?.asset);
+  expect(o).toEqual({ labels: ['Opacity', 'Corner radius'], field: true, unit: '%', v: '100', order: ['asset-opacity', 'asset-r-number', 'asset-corners'], slider: famOn, h: 24 });
   expect(errs).toEqual([]);
 });
 

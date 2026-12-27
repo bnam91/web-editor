@@ -41,7 +41,8 @@ for (const S of SHAPES) {
       el.value = val;
       el.dispatchEvent(new Event('input', { bubbles: true }));
       el.dispatchEvent(new Event('change', { bubbles: true }));
-      const empty = [...document.querySelectorAll('#panel-right .prop-section[data-sec]')]
+      const empty = [...document.querySelectorAll('#panel-right .prop-section[data-sec]:not([hidden])')]   /* ★기대 바뀜(dstd 켬 · 합친 절 = hidden + data-std-merged · 안 보임) */
+       
         .filter((s) => !s.querySelector(':scope > .prop-sec-body input, :scope > .prop-sec-body select, :scope > .prop-sec-body button, :scope > .prop-sec-body textarea, :scope > .prop-sec-body .stk-fav-grid')
           && !s.querySelector(':scope > .prop-sec-head input, :scope > .prop-sec-head select, :scope > .prop-sec-head button'))
         .map((s) => s.dataset.sec);

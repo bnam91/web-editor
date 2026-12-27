@@ -210,6 +210,8 @@
     if (!row) return;
     const n = pinned ? (inf ? inf.hidden : hiddenBlocks(sec).length) : 0;
     row.style.display = n === 0 ? 'none' : '';   // .prop-row 가 display:flex 라 hidden 속성은 안 먹는다
+    const cs = row.closest('.prop-section[data-std-comp-sec]');   /* dstd 덧 머리 절(70·71·74 special:Layout)에 옮겨진 줄 = 절째 숨김/보임 + Component 탭 다시 셈 · 깃발 끔 = 그 절 0 */
+    if (cs) { cs.style.display = n === 0 ? 'none' : ''; window.refreshPanelTabs?.(); }
     const cnt = row.querySelector('.sec-pin-hidden-n');
     if (cnt && cnt.textContent !== String(n)) cnt.textContent = String(n);
     const pk = row.querySelector('#sec-pin-peek-btn');

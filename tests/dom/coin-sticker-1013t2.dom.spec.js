@@ -123,8 +123,9 @@ test('C2-a Position 절 — Coin 절 위 · 텍스트 Position 과 같은 꼴 ·
       posTitle: head(pos)?.className, distinct: head(pos) !== head(coin),
       x: sig(document.getElementById('stk-coin-x')), y: sig(document.getElementById('stk-coin-y')),
       vals: [document.getElementById('stk-coin-x').value, document.getElementById('stk-coin-y').value],
-      h: [...pos.querySelectorAll('.prop-icon-input')].map((e) => Math.round(e.getBoundingClientRect().height)),
-      w: [...pos.querySelectorAll('.prop-icon-input')].map((e) => Math.round(e.getBoundingClientRect().width)) };
+      /* ★기대 바뀜(dstd 표준 절 켬 85aabc7a7): X·Y 칸은 표준 Position 줄 칸으로 옮겨 심김 → 옛 감싸개(pos) 밖 · 두 칸을 id 로 직접 잰다(같은 크기 뜻 그대로) */
+      h: ['stk-coin-x', 'stk-coin-y'].map((i) => Math.round(document.getElementById(i).closest('.prop-icon-input').getBoundingClientRect().height)),
+      w: ['stk-coin-x', 'stk-coin-y'].map((i) => Math.round(document.getElementById(i).closest('.prop-icon-input').getBoundingClientRect().width)) };
   });
   expect([p.before, p.label, p.distinct], 'Position 절이 Coin 절 위에 있다(서로 다른 절)').toEqual([true, 'Position', true]);
   expect(p.posTitle, 'Position 절의 제목이 바로 아래 Coin 절의 제목과 같은 꼴이다').toBe(p.coinTitle);

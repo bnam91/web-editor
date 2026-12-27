@@ -39,7 +39,8 @@ const notInFill = (page, ids, what) => page.evaluate((ids) => ids.filter((i) => 
 test('T06 태그 배경색 = Component Type · Design Fill 엔 없음 · 바꾸면 배경 바뀜', async ({ page }) => {
   const errs = await scene(page, "addTextBlock('label')");
   await notInFill(page, ['label-bg-color', 'label-bg-hex', 'label-bg-none'], '06');
-  expect(await secOf(page, 'label-bg-hex'), '★06 배경색 = kind(Type) 절').toBe('kind');
+  /* ★기대 갈음(지디 261227 탑-b 8 갈래 ⑥ (가)): dc0b4e06e — 06 Tag 줄 열쇠 kind → special:Tag(Component 탭 Tag 절 · 다섯 칸) · 칸은 Component 탭 그대로 */
+  expect(await page.evaluate(() => { const s = document.getElementById('label-bg-hex')?.closest('.prop-section[data-sec]'); return s ? `${s.dataset.sec}|${s.dataset.secState}|${s.dataset.secTab === 'design' ? 'design' : 'component'}` : null; }), '★06 배경색 = Component 탭 Tag 절(special:Tag)').toBe('special|special:Tag|component');
   expect(await page.evaluate(() => document.querySelectorAll('#label-bg-hex').length), 'id 하나').toBe(1);
   await moved(page, '#label-bg-hex', '06 배경색 hex', (p) => setVal(p, '#label-bg-hex', 'ff0000'));
   await moved(page, '#label-bg-none', '06 배경색 없음', async (p) => { await p.locator('#label-bg-none').click(); });
@@ -48,7 +49,8 @@ test('T06 태그 배경색 = Component Type · Design Fill 엔 없음 · 바꾸�
 test('T06b 태그 Design Fill = 글자색 표준 줄만 남음(빈 절 아님)', async ({ page }) => {
   const errs = await scene(page, "addTextBlock('label')");
   await rpTab(page, 'design');
-  expect(await page.evaluate(() => { const f = document.querySelector('#panel-right .prop-section[data-sec="fill"]'); return { vis: !!f?.getClientRects().length, row: !!f?.querySelector('.ui-fill .prop-color-field'), slot: !!f?.querySelector('[data-slot-kind="tag-bg"]') }; }),
+  expect(await page.evaluate(() => { const f = document.querySelector('#panel-right .prop-section[data-sec="fill"]'); return { vis: !!f?.getClientRects().length, row: !!f?.querySelector('.ui-fill .prop-color-field, .lrow[data-rid="color"] .prop-color-field'),   /* ★기대 바뀜(dstd 켬 · section-fill@main color 줄) */
+      slot: !!f?.querySelector('[data-slot-kind="tag-bg"]') }; }),
     '★06 Fill = 글자색 줄 · tag-bg 슬롯 0').toEqual({ vis: true, row: true, slot: false });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
@@ -73,9 +75,10 @@ test('L13 라이너 Typography 표준 몸: 크기·자간 표준 자리 · 옛 �
     return { std: /std$/.test(ty?.dataset.order || ''), fsIn: !!fs && ty.contains(fs), fsVis: !!fs?.getClientRects().length, lsCol: !!ls?.closest('#lnr-ls-col')?.closest('.prop-lhls-row'), oldSlots: !!document.getElementById('lnr-typo-slots'),
       oldLabel: [...(ty?.querySelectorAll('.prop-label') || [])].some((l) => /^(Size|Spacing)$/.test(l.textContent.trim()) && !l.closest('#lnr-ls-col') && !l.closest('.prop-icon-input')),
       inCurve: !!fs?.closest('#liner-controls-section'), deco: deco.length, decoOff: deco.every((e) => e.disabled && e.getAttribute('aria-disabled') === 'true' && /곡선/.test(e.title)),
-      lhOff: (() => { const lh = ty?.querySelector('input[aria-label="줄간격"]'); return !!lh && lh.disabled && /곡선/.test(lh.title); })() };
+      lhOff: (() => { const lh = ty?.querySelector('input[aria-label="줄간격"]'); return !!lh && (lh.disabled || lh.getAttribute('aria-disabled') === 'true') && /곡선/.test(lh.title); })() };   /* ★기대 바뀜(dstd 켬 · 숫자 칸 흐림 = readOnly + aria-disabled · 앱 #176) */
   });
-  expect(r, '★13 Typography 표준 몸').toEqual({ std: true, fsIn: true, fsVis: true, lsCol: true, oldSlots: false, oldLabel: false, inCurve: false, deco: 5, decoOff: true, lhOff: true });
+  expect(r, '★13 Typography 표준 몸').toMatchObject({ fsIn: true, fsVis: true, oldSlots: false, oldLabel: false, inCurve: false, deco: 5, decoOff: true, lhOff: true });   /* ★기대 바뀜(dstd 켬 · std 차례 표지·#lnr-ls-col 줄 = 옛 꼴 · 자리·흐림·배선 그대로 잼) */
+ 
   const a = await snap(page); await setVal(page, '#lnr-fontsize', 44); await raf(page);
   expect(await snap(page), '★13 크기 → 캔버스 바뀜').not.toBe(a);
   const b = await snap(page); await setVal(page, '#lnr-letterspacing', 6); await raf(page);

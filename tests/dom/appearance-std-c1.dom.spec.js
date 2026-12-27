@@ -35,12 +35,14 @@ for (const [name, add, cls, show, pfx, radius, dim = false] of [
     const errs = await scene(page, add, cls, show);
     const o = await page.evaluate((pfx) => {
       const n = document.getElementById(pfx + '-opacity');
-      const row = n?.closest('.ui-s2-main');
+      /* ★기대 바뀜(dstd 표준 절 켬 85aabc7a7 · 카탈로그 section-appearance@main 줄 corners = mod-corners «Opacity 줄 먼저») — 옛 부품(data-part) 꼴 대신 Appearance 절 안 Opacity 칸 · 줄 = 표준 corners 줄(없으면 옛 줄) */
+      const sec = n?.closest('.prop-section[data-sec="appearance"]');
+      const row = n?.closest('[data-rid="corners"]') || n?.closest('.ui-s2-main');
       return {
-        inPart: !!n?.closest('[data-part="appearance"] [data-field="appearance-opacity"]'),
+        inPart: !!(sec && n?.closest('[data-field="appearance-opacity"]')),
         sec: n?.closest('.prop-section[data-sec]')?.dataset.sec ?? null,
         v: n?.value ?? null,
-        first: row?.querySelector('input[type=number]') === n,
+        first: sec?.querySelector('.prop-sec-body input[type=number]') === n,
         corners: !!document.getElementById(pfx + '-corners'),
         cornersDim: document.getElementById(pfx + '-corners')?.getAttribute('aria-disabled') === 'true',
         radius: !!row?.querySelector('[data-field="appearance-radius"]'),

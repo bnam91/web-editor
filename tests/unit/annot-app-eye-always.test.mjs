@@ -12,7 +12,7 @@ const APP = fs.readFileSync(path.join(ROOT, 'js', 'props', '_appearance-section.
 const appSec = ANN.split('\n').find((l) => /sec\('appearance'/.test(l)) || '';
 
 test('AE1 주석 Appearance 머리 눈 = 조건 없이 늘(글 라벨 · 치수선 아님에도)', () => {
-  assert.match(appSec, /\{ headTools: appearanceHeadToolsHTML\(\{ prefix: 'annot' \}\) \}\),\s*$/);
+  assert.match(appSec, /\{ headTools: appearanceHeadToolsHTML\(\{ prefix: 'annot' \}\)(, \.\.\._fd)? \}\),\s*$/);   // _fd = 깃발 켬 fold:'open' · 끔 {} (U403 F7 0f92fc26e · 눈 늘 그대로)
   assert.doesNotMatch(appSec, /\? \{ headTools:/);
 });
 test('AE2 [지킴] 눈 = 부품 보류 표식(aria-disabled · 까닭 툴팁) · 블럭 숨김 키 0', () => {

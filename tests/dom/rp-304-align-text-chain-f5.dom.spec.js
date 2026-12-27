@@ -30,7 +30,8 @@ async function alignRight(page) {
   /* 첫 판: 글 블럭 정렬 줄이 «flow» 가 아니었음 → 사슬 끝슬롯이 붙은 그 줄(어느 data-float-align-row 든)의 오른쪽 단추 */
   const rows = await page.evaluate(() => [...document.querySelectorAll('#panel-right [data-float-align-row]')].map((r) => `${r.dataset.floatAlignRow}:${!!r.querySelector('[data-float-align="r"]')}:${!!r.closest('.prop-row,.prop-section')?.querySelector('[data-align-text-chain]')}`));
   console.log('ALIGN ROWS', JSON.stringify(rows));
-  const b = page.locator('#panel-right [data-float-align-row]:has([data-float-align="r"])').filter({ has: page.locator('[data-float-align="r"]') }).locator('[data-float-align="r"]').first();
+  /* ★기대 바뀜(dstd 표준 절 켬 · 정렬 무리 = section-position@main alignment 줄 칸으로 옮겨 심음 · 옛 감싸개 [data-float-align-row] 밖) — 오른쪽 단추를 표준 alignment 줄에서도 찾음 · 누름·글 정렬 반영 단언 그대로 */
+  const b = page.locator('#panel-right :is([data-float-align-row], .prop-std [data-rid="alignment"]) [data-float-align="r"]').first();
   if (!(await b.count())) return false;
   await b.scrollIntoViewIfNeeded(); await b.click(); await raf(page); return true;
 }

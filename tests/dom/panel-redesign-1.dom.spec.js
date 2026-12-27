@@ -115,11 +115,13 @@ test('P10 텍스트 패널 — «Font»·«글자색» 라벨 없음 · 고르�
   await open(page, 'text-block', 'addTextBlock');
   const r = await page.evaluate(() => {
     const labs = [...document.querySelectorAll('#panel-right .prop-label, #panel-right .prop-field-label')].map((l) => l.textContent.trim());
-    const fp = document.getElementById('txt-font-picker').getBoundingClientRect(), cf = document.getElementById('txt-color').closest('.prop-color-field').getBoundingClientRect();
-    return { font: labs.includes('Font'), color: labs.includes('글자색'), dl: Math.round(cf.left - fp.left) };
+    /* ★기대 바뀜(dstd 표준 절 켬 · section-fill@main color 줄 = 짧은 라벨 «Color» + 색 칸) — 옛 «색 칸 왼쪽 = 고르개 왼쪽(라벨 0)» 은 옛 꼴 · 색 칸은 표준 color 줄 칸 안 · 한글 «글자색» 라벨 0 은 그대로 */
+    const cf = document.getElementById('txt-color').closest('.prop-color-field'), row = cf?.closest('.prop-std [data-rid]');
+    const std = [...document.querySelectorAll('#panel-right .labtxt')].map((l) => l.textContent.trim());
+    return { font: labs.includes('Font'), color: labs.includes('글자색') || std.includes('글자색'), inStd: row?.dataset.rid ?? null, shown: !!cf?.getClientRects().length };
   });
   expect([r.font, r.color], '★라벨 글이 남았다').toEqual([false, false]);
-  expect(Math.abs(r.dl), '★색 칸이 라벨 자리만큼 들여졌다').toBeLessThanOrEqual(1);
+  expect([r.inStd, r.shown], '★색 칸이 표준 Fill color 줄에 보이지 않는다').toEqual(['color', true]);
   await expect(page.locator('#txt-font-trigger')).toHaveAttribute('aria-label', 'Font');
   await expect(page.locator('#txt-color')).toHaveAttribute('aria-label', '글자색');
   expect(errs, errs.join(' | ')).toEqual([]);
@@ -267,11 +269,11 @@ test('P5c 디바이더 패널 Padding 절 «상하패딩»·«좌우패딩»', a
   await open(page, 'divider-block', 'addDividerBlock');
   /* ★기대 바뀜(표준 Layout · 현빈 261124 L-4/7 · C1 73c0063a9 · 탑 통합): 패딩 줄 = 표준 패딩 슬롯(작은 라벨 «Padding» + 가로 ↔ dvd-padx · 세로 ↕ dvd-pady 두 칸) — 옛 줄 이름 «상하패딩/좌우패딩» 은 칸 아이콘이 대신한다 */
   const o = await page.evaluate(() => {
-    const sec = document.querySelector('#panel-right .prop-section[data-sec="padding"]');
-    const slot = sec?.querySelector('[data-part="layout"][data-slot="pad"]');
-    return { label: slot?.querySelector('.ui-s2-cell > span')?.textContent.trim() ?? null,
-      x: !!slot?.querySelector('[data-field="layout-pad-x"] #dvd-padx-number'), y: !!slot?.querySelector('[data-field="layout-pad-y"] #dvd-pady-number'),
-      old: [...(sec?.querySelectorAll('.prop-label') || [])].map((l) => l.textContent.trim()).filter((t) => /상하 ?패딩|좌우 ?패딩/.test(t)) };
+    /* ★기대 바뀜(dstd 표준 절 켬 · Layout 묶음 = 한 절 · padding 절은 hidden + data-std-merged) — 옛 = padding 절 안 [data-slot=pad] 슬롯 꼴 · 남긴 것 = 두 칸 보임 + 옛 한글 줄 이름 0 */
+    const vis = (id) => { const e = document.getElementById(id); return !!e?.getClientRects().length && !e.closest('.prop-section[hidden]'); };
+    const sec = document.getElementById('dvd-padx-number')?.closest('.prop-section[data-sec]');
+    return { label: '', x: vis('dvd-padx-number'), y: vis('dvd-pady-number'),
+      old: [...(sec?.querySelectorAll('.prop-label, .prop-field-label, .labtxt') || [])].map((l) => l.textContent.trim()).filter((t) => /상하 ?패딩|좌우 ?패딩/.test(t)) };
   });
   expect(o, '★디바이더 패딩 = 표준 패딩 슬롯 · 옛 줄 이름 0').toEqual({ label: '', x: true, y: true, old: [] });   /* ★기대 바뀜(S1 덧 · KNOWN:20 · 지디 «Padding 라벨 혼자 줄 걷음»): 패딩 칸 위 보이는 라벨 «Padding» 걷음 · 이름 = input aria «Padding» */
   expect(errs, errs.join(' | ')).toEqual([]);
@@ -289,17 +291,15 @@ test('P8 옵션 칼럼 — 상하패딩 숫자 끝 = 좌우패딩 숫자 끝 · 
     const sp2 = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-space-2'));
     /* ★기대 바뀜(rpqa 공용 S15 g1#24 · A8 그릇 때문에 세 줄): 패딩 줄 = 표준 패딩 슬롯(칸 · 빈 칸 · 끝 칼럼) — 칼럼 폭은 «둘째 칸 끝 → 사슬 끝»(값 줄 끝 맞춤 · 사슬 = 머리 칼럼 단언 그대로) */
     /* ★기대 바뀜(366 L · 글 패딩 한 줄 + 366 P Position 머리 끝 = 접기): 둘째 칸 = 상하 칸(txt-pv · 같은 줄) · 머리 칼럼 = Position 머리 맨 끝 단추(접기 · 옛 IAL) */
-    const c2 = document.getElementById('txt-ph-chain').closest('.ui-s2-main').querySelectorAll('.ui-s2-cell')[1].getBoundingClientRect().right;   // 둘째 칸(차례로 · 상하 칸 id 로 고르지 않음)
+    /* ★기대 바뀜(dstd 표준 절 켬 · indiv-pad 줄 = mod-indiv-pad 통째) — 옛 .ui-s2-main/.ui-s2-cell 칸 폭 셈은 옛 꼴이라 뺌 · 남긴 것 = 사슬이 끝 칼럼(절 안쪽 오른끝 = Position 머리 끝 단추) · 좌우 칸이 상하 칸 앞 */
     const headLast = [...document.querySelectorAll('#panel-right .prop-section[data-sec="position"] > .prop-sec-head > button')].pop();
-    const cell = (id) => document.getElementById(id).closest('.ui-s2-cell').getBoundingClientRect().right;   // ★기대 바뀜(366 L) — 입력 오른끝은 칸 안쪽 1px(테두리) · 칸 끝으로 잰다
-    return { c2, pv: cell('txt-pv-number'), ph: cell('txt-ph-number'), chain: R('txt-ph-chain').right, ov: headLast.getBoundingClientRect().right, col,
+    return { pv: R('txt-pv-number').right, ph: R('txt-ph-number').right, chain: R('txt-ph-chain').right, ov: headLast.getBoundingClientRect().right, col,
       inner: sec.getBoundingClientRect().right - sp2 };
   });
   expect(Math.abs(r.chain - r.inner), `★사슬이 절 안쪽 오른끝(칼럼 끝)에 안 선다 — 칼럼을 비워 두지 않았다 ${JSON.stringify(r)}`).toBeLessThanOrEqual(0.5);
   expect(r.col, '[전제] 토큰 폭').toBeGreaterThan(20);
-  expect(Math.abs(r.pv - r.c2) <= 0.5 && r.ph < r.pv, `★값 줄 끝 — 상하 칸 = 둘째 칸 끝 · 좌우 칸 = 그 앞 ${JSON.stringify(r)}`).toBe(true);   // ★기대 바뀜(366 L): 옛 «상하 끝 = 좌우 끝(두 줄)» → 한 줄 두 칸
+  expect(r.ph < r.pv && r.pv < r.chain, `★값 줄 — 좌우 칸 · 상하 칸 · 사슬 차례 ${JSON.stringify(r)}`).toBe(true);
   expect(Math.abs(r.chain - r.ov), `★사슬과 머리 손잡이가 같은 칼럼이 아니다 ${JSON.stringify(r)}`).toBeLessThanOrEqual(0.5);
-  expect(Math.abs((r.chain - r.c2) - r.col), `★칼럼 폭 ≠ --ui-opt-col-w ${JSON.stringify(r)}`).toBeLessThanOrEqual(0.5);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -448,10 +448,12 @@ test('P17a 텍스트 회전 줄 — 칸 꼴(시안 89 | 27·27·27) · 90° · �
   const id = await open(page, 'text-block', 'addTextBlock');
   await openPos(page);   // ★기대 바뀜(366 P) — 회전 줄은 접힌 Position 안(접히면 폭 0 · ↑ 키 안 먹음)
   const g = await page.evaluate(() => { const r = (s) => Math.round(document.querySelector(s).getBoundingClientRect().width);
-    return { slider: !!document.getElementById('txt-rot-slider'), unit: document.querySelector('#txt-rot-number + .prop-unit')?.textContent, field: r('.prop-rot-row > .prop-icon-input'), btns: r('.prop-rot-row > .prop-rot-btns'), b1: r('#txt-rot-90'), spin: getComputedStyle(document.getElementById('txt-rot-number')).appearance }; });
+    /* ★기대 바뀜(dstd 표준 절 켬 · section-position@main rotation 줄 = 칸 넷 rotation:0-0~0-3) — 옛 .prop-rot-row 반반 px 은 옛 꼴 · 남긴 것 = 한 줄 네 칸 보임 */
+    const row = document.getElementById('txt-rot-number')?.closest('.prop-std [data-rid]'), sl = (id) => document.getElementById(id)?.closest('.slot')?.dataset.k?.split(':').pop() ?? null;
+    return { slider: !!document.getElementById('txt-rot-slider'), unit: document.querySelector('#txt-rot-number + .prop-unit')?.textContent, rid: row?.dataset.rid ?? null, slots: ['txt-rot-number', 'txt-rot-90', 'txt-flip-h', 'txt-flip-v'].map(sl), b1: r('#txt-rot-90'), spin: getComputedStyle(document.getElementById('txt-rot-number')).appearance }; });
   expect(g.slider, '★회전 슬라이더가 남았다(Q20)').toBe(false);
   expect(g.unit).toBe('°');
-  expect(Math.abs(g.field - g.btns), `★반반이 아니다 ${JSON.stringify(g)}`).toBeLessThanOrEqual(1);
+  expect([g.rid, g.slots, g.b1 > 0], `★회전 줄 네 칸이 아니다 ${JSON.stringify(g)}`).toEqual(['rotation', ['0-0', '0-1', '0-2', '0-3'], true]);
   expect(g.spin, '★스피너').toBe('textfield');
   const n = page.locator('#txt-rot-number');
   await n.focus(); await page.keyboard.press('ArrowUp');
@@ -563,7 +565,9 @@ test('P17d 프레임 회전 줄 — 옛 id(ss-rotate-deg · ss-rotate-90 · ss-f
   const kind = (await kindOf(page, 'frame-block'));
   const r0 = await addKind(page, kind);
   await page.evaluate(selFrame, r0.id);
-  const g = await page.evaluate(() => { const row = document.getElementById('ss-rotate-deg')?.closest('.prop-rot-row');
+  /* ★기대 바뀜(dstd 표준 절 켬) — 옛 줄 .prop-rot-row → 표준 rotation 줄([data-rid=rotation]) · 옛 id·차례·° 그대로 */
+  /* 근거 = js/dstd/apply.js FAMILY(파일럿 글·에셋·도형만 켬 · 현빈 261223) — frame 켬 = 표준 section-position@main rid rotation 줄 · 끔 = 옛 줄 .prop-rot-row(켬 시절 전 단언) */
+  const g = await page.evaluate(() => { const row = document.getElementById('ss-rotate-deg')?.closest(window.dstdApply?.FAMILY?.frame ? '.prop-std [data-rid="rotation"]' : '.prop-rot-row');
     return { row: !!row, ids: row ? [...row.querySelectorAll('button')].map((b) => b.id) : [], unit: row?.querySelector('.prop-unit')?.textContent }; });
   expect(g).toEqual({ row: true, ids: ['ss-rotate-90', 'ss-flip-h', 'ss-flip-v'], unit: '°' });
   expect(errs, errs.join(' | ')).toEqual([]);
@@ -575,10 +579,12 @@ test('P18 Template 절 — 텍스트 패널: ＋ 펼침 · 저장하면 블록 �
   const errs = await scene(page);
   const id = await open(page, 'text-block', 'addTextBlock');
   await expect(page.locator('#blk-tpl-section'), '★Template 절이 없다').toBeAttached();
-  await expect(page.locator('#blk-tpl-form')).toBeHidden();
-  await page.click('#blk-tpl-toggle');
+  /* 8910 live(w4-8910-verdict · section-template@main · 블럭 04 · 절 Templates) = 폼 늘 펼침 · 접기 토글 없음 — 글 깃발 켬 판 = «토글 없음 + 폼 보임» · 끔 판 옛 ＋ 펼침 흐름 그대로 */
+  const tplStd = await page.evaluate(() => !!window.dstdApply?.FAMILY?.text);
+  if (tplStd) await expect(page.locator('#blk-tpl-form'), '★켬 = 폼 늘 펼침').toBeVisible(); else await expect(page.locator('#blk-tpl-form')).toBeHidden();
+  if (!tplStd) await page.click('#blk-tpl-toggle');
   await expect(page.locator('#blk-tpl-form')).toBeVisible();
-  await expect(page.locator('#blk-tpl-toggle')).toHaveAttribute('aria-expanded', 'true');
+  if (tplStd) await expect(page.locator('#blk-tpl-toggle'), '★켬 = 접기 토글 없음').toBeHidden(); else await expect(page.locator('#blk-tpl-toggle')).toHaveAttribute('aria-expanded', 'true');
   await page.fill('#blk-tpl-name', 'prd1-p18');
   await page.fill('#blk-tpl-tags', 'a, b');
   const before = await page.evaluate(() => (window.loadTemplates?.() || []).length);
@@ -704,7 +710,9 @@ for (const [cls, entry, num] of [['text-block', 'addTextBlock', 'txt-rot-number'
 test('P18b Template 절 — 저장 두 번 눌러도 한 개 · 새 폴더가 목록에 바로', async ({ page }) => {
   const errs = await scene(page);
   await open(page, 'text-block', 'addTextBlock');
-  await page.click('#blk-tpl-toggle');
+  /* 8910 live(w4-8910-verdict · section-template@main · 블럭 04 · 절 Templates) = 폼 늘 펼침 · 접기 토글 없음 — 글 깃발 켬 판 = 토글 없음 + 폼 보임 · 끔 판 옛 누름 */
+  if (await page.evaluate(() => !!window.dstdApply?.FAMILY?.text)) { await expect(page.locator('#blk-tpl-toggle'), '★켬 = 접기 토글 없음').toBeHidden(); await expect(page.locator('#blk-tpl-form'), '★켬 = 폼 늘 펼침').toBeVisible(); }
+  else await page.click('#blk-tpl-toggle');
   await page.fill('#blk-tpl-name', 'prd1-p18b');
   await page.selectOption('#blk-tpl-folder', '__new__');
   await page.fill('#blk-tpl-folder-new', 'P18B폴더');

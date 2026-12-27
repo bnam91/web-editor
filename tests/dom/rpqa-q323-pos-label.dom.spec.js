@@ -16,11 +16,13 @@ async function scene(page) {
   });
   return errs;
 }
-const xy = (page) => page.evaluate(() => {
+/* ★기대 바뀜(dstd 표준 절 켬 85aabc7a7): X/Y 줄 = 표준 Position 줄(rid position · label top @lbl-position · section-position@main) · 윗라벨 = 그 줄 .toplab · «X / Y» 0 그대로 */
+const xy = (page, id) => page.evaluate((id) => {
   const sec = document.querySelector('#panel-right .prop-section[data-sec="position"]');
-  const ls = [...(sec?.querySelectorAll('.prop-field-label') || [])];
-  return { pos: ls.filter((l) => l.hasAttribute('data-pos-xy')).map((l) => l.textContent.trim()), old: ls.some((l) => l.textContent.trim() === 'X / Y') };
-});
+  const ls = [...(sec?.querySelectorAll('.prop-field-label, .toplab') || [])];
+  const row = document.getElementById(id)?.closest('.lrow[data-rid="position"]');
+  return { pos: row ? [...row.querySelectorAll(':scope > .look > .toplab')].map((l) => l.textContent.trim()) : [], old: ls.some((l) => l.textContent.trim() === 'X / Y') };
+}, id);
 
 test('P1 흐름 텍스트 — X/Y 줄 윗라벨 = «Position»(표식) · «X / Y» 0', async ({ page }) => {
   const errs = await scene(page);
@@ -31,7 +33,7 @@ test('P1 흐름 텍스트 — X/Y 줄 윗라벨 = «Position»(표식) · «X / 
   });
   await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   await page.waitForSelector('#txt-x-number');
-  expect(await xy(page)).toEqual({ pos: ['Position'], old: false });
+  expect(await xy(page, 'txt-x-number')).toEqual({ pos: ['Position'], old: false });
   expect(errs).toEqual([]);
 });
 
@@ -45,6 +47,6 @@ test('P2 떠 있는 에셋 — X/Y 줄 윗라벨 = «Position»(표식) · «X /
   await page.locator('#asset-float-toggle').click();
   await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   await page.waitForSelector('#asset-x-number:not([disabled])');
-  expect(await xy(page)).toEqual({ pos: ['Position'], old: false });
+  expect(await xy(page, 'asset-x-number')).toEqual({ pos: ['Position'], old: false });
   expect(errs).toEqual([]);
 });

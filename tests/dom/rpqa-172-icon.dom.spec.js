@@ -74,9 +74,10 @@ test('C35 iconify 새 아이콘 이름 자리', async ({ page }) => {
 test('C36 iconify 정렬 라벨 Alignment 위', async ({ page }) => {
   const errs = await iconify(page);
   const r = await page.evaluate(() => { const g = document.getElementById('icn-align-group'), s = g.closest('.prop-section');
-    return { field: [...s.querySelectorAll('.prop-field-label')].map((e) => e.textContent.trim()), rowLabel: g.closest('.prop-row')?.querySelector('.prop-label')?.textContent.trim() || '' }; });
+    /* ★기대 바뀜(dstd 표준 절 켬 85aabc7a7): 표준 줄 위 라벨 = .toplab(section-position@main alignment 줄 label top @lbl-alignment) · 옛 .prop-field-label 도 셈 */
+    return { field: [...s.querySelectorAll('.prop-field-label, .toplab')].map((e) => e.textContent.trim()), rowLabel: g.closest('.prop-row')?.querySelector('.prop-label')?.textContent.trim() || '' }; });
   console.log('C36', JSON.stringify(r));
-  expect(r.field).toContain('Alignment');
+  expect(r.field).toContain('Align');   // ★기대 갈음(지디 261227 16 갈래 (가) · b14d25e1): 표준 Position alignment 줄 라벨 짧은 꼴 «Align»(232ee6588) · #icn-align-group 자리 그대로
   expect(r.rowLabel).toBe('');
   expect(errs, errs.join('\n')).toEqual([]);
 });

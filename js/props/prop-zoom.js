@@ -180,15 +180,15 @@ export function showZoomProperties(block) {
           showLetterSpacing: false, showLineHeight: false, showHighlight: false,
           omitHidden: true,   // 크기칸 #zm-typo-size-number(옛 zm-txs 쌍 · 부품 계약) · 저장 키 txs 그대로
         })}
-      </div>${offClose(txOn)}`),
+      </div>${offClose(txOn)}`, window.dstdApply?.FAMILY?.frame ? { fold: 'open' } : {}),   // U403 F5 — Typography 머리 끝 접기(section-typography@main#head · lorem·style-code 끝은 판정 대기)
       sec('fill', `
-      ${fillSectionHTML({ prefix: 'zm-fillstd', hiddenWhy: '', hidden: fillHiddenOf(block), on: !isChecker, colorHtml: colorFieldHTML({ idPrefix: 'zm-fill', hex: fillHex, alpha: fillAlpha }) })}
+      ${fillSectionHTML({ prefix: 'zm-fillstd', hiddenWhy: '', hidden: fillHiddenOf(block), on: !isChecker, dstd: !!window.dstdApply?.FAMILY?.frame, colorHtml: colorFieldHTML({ idPrefix: 'zm-fill', hex: fillHex, alpha: fillAlpha }) })}
       ${offOpen(txOn, '글자 꺼짐 — Typography 절 «글자»를 켜면 고칠 수 있다')}<div style="${dim(txOn)}">
         <div class="prop-color-row">
           <span class="prop-label">글자 색</span>
           ${colorFieldHTML({ idPrefix: 'zm-txc', hex: st.txc, alpha: txcAlpha })}
         </div>
-      </div>${offClose(txOn)}`, { headTools: fillHeadToolsHTML({ prefix: 'zm-fillstd', on: !isChecker }) }),   // 표준 Fill F2-3 — 옛 «배경» 체크패턴/색 라디오 → 표준 줄(없음 = fill 'checker' = 옛 기본 · 캔버스 무늬) · 글자 색 = 부위 색 그대로
+      </div>${offClose(txOn)}`, { headTools: fillHeadToolsHTML({ prefix: 'zm-fillstd', on: !isChecker, dstd: !!window.dstdApply?.FAMILY?.frame }) }),   /* U403 blk(지디 owner 예외 261227) — 깃발 frame 켬 = 머리 [접기](A4 · 줌 체커 켬끔 칸 없음 = 체커 끝 안 줌) · ＋(zm-fillstd-add · id·배선 그대로) = 몸 빈 줄 */   // 표준 Fill F2-3 — 옛 «배경» 체크패턴/색 라디오 → 표준 줄(없음 = fill 'checker' = 옛 기본 · 캔버스 무늬) · 글자 색 = 부위 색 그대로
       // 옛 「Border」 절. 테두리 색(zm-bdc)은 Stroke — 소유 별칭 bdc→stroke(U0c)
       /* ★표준 Stroke 부품(현빈 261123 · 8910 strokestd2 18) — ★켬/끔 정본 = 옛 «테두리» 라디오(dataset.bd · 현빈 261123 ⓐ «일단 그대로» · 지디: 머리 ＋/− 안 그림 = 두 손잡이 금지)
          없음 = bd off(두께 값 보존) · 꺼지면 표준 몸 흐림(옛 dim 그대로) · 위치 = 바깥 막힘(zoom-geometry.js:598 «한 겹 큰 판»을 도형 뒤에 깖 = 바깥 · 실측) · 옛 id(zm-bdw-num · zm-bdc) 지킴 */
@@ -242,7 +242,7 @@ ${narrowRow}
           <button class="prop-align-btn${st.dropShadow === 'soft'   ? ' active' : ''}" data-val="soft">부드럽게</button>
           <button class="prop-align-btn${st.dropShadow === 'strong' ? ' active' : ''}" data-val="strong">강하게</button>
         </div>
-      </div>` })}`, { headTools: fxAddOffHTML('zm', '효과(줌 이펙트 · 도형 그림자)는 늘 다 있다 — 켜고 끄기는 각 줄에서') }),
+      </div>` })}`, { headTools: fxAddOffHTML('zm', '효과(줌 이펙트 · 도형 그림자)는 늘 다 있다 — 켜고 끄기는 각 줄에서'), ...(window.dstdApply?.FAMILY?.frame ? { fold: 'open' } : {}) }),
       // 옛 「손잡이 (빛 · a · b)」 → 블록 고유 절 «Handles»(괄호 금지 규칙). 빛·a·b 설명은 절 안 안내문이 진다
       sec('special', `
       <!-- ★손잡이 셋 — 현빈 승인 2026-09-09. 색은 css/editor-blocks.css 가 칠한다(빨강 L · 보라 a·b).
