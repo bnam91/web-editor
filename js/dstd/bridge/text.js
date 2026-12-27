@@ -93,7 +93,7 @@ export default {
         fill: { skip: ['color-text', 'color'], drop: ['lg-fill-remove', 'lg-item-fill-remove'] },
         selection: { skip: ['*'] },
         effects: { skip: ['*'] },
-        gif: { skip: ['create-gif'], drop: [REST_TOP('#open-anim-btn')] },
+        /* gif = 기본 다리(create-gif:0-0 → open-anim-btn) · 막힌 GIF 단추 + 까닭 title 보임(판정 10 «숨기지 말고 흐림» · 지디 t3604 ⓒ 39 GIF 꺼진 단추 되돌림 같은 꼴 · L2c 끔→켬 잃음 09 · 지디 261228) — 옛 skip·drop(d18345cb6 꺼진 칸 0) 걷음 */
         kind: { skip: ['lg-kind-group'], drop: ['.prop-section[data-sec="selection"]:not(:has(input, select, button))', '.prop-section[data-sec="effects"]:not(:has(input, select))', REST_TOP('#lg-kind-group')] },
       },
       /* Component Type = 문서 줄(노드째) · 문서 «Tag Group» 머리 = 앱 kind 절(지디 판 261225 · state 만 맞춤) — 카탈로그 state 고친 뒤 탐 · 탕후루 줄(8910 표에 없음)은 프리셋 줄에 같이 */
