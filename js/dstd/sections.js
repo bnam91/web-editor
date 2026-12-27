@@ -2269,7 +2269,7 @@ export default {
  },
  "section-component-30@main": {
   "id": "section-component-30@main",
-  "saved": "2026-12-26T23:36:49.838Z",
+  "saved": "2026-12-27T00:07:26.550Z",
   "rows": [
    {
     "kind": "sec",
@@ -2282,7 +2282,8 @@ export default {
     "fill": {},
     "state": "kind",
     "rid": "sec-type",
-    "note": "8910 CTGTB4 sec «kind» · 블럭 30 · js/props/prop-table.js"
+    "note": "8910 CTGTB4 sec «kind» · 블럭 30 · js/props/prop-table.js · cond(지디 Q1): 표 칸 고르면 칸 절만(prop-table.js:322-324 · prop-table-cell.js:79-83)",
+    "cond": "표 칸 고르면 칸 절만(prop-table.js:322-324 · prop-table-cell.js:79-83)"
    },
    {
     "mol": "mol-select",
@@ -2302,7 +2303,8 @@ export default {
     "fill": {},
     "state": "special:Header",
     "rid": "sec-header",
-    "note": "8910 CTGTB4 sec «special:Header» · 블럭 30 · js/props/prop-table.js"
+    "note": "8910 CTGTB4 sec «special:Header» · 블럭 30 · js/props/prop-table.js · cond(지디 Q1): 표 칸 고르면 칸 절만(prop-table.js:322-324 · prop-table-cell.js:79-83)",
+    "cond": "표 칸 고르면 칸 절만(prop-table.js:322-324 · prop-table-cell.js:79-83)"
    },
    {
     "mol": "mol-num",
@@ -2352,7 +2354,8 @@ export default {
     "fill": {},
     "state": "content",
     "rid": "sec-content",
-    "note": "8910 CTGTB4 sec «content» · 블럭 30 · js/props/prop-table.js"
+    "note": "8910 CTGTB4 sec «content» · 블럭 30 · js/props/prop-table.js · cond(지디 Q1): 표 칸 고르면 칸 절만(prop-table.js:322-324 · prop-table-cell.js:79-83)",
+    "cond": "표 칸 고르면 칸 절만(prop-table.js:322-324 · prop-table-cell.js:79-83)"
    },
    {
     "mol": "mol-gpick",
@@ -2430,7 +2433,8 @@ export default {
     "fill": {},
     "state": "special:Rows",
     "rid": "sec-rows",
-    "note": "8910 CTGTB4 sec «special:Rows» · 블럭 30 · js/props/prop-table.js"
+    "note": "8910 CTGTB4 sec «special:Rows» · 블럭 30 · js/props/prop-table.js · cond(지디 Q1): 표 칸 고르면 칸 절만(prop-table.js:322-324 · prop-table-cell.js:79-83)",
+    "cond": "표 칸 고르면 칸 절만(prop-table.js:322-324 · prop-table-cell.js:79-83)"
    },
    {
     "mol": "mol-num",
