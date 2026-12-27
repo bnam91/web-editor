@@ -45,7 +45,7 @@ const ASSET_SEC = {
     /* G1 음성 가름 ⑤ — 문서 [0-0,end] ↔ 앱 [0-0] · 눈 = 채움 숨김 켬/끔(CTGTB4 14~19 asset-fill-eye · _fill-section.js:72) · 글 묶음 {p}-fill-eye 와 같은 꼴 */
   stroke: { 'stroke-sides': 'asset-stroke-controls' },
   appearance: { corners: '.ui-appearance' },
-  effects: { effects: 'asset-fx-add' },
+  effects: { effects: ['asset-fx-add', 'asset-fx-list'] },   /* 효과 줄 = 모듈 첫 줄(고르개) + 카드 목록(effects-registry.js:97·100 · shape.js:31 꼴 · 지디 261227 음성 = 목록 rest) */
   gif: { 'create-gif:0-0': 'open-anim-btn' },
   template: TPL,
 };
@@ -84,7 +84,7 @@ const VB69 = {
     size: { 'dimensions:0-0': 'vb-w', 'dimensions:0-1': 'vb-h' },
     appearance: APPEAR,
     stroke: { 'stroke-sides': '.ui-stroke' },
-    effects: { effects: 'vb-fx-add' },
+    effects: { effects: ['vb-fx-add', 'vb-fx-list'] },   /* 위 에셋과 같은 꼴 */
     template: TPL,
   },
   exc: {
