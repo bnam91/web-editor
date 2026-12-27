@@ -1,0 +1,33 @@
+/* U403 75 Layout Guide 칼럼·거터 받는 자(지디 261227 (가) · 대성 다리 · 탑 · 안 돎)
+ *   깃발 켬 · 75 Design: L1 Layout Guide 절 보임(제목) · 칼럼·거터·프리셋(page-grid-cols·gut·col-presets)이 그 절 문서 줄(rid) 안 · rest 밖
+ *   L2 끝 칸 여닫음(page-grid-opts-btn) = 닫힘↔열림 이 칸 셋 보임을 바꿈 · L3 칼럼 5 확정 → 다시 그린 뒤도 5(값 감)
+ *   ★음성 = blk55(2f9a83fd9 · Layout Guide 절 없음 · 줄 rest) — L1 빨이어야 · 다른 블럭 무변 = e5 덤프 diff(drift.py) */
+const { test, expect } = require('@playwright/test');
+const { boot, openBlock } = require('./_u403-S3.js');
+const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 150)))));
+const IDS = ['page-grid-cols', 'page-grid-gut', 'page-grid-col-presets'];
+const look = (page) => page.evaluate((ids) => { const vis = (e) => { const b = e?.getBoundingClientRect(); return !!b && b.width > 0 && b.height > 0; };
+  const secs = [...document.querySelectorAll('#panel-right .prop-section')].filter(vis).map((s) => (s.querySelector('.prop-sec-title, .prop-section-title, summary, h4')?.textContent || '').trim().slice(0, 30));
+  return { secs, open: document.getElementById('page-grid-opts-btn')?.getAttribute('aria-pressed') ?? null, btnVis: vis(document.getElementById('page-grid-opts-btn')),
+    f: ids.map((id) => { const e = document.getElementById(id); const s = e?.closest('.prop-section');
+      return { id, found: !!e, vis: vis(e), rid: e?.closest('[data-rid]')?.dataset.rid || '', rest: !!e?.closest('.prop-std-rest'), sec: (s?.querySelector('.prop-sec-title, .prop-section-title, summary, h4')?.textContent || '').trim().slice(0, 30) }; }) }; }, IDS);
+test('L 켬 75 Layout Guide', async ({ page }) => {
+  test.setTimeout(90000); const errs = await boot(page); await openBlock(page, '75');
+  await page.evaluate(() => document.querySelector('#panel-right [data-rp-tab="design"]')?.click()); await settle(page);
+  const a = await look(page); console.log(`[lg 처음] ${JSON.stringify(a)}`);
+  expect.soft(a.secs.some((t) => /^Layout Guide/.test(t)), `★L1 Layout Guide 절 보임 ${JSON.stringify(a.secs)}`).toBe(true);
+  expect.soft(a.f.every((x) => x.found && x.rid && !x.rest && /^Layout Guide/.test(x.sec)), `★L1 칼럼·거터·프리셋 = Layout Guide 절 문서 줄 안·rest 밖 ${JSON.stringify(a.f)}`).toBe(true);
+  expect.soft(a.btnVis, '★L2 끝 칸(여닫음) 보임').toBe(true);
+  if (a.btnVis) { await page.locator('#page-grid-opts-btn').click(); await settle(page); }
+  const b = await look(page); console.log(`[lg 여닫은 뒤] ${JSON.stringify(b)}`);
+  expect.soft(a.open !== b.open && a.f.map((x) => x.vis).join() !== b.f.map((x) => x.vis).join(), `★L2 여닫음 → aria-pressed·칸 보임 바뀜 ${JSON.stringify([a.open, b.open])}`).toBe(true);
+  const c = b.f.find((x) => x.id === 'page-grid-cols')?.vis ? b : a;
+  if (c === a && a.btnVis) { await page.locator('#page-grid-opts-btn').click(); await settle(page); }
+  const cols = page.locator('#page-grid-cols'); const can = await cols.isVisible().catch(() => false);
+  if (can) { await cols.fill('5'); await cols.press('Enter'); await settle(page);
+    await page.evaluate(() => { window.deselectAll?.(); window.showPageProperties?.(); }); await settle(page);
+    await page.evaluate(() => document.querySelector('#panel-right [data-rp-tab="design"]')?.click()); await settle(page); }
+  const v = await page.evaluate(() => document.getElementById('page-grid-cols')?.value ?? null); console.log(`[lg 칼럼 5 뒤 다시 그림] ${v}`);
+  expect.soft(can && v === '5', `★L3 칼럼 5 → 다시 그린 뒤 5 (보임 ${can} · 값 ${v})`).toBe(true);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
