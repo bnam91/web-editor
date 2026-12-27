@@ -25,6 +25,8 @@ const LAY_SKIP = ['dimensions:end', 'gap'];
 const PAD_NA = '.ui-lay-slot[data-slot="pad"]';   /* 에셋·Iconify = 앱이 늘 막아 그리는 Padding 덩이(na) */
 /* 20·57·69 정렬 6 = 산 단추(흐름 안 부모 기준) · id 없음 → 줄째 선택자 · 글 정렬 사슬은 글 없는 블럭에서 늘 막힘 → 안 그림 */
 const ALIGN6 = { 'alignment:0-0': '[data-float-align-row]' };
+/* 흐름 안 정렬 6 = 부모 축이 정함(_helpers.js:489-493 flowCrossAxis · 섹션·세로 쌓기 = 가로 셋 산·세로 셋 막힘 / 가로 줄 flex row = 거꾸로) · 현빈 261124 «흐름 안 = 6칸 disabled+툴팁» · 지디 261227 상태 OK */
+const ALIGN6_WHY = { stateWhy: { 'alignment:0-0': '막힌 셋은 부모 흐름 축이 정해요 — 섹션·세로 쌓기 = 세로 셋 막힘 · 가로 줄(flex row) 안 = 가로 셋 막힘(_helpers.js:489-493 flowCrossAxis · 현빈 261124)' } };
 const ALIGN_CHAIN_NA = '[data-float-align-row] [data-align-text-chain]';
 /* 판정 5 (가) 반영 중 · 시험 전 — Templates 표준 틀(바탕 05fb17bbb · byBlock sec.template 있을 때만) */
 const TPL = {
@@ -86,7 +88,7 @@ const VB69 = {
     template: TPL,
   },
   exc: {
-    position: { ...POS_SKIP, drop: [ALIGN_CHAIN_NA] },
+    position: { ...POS_SKIP, ...ALIGN6_WHY, drop: [ALIGN_CHAIN_NA] },
     fill: { skip: ['cvar'], drop: ['{p}-fill-eye', '{p}-fill-remove'] },   /* 눈·− = 앱이 늘 막아 그림(prop-vector.js _VB_RM_WHY · 숨기기 곧 지원) */   /* 69·69m 색 무리별 줄(vb-gK-*) = Design Fill(8910 CTGTB4 69 #5 · Component 칸 없음) — comp 걷음 */
     layout: { skip: ['indiv-pad', 'exclude-padding', 'clip-content', ...LAY_SKIP] },
   },
@@ -121,7 +123,7 @@ export default {
         template: TPL,
       },
       exc: {
-        position: { ...POS_SKIP, drop: [ALIGN_CHAIN_NA] },
+        position: { ...POS_SKIP, ...ALIGN6_WHY, drop: [ALIGN_CHAIN_NA] },
         layout: { skip: ['indiv-pad', 'exclude-padding', 'clip-content', 'dimensions:0-1', ...LAY_SKIP] },
         content: { stateWhy: { 'mkp-toggle-sec-btn:0-0': '섹션을 이을 때만 숨기기/보이기 단추(prop-mockup.js:56-61 sourceSec · 탑 양성 · 지디 261227 ②)' } },
         effects: { drop: ['{p}-fx-add-btn', '{p}-fx-shadow'] },   /* mkp-fx-shadow = 단추 묶음 옮긴 뒤 남는 효과 줄 껍데기(prop-mockup.js:66 · 50 꼴) */
@@ -158,7 +160,7 @@ export default {
         appearance: APPEAR,
       },
       exc: {
-        position: { ...POS_SKIP, drop: [ALIGN_CHAIN_NA] },
+        position: { ...POS_SKIP, ...ALIGN6_WHY, drop: [ALIGN_CHAIN_NA] },
         content: { drop: ['icb-kids-section'] },
         fill: { stateWhy: { 'color:end': '채움이 있을 때만 눈이 있어요 — 채움 없음 = 몸 ＋(prop-icon-circle.js:89 on: _fillOn · _fill-section.js:75 · 지디 261227 ⓔ2)' }, skip: ['cvar'] },   /* 빈 원(채움 끔 = icb-bg-hex 없음) = 색 줄 빈 칸 + 머리 ＋ 길 그대로(8910 blk 20 · W4 K11) */
         layout: { skip: ['dimensions:0-1', 'exclude-padding', 'clip-content', ...LAY_SKIP], drop: [PAD_NA + ':has([disabled], [aria-disabled="true"])'] },
