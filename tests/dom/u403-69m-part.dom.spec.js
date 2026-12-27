@@ -19,16 +19,17 @@ test('M 69m 다색 part-color 산 · 저장 안 실림', async ({ page }) => {
   console.log(`[m69 켬] 색 무리 ${groups} · ${JSON.stringify(row)}`);
   expect(groups, '다색 장면(색 무리 ≥2)이어야 시험 뜻 있음').toBeGreaterThanOrEqual(2);
   expect.soft(row.ridVis && !row.allEmpty && row.g1Vis && row.g1InRow, `★M1 part-color 줄 보임·산·vb-g1 그 줄 안 ${JSON.stringify(row)}`).toBe(true);
-  const on = await snap(page);
-  if (row.g1Vis) { const l = page.locator('#vb-g1-hex'); await l.fill('12AB34'); await l.press('Enter'); await settle(page);
-    const hit = await page.evaluate(() => { const v = document.querySelector('#canvas .vector-block.selected'); return /12ab34|rgb\(18, 171, 52\)/i.test(v?.innerHTML || ''); });
-    console.log(`[m69 색 2 뒤] SVG 에 12ab34 = ${hit}`); expect.soft(hit, '★M1 색 2 → SVG 칠').toBe(true);
-    await page.keyboard.press(process.platform === 'darwin' ? 'Meta+z' : 'Control+z'); await settle(page); }
+  const on = await snap(page);   /* M2 먼저(편집·되돌림 전) — ⌘Z 덜 됨이 M2 를 거짓 빨로 만들지 않게 */
   const id = await page.evaluate(() => document.querySelector('#canvas .vector-block.selected')?.id || '');
   await page.evaluate((id) => { Object.keys(window.dstdApply.FAMILY).forEach((k) => { window.dstdApply.FAMILY[k] = false; }); window.selectBlock(id); }, id); await settle(page);
   const off = await snap(page);
   console.log(`[m69 저장] outerHTML 같음 ${on.html === off.html} (${on.html.length}/${off.html.length}) · serialize 같음 ${on.ser === off.ser} (${on.ser.length}/${off.ser.length})`);
   expect.soft(on.html, '★M2 블럭 outerHTML 켬 = 끔(표 안 실림)').toBe(off.html);
   expect.soft(on.ser === off.ser, `★M2 serializeProject 켬 = 끔 (${on.ser.length}/${off.ser.length})`).toBe(true);
+  await page.evaluate((id) => { Object.keys(window.dstdApply.FAMILY).forEach((k) => { window.dstdApply.FAMILY[k] = true; }); window.selectBlock(id); }, id); await settle(page);
+  await page.evaluate(() => document.querySelector('#panel-right [data-rp-tab="design"]')?.click()); await settle(page);
+  if (row.g1Vis) { const l = page.locator('#vb-g1-hex'); await l.fill('12AB34'); await l.press('Enter'); await settle(page);
+    const hit = await page.evaluate(() => { const v = document.querySelector('#canvas .vector-block.selected'); return /12ab34|rgb\(18, 171, 52\)/i.test(v?.innerHTML || ''); });
+    console.log(`[m69 색 2 뒤] SVG 에 12ab34 = ${hit}`); expect.soft(hit, '★M1 색 2 → SVG 칠').toBe(true); }
   expect(errs, errs.join(' | ')).toEqual([]);
 });
