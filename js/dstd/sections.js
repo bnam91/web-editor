@@ -7937,7 +7937,7 @@ export default {
  },
  "section-component-ng@main": {
   "id": "section-component-ng@main",
-  "saved": "2026-12-26T23:43:18.580Z",
+  "saved": "2026-12-27T00:39:49.034Z",
   "rows": [
    {
     "kind": "sec",
@@ -8050,11 +8050,11 @@ export default {
     "note": "#ss-gl-box-color · js/props/prop-frame.js:895 · 8910 ng#8 colorRow · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Border color»(지디 261225 ①)"
    },
    {
-    "mol": "mol-seg2",
+    "mol": "mol-select",
     "label": "short",
     "lab": "@lbl-border-style",
     "rid": "ss-gl-box-style",
-    "note": "#ss-gl-box-style · js/props/prop-frame.js:895 · 8910 ng#9 segRow · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Border style»(지디 261225 ①)"
+    "note": "#ss-gl-box-style · js/props/prop-frame.js:895 · 8910 ng#9 segRow · A · 그 판 앱 자리 special:Grid · catfix: 앱 select 하나(prop-frame.js:422 sty · seg2 아님 · e5 칸 빠짐 :0-1 · 탑-b 261227) · 라벨 앱 화면 글 «Border style»(지디 261225 ①)"
    },
    {
     "mol": "mol-num",
@@ -8106,25 +8106,25 @@ export default {
     "note": "#ss-gl-outer-w · js/props/prop-frame.js:896 · 8910 ng#27 slotNumber · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Outer border»(지디 261225 ①)"
    },
    {
-    "mol": "mol-seg2",
+    "mol": "mol-select",
     "label": "short",
     "lab": "@lbl-outer-style",
     "rid": "ss-gl-outer-style",
-    "note": "#ss-gl-outer-style · js/props/prop-frame.js:896 · 8910 ng#28 segRow · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Outer style»(지디 261225 ①)"
+    "note": "#ss-gl-outer-style · js/props/prop-frame.js:896 · 8910 ng#28 segRow · A · 그 판 앱 자리 special:Grid · catfix: 앱 select 하나(prop-frame.js:422 sty) · 라벨 앱 화면 글 «Outer style»(지디 261225 ①)"
    },
    {
-    "mol": "mol-seg2",
+    "mol": "mol-select",
     "label": "short",
     "lab": "@lbl-column-span",
     "rid": "ss-gl-col-span",
-    "note": "#ss-gl-col-span · js/props/prop-frame.js:? · 8910 ng#29 segRow · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Column span»(지디 261225 ①)"
+    "note": "#ss-gl-col-span · js/props/prop-frame.js:? · 8910 ng#29 segRow · A · 그 판 앱 자리 special:Grid · catfix: 앱 select 하나(prop-frame.js:423 rule) · 라벨 앱 화면 글 «Column span»(지디 261225 ①)"
    },
    {
-    "mol": "mol-seg2",
+    "mol": "mol-select",
     "label": "short",
     "lab": "@lbl-row-span",
     "rid": "ss-gl-row-span",
-    "note": "#ss-gl-row-span · js/props/prop-frame.js:? · 8910 ng#30 segRow · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Row span»(지디 261225 ①)"
+    "note": "#ss-gl-row-span · js/props/prop-frame.js:? · 8910 ng#30 segRow · A · 그 판 앱 자리 special:Grid · catfix: 앱 select 하나(prop-frame.js:423 rule) · 라벨 앱 화면 글 «Row span»(지디 261225 ①)"
    },
    {
     "mol": "mol-num",
