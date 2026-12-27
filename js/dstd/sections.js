@@ -9411,6 +9411,10 @@ export default {
      "50",
      "57",
      "58",
+     "59",
+     "60",
+     "61",
+     "64",
      "67",
      "68",
      "69",
@@ -9420,6 +9424,7 @@ export default {
      "72",
      "74",
      "ngc",
+     "x:showAnnotationProperties",
      "x:showTableCellProperties"
     ],
     "note": "not 33(G1 음성 가름 ③ · CTGTB4 33 = layout 줄 0(padding 절만 dvd-padx/pady) · prop-divider.js 배선 없음)"
