@@ -22,7 +22,7 @@ const BLOCKS = [
   { n: '60 글', add: { shape: 'text' }, c: 0, d2: [rot('stk-t-rot-num'), { id: 'stk-typo-size-number', val: '40', read: 'b.dataset.fontSize', want: '40' }, { ...hex('stk-t-bg-hex', 'bgColor'), pre: 'stk-t-fill-add' }, { id: 'stk-t-stk-w-num', val: '2', read: 'b.dataset.strokeWidth', want: '2' }, { id: 'stk-t-radius-num', val: '20', read: 'b.dataset.cornerRadius', want: '20' }, op('stk-t-opacity')] },
   { n: '주석', annot: true, c: 0, d2: [{ id: 'annot-typo-size-number', val: '20', read: 'window.annotPropsFromDataset(b).labelFontSize', want: 20 }, { id: 'annot-stroke-w-num', val: '2', read: 'window.annotPropsFromDataset(b).strokeWidth', want: 2 }, op('annot-label-opacity')], away: ['annot-label-img-upload', '[data-sec-state="content"] .prop-row:has(> img)', 'annot-label-img-remove', 'annot-img-size-num', 'annot-anchor-rot-num', 'annot-anchor-rot-reset'] },
   /* 주석 상태 칸(탑-b 가름 · 지디 ⓑ 261228): 앱이 상태 따라 아예 안 그림(prop-annotation.js:394·400·446 image · :490 회전 끝 · 이미지면 Endpoints 통째 안 그림) → 장면 둘 더로 실제로 잼 · away = 이 장면엔 안 그려져 다른 장면이 재는 칸(아래 AWAY 검사가 «어디선가 잰다»를 지킴) */
-  { n: '주석 이미지', annot: { labelMode: 'image', labelImageSrc: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==' }, c: 0, d2: [], away: ['annot-anchor-rot-num', 'annot-anchor-rot-reset'] },
+  { n: '주석 이미지', annot: { labelMode: 'image', labelImageSrc: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==' }, c: 0, d2: [], away: ['annot-anchor-rot-num', 'annot-anchor-rot-reset', 'annot-typo-size-number', 'annot-label-w', 'annot-label-w-mode'] },   /* 그림 판 = 글 크기·글 너비 칸 안 그림(:447-451 · 기본 주석 장면이 잼) */
   { n: '주석 회전끝', annot: { anchorShape: 'triangle' }, c: 0, d2: [], away: ['annot-label-img-upload', '[data-sec-state="content"] .prop-row:has(> img)', 'annot-label-img-remove', 'annot-img-size-num'] },
   { n: '61 아이콘', add: { shape: 'icon', iconName: 'mdi:star', svg: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M2 2h20v20H2z"/></svg>', size: 48 }, c: 1, d2: [rot('stk-icon-rot-num'), hex('stk-icon-color-hex', 'iconColor'), op('stk-opacity')] },
   { n: '62 코인', add: { shape: 'coin' }, c: 0, d2: [rot('stk-rot-num'), op('stk-opacity')] },
@@ -123,12 +123,13 @@ test.describe('dstd sticker 다리', () => {
             if (sec === 'template' || sec === 'export') continue;
             const sk = ent.exc?.[sec]?.skip || [];
             const sw = ent.exc?.[sec]?.stateWhy || {};   /* stateWhy = 그 꼴일 때만 서는 칸(예 59 원형의 special:Burst = 도형 burst 일 때만) → 이 장면엔 안 섬 = 셈 밖 */
-            for (const [k, v] of Object.entries(m)) if (!(sk.includes('*') || sk.includes(k) || sk.includes(k.split(':')[0]) || [].concat(v).some((x) => x in sw))) vals.push(...[].concat(v).filter((x) => !AWAY.includes(x)));
+            for (const [k, v] of Object.entries(m)) if (!(sk.includes('*') || sk.includes(k) || sk.includes(k.split(':')[0]) || [].concat(v).some((x) => x in sw))) vals.push(...[].concat(v));
           }
           const out = { miss: [], inRest: [], outStd: [] };
           for (const v of new Set(vals)) {
             /* 앱 apply.js find() 와 같은 규칙 — 다리 값의 {p} 전부 갈음(replaceAll · 한 값에 {p} 둘 = text 흐름 정렬 줄째 다리) */
             const q = v.replaceAll('{p}', P);
+            if (AWAY.includes(q)) continue;   /* away = {p} 갈음 뒤 이름으로 맞춤 */
             let dep = 0, cut = -1; for (let i = 0; i < q.length; i++) { const ch = q[i]; if (ch === '(' || ch === '[') dep++; else if (ch === ')' || ch === ']') dep--; else if (ch === ' ' && dep === 0) cut = i; }   /* 꼬리 = 맨 바깥 띄어쓰기 뒤(:has( … ) 안 띄어쓰기는 안 자름 · 주석 «.prop-std img)» 꼴 막음) */
             const tail = cut >= 0 ? q.slice(cut + 1) : null;
             /* 칸마다 단추 다리(BTNS · e5197cb44 · 지디 261227 ⓒ) = '[id=무리] [data-x=값]' — 앱이 단추를 무리에서 꺼내 제 칸(.prop-std)으로 옮겨 «무리 후손» 으로는 0 → 꼬리(단추 하나)를 .prop-std 안에서 하나뿐일 때만 셈(둘 이상 = 못 가름 = miss) */
