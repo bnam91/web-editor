@@ -228,7 +228,7 @@ function compBody(panel, title, first = false) {
     s.dataset.stdCompSec = '';
     const last = [...panel.querySelectorAll(`:scope > ${COMP_SEC}`)].pop(), hold = panel.querySelector(':scope > .prop-std-drop');
     const head = first && panel.querySelector(`:scope > ${COMP_SEC}`);   /* kind 머리 = 문서 맨 앞(31 cvb-ratio · 69) → 첫 Component 절 앞 */
-    const tail = panel.querySelector(':scope > .prop-section:is([data-sec="template"], [data-sec="export"])');   /* 절 차례 정본 v1.2 …Effects→[Special]→Templates→Export — Component 절 없는 블럭(gradient·label-group·vector)도 Templates 앞(지디 261227 G1) */
+    const tail = panel.querySelector(':scope > .prop-section:is([data-sec="gif"], [data-sec="template"], [data-sec="export"])');   /* gif.js 차례 …Effects→[Special]→GIF→Templates→Export — 09 label-group «gif 뒤 special» 고침(지디 261228 psg G1) */   /* 절 차례 정본 v1.2 …Effects→[Special]→Templates→Export — Component 절 없는 블럭(gradient·label-group·vector)도 Templates 앞(지디 261227 G1) */
     if (head) head.before(s); else if (last) last.after(s); else if (tail) tail.before(s); else if (hold) hold.before(s); else panel.appendChild(s);
   }
   return s.querySelector(':scope > .prop-sec-body');
@@ -328,7 +328,7 @@ dstdApply.doc = (panel, block, K) => {
     const key = `${slot.closest('[data-rid]').dataset.rid}:${slot.dataset.k.split(':').pop()}`;
     const ns = [].concat(map[key] ?? []).map((v) => { const q = v.replaceAll('{p}', P); try { return panel.querySelector(/^[.\[]/.test(q) ? q : '#' + CSS.escape(q)); } catch { return null; } }).filter((n) => n && !slot.contains(n));
     if (!ns.length) return;
-    slot.replaceChildren(...ns.map((n) => (n.closest('.prop-std') ? n : shellWrap(n, n.closest('.prop-sec-body')))));   /* 이미 표준 줄 안(옛 길 lhRow 칸) = 노드째 · 밖(rest) = 덮개째(place 와 같은 셈) */
+    slot.replaceChildren(...ns.map((n) => { if (n.closest('.prop-std')) return n; const body0 = n.closest('.prop-sec-body'), box = n.parentElement?.closest('.prop-icon-input'); if (!(box && body0?.contains(box) && box.querySelectorAll(CTRL).length === 1)) return shellWrap(n, body0); box.querySelectorAll(':scope > .prop-unit').forEach((u) => holdOf(panel).appendChild(u)); return shellWrap(box, body0); }));   /* 지디 261228 ⓐ — 늦은 길(13 lnr-fontsize · 라이너가 apply 뒤에 그림)도 «칸 하나 상자째»(끌기 손잡이 -scrub 같이) · px 표지는 보관함(.prop-std-drop · 2fr 칸 50px 에 숫자 자리 · 8910 글 크기 칸 단위 없음) */   /* 이미 표준 줄 안(옛 길 lhRow 칸) = 노드째 · 밖(rest) = 덮개째(place 와 같은 셈) */
     delete slot.dataset.stdEmpty; delete slot.dataset.stdDim; delete slot.dataset.stdSkel;
   });
   hideEmptyRows(panel);
