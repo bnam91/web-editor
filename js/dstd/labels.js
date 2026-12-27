@@ -6266,6 +6266,22 @@ export default {
    "ko_suggest_src": "8910 사전 키(index.html · 옛 앱 한글)"
   },
   {
+   "id": "lbl-gutter",
+   "en": "Gutter",
+   "seen": [
+    "Gutter"
+   ],
+   "ko": "거터",
+   "ko_src": "앱 화면 글(prop-page.js:381) · 지디 261227 75 (ㄴ)",
+   "ko_suggest": "거터",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:prop-page.js:381"
+   ],
+   "en_src": "app:prop-page.js:381"
+  },
+  {
    "id": "lbl-corner-radius",
    "en": "Corner radius",
    "seen": [

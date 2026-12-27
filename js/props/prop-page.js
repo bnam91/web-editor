@@ -326,6 +326,10 @@ function _wireExportFold() {
 
 /* layoutguide_v1.4 «칼럼 · 거터» 줄 여닫이 — 패널 다시 그려도 같은 판 안에선 이어짐 · 문서·localStorage 저장 0(새 키 0 · 13664) · 처음 = 닫힘(8910 v1.4 꼴) */
 let _gridOptsOpen = false;
+/* U403 75 칼럼·거터 (ㄴ)(지디 261227) — 깃발 켬 = 다리가 칸을 표준 줄로 흩음(덮개 id 뗌) → 여닫이 = 표준 줄째 hidden · 프리셋 = 무리 고유 data-page-grid-preset · 끔 = 옛 바이트·옛 길 */
+const _dstd = () => !!window.dstdApply?.FAMILY?.misc;
+const _presetBtns = () => [...document.querySelectorAll('#page-grid-col-presets .prop-preset-btn, [data-page-grid-preset]')];
+const _setOptsHidden = (h) => { const o = document.getElementById('page-grid-opts'); if (o) o.hidden = h; if (_dstd()) for (const el of [document.getElementById('page-grid-cols'), document.getElementById('page-grid-gut'), ..._presetBtns()]) { const r = el?.closest('.prop-std [data-rid]'); if (r) r.hidden = h; } };
 export function showPageProperties() {
   if (window.setRpIdBadge) window.setRpIdBadge(null);
   // T-059 4라운드: 페이지 «재선택»(빈 곳 클릭) = 도형 패널 재구성과 같은 시점 — DS 바탕색 칸을 state 로 다시 맞춘다
@@ -367,8 +371,8 @@ export function showPageProperties() {
       <div class="prop-row" id="page-grid-opts">   <!-- 306 그리드 가이드 «바로 밑»(패딩 비주얼 밑이면 패딩 것처럼 보였다) · 꺼짐이면 숨김(syncGridDisabled) · 307 절 몸 폭(183) — 라벨 내용폭 · 숫자칸이 남는 폭 나눔(css #page-grid-opts) -->
         <span class="prop-label prop-label--narrow">Columns</span>
         <div class="prop-type-group" id="page-grid-col-presets">
-          <button class="prop-preset-btn prop-type-btn" data-cols="6">6</button>
-          <button class="prop-preset-btn prop-type-btn" data-cols="12">12</button>
+          <button class="prop-preset-btn prop-type-btn" data-cols="6"${_dstd() ? ' data-page-grid-preset' : ''}>6</button>
+          <button class="prop-preset-btn prop-type-btn" data-cols="12"${_dstd() ? ' data-page-grid-preset' : ''}>12</button>
         </div>
         <input type="number" class="prop-number" id="page-grid-cols" min="2" max="24" value="12" title="Number of columns (2–24)">
         <span class="prop-label prop-label--narrow">Gutter</span>
@@ -500,7 +504,7 @@ export function showPageProperties() {
   function syncColPresets() {
     if (!gridColPresets) return;
     const cur = parseInt(gridCols?.value);
-    gridColPresets.querySelectorAll('.prop-preset-btn').forEach(b =>
+    _presetBtns().forEach(b =>
       b.classList.toggle('active', cur === parseInt(b.dataset.cols)));
   }
 
@@ -510,14 +514,13 @@ export function showPageProperties() {
   document.getElementById('page-grid-opts-btn')?.addEventListener('click', (e) => {   // layoutguide_v1.4 엔드슬롯 — 열고 닫기만(값·이력·저장 0)
     _gridOptsOpen = !_gridOptsOpen; const b = e.currentTarget;
     b.setAttribute('aria-pressed', String(_gridOptsOpen)); b.classList.toggle('active', _gridOptsOpen);
-    const o = document.getElementById('page-grid-opts'); if (o) o.hidden = !_gridOptsOpen;
+    _setOptsHidden(!_gridOptsOpen);
   });
   function syncGridDisabled() {
     const on = !!(gridOn && gridOn.checked);
     [gridCols, gridGut].forEach(el => { if (el) el.disabled = !on; });
-    if (gridColPresets) gridColPresets.querySelectorAll('button').forEach(b => { b.disabled = !on; });
-    const opts = document.getElementById('page-grid-opts');
-    if (opts) opts.hidden = !_gridOptsOpen;   // ★layoutguide_v1.4(현빈 12702) — 줄 여닫이 = 엔드슬롯(체크는 켜고 끄기만 · 꺼짐이면 칸 흐림 = 위 disabled) · 옛 306: 체크 꺼짐 = 숨김
+    _presetBtns().forEach(b => { b.disabled = !on; });
+    _setOptsHidden(!_gridOptsOpen);   // ★layoutguide_v1.4(현빈 12702) — 줄 여닫이 = 엔드슬롯(체크는 켜고 끄기만 · 꺼짐이면 칸 흐림 = 위 disabled) · 옛 306: 체크 꺼짐 = 숨김
   }
 
   function refreshGrid() {
@@ -563,12 +566,12 @@ export function showPageProperties() {
        ⛔input 에 걸면 min=2 라 `1` 을 치는 순간 2로 튀어서 `12` 를 못 친다. */
     if (gridCols) gridCols.addEventListener('change', () => { gridCols.value = clampCols(gridCols.value); refreshGrid(); });
     if (gridGut)  gridGut .addEventListener('change', () => { gridGut.value  = clampGut(gridGut.value);   refreshGrid(); });
-    if (gridColPresets) gridColPresets.addEventListener('click', (e) => {
-      const b = e.target.closest('.prop-preset-btn');
+    if (gridColPresets) _presetBtns().forEach((pb) => pb.addEventListener('click', (e) => {   // 단추마다(무리에 위임하면 켬에서 흩어진 단추 못 받음)
+      const b = e.currentTarget;
       if (!b || b.disabled || !gridCols) return;
       gridCols.value = clampCols(b.dataset.cols);
       refreshGrid();
-    });
+    }));
     refreshGrid();
   }
 
