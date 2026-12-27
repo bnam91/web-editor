@@ -21,7 +21,7 @@ const fit = (page, id) => page.evaluate((i) => {
   return { id: i, h: Math.round(b.height * 10) / 10, w: Math.round(b.width * 10) / 10, slotW: Math.round(c.width * 10) / 10, slotH: Math.round(c.height * 10) / 10, inSlot, styleH: e.style.height || '', ok: inSlot && b.height <= 22.5 };
 }, id);
 
-const R = [['29', 'grd-col-ratio-reset'], ['37', 'grd-col-ratio-reset'], ['55', 'grd-col-ratio-reset'], ['30', 'tbl-col-ratio-reset'], ['21', 'icn-preset-new-cat-btn']];
+const R = [['29', 'grd-col-ratio-reset'], ['37', 'grd-col-ratio-reset'], ['55', 'grd-col-ratio-reset'], ['30', 'tbl-col-ratio-reset'], ['21', 'icn-preset-new-cat-btn'], ['14', 'asset-ratio'], ['31', 'cvb-ratio']];   /* 뒤 둘 = 비율 자물쇠(끝 슬롯 껍데기 · 같은 2px · 지디 261227 «R1 에 ratio 자물쇠 둘») · R2 없음 */
 
 test('R1·R2 Ratio·표칸·아이콘 새 분류 끝 칸 = 22 안 + 누름 동작', async ({ page }) => {
   test.setTimeout(240000);
@@ -45,19 +45,19 @@ test('R1·R2 Ratio·표칸·아이콘 새 분류 끝 칸 = 22 안 + 누름 동�
       const before = await w(); await press(page, id); await settle(page); const after = await w();
       const uneq = (a) => !!a && a.length > 1 && (id.startsWith('grd') ? new Set(a).size > 1 : Math.max(...a) - Math.min(...a) > 2);
       act = { set, before, after, ok: uneq(before) && !uneq(after) };
-    } else {
+    } else if (id === 'icn-preset-new-cat-btn') {
       const vis = () => page.evaluate(() => { const r = document.getElementById('icn-preset-newcat-row'); return !!r && r.getClientRects().length > 0 && getComputedStyle(r).display !== 'none'; });
       const before = await vis(); await press(page, id); await settle(page); const after = await vis();
       act = { before, after, ok: !before && after };
       await press(page, 'icn-preset-newcat-cancel'); await settle(page);
-    }
+    } else continue;
     console.log(`[R2] ${n} ${id} ${JSON.stringify(act)}`);
     if (!act.ok) bad.push(`R2 ${n} ${id} ${JSON.stringify(act)}`);
   }
   expect(bad, '★끝 칸 22 안 · 누름 동작').toEqual([]);
 });
 
-/* RD 덤프 — 블럭마다 두 탭의 표준 줄(.prop-std) 안 «아이콘으로 바뀐 글 단추»(svg 있고 title 있음 · apply.js 끝 칸 ↺ 길) 꼴 */
+/* RD 덤프 — 블럭마다 두 탭의 표준 줄 칸(.prop-std .look .slot) 안 보이는 단추 전부 · 칸 열쇠(data-k · :end = 끝 슬롯) · id · class · style · 폭×높이 · 칸 안 자리 dx·dr — 두 판 diff 기대(지디·탑-b 261227) = :end 껍데기 단추 56 dx −2 · 그 밖(0-0 flex 줄 끝 단추 48 등) 0 */
 const ALLN = Array.from({ length: 75 }, (_, i) => String(i + 1).padStart(2, '0'));
 for (let k = 0; k < 5; k++) {
   const part = ALLN.slice(k * 15, k * 15 + 15);
@@ -72,8 +72,8 @@ for (let k = 0; k < 5; k++) {
         for (const t of ['design', 'component']) {
           await page.evaluate((x) => { const b = document.querySelector(`#panel-right .prop-panel-tabs [data-rp-tab="${x}"]`); if (b && b.getAttribute('aria-selected') !== 'true') b.click(); }, t);
           await settle(page);
-          out.push(...await page.evaluate((x) => [...document.querySelectorAll('#panel-right .prop-std button[title]')].filter((b) => b.querySelector('svg') && b.getClientRects().length)
-            .map((b) => { const r = b.getBoundingClientRect(), c = (b.closest('.slot') || b.parentElement).getBoundingClientRect(); return `${x}:${b.id || '-'}|${b.className}|${b.getAttribute('style') || ''}|${Math.round(r.width)}x${Math.round(r.height)}|dx${Math.round(r.left - c.left)} dr${Math.round(c.right - r.right)}`; }), t));   /* dx·dr = 칸 안 자리(margin 규칙 바꿈이 다른 끝 단추를 미는지 · 대성 261227 margin-left 2) */
+          out.push(...await page.evaluate((x) => [...document.querySelectorAll('#panel-right .prop-std .look .slot button')].filter((b) => b.getClientRects().length)
+            .map((b) => { const r = b.getBoundingClientRect(), c = (b.closest('.slot') || b.parentElement).getBoundingClientRect(); return `${x}:${b.closest('.slot')?.dataset.k || '-'}:${b.id || '-'}|${b.className}|${b.getAttribute('style') || ''}|${Math.round(r.width)}x${Math.round(r.height)}|dx${Math.round(r.left - c.left)} dr${Math.round(c.right - r.right)}`; }), t));   /* dx·dr = 칸 안 자리(margin 규칙 바꿈이 다른 끝 단추를 미는지 · 대성 261227 margin-left 2) */
         }
         out = [...new Set(out)].sort();
       } catch (e) { out = [`err ${String(e.message).slice(0, 80)}`]; }
