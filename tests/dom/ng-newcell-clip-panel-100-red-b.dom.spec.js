@@ -15,6 +15,7 @@ require('./_ng-admin.js');
 const { frames2, settle, scene } = require('./_ng-clip-scene.js');
 
 const OVER = 260;
+const around = (s, at, r = 60) => s.slice(Math.max(0, at - r), at + r);   /* 실패 글에 첫 다름 둘레 r 자만 보임(저장 바이트 보여주기 · fixed-window-census W1 = 소스 고정 창 아님) */
 async function tab(page, k) { const t = page.locator(`#panel-right .prop-panel-tabs [data-rp-tab="${k}"]`); if (await t.count() && (await t.getAttribute('aria-selected')) !== 'true') { await t.click(); await frames2(page); } }
 /* 칸 고름 = 실앱 꼴(칸 빈 자리 첫 클릭 = 그리드 · 둘째 = 칸) — 두 클릭 다 빈 자리(가운데는 칸 안 에셋이 받을 수 있음 · #98 첫 판) */
 async function pickCellEmpty(page, s, cellId) {
@@ -130,7 +131,7 @@ test('G2 [지킴] 키 없는 칸 열고 고르고 저장 = 키 새로 안 생김
   const b1 = await page.evaluate(() => window.serializeProject());
   const n = (t) => (t.match(/clip-content|clipContent/g) || []).length;
   const at = b0 === b1 ? -1 : [...b0].findIndex((ch, i) => ch !== b1[i]);
-  expect({ same: b0 === b1, keys: [n(b0), n(b1)] }, `G2 저장 바이트 · 첫 다름 ${at} «${at >= 0 ? b0.slice(Math.max(0, at - 60), at + 60) : ''}» ↔ «${at >= 0 ? b1.slice(Math.max(0, at - 60), at + 60) : ''}»`).toEqual({ same: true, keys: [n(b0), n(b0)] });
+  expect({ same: b0 === b1, keys: [n(b0), n(b1)] }, `G2 저장 바이트 · 첫 다름 ${at} «${at >= 0 ? around(b0, at) : ''}» ↔ «${at >= 0 ? around(b1, at) : ''}»`).toEqual({ same: true, keys: [n(b0), n(b0)] });
   expect((await look(page, s.cells[0])).clip, 'G2 칸 키 없음 그대로').toBeNull();
   /* 양성대조(지디 ⓑ ⑧): 끈 뒤 저장 = 바이트 다름(이 자가 다름을 잡을 수 있나) */
   await pickCellEmpty(page, s, s.cells[0]); await clickClip(page); await unpick(page);
