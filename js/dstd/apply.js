@@ -228,7 +228,7 @@ function compBody(panel, title, first = false) {
     s.dataset.stdCompSec = '';
     const last = [...panel.querySelectorAll(`:scope > ${COMP_SEC}`)].pop(), hold = panel.querySelector(':scope > .prop-std-drop');
     const head = first && panel.querySelector(`:scope > ${COMP_SEC}`);   /* kind 머리 = 문서 맨 앞(31 cvb-ratio · 69) → 첫 Component 절 앞 */
-    const tail = panel.querySelector(':scope > .prop-section:is([data-sec="template"], [data-sec="export"])');   /* 절 차례 정본 v1.2 …Effects→[Special]→Templates→Export — Component 절 없는 블럭(gradient·label-group·vector)도 Templates 앞(지디 261227 G1) */
+    const tail = panel.querySelector(':scope > .prop-section:is([data-sec="gif"], [data-sec="template"], [data-sec="export"])');   /* gif.js 차례 …Effects→[Special]→GIF→Templates→Export — 09 label-group «gif 뒤 special» 고침(지디 261228 psg G1) */   /* 절 차례 정본 v1.2 …Effects→[Special]→Templates→Export — Component 절 없는 블럭(gradient·label-group·vector)도 Templates 앞(지디 261227 G1) */
     if (head) head.before(s); else if (last) last.after(s); else if (tail) tail.before(s); else if (hold) hold.before(s); else panel.appendChild(s);
   }
   return s.querySelector(':scope > .prop-sec-body');
