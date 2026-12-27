@@ -60,7 +60,7 @@ test('R1·R2 Ratio·표칸·아이콘 새 분류 끝 칸 = 22 안 + 누름 동�
 /* RD 덤프 — 블럭마다 두 탭의 표준 줄 칸(.prop-std .look .slot) 안 보이는 단추 전부 · 칸 열쇠(data-k · :end = 끝 슬롯) · id · class · style · 폭×높이 · 칸 안 자리 dx·dr — 두 판 diff 기대(지디·탑-b 261227) = :end 껍데기 단추 56 dx −2 · 그 밖(0-0 flex 줄 끝 단추 48 등) 0 */
 const ALLN = Array.from({ length: 75 }, (_, i) => String(i + 1).padStart(2, '0'));
 for (let k = 0; k < 5; k++) {
-  const part = ALLN.slice(k * 15, k * 15 + 15);
+  const part = ALLN.slice(k * 15, (k + 1) * 15);   // 다섯 묶음(01~15…61~75) · 고정 창 꼴 아님(센서스 W1 · 대성 261228)
   test(`RD 덤프 ${part[0]}~${part[part.length - 1]}`, async ({ page }) => {
     test.setTimeout(300000);
     await boot(page);
