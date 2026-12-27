@@ -4,6 +4,7 @@ const SP = process.env.SKEL_SP+'', CAT = process.env.SKEL_CAT, APP = process.env
 const F = JSON.parse(fs.readFileSync(path.join(SP, 'feat.json'), 'utf8'));
 const D = JSON.parse(fs.readFileSync(path.join(CAT, 'design-tab.json'), 'utf8'));
 const DOC = Object.fromEntries(F.ids.map((id) => [id, JSON.parse(fs.readFileSync(path.join(CAT, 'sections', id + '.json'), 'utf8'))]));
+const BLK_ALIAS = { 82: 'ng', 83: 'ngc', 'x:showTableCellProperties': '30' };   /* e5 블럭 → 다리 block(문서 only/not/endNot 열쇠) */
 const DOC_ALIAS = Object.fromEntries(['15', '16', '17', '18'].map((n) => [`section-component-${n}@main`, 'section-component-14@main']));
 const CS = Object.fromEntries(F.cat.secs.map((s) => [s.id, s]));
 const endsOf = (doc, blk) => { const h = DOC[doc].rows.find((r) => r.kind === 'sec'); return (h?.ends || []).filter(Boolean).filter((e) => blk == null || ((!h.endOnly?.[e] || h.endOnly[e].includes(blk)) && !(h.endNot && !Array.isArray(h.endNot) && (h.endNot[e] || []).includes(blk)))); };   /* 머리 endNot 객체(카탈로그 fd0b2c6) = 그 블럭 그 끝 칸 기대 0 */   /* endOnly(카탈로그 asm.js endsFor · 9d0e0ca): 그 끝 칸 = 적힌 블럭에서만 */
@@ -37,9 +38,11 @@ const cmp = (AP) => { const out = []; const add = (o) => out.push(o);
       const ENDNOT = Object.fromEntries(DOC[doc].rows.filter((r) => Array.isArray(r.endNot)).map((r) => [r.rid, r.endNot]));   /* endNot(카탈로그 1ddd386): 그 블럭에선 줄 끝 칸 기대 0 */
       const RIDS = new Set(DOC[doc].rows.map((r) => r.rid).filter(Boolean));   /* 문서 줄 rid(gap-1 등)는 그대로 — -N 꼬리 걷기는 덤프 겹 줄(문서에 없는 rid)만 · 앱 asm/apply 꼴(지디 261227 자 엇갈림 판) */
       const baseRid = (rid) => (RIDS.has(rid) ? rid : String(rid).replace(/-\d+$/, ''));
-      const notEnd = (rid) => (ENDNOT[rid] ?? ENDNOT[baseRid(rid)] ?? []).includes(blk.n);
+      /* 블럭 별칭(대성 261227 · frame.js:280-284 다리 block 'ng'/'ngc' · 표칸 = 30 장면): 문서 only/not/endNot 의 ng·ngc·30 이 e5 블럭 82·83·표칸에도 먹음 · 양성 = U403_BLK_ALIAS_OFF=1 */
+      const inB = (L) => L.includes(blk.n) || (process.env.U403_BLK_ALIAS_OFF !== '1' && !!BLK_ALIAS[blk.n] && L.includes(BLK_ALIAS[blk.n]));
+      const notEnd = (rid) => inB(ENDNOT[rid] ?? ENDNOT[baseRid(rid)] ?? []);
       const NOT = Object.fromEntries(DOC[doc].rows.filter((r) => Array.isArray(r.not)).map((r) => [r.rid, r.not]));   /* not(카탈로그 · 지디 261227): 그 블럭에선 그 줄 기대 0 · 앱이 그리면 줄 더함 */
-      const onlyOk = (rid) => { const k = baseRid(rid); const o = ONLY[rid] ?? ONLY[k]; const nt = NOT[rid] ?? NOT[k]; return (!o || o.includes(blk.n)) && !(nt && nt.includes(blk.n)); };
+      const onlyOk = (rid) => { const k = baseRid(rid); const o = ONLY[rid] ?? ONLY[k]; const nt = NOT[rid] ?? NOT[k]; return (!o || inB(o)) && !(nt && inB(nt)); };
       const C = { ...CS[doc], rows: CS[doc].rows.filter((r) => !SEC.has(r.rid) && onlyOk(r.rid)) }, arV = a.rows.filter((r) => r.vis).map((r) => r.rid), cr = C.rows.map((r) => r.rid);
       const heads = [...new Set(DOC[doc].rows.filter((r) => r.kind === 'sec').map((r) => r.title))];
       if (SEC.size && heads.length !== a.parts.length) add({ block: blk.n, target: `${doc}#frame`, kind: '절 틀(안 머리 수)', detail: `카탈로그 머리 ${heads.length}(${heads.slice(0, 5).join(' / ')}${heads.length > 5 ? ' …' : ''}) · 앱 절 ${a.parts.length}(${a.parts.join(' / ')})` });
