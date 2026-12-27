@@ -49,6 +49,9 @@ const SCENE = {
     await page.waitForFunction(() => new Promise((res) => { const s = window.__u3S; s.scrollIntoView({ block: 'center' }); const a = JSON.stringify(s.getBoundingClientRect()); requestAnimationFrame(() => requestAnimationFrame(() => res(a === JSON.stringify(s.getBoundingClientRect())))); }), null, { timeout: 30000 });
     const sp = await page.evaluate(() => { const s = window.__u3S, b = s.getBoundingClientRect(); for (let y = b.top + 12; y < b.bottom - 12; y += 6) for (let x = b.left + 12; x < b.right - 12; x += 6) { const h = document.elementFromPoint(x, y); if (h && s.contains(h) && !h.closest('.sticker-block, .text-block, .asset-block, .frame-block, .shape-block')) return [x, y]; } return null; });
     if (!sp) throw new Error('73: 새 섹션에 빈 점 없음');
+    /* 진입 가드(count-sticker-tool.js:436-441 · 켠 뒤 50ms 안 click = 먹힘) — 빨리 누르면 스티커 0 → 30초 넘김(73×20 끔 23/60 · 탑 261227) · 앱이 내놓은 armed 를 기다림(고정 대기 아님) */
+    const armed0 = await page.evaluate(() => window._countStkState?.().armed); if (!armed0) console.log('[u3 73] 누르기 전 armed=false → armed 기다림');
+    await page.waitForFunction(() => window._countStkState?.().armed === true, null, { timeout: 5000 });
     await page.mouse.click(sp[0], sp[1]);
     await page.waitForFunction(() => [...document.querySelectorAll('.sticker-block')].some((e) => !window.__u3Before.has(e)), null, { timeout: 30000 });
     await page.evaluate(() => { if (typeof _cntMode !== 'undefined' && _cntMode) exitCountStickerMode(); window.__u3T = [...document.querySelectorAll('.sticker-block')].filter((e) => !window.__u3Before.has(e)).pop(); window.deselectAll?.(); }); await click(page, 'window.__u3T'); },
