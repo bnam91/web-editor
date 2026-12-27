@@ -77,10 +77,17 @@ const shellWrap = (n, stop) => { let cur = n; for (let a = n.parentElement; a &&
 /* rest 에 칸 품어 남겼던 덩이가 뒤 손(applyComp 다리 열쇠)에 칸을 다 뺏겨 라벨 껍데기만 남으면 걷음(31 «Width Height» · cvb-ratio 를 kind 머리가 가져감) · keepRest(칸 0 덩이)는 표 없음 = 손 0 */
 const sweepEmptied = (panel) => panel.querySelectorAll('.prop-std-rest').forEach((r) => { r.querySelectorAll(':scope > [data-std-had-ctl]').forEach((c) => { if (!c.matches(CTRL + ',[id]') && !c.querySelector(CTRL + ',[id]')) c.remove(); }); if (!r.firstElementChild) r.remove(); });
 /* 빈 문서 줄 숨김(지디 261227 · 38 프로필 없음 Side·Size·Overlay) — 칸이 다 비고(data-std-empty · 앱 노드 0) 흐림(까닭) 0 · 컨트롤 0 인 줄 = 줄째 hidden(라벨만 보이던 결함) · 칸 0 줄(sub 머리·라벨만)·모듈 줄 손 0 · 칸이 차면(늦은 채움 · 다시 그림) 다시 보임 · 멱등 */
-const hideEmptyRows = (panel) => panel.querySelectorAll('.prop-std [data-rid]:not([data-mod])').forEach((row) => {
+const hideEmptyRows = (panel) => panel.querySelectorAll('.prop-std [data-rid]').forEach((row) => {   /* + 모듈 줄(data-mod) — 칸 다 빈 껍데기(62·63·65·66 indiv-pad · 지디 261227 빈 줄 0) · 컨트롤·흐림 있으면 그대로 */
   const slots = [...row.querySelectorAll('.slot[data-k]')].filter((x) => x.closest('[data-rid]') === row);
   const empty = !row.querySelector(CTRL) && !('stdDim' in row.dataset) && !row.querySelector('[data-std-dim]') && ('stdEmpty' in row.dataset ? true : slots.length > 0 && slots.every((x) => 'stdEmpty' in x.dataset));
   if (empty) { row.hidden = true; row.dataset.stdHid = ''; } else if ('stdHid' in row.dataset) { row.hidden = false; delete row.dataset.stdHid; } });
+/* 빈 절 0(지디 261227 ③ · 공용) — 펼친 절에서 표준 줄이 다 숨고 몸에 보이는 컨트롤 0 = 절째 hidden + data-std-hid(셈 남김) · 줄이 다시 차면 되돌림 · 머리는 접기·막힌 ＋ 뿐이라 안 셈(census 01 gif·37 effects·38 content·43 fill) · 표준 몸 없는 절 손 0 */
+const hideEmptySecs = (panel) => panel.querySelectorAll(':scope > .prop-section[data-sec]').forEach((sec) => {
+  const body = sec.querySelector(':scope > .prop-sec-body'); if (!body?.querySelector('.prop-std')) return;
+  if (sec.querySelector('[data-fold-for][aria-expanded="false"]') && !('stdHid' in sec.dataset)) return;   /* 접힌 절 = 몸이 접혀 숨은 것 → 가름 안 함(잃음 0) */
+  const headLive = [...sec.querySelectorAll(CTRL)].some((e) => !body.contains(e) && !e.matches('[data-fold-for]') && !e.disabled && e.getAttribute('aria-disabled') !== 'true');   /* 머리에 산 단추(접기 밖) = 절 남김 */
+  const empty = !headLive && ![...body.querySelectorAll('.prop-std [data-rid]')].some((r) => !r.closest('[hidden]')) && ![...body.querySelectorAll(CTRL)].some((e) => !e.closest('[hidden]'));
+  if (empty) { sec.hidden = true; sec.dataset.stdHid = ''; } else if ('stdHid' in sec.dataset) { sec.hidden = false; delete sec.dataset.stdHid; } });
 const holdOf = (panel) => { let h = panel.querySelector(':scope > .prop-std-drop'); if (!h) { h = document.createElement('div'); h.className = 'prop-std-drop'; h.hidden = true; panel.appendChild(h); } return h; };
 /* 문서 줄 → 표준 줄 · 다리 칸 꽂기 · keepOld · rest — Design(applyDoc)·Component(applyComp) 같은 길 */
 function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = [], blk) {
@@ -283,7 +290,7 @@ export function dstdApply(panel, block) {
   }
   for (const [K, secs] of Object.entries(G)) { try { applyDoc(K, secs, fam, st, block, panel); } catch (e) { console.warn('[dstd] 절 표준 그리기 실패 — 옛 몸 그대로', K, e); } }   /* 절 하나가 깨져도 패널은 열림 */
   try { applyComp(panel, block, fam, st); } catch (e) { console.warn('[dstd] Component 절 표준 그리기 실패 — 옛 몸 그대로', e); }
-  sweepEmptied(panel); hideEmptyRows(panel);
+  sweepEmptied(panel); hideEmptyRows(panel); hideEmptySecs(panel);
   globalThis.refreshPanelTabs?.(panel);
   /* 그린 뒤 같은 틱의 앱 손(paintAlignTextChain·패널 배선)이 흐림 칸 disabled·title 을 되돌림 → 틱 끝에 한 번 더 막음(같은 값 · 산 칸 무변) */
   queueMicrotask(() => panel.querySelectorAll('.prop-std [data-std-dim]').forEach((s) => dim(s, s.dataset.stdDim)));
@@ -295,7 +302,7 @@ dstdApply.comp = (panel, block) => {
   const fam = famOf(block);
   if (!fam || !panel?.querySelectorAll) return;
   try { applyComp(panel, block, fam, labelStyle()); } catch (e) { console.warn('[dstd] 늦은 Component 절 표준 그리기 실패 — 옛 몸 그대로', e); }
-  sweepEmptied(panel); hideEmptyRows(panel);
+  sweepEmptied(panel); hideEmptyRows(panel); hideEmptySecs(panel);
   globalThis.refreshPanelTabs?.(panel);
 };
 /* 그린 «뒤» 덧붙은 Design 절(13 라이너 Stroke = liner-transform.js lnr-stroke-section · ask text#13 지디 261227) 에 그 절 문서만 — 이미 그린 절(data-std-doc)·깃발 끔 = 손 0 */
