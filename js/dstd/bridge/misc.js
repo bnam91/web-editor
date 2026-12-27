@@ -34,6 +34,7 @@ export default {
     }
    },
    "exc": {
+    "layoutguide": { "stateWhy": { "grid-col-presets:0-0": "그리드 옵션을 열었을 때만 칼럼·거터·프리셋 줄이 보여요(prop-page.js:332 _setOptsHidden · :367 page-grid-opts-btn 여닫이 · e5 fix77)", "grid-col-presets:0-1": "그리드 옵션을 열었을 때만 칼럼·거터·프리셋 줄이 보여요(prop-page.js:332 _setOptsHidden · :367 page-grid-opts-btn 여닫이 · e5 fix77)", "grid-cols-gutter:0-0": "그리드 옵션을 열었을 때만 칼럼·거터·프리셋 줄이 보여요(prop-page.js:332 _setOptsHidden · :367 page-grid-opts-btn 여닫이 · e5 fix77)", "grid-cols-gutter:0-1": "그리드 옵션을 열었을 때만 칼럼·거터·프리셋 줄이 보여요(prop-page.js:332 _setOptsHidden · :367 page-grid-opts-btn 여닫이 · e5 fix77)" } },
     "layout": {
      "dim": {
       "dimensions:0-0": "페이지는 너비·높이를 받지 않아요",
