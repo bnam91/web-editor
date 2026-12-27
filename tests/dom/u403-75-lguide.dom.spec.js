@@ -29,5 +29,15 @@ test('L 켬 75 Layout Guide', async ({ page }) => {
     await page.evaluate(() => document.querySelector('#panel-right [data-rp-tab="design"]')?.click()); await settle(page); }
   const v = await page.evaluate(() => document.getElementById('page-grid-cols')?.value ?? null); console.log(`[lg 칼럼 5 뒤 다시 그림] ${v}`);
   expect.soft(can && v === '5', `★L3 칼럼 5 → 다시 그린 뒤 5 (보임 ${can} · 값 ${v})`).toBe(true);
+  /* L4 프리셋(탑-b 4d95fa5ed · 켬 = 단추마다 리스너 data-page-grid-preset) — 보이는 프리셋 중 지금 칼럼과 다른 것 누름 → page-grid-cols = 그 data-cols */
+  const pr = await page.evaluate(() => { const vis = (e) => { const b = e?.getBoundingClientRect(); return !!b && b.width > 0 && b.height > 0; };
+    const bs = [...document.querySelectorAll('#panel-right #page-grid-col-presets .prop-preset-btn, #panel-right [data-page-grid-preset]')].filter(vis); const cur = document.getElementById('page-grid-cols')?.value;
+    const b = bs.find((x) => x.dataset.cols && x.dataset.cols !== cur && !x.disabled); if (b) b.setAttribute('data-u403-pick', '1');
+    return { n: bs.length, inSlot: bs.filter((x) => !x.closest('.prop-std-rest') && x.closest('.prop-std [data-rid]')).length, cols: b?.dataset.cols ?? null }; });
+  if (pr.cols) { await page.locator('#panel-right [data-u403-pick="1"]').click(); await settle(page); }
+  const pv = await page.evaluate(() => document.getElementById('page-grid-cols')?.value ?? null);
+  console.log(`[lg 프리셋] 단추 ${pr.n} · 칸 안 ${pr.inSlot} · 누른 ${pr.cols} → 칼럼 ${pv}`);
+  expect.soft(pr.cols !== null && pv === pr.cols, `★L4 프리셋 누름 → 칼럼 = 그 값 ${JSON.stringify(pr)} → ${pv}`).toBe(true);
+  expect.soft(pr.n > 0 && pr.inSlot === pr.n, `★L4 프리셋 단추 = 문서 줄 안·rest 밖 ${JSON.stringify(pr)}`).toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
