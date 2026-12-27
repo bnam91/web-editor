@@ -16,10 +16,12 @@ test('L 켬 75 Layout Guide', async ({ page }) => {
   await page.evaluate(() => document.querySelector('#panel-right [data-rp-tab="design"]')?.click()); await settle(page);
   const a = await look(page); console.log(`[lg 처음] ${JSON.stringify(a)}`);
   expect.soft(a.secs.some((t) => /^Layout Guide/.test(t)), `★L1 Layout Guide 절 보임 ${JSON.stringify(a.secs)}`).toBe(true);
-  expect.soft(a.f.every((x) => x.found && x.rid && !x.rest && /^Layout Guide/.test(x.sec)), `★L1 칼럼·거터·프리셋 = Layout Guide 절 문서 줄 안·rest 밖 ${JSON.stringify(a.f)}`).toBe(true);
+  /* L1 = 칼럼·거터 칸 · 프리셋은 단추가 칸으로 흩어짐(L4 가 단추를 잼) — 빈 무리 div(#page-grid-col-presets)가 rest 에 남으면 안 보여야(blk56 양성 첫 판 = 무리 div 를 잰 내 자 결함) */
+  expect.soft(a.f.filter((x) => x.id !== 'page-grid-col-presets').every((x) => x.found && x.rid && !x.rest && /^Layout Guide/.test(x.sec)), `★L1 칼럼·거터 = Layout Guide 절 문서 줄 안·rest 밖 ${JSON.stringify(a.f)}`).toBe(true);
   expect.soft(a.btnVis, '★L2 끝 칸(여닫음) 보임').toBe(true);
   if (a.btnVis) { await page.locator('#page-grid-opts-btn').click(); await settle(page); }
   const b = await look(page); console.log(`[lg 여닫은 뒤] ${JSON.stringify(b)}`);
+  const grp = b.f.find((x) => x.id === 'page-grid-col-presets'); expect.soft(!(grp?.rest && grp?.vis), `★L1 프리셋 빈 무리가 rest 에 보이면 안 됨 ${JSON.stringify(grp)}`).toBe(true);
   expect.soft(a.open !== b.open && a.f.map((x) => x.vis).join() !== b.f.map((x) => x.vis).join(), `★L2 여닫음 → aria-pressed·칸 보임 바뀜 ${JSON.stringify([a.open, b.open])}`).toBe(true);
   const c = b.f.find((x) => x.id === 'page-grid-cols')?.vis ? b : a;
   if (c === a && a.btnVis) { await page.locator('#page-grid-opts-btn').click(); await settle(page); }
