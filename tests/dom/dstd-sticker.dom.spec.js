@@ -108,14 +108,21 @@ test.describe('dstd sticker 다리', () => {
           const b = document.getElementById(id); window.openPanelForBlock(b);
           const p = document.querySelector(PANEL);
           const ent = BR.byBlock.find((e) => b.matches(e.sel)) || {}, P = ent.p ?? BR.p;
-          const vals = [BR.sec, ent.sec].flatMap((S) => Object.entries(S || {}).filter(([k]) => k !== 'template' && k !== 'export').flatMap(([, m]) => Object.values(m)));
+          /* 다리에 «놓은» 칸만(탑-b 261228 ⓑⓒ): exc[절].skip 칸(* · 키 · 키 머리 rid) = 앱이 안 놓음 → 셈 밖 · 값 배열(여러 노드 한 칸 · 60 dimensions [boxw-num, boxw-mode] 등) = 낱낱이 */
+          const vals = [];
+          for (const S of [BR.sec, ent.sec]) for (const [sec, m] of Object.entries(S || {})) {
+            if (sec === 'template' || sec === 'export') continue;
+            const sk = ent.exc?.[sec]?.skip || [];
+            for (const [k, v] of Object.entries(m)) if (!(sk.includes('*') || sk.includes(k) || sk.includes(k.split(':')[0]))) vals.push(...[].concat(v));
+          }
           const out = { miss: [], inRest: [], outStd: [] };
           for (const v of new Set(vals)) {
             /* 앱 apply.js find() 와 같은 규칙 — 다리 값의 {p} 전부 갈음(replaceAll · 한 값에 {p} 둘 = text 흐름 정렬 줄째 다리) */
             const q = v.replaceAll('{p}', P), tail = / /.test(q) ? q.split(' ').pop() : null;
             /* 칸마다 단추 다리(BTNS · e5197cb44 · 지디 261227 ⓒ) = '[id=무리] [data-x=값]' — 앱이 단추를 무리에서 꺼내 제 칸(.prop-std)으로 옮겨 «무리 후손» 으로는 0 → 꼬리(단추 하나)를 .prop-std 안에서 하나뿐일 때만 셈(둘 이상 = 못 가름 = miss) */
-            const tq = tail ? [...p.querySelectorAll('.prop-std ' + tail)] : [];
-            const n = /^[.\[]/.test(q) ? (p.querySelector(q) || (tq.length === 1 ? tq[0] : null)) : p.querySelector('#' + CSS.escape(q));
+            const tq = tail ? [...p.querySelectorAll('.prop-std ' + tail)] : [], tp = tail ? [...p.querySelectorAll(tail)] : [];   /* .prop-std 안 하나뿐 → 없으면 패널 전체 하나뿐(탑-b ⓐ 63·65·73 · 옮긴 단추가 무리 밖) · 둘 이상 = 못 가름 = miss */
+            const n = /^[.\[]/.test(q) ? (p.querySelector(q) || (tq.length === 1 ? tq[0] : tp.length === 1 ? tp[0] : null)) : p.querySelector('#' + CSS.escape(q));
+            if (!n && tail) console.log(`[d4 ${q}] std ${tq.length} · 패널 ${tp.length}`);
             if (!n) out.miss.push(q); else if (n.closest('.prop-std-rest')) out.inRest.push(q); else if (!n.closest('.prop-std')) out.outStd.push(q);
           }
           return out;
