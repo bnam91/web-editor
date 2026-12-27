@@ -112,7 +112,10 @@ test.describe('dstd sticker 다리', () => {
           const out = { miss: [], inRest: [], outStd: [] };
           for (const v of new Set(vals)) {
             /* 앱 apply.js find() 와 같은 규칙 — 다리 값의 {p} 전부 갈음(replaceAll · 한 값에 {p} 둘 = text 흐름 정렬 줄째 다리) */
-            const q = v.replaceAll('{p}', P), n = /^[.\[]/.test(q) ? p.querySelector(q) : p.querySelector('#' + CSS.escape(q));
+            const q = v.replaceAll('{p}', P), tail = / /.test(q) ? q.split(' ').pop() : null;
+            /* 칸마다 단추 다리(BTNS · e5197cb44 · 지디 261227 ⓒ) = '[id=무리] [data-x=값]' — 앱이 단추를 무리에서 꺼내 제 칸(.prop-std)으로 옮겨 «무리 후손» 으로는 0 → 꼬리(단추 하나)를 .prop-std 안에서 하나뿐일 때만 셈(둘 이상 = 못 가름 = miss) */
+            const tq = tail ? [...p.querySelectorAll('.prop-std ' + tail)] : [];
+            const n = /^[.\[]/.test(q) ? (p.querySelector(q) || (tq.length === 1 ? tq[0] : null)) : p.querySelector('#' + CSS.escape(q));
             if (!n) out.miss.push(q); else if (n.closest('.prop-std-rest')) out.inRest.push(q); else if (!n.closest('.prop-std')) out.outStd.push(q);
           }
           return out;
