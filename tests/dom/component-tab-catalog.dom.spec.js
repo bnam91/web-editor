@@ -188,11 +188,11 @@ async function openAndLocate(page, nn, cond, sels, labels = []) {
       return { s, where, secs, titles, row: !!row, part };
     });
     const lab = labels.map((re) => { const R = new RegExp(re[0], re[1]);
-      const hit = secs.filter((c) => [...c.querySelectorAll('.prop-label, .prop-field-label, label, .prop-sec-title-text, button')].some((l) => R.test(l.textContent.trim())));
+      const hit = secs.filter((c) => [...c.querySelectorAll('.prop-label, .prop-field-label, label, .prop-sec-title-text, button, .labtxt')].some((l) => R.test(l.textContent.trim())));   /* .labtxt = 표준 줄 라벨(카탈로그 lab · 앱 .prop-label 은 표준 줄로 갈음돼 DOM 0) — 대성 261227 srv 73ee3417e 32 «Grid line» 실측 */
       return hit.map(tabOf); });
     const diag = [...document.querySelectorAll('#panel-right [id]')].map((e) => e.id).filter((i) => /grid|ss-/.test(i)).slice(0, 12);
     const pageOpen = !!document.querySelector('#panel-right #page-grid-on');
-    const compLabs = secs.filter((c) => ['content', 'kind', 'special'].includes(c.dataset.sec)).flatMap((c) => [...c.querySelectorAll('.prop-label, .prop-field-label, label, button')].map((l) => l.textContent.trim()).filter(Boolean)).slice(0, 40);
+    const compLabs = secs.filter((c) => ['content', 'kind', 'special'].includes(c.dataset.sec)).flatMap((c) => [...c.querySelectorAll('.prop-label, .prop-field-label, label, button, .labtxt')].map((l) => l.textContent.trim()).filter(Boolean)).slice(0, 40);
     return { loc, lab, compLabs, diag, blk: b.className.slice(0, 60), pageOpen };
   }, { add, cls, conds: [base, cond], sels, labels: labels.map((r) => [r.source, r.flags]), PNG, SVG2 });
 }
