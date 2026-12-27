@@ -96,6 +96,7 @@ export default {
      stroke: { 'stroke-sides': 'stk-text-stroke-section' },
      appearance: { corners: 'stk-t-app' },
      effects: { effects: 'stk-t-fx-shadow' },
+     layout: { 'indiv-pad': '{p}-pad-x-num' },   /* 지디 261227 — 좌우·상하 패딩 슬롯 줄 통째 → indiv-pad 줄(75·mdl 선례 · prop-sticker.js:410-412 · 사방 개별 아님) */
     },
     exc: {
      layout: LAY_X,
@@ -150,6 +151,7 @@ export default {
      fill: { color: 'annot-fill-box' },
      stroke: { 'stroke-sides': 'annot-line-stroke' },
      appearance: { corners: 'annot-label-app' },
+     layout: { 'indiv-pad': '{p}-label-pad-num' },   /* 지디 261227 — 사방 한 값 패딩 슬롯 줄 통째 → indiv-pad 줄(prop-annotation.js:454 · 라벨 글 판만 · 그림 판도 같은 칸) */
     },
     exc: {
      layout: LAY_X,
