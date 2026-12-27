@@ -201,7 +201,7 @@ export default {
       },
       exc: {
         ...skipBut(['position', 'layout', 'appearance', 'gif', 'template']),
-        position: { note: ROT_NOTE, stateWhy: { rotation: '슬라이드는 돌릴 수 없어요 — 회전 줄을 늘 안 그려요(prop-slide.js:149 positionSectionHTML rot 없음)' }, notes: [OM_ALIGN_END, OMIT('alignment:0-0(정렬 줄 안 그려지는 판만)', '그 판엔 할 일 없음 · 그려지는 판은 다리 산 칸')] },
+        position: { note: ROT_NOTE, stateWhy: { rotation: '슬라이드는 돌릴 수 없어요 — 회전 줄을 늘 안 그려요(prop-slide.js:149 positionSectionHTML rot 없음)', 'alignment:end': '정렬 끝 칸 할 일 없음 — 나/자식 토글은 담는 블럭일 때만 정렬 줄 안에 같이 옴(_position-section.js:36-37 alignTargetRowHTML · 슬라이드 = box 없음)' }, notes: [OM_ALIGN_END, OMIT('alignment:0-0(정렬 줄 안 그려지는 판만)', '그 판엔 할 일 없음 · 그려지는 판은 다리 산 칸')] },
         /* U403 blk — 패딩 없는 슬라이드의 id 없는 막힌 패딩 칸(prop-slide.js:146 na) = 보관함(흐린 칸 금지 · indiv-pad 는 카탈로그 not 42) */
         layout: { drop: ['.prop-std-rest .ui-lay-slot[data-slot="pad"]:not(:has([id]))'], notes: [OMIT('dimensions:0-0', '슬라이드 너비 = 섹션 폭 — 카드 폭(Card width)은 sld-cardw-number 줄'), ...omits({ ...dims(['dimensions:end', 'clip-content:0-0'], '슬라이드 패널에 비율·📌·자르기 칸 없음'), 'indiv-pad:0-0': '슬라이드는 패딩 값이 없음(앱 칸도 id 없는 막힌 칸) — 사진 사이는 Gap · 카드 크기는 Size', 'gap:0-1': GAP_ONE })], note: GAP_NOTE },
         appearance: { notes: [OMIT('corners:0-0', '슬라이드 Appearance 는 Opacity 만(반경 칸 없음)')] },
