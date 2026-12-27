@@ -273,7 +273,7 @@ function shapeSectionHTML(block) {
   /* right-panel-unify U5 — 실루엣 고르기·파일·최대값 = Type 절 · 트랙 색 = Fill 절 */
   return { kind: `
       <div class="prop-row" title="Turn the bars into a silhouette that fills from the bottom by value">
-        <span class="prop-label">Shape</span>
+        <span class="prop-label">Silhouette</span>
         <select class="prop-select" id="grb-shape-select">
           ${opt('', 'Default bar')}${Object.keys(presets).map(k => opt(k, presets[k].label)).join('')}${opt('custom', 'Custom SVG')}
         </select>
