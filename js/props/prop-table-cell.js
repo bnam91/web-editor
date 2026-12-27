@@ -45,8 +45,9 @@ export function showTableCellProperties(block, tds) {
   const isItalic = cs.every((s) => s.fontStyle === 'italic');
   const isStrike = cs.every((s) => s.textDecorationLine.includes('line-through'));
   const pos = cellPos(block, tds);
-  const vBtn = (k, lab) => alignBtn('object-v', k, { label: lab, title: lab, active: va === k, attrs: { type: 'button', 'data-va': k } });
-  const hBtn = (k, lab) => alignBtn('text', k, { label: lab, title: lab, active: ha === k, attrs: { type: 'button', 'data-ha': k } });
+  const dstd = !!window.dstdApply?.FAMILY?.chart;   // U403 표칸 정렬 ㉡(지디 261227) — 켬 = 단추가 칸으로 흩어짐(덮개 id 뗌) → 무리 고유 속성으로 찾음 · 끔 = 속성 0 · 옛 바이트
+  const vBtn = (k, lab) => alignBtn('object-v', k, { label: lab, title: lab, active: va === k, attrs: { type: 'button', 'data-va': k, ...(dstd ? { 'data-tblc-va': '' } : {}) } });
+  const hBtn = (k, lab) => alignBtn('text', k, { label: lab, title: lab, active: ha === k, attrs: { type: 'button', 'data-ha': k, ...(dstd ? { 'data-tblc-ha': '' } : {}) } });
   const mix = { color: { mixed: fg === null }, fontSize: { mixed: fs === null }, fontWeight: { mixed: fw === null } };
   const one = tds.length === 1;
   const merged = one && (tds[0].rowSpan > 1 || tds[0].colSpan > 1);
@@ -97,8 +98,8 @@ export function showTableCellProperties(block, tds) {
   };
   const $ = (id) => document.getElementById(id);
 
-  propPanel.querySelectorAll('#tblc-halign-group [data-ha]').forEach((b) => b.addEventListener('click', () => apply((t) => { t.style.textAlign = b.dataset.ha; })));
-  propPanel.querySelectorAll('#tblc-valign-group [data-va]').forEach((b) => b.addEventListener('click', () => apply((t) => { t.style.verticalAlign = b.dataset.va; })));
+  propPanel.querySelectorAll('#tblc-halign-group [data-ha], [data-tblc-ha]').forEach((b) => b.addEventListener('click', () => apply((t) => { t.style.textAlign = b.dataset.ha; })));
+  propPanel.querySelectorAll('#tblc-valign-group [data-va], [data-tblc-va]').forEach((b) => b.addEventListener('click', () => apply((t) => { t.style.verticalAlign = b.dataset.va; })));
 
   const okHex = (v) => /^#?[0-9a-f]{6}$/i.test(String(v).trim());
   const norm = (v) => '#' + String(v).trim().replace('#', '').toLowerCase();
