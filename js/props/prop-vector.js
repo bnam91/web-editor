@@ -50,6 +50,7 @@ export function showVectorProperties(block) {
   const groups = hasPen ? [] : (window.vectorPaintGroups?.(block) || []);
   const fillColor = groups.length === 1 ? groups[0].color : color;   // 한 색 가져온 SVG = 그 칠(검정 무리면 data-color 와 같음) · 옛 판은 data-color 만 읽어 빨강 SVG 가 000000 으로 보였다
   const multi  = groups.length >= 2;
+  if (window.dstdApply?.FAMILY?.asset) block._dstdVecMulti = multi;   // U403 69m 다색 표(지디 261227 (가)) = JS 속성 — DOM 속성 아님 → 저장·내보내기·MutationObserver 안 탐 · 다리 69m 제 몸이 읽음(apply pick when) · 깃발 끔 손 0
   const stroke = window.vectorStrokeInfo?.(block) || { has: hasPen, width: strokeWidth, cap: 'round', dash: 'solid' };
   const capOpts  = [['butt', '평평'], ['round', '둥글게'], ['square', '네모']];
   const dashOpts = [['solid', '실선'], ['dash', '대시'], ['dot', '점']];
