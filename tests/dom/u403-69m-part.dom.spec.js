@@ -20,6 +20,10 @@ test('M 69m 다색 part-color 산 · 저장 안 실림', async ({ page }) => {
   expect(groups, '다색 장면(색 무리 ≥2)이어야 시험 뜻 있음').toBeGreaterThanOrEqual(2);
   expect.soft(row.ridVis && !row.allEmpty && row.g1Vis && row.g1InRow, `★M1 part-color 줄 보임·산·vb-g1 그 줄 안 ${JSON.stringify(row)}`).toBe(true);
   const on = await snap(page);   /* M2 먼저(편집·되돌림 전) — ⌘Z 덜 됨이 M2 를 거짓 빨로 만들지 않게 */
+  const pc = await page.evaluate(() => { const v = document.querySelector('#canvas .vector-block.selected'); v.dataset.u403Probe = '1'; return true; }); const onP = await snap(page);
+  await page.evaluate(() => { delete document.querySelector('#canvas .vector-block.selected').dataset.u403Probe; });
+  console.log(`[m69 M2 양성] 블럭에 data 하나 붙이면 outerHTML 다름 ${onP.html !== on.html} · serialize 다름 ${onP.ser !== on.ser}`);
+  expect(pc && onP.html !== on.html && onP.ser !== on.ser, 'M2 양성: 블럭에 붙은 표는 두 자 다 잡아야').toBe(true);
   const id = await page.evaluate(() => document.querySelector('#canvas .vector-block.selected')?.id || '');
   await page.evaluate((id) => { Object.keys(window.dstdApply.FAMILY).forEach((k) => { window.dstdApply.FAMILY[k] = false; }); window.selectBlock(id); }, id); await settle(page);
   const off = await snap(page);
