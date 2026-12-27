@@ -71,6 +71,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ matrix.target == 'base' && inputs.base_sha || inputs.cand_sha }}
+          fetch-depth: 0   # 시험 12개가 git show <옛 판> 으로 자를 꺼낸다(얕은 클론이면 수집 단계에서 전부 죽음 · 첫 런 52099777442)
 
       - name: Setup Node
         uses: actions/setup-node@v7
@@ -175,11 +176,13 @@ jobs:
         with:
           path: base
           ref: ${{ inputs.base_sha }}
+          fetch-depth: 0
       - name: Checkout cand
         uses: actions/checkout@v7
         with:
           path: cand
           ref: ${{ inputs.cand_sha }}
+          fetch-depth: 0
 
       - uses: actions/setup-node@v7
         with:
