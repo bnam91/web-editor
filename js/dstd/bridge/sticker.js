@@ -2,8 +2,8 @@
  * 묶음 공통 sec = 비움(template·export 절 = 계약 v2.1 첫 판 옛 몸 · 다리 안 걸림) · Selection 색 = 판정 ① 대기(이 묶음 패널엔 그 칸 없음 · 다리·시험 0) · 블럭마다 다른 것 = byBlock(좁은 선택자 먼저 · 기본 모양 = 맨 끝)
  * 판정 ③ (가) 반영 중 · 시험 전 — 스티커·주석은 자식 없음 → layout gap 줄 걷음(지디 판 흐림 0 · LAY_X) · 옛: layout.dim gap:0-0·0-1(판정 ⑤ (가) 반영 중 · 시험 전 · gap 줄 = 두 칸 · 둘 다 흐림 · 앱이 Layout 절을 안 그리면 흐림도 안 뜸) · 판정 ⑤ (가) 반영 중 · 시험 전 — template 다리 표 = exceptions/sticker.js template.notes(바탕 필요) · 판정 ⑥ = 이 묶음 패널엔 면별 굵기 덩이({p}-sides) 없음 → 걷을 것 0(stroke-sides 줄 = 굵기 통째 다리라 skip 금지)
  * 줄 통째 '<rid>' = 그 줄 기능을 담은 앱 바깥 노드 하나(id 는 패널 파일에 «id 하나 달기»로 붙임: *-fill-box · stk-app · stk-t-app · *-stroke) */
-/* 단추 무리 = 단추 하나씩 칸 하나(문서 mol-segN · 82·83 선례 · e5 «줄 통째 앱 덩이» · 지디 261227 ⓒ) */
-const BTNS = (rid, attr, vals) => Object.fromEntries(vals.map((v, i) => [`${rid}:0-${i}`, `#${rid} [data-${attr}="${v}"]`]));
+/* 단추 무리 = 단추 하나씩 칸 하나(문서 mol-segN · 82·83 선례 · e5 «줄 통째 앱 덩이» · 지디 261227 ⓒ) · 선택자는 '[' 로 시작해야 apply find 가 선택자로 읽음(apply.js:90 · '#' 시작 = id 로 escape 돼 0 찾음) */
+const BTNS = (rid, attr, vals) => Object.fromEntries(vals.map((v, i) => [`${rid}:0-${i}`, `[id="${rid}"] [data-${attr}="${v}"]`]));
 const POS_XY = { 'position:0-0': 'stk-xy-x', 'position:0-1': 'stk-xy-y' };
 const ROT = { 'rotation:0-0': '{p}-rot-num', 'rotation:0-1': '{p}-rot-90', 'rotation:0-2': '{p}-flip-h', 'rotation:0-3': '{p}-flip-v' };
 const BASIC_TYPO = { 'weight-size:0-0': 'stk-typo-font-weight', 'weight-size:0-1': 'stk-typo-size-number', 'text-style': 'stk-typo-style-group' };
@@ -39,7 +39,7 @@ const SHAPE_X = { drop: ['stk-shape-section'] };
 const C73_COMP = {
  kind: { ...FAV, 'stk-count-presets:0-0': 'stk-count-presets', ...BTNS('stk-count-style', 'count-style', ['num', 'alpha', 'icon']), 'stk-count-glyph': 'stk-count-glyph', 'stk-count-icon-pick': 'stk-count-icon-pick', ...BTNS('stk-count-shape', 'count-shape', ['circle', 'square', 'none']) },   /* 아이콘 둘 = icon 꼴만(줄째 숨김) */
  content: { 'stk-count-label:0-0': 'stk-count-label', ...BTNS('stk-count-label-pos', 'label-pos', ['left', 'right', 'top', 'bottom']) },
- 'special:Marking': { 'stk-count-group:0-0': 'stk-count-group', 'stk-count-start:0-0': '#stk-count-start-row:not([style*="none"]) #stk-count-start', 'stk-count-renumber:0-0': '#stk-count-renumber-row:not([style*="none"]) #stk-count-renumber' },   /* 시작·다시 매기기 = 칸 열쇠(6fr 한 칸) · icon 꼴 = 앱 줄 display:none → 산 노드 0 → 빈 줄 숨김(prop-sticker-count.js:215·218) */
+ 'special:Marking': { 'stk-count-group:0-0': 'stk-count-group', 'stk-count-start:0-0': '[id="stk-count-start-row"]:not([style*="none"]) [id="stk-count-start"]', 'stk-count-renumber:0-0': '[id="stk-count-renumber-row"]:not([style*="none"]) [id="stk-count-renumber"]' },   /* 시작·다시 매기기 = 칸 열쇠(6fr 한 칸) · icon 꼴 = 앱 줄 display:none → 산 노드 0 → 빈 줄 숨김(prop-sticker-count.js:215·218) */
 };
 const C73 = (sel, fill, fillX) => ({ sel, block: '73', p: 'stk', compDoc: 'section-component-73@main',
     sec: { ...C73_COMP, position: { ...POS_XY, ...ROT }, typography: BASIC_TYPO, fill, appearance: APP },
