@@ -457,7 +457,8 @@ ${std ? /* ⑤ F5-a 197·130 — 늘 보이는 슬라이더 셋 걷음 = 표준 
     if (!P.size) {
       const sizeWhy = isLine ? '선 스티커 크기는 두 끝점이 정해요 — 캔버스에서 끝점을 끌어요' : '크기는 캔버스에서 모서리를 끌어 바꿔요 — 칸은 곧 지원';
       const sw = isLine ? '' : (parseInt(block.dataset.sizeW, 10) || size), shh = isLine ? '' : (parseInt(block.dataset.sizeH, 10) || size);
-      put('size', layoutSizeRowHTML({ prefix: 'stk-na', w: { value: sw, max: 0, why: sizeWhy }, h: { value: shh, max: 0, why: sizeWhy } }));
+      const na2 = layoutSizeRowHTML({ prefix: 'stk-na', w: { value: sw, max: 0, why: sizeWhy }, h: { value: shh, max: 0, why: sizeWhy } });
+      put('size', dstd ? na2.replace('<div class="ui-layout" data-part="layout"', '<div class="ui-layout" data-part="layout" hidden') : na2);   // 깃발 켬 = 막힌 W/H 줄 hidden(꺼진 칸 0 · 지디 261227 62~66 ① · 절·패딩 줄 손 0 · 노드·id 남김) · 끔 = 옛 바이트
     }
   }
   const sqStrokeNA = !dstd && std && shape === 'square' && !isCount && !P.stroke;   // U403 A5 — 켬 = 네모 ＋ 걷음 · 끔 = 옛 막힌 ＋
