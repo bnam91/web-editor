@@ -8,8 +8,11 @@ const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimation
 const G = [['ha', 'textAlign'], ['va', 'verticalAlign']];
 for (const [attr, css] of G) test(`C 켬 표칸 data-${attr}`, async ({ page }) => {
   test.setTimeout(90000); const errs = await boot(page); await openBlock(page, 'x:showTableCellProperties');
-  await page.evaluate(() => document.querySelector('#panel-right [data-rp-tab="design"]')?.click()); await settle(page);
+  /* 정렬 단추 탭 = 다리 자리(대성 blk55 special:Cell = Component 탭) — Design 에 보이는 단추 없으면 Component 로(첫 판은 Design 만 봐 양성·음성 둘 다 단추 0 = 내 자 결함) */
+  const tabOf = async () => { for (const tab of ['design', 'component']) { await page.evaluate((t) => document.querySelector(`#panel-right [data-rp-tab="${t}"]`)?.click(), tab); await settle(page);
+    if (await page.evaluate((a) => [...document.querySelectorAll(`#panel-right [data-${a}]`)].some((b) => b.getBoundingClientRect().width > 0), attr)) return tab; } return 'none'; };
   for (const k of ['처음', '다시 그린 뒤']) {
+  const tab = await tabOf(); console.log(`[cell ${k} ${attr}] 탭 ${tab}`);
     const o = await page.evaluate(([attr, css]) => { const bs = [...document.querySelectorAll(`#panel-right [data-${attr}]`)].filter((b) => b.getBoundingClientRect().width > 0);
       const td = document.querySelector('#canvas td.cell-selected'); const b = bs.find((x) => !x.classList.contains('active'));
       return { n: bs.length, inSlot: bs.filter((x) => !x.closest('.prop-std-rest') && x.closest('.prop-std [data-rid]')).length, rid: [...new Set(bs.map((x) => x.closest('[data-rid]')?.dataset.rid || ''))], td: !!td, before: td?.style[css] || '', val: b?.dataset[attr] ?? null }; }, [attr, css]);
