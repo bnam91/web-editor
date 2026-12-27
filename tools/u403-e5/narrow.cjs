@@ -37,10 +37,16 @@ const stateWhy = (o) => { const W = SW[o.block]; if (!W) return ''; const [doc, 
  * 까닭에 앱 파일:줄(«name.js:123») 없으면 닫힘 아님 → 고칠 것 + why «cond 근거 없음» · 양성 = U403_COND_DROP=<doc> 로 그 문서 cond 지움 */
 const CDOC = {}; const condDoc = (doc) => CDOC[doc] ??= (() => { if ((process.env.U403_COND_DROP || '').split(',').includes(doc)) return null; const f = path.join(CAT, 'sections', doc + '.json'); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null; })();
 const FL = /[\w.\-/]+\.(?:js|mjs|cjs|css|html):\d+/;
+/* 장면 블럭 → 장면 이름(scene:<이름> 과 맞춤) · shortcut: 손 목록, 장면 블럭이 늘면 덤프 scene 에서 뽑기로 */
+const SCENE = { 'x:showTableCellProperties': 'cell' };
 const condWhy = (o) => { const [doc0, rest] = o.target.split(/\/(.*)/s); const doc = doc0.replace(/#.*$/, ''); const D = condDoc(doc); if (!D) return null; const rid = (rest || '').split(':')[0];
   if (doc0.endsWith('#frame')) { /* 절 틀: cond(근거 있음) 붙은 머리를 뺀 남은 머리 수 = 앱 절 수일 때만 닫힘(탑-b 261227 «남는 머리 수 = 앱 절 수») */
     const H = [...new Map((D.rows || []).filter((x) => x.kind === 'sec' && x.rid !== 'head').map((x) => [x.title, x])).values()]; const ok = H.filter((x) => x.cond && FL.test(String(x.cond))); const bad = H.filter((x) => x.cond && !FL.test(String(x.cond)));
-    const m = /앱 절 (\d+)/.exec(o.detail || ''); if (!ok.length && !bad.length) return null; if (!m) return ['', `cond 있으나 앱 절 수 못 읽음`];
+    const m = /앱 절 (\d+)/.exec(o.detail || '');
+    /* 장면 열쇠(지디 261227 (나) · 탑-b b3bbaaf 머리 줄 "scene": "scene:<이름>"): 장면 열쇠 있는 문서 = 그 장면(또는 장면 없음) 머리 중 cond 없는 수 == 앱 절 수 · 줄 장면 = SCENE[블럭] 없으면 block · 열쇠 없는 문서 = 옛 규칙 */
+    const scn = (x) => (/scene:([\w-]+)/.exec(String(x.scene || '')) || [])[1]; if (H.some(scn)) { if (!m) return ['', `장면 있으나 앱 절 수 못 읽음`]; const here = SCENE[o.block] || 'block';
+      const W = H.filter((x) => (!scn(x) || scn(x) === here) && !x.cond); return W.length === +m[1] && !bad.length ? ['cond', `카탈로그 scene:${here} 머리 cond 없는 ${W.length}(${W.map((x) => x.title).join('·').slice(0, 60)}) = 앱 절 ${m[1]}`] : ['', `scene:${here} 머리 cond 없는 ${W.length} ≠ 앱 절 ${m[1]}${bad.length ? ` · cond 근거 없음 ${bad.length}` : ''}`]; }
+    if (!ok.length && !bad.length) return null; if (!m) return ['', `cond 있으나 앱 절 수 못 읽음`];
     const left = H.length - ok.length; return left === +m[1] && !bad.length ? ['cond', `카탈로그 cond 머리 ${ok.length}(${ok.map((x) => x.title).join('·').slice(0, 60)}) 빼면 남은 ${left} = 앱 절 ${m[1]}`] : ['', `cond 뺀 남은 머리 ${left} ≠ 앱 절 ${m[1]}${bad.length ? ` · cond 근거 없음 ${bad.length}` : ''}`]; }
   const whole = !rest || doc0.includes('#'); const r = whole ? (D.rows || []).find((x) => x.kind === 'sec' && x.cond) : (D.rows || []).find((x) => x.rid === rid && x.cond);
   const c = r?.cond || (whole ? D.cond : null); if (!c) return null; return FL.test(String(c)) ? ['cond', `카탈로그 cond ${doc}${whole ? '' : '/' + rid} «${String(c).slice(0, 90)}»`] : ['', `cond 근거 없음(앱 파일:줄 빠짐) «${String(c).slice(0, 60)}»`]; };
