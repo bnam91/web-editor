@@ -217,6 +217,13 @@ test('Q1 C 페이지·목업·벡터', async ({ page }) => {
   { const a = await align6(page); const w = await rowWrap(page); await redraw(page); const b = await align6(page);
     const secOk = !!a && ['l', 'c', 'r'].every((k) => a[k] === 'on') && ['t', 'm', 'b'].every((k) => a[k] === 'lock'); const rowOk = !!b && ['t', 'm', 'b'].every((k) => b[k] === 'on') && ['l', 'c', 'r'].every((k) => b[k] === 'lock');
     console.log(`[Q1 탐침] C6 58 정렬 6 섹션 안(음성) ${sum6(a)} · 가로 줄 안(양성 · .row data-layout 걷음 = 앱 가로 줄) 부모 ${JSON.stringify(w)} → ${sum6(b)} · 섹션 꼴 ${secOk} · 세로 풀림 ${rowOk}`); }
+  // 앱 손 장면 셈(지디 t3949 «코드로 DOM 끼우기 = 근거 아님»): 앱이 만드는 가로 줄(addPresetRow img2·img3·text-img = .row[data-layout=flex])을 넣고 캔버스 모든 블럭의 flowCrossAxis 를 셈 — 'v'(세로 셋 산) 인 블럭이 0 이면 가로 줄 부모 장면은 앱 손으로 안 생김
+  { const r = await page.evaluate(async () => { for (const t of ['img2', 'img3', 'text-img']) await window.addPresetRow?.(t);
+      const B = [...document.querySelectorAll('#canvas [class*="-block"]')].filter((e) => !e.matches('.section-block'));
+      const v = B.filter((e) => window.flowCrossAxis?.(e) === 'v');
+      const rows = [...document.querySelectorAll('#canvas .row')].filter((x) => getComputedStyle(x).flexDirection.startsWith('row'));
+      return { blocks: B.length, v: v.map((e) => e.className.split(' ')[0]), flexRows: rows.length, rowKids: [...new Set(rows.flatMap((x) => [...x.children].map((c) => c.className.split(' ')[0])))] }; });
+    console.log(`[Q1 탐침] 앱 손 가로 줄: 가로 flex 줄 ${r.flexRows} · 그 바로 아래 ${JSON.stringify(r.rowKids)} · 캔버스 블럭 ${r.blocks} 중 세로 셋 산('v') ${r.v.length} ${JSON.stringify(r.v)}`); }
   await open(page, '69m');
   { const r = await page.evaluate(() => ({ g0: Q1.live(Q1.$('vb-g0-hex')), g1: Q1.live(Q1.$('vb-g1-hex')), v1: Q1.$('vb-g1-hex')?.value }));
     const ch = await changes(page, "Q1.set('vb-g0-hex', '3ad57b')"); const svg = await page.evaluate(() => Q1.blk().innerHTML.toLowerCase());
