@@ -16,6 +16,10 @@ export default {
      "grid-guide:0-0": "{p}-grid-on",
      "grid-guide:0-1": "{p}-grid-color",
      "grid-guide:end": "{p}-grid-opts-btn",
+     "grid-col-presets:0-0": "[id=\"page-grid-col-presets\"] [data-cols=\"6\"]",   /* 칼럼 프리셋 단추 하나 칸 하나(지디 261227 75 (ㄴ) · '[' 시작) · 배선 = 탑-b 무리 고유 data(깃발 켬) */
+     "grid-col-presets:0-1": "[id=\"page-grid-col-presets\"] [data-cols=\"12\"]",
+     "grid-cols-gutter:0-0": "{p}-grid-cols",
+     "grid-cols-gutter:0-1": "{p}-grid-gut",
      "padding-guide:0-0": "{p}-pad-hint-on",
      "padding-guide:0-1": "{p}-pad-hint-color",
      "reference-images:0-0": ["spl-link-count", "spl-collapse-all", "spl-expand-all"]

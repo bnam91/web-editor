@@ -9269,7 +9269,11 @@ export default {
      "43",
      "50",
      "55",
-     "x:showTableCellProperties"
+     "x:showTableCellProperties",
+     "62",
+     "63",
+     "65",
+     "66"
     ],
     "note": "not 29·37·55(지디 261227 (나) · 344 inline 이 이김 — dimensions-w 줄) · 옛 ⓔ6 «0-1 Fixed/Fill» 거둠"
    },
@@ -10010,6 +10014,25 @@ export default {
     },
     "end": "end-slot-indiv-pad",
     "rid": "grid-guide"
+   },
+   {
+    "mol": "mol-seg2",
+    "label": "short",
+    "lab": "@lbl-preset",
+    "rid": "grid-col-presets",
+    "note": "#page-grid-col-presets · js/props/prop-page.js:375-378 · 칼럼 프리셋 6·12 · grid-guide 끝 칸이 여닫는 하위 줄(처음 닫힘 · :513·519) · 지디 261227 75 (ㄴ)"
+   },
+   {
+    "mol": "mol-pad2",
+    "label": "top",
+    "lab": "@lbl-columns|@lbl-gutter",
+    "val": {
+     "0-0": "ico:hash|12",
+     "0-1": "ico:gap|10"
+    },
+    "end": "",
+    "rid": "grid-cols-gutter",
+    "note": "#page-grid-cols · #page-grid-gut · js/props/prop-page.js:379-381 · 칼럼 수 2~24 · 거터 0~80px · grid-guide 끝 칸이 여닫는 하위 줄 · 지디 261227 75 (ㄴ)"
    },
    {
     "mol": "mol-check-color",
