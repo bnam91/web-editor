@@ -23,7 +23,9 @@ test('L 켬 75 Layout Guide', async ({ page }) => {
   expect.soft(a.open !== b.open && a.f.map((x) => x.vis).join() !== b.f.map((x) => x.vis).join(), `★L2 여닫음 → aria-pressed·칸 보임 바뀜 ${JSON.stringify([a.open, b.open])}`).toBe(true);
   const c = b.f.find((x) => x.id === 'page-grid-cols')?.vis ? b : a;
   if (c === a && a.btnVis) { await page.locator('#page-grid-opts-btn').click(); await settle(page); }
-  const cols = page.locator('#page-grid-cols'); const can = await cols.isVisible().catch(() => false);
+  /* 그리드 가이드 꺼짐이면 칼럼·거터 disabled(prop-page.js syncGridDisabled) — 켜고 잼(blk55 음성 첫 판 fill 이 disabled 칸에서 시험 끝까지 기다림 = 내 자 결함) */
+  await page.evaluate(() => { const g = document.getElementById('page-grid-on'); if (g && !g.checked) g.click(); }); await settle(page);
+  const cols = page.locator('#page-grid-cols'); const can = await cols.isVisible().catch(() => false) && await cols.isEnabled().catch(() => false);
   if (can) { await cols.fill('5'); await cols.press('Enter'); await settle(page);
     await page.evaluate(() => { window.deselectAll?.(); window.showPageProperties?.(); }); await settle(page);
     await page.evaluate(() => document.querySelector('#panel-right [data-rp-tab="design"]')?.click()); await settle(page); }
@@ -32,7 +34,7 @@ test('L 켬 75 Layout Guide', async ({ page }) => {
   /* L4 프리셋(탑-b 4d95fa5ed · 켬 = 단추마다 리스너 data-page-grid-preset) — 보이는 프리셋 중 지금 칼럼과 다른 것 누름 → page-grid-cols = 그 data-cols */
   const pr = await page.evaluate(() => { const vis = (e) => { const b = e?.getBoundingClientRect(); return !!b && b.width > 0 && b.height > 0; };
     const bs = [...document.querySelectorAll('#panel-right #page-grid-col-presets .prop-preset-btn, #panel-right [data-page-grid-preset]')].filter(vis); const cur = document.getElementById('page-grid-cols')?.value;
-    const b = bs.find((x) => x.dataset.cols && x.dataset.cols !== cur && !x.disabled); if (b) b.setAttribute('data-u403-pick', '1');
+    const b = bs.find((x) => x.dataset.cols && x.dataset.cols !== cur && !x.disabled);   /* 그리드 켬 상태(L3 에서 켬) */ if (b) b.setAttribute('data-u403-pick', '1');
     return { n: bs.length, inSlot: bs.filter((x) => !x.closest('.prop-std-rest') && x.closest('.prop-std [data-rid]')).length, cols: b?.dataset.cols ?? null }; });
   if (pr.cols) { await page.locator('#panel-right [data-u403-pick="1"]').click(); await settle(page); }
   const pv = await page.evaluate(() => document.getElementById('page-grid-cols')?.value ?? null);
@@ -45,7 +47,7 @@ test('L 켬 75 Layout Guide', async ({ page }) => {
 test('L 끔 75 프리셋', async ({ page }) => {
   test.setTimeout(90000); const errs = await boot(page); await openBlock(page, '75');
   const redraw = async () => { await page.evaluate(() => { Object.keys(window.dstdApply.FAMILY).forEach((k) => { window.dstdApply.FAMILY[k] = false; }); window.deselectAll?.(); window.showPageProperties?.(); }); await settle(page);
-    await page.evaluate(() => { const b = document.getElementById('page-grid-opts-btn'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); }); await settle(page); };
+    await page.evaluate(() => { const b = document.getElementById('page-grid-opts-btn'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); const g = document.getElementById('page-grid-on'); if (g && !g.checked) g.click(); }); await settle(page); };
   for (const k of ['처음', '다시 그린 뒤']) { await redraw();
     const pr = await page.evaluate(() => { const vis = (e) => { const b = e?.getBoundingClientRect(); return !!b && b.width > 0 && b.height > 0; };
       const bs = [...document.querySelectorAll('#page-grid-col-presets .prop-preset-btn')].filter(vis); const cur = document.getElementById('page-grid-cols')?.value;
