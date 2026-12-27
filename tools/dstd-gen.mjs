@@ -25,9 +25,9 @@ const BUNDLE_OF_FILE = {
   'prop-sticker': 'sticker', 'prop-annotation': 'sticker',
   'prop-graph': 'chart', 'prop-grid': 'chart', 'prop-table': 'chart',
   'prop-multisel': 'misc', 'prop-page': 'misc',
-  'prop-joker': 'next', 'prop-row': 'next', 'prop-table-cell': 'next',
+  'prop-joker': 'next', 'prop-row': 'next', 'prop-table-cell': 'chart',   // 칸 장면 = chart 묶음(지디 261227 (가))
 };
-const NEXT_IDS = new Set(['82', '83', '56', 'x:showTableCellProperties', 'x:showRowProperties']);
+const NEXT_IDS = new Set(['82', '83', '56', 'x:showRowProperties']);   // x:showTableCellProperties 뺌 — chart.js 손 다리 칸 장면 몸이 품음(지디 261227 blk55 G2 (가) · 47382bf1f ng·ngc 꼴)
 export const BUNDLES = ['text', 'asset', 'shape', 'frame', 'card', 'sticker', 'chart', 'misc', 'next'];
 
 /* 앱 id 끝말(접두어 뗀 것) → [rid, 칸 차례 | 'end' | 'head:<끝 부품>'] · 절마다 · 첫 맞는 것이 이김 */
