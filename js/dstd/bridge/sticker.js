@@ -154,7 +154,7 @@ export default {
      'special:Label Border': { skip: ['row-4'] },   /* 지디 판 — 둘째 줄 = 칸 0(색·굵기는 위 줄 한 몸) → 걷음 */
      position: { skip: ['alignment:end', 'rotation'] },
      typography: { skip: ['font', 'weight-size:0-0', 'text-style', 'line-height', 'text-alignment'] },
-     fill: { skip: NO_TB },   /* 현빈 261223 ② — 글자색·바탕색 = Color 줄 통째(annot-fill-box) 안 → 따로 줄 0 */
+     fill: { skip: NO_TB, stateWhy: { color: '현빈 261223 ② Color 줄 한 몸(바탕·글자색 한 덩이 annot-fill-box) · prop-annotation.js:465-470 · 지디 (가) 확정' } },   /* 현빈 261223 ② — 글자색·바탕색 = Color 줄 통째(annot-fill-box) 안 → 따로 줄 0 · stateWhy = e5 까닭 칸만(apply 안 읽음 · keepOld 는 apply 꼴 바꿔 안 씀) */
     } },
   { sel: '.sticker-block', block: '59', p: 'stk', compDoc: 'section-component-59@main',
     sec: {
