@@ -107,7 +107,7 @@ function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = 
   /* 모듈 안 줄(판정 ④) — 열쇠 '<모듈 줄 rid>/<안 rid>' 먼저 · 없으면 '<안 rid>' */
   const modOf = (row) => row.parentElement?.closest('[data-mod][data-rid]')?.dataset.rid;
   const kOf = (row, k) => { const m = modOf(row); return m && map[`${m}/${k}`] !== undefined ? `${m}/${k}` : k; };
-  const place = (L) => { if (L.n.closest('.prop-std')) return L.n; const body0 = L.n.closest('.prop-sec-body'); const sh = shellWrap(L.n, body0); return sh; };
+  const place = (L) => { if (L.n.closest('.prop-std')) return L.n; const body0 = L.n.closest('.prop-sec-body'); const box = L.n.parentElement?.closest('.prop-icon-input'); const sh = shellWrap(box && body0?.contains(box) && box.querySelectorAll(CTRL).length === 1 ? box : L.n, body0); return sh; };   /* 숫자 칸 = 상자째(끌기 손잡이 -scrub·단위 px 같이 · 지디 261227 blk62 «한 기능 한 집» · 라이너 글자 크기 등) — 상자에 칸이 하나일 때만 */
   const rows0 = docRows.filter((r) => r.kind !== 'sec' && r.kind !== 'sub');
   /* mol-hint 줄 val 글(«Ratio» 등 · labels 키) = 틀이 그린 글을 앱도 보임(지디 261227 판 (가)) — 다리 열쇠 없는 칸만 · 앱 칸이 오면 그것 */
   const HINT = new Set(docRows.filter((r) => r.mol === 'mol-hint' && r.val && r.rid).map((r) => r.rid));
@@ -228,7 +228,8 @@ function compBody(panel, title, first = false) {
     s.dataset.stdCompSec = '';
     const last = [...panel.querySelectorAll(`:scope > ${COMP_SEC}`)].pop(), hold = panel.querySelector(':scope > .prop-std-drop');
     const head = first && panel.querySelector(`:scope > ${COMP_SEC}`);   /* kind 머리 = 문서 맨 앞(31 cvb-ratio · 69) → 첫 Component 절 앞 */
-    if (head) head.before(s); else if (last) last.after(s); else if (hold) hold.before(s); else panel.appendChild(s);
+    const tail = panel.querySelector(':scope > .prop-section:is([data-sec="template"], [data-sec="export"])');   /* 절 차례 정본 v1.2 …Effects→[Special]→Templates→Export — Component 절 없는 블럭(gradient·label-group·vector)도 Templates 앞(지디 261227 G1) */
+    if (head) head.before(s); else if (last) last.after(s); else if (tail) tail.before(s); else if (hold) hold.before(s); else panel.appendChild(s);
   }
   return s.querySelector(':scope > .prop-sec-body');
 }
