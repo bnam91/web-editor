@@ -9332,8 +9332,12 @@ export default {
      "41",
      "42",
      "47",
+     "59",
+     "61",
+     "64",
      "68",
      "72",
+     "73",
      "x:showTableCellProperties"
     ]
    },
