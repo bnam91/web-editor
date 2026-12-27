@@ -42,7 +42,7 @@ const C73_COMP = {
  'special:Marking': { 'stk-count-group:0-0': 'stk-count-group', 'stk-count-start:0-0': '[id="stk-count-start-row"]:not([style*="none"]) [id="stk-count-start"]', 'stk-count-renumber:0-0': '[id="stk-count-renumber-row"]:not([style*="none"]) [id="stk-count-renumber"]' },   /* 시작·다시 매기기 = 칸 열쇠(6fr 한 칸) · icon 꼴 = 앱 줄 display:none → 산 노드 0 → 빈 줄 숨김(prop-sticker-count.js:215·218) */
 };
 const C73 = (sel, fill, fillX) => ({ sel, block: '73', p: 'stk', compDoc: 'section-component-73@main',
-    sec: { ...C73_COMP, position: { ...POS_XY, ...ROT }, typography: BASIC_TYPO, fill, appearance: APP },
+    sec: { ...C73_COMP, position: { ...POS_XY, ...ROT }, typography: BASIC_TYPO, fill, appearance: APP, layout: { 'dimensions:0-0': '{p}-count-size-num' } },
     exc: {
      layout: LAY_X,
      stroke: { skip: ['*'] }, effects: { skip: ['*'] },
@@ -69,9 +69,9 @@ export default {
      kind: { drop: ['stk-shape-section', 'stk-hlb-doodle-section'] }, 'special:Highlight': { body: '[id="stk-hlb-section"]', stateWhy: { 'stk-hlb-amp-num': '선 꼴 wavy·circle·double 일 때만(prop-sticker.js:322-323 · 이름표 :138 _HLB_AMP_LABEL)', 'stk-hlb-period-num': '선 꼴 wavy 일 때만(prop-sticker.js:324-325)' } },   /* 상태 줄 까닭(지디 261227 ⓑ · 탑 인텔 양성 b79b72f2f) */
     } },
   { sel: '.sticker-block[data-shape="highlight"]', block: '64', p: 'stk', compDoc: 'section-component-64@main',
-    sec: { kind: { ...FAV, ...SHAPE }, fill: { color: 'stk-hl-fill-box' }, appearance: APP },
+    sec: { kind: { ...FAV, ...SHAPE }, fill: { color: 'stk-hl-fill-box' }, layout: { 'dimensions:0-0': '{p}-hl-w-num', 'dimensions:0-1': '{p}-hl-h-num', 'dimensions:end': '{p}-hl-ratio' }, appearance: APP },
     exc: {
-     layout: LAY_X,
+     layout: {},   /* gap = 카탈로그 not(대성 8f558e4) 한 집 · skip 걷음 */
      position: POS_NONE, typography: { skip: ['*'] }, stroke: { skip: ['*'] }, effects: { skip: ['*'] },
      fill: { skip: NO_TB },
      kind: SHAPE_X,
@@ -96,19 +96,19 @@ export default {
      stroke: { 'stroke-sides': 'stk-text-stroke-section' },
      appearance: { corners: 'stk-t-app' },
      effects: { effects: 'stk-t-fx-shadow' },
-     layout: { 'indiv-pad': '{p}-pad-x-num' },   /* 지디 261227 — 좌우·상하 패딩 슬롯 줄 통째 → indiv-pad 줄(75·mdl 선례 · prop-sticker.js:410-412 · 사방 개별 아님) */
+     layout: { 'indiv-pad': '{p}-pad-x-num', 'dimensions:0-0': ['{p}-boxw-num', '{p}-boxw-mode'], 'dimensions:0-1': '{p}-h-auto' },   /* W 칸 + 끝 너비 모드 select · H = 늘 Hug(prop-sticker.js:370-373) */   /* 지디 261227 — 좌우·상하 패딩 슬롯 줄 통째 → indiv-pad 줄(75·mdl 선례 · prop-sticker.js:410-412 · 사방 개별 아님) */
     },
     exc: {
-     layout: LAY_X,
+     layout: { drop: ['{p}-ratio'] },   /* gap = 카탈로그 not(대성 8f558e4) 한 집 · skip 걷음 · 막힌 비율 단추(사슬 없음 · _layout-section.js:92) = 꺼진 가짜 단추 0 */
      position: POS_XY_X,
      typography: { skip: ['line-height:0-0'] },
      fill: { skip: TXT_FILL_SKIP, drop: ['[id="stk-text-sticker-section"] > .prop-color-row[data-own="typography"]'] },
      kind: { drop: ['stk-shape-section', 'stk-text-presets-section'] },
     } },
   { sel: '.sticker-block[data-shape="icon"]', block: '61', p: 'stk-icon', compDoc: 'section-component-61@main',
-    sec: { kind: { ...FAV, ...SHAPE }, content: { 'stk-icon-replace:0-0': 'stk-icon-replace' }, position: ROT, fill: { color: 'stk-icon-fill-box' }, appearance: APP },
+    sec: { kind: { ...FAV, ...SHAPE }, content: { 'stk-icon-replace:0-0': 'stk-icon-replace' }, layout: { 'dimensions:0-0': '{p}-size-num' }, position: ROT, fill: { color: 'stk-icon-fill-box' }, appearance: APP },
     exc: {
-     layout: LAY_X,
+     layout: {},   /* gap = 카탈로그 not(대성 8f558e4) 한 집 · skip 걷음 */
      typography: { skip: ['*'] }, stroke: { skip: ['*'] }, effects: { skip: ['*'] },
      position: POS_XY_X,
      fill: { skip: NO_TB },
@@ -151,10 +151,10 @@ export default {
      fill: { color: 'annot-fill-box' },
      stroke: { 'stroke-sides': 'annot-line-stroke' },
      appearance: { corners: 'annot-label-app' },
-     layout: { 'indiv-pad': '{p}-label-pad-num' },   /* 지디 261227 — 사방 한 값 패딩 슬롯 줄 통째 → indiv-pad 줄(prop-annotation.js:454 · 라벨 글 판만 · 그림 판도 같은 칸) */
+     layout: { 'indiv-pad': '{p}-label-pad-num', 'dimensions:0-0': ['{p}-label-w', '{p}-label-w-mode', '{p}-img-size-num'] },   /* 글 판 = 너비 + 모드 · 그림 판 = 크기 한 칸(prop-annotation.js:447-451) */   /* 지디 261227 — 사방 한 값 패딩 슬롯 줄 통째 → indiv-pad 줄(prop-annotation.js:454 · 라벨 글 판만 · 그림 판도 같은 칸) */
     },
     exc: {
-     layout: LAY_X,
+     layout: { drop: ['{p}-label-ratio'] },   /* gap = 카탈로그 not(대성 8f558e4) 한 집 · skip 걷음 · 막힌 비율 단추(prop-annotation.js:449 chain blocked) = 꺼진 가짜 단추 0 */
      effects: { skip: ['*'] },   /* 지디 판 — 옛 dimIfMissing 둘 걷음: 글 라벨 판 그림 올리기 칸 · 회전 없는 끝 모양의 회전 칸 = 그 판엔 칸 없음(빈 칸 · 흐림 0) · 있는 판 = 산 다리 */
      'special:Label Border': { skip: ['row-4'] },   /* 지디 판 — 둘째 줄 = 칸 0(색·굵기는 위 줄 한 몸) → 걷음 */
      position: { skip: ['alignment:end', 'rotation'] },
@@ -165,11 +165,12 @@ export default {
     sec: {
      kind: { ...FAV, ...SHAPE },
      content: { 'stk-mode-img:0-0': 'stk-mode-img', 'stk-text:0-0': ['stk-text-section', 'stk-image-section'] },   /* 글 칸 ↔ 그림 꼴(#stk-img-drop·#stk-img-clear) = 감싸개 둘째(Image mode 가 둘의 display 를 바꿈) */
+     layout: { 'dimensions:0-0': '{p}-size-num' },   /* 77 표 · prop-sticker.js:332 Size 한 칸 */
      'special:Burst': { 'stk-burst-teeth-num:0-0': 'stk-burst-teeth-num', 'stk-burst-depth-num:0-0': 'stk-burst-depth-num', 'stk-burst-round-num:0-0': 'stk-burst-round-num', 'stk-burst-ring:0-0': 'stk-burst-ring' },   /* D4e 새 절 · 앱 = shape burst 일 때만 절 섬(prop-sticker.js:429~435) */
      'special:Mark': { 'stk-ring-text:0-0': 'stk-ring-text', 'stk-ring-size-num:0-0': 'stk-ring-size-num', 'stk-ring-bc:0-0': 'stk-ring-bc-hex', 'stk-sub-text:0-0': 'stk-sub-text' },
      position: { ...POS_XY, ...ROT }, typography: BASIC_TYPO, fill: STK_FILL, stroke: { 'stroke-sides': 'stk-ring-stroke' }, appearance: APP },
     exc: {
-     layout: LAY_X,
+     layout: {},   /* gap = 카탈로그 not(대성 8f558e4) 한 집 · skip 걷음 */
      effects: { skip: ['*'] },
      position: POS_XY_X,
      typography: TYPO_BASIC_X,
