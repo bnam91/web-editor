@@ -102,6 +102,7 @@ export default {
       },
       exc: {
         layout: { skip: ['dimensions', 'exclude-padding', 'clip-content'] },
+        'special:Step': { drop: ['[data-sec-state="special:Badge"]'] },   /* 35 옛 Badge 절 = 껍데기(유일 컨트롤 #stb-start-number·#stb-badge-fmt-select prop-step.js:190-191 = 같은 노드가 Step 절로 옮겨감 · dataset.startNumber·badgeFormat 한 집 · 잃는 기능 0 · 지디 261227) */
         typography: { skipWhy: { 'weight-size:0-0': '스텝 굵기 기능 없음 — 그리개는 크기 셋만 읽고(step-block.js:74-76 numSize·titleSize·descSize) 굵기는 600·700 박힘(:109 · :223-224 font-weight)' }, skip: TYPO_SIZE_ONLY },
         fill: { skip: FILL_NONE },
         effects: { skip: ['*'] },
@@ -118,6 +119,7 @@ export default {
       exc: {
         layout: { skip: ['dimensions', 'exclude-padding', 'clip-content'] },
         
+        'special:Cell': { stateWhy: { '*': '절째 = 칸을 골랐을 때만 칸 절이 있어요(prop-comparison.js:163 _cellRows.length · :164 #cmp-cell-section)' } },
         fill: { stateWhy: { 'color-bg:0-0': '칸을 골랐을 때만 칸 바탕 줄이 있어요(prop-comparison.js:172 _cells · :193 fillSectionHTML cmpc-bg)' }, skip: ['color', 'cvar'] },
         typography: { stateWhy: { font: '칸을 골랐을 때만(글 칸) 칸 글 줄이 있어요(prop-comparison.js:172 _cells · :176 _cellOnlyText)', 'text-style': '칸을 골랐을 때만(글 칸) 칸 글 줄이 있어요(prop-comparison.js:172 _cells · :176 _cellOnlyText)', 'line-height:0-0': '칸을 골랐을 때만(글 칸) 칸 글 줄이 있어요(prop-comparison.js:172 _cells · :176 _cellOnlyText)', 'line-height:0-1': '칸을 골랐을 때만(글 칸) 칸 글 줄이 있어요(prop-comparison.js:172 _cells · :176 _cellOnlyText)', 'text-alignment:0-0': '칸을 골랐을 때만(글 칸) 칸 글 줄이 있어요(prop-comparison.js:172 _cells · :176 _cellOnlyText)', 'weight-size:0-0': '칸을 골랐을 때만(글 칸) 칸 글 줄이 있어요(prop-comparison.js:172 _cells · :176 _cellOnlyText)' } },
         effects: { skip: ['*'] }, selection: { skip: ['*'] },
