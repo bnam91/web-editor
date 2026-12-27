@@ -452,7 +452,8 @@ ${std ? /* ⑤ F5-a 197·130 — 늘 보이는 슬라이더 셋 걷음 = 표준 
     const isLine = isArrow || isHlB;
     const xyWhy = isLine ? '선 스티커 자리는 두 끝점이 정해요 — 캔버스에서 끝점을 끌어요' : '스티커 자리는 캔버스에서 끌어 옮겨요 — X/Y 칸은 곧 지원';
     const na = ' disabled';
-    if (!isCoin) P.position = positionSectionHTML({ prefix: 'stk-xy', posEl: null, xy: false, liveXY: { xId: 'stk-xy-x', yId: 'stk-xy-y', x: parseInt(block.dataset.x, 10) || 0, y: parseInt(block.dataset.y, 10) || 0, xAttrs: na, yAttrs: na, title: xyWhy } }) + (P.position || '');
+    if (!isCoin) { const xy = positionSectionHTML({ prefix: 'stk-xy', posEl: null, xy: false, liveXY: { xId: 'stk-xy-x', yId: 'stk-xy-y', x: parseInt(block.dataset.x, 10) || 0, y: parseInt(block.dataset.y, 10) || 0, xAttrs: na, yAttrs: na, title: xyWhy } });
+      P.position = (dstd ? xy.replace('<div class="prop-lhls-row">', '<div class="prop-lhls-row" hidden>') : xy) + (P.position || ''); }   // 깃발 켬 = 막힌 X/Y 줄 hidden(꺼진 칸 0 · 지디 261227 · 노드·id 남김) · 끔 = 옛 바이트
     if (!P.size) {
       const sizeWhy = isLine ? '선 스티커 크기는 두 끝점이 정해요 — 캔버스에서 끝점을 끌어요' : '크기는 캔버스에서 모서리를 끌어 바꿔요 — 칸은 곧 지원';
       const sw = isLine ? '' : (parseInt(block.dataset.sizeW, 10) || size), shh = isLine ? '' : (parseInt(block.dataset.sizeH, 10) || size);
