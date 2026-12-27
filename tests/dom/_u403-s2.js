@@ -176,6 +176,7 @@ function defineSpot(spot) {
     for (const n of spot.blocks) {
       let r;
       try { r = await judgeBlock(page, spot, n); } catch (e) { throw new Error(`블럭 ${n} 장면 실패(빨강으로 안 침): ${String(e.message).split('\n')[0]}`); }
+      if (spot.e5?.[n]) { test.info().annotations.push({ type: 'e5-판', description: `${n}: ${spot.e5[n]}` }); expect.soft(r.ok, `블럭 ${n}(${r.placed.fam} · ${r.placed.label}) · e5 판 «${spot.e5[n]}» = 틈 그대로여야 · 실제 ${JSON.stringify(r.act)}`).toBe(false); continue; }
       expect.soft(r.ok, `블럭 ${n}(${r.placed.fam} · ${r.placed.label}) · 기대 ${JSON.stringify(r.exp)} · 실제 ${JSON.stringify(r.act)}${r.why ? ' · ' + r.why : ''}`).toBe(true);
     }
     expect(errs, 'pageerror 0').toEqual([]);

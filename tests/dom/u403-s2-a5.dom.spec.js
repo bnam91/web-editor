@@ -133,7 +133,7 @@ const SPOTS = [
 ]
 },
 {
-"spot": "U062",
+"spot": "U062", "e5": {"82": "일부러 둠 · e5 blk60 · 8910 CTGTB4 82 · tab Design · sec template · f «ss-tpl-toggle · ss-tpl-folder · ss-tpl-fol"},
 "kind": "머리 끝 빠짐/더함",
 "target": "section-template@main#head",
 "root": "나",
@@ -192,7 +192,7 @@ const SPOTS = [
 ]
 },
 {
-"spot": "U087",
+"spot": "U087", "e5": {"31": "일부러 둠 · e5 blk60 · js/dstd/bridge/card.js:166 «effects: { skip: ['*'] }, selection: { skip: ['*'] },»"},
 "kind": "절 없음",
 "target": "section-selection@main",
 "root": "나",
@@ -203,7 +203,7 @@ const SPOTS = [
 ]
 },
 {
-"spot": "U089",
+"spot": "U089", "e5": {"36": "닫힘(까닭) · e5 blk60 · 다리 skip selection.* «채팅 두 글자색은 Component Chat 절에 있어요(한 집 · 지디 261227 36 (나) · prop-chat.js"},
 "kind": "머리 끝 빠짐/더함",
 "target": "section-selection@main#head",
 "root": "나",
@@ -226,7 +226,7 @@ const SPOTS = [
 ]
 },
 {
-"spot": "U091",
+"spot": "U091", "e5": {"ng": "닫힘(까닭) · e5 blk60 · 다리 skip export.* «프레임 패널엔 내보내기 절이 없어요 — Export 는 섹션(70·71·74 · prop-section.js)만 · prop-fr"},
 "kind": "절 없음",
 "target": "section-export@main",
 "root": "나",

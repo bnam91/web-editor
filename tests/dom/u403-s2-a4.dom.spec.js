@@ -96,7 +96,7 @@ const SPOTS = [
 ]
 },
 {
-"spot": "U081",
+"spot": "U081", "e5": {"29": "닫힘(까닭) · e5 blk60 · 다리 state effects.* «붙일 효과가 있을 때만 절이 서요 — 블럭 바탕 켬(배경 그림자)·원 그림 줄 고름(원 효과) · 없으면 절째 안 섬(prop"},
 "kind": "머리 끝 빠짐/더함",
 "target": "section-effects@main#head",
 "root": "나",
@@ -130,7 +130,7 @@ const SPOTS = [
 ]
 },
 {
-"spot": "U126",
+"spot": "U126", "e5": {"72": "닫힘(까닭) · e5 blk60 · 앱 hideEmptySecs — 산 컨트롤 0 인 절은 숨김(지디 261227)"},
 "kind": "절 없음",
 "target": "section-layout@main",
 "root": "나",

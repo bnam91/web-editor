@@ -164,6 +164,7 @@ async function runSpot(test, page, s, neg) {
   else if (!neg && s.root === '다' && !s.closed && !process.env.U403_NOFAIL) test.fail(true, '[M0 전 빨강=예상] root 다 · 문서 판 합친 뒤 판정');
   for (const r of R) {
     if (r.moot) test.info().annotations.push({ type: '잴 것 없음', description: `${r.n}: ${r.moot}` });
+    else if (!neg && !s.posRed && s.e5?.[r.n]) { test.info().annotations.push({ type: 'e5-판', description: `${r.n}: ${s.e5[r.n]}` }); expect.soft(r.ok, `${s.spot} 블럭 ${r.n}(${r.placed}) · e5 판 «${s.e5[r.n]}» = 틈 그대로여야 · 실제 = ${r.msg || '문서대로(틈 닫힘 → 장부 다시)'}`).toBe(false); }
     else expect.soft(r.ok, `${s.posRed ? `${s.spot} ${s.posRed}` : neg ? '음성' : s.spot} 블럭 ${r.n}(${r.placed}) · 기대 = ${s.target} 문서대로(sections.js${KIND[s.kind] === 'secAdd' ? ' · design-tab main' : ''}) · 실제 = ${r.msg}`).toBe(true);
   }
   expect.soft(errs.filter((e) => !/ResizeObserver/.test(e)), 'pageerror 0').toEqual([]);
