@@ -5,7 +5,7 @@
 const { test, expect } = require('@playwright/test');
 const { boot, openBlock } = require('./_u403-S3.js');
 const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 150)))));
-const G = [['63', 'style'], ['65', 'arrow-kind'], ['65', 'arrow-head'], ['65', 'arrow-tip'], ['73', 'count-style'], ['73', 'count-shape'], ['73', 'label-pos'], ['x:showAnnotationProperties', 'mode']];
+const G = [['63', 'style', 3], ['65', 'arrow-kind', 4], ['65', 'arrow-head', 3], ['65', 'arrow-tip', 2], ['73', 'count-style', 3], ['73', 'count-shape', 3], ['73', 'label-pos', 4], ['x:showAnnotationProperties', 'mode', 2]];   /* 셋째 = 앱 단추 수(탑-b 0c389e41c BTNS · 섞이면 빨) */
 const press = async (page, attr, tag) => {
   const pick = await page.evaluate((attr) => { const bs = [...document.querySelectorAll(`#panel-right .prop-align-btn[data-${attr}]`)].filter((b) => b.getBoundingClientRect().width > 0);
     const b = bs.find((x) => !x.classList.contains('active')); return { n: bs.length, val: b?.getAttribute(`data-${attr}`) ?? null }; }, attr);
@@ -17,7 +17,7 @@ const press = async (page, attr, tag) => {
   console.log(`[btn ${tag}] 단추 ${pick.n} · 누른 ${pick.val} · active ${JSON.stringify(o.act)} · dataset 바뀜 ${o.changed}`);
   return { ...pick, ...o };
 };
-for (const flag of ['켬', '끔']) for (const [n, attr] of G) test(`A ${flag} ${n} data-${attr}`, async ({ page }) => {
+for (const flag of ['켬', '끔']) for (const [n, attr, want] of G) test(`A ${flag} ${n} data-${attr}`, async ({ page }) => {
   test.setTimeout(90000); const errs = await boot(page); await openBlock(page, n);
   const id = await page.evaluate(() => document.querySelector('#canvas .selected[id]')?.id || '');
   if (flag === '끔') { await page.evaluate((id) => { Object.keys(window.dstdApply.FAMILY).forEach((k) => { window.dstdApply.FAMILY[k] = false; }); window.selectBlock(id); }, id); await settle(page); }
@@ -27,6 +27,7 @@ for (const flag of ['켬', '끔']) for (const [n, attr] of G) test(`A ${flag} ${
   await page.evaluate(() => document.querySelector('#panel-right [data-rp-tab="component"]')?.click()); await settle(page);
   const b = await press(page, attr, `${flag} ${n} ${attr} 다시 그린 뒤`);
   for (const [k, r] of [['처음', a], ['다시 그린 뒤', b]]) {
+    expect.soft(r.n, `★${k} 그 무리 단추 수 = 앱 단추 ${want}(섞임 0) ${JSON.stringify(r)}`).toBe(want);
     expect.soft(r.n >= 2 && r.val !== null, `${k} 단추 ≥2·안 눌린 단추 있음 ${JSON.stringify(r)}`).toBe(true);
     expect.soft(r.act, `★${k} 누른 단추만 active ${JSON.stringify(r)}`).toEqual([r.val]);
     expect.soft(r.changed, `★${k} 블럭 값 바뀜 ${JSON.stringify(r)}`).toBe(true);
