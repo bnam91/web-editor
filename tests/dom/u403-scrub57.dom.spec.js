@@ -27,13 +27,14 @@ test('K0~K4 57 칸 손잡이 = 같은 슬롯 · 넘침 0 · 끌기 = 값 바뀜'
         const R = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; };
         const inside = (a, b) => a.l >= b.l - 0.5 && a.r <= b.r + 0.5 && a.t >= b.t - 0.5 && a.b <= b.b + 0.5;
         const vis = !!s && s.getClientRects().length > 0 && getComputedStyle(s).visibility !== 'hidden';
-        return { id, vis, same: !!sl && !!s && s.closest('.slot') === sl, fit: !!sl && vis && inside(R(s), R(sl)) && inside(R(i), R(sl)), dis: i.disabled };
+        return { id, vis, same: !!sl && !!s && s.closest('.slot') === sl, fit: !!sl && vis && inside(R(s), R(sl)) && inside(R(i), R(sl)), dis: i.disabled, num: i.scrollWidth <= i.clientWidth + 1, cw: Math.round(i.clientWidth), sw: i.scrollWidth };
       }), IDS);
       for (const c of cells) {
         met.add(c.id);
         expect.soft(c.vis, `K1 ${n}/${t} #${c.id}-scrub 보임`).toBe(true);
         expect.soft(c.same, `K2 ${n}/${t} #${c.id} 손잡이 = 칸과 같은 .slot`).toBe(true);
         expect.soft(c.fit, `K3 ${n}/${t} #${c.id} 손잡이·칸 = .slot 안(넘침 0)`).toBe(true);
+        expect.soft(c.num, `K3b ${n}/${t} #${c.id} 숫자 안 잘림(scrollWidth ${c.sw} ≤ clientWidth ${c.cw} · 지디 261228 ② 숫자 보임)`).toBe(true);
         if (!c.vis || c.dis) continue;
         const sc = page.locator(`#${c.id}-scrub`); await sc.scrollIntoViewIfNeeded();
         const v0 = await page.locator(`#${c.id}`).inputValue(); const b = await sc.boundingBox();
