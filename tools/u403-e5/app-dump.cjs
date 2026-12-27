@@ -78,12 +78,23 @@ const cssNow = (page) => page.evaluate(() => { const flat = (sh) => { try { retu
 /* 탭 단추 = 보이고 안 막혔을 때만 · 이미 고른 탭은 안 누름(다시 그리면 칸 id 번호만 바뀜) · 돌림 = 그 탭이 골려 있나(막힌 Component 탭 = false = 빈 덤프) */
 const tab = (page, t) => page.evaluate((x) => { const b = document.querySelector(`#panel-right .prop-panel-tabs [data-rp-tab="${x}"]`); if (!b || b.disabled || !b.getClientRects().length) return false; if (b.getAttribute('aria-selected') !== 'true') b.click(); return b.getAttribute('aria-selected') === 'true'; }, t);
 const stable = (page) => page.waitForFunction(() => new Promise((res) => requestAnimationFrame(() => { const a = document.getElementById('panel-right').innerHTML; requestAnimationFrame(() => res(a === document.getElementById('panel-right').innerHTML)); })), null, { timeout: 30000 });
+/* «효과 있는 판» 장면(대성 261227 ① · 탑): U403_FX=<종류>(예 reflect) 면 덤프 전 보이는 #<P>-fx-add 고르개로 효과 하나 넣음(앱 배선 그대로 change) — 없는 종류면 첫 항목 · 끔 = 옛 덤프 그대로 · head.fx 에 찍음 */
+const FX = process.env.U403_FX || '';
+async function addFx(page) {
+  if (!FX) return null;
+  await tab(page, 'design'); await settle(page); if (await unfold(page)) await settle(page);
+  const r = await page.evaluate((want) => { const s = [...document.querySelectorAll('#panel-right select[id$="-fx-add"]')].find((e) => e.getClientRects().length && !e.disabled); if (!s) return null;
+    const v = [...s.options].map((o) => o.value).filter(Boolean); const pick = v.includes(want) ? want : v[0]; if (!pick) return `${s.id}=항목 없음`; s.value = pick; s.dispatchEvent(new Event('change', { bubbles: true })); return `${s.id}=${pick}`; }, FX);
+  if (r) { await settle(page); await stable(page); }
+  return r;
+}
 async function dumpScene(page, n) {
   await page.evaluate(() => { Object.keys(window.dstdApply.FAMILY).forEach((k) => { window.dstdApply.FAMILY[k] = true; }); });
   await page.evaluate(() => { if (typeof _cntMode !== 'undefined' && _cntMode) exitCountStickerMode(); document.querySelectorAll('#canvas .section-block').forEach((s) => s.remove()); window.deselectAll?.(); });
   if (n !== '70' && n !== '71' && n !== '73' && n !== '74' && n !== '75') await page.evaluate(async () => { await window.addSection(); window.selectSection([...document.querySelectorAll('#canvas .section-block')].pop()); });
   await SCENE[n](page); await settle(page); await stable(page);
   const head = await page.evaluate(() => { const t = window.__adT; return { sels: (window.__u5SELS || []).filter((s) => { try { const q = s.split('|')[1]; const P = document.getElementById('panel-right'); return !!t?.matches(q) || (/^\[data-dstd-panel/.test(q) && !!(P?.matches(q) || P?.querySelector(q))); } catch { return false; } }), fam: t ? window.dstdApply?.famOf?.(t) : undefined, family: { ...window.dstdApply?.FAMILY }, label: document.querySelector('#panel-right .prop-block-label')?.textContent.trim().replace(/\s+/g, ' ').slice(0, 80) }; });
+  { const fx = await addFx(page); if (fx) head.fx = fx; }
   await tab(page, 'design'); await settle(page); if (await unfold(page)) await settle(page);
   const design = await page.evaluate(grab, [FEATSRC, KEEP_RULEHID]);
   const hasComp = await tab(page, 'component'); await settle(page); if (hasComp && await unfold(page)) await settle(page);
@@ -100,6 +111,7 @@ async function dumpOne(page, n) {
   await page.evaluate((c) => window.openPanelForBlock([...document.querySelectorAll(`#canvas .${c}`)].find((e) => !window.__adBefore.has(e))), cls); await settle(page);
   const head = await page.evaluate((c) => { const t = [...document.querySelectorAll(`#canvas .${c}`)].find((e) => !window.__adBefore.has(e));
     return { sels: (window.__u5SELS || []).filter((s) => { try { const q = s.split('|')[1]; const P = document.getElementById('panel-right'); return !!t?.matches(q) || (/^\[data-dstd-panel/.test(q) && !!(P?.matches(q) || P?.querySelector(q))); } catch { return false; } }), fam: window.dstdApply?.famOf?.(t), family: { ...window.dstdApply?.FAMILY }, label: document.querySelector('#panel-right .prop-block-label')?.textContent.trim().replace(/\s+/g, ' ').slice(0, 80) }; }, cls);
+  { const fx = await addFx(page); if (fx) head.fx = fx; }
   await tab(page, 'design'); await settle(page); if (await unfold(page)) await settle(page);
   const design = await page.evaluate(grab, [FEATSRC, KEEP_RULEHID]);
   const hasComp = await tab(page, 'component'); await settle(page); if (hasComp && await unfold(page)) await settle(page);
