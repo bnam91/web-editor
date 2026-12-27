@@ -86,7 +86,7 @@ const NG_COMP = {
   ...BG_COMP,
 };
 const NG_COMPX = { 'special:Grid': { stateWhy: { 'ss-grid-band-rowh': '행 머리띠를 고를 때만 그려요(prop-frame.js:432 _band · :438)', 'ss-grid-band-colw': '열 머리띠를 고를 때만 그려요(prop-frame.js:432 _band · :435)' }, notes: omitsIf(dims(['ss-grid-bbg-off:0-0', 'ss-grid-merge-range:0-0'], GRID_WHY)) } };   /* 9 줄 stateWhy(지디 261227 · 빈 줄 숨김 판 · e5 닫힘 state) */
-const NGC_COMP = { kind: { 'ss-gcell-at:0-0': ['ss-gcell-at', 'ss-gcell-span'], 'ss-gcell-merge-right:0-0': ['ss-gcell-merge-right', 'ss-gcell-merge-down', 'ss-gcell-unmerge'] }, ...BG_COMP };
+const NGC_COMP = { kind: { 'ss-gcell-at:0-0': ['ss-gcell-at', 'ss-gcell-span'], 'ss-gcell-merge-right:0-0': 'ss-gcell-merge-right', 'ss-gcell-merge-right:0-1': 'ss-gcell-merge-down', 'ss-gcell-merge-right:0-2': 'ss-gcell-unmerge' }   /* 문서 mol-btn3 = 단추 하나씩 칸 셋(e5 83 칸 빠짐 :0-1·:0-2 · 탑-b 261227) */, ...BG_COMP };
 /* 42 슬라이드 = 슬라이드 패널(칸 줄·사진 줄) + 고른 칸 프레임 패널(칸 줄 + 칸 부품) 한 문서 · 칸 줄·사진 줄 = 항목 덩이째(줄마다 data-idx · 바깥 감싸개 0) · 그림자 두 줄 = hold:'design'(applyComp 건너뜀 · Effects 그대로) */
 const SLD_CELLS = Array.from({ length: 12 }, (_, i) => `.sld-cell-row[data-idx="${i}"]`);
 const SLD_PHOTOS = Array.from({ length: 12 }, (_, i) => `.sld-photo-row[data-idx="${i}"]`);
