@@ -232,7 +232,7 @@ export function wireCountSection(panel, block, rerender) {
   const sec = () => block.closest('.section-block');
   /* 그리기가 innerHTML 을 갈아 끼운다 — 골라진 스티커의 모서리 핸들을 다시 단다 */
   const redraw = () => { rerender(); if (block.classList.contains('selected')) window._addCornerHandles?.(block); };
-  const markActive = (groupId, btn) => panel.querySelectorAll({ 'stk-count-style': '[data-count-style]', 'stk-count-label-pos': '[data-label-pos]' }[groupId]).forEach(   // 무리 id 말고 단추 속성(U403 sticker.js BTNS 칸 흩음)
+  const markActive = (groupId, btn) => panel.querySelectorAll({ 'stk-count-style': '.prop-align-btn[data-count-style]', 'stk-count-label-pos': '.prop-align-btn[data-label-pos]' }[groupId]).forEach(   // 무리 id 말고 단추 속성(U403 sticker.js BTNS 칸 흩음)
     b => b.classList.toggle('active', b === btn));
 
   /* 「섹션 전체」 스위치 — UI 선호만 바꾼다(문서 무변 ⇒ 히스토리·저장 없음) */
@@ -244,7 +244,7 @@ export function wireCountSection(panel, block, rerender) {
     const show = (id, on) => { const row = $(id); if (row) row.style.display = on ? 'flex' : 'none'; };
     show('stk-count-glyph-row', isIcon);
     show('stk-count-icon-pick-row', isIcon);
-    panel.querySelectorAll('[data-count-style]').forEach(b => b.classList.toggle('active', styleOf(b.dataset.countStyle) === styleOf(block.dataset.countStyle)));
+    panel.querySelectorAll('.prop-align-btn[data-count-style]').forEach(b => b.classList.toggle('active', styleOf(b.dataset.countStyle) === styleOf(block.dataset.countStyle)));
     show('stk-count-start-row', !isIcon);
     show('stk-count-renumber-row', !isIcon);
     const cur = CS?.iconNameOf ? CS.iconNameOf(block.dataset.countIcon) : '';
@@ -252,7 +252,7 @@ export function wireCountSection(panel, block, rerender) {
   };
 
   /* 표기 — 묶음(1 / A / 아이콘) */
-  panel.querySelectorAll('[data-count-style]').forEach(btn => {
+  panel.querySelectorAll('.prop-align-btn[data-count-style]').forEach(btn => {
     btn.addEventListener('click', () => {
       const style = styleOf(btn.dataset.countStyle);
       if (!CS || styleOf(block.dataset.countStyle) === style) return;
@@ -275,7 +275,7 @@ export function wireCountSection(panel, block, rerender) {
   });
 
   /* 모양 — 스위치를 따른다. 투명(none)은 dataset.shape 를 그대로 두고 countShape 만 바꾼다(그리기가 배경을 비운다). */
-  panel.querySelectorAll('[data-count-shape]').forEach(btn => {
+  panel.querySelectorAll('.prop-align-btn[data-count-shape]').forEach(btn => {
     btn.addEventListener('click', () => {
       const shape = btn.dataset.countShape;
       if (shapeOf(block) === shape) return;
@@ -393,7 +393,7 @@ export function wireCountSection(panel, block, rerender) {
   }
 
   /* 위치 — 스위치를 따른다 */
-  panel.querySelectorAll('[data-label-pos]').forEach(btn => {
+  panel.querySelectorAll('.prop-align-btn[data-label-pos]').forEach(btn => {
     btn.addEventListener('click', () => {
       const pos = LABEL_POS.includes(btn.dataset.labelPos) ? btn.dataset.labelPos : 'right';
       if ((LABEL_POS.includes(block.dataset.countLabelPos) ? block.dataset.countLabelPos : 'right') === pos) return;

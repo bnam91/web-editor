@@ -307,13 +307,13 @@ export function showStickerProperties(block) {
       <div class="prop-row">
         <span class="prop-label">Style</span>
         <div class="prop-align-group" id="stk-hlb-style-group" style="flex:1;">
-          <button class="prop-align-btn${(block.dataset.lineStyle || 'line') === 'line' ? ' active' : ''}" data-style="line" title="Straight">
+          <button class="prop-align-btn${(block.dataset.lineStyle || 'line') === 'line' ? ' active' : ''}" data-style="line"${dstd ? ' data-hlb-style' : ''} title="Straight">
             <svg width="18" height="14" viewBox="0 0 18 14" fill="none"><line x1="2" y1="7" x2="16" y2="7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
           </button>
-          <button class="prop-align-btn${block.dataset.lineStyle === 'wavy' ? ' active' : ''}" data-style="wavy" title="Wave">
+          <button class="prop-align-btn${block.dataset.lineStyle === 'wavy' ? ' active' : ''}" data-style="wavy"${dstd ? ' data-hlb-style' : ''} title="Wave">
             <svg width="18" height="14" viewBox="0 0 18 14" fill="none"><path d="M2,7 Q5,3 8,7 T14,7 T20,7" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
           </button>
-          <button class="prop-align-btn${block.dataset.lineStyle === 'marker' ? ' active' : ''}" data-style="marker" title="Marker pen">
+          <button class="prop-align-btn${block.dataset.lineStyle === 'marker' ? ' active' : ''}" data-style="marker"${dstd ? ' data-hlb-style' : ''} title="Marker pen">
             <svg width="18" height="14" viewBox="0 0 18 14" fill="none"><path d="M2,7 C6,5 12,9 16,7" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg>
           </button>
         </div>
@@ -803,9 +803,9 @@ ${std ? /* ⑤ F5-a 197·130 — 늘 보이는 슬라이더 셋 걷음 = 표준 
     commit: () => { window.pushHistory?.('선 형광펜 두께'); window.scheduleAutoSave?.(); } });
 
   // HighlightB — 스타일 토글 (line/wavy/marker)
-  propPanel.querySelectorAll('.prop-align-btn[data-style]').forEach(btn => {   // 무리 id 말고 단추 속성(U403 sticker.js BTNS 칸 흩음 · data-style = 이 패널 hlb 단추뿐)
+  propPanel.querySelectorAll('#stk-hlb-style-group .prop-align-btn, .prop-align-btn[data-hlb-style]').forEach(btn => {   // 무리 id 말고 단추 속성(U403 sticker.js BTNS 칸 흩음 · 끔 = 무리 id · 켬 = 무리 표 data-hlb-style · 패널 전체 선택자 0 · 지디 261227)
     btn.addEventListener('click', () => {
-      propPanel.querySelectorAll('.prop-align-btn[data-style]').forEach(b => b.classList.toggle('active', b === btn));
+      propPanel.querySelectorAll('#stk-hlb-style-group .prop-align-btn, .prop-align-btn[data-hlb-style]').forEach(b => b.classList.toggle('active', b === btn));
       const style = btn.dataset.style;
       block.dataset.lineStyle = style;
       // 진폭(wavy·circle·double)·주기(wavy) 칸 표시 · 두들 칩은 비활성(스타일은 한 가지만 골라져 있다)
