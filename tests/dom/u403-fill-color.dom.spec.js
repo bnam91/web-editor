@@ -22,6 +22,9 @@ for (const [n, p, eye] of CASES) for (const on of [true, false]) test(`FC ${on ?
     const after = await page.evaluate((id) => document.getElementById(id).outerHTML, bid); const v1 = (await at(page, `${p}-hex`)).val;
     console.log(`[fc 바꿈 ${on ? '켬' : '끔'} ${n}] ${h.val}→${nv} · 블럭 바뀜 ${before !== after} · 다시 그린 뒤 ${v1}`);
     expect.soft(before !== after && String(v1).replace('#', '').toLowerCase() === nv.replace('#', '').toLowerCase(), `★F2 hex 바꾸면 블럭 바뀜·값 유지 ${v1}/${nv}`).toBe(true); }
+  { const er = await page.evaluate(() => { const vis = (e) => { const b = e?.getBoundingClientRect(); return !!b && b.width > 0 && b.height > 0; };   // 눈·− 탐침(지디 «늘 막힘» 음성 먼저 · 판정 안 함)
+      return [...document.querySelectorAll('#panel-right .prop-section[data-sec="fill"] [id$="-eye"], #panel-right .prop-section[data-sec="fill"] [id$="-remove"]')].map((b) => `${b.id}${vis(b) ? '' : '(안보임)'}${b.disabled || b.getAttribute('aria-disabled') === 'true' ? '(막힘)' : '(산)'}${b.closest('.prop-std-rest') ? '[rest]' : ''}«${(b.title || '').slice(0, 30)}»`); });
+    console.log(`[fc 눈− ${on ? '켬' : '끔'} ${n}] ${JSON.stringify(er)}`); }
   if (eye && on) { const e = await at(page, eye); const before = await page.evaluate((id) => document.getElementById(id).outerHTML, bid);
     if (e.found) { await page.click(`#${eye}`).catch(() => {}); await settle(page); }
     const after = await page.evaluate((id) => document.getElementById(id).outerHTML, bid); console.log(`[fc 눈 ${n}] ${JSON.stringify(e)} · 누른 뒤 블럭 바뀜 ${before !== after}`);

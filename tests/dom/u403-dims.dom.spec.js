@@ -21,13 +21,13 @@ for (const c of CASES) for (const on of [true, false]) test(`DIM ${on ? '켬' : 
   await resel();
   const w = await where(page, [...c.ids, ...(c.opt || [])]); const req = w.slice(0, c.ids.length), opt = w.slice(c.ids.length).filter((x) => x.found && x.vis);
   console.log(`[dim ${on ? '켬' : '끔'} ${c.n}] ${JSON.stringify(w)}`);
-  if (on) expect.soft([...req, ...opt].every((x) => x.found && x.vis && x.rid === 'dimensions' && !x.rest), `★D1 켬 칸 = dimensions 줄 안·보임·rest 밖 ${JSON.stringify(w)}`).toBe(true);
+  if (on) expect.soft([...req, ...opt].every((x) => x.found && x.vis && /^dimensions(-w)?$/.test(x.rid) && !x.rest), `★D1 켬 칸 = dimensions(-w) 줄 안·보임·rest 밖 ${JSON.stringify(w)}`).toBe(true);
   else expect.soft(req.every((x) => x.found && x.vis), `★D3 끔 칸 보임 ${JSON.stringify(req)}`).toBe(true);
   if (c.mode) { const r0 = await ratio(page); const opts = await page.evaluate((m) => [...(document.getElementById(m)?.options || [])].map((o) => o.value), c.mode); const seen = [`처음 ${JSON.stringify(r0)}`];
     for (const v of opts) { await page.evaluate(([m, v]) => { const e = document.getElementById(m); e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }, [c.mode, v]); await resel(); seen.push(`${c.mode}=${v} ${JSON.stringify(await ratio(page))}`); }
     console.log(`[dim 비율 ${on ? '켬' : '끔'} ${c.n}] ${seen.join(' · ')}`); await resel(); }
   const nid = req.find((x) => x.found && /-num$|annot-label-w$/.test(x.id))?.id;
-  if (nid) { const before = await page.evaluate((id) => document.getElementById(id).outerHTML, bid); const v0 = Number((await where(page, [nid]))[0].val || 0), nv = v0 + 11;
+  if (nid) { const before = await page.evaluate((id) => document.getElementById(id).outerHTML, bid); const v0 = Number((await where(page, [nid]))[0].val || 0), nv = Math.max(v0, 100) + 11;   // 자동 너비 칸 = 빈 값 · 최솟값(20·24) 밑을 치면 앱이 올림 → 첫 판 60·주석 D2 빨 = 내 자 탓
     await page.evaluate(([id, v]) => { const e = document.getElementById(id); e.value = String(v); e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, [nid, nv]); await settle(page); await resel();
     const after = await page.evaluate((id) => document.getElementById(id).outerHTML, bid); const v1 = (await where(page, [nid]))[0].val;
     console.log(`[dim 바꿈 ${on ? '켬' : '끔'} ${c.n}] ${nid} ${v0}→${nv} · 블럭 바뀜 ${before !== after} · 다시 그린 뒤 ${v1}`);
