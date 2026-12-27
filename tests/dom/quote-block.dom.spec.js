@@ -886,7 +886,7 @@ test('Q14 ★★⒜ 패널 «정렬» 칸 — ★서 있고(명부) ★닿고(�
   /* ★기대 바뀜(366 T · 지디 12601 덧 «인용구 정렬 = Typography» · R8 + Q2 · typography_v1.11): 가로 정렬 = Typography 맨 아래 «Text alignment» 줄(글 블럭 T 꼴) · 옛 = Layout 정렬 슬롯 칸 라벨 «가로 정렬»(rpqa S10) · 뜻·id·data-al 무변 */
   /* ★기대 바뀜(dstd 표준 절 켬 85aabc7a7): 표준 Typography text-alignment 줄(label top @lbl-text-alignment · section-typography@main) — 라벨 = 그 줄 .look > .toplab */
   const alignLabel = await page.evaluate(() => { const g = document.getElementById('qt-align-group'), row = g?.closest('.lrow[data-rid="text-alignment"]'), l = row?.querySelector(':scope > .look > .toplab'); return g?.closest('.prop-section[data-sec]')?.dataset.sec === 'typography' && l ? l.textContent.trim() : ''; });
-  expect(alignLabel, `★사람이 읽는 라벨 「Text alignment」(Typography 안)가 있어야 한다. 잰 명부 ${JSON.stringify(c.labels)}`).toBe('Text alignment');
+  expect(alignLabel, `★사람이 읽는 라벨 「Text alignment」(Typography 안)가 있어야 한다. 잰 명부 ${JSON.stringify(c.labels)}`).toBe('Alignment');   // ★기대 갈음(지디 261227 16 갈래 (가) · b14d25e1): 표준 줄 위 라벨 = 짧은 꼴 short_en «Alignment»(232ee6588) · 줄·절(typography)·id 그대로
 
   /* ㉡ ★자 ㉢ «닿나» — Q6 과 ★같은 자(기하 ＋ elementFromPoint). ⛔「있다」≠「닿는다」 */
   const reach = await page.evaluate(() => {

@@ -37,9 +37,10 @@ test('L1·L2·L3 라이너 Typography — 자리 · 배선 · 흐림', async ({ 
     const dim = (e) => !!(e && e.disabled && e.getAttribute('aria-disabled') === 'true' && e.title);
     const q = (s) => ty && ty.querySelector(s);
     return { slots: !!document.querySelector('#lnr-typo-slots'),
-      fsRow: !!(fs && ty && ty.contains(fs) && (() => { const w = ty.querySelector('select[id$="-font-weight"]'); return !!w && w.parentElement.contains(fs); })()),   // ★기대 바뀜(V · 지디 261212 · 8910 typography_v1.3 typo-liner · bff4d4127): 글자크기 = Design Typography Font 줄(굵기 옆) · 옛 = Curve(Component · 12829 — 표준 자리 없는 칸 몫이라 여기 안 닿음)
-      tyNum: (() => { const w = ty && ty.querySelector('select[id$="-font-weight"]'); return w ? [...w.parentElement.querySelectorAll('input')].filter((i) => i.getClientRects().length).map((i) => i.id).join(',') : '-'; })(),
-      lsRow: !!(ls && ls.closest('.prop-lhls-row') && ty.contains(ls)),
+      /* ★기대 갈음(지디 261227 16 갈래 (가) · b14d25e1 · 50c4fdd16): 표준 Typography 몸 = 글자크기 #lnr-fontsize = weight-size 줄(굵기와 같은 줄 · 다른 칸) · 자간 = line-height 줄 · 옛 = 굵기 select 부모 안 · .prop-lhls-row */
+      fsRow: !!(fs && ty && ty.contains(fs) && fs.closest('[data-rid="weight-size"]')?.querySelector('select[id$="-font-weight"]')),
+      tyNum: (() => { const row = fs && fs.closest('[data-rid="weight-size"]'); return row ? [...row.querySelectorAll('input')].filter((i) => i.getClientRects().length && i.type !== 'hidden').map((i) => i.id).join(',') : '-'; })(),
+      lsRow: !!(ls && ty.contains(ls) && ls.closest('[data-rid="line-height"]')),
       dims: ['[id$="-bold-btn"]', '[id$="-italic-btn"]', '[id$="-underline-btn"]', '[id$="-strike-btn"]', '[id$="-highlight-btn"]', '[id$="-dot-btn"]', '[id$="-glow-btn"]', 'input[aria-label="줄간격"]'].map((s) => [s, q(s) ? dim(q(s)) : 'none']) };
   });
   const bad = [];
