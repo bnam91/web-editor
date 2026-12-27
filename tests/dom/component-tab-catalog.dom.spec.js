@@ -699,12 +699,15 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
   });
 });
 
-/* ⓐ규양 — 규칙 기대(ⓐⓑ·ⓓ)의 양성대조 · 표본 = drop 꼴(15 그림 칠 VAR 줄) · 옛 skip 꼴 13 txt-ratio 는 blk65 가 걷음 · 남은 skip 꼴 산 표본 없음
+/* ⓐ규양 — 규칙 기대(ⓐⓑ·ⓓ)의 양성대조 · 표본 = drop 꼴(15 그림 칠 VAR 줄 · 산 규칙) + skip 꼴(13 txt-ratio · 시험이 심은 규칙 · 음성 «ⓐ규음 13»)
  * ① 전제: 규칙 읽힘 ∧ 보관함 ② 규칙 무시 = 옛 «Design 탭 절 안» 이 빨(규칙이 초를 만듦) ③ 보관함 덩이를 Design 절로 심으면 «보관함에만» 빨 */
 test.describe('양성대조 — 규칙 기대', () => {
-  for (const [nn, id] of [['15', 'asset-img-fill-color-chips']]) {   // ★표본 갈음(지디 261228): 13 #txt-ratio = blk65 가 skip 걷어 표준 줄 안(c8 Z5) · 09 #lg-ratio = 보관함이나 규칙 0(덩이째 drop · skip 열쇠 아님) → skip 꼴 산 표본 없음(ⓓ 규칙 보관 목록 = drop 둘뿐) · drop 꼴 15 만
-    test(`ⓐ규양 ${nn} #${id} — 규칙 무시·심음이면 빨`, async ({ page }) => {
+  /* ★skip 갈래 = 심은 skip(지디 261228 «가드 없는 갈래 두지 않음»): 산 skip 꼴 표본이 없어(13 #txt-ratio = blk65 가 걷음 · 09 #lg-ratio = 덩이째 drop) 시험 안에서 13 라이너 다리 항목 exc.layout.skip 에 'dimensions:end' 를 런타임으로 덧(앱 바이트 0) → #txt-ratio 가 보관함으로 · 음성 = 안 심으면 «ⓐ규음 13» 이 Design 자리(규칙 0) */
+  const PLANT13 = async (page) => page.evaluate(async () => { const B = (await import('/js/dstd/bridge.js')).default; const e = (B.text?.byBlock || []).find((x) => x.sel === '.liner-block'); if (!e?.exc?.layout) return 'no liner entry'; (e.exc.layout.skip ||= []).push('dimensions:end'); return null; });
+  for (const [nn, id, plant] of [['15', 'asset-img-fill-color-chips', null], ['13', 'txt-ratio', PLANT13]]) {   // 15 = 산 drop 꼴 · 13 = 심은 skip 꼴
+    test(`ⓐ규양 ${nn} #${id}${plant ? ' (심은 skip)' : ''} — 규칙 무시·심음이면 빨`, async ({ page }) => {
       await boot(page, true);
+      if (plant) expect(await plant(page), '[전제] skip 심음').toBeNull();
       const r = await openAndLocate(page, nn, '', [`[id^="${id}"]`]);
       expect(r.err, '상태 세움').toBeUndefined();
       const h = await heldByRule(page, nn, id);
@@ -715,6 +718,14 @@ test.describe('양성대조 — 규칙 기대', () => {
       expect((await heldByRule(page, nn, id)).held, '★심음 — 보관함 밖이면 «보관함에만» 빨이어야').toBe(false);
     });
   }
+});
+
+test('ⓐ규음 13 #txt-ratio 안 심음 — 규칙 0 · 보관함 아님 · Design 탭 자리 [음성 · 심은 skip 이 뒤집는지]', async ({ page }) => {
+  await boot(page, true);
+  const r = await openAndLocate(page, '13', '', ['[id^="txt-ratio"]']);
+  expect(r.err, '상태 세움').toBeUndefined();
+  const h = await heldByRule(page, '13', 'txt-ratio');
+  expect({ rules: h.rules.length, held: h.held, design: r.loc[0].where.includes('design') }, `[음성] ${JSON.stringify(h)} ${JSON.stringify(r.loc[0].where)}`).toEqual({ rules: 0, held: false, design: true });
 });
 
 test.describe('양성대조 — 깃발 끔 = 옛 자리', () => {
