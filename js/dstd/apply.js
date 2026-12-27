@@ -163,7 +163,7 @@ function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = 
         const t = btn.textContent.trim();
         if (!btn.title) btn.title = t;
         if (!btn.hasAttribute('aria-label')) btn.setAttribute('aria-label', t);
-        btn.innerHTML = ico.innerHTML; btn.classList.add(...ico.classList); btn.style.removeProperty('padding'); btn.style.removeProperty('width');
+        btn.innerHTML = ico.innerHTML; btn.classList.add(...ico.classList); for (const k of ['padding', 'width', 'height', 'font-size', 'line-height', 'white-space', 'background', 'color', 'border', 'border-radius', 'box-sizing']) btn.style.removeProperty(k);   /* 꼴 = 부품 class(22 끝 단추) · 남은 인라인 height 24 = 22 칸 2px 넘침(29·37·55 Ratio · 대성 261227) · display 등 상태 칸은 안 걷음 */
       }
       if (why) dim(slot, why, !Ls.length);
       if (!Ls.length) slot.dataset.stdEmpty = '';
