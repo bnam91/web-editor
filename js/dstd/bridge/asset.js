@@ -95,13 +95,13 @@ export default {
         position: { ...pos('mkp'), ...ALIGN6 },
         size: { 'dimensions:0-0': 'mkp-width-number' },
         appearance: APPEAR,
-        effects: { 'shadow-preset': 'mkp-shadow-group' },
+        effects: { 'shadow-preset:0-0': 'mkp-shadow-group' },   /* 줄 통째 → 칸 열쇠(50 icd-fx-shadow · 41 crt-fx-shadow 꼴 · 지디 261227 198 (a)) */
         template: TPL,
       },
       exc: {
         position: { ...POS_SKIP, drop: [ALIGN_CHAIN_NA] },
         layout: { skip: ['indiv-pad', 'exclude-padding', 'clip-content', 'dimensions:0-1', ...LAY_SKIP] },
-        effects: { drop: ['{p}-fx-add-btn'] },
+        effects: { drop: ['{p}-fx-add-btn', '{p}-fx-shadow'] },   /* mkp-fx-shadow = 단추 묶음 옮긴 뒤 남는 효과 줄 껍데기(prop-mockup.js:66 · 50 꼴) */
       },
       note: ['그림자 3단 = 판정 4 (가) 반영 중 · 시험 전 — 모듈 안 줄 effects/shadow-preset = #mkp-shadow-group(None·Soft·Strong)', 'Gap = 자식 없음 → 줄 skip(꺼진 칸 0)', 'Effects 머리 막힌 ＋(mkp-fx-add-btn) = 보관함'],
     },
