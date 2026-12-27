@@ -29,14 +29,21 @@ test('U403 깃발 끔 바이트 탐침', async ({ page }) => {
         await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 300))));
         for (let i = 0, prev = ''; i < 20; i++) { const h = document.querySelector('#panel-right .panel-body').innerHTML; if (h === prev) break; prev = h; await new Promise((r) => setTimeout(r, 150)); }
         const p = document.querySelector('#panel-right .panel-body');
-        return { html: p.innerHTML, std: p.querySelectorAll('[data-std-doc]').length, famOn, proj: JSON.stringify(window.serializeProject()) };
+        const html = p.innerHTML;
+        /* v4 탭 자리(지디 261227 · L2c grd-target 옮김 3 을 못 본 까닭 = 첫 화면 innerHTML 만 · 탭을 안 누름) — 탭마다 사람 누름 → 보이는 칸 id 목록 · 탭 줄 없으면 'one' */
+        const tabs = [...document.querySelectorAll('#panel-right .prop-panel-tabs [data-rp-tab]')], seen = {};
+        const visIds = () => [...document.querySelectorAll('#panel-right .panel-body [id]')].filter((e) => e.matches('input,select,button,textarea') && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden').map((e) => e.id).sort();
+        if (!tabs.length) seen.one = visIds();
+        for (const t of tabs) { if (t.disabled || !t.getClientRects().length) { seen[t.dataset.rpTab] = 'off'; continue; } t.click(); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); seen[t.dataset.rpTab] = visIds(); }
+        tabs[0]?.click();
+        return { html, std: p.querySelectorAll('[data-std-doc]').length, famOn, proj: JSON.stringify(window.serializeProject()), tabs: seen };
       });
       const norm = r.html.replace(/\b[a-z][a-z0-9]{1,5}_[a-z0-9]{5,9}(?:_[a-z0-9]{5,9})?\b/g, 'ID');   // 블럭 id 는 판마다 새로 뽑힘 → 걷고 비교
       if (process.env.U403_PROBE_DIR) fs.writeFileSync(`${process.env.U403_PROBE_DIR}/${n}.html`, norm.replace(/></g, '>\n<'));
-      out[n] = { html: H(r.html), norm: H(norm), len: r.html.length, std: r.std, proj: H(r.proj) };
+      out[n] = { html: H(r.html), norm: H(norm), len: r.html.length, std: r.std, proj: H(r.proj), tab: H(JSON.stringify(r.tabs)), tabs: r.tabs };   // tabs = 탭별 보이는 칸 id(두 판 diff 로 «칸이 어느 탭» 옮김을 잰다)
       if (r.std > 0 || r.famOn.length) out[n].err = `못 잼: 다 끔인데 data-std-doc ${r.std} · 켠 열쇠 ${r.famOn.join(',') || 0}`;   // 자가 단언 — 끔 판이 아니면 같음/다름 셈 밖
     } catch (e) { out[n] = { err: String(e.message).slice(0, 200) }; }
   }
-  fs.writeFileSync(process.env.U403_PROBE_OUT || 'u403-probe.json', JSON.stringify(out, null, 1));
+  fs.writeFileSync(process.env.U403_PROBE_OUT || require('path').join(require('os').tmpdir(), `u403-probe-${process.pid}.json`), JSON.stringify(out, null, 1));
   console.log('[u403-probe]', JSON.stringify(out));
 });
