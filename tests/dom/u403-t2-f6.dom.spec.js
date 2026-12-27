@@ -33,7 +33,7 @@ const SPOTS = [
 const NEG = [
   {"kind":"머리 끝 빠짐/더함","target":"section-component-14@main#head","fix":["14"],"why":"같은 머리 판정 · Component 문서 머리 맞는 블럭"},
   {"kind":"머리 끝 빠짐/더함","target":"section-component-ng@main#head","fix":["82"],"why":"같은 머리 판정 · Component 문서 머리 맞는 블럭"},
-  {"kind":"옛 몸 줄(keepOld)","target":"section-typography@main/weight-size","fix":["01","30"],"why":"1파 S3 F6 음성과 같음"},
+  {"kind":"옛 몸 줄(keepOld)","target":"section-typography@main/weight-size","fix":["01"],"why":"1파 S3 F6 음성과 같음 · 30 뺌 = e5 blk60 닫힘(까닭) 틈 블럭(음성 못 됨 · 지디 261227)"},
   {"kind":"칸 빠짐","target":"section-layout@main/dimensions:end","fix":["22","29"],"why":"감사 이 칸 차이 없음"},
   {"kind":"칸 빠짐","target":"section-layout@main/gap:0-0","fix":["32","82"],"why":"감사 이 칸 차이 없음"},
   {"kind":"칸 빠짐","target":"section-layout@main/gap:0-1","fix":["32","82"],"why":"감사 이 칸 차이 없음"},

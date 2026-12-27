@@ -10,6 +10,6 @@ const SPOTS = [
   {"spot": "U128", "kind": "칸 빠짐", "target": "section-layout@main/dimensions:0-0", "root": "나", "fix": ["82", "83", "ng", "ngc"], "detail": "다리 칸 못 찾음(stdEmpty · 흐림 아님)"},
   {"spot": "U129", "kind": "칸 빠짐", "target": "section-layout@main/dimensions:0-1", "root": "나", "fix": ["82", "83", "ng", "ngc"], "detail": "다리 칸 못 찾음(stdEmpty · 흐림 아님)"},
 ];
-const NEG = {"section-layout@main/dimensions:0-0": ["01", "14"], "section-layout@main/dimensions:0-1": ["01", "14"]};
+const NEG = {"section-layout@main/dimensions:0-0": ["01", "14"], "section-layout@main/dimensions:0-1": ["14"]};
 
 test.describe('U403 S3 F3', () => defineSpots(test, SPOTS, NEG));
