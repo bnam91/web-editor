@@ -104,21 +104,27 @@ test.describe('dstd sticker 다리', () => {
 
         /* D4 — 다리에 놓은 a 칸 id(bridge/sticker.js 이 블럭 byBlock + 공통 sec 값) = 모두 .prop-std 안 · rest 안 0 · c 칸은 rest 에 있어도 됨 */
         const BR = (await import('data:text/javascript,' + encodeURIComponent(require('fs').readFileSync(require('path').join(__dirname, '../../js/dstd/bridge/sticker.js'), 'utf8')))).default;
-        const d4 = await page.evaluate(({ id, PANEL, BR }) => {
+        const [cn, cs] = (process.env.DSTD_STK_CTL || '').split('='), CTL = cn === B.n ? cs : '';
+        if (process.env.DSTD_STK_CTL && !CTL) test.skip(true, '양성대조 판 = 그 블럭만');
+        const d4 = await page.evaluate(({ id, PANEL, BR, CTL }) => {
           const b = document.getElementById(id); window.openPanelForBlock(b);
           const p = document.querySelector(PANEL);
+          if (CTL) p.querySelectorAll(CTL).forEach((e) => e.remove());   /* 양성대조(DSTD_STK_CTL=«블럭이름=선택자») = 산 칸을 지운 뒤 D4 가 빨이어야 함 */
           const ent = BR.byBlock.find((e) => b.matches(e.sel)) || {}, P = ent.p ?? BR.p;
           /* 다리에 «놓은» 칸만(탑-b 261228 ⓑⓒ): exc[절].skip 칸(* · 키 · 키 머리 rid) = 앱이 안 놓음 → 셈 밖 · 값 배열(여러 노드 한 칸 · 60 dimensions [boxw-num, boxw-mode] 등) = 낱낱이 */
           const vals = [];
           for (const S of [BR.sec, ent.sec]) for (const [sec, m] of Object.entries(S || {})) {
             if (sec === 'template' || sec === 'export') continue;
             const sk = ent.exc?.[sec]?.skip || [];
-            for (const [k, v] of Object.entries(m)) if (!(sk.includes('*') || sk.includes(k) || sk.includes(k.split(':')[0]))) vals.push(...[].concat(v));
+            const sw = ent.exc?.[sec]?.stateWhy || {};   /* stateWhy = 그 꼴일 때만 서는 칸(예 59 원형의 special:Burst = 도형 burst 일 때만) → 이 장면엔 안 섬 = 셈 밖 */
+            for (const [k, v] of Object.entries(m)) if (!(sk.includes('*') || sk.includes(k) || sk.includes(k.split(':')[0]) || [].concat(v).some((x) => x in sw))) vals.push(...[].concat(v));
           }
           const out = { miss: [], inRest: [], outStd: [] };
           for (const v of new Set(vals)) {
             /* 앱 apply.js find() 와 같은 규칙 — 다리 값의 {p} 전부 갈음(replaceAll · 한 값에 {p} 둘 = text 흐름 정렬 줄째 다리) */
-            const q = v.replaceAll('{p}', P), tail = / /.test(q) ? q.split(' ').pop() : null;
+            const q = v.replaceAll('{p}', P);
+            let dep = 0, cut = -1; for (let i = 0; i < q.length; i++) { const ch = q[i]; if (ch === '(' || ch === '[') dep++; else if (ch === ')' || ch === ']') dep--; else if (ch === ' ' && dep === 0) cut = i; }   /* 꼬리 = 맨 바깥 띄어쓰기 뒤(:has( … ) 안 띄어쓰기는 안 자름 · 주석 «.prop-std img)» 꼴 막음) */
+            const tail = cut >= 0 ? q.slice(cut + 1) : null;
             /* 칸마다 단추 다리(BTNS · e5197cb44 · 지디 261227 ⓒ) = '[id=무리] [data-x=값]' — 앱이 단추를 무리에서 꺼내 제 칸(.prop-std)으로 옮겨 «무리 후손» 으로는 0 → 꼬리(단추 하나)를 .prop-std 안에서 하나뿐일 때만 셈(둘 이상 = 못 가름 = miss) */
             const tq = tail ? [...p.querySelectorAll('.prop-std ' + tail)] : [], tp = tail ? [...p.querySelectorAll(tail)] : [];   /* .prop-std 안 하나뿐 → 없으면 패널 전체 하나뿐(탑-b ⓐ 63·65·73 · 옮긴 단추가 무리 밖) · 둘 이상 = 못 가름 = miss */
             const n = /^[.\[]/.test(q) ? (p.querySelector(q) || (tq.length === 1 ? tq[0] : tp.length === 1 ? tp[0] : null)) : p.querySelector('#' + CSS.escape(q));
@@ -126,7 +132,7 @@ test.describe('dstd sticker 다리', () => {
             if (!n) out.miss.push(q); else if (n.closest('.prop-std-rest')) out.inRest.push(q); else if (!n.closest('.prop-std')) out.outStd.push(q);
           }
           return out;
-        }, { id, PANEL, BR });
+        }, { id, PANEL, BR, CTL });
         expect(d4, 'D4 a 칸 = .prop-std 안 · rest 0').toEqual({ miss: [], inRest: [], outStd: [] });
       } finally {
         await page.evaluate(() => { window.dstdApply.FAMILY.sticker = false; });
