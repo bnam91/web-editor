@@ -25,8 +25,8 @@ const POS_XY_X = { skip: ['alignment', 'position'], drop: ['.prop-lhls-row:has(#
 const TYPO_BASIC_X = { skip: ['font', 'line-height', 'text-alignment'] };
 const POS_NONE = { skip: ['alignment', 'position', 'rotation'], drop: ['.prop-section[data-sec="position"]'] };
 const TXT_FILL_SKIP = ['color-text:end', 'color-bg', 'cvar'];
-const STK_FILL = { 'color:0-0': '[id="stk-colors-section"] > .ui-fill', 'color-text:0-0': 'stk-txt-hex' };
-const STK_FILL_X = { skip: TXT_FILL_SKIP, drop: ['stk-colors-section', 'stk-txt-row'] };
+const STK_FILL = { 'color:0-0': '.prop-color-field:has([id="stk-bg-hex"])', 'color-text:0-0': 'stk-txt-hex' };   /* 77 표 — 덩이(.ui-fill) → 색 필드 · 눈·− 늘 막힘(prop-sticker.js:343 hiddenWhy 기본·removeWhy) → drop · color:end = 카탈로그 endNot */
+const STK_FILL_X = { skip: TXT_FILL_SKIP, drop: ['stk-bg-fill-eye', 'stk-bg-fill-remove', 'stk-colors-section', 'stk-txt-row'] };
 /* 73 마킹 — 한 몸(셋째 자리 fill·exc.fill 만 다름) · 카운트 «없음»(countShape none) = 숫자색이 곧 bgColor(sticker-block.js:508) → 글자색 칸 하는 일 0 · 이름표 «Number color» 보임(지디 판 ② · labels.json 키 없음 → 앱 이름표째 줄 통째) */
 /* U403 G4 F7(지디/대성 261227) — Component 절 = 카탈로그 section-component-NN@main(문서 rid = 앱 id) · 칸 다리 = 앱 id(노드째)
  * 줄 통째 열쇠 '<rid>'(꼴 = card.js stb-orient) = 앱 줄(라벨째)이 문서 줄을 갈음 — ① 세그 단추 덩이(칸마다 단추를 떼면 배선의 #<덩이> .btn 활성 표시가 깨짐 · 0-0 한 칸엔 짓눌림)
@@ -61,30 +61,30 @@ export default {
     sec: {
      kind: { ...FAV, ...SHAPE, 'stk-hlb-doodle-group:0-0': 'stk-hlb-doodle-group' },
      'special:Highlight': { ...BTNS('stk-hlb-style-group', 'style', ['line', 'wavy', 'marker']), 'stk-hlb-thick-num:0-0': 'stk-hlb-thick-num', 'stk-hlb-amp-num': 'stk-hlb-amp-num', 'stk-hlb-period-num': 'stk-hlb-period-num' },   /* 진폭·주기 = 줄째(꼴 따라 숨김 · 진폭 이름표 #stk-hlb-amp-label 도 꼴 따라 바뀜) */
-     fill: { color: 'stk-hlb-fill-box' }, appearance: APP },
+     fill: { 'color:0-0': '.prop-color-field:has([id="stk-hlb-color-hex"])' }, appearance: APP },
     exc: {
      layout: LAY_X,
      position: POS_NONE, typography: { skip: ['*'] }, stroke: { skip: ['*'] }, effects: { skip: ['*'] },
-     fill: { skip: NO_TB },
+     fill: { skip: NO_TB, drop: ['stk-hlb-fill-eye', 'stk-hlb-fill-remove'] },   /* 77 표 — 색 칸 = 색 필드(견본·hex·%) 통째 · 눈(숨기기 곧 지원 = _fill-section.js:58 기본 hiddenWhy)·−(removeWhy) = 늘 막힘 → drop(꺼진 가짜 단추 0 · color:end = 카탈로그 endNot 대성) */
      kind: { drop: ['stk-shape-section', 'stk-hlb-doodle-section'] }, 'special:Highlight': { body: '[id="stk-hlb-section"]', stateWhy: { 'stk-hlb-amp-num': '선 꼴 wavy·circle·double 일 때만(prop-sticker.js:322-323 · 이름표 :138 _HLB_AMP_LABEL)', 'stk-hlb-period-num': '선 꼴 wavy 일 때만(prop-sticker.js:324-325)' } },   /* 상태 줄 까닭(지디 261227 ⓑ · 탑 인텔 양성 b79b72f2f) */
     } },
   { sel: '.sticker-block[data-shape="highlight"]', block: '64', p: 'stk', compDoc: 'section-component-64@main',
-    sec: { kind: { ...FAV, ...SHAPE }, fill: { color: 'stk-hl-fill-box' }, layout: { 'dimensions:0-0': '{p}-hl-w-num', 'dimensions:0-1': '{p}-hl-h-num', 'dimensions:end': '{p}-hl-ratio' }, appearance: APP },
+    sec: { kind: { ...FAV, ...SHAPE }, fill: { 'color:0-0': '.prop-color-field:has([id="stk-hl-color-hex"])' }, layout: { 'dimensions:0-0': '{p}-hl-w-num', 'dimensions:0-1': '{p}-hl-h-num', 'dimensions:end': '{p}-hl-ratio' }, appearance: APP },
     exc: {
      layout: {},   /* gap = 카탈로그 not(대성 8f558e4) 한 집 · skip 걷음 */
      position: POS_NONE, typography: { skip: ['*'] }, stroke: { skip: ['*'] }, effects: { skip: ['*'] },
-     fill: { skip: NO_TB },
+     fill: { skip: NO_TB, drop: ['stk-hl-fill-eye', 'stk-hl-fill-remove'] },   /* 77 표 — 색 칸 = 색 필드(견본·hex·%) 통째 · 눈(숨기기 곧 지원 = _fill-section.js:58 기본 hiddenWhy)·−(removeWhy) = 늘 막힘 → drop(꺼진 가짜 단추 0 · color:end = 카탈로그 endNot 대성) */
      kind: SHAPE_X,
     } },
   { sel: '.sticker-block[data-shape="arrow"]', block: '65', p: 'stk', compDoc: 'section-component-65@main',
     sec: {
      kind: FAV,
      'special:Arrow Line': { ...BTNS('stk-arrow-kind', 'arrow-kind', ['straight', 'curve', 'elbow', 'hand']), ...BTNS('stk-arrow-head', 'arrow-head', ['end', 'both', 'none']), ...BTNS('stk-arrow-tip', 'arrow-tip', ['fill', 'open']), 'stk-arrow-bend': 'stk-arrow-bend', 'stk-arrow-reroll': 'stk-arrow-reroll' },   /* 휨(curve 만)·다시 섞기(hand 만) = 줄째 */
-     fill: { color: 'stk-arrow-fill-box' }, stroke: { 'stroke-sides': 'stk-arrow-stroke-box' }, appearance: APP },
+     fill: { 'color:0-0': '.prop-color-field:has([id="stk-arrow-color-hex"])' }, stroke: { 'stroke-sides': 'stk-arrow-stroke-box' }, appearance: APP },
     exc: {
      layout: LAY_X,
      position: POS_NONE, typography: { skip: ['*'] }, effects: { skip: ['*'] },
-     fill: { skip: NO_TB },
+     fill: { skip: NO_TB, drop: ['stk-arrow-fill-eye', 'stk-arrow-fill-remove'] },   /* 77 표 — 색 칸 = 색 필드(견본·hex·%) 통째 · 눈(숨기기 곧 지원 = _fill-section.js:58 기본 hiddenWhy)·−(removeWhy) = 늘 막힘 → drop(꺼진 가짜 단추 0 · color:end = 카탈로그 endNot 대성) */
      'special:Arrow Line': { body: '[id="stk-arrow-section"]', stateWhy: { 'stk-arrow-bend': '종류 curve 일 때만(prop-sticker-arrow.js:69)', 'stk-arrow-reroll': '종류 hand 일 때만(prop-sticker-arrow.js:73)' } },   /* 상태 줄 까닭(지디 261227 ⓑ · 탑 인텔 양성 b79b72f2f) */
     } },
   { sel: '.sticker-block[data-shape="text"]', block: '60', p: 'stk-t', compDoc: 'section-component-60@main',
@@ -92,7 +92,7 @@ export default {
      kind: { ...FAV, ...SHAPE, 'stk-preset-select:0-0': 'stk-preset-select' },
      position: { ...POS_XY, rotation: 'stk-text-rot-section' },
      typography: { 'font:0-0': 'stk-typo-font-picker', 'weight-size:0-0': 'stk-typo-font-weight', 'weight-size:0-1': 'stk-typo-size-number', 'text-style': 'stk-typo-style-group', 'line-height:0-1': 'stk-typo-ls-col', 'text-alignment:0-0': 'stk-t-align-group' },
-     fill: { color: 'stk-text-colors-section', 'color-text:0-0': 'stk-t-color-hex' },
+     fill: { 'color:0-0': '.prop-color-field:has([id="stk-t-bg-hex"])', 'color:end': 'stk-t-fill-eye', 'color-text:0-0': 'stk-t-color-hex' },   /* 77 표 — 덩이 → 칸 · 눈 = 산(hiddenWhy '' · prop-sticker.js:376) */
      stroke: { 'stroke-sides': 'stk-text-stroke-section' },
      appearance: { corners: 'stk-t-app' },
      effects: { effects: 'stk-t-fx-shadow' },
@@ -102,16 +102,16 @@ export default {
      layout: { drop: ['{p}-ratio'] },   /* gap = 카탈로그 not(대성 8f558e4) 한 집 · skip 걷음 · 막힌 비율 단추(사슬 없음 · _layout-section.js:92) = 꺼진 가짜 단추 0 */
      position: POS_XY_X,
      typography: { skip: ['line-height:0-0'] },
-     fill: { skip: TXT_FILL_SKIP, drop: ['[id="stk-text-sticker-section"] > .prop-color-row[data-own="typography"]'] },
+     fill: { skip: TXT_FILL_SKIP, drop: ['[id="stk-text-sticker-section"] > .prop-color-row[data-own="typography"]', '{p}-fill-remove'] },   /* − = 칠 빼기는 color:end 눈(frame.js FILL_RM_NOTE · 지디 판 3) */
      kind: { drop: ['stk-shape-section', 'stk-text-presets-section'] },
     } },
   { sel: '.sticker-block[data-shape="icon"]', block: '61', p: 'stk-icon', compDoc: 'section-component-61@main',
-    sec: { kind: { ...FAV, ...SHAPE }, content: { 'stk-icon-replace:0-0': 'stk-icon-replace' }, layout: { 'dimensions:0-0': '{p}-size-num' }, position: ROT, fill: { color: 'stk-icon-fill-box' }, appearance: APP },
+    sec: { kind: { ...FAV, ...SHAPE }, content: { 'stk-icon-replace:0-0': 'stk-icon-replace' }, layout: { 'dimensions:0-0': '{p}-size-num' }, position: ROT, fill: { 'color:0-0': '.prop-color-field:has([id="stk-icon-color-hex"])' }, appearance: APP },
     exc: {
      layout: {},   /* gap = 카탈로그 not(대성 8f558e4) 한 집 · skip 걷음 */
      typography: { skip: ['*'] }, stroke: { skip: ['*'] }, effects: { skip: ['*'] },
      position: POS_XY_X,
-     fill: { skip: NO_TB },
+     fill: { skip: NO_TB, drop: ['stk-icon-fill-eye', 'stk-icon-fill-remove'] },   /* 77 표 — 색 칸 = 색 필드(견본·hex·%) 통째 · 눈(숨기기 곧 지원 = _fill-section.js:58 기본 hiddenWhy)·−(removeWhy) = 늘 막힘 → drop(꺼진 가짜 단추 0 · color:end = 카탈로그 endNot 대성) */
      kind: SHAPE_X,
     } },
   { sel: '.sticker-block[data-shape="coin"]', block: '62', p: 'stk', compDoc: 'section-component-62@main',
