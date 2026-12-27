@@ -24,6 +24,9 @@ const Q = () => {   // 브라우저 쪽 도우미
   return { P, vis, live, isFold, sec, ctls, $, rid, rest, blk, snap, set, click, ownSlot };
 };
 const QSRC = `window.Q1 = (${Q.toString()})();`;
+const align6 = (page) => page.evaluate(() => { const r = document.querySelector('#panel-right .prop-section[data-sec="position"] [data-float-align-row="flow"]'); if (!r) return null; return Object.fromEntries(['l', 'c', 'r', 't', 'm', 'b'].map((k) => { const e = r.querySelector(`[data-float-align="${k}"]`); return [k, e ? (Q1.live(e) ? 'on' : Q1.vis(e) ? 'lock' : 'hid') : '-']; })); });
+const rowWrap = (page) => page.evaluate(() => { const b = Q1.blk(); let it = b; while (it.parentElement && !it.parentElement.matches('.row, .section-inner, .section-block')) it = it.parentElement; let p = it.parentElement; if (!p.classList.contains('row')) { const r = document.createElement('div'); r.className = 'row'; p.insertBefore(r, it); r.appendChild(it); p = r; } p.removeAttribute('data-layout'); return { parent: p.className, axis: window.flowCrossAxis ? window.flowCrossAxis(it) : getComputedStyle(p).flexDirection }; });
+const sum6 = (o) => o ? `가로 ${['l', 'c', 'r'].map((k) => o[k]).join('/')} · 세로 ${['t', 'm', 'b'].map((k) => o[k]).join('/')}` : '정렬 줄 없음';
 let LOG = [];
 const row = (id, ok, detail) => { const s = `[Q1] ${id} ${ok ? '됨' : '안 됨'} · ${detail}`; console.log(s); LOG.push(s); expect.soft(ok, s).toBe(true); };
 const ev = (page, fn, arg) => page.evaluate(`(${fn.toString()})(${JSON.stringify(arg ?? null)})`);
@@ -167,9 +170,13 @@ test('Q1 B 주석', async ({ page }) => {
     const lab = () => page.evaluate(() => { const l = Q1.blk()?.querySelector('[class*="label"]'); const c = l && getComputedStyle(l); return c ? [c.paddingTop, c.paddingRight, c.paddingBottom, c.paddingLeft].join(' ') : ''; });
     const p0 = await lab(); await page.evaluate(() => Q1.set('annot-label-pad-num', Number(Q1.$('annot-label-pad-num').value || 0) + 7)); await settle(page); const p1 = await lab();
     row('B1', !!w.n && chW && pads.length === 1 && p0 !== p1 && new Set(p1.split(' ')).size <= 2, `너비 줄 ${w.rid} 칸 ${w.n} 220 바뀜 ${chW} · 패딩 칸 ${JSON.stringify(pads)} · 라벨 패딩 ${p0} → ${p1}`); }
-  { const bs = await page.evaluate(() => { const s = Q1.sec('position'); const L = s ? [...s.querySelectorAll('[data-float-align-row] button, button[title*="—"]')].filter(Q1.live) : []; return [...new Set(L)].map((b) => b.title || b.getAttribute('aria-label')); });
-    const chs = []; for (const t of bs) chs.push(await changes(page, `Q1.click([...Q1.sec('position').querySelectorAll('button')].find((b) => (b.title || b.getAttribute('aria-label')) === ${JSON.stringify(t)}))`));
-    row('B2', bs.length === 6 && chs.filter(Boolean).length >= 5, `Position 정렬 단추 ${bs.length} ${JSON.stringify(bs)} · 누름 바뀜 ${JSON.stringify(chs)}`); }
+  { const a = await align6(page);
+    const chs = []; for (const k of ['l', 'c', 'r']) chs.push(await changes(page, `Q1.click(document.querySelector('#panel-right [data-float-align-row="flow"] [data-float-align="${k}"]'))`));
+    const w = await rowWrap(page); await redraw(page); const b = await align6(page);
+    const secOk = !!a && ['l', 'c', 'r'].every((k) => a[k] === 'on') && ['t', 'm', 'b'].every((k) => a[k] === 'lock');
+    const rowOk = !!b && ['t', 'm', 'b'].every((k) => b[k] === 'on') && ['l', 'c', 'r'].every((k) => b[k] === 'lock');
+    row('B2', secOk && chs.filter(Boolean).length >= 2, `주석 Design Position 섹션 안(음성) ${sum6(a)} · 가로 누름 바뀜 ${JSON.stringify(chs)}`);
+    console.log(`[Q1 탐침] B2+ 주석 가로 줄 안(양성 · 시험이 .row 감쌈 = 앱엔 주석 가로 줄 장면 없음 flowalign6-3456:22) 부모 ${JSON.stringify(w)} → ${sum6(b)} · 세로 풀림 ${rowOk}`); }
   { const ids = await page.evaluate(() => { const s = Q1.sec('fill'); return s ? [...s.querySelectorAll('input')].filter((e) => /-hex$/.test(e.id) && Q1.live(e)).map((e) => e.id) : []; });
     const chs = []; for (const i of ids) chs.push(await changes(page, `Q1.set('${i}', '${chs.length ? 'd53a3a' : '3ad57b'}')`));
     const whole = await page.evaluate(() => { const s = Q1.sec('fill'); const h = s && [...s.querySelectorAll('input')].find((e) => /-hex$/.test(e.id)); const r = h?.closest('[data-rid]'); return { rid: Q1.rid(h), whole: !!r && 'stdWhole' in r.dataset, mod: r?.dataset.mod || '' }; });
@@ -206,6 +213,10 @@ test('Q1 C 페이지·목업·벡터', async ({ page }) => {
   { const bs = await page.evaluate(() => [...document.querySelectorAll('#mkp-shadow-group button')].filter(Q1.vis).map((b, i) => [i, b.title || b.textContent.trim(), Q1.ownSlot(b), b.classList.contains('active')]));
     const chs = []; for (const [i, , , act] of [...bs].sort((a, b) => a[3] - b[3])) chs.push([i, act, await changes(page, `Q1.click([...document.querySelectorAll('#mkp-shadow-group button')].filter(Q1.vis)[${i}])`)]);
     row('C4', bs.length >= 2 && bs.every((x) => x[2]) && chs.filter((x) => !x[1]).every((x) => x[2]), `58 그림자 단추 ${JSON.stringify(bs.map((x) => [x[1], x[2]]))} · [i·처음 켜짐·바뀜] ${JSON.stringify(chs)}`); }
+  await open(page, '58');
+  { const a = await align6(page); const w = await rowWrap(page); await redraw(page); const b = await align6(page);
+    const secOk = !!a && ['l', 'c', 'r'].every((k) => a[k] === 'on') && ['t', 'm', 'b'].every((k) => a[k] === 'lock'); const rowOk = !!b && ['t', 'm', 'b'].every((k) => b[k] === 'on') && ['l', 'c', 'r'].every((k) => b[k] === 'lock');
+    console.log(`[Q1 탐침] C6 58 정렬 6 섹션 안(음성) ${sum6(a)} · 가로 줄 안(양성 · .row data-layout 걷음 = 앱 가로 줄) 부모 ${JSON.stringify(w)} → ${sum6(b)} · 섹션 꼴 ${secOk} · 세로 풀림 ${rowOk}`); }
   await open(page, '69m');
   { const r = await page.evaluate(() => ({ g0: Q1.live(Q1.$('vb-g0-hex')), g1: Q1.live(Q1.$('vb-g1-hex')), v1: Q1.$('vb-g1-hex')?.value }));
     const ch = await changes(page, "Q1.set('vb-g0-hex', '3ad57b')"); const svg = await page.evaluate(() => Q1.blk().innerHTML.toLowerCase());
