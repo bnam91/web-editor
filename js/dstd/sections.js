@@ -10213,7 +10213,8 @@ export default {
       "66",
       "69m",
       "73",
-      "x:showAnnotationProperties"
+      "x:showAnnotationProperties",
+      "83"
      ],
      "end-slot-ial": [
       "39",
@@ -10227,7 +10228,8 @@ export default {
       "62",
       "66",
       "73",
-      "x:showAnnotationProperties"
+      "x:showAnnotationProperties",
+      "83"
      ],
      "end-slot-fold": [
       "72"
@@ -10697,6 +10699,19 @@ export default {
      "59",
      "60"
     ]
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "@lbl-letter-spacing",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "letter-spacing",
+    "only": [
+     "60"
+    ],
+    "note": "60 글 스티커 = 글자 간격 한 칸(줄높이 없음 · prop-sticker.js:348 showLetterSpacing true·showLineHeight false · stk-typo-ls-col) · line-height not 60 그대로 · 지디 261227 (나) dimensions-w 꼴"
    },
    {
     "mol": "mol-talign",

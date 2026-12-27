@@ -112,8 +112,6 @@ const FRAME_EXC = (has, gap = true, gapDims = FRAME_GAP_DIMS) => ({
   stroke: { drop: ['{p}-stroke-sides'], note: SIDES_NOTE },
   template: { stateWhy: { 'folder-new:0-0': '«New folder…» 고를 때만 새 폴더 칸이 보여요(prop-frame.js:744 · prop-section.js:815 display none)' }, note: '판정 5 (가) 반영 중 · 시험 전 — 표준 틀(FRAME_TPL)', notes: [OMIT('tags-comma:0-0', '프레임 «컴포넌트로 저장» 폼에 태그 칸 없음(분류 ss-tpl-cat = 폴더 칸)')] },
 });
-/* 새 그리드 칸(ngc) = 칸 하나는 템플릿이 안 됨(prop-frame.js _CELL_TPL_WHY) → 칸 안 옮김(skip · 옛 몸 그대로) */
-const NGC_TPL = { skip: ['*'], notes: [OMIT('template 다섯 칸(ngc)', '칸 하나는 템플릿이 안 됨(prop-frame.js:524 _CELL_TPL_WHY · :752 여닫이 막힘 = 폼 안 열림) — 다리 skip · 카탈로그 template 줄 not ngc(U403 blk) · 깃발 켬이면 앱이 칸 판 template 절을 안 그림(prop-frame.js:646 _forCell)')] };
 const FRAME_HAS = ['position', 'layout', 'fill', 'stroke', 'appearance', 'effects', 'template'];
 /* U403 B34 A5(지디 261227) — 절 통째 없음 까닭 '*'(탑 e5 자 · skip 은 skipBut 그대로 · 앱 손 0) */
 const GIF_NONE_39 = { skip: ['*'], skipWhy: { '*': '버즈 프레임엔 GIF 입구가 없어요 — GIF 절은 그리드 호스트(data-layout=grid)만(prop-frame.js:411 _gm · :725 sec(gif, _gm ? … : \'\'))' } };
@@ -281,7 +279,7 @@ export default {
       sec: { ...FRAME_GRID_SEC, ...NG_COMP }, exc: { ...FRAME_EXC([...FRAME_HAS, 'gif']), export: EXPORT_NONE_NG, ...NG_COMPX },
     },
     /* 칸·안쪽 틀(새 그리드 칸 ngc · 배너 안쪽 48 · 슬라이드 칸 42) — Design 다리는 아래 일반 프레임과 같음(FRAME_SEC · 꽉 참이면 스택 Gap 까닭) · Component 문서만 그 블럭 것 */
-    ...[['.frame-block[data-grid-cell="true"]', 'ngc', NGC_COMP, { template: NGC_TPL }], ['.frame-block[data-banner-preset] > .frame-block', '48', BANNER_COMP, BANNER_COMPX(true), 'x:bannerFrame'], ['.frame-block[data-sld-cell="1"]', '42', SLD_COMP, SLD_COMPX, 'x:slideCell']].flatMap(([sel, nn, sec, exc, blk = nn]) => [   /* blk = blkOf 열쇠(대성 판 · ccc4cdb06) — 안쪽 틀·슬라이드 칸은 바깥 블럭 only 를 안 받음 */
+    ...[['.frame-block[data-grid-cell="true"]', 'ngc', NGC_COMP, {}], ['.frame-block[data-banner-preset] > .frame-block', '48', BANNER_COMP, BANNER_COMPX(true), 'x:bannerFrame'], ['.frame-block[data-sld-cell="1"]', '42', SLD_COMP, SLD_COMPX, 'x:slideCell']].flatMap(([sel, nn, sec, exc, blk = nn]) => [   /* blk = blkOf 열쇠(대성 판 · ccc4cdb06) — 안쪽 틀·슬라이드 칸은 바깥 블럭 only 를 안 받음 */
       { sel: `${sel}[data-full-width="true"]`, p: 'ss', block: blk, compDoc: `section-component-${nn}@main`, sec: { ...FRAME_SEC, ...sec }, exc: { ...FRAME_EXC(FRAME_HAS, false, STACK_GAP_DIMS), ...exc } },
       { sel, p: 'ss', block: blk, compDoc: `section-component-${nn}@main`, sec: { ...FRAME_SEC, ...sec }, exc: { ...FRAME_EXC(FRAME_HAS, false), ...exc } },
     ]),
