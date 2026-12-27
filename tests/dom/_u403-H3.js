@@ -138,6 +138,7 @@ async function judgeOne(page, s, n, dtPath = s.dt) {
   else {
     const rid = /\/([^:#]+)$/.exec(s.target)?.[1] || null;
     const D = dtOf(dtPath);
+    if (k === 'secAdd' && !D) throw new Error(`절 더함 잣대 design-tab 못 읽음(${dtPath || DT_PATH}) — U403_DESIGN_TAB 주고 돌려야(판 탓 · «절 없음» 기대로 새지 않게)`);
     const mainSecs = D && D[n] ? D[n].secs.filter((x) => x.main).map((x) => x.k) : null;
     const x = await page.evaluate(judgeInPage, { doc, kind: k, rid, mainSecs, n, ign });
     r = { ok: x.ok, msg: `기대 ${JSON.stringify(x.exp)} · 실제 ${JSON.stringify(x.act)}${x.why ? ' · ' + x.why : ''}` };

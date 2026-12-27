@@ -158,6 +158,7 @@ async function judgeBlock(page, spot, n) {
   const { doc, rid } = parseTarget(spot.target);
   const kind = KIND[spot.kind];
   const placed = await placeBlock(page, n);
+  if (kind === 'secAdd' && !DT) throw new Error(`절 더함 잣대 design-tab 못 읽음(${DT_PATH}) — U403_DESIGN_TAB 주고 돌려야(판 탓 · «절 없음» 기대로 새지 않게)`);
   const mainSecs = DT && DT[n] ? DT[n].secs.filter((s) => s.main).map((s) => s.k) : null;
   const uf = kind === 'row' || kind === 'sec' ? await unfoldDoc(page, doc) : [];   // 절·줄 보임 = 접힌 절은 앱 접기 단추로 펴고 잼(지디·대성 «접힘 = 있음» · 편 뒤 줄 없으면 빨강 그대로)
   const r = await page.evaluate(judgeInPage, { doc, kind, rid, mainSecs, n, ign: spot.ign ?? IGN });
