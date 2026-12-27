@@ -16,8 +16,9 @@ for (const [n, p, eye] of CASES) for (const on of [true, false]) test(`FC ${on ?
   await resel();
   const h = await at(page, `${p}-hex`); console.log(`[fc ${on ? '켬' : '끔'} ${n}] ${JSON.stringify(h)}`);
   if (on) expect.soft(h.found && h.vis && h.rid === 'color' && !h.rest, `★F1 켬 ${p}-hex = color 줄 안·보임·rest 밖 ${JSON.stringify(h)}`).toBe(true);
-  else expect.soft(h.found && h.vis, `★F3 끔 색 필드 보임 ${JSON.stringify(h)}`).toBe(true);
-  if (h.found) { const before = await page.evaluate((id) => document.getElementById(id).outerHTML, bid); const nv = /^#?3a7bd5$/i.test(String(h.val)) ? '#d53a7b' : '#3a7bd5';
+  else { const add = n === '60' && !h.found ? await page.evaluate(() => { const b = document.getElementById('stk-t-fill-add'); const r = b?.getBoundingClientRect(); return !!r && r.width > 0 && !b.disabled; }) : false;   // 60 끔 = 칠 없음이 기본 · ＋(stk-t-fill-add)로 붙임(blk57·58 같음 · 첫 판 F3 빨 = 내 자 탓)
+    expect.soft((h.found && h.vis) || add, `★F3 끔 색 필드 보임(60 = 칠 없으면 ＋ 산) ${JSON.stringify(h)} · ＋ ${add}`).toBe(true); }
+  if (h.found && h.vis) { const before = await page.evaluate((id) => document.getElementById(id).outerHTML, bid); const nv = /^#?3a7bd5$/i.test(String(h.val)) ? '#d53a7b' : '#3a7bd5';
     await page.evaluate(([id, v]) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); e.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); }, [`${p}-hex`, nv]); await settle(page); await resel();
     const after = await page.evaluate((id) => document.getElementById(id).outerHTML, bid); const v1 = (await at(page, `${p}-hex`)).val;
     console.log(`[fc 바꿈 ${on ? '켬' : '끔'} ${n}] ${h.val}→${nv} · 블럭 바뀜 ${before !== after} · 다시 그린 뒤 ${v1}`);
