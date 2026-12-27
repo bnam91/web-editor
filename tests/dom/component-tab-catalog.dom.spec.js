@@ -141,7 +141,6 @@ Object.assign(ST, {
   '02': ["addTextBlock('h2')", 'text-block', ''], '03': ["addTextBlock('h3')", 'text-block', ''],
   '04': ["addTextBlock('body')", 'text-block', ''], '05': ["addTextBlock('caption')", 'text-block', ''],
   '13': ["addLinerBlock('arc-up')", 'text-block', ''],
-  '09': ['addLabelGroupBlock()', 'label-group-block', ''],   // ⓐ규양 표본(다리 skip 열쇠 꼴 · 09 dimensions:end → #lg-ratio 보관함) — 13 라이너 dimensions:end 는 blk65(292e23c97 Hug 되살림)가 걷음
 });
 
 async function boot(page, on) {
@@ -700,10 +699,10 @@ test.describe('Component 탭 카탈로그 — 깃발 다 켬', () => {
   });
 });
 
-/* ⓐ규양 — 규칙 기대(ⓐⓑ·ⓓ)의 양성대조 · 표본 = 다리 skip 열쇠 꼴(09 lg-ratio · 태그 묶음 dimensions:end · 옛 13 txt-ratio 는 blk65 가 걷음) · drop 꼴(15 그림 칠 VAR 줄)
+/* ⓐ규양 — 규칙 기대(ⓐⓑ·ⓓ)의 양성대조 · 표본 = drop 꼴(15 그림 칠 VAR 줄) · 옛 skip 꼴 13 txt-ratio 는 blk65 가 걷음 · 남은 skip 꼴 산 표본 없음
  * ① 전제: 규칙 읽힘 ∧ 보관함 ② 규칙 무시 = 옛 «Design 탭 절 안» 이 빨(규칙이 초를 만듦) ③ 보관함 덩이를 Design 절로 심으면 «보관함에만» 빨 */
 test.describe('양성대조 — 규칙 기대', () => {
-  for (const [nn, id] of [['09', 'lg-ratio'], ['15', 'asset-img-fill-color-chips']]) {   // ★표본 갈음(지디 261228): 13 #txt-ratio = blk65 가 skip 걷어 표준 줄 안(c8 Z5) → 같은 꼴 남은 09 #lg-ratio
+  for (const [nn, id] of [['15', 'asset-img-fill-color-chips']]) {   // ★표본 갈음(지디 261228): 13 #txt-ratio = blk65 가 skip 걷어 표준 줄 안(c8 Z5) · 09 #lg-ratio = 보관함이나 규칙 0(덩이째 drop · skip 열쇠 아님) → skip 꼴 산 표본 없음(ⓓ 규칙 보관 목록 = drop 둘뿐) · drop 꼴 15 만
     test(`ⓐ규양 ${nn} #${id} — 규칙 무시·심음이면 빨`, async ({ page }) => {
       await boot(page, true);
       const r = await openAndLocate(page, nn, '', [`[id^="${id}"]`]);
