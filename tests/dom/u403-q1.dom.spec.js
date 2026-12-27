@@ -82,7 +82,8 @@ test('Q1 A 스티커', async ({ page }) => {
   // A6 Layout 묶음 없음
   { const out = []; for (const n of ['62', '63', '65', '66']) { await open(page, n); out.push([n, await page.evaluate(() => !Q1.sec('size') && !Q1.sec('layout'))]); }
     row('A6', out.every((x) => x[1]), `Layout 절 없음 ${JSON.stringify(out)}`); }
-  // A7 Fill 색 필드 · 끝 눈·− 없음
+  // A7 Fill 색 필드 · 끝 눈·− 없음 — 맑은 판에서(59 = 인자 없는 addStickerBlock = 앱이 앞 스티커 꼴을 이어 씀 · sticker-block.js:11 _lastStickerStyle)
+  errs.push(...(await boot(page)));
   { const EXP = { 59: 'stk-bg-hex', 61: 'stk-icon-color-hex', 63: 'stk-hlb-color-hex', 64: 'stk-hl-color-hex', 65: 'stk-arrow-color-hex', 73: 'stk-bg-hex' }; const out = []; for (const n of ['59', '61', '63', '64', '65', '73']) { await open(page, n);
       for (let k = 0; k < 3 && !(await page.evaluate((i) => Q1.live(Q1.$(i)), EXP[n])); k++) await redraw(page);   // 패널 = 이 블럭 것(기대 id 산) 될 때까지 다시 고름(최대 3 · 고정 대기 아님)
       const r = await page.evaluate(() => { const s = Q1.sec('fill'); const hex = s && [...s.querySelectorAll('input')].find((e) => /-hex$/.test(e.id) && Q1.live(e)); const end = s ? [...s.querySelectorAll('button')].filter((b) => Q1.vis(b) && (/eye|remove/i.test(b.id) || /숨기|Remove|지우|Hide/i.test(`${b.title} ${b.getAttribute('aria-label') || ''}`))).map((b) => b.id || b.title) : ['절 없음']; return { hex: hex?.id || '', rid: Q1.rid(hex), rest: Q1.rest(hex), end }; });
@@ -248,9 +249,9 @@ test('Q1 D 빈 절 · E 깃발 끔', async ({ page }) => {
   { const OFF = { text: false, asset: false, shape: false, frame: false, card: false, sticker: false, chart: false, misc: false, next: false }; const out = [];
     for (const n of ['59', '60', '75', '58']) { await open(page, n, OFF);
       const r = await page.evaluate(() => ({ std: Q1.P().querySelectorAll('.prop-std,[data-std-doc],[data-rid]').length, num: ([...Q1.P().querySelectorAll('input[type=number]')].find(Q1.live) || {}).id || '' }));
-      const before = await page.evaluate((i) => [document.getElementById(i)?.value, Q1.snap(), document.querySelector('#canvas')?.innerHTML], r.num);
+      const before = await page.evaluate((i) => [document.getElementById(i)?.value, Q1.snap(), document.querySelector('#canvas')?.outerHTML], r.num);
       if (r.num) { await page.evaluate((i) => Q1.set(i, Number(document.getElementById(i).value || 0) + 7), r.num); await settle(page); }
-      const after = await page.evaluate((i) => [document.getElementById(i)?.value, Q1.snap(), document.querySelector('#canvas')?.innerHTML], r.num);
+      const after = await page.evaluate((i) => [document.getElementById(i)?.value, Q1.snap(), document.querySelector('#canvas')?.outerHTML], r.num);
       out.push({ n, std: r.std, num: r.num, moved: before[1] !== after[1] || before[2] !== after[2] }); }
     row('E1', out.every((x) => x.std === 0 && x.num && x.moved), `깃발 다 끔 [블럭·표준 표지·바꾼 칸·바뀜] ${JSON.stringify(out)} · (옛 패널 바이트 같음 = b60pv «끔 같음» 판)`); }
   expect(errs, errs.join(' | ')).toEqual([]);
