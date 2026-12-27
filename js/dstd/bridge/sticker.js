@@ -50,6 +50,7 @@ const C73 = (sel, fill, fillX) => ({ sel, block: '73', p: 'stk', compDoc: 'secti
      typography: TYPO_BASIC_X,
      fill: fillX,
      content: { body: '[id="stk-count-label-section"]' },
+     kind: { stateWhy: { 'stk-count-glyph': '꼴 icon 일 때만(prop-sticker-count.js:148 · 갱신 :244-245)', 'stk-count-icon-pick': '꼴 icon 일 때만(prop-sticker-count.js:153 · 갱신 :244-245)' } },   /* 상태 줄 까닭(지디 261227 ⓑ · 탑 인텔 양성 b79b72f2f) */
     } });
 
 export default {
@@ -65,7 +66,7 @@ export default {
      layout: LAY_X,
      position: POS_NONE, typography: { skip: ['*'] }, stroke: { skip: ['*'] }, effects: { skip: ['*'] },
      fill: { skip: NO_TB },
-     kind: { drop: ['stk-shape-section', 'stk-hlb-doodle-section'] }, 'special:Highlight': { body: '[id="stk-hlb-section"]' },
+     kind: { drop: ['stk-shape-section', 'stk-hlb-doodle-section'] }, 'special:Highlight': { body: '[id="stk-hlb-section"]', stateWhy: { 'stk-hlb-amp-num': '선 꼴 wavy·circle·double 일 때만(prop-sticker.js:322-323 · 이름표 :138 _HLB_AMP_LABEL)', 'stk-hlb-period-num': '선 꼴 wavy 일 때만(prop-sticker.js:324-325)' } },   /* 상태 줄 까닭(지디 261227 ⓑ · 탑 인텔 양성 b79b72f2f) */
     } },
   { sel: '.sticker-block[data-shape="highlight"]', block: '64', p: 'stk', compDoc: 'section-component-64@main',
     sec: { kind: { ...FAV, ...SHAPE }, fill: { color: 'stk-hl-fill-box' }, appearance: APP },
@@ -84,7 +85,7 @@ export default {
      layout: LAY_X,
      position: POS_NONE, typography: { skip: ['*'] }, effects: { skip: ['*'] },
      fill: { skip: NO_TB },
-     'special:Arrow Line': { body: '[id="stk-arrow-section"]' },
+     'special:Arrow Line': { body: '[id="stk-arrow-section"]', stateWhy: { 'stk-arrow-bend': '종류 curve 일 때만(prop-sticker-arrow.js:69)', 'stk-arrow-reroll': '종류 hand 일 때만(prop-sticker-arrow.js:73)' } },   /* 상태 줄 까닭(지디 261227 ⓑ · 탑 인텔 양성 b79b72f2f) */
     } },
   { sel: '.sticker-block[data-shape="text"]', block: '60', p: 'stk-t', compDoc: 'section-component-60@main',
     sec: {
@@ -125,7 +126,7 @@ export default {
      layout: LAY_X,
      typography: { skip: ['*'] }, fill: { skip: ['*'] }, stroke: { skip: ['*'] }, effects: { skip: ['*'] },
      position: { skip: ['alignment'] },
-     'special:Coin': { body: '[id="stk-coin-section"]' },
+     'special:Coin': { body: '[id="stk-coin-section"]', stateWhy: { 'stk-coin-face': '재질 custom 일 때만(_coin-look.js:58-62)', 'stk-coin-side': '재질 custom 일 때만(_coin-look.js:58-62)' } },   /* 상태 줄 까닭(지디 261227 ⓑ · 탑 인텔 양성 b79b72f2f) */
     } },
   { sel: '.sticker-block[data-shape="glow"]', block: '66', p: 'stk', compDoc: 'section-component-66@main',
     sec: { kind: FAV, position: { ...POS_XY, ...ROT }, appearance: APP, effects: { effects: 'stk-fx-glow' } },
