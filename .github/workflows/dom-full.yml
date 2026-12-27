@@ -1,0 +1,236 @@
+name: DOM full (base vs cand)
+
+# DOM 전수를 «같은 러너 이미지»에서 base·cand 두 커밋에 대해 샤딩해 돌리고, 새 빨강만 골라 ×3 재확인한다.
+#   ★dispatch 는 «워크플로 파일»을 dispatch 한 ref(main)에서 읽는다 → 각 job 이 대상 sha 를 직접 checkout 한다.
+#     merge 스크립트(tools/dom-full-merge.mjs)는 대상 sha 에 없을 수 있어 «dispatch ref» 쪽에서 쓴다.
+#   ★설치·실행은 release-mac.yml 「검사 — DOM」과 같게(node 22 · npm ci · playwright install chromium · GOEDITOR_DOM_WORKERS=3).
+#     차이: --retries=0(흔들림은 confirm 이 따로 잰다) · --reporter=list,json · --shard.
+#   ★시간: release-mac 실측 — CI 는 로컬보다 느리고(+64.6%, 까닭 미상) 0.9.9 에 6969건 ≈ 140분 ⇒ 러너당 ≈ 50건/분.
+#     15,234건/target ÷ N 샤드 ÷ 50건/분 × 2(여유) + 20분(설치) 을 plan job 이 계산해 timeout 으로 준다(N=5 → 142분).
+#   ⚠️공개 레포 무료 macOS 동시 실행 상한(계정당 5) 때문에 2N job 은 몇 차례로 나뉘어 돈다 — 벽시계 ≈ job 시간 × ⌈2N/5⌉.
+#   ⛔빨간 검사가 업로드 전에 job 을 죽이지 않는다(exit code 는 파일로). 빠진 샤드는 merge 가 «incomplete» 로 띄운다.
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_sha:
+        description: '기준 커밋 sha'
+        required: true
+        type: string
+      cand_sha:
+        description: '후보 커밋 sha'
+        required: true
+        type: string
+      shards:
+        description: 'target 당 샤드 수 (1~20)'
+        required: false
+        type: string
+        default: '5'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dom-full-${{ inputs.base_sha }}-${{ inputs.cand_sha }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.p.outputs.shards }}
+      n: ${{ steps.p.outputs.n }}
+      timeout: ${{ steps.p.outputs.timeout }}
+    steps:
+      - id: p
+        shell: bash
+        env:
+          N: ${{ inputs.shards }}
+        run: |
+          if ! [[ "$N" =~ ^[0-9]+$ ]] || [ "$N" -lt 1 ] || [ "$N" -gt 20 ]; then echo "::error::shards 는 1~20 정수 (받은 값: $N)"; exit 1; fi
+          echo "n=$N" >> "$GITHUB_OUTPUT"
+          echo "shards=$(seq -s, 1 "$N" | sed 's/^/[/; s/$/]/')" >> "$GITHUB_OUTPUT"
+          # 15234건 ÷ N ÷ 50건/분 × 2 + 20
+          echo "timeout=$(( (15234 * 2 + 50 * N - 1) / (50 * N) + 20 ))" >> "$GITHUB_OUTPUT"
+
+  dom:
+    needs: plan
+    name: dom ${{ matrix.target }} ${{ matrix.shard }}/${{ needs.plan.outputs.n }}
+    runs-on: macos-latest
+    timeout-minutes: ${{ fromJSON(needs.plan.outputs.timeout) }}
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [base, cand]
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    env:
+      N: ${{ needs.plan.outputs.n }}
+      OUT: ${{ github.workspace }}/dom-out
+    steps:
+      - name: Checkout target sha
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.target == 'base' && inputs.base_sha || inputs.cand_sha }}
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install deps
+        run: npm ci
+
+      - name: Install chromium
+        run: npx playwright install chromium
+
+      - name: 분모 기록 (shard 1)
+        if: ${{ matrix.shard == 1 }}
+        shell: bash
+        run: |
+          mkdir -p "$OUT"
+          npx playwright test --config=tests/dom/playwright.dom.config.js --list | tail -1 | tee "$OUT/list-total.txt" || echo "::warning::--list 실패 — merge 가 분모 없음으로 incomplete 처리"
+
+      - name: DOM 샤드 실행
+        shell: bash
+        env:
+          GOEDITOR_DOM_WORKERS: '3'
+          PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ github.workspace }}/dom-out/report.json
+        run: |
+          mkdir -p "$OUT"
+          git rev-parse HEAD | tee "$OUT/sha.txt"
+          set +e
+          npx playwright test --config=tests/dom/playwright.dom.config.js \
+            --shard=${{ matrix.shard }}/$N --retries=0 --reporter=list,json
+          echo $? | tee "$OUT/exit-code"
+          exit 0
+
+      - name: Upload
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: dom-${{ matrix.target }}-${{ matrix.shard }}
+          path: ${{ github.workspace }}/dom-out/
+          if-no-files-found: warn
+          retention-days: 14
+
+  merge:
+    needs: [plan, dom]
+    if: ${{ always() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    outputs:
+      status: ${{ steps.m.outputs.status }}
+      new_red_count: ${{ steps.m.outputs.new_red_count }}
+    steps:
+      - name: Checkout (dispatch ref — merge 스크립트)
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: tools/dom-full-merge.mjs
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Download all shard artifacts
+        uses: actions/download-artifact@v7
+        with:
+          pattern: dom-*
+          path: art
+
+      - name: Merge
+        id: m
+        run: node tools/dom-full-merge.mjs merge art "${{ needs.plan.outputs.n }}" merged
+
+      - name: Upload merged
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: dom-full-merged
+          path: merged/
+          retention-days: 30
+
+      - name: incomplete 면 빨강
+        if: ${{ steps.m.outputs.status != 'complete' }}
+        run: |
+          echo "::error::DOM 전수 비교가 incomplete — 요약의 ⛔ 문제 목록을 봐라"
+          exit 1
+
+  confirm:
+    needs: merge
+    if: ${{ always() && needs.merge.outputs.new_red_count != '' && needs.merge.outputs.new_red_count != '0' }}
+    runs-on: macos-latest
+    timeout-minutes: 90
+    env:
+      CAP: '60'
+    steps:
+      - name: Checkout dispatch ref (merge 스크립트)
+        uses: actions/checkout@v7
+        with:
+          path: ci
+          sparse-checkout: tools/dom-full-merge.mjs
+          sparse-checkout-cone-mode: false
+      - name: Checkout base
+        uses: actions/checkout@v7
+        with:
+          path: base
+          ref: ${{ inputs.base_sha }}
+      - name: Checkout cand
+        uses: actions/checkout@v7
+        with:
+          path: cand
+          ref: ${{ inputs.cand_sha }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: |
+            base/package-lock.json
+            cand/package-lock.json
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: dom-full-merged
+          path: merged
+
+      - name: 새 빨강 ×3 — base·cand
+        shell: bash
+        env:
+          GOEDITOR_DOM_WORKERS: '3'
+        run: |
+          total=$(node -e 'console.log(require("./merged/new-reds.json").length)')
+          capnote=""
+          if [ "$total" -gt "$CAP" ]; then capnote="새 빨강 ${total}건 중 앞 ${CAP}건만 재확인했다(CAP)"; echo "::warning::$capnote"; fi
+          for tg in base cand; do
+            # file:line 로 정확히 고른다 — 줄 번호는 target 마다 다르다(base 에 없는 검사는 base 쪽에서 빠짐)
+            node -e '
+              const [tg, cap] = process.argv.slice(1);
+              const xs = require("./merged/new-reds.json").slice(0, +cap);
+              const ls = xs.map(x => tg === "base" ? (x.baseLine == null ? null : `tests/dom/${x.file}:${x.baseLine}`) : `tests/dom/${x.file}:${x.line}`).filter(Boolean);
+              require("fs").writeFileSync(`args-${tg}.txt`, [...new Set(ls)].join("\n"));
+            ' "$tg" "$CAP"
+            if [ ! -s "args-$tg.txt" ]; then echo "$tg: 재확인할 검사 없음"; continue; fi
+            pushd "$tg" >/dev/null
+            npm ci
+            npx playwright install chromium
+            set +e
+            PLAYWRIGHT_JSON_OUTPUT_NAME="$GITHUB_WORKSPACE/confirm-$tg.json" xargs npx playwright test \
+              --config=tests/dom/playwright.dom.config.js --repeat-each=3 --retries=0 --reporter=list,json < "../args-$tg.txt"
+            echo "$tg exit $?"
+            set -e
+            popd >/dev/null
+          done
+          node ci/tools/dom-full-merge.mjs confirm \
+            "$( [ -s confirm-base.json ] && echo confirm-base.json || echo - )" \
+            "$( [ -s confirm-cand.json ] && echo confirm-cand.json || echo - )" \
+            merged/new-reds.json "$capnote"
+
+      - name: Upload confirm
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: dom-full-confirm
+          path: confirm-*.json
+          if-no-files-found: warn
+          retention-days: 30
