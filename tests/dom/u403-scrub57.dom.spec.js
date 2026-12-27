@@ -37,10 +37,11 @@ test('K0~K4 57 칸 손잡이 = 같은 슬롯 · 넘침 0 · 끌기 = 값 바뀜'
         if (!c.vis || c.dis) continue;
         const sc = page.locator(`#${c.id}-scrub`); await sc.scrollIntoViewIfNeeded();
         const v0 = await page.locator(`#${c.id}`).inputValue(); const b = await sc.boundingBox();
+        const mx = await page.locator(`#${c.id}`).getAttribute('max'), dx = mx !== null && mx !== '' && Number(v0) >= Number(mx) ? -40 : 40;   /* 상한에 선 칸(불투명도 100 등)은 왼쪽으로 끎 — +40 은 못 바뀜(s57 1차 ss-bgopa 9 빨 = 자 탓) */
         await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down();
-        await page.mouse.move(b.x + b.width / 2 + 40, b.y + b.height / 2, { steps: 8 }); await page.mouse.up();
+        await page.mouse.move(b.x + b.width / 2 + dx, b.y + b.height / 2, { steps: 8 }); await page.mouse.up();
         const v1 = await page.locator(`#${c.id}`).inputValue().catch(() => '(칸 사라짐)');
-        expect.soft(v1, `K4 ${n}/${t} #${c.id} 손잡이 끌기 = 값 바뀜(전 ${v0})`).not.toBe(v0);
+        expect.soft(v1, `K4 ${n}/${t} #${c.id} 손잡이 끌기 = 값 바뀜(전 ${v0} · ${dx > 0 ? '+' : ''}${dx}px)`).not.toBe(v0);
         log.push(`${n}/${t} ${c.id} ${v0}→${v1}`);
       }
     }
