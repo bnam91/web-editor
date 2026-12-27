@@ -44,7 +44,7 @@ test('N1 끔 — 도형 − = 칠 없음 → 옛 꼴(머리 ＋ · 겹 0) [양�
 test('N1 radial 칠 없음(부위 색 줄 있음) → «배경 칠 없음» 문장 0 · 머리 ＋', async ({ page }) => {
   const errs = await insert(page, 'addRadialBlock');
   if (await page.$('#rdl-fill-remove')) await page.click('#rdl-fill-remove');
-  await expect.poll(() => st(page)).toEqual({ none: 0, text: false, add: true, layers: 0 });
+  await expect.poll(() => st(page).then((r) => ({ none: r.none, text: r.text, add: r.add, layers: r.layers }))).toEqual({ none: 0, text: false, add: true, layers: 0 });   /* 옛 넷만(3d3f33377 이 st 에 덧 칸을 더해 통째 비교가 빨이던 것) */
   expect(errs, errs.join('\n')).toEqual([]);
 });
 
