@@ -8565,10 +8565,29 @@ export default {
       "47",
       "50",
       "55",
+      "59",
+      "60",
+      "61",
+      "63",
+      "64",
+      "65",
       "67",
       "68",
       "69",
-      "69m"
+      "69m",
+      "73",
+      "x:showAnnotationProperties",
+      "x:showTableCellProperties"
+     ],
+     "end-slot-fold": [
+      "59",
+      "60",
+      "61",
+      "63",
+      "64",
+      "65",
+      "73",
+      "x:showAnnotationProperties"
      ]
     },
     "endOnly": {
