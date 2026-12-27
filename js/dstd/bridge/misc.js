@@ -9,6 +9,8 @@ export default {
   {
    "sel": "[data-dstd-panel=\"page\"]",
    "p": "page",
+   /* block = 카탈로그 only·not 열쇠(75 제 줄 page-padx-asset only 75 · 지디 261227 ②) · layout·layoutguide·export not 에 75 없음 = 다른 줄 무변 */
+   "block": "75",
    "sec": {
     "layoutguide": {
      "grid-guide:0-0": "{p}-grid-on",
@@ -19,7 +21,7 @@ export default {
      "reference-images:0-0": "spl-link-count"
     },
     /* 75 Layout = 섹션 간격(세로만)·페이지 패딩 슬롯이 Layout 절 안(prop-page.js:348·352 · 옛 «padding 절이라 못 놓음» TODO 낡음) · 지디 261227 고칠 것 198 (a) */
-    "layout": { "gap:0-1": "section-gap-number", "indiv-pad": "{p}-padx-number" },
+    "layout": { "gap:0-1": "section-gap-number", "indiv-pad": "{p}-padx-number", "page-padx-asset:0-0": "{p}-padx-asset" },   /* Exclude asset blocks = 75 제 줄(지디 261227 ② · prop-page.js:354) */
     "export": {
      "format:0-0": "{p}-export-format",
      "format:0-1": "{p}-export-width",

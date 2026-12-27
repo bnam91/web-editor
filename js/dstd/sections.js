@@ -9397,6 +9397,17 @@ export default {
    {
     "mol": "mol-check",
     "val": {
+     "0-0": "@lbl-exclude-asset-blocks"
+    },
+    "rid": "page-padx-asset",
+    "only": [
+     "75"
+    ],
+    "note": "#page-padx-asset · js/props/prop-page.js:354 · 에셋 블럭만 좌우 페이지 패딩 무시 = exclude-padding(블럭 자기 패딩 빼기)과 다른 기능 → 제 줄(지디 261227 ② · 한 기능 한 집)"
+   },
+   {
+    "mol": "mol-check",
+    "val": {
      "0-0": "@lbl-clip-content|on"
     },
     "rid": "clip-content",
