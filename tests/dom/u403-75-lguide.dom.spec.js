@@ -41,3 +41,20 @@ test('L 켬 75 Layout Guide', async ({ page }) => {
   expect.soft(pr.n > 0 && pr.inSlot === pr.n, `★L4 프리셋 단추 = 문서 줄 안·rest 밖 ${JSON.stringify(pr)}`).toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+/* L5 깃발 끔 프리셋(탑-b 36f3a09a8 · 끔 = 옛 #page-grid-col-presets 위임 그대로) — 누름 → 칼럼 = 그 값 · 다시 그린 뒤 한 번 더 */
+test('L 끔 75 프리셋', async ({ page }) => {
+  test.setTimeout(90000); const errs = await boot(page); await openBlock(page, '75');
+  const redraw = async () => { await page.evaluate(() => { Object.keys(window.dstdApply.FAMILY).forEach((k) => { window.dstdApply.FAMILY[k] = false; }); window.deselectAll?.(); window.showPageProperties?.(); }); await settle(page);
+    await page.evaluate(() => { const b = document.getElementById('page-grid-opts-btn'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); }); await settle(page); };
+  for (const k of ['처음', '다시 그린 뒤']) { await redraw();
+    const pr = await page.evaluate(() => { const vis = (e) => { const b = e?.getBoundingClientRect(); return !!b && b.width > 0 && b.height > 0; };
+      const bs = [...document.querySelectorAll('#page-grid-col-presets .prop-preset-btn')].filter(vis); const cur = document.getElementById('page-grid-cols')?.value;
+      const b = bs.find((x) => x.dataset.cols !== cur && !x.disabled); document.querySelectorAll('[data-u403-pick]').forEach((x) => x.removeAttribute('data-u403-pick')); if (b) b.setAttribute('data-u403-pick', '1');
+      return { n: bs.length, cols: b?.dataset.cols ?? null, cur }; });
+    if (pr.cols) { await page.locator('[data-u403-pick="1"]').click(); await settle(page); }
+    const pv = await page.evaluate(() => document.getElementById('page-grid-cols')?.value ?? null);
+    console.log(`[lg 끔 프리셋 ${k}] 단추 ${pr.n} · ${pr.cur} → 누른 ${pr.cols} → 칼럼 ${pv}`);
+    expect.soft(pr.cols !== null && pv === pr.cols, `★L5 끔 ${k} 프리셋 누름 → 칼럼 = 그 값 ${JSON.stringify(pr)} → ${pv}`).toBe(true);
+  }
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
