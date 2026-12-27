@@ -66,7 +66,9 @@ const { chromium } = require(path.join(APP, 'node_modules/playwright'));
 const { bootApp } = require(path.join(APP, 'tests/dom/_root-harness.js'));
 const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 120)))));
 const FEATSRC = fs.readFileSync(process.env.SKEL_SP+'/feat.js', 'utf8');
-const grab = (f) => { const F = (0, eval)(f); return [...document.querySelectorAll('#panel-right .panel-body .prop-section[data-sec]')].filter((s) => s.getClientRects().length && getComputedStyle(s).visibility !== 'hidden').map((s) => ({ sec: s.dataset.sec, unfolded: 'dumpUnfolded' in s.dataset, html: s.outerHTML, feat: F(s, 'app') })); };
+/* 규칙 숨김 절(hideEmptySecs data-std-hid)도 덤프 — 셈에 남김(지디 «닫힘 잃음 0») · 그 절 줄은 vis false · U403_DROP_RULEHID=1 = 옛 꼴(절 빠짐 · 양성 대조) */
+const KEEP_RULEHID = process.env.U403_DROP_RULEHID !== '1';
+const grab = ([f, keepHid]) => { const F = (0, eval)(f); return [...document.querySelectorAll('#panel-right .panel-body .prop-section[data-sec]')].filter((s) => (s.getClientRects().length && getComputedStyle(s).visibility !== 'hidden') || (keepHid && !!s.closest('[data-std-hid]'))).map((s) => ({ sec: s.dataset.sec, unfolded: 'dumpUnfolded' in s.dataset, ruleHid: !!s.closest('[data-std-hid]'), html: s.outerHTML, feat: F(s, 'app') })); };
 /* css = 화면 규칙 그대로 · @import 는 가져온 규칙을 펼쳐 넣음(글로 두면 덤프 자리에서 상대 주소 404 · 규칙도 빠짐) */
 /* 처음 접힌 절 = 펴고 잼(지디 261227 · «접힘이면 통과» 금지) — 절 머리(몸 밖)의 접기 단추 aria-expanded=false 를 누름 · 편 절은 data-dump-unfolded 로 표 */
 const unfold = (page) => process.env.UNFOLD === '0' ? 0 : page.evaluate(() => {   /* UNFOLD=0 = 양성대조용(옛 꼴 · 접힌 채 잼) */ let n = 0; for (const s of document.querySelectorAll('#panel-right .panel-body .prop-section[data-sec]')) { if (!s.getClientRects().length) continue;
@@ -83,9 +85,9 @@ async function dumpScene(page, n) {
   await SCENE[n](page); await settle(page); await stable(page);
   const head = await page.evaluate(() => { const t = window.__adT; return { sels: (window.__u5SELS || []).filter((s) => { try { const q = s.split('|')[1]; const P = document.getElementById('panel-right'); return !!t?.matches(q) || (/^\[data-dstd-panel/.test(q) && !!(P?.matches(q) || P?.querySelector(q))); } catch { return false; } }), fam: t ? window.dstdApply?.famOf?.(t) : undefined, family: { ...window.dstdApply?.FAMILY }, label: document.querySelector('#panel-right .prop-block-label')?.textContent.trim().replace(/\s+/g, ' ').slice(0, 80) }; });
   await tab(page, 'design'); await settle(page); if (await unfold(page)) await settle(page);
-  const design = await page.evaluate(grab, FEATSRC);
+  const design = await page.evaluate(grab, [FEATSRC, KEEP_RULEHID]);
   const hasComp = await tab(page, 'component'); await settle(page); if (hasComp && await unfold(page)) await settle(page);
-  const component = hasComp ? await page.evaluate(grab, FEATSRC) : [];
+  const component = hasComp ? await page.evaluate(grab, [FEATSRC, KEEP_RULEHID]) : [];
   return { head, design, component, css: await cssNow(page), scene: 'app' };
 }
 async function dumpOne(page, n) {
@@ -99,9 +101,9 @@ async function dumpOne(page, n) {
   const head = await page.evaluate((c) => { const t = [...document.querySelectorAll(`#canvas .${c}`)].find((e) => !window.__adBefore.has(e));
     return { sels: (window.__u5SELS || []).filter((s) => { try { const q = s.split('|')[1]; const P = document.getElementById('panel-right'); return !!t?.matches(q) || (/^\[data-dstd-panel/.test(q) && !!(P?.matches(q) || P?.querySelector(q))); } catch { return false; } }), fam: window.dstdApply?.famOf?.(t), family: { ...window.dstdApply?.FAMILY }, label: document.querySelector('#panel-right .prop-block-label')?.textContent.trim().replace(/\s+/g, ' ').slice(0, 80) }; }, cls);
   await tab(page, 'design'); await settle(page); if (await unfold(page)) await settle(page);
-  const design = await page.evaluate(grab, FEATSRC);
+  const design = await page.evaluate(grab, [FEATSRC, KEEP_RULEHID]);
   const hasComp = await tab(page, 'component'); await settle(page); if (hasComp && await unfold(page)) await settle(page);
-  const component = hasComp ? await page.evaluate(grab, FEATSRC) : [];
+  const component = hasComp ? await page.evaluate(grab, [FEATSRC, KEEP_RULEHID]) : [];
   return { head, design, component, css: await cssNow(page) };
 }
 

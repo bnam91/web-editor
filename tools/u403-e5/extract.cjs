@@ -13,9 +13,10 @@ const FEAT = fs.readFileSync(path.join(SP, 'feat.js'), 'utf8');
     secs: [...document.querySelectorAll('#v > .sv')].map((el) => ({ id: el.dataset.sectionId, ...F(el, 'cat'), html: el.innerHTML })) }; }, [FEAT]);
   console.log(`cat ${cat.secs.length}/${ids.length} · err ${cat.err.trim().slice(0, 200)} · pageerror ${errs.length}`);
   const app = {};
+  const hidOf = require('./hidlive.cjs');
   for (const f of fs.readdirSync(path.join(SP, 'dump')).filter((x) => x.endsWith('.json')).sort()) {
     const o = JSON.parse(fs.readFileSync(path.join(SP, 'dump', f), 'utf8'));
-    app[o.block] = { sha: o.sha, label: o.label, alias: o.alias || '', secs: [...o.design.map((s) => ({ tab: 'design', sec: s.sec, ...s.feat })), ...o.component.map((s) => ({ tab: 'component', sec: s.sec, ...s.feat }))] };
+    app[o.block] = { sha: o.sha, label: o.label, alias: o.alias || '', secs: [...o.design.map((s) => ({ tab: 'design', sec: s.sec, ...s.feat, ...hidOf(s) })), ...o.component.map((s) => ({ tab: 'component', sec: s.sec, ...s.feat, ...hidOf(s) }))] };
   }
   /* 옛 덤프(카탈로그 app-dump · 60b03c5eb) = 읽기만 · 제 css 를 얹어 240 폭 패널 안에 올려 같은 뽑기 */
   const old = {}; const OD = path.join(CAT, 'app-dump'); const pg = await b.newPage({ viewport: { width: 600, height: 1200 } });

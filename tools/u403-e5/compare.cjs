@@ -26,7 +26,9 @@ const cmp = (AP) => { const out = []; const add = (o) => out.push(o);
     const exp = blk.secs.filter((s) => s.main).map((s) => DOC_ALIAS[`section-${s.k}@main`] || `section-${s.k}@main`); const used = new Set();
     for (const doc of exp) {
       const k = SECKEY(doc); if (!DOC[doc]) { add({ block: blk.n, target: doc, kind: '카탈로그 문서 없음', detail: 'design-tab main 인데 sections/ 에 없음' }); continue; }
-      const as = A.secs.filter((s) => s.doc === doc);   /* 한 문서가 앱 절 여럿으로 갈림(Layout size·padding · Component content·special) = 한 몸으로 */
+      const hidS = A.secs.filter((s) => s.doc === doc && s.ruleHid); hidS.forEach((x) => used.add(x));   /* 규칙 숨김 절(hideEmptySecs · data-std-hid · 탑 261227): 보이는 절 잣대(머리·틀·줄)로 안 잼 */
+      const as = A.secs.filter((s) => s.doc === doc && !s.ruleHid);
+      if (!as.length && hidS.length) { const live = hidS.reduce((n, x) => n + (x.hidLive || 0), 0); add({ block: blk.n, target: doc, kind: live ? '숨은 절에 산 컨트롤' : '빈 절 숨김(규칙)', detail: live ? `규칙으로 숨은 절 안 산 컨트롤 ${live}` : `앱 hideEmptySecs 로 숨음 · 산 컨트롤 0(접기·Slide mode 뺌)` }); continue; }   /* 한 문서가 앱 절 여럿으로 갈림(Layout size·padding · Component content·special) = 한 몸으로 */
       const a = as.length ? { ...as[0], rows: as.flatMap((x) => x.rows), rest: as.flatMap((x) => x.rest), parts: as.map((x) => x.sec) } : null;
       as.forEach((x) => used.add(x));
       if (!a) { const old = A.secs.find((s) => !s.doc && !used.has(s) && (s.sec === (appSecName[k] || k) || (k.startsWith('component') && s.tab === 'component' && s.sec !== 'kind')));
@@ -45,7 +47,7 @@ const cmp = (AP) => { const out = []; const add = (o) => out.push(o);
       const onlyOk = (rid) => { const k = baseRid(rid); const o = ONLY[rid] ?? ONLY[k]; const nt = NOT[rid] ?? NOT[k]; return (!o || inB(o)) && !(nt && inB(nt)); };
       const C = { ...CS[doc], rows: CS[doc].rows.filter((r) => !SEC.has(r.rid) && onlyOk(r.rid)) }, arV = a.rows.filter((r) => r.vis).map((r) => r.rid), cr = C.rows.map((r) => r.rid);
       const heads = [...new Set(DOC[doc].rows.filter((r) => r.kind === 'sec').map((r) => r.title))];
-      if (SEC.size && heads.length !== a.parts.length) add({ block: blk.n, target: `${doc}#frame`, kind: '절 틀(안 머리 수)', detail: `카탈로그 머리 ${heads.length}(${heads.slice(0, 5).join(' / ')}${heads.length > 5 ? ' …' : ''}) · 앱 절 ${a.parts.length}(${a.parts.join(' / ')})` });
+      if (SEC.size && heads.length !== a.parts.length + new Set(hidS.map((x) => x.sec)).size) add({ block: blk.n, target: `${doc}#frame`, kind: '절 틀(안 머리 수)', detail: `카탈로그 머리 ${heads.length}(${heads.slice(0, 5).join(' / ')}${heads.length > 5 ? ' …' : ''}) · 앱 절 ${a.parts.length}(${a.parts.join(' / ')})` });
       const ce = endsOf(doc, blk.n), ae = a.ends.map(classify);
       if (ce.join() !== ae.join()) { const same = ce.length === ae.length && ce.every((x) => ae.includes(x));
         add({ block: blk.n, target: `${doc}#head`, kind: same ? '머리 끝 차례' : '머리 끝 빠짐/더함', detail: `카탈로그 [${ce.join(' · ')}] · 앱 [${ae.join(' · ')}]`, miss: ce.filter((x) => !ae.includes(x)), extra: ae.filter((x) => !ce.includes(x)) }); }
@@ -70,6 +72,7 @@ const cmp = (AP) => { const out = []; const add = (o) => out.push(o);
       for (const x of a.rest.filter((x) => x.ctl)) add({ block: blk.n, target: `${doc}/rest`, kind: '칸 더함(rest)', detail: `문서 밖 앱 덩이 ${x.id || x.cls} · 칸 ${x.ctl} · «${x.txt}»` });
     }
     for (const a of A.secs) { if (used.has(a)) continue;
+      if (a.ruleHid) { if (a.hidLive) add({ block: blk.n, target: a.doc || `app:${a.tab}/${a.sec}`, kind: '숨은 절에 산 컨트롤', detail: `규칙으로 숨은 절(문서 밖) 안 산 컨트롤 ${a.hidLive}` }); continue; }
       if (a.doc && out.some((o) => o.block === blk.n && o.target === a.doc && o.kind === '절 더함')) continue;
       if (a.doc) add({ block: blk.n, target: a.doc, kind: '절 더함', detail: `앱 표준 절 · design-tab main 아님 (${a.tab})` });
       else if (a.sec !== 'kind' || a.ctl) add({ block: blk.n, target: `app:${a.tab}/${a.sec}`, kind: '절 옛 몸(문서 짝 없음)', detail: `표준 줄 0 · 칸 ${a.ctl} · 라벨 ${a.oldLabels.slice(0, 6).join('/')}` }); }
