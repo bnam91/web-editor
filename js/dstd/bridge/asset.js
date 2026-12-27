@@ -92,8 +92,8 @@ const VB69 = {
   },
   note: ['69m 다색 = 색 줄 vb-g<k>-* → rest(vb-hex 없음)', '선 몸 = .ui-stroke 선택자 → stroke-sides 줄', 'Gap = 자식 없음 → 줄 skip(꺼진 칸 0)'],
 };
-/* 69m 다색 몸(지디 261227 (가)) — 표 = block._dstdVecMulti(JS 속성 · prop-vector.js:53 탑-b · DOM 0 = 저장·내보내기·복사 안 샘) · pick when(apply.js:66) · 단색 몸 앞 · 색 2 = part-color 줄 통째(25 원 꼴 shape.js:51 첫 부위 · 셋째 색부터 rest) */
-const VB69M_MULTI = { ...VB69, blocks: ['69m'], block: '69m', when: (b) => b._dstdVecMulti === true, sec: { ...VB69.sec, fill: { 'color:0-0': 'vb-g0-hex', 'part-color': '.ui-fill-layer[data-fill-index="1"]:has([id^="vb-g1-"])' } } };
+/* 69m 다색 몸(지디 261227 (가)) — 표 = block._dstdVecMulti(JS 속성 · prop-vector.js:53 탑-b · DOM 0 = 저장·내보내기·복사 안 샘) · pick when(apply.js:66) · 단색 몸 앞 · 색 2 = part-color 칸 0-0 = vb-g1-hex(color:0-0 vb-g0-hex 와 같은 꼴 · e5 «줄 통째 비율 잃음» 고침 · 탑 blk54 fix73) */
+const VB69M_MULTI = { ...VB69, blocks: ['69m'], block: '69m', when: (b) => b._dstdVecMulti === true, sec: { ...VB69.sec, fill: { 'color:0-0': 'vb-g0-hex', 'part-color:0-0': 'vb-g1-hex' } } };
 
 export default {
   p: 'asset',

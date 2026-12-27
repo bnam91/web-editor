@@ -5978,6 +5978,22 @@ export default {
    "en_src": "제안"
   },
   {
+   "id": "lbl-horizontal",
+   "en": "Horizontal",
+   "seen": [
+    "Horizontal"
+   ],
+   "ko": "가로",
+   "ko_src": "lbl-vertical «세로» 짝(지디 261227 표칸 ②)",
+   "ko_suggest": "가로",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:prop-table-cell.js:65"
+   ],
+   "en_src": "app:prop-table-cell.js:65"
+  },
+  {
    "id": "lbl-vertical",
    "en": "Vertical",
    "seen": [

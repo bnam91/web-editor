@@ -145,6 +145,21 @@ export default off({
         ...gridCompExc,
       },
     },
+    {   /* 표 칸 장면(showTableCellProperties · prop-table.js:322-324) — 블럭은 같은 표라 30 몸이 잡혀 tbl-* 열쇠가 헛침(e5 fix73 표칸 24 · 탑-b 뿌리) → 칸 고른 표 = 제 몸(p tblc · prop-table-cell.js:15) · td.cell-selected = 런타임 표식(section-serialize.js:59 저장 걷힘) · 30 몸 앞(pick 첫 맞음) · 지디 261227 */
+      sel: '.table-block:has(.tb-table > tbody > tr > td.cell-selected)', blocks: ['x:showTableCellProperties'], block: 'x:showTableCellProperties', p: 'tblc', compDoc: 'section-component-30@main',
+      sec: {
+        'special:Cell': { 'tblc-img-add:0-0': 'tblc-img-add', 'tblc-img-add:end': 'tblc-img-del', 'tblc-img-round:0-0': 'tblc-img-round', 'tblc-merge:0-0': 'tblc-merge',
+          'tblc-halign-group:0-0': '[id="tblc-halign-group"] [data-ha="left"]', 'tblc-halign-group:0-1': '[id="tblc-halign-group"] [data-ha="center"]', 'tblc-halign-group:0-2': '[id="tblc-halign-group"] [data-ha="right"]',
+          'tblc-valign-group:0-0': '[id="tblc-valign-group"] [data-va="top"]', 'tblc-valign-group:0-1': '[id="tblc-valign-group"] [data-va="middle"]', 'tblc-valign-group:0-2': '[id="tblc-valign-group"] [data-va="bottom"]' },   /* 칸 정렬 = 문서 30 scene:cell 두 줄(탑-b 5e6e8b6) · 단추 하나 칸 하나(지디 ⓒ 선례 · '[' 시작 = apply find 선택자) · 앱은 Layout 절에 그림(prop-table-cell.js:65-68) */
+        typography: { 'font:0-0': '{p}-font-picker', 'weight-size:0-0': '{p}-font-weight', 'weight-size:0-1': '{p}-size-number', 'text-style': ['{p}-style-group'], 'line-height:0-0': '{p}-lh-number', 'line-height:0-1': '{p}-ls-col' },   /* buildTypographySectionHtml p tblc(prop-table-cell.js:75-77) */
+        fill: { 'color-text:0-0': '{p}-color-hex', 'color-text:end': '{p}-fill-eye', 'cvar:0-0': '{p}-color-chips', 'color-bg:0-0': '{p}-bg-hex', 'color-bg:end': '{p}-bg-clear' },   /* 첫 줄 = 글자색(:71 fg) · Cell fill = 칸 채움(:72-73) */
+        stroke: { 'stroke-sides': '.ui-stroke' },   /* 굵기만(:74 tblc-bd-number) */
+      },
+      exc: {
+        fill: { drop: ['{p}-fill-remove'] },   /* 글자색 − = 글 묶음 FILL_EXC 꼴(text.js:14) */
+      },
+      note: ['칸 Layout = 가로·세로 정렬 둘뿐(prop-table-cell.js:65-68) → 문서 30 special:Cell 두 줄로 옮김(탑-b 5e6e8b6) · Design Layout 절은 비어 숨음', 'gap·exclude-padding·clip-content·indiv-pad·dimensions·color(바탕 칠) = 문서 not(앱 줄 근거)'],
+    },
     {
       sel: '.table-block', p: 'tbl', compDoc: 'section-component-30@main',
       sec: {
