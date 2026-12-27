@@ -82,12 +82,17 @@ const hideEmptyRows = (panel) => panel.querySelectorAll('.prop-std [data-rid]').
   const empty = !row.querySelector(CTRL) && !('stdDim' in row.dataset) && !row.querySelector('[data-std-dim]') && ('stdEmpty' in row.dataset ? true : slots.length > 0 && slots.every((x) => 'stdEmpty' in x.dataset));
   if (empty) { row.hidden = true; row.dataset.stdHid = ''; } else if ('stdHid' in row.dataset) { row.hidden = false; delete row.dataset.stdHid; } });
 /* 빈 절 0(지디 261227 ③ · 공용) — 펼친 절에서 표준 줄이 다 숨고 몸에 보이는 컨트롤 0 = 절째 hidden + data-std-hid(셈 남김) · 줄이 다시 차면 되돌림 · 머리는 접기·막힌 ＋ 뿐이라 안 셈(census 01 gif·37 effects·38 content·43 fill) · 표준 몸 없는 절 손 0 */
-const hideEmptySecs = (panel) => panel.querySelectorAll(':scope > .prop-section[data-sec]').forEach((sec) => {
+const hideEmptySecs = (panel) => { panel.querySelectorAll('.prop-section[data-sec]').forEach((sec) => {   /* 깊이 무관 — Layout 묶음(psec-size-group) 안 절도(62~66) · 보관함(.prop-std-drop) 안은 이미 숨음 */
   const body = sec.querySelector(':scope > .prop-sec-body'); if (!body?.querySelector('.prop-std')) return;
   if (sec.querySelector('[data-fold-for][aria-expanded="false"]') && !('stdHid' in sec.dataset)) return;   /* 접힌 절 = 몸이 접혀 숨은 것 → 가름 안 함(잃음 0) */
   const headLive = [...sec.querySelectorAll(CTRL)].some((e) => !body.contains(e) && !e.matches('[data-fold-for]') && !e.disabled && e.getAttribute('aria-disabled') !== 'true');   /* 머리에 산 단추(접기 밖) = 절 남김 */
   const empty = !headLive && ![...body.querySelectorAll('.prop-std [data-rid]')].some((r) => !r.closest('[hidden]')) && ![...body.querySelectorAll(CTRL)].some((e) => !e.closest('[hidden]'));
   if (empty) { sec.hidden = true; sec.dataset.stdHid = ''; } else if ('stdHid' in sec.dataset) { sec.hidden = false; delete sec.dataset.stdHid; } });
+  /* 묶음(.prop-sec-group · _panel-frame.js:92 Layout 묶음) = 안 절이 다 숨고 머리 산 단추(접기 밖) 0 → 묶음째 hidden(빈 머리 0 · 62~66) · 다시 차면 되돌림 */
+  panel.querySelectorAll('.prop-sec-group').forEach((g) => {
+    const kids = [...g.querySelectorAll(':scope > .prop-section[data-sec]')]; if (!kids.length) return;
+    const headLive = [...g.querySelectorAll(CTRL)].some((e) => !kids.some((k) => k.contains(e)) && !e.matches('[data-fold-for]') && !e.disabled && e.getAttribute('aria-disabled') !== 'true');
+    if (!headLive && kids.every((k) => k.hidden)) { g.hidden = true; g.dataset.stdHid = ''; } else if ('stdHid' in g.dataset) { g.hidden = false; delete g.dataset.stdHid; } }); };
 const holdOf = (panel) => { let h = panel.querySelector(':scope > .prop-std-drop'); if (!h) { h = document.createElement('div'); h.className = 'prop-std-drop'; h.hidden = true; panel.appendChild(h); } return h; };
 /* 문서 줄 → 표준 줄 · 다리 칸 꽂기 · keepOld · rest — Design(applyDoc)·Component(applyComp) 같은 길 */
 function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = [], blk) {
