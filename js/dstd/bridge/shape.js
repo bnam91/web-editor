@@ -29,7 +29,8 @@ const shapeSec = (fill, gap, part, gap1) => ({
   position: ROT, layout: gap ? { ...WH, 'gap:0-0': gap, ...(gap1 ? { 'gap-1:0-0': gap } : {}) } : WH,   /* U403 blk(지디 261227 판) — 25·27 간격 하나 = gap-1 줄(31·35·36·43 꼴 · 카탈로그 gap not·gap-1 only 25·27 = 대성) · gap:0-0 은 카탈로그 바뀌기 전까지만(그 뒤 gap 줄 없음 = 안 읽힘) */ appearance: APP,
   stroke: { 'stroke-sides': 'shape-stroke-body' },
   effects: { effects: ['{p}-fx-add', '{p}-fx-list'] }, template: TPL,   /* U403 A5 — 효과 줄 = 모듈 첫 줄(+ Add effect…) + 카드 목록 · 목록만 걸면 효과 0 개 판에 빈 줄 */
-  ...(fill ? { fill: { 'color:0-0': 'shape-color-hex', 'color:end': 'shape-fill-eye', ...(part ? { 'part-color': part } : {}) } } : {}),
+  ...(fill ? { fill: { 'color:0-0': ['shape-color-hex', '[id="shape-fill-row"] .ui-fill-layer[data-fill-empty]'], 'color:end': 'shape-fill-eye', ...(part ? { 'part-color': part } : {}) } } : {}),
+  /* fill D2·D3(지디 261227 · blk63 후보) — − 뒤 색 칸이 없으면 빈 칠 줄(＋ · _fill-section.js:79 dstd 때만 그림)을 같은 칸으로 · 덩이 #shape-fill-row 는 보관함이라 «칠 다시 넣는 길»이 숨던 것 · 칠 있으면 빈 줄 없음 = 무변 */
   /* U403 blk(탑-b 261227) — 칠 눈 = 끝 칸(shape-fill-eye · _fill-section.js:75 · 배선 prop-shape.js:600 hide) · 부위 색 줄 = 원마다 색(25 · 원 2+ 때)·별점 두 색·이 별 색(27 · 켬 때) 덩이째(라벨째) */   /* U403 A5 — 칸 열쇠 = 색 칸만(비율 3 / 7|4fr 지킴) · 줄 통째 shape-fill-row 는 덩이째라 비율 잃음 */
 });
 const shapeExc = (fill, gap, gap1) => ({
