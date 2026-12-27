@@ -1559,6 +1559,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .prop-std .lrow + .lrow { margin-top: var(--ui-row-gap); }
 .prop-std .idline { display: none; }   /* 카탈로그 부품 ID 줄(asm.js idline) = 카탈로그 보기 전용 · 앱 패널엔 안 보임(t2738 캡처에서 샘 · 파일럿 막음) */
 .prop-std .look { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)) calc(var(--ui-opt-col-w) - var(--ui-space-1_5)); gap: var(--ui-space-1) var(--ui-space-1_5); align-items: center; }   /* 끝 칸 = 22(카탈로그 catalog.css:168 .look 끝 22px · 끝 단추 .prop-chain-btn/.prop-icon-btn 22) — 옛 24 는 4칸 색 칸을 100 으로 눌러 hex 6자가 안 들어갔다(U403 eyefix ② · 101.3) */
+.prop-section[data-sec] .prop-std .look .slot[data-k$=":end"] .prop-chain-btn { margin-left: 0; }   /* U403 · 끝 열 칸 자리 = grid · :109 margin 2 는 .prop-row 껍데기(display:contents)째 들어온 단추도 타 22 칸에서 2px 밀림(29·37·55 Ratio · 대성 실측 261227) · 끝 슬롯만(0-0 칸 안 진짜 flex 줄 48 = 틈 6 그대로) · 특이도 0,7,0 > :109 0,5,0 · .prop-std 밖(끔·옛 패널) 무변 */
 .prop-std [data-std-whole] .look, .prop-std [data-std-keep-old] .look { display: block; }   /* 줄 통째 다리(모듈 줄 stroke-sides·indiv-pad·corners 등) = 옛 덩어리가 줄 폭 전부 · 격자 첫 칸(1fr)에 끼면 48px 로 짓눌려 ⫶ 단추를 위치 select 가 덮음(stroke-std S7~S12 · stroke-endcol · rpqa-shared-s1) */
 .prop-std .look .lb, .prop-std .toplab { font-size: var(--ui-fs-base); color: var(--ui-text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }   /* 글씨 = .prop-label 크기(물려받은 큰 글씨면 «D…» «A…» 로 잘려 줄이 높아짐 · W4 E8) */
 .prop-std [data-rid="cvar"] .look { margin-right: calc(-1 * var(--ui-opt-col-w)); }
