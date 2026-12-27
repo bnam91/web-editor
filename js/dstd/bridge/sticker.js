@@ -152,7 +152,7 @@ export default {
      layout: { drop: ['{p}-label-ratio'] },   /* gap = 카탈로그 not(대성 8f558e4) 한 집 · skip 걷음 · 막힌 비율 단추(prop-annotation.js:449 chain blocked) = 꺼진 가짜 단추 0 */
      effects: { skip: ['*'] },   /* 지디 판 — 옛 dimIfMissing 둘 걷음: 글 라벨 판 그림 올리기 칸 · 회전 없는 끝 모양의 회전 칸 = 그 판엔 칸 없음(빈 칸 · 흐림 0) · 있는 판 = 산 다리 */
      'special:Label Border': { skip: ['row-4'] },   /* 지디 판 — 둘째 줄 = 칸 0(색·굵기는 위 줄 한 몸) → 걷음 */
-     position: { skip: ['alignment:end', 'rotation'] },
+     position: { skip: ['alignment:end', 'rotation'], stateWhy: { 'alignment:0-0': '정렬 6 중 산 쪽 셋 = 부모 축 따라(가로 배치 프레임 안 = 세로 셋 · 그 밖 = 가로 셋 · 다른 셋 흐림+툴팁) · _helpers.js:489-493 flowCrossAxis · 현빈 261124 · 지디 261227' } },
      typography: { skip: ['font', 'weight-size:0-0', 'text-style', 'line-height', 'text-alignment'] },
      fill: { skip: NO_TB, stateWhy: { color: '현빈 261223 ② Color 줄 한 몸(바탕·글자색 한 덩이 annot-fill-box) · prop-annotation.js:465-470 · 지디 (가) 확정' } },   /* 현빈 261223 ② — 글자색·바탕색 = Color 줄 통째(annot-fill-box) 안 → 따로 줄 0 · stateWhy = e5 까닭 칸만(apply 안 읽음 · keepOld 는 apply 꼴 바꿔 안 씀) */
     } },
