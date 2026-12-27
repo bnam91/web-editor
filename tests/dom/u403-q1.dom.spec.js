@@ -83,10 +83,11 @@ test('Q1 A 스티커', async ({ page }) => {
   { const out = []; for (const n of ['62', '63', '65', '66']) { await open(page, n); out.push([n, await page.evaluate(() => !Q1.sec('size') && !Q1.sec('layout'))]); }
     row('A6', out.every((x) => x[1]), `Layout 절 없음 ${JSON.stringify(out)}`); }
   // A7 Fill 색 필드 · 끝 눈·− 없음
-  { const out = []; for (const n of ['59', '61', '63', '64', '65', '73']) { await open(page, n);
+  { const EXP = { 59: 'stk-bg-hex', 61: 'stk-icon-color-hex', 63: 'stk-hlb-color-hex', 64: 'stk-hl-color-hex', 65: 'stk-arrow-color-hex', 73: 'stk-bg-hex' }; const out = []; for (const n of ['59', '61', '63', '64', '65', '73']) { await open(page, n);
+      for (let k = 0; k < 3 && !(await page.evaluate((i) => Q1.live(Q1.$(i)), EXP[n])); k++) await redraw(page);   // 패널 = 이 블럭 것(기대 id 산) 될 때까지 다시 고름(최대 3 · 고정 대기 아님)
       const r = await page.evaluate(() => { const s = Q1.sec('fill'); const hex = s && [...s.querySelectorAll('input')].find((e) => /-hex$/.test(e.id) && Q1.live(e)); const end = s ? [...s.querySelectorAll('button')].filter((b) => Q1.vis(b) && (/eye|remove/i.test(b.id) || /숨기|Remove|지우|Hide/i.test(`${b.title} ${b.getAttribute('aria-label') || ''}`))).map((b) => b.id || b.title) : ['절 없음']; return { hex: hex?.id || '', rid: Q1.rid(hex), rest: Q1.rest(hex), end }; });
       const ch = r.hex ? await changes(page, `Q1.set('${r.hex}', '3a7bd5')`) : false;
-      out.push({ n, ...r, ch, ok: !!r.hex && r.rid === 'color' && !r.rest && ch && !r.end.length }); }
+      out.push({ n, ...r, ch, ok: r.hex === EXP[n] && r.rid === 'color' && !r.rest && ch && !r.end.length }); }
     row('A7', out.every((x) => x.ok), out.map((x) => `${x.n} ${x.hex}@${x.rid}${x.rest ? '(rest)' : ''} 바뀜 ${x.ch} 끝 ${JSON.stringify(x.end)}`).join(' | ')); }
   // A8 60 눈 = 화면 칠 꺼짐·같은 색 되살림
   await open(page, '60');
@@ -196,14 +197,14 @@ test('Q1 B 주석', async ({ page }) => {
 test('Q1 C 페이지·목업·벡터', async ({ page }) => {
   test.setTimeout(240000); const errs = await boot(page);
   await open(page, '75');
-  const opts = () => page.evaluate(() => ({ cols: Q1.live(Q1.$('page-grid-cols')), pre: [...document.querySelectorAll('#page-grid-col-presets button')].filter(Q1.vis).map((b) => b.textContent.trim()) }));
+  const opts = () => page.evaluate(() => ({ cols: Q1.live(Q1.$('page-grid-cols')), pre: [...document.querySelectorAll('#page-grid-col-presets .prop-preset-btn, [data-page-grid-preset]')].filter(Q1.vis).map((b) => b.textContent.trim()) }));
   const grid = async () => { if (!(await page.evaluate(() => Q1.$('page-grid-on')?.checked))) { await page.evaluate(() => Q1.click('page-grid-on')); await settle(page); } };
   const ob = async () => { await page.evaluate(() => Q1.click('page-grid-opts-btn')); await settle(page); };
   await grid(); const o0 = await opts(); await ob(); const o1 = await opts(); await ob(); const o2 = await opts();
   row('C1', !o0.cols && o1.cols && o1.pre.join() === '6,12' && !o2.cols && !o2.pre.length, `75 그리드 켬 닫힘 ${JSON.stringify(o0)} → 열림 ${JSON.stringify(o1)} → 닫힘 ${JSON.stringify(o2)}`);
   { const c2 = async (lbl) => { await grid(); if (!(await opts()).cols) await ob();
       await page.evaluate(() => Q1.set('page-grid-cols', 5)); await settle(page); await redraw(page); await grid(); if (!(await opts()).cols) await ob(); const v5 = await valOf(page, 'page-grid-cols');
-      await page.evaluate(() => Q1.click([...document.querySelectorAll('#page-grid-col-presets button')].find((b) => b.textContent.trim() === '6'))); await settle(page); const v6 = await valOf(page, 'page-grid-cols'); return [lbl, v5, v6]; };
+      await page.evaluate(() => Q1.click([...document.querySelectorAll('#page-grid-col-presets .prop-preset-btn, [data-page-grid-preset]')].find((b) => b.textContent.trim() === '6'))); await settle(page); const v6 = await valOf(page, 'page-grid-cols'); return [lbl, v5, v6]; };
     const on = await c2('켬'); await page.evaluate(() => { window.dstdApply.FAMILY.misc = false; }); await redraw(page); const off = await c2('misc 끔'); await page.evaluate(() => { window.dstdApply.FAMILY.misc = true; }); await redraw(page);
     row('C2', [on, off].every((x) => x[1] === '5' && x[2] === '6'), `[판·다시 그린 뒤·프리셋 6 뒤] ${JSON.stringify([on, off])}`); }
   { const st = () => page.evaluate(() => [Q1.$('page-export-toggle')?.getAttribute('aria-expanded'), Q1.vis(Q1.$('page-export-form'))]);
@@ -217,19 +218,12 @@ test('Q1 C 페이지·목업·벡터', async ({ page }) => {
   { const a = await align6(page); const w = await rowWrap(page); await redraw(page); const b = await align6(page);
     const secOk = !!a && ['l', 'c', 'r'].every((k) => a[k] === 'on') && ['t', 'm', 'b'].every((k) => a[k] === 'lock'); const rowOk = !!b && ['t', 'm', 'b'].every((k) => b[k] === 'on') && ['l', 'c', 'r'].every((k) => b[k] === 'lock');
     console.log(`[Q1 탐침] C6 58 정렬 6 섹션 안(음성) ${sum6(a)} · 가로 줄 안(양성 · .row data-layout 걷음 = 앱 가로 줄) 부모 ${JSON.stringify(w)} → ${sum6(b)} · 섹션 꼴 ${secOk} · 세로 풀림 ${rowOk}`); }
-  // 앱 손 장면 셈(지디 t3949 «코드로 DOM 끼우기 = 근거 아님»): 앱이 만드는 가로 줄(addPresetRow img2·img3·text-img = .row[data-layout=flex])을 넣고 캔버스 모든 블럭의 flowCrossAxis 를 셈 — 'v'(세로 셋 산) 인 블럭이 0 이면 가로 줄 부모 장면은 앱 손으로 안 생김
-  { const r = await page.evaluate(async () => { for (const t of ['img2', 'img3', 'text-img']) await window.addPresetRow?.(t);
-      const B = [...document.querySelectorAll('#canvas [class*="-block"]')].filter((e) => !e.matches('.section-block'));
-      const v = B.filter((e) => window.flowCrossAxis?.(e) === 'v');
-      const rows = [...document.querySelectorAll('#canvas .row')].filter((x) => getComputedStyle(x).flexDirection.startsWith('row'));
-      return { blocks: B.length, v: v.map((e) => e.className.split(' ')[0]), flexRows: rows.length, rowKids: [...new Set(rows.flatMap((x) => [...x.children].map((c) => c.className.split(' ')[0])))] }; });
-    console.log(`[Q1 탐침] 앱 손 가로 줄: 가로 flex 줄 ${r.flexRows} · 그 바로 아래 ${JSON.stringify(r.rowKids)} · 캔버스 블럭 ${r.blocks} 중 세로 셋 산('v') ${r.v.length} ${JSON.stringify(r.v)}`); }
   await open(page, '69m');
   { const r = await page.evaluate(() => ({ g0: Q1.live(Q1.$('vb-g0-hex')), g1: Q1.live(Q1.$('vb-g1-hex')), v1: Q1.$('vb-g1-hex')?.value }));
     const ch = await changes(page, "Q1.set('vb-g0-hex', '3ad57b')"); const svg = await page.evaluate(() => Q1.blk().innerHTML.toLowerCase());
     const v1b = await valOf(page, 'vb-g1-hex'); const only = svg.includes('3ad57b') && v1b === r.v1;
     // 한 색 벡터 = 부위 색 줄 없음
-    await page.evaluate(async () => { window.__q1B = new Set(document.querySelectorAll('.vector-block')); await window.addVectorBlock('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#ff0000"/></svg>'); });
+    await page.evaluate(async () => { window.__q1B = new Set(document.querySelectorAll('.vector-block')); window.deselectAll?.(); window.selectSection?.([...document.querySelectorAll('#canvas .section-block')].pop()); await window.addVectorBlock('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#ff0000"/></svg>'); });
     await page.waitForFunction(() => [...document.querySelectorAll('.vector-block')].some((e) => !window.__q1B.has(e)), null, { timeout: 15000 });
     await page.evaluate(() => { const b = [...document.querySelectorAll('.vector-block')].find((e) => !window.__q1B.has(e)); window.__q1Id = b.id || null; window.__q1El = b; }); await redraw(page);
     const one = await page.evaluate(() => ({ g0: Q1.live(Q1.$('vb-g0-hex')), g1: Q1.live(Q1.$('vb-g1-hex')) }));
@@ -254,10 +248,23 @@ test('Q1 D 빈 절 · E 깃발 끔', async ({ page }) => {
   { const OFF = { text: false, asset: false, shape: false, frame: false, card: false, sticker: false, chart: false, misc: false, next: false }; const out = [];
     for (const n of ['59', '60', '75', '58']) { await open(page, n, OFF);
       const r = await page.evaluate(() => ({ std: Q1.P().querySelectorAll('.prop-std,[data-std-doc],[data-rid]').length, num: ([...Q1.P().querySelectorAll('input[type=number]')].find(Q1.live) || {}).id || '' }));
-      const before = await page.evaluate((i) => [document.getElementById(i)?.value, Q1.snap(), document.querySelector('#canvas')?.innerHTML.length], r.num);
+      const before = await page.evaluate((i) => [document.getElementById(i)?.value, Q1.snap(), document.querySelector('#canvas')?.innerHTML], r.num);
       if (r.num) { await page.evaluate((i) => Q1.set(i, Number(document.getElementById(i).value || 0) + 7), r.num); await settle(page); }
-      const after = await page.evaluate((i) => [document.getElementById(i)?.value, Q1.snap(), document.querySelector('#canvas')?.innerHTML.length], r.num);
-      out.push({ n, std: r.std, num: r.num, moved: before[1] !== after[1] || before[2] !== after[2] || n === '75' }); }
+      const after = await page.evaluate((i) => [document.getElementById(i)?.value, Q1.snap(), document.querySelector('#canvas')?.innerHTML], r.num);
+      out.push({ n, std: r.std, num: r.num, moved: before[1] !== after[1] || before[2] !== after[2] }); }
     row('E1', out.every((x) => x.std === 0 && x.num && x.moved), `깃발 다 끔 [블럭·표준 표지·바꾼 칸·바뀜] ${JSON.stringify(out)} · (옛 패널 바이트 같음 = b60pv «끔 같음» 판)`); }
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('Q1 탐침 앱 손 가로 줄(맑은 판)', async ({ page }) => {
+  test.setTimeout(120000); const errs = await boot(page);
+  const r = await page.evaluate(async () => { const out = {};
+    document.querySelectorAll('#canvas .section-block').forEach((x) => x.remove()); const sec = await window.addSection(); window.deselectAll?.(); window.selectSection(sec);
+    for (const t of ['img2', 'img3', 'text-img']) { const before = new Set(document.querySelectorAll('#canvas .row')); let err = ''; try { await window.addPresetRow(t); } catch (e) { err = String(e).slice(0, 80); }
+      const nw = [...document.querySelectorAll('#canvas .row')].filter((x) => !before.has(x)); out[t] = { 새줄: nw.length, layout: nw.map((x) => x.dataset.layout), 방향: nw.map((x) => getComputedStyle(x).flexDirection), 아래: [...new Set(nw.flatMap((x) => [...x.children].map((c) => c.className.split(' ')[0])))], err }; }
+    const B = [...document.querySelectorAll('#canvas [class*="-block"]')].filter((e) => !e.matches('.section-block'));
+    out.블럭 = B.length; out.v = B.filter((e) => window.flowCrossAxis(e) === 'v').map((e) => e.className.split(' ')[0]); out.부모 = [...new Set(B.map((e) => `${e.className.split(' ')[0]}<${e.parentElement.className.split(' ')[0]}:${getComputedStyle(e.parentElement).display}/${getComputedStyle(e.parentElement).flexDirection}`))];
+    return out; });
+  console.log(`[Q1 탐침] 앱 손 가로 줄(맑은 판) ${JSON.stringify(r)}`);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
