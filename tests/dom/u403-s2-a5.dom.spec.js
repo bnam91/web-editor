@@ -261,7 +261,7 @@ const SPOTS = [
 ]
 },
 {
-"spot": "U136",
+"spot": "U136", "e5": {"83": "옛 패널에도 없음(대성 L2c 켬 판 u403-l2c-on6-b25147a23-261228 · 지디 261228 (가)) — 83 옛 template 산 칸 0(막힌 토글만) · 켬도 절 없음 = 시험 짝 낡음 → 틈 그대로"},
 "kind": "줄 빠짐",
 "target": "section-template@main/template-name",
 "root": "나",
@@ -273,7 +273,7 @@ const SPOTS = [
 ]
 },
 {
-"spot": "U137",
+"spot": "U137", "e5": {"83": "옛 패널에도 없음(대성 L2c 켬 판 u403-l2c-on6-b25147a23-261228 · 지디 261228 (가)) — 83 옛 template 산 칸 0(막힌 토글만) · 켬도 절 없음 = 시험 짝 낡음 → 틈 그대로"},
 "kind": "줄 빠짐",
 "target": "section-template@main/folder",
 "root": "나",
@@ -285,7 +285,7 @@ const SPOTS = [
 ]
 },
 {
-"spot": "U138",
+"spot": "U138", "e5": {"83": "옛 패널에도 없음(대성 L2c 켬 판 u403-l2c-on6-b25147a23-261228 · 지디 261228 (가)) — 83 옛 template 산 칸 0(막힌 토글만) · 켬도 절 없음 = 시험 짝 낡음 → 틈 그대로"},
 "kind": "줄 빠짐",
 "target": "section-template@main/folder-new",
 "root": "나",
@@ -297,7 +297,7 @@ const SPOTS = [
 ]
 },
 {
-"spot": "U139",
+"spot": "U139", "e5": {"82": "옛 패널에도 없음(대성 L2c 켬 판 u403-l2c-on6-b25147a23-261228 · 지디 261228 (가)) — 그리드 자체 템플릿(ss-tpl-*)엔 태그 칸 자체 없음(태그 = blk-tpl-tags·sec-tpl-tags 다른 블럭 몫) → 틈 그대로", "83": "옛 패널에도 없음(대성 L2c 켬 판 u403-l2c-on6-b25147a23-261228 · 지디 261228 (가)) — 그리드 자체 템플릿(ss-tpl-*)엔 태그 칸 자체 없음(태그 = blk-tpl-tags·sec-tpl-tags 다른 블럭 몫) → 틈 그대로"},
 "kind": "줄 빠짐",
 "target": "section-template@main/tags-comma",
 "root": "나",
