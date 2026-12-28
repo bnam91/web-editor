@@ -33,8 +33,8 @@ const STK_FILL_X = { skip: TXT_FILL_SKIP, drop: ['stk-bg-fill-eye', 'stk-bg-fill
  * 칸 다 빠진 앱 감싸개(id 있어 rest 에 빈 채 남음) = drop(숨은 보관함 · 노드 남김)
  * 문서 줄 없는 앱 칸(★ 추가 머리 단추 · Burst 절 · 그림 꼴 칸 등) = 다리 밖 = 옛 몸 그대로(잃음 0) · 흐림 0 */
 /* 스티커 켬 ④(지디 261228 · f8 3f3d546e7 · 대성 카탈로그 1f288a0e7) — ★ 추가 mol-btn 줄 걷힘 → ☆ = Shape 든 블럭(59·60·61·63·64) Shape 줄 끝 칸(노드째 옮김) · Shape 없는 블럭(62·65·66·73) Type 머리 끝 칸 [☆·접기] 첫째(앱 머리 단추 그대로 · 표지만) · #stk-fav-grid = 문서 줄 없음 → 옛 몸 그대로(빈 줄은 앱이 숨김) */
-const FAV = { 'head:end-0': 'stk-fav-add' };
-const SHAPE = { 'stk-shape-group:0-0': 'stk-shape-group' };   /* 스티커 3x2(지디·대성 261228 ⓑ · 카탈로그 a7b8bd7 mol-ipick3x2) — 겉 = 2줄 3·3칸 · 속 = 앱 덩이 하나(칩 5 + ☆ 여섯째 = 앱이 켬이면 덩이 안에 그림 · 칩 배선 #stk-shape-group .prop-align-btn 무변) → 덩이째 칸 1.1 에 · 2줄 3칸 차지는 앱 css(.prop-std) · 끝 칸 0(☆ 안으로) */
+const FAV = { 'head:end-0': 'stk-fav-add', 'stk-fav-grid:0-0': 'stk-fav-grid' };   /* 즐겨찾기 칸 = 문서 Type 첫 줄(mol-hint «Favorites» · 대성·지디 261228 되살림) · 비면 줄 숨김 = 앱 97cb63e20 */
+const SHAPE = { 'stk-shape-group:0-0': 'stk-shape-group', 'stk-fav-grid:0-0': 'stk-fav-grid' };   /* 스티커 3x2(지디·대성 261228 ⓑ · 카탈로그 a7b8bd7 mol-ipick3x2) — 겉 = 2줄 3·3칸 · 속 = 앱 덩이 하나(칩 5 + ☆ 여섯째 = 앱이 켬이면 덩이 안에 그림 · 칩 배선 #stk-shape-group .prop-align-btn 무변) → 덩이째 칸 1.1 에 · 2줄 3칸 차지는 앱 css(.prop-std) · 끝 칸 0(☆ 안으로) */
 const SHAPE_X = { drop: ['stk-shape-section'] };
 const C73_COMP = {
  kind: { ...FAV, 'stk-count-presets:0-0': 'stk-count-presets', ...BTNS('stk-count-style', 'count-style', ['num', 'alpha', 'icon']), 'stk-count-glyph': 'stk-count-glyph', 'stk-count-icon-pick': 'stk-count-icon-pick', ...BTNS('stk-count-shape', 'count-shape', ['circle', 'square', 'none']) },   /* 아이콘 둘 = icon 꼴만(줄째 숨김) */
