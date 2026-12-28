@@ -652,6 +652,13 @@ window.restoreFrameSelectionFor = restoreFrameSelectionFor;
 // «드래그아웃 후 flow로 전환된 유닛을 재바인딩»하는 새 경로(드래그아웃 핸들러)가 이걸 재사용한다.
 // draggable 속성은 호출될 때마다 현재 position에 맞춰 다시 계산한다(재바인딩 시 최신 상태 반영) —
 // 리스너(dragstart/dragend)만 unitEl._html5DragBound 가드로 1회만 부착한다.
+/* 99(지디 · Figma 꼴 = 칸 안 레이어 끌기는 그 레이어만) — 블럭 끌기 단위로 쓸 row: 가장 가까운 그리드 칸 «밖»의 row(다시 넣은 그리드를 감싼 row)는 버린다.
+   안 버리면 칸 안 맨 글이 그리드 통째 row 를 단위로 잡아 .row.dragging(pointer-events none)으로 그리드가 hit-test 에서 빠졌다(FACT-99). 칸 밖 블럭·칸 안 row 는 그대로. */
+function _unitRow(block) {
+  const row = block.closest('.row'), cell = row && block.closest('[data-grid-cell="true"]');
+  return cell && !cell.contains(row) ? null : row;
+}
+window.unitRowOf = _unitRow;   // 104 — editor.js moveSelectedBlocks 단위 고르기가 같은 술어를 씀
 function bindPlacementDrag(unitEl, block) {
   if (!unitEl) return;
   // absolute 위치 요소는 HTML5 drag 완전 비활성화 — 커스텀 mousemove drag만 사용
@@ -698,6 +705,7 @@ function bindPlacementDrag(unitEl, block) {
     if (block.classList.contains('editing')) { e.preventDefault(); return; }
     _suppressDragSave();
     dragState.dragSrc = unitEl;
+    e._gdDragUnit = unitEl;   // 99 — 이번 끌기를 잡은 단위 표식(바깥 row bindEmptyRow 가 이 이벤트만 봄 · 전역 dragSrc 남음과 무관)
     /* 현빈 13038 85 — 칸 안 에셋의 «지금 그려진» 크기(놓을 때 칸 밖이면 너비를 이 px 로 굳힘 · dragend) */
     unitEl._fgRatio0 = block.classList.contains('asset-block') && block.offsetHeight ? block.offsetWidth / block.offsetHeight : 0;   // #254 — 📌 칸 맞춤이 쓸 끌기 전 비율
     unitEl._fgCellBox = block.classList.contains('asset-block') && block.closest('[data-grid-cell="true"]') ? { w: block.offsetWidth, seq: window.getHistoryTip?.()?.seq } : null;
@@ -1480,7 +1488,7 @@ function bindBlock(block) {
       document.addEventListener('dragend', onUp);
     });
 
-    bindPlacementDrag(block.closest('.row') || block, block);   // 스택(흐름)이 된 조커는 위 좌표 끌기를 안 탄다 — 안 걸면 그릇 프레임이 대신 끌렸다
+    bindPlacementDrag(_unitRow(block) || block, block);   // 스택(흐름)이 된 조커는 위 좌표 끌기를 안 탄다 — 안 걸면 그릇 프레임이 대신 끌렸다
     return; // 편집 불가 — 이벤트 바인딩 여기서 종료
   }
 
@@ -3184,7 +3192,7 @@ function bindBlock(block) {
   // col 간 이동을 지원하려면 각 .col에 별도 drop zone 바인딩이 필요하며 (bindColDropZone),
   // dragSrc를 block 단위로 분리하고 drop 시 target col에 appendChild하는 로직이 요구됨.
   // 현재는 row 단위 이동만 가능 (사용자에게 col 간 이동 불가 안내 필요 or 기능 추가 필요).
-  const dragTarget = isGap ? block : (block.closest('.frame-block[data-text-frame]') || block.closest('.row') || block);
+  const dragTarget = isGap ? block : (block.closest('.frame-block[data-text-frame]') || _unitRow(block) || block);
   bindPlacementDrag(dragTarget, block);
 
   // 블록 우클릭 → 컨텍스트 메뉴
@@ -3215,6 +3223,7 @@ function _bindFrameOwnDrag(ss) {
     const _bbg = ss.parentElement?.dataset?.gridBbg === '1' ? ss.parentElement : null;
     ss._dragUnit = _bbg && ![..._bbg.children].some((c) => c !== ss && !c.classList.contains('frame-resize-handle') && !c.classList.contains('sec-bg-clip') && (isBlockEl(c) || !isEmptyShell(c))) ? _bbg : ss;
     dragState.dragSrc = ss._dragUnit;
+    e._gdDragUnit = ss._dragUnit;   // 99 — 이번 이벤트 표식(위 블럭 dragstart 와 같은 꼴)
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('text/plain', '');
     const ghost = document.createElement('div');

@@ -417,6 +417,8 @@ export function syncFrameTextTone(root) {
       else if (mark !== undefined) { el.style.color = ''; delete el.dataset.toneAuto; n++; }
     });
   });
+  /* 카드 라벨 T-swap(지디 GO 261226) — 칸 Fill(그림 갈음 포함)이 모두 지나는 이 문에서 카드 칸이면 그 안쪽 그리드 글도 다시 셈(겹침 사진 = 카드 칸 배경 그림) */
+  if (rootFrame && rootFrame.matches('.cardlist-block > [data-grid-cell]')) rootFrame.querySelectorAll(FRAME_GRID_HOST_SEL).forEach((h) => { n += syncFrameGridTextTone(h); });
   return n;
 }
 /** ⓒ 글자색 «자동»으로 되돌림 — 그 글의 인라인 글자색(사용자 색 포함)을 걷고 프레임 칠 대비를 다시 맞춘다. @returns 맞춘 글 블럭 수 */
@@ -445,21 +447,97 @@ function _gridLayerPainted(el, host) {
   }
   return false;
 }
+/* 카드 라벨 R1(지디 GO 261226) — 겹침 카드 = 사진이 칸 배경 그림 → backdropRgbAt 은 그림에서 null. 그림 «라벨 자리» 픽셀 평균을 바탕으로 쓴다.
+ *   읽기 = goyaAssetToDrawableSrc(assets:readAsDataUri IPC · 캔버스 오염 0) · 그림마다 1회 32×32 축소본을 메모리에만(저장 0) · 그 뒤엔 자리 평균만 셈. */
+const _IMG_N = 32, _imgCache = new Map();   // src → 'pending' | null(못 읽음) | { w, h, px }
+function _imgSample(src, onReady) {
+  if (_imgCache.has(src)) { const v = _imgCache.get(src); return v === 'pending' ? null : v; }
+  _imgCache.set(src, 'pending');
+  (async () => {
+    let out = null;
+    try {
+      const ds = /^goya-asset:/.test(src) ? await window.goyaAssetToDrawableSrc?.(src) : src;
+      if (ds) {
+        const im = new Image(); im.src = ds; await im.decode();
+        const cv = document.createElement('canvas'); cv.width = cv.height = _IMG_N;
+        const cx = cv.getContext('2d'); cx.drawImage(im, 0, 0, _IMG_N, _IMG_N);
+        out = { w: im.naturalWidth, h: im.naturalHeight, px: cx.getImageData(0, 0, _IMG_N, _IMG_N).data };
+      }
+    } catch (_) { out = null; }
+    _imgCache.set(src, out);
+    if (out && onReady) onReady();
+  })();
+  return null;
+}
+export function warmImageTone(src) { if (src && typeof window !== 'undefined') _imgSample(src); }
+/** el 이 칸 배경 그림(frame dataset.bgImg · cover/contain) 위에 있으면 그 자리 픽셀 평균 위에 사이 반투명 층을 합성한 RGB · 그림 없음 = null · 그림은 있는데 아직/못 읽음·못 재는 꼴 = 'wait'(글 그대로) */
+function _imgBackdropAt(el, host, onReady) {
+  const layers = [];
+  for (let e = el; e; e = e.parentElement) {
+    const cs = _cs(e); if (!cs) return null;
+    if (e.classList && e.classList.contains('has-bg-opacity')) return e.dataset.bgImg ? 'wait' : null;   // ::before 층 그림 = 모름
+    const bi = cs.backgroundImage && cs.backgroundImage !== 'none' ? cs.backgroundImage : '';
+    if (bi) {
+      const src = e.dataset && e.dataset.bgImg;
+      if (!src) return null;                                   // 그림 칸 아님(체크 무늬·그라데이션) = 옛 그대로
+      if (bi.indexOf(src) === -1 || bi.indexOf('gradient') !== -1) return 'wait';
+      const smp = _imgSample(src, onReady); if (!smp) return 'wait';
+      const fr = e.getBoundingClientRect(), r = el.getBoundingClientRect();
+      if (!fr.width || !fr.height || !smp.w || !smp.h) return 'wait';
+      const sz = cs.backgroundSize, k = sz === 'contain' ? Math.min : sz === 'cover' ? Math.max : null;
+      if (!k) return 'wait';
+      const s = k(fr.width / smp.w, fr.height / smp.h), dw = smp.w * s, dh = smp.h * s;
+      const [px, py] = String(cs.backgroundPosition || '').split(' ').map((v) => (/%$/.test(v) ? parseFloat(v) / 100 : 0.5));
+      const ox = (fr.width - dw) * px, oy = (fr.height - dh) * (py ?? px);
+      const u0 = (r.left - fr.left - ox) / dw, u1 = (r.right - fr.left - ox) / dw, v0 = (r.top - fr.top - oy) / dh, v1 = (r.bottom - fr.top - oy) / dh;
+      let R = 0, G = 0, B = 0, A = 0, cells = 0;
+      for (let j = 0; j < _IMG_N; j++) {
+        if ((j + 1) / _IMG_N <= v0 || j / _IMG_N >= v1) continue;
+        for (let i = 0; i < _IMG_N; i++) {
+          if ((i + 1) / _IMG_N <= u0 || i / _IMG_N >= u1) continue;
+          const o = (j * _IMG_N + i) * 4, a = smp.px[o + 3] / 255;
+          R += smp.px[o] * a; G += smp.px[o + 1] * a; B += smp.px[o + 2] * a; A += a; cells++;
+        }
+      }
+      if (!cells || A < cells * 0.5) return 'wait';   // 자리 밖(contain 여백) · 반 넘게 투명 = 모름
+      let out = [R / A, G / A, B / A];
+      for (let i = layers.length - 1; i >= 0; i--) out = _over(layers[i].rgb, out, layers[i].a);
+      return out;
+    }
+    const g = _gridBgLayer(e); if (g === false || (g && g.a >= 1)) return null;
+    if (g) layers.push(g);
+    const c = _parseWithAlpha(cs.backgroundColor);
+    if (c && c.a > 0) { if (c.a >= 1) return null; layers.push(c); }
+    if (e === host) return null;
+  }
+  return null;
+}
 /** 그 호스트(바로 그 그리드)의 칸 글 블럭 톤을 맞춘다. @returns 바꾼 요소 수 */
 export function syncFrameGridTextTone(host) {
   const map = typeof window !== 'undefined' ? window.__gdGridRoleOnDark : null;
   if (!host || !host.querySelectorAll || !map) return 0;
   let n = 0;
+  const pc = host.parentElement, imgLim = pc && pc.matches && pc.matches('.cardlist-block > [data-grid-cell]') ? pc : host;   // 카드 안쪽 그리드 = 겹침 사진이 사는 카드 칸까지 봄
+  const seq0 = typeof window !== 'undefined' ? window.getHistoryTip?.()?.seq : null;
+  const _again = () => {   // 그림을 처음 다 읽으면 한 번 다시 셈 — 새 칸 0: 그 사이 쌓인 칸이 «이 손짓 한 칸»뿐이면 그 칸을 제자리 갈아끼움(⌘Z·⇧⌘Z 가 다시 센 값) · 아니면 저장만
+    if (!host.isConnected) return;
+    const t = window.getHistoryTip?.();
+    if (!syncFrameGridTextTone(host)) return;
+    if (t && seq0 != null && t.seq === seq0 + 1) window.restampHistoryTop?.(t.seq);
+    window.scheduleAutoSave?.();
+  };
   host.querySelectorAll('.text-block').forEach((tb) => {
     if (tb.closest(OWN_TONE_BLOCK_SEL) || tb.closest(FRAME_GRID_HOST_SEL) !== host) return;   // 옛 그리드·표·그래프 안 = 제 길 · 안쪽 그리드 = 제 호스트
     if (tb.querySelector('[contenteditable="true"]')) return;                                  // 편집 중 = 안 건드림
     tb.querySelectorAll(_CONTENT_SEL).forEach((el) => {
       const cur = el.style.color || '', mark = el.dataset.toneAuto;
       if (cur && cur !== mark) { if (mark !== undefined) delete el.dataset.toneAuto; delete el.dataset.toneLegacy; return; }   // 사용자 색(변환 표식도 걷음 → 새 꼴로 수렴)
-      const light = (_gridLayerPainted(el, host) || el.dataset.toneLegacy !== undefined) && textToneOver(backdropRgbAt(el)) === 'light';   // 변환에서 온 글(data-tone-legacy · frame-grid-convert.js)만 섹션 톤도 따름(옛 그리드처럼 · 대성 261126) · 새 글 = ① 그대로
+      const bd = backdropRgbAt(el), ir = bd || imgLim === host ? null : _imgBackdropAt(el, imgLim, _again);   // 그림 자리 = 카드 리스트만(다른 새 그리드 칸 그림 = 옛 그대로)
+      if (ir === 'wait') return;
+      const light = bd ? (_gridLayerPainted(el, host) || el.dataset.toneLegacy !== undefined) && textToneOver(bd) === 'light' : !!ir && textToneOver(ir) === 'light';   // 변환에서 온 글(data-tone-legacy · frame-grid-convert.js)만 섹션 톤도 따름(옛 그리드처럼 · 대성 261126) · 새 글 = ① 그대로
       const want = light ? _normColor(map[(el.className.match(_ROLE_RE) || [])[1]] || map.body) : '';
       if (want) { if (cur !== want) { el.style.color = want; n++; } el.dataset.toneAuto = want; }
-      else if (mark !== undefined) { el.style.color = ''; delete el.dataset.toneAuto; n++; }
+      else if (mark !== undefined && mark !== '') { el.style.color = ''; if (el.closest('[data-fill-hidden="1"]') && host.contains(el.closest('[data-fill-hidden="1"]'))) el.dataset.toneAuto = ''; else delete el.dataset.toneAuto; n++; }   // 카드 라벨 눈(지디 GO 261226) — 칠 숨김(data-fill-hidden) 아래 자동 글 = 어두워져도 자동 표지 남김(빈 값 = 자동·어두움 · 계산 색은 안 박음) · 사용자 색과 가름
     });
   });
   return n;
@@ -672,7 +750,7 @@ if (typeof window !== 'undefined') {
     (typeof document !== 'undefined' && document.getElementById('canvas-wrap')?.style.background) || ''
   );
   /* ★G5·G6 글자 톤 — grid-block.js 는 import 대신 이 전역으로 받는다(그 파일 renderGridBlock 의 주석 참조). */
-  window.__gdTextTone = { backdropRgbAt, textToneOver, textToneAt, syncTableHeaderTone, syncGraphTone, DERIVED_AUTO_VARS, graphFieldShown, GRAPH_PIE_FIT_VARS, syncFrameGridTextTone, syncFrameTextTone, resetFrameTextTone };   // C7c merge — 새 그리드 칸 글 톤(9470) + 프레임 글 톤(C7c) 둘 다
+  window.__gdTextTone = { warmImageTone, backdropRgbAt, textToneOver, textToneAt, syncTableHeaderTone, syncGraphTone, DERIVED_AUTO_VARS, graphFieldShown, GRAPH_PIE_FIT_VARS, syncFrameGridTextTone, syncFrameTextTone, resetFrameTextTone };   // C7c merge — 새 그리드 칸 글 톤(9470) + 프레임 글 톤(C7c) 둘 다
   /* ⓑ 끌어 옮김 — 캔버스 HTML5 끌기(block-drag·section-drag 의 drop 이 모두 dragState.dragSrc 를 옮긴다)는 drop 다음 dragend 가 끌린 요소에 온다
      ⇒ 놓은 뒤 «담은 프레임·섹션»이 바뀌었을 때만 그 글을 잰다(제자리 놓기·취소 = 무변). 마우스 끌기(자유배치 밖으로 꺼냄)는 block-drag.js 가 부른다. */
   const _dragFrom = new WeakMap();
