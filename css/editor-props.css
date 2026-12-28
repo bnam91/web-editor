@@ -1578,3 +1578,5 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .prop-std-rest { margin-top: var(--ui-row-gap); }
 .prop-std-rest:not(:has(> :not([hidden]))) { margin-top: 0; }   /* 숨은 노드만 든 rest = 절 끝에 줄 틈 6 을 더함(Templates 끝 22 = 16 + 6 · W4 B1) */
 .prop-std .toplab { grid-column: 1 / 7; }   /* 줄 위 라벨 = 6 칸 전폭(8910 catalog.css .cat-asm .toplab 1 / 7 · «Dimensions» 178/178 안 잘림) · 짧은 라벨은 asm 인라인 1 / span 2 그대로 */
+/* P2(현빈 UX 판 · G1 g1-ux14-tb.md P2 · 지디) — 막힌 «Also align text» 사슬(_helpers.js:443 _alignTextChainHTML off · overlay-float.js:1394 _paintChain 이 뒤에 막음 = aria-disabled) = 안 보임 · visibility 라 줄 끝 자리 폭 그대로(이웃 안 밀림 · 초점·읽기 0) · 안 막힌 사슬 무변 · 깃발 무관 */
+[data-align-text-chain][aria-disabled="true"] { visibility: hidden; }
