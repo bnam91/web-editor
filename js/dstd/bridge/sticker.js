@@ -78,10 +78,11 @@ export default {
     } },
   { sel: '.sticker-block[data-shape="arrow"]', block: '65', p: 'stk', compDoc: 'section-component-65@main',
     sec: {
-     kind: FAV,
+     kind: { 'stk-fav-grid:0-0': 'stk-fav-grid' },   /* S2-1(지디 판) — 이 꼴 ☆ = 늘 막힘(prop-sticker.js:35 FAV_ALLOWED_SHAPES 밖 · 꼴 고정) → R6 칸째 뺌: 끝 칸 안 걸고 exc kind drop */
      'special:Arrow Line': { ...BTNS('stk-arrow-kind', 'arrow-kind', ['straight', 'curve', 'elbow', 'hand']), ...BTNS('stk-arrow-head', 'arrow-head', ['end', 'both', 'none']), ...BTNS('stk-arrow-tip', 'arrow-tip', ['fill', 'open']), 'stk-arrow-bend': 'stk-arrow-bend', 'stk-arrow-reroll': 'stk-arrow-reroll' },   /* 휨(curve 만)·다시 섞기(hand 만) = 줄째 */
      fill: { 'color:0-0': '.prop-color-field:has([id="stk-arrow-color-hex"])' }, stroke: { 'stroke-sides': 'stk-arrow-stroke-box' }, appearance: APP },
     exc: {
+     kind: { drop: ['stk-fav-add'] },   /* S2-1 — 늘 막힌 ☆ = 숨은 보관함(노드 남김) */
      position: POS_NONE, typography: { skip: ['*'] }, effects: { skip: ['*'] },
      fill: { skip: NO_TB, drop: ['stk-arrow-fill-eye', 'stk-arrow-fill-remove'] },   /* 77 표 — 색 칸 = 색 필드(견본·hex·%) 통째 · 눈(숨기기 곧 지원 = _fill-section.js:58 기본 hiddenWhy)·−(removeWhy) = 늘 막힘 → drop(꺼진 가짜 단추 0 · color:end = 카탈로그 endNot 대성) */
      'special:Arrow Line': { body: '[id="stk-arrow-section"]', drop: ['.prop-row:has(> [id="stk-arrow-kind"])', '.prop-row:has(> [id="stk-arrow-head"])', '.prop-row:has(> [id="stk-arrow-tip"])'] /* X1 — 칩이 칸으로 간 뒤 «종류·머리·머리 꼴» 라벨 줄 */, stateWhy: { 'stk-arrow-bend': '종류 curve 일 때만(prop-sticker-arrow.js:69)', 'stk-arrow-reroll': '종류 hand 일 때만(prop-sticker-arrow.js:73)' } },   /* 상태 줄 까닭(지디 261227 ⓑ · 탑 인텔 양성 b79b72f2f) */
@@ -115,7 +116,7 @@ export default {
     } },
   { sel: '.sticker-block[data-shape="coin"]', block: '62', p: 'stk', compDoc: 'section-component-62@main',
     sec: {
-     kind: FAV,
+     kind: { 'stk-fav-grid:0-0': 'stk-fav-grid' },   /* S2-1(지디 판) — 이 꼴 ☆ = 늘 막힘(prop-sticker.js:35 FAV_ALLOWED_SHAPES 밖 · 꼴 고정) → R6 칸째 뺌: 끝 칸 안 걸고 exc kind drop */
      'special:Coin': {
       'stk-coin-reroll:0-0': 'stk-coin-reroll', 'stk-coin-seed:0-0': 'stk-coin-seed', 'stk-coin-metal:0-0': 'stk-coin-metal',
       'stk-coin-face': 'stk-coin-face-hex', 'stk-coin-side': 'stk-coin-side-hex',   /* 앞·옆면 색 = 재질 custom 만 · 줄째 */
@@ -123,13 +124,15 @@ export default {
      },
      position: { 'position:0-0': 'stk-coin-x', 'position:0-1': 'stk-coin-y', ...ROT }, appearance: APP },   /* 77 표 — 자리 덩이 → X·Y 칸(prop-sticker-coin.js:70 liveXY) */
     exc: {
+     kind: { drop: ['stk-fav-add'] },   /* S2-1 */
      typography: { skip: ['*'] }, fill: { skip: ['*'] }, stroke: { skip: ['*'] }, effects: { skip: ['*'] },
      position: { skip: ['alignment'] },
      'special:Coin': { body: '[id="stk-coin-section"]', stateWhy: { 'stk-coin-face': '재질 custom 일 때만(_coin-look.js:58-62)', 'stk-coin-side': '재질 custom 일 때만(_coin-look.js:58-62)' } },   /* 상태 줄 까닭(지디 261227 ⓑ · 탑 인텔 양성 b79b72f2f) */
     } },
   { sel: '.sticker-block[data-shape="glow"]', block: '66', p: 'stk', compDoc: 'section-component-66@main',
-    sec: { kind: FAV, position: { ...POS_XY, ...ROT }, appearance: APP, effects: { effects: 'stk-fx-glow' } },
+    sec: { kind: { 'stk-fav-grid:0-0': 'stk-fav-grid' } /* S2-1 — ☆ 늘 막힘 → 끝 칸 안 검 · 즐겨찾기 칸은 FAV 그대로 */, position: { ...POS_XY, ...ROT }, appearance: APP, effects: { effects: 'stk-fx-glow' } },
     exc: {
+     kind: { drop: ['stk-fav-add'] },   /* S2-1 */
      typography: { skip: ['*'] }, fill: { skip: ['*'] }, stroke: { skip: ['*'] },
      position: POS_XY_X,
     } },
