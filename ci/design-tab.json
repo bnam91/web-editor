@@ -1,0 +1,4520 @@
+{
+ "note": "tools/mk-design-tab.py 가 씀 · 손으로 고치지 마",
+ "catalogSha": "4be57fb",
+ "app": "ds-ct · 0f6986c34",
+ "family": {
+  "text": true,
+  "asset": true,
+  "shape": true,
+  "frame": false,
+  "card": false,
+  "sticker": false,
+  "chart": false,
+  "misc": false,
+  "next": false
+ },
+ "order": [
+  "position",
+  "layout",
+  "typography",
+  "fill",
+  "stroke",
+  "appearance",
+  "selection",
+  "effects",
+  "layoutguide",
+  "card",
+  "gif",
+  "template",
+  "export",
+  "component"
+ ],
+ "blocks": [
+  {
+   "n": "01",
+   "name": "01 · H1",
+   "g": 1,
+   "fam": "text",
+   "flag": true,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "typography",
+     "main": true,
+     "dev": [],
+     "old": 7
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "gif",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-01",
+     "main": true,
+     "dev": [
+      "dev01"
+     ],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "02",
+   "name": "02 · H2",
+   "g": 2,
+   "fam": "text",
+   "flag": true,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "typography",
+     "main": true,
+     "dev": [],
+     "old": 7
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "gif",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-02",
+     "main": true,
+     "dev": [
+      "dev01"
+     ],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "03",
+   "name": "03 · H3",
+   "g": 3,
+   "fam": "text",
+   "flag": true,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "typography",
+     "main": true,
+     "dev": [],
+     "old": 7
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "gif",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-03",
+     "main": true,
+     "dev": [
+      "dev01"
+     ],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "04",
+   "name": "04 · Body",
+   "g": 4,
+   "fam": "text",
+   "flag": true,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "typography",
+     "main": true,
+     "dev": [],
+     "old": 7
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "gif",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-04",
+     "main": true,
+     "dev": [],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "05",
+   "name": "05 · Cap",
+   "g": 5,
+   "fam": "text",
+   "flag": true,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "typography",
+     "main": true,
+     "dev": [],
+     "old": 7
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "gif",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-05",
+     "main": true,
+     "dev": [],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "06",
+   "name": "06 · Label 태그",
+   "g": 6,
+   "fam": "text",
+   "flag": true,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "typography",
+     "main": true,
+     "dev": [],
+     "old": 7
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "gif",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-06",
+     "main": true,
+     "dev": [],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "07",
+   "name": "07 · Bullet",
+   "g": 7,
+   "fam": "text",
+   "flag": true,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "typography",
+     "main": true,
+     "dev": [],
+     "old": 7
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "gif",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-07",
+     "main": true,
+     "dev": [],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "08",
+   "name": "08 · 빈 글",
+   "g": 8,
+   "fam": "text",
+   "flag": true,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "typography",
+     "main": true,
+     "dev": [],
+     "old": 7
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "gif",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-08",
+     "main": true,
+     "dev": [],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "09",
+   "name": "09 · 태그 묶음",
+   "g": 1,
+   "fam": "text",
+   "flag": true,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "typography",
+     "main": true,
+     "dev": [],
+     "old": 7
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "gif",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-09",
+     "main": true,
+     "dev": [
+      "dev01"
+     ],
+     "old": 8
+    }
+   ]
+  },
+  {
+   "n": "10",
+   "name": "10 · 아이콘 텍스트",
+   "g": 2,
+   "fam": "text",
+   "flag": true,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "typography",
+     "main": true,
+     "dev": [],
+     "old": 7
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "gif",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-10",
+     "main": true,
+     "dev": [
+      "dev01"
+     ],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "11",
+   "name": "11 · 말풍선",
+   "g": 3,
+   "fam": "text",
+   "flag": true,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "typography",
+     "main": true,
+     "dev": [],
+     "old": 7
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "gif",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-11",
+     "main": true,
+     "dev": [
+      "dev01"
+     ],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "12",
+   "name": "12 · 인용구",
+   "g": 4,
+   "fam": "text",
+   "flag": true,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "typography",
+     "main": true,
+     "dev": [],
+     "old": 7
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-12",
+     "main": true,
+     "dev": [],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "13",
+   "name": "13 · 곡선 글",
+   "g": 5,
+   "fam": "text",
+   "flag": true,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "typography",
+     "main": true,
+     "dev": [],
+     "old": 7
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "gif",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-13",
+     "main": true,
+     "dev": [],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "14",
+   "name": "14 · 에셋 기본",
+   "g": 6,
+   "fam": "asset",
+   "flag": true,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "gif",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-14",
+     "main": true,
+     "dev": [],
+     "old": 0
+    }
+   ]
+  },
+  {
+   "n": "15",
+   "name": "15 · 에셋 정사각",
+   "g": 7,
+   "fam": "asset",
+   "flag": true,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "gif",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-15",
+     "main": true,
+     "dev": [],
+     "old": 0
+    }
+   ]
+  },
+  {
+   "n": "16",
+   "name": "16 · 에셋 세로",
+   "g": 8,
+   "fam": "asset",
+   "flag": true,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "gif",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-16",
+     "main": true,
+     "dev": [],
+     "old": 0
+    }
+   ]
+  },
+  {
+   "n": "17",
+   "name": "17 · 에셋 가로",
+   "g": 1,
+   "fam": "asset",
+   "flag": true,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "gif",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-17",
+     "main": true,
+     "dev": [
+      "dev01"
+     ],
+     "old": 0
+    }
+   ]
+  },
+  {
+   "n": "18",
+   "name": "18 · 에셋 작은 오브젝트",
+   "g": 2,
+   "fam": "asset",
+   "flag": true,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "gif",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-18",
+     "main": true,
+     "dev": [
+      "dev01"
+     ],
+     "old": 0
+    }
+   ]
+  },
+  {
+   "n": "19",
+   "name": "19 · 에셋 로고",
+   "g": 3,
+   "fam": "asset",
+   "flag": true,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "gif",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-19",
+     "main": true,
+     "dev": [
+      "dev01"
+     ],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "20",
+   "name": "20 · 원 아이콘",
+   "g": 4,
+   "fam": "asset",
+   "flag": true,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-20",
+     "main": true,
+     "dev": [],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "21",
+   "name": "21 · Iconify",
+   "g": 5,
+   "fam": "asset",
+   "flag": true,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-21",
+     "main": true,
+     "dev": [],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "22",
+   "name": "22 · 사각형 (표준 블럭)",
+   "g": 6,
+   "fam": "shape",
+   "flag": true,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-22",
+     "main": true,
+     "dev": [],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "23",
+   "name": "23 · 선",
+   "g": 7,
+   "fam": "shape",
+   "flag": true,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    }
+   ]
+  },
+  {
+   "n": "24",
+   "name": "24 · 화살표",
+   "g": 8,
+   "fam": "shape",
+   "flag": true,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    }
+   ]
+  },
+  {
+   "n": "25",
+   "name": "25 · 원",
+   "g": 1,
+   "fam": "shape",
+   "flag": true,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-25",
+     "main": true,
+     "dev": [
+      "dev01"
+     ],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "26",
+   "name": "26 · 다각형",
+   "g": 2,
+   "fam": "shape",
+   "flag": true,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-26",
+     "main": true,
+     "dev": [],
+     "old": 0
+    }
+   ]
+  },
+  {
+   "n": "27",
+   "name": "27 · 별",
+   "g": 3,
+   "fam": "shape",
+   "flag": true,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-27",
+     "main": true,
+     "dev": [
+      "dev01"
+     ],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "28",
+   "name": "28 · 프레임",
+   "g": 4,
+   "fam": "frame",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-28",
+     "main": true,
+     "dev": [],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "29",
+   "name": "29 · 그리드",
+   "g": 5,
+   "fam": "chart",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "gif",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-29",
+     "main": true,
+     "dev": [],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "30",
+   "name": "30 · 표",
+   "g": 6,
+   "fam": "chart",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "typography",
+     "main": true,
+     "dev": [],
+     "old": 7
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-30",
+     "main": true,
+     "dev": [],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "31",
+   "name": "31 · 카드",
+   "g": 7,
+   "fam": "card",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "typography",
+     "main": true,
+     "dev": [],
+     "old": 7
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "selection",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-31",
+     "main": true,
+     "dev": [],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "32",
+   "name": "32 · 그래프",
+   "g": 8,
+   "fam": "chart",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "typography",
+     "main": true,
+     "dev": [],
+     "old": 7
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "selection",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-32",
+     "main": true,
+     "dev": [],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "33",
+   "name": "33 · 구분선",
+   "g": 1,
+   "fam": "shape",
+   "flag": true,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-33",
+     "main": true,
+     "dev": [],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "34",
+   "name": "34 · 간격",
+   "g": 2,
+   "fam": "shape",
+   "flag": true,
+   "cap": true,
+   "secs": [
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-34",
+     "main": true,
+     "dev": [
+      "dev01"
+     ],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "35",
+   "name": "35 · 스텝",
+   "g": 3,
+   "fam": "card",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "typography",
+     "main": true,
+     "dev": [],
+     "old": 7
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "selection",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-35",
+     "main": true,
+     "dev": [
+      "dev01"
+     ],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "36",
+   "name": "36 · 채팅",
+   "g": 4,
+   "fam": "card",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "typography",
+     "main": true,
+     "dev": [],
+     "old": 7
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "selection",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-36",
+     "main": true,
+     "dev": [],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "37",
+   "name": "37 · 인포그래픽",
+   "g": 5,
+   "fam": "chart",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "gif",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-37",
+     "main": true,
+     "dev": [],
+     "old": 0
+    }
+   ]
+  },
+  {
+   "n": "38",
+   "name": "38 · 모달",
+   "g": 6,
+   "fam": "frame",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "typography",
+     "main": true,
+     "dev": [],
+     "old": 7
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-38",
+     "main": true,
+     "dev": [],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "39",
+   "name": "39 · 버즈",
+   "g": 7,
+   "fam": "frame",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "gif",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-39",
+     "main": true,
+     "dev": [],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "40",
+   "name": "40 · 쿠폰",
+   "g": 8,
+   "fam": "card",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    }
+   ]
+  },
+  {
+   "n": "41",
+   "name": "41 · 인증서",
+   "g": 1,
+   "fam": "card",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-41",
+     "main": true,
+     "dev": [
+      "dev01"
+     ],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "42",
+   "name": "42 · 슬라이드",
+   "g": 2,
+   "fam": "frame",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "gif",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-42",
+     "main": true,
+     "dev": [
+      "dev01"
+     ],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "43",
+   "name": "43 · 비교",
+   "g": 3,
+   "fam": "card",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "typography",
+     "main": true,
+     "dev": [],
+     "old": 7
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-43",
+     "main": true,
+     "dev": [
+      "dev01"
+     ],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "44",
+   "name": "44 · 월계수",
+   "g": 4,
+   "fam": "shape",
+   "flag": true,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-44",
+     "main": true,
+     "dev": [],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "45",
+   "name": "45 · 브리지",
+   "g": 5,
+   "fam": "shape",
+   "flag": true,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-45",
+     "main": true,
+     "dev": [],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "46",
+   "name": "46 · 방사형",
+   "g": 6,
+   "fam": "shape",
+   "flag": true,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "typography",
+     "main": true,
+     "dev": [],
+     "old": 7
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-46",
+     "main": true,
+     "dev": [],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "47",
+   "name": "47 · 배너 2",
+   "g": 7,
+   "fam": "frame",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "typography",
+     "main": true,
+     "dev": [],
+     "old": 7
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-47",
+     "main": true,
+     "dev": [],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "48",
+   "name": "48 · 배너",
+   "g": 8,
+   "fam": "frame",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-48",
+     "main": true,
+     "dev": [],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "49",
+   "name": "49 · 인포카드",
+   "g": 1,
+   "fam": "card",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "typography",
+     "main": true,
+     "dev": [],
+     "old": 7
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "selection",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    }
+   ]
+  },
+  {
+   "n": "50",
+   "name": "50 · 이너 카드",
+   "g": 2,
+   "fam": "card",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-50",
+     "main": true,
+     "dev": [],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "51",
+   "name": "51 · 가격 카드",
+   "g": 3,
+   "fam": "card",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "selection",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    }
+   ]
+  },
+  {
+   "n": "52",
+   "name": "52 · 후기 카드",
+   "g": 4,
+   "fam": "card",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "selection",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    }
+   ]
+  },
+  {
+   "n": "53",
+   "name": "53 · 카운트업",
+   "g": 5,
+   "fam": "card",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "typography",
+     "main": true,
+     "dev": [],
+     "old": 7
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "selection",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    }
+   ]
+  },
+  {
+   "n": "54",
+   "name": "54 · QA",
+   "g": 6,
+   "fam": "card",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-54",
+     "main": true,
+     "dev": [],
+     "old": 0
+    }
+   ]
+  },
+  {
+   "n": "55",
+   "name": "55 · 듀오 (grid-block, legacy duo-block)",
+   "g": 7,
+   "fam": "chart",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "gif",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-29",
+     "main": true,
+     "dev": [],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "56",
+   "name": "56 · 조커",
+   "g": 8,
+   "fam": "next",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    }
+   ]
+  },
+  {
+   "n": "57",
+   "name": "57 · 목업",
+   "g": 1,
+   "fam": "asset",
+   "flag": true,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-57",
+     "main": true,
+     "dev": [],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "58",
+   "name": "58 · 기기 목업",
+   "g": 2,
+   "fam": "asset",
+   "flag": true,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-57",
+     "main": true,
+     "dev": [],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "59",
+   "name": "59 · 기본",
+   "g": 3,
+   "fam": "sticker",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "typography",
+     "main": true,
+     "dev": [],
+     "old": 7
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-59",
+     "main": true,
+     "dev": [],
+     "old": 0
+    }
+   ]
+  },
+  {
+   "n": "60",
+   "name": "60 · 글",
+   "g": 4,
+   "fam": "sticker",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "typography",
+     "main": true,
+     "dev": [],
+     "old": 7
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-60",
+     "main": true,
+     "dev": [],
+     "old": 0
+    }
+   ]
+  },
+  {
+   "n": "61",
+   "name": "61 · 아이콘(sticker-icon)",
+   "g": 5,
+   "fam": "sticker",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-61",
+     "main": true,
+     "dev": [],
+     "old": 0
+    }
+   ]
+  },
+  {
+   "n": "62",
+   "name": "62 · 코인",
+   "g": 6,
+   "fam": "sticker",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-62",
+     "main": true,
+     "dev": [],
+     "old": 0
+    }
+   ]
+  },
+  {
+   "n": "63",
+   "name": "63 · 형광 B",
+   "g": 1,
+   "fam": "sticker",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-63",
+     "main": true,
+     "dev": [],
+     "old": 0
+    }
+   ]
+  },
+  {
+   "n": "64",
+   "name": "64 · 형광",
+   "g": 2,
+   "fam": "sticker",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-64",
+     "main": true,
+     "dev": [],
+     "old": 0
+    }
+   ]
+  },
+  {
+   "n": "65",
+   "name": "65 · 화살표 선",
+   "g": 3,
+   "fam": "sticker",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-65",
+     "main": true,
+     "dev": [],
+     "old": 0
+    }
+   ]
+  },
+  {
+   "n": "66",
+   "name": "66 · 글로우",
+   "g": 7,
+   "fam": "sticker",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-66",
+     "main": true,
+     "dev": [],
+     "old": 0
+    }
+   ]
+  },
+  {
+   "n": "67",
+   "name": "67 · 그라데이션",
+   "g": 1,
+   "fam": "asset",
+   "flag": true,
+   "cap": true,
+   "secs": [
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-67",
+     "main": true,
+     "dev": [
+      "dev01"
+     ],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "68",
+   "name": "68 · 줌",
+   "g": 8,
+   "fam": "frame",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "typography",
+     "main": true,
+     "dev": [],
+     "old": 7
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-68",
+     "main": true,
+     "dev": [],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "69",
+   "name": "69 · 벡터",
+   "g": 1,
+   "fam": "asset",
+   "flag": true,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-69",
+     "main": true,
+     "dev": [
+      "dev01"
+     ],
+     "old": 0
+    }
+   ]
+  },
+  {
+   "n": "69m",
+   "name": "vector-2color",
+   "g": 2,
+   "fam": "asset",
+   "flag": true,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-69",
+     "main": true,
+     "dev": [
+      "dev01"
+     ],
+     "old": 0
+    }
+   ]
+  },
+  {
+   "n": "70",
+   "name": "70 · 섹션",
+   "g": 2,
+   "fam": "frame",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "selection",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "export",
+     "main": true,
+     "dev": [],
+     "old": 6
+    },
+    {
+     "k": "component-70",
+     "main": true,
+     "dev": [
+      "dev01"
+     ],
+     "old": 0
+    }
+   ]
+  },
+  {
+   "n": "71",
+   "name": "71 · 섹션(몸 클릭)",
+   "g": 3,
+   "fam": "frame",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "selection",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "export",
+     "main": true,
+     "dev": [],
+     "old": 6
+    },
+    {
+     "k": "component-71",
+     "main": true,
+     "dev": [
+      "dev01"
+     ],
+     "old": 0
+    }
+   ]
+  },
+  {
+   "n": "72",
+   "name": "72 · 여럿 고름",
+   "g": 4,
+   "fam": "misc",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "typography",
+     "main": true,
+     "dev": [],
+     "old": 7
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    }
+   ]
+  },
+  {
+   "n": "73",
+   "name": "73 · 숫자 표시",
+   "g": 3,
+   "fam": "sticker",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "typography",
+     "main": true,
+     "dev": [],
+     "old": 7
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-73",
+     "main": true,
+     "dev": [
+      "dev01"
+     ],
+     "old": 0
+    }
+   ]
+  },
+  {
+   "n": "74",
+   "name": "74 · 유튜브 썸네일 섹션",
+   "g": 5,
+   "fam": "frame",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "selection",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "export",
+     "main": true,
+     "dev": [],
+     "old": 6
+    },
+    {
+     "k": "component-74",
+     "main": true,
+     "dev": [],
+     "old": 0
+    }
+   ]
+  },
+  {
+   "n": "75",
+   "name": "75 · Page(고른 것 없음)",
+   "g": 6,
+   "fam": "misc",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "layoutguide",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "export",
+     "main": true,
+     "dev": [],
+     "old": 6
+    }
+   ]
+  },
+  {
+   "n": "82",
+   "name": "82 · 새 그리드 host",
+   "g": 7,
+   "fam": "next",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "gif",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-ng",
+     "main": true,
+     "dev": [],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "83",
+   "name": "83 · 새 그리드 칸 — live",
+   "g": 8,
+   "fam": "next",
+   "flag": false,
+   "cap": true,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-ngc",
+     "main": true,
+     "dev": [],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "ng",
+   "name": "ng · 새 그리드",
+   "g": 5,
+   "fam": "frame",
+   "flag": false,
+   "cap": false,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "gif",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "export",
+     "main": true,
+     "dev": [],
+     "old": 6
+    },
+    {
+     "k": "component-ng",
+     "main": true,
+     "dev": [],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "ngc",
+   "name": "ngc · 새 그리드 칸",
+   "g": 6,
+   "fam": "frame",
+   "flag": false,
+   "cap": false,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "effects",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-ngc",
+     "main": true,
+     "dev": [],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "x:showAnnotationProperties",
+   "name": "주석(Annotation)",
+   "g": 4,
+   "fam": "sticker",
+   "flag": false,
+   "cap": false,
+   "secs": [
+    {
+     "k": "position",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "typography",
+     "main": true,
+     "dev": [],
+     "old": 7
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "component-annotation",
+     "main": true,
+     "dev": [],
+     "old": 7
+    }
+   ]
+  },
+  {
+   "n": "x:showRowProperties",
+   "name": "행(Row)",
+   "g": 7,
+   "fam": "next",
+   "flag": false,
+   "cap": false,
+   "secs": [
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "appearance",
+     "main": true,
+     "dev": [],
+     "old": 4
+    }
+   ]
+  },
+  {
+   "n": "x:showTableCellProperties",
+   "name": "표 칸",
+   "g": 8,
+   "fam": "next",
+   "flag": false,
+   "cap": false,
+   "secs": [
+    {
+     "k": "layout",
+     "main": true,
+     "dev": [],
+     "old": 8
+    },
+    {
+     "k": "typography",
+     "main": true,
+     "dev": [],
+     "old": 7
+    },
+    {
+     "k": "fill",
+     "main": true,
+     "dev": [],
+     "old": 4
+    },
+    {
+     "k": "stroke",
+     "main": true,
+     "dev": [],
+     "old": 3
+    },
+    {
+     "k": "template",
+     "main": true,
+     "dev": [],
+     "old": 5
+    },
+    {
+     "k": "component-30",
+     "main": true,
+     "dev": [],
+     "old": 7
+    }
+   ]
+  }
+ ]
+}
