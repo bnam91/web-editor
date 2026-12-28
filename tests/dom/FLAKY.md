@@ -565,4 +565,4 @@ ft-restore-remeasures-at-other-width.dom.spec.js:112 X0   빨강 1/1 (u6m 전수
 - 8896 0/20: `rp-197-export-page-pady-f5.dom.spec.js:12` #197 · `shape-quad-export-331-r2-f4.dom.spec.js:86` E asset
 
 ## 2026-12-29 · DOM tests/dom/cardlist-label-eye-red-f4.dom.spec.js — 이름 ＋ 수 (⛔원인 라벨 없이)
-- `cardlist-label-eye-red-f4.dom.spec.js:200` E6p separate «친 글 HELLO · 숨김 뒤 PNG = 라벨 바탕 #0068ff 없음 · 글 남음» — 19/20 빨 · 8896091fe · s0pos ×20(grade-in/flaky4c-8896.md 274325a2) · 첫 오류 18번 «TimeoutError: page.waitForFunction: Timeout 6000ms exceeded.» :115(섹션 히트존 클릭 뒤 섹션 고름 · Export 단추 기다림) · 1번 «[전제] 누를 점 = 카드 목록 안» :47 · 원인 라벨 0
+- `cardlist-label-eye-red-f4.dom.spec.js:200` E6p separate · 아이맥 8896091fe 19/20 빨(grade-in/flaky4c-8896.md 274325a2) · 인텔 00d62c990 초 · 클라우드(인텔 러너) 00d62c990 빨
