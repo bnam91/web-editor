@@ -41,9 +41,9 @@ jobs:
           U403_DESIGN_TAB: ${{ github.workspace }}/ci/design-tab.json
           PLAYWRIGHT_JUNIT_OUTPUT_FILE: ${{ github.workspace }}/junit-${{ matrix.mode }}.xml
         run: |
-          mapfile -t S < <(grep -v '^#' ci/specs.txt | grep -v '^\s*$')
-          [ ${#S[@]} -gt 0 ] || { echo "ci/specs.txt 비었음"; exit 1; }
-          npx playwright test --config=tests/dom/playwright.dom.config.js --retries=0 --reporter=line,junit "${S[@]}" 2>&1 | tee dom-${{ matrix.mode }}.log
+          S=$(grep -v '^#' ci/specs.txt | grep -v '^[[:space:]]*$' | tr '\n' ' ')   # bash 3.2 에도 됨(mapfile 없음)
+          [ -n "$S" ] || { echo "ci/specs.txt 비었음"; exit 1; }
+          npx playwright test --config=tests/dom/playwright.dom.config.js --retries=0 --reporter=line,junit $S 2>&1 | tee dom-${{ matrix.mode }}.log
       - if: always()
         uses: actions/upload-artifact@v4
         with:
