@@ -8,6 +8,7 @@ import * as AX from './atomsx/index.js';
 import BRIDGE from './bridge.js';
 import EXC from './exceptions.js';
 import { redrawFor } from './redraw.js';
+import { CT, ctabEnt, ctabLabels } from './ctab.js';
 import { propPanel } from '../globals.js';
 /* APP = 카탈로그 embed.js APP_MODS 와 같은 목록(앱 안 경로) */
 import * as M1 from '../props/_helpers.js';
@@ -29,6 +30,8 @@ const APP = Object.assign({}, M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12,
 
 /* 묶음 깃발 — 꼴 = _panel-frame.js COMP_TAB_FAMILY · 켤 때는 그 묶음 다리·시험과 같은 커밋 */
 export const FAMILY = { text: true, asset: true, shape: true, frame: true, card: true, sticker: true, chart: true, misc: true, next: true };   /* 합친 머리(261228 · 지디 «합집합» · family-on 72c092615 + sticker 50763c350) ‖ family-on: misc 켬(261228 · 태양 지혜 측정 곁가지 새 0 · 도구 e 잃음 1 = 72 Slide mode(Layout 몸 0 → hideEmptySecs · misc.js:55·:70) · 72 장면 처음 잼 · f8 짝 표 misc 4 = 맞음 4) */   /* next 켬(261228 · 태양 지혜 측정 곁가지 새 0 · 잃음 1 = 56 blk-tpl-toggle = Templates 늘 펼침 apply.js:213-216 · 대상 = 56 조커만 · 82·83·행·표칸 = 깃발 밖 bridge.js:6) */   /* chart 켬(현빈 261228 «전부 켬» · 장부 FAMILY-ON-0916 · 태양 지혜 12e354037 측정 곁가지 새 0 · 잃음 6 = 의도 걷음: blk-tpl-toggle ×5 = Templates 늘 펼침(apply.js:213-216) · 32 빈 Effects 절 접기 prop-graph.js:576 + hideEmptySecs :86-91 · f8 대조 맞음) */   /* 파일럿 = 글·에셋·도형 3 묶음만 켬(현빈 261223 «첫 출시 아니고 파일럿») · 나머지 5 = 끔(옛 패널) · 몸은 합본에 다 있음 ‖ sticker: sticker 켬(261228 · 현빈 hy-19 (가) · 지디: 잃음 다 가름 = 머리 10 의도 u403mh · 60 의도 · 73 Icon = 도구 열쇠 겹침 · 끔 길 샘 아님 offleak · 62 3x2 ✓ 태양 실측 007873e7b) */   /* 파일럿 = 글·에셋·도형 3 묶음만 켬(현빈 261223 «첫 출시 아니고 파일럿») · 나머지 5 = 끔(옛 패널) · 몸은 합본에 다 있음 */
+/* Component 탭 표준 문서 깃발(ctab · G1-ctab 261229 · 태양) — 기본 전부 false = 손 0 = 옛 바이트 · 켬 = 그 묶음 ctab/<묶음>.js 문서·다리가 Component 문서를 갈음 · FAMILY 가 꺼진 묶음은 켜도 손 0(famOf 가 먼저 거름) */
+export const CTAB = { text: false, asset: false, shape: false, frame: false, card: false, sticker: false, chart: false, misc: false, next: false };
 export const FAMILY_SEL = {
   text: ['.text-block', '.icon-text-block', '.label-group-block', '.quote-block'],
   asset: ['.asset-block', '.mockup-block', '.icon-circle-block', '.icon-block', '.vector-block', '.gradient-block'],
@@ -238,8 +241,9 @@ function compBody(panel, title, first = false) {
 }
 /* Component 절 문서(ent.compDoc · 머리 줄 kind:'sec' 로 쪼갬) → 앱 Component 절(data-sec-state)마다 applyRows · 다리 = ent.sec['<data-sec-state>'] · 다리 없는 절 = 옛 몸 그대로 */
 function applyComp(panel, block, fam, st) {
-  const br = BRIDGE[fam] || {}, ent = pick(br, block), doc = SECTIONS[ent?.compDoc];
+  const br = BRIDGE[fam] || {}, ent = CTAB[fam] ? ctabEnt(CT[fam], pick(br, block), block) : pick(br, block), doc = ent?.doc || SECTIONS[ent?.compDoc];
   if (!doc?.rows) return;
+  if (ent.ctab) ASM.setLabels({ ...LBL, ...ctabLabels(CT[fam]) }, st.lang);   /* ctab 새 라벨 = 켠 묶음 Component 를 그릴 때만 얹음(Design 은 앞에서 이미 그림) */
   const P = ent.p ?? br.p ?? '', parts = [];
   let cur = null;
   const bs = blkOf(ent);
@@ -267,6 +271,7 @@ function applyComp(panel, block, fam, st) {
     applyRows(rows, [main], main, body, map, mergeX(EXC.blocks?.[fam]?.[state], ent.exc?.[state]), P, st, panel, state, [].concat(ent.exc?.[state]?.place || []), blkOf(ent)[0]);
     main.dataset.stdDoc = doc.id;
     main.dataset.stdForm = st.form;
+    if (ent.ctab) main.dataset.stdCtab = '';
   }
   /* 절 차례 = 문서 머리 차례(지디 261227 Q5 ② (ㄱ) · 30·31·35·39·43) — 문서가 가진 앱 절만 · 맨 앞 것 자리에 문서 차례로 모음 */
   /* kind 띠 = 머리 .prop-section 안(_panel-frame.js:77-80) → 부모 달라 모음 틀어짐 · 띠는 늘 맨 앞이라 모음에서 뺌(지디 261227 ⑧ · 30·31·35·39·43) */
@@ -305,6 +310,7 @@ export function dstdApply(panel, block) {
   queueMicrotask(() => panel.querySelectorAll('.prop-std [data-std-dim]').forEach((s) => dim(s, s.dataset.stdDim)));
 }
 dstdApply.FAMILY = FAMILY;
+dstdApply.CTAB = CTAB;
 dstdApply.FAMILY_SEL = FAMILY_SEL;   /* props _helpers stdFold 가 전역으로 읽음(import 순환 0) */
 /* 그린 «뒤» 덧붙은 Component 절(13 라이너 Liner·Curve = liner-transform.js placeTextPanelSection) 에 Component 문서만 다시 — 깃발 끔·compDoc 없음 = 손 0 */
 dstdApply.comp = (panel, block) => {
