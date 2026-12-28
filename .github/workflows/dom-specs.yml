@@ -1,0 +1,54 @@
+# 레인 시험 갈음 확인 — ci/specs.txt 에 적은 spec 만, 깃발 켬(on)·다 끔(off) 두 판.
+# off = 음성 짝(갈음한 켬 기대가 끔에서 빨이어야 빈 시험이 아님). 빌드·서명·게시 없음 · wip/**-fix-* 가지만.
+name: dom-specs
+on:
+  push:
+    branches: ['wip/**-fix-*']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: dom-specs-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  dom:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [on, off]
+        os: [macos-15-intel]   # arm64 풀은 밤에 «not acquired» 로 잘 취소됨(261229)
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - run: npx playwright install chromium
+      - name: 깃발 다 끔(off 판만)
+        if: matrix.mode == 'off'
+        run: |
+          perl -i -pe 'if (/^export const FAMILY = \{/) { s/: true/: false/g }' js/dstd/apply.js
+          grep -n '^export const FAMILY = {' js/dstd/apply.js | cut -c1-200
+      - name: DOM specs (${{ matrix.mode }})
+        shell: bash
+        env:
+          GOEDITOR_DOM_WORKERS: '1'
+          U403_DESIGN_TAB: ${{ github.workspace }}/ci/design-tab.json
+          PLAYWRIGHT_JUNIT_OUTPUT_FILE: ${{ github.workspace }}/junit-${{ matrix.mode }}.xml
+        run: |
+          mapfile -t S < <(grep -v '^#' ci/specs.txt | grep -v '^\s*$')
+          [ ${#S[@]} -gt 0 ] || { echo "ci/specs.txt 비었음"; exit 1; }
+          npx playwright test --config=tests/dom/playwright.dom.config.js --retries=0 --reporter=line,junit "${S[@]}" 2>&1 | tee dom-${{ matrix.mode }}.log
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dom-specs-${{ matrix.mode }}
+          path: |
+            junit-${{ matrix.mode }}.xml
+            dom-${{ matrix.mode }}.log
+          retention-days: 14
