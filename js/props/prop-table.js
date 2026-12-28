@@ -366,6 +366,7 @@ export function showTableProperties(block) {
   const curTextAlpha   = parseAlphaFromColor(curTextColor);
   const curFontFamily  = block.dataset.fontFamily  || '';
   const curColRatio    = block.dataset.colWidths   || '';
+  const eqColRatio     = Array(colCount).fill(1).join(':');   // TABLE-COL-RATIO-EMPTY-01(지디 261228 RR-6) — 비율 안 준 표 = 실제 열 비율(같음) · 37 #grd-col-ratio 처럼 칸에 값
   const curColBgs      = (block.dataset.colBgs || '').split(',').map(s => s.trim()).filter(Boolean);
   const curColFgs      = (block.dataset.colFgs || '').split(',').map(s => s.trim()).filter(Boolean);
 
@@ -470,7 +471,7 @@ export function showTableProperties(block) {
       ${gridPickerHeadHTML({ id: 'tbl-grid', cols: colCount, rows: rowCount, open: discSecOpen(block, 'gridpicker', true) })}   <!-- #214 — 공용 Grid picker 부품(PART-grid-picker-13671 · 옛 «Table (c×r)» 제목·손 라벨 걷음) · id tbl-grid-picker 무변 -->
       <div class="prop-row">
         <span class="prop-label" title="Column ratio">Ratio</span>
-        <input type="text" class="prop-input" id="tbl-col-ratio" title="e.g. 1:1:2 → 25/25/50%" aria-label="Column ratio" placeholder="1:1:1" value="${curColRatio}" style="flex:1 1 0;min-width:0;font-size:11px;height:24px;background:#1a1a1a;color:#e5e5e5;border:1px solid #333;border-radius:4px;padding:0 8px;">
+        <input type="text" class="prop-input" id="tbl-col-ratio" title="e.g. 1:1:2 → 25/25/50%" aria-label="Column ratio" placeholder="${eqColRatio}" value="${curColRatio || eqColRatio}" style="flex:1 1 0;min-width:0;font-size:11px;height:24px;background:#1a1a1a;color:#e5e5e5;border:1px solid #333;border-radius:4px;padding:0 8px;">
         <button id="tbl-col-ratio-reset" style="height:24px;flex:0 0 auto;padding:0 10px;font-size:11px;white-space:nowrap;background:#262626;color:#e5e5e5;border:1px solid #333;border-radius:4px;cursor:pointer;line-height:1;box-sizing:border-box;">Equal</button>
       </div>
       <div class="prop-row">
@@ -620,11 +621,11 @@ export function showTableProperties(block) {
     const cols = _tblLogicalColCount(table);
     if (raw.trim() && !parseRatioStrict(raw, cols)) {   // 거절 — 값·이력 그대로(현빈 결정 11-03)
       noticeRatioRejected(raw, cols);
-      e.target.value = block.dataset.colWidths || curColRatio;
+      e.target.value = block.dataset.colWidths || curColRatio || Array(cols).fill(1).join(':');
       return;
     }
     _applyColRatio(block, raw);
-    e.target.value = block.dataset.colWidths || '';
+    e.target.value = block.dataset.colWidths || Array(cols).fill(1).join(':');   // 빈 칸 = 비율 풂 → 같음 표시(RR-6)
     syncRatioReset(ratioReset, (block.dataset.colWidths || '').split(':').filter(Boolean));
     window.pushHistory();
     window.scheduleAutoSave?.();
