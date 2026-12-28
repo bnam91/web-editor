@@ -152,7 +152,7 @@ const JUDGE0 = async (J, modRow, MOD_APP) => {
     const ASM = await import(new URL('js/dstd/asm.js', location.href).href);
     const mods = ['_helpers', '_layout-section', '_position-section', '_panel-frame', '_section-spec', 'color-picker', '_fill-section', '_stroke-section', '_effects-section', '_appearance-section', '_typo-section', '_img-pick', 'color-var-chips', '_grid-picker'];
     const APP = Object.assign({}, ...(await Promise.all(mods.map((m) => import(new URL(`js/props/${m}.js`, location.href).href)))));
-    const box = document.createElement('div'); box.innerHTML = ASM.sectionLook(APP, [row]); box.querySelectorAll('.idline').forEach((e) => e.remove());
+    const box = document.createElement('div'); box.innerHTML = ASM.sectionLook(APP, [row], row.end2Only ? B : undefined);   // asm.js:667 sectionLook 은 end2Only 줄에서 block 없으면 end2 지움 · 앱 apply 는 블럭 넘김(A2 485632f 로 드러남 · 지디 261230) box.querySelectorAll('.idline').forEach((e) => e.remove());
     const r = box.querySelector(`[data-rid="${CSS.escape(row.rid)}"]`) || box;
     const out = ownSlots(r).map((s) => ({ k: kOf(s), kids: s.children.length, ctl: s.querySelectorAll(CTRL).length }));
     out.nested = !!r.querySelector('[data-rid]');   // 모듈 그리개가 안 줄을 그렸나(apply.js:101 !row.querySelector('[data-rid]') 와 같은 잣대)
