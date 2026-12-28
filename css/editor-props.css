@@ -1583,6 +1583,14 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .prop-std .look .slot .prop-color-field:has(> .prop-color-alpha) { column-gap: var(--ui-space-1); }
 /* 스티커 켬 ④ — 즐겨찾기 칸(#stk-fav-grid)이 비면 Type 절에 빈 줄 틈만 남음 → 깃발 켬(.prop-std)에서 빈 칸 줄 숨김 · 즐겨찾기 생기면 그대로 섬 */
 .prop-std .lrow:has(#stk-fav-grid:empty) { display: none; }
-/* 스티커 켬 ⑤(지디 판 hy-17) — Shape 칩 5(그림만)가 8910 짧은 라벨 줄 값 칸(≈101)에서 28 바닥(.prop-align-btn flex 1 0 28)에 걸려 두 줄 → 한 줄(칩이 줄어듦 · 그림 14 그대로 · #grd-halign-group 꼴) · .prop-std 밖 무변 */
-.prop-std .look .slot #stk-shape-group { flex-wrap: nowrap; }
-.prop-std .look .slot #stk-shape-group > .prop-align-btn { flex: 1 1 0; min-width: 0; padding: 0; }
+/* 덧(지디 판 · 태양 168fb55f5 실측 «Favorites» 빈 줄 30) — 카탈로그 줄 stk-fav-grid(mol-hint 값 «Favorites» · sections.js 59·60·61·63·64…)는 남고 다리 열쇠 'stk-fav-grid:0-0' 가 걷혀
+ *   덩이(#stk-fav-grid)는 옛 몸(rest · .prop-std 밖)에 남음 → 위 줄이 안 먹음. 문서 줄 안에 «찬» 즐겨찾기 칸이 없으면 그 줄 숨김(빈 칸·칸 없음 둘 다) · 찬 칸은 rest 에서 그대로 보임 · 끔 무변 */
+.prop-std [data-rid="stk-fav-grid"]:not(:has(#stk-fav-grid:not(:empty))) { display: none; }
+/* 스티커 3x2 ⓑ(지디·대성 261228 · 카탈로그 a7b8bd7 mol-ipick3x2 · 앞 ⑤ a23a2e8c5 «한 줄 nowrap» 갈음) — 문서 줄 stk-shape-group = 짧은 라벨 + 2줄 3·3칸 · 덩이(#stk-shape-group)는 칸 1.1 하나
+ *   칸 1.1 든 줄 = 두 줄 높이(grid-row span 2) · 그 칸 = 줄 3칸 다 · 같은 줄 빈 칸·둘째 줄 = 숨김 · 덩이 = 3열 격자(칩 5 + ☆ 여섯째 같은 폭 · 줄 사이 = 칩 사이와 같은 틈) · .prop-std 밖 무변 · 새 px 0 */
+.prop-std [data-rid="stk-shape-group"] .look > div:has(> .slot[data-k$=":0-0"]) { grid-row: span 2; }
+.prop-std [data-rid="stk-shape-group"] .look > div:has(> .slot[data-k$=":0-0"]) > .slot[data-k$=":0-0"] { grid-column: 1 / -1; }
+.prop-std [data-rid="stk-shape-group"] .look > div:has(> .slot[data-k$=":0-0"]) > :not(.slot[data-k$=":0-0"]) { display: none; }
+.prop-std [data-rid="stk-shape-group"] .look > div:has(> .slot[data-k*=":1-"]) { display: none; }
+.prop-std .look .slot #stk-shape-group { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ui-space-1); }
+.prop-std .look .slot #stk-shape-group > :is(.prop-align-btn, .prop-chain-btn) { width: auto; min-width: 0; height: auto; min-height: var(--ui-input-h); padding: 0; margin: 0; }
