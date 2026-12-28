@@ -1,1 +1,2 @@
 # 한 줄 한 spec 경로(tests/dom/…) — 레인 손이 자기 것으로 바꿔 push
+tests/dom/align-chain-one.dom.spec.js
