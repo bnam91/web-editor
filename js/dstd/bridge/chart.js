@@ -214,7 +214,7 @@ export default off({
         layout: { 'indiv-pad': '{p}-padx-number', 'dimensions:0-0': '{p}-w-number', 'dimensions:0-1': '{p}-h-number', 'dimensions:end': '{p}-ratio', 'gap:0-0': '{p}-item-gap-number', 'gap:0-1': '{p}-seg-gap-number',
           'grb-bar-thickness-number:0-0': '{p}-bar-thickness-number', 'grb-seg-wave-toggle:0-0': '{p}-seg-wave-toggle' },   /* 카탈로그 only 32 · prop-graph.js:70 · 75 */
         typography: { 'weight-size:0-1': '{p}-label-size-number' },
-        fill: { 'color-text:0-0': '{p}-label-hex', 'color-text:end': ['{p}-fillsec-eye', '{p}-fillsec-remove'],   /* − = 글자색 있을 때 산 «Remove fill»(prop-graph.js:547 removeWhy · 탑 런타임 261228 켬에서 사라짐 = 잃음) → 앱 줄처럼 눈 옆 끝 칸(_fill-section.js:75 · text.js:14 는 늘 막힌 − 라 다른 법) */
+        fill: { 'color-text:0-0': '{p}-label-hex', 'color-text:end': '{p}-fillsec-eye', 'color-text:end2': '{p}-fillsec-remove',   /* A2 (가) 지디 261229 — − = 둘째 끝 칸(카탈로그 end2 · 끝 칸 22 하나에 둘 = 5px 넘침 걷음) */   /* − = 글자색 있을 때 산 «Remove fill»(prop-graph.js:547 removeWhy · 탑 런타임 261228 켬에서 사라짐 = 잃음) → 앱 줄처럼 눈 옆 끝 칸(_fill-section.js:75 · text.js:14 는 늘 막힌 − 라 다른 법) */
           'grb-bar-color:0-0': '{p}-bar-hex', 'grb-bar2-color:0-0': '{p}-bar2-hex', 'grb-fillarea-toggle:0-0': '{p}-fillarea-toggle', 'grb-area-color:0-0': '{p}-fill-hex', 'grb-area-opacity:0-0': '{p}-fillalpha-number', 'grb-grid-color:0-0': '{p}-grid-hex' },   /* ⓔ5 부위마다 한 줄(지디 261227) */
             /* 부위 색 줄(카탈로그 note R1-138·139 · CTGTB4 32#21) = 앱 부위 줄째(바·색 A·B·선 · 면 채우기·면 색·면 투명도 · 격자선 · prop-graph.js:79~84 · 545~566) */
         appearance: { corners: '{p}-opacity' },

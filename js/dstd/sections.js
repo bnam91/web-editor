@@ -8728,7 +8728,11 @@ export default {
      "60",
      "73"
     ],
-    "note": "끝 칸 눈 = mol-fill 그대로(이름만 적음 · endNot 먹게) · endNot 29·37·55 칸 글자색 숨기기 없음(chart.js:45) · 38 모달 글자색 눈 늘 막힘(frame.js:164) · 68 줌 글자색 눈 없음(prop-zoom.js:186-189) · e3×d91 261227"
+    "note": "끝 칸 눈 = mol-fill 그대로(이름만 적음 · endNot 먹게) · endNot 29·37·55 칸 글자색 숨기기 없음(chart.js:45) · 38 모달 글자색 눈 늘 막힘(frame.js:164) · 68 줌 글자색 눈 없음(prop-zoom.js:186-189) · e3×d91 261227 · 둘째 끝 칸 end2 = end-slot-remove(32 graph 만 · 글자색 «Remove fill» 산 − · 지디 261229 A2 (가) Figma/8910 Fill 줄 눈·− 나란히)",
+    "end2": "end-slot-remove",
+    "end2Only": [
+     "32"
+    ]
    },
    {
     "mol": "mol-fill",

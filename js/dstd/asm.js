@@ -155,6 +155,7 @@ Object.assign(END_HTML, {
   'end-slot-corners': () => { const p = uid(); return endOfA(A.appearanceSectionHTML({ prefix: p, radius: { id: `${p}-r`, value: 4, max: 99 } }), `${p}-corners`); },
   'end-slot-stroke-more': () => { const p = uid(); return endOfA(A.strokeSectionHTML({ prefix: p, color: '#000000', alpha: 100, width: 1, pop: {} }), `${p}-more`); },
   'end-slot-sides': () => { const p = uid(); return endOfA(A.strokeSectionHTML({ prefix: p, color: '#000000', alpha: 100, width: 1, sides: { open: false } }), `${p}-sides-btn`); },
+  'end-slot-remove': () => { const p = uid(); return endOfA(A.fillSectionHTML({ prefix: p, colorHtml: A.colorFieldHTML({ idPrefix: `${p}c`, hex: '#3B82F6', alpha: 100 }), std: true }), `${p}-remove`); },   /* 칠 − (둘째 끝 칸 end2 · A2 지디 261229) */
   'end-slot-eye': () => { const p = uid(); return endOfA(A.fillSectionHTML({ prefix: p, colorHtml: A.colorFieldHTML({ idPrefix: `${p}c`, hex: '#3B82F6', alpha: 100 }), std: true }), `${p}-eye`); } });
 Object.assign(END_HTML, { 'end-slot-align-target': () => ALIGN_TARGET2(''), 'end-slot-overlay': () => OVERLAY_BTN(), 'end-slot-dice': () => DICE_BTN(),   // 현빈 261222 ⑤ — 자식 정렬 토글 = 끝 칸(앱 data-part=end-slot)
   'end-slot-pin': () => { const p = uid(); return endOfA(A.layoutSizeRowHTML({ prefix: p, w: { id: `${p}-w`, value: 1, max: 9 }, h: { id: `${p}-h`, value: 1, max: 9 }, end: { id: `${p}-pin`, on: false, title: 'Pin height', icon: '📌' }, dims: true }), `${p}-pin`); },   /* 8910 불러오기에도(261223) */
@@ -338,7 +339,7 @@ function rowRender(R, ri) {
   if (R.label === 'top' && r.lines.length === 1 && r.lines[0].w.every((n) => !n)) return { r, short, sk, lk: `<span class="toplab labonly">${LB}</span>` };   // 줄묶음 머리(앱 .prop-field-label 한 줄) · 지디 261222 ④
   r.lines.forEach((l, li) => {
     const labCell = short ? `<span class="toplab" style="grid-column:1 / span 2;align-self:center">${li ? '' : LB}</span>` : '';
-    const st = `grid-column:${short ? 3 : 1} / 7;display:grid;gap:4px;grid-template-columns:${l.w.map((n, ci) => (/^numn?$/.test(R.fill?.[li + '-' + ci] || '') ? `minmax(60px, ${n || 1}fr)` : (n || 1) + 'fr')).join(' ')}`;   // 숫자 칸 바닥 60px(지디 261228 · 48 이면 단위 든 13 lnr-startangle(°) 아직 잘림 · 60 밑 칸 = 이 줄 쓰는 6 칸뿐(srv 덤프) · 8910 «숫자 보임» — mol-slider 3*1 짧은 라벨 칸 28px 에 손잡이 16 + 숫자 0 이던 것) · 넓은 칸 무변
+    const st = `grid-column:${short ? 3 : 1} / ${R.end2 ? 6 : 7};display:grid;gap:4px;grid-template-columns:${l.w.map((n, ci) => (/^numn?$/.test(R.fill?.[li + '-' + ci] || '') ? `minmax(60px, ${n || 1}fr)` : (n || 1) + 'fr')).join(' ')}`;   // 숫자 칸 바닥 60px(지디 261228 · 48 이면 단위 든 13 lnr-startangle(°) 아직 잘림 · 60 밑 칸 = 이 줄 쓰는 6 칸뿐(srv 덤프) · 8910 «숫자 보임» — mol-slider 3*1 짧은 라벨 칸 28px 에 손잡이 16 + 숫자 0 이던 것) · 넓은 칸 무변
     sk += labCell + `<div style="${st}">${l.w.map((n, ci) => { const k = `${ri}:${li}-${ci}`, f = partOf(R.fill[li + '-' + ci]);
       return n ? `<span class="cell slot" data-k="${k}" title="${li + 1}.${ci + 1} = ${f ? esc(slotId(R.fill[li + '-' + ci])) : '빈칸'}"><b>${u(n)}</b>${f ? `<i class="pn">${esc(slotId(R.fill[li + '-' + ci]).replace(/@main$/, ''))}</i>` : ''}</span>` : '<span class="cell" style="opacity:.5"><b>_</b></span>'; }).join('')}</div>`;
     lk += labCell + `<div style="${st}">${l.w.map((n, ci) => { const k = `${ri}:${li}-${ci}`, f = partOf(R.fill[li + '-' + ci]);
@@ -347,6 +348,8 @@ function rowRender(R, ri) {
     if (li === 0 && !end) lk += '<span class="eghost" style="grid-column:7" aria-hidden="true"></span>';   // S4 끝 칸 자리 = 늘 보임
     if (li === 0 && end) { const ep = ENDP[R.endPart] || (END_HTML[R.endPart] && [R.endPart, R.endPart]), on = !!(ep && ep[0]), k = `${ri}:end`;
       sk += `<span class="cell end slot" data-k="${k}" style="grid-column:7">${on ? endSvg(R.endPart) : 'e'}</span>`; lk += `<span class="eb slot secb${on ? ' real' : ''}" data-k="${k}" style="grid-column:7" title="${on ? ep[1] : '눌러 버튼 고르기'}">${on ? END_HTML[R.endPart]() : 'e'}</span>`; }
+    if (li === 0 && R.end2 && END_HTML[R.end2]) { const k2 = `${ri}:end2`;   /* 둘째 끝 칸(end2 · 6열 오른끝 · 값 칸은 6열 앞까지) — 칠 줄 눈·− 나란히(A2 · 지디 261229) */
+      sk += `<span class="cell end slot" data-k="${k2}" style="grid-column:6;justify-self:end">${endSvg(R.end2)}</span>`; lk += `<span class="eb slot secb real" data-k="${k2}" style="grid-column:6;justify-self:end" title="${R.end2}">${END_HTML[R.end2]()}</span>`; }
     if (labCell) lk += `<span style="grid-column:1 / span 2"></span>`; lk += idl;
   });
   return { r, short, sk, lk };
@@ -588,7 +591,7 @@ const lblRow = (r) => (!r ? r : { ...r, ...(typeof r.lab === 'string' && /^@lbl-
 const normRow = (x) => lblRow(normRow0(x));
 const normRow0 = (x) => { if (x.mol && (MOLS[x.mol] || MOL_ALIAS[x.mol])) { const al = MOL_ALIAS[x.mol], id = MOLS[x.mol] ? x.mol : al.id;   // 중립 분자(파일럿) · 옛 ID = 별명(그 옛 라벨이 기본)
     const sl = x.shortLab && (x.label || al?.label) === 'short';   /* shortLab = 짧은 라벨일 때 칸 둘을 라벨 하나 한 줄로(쪼개지 않음 · 현빈 261223 Typography 간격 «pat-b-22») */
-    const r = molRow(id, x.label || al?.label || 'none', sl ? x.shortLab : (x.lab ?? al?.lab), { ...(MOLS[x.mol] ? {} : al?.val || {}), ...(x.val || {}) }, typeof x.end === 'string' ? x.end : undefined); if (r) return sl ? { ...r, one: true } : r; }
+    const r = molRow(id, x.label || al?.label || 'none', sl ? x.shortLab : (x.lab ?? al?.lab), { ...(MOLS[x.mol] ? {} : al?.val || {}), ...(x.val || {}) }, typeof x.end === 'string' ? x.end : undefined); if (r) return { ...r, ...(sl && { one: true }), ...(x.end2 && { end2: x.end2 }) }; }   /* end2 = 둘째 끝 칸 그대로 넘김(A2) */
   if (x.mol && MOL_SPEC[x.mol]) { const R = lineToRow(MOL_SPEC[x.mol]);   // 분자 임포트 줄(현빈 261222 차례 ③) = 분자 ID + 덮어쓰기(라벨 글 · 라벨 모드 none↔top · 칸 값) — 분자를 고치면 그 분자를 쓰는 절이 다 따라옴
     return { ...R, ...(x.lab != null && { lab: x.lab }), ...(x.label && ['none', 'top'].includes(x.label) && R.label !== 'short' && { label: x.label }), val: { ...(R.val || {}), ...(x.val || {}) }, mol: x.mol }; }
   return { ...(x.kind === 'sec' ? newSec() : newRow()), ...x, fill: { ...(x.fill || {}) }, val: { ...(x.val || {}) }, ...(x.kind === 'sec' && { ends: [...(x.ends || [])] }) }; };
@@ -661,7 +664,7 @@ const onlyAttr = (x) => (Array.isArray(x.only) ? ` data-only="${esc(x.only.join(
 /* not(지디 261227 · 줄): not:['31',…] = 그 블럭에서만 그 줄 안 그림 · 뺄 블럭만 적음 · only 와 한 줄에 같이 0 · 근거 = CTGTB4 에 그 블럭 그 줄 없음 */
 export const notFor = (x, block) => block != null && Array.isArray(x.not) && x.not.includes(String(block));
 export const endNotFor = (x, block) => block != null && typeof x.end === 'string' && Array.isArray(x.endNot) && x.endNot.includes(String(block));
-export function sectionLook(app, rows, block) { A = A || app; return rows.filter((x) => onlyFor(x, block) && !notFor(x, block)).map((x) => (x.endOnly || (x.endNot && !Array.isArray(x.endNot)) ? { ...x, ends: endsFor(x, block) } : x)).map((x) => (endNotFor(x, block) ? { ...x, end: '' } : x)).map((x, i) => x.mod ? modRef(x, i) : splitShort(normRow(x)).map((r, j) => `<div class="lrow${x.kind === 'sec' ? ' issec' : ''}"${x.rid ? ` data-rid="${esc(x.rid)}${j ? '-' + j : ''}"` : ''}${onlyAttr(x)}><div class="look">${rowRender(r, 's' + i + (j ? '-' + j : '')).lk}</div></div>`).join('')).join(''); }
+export function sectionLook(app, rows, block) { A = A || app; return rows.filter((x) => onlyFor(x, block) && !notFor(x, block)).map((x) => (x.endOnly || (x.endNot && !Array.isArray(x.endNot)) ? { ...x, ends: endsFor(x, block) } : x)).map((x) => (endNotFor(x, block) ? { ...x, end: '', end2: '' } : x)).map((x) => (x.end2 && Array.isArray(x.end2Only) && !(block != null && x.end2Only.includes(String(block))) ? { ...x, end2: '' } : x)).map((x, i) => x.mod ? modRef(x, i) : splitShort(normRow(x)).map((r, j) => `<div class="lrow${x.kind === 'sec' ? ' issec' : ''}"${x.rid ? ` data-rid="${esc(x.rid)}${j ? '-' + j : ''}"` : ''}${onlyAttr(x)}><div class="look">${rowRender(r, 's' + i + (j ? '-' + j : '')).lk}</div></div>`).join('')).join(''); }
 export function drawAsm(app, root, fail) {
   A = app; ROOT = root;
   const miss = ['colorFieldHTML', 'layoutSlotNumberHTML', 'sliderRowHTML', 'checkHTML', 'imgPickRowHTML', 'foldToggleHTML', 'overlayToggleBtnHTML', 'checkerToneEndSlotHTML', 'layoutSizeRowHTML', 'rotRowHTML', 'floatAlignRowHTML', 'layoutAlignHTML', 'alignBtn', 'edgeSelectHTML', 'scopeChipsHTML', 'animGifBtnHTML', 'disclosureChevronHtml', 'MINUS_ICON_SVG'].filter((f) => A[f] == null);   // 없음 = 정의 안 됨(함수·상수 둘 다) — 옛 «typeof !== function» 은 상수 MINUS_ICON_SVG 를 «없음»으로 잘못 띄웠다(261221 부터 · 261222 고침)
