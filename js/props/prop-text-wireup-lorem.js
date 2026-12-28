@@ -1,6 +1,6 @@
-/* prop-text-wireup-lorem.js — 텍스트 패널 Content 절 «더미 글» 배선(TEXT-LOREM-FILL-01 · 현빈 261121).
+/* prop-text-wireup-lorem.js — 텍스트 패널 Content 절 «Lorem 글» 배선(TEXT-LOREM-FILL-01 · 현빈 261121).
  * 글 자리 = ai-text-slots.js 한 정본(findTextSlot) — 래퍼에 쓰지 않는다 · 불릿은 조각마다 li · 라이너는 한 줄 · 보통 글은 문단 사이 빈 줄(<br><br>).
- * 저장 키 = data-lorem 표식 하나(아래 2차 · 더미 그대로인지) — 글 자체는 평범한 글 그대로(저장·PNG·HTML·Figma). 이력 = push-after(prop-push-after PA-1).
+ * 저장 키 = data-lorem 표식 하나(아래 2차 · Lorem 그대로인지) — 글 자체는 평범한 글 그대로(저장·PNG·HTML·Figma). 이력 = push-after(prop-push-after PA-1).
  */
 import { findTextSlot, writeTextSlot } from '../ai-text-slots.js';
 import { loremPieces, loremText, normLorem, LOREM_MAX } from '../text-lorem.js';
@@ -13,7 +13,7 @@ function writePlainParas(el, paras) {
   delete el.dataset.isPlaceholder;   // ai-text-slots _clearPlaceholderFlagIfFilled 와 같은 뜻(글이 비지 않았다)
 }
 
-/** 그 블럭에 더미 글 채우기 — 썼으면 true. seed 는 시험용(안 주면 매번 다른 글). */
+/** 그 블럭에 Lorem 글 채우기 — 썼으면 true. seed 는 시험용(안 주면 매번 다른 글). */
 export function fillLorem(tb, opts, seed) {
   const slot = findTextSlot(tb);
   if (!slot) return false;
@@ -25,11 +25,11 @@ export function fillLorem(tb, opts, seed) {
   return true;
 }
 
-/* ═══ t13E-08·09 2차(현빈 확정 261123 · handoff/SPEC-text-height-lorem-vs-typed-261123.md «2차 확정») — 더미 글은 «높이가 주인», 사용자 글은 «내용이 주인» ═══
+/* ═══ t13E-08·09 2차(현빈 확정 261123 · handoff/SPEC-text-height-lorem-vs-typed-261123.md «2차 확정») — Lorem 글은 «높이가 주인», 사용자 글은 «내용이 주인» ═══
    · 상자 높이 = 하한(data-fixed-h = min-height · t13D-10) · 실제 = max(정한 높이, 사용자 글).
-   · 높이 정한 상자: 개수 = 슬라이더 0 ~ «지금 높이에 들어가는 최대»(기본 = 최대 = 꽉) · 높이를 바꾸면(아래 변 끌기) 더미 그대로면 최대를 다시 재고 다시 꽉(window.loremRefit).
+   · 높이 정한 상자: 개수 = 슬라이더 0 ~ «지금 높이에 들어가는 최대»(기본 = 최대 = 꽉) · 높이를 바꾸면(아래 변 끌기) Lorem 그대로면 최대를 다시 재고 다시 꽉(window.loremRefit).
    · 높이 auto 상자: 슬라이더 1 ~ LOREM_MAX[단위] · 기본 2 · 상자가 글을 따른다.
-   · «더미 그대로»= 표식 data-lorem(JSON {u 단위 · l 글 · s 씨앗 · n 개수 · m 최대(auto = null) · h 넣은 글 해시}) — 글이 해시와 같을 때만. 한 글자라도 고치면 표식을 버린다(사용자 글 · 늘어나기만 · 자름 0).
+   · «Lorem 그대로»= 표식 data-lorem(JSON {u 단위 · l 글 · s 씨앗 · n 개수 · m 최대(auto = null) · h 넣은 글 해시}) — 글이 해시와 같을 때만. 한 글자라도 고치면 표식을 버린다(사용자 글 · 늘어나기만 · 자름 0).
    · 옛 저장본(표식 없음) = 사용자 글(안전 기본값). 표식은 블럭 dataset 이라 저장·열기·⌘Z 가 HTML 과 같이 옮긴다.
    · 같은 씨앗으로 개수만 바꾸면 앞 조각이 같다(text-lorem rng 순서) ⇒ 이분 탐색·다시 채우기가 한 글 안에서 늘고 준다(끄는 동안 글이 뒤섞이지 않음).
    shortcut: 한 단위 조각 하나도 안 들어가는 작은 상자면 낱말로 채운다(m = 0 · 슬라이더 0~0) — 단위를 지키라면 그때 «비움»으로. */
@@ -46,7 +46,7 @@ export function loremStale(tb) {
   let m = null; try { m = JSON.parse(tb?.dataset?.lorem || 'null'); } catch (_) { m = null; }
   return !m || m.h !== _hash(_textOf(tb));
 }
-/** 더미 그대로면 표식 객체 · 아니면 null(그리고 낡은 표식은 버린다). */
+/** Lorem 그대로면 표식 객체 · 아니면 null(그리고 낡은 표식은 버린다). */
 export function loremMark(tb) {
   if (!tb?.dataset?.lorem) return null;
   let m = null; try { m = JSON.parse(tb.dataset.lorem); } catch (_) { m = null; }
@@ -65,7 +65,7 @@ function _maxFit(tb, o, seed, cap, u = o.unit) {
   while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); if (fits(mid)) lo = mid; else hi = mid - 1; }
   return lo;
 }
-/** 더미 넣기 — {unit, lang, seed?, n?} · 높이 정한 상자면 n = min(n ?? 최대, 최대) · auto 면 n(기본 2). 표식을 남기고 {n, m} 을 돌려준다. */
+/** Lorem 넣기 — {unit, lang, seed?, n?} · 높이 정한 상자면 n = min(n ?? 최대, 최대) · auto 면 n(기본 2). 표식을 남기고 {n, m} 을 돌려준다. */
 export function applyLorem(tb, opts = {}) {
   const slot = findTextSlot(tb);
   if (!slot) return null;
@@ -88,7 +88,7 @@ export function applyLorem(tb, opts = {}) {
   tb.dataset.lorem = JSON.stringify({ u, l: o.lang, s: seed, n, m, h: _hash(_textOf(tb)) });   // u = 실제로 넣은 단위(작은 상자 낱말 갈래면 word)
   return { n, m, u };
 }
-/** 아래 변 끌기(t13D-10 손잡이)가 부른다 — 더미 그대로면 정한 높이 = want 로 두고 다시 꽉 채운 뒤 true(손잡이는 옛 «내용보다 작게 못 줄임» 셈을 건너뜀) · 사용자 글이면 false. */
+/** 아래 변 끌기(t13D-10 손잡이)가 부른다 — Lorem 그대로면 정한 높이 = want 로 두고 다시 꽉 채운 뒤 true(손잡이는 옛 «내용보다 작게 못 줄임» 셈을 건너뜀) · 사용자 글이면 false. */
 export function loremRefit(posEl, want) {
   const tb = posEl?.matches?.('.text-block, .speech-bubble-block, .icon-text-block') ? posEl : posEl?.querySelector?.('.text-block, .speech-bubble-block, .icon-text-block');
   const mk = tb && loremMark(tb);
@@ -99,7 +99,7 @@ export function loremRefit(posEl, want) {
   _syncPanel(tb, r);
   return true;
 }
-/* ★189 AUDIT1128-DUMMY-SLIDER-01(현빈 11577 · 0.9.14_t1 «일단 고쳐줘» — 11556 두 줄 안을 대체): 더미 = Typography 절 머리 엔드슬롯 단추 «하나»(# 스타일 번호 옆).
+/* ★189 AUDIT1128-DUMMY-SLIDER-01(현빈 11577 · 0.9.14_t1 «일단 고쳐줘» — 11556 두 줄 안을 대체): Lorem = Typography 절 머리 엔드슬롯 단추 «하나»(# 스타일 번호 옆).
  *   켜기 = 지금 높이만큼 영어 낱말로 꽉(auto 상자는 그 순간 높이를 굳힘 · 174 «높이 지키기» 그대로) · 끄기 = 켜기 전 글로 · 껐다 켜면 새 낱말로 바로.
  *   옛 Content 절 칸(단위·언어·개수 슬라이더·Apply)은 걷음 — 엔진(applyLorem·loremRefit·표식)은 그대로(옛 저장본 표식 · 아래 변 끌기 다시 꽉).
  *   켬 상태 = 표식(loremMark) 그대로인지 — 한 글자라도 고치면 표식이 버려져 꺼짐으로 보인다(사용자 글).
@@ -109,7 +109,7 @@ export function loremRefit(posEl, want) {
 function _syncPanel() {}
 const _LOREM_ICON = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M2.5 3.5h9M2.5 6h9M2.5 8.5h9M2.5 11h5.5"/></svg>';   // 줄 넷 = 채운 글
 export function wireLoremToggle({ tb, propPanel }) {
-  /* 12777 R12 — 아이콘텍스트(.itb-text)는 글 자리 명부(ai-text-slots TEXT_SLOT_KINDS · AI 채움 정본) 밖 → 더미를 못 받음 = 표준 자리([번호 · 더미 · 접기])에 흐림 + 까닭(명부에 넣으면 AI 채움까지 바뀜) */
+  /* 12777 R12 — 아이콘텍스트(.itb-text)는 글 자리 명부(ai-text-slots TEXT_SLOT_KINDS · AI 채움 정본) 밖 → Lorem를 못 받음 = 표준 자리([번호 · Lorem · 접기])에 흐림 + 까닭(명부에 넣으면 AI 채움까지 바뀜) */
   const itbOff = !!tb?.classList?.contains('icon-text-block') && !findTextSlot(tb);
   if (!propPanel || (!findTextSlot(tb) && !itbOff) || (tb.classList?.contains('speech-bubble-block') && tb.dataset?.lines !== undefined)) return null;   // 줄 모드 말풍선 = 글 자리 아님(옛 _loremSec 와 같은 거름)
   const head = propPanel.querySelector('.prop-section[data-sec="typography"] > .prop-sec-head');
@@ -118,13 +118,13 @@ export function wireLoremToggle({ tb, propPanel }) {
   if (was) return was;
   const btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'prop-chain-btn'; btn.id = 'txt-lorem-toggle'; btn.dataset.part = 'end-slot';
-  btn.setAttribute('aria-label', '더미'); btn.innerHTML = _LOREM_ICON;
+  btn.setAttribute('aria-label', 'Lorem'); btn.innerHTML = _LOREM_ICON;
   /* 366 T — 접기 토글은 머리 맨 끝(typography_v1.10) · 없으면 appendChild 와 같음
-   * U403 A7 — dstd 표준 절(data-std-doc · 묶음 깃발 켬) = 카탈로그 section-typography@main 머리 [더미][#][접기] → # 앞 · 끔 = 옛 [#][더미][접기] 바이트 */
+   * U403 A7 — dstd 표준 절(data-std-doc · 묶음 깃발 켬) = 카탈로그 section-typography@main 머리 [Lorem][#][접기] → # 앞 · 끔 = 옛 [#][Lorem][접기] 바이트 */
   const code = head.parentElement?.dataset?.stdDoc && head.querySelector(':scope > #txt-code-fold-toggle');
   head.insertBefore(btn, code || head.querySelector(':scope > [data-fold-for]'));
-  if (itbOff) { btn.disabled = true; btn.setAttribute('aria-disabled', 'true'); btn.style.opacity = 'var(--ui-disabled-opacity)'; btn.style.cursor = 'default'; btn.title = '아이콘 텍스트는 더미 글을 아직 못 채워요'; return btn; }   // 막힘 꼴 = prop-text.js 애니 GIF 단추와 같은 길(새 CSS 0)
-  const paint = () => { const on = !!loremMark(tb); btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', String(on)); btn.title = on ? '더미 끄기 — 켜기 전 글로' : '더미 켜기 — 높이만큼 영어 낱말로 채움'; };
+  if (itbOff) { btn.disabled = true; btn.setAttribute('aria-disabled', 'true'); btn.style.opacity = 'var(--ui-disabled-opacity)'; btn.style.cursor = 'default'; btn.title = "Icon text can't take Lorem yet"; return btn; }   // 막힘 꼴 = prop-text.js 애니 GIF 단추와 같은 길(새 CSS 0)
+  const paint = () => { const on = !!loremMark(tb); btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', String(on)); btn.title = on ? 'Lorem off — back to your text' : 'Lorem on — fill the box height with words'; };
   btn.addEventListener('click', () => {
     if (!tb.isConnected && tb.id) tb = document.getElementById(tb.id) || tb;   // ★⌘Z/⇧⌘Z 가 DOM 을 다시 세웠는데 패널이 그대로면 옛(떨어진) 요소를 만진다 — 살아 있는 같은 id 로
     const slot = findTextSlot(tb);
