@@ -563,3 +563,6 @@ ft-restore-remeasures-at-other-width.dom.spec.js:112 X0   빨강 1/1 (u6m 전수
 - `pen-outside-section.dom.spec.js:164` S4 «[음성] 조작된 펜 속성 SVG → 검증 null · 섹션에 놓으면 그림 길(벡터 0)» — 5/20 · 8896091fe · s0pos ×20(grade-in/flaky4b-8896.md d33382a5) · 첫 오류 «[전제] 놓을 자리 안내(아밍)» :67 (5번 다 같음) · 원인 라벨 0
 - `rp-secclip-float-move-paths-f4.dom.spec.js:83` R4 «정렬 단추 Top(섹션) → --sec-clip 새 자리 값» — 1/20 · 8896091fe · 같은 판 · 첫 오류 «[전제] 떠 있는 글 Position Y 칸» element(s) not found :45 · 원인 라벨 0
 - 8896 0/20: `rp-197-export-page-pady-f5.dom.spec.js:12` #197 · `shape-quad-export-331-r2-f4.dom.spec.js:86` E asset
+
+## 2026-12-29 · DOM tests/dom/cardlist-label-eye-red-f4.dom.spec.js — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `cardlist-label-eye-red-f4.dom.spec.js:200` E6p separate «친 글 HELLO · 숨김 뒤 PNG = 라벨 바탕 #0068ff 없음 · 글 남음» — 19/20 빨 · 8896091fe · s0pos ×20(grade-in/flaky4c-8896.md 274325a2) · 첫 오류 18번 «TimeoutError: page.waitForFunction: Timeout 6000ms exceeded.» :115(섹션 히트존 클릭 뒤 섹션 고름 · Export 단추 기다림) · 1번 «[전제] 누를 점 = 카드 목록 안» :47 · 원인 라벨 0
