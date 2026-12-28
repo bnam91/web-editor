@@ -80,7 +80,7 @@ const sweepEmptied = (panel) => panel.querySelectorAll('.prop-std-rest').forEach
 /* 빈 문서 줄 숨김(지디 261227 · 38 프로필 없음 Side·Size·Overlay) — 칸이 다 비고(data-std-empty · 앱 노드 0) 흐림(까닭) 0 · 컨트롤 0 인 줄 = 줄째 hidden(라벨만 보이던 결함) · 칸 0 줄(sub 머리·라벨만)·모듈 줄 손 0 · 칸이 차면(늦은 채움 · 다시 그림) 다시 보임 · 멱등 */
 const hideEmptyRows = (panel) => panel.querySelectorAll('.prop-std [data-rid]').forEach((row) => {   /* + 모듈 줄(data-mod) — 칸 다 빈 껍데기(62·63·65·66 indiv-pad · 지디 261227 빈 줄 0) · 컨트롤·흐림 있으면 그대로 */
   const slots = [...row.querySelectorAll('.slot[data-k]')].filter((x) => x.closest('[data-rid]') === row);
-  const empty = !row.querySelector(CTRL) && !('stdDim' in row.dataset) && !row.querySelector('[data-std-dim]') && ('stdEmpty' in row.dataset ? true : slots.length > 0 && slots.every((x) => 'stdEmpty' in x.dataset));
+  const empty = !row.querySelector(CTRL) && !('stdDim' in row.dataset) && !row.querySelector('[data-std-dim]') && ('stdEmpty' in row.dataset ? true : slots.length > 0 && slots.every((x) => 'stdEmpty' in x.dataset || (!x.textContent.trim() && !x.querySelector('svg,img,canvas,video'))));   /* 칸에 빈 덩이만(#stk-fav-grid 빈 div · 컨트롤·글·그림 0) = 빈 칸(A4 · grade 544f coin·arrow·glow 빈 Type 절 — css display none 만으론 hideEmptySecs 가 보이는 줄로 셈) */
   if (empty) { row.hidden = true; row.dataset.stdHid = ''; } else if ('stdHid' in row.dataset) { row.hidden = false; delete row.dataset.stdHid; } });
 /* 빈 절 0(지디 261227 ③ · 공용) — 펼친 절에서 표준 줄이 다 숨고 몸에 보이는 컨트롤 0 = 절째 hidden + data-std-hid(셈 남김) · 줄이 다시 차면 되돌림 · 머리는 접기·막힌 ＋ 뿐이라 안 셈(census 01 gif·37 effects·38 content·43 fill) · 표준 몸 없는 절 손 0 */
 const hideEmptySecs = (panel) => { panel.querySelectorAll('.prop-section[data-sec]').forEach((sec) => {   /* 깊이 무관 — Layout 묶음(psec-size-group) 안 절도(62~66) · 보관함(.prop-std-drop) 안은 이미 숨음 */
