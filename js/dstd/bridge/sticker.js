@@ -144,7 +144,7 @@ export default {
      kind: { 'annot-preset-select:0-0': ['annot-preset-select', '[data-prop-panel="annotation"]'] },
      content: { ...BTNS('annot-label-mode-group', 'mode', ['text', 'image']), 'annot-label-img-upload:0-0': ['annot-label-img-upload', '[data-sec-state="content"] .prop-row:has(> img)'], 'annot-label-img-upload:end': 'annot-label-img-remove' },
      'special:Label Border': { 'annot-lb-on': '[data-own="special:Label Border"]', 'row-4': [] },   /* row-4 = 8910 stdStroke 둘째 줄(id 없음) · 칸은 첫 줄 덩이째 → 줄만 남겨 흐림 */
-     'special:Endpoints': { 'annot-shape-group:0-0': 'annot-shape-group', 'annot-anchor-size-num:0-0': 'annot-anchor-size-num', 'annot-anchor-rot-num:0-0': ['annot-anchor-rot-num', 'annot-anchor-rot-reset'] },
+     'special:Endpoints': { 'annot-shape-group:0-0': 'annot-shape-group', 'annot-anchor-size-num:0-0': 'annot-anchor-size-num', 'annot-anchor-rot-num:0-0': 'annot-anchor-rot-num', 'annot-anchor-rot-num:end': 'annot-anchor-rot-reset' },
      'special:Label Offset': { 'annot-label-dx:0-0': 'annot-label-dx', 'annot-label-dy:0-0': 'annot-label-dy', 'annot-label-reset:0-0': 'annot-label-reset' },
      position: { 'alignment:0-0': '[data-float-align-row]', 'position:0-0': 'annot-x-number', 'position:0-1': 'annot-y-number' },   /* 77 표 — rest 칸 7 = flowAlign6 정렬 줄(prop-annotation.js:410 · asset ALIGN6 꼴) */
      typography: { 'weight-size:0-1': 'annot-typo-size-number' },

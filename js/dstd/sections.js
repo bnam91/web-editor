@@ -7833,7 +7833,8 @@ export default {
      "0-0": "0"
     },
     "rid": "annot-anchor-rot-num",
-    "note": "#annot-anchor-rot-num · js/props/prop-annotation.js:491 · 8910 annotation#7 slotNumber · A · 라벨 앱 화면 글 «Rotation»(지디 261225 ①)"
+    "note": "#annot-anchor-rot-num · js/props/prop-annotation.js:491 · 8910 annotation#7 slotNumber · A · 끝 칸 end-slot-reset(CTGTB4 끝 슬롯 ↺) · 라벨 앱 화면 글 «Rotation»(지디 261225 ①)",
+    "end": "end-slot-reset"
    },
    {
     "kind": "sec",
