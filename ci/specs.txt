@@ -1,1 +1,7 @@
-# 한 줄 한 spec 경로(tests/dom/…) — 레인 손이 자기 것으로 바꿔 push
+tests/dom/graph-shape-fill.dom.spec.js
+tests/dom/graph-u26-u27.dom.spec.js
+tests/dom/grid-block-bg.dom.spec.js
+tests/dom/grid-block-outline.dom.spec.js
+tests/dom/grid-children.dom.spec.js
+tests/dom/grid-dc-0914.dom.spec.js
+tests/dom/grid-divider-width-slider.dom.spec.js
