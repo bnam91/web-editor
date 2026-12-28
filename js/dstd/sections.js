@@ -5043,7 +5043,7 @@ export default {
  },
  "section-component-43@main": {
   "id": "section-component-43@main",
-  "saved": "2026-12-28T08:38:13.667Z",
+  "saved": "2026-12-28T15:24:35.167Z",
   "rows": [
    {
     "kind": "sec",
@@ -5107,7 +5107,8 @@ export default {
      "0-0": "0"
     },
     "rid": "cmp-img-scale-num",
-    "note": "#cmp-img-scale-num · js/props/prop-comparison.js:133 · 8910 43#27 slotNumber · A · 라벨 앱 화면 글 «Image scale»(지디 261225 ①)"
+    "note": "#cmp-img-scale-num · js/props/prop-comparison.js:133 · 8910 43#27 slotNumber · A · 끝 칸 end-slot-reset(CTGTB4 끝 슬롯 ↺) · 라벨 앱 화면 글 «Image scale»(지디 261225 ①)",
+    "end": "end-slot-reset"
    },
    {
     "mol": "mol-hint",
@@ -7721,7 +7722,7 @@ export default {
  },
  "section-component-annotation@main": {
   "id": "section-component-annotation@main",
-  "saved": "2026-12-28T08:38:13.667Z",
+  "saved": "2026-12-28T14:12:28.309Z",
   "rows": [
    {
     "kind": "sec",
