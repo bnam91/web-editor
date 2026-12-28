@@ -1600,5 +1600,3 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
  *   끔(.prop-std 0) 무변 · 새 px 0 */
 .prop-std .lrow:has(:is(.stk-hlb-amp-row, .stk-hlb-wavy-row):is([style*="display:none"], [style*="display: none"])) { display: none; }
 .prop-std .look .slot #stk-hlb-doodle-group { margin-bottom: 0; }
-/* P2(현빈 UX 판 · G1 g1-ux14-tb.md P2 · 지디) — 막힌 «Also align text» 사슬(_helpers.js:443 _alignTextChainHTML off · overlay-float.js:1394 _paintChain 이 뒤에 막음 = aria-disabled) = 안 보임 · visibility 라 줄 끝 자리 폭 그대로(이웃 안 밀림 · 초점·읽기 0) · 안 막힌 사슬 무변 · 깃발 무관 */
-[data-align-text-chain][aria-disabled="true"] { visibility: hidden; }
