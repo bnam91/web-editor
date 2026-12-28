@@ -80,6 +80,25 @@ async function make12(page, k, bid, s0) {
 
 for (const on of [true, false]) {
   const F = on ? '깃발 켬' : 'RR-4 깃발 끔';
+
+  /* RR-6(받아들임 덧 md5 94a1cf55 · 지디 가 261228 · TABLE-COL-RATIO-EMPTY-01) — 새 표 30 비율 칸 #tbl-col-ratio 값 = 실제 열 비율(1 을 열 수만큼) · placeholder 도 같은 열 수
+   *   열 수 = 런타임 잼(첫 줄 칸 수) · 음성 = b0bc1ebdd value «» · placeholder «1:1:1»(f4 실측 grade-in/rr30-ratio-field.md e3ffbedc · 열 2) · 30 의 RR-1·2·3·5 [전제] «기본 1:1…» 는 이 줄이 서면 섬 */
+  test(`RR-6 30 새 표 비율 칸 값 = 실제 열 비율(1 × 열 수) · placeholder 열 수 맞춤 · ${F}`, async ({ page }) => {
+    test.setTimeout(120000);
+    const errs = await boot(page);
+    const bid = await openBlock(page, '30');
+    await setFlags(page, on);
+    await reselect(page, bid, 'tbl');
+    const r = await page.evaluate((id) => { const i = document.getElementById(id), t = window.__rrT;
+      return { found: !!i, val: i ? i.value : null, ph: i ? i.getAttribute('placeholder') : null, cols: t ? (t.querySelector('tr')?.querySelectorAll('th,td').length || 0) : 0 }; }, ids('tbl').inp);
+    console.log(`[RR-6 30 ${F}] ${JSON.stringify(r)}`);
+    expect(r.found, '[전제] #tbl-col-ratio 있음').toBe(true);
+    expect(r.cols, '[전제] 새 표 열 ≥ 2(런타임 잼)').toBeGreaterThanOrEqual(2);
+    const want = Array(r.cols).fill('1').join(':');
+    expect.soft({ val: r.val, ph: r.ph }, `★RR-6 30 비율 칸 값·placeholder = «${want}»(열 ${r.cols})`).toEqual({ val: want, ph: want });
+    expect(errs).toEqual([]);
+  });
+
   for (const [n, k] of BLOCKS) {
     test(`RR-1 ${n} 새로 넣음 = ↺ 흐림 «${DIM}» · 누름 무반응 · 이력 0 · ${F}`, async ({ page }) => {
       test.setTimeout(120000);
