@@ -308,6 +308,18 @@ const _F = 'fill="currentColor" stroke="none"';
 export const DICE_ICON_SVG = _ico(`<rect x="2.5" y="2.5" width="11" height="11" rx="2.5"/><circle cx="5.6" cy="5.6" r="1.1" ${_F}/><circle cx="8" cy="8" r="1.1" ${_F}/><circle cx="10.4" cy="10.4" r="1.1" ${_F}/>`);   // #5 다시 뿌리기
 export const REDRAW_ICON_SVG = _ico('<path d="M13 8a5 5 0 1 1-1.6-3.7"/><polyline points="11.8,1.8 11.6,4.5 8.9,4.4"/>');   // #6 ↻ 같은 번호로 다시 그리기
 export const RESET_ICON_SVG = _ico('<path d="M3 8a5 5 0 1 0 1.6-3.7"/><polyline points="4.2,1.8 4.4,4.5 7.1,4.4"/>');   // #7 ↺ 기본값으로(↻ 와 뜻 다름 · 따로)
+/* RATIO-RESET-ALWAYS-LIVE-01(지디 261228) — 열 비율 ↺(#grd-/#tbl-col-ratio-reset · 깃발 켬 = 다리가 같은 단추를 끝 칸으로 옮김) 상태 한 곳:
+ * 기본(열 모두 같음)이면 흐림 = aria-disabled + «Already default»(다른 ↺ 와 같은 말) · 아니면 산 칸 = 처음 뜻(title 또는 단추 글) · 반환 = 흐림인가 */
+export function syncRatioReset(btn, parts) {
+  if (!btn) return false;
+  btn.dataset.liveTitle ??= btn.title || btn.textContent.trim();
+  const w = (p) => { const n = Number(p); return Number.isFinite(n) && n > 0 ? n : 1; };   // 빈·잘못된 폭 = 1(패널 글과 같은 읽기)
+  const dim = parts.length < 2 || parts.every((p) => w(p) === w(parts[0]));
+  if (dim) btn.setAttribute('aria-disabled', 'true'); else btn.removeAttribute('aria-disabled');
+  btn.title = dim ? 'Already default' : btn.dataset.liveTitle;
+  btn.style.cursor = dim ? 'default' : 'pointer';   // 단추 인라인 cursor:pointer 가 공용 흐림 규칙의 cursor 를 이겨서 여기서
+  return dim;
+}
 /* ▲▼ 위로·아래로 = std v1.3 TRI 채운 삼각 하나(지디 261212 · 한 뜻 한 아이콘 · 항목 머리·슬라이드 칸 같이 · S1 MOVE_UP/DOWN 화살 걷음) */
 export const TRI_UP_ICON_SVG = '<svg fill="currentColor" width="10" height="10" viewBox="0 0 10 10" stroke="none" aria-hidden="true" focusable="false"><path d="M2 6.5 5 3 8 6.5Z"/></svg>';
 export const TRI_DOWN_ICON_SVG = '<svg fill="currentColor" width="10" height="10" viewBox="0 0 10 10" stroke="none" aria-hidden="true" focusable="false"><path d="M2 3.5 5 7 8 3.5Z"/></svg>';

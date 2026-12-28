@@ -2,7 +2,7 @@ import { propPanel, state } from '../globals.js';
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 import { fillSectionHTML } from './_fill-section.js';   // C7 13320 — 표준 Fill 공용
 import { strokeSectionHTML, wireStrokeSection, STROKE_POP_WHY, edgeSelectHTML, wireEdgeSelect } from './_stroke-section.js';
-import { parseRatio, parseRatioStrict, noticeRatioRejected, blockHeaderHTML, disclosureSectionHtml, discSecOpen, discSecToggle, checkHTML, alignBtn } from './_helpers.js';
+import { parseRatio, parseRatioStrict, noticeRatioRejected, syncRatioReset, blockHeaderHTML, disclosureSectionHtml, discSecOpen, discSecToggle, checkHTML, alignBtn } from './_helpers.js';
 import { gridPickerHeadHTML, wireGridPicker } from './_grid-picker.js';   // #214 공용 Grid picker 부품
 import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
 import { withTextSelection, spanExactlyCovering } from './_text-selection.js';
@@ -625,14 +625,19 @@ export function showTableProperties(block) {
     }
     _applyColRatio(block, raw);
     e.target.value = block.dataset.colWidths || '';
+    syncRatioReset(ratioReset, (block.dataset.colWidths || '').split(':').filter(Boolean));
     window.pushHistory();
     window.scheduleAutoSave?.();
   });
-  document.getElementById('tbl-col-ratio-reset')?.addEventListener('click', () => {
+  const ratioReset = document.getElementById('tbl-col-ratio-reset');
+  syncRatioReset(ratioReset, (block.dataset.colWidths || '').split(':').filter(Boolean));   // RR-1·5 그릴 때 · ⌘Z = 패널 다시 그림
+  ratioReset?.addEventListener('click', () => {
+    if (ratioReset.getAttribute('aria-disabled') === 'true') return;   // 이미 기본 = 무반응 · 이력 0
     const cols = table.querySelector('tr')?.querySelectorAll('th,td').length || 1;
     const equal = Array(cols).fill(1).join(':');
     if (ratioInput) ratioInput.value = equal;
     _applyColRatio(block, equal);
+    syncRatioReset(ratioReset, (block.dataset.colWidths || '').split(':').filter(Boolean));
     window.pushHistory();
     window.scheduleAutoSave?.();
   });
