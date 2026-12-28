@@ -27,10 +27,10 @@ test('C2 _panel-frame.js 는 dstd import 0 · 부름 한 줄', () => {
   assert.equal(s.split('globalThis.dstdApply?.(propPanel, block, sections);').length - 1, 1);
 });
 
-test('C3 apply.js FAMILY = 켠 묶음 장부대로(파일럿 글·에셋·도형 + chart·next · 현빈 261228 «전부 켬» · ds-msg/FAMILY-ON-0916.md · 묶음 켤 때마다 이 줄 같이)', () => {
+test('C3 apply.js FAMILY = 켠 묶음 장부대로(파일럿 글·에셋·도형 + chart·next·misc · 현빈 261228 «전부 켬» · ds-msg/FAMILY-ON-0916.md · 묶음 켤 때마다 이 줄 같이)', () => {
   const F = famOf(fs.readFileSync(path.join(ROOT, 'js', 'dstd', 'apply.js'), 'utf8'));
   assert.ok(F && F.length > 0, 'FAMILY 를 못 찾음');
-  assert.deepEqual(F.filter(([, v]) => v === 'true').map(([k]) => k).sort(), ['asset', 'chart', 'next', 'shape', 'text']);
-  assert.deepEqual(F.filter(([, v]) => v !== 'true').map(([k]) => k).sort(), ['card', 'frame', 'misc', 'sticker']);
+  assert.deepEqual(F.filter(([, v]) => v === 'true').map(([k]) => k).sort(), ['asset', 'chart', 'misc', 'next', 'shape', 'text']);
+  assert.deepEqual(F.filter(([, v]) => v !== 'true').map(([k]) => k).sort(), ['card', 'frame', 'sticker']);
   assert.deepEqual(famOf('export const FAMILY = { text: true };').filter(([, v]) => v !== 'false'), [['text', 'true']], '양성대조');
 });
