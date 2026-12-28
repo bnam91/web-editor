@@ -28,7 +28,7 @@ import * as M14 from '../props/_grid-picker.js';
 const APP = Object.assign({}, M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14);
 
 /* 묶음 깃발 — 꼴 = _panel-frame.js COMP_TAB_FAMILY · 켤 때는 그 묶음 다리·시험과 같은 커밋 */
-export const FAMILY = { text: true, asset: true, shape: true, frame: false, card: false, sticker: false, chart: true, misc: false, next: false };   /* chart 켬(현빈 261228 «전부 켬» · 장부 FAMILY-ON-0916 · 태양 지혜 12e354037 측정 곁가지 새 0 · 잃음 6 = 의도 걷음: blk-tpl-toggle ×5 apply.js:224 Templates 늘 펼침 · 32 빈 Effects 절 접기 prop-graph.js:576) */   /* 파일럿 = 글·에셋·도형 3 묶음만 켬(현빈 261223 «첫 출시 아니고 파일럿») · 나머지 5 = 끔(옛 패널) · 몸은 합본에 다 있음 */
+export const FAMILY = { text: true, asset: true, shape: true, frame: false, card: false, sticker: false, chart: true, misc: false, next: false };   /* chart 켬(현빈 261228 «전부 켬» · 장부 FAMILY-ON-0916 · 태양 지혜 12e354037 측정 곁가지 새 0 · 잃음 6 = 의도 걷음: blk-tpl-toggle ×5 = Templates 늘 펼침(apply.js:213-216) · 32 빈 Effects 절 접기 prop-graph.js:576 + hideEmptySecs :86-91 · f8 대조 맞음) */   /* 파일럿 = 글·에셋·도형 3 묶음만 켬(현빈 261223 «첫 출시 아니고 파일럿») · 나머지 5 = 끔(옛 패널) · 몸은 합본에 다 있음 */
 export const FAMILY_SEL = {
   text: ['.text-block', '.icon-text-block', '.label-group-block', '.quote-block'],
   asset: ['.asset-block', '.mockup-block', '.icon-circle-block', '.icon-block', '.vector-block', '.gradient-block'],
