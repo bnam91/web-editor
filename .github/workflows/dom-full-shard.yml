@@ -13,20 +13,22 @@ concurrency:
 jobs:
   dom:
     runs-on: macos-latest
-    timeout-minutes: 120
+    timeout-minutes: 240
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+        shard: [1, 2, 3, 4, 5]   # 무료 맥 동시 5 한도 — 16 이면 줄에서 «not acquired» 로 취소됨(261229 실측)
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # 일부 시험이 옛 판(git show <sha>:…)을 읽는다 — 얕은 클론이면 빨
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: 'npm'
       - run: npm ci
       - run: npx playwright install chromium
-      - name: DOM shard ${{ matrix.shard }}/16
+      - name: DOM shard ${{ matrix.shard }}/5
         shell: bash
         env:
           GOEDITOR_DOM_WORKERS: '1'
@@ -34,7 +36,7 @@ jobs:
           PLAYWRIGHT_JUNIT_OUTPUT_NAME: junit-${{ matrix.shard }}.xml
         run: |
           npx playwright test --config=tests/dom/playwright.dom.config.js \
-            --shard=${{ matrix.shard }}/16 --retries=0 --reporter=line,junit 2>&1 | tee dom-${{ matrix.shard }}.log
+            --shard=${{ matrix.shard }}/5 --retries=0 --reporter=line,junit 2>&1 | tee dom-${{ matrix.shard }}.log
       - if: always()
         uses: actions/upload-artifact@v4
         with:
