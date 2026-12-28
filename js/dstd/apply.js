@@ -314,6 +314,12 @@ dstdApply.comp = (panel, block) => {
   sweepEmptied(panel); favEmpty(panel); hideEmptyRows(panel); hideEmptySecs(panel);
   globalThis.refreshPanelTabs?.(panel);
 };
+/* 그린 «뒤» 칸 속이 차거나 빔(스티커 즐겨찾기 = prop-sticker.js _renderFavGrid) → 빈 줄·빈 절 숨김 다시 셈 · 표준 몸 없으면(깃발 끔) 손 0 */
+dstdApply.hideEmpty = (panel) => {
+  if (!panel?.querySelector?.('.prop-std')) return;
+  favEmpty(panel); hideEmptyRows(panel); hideEmptySecs(panel);
+  globalThis.refreshPanelTabs?.(panel);
+};
 /* 그린 «뒤» 덧붙은 Design 절(13 라이너 Stroke = liner-transform.js lnr-stroke-section · ask text#13 지디 261227) 에 그 절 문서만 — 이미 그린 절(data-std-doc)·깃발 끔 = 손 0 */
 dstdApply.doc = (panel, block, K) => {
   const fam = famOf(block);

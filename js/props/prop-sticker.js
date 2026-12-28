@@ -880,7 +880,6 @@ ${std ? /* ⑤ F5-a 197·130 — 늘 보이는 슬라이더 셋 걷음 = 표준 
     if (!grid) return;
     const favs = listStickerFavorites();
     grid.style.display = favs.length ? '' : 'none';   // rpqa g2#1 — 빈 상태 안내 문장 늘 보임 0(빈 = 칸 없음 · 길은 머리 «★ 추가» title)
-    if (!favs.length) { grid.innerHTML = ''; return; }
     grid.innerHTML = favs.map((p, i) => {
       const pv = _favSwatchPreview(p);
       const inner = pv.svg
@@ -917,6 +916,7 @@ ${std ? /* ⑤ F5-a 197·130 — 늘 보이는 슬라이더 셋 걷음 = 표준 
         _renderFavGrid();
       });
     });
+    window.dstdApply?.hideEmpty?.(propPanel);   // 깃발 켬 — 칸이 차면 줄·Type 절 다시 보임 · 비면 숨음(0 개도 여기까지 옴: 빈 목록 = innerHTML '')
   };
   // 데이터 변경 통지 구독용 활성 리렌더러로 등록 (모달·패널 삭제 양방향 동기화)
   _activePanelFavRerender = _renderFavGrid;
