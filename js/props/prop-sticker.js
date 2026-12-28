@@ -33,6 +33,8 @@ const FAV_KEY = 'goditor.stickerFavorites';
 const FAV_MAX = 30;
 // 위치 종속 shape(highlightB)는 프리셋 부적합 — circle/square/text/highlight/icon만 대상.
 const FAV_ALLOWED_SHAPES = ['circle', 'square', 'burst', 'text', 'highlight', 'icon'];
+/* 스티커 켬 ④ — ★ 추가 끝 칸 단추 그림(12 · 선 1.2 = SWAP_ICON_SVG 꼴) · shortcut: 이 파일 상수 — 다른 패널도 쓰게 되면 _helpers.js 공용으로 */
+const _FAV_STAR_SVG = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M6 1.2l1.45 3 3.25.4-2.4 2.25.62 3.25L6 8.5 3.08 10.1l.62-3.25L1.3 4.6l3.25-.4z"/></svg>';
 
 function listStickerFavorites() {
   try {
@@ -465,9 +467,10 @@ ${std ? /* ⑤ F5-a 197·130 — 늘 보이는 슬라이더 셋 걷음 = 표준 
   const KEYS = ['kind', 'content', 'position', 'size', 'padding', 'appearance', 'typography', 'fill', 'stroke', 'effects'];
   const _fd = dstd ? { fold: 'open' } : {};   // U403 F7 — 깃발 켬 = 표준 절 머리 공용 접기(카탈로그 end-slot-fold · Typography·Stroke·Effects · 60 Appearance) · 끔 = 옛 바이트
   const OPTS = {
-    kind: { id: 'stk-fav-section', headTools: `
+    kind: { id: 'stk-fav-section', headTools: dstd ? `
+        <button type="button" class="prop-chain-btn" id="stk-fav-add" title="${FAV_ALLOWED_SHAPES.includes(shape) ? 'Add to favorites' : "This sticker type can't be a favorite"}" aria-label="Add to favorites"${FAV_ALLOWED_SHAPES.includes(shape) ? '' : ' aria-disabled="true"'}>${_FAV_STAR_SVG}</button>` : `
         <button class="prop-action-btn" id="stk-fav-add" title="${FAV_ALLOWED_SHAPES.includes(shape) ? 'Add to favorites' : "This sticker type can't be a favorite"}"${FAV_ALLOWED_SHAPES.includes(shape) ? '' : ' aria-disabled="true"'}
-          style="width:auto;padding:2px 8px;font-size:11px;${FAV_ALLOWED_SHAPES.includes(shape) ? '' : 'opacity:0.4;cursor:not-allowed;'}">★ 추가</button>` },
+          style="width:auto;padding:2px 8px;font-size:11px;${FAV_ALLOWED_SHAPES.includes(shape) ? '' : 'opacity:0.4;cursor:not-allowed;'}">★ 추가</button>` },   /* 스티커 켬 ④(지디 판 hy-17) — 깃발 켬 = 끝 칸 단추 꼴(☆ 그림 · 22 · 글 0 · 꺼짐 = aria-disabled 공용 흐림) · 자리(Shape 줄 끝 칸 등) = 카탈로그·다리 · 끔 = 옛 바이트 */
     position: (isText || isIcon || basic || isGlow || isCoin) ? { headTools: positionHeadToolsHTML({ prefix: isText ? 'stk-t' : isIcon ? 'stk-icon' : 'stk' }) } : {},   // 표준 Position P3 — 머리 [슬라이드](IAL 없음 · 옛도 없음) · S13 g2#12 — 이펙트·코인도 회전 칸(stk-rot-num)이 생겨 슬라이드 산다(옛 코인 막힘 걷음)
     stroke: isText ? { headTools: strokeHeadToolsHTML({ prefix: 'stk-t-stk', on: tStrokeWidth > 0 }), ..._fd } : isMark ? { headTools: strokeHeadToolsHTML({ prefix: 'stk-ring', on: _ringBW > 0 }), ..._fd }
       : sqStrokeNA ? { headTools: `
