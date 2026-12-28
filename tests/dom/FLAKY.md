@@ -554,3 +554,7 @@ ft-restore-remeasures-at-other-width.dom.spec.js:112 X0   빨강 1/1 (u6m 전수
 
 ## 정리 메모(흔들림 아님) · 2026-12-27 · tests/dom/fixtures/bt2-grid-panel-golden.json — 읽는 spec 0
 - U403 라벨 L4/L5 근거 판(인텔 · 바탕 107a61bcf vs l5 3e1a1a5f4 둘 다 74/7/1 · 실패 글 같음)에서 이 골든을 읽는 자가 없음 확인(panel-frame.test · sz27 은 주석만) · 손 0(지디 261227) · 지울지·다시 이을지는 정리 때
+
+## 2026-12-29 · DOM tests/dom/ng-13249-46.dom.spec.js — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `ng-13249-46.dom.spec.js:65` L3 «⌥L = 고른 것(새 그리드) 아래 전부 접기» — 1/20 · 8896091fe · s0pos ×20(grade-in/flaky4-8896.md 7d84191b) · 첫 오류 «[전제] 진짜 클릭 = 그리드 고름» :70 · 원인 라벨 0
+- 8896 0/20: `ng-381-fill-width-handle-to-fixed-red-b.dom.spec.js` R1 · `newgrid-36-component-reinsert-drag-red-f4.dom.spec.js` RC · `newgrid-cell-select-lines.dom.spec.js` N1 (00d62 빨과 견준 판정 아님)
