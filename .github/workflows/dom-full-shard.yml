@@ -1,0 +1,45 @@
+# DOM 전수를 조각 내어 GitHub 맥 러너에서 돌린다 — 시험 전용(빌드·서명·게시 없음).
+# 릴리스 워크플로(release-mac/win)와 무관 · wip/** 가지 push 또는 손 실행으로만 돈다.
+name: dom-full-shard
+on:
+  push:
+    branches: ['wip/**-ci-dom-*']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: dom-full-shard-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  dom:
+    runs-on: macos-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - run: npx playwright install chromium
+      - name: DOM shard ${{ matrix.shard }}/16
+        shell: bash
+        env:
+          GOEDITOR_DOM_WORKERS: '1'
+          U403_DESIGN_TAB: ${{ github.workspace }}/ci/design-tab.json
+          PLAYWRIGHT_JUNIT_OUTPUT_NAME: junit-${{ matrix.shard }}.xml
+        run: |
+          npx playwright test --config=tests/dom/playwright.dom.config.js \
+            --shard=${{ matrix.shard }}/16 --retries=0 --reporter=line,junit 2>&1 | tee dom-${{ matrix.shard }}.log
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dom-shard-${{ matrix.shard }}
+          path: |
+            junit-${{ matrix.shard }}.xml
+            dom-${{ matrix.shard }}.log
+          retention-days: 14
