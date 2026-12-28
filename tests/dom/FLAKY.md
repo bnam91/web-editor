@@ -558,3 +558,8 @@ ft-restore-remeasures-at-other-width.dom.spec.js:112 X0   빨강 1/1 (u6m 전수
 ## 2026-12-29 · DOM tests/dom/ng-13249-46.dom.spec.js — 이름 ＋ 수 (⛔원인 라벨 없이)
 - `ng-13249-46.dom.spec.js:65` L3 «⌥L = 고른 것(새 그리드) 아래 전부 접기» — 1/20 · 8896091fe · s0pos ×20(grade-in/flaky4-8896.md 7d84191b) · 첫 오류 «[전제] 진짜 클릭 = 그리드 고름» :70 · 원인 라벨 0
 - 8896 0/20: `ng-381-fill-width-handle-to-fixed-red-b.dom.spec.js` R1 · `newgrid-36-component-reinsert-drag-red-f4.dom.spec.js` RC · `newgrid-cell-select-lines.dom.spec.js` N1 (00d62 빨과 견준 판정 아님)
+
+## 2026-12-29 · DOM tests/dom/pen-outside-section.dom.spec.js · rp-secclip-float-move-paths-f4.dom.spec.js — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `pen-outside-section.dom.spec.js:164` S4 «[음성] 조작된 펜 속성 SVG → 검증 null · 섹션에 놓으면 그림 길(벡터 0)» — 5/20 · 8896091fe · s0pos ×20(grade-in/flaky4b-8896.md d33382a5) · 첫 오류 «[전제] 놓을 자리 안내(아밍)» :67 (5번 다 같음) · 원인 라벨 0
+- `rp-secclip-float-move-paths-f4.dom.spec.js:83` R4 «정렬 단추 Top(섹션) → --sec-clip 새 자리 값» — 1/20 · 8896091fe · 같은 판 · 첫 오류 «[전제] 떠 있는 글 Position Y 칸» element(s) not found :45 · 원인 라벨 0
+- 8896 0/20: `rp-197-export-page-pady-f5.dom.spec.js:12` #197 · `shape-quad-export-331-r2-f4.dom.spec.js:86` E asset
