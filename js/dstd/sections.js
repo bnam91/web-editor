@@ -6647,7 +6647,7 @@ export default {
  },
  "section-component-59@main": {
   "id": "section-component-59@main",
-  "saved": "2026-12-28T10:35:47.920Z",
+  "saved": "2026-12-28T11:00:37.649Z",
   "rows": [
    {
     "kind": "sec",
@@ -6672,12 +6672,11 @@ export default {
     "note": "#stk-fav-grid · js/props/prop-sticker.js:219 · 즐겨찾기 칸 · 머리 «★ 추가» #stk-fav-add(:464) · 덩이째(옛 몸 그대로) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    },
    {
-    "mol": "mol-ipick",
+    "mol": "mol-ipick3x2",
     "label": "short",
     "lab": "@lbl-shape",
     "rid": "stk-shape-group",
-    "note": "#stk-shape-group · js/props/prop-sticker.js:223 · 단추 5(Circle·Square·Burst·Text·Line highlighter) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측) · catfix: 스티커 켬 ④(탑-b u403lv · 지디 261228): «★ 추가» = 끝 칸 ☆(end-slot-fav · 앱 #stk-fav-add prop-chain-btn) · mol-btn 줄 걷음 · Shape 줄 끝 칸",
-    "end": "end-slot-fav"
+    "note": "#stk-shape-group · js/props/prop-sticker.js:223 · 단추 5(Circle·Square·Burst·Text·Line highlighter) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측) · catfix: 현빈 261228 ③ 3x2(pat-b-3x2 · 겉 = 2줄 3·3칸 · 속 = 덩이 #stk-shape-group 하나 · 칩 5 + ☆ 여섯째 · 끝 칸 비움 · 탑-b ⓑ 지디 권) · 앞: 스티커 켬 ④(탑-b u403lv · 지디 261228): «★ 추가» = 끝 칸 ☆(end-slot-fav · 앱 #stk-fav-add prop-chain-btn) · mol-btn 줄 걷음 · Shape 줄 끝 칸"
    },
    {
     "kind": "sec",
@@ -6813,7 +6812,7 @@ export default {
  },
  "section-component-60@main": {
   "id": "section-component-60@main",
-  "saved": "2026-12-28T10:35:47.920Z",
+  "saved": "2026-12-28T11:00:37.649Z",
   "rows": [
    {
     "kind": "sec",
@@ -6838,12 +6837,11 @@ export default {
     "note": "#stk-fav-grid · js/props/prop-sticker.js:219 · 즐겨찾기 칸 · 머리 «★ 추가» #stk-fav-add(:464) · 덩이째(옛 몸 그대로) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    },
    {
-    "mol": "mol-ipick",
+    "mol": "mol-ipick3x2",
     "label": "short",
     "lab": "@lbl-shape",
     "rid": "stk-shape-group",
-    "note": "#stk-shape-group · js/props/prop-sticker.js:223 · 단추 5(Circle·Square·Burst·Text·Line highlighter) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측) · catfix: 스티커 켬 ④(탑-b u403lv · 지디 261228): «★ 추가» = 끝 칸 ☆(end-slot-fav · 앱 #stk-fav-add prop-chain-btn) · mol-btn 줄 걷음 · Shape 줄 끝 칸",
-    "end": "end-slot-fav"
+    "note": "#stk-shape-group · js/props/prop-sticker.js:223 · 단추 5(Circle·Square·Burst·Text·Line highlighter) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측) · catfix: 현빈 261228 ③ 3x2(pat-b-3x2 · 겉 = 2줄 3·3칸 · 속 = 덩이 #stk-shape-group 하나 · 칩 5 + ☆ 여섯째 · 끝 칸 비움 · 탑-b ⓑ 지디 권) · 앞: 스티커 켬 ④(탑-b u403lv · 지디 261228): «★ 추가» = 끝 칸 ☆(end-slot-fav · 앱 #stk-fav-add prop-chain-btn) · mol-btn 줄 걷음 · Shape 줄 끝 칸"
    },
    {
     "mol": "mol-select",
@@ -6857,7 +6855,7 @@ export default {
  },
  "section-component-61@main": {
   "id": "section-component-61@main",
-  "saved": "2026-12-28T10:35:47.920Z",
+  "saved": "2026-12-28T11:00:37.649Z",
   "rows": [
    {
     "kind": "sec",
@@ -6882,12 +6880,11 @@ export default {
     "note": "#stk-fav-grid · js/props/prop-sticker.js:219 · 즐겨찾기 칸 · 머리 «★ 추가» #stk-fav-add(:464) · 덩이째(옛 몸 그대로) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    },
    {
-    "mol": "mol-ipick",
+    "mol": "mol-ipick3x2",
     "label": "short",
     "lab": "@lbl-shape",
     "rid": "stk-shape-group",
-    "note": "#stk-shape-group · js/props/prop-sticker.js:223 · 단추 5(Circle·Square·Burst·Text·Line highlighter) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측) · catfix: 스티커 켬 ④(탑-b u403lv · 지디 261228): «★ 추가» = 끝 칸 ☆(end-slot-fav · 앱 #stk-fav-add prop-chain-btn) · mol-btn 줄 걷음 · Shape 줄 끝 칸",
-    "end": "end-slot-fav"
+    "note": "#stk-shape-group · js/props/prop-sticker.js:223 · 단추 5(Circle·Square·Burst·Text·Line highlighter) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측) · catfix: 현빈 261228 ③ 3x2(pat-b-3x2 · 겉 = 2줄 3·3칸 · 속 = 덩이 #stk-shape-group 하나 · 칩 5 + ☆ 여섯째 · 끝 칸 비움 · 탑-b ⓑ 지디 권) · 앞: 스티커 켬 ④(탑-b u403lv · 지디 261228): «★ 추가» = 끝 칸 ☆(end-slot-fav · 앱 #stk-fav-add prop-chain-btn) · mol-btn 줄 걷음 · Shape 줄 끝 칸"
    },
    {
     "kind": "sec",
@@ -7058,7 +7055,7 @@ export default {
  },
  "section-component-63@main": {
   "id": "section-component-63@main",
-  "saved": "2026-12-28T10:35:47.920Z",
+  "saved": "2026-12-28T11:00:37.649Z",
   "rows": [
    {
     "kind": "sec",
@@ -7083,12 +7080,11 @@ export default {
     "note": "#stk-fav-grid · js/props/prop-sticker.js:219 · 즐겨찾기 칸 · 머리 «★ 추가» #stk-fav-add(:464) · 덩이째(옛 몸 그대로) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    },
    {
-    "mol": "mol-ipick",
+    "mol": "mol-ipick3x2",
     "label": "short",
     "lab": "@lbl-shape",
     "rid": "stk-shape-group",
-    "note": "#stk-shape-group · js/props/prop-sticker.js:223 · 단추 5(Circle·Square·Burst·Text·Line highlighter) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측) · catfix: 스티커 켬 ④(탑-b u403lv · 지디 261228): «★ 추가» = 끝 칸 ☆(end-slot-fav · 앱 #stk-fav-add prop-chain-btn) · mol-btn 줄 걷음 · Shape 줄 끝 칸",
-    "end": "end-slot-fav"
+    "note": "#stk-shape-group · js/props/prop-sticker.js:223 · 단추 5(Circle·Square·Burst·Text·Line highlighter) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측) · catfix: 현빈 261228 ③ 3x2(pat-b-3x2 · 겉 = 2줄 3·3칸 · 속 = 덩이 #stk-shape-group 하나 · 칩 5 + ☆ 여섯째 · 끝 칸 비움 · 탑-b ⓑ 지디 권) · 앞: 스티커 켬 ④(탑-b u403lv · 지디 261228): «★ 추가» = 끝 칸 ☆(end-slot-fav · 앱 #stk-fav-add prop-chain-btn) · mol-btn 줄 걷음 · Shape 줄 끝 칸"
    },
    {
     "mol": "mol-ipick",
@@ -7152,7 +7148,7 @@ export default {
  },
  "section-component-64@main": {
   "id": "section-component-64@main",
-  "saved": "2026-12-28T10:35:47.920Z",
+  "saved": "2026-12-28T11:00:37.649Z",
   "rows": [
    {
     "kind": "sec",
@@ -7177,12 +7173,11 @@ export default {
     "note": "#stk-fav-grid · js/props/prop-sticker.js:219 · 즐겨찾기 칸 · 머리 «★ 추가» #stk-fav-add(:464) · 덩이째(옛 몸 그대로) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    },
    {
-    "mol": "mol-ipick",
+    "mol": "mol-ipick3x2",
     "label": "short",
     "lab": "@lbl-shape",
     "rid": "stk-shape-group",
-    "note": "#stk-shape-group · js/props/prop-sticker.js:223 · 단추 5(Circle·Square·Burst·Text·Line highlighter) + 옛 형광 단추(:238 · 지금 A 인 블럭만) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측) · catfix: 스티커 켬 ④(탑-b u403lv · 지디 261228): «★ 추가» = 끝 칸 ☆(end-slot-fav · 앱 #stk-fav-add prop-chain-btn) · mol-btn 줄 걷음 · Shape 줄 끝 칸",
-    "end": "end-slot-fav"
+    "note": "#stk-shape-group · js/props/prop-sticker.js:223 · 단추 5(Circle·Square·Burst·Text·Line highlighter) + 옛 형광 단추(:238 · 지금 A 인 블럭만) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측) · catfix: 현빈 261228 ③ 3x2(pat-b-3x2 · 겉 = 2줄 3·3칸 · 속 = 덩이 #stk-shape-group 하나 · 칩 5 + ☆ 여섯째 · 끝 칸 비움 · 탑-b ⓑ 지디 권) · 앞: 스티커 켬 ④(탑-b u403lv · 지디 261228): «★ 추가» = 끝 칸 ☆(end-slot-fav · 앱 #stk-fav-add prop-chain-btn) · mol-btn 줄 걷음 · Shape 줄 끝 칸"
    }
   ],
   "ids": "Component 절 · 블럭 64 · sticker · js/props/prop-sticker.js · ★새 문서(상태 D 만 · 형광(옛 면 형광펜 A) 스티커 · prop-sticker.js renderPanel kind·content·special(:463~488))\n출처 = U403 D4 d4b app:component/kind · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-kind · stk-fav-grid · stk-shape-group"

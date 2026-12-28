@@ -104,6 +104,8 @@ const SLOT_PARTS = [
   ['chev', '셰브론', 'end-slot-chevron · disclosureChevronHtml', () => A.disclosureChevronHtml(false)],
   // 현빈 261221 ③ — 빠진 원자 중 꼭 필요한 셋(앱 마크업 그대로 · 함수 없음)
   ['font', '폰트 선택', 'ctrl-font · font-picker-trigger(_typo-section 마크업)', () => FONT_TRIGGER()],
+  ['achip', '칩 단추 하나', 'prop-align-btn · 앱 단추 무리(prop-align-group) 낱개 꼴 · 값 = 이름', (v) => `<button type="button" class="prop-align-btn" title="${esc(v || '')}" aria-label="${esc(v || '')}">${esc(v || '')}</button>`],   /* 스티커 Shape 3x2(현빈 261228 ③ · pat-b-3x2) */
+  ['favcell', '☆ 추가 칸', 'prop-chain-btn · 앱 켬 #stk-fav-add(탑-b 3f3d546e7)', () => FAV_BTN],
   ['ibtn', '아이콘 버튼', 'ctrl-icon-btn · prop-icon-btn', (v) => v === 'fx' ? FX_OPEN() : v === 'eye' || v === 'minus' ? FILL_BTN(v) : `<button type="button" class="prop-icon-btn" title="Remove" aria-label="Remove">${A.MINUS_ICON_SVG}</button>`],
   /* 효과 카드 원자(현빈 261222) — 한 줄 [아이콘 | 이름 | −] · 값 «아이콘|이름»(없으면 # · Label) · 펼친 꼴 = 분자 pat-fx-card(같은 FX_CARD + 몸) */
   ['fxcard', '효과 카드(한 줄)', 'ctrl-fx-card · prop-cell-card', (v) => { const [ico, label] = String(v || '').split('|'); return FX_CARD(null, { ico, label }); }],
@@ -226,6 +228,7 @@ export const MOLS = {
   'mol-img': { name: '이미지 피커 한 줄', cells: ['img'], w6: '6', w4: '4', end: 'end-slot-img-del', was: [] },
   'mol-hint': { name: '안내 글 한 줄', cells: ['hint'], w6: '6', w4: '4', was: [] },
   'mol-gpick': { name: '그리드 피커 한 줄', cells: ['gpick'], w6: '6', w4: '4', was: [] },
+  'mol-ipick3x2': { name: '아이콘 고르기 3×2(짧은 라벨 = 2줄 3·3칸 · pat-b-3x2@dev1 · 칩 5 + ☆)', cells: ['ipick'], w6: '6', w4: '4', s4: { w: '1*1*1/1*1*1', cells: [['achip', 'achip', 'achip'], ['achip', 'achip', 'favcell']], val: [['Circle', 'Square', 'Burst'], ['Text', 'Line', null]] }, was: [] },   /* 현빈 261228 ③ 스티커 Shape · 앱 = 덩이 #stk-shape-group 째(다리 무변 · 탑-b ⓑ css 3열 + ☆ 여섯째) */
   'mol-ipick': { name: '아이콘 고르기 한 줄', cells: ['ipick'], w6: '6', w4: '4', was: [] },   // 앱 207 줄(가장 많음) · 앱은 반 칸 폭일 때도 있음(판단 대기)
   'mol-btn2': { name: '버튼 둘', cells: ['btn', 'btn'], w6: '3*3', w4: '2*2', was: [] },
   'mol-ibtn': { name: '아이콘 버튼 한 칸', cells: ['ibtn'], w6: '6', w4: '4', was: [] },
