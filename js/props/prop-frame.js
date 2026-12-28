@@ -685,7 +685,7 @@ function _renderAutoPanel(ss) {
       ${/* ★표준 Layout L3 — 패딩 슬롯(좌우 ↔ 0~100 · 상하 ↕ 0~200) · 슬라이더 걷음 · 숫자 칸 id·dataset.padX/padY 무변 */ layoutPadSlotHTML({ xId: 'ss-padx-num', yId: 'ss-pady-num', x: padX, y: padY, xMax: 100, yMax: 200 , indivNA: '프레임은 왼·오른·위·아래 패딩을 따로 못 정해요' })}${_cellParts ? '' : `
       <div hidden>${_align6}</div>` + layoutPadExcludeClipHTML({   /* ★C8 A(13320) — 패딩 제외·Clip = 공용 체크 줄 · 막힘 = aria-disabled + 까닭 title(태양 §2c · 흐림 = 공용 css · 옛 줄 opacity .55 걷음) · id·키 무변 · 옛 까닭 줄(prop-hint) 걷음 B10 */
         exclude: { id: 'ss-fullbleed-toggle', checked: isFullBleed, blockedWhy: canFullBleed ? '' : String(_fbWhy || '지금은 패딩 제외를 쓸 수 없습니다') },
-        clip: { id: 'ss-clip-toggle', checked: clipsContent(ss) } })}   <!-- 100(지디 ⓑ) 새 그리드 칸도 표 하나(frame 기본 켬 = 캔버스가 자름) · 키 false 만 끔 · 저장 키 새로 안 씀 -->   <!-- #110 → 100 으로 바뀜: 새 그리드 칸 = 키 없음도 켬(자름 + 자식 줄임) · 키 true = 켬(자름 · 안 줄임) · 키 false 만 끔 -->   <!-- ★327 — 내용 자르기 = Padding 절 맨 아래 «Clip content»(키 data-clip-content 그대로) -->
+        clip: { id: 'ss-clip-toggle', checked: clipsContent(ss) } })}${/* 지금 뜻 = 100/102(지디 ⓑ) 새 그리드 칸도 표 하나(frame 기본 켬 = 캔버스가 자름) · 키 없음도 켬(자름 + 자식 줄임) · 키 true = 켬(자름 · 안 줄임) · 키 false 만 끔 · 다시 켬 = 키 지움(102) · 저장 키 새로 안 씀 — ★바로 뒤 틀 안 #110 주석 = 옛 뜻이지만 끔 패널 바이트 고정본(6ecb8848a · component-tab-import ⓔ) 글자라 그대로 둠 · 새 주석은 틀 밖(지디 판 261228) */''}   <!-- #110(지디) 새 그리드 칸 = 키 있을 때만 켬(기본 안 자름+줄임) -->   <!-- ★327 — 내용 자르기 = Padding 절 맨 아래 «Clip content»(키 data-clip-content 그대로) -->
       ${_gridLayoutHtml}   <!-- C7c merge · 탑 판정(13108 G1 L4) — 새 그리드 칸 수 피커·간격 = Padding 아래 -->
 `),
       sec('appearance', `
