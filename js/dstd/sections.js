@@ -9391,7 +9391,7 @@ export default {
      "66",
      "73"
     ],
-    "note": "not 33(G1 음성 가름 ③ · CTGTB4 33 = layout 줄 0(padding 절만 dvd-padx/pady) · prop-divider.js 배선 없음)"
+    "note": "not 33(G1 음성 가름 ③ · CTGTB4 33 = layout 줄 0(padding 절만 dvd-padx/pady) · prop-divider.js 배선 없음) · 75 페이지 = 이 줄 0-1 칸(Row gap = #section-gap-number) · 0-0 칸 skip(세로로만 쌓음 prop-page.js:348) — 지디 261227 고칠 것 198 (a) · 앱 22e1d87a0 · misc.js:28·:46(탑 f7 물음 261228)"
    },
    {
     "mol": "mol-num",
