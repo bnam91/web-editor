@@ -655,7 +655,7 @@ function enhanceLinerPropPanel(block) {
     const szStd = tyStd?.querySelector('[id$="-size-number"]'), lhRow = tyStd?.querySelector('.prop-lhls-row');
     const lnrBody = _dT && propPanel.querySelector('#liner-controls-section .prop-sec-body');   // 켬 = 옛 닻(txt 크기·줄간격 줄)이 다리에 걷혀도 Curve 절 끝에 만들어 둠 → 아래 doc(typography) 가 표준 칸으로 옮김
     if (tyStd && ((szStd && lhRow) || lnrBody) && _lnrStd.lsCol) {
-      { const f = propPanel.querySelector('#lnr-fontsize'); (f?.closest('[title="글자크기"]') || f?.closest('.prop-icon-input') || f)?.remove(); } propPanel.querySelector('#lnr-ls-col')?.remove();
+      { const f = propPanel.querySelector('#lnr-fontsize'); (f?.closest('[title="글자크기"]') || f?.closest('.prop-icon-input') || f)?.remove(); } propPanel.querySelector('#lnr-ls-col')?.remove(); propPanel.querySelector('#lnr-letterspacing')?.closest('.prop-icon-input')?.remove();   /* 파일럿 B: 다리가 자간 입력 상자만 표준 칸으로 옮기니 다시 부를 때 그 상자도 걷음(두 벌 0) */
       /* ★C8 시트 506(현빈 · 지디 GO · 8910 typography_v1.13 «13 lnr-fontsize = 표준 크기 칸 자리») — 12777 R14(Component Curve 맨 위) 거둠 → 표준 Typography Font 줄 크기 자리(표준 txt 크기 칸은 라이너면 꺼짐 = 그 바로 뒤)
          칸 = 라이너 슬롯 칸의 [끌기 손잡이 + 칸] 그대로(12595 · id lnr-fontsize·-scrub·배선·키 무변) · 상자 flex 2 1 0(미카사 107 «숫자 안 보임» 고침 꼴 · 268d2f89e→6cc7fd01a 앞 줄 그대로 · 새 px 0) */
       const tpl = document.createElement('template'); tpl.innerHTML = _lnrStd.slot({ id: 'lnr-fontsize', label: 'Size', value: curFont, min: LNR_FONT_MIN, max: LNR_FONT_MAX, unit: 'px' });
