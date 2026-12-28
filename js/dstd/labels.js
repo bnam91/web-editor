@@ -7029,7 +7029,7 @@ export default {
    "en": "+ Add stop",
    "ko": "+ 중간색 추가",
    "short_en": "",
-   "src": "앱 prop-gradient.js:93 글(ko) · en 근거 없음(앱 글 한국어뿐) · 261223 mod-grad-stops"
+   "src": "앱 prop-gradient.js:93 글(ko) · en 근거 없음(앱 글 한국어뿐) · 261223 mod-grad-stops → 261228 mod-gradient(합침)"
   },
   {
    "id": "lbl-pixelate",
