@@ -187,6 +187,8 @@ ${_tg ? `
   /* ★C8b 09 — 키 없는 표준 칸 = 흐림 + 까닭 */
   _lgDimNA(propPanel, '[data-sec="typography"]', LG_NA.typography, ':not(#lg-size-number):not(#lg-font-weight)');   // #124 크기·굵기 = 산 칸
   _lgDimNA(propPanel, '[data-sec="gif"]', LG_NA.gif);
+  /* P5 덧(현빈 UX 판 · G1 P5-1 · 지디 갈음 261228) — 09 태그 묶음 GIF 절 = 블럭이 못 함(LG_NA.gif · 늘 죽은 절) → 어드민·비어드민 모두 절째 숨김(머리 «Expand gif»+글만 남던 것) · 판정·늦은 refresh 기다림 0 */
+  { const _gs = document.getElementById('lg-anim-section'); if (_gs) _gs.hidden = true; }
   _lgDimNA(propPanel, '.prop-rot-row', LG_NA.rot);
   if (selectedItem && boundName) _lgDimNA(propPanel, '[data-sec="fill"]', LG_NA.fillBound, _dT ? ':not(#lg-fill-toggle)' : '');   // U403 text#3 — 접기는 산 단추(흐림 0)
   if (_dT) wireFillToggle(_lgFillP);

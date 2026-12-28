@@ -357,6 +357,9 @@ export function showTextProperties(tb) {
   const animBtn = document.getElementById('open-anim-btn');
   if (animBtn) {
     const _applyAnimGate = (btn) => {
+      /* P5 덧(현빈 UX 판 · G1 P5-1 «어디서든» · 지디) — 뜻 바뀜 까닭: 위 «보이되 안 눌린다»(U6) → 못 쓰면 GIF 절째 숨김(_helpers.js wireAnimGifBtn 과 같은 꼴) · 절 = 단추를 담은 data-sec="gif"(텍스트 txt-anim-section · prop-text-template.js:340) · 늦은 refresh 뒤 다시 부름 = 아래 길 그대로 */
+      const _gifSec = btn.closest('.prop-section[data-sec="gif"]');
+      if (_gifSec) _gifSec.hidden = !_animVisible();
       if (_animVisible()) {
         btn.onclick = () => window.openAnimModal(tb);
         btn.disabled = false;

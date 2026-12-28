@@ -960,6 +960,9 @@ export function wireAnimGifBtn(btn, block) {
   const gate = () => {
     if (!btn?.isConnected) return;
     const visible = window.animGifVisible ? window.animGifVisible(window.ANIM_GIF_ENABLED, adminState()) : false;
+    /* P5(현빈 UX 판 · G1 g1-ux14-tb P5) — 못 쓰면(비어드민 · ANIM_GIF_ENABLED 끔) GIF 절째 숨김(흐린 단추·툴팁 0) · 늦은 __admin.refresh 뒤 어드민이면 이 gate 가 다시 불려 절이 섬 */
+    const _sec = btn.closest('.prop-section[data-sec="gif"]');
+    if (_sec) _sec.hidden = !visible;
     btn.disabled = !visible;
     btn.onclick = visible ? () => window.openAnimModal(block) : null;
     if (visible) { btn.removeAttribute('aria-disabled'); btn.style.opacity = ''; btn.style.cursor = ''; btn.title = ''; return; }

@@ -1,4 +1,4 @@
-/* text-style-code-fold.js — 텍스트 패널의 «스타일 번호» 칸(형광펜·점·밑줄 번호 붙여넣기)을 한꺼번에 접는다 (1020t2d1)
+/* text-style-code-fold.js — 텍스트 패널의 «Style code» 칸(형광펜·점·밑줄 번호 붙여넣기)을 한꺼번에 접는다 (1020t2d1)
  *
  * 현빈 원문(T1-NOTE-1020 :18): 「텍스트 블럭 관련해서 우측 프로퍼티에서 형광펜 번호 붙여넣기, 점번호 붙여넣기, 밑줄번호 붙여넣기 등.
  *   번호 부분나오는 부분은 일괄로 토글로 접어둘수 있게 해줘 너무 복잡해 보여.」
@@ -24,7 +24,7 @@ function _writeOpen(v) {
 }
 
 /** 패널 안 «번호» 줄(prefix-hl/dot/ul-code-row)을 한 자리(맨 div · #<p>-code-fold-body)에 모으고, 그 줄이 든 절 머리 «엔드슬롯» 단추(#<p>-code-fold-toggle)로 보이기/숨기기. 줄이 없으면 아무것도 안 한다. 돌려주는 값 = 단추|null.
- *  ★16:42 ⑳(현빈 QA · 261126) — 옛 «스타일 번호 N» 카드(1120b B5 · .prop-cell-card) → 절 머리 엔드슬롯 토글(Position «슬라이드 모드» txt-rot-slide 꼴 · .prop-chain-btn[data-part=end-slot]).
+ *  ★16:42 ⑳(현빈 QA · 261126) — 옛 «Style code N» 카드(1120b B5 · .prop-cell-card) → 절 머리 엔드슬롯 토글(Position «슬라이드 모드» txt-rot-slide 꼴 · .prop-chain-btn[data-part=end-slot]).
  *   근거: 현빈 1020 원문 「일괄로 토글로 접어둘수 있게」(머리말) — 토글 «하나»는 그대로 · 자리만 카드 머리 → 절 머리 끝 칼럼.
  *  줄은 «옮길» 뿐이다(요소째 이동 — id·복사/붙여넣기 배선 그대로). 기본 = 꺼짐(숨김) · 켬/끔 기억 키 그대로(LS_KEY). */
 const _CODE_ICON = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M5.5 2 4.5 12M9.5 2l-1 10M2.5 5h9.5M2 9h9.5"/></svg>';   // «#» = 번호
@@ -55,8 +55,8 @@ export function wireStyleCodeFold(propPanel, p = 'txt') {
     btn.setAttribute('aria-pressed', open ? 'true' : 'false');
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
     btn.classList.toggle('active', open);
-    btn.title = open ? `스타일 번호 ${rows.length}줄 숨기기` : `스타일 번호 ${rows.length}줄 보이기`;
-    btn.setAttribute('aria-label', `스타일 번호 ${rows.length}`);
+    btn.title = open ? `Hide style code (${rows.length})` : `Show style code (${rows.length})`;
+    btn.setAttribute('aria-label', `Style code (${rows.length})`);
     body.hidden = !open;
     body.style.display = open ? '' : 'none';   // hidden 속성은 display 클래스에 진다(머리말)
   };
