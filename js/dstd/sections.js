@@ -6647,7 +6647,7 @@ export default {
  },
  "section-component-59@main": {
   "id": "section-component-59@main",
-  "saved": "2026-12-27T00:44:45.547Z",
+  "saved": "2026-12-28T10:35:47.920Z",
   "rows": [
    {
     "kind": "sec",
@@ -6663,15 +6663,6 @@ export default {
     "note": "덧 머리 · 앱 켬 Component 절 kind · 블럭 59 · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    },
    {
-    "mol": "mol-btn",
-    "label": "none",
-    "val": {
-     "0-0": "Add to favorites"
-    },
-    "rid": "stk-fav-add",
-    "note": "#stk-fav-add · js/props/prop-sticker.js:467 «★ 추가» · kind 머리 도구(headTools) · 산 단추(꼴이 즐겨찾기 못 되면 잠깐 aria-disabled = 앱 값) · 끝 칸 부품 없음 → 참 분자 mol-btn(Q10 · U403 G4 지디 261227) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
-   },
-   {
     "mol": "mol-hint",
     "label": "none",
     "val": {
@@ -6685,7 +6676,8 @@ export default {
     "label": "short",
     "lab": "@lbl-shape",
     "rid": "stk-shape-group",
-    "note": "#stk-shape-group · js/props/prop-sticker.js:223 · 단추 5(Circle·Square·Burst·Text·Line highlighter) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
+    "note": "#stk-shape-group · js/props/prop-sticker.js:223 · 단추 5(Circle·Square·Burst·Text·Line highlighter) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측) · catfix: 스티커 켬 ④(탑-b u403lv · 지디 261228): «★ 추가» = 끝 칸 ☆(end-slot-fav · 앱 #stk-fav-add prop-chain-btn) · mol-btn 줄 걷음 · Shape 줄 끝 칸",
+    "end": "end-slot-fav"
    },
    {
     "kind": "sec",
@@ -6817,11 +6809,11 @@ export default {
     "note": "#stk-sub-text · js/props/prop-sticker.js:439 · 절 #stk-mark-section · 원·버스트만 · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    }
   ],
-  "ids": "Component 절 · 블럭 59 · sticker · js/props/prop-sticker.js · ★새 문서(상태 D 만 · 기본 스티커(원) 스티커 · prop-sticker.js renderPanel kind·content·special(:463~488))\n출처 = U403 D4 d4b kind·content·special · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-kind · stk-fav-add · stk-fav-grid · stk-shape-group · sec-d-content · stk-mode-img · stk-text · sec-d-special-burst · stk-burst-teeth-num · stk-burst-depth-num · stk-burst-round-num · stk-burst-ring · sec-d-special-mark · stk-ring-text · stk-ring-size-num · stk-ring-bc · stk-sub-text"
+  "ids": "Component 절 · 블럭 59 · sticker · js/props/prop-sticker.js · ★새 문서(상태 D 만 · 기본 스티커(원) 스티커 · prop-sticker.js renderPanel kind·content·special(:463~488))\n출처 = U403 D4 d4b kind·content·special · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-kind · stk-fav-grid · stk-shape-group · sec-d-content · stk-mode-img · stk-text · sec-d-special-burst · stk-burst-teeth-num · stk-burst-depth-num · stk-burst-round-num · stk-burst-ring · sec-d-special-mark · stk-ring-text · stk-ring-size-num · stk-ring-bc · stk-sub-text"
  },
  "section-component-60@main": {
   "id": "section-component-60@main",
-  "saved": "2026-12-26T17:02:44.824Z",
+  "saved": "2026-12-28T10:35:47.920Z",
   "rows": [
    {
     "kind": "sec",
@@ -6837,15 +6829,6 @@ export default {
     "note": "덧 머리 · 앱 켬 Component 절 kind · 블럭 60 · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    },
    {
-    "mol": "mol-btn",
-    "label": "none",
-    "val": {
-     "0-0": "Add to favorites"
-    },
-    "rid": "stk-fav-add",
-    "note": "#stk-fav-add · js/props/prop-sticker.js:467 «★ 추가» · kind 머리 도구(headTools) · 산 단추(꼴이 즐겨찾기 못 되면 잠깐 aria-disabled = 앱 값) · 끝 칸 부품 없음 → 참 분자 mol-btn(Q10 · U403 G4 지디 261227) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
-   },
-   {
     "mol": "mol-hint",
     "label": "none",
     "val": {
@@ -6859,7 +6842,8 @@ export default {
     "label": "short",
     "lab": "@lbl-shape",
     "rid": "stk-shape-group",
-    "note": "#stk-shape-group · js/props/prop-sticker.js:223 · 단추 5(Circle·Square·Burst·Text·Line highlighter) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
+    "note": "#stk-shape-group · js/props/prop-sticker.js:223 · 단추 5(Circle·Square·Burst·Text·Line highlighter) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측) · catfix: 스티커 켬 ④(탑-b u403lv · 지디 261228): «★ 추가» = 끝 칸 ☆(end-slot-fav · 앱 #stk-fav-add prop-chain-btn) · mol-btn 줄 걷음 · Shape 줄 끝 칸",
+    "end": "end-slot-fav"
    },
    {
     "mol": "mol-select",
@@ -6869,11 +6853,11 @@ export default {
     "note": "#stk-preset-select · js/props/prop-sticker.js:258 · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    }
   ],
-  "ids": "Component 절 · 블럭 60 · sticker · js/props/prop-sticker.js · ★새 문서(상태 D 만 · 글 스티커 스티커 · prop-sticker.js renderPanel kind·content·special(:463~488))\n출처 = U403 D4 d4b app:component/kind · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-kind · stk-fav-add · stk-fav-grid · stk-shape-group · stk-preset-select"
+  "ids": "Component 절 · 블럭 60 · sticker · js/props/prop-sticker.js · ★새 문서(상태 D 만 · 글 스티커 스티커 · prop-sticker.js renderPanel kind·content·special(:463~488))\n출처 = U403 D4 d4b app:component/kind · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-kind · stk-fav-grid · stk-shape-group · stk-preset-select"
  },
  "section-component-61@main": {
   "id": "section-component-61@main",
-  "saved": "2026-12-26T17:02:44.824Z",
+  "saved": "2026-12-28T10:35:47.920Z",
   "rows": [
    {
     "kind": "sec",
@@ -6889,15 +6873,6 @@ export default {
     "note": "덧 머리 · 앱 켬 Component 절 kind · 블럭 61 · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    },
    {
-    "mol": "mol-btn",
-    "label": "none",
-    "val": {
-     "0-0": "Add to favorites"
-    },
-    "rid": "stk-fav-add",
-    "note": "#stk-fav-add · js/props/prop-sticker.js:467 «★ 추가» · kind 머리 도구(headTools) · 산 단추(꼴이 즐겨찾기 못 되면 잠깐 aria-disabled = 앱 값) · 끝 칸 부품 없음 → 참 분자 mol-btn(Q10 · U403 G4 지디 261227) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
-   },
-   {
     "mol": "mol-hint",
     "label": "none",
     "val": {
@@ -6911,7 +6886,8 @@ export default {
     "label": "short",
     "lab": "@lbl-shape",
     "rid": "stk-shape-group",
-    "note": "#stk-shape-group · js/props/prop-sticker.js:223 · 단추 5(Circle·Square·Burst·Text·Line highlighter) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
+    "note": "#stk-shape-group · js/props/prop-sticker.js:223 · 단추 5(Circle·Square·Burst·Text·Line highlighter) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측) · catfix: 스티커 켬 ④(탑-b u403lv · 지디 261228): «★ 추가» = 끝 칸 ☆(end-slot-fav · 앱 #stk-fav-add prop-chain-btn) · mol-btn 줄 걷음 · Shape 줄 끝 칸",
+    "end": "end-slot-fav"
    },
    {
     "kind": "sec",
@@ -6936,11 +6912,11 @@ export default {
     "note": "#stk-icon-replace · js/props/prop-sticker.js:267 · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    }
   ],
-  "ids": "Component 절 · 블럭 61 · sticker · js/props/prop-sticker.js · ★새 문서(상태 D 만 · 아이콘 스티커 스티커 · prop-sticker.js renderPanel kind·content·special(:463~488))\n출처 = U403 D4 d4b kind·content · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-kind · stk-fav-add · stk-fav-grid · stk-shape-group · sec-d-content · stk-icon-replace"
+  "ids": "Component 절 · 블럭 61 · sticker · js/props/prop-sticker.js · ★새 문서(상태 D 만 · 아이콘 스티커 스티커 · prop-sticker.js renderPanel kind·content·special(:463~488))\n출처 = U403 D4 d4b kind·content · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-kind · stk-fav-grid · stk-shape-group · sec-d-content · stk-icon-replace"
  },
  "section-component-62@main": {
   "id": "section-component-62@main",
-  "saved": "2026-12-26T17:02:44.824Z",
+  "saved": "2026-12-28T10:35:47.920Z",
   "rows": [
    {
     "kind": "sec",
@@ -6948,21 +6924,13 @@ export default {
     "end": false,
     "endPart": "",
     "ends": [
+     "end-slot-fav",
      "end-slot-fold"
     ],
     "fill": {},
     "state": "kind",
     "rid": "sec-d-kind",
-    "note": "덧 머리 · 앱 켬 Component 절 kind · 블럭 62 · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
-   },
-   {
-    "mol": "mol-btn",
-    "label": "none",
-    "val": {
-     "0-0": "Add to favorites"
-    },
-    "rid": "stk-fav-add",
-    "note": "#stk-fav-add · js/props/prop-sticker.js:467 «★ 추가» · kind 머리 도구(headTools) · 산 단추(꼴이 즐겨찾기 못 되면 잠깐 aria-disabled = 앱 값) · 끝 칸 부품 없음 → 참 분자 mol-btn(Q10 · U403 G4 지디 261227) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
+    "note": "덧 머리 · 앱 켬 Component 절 kind · 블럭 62 · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측) · 머리 끝 칸 end-slot-fav·end-slot-fold"
    },
    {
     "mol": "mol-hint",
@@ -7086,11 +7054,11 @@ export default {
     "note": "#stk-coin-lock · js/props/prop-sticker-coin.js:83 · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    }
   ],
-  "ids": "Component 절 · 블럭 62 · sticker · js/props/prop-sticker-coin.js · ★새 문서(상태 D 만 · 코인 스티커 스티커 · prop-sticker.js renderPanel kind·content·special(:463~488))\n출처 = U403 D4 d4b kind·special · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-kind · stk-fav-add · stk-fav-grid · sec-d-special-coin · stk-coin-reroll · stk-coin-seed · stk-coin-metal · stk-coin-face · stk-coin-side · stk-coin-glyph · stk-coin-glyphs · stk-coin-k-num · stk-coin-gloss-num · stk-coin-blur-num · stk-coin-lock"
+  "ids": "Component 절 · 블럭 62 · sticker · js/props/prop-sticker-coin.js · ★새 문서(상태 D 만 · 코인 스티커 스티커 · prop-sticker.js renderPanel kind·content·special(:463~488))\n출처 = U403 D4 d4b kind·special · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-kind · stk-fav-grid · sec-d-special-coin · stk-coin-reroll · stk-coin-seed · stk-coin-metal · stk-coin-face · stk-coin-side · stk-coin-glyph · stk-coin-glyphs · stk-coin-k-num · stk-coin-gloss-num · stk-coin-blur-num · stk-coin-lock"
  },
  "section-component-63@main": {
   "id": "section-component-63@main",
-  "saved": "2026-12-26T17:02:44.824Z",
+  "saved": "2026-12-28T10:35:47.920Z",
   "rows": [
    {
     "kind": "sec",
@@ -7106,15 +7074,6 @@ export default {
     "note": "덧 머리 · 앱 켬 Component 절 kind · 블럭 63 · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    },
    {
-    "mol": "mol-btn",
-    "label": "none",
-    "val": {
-     "0-0": "Add to favorites"
-    },
-    "rid": "stk-fav-add",
-    "note": "#stk-fav-add · js/props/prop-sticker.js:467 «★ 추가» · kind 머리 도구(headTools) · 산 단추(꼴이 즐겨찾기 못 되면 잠깐 aria-disabled = 앱 값) · 끝 칸 부품 없음 → 참 분자 mol-btn(Q10 · U403 G4 지디 261227) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
-   },
-   {
     "mol": "mol-hint",
     "label": "none",
     "val": {
@@ -7128,7 +7087,8 @@ export default {
     "label": "short",
     "lab": "@lbl-shape",
     "rid": "stk-shape-group",
-    "note": "#stk-shape-group · js/props/prop-sticker.js:223 · 단추 5(Circle·Square·Burst·Text·Line highlighter) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
+    "note": "#stk-shape-group · js/props/prop-sticker.js:223 · 단추 5(Circle·Square·Burst·Text·Line highlighter) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측) · catfix: 스티커 켬 ④(탑-b u403lv · 지디 261228): «★ 추가» = 끝 칸 ☆(end-slot-fav · 앱 #stk-fav-add prop-chain-btn) · mol-btn 줄 걷음 · Shape 줄 끝 칸",
+    "end": "end-slot-fav"
    },
    {
     "mol": "mol-ipick",
@@ -7188,11 +7148,11 @@ export default {
     "note": "#stk-hlb-period-num · js/props/prop-sticker.js:323 · wavy 만 · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    }
   ],
-  "ids": "Component 절 · 블럭 63 · sticker · js/props/prop-sticker.js · ★새 문서(상태 D 만 · 형광 B(선 형광펜) 스티커 · prop-sticker.js renderPanel kind·content·special(:463~488))\n출처 = U403 D4 d4b kind·special · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-kind · stk-fav-add · stk-fav-grid · stk-shape-group · stk-hlb-doodle-group · sec-d-special-highlight · stk-hlb-style-group · stk-hlb-thick-num · stk-hlb-amp-num · stk-hlb-period-num"
+  "ids": "Component 절 · 블럭 63 · sticker · js/props/prop-sticker.js · ★새 문서(상태 D 만 · 형광 B(선 형광펜) 스티커 · prop-sticker.js renderPanel kind·content·special(:463~488))\n출처 = U403 D4 d4b kind·special · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-kind · stk-fav-grid · stk-shape-group · stk-hlb-doodle-group · sec-d-special-highlight · stk-hlb-style-group · stk-hlb-thick-num · stk-hlb-amp-num · stk-hlb-period-num"
  },
  "section-component-64@main": {
   "id": "section-component-64@main",
-  "saved": "2026-12-26T17:02:44.824Z",
+  "saved": "2026-12-28T10:35:47.920Z",
   "rows": [
    {
     "kind": "sec",
@@ -7208,15 +7168,6 @@ export default {
     "note": "덧 머리 · 앱 켬 Component 절 kind · 블럭 64 · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    },
    {
-    "mol": "mol-btn",
-    "label": "none",
-    "val": {
-     "0-0": "Add to favorites"
-    },
-    "rid": "stk-fav-add",
-    "note": "#stk-fav-add · js/props/prop-sticker.js:467 «★ 추가» · kind 머리 도구(headTools) · 산 단추(꼴이 즐겨찾기 못 되면 잠깐 aria-disabled = 앱 값) · 끝 칸 부품 없음 → 참 분자 mol-btn(Q10 · U403 G4 지디 261227) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
-   },
-   {
     "mol": "mol-hint",
     "label": "none",
     "val": {
@@ -7230,14 +7181,15 @@ export default {
     "label": "short",
     "lab": "@lbl-shape",
     "rid": "stk-shape-group",
-    "note": "#stk-shape-group · js/props/prop-sticker.js:223 · 단추 5(Circle·Square·Burst·Text·Line highlighter) + 옛 형광 단추(:238 · 지금 A 인 블럭만) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
+    "note": "#stk-shape-group · js/props/prop-sticker.js:223 · 단추 5(Circle·Square·Burst·Text·Line highlighter) + 옛 형광 단추(:238 · 지금 A 인 블럭만) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측) · catfix: 스티커 켬 ④(탑-b u403lv · 지디 261228): «★ 추가» = 끝 칸 ☆(end-slot-fav · 앱 #stk-fav-add prop-chain-btn) · mol-btn 줄 걷음 · Shape 줄 끝 칸",
+    "end": "end-slot-fav"
    }
   ],
-  "ids": "Component 절 · 블럭 64 · sticker · js/props/prop-sticker.js · ★새 문서(상태 D 만 · 형광(옛 면 형광펜 A) 스티커 · prop-sticker.js renderPanel kind·content·special(:463~488))\n출처 = U403 D4 d4b app:component/kind · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-kind · stk-fav-add · stk-fav-grid · stk-shape-group"
+  "ids": "Component 절 · 블럭 64 · sticker · js/props/prop-sticker.js · ★새 문서(상태 D 만 · 형광(옛 면 형광펜 A) 스티커 · prop-sticker.js renderPanel kind·content·special(:463~488))\n출처 = U403 D4 d4b app:component/kind · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-kind · stk-fav-grid · stk-shape-group"
  },
  "section-component-65@main": {
   "id": "section-component-65@main",
-  "saved": "2026-12-26T17:02:44.824Z",
+  "saved": "2026-12-28T10:35:47.920Z",
   "rows": [
    {
     "kind": "sec",
@@ -7245,21 +7197,13 @@ export default {
     "end": false,
     "endPart": "",
     "ends": [
+     "end-slot-fav",
      "end-slot-fold"
     ],
     "fill": {},
     "state": "kind",
     "rid": "sec-d-kind",
-    "note": "덧 머리 · 앱 켬 Component 절 kind · 블럭 65 · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
-   },
-   {
-    "mol": "mol-btn",
-    "label": "none",
-    "val": {
-     "0-0": "Add to favorites"
-    },
-    "rid": "stk-fav-add",
-    "note": "#stk-fav-add · js/props/prop-sticker.js:467 «★ 추가» · kind 머리 도구(headTools) · 산 단추(꼴이 즐겨찾기 못 되면 잠깐 aria-disabled = 앱 값) · 끝 칸 부품 없음 → 참 분자 mol-btn(Q10 · U403 G4 지디 261227) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
+    "note": "덧 머리 · 앱 켬 Component 절 kind · 블럭 65 · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측) · 머리 끝 칸 end-slot-fav·end-slot-fold"
    },
    {
     "mol": "mol-hint",
@@ -7321,11 +7265,11 @@ export default {
     "note": "#stk-arrow-reroll · js/props/prop-sticker-arrow.js:74 · hand 만 · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    }
   ],
-  "ids": "Component 절 · 블럭 65 · sticker · js/props/prop-sticker-arrow.js · ★새 문서(상태 D 만 · 화살표 선 스티커 · prop-sticker.js renderPanel kind·content·special(:463~488))\n출처 = U403 D4 d4b kind·special · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-kind · stk-fav-add · stk-fav-grid · sec-d-special-arrow-line · stk-arrow-kind · stk-arrow-head · stk-arrow-tip · stk-arrow-bend · stk-arrow-reroll"
+  "ids": "Component 절 · 블럭 65 · sticker · js/props/prop-sticker-arrow.js · ★새 문서(상태 D 만 · 화살표 선 스티커 · prop-sticker.js renderPanel kind·content·special(:463~488))\n출처 = U403 D4 d4b kind·special · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-kind · stk-fav-grid · sec-d-special-arrow-line · stk-arrow-kind · stk-arrow-head · stk-arrow-tip · stk-arrow-bend · stk-arrow-reroll"
  },
  "section-component-66@main": {
   "id": "section-component-66@main",
-  "saved": "2026-12-26T17:02:44.824Z",
+  "saved": "2026-12-28T10:35:47.920Z",
   "rows": [
    {
     "kind": "sec",
@@ -7333,21 +7277,13 @@ export default {
     "end": false,
     "endPart": "",
     "ends": [
+     "end-slot-fav",
      "end-slot-fold"
     ],
     "fill": {},
     "state": "kind",
     "rid": "sec-d-kind",
-    "note": "덧 머리 · 앱 켬 Component 절 kind · 블럭 66 · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
-   },
-   {
-    "mol": "mol-btn",
-    "label": "none",
-    "val": {
-     "0-0": "Add to favorites"
-    },
-    "rid": "stk-fav-add",
-    "note": "#stk-fav-add · js/props/prop-sticker.js:467 «★ 추가» · kind 머리 도구(headTools) · 산 단추(꼴이 즐겨찾기 못 되면 잠깐 aria-disabled = 앱 값) · 끝 칸 부품 없음 → 참 분자 mol-btn(Q10 · U403 G4 지디 261227) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
+    "note": "덧 머리 · 앱 켬 Component 절 kind · 블럭 66 · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측) · 머리 끝 칸 end-slot-fav·end-slot-fold"
    },
    {
     "mol": "mol-hint",
@@ -7359,7 +7295,7 @@ export default {
     "note": "#stk-fav-grid · js/props/prop-sticker.js:219 · 즐겨찾기 칸 · 머리 «★ 추가» #stk-fav-add(:464) · 덩이째(옛 몸 그대로) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    }
   ],
-  "ids": "Component 절 · 블럭 66 · sticker · js/props/prop-sticker.js · ★새 문서(상태 D 만 · 글로우 스티커 · prop-sticker.js renderPanel kind·content·special(:463~488))\n출처 = U403 D4 d4b app:component/kind · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-kind · stk-fav-add · stk-fav-grid"
+  "ids": "Component 절 · 블럭 66 · sticker · js/props/prop-sticker.js · ★새 문서(상태 D 만 · 글로우 스티커 · prop-sticker.js renderPanel kind·content·special(:463~488))\n출처 = U403 D4 d4b app:component/kind · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-kind · stk-fav-grid"
  },
  "section-component-67@main": {
   "id": "section-component-67@main",
@@ -7626,7 +7562,7 @@ export default {
  },
  "section-component-73@main": {
   "id": "section-component-73@main",
-  "saved": "2026-12-26T17:02:44.824Z",
+  "saved": "2026-12-28T10:35:47.920Z",
   "rows": [
    {
     "kind": "sec",
@@ -7634,21 +7570,13 @@ export default {
     "end": false,
     "endPart": "",
     "ends": [
+     "end-slot-fav",
      "end-slot-fold"
     ],
     "fill": {},
     "state": "kind",
     "rid": "sec-d-kind",
-    "note": "덧 머리 · 앱 켬 Component 절 kind · 블럭 73 · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
-   },
-   {
-    "mol": "mol-btn",
-    "label": "none",
-    "val": {
-     "0-0": "Add to favorites"
-    },
-    "rid": "stk-fav-add",
-    "note": "#stk-fav-add · js/props/prop-sticker.js:467 «★ 추가» · kind 머리 도구(headTools) · 산 단추(꼴이 즐겨찾기 못 되면 잠깐 aria-disabled = 앱 값) · 끝 칸 부품 없음 → 참 분자 mol-btn(Q10 · U403 G4 지디 261227) · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
+    "note": "덧 머리 · 앱 켬 Component 절 kind · 블럭 73 · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측) · 머리 끝 칸 end-slot-fav·end-slot-fold"
    },
    {
     "mol": "mol-hint",
@@ -7765,7 +7693,7 @@ export default {
     "note": "#stk-count-renumber · js/props/prop-sticker-count.js:222 · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    }
   ],
-  "ids": "Component 절 · 블럭 73 · sticker · js/props/prop-sticker-count.js · ★새 문서(상태 D 만 · 숫자 표시(마킹) 스티커 · prop-sticker.js renderPanel kind·content·special(:463~488))\n출처 = U403 D4 d4b kind·content·special · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-kind · stk-fav-add · stk-fav-grid · stk-count-presets · stk-count-style · stk-count-glyph · stk-count-icon-pick · stk-count-shape · sec-d-content · stk-count-label · stk-count-label-pos · sec-d-special-marking · stk-count-group · stk-count-start · stk-count-renumber"
+  "ids": "Component 절 · 블럭 73 · sticker · js/props/prop-sticker-count.js · ★새 문서(상태 D 만 · 숫자 표시(마킹) 스티커 · prop-sticker.js renderPanel kind·content·special(:463~488))\n출처 = U403 D4 d4b kind·content·special · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-kind · stk-fav-grid · stk-count-presets · stk-count-style · stk-count-glyph · stk-count-icon-pick · stk-count-shape · sec-d-content · stk-count-label · stk-count-label-pos · sec-d-special-marking · stk-count-group · stk-count-start · stk-count-renumber"
  },
  "section-component-74@main": {
   "id": "section-component-74@main",

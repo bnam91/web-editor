@@ -141,6 +141,7 @@ const END_HTML = {
 export const SLIDE_BTN = '<button type="button" class="prop-chain-btn ui-lay-slide" data-part="end-slot" aria-pressed="false" title="Slide mode — use sliders for size, padding and gap (click again for number fields)" aria-label="Slide mode"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M1.5 6h9"/><circle cx="7.5" cy="6" r="1.8" fill="currentColor"/></svg></button>';   // catalog.js 에서 옮김(261222 #15 · 8910 embed 도 같은 그림)
 /* #15 절 문서가 쓰는 끝 칸 셋 — catalog.js 가 안 실린 8910 embed 에서도 그려지게 asm 기본 표에(메뉴 END_PARTS 엔 안 넣음 · catalog addEnd 는 있으면 안 덮음) */
 export const OVERLAY_BTN = (on = false) => `<button type="button" class="prop-chain-btn${on ? ' active' : ''}" data-part="end-slot" aria-pressed="${on}" aria-label="Dark overlay" title="Overlay"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1.5" y="1.5" width="9" height="9" rx="1"/><path d="M1.5 6.5h9v3a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1z" fill="currentColor"/></svg></button>`;   // 앱 prop-asset.js 102 마크업 그대로(id 만 뗌) · 현빈 261222 PARTS-ENDSLOT-OVERLAY-01
+const FAV_BTN = '<button type="button" class="prop-chain-btn" data-part="end-slot" title="Add to favorites" aria-label="Add to favorites">☆</button>';
 export const DICE_BTN = (app) => `<button type="button" class="prop-icon-btn" data-part="end-slot" title="Reroll" aria-label="Reroll">${(app || A).DICE_ICON_SVG}</button>`;   // 8910 ICN.dice 자리 꼴(무늬 번호 줄 끝 칸 prop-icon-btn) · 그림 = 앱 _helpers DICE_ICON_SVG · PARTS-ENDSLOT-DICE-01
 const endOfA = (html, key) => (String(html).match(new RegExp(`<button[^>]*(?:id="${key}"|aria-label="${key}")[^>]*>[\\s\\S]*?</button>`)) || [''])[0];   // catalog.js endOf 와 같은 떼기
 /* 끝 칸 다섯 = 앱 함수 출력에서 떼기(catalog.js 부품 표 draw 와 같은 부름) — 8910 embed(catalog.js 안 실림)에서도 그려지게(차례 ③ · 261222) */
@@ -152,6 +153,7 @@ Object.assign(END_HTML, {
   'end-slot-eye': () => { const p = uid(); return endOfA(A.fillSectionHTML({ prefix: p, colorHtml: A.colorFieldHTML({ idPrefix: `${p}c`, hex: '#3B82F6', alpha: 100 }), std: true }), `${p}-eye`); } });
 Object.assign(END_HTML, { 'end-slot-align-target': () => ALIGN_TARGET2(''), 'end-slot-overlay': () => OVERLAY_BTN(), 'end-slot-dice': () => DICE_BTN(),   // 현빈 261222 ⑤ — 자식 정렬 토글 = 끝 칸(앱 data-part=end-slot)
   'end-slot-pin': () => { const p = uid(); return endOfA(A.layoutSizeRowHTML({ prefix: p, w: { id: `${p}-w`, value: 1, max: 9 }, h: { id: `${p}-h`, value: 1, max: 9 }, end: { id: `${p}-pin`, on: false, title: 'Pin height', icon: '📌' }, dims: true }), `${p}-pin`); },   /* 8910 불러오기에도(261223) */
+  'end-slot-fav': () => FAV_BTN,   /* 스티커 켬 ④(탑-b u403lv 3f3d546e7 · 지디 261228) — 앱 켬 #stk-fav-add 꼴 그대로(prop-chain-btn ☆ · title/aria Add to favorites) */
   'end-slot-style-code': () => STYLE_CODE_BTN, 'end-slot-lorem': () => LOREM_BTN,
   'end-slot-app-eye': () => A.appearanceHeadToolsHTML({ prefix: uid() }),
   'end-slot-slide': () => SLIDE_BTN, 'end-slot-align-text': () => A._alignTextChainHTML().replace(/<svg[\s\S]*<\/svg>/, PROP_ICONS.alignText),   /* 텍스트 사슬(현빈 261223 정함) */
@@ -322,7 +324,7 @@ function rowRender(R, ri) {
   const body = R.mode === 'pick' ? R.tile : parse(R.num).body;
   const r = build(body, short);
   if (r.err) return { r, short, sk: '', lk: `<span class="err" style="grid-column:1 / -1">⚠ ${esc(r.err)}</span>` };
-  const LB = `<span class="labtxt" title="${esc(R.lab)}">${esc(R.lab) || '&nbsp;'}</span>`;
+  const LB = `<span class="labtxt" title="${esc(R.tip || R.lab)}">${esc(R.lab) || '&nbsp;'}</span>`;
   const cellLabs = R.label === 'top' && String(R.lab || '').includes('|') && !r.err && r.lines[0] ? String(R.lab).split('|') : null;   // 칸마다 줄 위 라벨(«Line Height|Letter Spacing» · 8910 표준 3+3 꼴 · 261222 차례 ③) — 첫 줄 칸 폭 그대로
   const lab = cellLabs ? `<div class="toplab cellabs" style="grid-column:1 / 7;display:grid;gap:4px;grid-template-columns:${r.lines[0].w.map((n) => (n || 1) + 'fr').join(' ')}">${r.lines[0].w.map((n, ci) => `<span class="labtxt">${esc(cellLabs[ci] || '')}</span>`).join('')}</div>` : R.label === 'top' ? `<span class="toplab">${LB}</span>` : '';
   let sk = lab, lk = lab;
@@ -573,7 +575,8 @@ export const labText = (t, short = false) => String(t ?? '').replace(/@(lbl-[a-z
 export const koAppText = (html) => { if (LBL.lang !== 'ko') return html; const M = {}; Object.values(LBL.dict).forEach((e) => { if (e.en && (e.ko || e.ko_suggest)) M[e.en] = e.ko || e.ko_suggest; });
   return String(html).replace(/(<(span|label|b)\b[^>]*>)([^<>]{1,40})(<\/\2>)/g, (m, o, tag, t, c) => (M[t.trim()] ? o + M[t.trim()] + c : m)); };
 /* 짧은 꼴 = label 'short' + 칸 있는 'top' 줄(앱 라벨 칸 같은 48px · 지디 261227 (가)) — 라벨만 줄(num '_' · toplab labonly)·sub 머리·모듈 줄 빼고 */
-const lblRow = (r) => (!r ? r : { ...r, ...(typeof r.lab === 'string' && r.lab.includes('@') && { lab: labText(r.lab, r.label === 'short' || (r.label === 'top' && !r.sub && !r.mod && r.num !== '_')) }), ...(typeof r.title === 'string' && r.title.startsWith('@') && { title: labText(r.title) }),
+const lblRow = (r) => (!r ? r : { ...r, ...(typeof r.lab === 'string' && /^@lbl-[a-z0-9-]+$/.test(r.lab) && LBL.dict[r.lab.slice(1)]?.tip && { tip: LBL.dict[r.lab.slice(1)].tip }),   /* tip = 라벨 title 뜻 풀이(labels.json · 62 «Header size» → «Header text size» · 탑-b u403ks) */
+  ...(typeof r.lab === 'string' && r.lab.includes('@') && { lab: labText(r.lab, r.label === 'short' || (r.label === 'top' && !r.sub && !r.mod && r.num !== '_')) }), ...(typeof r.title === 'string' && r.title.startsWith('@') && { title: labText(r.title) }),
   ...(r.val && Object.values(r.val).some((v) => String(v).includes('@lbl-')) && { val: Object.fromEntries(Object.entries(r.val).map(([k, v]) => [k, String(v).includes('@lbl-') ? labText(v) : v])) }) });   // 칸 값(체크 글 «@lbl-clip-content|on» 등)도 한/영
 const normRow = (x) => lblRow(normRow0(x));
 const normRow0 = (x) => { if (x.mol && (MOLS[x.mol] || MOL_ALIAS[x.mol])) { const al = MOL_ALIAS[x.mol], id = MOLS[x.mol] ? x.mol : al.id;   // 중립 분자(파일럿) · 옛 ID = 별명(그 옛 라벨이 기본)
