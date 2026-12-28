@@ -114,6 +114,7 @@
 .panel-body .prop-section > .prop-section.prop-kind-band[data-sec],
 .panel-body .prop-section > .prop-section.prop-sec-part[data-sec] { padding: 0; border-top: 0; margin: 0; }
 .panel-body .prop-section > .prop-section.prop-kind-band[data-sec] { padding-top: var(--ui-space-1_5); }
+.panel-body .prop-section > .prop-section.prop-kind-band[data-sec]:has(> .prop-sec-body .prop-std) { padding-bottom: var(--ui-sec-body-pb); }   /* hy-19 ⑧(대성 까닭 · 지디 판) — 8910 깃발 켬 = Type 띠가 표준 몸(apply.js:183 body.replaceChildren(std) · 덮개 몸이면 그 안)을 든 절 → 위 padding 0 이 :52 절 받침 16 을 지우던 것 되살림 · 끔(옛 머리 없는 띠) 무변 · 새 px 0 */
 .panel-body .prop-section > .prop-section.prop-sec-part[data-sec] + .prop-section.prop-sec-part[data-sec] { margin-top: var(--ui-space-1_5); }   /* 공용 S16(rpqa g1#40) — 조각 사이 = 줄 틈 6 하나(옛 8 = 한 절 안 틈 두 값) */
 .prop-kind-band-tools { display: flex; justify-content: flex-end; margin-top: var(--ui-space-1); }
 .panel-body > .prop-section.prop-sec-group { padding-bottom: var(--ui-sec-body-pb); padding-right: calc(var(--ui-space-2) + var(--ui-opt-col-w)); }
@@ -1578,3 +1579,22 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .prop-std-rest { margin-top: var(--ui-row-gap); }
 .prop-std-rest:not(:has(> :not([hidden]))) { margin-top: 0; }   /* 숨은 노드만 든 rest = 절 끝에 줄 틈 6 을 더함(Templates 끝 22 = 16 + 6 · W4 B1) */
 .prop-std .toplab { grid-column: 1 / 7; }   /* 줄 위 라벨 = 6 칸 전폭(8910 catalog.css .cat-asm .toplab 1 / 7 · «Dimensions» 178/178 안 잘림) · 짧은 라벨은 asm 인라인 1 / span 2 그대로 */
+/* 스티커 켬 ③(0.9.16 t3-sticker-on · 지디 판 hy-17) — 알파 든 색 칸(Ring color 등)이 8910 칸 안에서 hex 글 끝과 «100%» 가 붙음(:1574 auto · 1fr · auto · 칼럼 틈 0)
+ *   칼럼 사이 틈 한 칸(4) · 알파 없는 칸 = 47-5 규칙(text8910-fix · 이 바탕엔 아직 없음) 몫 · .prop-std 밖 무변 */
+.prop-std .look .slot .prop-color-field:has(> .prop-color-alpha) { column-gap: var(--ui-space-1); }
+/* 스티커 켬 ④ — 즐겨찾기 칸(#stk-fav-grid)이 비면 Type 절에 빈 줄 틈만 남음 → 깃발 켬(.prop-std)에서 빈 칸 줄 숨김 · 즐겨찾기 생기면 그대로 섬 */
+.prop-std .lrow:has(#stk-fav-grid:empty) { display: none; }
+/* 덧(지디 판 · 태양 168fb55f5 실측 «Favorites» 빈 줄 30) — 카탈로그 줄 stk-fav-grid(mol-hint 값 «Favorites» · sections.js 59·60·61·63·64…)는 남고 다리 열쇠 'stk-fav-grid:0-0' 가 걷혀
+ *   덩이(#stk-fav-grid)는 옛 몸(rest · .prop-std 밖)에 남음 → 위 줄이 안 먹음. 문서 줄 안에 «찬» 즐겨찾기 칸이 없으면 그 줄 숨김(빈 칸·칸 없음 둘 다) · 찬 칸은 rest 에서 그대로 보임 · 끔 무변 */
+.prop-std [data-rid="stk-fav-grid"]:not(:has(#stk-fav-grid:not(:empty))) { display: none; }
+/* 스티커 3x2 ⓑ(지디·대성 261228 · 카탈로그 103d4f4 mol-ipick3x2 = 짧은 라벨 칸 «하나» · 앞 ⑤ a23a2e8c5 «한 줄 nowrap» 갈음) — 덩이(#stk-shape-group) = 그 칸 안 3열 격자(칩 5 + ☆ 여섯째 같은 폭 · 줄 사이 = 칩 사이와 같은 틈 · 제 높이)
+ *   ⑧ 덧(대성 3392201 mol-ipick3x2-glyph · 현빈 (나)) — 62 코인 기호 #stk-coin-glyphs(_coin-look.js:69 · 직속 = .prop-align-btn 칩 다섯 $·₩·P·%·없음) 같은 3열 · 여섯째 = 빈 칸 · 63 Doodle 글 칩 = 칸당 ≈38 에 이름 안 들어가 3x2 안 넣음(카탈로그 한 줄 되돌림 몫)
+ *   hy-18: 옛 2줄 6칸 분자용 «칸 1.1 grid-row span 2 · 다른 칸·둘째 줄 숨김» 네 줄 걷음 — 걸 대상 없음 · span 2 가 둘째 줄 라벨·꼬리 빈칸을 암묵 행 둘(행 틈 ×2)로 밀어 Type 아래가 넓어지던 몫 · .prop-std 밖 무변 · 새 px 0 */
+.prop-std .look .slot :is(#stk-shape-group, #stk-coin-glyphs) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ui-space-1); }
+.prop-std .look .slot :is(#stk-shape-group, #stk-coin-glyphs) > :is(.prop-align-btn, .prop-chain-btn) { width: auto; min-width: 0; height: auto; min-height: var(--ui-input-h); padding: 0; margin: 0; }
+/* S0-4 B·C(지디 판 · f4 임자 찍기 grade-in/t3-sticker-on-G4.md «S0-4 임자») — 63 절 바닥 − 맨 아래 칸 = 16(+A 4)로
+ *   ① Highlight 33 = 16 + A + C×2: 진폭 줄 .stk-hlb-amp-row · 주기 줄 .stk-hlb-wavy-row(prop-sticker.js:328·330 · 선 꼴 따라 인라인 display none · 다리 sticker.js:64 줄째)가 닫힌 채 표준 줄(.lrow + .lrow 틈 6 · :1561)을 먹음 → 닫혀 있으면 그 표준 줄째 숨김(54-1 꼴 · 열리면 :512 flex 로 섬)
+ *   ② kind 24 = 20 + 4: Doodle 칩 무리 #stk-hlb-doodle-group = .prop-type-group margin-bottom --ui-space-1(:426) — 옛 몸은 .prop-row 안이면 :428 이 0 으로 끄는데 표준 칸(.slot) 안엔 안 걸림 → 표준 칸 안에서 0
+ *   끔(.prop-std 0) 무변 · 새 px 0 */
+.prop-std .lrow:has(:is(.stk-hlb-amp-row, .stk-hlb-wavy-row):is([style*="display:none"], [style*="display: none"])) { display: none; }
+.prop-std .look .slot #stk-hlb-doodle-group { margin-bottom: 0; }

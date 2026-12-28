@@ -3541,7 +3541,9 @@ export default {
    "used": [
     "app:prop-sticker-count.js:178"
    ],
-   "en_src": "app"
+   "en_src": "app",
+   "tip": "Label position",
+   "short_src": "지디 261228 스티커 G4 S0-3 — 73 짧은 라벨 «Label position» 말줄임 → 앱 글 «Label side»(prop-sticker-count.js:178 · title = tip)"
   },
   {
    "id": "lbl-label-size",
@@ -4540,12 +4542,14 @@ export default {
    "ko": "링 색",
    "ko_src": "제안 → 한글로 씀(현빈 261222 «제안 빼기 · 이상하면 수정 요청»)",
    "ko_suggest": "링 색",
-   "short_en": "",
+   "short_en": "Color",
    "kind": "row-label",
    "used": [
     "app:prop-sticker.js:438"
    ],
-   "en_src": "app"
+   "en_src": "app",
+   "tip": "Ring color",
+   "short_src": "지디 261228 스티커 켬 ① — Mark 절 안 뜻 섬(62 꼴) · title = tip"
   },
   {
    "id": "lbl-ring-size",
@@ -8025,6 +8029,7 @@ export default {
   {
    "id": "lbl-header-size",
    "en": "Header size",
+   "tip": "Header text size",
    "seen": [],
    "ko": "",
    "ko_src": "",
