@@ -6913,7 +6913,7 @@ export default {
  },
  "section-component-62@main": {
   "id": "section-component-62@main",
-  "saved": "2026-12-28T11:03:03.436Z",
+  "saved": "2026-12-28T12:16:56.395Z",
   "rows": [
    {
     "kind": "sec",
@@ -7005,11 +7005,11 @@ export default {
     "note": "#stk-coin-glyph · js/props/_coin-look.js:66 · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    },
    {
-    "mol": "mol-ipick",
+    "mol": "mol-ipick3x2-glyph",
     "label": "short",
     "lab": "@lbl-symbol",
     "rid": "stk-coin-glyphs",
-    "note": "#stk-coin-glyphs · js/props/_coin-look.js:69 · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
+    "note": "#stk-coin-glyphs · js/props/_coin-look.js:69 · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측) · catfix: 현빈 hy-19 (나) · 지디 261228 — 코인 기호 5칩 = Shape 와 같은 3×2(표준 일관 · 여섯째 빈 칸) · 다리 :0-0 덩이 그대로"
    },
    {
     "mol": "mol-num",
