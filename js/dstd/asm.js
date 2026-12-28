@@ -338,18 +338,18 @@ function rowRender(R, ri) {
   let sk = lab, lk = lab;
   if (R.label === 'top' && r.lines.length === 1 && r.lines[0].w.every((n) => !n)) return { r, short, sk, lk: `<span class="toplab labonly">${LB}</span>` };   // 줄묶음 머리(앱 .prop-field-label 한 줄) · 지디 261222 ④
   r.lines.forEach((l, li) => {
-    const labCell = short ? `<span class="toplab" style="grid-column:1 / span 2;align-self:center">${li ? '' : LB}</span>` : '';
-    const st = `grid-column:${short ? 3 : 1} / ${R.end2 ? 6 : 7};display:grid;gap:4px;grid-template-columns:${l.w.map((n, ci) => (/^numn?$/.test(R.fill?.[li + '-' + ci] || '') ? `minmax(60px, ${n || 1}fr)` : (n || 1) + 'fr')).join(' ')}`;   // 숫자 칸 바닥 60px(지디 261228 · 48 이면 단위 든 13 lnr-startangle(°) 아직 잘림 · 60 밑 칸 = 이 줄 쓰는 6 칸뿐(srv 덤프) · 8910 «숫자 보임» — mol-slider 3*1 짧은 라벨 칸 28px 에 손잡이 16 + 숫자 0 이던 것) · 넓은 칸 무변
+    const labCell = short ? `<span class="toplab" style="grid-column:1 / span ${R.end2 ? 1 : 2};align-self:center">${li ? '' : LB}</span>` : '';
+    const st = `grid-column:${short ? (R.end2 ? 2 : 3) : 1} / ${R.end2 ? 6 : 7};display:grid;gap:4px;grid-template-columns:${l.w.map((n, ci) => (/^numn?$/.test(R.fill?.[li + '-' + ci] || '') ? `minmax(60px, ${n || 1}fr)` : (n || 1) + 'fr')).join(' ')}`;   // 숫자 칸 바닥 60px(지디 261228 · 48 이면 단위 든 13 lnr-startangle(°) 아직 잘림 · 60 밑 칸 = 이 줄 쓰는 6 칸뿐(srv 덤프) · 8910 «숫자 보임» — mol-slider 3*1 짧은 라벨 칸 28px 에 손잡이 16 + 숫자 0 이던 것) · 넓은 칸 무변
     sk += labCell + `<div style="${st}">${l.w.map((n, ci) => { const k = `${ri}:${li}-${ci}`, f = partOf(R.fill[li + '-' + ci]);
       return n ? `<span class="cell slot" data-k="${k}" title="${li + 1}.${ci + 1} = ${f ? esc(slotId(R.fill[li + '-' + ci])) : '빈칸'}"><b>${u(n)}</b>${f ? `<i class="pn">${esc(slotId(R.fill[li + '-' + ci]).replace(/@main$/, ''))}</i>` : ''}</span>` : '<span class="cell" style="opacity:.5"><b>_</b></span>'; }).join('')}</div>`;
     lk += labCell + `<div style="${st}">${l.w.map((n, ci) => { const k = `${ri}:${li}-${ci}`, f = partOf(R.fill[li + '-' + ci]);
       return n ? `<span class="slot" data-k="${k}" title="${f ? esc(slotId(R.fill[li + '-' + ci])) + ' · 눌러 바꾸기' : '눌러 부품 넣기'}">${f ? f[3]((R.val || {})[li + '-' + ci]) : '<span class="in empty">＋</span>'}</span>` : '<span></span>'; }).join('')}</div>`;
     const idl = `<div class="idline" style="${st}">${l.w.map((n, ci) => { const id = n && R.fill[li + '-' + ci] ? slotId(R.fill[li + '-' + ci]) : ''; return `<i class="slotid" title="${esc(id)}">${esc(id.replace(/@main$/, ''))}</i>`; }).join('')}</div>`;   // ③ 칸 밑 부품 ID 줄(칸 안에 넣으면 컨트롤이 눌림) · 끝 칸 뒤에 붙임(앞이면 끝 칸이 다음 줄로 밀림)
     if (li === 0 && !end) lk += '<span class="eghost" style="grid-column:7" aria-hidden="true"></span>';   // S4 끝 칸 자리 = 늘 보임
+    if (li === 0 && R.end2 && END_HTML[R.end2]) { const k2 = `${ri}:end2`;   /* 둘째 끝 칸(end2 · 6열 오른끝) — 칠 줄 눈·− 나란히(A2 · 지디 261229) · ★끝 칸(7열)보다 «먼저» 그림: 그리드 자동 놓기 커서가 7열 뒤라 6열이 다음 줄로 밀리던 것(e3c7 G4 y+28) */
+      sk += `<span class="cell end slot" data-k="${k2}" style="grid-column:6;justify-self:end">${endSvg(R.end2)}</span>`; lk += `<span class="eb slot secb real" data-k="${k2}" style="grid-column:6;justify-self:end" title="${R.end2}">${END_HTML[R.end2]()}</span>`; }
     if (li === 0 && end) { const ep = ENDP[R.endPart] || (END_HTML[R.endPart] && [R.endPart, R.endPart]), on = !!(ep && ep[0]), k = `${ri}:end`;
       sk += `<span class="cell end slot" data-k="${k}" style="grid-column:7">${on ? endSvg(R.endPart) : 'e'}</span>`; lk += `<span class="eb slot secb${on ? ' real' : ''}" data-k="${k}" style="grid-column:7" title="${on ? ep[1] : '눌러 버튼 고르기'}">${on ? END_HTML[R.endPart]() : 'e'}</span>`; }
-    if (li === 0 && R.end2 && END_HTML[R.end2]) { const k2 = `${ri}:end2`;   /* 둘째 끝 칸(end2 · 6열 오른끝 · 값 칸은 6열 앞까지) — 칠 줄 눈·− 나란히(A2 · 지디 261229) */
-      sk += `<span class="cell end slot" data-k="${k2}" style="grid-column:6;justify-self:end">${endSvg(R.end2)}</span>`; lk += `<span class="eb slot secb real" data-k="${k2}" style="grid-column:6;justify-self:end" title="${R.end2}">${END_HTML[R.end2]()}</span>`; }
     if (labCell) lk += `<span style="grid-column:1 / span 2"></span>`; lk += idl;
   });
   return { r, short, sk, lk };

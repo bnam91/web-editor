@@ -15,7 +15,7 @@ const SKIP = { skip: ['*'], notes: ['현빈 261223 확정(추천대로) ⑥ 이 
 /* 묶음 공용 몫(U403 A5 · 261227) — chart 다섯 블럭 같은 꼴 · G1 뒤 F4 손이 이어받음
  * 흐름 정렬 줄 = 칸 0-0 줄째(가로 셋 + 세로 셋 · R1-012·076) · 끝 칸 = 텍스트 사슬 단추(0-0 줄 안에서 꺼냄)
  * Templates = card 묶음과 같은 칸 열쇠(판정 ⑤ · 줄 열쇠면 덩이째 #blk-tpl-form 이 첫 줄로 감 · apply.js 는 template 다리 있을 때만 표준 줄) · Background 줄 = 블럭 바탕 칠이 없으면 흐림 */
-const POS_ALIGN = { 'alignment:0-0': '[data-float-align-row]', 'alignment:end': '[data-align-text-chain]' };
+const POS_ALIGN = { 'alignment:0-0': '[data-sec="position"] :is([data-align-target-box], [data-float-align-row])',   /* 55 등 grid-block = 나/자식 상자째(frame.js:27 꼴) — 줄만 옮기면 상자(<template> 만 남음)가 rest 에서 «칸 0» 으로 버려져 자식 토글 0(9/9 e3c7 G4 ③ · d83f 고침만으론 상자 없음) */ 'alignment:end': '[data-align-text-chain]' };
 const TPL = { 'template-name:0-0': 'blk-tpl-name', 'folder:0-0': 'blk-tpl-folder', 'folder-new:0-0': 'blk-tpl-folder-new-wrap', 'tags-comma:0-0': 'blk-tpl-tags', 'save:0-0': 'blk-tpl-save' };
 const NO_BG = { 'color-bg:0-0': NO, 'color-bg:end': NO };
 
