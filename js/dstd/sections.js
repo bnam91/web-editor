@@ -1671,7 +1671,7 @@ export default {
  },
  "section-component-28@main": {
   "id": "section-component-28@main",
-  "saved": "2026-12-28T08:38:13.667Z",
+  "saved": "2026-12-28T15:36:04.594Z",
   "rows": [
    {
     "kind": "sec",
@@ -1718,13 +1718,13 @@ export default {
    },
    {
     "mol": "mol-num",
-    "label": "short",
-    "lab": "@lbl-opacity",
+    "label": "top",
+    "lab": "@lbl-background-opacity",
     "val": {
      "0-0": "0"
     },
     "rid": "ss-bgopa-num",
-    "note": "#ss-bgopa-num · js/props/prop-frame.js:617 · 8910 28#1 slotNumber · A · 그 판 앱 자리 special:Background · 라벨 앱 화면 글 «Opacity»(지디 261225 ①)"
+    "note": "#ss-bgopa-num · js/props/prop-frame.js:617 · 8910 28#1 slotNumber · A · 그 판 앱 자리 special:Background · catfix: decide 56-1·56-5(현빈 지정 글 «Background opacity» · 글 줄임 ⛔ · g1/t3-decide.md:23·:27) — 짧은 옆 라벨 «Opacity» → 줄 위 라벨(잘림 0 · 이 줄만 폭 auto 받음) · 지디 261229"
    },
    {
     "mol": "mol-select",
@@ -5863,7 +5863,7 @@ export default {
  },
  "section-component-48@main": {
   "id": "section-component-48@main",
-  "saved": "2026-12-28T08:38:13.667Z",
+  "saved": "2026-12-28T15:36:04.594Z",
   "rows": [
    {
     "kind": "sec",
@@ -5950,13 +5950,13 @@ export default {
    },
    {
     "mol": "mol-num",
-    "label": "short",
-    "lab": "@lbl-opacity",
+    "label": "top",
+    "lab": "@lbl-background-opacity",
     "val": {
      "0-0": "0"
     },
     "rid": "ss-bgopa-num",
-    "note": "#ss-bgopa-num · js/props/prop-frame.js:617 · 8910 48#4 slotNumber · A · 그 판 앱 자리 special:Background · 라벨 앱 화면 글 «Opacity»(지디 261225 ①)"
+    "note": "#ss-bgopa-num · js/props/prop-frame.js:617 · 8910 48#4 slotNumber · A · 그 판 앱 자리 special:Background · catfix: decide 56-1·56-5(현빈 지정 글 «Background opacity» · 글 줄임 ⛔ · g1/t3-decide.md:23·:27) — 짧은 옆 라벨 «Opacity» → 줄 위 라벨(잘림 0 · 이 줄만 폭 auto 받음) · 지디 261229"
    },
    {
     "mol": "mol-select",
@@ -7884,7 +7884,7 @@ export default {
  },
  "section-component-ng@main": {
   "id": "section-component-ng@main",
-  "saved": "2026-12-28T08:38:13.667Z",
+  "saved": "2026-12-28T15:36:04.594Z",
   "rows": [
    {
     "kind": "sec",
@@ -8155,13 +8155,13 @@ export default {
    },
    {
     "mol": "mol-num",
-    "label": "short",
-    "lab": "@lbl-opacity",
+    "label": "top",
+    "lab": "@lbl-background-opacity",
     "val": {
      "0-0": "0"
     },
     "rid": "ss-bgopa-num",
-    "note": "#ss-bgopa-num · js/props/prop-frame.js:617 · 8910 ng#12 slotNumber · A · 그 판 앱 자리 special:Background · 라벨 앱 화면 글 «Opacity»(지디 261225 ①)"
+    "note": "#ss-bgopa-num · js/props/prop-frame.js:617 · 8910 ng#12 slotNumber · A · 그 판 앱 자리 special:Background · catfix: decide 56-1·56-5(현빈 지정 글 «Background opacity» · 글 줄임 ⛔ · g1/t3-decide.md:23·:27) — 짧은 옆 라벨 «Opacity» → 줄 위 라벨(잘림 0 · 이 줄만 폭 auto 받음) · 지디 261229"
    },
    {
     "mol": "mol-select",
@@ -8192,7 +8192,7 @@ export default {
  },
  "section-component-ngc@main": {
   "id": "section-component-ngc@main",
-  "saved": "2026-12-28T08:38:13.667Z",
+  "saved": "2026-12-28T15:36:04.594Z",
   "rows": [
    {
     "kind": "sec",
@@ -8240,13 +8240,13 @@ export default {
    },
    {
     "mol": "mol-num",
-    "label": "short",
-    "lab": "@lbl-opacity",
+    "label": "top",
+    "lab": "@lbl-background-opacity",
     "val": {
      "0-0": "0"
     },
     "rid": "ss-bgopa-num",
-    "note": "#ss-bgopa-num · js/props/prop-frame.js:617 · 8910 ngc#2 slotNumber · A · 그 판 앱 자리 special:Background · 라벨 앱 화면 글 «Opacity»(지디 261225 ①)"
+    "note": "#ss-bgopa-num · js/props/prop-frame.js:617 · 8910 ngc#2 slotNumber · A · 그 판 앱 자리 special:Background · catfix: decide 56-1·56-5(현빈 지정 글 «Background opacity» · 글 줄임 ⛔ · g1/t3-decide.md:23·:27) — 짧은 옆 라벨 «Opacity» → 줄 위 라벨(잘림 0 · 이 줄만 폭 auto 받음) · 지디 261229"
    },
    {
     "mol": "mol-select",
