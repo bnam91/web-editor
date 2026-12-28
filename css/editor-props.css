@@ -114,6 +114,7 @@
 .panel-body .prop-section > .prop-section.prop-kind-band[data-sec],
 .panel-body .prop-section > .prop-section.prop-sec-part[data-sec] { padding: 0; border-top: 0; margin: 0; }
 .panel-body .prop-section > .prop-section.prop-kind-band[data-sec] { padding-top: var(--ui-space-1_5); }
+.panel-body .prop-section > .prop-section.prop-kind-band[data-sec]:has(> .prop-sec-body .prop-std) { padding-bottom: var(--ui-sec-body-pb); }   /* hy-19 ⑧(대성 까닭 · 지디 판) — 8910 깃발 켬 = Type 띠가 표준 몸(apply.js:183 body.replaceChildren(std) · 덮개 몸이면 그 안)을 든 절 → 위 padding 0 이 :52 절 받침 16 을 지우던 것 되살림 · 끔(옛 머리 없는 띠) 무변 · 새 px 0 */
 .panel-body .prop-section > .prop-section.prop-sec-part[data-sec] + .prop-section.prop-sec-part[data-sec] { margin-top: var(--ui-space-1_5); }   /* 공용 S16(rpqa g1#40) — 조각 사이 = 줄 틈 6 하나(옛 8 = 한 절 안 틈 두 값) */
 .prop-kind-band-tools { display: flex; justify-content: flex-end; margin-top: var(--ui-space-1); }
 .panel-body > .prop-section.prop-sec-group { padding-bottom: var(--ui-sec-body-pb); padding-right: calc(var(--ui-space-2) + var(--ui-opt-col-w)); }
