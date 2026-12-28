@@ -88,7 +88,7 @@ export default {
     sec: {
      kind: { ...FAV, ...SHAPE, 'stk-preset-select:0-0': 'stk-preset-select' },
      position: { ...POS_XY, ...ROT },   /* 77 표 — 회전 덩이 → 칸(prop-sticker.js:417 rot p stk-t) */
-     typography: { 'font:0-0': 'stk-typo-font-picker', 'weight-size:0-0': 'stk-typo-font-weight', 'weight-size:0-1': 'stk-typo-size-number', 'text-style': 'stk-typo-style-group', 'letter-spacing:0-0': 'stk-typo-ls-col', 'text-alignment:0-0': 'stk-t-align-group' },
+     typography: { 'font:0-0': 'stk-typo-font-picker', 'weight-size:0-0': 'stk-typo-font-weight', 'weight-size:0-1': 'stk-typo-size-number', 'text-style': 'stk-typo-style-group', 'letter-spacing:0-0': 'stk-typo-ls-number', 'text-alignment:0-0': 'stk-t-align-group' },
      fill: { 'color:0-0': '.prop-color-field:has([id="stk-t-bg-hex"])', 'color:end': 'stk-t-fill-eye', 'color-text:0-0': 'stk-t-color-hex' },   /* 77 표 — 덩이 → 칸 · 눈 = 산(hiddenWhy '' · prop-sticker.js:376) */
      stroke: { 'stroke-sides': 'stk-text-stroke-section' },
      appearance: { corners: 'stk-t-app' },
