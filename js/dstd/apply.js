@@ -78,9 +78,11 @@ const shellWrap = (n, stop) => { const col = n.parentElement?.closest('.prop-lhl
 /* rest 에 칸 품어 남겼던 덩이가 뒤 손(applyComp 다리 열쇠)에 칸을 다 뺏겨 라벨 껍데기만 남으면 걷음(31 «Width Height» · cvb-ratio 를 kind 머리가 가져감) · keepRest(칸 0 덩이)는 표 없음 = 손 0 */
 const sweepEmptied = (panel) => panel.querySelectorAll('.prop-std-rest').forEach((r) => { r.querySelectorAll(':scope > [data-std-had-ctl]').forEach((c) => { if (!c.matches(CTRL + ',[id]') && !c.querySelector(CTRL + ',[id]')) c.remove(); }); if (!r.firstElementChild) r.remove(); });
 /* 빈 문서 줄 숨김(지디 261227 · 38 프로필 없음 Side·Size·Overlay) — 칸이 다 비고(data-std-empty · 앱 노드 0) 흐림(까닭) 0 · 컨트롤 0 인 줄 = 줄째 hidden(라벨만 보이던 결함) · 칸 0 줄(sub 머리·라벨만)·모듈 줄 손 0 · 칸이 차면(늦은 채움 · 다시 그림) 다시 보임 · 멱등 */
+/* A4 좁힘(지디 261229 (나)) — 즐겨찾기 칸(#stk-fav-grid)이 비면 그 칸 = 빈 칸 표지(공용 hideEmptyRows 손 0 · 그 한 id 만) → 줄째 숨음 → 62·65·66 Type 빈 절 숨김 · 차면 표지 걷음 */
+const favEmpty = (panel) => panel.querySelectorAll('.prop-std .slot[data-k]:has(#stk-fav-grid)').forEach((x) => { if (x.querySelector('#stk-fav-grid:empty')) x.dataset.stdEmpty = ''; else delete x.dataset.stdEmpty; });
 const hideEmptyRows = (panel) => panel.querySelectorAll('.prop-std [data-rid]').forEach((row) => {   /* + 모듈 줄(data-mod) — 칸 다 빈 껍데기(62·63·65·66 indiv-pad · 지디 261227 빈 줄 0) · 컨트롤·흐림 있으면 그대로 */
   const slots = [...row.querySelectorAll('.slot[data-k]')].filter((x) => x.closest('[data-rid]') === row);
-  const empty = !row.querySelector(CTRL) && !('stdDim' in row.dataset) && !row.querySelector('[data-std-dim]') && ('stdEmpty' in row.dataset ? true : slots.length > 0 && slots.every((x) => 'stdEmpty' in x.dataset || (!x.textContent.trim() && !x.querySelector('svg,img,canvas,video'))));   /* 칸에 빈 덩이만(#stk-fav-grid 빈 div · 컨트롤·글·그림 0) = 빈 칸(A4 · grade 544f coin·arrow·glow 빈 Type 절 — css display none 만으론 hideEmptySecs 가 보이는 줄로 셈) */
+  const empty = !row.querySelector(CTRL) && !('stdDim' in row.dataset) && !row.querySelector('[data-std-dim]') && ('stdEmpty' in row.dataset ? true : slots.length > 0 && slots.every((x) => 'stdEmpty' in x.dataset));
   if (empty) { row.hidden = true; row.dataset.stdHid = ''; } else if ('stdHid' in row.dataset) { row.hidden = false; delete row.dataset.stdHid; } });
 /* 빈 절 0(지디 261227 ③ · 공용) — 펼친 절에서 표준 줄이 다 숨고 몸에 보이는 컨트롤 0 = 절째 hidden + data-std-hid(셈 남김) · 줄이 다시 차면 되돌림 · 머리는 접기·막힌 ＋ 뿐이라 안 셈(census 01 gif·37 effects·38 content·43 fill) · 표준 몸 없는 절 손 0 */
 const hideEmptySecs = (panel) => { panel.querySelectorAll('.prop-section[data-sec]').forEach((sec) => {   /* 깊이 무관 — Layout 묶음(psec-size-group) 안 절도(62~66) · 보관함(.prop-std-drop) 안은 이미 숨음 */
@@ -297,7 +299,7 @@ export function dstdApply(panel, block) {
   }
   for (const [K, secs] of Object.entries(G)) { try { applyDoc(K, secs, fam, st, block, panel); } catch (e) { console.warn('[dstd] 절 표준 그리기 실패 — 옛 몸 그대로', K, e); } }   /* 절 하나가 깨져도 패널은 열림 */
   try { applyComp(panel, block, fam, st); } catch (e) { console.warn('[dstd] Component 절 표준 그리기 실패 — 옛 몸 그대로', e); }
-  sweepEmptied(panel); hideEmptyRows(panel); hideEmptySecs(panel);
+  sweepEmptied(panel); favEmpty(panel); hideEmptyRows(panel); hideEmptySecs(panel);
   globalThis.refreshPanelTabs?.(panel);
   /* 그린 뒤 같은 틱의 앱 손(paintAlignTextChain·패널 배선)이 흐림 칸 disabled·title 을 되돌림 → 틱 끝에 한 번 더 막음(같은 값 · 산 칸 무변) */
   queueMicrotask(() => panel.querySelectorAll('.prop-std [data-std-dim]').forEach((s) => dim(s, s.dataset.stdDim)));
@@ -309,7 +311,7 @@ dstdApply.comp = (panel, block) => {
   const fam = famOf(block);
   if (!fam || !panel?.querySelectorAll) return;
   try { applyComp(panel, block, fam, labelStyle()); } catch (e) { console.warn('[dstd] 늦은 Component 절 표준 그리기 실패 — 옛 몸 그대로', e); }
-  sweepEmptied(panel); hideEmptyRows(panel); hideEmptySecs(panel);
+  sweepEmptied(panel); favEmpty(panel); hideEmptyRows(panel); hideEmptySecs(panel);
   globalThis.refreshPanelTabs?.(panel);
 };
 /* 그린 «뒤» 덧붙은 Design 절(13 라이너 Stroke = liner-transform.js lnr-stroke-section · ask text#13 지디 261227) 에 그 절 문서만 — 이미 그린 절(data-std-doc)·깃발 끔 = 손 0 */
@@ -334,7 +336,7 @@ dstdApply.doc = (panel, block, K) => {
     cols.forEach(hideLeftCol);
     delete slot.dataset.stdEmpty; delete slot.dataset.stdDim; delete slot.dataset.stdSkel;
   });
-  hideEmptyRows(panel);
+  favEmpty(panel); hideEmptyRows(panel);
   globalThis.refreshPanelTabs?.(panel);
 };
 globalThis.dstdApply = dstdApply;
