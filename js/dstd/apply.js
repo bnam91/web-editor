@@ -28,7 +28,7 @@ import * as M14 from '../props/_grid-picker.js';
 const APP = Object.assign({}, M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14);
 
 /* 묶음 깃발 — 꼴 = _panel-frame.js COMP_TAB_FAMILY · 켤 때는 그 묶음 다리·시험과 같은 커밋 */
-export const FAMILY = { text: true, asset: true, shape: true, frame: false, card: false, sticker: false, chart: false, misc: false, next: false };   /* 파일럿 = 글·에셋·도형 3 묶음만 켬(현빈 261223 «첫 출시 아니고 파일럿») · 나머지 5 = 끔(옛 패널) · 몸은 합본에 다 있음 */
+export const FAMILY = { text: true, asset: true, shape: true, frame: false, card: false, sticker: true, chart: false, misc: false, next: false };   /* sticker 켬(261228 · 현빈 hy-19 (가) · 지디: 잃음 다 가름 = 머리 10 의도 u403mh · 60 의도 · 73 Icon = 도구 열쇠 겹침 · 끔 길 샘 아님 offleak · 62 3x2 ✓ 태양 실측 007873e7b) */   /* 파일럿 = 글·에셋·도형 3 묶음만 켬(현빈 261223 «첫 출시 아니고 파일럿») · 나머지 5 = 끔(옛 패널) · 몸은 합본에 다 있음 */
 export const FAMILY_SEL = {
   text: ['.text-block', '.icon-text-block', '.label-group-block', '.quote-block'],
   asset: ['.asset-block', '.mockup-block', '.icon-circle-block', '.icon-block', '.vector-block', '.gradient-block'],
