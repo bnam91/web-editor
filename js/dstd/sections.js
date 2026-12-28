@@ -7557,7 +7557,7 @@ export default {
  },
  "section-component-73@main": {
   "id": "section-component-73@main",
-  "saved": "2026-12-28T11:03:03.436Z",
+  "saved": "2026-12-28T13:25:55.912Z",
   "rows": [
    {
     "kind": "sec",
@@ -7642,9 +7642,9 @@ export default {
    {
     "mol": "mol-seg4",
     "label": "short",
-    "lab": "@lbl-label-position",
+    "lab": "@lbl-label-side",
     "rid": "stk-count-label-pos",
-    "note": "#stk-count-label-pos · js/props/prop-sticker-count.js:179 · left·right·top·bottom · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
+    "note": "#stk-count-label-pos · js/props/prop-sticker-count.js:179 · left·right·top·bottom · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측) · catfix: 지디 261228 스티커 G4 S0-3 — «Label position» 짧은 라벨 칸 말줄임 → 앱 글 «Label side»(prop-sticker-count.js:178) + title Label position(labels tip) · 31 cvb-label-pos 는 옛 키"
    },
    {
     "kind": "sec",

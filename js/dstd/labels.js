@@ -3541,7 +3541,9 @@ export default {
    "used": [
     "app:prop-sticker-count.js:178"
    ],
-   "en_src": "app"
+   "en_src": "app",
+   "tip": "Label position",
+   "short_src": "지디 261228 스티커 G4 S0-3 — 73 짧은 라벨 «Label position» 말줄임 → 앱 글 «Label side»(prop-sticker-count.js:178 · title = tip)"
   },
   {
    "id": "lbl-label-size",
