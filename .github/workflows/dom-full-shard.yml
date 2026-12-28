@@ -12,12 +12,12 @@ concurrency:
   cancel-in-progress: true
 jobs:
   dom:
-    runs-on: macos-latest
+    runs-on: macos-15-intel   # arm64 풀 모자람(261229 «not acquired») → 인텔 맥 풀
     timeout-minutes: 240
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5]   # 무료 맥 동시 5 한도 — 16 이면 줄에서 «not acquired» 로 취소됨(261229 실측)
+        shard: [1, 2, 4, 5]   # 3 은 arm64 판(52358596496)에서 도는 중   # 무료 맥 동시 5 한도 — 16 이면 줄에서 «not acquired» 로 취소됨(261229 실측)
     steps:
       - uses: actions/checkout@v4
         with:
