@@ -38,10 +38,13 @@ export const STROKE_ALIGNS = Object.freeze([['inside', 'Inside'], ['center', 'Ce
  * @param {boolean} [o.mixed]  13320 — 고른 것들 굵기가 달라 한 값이 없음(표 칸 여럿) · sides 없이 Mixed 빈 칸
  * @param {string} [o.bodyId] · [o.widthId] · [o.colorId]  그 블럭이 옛부터 쓰던 id 를 지킬 때(시험·외부 배선이 그 id 로 찾는다 · 없으면 prefix 기본)
  */
+/* 위치 막힘 까닭(여러 prop 파일이 같은 한글 글을 넘김) = 여기 한 자리에서 영어(켬만 · 대성 0fe56568) · 모르는 글 = 그대로 */
+const _POS_TAIL = { 안쪽: 'inside', 가운데: 'center', 바깥: 'outside', '도형 모양대로 그려집니다': 'follows the shape' };
+const _posWhyEn = (s) => { const m = _EN() && /^위치\(안쪽·가운데·바깥\) — 곧 지원 · 지금은 (.+)$/.exec(s || ''); return m && _POS_TAIL[m[1]] ? `Position (inside · center · outside) — coming soon · ${_POS_TAIL[m[1]]} for now` : s; };
 export function strokeSectionHTML({ prefix, color, alpha, width, maxWidth = 80, align = 'center', canAlign = true, alignWhy = '', slotsBelow = '', on = true, bodyId = '', widthId = '', colorId = '', step = 1, minWidth = 0, colorHtml = null, pop = null, sides = null, noAlign = false, noColor = false, endCol = false, mixed = false }) {   // mixed(13320 표 칸 · 옵트인) = 여러 칸 굵기 다름 → 빈 값 + Mixed(sides.mixed 와 같은 꼴) · 기본 false = 바이트 무변
   const colorField = (colorHtml != null ? colorHtml : colorFieldHTML({ idPrefix: colorId || `${prefix}-color`, hex: color, alpha }))
     .replace('class="prop-color-field"', 'class="prop-color-field" data-part="color" data-field="stroke-color"');
-  const blocked = canAlign ? '' : ` aria-disabled="true" tabindex="0" title="${alignWhy}"`;
+  const blocked = canAlign ? '' : ` aria-disabled="true" tabindex="0" title="${_posWhyEn(alignWhy)}"`;
   return `
       <div class="ui-stroke ui-stroke2" data-part="stroke"${bodyId ? ` id="${bodyId}"` : ''}${on ? '' : ' hidden'}>
         <div class="ui-stroke-std">
