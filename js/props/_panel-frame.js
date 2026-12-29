@@ -299,10 +299,10 @@ export function blockTemplateSection(block, sections = [], opts = {}) {
   const en = Object.values(globalThis.dstdApply?.FAMILY || {}).some(Boolean);   /* 빈칸 글 영어 = 깃발 켬만(대성 e030771 ⑤(나) · KO-LEFT 7d738e43) · 끔 = 옛 한글 바이트 · shortcut: 블럭 묶음 아닌 «아무 깃발 켬» — 묶음마다 따로 켜는 판이 오면 famOf 꼴로 */
   const form = `
       <div class="prop-tpl-form" id="blk-tpl-form" hidden>
-        <input type="text" class="tpl-name-input" id="blk-tpl-name" placeholder="${en ? 'Template name' : '템플릿 이름'}" aria-label="템플릿 이름">
-        <select class="prop-select prop-tpl-folder" id="blk-tpl-folder" aria-label="폴더"></select>
-        <div id="blk-tpl-folder-new-wrap" style="display:contents"><input type="text" class="tpl-name-input" id="blk-tpl-folder-new" placeholder="${en ? 'New folder name...' : '새 폴더 이름...'}" aria-label="새 폴더 이름" hidden></div>
-        <input type="text" class="tpl-name-input" id="blk-tpl-tags" placeholder="${en ? 'Tags (comma separated)' : '태그 (쉼표 구분)'}" aria-label="태그">
+        <input type="text" class="tpl-name-input" id="blk-tpl-name" placeholder="${en ? 'Template name' : '템플릿 이름'}" aria-label="${en ? 'Template name' : '템플릿 이름'}">
+        <select class="prop-select prop-tpl-folder" id="blk-tpl-folder" aria-label="${en ? 'Folder' : '폴더'}"></select>
+        <div id="blk-tpl-folder-new-wrap" style="display:contents"><input type="text" class="tpl-name-input" id="blk-tpl-folder-new" placeholder="${en ? 'New folder name...' : '새 폴더 이름...'}" aria-label="${en ? 'New folder name' : '새 폴더 이름'}" hidden></div>
+        <input type="text" class="tpl-name-input" id="blk-tpl-tags" placeholder="${en ? 'Tags (comma separated)' : '태그 (쉼표 구분)'}" aria-label="${en ? 'Tags' : '태그'}">
         <button type="button" class="prop-action-btn primary" id="blk-tpl-save">Save as block template</button>
       </div>`, tog = `
         <button type="button" class="prop-chain-btn" id="blk-tpl-toggle" title="Expand save as block template" aria-expanded="false">${_P8}</button>`;
