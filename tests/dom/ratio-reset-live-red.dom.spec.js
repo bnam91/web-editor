@@ -15,8 +15,10 @@ const BLOCKS = [['29', 'grd'], ['37', 'grd'], ['55', 'grd'], ['30', 'tbl']];
 const ids = (k) => ({ inp: `${k}-col-ratio`, btn: `${k}-col-ratio-reset` });
 
 /* 멈춤 = raf 두 번 사이 패널 글 같음(고정 대기 0) */
-const settle = (page) => page.waitForFunction(() => new Promise((res) => { const P = document.getElementById('panel-right'); const a = P ? P.innerHTML : '';
-  requestAnimationFrame(() => requestAnimationFrame(() => res((P ? P.innerHTML : '') === a))); }), null, { polling: 'raf', timeout: 30000 });
+const settle = (page) => page.waitForFunction(() => new Promise((res) => { const P = document.getElementById('panel-right'); let a = P ? P.innerHTML : '';
+  /* 참일 때만 풀림(단위 waitfn-promise-predicate P2) — raf 두 번 사이 패널 글 같으면 res(true) · 다르면 새로 떠서 계속 */
+  const tick = () => { const now = P ? P.innerHTML : ''; if (now === a) res(true); else { a = now; requestAnimationFrame(() => requestAnimationFrame(tick)); } };
+  requestAnimationFrame(() => requestAnimationFrame(tick)); }), null, { polling: 'raf', timeout: 30000 });
 const compTab = async (page) => { await page.evaluate(() => { const b = document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="component"]'); if (b && b.getAttribute('aria-selected') !== 'true') b.click(); }); await settle(page); };
 const setFlags = (page, on) => page.evaluate((v) => { Object.keys(window.dstdApply.FAMILY).forEach((k) => { window.dstdApply.FAMILY[k] = v; }); }, on);
 
