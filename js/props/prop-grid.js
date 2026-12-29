@@ -1,7 +1,7 @@
 /* ── Grid(다단) 블록 프로퍼티 패널 ──
    구조(컬럼/라인 추가·삭제)는 CDP/updateGridBlock 영역 — 패널은 간격·정렬·행 높이만 다룬다(P1.5: 글자는 캔버스 인라인 편집 — js/block-drag.js). */
 import { propPanel } from '../globals.js';
-import { parseRatio, parseRatioStrict, noticeRatioRejected, buildGridPicker, alignBtn, borderBtn, bindSlider, blockHeaderHTML, disclosureChevronHtml,
+import { parseRatio, parseRatioStrict, noticeRatioRejected, syncRatioReset, buildGridPicker, alignBtn, borderBtn, bindSlider, blockHeaderHTML, disclosureChevronHtml,
   discSecOpen as _grdSecOpen, discSecToggle as _grdSecToggle, disclosureSectionHtml as _grdDisclosureHtml, wireDisclosureSection as _grdWireDisclosure, animGifBtnHTML, wireAnimGifBtn, checkHTML } from './_helpers.js';
 /* ★상·하한은 한 곳에서만 온다 — IMG_MIN_PCT 는 캔버스 코너 드래그(resizeGridImage)가 쓰는
    «그» 하한이다. 패널의 폭(%) 칸이 같은 수를 쓰게 import 한다(손으로 5 를 적지 않는다). */
@@ -4491,7 +4491,10 @@ ${/* 342(현빈 12478 · 11612 · 12108 «패널 안 힌트 0») — 「줄이�
     parts.forEach((w, i) => { if (cur[i]) cur[i].width = w; });
     _commitCols(cur);
     if (ratioInput) ratioInput.value = parts.join(':');   // 정규화 결과로 되씀(테이블과 동일 패턴)
+    syncRatioReset(ratioReset, parts);
   };
+  const ratioReset = document.getElementById('grd-col-ratio-reset');
+  syncRatioReset(ratioReset, JSON.parse(block.dataset.cols || '[]').map((c) => c.width));   // RR-1·5 그릴 때 · ⌘Z = 패널 다시 그림
   ratioInput?.addEventListener('change', e => {
     /* ★pushHistory 는 변경 «전»에. 뒤에 부르면 스냅샷이 «이미 바뀐 상태»라
      * 피커→비율 순서에서 undo 가 두 단계를 한꺼번에 되돌린다(적대검수 지적).
@@ -4507,7 +4510,8 @@ ${/* 342(현빈 12478 · 11612 · 12108 «패널 안 힌트 0») — 「줄이�
     _applyRatioInput(raw);
     window.scheduleAutoSave?.();
   });
-  document.getElementById('grd-col-ratio-reset')?.addEventListener('click', () => {
+  ratioReset?.addEventListener('click', () => {
+    if (ratioReset.getAttribute('aria-disabled') === 'true') return;   // 이미 기본 = 무반응 · 이력 0
     const cur = JSON.parse(block.dataset.cols || '[]');
     const equal = Array(cur.length).fill(1).join(':');
     window.pushHistory?.();                     // ★변경 «전»에(위와 같은 이유)
