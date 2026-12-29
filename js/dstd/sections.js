@@ -6963,7 +6963,7 @@ export default {
    {
     "mol": "mol-num",
     "label": "short",
-    "lab": "무늬번호",
+    "lab": "@lbl-pattern",
     "val": {
      "0-0": "0"
     },
@@ -6980,7 +6980,7 @@ export default {
    {
     "mol": "mol-color",
     "label": "short",
-    "lab": "앞면 색",
+    "lab": "@lbl-face-color",
     "val": {
      "0-0": "000000 100"
     },
@@ -6990,7 +6990,7 @@ export default {
    {
     "mol": "mol-color",
     "label": "short",
-    "lab": "옆면 색",
+    "lab": "@lbl-side-color",
     "val": {
      "0-0": "000000 100"
     },
@@ -7000,7 +7000,7 @@ export default {
    {
     "mol": "mol-text",
     "label": "short",
-    "lab": "각인",
+    "lab": "@lbl-engraving",
     "rid": "stk-coin-glyph",
     "note": "#stk-coin-glyph · js/props/_coin-look.js:66 · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    },
@@ -7225,28 +7225,28 @@ export default {
    {
     "mol": "mol-seg4",
     "label": "short",
-    "lab": "종류",
+    "lab": "@lbl-type",
     "rid": "stk-arrow-kind",
     "note": "#stk-arrow-kind · js/props/prop-sticker-arrow.js:61 · straight·curve·elbow·hand · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    },
    {
     "mol": "mol-seg3",
     "label": "short",
-    "lab": "머리",
+    "lab": "@lbl-head",
     "rid": "stk-arrow-head",
     "note": "#stk-arrow-head · js/props/prop-sticker-arrow.js:64 · end·both·none · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    },
    {
     "mol": "mol-seg2",
     "label": "short",
-    "lab": "머리 꼴",
+    "lab": "@lbl-head-shape",
     "rid": "stk-arrow-tip",
     "note": "#stk-arrow-tip · js/props/prop-sticker-arrow.js:67 · fill·open · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    },
    {
     "mol": "mol-slider",
     "label": "short",
-    "lab": "휨",
+    "lab": "@lbl-bend",
     "rid": "stk-arrow-bend",
     "note": "#stk-arrow-bend · js/props/prop-sticker-arrow.js:70~71(+ #stk-arrow-bend-num) · curve 만 · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    },
