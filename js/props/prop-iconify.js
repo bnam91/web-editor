@@ -128,7 +128,7 @@ export function showIconifyProperties(block, { noAlign = false, headTop = '' } =
         </select>
         <button class="prop-btn" id="icn-preset-new-cat-btn" title="${window.dstdApply?.FAMILY?.asset ? 'Add category' : '새 카테고리 추가'}" style="width:24px;height:24px;padding:0;font-size:14px;line-height:1;">+</button>
       </div>
-      <div class="prop-row" id="icn-preset-newcat-row" style="display:none;gap:4px;margin-top:4px;">
+      <div class="prop-row" id="icn-preset-newcat-row" style="display:none;gap:4px;margin-top:4px;">${window.dstdApply?.FAMILY?.asset ? '<span class="prop-label">New category</span>' : ''}
         <input type="text" id="icn-preset-newcat-input" placeholder="새 카테고리 이름 입력 후 Enter" class="prop-color-hex" style="flex:1;">
         <button class="prop-btn" id="icn-preset-newcat-cancel" title="취소" style="width:24px;height:24px;padding:0;font-size:11px;">✕</button>
       </div>
@@ -136,7 +136,7 @@ export function showIconifyProperties(block, { noAlign = false, headTop = '' } =
       <div class="prop-row" style="gap:4px;">
         <button class="prop-btn" id="icn-preset-save-btn" title="${window.dstdApply?.FAMILY?.asset ? 'Save the current SVG to my library (in the selected category)' : '현재 SVG를 내 라이브러리에 저장 (현재 선택된 카테고리로)'}" style="flex:1;height:24px;padding:0 8px;font-size:11px;">${window.dstdApply?.FAMILY?.asset ? 'Save to library' : '라이브러리에 저장'}</button>
       </div>
-      <div class="prop-row" id="icn-preset-save-row" style="display:none;gap:4px;margin-top:4px;">
+      <div class="prop-row" id="icn-preset-save-row" style="display:none;gap:4px;margin-top:4px;">${window.dstdApply?.FAMILY?.asset ? '<span class="prop-label">Name</span>' : ''}
         <input type="text" id="icn-preset-save-input" placeholder="이름 (Enter로 저장)" class="prop-color-hex" style="flex:1;">
         <button class="prop-btn" id="icn-preset-save-cancel" title="취소" style="width:24px;height:24px;padding:0;font-size:11px;">✕</button>
       </div>
