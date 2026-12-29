@@ -95,7 +95,7 @@ export function showDividerProperties(block) {
       <div class="prop-row" id="dvd-align-row" data-own="special:Line" style="display:${isVertical?'none':'flex'}">
         <span class="prop-label">정렬</span>
         <div class="prop-align-group" id="dvd-align-group">
-          ${['left', 'center', 'right'].map((a) => `<button class="prop-align-btn${lineAlign === a ? ' active' : ''}" data-align="${a}">${{ left: '왼쪽', center: '가운데', right: '오른쪽' }[a]}</button>`).join('')}
+          ${['left', 'center', 'right'].map((a) => `<button class="prop-align-btn${lineAlign === a ? ' active' : ''}" data-align="${a}">${(!!window.dstdApply?.FAMILY?.shape ? { left: 'Left', center: 'Center', right: 'Right' } : { left: '왼쪽', center: '가운데', right: '오른쪽' })[a]}</button>`).join('')}
         </div>
       </div>
       ${hasPct ? `<div class="prop-row" data-own="special:Line" style="display:${isVertical?'none':'flex'}">
