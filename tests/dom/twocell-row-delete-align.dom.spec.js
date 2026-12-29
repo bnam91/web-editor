@@ -180,7 +180,11 @@ test('E1 열 마지막 줄을 지우면 빈 열이 «누를 자리»로 남고 �
 
 test('V1 열 세로 정렬(열마다) — 칸 세로 정렬과 같은 세 단추 · 그 열만 · ⌘Z 한 걸음 · 다시 열기', async ({ page }) => {
   const errs = await boot(page, SEC_HB);
+  // 길만 갈래(장부 FAMILY-ON-0916.md ⑨ · g6-onlyon14-ledger 1 · chart 켬 = 묶음째 Component 탭 › Content 로 옮김 · id·배선 그대로) — 켬 = 탭만 바꿈 · 끔 = 옛 Design › Layout
+  const on = await page.evaluate(() => !!window.dstdApply?.FAMILY?.chart);
+  const toContent = async () => { if (!on) return; const t = page.locator('#panel-right .prop-panel-tabs [data-rp-tab="component"]'); await t.click(); await expect(t, '[전제] Component 탭 눌림').toHaveAttribute('aria-selected', 'true'); };
   await pick(page, NP('1.0'));
+  await toContent();
   await expect(page.locator('#grd-nest-valign-group [data-nva="bottom"]'), '두 칸 안 줄에 «열 세로» 세 단추').toBeVisible();
   expect(await page.locator('#grd-nest-valign-group [data-nva]').count(), '단추 셋').toBe(3);
   const jc = () => page.evaluate((G) => [...document.querySelectorAll(`${G} .grd-nested-col`)].map((c) => getComputedStyle(c).justifyContent), G);
@@ -191,6 +195,7 @@ test('V1 열 세로 정렬(열마다) — 칸 세로 정렬과 같은 세 단추
     expect(await jc(), '오른 열 내용이 아래로').toEqual([j0[0], 'flex-end']);
   }, '두 칸 열 세로 정렬');
   await pick(page, NP('1.0'));
+  await toContent();
   await page.click('#grd-nest-valign-group [data-nva="middle"]'); await f2(page);
   await reopen(page); await f2(page);
   expect(await jc(), '다시 열어도 오른 열 가운데').toEqual([j0[0], 'center']);
