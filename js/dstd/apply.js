@@ -111,7 +111,7 @@ function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = 
   /* 모듈 안 줄(판정 ④) — 열쇠 '<모듈 줄 rid>/<안 rid>' 먼저 · 없으면 '<안 rid>' */
   const modOf = (row) => row.parentElement?.closest('[data-mod][data-rid]')?.dataset.rid;
   const kOf = (row, k) => { const m = modOf(row); return m && map[`${m}/${k}`] !== undefined ? `${m}/${k}` : k; };
-  const place = (L) => { if (L.n.closest('.prop-std')) return L.n; const body0 = L.n.closest('.prop-sec-body'); const box = L.n.parentElement?.closest('.prop-icon-input'); const sh = shellWrap(box && body0?.contains(box) && box.querySelectorAll(CTRL).length === 1 ? box : L.n, body0); return sh; };   /* 숫자 칸 = 상자째(끌기 손잡이 -scrub·단위 px 같이 · 지디 261227 blk62 «한 기능 한 집» · 라이너 글자 크기 등) — 상자에 칸이 하나일 때만 */
+  const place = (L) => { if (L.n.closest('.prop-std')) return L.n; const body0 = L.n.closest('.prop-sec-body'); const box = L.n.parentElement?.closest('.prop-icon-input'); const hdr = L.n.closest('.tbl-header-ctl')?.style.display, sh = shellWrap(box && body0?.contains(box) && box.querySelectorAll(CTRL).length === 1 ? box : L.n, body0); if (hdr !== undefined) [sh, ...sh.querySelectorAll('[data-std-shell]')].forEach((e) => { if (e.matches('.tbl-header-ctl')) e.style.display = hdr; });   /* 표 헤더 끔 = 앱이 클래스로 여닫는 덮개(prop-table.js:527·567) → 껍데기도 그 값(끔 none · 켬 빈 값 = css contents) */ return sh; };   /* 숫자 칸 = 상자째(끌기 손잡이 -scrub·단위 px 같이 · 지디 261227 blk62 «한 기능 한 집» · 라이너 글자 크기 등) — 상자에 칸이 하나일 때만 */
   const rows0 = docRows.filter((r) => r.kind !== 'sec' && r.kind !== 'sub');
   /* mol-hint 줄 val 글(«Ratio» 등 · labels 키) = 틀이 그린 글을 앱도 보임(지디 261227 판 (가)) — 다리 열쇠 없는 칸만 · 앱 칸이 오면 그것 */
   const HINT = new Set(docRows.filter((r) => r.mol === 'mol-hint' && r.val && r.rid).map((r) => r.rid));
