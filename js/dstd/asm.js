@@ -159,6 +159,7 @@ Object.assign(END_HTML, {
   'end-slot-eye': () => { const p = uid(); return endOfA(A.fillSectionHTML({ prefix: p, colorHtml: A.colorFieldHTML({ idPrefix: `${p}c`, hex: '#3B82F6', alpha: 100 }), std: true }), `${p}-eye`); } });
 Object.assign(END_HTML, { 'end-slot-align-target': () => ALIGN_TARGET2(''), 'end-slot-overlay': () => OVERLAY_BTN(), 'end-slot-dice': () => DICE_BTN(),   // 현빈 261222 ⑤ — 자식 정렬 토글 = 끝 칸(앱 data-part=end-slot)
   'end-slot-pin': () => { const p = uid(); return endOfA(A.layoutSizeRowHTML({ prefix: p, w: { id: `${p}-w`, value: 1, max: 9 }, h: { id: `${p}-h`, value: 1, max: 9 }, end: { id: `${p}-pin`, on: false, title: 'Pin height', icon: '📌' }, dims: true }), `${p}-pin`); },   /* 8910 불러오기에도(261223) */
+  'end-slot-color': () => '<div class="prop-color-swatch" data-part="end-slot" title="Color" style="width:22px;height:22px;background:#FFFFFF"><input type="color" aria-label="Color" value="#ffffff"></div>',   /* 색만 있는 끝 칸(체크 + 색 줄 · 31 Image background — 반반 칸이면 라벨 잘림 · 지디 261229) — 앱 .prop-color-swatch 꼴 · 22 = 끝 칸 폭 */
   'end-slot-fav': () => FAV_BTN,   /* 스티커 켬 ④(탑-b u403lv 3f3d546e7 · 지디 261228) — 앱 켬 #stk-fav-add 꼴 그대로(prop-chain-btn ☆ · title/aria Add to favorites) */
   'end-slot-style-code': () => STYLE_CODE_BTN, 'end-slot-lorem': () => LOREM_BTN,
   'end-slot-app-eye': () => A.appearanceHeadToolsHTML({ prefix: uid() }),
