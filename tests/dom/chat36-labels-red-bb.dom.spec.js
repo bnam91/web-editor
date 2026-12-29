@@ -6,26 +6,27 @@
  * 실측(앱 js/css 안 읽음 · 8896091fe 런타임 잼):
  *   켬 = Padding 칸 #chb-padding-val 둘레 «Padding» 라벨 0(같은 절 라벨은 Gap·Exclude padding·…·Bubble padding) · Font size 칸 둘레 라벨 0(절 머리 «Typography» 만)
  *   끔(apply.js FAMILY 아홉 false · 옛 패널) = Padding 라벨 0 · «Font size» 라벨 있음(SPAN 칸 바로 위) → 끔 판은 비교 기록만(단언 = 전제만)
- * 바탕 v16base 69d479590 켬 = ⑴⑵ 빨 기대 · 고정 기다림 0 · 장면마다 test() */
+ * ⑶ 덧 = 31 카드 Layout Padding 줄 라벨 «Padding»(맨 아래 글)
+ * 바탕 v16base 69d479590 켬 = ⑴⑵⑶ 빨 기대 · 고정 기다림 0 · 장면마다 test() */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 
-async function open(page, off) {
+async function open(page, off, blk = { add: 'addChatBlock', cls: 'chat-block', what: '36 챗' }) {
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
   if (off) {
     await page.evaluate(() => { const F = window.dstdApply.FAMILY; Object.keys(F).forEach((k) => { F[k] = false; }); Object.freeze(F); });
     expect(await page.evaluate(() => Object.values(window.dstdApply.FAMILY).filter(Boolean).length), '[전제] 깃발 아홉 다 false').toBe(0);
   }
-  const id = await page.evaluate(async () => {
+  const id = await page.evaluate(async ({ add, cls }) => {
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
     await window.addSection(); window.selectSection([...c.querySelectorAll('.section-block')].pop());
-    const before = new Set(document.querySelectorAll('#canvas .chat-block'));
-    await window.addChatBlock();
-    const b = [...document.querySelectorAll('#canvas .chat-block')].find((e) => !before.has(e));
+    const before = new Set(document.querySelectorAll('#canvas .' + cls));
+    await window[add]();
+    const b = [...document.querySelectorAll('#canvas .' + cls)].find((e) => !before.has(e));
     window.deselectAll(); window.selectBlock(b.id); return b.id;
-  });
-  await expect.poll(() => page.evaluate((i) => document.getElementById(i)?.classList.contains('selected') && !!document.querySelector('#panel-right .prop-panel-tabs'), id), { message: '[전제] 36 챗 블럭 패널' }).toBe(true);
+  }, blk);
+  await expect.poll(() => page.evaluate((i) => document.getElementById(i)?.classList.contains('selected') && !!document.querySelector('#panel-right .prop-panel-tabs'), id), { message: `[전제] ${blk.what} 블럭 패널` }).toBe(true);
   const t = page.locator('#panel-right .prop-panel-tabs [data-rp-tab="design"]');
   if ((await t.getAttribute('aria-selected')) !== 'true') await t.click();
   await expect(t, '[전제] Design 탭').toHaveAttribute('aria-selected', 'true');
@@ -75,5 +76,16 @@ test('끔 기록 — 옛 패널(깃발 아홉 false) Padding·Font size 줄 라�
   const note = `끔 Padding 라벨 ${p.has ? '있음' : '없음'}(${p.sec}/${p.id} · ${JSON.stringify(p.near)}) · Font size 라벨 ${f.has ? '있음' : '없음'}(${f.id} · ${JSON.stringify(f.near)})`;
   test.info().annotations.push({ type: '끔 기록', description: note });
   console.log('[끔 기록] ' + note);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+/* ⑶(지디 판 덧) 31 카드(캔버스 블럭) — Layout 절 Padding 줄이 챗과 같은 꼴(숫자 칸 하나 · 그 줄 라벨 글 0)
+ * 실측 @69d479590: 31 = #cvb-padx-number(aria «Horizontal padding») 하나 · 그 줄 글 [] ← 챗 #chb-padding-val 과 같은 꼴 → 고름
+ *   35 스텝 = L·R 칸 둘 + 라벨 «L»«R» · 43 비교 = 칸 둘(padx·pady) 라벨 0 → 꼴 다름 · 안 고름 */
+const PAD31 = { sec: ['layout'], inputSel: 'input[type="number"][aria-label="Horizontal padding"]', word: 'Padding' };
+test('⑶ 31 카드 Design › Layout Padding 줄 = 보이는 라벨 «Padding» 있음', async ({ page }) => {
+  const errs = await open(page, false, { add: 'addCanvasBlock', cls: 'canvas-block', what: '31 카드' });
+  const r = await rowOf(page, PAD31, '31 Layout Padding');
+  expect(r.has, `31 Padding 줄 라벨 «Padding» — 칸 ${r.id} @${r.at} · 그 줄 글 ${JSON.stringify(r.near)}`).toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
