@@ -10365,7 +10365,23 @@ export default {
      "0-0": "Regular 400",
      "0-1": "36"
     },
-    "rid": "weight-size"
+    "rid": "weight-size",
+    "not": [
+     "36"
+    ]
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "@lbl-font-size",
+    "val": {
+     "0-0": "32"
+    },
+    "rid": "chb-typo-size-number",
+    "only": [
+     "36"
+    ],
+    "note": "#chb-typo-size-number · js/props/prop-chat.js:197 · 챗은 글 크기 하나만 읽음(chat-block.js:87) → 굵기 칸 없는 제 줄 + 옛 패널 이름표 «Font size»(지디 261229)"
    },
    {
     "mod": "mod-text-style",
@@ -10482,6 +10498,6 @@ export default {
     ]
    }
   ],
-  "ids": "8910 Typography v1.16 꼴(차례 ③ · 261222)\n설명 · 줄 = 라벨 중립 분자 + 라벨(현빈 261222 넓힘 · 그림 같음 확인) · 분자로 못 바꾼 줄 = 옛 꼴 그대로 · 라벨 = 낱말 변수 @lbl-…(labels.json · 한/영 · 261222) · 줄 = 원자·분자·모듈 임포트 · 없는 것 = 빈칸(스켈레톤 · 261223)\n절 «Typography» · 끝=end-slot-lorem@main · end-slot-style-code@main · end-slot-fold@main(머리 끝 셋 · 261223)\n분자 mol-font@main(폰트 고르기 한 줄) · 라벨 없음\n분자 mol-select-size@main(고르기 + 크기 칸) · 라벨 없음 · 값 Regular 400·36\n모듈 mod-text-style@main · 라벨 없음 · 상태 []\n분자 mol-pad2@main(숫자 둘 + 개별 패딩) · 줄 위 라벨 «@lbl-line-height|@lbl-letter-spacing» · 값 ico:lh|1.6 · ico:ls|0(앞 아이콘) · 짧은 라벨 = 한 줄 «@lbl-spacing» + 2칸(pat-b-22 · 261223) · 끝=없음\n분자 mol-talign@main(글 정렬 · 원자 ctrl-text-align) · 줄 위 라벨 «@lbl-text-alignment»\n줄 이름(rid · 앱 다리 열쇠 · 바뀌지 않음 · 261223) = head · font · weight-size · text-style · line-height · text-alignment\nonly 줄(U403 D3 · 지디 판 1 · 블럭 하나 칸) = stk-label-size · stk-label-weight · stk-label-color[73]\nA4 ④(지디) = 머리 더미·# 는 endOnly — 뺀 블럭 09 12 30 31 32 35 36 38 43 46 47 49 53 59 60 68 72 73 x:showAnnotationProperties x:showTableCellProperties(더미·번호 배선이 없는 블럭 · 34 = Typography 절 없음 · 안 가름)\n261229 ⑨⑩⑪(지디) 옮겨 온 줄 = bn2-line-name-tag[47]"
+  "ids": "8910 Typography v1.16 꼴(차례 ③ · 261222)\n설명 · 줄 = 라벨 중립 분자 + 라벨(현빈 261222 넓힘 · 그림 같음 확인) · 분자로 못 바꾼 줄 = 옛 꼴 그대로 · 라벨 = 낱말 변수 @lbl-…(labels.json · 한/영 · 261222) · 줄 = 원자·분자·모듈 임포트 · 없는 것 = 빈칸(스켈레톤 · 261223)\n절 «Typography» · 끝=end-slot-lorem@main · end-slot-style-code@main · end-slot-fold@main(머리 끝 셋 · 261223)\n분자 mol-font@main(폰트 고르기 한 줄) · 라벨 없음\n분자 mol-select-size@main(고르기 + 크기 칸) · 라벨 없음 · 값 Regular 400·36\n모듈 mod-text-style@main · 라벨 없음 · 상태 []\n분자 mol-pad2@main(숫자 둘 + 개별 패딩) · 줄 위 라벨 «@lbl-line-height|@lbl-letter-spacing» · 값 ico:lh|1.6 · ico:ls|0(앞 아이콘) · 짧은 라벨 = 한 줄 «@lbl-spacing» + 2칸(pat-b-22 · 261223) · 끝=없음\n분자 mol-talign@main(글 정렬 · 원자 ctrl-text-align) · 줄 위 라벨 «@lbl-text-alignment»\n줄 이름(rid · 앱 다리 열쇠 · 바뀌지 않음 · 261223) = head · font · weight-size · text-style · line-height · text-alignment\nonly 줄(U403 D3 · 지디 판 1 · 블럭 하나 칸) = stk-label-size · stk-label-weight · stk-label-color[73]\nA4 ④(지디) = 머리 더미·# 는 endOnly — 뺀 블럭 09 12 30 31 32 35 36 38 43 46 47 49 53 59 60 68 72 73 x:showAnnotationProperties x:showTableCellProperties(더미·번호 배선이 없는 블럭 · 34 = Typography 절 없음 · 안 가름)\n261229 ⑨⑩⑪(지디) 옮겨 온 줄 = bn2-line-name-tag[47]\n261229(지디) weight-size not 36 · chb-typo-size-number[36] = 이름표 있는 글 크기 한 칸"
  }
 };
