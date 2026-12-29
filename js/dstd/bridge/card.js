@@ -29,14 +29,17 @@ export default {
     appearance: { corners: '{p}-app-box' },
   },
   byBlock: [
-    { sel: '.infocard-block[data-variant="price"]', p: 'ifc', block: '51',
+    { sel: '.infocard-block[data-variant="price"]', p: 'ifc', block: '51', compDoc: 'section-component-51@main',   /* 옛 패널 6 표준(카탈로그 5a83a34) */
       sec: { template: TPL,
+        kind: { 'ifc-variant:0-0': 'ifc-variant' },
+        content: IFC_CONTENT(['label', 'originalPrice', 'price', 'currency', 'discountPct', 'extrasText']),
+        layout: { 'indiv-pad': 'ifc-pad-number' },
         fill: { 'color:0-0': 'ifc-fill-box' },
         selection: { 'accent:0-0': 'ifc-accent-field', 'text-color:0-0': 'ifc-text-field', 'secondary:0-0': 'ifc-sub-field' },
       },
       exc: {
         fill: { skip: FILL_NONE },
-        layout: { skip: ['*'] }, typography: { skip: ['*'] }, effects: { skip: ['*'] },
+        typography: { skip: ['*'] }, effects: { skip: ['*'] },
       } },
     { sel: '.infocard-block[data-variant="review"]', p: 'ifc', block: '52',
       sec: { template: TPL,
