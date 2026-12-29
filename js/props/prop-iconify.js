@@ -56,7 +56,7 @@ export function showIconifyProperties(block, { noAlign = false, headTop = '' } =
    *  모달 아이콘 슬롯 = 모달이 제 색으로 다시 그려(prop-modal slot.style.color) 숨김이 안 먹음 → 흐림 그대로 */
   /* SLIDE-BLOCK-PRESET-INSTA-01 — 슬라이드 인스타 게시물의 하트·저장 아이콘(data-ig-btn)만 «특수기능» 켬/끔 줄(Component 탭 special 절 · 판 Ⓕ) */
   const _igBtn = !isRaster && (block.dataset.igBtn === 'heart' || block.dataset.igBtn === 'save') && typeof window.igBtnSet === 'function' ? block.dataset.igBtn : '';
-  const eyeWhy = block.closest?.('.modal-block') ? '모달 아이콘은 숨기기를 못 해요 — 곧 지원' : '';
+  const eyeWhy = block.closest?.('.modal-block') ? (window.dstdApply?.FAMILY?.asset ? "Icons in a modal can't be hidden yet" : '모달 아이콘은 숨기기를 못 해요 — 곧 지원') : '';
 
   renderPanel(block, {
     header: headTop + blockHeaderHTML({
