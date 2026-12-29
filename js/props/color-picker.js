@@ -712,7 +712,7 @@ function _wireEvents(pop) {
   function _positionGradStops() {
     const g = _grad();
     const thumbs = gradBar.querySelectorAll('.goya-cp-grad-thumb');
-    thumbs.forEach((t, i) => { if (g.stops[i]) t.style.left = _thumbLeft(g.stops[i].offset); });
+    thumbs.forEach((t, i) => { if (g.stops[i]) { t.style.left = _thumbLeft(g.stops[i].offset); t.title = Math.round(g.stops[i].offset * 100) + '%'; } });   // GRAD-PANEL-SWATCH-STALE-01 ㉮ — 끄는 중 title 도 새 %(_renderGradStops 와 같은 글 · 전엔 옛 % 그대로)
     gradFill.style.background = _barFillCSS();
   }
   /* ★0919 QA(T-060↔피커): 캔버스 끝 원을 도형 밖으로 끌면 스탑이 0% 미만·100% 초과가 된다.

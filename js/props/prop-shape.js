@@ -635,6 +635,7 @@ export function showShapeProperties(block) {
     shapeColorInput._gradWired = true;
     shapeColorInput.addEventListener('goya-cp:gradient', (e) => {
       applyGradient(e.detail);
+      { const sw = shapeColorInput.closest('.prop-color-swatch'); if (sw && e.detail?.css) sw.style.background = e.detail.css; }   // GRAD-PANEL-SWATCH-STALE-01 ㉮ — 팝업 칠 바뀔 때마다 패널 Fill 견본도 그 그라데이션(전엔 패널 다시 그릴 때까지 #cccccc · 캔버스 끌기 길 :49 와 같은 꼴)
       // ★재오픈 시드 — color-picker.js openPicker가 이 dataset을 보고 gradient 탭/스톱을
       //   복원한다(wireColorField의 onGradient 경로는 안 타서 여기서 직접 채워야 한다).
       //   적대적 QA(qa-adversarial-gradient) 발견: 없으면 재오픈마다 solid+기본 2스톱으로 리셋.
