@@ -145,9 +145,11 @@ function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = 
     const rk = kOf(row, rid);
     if (map[rk] !== undefined) {
       const Ws = lives(rk), look = row.querySelector('.look') || row;
+      /* Padding (다) · 지디·대성 261229 — 통째로 옛 덩이를 끼워도 카탈로그 줄 위 라벨(.toplab)은 남김 · 글 있는 것만(빈칸·nbsp = 버림 → 모서리·Stroke 빈 라벨 줄 0) · 짧은 왼쪽 라벨(style grid-column span)은 손 0 */
+      const keepLab = [...look.children].find((e) => e.matches('.toplab:not([style])') && e.textContent.trim());
       /* 모듈 줄(data-mod · 선 모듈 등) = 앱 모듈 덩이 그 노드째(place) — topOf 는 절 몸 바로 아래까지 올라가 29·55·37 바깥 선 덩이째 끌고 옴(지디 261227 ⓔ7·8 · 모듈 줄 공용 한 곳) */
       /* 열쇠가 모듈 덩이 자체(.ui-stroke 등 · 칸 아님)일 때만 노드째 — 칸 하나(padx-number 등)를 가리키면 옛 topOf 로 모듈 통째(blk24 재대조 레이아웃 rest 21 회귀 · 지디 261227) */
-      look.replaceChildren(...Ws.map((w) => (row.dataset.mod && !w.n.matches(`${CTRL},${WRAP}`) && !(w.n.id && panel.querySelector(`[aria-controls="${CSS.escape(w.n.id)}"]`)) ? place(w) : topOf(w.n))));   /* 접기 몸(aria-controls 대상 · grd-stroke-body 등)은 접기 단추와 같이 = topOf(29·37·55 stroke-sides 상자 0 회귀) */
+      look.replaceChildren(...(keepLab ? [keepLab] : []), ...Ws.map((w) => (row.dataset.mod && !w.n.matches(`${CTRL},${WRAP}`) && !(w.n.id && panel.querySelector(`[aria-controls="${CSS.escape(w.n.id)}"]`)) ? place(w) : topOf(w.n))));   /* 접기 몸(aria-controls 대상 · grd-stroke-body 등)은 접기 단추와 같이 = topOf(29·37·55 stroke-sides 상자 0 회귀) */
       row.dataset.stdWhole = '';
       const why = X.dim[rk] || (!Ws.length && X.dimIfMissing[rk]);
       if (why) dim(row, why);
