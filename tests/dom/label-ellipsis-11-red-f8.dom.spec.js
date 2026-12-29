@@ -145,7 +145,8 @@ for (const off of [false, true]) test(off ? '⑤ 끔 양성 — 37 Preset «Defa
 /* ⑥(지디 261229 판 · ⑫⑬ G4 눈 몫) 같은 절 안 색 칠 줄(hex 줄) = 라벨 자리 하나 — 한 줄이라도 위면 다 위 · 옆이면 다 옆
  *   ★기대 출처 = 지디 판(옛 패널 값 아님 · 옛은 칠 줄에 표준 이름표가 없어 다 옆) · 켬만 · Chat(Left·Right fill) · Step(Color·Badge fill) Design › Fill
  *   자리 = 그 줄(.lrow) 이름표 상자 아래끝 ≤ 색 칸(.prop-color-field) 위끝 + 1 → «위» · 이름표 오른끝 ≤ 칸 왼끝 + 1 → «옆» · 그 밖 «겹침»
- *   8896091fe 켬 잼: Chat 두 줄 다 «옆»(Color 1275–1301 · 칸 1338–) · Step 보이는 칠 줄 하나 = 지킴(초) */
+ *   Step 은 카드 꼴(#stb-style = card)로 바꿔 두 칠 줄 함께 보임 · [전제] 칠 줄 ≥2
+ *   8896091fe 켬 잼: Chat #chb-bg-left-hex·#chb-bg-right-hex 다 «옆» · Step(card) #stb-card-bg-hex·#stb-num-bg-hex 다 «옆» = 지킴(초) */
 const fillLabelSides = (page) => run(page, () => [...document.querySelectorAll('#panel-right .prop-section[data-sec="fill"] input.prop-color-hex')].filter(v).map((h) => {
   const row = h.closest('.lrow') || h.closest('.prop-row'), f = h.closest('.prop-color-field') || h;
   const lab = row ? [...row.querySelectorAll('*')].find((x) => v(x) && own(x) && !x.closest('.prop-color-field') && own(x) !== '%') : null;
@@ -153,10 +154,19 @@ const fillLabelSides = (page) => run(page, () => [...document.querySelectorAll('
   const lb = lab.getBoundingClientRect(), fb = f.getBoundingClientRect();
   return { hex: h.id, lab: own(lab), side: lb.bottom <= fb.top + 1 ? '위' : lb.right <= fb.left + 1 ? '옆' : '겹침' };
 }));
+/* Step = 기본 꼴은 보이는 칠 줄 하나라 견줌이 안 섬 → Component › Kind «Style»(#stb-style) 고르개로 카드 꼴(card) 고른 뒤 Design 탭(탑 261229) */
+async function stepCard(page) {
+  const tab = (t) => page.locator(`#panel-right .prop-panel-tabs [data-rp-tab="${t}"]`);
+  await tab('component').click(); await expect(tab('component'), '[전제] Component 탭').toHaveAttribute('aria-selected', 'true');
+  await page.selectOption('#panel-right select#stb-style', 'card');
+  await expect.poll(() => page.evaluate(() => document.querySelector('#canvas .step-block')?.dataset.stepStyle), { message: '[전제] Step 꼴 = card' }).toBe('card');
+  await tab('design').click(); await expect(tab('design'), '[전제] Design 탭').toHaveAttribute('aria-selected', 'true');
+}
 for (const [name, add, cls] of [['Chat', 'window.addChatBlock()', 'chat-block'], ['Step', 'window.addStepBlock()', 'step-block']]) test(`⑥ ${name} Design › Fill 칠 줄(hex) 이름표 자리 = 하나(다 위 또는 다 옆)`, async ({ page }) => {
   const errs = await open(page, add, cls);
+  if (name === 'Step') await stepCard(page);
   let rows;
-  await expect.poll(async () => { rows = await fillLabelSides(page); return rows.length > 0; }, { message: `[전제] ${name} Fill 칠 줄` }).toBe(true);
+  await expect.poll(async () => { rows = await fillLabelSides(page); return rows.length; }, { message: `[전제] ${name} Fill 칠 줄 ≥2 보임(같은 절 두 줄 견줌)` }).toBeGreaterThanOrEqual(2);
   expect(rows.filter((r) => r.lab === null), `[전제] ${name} 칠 줄마다 이름표 ${JSON.stringify(rows)}`).toEqual([]);
   expect([...new Set(rows.map((r) => r.side))].length, `${name} 칠 줄 이름표 자리 ${JSON.stringify(rows.map((r) => `${r.lab}(#${r.hex}) ${r.side}`))}`).toBe(1);
   expect(rows.filter((r) => r.side === '겹침'), `${name} 이름표·칸 겹침 0`).toEqual([]);
