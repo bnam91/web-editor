@@ -11,6 +11,9 @@ const CMP_COLS = Array.from({ length: 8 }, (_, i) => `[data-sec-item]:has(> .cmp
 /* 43 칼럼 색 = 칼럼마다 이름 줄 · 색 넷 · Reset 형제 덩이(감싸개 0) — 칼럼 차례로 한 줄 통째(②-4 항목 묶음 꼴) */
 const CMP_COLORS = Array.from({ length: 8 }, (_, i) => [`.prop-row:has(+ .prop-color-row [id="cmp-c${i}HdBg-color"])`, ...['HdBg', 'HdText'].map((k) => `.prop-color-row:has([id="cmp-c${i}${k}-color"])`), `.prop-color-row--aux:has(.cmp-hd-color-clear[data-col="${i}"])`, ...['Bg', 'Text'].map((k) => `.prop-color-row:has([id="cmp-c${i}${k}-color"])`)]).flat();
 /* 꺼진 칸 0(지디 261227) — 그 블럭에서 일 안 하는 칸 = skip(빈 칸 · 안 그림) · 까닭 = exceptions/card.js notes · 다리 노드가 상태에 따라 없을 때도 흐림 0(빈 칸) */
+/* 옛 패널 6(49·51·52·53) — 인포카드 글 칸 = id 없음 → [data-key] 선택자(«[» 로 시작 = apply.js 선택자 읽기) · 줄 이름 = ifc-field-<data-key 소문자> */
+const IFC_CONTENT = (keys) => Object.fromEntries(keys.map((k) => [`ifc-field-${k.toLowerCase()}:0-0`, `.ifc-field[data-key="${k}"]`]));
+const IFC_SIZE_LAB = '.prop-label[title^="숫자 글자 크기"]';   /* prop-infocard.js:72 «크기» 이름표(켬에서 표준 줄이 대신) */
 const TYPO_SIZE_ONLY = ['font', 'weight-size:0-0', 'text-style', 'line-height', 'text-alignment'];
 const FILL_NONE = ['color-text', 'color-bg', 'cvar'];
 /* 50 줄 칸 = 줄마다 한 줄(id 0 · data-line) — 줄 통째 문서 줄 하나에 앱 줄 모두(상한 = innercard-block.js:127 lines 40) */
@@ -26,45 +29,57 @@ export default {
     appearance: { corners: '{p}-app-box' },
   },
   byBlock: [
-    { sel: '.infocard-block[data-variant="price"]', p: 'ifc', block: '51',
+    { sel: '.infocard-block[data-variant="price"]', p: 'ifc', block: '51', compDoc: 'section-component-51@main',   /* 옛 패널 6 표준(카탈로그 5a83a34) */
       sec: { template: TPL,
+        kind: { 'ifc-variant:0-0': 'ifc-variant' },
+        content: IFC_CONTENT(['label', 'originalPrice', 'price', 'currency', 'discountPct', 'extrasText']),
+        layout: { 'indiv-pad': 'ifc-pad-number' },
         fill: { 'color:0-0': 'ifc-fill-box' },
         selection: { 'accent:0-0': 'ifc-accent-field', 'text-color:0-0': 'ifc-text-field', 'secondary:0-0': 'ifc-sub-field' },
       },
       exc: {
         fill: { skip: FILL_NONE },
-        layout: { skip: ['*'] }, typography: { skip: ['*'] }, effects: { skip: ['*'] },
+        typography: { skip: ['*'] }, effects: { skip: ['*'] },
       } },
-    { sel: '.infocard-block[data-variant="review"]', p: 'ifc', block: '52',
+    { sel: '.infocard-block[data-variant="review"]', p: 'ifc', block: '52', compDoc: 'section-component-52@main',   /* 옛 패널 6 표준(카탈로그 5a83a34) */
       sec: { template: TPL,
+        kind: { 'ifc-variant:0-0': 'ifc-variant' },
+        content: IFC_CONTENT(['stars', 'author', 'body', 'date']),
+        layout: { 'indiv-pad': 'ifc-pad-number' },
         fill: { 'color:0-0': 'ifc-fill-box' },
         selection: { 'accent:0-0': 'ifc-accent-field', 'text-color:0-0': 'ifc-text-field', 'secondary:0-0': 'ifc-sub-field' },
       },
       exc: {
         fill: { skip: FILL_NONE },
-        layout: { skip: ['*'] }, typography: { skip: ['*'] }, effects: { skip: ['*'] },
+        typography: { skip: ['*'] }, effects: { skip: ['*'] },
       } },
-    { sel: '.infocard-block[data-variant="countup"]', p: 'ifc', block: '53',
+    { sel: '.infocard-block[data-variant="countup"]', p: 'ifc', block: '53', compDoc: 'section-component-53@main',   /* 49 와 같은 줄(카탈로그 5a83a34) */
       sec: { template: TPL,
-        typography: { 'weight-size:0-1': 'ifc-typo-size-number' },
+        kind: { 'ifc-variant:0-0': 'ifc-variant' },
+        content: IFC_CONTENT(['label', 'value', 'unit', 'caption']),
+        layout: { 'indiv-pad': 'ifc-pad-number' },
+        typography: { 'number-size:0-0': 'ifc-typo-size-number' },
         fill: { 'color:0-0': 'ifc-fill-box' },
         selection: { 'accent:0-0': 'ifc-accent-field', 'text-color:0-0': 'ifc-text-field', 'secondary:0-0': 'ifc-sub-field' },
       },
       exc: {
-        typography: { skip: TYPO_SIZE_ONLY },
+        typography: { drop: [IFC_SIZE_LAB] },
         fill: { skip: FILL_NONE },
-        layout: { skip: ['*'] }, effects: { skip: ['*'] },
+        effects: { skip: ['*'] },
       } },
-    { sel: '.infocard-block', p: 'ifc', block: '49',
+    { sel: '.infocard-block', p: 'ifc', block: '49', compDoc: 'section-component-49@main',   /* 옛 패널 6 표준(카탈로그 5a83a34 · 대성 넘김 std6-handover) */
       sec: { template: TPL,
-        typography: { 'weight-size:0-1': 'ifc-typo-size-number' },
+        kind: { 'ifc-variant:0-0': 'ifc-variant' },
+        content: IFC_CONTENT(['label', 'value', 'unit', 'caption']),
+        layout: { 'indiv-pad': 'ifc-pad-number' },   /* 앱 절 padding → layout 묶음(31·35 꼴 · 줄 통째) */
+        typography: { 'number-size:0-0': 'ifc-typo-size-number' },
         fill: { 'color:0-0': 'ifc-fill-box' },
         selection: { 'accent:0-0': 'ifc-accent-field', 'text-color:0-0': 'ifc-text-field', 'secondary:0-0': 'ifc-sub-field' },
       },
       exc: {
-        typography: { skip: TYPO_SIZE_ONLY },
+        typography: { drop: [IFC_SIZE_LAB] },   /* 49 에 그려지는 줄 = 머리·number-size 뿐 · 옛 «크기» 이름표 = 표준 줄 이름표와 둘 → 보관함 */
         fill: { skip: FILL_NONE },
-        layout: { skip: ['*'] }, effects: { skip: ['*'] },
+        effects: { skip: ['*'] },
       } },
     { sel: '.cert-block', p: 'crt', block: '41', compDoc: 'section-component-41@main',
       sec: {
@@ -166,11 +181,16 @@ export default {
         effects: { skip: ['*'] }, selection: { skip: ['*'] },
         'special:Card': { drop: ['.prop-std-rest > .cvb-text-area-dim:not(:has(input, select, button))'] },
       } },
-    { sel: '.coupon-block', p: 'cpn', block: '40',
-      sec: { template: TPL, fill: { 'color:0-0': 'cpn-fill-box' } },
+    { sel: '.coupon-block', p: 'cpn', block: '40', compDoc: 'section-component-40@main',   /* 옛 패널 6 표준(카탈로그 5a83a34) · 앱 id 넷(cpn-ratio-note·cpn-slot-hint·cpn-slot-list·cpn-stub-field)·고르개(cpn-preset·cpn-preset-reapply) = f7 앱 몫(깃발 card 켬만) */
+      sec: { template: TPL, fill: { 'color:0-0': 'cpn-fill-box' },
+        layout: { 'dimensions:0-0': 'cpn-width-number', 'dimensions:0-1': 'cpn-height-auto', 'dimensions:end': 'cpn-ratio', 'cpn-ratio-note:0-0': 'cpn-ratio-note' },
+        kind: { 'cpn-preset:0-0': 'cpn-preset', 'cpn-preset:end': 'cpn-preset-reapply' },   /* 지디 판 ① 칩 다섯 → 고르개 + ↻ */
+        content: { 'cpn-slot-hint:0-0': 'cpn-slot-hint', 'cpn-slot-list': 'cpn-slot-list' },   /* 칸 다섯 줄 + 열린 칸 몸 = 목록 통째(줄 통째 · 판 ③ 누른 줄 아래 = 앱 몫) */
+        'special:Coupon': { 'cpn-stub-color:0-0': 'cpn-stub-field' },   /* 스텁 색 = 부위 색 → Component(판 ②) */
+      },
       exc: {
         fill: { skip: FILL_NONE },
-        layout: { skip: ['*'] }, typography: { skip: ['*'] }, effects: { skip: ['*'] }, selection: { skip: ['*'] },
+        typography: { skip: ['*'] }, effects: { skip: ['*'] }, selection: { skip: ['*'] },
       } },
   ],
 };
