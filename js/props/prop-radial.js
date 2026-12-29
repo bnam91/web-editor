@@ -38,6 +38,8 @@ const _ICON = `          <svg width="16" height="16" viewBox="0 0 16 16" fill="c
 const _LINE_OPTS = [['none', '없음'], ['orbit', '궤도 (원)'], ['outline', '외곽선 (다각형)'], ['spoke', '중심선 (바큇살)']];
 const _LABEL_OPTS = [['outside', '바깥'], ['below', '아래'], ['inside', '안'], ['none', '없음']];
 const _CENTER_OPTS = [['none', '없음'], ['image', '이미지'], ['text', '텍스트']];
+const _EN = () => !!window.dstdApply?.FAMILY?.shape;   // 켬만 영어(카탈로그 @lbl 낱말 · f3 Planner 14ab3515 A) · 끔 = 옛 한글 바이트
+const _CENTER_EN = [['none', 'None'], ['image', 'Image'], ['text', 'Text']];   // @lbl-none · image · text(값 무변 · wireType 은 _CENTER_OPTS 값만 씀)
 
 let _lastBlock = null;
 
@@ -199,7 +201,7 @@ export function showRadialProperties(block, idx) {
         <span class="prop-label">항목</span><span class="prop-value-text">${sel + 1}</span>
       </div>
       <div class="prop-row">
-        <span class="prop-label">라벨</span>
+        <span class="prop-label">${_EN() ? 'Label' : '라벨'}</span>
         <textarea class="prop-textarea" id="rdl-item-label" rows="3" style="flex:1;min-width:0" title="줄바꿈 그대로 여러 줄이 됩니다. **굵게** 처럼 별표 둘로 감싸면 그 부분만 굵어집니다.">${_esc(selItem.label)}</textarea>
       </div>
       <div class="prop-row">
@@ -224,10 +226,10 @@ export function showRadialProperties(block, idx) {
       sec('size', isDot ? `
       ${_slotNum('rdl-dot', '점 크기', st.dotSize, L.dotSize)}
       ${_slotNum('rdl-icon', '아이콘', st.iconSize, L.iconSize).replace('data-slot="number"', 'data-slot="number" title="점 마커에서는 항목의 샘플 그림이 라벨 위 아이콘으로 섭니다."')}` : `
-      ${_slotNum('rdl-cell', '칸 크기', st.cellSize, L.cellSize)}`),
+      ${_slotNum('rdl-cell', _EN() ? 'Cell size' : '칸 크기', st.cellSize, L.cellSize)}`),
       sec('layout', `
-      ${/* data-own: 원 배치의 반지름(항목이 도는 원) — 모서리 radius 가 아니라 Layout */ _slotNum('rdl-radius', '반지름', st.radius, L.radius).replace('data-slot="number"', 'data-slot="number" data-own="layout"')}
-      ${_slotNum('rdl-start', '시작 각도', st.startDeg, L.startDeg)}
+      ${/* data-own: 원 배치의 반지름(항목이 도는 원) — 모서리 radius 가 아니라 Layout */ _slotNum('rdl-radius', _EN() ? 'Radius' : '반지름', st.radius, L.radius).replace('data-slot="number"', 'data-slot="number" data-own="layout"')}
+      ${_slotNum('rdl-start', _EN() ? 'Start angle' : '시작 각도', st.startDeg, L.startDeg)}
       ${isArc ? `
       ${_slotNum('rdl-end', '끝 각도', st.endDeg, L.endDeg)}
       ${_slotNum('rdl-cx', '원 중심 X', st.centerX, L.centerX)}
@@ -242,7 +244,7 @@ export function showRadialProperties(block, idx) {
       ${appearanceSectionHTML({ prefix: 'rdl', std366: _f6, op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: !isDot && st.cellShape === 'round' ? { numberId: 'rdl-cellradius-number', value: st.cellRadius, min: L.cellRadius.min, max: L.cellRadius.max, corners: readCorners(block.dataset, 'cellRadius', st.cellRadius) } : null })}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 -->
 `, { ..._fd, headTools: appearanceHeadToolsHTML({ prefix: 'rdl' }) }),   // A4 — 점 마커도 Opacity(절이 늘 선다 · 모서리·자르기는 칸 마커만 · 옛 그대로)
       sec('typography', st.labelPos === 'none' ? '' : `
-      <span class="prop-field-label">라벨</span>${/* A4(지디 261128 · g4#8) — 부위 라벨(graph «라벨/숫자» · step «제목/설명» 꼴) · 부품·id·키 무변 */ ''}${buildTypographySectionHtml({
+      <span class="prop-field-label">${_EN() ? 'Label' : '라벨'}</span>${/* A4(지디 261128 · g4#8) — 부위 라벨(graph «라벨/숫자» · step «제목/설명» 꼴) · 부품·id·키 무변 */ ''}${buildTypographySectionHtml({
         p: 'rdl-typo', bare: true, size: st.labelSize, sizeMin: L.labelSize.min, sizeMax: L.labelSize.max,
         weight: st.labelWeight === 'normal' ? '400' : '700',   // 위험 칸 R-1 GO(현빈 02:01) — 읽기 normal↔400 · bold↔700 · 저장은 옛 글자 그대로
         showFont: false, showWeight: true, showStyleGroup: false,
@@ -272,9 +274,9 @@ export function showRadialProperties(block, idx) {
         pop: _rdlPop(block, isArc, st.line),   // 단계 3-2: 팝오버 산다(옛 id rdl-line-style · 쓰기 = adapter.look 한 길)
         slotsBelow: isArc && lineCur === 'orbit' ? `<div class="ui-stroke-slot" data-slot="below" data-slot-kind="radial-line-extend">${_numRow('rdl-lineext-number', '선 연장°', st.lineExtend, L.lineExtend)}</div>` : '' })}`, _fd),   // F6-c 196 — 머리 = 접기만(＋/− 없음 · 켬/끔 = 연결선 select 그대로)
       sec('special', `
-      ${_typeRow('가운데', 'rdl-center', _CENTER_OPTS, st.centerMode)}
-      ${st.centerMode === 'none' ? '' : _slotNum('rdl-center', '크기', st.centerSize, L.centerSize)}
-      ${st.centerMode === 'none' ? '' : _slotNum('rdl-centerdx', '가로 밀기', st.centerDx, L.centerDx)}
+      ${_typeRow(_EN() ? 'Center' : '가운데', 'rdl-center', _EN() ? _CENTER_EN : _CENTER_OPTS, st.centerMode)}
+      ${st.centerMode === 'none' ? '' : _slotNum('rdl-center', _EN() ? 'Size' : '크기', st.centerSize, L.centerSize)}
+      ${st.centerMode === 'none' ? '' : _slotNum('rdl-centerdx', _EN() ? 'Center X' : '가로 밀기', st.centerDx, L.centerDx)}
       ${st.centerMode === 'image' ? `
       ${_typeRow('자르기', 'rdl-centerclip', [['circle', '원형'], ['none', '없음 (네모)']], st.centerClip)}
       <div class="prop-row" title="샘플 그림 고르기">
@@ -283,7 +285,7 @@ export function showRadialProperties(block, idx) {
         </div>
       </div>` : ''}`, { ..._ud, title: 'Center' }),
       sec('special', `
-      ${_typeRow('위치', 'rdl-label', _LABEL_OPTS, st.labelPos)}
+      ${_typeRow(_EN() ? 'Position' : '위치', 'rdl-label', _LABEL_OPTS, st.labelPos)}
       ${st.labelPos === 'none' || st.labelPos === 'inside' ? '' : _numRow('rdl-labelgap-number', '간격', st.labelGap, L.labelGap)}
       ${st.labelPos === 'outside' ? _numRow('rdl-labelwidth-number', '최대 폭', st.labelWidth, L.labelWidth) : ''}`, { ..._ud, title: 'Label' }),
       sec('position', positionSectionHTML({ prefix: 'rdl', flowAlign6: compTabInScope(block), posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'rdl', ialId: 'rdl-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추
