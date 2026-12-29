@@ -6,6 +6,7 @@
  * 실측(앱 js/css 안 읽음 · 8896091fe 런타임 잼):
  *   켬 = Padding 칸 #chb-padding-val 둘레 «Padding» 라벨 0(같은 절 라벨은 Gap·Exclude padding·…·Bubble padding) · Font size 칸 둘레 라벨 0(절 머리 «Typography» 만)
  *   끔(apply.js FAMILY 아홉 false · 옛 패널) = Padding 라벨 0 · «Font size» 라벨 있음(SPAN 칸 바로 위) → 끔 판은 비교 기록만(단언 = 전제만)
+ * ⑷~⑹ 덧(지디 뜻 바뀜 · 바탕 c403a7e3d) = 36·38 Padding .toplab 셈 1 + 38 모서리 빈 라벨 0 — 맨 아래 글
  * ⑶ 덧 = 31 카드 Layout Padding 줄 라벨 «Padding»(맨 아래 글)
  * 바탕 v16base 69d479590 켬 = ⑴⑵⑶ 빨 기대 · 고정 기다림 0 · 장면마다 test() */
 const { test, expect } = require('@playwright/test');
@@ -87,5 +88,49 @@ test('⑶ 31 카드 Design › Layout Padding 줄 = 보이는 라벨 «Padding»
   const errs = await open(page, false, { add: 'addCanvasBlock', cls: 'canvas-block', what: '31 카드' });
   const r = await rowOf(page, PAD31, '31 Layout Padding');
   expect(r.has, `31 Padding 줄 라벨 «Padding» — 칸 ${r.id} @${r.at} · 그 줄 글 ${JSON.stringify(r.near)}`).toBe(true);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+/* ⑷~⑹(지디 판 · 바탕 c403a7e3d 탭 옮김 판) — Padding 줄 라벨 셈 = #panel-right .prop-std [data-rid="indiv-pad"] .toplab 중 글 «Padding» · getClientRects 있음 → 1
+ * 실측 @c403a7e3d(앱 js/css 안 읽음): 36 챗 · 38 모달 · x:bannerFrame(48 addBannerBlock frame_8) · x:slideCell(42 슬라이드 둘째 칸) 다 indiv-pad 줄 있음 · .toplab 0 → 셈 0
+ *   38 = 모서리 줄(Appearance [data-rid="corners"] · Opacity·Corner radius) 있음 → ⑹ 빈 라벨 0 지킴 · bannerFrame = Appearance 절 없음 → 블럭 = 38 고름(bannerFrame·slideCell 장면은 다른 손 몫)
+ * ⑹ 빈 라벨 줄 0 = 모서리 줄 안 보이는 라벨 칸(.toplab 또는 class 에 lab) 중 글 빈 것 · 그림 글자(svg·img·아이콘)도 없는 것 0(지금 0 = 지킴 · 고침 뒤 새로 생기면 빨) */
+const padTop = (page) => page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-std [data-rid="indiv-pad"] .toplab')].filter((x) => x.textContent.trim() === 'Padding' && x.getClientRects().length > 0).length);
+const padRow = (page) => page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-std [data-rid="indiv-pad"]')].filter((r) => r.getClientRects().length > 0).length);
+const emptyLab = (page) => page.evaluate(() => { const r = [...document.querySelectorAll('#panel-right .prop-section[data-sec="appearance"] [data-rid="corners"]')].find((x) => x.getClientRects().length > 0);
+  if (!r) return null;
+  const glyph = (x) => [...x.querySelectorAll('svg, img, i, [class*="icon"]')].some((g) => g.getClientRects().length > 0 && g.getBoundingClientRect().width > 0);   // 그림 글자(아이콘) 든 라벨 = 빈 칸 아님
+  return [...r.querySelectorAll('.toplab, [class*="lab"]')].filter((x) => x.getClientRects().length > 0 && !x.textContent.trim() && !glyph(x)).map((x) => `${x.tagName}.${String(x.className).split(' ')[0]} · 자식 ${x.children.length} · ${Math.round(x.getBoundingClientRect().width)}×${Math.round(x.getBoundingClientRect().height)}`); });
+const SCN = {
+  '36 챗': { add: 'addChatBlock', cls: 'chat-block', what: '36 챗' },
+  '38 모달': { add: 'addModalBlock', cls: 'modal-block', what: '38 모달' },
+};
+async function openAny(page, k) {
+  const S = SCN[k];
+  if (S.add) return open(page, false, S);
+  await page.setViewportSize({ width: 1500, height: 1100 });
+  const errs = await bootApp(page);
+  await page.evaluate(async (src) => {
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+    await window.addSection(); window.selectSection([...c.querySelectorAll('.section-block')].pop());
+    await (0, eval)('(' + src + ')')();
+  }, S.src);
+  await expect.poll(() => page.evaluate(() => !!document.querySelector('#panel-right .prop-panel-tabs')), { message: `[전제] ${S.what} 패널` }).toBe(true);
+  const t = page.locator('#panel-right .prop-panel-tabs [data-rp-tab="design"]');
+  if ((await t.getAttribute('aria-selected')) !== 'true') await t.click();
+  await expect(t, '[전제] Design 탭').toHaveAttribute('aria-selected', 'true');
+  return errs;
+}
+for (const [no, k] of [['⑷', '36 챗'], ['⑸', '38 모달']]) test(`${no} ${k} Design › Layout Padding 줄(indiv-pad) 보이는 .toplab «Padding» = 1`, async ({ page }) => {
+  const errs = await openAny(page, k);
+  await expect.poll(() => padRow(page), { message: `[전제] ${k} Padding 줄(.prop-std [data-rid=indiv-pad]) 보임` }).toBeGreaterThan(0);
+  expect(await padTop(page), `${k} Padding 줄 .toplab «Padding» 수`).toBe(1);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+test('⑹ 38 모달 Appearance › 모서리 줄 = 빈 라벨 칸 0(지킴)', async ({ page }) => {
+  const errs = await openAny(page, '38 모달');
+  let e;
+  await expect.poll(async () => { e = await emptyLab(page); return e !== null; }, { message: '[전제] 38 Appearance 모서리 줄(corners) 보임' }).toBe(true);
+  expect(e, '38 모서리 줄 글 빈 라벨 칸').toEqual([]);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
