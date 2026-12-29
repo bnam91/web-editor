@@ -1580,6 +1580,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .prop-std .look .slot[data-std-empty]:not([data-std-dim]) { visibility: hidden; }
 .prop-std-rest { margin-top: var(--ui-row-gap); }
 .prop-std-rest:not(:has(> :not([hidden]))) { margin-top: 0; }   /* 숨은 노드만 든 rest = 절 끝에 줄 틈 6 을 더함(Templates 끝 22 = 16 + 6 · W4 B1) */
+.prop-std [data-rid="alignment"] [data-align-target-box] > .prop-field-label { display: none; }   /* 정렬 상자째(나/자식 두 줄) 온 옛 이름표 = 표준 줄 라벨 «Align» 과 두 번(29·37·28 등 · 묶음 이름은 aria-label 그대로) */
 .prop-std .toplab { grid-column: 1 / 7; }   /* 줄 위 라벨 = 6 칸 전폭(8910 catalog.css .cat-asm .toplab 1 / 7 · «Dimensions» 178/178 안 잘림) · 짧은 라벨은 asm 인라인 1 / span 2 그대로 */
 /* 스티커 켬 ③(0.9.16 t3-sticker-on · 지디 판 hy-17) — 알파 든 색 칸(Ring color 등)이 8910 칸 안에서 hex 글 끝과 «100%» 가 붙음(:1574 auto · 1fr · auto · 칼럼 틈 0)
  *   칼럼 사이 틈 한 칸(4) · 알파 없는 칸 = 47-5 규칙(text8910-fix · 이 바탕엔 아직 없음) 몫 · .prop-std 밖 무변 */
