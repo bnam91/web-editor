@@ -4,7 +4,7 @@
  *   끔(같은 패널)·끔 뒤 다시 열기 = 넷·이름표 다 안 보임 (8896 끔 같음 · 8896 켬 = 다시 열면 넷 다시 보임)
  * 이름표 = 런타임으로 가름: «켬에서 보이던 글 − 끔(같은 패널)에서도 보이는 글» (하드코딩 0)
  * H1 켬(그 판 깃발 그대로) 다시 열기 = 숨음 · H2 양성 = 같은 패널 끔 숨음 → 다시 켬 → 다시 열기 = 넷 보임 · H3 끔(깃발 아홉 false) = 바탕 끔 같음(다시 열어도 숨음)
- * 바탕 8896091fe 켬 = H1 빨 · H2·H3 초 기대 · 앱 js/css 안 읽음 · 고정 기다림 0 */
+ * 바탕 8896091fe 켬 = H1 빨 · H2·H3 초 기대(H4 덧 = 빨) · 앱 js/css 안 읽음 · 고정 기다림 0 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 
@@ -90,5 +90,17 @@ test('H3 끔(깃발 아홉 false) — Header 끔 → 다시 열기 = 바탕 끔�
   const labels = await offSamePanel(page);
   await reopen(page, s);
   await expect.poll(async () => { const r = await look(page); return { four: r.four, labels: r.labels }; }, { message: `끔 · 다시 연 Component 탭 · 이름표 ${JSON.stringify(labels)}` }).toEqual({ four: [], labels: [] });
+  expect(s.errs, s.errs.join(' | ')).toEqual([]);
+});
+
+/* H4(탑 261229 덧 · 바탕 b0bc 끔 잰 꼴) — 같은 패널에서 끔 = 그 자리에서 네 칸 + 그 줄 이름표 다 안 보임 */
+test('H4 같은 패널 #tbl-show-header 끔 = 그 자리에서 Header 네 칸·이름표 안 보임', async ({ page }) => {
+  const s = await scene(page);
+  await componentTab(page);
+  const on = await look(page);
+  expect(on.four, '[전제] Header 켬 = Component 탭에 네 칸 보임').toEqual(FOUR);
+  expect(on.labels.length, '[전제] 켬에서 네 칸 줄의 이름표 있음').toBeGreaterThan(0);
+  await toggleHeader(page, false);
+  await expect.poll(() => look(page), { message: `같은 패널 끔 · 이름표 ${JSON.stringify(on.labels)}` }).toEqual({ four: [], labels: [] });
   expect(s.errs, s.errs.join(' | ')).toEqual([]);
 });
