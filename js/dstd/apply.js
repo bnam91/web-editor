@@ -170,6 +170,7 @@ function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = 
       }
       if (why) dim(slot, why, !Ls.length);
       if (!Ls.length) slot.dataset.stdEmpty = '';
+      if (!Ls.length && !why && P === 'grd' && rid === 'gap') { const lab = row.querySelector('.cellabs')?.children[+slot.dataset.k.split('-').pop()]; if (lab) lab.style.visibility = 'hidden'; }   /* 그리드 1열·1행 = 간격 칸이 없음 → 그 칸 이름표도 숨김(짝 없는 이름표 0 · 옛 패널 = 하나) · 자리는 지킴 */
     }
   }
   /* 못 옮긴 옛 노드 = rest(칸·id 를 품은 것만 · 빈 껍데기는 버림) · 묶음 다른 절 몸도 모아 옴 */
