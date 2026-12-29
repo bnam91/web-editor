@@ -98,10 +98,10 @@ export default {
         typography: { 'title-size:0-0': 'stb-title-size-number' },   /* 35 제목 크기 이름표 줄(카탈로그 342fede only 35·43 · label top) */
         fill: { 'color:0-0': 'stb-card-bg-row', 'part-color:0-0': 'stb-num-bg-hex' },
         layout: { 'gap-1:0-0': 'stb-gap-number', 'indiv-pad': 'stb-padl-number', 'stb-num-size-number:0-0': 'stb-num-size-number', 'stb-badge-gap-number:0-0': 'stb-badge-gap-number', 'stb-connector:0-0': 'stb-connector', 'stb-connector-style-select:0-0': 'stb-connector-style-select' },
-        selection: { 'accent:0-0': 'stb-num-color-field', 'text-color:0-0': 'stb-title-color-field', 'secondary:0-0': 'stb-desc-color-field' },
+        selection: { 'stb-num-color:0-0': 'stb-num-color-field', 'stb-title-color:0-0': 'stb-title-color-field', 'stb-desc-color:0-0': 'stb-desc-color-field' },   /* 35 전용 이름표 줄 셋(카탈로그 05a906e · Badge text color · Title color · Description color · 칸 위 이름표) */
       },
       exc: {
-        layout: { skip: ['dimensions', 'exclude-padding', 'clip-content'] },
+        layout: { skip: ['dimensions', 'exclude-padding', 'clip-content'], drop: ['#stb-connector-style-row > .prop-label'] },   /* 연결선 스타일 칸(select)은 표준 줄로 떠나고 옛 줄엔 «스타일» 이름표만 홀로 남음(prop-step.js:157) → 이름표만 보관함(줄 껍데기·id 남김 · prop-step.js:331 이 그 id 로 display 켬·끔) */
         'special:Step': { drop: ['[data-sec-state="special:Badge"]'] },   /* 35 옛 Badge 절 = 껍데기(유일 컨트롤 #stb-start-number·#stb-badge-fmt-select prop-step.js:190-191 = 같은 노드가 Step 절로 옮겨감 · dataset.startNumber·badgeFormat 한 집 · 잃는 기능 0 · 지디 261227) */
         typography: { drop: ['.prop-section[data-sec="typography"] .prop-std-rest .prop-field-label'] },   /* 35 에 그려지는 줄 = 머리·title-size 뿐(weight-size not 35) · 옛 몸 «제목» 라벨(prop-step.js:168) = 표준 줄 이름표와 둘 → 보관함(노드 그대로) */
         fill: { skip: FILL_NONE, lab: { 'part-color': '@lbl-badge-fill' } },   /* 카드 꼴이면 카드 칠과 나란히 «Color» 둘 → 부위 이름(prop-step.js:177 배지 배경 · ⑫ 같은 탈) */

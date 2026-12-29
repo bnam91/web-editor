@@ -10260,7 +10260,6 @@ export default {
     "rid": "accent",
     "only": [
      "32",
-     "35",
      "49",
      "51",
      "52",
@@ -10277,7 +10276,6 @@ export default {
     "rid": "text-color",
     "only": [
      "32",
-     "35",
      "49",
      "51",
      "52",
@@ -10293,12 +10291,50 @@ export default {
     },
     "rid": "secondary",
     "only": [
-     "35",
      "49",
      "51",
      "52",
      "53"
     ]
+   },
+   {
+    "mol": "mol-color",
+    "label": "top",
+    "lab": "@lbl-badge-text-color",
+    "val": {
+     "0-0": "FFFFFF 100"
+    },
+    "rid": "stb-num-color",
+    "only": [
+     "35"
+    ],
+    "note": "#stb-num-color · js/props/prop-step.js:183 «배지 글자» · 옛 이름 되살림(Accent·Text color·2nd 이던 것 · 지디 261229) · 이름표 위 = 짧은 자리(약 60px)에 Description color(78px) 안 들어감 → 글 줄임 0"
+   },
+   {
+    "mol": "mol-color",
+    "label": "top",
+    "lab": "@lbl-title-color",
+    "val": {
+     "0-0": "222222 100"
+    },
+    "rid": "stb-title-color",
+    "only": [
+     "35"
+    ],
+    "note": "#stb-title-color · js/props/prop-step.js:184 «제목 색» · 옛 이름 되살림(Accent·Text color·2nd 이던 것 · 지디 261229) · 이름표 위 = 짧은 자리(약 60px)에 Description color(78px) 안 들어감 → 글 줄임 0"
+   },
+   {
+    "mol": "mol-color",
+    "label": "top",
+    "lab": "@lbl-description-color",
+    "val": {
+     "0-0": "555555 100"
+    },
+    "rid": "stb-desc-color",
+    "only": [
+     "35"
+    ],
+    "note": "#stb-desc-color · js/props/prop-step.js:185 «설명 색» · 옛 이름 되살림(Accent·Text color·2nd 이던 것 · 지디 261229) · 이름표 위 = 짧은 자리(약 60px)에 Description color(78px) 안 들어감 → 글 줄임 0"
    },
    {
     "mol": "mol-color",
