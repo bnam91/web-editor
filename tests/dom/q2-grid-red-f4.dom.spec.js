@@ -3,7 +3,7 @@
  * 장면 = 깃발 그 판 파일 그대로 · 새 섹션에 블럭 놓고 누름 · Design 탭 · 끔 판 = 하네스 overlay 로 apply.js FAMILY 아홉 false(앱 파일 손 0)
  * T1 29·37 Layout «Grid picker» 머리 왼끝 = «Dimensions» 이름표 왼끝(±1)
  * T2 29 Stroke 끔 = «All cells stroke» 왼끝 = 프리셋 줄 왼끝(±1)
- * T3a 29·37 Appearance Opacity·Corner radius 이름표 아래끝 ≤ 칸 위끝(둘 다) · T3b 두 칸(감싼 칸 상자) 왼끝·오른끝 같음(±1) · T3p 양성 = Opacity 라벨 끌기 값 바뀜
+ * T3 29·37 Appearance Opacity·Corner radius 이름표 아래끝 ≤ 칸 위끝(둘 다)(두 칸 끝 = f3 따로) · T3p 양성 = Opacity 라벨 끌기 값 바뀜
  * T4 28·31·43 Appearance·Layout 상자 잰 꼴 = 바탕 켬 · 끔 패널 html = 바탕 끔(픽스처 fixtures/q2-grid-base-385385938.json · Q2_BASE_WRITE=1 로 바탕에서 한 번 뜸) */
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
@@ -73,25 +73,15 @@ test('T2 29 Stroke 끔 = «All cells stroke» 왼끝 = 프리셋 줄 왼끝(±1)
 });
 
 const APP = [['Opacity', 'grd-opacity'], ['Corner radius (px)', 'grd-cellall-radius']];
-/* «칸» = 눈에 보이는 칸 상자 = 그 입력을 감싼 칸(.prop-icon-input[data-part=number] 류 · 지디 판 261229) — 안 입력 요소 아님 */
-const fieldRect = (page, id) => page.evaluate((i) => { const { vis, rect } = window.__q2; const e = document.getElementById(i); if (!vis(e)) return null;
-  const w = e.closest('.prop-icon-input[data-part="number"]') || e.closest('[data-part="number"]'); return vis(w) ? rect(w) : null; }, id);
-/* T3 = 단언마다 test() 따로(지디 261229) — T3a 이름표 = 칸 위 · T3b 두 칸 왼끝·오른끝 같음 */
-for (const nn of [29, 37]) test(`T3a ${nn} Appearance Opacity·Corner radius 이름표 아래끝 ≤ 칸 위끝(둘 다)`, async ({ page }) => {
+for (const nn of [29, 37]) test(`T3 ${nn} Appearance Opacity·Corner radius 이름표 아래끝 ≤ 칸 위끝(둘 다)`, async ({ page }) => {
   const errs = await scene(page, nn);
   for (const [lab, id] of APP) {
-    const l = await textRect(page, 'appearance', lab), f = await fieldRect(page, id);
+    const l = await textRect(page, 'appearance', lab), f = await idRect(page, id);
     expect(l, `[전제] «${lab}» 이름표 보임`).not.toBeNull();
-    expect(f, `[전제] #${id} 감싼 칸 보임`).not.toBeNull();
+    expect(f, `[전제] #${id} 칸 보임`).not.toBeNull();
     expect(l.b, `★«${lab}» 이름표 아래끝 ${l.b} ≤ 칸 위끝 ${f.t}`).toBeLessThanOrEqual(f.t);
   }
-  expect(errs, errs.join(' | ')).toEqual([]);
-});
-for (const nn of [29, 37]) test(`T3b ${nn} Appearance Opacity·Corner radius 두 칸(감싼 칸 상자) 왼끝·오른끝 같음(±1)`, async ({ page }) => {
-  const errs = await scene(page, nn);
-  const got = [];
-  for (const [, id] of APP) { const f = await fieldRect(page, id); expect(f, `[전제] #${id} 감싼 칸 보임`).not.toBeNull(); got.push(f); }
-  expect({ l: Math.abs(got[0].l - got[1].l) <= 1, r: Math.abs(got[0].r - got[1].r) <= 1 }, `★두 칸 왼끝 ${got[0].l}/${got[1].l} · 오른끝 ${got[0].r}/${got[1].r}`).toEqual({ l: true, r: true });
+  /* «두 칸 왼끝·오른끝 같음» 단언 = 뺌(지디 261229 · f4 는 머리 값 봄 → 그 자는 f3 새 test 몫) */
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
