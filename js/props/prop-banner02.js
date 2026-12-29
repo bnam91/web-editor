@@ -119,7 +119,7 @@ export function showBanner02Properties(block, activeIdxArg) {
   const _bn2CanFullBleed = _bn2IsFullBleed || effectiveSectionPadX(block) > 0;
   const variants = window.BANNER02_VARIANTS || { frame_8: {}, wide_4x1: {} };
   const variantOpts = Object.keys(variants).map(k =>
-    `<option value="${k}"${d.variant === k ? ' selected' : ''}>${variants[k].label || k}</option>`
+    `<option value="${k}"${d.variant === k ? ' selected' : ''}>${_fr({ frame_8: 'Horizontal banner', wide_4x1: 'Wide 4:1' }[k], variants[k].label) || variants[k].label || k}</option>`
   ).join('');
 
   // 가변 텍스트 lines
