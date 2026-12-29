@@ -15,6 +15,7 @@ async function panelSettled(page, msg) {
 async function scene(page, nn) {
   const [add, cls] = BLOCKS[nn];
   await page.setViewportSize({ width: 1500, height: 1100 });
+  await page.addInitScript(HELPERS);
   const errs = await bootApp(page);
   await page.evaluate(() => { window.deselectAll?.(); window.addSection(); [...document.querySelectorAll('#canvas .section-block')].pop().click(); });
   await page.fill('#sec-padx-number', '40');
@@ -33,17 +34,19 @@ async function scene(page, nn) {
   expect(await page.evaluate(() => window.__t.closest('.section-inner')?.style.paddingLeft), '[전제] 블럭이 여백 40 섹션 안').toBe('40px');
   return errs;
 }
-const VIS = `const vis = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
-  const own = (e) => [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();`;
+/* 잼 도우미 = 페이지에 한 번 박음(evaluate 안에서 window.__expad 로 씀) */
+const HELPERS = () => { window.__expad = {
+  vis: (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden',
+  own: (e) => [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim() }; };
 
 for (const nn of [29, 37]) test(`E1 ${nn} «Exclude padding» 체크칸 = 글과 한 덩이 · ≈14×14 · 글 진짜 클릭 = 값 바뀜 · 칸 진짜 클릭 = 값 바뀜 · ⌘Z 한 걸음`, async ({ page }) => {
   const errs = await scene(page, nn);
-  const r = await page.evaluate((V) => { eval(V);
+  const r = await page.evaluate(() => { const { vis, own } = window.__expad;
     const cb = document.getElementById('grd-use-padx'); if (!vis(cb)) return null; const b = cb.getBoundingClientRect();
     const txt = [...document.querySelectorAll('#panel-right *')].filter((e) => vis(e) && own(e) === 'Exclude padding');
     const lab = cb.closest('label');
     return { w: Math.round(b.width), h: Math.round(b.height), texts: txt.length, joined: !!lab && txt.some((t) => lab.contains(t)), checked: cb.checked };
-  }, VIS);
+  });
   expect(r, '[전제] #grd-use-padx 보임').not.toBeNull();
   expect(r.texts, '[전제] 보이는 «Exclude padding» 글 하나').toBe(1);
   expect(r.checked, '[전제] 처음 = 끔').toBe(false);
@@ -64,21 +67,21 @@ for (const nn of [29, 37]) test(`E1 ${nn} «Exclude padding» 체크칸 = 글과
 
 for (const nn of [29, 37, 28, 32]) test(`E2 ${nn} Position 절 «Align» 류 이름표 보이는 것 하나(두 번 0)${nn === 32 ? ' — 양성: 지금도 하나' : ''}`, async ({ page }) => {
   const errs = await scene(page, nn);
-  const labs = await page.evaluate((V) => { eval(V);
+  const labs = await page.evaluate(() => { const { vis, own } = window.__expad;
     const s = document.querySelector('#panel-right .prop-section[data-sec="position"]'); if (!vis(s)) return null;
     return [...s.querySelectorAll('*')].filter((e) => vis(e) && /^Align(ment)?$/.test(own(e))).map((e) => own(e));
-  }, VIS);
+  });
   expect(labs, '[전제] Position 절 보임').not.toBeNull();
   expect(labs.length, '★Position 절 보이는 Align 류 이름표 수 = 1 · 잰 ' + JSON.stringify(labs)).toBe(1);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
 /* gap 줄 잼 — Layout 절의 보이는 gap 이름표 · 열/행 간격 칸 보임·막힘·값 */
-const gapRow = (page) => page.evaluate((V) => { eval(V);
+const gapRow = (page) => page.evaluate(() => { const { vis, own } = window.__expad;
   const s = document.querySelector('#panel-right .prop-section[data-sec="layout"]');
   const f = (id) => { const i = document.getElementById(id); return vis(i) ? { dis: i.disabled, val: i.value } : null; };
   return { labels: s ? [...s.querySelectorAll('*')].filter((e) => vis(e) && /^((Col|Row) )?gap$/i.test(own(e))).map((e) => own(e)) : null, col: f('grd-col-gap-number'), row: f('grd-row-gap-number') };
-}, VIS);
+});
 async function typeGrid(page, id, v) {
   await page.fill('#' + id, v);
   await page.press('#' + id, 'Enter');
