@@ -151,6 +151,12 @@ function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = 
       /* 열쇠가 모듈 덩이 자체(.ui-stroke 등 · 칸 아님)일 때만 노드째 — 칸 하나(padx-number 등)를 가리키면 옛 topOf 로 모듈 통째(blk24 재대조 레이아웃 rest 21 회귀 · 지디 261227) */
       look.replaceChildren(...(keepLab ? [keepLab] : []), ...Ws.map((w) => (row.dataset.mod && !w.n.matches(`${CTRL},${WRAP}`) && !(w.n.id && panel.querySelector(`[aria-controls="${CSS.escape(w.n.id)}"]`)) ? place(w) : topOf(w.n))));   /* 접기 몸(aria-controls 대상 · grd-stroke-body 등)은 접기 단추와 같이 = topOf(29·37·55 stroke-sides 상자 0 회귀) */
       row.dataset.stdWhole = '';
+      /* ko22 ㉯(대성 표 d373d886 · 지디 판) — 줄 통째로 옮겨 온 옛 덩이 안 이름표가 딱 하나이고 한글이면 그 글만 카탈로그 이름(lab · exc.lab 덮음 먼저 · @lbl- 풀어 넣음) · 글 노드만(단추·title·id·data-* 손 0) · 모듈 줄·keepOld(위에서 continue) 뺌 · lab 없음/label none = 손 0 · 두 번 돌아도 같은 글(영어면 한글 아님 = 손 0) */
+      if (!row.dataset.mod) {
+        const r = rows.find((x) => x.rid === rid), lab = X.lab[rid] || r?.lab, L = r && r.label !== 'none' && typeof lab === 'string' && !lab.includes('|') ? ASM.labText(lab) : '';
+        const pl = L && !L.includes('@lbl-') && !/[\u3131-\u318e\uac00-\ud7a3]/.test(L) ? [...look.querySelectorAll('.prop-label')] : [];   /* 카탈로그 글도 한글(65 휨 · ㉮ 패치 전)이면 손 0 */
+        if (pl.length === 1 && /[\u3131-\u318e\uac00-\ud7a3]/.test(pl[0].textContent)) { const tn = [...pl[0].childNodes].filter((c) => c.nodeType === 3 && c.textContent.trim()); if (tn.length === 1) tn[0].textContent = L; }
+      }
       const why = X.dim[rk] || (!Ws.length && X.dimIfMissing[rk]);
       if (why) dim(row, why);
       if (!Ws.length) row.dataset.stdEmpty = '';
