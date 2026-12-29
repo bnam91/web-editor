@@ -116,6 +116,8 @@ function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = 
   /* mol-hint 줄 val 글(«Ratio» 등 · labels 키) = 틀이 그린 글을 앱도 보임(지디 261227 판 (가)) — 다리 열쇠 없는 칸만 · 앱 칸이 오면 그것 */
   const HINT = new Set(docRows.filter((r) => r.mol === 'mol-hint' && r.val && r.rid).map((r) => r.rid));
   const rows = st.form === 'asis' ? rows0 : rows0.map((r) => (r.mod ? r : { ...r, label: st.form }));
+  /* 대상 표식(data-scope · prop-grid.js _grdApplyTarget 이 칸마다 closest 로 읽음)이 옛 절 겉(.prop-section)이나 그 위에 있으면 shellWrap 이 겉에서 멈춰 표식을 잃고 칸이 «블럭 칸»으로 잠김(줄 글자색 고르개 안 열림) → 옮기기 전에 겉 안 자식에 내려 줌 */
+  for (const s of secs) s.querySelectorAll('.prop-section:not([data-sec])').forEach((w) => { const v = w.closest('[data-scope]')?.dataset.scope; if (v) for (const c of w.children) c.dataset.scope ??= v; });
   std = document.createElement('div');
   std.className = 'prop-std';
   std.innerHTML = ASM.sectionLook(APP, rows, blk);   /* blk = 머리 끝 칸 endOnly(카탈로그 endsFor · 9d0e0ca) · shortcut: 여러 블럭 항목은 첫 블럭으로 가름, endOnly 가 그 블럭들을 갈라 적으면 항목을 나눌 것 */
