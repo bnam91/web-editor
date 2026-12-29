@@ -65,7 +65,15 @@ test('C4 ⌘Z 한 번 = 칸 서식 한 걸음 · 새 dataset 키 0', async ({ pa
   const errs = await setup(page);
   const ds0 = await page.evaluate(() => JSON.stringify({ ...window.__b.dataset }));
   await td(page, 2, 2).click();
-  await page.locator('#tblc-valign-group [data-va="top"]').click();
+  // 길만 갈래(장부 FAMILY-ON-0916.md:135-137 · chart 켬 = 세로 정렬 단추가 Component 탭 special:Cell 낱개 [data-tblc-va] 로 옮김) — 단언은 두 길 같음
+  if (await page.evaluate(() => !!window.dstdApply?.FAMILY?.chart)) {
+    const tabBtn = (t) => page.locator(`#panel-right .prop-panel-tabs [data-rp-tab="${t}"]`);
+    await tabBtn('component').click();
+    await expect(tabBtn('component'), '[전제] Component 탭 눌림').toHaveAttribute('aria-selected', 'true');
+    await page.locator('#panel-right [data-tblc-va][data-va="top"]').click();
+    await tabBtn('design').click();
+    await expect(tabBtn('design'), '[전제] Design 탭 눌림').toHaveAttribute('aria-selected', 'true');
+  } else await page.locator('#tblc-valign-group [data-va="top"]').click();
   await setNum(page, 'tblc-size-number', 36);
   expect(await page.evaluate(() => JSON.stringify({ ...document.querySelector('.table-block').dataset }))).toBe(ds0);
   await page.locator('#canvas').focus().catch(() => {});
