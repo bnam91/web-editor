@@ -1492,6 +1492,9 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 /* 칠 덩이째(색 칸 + 눈 + −) 온 Color 줄 — 라벨 옆 120 이면 색 칸 64~92 라 hex 가 사라지거나 잘림(⑪ · 챗·이너카드·쿠폰·캔버스) → 라벨 위 · 덩이는 몸 전폭 183 = 옛 패널 폭 */
 .prop-std [data-rid="color"] .look > .toplab:has(+ div .ui-fill:not([data-std-shell])) { grid-column: 1 / 7 !important; }
 .prop-std [data-rid="color"] .look > .toplab + div:has(.ui-fill:not([data-std-shell])) { grid-column: 1 / 7 !important; }
+/* 37 Preset 고르기 — 옆 반 칸이 비는데 반 칸(58)에 들어 «Default» 잘림(⑪) → 빈 칸까지 씀 */
+.prop-std [data-rid="grd-ifg-preset"] .slot:has(+ .slot[data-std-empty]) { grid-column: 1 / -1; }
+.prop-std [data-rid="grd-ifg-preset"] .slot[data-std-empty] { display: none; }
 /* 0.9.13 현빈QA ⑲ — Appearance 칸 = 라벨 + 값 한 줄(FigCraft effects.rs:280 number_field Lead::Text «Opacity» 꼴) · Stroke·Layout 은 그대로(두 줄) */
 .ui-appearance .ui-s2-main { flex-wrap: wrap; row-gap: var(--ui-space-1); }
 .ui-appearance .ui-s2-cell { flex-direction: row; align-items: center; gap: var(--ui-space-1); flex: 1 1 calc(100% - var(--ui-opt-col-w) - var(--ui-space-2)); }   /* 칸마다 제 줄(«Opacity [  ]» / «Corner radius [  ] ⧉») — 반 폭 둘이면 Corner radius 칸이 좁아 잘림(수지 실측 폭 < 40) · 끝 단추 자리는 남김 */
