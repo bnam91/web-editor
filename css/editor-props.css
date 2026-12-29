@@ -1296,6 +1296,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .prop-section [data-sec-item] > .prop-row > .prop-label:only-child,
 .prop-section [data-sec-item] > .prop-row > .prop-label:has(+ .cmp-col-del),
 .prop-section[data-std-doc] .prop-row > .prop-label:only-child { width: auto; min-width: var(--ui-form-label-w); }   /* label-ovf ①(지디·대성 261230): 켬까지 넓힘 — 43 Content 열 머리(prop-comparison.js:98) · 켬 Column Colors 열 머리(:105 · [data-sec-item] 밖 = 셋째 줄) «Column 2 ★» 60/56 · 끔 = 옛 두 줄 그대로 걸림(바이트 무변) */
+.prop-section[data-std-doc] .ui-lay-slot-num > .prop-label { width: auto; min-width: var(--ui-form-label-w); }   /* std6 ①(지디 판 e030771 ④ · 대성 짚음 · 탑-b): 켬 표준 절 안 옛 숫자 줄(layoutSlotNumberHTML 덩이째 옮김) 라벨 56 고정 → 글 폭(하한 56) · 68 Effects «Max opacity» 잘림 · 끔(data-std-doc 0) 무변 */
 /* ② CardList «Label position»(68/56) · «Fill (all cards)»(64/56) — 라벨 글 폭(하한 56) · 옆 단추 묶음은 줄어드는 단추 규칙(:533)이 받음 */
 .prop-section:not([data-std-doc]) .prop-row > .prop-label[title="Label position"]:has(+ .prop-align-group),
 .prop-section:not([data-std-doc]) #cvb-text-area-controls > .prop-label { width: auto; min-width: var(--ui-form-label-w); }
