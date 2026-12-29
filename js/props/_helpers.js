@@ -768,7 +768,7 @@ export function sliderRowHTML(label, sliderId, numberId, { min, max, step, value
  * ★반전 = js/block-flip.js(저장 키 dataset.flipH/V · 프레임과 같은 키). 단추는 이 줄이 배선한다(wireRotRow).
  *   이미 제 단추가 있는 블럭(프레임 ss-* · 벡터 vb-*)은 ids 로 옛 id 를 넘기고 wire 는 부르지 않는다(옛 배선 그대로). */
 const _ROT_ICON = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M2 2v8h8"/><path d="M2 6a4 4 0 0 1 4 4"/></svg>';
-const _EN = () => Object.values(globalThis.dstdApply?.FAMILY || {}).some(Boolean);   /* 공용 회전 줄 글 영어 = 깃발 켬만(대성 e030771 낱말 답 · 끔 = 옛 한글 바이트) · shortcut: 묶음 아닌 «아무 깃발 켬» — 묶음마다 판이 오면 블럭 famOf 로 */
+const _EN = () => Object.values(globalThis.dstdApply?.FAMILY || {}).some(Boolean);   /* 공용 회전 줄 글 영어 = 깃발 켬만(대성 e030771 낱말 답 · 끔 = 옛 한글 바이트) · shortcut: 묶음별 아닌 아무 깃발 켬 · 깃발 하나씩 끄는 판 생기면 블럭 제 묶음으로(0.9.17 STD6-KOFIX-FAMILY-FLAG) */
 const _ROT_EN = { r90: 'Rotate 90° clockwise', fh: 'Flip horizontal', fv: 'Flip vertical' };
 const _rotLab = (k) => (_EN() ? _ROT_EN[k] : _ROT_BTN[k][0]);
 const _ROT_BTN = {
