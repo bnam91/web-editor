@@ -89,7 +89,8 @@ const hideEmptySecs = (panel) => { panel.querySelectorAll('.prop-section[data-se
   const body = sec.querySelector(':scope > .prop-sec-body'); if (!body?.querySelector('.prop-std')) return;
   if (sec.querySelector('[data-fold-for][aria-expanded="false"]') && !('stdHid' in sec.dataset)) return;   /* 접힌 절 = 몸이 접혀 숨은 것 → 가름 안 함(잃음 0) */
   const headLive = [...sec.querySelectorAll(CTRL)].some((e) => !body.contains(e) && !e.matches('[data-fold-for]') && !e.disabled && e.getAttribute('aria-disabled') !== 'true');   /* 머리에 산 단추(접기 밖) = 절 남김 */
-  const empty = !headLive && ![...body.querySelectorAll('.prop-std [data-rid]')].some((r) => !r.closest('[hidden]')) && ![...body.querySelectorAll(CTRL)].some((e) => !e.closest('[hidden]'));
+  const seen = (e) => { const h = e.closest('[hidden]'); return !h || h.contains(body); };   /* 몸 «안» 숨음만 셈 — 숨은 절 자신·묶음까지 세면 줄이 차도 늘 빔 = 다시 안 열림(62·65·66 Type · b-빨 ③) */
+  const empty = !headLive && ![...body.querySelectorAll('.prop-std [data-rid]')].some(seen) && ![...body.querySelectorAll(CTRL)].some(seen);
   if (empty) { sec.hidden = true; sec.dataset.stdHid = ''; } else if ('stdHid' in sec.dataset) { sec.hidden = false; delete sec.dataset.stdHid; } });
   /* 묶음(.prop-sec-group · _panel-frame.js:92 Layout 묶음) = 안 절이 다 숨고 머리 산 단추(접기 밖) 0 → 묶음째 hidden(빈 머리 0 · 62~66) · 다시 차면 되돌림 */
   panel.querySelectorAll('.prop-sec-group').forEach((g) => {
