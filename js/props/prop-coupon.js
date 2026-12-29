@@ -101,7 +101,7 @@ function _slotListHTML(block, openKey) {
         ${checkHTML({ ariaLabel: `${def.label} 표시`, checked: sl.on, attrs: `data-cpn-on="${_esc(def.key)}" title="이 칸을 캔버스에 보일지"` })}   <!-- 현빈 261123 «온/오프 = 체크» -->
         <button class="prop-icon-btn" data-cpn-open="${def.key}" aria-expanded="${open ? 'true' : 'false'}"
                 title="${open ? '이 칸 접기' : '이 칸만 열기'}">${disclosureChevronHtml(open)}</button>
-        <span class="prop-value-text" style="flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${preview}</span>
+        <span class="prop-value-text" title="${_esc(sl.isPh ? def.ph : sl.txt)}" style="flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${preview}</span>
       </div>`;
   }).join('');
   return rows;   // 스텁 자리 없음 안내는 Content 머리 힌트 한 줄에 접었다(절 힌트 ≤ 2 · panel-section-gate G1 · u5-variants-combo V-K)

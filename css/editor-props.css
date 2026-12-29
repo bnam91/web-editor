@@ -1296,13 +1296,15 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 /* ② CardList «Label position»(68/56) · «Fill (all cards)»(64/56) — 라벨 글 폭(하한 56) · 옆 단추 묶음은 줄어드는 단추 규칙(:533)이 받음 */
 .prop-section:not([data-std-doc]) .prop-row > .prop-label[title="Label position"]:has(+ .prop-align-group),
 .prop-section:not([data-std-doc]) #cvb-text-area-controls > .prop-label { width: auto; min-width: var(--ui-form-label-w); }
-/* ③ Chat «Rating»(31/27) · ④ Coupon 칸 미리보기(사용자 값 91/81) — 줄을 끝 칼럼까지(+28 · 엔드슬롯 없는 줄 = .prop-row--wide 와 같은 값) · 체크 글은 안 줄어듦 */
+/* ③ Chat «Rating»(31/27) · ④ Coupon 칸 미리보기(사용자 값 91/81) — 줄을 끝 칼럼까지(+28 · 엔드슬롯 없는 줄 = .prop-row--wide 와 같은 값) · 체크 글은 안 줄어듦 · 쿠폰은 그래도 넘치면 말줄임 + title 전문(지디 판 · prop-coupon.js) */
 .prop-section:not([data-std-doc]) .chb-prop-stars-row,
 .prop-section:not([data-std-doc]) .prop-row[data-sec-item]:has(> [data-cpn-open]) { margin-right: calc(-1 * var(--ui-opt-col-w)); }
 .prop-section:not([data-std-doc]) .chb-prop-stars-row > .ui-check { flex-shrink: 0; }
-/* ⑤ 글 블럭 다섯 VAR 칩(Primary·Secondary·Accent 48/43 등) — 한 줄 nowrap(:96-97)에 칩이 눌려 잘림 → 끔에선 꺾어 칩 제 폭(최근 색·최근 효과 줄은 한 줄 그대로) */
+/* ⑤ 글 블럭 다섯 VAR 칩(Primary·Secondary·Accent 48/43 등) — 한 줄 nowrap(:96-97 · 시안 v10 ⑤ = 현빈 판 · 꺾지 않음)에 칩이 눌려 잘림 → 끔에선 칩 제 폭 · 넘치면 그 줄 안 가로 스크롤(최근 색·최근 효과 줄 손 0) */
 .prop-section[data-sec]:not([data-std-doc]) > .prop-sec-body > .cv-chips:not(.ts-recent-row, .cv-recent-row),
-.prop-section[data-sec]:not([data-std-doc]) .ui-fill > .cv-chips:not(.ts-recent-row, .cv-recent-row) { flex-wrap: wrap; }
+.prop-section[data-sec]:not([data-std-doc]) .ui-fill > .cv-chips:not(.ts-recent-row, .cv-recent-row) { overflow-x: auto; }
+.prop-section[data-sec]:not([data-std-doc]) > .prop-sec-body > .cv-chips:not(.ts-recent-row, .cv-recent-row) > .cv-chip,
+.prop-section[data-sec]:not([data-std-doc]) .ui-fill > .cv-chips:not(.ts-recent-row, .cv-recent-row) > .cv-chip { flex-shrink: 0; }
 .prop-row + .prop-export-btn { margin-top: 0; }   /* 줄(아래 6) 뒤 내보내기 단추 위 4 가 더해져 10 이던 것 → 6(페이지 Export) */   /* 절 끝 = .prop-row(6)+절 padding 4 = 10 — 카드 사이 10 은 위 규칙 그대로 (PROP-SECTION-EXPANDED-BOTTOM-GAP-14-VS-10-01 · 현빈/지디 ㉠) */
 .prop-cell-card-header {
   display: flex;
