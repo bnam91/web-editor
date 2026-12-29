@@ -3561,7 +3561,7 @@ export default {
  },
  "section-component-36@main": {
   "id": "section-component-36@main",
-  "saved": "2026-12-29T13:17:01.641Z",
+  "saved": "2026-12-29T13:22:53.589Z",
   "rows": [
    {
     "kind": "sec",
@@ -3596,11 +3596,11 @@ export default {
     "mol": "mol-btn",
     "label": "none",
     "val": {
-     "0-0": "Add msg"
+     "0-0": "+ Add message"
     },
     "end": "end-slot-fill-head",
     "rid": "chb-add-msg",
-    "note": "#chb-add-msg · js/props/prop-chat.js:173 · 8910 36#5 secAdd · R"
+    "note": "#chb-add-msg · js/props/prop-chat.js:173 · 8910 36#5 secAdd · R · catfix: 글 = 앱 «+ Add message»(prop-chat.js:173 · 지디 261229)"
    },
    {
     "mol": "mol-check",
@@ -9022,6 +9022,7 @@ export default {
    {
     "mod": "mod-indiv-pad",
     "label": "top",
+    "lab": "Padding",
     "rid": "indiv-pad",
     "not": [
      "14",
