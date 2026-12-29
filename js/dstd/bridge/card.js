@@ -129,12 +129,12 @@ export default {
         content: { 'chb-show-profile:0-0': 'chb-show-profile', 'chb-prop-item': 'chb-msg-list', 'chb-add-msg:0-0': 'chb-add-msg', 'chb-show-name:0-0': 'chb-show-name' },
         layout: { 'exclude-padding:0-0': 'chb-fullbleed-toggle', 'gap-1:0-0': 'chb-gap', 'indiv-pad': 'chb-padding-val', 'chb-bubble-padding-val:0-0': 'chb-bubble-padding-val', 'chb-bubble-maxw-val:0-0': 'chb-bubble-maxw-val', 'chb-tail-val:0-0': 'chb-tail-val', 'chb-profile-size-num:0-0': 'chb-profile-size-num', 'chb-profile-gap-num:0-0': 'chb-profile-gap-num', 'chb-profile-y-num:0-0': 'chb-profile-y-num' },
         selection: { 'chb-color-left-color:0-0': 'chb-color-left-field', 'chb-color-right-color:0-0': 'chb-color-right-field' },   /* ⑨ 36 두 글자색 = Design Selection(현빈 DECISIONS-10 판정 1 · 35 꼴 · 카탈로그 80fafc9 · prop-chat.js:213-214) */
-        typography: { 'weight-size:0-1': 'chb-typo-size-number' },
+        typography: { 'chb-typo-size-number:0-0': 'chb-typo-size-number' },   /* 36 Font size 이름표 줄(카탈로그 3737ab0 only 36 · label top) */
         fill: { 'color:0-0': 'chb-fill-box', 'part-color:0-0': 'chb-bg-right-hex' },
       },
       exc: {
         layout: { skip: ['dimensions', 'clip-content'] },
-        typography: { skipWhy: { 'weight-size:0-0': '채팅 그리개는 글 크기 하나만 읽음(chat-block.js:87 fontSize · 굵기 기능 없음)' }, skip: TYPO_SIZE_ONLY },
+        typography: { drop: ['.prop-section[data-sec="typography"] .prop-std-rest .prop-field-label[title="메시지 글자 크기"]'] },   /* 옛 몸 «Font size» 라벨(prop-chat.js:197 · 노드·title 그대로) = 표준 줄 이름표와 둘 → 보관함 */
         fill: { skip: FILL_NONE, lab: { color: '@lbl-left-fill', 'part-color': '@lbl-right-fill' } },   /* 두 줄 다 «Color» = 어느 말풍선인지 모름 → 옛 이름(prop-chat.js:207·209 · ⑫) */
         effects: { skip: ['*'] },
       } },
