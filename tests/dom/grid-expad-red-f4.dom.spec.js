@@ -24,7 +24,7 @@ async function scene(page, nn) {
   await page.evaluate((a) => { window.__before = new Set(document.querySelectorAll('*')); (0, eval)(a); }, add);
   await page.waitForFunction((c) => [...document.querySelectorAll('#canvas .' + c)].some((e) => !window.__before.has(e)), cls);
   await page.evaluate((c) => {
-    const t = [...document.querySelectorAll('#canvas .' + c)].find((e) => !window.__before.has(e)); t.id ||= 'expad-t'; window.__t = t; window.deselectAll?.();
+    const t = [...document.querySelectorAll('#canvas .' + c)].find((e) => !window.__before.has(e)); t.id ||= 'expad-t'; window.__t = t; window.__tid = t.id; window.deselectAll?.();
     t.scrollIntoView({ block: 'center' }); const b = t.getBoundingClientRect(); const o = { bubbles: true, cancelable: true, view: window, button: 0, clientX: b.left + 5, clientY: b.top + 5 };
     t.dispatchEvent(new MouseEvent('mousedown', o)); t.dispatchEvent(new MouseEvent('mouseup', o)); t.dispatchEvent(new MouseEvent('click', o));
   }, cls);
@@ -52,7 +52,8 @@ for (const nn of [29, 37]) test(`E1 ${nn} «Exclude padding» 체크칸 = 글과
   expect(r.checked, '[전제] 처음 = 끔').toBe(false);
   expect({ joined: r.joined, bar: r.w > 20 || r.h > 20 || Math.abs(r.w - r.h) > 2 }, `★체크칸 = 글과 같은 label 한 덩이 · ≈14×14(막대 아님) · 잰 ${r.w}×${r.h}`).toEqual({ joined: true, bar: false });
   await page.evaluate(() => window.clearHistory?.());
-  const full = () => page.evaluate(() => ({ checked: document.getElementById('grd-use-padx')?.checked, bleed: window.__t.dataset.fullBleed ?? 'false' }));
+  /* ⌘Z 가 블럭 요소를 새로 그림(옛 window.__t 끊김) → 매번 id 로 산 요소를 다시 찾음 */
+  const full = () => page.evaluate(() => ({ checked: document.getElementById('grd-use-padx')?.checked, bleed: document.getElementById(window.__tid)?.dataset.fullBleed ?? 'false' }));
   /* 글 진짜 클릭(그 글 자리 hit) */
   await page.locator('#panel-right').getByText('Exclude padding', { exact: true }).click();
   await expect.poll(full, { message: '★글 클릭 = 켬' }).toEqual({ checked: true, bleed: 'true' });
