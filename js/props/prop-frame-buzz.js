@@ -42,16 +42,16 @@ const _group = (id, label, opts, cur) => `<span class="prop-field-label">${escHt
 
 /* 프레임 배경 프리셋(1013t2 D2) — 스타일 표에 frameBgPresets 가 있는 스타일(지금은 알약)에서만 뜬다.
    켜진 단추 = 지금 data-bg 와 «같은 글자»인 프리셋. 사용자가 Background 절에서 다른 색을 고르면 둘 다 꺼진다. */
-const BG_PRESET_LABELS = { solid: '솔리드', gradient: '그라데이션' };
+const BG_PRESET_LABELS = () => (_fr(true, false) ? { solid: 'Solid', gradient: 'Gradient' } : { solid: '솔리드', gradient: '그라데이션' });   // 그릴 때 고름(모듈 상수 흠 0 · 대성 덧 e96d5645)
 const _bgPresets = (frame) => BUZZ_STYLES[frame.dataset.buzzStyle]?.frameBgPresets || null;
 const _bgGroup = (frame) => {
   const P = _bgPresets(frame);
   if (!P) return '';
   const cur = Object.keys(P).find((k) => P[k] === frame.dataset.bg) || '';
-  return _group('bzf-bg', '배경', Object.keys(P).map((k) => [k, BG_PRESET_LABELS[k] || k]), cur);
+  return _group('bzf-bg', _fr('Background', '배경'), Object.keys(P).map((k) => [k, BG_PRESET_LABELS()[k] || k]), cur);
 };
 
-const SQUEEZE_TEXT = '말풍선이 프레임 높이보다 많아 겹쳐 놓았습니다. 높이를 키우거나 개수를 줄이세요.';
+const SQUEEZE_TEXT = () => _fr('Too many bubbles for the frame height, so they overlap. Increase the height or lower the count.', '말풍선이 프레임 높이보다 많아 겹쳐 놓았습니다. 높이를 키우거나 개수를 줄이세요.');   // 그릴 때 고름
 
 /* U403 F5(지디 261227) — dstd 프레임 묶음 깃발(FAMILY.frame) 켬 = 문서(section-component-39@main) 줄마다 제 감싸개(id = <rid>-row · data-bzf-row = rid)
    → 다리가 줄째 Card / Motion / Profile 머리 아래에 놓는다. 깃발 끔 = 감싸개 0 = 옛 바이트. 빈 줄('')은 감싸지 않는다. */
@@ -90,7 +90,7 @@ function _profileRows(frame, on = false) {
         <input type="file" id="bzf-pf-file" accept="image/*" style="display:none">
       </div>`)}
       ${W('bzf-pf-emoji', `<div class="prop-row">
-        <span class="prop-label">이모지</span>
+        <span class="prop-label">${_fr('Emoji', '이모지')}</span>
         <input type="text" class="prop-input" id="bzf-pf-emoji" maxlength="8" style="flex:1;min-width:0"
                value="${escHtml(emoji)}" placeholder="${_fr('e.g. 😊', '예: 😊')}" aria-label="${_fr('Profile emoji', '프로필 이모지')}">
       </div>`)}
@@ -105,8 +105,8 @@ function _profileRows(frame, on = false) {
         <input type="range" class="prop-slider" id="bzf-pfgap-slider" min="${G.min}" max="${G.max}" step="${G.step}" value="${gap}">
         <input type="number" class="prop-number" id="bzf-pfgap-number" min="${G.min}" max="${G.max}" value="${gap}">
       </div>`)}
-      ${W('bzf-pf-overlay', `<div class="prop-row" title="켜면 카드 높이를 안 늘린다 — 커지면 배경 위아래로 넘쳐 걸친다(현빈 l2c)">
-        ${checkHTML({ id: 'bzf-pf-overlay', label: '오버레이', checked: overlay })}
+      ${W('bzf-pf-overlay', `<div class="prop-row" title="${_fr('Keeps the card height — a larger profile spills over the top and bottom', '켜면 카드 높이를 안 늘린다 — 커지면 배경 위아래로 넘쳐 걸친다(현빈 l2c)')}">
+        ${checkHTML({ id: 'bzf-pf-overlay', label: _fr('Overlay', '오버레이'), checked: overlay })}
       </div>`)}
       ${W('bzf-pf-clear', `<div class="prop-row">
         <button class="prop-action-btn danger" id="bzf-pf-clear" style="flex:1">${_fr('Remove profile', '프로필 제거')}</button>
@@ -134,11 +134,11 @@ export function buzzSectionHTML(frame) {
   /* data-own=special:Buzz — 버즈 묶음의 너비·배경·크기는 «버즈 카드들»의 것이지 프레임의 Size/Fill 이 아니다 */
   return `<div id="bzf-section" data-own="special:Buzz">
       ${W('bzf-bg', _bgGroup(frame))}
-      <div class="prop-row" id="bzf-n-row" title="${squeezed ? SQUEEZE_TEXT : ''}">   <!-- 겹침 안내 = 개수 줄 title(옛 prop-hint #bzf-squeeze · B10 · 0.9.14 std2) -->
-        <span class="prop-label">개수</span>
-        <button class="prop-count-btn" id="bzf-n-minus" aria-label="개수 줄이기"${n <= BUZZ_COUNT[0] ? ' disabled' : ''}>−</button>
+      <div class="prop-row" id="bzf-n-row" title="${squeezed ? SQUEEZE_TEXT() : ''}">   <!-- 겹침 안내 = 개수 줄 title(옛 prop-hint #bzf-squeeze · B10 · 0.9.14 std2) -->
+        <span class="prop-label">${_fr('Count', '개수')}</span>
+        <button class="prop-count-btn" id="bzf-n-minus" aria-label="${_fr('Decrease count', '개수 줄이기')}"${n <= BUZZ_COUNT[0] ? ' disabled' : ''}>−</button>
         <span class="prop-count-val" id="bzf-n-count">${n}</span>
-        <button class="prop-count-btn" id="bzf-n-plus" aria-label="개수 늘리기"${n >= BUZZ_COUNT[1] ? ' disabled' : ''}>+</button>
+        <button class="prop-count-btn" id="bzf-n-plus" aria-label="${_fr('Increase count', '개수 늘리기')}"${n >= BUZZ_COUNT[1] ? ' disabled' : ''}>+</button>
       </div>
       ${W('bzf-scale-number', _slider(_fr('Scale', '카드 크기'), 'bzf-scale', 'scale', getBuzz(frame, 'scale'), _fr('Includes text size — scales the whole card up or down', '글자크기 포함 — 카드 전체를 비율로 키우거나 줄입니다(1017t1l1)')))}
       ${W('bzf-layout', _group('bzf-layout', _fr('Layout', '배치'), [['scatter', _fr('Scatter', '흩어짐')], ['stack', _fr('Stack', '스택')]], layout))}
@@ -175,7 +175,7 @@ export function refitBuzzOnResize(frame) {
   if (!isBuzzFrame(frame)) return false;
   const done = refitBuzzFrame(frame);
   const el = propPanel?.querySelector('#bzf-n-row');
-  if (el) el.title = buzzCrowded(frame) ? SQUEEZE_TEXT : '';
+  if (el) el.title = buzzCrowded(frame) ? SQUEEZE_TEXT() : '';
   return done;
 }
 if (typeof window !== 'undefined') window.refitBuzzOnResize = refitBuzzOnResize;
@@ -187,7 +187,7 @@ export function wireBuzzSection(frame) {
   const $ = (id) => propPanel.querySelector('#' + id);
   const F = () => { const f = document.getElementById(frameId); return isBuzzFrame(f) ? f : null; };
   const save = (label) => { window.pushHistory?.(label); window.scheduleAutoSave?.(); };
-  const hint = (squeezed) => { const el = $('bzf-n-row'); if (el) el.title = squeezed ? SQUEEZE_TEXT : ''; };
+  const hint = (squeezed) => { const el = $('bzf-n-row'); if (el) el.title = squeezed ? SQUEEZE_TEXT() : ''; };
   /* 다시 놓고 → 안내 갱신 → 선택 손잡이를 새 상자에 맞춘다 */
   const again = (f) => { relayoutBuzzFrame(f); hint(buzzCrowded(f)); window.showFrameHandles?.(f); };
   /* 절만 다시 그린다(배치를 바꾸면 슬라이더 줄이 갈린다) */
