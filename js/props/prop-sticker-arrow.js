@@ -79,7 +79,7 @@ export function arrowSections(block) {
   /* B14 — 선 = 표준 Stroke 절(굵기 = 옛 숫자 칸 id · 색 = Fill · 위치 없음(선 = 가운데) · 머리 ＋/− 없음(화살표는 선이 곧 몸 · 굵기 하한 1) · 선 꼴 칩 = 아래 슬롯 · 옛 슬라이더 걷음) */
   const stroke = strokeSectionHTML({ prefix: 'stk-arrow-stroke', bodyId: 'stk-arrow-stroke-box', noColor: true, noAlign: true, width: t, minWidth: lim.thickness[0], maxWidth: lim.thickness[1], widthId: 'stk-arrow-thick-num',
     slotsBelow: `<div class="ui-stroke-slot" data-slot="below" data-slot-kind="arrow-dash">
-        <div class="prop-row"><span class="prop-label">선</span>
+        <div class="prop-row"><span class="prop-label">${window.dstdApply?.FAMILY?.sticker ? 'Line' : '선'}</span>${/* ko22 ㉰ — 깃발 켬만 영어 · 끔 = 옛 한글 */ ''}
           ${chipGroup('stk-arrow-dash', 'arrow-dash', listOf('DASHES', ['solid', 'dashed', 'dotted']), DASH_UI, d.arrowDash || def.dash)}
         </div>
       </div>` });

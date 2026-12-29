@@ -235,7 +235,7 @@ ${narrowRow}
                     컨트롤 «모양»이 달라 눈으로도 다른 것임을 안다.
          ★옛 «켬/끔 = 라디오»(현빈 「라디오버튼으로」) 결정은 현빈 261123 «온/오프 = 고디터 커스텀 체크 하나»(chku 1–3 GO)가 대체했다.
          ★어휘(없음/부드럽게/강하게 · none/soft/strong)는 prop-mockup.js:93-95 를 그대로 빌렸다. -->
-      ${effectRowHTML({ id: 'zm-fx-drop', head: '<span class="prop-label prop-label--auto" style="flex:1;">도형 그림자</span>', body: `
+      ${effectRowHTML({ id: 'zm-fx-drop', head: '<span class="prop-label prop-label--auto" style="flex:1;">' + (window.dstdApply?.FAMILY?.frame ? 'Drop shadow' : '도형 그림자') + '</span>',   /* ko22 ㉰ — 깃발 켬만 영어 · 끔 = 옛 한글 */ body: `
       <div class="prop-row">
         <div class="prop-align-group" id="zm-drop-group">
           <button class="prop-align-btn${st.dropShadow === 'none'   ? ' active' : ''}" data-val="none">없음</button>
