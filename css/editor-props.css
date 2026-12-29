@@ -304,7 +304,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
   display: flex; align-items: center; justify-content: center;
   font-size: var(--ui-fs-base);   /* PANEL-BTN-HEIGHT-FONT-GAPS-01 — 글 크기 없으면 브라우저 기본 · 이웃 단추(.prop-type-btn·.prop-action-btn)와 같은 토큰 */
 }
-.prop-chain-btn:where(:not([aria-disabled="true"]):not(:disabled)):hover { border-color: #888; color: var(--ui-text-sub); }
+.prop-chain-btn:where(:not([aria-disabled="true"]):not(:disabled)):hover { border-color: var(--ui-btn-border-hover); color: var(--ui-text-sub); }
 .prop-chain-btn.active { border-color: var(--ui-accent-primary); color: var(--ui-accent-primary); background: rgba(45,111,232,0.12); }
 /* ★텍스트블록 오버레이(플로팅) 토글 — 2026-09-16g 재배치(T-001, 현빈 정정): Figma의
    "Ignore Auto Layout" 아이콘은 Alignment 줄이 아니라 "Position" «섹션 제목과 같은 줄»
