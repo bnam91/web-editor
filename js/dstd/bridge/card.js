@@ -161,6 +161,7 @@ export default {
       } },
     { sel: '.canvas-block', p: 'cvb', block: '31', compDoc: 'section-component-31@main',
       sec: { template: TPL, kind: { 'cvb-ratio:end': 'cvb-ratio' },   /* D4h Q4 31 kind 머리 비율 사슬(prop-canvas.js:159) */
+        position: { 'alignment:0-0': '[data-sec="position"] [data-float-align-row]', 'rotation:0-0': 'cvb-rot-number', 'rotation:0-1': 'cvb-rot-90', 'rotation:0-2': 'cvb-flip-h', 'rotation:0-3': 'cvb-flip-v' },   /* 31 층 꼴(대성 u40478 · 탑-b) — 층 꼴 패널엔 cvb-align-row id 없음 → 공용 flowAlign 줄 노드째(shape.js:19 XY 꼴 · 보통 꼴은 cvb-align-row 가 곧 그 줄 = 같은 노드) · 회전 = 공용 rotRowHTML id(prop-canvas.js:86 · asset·iconify 와 같은 꼴) — 없으면 회전·정렬 줄이 옛 몸으로 아래에 서 이름표 빈자리 · 떠 있기 꼴 = 앱에 회전 줄 없음 그대로 */
         content: { 'cvb-card-items': 'cvb-card-items', 'cvb-img-shape-group': 'cvb-img-shape-group', 'cvb-desc-number': 'cvb-desc-number', 'cvb-layer-list': 'cvb-layer-list', 'cvbsel-scope': 'cvbsel-scope', 'prop-hint': '.prop-section[data-sec="content"] .prop-hint' },   /* 형제 꼴(#cvbsel-scope ~) 은 범위 칩이 먼저 줄로 떠나면 못 찾아 안내 글이 rest 에서 버려짐(ⓛ 31 card) */
         'special:Icon': { 'cvb-icon-color-pick:0-0': 'cvb-icon-color-pick', 'cvb-iconbg-pick:0-0': 'cvb-iconbg-pick' },
         'special:Card': { 'cvb-title-color-pick:0-0': 'cvb-title-color-pick', 'cvb-desc-color-pick:0-0': 'cvb-desc-color-pick', 'cvbsel-size:0-0': 'cvbsel-size', 'cvbsel-bg': 'cvbsel-bg-pick', 'cvbsel-fit': 'cvbsel-fit', 'cvbsel-img-add:0-0': 'cvbsel-img-add', 'cvbsel-img-del:0-0': 'cvbsel-img-del' },
