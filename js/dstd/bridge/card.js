@@ -181,11 +181,16 @@ export default {
         effects: { skip: ['*'] }, selection: { skip: ['*'] },
         'special:Card': { drop: ['.prop-std-rest > .cvb-text-area-dim:not(:has(input, select, button))'] },
       } },
-    { sel: '.coupon-block', p: 'cpn', block: '40',
-      sec: { template: TPL, fill: { 'color:0-0': 'cpn-fill-box' } },
+    { sel: '.coupon-block', p: 'cpn', block: '40', compDoc: 'section-component-40@main',   /* 옛 패널 6 표준(카탈로그 5a83a34) · 앱 id 넷(cpn-ratio-note·cpn-slot-hint·cpn-slot-list·cpn-stub-field)·고르개(cpn-preset·cpn-preset-reapply) = f7 앱 몫(깃발 card 켬만) */
+      sec: { template: TPL, fill: { 'color:0-0': 'cpn-fill-box' },
+        layout: { 'dimensions:0-0': 'cpn-width-number', 'dimensions:0-1': 'cpn-height-auto', 'dimensions:end': 'cpn-ratio', 'cpn-ratio-note:0-0': 'cpn-ratio-note' },
+        kind: { 'cpn-preset:0-0': 'cpn-preset', 'cpn-preset:end': 'cpn-preset-reapply' },   /* 지디 판 ① 칩 다섯 → 고르개 + ↻ */
+        content: { 'cpn-slot-hint:0-0': 'cpn-slot-hint', 'cpn-slot-list': 'cpn-slot-list' },   /* 칸 다섯 줄 + 열린 칸 몸 = 목록 통째(줄 통째 · 판 ③ 누른 줄 아래 = 앱 몫) */
+        'special:Coupon': { 'cpn-stub-color:0-0': 'cpn-stub-field' },   /* 스텁 색 = 부위 색 → Component(판 ②) */
+      },
       exc: {
         fill: { skip: FILL_NONE },
-        layout: { skip: ['*'] }, typography: { skip: ['*'] }, effects: { skip: ['*'] }, selection: { skip: ['*'] },
+        typography: { skip: ['*'] }, effects: { skip: ['*'] }, selection: { skip: ['*'] },
       } },
   ],
 };
