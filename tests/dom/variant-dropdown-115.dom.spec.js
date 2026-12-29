@@ -44,6 +44,11 @@ const PANELS = [
     ['grd-ifg-preset', 'Preset', 'lines', (d) => d.ifgPreset]]],   // ★기대 바뀜(s0pos e8513a0e3 · 옛 그리드 패널 낱말 영어 · 지디 15:1x · 단언 수 같음)
 ];
 
+/* V1 켬 길(장부 ⑧ · g6-onlyon14-ledger 9~13 만) — 묶음 = apply.js FAMILY_SEL · 옮긴 자리 · 표준 짝 이름표(sections.js lbl-shape·lbl-variant·lbl-preset) */
+const V1_FAM = { step: 'card', zoom: 'frame', banner02: 'frame', infocard: 'card', radial: 'shape', 'grid-ifg': 'chart' };
+const V1_ON_HOME = { 'stb-orient': 'special' };
+const V1_ON_LABEL = { 'zm-shape': 'Shape', 'bn2-variant': 'Variant', 'rdl-shape': 'Shape', 'grd-ifg-preset': 'Preset' };
+
 for (const [name, make, sel, picks] of PANELS) {
   test(`115 V1 ${name} — Kind 절 = 라벨 + 드롭다운 · 세그먼트 0`, async ({ page }) => {
     const errs = await scene(page, make, sel);
@@ -51,10 +56,14 @@ for (const [name, make, sel, picks] of PANELS) {
     await expect(kind, '★Kind 절 있음').toHaveCount(1);
     // 115 좁힘(지디 ⓐ) — 변형 고르기만 드롭다운 · 스텝 정렬 단추(#stb-align-group)는 변형 아님 = 배치(C8 A e23037407 이 Kind 끝에 둠)
     await expect(kind.locator('.prop-type-group, .prop-align-group:not(#stb-align-group)'), '★Kind 절 변형 세그먼트 단추 묶음 0').toHaveCount(0);
+    const on = await page.evaluate((f) => !!window.dstdApply?.FAMILY?.[f], V1_FAM[name]);
     for (const [id, label] of picks) {
-      const s = kind.locator(`select.prop-select#${id}`);
-      await expect(s, `★${id} = Kind 절 안 select`).toHaveCount(1);
-      await expect(page.locator(`#panel-right .prop-row:has(> #${id}) > .prop-label`), `★${id} 라벨`).toHaveText(label);
+      // 길만 갈래(장부 FAMILY-ON-0916.md ⑧ · g6-onlyon14-ledger 9~13) — 켬: #stb-orient 줄째 special:Step(Component 탭) · 넷 = Kind 그대로 · 라벨 = 표준 칸 짝 이름표 · 끔 = 옛 .prop-row > .prop-label
+      const home = on && V1_ON_HOME[id] ? page.locator(`#panel-right .prop-section[data-sec="${V1_ON_HOME[id]}"]`) : kind;
+      const s = home.locator(`select.prop-select#${id}`);
+      await expect(s, `★${id} = ${on && V1_ON_HOME[id] ? V1_ON_HOME[id] : 'Kind'} 절 안 select`).toHaveCount(1);
+      if (on && V1_ON_LABEL[id]) await expect(page.locator(`#panel-right .lrow[data-rid="${id}"] .labtxt`), `★${id} 라벨(표준 짝 이름표)`).toHaveText(V1_ON_LABEL[id]);
+      else await expect(page.locator(`#panel-right .prop-row:has(> #${id}) > .prop-label`), `★${id} 라벨`).toHaveText(label);
       expect(await s.evaluate((el) => el.selectedIndex >= 0 && !!el.value), `★${id} 지금 값 골라짐`).toBe(true);
     }
     expect(errs, errs.join(' | ')).toEqual([]);

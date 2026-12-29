@@ -474,8 +474,13 @@ test('F4c ★음성대조 — 안 떠 있는 모달(full · fixed · 띄웠다 �
       await expect.poll(() => page.evaluate(() => !!document.getElementById('mdl-padx-number')), `★전제(${kind}): 모달 패널`).toBe(true); };
     await pick();
     if (kind === 'B-fixed') {
+      // 길만 갈래(장부 FAMILY-ON-0916.md ⑧ · g6-onlyon14-ledger 14 · frame 켬 = #mdl-wm 이 Component 탭 kind 로 옮김 · 배선 id 그대로) — 끔 = 옛 자리
+      const famFrame = await page.evaluate(() => !!window.dstdApply?.FAMILY?.frame);
+      const tabBtn = (t) => page.locator(`#panel-right .prop-panel-tabs [data-rp-tab="${t}"]`);
+      if (famFrame) { await tabBtn('component').click(); await expect(tabBtn('component'), '★전제(B): Component 탭 눌림').toHaveAttribute('aria-selected', 'true'); }
       await page.selectOption('#mdl-wm', 'fixed');   // ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음) — 너비 모드 세그먼트 → 드롭다운(같은 문 setModalSizeMode)
       await expect.poll(async () => (await css(mdl)).wMode, '★전제(B): 고정 폭').toBe('fixed');
+      if (famFrame) { await tabBtn('design').click(); await expect(tabBtn('design'), '★전제(B): Design 탭 눌림').toHaveAttribute('aria-selected', 'true'); }
       await pick();
     }
     if (kind === 'C-up-down') {
