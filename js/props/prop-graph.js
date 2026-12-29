@@ -810,6 +810,7 @@ ${pieTagTypoRowsHTML(block)}
     window.grbVLabelPick?.(block, null);   // ★1017t1f5 — 같은 까닭(값 라벨 고르기도 색인이 다른 항목을 가리키지 않게)
     window.renderGraph(block);
     showGraphProperties(block);
+    window.pushHistory();   // GRAPH-ITEM-HISTORY-MERGE-01 — 지움 = 이력 한 칸(마디 ＋/✕ :844 꼴)
   });
 
   // 1013t1C4 — 항목 줄의 조각 버튼: 그 조각을 고르거나(꺼져 있으면) 푼다(켜져 있으면). 캔버스 표식을 쓰고 패널을 다시 연다.
@@ -889,6 +890,7 @@ ${pieTagTypoRowsHTML(block)}
     window.grbVLabelPick?.(block, null);   // ★1017t1f5 — 위 삭제와 같은 까닭
     window.renderGraph(block);
     showGraphProperties(block);
+    window.pushHistory();   // GRAPH-ITEM-HISTORY-MERGE-01 — 더함 = 이력 한 칸(마디 ＋/✕ :844 꼴)
   });
 
   /* 표준 Layout 배선(부품) — input = 범위 안이면 바로 · change = 잘라 + 이력 한 번 · 빈 칸 = 옛 값 되돌림 · 라벨 끌기 · 칸 없으면(차트 종류) 아무 일 없음 */
