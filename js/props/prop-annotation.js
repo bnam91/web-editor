@@ -465,7 +465,7 @@ export function showAnnotationProperties(block) {
       ${fillSectionHTML({ prefix: 'annot-fill', hiddenWhy: '', hidden: fillHiddenOf(block), on: st.labelBg !== 'transparent', kind: fillKindOfCss(_gradOf(st.labelBg)), colorHtml: colorFieldHTML({ idPrefix: 'annot-label-bg', hex: _gradOf(st.labelBg) ? '#ffffff' : _hex(st.labelBg), alpha: labelBgAlpha, placeholder: '없음', gradientCss: _gradOf(st.labelBg) }),
         slotsBelow: st.labelMode === 'text' ? `
       <div class="prop-color-row">
-        <span class="prop-label">글자색</span>
+        <span class="prop-label">${window.dstdApply?.FAMILY?.sticker ? 'Text' : '글자색'}</span>
         ${colorFieldHTML({ idPrefix: 'annot-label-color', hex: _hex(st.labelColor), alpha: labelColorAlpha })}
       </div>` : '' }).replace('class="ui-fill"', 'class="ui-fill" id="annot-fill-box"')}`, { headTools: fillHeadToolsHTML({ prefix: 'annot-fill', on: st.labelBg !== 'transparent' }) }),   /* 331 덧(미카사 52판 B1) — labelBg 'transparent'(− 의 값 · 치수선 기본) = 빈 칠: 칠 줄 0 · 머리 ＋ */   // std128 W8 — 글자색 = 부품 slotsBelow   // 표준 Fill(DS-FILL-STD-REST-01) — 라벨 배경(늘 섬) = 겹 줄 · 글자색(글 모드) = 부위 줄 · 없음 = 옛 그대로 알파 0(체커 견본)
       // 옛 「선」 + 라벨 테두리
