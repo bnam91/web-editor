@@ -104,7 +104,7 @@ function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = 
   let std = null;
   const topOf = (n) => { let t = n; while (t.parentElement && t.parentElement !== body && !t.parentElement.matches('.prop-sec-body, .prop-std-rest')) t = t.parentElement;   /* rest 안 덩이(Design 이 남긴 것을 Component 덧 머리가 가져감)도 rest 통째가 아니라 그 덩이만 */ return t.parentElement ? t : n; };
   /* 끝 칸 단추(data-part=end-slot)가 앞 칸 덩이째 떨어진 std 안으로 먼저 갔으면 거기서 꺼냄(30 그리드 피커 접기 · 칸 0-0 = .ui-layout 덩이) */
-  const find = (v) => { if (!v) return null; const q = v.replaceAll('{p}', P); const sel = /^[.\[]/.test(q) ? q : '#' + CSS.escape(q); const e = std?.querySelector(sel); const n = panel.querySelector(sel) || (e && (e.matches('[data-part="end-slot"]') || e.closest('[data-std-whole]')) ? e : null);   /* 줄 통째 다리(indiv-pad 등)가 덮개째 먼저 가져간 남의 다리 칸(29·37·55 #grd-use-padx)도 std 안에서 찾아 제 칸으로 */ return n ? { n: n.closest(WRAP) && !n.matches(WRAP) && n.closest('.prop-std') == null ? n.closest(WRAP) : n, id: q } : null; };
+  const find = (v) => { if (!v) return null; const q = v.replaceAll('{p}', P); const sel = /^[.\[]/.test(q) ? q : '#' + CSS.escape(q); const e = std?.querySelector(sel); const n = panel.querySelector(sel) || (e && (e.matches('[data-part="end-slot"]') || e.closest('[data-std-whole]')) ? e : null);   /* 줄 통째 다리(indiv-pad 등)가 덮개째 먼저 가져간 남의 다리 칸(29·37·55 #grd-use-padx)도 std 안에서 찾아 제 칸으로 */ const w = n?.closest(WRAP); return n ? { n: w && (n.closest('.prop-std') == null || w.matches('[data-std-whole] .ui-check')) ? w : n, id: q } : null; };   /* 줄 통째 덩이에서 되찾는 체크 = 라벨 글째(알맹이만 꺼내면 폭 100% 막대 · 29·37 #grd-use-padx) */
   /* 값 = 문자열 하나 또는 배열(판정 ⑨⑧ · 한 줄 안 여러 앱 덩이를 차례로) */
   const lives = (key) => [].concat(map[X.mean[key] ?? key] ?? []).map(find).filter(Boolean);
   const live = (key) => lives(key)[0] || null;
@@ -161,7 +161,7 @@ function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = 
       const sk = /:end$/.test(slot.dataset.k) ? slot.querySelector('button[data-part="end-slot"]') : null, ico = sk?.querySelector('svg') ? sk : null;
       if (!Ls.length && !why && HINT.has(rid) && !/:end$/.test(slot.dataset.k) && slot.textContent.trim() && !slot.querySelector(CTRL)) continue;
       if (Ls.length || !why) slot.replaceChildren();
-      for (const L of Ls) slot.appendChild(place(L));
+      for (const L of Ls) { const from = L.n.closest('[data-std-whole] .prop-row'); slot.appendChild(place(L)); if (from && !from.childElementCount) from.remove(); }   /* 되찾은 뒤 빈 옛 줄 = 틈만 남김 */
       /* 아이콘 끝 칸(end-slot-reset 등 · CTGTB4 끝 슬롯 ↺)에 앱 글 단추 = 글 → 카탈로그 부품 아이콘 · 글은 title·aria-label · id·리스너·data-* 그대로 · 폭 = 부품 class(인라인 padding·width 걷음) */
       if (ico) for (const btn of Ls.flatMap((L) => [L.n, ...L.n.querySelectorAll('button')]).filter((e) => e.matches('button') && !e.querySelector('svg') && e.textContent.trim())) {
         const t = btn.textContent.trim();
@@ -171,6 +171,7 @@ function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = 
       }
       if (why) dim(slot, why, !Ls.length);
       if (!Ls.length) slot.dataset.stdEmpty = '';
+      if (!Ls.length && !why && P === 'grd' && rid === 'gap') { const lab = row.querySelector('.cellabs')?.children[+slot.dataset.k.split('-').pop()]; if (lab) lab.style.visibility = 'hidden'; }   /* 그리드 1열·1행 = 간격 칸이 없음 → 그 칸 이름표도 숨김(짝 없는 이름표 0 · 옛 패널 = 하나) · 자리는 지킴 */
     }
   }
   /* 못 옮긴 옛 노드 = rest(칸·id 를 품은 것만 · 빈 껍데기는 버림) · 묶음 다른 절 몸도 모아 옴 */
