@@ -3,8 +3,8 @@
  *            ⓑ 31 카드 «하나 고름»(캔버스 칸 [data-cvb-card-idx="0"] 진짜 누름 → 흐려지는 줄 = 크기 #cvbsel-size)
  *            ⓒ 68 줌(addZoomBlock) 글자 꺼짐(새 블럭 기본 = #zm-tx-on 끔) → 글 줄(정렬·크기·글 색 hex·alpha)
  *   잣대 = 흐려져야 할 줄의 «실제 칸»(입력·단추) 화면 흐림 = 그 요소부터 문서 끝까지 computed opacity 곱(display:contents 조상은 그려지지 않으니 곱에서 뺌 = 화면 그대로)
- *   기대: 깃발 켬 = 막힘 흐림 31 = 0.35 · 68 = 0.4 ± 0.01(지디 판 261229 t4931 · 표준 막힌 칸 한 꼴) · 깃발 끔(옛 패널) = 같은 런 바탕 b0bc1ebdd 끔 실효(조상 곱) ± 0.01(판마다 log)
- *     #cvbsel-size 옛 실효 0.175 = 덮개 0.35 × 칸 제 0.5(css/editor-props.css:225) 이중 흐림 · prop-simple-card.js:163-164 → 켬 기대는 0.35(표준 한 꼴) · [전제] 바탕 곱 사슬에 31 = 0.35 · 68 = 0.4 한 마디
+ *   기대(지디 ⓧ 261229 · 끝 판): 켬·끔 둘 다 = 옛 패널 b0bc1ebdd 깃발 끔 같은 장면 실효(조상 곱) ± 0.01 — 같은 런에서 잼(판마다 log)
+ *     옛 실효(b0bc 끔 잼 abf8ff4ed): 31 Hidden 일곱 칸 0.35 · 31 하나 고름 #cvbsel-size 0.175 · 68 여섯 칸 0.4 · [전제] 바탕 곱 사슬에 31 = 0.35 · 68 = 0.4 한 마디
  *   ★이름표(라벨) 흐림 단언 0(지디: 표준 막힌 칸 꼴 = 이름표 또렷) · 지킴 = 못 누름(pointer-events = 바탕과 같음)
  *   무변 = 31 Separate·Overlay · ⓐ 31 Hidden→Separate · ⓑ 68 글자 끔→켬(#zm-tx-on 진짜 누름) 깃발 켬 = 같은 칸 곱 1
  *   음성 = 8896091fe 깃발 켬 흐림 줄 빨(대성 고침 apply -R 짝은 탑-b 가 sha 줌) · 고정 대기 0 · skip/fixme 0 · 전제 = «[전제]» 꼴 */
@@ -77,7 +77,7 @@ async function dims(page, cells) {
 const DIM = [['31 Hidden', C31, CARD, 0.35], ['31 하나 고름', C31SEL, CARD, 0.35], ['68 글자 꺼짐', C68, ZOOM, 0.4]];
 for (const [on, F] of FLAGS) {
   for (const [sc, cells, , carrier] of DIM) {
-    test(`${sc} 막힌 칸 화면 흐림 = ${on ? '막힘 ' + carrier : '옛 패널 ' + PIN + ' 끔 실효'} ± 0.01 · 못 누름 지킴 · ${F}`, async ({ browser }) => {
+    test(`${sc} 막힌 칸 화면 흐림 = 옛 패널 ${PIN} 끔 실효 ± 0.01(막힘 ${carrier}) · 못 누름 지킴 · ${F}`, async ({ browser }) => {
       test.setTimeout(180000);
       const page = await browser.newPage(), old = await browser.newPage();
       const errs = await start(page, { on }), errsO = await start(old, { pin: true, on: false });
@@ -88,8 +88,8 @@ for (const [on, F] of FLAGS) {
         expect(dO[k], `[전제] 바탕 끔 ${k} 칸 있음`).toBeTruthy();
         expect(dO[k].chain.some((o) => Math.abs(o - carrier) <= 0.001), `[전제] 바탕 끔 ${k} 곱 사슬에 막힘 흐림 ${carrier} 있음 ${JSON.stringify(dO[k].chain)}`).toBe(true);
         expect(d[k], `[전제] ${k} 칸 있음`).toBeTruthy();
-        const want = on ? carrier : dO[k].eff;   // 켬 = 표준 막힌 칸 한 꼴(지디 t4931) · 끔 = 옛 패널 실효
-        expect.soft(Math.abs(d[k].eff - want), `★${sc} ${k} 화면 흐림 ${d[k].eff} = ${on ? '막힘 ' + carrier : '옛 패널 실효 ' + dO[k].eff} ± 0.01(옛 실효 ${dO[k].eff})`).toBeLessThanOrEqual(0.01);
+        const want = dO[k].eff;   // 켬·끔 = 옛 패널 실효(지디 ⓧ 261229 · #cvbsel-size 0.175 · b0bc 끔 잼 abf8ff4ed)
+        expect.soft(Math.abs(d[k].eff - want), `★${sc} ${k} 화면 흐림 ${d[k].eff} = 옛 패널 실효 ${dO[k].eff} ± 0.01`).toBeLessThanOrEqual(0.01);
         expect.soft(d[k].pe, `지킴 ${sc} ${k} pointer-events = 바탕(${dO[k].pe})`).toBe(dO[k].pe);
       }
       expect([errs, errsO]).toEqual([[], []]);
