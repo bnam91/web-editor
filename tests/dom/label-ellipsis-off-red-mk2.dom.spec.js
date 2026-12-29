@@ -146,7 +146,8 @@ Object.assign(U.B, { '49': ['addInfoCardBlock()', 'infocard-block'], '50': ['add
   '65': ["addStickerBlock({shape:'arrow'})", 'sticker-block'], '66': ["addStickerBlock({shape:'glow'})", 'sticker-block'] });
 const NUMS = Object.keys(U.B).filter((n) => /^\d\d$/.test(n) && +n >= 1 && +n <= 69).sort();
 const HANGUL = /[\u3131-\u318E\uAC00-\uD7A3]/;
-for (const n of NUMS) test(`켬 ${n} 표준 줄 이름표(.prop-std 안 .prop-label·.toplab) 한글 0 · Design·Component · 접힘 폄`, async ({ page }) => {
+const TOOL_SRC = '@main|ctrl-select';   /* 카탈로그 도구 낱말 꼴(지디 판 ⑤(가)) */
+for (const n of NUMS) test(`켬 ${n} .prop-std 안 한글 0(보이는 글·title·aria-label) + 도구 글 0 + Templates 빈칸 글 한글 0 · Design·Component · 접힘 폄`, async ({ page }) => {
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await U.boot(page);
   await U.openBlock(page, n);
@@ -160,13 +161,24 @@ for (const n of NUMS) test(`켬 ${n} 표준 줄 이름표(.prop-std 안 .prop-la
       const c = await page.evaluate(() => { const z = [...document.querySelectorAll('#panel-right [aria-expanded="false"]')].filter((e) => e.getClientRects().length); z.forEach((e) => e.click()); return z.length; });
       if (!c) break; await panelSettled(page, `${n} ${tab} 폄 뒤 패널이 안 멈춘다`);
     }
-    const r = await page.evaluate((src) => { const H = new RegExp(src);
-      const labs = [...document.querySelectorAll('#panel-right .prop-std .prop-label, #panel-right .prop-std .toplab')].filter((e) => e.getClientRects().length > 0);
-      return { n: labs.length, bad: labs.map((e) => e.textContent.trim()).filter((t) => H.test(t)) }; }, HANGUL.source);
+    /* u40439 ⑵ 넓힘: .prop-std 안 보이는 요소의 제 글 전부 + title + aria-label */
+    const r = await page.evaluate(([src, tsrc]) => { const H = new RegExp(src), TOOL = new RegExp(tsrc, 'i');
+      const els = [...new Set([...document.querySelectorAll('#panel-right .prop-std')].flatMap((s) => [s, ...s.querySelectorAll('*')]))].filter((e) => e.getClientRects().length > 0);
+      const own = (e) => [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
+      const bad = [];
+      for (const e of els) { const t = own(e), ti = e.getAttribute('title') || '', ar = e.getAttribute('aria-label') || '';
+        if (H.test(t)) bad.push('text:' + t); if (H.test(ti)) bad.push('title:' + ti); if (H.test(ar)) bad.push('aria:' + ar);
+        /* ⑤(가) 카탈로그 도구 낱말(«@main»·«ctrl-select» 꼴) 0 */
+        for (const v of [t, ti, ar]) if (TOOL.test(v)) bad.push('tool:' + v); }
+      /* ⑤(가) 빈칸 글(placeholder) 한글 0 — .prop-std 안 + Templates 절 */
+      const tpl = document.querySelector('#panel-right #blk-tpl-section');
+      for (const i of [...document.querySelectorAll('#panel-right .prop-std input, #panel-right .prop-std textarea'), ...(tpl ? tpl.querySelectorAll('input, textarea') : [])])
+        if (i.getClientRects().length && H.test(i.placeholder || '')) bad.push('ph:' + i.placeholder);
+      return { n: els.length, bad: [...new Set(bad)] }; }, [HANGUL.source, TOOL_SRC]);
     seen += r.n; r.bad.forEach((t) => hits.push(`${tab}:${t}`));
   }
   test.info().annotations.push({ type: `${n} 표준 이름표 수`, description: String(seen) });
-  expect(hits, `★${n} 표준 줄 이름표 한글 0 · 잰 ` + JSON.stringify(hits)).toEqual([]);
+  expect(hits, `★${n} .prop-std 안 한글 0(글·title·aria) · 도구 글 0 · 빈칸 글 한글 0 · 잰 ` + JSON.stringify(hits)).toEqual([]);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
