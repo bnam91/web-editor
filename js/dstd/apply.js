@@ -352,6 +352,17 @@ dstdApply.doc = (panel, block, K) => {
   globalThis.refreshPanelTabs?.(panel);
 };
 globalThis.dstdApply = dstdApply;
+/* PAGE-PANEL-BOOT-NOT-STD-01(지디 결함 판 · 대성 OK · 이 묶음만) — 이 모듈은 머리 await(loadAtomsX)라 늦게 섬 → 그 전에 그린 패널(부팅 첫 Page · 프로젝트 열기 직후)은 FAMILY 모름 = 옛 몸
+ * → 다 뜬 지금 떠 있는 패널의 show 를 한 번 더(패널 코드가 그릴 때 FAMILY 를 읽어 몸 꼴 가름 · prop-page.js:330 등 = 다시 적용만으론 모자람) · 이미 .prop-std = 손 0 · 글자 치는 중(포커스 입력칸·IME) = 손 0 · 입구 = 위 settings:changed 와 같은 길 */
+{
+  const P = propPanel, a = document.activeElement;
+  const typing = !!a?.matches?.('input:not([type=checkbox]):not([type=radio]):not([type=button]),textarea,select,[contenteditable]:not([contenteditable="false"])');
+  if (P?.querySelector && P.firstElementChild && !P.querySelector('.prop-std') && !typing) {
+    const b = [...document.querySelectorAll('#canvas .selected')].find((e) => redrawFor(e) || globalThis.hasPanelForBlock?.(e));
+    if (b) (redrawFor(b) || (() => globalThis.openPanelForBlock?.(b)))();
+    else if (P.querySelector('#section-gap-number')) globalThis.showPageProperties?.();   /* 페이지 패널 표지 = 섹션 간격 칸(prop-page.js 만) */
+  }
+}
 
 /* 톱니 panelLabelStyle 바뀜 → 열린 dstd 패널만 다시 그림 · 입구 = redraw.js 표 → 없으면 panel-dispatch.js openPanelForBlock(고른 블럭) */
 let lastStyle = JSON.stringify(labelStyle());
