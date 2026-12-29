@@ -57,18 +57,19 @@ export function showStepProperties(block, activeIdxArg) {
     </div>` : '';
 
   function stepsHtml() {
+    const L = (ko, en) => (window.dstdApply?.FAMILY?.card ? en : ko);   /* ko22 ㉰(지디·대성 261230 · 표 d373d886) — 깃발 켬만 영어 이름표 · 끔 = 옛 한글 바이트 · 다시 그림(:352 rebind)도 이 길 */
     return steps.map((s, i) => (activeIdx === null || activeIdx === i) ? `
       <div class="stb-prop-item" data-sec-item data-idx="${i}">
         <div class="prop-row" style="align-items:center">
-          <span class="prop-label" style="font-weight:600">스텝 ${i + 1}</span>
+          <span class="prop-label" style="font-weight:600">${L('스텝', 'Step')} ${i + 1}</span>
           <button type="button" class="prop-icon-btn stb-del-btn" data-idx="${i}" style="margin-left:auto" title="삭제" aria-label="삭제">−</button>
         </div>
         <div class="prop-row">
-          <span class="prop-label">제목</span>
+          <span class="prop-label">${L('제목', 'Title')}</span>
           <input type="text" class="prop-input stb-title-input" data-idx="${i}" value="${(s.title || '').replace(/"/g, '&quot;')}" style="flex:1;min-width:0">
         </div>
         <div class="prop-row">
-          <span class="prop-label">설명</span>
+          <span class="prop-label">${L('설명', 'Description')}</span>
           <input type="text" class="prop-input stb-desc-input" data-idx="${i}" value="${(s.desc || '').replace(/"/g, '&quot;')}" style="flex:1;min-width:0">
         </div>
       </div>` : '').join('');

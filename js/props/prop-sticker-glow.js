@@ -23,6 +23,7 @@ export function glowSectionHTML(block) {
   const rays = parseInt(d.rays, 10);
   const raysOn = kind !== 'dot';
   const kinds = (window.GlowFx && window.GlowFx.KINDS) || ['star', 'flare', 'dot'];
+  const L = (ko, en) => (window.dstdApply?.FAMILY?.sticker ? en : ko);   /* ko22 ㉰(지디·대성 261230 · 표 d373d886) — 깃발 켬만 영어 이름표 · 끔 = 옛 한글 바이트 · label 은 aria-label 로도 감 */
   /* 13320 C8 D(현빈 · 지디) — 표준 Effects 줄 = 공용 effectRowHTML 껍데기(이름 «글로우» · 몸 = 옛 칸 마크업·id 바이트 그대로 · 저장 키·배선 무변) */
   return effectRowHTML({ id: 'stk-fx-glow', label: '글로우', body: `
     <div id="stk-glow-section">
@@ -31,16 +32,16 @@ export function glowSectionHTML(block) {
           ${kinds.map(k => `<button class="prop-align-btn${k === kind ? ' active' : ''}" data-fx-kind="${k}" title="${KIND_LABEL[k] || k}">${KIND_LABEL[k] || k}</button>`).join('')}
         </div>
       </div>
-      <div class="prop-row"><span class="prop-label">후광</span>
+      <div class="prop-row"><span class="prop-label">${L('후광', 'Halo')}</span>
         ${colorFieldHTML({ idPrefix: 'stk-glow-color', hex: d.glowColor || glowFloor(kind), alpha: parseAlphaFromColor(d.glowColor || glowFloor(kind)) })}
       </div>
-      <div class="prop-row"><span class="prop-label">심</span>
+      <div class="prop-row"><span class="prop-label">${L('심', 'Core')}</span>
         ${colorFieldHTML({ idPrefix: 'stk-glow-core', hex: d.coreColor || '#ffffff', alpha: parseAlphaFromColor(d.coreColor || '#ffffff') })}
       </div>
-      ${layoutSlotNumberHTML({ id: 'stk-glow-int-num', label: '세기', min: 0, max: 100, value: Number.isFinite(I) ? I : 70 }).replace('aria-label="세기"></div>', 'aria-label="세기 %"><span class="prop-unit">%</span></div>')}
-      ${layoutSlotNumberHTML({ id: 'stk-glow-spread-num', label: '퍼짐', min: 0, max: 20, value: Number.isFinite(SP) ? SP : 6 })}
-      ${layoutSlotNumberHTML({ id: 'stk-glow-op-num', label: '불투명도', min: 0, max: 100, value: Number.isFinite(OP) ? OP : 100 }).replace('aria-label="불투명도"></div>', 'aria-label="불투명도 %"><span class="prop-unit">%</span></div>')}
-      ${layoutSlotNumberHTML({ id: 'stk-glow-rays-num', label: '갈래', min: kind === 'star' ? 2 : 0, max: kind === 'star' ? 8 : 12, value: Number.isFinite(rays) ? rays : 4 }).replace('class="prop-row ui-lay-slot-num"', `class="prop-row ui-lay-slot-num" id="stk-glow-rays-row" style="display:${raysOn ? 'flex' : 'none'};"`)}${/* rpqa g2#14 — 늘 보이는 슬라이더 넷 걷음(std128 W5 꼴 · 숫자 칸 id·범위·키 무변) · 세기·불투명도 = % 단위 칸 */ ''}
+      ${layoutSlotNumberHTML({ id: 'stk-glow-int-num', label: L('세기', 'Strength'), min: 0, max: 100, value: Number.isFinite(I) ? I : 70 }).replace(`aria-label="${L('세기', 'Strength')}"></div>`, `aria-label="${L('세기', 'Strength')} %"><span class="prop-unit">%</span></div>`)}
+      ${layoutSlotNumberHTML({ id: 'stk-glow-spread-num', label: L('퍼짐', 'Spread'), min: 0, max: 20, value: Number.isFinite(SP) ? SP : 6 })}
+      ${layoutSlotNumberHTML({ id: 'stk-glow-op-num', label: L('불투명도', 'Opacity'), min: 0, max: 100, value: Number.isFinite(OP) ? OP : 100 }).replace(`aria-label="${L('불투명도', 'Opacity')}"></div>`, `aria-label="${L('불투명도', 'Opacity')} %"><span class="prop-unit">%</span></div>`)}
+      ${layoutSlotNumberHTML({ id: 'stk-glow-rays-num', label: L('갈래', 'Rays'), min: kind === 'star' ? 2 : 0, max: kind === 'star' ? 8 : 12, value: Number.isFinite(rays) ? rays : 4 }).replace('class="prop-row ui-lay-slot-num"', `class="prop-row ui-lay-slot-num" id="stk-glow-rays-row" style="display:${raysOn ? 'flex' : 'none'};"`)}${/* rpqa g2#14 — 늘 보이는 슬라이더 넷 걷음(std128 W5 꼴 · 숫자 칸 id·범위·키 무변) · 세기·불투명도 = % 단위 칸 */ ''}
       <div class="prop-row">${checkHTML({ id: 'stk-glow-chroma', label: '색수차', checked: d.chroma === '1' })}   <!-- 현빈 261123 «온/오프 = 체크» -->
       </div>
       <div class="prop-row">

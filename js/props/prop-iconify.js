@@ -148,7 +148,7 @@ export function showIconifyProperties(block, { noAlign = false, headTop = '' } =
   /* ★아이콘 이름은 틀에 안 넣는다 (T-049) — 빈 칸 + 프로퍼티 쓰기. */
   const iconLabel = propPanel.querySelector('#icn-name-label');
   iconLabel.title = iconName || '아직 고른 아이콘이 없다 — «교체»로 Iconify 에서 고른다';   // rpqa g1#35 — 새 아이콘 = 빈 자리표 그림 · «(없음)» 대신 상태 낱말
-  iconLabel.textContent = iconName || '빈 아이콘';
+  iconLabel.textContent = iconName || (window.dstdApply?.FAMILY?.asset ? 'No icon' : '빈 아이콘');   // ko22 ㉰ — 빈 상태 글 깃발 켬만 영어(지디 판 «No icon») · 끔 = 옛 한글
 
   // ── SVG 프리셋 라이브러리 ────────────────────────────────────────────
   const presetCatSelect = propPanel.querySelector('#icn-preset-cat');
