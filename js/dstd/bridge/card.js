@@ -113,9 +113,9 @@ export default {
         content: { 'line-host:0-0': 'ln-line-panel', 'cmp-col-add:0-0': 'cmp-col-add', 'prop-cell-card': CMP_COLS, 'cmp-img-pick-btn:0-0': 'cmp-img-pick-btn', 'cmp-img-fit-group:0-0': 'cmp-img-fit-group' /* 칸 열쇠(scrub57 ④⑤ · 맨 rid = 줄 통째 topOf(apply.js:102·:145)가 #cmp-img-section 통째(Image scale 줄 포함)를 이 줄로 끌고 와 숫자만 s5 로 나가고 손잡이가 남던 것) */, 'cmp-img-scale-num:0-0': 'cmp-img-scale-num', 'cmp-img-scale-num:end': 'cmp-img-pos-reset' /* CARD-IMG-POS-RESET-HOME-01 — Reset position 집 = 확대 줄 끝 칸 ↺(카탈로그 dd61fa7 · 글 단추 → 아이콘 apply.js:167 · title 그대로) */, 'cmp-rfont-size-number:0-0': 'cmp-rfont-size-number', 'cmp-rowh-num:0-0': 'cmp-rowh-num' /* ⑩ Row height = Content(카탈로그 80fafc9) */ },
         'special:Cell': { 'cmp-cell-section': 'cmp-cell-section', 'cmp-cell-cap:0-0': 'cmp-cell-cap' },   /* 43 Cell = 제 절(탑-b 001f437 문서 짝 · A3 (나) 묶음2 · 지디 261227) */
         'special:Featured': { 'cmp-feat-group': 'cmp-feat-group', 'cmp-scale-num:0-0': 'cmp-scale-num', 'cmp-ovl-num:0-0': 'cmp-ovl-num' /* ⑩ Overlap = Featured 끝(카탈로그 80fafc9) */ },
-        'special:Column Colors': { 'cmp-c0': CMP_COLORS },
+        'special:Column Colors': { 'cmp-c0': CMP_COLORS }, 'special:Fill': { 'cmp-imgbg-color:0-0': ['cmp-imgbg-color-hex', 'cmp-imgbg-color-clear'] },   /* ✕ = 옆 형제 덩이(.prop-color-row--aux · prop-comparison.js:190)라 첫 맞음만 옮기면 남음 → 차례로 둘(탑-b 261227) */   /* 상태 D 덧 머리(그림 배경 색 줄째 · moveComp 걷음) */
         typography: { 'weight-size:0-0': 'cmpc-font-weight', 'weight-size:0-1': 'cmp-tfont-size-number', font: 'cmpc-font-trigger', 'text-style': 'cmpc-bold-btn', 'line-height:0-0': 'cmpc-lh-number', 'line-height:0-1': 'cmpc-ls-number', 'text-alignment:0-0': ['cmpc-halign', 'cmpc-valign'] },
-        fill: { 'color-text:0-0': 'cmpc-text-hex', 'color-bg:0-0': 'cmpc-bg-hex', 'cmp-imgbg-color:0-0': ['cmp-imgbg-color-hex', 'cmp-imgbg-color-clear'] /* ⑪ Design fill(카탈로그 80fafc9 · 옛 special:Fill 덧 머리) · ✕ = 옆 형제 덩이(.prop-color-row--aux · prop-comparison.js:190)라 첫 맞음만 옮기면 남음 → 차례로 둘(탑-b 261227) */ }, layout: { 'gap-1:0-0': 'cmp-rowgap-num', 'indiv-pad': 'cmp-padx-num' } },
+        fill: { 'color-text:0-0': 'cmpc-text-hex', 'color-bg:0-0': 'cmpc-bg-hex' }, layout: { 'gap-1:0-0': 'cmp-rowgap-num', 'indiv-pad': 'cmp-padx-num' } },
       exc: {
         layout: { skip: ['dimensions', 'exclude-padding', 'clip-content'] },
         
