@@ -63,6 +63,7 @@ export function coinSections(block) {
   const seed = seedOf(d.seed) ?? 1;
   const locked = isLocked(block);
   const off = locked ? ' disabled' : '';
+  const _en = !!window.dstdApply?.FAMILY?.sticker;   // rp f7 · 지디 덧 — 단추·체크 글 영어(켬만 · 끔 바이트 0)
   const [x, y] = posOf(block), r = keepRange(block);
   const hint = '섹션 밖으로 나가도 코인의 10% 는 섹션 안에 남는다 · 밖으로 나간 부분은 잘려 보인다';
   /* 13320 — 옛 제 X/Y 두 칸 사본 → 공용 Position liveXY(블럭 옵션 = 범위·data-block-id·힌트 · id 무변 · 절 상자 id 지킴) */
@@ -73,14 +74,14 @@ export function coinSections(block) {
   const special = `
     <div id="stk-coin-section">
       <div class="prop-row">
-        <button class="prop-action-btn" id="stk-coin-reroll" style="width:100%;" title="보는 각도만 새로 뽑는다(자리·크기·색은 그대로)"${off}>다시뽑기</button>
+        <button class="prop-action-btn" id="stk-coin-reroll" style="width:100%;" title="보는 각도만 새로 뽑는다(자리·크기·색은 그대로)"${off}>${_en ? 'Reroll' : '다시뽑기'}</button>
       </div>
       <div class="prop-row"><span class="prop-label">무늬번호</span>
-        <input type="number" class="prop-number" id="stk-coin-seed" style="flex:1;min-width:0" min="0" max="${SEED_MAX}" step="1" value="${seed}" aria-label="무늬번호" title="같은 번호 = 같은 각도"${off}>
+        <input type="number" class="prop-number" id="stk-coin-seed" style="flex:1;min-width:0" min="0" max="${SEED_MAX}" step="1" value="${seed}" aria-label="${_en ? 'Pattern' : '무늬번호'}" title="같은 번호 = 같은 각도"${off}>
       </div>
 ${coinLookHTML('stk-coin', lookOf(d))}
       <div class="prop-row" title="켜면 다시뽑기와 무늬번호가 이 코인의 각도를 바꾸지 않는다">
-        ${checkHTML({ id: 'stk-coin-lock', label: '각도 잠금', checked: locked, attrs: 'aria-label="각도 잠금"' })}
+        ${checkHTML({ id: 'stk-coin-lock', label: _en ? 'Lock angle' : '각도 잠금', checked: locked, attrs: _en ? 'aria-label="Lock angle"' : 'aria-label="각도 잠금"' })}
       </div>
     </div>`;
   return { position, special: [['Coin', special]] };

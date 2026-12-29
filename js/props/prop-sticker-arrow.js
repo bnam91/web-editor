@@ -71,7 +71,7 @@ export function arrowSections(block) {
         <input type="number" class="prop-number" id="stk-arrow-bend-num" min="${lim.bend[0]}" max="${lim.bend[1]}" value="${b}">
       </div>
       <div class="prop-row" id="stk-arrow-reroll-row" style="display:${kind === 'hand' ? 'flex' : 'none'};">
-        <button class="prop-action-btn" id="stk-arrow-reroll" style="width:100%;" title="손그림 흔들림만 새로 섞는다(끝점·색·두께는 그대로)">다시 섞기</button>
+        <button class="prop-action-btn" id="stk-arrow-reroll" style="width:100%;" title="손그림 흔들림만 새로 섞는다(끝점·색·두께는 그대로)">${window.dstdApply?.FAMILY?.sticker ? 'Reroll' : '다시 섞기'}</button>
       </div>
     </div>`;
   const fill = `
