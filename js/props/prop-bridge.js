@@ -62,9 +62,9 @@ export function showBridgeProperties(block) {
           <option value="trough"${wPhase === 'trough' ? ' selected' : ''}>골로 시작</option>
         </select>
       </div>` : `
-      ${layoutSlotNumberHTML({ id: 'brg-w-number', label: '너비', value: width, min: 30, max: 860, step: 2 })}
-      ${layoutSlotNumberHTML({ id: 'brg-d-number', label: '깊이', value: depth, min: 8, max: 90, step: 1 })}
-      ${layoutSlotNumberHTML({ id: 'brg-a-number', label: '곡률', value: arc, min: -200, max: 100, step: 1 })}`), { title: 'Tail' }),
+      ${layoutSlotNumberHTML({ id: 'brg-w-number', label: !!window.dstdApply?.FAMILY?.shape ? 'Width' : '너비', value: width, min: 30, max: 860, step: 2 })}
+      ${layoutSlotNumberHTML({ id: 'brg-d-number', label: !!window.dstdApply?.FAMILY?.shape ? 'Depth' : '깊이', value: depth, min: 8, max: 90, step: 1 })}
+      ${layoutSlotNumberHTML({ id: 'brg-a-number', label: !!window.dstdApply?.FAMILY?.shape ? 'Curvature' : '곡률', value: arc, min: -200, max: 100, step: 1 })}`), { title: 'Tail' }),
       sec('position', positionSectionHTML({ prefix: 'brg', flowAlign6: compTabInScope(block), posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'brg', ialId: 'brg-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추
     ],
   });
