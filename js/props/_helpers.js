@@ -503,7 +503,7 @@ export function flowCrossAxis(el) {
   return cs && /flex/.test(cs.display) && /^row/.test(cs.flexDirection) ? 'v' : 'h';
 }
 const _SIX = (axis) => axis === 'v' ? { hWhy: POS_FLOW_H_WHY } : { vWhy: POS_FLOW_V_WHY };
-const _disBtns = (html, why) => html.replace(/<button class="prop-align-btn/g, `<button disabled aria-disabled="true" class="prop-align-btn`).replace(/ title="[^"]*"/g, ` title="${why}"`);
+const _disBtns = (html, why) => html.replace(/<button class="prop-align-btn/g, `<button disabled aria-disabled="true" class="prop-align-btn`).replace(/ title="[^"]*"/g, ` title="${_EN() && why === POS_FLOW_V_WHY ? 'Vertical position follows the block order' : why}"`);   // 켬만 영어(쓸 때 · 상수 한글 그대로 · 대성 ans-common-words 0fe56568)
 export function flowAlignDisabledHTML(why = '', { six = false, axis = 'h', chain = true } = {}) {   // six = S0-5 흐름 정렬 6 · axis = flowCrossAxis(산 쪽)   // C7 — 기본 = 산 단추(흐름 안 전 블럭) · why 넘긴 자리만 막힘   // 326 덧 — why = 막힌 까닭(글: 자유 배치·줄 안)
   /* 326 POSITION-ALIGN-6-CONSISTENT-01(현빈 11577) — 흐름 안 = 가로 셋(에셋 흐름 정렬 3칸과 같은 수) · IAL 켜면 floatPositionRowHTML 이 여섯(부모 기준)
      ★C7 v1.6(현빈 13259 · 탑 ②) — 기본 활성 · ★현빈 13547 — 누르면 IAL 안 켬 · 흐름 안 부모 기준 정렬(overlay-float → editor alignSelectedToParent)

@@ -55,7 +55,7 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
  * @param {boolean} [o.canAdd]   dstd 몸 ＋ 낼지(기본 !on)
  * @param {string} [o.dimAllWhy]  ⑥(comparison #43 · 지디) 블럭 칠 키가 없는 블럭 — Fill 절 통째 흐림 + 까닭(같은 꼴 겹 줄 하나 · 칸·눈·− 전부 disabled+aria-disabled+title · id 0 = 배선·저장 키 0) · 안 넘기면 옛 바이트
  */
-export function fillSectionHTML({ prefix, colorHtml, on = true, kind = 'solid', hiddenWhy = '숨기기 — 곧 지원', hidden = false, slotsBelow = '', removeWhy = '', std, varChips, dimAllWhy, addTitle = 'Add fill', dstd, canAdd, noEnds }) {   // noEnds(U403 A5) = 눈·− 안 그림(늘 막힌 칸 · 부르는 쪽 묶음 깃발 · 까닭 = 그 묶음 bridge note)
+export function fillSectionHTML({ prefix, colorHtml, on = true, kind = 'solid', hiddenWhy = Object.values(globalThis.dstdApply?.FAMILY || {}).some(Boolean) ? 'Hide — coming soon' : '숨기기 — 곧 지원',   /* 기본값 = 부를 때 가름(켬만 영어 · 대성 0fe56568 · shortcut: 묶음별 아닌 아무 깃발 켬 · 깃발 하나씩 끄는 판 생기면 블럭 제 묶음으로(0.9.17 STD6-KOFIX-FAMILY-FLAG)) */ hidden = false, slotsBelow = '', removeWhy = '', std, varChips, dimAllWhy, addTitle = 'Add fill', dstd, canAdd, noEnds }) {   // noEnds(U403 A5) = 눈·− 안 그림(늘 막힌 칸 · 부르는 쪽 묶음 깃발 · 까닭 = 그 묶음 bridge note)
   if (dimAllWhy) {
     const w = String(dimAllWhy).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
     const dis = ` disabled aria-disabled="true" title="${w}"`;
