@@ -4508,6 +4508,7 @@ ${/* 342(현빈 12478 · 11612 · 12108 «패널 안 힌트 0») — 「줄이�
     }
     window.pushHistory?.();
     _applyRatioInput(raw);
+    window.pushHistory?.();   // GRID-RATIO-HISTORY-LAZY-01 — 뒤 끝도 찍음(우측 패널 push-after 규약 · js/CLAUDE.md 히스토리 규약) · 앞 찍음만이면 꼭대기와 같아 버려지고 넣은 값은 ⌘Z 때에야 쌓였다 · 앞은 그대로(앞 편집이 안 찍었을 때 두 단계 합침 막음)
     window.scheduleAutoSave?.();
   });
   ratioReset?.addEventListener('click', () => {
@@ -4516,6 +4517,7 @@ ${/* 342(현빈 12478 · 11612 · 12108 «패널 안 힌트 0») — 「줄이�
     const equal = Array(cur.length).fill(1).join(':');
     window.pushHistory?.();                     // ★변경 «전»에(위와 같은 이유)
     _applyRatioInput(equal);
+    window.pushHistory?.();   // GRID-RATIO-HISTORY-LAZY-01 — 위와 같은 까닭(뒤 끝)
     window.scheduleAutoSave?.();
   });
 
