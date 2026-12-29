@@ -32,19 +32,20 @@ const STROKE_PRESET = { 'grd-stroke-preset:0-0': '{p}-stroke-preset' };   /* 카
 /* 29·55 Layout 크기 줄 = 0-0 Width · 0-1 Fixed/Fill(지디 261227 ⓔ6 · prop-grid.js:3405 · 높이 = Hug 라 칸 없음 · 37 은 ifgExc 가 0-1 skip 그대로) */
 const gridSec = {
   position: { ...POS_ALIGN, 'position:0-0': '{p}-x-number', 'position:0-1': '{p}-y-number' },
-  layout: { 'grid-pick-block': '.prop-section:has(> [id="{p}-size-body"])', 'dimensions-w:0-0': '{p}-width-number', 'dimensions-w:end': '{p}-ratio', 'indiv-pad': '{p}-cellpady-number', 'exclude-padding:0-0': '{p}-use-padx', 'gap:0-0': '{p}-col-gap-number', 'gap:0-1': '{p}-row-gap-number', ...CELLALL },
+  layout: { 'grid-pick-block': '.prop-section:has(> [id="{p}-size-body"])', 'dimensions-w:0-0': '{p}-width-number', 'dimensions-w:end': '{p}-ratio', 'indiv-pad': '{p}-cellpady-number', 'exclude-padding:0-0': '{p}-use-padx', 'gap:0-0': '{p}-col-gap-number', 'gap:0-1': '{p}-row-gap-number', ...CELLALL, 'grd-child-gap-number': '{p}-child-gap-number' /* ⑪ Design layout(카탈로그 80fafc9 only 29·55 · 옛 special:Layout 덧 머리) */ },
   fill: { 'color:0-0': '{p}-cellall-bg-hex', 'color-text:0-0': '{p}-typo-color-hex', 'cvar:0-0': '{p}-typo-color-chips', 'color-bg:0-0': ['{p}-bbg-hex', '{p}-bbg-fill-add'], 'color-bg:end': '{p}-bbg-fill-eye' },
   stroke: { ...STROKE_PRESET, 'stroke-sides': '{p}-border-w-number' },   /* 칸 열쇠 = topOf(접기 몸 {p}-stroke-body 노드째면 높이 0 · blk24 회귀 ② · 8004 전 꼴) */
-  appearance: { corners: ['{p}-opacity', '{p}-cellall-radius'] },
+  appearance: { corners: ['{p}-opacity', '{p}-cellall-radius'], 'grd-img-clip-toggle': '{p}-img-clip-toggle' /* ⑪ Design appearance(카탈로그 80fafc9 only 29·55 · 옛 special:Appearance 덧 머리) */ },
   effects: { 'effects:0-0': ['grdbb-fx-list', 'grdc-fx-list'] },
   gif: { 'create-gif:0-0': 'open-anim-btn' },
   template: TPL,
 };
 const gridExc = {
   position: { skipWhy: ROT, notes: [ROT_NOTE] },
-  layout: { skipWhy: { 'clip-content:0-0': NO }, stateWhy: GAP_MISS, place: GRID_PLACE, notes: ['판정 3 (가) 반영 중 · 시험 전 · grd-col-gap → gap:0-0 · grd-row-gap → gap:0-1 · 1열/1행 = 앱이 칸 안 그림 → dimIfMissing · Component 탭 2단계(지디 261224) 블럭 간격 = Component(comp · moveComp) · Flatten = Component Grid · 중첩 열 세로 정렬 = Component Content(prop-grid _c29 · CTGTB4 29#21 · 29#2)'] },
+  layout: { skipWhy: { 'clip-content:0-0': NO }, stateWhy: { ...GAP_MISS, 'grd-child-gap-number': '칸 안에 자식 블럭이 있을 때만(prop-grid.js:2907 kids 0 이면 빈 줄)' }, place: GRID_PLACE, notes: ['판정 3 (가) 반영 중 · 시험 전 · grd-col-gap → gap:0-0 · grd-row-gap → gap:0-1 · 1열/1행 = 앱이 칸 안 그림 → dimIfMissing · Component 탭 2단계(지디 261224) 블럭 간격 = Component(comp · moveComp) · Flatten = Component Grid · 중첩 열 세로 정렬 = Component Content(prop-grid _c29 · CTGTB4 29#21 · 29#2)'] },
   fill: { skipWhy: { 'color-text:end': '칸 글자색은 숨기기가 없어요' }, stateWhy: { ...GRID_BG, 'color-text:0-0': GRID_TXT, 'cvar:0-0': GRID_TXT }, notes: [GRID_FILL_NOTE] },
   effects: { stateWhy: GRID_FX },
+  appearance: { stateWhy: { 'grd-img-clip-toggle': '그림 줄이 있을 때만(prop-grid.js:2017 anyHit.line 없으면 빈 줄)' } },
   stroke: { notes: [SIDES_NOTE] },
   typography: SKIP,
   selection: SKIP,
@@ -62,8 +63,6 @@ const gridComp = {
     'grd-img-pick-btn:0-0': '{p}-img-pick-btn', 'grd-img-width-pct:0-0': '{p}-img-width-pct', 'grd-img-height:0-0': '{p}-img-height', 'grd-img-radius:0-0': '{p}-img-radius',
     'grd-halign-group:0-0': '{p}-halign-group',
   },
-  'special:Layout': { 'grd-child-gap-number': '{p}-child-gap-number' },   /* 상태 D 덧 머리(moveComp 걷음 · 지디 261226 ④⑤) · 줄 통째 = 앱 라벨 덩이째(칸 열쇠면 Design rest 에 빈 라벨 남음) */
-  'special:Appearance': { 'grd-img-clip-toggle': '{p}-img-clip-toggle' },
   'special:Grid': {
     'grd-col-ratio:0-0': '{p}-col-ratio', 'grd-col-ratio:end': '{p}-col-ratio-reset', 'grd-flatten-cols:0-0': '{p}-flatten-cols', 'grd-rowh-toggle:0-0': '{p}-rowh-body', 'grd-rowh-toggle:end': '{p}-rowh-toggle', 'grd-kid-add-kind': '{p}-kid-add-kind',
     'grd-outline-on:end': '.prop-chain-btn:has(> #{p}-outline-on)', 'grd-outline-group:0-0': '{p}-outline-group', 'grd-outline-stroke': '.ui-stroke:has(#{p}-outline-stroke-width)',   /* 칸 열쇠(줄 통째면 topOf 가 바깥 선 덩이째 끌어와 숨음 · U403 블럭 판) */
@@ -73,8 +72,6 @@ const gridComp = {
   },
 };
 const gridCompExc = {
-  'special:Layout': { stateWhy: { 'grd-child-gap-number': '칸 안에 자식 블럭이 있을 때만(prop-grid.js:2907 kids 0 이면 빈 줄)' } },
-  'special:Appearance': { stateWhy: { 'grd-img-clip-toggle': '그림 줄이 있을 때만(prop-grid.js:2017 anyHit.line 없으면 빈 줄)' } },
   content: {
     stateWhy: { 'grd-rowh-toggle:0-0': '행이 둘 이상이면 있어요', 'grd-rowh-toggle:end': '행이 둘 이상이면 있어요', 'grd-nest-hint': ONLY('중첩 칸 안 줄을'), 'grd-nest-valign-group': ONLY('중첩 칸 안 줄을'), 'grd-line-add-kind:0-0': ONLY('칸을'), 'grd-line-dup-btn': ONLY('줄을'), 'grd-cell-add-icon-btn:0-0': ONLY('빈 칸을'), 'grd-line-summary:0-0': ONLY('줄을'),
       'grd-line-kind:0-0': ONLY('줄을'), 'grd-line-gap-h:0-0': ONLY('여백 줄을'), 'grd-line-align:0-0': ONLY('정렬되는 줄을'), 'grd-line-reset:0-0': ONLY('줄을'),
@@ -131,15 +128,16 @@ export default off({
         template: TPL,
         stroke: { ...STROKE_PRESET, 'stroke-sides': '{p}-border-w-number' },   /* 칸 열쇠 = topOf(접기 몸 {p}-stroke-body 노드째면 높이 0 · blk24 회귀 ② · 8004 전 꼴) */
         gif: { 'create-gif:0-0': 'open-anim-btn' },
-        layout: { 'exclude-padding:0-0': '{p}-use-padx', 'gap:0-0': '{p}-col-gap-number', 'gap:0-1': '{p}-row-gap-number', ...CELLALL },
+        layout: { 'exclude-padding:0-0': '{p}-use-padx', 'gap:0-0': '{p}-col-gap-number', 'gap:0-1': '{p}-row-gap-number', ...CELLALL, 'grd-child-gap-number': '{p}-child-gap-number' /* ⑪ */ },
+        appearance: { 'grd-img-clip-toggle': '{p}-img-clip-toggle' },   /* ⑪ Design appearance(카탈로그 80fafc9) */
       },
       exc: {
         effects: { stateWhy: GRID_FX },   /* 55 = 29 와 같은 grid 패널(prop-grid.js:1992 원 그림 줄 효과 · 블럭 바탕 켬 = 배경 그림자) — 29·37 과 같은 까닭(b29 ⓒ) */
         position: { skipWhy: { ...ROT, 'position:0-0': '떠 있을 때만 써요', 'position:0-1': '떠 있을 때만 써요' }, notes: [ROT_NOTE] },
-        layout: { skipWhy: { 'indiv-pad:0-0': '위아래 여백만 있어요', 'clip-content:0-0': NO }, stateWhy: GAP_MISS, place: GRID_PLACE, comp: ['#grd-child-gap-number'], notes: ['판정 3 (가) 반영 중 · 시험 전 · Component 탭 2단계 55 자식 틈 = comp · Flatten·중첩 열 세로 정렬 = prop-grid _c29(CTGTB4 55#21 · 55#2) · 현빈 18966 55 = 범위 안'] },
+        layout: { skipWhy: { 'indiv-pad:0-0': '위아래 여백만 있어요', 'clip-content:0-0': NO }, stateWhy: { ...GAP_MISS, 'grd-child-gap-number': '칸 안에 자식 블럭이 있을 때만(prop-grid.js:2907 kids 0 이면 빈 줄)' }, place: GRID_PLACE, notes: ['판정 3 (가) 반영 중 · 시험 전 · 55 자식 틈 = Design layout(⑪ · 카탈로그 80fafc9) · Flatten·중첩 열 세로 정렬 = prop-grid _c29(CTGTB4 55#21 · 55#2) · 현빈 18966 55 = 범위 안'] },
         fill: { skipWhy: { 'cvar:0-0': NO } },
         stroke: { notes: [SIDES_NOTE] },
-        appearance: { skipWhy: { 'corners:0-0': NO }, comp: ['#grd-img-clip-toggle'] },
+        appearance: { skipWhy: { 'corners:0-0': NO }, stateWhy: { 'grd-img-clip-toggle': '그림 줄이 있을 때만(prop-grid.js:2017 anyHit.line 없으면 빈 줄)' } },
         typography: SKIP,
         selection: SKIP,
         ...gridCompExc,
@@ -170,10 +168,9 @@ export default off({
           'tbl-show-header:0-0': '{p}-show-header' },
         'special:Rows': { 'tbl-rowh-number:0-0': '{p}-rowh-number', 'tbl-row-h-item': '{p}-rowh-body', 'tbl-rowh-toggle:0-0': '{p}-rowh-toggle' },   /* A3 (나) 묶음1 · 30 Rows = 제 절(탑-b 1cc822a · 지디 261227) */
         'special:Column Colors': { 'tbl-col-bg': '{p}-col-colors-section' },
-        'special:Layout': { 'tbl-img-rows-section': '{p}-img-rows-section' },   /* 상태 D 덧 머리 · 그림 줄 있을 때만(줄째) */
         'special:Cell': { 'tblc-img-add:0-0': 'tblc-img-add', 'tblc-img-add:end': 'tblc-img-del', 'tblc-img-round:0-0': 'tblc-img-round', 'tblc-merge:0-0': 'tblc-merge' },
         position: { ...POS_ALIGN, 'position:0-0': '{p}-x-number', 'position:0-1': '{p}-y-number' },
-        layout: { 'indiv-pad': ['{p}-pad-number', '{p}-padx-number'] },
+        layout: { 'indiv-pad': ['{p}-pad-number', '{p}-padx-number'], 'tbl-img-rows-section': '{p}-img-rows-section' /* ⑪ Design layout(카탈로그 80fafc9 only 30 · 옛 special:Layout 덧 머리 · 그림 줄 있을 때만 줄째) */ },
         typography: { 'font:0-0': '{p}-font-picker', 'weight-size:0-1': '{p}-size-number' },
         fill: { 'color-text:0-0': '{p}-text-hex', 'color-text:end': '{p}-fill-eye' },
         appearance: { corners: '{p}-opacity' },
@@ -182,7 +179,7 @@ export default off({
       },
       exc: {
         position: { skipWhy: ROT, notes: [ROT_NOTE] },
-        layout: { skipWhy: { 'dimensions:0-0': NO, 'dimensions:0-1': NO, 'exclude-padding:0-0': NO, 'clip-content:0-0': NO, 'gap:0-0': '이 표는 칸 간격을 Component 탭에서 정해요', 'gap:0-1': '이 표는 칸 간격을 Component 탭에서 정해요' }, notes: ['판정 3 (가) 반영 중 · 시험 전'] },
+        layout: { skipWhy: { 'dimensions:0-0': NO, 'dimensions:0-1': NO, 'exclude-padding:0-0': NO, 'clip-content:0-0': NO, 'gap:0-0': '이 표는 칸 간격을 Component 탭에서 정해요', 'gap:0-1': '이 표는 칸 간격을 Component 탭에서 정해요' }, stateWhy: { 'tbl-img-rows-section': '그림 줄이 있을 때만(prop-table.js:499-500 imgRows 0 이면 빈 줄)' }, notes: ['판정 3 (가) 반영 중 · 시험 전'] },
         typography: { skipWhy: { 'weight-size:0-0': NO, 'text-style:0-0': NO, 'line-height:0-0': NO, 'line-height:0-1': NO, 'text-alignment:0-0': NO } },
         fill: { skipWhy: { ...FILL_DIM, ...NO_BG, 'cvar:0-0': NO }, notes: [FILL2 + ' · tbl-text → color-text'] },
         stroke: { notes: [SIDES_NOTE + ' · 변 고르개(edge-select)는 stroke 몸(tbl-stroke-body) 안에 같이 감'] },
@@ -192,7 +189,6 @@ export default off({
         'special:Rows': { keepOld: ['tbl-rowh-toggle'] },   /* keepOld = Rows 절로(A3 (나) 묶음1) */
         content: { notes: ['PLAN ②-4 예외 · 30#33 행 접기 머리(disclosureSectionHtml) = 옛 몸 그대로 · 행별 높이 = 바깥 덩이 tbl-rowh-body 줄 통째 · 30 Rows 머리 = content(대성 ca1de57df)', 'fixB 261226 · 피커 = 칸 0-0(.ui-layout 덩이째 · 줄 통째면 접기 단추가 표준 끝 열 밖 28px) · 접기 = :end(catfix 30 tbl-grid-picker end 덧 뒤) · tbl-valign-group·tbl-header-text = catfix 줄 덧 뒤 꽂힘'] },
         'special:Header': { skip: ['row-12'], notes: ['B6 261225 · 문서 row-12(8910 30#12 checkRow · id 없음) = 앱 칸 0 → skip · 앱 Header 글자색·글꼴 = 문서 줄 없음(rest) → catfix'] },
-        'special:Layout': { stateWhy: { 'tbl-img-rows-section': '그림 줄이 있을 때만(prop-table.js:499-500 imgRows 0 이면 빈 줄)' } },
         'special:Column Colors': { stateWhy: { 'tbl-col-bg': '색칠 표 꼴(colored)일 때만(prop-table.js:533 curStyle)' }, skip: ['tbl-col-fg'], notes: ['B6 261225 · 칼럼 색 = 목록 바깥 덩이 tbl-col-colors-section 줄 통째(②-4) · bg·fg 두 줄 → 첫 줄에 통째 · fg 줄 skip → catfix'] },
       },
     },
@@ -202,7 +198,6 @@ export default off({
         kind: { 'grb-type-v:0-0': '.prop-type-group:has(#grb-type-v)' },
         content: { 'grb-show-vlabel:0-0': '{p}-show-vlabel', 'grb-series-a:0-0': '{p}-series-a', 'grb-data-item': '{p}-data-list', 'grb-add-item:0-0': '{p}-add-item', 'grb-pct-size-number:0-0': '{p}-pct-size-number',
           'grb-show-axis:0-0': '{p}-show-axis', 'grb-show-xlabel:0-0': '{p}-show-xlabel', 'grb-series-b:0-0': '{p}-series-b', 'grb-show-grid:0-0': '{p}-show-grid', 'grb-show-line:0-0': '{p}-show-line' },
-        'special:Fill': { 'grb-track-hex': '{p}-track-hex' },   /* 상태 D(R6 판 보류 · 자리 바꿈 0) · 줄 통째 = 앱 «트랙 색» 줄째 */
         'special:Shape': { 'grb-shape-select:0-0': '{p}-shape-select', 'grb-shape-file-btn:0-0': ['{p}-shape-file-btn', '{p}-shape-file-input'], 'grb-fillmax-number:0-0': '{p}-fillmax-number' },
         'special:Line': { 'grb-point-number:0-0': '{p}-point-number', 'grb-pointstyle-select:0-0': '{p}-pointstyle-select', 'grb-smooth-toggle:0-0': '{p}-smooth-toggle' },
         'special:Pie': { 'grb-pie-donut-toggle:0-0': '{p}-pie-donut-toggle', 'grb-pie-hole-number:0-0': '{p}-pie-hole-number', 'grb-pie-rank-toggle:0-0': '{p}-pie-rank-toggle', 'grb-pie-name-toggle:0-0': '{p}-pie-name-toggle', 'grb-pie-legend-toggle:0-0': '{p}-pie-legend-toggle',
@@ -215,7 +210,7 @@ export default off({
           'grb-bar-thickness-number:0-0': '{p}-bar-thickness-number', 'grb-seg-wave-toggle:0-0': '{p}-seg-wave-toggle' },   /* 카탈로그 only 32 · prop-graph.js:70 · 75 */
         typography: { 'weight-size:0-1': '{p}-label-size-number' },
         fill: { 'color-text:0-0': '{p}-label-hex', 'color-text:end': '{p}-fillsec-eye', 'color-text:end2': '{p}-fillsec-remove',   /* A2 (가) 지디 261229 — − = 둘째 끝 칸(카탈로그 end2 · 끝 칸 22 하나에 둘 = 5px 넘침 걷음) */   /* − = 글자색 있을 때 산 «Remove fill»(prop-graph.js:547 removeWhy · 탑 런타임 261228 켬에서 사라짐 = 잃음) → 앱 줄처럼 눈 옆 끝 칸(_fill-section.js:75 · text.js:14 는 늘 막힌 − 라 다른 법) */
-          'grb-bar-color:0-0': '{p}-bar-hex', 'grb-bar2-color:0-0': '{p}-bar2-hex', 'grb-fillarea-toggle:0-0': '{p}-fillarea-toggle', 'grb-area-color:0-0': '{p}-fill-hex', 'grb-area-opacity:0-0': '{p}-fillalpha-number', 'grb-grid-color:0-0': '{p}-grid-hex' },   /* ⓔ5 부위마다 한 줄(지디 261227) */
+          'grb-bar-color:0-0': '{p}-bar-hex', 'grb-bar2-color:0-0': '{p}-bar2-hex', 'grb-fillarea-toggle:0-0': '{p}-fillarea-toggle', 'grb-area-color:0-0': '{p}-fill-hex', 'grb-area-opacity:0-0': '{p}-fillalpha-number', 'grb-grid-color:0-0': '{p}-grid-hex', 'grb-track-hex': '{p}-track-hex' /* ⑪ Design fill(카탈로그 80fafc9 only 32 · 옛 special:Fill 덧 머리 · 줄 통째 = 앱 «트랙 색» 줄째) */ },   /* ⓔ5 부위마다 한 줄(지디 261227) */
             /* 부위 색 줄(카탈로그 note R1-138·139 · CTGTB4 32#21) = 앱 부위 줄째(바·색 A·B·선 · 면 채우기·면 색·면 투명도 · 격자선 · prop-graph.js:79~84 · 545~566) */
         appearance: { corners: '{p}-opacity' },
         effects: { 'shadow-preset': '{p}-fx-shadow' },   /* 모듈 안 줄(card·frame 꼴) = 원 그래프 그림자 None·Soft·Strong(#grb-drop-group) 줄째 · prop-graph.js:574·190 */

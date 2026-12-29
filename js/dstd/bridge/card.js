@@ -110,12 +110,12 @@ export default {
     { sel: '.comparison-block', p: 'cmp', block: '43', compDoc: 'section-component-43@main',
       note: ['U403 A5(지디·대성 261227) — 깃발 card 켜면 늘 막힌 칸 안 그림(prop-comparison.js): Appearance 머리 눈(블럭 보이기 보류) · 칸 안 고름 때 블럭 Fill 통째 흐림(dimAllWhy · 칠 키 없음 = Column Colors) · 칸 Fill(cmpc-fill) 눈 «곧 지원»·− «지울 수 없어요» — 그림 배경 줄(_imgBgRow·✕)·칸 고름 Fill 은 산 그대로'],
       sec: { template: TPL,
-        content: { 'line-host:0-0': 'ln-line-panel', 'cmp-col-add:0-0': 'cmp-col-add', 'prop-cell-card': CMP_COLS, 'cmp-img-pick-btn:0-0': 'cmp-img-pick-btn', 'cmp-img-fit-group:0-0': 'cmp-img-fit-group' /* 칸 열쇠(scrub57 ④⑤ · 맨 rid = 줄 통째 topOf(apply.js:102·:145)가 #cmp-img-section 통째(Image scale 줄 포함)를 이 줄로 끌고 와 숫자만 s5 로 나가고 손잡이가 남던 것) */, 'cmp-img-scale-num:0-0': 'cmp-img-scale-num', 'cmp-img-scale-num:end': 'cmp-img-pos-reset' /* CARD-IMG-POS-RESET-HOME-01 — Reset position 집 = 확대 줄 끝 칸 ↺(카탈로그 dd61fa7 · 글 단추 → 아이콘 apply.js:167 · title 그대로) */, 'cmp-rfont-size-number:0-0': 'cmp-rfont-size-number' },
+        content: { 'line-host:0-0': 'ln-line-panel', 'cmp-col-add:0-0': 'cmp-col-add', 'prop-cell-card': CMP_COLS, 'cmp-img-pick-btn:0-0': 'cmp-img-pick-btn', 'cmp-img-fit-group:0-0': 'cmp-img-fit-group' /* 칸 열쇠(scrub57 ④⑤ · 맨 rid = 줄 통째 topOf(apply.js:102·:145)가 #cmp-img-section 통째(Image scale 줄 포함)를 이 줄로 끌고 와 숫자만 s5 로 나가고 손잡이가 남던 것) */, 'cmp-img-scale-num:0-0': 'cmp-img-scale-num', 'cmp-img-scale-num:end': 'cmp-img-pos-reset' /* CARD-IMG-POS-RESET-HOME-01 — Reset position 집 = 확대 줄 끝 칸 ↺(카탈로그 dd61fa7 · 글 단추 → 아이콘 apply.js:167 · title 그대로) */, 'cmp-rfont-size-number:0-0': 'cmp-rfont-size-number', 'cmp-rowh-num:0-0': 'cmp-rowh-num' /* ⑩ Row height = Content(카탈로그 80fafc9) */ },
         'special:Cell': { 'cmp-cell-section': 'cmp-cell-section', 'cmp-cell-cap:0-0': 'cmp-cell-cap' },   /* 43 Cell = 제 절(탑-b 001f437 문서 짝 · A3 (나) 묶음2 · 지디 261227) */
-        'special:Featured': { 'cmp-feat-group': 'cmp-feat-group', 'cmp-scale-num:0-0': 'cmp-scale-num' },
-        'special:Column Colors': { 'cmp-c0': CMP_COLORS }, 'special:Fill': { 'cmp-imgbg-color:0-0': ['cmp-imgbg-color-hex', 'cmp-imgbg-color-clear'] },   /* ✕ = 옆 형제 덩이(.prop-color-row--aux · prop-comparison.js:190)라 첫 맞음만 옮기면 남음 → 차례로 둘(탑-b 261227) */   /* 상태 D 덧 머리(그림 배경 색 줄째 · moveComp 걷음) */
+        'special:Featured': { 'cmp-feat-group': 'cmp-feat-group', 'cmp-scale-num:0-0': 'cmp-scale-num', 'cmp-ovl-num:0-0': 'cmp-ovl-num' /* ⑩ Overlap = Featured 끝(카탈로그 80fafc9) */ },
+        'special:Column Colors': { 'cmp-c0': CMP_COLORS },
         typography: { 'weight-size:0-0': 'cmpc-font-weight', 'weight-size:0-1': 'cmp-tfont-size-number', font: 'cmpc-font-trigger', 'text-style': 'cmpc-bold-btn', 'line-height:0-0': 'cmpc-lh-number', 'line-height:0-1': 'cmpc-ls-number', 'text-alignment:0-0': ['cmpc-halign', 'cmpc-valign'] },
-        fill: { 'color-text:0-0': 'cmpc-text-hex', 'color-bg:0-0': 'cmpc-bg-hex' }, layout: { 'gap-1:0-0': 'cmp-rowgap-num', 'indiv-pad': 'cmp-padx-num', 'cmp-ovl-num:0-0': 'cmp-ovl-num', 'cmp-rowh-num:0-0': 'cmp-rowh-num' } },
+        fill: { 'color-text:0-0': 'cmpc-text-hex', 'color-bg:0-0': 'cmpc-bg-hex', 'cmp-imgbg-color:0-0': ['cmp-imgbg-color-hex', 'cmp-imgbg-color-clear'] /* ⑪ Design fill(카탈로그 80fafc9 · 옛 special:Fill 덧 머리) · ✕ = 옆 형제 덩이(.prop-color-row--aux · prop-comparison.js:190)라 첫 맞음만 옮기면 남음 → 차례로 둘(탑-b 261227) */ }, layout: { 'gap-1:0-0': 'cmp-rowgap-num', 'indiv-pad': 'cmp-padx-num' } },
       exc: {
         layout: { skip: ['dimensions', 'exclude-padding', 'clip-content'] },
         
@@ -128,7 +128,7 @@ export default {
       sec: { template: TPL,
         content: { 'chb-show-profile:0-0': 'chb-show-profile', 'chb-prop-item': 'chb-msg-list', 'chb-add-msg:0-0': 'chb-add-msg', 'chb-show-name:0-0': 'chb-show-name' },
         layout: { 'exclude-padding:0-0': 'chb-fullbleed-toggle', 'gap-1:0-0': 'chb-gap', 'indiv-pad': 'chb-padding-val', 'chb-bubble-padding-val:0-0': 'chb-bubble-padding-val', 'chb-bubble-maxw-val:0-0': 'chb-bubble-maxw-val', 'chb-tail-val:0-0': 'chb-tail-val', 'chb-profile-size-num:0-0': 'chb-profile-size-num', 'chb-profile-gap-num:0-0': 'chb-profile-gap-num', 'chb-profile-y-num:0-0': 'chb-profile-y-num' },
-        'special:Chat': { 'chb-color-left-color:0-0': 'chb-color-left-field', 'chb-color-right-color:0-0': 'chb-color-right-field' },   /* 36 두 글자색 = Chat 한 집(지디 261227 36 (나) · CTGTB4 · prop-chat.js:213-214) — Design Selection 몫 0 */
+        selection: { 'chb-color-left-color:0-0': 'chb-color-left-field', 'chb-color-right-color:0-0': 'chb-color-right-field' },   /* ⑨ 36 두 글자색 = Design Selection(현빈 DECISIONS-10 판정 1 · 35 꼴 · 카탈로그 80fafc9 · prop-chat.js:213-214) */
         typography: { 'weight-size:0-1': 'chb-typo-size-number' },
         fill: { 'color:0-0': 'chb-fill-box', 'part-color:0-0': 'chb-bg-right-hex' },
       },
@@ -136,7 +136,7 @@ export default {
         layout: { skip: ['dimensions', 'clip-content'] },
         typography: { skipWhy: { 'weight-size:0-0': '채팅 그리개는 글 크기 하나만 읽음(chat-block.js:87 fontSize · 굵기 기능 없음)' }, skip: TYPO_SIZE_ONLY },
         fill: { skip: FILL_NONE, lab: { color: '@lbl-left-fill', 'part-color': '@lbl-right-fill' } },   /* 두 줄 다 «Color» = 어느 말풍선인지 모름 → 옛 이름(prop-chat.js:207·209 · ⑫) */
-        effects: { skip: ['*'] }, selection: { skip: ['*'], skipWhy: { '*': '채팅 두 글자색은 Component Chat 절에 있어요(한 집 · 지디 261227 36 (나) · prop-chat.js:213-214)' } },
+        effects: { skip: ['*'] },
       } },
     { sel: '.qa-block', p: 'qa', block: '54', compDoc: 'section-component-54@main',   /* 새 문서 54(D4h 1443de4) — Ticket 읽기 전용 셋 · 앱 칸 id 없음 → 줄째 값 글(prop-qa.js:44-50) */
       sec: { template: TPL, 'special:Ticket': { 'qa-ticket-ro:0-0': '[data-sec-state="special:Ticket"] .prop-sec-body > .prop-row:nth-of-type(1) .prop-value-text', 'qa-title-ro:0-0': '[data-sec-state="special:Ticket"] .prop-sec-body > .prop-row:nth-of-type(2) .prop-value-text', 'qa-verdict-ro:0-0': '[data-sec-state="special:Ticket"] .prop-sec-body > .prop-row:nth-of-type(3) .prop-value-text' } },

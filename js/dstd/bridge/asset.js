@@ -133,10 +133,10 @@ export default {
     {
       sel: '.gradient-block', blocks: ['67'], p: 'grad', compDoc: 'section-component-67@main',
       sec: {
-        kind: { 'grad-style:0-0': 'grad-style', 'grad-ratio:end': 'grad-ratio' }, 'special:Gradient': { 'grad-direction': 'grad-dir-row' },   /* 67 Gradient = 제 절(탑-b 001f437 문서 짝 · A3 (나) 묶음2 · 지디 261227) */   /* grad-ratio = 비율 사슬 Component(D4c · prop-gradient.js:423) */   /* 판 ⓐ — 방향 줄 = 앱 kind 절(다음 카탈로그 묶음 state) · 줄째(#grad-dir-row 배선이 display 켬·끔) */
-        fill: { 'color:0-0': 'grad-fill-hex', 'grad-stops': '[data-slot-kind="gradient-stops"]' },
+        kind: { 'grad-style:0-0': 'grad-style' },
+        fill: { 'color:0-0': 'grad-fill-hex', 'grad-stops': '[data-slot-kind="gradient-stops"]', 'grad-direction': 'grad-dir-row' /* ⑩ 방향 = Design fill(정지점 뒤 · 카탈로그 80fafc9) · 줄째(#grad-dir-row 배선이 display 켬·끔) */ },
         template: TPL,
-        size: { 'dimensions:0-0': 'grad-width-num', 'dimensions:0-1': 'grad-height-num' },
+        size: { 'dimensions:0-0': 'grad-width-num', 'dimensions:0-1': 'grad-height-num', 'grad-ratio:end': 'grad-ratio' /* ⑩ 비율 사슬 = Design layout(dimensions 뒤 · 카탈로그 80fafc9 · prop-gradient.js:423) */ },
         appearance: APPEAR,
       },
       exc: {

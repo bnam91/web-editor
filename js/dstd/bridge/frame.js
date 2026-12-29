@@ -45,11 +45,12 @@ const ROT_NOTE = '판정 10 (가) 반영 중 · 시험 전';
 const BN2_ROWS = Array.from({ length: 20 }, (_, i) => `[data-line-row="${i}"]`);
 
 /* Component 절 문서(section-component-NN@main) 다리 — 앱 절(data-sec-state)마다 · 없는 칸(그 판에 안 그려짐) = 흐림 + 까닭(판정 10 (가)) · 한 앱 줄의 짝 칸(지움·숫자 짝 등) = 값 배열로 같은 칸에 */
-const BG_COMP = { 'special:Background': { 'ss-bgopa-num:0-0': 'ss-bgopa-num', 'ss-bg-size:0-0': 'ss-bg-size', 'ss-bg-pos-btn:0-0': 'ss-bg-pos-btn' } };
+/* ⑪ 배경 셋 = Design Fill 줄(카탈로그 80fafc9 only 28·48·ng·ngc · 옛 special:Background 덧 머리 · 39 = BUZZ_FILL 꼴) */
+const BG_FILL = { 'ss-bgopa-num:0-0': 'ss-bgopa-num', 'ss-bg-size:0-0': 'ss-bg-size', 'ss-bg-pos-btn:0-0': 'ss-bg-pos-btn' };
 /* 비율 사슬 = 문서 kind 절 줄 ss-ratio(mol-hint · 끝 칸 end-slot-chain · 카탈로그 d955b8d) 끝 칸에 노드째 — ng·ngc 는 사슬 다리 없음(📌 판 = 앱이 사슬 안 그림 _layout-section.js:92 · 카탈로그 ss-ratio not ng·ngc · U403 blk) */
 const MODE_COMP = { 'ss-layout-mode:0-0': 'ss-layout-mode', 'ss-ratio:end': 'ss-ratio' };
-const FRAME_COMP = { kind: MODE_COMP, ...BG_COMP };
-const BANNER_COMP = { kind: { ...MODE_COMP, 'ss-banner-preset:0-0': 'ss-banner-preset', 'ss-banner-swap-btn:0-0': 'ss-banner-swap-btn' }, 'special:Banner': { 'ss-banner-inner-x-slider:0-0': ['ss-banner-inner-x-slider', 'ss-banner-inner-x-num'] }, ...BG_COMP };
+const FRAME_COMP = { kind: MODE_COMP };
+const BANNER_COMP = { kind: { ...MODE_COMP, 'ss-banner-preset:0-0': 'ss-banner-preset', 'ss-banner-swap-btn:0-0': 'ss-banner-swap-btn' }, 'special:Banner': { 'ss-banner-inner-x-slider:0-0': ['ss-banner-inner-x-slider', 'ss-banner-inner-x-num'] } };
 const BANNER_INNER_WHY = '배너 고르기·좌우 바꾸기는 바깥 배너 틀에서 해요';
 const BANNER_OUTER_WHY = '안쪽 X 는 배너 안쪽 틀을 고르면 바꿔요';
 /* 지디 261227 — 비율 사슬 = Dimensions 끝(📌 Pin height · 글 Hug = srv) 과 다른 일 → Component 탭 kind 절로(28·38·39·48) · 노드째 옮김(id·배선 그대로 · 산 칸)
@@ -83,10 +84,9 @@ const NG_COMP = {
   },
   /* 절 나눔 묶음2(지디 261227 ⓓ · 문서 001f437) — 칸 선 = CTGTB4 제 절 special:Cell Lines */
   'special:Cell Lines': Object.fromEntries(['box-w', 'box-color', 'box-style', 'col-inset', 'outer-s0', 'col-w', 'row-w', 'outer-w', 'outer-style', 'col-span', 'row-span', 'row-inset', 'outer-s1', 'outer-s2', 'outer-s3', 'col-color', 'row-color', 'outer-color'].map((k) => [`ss-gl-${k}:0-0`, `ss-gl-${k}`])),
-  ...BG_COMP,
 };
 const NG_COMPX = { 'special:Grid': { stateWhy: { 'ss-grid-band-rowh': '행 머리띠를 고를 때만 그려요(prop-frame.js:432 _band · :438)', 'ss-grid-band-colw': '열 머리띠를 고를 때만 그려요(prop-frame.js:432 _band · :435)' }, notes: omitsIf(dims(['ss-grid-bbg-off:0-0', 'ss-grid-merge-range:0-0'], GRID_WHY)) } };   /* 9 줄 stateWhy(지디 261227 · 빈 줄 숨김 판 · e5 닫힘 state) */
-const NGC_COMP = { kind: { 'ss-gcell-at:0-0': ['ss-gcell-at', 'ss-gcell-span'], 'ss-gcell-merge-right:0-0': 'ss-gcell-merge-right', 'ss-gcell-merge-right:0-1': 'ss-gcell-merge-down', 'ss-gcell-merge-right:0-2': 'ss-gcell-unmerge' }   /* 문서 mol-btn3 = 단추 하나씩 칸 셋(e5 83 칸 빠짐 :0-1·:0-2 · 탑-b 261227) */, ...BG_COMP };
+const NGC_COMP = { kind: { 'ss-gcell-at:0-0': ['ss-gcell-at', 'ss-gcell-span'], 'ss-gcell-merge-right:0-0': 'ss-gcell-merge-right', 'ss-gcell-merge-right:0-1': 'ss-gcell-merge-down', 'ss-gcell-merge-right:0-2': 'ss-gcell-unmerge' }   /* 문서 mol-btn3 = 단추 하나씩 칸 셋(e5 83 칸 빠짐 :0-1·:0-2 · 탑-b 261227) */ };
 /* 42 슬라이드 = 슬라이드 패널(칸 줄·사진 줄) + 고른 칸 프레임 패널(칸 줄 + 칸 부품) 한 문서 · 칸 줄·사진 줄 = 항목 덩이째(줄마다 data-idx · 바깥 감싸개 0) · 그림자 두 줄 = hold:'design'(applyComp 건너뜀 · Effects 그대로) */
 const SLD_CELLS = Array.from({ length: 12 }, (_, i) => `.sld-cell-row[data-idx="${i}"]`);
 const SLD_PHOTOS = Array.from({ length: 12 }, (_, i) => `.sld-photo-row[data-idx="${i}"]`);
@@ -98,7 +98,7 @@ const FRAME_SEC = {
   position: { ...ALIGN, 'position:0-0': 'ss-pos-x', 'position:0-1': 'ss-pos-y', ...rot('ss-rotate-deg', 'ss-rotate-90', 'ss-flip-h', 'ss-flip-v') },
   /* 끝 칸 = 📌 만(그리드 담는 프레임·그 칸 = _fgPinEl · 그때 앱은 사슬을 안 그림) · 비율 사슬 ss-ratio = Component kind(RATIO_KIND · 지디 261227 · 42 칸 = Size 절 0 → 옮길 것 없음 · ng·ngc = 📌 판이라 사슬 0(_layout-section.js:92 end 있으면 사슬 안 냄) = 다리 없음) · 패딩 = 줄 통째 */
   layout: { 'dimensions:0-0': 'ss-width-num', 'dimensions:0-1': 'ss-height-num', 'dimensions:end': 'ss-pin-btn', 'indiv-pad': 'ss-padx-num', 'exclude-padding:0-0': 'ss-fullbleed-toggle', 'clip-content:0-0': 'ss-clip-toggle' },
-  fill: { 'color:0-0': ['ss-bg-color', 'ss-fill-add'], 'color:end': 'ss-fill-eye', 'cvar:0-0': 'ss-fill-color-chips' },   /* U403 blk — 끝 칸 = 칠 눈(wireFillSection hide · prop-frame.js:1169) */
+  fill: { 'color:0-0': ['ss-bg-color', 'ss-fill-add'], 'color:end': 'ss-fill-eye', 'cvar:0-0': 'ss-fill-color-chips', ...BG_FILL },   /* U403 blk — 끝 칸 = 칠 눈(wireFillSection hide · prop-frame.js:1169) */
   stroke: { 'stroke-sides': 'ss-stroke-body' },
   appearance: { corners: '.ui-appearance' },
   effects: { effects: ['ss-fx-add', 'ss-fx-list'] },   /* 효과 0개 = 목록 없음 → «+ 효과 추가» 고르개가 줄 몸(mod-effects 첫 줄 꼴) */
@@ -108,7 +108,7 @@ const FRAME_EXC = (has, gap = true, gapDims = FRAME_GAP_DIMS) => ({
   ...skipBut(has),
   layout: { notes: gap ? omitsIf({ 'gap:0-0': '머리띠 판 그리드는 칸 간격이 없어요', 'gap:0-1': '머리띠 판 그리드는 칸 간격이 없어요' }) : omits(gapDims), note: GAP_NOTE },   /* 새 그리드 칸 수 피커(ss-grid) = Design Layout 그대로(8910 live · 지디 29 판과 같은 꼴) */
   position: { notes: [OM_ALIGN_END] },
-  fill: { stateWhy: { 'color:end': '칠이 있을 때만 눈이 있어요 — 칠 없음 = ＋ 만(_fill-section.js:75 · noEnds)', 'cvar:0-0': '색 변수 칩은 칠 있을 때만(_fill-section.js:83 on && varChips)' }, drop: ['ss-fill-remove'], notes: [FILL_RM_NOTE, OM_FILL_TB, OM_FILL_OFF, OMIT('cvar:0-0(x:slideCell)', '색 변수 칩 = _std28(prop-frame.js:522 compTabInScope && 슬라이드 칸 아님) · ng·ngc 도 28 범위(.frame-block:not([data-buzz]):not([data-banner-preset]))라 칩 그림 = 다리 산 칸 · 슬라이드 칸만 안 그림')] },
+  fill: { stateWhy: { 'color:end': '칠이 있을 때만 눈이 있어요 — 칠 없음 = ＋ 만(_fill-section.js:75 · noEnds)', 'cvar:0-0': '색 변수 칩은 칠 있을 때만(_fill-section.js:83 on && varChips)' }, drop: ['ss-fill-remove', BUZZ_BG_HUSK], notes: [FILL_RM_NOTE, OM_FILL_TB, OM_FILL_OFF, OMIT('cvar:0-0(x:slideCell)', '색 변수 칩 = _std28(prop-frame.js:522 compTabInScope && 슬라이드 칸 아님) · ng·ngc 도 28 범위(.frame-block:not([data-buzz]):not([data-banner-preset]))라 칩 그림 = 다리 산 칸 · 슬라이드 칸만 안 그림')] },
   stroke: { drop: ['{p}-stroke-sides'], note: SIDES_NOTE },
   template: { stateWhy: { 'folder-new:0-0': '«New folder…» 고를 때만 새 폴더 칸이 보여요(prop-frame.js:744 · prop-section.js:815 display none)' }, note: '판정 5 (가) 반영 중 · 시험 전 — 표준 틀(FRAME_TPL)', notes: [OMIT('tags-comma:0-0', '프레임 «컴포넌트로 저장» 폼에 태그 칸 없음(분류 ss-tpl-cat = 폴더 칸)')] },
 });
@@ -123,7 +123,7 @@ const FRAME_GRID_SEC = { ...FRAME_SEC, layout: { ...FRAME_SEC.layout, 'grid-pick
 /* 섹션 패널 한 벌(prop-section.js) — 70 · 71 · 74 */
 const SECTION_SEC = {
   /* U403 blk — 정렬 미리 열쇠(대성 section-layout 정렬 줄 덧 · only 70·71·74 · rid 는 section-position alignment 꼴 짐작 · 다르면 안 먹음) = 담는 블럭 정렬 align6(prop-section.js:749-754) 단추 셋 + 끝 «Also align text» 사슬(_helpers.js:445) */
-  layout: { 'dimensions:0-0': 'sec-width-value', 'dimensions:0-1': 'sec-height-value', 'dimensions:end': 'sec-pin-btn', 'indiv-pad': 'sec-padx-number', 'clip-content:0-0': 'sec-clip-content', 'alignment:0-0': 'sec-align-group', 'alignment:end': '.ui-lay-slot[data-slot="align6"] [data-align-text-chain]' },
+  layout: { 'sec-pin-hidden-row': 'sec-pin-hidden-row' /* ⑪ 숨은 블럭 줄(전체 보기·고정 풀기 단추째) = Design layout(카탈로그 80fafc9 only 70·71·74 · 옛 special:Layout 덧 머리 · 70·71·74 Component 문서 0) */, 'dimensions:0-0': 'sec-width-value', 'dimensions:0-1': 'sec-height-value', 'dimensions:end': 'sec-pin-btn', 'indiv-pad': 'sec-padx-number', 'clip-content:0-0': 'sec-clip-content', 'alignment:0-0': 'sec-align-group', 'alignment:end': '.ui-lay-slot[data-slot="align6"] [data-align-text-chain]' },
   fill: { 'color:0-0': 'sec-bg-color', 'color:end': 'sec-fill-eye', 'cvar:0-0': 'sec-bg-chips', 'bg-effects:0-0': ['sec-fx-select', 'sec-fx-seg'] },   /* U403 blk — 눈 = prop-section.js:939 · Effects 고르기 = _fxGroupHTML(prop-section.js:557 · 숨은 단추 묶음 sec-fx-seg 같이 · 고름이 그 단추를 누름 :1245) */
   /* U403 blk — Selection 글 색 = 카탈로그 section-selection sec-txt-* 줄(only 70·71·74) · id = text-selection-colors.js:32 · 그 섹션에 없는 글 종류 = 앱이 칸 안 그림(빈 줄) */
   selection: { 'sec-txt-heading:0-0': 'sec-txt-heading', 'sec-txt-body:0-0': 'sec-txt-body', 'sec-txt-caption:0-0': 'sec-txt-caption', 'sec-txt-label:0-0': 'sec-txt-label' },
@@ -132,7 +132,6 @@ const SECTION_SEC = {
   /* Export = 다리만(apply.js SKIP_SECS 에 export 가 있는 동안은 옛 몸 그대로) */
   export: { 'head:end-0': 'sec-export-toggle', /* ⓒ(지디 261227 · 탑 70 대조 수 6 같음) — Export 머리 접기 = 표준 end-slot-fold 자리 */ 'format:0-0': 'sec-export-format', 'format:0-1': 'sec-export-width', 'export-section:0-0': ['sec-export-btn', 'sec-yt-preview-btn'] },
 };
-const SECTION_COMP = { 'special:Layout': { 'sec-pin-hidden-row': 'sec-pin-hidden-row' } };   /* 상태 D 덧 머리 · 숨은 블럭 줄(전체 보기·고정 풀기 단추째) · 새 문서 70·71·74(moveComp 걷음) */
 const SECTION_EXC = {
   ...skipBut(['layout', 'fill', 'template', 'export']),
   layout: { notes: [OMIT('exclude-padding:0-0', '섹션은 패딩 제외 없음'), OMIT('gap:0-0 · gap:0-1', '섹션은 칸 간격 없음')] },
@@ -142,7 +141,7 @@ const SECTION_EXC = {
   selection: { stateWhy: { 'sec-txt-body:0-0': '섹션에 그 글 종류가 있을 때만(text-selection-colors.js:31)', 'sec-txt-caption:0-0': '섹션에 그 글 종류가 있을 때만(text-selection-colors.js:31)', 'sec-txt-label:0-0': '섹션에 그 글 종류가 있을 때만(text-selection-colors.js:31)' }, notes: [OMIT('sec-txt-*:0-0(그 글 종류가 섹션에 없을 때만 · 있으면 다리 산 칸)', 'text-selection-colors.js:31 — 있는 글 종류만 줄을 냄')] },
   /* 표준 Templates = 폼 늘 펼침(apply.js:183 꼴) — 칸 다 옮긴 빈 폼 #sec-tpl-form 을 보관함으로 · 여닫이 sec-tpl-toggle(aria-controls)도 drop 이 같이 걷음 */
   template: { stateWhy: { 'folder-new:0-0': '«New folder…» 고를 때만 새 폴더 칸이 보여요(prop-frame.js:744 · prop-section.js:815 display none)' }, drop: ['sec-tpl-form'] },
-  'special:Layout': { stateWhy: { '*': '절째 = 높이 고정(📌) 섹션이 블럭을 숨길 때만 보여요 — 숨은 블럭 0 이면 section-pin.js:213–214 refreshPanel 이 이 덧 머리 절(data-std-comp-sec)을 display none · 70·71·74 Component 절은 이 하나뿐', 'sec-pin-hidden-row': '고정 섹션이 블럭을 숨길 때만 있어요(prop-section.js:743 display none · section-pin.js:212)' } },   /* '*' = 절 통째 까닭(탑 e5 자 · 앱은 stateWhy 안 읽음 = 손 0) */
+  layout: { stateWhy: { 'sec-pin-hidden-row': '고정 섹션이 블럭을 숨길 때만 있어요(prop-section.js:743 display none · section-pin.js:212 줄째)' } },   /* 앱은 stateWhy 안 읽음 */
 };
 
 /* Component 절 문서(section-component-38@main) — Profile 머리 줄 = 앱 content(지디 판 · ca1de57df) */
@@ -180,12 +179,12 @@ export default {
   sec: {},
   byBlock: [
     {
-      sel: '.section-block[data-thumb="youtube"]', p: 'sec', block: '74', compDoc: 'section-component-74@main',
-      sec: { ...SECTION_SEC, ...SECTION_COMP }, exc: SECTION_EXC,
+      sel: '.section-block[data-thumb="youtube"]', p: 'sec', block: '74',   /* Component 문서 0(⑪ · 카탈로그 80fafc9) */
+      sec: SECTION_SEC, exc: SECTION_EXC,
     },
     {
-      sel: '.section-block', p: 'sec', block: '70,71', compDoc: 'section-component-70@main',   /* 70·71 = 한 패널 · 두 문서 줄 같음(SEC_PIN 하나) */
-      sec: { ...SECTION_SEC, ...SECTION_COMP }, exc: SECTION_EXC,
+      sel: '.section-block', p: 'sec', block: '70,71',   /* 70·71 = 한 패널 · Component 문서 0(⑪ · 카탈로그 80fafc9) */
+      sec: SECTION_SEC, exc: SECTION_EXC,
     },
     {
       sel: '.slide-block', p: 'sld', block: '42', compDoc: 'section-component-42@main',
@@ -220,10 +219,10 @@ export default {
         kind: { 'bn2-variant:0-0': 'bn2-variant' },
         content: { 'bn2-line-chips:0-0': 'bn2-line-chips', 'bn2-line-head': BN2_ROWS, 'bn2-line-add:0-0': 'bn2-line-add', 'bn2-img-upload:0-0': 'bn2-img-upload', 'bn2-img-upload:end': 'bn2-img-clear', 'bn2-fit-group:0-0': 'bn2-fit-group' },
         'special:Banner': { 'bn2-swap:0-0': 'bn2-swap' },
-        'special:Typography': { 'bn2-line-name-tag:0-0': '.prop-section[data-sec="typography"] .prop-std-rest > .prop-field-label:not([id])' },   /* 상태 D 덧 머리 · 줄 이름표 «<역할> #n»(id 없음) — keepRest 로 rest 에 남은 뒤엔 옆 이름표가 표준 줄로 떠나 :has(+ …) 가 안 걸림(fixB 검증 8a01ccbed) */
         position: { 'position:0-0': 'bn2-tx', 'position:0-1': 'bn2-ty' },
         layout: { 'dimensions:0-0': 'bn2-w', 'dimensions:0-1': 'bn2-h', 'exclude-padding:0-0': 'bn2-fullbleed-toggle', 'bn2-tw:0-0': 'bn2-tw' },   /* U403 blk — bn2-tw = only 47 줄(prop-banner02.js:246) */
-        typography: { 'font:0-0': BN2('font-picker'), 'weight-size:0-0': BN2('font-weight'), 'weight-size:0-1': BN2('size-number'), 'line-height:0-1': BN2('ls-number'), 'text-alignment:0-0': 'bn2-align-group' },
+        typography: { 'font:0-0': BN2('font-picker'), 'weight-size:0-0': BN2('font-weight'), 'weight-size:0-1': BN2('size-number'), 'line-height:0-1': BN2('ls-number'), 'text-alignment:0-0': 'bn2-align-group',
+          'bn2-line-name-tag:0-0': '.prop-section[data-sec="typography"] .prop-std-rest > .prop-field-label:not([id])' },   /* ⑪ 줄 이름표 «<역할> #n»(id 없음) = Design typography(카탈로그 80fafc9 only 47 · 옛 special:Typography 덧 머리) — keepRest 로 rest 에 남은 뒤엔 옆 이름표가 표준 줄로 떠나 :has(+ …) 가 안 걸림(fixB 검증 8a01ccbed) */
         fill: { 'color:0-0': 'bn2-bg-color', 'color:end': 'bn2-fill-eye' },
         appearance: { corners: '.ui-appearance' },
         template: TPL_SEC,
