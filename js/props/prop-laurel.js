@@ -99,7 +99,7 @@ export function showLaurelProperties(block) {
       <div class="prop-cell-card${exp ? ' expanded' : ''}" data-cell-idx="${i}">
         <div class="prop-cell-card-header">
           <span class="prop-cell-card-title">Cell ${i + 1} <span style="color:var(--ui-text-muted);">(${c},${r})</span></span>
-          <button class="prop-icon-btn lrl-cell-toggle" title="펼치기/접기" aria-expanded="${exp ? 'true' : 'false'}">
+          <button class="prop-icon-btn lrl-cell-toggle" title="${window.dstdApply?.FAMILY?.shape ? (exp ? 'Collapse' : 'Expand') : '펼치기/접기'}" aria-expanded="${exp ? 'true' : 'false'}">
             ${disclosureChevronHtml(exp)}
           </button>
         </div>
@@ -134,27 +134,27 @@ export function showLaurelProperties(block) {
 `, _ud),   // U403 F6 — Component 머리 끝 접기(section-component-44 end-slot-fold)
       /* ★표준 Layout(C2) — 옛 슬라이더 lrl-all-height 걷음 · 숫자 칸 id·범위 무변(잎 크기 · 모든 칸 일괄) */
       /*   이름표 = «일괄 크기·일괄 간격»(현빈 ⓑ 261117 RP-LAUREL-SCOPE-LABEL-TRUNCATED-01 · 56px 안 잘림) · 전문 = 줄 title */
-      sec('size', `<div data-scope="all" title="잎 크기 · 모든 칸(일괄)">${layoutSlotNumberHTML({ id: 'lrl-all-height-num', label: 'All sizes', min: 20, max: 600, value: parseInt(cells[0]?.height) > 0 ? parseInt(cells[0].height) : 140 })}</div>`),
+      sec('size', `<div data-scope="all" title="${window.dstdApply?.FAMILY?.shape ? 'Leaf size · all cells' : '잎 크기 · 모든 칸(일괄)'}">${layoutSlotNumberHTML({ id: 'lrl-all-height-num', label: 'All sizes', min: 20, max: 600, value: parseInt(cells[0]?.height) > 0 ? parseInt(cells[0].height) : 140 })}</div>`),
       sec('appearance', appearanceSectionHTML({ prefix: 'lrl', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: _f6 }), { ..._fd, headTools: appearanceHeadToolsHTML({ prefix: 'lrl' }) }),   // ★표준 Appearance A4(C2) — Opacity 만
       sec('layout', `
       <div class="grid-picker" id="lrl-grid-picker"></div>
       <div class="grid-picker-label" id="lrl-grid-picker-label">${cols} × ${rows}</div>
       <!-- ★표준 Layout(C2) — 옛 슬라이더 lrl-all-gap · lrl-grid-col-gap · lrl-grid-row-gap 걷음 · 숫자 칸 id·범위 무변 · 셀 간격 칸은 열/줄이 둘 이상일 때만(옛과 같음) -->
-      <div data-scope="all" title="잎 간격 · 모든 칸(일괄)">${layoutSlotNumberHTML({ id: 'lrl-all-gap-num', label: 'All gaps', value: cells[0]?.gap ?? 24, max: 2000 })}</div>
+      <div data-scope="all" title="${window.dstdApply?.FAMILY?.shape ? 'Leaf gap · all cells' : '잎 간격 · 모든 칸(일괄)'}">${layoutSlotNumberHTML({ id: 'lrl-all-gap-num', label: 'All gaps', value: cells[0]?.gap ?? 24, max: 2000 })}</div>
       ${cols > 1 || rows > 1 ? layoutGapSlotHTML({ label: 'Cell gap', max: 400,
         xId: cols > 1 ? 'lrl-grid-col-gap-num' : null, x: gridNumOr(parseInt(block.dataset.gridColGap), 32),
         yId: rows > 1 ? 'lrl-grid-row-gap-num' : null, y: gridNumOr(parseInt(block.dataset.gridRowGap), 24) }) : ''}
 `),
       sec('padding', _lrlCanFB ? layoutPadExcludeClipHTML({ exclude: { id: 'lrl-fullbleed-toggle', checked: block.dataset.fullBleed === 'true' } }) : ''),   // C8 A(13320) — 패딩 제외 = 공용 체크 줄(id·키·배선 무변)
       sec('fill', `
-      <div data-scope="all" id="lrl-all-color-row" title="잎 색상 · 모든 칸(일괄)"><span class="prop-label" title="잎 색상 · 모든 칸(일괄)">All colors</span>${fillSectionHTML({ prefix: 'lrl-fill', removeWhy: '잎이 안 보이게 되는 길이라 지금은 못 지워요',
+      <div data-scope="all" id="lrl-all-color-row" title="${window.dstdApply?.FAMILY?.shape ? 'Leaf color · all cells' : '잎 색상 · 모든 칸(일괄)'}"><span class="prop-label" title="${window.dstdApply?.FAMILY?.shape ? 'Leaf color · all cells' : '잎 색상 · 모든 칸(일괄)'}">All colors</span>${fillSectionHTML({ prefix: 'lrl-fill', removeWhy: window.dstdApply?.FAMILY?.shape ? "Can't remove yet — the leaves would disappear" : '잎이 안 보이게 되는 길이라 지금은 못 지워요',
         /* 단색일 때만 = 색 칸만 흐림(data-solid-only) — 프리셋 슬롯은 안 흐린다(단색으로 되돌아오는 길) */
         colorHtml: colorFieldHTML({ idPrefix: 'lrl-all-leaf', hex: _gradOf(cells[0]?.leafColor) ? '#1a1a1a' : (cells[0]?.leafColor || '#1a1a1a'), alpha: parseAlphaFromColor(cells[0]?.leafColor || '#1a1a1a'), gradientCss: _gradOf(cells[0]?.leafColor) })
           .replace('<div class="prop-color-field">', `<div class="prop-color-field" data-solid-only style="${(cells[0]?.leafFill && cells[0].leafFill !== 'solid') ? 'opacity:0.4;pointer-events:none;' : ''}">`),
         slotsBelow: `
       <div class="ui-fill-slot" data-slot="below" data-slot-kind="leaf-fill-preset">
       <div class="prop-row" data-scope="all">
-        <span class="prop-label" title="잎 채움 · 모든 칸(일괄)">All fills</span>
+        <span class="prop-label" title="${window.dstdApply?.FAMILY?.shape ? 'Leaf fill · all cells' : '잎 채움 · 모든 칸(일괄)'}">All fills</span>
         <select class="prop-select" id="lrl-all-fill">
           <option value="solid"          ${(cells[0]?.leafFill || 'solid') === 'solid' ? 'selected' : ''}>Solid</option>
           <optgroup label="Classic">
@@ -249,6 +249,7 @@ export function showLaurelProperties(block) {
     if (Number.isNaN(idx)) return;
     const next = discSecToggle(block, _cellKey(idx), idx === 0);   // 다음 재그리기·⌘Z 에도 보존
     btn?.setAttribute('aria-expanded', String(next));
+    if (window.dstdApply?.FAMILY?.shape) btn?.setAttribute('title', next ? 'Collapse' : 'Expand');   // 켬만 = 상태 따라 한 낱말(대성 답 · 공용 _foldTitle 꼴) · 끔 = «펼치기/접기» 그대로
     card.classList.toggle('expanded', next);
     if (body) body.hidden = !next;
     const arrow = btn?.querySelector('svg');

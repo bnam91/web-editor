@@ -3,7 +3,7 @@
  * template = 칸 열쇠(card.js TPL 꼴 · 줄 통째면 topOf 가 숨은 폼째 한 줄로 끌어감) · 프레임 패널 = ss-tpl-* · 섹션 = sec-tpl-* · export 다리 = 섹션만(apply SKIP_SECS 풀려야 그림) · Selection = 다리 0(판정 1 (가) 몫 = card·chart 만 · 이 묶음 해당 없음)
  * Appearance 모서리 줄 = 줄 통째 '.ui-appearance'(Opacity·Radius·모서리 단추·네 칸 한 덩이 · 261223 tfix) · 프레임 Layout = 패딩 제외·Clip 체크 다리(tfix appear D3)
  * 값 = 앱 id 그대로(글자 그대로 · {p} 안 씀) · 다리 안 놓은 칸 = rest · 판정 10 (가)(현빈 261223) = exc 절 note «반영 중 · 시험 전» */
-const NA = '이 블럭은 이 칸을 받지 않아요';
+const NA = 'Not available for this block';   /* rp f3 · 지디 판 (a) · 대성 낱말 0fe56568 12줄(misc 39c8e1b65 와 같은 글) · 다리 = 켬 패널만 → 끔 바이트 0 */
 const STD = ['position', 'layout', 'typography', 'fill', 'stroke', 'appearance', 'effects', 'gif', 'template', 'selection', 'export'];
 const skipBut = (has) => Object.fromEntries(STD.filter((k) => !has.includes(k)).map((k) => [k, { skip: ['*'], note: '판정 6 (가) 반영 중 · 시험 전 — 이 블럭은 이 절을 안 그림' }]));
 const dims = (keys, why = NA) => Object.fromEntries(keys.map((k) => [k, why]));
