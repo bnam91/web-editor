@@ -95,7 +95,7 @@ export default {
         'special:Step': { 'stb-orient': 'stb-orient', 'stb-align-group': 'stb-align-group', 'stb-start-number:0-0': 'stb-start-number', 'stb-badge-fmt-select:0-0': 'stb-badge-fmt-select' },   /* 35 Step = 제 절(옛 kind 둘 + Badge 둘)(탑-b 001f437 문서 짝 · A3 (나) 묶음2 · 지디 261227) */
         content: { 'stb-step-chips': 'stb-step-chips', 'stb-add-step:0-0': 'stb-add-step', 'stb-title-input': 'stb-steps-list' },
         'special:Colors': { 'stb-desc-size-number:0-0': 'stb-desc-size-number' },   /* 35 Colors = 제 절 */
-        typography: { 'weight-size:0-1': 'stb-title-size-number' },
+        typography: { 'title-size:0-0': 'stb-title-size-number' },   /* 35 제목 크기 이름표 줄(카탈로그 342fede only 35·43 · label top) */
         fill: { 'color:0-0': 'stb-card-bg-row', 'part-color:0-0': 'stb-num-bg-hex' },
         layout: { 'gap-1:0-0': 'stb-gap-number', 'indiv-pad': 'stb-padl-number', 'stb-num-size-number:0-0': 'stb-num-size-number', 'stb-badge-gap-number:0-0': 'stb-badge-gap-number', 'stb-connector:0-0': 'stb-connector', 'stb-connector-style-select:0-0': 'stb-connector-style-select' },
         selection: { 'accent:0-0': 'stb-num-color-field', 'text-color:0-0': 'stb-title-color-field', 'secondary:0-0': 'stb-desc-color-field' },
@@ -103,7 +103,7 @@ export default {
       exc: {
         layout: { skip: ['dimensions', 'exclude-padding', 'clip-content'] },
         'special:Step': { drop: ['[data-sec-state="special:Badge"]'] },   /* 35 옛 Badge 절 = 껍데기(유일 컨트롤 #stb-start-number·#stb-badge-fmt-select prop-step.js:190-191 = 같은 노드가 Step 절로 옮겨감 · dataset.startNumber·badgeFormat 한 집 · 잃는 기능 0 · 지디 261227) */
-        typography: { skipWhy: { 'weight-size:0-0': '스텝 굵기 기능 없음 — 그리개는 크기 셋만 읽고(step-block.js:74-76 numSize·titleSize·descSize) 굵기는 600·700 박힘(:109 · :223-224 font-weight)' }, skip: TYPO_SIZE_ONLY },
+        typography: { drop: ['.prop-section[data-sec="typography"] .prop-std-rest .prop-field-label'] },   /* 35 에 그려지는 줄 = 머리·title-size 뿐(weight-size not 35) · 옛 몸 «제목» 라벨(prop-step.js:168) = 표준 줄 이름표와 둘 → 보관함(노드 그대로) */
         fill: { skip: FILL_NONE, lab: { 'part-color': '@lbl-badge-fill' } },   /* 카드 꼴이면 카드 칠과 나란히 «Color» 둘 → 부위 이름(prop-step.js:177 배지 배경 · ⑫ 같은 탈) */
         effects: { skip: ['*'] },
       } },
@@ -114,14 +114,14 @@ export default {
         'special:Cell': { 'cmp-cell-section': 'cmp-cell-section', 'cmp-cell-cap:0-0': 'cmp-cell-cap' },   /* 43 Cell = 제 절(탑-b 001f437 문서 짝 · A3 (나) 묶음2 · 지디 261227) */
         'special:Featured': { 'cmp-feat-group': 'cmp-feat-group', 'cmp-scale-num:0-0': 'cmp-scale-num', 'cmp-ovl-num:0-0': 'cmp-ovl-num' /* ⑩ Overlap = Featured 끝(카탈로그 80fafc9) */ },
         'special:Column Colors': { 'cmp-c0': CMP_COLORS }, 'special:Fill': { 'cmp-imgbg-color:0-0': ['cmp-imgbg-color-hex', 'cmp-imgbg-color-clear'] },   /* ✕ = 옆 형제 덩이(.prop-color-row--aux · prop-comparison.js:190)라 첫 맞음만 옮기면 남음 → 차례로 둘(탑-b 261227) */   /* 상태 D 덧 머리(그림 배경 색 줄째 · moveComp 걷음) */
-        typography: { 'weight-size:0-0': 'cmpc-font-weight', 'weight-size:0-1': 'cmp-tfont-size-number', font: 'cmpc-font-trigger', 'text-style': 'cmpc-bold-btn', 'line-height:0-0': 'cmpc-lh-number', 'line-height:0-1': 'cmpc-ls-number', 'text-alignment:0-0': ['cmpc-halign', 'cmpc-valign'] },
+        typography: { 'weight-size:0-0': 'cmpc-font-weight', 'title-size:0-0': 'cmp-tfont-size-number' /* 43 Title size 이름표 줄(카탈로그 342fede) */, font: 'cmpc-font-trigger', 'text-style': 'cmpc-bold-btn', 'line-height:0-0': 'cmpc-lh-number', 'line-height:0-1': 'cmpc-ls-number', 'text-alignment:0-0': ['cmpc-halign', 'cmpc-valign'] },
         fill: { 'color-text:0-0': 'cmpc-text-hex', 'color-bg:0-0': 'cmpc-bg-hex' }, layout: { 'gap-1:0-0': 'cmp-rowgap-num', 'indiv-pad': 'cmp-padx-num' } },
       exc: {
         layout: { skip: ['dimensions', 'exclude-padding', 'clip-content'] },
         
         'special:Cell': { stateWhy: { '*': '절째 = 칸을 골랐을 때만 칸 절이 있어요(prop-comparison.js:163 _cellRows.length · :164 #cmp-cell-section)' } },
         fill: { stateWhy: { 'color-bg:0-0': '칸을 골랐을 때만 칸 바탕 줄이 있어요(prop-comparison.js:172 _cells · :193 fillSectionHTML cmpc-bg)' }, skip: ['color', 'cvar'] },
-        typography: { stateWhy: { font: '칸을 골랐을 때만(글 칸) 칸 글 줄이 있어요(prop-comparison.js:172 _cells · :176 _cellOnlyText)', 'text-style': '칸을 골랐을 때만(글 칸) 칸 글 줄이 있어요(prop-comparison.js:172 _cells · :176 _cellOnlyText)', 'line-height:0-0': '칸을 골랐을 때만(글 칸) 칸 글 줄이 있어요(prop-comparison.js:172 _cells · :176 _cellOnlyText)', 'line-height:0-1': '칸을 골랐을 때만(글 칸) 칸 글 줄이 있어요(prop-comparison.js:172 _cells · :176 _cellOnlyText)', 'text-alignment:0-0': '칸을 골랐을 때만(글 칸) 칸 글 줄이 있어요(prop-comparison.js:172 _cells · :176 _cellOnlyText)', 'weight-size:0-0': '칸을 골랐을 때만(글 칸) 칸 글 줄이 있어요(prop-comparison.js:172 _cells · :176 _cellOnlyText)' } },
+        typography: { drop: ['.prop-section[data-sec="typography"]:not(:has(#cmpc-font-trigger)) .prop-std-rest .prop-field-label'] /* 옛 몸 «Title size» 라벨(prop-comparison.js:224 _typoSize) = 표준 줄 이름표와 둘 → 보관함 · 블럭 판만(칸 판 = cellTypo · 그 라벨 0) */, stateWhy: { 'title-size:0-0': '칸을 고르면 제목 크기 칸이 없어요 — 블럭을 골랐을 때만(prop-comparison.js:224 cellTypo 아닐 때)', font: '칸을 골랐을 때만(글 칸) 칸 글 줄이 있어요(prop-comparison.js:172 _cells · :176 _cellOnlyText)', 'text-style': '칸을 골랐을 때만(글 칸) 칸 글 줄이 있어요(prop-comparison.js:172 _cells · :176 _cellOnlyText)', 'line-height:0-0': '칸을 골랐을 때만(글 칸) 칸 글 줄이 있어요(prop-comparison.js:172 _cells · :176 _cellOnlyText)', 'line-height:0-1': '칸을 골랐을 때만(글 칸) 칸 글 줄이 있어요(prop-comparison.js:172 _cells · :176 _cellOnlyText)', 'text-alignment:0-0': '칸을 골랐을 때만(글 칸) 칸 글 줄이 있어요(prop-comparison.js:172 _cells · :176 _cellOnlyText)', 'weight-size:0-0': '칸을 골랐을 때만(글 칸) 칸 글 줄이 있어요(prop-comparison.js:172 _cells · :176 _cellOnlyText)' } },
         effects: { skip: ['*'] }, selection: { skip: ['*'] },
       } },
     { sel: '.chat-block', p: 'chb', block: '36', compDoc: 'section-component-36@main',

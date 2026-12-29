@@ -10586,8 +10586,10 @@ export default {
     },
     "rid": "weight-size",
     "not": [
-     "36"
-    ]
+     "36",
+     "35"
+    ],
+    "note": "not 35(지디 261229 · 크기만 받음 → title-size 줄)"
    },
    {
     "mol": "mol-num",
@@ -10601,6 +10603,20 @@ export default {
      "36"
     ],
     "note": "#chb-typo-size-number · js/props/prop-chat.js:197 · 챗은 글 크기 하나만 읽음(chat-block.js:87) → 굵기 칸 없는 제 줄 + 옛 패널 이름표 «Font size»(지디 261229)"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "@lbl-title-size",
+    "val": {
+     "0-0": "26"
+    },
+    "rid": "title-size",
+    "only": [
+     "35",
+     "43"
+    ],
+    "note": "옛 이름표 되살림(지디 261229 · 36 Font size 꼴) · 35 stb-title-size-number(prop-step.js:167 «제목») · 43 cmp-tfont-size-number(prop-comparison.js:223 «Title size») · 43 은 칸 고르면 weight-size 줄이 서므로 그 줄 남김"
    },
    {
     "mod": "mod-text-style",
