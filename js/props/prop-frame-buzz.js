@@ -24,6 +24,7 @@ import { BUZZ_STYLES, BUZZ_STYLE_KEYS, BUZZ_COUNT, BUZZ_LIMITS, getBuzz, setBuzz
    그리는 자도 모달이다 — 버즈는 «값»만 알고 묶음 전체에 건다(js/blocks/buzz-frame.js setBuzzProfile). */
 import { MODAL_PROFILE_SIDES, MODAL_PROFILE_SIZE_LIMIT, modalProfileSize, modalProfileSide, MODAL_PROFILE_GAP_LIMIT, modalProfileGap,
          modalProfileKind } from '../blocks/modal-block.js';
+const _fr = (en, ko) => (window.dstdApply?.FAMILY?.frame ? en : ko);   // 우측패널 프레임 몫 영어(켬 = 영어 · 끔 = 옛 한글 그대로 · 부를 때마다 고름 · 미카사 261230 · 표 rp-frame-en-table-mikasa · 낱말 대성 9180b141)
 
 /* ── 조각 — 이웃 패널과 같은 마크업 ───────────────────────────── */
 /* title 은 줄(.prop-row) 자체에 단다 — 클래스 없는 감싸는 div 를 만들지 않는다. */
@@ -63,7 +64,7 @@ const _wrap = (on, rid, html) => (on && html ? `<div id="${rid}-row" data-bzf-ro
    ★값의 진실은 «낱개의 dataset» 한 자리다 — 프레임에 data-buzz-profile* 을 따로 두면 모델이 두 벌이 된다.
    ★없는 칸 — 꼴(원형/네모/둥근네모) · 이모지 크기 갈래는 ★현빈 미결(시안 ②)이라 ⛔안 지어냈다.
    ★말풍선 높이차(시안 ④)도 미결이라 ★그대로 둔다 — «오버레이» 스위치를 ④의 답으로 읽지 마라(l2c 별건). */
-const PROFILE_HINT = '카드를 하나 골라 모달 패널에서 낱개마다 다르게 할 수도 있습니다.';
+const PROFILE_HINT = () => _fr('Pick one card to set it individually in the Modal panel.', '카드를 하나 골라 모달 패널에서 낱개마다 다르게 할 수도 있습니다.');
 /** 묶음의 «첫 낱개» — 지금 값을 보여 줄 한 사람(모델은 낱개마다라 갈라져 있을 수 있다). */
 const _pfHead = (frame) => buzzRows(frame)[0]?.querySelector(':scope > .modal-block') || null;
 function _profileRows(frame, on = false) {
@@ -80,27 +81,27 @@ function _profileRows(frame, on = false) {
   /* ★t5-01 — 켬/끔이 맨 위. 켜면 사진·이모지 «전에» 체크무늬 원 자리가 카드마다 먼저 보인다(현빈 원문).
      켜짐 = 지금 프로필이 무엇이든 있다(kind) — 끄면 「프로필 제거」와 같은 끝(사진·이모지·켬 표식 모두). */
   const W = (rid, html) => _wrap(on, rid, html);
-  return `${W('bzf-pf-on', `<span class="prop-field-label" title="${escHtml(PROFILE_HINT)}">프로필</span>
-      <div class="prop-row" title="켜면 카드마다 체크무늬 원 자리가 먼저 보입니다 — 이미지·이모지를 넣으면 그 원이 채워집니다">
-        ${checkHTML({ id: 'bzf-pf-on', label: '프로필 켜기', checked: kind })}
+  return `${W('bzf-pf-on', `<span class="prop-field-label" title="${escHtml(PROFILE_HINT())}">${_fr('Profile', '프로필')}</span>
+      <div class="prop-row" title="${_fr('When on, each card first shows a checker circle — adding an image or emoji fills it', '켜면 카드마다 체크무늬 원 자리가 먼저 보입니다 — 이미지·이모지를 넣으면 그 원이 채워집니다')}">
+        ${checkHTML({ id: 'bzf-pf-on', label: _fr('Show profile', '프로필 켜기'), checked: kind })}
       </div>`)}
       ${W('bzf-pf-img', `<div class="prop-row">
-        <button class="prop-action-btn secondary" id="bzf-pf-img" style="flex:1">이미지 선택</button>
+        <button class="prop-action-btn secondary" id="bzf-pf-img" style="flex:1">${_fr('Choose image', '이미지 선택')}</button>
         <input type="file" id="bzf-pf-file" accept="image/*" style="display:none">
       </div>`)}
       ${W('bzf-pf-emoji', `<div class="prop-row">
         <span class="prop-label">이모지</span>
         <input type="text" class="prop-input" id="bzf-pf-emoji" maxlength="8" style="flex:1;min-width:0"
-               value="${escHtml(emoji)}" placeholder="예: 😊" aria-label="프로필 이모지">
+               value="${escHtml(emoji)}" placeholder="${_fr('e.g. 😊', '예: 😊')}" aria-label="${_fr('Profile emoji', '프로필 이모지')}">
       </div>`)}
-      ${kind ? `${W('bzf-pf-side', _group('bzf-pf-side', '프로필 자리', [['left', '왼쪽'], ['right', '오른쪽']], side))}
-      ${W('bzf-pfsize-slider', `<div class="prop-row" title="본문 글자와 따로 움직인다(현빈 l2c 「프로필 크기만 키울 수 있도록」)">
-        <span class="prop-label">프로필 크기</span>
+      ${kind ? `${W('bzf-pf-side', _group('bzf-pf-side', _fr('Side', '프로필 자리'), [['left', _fr('Left', '왼쪽')], ['right', _fr('Right', '오른쪽')]], side))}
+      ${W('bzf-pfsize-slider', `<div class="prop-row" title="${_fr('Moves separately from the body text', '본문 글자와 따로 움직인다(현빈 l2c 「프로필 크기만 키울 수 있도록」)')}">
+        <span class="prop-label">${_fr('Profile size', '프로필 크기')}</span>
         <input type="range" class="prop-slider" id="bzf-pfsize-slider" min="${L.min}" max="${L.max}" step="${L.step}" value="${size}">
         <input type="number" class="prop-number" id="bzf-pfsize-number" min="${L.min}" max="${L.max}" value="${size}">
       </div>`)}
-      ${W('bzf-pfgap-slider', `<div class="prop-row" title="프로필과 글 사이(현빈 t5-03) — 0 까지 붙일 수 있다">
-        <span class="prop-label">프로필 간격</span>
+      ${W('bzf-pfgap-slider', `<div class="prop-row" title="${_fr('Space between profile and text — can go down to 0', '프로필과 글 사이(현빈 t5-03) — 0 까지 붙일 수 있다')}">
+        <span class="prop-label">${_fr('Profile gap', '프로필 간격')}</span>
         <input type="range" class="prop-slider" id="bzf-pfgap-slider" min="${G.min}" max="${G.max}" step="${G.step}" value="${gap}">
         <input type="number" class="prop-number" id="bzf-pfgap-number" min="${G.min}" max="${G.max}" value="${gap}">
       </div>`)}
@@ -108,7 +109,7 @@ function _profileRows(frame, on = false) {
         ${checkHTML({ id: 'bzf-pf-overlay', label: '오버레이', checked: overlay })}
       </div>`)}
       ${W('bzf-pf-clear', `<div class="prop-row">
-        <button class="prop-action-btn danger" id="bzf-pf-clear" style="flex:1">프로필 제거</button>
+        <button class="prop-action-btn danger" id="bzf-pf-clear" style="flex:1">${_fr('Remove profile', '프로필 제거')}</button>
       </div>`)}` : ''}`;
 }
 
@@ -139,28 +140,28 @@ export function buzzSectionHTML(frame) {
         <span class="prop-count-val" id="bzf-n-count">${n}</span>
         <button class="prop-count-btn" id="bzf-n-plus" aria-label="개수 늘리기"${n >= BUZZ_COUNT[1] ? ' disabled' : ''}>+</button>
       </div>
-      ${W('bzf-scale-number', _slider('카드 크기', 'bzf-scale', 'scale', getBuzz(frame, 'scale'), '글자크기 포함 — 카드 전체를 비율로 키우거나 줄입니다(1017t1l1)'))}
-      ${W('bzf-layout', _group('bzf-layout', '배치', [['scatter', '흩어짐'], ['stack', '스택']], layout))}
+      ${W('bzf-scale-number', _slider(_fr('Scale', '카드 크기'), 'bzf-scale', 'scale', getBuzz(frame, 'scale'), _fr('Includes text size — scales the whole card up or down', '글자크기 포함 — 카드 전체를 비율로 키우거나 줄입니다(1017t1l1)')))}
+      ${W('bzf-layout', _group('bzf-layout', _fr('Layout', '배치'), [['scatter', _fr('Scatter', '흩어짐')], ['stack', _fr('Stack', '스택')]], layout))}
       ${W('bzf-reroll', `<div class="prop-row">
         <button class="prop-action-btn" id="bzf-reroll" title="Re-scatter all positions (manual ones too) — text and style stay">🎲 Reroll</button>
       </div>`)}
       ${W('bzf-seed', `<div class="prop-row">
-        <span class="prop-label">무늬번호</span>
+        <span class="prop-label">${_fr('Pattern', '무늬번호')}</span>
         <input type="number" class="prop-number" id="bzf-seed" style="flex:1;min-width:0"
-               value="${getBuzz(frame, 'seed')}" aria-label="무늬번호">
+               value="${getBuzz(frame, 'seed')}" aria-label="${_fr('Pattern', '무늬번호')}">
         <button class="prop-icon-btn" id="bzf-redraw"
-                title="같은 번호로 다시 그리기" aria-label="다시 그리기">↻</button>
+                title="${_fr('Redraw with the same pattern', '같은 번호로 다시 그리기')}" aria-label="${_fr('Redraw', '다시 그리기')}">↻</button>
       </div>`)}
       ${layout === 'stack'
-        ? W('bzf-offset-number', _slider('엇갈림', 'bzf-offset', 'offset', getBuzz(frame, 'offset'))) + W('bzf-gap-number', layoutGapSlotHTML({ id: 'bzf-gap-number', label: '간격', value: getBuzz(frame, 'gap'), min: BUZZ_LIMITS.gap.min, max: BUZZ_LIMITS.gap.max }))   /* 표준 Layout 간격 슬롯(탑 261125 · 슬라이더 걷음 · id·키·범위 무변) */
-        : W('bzf-spread-number', _slider('흩어짐', 'bzf-spread', 'spread', getBuzz(frame, 'spread'))) + W('bzf-overlap', `<div class="prop-row">
-        ${checkHTML({ id: 'bzf-overlap', label: '겹침', checked: getBuzz(frame, 'overlap') === 1 })}
+        ? W('bzf-offset-number', _slider(_fr('Offset', '엇갈림'), 'bzf-offset', 'offset', getBuzz(frame, 'offset'))) + W('bzf-gap-number', layoutGapSlotHTML({ id: 'bzf-gap-number', label: _fr('Gap', '간격'), value: getBuzz(frame, 'gap'), min: BUZZ_LIMITS.gap.min, max: BUZZ_LIMITS.gap.max }))   /* 표준 Layout 간격 슬롯(탑 261125 · 슬라이더 걷음 · id·키·범위 무변) */
+        : W('bzf-spread-number', _slider(_fr('Spread', '흩어짐'), 'bzf-spread', 'spread', getBuzz(frame, 'spread'))) + W('bzf-overlap', `<div class="prop-row">
+        ${checkHTML({ id: 'bzf-overlap', label: _fr('Overlap', '겹침'), checked: getBuzz(frame, 'overlap') === 1 })}
       </div>`)}
-      ${W('bzf-width-number', layoutSlotNumberHTML({ id: 'bzf-width-number', label: '너비', value: getBuzz(frame, 'width'), ...BUZZ_LIMITS.width }).replace('<div class="prop-row ui-lay-slot-num"', '<div class="prop-row ui-lay-slot-num" title="0 = 글 길이에 맞춤"'))}   <!-- 표준 Layout 슬롯 숫자(탑 261125 · 모드 드롭다운 0 · 0 = 글에 맞춤 그대로) -->
-      ${W('bzf-angle-number', _slider('각도', 'bzf-angle', 'angle', getBuzz(frame, 'angle')))}
-      ${W('bzf-range-number', _slider('범위', 'bzf-range', 'range', getBuzz(frame, 'range'), '각도에 더하는 무작위 흔들림(±)'))}
-      ${W('bzf-dir', _group('bzf-dir', '방향', [['alt', '번갈아'], ['one', '한 방향'], ['rand', '무작위']], getBuzz(frame, 'dir')))}
-      ${W('bzf-depth', _group('bzf-depth', '깊이', [['none', '없음'], ['weak', '약하게'], ['strong', '강하게']], getBuzz(frame, 'depth')))}
+      ${W('bzf-width-number', layoutSlotNumberHTML({ id: 'bzf-width-number', label: _fr('Width', '너비'), value: getBuzz(frame, 'width'), ...BUZZ_LIMITS.width }).replace('<div class="prop-row ui-lay-slot-num"', `<div class="prop-row ui-lay-slot-num" title="${_fr('0 = fit to text length', '0 = 글 길이에 맞춤')}"`))}   <!-- 표준 Layout 슬롯 숫자(탑 261125 · 모드 드롭다운 0 · 0 = 글에 맞춤 그대로) -->
+      ${W('bzf-angle-number', _slider(_fr('Angle', '각도'), 'bzf-angle', 'angle', getBuzz(frame, 'angle')))}
+      ${W('bzf-range-number', _slider(_fr('Range', '범위'), 'bzf-range', 'range', getBuzz(frame, 'range'), _fr('Random wobble added to the angle (±)', '각도에 더하는 무작위 흔들림(±)')))}
+      ${W('bzf-dir', _group('bzf-dir', _fr('Direction', '방향'), [['alt', _fr('Alternate', '번갈아')], ['one', _fr('One way', '한 방향')], ['rand', _fr('Random', '무작위')]], getBuzz(frame, 'dir')))}
+      ${W('bzf-depth', _group('bzf-depth', _fr('Depth', '깊이'), [['none', _fr('None', '없음')], ['weak', _fr('Soft', '약하게')], ['strong', _fr('Strong', '강하게')]], getBuzz(frame, 'depth')))}
       ${_profileRows(frame, on)}
     </div>`;
 }
