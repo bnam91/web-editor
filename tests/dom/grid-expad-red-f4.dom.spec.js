@@ -1,7 +1,7 @@
 /* grid-expad-red-f4.dom.spec.js — grid-expad 확정 결함 셋 빨 시험(지디 t4962 · 짓는 손 f4 · 돌리는 손 f8)
  * 근거 = grade 표 grade-in/g4-grid-expad-8896-b0bc.md(b1f3a0a5) 의 장면·옛 패널(b0bc 끔) 잰 꼴만 · ③ 기대 = 지디 판(1행·1열 = 짝 없는 gap 이름표·칸 둘 다 안 보임)
  * 장면 = 깃발 그 판 파일 그대로 · 섹션 좌우 여백 40(#sec-padx-number 진짜 타자) · 그 섹션에 블럭 놓고 누름 · Design 탭
- * E1 체크칸(29·37) · E2 Position 이름표(29·37·28 · 양성 32) · E3 Layout gap 줄(29 · 양성 2×2) — 장면마다 test() 따로(고침 커밋마다 음성 하나)
+ * E1 체크칸(29·37) · E2 Position 이름표(29·37·28 · 양성 32) · E3a 2×1 · E3b 양성 2×2 · E3c 1×2 Layout gap 줄(29) — 장면마다 test() 따로(고침 커밋마다 음성 하나)
  * 음성 표(f8): 8896 = E1·E2·E3 빨 · 13b7e04ca 만 -R = E1 만 빨 · 7c1aefd10 만 -R = E2 만 빨 · ③ 새 sha 만 -R = E3 만 빨 · 깃발 아홉 false = 셋 다 초 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
@@ -88,13 +88,18 @@ async function typeGrid(page, id, v) {
   await panelSettled(page, id + ' ' + v + ' 뒤 패널이 안 멈춘다');
 }
 
-test('E3 29 Layout gap 줄 — 2열 1행 = 짝 없는 «Row gap» 이름표·칸 둘 다 안 보임 · gap 이름표 하나 · 1열 2행 = Col gap 같은 꼴 · 양성 2×2 = 산 칸 둘', async ({ page }) => {
+/* E3 = 장면 셋 따로(같은 몸 빨 뒤 양성이 안 닿음 막음 · 기대·장면 무변) */
+test('E3a 29 Layout gap 줄 — 2열 1행 = 짝 없는 «Row gap» 이름표·칸 둘 다 안 보임 · gap 이름표 하나', async ({ page }) => {
   const errs = await scene(page, 29);
   const one = await gapRow(page);
   expect(one.labels, '[전제] Layout 절 보임').not.toBeNull();
   expect({ labels: one.labels.length, row: one.row }, '★2열 1행 = gap 이름표 하나 · 행 간격 칸 안 보임 · 잰 ' + JSON.stringify(one.labels)).toEqual({ labels: 1, row: null });
   expect(one.labels.includes('Row gap'), '★짝 없는 «Row gap» 이름표 0').toBe(false);
-  /* 양성 2×2 — 행 2 진짜 타자 */
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('E3b 29 Layout gap 줄 — 양성 2×2(행 2 진짜 타자) = 산 칸 둘', async ({ page }) => {
+  const errs = await scene(page, 29);
   await typeGrid(page, 'grd-rows-number', '2');
   const four = await gapRow(page);
   for (const k of ['col', 'row']) {
@@ -102,9 +107,15 @@ test('E3 29 Layout gap 줄 — 2열 1행 = 짝 없는 «Row gap» 이름표·칸
     expect(four[k].dis, `양성 2×2 = ${k} 간격 칸 산 칸(disabled 0)`).toBe(false);
     expect(four[k].val, `양성 2×2 = ${k} 간격 값 보임`).not.toBe('');
   }
-  /* 1열 2행 — 열 1 진짜 타자 */
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('E3c 29 Layout gap 줄 — 1열 2행(행 2 · 열 1 진짜 타자) = 짝 없는 «Col gap» 이름표·칸 둘 다 안 보임 · gap 이름표 하나', async ({ page }) => {
+  const errs = await scene(page, 29);
+  await typeGrid(page, 'grd-rows-number', '2');
   await typeGrid(page, 'grd-cols-number', '1');
   const col1 = await gapRow(page);
+  expect(col1.labels, '[전제] Layout 절 보임').not.toBeNull();
   expect({ labels: col1.labels.length, col: col1.col }, '★1열 2행 = gap 이름표 하나 · 열 간격 칸 안 보임 · 잰 ' + JSON.stringify(col1.labels)).toEqual({ labels: 1, col: null });
   expect(col1.labels.includes('Col gap'), '★짝 없는 «Col gap» 이름표 0').toBe(false);
   expect(errs, errs.join(' | ')).toEqual([]);
