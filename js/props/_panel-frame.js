@@ -269,9 +269,9 @@ function mountPanelTabs(block, sections) {
 }
 /** 탭 셈 다시(LINER-COMP-TAB-GREY-LATE-SECTION-01 · 지디 261205) — 그린 «뒤» 덧붙은 절(placeTextPanelSection · 13 라이너 Curve)까지 센다.
  *  셈 = panelHasComp 한 곳(지금 패널 DOM 의 절 → 같은 {key, title, html} 꼴) · 탭 줄 없으면(범위 밖) 손 0 · 켬/끔은 단추 속성만(그릴 때 panelTabsHTML 과 같은 값) */
-export function refreshPanelTabs(panel = propPanel) {
+export function refreshPanelTabs(panel = propPanel) {   // 지디 판 ㉮ — dstd 가 숨긴 빈 절(data-std-hid · 절째·묶음째 · apply.js hideEmptySecs 뒤에 부름)은 셈 밖 → 산 Component 절 0 = 흐림 + COMP_NONE_WHY · 깃발 끔 = 그 표지 0 = 옛 셈
   const btn = panel?.querySelector?.('.prop-panel-tabs [data-rp-tab="component"]'); if (!btn) return;
-  const has = panelHasComp([...panel.querySelectorAll('.prop-section[data-sec]')].filter((e) => !(e.hasAttribute('data-std-comp-sec') && e.style.display === 'none')).map((e) => ({ key: e.dataset.sec, tab: e.dataset.secTab, title: e.querySelector(':scope > .prop-sec-head .prop-sec-title-text')?.textContent.trim(), html: e.innerHTML })));
+  const has = panelHasComp([...panel.querySelectorAll('.prop-section[data-sec]')].filter((e) => !(e.hasAttribute('data-std-comp-sec') && e.style.display === 'none') && !e.closest('[data-std-hid]')).map((e) => ({ key: e.dataset.sec, tab: e.dataset.secTab, title: e.querySelector(':scope > .prop-sec-head .prop-sec-title-text')?.textContent.trim(), html: e.innerHTML })));
   btn.disabled = !has;
   if (has) { btn.removeAttribute('aria-disabled'); btn.removeAttribute('title'); if (_tabWant && _tabWant.key === _tabBlock && _tab === 'design') _setPanelTab(_tabWant.tab); _tabWant = null; } else { btn.setAttribute('aria-disabled', 'true'); btn.setAttribute('title', COMP_NONE_WHY); if (_tab === 'component') _setPanelTab('design'); }
 }
