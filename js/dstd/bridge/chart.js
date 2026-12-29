@@ -3,7 +3,7 @@
  * 55 듀오 = 옛 저장본 .duo-block(읽을 때 .grid-block 으로 승격) — 새로 넣은 듀오는 29 항목을 탄다(DOM 으로 못 가름) */
 const ROT = { 'rotation:0-0': '이 블럭은 회전이 없어요', 'rotation:0-1': '이 블럭은 회전이 없어요', 'rotation:0-2': '이 블럭은 회전이 없어요', 'rotation:0-3': '이 블럭은 회전이 없어요' };
 const ROT_NOTE = '현빈 261223 확정(추천대로) ⑩ 회전 없는 블럭 회전 줄 = dim(까닭)';
-const NO = '이 블럭은 이 칸을 받지 않아요';
+const NO = 'Not available for this block';   /* rp f3 · 지디 판 (a) · 대성 낱말 0fe56568 12줄(misc 39c8e1b65 와 같은 글) · 다리 = 켬 패널만 → 끔 바이트 0 */
 const GAP_MISS = { 'gap:0-0': '열이 하나면 열 간격이 없어요', 'gap:0-1': '줄이 하나면 줄 간격이 없어요' };
 const SIDES_NOTE = '판정 8 (가) 반영 중 · 시험 전 · 이 블럭 Stroke 는 면별 굵기 덩이({p}-stroke-sides · sidesSlotHTML)를 안 그림(strokeSectionHTML 에 sides 안 넘김) → skip 할 덩이 없음 · stroke-sides 줄 = stroke 몸 통째';
 const FILL2 = '판정 2 (고쳐 씀 · 현빈 261223) 반영 중 · 시험 전 · Fill 이 글자색인 블럭 = 라벨 색 줄 «Text»(color-text · mol-fill) · 기본 color 줄 dim';
