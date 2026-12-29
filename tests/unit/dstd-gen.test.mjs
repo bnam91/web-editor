@@ -1,7 +1,7 @@
 /* dstd-gen — tools/dstd-gen.mjs 가 만든 묶음 파일(js/dstd/bridge/* · exceptions/*) 경계
  * G1 대본 두 번 = 묶음 파일 바이트 같음(조사 폴더 없으면 건너뜀)
  * G2 묶음끼리 블럭 겹침 0
- * G3 next 블럭(82·83·56·표 칸·행)이 첫 판 묶음에 들면 그 묶음 FAMILY 끔(첫 판에 안 나감) · 아니면 next 묶음에 있음(261227 56 합침 뒤 꼴)
+ * G3 next 블럭(82·83·56·행 · 표 칸은 chart 로 감)이 첫 판 묶음에 들면 그 묶음 FAMILY 끔(첫 판에 안 나감) · 아니면 next 묶음에 있음(261227 56 합침 뒤 꼴)
  * G4 다리·dim 열쇠 rid 가 sections.js 그 절에 다 있음 · 양성대조: 없는 rid 하나 넣은 가짜 → 빨강 */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -17,7 +17,8 @@ const load = (dir, n) => evalDefault(fs.readFileSync(path.join(D, dir, `${n}.js`
 // 묶음 블럭 목록 = 옛 blocks ∪ byBlock[].blocks|blk|block(쉼표 '70,71' 쪼갬) · 묶음 안 겹침은 한 번
 const blocksOf = (b) => [...new Set([...(b.blocks || []), ...(b.byBlock || []).flatMap((e) => [...(e.blocks || []), ...[e.blk, e.block].filter(Boolean).flatMap((v) => String(v).split(',').map((x) => x.trim()))])])];
 /* ng·ngc 걷음 — c3bf2a50a 가 frame 손 다리로 옮김('ng'·'ngc' 라벨 · 디자인 = 바탕부터 frame) · next 묶음에서도 뺌 47382bf1f(fixB · Design 다리 바탕과 같음 실측) · 지디 261226 */
-const NEXT = ['82', '83', '56', 'x:showTableCellProperties', 'x:showRowProperties'];
+/* 표 칸 걷음 — x:showTableCellProperties = chart 손 다리 칸 장면 몸이 품음(지디 261227 blk55 G2 (가) · tools/dstd-gen.mjs:30 · 03c3581e1 · 200b3aed9) · ng·ngc 0dedf4799 꼴 · ctab-inv 장부 :128 · 지디 261229 판(t5089 거둠) — 앱 손 0 · 고친 값 아님 */
+const NEXT = ['82', '83', '56', 'x:showRowProperties'];
 /* 묶음 → 블럭 목록 표로 재는 두 판정(G2·G3 와 양성대조가 같은 판정을 씀) */
 const overlap = (byB) => { const seen = {}, dup = []; for (const [n, ids] of Object.entries(byB)) for (const id of ids) { if (seen[id] !== undefined) dup.push(`${id} = ${seen[id]} · ${n}`); else seen[id] = n; } return { dup, n: Object.keys(seen).length }; };
 const nextIn = (byB) => Object.entries(byB).flatMap(([n, ids]) => ids.filter((b) => NEXT.includes(b)).map((b) => `${n} ${b}`));
