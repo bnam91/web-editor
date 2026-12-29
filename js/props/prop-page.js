@@ -718,7 +718,7 @@ export function showPageProperties() {
       if (_exporting) return;
       const n = _secCount();
       pageExportBtn.disabled = n === 0;
-      pageExportBtn.title = window.dstdApply?.FAMILY?.misc ? (n === 0 ? 'No sections to export' : `Export all ${n} sections`) : n === 0 ? '내보낼 섹션이 없습니다' : `전체 ${n}개 섹션을 내보냅니다`;   // 켬만(대성 답 · «Export all N sections» = f3 덧 낱말 · 대성 확인 청)
+      pageExportBtn.title = window.dstdApply?.FAMILY?.misc ? (n === 0 ? 'No sections to export' : n === 1 ? 'Export 1 section' : `Export all ${n} sections`) : n === 0 ? '내보낼 섹션이 없습니다' : `전체 ${n}개 섹션을 내보냅니다`;   // 켬만(대성 답 · «Export all N sections» · 하나 = «Export 1 section»(srv-탑·대성 답))
     };
     /* ★패널은 innerHTML 로 통째로 다시 그려진다 — 옵저버가 쌓이면 그것도 결함이다.
        ⑴이전 패널이 걸어둔 것을 먼저 끊고 ⑵버튼 노드가 패널에서 떨어지면 스스로 끊는다
