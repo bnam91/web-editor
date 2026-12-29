@@ -40,7 +40,7 @@ const DOCS = Object.keys(SECTIONS).filter((k) => /^section-component-.+@main$/.t
 /* 줄 규칙 = 앱 apply.js:69 onlyOk(블럭 하나) — not ∋ 블럭 · only ∌ 블럭 = 앱이 줄 안 그림(applyComp :210) → 기대도 «줄 없음»(09 lg-kind-group not 09 · 960b4ee92 sections.js) */
 const rowOk = (r, nn) => (!r.only || r.only.includes(nn)) && !(r.not && r.not.includes(nn));
 const FIX = process.env.CTI_FIX || path.join(__dirname, 'fixtures', 'cti-off-base-6ecb8848a.json');
-const FIX_MD5 = '0f16c6f71bb7b0276c5bef582d6dcc4c';   /* 바탕 6ecb8848a 에서 다시 뜬 바이트(GD1001_ROOT · CTI_WRITE · 261226 · 머리 58364fc6c 끔과도 같음) */
+const FIX_MD5 = '5c93545278a3d47f917bcad45f866cfc';   /* 8896 끔에서 다시 뜸 · 261230(GD1001_ROOT = 8896091fe 일회 일터 apply.js 아홉 false · CTI_WRITE · imac-탑-b-빨) · P5 214ea2e7b · P6 8dc1c7f1e·e13f08777 · 옛 0f16c6f7 = 바탕 6ecb8848a · 차 = f7 grade-in/cti-8896off-fulldiff.md(079e8423)와 줄 같음 */
 /* 고정본 갈음(지디 261226 GO): 28 프레임 = 사용자 클릭 길 showFrameProperties(js/block-drag.js:1664 · 프레임 고름 갈래 전부) · openPanelForBlock 은 표 _PANEL_BY_CLASS 에 frame-block 없음(js/panel-dispatch.js:103)
  * 옛 고정본 ae333118(ee5e39dd1) = 28 을 Page 패널(viewBox 0 0 16 16 · prop-page.js:343)로 찍음 · 새 28 = Frame 패널(_FRAME_ICON viewBox 1.5 1.5 13 13 · efd22ac19 부터) — 앱 바이트 바뀜 0 */
 const FIX_OLD = ['ee5e39dd1', 'ae333118674a4e7c02033af1d2f31ff9'];
