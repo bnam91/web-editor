@@ -40,7 +40,7 @@ export const STROKE_ALIGNS = Object.freeze([['inside', 'Inside'], ['center', 'Ce
  */
 /* 위치 막힘 까닭(여러 prop 파일이 같은 한글 글을 넘김) = 여기 한 자리에서 영어(켬만 · 대성 0fe56568) · 모르는 글 = 그대로 */
 const _POS_TAIL = { 안쪽: 'inside', 가운데: 'center', 바깥: 'outside', '도형 모양대로 그려집니다': 'follows the shape' };
-const _posWhyEn = (s) => { const m = _EN() && /^위치\(안쪽·가운데·바깥\) — 곧 지원 · 지금은 (.+)$/.exec(s || ''); return m && _POS_TAIL[m[1]] ? `Position (inside · center · outside) — coming soon · ${_POS_TAIL[m[1]]} for now` : s; };
+const _posWhyEn = (s) => { const m = _STROKE_EN() && /^위치\(안쪽·가운데·바깥\) — 곧 지원 · 지금은 (.+)$/.exec(s || ''); return m && _POS_TAIL[m[1]] ? `Position (inside · center · outside) — coming soon · ${_POS_TAIL[m[1]]} for now` : s; };
 export function strokeSectionHTML({ prefix, color, alpha, width, maxWidth = 80, align = 'center', canAlign = true, alignWhy = '', slotsBelow = '', on = true, bodyId = '', widthId = '', colorId = '', step = 1, minWidth = 0, colorHtml = null, pop = null, sides = null, noAlign = false, noColor = false, endCol = false, mixed = false }) {   // mixed(13320 표 칸 · 옵트인) = 여러 칸 굵기 다름 → 빈 값 + Mixed(sides.mixed 와 같은 꼴) · 기본 false = 바이트 무변
   const colorField = (colorHtml != null ? colorHtml : colorFieldHTML({ idPrefix: colorId || `${prefix}-color`, hex: color, alpha }))
     .replace('class="prop-color-field"', 'class="prop-color-field" data-part="color" data-field="stroke-color"');
@@ -74,8 +74,8 @@ const JOIN_OPTS = [['miter', 'Miter', '<path d="M3 10V3h7" stroke-linejoin="mite
 /** 스타일 목록 — CSS 테두리 블럭 = 실선·점선·점(dotted 유지 · 지디 261124 (가)) · SVG 블럭 = 실선·점선(단계 3-2 에서 «사용자»+수치) · 값 = 그 블럭 옛 값 그대로 */
 export const STROKE_STYLES_CSS = Object.freeze([['solid', 'Solid'], ['dashed', 'Dashed'], ['dotted', 'Dotted']]);   // S1(Q2 · DESIGN-LABEL-WORDS-UNIFY-01): 보이는 글 영어(값 무변)
 export const STROKE_STYLES_SVG = Object.freeze([['solid', 'Solid'], ['dashed', 'Dashed']]);
-const _EN = () => Object.values(globalThis.dstdApply?.FAMILY || {}).some(Boolean);   // 까닭 글 영어 = 깃발 켬만(대성 e030771 낱말 답) · 그릴 때 읽음(getter) · 끔 = 옛 한글 · shortcut: 묶음별 아닌 아무 깃발 켬 · 깃발 하나씩 끄는 판 생기면 블럭 제 묶음으로(0.9.17 STD6-KOFIX-FAMILY-FLAG)
-export const STROKE_POP_WHY = Object.freeze({ get css() { return _EN() ? "Dash length isn't available for this block yet" : '이 블럭은 아직 점선 길이를 못 그려요'; }, get soon() { return _EN() ? 'Coming soon' : '곧 지원'; }, get noCorner() { return _EN() ? 'This block has no corners' : '꼭짓점이 없는 블럭이에요'; } });
+const _STROKE_EN = () => Object.values(globalThis.dstdApply?.FAMILY || {}).some(Boolean);   // 까닭 글 영어 = 깃발 켬만(대성 e030771 낱말 답) · 그릴 때 읽음(getter) · 끔 = 옛 한글 · shortcut: 묶음별 아닌 아무 깃발 켬 · 깃발 하나씩 끄는 판 생기면 블럭 제 묶음으로(0.9.17 STD6-KOFIX-FAMILY-FLAG)
+export const STROKE_POP_WHY = Object.freeze({ get css() { return _STROKE_EN() ? "Dash length isn't available for this block yet" : '이 블럭은 아직 점선 길이를 못 그려요'; }, get soon() { return _STROKE_EN() ? 'Coming soon' : '곧 지원'; }, get noCorner() { return _STROKE_EN() ? 'This block has no corners' : '꼭짓점이 없는 블럭이에요'; } });
 
 /**
  * ⫶ «Stroke 설정» 팝오버(§4c ②b · 시안 strokestd2 21·22) — 단추 button.ui-stroke-more + div.ui-stroke-pop[role=dialog]
