@@ -10587,9 +10587,10 @@ export default {
     "rid": "weight-size",
     "not": [
      "36",
-     "35"
+     "35",
+     "72"
     ],
-    "note": "not 35(지디 261229 · 크기만 받음 → title-size 줄)"
+    "note": "not 35(지디 261229 · 크기만 받음 → title-size 줄) · not 72(크기만 받음 → msp-font-size 줄)"
    },
    {
     "mol": "mol-num",
@@ -10617,6 +10618,19 @@ export default {
      "43"
     ],
     "note": "옛 이름표 되살림(지디 261229 · 36 Font size 꼴) · 35 stb-title-size-number(prop-step.js:167 «제목») · 43 cmp-tfont-size-number(prop-comparison.js:223 «Title size») · 43 은 칸 고르면 weight-size 줄이 서므로 그 줄 남김"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "@lbl-font-size",
+    "val": {
+     "0-0": "32"
+    },
+    "rid": "msp-font-size",
+    "only": [
+     "72"
+    ],
+    "note": "#msp-font-size + #msp-font-size-apply · js/props/prop-multisel.js:743-747 · 옛 이름표 «폰트 크기 · 텍스트 N개» → 표준 글 «Font size» · 수는 title 로(지디 261229)"
    },
    {
     "mod": "mod-text-style",

@@ -742,7 +742,7 @@ export function showFlowMultiSelPanel() {
       sec('typography', textCount > 0 ? `
       <span class="prop-field-label">폰트 크기 · 텍스트 ${textCount}개</span>
       <div class="prop-row" style="gap:3px;">
-        <input type="number" class="prop-number msp-fontsize-input" id="msp-font-size" min="1" max="800" value="${fsVal}" placeholder="${fsPh}" data-empty="invalid" style="flex:1;">
+        <input type="number" class="prop-number msp-fontsize-input" id="msp-font-size" min="1" max="800" value="${fsVal}" placeholder="${fsPh}" data-empty="invalid"${window.dstdApply?.FAMILY?.misc ? ` title="텍스트 ${textCount}개"` : ''} style="flex:1;">
         <button class="prop-btn-sm msp-fontsize-btn" id="msp-font-size-apply" title="선택한 텍스트 블록에 일괄 적용">적용</button>
       </div>
       <span class="prop-field-label" style="margin-top: var(--ui-space-1_5)">Text alignment</span>
