@@ -1486,6 +1486,9 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .prop-std .look .slot .prop-type-group .prop-type-btn { min-width: 0; }   /* A1(지디 판 ⓑ 꼴 · 합친 머리 G4 graph Type 단추 겹침) — :497 .prop-type-btn min-width max-content 가 표준 칸(4/6 폭 · 3열)보다 넓어 이웃과 겹침 → 표준 칸 안만 0(글 넘침 = 단추 ellipsis 그대로) · .prop-std 안만 = 끔 무변 */
 /* 그리드 Stroke 프리셋(29·37·55) — 윗줄 0 이 여섯 단추를 똑같이 나눠 Inner·Outer·None 이 잘림(⑪) · 묶음 폭은 옛 패널과 같은 183 이라 옛 값(제 글 폭)으로 되돌림 */
 .prop-std .look .slot #grd-stroke-preset .prop-type-btn { min-width: max-content; }
+/* 이미지 비율 띠(프리셋 단추 여섯 · 3열) — 라벨 옆 120 이면 단추 37 이라 «Standard» 잘림(⑪) → 라벨 위 · 띠는 끝 칸까지 = 옛 패널 폭 211 */
+.prop-std [data-rid="prop-type-group"] .look > .toplab:has(+ div .prop-preset-btn) { grid-column: 1 / 7 !important; }
+.prop-std [data-rid="prop-type-group"] .look > .toplab + div:has(.prop-preset-btn) { grid-column: 1 / -1 !important; }
 /* 0.9.13 현빈QA ⑲ — Appearance 칸 = 라벨 + 값 한 줄(FigCraft effects.rs:280 number_field Lead::Text «Opacity» 꼴) · Stroke·Layout 은 그대로(두 줄) */
 .ui-appearance .ui-s2-main { flex-wrap: wrap; row-gap: var(--ui-space-1); }
 .ui-appearance .ui-s2-cell { flex-direction: row; align-items: center; gap: var(--ui-space-1); flex: 1 1 calc(100% - var(--ui-opt-col-w) - var(--ui-space-2)); }   /* 칸마다 제 줄(«Opacity [  ]» / «Corner radius [  ] ⧉») — 반 폭 둘이면 Corner radius 칸이 좁아 잘림(수지 실측 폭 < 40) · 끝 단추 자리는 남김 */
