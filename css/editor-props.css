@@ -82,6 +82,9 @@
    ★R5(U6) — 둘째 줄: 그리드 _grdScopeWrap 이 옛 절을 [data-scope] 로 한 겹 감싼다(색 칸 133 < 149) */
 .prop-section[data-sec] > .prop-sec-body > .prop-section,
 .prop-section[data-sec] > .prop-sec-body > [data-scope] > .prop-section { padding-inline: 0; }
+/* Q2 ①(계획 p-q2-grid-fast · 대성) — 표준 줄째 옮겨진 옛 하위 절(29 피커 머리 · Stroke «All cells stroke»)도 같은 0 · 실측 겹 = [data-std-whole] > .lrow > .look > .prop-section(그리드는 절이 data-scope 를 제가 들어 덧겹 없음) */
+.prop-std [data-std-whole] > .lrow > .look > .prop-section,
+.prop-std [data-std-whole] > .prop-section { padding-inline: 0; }
 /* 끝 옵션 칼럼(재설계 1차 ⑧) — 절 몸 오른쪽에 --ui-opt-col-w 자리를 비워 둔다(값 줄 끝이 모두 같은 자리에 선다).
    그 칼럼에 서는 것 = 절 머리 손잡이(Stroke·Effects ＋ · 플로팅 등)와 줄 끝 사슬(.prop-chain-btn). 타입 띠(kind)는 단추 묶음이라 칼럼 밖. */
 .prop-section[data-sec]:not([data-sec="kind"]) { padding-right: calc(var(--ui-space-2) + var(--ui-opt-col-w)); }
