@@ -35,7 +35,7 @@ async function open(page, n, off = false) {
 const CASES = [
   ['①', '43', 'Comparison', 'Content text size', 'Header fill'],
   ['②', '35', 'Step', 'Description size', '스텝 1'],
-  ['③', '09', 'LabelGroup', 'Preset name', 'Tag Group'],
+  /* ③ 09 «Preset name» = ⑥ 켬(펼친 상태)으로 합침 — 닫힌 상태 «Preset name» 보임은 8896 켬 꼴 · 옛 패널(b0bc1ebdd 끔 런타임 261229)은 닫히면 이름 입력 줄째 숨음(이름표 글 0 · 입력칸·확인·취소 안 보임) */
   ['④a', '28', 'Frame', 'Freeform', 'Background'],
   ['④b', '39', 'Buzz', 'Freeform', '흩어짐'],
 ];
@@ -85,12 +85,13 @@ const LG = (q) => { const P = document.getElementById('panel-right'); const vis 
 const lg = (page, q) => page.evaluate(LG, q);
 const OLD_INPUT_W = 99;   /* b0bc1ebdd 끔 잰 이름 입력칸 폭(= 8896 끔) */
 for (const off of [false, true]) {
-  test(`⑥${off ? ' 양성 · 끔' : ' 켬'} 09 «현재 꼴 저장» 펼침 = 취소 온전·입력칸 글 보임·«Preset name» 안 잘림 / 취소로 닫으면 그 줄 숨음`, async ({ page }) => {
+  test(`⑥${off ? ' 양성 · 끔' : ' 켬'} 09 «현재 꼴 저장» 펼침 = 취소 온전·입력칸 글 보임·«Preset name» 안 잘림(③ 합침) / 취소로 닫으면 그 줄 숨음`, async ({ page }) => {
     await boot(page); await open(page, '09', off);
     const s = await lg(page, 'save'); expect(s, '[전제] «현재 꼴 저장» 단추').not.toBeNull();
     await page.mouse.click(s[0], s[1]);
     await page.waitForFunction(() => [...document.querySelectorAll('#panel-right input[type=text]')].some((i) => i.getClientRects().length && i.placeholder === '프리셋 이름'), null, { timeout: 10000 });
     await steady(page);
+    const open1 = await page.evaluate(() => { const r = document.querySelector('#panel-right #lg-preset-name-row'); const L = r && (r.closest('.prop-std [data-rid]') || r); return L ? { vis: !!L.getClientRects().length } : null; });
     const ip = await lg(page, 'inputPt'); await page.mouse.click(ip[0], ip[1]); await page.keyboard.type('Preset 1');
     const a = await lg(page), pl = off ? null : await lab(page, 'Preset name'); note('펼침', { a, pl });
     expect.soft(a.input.w, `이름 입력칸 폭 ≥ 바탕 끔 ${OLD_INPUT_W} — 값 ${a.input.w}`).toBeGreaterThanOrEqual(OLD_INPUT_W);
@@ -105,5 +106,11 @@ for (const off of [false, true]) {
     const b = await lg(page); note('닫힘', b);
     expect.soft(b.input, '취소 뒤 이름 입력칸 숨음').toBeNull();
     expect.soft(b.cancel, '취소 뒤 취소 단추 숨음').toBeNull();
+    /* 닫힘 = 옛 패널 꼴 — 이름 입력 줄 = #lg-preset-name-row(대성 길잡이 · b0bc 끔 런타임: 닫힘 안 보임 · 펼침 보임 확인) · 켬은 그 줄을 품은 표준 줄 [data-rid](8896 켬 = lg-preset-name-input · 닫혀도 «Preset name» 보임)
+     *   «프리셋» 글로는 안 잡음(늘 보이는 프리셋 고르기 줄) */
+    const line = (pg) => pg.evaluate(() => { const r = document.querySelector('#panel-right #lg-preset-name-row'); const L = r && (r.closest('.prop-std [data-rid]') || r); return L ? { vis: !!L.getClientRects().length, rid: L.dataset.rid || null, id: L.id || null } : null; });
+    expect.soft(open1, '[전제] 펼침 = 이름 입력 줄 보임').toMatchObject({ vis: true });
+    const l2 = await line(page); note('닫힘 줄', l2);
+    expect.soft(l2?.vis, `취소 뒤 이름 입력 줄째 숨음(옛 꼴) — 줄 ${JSON.stringify(l2)}`).toBe(false);
   });
 }
