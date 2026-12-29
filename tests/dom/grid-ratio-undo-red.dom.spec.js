@@ -10,8 +10,10 @@ const { test, expect } = require('@playwright/test');
 const { boot, openBlock } = require('./_u403-S3.js');
 
 const BLOCKS = [['29', 'grd'], ['37', 'grd'], ['55', 'grd'], ['30', 'tbl']];
-const settle = (page) => page.waitForFunction(() => new Promise((res) => { const P = document.getElementById('panel-right'); const a = P ? P.innerHTML : '';
-  requestAnimationFrame(() => requestAnimationFrame(() => res((P ? P.innerHTML : '') === a))); }), null, { polling: 'raf', timeout: 30000 });
+const settle = (page) => page.waitForFunction(() => new Promise((res) => { const P = document.getElementById('panel-right'); let a = P ? P.innerHTML : '';
+  /* 참일 때만 풀림(단위 waitfn-promise-predicate P2) — raf 두 번 사이 패널 글 같으면 res(true) · 다르면 새로 떠서 계속 */
+  const tick = () => { const now = P ? P.innerHTML : ''; if (now === a) res(true); else { a = now; requestAnimationFrame(() => requestAnimationFrame(tick)); } };
+  requestAnimationFrame(() => requestAnimationFrame(tick)); }), null, { polling: 'raf', timeout: 30000 });
 const compTab = async (page) => { await page.evaluate(() => { const b = document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="component"]'); if (b && b.getAttribute('aria-selected') !== 'true') b.click(); }); await settle(page); };
 const look = (page, id) => page.evaluate((id) => { const e = document.getElementById(id); return { val: e ? e.value : null, ph: e ? (e.placeholder || '') : null, len: (window.historyStack || []).length, pos: window.historyPos }; }, id);
 const undoKey = (page) => page.evaluate(() => { const ev = new KeyboardEvent('keydown', { key: 'z', code: 'KeyZ', metaKey: true, bubbles: true, cancelable: true });
