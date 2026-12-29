@@ -149,6 +149,7 @@
 
   /* ── 컴포넌트 치수/상태 토큰 (매트릭스 13영역 분열 근본처방, 2026-06-11) — 신규 UI는 반드시 이걸 사용 ── */
   --ui-btn-h:        24px;   /* 버튼/컨트롤 표준 높이 (height 10단 난립→통일) */
+  --ui-btn-border-hover: #888;   /* 단추 hover 테두리(.prop-chain-btn) — 옛 값 그대로 */
   --ui-input-h:      24px;   /* input/select 높이 */
   --ui-radius-sm:    4px;    /* 버튼/입력 radius */
   --ui-radius-md:    6px;    /* 카드/패널 radius */
