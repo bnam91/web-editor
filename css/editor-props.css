@@ -1289,6 +1289,20 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .prop-cell-card[id$="-code-fold-card"] { margin-bottom: var(--ui-space-1_5); }   /* 텍스트 스타일 번호 카드 = 줄 사이 6(위아래 10 이던 것 · QA dev37 묶음 2 · 효과 카드 사이 10 은 그대로) */
 .prop-section[data-sec="stroke"] > .prop-sec-body > .prop-section + .prop-section { margin-top: var(--ui-space-1_5); }   /* 그리드 Stroke 하위 절(칸 테두리 · 블럭 외곽선 · 칸 사이 줄) 사이 0 → 6 */
 .prop-row[data-sec-item] > .prop-label { width: auto; min-width: var(--ui-form-label-w); }   /* 목록 줄 라벨 = 56 하한 · 긴 이름만 늘어남(쿠폰 «스텁/머리 글자» 63 이 잘리던 것) */
+/* LABEL-ELLIPSIS-OFF-TOO-0917-01(0.9.16 · 깃발 끔 옛 패널만 = dstd 가 안 그린 절 :not([data-std-doc]) · 켬 무변) — 라벨 «…» 를 칸 쪽 넓힘으로(글·글씨 손 0)
+   ① Comparison 칼럼 이름(«Column 2» 60/56) = 라벨 혼자 줄 · 옆이 − 단추뿐 → 라벨 글 폭(하한 56) */
+.prop-section:not([data-std-doc]) [data-sec-item] > .prop-row > .prop-label:only-child,
+.prop-section:not([data-std-doc]) [data-sec-item] > .prop-row > .prop-label:has(+ .cmp-col-del) { width: auto; min-width: var(--ui-form-label-w); }
+/* ② CardList «Label position»(68/56) · «Fill (all cards)»(64/56) — 라벨 글 폭(하한 56) · 옆 단추 묶음은 줄어드는 단추 규칙(:533)이 받음 */
+.prop-section:not([data-std-doc]) .prop-row > .prop-label[title="Label position"]:has(+ .prop-align-group),
+.prop-section:not([data-std-doc]) #cvb-text-area-controls > .prop-label { width: auto; min-width: var(--ui-form-label-w); }
+/* ③ Chat «Rating»(31/27) · ④ Coupon 칸 미리보기(사용자 값 91/81) — 줄을 끝 칼럼까지(+28 · 엔드슬롯 없는 줄 = .prop-row--wide 와 같은 값) · 체크 글은 안 줄어듦 */
+.prop-section:not([data-std-doc]) .chb-prop-stars-row,
+.prop-section:not([data-std-doc]) .prop-row[data-sec-item]:has(> [data-cpn-open]) { margin-right: calc(-1 * var(--ui-opt-col-w)); }
+.prop-section:not([data-std-doc]) .chb-prop-stars-row > .ui-check { flex-shrink: 0; }
+/* ⑤ 글 블럭 다섯 VAR 칩(Primary·Secondary·Accent 48/43 등) — 한 줄 nowrap(:96-97)에 칩이 눌려 잘림 → 끔에선 꺾어 칩 제 폭(최근 색·최근 효과 줄은 한 줄 그대로) */
+.prop-section[data-sec]:not([data-std-doc]) > .prop-sec-body > .cv-chips:not(.ts-recent-row, .cv-recent-row),
+.prop-section[data-sec]:not([data-std-doc]) .ui-fill > .cv-chips:not(.ts-recent-row, .cv-recent-row) { flex-wrap: wrap; }
 .prop-row + .prop-export-btn { margin-top: 0; }   /* 줄(아래 6) 뒤 내보내기 단추 위 4 가 더해져 10 이던 것 → 6(페이지 Export) */   /* 절 끝 = .prop-row(6)+절 padding 4 = 10 — 카드 사이 10 은 위 규칙 그대로 (PROP-SECTION-EXPANDED-BOTTOM-GAP-14-VS-10-01 · 현빈/지디 ㉠) */
 .prop-cell-card-header {
   display: flex;
