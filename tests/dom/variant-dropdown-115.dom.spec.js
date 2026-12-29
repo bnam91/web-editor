@@ -46,8 +46,8 @@ const PANELS = [
 
 /* V1 켬 길(장부 ⑧ · g6-onlyon14-ledger 9~13 만) — 묶음 = apply.js FAMILY_SEL · 옮긴 자리 · 표준 짝 이름표(sections.js lbl-shape·lbl-variant·lbl-preset) */
 const V1_FAM = { step: 'card', zoom: 'frame', banner02: 'frame', infocard: 'card', radial: 'shape', 'grid-ifg': 'chart' };
-const V1_ON_HOME = { 'stb-orient': 'special' };
-const V1_ON_LABEL = { 'zm-shape': 'Shape', 'bn2-variant': 'Variant', 'rdl-shape': 'Shape', 'grd-ifg-preset': 'Preset' };
+const V1_ON_HOME = { 'stb-orient': 'special', 'rdl-marker': 'special' };   /* rdl-marker = 장부 ⑪(0d5c2809) Kind → special:Radial */
+const V1_ON_LABEL = { 'zm-shape': 'Shape', 'bn2-variant': 'Variant', 'rdl-shape': 'Shape', 'grd-ifg-preset': 'Preset', 'stb-style': 'Style', 'rdl-marker': 'Marker' };   /* stb-style «Style» · rdl-marker «Marker» = 장부 ⑪ */
 
 for (const [name, make, sel, picks] of PANELS) {
   test(`115 V1 ${name} — Kind 절 = 라벨 + 드롭다운 · 세그먼트 0`, async ({ page }) => {
