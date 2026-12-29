@@ -140,6 +140,8 @@ const _HLB_DOODLE_ICON = {
 const _HLB_AMP_LABEL = { wavy: 'Amplitude', circle: 'Height', double: 'Gap' };
 
 /* ⑤ F5-a 230 — 네모 스티커 Stroke 흐림 까닭(281 새 Stroke 저장 키 수렴 전 · ULTRAPLAN-0914-PARALLEL §2 S0-B «문») */
+/* 빈 줄(f7 시안 준비 §5 (A) · 63·65) — 안 덩이(.prop-row)를 꼴 따라 display 로 끌 때 그 덩이를 품은 표준 줄(lrow[data-rid])도 같이 hidden · 깃발 끔 = 표준 줄 없음(closest null) = 손 0 */
+const _stdRowOff = (row, off) => { const r = window.dstdApply?.FAMILY?.sticker && row?.closest?.('.prop-std [data-rid]'); if (r) r.hidden = !!off; };
 const STK_SQ_STROKE_WHY = '원·톱니 테두리 길을 네모에 넓히려면 새 그리기가 필요해요 — 다음 판(0.9.15)';
 export function showStickerProperties(block) {
   const shape      = block.dataset.shape      || 'circle';
@@ -509,11 +511,12 @@ ${std ? /* ⑤ F5-a 197·130 — 늘 보이는 슬라이더 셋 걷음 = 표준 
   // 선 형광펜 진폭·주기 칸 — 갈래별 노출·라벨(1012t1J2)
   const _syncHlbRows = (style) => {
     const lbl = _HLB_AMP_LABEL[style];
-    propPanel.querySelectorAll('.stk-hlb-amp-row').forEach(row => { row.style.display = lbl ? 'flex' : 'none'; });
+    propPanel.querySelectorAll('.stk-hlb-amp-row').forEach(row => { row.style.display = lbl ? 'flex' : 'none'; _stdRowOff(row, !lbl); });
     const lab = propPanel.querySelector('#stk-hlb-amp-label');
     if (lab && lbl) lab.textContent = lbl;
-    propPanel.querySelectorAll('.stk-hlb-wavy-row').forEach(row => { row.style.display = style === 'wavy' ? 'flex' : 'none'; });
+    propPanel.querySelectorAll('.stk-hlb-wavy-row').forEach(row => { row.style.display = style === 'wavy' ? 'flex' : 'none'; _stdRowOff(row, style !== 'wavy'); });
   };
+  if (isHlB && window.dstdApply?.FAMILY?.sticker) _syncHlbRows(block.dataset.lineStyle);   // 63 빈 줄(f7 시안 준비 §5 (A)) — 그린 직후 한 번 · 깃발 끔 = 안 부름
   if (isGlow) wireGlowSection(propPanel, block, rerender);
   if (isCount) wireCountSection(propPanel, block, rerender);
   if (isCoin) wireCoinSection(propPanel, block, rerender);

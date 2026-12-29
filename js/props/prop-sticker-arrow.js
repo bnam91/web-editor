@@ -87,6 +87,8 @@ export function arrowSections(block) {
 }
 
 /** @param {HTMLElement} panel  propPanel · @param {Function} rerender  renderStickerBlock + rememberStickerStyle */
+/* 빈 줄(f7 시안 준비 §5 (A)) — prop-sticker.js _stdRowOff 와 같은 한 줄(그 파일이 이 파일을 불러 순환이라 따로) · 깃발 끔 = 손 0 */
+const _stdRowOff = (row, off) => { const r = window.dstdApply?.FAMILY?.sticker && row?.closest?.('.prop-std [data-rid]'); if (r) r.hidden = !!off; };
 export function wireArrowSection(panel, block, rerender) {
   const commit = (label) => { window.pushHistory?.(label); window.scheduleAutoSave?.(); };
   const $ = (id) => panel.querySelector('#' + id);
@@ -100,7 +102,9 @@ export function wireArrowSection(panel, block, rerender) {
     const bend = $('stk-arrow-bend-row'), rr = $('stk-arrow-reroll-row');
     if (bend) bend.style.display = k === 'curve' ? 'flex' : 'none';
     if (rr) rr.style.display = k === 'hand' ? 'flex' : 'none';
+    _stdRowOff(bend, k !== 'curve'); _stdRowOff(rr, k !== 'hand');   // 65 빈 줄(f7 시안 준비 §5 (A)) — 표준 줄째 · 깃발 끔 = 손 0
   };
+  if (window.dstdApply?.FAMILY?.sticker) syncRows();   // 그린 직후 한 번(깃발 끔 = 안 부름)
 
   const chips = (groupId, attr, key, label) => {
     panel.querySelectorAll(`.prop-align-btn[data-${attr}]`).forEach(btn => {   // 무리 id 말고 단추 속성 — 깃발 켬이면 단추가 칸마다 흩어짐(U403 sticker.js BTNS)
