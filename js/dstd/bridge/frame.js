@@ -246,18 +246,18 @@ export default {
         'special:Handles': { 'zm-ab-reset:0-0': 'zm-ab-reset' },
         size: { 'dimensions:0-0': 'zm-size-num' },   /* 지디 Q7 — 크기 한 칸(= 가로 · 모양이 비율을 정함) · id·범위·배선(wireLayoutSection w) 그대로 */
         position: rot('zm-rot-num', 'zm-rot-90', 'zm-flip-h', 'zm-flip-v'),
-        typography: { 'weight-size:0-1': 'zm-typo-size-number', 'text-alignment:0-0': 'zm-txa-group' },
+        typography: { 'msp-font-size:0-0': 'zm-typo-size-number', 'text-alignment:0-0': 'zm-txa-group' },   /* G1 std6 68(대성 인계 v2) — 크기 = 72 와 같은 Font size 줄(카탈로그 2e1b01b) */
         fill: { 'color:0-0': ['zm-fill-color', 'zm-fillstd-add'], 'color:end': 'zm-fillstd-eye', 'color-text:0-0': 'zm-txc-color' },   /* U403 blk — 눈 = prop-zoom.js:363 · 글자 색 = Fill color-text(prop-zoom.js:186-189 · 앱도 Fill 절) */
         appearance: { corners: '.ui-appearance' },   /* U403 blk — Opacity 만인 줄 통째(prop-zoom.js:145) */
         stroke: { 'stroke-sides': 'zm-bd-fields' },
-        effects: { 'shadow-preset': 'zm-drop-group' },
+        effects: { 'zm-fx-zoom': 'zm-fx-zoom', 'shadow-preset': 'zm-drop-group' },   /* G1 std6 68 — Zoom effect = 접는 덩이 줄 통째(⚙ 가 몸을 여닫아 줄마다 떼면 빈 몸 · 35 연결선 병) · 그림자 앞 */
         template: TPL_SEC,
       },
       exc: {
         ...skipBut(['position', 'layout', 'typography', 'fill', 'stroke', 'appearance', 'effects', 'template']),
         layout: { notes: [OMIT('dimensions:0-1 · dimensions:end', '줌 높이·비율은 모양(zm-shape)이 정함 — 크기 한 칸만'), OMIT('indiv-pad:0-0 · gap:0-0 · gap:0-1 · exclude-padding:0-0 · clip-content:0-0', '줌 패널에 패딩·간격·패딩 제외·자르기 칸 없음')] },
         position: { stateWhy: { position: '줌은 늘 떠 있어요 — X/Y 줄을 안 그려요(prop-zoom.js:142 xy: false)' }, notes: [OMIT('alignment:0-0 · alignment:end · position:0-0 · position:0-1', '줌은 늘 떠 있음 — 자리는 캔버스에서 끎(xy:false · IAL 없음)')] },
-        typography: { skipWhy: { 'weight-size:0-0': '줌 글자는 크기·정렬만 받음(prop-zoom.js:147-182 · 굵기 기능 없음)' }, notes: [OMIT('font:0-0 · weight-size:0-0 · text-style:0-0 · line-height:0-0 · line-height:0-1', '줌 글자는 크기·정렬만 받음'), OMIT('Typography 머리 끝 더미(lorem)·번호(style-code)', '줌 Typography 는 prop-text 패널 아님(prop-zoom.js:147-182 · zm-tx-on) — 글 더미·번호 할 일 없음 (U403-D3-TYPOHEAD a5d00f27 261227) · 단추 0')] },
+        typography: { drop: ['[id="zm-txa-row"] > .prop-label'] /* G1 std6 68 — 정렬 칸(zm-txa-group)이 표준 줄로 간 뒤 홀로 남는 옛 «정렬» 이름표 = 보관함(35 stb-connector-style-row 꼴 · 줄 id = prop-zoom.js 켬만) */, notes: [OMIT('font:0-0 · weight-size:0-0 · text-style:0-0 · line-height:0-0 · line-height:0-1', '줌 글자는 크기·정렬만 받음'), OMIT('Typography 머리 끝 더미(lorem)·번호(style-code)', '줌 Typography 는 prop-text 패널 아님(prop-zoom.js:147-182 · zm-tx-on) — 글 더미·번호 할 일 없음 (U403-D3-TYPOHEAD a5d00f27 261227) · 단추 0')] },
         fill: { drop: ['zm-fillstd-remove'], stateWhy: { 'color:end': '칠 없음(체커 모양)이면 눈 없음 — 칠 ＋ 누르면 색 줄과 눈이 생김(prop-zoom.js:185 on: !isChecker · _fill-section.js 눈 = 칠 겹 안)' }, notes: [FILL_RM_NOTE, OMIT('color-bg:0-0·end · color-text:end', '줌 바탕 = color 줄 · 글자 색엔 눈 없음(prop-zoom.js:186-189)'),  OMIT('cvar:0-0', '줌 칠엔 색 변수 칩 없음')] },
         appearance: { notes: [OMIT('corners:0-0', '줌 Appearance 는 Opacity 만(모양은 Type 띠 zm-shape)')] },
         stroke: { skipReady: ['stroke-sides'], note: SIDES_NOTE },

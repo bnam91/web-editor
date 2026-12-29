@@ -22,6 +22,13 @@ const _FIELDS = {
   price:   [['label', '라벨'], ['originalPrice', '기존가'], ['price', '할인가'], ['currency', '통화'], ['discountPct', '할인율'], ['extrasText', '뱃지', '뱃지 — 쉼표로 나눠 여러 개']],
   review:  [['stars', '별점', '별점 0~5'], ['author', '작성자'], ['body', '본문'], ['date', '날짜']],   // rpqa g4 #24·#25 — 라벨 = 짧은 낱말 · 긴 뜻 = title(3째 칸)
 };
+/* G1 std6 49·51·52·53(대성 인계 std6-handover-261230) — 깃발 켬(FAMILY.card)일 때만 카탈로그 영어 글 · 끔 = 위 두 표 그대로(바이트 0) */
+const _VARIANT_EN = { countup: 'Stat', price: 'Price', review: 'Review' };
+const _FIELD_EN = {
+  label: ['Label'], value: ['Value'], unit: ['Unit'], caption: ['Footnote'],
+  originalPrice: ['Original price'], price: ['Sale price'], currency: ['Currency'], discountPct: ['Discount'], extrasText: ['Badges', 'Badges — separate with commas'],
+  stars: ['Rating', 'Rating 0–5'], author: ['Author'], body: ['Body'], date: ['Date'],
+};
 
 export function showInfoCardProperties(block) {
   const variant = block.dataset.variant || 'countup';
@@ -40,7 +47,9 @@ export function showInfoCardProperties(block) {
     ? (Array.isArray(data.extras) ? data.extras.join(', ') : '')
     : (data[key] ?? '');
 
-  const _f6 = compTabInScope(block), _fd = _f6 ? { fold: 'open' } : {};   // ⑥ F6-b — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 블럭 전용 칸 = Component) · 끔 = 옛 바이트
+  const _f6 = compTabInScope(block), _fd = _f6 ? { fold: 'open' } : {};
+  const _on = !!globalThis.dstdApply?.FAMILY?.card;
+  const _fields = (_FIELDS[variant] || []).map(([key, label, why]) => (_on && _FIELD_EN[key] ? [key, ..._FIELD_EN[key]] : [key, label, why]));   // ⑥ F6-b — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 블럭 전용 칸 = Component) · 끔 = 옛 바이트
   renderPanel(block, {
     header: blockHeaderHTML({
       icon: `          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#888" stroke-width="1.3">
@@ -54,10 +63,10 @@ export function showInfoCardProperties(block) {
     sections: [
       sec('kind', `
       <div class="prop-row">
-        <span class="prop-label">변형</span>
-        <select class="prop-select" id="ifc-variant">${_VARIANTS.map(v => `<option value="${v.id}"${variant === v.id ? ' selected' : ''}>${v.label}</option>`).join('')}</select>
+        <span class="prop-label">${_on ? 'Variant' : '변형'}</span>
+        <select class="prop-select" id="ifc-variant">${_VARIANTS.map(v => `<option value="${v.id}"${variant === v.id ? ' selected' : ''}>${_on ? _VARIANT_EN[v.id] : v.label}</option>`).join('')}</select>
       </div>`),
-      sec('content', (_FIELDS[variant] || []).map(([key, label, why]) => `
+      sec('content', _fields.map(([key, label, why]) => `
       <div class="prop-row"${why ? ` title="${why}"` : ''}${key === 'body' ? ' style="align-items:flex-start"' : ''}>
         <span class="prop-label">${label}</span>
         ${key === 'body' ? `<textarea class="prop-textarea ifc-field" data-key="${key}" rows="3" style="flex:1;min-width:0">${_esc(fieldVal(key))}</textarea>` /* rpqa g4 #25 — 긴 리뷰 글 = 여러 줄 칸(change 배선 그대로) */ : `<input type="text" class="prop-input ifc-field" data-key="${key}" value="${_esc(fieldVal(key))}" style="flex:1;min-width:0">`}
