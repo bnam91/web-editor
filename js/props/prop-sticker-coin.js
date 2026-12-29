@@ -74,13 +74,13 @@ export function coinSections(block) {
   const special = `
     <div id="stk-coin-section">
       <div class="prop-row">
-        <button class="prop-action-btn" id="stk-coin-reroll" style="width:100%;" title="보는 각도만 새로 뽑는다(자리·크기·색은 그대로)"${off}>${_en ? 'Reroll' : '다시뽑기'}</button>
+        <button class="prop-action-btn" id="stk-coin-reroll" style="width:100%;" title="${_en ? 'Draw a new viewing angle — position, size and color stay the same' : '보는 각도만 새로 뽑는다(자리·크기·색은 그대로)'}"${off}>${_en ? 'Reroll' : '다시뽑기'}</button>
       </div>
       <div class="prop-row"><span class="prop-label">무늬번호</span>
-        <input type="number" class="prop-number" id="stk-coin-seed" style="flex:1;min-width:0" min="0" max="${SEED_MAX}" step="1" value="${seed}" aria-label="${_en ? 'Pattern' : '무늬번호'}" title="같은 번호 = 같은 각도"${off}>
+        <input type="number" class="prop-number" id="stk-coin-seed" style="flex:1;min-width:0" min="0" max="${SEED_MAX}" step="1" value="${seed}" aria-label="${_en ? 'Pattern' : '무늬번호'}" title="${_en ? 'Same number = same angle' : '같은 번호 = 같은 각도'}"${off}>
       </div>
 ${coinLookHTML('stk-coin', lookOf(d))}
-      <div class="prop-row" title="켜면 다시뽑기와 무늬번호가 이 코인의 각도를 바꾸지 않는다">
+      <div class="prop-row" title="${_en ? "When on, Reroll and Pattern don't change this coin's angle" : '켜면 다시뽑기와 무늬번호가 이 코인의 각도를 바꾸지 않는다'}">
         ${checkHTML({ id: 'stk-coin-lock', label: _en ? 'Lock angle' : '각도 잠금', checked: locked, attrs: _en ? 'aria-label="Lock angle"' : 'aria-label="각도 잠금"' })}
       </div>
     </div>`;
