@@ -70,8 +70,11 @@ async function seedLinked(page) {
 async function registerViaUI(page, secId, name) {
   const pt = await waitStableRect(page, '#' + secId + ' .section-hitzone', { center: true }).then((r) => [r.left + 6, r.top + r.height / 2]);   // #39 누름 자리 = waitStableRect(center)
   await page.mouse.click(pt[0], pt[1]);
-  await page.waitForSelector('#sec-tpl-toggle', { timeout: 5000 });
-  await page.click('#sec-tpl-toggle');   // ★기대 바뀜(Templates 통일 df02f17 · 섹션 보강 현빈 261123) — 폼은 접힘 · 머리 ＋ 로 펼친다(사람이 하는 길)
+  // 길만 갈래(장부 FAMILY-ON-0916.md:57 · frame 켬 = 표준 Templates 폼 늘 펼침 · 토글 걷음) — 끔 = 옛 토글 길 그대로
+  if (!(await page.evaluate(() => !!window.dstdApply?.FAMILY?.frame))) {
+    await page.waitForSelector('#sec-tpl-toggle', { timeout: 5000 });
+    await page.click('#sec-tpl-toggle');   // ★기대 바뀜(Templates 통일 df02f17 · 섹션 보강 현빈 261123) — 폼은 접힘 · 머리 ＋ 로 펼친다(사람이 하는 길)
+  }
   await page.waitForSelector('#sec-tpl-save-btn', { state: 'visible', timeout: 5000 });
   await page.fill('#sec-tpl-name', name);
   await page.click('#sec-tpl-save-btn');
