@@ -9614,12 +9614,13 @@ export default {
     ]
    },
    {
-    "mol": "mol-check-color",
+    "mol": "mol-check",
     "label": "none",
     "val": {
-     "0-0": "@lbl-image-background",
-     "0-1": "FFFFFF 100"
+     "0-0": "@lbl-image-background"
     },
+    "end": "end-slot-color",
+    "end2": "end-slot-remove",
     "rid": "cvb-imgbg-toggle",
     "only": [
      "31"
