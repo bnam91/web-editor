@@ -1,7 +1,7 @@
 {
  "note": "tools/dstd-sync.sh 가 씀 · 손으로 고치지 마",
- "catalogSha": "7ce3c6072f75d324122f00cd1145c6a21d65af48",
- "copiedAt": "2026-12-29T14:56:31.946Z",
+ "catalogSha": "7a396fab04e1f7e9d9218fd9b076cae18c2f2218",
+ "copiedAt": "2026-12-29T15:21:27.404Z",
  "prints": {
   "section-appearance@main": "6338c3b8",
   "section-card@main": "7b7bc92b",
@@ -39,7 +39,7 @@
   "section-component-34@main": "f6ece39d",
   "section-component-35@main": "f1272353",
   "section-component-36@main": "77a7de17",
-  "section-component-37@main": "6aef312f",
+  "section-component-37@main": "027d3c5b",
   "section-component-38@main": "f859be6f",
   "section-component-39@main": "638c4222",
   "section-component-41@main": "ce8d05ab",

@@ -3865,7 +3865,7 @@ export default {
    {
     "mol": "mol-seg3",
     "label": "short",
-    "lab": "Nest valign",
+    "lab": "@lbl-column-vertical-align",
     "rid": "grd-nest-valign-group",
     "note": "#grd-nest-valign-group · js/props/prop-grid.js:1646 · 8910 37#4 alignBtn · A · 그 판 앱 자리 content"
    },
