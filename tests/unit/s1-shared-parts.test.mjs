@@ -233,7 +233,7 @@ test('S1-③ X1 Fill 눈 단추 aria = Hide / Show(«숨기기·보이기» 0)',
   const eye = (hidden) => /<button[^>]*id="x1-eye"[^>]*>/.exec(FL.fillSectionHTML({ prefix: 'x1', hidden, hiddenWhy: '', colorHtml: '<div class="prop-color-field"></div>' }))?.[0];   // ★S(261212): hiddenWhy 기본값이 있으면 숨김 상태가 안 섬 → '' 로 산 눈
   assert.ok(eye(false), '[전제] 눈 단추');
   assert.deepEqual([/aria-label="([^"]*)"/.exec(eye(false))[1], /aria-label="([^"]*)"/.exec(eye(true))[1]], ['Hide', 'Show']);
-  const t = stripComments(read('js/props/_fill-section.js')).replace(/hiddenWhy\s*=\s*[^;\n]*'숨기기 — 곧 지원'[^;\n]*/, '');   // ★S(261212): 막힌 눈 까닭 title 기본 문장 = 한국어 허용(지디) → 셈 밖
+  const t = stripComments(read('js/props/_fill-section.js')).replace(/hiddenWhy\s*=\s*[^,;\n]*?'숨기기 — 곧 지원'/, '');   // ★S(261212): 막힌 눈 까닭 title 기본 문장 = 한국어 허용(지디) → 셈 밖
   assert.deepEqual(['보이기', '숨기기'].filter((w) => t.includes(w)), [], '마크업·배선이 다는 aria 다(빈 칠 줄 눈 포함)');
 });
 test('S1-③ X2 Stroke 더보기·팝오버 = «Stroke settings»(«Stroke 설정» 0)', () => {
