@@ -55,7 +55,7 @@ function _presetSelectHTML(block) {
       <div class="prop-row">
         <span class="prop-label">Preset</span>
         <select class="prop-select" id="cpn-preset" title="Switches to one of ${CPN_PRESET_KEYS.length} layouts. Width stays the same." style="flex:1;min-width:0">${opts}</select>
-        <button type="button" class="prop-icon-btn" data-part="end-slot" id="cpn-preset-reapply" title="Reapply" aria-label="Reapply"${cur ? '' : ' aria-disabled="true"'}>${RESET_ICON_SVG}</button>
+        <button type="button" class="prop-icon-btn" data-part="end-slot" id="cpn-preset-reapply" title="Reapply preset" aria-label="Reapply preset"${cur ? '' : ' aria-disabled="true"'}>${RESET_ICON_SVG}</button>
       </div>`;
 }
 
