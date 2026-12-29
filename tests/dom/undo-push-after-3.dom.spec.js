@@ -109,7 +109,8 @@ const fill = (sel, v) => (page) => fillChange(page, sel, v);
 
 /* [이름, 장면, 대기용 셀렉터, 조작, 옵션] — 이름 = 자리(파일:줄 @ea56805d7) */
 const SITES = [
-  ['annotation:637 label-mode',      'annot',     '#annot-label-mode-group', click('#annot-label-mode-group [data-mode="image"]')],
+  /* 길만 갈래(장부 FAMILY-ON-0916.md ⑧ · g6-onlyon14-ledger 8 · sticker 켬 = 묶음 id 빠지고 낱개 단추 #annot-label-mode-image) — 끔 = 옛 묶음 길 · 기대 ⌘Z 한 걸음 그대로 */
+  ['annotation:637 label-mode',      'annot',     '#annot-label-mode-group, #annot-label-mode-image', ev(() => (window.dstdApply?.FAMILY?.sticker ? document.getElementById('annot-label-mode-image') : document.querySelector('#annot-label-mode-group [data-mode="image"]')).click())],
   ['annotation:688 label-img-upload', 'annotImg', '#annot-label-img-upload', async (page) => {
     await rpTab(page, 'component');   // ★기대 바뀜(a95404185 f5 켬 · 13590) — 라벨 올리기 = Content(Component 탭) · 진짜 마우스 전에 탭
     const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.click('#annot-label-img-upload')]);
