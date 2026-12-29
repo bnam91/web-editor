@@ -768,6 +768,9 @@ export function sliderRowHTML(label, sliderId, numberId, { min, max, step, value
  * ★반전 = js/block-flip.js(저장 키 dataset.flipH/V · 프레임과 같은 키). 단추는 이 줄이 배선한다(wireRotRow).
  *   이미 제 단추가 있는 블럭(프레임 ss-* · 벡터 vb-*)은 ids 로 옛 id 를 넘기고 wire 는 부르지 않는다(옛 배선 그대로). */
 const _ROT_ICON = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M2 2v8h8"/><path d="M2 6a4 4 0 0 1 4 4"/></svg>';
+const _EN = () => Object.values(globalThis.dstdApply?.FAMILY || {}).some(Boolean);   /* 공용 회전 줄 글 영어 = 깃발 켬만(대성 e030771 낱말 답 · 끔 = 옛 한글 바이트) · shortcut: 묶음별 아닌 아무 깃발 켬 · 깃발 하나씩 끄는 판 생기면 블럭 제 묶음으로(0.9.17 STD6-KOFIX-FAMILY-FLAG) */
+const _ROT_EN = { r90: 'Rotate 90° clockwise', fh: 'Flip horizontal', fv: 'Flip vertical' };
+const _rotLab = (k) => (_EN() ? _ROT_EN[k] : _ROT_BTN[k][0]);
 const _ROT_BTN = {
   r90: ['90° 시계 방향 회전', '<svg fill="none" height="16" viewBox="0 0 16 16" width="16"><path d="M11.5 4.5A5 5 0 1 0 13 8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4"/><polyline points="9,2 12,4.5 9.5,7.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4"/></svg>'],
   fh: ['좌우 반전', '<svg fill="none" height="16" viewBox="0 0 16 16" width="16"><path d="M8 2v12M4 4l-2 4 2 4M12 4l2 4-2 4" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"/><path d="M8 5v6l-4-3z" fill="currentColor" opacity=".35"/></svg>'],
@@ -778,11 +781,11 @@ export function rotRowHTML({ p, numberId, value = 0, flipH = false, flipV = fals
   if (why) return _rotRowOffHTML({ p, numberId, value, ids, min, max, why });
   const id = { r90: ids.r90 || `${p}-rot-90`, fh: ids.fh || `${p}-flip-h`, fv: ids.fv || `${p}-flip-v` };
   const btn = (k, on) => (flipWhy && k !== 'r90')
-    ? `<button type="button" class="prop-align-btn" id="${id[k]}" disabled aria-disabled="true" title="${flipWhy}" aria-label="${_ROT_BTN[k][0]} — ${flipWhy}" aria-pressed="false">${_ROT_BTN[k][1]}</button>`
-    : `<button type="button" class="prop-align-btn${on ? ' active' : ''}" id="${id[k]}" title="${_ROT_BTN[k][0]}" aria-label="${_ROT_BTN[k][0]}"${k === 'r90' ? '' : ` aria-pressed="${on}"`}>${_ROT_BTN[k][1]}</button>`;
+    ? `<button type="button" class="prop-align-btn" id="${id[k]}" disabled aria-disabled="true" title="${flipWhy}" aria-label="${_rotLab(k)} — ${flipWhy}" aria-pressed="false">${_ROT_BTN[k][1]}</button>`
+    : `<button type="button" class="prop-align-btn${on ? ' active' : ''}" id="${id[k]}" title="${_rotLab(k)}" aria-label="${_rotLab(k)}"${k === 'r90' ? '' : ` aria-pressed="${on}"`}>${_ROT_BTN[k][1]}</button>`;
   return `
       <div class="prop-row prop-rot-row">
-        <div class="prop-icon-input"><span class="prop-rot-scrub" id="${numberId}-scrub" title="좌우로 끌면 각도가 바뀐다">${_ROT_ICON}</span><input type="number" class="prop-number" id="${numberId}" min="${min}" max="${max}" step="1" value="${value}" aria-label="회전 각도"><span class="prop-unit">°</span></div>
+        <div class="prop-icon-input"><span class="prop-rot-scrub" id="${numberId}-scrub" title="${_EN() ? 'Drag to change the angle' : '좌우로 끌면 각도가 바뀐다'}">${_ROT_ICON}</span><input type="number" class="prop-number" id="${numberId}" min="${min}" max="${max}" step="1" value="${value}" aria-label="${_EN() ? 'Rotation' : '회전 각도'}"><span class="prop-unit">°</span></div>
         <div class="prop-align-group prop-rot-btns">${btn('r90', false)}${btn('fh', flipH)}${btn('fv', flipV)}</div>
       </div>`;
 }
@@ -790,10 +793,10 @@ export function rotRowHTML({ p, numberId, value = 0, flipH = false, flipV = fals
 function _rotRowOffHTML({ p, numberId, value, ids, min, max, why }) {
   const id = { r90: ids.r90 || `${p}-rot-90`, fh: ids.fh || `${p}-flip-h`, fv: ids.fv || `${p}-flip-v` };
   const dis = ` disabled aria-disabled="true" title="${why}"`;
-  const btn = (k) => `<button type="button" class="prop-align-btn" id="${id[k]}"${dis} aria-label="${_ROT_BTN[k][0]} — ${why}"${k === 'r90' ? '' : ' aria-pressed="false"'}>${_ROT_BTN[k][1]}</button>`;
+  const btn = (k) => `<button type="button" class="prop-align-btn" id="${id[k]}"${dis} aria-label="${_rotLab(k)} — ${why}"${k === 'r90' ? '' : ' aria-pressed="false"'}>${_ROT_BTN[k][1]}</button>`;
   return `
       <div class="prop-row prop-rot-row" data-rot-off title="${why}">
-        <div class="prop-icon-input"><span class="prop-rot-scrub" id="${numberId}-scrub" aria-disabled="true" title="${why}">${_ROT_ICON}</span><input type="number" class="prop-number" id="${numberId}" min="${min}" max="${max}" step="1" value="${value}" readonly aria-disabled="true" title="${why}" aria-label="회전 각도 — ${why}"><span class="prop-unit">°</span></div>
+        <div class="prop-icon-input"><span class="prop-rot-scrub" id="${numberId}-scrub" aria-disabled="true" title="${why}">${_ROT_ICON}</span><input type="number" class="prop-number" id="${numberId}" min="${min}" max="${max}" step="1" value="${value}" readonly aria-disabled="true" title="${why}" aria-label="${_EN() ? 'Rotation' : '회전 각도'} — ${why}"><span class="prop-unit">°</span></div>
         <div class="prop-align-group prop-rot-btns">${btn('r90')}${btn('fh')}${btn('fv')}</div>
       </div>`;
 }
@@ -814,7 +817,7 @@ export function wireRotRow({ p, numberId, host, ids = {}, scrubOnly = false } = 
     if (commit) n.dispatchEvent(new Event('change', { bubbles: true }));
   };
   if (!scrubOnly) document.getElementById(id.r90)?.addEventListener('click', () => set((parseInt(n.value) || 0) + 90, true));
-  if (!scrubOnly) for (const [k, axis, label] of [['fh', 'flipH', '좌우 반전'], ['fv', 'flipV', '상하 반전']]) {
+  if (!scrubOnly) for (const [k, axis, label] of [['fh', 'flipH', _rotLab('fh')], ['fv', 'flipV', _rotLab('fv')]]) {
     const b = document.getElementById(id[k]);
     b?.addEventListener('click', () => {
       const on = window.toggleFlip?.(host(), axis);

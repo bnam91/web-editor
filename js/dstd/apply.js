@@ -122,6 +122,7 @@ function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = 
   std.className = 'prop-std';
   std.innerHTML = ASM.sectionLook(APP, rows.map((r) => (X.lab[r.rid] ? { ...r, lab: X.lab[r.rid] } : r)), blk);   /* exc.lab = { rid: 라벨 } — 문서 이름표가 그 블럭에서 뜻을 잃을 때만 덮음(36 두 칠 다 «Color») */   /* blk = 머리 끝 칸 endOnly(카탈로그 endsFor · 9d0e0ca) · shortcut: 여러 블럭 항목은 첫 블럭으로 가름, endOnly 가 그 블럭들을 갈라 적으면 항목을 나눌 것 */
   std.querySelectorAll('.idline').forEach((e) => e.remove());
+  std.querySelectorAll('.slot[title]').forEach((e) => e.removeAttribute('title'));   /* 카탈로그 도구 글(asm.js:347 «<부품>@main · 눌러 바꾸기» · «눌러 부품 넣기» · 끝 칸 «…@main») 이 앱 칸 말풍선으로 샘 = 걷음(대성 e030771 ⑤(가) · 지디 판 · 깃발 켬만 = 이 길만) · 까닭 title(흐림·stateWhy)은 이 뒤에 붙어 무변 */
   /* 머리 끝 칸 열쇠 'head:end-<j>' = 앱 절 머리 단추를 표준 끝 칸으로 표시(절 머리 줄은 rows0 에서 빠지고 앱 머리가 그대로라 줄 열쇠 길로는 못 읽음 · 70·71·74 #sec-export-toggle · 지디 261227 ①) — ui-fold = 공용 접기 꼴 이름표만(CSS 0 · 공용 배선은 data-fold-for 라 안 붙음 · _panel-frame.js:117) */
   const H0 = docRows.find((r) => r.kind === 'sec');
   Object.keys(map).forEach((k) => { const m = /^head:end-(\d+)$/.exec(k); if (!m) return; const e = H0?.ends?.[+m[1]];
