@@ -301,7 +301,12 @@ export function dstdApply(panel, block) {
     const vals = Object.values({ ...(br.sec?.[K] || {}), ...(ent?.sec?.[K] || {}) }).flat().filter((v) => typeof v === 'string').map((v) => v.replaceAll('{p}', P));
     const has = (s) => vals.some((q) => { try { return s.querySelector(/^[.\[]/.test(q) ? q : '#' + CSS.escape(q)); } catch { return false; } });
     const got = G.special.filter(has);
-    if (got.length) { got.forEach((s) => { s.dataset.stdWasSec = s.dataset.sec; s.dataset.sec = K; s.dataset.secTab = 'design'; }); G[K] = got; G.special = G.special.filter((s) => !got.includes(s)); if (!G.special.length) delete G.special; }
+    if (got.length) { got.forEach((s) => { s.dataset.stdWasSec = s.dataset.sec; s.dataset.sec = K; s.dataset.secTab = 'design';
+      /* 끌어온 절 머리 = 표준 이름(35·36 «Step»·«Chat» → «Selection Colors» · _section-spec.js SECTION_TITLE · 탑-b·지디 261229 · 대성 허락 이 고침 한해) — 머리 글·data-title·접기 단추 data-fold-title·aria-label 넷 · data-sec-state 손 0(접기 기억·절 찾기 열쇠) · 75 Layout Guide 무변 */
+      const T = K === 'selection' && M5.SECTION_TITLE?.selection; if (!T) return;
+      const tt = s.querySelector(':scope > .prop-sec-head .prop-sec-title-text, :scope > .prop-section-title-row .prop-sec-title-text'); if (tt) tt.textContent = T;
+      if (s.dataset.title != null) s.dataset.title = T;
+      s.querySelectorAll(`.ui-fold[data-fold-for="${CSS.escape(s.id || '')}"]`).forEach((f) => { f.dataset.foldTitle = T; f.setAttribute('aria-label', `${f.getAttribute('aria-expanded') === 'false' ? 'Expand' : 'Collapse'} ${T.toLowerCase()}`); }); }); G[K] = got; G.special = G.special.filter((s) => !got.includes(s)); if (!G.special.length) delete G.special; }
   }
   for (const [K, secs] of Object.entries(G)) { try { applyDoc(K, secs, fam, st, block, panel); } catch (e) { console.warn('[dstd] 절 표준 그리기 실패 — 옛 몸 그대로', K, e); } }   /* 절 하나가 깨져도 패널은 열림 */
   try { applyComp(panel, block, fam, st); } catch (e) { console.warn('[dstd] Component 절 표준 그리기 실패 — 옛 몸 그대로', e); }
