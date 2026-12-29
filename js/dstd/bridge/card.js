@@ -135,7 +135,7 @@ export default {
       exc: {
         layout: { skip: ['dimensions', 'clip-content'] },
         typography: { skipWhy: { 'weight-size:0-0': '채팅 그리개는 글 크기 하나만 읽음(chat-block.js:87 fontSize · 굵기 기능 없음)' }, skip: TYPO_SIZE_ONLY },
-        fill: { skip: FILL_NONE },
+        fill: { skip: FILL_NONE, lab: { color: '@lbl-left-fill', 'part-color': '@lbl-right-fill' } },   /* 두 줄 다 «Color» = 어느 말풍선인지 모름 → 옛 이름(prop-chat.js:207·209 · ⑫) */
         effects: { skip: ['*'] }, selection: { skip: ['*'], skipWhy: { '*': '채팅 두 글자색은 Component Chat 절에 있어요(한 집 · 지디 261227 36 (나) · prop-chat.js:213-214)' } },
       } },
     { sel: '.qa-block', p: 'qa', block: '54', compDoc: 'section-component-54@main',   /* 새 문서 54(D4h 1443de4) — Ticket 읽기 전용 셋 · 앱 칸 id 없음 → 줄째 값 글(prop-qa.js:44-50) */

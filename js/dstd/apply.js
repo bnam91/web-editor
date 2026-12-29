@@ -68,7 +68,7 @@ const pick = (br, block) => (br.byBlock || []).find((e) => e.sel && block?.match
 const blkOf = (ent) => (ent?.block ? String(ent.block).split(',') : [/section-component-([^@]+)@main/.exec(ent?.compDoc || '')?.[1]].filter(Boolean));
 /* not(카탈로그 1b9ce2a): 패널의 블럭이 모두 not 일 때만 줄 뺌 — 한 블럭이라도 쓰면 그림(기능 잃음 0) */
 const onlyOk = (r, bs) => (!r.only || r.only.some((b) => bs.includes(b))) && !(r.not && bs.length && bs.every((b) => r.not.includes(b)));
-const mergeX = (a = {}, b = {}) => ({ keepOld: [...(a.keepOld || []), ...(b.keepOld || [])], skip: [...(a.skip || []), ...(b.skip || [])], keepRest: [...(a.keepRest || []), ...(b.keepRest || [])], dim: { ...(a.dim || {}), ...(b.dim || {}) }, dimIfMissing: { ...(a.dimIfMissing || {}), ...(b.dimIfMissing || {}) }, mean: { ...(a.mean || {}), ...(b.mean || {}) }, drop: [...(a.drop || []), ...(b.drop || [])], invert: [...(a.invert || []), ...(b.invert || [])] });
+const mergeX = (a = {}, b = {}) => ({ keepOld: [...(a.keepOld || []), ...(b.keepOld || [])], skip: [...(a.skip || []), ...(b.skip || [])], keepRest: [...(a.keepRest || []), ...(b.keepRest || [])], dim: { ...(a.dim || {}), ...(b.dim || {}) }, dimIfMissing: { ...(a.dimIfMissing || {}), ...(b.dimIfMissing || {}) }, mean: { ...(a.mean || {}), ...(b.mean || {}) }, lab: { ...(a.lab || {}), ...(b.lab || {}) }, drop: [...(a.drop || []), ...(b.drop || [])], invert: [...(a.invert || []), ...(b.invert || [])] });
 const DOC_OF = { size: 'layout', padding: 'layout' };
 const SKIP_SECS = new Set(['export']);   /* export = 다리에 export 열쇠 있는 블럭만 표준(지디 261227 ⓔ9 · 70·71·74 frame.js:127) · 열쇠 없는 grid·page 는 옛 몸 그대로 */   /* template = 그 블럭 byBlock 에 template 다리 있을 때만(판정 ⑤ · 없으면 옛 몸 그대로) */
 const WRAP = '.prop-icon-input, .prop-color-field, .ui-check';   /* .ui-check = 체크 + 라벨 글째(261223 · Clip content 등 라벨 떨어짐) */
@@ -111,7 +111,7 @@ function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = 
   const modOf = (row) => row.parentElement?.closest('[data-mod][data-rid]')?.dataset.rid;
   const kOf = (row, k) => { const m = modOf(row); return m && map[`${m}/${k}`] !== undefined ? `${m}/${k}` : k; };
   const place = (L) => { if (L.n.closest('.prop-std')) return L.n; const body0 = L.n.closest('.prop-sec-body'); const box = L.n.parentElement?.closest('.prop-icon-input'); const sh = shellWrap(box && body0?.contains(box) && box.querySelectorAll(CTRL).length === 1 ? box : L.n, body0); return sh; };   /* 숫자 칸 = 상자째(끌기 손잡이 -scrub·단위 px 같이 · 지디 261227 blk62 «한 기능 한 집» · 라이너 글자 크기 등) — 상자에 칸이 하나일 때만 */
-  const rows0 = docRows.filter((r) => r.kind !== 'sec' && r.kind !== 'sub');
+  const rows0 = docRows.filter((r) => r.kind !== 'sec' && r.kind !== 'sub').map((r) => (X.lab[r.rid] ? { ...r, lab: X.lab[r.rid] } : r));   /* exc.lab = { rid: 라벨 } — 문서 이름표가 그 블럭에서 뜻을 잃을 때만 덮음(36 두 칠 다 «Color») */
   /* mol-hint 줄 val 글(«Ratio» 등 · labels 키) = 틀이 그린 글을 앱도 보임(지디 261227 판 (가)) — 다리 열쇠 없는 칸만 · 앱 칸이 오면 그것 */
   const HINT = new Set(docRows.filter((r) => r.mol === 'mol-hint' && r.val && r.rid).map((r) => r.rid));
   const rows = st.form === 'asis' ? rows0 : rows0.map((r) => (r.mod ? r : { ...r, label: st.form }));
