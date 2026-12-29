@@ -111,8 +111,8 @@ export function showChatProperties(block) {
       const starsPreview = '★'.repeat(starsVal) + '☆'.repeat(5 - starsVal);
       const starsRowHtml = `
         <div class="chb-prop-stars-row" data-idx="${i}" style="display:flex;align-items:center;gap:6px;margin-top:6px;font-size:11px;white-space:nowrap">
-          ${checkHTML({ label: 'Rating', checked: hasStars, cls: 'chb-stars-toggle', attrs: `data-idx="${i}" title="말풍선 상단에 별점 표시"` })}
-          <input type="number" class="chb-stars-num prop-number" data-idx="${i}" min="0" max="5" value="${starsVal}" ${hasStars ? '' : 'readonly aria-disabled="true" title="«별점» 을 켜면 점수를 고칠 수 있어요"'} style="width:48px">
+          ${checkHTML({ label: 'Rating', checked: hasStars, cls: 'chb-stars-toggle', attrs: `data-idx="${i}" title="${window.dstdApply?.FAMILY?.card ? 'Show a rating above the bubble' : '말풍선 상단에 별점 표시'}"` })}
+          <input type="number" class="chb-stars-num prop-number" data-idx="${i}" min="0" max="5" value="${starsVal}" ${hasStars ? '' : `readonly aria-disabled="true" title="${window.dstdApply?.FAMILY?.card ? 'Turn on Rating to edit the score' : '«별점» 을 켜면 점수를 고칠 수 있어요'}"`} style="width:48px">
           <span class="chb-stars-preview" data-idx="${i}" style="color:${STAR_FILL_ON};letter-spacing:1px;${hasStars ? '' : 'opacity:0.3'}">${starsPreview}</span>
         </div>`;
       const profileFieldsHtml = showProfileFields ? `
@@ -129,11 +129,11 @@ export function showChatProperties(block) {
         style="margin-bottom:8px;padding:8px;background:#1a1a1a;border:1px solid #2a2a2a;border-radius:6px">
         <div style="display:flex;align-items:center;gap:6px">
           <div style="display:flex;gap:2px">
-            <button class="prop-align-btn chb-align-btn ${isLeft ? 'active' : ''}" data-idx="${i}" data-dir="left" title="좌측 정렬"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><line x1="1" y1="3" x2="13" y2="3"/><line x1="1" y1="6" x2="9" y2="6"/><line x1="1" y1="9" x2="11" y2="9"/><line x1="1" y1="12" x2="7" y2="12"/></svg></button>
-            <button class="prop-align-btn chb-align-btn ${!isLeft ? 'active' : ''}" data-idx="${i}" data-dir="right" title="우측 정렬"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><line x1="1" y1="3" x2="13" y2="3"/><line x1="5" y1="6" x2="13" y2="6"/><line x1="3" y1="9" x2="13" y2="9"/><line x1="7" y1="12" x2="13" y2="12"/></svg></button>
+            <button class="prop-align-btn chb-align-btn ${isLeft ? 'active' : ''}" data-idx="${i}" data-dir="left" title="${window.dstdApply?.FAMILY?.card ? 'Left' : '좌측 정렬'}"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><line x1="1" y1="3" x2="13" y2="3"/><line x1="1" y1="6" x2="9" y2="6"/><line x1="1" y1="9" x2="11" y2="9"/><line x1="1" y1="12" x2="7" y2="12"/></svg></button>
+            <button class="prop-align-btn chb-align-btn ${!isLeft ? 'active' : ''}" data-idx="${i}" data-dir="right" title="${window.dstdApply?.FAMILY?.card ? 'Right' : '우측 정렬'}"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><line x1="1" y1="3" x2="13" y2="3"/><line x1="5" y1="6" x2="13" y2="6"/><line x1="3" y1="9" x2="13" y2="9"/><line x1="7" y1="12" x2="13" y2="12"/></svg></button>
           </div>
           <span style="flex:1;font-size:10px;color:#666">Message ${i + 1}</span>
-          <button type="button" class="prop-icon-btn chb-del-btn" data-idx="${i}" title="삭제" aria-label="삭제">−</button>
+          <button type="button" class="prop-icon-btn chb-del-btn" data-idx="${i}" title="${window.dstdApply?.FAMILY?.card ? 'Remove' : '삭제'}" aria-label="${window.dstdApply?.FAMILY?.card ? 'Remove' : '삭제'}">−</button>
         </div>
         ${profileFieldsHtml}
         ${starsRowHtml}
@@ -176,7 +176,7 @@ export function showChatProperties(block) {
       /* ★표준 Layout L2~L4(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 옛 *-range 슬라이더 여섯 걷음 · 숫자 칸 id·키·범위(CHAT_NUM_BOUNDS) 무변
          최대폭·꼬리·프로필·프로필 간격·말풍선 패딩 = 블럭 슬롯 숫자(layoutSlotNumberHTML) · 패딩 = 네 면 한 값(allId) · 간격(chb-gap) = 표준 Gap 슬롯 */
       /* 미카사 20판 B 곁 — «말풍선 최대폭» 이 라벨 칸에서 잘림 → 짧은 낱말 «최대폭» + title 툴팁 · 읽기 이름(aria-label)은 온 낱말 그대로 · 부품(_layout-section) 손 0 */
-      sec('size', `${layoutSlotNumberHTML({ id: 'chb-bubble-maxw-val', label: 'Max width', min: B.bubbleMaxW.min, max: B.bubbleMaxW.max, value: bubbleMaxW }).replace('<span class="prop-label">Max width</span>', '<span class="prop-label" title="말풍선 최대폭(%)">Max width</span>').replace('aria-label="Max width"', 'aria-label="말풍선 최대폭"')}${layoutSlotNumberHTML({ id: 'chb-tail-val', label: 'Tail size', min: B.tailScale.min, max: B.tailScale.max, value: tailScale })}${layoutSlotNumberHTML({ id: 'chb-profile-size-num', label: 'Profile', min: B.profileSize.min, max: B.profileSize.max, value: profileSize })}`),
+      sec('size', `${layoutSlotNumberHTML({ id: 'chb-bubble-maxw-val', label: 'Max width', min: B.bubbleMaxW.min, max: B.bubbleMaxW.max, value: bubbleMaxW }).replace('<span class="prop-label">Max width</span>', '<span class="prop-label" title="' + (window.dstdApply?.FAMILY?.card ? 'Bubble max width (%)' : '말풍선 최대폭(%)') + '">Max width</span>').replace('aria-label="Max width"', 'aria-label="' + (window.dstdApply?.FAMILY?.card ? 'Bubble max width' : '말풍선 최대폭') + '"')}${layoutSlotNumberHTML({ id: 'chb-tail-val', label: 'Tail size', min: B.tailScale.min, max: B.tailScale.max, value: tailScale })}${layoutSlotNumberHTML({ id: 'chb-profile-size-num', label: 'Profile', min: B.profileSize.min, max: B.profileSize.max, value: profileSize })}`),
       sec('layout', `${layoutGapSlotHTML({ id: 'chb-gap', value: gap, min: B.gap.min, max: B.gap.max })}${layoutSlotNumberHTML({ id: 'chb-profile-gap-num', label: 'Profile gap', min: B.profileGap.min, max: B.profileGap.max, value: profileGap })}<div data-own="layout">${layoutSlotNumberHTML({ id: 'chb-profile-y-num', label: 'Profile position', min: B.profileOffsetY.min, max: B.profileOffsetY.max, value: profileOffsetY })}</div>`),   /* 표준 128 — 프로필 Y(말풍선 옆 프로필 세로 어긋남)는 블럭 위치가 아니다 → Position 에서 Layout 으로 · 슬라이더 걷음 · data-own = id 의 y 단어가 Position 으로 끄는 것을 막는다 */
       sec('padding', `${layoutPadSlotHTML({ allId: 'chb-padding-val', all: padding, min: B.padding.min, max: B.padding.max })}${layoutSlotNumberHTML({ id: 'chb-bubble-padding-val', label: 'Bubble padding', min: B.bubblePadding.min, max: B.bubblePadding.max, value: bubblePadding })}${/* C8 A(13320) — 패딩 제외 = 공용 체크 줄(id·키·배선 무변) */ layoutPadExcludeClipHTML({ exclude: { id: 'chb-fullbleed-toggle', checked: fullBleed } })}
 `),
