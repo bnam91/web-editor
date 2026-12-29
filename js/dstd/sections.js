@@ -4756,7 +4756,7 @@ export default {
  },
  "section-component-40@main": {
   "id": "section-component-40@main",
-  "saved": "2026-12-29T15:55:23.562Z",
+  "saved": "2026-12-29T15:59:54.628Z",
   "rows": [
    {
     "kind": "sec",
@@ -4776,8 +4776,8 @@ export default {
     "label": "short",
     "lab": "@lbl-preset",
     "rid": "cpn-preset",
-    "note": "#prop-align-btn · js/props/_coin-look.js:56 · 8910 40#0 kindRow · A · catfix: 칩 다섯 → 고르개 + ↻ 다시 입힘 #cpn-preset-reapply(CTGTB4 40#0 · 지디 261230 G1 판 ①) · 라벨 앱 화면 글 «Preset»(지디 261225 ①)",
-    "end": "end-slot-redraw"
+    "note": "#prop-align-btn · js/props/_coin-look.js:56 · 8910 40#0 kindRow · A · catfix: 칩 다섯 → 고르개 + 끝 칸 ↺ 다시 입힘 #cpn-preset-reapply(CTGTB4 40#0 · 지디 261230 G1 판 ①) · 라벨 앱 화면 글 «Preset»(지디 261225 ①)",
+    "end": "end-slot-reset"
    },
    {
     "kind": "sec",
