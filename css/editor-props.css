@@ -1293,8 +1293,9 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .prop-row[data-sec-item] > .prop-label { width: auto; min-width: var(--ui-form-label-w); }   /* 목록 줄 라벨 = 56 하한 · 긴 이름만 늘어남(쿠폰 «스텁/머리 글자» 63 이 잘리던 것) */
 /* LABEL-ELLIPSIS-OFF-TOO-0917-01(0.9.16 · 깃발 끔 옛 패널만 = dstd 가 안 그린 절 :not([data-std-doc]) · 켬 무변) — 라벨 «…» 를 칸 쪽 넓힘으로(글·글씨 손 0)
    ① Comparison 칼럼 이름(«Column 2» 60/56) = 라벨 혼자 줄 · 옆이 − 단추뿐 → 라벨 글 폭(하한 56) */
-.prop-section:not([data-std-doc]) [data-sec-item] > .prop-row > .prop-label:only-child,
-.prop-section:not([data-std-doc]) [data-sec-item] > .prop-row > .prop-label:has(+ .cmp-col-del) { width: auto; min-width: var(--ui-form-label-w); }
+.prop-section [data-sec-item] > .prop-row > .prop-label:only-child,
+.prop-section [data-sec-item] > .prop-row > .prop-label:has(+ .cmp-col-del),
+.prop-section[data-std-doc] .prop-row > .prop-label:only-child { width: auto; min-width: var(--ui-form-label-w); }   /* label-ovf ①(지디·대성 261230): 켬까지 넓힘 — 43 Content 열 머리(prop-comparison.js:98) · 켬 Column Colors 열 머리(:105 · [data-sec-item] 밖 = 셋째 줄) «Column 2 ★» 60/56 · 끔 = 옛 두 줄 그대로 걸림(바이트 무변) */
 /* ② CardList «Label position»(68/56) · «Fill (all cards)»(64/56) — 라벨 글 폭(하한 56) · 옆 단추 묶음은 줄어드는 단추 규칙(:533)이 받음 */
 .prop-section:not([data-std-doc]) .prop-row > .prop-label[title="Label position"]:has(+ .prop-align-group),
 .prop-section:not([data-std-doc]) #cvb-text-area-controls > .prop-label { width: auto; min-width: var(--ui-form-label-w); }
@@ -1624,9 +1625,12 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .prop-std .toplab { grid-column: 1 / 7; }   /* 줄 위 라벨 = 6 칸 전폭(8910 catalog.css .cat-asm .toplab 1 / 7 · «Dimensions» 178/178 안 잘림) · 짧은 라벨은 asm 인라인 1 / span 2 그대로 */
 /* 짧은 라벨 «…» 0(⑩ · 43 Content text size · 35 Description size · 09 Preset name) — 라벨 두 칸(57)보다 긴 글이면 그 두 칸만 글 폭까지 늘고 값 칸이 준다 · 57 안에 드는 라벨은 자리 그대로 */
 .prop-std .look:has(> .toplab[style*="span 2"]) { grid-template-columns: repeat(2, minmax(min-content, 1fr)) repeat(4, minmax(0, 1fr)) calc(var(--ui-opt-col-w) - var(--ui-space-1_5)); }
-/* Mode 단추 둘(28·39·48 #ss-layout-mode)이 한 덩이로 반 칸에 들고 옆 반 칸이 빔 → «Freeform» 잘림(⑩) · 빈 칸까지 두 칸을 씀 */
-.prop-std [data-rid="ss-layout-mode"] .slot:has(+ .slot[data-std-empty]) { grid-column: 1 / -1; }
-.prop-std [data-rid="ss-layout-mode"] .slot[data-std-empty] { display: none; }
+/* label-ovf ③ 공용(지디·대성 261230 · 옛 Mode 한 줄 규칙 갈음) — 단추 묶음(type·align group) 든 칸 뒤가 다 빈 칸(data-std-empty · 흐림 data-std-dim 아님)이면 그 칸이 빈 칸까지 씀 · 빈 칸 숨김
+   28·39·48 Mode «Freeform» 잘림(⑩) · 29 열 안 줄 Image·Align 단추 10 < 아이콘 14 · 29 Align·30 Vertical 세로 쌓임 · 흐림 칸 있는 줄 손 0 */
+.prop-std .look :has(> .slot :is(.prop-type-group, .prop-align-group)):has(> .slot:not([data-std-empty]) + .slot[data-std-empty]):not(:has(> .slot[data-std-dim], > .slot:not([data-std-empty]) ~ .slot:not([data-std-empty]), > .slot[data-std-empty] ~ .slot:not([data-std-empty]))) { --std-grp-solo-col: 1 / -1; --std-grp-solo-hide: none; }   /* 칸 줄(.slot 부모) = 찬 칸 하나(단추 묶음)가 맨 앞 · 뒤 다 빈 칸 · 흐림 0 → 표식만(:has 는 주어 자리만 · C1) */
+.prop-std .look .slot > * { --std-grp-solo-col: initial; --std-grp-solo-hide: initial; }   /* 칸 안 겹 줄로 안 내려감 */
+.prop-std .look .slot:where(:not([data-std-empty])) { grid-column: var(--std-grp-solo-col, auto); }
+.prop-std .look .slot:where([data-std-empty]:not([data-std-dim])) { display: var(--std-grp-solo-hide, flex); }   /* 짝 없는 줄 = :1615 flex 그대로 · 같은 무게(:where) = rid 규칙(Preset :1524)이 이김 */
 /* 09 «Preset name» 줄(#lg-preset-name-row = 입력 + 확인 + 취소) — 라벨 옆 칸이면 입력칸 18(옛 99) · 취소가 밖으로 잘림(⑩) → 라벨 위 · 줄은 전폭 · 닫혀 있으면(prop-label-group.js closeName) 이름표째 숨김 */
 .prop-std [data-rid="lg-preset-name-input"] .look > .toplab { grid-column: 1 / 7 !important; }
 .prop-std [data-rid="lg-preset-name-input"] .look > .toplab + div { grid-column: 1 / -1 !important; }   /* 빈 끝 칸(22 + 틈 6)까지 = 옛 줄 폭 211 · 입력칸 99 */
