@@ -111,10 +111,10 @@ function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = 
   const modOf = (row) => row.parentElement?.closest('[data-mod][data-rid]')?.dataset.rid;
   const kOf = (row, k) => { const m = modOf(row); return m && map[`${m}/${k}`] !== undefined ? `${m}/${k}` : k; };
   const place = (L) => { if (L.n.closest('.prop-std')) return L.n; const body0 = L.n.closest('.prop-sec-body'); const box = L.n.parentElement?.closest('.prop-icon-input'); const sh = shellWrap(box && body0?.contains(box) && box.querySelectorAll(CTRL).length === 1 ? box : L.n, body0); return sh; };   /* 숫자 칸 = 상자째(끌기 손잡이 -scrub·단위 px 같이 · 지디 261227 blk62 «한 기능 한 집» · 라이너 글자 크기 등) — 상자에 칸이 하나일 때만 */
-  const rows0 = docRows.filter((r) => r.kind !== 'sec' && r.kind !== 'sub').map((r) => (X.lab[r.rid] ? { ...r, lab: X.lab[r.rid] } : r));   /* exc.lab = { rid: 라벨 } — 문서 이름표가 그 블럭에서 뜻을 잃을 때만 덮음(36 두 칠 다 «Color») */
+  const rows0 = docRows.filter((r) => r.kind !== 'sec' && r.kind !== 'sub');
   /* mol-hint 줄 val 글(«Ratio» 등 · labels 키) = 틀이 그린 글을 앱도 보임(지디 261227 판 (가)) — 다리 열쇠 없는 칸만 · 앱 칸이 오면 그것 */
   const HINT = new Set(docRows.filter((r) => r.mol === 'mol-hint' && r.val && r.rid).map((r) => r.rid));
-  const rows = st.form === 'asis' ? rows0 : rows0.map((r) => (r.mod ? r : { ...r, label: st.form }));
+  const rows = (st.form === 'asis' ? rows0 : rows0.map((r) => (r.mod ? r : { ...r, label: st.form }))).map((r) => (X.lab[r.rid] ? { ...r, lab: X.lab[r.rid] } : r));   /* exc.lab = { rid: 라벨 } — 문서 이름표가 그 블럭에서 뜻을 잃을 때만 덮음(36 두 칠 다 «Color») */
   std = document.createElement('div');
   std.className = 'prop-std';
   std.innerHTML = ASM.sectionLook(APP, rows, blk);   /* blk = 머리 끝 칸 endOnly(카탈로그 endsFor · 9d0e0ca) · shortcut: 여러 블럭 항목은 첫 블럭으로 가름, endOnly 가 그 블럭들을 갈라 적으면 항목을 나눌 것 */
