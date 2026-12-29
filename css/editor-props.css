@@ -1664,3 +1664,5 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .prop-std [data-rid="padding-guide"] .slot:has(> [data-std-shell] .ui-check, > .ui-check) { min-width: max-content; }
 /* P2(현빈 UX 판 · G1 g1-ux14-tb.md P2 · 지디) — 막힌 «Also align text» 사슬(_helpers.js:443 _alignTextChainHTML off · overlay-float.js:1394 _paintChain 이 뒤에 막음 = aria-disabled) = 안 보임 · visibility 라 줄 끝 자리 폭 그대로(이웃 안 밀림 · 초점·읽기 0) · 안 막힌 사슬 무변 · 깃발 무관 */
 [data-align-text-chain][aria-disabled="true"] { visibility: hidden; }
+/* 현빈 261230 흐림 ⓐ(지디 · 탑-b 조각 rp-requests 3) — 깃발 켬(.prop-std 안)이면 막힌 «Also align text» 사슬을 숨기지 않고 흐림(흐림 꼴은 위 aria-disabled 규칙 그대로) · 끔 옛 패널 = 위 P2 숨김 그대로 */
+.prop-std [data-align-text-chain][aria-disabled="true"] { visibility: visible; }
