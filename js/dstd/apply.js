@@ -114,10 +114,10 @@ function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = 
   const rows0 = docRows.filter((r) => r.kind !== 'sec' && r.kind !== 'sub');
   /* mol-hint 줄 val 글(«Ratio» 등 · labels 키) = 틀이 그린 글을 앱도 보임(지디 261227 판 (가)) — 다리 열쇠 없는 칸만 · 앱 칸이 오면 그것 */
   const HINT = new Set(docRows.filter((r) => r.mol === 'mol-hint' && r.val && r.rid).map((r) => r.rid));
-  const rows = (st.form === 'asis' ? rows0 : rows0.map((r) => (r.mod ? r : { ...r, label: st.form }))).map((r) => (X.lab[r.rid] ? { ...r, lab: X.lab[r.rid] } : r));   /* exc.lab = { rid: 라벨 } — 문서 이름표가 그 블럭에서 뜻을 잃을 때만 덮음(36 두 칠 다 «Color») */
+  const rows = st.form === 'asis' ? rows0 : rows0.map((r) => (r.mod ? r : { ...r, label: st.form }));
   std = document.createElement('div');
   std.className = 'prop-std';
-  std.innerHTML = ASM.sectionLook(APP, rows, blk);   /* blk = 머리 끝 칸 endOnly(카탈로그 endsFor · 9d0e0ca) · shortcut: 여러 블럭 항목은 첫 블럭으로 가름, endOnly 가 그 블럭들을 갈라 적으면 항목을 나눌 것 */
+  std.innerHTML = ASM.sectionLook(APP, rows.map((r) => (X.lab[r.rid] ? { ...r, lab: X.lab[r.rid] } : r)), blk);   /* exc.lab = { rid: 라벨 } — 문서 이름표가 그 블럭에서 뜻을 잃을 때만 덮음(36 두 칠 다 «Color») */   /* blk = 머리 끝 칸 endOnly(카탈로그 endsFor · 9d0e0ca) · shortcut: 여러 블럭 항목은 첫 블럭으로 가름, endOnly 가 그 블럭들을 갈라 적으면 항목을 나눌 것 */
   std.querySelectorAll('.idline').forEach((e) => e.remove());
   /* 머리 끝 칸 열쇠 'head:end-<j>' = 앱 절 머리 단추를 표준 끝 칸으로 표시(절 머리 줄은 rows0 에서 빠지고 앱 머리가 그대로라 줄 열쇠 길로는 못 읽음 · 70·71·74 #sec-export-toggle · 지디 261227 ①) — ui-fold = 공용 접기 꼴 이름표만(CSS 0 · 공용 배선은 data-fold-for 라 안 붙음 · _panel-frame.js:117) */
   const H0 = docRows.find((r) => r.kind === 'sec');
