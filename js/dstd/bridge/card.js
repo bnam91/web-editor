@@ -175,6 +175,7 @@ export default {
           'card-grad-stop:0-0': '[id="cvb-grad-stop-row"][style*="flex"] [id="cvb-grad-stop-slider"]', 'card-grad-stop:0-1': '[id="cvb-grad-stop-row"][style*="flex"] [id="cvb-grad-stop-number"]' },
       },
       exc: {
+        position: { unskip: ['rotation'] },   /* 묶음 공통 skip rotation(회전 없는 블럭)에서 31 만 풂 — 카드 묶음에서 앱 회전 줄이 있는 블럭은 31 뿐(prop-canvas.js rot) */
         layout: { skip: ['dimensions:end', 'clip-content'] },
         typography: { skip: ['text-style', 'line-height'] },
         /* 칸이 표준 줄로 나간 뒤 라벨만 남는 앱 줄 걷음 */
