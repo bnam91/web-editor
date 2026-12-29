@@ -23,7 +23,7 @@ import { fxAddOffHTML } from '../effects-registry.js';
 import { typoAlignOffRowHTML } from './prop-text-template.js';
 
 /* ★C8b 09 — 태그 묶음에 저장 키가 없는 표준 칸 = 흐림 + 까닭(새 키 0) · 절 key → 까닭 · 그린 뒤 _lgDimNA 가 그 절 칸을 막는다 */
-const LG_NA = {
+const LG_NA_KO = {
   typography: '태그 글꼴은 크기·굵기만 저장돼요',   // #124 — 크기·굵기 = 태그 style.fontSize/fontWeight(새 키 · 없으면 CSS 26px/700 그대로)
   strokeAlign: '태그 테두리는 안쪽에만 그려져요(CSS border) — 위치는 못 바꿔요',
   gif: '태그 묶음은 아직 GIF 를 못 만들어요',
@@ -33,6 +33,18 @@ const LG_NA = {
   width: '흐름 안 태그 묶음은 줄 폭을 채워요',
   padX: '태그 좌우 안쪽 여백은 저장 칸이 없어요(CSS 고정)',
 };
+/* 켬 영어(껍데기 title · 대성 낱말 표 shell-title-words-ds.md e25d1ac7 · 지디 판 261230) — ★깃발은 «읽을 때»(그릴 때) 본다: 모듈 맨 위에서 고르면 부팅 뒤 켠 깃발을 놓친다(prop-cert 흠) · 끔 = 옛 한글 바이트 */
+const LG_NA_EN = {
+  typography: 'Tags only save font size and weight',
+  strokeAlign: "Tag strokes are always inside — the position can't change",
+  gif: "Tag groups can't export a GIF yet",
+  fillBound: 'Using a shape variable — unlink it in Appearance to edit the color',
+  rot: "Tag groups can't rotate or flip",
+  kind: "A tag group can't change to a text block type",
+  width: 'In the layout flow, a tag group fills the row width',
+  padX: 'Horizontal tag padding is fixed',
+};
+const LG_NA = new Proxy(LG_NA_KO, { get: (ko, k) => (globalThis.dstdApply?.FAMILY?.text && LG_NA_EN[k]) || ko[k] });
 function _lgDimNA(root, q, why, keep = '') {
   root.querySelectorAll?.(`${q} :is(input, select, button, textarea):not([data-fold-for])${keep}`).forEach((el) => { if (el.matches('input:not([type]), input[type="text"], input[type="number"], textarea')) { setFieldOff(el, true); el.title = why; } else setCtlOff(el, true, why); });   // #176 disabled 0
 }
