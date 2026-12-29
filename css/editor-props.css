@@ -1489,9 +1489,9 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 /* 이미지 비율 띠(프리셋 단추 여섯 · 3열) — 라벨 옆 120 이면 단추 37 이라 «Standard» 잘림(⑪) → 라벨 위 · 띠는 끝 칸까지 = 옛 패널 폭 211 */
 .prop-std [data-rid="prop-type-group"] .look > .toplab:has(+ div .prop-preset-btn) { grid-column: 1 / 7 !important; }
 .prop-std [data-rid="prop-type-group"] .look > .toplab + div:has(.prop-preset-btn) { grid-column: 1 / -1 !important; }
-/* 칠 덩이째(색 칸 + 눈 + −) 온 Color 줄 — 라벨 옆 120 이면 색 칸 64~92 라 hex 가 사라지거나 잘림(⑪ · 챗·이너카드·쿠폰·캔버스) → 라벨 위 · 덩이는 몸 전폭 183 = 옛 패널 폭 */
-.prop-std [data-rid="color"] .look > .toplab:has(+ div .ui-fill:not([data-std-shell])) { grid-column: 1 / 7 !important; }
-.prop-std [data-rid="color"] .look > .toplab + div:has(.ui-fill:not([data-std-shell])) { grid-column: 1 / 7 !important; }
+/* 칠 덩이째(색 칸 + 눈 + −) 온 Color 줄 — 라벨 옆 120 이면 색 칸 64~92 라 hex 가 사라지거나 잘림(⑪ · 챗·이너카드·쿠폰·캔버스·칠 켠 인포카드 꼴) · 빈 칠·단추 없는 줄은 그대로 → 라벨 위 · 덩이는 몸 전폭 183 = 옛 패널 폭 */
+.prop-std [data-rid="color"] .look > .toplab:has(+ div .ui-fill:not([data-std-shell]) .ui-f-row > button) { grid-column: 1 / 7 !important; }
+.prop-std [data-rid="color"] .look > .toplab + div:has(.ui-fill:not([data-std-shell]) .ui-f-row > button) { grid-column: 1 / 7 !important; }
 /* 37 Preset 고르기 — 옆 반 칸이 비는데 반 칸(58)에 들어 «Default» 잘림(⑪) → 빈 칸까지 씀 */
 .prop-std [data-rid="grd-ifg-preset"] .slot:has(+ .slot[data-std-empty]) { grid-column: 1 / -1; }
 .prop-std [data-rid="grd-ifg-preset"] .slot[data-std-empty] { display: none; }
