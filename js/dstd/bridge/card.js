@@ -41,14 +41,17 @@ export default {
         fill: { skip: FILL_NONE },
         typography: { skip: ['*'] }, effects: { skip: ['*'] },
       } },
-    { sel: '.infocard-block[data-variant="review"]', p: 'ifc', block: '52',
+    { sel: '.infocard-block[data-variant="review"]', p: 'ifc', block: '52', compDoc: 'section-component-52@main',   /* 옛 패널 6 표준(카탈로그 5a83a34) */
       sec: { template: TPL,
+        kind: { 'ifc-variant:0-0': 'ifc-variant' },
+        content: IFC_CONTENT(['stars', 'author', 'body', 'date']),
+        layout: { 'indiv-pad': 'ifc-pad-number' },
         fill: { 'color:0-0': 'ifc-fill-box' },
         selection: { 'accent:0-0': 'ifc-accent-field', 'text-color:0-0': 'ifc-text-field', 'secondary:0-0': 'ifc-sub-field' },
       },
       exc: {
         fill: { skip: FILL_NONE },
-        layout: { skip: ['*'] }, typography: { skip: ['*'] }, effects: { skip: ['*'] },
+        typography: { skip: ['*'] }, effects: { skip: ['*'] },
       } },
     { sel: '.infocard-block[data-variant="countup"]', p: 'ifc', block: '53', compDoc: 'section-component-53@main',   /* 49 와 같은 줄(카탈로그 5a83a34) */
       sec: { template: TPL,
