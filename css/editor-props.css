@@ -399,6 +399,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
    label.ui-check(클릭 표적 · 글 클릭도 토글) > input.ui-check-box + span.ui-check-label. 막힘 = [aria-disabled="true"](초점·hover 는 옴 → P6 까닭 툴팁) · 색·크기 = --ui-check-* 만(리터럴 0) */
 .ui-check { display: inline-flex; align-items: center; gap: var(--ui-check-gap); min-height: var(--ui-input-h); min-width: 0; cursor: pointer; color: var(--ui-text-main); font-size: var(--ui-fs-base); user-select: none; }
 .ui-check-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.prop-std .chb-prop-stars-row { flex-wrap: wrap; }   /* 둘째 손질(G4 P-rating.png · 지디 «밀리면 줄 감싸기»): 라벨 제 폭 뒤 별 미리보기가 줄 끝 넘으면 아래 줄로(인라인 style 에 flex-wrap 없음 · 틈 = 그 줄 gap) */
 .prop-std .chb-prop-stars-row .ui-check { flex-shrink: 0; }   /* CHAT36-PANEL-CATALOG-01 ③ — 깃발 켬 36 별점 줄 «Rating» 이 «Rat…» 로 줄던 것: 체크 칸이 줄 안에서 안 줄어듦(글 줄임·글씨 손 0 · 끔 옛 패널 = .prop-std 밖이라 무변) */
 .ui-check-box { appearance: none; -webkit-appearance: none; margin: 0; flex: 0 0 auto; width: var(--ui-check-size); height: var(--ui-check-size); display: grid; place-content: center;
   border: thin solid var(--ui-check-border); border-radius: var(--ui-check-radius); background: var(--ui-check-bg); cursor: pointer; transition: background 0.12s, border-color 0.12s; }
