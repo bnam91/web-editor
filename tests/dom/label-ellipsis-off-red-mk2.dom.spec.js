@@ -328,3 +328,155 @@ test('켬 12 인용구 Layout·Align 단추 글 다 보임 · 폭 ≥ 아이콘 
   expect([...txt].sort(), '★단추 글 · 잰 ' + JSON.stringify(txt)).toEqual(['One line', 'Post', 'Pre', 'Stack']);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* ── srv-탑 덧 3자리(지디 판 261230 · 기대 먼저 grade-in/미카사2-expect-reroll-lock-annot-261230.md 4bc066ff) · 빨 = 6c9c3d966 ── */
+const btnOf = (page, rid) => page.evaluate((r) => { const row = document.querySelector(`#panel-right [data-rid="${r}"]`); if (!row || !row.getClientRects().length) return null;
+  const b = row.matches('button') ? row : row.querySelector('button, label, .ui-check'); return b ? { text: b.textContent.trim(), aria: b.getAttribute('aria-label'), title: b.title } : { text: null }; }, rid);
+test('켬 주석 Design Fill 줄 이름표 = «Text»', async ({ page }) => {
+  const errs = await onBlock(page, 'x:showAnnotationProperties'); await tabTo(page, 'design');
+  const L = await page.evaluate(() => { const S = [...document.querySelectorAll('#panel-right .prop-section[data-sec="fill"]')].find((s) => s.getClientRects().length); if (!S) return null;
+    return [...S.querySelectorAll('.prop-label, .labtxt, .prop-field-label')].filter((e) => e.getClientRects().length && !e.closest('.prop-sec-head, .prop-section-title')).map((e) => e.textContent.trim()).filter(Boolean); });
+  expect(L, '[전제] Fill 절 보임').not.toBeNull();
+  expect(L, '★Fill 줄 이름표 · 잰 ' + JSON.stringify(L)).toEqual(['Text']);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+for (const [n, rid] of [['62', 'stk-coin-reroll'], ['65', 'stk-arrow-reroll']]) test(`켬 ${n} 다시 뽑기 단추 글 = «Reroll»`, async ({ page }) => {
+  const errs = await onBlock(page, n); await tabTo(page, 'component');
+  const b = await btnOf(page, rid);
+  expect(b, '[전제] ' + rid + ' 줄 보임').not.toBeNull();
+  expect(b.text, '★단추 글 · 잰 ' + JSON.stringify(b)).toBe('Reroll');
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+test('켬 62 각도 잠금 단추 글·aria-label = «Lock angle»', async ({ page }) => {
+  const errs = await onBlock(page, '62'); await tabTo(page, 'component');
+  const b = await btnOf(page, 'stk-coin-lock');
+  expect(b, '[전제] stk-coin-lock 줄 보임').not.toBeNull();
+  expect(b.text, '★단추 글 · 잰 ' + JSON.stringify(b)).toBe('Lock angle');
+  expect(b.aria, '★aria-label · 잰 ' + JSON.stringify(b)).toBe('Lock angle');
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+/* ── srv-탑 도형 자리 넷(기대 먼저 grade-in/미카사2-expect-shape4-261230.md d5ec71a2 · 카탈로그 @lbl 영어) · 빨 = 6c9c3d966 ──
+ *   판정: 33·34·45 → f8(f3 몫) · 46 → f3(f7 몫) */
+const koIn = (page, sel, withOpt = false) => page.evaluate(([sel, src, withOpt]) => { const H = new RegExp(src); const out = []; let n = 0;
+  for (const root of document.querySelectorAll(sel)) { if (!root.getClientRects().length) continue; n++;
+    for (const e of [root, ...root.querySelectorAll('*')]) { if (!e.getClientRects().length && e.tagName !== 'OPTION') continue;
+      if (e.tagName === 'OPTION' && !withOpt) continue;
+      const t = [...e.childNodes].filter((x) => x.nodeType === 3).map((x) => x.textContent).join('').trim();
+      for (const [k, v] of [['text', t], ['title', e.getAttribute('title') || ''], ['aria', e.getAttribute('aria-label') || '']]) if (H.test(v)) out.push(k + ':' + v); } }
+  return { n, ko: [...new Set(out)] }; }, [sel, HANGUL.source, withOpt]);
+test('켬 33 구분선 정렬 단추 셋 한글 0(글·title·aria) [판정 f8]', async ({ page }) => {
+  const errs = await onBlock(page, '33'); await tabTo(page, 'component');
+  const nb = await page.evaluate(() => [...(document.querySelector('#panel-right #dvd-align-group, #panel-right [data-rid="dvd-align-group"]')?.querySelectorAll('button') || [])].filter((b) => b.getClientRects().length).length);
+  expect(nb, '[전제] 정렬 단추 셋 보임').toBe(3);
+  const r = await koIn(page, '#panel-right [data-rid="dvd-align-group"]');
+  expect(r.ko, '★한글 0 · 잰 ' + JSON.stringify(r)).toEqual([]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+test('켬 34 프리셋 단추 title 한글 0(글·aria 도) [판정 f8]', async ({ page }) => {
+  const errs = await onBlock(page, '34'); const ko = []; let n = 0;
+  for (const tab of ['design', 'component']) { await tabTo(page, tab); const r = await koIn(page, '#panel-right .prop-preset-btn, #panel-right .gap-preset-btn'); n += r.n; ko.push(...r.ko.map((x) => tab + ':' + x)); }
+  expect(n, '[전제] 프리셋 단추 보임').toBeGreaterThan(0);
+  expect(ko, '★한글 0 · 잰 ' + JSON.stringify(ko)).toEqual([]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+test('켬 45 말꼬리 Tail 줄 셋 한글 0(이름표·단추·title·aria·고르개) [판정 f8]', async ({ page }) => {
+  const errs = await onBlock(page, '45'); const ko = []; let n = 0;
+  for (const tab of ['design', 'component']) { await tabTo(page, tab); const r = await koIn(page, '#panel-right .prop-std [data-rid*="tail" i], #panel-right .prop-std [data-rid^="brg-"]', true); n += r.n; ko.push(...r.ko.map((x) => tab + ':' + x)); }
+  expect(n, '[전제] Tail 줄 셋 이상 보임').toBeGreaterThanOrEqual(3);
+  expect(ko, '★한글 0 · 잰 ' + JSON.stringify(ko)).toEqual([]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+test('켬 46 레이디얼 Component 이름표·고르개 글 한글 0 + 영어 여덟 [판정 f3]', async ({ page }) => {
+  const errs = await onBlock(page, '46'); await tabTo(page, 'component');
+  const r = await koIn(page, '#panel-right .prop-std', true);
+  const words = await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-std *')].filter((e) => e.getClientRects().length || e.tagName === 'OPTION').map((e) => [...e.childNodes].filter((x) => x.nodeType === 3).map((x) => x.textContent).join('').trim()).filter(Boolean));
+  const want = ['Label', 'Cell size', 'Radius', 'Start angle', 'Center', 'Size', 'Center X', 'Position'];
+  expect(r.ko, '★한글 0 · 잰 ' + JSON.stringify(r.ko)).toEqual([]);
+  expect(want.filter((w) => !words.includes(w)), '★영어 여덟 다 보임 · 잰 ' + JSON.stringify(words)).toEqual([]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+/* ── srv-탑 f3 en 자리 덧(기대 먼저 grade-in/미카사2-expect-f3en-261230.md ecbd50af · 낱말 rp/ans-common-words-261230.md 0fe56568) · 빨 = 6c9c3d966 · [판정 f8] ── */
+async function koTabs(page, n, sel = '#panel-right .prop-std') { const errs = await onBlock(page, n); const ko = []; let N = 0;
+  for (const tab of ['design', 'component']) { await tabTo(page, tab); const r = await koIn(page, sel, true); N += r.n; ko.push(...r.ko.map((x) => tab + ':' + x)); } return { errs, ko, N }; }
+const optsOf = (page, re) => page.evaluate((src) => { const R = new RegExp(src); return [...document.querySelectorAll('#panel-right .prop-std select')].map((s) => [...s.options].map((o) => o.textContent.trim())).filter((o) => o.some((t) => R.test(t))); }, re.source);
+test('켬 44 월계수 한글 0 + 접기 title = Expand·Collapse 하나씩 [판정 f8]', async ({ page }) => {
+  const { errs, ko, N } = await koTabs(page, '44');
+  expect(N, '[전제] .prop-std 보임').toBeGreaterThan(0);
+  expect(ko, '★한글 0 · 잰 ' + JSON.stringify(ko)).toEqual([]);
+  const both = await page.evaluate(() => [...document.querySelectorAll('#panel-right [title]')].map((e) => e.title).filter((t) => /Expand/.test(t) && /Collapse/.test(t)));
+  expect(both, '★Expand·Collapse 한 title 에 함께 0 · 잰 ' + JSON.stringify(both)).toEqual([]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+test('켬 27 별 별점·가림 title 포함 한글 0 [판정 f8]', async ({ page }) => {
+  const { errs, ko, N } = await koTabs(page, '27');
+  expect(N, '[전제] .prop-std 보임').toBeGreaterThan(0);
+  expect(ko, '★한글 0 · 잰 ' + JSON.stringify(ko)).toEqual([]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+test('켬 75 Page 내보내기 줄 보이는 글·title 한글 0(글 단언 0) [판정 f8]', async ({ page }) => {
+  await page.setViewportSize({ width: 1500, height: 1100 }); const errs = await U.boot(page);
+  await page.evaluate(() => { document.querySelectorAll('#canvas .selected').forEach((e) => e.classList.remove('selected')); window.deselectAll?.(); }); await panelSettled(page, '페이지 패널이 안 멈춘다');
+  const has = await page.evaluate(() => /Export|내보내기/i.test(document.getElementById('panel-right').innerText));
+  expect(has, '[전제] 페이지 패널 내보내기 줄 보임').toBe(true);
+  const r = await koIn(page, '#panel-right');
+  const ex = await page.evaluate((src) => { const H = new RegExp(src); const rows = [...document.querySelectorAll('#panel-right *')].filter((e) => e.getClientRects().length && /Export|내보내기/i.test([...e.childNodes].filter((x) => x.nodeType === 3).map((x) => x.textContent).join('') + (e.title || '')));
+    return rows.flatMap((e) => { const row = e.closest('[data-rid], .prop-row, .prop-section') || e; return [...row.querySelectorAll('*'), row].flatMap((x) => [[...x.childNodes].filter((y) => y.nodeType === 3).map((y) => y.textContent).join('').trim(), x.title || '']).filter((t) => H.test(t)); }); }, HANGUL.source);
+  test.info().annotations.push({ type: '75 패널 전체 한글(기록)', description: JSON.stringify(r.ko.slice(0, 30)) });
+  expect([...new Set(ex)], '★내보내기 줄 한글 0 · 잰 ' + JSON.stringify([...new Set(ex)])).toEqual([]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+test('켬 46 레이디얼 두 탭 한글 0 + 꼴·선 option 영어 [판정 f8]', async ({ page }) => {
+  const { errs, ko } = await koTabs(page, '46');
+  expect(ko, '★한글 0 · 잰 ' + JSON.stringify(ko)).toEqual([]);
+  await tabTo(page, 'component'); const all = []; for (const tab of ['design', 'component']) { await tabTo(page, tab); all.push(...(await optsOf(page, /./)).flat()); }
+  const want = ['Circle', 'Arc', 'Triangle', 'Square', 'Pentagon', 'Hexagon', 'Heptagon', 'Octagon', 'None', 'Orbit (circle)', 'Outline (polygon)', 'Spokes'];
+  expect(want.filter((w) => !all.includes(w)), '★꼴·선 option 영어 다 · 잰 ' + JSON.stringify(all)).toEqual([]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+test('켬 33 정렬 단추 글 = Left·Center·Right · 45 이름표 Curve [판정 f8]', async ({ page }) => {
+  const errs = await onBlock(page, '33'); await tabTo(page, 'component');
+  const t = await page.evaluate(() => [...(document.querySelector('#panel-right [data-rid="dvd-align-group"]')?.querySelectorAll('button') || [])].filter((b) => b.getClientRects().length).map((b) => b.textContent.trim()));
+  expect(t, '★33 정렬 단추 글 · 잰 ' + JSON.stringify(t)).toEqual(['Left', 'Center', 'Right']);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+test('켬 45 말꼬리 곡률 이름표 = Curve [판정 f8]', async ({ page }) => {
+  const errs = await onBlock(page, '45'); const L = [];
+  for (const tab of ['design', 'component']) { await tabTo(page, tab); L.push(...await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-std .prop-label, #panel-right .prop-std .labtxt')].filter((e) => e.getClientRects().length).map((e) => e.textContent.trim()))); }
+  expect(L, '★Curve 이름표 보임 · 잰 ' + JSON.stringify(L)).toContain('Curve');
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+/* ── srv-탑 공용 짓개 한글(기대 먼저 grade-in/미카사2-expect-common-ko-261230.md ea9c1688 · 대성 ans-common-words 공용 몫) · 빨 = 6c9c3d966 켬 · [판정 f7] ── */
+const COMMON_KO = /세로 자리는 흐름 차례가 정해요|비율 사슬|너비가 줄 폭에 맞춰져|모서리 따로|이 칸을 받지 않아요|숨기기 — 곧 지원|위치\(안쪽·가운데·바깥\)|펼치기|접기/;
+const commonIn = (page) => page.evaluate((src) => { const R = new RegExp(src); const out = [];
+  for (const e of document.querySelectorAll('#panel-right *')) { if (!e.getClientRects().length) continue;
+    const t = [...e.childNodes].filter((x) => x.nodeType === 3).map((x) => x.textContent).join('').trim();
+    for (const [k, v] of [['text', t], ['title', e.getAttribute('title') || ''], ['aria', e.getAttribute('aria-label') || '']]) if (R.test(v)) out.push(k + ':' + v); }
+  return [...new Set(out)]; }, COMMON_KO.source);
+async function commonTabs(page) { const hit = []; for (const tab of ['design', 'component']) { await tabTo(page, tab); hit.push(...(await commonIn(page)).map((x) => tab + ':' + x)); } return hit; }
+for (const n of ['01', '22', '36', '62']) test(`켬 ${n} 공용 짓개 한글 0(회전 흐름·펼치기/접기·비율 사슬·모서리·받지 않아요·Fill 숨기기·Stroke 위치) [판정 f7]`, async ({ page }) => {
+  const errs = await onBlock(page, n);
+  const hit = await commonTabs(page);
+  expect(hit, '★공용 한글 0 · 잰 ' + JSON.stringify(hit)).toEqual([]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+test('켬 75 Page 공용 짓개 한글 0 [판정 f7]', async ({ page }) => {
+  await page.setViewportSize({ width: 1500, height: 1100 }); const errs = await U.boot(page);
+  await page.evaluate(() => window.deselectAll?.()); await panelSettled(page, '페이지 패널이 안 멈춘다');
+  const hit = await commonIn(page);
+  expect(hit, '★공용 한글 0 · 잰 ' + JSON.stringify(hit)).toEqual([]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+test('끔 대조 01·22·36·62 옛 패널 공용 한글 남음(≥1) [판정 f7]', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.setViewportSize({ width: 1500, height: 1100 });
+  const errs = await bootApp(page, { overlay: offOverlay() });
+  const per = {};
+  for (const n of ['01', '22', '36', '62']) { await U.openBlock(page, n); await panelSettled(page, n + ' 끔 패널이 안 멈춘다'); per[n] = await commonTabs(page); }
+  test.info().annotations.push({ type: '끔 공용 한글', description: JSON.stringify(per) });
+  expect(Object.values(per).flat().length, '★끔 = 옛 한글 남음 · 잰 ' + JSON.stringify(per)).toBeGreaterThan(0);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
