@@ -47,16 +47,19 @@ export default {
         fill: { skip: FILL_NONE },
         layout: { skip: ['*'] }, typography: { skip: ['*'] }, effects: { skip: ['*'] },
       } },
-    { sel: '.infocard-block[data-variant="countup"]', p: 'ifc', block: '53',
+    { sel: '.infocard-block[data-variant="countup"]', p: 'ifc', block: '53', compDoc: 'section-component-53@main',   /* 49 와 같은 줄(카탈로그 5a83a34) */
       sec: { template: TPL,
-        typography: { 'weight-size:0-1': 'ifc-typo-size-number' },
+        kind: { 'ifc-variant:0-0': 'ifc-variant' },
+        content: IFC_CONTENT(['label', 'value', 'unit', 'caption']),
+        layout: { 'indiv-pad': 'ifc-pad-number' },
+        typography: { 'number-size:0-0': 'ifc-typo-size-number' },
         fill: { 'color:0-0': 'ifc-fill-box' },
         selection: { 'accent:0-0': 'ifc-accent-field', 'text-color:0-0': 'ifc-text-field', 'secondary:0-0': 'ifc-sub-field' },
       },
       exc: {
-        typography: { skip: TYPO_SIZE_ONLY },
+        typography: { drop: [IFC_SIZE_LAB] },
         fill: { skip: FILL_NONE },
-        layout: { skip: ['*'] }, effects: { skip: ['*'] },
+        effects: { skip: ['*'] },
       } },
     { sel: '.infocard-block', p: 'ifc', block: '49', compDoc: 'section-component-49@main',   /* 옛 패널 6 표준(카탈로그 5a83a34 · 대성 넘김 std6-handover) */
       sec: { template: TPL,
