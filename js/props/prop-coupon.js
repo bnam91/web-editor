@@ -23,7 +23,7 @@ import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-pic
 import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillLast, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';
 /* ★HTML 이스케이프는 ★정본 하나다 — ⛔제 사본을 만들지 마라
    (tests/unit/name-axes-to-markup X9 가 사본 수를 센다). */
-import { blockHeaderHTML, escHtml as _esc, disclosureChevronHtml, checkHTML } from './_helpers.js';
+import { blockHeaderHTML, escHtml as _esc, disclosureChevronHtml, checkHTML, REDRAW_ICON_SVG } from './_helpers.js';
 import { wireFloatToggle, wireFloatPosition, isFloat } from '../overlay-float.js';   // 234 IAL — 공용 꼴(prop-cert 와 같은 길)
 import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
 import {
@@ -32,7 +32,7 @@ import {
 } from '../blocks/coupon-block.js';
 /* ★프리셋 칩은 ★«HTML 문자열을 돌려주는 순수 함수» 하나로 온다 — ⛔여기서 수·이름·글을 적지 않는다.
    ★그 함수의 정본·명부 = js/blocks/coupon-presets.js (★칩이 명부를 읽는가 = unit C-P2·C-P3). */
-import { couponPresetChipsHTML } from '../blocks/coupon-presets.js';
+import { couponPresetChipsHTML, couponPresetOf, CPN_PRESET_KEYS } from '../blocks/coupon-presets.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A2)
 /* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
 const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
@@ -42,6 +42,22 @@ const cornersRedraw = (w, a) => globalThis.cornerRadii?.cornersRedraw(w, a) ?? t
 import { layoutSizeRowHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(C2)
 
 const L = COUPON_LIMITS;
+
+/* ── G1 std6 40(대성 인계 std6-handover-261230 · 지디 판 ①③) — 깃발 켬(FAMILY.card)일 때만 영어 이름·고르개·한 덩이 목록 · 끔 = 아래 옛 꼴 그대로(바이트 0) ── */
+const _std6 = () => !!globalThis.dstdApply?.FAMILY?.card;
+const _SLOT_EN = { top: 'Top line', num: 'Big number', unit: 'Unit', bot: 'Bottom line', stub: 'Stub/header text' };
+const _PRESET_EN = { leisure: 'Perforated', jetix: 'Split', coupon32: 'Layered shadow', npay: 'Compact', sake: 'Dark header' };
+/* 켬 = 프리셋 고르개 하나 + ↻(지금 고른 것 다시 입힘) · 칩·안내 줄 안 그림 · 아무것도 못 짚으면 첫 줄 «Custom»(고를 수 없음 · ↻ 막힘) */
+function _presetSelectHTML(block) {
+  const cur = couponPresetOf(block);
+  const opts = (cur ? '' : '<option value="" selected disabled>Custom</option>') + CPN_PRESET_KEYS.map((k) => `<option value="${_esc(k)}"${k === cur ? ' selected' : ''}>${_esc(_PRESET_EN[k] || k)}</option>`).join('');
+  return `
+      <div class="prop-row">
+        <span class="prop-label">Preset</span>
+        <select class="prop-select" id="cpn-preset" title="Switches to one of ${CPN_PRESET_KEYS.length} layouts. Width stays the same." style="flex:1;min-width:0">${opts}</select>
+        <button type="button" class="prop-icon-btn" id="cpn-preset-reapply" title="Reapply" aria-label="Reapply"${cur ? '' : ' aria-disabled="true"'}>${REDRAW_ICON_SVG}</button>
+      </div>`;
+}
 
 /** 스와치가 보여 줄 hex — prop-modal._swatchHex 와 같은 규칙(변수·rgba 를 hex 로 풀어 보여 준다). */
 function _swatchHex(v, dflt) {
@@ -79,6 +95,7 @@ function _pairRow(id, label, val, min, max, step = 1) {
    ★까닭을 ★같이 적는다 — 「왜 못 쓰나」를 안 적으면 사용자는 ★버그로 읽는다.
      문구는 ★시안이 화면에 찍던 그 말이다(시안 stubNote). */
 function _slotListHTML(block, openKey) {
+  if (_std6()) return _slotListStdHTML(block, openKey);
   const stubRoom = couponStubHasRoom(block);
   const rows = COUPON_SLOTS.map(def => {
     const sl = _slotOf(block, def.key);
@@ -106,6 +123,28 @@ function _slotListHTML(block, openKey) {
   }).join('');
   return rows;   // 스텁 자리 없음 안내는 Content 머리 힌트 한 줄에 접었다(절 힌트 ≤ 2 · panel-section-gate G1 · u5-variants-combo V-K)
 }
+/* 켬 = 다섯 줄 + 열린 칸 몸을 #cpn-slot-list 한 덩이로(다리 열쇠 하나 · 흐림 줄째 같이 감) · 열린 칸 몸 = 누른 줄 바로 아래(지디 판 ③) · 배선은 id·data-* 그대로 */
+function _slotListStdHTML(block, openKey) {
+  const stubRoom = couponStubHasRoom(block);
+  const rows = COUPON_SLOTS.map(def => {
+    const sl = _slotOf(block, def.key);
+    const dead = (def.key === 'stub' && !stubRoom);
+    const style = dead ? ' style="opacity:0.4;pointer-events:none"' : '';
+    const sel = (def.key === openKey) ? ' style="font-weight:700"' : '';
+    const preview = sl.isPh ? `<span style="opacity:.55">${_esc(def.ph)}</span>` : _esc(sl.txt);
+    const open = (def.key === openKey), name = _SLOT_EN[def.key] || def.label;
+    return `
+      <div class="prop-row" data-sec-item${style}>
+        <span class="prop-label"${sel} title="${_esc(name)}">${_esc(name)}</span>
+        ${checkHTML({ ariaLabel: `Show ${name}`, checked: sl.on, attrs: `data-cpn-on="${_esc(def.key)}" title="Show on canvas"` })}
+        <button class="prop-icon-btn" data-cpn-open="${def.key}" aria-expanded="${open ? 'true' : 'false'}"
+                title="${open ? 'Collapse' : 'Open this cell only'}">${disclosureChevronHtml(open)}</button>
+        <span class="prop-value-text" title="${_esc(sl.isPh ? def.ph : sl.txt)}" style="flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${preview}</span>
+      </div>${open ? _slotPanelHTML(block, def.key) : ''}`;
+  }).join('');
+  return `<div id="cpn-slot-list">${rows}
+      </div>`;
+}
 
 /* ══ 고른 칸 ★하나 ═══════════════════════════════════════════════════════════
    ⚠️크기 슬라이더는 ★저장본(dataset.slot*Size)을 움직인다. 화면에 보이는 크기는
@@ -121,6 +160,28 @@ function _slotPanelHTML(block, key) {
     ? window.cpnEffFontSize(block, key, clampCoupon(Number(block.dataset.width) || COUPON_DEFAULTS.width, L.width))
     : size;
   const raw = block.dataset[_dsKey(key, 'Text')] ?? '';
+  if (_std6()) return `
+      <div class="prop-row">
+        <span class="prop-label">Text</span>
+        <input type="text" class="prop-input" id="cpn-slot-text" value="${_esc(raw)}" placeholder="${_esc(def.ph)}" style="flex:1">
+      </div>
+      <div data-own="content">
+${_pairRow('cpn-slot-size', 'Text size', size, 4, 150)}
+      </div>
+      <div class="prop-row" title="Shrinks with block width"><span class="prop-label">Actual size</span><span class="prop-value-text">${eff}px</span></div>
+      <div class="prop-row">
+        <span class="prop-label">Text weight</span>
+        <select class="prop-select" id="cpn-slot-weight">
+          ${[300, 400, 500, 600, 700, 800, 900].map(w => `<option value="${w}"${w === sl.weight ? ' selected' : ''}>${w}</option>`).join('')}
+        </select>
+      </div>
+      <div class="prop-row" data-own="content">
+        <span class="prop-label">Text color</span>
+        ${colorFieldHTML({ idPrefix: 'cpn-slotcol', hex: _swatchHex(sl.color, def.color), alpha: parseAlphaFromColor(sl.color) })}
+      </div>
+      <div class="prop-row">
+        <button class="prop-btn" id="cpn-slot-close">Close</button>
+      </div>`;
   return `
       <div class="prop-row">
         <span class="prop-label">글자</span>
@@ -171,7 +232,12 @@ export function showCouponProperties(block, slotKey) {
   const boxH = _cpnBoxH(block, width);
 
   const _f6 = compTabInScope(block), _fd = _f6 ? { fold: 'open' } : {};   // ⑥ F6-b — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 블럭 전용 칸 = Component) · 끔 = 옛 바이트
-  const _stubRow = `
+  const _on = _std6();
+  const _stubRow = _on ? `
+      <div class="prop-row">
+        <span class="prop-label">Stub color</span>
+        ${colorFieldHTML({ idPrefix: 'cpn-stub', hex: _swatchHex(stubCol, COUPON_DEFAULTS.stubCol), alpha: parseAlphaFromColor(stubCol) }).replace('class="prop-color-field"', 'class="prop-color-field" id="cpn-stub-field"')}
+      </div>` : `
       <div class="prop-row">
         <span class="prop-label">스텁색</span>
         ${colorFieldHTML({ idPrefix: 'cpn-stub', hex: _swatchHex(stubCol, COUPON_DEFAULTS.stubCol), alpha: parseAlphaFromColor(stubCol) })}
@@ -187,8 +253,11 @@ export function showCouponProperties(block, slotKey) {
     /* 옛 「Coupon」 절 → Type(프리셋)·Size(폭·높이)·Appearance(모서리)·Fill(색) · 옛 「글자 칸 n」 → Content(목록 ＋ 고른 칸 하나) */
     sections: [
       sec('position', positionSectionHTML({ prefix: 'cpn', flowAlign6: compTabInScope(block), posEl: block }).replace('<div class="prop-row" data-float-align-row=', '<div class="prop-row" id="cpn-align-row" data-float-align-row='), { headTools: positionHeadToolsHTML({ ialId: 'cpn-float-toggle', ialOn: isFloat(block) }) }),   // 234 IAL — 흐름 = X/Y disabled · 떠 있음 = 정렬·X/Y
-      sec('kind', couponPresetChipsHTML(block)),
-      sec('content', `
+      sec('kind', _on ? _presetSelectHTML(block) : couponPresetChipsHTML(block)),
+      sec('content', _on ? `
+      <div class="prop-hint" id="cpn-slot-hint" style="padding:2px 8px;line-height:1.5">Click text on the canvas to open its field. ${openKey ? `Open now: <b>${_esc(_SLOT_EN[openKey] || openKey)}</b>` : 'No field is open.'}${couponStubHasRoom(block) ? '' : `
+        <br>No room for Stub/header text. Choose a preset with a split or perforation.`}</div>
+${_slotListHTML(block, openKey)}` : `
       <div class="prop-hint" style="padding:2px 8px;line-height:1.5">★캔버스에서 글자를 누르면 <b>그 칸만</b> 열립니다. 지금은 ${openKey ? `<b>${_esc(openKey)}</b> 칸이 열려 있습니다.` : '아무 칸도 펼치지 않은 상태입니다.'}${couponStubHasRoom(block) ? '' : `
         <br>⛔「스텁/머리 글자」가 <b>들어갈 자리가 없습니다</b> — 분할이나 절취선을 켜십시오.`}</div>
 ${_slotListHTML(block, openKey)}
@@ -197,7 +266,7 @@ ${openKey ? _slotPanelHTML(block, openKey) : ''}`),
       sec('size', `${layoutSizeRowHTML({ prefix: 'cpn',
         w: { id: 'cpn-width-number', min: L.width.min, max: L.width.max, value: width },
         h: { id: 'cpn-height-auto', max: 0, value: 0, auto: true } })}
-      <div class="prop-row" title="비율 16:9 를 블럭이 스스로 지킵니다 (비율 고르기는 2단계)"><span class="prop-label">비율</span><span class="prop-value-text">16:9 · 높이 ${boxH}px</span></div>`),   // 옛 «높이» 값 줄 꼴 그대로(⛔prop-hint 로 두면 칸 열림 때 패널 안내가 3개 → 게이트 «prop-hint > 2»)
+      ${_on ? `<div class="prop-row" title="The block keeps 16:9 by itself"><span class="prop-label">Ratio</span><span class="prop-value-text" id="cpn-ratio-note">16:9 · ${boxH} px high</span></div>` : `<div class="prop-row" title="비율 16:9 를 블럭이 스스로 지킵니다 (비율 고르기는 2단계)"><span class="prop-label">비율</span><span class="prop-value-text">16:9 · 높이 ${boxH}px</span></div>`}`),   // 옛 «높이» 값 줄 꼴 그대로(⛔prop-hint 로 두면 칸 열림 때 패널 안내가 3개 → 게이트 «prop-hint > 2»)
       sec('appearance', appearanceSectionHTML({ prefix: 'cpn', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'cpn-radius-number', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: radius, min: L.radius.min, max: L.radius.max }, std366: _f6 }).replace('<div class="ui-appearance"', '<div class="ui-appearance" id="cpn-app-box"'), { ..._fd, headTools: appearanceHeadToolsHTML({ prefix: 'cpn' }) }),   // ★표준 Appearance A2 — 옛 _pairRow 슬라이더 걷음 · 숫자 칸 id·dataset.radius·L.radius 무변
       sec('fill', `
       ${fillSectionHTML({ prefix: 'cpn-fill', std: _f6, hiddenWhy: '', hidden: fillHiddenOf(block), on: bodyCol !== 'transparent', colorHtml: colorFieldHTML({ idPrefix: 'cpn-body', hex: _swatchHex(bodyCol, COUPON_DEFAULTS.bodyCol), alpha: parseAlphaFromColor(bodyCol) }) }).replace('<div class="ui-fill" ', '<div class="ui-fill" id="cpn-fill-box" ')}${_f6 ? '' : _stubRow}`, { headTools: fillHeadToolsHTML({ prefix: 'cpn-fill', std: _f6, on: bodyCol !== 'transparent' }) }),
@@ -267,6 +336,11 @@ ${openKey ? _slotPanelHTML(block, openKey) : ''}`),
     commit();
     reopen();
   }));
+
+  /* 켬 고르개·↻ = 칩 클릭과 같은 길(applyCouponPreset → rerender → commit 한 번 → reopen) */
+  const _applyPreset = (k) => { const r = k && window.applyCouponPreset?.(block, k); if (!r || !r.ok) return; rerender(); commit(); reopen(); };
+  document.getElementById('cpn-preset')?.addEventListener('change', (e) => _applyPreset(e.target.value));
+  document.getElementById('cpn-preset-reapply')?.addEventListener('click', (e) => { if (e.currentTarget.getAttribute('aria-disabled') === 'true') return; _applyPreset(couponPresetOf(block)); });
 
   // ── 칸 목록: 켜기/끄기 · 열기/닫기 ──
   propPanel.querySelectorAll('[data-cpn-on]').forEach(cb => cb.addEventListener('change', () => {
