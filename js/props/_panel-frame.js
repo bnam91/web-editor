@@ -253,7 +253,7 @@ let _tabPrev = null;
 let _tabWant = null;   // 시트 283 HF09141-UNDO-TAB-RESET-13-01 — 그릴 때 Component 절 0(라이너 Curve 처럼 뒤에 덧붙음)이라 design 으로 돌린 «같은 블럭 기억 탭» · refreshPanelTabs 가 절 생기면 되돌림 · 손 누름·블럭 바뀜 = 걷음   // 같은 틱 안 «다른 패널 거쳐 같은 블럭으로» 되돌아옴(⌘Z 복원 = deselect → 섹션 패널 → 그 블럭) = 다시 그림으로 침 · 틱 넘으면 걷음(T4 블럭 바꿈 = Design 그대로)
 function mountPanelTabs(block, sections) {
   /* dstd 덧 머리 절(applyComp compBody · data-std-comp-sec)은 sections 밖에서 위(dstdApply)가 지음 → 같이 셈(70·71·74 숨은 블럭 줄 · 깃발 끔 = 그 절 0 = 옛 셈) */
-  const has = panelHasComp(sections) || !!propPanel.querySelector('.prop-section[data-std-comp-sec]');
+  const has = (panelHasComp(sections) || !!propPanel.querySelector('.prop-section[data-std-comp-sec]')) && (!propPanel.querySelector('[data-std-hid]') || _liveHasComp(propPanel));   // ㉮ 첫 그림 = dstdApply(renderPanel) 뒤 · 그때 refresh 는 탭 줄 없어 손 0 → 여기서도 숨긴 절 뺀 셈(숨김 0 = 옛 셈 그대로)
   const tabKey = block?.id || block;   // 366 C 차례 5 · l4b M2 — 열쇠 = id(⌘Z 복원 = 새 요소 · 같은 id)
   if (tabKey !== _tabBlock) {
     const back = _tabPrev && _tabPrev.key === tabKey ? _tabPrev.tab : null;
@@ -269,9 +269,11 @@ function mountPanelTabs(block, sections) {
 }
 /** 탭 셈 다시(LINER-COMP-TAB-GREY-LATE-SECTION-01 · 지디 261205) — 그린 «뒤» 덧붙은 절(placeTextPanelSection · 13 라이너 Curve)까지 센다.
  *  셈 = panelHasComp 한 곳(지금 패널 DOM 의 절 → 같은 {key, title, html} 꼴) · 탭 줄 없으면(범위 밖) 손 0 · 켬/끔은 단추 속성만(그릴 때 panelTabsHTML 과 같은 값) */
-export function refreshPanelTabs(panel = propPanel) {   // 지디 판 ㉮ — dstd 가 숨긴 빈 절(data-std-hid · 절째·묶음째 · apply.js hideEmptySecs 뒤에 부름)은 셈 밖 → 산 Component 절 0 = 흐림 + COMP_NONE_WHY · 깃발 끔 = 그 표지 0 = 옛 셈
+/* 지디 판 ㉮ — 지금 패널 DOM 의 산 Component 절 셈(한 곳) · dstd 가 숨긴 빈 절(data-std-hid · 절째·묶음째 · apply.js hideEmptySecs)은 셈 밖 → 산 절 0 = 흐림 + COMP_NONE_WHY · 깃발 끔 = 그 표지 0 = 옛 셈 */
+const _liveHasComp = (panel) => panelHasComp([...panel.querySelectorAll('.prop-section[data-sec]')].filter((e) => !(e.hasAttribute('data-std-comp-sec') && e.style.display === 'none') && !e.closest('[data-std-hid]')).map((e) => ({ key: e.dataset.sec, tab: e.dataset.secTab, title: e.querySelector(':scope > .prop-sec-head .prop-sec-title-text')?.textContent.trim(), html: e.innerHTML })));
+export function refreshPanelTabs(panel = propPanel) {
   const btn = panel?.querySelector?.('.prop-panel-tabs [data-rp-tab="component"]'); if (!btn) return;
-  const has = panelHasComp([...panel.querySelectorAll('.prop-section[data-sec]')].filter((e) => !(e.hasAttribute('data-std-comp-sec') && e.style.display === 'none') && !e.closest('[data-std-hid]')).map((e) => ({ key: e.dataset.sec, tab: e.dataset.secTab, title: e.querySelector(':scope > .prop-sec-head .prop-sec-title-text')?.textContent.trim(), html: e.innerHTML })));
+  const has = _liveHasComp(panel);
   btn.disabled = !has;
   if (has) { btn.removeAttribute('aria-disabled'); btn.removeAttribute('title'); if (_tabWant && _tabWant.key === _tabBlock && _tab === 'design') _setPanelTab(_tabWant.tab); _tabWant = null; } else { btn.setAttribute('aria-disabled', 'true'); btn.setAttribute('title', COMP_NONE_WHY); if (_tab === 'component') _setPanelTab('design'); }
 }
