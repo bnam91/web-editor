@@ -11,6 +11,9 @@ const CMP_COLS = Array.from({ length: 8 }, (_, i) => `[data-sec-item]:has(> .cmp
 /* 43 칼럼 색 = 칼럼마다 이름 줄 · 색 넷 · Reset 형제 덩이(감싸개 0) — 칼럼 차례로 한 줄 통째(②-4 항목 묶음 꼴) */
 const CMP_COLORS = Array.from({ length: 8 }, (_, i) => [`.prop-row:has(+ .prop-color-row [id="cmp-c${i}HdBg-color"])`, ...['HdBg', 'HdText'].map((k) => `.prop-color-row:has([id="cmp-c${i}${k}-color"])`), `.prop-color-row--aux:has(.cmp-hd-color-clear[data-col="${i}"])`, ...['Bg', 'Text'].map((k) => `.prop-color-row:has([id="cmp-c${i}${k}-color"])`)]).flat();
 /* 꺼진 칸 0(지디 261227) — 그 블럭에서 일 안 하는 칸 = skip(빈 칸 · 안 그림) · 까닭 = exceptions/card.js notes · 다리 노드가 상태에 따라 없을 때도 흐림 0(빈 칸) */
+/* 옛 패널 6(49·51·52·53) — 인포카드 글 칸 = id 없음 → [data-key] 선택자(«[» 로 시작 = apply.js 선택자 읽기) · 줄 이름 = ifc-field-<data-key 소문자> */
+const IFC_CONTENT = (keys) => Object.fromEntries(keys.map((k) => [`ifc-field-${k.toLowerCase()}:0-0`, `.ifc-field[data-key="${k}"]`]));
+const IFC_SIZE_LAB = '.prop-label[title^="숫자 글자 크기"]';   /* prop-infocard.js:72 «크기» 이름표(켬에서 표준 줄이 대신) */
 const TYPO_SIZE_ONLY = ['font', 'weight-size:0-0', 'text-style', 'line-height', 'text-alignment'];
 const FILL_NONE = ['color-text', 'color-bg', 'cvar'];
 /* 50 줄 칸 = 줄마다 한 줄(id 0 · data-line) — 줄 통째 문서 줄 하나에 앱 줄 모두(상한 = innercard-block.js:127 lines 40) */
@@ -55,16 +58,19 @@ export default {
         fill: { skip: FILL_NONE },
         layout: { skip: ['*'] }, effects: { skip: ['*'] },
       } },
-    { sel: '.infocard-block', p: 'ifc', block: '49',
+    { sel: '.infocard-block', p: 'ifc', block: '49', compDoc: 'section-component-49@main',   /* 옛 패널 6 표준(카탈로그 5a83a34 · 대성 넘김 std6-handover) */
       sec: { template: TPL,
-        typography: { 'weight-size:0-1': 'ifc-typo-size-number' },
+        kind: { 'ifc-variant:0-0': 'ifc-variant' },
+        content: IFC_CONTENT(['label', 'value', 'unit', 'caption']),
+        layout: { 'indiv-pad': 'ifc-pad-number' },   /* 앱 절 padding → layout 묶음(31·35 꼴 · 줄 통째) */
+        typography: { 'number-size:0-0': 'ifc-typo-size-number' },
         fill: { 'color:0-0': 'ifc-fill-box' },
         selection: { 'accent:0-0': 'ifc-accent-field', 'text-color:0-0': 'ifc-text-field', 'secondary:0-0': 'ifc-sub-field' },
       },
       exc: {
-        typography: { skip: TYPO_SIZE_ONLY },
+        typography: { drop: [IFC_SIZE_LAB] },   /* 49 에 그려지는 줄 = 머리·number-size 뿐 · 옛 «크기» 이름표 = 표준 줄 이름표와 둘 → 보관함 */
         fill: { skip: FILL_NONE },
-        layout: { skip: ['*'] }, effects: { skip: ['*'] },
+        effects: { skip: ['*'] },
       } },
     { sel: '.cert-block', p: 'crt', block: '41', compDoc: 'section-component-41@main',
       sec: {
