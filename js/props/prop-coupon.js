@@ -23,7 +23,7 @@ import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-pic
 import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillLast, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';
 /* ★HTML 이스케이프는 ★정본 하나다 — ⛔제 사본을 만들지 마라
    (tests/unit/name-axes-to-markup X9 가 사본 수를 센다). */
-import { blockHeaderHTML, escHtml as _esc, disclosureChevronHtml, checkHTML, REDRAW_ICON_SVG } from './_helpers.js';
+import { blockHeaderHTML, escHtml as _esc, disclosureChevronHtml, checkHTML, RESET_ICON_SVG } from './_helpers.js';
 import { wireFloatToggle, wireFloatPosition, isFloat } from '../overlay-float.js';   // 234 IAL — 공용 꼴(prop-cert 와 같은 길)
 import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
 import {
@@ -47,7 +47,7 @@ const L = COUPON_LIMITS;
 const _std6 = () => !!globalThis.dstdApply?.FAMILY?.card;
 const _SLOT_EN = { top: 'Top line', num: 'Big number', unit: 'Unit', bot: 'Bottom line', stub: 'Stub/header text' };
 const _PRESET_EN = { leisure: 'Perforated', jetix: 'Split', coupon32: 'Layered shadow', npay: 'Compact', sake: 'Dark header' };
-/* 켬 = 프리셋 고르개 하나 + ↻(지금 고른 것 다시 입힘) · 칩·안내 줄 안 그림 · 아무것도 못 짚으면 첫 줄 «Custom»(고를 수 없음 · ↻ 막힘) */
+/* 켬 = 프리셋 고르개 하나 + ↺(end-slot-reset 꼴 · prop-simple-card.js:446 · 지금 고른 것 다시 입힘) · 칩·안내 줄 안 그림 · 아무것도 못 짚으면 첫 줄 «Custom»(고를 수 없음 · ↻ 막힘) */
 function _presetSelectHTML(block) {
   const cur = couponPresetOf(block);
   const opts = (cur ? '' : '<option value="" selected disabled>Custom</option>') + CPN_PRESET_KEYS.map((k) => `<option value="${_esc(k)}"${k === cur ? ' selected' : ''}>${_esc(_PRESET_EN[k] || k)}</option>`).join('');
@@ -55,7 +55,7 @@ function _presetSelectHTML(block) {
       <div class="prop-row">
         <span class="prop-label">Preset</span>
         <select class="prop-select" id="cpn-preset" title="Switches to one of ${CPN_PRESET_KEYS.length} layouts. Width stays the same." style="flex:1;min-width:0">${opts}</select>
-        <button type="button" class="prop-icon-btn" id="cpn-preset-reapply" title="Reapply" aria-label="Reapply"${cur ? '' : ' aria-disabled="true"'}>${REDRAW_ICON_SVG}</button>
+        <button type="button" class="prop-icon-btn" data-part="end-slot" id="cpn-preset-reapply" title="Reapply" aria-label="Reapply"${cur ? '' : ' aria-disabled="true"'}>${RESET_ICON_SVG}</button>
       </div>`;
 }
 
