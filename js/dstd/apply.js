@@ -68,7 +68,7 @@ const pick = (br, block) => (br.byBlock || []).find((e) => e.sel && block?.match
 const blkOf = (ent) => (ent?.block ? String(ent.block).split(',') : [/section-component-([^@]+)@main/.exec(ent?.compDoc || '')?.[1]].filter(Boolean));
 /* not(카탈로그 1b9ce2a): 패널의 블럭이 모두 not 일 때만 줄 뺌 — 한 블럭이라도 쓰면 그림(기능 잃음 0) */
 const onlyOk = (r, bs) => (!r.only || r.only.some((b) => bs.includes(b))) && !(r.not && bs.length && bs.every((b) => r.not.includes(b)));
-const mergeX = (a = {}, b = {}) => ({ keepOld: [...(a.keepOld || []), ...(b.keepOld || [])], skip: [...(a.skip || []), ...(b.skip || [])], keepRest: [...(a.keepRest || []), ...(b.keepRest || [])], dim: { ...(a.dim || {}), ...(b.dim || {}) }, dimIfMissing: { ...(a.dimIfMissing || {}), ...(b.dimIfMissing || {}) }, mean: { ...(a.mean || {}), ...(b.mean || {}) }, drop: [...(a.drop || []), ...(b.drop || [])], invert: [...(a.invert || []), ...(b.invert || [])] });
+const mergeX = (a = {}, b = {}) => ({ keepOld: [...(a.keepOld || []), ...(b.keepOld || [])], skip: [...(a.skip || []), ...(b.skip || [])], keepRest: [...(a.keepRest || []), ...(b.keepRest || [])], dim: { ...(a.dim || {}), ...(b.dim || {}) }, dimIfMissing: { ...(a.dimIfMissing || {}), ...(b.dimIfMissing || {}) }, mean: { ...(a.mean || {}), ...(b.mean || {}) }, lab: { ...(a.lab || {}), ...(b.lab || {}) }, drop: [...(a.drop || []), ...(b.drop || [])], invert: [...(a.invert || []), ...(b.invert || [])] });
 const DOC_OF = { size: 'layout', padding: 'layout' };
 const SKIP_SECS = new Set(['export']);   /* export = 다리에 export 열쇠 있는 블럭만 표준(지디 261227 ⓔ9 · 70·71·74 frame.js:127) · 열쇠 없는 grid·page 는 옛 몸 그대로 */   /* template = 그 블럭 byBlock 에 template 다리 있을 때만(판정 ⑤ · 없으면 옛 몸 그대로) */
 const WRAP = '.prop-icon-input, .prop-color-field, .ui-check';   /* .ui-check = 체크 + 라벨 글째(261223 · Clip content 등 라벨 떨어짐) */
@@ -120,7 +120,7 @@ function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = 
   for (const s of secs) s.querySelectorAll('.prop-section:not([data-sec])').forEach((w) => { const v = w.closest('[data-scope]')?.dataset.scope; if (v) for (const c of w.children) c.dataset.scope ??= v; });
   std = document.createElement('div');
   std.className = 'prop-std';
-  std.innerHTML = ASM.sectionLook(APP, rows, blk);   /* blk = 머리 끝 칸 endOnly(카탈로그 endsFor · 9d0e0ca) · shortcut: 여러 블럭 항목은 첫 블럭으로 가름, endOnly 가 그 블럭들을 갈라 적으면 항목을 나눌 것 */
+  std.innerHTML = ASM.sectionLook(APP, rows.map((r) => (X.lab[r.rid] ? { ...r, lab: X.lab[r.rid] } : r)), blk);   /* exc.lab = { rid: 라벨 } — 문서 이름표가 그 블럭에서 뜻을 잃을 때만 덮음(36 두 칠 다 «Color») */   /* blk = 머리 끝 칸 endOnly(카탈로그 endsFor · 9d0e0ca) · shortcut: 여러 블럭 항목은 첫 블럭으로 가름, endOnly 가 그 블럭들을 갈라 적으면 항목을 나눌 것 */
   std.querySelectorAll('.idline').forEach((e) => e.remove());
   /* 머리 끝 칸 열쇠 'head:end-<j>' = 앱 절 머리 단추를 표준 끝 칸으로 표시(절 머리 줄은 rows0 에서 빠지고 앱 머리가 그대로라 줄 열쇠 길로는 못 읽음 · 70·71·74 #sec-export-toggle · 지디 261227 ①) — ui-fold = 공용 접기 꼴 이름표만(CSS 0 · 공용 배선은 data-fold-for 라 안 붙음 · _panel-frame.js:117) */
   const H0 = docRows.find((r) => r.kind === 'sec');

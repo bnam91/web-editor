@@ -1618,6 +1618,9 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .prop-std .look .slot .prop-color-field:has(> .prop-color-alpha) { column-gap: var(--ui-space-1); }
 /* 스티커 켬 ④ — 즐겨찾기 칸(#stk-fav-grid)이 비면 Type 절에 빈 줄 틈만 남음 → 깃발 켬(.prop-std)에서 빈 칸 줄 숨김 · 즐겨찾기 생기면 그대로 섬 */
 .prop-std .lrow:has(#stk-fav-grid:empty) { display: none; }
+/* ⑬ 칠이 비었거나(인포카드 꼴 넷 #ifc-fill-box) 숨으면(35 스텝 #stb-card-bg-row · 카드 꼴 아닐 때) «Color» 이름표만 남던 것 → 그 줄째 숨김 = 옛 패널 · 안에 단추·칸이 있으면(＋ 줄 등) 그대로 */
+.prop-std .lrow[data-rid="color"]:has(.slot > .ui-fill[data-empty="1"]):not(:has(.slot > .ui-fill :is(input, button, select))) { display: none; }
+.prop-std .lrow[data-rid="color"]:has(#stb-card-bg-row:is([style*="display:none"], [style*="display: none"])) { display: none; }
 /* 덧(지디 판 · 태양 168fb55f5 실측 «Favorites» 빈 줄 30) — 카탈로그 줄 stk-fav-grid(mol-hint 값 «Favorites» · sections.js 59·60·61·63·64…)는 남고 다리 열쇠 'stk-fav-grid:0-0' 가 걷혀
  *   덩이(#stk-fav-grid)는 옛 몸(rest · .prop-std 밖)에 남음 → 위 줄이 안 먹음. 문서 줄 안에 «찬» 즐겨찾기 칸이 없으면 그 줄 숨김(빈 칸·칸 없음 둘 다) · 찬 칸은 rest 에서 그대로 보임 · 끔 무변 */
 .prop-std [data-rid="stk-fav-grid"]:not(:has(#stk-fav-grid:not(:empty))) { display: none; }
