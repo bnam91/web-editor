@@ -23,6 +23,7 @@ import { getGridModel, gridCols, gridRows, gridPreviewLine,
    (순환 임포트는 위 grid-block 과 «같은 모양»이고 같은 이유로 안전하다: 이 상수는
     모듈 최상위가 아니라 사용자가 드래그를 시작한 «뒤»의 핸들러 안에서만 읽힌다.) */
 import { MODAL_LIMITS, clampModal, setModalSizeMode } from './blocks/modal-block.js';
+import { syncRatioReset } from './props/_helpers.js';   // RATIO-RESET-ALWAYS-LIVE-01 — 열 경계 끌기 = ↺ 상태 따라감
 import { clipsContent } from './clip-content.js';   /* ★111 — 글 프레임 «내용 자르기» 끔 = 잘림 아님(술어 한 자리 · clip-content-roster A3) */
 import { GAP_MIN, GAP_MAX } from './blocks/gap-limits.js';
 /* ★오버레이(플로팅)의 «위치 규약·탄성 곡선»은 거기 한 벌뿐이다 — 5번째 사본을 만들지 않는다.
@@ -2818,6 +2819,7 @@ function _onGridColMouseDown(e, block, i) {
         return Number.isInteger(n) ? String(n) : String(+n.toFixed(2));
       }).join(':');
     }
+    syncRatioReset(document.getElementById('grd-col-ratio-reset'), cols.map(c => c.width));
     window.scheduleAutoSave?.();
   }
   function onUp() {
