@@ -123,7 +123,7 @@ export function showZoomProperties(block) {
         <select class="prop-select" id="zm-shape">${[['rect', T('사각형', 'Rectangle')], ['circle', T('원', 'Circle')], ['square', T('정사각형', 'Square')], ['a4', T('A4 (세로)', 'A4 portrait')]].map(([v, t]) => `<option value="${v}"${st.shape === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
       </div>`),
       sec('content', `
-      <div id="zm-img-drop" title="${hasImg ? '이미지 — 도형 «안»에 담긴다(모양·기하는 안 바뀐다)' : '이미지를 넣으면 도형 안을 채운다'}" style="border:2px dashed var(--ui-border-mid, #444);border-radius:6px;padding:18px 10px;text-align:center;color:var(--ui-text-muted);font-size:11px;cursor:pointer;background:var(--ui-bg-input);">
+      <div id="zm-img-drop" title="${hasImg ? T('이미지 — 도형 «안»에 담긴다(모양·기하는 안 바뀐다)', 'Image — sits inside the shape (shape and geometry don\'t change)') : T('이미지를 넣으면 도형 안을 채운다', 'Add an image to fill the shape')}" style="border:2px dashed var(--ui-border-mid, #444);border-radius:6px;padding:18px 10px;text-align:center;color:var(--ui-text-muted);font-size:11px;cursor:pointer;background:var(--ui-bg-input);">
         ${hasImg ? `<img src="${_esc(st.imgSrc)}" style="max-width:80px;max-height:80px;object-fit:contain;display:block;margin:0 auto 6px;">` : ''}
         <div>${T('이미지 드래그앤드롭<br>또는 클릭해서 선택', 'Drop image here')}</div>
       </div>
@@ -142,7 +142,7 @@ export function showZoomProperties(block) {
            ⚠️템플릿 리터럴 «안»이라 이 주석에 백틱 금지. -->
       ${positionSectionHTML({ prefix: 'zm', posEl: null, xy: false, rot: { p: 'zm', numberId: 'zm-rot-num', value: st.rot, flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } })}`, { headTools: positionHeadToolsHTML({ prefix: 'zm' }) }),   /* IAL 없음 = 일부러(0.9.13 234 · 탑 워커 fill 측정 ial-C Z0) — 줌은 늘 떠 있다(섹션 직속 · position:absolute · 제 x/y · 제 끌기) · 스티커와 같은 까닭(prop-sticker.js «IAL 없음») */
       /* ★표준 Layout(C3 · 현빈 261124 L-4/7) — 크기 슬라이더 걷음 · 한 칸(크기 = 가로 · 모양이 정비율이라 사슬 없음) · 숫자 칸 id zm-size-num·범위 무변 */
-      sec('size', layoutSizeRowHTML({ prefix: 'zm-size', one: { id: 'zm-size-num', label: '크기', icon: 'px', min: 20, max: 600, value: Math.round(st.w ?? st.size) } })),
+      sec('size', layoutSizeRowHTML({ prefix: 'zm-size', one: { id: 'zm-size-num', label: T('크기', 'Size'), icon: 'px', min: 20, max: 600, value: Math.round(st.w ?? st.size) } })),
       sec('appearance', appearanceSectionHTML({ prefix: 'zm', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'zm' }) }),   // std128 W1(MATRIX ③ Zoom «Appearance 머리») — 머리 눈 = 표준 보류 표식   // A4 Opacity(블럭)
       // 옛 「Text」 절 — 켬/끔·정렬·크기. 글자 색은 Fill 절(글자 꺼짐이면 흐리게)
       sec('typography', `
@@ -160,19 +160,19 @@ export function showZoomProperties(block) {
            ⇒ 글은 ★캔버스 더블클릭으로 넣는다. 이 절은 ★«입구(켬/끔)»와 ★«꾸밈»을 진다.
          ★켬/끔 라디오를 둔 까닭 = ★글자가 ★꺼져 있으면 ★더블클릭할 과녁이 ★없다(빈 확대블럭엔 글자 층이 0개).
            ⛔새 컨트롤이 아니다 — 줌 이펙트·테두리가 쓰는 ★그 라디오 꼴 그대로다. -->
-      <div class="prop-row" title="글은 캔버스에서 넣는다 — 도형을 더블클릭하면 글자가 열린다.">
+      <div class="prop-row" title="${T('글은 캔버스에서 넣는다 — 도형을 더블클릭하면 글자가 열린다.', 'Add text on the canvas — double-click the shape to type')}">
         ${checkHTML({ id: 'zm-tx-on', label: T('글자', 'Text'), checked: txOn })}   <!-- 현빈 261123 온/오프=체크 · chku 1–3 GO · ③ⓐ 세그먼트 — 옛 ‹라디오로› 결정 대체 -->
       </div>
-      ${offOpen(txOn, '글자 꺼짐 — Typography 절 «글자»를 켜면 고칠 수 있다')}<div id="zm-tx-fields" style="${dim(txOn)}">
+      ${offOpen(txOn, T('글자 꺼짐 — Typography 절 «글자»를 켜면 고칠 수 있다', 'Text is off — turn on Text in Typography to edit'))}<div id="zm-tx-fields" style="${dim(txOn)}">
         <!-- ⛔안내문을 prop-label 안에 넣으면 «폭 56px 라벨 칸»에서 잘린다(이 파일 아래 실측 주석).
              ⇒ 폭을 다 쓰는 행에 둔다 — Handles 절(옛 「손잡이」)이 쓰는 그 꼴 그대로. -->
         <!-- std128 W1 Zoom typography(MATRIX ③ :183-186) — 안내 날 span = 위 «글자» 줄 title · 정렬 손짠 글자 단추(:189-195) = 표준 정렬 단추 text 계열(모달 Text 정렬과 같은 그림) · data-txa·저장 키 txa 무변 -->
         <div class="prop-row"${T('', ' id="zm-txa-row"')}>
           <span class="prop-label">정렬</span>
           <div class="prop-align-group" id="zm-txa-group">
-            ${alignBtn('text', 'left',   { label: '왼쪽 정렬',   title: '왼쪽 정렬',   active: st.txa === 'left',   attrs: { 'data-txa': 'left' } })}
-            ${alignBtn('text', 'center', { label: '가운데 정렬', title: '가운데 정렬', active: st.txa === 'center', attrs: { 'data-txa': 'center' } })}
-            ${alignBtn('text', 'right',  { label: '오른쪽 정렬', title: '오른쪽 정렬', active: st.txa === 'right',  attrs: { 'data-txa': 'right' } })}
+            ${alignBtn('text', 'left',   { label: T('왼쪽 정렬', 'Align left'),   title: T('왼쪽 정렬', 'Align left'),   active: st.txa === 'left',   attrs: { 'data-txa': 'left' } })}
+            ${alignBtn('text', 'center', { label: T('가운데 정렬', 'Align center'), title: T('가운데 정렬', 'Align center'), active: st.txa === 'center', attrs: { 'data-txa': 'center' } })}
+            ${alignBtn('text', 'right',  { label: T('오른쪽 정렬', 'Align right'),  title: T('오른쪽 정렬', 'Align right'), active: st.txa === 'right',  attrs: { 'data-txa': 'right' } })}
           </div>
         </div>
         ${buildTypographySectionHtml({
@@ -184,7 +184,7 @@ export function showZoomProperties(block) {
       </div>${offClose(txOn)}`, window.dstdApply?.FAMILY?.frame ? { fold: 'open' } : {}),   // U403 F5 — Typography 머리 끝 접기(section-typography@main#head · lorem·style-code 끝은 판정 대기)
       sec('fill', `
       ${fillSectionHTML({ prefix: 'zm-fillstd', hiddenWhy: '', hidden: fillHiddenOf(block), on: !isChecker, dstd: !!window.dstdApply?.FAMILY?.frame, colorHtml: colorFieldHTML({ idPrefix: 'zm-fill', hex: fillHex, alpha: fillAlpha }) })}
-      ${offOpen(txOn, '글자 꺼짐 — Typography 절 «글자»를 켜면 고칠 수 있다')}<div style="${dim(txOn)}">
+      ${offOpen(txOn, T('글자 꺼짐 — Typography 절 «글자»를 켜면 고칠 수 있다', 'Text is off — turn on Text in Typography to edit'))}<div style="${dim(txOn)}">
         <div class="prop-color-row">
           <span class="prop-label">글자 색</span>
           ${colorFieldHTML({ idPrefix: 'zm-txc', hex: st.txc, alpha: txcAlpha })}
@@ -195,12 +195,12 @@ export function showZoomProperties(block) {
          없음 = bd off(두께 값 보존) · 꺼지면 표준 몸 흐림(옛 dim 그대로) · 위치 = 바깥 막힘(zoom-geometry.js:598 «한 겹 큰 판»을 도형 뒤에 깖 = 바깥 · 실측) · 옛 id(zm-bdw-num · zm-bdc) 지킴 */
       std ? sec('stroke', `
       <div id="zm-bd-fields">${strokeSectionHTML({ prefix: 'zm-bd', pop: { why: STROKE_POP_WHY.soon, styleWhy: STROKE_POP_WHY.soon }, color: st.bdc, alpha: bdcAlpha, width: st.bdw, maxWidth: 80, align: 'outside', canAlign: false,
-        alignWhy: '위치(안쪽·가운데·바깥) — 곧 지원 · 지금은 바깥', widthId: 'zm-bdw-num', colorId: 'zm-bdc' })}
+        alignWhy: T('위치(안쪽·가운데·바깥) — 곧 지원 · 지금은 바깥', 'Position (inside · center · outside) — coming soon · outside for now'), widthId: 'zm-bdw-num', colorId: 'zm-bdc' })}
 ${bdrRow}
       </div>`, { fold: 'open', headTools: strokeHeadToolsHTML({ prefix: 'zm-bd', on: bdOn, fold: true }) })   /* 현빈 13540 ⑨ 절 늘 펼침 · 숨은 체크 id = 옛 zm-bd-on(bindCheck 그대로 · 키 bd) · 끔 = 굵기 칸 0(bdw 값은 남음) */
       : sec('stroke', `
       ${offOpen(bdOn, '테두리 꺼짐 — 아래 «테두리»를 켜면 고칠 수 있다')}<div id="zm-bd-fields" style="${dim(bdOn)}">${strokeSectionHTML({ prefix: 'zm-bd', pop: { why: STROKE_POP_WHY.soon, styleWhy: STROKE_POP_WHY.soon }, color: st.bdc, alpha: bdcAlpha, width: st.bdw, maxWidth: 80, align: 'outside', canAlign: false,
-        alignWhy: '위치(안쪽·가운데·바깥) — 곧 지원 · 지금은 바깥', widthId: 'zm-bdw-num', colorId: 'zm-bdc' })}
+        alignWhy: T('위치(안쪽·가운데·바깥) — 곧 지원 · 지금은 바깥', 'Position (inside · center · outside) — coming soon · outside for now'), widthId: 'zm-bdw-num', colorId: 'zm-bdc' })}
 ${bdrRow}
       </div>${offClose(bdOn)}
       <div class="ui-stroke-slot" data-slot="below" data-slot-kind="zoom-border">
@@ -216,7 +216,7 @@ ${bdrRow}
            같은 갈래 = CSS 그림자)다. 둘 다 「그림자」라 부르면 사람이 뭐가 뭔지 모른다.
            ⛔상태 키(st.shadow)와 id(zm-shadow*)는 그대로 둔다 — 바꾸면 저장된 프로젝트가 깨진다. -->
       ${effectRowHTML({ id: 'zm-fx-zoom', head: checkHTML({ id: 'zm-shadow-on', label: T('줌 이펙트', 'Zoom effect'), checked: shadowOn }), body: `   <!-- 현빈 261123 온/오프=체크 · chku 1–3 GO · ③ⓐ 세그먼트 — 옛 ‹라디오로› 결정 대체 · 표준 Effects 줄 머리(0.9.14 224) -->
-      ${offOpen(shadowOn, '줌 이펙트 꺼짐 — 위 «줌 이펙트»를 켜면 고칠 수 있다')}<div id="zm-shadow-fields" style="${dim(shadowOn)}">
+      ${offOpen(shadowOn, T('줌 이펙트 꺼짐 — 위 «줌 이펙트»를 켜면 고칠 수 있다', 'Zoom effect is off — turn on Zoom effect above to edit'))}<div id="zm-shadow-fields" style="${dim(shadowOn)}">
 ${angleRow}${lengthRow}
       ${_pairRow('zm-spread', T('벌림', 'Spread'), spreadShown, 0, 800, 1)}
       <div class="prop-color-row">
@@ -243,7 +243,7 @@ ${narrowRow}
           <button class="prop-align-btn${st.dropShadow === 'soft'   ? ' active' : ''}" data-val="soft">${T('부드럽게', 'Soft')}</button>
           <button class="prop-align-btn${st.dropShadow === 'strong' ? ' active' : ''}" data-val="strong">${T('강하게', 'Strong')}</button>
         </div>
-      </div>` })}`, { headTools: fxAddOffHTML('zm', '효과(줌 이펙트 · 도형 그림자)는 늘 다 있다 — 켜고 끄기는 각 줄에서'), ...(window.dstdApply?.FAMILY?.frame ? { fold: 'open' } : {}) }),
+      </div>` })}`, { headTools: fxAddOffHTML('zm', T('효과(줌 이펙트 · 도형 그림자)는 늘 다 있다 — 켜고 끄기는 각 줄에서', 'All effects (zoom effect, shape shadow) are already here — turn each one on or off in its row')), ...(window.dstdApply?.FAMILY?.frame ? { fold: 'open' } : {}) }),
       // 옛 「손잡이 (빛 · a · b)」 → 블록 고유 절 «Handles»(괄호 금지 규칙). 빛·a·b 설명은 절 안 안내문이 진다
       sec('special', `
       <!-- ★손잡이 셋 — 현빈 승인 2026-09-09. 색은 css/editor-blocks.css 가 칠한다(빨강 L · 보라 a·b).
@@ -251,7 +251,7 @@ ${narrowRow}
              그래서 안내문(빛·a·b 뜻)은 폭을 다 쓰는 행에 둔다 — 절 제목은 이제 «Handles»(괄호 금지 규칙)라 어휘를 안 진다. -->
       <div class="prop-row">${/* g2#29 — 늘 보이던 설명 세 줄(빛·a·b 뜻 · 지금 자동/수동) → 단추 title(B10 hint→title 꼴) · 막힘이면 까닭 · 막힌 단추도 title 이 뜨게 pointer-events 걷음(disabled 가 누름을 막는다) */ ''}
         <button class="prop-action-btn" id="zm-ab-reset" ${pinned ? '' : 'disabled'}
-          title="빨간 점 = 빛(짧은 변을 통째로 옮긴다) · 보라 점 = a·b(각자 벌린다) · ${pinned ? '지금 — 수동(끌어서 고정됨) · 누르면 자동으로' : '지금 — 자동(방향·길이를 따라감)이라 되돌릴 것이 없다'}"
+          title="${T('빨간 점 = 빛(짧은 변을 통째로 옮긴다) · 보라 점 = a·b(각자 벌린다) · ', 'Red dot = light (moves the short edge as a whole) · Purple dots = a and b (each spreads on its own) · ')}${pinned ? T('지금 — 수동(끌어서 고정됨) · 누르면 자동으로', 'Now: pinned — press to go back to automatic') : T('지금 — 자동(방향·길이를 따라감)이라 되돌릴 것이 없다', 'Now: automatic (follows direction and length), nothing to reset')}"
           style="width:100%;${pinned ? '' : 'opacity:0.4;'}">${T('손잡이 자동으로 되돌리기', 'Reset handles')}</button>
       </div>`, { title: 'Handles' }),
     ],
