@@ -1489,11 +1489,12 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 /* 이미지 비율 띠(프리셋 단추 여섯 · 3열) — 라벨 옆 120 이면 단추 37 이라 «Standard» 잘림(⑪) → 라벨 위 · 띠는 끝 칸까지 = 옛 패널 폭 211 */
 .prop-std [data-rid="prop-type-group"] .look > .toplab:has(+ div .prop-preset-btn) { grid-column: 1 / 7 !important; }
 .prop-std [data-rid="prop-type-group"] .look > .toplab + div:has(.prop-preset-btn) { grid-column: 1 / -1 !important; }
+/* P15(R6 같은 까닭 · :64~67) — 숨은 칠 거름을 :not([style*=none] *) 꼴(자손 * = 어느 요소 style 쓰기든 그 아래 통째 다시 셈)에서 :not(:has([style*=none] .ui-fill)) 꼴로(오른 겹 .ui-fill 만) · 뜻 같음: 칠 덩이 윗겹(줄 칸 div 안 · 예 #stb-card-bg-row) 인라인 display:none 이면 안 걸림 · 대가: 줄 div 밖 윗겹 숨김은 안 봄(그땐 어차피 안 그려짐) · 셋째 줄은 절 단위(color 줄 절마다 하나 = bridge color:0-0 만) */
 /* 칠 덩이째(색 칸 + 눈 + −) 온 Color 줄 — 라벨 옆 120 이면 색 칸 64~92 라 hex 가 사라지거나 잘림(⑪ · 챗·이너카드·쿠폰·캔버스·칠 켠 인포카드 꼴) · 빈 칠·숨은 칠(스텝 카드 꼴 아닐 때)은 그대로 → 라벨 위 · 덩이는 몸 전폭 183 = 옛 패널 폭 */
-.prop-std [data-rid="color"] .look > .toplab:has(+ div .ui-fill:not([data-std-shell], [style*="display:none"] *, [style*="display: none"] *) .ui-f-row > button) { grid-column: 1 / 7 !important; }
-.prop-std [data-rid="color"] .look > .toplab + div:has(.ui-fill:not([data-std-shell], [style*="display:none"] *, [style*="display: none"] *) .ui-f-row > button) { grid-column: 1 / 7 !important; }
+.prop-std [data-rid="color"] .look > .toplab:has(+ div .ui-fill:not([data-std-shell]) .ui-f-row > button):not(:has(+ div [style*="display:none"] .ui-fill, + div [style*="display: none"] .ui-fill)) { grid-column: 1 / 7 !important; }
+.prop-std [data-rid="color"] .look > .toplab + div:has(.ui-fill:not([data-std-shell]) .ui-f-row > button):not(:has([style*="display:none"] .ui-fill, [style*="display: none"] .ui-fill)) { grid-column: 1 / 7 !important; }
 /* ⑪-7 같은 절 칠 줄 = 라벨 자리 하나(지디 판 261229) — 위 규칙이 걸린 절이면 짝 줄(부위 색 · 챗 Right fill · 스텝 카드 꼴 Badge fill)도 위 · 변수 없으면 원래 인라인 자리 */
-.prop-std:has([data-rid="color"] .look > .toplab + div .ui-fill:not([data-std-shell], [style*="display:none"] *, [style*="display: none"] *) .ui-f-row > button) { --std-fill-top: 1 / 7; }
+.prop-std:has([data-rid="color"] .look > .toplab + div .ui-fill:not([data-std-shell]) .ui-f-row > button):not(:has([data-rid="color"] .look > .toplab + div [style*="display:none"] .ui-fill, [data-rid="color"] .look > .toplab + div [style*="display: none"] .ui-fill)) { --std-fill-top: 1 / 7; }
 .prop-std [data-rid="part-color"] .look > .toplab { grid-column: var(--std-fill-top, 1 / span 2) !important; }
 .prop-std [data-rid="part-color"] .look > .toplab + div { grid-column: var(--std-fill-top, 3 / 7) !important; }
 /* 37 Preset 고르기 — 옆 반 칸이 비는데 반 칸(58)에 들어 «Default» 잘림(⑪) → 빈 칸까지 씀 */
