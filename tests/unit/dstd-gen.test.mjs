@@ -58,7 +58,10 @@ test('G2 묶음끼리 블럭 겹침 0', () => {
  * 옛 꼴 «bridge.js 가 next 를 import 안 함 · 첫 판 묶음에 next 블럭 0» → 새 꼴 «next 블럭이 첫 판 묶음에 들면 그 묶음 FAMILY = 끔(첫 판에 안 나감)»
  * NEXT 블럭마다: next 묶음에 있거나 · 끔인 첫 판 묶음에 있음(둘 다 아니면 빨) · 양성대조 = 켬 묶음(text)에 next 블럭 심은 사본 = 빨 */
 const famOf = (src) => { const m = src.match(/export const FAMILY = \{([^}]*)\}/); return m && Object.fromEntries([...m[1].matchAll(/(\w+)\s*:\s*(\w+)/g)].map((x) => [x[1], x[2] === 'true'])); };
-const nextOn = (byF, fam) => Object.entries(byF).flatMap(([n, ids]) => ids.filter((b) => NEXT.includes(b) && fam[n] !== false).map((b) => `${n} ${b}`));
+/* ★표 칸 = chart 묶음 몫(지디 판 ⓐ · 현빈 261228 «전부 켬» · 다리 js/dstd/bridge/chart.js:148-162 표 칸 장면 = 의도) → chart 묶음 안의 x:showTableCellProperties 는 next 규칙 밖 · chart 켬일 때만 첫 판에 나감 · 다른 켬 묶음에 들면 그대로 빨 */
+const NEXT_OWN = { 'x:showTableCellProperties': 'chart' };
+const nextOn = (byF, fam) => Object.entries(byF).flatMap(([n, ids]) => ids.filter((b) => NEXT.includes(b) && fam[n] !== false && NEXT_OWN[b] !== n).map((b) => `${n} ${b}`));
+const firstOut = (byF, fam) => Object.entries(byF).filter(([n]) => fam[n] === true).flatMap(([, ids]) => ids);
 test('G3 next 블럭 = 첫 판 묶음이면 그 묶음 FAMILY 끔', () => {
   const gate = fs.readFileSync(path.join(D, 'bridge.js'), 'utf8');
   const first = [...gate.matchAll(/from '\.\/bridge\/([a-z]+)\.js'/g)].map((m) => m[1]).filter((n) => n !== 'next');
@@ -69,7 +72,19 @@ test('G3 next 블럭 = 첫 판 묶음이면 그 묶음 FAMILY 끔', () => {
   assert.deepEqual(nextOn(byF, fam), [], 'next 블럭이 켬 묶음에 듦 = 첫 판에 나감 · ' + JSON.stringify(fam));
   const nextB = fs.existsSync(path.join(D, 'bridge', 'next.js')) ? blocksOf(load('bridge', 'next')) : [];
   const offFirst = Object.entries(byF).filter(([n]) => fam[n] === false).flatMap(([, ids]) => ids);
-  assert.deepEqual(NEXT.filter((b) => !nextB.includes(b) && !offFirst.includes(b)), [], 'next 블럭이 next 묶음에도 끔 묶음에도 없음(잃음)');
+  assert.deepEqual(NEXT.filter((b) => !nextB.includes(b) && !offFirst.includes(b) && !(byF[NEXT_OWN[b]] || []).includes(b)), [], 'next 블럭이 next 묶음에도 끔 묶음에도 몫 묶음에도 없음(잃음)');
+  /* 표 칸 = chart 켬일 때만 첫 판에 나감 */
+  const TC = 'x:showTableCellProperties';
+  assert.ok((byF.chart || []).includes(TC), '[전제] 표 칸 장면 = chart 다리에 있음');
+  assert.equal(firstOut(byF, fam).includes(TC), fam.chart === true, '표 칸 첫 판 나감 = chart 켬과 같음 · chart ' + fam.chart);
+  /* 음성 ① — chart 끔 FAMILY 사본 → 표 칸 첫 판에 안 나감 · next 판정 그대로 */
+  const famOff = { ...fam, chart: false };
+  assert.equal(firstOut(byF, famOff).includes(TC), false, '음성 ① chart 끔 사본 = 표 칸 안 나감');
+  assert.deepEqual(nextOn(byF, famOff), [], '음성 ① chart 끔 사본 = next 빨 0');
+  /* 음성 ② — chart 밖 켬 묶음 사본에 표 칸 심음 = 빨 */
+  const other = first.find((n) => n !== 'chart' && fam[n] === true);
+  assert.ok(other, '[전제] chart 밖 켬 묶음 하나 있음');
+  assert.deepEqual(nextOn({ ...byF, [other]: [...byF[other], TC] }, fam), [`${other} ${TC}`], '음성 ② chart 밖 켬 묶음에 표 칸 심음 = 빨');
   /* 양성대조 — 켬 묶음 사본에 next 블럭 하나를 심으면 빨 */
   const onKey = first.find((n) => fam[n] === true);
   assert.ok(onKey, '[전제] 켬 묶음 하나 있음');
