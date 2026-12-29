@@ -74,10 +74,10 @@ export function showIconifyProperties(block, { noAlign = false, headTop = '' } =
       sec('content', `
       <div class="prop-row" style="gap:4px;">
         <span class="prop-label" id="icn-name-label" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;color:#888;"></span>
-        <button class="prop-btn" id="icn-replace-btn" title="Iconify에서 교체"
-          style="width:auto;height:auto;padding:3px 8px;font-size:10px;">교체</button>
-        <button class="prop-btn" id="icn-svg-file-btn" title="로컬 이미지 파일 불러오기 (SVG·PNG·JPG)"
-          style="width:auto;height:auto;padding:3px 8px;font-size:10px;">이미지 파일</button>
+        <button class="prop-btn" id="icn-replace-btn" title="${window.dstdApply?.FAMILY?.asset ? 'Replace from Iconify' : 'Iconify에서 교체'}"
+          style="width:auto;height:auto;padding:3px 8px;font-size:10px;">${window.dstdApply?.FAMILY?.asset ? 'Replace' : '교체'}</button>
+        <button class="prop-btn" id="icn-svg-file-btn" title="${window.dstdApply?.FAMILY?.asset ? 'Load a local image file (SVG, PNG, JPG)' : '로컬 이미지 파일 불러오기 (SVG·PNG·JPG)'}"
+          style="width:auto;height:auto;padding:3px 8px;font-size:10px;">${window.dstdApply?.FAMILY?.asset ? 'Image file' : '이미지 파일'}</button>
         <input type="file" id="icn-svg-file-input" accept=".svg,.png,.jpg,.jpeg,image/svg+xml,image/png,image/jpeg" style="display:none">
       </div>`),
       // 플로팅 토글 = Position 절 머리 손잡이(§2-1 — 플로팅·X/Y·회전은 Position)
@@ -126,7 +126,7 @@ export function showIconifyProperties(block, { noAlign = false, headTop = '' } =
         <select id="icn-preset-cat" class="prop-number" style="flex:1;width:auto;text-align:left;padding:0 6px;">
           <option value="">로딩중...</option>
         </select>
-        <button class="prop-btn" id="icn-preset-new-cat-btn" title="새 카테고리 추가" style="width:24px;height:24px;padding:0;font-size:14px;line-height:1;">+</button>
+        <button class="prop-btn" id="icn-preset-new-cat-btn" title="${window.dstdApply?.FAMILY?.asset ? 'Add category' : '새 카테고리 추가'}" style="width:24px;height:24px;padding:0;font-size:14px;line-height:1;">+</button>
       </div>
       <div class="prop-row" id="icn-preset-newcat-row" style="display:none;gap:4px;margin-top:4px;">
         <input type="text" id="icn-preset-newcat-input" placeholder="새 카테고리 이름 입력 후 Enter" class="prop-color-hex" style="flex:1;">
@@ -134,20 +134,20 @@ export function showIconifyProperties(block, { noAlign = false, headTop = '' } =
       </div>
       <div id="icn-preset-grid" style="display:grid;grid-template-columns:repeat(3, 1fr);gap:6px;margin-top:6px;min-height:24px;"></div>
       <div class="prop-row" style="gap:4px;">
-        <button class="prop-btn" id="icn-preset-save-btn" title="현재 SVG를 내 라이브러리에 저장 (현재 선택된 카테고리로)" style="flex:1;height:24px;padding:0 8px;font-size:11px;">라이브러리에 저장</button>
+        <button class="prop-btn" id="icn-preset-save-btn" title="${window.dstdApply?.FAMILY?.asset ? 'Save the current SVG to my library (in the selected category)' : '현재 SVG를 내 라이브러리에 저장 (현재 선택된 카테고리로)'}" style="flex:1;height:24px;padding:0 8px;font-size:11px;">${window.dstdApply?.FAMILY?.asset ? 'Save to library' : '라이브러리에 저장'}</button>
       </div>
       <div class="prop-row" id="icn-preset-save-row" style="display:none;gap:4px;margin-top:4px;">
         <input type="text" id="icn-preset-save-input" placeholder="이름 (Enter로 저장)" class="prop-color-hex" style="flex:1;">
         <button class="prop-btn" id="icn-preset-save-cancel" title="취소" style="width:24px;height:24px;padding:0;font-size:11px;">✕</button>
       </div>
       <!-- 옛 자리 = 패널 맨 끝(따로 절) — 위 「교체」(작은 단추)와 붙지 않게 마지막 절 끝에 둔다 -->
-      <button class="prop-btn-full" id="icn-open-modal-btn">Iconify에서 교체</button>`, { title: 'Library' }),
+      <button class="prop-btn-full" id="icn-open-modal-btn">${window.dstdApply?.FAMILY?.asset ? 'Replace from Iconify' : 'Iconify에서 교체'}</button>`, { title: 'Library' }),
     ],
   });
 
   /* ★아이콘 이름은 틀에 안 넣는다 (T-049) — 빈 칸 + 프로퍼티 쓰기. */
   const iconLabel = propPanel.querySelector('#icn-name-label');
-  iconLabel.title = iconName || '아직 고른 아이콘이 없다 — «교체»로 Iconify 에서 고른다';   // rpqa g1#35 — 새 아이콘 = 빈 자리표 그림 · «(없음)» 대신 상태 낱말
+  iconLabel.title = iconName || (window.dstdApply?.FAMILY?.asset ? 'No icon yet — choose one with Replace' : '아직 고른 아이콘이 없다 — «교체»로 Iconify 에서 고른다');   // rpqa g1#35 — 새 아이콘 = 빈 자리표 그림 · «(없음)» 대신 상태 낱말
   iconLabel.textContent = iconName || (window.dstdApply?.FAMILY?.asset ? 'No icon' : '빈 아이콘');   // ko22 ㉰ — 빈 상태 글 깃발 켬만 영어(지디 판 «No icon») · 끔 = 옛 한글
 
   // ── SVG 프리셋 라이브러리 ────────────────────────────────────────────
@@ -239,8 +239,8 @@ export function showIconifyProperties(block, { noAlign = false, headTop = '' } =
     const res = await api?.();
     if (!res?.ok) {
       /* rpqa g1#39 — 저장소 길이 아예 없으면(브라우저·하네스) «실패»가 아니라 «앱에서만» · 길이 있는데 못 읽었을 때만 실패 */
-      presetCatSelect.innerHTML = api ? '<option value="">(불러오기 실패)</option>' : '<option value="">(앱에서만)</option>';
-      presetCatSelect.title = api ? (res?.error || '') : '내 라이브러리는 데스크톱 앱에서만 열린다';
+      presetCatSelect.innerHTML = api ? '<option value="">(불러오기 실패)</option>' : (window.dstdApply?.FAMILY?.asset ? '<option value="">(desktop app only)</option>' : '<option value="">(앱에서만)</option>');
+      presetCatSelect.title = api ? (res?.error || '') : (window.dstdApply?.FAMILY?.asset ? 'My library opens only in the desktop app' : '내 라이브러리는 데스크톱 앱에서만 열린다');
       return;
     }
     _presetCategories = res.categories || [];
