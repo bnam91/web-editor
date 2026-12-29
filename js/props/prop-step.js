@@ -157,7 +157,7 @@ export function showStepProperties(block, activeIdxArg) {
       <div class="prop-row" id="stb-connector-style-row" style="display:${connector ? 'flex' : 'none'}">
         <span class="prop-label">스타일</span>
         <select id="stb-connector-style-select" class="prop-select" style="flex:1">
-          <option value="line"    ${connectorStyle === 'line'    ? 'selected' : ''}>선</option>
+          <option value="line"    ${connectorStyle === 'line'    ? 'selected' : ''}>${window.dstdApply?.FAMILY?.card ? 'Line' : '선'}</option>
           <option value="arrow"   ${connectorStyle === 'arrow'   ? 'selected' : ''}>${window.dstdApply?.FAMILY?.card ? 'Arrow' : '화살표'}</option>
           <option value="divider" ${connectorStyle === 'divider' ? 'selected' : ''}>${window.dstdApply?.FAMILY?.card ? 'Divider' : '가로 구분선'}</option>
         </select>
