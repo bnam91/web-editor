@@ -1587,7 +1587,8 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .prop-std [data-rid="ss-layout-mode"] .slot:has(+ .slot[data-std-empty]) { grid-column: 1 / -1; }
 .prop-std [data-rid="ss-layout-mode"] .slot[data-std-empty] { display: none; }
 /* 09 «Preset name» 줄(#lg-preset-name-row = 입력 + 확인 + 취소) — 라벨 옆 칸이면 입력칸 18(옛 99) · 취소가 밖으로 잘림(⑩) → 라벨 위 · 줄은 전폭 · 닫혀 있으면(prop-label-group.js closeName) 이름표째 숨김 */
-.prop-std [data-rid="lg-preset-name-input"] .look > :is(.toplab, .toplab + div) { grid-column: 1 / 7 !important; }
+.prop-std [data-rid="lg-preset-name-input"] .look > .toplab { grid-column: 1 / 7 !important; }
+.prop-std [data-rid="lg-preset-name-input"] .look > .toplab + div { grid-column: 1 / -1 !important; }   /* 빈 끝 칸(22 + 틈 6)까지 = 옛 줄 폭 211 · 입력칸 99 */
 .prop-std [data-rid="lg-preset-name-input"]:has(#lg-preset-name-row:is([style*="display:none"], [style*="display: none"])) { display: none; }
 /* 스티커 켬 ③(0.9.16 t3-sticker-on · 지디 판 hy-17) — 알파 든 색 칸(Ring color 등)이 8910 칸 안에서 hex 글 끝과 «100%» 가 붙음(:1574 auto · 1fr · auto · 칼럼 틈 0)
  *   칼럼 사이 틈 한 칸(4) · 알파 없는 칸 = 47-5 규칙(text8910-fix · 이 바탕엔 아직 없음) 몫 · .prop-std 밖 무변 */
