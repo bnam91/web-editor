@@ -326,10 +326,14 @@ export function showStepProperties(block, activeIdxArg) {
   }
 
   // ── 연결선 토글 ──
+  /* 깃발 켬 = 스타일 고르개가 표준 Style 줄로 옮겨 감(dstd 다리) → 옛 줄만 숨기면 그 줄이 남음 · 표준 줄도 같이(끔 = 그 줄 없음 = null · 옛 줄 꼴 그대로) */
+  const connStdRow = () => propPanel.querySelector('.prop-std [data-rid="stb-connector-style-select"]');
+  if (!connector && connStdRow()) connStdRow().style.display = 'none';
   propPanel.querySelector('#stb-connector').addEventListener('change', e => {
     block.dataset.connector = String(e.target.checked);
     const styleRow = propPanel.querySelector('#stb-connector-style-row');
     if (styleRow) styleRow.style.display = e.target.checked ? 'flex' : 'none';
+    const stdRow = connStdRow(); if (stdRow) stdRow.style.display = e.target.checked ? '' : 'none';
     rerender();
     window.pushHistory?.();
   });
