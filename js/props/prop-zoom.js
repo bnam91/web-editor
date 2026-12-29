@@ -243,7 +243,7 @@ ${narrowRow}
           <button class="prop-align-btn${st.dropShadow === 'soft'   ? ' active' : ''}" data-val="soft">${T('부드럽게', 'Soft')}</button>
           <button class="prop-align-btn${st.dropShadow === 'strong' ? ' active' : ''}" data-val="strong">${T('강하게', 'Strong')}</button>
         </div>
-      </div>` })}`, { headTools: fxAddOffHTML('zm', '효과(줌 이펙트 · 도형 그림자)는 늘 다 있다 — 켜고 끄기는 각 줄에서'), ...(window.dstdApply?.FAMILY?.frame ? { fold: 'open' } : {}) }),
+      </div>` })}`, { headTools: fxAddOffHTML('zm', T('효과(줌 이펙트 · 도형 그림자)는 늘 다 있다 — 켜고 끄기는 각 줄에서', 'All effects (zoom effect, shape shadow) are already here — turn each one on or off in its row')), ...(window.dstdApply?.FAMILY?.frame ? { fold: 'open' } : {}) }),
       // 옛 「손잡이 (빛 · a · b)」 → 블록 고유 절 «Handles»(괄호 금지 규칙). 빛·a·b 설명은 절 안 안내문이 진다
       sec('special', `
       <!-- ★손잡이 셋 — 현빈 승인 2026-09-09. 색은 css/editor-blocks.css 가 칠한다(빨강 L · 보라 a·b).
