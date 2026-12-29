@@ -49,8 +49,8 @@ export function showBridgeProperties(block) {
         <span class="prop-label">모양</span>
         <select class="prop-select" id="brg-shape" style="flex:1">
           <option value="v"${shape === 'v' ? ' selected' : ''}>V</option>
-          <option value="round"${shape === 'round' ? ' selected' : ''}>둥근 물결</option>
-          <option value="sharp"${shape === 'sharp' ? ' selected' : ''}>뾰족 물결</option>
+          <option value="round"${shape === 'round' ? ' selected' : ''}>${window.dstdApply?.FAMILY?.shape ? 'Round wave' : '둥근 물결'}</option>
+          <option value="sharp"${shape === 'sharp' ? ' selected' : ''}>${window.dstdApply?.FAMILY?.shape ? 'Sharp wave' : '뾰족 물결'}</option>
         </select>
       </div>` + (shape !== 'v' ? `
       ${layoutSlotNumberHTML({ id: 'brg-wa-number', label: '높이', value: wAmp, min: 4, max: 80, step: 1 })}
@@ -64,7 +64,7 @@ export function showBridgeProperties(block) {
       </div>` : `
       ${layoutSlotNumberHTML({ id: 'brg-w-number', label: !!window.dstdApply?.FAMILY?.shape ? 'Width' : '너비', value: width, min: 30, max: 860, step: 2 })}
       ${layoutSlotNumberHTML({ id: 'brg-d-number', label: !!window.dstdApply?.FAMILY?.shape ? 'Depth' : '깊이', value: depth, min: 8, max: 90, step: 1 })}
-      ${layoutSlotNumberHTML({ id: 'brg-a-number', label: !!window.dstdApply?.FAMILY?.shape ? 'Curvature' : '곡률', value: arc, min: -200, max: 100, step: 1 })}`), { title: 'Tail' }),
+      ${layoutSlotNumberHTML({ id: 'brg-a-number', label: !!window.dstdApply?.FAMILY?.shape ? 'Curve' : '곡률', value: arc, min: -200, max: 100, step: 1 })}`), { title: 'Tail' }),
       sec('position', positionSectionHTML({ prefix: 'brg', flowAlign6: compTabInScope(block), posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'brg', ialId: 'brg-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추
     ],
   });
