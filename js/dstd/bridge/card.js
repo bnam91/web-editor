@@ -104,7 +104,7 @@ export default {
         layout: { skip: ['dimensions', 'exclude-padding', 'clip-content'] },
         'special:Step': { drop: ['[data-sec-state="special:Badge"]'] },   /* 35 옛 Badge 절 = 껍데기(유일 컨트롤 #stb-start-number·#stb-badge-fmt-select prop-step.js:190-191 = 같은 노드가 Step 절로 옮겨감 · dataset.startNumber·badgeFormat 한 집 · 잃는 기능 0 · 지디 261227) */
         typography: { skipWhy: { 'weight-size:0-0': '스텝 굵기 기능 없음 — 그리개는 크기 셋만 읽고(step-block.js:74-76 numSize·titleSize·descSize) 굵기는 600·700 박힘(:109 · :223-224 font-weight)' }, skip: TYPO_SIZE_ONLY },
-        fill: { skip: FILL_NONE },
+        fill: { skip: FILL_NONE, lab: { 'part-color': '@lbl-badge-fill' } },   /* 카드 꼴이면 카드 칠과 나란히 «Color» 둘 → 부위 이름(prop-step.js:177 배지 배경 · ⑫ 같은 탈) */
         effects: { skip: ['*'] },
       } },
     { sel: '.comparison-block', p: 'cmp', block: '43', compDoc: 'section-component-43@main',
@@ -135,7 +135,7 @@ export default {
       exc: {
         layout: { skip: ['dimensions', 'clip-content'] },
         typography: { skipWhy: { 'weight-size:0-0': '채팅 그리개는 글 크기 하나만 읽음(chat-block.js:87 fontSize · 굵기 기능 없음)' }, skip: TYPO_SIZE_ONLY },
-        fill: { skip: FILL_NONE },
+        fill: { skip: FILL_NONE, lab: { color: '@lbl-left-fill', 'part-color': '@lbl-right-fill' } },   /* 두 줄 다 «Color» = 어느 말풍선인지 모름 → 옛 이름(prop-chat.js:207·209 · ⑫) */
         effects: { skip: ['*'] }, selection: { skip: ['*'], skipWhy: { '*': '채팅 두 글자색은 Component Chat 절에 있어요(한 집 · 지디 261227 36 (나) · prop-chat.js:213-214)' } },
       } },
     { sel: '.qa-block', p: 'qa', block: '54', compDoc: 'section-component-54@main',   /* 새 문서 54(D4h 1443de4) — Ticket 읽기 전용 셋 · 앱 칸 id 없음 → 줄째 값 글(prop-qa.js:44-50) */
