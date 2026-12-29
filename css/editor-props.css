@@ -1605,7 +1605,9 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
  *   ① Highlight 33 = 16 + A + C×2: 진폭 줄 .stk-hlb-amp-row · 주기 줄 .stk-hlb-wavy-row(prop-sticker.js:328·330 · 선 꼴 따라 인라인 display none · 다리 sticker.js:64 줄째)가 닫힌 채 표준 줄(.lrow + .lrow 틈 6 · :1561)을 먹음 → 닫혀 있으면 그 표준 줄째 숨김(54-1 꼴 · 열리면 :512 flex 로 섬)
  *   ② kind 24 = 20 + 4: Doodle 칩 무리 #stk-hlb-doodle-group = .prop-type-group margin-bottom --ui-space-1(:426) — 옛 몸은 .prop-row 안이면 :428 이 0 으로 끄는데 표준 칸(.slot) 안엔 안 걸림 → 표준 칸 안에서 0
  *   끔(.prop-std 0) 무변 · 새 px 0 */
-.prop-std .lrow:has(:is(.stk-hlb-amp-row, .stk-hlb-wavy-row):is([style*="display:none"], [style*="display: none"])) { display: none; }
+/* 표 헤더 덮개(prop-table.js:527·567 · apply.js place) — 켬 = 껍데기 contents · 끔 = 인라인 none → 이름표까지 그 표준 줄째 숨김 */
+.prop-std .tbl-header-ctl[data-std-shell] { display: contents; }
+.prop-std .lrow:has(:is(.stk-hlb-amp-row, .stk-hlb-wavy-row, .tbl-header-ctl):is([style*="display:none"], [style*="display: none"])) { display: none; }
 .prop-std .look .slot #stk-hlb-doodle-group { margin-bottom: 0; }
 /* P2(현빈 UX 판 · G1 g1-ux14-tb.md P2 · 지디) — 막힌 «Also align text» 사슬(_helpers.js:443 _alignTextChainHTML off · overlay-float.js:1394 _paintChain 이 뒤에 막음 = aria-disabled) = 안 보임 · visibility 라 줄 끝 자리 폭 그대로(이웃 안 밀림 · 초점·읽기 0) · 안 막힌 사슬 무변 · 깃발 무관 */
 [data-align-text-chain][aria-disabled="true"] { visibility: hidden; }
