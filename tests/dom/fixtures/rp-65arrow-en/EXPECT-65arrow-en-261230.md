@@ -7,6 +7,8 @@ A = 3e954b8f9 · B = 마른 merge 88bffd10b. ⛔ f7 커밋·diff 안 읽음. 재
 - **O** = 65-s0 끔 패널 (종류, 글) 모둠이 A 덤프와 같아야 초(EN_A_DIR · id 가림).
 - A 덤프 켬 한글 = 65-s0 12 · 65-hand 14 · 65-nohead 12 — 아래 줄이 그 전부(남은 한글 0 줄 = 없음).
 
+- ★털어놓음: B 전 · 지디 판 · K→E — «다시 섞기» 단추 글 줄을 K 에서 E(Reroll)로 옮김(더 엄해짐 · 앞 판 md5 215751a8b96cc279fd6ed95dd801a107).
+
 | 판 | 블럭 | 글 | 종류 | 장면 | E 영어 | 까닭 |
 |---|---|---|---|---|---|---|
 | E | 65 | 실선 | title | 65-s0 65-hand 65-nohead | Solid | 대성 낱말 선 꼴 title · Design |
@@ -22,5 +24,5 @@ A = 3e954b8f9 · B = 마른 merge 88bffd10b. ⛔ f7 커밋·diff 안 읽음. 재
 | E | 65 | 채운 삼각 | title | 65-s0 65-hand 65-nohead | Filled triangle | 대성 낱말 TIP_UI title |
 | E | 65 | 열린 V | title | 65-s0 65-hand 65-nohead | Open V | 대성 낱말 TIP_UI title |
 | E | 65 | 손그림 흔들림만 새로 섞는다(끝점·색·두께는 그대로) | title | 65-hand | Shuffle the hand-drawn wobble only — ends, color and thickness stay the same | 대성 낱말 :74 다시 섞기 title |
-| K | 65 | 다시 섞기 | 글 | 65-hand |  | 단추 글 · 대성 낱말에 영어 없음 → K 만(기대로 메우지 않음 · 대성에게 물음) · 미카사2 기대 4bc066ff ② «65 Reroll» 과 같은 단추일 수 있음(S1b 6525b0238) |
+| E | 65 | 다시 섞기 | 글 | 65-hand | Reroll | 단추 글 · 낱말 Reroll = 지디 261230 덧 · 6525b0238 몫(여섯 한 벌 안) · ★B 전 · 지디 판 · K→E(앞 판 215751a8 = K) |
 | 밖 | 65 | 화살표 색은 지울 수 없어요 — 투명도 0 으로 숨기세요 | title | 65-s0 65-hand 65-nohead |  | 대성 낱말 removeWhy · A 켬 덤프 셋 다에 안 뜸(끔에만) → 켬 잴 자리 없음 · 끔은 O 가 지킴 |
