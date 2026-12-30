@@ -152,10 +152,15 @@ for (const mode of MODES) test(`CR-29 Grid ${NAME[mode]}`, async ({ page }) => {
   test.setTimeout(90000);
   const on = mode !== 'off';
   const errs = await open(page, 'addGridBlock()', 'grid-block', mode);
+  /* 장면 고침(지수 A·B 결과 본 뒤 · 털어놓음 · 기대 글 무변): 새 그리드 = 행 하나 → 행 높이 머리·Flatten 은 행 둘 이상만(prop-grid _rowHeightHtml · _flattenRowHtml) → 앱 ＋ 길 gridAddAtEnd(블럭,'row') 로 행 하나 더 */
+  expect(await page.evaluate(() => typeof window.gridAddAtEnd), '[전제] gridAddAtEnd').toBe('function');
+  expect(await page.evaluate(() => window.gridAddAtEnd(window.__cT, 'row')), '[전제] 행 하나 더(＋ 길)').toBeTruthy();
+  await panelSettled(page, '행 더한 뒤 패널'); await rpTab(page, 'component'); await panelSettled(page, '행 더한 뒤 Component');
   if (!(await page.evaluate(() => !!document.getElementById('grd-colrule-w')))) await clickId(page, 'grd-rule-on');
   if (!(await page.evaluate(() => !!document.getElementById('grd-outline-group')))) await clickId(page, 'grd-outline-on');
   await rpTab(page, 'component'); await panelSettled(page, 'Grid Component');
   const r = await read(page);
+  expect(r.rows, '[전제] 행 둘 이상(행 높이 칸 수)').toBeGreaterThanOrEqual(2);
   for (const id of ['grd-colrule-w', 'grd-outline-group', 'grd-rowh-toggle']) expect(r.has[id], `[전제] #${id}`).toBe(true);
   expect(r.chips.length, '[전제] 사이 칩').toBeGreaterThan(0);
   expect(r.inset, '[전제] 열 들여쓰기 0(통짜 까닭 = 0 갈래)').toBe(0);
