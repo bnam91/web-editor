@@ -201,6 +201,8 @@ for (const mode of MODES) test(`CR-29 Grid ${NAME[mode]}`, async ({ page }) => {
   const dm = divT && /^(구분선의 굵기\(px\)\. 비우면 기본 |Divider weight \(px\)\. Empty = default )(.+)$/.exec(divT);
   expect.soft(!!dm, `[전제] 구분선 굵기 title(패널 어디든) · 잰 ${JSON.stringify(divT)}`).toBe(true);
   if (dm) expect.soft(divT, 'CR-29 구분선 굵기 title').toBe(fill(`구분선의 굵기(px). 비우면 기본 ${dm[2]}`, on));
+  /* 덧(f8 diff 읽음 ⑹ · 지디 배정 · 털어놓음 · 더 엄함): 위 줄은 «첫» 맞는 title 하나만 견줌 → 켬·심음이면 한글 구분선 굵기 title 이 패널 어디에도 0 */
+  if (on) expect.soft(d.all.title.filter((t) => t.startsWith('구분선의 굵기(px). 비우면 기본')), 'CR-29 구분선 굵기 한글 title 0').toEqual([]);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
