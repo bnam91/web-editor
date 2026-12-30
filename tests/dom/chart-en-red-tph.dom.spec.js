@@ -198,7 +198,7 @@ for (const mode of MODES) test(`CR-29 Grid ${NAME[mode]}`, async ({ page }) => {
   const d = await read(page);
   expect(d.hasDiv, '[전제] 구분선 줄 #grd-divider-h').toBe(true);
   const divT = d.all.title.find((t) => /^(구분선의 굵기\(px\)\. 비우면 기본 |Divider weight \(px\)\. Empty = default )/.test(t)) || d.divWhy;
-  const dm = divT && /^(구분선의 굵기\(px\)\. 비우면 기본 |Divider weight \(px\)\. Empty = default )(.+)$/.exec(d.divWhy);
+  const dm = divT && /^(구분선의 굵기\(px\)\. 비우면 기본 |Divider weight \(px\)\. Empty = default )(.+)$/.exec(divT);
   expect.soft(!!dm, `[전제] 구분선 굵기 title(패널 어디든) · 잰 ${JSON.stringify(divT)}`).toBe(true);
   if (dm) expect.soft(divT, 'CR-29 구분선 굵기 title').toBe(fill(`구분선의 굵기(px). 비우면 기본 ${dm[2]}`, on));
   expect(errs, errs.join(' | ')).toEqual([]);
