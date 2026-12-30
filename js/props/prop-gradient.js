@@ -89,7 +89,7 @@ export function showGradientProperties(block) {
       sec('fill', fillSectionHTML({ prefix: 'grad-fill', noEnds: !!window.dstdApply?.FAMILY?.asset, kind: style === 'radial' ? 'radial' : 'linear', removeWhy: '그라데이션 블럭은 칠을 지울 수 없어요 — 블럭째 지우세요',
         colorHtml: colorFieldHTML({ idPrefix: 'grad-fill', hex: _stops0[0]?.color || startColor, alpha: 100, gradientCss: _gradCss(style, direction, _stops0) })
           .replace('class="prop-color-alpha-input"', 'class="prop-color-alpha-input" readonly title="' + (window.dstdApply?.FAMILY?.asset ? 'Opacity is set per stop — see the list below' : '정지점마다 투명도 — 아래 목록') + '"')
-          .replace('class="prop-color-hex"', 'class="prop-color-hex" readonly title="' + (window.dstdApply?.FAMILY?.asset ? 'Edit gradient colors in the swatch or in the stops below' : '그라디언트 색은 견본(칩)이나 아래 정지점에서 고쳐요') + '"'),   // QA ④ c16 — 머리줄 hex 쓰는 길 없음(onApply 0) → 받는 척 0
+          .replace('class="prop-color-hex"', 'class="prop-color-hex" readonly title="' + (window.dstdApply?.FAMILY?.asset ? 'Edit gradient colors in the swatch or the stops below' : '그라디언트 색은 견본(칩)이나 아래 정지점에서 고쳐요') + '"'),   // QA ④ c16 — 머리줄 hex 쓰는 길 없음(onApply 0) → 받는 척 0
         slotsBelow: `<div class="ui-fill-slot" data-slot="below" data-slot-kind="gradient-stops">
       <div class="grad-stops-bar" id="grad-stops-bar" title="${window.dstdApply?.FAMILY?.asset ? 'Click the bar to add a stop · drag a handle to move it · − removes it (at least 2)' : '바를 클릭해 중간색 추가 · 핸들 드래그로 위치 · − 로 삭제(최소 2개)'}"></div>   ${/* std128 W1 Gradient fill(MATRIX ③ :89) — hint 문장 = 바 title */ ''}
       <div id="grad-stops-list"></div>
@@ -284,9 +284,9 @@ export function showGradientProperties(block) {
         <div class="prop-color-swatch" style="background:${s.color};position:relative;width:24px;height:24px;border-radius:4px;overflow:hidden;">
           <input type="color" class="grad-stop-color" value="${s.color}" style="position:absolute;inset:0;opacity:0;cursor:pointer;">
         </div>
-        <input type="text" class="prop-color-hex grad-stop-hex" maxlength="7" value="${s.color.replace('#','').toUpperCase()}" aria-label="stop ${i+1} ${_en ? 'color' : '색'}">
-        <div class="prop-icon-input"><input type="text" class="grad-stop-alpha" value="${Math.round(s.alpha*100)}" aria-label="stop ${i+1} opacity"><span class="prop-unit">%</span></div>
-        <div class="prop-icon-input"><input type="number" class="grad-stop-offset" min="0" max="100" value="${Math.round(s.offset*100)}" aria-label="stop ${i+1} ${_en ? 'position' : '위치'}"><span class="prop-unit">%</span></div>
+        <input type="text" class="prop-color-hex grad-stop-hex" maxlength="7" value="${s.color.replace('#','').toUpperCase()}" aria-label="${_en ? 'Stop' : 'stop'} ${i+1} ${_en ? 'color' : '색'}">
+        <div class="prop-icon-input"><input type="text" class="grad-stop-alpha" value="${Math.round(s.alpha*100)}" aria-label="${_en ? 'Stop' : 'stop'} ${i+1} opacity"><span class="prop-unit">%</span></div>
+        <div class="prop-icon-input"><input type="number" class="grad-stop-offset" min="0" max="100" value="${Math.round(s.offset*100)}" aria-label="${_en ? 'Stop' : 'stop'} ${i+1} ${_en ? 'position' : '위치'}"><span class="prop-unit">%</span></div>
         <button type="button" class="prop-icon-btn grad-stop-del" title="${stops.length<=2?(_en ? 'A gradient needs at least 2 stops' : '스톱이 둘뿐이라 못 뺀다'):(_en ? 'Remove' : '삭제')}" aria-label="${_en ? 'Remove' : '삭제'}" ${stops.length<=2?'disabled':''}>−</button>
       </div>`).join('');
     listEl.querySelectorAll('.grad-stop-row').forEach((row) => {
