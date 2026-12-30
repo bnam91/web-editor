@@ -2,7 +2,7 @@
  * 기대 = fixtures/rp-frame-en/EXPECT-frame-en-261230.md 표(판 K·E·D·밖). K = 켬에서 그 장면·그 종류 자리에 그 글 남으면 빨 · E = 그 영어가 그 종류 자리에 있어야 · 끔(s0) = A 와 (종류,글) 모둠 같음(id 가림). */
 const fs = require('fs'); const path = require('path');
 const KIND = { '글': 'text', title: 'title', aria: 'aria', '빈칸': 'placeholder', '선': 'selected', option: 'option' };
-const ID = /\b[a-z][a-z0-9]{1,3}_[a-z0-9]{5}_[a-z0-9]{6,8}\b/g;   // 결과 본 뒤 고침(지디 판): 숫자 든 앞머리(bn2_)도 · 같은 id 꼴만
+const ID = /\b[a-z][a-z0-9]{1,3}_[a-z0-9]{5}_[a-z0-9]{6,8}\b|\bstk_[a-z0-9]{6}\b/g;   // 결과 본 뒤 고침(지디 판): 숫자 든 앞머리(bn2_)도 · 같은 id 꼴만 · ★G3 B 뒤 덧(지디 판 tok-g3s ⓒ): 스티커 한 마디 id stk_xxxxxx(65-s0 끔 A·B 차 = 이 글 하나뿐)
 function loadExpect(file) {
   const rows = [];
   for (const ln of fs.readFileSync(file, 'utf8').split('\n')) {
