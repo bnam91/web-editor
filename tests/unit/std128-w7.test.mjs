@@ -57,8 +57,24 @@ test('SH2 Shape effects — 가림 강도 = 블럭 슬롯 숫자 · 슬라이더
   assert.ok(!s.includes('shape-ellipse-shadow'), '옛 Inner shadow 칸이 남았다');
 });
 
-test('IC1 IconCircle content — prop-hint 0(«또는 블록에 파일을 드래그» = 단추 title)', () => {
+/* IC1 켬 영어 꼴(f8 판 (가) · 지디 배정 261231 · std2-hint-b10 T1·S1 꼴) — 단추 title = 깃발 두 갈래 글자째:
+ *   title="${<깃발> ? 'Or drag a file onto the block' : '또는 블록에 파일을 드래그'}" · 깃발 = window.dstdApply?.FAMILY?.<묶음> 또는 그것만 담은 이름(const X = !!window.dstdApply?.FAMILY?.<묶음>) */
+const IC1_EN = 'Or drag a file onto the block', IC1_KO = '또는 블록에 파일을 드래그';
+const ic1 = (t) => {
+  const m = new RegExp(`id="icb-upload-btn" title="\\$\\{(window\\.dstdApply\\?\\.FAMILY\\?\\.\\w+|[A-Za-z_$][\\w$]*) \\? '${IC1_EN}' : '${IC1_KO}'\\}"`).exec(t);
+  if (!m) return false;
+  return m[1].startsWith('window.') || new RegExp(`const ${m[1].replace(/\$/g, '\\$')} = !!window\\.dstdApply\\?\\.FAMILY\\?\\.\\w+;`).test(t);
+};
+test('IC1 IconCircle content — prop-hint 0(«또는 블록에 파일을 드래그» = 단추 title · 켬 영어 두 갈래 글자째)', () => {
   const s = read('prop-icon-circle.js');
   assert.ok(!s.includes('class="prop-hint"'));
-  assert.match(s, /id="icb-upload-btn" title="또는 블록에 파일을 드래그"/);
+  assert.ok(ic1(s), `icb-upload-btn title = 깃발 ? '${IC1_EN}' : '${IC1_KO}'`);
+});
+test('IC1 반례 — 자가 산다(옛 한글만 · 빈 영어 · 한글 한 자 바뀜 · 두 갈래 뒤바뀜 · 깃발 아닌 이름 = 못 지나감)', () => {
+  const t = (c, en, ko) => `<button id="icb-upload-btn" title="\${${c} ? '${en}' : '${ko}'}">`;
+  assert.ok(ic1(t('window.dstdApply?.FAMILY?.asset', IC1_EN, IC1_KO)), '양성: 깃발 바로');
+  assert.ok(ic1(`const _EN = !!window.dstdApply?.FAMILY?.asset;\n` + t('_EN', IC1_EN, IC1_KO)), '양성: 깃발 이름');
+  for (const bad of [`<button id="icb-upload-btn" title="${IC1_KO}">`, t('window.dstdApply?.FAMILY?.asset', '', IC1_KO), t('window.dstdApply?.FAMILY?.asset', IC1_EN, IC1_KO.replace('드래그', '끌기')),
+    t('window.dstdApply?.FAMILY?.asset', IC1_KO, IC1_EN), t('_EN', IC1_EN, IC1_KO), `const _EN = true;\n` + t('_EN', IC1_EN, IC1_KO)])
+    assert.ok(!ic1(bad), `반례가 지나감: ${bad}`);
 });

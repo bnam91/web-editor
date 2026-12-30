@@ -19,12 +19,13 @@ function realColorField() {
   return [pick(hp, /^export function escHtml\([\s\S]*?\n}\n/m, 'escHtml'), pick(cp, /^function _hex6\([\s\S]*?\n}\n/m, '_hex6'),
     pick(cp, /^export function colorFieldHTML\([\s\S]*?\n}\n/m, 'colorFieldHTML')].join('\n');
 }
-function load() {
+/* win = vm 상자의 window(앱은 그릴 때 window.dstdApply?.FAMILY?.asset 을 읽음 · 깃발 없는 {} = 끔 갈래 = 옛 글 · f8 판 (가) 261231) */
+function load(win = {}) {
   const pv = read('js/props/prop-vector.js');
   const why = /const _VB_RM_WHY = [^\n]+/.exec(pv)[0];
   const fn = /const _vbLayerHTML[\s\S]*?\n}\n/.exec(pv);
   assert.ok(fn, '[전제] prop-vector.js 에 _vbLayerHTML·_vbMultiFill 이 있다');
-  const ctx = { document: undefined }; vm.createContext(ctx);
+  const ctx = { document: undefined, window: win }; vm.createContext(ctx);
   /* S1(0.9.15): − 아이콘 = _helpers.js MINUS_ICON_SVG(공용 한 곳 · import 는 벗겨지므로 그 상수만 곁들임) */
   vm.runInContext(`${(/^export const MINUS_ICON_SVG = [^\n]*$/m.exec(read('js/props/_helpers.js')) || [''])[0].replace(/^export /, '')}\n;${strip(read('js/props/_fill-section.js'))}
     const _hex = (c) => c; const parseAlphaFromColor = () => 100;
@@ -47,4 +48,14 @@ test('479 두 색 이상 SVG = 색마다 같은 칠 줄 · «색 N» 글 0 · �
   assert.equal((html.match(/class="prop-icon-btn ui-fill-btn"/g) || []).length, 6, '줄마다 눈 · −');
   assert.equal((html.match(/aria-disabled="true"/g) || []).length, 6, '단추 = 첫 줄 꼴(막힘)');
   assert.ok(html.trim().endsWith('</div>') && html.indexOf('data-fill-index="2"') < html.lastIndexOf('</div>'), '셋째 줄도 .ui-fill 안');
+});
+
+/* 켬 갈래(f8 판 (가) 덧 · 지디 배정 261231) — window.dstdApply.FAMILY.asset = true 로 그리면 정렬 까닭 글 = 켬 영어 글자째 · 끔(깃발 없음) 판엔 그 영어 0(짝) */
+test('479 켬(FAMILY.asset) — 정렬 까닭 = «SVG strokes are always centered» 글자째 · 끔 판엔 그 글 0', () => {
+  const rows = [{ color: '#ff0000' }, { color: '#00ff00' }];
+  const EN = 'SVG strokes are always centered';
+  const on = load({ dstdApply: { FAMILY: { asset: true } } })(rows), off = load()(rows);
+  assert.ok(on.includes(EN), `켬 = «${EN}» 있음`);
+  assert.ok(!off.includes(EN), `끔 = «${EN}» 0(깃발 없으면 옛 글)`);
+  assert.notEqual(on, off, '켬·끔 바이트 다름(깃발이 그릴 때 읽힘)');
 });
