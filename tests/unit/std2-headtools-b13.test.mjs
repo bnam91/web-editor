@@ -38,7 +38,10 @@ test('H2 Cert Effects — 머리 = fxAddOffHTML(붙일 효과 없음 · 비활�
 });
 
 /* ★기대 바뀜(지디 261227 H3 판 (a) · U403 68 Effects 접기 · 깃발 켬만): headTools 뒤 «, ...(FAMILY.frame ? { fold: 'open' } : {})» spread 하나만 덧 허용 · 그 밖 엄격 */
-const H3 = /\{ headTools: fxAddOffHTML\('zm', '[^']+'\)(?:, \.\.\.\((?:!!)?(?:window\.)?(?:dstdApply\?\.)?FAMILY\??\.frame \? \{ fold: 'open' \} : \{\}\))? \}\),\s*\n\s*sec\('special'/;
+/* 둘째 인자 = 옛 '<글>' 또는 T('<같은 한글>', '<빈 아닌 영어>') 둘만(결과 본 뒤 재는 자리 고침 · 9c826a853 T 감쌈 · 지디 판) */
+const ZM_KO = '효과(줌 이펙트 · 도형 그림자)는 늘 다 있다 — 켜고 끄기는 각 줄에서';
+const H3 = new RegExp(String.raw`\{ headTools: fxAddOffHTML\('zm', (?:'[^']+'|T\('` + ZM_KO.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') +
+  String.raw`', '[^']+'\))\)(?:, \.\.\.\((?:!!)?(?:window\.)?(?:dstdApply\?\.)?FAMILY\??\.frame \? \{ fold: 'open' \} : \{\}\))? \}\),\s*\n\s*sec\('special'`);
 test('H3 Zoom Effects — 머리 = fxAddOffHTML(붙일 효과 없음 · 비활성 + 까닭)', () => {
   assert.match(code('props/prop-zoom.js'), H3);
 });
@@ -50,6 +53,13 @@ test('H3 자 이빨 — 옛 꼴·spread 꼴 초 · headTools 걷음·다른 spre
   assert.doesNotMatch("{ fold: 'open' }" + tail, H3, '[양성] headTools 걷음 빨');
   assert.doesNotMatch("{ headTools: fxAddOffHTML('zm', '까닭'), ...(FAMILY.frame ? { fold: 'closed' } : {}) }" + tail, H3, '[양성] 다른 spread 빨');
   assert.doesNotMatch("{ headTools: fxAddOffHTML('zm', '까닭'), extra: 1 }" + tail, H3, '[양성] 다른 덧 빨');
+  /* T 감쌈 반례 — T 바른 글 초 · T 아닌 다른 함수 / 빈 영어 / 한글 한 자 빨 */
+  const sp = ", ...(window.dstdApply?.FAMILY?.frame ? { fold: 'open' } : {})";
+  assert.match(`{ headTools: fxAddOffHTML('zm', T('${ZM_KO}', 'All effects')) }` + tail, H3, 'T 꼴 초');
+  assert.match(`{ headTools: fxAddOffHTML('zm', T('${ZM_KO}', 'All effects'))${sp} }` + tail, H3, 'T 꼴 + spread 초');
+  assert.doesNotMatch(`{ headTools: fxAddOffHTML('zm', U('${ZM_KO}', 'All effects')) }` + tail, H3, '[양성] T 아닌 다른 함수 빨');
+  assert.doesNotMatch(`{ headTools: fxAddOffHTML('zm', T('${ZM_KO}', '')) }` + tail, H3, '[양성] 빈 영어 빨');
+  assert.doesNotMatch(`{ headTools: fxAddOffHTML('zm', T('${ZM_KO.replace('늘', '늙')}', 'All effects')) }` + tail, H3, '[양성] 한글 한 자 빨');
 });
 
 test('H4 Coin Position — 머리 = positionHeadToolsHTML(회전 없음 = 막힘 표식)', () => {
