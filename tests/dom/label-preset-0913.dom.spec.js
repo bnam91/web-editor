@@ -21,15 +21,21 @@
  * 앱 통째(bootApp) · 헤드리스 · CDP·라이브 인스턴스 무접촉.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const fs = require('fs');
+const path = require('path');
+const { bootApp, ROOT } = require('./_root-harness.js');
+/* optgroup·되묻기 글 = 켬(앱 기본 FAMILY.text true) 영어 글자째 · 끔 = 옛 한글 바이트(대성 WORDS-ctab-ANSWER-ds 367bc51b ㉰·349 · s0pos 고침 261230 · 결과 본 뒤 · 지디 판) */
+const OG = { user: 'My presets', builtin: 'Built-in', ask: 'Remove?' };
+const OG_KO = { user: '내 프리셋', builtin: '기본', ask: '삭제?' };
+const offOverlay = () => new Map([['/js/dstd/apply.js', fs.readFileSync(path.join(ROOT, 'js/dstd/apply.js'), 'utf8').replace(/^(export const FAMILY = \{[^}]*\})/m, (m) => m.replace(/: true/g, ': false'))]]);
 
 const KEY = 'goditor_label_presets';
 const SEC = '<div class="section-block" id="sL" data-section="1" data-name="라벨"><div class="section-hitzone"></div><div class="section-inner">'
   + '<div class="gap-block" data-type="gap" style="height:30px"></div></div></div>';
 
-async function setup(page) {
+async function setup(page, { off = false } = {}) {
   await page.setViewportSize({ width: 1500, height: 1100 });
-  const errs = await bootApp(page);
+  const errs = off ? await bootApp(page, { overlay: offOverlay() }) : await bootApp(page);
   await page.evaluate(({ sec, key }) => {
     try { localStorage.removeItem(key); } catch {}
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
@@ -62,8 +68,8 @@ const look = (page, id) => page.evaluate((id) => {
   const e = document.getElementById(id); const cs = getComputedStyle(e);
   return { bg: cs.backgroundColor, color: cs.color, radius: e.style.borderRadius, padT: e.style.paddingTop, padB: e.style.paddingBottom, border: e.style.border };
 }, id);
-const userOptions = (page) => page.evaluate(() => [...document.querySelectorAll('#lg-style-select optgroup[label="내 프리셋"] option')].map((o) => ({ value: o.value, text: o.textContent.trim() })));
-const builtinOptions = (page) => page.evaluate(() => [...document.querySelectorAll('#lg-style-select optgroup[label="기본"] option')].map((o) => o.value));
+const userOptions = (page, lab = OG.user) => page.evaluate((lab) => [...document.querySelectorAll(`#lg-style-select optgroup[label="${lab}"] option`)].map((o) => ({ value: o.value, text: o.textContent.trim() })), lab);
+const builtinOptions = (page, lab = OG.builtin) => page.evaluate((lab) => [...document.querySelectorAll(`#lg-style-select optgroup[label="${lab}"] option`)].map((o) => o.value), lab);
 
 async function saveAs(page, name) {
   await page.click('#lg-preset-save-btn');
@@ -131,11 +137,11 @@ test('P4 삭제 — 두 번 눌러야 지운다', async ({ page }) => {
   await openPanel(page, 'lgA', 'tA');
   await saveAs(page, '지울 것');
   await page.click('#lg-preset-delete-btn');
-  await expect(page.locator('#lg-preset-delete-btn')).toHaveText('삭제?');
+  await expect(page.locator('#lg-preset-delete-btn')).toHaveText(OG.ask);
   expect((await store(page)).length, '한 번 눌러선 안 지운다').toBe(1);
   await page.click('#lg-preset-delete-btn');
   expect(await store(page), '★두 번째에 지운다').toEqual([]);
-  expect(await page.locator('#lg-style-select optgroup[label="내 프리셋"]').count(), '빈 묶음은 안 그린다').toBe(0);
+  expect(await page.locator(`#lg-style-select optgroup[label="${OG.user}"]`).count(), '빈 묶음은 안 그린다').toBe(0);
   expect(await page.inputValue('#lg-style-select')).toBe('Default');
   await expect(page.locator('#lg-preset-user-row')).toBeHidden();
   expect(errs).toEqual([]);
@@ -219,5 +225,20 @@ test('P8 모양 변수에 묶인 칸에 기본 프리셋 → 묶임 끊김 · cl
   expect(got, '★프리셋을 입히면 변수 묶임이 끊기고 clipPath 가 비어야 한다').toEqual({ shape: null, clip: '', bg: 'rgb(51, 51, 51)' });
   await page.evaluate(() => window.DesignSystem.setLabelShape('tagx', { kind: 'tag', bg: '#00ff00', color: '#ffffff' }));
   expect((await look(page, 'tA')).bg, '변수를 고쳐도 끊긴 칸은 프리셋 그대로').toBe('rgb(51, 51, 51)');
+  expect(errs).toEqual([]);
+});
+
+/* P7 끔 양성(s0pos 261230 · 지디 판) — 깃발 다 끔(overlay · 앱 파일 손 0) = optgroup·되묻기 옛 한글 바이트 그대로 · 켬 영어 0 */
+test('P7 끔 — optgroup «기본»·«내 프리셋» · 되묻기 «삭제?» 옛 한글 그대로 · 영어 0', async ({ page }) => {
+  const errs = await setup(page, { off: true });
+  expect(await page.evaluate(() => Object.values(window.dstdApply.FAMILY).every((v) => v === false)), '[전제] FAMILY 다 끔').toBe(true);
+  await openPanel(page, 'lgA', 'tA');
+  expect(await builtinOptions(page, OG_KO.builtin), '끔 기본 4종 = 옛 한글 묶음').toEqual(['Default', 'Filled', 'Outline', 'Ghost']);
+  await saveAs(page, '끔 것');
+  const s = await store(page);
+  expect(await userOptions(page, OG_KO.user), '끔 내 프리셋 = 옛 한글 묶음').toEqual([{ value: 'user:' + s[0].id, text: '★ 끔 것' }]);
+  expect({ user: await userOptions(page, OG.user), builtin: await builtinOptions(page, OG.builtin) }, '끔 = 영어 묶음 0').toEqual({ user: [], builtin: [] });
+  await page.click('#lg-preset-delete-btn');
+  await expect(page.locator('#lg-preset-delete-btn')).toHaveText(OG_KO.ask);
   expect(errs).toEqual([]);
 });

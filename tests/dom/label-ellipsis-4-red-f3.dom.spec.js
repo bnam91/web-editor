@@ -70,40 +70,43 @@ test('⑤ 끔(깃발 아홉 false) = 바탕 끔(b0bc1ebdd) 같음', async ({ pag
  *   b0bc 끔 잰 값(= 8896 끔 같음): 펼치면 이름 입력칸 #lg-preset-name-input 99px · 확인·취소 52px · 취소 = 패널 안 온전
  *   8896 켬 잰 값: 입력칸 18px(빨 값) · 취소 오른끝 1248 ≤ 패널 1280 → «잘림» 은 자르는 상자(overflow≠visible 조상) 로 잼 + 가운데 점 = 취소
  *   요소 = 글로 찾음(단추 «현재 꼴 저장» · «취소» · 칸 placeholder «프리셋 이름») · 누름 = 진짜 마우스 · 고정 대기 0 */
-const LG = (q) => { const P = document.getElementById('panel-right'); const vis = (e) => !!e && e.getClientRects().length > 0;
+/* 글 = 켬 영어 글자째 · 끔 옛 한글 바이트(대성 WORDS-ctab-ANSWER-ds 367bc51b ㉯ 7·10 · s0pos 고침 261230 · 결과 본 뒤 · 지디 판 · 찾는 자리만 바뀜) */
+const LG_T = { on: { save: 'Save current style', cancel: 'Cancel', ph: 'Preset name' }, off: { save: '현재 꼴 저장', cancel: '취소', ph: '프리셋 이름' } };
+const LG = ({ q, t }) => { const P = document.getElementById('panel-right'); const vis = (e) => !!e && e.getClientRects().length > 0;
   const btn = (t) => [...P.querySelectorAll('button')].find((b) => vis(b) && b.textContent.trim() === t);
-  const inp = [...P.querySelectorAll('input[type=text]')].find((i) => vis(i) && i.placeholder === '프리셋 이름') || null;
+  const inp = [...P.querySelectorAll('input[type=text]')].find((i) => vis(i) && i.placeholder === t.ph) || null;
   const box = (e) => { if (!vis(e)) return null; const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: +r.width.toFixed(1) }; };
-  const cancel = btn('취소'), cb = box(cancel);
+  const cancel = btn(t.cancel), cb = box(cancel);
   let cut = [];
   if (cancel) for (let p = cancel.parentElement; p && p !== document.body; p = p.parentElement) { if (getComputedStyle(p).overflowX === 'visible') continue; const r = p.getBoundingClientRect(); if (cb.r > r.right + 0.5 || cb.l < r.left - 0.5) cut.push({ el: p.tagName.toLowerCase() + '.' + String(p.className).split(' ')[0], r: +r.right.toFixed(1), l: +r.left.toFixed(1) }); }
   const hit = cb ? document.elementFromPoint((cb.l + cb.r) / 2, (cb.t + cb.b) / 2) : null;
-  if (q === 'save') { const s = btn('현재 꼴 저장'); if (!s) return null; s.scrollIntoView({ block: 'center' }); const r = s.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
+  if (q === 'save') { const s = btn(t.save); if (!s) return null; s.scrollIntoView({ block: 'center' }); const r = s.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
   if (q === 'cancelPt') return cb ? [(cb.l + cb.r) / 2, (cb.t + cb.b) / 2] : null;
   if (q === 'inputPt') { const r = inp.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
   return { input: inp && { w: box(inp).w, sw: inp.scrollWidth, cw: inp.clientWidth, v: inp.value }, cancel: cb && { w: cb.w, r: +cb.r.toFixed(1) }, cut, hitCancel: !!hit && (hit === cancel || cancel.contains(hit)), std: !!cancel?.closest('.prop-std') }; };
-const lg = (page, q) => page.evaluate(LG, q);
+const lg = (page, q, off) => page.evaluate(LG, { q, t: off ? LG_T.off : LG_T.on });
 const OLD_INPUT_W = 99;   /* b0bc1ebdd 끔 잰 이름 입력칸 폭(= 8896 끔) */
 for (const off of [false, true]) {
   test(`⑥${off ? ' 양성 · 끔' : ' 켬'} 09 «현재 꼴 저장» 펼침 = 취소 온전·입력칸 글 보임·«Preset name» 안 잘림(③ 합침) / 취소로 닫으면 그 줄 숨음`, async ({ page }) => {
     await boot(page); await open(page, '09', off);
-    const s = await lg(page, 'save'); expect(s, '[전제] «현재 꼴 저장» 단추').not.toBeNull();
+    const T = off ? LG_T.off : LG_T.on;
+    const s = await lg(page, 'save', off); expect(s, `[전제] «${T.save}» 단추`).not.toBeNull();
     await page.mouse.click(s[0], s[1]);
-    await page.waitForFunction(() => [...document.querySelectorAll('#panel-right input[type=text]')].some((i) => i.getClientRects().length && i.placeholder === '프리셋 이름'), null, { timeout: 10000 });
+    await page.waitForFunction((ph) => [...document.querySelectorAll('#panel-right input[type=text]')].some((i) => i.getClientRects().length && i.placeholder === ph), T.ph, { timeout: 10000 });
     await steady(page);
     const open1 = await page.evaluate(() => { const r = document.querySelector('#panel-right #lg-preset-name-row'); const L = r && (r.closest('.prop-std [data-rid]') || r); return L ? { vis: !!L.getClientRects().length } : null; });
-    const ip = await lg(page, 'inputPt'); await page.mouse.click(ip[0], ip[1]); await page.keyboard.type('Preset 1');
-    const a = await lg(page), pl = off ? null : await lab(page, 'Preset name'); note('펼침', { a, pl });
+    const ip = await lg(page, 'inputPt', off); await page.mouse.click(ip[0], ip[1]); await page.keyboard.type('Preset 1');
+    const a = await lg(page, undefined, off), pl = off ? null : await lab(page, 'Preset name'); note('펼침', { a, pl });
     expect.soft(a.input.w, `이름 입력칸 폭 ≥ 바탕 끔 ${OLD_INPUT_W} — 값 ${a.input.w}`).toBeGreaterThanOrEqual(OLD_INPUT_W);
     expect.soft(a.input.sw, `넣은 글 «${a.input.v}» 칸 안 보임 scrollW ≤ clientW — 값 ${a.input.sw}/${a.input.cw}`).toBeLessThanOrEqual(a.input.cw);
     expect.soft(a.cut, `취소 단추 자르는 상자 0 — 값 ${JSON.stringify(a.cut)}`).toEqual([]);
     expect.soft(a.hitCancel, '취소 가운데 점 = 취소(덮임 0)').toBe(true);
     if (!off) expect.soft(pl && pl.sw <= pl.cw, `«Preset name» 안 잘림 — 값 ${pl?.sw}/${pl?.cw}`).toBe(true);
     /* 취소 진짜 클릭 → 그 줄 숨음(입력칸·취소 안 보임 · b0bc 끔 꼴) */
-    const cp = await lg(page, 'cancelPt');
+    const cp = await lg(page, 'cancelPt', off);
     if (cp) await page.mouse.click(cp[0], cp[1]);
-    await page.waitForFunction(() => ![...document.querySelectorAll('#panel-right input[type=text]')].some((i) => i.getClientRects().length && i.placeholder === '프리셋 이름'), null, { timeout: 5000 }).catch(() => {});
-    const b = await lg(page); note('닫힘', b);
+    await page.waitForFunction((ph) => ![...document.querySelectorAll('#panel-right input[type=text]')].some((i) => i.getClientRects().length && i.placeholder === ph), T.ph, { timeout: 5000 }).catch(() => {});
+    const b = await lg(page, undefined, off); note('닫힘', b);
     expect.soft(b.input, '취소 뒤 이름 입력칸 숨음').toBeNull();
     expect.soft(b.cancel, '취소 뒤 취소 단추 숨음').toBeNull();
     /* 닫힘 = 옛 패널 꼴 — 이름 입력 줄 = #lg-preset-name-row(대성 길잡이 · b0bc 끔 런타임: 닫힘 안 보임 · 펼침 보임 확인) · 켬은 그 줄을 품은 표준 줄 [data-rid](8896 켬 = lg-preset-name-input · 닫혀도 «Preset name» 보임)
