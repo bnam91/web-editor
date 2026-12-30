@@ -13,7 +13,6 @@ const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
 const { bootApp, ROOT } = require('./_root-harness.js');
-console.log('[ROOT]', ROOT);   /* 판 대조 = GD1001_ROOT 가 먹었나 눈으로 */
 
 const BLOCKS = { cmp: ['addComparisonBlock()', 'comparison-block'], cdl: ['addCardListBlock()', 'cardlist-block'], chat: ['addChatBlock()', 'chat-block'],
   cpn: ['addCouponBlock()', 'coupon-block'], txt: ["addTextBlock('body')", 'text-block'], ast: ["addAssetBlock('standard')", 'asset-block'], shp: ["addShapeBlock('rectangle')", 'shape-block'] };
