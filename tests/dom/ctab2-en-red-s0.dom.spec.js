@@ -129,3 +129,55 @@ if (process.env.CT2_MODE === 'D') for (const [n, name, act] of SC) for (const of
     put(`${n}-${name}-${off ? 'off' : 'on'}.json`, { n, name, cls: blk.cls, flags, errs, act: S.actNote, strs: S.strs, html: off ? S.html : undefined });
   });
 }
+
+/* ── 단언 판(CT2_MODE 없음) · 기대 먼저 = fixtures/ctab2/EXPECT-ctab2-en-s0pos-261230.md(md5 = EXP_MD5) · 칸 표는 그 md 에서 읽음 · 자 = ctab-ts-en-red-s0 단언 꼴 그대로 ── */
+const FX = path.join(__dirname, 'fixtures', 'ctab2');
+const EXP = path.join(FX, 'EXPECT-ctab2-en-s0pos-261230.md');
+const EXP_MD5 = 'd20e15f9';
+const OFF = path.join(FX, 'off-091eb300b.json');
+const crypto = require('crypto');
+const cell = (x) => x.replace(/\\\|/g, '|');
+const UNITS = fs.readFileSync(EXP, 'utf8').split('\n').map((l) => l.match(/^\| (\d+) \| ([\w-]+) \| ((?:[^|\\]|\\.)*?) \| (text|title|aria-label|placeholder|option|optgroup) \| ((?:[^|\\]|\\.)*?) \| ((?:[^|\\]|\\.)*?) \| [^|]+ \|$/))
+  .filter(Boolean).map((m) => ({ no: +m[1], sc: m[2], id: cell(m[3]), k: m[4], ko: cell(m[5]), en: cell(m[6]) }));
+const SCENES = { 'def-11': { n: '11', act: null }, '29-line2': { n: '29', act: lineTwice }, '46-item': { n: '46', act: clickItem }, '46-dot': { n: '46', act: setVal('#rdl-marker', 'dot') } };
+const SCN = Object.keys(SCENES);
+const miss = (S, us) => us.flatMap((u) => { const at = S.strs.filter((x) => x.id === u.id && x.k === u.k).map((x) => x.s);
+  const ko = at.includes(u.ko), en = at.includes(u.en); return ko || !en ? [`#${u.no} ${u.sc} ${u.id} ${u.k}: 한글 ${ko ? '남음' : '0'} · 영어 ${en ? '있음' : '0'}`] : []; });
+async function sceneRun(page, sc, { off = false, plant = false } = {}) {
+  const { n, act } = SCENES[sc]; const blk = RECIPE[n];
+  expect(blk, `[전제] census ${n} 있음`).toBeTruthy();
+  const errs = await boot(page, off);
+  const flags = await page.evaluate(() => Object.values(window.dstdApply.FAMILY));
+  expect(flags.every((v) => v === !off), `[전제] FAMILY 다 ${off ? 'false(overlay)' : 'true'}`).toBe(true);
+  const us = UNITS.filter((u) => u.sc === sc);
+  const S = await openRead(page, blk, act, plant ? us.map((u) => [u.id, u.k, u.ko, u.en]) : null);
+  return { errs, us, ...S };
+}
+if (!process.env.CT2_MODE) {
+  test('E0 기대 고정 — EXPECT md5 · 칸 18 · 장면 4', () => {
+    expect(crypto.createHash('md5').update(fs.readFileSync(EXP)).digest('hex').slice(0, 8)).toBe(EXP_MD5);
+    expect(UNITS.length, '칸 수').toBe(18);
+    expect([...new Set(UNITS.map((u) => u.sc))].sort(), '장면').toEqual([...SCN].sort());
+  });
+  for (const sc of SCN) {
+    test(`ON-${sc} 켬 — 칸 한글 0 · 영어 글자째`, async ({ page }) => {
+      const S = await sceneRun(page, sc);
+      expect(S.us.length, '[전제] 이 장면 칸 있음').toBeGreaterThan(0);
+      expect(miss(S, S.us), `★켬 ${sc} 칸 ${S.us.length}`).toEqual([]);
+      expect(S.errs, S.errs.join(' | ')).toEqual([]);
+    });
+    test(`OFF-${sc} 끔 — 패널 두 탭 바이트 = A 고정본`, async ({ page }) => {
+      const S = await sceneRun(page, sc, { off: true });
+      const F = JSON.parse(fs.readFileSync(OFF, 'utf8'))[sc];
+      expect(F, `[전제] 고정본 ${sc} 있음`).toBeTruthy();
+      const got = Object.fromEntries(Object.entries(S.html).map(([t, h]) => [t, { len: h.length, sha256: crypto.createHash('sha256').update(h).digest('hex') }]));
+      expect(got, `끔 ${sc} 패널 바이트 다름`).toEqual(F);
+      expect(S.errs, S.errs.join(' | ')).toEqual([]);
+    });
+    test(`PL-${sc} 심음 양성 — 칸 글만 DOM 에서 영어로 바꾼 판 = 켬 자 초`, async ({ page }) => {
+      const S = await sceneRun(page, sc, { plant: true });
+      expect(miss(S, S.us), `심음 ${sc} 칸 ${S.us.length}`).toEqual([]);
+      expect(S.errs, S.errs.join(' | ')).toEqual([]);
+    });
+  }
+}
