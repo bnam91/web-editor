@@ -1,6 +1,6 @@
 // ㉯ 글·도형 켬 영어 — 빨 시험 (s0pos · 261230 · 지디 OK · 쓴 이 imac-탑-f3 · 판정 f8)
-// 근거 = 대성 WORDS-ctab-ANSWER-ds.md 1e3be3c5 ㉯ 표 text·shape 줄 + ans-common-words-261230.md prop-grid.js:1491·:1677 · 바탕 A = eacb01124
-// 잴 것 = #panel-right 안 글(글 마디 · title · aria-label · placeholder · option) · 두 탭 · 접힘 폄 · 앱 js/css 안 읽음
+// 근거 = 대성 WORDS-ctab-ANSWER-ds.md dd19486d ㉯ 표 text·shape 줄 + ㉰ 절(prop-grid.js:1491·:1677 = 뺌 · 차트 merge 뒤) · 바탕 A = eacb01124
+// 잴 것 = #panel-right 안 글(글 마디 · title · aria-label · placeholder · option · optgroup label) · 두 탭 · 접힘 폄 · 앱 js/css 안 읽음
 // 돌림: GD1001_ROOT=<A|B 나무> npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/ctab-ts-en-red-s0.dom.spec.js --retries=0 --workers=1
 //   CT_MODE=D CT_OUT=<폴더> = 덤프만(켬·끔 글 모음 · 끔 패널 바이트 · 단언 0) — 이 판으로 기대 md(자리·뺄 줄)를 세움
 const { test, expect } = require('@playwright/test');
@@ -57,8 +57,8 @@ async function openRead(page, blk) {
       const near = (e) => { for (let x = e; x && x !== P; x = x.parentElement) if (x.id) return x.id.split(i).join('«ID»'); return ''; };
       const w = document.createTreeWalker(P, NodeFilter.SHOW_TEXT);
       for (let n = w.nextNode(); n; n = w.nextNode()) { const s = n.nodeValue.trim(); if (s && !n.parentElement.closest('script,style')) out.push({ t, id: near(n.parentElement), k: n.parentElement.tagName === 'OPTION' ? 'option' : 'text', s }); }
-      for (const e of P.querySelectorAll('[title],[aria-label],[placeholder]'))
-        for (const a of ['title', 'aria-label', 'placeholder']) { const s = e.getAttribute(a); if (s && s.trim()) out.push({ t, id: near(e), k: a, s }); }
+      for (const e of P.querySelectorAll('[title],[aria-label],[placeholder],optgroup[label]'))
+        for (const a of ['title', 'aria-label', 'placeholder', 'label']) { if (a === 'label' && e.tagName !== 'OPTGROUP') continue; const s = e.getAttribute(a); if (s && s.trim()) out.push({ t, id: near(e), k: a === 'label' ? 'optgroup' : a, s }); }
       return { strs: out, html: P.innerHTML.split(i).join('«ID»') };
     }, { t, i: id });
     r.strs.push(...m.strs); r.html[t] = m.html;
