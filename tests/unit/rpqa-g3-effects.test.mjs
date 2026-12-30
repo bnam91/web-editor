@@ -23,9 +23,18 @@ function effectsCall(rel) {
   assert.fail(`${rel}: Effects sec( 가 안 닫힌다`);
 }
 
+/* 까닭 = 옛 꼴 '글' 또는 새 꼴 _fr('<빈 글 아닌 영어>', '글') 둘만(결과 본 뒤 재는 자리 고침 · 지디 판) · 삼항 꼴 등 다른 꼴은 안 받는다 */
+const fxHead = (p) => new RegExp(`headTools:\\s*fxAddOffHTML\\('${p}',\\s*(?:'[^']+'|_fr\\('[^']+',\\s*'[^']+'\\))\\)`);
 for (const [rel, p] of [['js/props/prop-modal.js', 'mdl'], ['js/props/prop-mockup.js', 'mkp'], ['js/props/prop-innercard.js', 'icd']]) {
   test(`E1 ${rel} — Effects 머리 = fxAddOffHTML('${p}', 까닭)`, () => {
-    assert.match(effectsCall(rel), new RegExp(`headTools:\\s*fxAddOffHTML\\('${p}',\\s*'[^']+'\\)`), `${rel}: Effects 머리에 «효과 추가»(막힌 ＋ · 까닭)가 없다 — #17·#31`);
+    /* 반례 — 자가 산다(옛·새 꼴 잡힘 · 빈 영어/빈 한글/삼항 꼴 안 잡힘) */
+    assert.match(`headTools: fxAddOffHTML('${p}', '까닭') }`, fxHead(p));
+    assert.match(`headTools: fxAddOffHTML('${p}', _fr('Why', '까닭')) }`, fxHead(p));
+    assert.doesNotMatch(`headTools: fxAddOffHTML('${p}', _fr('', '까닭')) }`, fxHead(p), '빈 영어를 받았다');
+    assert.doesNotMatch(`headTools: fxAddOffHTML('${p}', _fr('Why', '')) }`, fxHead(p), '빈 한글을 받았다');
+    assert.doesNotMatch(`headTools: fxAddOffHTML('${p}', '') }`, fxHead(p), '빈 까닭을 받았다');
+    assert.doesNotMatch(`headTools: fxAddOffHTML('${p}', (x ? 'Why' : '까닭')) }`, fxHead(p), '삼항 꼴까지 넓혔다');
+    assert.match(effectsCall(rel), fxHead(p), `${rel}: Effects 머리에 «효과 추가»(막힌 ＋ · 까닭)가 없다 — #17·#31`);
   });
 }
 test('E2 innercard Effects 몸 = effectRowHTML(손짠 prop-type-group 0)', () => {

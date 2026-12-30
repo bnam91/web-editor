@@ -31,8 +31,26 @@ test('F1 Frame 패딩 제외 — 까닭 줄(#ss-fullbleed-why) 0 · 까닭 = 막
 test('Z1 Buzz 겹침 — prop-hint 0 · SQUEEZE_TEXT 그대로 = 개수 줄 title(겹쳤을 때만)', () => {
   const s = code('props/prop-frame-buzz.js');
   assert.equal(hints(s), 0);
-  assert.ok(s.includes("const SQUEEZE_TEXT = '말풍선이 프레임 높이보다 많아 겹쳐 놓았습니다. 높이를 키우거나 개수를 줄이세요.';"));
-  assert.match(s, /id="bzf-n-row"[^>]*title="\$\{squeezed \? SQUEEZE_TEXT : ''\}"/);
+  /* 옛 꼴 = 상수 '글' · title 에 SQUEEZE_TEXT / 새 꼴 = 함수 () => _fr('<빈 글 아닌 영어>', '글') · title 에 SQUEEZE_TEXT() — 꼴과 부름이 짝(결과 본 뒤 재는 자리 고침 · 지디 판 · 한글 무변) */
+  const KO = '말풍선이 프레임 높이보다 많아 겹쳐 놓았습니다. 높이를 키우거나 개수를 줄이세요.';
+  const z1 = (t) => {
+    const fn = /const SQUEEZE_TEXT = \(\) => _fr\('[^']+', '([^']*)'\);/.exec(t);
+    const def = t.includes(`const SQUEEZE_TEXT = '${KO}';`) || !!(fn && fn[1] === KO);
+    const call = fn ? /id="bzf-n-row"[^>]*title="\$\{squeezed \? SQUEEZE_TEXT\(\) : ''\}"/ : /id="bzf-n-row"[^>]*title="\$\{squeezed \? SQUEEZE_TEXT : ''\}"/;
+    return [def, call.test(t)];
+  };
+  /* 반례 — 옛·새 꼴 잡힘 · 한글 다름 / 빈 영어 / 함수인데 부름 괄호 빠짐 / 상수인데 괄호 = 안 잡힘 */
+  const row = (c) => `<div class="prop-row" id="bzf-n-row" title="\${squeezed ? ${c} : ''}">`;
+  const FN = (en, ko) => `const SQUEEZE_TEXT = () => _fr('${en}', '${ko}');`;
+  assert.deepEqual(z1(`const SQUEEZE_TEXT = '${KO}';\n` + row('SQUEEZE_TEXT')), [true, true], '★자가 죽었다 — 옛 꼴');
+  assert.deepEqual(z1(FN('Too many', KO) + '\n' + row('SQUEEZE_TEXT()')), [true, true], '★자가 죽었다 — 새 꼴');
+  assert.deepEqual(z1(FN('Too many', KO + ' ') + '\n' + row('SQUEEZE_TEXT()'))[0], false, '★자가 넓다 — 한글이 달라도 받는다');
+  assert.deepEqual(z1(FN('', KO) + '\n' + row('SQUEEZE_TEXT()'))[0], false, '★자가 넓다 — 빈 영어를 받는다');
+  assert.deepEqual(z1(FN('Too many', KO) + '\n' + row('SQUEEZE_TEXT'))[1], false, '★자가 넓다 — 함수인데 부름 괄호가 없다(title 에 함수 글)');
+  assert.deepEqual(z1(`const SQUEEZE_TEXT = '${KO}';\n` + row('SQUEEZE_TEXT()'))[1], false, '★자가 넓다 — 상수인데 부른다');
+  const [def, call] = z1(s);
+  assert.ok(def);
+  assert.ok(call);
 });
 
 test('IC1 Iconify 빈 카테고리 — prop-hint 0 · 안내 = 카테고리 select title', () => {
