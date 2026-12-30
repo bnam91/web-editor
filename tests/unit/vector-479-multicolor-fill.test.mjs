@@ -50,12 +50,15 @@ test('479 두 색 이상 SVG = 색마다 같은 칠 줄 · «색 N» 글 0 · �
   assert.ok(html.trim().endsWith('</div>') && html.indexOf('data-fill-index="2"') < html.lastIndexOf('</div>'), '셋째 줄도 .ui-fill 안');
 });
 
-/* 켬 갈래(f8 판 (가) 덧 · 지디 배정 261231) — window.dstdApply.FAMILY.asset = true 로 그리면 정렬 까닭 글 = 켬 영어 글자째 · 끔(깃발 없음) 판엔 그 영어 0(짝) */
-test('479 켬(FAMILY.asset) — 정렬 까닭 = «SVG strokes are always centered» 글자째 · 끔 판엔 그 글 0', () => {
+/* 켬 갈래(f8 판 (가) 덧 · 지디 배정 261231 · 결과 본 뒤 고침: 앞 판 «SVG strokes…» = 획 절 몫이라 이 함수 출력엔 없음 → f8 가름 ㉠ · 이 함수의 깃발 글 = hex aria-label) */
+test('479 켬(FAMILY.asset) — hex aria-label = «Color N» 글자째 · 끔 = «색 N» · 바이트 다름', () => {
   const rows = [{ color: '#ff0000' }, { color: '#00ff00' }];
-  const EN = 'SVG strokes are always centered';
   const on = load({ dstdApply: { FAMILY: { asset: true } } })(rows), off = load()(rows);
-  assert.ok(on.includes(EN), `켬 = «${EN}» 있음`);
-  assert.ok(!off.includes(EN), `끔 = «${EN}» 0(깃발 없으면 옛 글)`);
+  for (const k of [0, 1]) {
+    assert.match(on, new RegExp(`id="vb-g${k}-hex"[^>]*aria-label="Color ${k + 1}"`), `켬 = Color ${k + 1}`);
+    assert.match(off, new RegExp(`id="vb-g${k}-hex"[^>]*aria-label="색 ${k + 1}"`), `끔 = 색 ${k + 1}`);
+  }
+  assert.doesNotMatch(on, /aria-label="색 \d/, '켬 = «색 N» 0');
+  assert.doesNotMatch(off, /aria-label="Color \d/, '끔 = «Color N» 0');
   assert.notEqual(on, off, '켬·끔 바이트 다름(깃발이 그릴 때 읽힘)');
 });
