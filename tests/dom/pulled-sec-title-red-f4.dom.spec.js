@@ -8,7 +8,8 @@ const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 
 const B = { 35: ['addStepBlock()', '.step-block', 'Step'], 36: ['addChatBlock()', '.chat-block', 'Chat'] };
-const stable = (page) => page.waitForFunction(() => new Promise((res) => { const a = document.getElementById('panel-right').innerHTML; requestAnimationFrame(() => requestAnimationFrame(() => res(a === document.getElementById('panel-right').innerHTML))); }), null, { timeout: 20000 });
+let stableN = 0;   // 값 술어 · 프레임마다 다시 부름 · 앞 프레임 innerHTML 과 같으면 참(유닛 waitfn P2 · 지디 판 · 형광펜 가드 고침 꼴)
+const stable = (page) => page.waitForFunction((k) => { const h = document.getElementById('panel-right').innerHTML; const same = window[k] === h; window[k] = h; return same; }, `__stStable${++stableN}`, { polling: 'raf', timeout: 20000 });
 const titles = (page) => page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-section')].filter((s) => s.getClientRects().length > 0)
   .map((s) => ({ sec: s.dataset.sec || '', t: (s.querySelector('.prop-sec-title-text')?.textContent || '').trim() })));
 /* 블럭 만들고 캔버스에서 진짜 클릭으로 고름 → Design 탭 */
