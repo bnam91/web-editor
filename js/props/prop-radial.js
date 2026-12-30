@@ -205,30 +205,30 @@ export function showRadialProperties(block, idx) {
       </div>
       <div class="prop-row">
         <span class="prop-label">${_EN() ? 'Label' : '라벨'}</span>
-        <textarea class="prop-textarea" id="rdl-item-label" rows="3" style="flex:1;min-width:0" title="줄바꿈 그대로 여러 줄이 됩니다. **굵게** 처럼 별표 둘로 감싸면 그 부분만 굵어집니다.">${_esc(selItem.label)}</textarea>
+        <textarea class="prop-textarea" id="rdl-item-label" rows="3" style="flex:1;min-width:0" title="${_EN() ? 'Line breaks are kept. Wrap text in **double asterisks** to make it bold' : '줄바꿈 그대로 여러 줄이 됩니다. **굵게** 처럼 별표 둘로 감싸면 그 부분만 굵어집니다.'}">${_esc(selItem.label)}</textarea>
       </div>
       <div class="prop-row">
         <span class="prop-label">각도</span>
-        <input type="text" inputmode="decimal" class="prop-input" id="rdl-item-deg" value="${selItem.deg !== undefined ? selItem.deg : ''}" placeholder="자동 ${autoDeg}" title="−180~180 · 비우면 자동 배치" style="flex:1;min-width:0">
+        <input type="text" inputmode="decimal" class="prop-input" id="rdl-item-deg" value="${selItem.deg !== undefined ? selItem.deg : ''}" placeholder="${_EN() ? 'Auto' : '자동'} ${autoDeg}" title="${_EN() ? '−180 to 180 · empty = auto' : '−180~180 · 비우면 자동 배치'}" style="flex:1;min-width:0">
       </div>
       <div class="prop-row">
-        <span class="prop-label">라벨 간격</span>
-        <input type="number" class="prop-number" id="rdl-item-dx" min="${L.labelDx.min}" max="${L.labelDx.max}" step="1" value="${selItem.labelDx || 0}" title="가로(dx)">
-        <input type="number" class="prop-number" id="rdl-item-dy" min="${L.labelDy.min}" max="${L.labelDy.max}" step="1" value="${selItem.labelDy || 0}" title="세로(dy)">
+        <span class="prop-label">${_EN() ? 'Gap' : '라벨 간격'}</span>
+        <input type="number" class="prop-number" id="rdl-item-dx" min="${L.labelDx.min}" max="${L.labelDx.max}" step="1" value="${selItem.labelDx || 0}" title="${_EN() ? 'Horizontal (dx)' : '가로(dx)'}">
+        <input type="number" class="prop-number" id="rdl-item-dy" min="${L.labelDy.min}" max="${L.labelDy.max}" step="1" value="${selItem.labelDy || 0}" title="${_EN() ? 'Vertical (dy)' : '세로(dy)'}">
       </div>
-      <button class="prop-btn-full" id="rdl-item-reset"${radialItemIsManual(selItem) ? '' : ' disabled'}>이 항목 자동 배치로 되돌리기</button>
-      <div class="prop-row" title="샘플 고르기"><span class="prop-label">${isDot ? '아이콘' : '칸 그림'}</span>${selItem.svg ? '<span class="prop-value-text">붙여넣은 SVG</span>' : ''}</div>
+      <button class="prop-btn-full" id="rdl-item-reset"${radialItemIsManual(selItem) ? '' : ' disabled'}>${_EN() ? 'Reset this item to auto layout' : '이 항목 자동 배치로 되돌리기'}</button>
+      <div class="prop-row" title="${_EN() ? 'Choose a sample' : '샘플 고르기'}"><span class="prop-label">${_EN() ? (isDot ? 'Icon' : 'Cell image') : (isDot ? '아이콘' : '칸 그림')}</span>${selItem.svg ? `<span class="prop-value-text">${_EN() ? 'Pasted SVG' : '붙여넣은 SVG'}</span>` : ''}</div>
       ${_samplesHTML('rdl-item-samples', selItem.svg ? '\u0000' : selItem.img, true)}
       <div class="prop-row">
-        <textarea class="prop-textarea" id="rdl-item-svg" rows="3" style="flex:1;min-width:0;font-family:monospace" maxlength="${RADIAL_ICON_SVG_MAX * 4}" placeholder="&lt;svg …&gt; 코드를 붙여 넣으세요" title="SVG 는 소독해서 넣습니다(스크립트 · 이벤트 속성 · 외부 주소는 걸러집니다). currentColor 를 쓰면 라벨 색을 따릅니다.">${_esc(selItem.svg || '')}</textarea>
+        <textarea class="prop-textarea" id="rdl-item-svg" rows="3" style="flex:1;min-width:0;font-family:monospace" maxlength="${RADIAL_ICON_SVG_MAX * 4}" placeholder="${_EN() ? 'Paste &lt;svg …&gt; code' : '&lt;svg …&gt; 코드를 붙여 넣으세요'}" title="${_EN() ? 'SVG is sanitized: scripts, event attributes and external URLs are removed. currentColor follows the label color' : 'SVG 는 소독해서 넣습니다(스크립트 · 이벤트 속성 · 외부 주소는 걸러집니다). currentColor 를 쓰면 라벨 색을 따릅니다.'}">${_esc(selItem.svg || '')}</textarea>
       </div>
-      <button class="prop-btn-full" id="rdl-item-svg-apply">SVG 적용</button>
+      <button class="prop-btn-full" id="rdl-item-svg-apply">${_EN() ? 'Apply SVG' : 'SVG 적용'}</button>
       <div id="rdl-item-svg-msg" role="status"></div>
     </div>` : '', _ud),   // U403 F6 — Component 머리 끝 접기(section-component-46 end-slot-fold · Center·Label 같음)
       /* ★표준 Layout L4(현빈 261124 L-4 · 시안 #mkp-layoutstd «블럭 슬롯(점·칸·반지름)») — 슬라이더 걷음 → 블럭 슬롯 숫자 + 라벨 끌기 · 숫자 칸 id(${id}-number)·키·범위·step 무변 */
       sec('size', isDot ? `
       ${_slotNum('rdl-dot', '점 크기', st.dotSize, L.dotSize)}
-      ${_slotNum('rdl-icon', '아이콘', st.iconSize, L.iconSize).replace('data-slot="number"', 'data-slot="number" title="점 마커에서는 항목의 샘플 그림이 라벨 위 아이콘으로 섭니다."')}` : `
+      ${_slotNum('rdl-icon', _EN() ? 'Icon size' : '아이콘', st.iconSize, L.iconSize).replace('data-slot="number"', `data-slot="number" title="${_EN() ? "With dot markers, each item's sample image shows as an icon above its label" : '점 마커에서는 항목의 샘플 그림이 라벨 위 아이콘으로 섭니다.'}"`)}` : `
       ${_slotNum('rdl-cell', _EN() ? 'Cell size' : '칸 크기', st.cellSize, L.cellSize)}`),
       sec('layout', `
       ${/* data-own: 원 배치의 반지름(항목이 도는 원) — 모서리 radius 가 아니라 Layout */ _slotNum('rdl-radius', _EN() ? 'Radius' : '반지름', st.radius, L.radius).replace('data-slot="number"', 'data-slot="number" data-own="layout"')}
@@ -281,8 +281,8 @@ export function showRadialProperties(block, idx) {
       ${st.centerMode === 'none' ? '' : _slotNum('rdl-center', _EN() ? 'Size' : '크기', st.centerSize, L.centerSize)}
       ${st.centerMode === 'none' ? '' : _slotNum('rdl-centerdx', _EN() ? 'Center X' : '가로 밀기', st.centerDx, L.centerDx)}
       ${st.centerMode === 'image' ? `
-      ${_typeRow('자르기', 'rdl-centerclip', [['circle', '원형'], ['none', '없음 (네모)']], st.centerClip)}
-      <div class="prop-row" title="샘플 그림 고르기">
+      ${_typeRow(_EN() ? 'Clip' : '자르기', 'rdl-centerclip', (_EN() ? [['circle', 'Circle'], ['none', 'None (square)']] : [['circle', '원형'], ['none', '없음 (네모)']]), st.centerClip)}
+      <div class="prop-row" title="${_EN() ? 'Choose a sample image' : '샘플 그림 고르기'}">
         <div class="rdl-samples" id="rdl-center-samples">
           ${radialCenterKeys().map((k) => `<button class="rdl-sample-btn${st.centerImg === k ? ' active' : ''}${S.has(k) ? '' : ' rdl-sample-btn--plain'}" data-sample="${k}" title="${_esc(radialCenterLabel(k))}">${radialCenterSvg(k)}</button>`).join('')}
         </div>
@@ -290,7 +290,7 @@ export function showRadialProperties(block, idx) {
       sec('special', `
       ${_typeRow(_EN() ? 'Position' : '위치', 'rdl-label', _EN() ? _LABEL_EN : _LABEL_OPTS, st.labelPos)}
       ${st.labelPos === 'none' || st.labelPos === 'inside' ? '' : _numRow('rdl-labelgap-number', '간격', st.labelGap, L.labelGap)}
-      ${st.labelPos === 'outside' ? _numRow('rdl-labelwidth-number', '최대 폭', st.labelWidth, L.labelWidth) : ''}`, { ..._ud, title: 'Label' }),
+      ${st.labelPos === 'outside' ? _numRow('rdl-labelwidth-number', _EN() ? 'Max width' : '최대 폭', st.labelWidth, L.labelWidth) : ''}`, { ..._ud, title: 'Label' }),
       sec('position', positionSectionHTML({ prefix: 'rdl', flowAlign6: compTabInScope(block), posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'rdl', ialId: 'rdl-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추
     ],
   });
