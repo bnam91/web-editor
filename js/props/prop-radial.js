@@ -42,6 +42,8 @@ const _EN = () => !!window.dstdApply?.FAMILY?.shape;   // 켬만 영어(카탈�
 const _CENTER_EN = [['none', 'None'], ['image', 'Image'], ['text', 'Text']];
 const _LINE_EN = [['none', 'None'], ['orbit', 'Orbit (circle)'], ['outline', 'Outline (polygon)'], ['spoke', 'Spokes']];   // 대성 답 ans-common-words 0fe56568
 const _LABEL_EN = [['outside', 'Outside'], ['below', 'Below'], ['inside', 'Inside'], ['none', 'None']];
+const _SAMPLE_EN = { leaf: 'Leaf', drop: 'Water drop', molecule: 'Molecule', pill: 'Pill', shield: 'Shield', moon: 'Moon', bottle: 'Bottle', sun: 'Sun' };   // 대성 WORDS ed99caa2 끝 덧(graph-radial.js:38 와 같은 낱말) · 없는 키 = 옛 이름
+const _sampleTitle = (k, ko) => (_EN() && _SAMPLE_EN[k]) || ko;
 const _POLY_EN = { 3: 'Triangle', 4: 'Square', 5: 'Pentagon', 6: 'Hexagon', 7: 'Heptagon', 8: 'Octagon' };   // @lbl-none · image · text(값 무변 · wireType 은 _CENTER_OPTS 값만 씀)
 
 let _lastBlock = null;
@@ -128,8 +130,8 @@ function _samplesHTML(id, cur, withClear) {
   return `
       <div class="prop-row">
         <div class="rdl-samples" id="${id}">
-          ${withClear ? `<button class="rdl-sample-btn${cur ? '' : ' active'}" data-sample="" title="그림 비우기">✕</button>` : ''}
-          ${S.KEYS.map((k) => `<button class="rdl-sample-btn${cur === k ? ' active' : ''}" data-sample="${k}" title="${_esc(S.label(k))}">${S.svg(k)}</button>`).join('')}
+          ${withClear ? `<button class="rdl-sample-btn${cur ? '' : ' active'}" data-sample="" title="${_EN() ? 'Clear image' : '그림 비우기'}">✕</button>` : ''}
+          ${S.KEYS.map((k) => `<button class="rdl-sample-btn${cur === k ? ' active' : ''}" data-sample="${k}" title="${_esc(_sampleTitle(k, S.label(k)))}">${S.svg(k)}</button>`).join('')}
         </div>
       </div>`;
 }
@@ -200,8 +202,8 @@ export function showRadialProperties(block, idx) {
       ${isDot ? '' : _selRow('칸 모양', 'rdl-cellshape', (_EN() ? [['circle', 'Circle'], ['round', 'Rounded square']] : [['circle', '원'], ['round', '둥근사각']]), st.cellShape)}`),
       sec('content', selItem ? `
     <div id="rdl-item-section">
-      <div class="prop-row" id="rdl-item-which" title="캔버스에서 끌면 호(원)를 따라 움직입니다. 라벨만 옮기려면 Alt+끌기 또는 라벨 옆 파란 손잡이를 끄세요.">
-        <span class="prop-label">항목</span><span class="prop-value-text">${sel + 1}</span>
+      <div class="prop-row" id="rdl-item-which" title="${_EN() ? 'Drag on the canvas to move the item along the arc. To move only its label, Alt-drag or use the blue handle next to the label' : '캔버스에서 끌면 호(원)를 따라 움직입니다. 라벨만 옮기려면 Alt+끌기 또는 라벨 옆 파란 손잡이를 끄세요.'}">
+        <span class="prop-label">${_EN() ? 'Item' : '항목'}</span><span class="prop-value-text">${sel + 1}</span>
       </div>
       <div class="prop-row">
         <span class="prop-label">${_EN() ? 'Label' : '라벨'}</span>
@@ -227,7 +229,7 @@ export function showRadialProperties(block, idx) {
     </div>` : '', _ud),   // U403 F6 — Component 머리 끝 접기(section-component-46 end-slot-fold · Center·Label 같음)
       /* ★표준 Layout L4(현빈 261124 L-4 · 시안 #mkp-layoutstd «블럭 슬롯(점·칸·반지름)») — 슬라이더 걷음 → 블럭 슬롯 숫자 + 라벨 끌기 · 숫자 칸 id(${id}-number)·키·범위·step 무변 */
       sec('size', isDot ? `
-      ${_slotNum('rdl-dot', '점 크기', st.dotSize, L.dotSize)}
+      ${_slotNum('rdl-dot', _EN() ? 'Dot size' : '점 크기', st.dotSize, L.dotSize)}
       ${_slotNum('rdl-icon', _EN() ? 'Icon size' : '아이콘', st.iconSize, L.iconSize).replace('data-slot="number"', `data-slot="number" title="${_EN() ? "With dot markers, each item's sample image shows as an icon above its label" : '점 마커에서는 항목의 샘플 그림이 라벨 위 아이콘으로 섭니다.'}"`)}` : `
       ${_slotNum('rdl-cell', _EN() ? 'Cell size' : '칸 크기', st.cellSize, L.cellSize)}`),
       sec('layout', `
@@ -284,7 +286,7 @@ export function showRadialProperties(block, idx) {
       ${_typeRow(_EN() ? 'Clip' : '자르기', 'rdl-centerclip', (_EN() ? [['circle', 'Circle'], ['none', 'None (square)']] : [['circle', '원형'], ['none', '없음 (네모)']]), st.centerClip)}
       <div class="prop-row" title="${_EN() ? 'Choose a sample image' : '샘플 그림 고르기'}">
         <div class="rdl-samples" id="rdl-center-samples">
-          ${radialCenterKeys().map((k) => `<button class="rdl-sample-btn${st.centerImg === k ? ' active' : ''}${S.has(k) ? '' : ' rdl-sample-btn--plain'}" data-sample="${k}" title="${_esc(radialCenterLabel(k))}">${radialCenterSvg(k)}</button>`).join('')}
+          ${radialCenterKeys().map((k) => `<button class="rdl-sample-btn${st.centerImg === k ? ' active' : ''}${S.has(k) ? '' : ' rdl-sample-btn--plain'}" data-sample="${k}" title="${_esc(_sampleTitle(k, radialCenterLabel(k)))}">${radialCenterSvg(k)}</button>`).join('')}
         </div>
       </div>` : ''}`, { ..._ud, title: 'Center' }),
       sec('special', `
