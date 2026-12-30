@@ -331,7 +331,7 @@ test('켬 12 인용구 Layout·Align 단추 글 다 보임 · 폭 ≥ 아이콘 
 
 /* ── srv-탑 덧 3자리(지디 판 261230 · 기대 먼저 grade-in/미카사2-expect-reroll-lock-annot-261230.md 4bc066ff) · 빨 = 6c9c3d966 ── */
 const btnOf = (page, rid) => page.evaluate((r) => { const row = document.querySelector(`#panel-right [data-rid="${r}"]`); if (!row || !row.getClientRects().length) return null;
-  const b = row.matches('button') ? row : row.querySelector('button, label, .ui-check'); return b ? { text: b.textContent.trim(), aria: b.getAttribute('aria-label'), title: b.title } : { text: null }; }, rid);
+  const b = row.matches('button') ? row : row.querySelector('button, label, .ui-check'); return b ? { text: b.textContent.trim(), aria: b.getAttribute('aria-label'), inAria: b.querySelector('input[aria-label]')?.getAttribute('aria-label') ?? null, title: b.title } : { text: null }; }, rid);   /* inAria = 단추 안 input 의 aria-label(G3 B 뒤 재는 자리 고침 · 지디 판 ④) */
 test('켬 주석 Design Fill 줄 이름표 = «Text»', async ({ page }) => {
   const errs = await onBlock(page, 'x:showAnnotationProperties'); await tabTo(page, 'design');
   const L = await page.evaluate(() => { const S = [...document.querySelectorAll('#panel-right .prop-section[data-sec="fill"]')].find((s) => s.getClientRects().length); if (!S) return null;
@@ -342,6 +342,8 @@ test('켬 주석 Design Fill 줄 이름표 = «Text»', async ({ page }) => {
 });
 for (const [n, rid] of [['62', 'stk-coin-reroll'], ['65', 'stk-arrow-reroll']]) test(`켬 ${n} 다시 뽑기 단추 글 = «Reroll»`, async ({ page }) => {
   const errs = await onBlock(page, n); await tabTo(page, 'component');
+  /* G3 B 뒤 장면 고침 · 지디 판 ③(단언 무변): 65 다시 섞기 줄은 앱에서 hand 꼴에서만 보임 → hand 로 세운 뒤 봄(A 가 잰 건 straight 의 빈 std 줄 껍데기 · 99132c6d4 가 그것을 숨김) */
+  if (n === '65') { await page.locator('#panel-right [data-arrow-kind="hand"]').first().click(); await expect.poll(() => btnOf(page, rid), '[전제] hand 뒤 ' + rid + ' 줄 섬').not.toBeNull(); }
   const b = await btnOf(page, rid);
   expect(b, '[전제] ' + rid + ' 줄 보임').not.toBeNull();
   expect(b.text, '★단추 글 · 잰 ' + JSON.stringify(b)).toBe('Reroll');
@@ -352,7 +354,7 @@ test('켬 62 각도 잠금 단추 글·aria-label = «Lock angle»', async ({ pa
   const b = await btnOf(page, 'stk-coin-lock');
   expect(b, '[전제] stk-coin-lock 줄 보임').not.toBeNull();
   expect(b.text, '★단추 글 · 잰 ' + JSON.stringify(b)).toBe('Lock angle');
-  expect(b.aria, '★aria-label · 잰 ' + JSON.stringify(b)).toBe('Lock angle');
+  expect(b.inAria, '★aria-label(단추 안 input · G3 B 뒤 재는 자리 고침 · 지디 판 ④ · 기대 뜻 무변) · 잰 ' + JSON.stringify(b)).toBe('Lock angle');
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
