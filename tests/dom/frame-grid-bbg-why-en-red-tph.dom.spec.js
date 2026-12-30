@@ -5,6 +5,7 @@
  *   켬(앱 그대로 · FAMILY 아홉 true) = title 글자째 영어(곧은 ') · disabled 그대로   ← A 에서 빨 · 고친 판 초
  *   끔(하네스 overlay 로 apply.js FAMILY 아홉 false · 앱 파일 손 0) = title = A 한글 바이트 그대로 · disabled 그대로
  *   심음 양성 = overlay 로 frame-grid.js 두 return 만 켬 영어로 바꾼 판(앱 파일 손 0) → 켬 기대 초 = 이 시험이 고침을 알아봄
+ *     심음 바탕 글 = FG_PLANT_ROOT(대본이 A 트리를 줌) 의 js/frame-grid.js · 없으면 ROOT — B 에선 두 한글 return 이 사라지므로 심음은 늘 A 글 위에서(B 를 재는 칸 아님)
  * 끔 양성(kind 둘) + 심음(kind 둘)은 A 에서도 초여야 함 */
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
@@ -26,7 +27,7 @@ const EN = {
 const offOverlay = () => new Map([['/js/dstd/apply.js', fs.readFileSync(path.join(ROOT, 'js/dstd/apply.js'), 'utf8').replace(/^(export const FAMILY = \{[^}]*\})/m, (m) => m.replace(/: true/g, ': false'))]]);
 /* 심음 = 두 return 글만 «그릴 때 깃발 읽기» 꼴로(앱 고침과 같은 뜻 · 앱 파일 손 0) — 바꿀 글이 A 에 글자째 없으면 심음 자체가 빨(조용히 지나가지 않게) */
 const plantOverlay = () => {
-  const src = fs.readFileSync(path.join(ROOT, 'js/frame-grid.js'), 'utf8');
+  const src = fs.readFileSync(path.join(process.env.FG_PLANT_ROOT || ROOT, 'js/frame-grid.js'), 'utf8');
   let out = src;
   for (const k of ['g19', 'free']) {
     const from = `return '${KO[k]}';`;
