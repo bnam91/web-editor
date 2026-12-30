@@ -151,7 +151,7 @@ for (const mode of MODES) test(`CR-32 Radial ${NAME[mode]}`, async ({ page }) =>
 for (const mode of MODES) test(`CR-29 Grid ${NAME[mode]}`, async ({ page }) => {
   test.setTimeout(90000);
   const on = mode !== 'off';
-  const errs = await open(page, 'addGridBlock()', 'grid-block', mode);
+  const errs = await open(page, "addGridBlock({ cols: [{ lines: [{ type: 'body', text: 'A' }, { type: 'divider' }] }, { lines: [] }] })", 'grid-block', mode);
   /* 장면 고침(지수 A·B 결과 본 뒤 · 털어놓음 · 기대 글 무변): 새 그리드 = 행 하나 → 행 높이 머리·Flatten 은 행 둘 이상만(prop-grid _rowHeightHtml · _flattenRowHtml) → 앱 ＋ 길 gridAddAtEnd(블럭,'row') 로 행 하나 더 */
   expect(await page.evaluate(() => typeof window.gridAddAtEnd), '[전제] gridAddAtEnd').toBe('function');
   expect(await page.evaluate(() => window.gridAddAtEnd(window.__cT, 'row')), '[전제] 행 하나 더(＋ 길)').toBeTruthy();
@@ -164,30 +164,43 @@ for (const mode of MODES) test(`CR-29 Grid ${NAME[mode]}`, async ({ page }) => {
   for (const id of ['grd-colrule-w', 'grd-outline-group', 'grd-rowh-toggle']) expect(r.has[id], `[전제] #${id}`).toBe(true);
   expect(r.chips.length, '[전제] 사이 칩').toBeGreaterThan(0);
   expect(r.inset, '[전제] 열 들여쓰기 0(통짜 까닭 = 0 갈래)').toBe(0);
-  judge(r, on, [['굵기·들여쓰기 이름 title', r.wWhy, 'wWhy'], ['들여쓰기 칸 title', r.insetWhy, 'insetWhy'], ['굵기 칸 title', r.wNum, 'wNum'], ['Span title(들여쓰기 0)', r.spanWhy, 'spanWhy0']], 'CR-29');
+  judge(r, on, [['들여쓰기 칸 title', r.insetWhy, 'insetWhy'], ['굵기 칸 title', r.wNum, 'wNum']], 'CR-29');
+  /* 둘째 고침(지수 2판 본 뒤 · 털어놓음): 깃발 켬이면 이름 칸 꼴이 달라 «이름 span title» 자리로 못 집음(끔은 집힘) → 패널 title·aria 어디든 글자째 */
+  const anyT = (t) => r.all.title.includes(t) || r.all.aria.includes(t);
+  for (const [what, k] of [['굵기·들여쓰기 이름 title', 'wWhy'], ['Span title(들여쓰기 0)', 'spanWhy0']]) {
+    expect.soft(anyT(pick(on, k)), `CR-29 · ${what} = ${pick(on, k)}`).toBe(true);
+    if (on) expect.soft(anyT(P[k][0]), `CR-29 · ${what} 한글 0`).toBe(false); }
   for (const c of r.chips) { const ko = `${c.i + 1}·${c.i + 2}번째 ${c.ax === 'col' ? '열' : '행'} 사이의 줄을 켜고 끕니다`; expect.soft(c.title, `CR-29 칩 ${c.ax}${c.i}`).toBe(fill(ko, on)); }
-  const colorKo = r.colorWhy && /^(줄 색\. 비우면 기본 |Line color\. Empty = default )(.+)$/.exec(r.colorWhy);
-  expect.soft(!!colorKo, `[전제] 줄 색 이름 title · 잰 ${JSON.stringify(r.colorWhy)}`).toBe(true);
-  if (colorKo) expect.soft(r.colorWhy, 'CR-29 줄 색 title').toBe(fill(`줄 색. 비우면 기본 ${colorKo[2]}`, on));
+  const colT = r.all.title.filter((t) => /^(줄 색\. 비우면 기본 |Line color\. Empty = default )/.test(t));
+  expect.soft(colT.length, `[전제] 줄 색 title(패널 어디든) · 잰 ${JSON.stringify(colT)}`).toBeGreaterThan(0);
+  for (const t of colT) { const m = /^(줄 색\. 비우면 기본 |Line color\. Empty = default )(.+)$/.exec(t); expect.soft(t, 'CR-29 줄 색 title').toBe(fill(`줄 색. 비우면 기본 ${m[2]}`, on)); }
   const okW = r.all.title.includes(pick(on, 'outlineWhy')) || r.all.aria.includes(pick(on, 'outlineWhy'));
   expect.soft(okW, `CR-29 Outer stroke 위치 까닭 = ${pick(on, 'outlineWhy')}`).toBe(true);
   if (on) expect.soft([...r.all.title, ...r.all.aria].filter((t) => t === P.outlineWhy[0]), 'CR-29 위치 까닭 한글 0').toEqual([]);
   const rowsTxt = fill(`${r.rows}행`, on);
   expect.soft(r.rows, '[전제] 행 높이 줄 수').toBeGreaterThan(0);
-  expect.soft(r.all.text.includes(rowsTxt), `CR-29 행 높이 머리 «${rowsTxt}»`).toBe(true);
-  if (on) expect.soft(r.all.text.filter((t) => /^\d+행$/.test(t)), 'CR-29 «N행» 0').toEqual([]);
+  const allS = [...r.all.text, ...r.all.title, ...r.all.aria];
+  expect.soft(allS.some((t) => t.includes(rowsTxt)), `CR-29 행 높이 머리 «${rowsTxt}»(글·title·aria 안 어디든)`).toBe(true);
+  if (on) expect.soft(allS.filter((t) => new RegExp(`(^|[^0-9])${r.rows}행(?!을)`).test(t)), 'CR-29 «N행» 0').toEqual([]);
   if (r.has['grd-flatten-cols']) expect.soft(r.flatten, 'CR-29 Flatten title').toBe(fill(`${r.rows}행을 열 ${r.cols}개의 «줄 묶음» 으로 접는다 — 그러면 칼럼마다 높이를 따로 준다 (⌘Z 복원)`, on));
   else expect.soft(r.has['grd-flatten-cols'], '[전제] #grd-flatten-cols(행 둘 이상)').toBe(true);
-  if (r.has['grd-line-align']) expect.soft(r.align, 'CR-29 줄 정렬 title').toBe(pick(on, 'alignWhy'));
-  else expect.soft(r.has['grd-line-align'], '[전제] #grd-line-align(가운데 누름 = 칸 줄 고름)').toBe(true);
-  /* 고른 줄 종류 → 구분선 = Weight 이름 title(:3926) */
-  expect(r.hasKind, '[전제] #grd-line-kind(고른 줄 종류)').toBe(true);
-  await page.selectOption('#grd-line-kind', 'divider'); await panelSettled(page, '구분선 뒤'); await rpTab(page, 'component'); await panelSettled(page, '구분선 Component');
+  /* 줄 고름 = 앱 showGridProperties(블럭, {r,c,li}) (bt2-safety T6 길) · 0 = 글 줄 · 1 = 구분선 */
+  const pickLine = async (li) => { expect(await page.evaluate((li) => { if (typeof window.showGridProperties !== 'function') return false; window.showGridProperties(window.__cT, { r: 0, c: 0, li }); return true; }, li), '[전제] showGridProperties').toBe(true);
+    await panelSettled(page, `줄 ${li} 고른 뒤`); await rpTab(page, 'component'); await panelSettled(page, `줄 ${li} Component`); };
+  await pickLine(0);
+  const l0 = await read(page);
+  expect.soft(l0.has['grd-line-align'], '[전제] 글 줄 고름 → #grd-line-align').toBe(true);
+  const l0T = [...l0.all.title, ...l0.all.aria];
+  expect.soft(l0T.includes(pick(on, 'alignWhy')), `CR-29 줄 정렬 title = ${pick(on, 'alignWhy')} · #grd-line-align 잰 ${JSON.stringify(l0.align)}`).toBe(true);
+  if (on) expect.soft(l0T.includes(P.alignWhy[0]), 'CR-29 줄 정렬 title 한글 0').toBe(false);
+  /* 구분선 줄 = Weight 이름 title(:3926) */
+  await pickLine(1);
   const d = await read(page);
   expect(d.hasDiv, '[전제] 구분선 줄 #grd-divider-h').toBe(true);
-  const dm = d.divWhy && /^(구분선의 굵기\(px\)\. 비우면 기본 |Divider weight \(px\)\. Empty = default )(.+)$/.exec(d.divWhy);
-  expect.soft(!!dm, `[전제] 구분선 굵기 이름 title · 잰 ${JSON.stringify(d.divWhy)}`).toBe(true);
-  if (dm) expect.soft(d.divWhy, 'CR-29 구분선 굵기 title').toBe(fill(`구분선의 굵기(px). 비우면 기본 ${dm[2]}`, on));
+  const divT = d.all.title.find((t) => /^(구분선의 굵기\(px\)\. 비우면 기본 |Divider weight \(px\)\. Empty = default )/.test(t)) || d.divWhy;
+  const dm = divT && /^(구분선의 굵기\(px\)\. 비우면 기본 |Divider weight \(px\)\. Empty = default )(.+)$/.exec(d.divWhy);
+  expect.soft(!!dm, `[전제] 구분선 굵기 title(패널 어디든) · 잰 ${JSON.stringify(divT)}`).toBe(true);
+  if (dm) expect.soft(divT, 'CR-29 구분선 굵기 title').toBe(fill(`구분선의 굵기(px). 비우면 기본 ${dm[2]}`, on));
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
