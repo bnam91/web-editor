@@ -115,7 +115,7 @@ function _slotListHTML(block, openKey) {
     return `
       <div class="prop-row" data-sec-item${style}>
         <span class="prop-label"${sel} title="${_esc(def.label)}">${_esc(def.label)}</span>
-        ${checkHTML({ ariaLabel: `${def.label} 표시`, checked: sl.on, attrs: `data-cpn-on="${_esc(def.key)}" title="이 칸을 캔버스에 보일지"` })}   <!-- 현빈 261123 «온/오프 = 체크» -->
+        ${checkHTML({ ariaLabel: _std6() ? `Show ${def.label}` : `${def.label} 표시`, checked: sl.on, attrs: `data-cpn-on="${_esc(def.key)}" title="${_std6() ? 'Show this slot on the canvas' : '이 칸을 캔버스에 보일지'}"` })}   <!-- 현빈 261123 «온/오프 = 체크» -->
         <button class="prop-icon-btn" data-cpn-open="${def.key}" aria-expanded="${open ? 'true' : 'false'}"
                 title="${open ? '이 칸 접기' : '이 칸만 열기'}">${disclosureChevronHtml(open)}</button>
         <span class="prop-value-text" title="${_esc(sl.isPh ? def.ph : sl.txt)}" style="flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${preview}</span>
@@ -202,7 +202,7 @@ ${_pairRow('cpn-slot-size', '모델 크기', size, 4, 150)}
         ${colorFieldHTML({ idPrefix: 'cpn-slotcol', hex: _swatchHex(sl.color, def.color), alpha: parseAlphaFromColor(sl.color) })}
       </div>
       <div class="prop-row">
-        <button class="prop-btn" id="cpn-slot-close">칸 닫기 — 목록으로</button>
+        <button class="prop-btn" id="cpn-slot-close">${_std6() ? 'Close slot (back to the list)' : '칸 닫기 — 목록으로'}</button>
       </div>`;
 }
 
