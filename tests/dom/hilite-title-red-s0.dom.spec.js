@@ -35,7 +35,8 @@ const STATES = vm.runInNewContext(`const ICON_SVG = ${grabConst('ICON_SVG')}; ${
 const RECIPE = STATES.filter((s) => s[2] !== 'SPECIAL').map(([n, , add, cls]) => ({ n, add, cls }));
 const TEXT_BODY = { n: 'body', add: "addTextBlock('body')", cls: 'text-block' };
 
-const stable = (page) => page.waitForFunction(() => new Promise((res) => requestAnimationFrame(() => { const a = document.getElementById('panel-right').innerHTML; requestAnimationFrame(() => res(a === document.getElementById('panel-right').innerHTML)); })), null, { timeout: 30000 });
+let stableN = 0;   // 값 술어 · 프레임마다 다시 부름 · 앞 프레임 innerHTML 과 같으면 참(유닛 P2 · 지디 판)
+const stable = (page) => page.waitForFunction((k) => { const h = document.getElementById('panel-right').innerHTML; const same = window[k] === h; window[k] = h; return same; }, `__hlStable${++stableN}`, { polling: 'raf', timeout: 30000 });
 const tab = (page, t) => page.evaluate((x) => { const b = document.querySelector(`#panel-right .prop-panel-tabs [data-rp-tab="${x}"]`); if (!b || b.disabled) return false; if (b.getAttribute('aria-selected') !== 'true') b.click(); return b.getAttribute('aria-selected') === 'true'; }, t);
 const unfold = (page) => page.evaluate(() => { let n = 0; for (const s of document.querySelectorAll('#panel-right .panel-body .prop-section[data-sec]'))
   for (const b of s.querySelectorAll('[data-fold-for][aria-expanded="false"]')) { if (b.closest('.prop-section') !== s) continue; b.click(); n++; } return n; });
@@ -99,7 +100,8 @@ const famText = () => Object.keys(FAMILY_SEL).find(hasText);
 const famOther = () => (FAMILY_SEL.card && !hasText('card') ? 'card' : Object.keys(FAMILY_SEL).find((f) => !hasText(f)));
 const bytesDiff = (got, want) => Object.keys(want || {}).filter((t) => got[t] !== want[t]).map((t) => {
   const g = got[t] ?? '', w = want[t] ?? ''; let i = 0; while (i < g.length && i < w.length && g[i] === w[i]) i++;
-  return `${t} 첫 다른 자리 ${i} got ${JSON.stringify(g.slice(Math.max(0, i - 60), i + 60))} want ${JSON.stringify(w.slice(Math.max(0, i - 60), i + 60))}`; });
+  const L = g.slice(0, i).split('\n').length;   // 빨 글에 그 줄 통째(고정 창 0 · 유닛 W1 · 지디 판)
+  return `${t} 첫 다른 자리 ${i}(${L} 줄) got ${JSON.stringify(g.split('\n')[L - 1])} want ${JSON.stringify(w.split('\n')[L - 1])}`; });
 const fixture = () => JSON.parse(fs.readFileSync(OFF, 'utf8'));
 
 if (MODE !== 'D') test('E0 기대 고정 — EXPECT md5', () => {
