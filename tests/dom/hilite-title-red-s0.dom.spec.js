@@ -13,7 +13,7 @@ const { bootApp, ROOT } = require('./_root-harness.js');
 const KO_HEAD = '형광펜';
 const GL_HEAD = '글로우';
 const W = { HL: 'Highlight (as wide as the text — or just the selected text)', GL: 'Glow (just the selected text, if any is selected)',
-  GHL: 'Gradient text can\u2019t be highlighted — switch to a solid color to turn it on', GGL: 'Gradient text can\u2019t glow — the light would cover it. Switch to a solid color to turn it on' };
+  GHL: 'Gradient text can\'t be highlighted — switch to a solid color to turn it on', GGL: 'Gradient text can\'t glow — the light would cover it. Switch to a solid color to turn it on' };
 const HANGUL = /[\uAC00-\uD7A3]/;
 const FX = path.join(__dirname, 'fixtures/hilite');
 const EXP = path.join(FX, 'EXPECT-hilite-title-s0pos-261230.md');
