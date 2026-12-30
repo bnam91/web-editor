@@ -140,7 +140,7 @@ export function showChatProperties(block) {
         ${(Array.isArray(m.lines) && m.lines.length)
           /* ★BT2 D4 — 줄이 있는 메시지의 text 는 «줄 글자 거울»이다. 여기 글자칸을 두면 «쳐도 화면이 안 바뀐다». */
           /* 표준 128 — 옛 prop-hint → 읽기 전용 글칸(줄 수) + title(왜 글칸이 없나) · 클래스 chb-lines-hint 그대로 */
-          ? `<input type="text" class="prop-text chb-lines-hint" data-idx="${i}" readonly value="줄 ${m.lines.length}개" title="줄로 나뉜 메시지 — 캔버스에서 이 메시지를 한 번 더 누르면 줄 편집" aria-label="줄 ${m.lines.length}개 — 캔버스에서 줄 편집" style="width:100%;box-sizing:border-box;margin-top:6px">`
+          ? `<input type="text" class="prop-text chb-lines-hint" data-idx="${i}" readonly value="${window.dstdApply?.FAMILY?.card ? `${m.lines.length} ${m.lines.length === 1 ? 'line' : 'lines'}` : `줄 ${m.lines.length}개`}" title="${window.dstdApply?.FAMILY?.card ? 'Split into lines — click this message again on the canvas to edit' : '줄로 나뉜 메시지 — 캔버스에서 이 메시지를 한 번 더 누르면 줄 편집'}" aria-label="${window.dstdApply?.FAMILY?.card ? `${m.lines.length} ${m.lines.length === 1 ? 'line' : 'lines'} — edit on canvas` : `줄 ${m.lines.length}개 — 캔버스에서 줄 편집`}" style="width:100%;box-sizing:border-box;margin-top:6px">`
           : `<textarea class="prop-color-hex chb-text-input" data-idx="${i}" rows="2"
           style="width:100%;box-sizing:border-box;min-height:42px;resize:vertical;font-family:inherit;line-height:1.4;padding:6px 8px;margin-top:6px">${(m.text || '').replace(/</g, '&lt;')}</textarea>`}
       </div>`;

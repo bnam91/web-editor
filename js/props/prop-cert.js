@@ -11,7 +11,7 @@ import { wireFloatToggle, wireFloatPosition, posElOf, isFloat } from '../overlay
 import { colorFieldHTML, wireColorField } from './color-picker.js';
 import { readCertState, setCertList, CERT_SHADOWS } from '../blocks/cert-block.js';
 const SHADOW_LABEL = { none: 'None', soft: 'Soft', strong: 'Strong' };   // S1 덧(지디 261212): 그림자 세기 값 영어 · 모달·목업·그래프·이너카드 같은 낱말   // 197 RPQA-CROSS-EFFECTS-01 — 그림자 세기 낱말 = 모달·목업·그래프·이너카드와 한 이름(보이는 글만 · 키 soft/strong 그대로)
-const MODE_LABEL = window.dstdApply?.FAMILY?.card ? { stack: 'Stack (overlap)', grid: 'Grid (A4 cells)' } : { stack: '스택(겹침)', grid: '격자(A4 칸)' };
+const MODE_LABEL = () => (window.dstdApply?.FAMILY?.card ? { stack: 'Stack (overlap)', grid: 'Grid (A4 cells)' } : { stack: '스택(겹침)', grid: '격자(A4 칸)' });   // 그릴 때 깃발 읽음(모듈 읽힐 때 읽으면 깃발 뒤에 켜도 한글 · 85c5ed201 실측)
 import { CERT_PRESET_NAMES, CERT_MAX_SHEETS, CERT_MAX_GRID, CERT_SHEET_H } from '../blocks/cert-layout.js';
 import { layoutGapSlotHTML, layoutSlotNumberHTML, layoutPadExcludeClipHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(C2)
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance A4(C2)
@@ -20,7 +20,7 @@ import { fxAddOffHTML } from '../effects-registry.js';   // B13 — 붙일 효�
 const PICK_COLS = 4, PICK_ROWS = 3;   // 그리드 피커 4×3 = CERT_MAX_GRID
 
 const _ICON = `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#888" stroke-width="1.3"><rect x="3.5" y="1" width="6" height="8.5" rx="0.5"/><path d="M2.5 2.5v8.5h6"/></svg>`;
-const PRESET_LABEL = window.dstdApply?.FAMILY?.card ? { fan: 'Fan (default)', s17: 'Scatter', stair: 'Stairs', pile: 'Pile', auto: 'Auto' } : { fan: '부채(기본)', s17: '흩뿌림', stair: '계단', pile: '쌓기', auto: '자동' };
+const PRESET_LABEL = () => (window.dstdApply?.FAMILY?.card ? { fan: 'Fan (default)', s17: 'Scatter', stair: 'Stairs', pile: 'Pile', auto: 'Auto' } : { fan: '부채(기본)', s17: '흩뿌림', stair: '계단', pile: '쌓기', auto: '자동' });   // 그릴 때 깃발 읽음(모듈 읽힐 때 읽으면 깃발 뒤에 켜도 한글 · 85c5ed201 실측)
 
 /* std128 W8 — 체크 줄 = 표준 꼴(prop-row + checkHTML · 라벨 옆 까닭 = 체크 title · laurel·radial·slide 와 같음) · 옛 _checkRow(줄에 title) 걷음 */
 const _checkRow = (id, label, on, title = '') => `<div class="prop-row">
@@ -58,11 +58,11 @@ export function showCertProperties(block) {
     sections: [
       sec('kind', `
       <div class="prop-row"><span class="prop-label">모드</span><select class="prop-select" id="crt-mode">
-        ${Object.entries(MODE_LABEL).map(([k, v]) => `<option value="${k}"${k === st.mode ? ' selected' : ''}>${v}</option>`).join('')}</select></div>` + (isGrid ? `
+        ${Object.entries(MODE_LABEL()).map(([k, v]) => `<option value="${k}"${k === st.mode ? ' selected' : ''}>${v}</option>`).join('')}</select></div>` + (isGrid ? `
       <div class="grid-picker" id="crt-grid-picker" title="${window.dstdApply?.FAMILY?.card ? 'Columns × rows — sheet count = columns × rows' : '열 × 행 — 장 수 = 열 × 행'}"></div>${/* A3(지디 261128 · g4#21) — 격자 고르기 = Type 띠(고르는 줄 · 모드 바로 밑) · 옛 Layout 맨 위 · id 그대로 */ ''}
       <div class="grid-picker-label" id="crt-grid-picker-label">${st.cols} × ${rows}</div>` : `
       <div class="prop-row"><span class="prop-label">배치</span><select class="prop-select" id="crt-preset">
-        ${CERT_PRESET_NAMES.map((k) => `<option value="${k}"${k === st.preset ? ' selected' : ''}>${PRESET_LABEL[k] || k}</option>`).join('')}</select></div>`), _fd),
+        ${CERT_PRESET_NAMES.map((k) => `<option value="${k}"${k === st.preset ? ' selected' : ''}>${PRESET_LABEL()[k] || k}</option>`).join('')}</select></div>`), _fd),
       sec('content', (isGrid ? '' : `
       ${layoutSlotNumberHTML({ id: 'crt-count-number', label: (window.dstdApply?.FAMILY?.card ? 'Sheets' : '장 수'), value: st.certs.length, min: 1, max: CERT_MAX_SHEETS })}`) + `
       ${_checkRow('crt-samples', (window.dstdApply?.FAMILY?.card ? 'Samples' : '샘플넣기'), block.dataset.samples === 'on', (window.dstdApply?.FAMILY?.card ? 'Show sample documents in empty cells (images you added stay · not saved or exported)' : '빈 칸에 샘플 문서를 보여 줌(넣은 그림은 안 덮음 · 저장·내보내기엔 안 들어감)'))}`, _fd),
