@@ -960,6 +960,8 @@ test('Q14 ★★⒜ 패널 «정렬» 칸 — ★서 있고(명부) ★닿고(�
 });
 
 /* ── Q15 ★⒝ ★부호 y 슬라이더 ＋ ★수직 정렬 ───────────────────────────────────── */
+/* 스택 세로 정렬 막힘 까닭 = 켬 영어 글자째(대성 WORDS ㉯14 · 곧은 ') · 끔 바이트는 ctab-ts-en-red-s0 OFF-12-stack 이 잼 */
+const QT_VALIGN_WHY_EN = "Vertical align isn't used in Stack: the marks sit above and below the text. To move them, use Mark position in Marks";
 test('Q15 ★★⒝ 부호 ★y 슬라이더(두 꼴 ★모두) ＋ ★세로 정렬(★inline · ★stack 은 ★칸째 없다)', async ({ page }) => {
   const errs = await setup(page, { text: '안녕' });
   await openPanel(page);
@@ -1058,7 +1060,8 @@ test('Q15 ★★⒝ 부호 ★y 슬라이더(두 꼴 ★모두) ＋ ★세로 �
   // ★기대 바뀜(표준 128 · 탑 워커 261126) — stack = 줄째 없음 → «disabled + 까닭 title» 줄(옛 prop-hint 문장 자리 · 흐름 X/Y 6-2 꼴). 눌러도 안 움직이는 «산» 단추는 여전히 0.
   expect(cs2.valignLive, `★★stack 에서는 ★눌리는 «세로 정렬» 단추가 ★없어야 한다(P4 실측). 잰 값 ${cs2.valignLive}`).toBe(0);
   expect(cs2.markDyNumber, '★★그런데 ★부호 위치 칸은 ★stack 에도 ★있어야 한다(P4: translateY 는 ★두 꼴 모두 먹는다)').toBe(1);
-  expect(/세로/.test(cs2.valignWhy), `★★까닭이 disabled 단추 title 로 적혀 있어야 한다(⛔말 없이 막지 않는다). 잰 값 「${cs2.valignWhy.slice(0, 200)}」`).toBe(true);
+  // 켬(앱 기본) = 까닭 글 영어 글자째(대성 WORDS-ctab-ANSWER-ds 367bc51b ㉯14 · s0pos 고침 261230 · 결과 본 뒤 · 지디 판 · 옛 /세로/ 보다 엄함)
+  expect(cs2.valignWhy, `★★까닭이 disabled 단추 title 로 적혀 있어야 한다(⛔말 없이 막지 않는다). 잰 값 「${cs2.valignWhy}」`).toBe(QT_VALIGN_WHY_EN);
 
   /* ㉤ ★왕복 — ★두 칸이 ★저장 왕복(rebindAll 재렌더)을 ★산다. */
   const rt = await page.evaluate(() => {
@@ -1887,7 +1890,7 @@ test('Q21 ★1012t1H 패널 꼴 — 인용구 패널 (H6: 블럭 넣기 select 0
   expect(pnStack.layout, '★전제 — stack 꼴로 바뀌었다').toBe('stack');
   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 남긴 안내는 prop-hint 가 아니라 stack 의 disabled 세로 정렬 줄 title 로 산다 ⇒ hint 0 · title 에 「세로 정렬」
   expect(pnStack.hints.length, `★stack 패널 prop-hint 0. 잰 값 ${JSON.stringify(pnStack.hints)}`).toBe(0);
-  expect(/세로 정렬/.test(pnStack.why), `★1017t1a1 음성 — 남은 안내(title)가 「세로 정렬」 문구가 아니다. 잰 값 ${JSON.stringify(pnStack.why)}`).toBe(true);
+  expect(pnStack.why, `★1017t1a1 음성 — 남은 안내(title)가 세로 정렬 까닭 글(켬 영어 글자째)이 아니다. 잰 값 ${JSON.stringify(pnStack.why)}`).toBe(QT_VALIGN_WHY_EN);
   /* ★★원복 — 아래 H3(⑷)가 ★`window.__qt` 를 ★★다시 ★live 로 읽는다(`dist()`). stack 으로 바꿔 둔 채
      두면 그 칸이 ★엉뚱한 블럭(stack)을 재게 된다 ⇒ inline 으로 ★되돌린다(패널은 안 열어도 된다 — dist() 는
      패널 DOM 이 아니라 block 자체와 renderQuoteBlock 만 쓴다). */

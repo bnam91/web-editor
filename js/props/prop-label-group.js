@@ -111,42 +111,42 @@ function showLabelGroupProperties(block, selectedItem) {
       sec('kind', `
 ${kindSelectRowHTML({ id: 'lg-kind-group', value: 'tags', extra: [['tags', 'Tags']], why: LG_NA.kind })}   <!-- #344 — 8910 09 kindRow = 공용 select 줄 · 값 Tags · 통째 흐림(바꾸기 없음) -->
       <div class="prop-row">
-        <span class="prop-label">프리셋</span>
-        <select class="prop-select" id="lg-style-select"${selectedItem ? '' : ' title="태그를 눌러 고르면 그 태그에 바로 입힙니다 · 색은 태그를 고른 뒤 Fill 에서"'}>
-          <optgroup label="기본">${Object.keys(LABEL_BUILTIN_PRESETS).map((k) => `
+        <span class="prop-label">${_dT ? 'Style' : '프리셋'}</span>
+        <select class="prop-select" id="lg-style-select"${selectedItem ? '' : ` title="${_dT ? 'Click a tag to apply the style to it. Set its color in Fill after selecting it' : '태그를 눌러 고르면 그 태그에 바로 입힙니다 · 색은 태그를 고른 뒤 Fill 에서'}"`}>
+          <optgroup label="${_dT ? 'Built-in' : '기본'}">${Object.keys(LABEL_BUILTIN_PRESETS).map((k) => `
             <option value="${k}">${k}</option>`).join('')}
           </optgroup>
-          <option value="${TANGHULU}"${_tg ? ' selected' : ''}>탕후루</option>${userPresets.length ? `
-          <optgroup label="내 프리셋">${userPresets.map((p) => `
+          <option value="${TANGHULU}"${_tg ? ' selected' : ''}>${_dT ? 'Tanghulu' : '탕후루'}</option>${userPresets.length ? `
+          <optgroup label="${_dT ? 'My presets' : '내 프리셋'}">${userPresets.map((p) => `
             <option value="${LABEL_USER_PREFIX}${escHtml(p.id)}">★ ${escHtml(p.name)}</option>`).join('')}
           </optgroup>` : ''}
         </select>
       </div>
 ${_tg ? `
       <div data-lg-tanghulu>   <!-- #233 탕후루 줄 = 고른 태그가 탕후루일 때만(다른 프리셋 = 없음) · 시안 label-tanghulu v2 -->
-      ${layoutSlotNumberHTML({ id: 'lg-overlap-number', label: '겹침', value: +selectedItem.dataset.tgOverlap || 0, min: -40, max: 0 })}
+      ${layoutSlotNumberHTML({ id: 'lg-overlap-number', label: _dT ? 'Overlap' : '겹침', value: +selectedItem.dataset.tgOverlap || 0, min: -40, max: 0 })}
       ${layoutSlotNumberHTML({ id: 'lg-tilt-number', label: 'Tilt', value: +selectedItem.dataset.tgTilt || 0, min: -45, max: 45, unit: '°' })}
       ${layoutSlotNumberHTML({ id: 'lg-oval-number', label: 'Oval', value: +selectedItem.dataset.tgOval || 100, min: 50, max: 150, unit: '%' })}
-      <div class="prop-row"><span class="prop-label">나눔</span><div class="prop-align-group" id="lg-tg-split" role="group" aria-label="나눔">${[['each', '글자마다'], ['whole', '통째']].map(([v, t]) => `<button type="button" class="prop-align-btn${(selectedItem.dataset.tgSplit || 'each') === v ? ' active' : ''}" data-tg-split="${v}" aria-pressed="${(selectedItem.dataset.tgSplit || 'each') === v}">${t}</button>`).join('')}</div></div>
+      <div class="prop-row"><span class="prop-label">${_dT ? 'Split' : '나눔'}</span><div class="prop-align-group" id="lg-tg-split" role="group" aria-label="${_dT ? 'Split' : '나눔'}">${(_dT ? [['each', 'Per character'], ['whole', 'Whole']] : [['each', '글자마다'], ['whole', '통째']]).map(([v, t]) => `<button type="button" class="prop-align-btn${(selectedItem.dataset.tgSplit || 'each') === v ? ' active' : ''}" data-tg-split="${v}" aria-pressed="${(selectedItem.dataset.tgSplit || 'each') === v}">${t}</button>`).join('')}</div></div>
       </div>` : ''}
       <div class="prop-row">
-        <button class="prop-action-btn primary" id="lg-apply-all-btn">전체 적용</button>
-        <button class="prop-action-btn secondary" id="lg-preset-save-btn" title="고른 태그(없으면 첫 태그)의 꼴을 내 프리셋으로 저장">현재 꼴 저장</button>
+        <button class="prop-action-btn primary" id="lg-apply-all-btn">${_dT ? 'Apply to all' : '전체 적용'}</button>
+        <button class="prop-action-btn secondary" id="lg-preset-save-btn" title="${_dT ? "Save the selected tag's style (or the first tag's) as my preset" : '고른 태그(없으면 첫 태그)의 꼴을 내 프리셋으로 저장'}">${_dT ? 'Save current style' : '현재 꼴 저장'}</button>
       </div>
       <div class="prop-row" id="lg-preset-user-row" style="display:none">
-        <button class="prop-action-btn secondary" id="lg-preset-overwrite-btn" title="이 프리셋을 지금 꼴로 덮어쓴다">덮어쓰기</button>
-        <button class="prop-action-btn secondary" id="lg-preset-rename-btn">이름 변경</button>
-        <button class="prop-action-btn danger" id="lg-preset-delete-btn">삭제</button>
+        <button class="prop-action-btn secondary" id="lg-preset-overwrite-btn" title="${_dT ? 'Overwrite this preset with the current style' : '이 프리셋을 지금 꼴로 덮어쓴다'}">${_dT ? 'Overwrite' : '덮어쓰기'}</button>
+        <button class="prop-action-btn secondary" id="lg-preset-rename-btn">${_dT ? 'Rename' : '이름 변경'}</button>
+        <button class="prop-action-btn danger" id="lg-preset-delete-btn">${_dT ? 'Remove' : '삭제'}</button>
       </div>
       <div class="prop-row" id="lg-preset-name-row" style="display:none">
-        <input type="text" class="prop-text" id="lg-preset-name-input" maxlength="40" placeholder="프리셋 이름" aria-label="프리셋 이름">
-        <button class="prop-action-btn primary" id="lg-preset-name-ok" style="flex:0 0 52px;margin-top:0">확인</button>
-        <button class="prop-action-btn secondary" id="lg-preset-name-cancel" style="flex:0 0 52px;margin-top:0">취소</button>
+        <input type="text" class="prop-text" id="lg-preset-name-input" maxlength="40" placeholder="${_dT ? 'Preset name' : '프리셋 이름'}" aria-label="${_dT ? 'Preset name' : '프리셋 이름'}">
+        <button class="prop-action-btn primary" id="lg-preset-name-ok" style="flex:0 0 52px;margin-top:0">${_dT ? 'OK' : '확인'}</button>
+        <button class="prop-action-btn secondary" id="lg-preset-name-cancel" style="flex:0 0 52px;margin-top:0">${_dT ? 'Cancel' : '취소'}</button>
       </div>
-      <div data-own="kind">${!selectedItem ? '' : layoutSizeRowHTML({ prefix: 'lg-item-h', one: { id: 'lg-item-height-number', label: '태그 높이', icon: 'h', min: 0, max: 120, value: itemH } })}</div>
+      <div data-own="kind">${!selectedItem ? '' : layoutSizeRowHTML({ prefix: 'lg-item-h', one: { id: 'lg-item-height-number', label: _dT ? 'Tag height' : '태그 높이', icon: 'h', min: 0, max: 120, value: itemH } })}</div>
       <div class="prop-row">   <!-- ★C8 A(layout_v1.29 · 13077 · 12829) — 태그 줄 정렬 = 블럭 전용 칸 → Component Type 끝 · Layout «Alignment» 걷음 · data-align·배선 무변 -->
-        <span class="prop-label">정렬</span>
-        <div class="prop-align-group">${alignBtn('text', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', active: align === 'left', attrs: { 'data-align': 'left' } })}${alignBtn('text', 'center', { label: '가운데 정렬', title: '가운데 정렬', active: align === 'center', attrs: { 'data-align': 'center' } })}${alignBtn('text', 'right', { label: '오른쪽 정렬', title: '오른쪽 정렬', active: align === 'right', attrs: { 'data-align': 'right' } })}</div>   <!-- 표준 128 — 손짠 정렬 단추 셋 → 공용 alignBtn · 그림·data-align 그대로 -->
+        <span class="prop-label">${_dT ? 'Align' : '정렬'}</span>
+        <div class="prop-align-group">${alignBtn('text', 'left', { label: _dT ? 'Align left' : '왼쪽 정렬', title: _dT ? 'Align left' : '왼쪽 정렬', active: align === 'left', attrs: { 'data-align': 'left' } })}${alignBtn('text', 'center', { label: _dT ? 'Align center' : '가운데 정렬', title: _dT ? 'Align center' : '가운데 정렬', active: align === 'center', attrs: { 'data-align': 'center' } })}${alignBtn('text', 'right', { label: _dT ? 'Align right' : '오른쪽 정렬', title: _dT ? 'Align right' : '오른쪽 정렬', active: align === 'right', attrs: { 'data-align': 'right' } })}</div>   <!-- 표준 128 — 손짠 정렬 단추 셋 → 공용 alignBtn · 그림·data-align 그대로 -->
       </div>`),   /* ★C8b 09 — 태그 높이 둘 = 블럭에만 있는 칸 → Component(Kind · 06 태그 높이와 같은 길) · id·범위·배선 무변 */
       /* 표준 Position — 옛 absolute(서브섹션 안 · IAL 아님)일 때만 X/Y = style.left/top(부품 liveXY · id·배선 무변) · 회전 = 키 없음 → 흐림(C8b 09 · 8910 Rotation 줄) */
       sec('position', positionSectionHTML({ prefix: 'lg', rot: { p: 'lg', numberId: 'lg-rot-number' }, ...((isAbsolute && !floating) ? { posEl: null, xy: false, liveXY: { xId: 'lg-x-number', yId: 'lg-y-number', x: currentX, y: currentY } } : { posEl: block }) }), { headTools: positionHeadToolsHTML({ prefix: 'lg', ialId: 'lg-float-toggle', ialOn: floating, rotCan: false }) }),   // 234 IAL — 흐름에서도 절 + 머리 IAL 단추
@@ -385,7 +385,7 @@ function _wireLabelUserPresets(block, selectedItem, styleSelect) {
   const curUserId = () => (styleSelect.value.startsWith(LABEL_USER_PREFIX) ? styleSelect.value.slice(LABEL_USER_PREFIX.length) : null);
   const syncUserRow = () => {
     userRow.style.display = curUserId() ? '' : 'none';
-    if (delBtn) { delBtn.textContent = '삭제'; delBtn.dataset.armed = ''; }
+    if (delBtn) { delBtn.textContent = window.dstdApply?.FAMILY?.text ? 'Remove' : '삭제'; delBtn.dataset.armed = ''; }   // 머리 글(:139)과 같은 갈래 · 끔 = 옛 글
   };
   syncUserRow();
   styleSelect.addEventListener('change', () => { _lgLastPreset = styleSelect.value; syncUserRow(); });
@@ -434,7 +434,7 @@ function _wireLabelUserPresets(block, selectedItem, styleSelect) {
   delBtn?.addEventListener('click', () => {
     const id = curUserId();
     if (!id) return;
-    if (delBtn.dataset.armed !== '1') { delBtn.dataset.armed = '1'; delBtn.textContent = '삭제?'; return; }
+    if (delBtn.dataset.armed !== '1') { delBtn.dataset.armed = '1'; delBtn.textContent = window.dstdApply?.FAMILY?.text ? 'Remove?' : '삭제?'; return; }
     if (!removeLabelUserPreset(id)) { failToast(); return; }
     rerender('Default');
   });

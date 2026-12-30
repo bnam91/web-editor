@@ -56,6 +56,7 @@ export function buildTextPanelSpec(state) {
     flowAlignKey = '', flowAlignWhy = '',   /* 326 덧 — 흐름 정렬 키(자리 요소 dataset.align · prop-text.js textFlowBoxOf) · 없음 = 안 눌림 */
     showAnimGif,   /* GIF 단추를 «그릴» 판(U6 — 덧칠 글이 아니면 참 · 눌림은 prop-text.js 가 어드민 게이트로 disabled+까닭). 거짓이면 GIF 절째 없음 */
   } = state;
+  const _EN = !!window.dstdApply?.FAMILY?.text;   // 켬만 영어(대성 WORDS-ctab-ANSWER-ds ㉯ 1e3be3c5 · f3 261230) · 끔 = 옛 한글 바이트
 
   /* ★t4-01 — 텍스트 그림자는 Effects 「효과 추가」의 «그림자» 카드로 산다(js/effects-shadow.js · 명부 effects-registry 는 앱에 늘 실린다) · 말풍선·태그·아이콘텍스트도(공용 S12 — 아래 Effects).
      ⛔명부가 없을 때의 대체 갈래를 두지 마라(앱엔 그런 판이 없다 · 단위 하네스가 명부를 싣는다). */
@@ -81,8 +82,8 @@ export function buildTextPanelSpec(state) {
     const _ul = tb?.querySelector?.('ul.tb-bullet');
     const _cur = _ul ? bulletListStyleOf(_ul) : '';
     return `
-      <div class="prop-type-group prop-preset-group" title="크기는 Typography 의 글자 크기를 따릅니다">   <!-- 옛 prop-hint → title(B10 · 0.9.14 std2) -->
-        ${BULLET_LIST_STYLES.map(x => `<button class="prop-preset-btn${(_cur || 'disc') === x.v ? ' active' : ''}" data-lst="${x.v}" title="${x.title}">${x.label}</button>`).join('\n        ')}
+      <div class="prop-type-group prop-preset-group" title="${_EN ? 'Size follows the font size in Typography' : '크기는 Typography 의 글자 크기를 따릅니다'}">   <!-- 옛 prop-hint → title(B10 · 0.9.14 std2) -->
+        ${BULLET_LIST_STYLES.map(x => `<button class="prop-preset-btn${(_cur || 'disc') === x.v ? ' active' : ''}" data-lst="${x.v}" title="${_EN ? x.en : x.title}">${x.label}</button>`).join('\n        ')}
       </div>`;
   })();
 
@@ -230,7 +231,7 @@ ${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세�
       </div>`;   // ★327(지디·탑 261201) — Tag Style 단추 6 → Kind 절 «Style» 드롭다운(115 꼴) · 고른 꼴 = 옛 단추 몸 그대로(prop-text-wireup-label.js _shapeFns) · 키 = 그려진 인라인(무변) · #label-style-section id 그대로(wireup-type 표시 토글)
   const _tagBg = !isLabel ? '' : `
       <div class="prop-color-row">
-        <span class="prop-label">배경색</span>
+        <span class="prop-label">${_EN ? 'Tag fill' : '배경색'}</span>
         ${labelBgColorHtml || ''}
         ${checkHTML({ id: 'label-bg-none', label: '없음', checked: currentBgColor === 'transparent' })}   <!-- 현빈 261123 «온/오프 = 체크» -->
       </div>`;
@@ -242,7 +243,7 @@ ${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세�
        줄 모드(line-host _hideBlockTypo)는 Fill 절에서 «글자색 칸만» 숨긴다 · id·값(--bubble-bg) 그대로. */
   const _bubbleBg = !isSpeechBubble ? '' : `
       <div class="prop-color-row">
-        <span class="prop-label">배경색</span>
+        <span class="prop-label">${_EN ? 'Bubble fill' : '배경색'}</span>
         ${bubbleBgColorHtml || ''}
       </div>`;
   /* 238 — 말풍선 radius 새 키 = 블럭 인라인 --bubble-r · 없으면 지금 값 22 */
@@ -264,9 +265,9 @@ ${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세�
         <div class="prop-row">
           <span class="prop-label">말꼬리</span>
           <div class="prop-align-group">
-            <button class="prop-align-btn ${currentTail==='left'?'active':''}" id="bubble-tail-left" title="왼쪽 말꼬리">←</button>
-            <button class="prop-align-btn ${currentTail==='center'?'active':''}" id="bubble-tail-center" title="말꼬리 없음 / 중앙">—</button>
-            <button class="prop-align-btn ${currentTail==='right'?'active':''}" id="bubble-tail-right" title="오른쪽 말꼬리">→</button>
+            <button class="prop-align-btn ${currentTail==='left'?'active':''}" id="bubble-tail-left" title="${_EN ? 'Tail on the left' : '왼쪽 말꼬리'}">←</button>
+            <button class="prop-align-btn ${currentTail==='center'?'active':''}" id="bubble-tail-center" title="${_EN ? 'No tail / Center' : '말꼬리 없음 / 중앙'}">—</button>
+            <button class="prop-align-btn ${currentTail==='right'?'active':''}" id="bubble-tail-right" title="${_EN ? 'Tail on the right' : '오른쪽 말꼬리'}">→</button>
           </div>
         </div>
         <!-- 240(지디 ⓐ 새 키 셋 · 브릿지 Tail 꼴 · 라벨 영어 LABEL-DISAMBIG-0915-EN) — 꼬리 모양·너비·곡률 · 키 없는 옛 문서 = 지금 꼴(기본값 = 지금 값) -->
