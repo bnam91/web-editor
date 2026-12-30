@@ -3,6 +3,7 @@
 // 잴 것 = #panel-right 안 글(글 마디 · title · aria-label · placeholder · option · optgroup label) · 두 탭 · 접힘 폄 · 앱 js/css 안 읽음
 // 돌림: GD1001_ROOT=<A|B 나무> npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/ctab-ts-en-red-s0.dom.spec.js --retries=0 --workers=1
 //   CT_MODE=D CT_OUT=<폴더> = 덤프만(켬·끔 글 모음 · 끔 패널 바이트 · 단언 0) — 이 판으로 기대 md(자리·뺄 줄)를 세움
+//   CT_MODE 없음 = 단언 판(E0 + ON·OFF·PL × 장면 8 = 25) · 기대 md d1e7bf75 · 끔 고정본 off-eacb01124.json
 //   CT_MODE=D2 = 기본 장면에 안 뜨는 줄의 장면 덤프(09 탕후루 · 12 스택 · 25 가림막 · 33 %너비 · 46 점 마커 · 46 항목 클릭) · 단언 0
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
@@ -36,7 +37,7 @@ async function boot(page, off) {
   return errs;
 }
 /* 블럭 하나 넣고 패널 · 두 탭 · 글 모음 { t: 탭, id: 가장 가까운 id, k: 갈래, s: 글 } · html = 탭 패널 바이트(블럭 id → «ID») */
-async function openRead(page, blk, act) {
+async function openRead(page, blk, act, plant) {
   const id = await page.evaluate(async ({ add, cls }) => {
     document.querySelectorAll('#canvas .section-block').forEach((s) => s.remove()); window.deselectAll?.();
     await window.addSection(); window.selectSection([...document.querySelectorAll('#canvas .section-block')].pop());
@@ -55,6 +56,15 @@ async function openRead(page, blk, act) {
   for (const t of ['design', 'component']) {
     if (!(await tab(page, t))) continue;
     await stable(page); if (await unfold(page)) await stable(page);
+    if (plant) await page.evaluate(({ units, i }) => {   /* 심음 = 칸 글만 패널 DOM 에서 한글→영어(앱 파일 손 0) */
+      const P = document.getElementById('panel-right');
+      const near = (e) => { for (let x = e; x && x !== P; x = x.parentElement) if (x.id) return x.id.split(i).join('«ID»'); return ''; };
+      for (const [id, k, ko, en] of units) {
+        if (k === 'text' || k === 'option') { const w = document.createTreeWalker(P, NodeFilter.SHOW_TEXT);
+          for (let x = w.nextNode(); x; x = w.nextNode()) if (x.nodeValue.trim() === ko && near(x.parentElement) === id && (x.parentElement.tagName === 'OPTION') === (k === 'option')) x.nodeValue = x.nodeValue.replace(ko, en); }
+        else { const a = k === 'optgroup' ? 'label' : k; for (const e of P.querySelectorAll(`[${a}]`)) if (e.getAttribute(a) === ko && near(e) === id) e.setAttribute(a, en); }
+      }
+    }, { units: plant, i: id });
     const m = await page.evaluate(({ t, i }) => {
       const P = document.getElementById('panel-right'); const out = [];
       const near = (e) => { for (let x = e; x && x !== P; x = x.parentElement) if (x.id) return x.id.split(i).join('«ID»'); return ''; };
@@ -107,4 +117,58 @@ if (MODE === 'D2') for (const [n, name, act] of D2) for (const off of [false, tr
     const S = await openRead(page, blk, act);
     put(`${n}-${name}-${off ? 'off' : 'on'}.json`, { n, name, cls: blk.cls, errs, act: S.actNote, strs: S.strs, html: off ? S.html : undefined });
   });
+}
+
+/* ── 단언 판(CT_MODE 없음) · 기대 먼저 = fixtures/ctab-ts/EXPECT-ctab-ts-en-s0pos-261230.md(md5 = EXP_MD5) · 칸 표는 그 md 에서 읽음 ── */
+const FX = path.join(__dirname, 'fixtures', 'ctab-ts');
+const EXP = path.join(FX, 'EXPECT-ctab-ts-en-s0pos-261230.md');
+const EXP_MD5 = 'd1e7bf75';
+const OFF = path.join(FX, 'off-eacb01124.json');
+const crypto = require('crypto');
+const cell = (x) => x.replace(/\\\|/g, '|');
+const UNITS = fs.readFileSync(EXP, 'utf8').split('\n').map((l) => l.match(/^\| (\d+) \| ([\w-]+) \| ((?:[^|\\]|\\.)*?) \| (text|title|aria-label|placeholder|option|optgroup) \| ((?:[^|\\]|\\.)*?) \| ((?:[^|\\]|\\.)*?) \| [^|]+ \|$/))
+  .filter(Boolean).map((m) => ({ no: +m[1], sc: m[2], id: cell(m[3]), k: m[4], ko: cell(m[5]), en: cell(m[6]) }));
+const D2ACT = Object.fromEntries(D2.map(([n, name, act]) => [`${n}-${name}`, { n, act }]));
+const SCENES = { 'def-07': { n: '07' }, 'def-09': { n: '09' }, 'def-11': { n: '11' }, 'def-12': { n: '12' }, ...D2ACT };
+const SC = ['def-07', 'def-09', 'def-11', 'def-12', '12-stack', '25-mask', '46-dot', '46-item'];
+const miss = (S, us) => us.flatMap((u) => { const at = S.strs.filter((x) => x.id === u.id && x.k === u.k).map((x) => x.s);
+  const ko = at.includes(u.ko), en = at.includes(u.en); return ko || !en ? [`#${u.no} ${u.sc} ${u.id} ${u.k}: 한글 ${ko ? '남음' : '0'} · 영어 ${en ? '있음' : '0'}`] : []; });
+async function sceneRun(page, sc, { off = false, plant = false } = {}) {
+  const { n, act } = SCENES[sc]; const blk = RECIPE[n];
+  expect(blk, `[전제] census ${n} 있음`).toBeTruthy();
+  const errs = await boot(page, off);
+  const flags = await page.evaluate(() => Object.values(window.dstdApply.FAMILY));
+  expect(flags.every((v) => v === !off), `[전제] FAMILY 다 ${off ? 'false(overlay)' : 'true'}`).toBe(true);
+  const us = UNITS.filter((u) => u.sc === sc);
+  const S = await openRead(page, blk, act, plant ? us.map((u) => [u.id, u.k, u.ko, u.en]) : null);
+  return { errs, us, ...S };
+}
+
+if (!MODE.startsWith('D')) {
+  test('E0 기대 고정 — EXPECT md5 · 칸 52 · 장면 8', () => {
+    expect(crypto.createHash('md5').update(fs.readFileSync(EXP)).digest('hex').slice(0, 8)).toBe(EXP_MD5);
+    expect(UNITS.length, '칸 수').toBe(52);
+    expect([...new Set(UNITS.map((u) => u.sc))].sort(), '장면').toEqual([...SC].sort());
+  });
+  for (const sc of SC) {
+    test(`ON-${sc} 켬 — 칸 한글 0 · 영어 글자째`, async ({ page }) => {
+      const S = await sceneRun(page, sc);
+      expect(S.us.length, '[전제] 이 장면 칸 있음').toBeGreaterThan(0);
+      expect(miss(S, S.us), `★켬 ${sc} 칸 ${S.us.length}`).toEqual([]);
+      expect(S.errs, S.errs.join(' | ')).toEqual([]);
+    });
+    test(`OFF-${sc} 끔 — 패널 두 탭 바이트 = A 고정본`, async ({ page }) => {
+      const S = await sceneRun(page, sc, { off: true });
+      const F = JSON.parse(fs.readFileSync(OFF, 'utf8'))[sc];
+      expect(F, `[전제] 고정본 ${sc} 있음`).toBeTruthy();
+      const got = Object.fromEntries(Object.entries(S.html).map(([t, h]) => [t, { len: h.length, sha256: crypto.createHash('sha256').update(h).digest('hex') }]));
+      expect(got, `끔 ${sc} 패널 바이트 다름`).toEqual(F);
+      expect(S.errs, S.errs.join(' | ')).toEqual([]);
+    });
+    test(`PL-${sc} 심음 양성 — 칸 글만 DOM 에서 영어로 바꾼 판 = 켬 자 초`, async ({ page }) => {
+      const S = await sceneRun(page, sc, { plant: true });
+      expect(miss(S, S.us), `심음 ${sc} 칸 ${S.us.length}`).toEqual([]);
+      expect(S.errs, S.errs.join(' | ')).toEqual([]);
+    });
+  }
 }
