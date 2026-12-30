@@ -10,7 +10,8 @@ const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 
 const NEW_HEX = '2962FF', NEW_RGB = '41, 98, 255';
-const stable = (page) => page.waitForFunction(() => new Promise((res) => { const a = document.body.innerHTML.length; requestAnimationFrame(() => requestAnimationFrame(() => res(a === document.body.innerHTML.length))); }), null, { timeout: 20000 });
+let stableN = 0;   // 값 술어 · 프레임마다 다시 부름 · 앞 프레임 body innerHTML 길이와 같으면 참(유닛 waitfn P2 · 지디 판 · 형광펜 가드 고침 꼴)
+const stable = (page) => page.waitForFunction((k) => { const n = document.body.innerHTML.length; const same = window[k] === n; window[k] = n; return same; }, `__gsStable${++stableN}`, { polling: 'raf', timeout: 20000 });
 const swBg = (page, id) => page.evaluate((id) => { const p = document.getElementById(id).parentElement; const cs = getComputedStyle(p); return cs.backgroundImage !== 'none' ? cs.backgroundImage : cs.backgroundColor; }, id);
 async function scene(page, mk, sel) {
   await page.setViewportSize({ width: 1500, height: 1100 });
