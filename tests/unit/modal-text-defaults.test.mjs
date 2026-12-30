@@ -123,8 +123,9 @@ function alignCalls(src) {
     const fam = /alignBtn\(\s*'([^']+)'/.exec(line);
     const key = /alignBtn\(\s*'[^']+'\s*,\s*'([^']+)'/.exec(line);
     const al  = /'data-al'\s*:\s*'([^']+)'/.exec(line);
-    const lbl = /\blabel\s*:\s*'([^']+)'/.exec(line);
-    out.push({ family: fam && fam[1], key: key && key[1], al: al && al[1], label: lbl && lbl[1] });
+    /* label = 옛 꼴 '글' 또는 새 꼴 _fr('<빈 글 아닌 영어>', '글') 둘만 · 돌려주는 것 = 한글(끔 글)(결과 본 뒤 재는 자리 고침 · 지디 판) */
+    const lbl = /\blabel\s*:\s*(?:'([^']+)'|_fr\(\s*'[^']+'\s*,\s*'([^']+)'\s*\))/.exec(line);
+    out.push({ family: fam && fam[1], key: key && key[1], al: al && al[1], label: lbl && (lbl[1] ?? lbl[2]) });
   }
   return out;
 }
@@ -172,6 +173,12 @@ test('T0-b ★정렬 버튼 탐지가 «정확히 3»이다 (left/center/right)'
     `0이면 T4·T5 가 «아무것도 안 보고» 초록이 된다.`);
   assert.deepEqual(calls.map((c) => c.key), ['left', 'center', 'right'],
     `정렬 키가 left/center/right 순서로 셋이 아니다: ${JSON.stringify(calls.map((c) => c.key))}`);
+  /* 반례 — label 뽑개: 옛·새 꼴 다 한글을 돌려주고 · 빈 영어 / 다른 꼴은 label 없음(null) */
+  const lab = (l) => alignCalls(`\${alignBtn('text', 'left', { label: ${l}, attrs: { 'data-al': 'left' } })}`)[0].label;
+  assert.equal(lab("'왼쪽 정렬'"), '왼쪽 정렬', '★뽑개가 죽었다 — 옛 꼴');
+  assert.equal(lab("_fr('Align left', '왼쪽 정렬')"), '왼쪽 정렬', '★뽑개가 죽었다 — 새 꼴(한글을 돌려줘야 한다)');
+  assert.equal(lab("_fr('', '왼쪽 정렬')"), null, '★뽑개가 넓다 — 빈 영어를 받았다');
+  assert.equal(lab("(x ? 'Align left' : '왼쪽 정렬')"), null, '★뽑개가 넓다 — 다른 꼴을 받았다');
   for (const c of calls) {
     assert.ok(c.label, `alignBtn('${c.family}', '${c.key}') 에 label 이 없다 — ` +
       `_helpers.js:275 가 throw 한다(패널이 통째로 안 뜬다). 소스에서 먼저 잡는다.`);
