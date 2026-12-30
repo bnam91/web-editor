@@ -19,7 +19,7 @@ const FX = path.join(__dirname, 'fixtures/hilite');
 const EXP = path.join(FX, 'EXPECT-hilite-title-s0pos-261230.md');
 const EXP_MD5 = '92ed6f00';
 const OFF = path.join(FX, 'off-3e954b8f9.json');
-const XBLK = '__XBLK__';   // 덧 2 ③ = D 판(ROOT A) 실측이 정함
+const XBLK = '10';   // 덧 2 ③ = D 판(ROOT A) 실측이 정함
 const MODE = process.env.HL_MODE || 'T';
 const OUT = process.env.HL_OUT || '';
 const put = (n, o) => { if (!OUT) return; fs.mkdirSync(OUT, { recursive: true }); fs.writeFileSync(path.join(OUT, n), JSON.stringify(o, null, 1)); };
@@ -91,7 +91,8 @@ async function openRead(page, blk, { grad = false, secHead = KO_HEAD } = {}) {
 async function scene(page, on, opt = {}) {
   const errs = await boot(page, on);
   const S = await openRead(page, opt.blk || TEXT_BODY, opt);
-  if (!opt.blk) expect(S.count.EN + S.count.KO, `[전제] 형광펜 자리가 패널에 있음(없으면 장면 못 세움) · ${JSON.stringify(S.count)}`).toBeGreaterThan(0);
+  if (!opt.blk && !opt.grad) expect(S.count.EN + S.count.KO, `[전제] 형광펜 자리가 패널에 있음(없으면 장면 못 세움) · ${JSON.stringify(S.count)}`).toBeGreaterThan(0);
+  if (opt.grad) expect({ HL: S.HL != null, GL: S.GL != null }, '[전제] 그라데이션 장면 두 단추 보임(막힘 title 은 «형광펜» 앞머리 아님 · D2 판 이 전제 탓 빨 = 결과 본 뒤 고침)').toEqual({ HL: true, GL: true });
   return { errs, ...S };
 }
 const famText = () => Object.keys(FAMILY_SEL).find(hasText);
